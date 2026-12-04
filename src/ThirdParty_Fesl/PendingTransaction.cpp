@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/TitleParametersImpl.h"
 #include "DirtySDK/TagField.h"
-#include "Physics/IPhysicsTriggerReport.h" // verified class header (tools/adopt.py)
+#include "Physics/IPhysicsTriggerReport.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,7 +11,6 @@
 void __cdecl operator delete(void *) throw();
 
 // Copies two fields into the supplied Fesl object and returns its result state.
-
 
 // The connection state words tested by 0x0041D460.
 
@@ -27,6 +26,10 @@ void __cdecl operator delete(void *) throw();
 #include "Fesl/CoreServicesRegistration.h"
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/MemberCallback.h"
+#include "Fesl/DebugImpl.h"
+#include "Fesl/FeslUnknown_0041CB10.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/SystemService.h"
 
 extern int sprintf(char *, const char *, ...);
 
@@ -74,7 +77,6 @@ struct ObjectGlobal
     virtual Object48 *f0c();
 };
 
-
 struct ObjectCallback
 {
     virtual void f00();
@@ -107,11 +109,6 @@ typedef struct
     short unkEC;
     void FUN_00423460(short, int);
 } FeslConnector;
-
-#include "Fesl/DebugImpl.h"
-#include "Fesl/FeslUnknown_0041CB10.h"
-#include "Fesl/TxnPacket.h"
-#include "Fesl/SystemService.h"
 
 // From src/ThirdParty_Fesl/0x0041D460_FUN_0041D460.cpp
 // FUNCTION: 0x0041D460

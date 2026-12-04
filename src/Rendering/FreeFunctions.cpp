@@ -1,11 +1,13 @@
 #include <intrin.h>
 #include "Graphics/MaterialObjectManager.h"
-#include "Graphics/MaterialManager.h" // verified class header (tools/adopt.py)
+#include "Graphics/MaterialManager.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "CClientExoApp.h"
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include "Math/Matrix4x4f.h"
+#include "Graphics/IRenderableNode.h"
+#include "GraphicsStructures/ObjectNode.h"
 
 // From src/Rendering/0x00458EB0_SetGraphicsDetailLevel.cpp
 // Candidate for 0x00458EB0 SetGraphicsDetailLevel.
@@ -65,8 +67,6 @@ namespace GraphicsStructures
 unsigned int ClothWindRandomSeed;
 }
 
-#include "Graphics/IRenderableNode.h"
-#include "GraphicsStructures/ObjectNode.h" // verified class header (tools/adopt.py)
 namespace Graphics
 {
 }

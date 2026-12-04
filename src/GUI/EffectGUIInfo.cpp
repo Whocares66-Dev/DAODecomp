@@ -3,6 +3,7 @@
 
 #include "EffectGUIInfo.h"
 #include "CGameEffect.h"
+#include "CWalkHitInfo.h"
 
 namespace
 {
@@ -14,8 +15,6 @@ __forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBas
 }
 
 } // namespace
-
-#include "CWalkHitInfo.h"
 
 // FUNCTION: 0x006A4360
 void EffectGUIInfo::SyncFromEffect(void *effect)

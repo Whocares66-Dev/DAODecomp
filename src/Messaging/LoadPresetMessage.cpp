@@ -1,5 +1,6 @@
 #include "LoadPresetMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo LoadPresetMessage::s_classInfo = {-1, 0};
 unsigned int LoadPresetMessage::GetType::s_guard;
@@ -76,8 +77,6 @@ void LoadPresetMessage::vf24(int, int)
 void LoadPresetMessage::vf20(int, int, int, int)
 {
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x00609010
 void LoadPresetMessage::Read(void *stream)

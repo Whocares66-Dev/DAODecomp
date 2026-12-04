@@ -18,6 +18,7 @@
 #include "ECBase/ECString.h"
 #include "INetLayer.h"
 #include "ZStream.h"
+#include "VC8StringOperations.h"
 
 extern const unsigned int DAT_00B58DF4;
 
@@ -68,7 +69,6 @@ static __forceinline unsigned int GetSessionEntryPingSend(CNetLayerSessionListEn
     return k < 4 ? entries[i].pingSendTicks[k] : 0xffffffff;
 }
 
-#include "VC8StringOperations.h"
 extern const unsigned int DAT_00B58E0C;
 
 // FUNCTION: 0x00A32E90

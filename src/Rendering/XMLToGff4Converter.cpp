@@ -18,7 +18,6 @@
 #include "Math/Vector4f.h"
 #include "Math/Vector3f.h"
 #include "WideStringStream.h"
-#include <intrin.h>
 #include "Gff4/FlatRef.h"
 #include "Physics/MemoryStream.h"
 #include "Physics/ClothMeshPrototype.h"

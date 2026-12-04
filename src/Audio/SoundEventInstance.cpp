@@ -10,6 +10,7 @@
 #include "WStringMap.h"
 #include <stddef.h>
 #include <string.h>
+#include "ECBase/ECDynArrayOps.h"
 
 template __declspec(noinline) ECBase::PoolCharString::~basic_string() throw();
 
@@ -1028,4 +1029,3 @@ void SoundEventInstance::PinProject(bool pin)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

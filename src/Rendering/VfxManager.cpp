@@ -1,25 +1,5 @@
 #include "ECBase/ECDynArray.h"
-
-// The event array inlines its destructor down to the stock vector's out-of-line
-// _Tidy.
-template __declspec(noinline) void std::vector<void *>::_Tidy() throw();
-template <> __forceinline std::vector<void *>::~vector()
-{
-    _Tidy();
-}
-template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
-{
-}
-
 #include "VfxManager.h"
-
-// The temporary effect lists use the same destructor shape and call At out of
-// line.
-template __declspec(noinline) void std::vector<CCVisualEffect *>::_Tidy() throw();
-template <> __forceinline ECBase::ECDynArray<CCVisualEffect *>::~ECDynArray()
-{
-}
-
 #include "CameraRig.h"
 #include "CClientExoApp.h"
 #include "FinalizeVFXTask.h"
@@ -37,6 +17,24 @@ template <> __forceinline ECBase::ECDynArray<CCVisualEffect *>::~ECDynArray()
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/CrustHookMap.h"
 #include <string.h>
+
+// The event array inlines its destructor down to the stock vector's out-of-line
+// _Tidy.
+template __declspec(noinline) void std::vector<void *>::_Tidy() throw();
+template <> __forceinline std::vector<void *>::~vector()
+{
+    _Tidy();
+}
+template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
+{
+}
+
+// The temporary effect lists use the same destructor shape and call At out of
+// line.
+template __declspec(noinline) void std::vector<CCVisualEffect *>::_Tidy() throw();
+template <> __forceinline ECBase::ECDynArray<CCVisualEffect *>::~ECDynArray()
+{
+}
 
 template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
 {

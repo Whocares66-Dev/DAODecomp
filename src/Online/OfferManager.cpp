@@ -10,7 +10,6 @@
 #include "ECResMan/ResMan.h"
 #include "OnlineFeatures.h"
 #include "ContentManager.h"
-#include "Offer.h"
 #include "AddInsManager.h"
 #include "MD5.h"
 

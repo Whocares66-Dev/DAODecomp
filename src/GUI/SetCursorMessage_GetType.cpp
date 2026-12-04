@@ -4,12 +4,19 @@
 #include "GUI/SetCursorMessage.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "CClientExoApp.h"
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 #include "PopupData.h"
 #include "Graphics/IRenderableNode.h"
 #include "CCArea.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Stub.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "VfxManager.h"
+#include "CCVisualEffect.h"
+#include "CCCreature.h"
+#include "CAppearance.h"
+#include "CRules.h"
 
 // From src/GUI/0x005108E0_GUI_InstallScaleformAllocators.cpp
 // Candidate for 0x005108E0 GUI::InstallScaleformAllocators. Check: python
@@ -124,14 +131,6 @@ void RegisterMessageFactories()
 }
 
 } // namespace GUI
-
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "VfxManager.h"
-#include "CCVisualEffect.h"
-#include "CCCreature.h"
-#include "CAppearance.h"
-#include "CRules.h"
 
 extern CRules *g_rules;
 

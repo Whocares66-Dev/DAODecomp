@@ -23,6 +23,14 @@
 #include "TexManager/TextureManager.h"
 #include <wchar.h>
 #include "MaterialObjectRef.h"
+#include "Graphics/MaterialState.h"
+#include "Graphics/MaterialStateOverride.h"
+#include "Graphics/MaterialPassStateArray.h"
+#include "Multithreading/ScopedLock.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "ECBase/ECDynArray.h"
+#include "Multithreading/SynchSafePointerListBase.h"
+#include "Multithreading/SynchSafePointer.h"
 
 namespace
 {
@@ -107,16 +115,7 @@ template <> inline ECBase::ECDynArray<Graphics::MaterialParameterBlock *>::~ECDy
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-#include "Graphics/MaterialState.h"
-#include "Graphics/MaterialStateOverride.h"
-
 // From src/Rendering/0x004F25B0_Graphics_MaterialStateOverride_IsIdle.cpp
-
-#include "Graphics/MaterialPassStateArray.h"
-#include "Multithreading/ScopedLock.h"           // verified class header (tools/adopt.py)
-#include "Multithreading/SynchSafeDeleteQueue.h" // verified class header (tools/adopt.py)
-#include "ECBase/ECDynArray.h"
-#include "Multithreading/SynchSafePointerListBase.h"
 
 // FUNCTION: 0x004F2810
 void Graphics::MaterialObjectInstance::SetSemanticOverride(void *mat, int clear)
@@ -462,8 +461,6 @@ void Graphics::MaterialStateOverride::ApplyToPass(MaterialPassStateArray::PassBi
         }
     }
 }
-
-#include "Multithreading/SynchSafePointer.h"
 
 // From src/Rendering/0x004F3500_Graphics_MaterialPassStateArray_Clear.cpp
 // FUNCTION: 0x004F3500

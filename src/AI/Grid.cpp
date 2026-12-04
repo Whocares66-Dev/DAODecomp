@@ -5,6 +5,19 @@
 // (tools/tu_restore.py).
 
 #include "Pathfinding/AreaGridMap.h"
+#include "Pathfinding/Grid.h"
+#include <intrin.h>
+#include <stdlib.h>
+#include <xmmintrin.h>
+#include "Math/Vector3.h"
+#include "Pathfinding/MapAbstraction.h"
+#include <deque>
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ISceneInstance.h"
+#include "Physics/IPhysicsScene.h"
+#include "Math/CollisionOutputParameter.h"
+#include "GraphicsStructures/Object.h"
+#include "ECBase/ECDynArray.h"
 
 typedef std::map<int, Pathfinding::AreaGridEntry *>::_Mybase ClipTree;
 
@@ -39,15 +52,7 @@ template <> __declspec(noinline) void ClipTree::const_iterator::_Inc()
     }
 }
 
-#include "Pathfinding/Grid.h"
-#include <intrin.h>
-#include <stdlib.h>
-#include <xmmintrin.h>
-#include "Math/Vector3.h"
-#include "Pathfinding/MapAbstraction.h"
 #pragma intrinsic(_ReadWriteBarrier)
-
-#include <deque>
 
 namespace Pathfinding
 {
@@ -683,13 +688,6 @@ Pathfinding::Grid::~Grid()
         abstraction = 0;
     }
 }
-
-#include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ISceneInstance.h"
-#include "Physics/IPhysicsScene.h"
-#include "Math/CollisionOutputParameter.h"
-#include "GraphicsStructures/Object.h"
-#include "ECBase/ECDynArray.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

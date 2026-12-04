@@ -10,6 +10,7 @@
 #include "ECBase/ECString.h"
 #include <string.h>
 #include <stdlib.h>
+#include "ECBase/ECDynArrayOps.h"
 
 template __declspec(noinline) void std::vector<Physics::ActorUserRecord>::resize(size_type);
 template __declspec(noinline) void std::vector<Physics::ShapeUserRecord>::resize(size_type);
@@ -215,6 +216,5 @@ void Physics::UserDataEncoder::NXU_notifyTriangleMesh(NxTriangleMesh *mesh, cons
     }
 }
 
-#include "ECBase/ECDynArrayOps.h"
 // Folded with Core::VectorReserveIfLarger<unsigned int> (0x004572A0).
 template void ECBase::ECDynArray<const char *>::ReserveIfAboveSize(unsigned int);

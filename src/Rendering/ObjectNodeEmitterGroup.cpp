@@ -21,6 +21,7 @@
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
+#include "ECBase/ECDynArrayOps.h"
 
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
@@ -168,7 +169,6 @@ Graphics::IRenderableNode *GraphicsStructures::ObjectNodeEmitterGroup::vf2C()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"
 
 // Overrides with the same code as a sibling class's (the linker folded each pair).
 namespace GraphicsStructures

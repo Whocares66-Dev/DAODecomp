@@ -12,6 +12,8 @@
 #include "Resources.h"
 #include "XMLParser2/IXMLParser.h"
 #include <new>
+#include "Gff4/ListReader.h"
+#include <string.h>
 
 namespace XMLParser2
 {
@@ -650,10 +652,6 @@ void Animation::AnimationManager::RegisterTree(HandleArgument<AnimationTree> tre
 
 // FUNCTION: 0x00AD8950 `Animation::AnimationManager::FindTree'::`2'::`dynamic atexit destructor for 's_keyString''
 // FUNCTION: 0x00AD8960 `Animation::AnimationManager::FindAnimation'::`2'::`dynamic atexit destructor for 's_keyString''
-
-#include "Gff4/ListReader.h"
-#include "Gff4/Field.h"
-#include <string.h>
 
 static __forceinline Gff4::ListReader ReadListById(Gff4::StructReader *sr, unsigned int fieldId)
 {

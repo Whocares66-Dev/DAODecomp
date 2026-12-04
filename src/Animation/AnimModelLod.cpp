@@ -1,4 +1,5 @@
 #include "AnimModelLod.h"
+#include "IntLimits.h"
 
 class AnimModel;
 
@@ -7,7 +8,6 @@ namespace ECMemory
 {
 unsigned int GetCurrentPoolId();
 }
-#include "IntLimits.h"
 void _invalid_parameter_noinfo();
 typedef AnimModelLod::Entry Entry;
 #define first _Myfirst

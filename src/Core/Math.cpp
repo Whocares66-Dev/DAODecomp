@@ -6,9 +6,12 @@
 #include <math.h>
 #include <ostream>
 #include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
+#include "Math/VectorUA4f.h"
 #include <dao_x87.h>
 #include <xmmintrin.h>
+#include "Angle.h"
+#include "Quaternion.h"
+#include "Math/SineFade.h"
 
 static __forceinline float Len2(Vector3 v)
 {
@@ -20,8 +23,6 @@ __forceinline void Multiply(volatile float &out, const volatile float &a, float 
     out = a * b;
 }
 
-#include "Angle.h"
-
 // From src/Core/0x004CB490_Math_ReciprocalNR.cpp
 
 namespace Math
@@ -29,8 +30,6 @@ namespace Math
 float __cdecl ReciprocalNR(float x);
 
 }
-
-#include "Quaternion.h"
 
 static __forceinline float TwiceDiffTimes(float a, float b, float c)
 {
@@ -1154,8 +1153,6 @@ static __forceinline float RsqrtEstimate(float x)
     _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
     return r;
 }
-
-#include "Math/SineFade.h"
 
 namespace Math
 {

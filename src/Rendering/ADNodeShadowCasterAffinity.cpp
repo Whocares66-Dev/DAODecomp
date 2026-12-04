@@ -2,6 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "Renderer/ADMultiPassAffinity.h"
+#include "Renderer/ADNodeShadowCasterAffinity.h"
+#include "Renderer/ADNodeInvisibleShadowCasterAffinity.h"
 
 class ADMultiPassNode
 {
@@ -24,8 +26,6 @@ class ADMultiPassNode
     virtual char vslot15();
 };
 
-#include "Renderer/ADNodeShadowCasterAffinity.h"
-
 namespace Renderer
 {
 namespace ShadowMaps
@@ -41,8 +41,6 @@ struct ADNodeShadowCasterNode
     int vtable;
     unsigned partitionMask;
 };
-
-#include "Renderer/ADNodeInvisibleShadowCasterAffinity.h"
 
 struct ADNodeInvisibleShadowCasterNode
 {

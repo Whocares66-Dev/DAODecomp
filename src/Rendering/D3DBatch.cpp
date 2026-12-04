@@ -7,8 +7,10 @@
 #include "D3DDriver/D3DBatch.h"
 #include "ECBase/ECDynArray.h"
 #include <d3d9.h>
-#include "D3DDriver/D3DVertexStreamDriver.h" // verified class header (tools/adopt.py)
-#include "D3DDriver/D3DStateCache.h"         // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DStateCache.h"
+#include "D3DDriver/D3DBatchIndex.h"
+#include "Graphics/Batch.h"
 
 namespace D3DDriver
 {
@@ -20,8 +22,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
-#include "D3DDriver/D3DBatchIndex.h"
-
 // The folded ResetFrequency implementation preserves the stream argument in
 // ECX.
 
@@ -30,8 +30,6 @@ namespace D3DDriver
 typedef void(__thiscall *ResetFrequencyCall)(D3DVertexStreamDriver *, D3DStateCache *, int);
 
 }
-
-#include "Graphics/Batch.h"
 
 // From src/Rendering/0x00870850_D3DDriver_D3DBatch_SetElementCount.cpp
 // FUNCTION: 0x00870850

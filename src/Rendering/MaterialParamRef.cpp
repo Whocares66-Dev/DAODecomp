@@ -2,6 +2,18 @@
 // (tools/tu_restore.py).
 
 #include "Graphics/MaterialParamRef.h"
+#include "Graphics/MaterialParamVector4Array.h"
+#include "Graphics/MaterialParam.h"
+#include "Graphics/MaterialTextureParam.h"
+#include "Graphics/MaterialTextureParamRef.h"
+#include "Graphics/TemplateShaderParam.h"
+#include "Graphics/TemplateShaderParamRef.h"
+#include "Graphics/MaterialParameterBlock.h"
+#include "Graphics/MaterialParameterNames.h"
+#include "Graphics/Texture.h"
+#include "Math/Matrix4x4f.h"
+#include "Math/Vector4f.h"
+#include "Multithreading/SynchSafePointer.h"
 
 namespace Graphics
 {
@@ -94,19 +106,6 @@ class MaterialDriver
 };
 
 } // namespace Graphics
-
-#include "Graphics/MaterialParamVector4Array.h"
-#include "Graphics/MaterialParam.h"
-#include "Graphics/MaterialTextureParam.h"
-#include "Graphics/MaterialTextureParamRef.h"
-#include "Graphics/TemplateShaderParam.h"
-#include "Graphics/TemplateShaderParamRef.h"
-#include "Graphics/MaterialParameterBlock.h"
-#include "Graphics/MaterialParameterNames.h"
-#include "Graphics/Texture.h"
-#include "Math/Matrix4x4f.h"
-#include "Math/Vector4f.h"
-#include "Multithreading/SynchSafePointer.h"
 
 namespace Graphics
 {

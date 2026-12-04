@@ -3,21 +3,6 @@
 
 #include "GUI/ScaleformAtlas.h"
 #include "ScaleformAtlasReader.h"
-
-template <>
-__declspec(noinline) stdext::hash_map<ECBase::ECString, GUI::AtlasEntry>::hash_map(const key_compare &compare,
-                                                                                   const allocator_type &allocator)
-    : _Mybase(compare, allocator)
-{
-}
-
-template <>
-__forceinline StringMap<GUI::AtlasEntry, ECBase::ECString>::StringMap(GUI::AtlasEntry value)
-    : map(Map::key_compare(), Map::allocator_type())
-{
-    defaultValue = value;
-}
-
 #include "FloatyLayer.h"
 #include "CCObject.h"
 #include "Eclipse/IGraphicsInternal.h"
@@ -32,6 +17,20 @@ __forceinline StringMap<GUI::AtlasEntry, ECBase::ECString>::StringMap(GUI::Atlas
 #include "CClientExoApp.h"
 #include "CGameObject.h"
 #include "EC/WorldTimer.h"
+
+template <>
+__declspec(noinline) stdext::hash_map<ECBase::ECString, GUI::AtlasEntry>::hash_map(const key_compare &compare,
+                                                                                   const allocator_type &allocator)
+    : _Mybase(compare, allocator)
+{
+}
+
+template <>
+__forceinline StringMap<GUI::AtlasEntry, ECBase::ECString>::StringMap(GUI::AtlasEntry value)
+    : map(Map::key_compare(), Map::allocator_type())
+{
+    defaultValue = value;
+}
 
 namespace Math
 {

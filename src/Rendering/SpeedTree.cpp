@@ -19,6 +19,17 @@
 #include "Math/VectorUA4f.h"
 #include <algorithm>
 #include <math.h>
+#include <ctype.h>
+#include <sstream>
+#include "String/String.h"
+#include <string.h>
+#include <vector>
+#include "GraphicsStructures/Mesh.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Renderer/VertexStreamList.h"
+#include "CSpeedWind.h"
 
 extern ECSpeedTreeAllocator g_speedTreeAllocator;
 
@@ -38,22 +49,10 @@ unsigned short *__cdecl FloatsToHalfFloats(unsigned short *dest, const float *so
 
 }
 
-#include <ctype.h>
-#include <sstream>
-#include "String/String.h"
-
 static __forceinline unsigned int CrcOf(const ECBase::ECString &s)
 {
     return Crc32Wide(s.c_str(), (int)s.size());
 }
-
-#include <string.h>
-#include <vector>
-#include "GraphicsStructures/Mesh.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Graphics/GraphicsDriver.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
-#include "Renderer/VertexStreamList.h"
 
 extern ECBase::ECString g_emptyString;
 
@@ -142,8 +141,6 @@ static __forceinline void AssignMeshName(GraphicsStructures::Mesh *target, const
     target->name = name;
 }
 
-#include "GraphicsStructures/SpeedTreeModel.h"
-
 // FUNCTION: 0x0052BFA0
 void GraphicsStructures::SpeedTreeModel::EnsureSptExtension(ECBase::ECString *path)
 {
@@ -162,8 +159,6 @@ void __stdcall SpeedTree::ScaleExtent(float *colors, float scale)
         colors[5] = scale * colors[5];
     }
 }
-
-#include "CSpeedWind.h"
 
 namespace SpeedTree
 {

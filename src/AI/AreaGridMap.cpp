@@ -10,6 +10,11 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
 #include <float.h>
+#include "Gff4/ListReader.h"
+#include "Gff4/ValueRef.h"
+#include <string>
+#include <intrin.h>
+#include <xmmintrin.h>
 
 extern const double DAT_00AE7FF0;
 
@@ -93,12 +98,6 @@ static __forceinline bool ReadArrayById(Gff4::StructReader &reader, unsigned int
 inline __declspec(noinline) Pathfinding::MapAbstractionBuilder::~MapAbstractionBuilder()
 {
 }
-
-#include "Gff4/ListReader.h"
-#include "Gff4/ValueRef.h"
-#include <string>
-#include <intrin.h>
-#include <xmmintrin.h>
 
 typedef std::wstring WideString;
 

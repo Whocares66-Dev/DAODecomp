@@ -33,6 +33,8 @@
 #include "Console/Console.h"
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsNxActorVariableSet.h"
+#include "Physics/ShapePrototype.h"
+#include "Physics/JointPrototype.h"
 
 // The records are built in place without an unwind entry (no matching placement
 // delete): the exe's setters call the constructor on operator new's result with
@@ -144,9 +146,6 @@ NxMat34 __cdecl ToNxMat34(const float *src);
 void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
 
 } // namespace Physics
-
-#include "Physics/ShapePrototype.h"
-#include "Physics/JointPrototype.h"
 
 template __declspec(noinline) void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
 

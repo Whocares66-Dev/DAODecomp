@@ -2,6 +2,9 @@
 // (tools/tu_restore.py).
 
 #include "Renderer/ADNodeShadowCasterAffinity.h"
+#include "ECBase/ECString.h"
+#include "Renderer/ADMaterialNameAffinity.h"
+#include "MaterialObjectRef.h"
 
 namespace Renderer
 {
@@ -18,10 +21,6 @@ struct ADNodeShadowCasterNode
     int unk0;
     unsigned unk4;
 };
-
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
-#include "Renderer/ADMaterialNameAffinity.h"
-#include "MaterialObjectRef.h" // verified class header (tools/adopt.py)
 
 class ADNodeBase
 {

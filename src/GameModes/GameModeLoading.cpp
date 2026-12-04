@@ -4,7 +4,7 @@ bool IsLogSuppressed();
 #include "GameModeLoading.h"
 #include "GameModeLoadingData.h"
 #include "GameModePregameData.h"
-#include "GameModeLoadingState.h" // verified class header (tools/adopt.py)
+#include "GameModeLoadingState.h"
 #include "AIMaster.h"
 #include "CCArea.h"
 #include "CAmbientDialogManager.h"
@@ -39,7 +39,6 @@ bool IsLogSuppressed();
 #include "CProjectileManager.h"
 #include "Stub.h"
 #include "WorldMap.h"
-#include <vector>
 #include <hash_map>
 #include <xmmintrin.h>
 #include "Resources.h"
@@ -59,9 +58,9 @@ bool IsLogSuppressed();
 #include "SmartData/SmartObject.h"
 #include "Graphics/MaterialShaderManager.h"
 #include "Animation/AnimationManager.h"
-#include "Multithreading/SynchSafeDeleteQueue.h" // verified class header (tools/adopt.py)
-#include "Graphics/MaterialStateManager.h"       // verified class header (tools/adopt.py)
-#include "Graphics/MaterialManager.h"            // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "Graphics/MaterialStateManager.h"
+#include "Graphics/MaterialManager.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "EclipseGame.h"
@@ -77,6 +76,17 @@ bool IsLogSuppressed();
 #include "Gff4/BlockRef.h"
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
+#include "CRules.h"
+#include "GdaStore.h"
+#include "C2DASource.h"
+#include "SaveLoadProxy.h"
+#include "AddInList.h"
+#include "AddInsManager.h"
+#include "Renderer/ShaderParameter.h"
+#include "MovementPath.h"
+#include "MovementParameters.h"
+#include "PartyFollow.h"
+#include "LodManager.h"
 
 namespace
 {
@@ -1750,33 +1760,6 @@ void GameModeLoading::Update(float dt)
 }
 
 // From src/GameModes/0x006C6520_GameModeLoading_Worker.cpp
-#include "GameModeLoading.h"
-#include "GameModeLoadingState.h"
-#include "CClientExoApp.h"
-#include "CCModule.h"
-#include "CSAreaList.h"
-#include "CCParty.h"
-#include "CCPlayer.h"
-#include "CCCreature.h"
-#include "CRules.h"
-#include "GdaStore.h"
-#include "C2DASource.h"
-#include "SaveGame.h"
-#include "SaveLoadProxy.h"
-#include "EC/WorldTimer.h"
-#include "AIMaster.h"
-#include "WorldDatabase.h"
-#include "EclipseGame.h"
-#include "AddInList.h"
-#include "AddInsManager.h"
-#include "OnlineFeatures.h"
-#include "Renderer/ShaderParameter.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "GameModeController.h"
-#include "CGameEffect.h"
-#include "EngineServices.h"
-#include "ECLog.h"
-#include "Stub.h"
 
 extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -2148,19 +2131,6 @@ void GameModeLoading::AreaLoadSteps()
     }
 }
 
-#include "GameModeLoading.h"
-#include "GameModeLoadingState.h"
-#include "CClientExoApp.h"
-#include "CCPlayer.h"
-#include "CCParty.h"
-#include "CCModule.h"
-#include "CSAreaList.h"
-#include "CCCreature.h"
-#include "CCArea.h"
-#include "MovementPath.h"
-#include "MovementParameters.h"
-#include "PartyFollow.h"
-
 // FUNCTION: 0x006C73C0
 void GameModeLoading::PlaceParty()
 {
@@ -2242,7 +2212,6 @@ void GameModeLoading::RegisterMessageHandlers()
 }
 
 // the exe folds this body with GameModeExplore::SetLodBandEdges (0x0070AB10)
-#include "LodManager.h"
 extern LodManager g_lodManager;
 
 void GameModeLoading::SetLodBandEdges()

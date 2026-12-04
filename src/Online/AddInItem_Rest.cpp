@@ -8,6 +8,7 @@
 #include "EclipseGame.h"
 #include "OfferManager.h"
 #include "dao_vc8_intrin.h"
+#include <stddef.h>
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace Online
@@ -15,7 +16,6 @@ namespace Online
 void __cdecl ParseReleaseDate(ECBase::ECString &);
 }
 
-#include <stddef.h>
 namespace
 {
 typedef AddInItem StdLayoutClass0;

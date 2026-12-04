@@ -27,6 +27,8 @@
 #include "Renderer/ShadowMaps/Partition.h"
 #define Core FrameBufferCore
 #include "Renderer/FrameBufferEffects.h"
+#include "GraphicsStructures/Object.h"
+#include "ECBase/ECDynArray.h"
 #undef Core
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
@@ -65,8 +67,6 @@ void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned in
 
 } // namespace SpeedTree
 
-#include "GraphicsStructures/Object.h"
-
 extern unsigned char g_depthPassColorWrite;
 
 namespace Renderer
@@ -84,9 +84,6 @@ void *__cdecl GetPreallocatedResource(int index);
 void *__cdecl GetColorCurveTextureRef();
 
 } // namespace Renderer
-
-#include "ECBase/ECDynArray.h"
-
 
 struct VectorStorage
 {

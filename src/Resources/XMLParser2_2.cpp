@@ -1,4 +1,5 @@
 #include "XMLParser2/ExpatParser.h"
+#include "ECMemory/Pools.h"
 
 extern "C"
 {
@@ -18,8 +19,6 @@ XMLParser2::ExpatParser::~ExpatParser()
 {
     XML_ParserFree(parser);
 }
-
-#include "ECMemory/Pools.h"
 
 // Expat's memory handling suite: malloc, realloc and free.
 void *XMLParser2::ExpatParser::s_memorySuite[3] = {

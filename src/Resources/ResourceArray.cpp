@@ -1,4 +1,5 @@
 #include "ResourceArray.h"
+#include <new>
 
 // FUNCTION: 0x004CC4A0
 ResourceArray::Entry *ResourceArray::Copy(Entry *first, Entry *last, Entry *dest)
@@ -51,8 +52,6 @@ void ResourceArray::Clear(bool destroy)
         vec.resize(0);
     }
 }
-
-#include <new>
 
 // FUNCTION: 0x004CCDF0
 ResourceArray::Entry *ResourceArray::CopyToNew(Entry *first, Entry *last, Entry *dest)

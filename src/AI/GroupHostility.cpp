@@ -432,8 +432,6 @@ GroupHostility::~GroupHostility()
 }
 
 // From src/AI/0x0064B830_GroupHostility_FindHostilityRow.cpp
-#include "GroupHostility.h"
-#include "HostilityRow.h"
 
 static __forceinline HostilityRow *&GetRow(ECBase::ECDynArray<HostilityRow *> *v, int pos)
 {

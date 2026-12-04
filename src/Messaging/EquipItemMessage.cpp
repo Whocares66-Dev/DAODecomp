@@ -1,5 +1,6 @@
 #include "EquipItemMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo EquipItemMessage::s_classInfo = {-1, 0};
 unsigned int EquipItemMessage::GetType::s_guard;
@@ -81,8 +82,6 @@ void EquipItemMessage::vf24(int, int)
 void EquipItemMessage::vf20(int, int, int, int)
 {
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x007738C0
 void EquipItemMessage::Read(void *stream)

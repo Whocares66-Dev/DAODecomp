@@ -6,14 +6,13 @@
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include <string.h>
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
+#include "GraphicsStructures/ObjectNodeAmbientLight.h"
 
 namespace Math
 {
 float __cdecl FastSqrt(float x);
 
 }
-
-#include "GraphicsStructures/ObjectNodeAmbientLight.h"
 
 static __forceinline double AbsSum2(float a, float b)
 {

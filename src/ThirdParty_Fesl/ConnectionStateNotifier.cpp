@@ -2,7 +2,6 @@
 #include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/AllocatorImpl.h"
-#include "Fesl/ConnectionManagerImpl.h"
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>

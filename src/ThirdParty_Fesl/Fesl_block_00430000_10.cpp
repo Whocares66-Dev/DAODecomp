@@ -9,7 +9,6 @@
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 #include "Fesl/ConnectionManagerImpl.h"
-#include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/ConnectionStateHandler.h"
 #include "Fesl/ErrorContainerReader.h"
 #include "Fesl/ListenerList.h"

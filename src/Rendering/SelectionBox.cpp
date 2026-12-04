@@ -7,6 +7,8 @@
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "GraphicsStructures/SelectionBox.h"
+#include <vector>
+#include "GraphicsStructures/VertexElemEntry.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 
@@ -159,14 +161,10 @@ struct VertexBlock
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-#include <vector>
-
 namespace GraphicsStructures
 {
 unsigned int GetVertexStride(VertexElement *elements);
 }
-
-#include "GraphicsStructures/VertexElemEntry.h"
 
 template <>
 void std::vector<GraphicsStructures::VertexElemEntry>::push_back(const GraphicsStructures::VertexElemEntry &);

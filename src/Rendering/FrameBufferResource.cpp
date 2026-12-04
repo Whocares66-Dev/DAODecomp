@@ -10,6 +10,7 @@ typedef char FrameBufferResourceSize[sizeof(Renderer::FrameBufferResource) == 0x
 
 #include "Renderer/IFBGenericSurfaceResource.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include <stddef.h>
 
 wchar_t *__cdecl wcsncpy(wchar_t *dst, const wchar_t *src, size_t count);
 
@@ -30,8 +31,6 @@ __forceinline unsigned length(const wchar_t *s)
     } while (c);
     return p - q;
 }
-
-#include <stddef.h>
 
 namespace
 {

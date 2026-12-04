@@ -12,6 +12,8 @@
 #include "Physics/PhysicsActor.h"
 #include "Physics/PhysicsCloth.h"
 #include "Eclipse/IGraphicsInternal.h"
+#include "GraphicsStructures/Dependency.h"
+#include "Math/VectorUA4f.h"
 
 template __declspec(noinline) GraphicsStructures::ObjectNodeEmitter **ECBase::ECDynArray<
     GraphicsStructures::ObjectNodeEmitter *>::Begin();
@@ -68,12 +70,8 @@ done:
         boneNodes[index] = node;
 }
 
-#include "GraphicsStructures/Dependency.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
-
-template __declspec(noinline) GraphicsStructures::Dependency
-    *&ECBase::ECDynArray<GraphicsStructures::Dependency *>::operator[](unsigned int);
+template __declspec(noinline) GraphicsStructures::Dependency *&ECBase::ECDynArray<
+    GraphicsStructures::Dependency *>::operator[](unsigned int);
 template __declspec(noinline) GraphicsStructures::EmitterPhysicsBindRule *ECBase::ECDynArray<
     GraphicsStructures::EmitterPhysicsBindRule>::Begin();
 template __declspec(noinline) GraphicsStructures::EmitterPhysicsBindRule *ECBase::ECDynArray<
@@ -84,7 +82,6 @@ namespace Physics
 class PhysicsActor;
 }
 
-#include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 static __forceinline GraphicsStructures::Dependency *&GetDependency(
     ECBase::ECDynArray<GraphicsStructures::Dependency *> &deps, unsigned int index)
@@ -167,7 +164,6 @@ bool GraphicsStructures::Object::BindEmittersToFollowedActorShapes(Object *objec
 }
 
 // Candidate for 0x0054D860 GraphicsStructures::Object::AttachToObjectNode.
-#include "Math/VectorUA4f.h"
 
 // Out of line in the exe (0x004E9640, one folded body for pointer elements),
 // its body visible to its callers.

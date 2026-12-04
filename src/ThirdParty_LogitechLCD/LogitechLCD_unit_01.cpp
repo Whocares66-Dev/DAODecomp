@@ -1,5 +1,7 @@
 #include <windows.h>
 #include "CEzLcd.h"
+#include <new>
+#include "CLCDStreamingText.h"
 
 // Updates the embedded object and returns its status as an HRESULT.
 // From src/ThirdParty_LogitechLCD/0x008974F0_FUN_008974F0.cpp
@@ -73,8 +75,6 @@ void *FUN_00897740(const int *first, const int *last, int *end)
     return dst;
 }
 
-#include "CEzLcd.h"
-
 // Selects a page by index and locks it on the LCD.
 // From src/ThirdParty_LogitechLCD/0x008978D0_FUN_008978D0.cpp
 // FUNCTION: 0x008978D0
@@ -96,7 +96,6 @@ int CEzLcdPage::SetText(int handle, int text)
     return FUN_008983D0(handle, reinterpret_cast<const wchar_t *>(text), 0);
 }
 
-#include <new>
 // Emit the exe's out-of-line std::bad_alloc::bad_alloc(const char *) COMDAT.
 #pragma inline_depth(0)
 // FUNCTION: 0x00401040 std::bad_alloc::bad_alloc
@@ -115,8 +114,6 @@ void __stdcall FUN_00899830(unsigned *destination, const unsigned *source)
         *destination = *source;
 }
 
-#include "CLCDStreamingText.h"
-
 // From src/ThirdParty_LogitechLCD/0x00899E10_CLCDStreamingText_Show.cpp
 // FUNCTION: 0x00899E10
 void CLCDStreamingText::Show(BOOL bShow)
@@ -124,7 +121,6 @@ void CLCDStreamingText::Show(BOOL bShow)
     CLCDCollection::Show(bShow);
 }
 
-#include <windows.h>
 #pragma optimize("s", on)
 struct LcdFunctions; // the interface table the LCD server's GetInterface returns
 // The LCD server's library, its GetInterface entry and the path it was loaded from (read from the registry key).
@@ -147,7 +143,6 @@ int FUN_00908EB5()
     return 1;
 }
 
-#include <windows.h>
 int FUN_00908EB5();
 #pragma optimize("s", on)
 #pragma optimize("y", off)

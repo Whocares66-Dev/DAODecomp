@@ -1,4 +1,5 @@
 #include "MeleeRings.h"
+#include <algorithm>
 
 extern "C" void _invalid_parameter_noinfo();
 
@@ -22,7 +23,7 @@ void *operator new(size_t);
 
 namespace std
 {
-template __declspec(noinline) void vector<unsigned int>::resize(size_type);                       // 0x0063D330
+template __declspec(noinline) void vector<unsigned int>::resize(size_type); // 0x0063D330
 } // namespace std
 
 // From src/Game/0x007CBC50_MeleeRings_ClearBody.cpp
@@ -138,8 +139,6 @@ MeleeRings::~MeleeRings()
 }
 
 // From src/Game/0x007CC1A0_MeleeRings_NearestUsableRing.cpp
-#include "MeleeRings.h"
-#include <algorithm>
 
 struct LodLess
 {

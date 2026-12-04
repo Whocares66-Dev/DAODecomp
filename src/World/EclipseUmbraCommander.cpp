@@ -18,6 +18,7 @@
 #include "Renderer/RenderContext.h"
 #include "Renderer/ShadowMaps.h"
 #include "Umbra/Matrix4x4.h"
+#include "ECBase/ECDynArrayOps.h"
 
 extern unsigned int g_multisampleRequest;
 extern unsigned int g_multisampleLimit;
@@ -233,4 +234,3 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

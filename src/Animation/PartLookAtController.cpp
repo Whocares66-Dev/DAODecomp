@@ -1,14 +1,14 @@
 #include "AnimBase.h"
 #include "PartLookAtController.h"
+#include "LookAt.h"
+#include "Math/VectorUA4f.h"
+#include <math.h>
+#include "dao_vc8_intrin.h"
 
 __forceinline void *operator new(unsigned int, Quaternion *p)
 {
     return p;
 }
-#include "LookAt.h"
-#include "Math/VectorUA4f.h"
-#include <math.h>
-#include "dao_vc8_intrin.h"
 
 extern const double g_secondsPerAnimationFrame = 0.033333335f;
 

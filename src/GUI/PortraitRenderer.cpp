@@ -20,6 +20,12 @@
 #include "SaveGame.h"
 #include "ScriptVariableKey.h"
 #include "TexManager/TextureManager.h"
+#include "Quaternion.h"
+#include "Math/Vector3f.h"
+#include "Math/Vector4f.h"
+#include "Graphics/IBaseObject.h"
+#include "Graphics/RenderTarget.h"
+#include <dao_x87.h>
 
 extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -377,13 +383,6 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
     scene->drawOnce = 1;
     return 1;
 }
-
-#include "Quaternion.h"
-#include "Math/Vector3f.h"
-#include "Math/Vector4f.h"
-#include "Graphics/IBaseObject.h"
-#include "Graphics/RenderTarget.h"
-#include <dao_x87.h>
 
 static __forceinline Vector3f Scaled(const Vector3 &v, float scale)
 {

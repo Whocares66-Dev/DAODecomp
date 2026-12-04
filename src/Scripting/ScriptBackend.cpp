@@ -32,6 +32,10 @@
 #include "WorldMap.h"
 #include <intrin.h>
 #include <xmmintrin.h>
+#include "SmartData/Attribute.h"
+#include "CCParty.h"
+#include "CVirtualMachine.h"
+#include "ClientScriptCommand.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern const int DAT_00B5940C;
@@ -590,10 +594,6 @@ void *CCCombatData::ForScript_GetAttackImpactDamageEffect(void *id)
 }
 
 // From src/Scripting/0x006D9070_ClientScriptCommand_ADDABILITY.cpp
-#include "SmartData/Attribute.h"
-#include "CCParty.h"
-#include "CVirtualMachine.h"
-#include "ClientScriptCommand.h"
 
 // Out of line in the exe (the folded getter 0x0053CC40); its body is visible to
 // the unit, so the ability id stays in edi across the calls.

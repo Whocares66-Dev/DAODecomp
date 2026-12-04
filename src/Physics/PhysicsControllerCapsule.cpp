@@ -2,6 +2,12 @@
 // (tools/tu_restore.py).
 
 #include "Physics/PhysicsControllerHitReport.h"
+#include "Physics/PhysicsControllerCapsule.h"
+#include "Physics/PhysicsScene.h"
+#include "Physics/PhysicsManager.h"
+#include <xmmintrin.h>
+#include <NxPhysics.h>
+#include <NxController.h>
 
 class NxControllerShapeHitAction
 {
@@ -31,10 +37,6 @@ namespace Physics
 unsigned long long __cdecl FromNxControllersHit(const NxControllersHit *hit);
 
 }
-
-#include "Physics/PhysicsControllerCapsule.h"
-#include "Physics/PhysicsScene.h"
-#include "Physics/PhysicsManager.h"
 
 namespace Physics
 {
@@ -140,12 +142,9 @@ Physics::PhysicsControllerHitReport::PhysicsControllerHitReport()
 }
 
 // From src/Physics/0x00837970_Physics_FromNxControllerShapeHit.cpp
-#include <xmmintrin.h>
 #ifndef WIN32
 #define WIN32
 #endif
-#include <NxPhysics.h>
-#include <NxController.h>
 
 struct __declspec(align(16)) MyNxVec3
 {

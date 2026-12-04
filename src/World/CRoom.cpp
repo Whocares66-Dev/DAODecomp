@@ -21,6 +21,19 @@
 #include "Multithreading/ThreadManager.h"
 #include "Stub.h"
 #include <hash_map>
+#include "CResRef.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/Field.h"
+#include "Math/Vector3.h"
+#include "Math/Vector4f.h"
+#include "Resources.h"
+#include <string.h>
+#include <xmmintrin.h>
+#include "ECBase/ECDynArrayOps.h"
 
 bool CRoom::EnsurePoolId(int index)
 {
@@ -647,22 +660,6 @@ bool CRoom::SeesRoom(CRoom *otherRoom)
     return false;
 }
 
-#include "CRoom.h"
-#include "CResRef.h"
-#include "EC/ChunkManager.h"
-#include "EC/ModelPlacementArray.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/FieldIds.h"
-#include "Gff4/StructReader.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/TemplateView.h"
-#include "Gff4/Field.h"
-#include "Math/Vector3.h"
-#include "Math/Vector4f.h"
-#include "Resources.h"
-#include <string.h>
-#include <xmmintrin.h>
-
 extern const unsigned int DAT_00AF046C;
 
 // The exe calls these out of line.
@@ -889,4 +886,3 @@ bool CRoom::IsLoaded()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

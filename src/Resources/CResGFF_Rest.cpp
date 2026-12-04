@@ -6,6 +6,11 @@
 #include "ECBase/ECString.h"
 #include "LocString.h"
 #include <windows.h>
+#include "CResRef.h"
+#include "dao_vc8_intrin.h"
+#include "EngineServices.h"
+#include "ECLog.h"
+#include "ECFileAccess/Aliases.h"
 
 inline Resources::~Resources()
 {
@@ -59,13 +64,6 @@ CResGFF::CResGFF(void *source)
       resourceAC(((CResGFF *)source)->resourceAC), replaceExistingFields(((CResGFF *)source)->replaceExistingFields)
 {
 }
-
-#include "CResRef.h"
-#include "dao_vc8_intrin.h"
-
-#include "EngineServices.h"
-#include "ECLog.h"
-#include "ECFileAccess/Aliases.h"
 
 extern const unsigned int DAT_00AF046C;
 

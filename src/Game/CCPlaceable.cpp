@@ -78,7 +78,6 @@
 #include "FixedArray.h"
 // its element access is out of line (0x0074BF90, TemplateInstantiations.cpp)
 template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const;
-#include "FixedArray.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
@@ -94,6 +93,11 @@ template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) c
 #include "HideFullScreenGUIMessage.h"
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
+#include "Combat.h"
+#include "MovementPath.h"
+#include "Geometry.h"
+#include "Journal.h"
+#include "ECBase/ECDynArrayOps.h"
 
 Messages::ClassInfo CCPlaceable::s_classInfo = {-1, 0};
 
@@ -2449,15 +2453,6 @@ void *CCPlaceable::GetNearestPointInList(void *out, void *query)
     return result;
 }
 
-#include "CCPlaceable.h"
-#include "CCCreature.h"
-#include "CCArea.h"
-#include "CClientExoApp.h"
-#include "Combat.h"
-#include "MovementPath.h"
-#include "Math/Vector3.h"
-#include <math.h>
-
 namespace
 {
 struct PatchUseResult
@@ -2585,8 +2580,6 @@ unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f
     }
     return true;
 }
-
-#include "Geometry.h"
 
 extern const double DAT_00B1BD60; // 2.5, used for the comparison
 extern const float DAT_00B03B08;  // 2.5f, stored when clamped
@@ -2745,8 +2738,6 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
     return result;
 }
 
-#include "Journal.h"
-
 // Folded with CCCreature::SetPlotDestination (0x0069F1E0).
 void CCPlaceable::SetPlotDestination(bool value)
 {
@@ -2780,4 +2771,3 @@ void CCPlaceable::SetPlotGiver(bool flag)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

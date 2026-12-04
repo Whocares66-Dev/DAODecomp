@@ -15,6 +15,14 @@ const float Pathfinding::Grid::s_defaultCellSize = 0.75f;
 
 #include "Pathfinding/SearchEnvironment.h"
 #include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ISceneInstance.h"
+#include "Physics/IPhysicsScene.h"
+#include "Math/CollisionOutputParameter.h"
+#include "GraphicsStructures/Object.h"
+#include "ECBase/ECDynArray.h"
+#include "Pathfinding/FineSearch.h"
+#include "EC/ITimer.h"
 
 // From src/AI/0x00A455A0_Pathfinding_Grid_CanStepOnto.cpp
 // FUNCTION: 0x00A455A0
@@ -23,13 +31,6 @@ bool Pathfinding::Grid::CanStepOnto(unsigned row, unsigned column)
     unsigned char kind = CellKind(row, column);
     return kind < 8;
 }
-
-#include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ISceneInstance.h"
-#include "Physics/IPhysicsScene.h"
-#include "Math/CollisionOutputParameter.h"
-#include "GraphicsStructures/Object.h"
-#include "ECBase/ECDynArray.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -65,9 +66,6 @@ bool Pathfinding::Grid::CanStep(unsigned fromRow, unsigned fromColumn, unsigned 
     return CellKind(fromRow, fromColumn) < 9 && CellKind(toRow, toColumn) < 8 &&
            CellHeightDifference(fromRow, fromColumn, toRow, toColumn) <= 0.5f;
 }
-
-#include "Pathfinding/FineSearch.h"
-#include "EC/ITimer.h" // verified class header (tools/adopt.py)
 
 void __cdecl _invalid_parameter_noinfo();
 

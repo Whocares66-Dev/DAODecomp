@@ -1,15 +1,7 @@
 #include "CCCombatData.h"
 #include "CCParty.h"
-
-static __forceinline float StoreCost(volatile float *out, float value)
-{
-    *out = value;
-    return value;
-}
-
 #include "LodManager.h"
 #include <algorithm>
-
 #include "AnimBase.h"
 #include "CAppearance.h"
 #include "CCArea.h"
@@ -21,6 +13,13 @@ static __forceinline float StoreCost(volatile float *out, float value)
 #include "Clock.h"
 #include "EC/ChunkManager.h"
 #include "Math/Vector4f.h"
+#include "GameModeController.h"
+
+static __forceinline float StoreCost(volatile float *out, float value)
+{
+    *out = value;
+    return value;
+}
 
 char g_modelLodOrder;
 float g_objectShowDistance = 60.0f;
@@ -605,7 +604,6 @@ void LodManager::Update(float deltaTime)
     }
 }
 
-#include "GameModeController.h"
 // FUNCTION: 0x00618A90
 void LodManager::UpdateObjectBand(unsigned int id)
 {

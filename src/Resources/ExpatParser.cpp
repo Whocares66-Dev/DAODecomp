@@ -4,6 +4,7 @@
 #include "XMLParser2/ExpatApi.h"
 #include "XMLParser2/XMLAttributes.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
+#include "ECMemory/Pools.h"
 
 extern "C"
 {
@@ -189,8 +190,6 @@ bool XMLParser3000::ExpatParser::Parse(const char *buffer, int length, XMLNodeBu
     }
     return false;
 }
-
-#include "ECMemory/Pools.h"
 
 // Expat's memory handling suite: malloc, realloc and free.
 void *XMLParser3000::ExpatParser::s_memorySuite2[3] = {

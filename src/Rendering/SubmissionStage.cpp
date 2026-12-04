@@ -11,6 +11,7 @@
 #include "SmartData/Attribute.h"
 #include "VC8StringOperations.h"
 #include "dao_vc8_intrin.h"
+#include "ECBase/ECDynArrayOps.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -563,4 +564,3 @@ void Renderer::SubmissionStage::SetRenderMode(int mode)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

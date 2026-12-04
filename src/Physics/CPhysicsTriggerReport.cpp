@@ -1,6 +1,7 @@
 #include "CPhysicsTriggerReport.h"
 #include "CCPlaceable.h"
 #include "VisualEffectParams.h"
+#include "CClientExoApp.h"
 
 struct PhysicsCtrlUser
 {
@@ -37,8 +38,6 @@ struct PhysicsCtrlUser
     virtual void vf78();
     virtual void vf7C(void *p, int n);
 };
-
-#include "CClientExoApp.h"
 
 class NxActor;
 

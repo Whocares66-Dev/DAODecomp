@@ -14,6 +14,7 @@
 #include "Console/TemplateConsoleFunc.h"
 #include <vector>
 #include <string>
+#include "ECBase/ECDynArrayOps.h"
 
 // The console name map erases its tree nodes out of line.
 typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;
@@ -1109,7 +1110,6 @@ static Multithreading::Mutex s_consoleMutex(1, 0);
 #pragma bss_seg(pop)
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"
 
 // folded in the exe with Stub::SetFloat_0x20 (0x00A55D60); out of line here: the constructor
 // 0x008449B0 calls it

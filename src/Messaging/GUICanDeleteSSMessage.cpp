@@ -1,5 +1,6 @@
 #include "GUICanDeleteSSMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo GUICanDeleteSSMessage::s_classInfo = {-1, 0};
 unsigned int GUICanDeleteSSMessage::GetType::s_guard;
@@ -43,8 +44,6 @@ void *GUICanDeleteSSMessage::GetName()
     static ECBase::ECString s_name(L"GUICanDeleteSSMessage");
     return &s_name;
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x00774030
 void GUICanDeleteSSMessage::Read(void *stream)

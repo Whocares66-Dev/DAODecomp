@@ -29,6 +29,8 @@ bool IsLogSuppressed();
 #include "ECBase/ECString.h"
 #include "PopupData.h"
 #include "GUI/DragonAgeGUISystem.h"
+#include <tinyxml.h>
+#include "ECBase/ECDynArrayOps.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -1729,8 +1731,6 @@ void DADM::ShowDownloadFailedPopup()
     }
 }
 
-#include <tinyxml.h>
-
 static __forceinline void ReadOfferField(TiXmlElement *offer, const char *key, DADM::OfferEntry *entry,
                                          ECBase::ECString DADM::OfferEntry::*field)
 {
@@ -1916,4 +1916,3 @@ bool DADM::ProcessPacket()
 // FUNCTION: 0x0048E6D0 std::deque<unsigned int>::deque
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

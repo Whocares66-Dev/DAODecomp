@@ -10,9 +10,7 @@
 #include "Gff4/RootedFile.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-#include "CResGFF.h"
 #undef GetObject
-#include "Command.h"
 extern CRules *g_rules;
 
 // From src/Game/0x00741F10_Command_Command.cpp

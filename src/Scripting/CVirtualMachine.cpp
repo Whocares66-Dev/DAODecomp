@@ -15,6 +15,10 @@
 class CVirtualMachine;
 
 #include "ScriptDebugger.h"
+#include "ResumeRecord.h"
+#include "Math/Vector3.h"
+#include "Math/Vector4f.h"
+#include <xmmintrin.h>
 
 #pragma comment(                                                                                                       \
     linker,                                                                                                            \
@@ -605,10 +609,6 @@ void CVirtualMachine::DeleteScript(CVirtualMachineScript *script)
     }
 }
 
-#include "ResumeRecord.h"
-#include "Math/Vector3.h"
-#include "Math/Vector4f.h"
-#include <xmmintrin.h>
 #define ReadBE32(p, o)                                                                                                 \
     ((int)(((((((unsigned int)((const char *)(p))[o] << 8) + (((const char *)(p))[(o) + 1] & 0xff)) << 8) +            \
              (((const char *)(p))[(o) + 2] & 0xff))                                                                    \

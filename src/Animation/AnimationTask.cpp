@@ -20,6 +20,10 @@
 #include "GraphicsStructures/ExportValue.h"
 #include "MovementAnimController.h"
 #include <wchar.h>
+#include <stdlib.h>
+#include <xmmintrin.h>
+#include "Animation/KeyTrack.h"
+#include "Quaternion.h"
 
 namespace Animation
 {
@@ -39,11 +43,6 @@ static __forceinline unsigned GetListCount(Gff4::ListReader *reader)
     unsigned *p = *(unsigned *volatile *)&reader->first;
     return p ? *p : 0;
 }
-
-#include <stdlib.h>
-#include <xmmintrin.h>
-#include "Animation/KeyTrack.h"
-#include "Quaternion.h"
 
 namespace Animation
 {

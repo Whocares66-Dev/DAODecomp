@@ -14,6 +14,13 @@
 #include "GraphicsStructures/SpeedTreeForest.h"
 #include "Gff4/StructReader.h"
 #include <hash_map>
+#include "Resources.h"
+#include "EC/ModelPlacement.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/TemplateView.h"
+#include <string.h>
 
 template __declspec(noinline) __declspec(nothrow) void std::vector<EC::ChunkTile *>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<EC::ChunkTile *>::~ECDynArray()
@@ -609,14 +616,6 @@ done:
     sceneObjects.Clear(false);
 }
 
-#include "Resources.h"
-#include "EC/ModelPlacement.h"
-#include "Gff4/Field.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/TemplateView.h"
-
-#include <string.h>
 extern const unsigned int DAT_00AF046C;
 
 static __forceinline int ReadScatterOffset(unsigned int offset, char *data)

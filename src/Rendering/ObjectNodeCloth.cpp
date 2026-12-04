@@ -28,6 +28,21 @@
 #include <string.h>
 #include <utility>
 #include <vector>
+#include "Graphics/IRenderableNode.h"
+#include "ECBase/ECString.h"
+#include "Graphics/Batch.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "GraphicsStructures/ObjectNode.h"
+#include "Renderer/EclipseUmbraScene.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "Graphics/MaterialObject.h"
+#include "Graphics/Material.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialPass.h"
+#include "Graphics/MaterialArtParameter.h"
+#include "Graphics/MaterialArtTexture.h"
+#include "ECBase/ECDynArray.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -60,22 +75,6 @@ static __forceinline bool HasParentData(const Physics::PhysicsCloth *cloth)
     const Physics::MeshFootprint *mesh = static_cast<const Physics::MeshFootprint *>(cloth->meshData);
     return mesh->parentIndicesBegin != 0 || mesh->numParentIndicesPtr != 0;
 }
-
-#include "Graphics/IRenderableNode.h"
-#include "ECBase/ECString.h"
-#include "Graphics/Batch.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "GraphicsStructures/ObjectNode.h"
-#include "Renderer/EclipseUmbraScene.h"
-#include "GraphicsStructures/ObjectNodeMesh.h"
-#include "Graphics/MaterialObject.h"
-#include "Graphics/Material.h"
-#include "Graphics/MaterialSemantic.h"
-#include "Graphics/MaterialTechnique.h"
-#include "Graphics/MaterialPass.h"
-#include "Graphics/MaterialArtParameter.h"
-#include "Graphics/MaterialArtTexture.h"
-#include "ECBase/ECDynArray.h"
 
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 

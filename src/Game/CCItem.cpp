@@ -58,6 +58,7 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
+#include "ECBase/ECDynArrayOps.h"
 
 Messages::ClassInfo CCItem::s_classInfo = {-1, 0};
 
@@ -2676,4 +2677,3 @@ void CCItem::RegisterClass()
 // CCItem.cpp's TU std::vector<unsigned int>::push_back is 0x0049D170).
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

@@ -1,5 +1,6 @@
 #include "CharGenStartAppearanceSceneMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo CharGenStartAppearanceSceneMessage::s_classInfo = {-1, 0};
 int CharGenStartAppearanceSceneMessage::GetType::s_guard;
@@ -79,8 +80,6 @@ void CharGenStartAppearanceSceneMessage::vf24(int, int)
 void CharGenStartAppearanceSceneMessage::vf20(int, int, int, int)
 {
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x007738C0
 void CharGenStartAppearanceSceneMessage::Read(void *stream)

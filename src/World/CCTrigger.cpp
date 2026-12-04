@@ -28,6 +28,25 @@
 #include "CResGFF.h"
 #include "CExoGFF.h"
 #include "Gff4/Template.h"
+#include "SoundManager.h"
+#include <windows.h>
+#include "SmartData/Attribute.h"
+#include "CGameObject.h"
+#include <intrin.h>
+#include "Gff4/TypeWord.h"
+#include "EffectMatcherVector.h"
+#include "EffectList.h"
+#include "CCSoundObject.h"
+#include "CCTriggerAudioReverb.h"
+#include "ECBase/ECString.h"
+#include "CCSoundObjectPannable.h"
+#include "Gff4/Block.h"
+#include "Gff4/Field.h"
+#include "Gff4/File.h"
+#include "Gff4/TemplateView.h"
+#include "LocString.h"
+#include "Quaternion.h"
+#include <string.h>
 
 __forceinline float Abs(float v)
 {
@@ -69,20 +88,6 @@ static __forceinline void AssignTemplateName(ECBase::ECString &destination, ECBa
     destination = name;
 }
 
-#include "SoundManager.h"
-#include <windows.h>
-#include "SmartData/Attribute.h"
-#include "CGameObject.h" // verified class header (tools/adopt.py)
-
-#include <intrin.h>
-#include "Gff4/TypeWord.h"
-#include "EffectMatcherVector.h"
-#include "EffectList.h"
-#include "CCSoundObject.h"
-#include "CCTriggerAudioReverb.h"
-#include "ECBase/ECString.h"
-
-#include "CCSoundObjectPannable.h"
 #pragma intrinsic(_WriteBarrier)
 
 // An element of the sound list, or the static default past the end.
@@ -104,14 +109,6 @@ static __forceinline float LengthXYZ(__m128 v)
     t.v = v;
     return (float)sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
 }
-
-#include "Gff4/Block.h"
-#include "Gff4/Field.h"
-#include "Gff4/File.h"
-#include "Gff4/TemplateView.h"
-#include "LocString.h"
-#include "Quaternion.h"
-#include <string.h>
 
 static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
 {

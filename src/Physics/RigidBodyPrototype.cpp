@@ -2,6 +2,17 @@
 // (tools/tu_restore.py).
 
 #include "Physics/BoxShapePrototype.h"
+#include "Physics/CapsuleShapePrototype.h"
+#include "Quaternion.h"
+#include "Physics/SphereShapePrototype.h"
+#include "Physics/MeshShapePrototype.h"
+#include "Physics/MemoryStream.h"
+#include "Physics/ConvexShapePrototype.h"
+#include "Physics/RigidBodyPrototype.h"
+#include "Math/Vector3f.h"
+#include "Physics/ShapePrototype.h"
+#include "Physics/JointPrototype.h"
+#include "ECBase/ECDynArrayOps.h"
 
 struct Vec3T
 {
@@ -15,9 +26,6 @@ struct Vec3T
         return &x;
     }
 };
-
-#include "Physics/CapsuleShapePrototype.h"
-#include "Quaternion.h" // verified class header (tools/adopt.py)
 
 class Axis3
 {
@@ -36,15 +44,9 @@ class __declspec(align(16)) AlignedQuaternion : public Quaternion
 {
 };
 
-#include "Physics/SphereShapePrototype.h"
-#include "Physics/MeshShapePrototype.h"
-#include "Physics/MemoryStream.h"
-
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
 void __cdecl operator delete(void *) throw();
-
-#include "Physics/ConvexShapePrototype.h"
 
 namespace Physics
 {
@@ -55,11 +57,6 @@ class ConvexShapeData
 };
 
 } // namespace Physics
-
-#include "Physics/RigidBodyPrototype.h"
-#include "Math/Vector3f.h"
-#include "Physics/ShapePrototype.h"
-#include "Physics/JointPrototype.h"
 
 template __declspec(noinline) void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
 
@@ -240,4 +237,3 @@ const ECBase::ECString &Physics::RigidBodyPrototype::GetName() const
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

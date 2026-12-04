@@ -1,5 +1,6 @@
 #include "GUI/StopDraggingMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo GUI::StopDraggingMessage::s_classInfo = {-1, 0};
 unsigned int GUI::StopDraggingMessage::GetType::s_guard;
@@ -43,7 +44,6 @@ void *GUI::StopDraggingMessage::GetName()
 }
 
 // the exe folds this body with Messages::Message::Read_Bool (0x00774030)
-#include "Messages/DataStream.h"
 
 void GUI::StopDraggingMessage::Read(void *stream)
 {

@@ -1,3 +1,4 @@
+#include "PRCInstalledContent.h"
 // 0x00474710 OnlineFeatures::MapTelemetryCategory moved to src/Online/OnlineFeatures.cpp (SAMEUNIT with
 // SendOnlineTelemetry 0x0047D4D0).
 
@@ -33,7 +34,6 @@ void __cdecl AtlThrowImpl(int hr)
 // best attempt, score 4 (0 = match), matched before an upstream rename: only
 // names need updating Standalone headers publish alternate base declarations;
 // keep them separate from the complete hierarchy supplied by MessageObserver.h.
-#include "PRCInstalledContent.h"
 
 // FUNCTION: 0x004AC0A0
 PRCInstalledContent::~PRCInstalledContent()

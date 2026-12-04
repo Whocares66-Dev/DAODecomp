@@ -1,5 +1,6 @@
 #include "ImportHeroMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo ImportHeroMessage::s_classInfo = {-1, 0};
 unsigned int ImportHeroMessage::GetType::s_guard;
@@ -59,8 +60,6 @@ void ImportHeroMessage::vf24(int, int)
 void ImportHeroMessage::vf20(int, int, int, int)
 {
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x007735F0
 void ImportHeroMessage::Read(void *stream)

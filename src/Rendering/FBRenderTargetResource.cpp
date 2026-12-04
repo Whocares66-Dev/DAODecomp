@@ -7,13 +7,15 @@
 #include "Graphics/RenderTarget.h"
 #include <windows.h>
 #include <sstream>
-#include "Graphics/Texture.h" // verified class header (tools/adopt.py)
+#include "Graphics/Texture.h"
 #include "Graphics/TextureInternal.h"
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DViewport.h"
 #include "Math/PointUA4f.h"
 #include "WideStringStream.h"
+#include "Renderer/FBTextureResource.h"
+#include "TexManager/TextureManager.h"
 
 // The original passes the left operand in ECX and the return buffer on the stack.
 // A VC8 single-inheritance member pointer expresses that convention.
@@ -75,9 +77,6 @@ void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSaf
 void AddClearedResource(void *effect);
 
 } // namespace Renderer
-
-#include "Renderer/FBTextureResource.h"
-#include "TexManager/TextureManager.h"
 
 // From src/Rendering/0x00461B30_Renderer_FBRenderTargetResource_AdoptShared.cpp
 // FUNCTION: 0x00461B30

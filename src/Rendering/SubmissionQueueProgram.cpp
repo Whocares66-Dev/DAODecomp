@@ -17,6 +17,9 @@
 #include "Renderer/ADMaterialNameAffinity.h"
 #include "Renderer/ADAttributeAffinity.h"
 #include "Renderer/ADMultiPassAffinity.h"
+#include "Renderer/SQObject.h"
+#include "Renderer/SubmissionGroup.h"
+#include "IRoomLayout.h"
 
 static __forceinline int SubmissionGroupCount(Renderer::SubmissionGroupList *l)
 {
@@ -30,8 +33,6 @@ template <class T> __forceinline T *VectorData(std::vector<T> &v)
     return 0;
 }
 
-#include "Renderer/SQObject.h"
-
 void __cdecl _invalid_parameter_noinfo();
 
 struct SQObjectClassesAccess : std::vector<void *>
@@ -39,9 +40,6 @@ struct SQObjectClassesAccess : std::vector<void *>
     using std::vector<void *>::_Myfirst;
     using std::vector<void *>::_Mylast;
 };
-
-#include "Renderer/SubmissionGroup.h"
-#include "IRoomLayout.h"
 
 template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::ExclusionDirective *>::_Tidy();
 

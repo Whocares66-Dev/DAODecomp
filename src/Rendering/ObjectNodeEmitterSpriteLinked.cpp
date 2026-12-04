@@ -6,6 +6,21 @@
 #include "Physics/IPhysicsScene.h"
 #include "Graphics/ISceneInstance.h"
 #include "GraphicsStructures/PhysicsSpriteParticle.h"
+#include "GraphicsStructures/ParticleVertexStandard.h"
+#include "GraphicsStructures/ParticleVertexPool.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectBlueprint.h"
+#include "Math/Sphere.h"
+#include "Math/Vector3f.h"
+#include "Math/PointUA4f.h"
+#include "Math/Float4.h"
+#include "Graphics/Batch.h"
+#include "dao_x87.h"
+#include <fvec.h>
+#include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DGraphicsDriver.h"
+#include "D3DDriver/D3DBatch.h"
 
 namespace GraphicsStructures
 {
@@ -380,22 +395,6 @@ ObjectNodeEmitterSpriteLinked<SpriteParticle>::ObjectNodeEmitterSpriteLinked(Obj
 
 unsigned int GraphicsStructures::ParticleRandomSeedRibbon;
 
-#include "GraphicsStructures/ParticleVertexStandard.h"
-#include "GraphicsStructures/ParticleVertexPool.h"
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ObjectBlueprint.h"
-#include "Math/Sphere.h"
-#include "Math/Vector3f.h"
-#include "Math/PointUA4f.h"
-#include "Math/Float4.h"
-#include "Graphics/Batch.h"
-#include "dao_x87.h"
-#include <fvec.h>
-
-#include "Graphics/GraphicsDriver.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "D3DDriver/D3DGraphicsDriver.h"
-#include "D3DDriver/D3DBatch.h"
 extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
 
 // the particle pool's indexed batch: the arguments are evaluated before the

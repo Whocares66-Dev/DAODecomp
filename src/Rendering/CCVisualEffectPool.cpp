@@ -1,5 +1,6 @@
 #include <CCVisualEffectPool.h>
-#include "Multithreading/ScopedLock.h" // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"
+#include "ECBase/ECDynArrayOps.h"
 
 template __declspec(noinline) void std::vector<CCVisualEffect *>::resize(size_type n);
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
@@ -133,4 +134,3 @@ CCVisualEffect *CCVisualEffectPool::NewEffect()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

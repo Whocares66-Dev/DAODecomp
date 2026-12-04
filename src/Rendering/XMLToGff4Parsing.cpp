@@ -3,6 +3,7 @@
 #include "Gff4/FlatRef.h"
 #include "Gff4/TemplateView.h"
 #include "WideStringStream.h"
+#include <istream>
 
 // FUNCTION: 0x00596AA0
 int GraphicsStructures::XMLToGff4Converter::ParseEmitterType(void *name)
@@ -190,8 +191,6 @@ void GraphicsStructures::XMLToGff4Converter::ParseFloatsText(const ECBase::ECStr
     ss.ResetWideStringStream(text);
     ReadFloatsFromStream(&ss, count, out);
 }
-
-#include <istream>
 
 // The engine's wide-stream byte extractor reads an int and stores its low byte.
 std::wistream &__cdecl FUN_004D29F0(std::wistream &stream, unsigned char &value);

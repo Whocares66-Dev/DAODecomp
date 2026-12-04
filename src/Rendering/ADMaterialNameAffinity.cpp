@@ -1,9 +1,14 @@
 // The original translation unit of the object 0x0046E320..0x0046E3D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 #include "Renderer/ADMaterialNameAffinity.h"
-#include "MaterialObjectRef.h" // verified class header (tools/adopt.py)
+#include "MaterialObjectRef.h"
+#include "Renderer/ADSemanticNameAffinity.h"
+#include "Graphics/IRenderableNode.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Renderer/ADIncludesSemanticAffinity.h"
 
 class ADNodeBase
 {
@@ -16,12 +21,6 @@ class ADNodeBase
     virtual void vslot5();
     virtual MaterialObjectRef *GetMaterial();
 };
-
-#include "Renderer/ADSemanticNameAffinity.h"
-#include "Graphics/IRenderableNode.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "Graphics/MaterialSemantic.h"
-#include "Renderer/ADIncludesSemanticAffinity.h"
 
 // From src/Rendering/0x0046E320_Renderer_ADMaterialNameAffinity_Matches.cpp
 // FUNCTION: 0x0046E320
@@ -72,4 +71,5 @@ int Renderer::ADMaterialNameAffinity::GetKind()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Renderer::ADMaterialNameAffinity::Merge(void *)
-{}
+{
+}

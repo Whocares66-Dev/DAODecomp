@@ -5,7 +5,7 @@
 // (tools/tu_restore.py).
 
 #include "GUI/GUILogin.h"
-#include "GUI/DialogBoxClosedMessage.h" // verified class header (tools/adopt.py)
+#include "GUI/DialogBoxClosedMessage.h"
 #include "CClientExoApp.h"
 #include "GUTF8Util.h"
 #include "MessageRegistry.h"
@@ -55,6 +55,15 @@
 #include "CCParty.h"
 #include "GameModeController.h"
 #include "Notifications.h"
+#include "AddInStatusMessage.h"
+#include "AddInsManager.h"
+#include "GUI/GUIContentManager.h"
+#include "FilteredGroupedItemView.h"
+#include "GUI/GUISystem.h"
+#include "GUI/GUIManager.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "SmartData/TokenManager.h"
+#include "Messages/MessageFactoryRegistry.h"
 #undef GetClassInfo
 #undef RegisterClass
 
@@ -77,21 +86,9 @@ template <> inline Handler::MemberFunctionMessageHandler()
 
 extern CClientOptions *g_ClientOptions;
 
-#include "AddInStatusMessage.h"
-#include "AddInsManager.h"
-#include "GUI/GUIContentManager.h"
-
 extern CClientExoApp *g_clientExoApp;
 
-#include "FilteredGroupedItemView.h"
-#include "GUI/GUISystem.h"
-#include "GUI/GUIManager.h"
-#include "Eclipse/IGraphicsInternal.h"
-
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-#include "SmartData/TokenManager.h"
-#include "Messages/MessageFactoryRegistry.h"
 
 // VC8 can see the integer attribute constructor here and still calls it out of line.
 template <>

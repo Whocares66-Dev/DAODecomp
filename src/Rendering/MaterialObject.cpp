@@ -23,6 +23,10 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Resources.h"
 #include "Graphics/MaterialManager.h"
+#include "Graphics/MaterialTextureDeclaration.h"
+#include "Graphics/TextureParameterMap.h"
+#include "Graphics/MaterialPassStateArray.h"
+#include "ECBase/ECDynArray.h"
 
 typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
 
@@ -72,11 +76,6 @@ void Graphics::MaterialObject::SetName(const ECBase::ECString &value)
 {
     name1C = value;
 }
-
-#include "Graphics/MaterialTextureDeclaration.h"
-
-#include "Graphics/TextureParameterMap.h"
-#include "Graphics/MaterialPassStateArray.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -158,8 +157,6 @@ void dao_emit_MaterialTextureDeclaration_copy(Graphics::MaterialTextureDeclarati
     new (dst) Graphics::MaterialTextureDeclaration(*src);
 }
 #pragma inline_depth()
-
-#include "ECBase/ECDynArray.h"
 
 // The declarations' out-of-range element (MaterialObjectInstance's lookups).
 template Graphics::MaterialTextureDeclaration ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default;

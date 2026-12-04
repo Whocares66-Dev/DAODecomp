@@ -6,7 +6,7 @@
 extern "C" unsigned long __stdcall GetTickCount();
 #include "ECBase/ECString.h"
 #pragma intrinsic(_ReadWriteBarrier)
-#include "RandomGenerator.h" // verified class header (tools/adopt.py)
+#include "RandomGenerator.h"
 #include <stdlib.h>
 #include <math.h>
 #include <xmmintrin.h>
@@ -20,36 +20,34 @@ extern "C" unsigned long __stdcall GetTickCount();
 #include "CAmbientDialogManager.h"
 #include "SoundManager.h"
 #include "PartyTactics.h"
-#include "Renderer/FBFloat32Resource.h" // verified class header (tools/adopt.py)
+#include "Renderer/FBFloat32Resource.h"
 #undef FindResource
 #define Refresh()                                                                                                      \
     Refresh();                                                                                                         \
     void *FindResource(void *name)
-#include "Renderer/FrameBufferEffects.h" // verified class header (tools/adopt.py)
+#include "Renderer/FrameBufferEffects.h"
 #undef Refresh
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "CClientExoApp.h"
-#include "EC/WorldTimer.h" // verified class header (tools/adopt.py)
-#include "C2DASource.h"    // verified class header (tools/adopt.py)
+#include "EC/WorldTimer.h"
+#include "C2DASource.h"
 #include "CRules.h"
 #define LoadEnvironmentTables()                                                                                        \
     LoadEnvironmentTables();                                                                                           \
     void *FindTableByName(void *name)
-#include "CRules.h" // verified class header (tools/adopt.py)
 #undef LoadEnvironmentTables
-#include "C2DASource.h"
-#include "CTlkTable.h" // verified class header (tools/adopt.py)
+#include "CTlkTable.h"
 #include "SmartData/Attribute.h"
 #include "CCModule.h"
 #include "CCItem.h"
 #pragma inline_depth(8)
-#include "AttachRuneToItemMessage.h" // verified class header (tools/adopt.py)
+#include "AttachRuneToItemMessage.h"
 #pragma inline_depth(1)
 #include "CCObject.h"
 #include "CCCreature.h"
 #include "CCCombatData.h"
-#include "CGameObject.h" // verified class header (tools/adopt.py)
+#include "CGameObject.h"
 #include "CCArea.h"
 #include "EffectsHolder.h"
 #include "RootMotion.h"
@@ -60,6 +58,7 @@ extern "C" unsigned long __stdcall GetTickCount();
 #include "CClientOptions.h"
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
+#include "CScriptLocation.h"
 
 namespace ScriptType = Scripting::ScriptType;
 namespace VMError = Scripting::VMError;
@@ -110,8 +109,6 @@ struct ECObject
     char pad0[0x20];
     int areaId;
 };
-
-#include "CScriptLocation.h"
 
 void ForScript_PreloadCharGen();
 

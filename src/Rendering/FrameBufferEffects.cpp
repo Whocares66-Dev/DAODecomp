@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "SmartData/SmartObject.h"
-#include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Renderer/FrameBufferFilter.h"
@@ -16,7 +15,6 @@
 #include "SmartData/TokenManager.h"
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/FBRenderTargetResource.h"
-#include "Renderer/RenderContext.h"
 
 typedef std::map<ECBase::ECString, Multithreading::SynchSafePointer<int> > SharedTargetMap;
 

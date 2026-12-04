@@ -10,12 +10,14 @@
 #include "Math/Sphere.h"
 #include <intrin.h>
 #include "Graphics/MaterialObjectManager.h"
-#include "Graphics/MaterialManager.h" // verified class header (tools/adopt.py)
+#include "Graphics/MaterialManager.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "CClientExoApp.h"
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include "Math/Matrix4x4f.h"
+#include "Graphics/IRenderableNode.h"
+#include "GraphicsStructures/ObjectNode.h"
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 
@@ -40,8 +42,6 @@ extern bool g_lowEndHardwareMode;
 extern int g_graphicsDetailLevel;
 
 extern float g_emitterLodDistance0[3];
-
-
 
 extern float g_treeLodFactor;
 
@@ -130,9 +130,6 @@ namespace GraphicsStructures
 extern unsigned int ClothWindRandomSeed;
 
 }
-
-#include "Graphics/IRenderableNode.h"
-#include "GraphicsStructures/ObjectNode.h" // verified class header (tools/adopt.py)
 
 namespace GraphicsStructures
 {

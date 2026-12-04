@@ -1,5 +1,6 @@
 #include "LoadGameMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo LoadGameMessage::s_classInfo = {-1, 0};
 unsigned int LoadGameMessage::GetType::s_guard;
@@ -76,8 +77,6 @@ void LoadGameMessage::vf24(int, int)
 void LoadGameMessage::vf20(int, int, int, int)
 {
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x00609010
 void LoadGameMessage::Read(void *stream)

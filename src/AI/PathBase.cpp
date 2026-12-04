@@ -1,4 +1,5 @@
 #include "Pathfinding/PathBase.h"
+#include <stddef.h>
 
 namespace ECMemory
 {
@@ -24,7 +25,6 @@ struct PathVec
 };
 } // namespace Pathfinding
 
-#include <stddef.h>
 namespace
 {
 typedef Pathfinding::PathBase StdLayoutClass0;

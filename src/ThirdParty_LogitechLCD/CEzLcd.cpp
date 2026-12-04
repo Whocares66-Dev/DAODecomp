@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHa /Gy /GF /MT /GR
 #include "CEzLcd.h"
+#include <stddef.h>
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -40,7 +41,6 @@ __forceinline void *operator new(unsigned int, CEzLcdPage *ptr)
     return ptr;
 }
 
-#include <stddef.h>
 namespace
 {
 typedef CEzLcd StdLayoutClass0;

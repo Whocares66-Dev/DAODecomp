@@ -22,6 +22,7 @@
 #include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
 #include "EffectsManager.h"
+#include <stddef.h>
 
 class EffectIndices : public std::vector<unsigned>
 {
@@ -102,8 +103,6 @@ class AbilityMatchers : public EffectMatcherVector
     {
     }
 };
-
-#include <stddef.h>
 
 namespace
 {

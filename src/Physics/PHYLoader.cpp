@@ -16,6 +16,22 @@
 #include "Math/VectorUA4f.h"
 #include "dao_vc8_intrin.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
+#include "GraphicsStructures/PHYLoader.h"
+#include "GraphicsStructures/PHYBuilder.h"
+#include "GraphicsStructures/PHYToBlueprintBuilder.h"
+#include "GraphicsStructures/PHYToXMLBuilder.h"
+#include "Multithreading/SynchSafePointer.h"
+#include "ECBase/ECString.h"
+#include "Gff4/GenericRef.h"
+#include "Gff4/ListPtr.h"
+#include "Resources.h"
+#include "Quaternion.h"
+#include "Physics/MemoryStream.h"
+#include "Math/Float4.h"
+#include "GraphicsStructures/ZeroVector4.h"
+#include "Math/Vector3.h"
+#include "Math/Vector3f.h"
+#include <limits>
 
 template <> inline ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *>::~ECDynArray()
 {
@@ -37,19 +53,6 @@ static __forceinline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
     return &DAT_00c32358;
 }
 
-#include "GraphicsStructures/PHYLoader.h"
-#include "GraphicsStructures/PHYBuilder.h"
-#include "GraphicsStructures/PHYToBlueprintBuilder.h"
-#include "GraphicsStructures/PHYToXMLBuilder.h"
-#include "Multithreading/SynchSafePointer.h"
-#include "ECBase/ECString.h"
-#include "Gff4/GenericRef.h"
-#include "Gff4/ListPtr.h"
-#include "Resources.h" // verified class header (tools/adopt.py)
-#include "Quaternion.h"
-#include "Physics/MemoryStream.h"
-#include "Math/Float4.h"
-#include "GraphicsStructures/ZeroVector4.h"
 #pragma intrinsic(_WriteBarrier, _ReadBarrier, _ReadWriteBarrier)
 
 extern ECBase::ECString g_mmhExtension;
@@ -356,10 +359,6 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
     }
     part->AddShape();
 }
-
-#include "Math/Vector3.h"
-#include "Math/Vector3f.h"
-#include <limits>
 
 namespace
 {

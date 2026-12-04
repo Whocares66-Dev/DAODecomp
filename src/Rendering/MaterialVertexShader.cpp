@@ -3,6 +3,7 @@
 
 #include "Graphics/MaterialVertexShader.h"
 #include "Graphics/GraphicsDriver.h"
+#include "Graphics/MaterialPixelShader.h"
 
 namespace Graphics
 {
@@ -25,8 +26,6 @@ class VertexParams
 };
 
 } // namespace Graphics
-
-#include "Graphics/MaterialPixelShader.h"
 
 namespace Graphics
 {

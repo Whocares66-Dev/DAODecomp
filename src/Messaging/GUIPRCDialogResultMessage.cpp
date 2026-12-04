@@ -1,5 +1,6 @@
 #include "GUIPRCDialogResultMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo GUIPRCDialogResultMessage::s_classInfo = {-1, 0};
 unsigned int GUIPRCDialogResultMessage::GetType::s_guard;
@@ -48,8 +49,6 @@ void *GUIPRCDialogResultMessage::GetName()
     static ECBase::ECString s_name(L"GUIPRCDialogResultMessage");
     return &s_name;
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x00609010
 void GUIPRCDialogResultMessage::Read(void *stream)

@@ -8,6 +8,7 @@
 #include "ECResMan/ReadRequest.h"
 #include "Resource.h"
 #include "ECFileAccess/FileAccess.h"
+#include "Multithreading/ScopedLock.h"
 
 ECResMan::TaskPool ECResMan::ReadRequestTask::s_taskPool(4);
 
@@ -50,8 +51,6 @@ __forceinline void ReleaseReadRequestTask(ReadRequestTask *task)
 }
 
 } // namespace ECResMan
-
-#include "Multithreading/ScopedLock.h"
 
 template <> inline ECBase::ECDynArray<void *>::~ECDynArray()
 {

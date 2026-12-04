@@ -1,4 +1,14 @@
 #include "SoundOcclusionCache.h"
+#include "CClientExoApp.h"
+#include "CCPlaceable.h"
+#include "CRules.h"
+#include "GdaStore.h"
+#include "C2DASource.h"
+#include "Math/Vector3.h"
+#include "World.h"
+#include "Math/Vector4f.h"
+#include <xmmintrin.h>
+#include <math.h>
 
 // FUNCTION: 0x00A2C560
 void SoundOcclusionCache::Invalidate()
@@ -69,18 +79,6 @@ SoundOcclusionCache::SoundOcclusionCache() : hits(0)
     unk0 = 0.0f;
     hits.Reserve(0x30);
 }
-
-#include "SoundOcclusionCache.h"
-#include "CClientExoApp.h"
-#include "CCPlaceable.h"
-#include "CRules.h"
-#include "GdaStore.h"
-#include "C2DASource.h"
-#include "Math/Vector3.h"
-#include "World.h"
-#include "Math/Vector4f.h"
-#include <xmmintrin.h>
-#include <math.h>
 
 // Out of line (0x0046C760, folded): known not to throw, so each exit path
 // calls it without an unwind-state store.

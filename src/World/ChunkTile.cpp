@@ -20,6 +20,7 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include "EC/ChunkManager.h"
 #include "Multithreading/ThreadManager.h"
+#include "ECBase/ECDynArrayOps.h"
 #undef far
 
 namespace ECMemory
@@ -704,4 +705,3 @@ bool EC::CExteriorChunk::LoadTileLevel(int level, const CResRef &resource, Chunk
 int EC::TileFade::s_activeCount;
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

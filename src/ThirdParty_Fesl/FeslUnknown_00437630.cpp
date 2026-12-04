@@ -16,7 +16,6 @@
 #include "Fesl/MemberCallback.h"
 #include "Fesl/TitleParametersImpl.h"
 #include "TransactorImpl.h"
-#include "Fesl/AchievementRecordReader.h"
 #include "Fesl/ChangeRecord.h"
 #include <new>
 #include <string.h>

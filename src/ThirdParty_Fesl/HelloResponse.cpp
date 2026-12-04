@@ -10,6 +10,7 @@
 #include "ServiceHubImpl.h"
 #include "DirtySDK/TagField.h"
 #include "DirtySDK/TelemApi.h"
+#include "Fesl/LegacyCommand.h"
 
 __forceinline Fesl::FeslDate::FeslDate() : month(1), day(1), year(0x7b2)
 {
@@ -44,8 +45,6 @@ struct CurrentTimeText
 };
 
 #pragma pack(pop)
-
-#include "Fesl/LegacyCommand.h"
 
 namespace Fesl
 {

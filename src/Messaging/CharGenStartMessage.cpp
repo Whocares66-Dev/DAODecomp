@@ -11,6 +11,8 @@
 #include "CharGenAssignAttributeMessage.h"
 
 #include "CharGenAssignAbilityMessage.h"
+#include "AutoLevelUpMessage.h"
+#include "Messages/DataStream.h"
 
 class Archive
 {
@@ -26,8 +28,6 @@ class Archive
     virtual void Slot8(void *p);
     virtual void Slot9(void *p);
 };
-
-#include "AutoLevelUpMessage.h"
 
 // From src/Messaging/0x007FC550_CharGenStartMessage_Create.cpp
 // FUNCTION: 0x007FC550
@@ -94,8 +94,6 @@ void CharGenStartMessage::vf24(int, int)
 void CharGenStartMessage::vf20(int, int, int, int)
 {
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x007738C0
 void CharGenStartMessage::Read(void *stream)

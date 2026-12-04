@@ -1,5 +1,6 @@
 #include "DeleteSaveGameMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo DeleteSaveGameMessage::s_classInfo = {-1, 0};
 unsigned int DeleteSaveGameMessage::GetType::s_guard;
@@ -76,8 +77,6 @@ void DeleteSaveGameMessage::vf24(int, int)
 void DeleteSaveGameMessage::vf20(int, int, int, int)
 {
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x00609010
 void DeleteSaveGameMessage::Read(void *stream)

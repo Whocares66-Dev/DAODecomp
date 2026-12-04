@@ -6,62 +6,17 @@
 #include "CCModule.h"
 #include "GUI/GUISystem.h"
 #include "TutorialControl.h"
-
-// but the original returns no value.
-
-namespace GUI
-{
-Messages::ClassInfo GUIMainMenu::s_classInfo = {-1, 0};
-
-static __forceinline Messages::ClassInfo *SceneClassInfo()
-{
-    return static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)();
-}
-
-} // namespace GUI
-
 #include "SmartData/TokenManager.h"
 #include "GUI/GUIDeath.h"
-
-namespace
-{
-__forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
-{
-    const unsigned int key = Crc32Wide(name.c_str(), name.size());
-    attributes->AddMember(key, member);
-    attributes->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
-}
-
-} // namespace
-
 #include "GUI/GUIStartMenu.h"
 #include "IGUISystem.h"
-
-namespace GUI
-{
-Messages::ClassInfo GUIStartMenu::s_classInfo = {-1, 0};
-
-}
-
 #include "CClientOptions.h"
 #include "GUI/GUIOptions.h"
-
-extern CClientOptions *g_ClientOptions;
-
 #include "GUI/GUIWorldMap.h"
 #include "GUI/GUIBookback.h"
 #include "GUI/ScaleformManager.h"
 #include "GuiMovie.h"
 #include "gfx/GFxPlayer.h"
-
-extern GUI::ScaleformManager *g_scaleformManager;
-
-namespace GUI
-{
-Messages::ClassInfo GUIWorldMap::s_classInfo = {-1, 0};
-
-}
-
 #include "GUI/GUIMap.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "Graphics/GraphicsDriver.h"
@@ -83,6 +38,50 @@ Messages::ClassInfo GUIWorldMap::s_classInfo = {-1, 0};
 #include "CCArea.h"
 #include "ExploredAreaMap.h"
 #include <stdlib.h>
+#include "GUI/GUISkills.h"
+#include "GUI/GUISpellsTalents.h"
+#include "CCCreature.h"
+#include "CCCreatureStats.h"
+
+// but the original returns no value.
+
+namespace GUI
+{
+Messages::ClassInfo GUIMainMenu::s_classInfo = {-1, 0};
+
+static __forceinline Messages::ClassInfo *SceneClassInfo()
+{
+    return static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)();
+}
+
+} // namespace GUI
+
+namespace
+{
+__forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
+{
+    const unsigned int key = Crc32Wide(name.c_str(), name.size());
+    attributes->AddMember(key, member);
+    attributes->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+}
+
+} // namespace
+
+namespace GUI
+{
+Messages::ClassInfo GUIStartMenu::s_classInfo = {-1, 0};
+
+}
+
+extern CClientOptions *g_ClientOptions;
+
+extern GUI::ScaleformManager *g_scaleformManager;
+
+namespace GUI
+{
+Messages::ClassInfo GUIWorldMap::s_classInfo = {-1, 0};
+
+}
 
 Messages::ClassInfo GUI::GUIMap::s_classInfo = {-1, 0};
 
@@ -94,17 +93,11 @@ void __cdecl BindMainRenderTarget(unsigned char flag); // 0x00456000
 
 } // namespace Renderer
 
-#include "GUI/GUISkills.h"
-
 namespace GUI
 {
 Messages::ClassInfo GUISkills::s_classInfo = {-1, 0};
 
 }
-
-#include "GUI/GUISpellsTalents.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
 
 Messages::ClassInfo GUI::GUISpellsTalents::s_classInfo = {-1, 0};
 

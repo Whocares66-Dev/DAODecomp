@@ -35,6 +35,8 @@ bool IsLogSuppressed();
 #include "Renderer/FrameBufferEffects.h"
 #include "ECLog.h"
 #include "EngineServices.h"
+#include "Graphics/ExternalDeviceCaps.h"
+#include <algorithm>
 
 Messages::ClassInfo CClientOptions::s_classInfo = {-1, 0};
 
@@ -947,8 +949,6 @@ int CClientOptions::GetCorpseLimit()
 }
 
 // From src/App/0x005E3980_CClientOptions_BuildRefreshRateChoices.cpp
-#include "Graphics/ExternalDeviceCaps.h"
-#include <algorithm>
 
 // FUNCTION: 0x005E3980
 void CClientOptions::BuildRefreshRateChoices()

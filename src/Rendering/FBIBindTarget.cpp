@@ -7,7 +7,10 @@
 #include "VC8StringOperations.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Renderer/FBVector4fResource.h"
-#include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
+#include "Math/VectorUA4f.h"
+#include "Renderer/FBIBindTarget.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 
 inline void *operator new(unsigned, int *p)
 {
@@ -17,10 +20,6 @@ inline void *operator new(unsigned, int *p)
 int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
 int __cdecl swscanf(const wchar_t *buffer, const wchar_t *format, ...);
-
-#include "Renderer/FBIBindTarget.h"
-#include "Renderer/FrameBufferEffects.h" // verified class header (tools/adopt.py)
-#include "D3DDriver/D3DGraphicsDriverManager.h"
 
 namespace Renderer
 {

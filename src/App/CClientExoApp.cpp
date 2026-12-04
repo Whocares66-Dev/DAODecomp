@@ -60,7 +60,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Math/SineFade.h"
 #include "Math/Float4.h"
-#include "CGameObject.h" // verified class header (tools/adopt.py)
+#include "CGameObject.h"
 #include "CGameObjectArray.h"
 #ifdef CreateFile
 #undef CreateFile
@@ -72,33 +72,20 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
 #include "EclipsePrivate/CContentRenderer.h"
-#include "MessageRegistry.h" // verified class header (tools/adopt.py)
+#include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
-
-Messages::ClassInfo CClientExoApp::s_classInfo = {-1, 0};
-
-// Capture single-inheritance 4-byte member pointers before
-// MemberFunctionMessageHandler.h enables full_generality.
-typedef ECBase::ECString (SaveGame::*GetCampaignResourceFn)();
-typedef ECBase::ECString (Gff4::StructReader::*ReadWStringByIdValFn)(unsigned int, const ECBase::ECString &);
-typedef Quaternion (Quaternion::*ConjugateValueFn)();
-typedef void *(__thiscall *GameObjSlotFn)(CGameObject *);
 #include "GameModeCutscene.h"
-typedef bool (GameModeCutscene::*HasActorPredicate)(unsigned int);
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#ifdef CreateFile
-#undef CreateFile
-#endif
 #include <vector>
 #include "SmartData/Attribute.h"
 #include "SoundManager.h"
 #include "ECBase/ECString.h"
 #include "CreatureArea.h"
 #include "CCCreature.h"
-#include "GUI/DialogBoxClosedMessage.h" // verified class header (tools/adopt.py)
+#include "GUI/DialogBoxClosedMessage.h"
 #include "GUIDialogResultMessage.h"
-#include "LoadModuleSkipUnauthorizedMessage.h" // verified class header (tools/adopt.py)
+#include "LoadModuleSkipUnauthorizedMessage.h"
 #include "CCArea.h"
 #include "CScriptEvent.h"
 #include "EC/ChunkManager.h"
@@ -113,6 +100,21 @@ typedef bool (GameModeCutscene::*HasActorPredicate)(unsigned int);
 #include "World.h"
 #include <time.h>
 #include <stdlib.h>
+#include "GraphicsDriver.h"
+#include "ECBase/ECDynArrayOps.h"
+
+Messages::ClassInfo CClientExoApp::s_classInfo = {-1, 0};
+
+// Capture single-inheritance 4-byte member pointers before
+// MemberFunctionMessageHandler.h enables full_generality.
+typedef ECBase::ECString (SaveGame::*GetCampaignResourceFn)();
+typedef ECBase::ECString (Gff4::StructReader::*ReadWStringByIdValFn)(unsigned int, const ECBase::ECString &);
+typedef Quaternion (Quaternion::*ConjugateValueFn)();
+typedef void *(__thiscall *GameObjSlotFn)(CGameObject *);
+typedef bool (GameModeCutscene::*HasActorPredicate)(unsigned int);
+#ifdef CreateFile
+#undef CreateFile
+#endif
 
 namespace Animation
 {
@@ -141,8 +143,6 @@ static __forceinline void StopPauseDucking(const ECBase::ECString &path)
 {
     SoundManager::Get()->StopByPath(&const_cast<ECBase::ECString &>(path));
 }
-
-#include "MessageRegistry.h"
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -232,7 +232,6 @@ inline DialogHandler *ConstructHandler(void *storage, bool (CClientExoApp::*fn)(
 }
 
 // From src/App/0x005D42C0_CClientExoApp_DestroyInstance.cpp
-#include "GraphicsDriver.h"
 
 static __forceinline void ReplaceModuleText(ECBase::ECString &name, const ECBase::ECString &from,
                                             const ECBase::ECString &to)
@@ -2497,4 +2496,3 @@ void LoadExternalSaveMessage::vf28(int)
 SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> CClientExoApp::s_objectsRoot;
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

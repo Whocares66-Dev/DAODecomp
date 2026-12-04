@@ -4,6 +4,38 @@
 #include "CharGen.h"
 #include "ECBase/ECString.h"
 #include "ECResMan/ResMan.h"
+#include "SaveGame.h"
+#include "Gff4/BlockRef.h"
+#include "LocString.h"
+#include "CClientOptions.h"
+#include "CCParty.h"
+#include "Eclipse/GroupedInputMappings.h"
+#include <windows.h>
+#include "C2DASource.h"
+#include <string.h>
+#include <wchar.h>
+#include <stdarg.h>
+#include <xstring>
+#include "CRules.h"
+#include "GUI/GUISystem.h"
+#include "CClientExoApp.h"
+#include "GUI/ScaleformManager.h"
+#include "GuiMovie.h"
+#include "gfx/GFxPlayer.h"
+#include "ECBase/ECDynArray.h"
+#include "GUI/HighlightInfo.h"
+#include "Game/ScriptConstants.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/FlatRef.h"
+#include "Gff4/FlatFile.h"
+#include "Gff4/Field.h"
+#include "GUI/TournamentScoreboardEntry.h"
+#include "ECFileAccess/Aliases.h"
+#include "EclipseGame.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "LockerUploadRequest.h"
+#include "OnlineFeatures.h"
+#include "PopupData.h"
 
 namespace CharGen
 {
@@ -19,29 +51,6 @@ static __forceinline ECBase::ECString *RimNameArgument(const ECBase::ECString &n
 {
     return const_cast<ECBase::ECString *>(&name);
 }
-
-#include "SaveGame.h"
-#include "Gff4/BlockRef.h"
-#include "LocString.h"
-#include "CClientOptions.h"
-#include "CCParty.h"
-#include "Eclipse/GroupedInputMappings.h"
-#include <windows.h>
-#include "C2DASource.h" // verified class header (tools/adopt.py)
-#include <string.h>
-#include <wchar.h>
-#include <stdarg.h>
-#include <xstring>
-#include "CRules.h" // verified class header (tools/adopt.py)
-#include "GUI/GUISystem.h"
-#include "CClientExoApp.h"
-#include "GUI/ScaleformManager.h"
-#include "GuiMovie.h"
-#include "gfx/GFxPlayer.h"
-#include "ECBase/ECDynArray.h"
-#include "GUI/HighlightInfo.h"
-#include "Game/ScriptConstants.h"
-#include "Gff4/FieldIds.h"
 
 // From src/GUI/0x004CA960_Crc32.cpp
 // Candidate for 0x004CA960 Crc32.
@@ -61,10 +70,6 @@ extern unsigned s_rimCount;
 void ReleaseRims();
 
 } // namespace CharGen
-
-#include "Gff4/FlatRef.h"
-#include "Gff4/FlatFile.h"
-#include "Gff4/Field.h"
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -142,13 +147,6 @@ void CharGen::ReleaseRims()
 void __stdcall ResampleImage(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int mode);
 
 // From src/GUI/0x0072B750_GUI_TournamentScoreboardEntry_TournamentScoreboardEntry.cpp
-#include "GUI/TournamentScoreboardEntry.h"
-#include "ECFileAccess/Aliases.h"
-#include "EclipseGame.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "LockerUploadRequest.h"
-#include "OnlineFeatures.h"
-#include "PopupData.h"
 
 static __forceinline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
 {

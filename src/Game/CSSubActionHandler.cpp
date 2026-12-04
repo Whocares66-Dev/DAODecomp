@@ -49,7 +49,6 @@
 #include "CombatAnimPicker.h"
 #include "CombatAnimTable.h"
 #include "Command.h"
-#include "ClampedUnitFloat.h"
 #include "EffectsHolder.h"
 #include "SEffectsHolder.h"
 #include "MovementPath.h"
@@ -81,6 +80,8 @@
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
 #include "Game/ScriptConstants.h"
+#include "AppearanceCache.h"
+#include "Geometry.h"
 
 #ifdef GetObject
 #undef GetObject
@@ -1114,16 +1115,6 @@ int CSSubActionHandler::Talk(SubAction *subAction, CCObject *owner)
     return -1;
 }
 
-#include "CSSubActionHandler.h"
-#include "CCCreature.h"
-#include "CCArea.h"
-#include "CAppearance.h"
-#include "AppearanceCache.h"
-#include "Geometry.h"
-#include "CDataArrays.h"
-#include "Math/Vector3.h"
-#include "Math/Vector4f.h"
-#include <xmmintrin.h>
 extern const float DAT_00B596AC;
 
 extern AppearanceCache g_appearanceCache;
@@ -4125,10 +4116,6 @@ void CSSubActionHandler::Initialize()
 }
 
 // From src/Game/0x007A26E0_CSSubActionHandler_DrawOrSheathe.cpp
-#include "CSSubActionHandler.h"
-#include "CCCreature.h"
-#include "CCCombatData.h"
-#include "AnimBase.h"
 
 enum WeaponAnimation
 {

@@ -27,6 +27,11 @@ class CNetLayer;
 extern CClientExoApp *g_clientExoApp;
 
 #include "VMCommandHandler.h"
+#include "ECBase/ECDynArray.h"
+#include "CCArea.h"
+#include "CCModule.h"
+#include "CDataArrays.h"
+#include "LocString.h"
 
 typedef int(__thiscall *ReceiveTcpSocketFn)(CNetLayer *, int *, void *, void *);
 
@@ -1484,21 +1489,6 @@ ECBase::ECString CVirtualMachineCommands::GetGameDefinedStructureDisplayName(int
     return ret;
 }
 
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
-
-#include "CVirtualMachineCommands.h"
-#include "CGameObject.h"
-#include "CCObject.h"
-#include "CClientExoApp.h"
-#include "CCArea.h"
-#include "CCModule.h"
-#include "CDataArrays.h"
-#include "CScriptLocation.h"
-#include "CScriptEvent.h"
-#include "CGameEffect.h"
-#include "Command.h"
-#include "LocString.h"
 #undef GetObject
 
 using ECBase::ECString;

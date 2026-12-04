@@ -211,7 +211,6 @@ void CooldownManager::SetCooldown(int ability, ECBase::ECString *tag, float dura
 }
 
 // From src/Game/0x0071D6D0_CooldownManager_FindOrCreate.cpp
-#include "CooldownManager.h"
 
 template <> __declspec(noalias) void std::list<CooldownEntry *>::push_back(CooldownEntry *const &);
 

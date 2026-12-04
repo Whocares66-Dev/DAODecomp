@@ -8,6 +8,7 @@
 #include "ECResMan/ResMan.h"
 #include "G2DA.h"
 #include "M2DA.h"
+#include <algorithm>
 
 extern ECBase::ECString g_emptyString;
 
@@ -54,8 +55,6 @@ inline __declspec(noinline) ECBase::ECString *ECBase::ECList<ECBase::ECString>::
     }
     return &defaultValue;
 }
-
-#include <algorithm>
 
 // FUNCTION: 0x004DF4F0
 bool GdaStore::GetRowId(int row, int *value)

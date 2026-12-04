@@ -3,7 +3,7 @@
 
 #include "ListItemLocation.h"
 #include <vector>
-#include "ListItemIteratorImpl.h" // verified class header (tools/adopt.py)
+#include "ListItemIteratorImpl.h"
 #include "ItemMove.h"
 #include "CCItem.h"
 #include "SmartData/Attribute.h"
@@ -11,6 +11,8 @@
 #include "ECBase/ECDynArray.h"
 #include "ItemLocation.h"
 #include "Gff4/Template.h"
+#include "ItemLocationKey.h"
+#include "ECBase/ECDynArrayOps.h"
 
 extern unsigned int g_inventoryFlags;
 
@@ -29,8 +31,6 @@ class FlagGuard
 };
 
 template <> __declspec(noalias) void ECBase::ECDynArray<CCItem *>::RemoveValue(CCItem *const &);
-
-#include "ItemLocationKey.h"
 
 // FUNCTION: 0x007CA4F0
 void ListItemLocation::SetMaxInventorySize(int maxSize)
@@ -268,7 +268,6 @@ bool ListItemLocation::CanRemove(CCItem *)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 bool ListItemLocation::vf1C()
 {

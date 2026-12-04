@@ -6,6 +6,17 @@
 #include "CClientExoApp.h"
 #include "ECResMan/ResourceSource.h"
 #include <stddef.h>
+#include "WorldDatabase.h"
+#include "EC/GameObjectProxy.h"
+#include "Stub.h"
+#include "Map.h"
+#include <string>
+#include "IAreaLayout.h"
+#include "EC/ChunkManager.h"
+#include "EC/CExteriorChunk.h"
+#include "FixedArray.h"
+#include "Core/Vector.h"
+#include "CCArea.h"
 
 namespace
 {
@@ -36,10 +47,6 @@ class ResourceStringTemporary
     }
 };
 
-#include "WorldDatabase.h"
-#include "EC/GameObjectProxy.h"
-#include "Stub.h"
-
 extern WorldDatabase *g_worldDatabase;
 
 typedef stdext::_Hmap_traits<unsigned int, EC::WDObject *, ECBase::ECHashParams<unsigned int>,
@@ -49,15 +56,6 @@ typedef stdext::_Hmap_traits<unsigned int, EC::WDObject *, ECBase::ECHashParams<
 typedef stdext::_Hash<WorldObjectHashTraits> WorldObjectHash;
 
 template __forceinline void std::vector<unsigned int>::push_back(const unsigned int &value);
-
-#include "Map.h"
-#include <string>
-#include "IAreaLayout.h"
-#include "EC/ChunkManager.h"
-#include "EC/CExteriorChunk.h"
-#include "FixedArray.h"
-#include "Core/Vector.h"
-#include "CCArea.h"
 
 class GameObject
 {

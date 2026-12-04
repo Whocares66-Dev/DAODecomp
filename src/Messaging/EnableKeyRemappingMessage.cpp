@@ -1,6 +1,7 @@
 #include "EnableKeyRemappingMessage.h"
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo EnableKeyRemappingMessage::s_classInfo = {-1, 0};
 unsigned int EnableKeyRemappingMessage::GetType::s_guard;
@@ -94,8 +95,6 @@ void EnableKeyRemappingMessage::vf24(int, int)
 void EnableKeyRemappingMessage::vf20(int, int, int, int)
 {
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x00775D50
 void EnableKeyRemappingMessage::Read(void *stream)

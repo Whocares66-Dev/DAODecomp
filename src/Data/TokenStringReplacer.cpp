@@ -1,5 +1,6 @@
 #include "SmartData/TokenManager.h"
 #include "SmartData/TokenStringReplacer.h"
+#include <stddef.h>
 
 namespace SmartData
 {
@@ -7,7 +8,6 @@ class NullAttribute;
 extern NullAttribute g_nullAttribute;
 } // namespace SmartData
 
-#include <stddef.h>
 namespace
 {
 typedef SmartData::TokenStringReplacer StdLayoutClass0;

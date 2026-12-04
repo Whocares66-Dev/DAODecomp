@@ -3,16 +3,7 @@
 
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenManager.h"
-
-Messages::ClassInfo SmartData::SmartObject::s_classInfo = {-1, 0};
-
 #include "SmartData/Attribute.h"
-
-template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
-{
-    return this->value;
-}
-
 #include "AbilityGUIInfo.h"
 #include "AbilityInstance.h"
 #include "CCObject.h"
@@ -50,6 +41,13 @@ template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get()
 #include <string.h>
 #include <vector>
 #include <windows.h>
+
+Messages::ClassInfo SmartData::SmartObject::s_classInfo = {-1, 0};
+
+template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
+{
+    return this->value;
+}
 
 extern ECBase::ECString g_emptyString;
 

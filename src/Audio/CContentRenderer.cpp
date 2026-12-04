@@ -1,4 +1,14 @@
 #include "EclipsePrivate/CContentRenderer.h"
+#include <windows.h>
+#include <string.h>
+#include <fmod.hpp>
+#include <fmod_event.hpp>
+#include "ECBase/ECString.h"
+#include "ECLog.h"
+#include "EngineServices.h"
+#include "EclipsePrivate/CContentRenderer_FMOD.h"
+#include "Settings.h"
+#include "Stub.h"
 
 // From
 // src/Audio/0x005BDCE0_EclipsePrivate_CContentRenderer_CContentRenderer.cpp
@@ -26,19 +36,9 @@ void EclipsePrivate::CContentRenderer::SetListenerOrientation(const float *forwa
 }
 
 // From src/Audio/0x005C54B0_EclipsePrivate_CContentRenderer_FMOD_Init.cpp
-#include <windows.h>
-#include <string.h>
 #ifndef WIN32
 #define WIN32
 #endif
-#include <fmod.hpp>
-#include <fmod_event.hpp>
-#include "ECBase/ECString.h"
-#include "ECLog.h"
-#include "EngineServices.h"
-#include "EclipsePrivate/CContentRenderer_FMOD.h"
-#include "Settings.h"
-#include "Stub.h"
 void *F_CALLBACK FMODMemoryAllocCallback(unsigned int size, FMOD_MEMORY_TYPE type);
 void *F_CALLBACK FMODMemoryReallocCallback(void *ptr, unsigned int size, FMOD_MEMORY_TYPE type);
 void F_CALLBACK FMODMemoryFreeCallback(void *ptr, FMOD_MEMORY_TYPE type);

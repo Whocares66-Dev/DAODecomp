@@ -9,6 +9,12 @@
 #include "ECPrivate/MemoryManager.h"
 #include "Multithreading/ScopedLock.h"
 #include "Stub.h"
+#include <stdio.h>
+#include <stdarg.h>
+#include <wchar.h>
+#include <string.h>
+#include "ECMemory/PoolScope.h"
+#include "ECPrivate/Block.h"
 
 extern ECPrivate::MemoryManager *g_memoryManager;
 
@@ -40,10 +46,6 @@ struct PoolTls
 __declspec(thread) PoolTls g_poolTls;
 
 } // namespace
-
-#include <stdio.h>
-#include <stdarg.h>
-#include <wchar.h>
 
 extern ECPrivate::MemoryManager *g_memoryManager;
 
@@ -337,9 +339,6 @@ ECPrivate::Pool *ECPrivate::MemoryManager::FindPoolById(int id)
 }
 
 // From src/Core/0x004BA9D0_ECPrivate_Pool_Reallocate.cpp
-#include <string.h>
-#include "ECMemory/PoolScope.h"
-#include "ECPrivate/Block.h"
 
 namespace ECMemory
 {

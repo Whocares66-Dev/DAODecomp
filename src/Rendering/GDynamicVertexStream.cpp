@@ -1,21 +1,18 @@
-
-__forceinline int Limit(int count, int limit)
-{
-    return count < limit ? count : limit;
-}
-
 #include "Renderer/GDynamicVertexStream.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
-
 #include <string.h>
-
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Graphics.h"
 #include "Graphics/Batch.h"
 #include "Graphics/GraphicsDriver.h"
+
+__forceinline int Limit(int count, int limit)
+{
+    return count < limit ? count : limit;
+}
 
 template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::resize(size_type);
 template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::_Tidy() throw();

@@ -3,6 +3,9 @@
 
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DStateCache.h"
+#include "D3DDriver/D3DGraphicsDriver.h"
+#include "D3DDriver/D3DResetable.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
 
 namespace ECMemory
 {
@@ -13,10 +16,6 @@ void Free(void *p);
 void *__cdecl memset(void *dst, int value, unsigned int count);
 
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
-
-#include "D3DDriver/D3DGraphicsDriver.h"
-#include "D3DDriver/D3DResetable.h"
-#include "D3DDriver/D3DIndexStreamDriver.h"
 
 // From
 // src/Rendering/0x0086FED0_D3DDriver_D3DVertexStreamDriver_OnDeviceReset.cpp

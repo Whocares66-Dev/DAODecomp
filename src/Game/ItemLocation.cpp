@@ -15,6 +15,7 @@
 #include "Math/Vector3.h"
 #include "SaveLoadProxy.h"
 #include "CResRef.h"
+#include "ECBase/ECDynArrayOps.h"
 
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {
@@ -815,4 +816,3 @@ __declspec(noinline) void ItemLocation::SetOwnerId(unsigned int id)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

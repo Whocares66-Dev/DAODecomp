@@ -2,6 +2,27 @@
 // (tools/tu_restore.py).
 
 #include "Graphics/MaterialParamRef.h"
+#include "Graphics/MaterialParam.h"
+#include "Graphics/MaterialTextureParam.h"
+#include "Graphics/MaterialTextureParamRef.h"
+#include "Graphics/TemplateShaderParam.h"
+#include "Graphics/TemplateShaderParamRef.h"
+#include "Graphics/MaterialParameterBlock.h"
+#include "Graphics/MaterialParameterNames.h"
+#include "Graphics/Texture.h"
+#include "Math/Matrix4x4f.h"
+#include "Math/Vector4f.h"
+#include "Multithreading/SynchSafePointer.h"
+#include "Graphics/MaterialPass.h"
+#include "Graphics/GraphicsDriver.h"
+#include <string.h>
+#include <string>
+#include <vector>
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialEffectPass.h"
+#include "Graphics/MaterialLogicBlock.h"
+#include "Stub.h"
+#include <stddef.h>
 
 namespace Graphics
 {
@@ -95,18 +116,6 @@ class MaterialDriver
 
 } // namespace Graphics
 
-#include "Graphics/MaterialParam.h"
-#include "Graphics/MaterialTextureParam.h"
-#include "Graphics/MaterialTextureParamRef.h"
-#include "Graphics/TemplateShaderParam.h"
-#include "Graphics/TemplateShaderParamRef.h"
-#include "Graphics/MaterialParameterBlock.h"
-#include "Graphics/MaterialParameterNames.h"
-#include "Graphics/Texture.h"
-#include "Math/Matrix4x4f.h"
-#include "Math/Vector4f.h"
-#include "Multithreading/SynchSafePointer.h"
-
 namespace Graphics
 {
 template <class T> unsigned int TemplateShaderParam<T>::GetValueSize()
@@ -121,10 +130,6 @@ template <class T> bool TemplateShaderParam<T>::Apply(void *vs, void *ps, void *
 
 } // namespace Graphics
 
-#include "Graphics/MaterialPass.h"
-#include "Graphics/GraphicsDriver.h"
-#include <string.h>
-
 namespace
 {
 __forceinline void CopyRange(const Graphics::MaterialParameterBlock *block, const unsigned short &offset,
@@ -137,9 +142,6 @@ __forceinline void CopyRange(const Graphics::MaterialParameterBlock *block, cons
 
 } // namespace
 
-#include <string>
-#include <vector>
-
 namespace std
 {
 template __declspec(noinline) basic_string<wchar_t>::basic_string();
@@ -147,9 +149,6 @@ template __declspec(noinline) basic_string<wchar_t>::basic_string();
 template <> basic_string<wchar_t>::~basic_string();
 
 } // namespace std
-
-#include "Graphics/MaterialTechnique.h"
-#include "Graphics/MaterialEffectPass.h"
 
 template <>
 __declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graphics::MaterialPass *const &value)
@@ -160,14 +159,9 @@ __declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graph
         _Insert_n(end(), 1, value);
 }
 
-#include "Graphics/MaterialLogicBlock.h"
-#include "Stub.h"
-
 extern int g_graphicsDetailLevel;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-#include <stddef.h>
 
 namespace
 {

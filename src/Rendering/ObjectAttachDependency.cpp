@@ -2,6 +2,8 @@
 #include "GraphicsStructures/Object.h"
 
 #include <string.h>
+#include "Math/Vector4f.h"
+#include "GraphicsStructures/ObjectNode.h"
 
 // FUNCTION: 0x00542EA0
 void GraphicsStructures::ObjectAttachDependency::SetOffsetTranslation(const Math::VectorUA4f *translation)
@@ -85,8 +87,6 @@ void GraphicsStructures::ObjectAttachDependency::SetTarget(void *target)
     }
 }
 
-#include "Math/Vector4f.h"
-
 // From src/Rendering/0x00542DD0_GraphicsStructures_ObjectAttachDependency_ObjectAttachDependency.cpp
 // FUNCTION: 0x00542DD0
 GraphicsStructures::ObjectAttachDependency::ObjectAttachDependency(Object *childObject)
@@ -103,8 +103,6 @@ GraphicsStructures::ObjectAttachDependency::ObjectAttachDependency(Object *child
     offsetRotation[2] = p->z;
     offsetRotation[3] = p->w;
 }
-
-#include "GraphicsStructures/ObjectNode.h"
 
 // FUNCTION: 0x00568DB0
 bool GraphicsStructures::ObjectAttachDependency::Update()

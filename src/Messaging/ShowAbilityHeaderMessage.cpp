@@ -1,5 +1,6 @@
 #include "ShowAbilityHeaderMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo ShowAbilityHeaderMessage::s_classInfo = {-1, 0};
 unsigned int ShowAbilityHeaderMessage::GetType::s_guard;
@@ -76,8 +77,6 @@ void ShowAbilityHeaderMessage::vf24(int, int)
 void ShowAbilityHeaderMessage::vf20(int, int, int, int)
 {
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x00775A20
 void ShowAbilityHeaderMessage::Read(void *stream)

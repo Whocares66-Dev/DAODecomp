@@ -18,6 +18,7 @@
 #include "Inventory.h"
 #include "ItemIteratorHandle.h"
 #include <algorithm>
+#include "ECBase/ECDynArrayOps.h"
 
 template <> bool ECBase::ECDynArray<SmartData::Attribute<int> >::Contains(const SmartData::Attribute<int> &);
 template __declspec(noinline) void std::vector<CCItem *>::_Tidy();
@@ -377,4 +378,3 @@ FilteredGroupedItemView::FilteredGroupedItemView(void *itemSource)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

@@ -33,6 +33,10 @@ ECBase::ECString g_morphBuilderMorExtension(L".mor");
 #include "Math/VectorUA4f.h"
 #include "dao_vc8_intrin.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
+#include "GraphicsStructures/TransformBuilder.h"
+#include <ctype.h>
+#include "WideStringStream.h"
+#include <stddef.h>
 
 template <> inline ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *>::~ECDynArray()
 {
@@ -54,8 +58,6 @@ static __forceinline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
     return &DAT_00c32358;
 }
 
-#include "GraphicsStructures/TransformBuilder.h"
-
 __forceinline void StoreVector(float *out, const float &x, const float &y, const float &z)
 {
     __declspec(align(16)) Math::Vector4f v;
@@ -65,13 +67,8 @@ __forceinline void StoreVector(float *out, const float &x, const float &y, const
     *(__m128 *)out = *(__m128 *)&v;
 }
 
-#include <ctype.h>
-#include "WideStringStream.h"
-
 // out of line in the exe (0x004D29A0)
 template __declspec(noinline) std::wistream &std::wistream::get(wchar_t &ch);
-
-#include <stddef.h>
 
 namespace
 {

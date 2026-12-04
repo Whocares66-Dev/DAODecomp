@@ -13,6 +13,7 @@
 #include "CLCDBase.h"
 #include <string.h>
 #include <algorithm>
+#include "Gff4/ImageView.h"
 
 namespace Gff4
 {
@@ -1138,8 +1139,6 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Gff4::Template>:
     if (count > size())
         reserve(count);
 }
-
-#include "Gff4/ImageView.h"
 
 // FUNCTION: 0x004DEF20
 bool Gff4::File::ReadTemplates(const void *data, unsigned int size)

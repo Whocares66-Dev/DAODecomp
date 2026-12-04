@@ -1,5 +1,6 @@
 #include "ConsumeTutorialMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo ConsumeTutorialMessage::s_classInfo = {-1, 0};
 unsigned int ConsumeTutorialMessage::GetType::s_guard;
@@ -76,8 +77,6 @@ void ConsumeTutorialMessage::vf24(int, int)
 void ConsumeTutorialMessage::vf20(int, int, int, int)
 {
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x00774030
 void ConsumeTutorialMessage::Read(void *stream)

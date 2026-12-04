@@ -3,6 +3,8 @@
 
 #include "Pathfinding/World.h"
 #include "Location.h"
+#include "Pathfinding/MapSearchEnvironment.h"
+#include <vector>
 
 template <class T> struct AllocationGuard
 {
@@ -67,9 +69,6 @@ __declspec(align(16)) struct AlignedVec4Rec
 {
     float x, y, z, w;
 };
-
-#include "Pathfinding/MapSearchEnvironment.h"
-#include <vector>
 
 // From src/AI/0x00A454D0_Pathfinding_World_CreateInstance.cpp
 // FUNCTION: 0x00A454D0

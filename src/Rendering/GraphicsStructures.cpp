@@ -32,6 +32,13 @@
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
+#include "GraphicsStructures/LoadMorph.h"
+#include "Graphics/IBaseObject.h"
+#include "GraphicsStructures/LightmapRecord.h"
+#include "GraphicsStructures/MorphBuilderXML.h"
+#include "XMLParser3000/ExpatParser.h"
+#include "Resources.h"
+#include "ECResMan.h"
 
 int g_primitiveSegments;
 Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
@@ -98,8 +105,6 @@ namespace GraphicsStructures
 {
 unsigned short s_frameStamp = 1; // 0x00BF8510 (a word: UpdateBonePalette 0x0055B180 reads it with movzx)
 }
-
-#include "GraphicsStructures/LoadMorph.h"
 
 namespace Physics
 {
@@ -1339,18 +1344,11 @@ void Emit_FindIndexRange16(const unsigned short *indices, unsigned int count, un
 
 } // namespace GraphicsStructures
 
-#include "Graphics/IBaseObject.h"
-#include "GraphicsStructures/LightmapRecord.h"
 template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty() const;
 
 namespace GraphicsStructures
 {
 } // namespace GraphicsStructures
-
-#include "GraphicsStructures/MorphBuilderXML.h"
-#include "XMLParser3000/ExpatParser.h"
-#include "Resources.h"
-#include "ECResMan.h"
 
 ECBase::ECString DAT_00C31D8C(L".mor");
 extern ECBase::ECString g_xmlExtension;

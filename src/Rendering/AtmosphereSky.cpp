@@ -1,6 +1,12 @@
 #include "AtmosphereSky.h"
 #include "Math/Vector3f.h"
 #include "Math/Matrix4x4f.h"
+#include "EC/ChunkManager.h"
+#include "Math/Vector4f.h"
+#include "Math/Vector3.h"
+#include "Quaternion.h"
+#include <math.h>
+#include <intrin.h>
 
 // FUNCTION: 0x0055C910
 void AtmosphereSky::SetDefaults(int preset)
@@ -78,13 +84,6 @@ void AtmosphereSky::SetDefaults(int preset)
     Recompute(0, 0.0f, 1.0003000497817993f, 2.544999973274718e+25f, 0.0035000001080334187f);
     dirty = 1;
 }
-
-#include "EC/ChunkManager.h"
-#include "Math/Vector4f.h"
-#include "Math/Vector3.h"
-#include "Quaternion.h"
-#include <math.h>
-#include <intrin.h>
 
 template <class T> static __forceinline void SetVector(T &out, float x, float y, float z, float w)
 {

@@ -36,6 +36,27 @@
 #include "Math/Vector3f.h"
 #include <math.h>
 #include <NxPhysics.h>
+#include "GraphicsStructures/EmitterParameters.h"
+#include "Quaternion.h"
+#include <intrin.h>
+#include "GraphicsStructures/SpawnVolumeMesh.h"
+#include "Math/Vector4f.h"
+#include "GraphicsStructures/SpawnVolume.h"
+#include <vector>
+#include "GraphicsStructures/Array.h"
+#include "GraphicsStructures/TriangleIndices16.h"
+#include "Graphics/GraphicsDriver.h"
+#include "ECBase/ECDynArray.h"
+#include "Graphics/MaterialTextureDeclaration.h"
+#include "Animation/ModelAnimation.h"
+#include <string>
+#include <string.h>
+#include "Graphics/MaterialObjectManager.h"
+#include <new>
+#include <stdlib.h>
+#include "GraphicsStructures/EmitterSplatParameters.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Math/PointUA4f.h"
 
 // 0x0046C760, instantiated in Object.cpp.
 extern template __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy();
@@ -76,10 +97,6 @@ __forceinline bool IsExpired(const Splat &splat)
 }
 
 } // namespace GraphicsStructures
-
-#include "GraphicsStructures/EmitterParameters.h"
-#include "Quaternion.h"
-#include <intrin.h>
 
 namespace Math
 {
@@ -143,13 +160,6 @@ static __forceinline float FastRcp(const float &x)
     return r;
 }
 
-#include "GraphicsStructures/SpawnVolumeMesh.h"
-#include "Math/Vector4f.h"
-#include "GraphicsStructures/SpawnVolume.h"
-#include <vector>
-#include "GraphicsStructures/Array.h"
-#include "GraphicsStructures/TriangleIndices16.h"
-
 extern unsigned g_randomState;
 
 static __forceinline Vector3f Scale(const Math::Vector4f *v, const float &s)
@@ -166,8 +176,6 @@ static __forceinline unsigned Rand15(unsigned &s)
     s = s * 0x343fd + 0x269ec3;
     return (s >> 16) & 0x7fff;
 }
-
-#include "Graphics/GraphicsDriver.h"
 
 class SubmitDriver
 {
@@ -201,19 +209,6 @@ class SubmitDriver
     virtual void vf68();
     virtual void vf6C(int v);
 };
-
-#include "ECBase/ECDynArray.h"
-#include "Graphics/MaterialTextureDeclaration.h"
-#include "Animation/ModelAnimation.h"
-#include <string>
-#include <string.h>
-
-#include "Graphics/MaterialObjectManager.h" // verified class header (tools/adopt.py)
-#include <new>
-#include <stdlib.h>
-#include "GraphicsStructures/EmitterSplatParameters.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Math/PointUA4f.h"
 
 namespace Renderer
 {

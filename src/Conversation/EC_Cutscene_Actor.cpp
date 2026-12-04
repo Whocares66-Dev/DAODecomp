@@ -71,6 +71,7 @@
 #include <map>
 #include <vector>
 #include "dao_vc8_intrin.h"
+#include "Core/Vector.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern CClientExoApp *g_clientExoApp;
@@ -89,8 +90,6 @@ inline __declspec(noinline) std::vector<Math::CollisionOutputParameter>::size_ty
 {
     return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst);
 }
-
-#include "Core/Vector.h"
 
 template __declspec(noinline) std::vector<unsigned int>::vector(std::vector<unsigned int>::size_type);
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;

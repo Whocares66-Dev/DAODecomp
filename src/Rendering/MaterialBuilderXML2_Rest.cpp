@@ -42,6 +42,7 @@
 #include "Graphics/MaterialTextureParamRef.h"
 #include "Graphics/TemplateShaderParam.h"
 #include "Graphics/MaterialLogicBlock.h"
+#include "ECBase/ECDynArrayOps.h"
 
 namespace Math
 {
@@ -1177,7 +1178,6 @@ void Graphics::MaterialPassTemp::AddRequiredStream(const ECBase::ECString &strea
 // IndexOf's body is visible here (one out-of-line COMDAT, 0x0063C4B0 for
 // <unsigned int>): AddParam keeps the found parameter in a register across the
 // call and passes a copy by address.
-#include "ECBase/ECDynArrayOps.h"
 
 // The pass looks its parameters up by name id through a by-value helper: the id
 // is stored in an argument slot and its address passed to TryFind in both

@@ -1,7 +1,3 @@
-namespace GUI
-{
-class __single_inheritance ScaleformManager;
-}
 #include "GUI/ScaleformManager.h"
 #include "GuiMovie.h"
 #include "GuiMovieSet.h"
@@ -12,7 +8,6 @@ class __single_inheritance ScaleformManager;
 #include "EclipseGFxImageInitializationVisitor.h"
 #include <limits.h>
 #include <intrin.h>
-#pragma intrinsic(_ReadWriteBarrier)
 #include "gfx/GFxImageResource.h"
 #include "DefaultSet.h"
 #include "WStringMap.h"
@@ -28,7 +23,6 @@ class __single_inheritance ScaleformManager;
 #include "Graphics.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/Texture.h"
-#include "TexManager/TextureManager.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "GUI/GUIManager.h"
 #include "Input.h"
@@ -66,6 +60,14 @@ class __single_inheritance ScaleformManager;
 #include "GFxFontMap.h"
 #include "gfx/GFxFontLib.h"
 #include "NoWinClassMacros.h"
+#include "SmartData/TokenManager.h"
+#include "Input/DeviceStates.h"
+#include "ECInput/RawInputWin32.h"
+namespace GUI
+{
+class __single_inheritance ScaleformManager;
+}
+#pragma intrinsic(_ReadWriteBarrier)
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern CClientExoApp *g_clientExoApp;
@@ -1718,7 +1720,6 @@ Messages::MessageReceiver *GUI::ScaleformManager::Clone()
     return new ScaleformManager(*this);
 }
 
-#include "SmartData/TokenManager.h"
 extern GUI::ScaleformManager *g_scaleformManager;
 
 // FUNCTION: 0x00517790
@@ -1821,9 +1822,6 @@ GPtr<GFxMovieView> GUI::ScaleformManager::CreateMovieView(const ECBase::ECString
     }
     return result;
 }
-
-#include "Input/DeviceStates.h"
-#include "ECInput/RawInputWin32.h"
 
 Messages::ClassInfo GUI::ScaleformManager::s_classInfo = {-1, 0};
 

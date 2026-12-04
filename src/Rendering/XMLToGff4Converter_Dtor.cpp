@@ -18,7 +18,6 @@
 #include "Math/Vector4f.h"
 #include "Math/Vector3f.h"
 #include "WideStringStream.h"
-#include <intrin.h>
 #include "Gff4/FlatRef.h"
 #include "Physics/MemoryStream.h"
 #include "Physics/ClothMeshPrototype.h"
@@ -76,11 +75,6 @@ static __forceinline void SetCookSource(Physics::MeshShapePrototype &shape, std:
     shape.indexSizeBytes = sizeof(unsigned);
 }
 
-
-
-
-
-
 // Keep the StreamData vector's push_back out of line as in the executable.
 #pragma inline_depth(1)
 
@@ -101,11 +95,6 @@ static __forceinline void SetByteVal(Gff4::FlatRef *out, unsigned int id, const 
     out->SetByteField(out->GetTemplateView().FindFieldById(id), v);
 }
 
-
-
-
-
-
 // ---- from g5.cpp
 
 static __forceinline void SetFloatFieldByValue_599300(Gff4::FlatRef *ref, unsigned int id, float value)
@@ -120,8 +109,6 @@ float __cdecl BoxVolume(float *extents);
 float __cdecl CapsuleVolume(float length, float radius);
 } // namespace Math
 
-
-
 struct AgeMapColor_598010
 {
     float v[4];
@@ -133,7 +120,6 @@ struct AgeMapColor_598010
         v[3] = a;
     }
 };
-
 
 struct NameLiteral_5982A0 : ECBase::ECString
 {
@@ -148,17 +134,6 @@ struct SpawnVolumeVectors_5982A0
     __declspec(align(16)) float maxc[4];
     __declspec(align(16)) float minc[4];
 };
-
-
-
-
-
-
-
-
-
-
-
 
 static __forceinline void SetDwordById_5A4770(Gff4::FlatRef *ref, unsigned int id, unsigned int value)
 {
@@ -232,12 +207,6 @@ static __forceinline void SetVector_59DE20(Gff4::FlatRef *out, unsigned int id, 
     out->SetVector4Field(static_cast<Gff4::FieldRef *>(GetField_59DE20(out, id)), &v.x);
 }
 
-
-
-
-
-
-
 #pragma intrinsic(_ReadWriteBarrier)
 
 static __forceinline void SetFloatVal_g8(Gff4::FlatRef *out, unsigned int id, const float *v)
@@ -308,18 +277,9 @@ struct NodeText_g8 : ECBase::ECString
     }
 };
 
-
-
-
 // ---- from wrap.cpp
 
-
-
 // ---- mesh-shape and stream readers
-
-
-
-
 
 static __forceinline Gff4::FlatRef EmptyExportRef()
 {
@@ -327,7 +287,6 @@ static __forceinline Gff4::FlatRef EmptyExportRef()
     ref.file = 0;
     return ref;
 }
-
 
 // The spawn-volume stream calls these ECDynArray accessors out of line.
 template __declspec(noinline) float *ECBase::ECDynArray<float>::Begin();
@@ -346,12 +305,10 @@ static __forceinline unsigned int AppendSpawnVectors(Gff4::FlatFile *file,
     return file->AppendVector4Array(vectors.size, &vectors[0]);
 }
 
-
 namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
 }
-
 
 static __forceinline void WriteClothFloat(Gff4::FlatRef *out, unsigned int field, const float &value)
 {
@@ -403,4 +360,3 @@ static __forceinline void WriteClothSettings(GraphicsStructures::XMLToGff4Conver
     WriteClothFloat(out, 0x1840, wakeUpCounter);
     WriteClothFloat(out, 0x1841, sleepLinearVelocity);
 }
-

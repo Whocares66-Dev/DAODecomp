@@ -6,6 +6,7 @@ FMOD_RESULT F_CALLBACK FMODEventCallback(FMOD_EVENT *event, FMOD_EVENT_CALLBACKT
                                          void *userdata);
 
 #include "Math/Vector3.h"
+#include <stddef.h>
 
 bool GetChannelGroupPositionMs(FMOD::ChannelGroup *group, unsigned int *posMs);
 
@@ -33,7 +34,6 @@ extern "C" void _ReadWriteBarrier();
 
 extern unsigned char g_fmodUp;
 
-#include <stddef.h>
 namespace
 {
 typedef EclipsePrivate::CContent_FMOD StdLayoutClass0;

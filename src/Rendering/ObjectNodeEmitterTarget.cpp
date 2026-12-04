@@ -4,7 +4,7 @@
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNodeEmitterTargetBlueprint.h"
 #include "GraphicsStructures/ObjectNodeEmitterTarget.h"
-#include "GraphicsStructures/Dependency.h" // verified class header (tools/adopt.py)
+#include "GraphicsStructures/Dependency.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -15,6 +15,14 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "Graphics/Batch.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/MaterialObjectInstance.h"
+#include "GraphicsStructures/VertexElement.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "Math/Vector3f.h"
+#include "Renderer/VertexStreamList.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Animation/AnimationManager.h"
+#include <math.h>
+#include <string.h>
 
 // FUNCTION: 0x005B0B80
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterTargetBlueprint::Instantiate(
@@ -80,11 +88,6 @@ void ObjectNodeWeapontrail::RenderPasses(void *context, void *pass, void *index)
 }
 
 } // namespace GraphicsStructures
-
-#include "GraphicsStructures/VertexElement.h"
-#include "Graphics/MaterialObjectManager.h"
-#include "Math/Vector3f.h"
-#include "Renderer/VertexStreamList.h"
 
 namespace
 {
@@ -166,11 +169,6 @@ __forceinline void BuildTrailGeometry(const GraphicsStructures::ObjectNodeWeapon
 }
 
 } // namespace
-
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Animation/AnimationManager.h"
-#include <math.h>
-#include <string.h>
 
 namespace Math
 {

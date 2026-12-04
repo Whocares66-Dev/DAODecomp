@@ -467,11 +467,6 @@ bool ECResMan::ErfSource::Decrypt(void *bytes, unsigned int size)
     return true;
 }
 
-#include "ECResMan/ErfSource.h"
-#include "ECResMan/ResMan.h"
-#include "ECResMan/TypeList.h"
-#include "Stub.h"
-
 struct ErfRow20
 {
     wchar_t name[32];

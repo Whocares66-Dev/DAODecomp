@@ -19,6 +19,39 @@ typedef char FrameBufferResourceSize[sizeof(Renderer::FrameBufferResource) == 0x
 #include "Renderer/FrameBufferStage.h"
 #include "Renderer/SubmissionQueueProgram.h"
 #include <wchar.h>
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "MaterialObjectRef.h"
+#include "Renderer/FBEclipseResource.h"
+#include "Graphics/RenderTarget.h"
+#include <windows.h>
+#include <sstream>
+#include "Graphics/Texture.h"
+#include "Graphics/TextureInternal.h"
+#include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DViewport.h"
+#include "Math/PointUA4f.h"
+#include "WideStringStream.h"
+#include <xutility>
+#include <new>
+#include "Renderer/FrameBufferInstruction.h"
+#include "Renderer/FBICopyBackbufferToTarget.h"
+#include "Renderer/FBTextureResource.h"
+#include "TexManager/TextureManager.h"
+#include "Renderer/Renderer.h"
+#include "Renderer/FrameBufferEffects.h"
+#include <stdlib.h>
+#include <ctype.h>
+#include "ECBase/ECString.h"
+#include "Renderer/FBIAssignEclipseParameter.h"
+#include "Renderer/FBIAssignVector4fFromResource.h"
+#include "Renderer/FBIAssignFloat32.h"
+#include "Renderer/IFBGenericSurfaceResource.h"
+#include "Renderer/FBEffectRequest.h"
+#include "Renderer/FBIBindBackBuffer.h"
+#include "Renderer/FBIBindTarget.h"
+#include "ECBase/ECDynArrayOps.h"
 
 extern int g_graphicsDetailLevel;
 
@@ -68,10 +101,6 @@ extern float g_effectDeltaTime;
 
 }
 
-#include "Graphics/MaterialObjectInstance.h"
-#include "Graphics/MaterialObjectManager.h"
-#include "MaterialObjectRef.h"
-
 extern ECBase::ECString g_emptyString;
 
 namespace Renderer
@@ -95,18 +124,6 @@ class DumpDevice
 } // namespace Renderer
 
 extern void _invalid_parameter_noinfo();
-
-#include "Renderer/FBEclipseResource.h"
-#include "Graphics/RenderTarget.h"
-#include <windows.h>
-#include <sstream>
-#include "Graphics/Texture.h" // verified class header (tools/adopt.py)
-#include "Graphics/TextureInternal.h"
-#include "Graphics/GraphicsDriver.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "D3DDriver/D3DViewport.h"
-#include "Math/PointUA4f.h"
-#include "WideStringStream.h"
 
 // The original passes the left operand in ECX and the return buffer on the stack.
 // A VC8 single-inheritance member pointer expresses that convention.
@@ -143,15 +160,11 @@ __forceinline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
     return s->viewport;
 }
 
-#include <xutility>
 #undef FindResource
 
 extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
-#include <new>
-#include "Renderer/FrameBufferInstruction.h"
-#include "Renderer/FBICopyBackbufferToTarget.h"
 #undef FBICopyBackbufferToTarget
 #include "Renderer/FBICopyTargetToTarget.h"
 #undef FBICopyTargetToTarget
@@ -179,11 +192,6 @@ static __forceinline FrameBufferResource *ResolveTarget(FrameBufferResource *r)
 bool __cdecl FBParseCopy(FrameBufferFilter *, FrameBufferEffect *);
 
 } // namespace Renderer
-
-#include "Renderer/FBTextureResource.h"
-#include "TexManager/TextureManager.h"
-#include "Renderer/Renderer.h"
-#include "Renderer/FrameBufferEffects.h"
 
 // From src/Rendering/0x0045F1C0_Renderer_FrameBufferResource_IsValid.cpp
 // FUNCTION: 0x0045F1C0
@@ -725,15 +733,8 @@ void Renderer::FrameBufferFilter::AddInstruction(FrameBufferInstruction *instruc
         instructions.push_back(instruction);
 }
 
-#include <stdlib.h>
-#include <ctype.h>
-#include "ECBase/ECString.h"
-#include "Renderer/FBIAssignEclipseParameter.h"
-#include "Renderer/FBIAssignVector4fFromResource.h"
-#include "Renderer/FBIAssignFloat32.h"
 // the exe sets no cleanup state around this new: its constructor (0x0045D3C0)
 // cannot throw (open: was its body visible here, in the original unit?)
-#include "Renderer/IFBGenericSurfaceResource.h"
 
 namespace Renderer
 {
@@ -935,8 +936,6 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
 
 #pragma strict_gs_check(off)
 // Isolate legacy dependency declarations supplied by the consolidated headers.
-#include "Renderer/FrameBufferEffects.h"
-#include "Renderer/FBEffectRequest.h"
 
 template <> __declspec(noalias) int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &);
 
@@ -951,9 +950,6 @@ namespace Renderer
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 
 }
-
-#include "Renderer/FBIBindBackBuffer.h"
-#include "Renderer/FBIBindTarget.h"
 
 void *g_pendingFBBind;
 
@@ -1332,7 +1328,6 @@ Renderer::FBTextureResource::FBTextureResource(const ECBase::ECString &name) : F
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"
 namespace Renderer
 {
 // FUNCTION: 0x004618F0

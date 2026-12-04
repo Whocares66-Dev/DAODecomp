@@ -37,6 +37,39 @@
 #include "Math/Matrix4x4f.h"
 #include <new>
 #include <xmmintrin.h>
+#include "Graphics/IRenderableNode.h"
+#include "Graphics/Batch.h"
+#include "Renderer/EclipseUmbraScene.h"
+#include "GraphicsStructures/ObjectNodeCloth.h"
+#include "Graphics/MaterialObject.h"
+#include "Graphics/Material.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialPass.h"
+#include "Graphics/MaterialArtParameter.h"
+#include "Graphics/MaterialArtTexture.h"
+#include "ECBase/ECDynArray.h"
+#include "GraphicsStructures/ObjectNodeVFXMesh.h"
+#include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "Graphics/ISceneInstance.h"
+#include "GraphicsStructures/ObjectNodeClothBlueprint.h"
+#include "Physics/IPhysicsScene.h"
+#include "Physics/PhysicsCloth.h"
+#include "Physics/MeshFootprint.h"
+#include "Physics/PhysicsObject.h"
+#include "Physics/PhysicsScene.h"
+#include "Renderer/VertexStreamList.h"
+#include <algorithm>
+#include <functional>
+#include <string.h>
+#include <utility>
+#include <vector>
+#include "GraphicsStructures/ByteBuffer.h"
+#include "GraphicsStructures/MeshBuilderGFF.h"
+#include "GraphicsStructures/MeshBuilderXML2.h"
+#include "Resources.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -58,19 +91,6 @@ static __forceinline const float *RadiusAddress(const float &radius)
     return &radius;
 }
 
-#include "Graphics/IRenderableNode.h"
-#include "Graphics/Batch.h"
-#include "Renderer/EclipseUmbraScene.h"
-#include "GraphicsStructures/ObjectNodeCloth.h"
-#include "Graphics/MaterialObject.h"
-#include "Graphics/Material.h"
-#include "Graphics/MaterialSemantic.h"
-#include "Graphics/MaterialTechnique.h"
-#include "Graphics/MaterialPass.h"
-#include "Graphics/MaterialArtParameter.h"
-#include "Graphics/MaterialArtTexture.h"
-#include "ECBase/ECDynArray.h"
-
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
 namespace GraphicsStructures
@@ -78,24 +98,6 @@ namespace GraphicsStructures
 using namespace Graphics;
 
 }
-
-#include "GraphicsStructures/ObjectNodeVFXMesh.h"
-#include "Graphics/GraphicsDriver.h"
-#include "D3DDriver/D3DIndexStreamDriver.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
-#include "Graphics/ISceneInstance.h"
-#include "GraphicsStructures/ObjectNodeClothBlueprint.h"
-#include "Physics/IPhysicsScene.h"
-#include "Physics/PhysicsCloth.h"
-#include "Physics/MeshFootprint.h"
-#include "Physics/PhysicsObject.h"
-#include "Physics/PhysicsScene.h"
-#include "Renderer/VertexStreamList.h"
-#include <algorithm>
-#include <functional>
-#include <string.h>
-#include <utility>
-#include <vector>
 
 namespace ECMemory
 {
@@ -126,8 +128,6 @@ static __forceinline bool HasParentData(const Physics::PhysicsCloth *cloth)
     const Physics::MeshFootprint *mesh = static_cast<const Physics::MeshFootprint *>(cloth->meshData);
     return mesh->parentIndicesBegin != 0 || mesh->numParentIndicesPtr != 0;
 }
-
-#include "GraphicsStructures/ByteBuffer.h"
 
 namespace GraphicsStructures
 {
@@ -891,10 +891,6 @@ static __forceinline Graphics::Batch *BuildMeshBatch(Graphics::GraphicsDriver *d
 }
 
 } // namespace GraphicsStructures
-
-#include "GraphicsStructures/MeshBuilderGFF.h"
-#include "GraphicsStructures/MeshBuilderXML2.h"
-#include "Resources.h"
 
 __forceinline Resources::~Resources()
 {

@@ -8,6 +8,18 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "Math/VectorUA4f.h"
 #include "Math/Vector4f.h"
+#include "Quaternion.h"
+#include "Math/Vector3f.h"
+#include <xmmintrin.h>
+#include <math.h>
+#include "Endian.h"
+#include "Angle.h"
+#include "Math/Vector3.h"
+#include <ostream>
+#include <dao_x87.h>
+#include "Math/Float4.h"
+#include "Math/PointUA4f.h"
+#include "Math/SineFade.h"
 
 namespace
 {
@@ -23,11 +35,6 @@ class StaticVectorUA4f : public Math::VectorUA4f
 };
 
 } // namespace
-
-#include "Quaternion.h"
-#include "Math/Vector3f.h"
-#include <xmmintrin.h>
-#include <math.h>
 
 static __forceinline float TwiceDiffTimes(float a, float b, float c)
 {
@@ -46,18 +53,11 @@ struct __declspec(align(16)) QuatCrossVec
 
 // From src/Core/0x004CB640_Quaternion_Multiply.cpp
 
-#include "Endian.h"
-#include "Angle.h"
-
 namespace Math
 {
 float __cdecl ReciprocalNR(float x);
 
 }
-
-#include "Math/Vector3.h"
-#include <ostream>
-#include <dao_x87.h>
 
 extern const wchar_t DAT_00af0c94[];
 
@@ -74,9 +74,6 @@ __forceinline void Multiply(volatile float &out, const volatile float &a, float 
 {
     out = a * b;
 }
-
-#include "Math/Float4.h"
-#include "Math/PointUA4f.h"
 
 // From src/Core/0x004CB340_Math_VectorUA4f_Equals4.cpp
 // FUNCTION: 0x004CB340
@@ -170,8 +167,6 @@ static __forceinline float RsqrtEstimate(float x)
     _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
     return r;
 }
-
-#include "Math/SineFade.h"
 
 namespace Math
 {

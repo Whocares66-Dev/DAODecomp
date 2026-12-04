@@ -26,6 +26,8 @@
 
 #define Core FrameBufferCore
 #include "Renderer/FrameBufferEffects.h"
+#include "GraphicsStructures/Object.h"
+#include "ECBase/ECDynArray.h"
 #undef Core
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
@@ -76,8 +78,6 @@ namespace SpeedTree
 void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned int *outSize);
 }
 
-#include "GraphicsStructures/Object.h"
-
 extern unsigned char g_depthPassColorWrite;
 
 namespace Renderer
@@ -105,8 +105,6 @@ namespace Renderer
 {
 void *__cdecl GetColorCurveTextureRef();
 }
-
-#include "ECBase/ECDynArray.h"
 
 namespace std
 {

@@ -9,6 +9,10 @@
 #include "EclipseGame.h"
 #include "OfferManager.h"
 #include "dao_vc8_intrin.h"
+#include <stddef.h>
+#include "AddInRecord.h"
+#include "CClientOptions.h"
+#include "XMLParser2/XMLAttributes.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace Online
@@ -16,8 +20,6 @@ namespace Online
 void __cdecl ParseReleaseDate(ECBase::ECString &);
 
 }
-
-#include <stddef.h>
 
 namespace
 {
@@ -57,16 +59,11 @@ void __cdecl FormatDate(unsigned long long time, ECBase::ECString &outString);
 
 }
 
-#include "AddInRecord.h"
-#include "CClientOptions.h"
-
 // 0x004C3970, the address library's String::ToLowerAscii: __thiscall on an
 // ECString (it reads the size at +0x14), the lower-cased copy returned by
 // value. ECBase::ECString's member once ECString.h declares it.
 
 extern CClientOptions *g_ClientOptions;
-
-#include "XMLParser2/XMLAttributes.h"
 
 typedef ECBase::ECHashMap<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > AttributeMap;
 

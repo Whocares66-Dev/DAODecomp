@@ -7,7 +7,8 @@ template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<u
 // ~SubActionPool 0x007A7840 tears both arrays down through ECDynArray.h's
 // out-of-line destructor, which folds with vector::_Tidy (0x0046C760, one body
 // across pointer types).
-#include "Multithreading/ScopedLock.h" // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"
+#include "ECBase/ECDynArrayOps.h"
 
 namespace Multithreading
 {
@@ -158,4 +159,3 @@ template <> ChunkPool<SubAction>::ChunkPool(unsigned int count) : chunks(0), rec
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

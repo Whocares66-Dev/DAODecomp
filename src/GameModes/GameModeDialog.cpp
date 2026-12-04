@@ -66,6 +66,12 @@ bool IsLogSuppressed();
 #include "Gff4/TemplateView.h"
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
+#include "Animation/AnimationManager.h"
+#include "Math/Vector3.h"
+#include "ECBase/ECDynArrayOps.h"
+#include "GUI/ScaleformManager.h"
+#include "GuiMovie.h"
+#include "gfx/GFxPlayer.h"
 #pragma intrinsic(_ReadBarrier)
 
 typedef LocString (Conversation::*GetLineLocStringVal)(unsigned int);
@@ -1276,10 +1282,6 @@ bool GameModeDialog::ShouldUpdateLod()
     return !player->IsPlaying();
 }
 
-#include "CCArea.h"
-#include "Animation/AnimationManager.h"
-#include "Math/Vector3.h"
-
 Messages::ClassInfo GameModeDialog::s_classInfo = {-1, 0};
 
 static __forceinline void ActivateMode(const int &slot, const ECBase::ECString &name)
@@ -1484,7 +1486,6 @@ int GameModeDialog::vf78(int)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"
 
 // folded in the exe with Stub::GetByte_0x2BC (0x00561A60)
 bool GameModeDialog::IsFinished()
@@ -1497,10 +1498,6 @@ bool GameModeDialog::TakesData()
 {
     return true;
 }
-
-#include "GUI/ScaleformManager.h"
-#include "GuiMovie.h"
-#include "gfx/GFxPlayer.h"
 
 extern GUI::ScaleformManager *g_scaleformManager;
 

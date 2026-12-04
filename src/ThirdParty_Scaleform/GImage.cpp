@@ -7,6 +7,7 @@
 #include "gfx/GStd.h"
 #include "gfx/GJPEGUtil.h"
 #include <string.h>
+#include "gfx/GArray.h"
 
 struct GImageColorMap
 {
@@ -23,7 +24,6 @@ struct GImageColorMap
 };
 
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
-#include "gfx/GArray.h"
 
 // FUNCTION: 0x00419270
 void GImageBase::SetPixelRGBA(SInt xArg, SInt yArg, UInt32 colorArg)

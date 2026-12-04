@@ -9,6 +9,8 @@
 #include "gfx/GFile.h"
 
 #include "gfx/GFxLoadProcess.h"
+#include "gfx/GFxConstShapeNoStyles.h"
+#include "gfx/GFxSystemFontResourceKey.h"
 
 GImageInfoBase *GFxTextureGlyph::GetImageInfo(const GFxResourceBinding *bindingArg) const
 {
@@ -123,7 +125,6 @@ GFxFontData::~GFxFontData()
     }
 }
 
-#include "gfx/GFxConstShapeNoStyles.h"
 // Reads glyph shapes, code points and optional layout data from a font tag.
 // FUNCTION: 0x00963DA0
 void GFxFontData::Read(GFxLoadProcess *load, const GFxTagInfo &tag)
@@ -788,8 +789,6 @@ void GFxFontResource::RemoveDisposeHandler(DisposeHandler *handlerArg)
         pHandler = 0;
     }
 }
-
-#include "gfx/GFxSystemFontResourceKey.h"
 
 // FUNCTION: 0x0095EAF0 GFxSystemFontResourceKey::operator==
 

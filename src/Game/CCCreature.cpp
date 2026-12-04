@@ -17,9 +17,9 @@
 #include "ScriptVariableKey.h"
 #include "Math/Float4.h"
 #include "CDataArrays.h"
-#include "CItem.h" // verified class header (tools/adopt.py)
+#include "CItem.h"
 #include "CAppearance.h"
-#include "SEffectsHolder.h" // verified class header (tools/adopt.py)
+#include "SEffectsHolder.h"
 #include "CCCreatureStats.h"
 #include "SmartData/Attribute.h"
 #include "AnimBase.h"
@@ -66,14 +66,13 @@
 #include "CClientExoApp.h"
 #include "Equipment.h"
 #include "CCItem.h"
-#include "AttackRecordList.h" // verified class header (tools/adopt.py)
+#include "AttackRecordList.h"
 #include "CCArea.h"
 #include "SlotItemLocation.h"
 #include "ScriptVariableTable.h"
-#include "CRules.h" // verified class header (tools/adopt.py)
+#include "CRules.h"
 #include "ResRef.h"
 #include "CExoGFF.h"
-#include "GameModeController.h"
 #include "GameModeDialog.h"
 #include "MovementPath.h"
 #include "GroupHostility.h"
@@ -87,30 +86,30 @@
 #include "CCParty.h"
 #include "Stub.h"
 #include <xmmintrin.h>
-#include "Quaternion.h" // verified class header (tools/adopt.py)
+#include "Quaternion.h"
 #include "Graphics/IBaseObject.h"
 #include "MeleeRings.h"
 #include "AppearanceCache.h"
 #include "Location.h"
-#include "Pathfinding/World.h" // verified class header (tools/adopt.py)
+#include "Pathfinding/World.h"
 #include "MovementAnimController.h"
 #include "Backpack.h"
 #include "AnimBaseWield.h"
 #include "CCCombatData.h"
 #include "CombatTreeSetRecord.h"
 #include "ItemMove.h"
-#include "CTlkTable.h" // verified class header (tools/adopt.py)
+#include "CTlkTable.h"
 #include "Math/Vector4f.h"
 #include "Math/Matrix4x4f.h"
 #include "Physics/PhysicsActor.h"
-#include "DisplayFloatyMessage.h" // verified class header (tools/adopt.py)
+#include "DisplayFloatyMessage.h"
 #include "CClientOptions.h"
-#include "MeleeRing.h" // verified class header (tools/adopt.py)
+#include "MeleeRing.h"
 #include "ItemRepository.h"
 #include "Money.h"
 #include "ItemLocation.h"
 #include "dao_vc8_intrin.h"
-#include "SubActionProgress.h" // verified class header (tools/adopt.py)
+#include "SubActionProgress.h"
 #include "CreatureProperties.h"
 #include "CreatureProperty.h"
 #include <stdlib.h>
@@ -129,10 +128,10 @@
 #include "Physics/PhysicsObject.h"
 #include "Physics/RigidBodyPrototype.h"
 #include <windows.h>
-#include "InputModes.h"    // verified class header (tools/adopt.py)
-#include "EffectsHolder.h" // verified class header (tools/adopt.py)
+#include "InputModes.h"
+#include "EffectsHolder.h"
 #include "SoundManager.h"
-#include "AttackRecord.h" // verified class header (tools/adopt.py)
+#include "AttackRecord.h"
 #include "Graphics/IAnimatable.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include <string.h>
@@ -169,12 +168,24 @@
 #include "Graphics/MaterialObject.h"
 #include "WeaponSetRecord.h"
 #include "StringHandlePair.h"
-#include "ScriptVariableKey.h"
 #include "LodManager.h"
 #include "VisualEffectParams.h"
 #include "NameRegistry.h"
 #include "TutorialControl.h"
 #include "Game/ScriptConstants.h"
+#include "LookAt.h"
+#include "PortraitRenderer.h"
+#include "SaveLoadProxy.h"
+#include "GraphicsStructures/MorphBuilderXML.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Gff4/BlockRef.h"
+#include "CCPlayer.h"
+#include "SubActions.h"
+#include "CRoom.h"
+#include "SoundEventInstance.h"
+#include "Math/Sphere.h"
+#include "Journal.h"
+#include "ECBase/ECDynArrayOps.h"
 
 template __declspec(noinline) void std::vector<int>::push_back(const int &);
 template __declspec(noinline) std::list<void *>::size_type std::list<void *>::size() const;
@@ -231,14 +242,6 @@ template __declspec(noinline) void std::_Tree<
     std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear();
 
 class CCCreature;
-
-#include "LookAt.h"
-
-#include "PortraitRenderer.h"
-#include "SaveLoadProxy.h"
-#include "GraphicsStructures/MorphBuilderXML.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Gff4/BlockRef.h"
 
 // The input mode names are the caller's temporaries (no /GS buffer cookie, as
 // the original): inline helpers taking them by const reference (AGENTS.md's
@@ -301,8 +304,6 @@ __forceinline unsigned int CreatureOwnerId(CCCreature *c)
 
 class CCParty;
 
-#include "CCPlayer.h"
-
 extern unsigned int g_inventoryFlags;
 
 struct InventoryFlagGuard
@@ -345,8 +346,6 @@ __forceinline int GetLocal(ScriptVariableTable *sb)
     key.mode = 4;
     return sb->ForScript_GetLocalInt(&key);
 }
-
-#include "SubActions.h"
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -400,10 +399,6 @@ __forceinline float TiltAbs(float v)
 {
     return fabsf(v);
 }
-
-#include "CRoom.h"
-
-#include "SoundEventInstance.h"
 
 template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
 // FUNCTION: 0x006B36D0 stdext::_Hash<ECString,Resources>::insert
@@ -10516,8 +10511,6 @@ unsigned int CCCreature::ForScript_IsConjuring()
 }
 
 // From src/Game/0x006B3540_CCCreature_ForScript_RemoveItemProperty.cpp
-#include "CCCreature.h"
-#include "CCItem.h"
 
 typedef SmartData::Attribute<int> ItemProperty;
 
@@ -10546,9 +10539,6 @@ void CCCreature::ForScript_RemoveItemProperty(CCItem *self, unsigned int propert
 }
 
 // From src/Game/0x006C0BF0_CCCreature_OnAnimationEvent.cpp
-#include "CCCreature.h"
-#include "CastRecord.h"
-#include "MovementAnimController.h"
 extern const float DAT_00B0F284;
 extern const double DAT_00B0FED8;
 extern const float DAT_00B0F280;
@@ -11715,8 +11705,6 @@ void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
     }
 }
 
-#include "Math/Sphere.h"
-
 Messages::ClassInfo CCCreature::s_classInfo = {-1, 0};
 
 __forceinline Math::Sphere::Sphere(const void *centerPosition, const void *radiusValue)
@@ -11999,8 +11987,6 @@ ECBase::ECString CCCreature::s_tintMaskColoursParamName(L"mml_vTintMaskColours")
 ECBase::ECString CCCreature::s_coarseSelectionActorName(L"CoarseSelectionActor");
 ECBase::ECDynArray<unsigned int> CCCreature::s_pendingCorpseIds(0);
 
-#include "Journal.h"
-
 // FUNCTION: 0x0069F1D0
 void CCCreature::SetModelLodMask(unsigned int mask)
 {
@@ -12049,4 +12035,3 @@ int CCCreature::s_corpseFadeMs = 2000;
 int CCCreature::s_corpseDecayStepMs = 1500;
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

@@ -22,6 +22,7 @@ VisualEffectCache g_visualEffectCache;
 #include "AnimBase.h"
 #include "FixedArray.h"
 #include "Graphics/IBaseObject.h"
+#include "ECBase/ECDynArray.h"
 bool IsLogSuppressed();
 
 extern ECBase::ECString g_emptyWString;
@@ -59,8 +60,6 @@ __forceinline Graphics::IBaseObject *CurrentModel(AnimBase *anim)
 }
 
 } // namespace
-
-#include "ECBase/ECDynArray.h"
 
 // FUNCTION: 0x007E9860
 CCVisualEffect::CCVisualEffect(unsigned int ownerId) : CCObject(0x12, ownerId), owner(ownerId), crustTarget(-1)

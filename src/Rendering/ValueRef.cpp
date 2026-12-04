@@ -14,7 +14,141 @@
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
-#include "Gff4/TemplateView.h" // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"
+#include "VC8StringOperations.h"
+#include "Renderer/FrameBufferResource.h"
+#include "Renderer/FBRenderTargetResource.h"
+#include <wchar.h>
+#include "MaterialObjectRef.h"
+#include "Multithreading/Mutex.h"
+#include "FixedArray.h"
+#include <windows.h>
+#include "Multithreading/ScopedLock.h"
+#include "Graphics/RenderTarget.h"
+#include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Renderer/FBEffectRequest.h"
+#include <vector>
+#include "ECBase/ECString.h"
+#include "CClientOptions.h"
+#include "Graphics/MaterialStateManager.h"
+#include "Renderer/FrameBufferFilter.h"
+#include "Renderer/FrameBufferEffect.h"
+#include "WStringMap.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "Renderer/Renderer.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/ICamera.h"
+#include "Renderer/SubmissionQueueNULL.h"
+#include "Renderer/IUmbraRenderer.h"
+#include "Renderer/EclipseUmbraServices.h"
+#include "Renderer/EclipseToolsetUmbraServices.h"
+#include "Umbra/Library.h"
+#include "Graphics/Texture.h"
+#include "General/SafePointer.h"
+#include "ECBase/ECDynArray.h"
+#include "Renderer/FBVector4fResource.h"
+#include "Renderer/FBFloat32Resource.h"
+#include "Renderer/FBBackbufferResource.h"
+#include "Renderer/FBEclipseResource.h"
+#include "Renderer/FBTextureResource.h"
+#include "Console/Console.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "GraphicsStructures/Font.h"
+#include "Renderer/MoviePlayerInternal.h"
+#include "TexManager/TextureManager.h"
+#include "EclipseGame.h"
+#include "Renderer/ICameraInternal.h"
+#include "Renderer/RenderContext.h"
+#include "SpeedTree.h"
+#include "Renderer/ShaderParameter.h"
+#include "Graphics/MaterialManager.h"
+#include "Physics/DebugLineBatch.h"
+#include "Physics/PhysicsManager.h"
+#include "Graphics/GraphicsCapabilitiesDriver.h"
+#include "Gff4/ValueRef.h"
+#include "Math/VectorUA4f.h"
+#include "Math/PointUA4f.h"
+#include "Gff4/Field.h"
+#include <string>
+#include <intrin.h>
+#include <xmmintrin.h>
+#include "SmartData/Attribute.h"
+#include "AbilityGUIInfo.h"
+#include "AbilityInstance.h"
+#include "CCObject.h"
+#include "CCreatureAttribute.h"
+#include "CClientExoApp.h"
+#include "Equipment.h"
+#include "FilteredGroupedItemView.h"
+#include "GUI/DragData.h"
+#include "GUI/GUICommunityFeatures.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GUI/GUIScreenshotInfo.h"
+#include "GUI/HighlightInfo.h"
+#include "GUI/TournamentScoreboardEntry.h"
+#include "GUIISOEntry.h"
+#include "ItemLocation.h"
+#include "JournalEntry.h"
+#include "LocString.h"
+#include "Money.h"
+#include "ObjectIDArrayIteratorImpl.h"
+#include "PartyPickerEntry.h"
+#include "PartyTactics.h"
+#include "String/String.h"
+#include "SmartData/ArrayMemberIteratorImpl.h"
+#include "SmartData/ExternalStorage.h"
+#include "SmartData/MapMemberIteratorImpl.h"
+#include "SmartData/NullAttribute.h"
+#include "SmartData/ObjectIDArrayMemberLookup.h"
+#include "SmartData/PointerArrayMemberIteratorImpl.h"
+#include "TlkString.h"
+#include <new>
+#include <string.h>
+#include "SmartData/TokenManager.h"
+#include "SmartData/MemberIterator.h"
+#include "SmartData/TokenPath.h"
+#include "SmartData/IAttribute.h"
+#include "Renderer/VertexStreamList.h"
+#include "GraphicsStructures/VertexElement.h"
+#include <algorithm>
+#include "Resources.h"
+#include <math.h>
+#include <map>
+#include "Graphics.h"
+#include <xutility>
+#include "Renderer/FrameBufferInstruction.h"
+#include "Renderer/FBICopyBackbufferToTarget.h"
+#include <ctype.h>
+#include <sstream>
+#include "Graphics/TextureInternal.h"
+#include "D3DDriver/D3DViewport.h"
+#include "WideStringStream.h"
+#include "Math/Vector4f.h"
+#include "Math/Matrix4x4f.h"
+#include "Renderer/ShaderParameterList.h"
+#include "Math/Float4.h"
+#include "Renderer/NodePositionDistanceLess.h"
+#include "Graphics/IRenderableNode.h"
+#include "Renderer/TransformDistanceLess.h"
+#include <stdlib.h>
+#include "Renderer/EclipseUmbraCommander.h"
+#include "Eclipse/IGraphics.h"
+#include "GraphicsStructures/Object.h"
+#include "Renderer/IPartitionUmbraCommander.h"
+#include "Renderer/EclipseUmbraScene.h"
+#include "Renderer/LightManagerDefault.h"
+#include "Renderer/ShadowMaps.h"
+#include "Umbra/Matrix4x4.h"
+#include "Renderer/FBIAssignEclipseParameter.h"
+#include "Renderer/FBIAssignVector4fFromResource.h"
+#include "Renderer/FBIAssignFloat32FromResource.h"
+#include "Renderer/FBIAssignFloat32.h"
+#include "Renderer/FBIBindBackBuffer.h"
+#include "Renderer/FBIBindTarget.h"
+#include "GraphicsStructures/ObjectNode.h"
 
 namespace Gff4
 {
@@ -27,35 +161,8 @@ ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 
 } // namespace Gff4
 
-#include "VC8StringOperations.h"
-#include "Renderer/FrameBufferResource.h"
-#include "Renderer/FBRenderTargetResource.h"
-
 // The first derived field is at +0x2C in the resource constructors.
 typedef char FrameBufferResourceSize[sizeof(Renderer::FrameBufferResource) == 0x2C ? 1 : -1];
-
-#include <wchar.h>
-#include "MaterialObjectRef.h"
-#include "Multithreading/Mutex.h"
-#include "FixedArray.h"
-#include <windows.h>
-#include "Multithreading/ScopedLock.h" // verified class header (tools/adopt.py)
-#include "Graphics/RenderTarget.h"     // verified class header (tools/adopt.py)
-#include "Graphics/GraphicsDriver.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Renderer/FBEffectRequest.h" // verified class header (tools/adopt.py)
-#include <vector>
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
-#include "CClientOptions.h"
-#include "Graphics/MaterialStateManager.h"
-#include "Renderer/FrameBufferFilter.h"
-#include "Renderer/FrameBufferEffect.h"
-#include "WStringMap.h"
-#include "Renderer/FrameBufferEffects.h"
-#include "Renderer/Renderer.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ISceneInstance.h"
-#include "Graphics/ICamera.h"
 
 // From src/Rendering/0x004558F0_Renderer_LoadFrameBufferEffects.cpp
 
@@ -120,36 +227,6 @@ void __cdecl ClearAuxRenderTargets(void);
 
 } // namespace Renderer
 
-#include "Renderer/SubmissionQueueNULL.h"
-#include "Renderer/IUmbraRenderer.h"
-#include "Renderer/EclipseUmbraServices.h"
-#include "Renderer/EclipseToolsetUmbraServices.h"
-#include "Umbra/Library.h"
-#include "Graphics/Texture.h"
-#include "General/SafePointer.h"
-#include "ECBase/ECDynArray.h"
-#include "Renderer/FBVector4fResource.h"
-#include "Renderer/FBFloat32Resource.h"
-#include "Renderer/FBBackbufferResource.h"
-#include "Renderer/FBEclipseResource.h"
-#include "Renderer/FBTextureResource.h"
-#include "Console/Console.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "Graphics/MaterialObjectManager.h"
-#include "GraphicsStructures/Font.h"
-#include "Renderer/MoviePlayerInternal.h"
-#include "TexManager/TextureManager.h"
-#include "EclipseGame.h"
-#include "Renderer/ICameraInternal.h"
-#include "Renderer/RenderContext.h"
-#include "SpeedTree.h"
-#include "Renderer/ShaderParameter.h"
-#include "Graphics/MaterialManager.h"
-#include "Physics/DebugLineBatch.h"
-#include "Physics/PhysicsManager.h"
-#include "Graphics/GraphicsCapabilitiesDriver.h"
-#include "Gff4/ValueRef.h"
-#include "Math/VectorUA4f.h"
 #undef FindResource
 
 namespace Renderer
@@ -199,12 +276,6 @@ static __forceinline void InitializeClearColor(Renderer::ClearColor &color)
     color.a = 1.0f;
 }
 
-#include "Math/PointUA4f.h"
-#include "Gff4/Field.h"
-#include <string>
-#include <intrin.h>
-#include <xmmintrin.h>
-
 typedef std::wstring WideString;
 
 namespace Gff4
@@ -215,44 +286,10 @@ __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 
 } // namespace Gff4
 
-#include "SmartData/Attribute.h"
-
 template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
 {
     return this->value;
 }
-
-#include "AbilityGUIInfo.h"
-#include "AbilityInstance.h"
-#include "CCObject.h"
-#include "CCreatureAttribute.h"
-#include "CClientExoApp.h"
-#include "Equipment.h"
-#include "FilteredGroupedItemView.h"
-#include "GUI/DragData.h"
-#include "GUI/GUICommunityFeatures.h"
-#include "GUI/GUIPaperdoll.h"
-#include "GUI/GUIScreenshotInfo.h"
-#include "GUI/HighlightInfo.h"
-#include "GUI/TournamentScoreboardEntry.h"
-#include "GUIISOEntry.h"
-#include "ItemLocation.h"
-#include "JournalEntry.h"
-#include "LocString.h"
-#include "Money.h"
-#include "ObjectIDArrayIteratorImpl.h"
-#include "PartyPickerEntry.h"
-#include "PartyTactics.h"
-#include "String/String.h"
-#include "SmartData/ArrayMemberIteratorImpl.h"
-#include "SmartData/ExternalStorage.h"
-#include "SmartData/MapMemberIteratorImpl.h"
-#include "SmartData/NullAttribute.h"
-#include "SmartData/ObjectIDArrayMemberLookup.h"
-#include "SmartData/PointerArrayMemberIteratorImpl.h"
-#include "TlkString.h"
-#include <new>
-#include <string.h>
 
 extern ECBase::ECString g_emptyString;
 
@@ -472,22 +509,11 @@ static __forceinline void *MakeIterator(void *view)
     return result;
 }
 
-#include "SmartData/TokenManager.h"
-#include "SmartData/MemberIterator.h"
-#include "SmartData/TokenPath.h"
-#include "SmartData/IAttribute.h"
-
 extern SmartData::TokenManager *g_tokenManager;
 
 template __declspec(noinline) void ECBase::PoolString::reserve(ECBase::PoolString::size_type);
 
-#include "Renderer/VertexStreamList.h"
-#include "GraphicsStructures/VertexElement.h"
-#include <algorithm>
-
 typedef std::map<ECBase::ECString, Multithreading::SynchSafePointer<int> > SharedTargetMap;
-
-#include "Resources.h"
 
 // The reader's four words as the original's inline setter wrote them.
 __forceinline void SetList(Gff4::ListReader &list, char *ptr, void *image, unsigned size, unsigned type)
@@ -522,10 +548,6 @@ ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset);
 
 } // namespace Gff4
 
-#include <math.h>
-#include <map>
-#include "Graphics.h" // verified class header (tools/adopt.py)
-
 namespace Renderer
 {
 
@@ -535,13 +557,9 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern float g_sceneFocalPlane;
 
-#include <xutility>
-
 extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
-#include "Renderer/FrameBufferInstruction.h"
-#include "Renderer/FBICopyBackbufferToTarget.h"
 #undef FBICopyBackbufferToTarget
 #include "Renderer/FBICopyTargetToTarget.h"
 #undef FBICopyTargetToTarget
@@ -569,17 +587,10 @@ bool __cdecl FBParseCopy(FrameBufferFilter *, FrameBufferEffect *);
 
 } // namespace Renderer
 
-#include <ctype.h>
-#include <sstream>
-
 static __forceinline unsigned int CrcOf(const ECBase::ECString &s)
 {
     return Crc32Wide(s.c_str(), (int)s.size());
 }
-
-#include "Graphics/TextureInternal.h"
-#include "D3DDriver/D3DViewport.h"
-#include "WideStringStream.h"
 
 // The original passes the left operand in ECX and the return buffer on the stack.
 // A VC8 single-inheritance member pointer expresses that convention.
@@ -636,8 +647,6 @@ void AddClearedResource(FBRenderTargetResource *effect);
 
 } // namespace Renderer
 
-#include "Math/Vector4f.h"
-#include "Math/Matrix4x4f.h"
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 
@@ -663,15 +672,9 @@ extern float g_treeLodFactor;
 
 extern float g_creatureShowDistance;
 
-#include "Renderer/ShaderParameterList.h"
-
 typedef std::vector<Renderer::ShaderParameter> Parameters;
 
 Renderer::RenderContext g_viewState;
-
-#include "Math/Float4.h"
-#include "Renderer/NodePositionDistanceLess.h"
-#include "Graphics/IRenderableNode.h"
 
 namespace Renderer
 {
@@ -681,8 +684,6 @@ __declspec(align(16)) struct Vec4
 };
 
 } // namespace Renderer
-
-#include "Renderer/TransformDistanceLess.h"
 
 __declspec(align(16)) struct DistanceVec4
 {
@@ -706,16 +707,6 @@ __forceinline DistanceVec4 TranslationOf(float *t)
     r.z = t[11];
     return r;
 }
-
-#include <stdlib.h>
-#include "Renderer/EclipseUmbraCommander.h"
-#include "Eclipse/IGraphics.h"
-#include "GraphicsStructures/Object.h"
-#include "Renderer/IPartitionUmbraCommander.h"
-#include "Renderer/EclipseUmbraScene.h"
-#include "Renderer/LightManagerDefault.h"
-#include "Renderer/ShadowMaps.h"
-#include "Umbra/Matrix4x4.h"
 
 extern unsigned char g_finalScenePass;
 
@@ -1229,10 +1220,6 @@ void FrameBufferEffects::Add(void *effect, unsigned char sort)
 
 } // namespace Renderer
 
-#include "Renderer/FBIAssignEclipseParameter.h"
-#include "Renderer/FBIAssignVector4fFromResource.h"
-#include "Renderer/FBIAssignFloat32FromResource.h"
-#include "Renderer/FBIAssignFloat32.h"
 // the exe sets no cleanup state around this new: its constructor (0x0045D3C0)
 // cannot throw (open: was its body visible here, in the original unit?)
 #define FBIAssignFloat32ToResource(resource, value) FBIAssignFloat32ToResource(resource, value) throw()
@@ -1314,9 +1301,6 @@ void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<F
 }
 
 } // namespace Renderer
-
-#include "Renderer/FBIBindBackBuffer.h"
-#include "Renderer/FBIBindTarget.h"
 
 extern void *g_pendingFBBind;
 
@@ -2033,8 +2017,6 @@ namespace GraphicsStructures
 extern unsigned int ClothWindRandomSeed;
 
 }
-
-#include "GraphicsStructures/ObjectNode.h" // verified class header (tools/adopt.py)
 
 namespace GraphicsStructures
 {

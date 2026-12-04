@@ -1,5 +1,6 @@
 #include "CharGenSelectRaceMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo CharGenSelectRaceMessage::s_classInfo = {-1, 0};
 unsigned int CharGenSelectRaceMessage::GetType::s_guard;
@@ -87,8 +88,6 @@ void CharGenSelectRaceMessage::vf24(int, int)
 void CharGenSelectRaceMessage::vf20(int, int, int, int)
 {
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x00734D50
 void CharGenSelectRaceMessage::Read(void *stream)

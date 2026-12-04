@@ -1,6 +1,6 @@
 #include "AIMaster.h"
 #include "CVirtualMachine.h"
-#include "EC/WorldTimer.h" // verified class header (tools/adopt.py)
+#include "EC/WorldTimer.h"
 #include "AIEventList.h"
 #include "CClientExoApp.h"
 #include "CCArea.h"
@@ -8,7 +8,7 @@
 #include "CAIEvent.h"
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
-#include "PooledList.h" // verified class header (tools/adopt.py)
+#include "PooledList.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #include "CSCommandHandler.h"
@@ -19,6 +19,7 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
+#include "CCCreature.h"
 
 class CVirtualMachineScript;
 
@@ -701,7 +702,6 @@ void AIMaster::AppendCommaText(const ECBase::ECString &text)
 }
 
 // From src/AI/0x0064B750_AIMaster_RefreshPerceptionForGroupChange.cpp
-#include "CCCreature.h"
 
 // the element access as the exe inlines it here: the null-start count test,
 // then the vector's checked operator[] through a copied iterator

@@ -27,6 +27,17 @@
 #include "LodManager.h"
 #include "Graphics/ICamera.h"
 #include <math.h>
+#include "Renderer/FrameBufferEffect.h"
+#include "Renderer/FrameBufferFilter.h"
+#include "Renderer/FBIDumpRenderTarget.h"
+#include "Renderer/FBEffectBuilderXML2.h"
+#include "Renderer/FBFloat32Resource.h"
+#include "Renderer/FBIRunSemantic.h"
+#include "Renderer/FrameBufferStage.h"
+#include "Renderer/SubmissionQueueProgram.h"
+#include <wchar.h>
+#include "Renderer/FrameBufferResource.h"
+#include "ECBase/ECDynArrayOps.h"
 
 extern const double DAT_00AFFF78;
 
@@ -74,16 +85,6 @@ static __forceinline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString
         const_cast<ECBase::ECString *>(&modelName), const_cast<ECBase::ECString *>(&objectName), -1, -1, 0,
         &g_emptyString, &g_emptyString));
 }
-
-#include "Renderer/FrameBufferEffect.h"
-#include "Renderer/FrameBufferFilter.h"
-#include "Renderer/FBIDumpRenderTarget.h"
-#include "Renderer/FBEffectBuilderXML2.h"
-#include "Renderer/FBFloat32Resource.h"
-#include "Renderer/FBIRunSemantic.h"
-#include "Renderer/FrameBufferStage.h"
-#include "Renderer/SubmissionQueueProgram.h"
-#include <wchar.h>
 
 extern int g_graphicsDetailLevel;
 
@@ -475,8 +476,6 @@ bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect);
 bool __cdecl FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *filter, wchar_t *line);
 
 } // namespace Renderer
-
-#include "Renderer/FrameBufferResource.h"
 
 typedef WStringMap<Renderer::FrameBufferResource *> RMap;
 
@@ -1244,4 +1243,3 @@ unsigned int EC::ChunkManager::GetTreeControllerCount()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

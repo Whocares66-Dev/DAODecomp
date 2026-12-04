@@ -1,11 +1,6 @@
 #include <math.h>
 #include <xmmintrin.h>
 #include "SyncAlign.h"
-
-__forceinline void *operator new(unsigned int, Quaternion *p)
-{
-    return p;
-}
 #include "CCCreature.h"
 #include "CAppearance.h"
 #include "CClientExoApp.h"
@@ -16,6 +11,11 @@ __forceinline void *operator new(unsigned int, Quaternion *p)
 #include "Graphics/IBaseObject.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/ObjectNode.h"
+
+__forceinline void *operator new(unsigned int, Quaternion *p)
+{
+    return p;
+}
 
 extern CRules *g_rules;
 

@@ -25,19 +25,18 @@
 #include "GUIPRCDialogResultMessage.h"
 #include "LocString.h"
 #include "ECBase/ECDynArray.h"
-
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
-void __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url);
-
 #include "GUI/GUIPurchaseConfirm.h"
 #include "CancelPurchaseMessage.h"
 #include "ConfirmPurchaseMessage.h"
 #include "IGUISystem.h"
 #include "OfferManager.h"
 #include <string.h>
+
+inline Messages::Private::MessageHandler::MessageHandler()
+{
+}
+
+void __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url);
 
 extern "C" void _ReadWriteBarrier();
 

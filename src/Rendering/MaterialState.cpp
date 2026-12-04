@@ -33,6 +33,12 @@
 #include "Renderer/FBRenderTargetResource.h"
 #include "Renderer/ShadowMaps/Partition.h"
 #include "Renderer/FrameBufferEffects.h"
+#include "GraphicsStructures/Object.h"
+#include "ECBase/ECDynArray.h"
+#include "Multithreading/ScopedLock.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "Multithreading/SynchSafePointerListBase.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 #undef Core
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
@@ -72,8 +78,6 @@ void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned in
 
 } // namespace SpeedTree
 
-#include "GraphicsStructures/Object.h"
-
 extern unsigned char g_depthPassColorWrite;
 
 namespace Renderer
@@ -91,8 +95,6 @@ void *__cdecl GetPreallocatedResource(int index);
 void *__cdecl GetColorCurveTextureRef();
 
 } // namespace Renderer
-
-#include "ECBase/ECDynArray.h"
 
 namespace std
 {
@@ -173,10 +175,6 @@ struct __declspec(align(16)) MatrixStorage
 {
     Math::Float4 row0, row1, row2, row3;
 };
-
-#include "Multithreading/ScopedLock.h"           // verified class header (tools/adopt.py)
-#include "Multithreading/SynchSafeDeleteQueue.h" // verified class header (tools/adopt.py)
-#include "Multithreading/SynchSafePointerListBase.h"
 
 // FUNCTION: 0x004F93A0
 bool Graphics::MaterialState::IsValid()
@@ -708,8 +706,6 @@ Graphics::DeviceStatePair *Graphics::MaterialState::FindDeviceState(int state)
     }
     return 0;
 }
-
-#include "D3DDriver/D3DGraphicsDriverManager.h"
 
 static __forceinline Graphics::MaterialStateMap &AssignSamplerIndices(Graphics::MaterialStateMap &dest,
                                                                       const Graphics::MaterialStateMap &source)

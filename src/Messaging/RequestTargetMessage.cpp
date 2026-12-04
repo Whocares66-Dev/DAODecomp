@@ -1,5 +1,6 @@
 #include "RequestTargetMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo RequestTargetMessage::s_classInfo = {-1, 0};
 unsigned int RequestTargetMessage::GetType::s_guard;
@@ -76,8 +77,6 @@ void RequestTargetMessage::vf24(int, int)
 void RequestTargetMessage::vf20(int, int, int, int)
 {
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x007738C0
 void RequestTargetMessage::Read(void *stream)

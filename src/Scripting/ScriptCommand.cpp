@@ -149,6 +149,12 @@
 #include "GUI/GUITournamentScoreboard.h"
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
+#include "IRoomLayout.h"
+#include "ClusterEntry.h"
+#include "FixedArray.h"
+#include "RandomGenerator.h"
+#include "Math/Sphere.h"
+#include "ECBase/ECDynArrayOps.h"
 
 #undef LOCSTRING_ASSIGN
 
@@ -12327,13 +12333,6 @@ int ScriptCommand::READINIENTRY(int, int)
 }
 
 // From src/Scripting/0x00666650_ScriptCommand_GETFOLLOWERWOULDBELOCATION.cpp
-#include "CCCreature.h"
-#include "CCParty.h"
-#include "CClientExoApp.h"
-#include "CScriptLocation.h"
-#include "CVirtualMachine.h"
-#include "Math/Vector4f.h"
-#include "ScriptCommand.h"
 
 // The formation lookup returns its success flag in AL.
 typedef bool (CCParty::*FormationLookup)(float *, unsigned int);
@@ -12365,13 +12364,6 @@ int ScriptCommand::GETFOLLOWERWOULDBELOCATION(int, int)
 }
 
 // From src/Scripting/0x00673BE0_ScriptCommand_GETITEMVFXS.cpp
-#include "ScriptCommand.h"
-#include "ScriptArray.h"
-#include "CVirtualMachine.h"
-#include "CClientExoApp.h"
-#include "CCItem.h"
-#include "EffectList.h"
-#include "CGameEffect.h"
 
 // FUNCTION: 0x00673BE0
 int ScriptCommand::GETITEMVFXS(int, int)
@@ -12466,12 +12458,6 @@ int ScriptCommand::APPLYEFFECTATLOCATION(int, int argumentCount)
         delete location;
     return 0;
 }
-
-#include "IRoomLayout.h"
-#include "ClusterEntry.h"
-#include "FixedArray.h"
-#include "RandomGenerator.h"
-#include "Math/Sphere.h"
 
 extern CRules *g_rules;
 
@@ -12680,4 +12666,3 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

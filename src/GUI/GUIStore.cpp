@@ -3,12 +3,39 @@
 
 #include "GUI/DragonAgeGUISystem.h"
 #include "CClientExoApp.h"
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 #include "PopupData.h"
 #include "Graphics/IRenderableNode.h"
 #include "CCArea.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Stub.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "VfxManager.h"
+#include "CCVisualEffect.h"
+#include "CCCreature.h"
+#include "CAppearance.h"
+#include "CRules.h"
+#include "GUI/GUIStore.h"
+#include "SmartData/TokenManager.h"
+#include "Backpack.h"
+#include "CCParty.h"
+#include "CloseStoreMessage.h"
+#include "FilteredGroupedItemView.h"
+#include "Inventory.h"
+#include "ItemRepository.h"
+#include "MessageRegistry.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "PartyBackpackChangedMessage.h"
+#include "SetBackpackSortMessage.h"
+#include "SetItemListFilterMessage.h"
+#include "Store.h"
+#include "StoreChangedMessage.h"
+#include "SmartData/TokenStringObserver.h"
+#include "Messages/Observer.h"
+#include "SmartData/NullAttribute.h"
+#include "SmartData/TokenStringReplacer.h"
+#include "ECBase/ECDynArray.h"
 
 // From src/GUI/0x005108E0_GUI_InstallScaleformAllocators.cpp
 // Candidate for 0x005108E0 GUI::InstallScaleformAllocators. Check: python
@@ -48,14 +75,6 @@ class SetCursorMessage;
 
 } // namespace GUI
 
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "VfxManager.h"
-#include "CCVisualEffect.h"
-#include "CCCreature.h"
-#include "CAppearance.h"
-#include "CRules.h"
-
 extern CRules *g_rules;
 
 namespace GUI
@@ -70,21 +89,6 @@ static __forceinline GraphicsStructures::Object *GetEffectObject(CCVisualEffect 
         static_cast<Graphics::IBaseObject *>(effect->CCObject::GetCurrentModel()));
 }
 
-#include "GUI/GUIStore.h"
-#include "SmartData/TokenManager.h"
-#include "Backpack.h"
-#include "CCParty.h"
-#include "CloseStoreMessage.h"
-#include "FilteredGroupedItemView.h"
-#include "Inventory.h"
-#include "ItemRepository.h"
-#include "MessageRegistry.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "PartyBackpackChangedMessage.h"
-#include "SetBackpackSortMessage.h"
-#include "SetItemListFilterMessage.h"
-#include "Store.h"
-#include "StoreChangedMessage.h"
 #undef GetObject // Keep the engine method name after windows.h.
 
 Messages::ClassInfo GUI::GUIStore::s_classInfo = {-1, 0};
@@ -363,12 +367,6 @@ void GUI::GUIStore::RegisterClass()
         GUIStore::RegisterMessageHandlers();
     }
 }
-
-#include "SmartData/TokenStringObserver.h"
-#include "Messages/Observer.h"
-#include "SmartData/NullAttribute.h"
-#include "SmartData/TokenStringReplacer.h"
-#include "ECBase/ECDynArray.h"
 
 extern unsigned char g_tokenStringObserverFlag;
 

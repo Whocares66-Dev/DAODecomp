@@ -7,6 +7,7 @@
 #include "Multithreading/ScopedLock.h"
 #include "Physics/PhysicsNxActorVariableSet.h"
 #include "Physics/VariableSetPool.h"
+#include "ECBase/ECDynArrayOps.h"
 
 namespace Physics
 {
@@ -355,4 +356,3 @@ template NxActor *PhysicsNxActorVariableSet<NxVec3>::GetNxActor();
 } // namespace Physics
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

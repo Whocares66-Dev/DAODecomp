@@ -16,6 +16,8 @@
 #include "Math/Matrix4x4f.h"
 #include "Physics/RigidBodyPrototype.h"
 #include "Quaternion.h"
+#include "GraphicsStructures/ModelExport.h"
+#include "GraphicsStructures/ExportValue.h"
 
 template <> __forceinline ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint *>::~ECDynArray()
 {
@@ -50,9 +52,6 @@ void GraphicsStructures::ObjectNodeUsePointBlueprint::GetMemoryFootprint(int *a,
     main += baseMain;
     other += baseOther;
 }
-
-#include "GraphicsStructures/ModelExport.h"
-#include "GraphicsStructures/ExportValue.h"
 
 // From
 // src/Rendering/0x005B05D0_GraphicsStructures_ObjectNodeUsePoint_ObjectNodeUsePoint.cpp

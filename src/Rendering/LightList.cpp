@@ -13,6 +13,8 @@
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include "FixedArray.h"
+#include "Renderer/LightManagerDefault.h"
+#include "Math/Vector3f.h"
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
 
@@ -51,10 +53,8 @@ static inline bool ContainsLightId(const FixedArray<int> &subset, int id)
     return false;
 }
 
-#include "Renderer/LightManagerDefault.h"
 #undef DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 #include "Math/Sphere.h"
-#include "Math/Vector3f.h"
 
 extern int g_graphicsDetailLevel;
 

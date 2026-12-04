@@ -2,10 +2,12 @@
 #include "ItemLocation.h"
 #include "ListItemLocation.h"
 #include "dao_vc8_intrin.h"
-#include "DirtyFlaggable.h" // verified class header (tools/adopt.py)
+#include "DirtyFlaggable.h"
 #include "ECBase/ECDynArray.h"
-#include "ItemIteratorHandle.h" // verified class header (tools/adopt.py)
+#include "ItemIteratorHandle.h"
 #include "ItemIteratorImpl.h"
+#include <vector>
+#include "DirtyFlaggableInline.h"
 
 template <> void ECBase::ECDynArray<void *>::RemoveValue(void *const &value) throw();
 
@@ -43,8 +45,6 @@ ItemRepository::~ItemRepository()
 }
 
 // From src/Game/0x0080D310_ItemRepository_ItemRepository.cpp
-#include <vector>
-#include "DirtyFlaggableInline.h"
 
 // FUNCTION: 0x0080D310
 ItemRepository::ItemRepository(unsigned int owner) : ListItemLocation(owner)

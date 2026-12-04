@@ -29,9 +29,17 @@ bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b
 #include <math.h>
 #include <ostream>
 #include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
+#include "Math/VectorUA4f.h"
 #include <dao_x87.h>
 #include <xmmintrin.h>
+#include "GraphicsStructures/ObjectNodeWeapontrailBlueprint.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "GraphicsStructures/Object.h"
+#include "Animation/AnimationManager.h"
+#include <string.h>
+#include "GraphicsStructures/VertexElement.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "Renderer/VertexStreamList.h"
 
 static __forceinline float Len2(Vector3 v)
 {
@@ -42,8 +50,6 @@ __forceinline void Multiply(volatile float &out, const volatile float &a, float 
 {
     out = a * b;
 }
-
-#include "GraphicsStructures/ObjectNodeWeapontrailBlueprint.h"
 
 namespace GraphicsStructures
 {
@@ -137,11 +143,6 @@ float *ObjectNodeMesh::GetModelWorldMatrix()
 }
 
 } // namespace GraphicsStructures
-
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "GraphicsStructures/Object.h"
-#include "Animation/AnimationManager.h"
-#include <string.h>
 
 namespace Math
 {
@@ -426,10 +427,6 @@ void *ObjectNodeWeapontrail_Construct(void *mem, Object *owner, ObjectNodeBluepr
 }
 
 } // namespace GraphicsStructures
-
-#include "GraphicsStructures/VertexElement.h"
-#include "Graphics/MaterialObjectManager.h"
-#include "Renderer/VertexStreamList.h"
 
 namespace
 {

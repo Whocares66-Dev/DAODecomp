@@ -1,4 +1,5 @@
 #include "MovementAnimController.h"
+#include "GdaTables.h"
 namespace std
 {
 // out of line in the exe (0x004C3F90)
@@ -60,7 +61,6 @@ class WideLocalString : public ECBase::ECString
     }
 };
 
-#include "GdaTables.h"
 extern const float DAT_00B59A70;
 extern const float DAT_00B59A6C;
 

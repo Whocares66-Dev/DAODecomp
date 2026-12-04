@@ -5,6 +5,11 @@
 #include "D3DDriver/D3DTextureCubeMap.h"
 #include "D3DDriver/D3DStateCache.h"
 #include "Graphics/MemoryFootprintTally.h"
+#include "D3DDriver/D3DTextureVolume.h"
+#include "D3DDriver/D3DTexture2D.h"
+#include "M2DA.h"
+#include "Gff4/StructReader.h"
+#include "D3DDriver/ScratchTextureKey.h"
 
 typedef int(__stdcall *CreateCubeTextureFn)(IDirect3DDevice9 *self, unsigned edgeLength, unsigned levels,
                                             unsigned usage, unsigned format, unsigned pool,
@@ -30,8 +35,6 @@ __forceinline unsigned CubeFaceFlags(unsigned a)
            ((a & 0x10) ? 0x1000 : 0) | ((a & 0x20) ? 0x0800 : 0);
 }
 
-#include "D3DDriver/D3DTextureVolume.h"
-
 void D3DDriver::D3DTextureVolume::BindToStageIfValid(int stage)
 {
     if (stage >= 0)
@@ -47,13 +50,7 @@ void D3DDriver::D3DTextureVolume::BindToStage(int stage)
     stateCache->SetTexture(stage, GetBaseTexture(), false);
 }
 
-#include "D3DDriver/D3DTexture2D.h"
-
-#include "M2DA.h"
-
 template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
-
-#include "Gff4/StructReader.h"
 
 // VC8 passes the result string in the first, hidden stack argument.
 typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString &);
@@ -61,8 +58,6 @@ typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, co
 // 0x004EC6B0: the header body emitted here differs only in the else branch
 // (resize(0), 244 vs 237 bytes), so it is not claimed.
 template void ECBase::ECDynArray<Gff4::StructReader>::Clear(bool);
-
-#include "D3DDriver/ScratchTextureKey.h"
 
 using namespace D3DDriver;
 

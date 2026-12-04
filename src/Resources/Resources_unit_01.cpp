@@ -3,6 +3,7 @@
 #include "Multithreading/ThreadManager.h"
 #include "Multithreading/Task.h"
 #include "Resource.h"
+#include "AnimTbi.h"
 
 // From src/Resources/0x004CEC00_ECResMan_DirectorySource_RequestRead.cpp
 // FUNCTION: 0x004CEC00
@@ -38,8 +39,6 @@ bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int a, 
     }
     return result;
 }
-
-#include "AnimTbi.h"
 
 // From src/Animation/0x00A698A0_AnimTbi_Release.cpp
 // FUNCTION: 0x00A698A0

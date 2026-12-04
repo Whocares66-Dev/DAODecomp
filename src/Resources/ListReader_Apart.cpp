@@ -1,7 +1,8 @@
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
-#include "Gff4/TemplateView.h" // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"
+#include "ECBase/ECString.h"
 
 namespace Gff4
 {
@@ -14,8 +15,6 @@ struct StructBuf
     int a, b, c, d;
 };
 } // namespace Gff4
-
-#include "ECBase/ECString.h"
 
 namespace Gff4
 {

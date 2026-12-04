@@ -29,6 +29,25 @@
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector4f.h"
 #include "Multithreading/SynchSafePointer.h"
+#include "Graphics/MaterialParamRef.h"
+#include "Graphics/MaterialPass.h"
+#include "Graphics/GraphicsDriver.h"
+#include <string.h>
+#include <string>
+#include <vector>
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialEffectPass.h"
+#include "Graphics/MaterialLogicBlock.h"
+#include "Stub.h"
+#include <stddef.h>
+#include "Graphics/MaterialParamVector4Array.h"
+#include "Graphics/MaterialParamVector4ArrayRef.h"
+#include "BINK.h"
+#include "BinkVideo.h"
+#include "Multithreading/ScopedLock.h"
+#include "ECFileAccess/Aliases.h"
+#include "Renderer/MoviePlayerInternal.h"
+#include <windows.h>
 
 namespace Graphics
 {
@@ -43,8 +62,6 @@ template <class T> bool TemplateShaderParam<T>::Apply(void *vs, void *ps, void *
 }
 
 } // namespace Graphics
-
-#include "Graphics/MaterialParamRef.h"
 
 namespace Graphics
 {
@@ -138,10 +155,6 @@ class MaterialDriver
 
 } // namespace Graphics
 
-#include "Graphics/MaterialPass.h"
-#include "Graphics/GraphicsDriver.h"
-#include <string.h>
-
 namespace
 {
 __forceinline void CopyRange(const Graphics::MaterialParameterBlock *block, const unsigned short &offset,
@@ -154,9 +167,6 @@ __forceinline void CopyRange(const Graphics::MaterialParameterBlock *block, cons
 
 } // namespace
 
-#include <string>
-#include <vector>
-
 namespace std
 {
 template __declspec(noinline) basic_string<wchar_t>::basic_string();
@@ -164,9 +174,6 @@ template __declspec(noinline) basic_string<wchar_t>::basic_string();
 template <> basic_string<wchar_t>::~basic_string();
 
 } // namespace std
-
-#include "Graphics/MaterialTechnique.h"
-#include "Graphics/MaterialEffectPass.h"
 
 template <>
 __declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graphics::MaterialPass *const &value)
@@ -177,14 +184,9 @@ __declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graph
         _Insert_n(end(), 1, value);
 }
 
-#include "Graphics/MaterialLogicBlock.h"
-#include "Stub.h"
-
 extern int g_graphicsDetailLevel;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-#include <stddef.h>
 
 namespace
 {
@@ -200,9 +202,6 @@ typedef char StdOffset0_unk1C[offsetof(StdLayoutClass0, unk1C) == 0x1C ? 1 : -1]
 
 } // namespace
 
-#include "Graphics/MaterialParamVector4Array.h"
-#include "Graphics/MaterialParamVector4ArrayRef.h"
-
 namespace Graphics
 {
 MaterialParam::~MaterialParam()
@@ -210,13 +209,6 @@ MaterialParam::~MaterialParam()
 }
 
 } // namespace Graphics
-
-#include "BINK.h"
-#include "BinkVideo.h"
-#include "Multithreading/ScopedLock.h"
-#include "ECFileAccess/Aliases.h"
-#include "Renderer/MoviePlayerInternal.h"
-#include <windows.h>
 
 namespace BinkVideo
 {

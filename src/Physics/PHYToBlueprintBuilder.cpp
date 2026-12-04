@@ -1,8 +1,4 @@
 #include <new>
-__forceinline void *operator new(size_t, int *storage)
-{
-    return storage;
-}
 #include "VC8StringOperations.h"
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"
 #include "Physics/BoxShapePrototype.h"
@@ -10,6 +6,10 @@ __forceinline void *operator new(size_t, int *storage)
 #include "Physics/ConvexShapePrototype.h"
 #include "Physics/MeshShapePrototype.h"
 #include "Physics/SphereShapePrototype.h"
+__forceinline void *operator new(size_t, int *storage)
+{
+    return storage;
+}
 // Integer storage preserves the original compiler's stack-protection choice.
 class PHYStringTemporary
 {

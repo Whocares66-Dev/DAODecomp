@@ -27,6 +27,11 @@
 #include "Math/Matrix4x4f.h"
 #include <new>
 #include <xmmintrin.h>
+#include "Renderer/EclipseUmbraScene.h"
+#include "Renderer/VertexStreamList.h"
+#include "GraphicsStructures/MeshBuilderGFF.h"
+#include "GraphicsStructures/MeshBuilderXML2.h"
+#include "Resources.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -204,9 +209,6 @@ inline __declspec(noinline) GraphicsStructures::ObjectNode **ECBase::ECDynArray<
     return 0;
 }
 
-#include "Renderer/EclipseUmbraScene.h"
-#include "Renderer/VertexStreamList.h"
-
 template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::VertexStreamEntry>::_Tidy();
 template <> inline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()
 {
@@ -235,10 +237,6 @@ static __forceinline Graphics::Batch *BuildMeshBatch(Graphics::GraphicsDriver *d
 unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
 } // namespace GraphicsStructures
-
-#include "GraphicsStructures/MeshBuilderGFF.h"
-#include "GraphicsStructures/MeshBuilderXML2.h"
-#include "Resources.h"
 
 __forceinline Resources::~Resources()
 {

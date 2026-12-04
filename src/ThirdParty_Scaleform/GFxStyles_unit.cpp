@@ -18,6 +18,7 @@
 #include "gfx/GFxLoadProcess.h"
 
 #include "gfx/GFxDisplayContext.h"
+#include "gfx/GFxGradientRamp.h"
 
 #ifdef GFC_ASSERT_ON_GRADIENT_BITMAP_GEN
 #define GASSERT_ON_GRADIENT_BITMAP_GEN GASSERT(0)
@@ -155,8 +156,6 @@ GFxResourceKey GFxGradientData::CreateGradientKey()
 {
     return GFxResourceKey(&static_inst_key, this);
 }
-
-#include "gfx/GFxGradientRamp.h"
 
 // FUNCTION: 0x009CE2F0
 Float GFocalRadialGradient::Calculate(Float xArg, Float yArg) const

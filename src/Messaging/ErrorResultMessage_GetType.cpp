@@ -4,13 +4,12 @@
 #include "ErrorResultMessage.h"
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
+#include "SetForwardingIdMessage.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo ErrorResultMessage::s_classInfo = {-1, 0};
 
 unsigned int ErrorResultMessage::GetType::s_guard;
-
-#include "SetForwardingIdMessage.h"
-#include "Messages/DataStream.h"
 
 // From src/Messaging/0x0061A860_ErrorResultMessage_GetType.cpp
 // FUNCTION: 0x0061A860

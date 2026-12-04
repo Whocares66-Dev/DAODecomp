@@ -4,6 +4,7 @@
 #include "Physics/PhysicsManager.h"
 #include "Physics/PhysicsObject.h"
 #include "Physics/DebugLineBatch.h"
+#include "ECBase/ECDynArrayOps.h"
 
 extern const float g_physicsGravityZ = -9.8f;
 
@@ -163,6 +164,5 @@ void Physics::PhysicsWorld::AddRadialImpulse(unsigned int index, const float *po
     scenes[index]->AddRadialImpulse(position, magnitude, radius);
 }
 
-#include "ECBase/ECDynArrayOps.h"
 // Folded with ECBase::ECDynArray<Physics::PhysicsActor *>::DeleteAll (0x0081EEB0).
 template void ECBase::ECDynArray<Physics::PhysicsScene *>::DeleteAll(bool);

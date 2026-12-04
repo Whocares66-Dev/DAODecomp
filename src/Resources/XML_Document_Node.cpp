@@ -1,5 +1,6 @@
 #include <new>
 #include "XML_Document_Node.h"
+#include <stddef.h>
 
 void _invalid_parameter_noinfo();
 
@@ -71,7 +72,6 @@ struct AttrIterator
     }
 };
 
-#include <stddef.h>
 namespace
 {
 typedef XML_Document_Node StdLayoutClass0;

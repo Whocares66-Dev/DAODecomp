@@ -3,6 +3,13 @@
 
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DStateCache.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
+#include "Console/ConsoleString.h"
+#include "ECBase/ECString.h"
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include <string>
+#include "Graphics/MemoryFootprintTally.h"
 
 namespace ECMemory
 {
@@ -14,16 +21,7 @@ void *__cdecl memset(void *dst, int value, unsigned int count);
 
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
-#include "D3DDriver/D3DIndexStreamDriver.h"
-#include "Console/ConsoleString.h"
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include <string>
-
 // From src/App/0x008449A0_Console_ConsoleString_SetText.cpp
-
-#include "Graphics/MemoryFootprintTally.h"
 
 // From src/Rendering/0x00870020_D3DDriver_D3DVertexStreamDriver_Lock.cpp
 // FUNCTION: 0x00870020

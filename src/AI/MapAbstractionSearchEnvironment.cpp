@@ -5,6 +5,9 @@
 #include "Pathfinding/MapSearchEnvironment.h"
 #include <vector>
 #include "Pathfinding/MapAbstractionSearchEnvironment.h"
+#include "Pathfinding/World.h"
+#include "Location.h"
+#include "Geometry.h"
 
 namespace std
 {
@@ -37,9 +40,6 @@ struct RouteVectorAccess : std::vector<unsigned int>
 };
 
 } // namespace Pathfinding
-
-#include "Pathfinding/World.h"
-#include "Location.h"
 
 template <class T> struct AllocationGuard
 {
@@ -86,8 +86,6 @@ struct StampVec4
     {
     }
 };
-
-#include "Geometry.h"
 
 __declspec(align(16)) struct AlignedVec4Rec
 {

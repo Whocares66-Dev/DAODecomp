@@ -3,8 +3,10 @@
 
 #include "D3DDriver/D3DTexture2D.h"
 #include "D3DDriver/D3DStateCache.h"
-#include "Graphics/MemoryFootprintTally.h" // verified class header (tools/adopt.py)
+#include "Graphics/MemoryFootprintTally.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DTextureCubeMap.h"
+#include "D3DDriver/D3DTextureVolume.h"
 
 namespace D3DDriver
 {
@@ -17,8 +19,6 @@ void *GetScratchTexture(int width, int height, unsigned format, unsigned pool);
 void *GetScratchTexture(int w, int h, unsigned format, IDirect3DDevice9 *device);
 
 } // namespace D3DDriver
-
-#include "D3DDriver/D3DTextureCubeMap.h"
 
 typedef int(__stdcall *CreateCubeTextureFn)(IDirect3DDevice9 *self, unsigned edgeLength, unsigned levels,
                                             unsigned usage, unsigned format, unsigned pool,
@@ -47,8 +47,6 @@ namespace D3DDriver
 void *GetScratchTexture(int w, int h, unsigned format, void *device);
 
 }
-
-#include "D3DDriver/D3DTextureVolume.h"
 
 // From
 // src/Rendering/0x008760E0_D3DDriver_D3DTexture2D_CollectResourceFootprint.cpp
@@ -85,11 +83,13 @@ void D3DDriver::D3DTextureVolume::CollectResourceFootprint(Graphics::MemoryFootp
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void D3DDriver::D3DTextureCubeMap::OnDeviceReset(IDirect3DDevice9 *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void D3DDriver::D3DTextureCubeMap::ReleaseForReset(int)
-{}
+{
+}
 
 // folded in the exe with Stub::GetDword_0x3C (0x004F6A90)
 int D3DDriver::D3DTextureCubeMap::GetEdgeLength()

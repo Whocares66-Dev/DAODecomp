@@ -11,6 +11,8 @@
 #include "Math/Matrix4x4f.h"
 #include "Physics/RigidBodyPrototype.h"
 #include "Quaternion.h"
+#include "GraphicsStructures/ModelExport.h"
+#include "GraphicsStructures/ExportValue.h"
 
 template __declspec(noinline) __declspec(nothrow) void std::vector<GraphicsStructures::ObjectNodeBlueprint *>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint *>::~ECDynArray()
@@ -307,12 +309,6 @@ void GraphicsStructures::ObjectNodeEmitterTargetBlueprint::GetMemoryFootprint(in
     main += baseMain;
     other += baseOther;
 }
-
-#include "GraphicsStructures/ObjectNodeBlueprint.h"
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ModelExport.h"
-#include "GraphicsStructures/ObjectNode.h"
-#include "GraphicsStructures/ExportValue.h"
 
 // FUNCTION: 0x00571F90
 void GraphicsStructures::ObjectNodeBlueprint::BindExportValues(Object *target, ObjectNode *node)

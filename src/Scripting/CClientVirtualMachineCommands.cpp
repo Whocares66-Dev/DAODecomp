@@ -23,6 +23,7 @@
 #include "Stub.h"
 
 #include "Clock.h"
+#include "CTlkTable.h"
 
 // From
 // src/Scripting/0x006D2790_CClientVirtualMachineCommands_ExecuteCommand.cpp
@@ -530,7 +531,6 @@ void CClientVirtualMachineCommands::vf3C(int value)
     waitUntilTimeout = value;
 }
 
-#include "CTlkTable.h"
 extern CTlkTable *g_tlkTable;
 extern const bool DAT_00AF1110;
 

@@ -76,6 +76,8 @@
 #include "Stub.h"
 #include "SmartData/ObjectIDMemberLookup.h"
 #include "SmartData/ObjectIDArrayMemberLookup.h"
+#include "CCreatureAttribute.h"
+#include "ECBase/ECDynArrayOps.h"
 
 Messages::ClassInfo CCParty::s_classInfo = {-1, 0};
 
@@ -3068,12 +3070,6 @@ void CCParty::RegisterClass()
 }
 
 // From src/Game/0x00631F30_CCParty_UpdateSurvival.cpp
-#include "CCParty.h"
-#include "CCCreature.h"
-#include "CCreatureAttribute.h"
-#include "CCCreatureStats.h"
-#include "CClientExoApp.h"
-#include "CRules.h"
 
 extern CRules *g_rules;
 
@@ -3582,4 +3578,3 @@ CCParty::~CCParty()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

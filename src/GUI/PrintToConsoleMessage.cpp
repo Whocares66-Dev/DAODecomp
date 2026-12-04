@@ -3,17 +3,17 @@
 
 #include "Messages/DataStream.h"
 #include "GUI/PrintToConsoleMessage.h"
+#include "ECBase/ECString.h"
+#include "GUI/PrintToLogMessage.h"
+#include "GUI/RunConsoleCommandMessage.h"
+#include "GUI/RunClientScriptMessage.h"
+#include "GUI/RunScriptMessage.h"
 
 Messages::ClassInfo GUI::PrintToConsoleMessage::s_classInfo = {-1, 0};
 
 unsigned int GUI::PrintToConsoleMessage::GetType::s_guard;
 
 extern ECBase::ECString g_emptyString;
-
-#include "ECBase/ECString.h"
-#include "GUI/PrintToLogMessage.h"
-
-#include "GUI/RunConsoleCommandMessage.h"
 
 namespace
 {
@@ -39,13 +39,9 @@ class Archive
 
 } // namespace
 
-#include "GUI/RunClientScriptMessage.h"
-
 Messages::ClassInfo GUI::RunClientScriptMessage::s_classInfo = {-1, 0};
 
 unsigned int GUI::RunClientScriptMessage::GetType::s_guard;
-
-#include "GUI/RunScriptMessage.h"
 
 Messages::ClassInfo GUI::RunScriptMessage::s_classInfo = {-1, 0};
 

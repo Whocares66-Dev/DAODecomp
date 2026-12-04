@@ -4,6 +4,22 @@
 #include "ECFileAccess/ImageTextInfo.h"
 #include "Online/HttpRequest.h"
 #include "XMLParser2/XMLAttributes.h"
+#include <windows.h>
+#include "OnlineFeatures.h"
+#include "AddInsManager.h"
+#include "AddInRecord.h"
+#include "CClientExoApp.h"
+#include "CClientOptions.h"
+#include "ContentManager.h"
+#include "DADM.h"
+#include "EclipseGame.h"
+#include "GameModeController.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "HttpManager.h"
+#include "LockerManager.h"
+#include "ModuleResourceManager.h"
+#include "OfferManager.h"
+#include "LocString.h"
 
 extern ECBase::ECString g_emptyString;
 
@@ -33,22 +49,6 @@ Online::XMLAttributesPair::~XMLAttributesPair()
 }
 
 // From src/Online/0x004896D0_OnlineFeatures_Update.cpp
-#include <windows.h>
-#include "OnlineFeatures.h"
-#include "AddInsManager.h"
-#include "AddInRecord.h"
-#include "CClientExoApp.h"
-#include "CClientOptions.h"
-#include "ContentManager.h"
-#include "DADM.h"
-#include "EclipseGame.h"
-#include "GameModeController.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "HttpManager.h"
-#include "LockerManager.h"
-#include "ModuleResourceManager.h"
-#include "OfferManager.h"
-#include "LocString.h"
 
 void FUN_0042EBD0();
 

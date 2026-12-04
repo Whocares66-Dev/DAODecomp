@@ -15,6 +15,34 @@
 #include "SkipMovieMessage.h"
 #include "SoundManager.h"
 #include "NoWinClassMacros.h"
+#include "ECBase/ECString.h"
+#include <new>
+#include "Stub.h"
+#include "SetClientOptionMessage.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
+#include "SmartData/IAttribute.h"
+#include "Messages/MessageObserver.h"
+#include "SmartData/MemberIterator.h"
+#include "Input.h"
+#include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "RestoreDefaultsMessage.h"
+#include "ECBase/ECDynArray.h"
+#include "SmartData/TokenManager.h"
+#include "CommitOptionsMessage.h"
+#include "OnlineFeatures.h"
+#include "IniFile.h"
+#include "AIMaster.h"
+#include "CCModule.h"
+#include "CScriptEvent.h"
+#include "CCCreature.h"
+#include "Journal.h"
+#include "WorldDatabase.h"
+#include "Renderer/ShadowMaps.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "ECLog.h"
+#include "EngineServices.h"
 
 Messages::ClassInfo GameModeMovie::s_classInfo = {-1, 0};
 
@@ -56,36 +84,6 @@ template <> inline Handler::MemberFunctionMessageHandler()
     typedef bool (GameModeMovie::*Callback)(const SkipMovieMessage &);
     *reinterpret_cast<Callback *>(&handlerFn) = &GameModeMovie::HandleMessage_SkipMovieMessage;
 }
-
-#include "ECBase/ECString.h"
-
-#include <new>
-#include "Stub.h"
-#include "SetClientOptionMessage.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/SmartObject.h"
-#include "SmartData/IAttribute.h"
-#include "Messages/MessageObserver.h"
-#include "SmartData/MemberIterator.h"
-#include "Input.h"
-#include "Graphics/GraphicsDriver.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "RestoreDefaultsMessage.h"
-#include "ECBase/ECDynArray.h"
-#include "SmartData/TokenManager.h"
-#include "CommitOptionsMessage.h"
-#include "OnlineFeatures.h"
-#include "IniFile.h"
-#include "AIMaster.h"
-#include "CCModule.h"
-#include "CScriptEvent.h"
-#include "CCCreature.h"
-#include "Journal.h"
-#include "WorldDatabase.h"
-#include "Renderer/ShadowMaps.h"
-#include "Renderer/FrameBufferEffects.h"
-#include "ECLog.h"
-#include "EngineServices.h"
 
 extern CClientOptions *g_ClientOptionsSaved;
 

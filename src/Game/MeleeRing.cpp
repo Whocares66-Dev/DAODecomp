@@ -3,6 +3,8 @@
 // World.h also carries legacy math helper declarations; keep those distinct
 // from MeleeRing.h math types.
 #include "Pathfinding/World.h"
+#include "Stub.h"
+#include <utility>
 // The 16-byte aligned 3-vector the ring code keeps its locals in (the fourth
 // float is never written)
 struct __declspec(align(16)) AVector3
@@ -31,7 +33,6 @@ bool __cdecl SegmentMeetsCircle(const Math::Vector4f *, const Math::Vector4f *, 
 bool __cdecl PointInTriangle(Math::Vector4f *, Math::Vector4f *, Math::Vector4f *, Math::Vector4f *);
 int __cdecl WithinRadius2D(const Math::Vector4f *, float, const Math::Vector4f *, float);
 } // namespace Geometry
-#include "Stub.h"
 // From src/Game/0x007CACE0_MeleeRing_ClampRadius.cpp
 // FUNCTION: 0x007CACE0
 void MeleeRing::ClampRadius()
@@ -881,8 +882,6 @@ unsigned int MeleeRing::WrapPlaceIndex(int index)
         index = index % (int)count;
     return index;
 }
-
-#include <utility>
 
 // FUNCTION: 0x007CADD0
 template <> FixedArray<std::pair<unsigned int, float> >::FixedArray(unsigned int count)

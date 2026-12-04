@@ -4,6 +4,14 @@
 #include "D3DDriver/D3DResetable.h"
 #include <d3d9.h>
 #include "D3DDriver/D3DGraphicsDriver.h"
+#include <d3dx9tex.h>
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DSaveSurfaceTask.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Multithreading/ThreadManager.h"
+#include "ECFileAccess/JPGFileAccess.h"
+#include "ECFileAccess/PNGFileAccess.h"
+#include "ECFileAccess/ImageTextInfo.h"
 
 inline Graphics::SwapChain::~SwapChain()
 {
@@ -156,17 +164,6 @@ void D3DDriver::D3DSwapChain::OnDeviceLost(int unused)
 }
 
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
-#include <windows.h>
-#include <d3dx9tex.h>
-#include "D3DDriver/D3DSwapChain.h"
-#include "D3DDriver/D3DGraphicsDriver.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "D3DDriver/D3DSaveSurfaceTask.h"
-#include "Graphics/GraphicsDriver.h"
-#include "Multithreading/ThreadManager.h"
-#include "ECFileAccess/JPGFileAccess.h"
-#include "ECFileAccess/PNGFileAccess.h"
-#include "ECFileAccess/ImageTextInfo.h"
 
 extern const unsigned int DAT_00AF0448;
 extern const unsigned int DAT_00AF0458;

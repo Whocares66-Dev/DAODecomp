@@ -23,6 +23,7 @@
 #include "TexManager/TextureManager.h"
 #include <wchar.h>
 #include "MaterialObjectRef.h"
+#include "Graphics/MaterialStateOverride.h"
 
 namespace
 {
@@ -104,7 +105,6 @@ template <class Tree> static __forceinline void CountProviderMemory(const Tree &
 
 #pragma inline_depth()
 #include "Graphics/MaterialState.h"
-#include "Graphics/MaterialStateOverride.h"
 
 // From src/Rendering/0x004F25B0_Graphics_MaterialStateOverride_IsIdle.cpp
 

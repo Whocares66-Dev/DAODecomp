@@ -7,6 +7,12 @@
 #include "Gff4/TemplateView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
+#include "GraphicsStructures/MeshParticle.h"
+#include "Math/Vector3f.h"
+#include <xmmintrin.h>
+#include "Quaternion.h"
+#include "GraphicsStructures/EmitterParameters.h"
+#include "GraphicsStructures/EmitterUpdateTask.h"
 
 extern "C" void _ReadWriteBarrier();
 
@@ -47,13 +53,6 @@ static __forceinline void SetDependencyEntry(DependencyEntry *__restrict dst, co
     dst->data = data;
     dst->offset = offset;
 }
-
-#include "GraphicsStructures/MeshParticle.h"
-#include "Math/Vector3f.h"
-#include <xmmintrin.h>
-#include "Quaternion.h"
-#include "GraphicsStructures/EmitterParameters.h"
-#include "GraphicsStructures/EmitterUpdateTask.h"
 
 extern const double g_randomScale15;
 

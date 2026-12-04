@@ -3,16 +3,25 @@
 #include "Multithreading/ThreadManager.h"
 #include "ECBase/ECString.h"
 #include "IntLimits.h"
+#include "Gff4/StructReader.h"
+#include "Multithreading/SynchSafePointer.h"
+#include "GraphicsStructures/ObjectNode.h"
+#include "Math/Float4.h"
+#include "Renderer/FrameBufferInstruction.h"
+#include "Renderer/FBIBindTarget.h"
+#include "Renderer/FBIRunSemantic.h"
+#include "Renderer/FBRenderTargetResource.h"
+#include "Renderer/FBIAssignFloat32.h"
+#include "Renderer/FrameBufferEffect.h"
+#include "Renderer/FrameBufferFilter.h"
+#include "Renderer/FrameBufferStage.h"
+#include "Renderer/ShadowMaps.h"
+#include "Renderer/ShadowMaps/Partition.h"
 
 namespace ECMemory
 {
 unsigned int GetCurrentPoolId();
 }
-
-#include "Gff4/StructReader.h"
-#include "Multithreading/SynchSafePointer.h"
-#include "GraphicsStructures/ObjectNode.h"
-#include "Math/Float4.h"
 
 // The legacy signature uses an opaque global type. The implementation uses the engine class.
 class ObjectNode;
@@ -71,18 +80,7 @@ bool __stdcall GraphicsStructures::ReadNodeBoundingBox(Gff4::StructReader *reade
     return true;
 }
 
-#include "Renderer/FrameBufferInstruction.h"
-#include "Renderer/FBIBindTarget.h"
-#include "Renderer/FBIRunSemantic.h"
-#include "Renderer/FBRenderTargetResource.h"
-
 #pragma auto_inline(on)
-#include "Renderer/FBIAssignFloat32.h"
-#include "Renderer/FrameBufferEffect.h"
-#include "Renderer/FrameBufferFilter.h"
-#include "Renderer/FrameBufferStage.h"
-#include "Renderer/ShadowMaps.h"
-#include "Renderer/ShadowMaps/Partition.h"
 
 namespace Renderer
 {
@@ -103,4 +101,3 @@ static __forceinline ECBase::ECString *EffectName(const ECBase::ECString &name)
 {
     return const_cast<ECBase::ECString *>(&name);
 }
-

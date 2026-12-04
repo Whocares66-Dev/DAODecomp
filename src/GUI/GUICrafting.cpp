@@ -33,6 +33,30 @@
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenManager.h"
+#include "SaveGame.h"
+#include "Gff4/BlockRef.h"
+#include "CClientOptions.h"
+#include "Eclipse/GroupedInputMappings.h"
+#include <windows.h>
+#include <string.h>
+#include <wchar.h>
+#include <stdarg.h>
+#include <xstring>
+#include "GUI/GUISystem.h"
+#include "GUI/ScaleformManager.h"
+#include "GuiMovie.h"
+#include "gfx/GFxPlayer.h"
+#include "GUI/HighlightInfo.h"
+#include "ECResMan/ResMan.h"
+#include "Game/ScriptConstants.h"
+#include "Gff4/FieldIds.h"
+#include "GUI/TournamentScoreboardEntry.h"
+#include "ECFileAccess/Aliases.h"
+#include "EclipseGame.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "LockerUploadRequest.h"
+#include "OnlineFeatures.h"
+#include "PopupData.h"
 
 Messages::ClassInfo GUI::GUICrafting::s_classInfo = {-1, 0};
 
@@ -93,24 +117,6 @@ __declspec(noinline) inline ECBase::ECDynArray<GUI::Ingredient *> *SmartData::At
 {
     return &this->value;
 }
-
-#include "SaveGame.h"
-#include "Gff4/BlockRef.h"
-#include "CClientOptions.h"
-#include "Eclipse/GroupedInputMappings.h"
-#include <windows.h>
-#include <string.h>
-#include <wchar.h>
-#include <stdarg.h>
-#include <xstring>
-#include "GUI/GUISystem.h"
-#include "GUI/ScaleformManager.h"
-#include "GuiMovie.h"
-#include "gfx/GFxPlayer.h"
-#include "GUI/HighlightInfo.h"
-#include "ECResMan/ResMan.h"
-#include "Game/ScriptConstants.h"
-#include "Gff4/FieldIds.h"
 
 // From src/GUI/0x004CA960_Crc32.cpp
 // Candidate for 0x004CA960 Crc32.
@@ -271,13 +277,6 @@ void ResetDynArray(int, ECBase::ECDynArray<HighlightInfo *> *array)
 void __stdcall ResampleImage(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int mode);
 
 // From src/GUI/0x0072B750_GUI_TournamentScoreboardEntry_TournamentScoreboardEntry.cpp
-#include "GUI/TournamentScoreboardEntry.h"
-#include "ECFileAccess/Aliases.h"
-#include "EclipseGame.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "LockerUploadRequest.h"
-#include "OnlineFeatures.h"
-#include "PopupData.h"
 
 static __forceinline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
 {

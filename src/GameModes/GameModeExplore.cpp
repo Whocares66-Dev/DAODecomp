@@ -15,14 +15,6 @@
 #include "PopupData.h"
 #include "ScriptDialogResultMessage.h"
 #include "SmartData/TokenManager.h"
-
-template <class T, template <class> class Lookup>
-static __forceinline void SetPopupAttribute(SmartData::Attribute<T, Lookup> &attribute,
-                                            typename SmartData::AttributeArg<T>::Type value)
-{
-    attribute.Set(value);
-}
-
 #include "ECMemory/ECMemory.h"
 #include "ECMemory/Pools.h"
 #include <new>
@@ -30,7 +22,6 @@ static __forceinline void SetPopupAttribute(SmartData::Attribute<T, Lookup> &att
 #include "SelectPartyMemberIndexMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
-
 #include "GraphicsStructures/SelectionBox.h"
 #include "Math/Vector3f.h"
 #include "NoWinClassMacros.h"
@@ -139,6 +130,38 @@ static __forceinline void SetPopupAttribute(SmartData::Attribute<T, Lookup> &att
 #include <stdlib.h>
 #include <xmmintrin.h>
 #include "AutoLevelUpMessage.h"
+#include "GameModeData.h"
+#include "GameModeFlyCam.h"
+#include "NextPageMessage.h"
+#include "Messages/Private/MessageHandler.h"
+#include "PrevPageMessage.h"
+#include "LodManager.h"
+#include "GameModeDialog.h"
+#include <windows.h>
+#include "SmartData/ObserverNotification.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SaveLoadProxy.h"
+#include "CAmbientDialogManager.h"
+#include "Eclipse/IPlatform.h"
+#include "Geometry.h"
+#include "IRoomLayout.h"
+#include "Math/Sphere.h"
+#include "World.h"
+#include "EC/ModelPlacement.h"
+#include "Gff4/StructReader.h"
+#include "Math/CollisionOutputParameter.h"
+#include "Physics/IPhysicsScene.h"
+#include "World/HitResult.h"
+#include "ClampedUnitFloat.h"
+#include "ECBase/ECDynArrayOps.h"
+
+template <class T, template <class> class Lookup>
+static __forceinline void SetPopupAttribute(SmartData::Attribute<T, Lookup> &attribute,
+                                            typename SmartData::AttributeArg<T>::Type value)
+{
+    attribute.Set(value);
+}
 
 Messages::ClassInfo GameModeExplore::s_classInfo = {-1, 0};
 
@@ -429,21 +452,6 @@ template <> inline Handler::MemberFunctionMessageHandler()
         reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_FocusCameraOnObject);
 }
 
-#include "GameModeData.h"
-#include "GameModeFlyCam.h"
-#include "NextPageMessage.h"
-#include "Messages/Private/MessageHandler.h"
-#include "PrevPageMessage.h"
-#include "LodManager.h"
-#include "GameModeDialog.h"
-#include <windows.h>
-#include "SmartData/ObserverNotification.h"
-#include "ECBase/ECHashParams.h"
-#include "ECBase/ECHashMap.h"
-#include "SaveLoadProxy.h"
-#include "CAmbientDialogManager.h"
-#include "Eclipse/IPlatform.h"
-
 #undef GameModeData
 
 extern LodManager g_lodManager;
@@ -494,10 +502,6 @@ static __forceinline void ClearTokenObject(const ECBase::ECString &name)
     tm->ClearObject(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
-#include "Geometry.h"
-#include "IRoomLayout.h"
-#include "Math/Sphere.h"
-
 extern const unsigned char DAT_00B593FC;
 
 static __forceinline unsigned char IsInsideAimedArea(CCObject *object, CursorTarget &target)
@@ -534,13 +538,6 @@ class Archive
     virtual void Slot7();
     virtual void Slot8(void *p);
 };
-
-#include "World.h"
-#include "EC/ModelPlacement.h"
-#include "Gff4/StructReader.h"
-#include "Math/CollisionOutputParameter.h"
-#include "Physics/IPhysicsScene.h"
-#include "World/HitResult.h"
 
 // Use the template-view storage for the unaligned orientation between field
 // reads.
@@ -765,8 +762,6 @@ extern unsigned int g_randomState;
 // Candidate for 0x007CD860 GetDoubleAtOffset. Check: python tools/daocheck.py
 // <this file> Put the declarations it needs above (classes, callees, globals),
 // then the function.
-
-#include "ClampedUnitFloat.h"
 
 // FUNCTION: 0x0070A9B0
 int Rect::ContainsPointWithMargin(int *point, int marginX, int marginY)
@@ -5834,4 +5829,3 @@ bool GameModeExplore::RunsPerception()
 int GameModeExplore::s_dragSelectStart[2];
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

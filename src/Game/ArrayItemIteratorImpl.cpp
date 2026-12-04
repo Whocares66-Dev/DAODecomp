@@ -6,6 +6,14 @@
 #include "ItemIteratorImpl.h"
 #include "MapItemIteratorImpl.h"
 #include "SmartData/Attribute.h"
+#include "Math/Vector3.h"
+#include "Math/Vector3f.h"
+#include <math.h>
+#include <ostream>
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include <dao_x87.h>
+#include <xmmintrin.h>
 
 namespace
 {
@@ -46,15 +54,6 @@ struct ItemMapWithDefaults : MapItemIteratorImpl::ItemMap
 } // namespace
 
 template __declspec(noinline) void MapItemIteratorImpl::ItemMap::_Mybase::const_iterator::_Dec();
-
-#include "Math/Vector3.h"
-#include "Math/Vector3f.h"
-#include <math.h>
-#include <ostream>
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
-#include <dao_x87.h>
-#include <xmmintrin.h>
 
 static __forceinline float Len2(Vector3 v)
 {

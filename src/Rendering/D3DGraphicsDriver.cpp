@@ -35,7 +35,6 @@
 #include "Multithreading/ScopedLock.h"
 
 #include <d3d9.h>
-#include <d3dx9.h>
 #include <dao_x87.h>
 #include <math.h>
 #include <new>

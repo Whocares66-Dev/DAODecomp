@@ -4,26 +4,19 @@
 #include "RotatePaperdollLeftMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
+#include "RotatePaperdollRightMessage.h"
+#include "RotatePaperdollCameraMessage.h"
+#include "UpdatePortraitMessage.h"
+#include "RepairItemMessage.h"
+#include "AttachRuneToItemMessage.h"
+#include "DetachRuneFromItemMessage.h"
+#include "SetSoundSetMessage.h"
 
 namespace Messages
 {
 extern int s_classInfo[1];
 
 }
-
-#include "RotatePaperdollRightMessage.h"
-
-#include "RotatePaperdollCameraMessage.h"
-
-#include "UpdatePortraitMessage.h"
-
-#include "RepairItemMessage.h"
-
-#include "AttachRuneToItemMessage.h"
-
-#include "DetachRuneFromItemMessage.h"
-
-#include "SetSoundSetMessage.h"
 
 // From src/Messaging/0x00607A20_RotatePaperdollLeftMessage_Create.cpp
 // FUNCTION: 0x00607A20

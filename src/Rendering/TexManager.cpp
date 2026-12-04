@@ -20,6 +20,9 @@
 #include "Stub.h"
 #include <d3d9.h>
 #include <string.h>
+#include <ddraw.h>
+#include "Graphics/GraphicsDriver.h"
+#include "Graphics/LockedRect.h"
 
 template <> void std::vector<void *>::push_back(void *const &);
 template __declspec(noinline) void std::vector<TexManager::TextureLoadTask *>::resize(unsigned int);
@@ -1336,10 +1339,6 @@ Graphics::Texture2D *TexManager::CreateTextureFromTGA(void *tgaHeader, Graphics:
     op.Execute();
     return tex;
 }
-
-#include <ddraw.h>
-#include "Graphics/GraphicsDriver.h"
-#include "Graphics/LockedRect.h"
 
 namespace TexManager
 {

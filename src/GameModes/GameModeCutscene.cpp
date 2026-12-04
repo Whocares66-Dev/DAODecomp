@@ -36,6 +36,9 @@
 #include "InputModes.h"
 #include "Physics/PhysicsScene.h"
 #include "SmartData/TokenManager.h"
+#include "CCArea.h"
+#include "CCModule.h"
+#include "Graphics/IMoviePlayer.h"
 
 Messages::ClassInfo GameModeCutscene::s_classInfo = {-1, 0};
 
@@ -350,8 +353,6 @@ void GameModeCutscene::RegisterClass()
     }
 }
 
-#include "CCArea.h"
-#include "CCModule.h"
 template <class T> __forceinline T &ArrayAt(ECBase::ECDynArray<T> &a, unsigned int i)
 {
     if (i < a.size())
@@ -544,7 +545,6 @@ void GameModeCutscene::UpdateCursorShape(float dt)
 }
 
 // the exe folds this body with GameModeDialog::ShouldUpdateLod (0x00692200)
-#include "Graphics/IMoviePlayer.h"
 
 bool GameModeCutscene::ShouldUpdateLod()
 {

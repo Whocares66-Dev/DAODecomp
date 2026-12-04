@@ -67,7 +67,6 @@ GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage(const GoToGuiWithFol
 }
 
 // the exe folds this body with Messages::Message::Read_WString_UInt (0x00775D50)
-#include "Messages/DataStream.h"
 
 void GUI::GoToGuiWithFollowerMessage::Read(void *stream)
 {

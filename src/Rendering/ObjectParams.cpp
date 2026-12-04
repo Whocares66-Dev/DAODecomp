@@ -51,6 +51,17 @@
 #include "GraphicsStructures/ClothAttachment.h"
 #include "Physics/MemoryStream.h"
 #include "Gff4/FieldIds.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeTerrain.h"
+#include "GraphicsStructures/ConstructObjectTask.h"
+#include "Multithreading/Event.h"
+#include "ECMemory/Pools.h"
+#include "Multithreading/Mutex.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "GraphicsStructures/ObjectParams.h"
+#include "GraphicsStructures/ConstructMergeObjectTask.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace GraphicsStructures
@@ -132,16 +143,6 @@ template __declspec(noinline) void std::vector<unsigned int>::push_back(const un
 
 extern const unsigned int DAT_00AF046C;
 
-#include "Graphics/MaterialObjectInstance.h"
-#include "Graphics/MaterialObjectManager.h"
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ObjectNodeTerrain.h"
-#include "GraphicsStructures/ConstructObjectTask.h"
-#include "Multithreading/Event.h"
-#include "ECMemory/Pools.h"
-#include "Multithreading/Mutex.h"                // verified class header (tools/adopt.py)
-#include "Multithreading/SynchSafeDeleteQueue.h" // verified class header (tools/adopt.py)
-
 namespace GraphicsStructures
 {
 class PoolScope
@@ -161,15 +162,11 @@ class PoolScope
 
 } // namespace GraphicsStructures
 
-#include "GraphicsStructures/ObjectParams.h"
-
 template <> std::vector<MeshLightmapRecord>::~vector();
 
 template <> __forceinline ECBase::ECDynArray<MeshLightmapRecord>::~ECDynArray()
 {
 }
-
-#include "GraphicsStructures/ConstructMergeObjectTask.h"
 
 void __cdecl PushPoolId(unsigned int id);
 

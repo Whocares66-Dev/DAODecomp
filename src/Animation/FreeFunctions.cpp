@@ -4,6 +4,11 @@
 #include <math.h>
 #include <stdlib.h>
 #include <xmmintrin.h>
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "Graphics/IRenderableNode.h"
+#include <vector>
+#include <algorithm>
 
 float g_lookDistanceLimitsSquared[4];
 
@@ -27,12 +32,6 @@ void DecodeRotation32(unsigned int, float *);
 void DecodeRotation48(unsigned short *, float *);
 void DecodeRotation64(unsigned __int64, float *);
 } // namespace Animation
-
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
-#include "Graphics/IRenderableNode.h"
-#include <vector>
-#include <algorithm>
 
 // FUNCTION: 0x00466F10
 template <> void *ECBase::ECDynArray<Graphics::IRenderableNode *>::GetAt(unsigned int index)

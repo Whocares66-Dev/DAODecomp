@@ -1,7 +1,7 @@
 #include "SoundManager.h"
 #include "EclipsePrivate/CContentRenderer_FMOD.h"
 #include "Math/Vector3.h"
-#include "Quaternion.h" // verified class header (tools/adopt.py)
+#include "Quaternion.h"
 #include "CRules.h"
 #include "GdaStore.h"
 #include "C2DASource.h"
@@ -12,7 +12,7 @@
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "EclipsePrivate/CContentBank.h"
-#include "SoundProjectMap.h" // verified class header (tools/adopt.py)
+#include "SoundProjectMap.h"
 #include <stdlib.h>
 #include <vector>
 #include "WStringMap.h"
@@ -26,6 +26,7 @@
 #include "SoundDuck.h"
 #include "Stub.h"
 #include <new>
+#include "ECResMan/ResMan.h"
 extern const float DAT_00AFEBB8;
 
 extern const wchar_t *g_voiceCategoryNames[4];
@@ -1437,8 +1438,6 @@ void SoundManager::Update(int mode, float dt)
         renderer->Update(dt);
     }
 }
-
-#include "ECResMan/ResMan.h"
 
 static const unsigned int projectNameColumn = 0xb49ca166;
 static const unsigned int precacheColumn = 0x0c64ddba;

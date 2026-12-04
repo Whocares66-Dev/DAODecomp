@@ -251,10 +251,6 @@ void IRoomLayout::ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlaceme
     placement->objectParams.pool.Assign(L"-1");
 }
 
-#include "Math/CollisionOutputParameter.h"
-#include "Math/Vector3.h"
-#include "Physics/IPhysicsScene.h"
-
 // FUNCTION: 0x006497A0
 int World::Raycast(RaycastHit *results, int maxHits, Math::Vector4f *from, Math::Vector4f *dir, int mask, bool flag,
                    Physics::IPhysicsScene *scene)

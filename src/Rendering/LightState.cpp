@@ -12,6 +12,7 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+#include <stddef.h>
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 ECBase::ECString g_defaultBlackCubemapName(L"default_blackcubemap");
@@ -86,7 +87,6 @@ class OwnerGuard
     }
 };
 
-#include <stddef.h>
 namespace
 {
 typedef Renderer::LightStateOwner StdLayoutClass0;

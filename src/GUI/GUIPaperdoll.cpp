@@ -82,6 +82,18 @@
 #include <xmmintrin.h>
 #include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
+#include "Gff4/Field.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/TemplateView.h"
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include <windows.h>
+#include "Gff4/FlatFile.h"
+#include "Gff4/FlatRef.h"
+#include "Gff4/FlatListRef.h"
+#include "GraphicsStructures/ObjectBlueprint.h"
+#include <stdio.h>
+#include "ECBase/ECDynArrayOps.h"
 extern const float DAT_00B24D94;
 
 Messages::ClassInfo GUI::GUIPaperdoll::s_classInfo = {-1, 0};
@@ -4900,12 +4912,6 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
     }
 }
 
-#include "Gff4/Field.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/TemplateView.h"
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-
 // The field stores its list offset relative to the image data.
 __forceinline Gff4::ListReader Gff4::StructReader::ReadList(void *valueRef)
 {
@@ -5346,9 +5352,6 @@ void GUI::GUIPaperdoll::BuildSliderEntries(std::vector<SliderEntry> *sliders)
 }
 
 // From src/GUI/0x00802AB0_GUI_GUIPaperdoll_SetMorphMaterialVector.cpp
-#include <windows.h>
-#include "GUI/GUIPaperdoll.h"
-#include "Math/VectorUA4f.h"
 
 static __forceinline unsigned AppendMaterialVector(ECBase::ECDynArray<GUI::HeadPreset::MaterialVector> &materials,
                                                    const GUI::HeadPreset::MaterialVector &entry)
@@ -5379,14 +5382,6 @@ void GUI::GUIPaperdoll::SetMorphMaterialVector(const ECBase::ECString &part, con
     HeadPreset::MaterialVector &target = data->materials[static_cast<unsigned>(idx)];
     target.vector.Math::VectorUA4f::VectorUA4f(static_cast<const void *>(&vector4));
 }
-
-#include "GUI/GUIPaperdoll.h"
-#include "Resources.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/Field.h"
-#include "Gff4/FieldIds.h"
 
 extern const unsigned int DAT_00AF046C;
 inline Resources::~Resources()
@@ -5524,19 +5519,6 @@ void GUI::GUIPaperdoll::ReadCharFile(void *fileName, CharData *out)
     ReadUniqueValues<float>(character, Gff4::FieldId::CharPortrait, out->a114);
     out->a130.Set(name);
 }
-
-#include "GUI/GUIPaperdoll.h"
-#include "GUI/CharGenMorphConfig.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
-#include "Gff4/FieldIds.h"
-#include "Gff4/Field.h"
-#include "Gff4/FlatFile.h"
-#include "Gff4/FlatRef.h"
-#include "Gff4/FlatListRef.h"
-#include "GraphicsStructures/ObjectBlueprint.h"
-#include <stdio.h>
-#include <string.h>
 
 using ECBase::ECDynArray;
 using ECBase::ECString;
@@ -5915,4 +5897,3 @@ void OnlineDebugOutput(int, const char *)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

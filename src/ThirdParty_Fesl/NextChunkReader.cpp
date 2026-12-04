@@ -11,6 +11,12 @@
 #include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/FeslUnknown_00426370.h"
 #include "DirtySDK/TagField.h"
+#include <EASTL/fixed_vector.h>
+#include "Fesl/ContainerAllocator.h"
+#include "Fesl/TagFieldReader.h"
+#include "Fesl/AchievementGroupDefinition.h"
+#include "Fesl/FeslUnknown_004221B0.h"
+#include "Fesl/FeslUnknown_004422B0.h"
 
 static __forceinline int FieldNumber(const char *field, int fallback)
 {
@@ -22,17 +28,9 @@ static __forceinline void FieldString(const char *field, char *out, int size)
     DirtySDK::TagFieldGetString(field, out, size, "");
 }
 
-#include <EASTL/fixed_vector.h>
-#include "Fesl/ContainerAllocator.h"
-#include "Fesl/TagFieldReader.h"
-#include "Fesl/AchievementGroupDefinition.h"
-
 typedef eastl::VectorBase<
     int, eastl::fixed_vector_allocator<sizeof(int), 32, sizeof(int), 0, true, Fesl::ContainerAllocator> >
     FeslIntVectorBase;
-
-#include "Fesl/FeslUnknown_004221B0.h"
-#include "Fesl/FeslUnknown_004422B0.h"
 
 static __forceinline bool ReadHistoryText(Fesl::TxnPacket *owner, const char *key, char *dest)
 {

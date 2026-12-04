@@ -1,5 +1,6 @@
 #include "InstallContentMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo InstallContentMessage::s_classInfo = {-1, 0};
 unsigned int InstallContentMessage::GetType::s_guard;
@@ -41,8 +42,6 @@ void *InstallContentMessage::GetName()
     static ECBase::ECString s_name(L"InstallContentMessage");
     return (void *)&s_name;
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x00774030
 void InstallContentMessage::Read(void *stream)

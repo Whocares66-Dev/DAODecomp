@@ -2,40 +2,13 @@
 // (tools/tu_restore.py).
 
 #include "GraphicsStructures/ObjectNodeAmbientLight.h"
-
-static __forceinline double AbsSum2(float a, float b)
-{
-    return (float)fabs(a) + (float)fabs(b);
-}
-
 #include "Angle.h"
 #include <xmmintrin.h>
 #include <math.h>
-
-// From src/Core/0x004CB490_Math_ReciprocalNR.cpp
-
-namespace Math
-{
-float __cdecl ReciprocalNR(float x);
-
-}
-
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector3f.h"
-
-extern const float g_zeroMatrix4x4[16];
-
-// The original object 0x004D3360..0x004D4210 (tools/tu_map.py;
-// dev/2026-11-24-tu-restore-2.md): Math::Matrix4x4f members with Gff4's two
-// matrix byte-swappers, in the exe's order. Its STL COMDATs
-// (basic_ostream::flush, sentry) come from the headers.
-
-// Take the address of the header's inline copy assignment to emit its COMDAT.
-typedef Math::Matrix4x4f &(Math::Matrix4x4f::*MatrixCopyAssignment)(const Math::Matrix4x4f &);
-
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include "CRoom.h"
-
 #include "IRoomLayout.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Math/VectorUA4f.h"
@@ -47,6 +20,31 @@ typedef Math::Matrix4x4f &(Math::Matrix4x4f::*MatrixCopyAssignment)(const Math::
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/Morph.h"
+#include "dao_x87.h"
+#include "Math/SineFade.h"
+
+static __forceinline double AbsSum2(float a, float b)
+{
+    return (float)fabs(a) + (float)fabs(b);
+}
+
+// From src/Core/0x004CB490_Math_ReciprocalNR.cpp
+
+namespace Math
+{
+float __cdecl ReciprocalNR(float x);
+
+}
+
+extern const float g_zeroMatrix4x4[16];
+
+// The original object 0x004D3360..0x004D4210 (tools/tu_map.py;
+// dev/2026-11-24-tu-restore-2.md): Math::Matrix4x4f members with Gff4's two
+// matrix byte-swappers, in the exe's order. Its STL COMDATs
+// (basic_ostream::flush, sentry) come from the headers.
+
+// Take the address of the header's inline copy assignment to emit its COMDAT.
+typedef Math::Matrix4x4f &(Math::Matrix4x4f::*MatrixCopyAssignment)(const Math::Matrix4x4f &);
 
 class OwnerSub
 {
@@ -201,8 +199,6 @@ int __cdecl IsWithinTolerance(float a, float b, float tol);
 
 }
 
-#include "dao_x87.h"
-
 namespace Math
 {
 float __cdecl SineEaseLookup(float t);
@@ -239,8 +235,6 @@ float __cdecl Math::FastSqrtNoRefine(float x)
     float result = (x <= zero) ? 0.0f : x * RsqrtEstimate(x);
     return result;
 }
-
-#include "Math/SineFade.h"
 
 namespace Math
 {

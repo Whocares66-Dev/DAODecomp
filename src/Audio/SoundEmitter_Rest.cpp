@@ -2,6 +2,7 @@
 #include "SoundEventInstance.h"
 #include "SoundManager.h"
 #include "Quaternion.h"
+#include "ECBase/ECDynArrayOps.h"
 
 // FUNCTION: 0x005B76B0
 void SoundEmitter::SetReverbPresetName(const ECBase::ECString &name)
@@ -95,4 +96,3 @@ void SoundEmitter::StopAllInstances()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

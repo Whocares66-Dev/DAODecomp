@@ -12,6 +12,7 @@ template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::Stri
 #include "Gff4/TemplateView.h"
 #include <hash_map>
 #include <intrin.h>
+#include "IRoomLayout.h"
 #define unkCC objectParams.name2
 #define unkF4 objectParams.word
 #define unk110 objectParams.pool
@@ -138,8 +139,6 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
         } while (++i < count);
     }
 }
-
-#include "IRoomLayout.h"
 
 // From src/World/0x00A29A80_EC_ReadModelPlacement.cpp
 // FUNCTION: 0x00A29A80

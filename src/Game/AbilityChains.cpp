@@ -11,6 +11,7 @@
 #include "DeletingMap.h"
 #include "GuiAbilityRecords.h"
 #include "ResRef.h"
+#include "ECBase/ECDynArrayOps.h"
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 extern CRules *g_rules;
@@ -364,4 +365,3 @@ ChainEntries AbilityChains::CollectEntriesNotIn(ChainEntries *list, ChainEntries
 unsigned char AbilityChains::s_built;
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

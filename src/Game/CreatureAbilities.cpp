@@ -17,6 +17,7 @@
 #include "AbilityChains.h"
 #include "EclipseGame.h"
 #include "Destroyer/DestroyerHelper.h"
+#include "CooldownEntry.h"
 
 using ECBase::ECString;
 
@@ -636,9 +637,6 @@ void CreatureAbilities::RebuildMovieQuickSlots()
         quickslotsDirty = false;
     }
 }
-
-#include "CCItem.h"
-#include "CooldownEntry.h"
 
 static __forceinline Elem8 &QueuedEntry(QueuedAbilityList &entries, unsigned int index)
 {

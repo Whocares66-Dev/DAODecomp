@@ -1,5 +1,6 @@
 #include "SellItemMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo SellItemMessage::s_classInfo = {-1, 0};
 unsigned int SellItemMessage::GetType::s_guard;
@@ -41,8 +42,6 @@ void *SellItemMessage::GetName()
     static ECBase::ECString s_name(L"SellItemMessage");
     return &s_name;
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x00773BD0
 void SellItemMessage::Read(void *stream)

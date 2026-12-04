@@ -3,6 +3,8 @@
 
 #define PATHFINDING_MAP_ABSTRACTION_SEARCH_ENVIRONMENT_IMPLEMENTATION
 #include "Pathfinding/MapAbstractionSearchEnvironment.h"
+#include "Pathfinding/World.h"
+#include "Location.h"
 
 namespace std
 {
@@ -35,9 +37,6 @@ struct RouteVectorAccess : std::vector<unsigned int>
 };
 
 } // namespace Pathfinding
-
-#include "Pathfinding/World.h"
-#include "Location.h"
 
 template <class T> struct AllocationGuard
 {

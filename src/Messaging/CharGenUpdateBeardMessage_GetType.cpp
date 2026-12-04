@@ -3,12 +3,11 @@
 
 #include "CharGenUpdateBeardMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo CharGenUpdateBeardMessage::s_classInfo = {-1, 0};
 
 unsigned int CharGenUpdateBeardMessage::GetType::s_guard;
-
-#include "Messages/DataStream.h"
 
 // From src/Messaging/0x00734460_CharGenUpdateBeardMessage_GetType.cpp
 // FUNCTION: 0x00734460

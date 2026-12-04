@@ -47,6 +47,7 @@
 #include "SetActiveQuestMessage.h"
 #include "Stub.h"
 #include "Map.h"
+#include "Gff4/BlockRef.h"
 
 Messages::ClassInfo Journal::s_classInfo = {-1, 0};
 
@@ -536,8 +537,6 @@ void Journal::RefreshCodexUpdated()
     *codexUpdated.GetValueAddress() = flag;
     codexUpdated.NotifyObservers();
 }
-
-#include "Gff4/BlockRef.h"
 
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {

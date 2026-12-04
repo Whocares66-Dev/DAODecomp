@@ -2,6 +2,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Scripting/VMOpcodes.h"
+#include "ECBase/ECDynArrayOps.h"
 
 // FUNCTION: 0x00A2D010
 int ScriptArray::ElementType(int type)
@@ -297,4 +298,3 @@ void __stdcall ScriptArray::Delete(ScriptArray *array)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

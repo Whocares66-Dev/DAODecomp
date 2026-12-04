@@ -36,7 +36,6 @@ bool EmitGetScriptMemberRaw(GFxASCharacter &character, GASStringContext *context
 }
 #pragma inline_depth()
 #include "gfx/GFxPlayerImpl.h"
-#include "gfx/GFxSprite.h"
 
 // Scales and rotates the 2x2 part of a matrix in place (used by the _xscale,
 // _yscale and _rotation setters below).

@@ -3,6 +3,7 @@
 #include "EclipsePrivate/CMusicThemeContent_FMOD.h"
 #include "EclipsePrivate/CategoryData.h"
 #include "ECResMan/ResMan.h"
+#include <stddef.h>
 
 // These VC8 instantiations are called out of line in the executable (the array
 // at +0x14C is an ECDynArray<void*>).
@@ -19,7 +20,6 @@ bool GetChannelGroupPositionMs(FMOD::ChannelGroup *group, unsigned int *position
 extern FMOD::EventSystem *g_fmodEventSystem;
 extern ECBase::ECString g_emptyString;
 
-#include <stddef.h>
 namespace
 {
 typedef EclipsePrivate::CMusicThemeContent_FMOD StdLayoutClass0;

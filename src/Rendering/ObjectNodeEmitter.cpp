@@ -44,6 +44,21 @@
 #include "Math/Vector3f.h"
 #include <math.h>
 #include <NxPhysics.h>
+#include "Math/Vector4f.h"
+#include <xmmintrin.h>
+#include "ECMemory/ECMemory.h"
+#include "ECMemory/Pools.h"
+#include <new>
+#include <intrin.h>
+#include "Graphics/MaterialObjectManager.h"
+#include "Graphics/MaterialManager.h"
+#include "CClientExoApp.h"
+#include "Math/Matrix4x4f.h"
+#include <ostream>
+#include "Graphics/IRenderableNode.h"
+#include "GraphicsStructures/ObjectNode.h"
+#include "ClampedUnitFloat.h"
+#include "Rect.h"
 
 // 0x0046C760, instantiated in Object.cpp.
 extern template __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy();
@@ -86,16 +101,6 @@ __forceinline bool IsExpired(const Splat &splat)
 } // namespace GraphicsStructures
 
 // Preserve the executable's out-of-line library calls.
-#include "Math/Vector4f.h"
-#include <xmmintrin.h>
-#include "ECMemory/ECMemory.h"
-#include "ECMemory/Pools.h"
-#include <new>
-#include <intrin.h>
-#include "Graphics/MaterialObjectManager.h"
-#include "Graphics/MaterialManager.h" // verified class header (tools/adopt.py)
-#include "CClientExoApp.h"
-#include "Math/Matrix4x4f.h"
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 
@@ -122,8 +127,6 @@ extern float g_emitterLodDistance0[3];
 extern float g_treeLodFactor;
 
 extern float g_creatureShowDistance;
-
-#include <ostream>
 
 static __forceinline float Len2(Vector3 v)
 {
@@ -413,9 +416,6 @@ extern unsigned int ClothWindRandomSeed;
 
 }
 
-#include "Graphics/IRenderableNode.h"
-#include "GraphicsStructures/ObjectNode.h" // verified class header (tools/adopt.py)
-
 namespace GraphicsStructures
 {
 void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags);
@@ -429,9 +429,7 @@ unsigned int RandomBelow(unsigned int param_1)
     return ((g_randomState >> 0x10) & 0x7fff) % param_1;
 }
 
-#include "ClampedUnitFloat.h"
 // From src/Core/0x0070A9B0_Rect_ContainsPointWithMargin.cpp
-#include "Rect.h"
 
 // From src/Core/0x0053DFA0_Vector3_RotateAboutAxis.cpp
 // FUNCTION: 0x0053DFA0

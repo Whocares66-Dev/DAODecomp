@@ -17,6 +17,20 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "ResetMessage.h"
 #include "UpdatePaperDollFromSeededCharacterMessage.h"
+#include "GUI/GUILevelUp.h"
+#include "CharGenSelectLevelupClassMessage.h"
+#include "SmartData/TokenManager.h"
+#include "GUI/GUICharGen.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GameModeLoading.h"
+#include "GameModeLoadingData.h"
+#include "GameModeController.h"
+#include "CCParty.h"
+#include "CCCreature.h"
+#include "SaveGame.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -77,10 +91,6 @@ namespace GUI
 // unspecified.
 
 } // namespace GUI
-
-#include "GUI/GUILevelUp.h"
-#include "CharGenSelectLevelupClassMessage.h"
-#include "SmartData/TokenManager.h"
 
 Messages::ClassInfo GUI::GUILevelUp::s_classInfo = {-1, 0};
 
@@ -198,18 +208,6 @@ SmartData::SmartObject *GUICharGenBase::Clone()
 }
 
 } // namespace GUI
-
-#include "GUI/GUICharGen.h"
-#include "GUI/GUIPaperdoll.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "GameModeLoading.h"
-#include "GameModeLoadingData.h"
-#include "GameModeController.h"
-#include "CCParty.h"
-#include "CCCreature.h"
-#include "SaveGame.h"
-#include "EclipseGame.h"
-#include "OnlineFeatures.h"
 
 namespace GUI
 {

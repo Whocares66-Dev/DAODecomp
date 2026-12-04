@@ -3,6 +3,9 @@
 
 #include "GraphicsStructures/VertexPool.h"
 #include "Graphics/GraphicsDriver.h"
+#include "GraphicsStructures/ParticleVertexPool.h"
+#include "Multithreading/ScopedLock.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 
 class SubmitDriver
 {
@@ -32,10 +35,6 @@ class SubmitDriver
     virtual void vf58();
     virtual void vf5C(int handle);
 };
-
-#include "GraphicsStructures/ParticleVertexPool.h"
-#include "Multithreading/ScopedLock.h" // verified class header (tools/adopt.py)
-#include "D3DDriver/D3DGraphicsDriverManager.h"
 
 GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
 

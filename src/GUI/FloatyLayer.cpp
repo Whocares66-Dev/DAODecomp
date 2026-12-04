@@ -15,6 +15,11 @@
 #include "CClientExoApp.h"
 #include "CGameObject.h"
 #include "EC/WorldTimer.h"
+#include "GUI/GUIFloatyLayer.h"
+#include "CCArea.h"
+#include "ECBase/ECDynArray.h"
+#include <vector>
+#include "ECBase/ECDynArrayOps.h"
 
 namespace Math
 {
@@ -156,10 +161,6 @@ static __forceinline void MNext(const FloatyMap &m, FloatyMap::Iterator &i)
             i.valid = false;
     }
 }
-
-#include "GUI/GUIFloatyLayer.h"
-#include "CCArea.h"
-#include "ECBase/ECDynArray.h"
 
 // From src/GUI/0x0063BFA0_GUI_GUIFloatyLayer_CalcDistanceScale.cpp
 // FUNCTION: 0x0063BFA0
@@ -353,7 +354,6 @@ void FloatyLayer::EraseAllWithValue(CCObject *owner)
 #pragma warning(disable : 4715 4716)
 #pragma warning(pop)
 // From src/GUI/0x0063E400_GUI_GUIFloatyLayer_GUIFloatyLayer.cpp
-#include <vector>
 
 static __forceinline int InitializeVisibility(unsigned char &enabled, unsigned char &hidden)
 {
@@ -742,4 +742,3 @@ GUI::FloatyPool<OffscreenIndicatorFloaty> FloatyLayer::s_offscreenIndicatorFloat
 GUI::FloatyPool<DebugWorldSpaceTextFloaty> FloatyLayer::s_debugWorldSpaceTextFloatyPool(2);
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

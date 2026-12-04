@@ -12,6 +12,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "SmartData/TokenManager.h"
 #include <string.h>
+#include "GUI/GUILoading.h"
 
 Messages::ClassInfo GUI::GUIFadeToBlackLoading::s_classInfo = {-1, 0};
 
@@ -38,8 +39,6 @@ template <> inline FadeHandler::MemberFunctionMessageHandler()
 } // namespace Private
 
 } // namespace Messages
-
-#include "GUI/GUILoading.h"
 
 namespace
 {

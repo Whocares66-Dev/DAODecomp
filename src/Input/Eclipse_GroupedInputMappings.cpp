@@ -5,6 +5,7 @@
 #include "Messages/Private/MessageHandler.h"
 #include "RawInputMessage.h"
 #include "MessageRegistry.h"
+#include "LocString.h"
 
 Eclipse::GroupedInputMappings *g_groupedInputMappings;
 
@@ -125,8 +126,6 @@ Eclipse::GroupedInputMappings *Eclipse::GroupedInputMappings::Get()
 }
 
 // From src/Input/0x00894530_Eclipse_GroupedInputMappings_AddAction.cpp
-#include "Eclipse/GroupedInputMappings.h"
-#include "LocString.h"
 
 // FUNCTION: 0x00894530
 void Eclipse::GroupedInputMappings::AddAction(const ECBase::ECString &key, const LocString &desc, bool valid,

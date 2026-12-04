@@ -30,6 +30,14 @@
 #include "Math/Matrix4x4f.h"
 #include <new>
 #include <xmmintrin.h>
+#include "GraphicsStructures/ObjectNodeVFXMesh.h"
+#include "GraphicsStructures/ByteBuffer.h"
+#include <string.h>
+#include "Renderer/EclipseUmbraScene.h"
+#include "Renderer/VertexStreamList.h"
+#include "GraphicsStructures/MeshBuilderGFF.h"
+#include "GraphicsStructures/MeshBuilderXML2.h"
+#include "Resources.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -60,10 +68,6 @@ static __forceinline const float *RadiusAddress(const float &radius)
     return &radius;
 }
 
-#include "GraphicsStructures/ObjectNodeVFXMesh.h"
-#include "GraphicsStructures/ByteBuffer.h"
-#include <string.h>
-
 // 0x005C91F0: ECDynArray<T>::Begin (null when empty, else the first element),
 // out of line and folded across element types; UpdateBonePalette calls it.
 template <> inline __declspec(noinline) unsigned int *ECBase::ECDynArray<unsigned int>::Begin()
@@ -88,9 +92,6 @@ void *GraphicsStructures::ObjectNodeMesh::Construct(void *where, void *owner, vo
 {
     return new (where) ObjectNodeMesh(owner, blueprint);
 }
-
-#include "Renderer/EclipseUmbraScene.h"
-#include "Renderer/VertexStreamList.h"
 
 template <> inline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()
 {
@@ -119,10 +120,6 @@ static __forceinline Graphics::Batch *BuildMeshBatch(Graphics::GraphicsDriver *d
 unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
 } // namespace GraphicsStructures
-
-#include "GraphicsStructures/MeshBuilderGFF.h"
-#include "GraphicsStructures/MeshBuilderXML2.h"
-#include "Resources.h"
 
 __forceinline Resources::~Resources()
 {

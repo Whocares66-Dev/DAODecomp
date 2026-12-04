@@ -4,7 +4,17 @@
 #include <AlertPool.h>
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-#include "Multithreading/ScopedLock.h" // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"
+#include "Notifications.h"
+#include "Alert.h"
+#include "Ability.h"
+#include "CCCreature.h"
+#include "CClientExoApp.h"
+#include "CRules.h"
+#include "GuiAbilityRecords.h"
+#include "Journal.h"
+#include "LocString.h"
+#include <intrin.h>
 
 template __declspec(noinline) void std::vector<Alert *>::resize(size_type n);
 
@@ -26,17 +36,6 @@ static __forceinline void SlotAtOffset(ECBase::ECDynArray<Alert *> &a, unsigned 
         result = &ECBase::ECDynArray<Alert *>::s_default;
     }
 }
-
-#include "Notifications.h"
-#include "Alert.h"
-#include "Ability.h"
-#include "CCCreature.h"
-#include "CClientExoApp.h"
-#include "CRules.h"
-#include "GuiAbilityRecords.h"
-#include "Journal.h"
-#include "LocString.h"
-#include <intrin.h>
 
 extern CRules *g_rules;
 

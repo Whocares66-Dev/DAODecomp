@@ -7,6 +7,21 @@
 int __cdecl rand();
 
 #include <string.h>
+#include "MessageRegistry.h"
+#include "ConversationData.h"
+#include "AmbientDialogEntry.h"
+#include "CAmbientDialogManager.h"
+#include <xmmintrin.h>
+#include "Gff4/StructReader.h"
+#include "Quaternion.h"
+#include "Stage.h"
+#include "Resources.h"
+#include "EclipseGame.h"
+#include "Gff4/ImageView.h"
+#include "ResourceHandle.h"
+#include "ECBase/ECDynArray.h"
+#include "CutscenePlayer.h"
+#include "Map.h"
 
 static __forceinline void Accumulate(float *dest, double value)
 {
@@ -184,8 +199,6 @@ void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float f
 }
 
 // From src/Conversation/0x006903A0_ConversationData_RegisterClass.cpp
-#include "MessageRegistry.h" // verified class header (tools/adopt.py)
-#include "ConversationData.h"
 
 // FUNCTION: 0x006903A0
 void ConversationData::RegisterClass()
@@ -198,9 +211,6 @@ void ConversationData::RegisterClass()
 }
 
 // From src/Conversation/0x006FE8A0_CAmbientDialogManager_ResetEntryTimers.cpp
-#include <string.h>
-#include "AmbientDialogEntry.h" // verified class header (tools/adopt.py)
-#include "CAmbientDialogManager.h"
 // FUNCTION: 0x006FE8A0
 void CAmbientDialogManager::ResetEntryTimers()
 {
@@ -215,11 +225,6 @@ void CAmbientDialogManager::ResetEntryTimers()
 }
 
 // From src/Conversation/0x007D2170_Stage_GetBounds.cpp
-#include <xmmintrin.h>
-#include "Gff4/StructReader.h" // verified class header (tools/adopt.py)
-#include "Quaternion.h"        // verified class header (tools/adopt.py)
-
-#include "Stage.h"
 
 __declspec(align(16)) struct BoundsVec4
 {
@@ -238,11 +243,6 @@ struct BoundsVec4u
 };
 
 // From src/Conversation/0x007E26E0_CutscenePlayer_CutscenePlayer.cpp
-#include "Resources.h"
-#include "EclipseGame.h"
-#include "Gff4/ImageView.h"
-#include "ResourceHandle.h"
-#include "Quaternion.h" // verified class header (tools/adopt.py)
 
 extern float g_shadowRangeOverrideSq;
 extern const unsigned int DAT_00AF046C;
@@ -256,7 +256,6 @@ namespace Graphics
 {
 class ISceneInstance;
 }
-#include "ECBase/ECDynArray.h"
 namespace EC
 {
 namespace Cutscene
@@ -274,7 +273,6 @@ __forceinline float InitializePosition(Math::Vector4f &position)
     position.z = 0;
     return 0;
 }
-#include "CutscenePlayer.h"
 
 static __forceinline void ClearActions(Gff4::ListPtr &actions)
 {
@@ -340,8 +338,6 @@ CutscenePlayer::CutscenePlayer(const ECBase::ECString &resourceName)
 }
 
 // From src/unknown/0x005D0AB0_Map_FindValue.cpp
-#include "Map.h"
-#include "ECBase/ECDynArray.h"
 
 typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
 

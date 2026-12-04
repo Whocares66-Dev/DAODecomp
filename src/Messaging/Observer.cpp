@@ -1,12 +1,13 @@
 #include "Messages/Observer.h"
 #include "Messages/Observable.h"
 #include "ECBase/ECDynArray.h"
-#include "Multithreading/ScopedLock.h" // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"
 // VC8 intrin.h and the Platform SDK disagree on volatile for these intrinsics.
 #define _interlockedbittestandset _dao_intrin_bittestandset
 #define _interlockedbittestandreset _dao_intrin_bittestandreset
-#include "Graphics.h" // verified class header (tools/adopt.py)
+#include "Graphics.h"
 #include "Eclipse/IGraphicsInternal.h"
+#include "ECBase/ECDynArrayOps.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 
@@ -19,8 +20,8 @@ static __forceinline unsigned CountObserved(const ECBase::ECDynArray<Messages::O
     return observed.RawFirst() == 0 ? 0 : (observed.RawLast() - observed.RawFirst());
 }
 
-static __forceinline Messages::Observable *&GetObserved(
-    ECBase::ECDynArray<Messages::Observable *> &observed, unsigned index)
+static __forceinline Messages::Observable *&GetObserved(ECBase::ECDynArray<Messages::Observable *> &observed,
+                                                        unsigned index)
 {
     if (observed.RawFirst() == 0 || index >= CountObserved(observed))
         return ECBase::ECDynArray<Messages::Observable *>::s_default;
@@ -103,4 +104,3 @@ void Messages::Observer::OnNotifierDestroyed(void *)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

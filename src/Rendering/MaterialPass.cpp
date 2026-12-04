@@ -29,6 +29,10 @@
 #include "Renderer/FBRenderTargetResource.h"
 #include <algorithm>
 #include <string.h>
+#include "Graphics/MaterialEffectPass.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "Renderer/FrameBufferStage.h"
+#include "ECBase/ECDynArrayOps.h"
 #pragma hdrstop
 
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
@@ -77,10 +81,6 @@ unsigned int Graphics::MaterialPass::s_parameterPoolUsed;
 ECBase::ECDynArray<char *> Graphics::MaterialPass::s_parameterPoolFullBlocks;
 
 template __declspec(noinline) bool std::vector<char *>::empty() const;
-
-#include "Graphics/MaterialEffectPass.h"
-#include "Renderer/FrameBufferEffects.h"
-#include "Renderer/FrameBufferStage.h"
 
 typedef ECBase::ECDynArray<Renderer::FrameBufferStage *> StageArray;
 
@@ -1409,4 +1409,3 @@ void Graphics::MaterialEffectPass::SetName(const ECBase::ECString &)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

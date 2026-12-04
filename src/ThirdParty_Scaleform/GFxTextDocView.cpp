@@ -25,6 +25,7 @@ void (GFxTextDocView::*EmitTextDocViewSetShadowAlpha)(Float) = &GFxTextDocView::
 #include "gfx/Text/GFxTextEditorKit.h"
 
 #include "gfx/GFxFontManager.h"
+#include "gfx/Text/GFxTextDocViewFormatter.h"
 template __declspec(noinline) void GTL::garray_base<
     GFxTextDocView::ImageSubstitutor::Element,
     GTL::garray<GFxTextDocView::ImageSubstitutor::Element> >::insert(UPInt,
@@ -62,8 +63,6 @@ GFxTextDocView::GFxTextDocView(GFxFontManager *fontMgrArg, GFxLog *logArg)
     SetDefaultShadow();
     TextWidth = TextHeight = 0;
 }
-
-#include "gfx/Text/GFxTextDocViewFormatter.h"
 
 // FUNCTION: 0x00990A90
 void GFxTextDocView::DocumentText::OnParagraphRemoving(const GFxTextParagraph &araArg)

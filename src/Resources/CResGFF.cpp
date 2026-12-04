@@ -12,6 +12,23 @@
 #include "ECBase/ECString.h"
 #include "LocString.h"
 #include <windows.h>
+#include "Messages/GFxValueDataStream.h"
+#include "MessageRegistry.h"
+#include <istream>
+#include "IdMap.h"
+#include "Messages/InputStringDataStream.h"
+#include "Messages/Message.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "StringMap.h"
+#include "Messages/PostedMessage.h"
+#include "SmartData/TokenManager.h"
+#include "SmartData/IAttribute.h"
+#include <deque>
+#include "CResRef.h"
+#include "dao_vc8_intrin.h"
+#include "EngineServices.h"
+#include "ECLog.h"
+#include "ECFileAccess/Aliases.h"
 
 void operator delete(void *p) throw();
 
@@ -39,19 +56,6 @@ __forceinline unsigned int Count(unsigned int *handle, CResGFF *self, void **byt
     }
     return 0;
 }
-
-#include "Messages/GFxValueDataStream.h"
-#include "MessageRegistry.h"
-#include <istream>
-#include "IdMap.h"
-#include "Messages/InputStringDataStream.h"
-#include "Messages/Message.h"
-#include "Messages/MessageFactoryRegistry.h"
-#include "StringMap.h"
-#include "Messages/PostedMessage.h"
-#include "SmartData/TokenManager.h"
-#include "SmartData/IAttribute.h"
-#include <deque>
 
 // Preserve the calls made by the executable's VC8 hash_map subscript.
 template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(
@@ -827,9 +831,6 @@ float CResGFF::ReadFieldFLOAT(unsigned int *structHandle, char *label, int *succ
     return defaultValue;
 }
 
-#include "CResRef.h"
-#include "dao_vc8_intrin.h"
-
 // FUNCTION: 0x00A37130
 ResRef CResGFF::ReadFieldCResRef(void *structRef_, char *label, int *success, const CResRef &defaultValue)
 {
@@ -1273,10 +1274,6 @@ int CResGFF::WriteFieldCExoString(void *structRef, const ECBase::ECString &value
     memcpy(data, value.ToNarrow().c_str(), count);
     return 1;
 }
-
-#include "EngineServices.h"
-#include "ECLog.h"
-#include "ECFileAccess/Aliases.h"
 
 extern const unsigned int DAT_00AF046C;
 

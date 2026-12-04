@@ -6,6 +6,7 @@
 #include "ProjectileInitTask.h"
 #include "Multithreading/ThreadManager.h"
 #include <stdlib.h>
+#include <stddef.h>
 
 namespace Multithreading
 {
@@ -24,7 +25,6 @@ template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::
 template __declspec(noinline) void list<unsigned int>::push_back(const unsigned int &value);  // 0x00698C30
 } // namespace std
 
-#include <stddef.h>
 typedef char CProjectileManager_hitHooks_at_0x4[offsetof(CProjectileManager, hitHooks) == 0x4 ? 1 : -1];
 typedef char CProjectileManager_active_at_0x1C[offsetof(CProjectileManager, active) == 0x1C ? 1 : -1];
 typedef char CProjectileManager_loading_at_0x2C[offsetof(CProjectileManager, loading) == 0x2C ? 1 : -1];

@@ -1,4 +1,5 @@
 #include "Gff4/ValueRef.h"
+#include "ECBase/ECString.h"
 
 namespace Gff4
 {
@@ -8,8 +9,6 @@ struct ValueBlock
     int base; // +0x18
 };
 } // namespace Gff4
-
-#include "ECBase/ECString.h"
 
 namespace Gff4
 {

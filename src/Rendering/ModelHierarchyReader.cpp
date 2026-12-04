@@ -52,6 +52,54 @@
 #include "GraphicsStructures/ClothAttachment.h"
 #include "Physics/MemoryStream.h"
 #include "Gff4/FieldIds.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeTerrain.h"
+#include "GraphicsStructures/ConstructObjectTask.h"
+#include "Multithreading/Event.h"
+#include "ECMemory/Pools.h"
+#include "Multithreading/Mutex.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "GraphicsStructures/ModelNodeRecord.h"
+#include <string>
+#include "GraphicsStructures/ObjectNodeCrust.h"
+#include "GraphicsStructures/CrustHookMap.h"
+#include "Math/PointUA4f.h"
+#include "SmartData/Attribute.h"
+#include "GroupHostility.h"
+#include "Journal.h"
+#include "ArmyControl.h"
+#include "CAmbientDialogManager.h"
+#include "ScriptVariableTable.h"
+#include "CGameObject.h"
+#include "MapObject.h"
+#include "SaveSchema.h"
+#include "Endian.h"
+#include "ECBase/ECDynArray.h"
+#include "Gff4/ValueRef.h"
+#include <math.h>
+#include "GraphicsStructures/ConstructCrustObjectTask.h"
+#include "Multithreading/ThreadManager.h"
+#include "IntLimits.h"
+#include "Multithreading/SynchSafePointer.h"
+#include "GraphicsStructures/ObjectNode.h"
+#include "Gff4/Template.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/Block.h"
+#include "Gff4/File.h"
+#include "Gff4/RootedFile.h"
+#include "StringTable.h"
+#include "Renderer/FrameBufferInstruction.h"
+#include "Renderer/FBIBindTarget.h"
+#include "Renderer/FBIRunSemantic.h"
+#include "Renderer/FBRenderTargetResource.h"
+#include "Renderer/FBIAssignFloat32.h"
+#include "Renderer/FrameBufferEffect.h"
+#include "Renderer/FrameBufferFilter.h"
+#include "Renderer/FrameBufferStage.h"
+#include "Renderer/ShadowMaps.h"
+#include "Renderer/ShadowMaps/Partition.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace GraphicsStructures
@@ -133,16 +181,6 @@ template __declspec(noinline) void std::vector<unsigned int>::push_back(const un
 
 extern const unsigned int DAT_00AF046C;
 
-#include "Graphics/MaterialObjectInstance.h"
-#include "Graphics/MaterialObjectManager.h"
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ObjectNodeTerrain.h"
-#include "GraphicsStructures/ConstructObjectTask.h"
-#include "Multithreading/Event.h"
-#include "ECMemory/Pools.h"
-#include "Multithreading/Mutex.h"                // verified class header (tools/adopt.py)
-#include "Multithreading/SynchSafeDeleteQueue.h" // verified class header (tools/adopt.py)
-
 namespace GraphicsStructures
 {
 class PoolScope
@@ -162,23 +200,6 @@ class PoolScope
 
 } // namespace GraphicsStructures
 
-#include "GraphicsStructures/ModelNodeRecord.h"
-#include <string>
-#include "GraphicsStructures/ObjectNodeCrust.h"
-#include "GraphicsStructures/CrustHookMap.h"
-#include "Math/PointUA4f.h"
-#include "SmartData/Attribute.h"
-#include "GroupHostility.h"
-#include "Journal.h"
-#include "ArmyControl.h"
-#include "CAmbientDialogManager.h"
-#include "ScriptVariableTable.h"
-#include "CGameObject.h"
-#include "MapObject.h"
-#include "SaveSchema.h"
-#include "Endian.h"
-#include "ECBase/ECDynArray.h"
-
 namespace Gff4
 {
 struct StructBuf
@@ -190,8 +211,6 @@ ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 
 } // namespace Gff4
 
-#include "Gff4/ValueRef.h"
-
 typedef std::wstring WideString;
 
 namespace Gff4
@@ -200,22 +219,13 @@ __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 
 }
 
-#include <math.h>
-
 template __declspec(noinline) unsigned int std::vector<GraphicsStructures::AgeMapKey>::size() const;
-
-#include "GraphicsStructures/ConstructCrustObjectTask.h"
-#include "Multithreading/ThreadManager.h"
-#include "IntLimits.h"
 
 namespace ECMemory
 {
 unsigned int GetCurrentPoolId();
 
 }
-
-#include "Multithreading/SynchSafePointer.h"
-#include "GraphicsStructures/ObjectNode.h"
 
 // The legacy signature uses an opaque global type. The implementation uses the engine class.
 class ObjectNode;
@@ -461,13 +471,6 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolume(Gff4::StructReade
     path->pop_back();
     return true;
 }
-
-#include "Gff4/Template.h" // verified class header (tools/adopt.py)
-#include "Gff4/TypeWord.h" // verified class header (tools/adopt.py)
-#include "Gff4/Block.h"
-#include "Gff4/File.h"
-#include "Gff4/RootedFile.h"
-#include "StringTable.h"
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 
@@ -802,17 +805,7 @@ __declspec(noinline) GraphicsStructures::ModelExport &ECBase::ECDynArray<Graphic
     return this->Count() ? this->back() : s_default;
 }
 
-#include "Renderer/FrameBufferInstruction.h"
-#include "Renderer/FBIBindTarget.h"
-#include "Renderer/FBIRunSemantic.h"
-#include "Renderer/FBRenderTargetResource.h"
 #pragma auto_inline(on)
-#include "Renderer/FBIAssignFloat32.h"
-#include "Renderer/FrameBufferEffect.h"
-#include "Renderer/FrameBufferFilter.h"
-#include "Renderer/FrameBufferStage.h"
-#include "Renderer/ShadowMaps.h"
-#include "Renderer/ShadowMaps/Partition.h"
 
 namespace Renderer
 {

@@ -334,11 +334,6 @@ ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint() : vfxColor(0.0f, 0.0f, 0.0f, 
 
 } // namespace GraphicsStructures
 
-#include "GraphicsStructures/ObjectNodeMesh.h"
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/Morph.h"
-#include "Renderer/VertexStreamList.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
 namespace GraphicsStructures
 {
 VertexElement *GroupVertexElementsByStream(VertexElement *, unsigned);

@@ -15,50 +15,10 @@ Vector3 g_partyPickerMouseOverTint;
 #include "SmartData/Attribute.h"
 #include "Stub.h"
 #include "VisualEffectParams.h"
-
-namespace
-{
-// the effect arguments PlaceEffect builds on the stack (row left unset; FreeBuffer_0xC frees the tint)
-class StagePlaceArgs : public VisualEffectParams
-{
-  public:
-    StagePlaceArgs()
-    {
-        owner = -1;
-        scale = 1.0f;
-        tint = 0;
-    }
-    ~StagePlaceArgs()
-    {
-        ReleaseTint();
-    }
-};
-
-} // namespace
-
 #include "SubmitPartyChangesMessage.h"
 #include "ECBase/ECString.h"
 #include "ExitPartyPickerMessage.h"
 #include "UnselectPartyMemberMessage.h"
-
-class MessageStream
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void ReadField(void *field);
-};
-
 #include "ClearPartyPickerMessage.h"
 #include "CClientExoApp.h"
 #include "IGUISystem.h"
@@ -109,8 +69,49 @@ class MessageStream
 #include <emmintrin.h>
 #include <intrin.h>
 #include <xmmintrin.h>
-
 #include <algorithm>
+#include "CResRef.h"
+#include "Math/Vector4f.h"
+#include "ModuleResourceManager.h"
+#include "ECBase/ECDynArrayOps.h"
+
+namespace
+{
+// the effect arguments PlaceEffect builds on the stack (row left unset; FreeBuffer_0xC frees the tint)
+class StagePlaceArgs : public VisualEffectParams
+{
+  public:
+    StagePlaceArgs()
+    {
+        owner = -1;
+        scale = 1.0f;
+        tint = 0;
+    }
+    ~StagePlaceArgs()
+    {
+        ReleaseTint();
+    }
+};
+
+} // namespace
+
+class MessageStream
+{
+  public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void ReadField(void *field);
+};
 
 template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
 {
@@ -148,10 +149,6 @@ static __forceinline GameModePartyPicker::StageEntry &GetStageEntry(StageEntryAr
         return entries.CheckedAt(index);
     return StageEntryArray::s_default;
 }
-
-#include "CResRef.h"
-#include "Math/Vector4f.h"
-#include "ModuleResourceManager.h"
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -1860,4 +1857,3 @@ bool GameModePartyPicker::RunsWorld()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

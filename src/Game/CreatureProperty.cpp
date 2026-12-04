@@ -6,6 +6,7 @@
 #include "CreaturePropertyDepletable.h"
 #include "CreaturePropertyDerived.h"
 #include "ECBase/ECString.h"
+#include <stddef.h>
 
 extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 
@@ -45,7 +46,6 @@ class RowTable
     virtual void GetRowValue(unsigned int row, unsigned int key, float *out);
 };
 
-#include <stddef.h>
 namespace
 {
 typedef CreatureProperty StdLayoutClass0;

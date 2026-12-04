@@ -1,6 +1,7 @@
 #include "TexManager/TextureLoadTaskPool.h"
 #include "Multithreading/ScopedLock.h"
 #include <new>
+#include "ECBase/ECDynArrayOps.h"
 
 namespace std
 {
@@ -137,4 +138,3 @@ TexManager::TextureLoadTask *TexManager::TextureLoadTaskPool::AllocateTask()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

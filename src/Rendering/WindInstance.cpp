@@ -1,4 +1,5 @@
 #include "GraphicsStructures/CSpeedTreeWind/WindInstance.h"
+#include "ECBase/ECDynArrayOps.h"
 
 using namespace GraphicsStructures;
 
@@ -333,4 +334,3 @@ unsigned int GraphicsStructures::CSpeedTreeWind::WindInstance::GetLeafAngleMatri
 float GraphicsStructures::CSpeedTreeWind::WindInstance::s_phaseRate = 40.0f;
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

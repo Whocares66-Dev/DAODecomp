@@ -1,8 +1,8 @@
 #ifndef WIN32
 #define WIN32
 #endif
-#include "ECFileAccess/FileAccess.h" // verified class header (tools/adopt.py)
-#include "Resources.h"               // verified class header (tools/adopt.py)
+#include "ECFileAccess/FileAccess.h"
+#include "Resources.h"
 #include <fmod.hpp>
 #include <windows.h>
 #include <fmod_event.hpp>
@@ -10,6 +10,13 @@
 #include "ECBase/ECString.h"
 #include "EclipsePrivate/ReverbChannelGroup.h"
 #include "FMODFileHandle.h"
+#include <intrin.h>
+#include <xmmintrin.h>
+#include <stdlib.h>
+#include "EclipsePrivate/CContentRenderer.h"
+#include "Math/Vector3.h"
+#include "SoundManager.h"
+#include "SoundEventInstance.h"
 
 // From src/Audio/0x005BE2D0_FMODFileReadCallback.cpp
 extern "C" void *memcpy(void *dst, const void *src, unsigned int count);
@@ -229,14 +236,7 @@ EclipsePrivate::ReverbChannelGroup *__cdecl CreateReverbChannelGroup(const ECBas
 }
 
 // From src/Audio/0x005B7220_SoundManager_TestOcclusion.cpp
-#include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
-#include <xmmintrin.h>
-#include <stdlib.h>
-#include "EclipsePrivate/CContentRenderer.h" // verified class header (tools/adopt.py)
-#include "Math/Vector3.h"
-#include "SoundManager.h"
-#include "SoundEventInstance.h"
 
 // FUNCTION: 0x005B7220
 void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)

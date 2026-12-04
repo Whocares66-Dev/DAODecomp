@@ -13,6 +13,8 @@
 #include "gfx/GFxImageResource.h"
 #include "gfx/GImageInfo.h"
 #include "GFxMovieView.h"
+#include "Multithreading/ScopedLock.h"
+#include "GUI/GUIManager.h"
 
 template <>
 StringMap<void *, ECBase::ECString>::Map::iterator StringMap<void *, ECBase::ECString>::Map::_Mybase::lower_bound(
@@ -41,8 +43,6 @@ static __forceinline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values
     return fallback;
 }
 
-#include "Multithreading/ScopedLock.h"
-#include "Eclipse/IGraphicsInternal.h"
 Multithreading::Mutex g_observerMutex(1, 0);
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -507,11 +507,6 @@ void GuiMovie::Reset()
     observersById.DeleteValues();
     state = 0;
 }
-
-#include "GuiMovie.h"
-#include "gfx/GFxPlayer.h"
-#include "GUI/GUIManager.h"
-#include "TexManager/TextureManager.h"
 
 static inline int ScreenWidth(const GUI::ScreenRect &rect)
 {

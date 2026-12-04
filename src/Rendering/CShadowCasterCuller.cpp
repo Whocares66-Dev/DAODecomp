@@ -1,6 +1,13 @@
 #include "Renderer/CShadowCasterCuller.h"
 #include "Renderer/ICameraInternal.h"
-#include "Renderer/LightManagerDefault.h" // verified class header (tools/adopt.py)
+#include "Renderer/LightManagerDefault.h"
+#include "Graphics/IBaseObject.h"
+#include "Graphics/IRenderable.h"
+#include "Graphics/IRenderableNode.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
+#include "Eclipse/IGraphicsInternal.h"
 struct PaddingByte
 {
     unsigned char value;
@@ -9,13 +16,6 @@ struct PaddingByte
 #include "Math/Sphere.h"
 #undef char
 #include "Graphics/ISceneInstance.h"
-#include "Graphics/IBaseObject.h"
-#include "Graphics/IRenderable.h"
-#include "Graphics/IRenderableNode.h"
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ObjectNodeMesh.h"
-#include "GraphicsStructures/SpeedTreeForest.h"
-#include "Eclipse/IGraphicsInternal.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

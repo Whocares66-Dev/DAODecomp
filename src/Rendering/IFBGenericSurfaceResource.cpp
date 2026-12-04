@@ -2,6 +2,11 @@
 // (tools/tu_restore.py).
 
 #include "Renderer/FBIDumpRenderTarget.h"
+#include "VC8StringOperations.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Renderer/IFBGenericSurfaceResource.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include <stddef.h>
 
 namespace Renderer
 {
@@ -23,11 +28,6 @@ class DumpDevice
 
 } // namespace Renderer
 
-#include "VC8StringOperations.h"
-#include "Graphics/GraphicsDriver.h"
-#include "Renderer/IFBGenericSurfaceResource.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-
 wchar_t *__cdecl wcsncpy(wchar_t *dst, const wchar_t *src, size_t count);
 
 int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
@@ -47,8 +47,6 @@ __forceinline unsigned length(const wchar_t *s)
     } while (c);
     return p - q;
 }
-
-#include <stddef.h>
 
 namespace
 {

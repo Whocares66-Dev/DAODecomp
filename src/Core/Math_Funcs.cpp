@@ -7,15 +7,6 @@
 #include "Angle.h"
 #include <xmmintrin.h>
 #include <math.h>
-
-// From src/Core/0x004CB490_Math_ReciprocalNR.cpp
-
-namespace Math
-{
-float __cdecl ReciprocalNR(float x);
-
-}
-
 #include "dao_vc8_intrin.h"
 #include "SpeedTree.h"
 #include "Graphics/Batch.h"
@@ -41,6 +32,16 @@ float __cdecl ReciprocalNR(float x);
 #include "String/String.h"
 #include "GraphicsStructures/BillboardVertex.h"
 #include "Math/VectorUA4f.h"
+#include "dao_x87.h"
+#include "Math/SineFade.h"
+
+// From src/Core/0x004CB490_Math_ReciprocalNR.cpp
+
+namespace Math
+{
+float __cdecl ReciprocalNR(float x);
+
+}
 
 // The forest destructor inlines the array destructor and calls vector::_Tidy.
 template __declspec(noinline) __declspec(nothrow) void std::vector<
@@ -180,8 +181,6 @@ static __forceinline void *ParameterName(const ECBase::ECString &name)
 
 } // namespace GraphicsStructures
 
-#include "dao_x87.h"
-
 namespace Math
 {
 float __cdecl SineEaseLookup(float t);
@@ -218,8 +217,6 @@ static __forceinline float RsqrtEstimate(float x)
     _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
     return r;
 }
-
-#include "Math/SineFade.h"
 
 // From src/Core/0x005CBC90_Math_SineEase.cpp
 // FUNCTION: 0x005CBC90

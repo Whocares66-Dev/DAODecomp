@@ -1,15 +1,14 @@
 #define protected public
 #include "Renderer/SubmissionClass.h"
+#include "ECBase/ECDynArray.h"
+#include "Graphics/IRenderableNode.h"
+#include "SmartData/Attribute.h"
 #undef protected
 
 namespace std
 {
 template __declspec(noinline) bool vector<void *>::empty() const;
 }
-
-#include "ECBase/ECDynArray.h"
-#include "Graphics/IRenderableNode.h"
-#include "SmartData/Attribute.h"
 
 void _invalid_parameter_noinfo();
 

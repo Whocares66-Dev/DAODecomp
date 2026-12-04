@@ -1,9 +1,10 @@
 #include <TargetIterator.h>
-#include "AreaObjectsIterator.h" // verified class header (tools/adopt.py)
+#include "AreaObjectsIterator.h"
 #include <CCObject.h>
 #include <CClientExoApp.h>
 #include <ECBase/ECDynArray.h>
 #include <algorithm>
+#include "ECBase/ECDynArrayOps.h"
 
 // Out of line in the exe (one folded body each).
 template __declspec(noinline) bool std::vector<CCObject *>::empty() const;
@@ -73,4 +74,3 @@ int TargetIterator::StepSortedTarget(int step)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

@@ -10,42 +10,17 @@
 #include "Renderer/FrameBufferStage.h"
 #include "Renderer/SubmissionQueueProgram.h"
 #include <wchar.h>
-
-extern int g_graphicsDetailLevel;
-
-extern void *g_pendingFBBind;
-
-typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
-
-typedef ResourceMap::_Mybase ResourceTree;
-
-template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferStage *>::~ECDynArray()
-{
-}
-
-template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferEffect *>::~ECDynArray()
-{
-}
-
-template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
-
-static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer::FrameBufferEffect *effect,
-                                                                       const ECBase::ECString &name)
-{
-    return effect->FindResource(&name);
-}
-
 #include "Stub.h"
 #include "Multithreading/Mutex.h"
 #include "FixedArray.h"
 #include <windows.h>
-#include "Multithreading/ScopedLock.h" // verified class header (tools/adopt.py)
-#include "Graphics/RenderTarget.h"     // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"
+#include "Graphics/RenderTarget.h"
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Renderer/FBEffectRequest.h" // verified class header (tools/adopt.py)
+#include "Renderer/FBEffectRequest.h"
 #include <vector>
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 #include "CClientOptions.h"
 #include "Graphics/MaterialStateManager.h"
 #include "Renderer/FrameBufferEffects.h"
@@ -54,20 +29,6 @@ static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer:
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ICamera.h"
-
-// From src/Rendering/0x004558F0_Renderer_LoadFrameBufferEffects.cpp
-
-namespace Renderer
-{
-void __cdecl ProcessFBEffectRequests();
-
-}
-
-// From src/Rendering/0x00455980_Renderer_ParseFBEffectEvent.cpp
-// Candidate for 0x00455980 Renderer::ParseFBEffectEvent.
-
-int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
-
 #include "Renderer/VertexStreamList.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/FrameBufferResource.h"
@@ -75,63 +36,22 @@ int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 #include "TexManager/TextureManager.h"
 #include "SmartData/TokenManager.h"
 #include "Renderer/ICameraInternal.h"
-
-typedef std::map<ECBase::ECString, Multithreading::SynchSafePointer<int> > SharedTargetMap;
-
 #include "Graphics/MaterialObjectInstance.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
 #include "Resources.h"
-
-// The reader's four words as the original's inline setter wrote them.
-__forceinline void SetList(Gff4::ListReader &list, char *ptr, void *image, unsigned size, unsigned type)
-{
-    list.base = ptr;
-    list.fieldBase = (int)image;
-    list.imageSize = size;
-    list.elementType = type;
-}
-
-__forceinline ::Renderer::FrameBufferEffect *ReadEffect(::Renderer::FrameBufferEffect *&effect)
-{
-    _ReadWriteBarrier();
-    return effect;
-}
-
-namespace Renderer
-{
-void *__cdecl GetPreallocatedResource(int index);
-
-}
-
 #include "SmartData/Attribute.h"
 #include "SmartData/MemberIterator.h"
 #include "SmartData/NullAttribute.h"
 #include "SmartData/TokenPath.h"
 #include "SmartData/IAttribute.h"
 #include "ECBase/ECDynArray.h"
-
-extern SmartData::TokenManager *g_tokenManager;
-
-template __declspec(noinline) void ECBase::PoolString::reserve(ECBase::PoolString::size_type);
-
 #include "Gff4/Field.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/ValueRef.h"
 #include <string>
 #include <intrin.h>
 #include <xmmintrin.h>
-
-typedef std::wstring WideString;
-
-namespace Gff4
-{
-__declspec(noinline) void *ReadStringPtrAt(void *base, int offset);
-
-__declspec(noinline) float ReadFloat(void *base, int fieldOffset);
-
-} // namespace Gff4
-
 #include "Renderer/SubmissionQueueNULL.h"
 #include "Renderer/IUmbraRenderer.h"
 #include "Renderer/EclipseUmbraServices.h"
@@ -157,6 +77,81 @@ __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 #include "Physics/PhysicsManager.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
 #include "Math/VectorUA4f.h"
+
+extern int g_graphicsDetailLevel;
+
+extern void *g_pendingFBBind;
+
+typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
+
+typedef ResourceMap::_Mybase ResourceTree;
+
+template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferStage *>::~ECDynArray()
+{
+}
+
+template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferEffect *>::~ECDynArray()
+{
+}
+
+template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
+
+static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer::FrameBufferEffect *effect,
+                                                                       const ECBase::ECString &name)
+{
+    return effect->FindResource(&name);
+}
+
+// From src/Rendering/0x004558F0_Renderer_LoadFrameBufferEffects.cpp
+
+namespace Renderer
+{
+void __cdecl ProcessFBEffectRequests();
+
+}
+
+// From src/Rendering/0x00455980_Renderer_ParseFBEffectEvent.cpp
+// Candidate for 0x00455980 Renderer::ParseFBEffectEvent.
+
+int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
+
+typedef std::map<ECBase::ECString, Multithreading::SynchSafePointer<int> > SharedTargetMap;
+
+// The reader's four words as the original's inline setter wrote them.
+__forceinline void SetList(Gff4::ListReader &list, char *ptr, void *image, unsigned size, unsigned type)
+{
+    list.base = ptr;
+    list.fieldBase = (int)image;
+    list.imageSize = size;
+    list.elementType = type;
+}
+
+__forceinline ::Renderer::FrameBufferEffect *ReadEffect(::Renderer::FrameBufferEffect *&effect)
+{
+    _ReadWriteBarrier();
+    return effect;
+}
+
+namespace Renderer
+{
+void *__cdecl GetPreallocatedResource(int index);
+
+}
+
+extern SmartData::TokenManager *g_tokenManager;
+
+template __declspec(noinline) void ECBase::PoolString::reserve(ECBase::PoolString::size_type);
+
+typedef std::wstring WideString;
+
+namespace Gff4
+{
+__declspec(noinline) void *ReadStringPtrAt(void *base, int offset);
+
+__declspec(noinline) float ReadFloat(void *base, int fieldOffset);
+
+} // namespace Gff4
+
 #undef FindResource
 
 namespace SpeedTree

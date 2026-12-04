@@ -28,6 +28,7 @@ template __declspec(noinline) ECBase::PoolCharString::~basic_string();
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "GeodesicSphere.h"
+#include "ECBase/ECDynArrayOps.h"
 
 namespace Physics
 {
@@ -1249,4 +1250,3 @@ ECBase::ECString *Physics::PhysicsActor::GetName()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

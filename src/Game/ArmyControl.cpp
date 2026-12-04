@@ -26,6 +26,11 @@
 #include "SmartData/TokenManager.h"
 #include "Stub.h"
 #include "UsePlotActionMessage.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
+#include "Messages/MessageObserver.h"
+#include "Messages/MessageReceiver.h"
+#include <string>
 
 Messages::ClassInfo ArmyControl::s_classInfo = {-1, 0};
 
@@ -107,12 +112,6 @@ static __forceinline ArmyInfo *&ArmyListAt(ECBase::ECDynArray<ArmyInfo *> *list,
     }
     return ECBase::ECDynArray<ArmyInfo *>::s_default;
 }
-
-#include "SmartData/Attribute.h"
-#include "SmartData/SmartObject.h"
-#include "Messages/MessageObserver.h"
-#include "Messages/MessageReceiver.h"
-#include <string>
 
 struct SaveTemplate : Gff4::Template
 {

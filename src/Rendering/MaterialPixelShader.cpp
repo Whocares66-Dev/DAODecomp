@@ -3,6 +3,8 @@
 
 #include "Graphics/MaterialPixelShader.h"
 #include "Graphics/GraphicsDriver.h"
+#include "Graphics/MaterialShader.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
 
 namespace Graphics
 {
@@ -69,9 +71,6 @@ class Driver
 };
 
 } // namespace Graphics
-
-#include "Graphics/MaterialShader.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
 
 // From src/Rendering/0x004FCCE0_Graphics_MaterialShader_MaterialShader.cpp
 
@@ -159,7 +158,7 @@ Graphics::MaterialPixelShader::MaterialPixelShader(const ECBase::ECString *name)
 }
 
 // folded in the exe with Stub::GetDword_0x34 (0x00A53690)
-Graphics::ShaderParameterSet * Graphics::MaterialPixelShader::GetDeviceShader()
+Graphics::ShaderParameterSet *Graphics::MaterialPixelShader::GetDeviceShader()
 {
     return deviceShader;
 }

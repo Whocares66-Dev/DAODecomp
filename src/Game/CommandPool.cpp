@@ -3,6 +3,7 @@
 #include "CClientExoApp.h"
 #include "CSCommandHandler.h"
 #include "Core/ListQueue.h"
+#include "ECBase/ECDynArrayOps.h"
 template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
 // ~ChunkPool<Command> reads the blocks' count through the unsigned vector's size
 // 0x0067D390 (one body for every element type).
@@ -167,4 +168,3 @@ ChunkPool<Command>::ChunkPool(unsigned int initialBlocks) : chunks(0), records(0
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

@@ -9,6 +9,9 @@
 #include <new>
 #include <stdlib.h>
 #include <string.h>
+#include <vector>
+#include <d3d9.h>
+#include "Graphics/GraphicsDriverManager.h"
 
 using Graphics::DisplayModeEntry;
 
@@ -688,9 +691,6 @@ D3DGraphicsDriverManager *D3DGraphicsDriverManager::Get()
 }
 } // namespace D3DDriver
 
-#include <vector>
-#include <d3d9.h>
-#include "Graphics/GraphicsDriverManager.h"
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 template <class T> struct StackReference
@@ -978,14 +978,6 @@ template <> void ECBase::ECDynArray<DisplayModeEntry>::Clear(bool release)
         modes.resize(0);
     }
 }
-
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "D3DAdapterInfo.h"
-#include "D3DDeviceCombo.h"
-#include "D3DDeviceInfo.h"
-#include <stdlib.h>
-#include <string.h>
-#include <vector>
 
 template <> inline __declspec(noinline) bool std::vector<D3DMULTISAMPLE_TYPE>::empty() const
 {

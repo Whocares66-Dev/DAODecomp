@@ -2,6 +2,7 @@
 #include <new>
 #include "ECBase/ECString.h"
 #include "Multithreading/ScopedLock.h"
+#include "ECBase/ECDynArrayOps.h"
 
 // FUNCTION: 0x004E79D0
 void NameEntryPool::ReleaseAllEntries()
@@ -52,7 +53,8 @@ unsigned char NameEntryPool::Grow(unsigned int n)
     unsigned int count = n;
     if (count <= 1)
         count = 1;
-    ScriptVariableNames::Entry *block = (ScriptVariableNames::Entry *)::operator new(count * sizeof(ScriptVariableNames::Entry));
+    ScriptVariableNames::Entry *block =
+        (ScriptVariableNames::Entry *)::operator new(count * sizeof(ScriptVariableNames::Entry));
     if (!block)
         return 0;
     blocks.push_back(block);
@@ -114,4 +116,3 @@ ScriptVariableNames::Entry *NameEntryPool::AllocateEntry()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

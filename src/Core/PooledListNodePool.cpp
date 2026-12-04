@@ -1,5 +1,6 @@
 #include "GUI/FloatyPool.h"
 #include "PooledListNodePool.h"
+#include "ECBase/ECDynArrayOps.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -150,4 +151,3 @@ void *PooledListNodePool::AllocateNode()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

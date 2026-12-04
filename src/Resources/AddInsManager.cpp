@@ -29,6 +29,8 @@ bool IsLogSuppressed();
 #include "CClientOptions.h"
 #include "SaveGame.h"
 #include <utility>
+#include "LocString.h"
+#include "ECBase/ECDynArrayOps.h"
 
 typedef SaveGame::AddInNames AddInPair;
 
@@ -1594,8 +1596,6 @@ int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount
     return count;
 }
 
-#include "LocString.h"
-
 // FUNCTION: 0x005F3AB0
 void AddInsManager::ToAddInRecord(AddInRecord *out_record)
 {
@@ -1687,4 +1687,3 @@ bool AddInsManager::IsComplete()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

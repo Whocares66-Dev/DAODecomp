@@ -1,6 +1,7 @@
 #include <math.h>
 #include "CClientExoApp.h"
 #include "SoundManager.h"
+#include "CCCreature.h"
 
 namespace Audio
 {
@@ -39,8 +40,6 @@ class Sub70
     virtual void vf60();
     virtual int vf64();
 };
-
-#include "CCCreature.h"
 
 namespace Audio
 {

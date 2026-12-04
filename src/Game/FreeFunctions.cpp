@@ -2,7 +2,7 @@
 #include "Graphics/IBaseObject.h"
 #include "CClientExoApp.h"
 #include "Graphics/MaterialObjectInstance.h"
-#include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
+#include "Math/VectorUA4f.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
 #include "SmartData/Attribute.h"
@@ -20,6 +20,8 @@
 #include "AnimBase.h"
 #include "AnimModelLods.h"
 #include "TintBlock.h"
+#include <xmmintrin.h>
+#include <math.h>
 
 class CCParty;
 
@@ -182,7 +184,6 @@ void Commands::End(int a)
 }
 
 // From src/Game/0x0075AD40_Ability_Ability.cpp
-#include "Ability.h"
 
 template <>
 inline __declspec(noinline) SmartData::Attribute<int>::Attribute(const int &value) throw() : InternalStorage<int>(value)
@@ -226,8 +227,6 @@ Ability::Ability()
 }
 
 // From src/Game/0x007A3090_SubActions_WithinBand.cpp
-#include <xmmintrin.h>
-#include <math.h>
 
 // FUNCTION: 0x007A3090
 unsigned char SubActions::WithinBand(const Math::Vector4f *a, const Math::Vector4f *b, float p3, float p4)

@@ -7,22 +7,8 @@
 #include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialLogicBlock.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-
-WStringMap<int> Graphics::MaterialSemantic::s_idsByName(-1);
-
-namespace Graphics
-{
-unsigned long long ParseMaterialCategories(const wchar_t *text);
-
-}
-
-// The legacy effects header carries private dependency stand-ins that conflict
-// with the consolidated Graphics class and the standard library.
 #include <intrin.h>
 #include <windows.h>
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
-#include "ECBase/ECString.h"
 #include <vector>
 #include "Math/Matrix4x4f.h"
 #include "Math/Float4.h"
@@ -39,6 +25,22 @@ unsigned long long ParseMaterialCategories(const wchar_t *text);
 #include "Renderer/FBRenderTargetResource.h"
 #include "Renderer/ShadowMaps/Partition.h"
 #include "Renderer/FrameBufferEffects.h"
+#include "GraphicsStructures/Object.h"
+#include "ECBase/ECDynArray.h"
+
+WStringMap<int> Graphics::MaterialSemantic::s_idsByName(-1);
+
+namespace Graphics
+{
+unsigned long long ParseMaterialCategories(const wchar_t *text);
+
+}
+
+// The legacy effects header carries private dependency stand-ins that conflict
+// with the consolidated Graphics class and the standard library.
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "ECBase/ECString.h"
 #undef Core
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
@@ -76,8 +78,6 @@ void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned in
 
 } // namespace SpeedTree
 
-#include "GraphicsStructures/Object.h"
-
 extern unsigned char g_depthPassColorWrite;
 
 namespace Renderer
@@ -95,8 +95,6 @@ void *__cdecl GetPreallocatedResource(int index);
 void *__cdecl GetColorCurveTextureRef();
 
 } // namespace Renderer
-
-#include "ECBase/ECDynArray.h"
 
 struct VectorStorage
 {
@@ -505,7 +503,7 @@ int Graphics::MaterialSemantic::GetId()
 }
 
 // folded in the exe with Stub::GetAddress_0x4 (0x006EF100)
-ECBase::ECString * Graphics::MaterialSemantic::GetName()
+ECBase::ECString *Graphics::MaterialSemantic::GetName()
 {
     return &name;
 }

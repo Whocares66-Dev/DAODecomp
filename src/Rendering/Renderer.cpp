@@ -45,6 +45,8 @@
 #include "Math/VectorUA4f.h"
 #include "Renderer/FrameBufferEffect.h"
 #include "Renderer/FrameBufferEffects.h"
+#include <windows.h>
+#include <Renderer/FBEffectRequest.h>
 #undef FindResource
 
 namespace SpeedTree
@@ -202,9 +204,7 @@ typedef General::SafePointer<ObjectNodeLightReference> LightReference;
 
 }
 
-#include <windows.h>
 // Keep the request header's original string layout isolated from the STL.
-#include <Renderer/FBEffectRequest.h>
 
 template <class T> static __forceinline void AddUnique(ECBase::ECDynArray<T> *entries, const T &value)
 {

@@ -37,6 +37,7 @@
 #include "CCModule.h"
 #include "CResRef.h"
 #include "TutorialControl.h"
+#include "ECBase/ECDynArrayOps.h"
 
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {
@@ -2206,4 +2207,3 @@ const unsigned int CCCreatureStats::s_abilityListFieldIds[4] = {16306, 16305, 16
 const unsigned char CCCreatureStats::s_abilityListEnabled[4] = {1, 1, 1};
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

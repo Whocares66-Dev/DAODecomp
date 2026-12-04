@@ -1,5 +1,6 @@
 #include "CharGenAssignAttributeMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo CharGenAssignAttributeMessage::s_classInfo = {-1, 0};
 unsigned int CharGenAssignAttributeMessage::GetType::s_guard;
@@ -76,8 +77,6 @@ void CharGenAssignAttributeMessage::vf24(int, int)
 void CharGenAssignAttributeMessage::vf20(int, int, int, int)
 {
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x00773BD0
 void CharGenAssignAttributeMessage::Read(void *stream)

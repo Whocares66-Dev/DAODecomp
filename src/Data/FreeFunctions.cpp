@@ -1,6 +1,7 @@
 #include <sstream>
 #include "ECBase/ECString.h"
 #include <windows.h>
+#include "SmartData/Attribute.h"
 
 // From src/Data/0x004B19E0_ParseUIntFromWString.cpp
 // FUNCTION: 0x004B19E0
@@ -48,7 +49,6 @@ void IntegerToECString(int value, ECBase::ECString *out)
     out->Assign(stream.str().c_str());
 }
 
-#include "SmartData/Attribute.h"
 class AbilityInstance;
 
 template <>

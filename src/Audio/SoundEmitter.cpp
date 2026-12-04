@@ -47,6 +47,7 @@
 #include "TintBlock.h"
 #include "AnimBase/TreeClipCache.h"
 #include <new>
+#include "CommandParameterBlock.h"
 
 extern ECBase::ECString g_emptyString;
 
@@ -124,8 +125,6 @@ static __forceinline bool HasTreeSuffix(const ECBase::ECString &name, const wcha
     ECBase::ECString suffix(extension);
     return name.EndsWithNoCase(suffix, 4);
 }
-
-#include "CommandParameterBlock.h"
 
 // FUNCTION: 0x0069F5E0
 void SoundEmitter::SetPosition(const Math::Vector4f *pos)

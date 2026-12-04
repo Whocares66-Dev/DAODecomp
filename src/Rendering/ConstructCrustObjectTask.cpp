@@ -5,7 +5,9 @@
 #include "Multithreading/Event.h"
 #include "GraphicsStructures/ConstructMergeObjectTask.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "Multithreading/Mutex.h" // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h"
+#include "GraphicsStructures/ConstructCrustObjectTask.h"
+#include "ECMemory/Pools.h"
 
 void __cdecl PushPoolId(unsigned int id);
 
@@ -23,9 +25,6 @@ struct PoolIdScope
         PopPoolId(id);
     }
 };
-
-#include "GraphicsStructures/ConstructCrustObjectTask.h"
-#include "ECMemory/Pools.h"
 
 class ScopedPoolId
 {

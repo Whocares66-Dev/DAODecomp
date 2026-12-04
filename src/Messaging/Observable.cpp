@@ -1,10 +1,12 @@
 #include "Messages/Observable.h"
 #include "Messages/Observer.h"
+#include "ECBase/ECDynArrayOps.h"
 
 template __declspec(noinline) void std::vector<Messages::Observer *>::_Tidy() throw();
 
 // FUNCTION: 0x00610000 ECBase::ECDynArray<Messages::Observer *>::ECDynArray
-template __declspec(noinline) ECBase::ECDynArray<Messages::Observer *>::ECDynArray(const ECBase::ECDynArray<Messages::Observer *> &);
+template __declspec(noinline) ECBase::ECDynArray<Messages::Observer *>::ECDynArray(
+    const ECBase::ECDynArray<Messages::Observer *> &);
 
 // FUNCTION: 0x004C4E40
 Messages::Observable::~Observable()
@@ -66,4 +68,3 @@ void Messages::Observable::AddObserver(Observer *observer)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

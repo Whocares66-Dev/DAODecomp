@@ -1,6 +1,5 @@
 #include "FacialAnimation/FacialAnimationPlayer.h"
-#include "FacialAnimation/IFaceAnimatable.h" // verified class header (tools/adopt.py)
-#include "FacialAnimation/FacialAnimationPlayer.h"
+#include "FacialAnimation/IFaceAnimatable.h"
 #include "FacialAnimation/FacialAnimationBlueprint.h"
 #include "OC3Ent/Face/FxFaceGraphNodeUserProperty.h"
 #include "OC3Ent/Face/FxActor.h"

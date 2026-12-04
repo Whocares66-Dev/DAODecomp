@@ -1,5 +1,6 @@
 #include "AttachRuneToItemMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo AttachRuneToItemMessage::s_classInfo = {-1, 0};
 unsigned int AttachRuneToItemMessage::GetType::s_guard;
@@ -76,8 +77,6 @@ void AttachRuneToItemMessage::vf24(int, int)
 void AttachRuneToItemMessage::vf20(int, int, int, int)
 {
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x007738C0
 void AttachRuneToItemMessage::Read(void *stream)

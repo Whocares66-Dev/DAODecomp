@@ -7,6 +7,7 @@
 #include <Fesl/AchievementManager.h>
 #include <Gff4/BlockRef.h>
 #include <Gff4/RootedFile.h>
+#include "ECBase/ECDynArrayOps.h"
 
 extern const unsigned int DAT_00AF0440;
 extern const int DAT_00AF0454;
@@ -167,4 +168,3 @@ bool OnlineFeatures::LoadOrCreateProfile()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

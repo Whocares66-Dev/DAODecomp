@@ -1,6 +1,10 @@
 #include "RIMTreeManager.h"
 #include "ECFileAccess/Aliases.h"
 #include "ECResMan/ResMan.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/Field.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/ImageView.h"
 
 static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {
@@ -260,11 +264,6 @@ RIMTree::~RIMTree()
     UpdateUnload();
     children.ClearAndDeleteValues();
 }
-
-#include "Gff4/StructReader.h"
-#include "Gff4/Field.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/ImageView.h"
 
 inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *out, void *valueRef)
 {

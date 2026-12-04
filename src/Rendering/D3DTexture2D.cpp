@@ -3,8 +3,9 @@
 
 #include "D3DDriver/D3DTexture2D.h"
 #include "D3DDriver/D3DStateCache.h"
-#include "Graphics/MemoryFootprintTally.h" // verified class header (tools/adopt.py)
+#include "Graphics/MemoryFootprintTally.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DTextureCubeMap.h"
 
 namespace D3DDriver
 {
@@ -17,8 +18,6 @@ void *GetScratchTexture(int width, int height, unsigned format, unsigned pool);
 void *GetScratchTexture(int w, int h, unsigned format, IDirect3DDevice9 *device);
 
 } // namespace D3DDriver
-
-#include "D3DDriver/D3DTextureCubeMap.h"
 
 typedef int(__stdcall *CreateCubeTextureFn)(IDirect3DDevice9 *self, unsigned edgeLength, unsigned levels,
                                             unsigned usage, unsigned format, unsigned pool,

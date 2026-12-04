@@ -2,6 +2,26 @@
 // (tools/tu_restore.py).
 
 #include "GraphicsStructures/TransformBuilder.h"
+#include <ctype.h>
+#include "WideStringStream.h"
+#include <stddef.h>
+#include "Gff4/StructReader.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/ValueRef.h"
+#include <string>
+#include <intrin.h>
+#include <xmmintrin.h>
+#include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
+#include "Graphics/MaterialObject.h"
+#include "GraphicsStructures/VertexElement.h"
+#include "GraphicsStructures/MorphNodeXMLBuilder.h"
+#include "GraphicsStructures/Morph.h"
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include "dao_vc8_intrin.h"
+#include "GraphicsStructures/StreamDataXMLBuilder.h"
 
 __forceinline void StoreVector(float *out, const float &x, const float &y, const float &z)
 {
@@ -12,13 +32,8 @@ __forceinline void StoreVector(float *out, const float &x, const float &y, const
     *(__m128 *)out = *(__m128 *)&v;
 }
 
-#include <ctype.h>
-#include "WideStringStream.h"
-
 // out of line in the exe (0x004D29A0)
 template __declspec(noinline) std::wistream &std::wistream::get(wchar_t &ch);
-
-#include <stddef.h>
 
 namespace
 {
@@ -38,15 +53,6 @@ typedef char StdOffset0_vec[offsetof(StdLayoutClass0, vec) == 0x80 ? 1 : -1];
 
 } // namespace
 
-#include "Gff4/StructReader.h"
-#include "Gff4/Field.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/ValueRef.h"
-#include <string>
-#include <intrin.h>
-#include <xmmintrin.h>
-
 typedef std::wstring WideString;
 
 namespace Gff4
@@ -56,9 +62,6 @@ __declspec(noinline) void *ReadStringPtrAt(void *base, int offset);
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 
 } // namespace Gff4
-
-#include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
-#include "Graphics/MaterialObject.h"
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
@@ -105,13 +108,6 @@ static __forceinline void *MakeMaterial(void *p)
 // Kept first. MorphNodeXMLBuilder::ReadNode (0x00588A60) passes VertexElement's constructor to the array-new helper,
 // and VC8 orders two of its loads by that constructor's declaration number: it has to be 24..63 modulo 64. With nothing
 // before this line it is always 32, whatever the other headers declare.
-#include "GraphicsStructures/VertexElement.h"
-#include "GraphicsStructures/MorphNodeXMLBuilder.h"
-#include "GraphicsStructures/Morph.h"
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include "dao_vc8_intrin.h"
-#include "GraphicsStructures/StreamDataXMLBuilder.h"
 
 template <> inline ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *>::~ECDynArray()
 {

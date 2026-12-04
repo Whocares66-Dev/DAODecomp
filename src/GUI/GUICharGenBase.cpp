@@ -17,6 +17,27 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "ResetMessage.h"
 #include "UpdatePaperDollFromSeededCharacterMessage.h"
+#include "GUI/GUIScene.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
+#include "Messages/Private/MessageHandler.h"
+#include "ECBase/ECString.h"
+#include <vector>
+#include <string>
+#include <list>
+#include "Messages/MessageReceiver.h"
+#include "GUI/GUICharGen.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GameModeLoading.h"
+#include "GameModeLoadingData.h"
+#include "GameModeController.h"
+#include "CCParty.h"
+#include "CCCreature.h"
+#include "SaveGame.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "SmartData/TokenManager.h"
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -80,16 +101,6 @@ namespace GUI
 
 } // namespace GUI
 
-#include "GUI/GUIScene.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/SmartObject.h"
-#include "Messages/Private/MessageHandler.h"
-#include "ECBase/ECString.h"
-#include <vector>
-#include <string>
-#include <list>
-#include "Messages/MessageReceiver.h"
-
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, AutoLevelUpMessage,
                                                         &GUI::GUICharGenBase::HandleMessage>
     Handler;
@@ -99,19 +110,6 @@ template <> inline Handler::MemberFunctionMessageHandler()
     typedef bool (GUI::GUICharGenBase::*Callback)(const ::AutoLevelUpMessage &message);
     *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGenBase::HandleMessage;
 }
-
-#include "GUI/GUICharGen.h"
-#include "GUI/GUIPaperdoll.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "GameModeLoading.h"
-#include "GameModeLoadingData.h"
-#include "GameModeController.h"
-#include "CCParty.h"
-#include "CCCreature.h"
-#include "SaveGame.h"
-#include "EclipseGame.h"
-#include "OnlineFeatures.h"
-#include "SmartData/TokenManager.h"
 
 namespace GUI
 {

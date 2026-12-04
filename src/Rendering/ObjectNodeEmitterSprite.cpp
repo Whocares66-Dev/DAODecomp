@@ -11,21 +11,26 @@
 #include "Math/Vector3f.h"
 #include "dao_x87.h"
 #include <stdlib.h>
-#include "GraphicsStructures/ObjectNodeEmitterSprite.h"
-#include "GraphicsStructures/Object.h"
 #include <d3d9.h>
 #include "GraphicsStructures/VertexElement.h"
-#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/ParticleVertexPool.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Physics/IPhysicsScene.h"
 #include "D3DDriver/D3DBatch.h"
 #include <intrin.h>
-#include "GraphicsStructures/PhysicsSpriteParticle.h"
 #include "GraphicsStructures/SplatObject.h"
 #include "GraphicsStructures/SplatObjectVertexPool.h"
-#include "Graphics/ISceneInstance.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "Physics/MaterialPrototype.h"
+#include <fvec.h>
+#include "GraphicsStructures/ParticleVertexStandard.h"
+#include "GraphicsStructures/ParticleVertexTangent.h"
+#include "Math/PointUA4f.h"
+#include "Graphics/Batch.h"
+#include "Graphics/IRenderableNode.h"
 
 // no header yet for the D3DDriver free functions (0x008699E0)
 namespace D3DDriver
@@ -1011,10 +1016,6 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::RenderPa
     }
 }
 
-#include "Graphics/MaterialSemantic.h"
-#include "Graphics/MaterialTechnique.h"
-#include "Graphics/MaterialObjectManager.h"
-
 template <> void std::vector<Graphics::MaterialPass *>::_Tidy() throw();
 
 static __forceinline Graphics::MaterialObjectInstance *CreateSpriteMaterial(Graphics::MaterialObjectManager *manager,
@@ -1079,8 +1080,6 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::Initiali
     return result;
 }
 
-#include "Physics/MaterialPrototype.h"
-
 template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::RegisterPhysics(void *physicsWorld)
 {
     if (emitterBlueprint->flags130 & 1)
@@ -1103,13 +1102,6 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Register
 
 const float g_particleSubstepSeconds = 0.0666f;
 const double g_particleSubstepDivisor = 0.0666f;
-
-#include <fvec.h>
-#include "GraphicsStructures/ParticleVertexStandard.h"
-#include "GraphicsStructures/ParticleVertexTangent.h"
-#include "Math/PointUA4f.h"
-#include "Graphics/Batch.h"
-#include "Graphics/IRenderableNode.h"
 
 namespace
 {

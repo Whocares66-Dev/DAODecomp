@@ -3,7 +3,7 @@
 
 #include "CScriptEvent.h"
 #include "CAIEvent.h"
-#include "Gff4/Template.h" // verified class header (tools/adopt.py)
+#include "Gff4/Template.h"
 #define AddSaveField(t, id, type)                                                                                      \
     ((t)->*reinterpret_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(                                  \
                static_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(&Gff4::Template::AddField)))(id,   \
@@ -11,6 +11,8 @@
 #include "Angle.h"
 #include <xmmintrin.h>
 #include <math.h>
+#include "dao_x87.h"
+#include "Math/SineFade.h"
 
 // From src/Core/0x004CB490_Math_ReciprocalNR.cpp
 
@@ -221,8 +223,6 @@ int __cdecl IsWithinTolerance(float a, float b, float tol);
 
 }
 
-#include "dao_x87.h"
-
 namespace Math
 {
 float __cdecl SineEaseLookup(float t);
@@ -251,8 +251,6 @@ static __forceinline float RsqrtEstimate(float x)
     _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
     return r;
 }
-
-#include "Math/SineFade.h"
 
 namespace Math
 {

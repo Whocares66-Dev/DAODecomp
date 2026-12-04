@@ -37,6 +37,7 @@
 #include "UploadSelectedScreenshotsMessage.h"
 #include <map>
 #include <vector>
+#include "ECBase/ECDynArrayOps.h"
 
 Messages::ClassInfo GUI::GUICommunityFeatures::s_classInfo = {-1, 0};
 
@@ -1465,4 +1466,3 @@ void GUI::GUICommunityFeatures::RegisterClass()
 // FUNCTION: 0x00621EF0 ECBase::ECDynArray<OnlineFeatures::Achievement*>::At
 template void *ECBase::ECDynArray<OnlineFeatures::Achievement *>::At(unsigned int);
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

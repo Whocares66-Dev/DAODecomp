@@ -1,14 +1,5 @@
 #include <Gff4/BlockRef.h>
 #include <ECBase/ECDynArray.h>
-template __declspec(noinline) void std::vector<unsigned int>::_Tidy() throw();
-template <> inline std::vector<unsigned int>::~vector() throw()
-{
-    _Tidy();
-}
-template <> inline ECBase::ECDynArray<unsigned int>::~ECDynArray()
-{
-}
-template __forceinline void std::vector<unsigned int>::push_back(const unsigned int &);
 #include <CCParty.h>
 #include <CClientExoApp.h>
 #include <SaveGame.h>
@@ -24,6 +15,15 @@ template __forceinline void std::vector<unsigned int>::push_back(const unsigned 
 #include <Gff4/File.h>
 #include <Gff4/TemplateView.h>
 #include <string.h>
+template __declspec(noinline) void std::vector<unsigned int>::_Tidy() throw();
+template <> inline std::vector<unsigned int>::~vector() throw()
+{
+    _Tidy();
+}
+template <> inline ECBase::ECDynArray<unsigned int>::~ECDynArray()
+{
+}
+template __forceinline void std::vector<unsigned int>::push_back(const unsigned int &);
 
 template __declspec(noinline) void std::vector<PartyMemberApproval *>::_Tidy();
 template <> inline ECBase::ECDynArray<PartyMemberApproval *>::~ECDynArray()

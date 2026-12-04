@@ -8,6 +8,7 @@
 #include "Physics/IPhysicsScene.h"
 #include "Physics/BoxShapePrototype.h"
 #include "CSpeedWind.h"
+#include "Eclipse/IGraphicsInternal.h"
 
 extern float g_treeLodDistances;
 
@@ -95,7 +96,6 @@ struct __declspec(align(16)) A16
     float v[4];
 };
 
-#include "Eclipse/IGraphicsInternal.h"
 extern "C"
 {
     __int64 __cdecl _time64(__int64 *timer);

@@ -1,4 +1,7 @@
 #include "Physics/PhysicsControllerHitReport.h"
+#include <xmmintrin.h>
+#include <NxPhysics.h>
+#include <NxController.h>
 
 class NxControllerShapeHitAction
 {
@@ -21,12 +24,9 @@ class NxControllerHitTarget
 };
 
 // From src/Physics/0x00837970_Physics_FromNxControllerShapeHit.cpp
-#include <xmmintrin.h>
 #ifndef WIN32
 #define WIN32
 #endif
-#include <NxPhysics.h>
-#include <NxController.h>
 
 struct __declspec(align(16)) MyNxVec3
 {

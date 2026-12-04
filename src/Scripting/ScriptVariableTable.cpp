@@ -860,11 +860,6 @@ void ScriptVariableTable::ReadFromGff3(CResGFF *gff, unsigned int structRef, int
     }
 }
 
-#include "ScriptVariableTable.h"
-#include "Gff4/BlockRef.h"
-#include "Gff4/FieldIds.h"
-#include <utility>
-
 extern unsigned int g_scriptVarTemplateSVI1;
 extern unsigned int g_scriptVarTemplateSVF1;
 extern unsigned int g_scriptVarTemplateSVS1;

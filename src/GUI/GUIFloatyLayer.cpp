@@ -5,6 +5,8 @@
 #include "CClientExoApp.h"
 #include "ECBase/ECDynArray.h"
 #include "dao_vc8_intrin.h"
+#include <vector>
+#include "FloatyLayer.h"
 
 Messages::ClassInfo GUI::GUIFloatyLayer::s_classInfo = {-1, 0};
 
@@ -57,9 +59,6 @@ void GUI::GUIFloatyLayer::OnShow()
 }
 
 // From src/GUI/0x0063E400_GUI_GUIFloatyLayer_GUIFloatyLayer.cpp
-#include <vector>
-#include "FloatyLayer.h"
-#include "dao_vc8_intrin.h"
 
 static __forceinline int InitializeVisibility(unsigned char &enabled, unsigned char &hidden)
 {

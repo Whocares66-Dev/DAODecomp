@@ -3,6 +3,11 @@
 #include <stdarg.h>
 #include <wchar.h>
 #include "ECPrivate/MemoryManager.h"
+#include <string.h>
+#include "ECMemory/PoolScope.h"
+#include "ECPrivate/Block.h"
+#include "Multithreading/ScopedLock.h"
+#include "ECMemory/Pools.h"
 
 namespace ECPrivate
 {
@@ -21,14 +26,6 @@ bool ECPrivate::BlockPool::SetSubPoolGranule(unsigned int size)
 }
 
 // From src/Core/0x004BA9D0_ECPrivate_Pool_Reallocate.cpp
-#include <string.h>
-
-#include "ECMemory/PoolScope.h"
-#include "ECPrivate/Block.h"
-#include "ECPrivate/MemoryManager.h"
-#include "Multithreading/ScopedLock.h"
-
-#include "ECMemory/Pools.h"
 
 namespace ECMemory
 {

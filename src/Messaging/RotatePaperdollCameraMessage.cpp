@@ -1,5 +1,6 @@
 #include "RotatePaperdollCameraMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo RotatePaperdollCameraMessage::s_classInfo = {-1, 0};
 int RotatePaperdollCameraMessage::GetType::s_guard;
@@ -46,8 +47,6 @@ void *RotatePaperdollCameraMessage::GetName()
     static ECBase::ECString s_name(L"RotatePaperdollCameraMessage");
     return &s_name;
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x00605D30
 void RotatePaperdollCameraMessage::Read(void *stream)

@@ -25,6 +25,8 @@
 #include "GUIPRCDialogResultMessage.h"
 #include "LocString.h"
 #include "ECBase/ECDynArray.h"
+#include "GUI/GUILogin.h"
+#include "IGUISystem.h"
 
 namespace Messages
 {
@@ -37,9 +39,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 }
 
 void __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url);
-
-#include "GUI/GUILogin.h"
-#include "IGUISystem.h"
 
 extern CClientExoApp *g_clientExoApp;
 

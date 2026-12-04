@@ -2,6 +2,8 @@
 #include "ECMemory/Pools.h"
 #include <new>
 #include "ScriptVariableNames.h"
+#include "ClampedUnitFloat.h"
+#include "Rect.h"
 
 // FUNCTION: 0x00413660
 void *__cdecl operator new(size_t size)
@@ -140,8 +142,6 @@ extern unsigned int g_randomState;
 // <this file> Put the declarations it needs above (classes, callees, globals),
 // then the function.
 
-#include "ClampedUnitFloat.h"
-
 // FUNCTION: 0x0069F8D0
 void ClampedUnitFloat::SetValue(float value)
 {
@@ -160,7 +160,6 @@ void ClampedUnitFloat::SetValue(float value)
 }
 
 // From src/Core/0x0070A9B0_Rect_ContainsPointWithMargin.cpp
-#include "Rect.h"
 
 // The script variable name entry registered under key in a name table (the global table when table is null),
 // or the default entry.

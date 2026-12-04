@@ -20,6 +20,7 @@
 #include "MaterialObjectRef.h"
 #include "SpeedTree/DrawFadedInstances.h"
 #include "Renderer/ShadowMaps.h"
+#include <stddef.h>
 
 // SOFBEffectStage.h and SODistanceSort.h set inline_depth(1) and auto_inline(off)
 // for other units; restore defaults here so compiler-generated deleting destructors
@@ -124,7 +125,6 @@ struct SOMaterialSortNodes
 void *GetViewState();
 } // namespace Renderer
 
-#include <stddef.h>
 namespace
 {
 typedef Renderer::SOMaterialObjectInstanceOverride StdLayoutClass0;

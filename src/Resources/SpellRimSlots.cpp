@@ -4,6 +4,10 @@
 #include "CScriptEvent.h"
 #include "FormSlot.h"
 #include "ECBase/ECString.h"
+#include "Animation/KeyedEntryList.h"
+#include "ECBase/ECDynArray.h"
+#include "WStringMap.h"
+#include "Graphics/IBaseObject.h"
 
 #undef Yield
 
@@ -90,12 +94,6 @@ void __cdecl SpellRimSlots::OnScriptEvent(void *event)
         ReleaseById(id);
     }
 }
-
-#include "Animation/KeyedEntryList.h"
-#include "ECBase/ECDynArray.h"
-#include "WStringMap.h"
-
-#include "Graphics/IBaseObject.h"
 
 extern WStringMap<int> g_rimRefCounts;
 

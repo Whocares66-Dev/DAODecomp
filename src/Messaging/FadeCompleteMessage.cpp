@@ -3,6 +3,15 @@
 
 #include "GUI/GUICustomLoading.h"
 #include "SmartData/TokenManager.h"
+#include "FadeCompleteMessage.h"
+#include "ECBase/ECString.h"
+#include "GUI/GUILightLoading.h"
+#include "GUI/GUIFadeToBlackLoading.h"
+#include "MessageRegistry.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include <string.h>
+#include "GUI/GUILoading.h"
 
 namespace
 {
@@ -15,22 +24,11 @@ __forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBas
 
 } // namespace
 
-#include "FadeCompleteMessage.h"
-#include "ECBase/ECString.h"
-
 Messages::ClassInfo FadeCompleteMessage::s_classInfo = {-1, 0};
 
 unsigned int FadeCompleteMessage::GetType::s_guard;
 
-#include "GUI/GUILightLoading.h"
-
 // From src/GUI/0x00728170_GUI_GUILightLoading_GUILightLoading.cpp
-
-#include "GUI/GUIFadeToBlackLoading.h"
-#include "MessageRegistry.h"
-#include "Messages/MessageFactoryRegistry.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
-#include <string.h>
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -55,8 +53,6 @@ template <> inline FadeHandler::MemberFunctionMessageHandler()
 } // namespace Private
 
 } // namespace Messages
-
-#include "GUI/GUILoading.h"
 
 // FUNCTION: 0x007281D0
 void GUI::GUICustomLoading::Close()

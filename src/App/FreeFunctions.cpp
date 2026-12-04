@@ -1,6 +1,24 @@
 #include <windows.h>
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 #include "Core/ListQueue.h"
+#include "ECFileAccess/Aliases.h"
+#include "ECLog.h"
+#include "NameSlot.h"
+#include "EngineServices.h"
+#include "Multithreading/Mutex.h"
+#include "BuildVersion.h"
+#include "RandomGenerator.h"
+#include "ECBase/ECDynArray.h"
+#include <algorithm>
+#include <utility>
+#include "Console/Console.h"
+#include "GraphicsStructures/Font.h"
+#include "CGameObjectArray.h"
+#include "World.h"
+#include "GraphicsDriver.h"
+#include "EclipseGame.h"
+#include "CClientExoApp.h"
+#include "SoundProjectMap.h"
 
 // FUNCTION: 0x004796B0
 bool __stdcall OpenWebPage(ECBase::ECString url)
@@ -50,14 +68,6 @@ template <> void Core::ListQueue<void *>::ExecuteAndDeleteAll()
 // From src/App/0x004C0050_EngineServices_EngineServices.cpp
 // Candidate for 0x004C0050 EngineServices::EngineServices. Check: python
 // tools/daocheck.py <this file>
-#include "ECFileAccess/Aliases.h"
-#include "ECLog.h"
-#include "NameSlot.h"
-#include "EngineServices.h"
-#include <windows.h>
-#include "Multithreading/Mutex.h" // verified class header (tools/adopt.py)
-#include "BuildVersion.h"         // verified class header (tools/adopt.py)
-#include "RandomGenerator.h"      // verified class header (tools/adopt.py)
 
 // FUNCTION: 0x004C0050
 EngineServices::EngineServices()
@@ -77,9 +87,6 @@ EngineServices::EngineServices()
 }
 
 // From src/App/0x005DF7E0_CClientOptions_VectorIndexOf.cpp
-#include "ECBase/ECDynArray.h"
-#include <algorithm>
-#include <utility>
 // FUNCTION: 0x005DF7E0
 template <> int ECBase::ECDynArray<std::pair<int, int> >::IndexOf(const std::pair<int, int> &value)
 {
@@ -92,15 +99,6 @@ template <> int ECBase::ECDynArray<std::pair<int, int> >::IndexOf(const std::pai
 // From src/App/0x00840D40_Console_Console_GetLineHeight.cpp
 // Candidate for 0x00840D40 Console::Console::GetLineHeight. Check: python
 // tools/daocheck.py <this file>
-
-#include "Console/Console.h"
-#include "GraphicsStructures/Font.h"
-#include "CGameObjectArray.h"
-#include "World.h"
-#include "GraphicsDriver.h"
-#include "EclipseGame.h"
-#include "CClientExoApp.h"
-#include "SoundProjectMap.h"
 
 // FUNCTION: 0x00840D40
 int Console::Console::GetLineHeight()

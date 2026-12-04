@@ -1,7 +1,9 @@
 #include "Graphics/GraphicsDriver.h"
 #include "IGUISystem.h"
 #include "Eclipse/UpdateAndRenderLoadingGUITask.h"
-#include "GRenderer.h" // verified class header (tools/adopt.py)
+#include "GRenderer.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "CClientExoApp.h"
 #ifdef Yield
 #undef Yield
 #endif
@@ -16,10 +18,7 @@ namespace Multithreading
 void __cdecl Sleep(unsigned int ms);
 }
 
-#include "Eclipse/IGraphicsInternal.h"
 #undef Yield
-
-#include "CClientExoApp.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

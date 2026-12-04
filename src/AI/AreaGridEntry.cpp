@@ -8,6 +8,12 @@
 #include <stdlib.h>
 #include "Pathfinding/Grid.h"
 #include "Pathfinding/MapAbstraction.h"
+#include "Pathfinding/AreaGridMap.h"
+#include "Gff4/Field.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
+#include <float.h>
 
 using namespace Pathfinding;
 
@@ -39,13 +45,6 @@ template <class T> unsigned int ECBase::ECDynArray<T>::GetCount()
 {
     return this->size();
 }
-
-#include "Pathfinding/AreaGridMap.h"
-#include "Gff4/Field.h"
-#include "Gff4/FieldIds.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
-#include <float.h>
 
 extern const double DAT_00AE7FF0;
 

@@ -1,15 +1,8 @@
-// The token text slot uses a four-byte VC8 member-function pointer.
-namespace SmartData
-{
-class __single_inheritance IAttribute;
-}
-
 #include "ClientScriptCommand.h"
 #include <string>
 #include <vector>
 #include "CVirtualMachine.h"
 #include <windows.h>
-extern "C" unsigned long __stdcall GetTickCount();
 #include "ECBase/ECString.h"
 #include "Animation/AnimationManager.h"
 #include <stdlib.h>
@@ -85,6 +78,13 @@ extern "C" unsigned long __stdcall GetTickCount();
 #include "MessageRegistry.h"
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
+// The token text slot uses a four-byte VC8 member-function pointer.
+namespace SmartData
+{
+class __single_inheritance IAttribute;
+}
+
+extern "C" unsigned long __stdcall GetTickCount();
 
 namespace ScriptType = Scripting::ScriptType;
 namespace VMError = Scripting::VMError;

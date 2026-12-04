@@ -33,6 +33,129 @@ template <> std::vector<Graphics::MaterialTextureDeclaration>::~vector();
 #include "Math/VectorUA4f.h"
 #include <algorithm>
 #include <math.h>
+#include <xmmintrin.h>
+#include "GraphicsStructures/LeafLod.h"
+#include "GraphicsStructures/VertexElement.h"
+#include "SmartData/Attribute.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "Graphics/MaterialPass.h"
+#include "Graphics/MaterialTechnique.h"
+#include <string.h>
+#include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include <d3d9.h>
+#include "CSpeedWind.h"
+#include "Resources.h"
+#include <windows.h>
+#include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"
+#include "GraphicsStructures/SpeedTreeModel/LodMeshArray.h"
+#include "Renderer/RenderContext.h"
+#include "Physics/PhysicsObject.h"
+#include "Physics/ShapePrototype.h"
+#include "Physics/SphereShapePrototype.h"
+#include "Physics/CapsuleShapePrototype.h"
+#include "Physics/RigidBodyPrototype.h"
+#include "Physics/IPhysicsScene.h"
+#include "Physics/BoxShapePrototype.h"
+#include "Stub.h"
+#include "dao_vc8_intrin.h"
+#include "Graphics/Batch.h"
+#include "Renderer/ObjectNodeLightReference.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
+#include "GraphicsStructures/ObjectNodeLightProbe.h"
+#include "Graphics/ISceneInstance.h"
+#include "Renderer/LightManagerDefault.h"
+#include "Renderer/LightSlot.h"
+#include "Renderer/VertexStreamList.h"
+#include "String/String.h"
+#include "GraphicsStructures/BillboardVertex.h"
+#include <new>
+#include "GraphicsStructures/SpeedTreeWorld.h"
+#include "Math/Vector4f.h"
+#include "GraphicsStructures/SpeedTreeWorld/WindProxy.h"
+#include "Quaternion.h"
+#include "Math/Vector3f.h"
+#include <sstream>
+#include "GraphicsStructures/Mesh.h"
+#include "Renderer/ISubmissionOperation.h"
+#include "Renderer/SOSemanticOverride.h"
+#include "Renderer/SOMaterialSort.h"
+#include "Renderer/SOSMStartPartition.h"
+#include "Renderer/SOSMStopPartition.h"
+#include "Renderer/SOSMRenderFadedSpeedTrees.h"
+#include "Renderer/SOSMBlurPartition.h"
+#include "Renderer/SOSMBindBackbuffer.h"
+#include "Renderer/SOSMResetInvisibles.h"
+#include "Renderer/SOMaterialObjectInstanceOverride.h"
+#include "Renderer/SOFBEffectEventTrigger.h"
+#include "Renderer/SOFBEffectStage.h"
+#include "Renderer/SODistanceSort.h"
+#include "Graphics/IRenderableNode.h"
+#include "MaterialObjectRef.h"
+#include "SpeedTree/DrawFadedInstances.h"
+#include <stddef.h>
+#include "GraphicsStructures/ObjectNode.h"
+#include "Renderer/EclipseUmbraScene.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "GraphicsStructures/ObjectNodeCloth.h"
+#include "Graphics/MaterialObject.h"
+#include "Graphics/Material.h"
+#include "Graphics/MaterialArtParameter.h"
+#include "Graphics/MaterialArtTexture.h"
+#include "ECBase/ECDynArray.h"
+#include <intrin.h>
+#include <NxPhysics.h>
+#include "Achievement.h"
+#include "AnimationEvent.h"
+#include "AddInItem.h"
+#include "AddInRecord.h"
+#include "CCModule.h"
+#include "ConversationRecord.h"
+#include "CreatureProperty.h"
+#include "CSAreaList.h"
+#include "DADM/PacketBuffer.h"
+#include "GameModePartyPicker.h"
+#include "GameModeRequest.h"
+#include "EC/Cutscene/Actor.h"
+#include "GraphicsStructures/AgeMapKey.h"
+#include "Graphics/MaterialShader.h"
+#include "GraphicsStructures/ModelExport.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GUI/GUIScreenshotInfo.h"
+#include "GUI/HeadPreset.h"
+#include "HttpManager.h"
+#include "LockerDownloadRequest.h"
+#include "MapLocationConnection.h"
+#include "MapTrailPoint.h"
+#include "Math/CollisionOutputParameter.h"
+#include "Multithreading/SynchSafePointer.h"
+#include "Graphics/MaterialState.h"
+#include "GraphicsStructures/Morph.h"
+#include "Multithreading/TaskQueue.h"
+#include "Offer.h"
+#include "Online/DatedRecord.h"
+#include "CameraControllerExplore.h"
+#include "PartyMemberRecord.h"
+#include "TintBlock.h"
+#include "PRCDownloadingContent.h"
+#include "PrereqItem.h"
+#include "RIMTreeManager.h"
+#include "ScriptVariableTable.h"
+#include "TlkString.h"
+#include "VfxManager.h"
+#include "Animation/BlendNode.h"
+#include "Animation/ClipContribution.h"
+#include "GraphicsStructures/ExportValue.h"
+#include "Multithreading/Thread.h"
+#include "Renderer/FrameBufferFilter.h"
+#include <utility>
 
 ECSpeedTreeAllocator g_speedTreeAllocator;
 
@@ -52,26 +175,11 @@ unsigned short *__cdecl FloatsToHalfFloats(unsigned short *dest, const float *so
 
 }
 
-#include <xmmintrin.h>
-
 namespace SpeedTree
 {
 Math::VectorUA4f CameraAngles(0.0f, 0.0f, 0.0f, 1.0f); // 0x00C31708
 
 }
-
-#include "GraphicsStructures/LeafLod.h"
-#include "GraphicsStructures/VertexElement.h"
-#include "SmartData/Attribute.h"
-#include "Graphics/MaterialSemantic.h" // verified class header (tools/adopt.py)
-#include "Graphics/MaterialObjectInstance.h"
-#include "Graphics/MaterialObjectManager.h"
-#include "Graphics/MaterialPass.h"
-#include "Graphics/MaterialTechnique.h"
-#include <string.h>
-#include "Graphics/GraphicsDriver.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include <d3d9.h>
 
 namespace Math
 {
@@ -125,13 +233,6 @@ void GraphicsStructures::SpeedTreeModel::ScaleExtent(float *colors, float scale)
 
 } // namespace GraphicsStructures
 
-#include "CSpeedWind.h"
-#include "Resources.h"
-#include <windows.h>
-#include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"
-#include "GraphicsStructures/SpeedTreeModel/LodMeshArray.h"
-#include "Renderer/RenderContext.h"
-
 extern const unsigned int DAT_00AF046C;
 
 bool g_inUmbraDepthPass;
@@ -156,14 +257,6 @@ __declspec(noinline) inline void GraphicsStructures::SpeedTreeInstance::GetKindL
         return;
     }
 }
-
-#include "Physics/PhysicsObject.h"
-#include "Physics/ShapePrototype.h"
-#include "Physics/SphereShapePrototype.h"
-#include "Physics/CapsuleShapePrototype.h"
-#include "Physics/RigidBodyPrototype.h"
-#include "Physics/IPhysicsScene.h"
-#include "Physics/BoxShapePrototype.h"
 
 extern float g_treeLodDistances;
 
@@ -247,8 +340,6 @@ extern "C"
     int __cdecl rand();
 }
 
-#include "Stub.h"
-
 float g_treeLodDistances = 15.0f;
 
 float g_treeLodDistance1 = 20.0f;
@@ -258,20 +349,6 @@ float g_treeLodDistance2 = 35.0f;
 float g_treeLodDistance3 = 120.0f;
 
 unsigned int GraphicsStructures::SpeedTreeInstance::s_windCounter;
-
-#include "dao_vc8_intrin.h"
-#include "Graphics/Batch.h"
-#include "Renderer/ObjectNodeLightReference.h"
-#include "GraphicsStructures/SpeedTreeForest.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
-#include "D3DDriver/D3DIndexStreamDriver.h"
-#include "GraphicsStructures/ObjectNodeLightProbe.h"
-#include "Graphics/ISceneInstance.h"
-#include "Renderer/LightManagerDefault.h"
-#include "Renderer/LightSlot.h"
-#include "Renderer/VertexStreamList.h"
-#include "String/String.h"
-#include "GraphicsStructures/BillboardVertex.h"
 
 // The forest destructor inlines the array destructor and calls vector::_Tidy.
 template __declspec(noinline) __declspec(nothrow) void std::vector<
@@ -340,10 +417,6 @@ __declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardL
     v[0x10C / 4] = billboardFade;
 }
 
-#include <new>
-#include "GraphicsStructures/SpeedTreeWorld.h"
-#include "Math/Vector4f.h"
-
 // Storage stays with the caller if construction throws. VC8 otherwise emits
 // an unwind handler for the standard placement delete.
 
@@ -362,10 +435,6 @@ __forceinline void *operator new(size_t, void *storage, InPlace) throw()
 }
 
 extern float g_debugSpeedTreeWorldTime;
-
-#include "GraphicsStructures/SpeedTreeWorld/WindProxy.h"
-#include "Quaternion.h"
-#include "Math/Vector3f.h"
 
 static __forceinline float TwiceDiffTimes(float a, float b, float c)
 {
@@ -404,10 +473,6 @@ static __forceinline void BlendRotations(Quaternion *out, const Quaternion *a, c
     const double bW = toWeight * b->w;
     out->w = bW + fromWeight * aW;
 }
-
-#include <sstream>
-#include <vector>
-#include "GraphicsStructures/Mesh.h"
 
 extern ECBase::ECString g_emptyString;
 
@@ -467,23 +532,6 @@ inline __declspec(noinline) Math::Sphere &Math::Sphere::operator=(const Sphere &
     }
     return *this;
 }
-
-#include "Renderer/ISubmissionOperation.h"
-#include "Renderer/SOSemanticOverride.h"
-#include "Renderer/SOMaterialSort.h"
-#include "Renderer/SOSMStartPartition.h"
-#include "Renderer/SOSMStopPartition.h"
-#include "Renderer/SOSMRenderFadedSpeedTrees.h"
-#include "Renderer/SOSMBlurPartition.h"
-#include "Renderer/SOSMBindBackbuffer.h"
-#include "Renderer/SOSMResetInvisibles.h"
-#include "Renderer/SOMaterialObjectInstanceOverride.h"
-#include "Renderer/SOFBEffectEventTrigger.h"
-#include "Renderer/SOFBEffectStage.h"
-#include "Renderer/SODistanceSort.h"
-#include "Graphics/IRenderableNode.h"
-#include "MaterialObjectRef.h"
-#include "SpeedTree/DrawFadedInstances.h"
 
 class EffectName : public ECBase::ECString
 {
@@ -597,8 +645,6 @@ void *GetViewState();
 
 } // namespace Renderer
 
-#include <stddef.h>
-
 namespace
 {
 typedef Renderer::SOMaterialObjectInstanceOverride StdLayoutClass0;
@@ -609,19 +655,7 @@ typedef char StdOffset0_enabled[offsetof(StdLayoutClass0, enabled) == 0x10 ? 1 :
 
 } // namespace
 
-#include "GraphicsStructures/ObjectNode.h"
-#include "Renderer/EclipseUmbraScene.h"
-#include "GraphicsStructures/ObjectNodeMesh.h"
-#include "GraphicsStructures/ObjectNodeCloth.h"
-#include "Graphics/MaterialObject.h"
-#include "Graphics/Material.h"
-#include "Graphics/MaterialArtParameter.h"
-#include "Graphics/MaterialArtTexture.h"
-#include "ECBase/ECDynArray.h"
-
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
-
-#include <intrin.h>
 
 __declspec(noinline) bool GraphicsStructures::SpeedTreeInstance::IsVisible()
 {
@@ -644,56 +678,6 @@ using GraphicsStructures::SpeedTreeInstance;
 
 using GraphicsStructures::SpeedTreeModel;
 
-#include <NxPhysics.h>
-#include "Achievement.h"
-#include "AnimationEvent.h"
-#include "AddInItem.h"
-#include "AddInRecord.h"
-#include "CCModule.h"
-#include "ConversationRecord.h"
-#include "CreatureProperty.h"
-#include "CSAreaList.h"
-#include "DADM/PacketBuffer.h"
-#include "GameModePartyPicker.h"
-#include "GameModeRequest.h"
-#include "EC/Cutscene/Actor.h"
-#include "GraphicsStructures/AgeMapKey.h"
-#include "Graphics/MaterialShader.h"
-#include <vector>
-#include "Graphics/MaterialTextureDeclaration.h"
-#include "GraphicsStructures/ModelExport.h"
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
-#include "GUI/GUIPaperdoll.h"
-#include "GUI/GUIScreenshotInfo.h"
-#include "GUI/HeadPreset.h"
-#include "HttpManager.h"
-#include "LockerDownloadRequest.h"
-#include "MapLocationConnection.h"
-#include "MapTrailPoint.h"
-#include "Math/CollisionOutputParameter.h"
-#include "Multithreading/SynchSafePointer.h"
-#include "Graphics/MaterialState.h"
-#include "GraphicsStructures/Morph.h"
-#include "Multithreading/TaskQueue.h"
-#include "Offer.h"
-#include "Online/DatedRecord.h"
-#include "CameraControllerExplore.h"
-#include "PartyMemberRecord.h"
-#include "TintBlock.h"
-#include "PRCDownloadingContent.h"
-#include "PrereqItem.h"
-#include "RIMTreeManager.h"
-#include "ScriptVariableTable.h"
-#include "TlkString.h"
-#include "VfxManager.h"
-#include "Animation/BlendNode.h"
-#include "Animation/ClipContribution.h"
-#include "GraphicsStructures/ExportValue.h"
-#include "Multithreading/Thread.h"
-#include "Renderer/FrameBufferFilter.h"
-#include <utility>
 using namespace Math;
 
 class AchievementRecord;

@@ -2,13 +2,12 @@
 #include "AnimModelLods.h"
 #include "Graphics/IBaseObject.h"
 #include "Multithreading/ThreadManager.h"
+#include "Animation/KeyedEntryList.h"
 
 namespace Multithreading
 {
 unsigned int GetCurrentThreadId();
 }
-
-#include "Animation/KeyedEntryList.h"
 
 extern unsigned int __security_cookie;
 

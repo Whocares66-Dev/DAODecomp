@@ -8,6 +8,19 @@
 #include "Renderer/NodePositionDistanceLess.h"
 #include "Math/Vector4f.h"
 #include <algorithm>
+#include "CCArea.h"
+#include "CCObject.h"
+#include "CClientExoApp.h"
+#include "CGameObjectArray.h"
+#include <stdlib.h>
+#include "World.h"
+#include <math.h>
+#include <xmmintrin.h>
+#include "ECBase/ECDynArray.h"
+#include "Math/CollisionOutputParameter.h"
+#include "Math/Vector3.h"
+#include "Physics/IPhysicsScene.h"
+#include "Math/Sphere.h"
 
 template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
 {
@@ -61,12 +74,6 @@ void Renderer::EclipseUmbraCommander::FlushQueries()
     v1.Clear(false);
     v3.Clear(false);
 }
-
-#include "CCArea.h"
-#include "CCObject.h"
-#include "CClientExoApp.h"
-#include "CGameObjectArray.h"
-#include <stdlib.h>
 
 extern const bool DAT_00B59409;
 
@@ -147,14 +154,6 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(Vector3 *po
     }
     return result;
 }
-
-#include "World.h"
-#include <math.h>
-#include <xmmintrin.h>
-#include "ECBase/ECDynArray.h"
-#include "Math/CollisionOutputParameter.h"
-#include "Math/Vector3.h"
-#include "Physics/IPhysicsScene.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -258,8 +257,6 @@ bool World::OverlapSphereNearest(HitResult *outPos, const void *center, float ra
     }
     return false;
 }
-
-#include "Math/Sphere.h"
 
 // From src/World/0x00686F70_CCArea_SpatialQuerySphere.cpp
 // FUNCTION: 0x00686F70

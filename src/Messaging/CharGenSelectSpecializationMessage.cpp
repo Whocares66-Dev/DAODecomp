@@ -1,5 +1,6 @@
 #include "CharGenSelectSpecializationMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo CharGenSelectSpecializationMessage::s_classInfo = {-1, 0};
 unsigned int CharGenSelectSpecializationMessage::GetType::s_guard;
@@ -81,8 +82,6 @@ void CharGenSelectSpecializationMessage::vf24(int, int)
 void CharGenSelectSpecializationMessage::vf20(int, int, int, int)
 {
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x007FC120
 void CharGenSelectSpecializationMessage::Read(void *stream)

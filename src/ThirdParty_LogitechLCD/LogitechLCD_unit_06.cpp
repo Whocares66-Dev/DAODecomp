@@ -7,8 +7,6 @@ SIZE &CLCDText::GetVExtent()
     return m_sizeVExtent;
 }
 
-#include "CLCDText.h"
-
 // From src/ThirdParty_LogitechLCD/0x0089AFC0_CLCDText_GetHExtent.cpp
 // FUNCTION: 0x0089AFC0
 SIZE &CLCDText::GetHExtent()

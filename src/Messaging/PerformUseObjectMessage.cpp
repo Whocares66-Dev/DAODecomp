@@ -1,5 +1,6 @@
 #include "PerformUseObjectMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo PerformUseObjectMessage::s_classInfo = {-1, 0};
 unsigned int PerformUseObjectMessage::GetType::s_guard;
@@ -84,8 +85,6 @@ void PerformUseObjectMessage::vf24(int, int)
 void PerformUseObjectMessage::vf20(int, int, int, int)
 {
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x00773BD0
 void PerformUseObjectMessage::Read(void *stream)

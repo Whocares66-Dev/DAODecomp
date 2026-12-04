@@ -14,6 +14,7 @@ void __cdecl operator delete(void *) throw();
 
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
+#include "Physics/ConvexShapePrototype.h"
 
 __forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
 {
@@ -22,8 +23,6 @@ __forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
     d->row[2] = s->row[2];
     d->row[3] = s->row[3];
 }
-
-#include "Physics/ConvexShapePrototype.h"
 
 namespace Physics
 {

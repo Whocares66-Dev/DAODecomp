@@ -6,6 +6,17 @@
 #include "XMLParser2/XMLBuilderBase.h"
 #include "GraphicsStructures/Font.h"
 #include "WideStringStream.h"
+#include "IRoomLayout.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Math/VectorUA4f.h"
+#include <vector>
+#include <string>
+#include "GraphicsStructures/ObjectNode.h"
+#include "Physics/PhysicsObject.h"
+#include "Quaternion.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+#include "GraphicsStructures/Morph.h"
 
 namespace std
 {
@@ -28,18 +39,6 @@ struct ParserFactory
     virtual void *Slot1();
     virtual void *Create();
 };
-
-#include "IRoomLayout.h"
-#include "Graphics/GraphicsDriver.h"
-#include "Math/VectorUA4f.h"
-#include <vector>
-#include <string>
-#include "GraphicsStructures/ObjectNode.h"
-#include "Physics/PhysicsObject.h"
-#include "Quaternion.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
-#include "GraphicsStructures/Morph.h"
 
 class OwnerSub
 {

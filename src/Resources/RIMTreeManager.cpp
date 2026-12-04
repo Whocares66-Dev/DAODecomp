@@ -2,12 +2,12 @@
 #include "Gff4/StructReader.h"
 
 #include "ECResMan/ResMan.h"
+#include <stddef.h>
 
 namespace ECMemory
 {
 }
 
-#include <stddef.h>
 namespace
 {
 typedef RIMTreeManager StdLayoutClass0;

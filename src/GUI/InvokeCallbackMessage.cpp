@@ -3,6 +3,7 @@
 
 #include "GUI/ForceInventoryRefreshMessage.h"
 #include "ECBase/ECString.h"
+#include "GUI/InvokeCallbackMessage.h"
 
 namespace Messages
 {
@@ -14,8 +15,6 @@ struct ClassInfoStub
 {
     void *parent;
 };
-
-#include "GUI/InvokeCallbackMessage.h"
 
 class Archive
 {
@@ -120,20 +119,25 @@ GUI::InvokeCallbackMessage::~InvokeCallbackMessage()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GUI::InvokeCallbackMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void GUI::InvokeCallbackMessage::vf0C()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GUI::InvokeCallbackMessage::vf1C(int,int)
-{}
+void GUI::InvokeCallbackMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GUI::InvokeCallbackMessage::vf24(int,int)
-{}
+void GUI::InvokeCallbackMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void GUI::InvokeCallbackMessage::vf20(int,int,int,int)
-{}
+void GUI::InvokeCallbackMessage::vf20(int, int, int, int)
+{
+}

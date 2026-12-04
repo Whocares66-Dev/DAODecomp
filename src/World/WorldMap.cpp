@@ -12,7 +12,6 @@
 #include "WorldMapPreTransitionMessage.h"
 #include "WorldMapSwapMapsMessage.h"
 #include "MapLocation.h"
-#include "MapObject.h"
 #include "CClientExoApp.h"
 #include "GameModeController.h"
 #include "SetFullScreenGUIMessage.h"

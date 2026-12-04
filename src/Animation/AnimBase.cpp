@@ -50,6 +50,7 @@
 #include "TintBlock.h"
 #include "AnimBase/TreeClipCache.h"
 #include <new>
+#include "Vec4Vector.h"
 
 extern ECBase::ECString g_emptyString;
 
@@ -132,8 +133,6 @@ static __forceinline bool HasTreeSuffix(const ECBase::ECString &name, const wcha
     ECBase::ECString suffix(extension);
     return name.EndsWithNoCase(suffix, 4);
 }
-
-#include "Vec4Vector.h"
 
 namespace std
 {

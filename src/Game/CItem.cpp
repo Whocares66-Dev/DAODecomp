@@ -2,7 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "CItem.h"
-#include "CRules.h" // verified class header (tools/adopt.py)
+#include "CRules.h"
+#include "ECBase/ECString.h"
 
 extern CRules *g_rules;
 
@@ -26,8 +27,6 @@ namespace Items
 bool __cdecl GetVariationNames(unsigned short baseItem, unsigned char variation, void *modelName, void *iconName);
 
 }
-
-#include "ECBase/ECString.h"
 
 // From src/Game/0x00A66270_CItem_CItem.cpp
 // FUNCTION: 0x00A66270

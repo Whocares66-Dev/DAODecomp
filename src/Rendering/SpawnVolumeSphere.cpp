@@ -7,6 +7,9 @@
 #include <xmmintrin.h>
 #include "Math/Vector3f.h"
 #include "Quaternion.h"
+#include "GraphicsStructures/SpawnVolumeCylinder.h"
+#include <new>
+#include "GraphicsStructures/SpawnVolumeBox.h"
 
 extern unsigned g_randomState;
 
@@ -15,9 +18,6 @@ __forceinline float RandomUnitFloat()
     g_randomState = g_randomState * 0x343fd + 0x269ec3;
     return (float)((float)(int)((g_randomState >> 16) & 0x7fff) * 3.0518509447574615e-05);
 }
-
-#include "GraphicsStructures/SpawnVolumeCylinder.h"
-#include <new>
 
 namespace
 {
@@ -33,8 +33,6 @@ static __forceinline void Cross(Vector3 &result, float leftZ, float leftY, float
     result.y = leftZ * right.x - leftX * right.z;
     result.z = leftX * right.y - leftY * right.x;
 }
-
-#include "GraphicsStructures/SpawnVolumeBox.h"
 
 static __forceinline int RandInt()
 {

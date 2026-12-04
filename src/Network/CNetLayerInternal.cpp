@@ -4,6 +4,7 @@
 #include "ECBase/ECString.h"
 #include "Multithreading/ThreadManager.h"
 #include "CNetLayerInternal.h"
+#include <stddef.h>
 
 struct EndpointRecord
 {
@@ -57,7 +58,6 @@ namespace Network
 void FormatLastWinSockError();
 }
 
-#include <stddef.h>
 namespace
 {
 typedef CNetLayerInternal StdLayoutClass0;

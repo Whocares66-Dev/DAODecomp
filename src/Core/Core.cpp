@@ -11,6 +11,7 @@
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "TexManager/TexturePool.h"
+#include "Core/PointerArray.h"
 
 typedef Multithreading::SynchSafePointer<GraphicsStructures::Morph> MorphPointer;
 typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintPointer;
@@ -87,8 +88,6 @@ template void ECBase::ECDynArray<TexManager::PoolEntry>::VectorEraseAt(unsigned 
 // Candidate for 0x00A56370 Core::PointerArray::Free. Check: python
 // tools/daocheck.py <this file> Put the declarations it needs above (classes,
 // callees, globals), then the function.
-
-#include "Core/PointerArray.h"
 
 class PointerArrayHolder
 {

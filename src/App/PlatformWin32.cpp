@@ -16,6 +16,12 @@
 #include "Physics/PhysicsManager.h"
 #include "Renderer/EclipseUmbraScene.h"
 #include "dao_vc8_intrin.h"
+#include "Console/Console.h"
+#include "InputModes.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "CommitOptionsMessage.h"
+#include "MessageRegistry.h"
 
 extern CClientOptions *g_ClientOptions;
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -724,13 +730,6 @@ void __cdecl DestroyGraphics()
 }
 
 } // namespace Eclipse
-
-#include "Console/Console.h"
-#include "InputModes.h"
-#include "EclipseGame.h"
-#include "OnlineFeatures.h"
-#include "CommitOptionsMessage.h"
-#include "MessageRegistry.h"
 
 using ECInput::RawInputWin32;
 typedef Input::DeviceStates DeviceStates;

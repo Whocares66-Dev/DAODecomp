@@ -2,6 +2,21 @@
 // (tools/tu_restore.py).
 
 #include "GraphicsStructures/TransformBuilder.h"
+#include <ctype.h>
+#include "WideStringStream.h"
+#include <stddef.h>
+#include "GraphicsStructures/VertexElement.h"
+#include "GraphicsStructures/MorphNodeXMLBuilder.h"
+#include "GraphicsStructures/Morph.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/StructReader.h"
+#include "Graphics/MaterialObject.h"
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include "dao_vc8_intrin.h"
+#include "GraphicsStructures/StreamDataXMLBuilder.h"
 
 __forceinline void StoreVector(float *out, const float &x, const float &y, const float &z)
 {
@@ -11,11 +26,6 @@ __forceinline void StoreVector(float *out, const float &x, const float &y, const
     v.z = z;
     *(__m128 *)out = *(__m128 *)&v;
 }
-
-#include <ctype.h>
-#include "WideStringStream.h"
-
-#include <stddef.h>
 
 namespace
 {
@@ -54,18 +64,6 @@ GraphicsStructures::TransformBuilder::~TransformBuilder()
 // Kept first. MorphNodeXMLBuilder::ReadNode (0x00588A60) passes VertexElement's constructor to the array-new helper,
 // and VC8 orders two of its loads by that constructor's declaration number: it has to be 24..63 modulo 64. With nothing
 // before this line it is always 32, whatever the other headers declare.
-#include "GraphicsStructures/VertexElement.h"
-#include "GraphicsStructures/MorphNodeXMLBuilder.h"
-#include "GraphicsStructures/Morph.h"
-#include "Gff4/Field.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/StructReader.h"
-#include "Graphics/MaterialObject.h"
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include "dao_vc8_intrin.h"
-#include "GraphicsStructures/StreamDataXMLBuilder.h"
 
 template <> inline ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *>::~ECDynArray()
 {

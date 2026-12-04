@@ -4,7 +4,8 @@
 #include "Math/Sphere.h"
 #include "Math/Matrix4x4f.h"
 #include "GraphicsStructures/Object.h"
-#include "Graphics/IRenderable.h" // verified class header (tools/adopt.py)
+#include "Graphics/IRenderable.h"
+#include <stddef.h>
 
 // not <new>'s placement operator (throw()): the original's construction is
 // under exception handling
@@ -59,7 +60,6 @@ extern Renderer::IUmbraRenderer *g_pUmbraRenderer;
 
 extern "C" size_t mbstowcs(wchar_t *dst, const char *src, size_t n);
 
-#include <stddef.h>
 namespace
 {
 typedef Renderer::IPartitionUmbraCommander StdLayoutClass0;

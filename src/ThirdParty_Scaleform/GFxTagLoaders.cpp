@@ -36,7 +36,6 @@ void GSTDCALL GFx_FrameLabelLoader(GFxLoadProcess *load, const GFxTagInfo &)
     GFREE(label);
 }
 
-#include "gfx/GFxImageResource.h"
 // From src/ThirdParty_Scaleform/0x00910350_GFx_CreateImageFileResource.cpp
 // FUNCTION: 0x00910350
 static GFxResourceHandle GFx_CreateImageFileResource(GFxLoadProcess *p, GFxResourceId rid, const char *pimageFileName,

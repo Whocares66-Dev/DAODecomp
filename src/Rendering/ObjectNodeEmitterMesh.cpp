@@ -1,5 +1,31 @@
 #include "GraphicsStructures/ObjectNodeEmitterMesh.h"
 #include "GraphicsStructures/MeshParticle.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+#include "Renderer/ISubmissionOperation.h"
+#include "GraphicsStructures/EmitterParameters.h"
+#include "Renderer/RenderContext.h"
+#include "Math/VectorUA4f.h"
+#include "Quaternion.h"
+#include "GraphicsStructures/ObjectBlueprint.h"
+#include "dao_x87.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Animation/AnimationManager.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/ICamera.h"
+#include "Physics/PhysicsActor.h"
+#include "Math/Vector3f.h"
+#include "GraphicsStructures/SplatObject.h"
+#include <stdlib.h>
+#include <string.h>
+#include <intrin.h>
+#include "Graphics/MaterialObject.h"
+#include "Graphics/Material.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialPass.h"
+#include "Graphics/MaterialArtParameter.h"
+#include "Graphics/MaterialArtTexture.h"
 
 // FUNCTION: 0x005832B0
 template <>
@@ -41,9 +67,6 @@ GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Obj
 {
 }
 
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
-#include "Renderer/ISubmissionOperation.h"
 namespace Renderer
 {
 void *__cdecl CreateAffinityDirective(int type, void *arg);
@@ -65,12 +88,6 @@ template <> bool GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::M
     batch.AddAll(model->GetRenderableNodes());
     return true;
 }
-
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/EmitterParameters.h"
-#include "Renderer/RenderContext.h"
-#include "Math/VectorUA4f.h"
-#include "Quaternion.h"
 
 // Draws every particle: the model is placed at the particle and submitted to the queue.
 // FUNCTION: 0x00583640
@@ -245,19 +262,6 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
     }
 }
 
-#include "GraphicsStructures/ObjectBlueprint.h"
-#include "dao_x87.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Animation/AnimationManager.h"
-#include "Graphics/ISceneInstance.h"
-#include "Graphics/ICamera.h"
-#include "Physics/PhysicsActor.h"
-#include "Math/Vector3f.h"
-#include "GraphicsStructures/SplatObject.h"
-#include <stdlib.h>
-#include <string.h>
-#include <intrin.h>
-
 namespace Physics
 {
 float __cdecl GetShapeVolume(NxShape *shape);
@@ -426,14 +430,6 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
         }
     }
 }
-
-#include "Graphics/MaterialObject.h"
-#include "Graphics/Material.h"
-#include "Graphics/MaterialSemantic.h"
-#include "Graphics/MaterialTechnique.h"
-#include "Graphics/MaterialPass.h"
-#include "Graphics/MaterialArtParameter.h"
-#include "Graphics/MaterialArtTexture.h"
 
 // Overrides with the same code as a sibling class's (the linker folded each pair).
 namespace GraphicsStructures

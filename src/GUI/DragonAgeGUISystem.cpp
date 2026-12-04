@@ -145,6 +145,7 @@
 #include "GUI/GUITooltips.h"
 #include "GUI/GUITournamentScoreboard.h"
 #include "GUI/GUIWorldMap.h"
+#include "PopupData.h"
 
 Messages::ClassInfo GUI::DragonAgeGUISystem::s_classInfo = {-1, 0};
 
@@ -3435,8 +3436,6 @@ void GUI::DragonAgeGUISystem::RegisterClass()
         DragonAgeGUISystem::RegisterMessageHandlers();
     }
 }
-
-#include "PopupData.h"
 
 static __forceinline void SendSceneTutorial(int eventType)
 {

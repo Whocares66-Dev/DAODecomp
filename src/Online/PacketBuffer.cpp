@@ -1,6 +1,7 @@
 #include "DADM/PacketBuffer.h"
 #include "ECBase/ECString.h"
 #include <new>
+#include <stddef.h>
 
 namespace ECMemory
 {
@@ -10,7 +11,6 @@ extern "C" void *__cdecl memcpy(void *dst, const void *src, size_t count);
 
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
-#include <stddef.h>
 namespace
 {
 typedef DADM::PacketBuffer StdLayoutClass0;

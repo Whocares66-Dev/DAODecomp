@@ -1,6 +1,7 @@
 #include "Resource.h"
 #include "ECBase/ECString.h"
 #include "ECResMan/ResourceSource.h"
+#include "WStringMap.h"
 
 // FUNCTION: 0x004CC430 Resource::Resource
 template void std::_Construct<Resource, Resource>(Resource *, const Resource &);
@@ -22,8 +23,6 @@ bool ECResMan::ResourceSource::ReplaceBufferIfValid(Resource *resource, unsigned
     }
     return false;
 }
-
-#include "WStringMap.h"
 
 // FUNCTION: 0x004E6F30
 void *Resource::FindProcessor(void *extension)

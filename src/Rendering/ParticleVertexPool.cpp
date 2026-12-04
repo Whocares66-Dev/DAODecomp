@@ -3,7 +3,7 @@
 #define NOMINMAX
 
 #include "GraphicsStructures/ParticleVertexPool.h"
-#include "Multithreading/ScopedLock.h" // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsDriver.h"
 
@@ -21,6 +21,64 @@ extern GraphicsStructures::ParticleVertexPool *g_particleTangentVertexPool;
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/Morph.h"
+#include "GraphicsStructures/Object.h"
+#include "Animation/BlendNode.h"
+#include "Animation/ClipContribution.h"
+#include "Animation/KeyTrack.h"
+#include "GraphicsStructures/ExportValue.h"
+#include "Math/Vector4f.h"
+#include "Math/Vector3f.h"
+#include <math.h>
+#include "GraphicsStructures/RemoteMaterial.h"
+#include "GraphicsStructures/ObjectBlueprint.h"
+#include "Math/Matrix4x4f.h"
+#include <xmmintrin.h>
+#include "GraphicsStructures/NodeAttachDependency.h"
+#include "GraphicsStructures/ObjectNodeEmitterTarget.h"
+#include "GraphicsStructures/TriggerSubObject.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/IMemoryFootprint.h"
+#include <new>
+#include "Eclipse/IGraphicsInternal.h"
+#include "Math/AABB.h"
+#include "Math/Sphere.h"
+#include "Math/Vector3.h"
+#include "Animation/ModelAnimationTree.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "Animation/ProceduralController.h"
+#include "GraphicsStructures/CrustHookMap.h"
+#include "GraphicsStructures/ObjectNodeCrust.h"
+#include "GraphicsStructures/Dependency.h"
+#include "Graphics/MaterialArtVector4f.h"
+#include "Animation/AnimationTask.h"
+#include "Animation/AnimationTree.h"
+#include "GraphicsStructures/ObjectNodeBlueprint.h"
+#include "Physics/ShapePrototype.h"
+#include "Physics/PhysicsScene.h"
+#include "Core/ListQueue.h"
+#include "dao_vc8_intrin.h"
+#include "Graphics/IRenderable.h"
+#include "Graphics/IAnimatable.h"
+#include "Graphics/IBaseObject.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "Animation/AnimationManager.h"
+#include "GraphicsStructures/ObjectNodeCloth.h"
+#include "Graphics/IRenderableNode.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObject.h"
+#include "Graphics/Material.h"
+#include "Umbra/ReferenceCount.h"
+#include "GraphicsStructures/LightmapRecord.h"
+#include "MaterialObjectRef.h"
+#include "FacialAnimation/FacialAnimationManager.h"
+#include "GraphicsStructures/PhysicsNodeFunctor.h"
+#include <wchar.h>
+#include <intrin.h>
+#include "GraphicsStructures/ParticleVertexStandard.h"
+#include "GraphicsStructures/ParticleVertexTangent.h"
+#include "Multithreading/SynchSafePointer.h"
 
 class OwnerSub
 {
@@ -153,64 +211,6 @@ __forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
     _mm_store_ps(&d->m20, _mm_load_ps(&s->m20));
     _mm_store_ps(&d->m30, _mm_load_ps(&s->m30));
 }
-
-#include "GraphicsStructures/Object.h"
-#include "Animation/BlendNode.h"
-#include "Animation/ClipContribution.h"
-#include "Animation/KeyTrack.h"
-#include "GraphicsStructures/ExportValue.h"
-#include "Math/Vector4f.h"
-#include "Math/Vector3f.h"
-#include <math.h>
-#include "GraphicsStructures/RemoteMaterial.h" // verified class header (tools/adopt.py)
-#include "GraphicsStructures/ObjectBlueprint.h"
-#include "Math/Matrix4x4f.h"
-#include <xmmintrin.h>
-#include "GraphicsStructures/NodeAttachDependency.h"
-#include "GraphicsStructures/ObjectNodeEmitterTarget.h"
-#include "GraphicsStructures/TriggerSubObject.h"
-#include "Graphics/ISceneInstance.h"
-#include "Graphics/IMemoryFootprint.h"
-#include <new>
-#include "Eclipse/IGraphicsInternal.h"
-#include "Math/AABB.h"
-#include "Math/Sphere.h"
-#include "Math/Vector3.h"
-#include "Animation/ModelAnimationTree.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
-#include "Animation/ProceduralController.h"
-#include "GraphicsStructures/CrustHookMap.h"
-#include "GraphicsStructures/ObjectNodeCrust.h"
-#include "GraphicsStructures/Dependency.h"
-#include "Graphics/MaterialArtVector4f.h"
-#include "Animation/AnimationTask.h"
-#include "Animation/AnimationTree.h"
-#include "GraphicsStructures/ObjectNodeBlueprint.h"
-#include "Physics/ShapePrototype.h"
-#include "Physics/PhysicsScene.h"
-#include "Core/ListQueue.h"
-#include "dao_vc8_intrin.h"
-#include "Graphics/IRenderable.h" // verified class header (tools/adopt.py)
-#include "Graphics/IAnimatable.h" // verified class header (tools/adopt.py)
-#include "Graphics/IBaseObject.h"
-#include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "Animation/AnimationManager.h"
-#include "GraphicsStructures/ObjectNodeCloth.h"
-#include "Graphics/IRenderableNode.h"
-#include "GraphicsStructures/ObjectNodeMesh.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "Graphics/MaterialObject.h"
-#include "Graphics/Material.h"
-#include "Umbra/ReferenceCount.h"
-#include "GraphicsStructures/LightmapRecord.h"
-#include "MaterialObjectRef.h"
-#include "FacialAnimation/FacialAnimationManager.h"
-#include "GraphicsStructures/PhysicsNodeFunctor.h"
-#include <wchar.h>
-#include <intrin.h>
-#include "GraphicsStructures/ParticleVertexStandard.h"
-#include "GraphicsStructures/ParticleVertexTangent.h"
 
 namespace GraphicsStructures
 {
@@ -546,7 +546,6 @@ static __forceinline void CopyRenderableNodeFlags(Graphics::IRenderableNode *dst
     }
 }
 
-
 namespace
 {
 struct ObjectUmbraProxy
@@ -639,8 +638,6 @@ double GraphicsStructures::Object::GetFrameDelta()
     Animation::AnimationManager *mgr = Animation::AnimationManager::Get();
     return mgr->GetFrameDelta(!((flags >> 13) & 1)) * animationSpeed;
 }
-
-#include "Multithreading/SynchSafePointer.h"
 
 namespace
 {

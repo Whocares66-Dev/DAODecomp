@@ -3,8 +3,11 @@
 
 #include "D3DDriver/D3DTexture2D.h"
 #include "D3DDriver/D3DStateCache.h"
-#include "Graphics/MemoryFootprintTally.h" // verified class header (tools/adopt.py)
+#include "Graphics/MemoryFootprintTally.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DTextureCubeMap.h"
+#include "D3DDriver/D3DTextureVolume.h"
+#include "Graphics/RenderTarget.h"
 
 namespace D3DDriver
 {
@@ -15,8 +18,6 @@ inline D3DTextureMixIn::~D3DTextureMixIn()
 IDirect3DTexture9 *GetScratchTexture(int width, int height, int format, IDirect3DDevice9 *device);
 
 } // namespace D3DDriver
-
-#include "D3DDriver/D3DTextureCubeMap.h"
 
 typedef int(__stdcall *CreateCubeTextureFn)(IDirect3DDevice9 *self, unsigned edgeLength, unsigned levels,
                                             unsigned usage, unsigned format, unsigned pool,
@@ -33,9 +34,6 @@ __forceinline unsigned CubeFaceFlags(unsigned a)
     return ((a & 1) ? 0x2000 : 0) | ((a & 2) ? 0x0010 : 0) | ((a & 4) ? 0x4000 : 0) | ((a & 8) ? 0x8000 : 0) |
            ((a & 0x10) ? 0x1000 : 0) | ((a & 0x20) ? 0x0800 : 0);
 }
-
-#include "D3DDriver/D3DTextureVolume.h"
-#include "Graphics/RenderTarget.h"
 
 // From src/Rendering/0x00876250_D3DDriver_D3DTexture2D_LockLevel.cpp
 // FUNCTION: 0x00876250

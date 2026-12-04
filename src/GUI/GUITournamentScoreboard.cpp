@@ -1,6 +1,7 @@
 #include "GUI/GUITournamentScoreboard.h"
 #include "GUI/TournamentScoreboardEntry.h"
 #include "SmartData/TokenManager.h"
+#include "ECBase/ECDynArrayOps.h"
 
 Messages::ClassInfo GUI::GUITournamentScoreboard::s_classInfo = {-1, 0};
 
@@ -58,4 +59,3 @@ SmartData::SmartObject *GUI::GUITournamentScoreboard::Clone()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

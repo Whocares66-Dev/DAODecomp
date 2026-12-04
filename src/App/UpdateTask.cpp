@@ -2,6 +2,7 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "Multithreading/ThreadManager.h"
 #include "EclipseGame.h"
+#include "Graphics/ISceneInstance.h"
 
 // From src/App/0x00402790_Eclipse_UpdateTask_GetName.cpp
 // FUNCTION: 0x00402790
@@ -41,9 +42,6 @@ Eclipse::UpdateTask *CreateUpdateTaskForVtable()
 // From src/App/0x0040AFE0_EclipseGame_CreateScenes.cpp
 // Candidate for 0x0040AFE0 EclipseGame::CreateScenes. Check: python
 // tools/daocheck.py <this file>
-
-#include "Graphics/ISceneInstance.h"
-#include "EclipseGame.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

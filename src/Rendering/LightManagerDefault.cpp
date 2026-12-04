@@ -12,6 +12,66 @@
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include "Math/Sphere.h"
 #include "Math/Vector3f.h"
+#include "Math/PointUA4f.h"
+#include "Math/Vector4f.h"
+#include "Math/Float4.h"
+#include <xmmintrin.h>
+#include <math.h>
+#include "Math/Point4f.h"
+#include "Math/VectorUA4f.h"
+#include "Renderer/LightList.h"
+#include "Renderer/LightGroup.h"
+#include "Renderer/LightSlot.h"
+#include "Renderer/Renderer.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeLight.h"
+#include "FixedArray.h"
+#include "Multithreading/Mutex.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Renderer/SubmissionQueueNULL.h"
+#include "Renderer/IUmbraRenderer.h"
+#include "Renderer/EclipseUmbraServices.h"
+#include "Renderer/EclipseToolsetUmbraServices.h"
+#include "Umbra/Library.h"
+#include "Graphics/RenderTarget.h"
+#include "Graphics/Texture.h"
+#include "General/SafePointer.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "VC8StringOperations.h"
+#include "Renderer/FBVector4fResource.h"
+#include "Renderer/FBFloat32Resource.h"
+#include "Renderer/FBBackbufferResource.h"
+#include "Renderer/FBEclipseResource.h"
+#include "Renderer/FBTextureResource.h"
+#include "Renderer/FBRenderTargetResource.h"
+#include "Console/Console.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "GraphicsStructures/Font.h"
+#include "Renderer/MoviePlayerInternal.h"
+#include "TexManager/TextureManager.h"
+#include "EclipseGame.h"
+#include "Renderer/ICameraInternal.h"
+#include "Renderer/RenderContext.h"
+#include "SpeedTree.h"
+#include "Renderer/ShaderParameter.h"
+#include "Graphics/MaterialManager.h"
+#include "Physics/DebugLineBatch.h"
+#include "Physics/PhysicsManager.h"
+#include "CClientOptions.h"
+#include "Graphics/GraphicsCapabilitiesDriver.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/ValueRef.h"
+#include "Renderer/FrameBufferEffect.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include <vector>
+#include "Quaternion.h"
+#include <windows.h>
+#include <Renderer/FBEffectRequest.h>
 
 extern int g_graphicsDetailLevel;
 
@@ -40,8 +100,6 @@ typedef void *(__thiscall *Fn_34)(void *self, void *out);
 typedef void *(__thiscall *Fn_70)(void *self);
 
 typedef void(__thiscall *Fn_74)(void *self, void *out);
-
-#include "Math/PointUA4f.h"
 
 namespace Math
 {
@@ -264,13 +322,6 @@ __forceinline int LightDomain(GraphicsStructures::ILight *p)
     return ((LightFn *)(*(void ***)p))[5](p);
 }
 
-#include "Math/Vector4f.h"
-#include "Math/Float4.h"
-#include <xmmintrin.h>
-#include <math.h>
-#include "Math/Point4f.h"
-#include "Math/VectorUA4f.h"
-
 namespace
 {
 class StaticVectorUA4f : public Math::VectorUA4f
@@ -285,14 +336,6 @@ class StaticVectorUA4f : public Math::VectorUA4f
 };
 
 } // namespace
-
-#include "Renderer/LightList.h"
-#include "Renderer/LightGroup.h"
-#include "Renderer/LightSlot.h"
-#include "Renderer/Renderer.h"
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ObjectNodeLight.h"
-#include "FixedArray.h"
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
 
@@ -331,48 +374,6 @@ static inline bool ContainsLightId(const FixedArray<int> &subset, int id)
     return false;
 }
 
-#include "Multithreading/Mutex.h"
-#include "Graphics/GraphicsDriver.h"
-#include "Renderer/SubmissionQueueNULL.h"
-#include "Renderer/IUmbraRenderer.h"
-#include "Renderer/EclipseUmbraServices.h"
-#include "Renderer/EclipseToolsetUmbraServices.h"
-#include "Umbra/Library.h"
-#include "Graphics/RenderTarget.h"
-#include "Graphics/Texture.h"
-#include "General/SafePointer.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
-#include "FixedArray.h"
-#include "VC8StringOperations.h"
-#include "Renderer/FBVector4fResource.h"
-#include "Renderer/FBFloat32Resource.h"
-#include "Renderer/FBBackbufferResource.h"
-#include "Renderer/FBEclipseResource.h"
-#include "Renderer/FBTextureResource.h"
-#include "Renderer/FBRenderTargetResource.h"
-#include "Console/Console.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "Graphics/MaterialObjectManager.h"
-#include "GraphicsStructures/Font.h"
-#include "Renderer/MoviePlayerInternal.h"
-#include "TexManager/TextureManager.h"
-#include "EclipseGame.h"
-#include "Renderer/ICameraInternal.h"
-#include "Renderer/RenderContext.h"
-#include "SpeedTree.h"
-#include "Renderer/ShaderParameter.h"
-#include "Graphics/MaterialManager.h"
-#include "Physics/DebugLineBatch.h"
-#include "Physics/PhysicsManager.h"
-#include "CClientOptions.h"
-#include "Graphics/GraphicsCapabilitiesDriver.h"
-#include "Gff4/StructReader.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/ValueRef.h"
-#include "Renderer/FrameBufferEffect.h"
-#include "Renderer/FrameBufferEffects.h"
 #undef FindResource
 
 namespace SpeedTree
@@ -482,9 +483,6 @@ typedef General::SafePointer<ObjectNodeLightReference> LightReference;
 
 } // namespace Renderer
 
-#include "Eclipse/IGraphicsInternal.h"
-#include <vector>
-
 namespace Renderer
 {
 struct LightSlotLess
@@ -502,8 +500,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo(void);
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern Renderer::LightSlot *g_defaultLightSlot;
-
-#include "Quaternion.h"
 
 // From
 // src/Rendering/0x00463280_Renderer_ObjectNodeLightReference_ObjectNodeLightReference.cpp
@@ -700,9 +696,7 @@ template <> void *ECBase::ECDynArray<Renderer::LightReference>::At(unsigned int 
     return GetOrDefault(index);
 }
 
-#include <windows.h>
 // Keep the request header's original string layout isolated from the STL.
-#include <Renderer/FBEffectRequest.h>
 
 template <class T> static __forceinline void AddUnique(ECBase::ECDynArray<T> *entries, const T &value)
 {

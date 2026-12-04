@@ -6,6 +6,8 @@ void __cdecl operator delete(void *) throw();
 #include "LockerUploadRequest.h"
 #include "Fesl/TxnPacket.h"
 #include <stddef.h>
+#include "LockerDownloadRequest.h"
+#include "LockerManager.h"
 
 namespace
 {
@@ -32,9 +34,6 @@ typedef char StdOffset0_isPublic[offsetof(StdLayoutClass0, isPublic) == 0x65 ? 1
 typedef char StdOffset0_silent[offsetof(StdLayoutClass0, silent) == 0x66 ? 1 : -1];
 
 } // namespace
-
-#include "LockerDownloadRequest.h"
-#include "LockerManager.h"
 
 // From
 // src/Online/0x004911E0_LockerUploadRequest_LockerUploadRequest_constLockerUploadRequest.cpp

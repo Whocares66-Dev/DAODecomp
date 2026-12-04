@@ -30,8 +30,8 @@
 #include "Physics/PhysicsAllocator.h"
 #include "Physics/PhysicsManager.h"
 #include "Physics/PhysicsScene.h"
-#include "Physics/RigidBodyPrototype.h"
 #include "Physics/ShapePrototype.h"
+#include "ECBase/ECDynArrayOps.h"
 
 namespace Physics
 {
@@ -217,4 +217,3 @@ bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, void *owner, int g
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

@@ -1,15 +1,5 @@
 #include "SmartData/TokenPath.h"
 #include "SmartData/Attribute.h"
-
-template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
-{
-    return this->value;
-}
-
-namespace SmartData
-{
-} // namespace SmartData
-
 #include "AbilityGUIInfo.h"
 #include "AbilityInstance.h"
 #include "CCObject.h"
@@ -48,6 +38,15 @@ namespace SmartData
 #include <string.h>
 #include <vector>
 #include <windows.h>
+
+template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
+{
+    return this->value;
+}
+
+namespace SmartData
+{
+} // namespace SmartData
 
 extern ECBase::ECString g_emptyString;
 void __cdecl ParseBoolFromWString(void *text, bool *out);

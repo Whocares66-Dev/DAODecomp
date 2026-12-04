@@ -51,6 +51,7 @@
 #include "Renderer/FrameBufferEffects.h"
 #include "GameModeController.h"
 #include "GameModeMovie.h"
+#include "ECBase/ECDynArrayOps.h"
 
 namespace EC
 {
@@ -712,4 +713,3 @@ bool CutscenePlayer::Update(float dt)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

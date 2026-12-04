@@ -5,6 +5,8 @@
 #include <stdlib.h>
 #include <wchar.h>
 #include "GraphicsStructures/Mesh.h"
+#include "GraphicsStructures/MeshChunk.h"
+#include "Graphics/GraphicsDriver.h"
 
 static __forceinline void SetOffsetById(Gff4::FlatRef &r, Gff4::TemplateView &tv, unsigned int id, unsigned int val)
 {
@@ -96,9 +98,6 @@ void GraphicsStructures::MeshXMLBuilder::WriteIndexFormat()
     buffer[0] = model.Get()->indexFormat;
     flatRef40.SetDwordField(flatRef40.GetTemplateView(&buffer[1])->FindFieldById(0x1f60), &buffer[0]);
 }
-
-#include "GraphicsStructures/MeshChunk.h"
-#include "Graphics/GraphicsDriver.h"
 
 // FUNCTION: 0x00581640
 void GraphicsStructures::MeshXMLBuilder::Finish()

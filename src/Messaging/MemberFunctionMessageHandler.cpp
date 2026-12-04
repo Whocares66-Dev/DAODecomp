@@ -4,10 +4,6 @@
 #include "CClientOptions.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/GUISystem.h"
-namespace GUI
-{
-class __single_inheritance ScaleformManager;
-}
 #include "GUI/ScaleformManager.h"
 #include "GameMode.h"
 #include "SaveLoadProxy.h"
@@ -49,6 +45,10 @@ class __single_inheritance ScaleformManager;
 #include "OnlineFeatures.h"
 #include "TutorialControl.h"
 #include "Journal.h"
+namespace GUI
+{
+class __single_inheritance ScaleformManager;
+}
 
 namespace Messages
 {
@@ -57,7 +57,8 @@ namespace Private
 // From
 // src/Messaging/0x004785A0_Messages_Private_MemberFunctionMessageHandler_Handle.cpp
 // FUNCTION: 0x004785A0 Messages::Private::MemberFunctionMessageHandler<OnlineFeatures,ReConnectMessage>::Handle
-template bool MemberFunctionMessageHandler<OnlineFeatures, ReConnectMessage, &OnlineFeatures::HandleMessage>::Handle(void *, void *);
+template bool MemberFunctionMessageHandler<OnlineFeatures, ReConnectMessage, &OnlineFeatures::HandleMessage>::Handle(
+    void *, void *);
 } // namespace Private
 } // namespace Messages
 

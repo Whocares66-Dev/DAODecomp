@@ -7,6 +7,10 @@
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/Dependency.h"
 #include "Math/Matrix4x4f.h"
+#include "Quaternion.h"
+#include "Math/Vector3f.h"
+#include <xmmintrin.h>
+#include <math.h>
 
 class AttachDependency
 {
@@ -28,11 +32,6 @@ class AttachDependency
 
 // From
 // src/Rendering/0x0057B820_GraphicsStructures_ObjectNodeCrust_ObjectNodeCrust.cpp
-
-#include "Quaternion.h"
-#include "Math/Vector3f.h"
-#include <xmmintrin.h>
-#include <math.h>
 
 static __forceinline float TwiceDiffTimes(float a, float b, float c)
 {

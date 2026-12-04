@@ -31,11 +31,11 @@ extern CClientOptions *g_ClientOptions;
 #include "Eclipse/GroupedInputMappings.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
-#include "C2DASource.h" // verified class header (tools/adopt.py)
+#include "C2DASource.h"
 #include <wchar.h>
 #include <stdarg.h>
 #include <xstring>
-#include "CRules.h" // verified class header (tools/adopt.py)
+#include "CRules.h"
 #include "GUI/GUISystem.h"
 #include "GUI/ScaleformManager.h"
 #include "GuiMovie.h"
@@ -44,6 +44,15 @@ extern CClientOptions *g_ClientOptions;
 #include "ECResMan/ResMan.h"
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
+#include <xmmintrin.h>
+#include "GUI/TournamentScoreboardEntry.h"
+#include "ECFileAccess/Aliases.h"
+#include "EclipseGame.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "LockerUploadRequest.h"
+#include "OnlineFeatures.h"
+#include "PopupData.h"
+#include "GUI/GUIMain.h"
 
 // From src/GUI/0x004CA960_Crc32.cpp
 // Candidate for 0x004CA960 Crc32.
@@ -267,8 +276,6 @@ bool ExploredAreaMap::IsCellExplored(const int *cell)
     return explored;
 }
 
-#include <xmmintrin.h>
-
 // FUNCTION: 0x007C9A50
 bool ExploredAreaMap::NoExploredCellNear(const float *position)
 {
@@ -372,13 +379,6 @@ void *GetFullMapScene(void)
 void __stdcall ResampleImage(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int mode);
 
 // From src/GUI/0x0072B750_GUI_TournamentScoreboardEntry_TournamentScoreboardEntry.cpp
-#include "GUI/TournamentScoreboardEntry.h"
-#include "ECFileAccess/Aliases.h"
-#include "EclipseGame.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "LockerUploadRequest.h"
-#include "OnlineFeatures.h"
-#include "PopupData.h"
 
 static __forceinline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
 {
@@ -542,8 +542,6 @@ void ExploredAreaMap::UpdateMapNoteVisibility()
         }
     }
 }
-
-#include "GUI/GUIMain.h"
 
 ExploredAreaMap *ExploredAreaMap::s_current;
 

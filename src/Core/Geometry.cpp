@@ -8,15 +8,14 @@
 #include <string.h>
 #include "Geometry.h"
 #include "Math/Vector3.h"
+#include <xmmintrin.h>
+#include <intrin.h>
 
 static __forceinline float LenSq2D(const __m128 &v)
 {
     float dz = 0.0f;
     return v.m128_f32[0] * v.m128_f32[0] + v.m128_f32[1] * v.m128_f32[1] + dz * dz;
 }
-
-#include <xmmintrin.h>
-#include <intrin.h>
 
 static __forceinline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
 {

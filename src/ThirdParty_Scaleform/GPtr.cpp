@@ -1,4 +1,5 @@
 #include "gfx/GFxPlayer.h"
+#include "gfx/GRenderer.h"
 
 #pragma inline_depth(0)
 
@@ -15,8 +16,6 @@ void DestroyMovieDefPtr(GPtr<GFxMovieDef> *ptr)
 }
 
 #pragma inline_depth()
-
-#include "gfx/GRenderer.h"
 
 // CreateAtlasImage (0x00511A70) unwinds its GPtr<GTexture> through this destructor.
 #pragma inline_depth(0)

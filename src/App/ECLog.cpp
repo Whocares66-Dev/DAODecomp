@@ -11,6 +11,8 @@
 #include <stddef.h>
 #include <time.h>
 #include "IniFile.h"
+#include "Core/ListQueue.h"
+#include "ECBase/ECDynArray.h"
 
 bool IsLogSuppressed();
 
@@ -398,8 +400,6 @@ const wchar_t *ECLog::s_channelNames[0x30] = {L"Error",
 wchar_t ECLog::s_iniPath[260];
 wchar_t ECLog::s_logFilePath[260];
 
-#include "Core/ListQueue.h"
-#include "ECBase/ECDynArray.h"
 // Startup-constructed log arrays and pending queue immediately following s_logFilePath
 // (0x00C2BDC8, 0x00C2BDD8, 0x00C2BDE8; inits 0x00ACEBD0, 0x00ACEBF0, 0x00ACEC10).
 #pragma bss_seg(push, ".bss$lg0")

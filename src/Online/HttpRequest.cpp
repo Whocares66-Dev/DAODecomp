@@ -1,5 +1,22 @@
 #include "Online/HttpRequest.h"
 #include "XMLParser2/XMLAttributes.h"
+#include <windows.h>
+#include "OnlineFeatures.h"
+#include "AddInsManager.h"
+#include "AddInRecord.h"
+#include "CClientExoApp.h"
+#include "CClientOptions.h"
+#include "ContentManager.h"
+#include "DADM.h"
+#include "EclipseGame.h"
+#include "GameModeController.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "HttpManager.h"
+#include "LockerManager.h"
+#include "ModuleResourceManager.h"
+#include "OfferManager.h"
+#include "LocString.h"
+#include "ECBase/ECDynArrayOps.h"
 
 extern ECBase::ECString g_emptyString;
 
@@ -64,22 +81,6 @@ void Online::HttpRequest::BuildQueryString(ECBase::ECString &out)
 }
 
 // From src/Online/0x004896D0_OnlineFeatures_Update.cpp
-#include <windows.h>
-#include "OnlineFeatures.h"
-#include "AddInsManager.h"
-#include "AddInRecord.h"
-#include "CClientExoApp.h"
-#include "CClientOptions.h"
-#include "ContentManager.h"
-#include "DADM.h"
-#include "EclipseGame.h"
-#include "GameModeController.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "HttpManager.h"
-#include "LockerManager.h"
-#include "ModuleResourceManager.h"
-#include "OfferManager.h"
-#include "LocString.h"
 
 void FUN_0042EBD0();
 extern CClientExoApp *g_clientExoApp;
@@ -162,4 +163,3 @@ template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

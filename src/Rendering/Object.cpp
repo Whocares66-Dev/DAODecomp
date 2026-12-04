@@ -9,7 +9,7 @@
 #include <math.h>
 #include "GraphicsStructures/ObjectNode.h"
 #include "Physics/PhysicsObject.h"
-#include "GraphicsStructures/RemoteMaterial.h" // verified class header (tools/adopt.py)
+#include "GraphicsStructures/RemoteMaterial.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "Math/Matrix4x4f.h"
 #include <xmmintrin.h>
@@ -27,14 +27,13 @@
 #include "Math/Vector3.h"
 #include "Animation/ModelAnimationTree.h"
 #include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 #include "Animation/ProceduralController.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/CrustHookMap.h"
 #include "GraphicsStructures/ObjectNodeCrust.h"
 #include "Quaternion.h"
 #include "GraphicsStructures/Dependency.h"
-#include "GraphicsStructures/ExportValue.h"
 #include "Graphics/MaterialArtVector4f.h"
 #include "Animation/AnimationTask.h"
 #include "Animation/AnimationTree.h"
@@ -45,12 +44,10 @@
 #include "Core/ListQueue.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "dao_vc8_intrin.h"
-#include "Graphics/IRenderable.h" // verified class header (tools/adopt.py)
-#include "Graphics/IAnimatable.h" // verified class header (tools/adopt.py)
+#include "Graphics/IRenderable.h"
+#include "Graphics/IAnimatable.h"
 #include "Graphics/IBaseObject.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "Animation/BlendNode.h"
-#include "Animation/ClipContribution.h"
 #include "Animation/AnimationManager.h"
 #include "GraphicsStructures/ObjectNodeCloth.h"
 #include "Graphics/IRenderableNode.h"
@@ -65,8 +62,9 @@
 #include "FacialAnimation/FacialAnimationManager.h"
 #include "GraphicsStructures/PhysicsNodeFunctor.h"
 #include <wchar.h>
-#include <math.h>
 #include <intrin.h>
+#include "Multithreading/SynchSafePointer.h"
+#include "ECBase/ECDynArrayOps.h"
 
 // FUNCTION: 0x00542C30 Graphics::IAnimatable::~IAnimatable
 // FUNCTION: 0x00542C60 Graphics::IRenderable::~IRenderable
@@ -4572,8 +4570,6 @@ void GraphicsStructures::Object::ReleaseContents(void *object)
     }
 }
 
-#include "Multithreading/SynchSafePointer.h"
-
 namespace
 {
 typedef Multithreading::SynchSafePointer<Animation::AnimationTree> AnimationTreeHandle;
@@ -4876,4 +4872,3 @@ template <> inline __declspec(noinline) void std::vector<unsigned __int64>::resi
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

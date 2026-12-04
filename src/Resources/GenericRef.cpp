@@ -4,6 +4,8 @@
 #include "Gff4/File.h"
 #include "Gff4/GenericRef.h"
 #include "StringTable.h"
+#include <wchar.h>
+#include "VC8StringOperations.h"
 
 template <> std::basic_string<wchar_t>::basic_string();
 
@@ -113,9 +115,6 @@ void Gff4::GenericRef::SetUInt32(unsigned int value)
     value = 4;
     block->WriteUint32(imageSize, &value);
 }
-
-#include <wchar.h>
-#include "VC8StringOperations.h"
 
 namespace Gff4
 {

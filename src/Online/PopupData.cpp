@@ -1,4 +1,5 @@
 #include "PopupData.h"
+#include <windows.h>
 
 // FUNCTION: 0x004745A0
 PopupData::PopupData()
@@ -21,7 +22,6 @@ PopupData::~PopupData()
 // calls at function end. NAME: kernel32.dll!GetLastError reference is flagged
 // WRONG by the checker only because the import is named GetLastError in
 // windows.h; address is right.
-#include <windows.h>
 
 namespace ATL
 {

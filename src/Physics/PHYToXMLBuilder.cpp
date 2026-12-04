@@ -9,6 +9,8 @@
 #include <NxConvexMeshDesc.h>
 #include <NxTriangleMeshDesc.h>
 #include <cloth/NxClothMeshDesc.h>
+#include <stddef.h>
+#include "Multithreading/SynchSafePointer.h"
 
 namespace GraphicsStructures
 {
@@ -82,8 +84,6 @@ namespace Multithreading
 {
 }
 
-#include <stddef.h>
-#include "Multithreading/SynchSafePointer.h"
 namespace
 {
 typedef GraphicsStructures::PHYToXMLBuilder StdLayoutClass0;
@@ -1406,141 +1406,176 @@ void *GraphicsStructures::PHYToXMLBuilder::FormatVec4(void *v)
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GraphicsStructures::PHYToXMLBuilder::SetD6SwingLimits(float *,float *)
-{}
+void GraphicsStructures::PHYToXMLBuilder::SetD6SwingLimits(float *, float *)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GraphicsStructures::PHYToXMLBuilder::SetD6SwingMotion(int,int)
-{}
+void GraphicsStructures::PHYToXMLBuilder::SetD6SwingMotion(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GraphicsStructures::PHYToXMLBuilder::SetD6TwistLimits(float *,float *)
-{}
+void GraphicsStructures::PHYToXMLBuilder::SetD6TwistLimits(float *, float *)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GraphicsStructures::PHYToXMLBuilder::SetPulleyPoints(__m128 const *,__m128 const *)
-{}
+void GraphicsStructures::PHYToXMLBuilder::SetPulleyPoints(__m128 const *, __m128 const *)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GraphicsStructures::PHYToXMLBuilder::SetSphericalProjectionMode(float,int)
-{}
+void GraphicsStructures::PHYToXMLBuilder::SetSphericalProjectionMode(float, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::BeginRoot(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetCollisionObjectCollisionGroup(unsigned int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetCollisionObjectDensity(float)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetCollisionObjectVolume(float)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetD6DriveAngularVelocity(Math::Vector4f const &)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetD6DriveLinearVelocity(Math::Vector4f const &)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetD6DriveOrientation(Quaternion const &)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetD6DrivePosition(Math::Vector4f const &)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetD6Flags(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetD6GearRatio(float)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetD6LinearLimit(Math::Vector4f const &)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetD6TwistMotionOrDistanceFlags(unsigned int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetJointMaxForce(float)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetJointMaxTorque(float)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetObjectVolume(float)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetPulleyDistance(float)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetPulleyFlags(unsigned int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetPulleyRatio(float)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetPulleyStiffness(float)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetShapeCollisionGroup(unsigned int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetShapeMeshHeightFieldAxis(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetShapeMeshHeightFieldExtent(float)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetShapePhysicsMaterialName(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetShapeVolume(float)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToXMLBuilder::SetSphericalJointSpring(Math::Vector4f const &)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_12 (0x0048D0A0)
-void GraphicsStructures::PHYToXMLBuilder::SetD6LinearMotion(int,int,int)
-{}
+void GraphicsStructures::PHYToXMLBuilder::SetD6LinearMotion(int, int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_12 (0x0048D0A0)
-void GraphicsStructures::PHYToXMLBuilder::SetD6Projection(unsigned int,float,float)
-{}
+void GraphicsStructures::PHYToXMLBuilder::SetD6Projection(unsigned int, float, float)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_12 (0x0048D0A0)
-void GraphicsStructures::PHYToXMLBuilder::SetPulleyMotor(float,float,bool)
-{}
+void GraphicsStructures::PHYToXMLBuilder::SetPulleyMotor(float, float, bool)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_12 (0x0048D0A0)
-void GraphicsStructures::PHYToXMLBuilder::SetRevoluteProjection(int,float,float)
-{}
+void GraphicsStructures::PHYToXMLBuilder::SetRevoluteProjection(int, float, float)
+{
+}
 
 // the exe folds this trivial body with bytes c21400cccccc (0x0041CB20)
-void GraphicsStructures::PHYToXMLBuilder::SetD6Drive(unsigned int,unsigned int,float,float,float)
-{}
+void GraphicsStructures::PHYToXMLBuilder::SetD6Drive(unsigned int, unsigned int, float, float, float)
+{
+}

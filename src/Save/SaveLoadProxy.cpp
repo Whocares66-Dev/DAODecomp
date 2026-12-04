@@ -61,6 +61,7 @@
 #include <string.h>
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
+#include "ECBase/ECDynArrayOps.h"
 
 Messages::ClassInfo SaveLoadProxy::s_classInfo = {-1, 0};
 
@@ -1929,4 +1930,3 @@ void SaveLoadProxy::SetLastPlayedGame(ECBase::ECString *path)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

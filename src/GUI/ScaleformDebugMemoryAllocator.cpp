@@ -2,15 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "GUI/ScaleformDebugMemoryAllocator.h"
-
-namespace ECMemory
-{
-void *ReallocateOrAllocate(void *ptr, unsigned int size);
-
-void *AllocateSwapped(int poolId, unsigned int size);
-
-} // namespace ECMemory
-
 #include "GuiMovie.h"
 #include "GUI/ScaleformTokenObserver.h"
 #include "GUI/GUISystem.h"
@@ -26,6 +17,16 @@ void *AllocateSwapped(int poolId, unsigned int size);
 #include "gfx/GFxImageResource.h"
 #include "gfx/GImageInfo.h"
 #include "GFxMovieView.h"
+#include "Multithreading/ScopedLock.h"
+#include "GUI/GUIManager.h"
+
+namespace ECMemory
+{
+void *ReallocateOrAllocate(void *ptr, unsigned int size);
+
+void *AllocateSwapped(int poolId, unsigned int size);
+
+} // namespace ECMemory
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -42,8 +43,6 @@ static __forceinline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values
     }
     return fallback;
 }
-
-#include "Multithreading/ScopedLock.h"
 
 extern Multithreading::Mutex g_observerMutex;
 
@@ -96,8 +95,6 @@ GPtr<GFxMovieView> GuiMovie::GetMovieView()
 {
     return movieView;
 }
-
-#include "GUI/GUIManager.h"
 
 static inline int ScreenWidth(const GUI::ScreenRect &rect)
 {

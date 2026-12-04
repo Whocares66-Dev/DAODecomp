@@ -6,12 +6,12 @@
 #include "Eclipse/GroupedInputMappings.h"
 #include <windows.h>
 #include "ECBase/ECString.h"
-#include "C2DASource.h" // verified class header (tools/adopt.py)
+#include "C2DASource.h"
 #include <string.h>
 #include <wchar.h>
 #include <stdarg.h>
 #include <xstring>
-#include "CRules.h" // verified class header (tools/adopt.py)
+#include "CRules.h"
 #include "GUI/GUISystem.h"
 #include "CClientExoApp.h"
 #include "GUI/ScaleformManager.h"
@@ -22,6 +22,13 @@
 #include "ECResMan/ResMan.h"
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
+#include "GUI/TournamentScoreboardEntry.h"
+#include "ECFileAccess/Aliases.h"
+#include "EclipseGame.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "LockerUploadRequest.h"
+#include "OnlineFeatures.h"
+#include "PopupData.h"
 
 // From src/GUI/0x004CA960_Crc32.cpp
 // Candidate for 0x004CA960 Crc32.
@@ -352,7 +359,6 @@ void __cdecl SoftwareResample(void *dst, int dstWidth, int dstHeight, int dstPit
 }
 
 // From src/GUI/0x0072B750_GUI_TournamentScoreboardEntry_TournamentScoreboardEntry.cpp
-#include "GUI/TournamentScoreboardEntry.h"
 
 // FUNCTION: 0x0072B750
 GUI::TournamentScoreboardEntry::TournamentScoreboardEntry() : name(ECBase::ECString()), defeated(false), isPlayer(false)
@@ -363,15 +369,6 @@ GUI::TournamentScoreboardEntry::TournamentScoreboardEntry() : name(ECBase::ECStr
 }
 
 // From src/GUI/0x007B2DF0_Online_UploadCharacterInfo.cpp
-#include "CClientExoApp.h"
-#include "CClientOptions.h"
-#include "ECFileAccess/Aliases.h"
-#include "EclipseGame.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "LockerUploadRequest.h"
-#include "OnlineFeatures.h"
-#include "PopupData.h"
-#include "SaveGame.h"
 
 extern CClientOptions *g_ClientOptions;
 

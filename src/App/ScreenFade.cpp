@@ -1,8 +1,12 @@
 #include "ScreenFade.h"
 #include "Renderer/FrameBufferEffect.h"
-#include "Renderer/FBFloat32Resource.h" // verified class header (tools/adopt.py)
+#include "Renderer/FBFloat32Resource.h"
 #include "Renderer/FrameBufferResource.h"
 #include "Renderer/FrameBufferEffects.h"
+#include "Renderer/FBVector4fResource.h"
+#include "Renderer/FBEclipseResource.h"
+#include "Math/VectorUA4f.h"
+#include "ECBase/ECDynArrayOps.h"
 
 namespace Renderer
 {
@@ -14,9 +18,6 @@ namespace Renderer
 class FrameBufferResource;
 }
 
-#include "Renderer/FBVector4fResource.h"
-#include "Renderer/FBEclipseResource.h"
-#include "Math/VectorUA4f.h"
 #undef FindResource
 template __declspec(noinline) bool std::vector<Renderer::FrameBufferEffect *>::empty() const;
 
@@ -254,4 +255,3 @@ __declspec(noinline) ScreenFade::~ScreenFade()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

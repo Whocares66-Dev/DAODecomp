@@ -4,7 +4,8 @@
 void __cdecl operator delete(void *) throw();
 
 #include "XMLParser2/SimpleXMLBuilderHelper.h"
-#include "ECFileAccess/FileAccess.h" // verified class header (tools/adopt.py)
+#include "ECFileAccess/FileAccess.h"
+#include "XMLParser2/SimpleXMLBuilder.h"
 
 extern const unsigned int DAT_00AF046C;
 
@@ -17,8 +18,6 @@ namespace XMLParser2
 IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
 }
-
-#include "XMLParser2/SimpleXMLBuilder.h"
 
 namespace XMLParser2
 {

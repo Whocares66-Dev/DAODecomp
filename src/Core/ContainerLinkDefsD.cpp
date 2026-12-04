@@ -1,6 +1,8 @@
 #include "WStringMap.h"
 #include "DefaultSet.h"
 #include "Multithreading/SynchSafePointer.h"
+#include "AnimBase.h"
+#include "Resource.h"
 
 namespace Animation
 {
@@ -195,8 +197,6 @@ template void DefaultSet<int>::Insert(const int *);
 // The engine's global string maps of pointer and 4-byte values (Resource::s_processors, InputMapper::s_keyCodesByName,
 // AnimBase::s_treesByName, AnimTbi::s_cache, g_audioCategoryTable): the exe folds their constructors into
 // 0x005B8710 and their destructors into one body per value size.
-#include "AnimBase.h"
-#include "Resource.h"
 class AnimTbi;
 
 template WStringMap<ResourceProcessor *>::WStringMap(ResourceProcessor *);

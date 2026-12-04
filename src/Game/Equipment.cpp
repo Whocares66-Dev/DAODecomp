@@ -19,6 +19,8 @@
 #include "SmartData/ObserverNotification.h"
 #include "EquipmentItemIteratorImpl.h"
 #include "Inventory.h"
+#include "DirtyFlaggableInline.h"
+#include "Stub.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -489,8 +491,6 @@ void Equipment::GetStoredItemIds(std::vector<unsigned int> &ids)
 }
 
 // From src/Game/0x00798C60_Equipment_Equipment.cpp
-#include "DirtyFlaggableInline.h"
-#include "Stub.h"
 
 template __declspec(noinline) void std::vector<EquipmentSet>::resize(size_type count);
 

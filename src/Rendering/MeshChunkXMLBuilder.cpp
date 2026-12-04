@@ -4,6 +4,7 @@
 #include "Gff4/FlatListRef.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include "ECBase/ECString.h"
+#include "ECBase/ECStringHashParams.h"
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
@@ -97,7 +98,6 @@ __forceinline void WriteVertexDeclaratorElement(const VertexDeclarator &e, Gff4:
 
 void _invalid_parameter_noinfo();
 
-#include "ECBase/ECStringHashParams.h"
 typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > XMLAttributeMap;
 // and its lower_bound 0x00A28B50 (a member of the hash table base)
 typedef XMLAttributeMap::_Mybase XMLAttributeHash;

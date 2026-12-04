@@ -6,6 +6,11 @@
 
 #include <string>
 #include <vector>
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialEffectPass.h"
+#include "Graphics/MaterialLogicBlock.h"
+#include "Stub.h"
+#include <stddef.h>
 
 namespace std
 {
@@ -14,9 +19,6 @@ template __declspec(noinline) basic_string<wchar_t>::basic_string();
 template <> basic_string<wchar_t>::~basic_string();
 
 } // namespace std
-
-#include "Graphics/MaterialTechnique.h"
-#include "Graphics/MaterialEffectPass.h"
 
 template <>
 __declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graphics::MaterialPass *const &value)
@@ -27,14 +29,9 @@ __declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graph
         _Insert_n(end(), 1, value);
 }
 
-#include "Graphics/MaterialLogicBlock.h"
-#include "Stub.h"
-
 extern int g_graphicsDetailLevel;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-#include <stddef.h>
 
 namespace
 {

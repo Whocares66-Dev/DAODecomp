@@ -27,11 +27,28 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 #include <intrin.h>
 #include "Graphics/MaterialObjectManager.h"
-#include "Graphics/MaterialManager.h" // verified class header (tools/adopt.py)
+#include "Graphics/MaterialManager.h"
 #include "CClientExoApp.h"
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include "Math/Matrix4x4f.h"
+#include "Graphics/IRenderableNode.h"
+#include "Graphics/Batch.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "GraphicsStructures/ObjectNode.h"
+#include "Renderer/EclipseUmbraScene.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "GraphicsStructures/ObjectNodeCloth.h"
+#include "Graphics/MaterialObject.h"
+#include "Graphics/Material.h"
+#include "Graphics/MaterialSemantic.h"
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialPass.h"
+#include "Graphics/MaterialArtParameter.h"
+#include "Graphics/MaterialArtTexture.h"
+#include "ECBase/ECDynArray.h"
+#include "Graphics/IRenderable.h"
+#include "Umbra/ReferenceCount.h"
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 
@@ -59,26 +76,7 @@ extern float g_treeLodFactor;
 
 extern float g_creatureShowDistance;
 
-#include "Graphics/IRenderableNode.h"
-#include "Graphics/Batch.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "GraphicsStructures/ObjectNode.h"
-#include "Renderer/EclipseUmbraScene.h"
-#include "GraphicsStructures/ObjectNodeMesh.h"
-#include "GraphicsStructures/ObjectNodeCloth.h"
-#include "Graphics/MaterialObject.h"
-#include "Graphics/Material.h"
-#include "Graphics/MaterialSemantic.h"
-#include "Graphics/MaterialTechnique.h"
-#include "Graphics/MaterialPass.h"
-#include "Graphics/MaterialArtParameter.h"
-#include "Graphics/MaterialArtTexture.h"
-#include "ECBase/ECDynArray.h"
-
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
-
-#include "Graphics/IRenderable.h"
-#include "Umbra/ReferenceCount.h"
 
 // FUNCTION: 0x0053A7A0
 void Graphics::GraphicsDriver::BindSwapSurface(void *surface)

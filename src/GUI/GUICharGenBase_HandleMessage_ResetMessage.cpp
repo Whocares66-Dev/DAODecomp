@@ -17,6 +17,18 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "ResetMessage.h"
 #include "UpdatePaperDollFromSeededCharacterMessage.h"
+#include "GUI/GUICharGen.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GameModeLoading.h"
+#include "GameModeLoadingData.h"
+#include "GameModeController.h"
+#include "CCParty.h"
+#include "CCCreature.h"
+#include "SaveGame.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "SmartData/TokenManager.h"
 
 Messages::ClassInfo GUI::GUICharGenBase::s_classInfo = {-1, 0};
 
@@ -89,19 +101,6 @@ bool GUICharGenBase::HandleMessage(const ResetMessage &)
 }
 
 } // namespace GUI
-
-#include "GUI/GUICharGen.h"
-#include "GUI/GUIPaperdoll.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "GameModeLoading.h"
-#include "GameModeLoadingData.h"
-#include "GameModeController.h"
-#include "CCParty.h"
-#include "CCCreature.h"
-#include "SaveGame.h"
-#include "EclipseGame.h"
-#include "OnlineFeatures.h"
-#include "SmartData/TokenManager.h"
 
 namespace GUI
 {

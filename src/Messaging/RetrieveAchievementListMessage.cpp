@@ -11,6 +11,13 @@
 #include "RetrieveScreenshotListMessage.h"
 
 #include "SelectScreenshotMessage.h"
+#include "UploadSelectedScreenshotsMessage.h"
+#include "DeleteSelectedScreenshotsMessage.h"
+#include "UnselectAllScreenshotsMessage.h"
+#include "ScreenshotInfoChangedMessage.h"
+#include "GUICanDeleteSSMessage.h"
+#include "FilterScreenshotListMessage.h"
+#include "LoadScreenshotInfoMessage.h"
 
 class Archive
 {
@@ -30,20 +37,6 @@ class Archive
     virtual void Slot12();
     virtual void Slot13(void *p);
 };
-
-#include "UploadSelectedScreenshotsMessage.h"
-
-#include "DeleteSelectedScreenshotsMessage.h"
-
-#include "UnselectAllScreenshotsMessage.h"
-
-#include "ScreenshotInfoChangedMessage.h"
-
-#include "GUICanDeleteSSMessage.h"
-
-#include "FilterScreenshotListMessage.h"
-
-#include "LoadScreenshotInfoMessage.h"
 
 // From src/Messaging/0x006209D0_RetrieveAchievementListMessage_Create.cpp
 // FUNCTION: 0x006209D0

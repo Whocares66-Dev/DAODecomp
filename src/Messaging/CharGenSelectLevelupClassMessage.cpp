@@ -17,6 +17,22 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "ResetMessage.h"
 #include "UpdatePaperDollFromSeededCharacterMessage.h"
+#include "GUI/GUILevelUp.h"
+#include "CharGenSelectLevelupClassMessage.h"
+#include "SmartData/TokenManager.h"
+#include "ECBase/ECString.h"
+#include "GUI/GUICharGen.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GameModeLoading.h"
+#include "GameModeLoadingData.h"
+#include "GameModeController.h"
+#include "CCParty.h"
+#include "CCCreature.h"
+#include "SaveGame.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "Messages/DataStream.h"
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -80,10 +96,6 @@ namespace GUI
 
 } // namespace GUI
 
-#include "GUI/GUILevelUp.h"
-#include "CharGenSelectLevelupClassMessage.h"
-#include "SmartData/TokenManager.h"
-
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILevelUp, CharGenStartMessage,
                                                         &GUI::GUILevelUp::HandleMessage>
     StartHandler;
@@ -118,8 +130,6 @@ static __forceinline void LinkGameMessage(unsigned int &guard, Messages::ClassIn
     }
 }
 
-#include "ECBase/ECString.h"
-
 Messages::ClassInfo CharGenSelectLevelupClassMessage::s_classInfo = {-1, 0};
 
 unsigned int CharGenSelectLevelupClassMessage::GetType::s_guard;
@@ -129,18 +139,6 @@ namespace GUI
 #pragma warning(pop)
 
 }
-
-#include "GUI/GUICharGen.h"
-#include "GUI/GUIPaperdoll.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "GameModeLoading.h"
-#include "GameModeLoadingData.h"
-#include "GameModeController.h"
-#include "CCParty.h"
-#include "CCCreature.h"
-#include "SaveGame.h"
-#include "EclipseGame.h"
-#include "OnlineFeatures.h"
 
 namespace GUI
 {
@@ -262,8 +260,6 @@ void CharGenSelectLevelupClassMessage::vf24(int, int)
 void CharGenSelectLevelupClassMessage::vf20(int, int, int, int)
 {
 }
-
-#include "Messages/DataStream.h"
 
 // the exe folds this body with 0x007738C0
 void CharGenSelectLevelupClassMessage::Read(void *stream)

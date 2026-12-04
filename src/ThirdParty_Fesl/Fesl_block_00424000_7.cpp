@@ -9,6 +9,9 @@
 #include "Fesl/GameSummaryService.h"
 #include "TransactorImpl.h"
 #include <stdio.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <new>
 
 extern int DAT_00AE19D0;
 __forceinline Fesl::TxnPacket::TxnPacket(unsigned char *buffer, int size)
@@ -34,10 +37,6 @@ __forceinline Fesl::TxnPacket::~TxnPacket()
 {
     Reset();
 }
-
-#include <stddef.h>
-#include <stdlib.h>
-#include <new>
 
 // From src/ThirdParty_Fesl/0x004261B0_FUN_004261B0.cpp
 // Reads the next achievement record and advances the iterator.

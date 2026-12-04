@@ -7,6 +7,7 @@
 #include "Gff4/TypeWord.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/FlatListRef.h"
+#include "ECBase/ECDynArrayOps.h"
 
 // Inline in the original: the unwind map calls the out-of-line copies, the
 // normal path destroys the locals with no call.
@@ -128,4 +129,3 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
 } // namespace GraphicsStructures
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

@@ -4,7 +4,6 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/TemplateView.h"
-#include "IAreaLayout.h"
 #include "Graphics/ISceneInstance.h"
 #include "Physics/IPhysicsScene.h"
 #include "Math/CollisionOutputParameter.h"

@@ -2,16 +2,15 @@
 // (tools/tu_restore.py).
 
 #include "Renderer/FBIBindTarget.h"
-#include "Renderer/FrameBufferEffects.h" // verified class header (tools/adopt.py)
+#include "Renderer/FrameBufferEffects.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Renderer/FBIRunSemantic.h"
 
 namespace Renderer
 {
 void SetRenderTarget(void *view, unsigned int slot);
 
 }
-
-#include "Renderer/FBIRunSemantic.h"
 
 namespace Renderer
 {

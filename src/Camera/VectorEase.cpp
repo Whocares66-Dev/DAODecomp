@@ -1,4 +1,8 @@
 #include "Camera/VectorEase.h"
+#include <xmmintrin.h>
+#include <math.h>
+#include "CameraControllerExplore.h"
+#include "CCObject.h"
 
 struct __declspec(align(16)) AlignedBuf
 {
@@ -49,10 +53,6 @@ void Camera::VectorEase::Update(float dt)
 }
 
 // From src/Camera/0x0076F470_CameraControllerExplore_EaseFocusBackToTarget.cpp
-#include <xmmintrin.h>
-#include <math.h>
-#include "CameraControllerExplore.h"
-#include "CCObject.h"
 
 __forceinline float Distance(const __m128 *a, const __m128 *b)
 {

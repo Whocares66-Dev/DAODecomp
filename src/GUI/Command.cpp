@@ -16,48 +16,11 @@
 #include "ECBase/ECString.h"
 #include "Multithreading/SynchSafePointer.h"
 #include <windows.h>
-
-extern LodManager g_lodManager;
-
-extern CClientExoApp *g_clientExoApp;
-
-extern ECBase::ECString g_paperCreatureTag;
-
-namespace GraphicsStructures
-{
-class Object;
-
-}
-
-namespace GUI
-{
-void CopyEquipmentToPaperCreature(GraphicsStructures::Object *, GraphicsStructures::Object *, CCCreature *);
-
-}
-
-using GUI::GUIPaperdoll;
-
-typedef GUI::GUIPaperdoll::CommandCreateCreature CommandCreateCreature;
-
-__forceinline Graphics::IBaseObject *PaperdollModel(CCObject *c)
-{
-    void *p = c->CCObject::GetCurrentModel();
-    return (Graphics::IBaseObject *)((p ? (char *)p - 8 : 0) + 8);
-}
-
-__forceinline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f &pos)
-{
-    m->SetPlaceXYZ(&pos.x);
-}
-
 #include "GUI/ComposeMorphTask.h"
 #include "ECResMan/ReadRequest.h"
 #include "GraphicsStructures/Object.h"
 #include "Multithreading/ThreadManager.h"
-// Asks Math/VectorUA4f.h and GUI/HeadPreset.h for the constructors that leave a vector unwritten.
 #include "GraphicsStructures/GraphicsStructuresManager.h"
-#pragma warning(disable : 4716)
-#include "AnimBaseWield.h"
 #include "CameraRig.h"
 #include "CCArea.h"
 #include "CCCreatureStats.h"
@@ -125,6 +88,53 @@ __forceinline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f
 #include <xmmintrin.h>
 #include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
+#include "Gff4/Field.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/TemplateView.h"
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include "Gff4/FlatFile.h"
+#include "Gff4/FlatRef.h"
+#include "Gff4/FlatListRef.h"
+#include "GraphicsStructures/ObjectBlueprint.h"
+#include <stdio.h>
+
+extern LodManager g_lodManager;
+
+extern CClientExoApp *g_clientExoApp;
+
+extern ECBase::ECString g_paperCreatureTag;
+
+namespace GraphicsStructures
+{
+class Object;
+
+}
+
+namespace GUI
+{
+void CopyEquipmentToPaperCreature(GraphicsStructures::Object *, GraphicsStructures::Object *, CCCreature *);
+
+}
+
+using GUI::GUIPaperdoll;
+
+typedef GUI::GUIPaperdoll::CommandCreateCreature CommandCreateCreature;
+
+__forceinline Graphics::IBaseObject *PaperdollModel(CCObject *c)
+{
+    void *p = c->CCObject::GetCurrentModel();
+    return (Graphics::IBaseObject *)((p ? (char *)p - 8 : 0) + 8);
+}
+
+__forceinline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f &pos)
+{
+    m->SetPlaceXYZ(&pos.x);
+}
+
+// Asks Math/VectorUA4f.h and GUI/HeadPreset.h for the constructors that leave a vector unwritten.
+#pragma warning(disable : 4716)
+#include "AnimBaseWield.h"
 
 extern "C" void _ReadBarrier();
 
@@ -658,12 +668,6 @@ static __forceinline void CopyTargetWeight(GUI::GUIPaperdoll *doll, const ECBase
     doll->SetMorphTargetWeight(target, doll->GetMorphTargetWeight(name), true);
 }
 
-#include "Gff4/Field.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/TemplateView.h"
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-
 // The field stores its list offset relative to the image data.
 __forceinline Gff4::ListReader Gff4::StructReader::ReadList(void *valueRef)
 {
@@ -813,12 +817,6 @@ template <class T, class A> __forceinline void ReadUniqueValues(Gff4::StructRead
 }
 
 } // namespace
-
-#include "Gff4/FlatFile.h"
-#include "Gff4/FlatRef.h"
-#include "Gff4/FlatListRef.h"
-#include "GraphicsStructures/ObjectBlueprint.h"
-#include <stdio.h>
 
 using ECBase::ECDynArray;
 

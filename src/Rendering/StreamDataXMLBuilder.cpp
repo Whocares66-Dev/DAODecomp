@@ -3,6 +3,12 @@
 #include <string.h>
 #include "dao_x87.h"
 #include "WideStringStream.h"
+#include <stdlib.h>
+#include <wchar.h>
+#include <hash_map>
+#include "ECBase/ECString.h"
+#include "ECBase/ECStringHashParams.h"
+#include "GraphicsStructures/StreamDataXMLBuilder.h"
 
 template <> std::wistream &std::wistream::get(wchar_t &ch);
 
@@ -10,13 +16,6 @@ namespace Math
 {
 unsigned short *__cdecl FloatsToHalfFloats(unsigned short *, const float *, unsigned int);
 }
-
-#include <stdlib.h>
-#include <wchar.h>
-#include <hash_map>
-#include "ECBase/ECString.h"
-#include "ECBase/ECStringHashParams.h"
-#include "GraphicsStructures/StreamDataXMLBuilder.h"
 
 typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > StreamAttrMap;
 

@@ -3,6 +3,8 @@
 
 #define PATHFINDING_MAP_ABSTRACTION_SEARCH_ENVIRONMENT_IMPLEMENTATION
 #include "Pathfinding/MapAbstractionSearchEnvironment.h"
+#include "Pathfinding/MapSearchEnvironment.h"
+#include <vector>
 
 namespace Pathfinding
 {
@@ -29,9 +31,6 @@ struct RouteVectorAccess : std::vector<unsigned int>
 };
 
 } // namespace Pathfinding
-
-#include "Pathfinding/MapSearchEnvironment.h"
-#include <vector>
 
 // From src/AI/0x00A457E0_Pathfinding_MapAbstractionSearchEnvironment_Cost.cpp
 // FUNCTION: 0x00A457E0

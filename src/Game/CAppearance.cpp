@@ -15,7 +15,6 @@ template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<Graphics
 #include "CClientOptions.h"
 #include "CRules.h"
 #include "ECBase/ECDynArray.h"
-#include "Gff4/BlockRef.h"
 #include "Graphics/IBaseObject.h"
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
@@ -23,6 +22,7 @@ template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<Graphics
 #include "TintFile.h"
 #include <math.h>
 #include <string.h>
+#include "CCCreature.h"
 
 static __forceinline void *TemplateResourceAddress(const CResRef &resource)
 {
@@ -1461,7 +1461,6 @@ CAppearance::CAppearance(const CAppearance &src)
 {
 }
 
-#include "CCCreature.h"
 static __forceinline void SetEmptyHeraldry(AnimBase *sink, const ECBase::ECString &name)
 {
     sink->SetHeraldryMap(0, const_cast<ECBase::ECString *>(&name));

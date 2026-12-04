@@ -1,5 +1,6 @@
 #include "AnimWeightRequests.h"
 #include "AnimBase.h"
+#include <stddef.h>
 
 // the exe calls resize(n) out of line (0x007F4CC0)
 template __declspec(noinline) void std::vector<AnimWeightRequests::Request>::resize(size_type);
@@ -11,7 +12,6 @@ __forceinline double MaxWeight(double a, double b)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-#include <stddef.h>
 namespace
 {
 typedef AnimWeightRequests StdLayoutClass0;

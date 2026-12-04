@@ -20,9 +20,14 @@
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 #include "Graphics/MaterialObjectManager.h"
-#include "Graphics/MaterialManager.h" // verified class header (tools/adopt.py)
+#include "Graphics/MaterialManager.h"
 #include "CClientExoApp.h"
 #include "Math/Matrix4x4f.h"
+#include "Graphics/IWindInstance.h"
+#include "GraphicsStructures/CSpeedTreeWind.h"
+#include "Graphics/IRenderableNode.h"
+#include "GraphicsStructures/ObjectNode.h"
+#include "Math/Vector3.h"
 #undef _interlockedbittestandreset
 #undef _interlockedbittestandset
 
@@ -202,9 +207,6 @@ float *GraphicsStructures::ClothWind::GetWindVector(float *out)
     return out;
 }
 
-#include "Graphics/IWindInstance.h"
-#include "GraphicsStructures/CSpeedTreeWind.h"
-
 // FUNCTION: 0x005865F0
 void GraphicsStructures::ClothWind::SampleWorldWind(void *position)
 {
@@ -301,9 +303,6 @@ float __fastcall RandomFloatInRange(GraphicsStructures::ClothWind *, float lo, f
     return (hi - lo) * f + lo;
 }
 
-#include "Graphics/IRenderableNode.h"
-#include "GraphicsStructures/ObjectNode.h" // verified class header (tools/adopt.py)
-
 namespace GraphicsStructures
 {
 void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags);
@@ -345,8 +344,6 @@ GraphicsStructures::ClothWind::ClothWind()
     worldWindSampler = 0;
     Reset();
 }
-
-#include "Math/Vector3.h"
 
 extern const double g_randomScale15;
 

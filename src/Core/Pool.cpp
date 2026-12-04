@@ -11,6 +11,10 @@
 #include <string.h>
 #include <wchar.h>
 #include <windows.h>
+#include <stdio.h>
+#include <stdarg.h>
+#include "ECMemory/PoolScope.h"
+#include "ECMemory/Pools.h"
 
 namespace ECPrivate
 {
@@ -25,9 +29,6 @@ static __forceinline void *PoolAlignAddress(void *p, unsigned int shift)
     unsigned int alignmentMask = static_cast<unsigned int>(mask);
     return reinterpret_cast<void *>((address + alignmentMask) & ~alignmentMask);
 }
-
-#include <stdio.h>
-#include <stdarg.h>
 
 // FUNCTION: 0x004B93D0
 ECPrivate::Pool::~Pool()
@@ -943,9 +944,6 @@ void *ECPrivate::Pool::Allocate(unsigned int size, unsigned int tagB, unsigned i
     }
     return 0;
 }
-
-#include "ECMemory/PoolScope.h"
-#include "ECMemory/Pools.h"
 
 namespace ECMemory
 {

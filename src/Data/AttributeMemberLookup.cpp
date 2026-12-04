@@ -1,6 +1,7 @@
 #include "SmartData/Attribute.h"
 #include "ECBase/ECDynArray.h"
 #include "TlkString.h"
+#include "HashMapUIntToString.h"
 
 namespace SmartData
 {
@@ -21,8 +22,6 @@ void *SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString> >,
     }
     return &g_nullAttribute;
 }
-
-#include "HashMapUIntToString.h"
 
 // From src/Data/0x004133A0_SmartData_Attribute_SetMemberName.cpp
 // FUNCTION: 0x004133A0

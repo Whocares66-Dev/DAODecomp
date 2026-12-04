@@ -4,10 +4,10 @@
 #include "ECBase/ECHashParams.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
-#include "Messages/Observer.h"        // verified class header (tools/adopt.py)
-#include "Messages/MessageReceiver.h" // verified class header (tools/adopt.py)
-#include "ECBase/ECString.h"          // verified class header (tools/adopt.py)
-#include "Messages/MessageObserver.h" // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"
+#include "Messages/MessageReceiver.h"
+#include "ECBase/ECString.h"
+#include "Messages/MessageObserver.h"
 #undef GetClassInfo
 #undef RegisterClass
 #define HasMember(args)                                                                                                \
@@ -19,9 +19,6 @@
 #include "SmartData/IAttribute.h"
 #undef GetMemberId
 #undef HasMember
-#include "Messages/Observer.h"
-#include "Messages/MessageReceiver.h"
-#include "Messages/MessageObserver.h"
 #include "Gff4/BlockRef.h"
 #include "Stub.h"
 #include <string.h>

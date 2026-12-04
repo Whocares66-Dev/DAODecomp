@@ -1,5 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHa /Gy /GF /MT /GR
 #include "CEzLcd.h"
+#include <vector>
+#include <list>
+#include "CLCDStreamingText.h"
+#include <windows.h>
+#include "CLCDCollection.h"
+#include <string>
 
 // Initializes an LCD page and clears its current and previous button states.
 // From src/ThirdParty_LogitechLCD/0x00898220_FUN_00898220.cpp
@@ -16,8 +22,6 @@ CEzLcdPage::CEzLcdPage(CEzLcd *parent, int width, int height)
     }
 }
 
-#include "CEzLcd.h"
-
 // Deletes each display object owned by the page.
 // From src/ThirdParty_LogitechLCD/0x008982C0_FUN_008982C0.cpp
 // FUNCTION: 0x008982C0
@@ -33,14 +37,10 @@ CEzLcdPage::~CEzLcdPage()
     }
 }
 
-#include <vector>
-
 // From src/ThirdParty_LogitechLCD/0x00899030_FUN_00899030.cpp
 // FUNCTION: 0x00898B90 std::allocator<unsigned int>::allocate
 // FUNCTION: 0x00899030 std::vector<unsigned int>::_Insert_n
 template class std::vector<unsigned int>;
-
-#include <list>
 
 class CLCDBase;
 
@@ -48,8 +48,6 @@ class CLCDBase;
 // From src/ThirdParty_LogitechLCD/0x00899850_FUN_00899850.cpp
 // FUNCTION: 0x00899850 std::list<CLCDBase*>::_Buynode
 template class std::list<CLCDBase *>;
-
-#include <list>
 
 class CLCDBase;
 typedef std::list<CLCDBase *> LCD_OBJECT_LIST;
@@ -61,8 +59,6 @@ template LCD_OBJECT_LIST::_Nodeptr LCD_OBJECT_LIST::_Buynode(_Nodeptr, _Nodeptr,
 
 // Destructor of CLCDStreamingText: removes its texts, releases the font, then
 // the strings and base.
-#include "CLCDStreamingText.h"
-#include <windows.h>
 
 // From src/ThirdParty_LogitechLCD/0x0089A440_FUN_0089A440.cpp
 // FUNCTION: 0x0089A440
@@ -76,9 +72,6 @@ CLCDStreamingText::~CLCDStreamingText()
     }
 }
 
-#include "CLCDStreamingText.h"
-#include "CLCDCollection.h"
-#include <string>
 // Own members +0x40..+0x5F are not touched here (the strings sit at +0x60 and
 // +0x7C, the font and alignment at +0x98/+0x9C). Initializes the streaming text and its
 // spacing.

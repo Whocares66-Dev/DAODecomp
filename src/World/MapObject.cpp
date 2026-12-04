@@ -10,6 +10,13 @@
 #include "MapTravelPoint.h"
 #include "MapPathSearch.h"
 #include <stdlib.h>
+#include "Resources.h"
+#include "CRules.h"
+#include "CClientOptions.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/StructReader.h"
 
 static __forceinline void CopyElement(Gff4::BlockRef &destination, Gff4::BlockRef source)
 {
@@ -696,15 +703,6 @@ void MapObject::RegisterObjects()
         } while (i < vec->size());
     }
 }
-
-#include "MapLocation.h"
-#include "Resources.h"
-#include "CRules.h"
-#include "CClientOptions.h"
-#include "Gff4/Field.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/StructReader.h"
 
 extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;

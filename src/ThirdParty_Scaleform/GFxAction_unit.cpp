@@ -71,6 +71,9 @@
 #include "GFxFSCommandHandler.h"
 #include <math.h>
 #include <string.h>
+#include "gfx/GASKeyAsObject.h"
+#include "gfx/GASMovieClipCtorFunction.h"
+#include "gfx/GASDoAction.h"
 
 // Built-ins and template members emitted by this translation unit.
 // FUNCTION: 0x009301A0 GAS_Math_exp
@@ -487,8 +490,6 @@ GASObject *GFxAction_CreateMathGlobalObject(GASStringContext *scArg)
 
     return mathVar;
 }
-
-#include "gfx/GASKeyAsObject.h"
 
 // FUNCTION: 0x00937A90
 void GASKeyAsObject::CleanupListeners()
@@ -1294,13 +1295,6 @@ void EmptyNativeConstructor(const GASFnCall &)
 
 void FUN_009CC4C0(const GASFnCall &fn);
 
-#include "gfx/GASLazyClassFactory.h"
-#include "gfx/GFxAction.h"
-#include "gfx/GFxTimers.h"
-#include "gfx/GASGlobalObject.h"
-#include "gfx/GASMovieClipCtorFunction.h"
-#include "gfx/GFxSprite.h"
-
 void FUN_00965C20(const GASFnCall &);
 // showLanguageBar(path): the IME manager loads and shows its language bar movie.
 // FUNCTION: 0x009330D0
@@ -1581,8 +1575,6 @@ void GASGlobalContext::UnregisterAllClasses()
 {
     RegisteredClasses.resize(0);
 }
-
-#include "gfx/GASDoAction.h"
 
 // FUNCTION: 0x00933300 GASDoAction::`scalar deleting destructor'
 // FUNCTION: 0x00937F50 GASDoAction::Execute

@@ -59,7 +59,6 @@ template <> ECBase::ECList<void *>::Cursor ECBase::ECList<void *>::Insert(void *
     return result;
 }
 
-#include <hash_map>
 struct HashCompare
 {
     enum

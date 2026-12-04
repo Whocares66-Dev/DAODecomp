@@ -6,6 +6,8 @@
 #include "EffectMatcherVector.h"
 #include "EffectsManager.h"
 #include "CCArea.h"
+#include "AIMaster.h"
+#include "CClientExoApp.h"
 
 struct VisualEffectMatchers
 {
@@ -46,10 +48,6 @@ struct IdMatchers : public EffectMatcherVector
         push_back(EffectMatcher(effectId));
     }
 };
-
-#include "AIMaster.h"
-
-#include "CClientExoApp.h"
 
 // Defined here as in the original unit: the compiler then knows Get keeps ecx.
 __declspec(noinline) void *EffectsManager::Get()

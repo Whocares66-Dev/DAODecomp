@@ -3,6 +3,7 @@
 
 #include "Math/AABB.h"
 #include "Math/Matrix4x4f.h"
+#include "Math/Vector3.h"
 
 namespace Math
 {
@@ -29,8 +30,6 @@ bool __cdecl ClipSegmentToAABB(const Math::Vector4f *a, const Math::Vector4f *b,
                                const Math::Vector4f *mx, Math::Vector4f *hit, Math::Vector4f *unk);
 
 }
-
-#include "Math/Vector3.h"
 
 // From src/Core/0x004522E0_Math_CollisionObject_operator.cpp
 

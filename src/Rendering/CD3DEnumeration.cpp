@@ -3,6 +3,7 @@
 #include "D3DDeviceCombo.h"
 #include "D3DDeviceInfo.h"
 #include "D3DDriver/D3DDisplaySettings.h"
+#include "ECBase/ECDynArrayOps.h"
 
 // out of line in the exe (one folded body per element size)
 template __declspec(noinline) bool std::vector<D3DDISPLAYMODE>::empty() const;
@@ -435,4 +436,3 @@ CD3DEnumeration *CD3DEnumeration::Get()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

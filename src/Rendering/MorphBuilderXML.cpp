@@ -13,6 +13,10 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
+#include "GraphicsStructures/TransformBuilder.h"
+#include <ctype.h>
+#include "WideStringStream.h"
+#include <stddef.h>
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
@@ -30,8 +34,6 @@ extern ECBase::ECString g_morphNameAttribute;
 
 extern ECBase::ECString g_morphBuilderMorExtension;
 
-#include "GraphicsStructures/TransformBuilder.h"
-
 __forceinline void StoreVector(float *out, const float &x, const float &y, const float &z)
 {
     __declspec(align(16)) Math::Vector4f v;
@@ -40,11 +42,6 @@ __forceinline void StoreVector(float *out, const float &x, const float &y, const
     v.z = z;
     *(__m128 *)out = *(__m128 *)&v;
 }
-
-#include <ctype.h>
-#include "WideStringStream.h"
-
-#include <stddef.h>
 
 namespace
 {

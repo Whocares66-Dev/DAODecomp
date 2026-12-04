@@ -1,8 +1,10 @@
 #include "PlotItems.h"
 #include "ItemLocation.h"
-#include "DirtyFlaggable.h" // verified class header (tools/adopt.py)
+#include "DirtyFlaggable.h"
 #include "ECBase/ECDynArray.h"
 #include "ListItemLocation.h"
+#include <vector>
+#include "DirtyFlaggableInline.h"
 
 template <> void ECBase::ECDynArray<void *>::RemoveValue(void *const &value) throw();
 
@@ -39,12 +41,6 @@ PlotItems::~PlotItems()
 
 // From src/Game/0x0080D0A0_PlotItems_PlotItems.cpp
 // Candidate for 0x0080D0A0 PlotItems::PlotItems.
-
-#include <vector>
-#include "ItemLocation.h"
-#include "ListItemLocation.h"
-#include "DirtyFlaggableInline.h"
-#include "PlotItems.h"
 
 // FUNCTION: 0x0080D0A0
 PlotItems::PlotItems(unsigned int owner) : ListItemLocation(owner)

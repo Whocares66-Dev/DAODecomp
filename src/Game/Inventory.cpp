@@ -24,6 +24,7 @@
 #include <vector>
 #include "Gff4/Template.h"
 #include "Gff4/FieldIds.h"
+#include "ECBase/ECDynArrayOps.h"
 
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {
@@ -447,4 +448,3 @@ void Inventory::RemoveItem(CCItem *)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

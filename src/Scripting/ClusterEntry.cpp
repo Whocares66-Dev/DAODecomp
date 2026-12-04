@@ -1,4 +1,11 @@
 #include "ClusterEntry.h"
+#include "ScriptCommand.h"
+#include "CVirtualMachine.h"
+#include "CRules.h"
+#include "CCCreature.h"
+#include "CCCreatureStats.h"
+#include "CCParty.h"
+#include "CClientExoApp.h"
 
 // FUNCTION: 0x00669DE0
 ClusterEntry::ClusterEntry()
@@ -13,13 +20,6 @@ ClusterEntry::~ClusterEntry()
 }
 
 // From src/Scripting/0x00669AB0_ScriptCommand_HasAddOrRemoveAbility.cpp
-#include "ScriptCommand.h"
-#include "CVirtualMachine.h"
-#include "CRules.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
-#include "CCParty.h"
-#include "CClientExoApp.h"
 
 extern CRules *g_rules;
 

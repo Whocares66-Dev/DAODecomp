@@ -59,6 +59,7 @@
 #include "Gff4/StructReader.h"
 #include "Stub.h"
 #include <Multithreading/ScopedLock.h>
+#include "ECBase/ECDynArrayOps.h"
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -2720,4 +2721,3 @@ Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16> Physics::
 // FUNCTION: 0x00539F50 std::vector<Math::CollisionOutputParameter>::push_back
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

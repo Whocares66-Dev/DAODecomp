@@ -7,13 +7,14 @@
 #include "FacialAnimation/FacialAnimationPlayer.h"
 #include "Multithreading/ScopedLock.h"
 #include "ECBase/ECDynArray.h"
-#include "Multithreading/Mutex.h"      // verified class header (tools/adopt.py)
-#include "Graphics/IMemoryFootprint.h" // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h"
+#include "Graphics/IMemoryFootprint.h"
 #include "FacialAnimation/FacialAnimationBlueprint.h"
 #include "Resources.h"
 #include "OC3Ent/Face/FxActor.h"
 #include "OC3Ent/Face/FxAnimSet.h"
 #include "OC3Ent/Face/FxMemoryAllocationPolicy.h"
+#include "ECBase/ECDynArrayOps.h"
 
 extern const unsigned int DAT_00AF046C;
 
@@ -595,4 +596,3 @@ MapWithDescriptor DAT_00c3bb5c((LocString())); // unit not proven: placed by tu_
 MapWithDescriptor DAT_00c3bb94((LocString())); // unit not proven: placed by tu_map object range
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

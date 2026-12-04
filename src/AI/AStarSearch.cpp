@@ -1,5 +1,8 @@
 #include "Pathfinding/AbstractSearch.h"
 #include <string.h>
+#include "Pathfinding/MapAbstraction.h"
+#include "ECBase/ECDynArray.h"
+#include "Pathfinding/MapAbstractionBuilder.h"
 
 typedef ECBase::ECHashMap<unsigned, Pathfinding::AStarSearch::Node> AStarNodeMap;
 typedef AStarNodeMap::Base::_Mybase AStarHash;
@@ -213,9 +216,6 @@ void Pathfinding::AStarSearch::HeapUpdate(void *input)
 
 // From src/AI/0x00A50FC0_Pathfinding_MapAbstractionBuilder_BuildSuperLevel.cpp
 void __cdecl operator delete(void *) throw();
-#include "Pathfinding/MapAbstraction.h" // verified class header (tools/adopt.py)
-#include "ECBase/ECDynArray.h"
-#include "Pathfinding/MapAbstractionBuilder.h"
 namespace ECMemory
 {
 }

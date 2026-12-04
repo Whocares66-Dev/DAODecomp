@@ -9,6 +9,7 @@
 #include "Equipment.h"
 #include "StringPairEntry.h"
 #include "ThreatEntry.h"
+#include "ECBase/ECDynArrayOps.h"
 
 // FUNCTION: 0x007C33D0
 void CCCombatData::SetWeaponsDrawn(unsigned char drawn, int which)
@@ -220,4 +221,3 @@ const WeaponSetRecord CCCombatData::s_weaponSetTW(2, L"TW.anb", L"TWOverlay.anb"
 const WeaponSetRecord CCCombatData::s_weaponSetDW(3, L"DW.anb", L"DWOverlay.anb");
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

@@ -4,160 +4,161 @@
 #include "PerformAbilityMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
+#include "GiftItemMessage.h"
+#include "RequestTargetMessage.h"
+#include "SkipDialogMessage.h"
+#include "SelectResponseMessage.h"
+#include "SelectCharacterMessage.h"
+#include "SelectNextCharacterMessage.h"
+#include "SelectPreviousCharacterMessage.h"
+#include "SelectPartyMemberIndexMessage.h"
+#include "ToggleFullPartySelectMessage.h"
+#include "ToggleHoldPartyMessage.h"
+#include "SelectPartyMemberUnderCursorMessage.h"
+#include "SelectHostileUnderCursorMessage.h"
+#include "ShowPartyPickerMessage.h"
+#include "CenterOnMainPartyMemberMessage.h"
+#include "CenterOnObjectUnderCursorMessage.h"
+#include "CenterOnObjectMessage.h"
+#include "SetGameModeMessage.h"
+#include "AcceptChantersQuestMessage.h"
+#include "ClearChanterBoardMessage.h"
+#include "ApplyPartyPickerChangesMessage.h"
+#include "WorldMapClosedMessage.h"
+#include "WorldMapSwapMapsMessage.h"
+#include "MakeDonationMessage.h"
+#include "MarkCodexAsReadMessage.h"
+#include "MarkAllCodexAsReadMessage.h"
+#include "PerformDefaultActionOnTargetMessage.h"
+#include "PerformSecondaryActionOnTargetMessage.h"
+#include "PreMoveCharacterToLocationMessage.h"
+#include "MoveCharacterToLocationMessage.h"
+#include "ToggleRunWalkMessage.h"
+#include "ToggleTacticalCameraMessage.h"
+#include "FocusCameraOnObject.h"
+#include "CursorMovedMessage.h"
+#include "GUICursorLeftButtonDownMessage.h"
+#include "GUICursorLeftButtonUpMessage.h"
+#include "GUICursorLeftButtonDblClickMessage.h"
+#include "GUICursorMiddleButtonDownMessage.h"
+#include "GUICursorMiddleButtonUpMessage.h"
+#include "GUICursorMiddleButtonDblClickMessage.h"
+#include "GUICursorRightButtonDownMessage.h"
+#include "GUICursorRightButtonUpMessage.h"
+#include "GUICursorRightButtonDblClickMessage.h"
+#include "GUICursorMovedMessage.h"
+#include "GUICursorScrollUpMessage.h"
+#include "GUICursorScrollDownMessage.h"
+#include "ActivateLinearTargetModeMessage.h"
+#include "ActivateAnalogTargetModeMessage.h"
+#include "SelectNextHostileTargetMessage.h"
+#include "SelectPreviousHostileTargetMessage.h"
+#include "SelectNextUsableObjectMessage.h"
+#include "SelectPreviousUsableObjectMessage.h"
+#include "SelectNextCreatureTargetMessage.h"
+#include "SelectPreviousCreatureTargetMessage.h"
+#include "IsValidTargetMessage.h"
+#include "SetFullScreenGUIMessage.h"
+#include "ToggleFullScreenGUIMessage.h"
+#include "DisplayLastFullScreenGUIMessage.h"
+#include "HideFullScreenGUIMessage.h"
+#include "ToggleMainInterfaceMessage.h"
+#include "HideGUIScreenMessage.h"
+#include "PushGUIScreenMessage.h"
+#include "VC8StringOperations.h"
+#include "PopGUIScreenMessage.h"
+#include "ConsumeTutorialMessage.h"
+#include "CycleFullScreenGUILeftMessage.h"
+#include "CycleFullScreenGUIRightMessage.h"
+#include "SetSaveLoadModeMessage.h"
+#include "SaveGameMessage.h"
+#include "LoadGameMessage.h"
+#include "ResumeGameMessage.h"
+#include "LoadExternalSaveMessage.h"
+#include "DeleteSaveGameMessage.h"
+#include "SaveKeyFrameMessage.h"
+#include "RefreshHeroesMessage.h"
+#include "RefreshHeroesForImportMessage.h"
+#include "SelectHeroMessage.h"
+#include "DeleteHeroMessage.h"
+#include "UpdateHeroAppearanceMessage.h"
+#include "ImportHeroMessage.h"
+#include "CharGenUpdateBeardMessage.h"
+#include "UsePlotActionMessage.h"
+#include "CameraZoomInMessage.h"
+#include "CameraZoomOutMessage.h"
+#include "PerformAbilityOnTargetUnderCursorMessage.h"
+#include "CancelAbilityTargetingMessage.h"
+#include "PerformAbilityOnSelectedTargetMessage.h"
+#include "PerformAbilityOnPlayerMessage.h"
+#include "PerformPrimaryActionOnTargetUnderCursorMessage.h"
+#include "PerformSecondaryActionOnTargetUnderCursorMessage.h"
+#include "DisplayContextMenuMessage.h"
+#include "HideContextMenuMessage.h"
+#include "PerformUseObjectMessage.h"
+#include "InventoryClosedMessage.h"
+#include "PauseMessage.h"
+#include "UnpauseMessage.h"
+#include "UserTogglePauseMessage.h"
+#include "RefreshCreditEntriesMessage.h"
+#include "ShowCreditsMessage.h"
+#include "AcquireItemMessage.h"
+#include "AcquireAllItemsMessage.h"
+#include "DropItemMessage.h"
+#include "EquipItemMessage.h"
+#include "UnequipItemMessage.h"
+#include "SwitchWeaponSetMessage.h"
+#include "SwitchWeaponSetNowMessage.h"
+#include "DisplayFloatyMessage.h"
+#include "ShowFloatyMessage.h"
+#include "HideFloatyMessage.h"
+#include "ShowAllFloatiesMessage.h"
+#include "HideAllFloatiesMessage.h"
+#include "SkipCutsceneMessage.h"
+#include "SkipMovieMessage.h"
+#include "RimLoadedMessage.h"
+#include <new>
+#include "RimUnloadedMessage.h"
+#include "ShutDownToStartMenuMessage.h"
+#include "LeftThumbstickMessage.h"
+#include "RightThumbstickMessage.h"
+#include "TeleportPlayerMessage.h"
+#include "DeathResurrectPartyMessage.h"
+#include "ExitToStartMenuMessage.h"
+#include "CharGenGoBackMessage.h"
+#include "SetClientOptionMessage.h"
+#include "CommitOptionsMessage.h"
+#include "RestoreDefaultsMessage.h"
+#include "NextPageMessage.h"
+#include "PrevPageMessage.h"
+#include "TakeScreenshotMessage.h"
+#include "EnableObjectGlowMessage.h"
+#include "DisableObjectGlowMessage.h"
+#include "ShowAllGuiLabelsMessage.h"
+#include "RawInputMessage.h"
+#include "EnableKeyRemappingMessage.h"
+#include "DisableKeyRemappingMessage.h"
+#include "SubmitPartyChangesMessage.h"
+#include "ExitPartyPickerMessage.h"
+#include "UnselectPartyMemberMessage.h"
+#include "ClearPartyPickerMessage.h"
+#include "HideAbilityHeaderMessage.h"
+#include "ShowAbilityHeaderMessage.h"
+#include "OpenConsoleMessage.h"
 
 Messages::ClassInfo PerformAbilityMessage::s_classInfo = {-1, 0};
 
 unsigned int PerformAbilityMessage::GetType::s_guard;
 
-#include "GiftItemMessage.h"
-
-#include "RequestTargetMessage.h"
-
-#include "SkipDialogMessage.h"
-
-#include "SelectResponseMessage.h"
-
-#include "SelectCharacterMessage.h"
-
-#include "SelectNextCharacterMessage.h"
-
-#include "SelectPreviousCharacterMessage.h"
-
-#include "SelectPartyMemberIndexMessage.h"
-
 Messages::ClassInfo SelectPartyMemberIndexMessage::s_classInfo = {-1, 0};
 
 unsigned int SelectPartyMemberIndexMessage::GetType::s_guard;
-
-#include "ToggleFullPartySelectMessage.h"
-
-#include "ToggleHoldPartyMessage.h"
-
-#include "SelectPartyMemberUnderCursorMessage.h"
-
-#include "SelectHostileUnderCursorMessage.h"
-
-#include "ShowPartyPickerMessage.h"
-
-#include "CenterOnMainPartyMemberMessage.h"
-
-#include "CenterOnObjectUnderCursorMessage.h"
-
-#include "CenterOnObjectMessage.h"
-
-#include "SetGameModeMessage.h"
-
-#include "AcceptChantersQuestMessage.h"
-
-#include "ClearChanterBoardMessage.h"
-
-#include "ApplyPartyPickerChangesMessage.h"
-
-#include "WorldMapClosedMessage.h"
-
-#include "WorldMapSwapMapsMessage.h"
-
-#include "MakeDonationMessage.h"
-
-#include "MarkCodexAsReadMessage.h"
-
-#include "MarkAllCodexAsReadMessage.h"
-
-#include "PerformDefaultActionOnTargetMessage.h"
-
-#include "PerformSecondaryActionOnTargetMessage.h"
-
-#include "PreMoveCharacterToLocationMessage.h"
-
-#include "MoveCharacterToLocationMessage.h"
-
-#include "ToggleRunWalkMessage.h"
-
-#include "ToggleTacticalCameraMessage.h"
-
-#include "FocusCameraOnObject.h"
-
-#include "CursorMovedMessage.h"
-
-#include "GUICursorLeftButtonDownMessage.h"
-
-#include "GUICursorLeftButtonUpMessage.h"
-
-#include "GUICursorLeftButtonDblClickMessage.h"
-
-#include "GUICursorMiddleButtonDownMessage.h"
-
-#include "GUICursorMiddleButtonUpMessage.h"
-
-#include "GUICursorMiddleButtonDblClickMessage.h"
-
-#include "GUICursorRightButtonDownMessage.h"
-
-#include "GUICursorRightButtonUpMessage.h"
-
-#include "GUICursorRightButtonDblClickMessage.h"
-
-#include "GUICursorMovedMessage.h"
-
-#include "GUICursorScrollUpMessage.h"
 
 extern "C" int atexit(void(__cdecl *func)(void));
 
 void FUN_00AD7FC0();
 
-#include "GUICursorScrollDownMessage.h"
-
-#include "ActivateLinearTargetModeMessage.h"
-
-#include "ActivateAnalogTargetModeMessage.h"
-
-#include "SelectNextHostileTargetMessage.h"
-
-#include "SelectPreviousHostileTargetMessage.h"
-
-#include "SelectNextUsableObjectMessage.h"
-
-#include "SelectPreviousUsableObjectMessage.h"
-
-#include "SelectNextCreatureTargetMessage.h"
-
-#include "SelectPreviousCreatureTargetMessage.h"
-
-#include "IsValidTargetMessage.h"
-
-#include "SetFullScreenGUIMessage.h"
-#include "ToggleFullScreenGUIMessage.h"
-
-#include "DisplayLastFullScreenGUIMessage.h"
-
-#include "HideFullScreenGUIMessage.h"
-
 int __cdecl atexit(void(__cdecl *func)(void));
-
-#include "ToggleMainInterfaceMessage.h"
-
-#include "HideGUIScreenMessage.h"
-
-#include "PushGUIScreenMessage.h"
-#include "VC8StringOperations.h"
-
-#include "PopGUIScreenMessage.h"
-
-#include "ConsumeTutorialMessage.h"
-
-#include "CycleFullScreenGUILeftMessage.h"
-
-#include "CycleFullScreenGUIRightMessage.h"
-
-#include "SetSaveLoadModeMessage.h"
-
-#include "SaveGameMessage.h"
-
-#include "LoadGameMessage.h"
-
-#include "ResumeGameMessage.h"
-
-#include "LoadExternalSaveMessage.h"
 
 __forceinline void LinkGameMessageParent()
 {
@@ -168,93 +169,11 @@ __forceinline void LinkGameMessageParent()
     }
 }
 
-#include "DeleteSaveGameMessage.h"
-
-#include "SaveKeyFrameMessage.h"
-
-#include "RefreshHeroesMessage.h"
-
-#include "RefreshHeroesForImportMessage.h"
-
-#include "SelectHeroMessage.h"
-
-#include "DeleteHeroMessage.h"
-
-#include "UpdateHeroAppearanceMessage.h"
-
-#include "ImportHeroMessage.h"
-
-#include "CharGenUpdateBeardMessage.h"
-
-#include "UsePlotActionMessage.h"
-
-#include "CameraZoomInMessage.h"
-
-#include "CameraZoomOutMessage.h"
-
-#include "PerformAbilityOnTargetUnderCursorMessage.h"
-
-#include "CancelAbilityTargetingMessage.h"
-
-#include "PerformAbilityOnSelectedTargetMessage.h"
-
-#include "PerformAbilityOnPlayerMessage.h"
-
-#include "PerformPrimaryActionOnTargetUnderCursorMessage.h"
-
 Messages::ClassInfo PerformPrimaryActionOnTargetUnderCursorMessage::s_classInfo = {-1, 0};
 
 unsigned int PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard;
 
-#include "PerformSecondaryActionOnTargetUnderCursorMessage.h"
-
-#include "DisplayContextMenuMessage.h"
-
 void FUN_00AD8230();
-
-#include "HideContextMenuMessage.h"
-
-#include "PerformUseObjectMessage.h"
-
-#include "InventoryClosedMessage.h"
-
-#include "PauseMessage.h"
-
-#include "UnpauseMessage.h"
-
-#include "UserTogglePauseMessage.h"
-
-#include "RefreshCreditEntriesMessage.h"
-#include "ShowCreditsMessage.h"
-
-#include "AcquireItemMessage.h"
-#include "AcquireAllItemsMessage.h"
-
-#include "DropItemMessage.h"
-
-#include "EquipItemMessage.h"
-
-#include "UnequipItemMessage.h"
-
-#include "SwitchWeaponSetMessage.h"
-
-#include "SwitchWeaponSetNowMessage.h"
-
-#include "DisplayFloatyMessage.h"
-
-#include "ShowFloatyMessage.h"
-#include "HideFloatyMessage.h"
-
-#include "ShowAllFloatiesMessage.h"
-
-#include "HideAllFloatiesMessage.h"
-
-#include "SkipCutsceneMessage.h"
-
-#include "SkipMovieMessage.h"
-
-#include "RimLoadedMessage.h"
-#include <new>
 
 __forceinline RimLoadedMessage::NameStorage::NameStorage()
 {
@@ -283,8 +202,6 @@ __forceinline RimLoadedMessage::NameStorage &RimLoadedMessage::NameStorage::oper
     return *this;
 }
 
-#include "RimUnloadedMessage.h"
-
 __forceinline RimUnloadedMessage::NameStorage::NameStorage()
 {
     reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString();
@@ -306,65 +223,23 @@ __forceinline RimUnloadedMessage::NameStorage::~NameStorage()
     reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
 }
 
-#include "ShutDownToStartMenuMessage.h"
-
-#include "LeftThumbstickMessage.h"
-#include "RightThumbstickMessage.h"
-
-#include "TeleportPlayerMessage.h"
-
-#include "DeathResurrectPartyMessage.h"
-
-#include "ExitToStartMenuMessage.h"
-
-#include "CharGenGoBackMessage.h"
-
-#include "SetClientOptionMessage.h"
-
 // namespace
 
-#include "CommitOptionsMessage.h"
-
-#include "RestoreDefaultsMessage.h"
-
-#include "NextPageMessage.h"
-
-#include "PrevPageMessage.h"
-
-#include "TakeScreenshotMessage.h"
-
 // namespace
-
-#include "EnableObjectGlowMessage.h"
 
 Messages::ClassInfo EnableObjectGlowMessage::s_classInfo = {-1, 0};
 
 unsigned int EnableObjectGlowMessage::GetType::s_guard;
 
-#include "DisableObjectGlowMessage.h"
-
 Messages::ClassInfo DisableObjectGlowMessage::s_classInfo = {-1, 0};
 
 unsigned int DisableObjectGlowMessage::GetType::s_guard;
 
-#include "ShowAllGuiLabelsMessage.h"
-
-#include "RawInputMessage.h"
-
 void *operator new(unsigned int size);
-
-#include "EnableKeyRemappingMessage.h"
-
-#include "DisableKeyRemappingMessage.h"
-
-#include "SubmitPartyChangesMessage.h"
-#include "ExitPartyPickerMessage.h"
 
 Messages::ClassInfo ExitPartyPickerMessage::s_classInfo = {-1, 0};
 
 unsigned int ExitPartyPickerMessage::GetType::s_guard;
-
-#include "UnselectPartyMemberMessage.h"
 
 Messages::ClassInfo UnselectPartyMemberMessage::s_classInfo = {-1, 0};
 
@@ -387,14 +262,6 @@ class MessageStream
     virtual void vf2C();
     virtual void ReadField(void *field);
 };
-
-#include "ClearPartyPickerMessage.h"
-
-#include "HideAbilityHeaderMessage.h"
-
-#include "ShowAbilityHeaderMessage.h"
-
-#include "OpenConsoleMessage.h"
 
 // From src/Messaging/0x00775FF0_PerformAbilityMessage_Create.cpp
 // FUNCTION: 0x00775FF0
