@@ -9,82 +9,32 @@
 #include "RimLoadedMessage.h"
 #include "Messages/DataStream.h"
 #include <new>
+#include "RIMTreeManager.h"
+#include "Gff4/StructReader.h"
+#include "ECResMan/ResMan.h"
+#include <stddef.h>
 
-// From src/Game/0x006042C0_CGameObject_ReadFields.cpp
-// FUNCTION: 0x006042C0
-int CGameObject::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags)
+namespace
 {
-    return 1;
-}
+typedef RIMTreeManager StdLayoutClass0;
 
-// From src/Game/0x00A57F70_CGameObject_GetDebugString.cpp
-// FUNCTION: 0x00A57F70
-void CGameObject::GetDebugString(void *outString)
-{
-    if (AsModule())
-    {
-        ((ECBase::ECString *)outString)->Assign(L"CModule");
-        return;
-    }
-    if (AsArea())
-    {
-        ((ECBase::ECString *)outString)->Assign(L"CArea");
-        return;
-    }
-    if (GetCreature())
-    {
-        ((ECBase::ECString *)outString)->Assign(L"CCreature");
-        return;
-    }
-    if (AsItem())
-    {
-        ((ECBase::ECString *)outString)->Assign(L"CItem");
-        return;
-    }
-    if (AsTrigger())
-    {
-        ((ECBase::ECString *)outString)->Assign(L"CTrigger");
-        return;
-    }
-    if (AsWayPoint())
-    {
-        ((ECBase::ECString *)outString)->Assign(L"CWaypoint");
-        return;
-    }
-    if (AsProjectile())
-    {
-        ((ECBase::ECString *)outString)->Assign(L"CProjectile");
-        return;
-    }
-    if (AsPlaceable())
-    {
-        ((ECBase::ECString *)outString)->Assign(L"CPlaceable");
-        return;
-    }
-    if (AsAreaOfEffectObject())
-    {
-        ((ECBase::ECString *)outString)->Assign(L"CAreaOfEffectObject");
-        return;
-    }
-    if (AsVisualEffect())
-    {
-        ((ECBase::ECString *)outString)->Assign(L"CCVisualEffect");
-        return;
-    }
-    if (AsObject())
-    {
-        ((ECBase::ECString *)outString)->Assign(L"CCObject");
-        return;
-    }
-    ((ECBase::ECString *)outString)->Assign(L"CGameObject");
-}
+typedef char StdOffset0_rootTree[offsetof(StdLayoutClass0, rootTree) == 0x8 ? 1 : -1];
 
-// From src/Game/0x00A581F0_CGameObject_IsOfTypeMask.cpp
-// FUNCTION: 0x00A581F0
-bool CGameObject::IsOfTypeMask(unsigned int mask)
-{
-    return ((1u << (typeId - 1)) & mask) != 0;
-}
+typedef char StdOffset0_loadedTrees[offsetof(StdLayoutClass0, loadedTrees) == 0xC ? 1 : -1];
+
+typedef char StdOffset0_loadingTrees[offsetof(StdLayoutClass0, loadingTrees) == 0x1C ? 1 : -1];
+
+typedef char StdOffset0_queuedTrees[offsetof(StdLayoutClass0, queuedTrees) == 0x2C ? 1 : -1];
+
+typedef char StdOffset0_unloadingTrees[offsetof(StdLayoutClass0, unloadingTrees) == 0x3C ? 1 : -1];
+
+typedef char StdOffset0_unloadTimer[offsetof(StdLayoutClass0, unloadTimer) == 0x4C ? 1 : -1];
+
+typedef char StdOffset0_childTrees[offsetof(StdLayoutClass0, childTrees) == 0x50 ? 1 : -1];
+
+} // namespace
+
+#include "RimUnloadedMessage.h"
 
 // From src/Game/0x00A58230_CGameObject_CGameObject.cpp
 // FUNCTION: 0x00A58230
@@ -117,6 +67,12 @@ void CGameObject::DefineObjectIdField(void *saveTemplate, void *registry)
     schema->AddField(0x17, Gff4::FieldType(5));
 }
 
+// FUNCTION: 0x00A58300
+ECBase::ECDynArray<ECBase::ECString> *RIMTree::GetAddress_0x48()
+{
+    return &rimNames;
+}
+
 // Slot 7: not a module (0x004137B0, the shared "return 0").
 int CGameObject::AsModule()
 {
@@ -126,5 +82,12 @@ int CGameObject::AsModule()
 // From src/Messaging/0x00A58330_RimLoadedMessage_RimLoadedMessage_FromName.cpp
 // FUNCTION: 0x00A58330
 RimLoadedMessage::RimLoadedMessage(const ECBase::ECString &name) : Messages::GameMessage(), rimName(name)
+{
+}
+
+// From
+// src/Messaging/0x00A58390_RimUnloadedMessage_RimUnloadedMessage_FromName.cpp
+// FUNCTION: 0x00A58390
+RimUnloadedMessage::RimUnloadedMessage(const ECBase::ECString &n) : name(n)
 {
 }

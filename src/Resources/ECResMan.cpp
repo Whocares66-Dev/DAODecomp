@@ -46,46 +46,6 @@ static __forceinline void AddNamedSource(const ECBase::ECString &name, unsigned 
     ECResMan::Manager()->AddSource(&name, flag, priority, skip, 0, p6, 0);
 }
 
-// From src/Resources/0x004C55F0_ECResMan_IsValidResourceName.cpp
-// FUNCTION: 0x004C55F0
-bool __cdecl ECResMan::IsValidResourceName(const ECBase::ECString &name, bool strictSingleDot)
-{
-    int length = name.GetLength();
-    int lastDot = -1;
-    if (length == 0 || length > 32)
-        return false;
-
-    for (int i = 0; i < length; ++i)
-    {
-        wchar_t c = name.CharAt(i);
-        if (c == L'.')
-        {
-            if (lastDot > 0 && strictSingleDot == true)
-                return false;
-            lastDot = i;
-        }
-        else if ((c < L'a' || c > L'z') && (c < L'A' || c > L'Z') && (c < L'0' || c > L'9') && c != L'_' && c != L'-' &&
-                 c != L'(' && c != L')' && c != L' ')
-        {
-            return false;
-        }
-    }
-    if (lastDot >= 1 && length - lastDot <= 4)
-        return true;
-    return false;
-}
-
-// FUNCTION: 0x004C7990
-ECResMan::ResMan *ECResMan::Manager()
-{
-    static ResMan *s_manager;
-    if (s_manager == 0)
-    {
-        s_manager = new ResMan();
-    }
-    return s_manager;
-}
-
 // From src/Resources/0x004E6EE0_ECResMan_GetFileExtension.cpp
 // FUNCTION: 0x004E6EE0
 ECBase::ECString ECResMan::GetFileExtension(ECBase::ECString *path)

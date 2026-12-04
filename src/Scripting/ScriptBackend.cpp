@@ -104,18 +104,6 @@ void CScriptEvent::ForScript_SetEventResource(unsigned int index, ECBase::ECStri
     }
 }
 
-// FUNCTION: 0x0069D340
-int CCPlayer::ForScript_GetPlayTime()
-{
-    EclipseGame *game = EclipseGame::Get();
-    EC::ITimer *timer = game->timerB4;
-    int now = static_cast<int>(timer->GetTotalSeconds());
-    int delta = now - playTime;
-    playTime = now;
-    unk88 += delta;
-    return unk88;
-}
-
 // FUNCTION: 0x0069F440
 void CCCreature::ForScript_InitHeartbeat(float interval)
 {

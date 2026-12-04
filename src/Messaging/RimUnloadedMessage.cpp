@@ -53,10 +53,3 @@ void *RimUnloadedMessage::GetName()
     static ECBase::ECString s_name(L"RimUnloadedMessage");
     return &s_name;
 }
-
-// From
-// src/Messaging/0x00A58390_RimUnloadedMessage_RimUnloadedMessage_FromName.cpp
-// FUNCTION: 0x00A58390
-RimUnloadedMessage::RimUnloadedMessage(const ECBase::ECString &n) : name(n)
-{
-}

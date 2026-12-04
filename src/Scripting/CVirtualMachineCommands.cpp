@@ -1438,50 +1438,6 @@ void CVirtualMachineCommands::InitializeCommands()
     Register(0x359, HandlerAddress(&ScriptCommand::ISPRC), "COMMAND_ISPRC");
 }
 
-// From
-// src/Scripting/0x006D3A50_CVirtualMachineCommands_GetGameDefinedStructureDisplayName.cpp
-// FUNCTION: 0x006D3A50
-ECBase::ECString CVirtualMachineCommands::GetGameDefinedStructureDisplayName(int type)
-{
-    int id = 0;
-    if (type == 0)
-    {
-        id = 0xbcb;
-    }
-    else if (type == 1)
-    {
-        id = 0xbca;
-    }
-    else if (type == 2)
-    {
-        id = 0x10600;
-    }
-    else if (type == 3)
-    {
-        id = 0xbe8;
-    }
-    else if (type == 4)
-    {
-        id = type + 0x28;
-    }
-    else if (type == 5)
-    {
-        id = 0xbc8;
-    }
-    else if (type == 6)
-    {
-        id = 0xbc9;
-    }
-    else if (type == 7)
-    {
-        id = 0x1899;
-    }
-    ECBase::ECString tmp;
-    GetText(g_tlkTable, id, &tmp);
-    ECBase::ECString ret(tmp);
-    return ret;
-}
-
 #undef GetObject
 
 using ECBase::ECString;
@@ -1812,9 +1768,4 @@ void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *struc
         *outLabel = label;
         *outValue = value;
     }
-}
-
-// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
-void CVirtualMachineCommands::vf64()
-{
 }

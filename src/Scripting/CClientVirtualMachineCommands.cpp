@@ -195,6 +195,129 @@ static __forceinline ResRef CopyResRef(const void *p)
 template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
 
 #pragma inline_depth(0)
+#include "ECResMan/ResMan.h"
+#include "ECResMan/ResourceSource.h"
+#include "ECResMan/RIMSource.h"
+#include "ECResMan/DirectorySource.h"
+#include "ECResMan/ErfSource.h"
+#include "ECResMan/DeleteSourceTask.h"
+#include "ECResMan/RIMLoadTask.h"
+#include "Multithreading/ThreadManager.h"
+#include "Resource.h"
+#include "dao_vc8_intrin.h"
+
+namespace ECBase
+{
+inline size_t hash_value(const ECString &value)
+{
+    return stdext::hash_value(value.textref());
+}
+
+} // namespace ECBase
+
+#undef Yield
+#undef FindResource
+
+namespace Multithreading
+{
+unsigned int GetCurrentThreadId();
+
+void Yield();
+
+} // namespace Multithreading
+
+extern unsigned int g_streamingThreadId;
+
+template __declspec(noinline) std::pair<std::list<ECResMan::ResourceSource *>::iterator, bool>::pair();
+
+typedef Map<unsigned int, void *>::Tree MakerMap;
+
+typedef std::_Tree<std::_Tmap_traits<unsigned int, void *, MakerMap::key_compare, MakerMap::allocator_type, false> >
+    MakerTree;
+
+#include "ECResMan/NameList.h"
+
+template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+#include <stddef.h>
+
+namespace
+{
+typedef ECResMan::ResourceSource StdLayoutClass0;
+
+typedef char StdOffset0_name[offsetof(StdLayoutClass0, name) == 0x4 ? 1 : -1];
+
+typedef char StdOffset0_map[offsetof(StdLayoutClass0, map) == 0x20 ? 1 : -1];
+
+typedef char StdOffset0_list[offsetof(StdLayoutClass0, list) == 0x50 ? 1 : -1];
+
+typedef char StdOffset0_priority[offsetof(StdLayoutClass0, priority) == 0x60 ? 1 : -1];
+
+typedef char StdOffset0_refCount[offsetof(StdLayoutClass0, refCount) == 0x64 ? 1 : -1];
+
+typedef char StdOffset0_closed[offsetof(StdLayoutClass0, closed) == 0x68 ? 1 : -1];
+
+typedef char StdOffset0_open[offsetof(StdLayoutClass0, open) == 0x69 ? 1 : -1];
+
+typedef char StdOffset0_flag6a[offsetof(StdLayoutClass0, flag6a) == 0x6A ? 1 : -1];
+
+typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x6C ? 1 : -1];
+
+} // namespace
+
+#include <list>
+#include "ObjectTimer.h"
+#include "CAIEvent.h"
+#include "VfxManager.h"
+#include "ECStack.h"
+
+// The exe calls these list members out of line.
+template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair(); // 0x005389F0
+
+template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair(); // 0x005389F0
+
+template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value); // 0x00698C30
+
+#include "CVirtualMachineCommands.h"
+#include "CVirtualMachineCmdImplementer.h"
+#include "CResGFF.h"
+#include <CNetLayer.h>
+#include <string.h>
+
+void operator delete(void *p) throw();
+
+class CNetLayer;
+
+#include "LocString.h"
+
+extern CTlkTable *g_tlkTable;
+
+__forceinline ECBase::ECString LookupText(int id)
+{
+    ECBase::ECString tmp;
+    g_tlkTable->tlkFlag = DAT_00AF1110;
+    g_tlkTable->GetString(id, static_cast<ECBase::ECString *>(&tmp), 0);
+    return tmp;
+}
+
+struct ReportString
+{
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    __forceinline ECBase::ECString &value()
+    {
+        return *(ECBase::ECString *)storage;
+    }
+    __forceinline ReportString(const char *text)
+    {
+        value().ECString::ECString(text);
+    }
+    __forceinline ~ReportString()
+    {
+        value().~ECString();
+    }
+};
 
 // From
 // src/Scripting/0x006D2790_CClientVirtualMachineCommands_ExecuteCommand.cpp
@@ -207,6 +330,14 @@ int CClientVirtualMachineCommands::ExecuteCommand(int commandId, int parameterCo
         return ((int(__thiscall *)(void *, int, int))commandTable[commandId])(this, commandId, parameterCount);
     }
     return -0x282;
+}
+
+// The folded return-0 body (shared with the virtual stubs of CClientVirtualMachineCommands) that ErfSource::Add
+// and Resource::Load call on the manager.
+// FUNCTION: 0x006D27D0
+Resource *ECResMan::ResMan::ReturnZero_16(void *name, void *list, int flag, int zero)
+{
+    return 0;
 }
 
 int CClientVirtualMachineCommands::ReceiveFromDebugger(void *, void *)
@@ -586,6 +717,12 @@ int ClientScriptCommand::GETHASACHIEVEMENTBYID(int id, int nArgs)
     return 0;
 }
 
+// FUNCTION: 0x006D3970
+void ClientAIMaster::AppendCommaText(const ECBase::ECString &text)
+{
+    scriptNames = (scriptNames + text) + L",";
+}
+
 #pragma inline_depth()
 
 // From
@@ -607,6 +744,55 @@ CClientVirtualMachineCommands::~CClientVirtualMachineCommands()
         operator delete(commandTable);
         commandTable = 0;
     }
+}
+
+// From
+// src/Scripting/0x006D3A50_CVirtualMachineCommands_GetGameDefinedStructureDisplayName.cpp
+// FUNCTION: 0x006D3A50
+ECBase::ECString CVirtualMachineCommands::GetGameDefinedStructureDisplayName(int type)
+{
+    int id = 0;
+    if (type == 0)
+    {
+        id = 0xbcb;
+    }
+    else if (type == 1)
+    {
+        id = 0xbca;
+    }
+    else if (type == 2)
+    {
+        id = 0x10600;
+    }
+    else if (type == 3)
+    {
+        id = 0xbe8;
+    }
+    else if (type == 4)
+    {
+        id = type + 0x28;
+    }
+    else if (type == 5)
+    {
+        id = 0xbc8;
+    }
+    else if (type == 6)
+    {
+        id = 0xbc9;
+    }
+    else if (type == 7)
+    {
+        id = 0x1899;
+    }
+    ECBase::ECString tmp;
+    GetText(g_tlkTable, id, &tmp);
+    ECBase::ECString ret(tmp);
+    return ret;
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CVirtualMachineCommands::vf64()
+{
 }
 
 // From src/Scripting/0x006D3B70_CClientVirtualMachineCommands_WaitFor.cpp

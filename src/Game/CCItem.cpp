@@ -302,12 +302,6 @@ void CCItem::ReleaseReservation(unsigned int creatureId)
     reservations.RemoveValue(creatureId);
 }
 
-// FUNCTION: 0x007141A0
-LocString CCItem::GetDescription()
-{
-    return *description.GetValueAddress();
-}
-
 // FUNCTION: 0x00752B10
 void CCItem::SetBaseItem(unsigned short baseItem)
 {

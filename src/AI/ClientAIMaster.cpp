@@ -430,9 +430,3 @@ void ClientAIMaster::Update()
             g_clientExoApp->projectileManager->Update(d);
     }
 }
-
-// FUNCTION: 0x006D3970
-void ClientAIMaster::AppendCommaText(const ECBase::ECString &text)
-{
-    scriptNames = (scriptNames + text) + L",";
-}

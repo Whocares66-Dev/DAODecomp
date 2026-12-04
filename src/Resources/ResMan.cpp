@@ -74,6 +74,64 @@ typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x6C ? 1 : -1]
 
 } // namespace
 
+#include "ECResMan.h"
+#include <windows.h>
+#include "Graphics/ISceneInstance.h"
+#include <vector>
+#include "EclipseGame.h"
+#include "CClientOptions.h"
+
+extern ECBase::ECString g_emptyString;
+
+#include "Eclipse/IGraphicsInternal.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "AddInsManager.h"
+#include "OnlineFeatures.h"
+#include "OfferManager.h"
+#include "GdaStore.h"
+#include "CRules.h"
+#include "CSAreaList.h"
+#include "CCModule.h"
+#include "CClientExoApp.h"
+#include "TexManager/TextureManager.h"
+
+extern CRules *g_rules;
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+static __forceinline void CopyOrientation(Quaternion &out, const Quaternion &orientation)
+{
+    out.x = orientation.x;
+    out.y = orientation.y;
+    out.z = orientation.z;
+    out.w = orientation.w;
+}
+
+extern std::vector<ECBase::ECString> g_resourceSourceSkipNames;
+
+extern CClientOptions *g_ClientOptions;
+
+static __forceinline void AddNamedSource(const ECBase::ECString &name, unsigned flag, int priority, void *skip, int p6)
+{
+    ECResMan::Manager()->AddSource(&name, flag, priority, skip, 0, p6, 0);
+}
+
+#include "ECResMan/RimMap.h"
+
+typedef ECResMan::RimMap::Map RimTable;
+
+template <>
+__declspec(noinline) RimTable::hash_map(const RimTable::key_compare &compare, const RimTable::allocator_type &allocator)
+    : _Mybase(compare, allocator)
+{
+}
+
+template <>
+__forceinline StringMap<ECResMan::RimEntry, ECBase::ECString>::StringMap(ECResMan::RimEntry fallback)
+    : map(Map::key_compare(), Map::allocator_type()), defaultValue(fallback)
+{
+}
+
 // From src/Resources/0x004C5390_ECResMan_ResMan_Lock.cpp
 // FUNCTION: 0x004C5390
 bool ECResMan::ResMan::Lock(char tryOnly)
@@ -86,6 +144,22 @@ bool ECResMan::ResMan::Lock(char tryOnly)
 bool ECResMan::ResMan::Unlock()
 {
     return lockMutex.Unlock() ? true : false;
+}
+
+// From src/Resources/0x004C5400_ECResMan_RIMLoadTask_RIMLoadTask.cpp
+// FUNCTION: 0x004C5400
+ECResMan::RIMLoadTask::RIMLoadTask(void *source, int a, int b) : Multithreading::Task(5)
+{
+    this->source = source;
+    this->a = a;
+    this->b = b;
+}
+
+// From src/Resources/0x004C5430_ECResMan_DeleteSourceTask_DeleteSourceTask.cpp
+// FUNCTION: 0x004C5430
+ECResMan::DeleteSourceTask::DeleteSourceTask(void *source) : Multithreading::Task(7)
+{
+    unk18 = source;
 }
 
 // From src/Resources/0x004C5450_ECResMan_ResMan_ReleaseResource.cpp
@@ -102,6 +176,35 @@ void ECResMan::ResMan::ReleaseResource(void *resource)
             src->Unlock();
         }
     }
+}
+
+// From src/Resources/0x004C55F0_ECResMan_IsValidResourceName.cpp
+// FUNCTION: 0x004C55F0
+bool __cdecl ECResMan::IsValidResourceName(const ECBase::ECString &name, bool strictSingleDot)
+{
+    int length = name.GetLength();
+    int lastDot = -1;
+    if (length == 0 || length > 32)
+        return false;
+
+    for (int i = 0; i < length; ++i)
+    {
+        wchar_t c = name.CharAt(i);
+        if (c == L'.')
+        {
+            if (lastDot > 0 && strictSingleDot == true)
+                return false;
+            lastDot = i;
+        }
+        else if ((c < L'a' || c > L'z') && (c < L'A' || c > L'Z') && (c < L'0' || c > L'9') && c != L'_' && c != L'-' &&
+                 c != L'(' && c != L')' && c != L' ')
+        {
+            return false;
+        }
+    }
+    if (lastDot >= 1 && length - lastDot <= 4)
+        return true;
+    return false;
 }
 
 // FUNCTION: 0x004C56B0
@@ -552,6 +655,11 @@ ECBase::ECDynArray<ECBase::ECString> *ECResMan::ResMan::RescanDirectorySources(
     return result;
 }
 
+// FUNCTION: 0x004C77F0
+ECResMan::RimMap::RimMap(RimEntry fallback) : StringMap<RimEntry, ECBase::ECString>(fallback)
+{
+}
+
 template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::Find(const K &key)
 {
     Cursor r;
@@ -571,6 +679,17 @@ ECResMan::ResMan::ResMan()
     : sweepSuspendCount(0), sourceList(0), typeMap(0), lockMutex(true, 0), makerMap(), rimMap(RimEntry()),
       rimMutex(true, 0), sourcesOut(0), mutex(true, 0), dynArray(0)
 {
+}
+
+// FUNCTION: 0x004C7990
+ECResMan::ResMan *ECResMan::Manager()
+{
+    static ResMan *s_manager;
+    if (s_manager == 0)
+    {
+        s_manager = new ResMan();
+    }
+    return s_manager;
 }
 
 // FUNCTION: 0x004C7A10
@@ -860,8 +979,6 @@ bool ECResMan::ResMan::ReleaseSource(const ECBase::ECString &name)
     return released;
 }
 
-typedef ECResMan::RimMap::Map RimTable;
-
 template __forceinline RimTable::value_type &RimTable::iterator::operator*() const;
 
 template __forceinline const RimTable::value_type &RimTable::const_iterator::operator*() const;
@@ -939,6 +1056,16 @@ bool ECResMan::ResMan::ReleaseRim(const ECBase::ECString &name)
         flag = ReleaseSource(result);
     }
     return flag;
+}
+
+// From src/Resources/0x004C8520_ECResMan_RIMLoadTask_Execute.cpp
+// FUNCTION: 0x004C8520
+int ECResMan::RIMLoadTask::Execute(float)
+{
+    ResMan *r = Manager();
+    r->FinishRimLoad(this->source, this->a, this->b);
+    delete this;
+    return 3;
 }
 
 // From src/Resources/0x004C8550_ECResMan_ResMan_LoadRim.cpp
@@ -1047,14 +1174,6 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, void *a, void
         }
     }
     return result;
-}
-
-// The folded return-0 body (shared with the virtual stubs of CClientVirtualMachineCommands) that ErfSource::Add
-// and Resource::Load call on the manager.
-// FUNCTION: 0x006D27D0
-Resource *ECResMan::ResMan::ReturnZero_16(void *name, void *list, int flag, int zero)
-{
-    return 0;
 }
 
 // folded in the exe with Stub::NoOp_4 (0x00455850)

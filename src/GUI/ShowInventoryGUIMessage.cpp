@@ -5,14 +5,6 @@
 Messages::ClassInfo GUI::ShowInventoryGUIMessage::s_classInfo = {-1, 0};
 unsigned int GUI::ShowInventoryGUIMessage::GetType::s_guard;
 
-// From src/GUI/0x00606FA0_GUI_ShowInventoryGUIMessage_Create.cpp
-// FUNCTION: 0x00606FA0
-void *GUI::ShowInventoryGUIMessage::Create()
-{
-    GUI::ShowInventoryGUIMessage *p = new GUI::ShowInventoryGUIMessage();
-    return p;
-}
-
 // From src/GUI/0x00608320_GUI_ShowInventoryGUIMessage_GetType.cpp
 // FUNCTION: 0x00608320
 void *GUI::ShowInventoryGUIMessage::GetType()

@@ -1,7 +1,8 @@
+// The original translation unit of the object 0x0069D200..0x0069E280 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ECBase/ECDynArray.h"
-
 #include "CCPlayer.h"
-
 #include "AIMaster.h"
 #include "CCArea.h"
 #include "CCAreaOfEffectObject.h"
@@ -22,6 +23,146 @@
 // Defined in src/Data/Attribute.cpp; keeps VC8 from CSE-ing the two
 // nameAttribute.GetValueAddress() calls in LoadFromSavegame.
 template <> TlkString *SmartData::Attribute<TlkString>::GetValueAddress();
+
+#include "CAppearance.h"
+#include "CCCombatData.h"
+#include "CCCreatureStats.h"
+#include "CGameEffect.h"
+#include "CItem.h"
+#include "CCItem.h"
+#include "CommandParameterBlock.h"
+#include "CRules.h"
+#include "CScriptLocation.h"
+#include "Command.h"
+#include "CooldownEntry.h"
+#include "CooldownManager.h"
+#include "CreatureAbilities.h"
+#include "Equipment.h"
+#include "GUI/GUILoading.h"
+#include "MessageRegistry.h"
+#include "OnlineFeatures.h"
+#include "QuickslotEntry.h"
+#include "ScriptVariableTable.h"
+#include "SetFullScreenGUIMessage.h"
+#include "SlotItemLocation.h"
+#include "WorldMap.h"
+#include <intrin.h>
+#include <xmmintrin.h>
+#include "SmartData/Attribute.h"
+
+// Out of line in the exe (the folded getter 0x0053CC40); its body is visible to
+// the unit, so the ability id stays in edi across the calls.
+template <>
+inline __declspec(noinline) CCCreatureStats *SmartData::Attribute<CCCreatureStats *,
+                                                                  SmartData::PointerMemberLookup>::Get() const throw()
+{
+    return this->value;
+}
+
+#include "CVirtualMachine.h"
+#include "ClientScriptCommand.h"
+#pragma intrinsic(_ReadWriteBarrier)
+
+extern const int DAT_00B5940C;
+
+extern ECBase::ECString g_emptyString;
+
+extern CRules *g_rules;
+
+template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
+    unsigned int);
+
+template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type);
+
+#include <string.h>
+#include "Math/PointUA4f.h"
+#include "GroupHostility.h"
+#include "Journal.h"
+#include "ArmyControl.h"
+#include "CAmbientDialogManager.h"
+#include "CGameObject.h"
+#include "MapObject.h"
+#include "SaveSchema.h"
+#include "Endian.h"
+#include "Gff4/Field.h"
+#include "Gff4/Template.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/Block.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/File.h"
+#include "Gff4/RootedFile.h"
+#include "StringTable.h"
+#include "Gff4/FieldIds.h"
+
+// GFF4 primitive field type codes (low 16 bits of a type word).
+
+namespace
+{
+enum FieldTypeCode
+{
+    kFieldTypeUint8 = 0,
+    kFieldTypeSint8 = 1,
+    kFieldTypeUint16 = 2,
+    kFieldTypeSint16 = 3,
+    kFieldTypeUint32 = 4,
+    kFieldTypeSint32 = 5,
+    kFieldTypeUint64 = 6,
+    kFieldTypeSint64 = 7,
+    kFieldTypeFloat32 = 8,
+    kFieldTypeFloat64 = 9,
+    kFieldTypeVector3f = 10,
+    kFieldTypeVector4f = 12,
+    kFieldTypeQuaternionf = 13,
+    kFieldTypeString = 14,
+    kFieldTypeColor4f = 15,
+    kFieldTypeMatrix4x4f = 16,
+    kFieldTypeTlkString = 17
+};
+
+} // namespace
+
+namespace Gff4
+{
+struct SaveprofileTemplateArg
+{
+    Template *builder;
+};
+
+struct SaveprofileFileArg
+{
+    RootedFile *file;
+};
+
+int __fastcall DefineSaveprofileProfileStruct(void *context, void *, RootedFile *file);
+
+void *ReadStringPtrAt(void *base, int offset);
+
+int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg);
+
+unsigned int __cdecl DefineMapTravelPointStruct(void *builder);
+
+unsigned int __cdecl DefinePlayerStruct(void *builder);
+
+unsigned int __cdecl DefineWorldMapStruct(RootedFile *file);
+
+unsigned int __cdecl DefineMapLocationStruct(RootedFile *file);
+
+unsigned int __cdecl DefineModuleStruct(RootedFile *file);
+
+int __fastcall DefineSaveprofileAddinStruct(void *context, void *, RootedFile *file);
+
+int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg);
+
+int __fastcall DefineSaveprofileOfferStruct(void *context, void *, RootedFile *file);
+
+void __cdecl SwapMatrix4x4fArray(void *data, int count);
+
+} // namespace Gff4
+
+static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
+{
+    t.AddField(id, Gff4::FieldType(value));
+}
 
 // FUNCTION: 0x0069D200
 CCParty *CCPlayer::CreateParty(unsigned int arg)
@@ -65,6 +206,18 @@ unsigned int CCPlayer::GetControlledCreatureAreaId()
         return GetControlledCreature()->areaId;
     }
     return 0xffffffff;
+}
+
+// FUNCTION: 0x0069D340
+int CCPlayer::ForScript_GetPlayTime()
+{
+    EclipseGame *game = EclipseGame::Get();
+    EC::ITimer *timer = game->timerB4;
+    int now = static_cast<int>(timer->GetTotalSeconds());
+    int delta = now - playTime;
+    playTime = now;
+    unk88 += delta;
+    return unk88;
 }
 
 // FUNCTION: 0x0069D380
@@ -445,3 +598,21 @@ CCPlayer *CCPlayer::vf14()
 {
     return this;
 }
+
+namespace Gff4
+{
+// FUNCTION: 0x0069E170
+unsigned int __cdecl DefinePlayerStruct(void *builder)
+{
+    Template t(0x52594c50);
+    AddFieldInline(t, Gff4::FieldId::SavegamePlayerCharChar, SaveSchema::MakeCRP1Template(builder) | 0x60000000);
+    AddFieldInline(t, Gff4::FieldId::SavegamePlayerMapZoom, kFieldTypeFloat32);
+    AddFieldInline(t, Gff4::FieldId::SavegamePlayerMapLegend, kFieldTypeUint8);
+    AddFieldInline(t, Gff4::FieldId::SavegamePlayerTimePlayed, kFieldTypeSint32);
+    return ((RootedFile *)builder)->AddTemplate(&t);
+}
+
+unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder);
+
+unsigned int __cdecl DefineMapLocationStruct(RootedFile *schemaBuilder);
+} // namespace Gff4
