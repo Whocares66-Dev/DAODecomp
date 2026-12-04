@@ -110,15 +110,15 @@ void Renderer::SOSemanticOverride::ExecuteOnObject(void *object)
 // From
 // src/Rendering/0x0046F250_Renderer_SOMaterialObjectInstanceOverride_SOMaterialObjectInstanceOverride.cpp
 // FUNCTION: 0x0046F250
-Renderer::SOMaterialObjectInstanceOverride::SOMaterialObjectInstanceOverride(const ECBase::ECString *materialObject,
-                                                                             const ECBase::ECString *unused,
-                                                                             const ECBase::ECString *semantic)
+Renderer::SOMaterialObjectInstanceOverride::SOMaterialObjectInstanceOverride(const wchar_t *materialObject,
+                                                                             const wchar_t *unused,
+                                                                             const wchar_t *semantic)
     : ISubmissionOperation((void *)1)
 {
     int zero = 0;
     this->instanceOverride = (void *)zero;
-    ECBase::ECString s1(*materialObject);
-    ECBase::ECString s2(*unused);
+    ECBase::ECString s1(materialObject);
+    ECBase::ECString s2(unused);
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
     void *inst = mgr->CreateInstance(&s1);
     this->instanceOverride = inst;
@@ -131,7 +131,7 @@ Renderer::SOMaterialObjectInstanceOverride::SOMaterialObjectInstanceOverride(con
         this->enabled = true;
         if (semantic != 0)
         {
-            ECBase::ECString s3(*semantic);
+            ECBase::ECString s3(semantic);
             ((MaterialObjectRef *)this->instanceOverride)->SelectSemantic(&s3);
         }
     }
@@ -422,9 +422,9 @@ Renderer::ISubmissionOperation *__cdecl Renderer::ISubmissionOperation::Create(i
         break;
     }
     case 4: {
-        const ECBase::ECString *a = va_arg(args, const ECBase::ECString *);
-        const ECBase::ECString *b = va_arg(args, const ECBase::ECString *);
-        const ECBase::ECString *c = va_arg(args, const ECBase::ECString *);
+        const wchar_t *a = va_arg(args, const wchar_t *);
+        const wchar_t *b = va_arg(args, const wchar_t *);
+        const wchar_t *c = va_arg(args, const wchar_t *);
         result = new SOMaterialObjectInstanceOverride(a, b, c);
         break;
     }

@@ -108,6 +108,8 @@ WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); /
 
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 
+namespace
+{
 class ScopedVisualEffectParams : public VisualEffectParams
 {
   public:
@@ -123,6 +125,7 @@ class ScopedVisualEffectParams : public VisualEffectParams
         ReleaseTint();
     }
 };
+} // namespace
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

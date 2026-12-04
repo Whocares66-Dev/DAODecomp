@@ -54,12 +54,12 @@ class LightState
     void SetSun(float *direction, float *colour);
     void ProvideLightProbeIrradiance(void *node, void **outData, unsigned *outSize, void *ambient);
     void SetShaderControlBooleans(ShaderControlBooleans *, bool);
-    void *LightState_Complete();
 };
 // The complete owner adds scheduling state after the reusable light state.
 class LightStateOwner : public LightState
 {
   public:
+    LightStateOwner(); // 0x0046C440
     int lightsStamp, layoutStamp, frameStamp;
     bool useOwnerBounds;
 };

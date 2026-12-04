@@ -12,8 +12,7 @@ class SOMaterialObjectInstanceOverride : public ISubmissionOperation
         ISubmissionOperation *subOperation;
     };
     bool enabled;
-    SOMaterialObjectInstanceOverride(const ECBase::ECString *materialObject, const ECBase::ECString *unused,
-                                     const ECBase::ECString *semantic);
+    SOMaterialObjectInstanceOverride(const wchar_t *materialObject, const wchar_t *unused, const wchar_t *semantic);
     virtual ~SOMaterialObjectInstanceOverride();
     virtual void ExecuteOnObject(void *object);
     virtual int Get()

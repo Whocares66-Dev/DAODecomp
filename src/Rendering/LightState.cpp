@@ -69,23 +69,6 @@ namespace std
 template __declspec(noinline) void vector<Math::Float4>::resize(unsigned int);
 }
 ECBase::ECDynArray<Math::Float4> g_lightStateVec4Array13(0), g_lightStateVec4Array14(0);
-class OwnerGuard
-{
-  public:
-    Renderer::LightState *owner;
-    __forceinline OwnerGuard(Renderer::LightState *p) : owner(p)
-    {
-        p->LightState::LightState();
-        static_cast<Renderer::LightStateOwner *>(p)->lightsStamp = 0;
-        static_cast<Renderer::LightStateOwner *>(p)->layoutStamp = 0;
-        static_cast<Renderer::LightStateOwner *>(p)->frameStamp = 0;
-        static_cast<Renderer::LightStateOwner *>(p)->useOwnerBounds = false;
-    }
-    __forceinline ~OwnerGuard()
-    {
-        owner = 0;
-    }
-};
 
 namespace
 {
@@ -459,14 +442,12 @@ void Renderer::LightState::SetShaderControlBooleans(ShaderControlBooleans *boole
 
 // From src/Rendering/0x0046C440_Renderer_LightState_LightState_Complete.cpp
 // FUNCTION: 0x0046C440
-void *Renderer::LightState::LightState_Complete()
+Renderer::LightStateOwner::LightStateOwner() : lightsStamp(0), layoutStamp(0), frameStamp(0), useOwnerBounds(false)
 {
-    OwnerGuard guard(this);
     if (g_lightStateVec4Array13.size() != 13)
         g_lightStateVec4Array13.resize(13);
     if (g_lightStateVec4Array14.size() != 14)
         g_lightStateVec4Array14.resize(14);
-    return this;
 }
 
 float Renderer::LightState::s_fadeRate = 4.0f;

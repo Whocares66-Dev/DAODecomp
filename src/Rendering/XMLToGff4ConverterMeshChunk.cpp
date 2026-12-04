@@ -33,7 +33,7 @@ static __forceinline void StoreDwordValue(Gff4::FlatRef &ref, unsigned int id, u
 static __forceinline void StoreVector(Gff4::FlatRef &ref, unsigned int id, const Math::Vector4f &v, float w)
 {
     Math::Vector4f value(v.x, v.y, v.z, w);
-    ref.SetVector4Field(ref.GetTemplateView().FindFieldById(id), &value.x);
+    ref.SetVector4Field((Gff4::FieldRef *)ref.GetTemplateView().FindFieldById(id), &value.x);
 }
 
 // FUNCTION: 0x005A4070

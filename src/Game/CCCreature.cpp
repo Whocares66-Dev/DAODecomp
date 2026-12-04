@@ -364,6 +364,8 @@ unsigned char __cdecl IsModelLevelAtMost2(void *object); // 0x007C4990 (no heade
 }
 
 // Visual effects release their optional tint when the placement request ends.
+namespace
+{
 struct ScopedVisualEffectParams
 {
     VisualEffectParams value;
@@ -377,6 +379,7 @@ struct ScopedVisualEffectParams
         value.ReleaseTint();
     }
 };
+} // namespace
 
 __forceinline float TiltAbs(float v)
 {

@@ -53,7 +53,28 @@ class CollisionOutputParameter
         physicsActor = s->physicsActor;
         return *this;
     }
+    struct ZeroInitTag
+    {
+    };
     CollisionOutputParameter(void *src);
+    __forceinline CollisionOutputParameter(ZeroInitTag)
+    {
+        pointX = 0.0f;
+        pointY = 0.0f;
+        physicsActor = 0;
+        pointZ = 0.0f;
+        collisionMask = 0;
+        normalX = 0.0f;
+        ownerSimulatable = 0;
+        normalY = 0.0f;
+        objectId = -1;
+        i2C = 0;
+        normalZ = 1.0f;
+        const_cast<int &>(volatileWrittenFields) = 0;
+        roomId = -1;
+        soundMaterial = -1;
+        f30 = 0.0f;
+    }
     CollisionOutputParameter()
     {
         physicsActor = 0;

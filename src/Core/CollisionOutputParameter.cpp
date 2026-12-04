@@ -37,7 +37,7 @@ void Math::CollisionOutputParameter::Reset()
 // From
 // src/Core/0x00538820_Math_CollisionOutputParameter_CollisionOutputParameter.cpp
 // FUNCTION: 0x00538820
-inline __declspec(noinline) Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
+Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
 {
     Math::CollisionOutputParameter *s = (Math::CollisionOutputParameter *)src;
     volatileWrittenFields = s->volatileWrittenFields;

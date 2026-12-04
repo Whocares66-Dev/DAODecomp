@@ -1,0 +1,6 @@
+{
+  "annotated_def_collisions": 4,
+  "comdat_dtor_odr": 11,
+  "comdat_nontemplate_odr": 22,
+  "reverse_code_splits": 21
+}

@@ -589,6 +589,11 @@ def names_agree(symbol, address):
     ):
         return True  # the message handler template's Handle, one body per receiver base offset: the library names each
         # by its receiver (MessageHandler::Handle_CCAreaReceiver, 2026-12-02)
+    if got == ["LightStateOwner", "LightStateOwner"] and want == [
+        "LightState",
+        "LightState_Complete",
+    ]:
+        return True  # 0x0046C440: derived LightStateOwner (0x220B) ctor calling base LightState::LightState (0x0046B920, 0x210B)
     if (
         want[-1] == got[-1]
         and any(

@@ -22,9 +22,9 @@ class PlotTip : public SmartData::SmartObject
     // slot 0 of the table at +32, 0x006ECB80 (not declared: secondary table)
     PlotTip(void *tip, unsigned int objectId, bool active); // 0x006EC9B0
 
-    SmartData::Attribute<unsigned int> object;      // +0x58 structs.csv
-    SmartData::Attribute<ECBase::ECString> tooltip; // +0x68 structs.csv
-    SmartData::Attribute<bool> activeQuest;         // +0x90 structs.csv
+    SmartData::Attribute<unsigned int, ObjectIDMemberLookup> object; // +0x58 structs.csv
+    SmartData::Attribute<ECBase::ECString> tooltip;                  // +0x68 structs.csv
+    SmartData::Attribute<bool> activeQuest;                          // +0x90 structs.csv
 };
 typedef char PlotTip_off_object[offsetof(PlotTip, object) == 0x58 ? 1 : -1];
 typedef char PlotTip_off_tooltip[offsetof(PlotTip, tooltip) == 0x68 ? 1 : -1];

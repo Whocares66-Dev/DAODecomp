@@ -799,7 +799,7 @@ template <> Renderer::LightState *ChunkPool<Renderer::LightState>::AcquireAndIni
 {
     Renderer::LightState *p = Acquire();
     if (p)
-        new (p) Renderer::LightState;
+        new (p) Renderer::LightStateOwner;
     return p;
 }
 

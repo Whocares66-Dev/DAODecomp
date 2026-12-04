@@ -744,9 +744,9 @@ void GASTextFieldProto::setImageSubstitutions(const GASFnCall &fn)
             }
             else
             {
-                field->LogWarning("%s.setImageSubstitutions() failed: parameter should "
-                                  "be either 'null', object or array\n",
-                                  field->GetName().ToCStr());
+                field->LogScriptWarning("%s.setImageSubstitutions() failed: parameter should "
+                                        "be either 'null', object or array\n",
+                                        field->GetName().ToCStr());
             }
         }
     }

@@ -48,6 +48,8 @@ enum EffectType
 
 extern CClientOptions *g_ClientOptions;
 
+namespace
+{
 struct ScopedVisualEffectParams : VisualEffectParams
 {
     __forceinline ScopedVisualEffectParams()
@@ -62,6 +64,7 @@ struct ScopedVisualEffectParams : VisualEffectParams
         ReleaseTint();
     }
 };
+} // namespace
 
 class DeathRemoveMatchers : public EffectMatcherVector
 {

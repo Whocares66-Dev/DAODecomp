@@ -24,6 +24,7 @@ GATES = [  # name, command (run from the worktree root).
     ),
     ("lint", ["tools/lint.py", "--strict"]),
     ("name_splits", ["tools/link/name_splits.py", "--check"]),
+    ("comdat_gate", ["tools/link/comdat_gate.py", "--check"]),
 ]
 
 

@@ -34,25 +34,6 @@ __forceinline void *operator new(size_t, Gff4::TemplateView *storage)
     return storage;
 }
 
-inline Math::CollisionOutputParameter::CollisionOutputParameter(void *)
-{
-    pointX = 0.0f;
-    pointY = 0.0f;
-    physicsActor = 0;
-    pointZ = 0.0f;
-    collisionMask = 0;
-    normalX = 0.0f;
-    ownerSimulatable = 0;
-    normalY = 0.0f;
-    objectId = -1;
-    i2C = 0;
-    normalZ = 1.0f;
-    const_cast<int &>(volatileWrittenFields) = 0;
-    roomId = -1;
-    soundMaterial = -1;
-    f30 = 0.0f;
-}
-
 static __forceinline bool HasBit(unsigned int flags, unsigned int bit)
 {
     return ((flags >> bit) & 1) ? true : false;
@@ -152,7 +133,7 @@ bool World::RaycastClosest(HitResult *out, const float *from, const float *to, u
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene != 0)
     {
-        Math::CollisionOutputParameter hit(0);
+        Math::CollisionOutputParameter hit((Math::CollisionOutputParameter::ZeroInitTag()));
         Math::Vector4f point;
         Vector3 tmp;
         char hitOk = scene->RaycastClosestSegment(&hit, from, to, mask, false);
@@ -182,7 +163,7 @@ bool World::IsRayClear(const void *from, const void *to, unsigned int mask, floa
     {
         return false;
     }
-    Math::CollisionOutputParameter out(0);
+    Math::CollisionOutputParameter out((Math::CollisionOutputParameter::ZeroInitTag()));
     bool hit = scene->RaycastClosestSegment(&out, static_cast<const float *>(from), static_cast<const float *>(to),
                                             mask, false);
     return !hit;

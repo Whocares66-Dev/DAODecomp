@@ -361,6 +361,8 @@ static __forceinline int MaxInt(int a, int b)
 }
 
 // Local parameter wrapper for UpdateAim (0x00710F80)
+namespace
+{
 class ScopedVisualEffectParams : public VisualEffectParams
 {
   public:
@@ -376,6 +378,7 @@ class ScopedVisualEffectParams : public VisualEffectParams
         ReleaseTint();
     }
 };
+} // namespace
 
 // Local flag wrapper for UpdateInteractionMarkers (0x0070D340)
 struct InteractionFlag

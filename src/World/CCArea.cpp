@@ -315,6 +315,8 @@ struct LocalRes
 
 #pragma pack(pop)
 
+namespace
+{
 struct ScopedVisualEffectParams : VisualEffectParams
 {
     ScopedVisualEffectParams()
@@ -329,6 +331,7 @@ struct ScopedVisualEffectParams : VisualEffectParams
         ReleaseTint();
     }
 };
+} // namespace
 
 struct StoreAllocation
 {

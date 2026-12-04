@@ -276,3 +276,8 @@ typedef char DADM_PacketBuffer_size[sizeof(DADM::PacketBuffer) == 0x10 ? 1 : -1]
 typedef char DADM_ContentEntry_size[sizeof(DADM::ContentEntry) == 0x6C ? 1 : -1];
 typedef char DADM_MessageEntry_size[sizeof(DADM::MessageEntry) == 0x5C ? 1 : -1];
 typedef char DADM_OfferEntry_size[sizeof(DADM::OfferEntry) == 0x70 ? 1 : -1];
+
+namespace ECBase
+{
+template <> void ECDynArray<DADM::MessageEntry *>::Clear(bool release);
+} // namespace ECBase

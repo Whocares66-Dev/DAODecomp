@@ -32,6 +32,8 @@ extern const float DAT_00B23A50;
 template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::resize(size_type newSize);
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
+namespace
+{
 class ScopedVisualEffectParams : public VisualEffectParams
 {
   public:
@@ -45,6 +47,7 @@ class ScopedVisualEffectParams : public VisualEffectParams
         ReleaseTint();
     }
 };
+} // namespace
 
 struct __declspec(align(16)) Vector4Scratch
 {

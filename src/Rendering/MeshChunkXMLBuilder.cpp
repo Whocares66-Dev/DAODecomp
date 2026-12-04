@@ -247,9 +247,9 @@ void GraphicsStructures::MeshChunkXMLBuilder::WriteBounds(const float *boxMin, c
 
     flatRef.GetFieldRefById(local1c, 0x1f54);
 
-    ref->SetVector4Field(ref->GetTemplateView(&local10)->FindFieldById(0x1f51), boxMin);
-    ref->SetVector4Field(ref->GetTemplateView(&local10)->FindFieldById(0x1f52), boxMax);
-    ref->SetVector4Field(ref->GetTemplateView(&local10)->FindFieldById(0x1f53), sphere);
+    ref->SetVector4Field((Gff4::FieldRef *)ref->GetTemplateView(&local10)->FindFieldById(0x1f51), boxMin);
+    ref->SetVector4Field((Gff4::FieldRef *)ref->GetTemplateView(&local10)->FindFieldById(0x1f52), boxMax);
+    ref->SetVector4Field((Gff4::FieldRef *)ref->GetTemplateView(&local10)->FindFieldById(0x1f53), sphere);
 }
 
 // From

@@ -163,7 +163,6 @@ template DefaultSet<int> &DefaultSet<int>::operator=(const DefaultSet<int> &);
 
 // FUNCTION: 0x008704D0 DefaultSet<unsigned int>::Contains
 template bool DefaultSet<unsigned int>::Contains(const unsigned int *);
-template bool DefaultSet<int>::Contains(const int *);
 
 // FUNCTION: 0x00870780 DefaultSet<unsigned int>::Insert
 template void DefaultSet<unsigned int>::Insert(const unsigned int *);
@@ -172,8 +171,8 @@ template void DefaultSet<Physics::PhysicsActor *>::Insert(Physics::PhysicsActor 
 // The GuiMovie* set's Erase, folded with PhysicsScene's 0x00824B30.
 template DefaultSet<GuiMovie *>::Iterator DefaultSet<GuiMovie *>::Erase(Iterator &);
 
-// FUNCTION: 0x006B1120 DefaultSet<int>::Insert
-template void DefaultSet<int>::Insert(const int *);
+// FUNCTION: 0x006B1120 DefaultSet<unsigned long>::Insert
+template void DefaultSet<unsigned long>::Insert(const unsigned long *);
 
 // The engine's global string maps of pointer and 4-byte values (Resource::s_processors, InputMapper::s_keyCodesByName,
 // AnimBase::s_treesByName, AnimTbi::s_cache, g_audioCategoryTable): the exe folds their constructors into

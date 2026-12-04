@@ -181,7 +181,7 @@ extern __declspec(selectany) void *(ECBase::ECDynArray<Offer>::*const g_emit_Off
 template void ECBase::ECDynArray<AddInItem>::RemoveAt(unsigned int);
 
 // FUNCTION: 0x004A6790
-template <> inline __declspec(noinline) void ECBase::ECDynArray<DADM::MessageEntry *>::Clear(bool release)
+template <> void ECBase::ECDynArray<DADM::MessageEntry *>::Clear(bool release)
 {
     unsigned int count = size();
     for (unsigned int i = 0; i < count; ++i)
@@ -198,8 +198,6 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<DADM::MessageEnt
         resize(0, 0);
     }
 }
-extern __declspec(selectany) void (ECBase::ECDynArray<DADM::MessageEntry *>::*const g_emit_MessageEntryPtr_Clear)(
-    bool) = &ECBase::ECDynArray<DADM::MessageEntry *>::Clear;
 
 // FUNCTION: 0x004A9840 ECBase::ECDynArray<PRCDownloadingContent* >::At
 template void *ECBase::ECDynArray<PRCDownloadingContent *>::At(unsigned int);
