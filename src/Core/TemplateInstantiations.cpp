@@ -138,13 +138,13 @@ template void ECBase::ECDynArray<std::pair<int, int> >::Clear(bool release);
 template const int &DefaultSet<int>::Begin(Iterator &i);
 
 // From src/Core/0x0074BF90_ECBase_ECStaticArray_At.cpp
+// FUNCTION: 0x0074BF90 FixedArray<Math::Vector4f>::At
 template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const
 {
     if (index >= count)
         return &s_default;
     return static_cast<Math::Vector4f *>(data) + index;
 }
-// FUNCTION: 0x0074BF90 FixedArray<Math::Vector4f>::At
 extern __declspec(selectany) Math::Vector4f *(FixedArray<Math::Vector4f>::*const g_vector4ArrayAt)(unsigned int) const =
     &FixedArray<Math::Vector4f>::At;
 

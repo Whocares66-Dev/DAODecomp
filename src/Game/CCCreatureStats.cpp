@@ -102,9 +102,9 @@ extern const unsigned int g_quickbarFieldIds[5];
 
 int GetAbilityType(unsigned int ability, int hint);
 
-static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
+static __forceinline void AddFieldInline(Gff4::Template &local, unsigned int id, unsigned int value)
 {
-    t.AddField(id, Gff4::FieldType(value));
+    local.AddField(id, Gff4::FieldType(value));
 }
 
 static __forceinline void UnregisterNamedMember(CCCreatureStats *self, const ECBase::ECString &name)

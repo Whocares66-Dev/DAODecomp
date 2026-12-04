@@ -30,15 +30,7 @@ __forceinline PositionCopy Subtract(PositionCopy b, PositionCopy a)
     return d;
 }
 
-class EngineStructure
-{
-  public:
-    virtual void Release(int flags);
-    int unk4[8];
-    int effectType;
-    int unk28[8];
-    int isExpired;
-};
+#include "CGameEffect.h"
 
 // From src/Scripting/0x00655A50_ScriptCommand_GETDISTANCEBETWEENOBJECTS.cpp
 // FUNCTION: 0x00655A50
@@ -71,16 +63,16 @@ int ScriptCommand::GETDISTANCEBETWEENOBJECTS(int, int)
 // FUNCTION: 0x0065D290
 int ScriptCommand::GETEFFECTVALID(int, int)
 {
-    EngineStructure *p = 0;
+    CGameEffect *p = 0;
     if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)(int *)&p) == 0)
         return -639;
     int r = 1;
-    if (p == 0 || p->effectType == 0 || p->isExpired == 1)
+    if (p == 0 || p->effectType == 0 || p->invalid == 1)
         r = 0;
     if (g_pVirtualMachine->StackPushInteger(r) == 0)
         return -638;
     if (p != 0)
-        p->Release(1);
+        delete p;
     return 0;
 }
 

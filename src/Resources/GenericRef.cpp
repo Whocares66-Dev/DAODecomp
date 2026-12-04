@@ -41,73 +41,6 @@ unsigned int *Gff4::GenericRef::GetStructReader(unsigned int *out)
     return out;
 }
 
-// FUNCTION: 0x00702560
-ECBase::ECString Gff4::GenericRef::GetWideString()
-{
-    Block *local = 0;
-    if (block->FindChild(imageSize + 4, &local))
-    {
-        return StringTable::GetStringAtOffset(local, 0);
-    }
-    return ECBase::ECString();
-}
-
-// FUNCTION: 0x007027C0
-void Gff4::GenericRef::SetInt32(int value)
-{
-    File *f = block->file;
-    void *child = f->NewInt32Value(&value);
-    block->SetChild(imageSize + 4, child);
-    value = 5;
-    block->WriteUint32(imageSize, (unsigned int *)&value);
-}
-
-// FUNCTION: 0x00702800
-void Gff4::GenericRef::SetFloat(float value)
-{
-    void *child;
-    {
-        File *f = block->file;
-        float *pv = &value;
-        child = f->NewFloatValue(pv);
-    }
-    block->SetChild(imageSize + 4, child);
-    *(unsigned int *)&value = 8;
-    block->WriteUint32(imageSize, (unsigned int *)&value);
-}
-
-// FUNCTION: 0x00702840
-float Gff4::GenericRef::GetFloat()
-{
-    Block *local = 0;
-    if (block->FindChild(imageSize + 4, &local))
-    {
-        return *(float *)local->data;
-    }
-    return 0.0f;
-}
-
-// FUNCTION: 0x00702870
-int Gff4::GenericRef::GetInt32()
-{
-    Block *local = 0;
-    if (block->FindChild(imageSize + 4, &local))
-    {
-        return *(int *)local->data;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x00702B80
-void Gff4::GenericRef::SetUInt32(unsigned int value)
-{
-    File *f = block->file;
-    void *child = f->NewUInt32Value(&value);
-    block->SetChild(imageSize + 4, child);
-    value = 4;
-    block->WriteUint32(imageSize, &value);
-}
-
 namespace Gff4
 {
 static __forceinline Block *NewWideStringBlock(File *file, unsigned int count, const wchar_t *text)
@@ -115,16 +48,3 @@ static __forceinline Block *NewWideStringBlock(File *file, unsigned int count, c
     return file->NewBlockFwd(14, count, const_cast<wchar_t *>(text));
 }
 } // namespace Gff4
-
-// FUNCTION: 0x00702AC0
-void Gff4::GenericRef::SetWideString(std::wstring value)
-{
-    Block *owner = block;
-    File *file = owner->file;
-    const wchar_t *text = value.c_str();
-    unsigned int count = wcslen(text) + 1;
-    Block *child = NewWideStringBlock(file, count, text);
-    block->SetChild(imageSize + 4, child);
-    unsigned int type = 14;
-    block->WriteUint32(imageSize, &type);
-}

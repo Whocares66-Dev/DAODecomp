@@ -6,11 +6,12 @@
 #undef SendMessage
 #endif
 
+#include "Messages/Message.h"
+
 class GFxValue;
 class GuiMovie;
 namespace Messages
 {
-class Message;
 class MessageReceiver;
 } // namespace Messages
 
@@ -26,7 +27,10 @@ class GuiExternal
         __forceinline SendMessageResult(Messages::MessageReceiver *r, Messages::Message *m) : receiver(r), message(m)
         {
         }
-        __forceinline ~SendMessageResult();
+        __forceinline ~SendMessageResult()
+        {
+            delete message;
+        }
     };
 
   public:

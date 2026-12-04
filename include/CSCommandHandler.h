@@ -9,7 +9,7 @@
 #include "CombatAnimTable.h"
 #include <stddef.h>
 
-class CSCommandHandler;
+class __single_inheritance CSCommandHandler;
 class CCObject;
 class CCCreature;
 class Command;

@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x007970D0..0x00798DB0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ItemIteratorHandle.h"
 #include "Equipment.h"
 #include "CRules.h"
@@ -24,6 +27,7 @@
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 extern CRules *g_rules;
+
 extern unsigned int g_inventoryFlags;
 
 namespace
@@ -68,7 +72,9 @@ struct IteratorWorkspace
     {
     }
 };
+
 #pragma pack(push, 1)
+
 struct TargetIteratorWorkspace
 {
     IteratorAccess first;
@@ -77,7 +83,9 @@ struct TargetIteratorWorkspace
     {
     }
 };
+
 #pragma pack(pop)
+
 struct InventoryFlagGuard
 {
     unsigned int saved;
@@ -90,10 +98,38 @@ struct InventoryFlagGuard
         g_inventoryFlags = saved;
     }
 };
+
 } // namespace
 
-// FUNCTION: 0x007974D0 ECBase::ECDynArray<EquipmentSet>::operator[]
-template __declspec(noinline) EquipmentSet &ECBase::ECDynArray<EquipmentSet>::operator[](unsigned int index);
+#include "Math/Vector3.h"
+#include "SlotItemIteratorImpl.h"
+#include "dao_vc8_intrin.h"
+
+typedef Map<unsigned int, CCItem *> SlotMap;
+
+typedef SlotMap::Tree SlotEntries;
+
+typedef SlotEntries::_Mybase SlotTree;
+
+struct SlotSearch
+{
+    SlotEntries::const_iterator it;
+    bool valid;
+};
+
+static __forceinline CCItem *const &CurrentItem(const SlotSearch &current, const SlotItemLocation *owner)
+{
+    return current.valid ? current.it->second : owner->slots.defaultValue;
+}
+
+static __forceinline const unsigned int &CurrentSlot(const SlotSearch &current, const SlotItemLocation *owner)
+{
+    return current.valid ? current.it->first : owner->slots.key;
+}
+
+template __declspec(noinline) void SlotTree::clear();
+
+template __declspec(noinline) SlotTree::iterator SlotTree::erase(SlotTree::iterator, SlotTree::iterator);
 
 template <> void ECBase::ECDynArray<void *>::RemoveValue(void *const &value) throw();
 
@@ -161,6 +197,30 @@ unsigned int Equipment::GetActiveWeaponSet()
 {
     return activeWeaponSet.Get();
 }
+
+// FUNCTION: 0x00797420
+ItemLocationKey SlotItemLocation::PositionToLocation(void *position)
+{
+    const Vector3 &point = *static_cast<const Vector3 *>(position);
+    unsigned int slot = static_cast<unsigned int>(point.x);
+    unsigned int set = static_cast<unsigned int>(point.y);
+    return ItemLocationKey(0, 0, ItemLocationKeySlotSet(slot, set));
+}
+
+// FUNCTION: 0x00797490
+void *SlotItemLocation::LocationToPosition(void *outPosition, void *record)
+{
+    Vector3 *__restrict out = static_cast<Vector3 *>(outPosition);
+    const ItemLocationKey &location = *static_cast<const ItemLocationKey *>(record);
+    out->x = static_cast<float>(location.slot);
+    unsigned int set = location.set;
+    out->y = static_cast<float>(set);
+    out->z = 0.0f;
+    return outPosition;
+}
+
+// FUNCTION: 0x007974D0 ECBase::ECDynArray<EquipmentSet>::operator[]
+template __declspec(noinline) EquipmentSet &ECBase::ECDynArray<EquipmentSet>::operator[](unsigned int index);
 
 // From src/Game/0x00797660_Equipment_RemoveItem.cpp
 // FUNCTION: 0x00797660
@@ -453,14 +513,6 @@ CCItem *Equipment::GetItemByIndex(unsigned int index)
     return (CCItem *)(slots.GetItemByIndex(index));
 }
 
-// FUNCTION: 0x007982C0
-void Equipment::SaveSchema(void *builder, int itemListField)
-{
-    Gff4::Template *t = static_cast<Gff4::Template *>(builder);
-    t->AddField(0x3f5a, static_cast<Gff4::FieldType>(4));
-    ItemLocation::AddItemListToSchema(t, reinterpret_cast<Gff4::RootedFile *>(itemListField), 0x3f5b);
-}
-
 // From src/Game/0x00798190_Equipment_GetStoredItemIds.cpp
 // operator[] is a call in this file's other functions; here it is inline
 static __forceinline EquipmentSet &WeaponSetAt(ECBase::ECDynArray<EquipmentSet> &sets, unsigned int i)
@@ -488,6 +540,38 @@ void Equipment::GetStoredItemIds(std::vector<unsigned int> &ids)
             }
         }
     }
+}
+
+// FUNCTION: 0x007982C0
+void Equipment::SaveSchema(void *builder, int itemListField)
+{
+    Gff4::Template *t = static_cast<Gff4::Template *>(builder);
+    t->AddField(0x3f5a, static_cast<Gff4::FieldType>(4));
+    ItemLocation::AddItemListToSchema(t, reinterpret_cast<Gff4::RootedFile *>(itemListField), 0x3f5b);
+}
+
+// FUNCTION: 0x00798410
+SlotItemLocation::SlotItemLocation(const SlotItemLocation &source)
+    : ItemLocation(source), slots(source.slots), noSlot(source.noSlot)
+{
+}
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool SlotItemLocation::vf1C()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnTrue_8 (0x00821560)
+bool SlotItemLocation::CanAdd(CCItem *, ItemLocationKey const &)
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::GetDword_0x10 (0x0041F050)
+int SlotItemLocation::GetItemCount()
+{
+    return static_cast<int>(slots.entries.size());
 }
 
 // From src/Game/0x00798C60_Equipment_Equipment.cpp

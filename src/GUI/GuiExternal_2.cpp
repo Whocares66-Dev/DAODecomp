@@ -7,17 +7,6 @@
 #include "SmartData/TokenManager.h"
 #include "gfx/GFxPlayer.h"
 
-// From src/GUI/0x0051CD50_GuiExternal_AddTokenObserver.cpp
-// FUNCTION: 0x0051CD50
-void GuiExternal::AddTokenObserver(GuiMovie *movie, const GFxValue *args)
-{
-    ECBase::ECString label(args[0].GetString());
-    ECBase::ECString extra(args[1].GetString());
-    ECBase::ECString tokenPath(args[2].GetString());
-    unsigned int id = movie->AddTokenObserver(&label, &tokenPath, &extra);
-    movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue((double)id));
-}
-
 // From src/GUI/0x00524E30_GuiExternal_BuildSendMessage.cpp
 // FUNCTION: 0x00524E30
 GuiExternal::SendMessageResult GuiExternal::BuildSendMessage(const GFxValue *args, unsigned int count)

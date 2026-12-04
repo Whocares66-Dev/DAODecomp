@@ -193,13 +193,6 @@ static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &qu
     return queue.defaultValue;
 }
 
-// From src/Game/0x00640310_CCObject_GetNameText.cpp
-// FUNCTION: 0x00640310
-void *CCObject::GetNameText()
-{
-    return nameAttribute.GetValueAddress()->GetText();
-}
-
 template <class T> __forceinline void DeleteAndClear(T *&ptr)
 {
     if (ptr)
@@ -210,11 +203,13 @@ template <class T> __forceinline void DeleteAndClear(T *&ptr)
 }
 
 template <>
-inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator where,
-                                                                                const int &val)
+inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
+                                                                                const int &_Val)
 {
-    this->_Insert_n(where, 1, val);
-    return where;
+    size_type _Off = size() == 0 ? 0 : _Where - begin();
+    const int saved = _Val;
+    insert(_Where, (size_type)1, saved);
+    return (begin() + _Off);
 }
 
 __forceinline int MaxInt(int a, int b)

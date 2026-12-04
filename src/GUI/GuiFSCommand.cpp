@@ -1,9 +1,186 @@
-#include "GuiFSCommand.h"
-#include "ECBase/ECString.h"
-#include "GUI/ScaleformManager.h"
-#include <new>
+// The original translation unit of the object 0x0051B000..0x005229C0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "PlayMovieMessage.h"
+#include "Messages/DataStream.h"
+#include "ECBase/ECString.h"
+#include "StopMovieMessage.h"
+#include "PushGUIScreenMessage.h"
+#include "VC8StringOperations.h"
+
+Messages::ClassInfo PushGUIScreenMessage::s_classInfo = {-1, 0};
+
+unsigned int PushGUIScreenMessage::GetType::s_guard;
+
+#include "ECBase/ECDynArray.h"
+#include "CCModule.h"
+#include "CSAreaList.h"
+#include "ObjectTimer.h"
+#include "SmartData/Attribute.h"
+#include "EventListener.h"
+#include <string>
+#include <new>
+#include <intrin.h>
+#include <xmmintrin.h>
+#include "CGameObject.h"
+#include "CGameObjectArray.h"
+#include "CResIFO.h"
+#include "CResGFF.h"
+#include "AIMaster.h"
+#include "SharedCharacterStage.h"
+#include "CResRef.h"
+#include "Resources.h"
+#include "CScriptEvent.h"
+#include "CVirtualMachine.h"
+#include "ScriptCache.h"
+#include "CCArea.h"
+#include "CCObject.h"
+#include "ArmyControl.h"
+#include "WorldMap.h"
+#include "Journal.h"
+#include "TutorialControl.h"
+#include "Core/Vector.h"
+#include "CClientExoApp.h"
+#include "CCPlayer.h"
+#include "CCCreature.h"
+#include "SaveGame.h"
+#include "Gff4/Field.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
+#include "ScriptVariableTable.h"
+#include "ModuleResourceManager.h"
+#include "GameModeLoading.h"
+#include "GameModeLoadingState.h"
+#include "GameModeController.h"
+#include "CRules.h"
+#include "GdaStore.h"
+#include "C2DASource.h"
+#include "GameModeLoadingData.h"
 #include "EclipseGame.h"
+#include "AddInsManager.h"
+#include "OnlineFeatures.h"
+#include "OfferManager.h"
+#include "GroupHostility.h"
+#include "CAmbientDialogManager.h"
+#include "WorldDatabase.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "SpellRimSlots.h"
+#include "GdaTables.h"
+#include "Gff4/FieldIds.h"
+#include "Game/ScriptConstants.h"
+
+template <>
+inline __declspec(noinline) void ECBase::ECDynArray<EventListenerEntry *>::InsertAt(EventListenerEntry *const &value,
+                                                                                    unsigned int index)
+{
+    if (index < this->size())
+        this->insert(this->begin() + index, value);
+    else
+        this->push_back(value);
+}
+
+// The exe inlines the release (PreloadCifResources 0x00602780).
+inline Resources::~Resources()
+{
+    Release();
+}
+
+typedef std::pair<ECBase::ECString, ECBase::ECString> MiniMapPair;
+
+template __declspec(noinline) std::vector<MiniMapPair>::vector(const std::vector<MiniMapPair> &);
+
+template <>
+__forceinline ECBase::ECDynArray<MiniMapPair>::ECDynArray(const ECDynArray &other) : std::vector<MiniMapPair>(other)
+{
+}
+
+void __cdecl _invalid_parameter_noinfo();
+
+extern const unsigned char DAT_00B593FA;
+
+extern const unsigned char DAT_00B59402;
+
+extern const bool DAT_00B59409;
+
+extern const unsigned int DAT_00AF0468;
+
+extern int g_timeBeforeDecay;
+
+extern ECBase::ECString g_emptyString;
+
+template <class T> static __forceinline T &DynArrayGetNoCheck(ECBase::ECDynArray<T> &arr, unsigned int i)
+{
+    if (i < arr.InlineSize())
+    {
+        _ReadWriteBarrier();
+        return *(T *)(i * sizeof(T) + (char *)arr.RawFirstRef());
+    }
+    return ECBase::ECDynArray<T>::s_default;
+}
+
+template <class T> static __forceinline bool DynArrayIsValid(const ECBase::ECDynArray<T> &arr, unsigned int i)
+{
+    return arr.RawFirst() != 0 && i < arr.InlineSize();
+}
+
+template <class T> static __forceinline unsigned VolatileDynSize(volatile ECBase::ECDynArray<T> *arr)
+{
+    ECBase::ECDynArray<T> *nc = const_cast<ECBase::ECDynArray<T> *>(arr);
+    T *p = *static_cast<T *volatile *>(&nc->RawFirstRef());
+    return p ? (unsigned)(*static_cast<T *volatile *>(&nc->RawLastRef()) - p) : 0;
+}
+
+template <class T> static __forceinline T &VolatileDynAt(volatile ECBase::ECDynArray<T> *arr, unsigned index)
+{
+    if (index < VolatileDynSize(arr))
+        return const_cast<ECBase::ECDynArray<T> *>(arr)->RawFirst()[index];
+    return ECBase::ECDynArray<T>::s_default;
+}
+
+struct SmallImage
+{
+    unsigned char *data;
+    unsigned size;
+    SmallImage(void *d, unsigned s) : data((unsigned char *)d), size(s)
+    {
+    }
+};
+
+struct TagStringStorage
+{
+    unsigned char bytes[sizeof(ECBase::ECString)];
+    TagStringStorage(ECBase::ECString *tag);
+    __forceinline ~TagStringStorage()
+    {
+        ((ECBase::ECString *)bytes)->~ECString();
+    }
+};
+
+inline void *operator new(size_t, TagStringStorage &storage) throw()
+{
+    return storage.bytes;
+}
+
+__forceinline TagStringStorage::TagStringStorage(ECBase::ECString *tag)
+{
+    new (*this) ECBase::ECString(tag->Left(0x40));
+}
+
+struct __declspec(align(16)) Align16
+{
+    float x, y, z, w;
+};
+
+struct ModuleIdInfo
+{
+    char id[32];
+    int creator;
+    unsigned version;
+};
+
+#include "GuiFSCommand.h"
+#include "GUI/ScaleformManager.h"
 #include "GUI/GUIManager.h"
 #include <windows.h>
 #include "InputModes.h"
@@ -14,34 +191,22 @@
 #include <vector>
 #include "Input/InputNameTable.h"
 #include "PartyTactics.h"
-#include "ECBase/ECDynArray.h"
 #include <stdlib.h>
 #include "WideStringStream.h"
-#include "CRules.h"
-#include "C2DASource.h"
-#include "CClientExoApp.h"
-#include "CCCreature.h"
 #include "CCItem.h"
 #include "CCCreatureStats.h"
 #include "GuiAbilityRecords.h"
 #include "SmartData/TokenManager.h"
 #include "SmartData/NullAttribute.h"
 #include "SmartData/MemberIterator.h"
-#include "StopMovieMessage.h"
 #include "DateTimeLocalization.h"
 #include "LocString.h"
 #include "Input.h"
-#include "OnlineFeatures.h"
-#include "CCObject.h"
 #include "IGUISystem.h"
-#include <string>
-#include "PushGUIScreenMessage.h"
-#include "AddInsManager.h"
 #include "MessageRegistry.h"
 #include "Messages/PostedMessage.h"
 #include <deque>
 #include "ECBase/ECDynArrayOps.h"
-
 // <windows.h> names these as macros; the class methods keep their own names
 #undef SendMessage
 #undef PostMessage
@@ -54,6 +219,7 @@ namespace Messages
 {
 // 0x00524BE0: the message a callback's text names, with its receiver
 PostedMessage __cdecl FromCallbackText(const ECBase::ECString &text);
+
 } // namespace Messages
 
 // 0x0051C580, a free function (no header declares it yet): the cell at (row,
@@ -77,6 +243,7 @@ extern GUI::ScaleformManager *g_scaleformManager;
 namespace Messages
 {
 void Post(void *message, void *receiver);
+
 }
 
 class GuiCursorHost
@@ -95,6 +262,7 @@ template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
 void ReplaceDesignerTags(ECBase::ECString *text);
 
 ECBase::ECDynArray<ECBase::ECString> g_guiContextStack(0);
+
 // Startup-constructed string immediately following g_guiContextStack (0x00C315CC; init 0x00ACF4D0, atexit 0x00AD5C30).
 static ECBase::ECString s_guiContextName;
 
@@ -110,6 +278,168 @@ static __forceinline void EraseGuiStrings(GuiStringVector &strings, GuiStringVec
                                           GuiStringVector::iterator last)
 {
     strings.erase(first, last);
+}
+
+#include "CClientOptions.h"
+#include "CCParty.h"
+#include "Eclipse/GroupedInputMappings.h"
+#include <string.h>
+#include <wchar.h>
+#include <stdarg.h>
+#include <xstring>
+#include "GUI/GUISystem.h"
+#include "GUI/HighlightInfo.h"
+#include "ECResMan/ResMan.h"
+#include "GUI/TournamentScoreboardEntry.h"
+#include "ECFileAccess/Aliases.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "LockerUploadRequest.h"
+#include "PopupData.h"
+
+// From src/GUI/0x004CA960_Crc32.cpp
+// Candidate for 0x004CA960 Crc32.
+
+extern const unsigned int g_crc32Table[256];
+
+extern CClientOptions *g_ClientOptions;
+
+namespace CharGen
+{
+extern wchar_t *s_rimNames[2];
+
+extern unsigned s_rimCount;
+
+void ReleaseRims();
+
+} // namespace CharGen
+
+#include "GuiExternal.h"
+#include "Ability.h"
+#include "AbilityInstance.h"
+#include "Endian.h"
+#include "Messages/Message.h"
+
+extern AddInsManager g_addInsManager;
+
+template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type count);
+
+static __forceinline SmartData::IAttribute *FindAttribute(const char *name)
+{
+    return SmartData::TokenManager::Get()->Find(name, 0);
+}
+
+static __forceinline void SetReturnValue(GuiMovie *movie, const GFxValue &value)
+{
+    movie->GetMovieView()->SetExternalInterfaceRetVal(value);
+}
+
+static __forceinline unsigned int GetObjectId(const GFxValue &arg)
+{
+    return (unsigned int)arg.GetNumber();
+}
+
+#include "Messages/GFxValueDataStream.h"
+#include "SmartData/IAttribute.h"
+#include "GuiCommands.h"
+
+// the CRC of the narrowed name over the wide name's length: the narrow copy is
+// made before the length is read
+static __forceinline unsigned int HashName(const ECBase::PoolCharString &narrow, const ECBase::ECString &name)
+{
+    unsigned int length = name.length();
+    return Crc32((const unsigned char *)narrow.c_str(), length);
+}
+
+static void __cdecl GetGameStateValue_NoOp(GuiMovie *, const char *)
+{
+}
+
+// From src/Messaging/0x0051B000_PlayMovieMessage_PlayMovieMessage.cpp
+// FUNCTION: 0x0051B000
+PlayMovieMessage::PlayMovieMessage(const ECBase::ECString &text) : Messages::Message(), movieName(text)
+{
+}
+
+// From
+// src/Messaging/0x0051B060_PlayMovieMessage_PlayMovieMessage_constPlayMovieMessage.cpp
+// FUNCTION: 0x0051B060
+PlayMovieMessage::PlayMovieMessage(const PlayMovieMessage &other) : Messages::Message(other), movieName(other.movieName)
+{
+}
+
+// From src/Messaging/0x0051B130_StopMovieMessage_StopMovieMessage.cpp
+// FUNCTION: 0x0051B130
+StopMovieMessage::StopMovieMessage(const ECBase::ECString &source) : Messages::Message(), text(source)
+{
+}
+
+// From
+// src/Messaging/0x0051B190_StopMovieMessage_StopMovieMessage_constStopMovieMessage.cpp
+// FUNCTION: 0x0051B190
+StopMovieMessage::StopMovieMessage(const StopMovieMessage &source) : Messages::Message(source), text(source.text)
+{
+}
+
+// From
+// src/Messaging/0x0051B200_PushGUIScreenMessage_PushGUIScreenMessage_FromName.cpp
+// FUNCTION: 0x0051B200
+PushGUIScreenMessage::PushGUIScreenMessage(const ECBase::ECString &text) : name(text)
+{
+}
+
+// From src/Messaging/0x0051B260_PushGUIScreenMessage_GetType.cpp
+// FUNCTION: 0x0051B260
+void *PushGUIScreenMessage::GetType()
+{
+    if ((PushGUIScreenMessage::GetType::s_guard & 1) == 0)
+    {
+        PushGUIScreenMessage::GetType::s_guard = PushGUIScreenMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0051B2A0_PushGUIScreenMessage_InitType.cpp
+// FUNCTION: 0x0051B2A0
+void PushGUIScreenMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1)
+    {
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+    }
+}
+
+// From
+// src/Messaging/0x0051B300_PushGUIScreenMessage_PushGUIScreenMessage_constPushGUIScreenMessage.cpp
+// FUNCTION: 0x0051B300
+PushGUIScreenMessage::PushGUIScreenMessage(const PushGUIScreenMessage &other)
+    : Messages::GameMessage(other), name(other.name)
+{
+}
+
+// FUNCTION: 0x0051B370
+ECBase::ECString CCModule::ForScript_GetName()
+{
+    return name;
 }
 
 // FUNCTION: 0x0051B3A0
@@ -171,8 +501,6 @@ void GuiFSCommand::HideGuiScene(int unused, const char *name)
     ECBase::ECString label(name);
     g_clientExoApp->GetGUISystem()->CloseScreen(label);
 }
-
-extern AddInsManager g_addInsManager;
 
 // LoadModule's add-in test and telemetry call take their strings by reference
 // (temporaries built at the call)
@@ -347,6 +675,193 @@ void GuiFSCommand::GetNum2DARows(GuiMovie *movie, const char *name)
     movie->SetFSCommandReturnValue(GFxValue((Double)count));
 }
 
+// From src/GUI/0x0051C580_Gui_Get2DACellAsString.cpp
+// Candidate for 0x0051C580 Gui_Get2DACellAsString.
+
+// FUNCTION: 0x0051C580
+void Gui_Get2DACellAsString(C2DASource *table, ECBase::ECString *out, int row, int column)
+{
+    int type = -1;
+    table->GetCellTypeByIndices(row, column, &type);
+    if (type == 1)
+    {
+        int v = 0;
+        table->GetIntByIndices(row, column, &v);
+        out->IntToWide(v);
+        return;
+    }
+    if (type == 2)
+    {
+        float f = 0.0f;
+        table->GetFloatByIndices(row, column, &f);
+        out->FloatToWide(f);
+        return;
+    }
+    if (type == 3)
+    {
+        unsigned char b = 0;
+        table->GetBoolByIndices(row, column, &b);
+        out->IntToWide(b != 0);
+        return;
+    }
+    if (type == 0 || type == 4)
+    {
+        table->GetStringByIndices(row, column, out);
+    }
+}
+
+// FUNCTION: 0x0051C660
+void GuiExternal::SendTelemetryInfo(int unused, const GFxValue *args, int mode)
+{
+    if (mode == 3 && EclipseGame::Get() != 0)
+    {
+        unsigned int x;
+        unsigned int y;
+        unsigned int bufA;
+        unsigned int bufB;
+        const char *pa = args[0].GetString();
+        strncpy((char *)&bufA, pa, 4);
+        const char *pb = args[1].GetString();
+        strncpy((char *)&bufB, pb, 4);
+        x = bufA;
+        y = bufB;
+        Endian::SwapUInt32(&x);
+        Endian::SwapUInt32(&y);
+        const char *pc = args[2].GetString();
+        ECBase::ECString s(pc);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(x, y, &s, 0);
+    }
+}
+
+// FUNCTION: 0x0051C760
+void GuiExternal::FilterKeyboardInput(int unused, const GFxValue *args, int argc)
+{
+    if (argc == 1)
+    {
+        if (EclipseGame::Get() != 0)
+        {
+            ECBase::ECString filter(args->GetString());
+            g_scaleformManager->SetKeyboardFilter(filter);
+        }
+    }
+}
+
+// FUNCTION: 0x0051C800
+void GuiExternal::SendMessage(GuiMovie *movie, const GFxValue *args, unsigned count)
+{
+    if (count > 0 && args->GetType() == GFxValue::VT_String)
+    {
+        SendMessageResult result = BuildSendMessage(args, count);
+        if (result.receiver && result.message)
+        {
+            Messages::Send(result.message, result.receiver);
+        }
+    }
+}
+
+// From src/Messaging/0x0051C890_PlayMovieMessage_GetType.cpp
+// FUNCTION: 0x0051C890
+void *PlayMovieMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0051C8C0_PlayMovieMessage_Clone.cpp
+// FUNCTION: 0x0051C8C0
+void *PlayMovieMessage::Clone()
+{
+    return new PlayMovieMessage(*this);
+}
+
+// From src/Messaging/0x0051C930_PlayMovieMessage_InitType.cpp
+// FUNCTION: 0x0051C930
+void PlayMovieMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x0051C950_PlayMovieMessage_GetName.cpp
+// FUNCTION: 0x0051C950
+void *PlayMovieMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PlayMovieMessage");
+    return &s_name;
+}
+
+// Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
+void PlayMovieMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&movieName);
+}
+
+// From src/Messaging/0x0051C9E0_StopMovieMessage_GetType.cpp
+// FUNCTION: 0x0051C9E0
+void *StopMovieMessage::GetType()
+{
+    if ((StopMovieMessage::GetType::s_guard & 1) == 0)
+    {
+        StopMovieMessage::GetType::s_guard = StopMovieMessage::GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0051CA10_StopMovieMessage_Clone.cpp
+// FUNCTION: 0x0051CA10
+void *StopMovieMessage::Clone()
+{
+    return new StopMovieMessage(*this);
+}
+
+// From src/Messaging/0x0051CA80_StopMovieMessage_InitType.cpp
+// FUNCTION: 0x0051CA80
+void StopMovieMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x0051CAA0_StopMovieMessage_GetName.cpp
+// FUNCTION: 0x0051CAA0
+void *StopMovieMessage::GetName()
+{
+    static ECBase::ECString s_name(L"StopMovieMessage");
+    return &s_name;
+}
+
+// Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
+void StopMovieMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&text);
+}
+
+// From src/Messaging/0x0051CB10_PushGUIScreenMessage_Clone.cpp
+// FUNCTION: 0x0051CB10
+void *PushGUIScreenMessage::Clone()
+{
+    return new PushGUIScreenMessage(*this);
+}
+
+// From src/Messaging/0x0051CB80_PushGUIScreenMessage_GetName.cpp
+// FUNCTION: 0x0051CB80
+void *PushGUIScreenMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PushGUIScreenMessage");
+    return &s_name;
+}
+
 // FUNCTION: 0x0051CBF0
 void GuiFSCommand::StopMovie(const ECBase::ECString &fallback, const char *name)
 {
@@ -366,6 +881,65 @@ void GuiFSCommand::AdvanceFrame(GuiMovie *movie)
         movie->GetMovieView()->Advance(0.0f, 0);
         movie->manualFrameAdvanceCount = movie->manualFrameAdvanceCount + 1;
     }
+}
+
+// From src/GUI/0x0051CD50_GuiExternal_AddTokenObserver.cpp
+// FUNCTION: 0x0051CD50
+void GuiExternal::AddTokenObserver(GuiMovie *movie, const GFxValue *args)
+{
+    ECBase::ECString label(args[0].GetString());
+    ECBase::ECString extra(args[1].GetString());
+    ECBase::ECString tokenPath(args[2].GetString());
+    unsigned int id = movie->AddTokenObserver(&label, &tokenPath, &extra);
+    movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue((double)id));
+}
+
+// FUNCTION: 0x0051CEA0
+void GuiExternal::AddTokenObserverWithID(GuiMovie *movie, const GFxValue *args, unsigned argc)
+{
+    unsigned int id = (unsigned int)args[0].GetNumber();
+    ECBase::ECString tokenPath(args[1].GetString());
+    float delay = 0.0f;
+    if (argc > 2)
+    {
+        delay = (float)args[2].GetNumber();
+    }
+    movie->AddTokenObserverWithID(id, &tokenPath, delay);
+    movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue((double)id));
+}
+
+// FUNCTION: 0x0051CFD0
+void GuiExternal::GetNumber(GuiMovie *movie, const GFxValue *args, int argc)
+{
+    if (argc == 1 && args->GetType() == GFxValue::VT_String)
+    {
+        SmartData::IAttribute *attr = FindAttribute(args->GetString());
+        if (attr != 0 && attr != &SmartData::g_nullAttribute)
+        {
+            movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue(attr->GetNumber()));
+        }
+        else
+        {
+            GFxValue value(GFxValue::VT_Null);
+            movie->GetMovieView()->SetExternalInterfaceRetVal(value);
+        }
+    }
+    else
+    {
+        GFxValue value(GFxValue::VT_Null);
+        movie->GetMovieView()->SetExternalInterfaceRetVal(value);
+    }
+}
+
+// FUNCTION: 0x0051D130
+void GuiExternal::AbilityExists(GuiMovie *movie, const GFxValue *args, unsigned count)
+{
+    bool found = false;
+    if (count > 0)
+    {
+        found = GuiAbilityRecords::Find((unsigned int)args->GetNumber()) != 0;
+    }
+    SetReturnValue(movie, GFxValue((double)found));
 }
 
 // FUNCTION: 0x0051D300
@@ -402,6 +976,160 @@ void GuiFSCommand::FormatFloat(GuiMovie *movie, const char *text)
     movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
 }
 
+// From src/GUI/0x0051F110_ReplaceDesignerTags.cpp
+// CRules embeds an abbreviated C2DASource declaration.
+extern "C" void _ReadWriteBarrier();
+
+#pragma intrinsic(_ReadWriteBarrier)
+
+ECBase::ECString ExpandDesignerTag(const ECBase::ECString &tag);
+
+__forceinline unsigned FindTagEnd(const ECBase::ECString *s, unsigned i)
+{
+    return s->find(L'>', i);
+}
+
+// FUNCTION: 0x0051D620
+ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag)
+{
+    Eclipse::GroupedInputMappings *input = Eclipse::GroupedInputMappings::Get();
+    if (!g_clientExoApp->GetParty())
+    {
+        return tag;
+    }
+
+    bool swapMouse = g_ClientOptions->swapMouseButtons.Get();
+
+    enum DesignerTagHash
+    {
+        TagMoveCameraLeft = 0x3099b859u,
+        TagMoveCameraRight = 0x4cc64741u,
+        TagZoomIn = 0x90d8965eu,
+        TagZoomOut = 0x7df5ce9cu,
+        TagRunCharacterForward = 0x1a7cdc63u,
+        TagRunCharacterBackward = 0x573560afu,
+        TagRunCharacterRight = 0xd036f9cdu,
+        TagRunCharacterLeft = 0x81036069u,
+        TagTogglePause = 0x592ce0fdu,
+        TagToggleCharacterRecord = 0xc94b01fdu,
+        TagToggleJournal = 0x2022a75bu,
+        TagToggleInventory = 0x9cc1864eu,
+        TagToggleSkills = 0xc17f2f43u,
+        TagToggleSpellsTalents = 0xcb64b7e5u,
+        TagToggleMap = 0xe20aece1u,
+        TagToggleMainMenu = 0xe3822346u,
+        TagToggleTactics = 0xfe490e28u,
+        TagToggleFullPartySelect = 0xc98d7d59u,
+        TagSelectPartyMember1 = 0x1addb8d9u,
+        TagSelectPartyMember2 = 0x9c49ca77u,
+        TagSelectPartyMember3 = 0x571519d2u,
+        TagSelectPartyMember4 = 0x4a10296au,
+        TagSwapWeaponSets = 0x4e30bcd8u,
+        TagToggleRunWalk = 0x9520567du,
+        TagToggleHoldParty = 0xcf740346u,
+        TagQuickSave = 0xce4cb1b8u,
+        TagQuickLoad = 0xaec865a0u,
+        TagHighlightObjects = 0x07cc5686u,
+        TagScreenshot = 0xdd2671d2u,
+        TagPlayerFirstName = 0x7295cd60u,
+        TagPlayerLastName = 0xcaad80adu,
+        TagPlayerFullName = 0x8595d073u,
+        TagDogName = 0x8473b14cu,
+    };
+
+    switch (const_cast<ECBase::ECString &>(tag).Crc32())
+    {
+    case TagMoveCameraLeft:
+        return *(ECBase::ECString *)input->GetKeyText(L"MoveCameraLeft");
+    case TagMoveCameraRight:
+        return *(ECBase::ECString *)input->GetKeyText(L"MoveCameraRight");
+    case TagZoomIn:
+        return *(ECBase::ECString *)input->GetKeyText(L"ZoomIn");
+    case TagZoomOut:
+        return *(ECBase::ECString *)input->GetKeyText(L"ZoomOut");
+    case TagRunCharacterForward:
+        return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterForward");
+    case TagRunCharacterBackward:
+        return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterBackward");
+    case TagRunCharacterRight:
+        return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterRight");
+    case TagRunCharacterLeft:
+        return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterLeft");
+    case TagTogglePause:
+        return *(ECBase::ECString *)input->GetKeyText(L"TogglePause");
+    case TagToggleCharacterRecord:
+        return *(ECBase::ECString *)input->GetKeyText(L"ToggleCharacterRecord");
+    case TagToggleJournal:
+        return *(ECBase::ECString *)input->GetKeyText(L"ToggleJournal");
+    case TagToggleInventory:
+        return *(ECBase::ECString *)input->GetKeyText(L"ToggleInventory");
+    case TagToggleSkills:
+        return *(ECBase::ECString *)input->GetKeyText(L"ToggleSkills");
+    case TagToggleSpellsTalents:
+        return *(ECBase::ECString *)input->GetKeyText(L"ToggleSpellsTalents");
+    case TagToggleMap:
+        return *(ECBase::ECString *)input->GetKeyText(L"ToggleMap");
+    case TagToggleMainMenu:
+        return *(ECBase::ECString *)input->GetKeyText(L"ToggleMainMenu");
+    case TagToggleTactics:
+        return *(ECBase::ECString *)input->GetKeyText(L"ToggleTactics");
+    case TagToggleFullPartySelect:
+        return *(ECBase::ECString *)input->GetKeyText(L"ToggleFullPartySelect");
+    case TagSelectPartyMember1:
+        return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember1");
+    case TagSelectPartyMember2:
+        return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember2");
+    case TagSelectPartyMember3:
+        return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember3");
+    case TagSelectPartyMember4:
+        return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember4");
+    case TagSwapWeaponSets:
+        return *(ECBase::ECString *)input->GetKeyText(L"SwapWeaponSets");
+    case TagToggleRunWalk:
+        return *(ECBase::ECString *)input->GetKeyText(L"ToggleRunWalk");
+    case TagToggleHoldParty:
+        return *(ECBase::ECString *)input->GetKeyText(L"ToggleHoldParty");
+    case TagQuickSave:
+        return *(ECBase::ECString *)input->GetKeyText(L"QuickSave");
+    case TagQuickLoad:
+        return *(ECBase::ECString *)input->GetKeyText(L"QuickLoad");
+    case TagHighlightObjects:
+        return *(ECBase::ECString *)input->GetKeyText(L"HighlightObjects");
+    case TagScreenshot:
+        return *(ECBase::ECString *)input->GetKeyText(L"Screenshot");
+    case 0x4fbe9dfd:
+        return *(swapMouse ? LocString(0x6171c) : LocString(0x6171b)).GetText();
+    case 0x2270e9d4:
+        return *(swapMouse ? LocString(0x6171b) : LocString(0x6171c)).GetText();
+    case 0xad658054:
+        return *(swapMouse ? LocString(0x50bd7) : LocString(0x50bd8)).GetText();
+    case 0xad5c18ad:
+        return *(swapMouse ? LocString(0x50bd8) : LocString(0x50bd7)).GetText();
+    case 0x1f929ced:
+        return *(swapMouse ? LocString(0x6171e) : LocString(0x6171d)).GetText();
+    case 0xe5fe4f5a:
+        return *(swapMouse ? LocString(0x6171d) : LocString(0x6171e)).GetText();
+    case 0x47c01040:
+        return *(swapMouse ? LocString(0x61720) : LocString(0x6171f)).GetText();
+    case 0x1908836b:
+        return *(swapMouse ? LocString(0x6171f) : LocString(0x61720)).GetText();
+    case 0x625af2f8:
+        return *(swapMouse ? LocString(0x61722) : LocString(0x61721)).GetText();
+    case 0x7174b5f8:
+        return *(swapMouse ? LocString(0x61721) : LocString(0x61722)).GetText();
+    case TagPlayerFirstName:
+        return *g_clientExoApp->GetParty()->GetFirstNameString();
+    case TagPlayerLastName:
+        return *g_clientExoApp->GetParty()->GetLastNameString();
+    case TagPlayerFullName:
+        return g_clientExoApp->GetParty()->GetFullNameString();
+    case TagDogName:
+        return *g_clientExoApp->GetParty()->GetDogNameString();
+    default:
+        return tag;
+    }
+}
+
 // FUNCTION: 0x0051EA00
 void GuiFSCommand::Get2DAHash(GuiMovie *movie, const char *name)
 {
@@ -429,6 +1157,139 @@ void GuiFSCommand::GetTlkString(GuiMovie *movie, const char *text)
     }
 }
 
+// FUNCTION: 0x0051EC60
+void GuiExternal::GetValue(GuiMovie *movie, const GFxValue *args, int mode)
+{
+    if (mode == 1 && args->GetType() == GFxValue::VT_String)
+    {
+        SmartData::IAttribute *attr = FindAttribute(args->GetString());
+        if (attr != 0 && attr != &SmartData::g_nullAttribute)
+        {
+            movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue(attr->GetText().c_str()));
+        }
+        else
+        {
+            SetReturnValue(movie, GFxValue(GFxValue::VT_Null));
+        }
+    }
+    else
+    {
+        SetReturnValue(movie, GFxValue(GFxValue::VT_Null));
+    }
+}
+
+// FUNCTION: 0x0051EE00
+void GuiExternal::GetString(GuiMovie *movie, const GFxValue *args, int mode)
+{
+    GetValue(movie, args, mode);
+}
+
+static __forceinline bool TrySetModuleName(GuiMovie *movie)
+{
+    if (g_clientExoApp && g_clientExoApp->GetModule())
+    {
+        SetReturnValue(movie, GFxValue(g_clientExoApp->GetModule()->ForScript_GetName().c_str()));
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x0051EE10
+void GuiExternal::GetCurrentModuleName(GuiMovie *movie)
+{
+    if (!TrySetModuleName(movie))
+        SetReturnValue(movie, GFxValue(GFxValue::VT_Null));
+}
+
+// FUNCTION: 0x0051EF50
+void GuiExternal::GetMainModuleName(GuiMovie *movie, const GFxValue *args, unsigned int flag)
+{
+    ECBase::ECString name;
+    if (flag > 0)
+    {
+        double d = args->GetNumber();
+        if (d == 0.0)
+        {
+            name = *LocString(0x63788).GetText();
+        }
+        else
+        {
+            double e = args->GetNumber();
+            if (e == 1.0)
+            {
+                AddInRecord *record = g_addInsManager.Find(L"DAO_PRC_EP_1");
+                if (record != 0 && record->enabled)
+                {
+                    name = *static_cast<ECBase::ECString *>(record->GetLocalizedText());
+                }
+            }
+        }
+    }
+    SetReturnValue(movie, GFxValue(name.c_str()));
+}
+
+// FUNCTION: 0x0051F110
+void ReplaceDesignerTags(ECBase::ECString *param_1)
+{
+    ECBase::ECString *s = param_1;
+    GdaStore *store = g_rules->gdaStore;
+    C2DASource *table = reinterpret_cast<C2DASource *>(store->FindTable(0x8f));
+    if (table != 0)
+    {
+        ECBase::ECString a;
+        ECBase::ECString b;
+        // The game returns a signed row count from slot 0x14.
+        typedef int(__thiscall * RowCount)(C2DASource *);
+        int count = (*reinterpret_cast<RowCount **>(table))[0x14 / sizeof(RowCount)](table);
+        for (int i = 0; i < count; ++i)
+        {
+            table->GetStringByIndices(i, 1, &a);
+            table->GetStringByIndices(i, 2, &b);
+            s->ReplaceAll(&a, &b);
+        }
+    }
+    unsigned i = 0;
+    if (i < s->size())
+    {
+        do
+        {
+            const wchar_t *ch;
+            if (i <= s->size())
+            {
+                ch = &(*s)[i];
+            }
+            else
+            {
+                _ReadWriteBarrier();
+                unsigned end = s->size();
+                ch = &(*s)[end];
+            }
+            if (*ch == L'<')
+            {
+                unsigned j = FindTagEnd(s, i);
+                if (j == (unsigned)-1)
+                    break;
+                ECBase::ECString tag = s->CheckedSubstring(i, j - i + 1);
+                s->replace(i, tag.size(), ExpandDesignerTag(tag));
+            }
+            ++i;
+        } while (i < s->size());
+    }
+}
+
+// FUNCTION: 0x0051F2F0
+void GuiExternal::ReplaceDesignerTags(GuiMovie *movie, const GFxValue *args, unsigned argc)
+{
+    int length = GUTF8Util::GetLength(args->GetString());
+    ECBase::ECString text;
+    text.resize(length);
+    const char *utf8 = args->GetString();
+    wchar_t *buffer = const_cast<wchar_t *>(text.c_str());
+    GUTF8Util::DecodeString(buffer, utf8);
+    ::ReplaceDesignerTags(&text);
+    movie->GetMovieView()->SetExternalInterfaceRetVal(GFxValue(text.c_str()));
+}
+
 // FUNCTION: 0x0051F410
 void GuiFSCommand::ReplaceDesignerTags(GuiMovie *movie, const char *text)
 {
@@ -438,6 +1299,28 @@ void GuiFSCommand::ReplaceDesignerTags(GuiMovie *movie, const char *text)
     GUTF8Util::DecodeString((wchar_t *)s.c_str(), text, -1);
     ::ReplaceDesignerTags(&s);
     movie->SetFSCommandReturnValue(GFxValue(s.c_str()));
+}
+
+// From src/GUI/0x0051F5F0_GuiCommands_DispatchFSCommand.cpp
+// FUNCTION: 0x0051F5F0
+void GuiCommands::DispatchFSCommand(void *id, char *name, int arg)
+{
+    unsigned int key = Crc32((const unsigned char *)name, strlen(name));
+    FSCommandFn *slot = &fsCommands.FindValue(key);
+    if (*slot != 0)
+        (*slot)(id, arg);
+}
+
+// From src/GUI/0x0051F640_GuiCommands_DispatchExternalInterface.cpp
+// FUNCTION: 0x0051F640
+void GuiCommands::DispatchExternalInterface(int value, char *name, int a3, int a4)
+{
+    unsigned int key = Crc32((const unsigned char *)name, strlen(name));
+    ExternalInterfaceFn *slot = &externalInterfaceCommands.FindValue(key);
+    if (*slot != 0)
+    {
+        (*slot)(value, a3, a4);
+    }
 }
 
 // FUNCTION: 0x0051F6E0
@@ -455,6 +1338,24 @@ void GuiFSCommand::SetValueUnicode(int unused, const char *text)
     if (a != 0 && a != &SmartData::g_nullAttribute)
     {
         a->SetFromText(&wv);
+    }
+}
+
+// out of line in the exe (0x0053CC40), its body visible in this unit
+template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
+{
+    return this->value;
+}
+
+// FUNCTION: 0x0051F910
+template <> void ECBase::ECDynArray<ECBase::ECString>::RemoveRange(unsigned int index, unsigned int count)
+{
+    if (index < size())
+    {
+        if (index + count >= size())
+            EraseGuiStrings(*this, begin() + index, end());
+        else
+            EraseGuiStrings(*this, begin() + index, begin() + index + count);
     }
 }
 
@@ -484,6 +1385,22 @@ void GuiFSCommand::PopContext(int unused, const char *text)
             ((InputModes *)InputModes::Get())->Deactivate((int *)flag, name);
         }
     }
+}
+
+// From src/GUI/0x005201C0_GuiCommands_RegisterFSCommand.cpp
+// FUNCTION: 0x005201C0
+void GuiCommands::RegisterFSCommand(const ECBase::ECString &name, FSCommandFn handler)
+{
+    unsigned int key = HashName(name.ToNarrow(), name);
+    fsCommands.entries[key] = handler;
+}
+
+// From src/GUI/0x00520280_GuiCommands_RegisterExternalInterface.cpp
+// FUNCTION: 0x00520280
+void GuiCommands::RegisterExternalInterface(const ECBase::ECString &name, ExternalInterfaceFn handler)
+{
+    unsigned int key = HashName(name.ToNarrow(), name);
+    externalInterfaceCommands.entries[key] = handler;
 }
 
 // FUNCTION: 0x00520340
@@ -535,6 +1452,20 @@ void GuiFSCommand::PushContext(int unused, const char *text)
     char flag[4];
     *(int *)flag = 1;
     ((InputModes *)InputModes::Get())->Activate((int *)flag, name);
+}
+
+// FUNCTION: 0x005206A0
+int Input::InputNameTable::GetId(const ECBase::ECString &name)
+{
+    if (map.map.find(name) == map.map.end())
+        return 0;
+    return (int)map.map[name];
+}
+
+// From src/GUI/0x00520700_GuiCommands_GuiCommands.cpp
+// FUNCTION: 0x00520700
+GuiCommands::~GuiCommands()
+{
 }
 
 // FUNCTION: 0x005207A0
@@ -841,6 +1772,23 @@ void GuiFSCommand::Get2DAValueByIndex(GuiMovie *movie, const char *name)
     movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
 }
 
+// FUNCTION: 0x00521760
+Input::InputNameTable::InputNameTable() : Online::TextTable(ECBase::ECString()), map(0)
+{
+}
+
+// FUNCTION: 0x005217D0
+Input::InputNameTable *Input::InputNameTable::Get()
+{
+    static InputNameTable s_instance;
+    return &s_instance;
+}
+
+// the exe folds this body with InputNames::~InputNames (0x008822F0)
+Input::InputNameTable::~InputNameTable()
+{
+}
+
 // FUNCTION: 0x00521840
 void GuiFSCommand::EnableGameState(int unused, const char *text)
 {
@@ -871,365 +1819,6 @@ void GuiFSCommand::GetGameStateValue_Float(GuiMovie *movie, const char *name)
     movie->SetFSCommandReturnValue(GFxValue((Double)f));
 }
 
-// FUNCTION: 0x00714770
-void GuiFSCommand::ListTacticItems(GuiMovie *param_1, char *param_2)
-{
-    ECBase::ECDynArray<int> items(0);
-    int target = atoi(param_2);
-    PartyTactics::ListItems(target, reinterpret_cast<std::vector<unsigned int> *>(&items));
-    param_1->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, items.GetData(),
-                                              items.size(), GFxMovie::SV_Sticky);
-}
-
-// FUNCTION: 0x00714860
-void GuiFSCommand::ListTacticTargets(GuiMovie *param_1, char *param_2)
-{
-    ECBase::ECDynArray<unsigned int> ids(0);
-    ECBase::ECDynArray<unsigned int> objects(0);
-    unsigned creature = atoi(param_2);
-    PartyTactics::ListTargets(creature, &ids, &objects);
-    param_1->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, ids.GetData(), ids.size(),
-                                              GFxMovie::SV_Sticky);
-    param_1->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "_root.fsc_retval2", 0, objects.GetData(),
-                                              objects.size(), GFxMovie::SV_Sticky);
-}
-
-// FUNCTION: 0x00714A00
-void GuiFSCommand::ListTacticBaseConditions(GuiMovie *param_1, char *param_2)
-{
-    ECBase::ECDynArray<unsigned int> items(0);
-    int n = atoi(param_2);
-    PartyTactics::ListBaseConditions(n, &items);
-    param_1->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, items.GetData(),
-                                              items.size(), GFxMovie::SV_Sticky);
-}
-
-// FUNCTION: 0x00714AF0
-void GuiFSCommand::ListTacticConditions(GuiMovie *movie, const char *text)
-{
-    ECBase::ECDynArray<unsigned int> ids(0);
-    ECBase::ECDynArray<unsigned int> objects(0);
-    ECBase::ECString str(text);
-    unsigned pos = str.find(L' ', 0);
-    int first = str.CheckedSubstring(0, pos).WideToLongSigned();
-    int second = str.CheckedSubstring(pos + 1, 0xffffffff).WideToLongSigned();
-    PartyTactics::ListConditions(first, second, &ids, &objects);
-    movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, ids.GetData(), ids.size(),
-                                            GFxMovie::SV_Sticky);
-    movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, "_root.fsc_retval2", 0, objects.GetData(), objects.size(),
-                                            GFxMovie::SV_Sticky);
-}
-
-// FUNCTION: 0x00714D30
-void GuiFSCommand::ListTacticModalAbilities(GuiMovie *param_1, char *param_2)
-{
-    ECBase::ECDynArray<unsigned int> items(0);
-    int n = atoi(param_2);
-    PartyTactics::ListModalAbilities(n, &items);
-    param_1->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, items.GetData(),
-                                              items.size(), GFxMovie::SV_Sticky);
-}
-
-// FUNCTION: 0x00714E20
-void GuiFSCommand::ListTacticActions(GuiMovie *movie, const char *text)
-{
-    WideStringStream stream;
-    stream << text;
-    unsigned creature = 0xffffffff;
-    stream.stream >> creature;
-    int target = 0;
-    stream.stream >> target;
-    int conditionBase = 0;
-    stream.stream >> conditionBase;
-    ECBase::ECDynArray<unsigned int> actions(0);
-    PartyTactics::ListCommands(creature, target, conditionBase, &actions);
-    movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, actions.GetData(),
-                                            actions.size(), GFxMovie::SV_Sticky);
-}
-
-// FUNCTION: 0x00714FD0
-void GuiFSCommand::ListTacticAbilities(GuiMovie *movie, const char *text)
-{
-    WideStringStream stream;
-    stream << text;
-    unsigned creature = 0xffffffff;
-    stream.stream >> creature;
-    int target = 0;
-    stream.stream >> target;
-    int conditionBase = 0;
-    stream.stream >> conditionBase;
-    ECBase::ECDynArray<unsigned int> abilities(0);
-    PartyTactics::ListAbilities(creature, target, conditionBase, &abilities);
-    movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, abilities.GetData(),
-                                            abilities.size(), GFxMovie::SV_Sticky);
-}
-
-// FUNCTION: 0x00715180
-void GuiFSCommand::CreatureCanUseItem(GuiMovie *movie, const char *name)
-{
-    ECBase::ECString fallback(name);
-    WideStringStream ss;
-    ss << name;
-    unsigned int id = 0xffffffff;
-    ss.stream >> id;
-    unsigned int cid = 0xffffffff;
-    ss.stream >> cid;
-    CCCreature *creature = g_clientExoApp->GetCreatureById(id);
-    CCItem *item = g_clientExoApp->GetItemById(cid);
-    if (creature != 0 && item != 0)
-    {
-        int canUse = creature->ForScript_CanUseItem(item);
-        movie->SetFSCommandReturnValue(GFxValue((Double)canUse));
-    }
-}
-
-// FUNCTION: 0x007152F0
-void GuiFSCommand::GetItemStat(GuiMovie *movie, const char *name)
-{
-    ECBase::ECString fallback(name);
-    WideStringStream ss;
-    ss << name;
-    unsigned int id = 0xffffffff;
-    ss.stream >> id;
-    unsigned int stat = 0;
-    ss.stream >> stat;
-    CCItem *item = g_clientExoApp->GetItemById(id);
-    if (item != 0)
-    {
-        movie->SetFSCommandReturnValue(GFxValue((Double)item->GetStat(stat)));
-    }
-}
-
-// out of line in the exe (0x0053CC40), its body visible in this unit
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
-{
-    return this->value;
-}
-
-// FUNCTION: 0x00715440
-void GuiFSCommand::GetItemRequirements(GuiMovie *movie, const char *name)
-{
-    ECBase::ECString arg(name);
-    WideStringStream ss;
-    ss << name;
-    ECBase::ECString result;
-    unsigned int itemId = 0xFFFFFFFF;
-    ss.stream >> itemId;
-    unsigned int creatureId = 0xFFFFFFFF;
-    ss.stream >> creatureId;
-
-    ECBase::ECString prefix = *LocString(0x5213a).GetText() + ": ";
-    CCItem *item = g_clientExoApp->GetItemById(itemId);
-    CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
-    if (item != 0)
-    {
-        if (!item->IgnoresRequirements())
-        {
-            for (int i = 0; i < item->GetRequirementCount(); ++i)
-            {
-                float value = 0.0f;
-                int property = 0;
-                bool meets = true;
-                // Reconstruction workaround, not recovered source: never runs and emits no code. The
-                // original keeps meets in memory with its `true` stored before GetRequirement; taking
-                // its address in dead code (likely a compiled-out debug macro) does the same in VC8.
-                if (false)
-                    ss.stream >> meets;
-                item->GetRequirement(i, &property, &value, creature);
-                if (property != 0)
-                {
-                    if (creature != 0)
-                        meets = creature->MeetsItemRequirement(item, i);
-                    int strref = 0;
-                    ECBase::ECString desc = prefix + ECBase::ECString((long)value, (const wchar_t *)0);
-                    C2DASource *table = g_rules->gdaStore->FindTable(0x62);
-                    if (table != 0)
-                    {
-                        table->GetIntByRowId(property, 0xafea8efb, &strref);
-                        if (strref == 0)
-                        {
-                            ECBase::ECString text;
-                            table->GetStringByRowId(property, 0x1f872a59, &text);
-                            desc.append(L" ?(" + text + L")");
-                        }
-                        else
-                        {
-                            desc.append(L" " + *LocString(strref).GetText());
-                        }
-                    }
-                    result.append(ECBase::ECString((long)meets, (const wchar_t *)0) + L";" + desc + L";");
-                }
-            }
-        }
-        C2DASource *table = g_rules->gdaStore->FindTable(0x6b);
-        if (table != 0)
-        {
-            ECBase::ECDynArray<SmartData::Attribute<int> > &props = *item->properties.GetValueAddress();
-            for (unsigned int i = 0; i < props.size(); ++i)
-            {
-                int propType = 0;
-                table->GetIntByRowId(props[i].Get(), 0x4fe5e973, &propType);
-                if (propType == 3)
-                {
-                    int strref = 0;
-                    ECBase::ECString desc;
-                    table->GetIntByRowId(props[i].Get(), 0xb133f6f9, &strref);
-                    if (strref == 0)
-                    {
-                        ECBase::ECString text;
-                        table->GetStringByRowId(props[i].Get(), 0xb49ca166, &text);
-                        desc = L"?(" + text + L")";
-                    }
-                    else
-                    {
-                        desc = *LocString(strref).GetText();
-                    }
-                    bool meets = true;
-                    if (creature != 0)
-                    {
-                        meets = creature->MeetsItemPropertyCondition(item, i);
-                    }
-                    result.append(ECBase::ECString((long)meets, (const wchar_t *)0) + L";" + desc + L";");
-                }
-            }
-        }
-        if (creature != 0 && item->GetEquippableSlots() != 0 && !creature->HasEquippableSlotMatch(item))
-        {
-            result.append(L"0;CANNOT_EQUIP_ON_CREATURE;");
-        }
-    }
-    movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
-}
-
-// FUNCTION: 0x00715CA0
-void GuiFSCommand::HasAbility(GuiMovie *movie, const char *name)
-{
-    ECBase::ECString text(name);
-    WideStringStream ss;
-    ss << name;
-    unsigned int id = 0xffffffff;
-    ss.stream >> id;
-    unsigned int ability = 0;
-    ss.stream >> ability;
-    CCCreature *creature = g_clientExoApp->GetCreatureById(id);
-    if (creature != 0)
-    {
-        CCCreatureStats *stats = creature->stats.Get();
-        if (stats != 0)
-        {
-            bool b = stats->HasAbility(ability, 0);
-            int value = (int)b;
-            movie->SetFSCommandReturnValue(GFxValue((Double)value));
-        }
-    }
-}
-
-// FUNCTION: 0x00715E10
-void GuiFSCommand::HasAbilityPreRequisites(GuiMovie *movie, const char *name)
-{
-    ECBase::ECString label(name);
-    WideStringStream ss;
-    ss << name;
-    unsigned int id = 0xffffffff;
-    ss.stream >> id;
-    unsigned int level = 0;
-    ss.stream >> level;
-    CCCreature *creature = g_clientExoApp->GetCreatureById(id);
-    if (creature)
-    {
-        CCCreatureStats *stats = creature->stats.Get();
-        if (stats)
-        {
-            GFxValue ret;
-            ret.SetBoolean(stats->IsAbilityAvailable(level));
-            movie->SetFSCommandReturnValue(ret);
-        }
-    }
-}
-
-// FUNCTION: 0x00715F70
-void GuiFSCommand::FirstPrereqOf(GuiMovie *movie, const char *name)
-{
-    ECBase::ECString label(name);
-    WideStringStream ss;
-    ss << name;
-    unsigned int id = 0;
-    ss.stream >> id;
-    unsigned int root = GuiAbilityRecords::FindPrereqRoot(id, 0x14);
-    Double d = (Double)root;
-    GFxValue v(d);
-    movie->SetFSCommandReturnValue(v);
-}
-
-// FUNCTION: 0x007160B0
-void GuiFSCommand::GetObjectNameByID(GuiMovie *movie, const char *name)
-{
-    ECBase::ECString tmp(name);
-    WideStringStream ss;
-    ss << name;
-    unsigned id = 0xffffffff;
-    ss.stream >> id;
-    CCObject *obj = g_clientExoApp->GetObjectById(id);
-    ECBase::ECString result(L"");
-    if (obj != 0)
-    {
-        result = *((LocString *)obj->nameAttribute.GetValueAddress())->GetText();
-    }
-    movie->SetFSCommandReturnValue(GFxValue(result.c_str()));
-}
-
-// FUNCTION: 0x00716250
-void GuiFSCommand::IsModalAbilityActive(GuiMovie *movie, const char *name)
-{
-    ECBase::ECString key(name);
-    WideStringStream ss;
-    ss << name;
-    unsigned id = 0xffffffff;
-    ss.stream >> id;
-    unsigned cc = 0;
-    ss.stream >> cc;
-    CCCreature *creature = g_clientExoApp->GetCreatureById(id);
-    if (creature)
-    {
-        CCCreatureStats *stats = creature->stats.Get();
-        unsigned value = cc;
-        value = stats->activeModalAbilities.VectorContains(value);
-        movie->SetFSCommandReturnValue(GFxValue((Double)(int)value));
-    }
-    else
-    {
-        GFxValue v;
-        v.SetBoolean(false);
-        movie->SetFSCommandReturnValue(v);
-    }
-}
-
-// FUNCTION: 0x007163D0
-void GuiFSCommand::HasAchievement(GuiMovie *movie, const char *name)
-{
-    ECBase::ECString key(name);
-    WideStringStream ss;
-    ss << name;
-    ECBase::ECString s;
-    s.ReadFrom(ss.stream);
-    GFxValue ret;
-    unsigned char has = EclipseGame::Get()->GetOnlineFeatures()->HasAchievementByName(s);
-    ret.SetBoolean(reinterpret_cast<bool &>(has));
-    movie->SetFSCommandReturnValue(ret);
-}
-
-// FUNCTION: 0x0051F910
-template <> void ECBase::ECDynArray<ECBase::ECString>::RemoveRange(unsigned int index, unsigned int count)
-{
-    if (index < size())
-    {
-        if (index + count >= size())
-            EraseGuiStrings(*this, begin() + index, end());
-        else
-            EraseGuiStrings(*this, begin() + index, begin() + index + count);
-    }
-}
-
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 void PushGUIScreenMessage::vf20(int, int, int, int)
 {
@@ -1247,4 +1836,71 @@ void PushGUIScreenMessage::vf28(int)
 {
 }
 
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+// From src/GUI/0x00521AF0_GuiCommands_GuiCommands.cpp
+// FUNCTION: 0x00521AF0
+GuiCommands::GuiCommands()
+{
+    RegisterFSCommand(L"Warning", (FSCommandFn)GuiFSCommand::Warning);
+    RegisterFSCommand(L"AddTokenObserver", (FSCommandFn)GuiFSCommand::AddTokenObserver);
+    RegisterFSCommand(L"RemoveTokenObserver", (FSCommandFn)GuiFSCommand::RemoveTokenObserver);
+    RegisterFSCommand(L"RemoveTokenObserverByID", (FSCommandFn)GuiFSCommand::RemoveTokenObserverByID);
+    RegisterFSCommand(L"SendMessage", (FSCommandFn)GuiFSCommand::SendMessage);
+    RegisterFSCommand(L"PostMessage", (FSCommandFn)GuiFSCommand::PostMessage);
+    RegisterFSCommand(L"LoadMovie", (FSCommandFn)GuiFSCommand::LoadMovie);
+    RegisterFSCommand(L"PlayMovie", (FSCommandFn)GuiFSCommand::PlayMovie);
+    RegisterFSCommand(L"StopMovie", (FSCommandFn)GuiFSCommand::StopMovie);
+    RegisterFSCommand(L"HideGuiScene", (FSCommandFn)GuiFSCommand::HideGuiScene);
+    RegisterFSCommand(L"LoadModule", (FSCommandFn)GuiFSCommand::LoadModule);
+    RegisterFSCommand(L"QuitGame", (FSCommandFn)GuiFSCommand::QuitGame);
+    RegisterFSCommand(L"PlaySound", (FSCommandFn)GuiFSCommand::PlaySound);
+    RegisterFSCommand(L"GetValue", (FSCommandFn)GuiFSCommand::GetValue);
+    RegisterFSCommand(L"SetValue", (FSCommandFn)GuiFSCommand::SetValue);
+    RegisterFSCommand(L"SetValueUnicode", (FSCommandFn)GuiFSCommand::SetValueUnicode);
+    RegisterFSCommand(L"GetNumMembers", (FSCommandFn)GuiFSCommand::GetNumMembers);
+    RegisterFSCommand(L"ListMemberNames", (FSCommandFn)GuiFSCommand::ListMemberNames);
+    RegisterFSCommand(L"SetTimeScale", (FSCommandFn)GuiFSCommand::SetTimeScale);
+    RegisterFSCommand(L"ReplaceDesignerTags", (FSCommandFn)GuiFSCommand::ReplaceDesignerTags);
+    RegisterFSCommand(L"Get2DAHash", (FSCommandFn)GuiFSCommand::Get2DAHash);
+    RegisterFSCommand(L"GetNum2DARows", (FSCommandFn)GuiFSCommand::GetNum2DARows);
+    RegisterFSCommand(L"Get2DAValue", (FSCommandFn)GuiFSCommand::Get2DAValue);
+    RegisterFSCommand(L"Get2DAValueByColumnName", (FSCommandFn)GuiFSCommand::Get2DAValueByColumnName);
+    RegisterFSCommand(L"Get2DAValueByIndex", (FSCommandFn)GuiFSCommand::Get2DAValueByIndex);
+    RegisterFSCommand(L"Get2DAValueByRowIndexColumnHash", (FSCommandFn)GuiFSCommand::Get2DAValueByRowIndexColumnHash);
+    RegisterFSCommand(L"Get2DAValueByRowIndexColumnName", (FSCommandFn)GuiFSCommand::Get2DAValueByRowIndexColumnName);
+    RegisterFSCommand(L"GetNumM2DARows", (FSCommandFn)GuiFSCommand::GetNum2DARows);
+    RegisterFSCommand(L"GetM2DAValue", (FSCommandFn)GuiFSCommand::GetM2DAValue);
+    RegisterFSCommand(L"GetM2DAValueByIndex", (FSCommandFn)GuiFSCommand::GetM2DAValueByIndex);
+    RegisterFSCommand(L"GetTlkString", (FSCommandFn)GuiFSCommand::GetTlkString);
+    RegisterFSCommand(L"PlayGUISound", (FSCommandFn)GuiFSCommand::PlayGUISound);
+    RegisterFSCommand(L"StopGUISound", (FSCommandFn)GuiFSCommand::StopGUISound);
+    RegisterFSCommand(L"AdvanceFrame", (FSCommandFn)GuiFSCommand::AdvanceFrame);
+    RegisterFSCommand(L"CreateContext", (FSCommandFn)GuiFSCommand::CreateContext);
+    RegisterFSCommand(L"PushContext", (FSCommandFn)GuiFSCommand::PushContext);
+    RegisterFSCommand(L"PopContext", (FSCommandFn)GuiFSCommand::PopContext);
+    RegisterFSCommand(L"ActivateContext", (FSCommandFn)GuiFSCommand::ActivateContext);
+    RegisterFSCommand(L"DeactivateContext", (FSCommandFn)GuiFSCommand::DeactivateContext);
+    RegisterFSCommand(L"EnableGameState", (FSCommandFn)GuiFSCommand::EnableGameState);
+    RegisterFSCommand(L"BlockGameState", (FSCommandFn)GuiFSCommand::BlockGameState);
+    RegisterFSCommand(L"BlockGameStatesByDefault", (FSCommandFn)GuiFSCommand::BlockGameStatesByDefault);
+    RegisterFSCommand(L"EnableGameMessage", (FSCommandFn)GuiFSCommand::EnableGameMessage);
+    RegisterFSCommand(L"BlockGameMessage", (FSCommandFn)GuiFSCommand::BlockGameMessage);
+    RegisterFSCommand(L"BlockGameMessagesByDefault", (FSCommandFn)GuiFSCommand::BlockGameMessagesByDefault);
+    RegisterFSCommand(L"GetGameStateValue_Bool", (FSCommandFn)GetGameStateValue_NoOp);
+    RegisterFSCommand(L"GetGameStateValue_Int", (FSCommandFn)GetGameStateValue_NoOp);
+    RegisterFSCommand(L"GetGameStateValue_Float", (FSCommandFn)GuiFSCommand::GetGameStateValue_Float);
+    RegisterFSCommand(L"GetGameStateValue_Point", (FSCommandFn)GetGameStateValue_NoOp);
+    RegisterFSCommand(L"FormatFloat", (FSCommandFn)GuiFSCommand::FormatFloat);
+    RegisterFSCommand(L"SetCursor", (FSCommandFn)GuiFSCommand::SetCursor);
+    RegisterExternalInterface(L"AddTokenObserver", (ExternalInterfaceFn)GuiExternal::AddTokenObserver);
+    RegisterExternalInterface(L"AddTokenObserverWithID", (ExternalInterfaceFn)GuiExternal::AddTokenObserverWithID);
+    RegisterExternalInterface(L"GetValue", (ExternalInterfaceFn)GuiExternal::GetValue);
+    RegisterExternalInterface(L"GetNumber", (ExternalInterfaceFn)GuiExternal::GetNumber);
+    RegisterExternalInterface(L"GetString", (ExternalInterfaceFn)GuiExternal::GetString);
+    RegisterExternalInterface(L"ReplaceDesignerTags", (ExternalInterfaceFn)GuiExternal::ReplaceDesignerTags);
+    RegisterExternalInterface(L"SendTelemetryInfo", (ExternalInterfaceFn)GuiExternal::SendTelemetryInfo);
+    RegisterExternalInterface(L"SendMessage", (ExternalInterfaceFn)GuiExternal::SendMessage);
+    RegisterExternalInterface(L"FilterKeyboardInput", (ExternalInterfaceFn)GuiExternal::FilterKeyboardInput);
+    RegisterExternalInterface(L"GetCurrentModuleName", (ExternalInterfaceFn)GuiExternal::GetCurrentModuleName);
+    RegisterExternalInterface(L"GetMainModuleName", (ExternalInterfaceFn)GuiExternal::GetMainModuleName);
+    RegisterExternalInterface(L"AbilityExists", (ExternalInterfaceFn)GuiExternal::AbilityExists);
+}

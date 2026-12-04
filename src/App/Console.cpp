@@ -1003,67 +1003,6 @@ void *Console::Console::OnCharacter(unsigned short ch)
 
 namespace Console
 {
-// FUNCTION: 0x006D8130
-const wchar_t *__cdecl Command_RunScript(const wchar_t *commandLine)
-{
-    if (g_clientExoApp == 0 || g_clientExoApp->player == 0)
-        return L"FAILURE";
-    if (g_clientExoApp->GetModule() == 0)
-        return L"FAILURE";
-    if (reinterpret_cast<CCModule *>(g_clientExoApp->GetModule()->AsModule()) == 0)
-        return L"FAILURE";
-    if (&reinterpret_cast<CCModule *>(g_clientExoApp->GetModule()->AsModule())->variableTable == 0)
-        return L"FAILURE";
-    {
-        ECBase::ECString cmd(commandLine);
-        ECBase::ECString script;
-        unsigned firstSeparator = cmd.find_first_of(L" \t\n", 0);
-        if (firstSeparator != ECBase::ECString::npos)
-        {
-            script = cmd.CheckedSubstring(0, firstSeparator);
-        }
-        else
-        {
-            script = cmd;
-        }
-        if (!ECResMan::Manager()->HasResource(script + L".ncs"))
-        {
-            return L"Failure: No such script";
-        }
-        ECBase::ECString args;
-        ECBase::ECString spare;
-        unsigned pos = cmd.find_first_of(L" \t\n", firstSeparator);
-        if (pos != ECBase::ECString::npos)
-        {
-            script = cmd.CheckedSubstring(0, pos);
-        }
-        else
-        {
-            pos = 0;
-            script = cmd;
-        }
-        unsigned argumentStart;
-        if (pos < cmd.size() && (argumentStart = cmd.find_first_not_of(L" \t\n", pos)) != ECBase::ECString::npos)
-        {
-            args = cmd.CheckedSubstring(argumentStart, cmd.size() - argumentStart);
-        }
-        else
-        {
-            args.Assign(L"");
-        }
-        unsigned objectId = g_clientExoApp->player->controlledId;
-        CCModule *module = reinterpret_cast<CCModule *>(g_clientExoApp->GetModule()->AsModule());
-        ScriptVariableTable *variables = &module->variableTable;
-        if (variables != 0)
-        {
-            ScriptVariableKey key;
-            key.mode = 0xf;
-            variables->ForScript_SetLocalString(&key, &args, 0, true);
-        }
-        g_pVirtualMachine->RunScript(&script, objectId, objectId != 0xffffffff, -1);
-        return L"Success";
-    }
-}
 } // namespace Console
 
 float Console::Console::s_lineDuration = 10.0f;

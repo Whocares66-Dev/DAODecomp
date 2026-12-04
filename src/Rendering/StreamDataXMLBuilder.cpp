@@ -985,18 +985,6 @@ GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder(void *attributeMa
         this->frequency = frequency.WideToLongSigned();
 }
 
-// FUNCTION: 0x00747B70
-void GraphicsStructures::StreamDataXMLBuilder::SetDataType(int value)
-{
-    dataType = value;
-}
-
-// FUNCTION: 0x00747B90
-void GraphicsStructures::StreamDataXMLBuilder::SetIndexCount(int value)
-{
-    indexCount = value;
-}
-
 // FUNCTION: 0x0086A210
 int GraphicsStructures::StreamDataXMLBuilder::GetUsage()
 {

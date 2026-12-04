@@ -5,7 +5,7 @@
 // The client script commands: handlers of CClientVirtualMachineCommands, called
 // through its command table as thiscall (this, commandId, argumentCount); the
 // address library names them ClientScriptCommand::<COMMAND>.
-class ClientScriptCommand : public CClientVirtualMachineCommands
+class __single_inheritance ClientScriptCommand : public CClientVirtualMachineCommands
 {
   public:
     int CONSOLECOMMAND(int commandId, int argumentCount);

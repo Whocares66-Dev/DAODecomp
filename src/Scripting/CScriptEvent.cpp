@@ -250,19 +250,6 @@ void CScriptEvent::SetEffect(unsigned int index, CGameEffect *effect)
     }
 }
 
-// FUNCTION: 0x00702650
-CScriptEvent &CScriptEvent::operator=(const CScriptEvent &source)
-{
-    CDataArrays::operator=(source);
-    type = source.type;
-    creator = source.creator;
-    target = source.target;
-    ownScript = source.ownScript;
-    resourceNames = source.resourceNames;
-    attachedPointers = source.attachedPointers;
-    return *this;
-}
-
 // FUNCTION: 0x0069CB10
 CScriptEvent::CScriptEvent(const CScriptEvent &other)
     : CDataArrays(other), type(other.type), creator(other.creator), target(other.target)

@@ -75,6 +75,12 @@ class BindingTextRegistry : public MessageFactoryRegistry
   public:
     template <class T> void RegisterBindingText(const ECBase::ECString &name);
 };
+
+ECBase::ECString EnsureMessageSuffix(const ECBase::ECString &name);
+Message *FromText(const ECBase::ECString &text);
+BindingTextRegistry *GetBindingTextRegistry();
+Message *FromBindingText(const ECBase::ECString &text);
+void RegisterMessageName(int typeId, const ECBase::ECString &name);
 } // namespace Messages
 
 template <class T> void MessageFactoryRegistry::RegisterText(const ECBase::ECString &name)

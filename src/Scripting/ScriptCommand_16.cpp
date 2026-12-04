@@ -18,13 +18,6 @@ void __cdecl Free(void *p);
 
 extern CClientExoApp *g_clientExoApp;
 
-class EngineStructure
-{
-  public:
-    int unk0;
-    CDataArrays *data;
-};
-
 // From src/Scripting/0x00657070_ScriptCommand_SETLOCALPLAYER.cpp
 // FUNCTION: 0x00657070
 int ScriptCommand::SETLOCALPLAYER(int, int)
@@ -168,7 +161,7 @@ int ScriptCommand::GETGOLD(int, int)
 // FUNCTION: 0x0066EE60
 int ScriptCommand::SETCOMMANDFLOAT(int, int)
 {
-    EngineStructure *cs;
+    Command *cs;
     float f;
     int idx;
     f = 0.0f;

@@ -1,18 +1,17 @@
-#include "SlotItemLocation.h"
+// The original translation unit of the object 0x007F4DC0..0x007F53C0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#include "SlotItemLocation.h"
 #include "CCItem.h"
 #include "Math/Vector3.h"
 #include "SlotItemIteratorImpl.h"
 #include "dao_vc8_intrin.h"
 
 typedef Map<unsigned int, CCItem *> SlotMap;
-typedef SlotMap::Tree SlotEntries;
-typedef SlotEntries::_Mybase SlotTree;
 
-template __declspec(noinline) void SlotTree::clear();
-template __declspec(noinline) SlotTree::iterator SlotTree::erase(SlotTree::iterator, SlotTree::iterator);
-// FUNCTION: 0x007F4F60 std::_Tree<std::_Tmap_traits<unsigned int,CCItem *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,CCItem *> >,0> >::find
-template __declspec(noinline) SlotTree::iterator SlotTree::find(const SlotTree::key_type &);
+typedef SlotMap::Tree SlotEntries;
+
+typedef SlotEntries::_Mybase SlotTree;
 
 struct SlotSearch
 {
@@ -30,32 +29,9 @@ static __forceinline const unsigned int &CurrentSlot(const SlotSearch &current, 
     return current.valid ? current.it->first : owner->slots.key;
 }
 
-// FUNCTION: 0x00797420
-ItemLocationKey SlotItemLocation::PositionToLocation(void *position)
-{
-    const Vector3 &point = *static_cast<const Vector3 *>(position);
-    unsigned int slot = static_cast<unsigned int>(point.x);
-    unsigned int set = static_cast<unsigned int>(point.y);
-    return ItemLocationKey(0, 0, ItemLocationKeySlotSet(slot, set));
-}
+template __declspec(noinline) void SlotTree::clear();
 
-// FUNCTION: 0x00797490
-void *SlotItemLocation::LocationToPosition(void *outPosition, void *record)
-{
-    Vector3 *__restrict out = static_cast<Vector3 *>(outPosition);
-    const ItemLocationKey &location = *static_cast<const ItemLocationKey *>(record);
-    out->x = static_cast<float>(location.slot);
-    unsigned int set = location.set;
-    out->y = static_cast<float>(set);
-    out->z = 0.0f;
-    return outPosition;
-}
-
-// FUNCTION: 0x00798410
-SlotItemLocation::SlotItemLocation(const SlotItemLocation &source)
-    : ItemLocation(source), slots(source.slots), noSlot(source.noSlot)
-{
-}
+template __declspec(noinline) SlotTree::iterator SlotTree::erase(SlotTree::iterator, SlotTree::iterator);
 
 // FUNCTION: 0x007F4DC0
 bool SlotItemLocation::SameKey(const ItemLocationKey &current, const ItemLocationKey &requested) const
@@ -67,6 +43,14 @@ bool SlotItemLocation::SameKey(const ItemLocationKey &current, const ItemLocatio
 void *SlotItemLocation::CreateIterator()
 {
     return new SlotItemIteratorImpl(&slots);
+}
+
+// From src/Game/0x007F4E70_SlotItemIteratorImpl_CurrentLocation.cpp
+// FUNCTION: 0x007F4E70
+ItemLocationKey SlotItemIteratorImpl::CurrentLocation()
+{
+    ItemLocationKeySlotSet ss(MapItemIteratorImpl::Key(), -1);
+    return ItemLocationKey(0, 0, ss);
 }
 
 // FUNCTION: 0x007F4EA0
@@ -119,6 +103,9 @@ unsigned int SlotItemLocation::GetItemIdAt(int slot)
     }
     return 0xffffffff;
 }
+
+// FUNCTION: 0x007F4F60 std::_Tree<std::_Tmap_traits<unsigned int,CCItem *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,CCItem *> >,0> >::find
+template __declspec(noinline) SlotTree::iterator SlotTree::find(const SlotTree::key_type &);
 
 // FUNCTION: 0x007F4FD0
 unsigned char SlotItemLocation::ContainsItem(void *item)
@@ -264,22 +251,4 @@ SlotItemLocation::~SlotItemLocation()
 bool SlotItemLocation::CanRemove(CCItem *)
 {
     return true;
-}
-
-// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-bool SlotItemLocation::vf1C()
-{
-    return 1;
-}
-
-// the exe folds this trivial body with Stub::ReturnTrue_8 (0x00821560)
-bool SlotItemLocation::CanAdd(CCItem *, ItemLocationKey const &)
-{
-    return 1;
-}
-
-// the exe folds this trivial body with Stub::GetDword_0x10 (0x0041F050)
-int SlotItemLocation::GetItemCount()
-{
-    return static_cast<int>(slots.entries.size());
 }

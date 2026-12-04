@@ -11,7 +11,7 @@ extern CRules *g_rules;
 
 // The member-wise LocString copy the original inlines (not the implicit
 // operator=, which would also copy the padding bytes).
-static inline void AssignLocString(LocString &d, const LocString &s)
+static inline void AssignTemplateLocString(LocString &d, const LocString &s)
 {
     d.resolved = s.resolved;
     d.stringId = s.stringId;
@@ -55,14 +55,14 @@ void __cdecl ItemTemplate::ReadDisplay(const CResRef &resourceName, ECString *na
         p3->operator=(iconText);
 
         LocString ls;
-        AssignLocString(ls, self->ReadFieldCExoLocString(&root, "LocalizedName", &success, ls));
+        AssignTemplateLocString(ls, self->ReadFieldCExoLocString(&root, "LocalizedName", &success, ls));
         if (success != 0)
         {
             p2->operator=(*ls.GetText());
         }
 
         LocString ld;
-        AssignLocString(ld, self->ReadFieldCExoLocString(&root, "Description", &success, ld));
+        AssignTemplateLocString(ld, self->ReadFieldCExoLocString(&root, "Description", &success, ld));
         if (success != 0)
         {
             p4->operator=(*ld.GetText());

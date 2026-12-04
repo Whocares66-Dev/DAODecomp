@@ -1094,30 +1094,6 @@ int Gff4::File::AddTemplate(void *templateByValue)
     return AddBuiltTemplate(&static_cast<const Template &>(BuildTemplate(*(const Template *)templateByValue)));
 }
 
-// FUNCTION: 0x007025B0
-void *Gff4::File::NewInt32Value(const int *value)
-{
-    Block *block = NewBlockFwd(TypeWord(5), 0, 0);
-    block->WriteUint32(0, (unsigned int *)value);
-    return block;
-}
-
-// FUNCTION: 0x007025E0
-void *Gff4::File::NewFloatValue(const float *value)
-{
-    Gff4::Field *f = (Gff4::Field *)NewBlockFwd(Gff4::TypeWord(8), 0, 0);
-    f->StoreFloat(0, (float *)value);
-    return f;
-}
-
-// FUNCTION: 0x007028A0
-void *Gff4::File::NewUInt32Value(const unsigned int *value)
-{
-    Block *block = NewBlockFwd(TypeWord(4), 0, 0);
-    block->WriteUint32(0, value);
-    return block;
-}
-
 // FUNCTION: 0x00A2B720
 Gff4::Template Gff4::File::MakeSortedStruct(Template def)
 {

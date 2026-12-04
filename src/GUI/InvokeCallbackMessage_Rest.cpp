@@ -14,21 +14,6 @@ class Archive
     virtual void Slot5(void *p);
 };
 
-// From src/GUI/0x0060C380_GUI_InvokeCallbackMessage_Create.cpp
-// FUNCTION: 0x0060C380
-void *GUI::InvokeCallbackMessage::Create()
-{
-    InvokeCallbackMessage *p = new InvokeCallbackMessage();
-    return p;
-}
-
-// From src/GUI/0x0060C4A0_GUI_InvokeCallbackMessage_Clone.cpp
-// FUNCTION: 0x0060C4A0
-void *GUI::InvokeCallbackMessage::Clone()
-{
-    return new InvokeCallbackMessage(*this);
-}
-
 // From src/GUI/0x00652570_GUI_InvokeCallbackMessage_InvokeCallbackMessage.cpp
 // FUNCTION: 0x00652570
 GUI::InvokeCallbackMessage::InvokeCallbackMessage(const ECBase::ECString &movie, const ECBase::ECString &function,

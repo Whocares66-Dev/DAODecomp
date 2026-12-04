@@ -62,15 +62,6 @@ int MovementController::GetPathPointCount()
     return ((int)w->RawLast() - (int)w->RawFirst()) / 12;
 }
 
-// FUNCTION: 0x00742D30
-void MovementController::ClearMoveTarget()
-{
-    moveTargetId = -1;
-    aimAtStrikePoint = false;
-    SetVector3(moveTargetPoint, 0.0f, 0.0f, 0.0f);
-    hasMoveTarget = false;
-}
-
 // FUNCTION: 0x007A23A0
 int MovementController::HasAlternatePath()
 {

@@ -23,11 +23,6 @@ namespace Messages
 {
 namespace Private
 {
-// FUNCTION: 0x0060C480
-bool MessageHandler::Handle(void *receiver, void *message)
-{
-    return (((Target *)((char *)receiver + adjust))->*handlerFn)(message);
-}
 } // namespace Private
 } // namespace Messages
 

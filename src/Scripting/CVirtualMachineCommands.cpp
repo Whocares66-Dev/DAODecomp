@@ -36,10 +36,10 @@ CTlkTable *g_tlkTable;
 
 extern const bool DAT_00AF1110;
 
-__forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
+static __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
 {
     table->tlkFlag = DAT_00AF1110;
-    table->GetString(id, static_cast<ECBase::ECString *>(out), 0);
+    table->GetString(id, out, 0);
 }
 
 __forceinline ECBase::ECString LookupText(int id)

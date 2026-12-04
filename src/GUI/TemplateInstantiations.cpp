@@ -7,13 +7,11 @@
 // FUNCTION: 0x00515CE0 WStringMap<GPtr<GFxMovieDef> >::WStringMap
 template WStringMap<GPtr<GFxMovieDef> >::WStringMap(GPtr<GFxMovieDef>);
 
-// From src/GUI/0x0060F1E0_GUI_DragonAgeGUISystem_PopFullScreen.cpp
-// FUNCTION: 0x0060F1E0
-void GUI::DragonAgeGUISystem::PopFullScreen()
+static __forceinline void PopBackInline(ECBase::ECDynArray<int> &arr)
 {
-    if (fullScreens.size() != 0)
+    if (arr.InlineSize() != 0)
     {
-        CloseScene(fullScreens.Back());
-        fullScreens.pop_back();
+        int *last = arr.RawLast();
+        arr.RawLastRef() = last - 1;
     }
 }

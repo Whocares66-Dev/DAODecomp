@@ -105,7 +105,7 @@ inline Resources::~Resources()
 {
     Release();
 }
-__forceinline Messages::Private::MessageHandler::MessageHandler()
+inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 

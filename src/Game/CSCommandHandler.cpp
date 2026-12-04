@@ -1,17 +1,39 @@
-#include "ECBase/ECDynArray.h"
+// The original translation unit of the object 0x00741F10..0x00747B40 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "Command.h"
 #include "CSCommandHandler.h"
+#include "CCItem.h"
+#include "CClientExoApp.h"
+#include "CResGFF.h"
+#undef GetObject // windows.h (through CResGFF.h's Resources.h) maps it to
+                 // GetObjectA; the member is CDataArrays::GetObject
+#include "ECBase/ECString.h"
+#include "LocString.h"
+#include "Gff4/Template.h"
+#include "Gff4/RootedFile.h"
+#include "dao_vc8_intrin.h"
+#pragma intrinsic(_ReadWriteBarrier)
+
+extern CRules *g_rules;
+
+static __forceinline void AddSaveField(Gff4::Template &t, unsigned int id, unsigned int word)
+{
+    t.AddField(id, Gff4::FieldType(word));
+}
+
+#include "SubAction.h"
+#include <vector>
+#include "ECBase/ECDynArray.h"
 #include "CRules.h"
 #include "CCObject.h"
 #include "CCCreature.h"
 #include "CCPlaceable.h"
-#include "CCItem.h"
 #include "CCArea.h"
 #include "CCParty.h"
 #include "CCCombatData.h"
-#include "CClientExoApp.h"
 #include "CDataArrays.h"
 #include "CScriptEvent.h"
-#include "Command.h"
 #include "CurrentActionQueue.h"
 #include "AIMaster.h"
 #include "AnimBase.h"
@@ -35,59 +57,496 @@
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
 #include "Game/ScriptConstants.h"
-#include <CSCommandHandler.h>
-#include <Command.h>
-#include <CCCreature.h>
 #include <CCCreatureStats.h>
-#include <CCItem.h>
-#include <CCCombatData.h>
-#include <CClientExoApp.h>
 #include <CGameEffect.h>
-#include <GdaTables.h>
-#include <Math/Vector4f.h>
 #include "CAppearance.h"
 #include <CClientOptions.h>
 #include <DeathblowParams.h>
-#include <Equipment.h>
-#include <CAppearance.h>
-#include <GameModeController.h>
-#include <CameraControllerExplore.h>
-
-extern CRules *g_rules;
 
 WideStringStream &__cdecl operator<<(WideStringStream &stream, const Vector3 &position);
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
+
 namespace FormPackage
 {
 void __cdecl ReleaseForAbility(int ability);
+
 }
 
 static __forceinline CDataArrays *CommandData(Command *c)
 {
     return c->data;
 }
+
 static __forceinline CurrentActionQueue *GetCurrentActionQueue(CCObject *o)
 {
     return o->currentActionQueue;
 }
+
 static __forceinline void ClearCurrentActionQueue(CurrentActionQueue *q)
 {
     q->command = 0;
 }
+
 static __forceinline void SetVector3(Vector3 &v, float a, float b, float c)
 {
     v.x = a;
     v.y = b;
     v.z = c;
 }
+
 static __forceinline void SetAttackDuration(CCCombatData *d, int duration)
 {
     d->attackDuration = duration;
 }
+
 static __forceinline void SetAimLoopDuration(CCCombatData *d, int duration)
 {
     d->aimLoopDuration = duration;
+}
+
+#include <cmath>
+#include "Math/Vector3f.h"
+#include "MovementParameters.h"
+#include "MovementAnimController.h"
+#include "MovementPath.h"
+#include "Quaternion.h"
+#include "Math/Float4.h"
+#include <math.h>
+#include <xmmintrin.h>
+
+extern const double g_minTurnAngleDegrees;
+
+namespace Angle
+{
+float Wrap(float angle, float lo, float hi);
+
+}
+
+static __forceinline Pathfinding::World *GetWorld(MovementPath *path)
+{
+    return path->world;
+}
+
+static __forceinline float DotPairUpdateSpeed(const Math::Vector4f *a, const Math::Vector4f *b)
+{
+    float x = b->x;
+    return a->y * b->y + x * a->x + a->z * b->z;
+}
+
+static __forceinline float DotPairFacing(const Math::Vector4f *a, const Math::Vector4f *b)
+{
+    return a->y * b->y + a->x * b->x + a->z * b->z;
+}
+
+static inline double MinD(double a, double b)
+{
+    return a > b ? b : a;
+}
+
+static inline double MaxD(double a, double b)
+{
+    return a < b ? b : a;
+}
+
+#include "CSSubActionHandler.h"
+#include "CommandPool.h"
+#include "Gff4/BlockRef.h"
+#include "SubActionPool.h"
+#undef TypeWord
+
+template <> inline __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair() : first(), second()
+{
+}
+
+template __declspec(noinline) std::list<SubAction *>::size_type std::list<SubAction *>::size() const;
+
+#include "CameraRig.h"
+#include "AbilityChains.h"
+#include "Animation/AnimationManager.h"
+#include "EC/WorldTimer.h"
+#include "Graphics/ISceneInstance.h"
+#include "Physics/PhysicsScene.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "GUI/GUIScene.h"
+#include "GUI/GUITactics.h"
+#include "GUI/GUICredits.h"
+#include "SaveGameMessage.h"
+#include "LoadExternalSaveMessage.h"
+#include "CVirtualMachine.h"
+#include "GameModeLoadingData.h"
+#include "Clock.h"
+#include "AddInsManager.h"
+#include "Resources.h"
+#include "ECResMan/ResMan.h"
+#include "ECFileAccess/FileAccess.h"
+#include "ECFileAccess/Aliases.h"
+#include "PopupData.h"
+#include "RIMTreeManager.h"
+#include "ModuleResourceManager.h"
+#include "CTlkTable.h"
+#include "CClientVirtualMachineCommands.h"
+#include "CVirtualMachineCommands.h"
+#include "CNetLayer.h"
+#include "Pathfinding/World.h"
+#include "NameRegistry.h"
+#include "ClientAIMaster.h"
+#include "SaveLoadProxy.h"
+#include "ResumeGameMessage.h"
+#include "ScreenFade.h"
+#include "SmartData/TokenManager.h"
+#include "SmartData/TokenStringObserver.h"
+#include "GameModeLoadingState.h"
+#include "GameModePregame.h"
+#include "GameModePregameData.h"
+#include "Physics/PhysicsManager.h"
+#include "Graphics/ICamera.h"
+#include <utility>
+#ifdef CreateFile
+#undef CreateFile
+#endif
+#include "GUI/DragonAgeGUISystem.h"
+#include "GameMode.h"
+#include "CCPlayer.h"
+#include "CCModule.h"
+#include "Math/SineFade.h"
+#include "CGameObject.h"
+#include "CGameObjectArray.h"
+#include "SaveGame.h"
+#include "ModuleInfo.h"
+#include "ECBase/ECList.h"
+#include "ECFileAccess/DirectoryEntry.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
+#include "EclipsePrivate/CContentRenderer.h"
+#include "MessageRegistry.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "GameModeCutscene.h"
+#include "Messages/Private/MessageHandler.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "SmartData/Attribute.h"
+#include "SoundManager.h"
+#include "CreatureArea.h"
+#include "GUI/DialogBoxClosedMessage.h"
+#include "GUIDialogResultMessage.h"
+#include "LoadModuleSkipUnauthorizedMessage.h"
+#include "EC/ChunkManager.h"
+#include "EngineServices.h"
+#include "FloatyLayer.h"
+#include "GameModeDialog.h"
+#include "GameModeLoading.h"
+#include "GameModeMovie.h"
+#include "TutorialControl.h"
+#include "ECLog.h"
+#include "BuildVersion.h"
+#include "World.h"
+#include <time.h>
+#include <stdlib.h>
+#include "GraphicsDriver.h"
+#include "ECBase/ECDynArrayOps.h"
+
+namespace Animation
+{
+void InitializeLookAtThresholds(); // 0x006C9E80
+
+}
+
+extern unsigned int g_randomSeed; // 0x00C327E8: the srand seed Initialize keeps
+
+extern CClientOptions *g_ClientOptions;
+
+class CCParty;
+
+class WorldMap;
+
+class Journal;
+
+template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
+
+class CCModule;
+
+extern CClientExoApp *g_clientExoApp;
+
+// the exe calls the import thunk 0x0041E870 directly (no dllimport)
+extern "C" unsigned long __stdcall GetTickCount();
+
+static __forceinline void PlayPauseDucking(const ECBase::ECString &path)
+{
+    SoundManager::Get()->PlayOneShot(&const_cast<ECBase::ECString &>(path), 0, false, 0);
+}
+
+static __forceinline void StopPauseDucking(const ECBase::ECString &path)
+{
+    SoundManager::Get()->StopByPath(&const_cast<ECBase::ECString &>(path));
+}
+
+inline Messages::Private::MessageHandler::MessageHandler()
+{
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler< ::CClientExoApp, LoadModuleSkipUnauthorizedMessage,
+                                                         &::CClientExoApp::HandleMessage>
+    SkipUnauthorizedHandler;
+
+inline SkipUnauthorizedHandler *ConstructSkipUnauthorizedHandler(
+    void *storage, bool (CClientExoApp::*fn)(const LoadModuleSkipUnauthorizedMessage &))
+{
+    SkipUnauthorizedHandler *h = new (storage) SkipUnauthorizedHandler();
+    h->SetHandlerFn(fn);
+    return h;
+}
+
+extern const unsigned char DAT_00B593FA;
+
+extern const unsigned char DAT_00B593FB;
+
+extern const unsigned char DAT_00B593FC;
+
+extern const unsigned char DAT_00B593FD;
+
+extern const unsigned char DAT_00B593FE;
+
+extern const unsigned char DAT_00B593FF;
+
+extern const unsigned char DAT_00B59400;
+
+extern const unsigned char DAT_00B59401;
+
+extern const unsigned char DAT_00B59404;
+
+extern const unsigned char DAT_00B59406;
+
+extern const unsigned char DAT_00B59408;
+
+extern const bool DAT_00B59409;
+
+extern const int DAT_00B5940C;
+
+extern const unsigned int DAT_00AF0444;
+
+extern const unsigned int DAT_00AF0458;
+
+extern int g_udpNetworkHandle;
+
+extern ECBase::ECString g_emptyString;
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern CTlkTable *g_tlkTable;
+
+__forceinline ECBase::ECString &StrF0(EclipseGame *g)
+{
+    return g->strF0;
+}
+
+__forceinline void RemoveTokenRoot(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
+    tm->RemoveRoot(tm->tokens.GetMemberId((void *)&name));
+}
+
+__forceinline void ClearTokenObject(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
+}
+
+__forceinline void UnloadTlkFile(const ECBase::ECString &name)
+{
+    g_tlkTable->UnloadFile(name);
+}
+
+__forceinline void ReplaceAllStr(ECBase::ECString &target, const ECBase::ECString &from, const ECBase::ECString &to)
+{
+    target.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
+}
+
+__forceinline void ReleaseRimStr(const ECBase::ECString &name)
+{
+    ECResMan::Manager()->ReleaseRim(name);
+}
+
+// From src/App/0x005DC3A0_CClientExoApp_RegisterClass.cpp
+
+struct ListenerFrame
+{
+    Math::Float4 orient;
+    Math::Vector4f vel;
+    Math::Vector4f pos;
+};
+
+typedef Messages::Private::MemberFunctionMessageHandler< ::CClientExoApp, GUIDialogResultMessage,
+                                                         &::CClientExoApp::HandleMessage>
+    DialogHandler;
+
+inline DialogHandler *ConstructHandler(void *storage, bool (CClientExoApp::*fn)(const GUIDialogResultMessage &))
+{
+    DialogHandler *h = new (storage) DialogHandler();
+    h->SetHandlerFn(fn);
+    return h;
+}
+
+// From src/App/0x005D42C0_CClientExoApp_DestroyInstance.cpp
+
+static __forceinline void ReplaceModuleText(ECBase::ECString &name, const ECBase::ECString &from,
+                                            const ECBase::ECString &to)
+{
+    name.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
+}
+
+static __forceinline void LoadModuleRim(const ECBase::ECString &name, int fallback)
+{
+    ECResMan::Manager()->LoadRim(const_cast<ECBase::ECString *>(&name), false, 0, 0, fallback, fallback, fallback);
+}
+
+// From src/Game/0x00741F10_Command_Command.cpp
+// FUNCTION: 0x00741F10
+Command::Command()
+{
+    sequence = 0;
+    type = 0;
+    data = 0;
+    signalComplete = 1;
+    isStatic = 0;
+    playerIssued = 0;
+}
+
+// From src/Game/0x00741F30_Command_Command_constCommand.cpp
+// FUNCTION: 0x00741F30
+Command::Command(const Command &source)
+{
+    sequence = source.sequence;
+    type = source.type;
+    data = new CDataArrays(*source.data);
+    signalComplete = source.signalComplete;
+    isStatic = source.isStatic;
+    playerIssued = source.playerIssued;
+}
+
+// From src/Game/0x00741FC0_Command_CopyFrom.cpp
+// FUNCTION: 0x00741FC0
+Command *Command::CopyFrom(const Command *source)
+{
+    sequence = source->sequence;
+    type = source->type;
+    if (source->data != 0)
+    {
+        if (data != 0)
+        {
+            delete data;
+        }
+        data = new CDataArrays(*source->data);
+    }
+    signalComplete = source->signalComplete;
+    isStatic = source->isStatic;
+    playerIssued = source->playerIssued;
+    return this;
+}
+
+// From src/Game/0x00742060_Command_FreeData.cpp
+// FUNCTION: 0x00742060
+void Command::FreeData()
+{
+    if (data)
+    {
+        delete data;
+        data = 0;
+    }
+}
+
+// From src/Game/0x00742080_Command_SetSequence.cpp
+// FUNCTION: 0x00742080
+void Command::SetSequence(unsigned short sequence)
+{
+    this->sequence = sequence;
+}
+
+// From src/Game/0x00742090_Command_SetType.cpp
+// FUNCTION: 0x00742090
+void Command::SetType(unsigned char t)
+{
+    type = t;
+}
+
+// From src/Game/0x007420A0_Command_operator.cpp
+// FUNCTION: 0x007420A0
+int Command::operator==(const Command &other) const
+{
+    if (type != other.type)
+    {
+        return 0;
+    }
+    if (sequence != other.sequence)
+    {
+        return 0;
+    }
+    if (isStatic != other.isStatic)
+    {
+        return 0;
+    }
+    CDataArrays *d = data;
+    if (d != 0)
+    {
+        CDataArrays *o = other.data;
+        if (o != 0)
+        {
+            if (d->NotEquals(o))
+            {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+// From src/Game/0x007420F0_Command_RespectsHoldPosition.cpp
+// FUNCTION: 0x007420F0
+int Command::RespectsHoldPosition()
+{
+    unsigned int local;
+    unsigned char *out = (unsigned char *)&local + 3;
+    *out = 0;
+    g_rules->GetBool(0x5e, this->type, 0x60ba01ed, out);
+    return *out;
+}
+
+// From src/Game/0x00742120_SubAction_SubAction.cpp
+// FUNCTION: 0x00742120
+SubAction::SubAction()
+{
+    type = 0;
+    uninterruptible = 0;
+    savedField415D = 0;
+    elapsedMs = 0;
+    savedField415F = 0;
+    durationMs = 0;
+    startDelayMs = 0;
+    data = 0;
+}
+
+// From src/Game/0x00742140_SubAction_FreeData.cpp
+// FUNCTION: 0x00742140
+void SubAction::FreeData()
+{
+    if (data)
+    {
+        delete data;
+        data = 0;
+    }
+}
+
+// From src/Game/0x00742160_SubAction_GetProgress.cpp
+// FUNCTION: 0x00742160
+float SubAction::GetProgress()
+{
+    float result = 1.0f;
+    if (durationMs > 0)
+    {
+        result = (float)elapsedMs / (float)durationMs;
+    }
+    return result;
 }
 
 // FUNCTION: 0x00742CE0 CCommandController::~CCommandController
@@ -106,6 +565,12 @@ int CSCommandHandler::End(void *object, void *command, int result, int extra)
         return (this->*endHandlers[idx])((Command *)command, (CCObject *)object);
     }
     return 0;
+}
+
+// FUNCTION: 0x007421D0
+int CSCommandHandler::EquipItemStart(Command *, CCObject *)
+{
+    return 1;
 }
 
 // FUNCTION: 0x007421E0
@@ -316,6 +781,50 @@ int CSCommandHandler::FlyStart(Command *command, CCObject *object)
         return 1;
     }
     return 0;
+}
+
+// FUNCTION: 0x00742D10
+bool __stdcall EffectMatcher::VfxIs(CGameEffect *effect, int value)
+{
+    return effect->engineParams.GetInteger(2) == value;
+}
+
+// FUNCTION: 0x00742D30
+void MovementController::ClearMoveTarget()
+{
+    moveTargetId = -1;
+    aimAtStrikePoint = false;
+    SetVector3(moveTargetPoint, 0.0f, 0.0f, 0.0f);
+    hasMoveTarget = false;
+}
+
+// FUNCTION: 0x00742D60
+DeathblowParams::DeathblowParams()
+{
+    distanceOffset = 0.0f;
+    reserved18 = 0.0f;
+    partnerId = -1;
+    isInitiator = 0;
+    _ReadWriteBarrier();
+    tableId = 0;
+    _ReadWriteBarrier();
+    rowId = 0;
+    _ReadWriteBarrier();
+    reserved10 = 0;
+    _ReadWriteBarrier();
+    reserved20 = 0.0f;
+    _ReadWriteBarrier();
+    reserved24 = 0.0f;
+    _ReadWriteBarrier();
+    reserved28 = 0.0f;
+    _ReadWriteBarrier();
+    reserved30 = 0;
+    _ReadWriteBarrier();
+    blendTime = 0.0f;
+    _ReadWriteBarrier();
+    reserved31 = 0;
+    _ReadWriteBarrier();
+    reserved34 = 0;
 }
 
 // FUNCTION: 0x00742DA0
@@ -638,6 +1147,140 @@ copyAction: {
     return 1;
 }
 
+// FUNCTION: 0x00743990
+ECBase::ECString CCItem::GetIconName()
+{
+    return *icon.GetValueAddress();
+}
+
+// From src/Game/0x007439C0_Command_Write.cpp
+// FUNCTION: 0x007439C0
+int Command::Write(CResGFF *gff, void *a2, Gff4::BlockRef &a3)
+{
+    Gff4::BlockRef *blk = &a3;
+    if (blk->block != 0)
+    {
+        blk->SetUInt8(0x4152, &type);
+        blk->SetUInt16(0x4153, &sequence);
+        unsigned char temp = (unsigned char)isStatic;
+        blk->SetUInt8(0x4154, &temp);
+        if (blk->HasField(0x4156))
+        {
+            temp = (unsigned char)playerIssued;
+            blk->SetUInt8(0x4156, &temp);
+        }
+        if (data != 0)
+        {
+            Gff4::BlockRef local = blk->GetStructField(0x4155);
+            if (local.block != 0)
+            {
+                data->WriteToSave(0, 0, &local);
+                return 1;
+            }
+        }
+    }
+    else
+    {
+        int structIndex;
+        gff->AddStructField(&structIndex, a2, "CommandNode", 0x7594);
+        gff->WriteFieldBYTE((void *)&structIndex, type, "CommandId");
+        gff->WriteFieldWORD((void *)&structIndex, sequence, "Id");
+        gff->WriteFieldBYTE((void *)&structIndex, (unsigned char)isStatic, "Static");
+        if (data != 0)
+        {
+            int local[3];
+            local[0] = 0;
+            local[1] = 0;
+            local[2] = 0;
+            data->WriteToSave(gff, (unsigned int)&structIndex, local);
+        }
+    }
+    return 1;
+}
+
+// From src/Game/0x00743B20_Command_GetIconName.cpp
+// FUNCTION: 0x00743B20
+ECBase::ECString Command::GetIconName()
+{
+    unsigned char flag = 0;
+
+    g_rules->GetBool(0x5e, type, 0x749a882a, &flag);
+    if (flag)
+    {
+        ECBase::ECString result(L"");
+        if (type == 0x19)
+        {
+            if (data)
+            {
+                CClientExoApp *app = g_clientExoApp;
+                CCItem *item = app->GetItemById(data->GetObject(1));
+                if (item)
+                    result = item->GetIconName();
+                else
+                {
+                    int v = data->GetInteger(0);
+                    g_rules->GetString(1, v, 0xbcddb871, &result);
+                }
+            }
+        }
+        else
+            g_rules->GetString(0x5e, type, 0xbcddb871, &result);
+        return result;
+    }
+    return ECBase::ECString(L"");
+}
+
+// From src/Game/0x00743C70_SubAction_Write.cpp
+// FUNCTION: 0x00743C70
+void SubAction::Write(Gff4::BlockRef *structRef)
+{
+    int local_10 = type;
+    structRef->SetUInt32(0x415b, &local_10);
+    unsigned char b = uninterruptible;
+    structRef->SetUInt8(0x415c, &b);
+    b = (unsigned char)savedField415D;
+    structRef->SetUInt8(0x415d, &b);
+    structRef->SetInt32(0x415e, &elapsedMs);
+    structRef->SetInt32(0x415f, &savedField415F);
+    structRef->SetInt32(0x4160, &durationMs);
+    structRef->SetInt32(0x4161, &startDelayMs);
+    Gff4::BlockRef buf = structRef->GetStructField(0x4162);
+    if (data != 0)
+    {
+        bool bl;
+        int flag = 0;
+        if (type == 0xe || type == 0xf || type == 4 || type == 0x34)
+        {
+            bl = true;
+            flag = data->GetFlag(0);
+            data->SetFlag(0, 0);
+        }
+        else
+        {
+            bl = false;
+        }
+        data->WriteToSave(0, 0, &buf);
+        if (bl)
+        {
+            data->SetFlag(0, flag);
+        }
+    }
+}
+
+// FUNCTION: 0x00743D80
+void CurrentActionQueue::WriteBlank(void *structRef)
+{
+    Gff4::BlockRef list;
+    Gff4::BlockRef *ref = static_cast<Gff4::BlockRef *>(structRef);
+    Gff4::Handle commandRef = ref->GetReferenceField(0x4150);
+    reinterpret_cast<Gff4::BlockRef *>(&commandRef)->SetReferenceNull();
+    ref->GetStructListField(&list, 0x415a);
+    if (list.block != 0)
+    {
+        list.ResizeList(0);
+    }
+}
+
 // FUNCTION: 0x00743DD0
 void CSCommandHandler::SendCommandComplete(Command *command, CCObject *object)
 {
@@ -682,8 +1325,6 @@ void CSCommandHandler::SendCommandComplete(Command *command, CCObject *object)
         }
     }
 }
-
-extern CRules *g_rules;
 
 // FUNCTION: 0x00743F50
 int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
@@ -929,6 +1570,179 @@ int CSCommandHandler::PlayAnimationStart(Command *command, CCObject *object)
     return 0;
 }
 
+// From src/Game/0x00744A80_Command_GetDisplayName.cpp
+// FUNCTION: 0x00744A80
+LocString Command::GetDisplayName()
+{
+    unsigned int stringId;
+    unsigned char hasName = 0;
+    g_rules->GetBool(0x5e, type, 0x749a882a, &hasName);
+    if (hasName)
+    {
+        if (type == 0x19 && (stringId = 0, data))
+        {
+            unsigned int row = data->GetInteger(0);
+            g_rules->GetInt(1, row, 0x3273f70d, (int *)&stringId);
+            if (stringId != 0)
+                return LocString(stringId);
+            ECBase::ECString a;
+            g_rules->GetString(1, row, 0xb49ca166, &a);
+            return LocString((L"?(" + a + L")").c_str());
+        }
+        else
+        {
+            unsigned int id2 = 0;
+            g_rules->GetInt(0x5e, type, 0x406341be, (int *)&id2);
+            if (id2 != 0)
+                return LocString(id2);
+            ECBase::ECString d;
+            g_rules->GetString(0x5e, type, 0xb49ca166, &d);
+            return LocString((L"?(" + d + ")").c_str());
+        }
+    }
+    return LocString();
+}
+
+// From src/Game/0x00744DF0_Command_Read.cpp
+// FUNCTION: 0x00744DF0
+int Command::Read(CResGFF *dataNode, int key, Gff4::BlockRef &gffStruct)
+{
+    unsigned char def;
+    Gff4::BlockRef local;
+    if (gffStruct.block != 0)
+    {
+        Gff4::BlockRef *blk = &gffStruct;
+        def = 0;
+        SetType(blk->GetUInt8(0x4152, &def));
+        def = 0;
+        int v = blk->GetUInt8(0x4154, &def);
+        isStatic = v;
+        if (blk->HasField(0x4156))
+        {
+            def = 0;
+            int v2 = blk->GetUInt8(0x4156, &def);
+            playerIssued = v2;
+        }
+        Gff4::BlockRef child = blk->GetStructField(0x4155);
+        if (child.block == 0)
+        {
+            return true;
+        }
+        if (data == 0)
+        {
+            data = new CDataArrays();
+        }
+        data->ReadFromSave(0, 0, &child);
+        return true;
+    }
+    int handle;
+    dataNode->GetStruct(&handle, (unsigned int *)key, "CommandNode");
+    def = dataNode->ReadFieldBYTE((unsigned int *)&handle, "CommandId", &key, 0);
+    if (key == 1)
+    {
+        SetType(def);
+    }
+    unsigned short seq = dataNode->ReadFieldWORD((unsigned int *)&handle, "Id", &key, 0);
+    if (key == 1)
+    {
+        SetSequence(seq);
+    }
+    unsigned int st = dataNode->ReadFieldBYTE((unsigned int *)&handle, "Static", &key, 0);
+    if (key == 1)
+    {
+        isStatic = st;
+    }
+    if (data == 0)
+    {
+        return true;
+    }
+    local.block = 0;
+    local.blockOffset = 0;
+    local.offset = 0;
+    data->ReadFromSave(dataNode, (unsigned int)&handle, &local);
+    return true;
+}
+
+// FUNCTION: 0x00744FC0
+int SubAction::Read(Gff4::BlockRef *gffStruct)
+{
+    unsigned int word = type;
+    type = gffStruct->GetRawDword(0x415b, &word);
+    unsigned char b = uninterruptible;
+    uninterruptible = gffStruct->GetUInt8(0x415c, &b) != 0;
+    b = (unsigned char)savedField415D;
+    savedField415D = gffStruct->GetUInt8(0x415d, &b);
+    elapsedMs = gffStruct->GetRawDword(0x415e, (unsigned int *)&elapsedMs);
+    savedField415F = gffStruct->GetRawDword(0x415f, (unsigned int *)&savedField415F);
+    durationMs = gffStruct->GetRawDword(0x4160, (unsigned int *)&durationMs);
+    startDelayMs = gffStruct->GetRawDword(0x4161, (unsigned int *)&startDelayMs);
+    Gff4::BlockRef buf = gffStruct->GetStructField(0x4162);
+    if (buf.block != 0)
+    {
+        if (data == 0)
+        {
+            data = new CDataArrays();
+        }
+        data->ReadFromSave(0, 0, &buf);
+    }
+    return true;
+}
+
+// FUNCTION: 0x00745110
+void CurrentActionQueue::Write(void *gffStruct)
+{
+    Gff4::BlockRef *target = static_cast<Gff4::BlockRef *>(gffStruct);
+    {
+        bool keep = false;
+        Gff4::Handle ref = target->GetReferenceField(0x4150);
+        Gff4::BlockRef *commandRef = reinterpret_cast<Gff4::BlockRef *>(&ref);
+        if (command != 0)
+        {
+            commandRef->AllocateReferenced();
+            Gff4::Handle resolved = commandRef->ResolveReference();
+            if (resolved.block != 0)
+            {
+                keep = command->Write(0, 0, reinterpret_cast<Gff4::BlockRef &>(resolved)) != 0;
+            }
+        }
+        if (!keep)
+        {
+            commandRef->SetReferenceNull();
+        }
+    }
+    Gff4::BlockRef list;
+    Gff4::BlockRef out;
+    target->GetStructListField(&list, 0x415a);
+    if (list.block != 0)
+    {
+        unsigned int count = subActions.size();
+        list.ResizeList(count);
+        if (!subActions.empty())
+        {
+            unsigned int index = 0;
+            Gff4::BlockRef element(0, 0, Gff4::TypeWord(0));
+            ECBase::ECList<SubAction *>::Cursor cursor;
+            SubAction *action = *subActions.GetFirst(&cursor);
+            while (cursor.second == true)
+            {
+                element = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&out, index));
+                if (element.block != 0)
+                {
+                    action->Write(&element);
+                }
+                action = *subActions.GetNext_0xC(&cursor);
+                ++index;
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x00745240
+void CurrentActionQueue::RemoveSubAction(void *command)
+{
+    subActions.ListRemoveValue(reinterpret_cast<SubAction *const *>(&command));
+}
+
 // FUNCTION: 0x00745250
 int CSCommandHandler::GetMovementMode(void *creature, unsigned int commandType)
 {
@@ -947,6 +1761,100 @@ int CSCommandHandler::GetMovementMode(void *creature, unsigned int commandType)
         }
     }
     return mode;
+}
+
+extern const float DAT_00B0F268;
+
+static __forceinline float AppearanceRadius(const CCCreature *creature)
+{
+    return creature->appearance->radius;
+}
+
+static __forceinline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
+{
+    v.x = x;
+    v.y = y;
+    v.z = z;
+}
+
+static __forceinline void InitXYZ(Math::Vector4f &v, const float &x, const float &y, const float &z)
+{
+    v.x = x;
+    v.y = y;
+    v.z = z;
+}
+
+static __forceinline Vector3 Scale3(const Math::Vector4f &v, const float &s)
+{
+    float dx = v.x;
+    float dy = v.y;
+    return Vector3(dx * s, dy * s, v.z * s);
+}
+
+static __forceinline float LengthSquared(const Math::Vector4f &v)
+{
+    return v.x * v.x + v.y * v.y + v.z * v.z;
+}
+
+// FUNCTION: 0x007452A0
+int CSCommandHandler::StartConversationStart(Command *command, CCObject *object)
+{
+    CCCreature *creature = object->GetCreature();
+    CDataArrays *data = command->data;
+    int id = data->GetObject(0);
+    CCObject *target = g_clientExoApp->GetObjectById(id);
+    if (!creature)
+        return 1;
+
+    CDataArrays *action = new CDataArrays();
+    action->SetObject(0, id);
+    action->SetFlag(1, 1);
+    float radius = target->GetInteractionRadius();
+    if (radius == 0.0f)
+    {
+        float space = AppearanceRadius(creature);
+        float distance =
+            static_cast<float>(3.0 > space + DAT_00B0F268 ? 3.0 : AppearanceRadius(creature) + DAT_00B0F268);
+        action->SetFloat(0, distance);
+        int mode = GetMovementMode(creature, command->type);
+        action->SetInteger(2, mode);
+        object->AddSubAction(0xf, action, 0, 0, 0);
+    }
+    else
+    {
+        Math::Vector4f direction;
+        InitXYZ(direction, target->orientation.x, target->orientation.y, target->orientation.z);
+        Math::Vector4f normalized;
+        direction.v = Vector3::Normalized(&normalized, &direction)->v;
+        Math::Vector4f center;
+        center.x = target->position.x;
+        center.y = target->position.y;
+        center.z = target->position.z;
+        float distance = creature->PersonalSpace() + radius;
+        __m128 targetPosition = target->position.v;
+        Vector3 scaled = Scale3(direction, distance);
+        SetXYZ(direction, scaled.x, scaled.y, scaled.z);
+        Math::Vector4f approach;
+        approach.v = _mm_add_ps(_mm_load_ps(&direction.x), targetPosition);
+        Math::Vector4f offset;
+        direction.v = _mm_sub_ps(creature->position.v, center.v);
+        offset.v = _mm_sub_ps(approach.v, center.v);
+        if (LengthSquared(direction) > LengthSquared(offset))
+        {
+            CAppearance *appearance = creature->appearance;
+            float space = appearance->radius;
+            action->SetFloat(0, space);
+            action->SetVector(0, &approach);
+            creature->AddSubAction(0xe, action, 0, 0, 0);
+            action = new CDataArrays();
+            action->SetVector(0, &center);
+            creature->AddSubAction(0x28, action, 0, 0, 0);
+        }
+    }
+    CDataArrays *conversation = new CDataArrays(*(data = command->data));
+    conversation->SetFlag(0, 0);
+    creature->AddSubAction(0xc, conversation, 0, 0, 0);
+    return 1;
 }
 
 // FUNCTION: 0x00745630
@@ -1042,6 +1950,52 @@ int CSCommandHandler::UseObjectStart(Command *command, CCObject *object)
     return 0;
 }
 
+// FUNCTION: 0x00745AE0
+CurrentActionQueue::CurrentActionQueue() : subActions(0)
+{
+    command = 0;
+    clearedWhileRunning = 0;
+    running = 0;
+}
+
+static __forceinline void ReleaseSubAction(CSSubActionHandler *handler, SubAction *action)
+{
+    handler->pool.Release(&action);
+}
+
+// FUNCTION: 0x00745B10
+void CurrentActionQueue::ReleaseSubActions()
+{
+    CSSubActionHandler *handler = g_clientExoApp->aiMaster->subActionHandler;
+    ECBase::ECList<SubAction *>::Cursor cursor;
+    SubAction *elem = *subActions.GetFirst(&cursor);
+    while (cursor.second == true)
+    {
+        SubAction *next = *subActions.GetNext_0xC(&cursor);
+        if (elem != running)
+        {
+            subActions.ListRemoveValue(&elem);
+            ReleaseSubAction(handler, elem);
+            elem = next;
+        }
+        else
+        {
+            clearedWhileRunning = 1;
+        }
+    }
+}
+
+// FUNCTION: 0x00745C50
+CurrentActionQueue::~CurrentActionQueue()
+{
+    ReleaseSubActions();
+    if (command != 0)
+    {
+        g_clientExoApp->aiMaster->commandHandler->pool.Release(&command);
+        command = 0;
+    }
+}
+
 // FUNCTION: 0x00745CC0
 CSCommandHandler::~CSCommandHandler()
 {
@@ -1061,6 +2015,7 @@ CSCommandHandler::~CSCommandHandler()
 namespace std
 {
 template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
+
 }
 
 // FUNCTION: 0x00745D70
@@ -1081,11 +2036,277 @@ void CSCommandHandler::ReleaseLookAtAndProjectiles(CCCreature *creature)
     }
 }
 
+// From src/App/0x00745DF0_CClientExoApp_AcquireTimeScale.cpp
+// FUNCTION: 0x00745DF0
+void CClientExoApp::AcquireTimeScale(unsigned int creatureId)
+{
+    timeScaleHolds.push_back(creatureId);
+}
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
+static __forceinline void ReadAppearanceString(unsigned short row, ECBase::ECString *out)
+{
+    g_rules->GetString(2, row, 0xdc9c928d, out);
+}
+
+static __forceinline void ReadAppearanceKind(unsigned short row, int *out)
+{
+    g_rules->GetInt(2, row, 0x8a442afe, out);
+}
+
+// FUNCTION: 0x00745E10
+int CSCommandHandler::DeathblowStart(Command *command, CCObject *object)
+{
+    if (!object || !command || !command->data)
+        return 0;
+    CDataArrays *data = command->data;
+    unsigned targetId = data->GetObject(0);
+    unsigned row = data->GetInteger(0);
+    CCCreature *creature = object->GetCreature();
+    if (!creature || !creature->ForScript_IsHumanoid())
+        return 0;
+    MovementController *movement = &creature->movementController;
+    movement->SetState(0);
+    SyncAlign &alignment = creature->syncAlign;
+    CCCreature *target = 0;
+    SmartData::Attribute<unsigned int> *id = &creature->CGameObject_data;
+    if (targetId != id->Get())
+        target = g_clientExoApp->GetCreatureById(targetId);
+
+    int placement = 0;
+    creature->RemoveTemporaryAnimationTrees();
+    if (!row)
+    {
+        bool piercing = true;
+        Equipment *equipment = creature->equipment.Get();
+        CCItem *item = equipment->slots.ItemIn(0);
+        if (!item)
+            return 0;
+        int type = item->GetPiercingType();
+        if (type == 2)
+            piercing = false;
+        else if (type != 1)
+            return 0;
+
+        bool special = false;
+        int kind = 0;
+        if (target)
+        {
+            Command *cmd = target->GetCurrentCommand();
+            if (!cmd || !cmd->isStatic || cmd->type == 32)
+            {
+                if (!target->HasTopDeathEffect(false))
+                {
+                    if (GdaTables::GetAnimState(target->GetPlayingAnimation()) != 1)
+                    {
+                        CAppearance *appearance = target->appearance;
+                        if (appearance && g_rules)
+                        {
+                            if (!g_ClientOptions->attr88.Get())
+                                special = false;
+                            else
+                            {
+                                ECBase::ECString name;
+                                ReadAppearanceString(appearance->appearanceType, &name);
+                                if (name.size() > 0u)
+                                    special = true;
+                            }
+                            if (!target->ForScript_IsHumanoid())
+                            {
+                                ReadAppearanceKind(appearance->appearanceType, &kind);
+                                if (kind == 2)
+                                {
+                                    kind = 1;
+                                    placement = creature->FindDeathblowSyncPlacement(target);
+                                    if (placement <= 1)
+                                        placement = 1;
+                                }
+                                else if (kind >= 0)
+                                    goto chooseAnimation;
+                                else
+                                    goto applyDeathblow;
+                            }
+                        }
+                        goto chooseAnimation;
+                    }
+                    goto applyDeathblow;
+                }
+                else
+                    target = 0;
+            }
+            goto applyDeathblow;
+        }
+    chooseAnimation:
+        int style = 0;
+        if (creature->combatData && !placement)
+            style = creature->combatData->weaponStyle;
+        int specialValue = special, piercingValue = piercing;
+        {
+            ECBase::ECDynArray<int> specialValues(0), weaponValues(0), targetValues(0);
+            specialValues.push_back(specialValue);
+            targetValues.push_back(placement);
+            targetValues.push_back(kind);
+            targetValues.push_back(style);
+            weaponValues.push_back(piercingValue);
+            row = combatAnimTable.PickRandomAnimation(&weaponValues, &targetValues, &specialValues);
+        }
+    }
+    else if (row - 0x13 <= 4)
+        placement = row - 0x12;
+applyDeathblow:
+    if (alignment.record)
+        alignment.record->dwarfOffset = 1.0f;
+    CCCreature *paramsTarget = target;
+    if (target)
+    {
+        CGameEffect *effect = new CGameEffect(7);
+        effect->durationType = 6;
+        CGameEffect::SetCreatorFromObjectId(effect, id->Get());
+        if (row)
+        {
+            effect->SetInteger(0, row);
+            effect->SetInteger(1, 1);
+        }
+        else
+        {
+            effect->SetInteger(0, 1);
+            effect->SetInteger(1, 0);
+        }
+        if (placement)
+            effect->engineParams.SetInteger(3, 1);
+        target->AddEffect(effect);
+        ECBase::ECString name;
+        if (paramsTarget->GetSyncTreeName(&name))
+        {
+            CDataArrays *sub = new CDataArrays;
+            sub->SetString(0, &name);
+            sub->SetInteger(1, 1);
+            sub->SetFlag(1, 1);
+            object->AddSubAction(5, sub, 1, 0, 0);
+            data->SetString(0, &name);
+        }
+    }
+
+    int anim = 0x6b;
+    if (row)
+        anim = GdaTables::GetDeathAnimation(row, 0, 1);
+    DeathblowParams *params = 0;
+    if (paramsTarget)
+    {
+        DeathblowParams *newParams = new DeathblowParams;
+        params = newParams;
+        newParams->isInitiator = 1;
+        SmartData::Attribute<unsigned int> *other = &paramsTarget->CGameObject_data;
+        newParams->partnerId = other->Get();
+        unsigned partner = other->Get();
+        int syncPlacement = placement;
+        creature->syncAlign.partnerId = partner;
+        if (syncPlacement > 0)
+        {
+            CAppearance *targetAppearance = target->appearance;
+            if (targetAppearance)
+            {
+                newParams->tableId = syncPlacement + 0x75;
+                newParams->rowId = targetAppearance->appearanceType;
+            }
+        }
+        else
+        {
+            newParams->distanceOffset =
+                -(CCObject::PersonalSpaces(reinterpret_cast<int *>(creature), reinterpret_cast<int *>(target)) + 1.2f);
+            newParams->blendTime = 0.15f;
+        }
+        unsigned tableId = 0x76;
+        if (newParams->tableId != 0)
+            tableId = newParams->tableId;
+        alignment.SetDwarfOffsetFromTable(tableId, target->appearance->appearanceType, id->Get());
+        creature->manualPlacement = 1;
+    }
+
+    int result = CCObject::AddPlayAnimationSubAction(creature, anim, 0, 0, 1, -1, reinterpret_cast<int *>(params));
+    if (params)
+        delete params;
+    if (result)
+    {
+        g_clientExoApp->AcquireTimeScale(id->Get());
+        if (placement)
+        {
+            g_clientExoApp->gameModeController->cameraController->SetObjectFollowed(id->Get(), true);
+            data->SetFlag(1, 1);
+        }
+    }
+    return result;
+}
+
+// From src/Game/0x00746520_Command_BuildSaveTemplate.cpp
+// FUNCTION: 0x00746520
+int __cdecl Command::BuildSaveTemplate(void *builder)
+{
+    Gff4::Template t(0x31444d43);
+    AddSaveField(t, 0x4152, 0);
+    AddSaveField(t, 0x4153, 2);
+    AddSaveField(t, 0x4154, 0);
+    AddSaveField(t, 0x4156, 0);
+    AddSaveField(t, 0x4155, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
+    return ((Gff4::RootedFile *)builder)->AddTemplate(&t);
+}
+
+// From src/Game/0x00746620_SubAction_BuildSaveTemplate.cpp
+// FUNCTION: 0x00746620
+int __cdecl SubAction::BuildSaveTemplate(void *builder)
+{
+    Gff4::Template t(0x31434153);
+    AddSaveField(t, 0x415b, 4);
+    AddSaveField(t, 0x415c, 0);
+    AddSaveField(t, 0x415d, 0);
+    AddSaveField(t, 0x415e, 5);
+    AddSaveField(t, 0x415f, 5);
+    AddSaveField(t, 0x4160, 5);
+    AddSaveField(t, 0x4161, 5);
+    AddSaveField(t, 0x4162, CDataArrays::DefineSaveStruct(builder) | 0x40000000);
+    return ((Gff4::RootedFile *)builder)->AddTemplate(&t);
+}
+
+void SubAction::SetStartDelayMs(int value)
+{
+    startDelayMs = value;
+}
+
+// FUNCTION: 0x00746770
+int __cdecl CurrentActionQueue::BuildSaveTemplate(void *builder)
+{
+    Gff4::Template tmpl(0x31514143);
+    AddSaveField(tmpl, 0x4150, Command::BuildSaveTemplate(builder) | 0x60000000);
+    AddSaveField(tmpl, 0x415a, SubAction::BuildSaveTemplate(builder) | 0xc0000000);
+    return static_cast<Gff4::RootedFile *>(builder)->AddTemplate(&tmpl);
+}
+
 // FUNCTION: 0x00746840
 CSCommandHandler::CSCommandHandler() : pool(0x20), movingCommandTypes(0), combatAnimTable()
 {
     nextSequence = 1;
     endImmediate = 0;
+}
+
+// FUNCTION: 0x007468C0
+Command *CSCommandHandler::NewCommand()
+{
+    Command *cmd = static_cast<CommandPool *>(&pool)->AllocateCommand();
+    unsigned short seq = nextSequence;
+    unsigned short use;
+    if (seq > 0)
+    {
+        use = seq;
+        nextSequence = seq + 1;
+    }
+    else
+    {
+        use = 1;
+        nextSequence = use;
+    }
+    cmd->SetSequence(use);
+    return cmd;
 }
 
 // FUNCTION: 0x00746900
@@ -1346,6 +2567,67 @@ int CSCommandHandler::MoveToObjectStart(Command *command, CCObject *object)
     return 1;
 }
 
+template <> inline __declspec(noinline) void std::list<SubAction *>::push_back(SubAction *const &_Val)
+{
+    _Insert(end(), _Val);
+}
+
+static __forceinline void ReleaseQueueSubAction(CSSubActionHandler *handler, SubAction *action)
+{
+    handler->pool.Release(&action);
+}
+
+// FUNCTION: 0x00747100
+int CurrentActionQueue::Read(void *structRef)
+{
+    Gff4::BlockRef *source = static_cast<Gff4::BlockRef *>(structRef);
+    Gff4::BlockRef list;
+    Gff4::Handle commandField = source->GetReferenceField(0x4150);
+    Gff4::BlockRef &reference = reinterpret_cast<Gff4::BlockRef &>(commandField);
+    if (!reference.IsReferenceNull())
+    {
+        Gff4::Handle resolved = reference.ResolveReference();
+        if (resolved.block != 0)
+        {
+            CSCommandHandler *handler = g_clientExoApp->aiMaster->commandHandler;
+            if (command == 0)
+            {
+                command = handler->NewCommand();
+            }
+            if (!command->Read(0, 0, reinterpret_cast<Gff4::BlockRef &>(resolved)))
+            {
+                handler->pool.Release(&command);
+                command = 0;
+            }
+        }
+    }
+
+    source->GetStructListField(&list, 0x415a);
+    if (list.block != 0)
+    {
+        CSSubActionHandler *subHandler = g_clientExoApp->aiMaster->subActionHandler;
+        unsigned int count = list.GetListCount();
+        for (unsigned int index = 0; index < count; ++index)
+        {
+            Gff4::BlockRef element;
+            list.GetStructListElement(&element, index);
+            if (element.block != 0)
+            {
+                SubAction *action = static_cast<SubActionPool *>(&subHandler->pool)->New();
+                if (action->Read(&element))
+                {
+                    subActions.push_back(action);
+                }
+                else
+                {
+                    ReleaseQueueSubAction(subHandler, action);
+                }
+            }
+        }
+    }
+    return 1;
+}
+
 // FUNCTION: 0x00747250
 int CSCommandHandler::ExecuteEffectEnd(Command *command, CCObject *object)
 {
@@ -1570,312 +2852,9 @@ void CSCommandHandler::Initialize()
     combatAnimTable.Load(0x66, &first, &second, &third);
 }
 
-extern const float DAT_00B0F268;
-
-static __forceinline float AppearanceRadius(const CCCreature *creature)
-{
-    return creature->appearance->radius;
-}
-
-static __forceinline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
-{
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
-
-static __forceinline void InitXYZ(Math::Vector4f &v, const float &x, const float &y, const float &z)
-{
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
-
-static __forceinline Vector3 Scale3(const Math::Vector4f &v, const float &s)
-{
-    float dx = v.x;
-    float dy = v.y;
-    return Vector3(dx * s, dy * s, v.z * s);
-}
-
-static __forceinline float LengthSquared(const Math::Vector4f &v)
-{
-    return v.x * v.x + v.y * v.y + v.z * v.z;
-}
-
-// FUNCTION: 0x007452A0
-int CSCommandHandler::StartConversationStart(Command *command, CCObject *object)
-{
-    CCCreature *creature = object->GetCreature();
-    CDataArrays *data = command->data;
-    int id = data->GetObject(0);
-    CCObject *target = g_clientExoApp->GetObjectById(id);
-    if (!creature)
-        return 1;
-
-    CDataArrays *action = new CDataArrays();
-    action->SetObject(0, id);
-    action->SetFlag(1, 1);
-    float radius = target->GetInteractionRadius();
-    if (radius == 0.0f)
-    {
-        float space = AppearanceRadius(creature);
-        float distance =
-            static_cast<float>(3.0 > space + DAT_00B0F268 ? 3.0 : AppearanceRadius(creature) + DAT_00B0F268);
-        action->SetFloat(0, distance);
-        int mode = GetMovementMode(creature, command->type);
-        action->SetInteger(2, mode);
-        object->AddSubAction(0xf, action, 0, 0, 0);
-    }
-    else
-    {
-        Math::Vector4f direction;
-        InitXYZ(direction, target->orientation.x, target->orientation.y, target->orientation.z);
-        Math::Vector4f normalized;
-        direction.v = Vector3::Normalized(&normalized, &direction)->v;
-        Math::Vector4f center;
-        center.x = target->position.x;
-        center.y = target->position.y;
-        center.z = target->position.z;
-        float distance = creature->PersonalSpace() + radius;
-        __m128 targetPosition = target->position.v;
-        Vector3 scaled = Scale3(direction, distance);
-        SetXYZ(direction, scaled.x, scaled.y, scaled.z);
-        Math::Vector4f approach;
-        approach.v = _mm_add_ps(_mm_load_ps(&direction.x), targetPosition);
-        Math::Vector4f offset;
-        direction.v = _mm_sub_ps(creature->position.v, center.v);
-        offset.v = _mm_sub_ps(approach.v, center.v);
-        if (LengthSquared(direction) > LengthSquared(offset))
-        {
-            CAppearance *appearance = creature->appearance;
-            float space = appearance->radius;
-            action->SetFloat(0, space);
-            action->SetVector(0, &approach);
-            creature->AddSubAction(0xe, action, 0, 0, 0);
-            action = new CDataArrays();
-            action->SetVector(0, &center);
-            creature->AddSubAction(0x28, action, 0, 0, 0);
-        }
-    }
-    CDataArrays *conversation = new CDataArrays(*(data = command->data));
-    conversation->SetFlag(0, 0);
-    creature->AddSubAction(0xc, conversation, 0, 0, 0);
-    return 1;
-}
-
-extern CRules *g_rules;
-extern CClientOptions *g_ClientOptions;
-
-static __forceinline void ReadAppearanceString(unsigned short row, ECBase::ECString *out)
-{
-    g_rules->GetString(2, row, 0xdc9c928d, out);
-}
-
-static __forceinline void ReadAppearanceKind(unsigned short row, int *out)
-{
-    g_rules->GetInt(2, row, 0x8a442afe, out);
-}
-
-// FUNCTION: 0x00745E10
-int CSCommandHandler::DeathblowStart(Command *command, CCObject *object)
-{
-    if (!object || !command || !command->data)
-        return 0;
-    CDataArrays *data = command->data;
-    unsigned targetId = data->GetObject(0);
-    unsigned row = data->GetInteger(0);
-    CCCreature *creature = object->GetCreature();
-    if (!creature || !creature->ForScript_IsHumanoid())
-        return 0;
-    MovementController *movement = &creature->movementController;
-    movement->SetState(0);
-    SyncAlign &alignment = creature->syncAlign;
-    CCCreature *target = 0;
-    SmartData::Attribute<unsigned int> *id = &creature->CGameObject_data;
-    if (targetId != id->Get())
-        target = g_clientExoApp->GetCreatureById(targetId);
-
-    int placement = 0;
-    creature->RemoveTemporaryAnimationTrees();
-    if (!row)
-    {
-        bool piercing = true;
-        Equipment *equipment = creature->equipment.Get();
-        CCItem *item = equipment->slots.ItemIn(0);
-        if (!item)
-            return 0;
-        int type = item->GetPiercingType();
-        if (type == 2)
-            piercing = false;
-        else if (type != 1)
-            return 0;
-
-        bool special = false;
-        int kind = 0;
-        if (target)
-        {
-            Command *cmd = target->GetCurrentCommand();
-            if (!cmd || !cmd->isStatic || cmd->type == 32)
-            {
-                if (!target->HasTopDeathEffect(false))
-                {
-                    if (GdaTables::GetAnimState(target->GetPlayingAnimation()) != 1)
-                    {
-                        CAppearance *appearance = target->appearance;
-                        if (appearance && g_rules)
-                        {
-                            if (!g_ClientOptions->attr88.Get())
-                                special = false;
-                            else
-                            {
-                                ECBase::ECString name;
-                                ReadAppearanceString(appearance->appearanceType, &name);
-                                if (name.size() > 0u)
-                                    special = true;
-                            }
-                            if (!target->ForScript_IsHumanoid())
-                            {
-                                ReadAppearanceKind(appearance->appearanceType, &kind);
-                                if (kind == 2)
-                                {
-                                    kind = 1;
-                                    placement = creature->FindDeathblowSyncPlacement(target);
-                                    if (placement <= 1)
-                                        placement = 1;
-                                }
-                                else if (kind >= 0)
-                                    goto chooseAnimation;
-                                else
-                                    goto applyDeathblow;
-                            }
-                        }
-                        goto chooseAnimation;
-                    }
-                    goto applyDeathblow;
-                }
-                else
-                    target = 0;
-            }
-            goto applyDeathblow;
-        }
-    chooseAnimation:
-        int style = 0;
-        if (creature->combatData && !placement)
-            style = creature->combatData->weaponStyle;
-        int specialValue = special, piercingValue = piercing;
-        {
-            ECBase::ECDynArray<int> specialValues(0), weaponValues(0), targetValues(0);
-            specialValues.push_back(specialValue);
-            targetValues.push_back(placement);
-            targetValues.push_back(kind);
-            targetValues.push_back(style);
-            weaponValues.push_back(piercingValue);
-            row = combatAnimTable.PickRandomAnimation(&weaponValues, &targetValues, &specialValues);
-        }
-    }
-    else if (row - 0x13 <= 4)
-        placement = row - 0x12;
-applyDeathblow:
-    if (alignment.record)
-        alignment.record->dwarfOffset = 1.0f;
-    CCCreature *paramsTarget = target;
-    if (target)
-    {
-        CGameEffect *effect = new CGameEffect(7);
-        effect->durationType = 6;
-        CGameEffect::SetCreatorFromObjectId(effect, id->Get());
-        if (row)
-        {
-            effect->SetInteger(0, row);
-            effect->SetInteger(1, 1);
-        }
-        else
-        {
-            effect->SetInteger(0, 1);
-            effect->SetInteger(1, 0);
-        }
-        if (placement)
-            effect->engineParams.SetInteger(3, 1);
-        target->AddEffect(effect);
-        ECBase::ECString name;
-        if (paramsTarget->GetSyncTreeName(&name))
-        {
-            CDataArrays *sub = new CDataArrays;
-            sub->SetString(0, &name);
-            sub->SetInteger(1, 1);
-            sub->SetFlag(1, 1);
-            object->AddSubAction(5, sub, 1, 0, 0);
-            data->SetString(0, &name);
-        }
-    }
-
-    int anim = 0x6b;
-    if (row)
-        anim = GdaTables::GetDeathAnimation(row, 0, 1);
-    DeathblowParams *params = 0;
-    if (paramsTarget)
-    {
-        DeathblowParams *newParams = new DeathblowParams;
-        params = newParams;
-        newParams->isInitiator = 1;
-        SmartData::Attribute<unsigned int> *other = &paramsTarget->CGameObject_data;
-        newParams->partnerId = other->Get();
-        unsigned partner = other->Get();
-        int syncPlacement = placement;
-        creature->syncAlign.partnerId = partner;
-        if (syncPlacement > 0)
-        {
-            CAppearance *targetAppearance = target->appearance;
-            if (targetAppearance)
-            {
-                newParams->tableId = syncPlacement + 0x75;
-                newParams->rowId = targetAppearance->appearanceType;
-            }
-        }
-        else
-        {
-            newParams->distanceOffset =
-                -(CCObject::PersonalSpaces(reinterpret_cast<int *>(creature), reinterpret_cast<int *>(target)) + 1.2f);
-            newParams->blendTime = 0.15f;
-        }
-        unsigned tableId = 0x76;
-        if (newParams->tableId != 0)
-            tableId = newParams->tableId;
-        alignment.SetDwarfOffsetFromTable(tableId, target->appearance->appearanceType, id->Get());
-        creature->manualPlacement = 1;
-    }
-
-    int result = CCObject::AddPlayAnimationSubAction(creature, anim, 0, 0, 1, -1, reinterpret_cast<int *>(params));
-    if (params)
-        delete params;
-    if (result)
-    {
-        g_clientExoApp->AcquireTimeScale(id->Get());
-        if (placement)
-        {
-            g_clientExoApp->gameModeController->cameraController->SetObjectFollowed(id->Get(), true);
-            data->SetFlag(1, 1);
-        }
-    }
-    return result;
-}
-
-// FUNCTION: 0x007421D0
-int CSCommandHandler::EquipItemStart(Command *, CCObject *)
-{
-    return 1;
-}
-
 int CSCommandHandler::UnequipItemStart(Command *, CCObject *)
 {
     return 1;
-}
-
-// FUNCTION: 0x00A21F90
-int CSCommandHandler::AppearStart(Command *, CCObject *)
-{
-    return 0;
 }
 
 int CSCommandHandler::DisappearStart(Command *, CCObject *)
