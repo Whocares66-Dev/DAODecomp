@@ -994,7 +994,7 @@ class Coverage:
             for n in self.names[a]
             if n not in learned and not n.startswith("__dao_")
         }
-        aliases, how = L.alias_table(unnamed, at_addr)
+        aliases, how = L.alias_table(unnamed, at_addr, allow_template_strip=True)
         print(
             "[coverage] %d annotated in the map, %d other code addresses; alias table on %d names: %s"
             % (len(ann_at), len(others), len(unnamed), dict(how)),

@@ -532,16 +532,24 @@ def _params(symbol):
     return re.sub(r"\s+|\bconst\b|\bclass\b|\bstruct\b|\benum\b|__\w+", "", p)
 
 
-def alias_table(unresolved, at_addr):
+def alias_table(unresolved, at_addr, allow_template_strip=False):
     """{symbol: address or None, how} for references no object defines: the address in a placeholder name
     (FUN_/DAT_/LAB_/PTR_<addr>), else the address library's function or global whose last two name components equal
-    the symbol's when exactly one has them (overloads told apart by the parameters of the recipe's symbol). An
-    ambiguous name also lists its candidates."""
+    the symbol's when exactly one has them (overloads told apart by the parameters of the recipe's symbol).
+    When allow_template_strip is False (the default for linking), template symbols (e.g. SynchSafePointer<A>::CopyFrom)
+    are NEVER matched by stripped name onto another template instantiation (e.g. SynchSafePointer<B>::CopyFrom) —
+    different template arguments can have different vbptr offsets, element sizes, or layouts. An ambiguous name also
+    lists its candidates."""
     key = lambda n: tuple(daodb.strip_templates(daodb._norm(n)).split("::")[-2:])  # noqa: E731
     by_key = defaultdict(list)
+    by_key_nontmpl = defaultdict(list)
     for addr, row in daodb.table().items():
-        if row.get("name"):
-            by_key[key(row["name"])].append(addr)
+        name = row.get("name")
+        if name:
+            k = key(name)
+            by_key[k].append(addr)
+            if "<" not in name:
+                by_key_nontmpl[k].append(addr)
     out, how = {}, Counter()
     for s in sorted(unresolved):
         d = daodb.demangle(s) or ""
@@ -550,7 +558,12 @@ def alias_table(unresolved, at_addr):
         if m:
             addr, h = int(m.group(1), 16), "placeholder"
         elif d:
-            cands = by_key.get(key(d), [])
+            is_tmpl = "?$" in s or "<" in d
+            if not allow_template_strip and is_tmpl:
+                cands = []
+            else:
+                table = by_key if allow_template_strip else by_key_nontmpl
+                cands = table.get(key(d), [])
             if len(cands) == 1:
                 addr, h = cands[0], "library name"
             elif len(cands) > 1:

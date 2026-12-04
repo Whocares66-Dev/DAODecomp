@@ -20,6 +20,10 @@
                         "??0?$SynchSafePointer@VTexture@Graphics@@@Multithreading@@QAE@PAX@Z")
 #pragma comment(linker, "/alternatename:??4?$SynchSafePointer@H@Multithreading@@QAEAAV01@ABV01@@Z="                    \
                         "??4?$SynchSafePointer@VTexture@Graphics@@@Multithreading@@QAEAAV01@ABV01@@Z")
+#pragma comment(linker, "/alternatename:?CopyFrom@?$SynchSafePointer@H@Multithreading@@QAEXABV12@@Z="                  \
+                        "?CopyFrom@?$SynchSafePointer@VTexture@Graphics@@@Multithreading@@QAEXABV12@@Z")
+#pragma comment(linker, "/alternatename:?CopyFrom@?$SynchSafePointer@X@Multithreading@@QAEXABV12@@Z="                  \
+                        "?CopyFrom@?$SynchSafePointer@VTexture@Graphics@@@Multithreading@@QAEXABV12@@Z")
 
 // Targets with the vbptr at +4 use the Remove and const AddHolder entry points.
 // FUNCTION: 0x00458420 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::operator=
@@ -162,7 +166,14 @@ template <> void SynchSafePointer<Graphics::Texture>::Release()
 {
     Unregister(this);
 }
+template void SynchSafePointer<GraphicsStructures::Mesh>::CopyFrom(const SynchSafePointer<GraphicsStructures::Mesh> &);
+template void SynchSafePointer<GraphicsStructures::ObjectBlueprint>::CopyFrom(
+    const SynchSafePointer<GraphicsStructures::ObjectBlueprint> &);
+template void SynchSafePointer<Graphics::MaterialState>::CopyFrom(const SynchSafePointer<Graphics::MaterialState> &);
+template void SynchSafePointer<Graphics::Texture>::CopyFrom(const SynchSafePointer<Graphics::Texture> &);
 template void SynchSafePointer<Graphics::MaterialPixelShader>::Release();
+template void SynchSafePointer<Graphics::MaterialPixelShader>::CopyFrom(
+    const SynchSafePointer<Graphics::MaterialPixelShader> &);
 } // namespace Multithreading
 
 // The +4 family's constructor under Texture's name (folded into 0x00534A70): the erased holders' alias target.

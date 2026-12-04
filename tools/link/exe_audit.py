@@ -1565,6 +1565,78 @@ def audit_double_initializers(im):
     )
 
 
+def audit_template_bindings(im, ctx=None):
+    """Fail if any template symbol was bound via stripped alias_table name, or if any Multithreading::SynchSafePointer<T>
+    method in the linked image uses a vbptr offset that disagrees with other methods of T or with T's known vbptr
+    family (+0x30 for MaterialShader/MaterialVertexShader/MaterialPixelShader; +4 for all other targets)."""
+    import re
+
+    import capstone
+
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    errors = []
+
+    stripped_hits = 0
+    if ctx is not None and "sources" in ctx:
+        for src, refs in ctx["sources"].items():
+            for sym, how in refs.items():
+                if "?$" in sym and how in (
+                    "alias: library name",
+                    "alias: overload by parameters",
+                ):
+                    stripped_hits += 1
+                    errors.append(
+                        "stripped-template alias in %s: %s (%s)" % (src, sym, how)
+                    )
+
+    pat = re.compile(
+        r"^(?:\?[^@]+@|\?\?[0148])\?\$SynchSafePointer@(.+?)@Multithreading@@"
+    )
+    by_t = defaultdict(dict)
+    checked = 0
+    for sym, va in im.sym.items():
+        m = pat.match(sym)
+        if not m or "?Get@" in sym or sym.startswith("??8"):
+            continue
+        tname = m.group(1)
+        try:
+            code = im.img.read(va, 0x90)
+        except ValueError:
+            continue
+        offs = set()
+        for ins in md.disasm(code, va):
+            if ins.mnemonic == "lea" and ins.op_str.startswith("ecx, ["):
+                om = re.search(r"\+\s*(0x[0-9a-fA-F]+|\d+)\]", ins.op_str)
+                offs.add(int(om.group(1), 0) if om else 0)
+            elif ins.mnemonic in ("ret", "int3"):
+                break
+        if offs:
+            checked += 1
+            by_t[tname][sym] = (va, sorted(offs))
+
+    shader_ts = {
+        "VMaterialShader@Graphics@@",
+        "VMaterialVertexShader@Graphics@@",
+        "VMaterialPixelShader@Graphics@@",
+    }
+    for tname, methods in sorted(by_t.items()):
+        want = 0x30 if tname in shader_ts else 4
+        all_offs = {o for _va, ol in methods.values() for o in ol}
+        if len(all_offs) > 1 or any(o != want for o in all_offs):
+            for sym, (va, ol) in sorted(methods.items()):
+                if any(o != want for o in ol):
+                    errors.append(
+                        "SynchSafePointer<%s> vbptr mismatch: 0x%08X %s uses %s (expected 0x%X)"
+                        % (tname, va, sym, [hex(o) for o in ol], want)
+                    )
+    return _ok(
+        not errors,
+        "%d SynchSafePointer<T> methods across %d types checked; %d stripped-template aliases, %d vbptr errors"
+        % (checked, len(by_t), stripped_hits, len(errors) - stripped_hits),
+        errors[:100],
+    )
+
+
 def audit(img, mapfile, exe, plan, log, gap_path, objects, flags, F, ctx=None):
     im = Image(img, mapfile)
     extra = dict(initializers=audit_initializers(plan, ctx)) if ctx is not None else {}
@@ -1582,6 +1654,7 @@ def audit(img, mapfile, exe, plan, log, gap_path, objects, flags, F, ctx=None):
         writable_globals=audit_writable_globals(im, exe, plan),
         sse_alignment=audit_sse_alignment(im),
         double_initializers=audit_double_initializers(im),
+        template_bindings=audit_template_bindings(im, ctx),
         relocations=audit_relocations(im),
         tls=audit_tls(im, exe, plan),
         resources=audit_resources(im, exe),

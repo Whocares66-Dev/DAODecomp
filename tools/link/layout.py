@@ -576,7 +576,7 @@ def known_by_name(lists, known, cls, ex, skip=(), held=None):
                 and name not in bodies
             ):
                 bodies[name] = (body, rels)
-    at, _how = L.alias_table(set(bodies), {})
+    at, _how = L.alias_table(set(bodies), {}, allow_template_strip=True)
     out = {}
     for name, r in at.items():
         cands = (
