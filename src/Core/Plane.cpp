@@ -84,7 +84,7 @@ bool Plane::IntersectSegment(const Math::Vector3 *start, const Math::Vector3 *en
 {
     const Math::Vector3 *startCopy = (const Math::Vector3 *volatile &)start;
     static unsigned int s_guard;
-    static Math::Vector3 s_segmentDir;
+    static __declspec(align(16)) Math::Vector3 s_segmentDir;
     const Math::Vector3 *endCopy;
     if (!(s_guard & 1))
     {

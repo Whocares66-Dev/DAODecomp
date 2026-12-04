@@ -97,7 +97,7 @@ static __forceinline void AssignIdentity(Quaternion &rotation)
 // FUNCTION: 0x007F53E0
 void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
 {
-    static float s_yawAxis[3] = {0.0f, 0.0f, 1.0f};
+    static __declspec(align(16)) float s_yawAxis[4] = {0.0f, 0.0f, 1.0f, 0.0f};
     if (!hasClips)
     {
         AssignIdentity(rotation);

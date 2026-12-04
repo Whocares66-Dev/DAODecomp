@@ -187,8 +187,8 @@ int GameModeFlyCam::UpdateMouseLook()
 bool GameModeFlyCam::UpdateAnalogInput(float dt)
 {
     static unsigned s_guard;
-    static float s_yawAxis[3];
-    static float s_pitchAxis[3];
+    static __declspec(align(16)) float s_yawAxis[4];
+    static __declspec(align(16)) float s_pitchAxis[4];
     static float s_moveSpeed = 6.0f;
     static float s_turnRate = 1.5f;
 

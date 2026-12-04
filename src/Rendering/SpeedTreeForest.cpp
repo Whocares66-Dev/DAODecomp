@@ -1288,9 +1288,9 @@ void GraphicsStructures::SpeedTreeWorld::WindProxy::SetPosition(void *pos)
 Quaternion *SpeedTree::QuaternionFromAngles(Quaternion *out, float x, float y, float z)
 {
     static unsigned s_guard2;
-    static float s_axisX2[3];
-    static float s_axisY2[3];
-    static float s_axisZ2[3];
+    static __declspec(align(16)) float s_axisX2[4];
+    static __declspec(align(16)) float s_axisY2[4];
+    static __declspec(align(16)) float s_axisZ2[4];
     if ((s_guard2 & 1) == 0)
     {
         s_axisX2[0] = 1.0f;

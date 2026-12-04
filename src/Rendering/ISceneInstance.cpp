@@ -458,9 +458,9 @@ void Graphics::ISceneInstance::UpdateSky()
     static float s_savedMoonAlpha = 1.0f;
     static float s_savedBlock0x80;
     static float s_savedDiscAngle;
-    static Color4 s_savedSunColor = {1.0f, 1.0f, 1.0f, 1.0f};
-    static Color4 s_savedCloudColor = {1.0f, 1.0f, 1.0f, 1.0f};
-    static Color4 s_savedFogColor = {1.0f, 1.0f, 1.0f, 1.0f};
+    static __declspec(align(16)) Color4 s_savedSunColor = {1.0f, 1.0f, 1.0f, 1.0f};
+    static __declspec(align(16)) Color4 s_savedCloudColor = {1.0f, 1.0f, 1.0f, 1.0f};
+    static __declspec(align(16)) Color4 s_savedFogColor = {1.0f, 1.0f, 1.0f, 1.0f};
     void *owner = layout;
     if (owner)
     {
