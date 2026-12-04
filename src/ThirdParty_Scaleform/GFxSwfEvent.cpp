@@ -50,8 +50,8 @@ void GFxSwfEvent::AttachTo(GFxASCharacter *ch) const
         GTL::garray<GASWithStackEntry> emptyWithStack;
         GASEnvironment *penv = ch->GetASEnvironment();
         GPtr<GASActionBuffer> pbuff = *new GASActionBuffer(penv->GetSC(), pActionOpData);
-        GASValue val(GASFunctionRef(new GASAsFunctionObject(penv, pbuff, 0, pActionOpData->GetLength(), emptyWithStack,
-                                                            GASActionBuffer::Exec_Event)));
+        GASValue val(GASFunctionRef(*new GASAsFunctionObject(penv, pbuff, 0, pActionOpData->GetLength(), emptyWithStack,
+                                                             GASActionBuffer::Exec_Event)));
         ch->SetEventHandlers(Event, val);
     }
 }

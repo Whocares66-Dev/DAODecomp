@@ -17,6 +17,12 @@ typedef char StdOffset0_flag18[offsetof(StdLayoutClass0, flag18) == 0x18 ? 1 : -
 typedef char StdOffset0_unk1C[offsetof(StdLayoutClass0, unk1C) == 0x1C ? 1 : -1];
 } // namespace
 
+// folded in the exe with GEvent::IsSignaled (0x00507270)
+bool Graphics::MaterialLogicBlock::IsValid()
+{
+    return flag18;
+}
+
 // From src/Rendering/0x00507280_Graphics_MaterialLogicBlock_TestsPass.cpp
 // FUNCTION: 0x00507280
 unsigned char Graphics::MaterialLogicBlock::TestsPass(void *device)

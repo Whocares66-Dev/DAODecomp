@@ -18,6 +18,7 @@ class MaterialLogicBlock : public IMemoryFootprint
     virtual void GetMemoryFootprint(int *, int *); // 0x00507450
     void SetTechnique(void *);                     // 0x00507260
     unsigned char TestsPass(void *);               // 0x00507280
+    bool IsValid();                                // folded with 0x00507270
     bool Validate();                               // 0x00507330
     MaterialTechnique *SelectTechnique(void *);    // 0x005073C0
     void VisitShaders(void *);                     // 0x00507500

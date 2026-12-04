@@ -388,7 +388,7 @@ bool Graphics::MaterialSemantic::Validate()
     bool result = false;
     if (*(unsigned int *)((char *)&name + 20) == 0)
         isValid = false;
-    if (techniqueTree == 0 || !techniqueTree->Validate())
+    if (techniqueTree == 0 || !techniqueTree->IsValid())
         isValid = false;
     if (selectedTechnique == 0)
         isValid = result;

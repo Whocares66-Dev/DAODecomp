@@ -56,11 +56,8 @@ __forceinline float LenSq(V4 &d)
 }
 } // namespace EC
 
-static volatile int dummyCounter;
-
-__declspec(noinline) EC::TileFade::TileFade()
+__declspec(noinline) EC::TileFade::TileFade() : active(0)
 {
-    dummyCounter = dummyCounter + 1;
 }
 
 // FUNCTION: 0x005CBCF0

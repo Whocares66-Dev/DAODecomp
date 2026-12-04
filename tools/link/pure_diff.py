@@ -526,10 +526,10 @@ def main():
         annotated_diffs=len(diffs_annotated),
         ours_comdat_diffs=len(ours_comdat),
         ours_vfslot_diffs=len(ours_vf),
-        vf_slot_issues=vf_slot_issues[:50],
-        top_annotated_diffs=diffs_annotated[:50],
-        top_ours_vfslot_diffs=ours_vf[:80],
-        top_ours_comdat_diffs=ours_comdat[:80],
+        vf_slot_issues=vf_slot_issues,
+        top_annotated_diffs=diffs_annotated,
+        top_ours_vfslot_diffs=ours_vf,
+        top_ours_comdat_diffs=ours_comdat,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=1), encoding="utf-8")
