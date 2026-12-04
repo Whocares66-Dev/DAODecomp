@@ -60,19 +60,23 @@ void *UsePlotActionMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void UsePlotActionMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void UsePlotActionMessage::vf1C(int,int)
-{}
+void UsePlotActionMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void UsePlotActionMessage::vf24(int,int)
-{}
+void UsePlotActionMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void UsePlotActionMessage::vf20(int,int,int,int)
-{}
+void UsePlotActionMessage::vf20(int, int, int, int)
+{
+}
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
 void UsePlotActionMessage::Read(void *stream)

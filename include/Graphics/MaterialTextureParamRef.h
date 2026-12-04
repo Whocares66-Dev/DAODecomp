@@ -14,7 +14,10 @@ class MaterialTextureParamRef : public MaterialTextureParam
         valueReference = 0;
     }
     virtual void GetMemoryFootprint(int *own, int *children);
-    virtual int GetType() { return 8; }
+    virtual int GetType()
+    {
+        return 8;
+    }
     virtual void *GetValueReference();
     static void *Create(void *name, void *samplerName, unsigned short stage);
     void *valueReference; // +0x48: the value SetValue is given (a render target's texture handle)

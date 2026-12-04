@@ -12,8 +12,6 @@
 
 template __declspec(noinline) unsigned int std::vector<GraphicsStructures::AgeMapKey>::size() const;
 
-
-
 namespace GraphicsStructures
 {
 bool __stdcall ReadAgeMapElement(Gff4::StructReader *volatile reader, AgeMapKey *element);

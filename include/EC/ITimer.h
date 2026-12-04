@@ -5,7 +5,7 @@ namespace EC
 class ITimer
 {
   public:
-    virtual inline ~ITimer();                    // slot 0, 0x004CB260
+    virtual inline ~ITimer();             // slot 0, 0x004CB260
     virtual double Update(float param_1); // slot 1, 0x004CB160
     virtual float GetDeltaSeconds();      // new slot 2, matched, 0x004CB230
     virtual int GetDeltaMilliseconds();   // new slot 3, matched, 0x004CB240

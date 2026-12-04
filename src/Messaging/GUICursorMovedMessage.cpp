@@ -59,20 +59,25 @@ void *GUICursorMovedMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GUICursorMovedMessage::Read(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GUICursorMovedMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GUICursorMovedMessage::vf1C(int,int)
-{}
+void GUICursorMovedMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GUICursorMovedMessage::vf24(int,int)
-{}
+void GUICursorMovedMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void GUICursorMovedMessage::vf20(int,int,int,int)
-{}
+void GUICursorMovedMessage::vf20(int, int, int, int)
+{
+}

@@ -20,10 +20,10 @@ class EclipseUmbraCommander : public Umbra::Commander
     void DrawVisibleOnDirectDriver();   // 0x0045BEE0
     void FlushQueries();                // 0x0045C7C0
 
-    EclipseUmbraScene *owner;            // +0x08
-    unsigned char flag;                  // +0x0C
+    EclipseUmbraScene *owner;                           // +0x08
+    unsigned char flag;                                 // +0x0C
     ECBase::ECDynArray<Graphics::IRenderableNode *> v1; // +0x10
-    ECBase::ECDynArray<unsigned int> v2; // +0x20
+    ECBase::ECDynArray<unsigned int> v2;                // +0x20
     ECBase::ECDynArray<Graphics::IRenderableNode *> v3; // +0x30
 };
 typedef char EclipseUmbraCommander_off_owner[offsetof(EclipseUmbraCommander, owner) == 0x08 ? 1 : -1];

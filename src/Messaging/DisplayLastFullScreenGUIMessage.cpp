@@ -59,20 +59,25 @@ void *DisplayLastFullScreenGUIMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void DisplayLastFullScreenGUIMessage::Read(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void DisplayLastFullScreenGUIMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void DisplayLastFullScreenGUIMessage::vf1C(int,int)
-{}
+void DisplayLastFullScreenGUIMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void DisplayLastFullScreenGUIMessage::vf24(int,int)
-{}
+void DisplayLastFullScreenGUIMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void DisplayLastFullScreenGUIMessage::vf20(int,int,int,int)
-{}
+void DisplayLastFullScreenGUIMessage::vf20(int, int, int, int)
+{
+}

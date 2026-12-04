@@ -13,7 +13,9 @@ class ChunkViewer;
 class ILayoutPolicy
 {
   public:
-    virtual ~ILayoutPolicy() {} // slot 0, 0x005CB830
+    virtual ~ILayoutPolicy()
+    {
+    } // slot 0, 0x005CB830
     __forceinline ILayoutPolicy(int kind = 0) : unk4(kind)
     {
     }

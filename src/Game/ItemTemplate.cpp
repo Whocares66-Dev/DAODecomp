@@ -23,8 +23,8 @@ static inline void AssignLocString(LocString &d, const LocString &s)
 
 // From src/Game/0x007532E0_ItemTemplate_ReadDisplay.cpp
 // FUNCTION: 0x007532E0
-void __cdecl ItemTemplate::ReadDisplay(const CResRef &resourceName, ECString *name, ECString *icon, ECString *description,
-                                       int *abilityId)
+void __cdecl ItemTemplate::ReadDisplay(const CResRef &resourceName, ECString *name, ECString *icon,
+                                       ECString *description, int *abilityId)
 {
     ECString *p3 = icon;
     ECString *p4 = description;

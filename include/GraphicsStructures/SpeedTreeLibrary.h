@@ -45,8 +45,8 @@ class SpeedTreeLibrary
     bool IsAcceptingTrees() const;                                 // 0x0052BF90
     SpeedTreeModel *FindModelByName(const ECBase::ECString &name); // 0x00532E60
     bool AddTree(ECBase::ECString &sptName, float size,
-                 float sizeVariance);                                      // 0x00536D30
-    bool FinishLoading();                                                  // 0x00537400
+                 float sizeVariance); // 0x00536D30
+    bool FinishLoading();             // 0x00537400
     // one shared mesh of a geometry kind from the given trees (0x00537150,
     // FinishLoading's four calls; the result by hidden pointer)
     Multithreading::SynchSafePointer<Mesh> BuildSharedMesh(unsigned int kind, unsigned int vertexCount,
@@ -73,7 +73,7 @@ class SpeedTreeLibrary
     Multithreading::SynchSafePointer<Mesh> leafCardMesh;  // +0x1E4
     Multithreading::SynchSafePointer<Mesh> leafMeshMesh;  // +0x1EC
     ECBase::ECDynArray<SpeedTreeModel *> models;          // +0x1F4
-    ECBase::ECDynArray<Math::Float4> billboardTexCoords; // +0x204
+    ECBase::ECDynArray<Math::Float4> billboardTexCoords;  // +0x204
     union {
         unsigned int flags; // +0x214
         struct

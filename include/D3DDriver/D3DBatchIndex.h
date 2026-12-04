@@ -21,14 +21,20 @@ namespace D3DDriver
 class D3DBatchIndex : public D3DDriver::D3DBatch
 {
   public:
-    virtual ~D3DBatchIndex();                                                     // override slot 0, 0x00871030
-    virtual void SetStartIndex(unsigned int index);                               // override slot 6, 0x006C5100
-    virtual int GetStartIndex();                                                  // override slot 7, 0x0042F940
-    virtual void SetVertexCount(unsigned int count);                              // override slot 8, 0x00840D30
-    virtual int GetVertexCount();                                                 // override slot 9, 0x00870880
-    virtual void SetMinVertexIndex(unsigned int index) { minVertexIndex = index; }                           // override slot 10, 0x0089AFA0
-    virtual int GetResourceContext();                                             // override slot 11, 0x004FE900
-    virtual void SetIndexStream(void *stream) { indexStream = (Graphics::IndexRenderStream *)stream; }                                    // override slot 13, 0x0089AF90
+    virtual ~D3DBatchIndex();                        // override slot 0, 0x00871030
+    virtual void SetStartIndex(unsigned int index);  // override slot 6, 0x006C5100
+    virtual int GetStartIndex();                     // override slot 7, 0x0042F940
+    virtual void SetVertexCount(unsigned int count); // override slot 8, 0x00840D30
+    virtual int GetVertexCount();                    // override slot 9, 0x00870880
+    virtual void SetMinVertexIndex(unsigned int index)
+    {
+        minVertexIndex = index;
+    }                                 // override slot 10, 0x0089AFA0
+    virtual int GetResourceContext(); // override slot 11, 0x004FE900
+    virtual void SetIndexStream(void *stream)
+    {
+        indexStream = (Graphics::IndexRenderStream *)stream;
+    }                                                                             // override slot 13, 0x0089AF90
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *tally); // override slot 14, 0x00870F20
     virtual void Draw(D3DStateCache *cache, unsigned a2, unsigned a3, unsigned a4,
                       unsigned a5); // override slot 15, 0x00870DE0 (a5: an index

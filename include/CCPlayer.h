@@ -17,8 +17,8 @@ class BlockRef;
 class CCPlayer : public SmartData::SmartObject
 {
   public:
-    virtual CCPlayer * vf14(); // new slot 5, 0x0079AF30
-    virtual ~CCPlayer(); // override slot 4, 0x0069D770
+    virtual CCPlayer *vf14(); // new slot 5, 0x0079AF30
+    virtual ~CCPlayer();      // override slot 4, 0x0069D770
     // virtual ~CCPlayer();  // override slot 2 of the table at +8, 0x0069D420
     // (not declared: secondary table) virtual ~CCPlayer();  // override slot 1 of
     // the table at +28, 0x0069D430 (not declared: secondary table) virtual

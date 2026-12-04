@@ -89,4 +89,5 @@ int Math::CollisionObject::vf08()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Math::CollisionObject::vf04(void *)
-{}
+{
+}

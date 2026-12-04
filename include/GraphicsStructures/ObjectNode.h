@@ -46,8 +46,8 @@ class Object
     enum Property
     {
     };
-    bool test(Property) const;  // imported (UMBRA.DLL)
-    void set(Property, bool);   // imported
+    bool test(Property) const;                     // imported (UMBRA.DLL)
+    void set(Property, bool);                      // imported
     void setObjectToCellMatrix(const Matrix4x4 &); // imported
     __forceinline bool test(int property) const
     {

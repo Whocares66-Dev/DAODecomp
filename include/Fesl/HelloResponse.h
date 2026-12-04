@@ -14,7 +14,7 @@ struct HelloResponse
 {
     explicit HelloResponse(TxnPacket *fields); // 0x004227E0
 
-    TxnPacket *owner; // +0x000
+    TxnPacket *owner;            // +0x000
     char theaterIp[64];          // +0x004
     char messengerIp[64];        // +0x044
     char addressRemapping[1024]; // +0x084

@@ -15,7 +15,10 @@ class MaterialArtEffectTexture : public Graphics::MaterialArtTexture
     virtual ~MaterialArtEffectTexture();                     // 0x00508C80
     virtual void GetMemoryFootprint(int *bytes, int *extra); // 0x00508CF0
     MaterialArtEffectTexture();                              // 0x00508C10
-    virtual int GetType() { return 8; }
+    virtual int GetType()
+    {
+        return 8;
+    }
     void SetEffectSource(const ECBase::ECString *effectName, const ECBase::ECString *resourceName);
     ECBase::ECString effectName;   // +0x34
     ECBase::ECString resourceName; // +0x50

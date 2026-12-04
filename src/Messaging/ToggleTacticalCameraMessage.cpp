@@ -59,20 +59,25 @@ void *ToggleTacticalCameraMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ToggleTacticalCameraMessage::Read(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ToggleTacticalCameraMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void ToggleTacticalCameraMessage::vf1C(int,int)
-{}
+void ToggleTacticalCameraMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void ToggleTacticalCameraMessage::vf24(int,int)
-{}
+void ToggleTacticalCameraMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void ToggleTacticalCameraMessage::vf20(int,int,int,int)
-{}
+void ToggleTacticalCameraMessage::vf20(int, int, int, int)
+{
+}

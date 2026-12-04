@@ -11,13 +11,13 @@ extern "C" void jpeg_destroy_compress(void *);
 
 struct GJPEGErrorMgr
 {
-    void (*error_exit)(void *);                  // +0x00 libjpeg's jpeg_error_mgr (0x84 bytes)
-    void (*emit_message)(void *, int);           // +0x04
-    void (*output_message)(void *);              // +0x08
-    void (*format_message)(void *, char *);      // +0x0C
-    char pad10[0x74];                            // rest of jpeg_error_mgr
-    char errorMessage[200];                      // +0x84 JMSG_LENGTH_MAX
-    jmp_buf *pjmp_buf;                           // +0x14C
+    void (*error_exit)(void *);             // +0x00 libjpeg's jpeg_error_mgr (0x84 bytes)
+    void (*emit_message)(void *, int);      // +0x04
+    void (*output_message)(void *);         // +0x08
+    void (*format_message)(void *, char *); // +0x0C
+    char pad10[0x74];                       // rest of jpeg_error_mgr
+    char errorMessage[200];                 // +0x84 JMSG_LENGTH_MAX
+    jmp_buf *pjmp_buf;                      // +0x14C
     GJPEGErrorMgr()
     {
         pjmp_buf = (jmp_buf *)GALLOC_ALIGN(sizeof(jmp_buf), 32);
@@ -45,8 +45,8 @@ class GJPEGInputImpl_jpeglib : public GJPEGInput
     bool ErrorOccurred;          // +0x309
 
     GJPEGInputImpl_jpeglib(int, const UByte *pbuffer, UPInt bufSize) throw(); // 0x0090A850
-    GJPEGInputImpl_jpeglib(GFile *) throw();       // 0x0090AC20
-    GJPEGInputImpl_jpeglib(int, GFile *) throw();  // 0x0090AC90
+    GJPEGInputImpl_jpeglib(GFile *) throw();                                  // 0x0090AC20
+    GJPEGInputImpl_jpeglib(int, GFile *) throw();                             // 0x0090AC90
 
     using GNewOverrideBase::operator new;
     inline void *operator new(size_t, void *p)
@@ -121,9 +121,9 @@ class GJPEGSystem_jpeglib : public GJPEGSystem
     virtual ~GJPEGSystem_jpeglib()
     {
     }
-    virtual GJPEGInput *CreateInput(GFile *pin);                                          // 0x0090AD00
-    virtual GJPEGInput *CreateSwfJpeg2HeaderOnly(GFile *pin);                             // 0x0090AD40
-    virtual GJPEGInput *CreateSwfJpeg2HeaderOnly(const UByte *pbuffer, UPInt bufSize);    // 0x0090AB50
+    virtual GJPEGInput *CreateInput(GFile *pin);                                        // 0x0090AD00
+    virtual GJPEGInput *CreateSwfJpeg2HeaderOnly(GFile *pin);                           // 0x0090AD40
+    virtual GJPEGInput *CreateSwfJpeg2HeaderOnly(const UByte *pbuffer, UPInt bufSize);  // 0x0090AB50
     virtual GJPEGOutput *CreateOutput(GFile *pout, int width, int height, int quality); // 0x0090B040
-    virtual GJPEGOutput *CreateOutput(GFile *pout);                                       // 0x0090B090
+    virtual GJPEGOutput *CreateOutput(GFile *pout);                                     // 0x0090B090
 };

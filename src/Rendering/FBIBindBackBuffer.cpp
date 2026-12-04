@@ -35,8 +35,7 @@ Renderer::FBIBindBackBuffer::FBIBindBackBuffer(int viewportMode) : FrameBufferIn
         float fVar2 = ::Renderer::FrameBufferEffects::s_viewportScaleX;
         unsigned int iVar7 = g_mainRenderTarget->GetWidth();
         this->field_0x10->Set(::Renderer::FrameBufferEffects::s_mainWidth, ::Renderer::FrameBufferEffects::s_mainHeight,
-                                (unsigned int)((float)iVar7 * fVar2), (unsigned int)((float)iVar6 * fVar3), fVar9,
-                                fVar8);
+                              (unsigned int)((float)iVar7 * fVar2), (unsigned int)((float)iVar6 * fVar3), fVar9, fVar8);
     }
     this->enabled = 1;
 }
@@ -59,8 +58,7 @@ void Renderer::FBIBindBackBuffer::Execute()
         float fVar2 = FrameBufferEffects::s_viewportScaleX;
         unsigned int iVar5 = g_mainRenderTarget->GetWidth();
         this->field_0x10->Set(FrameBufferEffects::s_mainWidth, FrameBufferEffects::s_mainHeight,
-                                (unsigned int)((float)iVar5 * fVar2), (unsigned int)((float)iVar4 * fVar3), fVar8,
-                                fVar7);
+                              (unsigned int)((float)iVar5 * fVar2), (unsigned int)((float)iVar4 * fVar3), fVar8, fVar7);
     }
     if (this->field_0x10 != 0)
     {
@@ -81,8 +79,9 @@ void Renderer::FBIBindBackBuffer::Refresh()
         unsigned int w = g_mainRenderTarget->GetWidth();
         int mh = FrameBufferEffects::s_mainHeight;
         int mw = FrameBufferEffects::s_mainWidth;
-        field_0x10->Set(mw, mh, (unsigned int)((float)w * sx), (unsigned int)((float)h * sy), static_cast<D3DDriver::D3DViewport *>(field_0x10)->GetY(),
-                          static_cast<D3DDriver::D3DViewport *>(field_0x10)->GetMax());
+        field_0x10->Set(mw, mh, (unsigned int)((float)w * sx), (unsigned int)((float)h * sy),
+                        static_cast<D3DDriver::D3DViewport *>(field_0x10)->GetY(),
+                        static_cast<D3DDriver::D3DViewport *>(field_0x10)->GetMax());
     }
 }
 

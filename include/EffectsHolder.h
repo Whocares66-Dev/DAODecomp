@@ -9,7 +9,9 @@ class EffectMatcherVector;
 class EffectsHolder
 {
   public:
-    virtual ~EffectsHolder() {}
+    virtual ~EffectsHolder()
+    {
+    }
     virtual EffectList *vf04();
     virtual EffectList *GetEffectList();
     virtual unsigned int GetDefaultEffectFlags();

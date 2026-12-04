@@ -102,11 +102,8 @@ void Fesl::TitleParametersImpl::Dump(const char *name)
     log->Write("\n");
     Debug *associationLog = DAT_00C1D9E8;
     associationLog->Write("  AssociationManagerParameters:\n");
-    associationLog->Printf(
-        0, "\tRECENT_PLAYERS_LIST:\n\t\tPresence: %s\n",
-        associationManagerParameters.HasRecentPlayersPresence()
-            ? "YES"
-            : "NO");
+    associationLog->Printf(0, "\tRECENT_PLAYERS_LIST:\n\t\tPresence: %s\n",
+                           associationManagerParameters.HasRecentPlayersPresence() ? "YES" : "NO");
     log->Write("\n");
     clubManagerParameters.Dump();
     log->Write("\n");

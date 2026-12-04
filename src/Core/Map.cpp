@@ -134,8 +134,9 @@ template <> void Map<unsigned int, void *>::DeleteValues()
 }
 
 // FUNCTION: 0x007BBC70 std::_Tree<std::_Tmap_traits<unsigned int,RefHandle>>::erase
-template __declspec(noinline) HandleMap::Tree::_Mybase::iterator HandleMap::Tree::_Mybase::erase(
-    HandleMap::Tree::iterator, HandleMap::Tree::iterator);
+template
+    __declspec(noinline) HandleMap::Tree::_Mybase::iterator HandleMap::Tree::_Mybase::erase(HandleMap::Tree::iterator,
+                                                                                            HandleMap::Tree::iterator);
 
 // FUNCTION: 0x007BD760 Map<unsigned int,RefHandle>::~Map
 template void std::_Destroy<HandleMap>(HandleMap *);

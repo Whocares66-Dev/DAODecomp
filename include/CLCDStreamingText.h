@@ -23,12 +23,12 @@ class CLCDStreamingText : public CLCDCollection
     virtual void OnDraw(CLCDGfx &); // slot 25, 0x0089AC50 (library name)
     virtual void OnUpdate(DWORD);   // slot 26, 0x0089A000: stores arg - [+0x50] into +0x40
 
-    int AddText(const wchar_t *);     // 0x0089A800
-    void RemoveAllText();             // 0x0089A230
-    void SetFontPointSize(int);       // 0x00899ED0
-    void SetFontWeight(int);          // 0x00899F60
-    void SetText(const wchar_t *);    // 0x0089A700
-    void SetGapText(const wchar_t *); // 0x0089A780
+    int AddText(const wchar_t *);          // 0x0089A800
+    void RemoveAllText();                  // 0x0089A230
+    void SetFontPointSize(int);            // 0x00899ED0
+    void SetFontWeight(int);               // 0x00899F60
+    void SetText(const wchar_t *);         // 0x0089A700
+    void SetGapText(const wchar_t *);      // 0x0089A780
     void SetFontFaceName(const wchar_t *); // 0x00899E40
     void SetTextAlignment(int);            // 0x00899FE0
     void SetScrollDelay(int);              // 0x00899FF0

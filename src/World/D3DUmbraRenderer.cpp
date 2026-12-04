@@ -1,8 +1,8 @@
 #include "D3DDriver/D3DUmbraRenderer.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
-template __declspec(noinline)
-void std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::push_back(const D3DDriver::D3DUmbraRenderer::DebugLine &);
+template __declspec(noinline) void std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::push_back(
+    const D3DDriver::D3DUmbraRenderer::DebugLine &);
 template __declspec(noinline) bool std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::empty() const;
 
 template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::_Tidy();
@@ -128,8 +128,8 @@ void D3DDriver::D3DUmbraRenderer::DrawQuery(void *q)
 {
     Umbra::Commander::OcclusionQuery *query = (Umbra::Commander::OcclusionQuery *)q;
     D3DDeviceStateCache *sc = &this->driver->stateCache;
-    sc->DrawIndexedPrimitiveUP(4, 0, query->getVertexCount(), query->getTriangleCount(), (void *)query->getTriangles(), 0x66,
-                               (void *)query->getVertices(), 0xc);
+    sc->DrawIndexedPrimitiveUP(4, 0, query->getVertexCount(), query->getTriangleCount(), (void *)query->getTriangles(),
+                               0x66, (void *)query->getVertices(), 0xc);
 }
 
 // From src/World/0x00877C30_D3DDriver_D3DUmbraRenderer_ReleaseResources.cpp

@@ -9,7 +9,9 @@ namespace Graphics
 class IAnimatableNode
 {
   public:
-    virtual ~IAnimatableNode() {}
+    virtual ~IAnimatableNode()
+    {
+    }
     virtual int *GetModelSpaceMatrix() = 0;
     virtual void GetWorldTranslation(float *) = 0;
     virtual void GetWorldRotation(float *) = 0;

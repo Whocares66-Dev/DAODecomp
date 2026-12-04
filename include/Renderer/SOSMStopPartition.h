@@ -8,6 +8,9 @@ class SOSMStopPartition : public ISubmissionOperation
   public:
     SOSMStopPartition();
     virtual void Execute(void *objects);
-    virtual int Get() { return 8; }
+    virtual int Get()
+    {
+        return 8;
+    }
 };
 } // namespace Renderer

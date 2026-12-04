@@ -60,7 +60,7 @@ template <> MaterialParam *TemplateShaderParam<Math::Matrix4x4f>::Create(const v
 }
 
 // the exe folds this trivial body with bytes b001c21000cc (0x00510020)
-bool Graphics::MaterialParamVector4ArrayRef::Apply(void *,void *,void *,void *)
+bool Graphics::MaterialParamVector4ArrayRef::Apply(void *, void *, void *, void *)
 {
     return 1;
 }

@@ -12,7 +12,7 @@ class GameModeFixed : public GameMode
     virtual void Enter();        // override slot 6, 0x0076D1F0
     virtual void Leave(int arg); // override slot 7, 0x0076D270
     virtual bool IsBaseMode();   // override slot 10, 0x004137C0
-    virtual bool RunsWorld() // override slot 18, Stub::ReturnFalse 0x005C5E80
+    virtual bool RunsWorld()     // override slot 18, Stub::ReturnFalse 0x005C5E80
     {
         return false;
     }

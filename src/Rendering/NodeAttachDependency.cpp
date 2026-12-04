@@ -44,10 +44,8 @@ bool GraphicsStructures::Dependency::IsObjectAttachment()
 
 void GraphicsStructures::Dependency::OnAttached()
 {
-
 }
 
 void GraphicsStructures::Dependency::OnDetached()
 {
-
 }

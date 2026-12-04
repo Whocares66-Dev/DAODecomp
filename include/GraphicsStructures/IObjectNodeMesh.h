@@ -7,7 +7,9 @@ class VertexElement;
 class IObjectNodeMesh
 {
   public:
-    virtual ~IObjectNodeMesh() {}
+    virtual ~IObjectNodeMesh()
+    {
+    }
     virtual void *LockVertexBuffer(void **, unsigned int *) = 0;
     virtual void *LockIndexBuffer(unsigned int *, unsigned int *) = 0;
     virtual void UnlockVertexBuffer() = 0;

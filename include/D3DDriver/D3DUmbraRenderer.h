@@ -122,8 +122,8 @@ class D3DUmbraRenderer : public Renderer::IUmbraRenderer
     void ReleaseResources(int a1);
     void RecreateQueries(int unused);
 
-    IDirect3DDevice9 *device;                            // +0x04
-    IDirect3DVertexDeclaration9 *vertexDeclaration;      // +0x08
+    IDirect3DDevice9 *device;                       // +0x04
+    IDirect3DVertexDeclaration9 *vertexDeclaration; // +0x08
     // The query map's hash parameters: the key is its own hash, ordered as a signed int.
     struct QueryHashCompare
     {
@@ -142,10 +142,9 @@ class D3DUmbraRenderer : public Renderer::IUmbraRenderer
         }
     };
     typedef ECBase::ECHashMap<int, IDirect3DQuery9 *, QueryHashCompare> QueryMap;
-    QueryMap queries;                                    // +0x0c
-    ECBase::ECDynArray<DebugLine> debugLines;             // +0x3c
-    D3DGraphicsDriver *driver;                           // +0x4c
-    DWORD savedRenderStates[8];                          // +0x50
+    QueryMap queries;                         // +0x0c
+    ECBase::ECDynArray<DebugLine> debugLines; // +0x3c
+    D3DGraphicsDriver *driver;                // +0x4c
+    DWORD savedRenderStates[8];               // +0x50
 };
 } // namespace D3DDriver
-

@@ -317,4 +317,5 @@ void Renderer::IGenericMeshFrustumCuller::FilterObjects(std::vector<unsigned int
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Renderer::IGenericMeshFrustumCuller::vf04()
-{}
+{
+}

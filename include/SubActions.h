@@ -8,5 +8,5 @@
 namespace SubActions
 {
 unsigned char WithinBand(const Math::Vector4f *a, const Math::Vector4f *b, float p3,
-                float p4); // 0x007A3090
+                         float p4); // 0x007A3090
 }

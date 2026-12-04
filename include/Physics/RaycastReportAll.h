@@ -27,8 +27,8 @@ class RaycastReportAll : public NxUserRaycastReport
     virtual bool onHit(const NxRaycastHit &hits); // slot 0, 0x00828400
     RaycastReportAll(void *hits, float distance, unsigned include, unsigned exclude, const NxRay *segmentRay,
                      bool edgeAngle); // 0x00822070
-    float AngleToSphereEdgeDegrees(const Math::Vector4f *start, const Math::Vector4f *end,
-                                   const Math::Vector4f *point, float distance); // 0x008220D0
+    float AngleToSphereEdgeDegrees(const Math::Vector4f *start, const Math::Vector4f *end, const Math::Vector4f *point,
+                                   float distance); // 0x008220D0
 
     std::vector<Math::CollisionOutputParameter> *results; // +0x4
     unsigned includeMask;                                 // +0x8

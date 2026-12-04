@@ -27,7 +27,8 @@
 #include "Math/VectorUA4f.h"
 
 // The forest destructor inlines the array destructor and calls vector::_Tidy.
-template __declspec(noinline) __declspec(nothrow) void std::vector<GraphicsStructures::SpeedTreeForest::ModelGroup *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<
+    GraphicsStructures::SpeedTreeForest::ModelGroup *>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::~ECDynArray()
 {
 }
@@ -59,7 +60,6 @@ template <class T> __forceinline T *GetData(ECBase::ECDynArray<T> &a)
 }
 } // namespace
 
-
 extern Math::Vector4f g_speedTreeCameraPosition;
 extern Renderer::ICameraInternal *g_speedTreeCamera;
 extern unsigned char g_captureMovie;
@@ -67,34 +67,11 @@ extern bool g_inUmbraDepthPass;
 extern unsigned char g_depthPassColorWrite;
 extern bool g_shadowPartitionActive;
 
-
 namespace GraphicsStructures
 {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #undef SPEEDTREE_LOD_MIN
 #undef SPEEDTREE_LOD_MAX
-
-
-
-
-
 
 } // namespace GraphicsStructures
 
@@ -132,7 +109,6 @@ GraphicsStructures::SpeedTreeForest::SpeedTreeForest(const ECBase::ECString &n, 
     culler = static_cast<Renderer::ICuller *>(Renderer::ICuller::Create(0));
 }
 
-
 namespace SpeedTree
 {
 extern Math::VectorUA4f CameraAngles; // 0x00C31708
@@ -145,8 +121,4 @@ static __forceinline void *ParameterName(const ECBase::ECString &name)
     return const_cast<ECBase::ECString *>(&name);
 }
 
-
 } // namespace GraphicsStructures
-
-
-

@@ -37,7 +37,7 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
     virtual int GetKind()
     {
         return 8;
-    }                                                                 // secondary table thunk 0x005B2490
+    } // secondary table thunk 0x005B2490
     virtual Graphics::IBaseObject *GetOwnerObject();                  // 0x00541610
     virtual bool SetTextureParameter(void *name, void *texture);      // 0x005B2260
     virtual bool RemoveTextureParameter(unsigned int name);           // 0x005B0CB0

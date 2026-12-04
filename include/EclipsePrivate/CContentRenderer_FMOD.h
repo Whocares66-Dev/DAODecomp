@@ -49,8 +49,8 @@ class CContentRenderer_FMOD : public EclipsePrivate::CContentRenderer
                                       void *out);                          // override slot 16, 0x005C4260
     virtual bool GetReverbPresetNames(std::vector<ECBase::ECString> *out); // override slot 17, 0x005C45C0
     virtual bool GetCPUUsage(float *dsp, float *stream, float *update,
-                             float *total); // override slot 18, 0x005BE740
-    virtual int GetMemoryStats(int *current, int *maximum);        // override slot 19, 0x005BE780
+                             float *total);                 // override slot 18, 0x005BE740
+    virtual int GetMemoryStats(int *current, int *maximum); // override slot 19, 0x005BE780
     virtual bool GetWaveBankDebugText(ECBase::ECString *outText,
                                       bool streamsOnly);                  // override slot 20, 0x005C0310
     virtual bool GetReverbDebugText(void *out);                           // override slot 21, 0x005C17A0

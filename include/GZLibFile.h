@@ -15,8 +15,8 @@ class GZLibFileImpl : public GNewOverrideBase
         ZLib_BacktrackSize = 1024
     };
 
-    GPtr<GFile> pIn;      // +0x00
-    ZStream Stream;       // +0x04
+    GPtr<GFile> pIn;       // +0x00
+    ZStream Stream;        // +0x04
     SInt InitialStreamPos; // +0x3C position of the input stream where inflating started
     SInt LogicalStreamPos; // +0x40 stream position of the uncompressed data
     bool AtEofFlag;        // +0x44

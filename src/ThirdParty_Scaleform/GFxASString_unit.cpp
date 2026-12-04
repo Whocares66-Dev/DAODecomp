@@ -251,8 +251,8 @@ GASStringManager::~GASStringManager()
     }
     if (leakCount && pLog)
     {
-        pLog->LogScriptError("ActionScript Memory leaks in movie '%s', including %d string nodes\n",
-                             FileName.ToCStr(), leakCount);
+        pLog->LogScriptError("ActionScript Memory leaks in movie '%s', including %d string nodes\n", FileName.ToCStr(),
+                             leakCount);
         pLog->LogScriptError("Leaked string content: %s\n", leaked.ToCStr());
     }
 }

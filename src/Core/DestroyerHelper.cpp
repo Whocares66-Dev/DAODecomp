@@ -2,7 +2,8 @@
 #include "AbilityInstance.h"
 #include <list>
 
-template __declspec(noinline) void std::list<Destroyer::DestroyerHelperBase *>::push_back(Destroyer::DestroyerHelperBase *const &);
+template __declspec(noinline) void std::list<Destroyer::DestroyerHelperBase *>::push_back(
+    Destroyer::DestroyerHelperBase *const &);
 
 // From src/Core/0x0062A100_Destroyer_DestroyerHelper_Destroy.cpp
 namespace Destroyer

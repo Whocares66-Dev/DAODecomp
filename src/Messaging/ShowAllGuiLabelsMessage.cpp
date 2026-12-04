@@ -60,19 +60,23 @@ void *ShowAllGuiLabelsMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ShowAllGuiLabelsMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void ShowAllGuiLabelsMessage::vf1C(int,int)
-{}
+void ShowAllGuiLabelsMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void ShowAllGuiLabelsMessage::vf24(int,int)
-{}
+void ShowAllGuiLabelsMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void ShowAllGuiLabelsMessage::vf20(int,int,int,int)
-{}
+void ShowAllGuiLabelsMessage::vf20(int, int, int, int)
+{
+}
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
 void ShowAllGuiLabelsMessage::Read(void *stream)

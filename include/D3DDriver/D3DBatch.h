@@ -35,7 +35,7 @@ class D3DBatch : public Graphics::Batch
     virtual void SetElementCount(unsigned count); // 0x00870850
     virtual void SetFirstVertex(unsigned v);      // 0x00870870
     virtual int GetParam();                       // 0x005097F0
-    virtual int GetPrimitiveCount() // slot 3: mov eax,[ecx+0x64], 0x0090AA60 (folded)
+    virtual int GetPrimitiveCount()               // slot 3: mov eax,[ecx+0x64], 0x0090AA60 (folded)
     {
         return primitiveCount;
     }

@@ -31,9 +31,9 @@ class DebugImpl : public Debug
                      long line); // slot 8, 0x0041DF00 (ret 0x10)
     // slot 9, ICF-folded at 0x00417250 (cmp dword ptr [ecx+4], 0; setne al; ret)
     virtual bool HasOutputCallback() const;
-    virtual bool vf28();      // slot 10, 0x0041DE50
+    virtual bool vf28();          // slot 10, 0x0041DE50
     virtual ~DebugImpl() throw(); // slot 11, 0x004275E0 (scalar deleting; body
-                              // 0x00422C90)
+                                  // 0x00422C90)
 
     void FUN_0041DDF0(unsigned size); // 0x0041DDF0
     static void operator delete(void *p);

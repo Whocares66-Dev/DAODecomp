@@ -61,4 +61,5 @@ void *GUI::ShowJournalGUIMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GUI::ShowJournalGUIMessage::Read(void *)
-{}
+{
+}

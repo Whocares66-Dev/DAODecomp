@@ -50,7 +50,7 @@ class GFxShapeCharacterDef : public GFxShapeBaseCharacterDef
                                const GFxRenderConfig &config); // calls 0x0094A830(value, arg, 100.0f), ret 8
     virtual void vf11_00948CD0(GRectF *out) const;             // tail jump 0x009482B0
     virtual void vf12_0094C4A0(int value,
-                               Float amount); // calls 0x0094A7D0, ret 8
+                               Float amount);                            // calls 0x0094A7D0, ret 8
     virtual UInt32 vf13_00948CE0() const;                                // tail jump 0x00947E20 (the geometry hash)
     virtual bool vf14_00948CF0(const GFxShapeCharacterDef *other) const; // 0x00947F50(other's slot 15 result), ret 4
     virtual GFxShapeWithStyles *vf15_00818630();                         // Stub::GetAddress_0x10

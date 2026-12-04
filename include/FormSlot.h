@@ -6,10 +6,10 @@
 class FormSlot
 {
   public:
-    int abilityId;                    // +0x0
-    ECBase::ECString rimName;         // +0x4 the slot's rim file
-    ECBase::ECString templateName;    // +0x20 the creature template that summons it (empty for the forms)
-    bool loaded;                      // +0x3C
+    int abilityId;                 // +0x0
+    ECBase::ECString rimName;      // +0x4 the slot's rim file
+    ECBase::ECString templateName; // +0x20 the creature template that summons it (empty for the forms)
+    bool loaded;                   // +0x3C
 };
 typedef char FormSlot_off_rimName[offsetof(FormSlot, rimName) == 0x4 ? 1 : -1];
 typedef char FormSlot_off_templateName[offsetof(FormSlot, templateName) == 0x20 ? 1 : -1];

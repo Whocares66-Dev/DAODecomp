@@ -62,20 +62,25 @@ void *ShowPartyPickerMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ShowPartyPickerMessage::Read(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ShowPartyPickerMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void ShowPartyPickerMessage::vf1C(int,int)
-{}
+void ShowPartyPickerMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void ShowPartyPickerMessage::vf24(int,int)
-{}
+void ShowPartyPickerMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void ShowPartyPickerMessage::vf20(int,int,int,int)
-{}
+void ShowPartyPickerMessage::vf20(int, int, int, int)
+{
+}

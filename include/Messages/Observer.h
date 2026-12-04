@@ -15,9 +15,9 @@ class Observer
     virtual void OnNotify(void *message) = 0;
     virtual void OnNotifierDestroyed(void *attribute);
     virtual ~Observer();
-    void StopObserving(Observable *observable); // 0x004E96B0
+    void StopObserving(Observable *observable);       // 0x004E96B0
     void ObservableDestroyed(Observable *observable); // 0x004E96E0
-    void Observe(Observable *observable); // 0x004E9730
+    void Observe(Observable *observable);             // 0x004E9730
     void StopObservingAll();
 
   private:

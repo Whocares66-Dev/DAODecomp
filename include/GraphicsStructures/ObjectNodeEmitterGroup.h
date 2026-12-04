@@ -23,11 +23,14 @@ class ObjectNodeEmitterGroup : public ObjectNode, public Graphics::IRenderableNo
 {
   public:
     ObjectNodeEmitterGroup(Object *owner,
-                           ObjectNodeBlueprint *blueprint);  // 0x0053D7F0
-    virtual ~ObjectNodeEmitterGroup();                       // 0x0053D9B0
-    virtual void *GetName();                                 // 0x005B0F00
-    virtual Graphics::IRenderableNode *vf2C();               // folded get this plus 0x180 or null
-    virtual int GetKind() { return 22; }                                   // folded return twenty two
+                           ObjectNodeBlueprint *blueprint); // 0x0053D7F0
+    virtual ~ObjectNodeEmitterGroup();                      // 0x0053D9B0
+    virtual void *GetName();                                // 0x005B0F00
+    virtual Graphics::IRenderableNode *vf2C();              // folded get this plus 0x180 or null
+    virtual int GetKind()
+    {
+        return 22;
+    }                                                        // folded return twenty two
     virtual void CollectResourceFootprint(void *);           // folded no-op (ret 4)
     virtual bool vf84(void *);                               // 33, folded return false 4
     virtual bool vf88(void *);                               // 34, folded return false 4

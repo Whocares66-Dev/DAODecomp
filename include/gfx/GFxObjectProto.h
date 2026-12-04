@@ -165,7 +165,7 @@ class GASObjectProto : public GASPrototype<GASObject>
     GASObjectProto(GASStringContext *psc, GASObject *pprototype);                                    // 0x0099DD80
     GASObjectProto(GASStringContext *psc, const GASFunctionRef &constructor);                        // 0x0099DDC0
 
-    static void GlobalCtor(const GASFnCall &fn); // 0x0099CDA0
+    static void GlobalCtor(const GASFnCall &fn);           // 0x0099CDA0
     static void AddProperty(const GASFnCall &fn);          // 0x0099AEB0
     static void HasOwnProperty(const GASFnCall &fn);       // 0x0099B010
     static void IsPropertyEnumerable(const GASFnCall &fn); // 0x0099B210

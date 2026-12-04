@@ -17,10 +17,9 @@ class CombatAnimTable
               void *thirdColumns); // 0x00A3B240
     int GetColumnBitWidth(unsigned int columnId,
                           C2DASource *gdaTable); // 0x00A3A260
-    void ComputeColumnWidths(ECBase::ECDynArray<int> *columnIds, ECBase::ECDynArray<int> *outWidths,
-                             int *totalBits, C2DASource *gdaTable); // 0x00A3AE10
-    bool ReadRowColumns(unsigned int row, ECBase::ECDynArray<int> *columnIds,
-                        ECBase::ECDynArray<int> *outValues,
+    void ComputeColumnWidths(ECBase::ECDynArray<int> *columnIds, ECBase::ECDynArray<int> *outWidths, int *totalBits,
+                             C2DASource *gdaTable); // 0x00A3AE10
+    bool ReadRowColumns(unsigned int row, ECBase::ECDynArray<int> *columnIds, ECBase::ECDynArray<int> *outValues,
                         C2DASource *gdaTable); // 0x00A3AEF0
     unsigned int PackBitList(ECBase::ECDynArray<int> *values, ECBase::ECDynArray<int> *widths,
                              int totalBits); // 0x00A3A3B0
@@ -46,9 +45,9 @@ class CombatAnimTable
     ECBase::ECDynArray<int> firstWidths;                    // +0x14
     ECBase::ECDynArray<int> thirdWidths;                    // +0x24
     ECBase::ECDynArray<int> secondWidths;                   // +0x34
-    int thirdBits;                                                   // +0x44
-    int firstBits;                                                   // +0x48
-    int secondBits;                                                  // +0x4C
+    int thirdBits;                                          // +0x44
+    int firstBits;                                          // +0x48
+    int secondBits;                                         // +0x4C
 };
 
 typedef char CombatAnimTable_size_0x50[sizeof(CombatAnimTable) == 0x50 ? 1 : -1];

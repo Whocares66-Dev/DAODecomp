@@ -12,7 +12,7 @@ class LodManager : public ILodRecycler
   public:
     struct DistanceEntry
     {
-        DistanceEntry(); // 0x00616F90: first ~0, second 0
+        DistanceEntry();                                // 0x00616F90: first ~0, second 0
         DistanceEntry(unsigned int id, float distance); // 0x00616FA0
 
         unsigned int first;

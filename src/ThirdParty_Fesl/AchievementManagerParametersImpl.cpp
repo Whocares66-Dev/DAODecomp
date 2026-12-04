@@ -3,7 +3,6 @@
 #include "Fesl/AchievementManagerParametersImpl.h"
 #include "Fesl/DebugImpl.h"
 
-
 namespace Fesl
 {
 // FUNCTION: 0x0041ECB0

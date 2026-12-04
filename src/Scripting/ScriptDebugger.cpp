@@ -1510,7 +1510,7 @@ int ScriptDebugger::Poll()
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-void * ScriptDebugger::ReturnZero()
+void *ScriptDebugger::ReturnZero()
 {
     return 0;
 }

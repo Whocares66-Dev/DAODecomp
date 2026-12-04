@@ -59,16 +59,20 @@ void *GUICursorLeftButtonDownMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GUICursorLeftButtonDownMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GUICursorLeftButtonDownMessage::vf1C(int,int)
-{}
+void GUICursorLeftButtonDownMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GUICursorLeftButtonDownMessage::vf24(int,int)
-{}
+void GUICursorLeftButtonDownMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void GUICursorLeftButtonDownMessage::vf20(int,int,int,int)
-{}
+void GUICursorLeftButtonDownMessage::vf20(int, int, int, int)
+{
+}

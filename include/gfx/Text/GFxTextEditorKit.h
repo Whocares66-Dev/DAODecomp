@@ -121,7 +121,7 @@ class GFxTextCompositionString : public GRefCountBase<GFxTextCompositionString>
 
     void SetStyle(GFxTextIMEStyle::Category styleCategory);
     void HighlightText(UPInt pos, UPInt len, GFxTextIMEStyle::Category styleCategory); // 0x009997B0
-    void ClearHighlighting();                                                      // 0x00998C80
+    void ClearHighlighting();                                                          // 0x00998C80
 
     void UseStyles(const GFxTextIMEStyle &);
 

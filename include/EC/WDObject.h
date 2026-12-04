@@ -12,8 +12,8 @@ class WDObject
     virtual unsigned GetRefCount();            // slot 4, folded getter 0x007B51E0
     virtual ~WDObject();                       // slot 5, 0x004EBB00
     virtual unsigned GetId();                  // slot 6, folded getter 0x00A222A0
-    virtual WDObject *vf1C();                       /* new slot 7, not yet matched */
-    virtual int vf20();                       /* new slot 8, not yet matched */
+    virtual WDObject *vf1C();                  /* new slot 7, not yet matched */
+    virtual int vf20();                        /* new slot 8, not yet matched */
     virtual bool HasId(int id);                // new slot 9, matched, 0x004EBAB0
     virtual bool IsIdLessThan(void *other);    // new slot 10, matched, 0x004EBAD0
     virtual void GetTypeName(void *outString); // new slot 11, matched, 0x004EBA30

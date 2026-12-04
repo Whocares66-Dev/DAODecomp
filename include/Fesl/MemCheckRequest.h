@@ -12,8 +12,8 @@ struct MemCheckRequest
     explicit MemCheckRequest(TxnPacket *fields); // 0x004229A0
 
     TxnPacket *owner; // +0x000
-    char text[512];              // +0x004
-    int salt;                    // +0x204
+    char text[512];   // +0x004
+    int salt;         // +0x204
 };
 
 } // namespace Fesl

@@ -3,12 +3,12 @@
 
 // These string operations are called out of line in the executable.
 
-template __declspec(noinline) 
-std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_string(const std::wstring &);
+template __declspec(noinline) std::basic_string<wchar_t, std::char_traits<wchar_t>,
+                                                std::allocator<wchar_t> >::basic_string(const std::wstring &);
 template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::~basic_string();
-template __declspec(noinline) 
-std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
-    const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &);
+template __declspec(noinline) std::
+    basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
+        const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &);
 template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::~basic_string();
 
 #include "ECBase/ECString.h"

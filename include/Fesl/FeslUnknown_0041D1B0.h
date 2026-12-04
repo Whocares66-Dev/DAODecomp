@@ -13,8 +13,8 @@ class Serializable
   public:
     virtual ~Serializable()
     {
-    }                                   // slot 0, 0x00436EF0 (scalar deleting; body
-                                        // 0x0041D1B0)
+    } // slot 0, 0x00436EF0 (scalar deleting; body
+      // 0x0041D1B0)
     virtual int vf04(void *output) = 0; // slot 1, _purecall
     virtual int vf08(void *input) = 0;  // slot 2, _purecall
 };

@@ -16,6 +16,9 @@ class SOMaterialObjectInstanceOverride : public ISubmissionOperation
                                      const ECBase::ECString *semantic);
     virtual ~SOMaterialObjectInstanceOverride();
     virtual void ExecuteOnObject(void *object);
-    virtual int Get() { return 4; }
+    virtual int Get()
+    {
+        return 4;
+    }
 };
 } // namespace Renderer

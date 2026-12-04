@@ -21,9 +21,12 @@ class D3DTextureVolume : public Graphics::TextureVolume, private D3DTextureMixIn
     virtual void BindToStageIfValid(int stage);  // slot 2 (folded with the cube map's, 0x00874A60)
     virtual void BindToStage(int stage);         // slot 3 (folded with the cube map's, 0x00874A00)
     virtual int GetWidth();                      // slot 4, width (folded 0x004F6A90)
-    virtual int GetHeight() { return height; }                     // slot 5, height (folded 0x00875210)
-    virtual int GetDepth();                      // slot 6, depth (folded 0x00424040)
-    virtual int GetBytesPerPixel();              // slot 10, bytesPerPixel (folded 0x00875220)
+    virtual int GetHeight()
+    {
+        return height;
+    }                               // slot 5, height (folded 0x00875210)
+    virtual int GetDepth();         // slot 6, depth (folded 0x00424040)
+    virtual int GetBytesPerPixel(); // slot 10, bytesPerPixel (folded 0x00875220)
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *tally); // slot 19, 0x00876160
     virtual bool HasDeviceTexture();                                              // slot 20, 0x00875230
     virtual void Lock(int level, void *box, void *lockedBox,

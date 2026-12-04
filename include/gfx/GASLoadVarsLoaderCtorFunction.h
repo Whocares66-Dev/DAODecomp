@@ -15,7 +15,7 @@
 class GASLoadVarsLoaderCtorFunction : public GASCFunctionObject
 {
   public:
-    static GASFunctionRef Register(GASGlobalContext *gc); // 0x009BD150
+    static GASFunctionRef Register(GASGlobalContext *gc);              // 0x009BD150
     explicit GASLoadVarsLoaderCtorFunction(GASStringContext *context); // 0x009BC8C0
     virtual GASObject *CreateNewObject(GASEnvironment *penv) const;    // slot 12, 0x009BD0A0
 };

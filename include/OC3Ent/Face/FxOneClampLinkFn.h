@@ -26,7 +26,10 @@ class FxOneClampLinkFn : public FxLinkFn
     virtual unsigned int vf14();                // 0x00870300
     virtual FxString &vf18(unsigned int index); // 0x00A111F0
     virtual float vf1C(unsigned int index);     // 0x00A11050
-    virtual int vf20() { return 7; }                         // 0x008CC510
+    virtual int vf20()
+    {
+        return 7;
+    } // 0x008CC510
 
     FxString description;       // +0x24
     FxArray<Param> extraParams; // +0x30

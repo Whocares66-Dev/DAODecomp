@@ -8,8 +8,7 @@ namespace Face
 {
 // Shared by FxString and FxArchive so VC8 can analyze the out-of-line copy
 // when compiling both string operations and class-version insertion.
-template <class T>
-__forceinline void CopyFxStringBuffer(FxArrayBase<T> &destination, const FxArrayBase<T> &src)
+template <class T> __forceinline void CopyFxStringBuffer(FxArrayBase<T> &destination, const FxArrayBase<T> &src)
 {
     unsigned int n = src.length;
     T *p;

@@ -42,7 +42,7 @@ class DependencyList
                                       // ECString& key; addr-lib misnames as Animation::FindNoCase)
 
     typedef ECBase::ECHashMap<const wchar_t *, DependencyEntry> DependencyMap;
-    DependencyMap dependencies;             // +0x0
+    DependencyMap dependencies;              // +0x0
     ECBase::ECDynArray<Resources> resources; // +0x34
 
   private:

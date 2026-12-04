@@ -35,6 +35,8 @@ class IRenderable
                                             Math::Vector4f *c6, Math::Vector4f *c7) = 0;
     virtual bool GetWorldBoundingSphere(Math::Vector4f *center,
                                         float *radius) = 0; // slot 7 (Object 0x00545540)
-    virtual ~IRenderable() {}
+    virtual ~IRenderable()
+    {
+    }
 };
 } // namespace Graphics

@@ -8,7 +8,7 @@ namespace Fesl
 class Debug
 {
   public:
-    static void Init();         // 0x00427580
+    static void Init();          // 0x00427580
     static Debug *GetInstance(); // 0x0041DF60
     virtual void SetOutputCallback(int unk, void(__cdecl *callback)(int, const char *)) = 0;
     virtual void SetFlushCallback(void (*callback)()) = 0;

@@ -27,7 +27,7 @@ class NamedHashMap : public DefaultHashMap<ECBase::ECString, ECBase::ECDynArray<
   public:
     typedef DefaultHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *> Base;
     NamedHashMap(ECBase::ECDynArray<unsigned int> *defaultValue = 0); // 0x005CB3F0 (folded StringMap constructor)
-    NamedHashMap(const NamedHashMap &source); // 0x0068A5B0
-    void ClearAndDeleteValues();              // 0x00687F20
+    NamedHashMap(const NamedHashMap &source);                         // 0x0068A5B0
+    void ClearAndDeleteValues();                                      // 0x00687F20
 };
 typedef char NamedHashMap_size[sizeof(NamedHashMap) == 0x48 ? 1 : -1];

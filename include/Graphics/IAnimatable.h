@@ -34,7 +34,9 @@ namespace Graphics
 class IAnimatable
 {
   public:
-    virtual ~IAnimatable() {}                                   // slot  0
+    virtual ~IAnimatable()
+    {
+    }                                                         // slot  0
     virtual void vfunction1(void *array) = 0;                 // slot  1, 0x005494F0
     virtual Animation::AnimationTask *GetAnimationTask() = 0; // slot  2, 0x0054F660 (returns Object +0x2A4;
                                                               // UpdateAnimationNow 0x00549600 calls its Execute)

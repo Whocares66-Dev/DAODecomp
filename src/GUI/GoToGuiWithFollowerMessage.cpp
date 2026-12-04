@@ -41,4 +41,5 @@ void *GUI::GoToGuiWithFollowerMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void GUI::GoToGuiWithFollowerMessage::vf0C()
-{}
+{
+}

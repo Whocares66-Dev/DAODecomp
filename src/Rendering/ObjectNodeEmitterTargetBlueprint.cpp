@@ -17,8 +17,7 @@ unsigned GraphicsStructures::ObjectNodeEmitterTargetBlueprint::GetNodeSize()
 // From
 // src/Rendering/0x005B0AE0_GraphicsStructures_ObjectNodeEmitterTarget_ObjectNodeEmitterTarget.cpp
 // FUNCTION: 0x005B0AE0
-void *__cdecl GraphicsStructures::ObjectNodeEmitterTarget::Create(void *mem, void *owner,
-                                                                                         void *blueprint)
+void *__cdecl GraphicsStructures::ObjectNodeEmitterTarget::Create(void *mem, void *owner, void *blueprint)
 {
     return new (mem) GraphicsStructures::ObjectNodeEmitterTarget(owner, blueprint);
 }

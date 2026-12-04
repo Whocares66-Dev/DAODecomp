@@ -60,7 +60,7 @@ namespace EC
 {
 class ChunkManager;
 class ModelPlacement;
-}
+} // namespace EC
 namespace Gff4
 {
 class StructReader;
@@ -69,7 +69,7 @@ class StructReader;
 class IRoomLayout
 {
   public:
-    IRoomLayout();                                    // 0x00A29400
+    IRoomLayout(); // 0x00A29400
     // The name setter, inline: its by-value parameter is a CResRef of the
     // caller, made from the room name and passed to CopyLowered
     // (EC::ChunkManager::LoadInteriorRooms 0x005C8F90, at esp+0x18).
@@ -77,12 +77,12 @@ class IRoomLayout
     {
         name.CopyLowered(value);
     }
-    virtual ~IRoomLayout();                           // slot 0, 0x00A29290 (body 0x00A290xx)
-    virtual bool IsLoaded() = 0;                      // slot 1 (CRoom: folded return true 0x004137C0)
-    virtual void EnsureFrameBufferEffects();          // slot 2, 0x00A28550
+    virtual ~IRoomLayout();                                         // slot 0, 0x00A29290 (body 0x00A290xx)
+    virtual bool IsLoaded() = 0;                                    // slot 1 (CRoom: folded return true 0x004137C0)
+    virtual void EnsureFrameBufferEffects();                        // slot 2, 0x00A28550
     virtual bool LoadRml(const CResRef &filename, void *owner) = 0; // slot 3 (CRoom 0x005D3750)
-    virtual void *GetSceneObject(unsigned int index); // slot 4, 0x00A28880
-    virtual unsigned int GetSceneObjectCount();       // slot 5, 0x00A28B30
+    virtual void *GetSceneObject(unsigned int index);               // slot 4, 0x00A28880
+    virtual unsigned int GetSceneObjectCount();                     // slot 5, 0x00A28B30
     virtual void Load(int index, void *layout,
                       bool background) = 0; // slot 6 (CRoom 0x005D2F00)
     virtual void SetState(int state, EC::ChunkManager *chunks,
@@ -91,7 +91,7 @@ class IRoomLayout
     virtual int GetIndex() = 0;                            // slot 9 (CRoom 0x005D33D0)
     virtual int *GetModelPlacements() = 0;                 // slot 10 (CRoom 0x005D33F0)
     virtual int GetModelPlacementCount() = 0;              // slot 11 (CRoom 0x005D3400)
-    float *GetLayoutBoundsCenter(float *out); // 0x006C5280 (copies +0xF0, folded getter)
+    float *GetLayoutBoundsCenter(float *out);              // 0x006C5280 (copies +0xF0, folded getter)
     virtual void *GetName();                               // slot 12, 0x00423E70
     virtual float GetFogMaxDistance();                     // slot 13, 0x005CE2F0
     virtual float GetFogMinDistance();                     // slot 14, 0x005CE300
@@ -104,27 +104,27 @@ class IRoomLayout
     virtual bool CanSeeRoom(int roomNumber) = 0;           // slot 21 (CRoom 0x005D22E0)
     virtual void SetSeen(int state, int immediate);        // slot 22, 0x00A29220 (two arguments:
                                                            // CRoom::SetSeen 0x005D2210 overrides it)
-    virtual void UpdateDarkness(float seconds);            // slot 23, folded no-op (ret 4) 0x00455850 (CRoom 0x005D2DF0)
+    virtual void UpdateDarkness(float seconds); // slot 23, folded no-op (ret 4) 0x00455850 (CRoom 0x005D2DF0)
     virtual void Update(float seconds,
                         void *layout); // slot 24, folded no op 8 0x00738C90 (CRoom 0x005D2E60)
     virtual GraphicsStructures::SpeedTreeForest *GetCollisionTreeForest(); // slot 25, 0x005CE350
     virtual GraphicsStructures::SpeedTreeForest *GetPlainTreeForest();     // slot 26, 0x005CE360
-    virtual float GetDarknessLevel();                                      // slot 27, folded return zero float 0x0083A430
-                                                                           // (CRoom 0x005D33E0)
-    virtual void SetFadeEnabled(bool lit);                                 // slot 28, folded no-op (ret 4) (CRoom 0x005D2100)
-    virtual bool IsLoadPending();                                          // slot 29, 0x005D33C0
-    virtual void CountModelUses(void *counts);                             // slot 30, folded no-op (ret 4) (CRoom 0x005D3430)
-    virtual void Show(bool shown);                                         // slot 31, folded no-op (ret 4) 0x00455850 (CRoom
-                                   // 0x005D2360); vftable 0x00B5875C has 32 slots
+    virtual float GetDarknessLevel();          // slot 27, folded return zero float 0x0083A430
+                                               // (CRoom 0x005D33E0)
+    virtual void SetFadeEnabled(bool lit);     // slot 28, folded no-op (ret 4) (CRoom 0x005D2100)
+    virtual bool IsLoadPending();              // slot 29, 0x005D33C0
+    virtual void CountModelUses(void *counts); // slot 30, folded no-op (ret 4) (CRoom 0x005D3430)
+    virtual void Show(bool shown);             // slot 31, folded no-op (ret 4) 0x00455850 (CRoom
+                                               // 0x005D2360); vftable 0x00B5875C has 32 slots
 
-    void QueueFreeLevelMemory(int level);                                     // 0x005D2230
-    void SetBounds(const void *first, const void *second);                    // 0x00A28650
-    void ReadTreeInstances(Gff4::StructReader *reader); // 0x00A28D50
+    void QueueFreeLevelMemory(int level);                  // 0x005D2230
+    void SetBounds(const void *first, const void *second); // 0x00A28650
+    void ReadTreeInstances(Gff4::StructReader *reader);    // 0x00A28D50
     // Called with the layout in ecx (CExteriorChunk::LoadRml, LoadTileLevel; CRoom::LoadRml
     // 0x005D3750); the bodies do not read it.
     void ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlacement *placement); // 0x00A288E0
     void ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacement *record);   // 0x00A29A80
-    ECBase::ECDynArray<GraphicsStructures::Object *> *GetSceneObjectVector(); // 0x00A285C0
+    ECBase::ECDynArray<GraphicsStructures::Object *> *GetSceneObjectVector();          // 0x00A285C0
     // The room's own bit and the bits of the rooms it sees through the layout
     // (none: all bits set).
     void BuildVisibilityMasks(IAreaLayout *layout); // 0x00A28FC0

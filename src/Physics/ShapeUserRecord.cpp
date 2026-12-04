@@ -1,6 +1,5 @@
 #include "Physics/ShapeUserRecord.h"
 
-
 // From src/Physics/0x0081C750_Physics_ShapeUserRecord_ShapeUserRecord.cpp
 // FUNCTION: 0x0081C750
 Physics::ShapeUserRecord::ShapeUserRecord()

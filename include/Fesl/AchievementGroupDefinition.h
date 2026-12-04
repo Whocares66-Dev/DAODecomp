@@ -12,7 +12,7 @@ struct AchievementGroupDefinition
 {
     AchievementGroupDefinition(); // 0x00422100
 
-    char name[32];               // +0x00
+    char name[32];         // +0x00
     TagFieldReader fields; // +0x20
 };
 

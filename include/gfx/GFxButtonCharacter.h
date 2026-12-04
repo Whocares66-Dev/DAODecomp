@@ -23,7 +23,7 @@ class GFxButtonCharacter : public GFxASCharacter
 
     GFxButtonCharacter(GFxButtonCharacterDef *def, GFxMovieDefImpl *pbindingDefImpl, GFxASCharacter *parent,
                        GFxResourceId id);                    // 0x009700C0
-    ~GFxButtonCharacter(); // 0x00971A30
+    ~GFxButtonCharacter();                                   // 0x00971A30
     void SetScale9Grid(const GFxScale9Grid *gr);             // 0x0096EBF0
     void SwitchState(GFxButtonRecord::MouseState prevState); // 0x00970900
 
@@ -42,7 +42,7 @@ class GFxButtonCharacter : public GFxASCharacter
     virtual bool SetStandardMember(StandardMember member, const GASValue &value, bool opcode); // 0x00970A70
     virtual void PropagateScale9GridExists();                                                  // 0x009704E0
     virtual GFxCharacterDef *GetCharacterDef() const;
-    virtual void SetStateChangeFlags(UInt8 flags); // 0x00970C10 (GFxCharacter slot 39)
+    virtual void SetStateChangeFlags(UInt8 flags);             // 0x00970C10 (GFxCharacter slot 39)
     virtual void Restart();                                    // 0x00970540
     virtual void AdvanceFrame(bool nextFrame, Float framePos); // 0x009705A0
     virtual bool IsTabable() const;
@@ -58,8 +58,8 @@ class GFxButtonCharacter : public GFxASCharacter
     virtual bool OnButtonEvent(const GFxEventId &id);
     virtual unsigned long GetStandardMemberBitMask() const; // 0x00970410
     virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val);
-    virtual GRectF GetFocusRect() const;  // slot 51 0x00970F40
-    virtual UInt GetCursorType() const;   // slot 72 0x00970420
+    virtual GRectF GetFocusRect() const; // slot 51 0x00970F40
+    virtual UInt GetCursorType() const;  // slot 72 0x00970420
 
     // Slots 73 and 74 of vftable 0x00B4DDF4, the button's own: the bounds of one
     // button record (0x00970DE0) and the union of the records shown in a mouse

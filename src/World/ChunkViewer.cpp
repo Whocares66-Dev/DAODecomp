@@ -43,4 +43,5 @@ EC::IndoorStreamPolicy::IndoorStreamPolicy(float nearDistance, float farDistance
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void EC::ChunkViewer::Update(EC::ChunkManager *)
-{}
+{
+}

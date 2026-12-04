@@ -20,8 +20,8 @@ class SEffectsHolder : public EffectsHolder
     virtual void MarkEffectsDirty();                 /* new slot 13, not yet matched, named after
                                                         CCCreature::MarkEffectsDirty */
     virtual void SEffectsHolder_SetControllerInteractionCount(unsigned char count); // new slot 14
-    virtual int CreateVisualForEffect(void *effect);    /* new slot 15, not yet matched, named
-                                                           after CCArea::CreateVisualForEffect */
+    virtual int CreateVisualForEffect(void *effect); /* new slot 15, not yet matched, named
+                                                        after CCArea::CreateVisualForEffect */
     virtual int CreateVisual(int a0, int a1, int a2, int a3,
                              int a4);                      // new slot 16, matched, 0x00689AA0
     virtual void RemoveVfx(int handle, int immediate);     /* new slot 17, not yet matched, named
@@ -38,11 +38,14 @@ class SEffectsHolder : public EffectsHolder
                                                               after CCObject::SetFadeScale */
     virtual AnimBase *GetAnimation();                      /* new slot 24, not yet matched, named after
                                                               CCObject::GetAnimation */
-    virtual int GetModelLodLevel() { return -1; }                        /* new slot 25, not yet matched, named after
-                                                              CCObject::GetModelLodLevel */
-    virtual unsigned char IsNotDeathblowing();             /* new slot 26, not yet matched, named after
-                                                              CCObject::IsNotDeathblowing */
-    virtual unsigned char IsActive();                      /* new slot 27, matched, named after CCObject::IsActive */
+    virtual int GetModelLodLevel()
+    {
+        return -1;
+    }                                          /* new slot 25, not yet matched, named after
+                                    CCObject::GetModelLodLevel */
+    virtual unsigned char IsNotDeathblowing(); /* new slot 26, not yet matched, named after
+                                                  CCObject::IsNotDeathblowing */
+    virtual unsigned char IsActive();          /* new slot 27, matched, named after CCObject::IsActive */
     virtual void SEffectsHolder_OnSyncEffectApplied(
         CGameEffect *effect);                                      /* new slot 28, not yet matched, named after
                                                                       CCCreature::SEffectsHolder_OnSyncEffectApplied */
@@ -56,7 +59,9 @@ class SEffectsHolder : public EffectsHolder
                                                                       CCCreature::SEffectsHolder_SetAbilityUpkeepCost */
     virtual void ReadFromSave(void *a, void *b,
                               void *c); // new slot 33, matched, 0x0079F220
-    virtual ~SEffectsHolder() {}
+    virtual ~SEffectsHolder()
+    {
+    }
 
     void WriteToSave(void *saveStruct);
     SEffectsHolder();

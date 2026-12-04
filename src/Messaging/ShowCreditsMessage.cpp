@@ -22,19 +22,23 @@ void *ShowCreditsMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ShowCreditsMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void ShowCreditsMessage::vf1C(int,int)
-{}
+void ShowCreditsMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void ShowCreditsMessage::vf24(int,int)
-{}
+void ShowCreditsMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void ShowCreditsMessage::vf20(int,int,int,int)
-{}
+void ShowCreditsMessage::vf20(int, int, int, int)
+{
+}
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
 void ShowCreditsMessage::Read(void *stream)

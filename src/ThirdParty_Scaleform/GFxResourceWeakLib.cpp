@@ -3,9 +3,9 @@
 #include "GFxResourceLib/ResourceSlot.h"
 #include "gfx/GFxResource.h"
 
-template __declspec(noinline) 
-void GTL::ghash_set<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc,
-                    GTL::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> >::clear();
+template __declspec(noinline) void GTL::ghash_set<
+    GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc,
+    GTL::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> >::clear();
 
 // From src/ThirdParty_Scaleform/0x0090B250_FUN_0090B250.cpp
 // FUNCTION: 0x0090B250 std::ghash_set::find_index_core

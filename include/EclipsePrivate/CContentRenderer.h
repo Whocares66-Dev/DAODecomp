@@ -44,7 +44,7 @@ class CContentRenderer
     virtual void SetListenerPosition(const float *position); // new slot 6, matched, 0x005BDD00
     virtual void SetListenerOrientation(const float *forward,
                                         const float *up); // new slot 7, matched, 0x005BDD20
-    virtual void vf20(int a, int b); /* new slot 8: two stack arguments (ret 8), does nothing */
+    virtual void vf20(int a, int b);                      /* new slot 8: two stack arguments (ret 8), does nothing */
     virtual EclipsePrivate::CContentBank *
     CreateContentBank();           /* new slot 9, not yet matched, named after
                                       EclipsePrivate::CContentRenderer_FMOD::CreateContentBank
@@ -74,10 +74,10 @@ class CContentRenderer
                                                 EclipsePrivate::CContentRenderer_FMOD::GetReverbPresetNames
                                               */
     virtual bool GetCPUUsage(float *dsp, float *stream, float *update,
-                             float *total); /* new slot 18, not yet matched, named after
-                                               EclipsePrivate::CContentRenderer_FMOD::GetCPUUsage */
-    virtual int GetMemoryStats(int *current, int *maximum);        /* new slot 19, not yet matched, named after
-                                               EclipsePrivate::CContentRenderer_FMOD::GetMemoryStats */
+                             float *total);                 /* new slot 18, not yet matched, named after
+                                                               EclipsePrivate::CContentRenderer_FMOD::GetCPUUsage */
+    virtual int GetMemoryStats(int *current, int *maximum); /* new slot 19, not yet matched, named after
+                                        EclipsePrivate::CContentRenderer_FMOD::GetMemoryStats */
     virtual bool GetWaveBankDebugText(ECBase::ECString *outText,
                                       bool streamsOnly); // slot 20, 0x005C0310 (matched)
     virtual bool GetReverbDebugText(void *out);          /* new slot 21, not yet matched, named after

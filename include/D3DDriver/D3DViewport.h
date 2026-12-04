@@ -37,7 +37,10 @@ class D3DViewport : public Graphics::IViewport
     virtual int GetLeft();        // slot 3, folded getter at 0x00A222A0
     virtual int GetTop();         // slot 4, folded getter at 0x007B51E0
     virtual int GetWidth();       // slot 5, folded getter at 0x0053CC40
-    virtual int GetHeight() { return height; }      // slot 6, folded getter at 0x0041F050
+    virtual int GetHeight()
+    {
+        return height;
+    } // slot 6, folded getter at 0x0041F050
     virtual float GetY();
     virtual float GetMax(); // new slot 8, matched, 0x0050F1E0
     D3DViewport();

@@ -58,17 +58,8 @@ template __declspec(noinline) void std::vector<Math::Float4>::resize(size_type);
 namespace GraphicsStructures
 {
 
-
-
 static const unsigned int leafElementSize = 4 * sizeof(unsigned short);
 
-
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-
-
 } // namespace GraphicsStructures
 
 namespace GraphicsStructures
@@ -76,6 +67,10 @@ namespace GraphicsStructures
 
 } // namespace GraphicsStructures
 
+namespace GraphicsStructures
+{
+
+} // namespace GraphicsStructures
 
 namespace GraphicsStructures
 {
@@ -101,7 +96,6 @@ namespace GraphicsStructures
 namespace GraphicsStructures
 {
 } // namespace GraphicsStructures
-
 
 namespace GraphicsStructures
 {
@@ -114,7 +108,6 @@ void *SpeedTreeModel::CreateInstance()
 }
 
 } // namespace GraphicsStructures
-
 
 typedef std::map<int, int>::_Mybase IntMapTree;
 template __declspec(noinline) IntMapTree::size_type IntMapTree::count(const int &) const;
@@ -157,7 +150,6 @@ static __forceinline bool IsMapped(const Map<int, int> &kinds, int index)
 
 } // namespace GraphicsStructures
 
-
 namespace GraphicsStructures
 {
 } // namespace GraphicsStructures
@@ -173,10 +165,8 @@ namespace GraphicsStructures
 namespace GraphicsStructures
 {
 } // namespace GraphicsStructures
-
 
 extern Math::Vector4f g_treeColorLevelTint;
-
 
 namespace GraphicsStructures
 {
@@ -189,7 +179,6 @@ struct BillboardTexCoord
 } // namespace
 
 } // namespace GraphicsStructures
-
 
 namespace GraphicsStructures
 {
@@ -284,4 +273,3 @@ template <class Unit> class StackMaterialString
 namespace GraphicsStructures
 {
 } // namespace GraphicsStructures
-

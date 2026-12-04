@@ -8,7 +8,9 @@ class FacialAnimationPlayer;
 class IFaceAnimatable
 {
   public:
-    virtual ~IFaceAnimatable() {}
+    virtual ~IFaceAnimatable()
+    {
+    }
     virtual void *GetFaceFXActor() = 0;                            // slot 1 (Object 0x00543DC0)
     virtual FacialAnimationPlayer *GetFacialAnimationPlayer() = 0; // slot 2 (Object 0x0054F840: Object +0x1C0)
     virtual bool SetFacialAnimationPlayer(

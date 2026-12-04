@@ -4,7 +4,6 @@
 #include "Physics/PhysicsScene.h"
 #include <intrin.h>
 
-
 namespace Physics
 {
 

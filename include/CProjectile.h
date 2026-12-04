@@ -25,8 +25,8 @@ class ObjectNode;
 class CProjectile : public CCObject
 {
   public:
-    CProjectile();          // 0x007E8410
-    virtual ~CProjectile(); // slot 0: 0x007E8600 (scalar deleting 0x007E89D0)
+    CProjectile();             // 0x007E8410
+    virtual ~CProjectile();    // slot 0: 0x007E8600 (scalar deleting 0x007E89D0)
     virtual int AsProjectile() // CGameObject slot 8: Stub::ReturnThis 0x0079AF30
     {
         return (int)this;

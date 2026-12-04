@@ -202,4 +202,5 @@ void Graphics::MaterialLogicBlock::SetTestFlags(unsigned int flags)
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Graphics::MaterialLogicBlock::SetName(ECBase::ECString const &)
-{}
+{
+}

@@ -4,7 +4,6 @@
 #include "Fesl/TitleInfoImpl.h"
 #include <string.h>
 
-
 namespace Fesl
 {
 // FUNCTION: 0x00423D40

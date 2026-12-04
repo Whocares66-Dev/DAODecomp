@@ -60,19 +60,23 @@ void *AcceptChantersQuestMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void AcceptChantersQuestMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void AcceptChantersQuestMessage::vf1C(int,int)
-{}
+void AcceptChantersQuestMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void AcceptChantersQuestMessage::vf24(int,int)
-{}
+void AcceptChantersQuestMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void AcceptChantersQuestMessage::vf20(int,int,int,int)
-{}
+void AcceptChantersQuestMessage::vf20(int, int, int, int)
+{
+}
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
 void AcceptChantersQuestMessage::Read(void *stream)

@@ -22,8 +22,8 @@ class CCTriggerAudioReverb : public CCTrigger
     {
         return this;
     }
-    virtual void OnEnter(bool controlled);        // slot 121, 0x0079B3D0
-    virtual void OnExit(bool controlled);         // slot 122, 0x0079AB70
+    virtual void OnEnter(bool controlled); // slot 121, 0x0079B3D0
+    virtual void OnExit(bool controlled);  // slot 122, 0x0079AB70
     static void __cdecl DefineSaveStruct(void *templ,
                                          void *registry);   // 0x0079B960
     static void __cdecl RegisterSaveStruct(void *registry); // 0x0079BBF0

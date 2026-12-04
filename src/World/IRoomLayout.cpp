@@ -432,11 +432,11 @@ IRoomLayout::IRoomLayout()
                  *(volatile float *)&positionX = 0.0f, 0.0f)),
       positionZ(0.0f), rotationX(0.0f), rotationY(0.0f), rotationZ(0.0f), rotationW(0.0f),
       dynShadowDirection(NegatedXYZ(Math::Vector4f::UnitZW())), fogColor(1.0f, 1.0f, 1.0f),
-      fogMaxDistance((*(volatile unsigned char *)&dynShadowEnabled = 1, 500.0f)),
-      fogMinDistance(0.0f), fogMaxIntensity(0.1f),
-      visibilityList((reinterpret_cast<ResRef *>(&name)->ResRef::ResRef(), 0)), lightVisList(0), connectivityList(0),
-      treeForestFlags(0), layoutBoundsCenter(reinterpret_cast<const Vector3 &>(Vector3f::Zero())), collisionTreeForest(0), plainTreeForest(0),
-      treeInstances(0), bounds(), frameBufferEffects(0), loadState(3), requestedState(0), unk26C(0), rmlLoaded(0),
+      fogMaxDistance((*(volatile unsigned char *)&dynShadowEnabled = 1, 500.0f)), fogMinDistance(0.0f),
+      fogMaxIntensity(0.1f), visibilityList((reinterpret_cast<ResRef *>(&name)->ResRef::ResRef(), 0)), lightVisList(0),
+      connectivityList(0), treeForestFlags(0), layoutBoundsCenter(reinterpret_cast<const Vector3 &>(Vector3f::Zero())),
+      collisionTreeForest(0), plainTreeForest(0), treeInstances(0), bounds(), frameBufferEffects(0), loadState(3),
+      requestedState(0), unk26C(0), rmlLoaded(0),
       // Clear both visibility masks before constructing the scene object list.
       sceneObjects((memset(&masks.own, 0, sizeof masks.own), memset(&masks.vis, 0, sizeof masks.vis), 0)),
       boundsCenter(0.0f, 0.0f, 0.0f), boundsRadius(0.0f), unk2D4(0)
@@ -451,8 +451,9 @@ IRoomLayout::IRoomLayout()
 // FUNCTION: 0x00A289B0 TreeInstanceArray::~TreeInstanceArray
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void IRoomLayout::Update(float,void *)
-{}
+void IRoomLayout::Update(float, void *)
+{
+}
 
 // the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)
 float IRoomLayout::GetDarknessLevel()
@@ -462,26 +463,31 @@ float IRoomLayout::GetDarknessLevel()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void IRoomLayout::CountModelUses(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void IRoomLayout::SetFadeEnabled(bool)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void IRoomLayout::Show(bool)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void IRoomLayout::UpdateDarkness(float)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void IRoomLayout::NoOp()
-{}
+{
+}
 
 // folded in the exe with Stub::GetDword_0x0 (0x004621C0)
-TreeInstance * TreeInstanceArray::GetData()
+TreeInstance *TreeInstanceArray::GetData()
 {
     return data;
 }

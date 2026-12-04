@@ -60,7 +60,7 @@ class MoviePlayerInternal : public Graphics::IMoviePlayer
     Multithreading::Mutex mutex;                         // +0x8 (ScopedLock'ed by CreateFrameBuffers,
                                                          // OnDeviceReset, GetDuration, Play)
     BINK *binkHandle;                                    // +0x28 (binkw32 handle)
-    BinkVideo::FrameBuffers *frameBuffers;                // +0x2C: the plane set allocated by CreateFrameBuffers
+    BinkVideo::FrameBuffers *frameBuffers;               // +0x2C: the plane set allocated by CreateFrameBuffers
     float field30;                                       // +0x30
     float field34;                                       // +0x34
     float field38;                                       // +0x38

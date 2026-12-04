@@ -10,8 +10,8 @@
 class TintBlock
 {
   public:
-    TintBlock();                         // 0x00748280
-    TintBlock(const TintBlock &src);     // 0x0069EC70
+    TintBlock();                                   // 0x00748280
+    TintBlock(const TintBlock &src);               // 0x0069EC70
     TintBlock &operator=(const TintBlock &source); // 0x0069F6A0
     static void __thiscall CopyColors(void *context, TintBlock *dest,
                                       TintBlock *source); // 0x007481A0

@@ -216,4 +216,5 @@ void EquipmentItemIteratorImpl::Next()
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void EquipmentItemIteratorImpl::Previous()
-{}
+{
+}

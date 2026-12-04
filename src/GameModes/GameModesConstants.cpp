@@ -1,4 +1,5 @@
-// Constants the exe keeps in .rdata and loads from memory (defined here, away from their users, so the compiler does not fold them).
+// Constants the exe keeps in .rdata and loads from memory (defined here, away from their users, so the compiler does
+// not fold them).
 #include "GameModeFlyCam.h"
 extern const double DAT_00B1D6A0 = -90.0;
 extern const double DAT_00B02CC0 = 90.0;

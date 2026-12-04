@@ -9,11 +9,11 @@ class MemoryFootprintTally;
 class Batch : public General::Token, public Graphics::IMemoryFootprint
 {
   public:
-    virtual ~Batch();                                   // slot 0, 0x00870980
-    virtual unsigned int GetFlags();                    // slot 1, 0x10 selects queued range draws
-    virtual void SetElementCount(unsigned count);       /* new slot 2, not yet matched, named after
-                                                           D3DDriver::D3DBatch::SetElementCount */
-    virtual int GetPrimitiveCount() // slot 3: folded return zero 0x004137B0
+    virtual ~Batch();                             // slot 0, 0x00870980
+    virtual unsigned int GetFlags();              // slot 1, 0x10 selects queued range draws
+    virtual void SetElementCount(unsigned count); /* new slot 2, not yet matched, named after
+                                                     D3DDriver::D3DBatch::SetElementCount */
+    virtual int GetPrimitiveCount()               // slot 3: folded return zero 0x004137B0
     {
         return 0;
     }

@@ -160,8 +160,7 @@ template <> struct WStringMap<ECBase::ECString>::FindResult
     {
     }
 
-    __forceinline FindResult(const ImageTextLookupIterator &position, bool succeeded)
-        : it(position), found(succeeded)
+    __forceinline FindResult(const ImageTextLookupIterator &position, bool succeeded) : it(position), found(succeeded)
     {
     }
 };

@@ -5,7 +5,6 @@
 
 typedef std::vector<ECBase::PoolString> WStringVector;
 
-
 // FUNCTION: 0x0050E350 std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t>>>::_Tidy
 template __declspec(noinline) void WStringVector::_Tidy();
 

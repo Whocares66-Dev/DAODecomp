@@ -16,8 +16,8 @@ class CNetLayerBufferPool
     int SetData(unsigned short id, const void *data, unsigned int size, unsigned int aux, int locked, int unused);
     // 0x00A433E0: a 16-bit id (only its two bytes are read: bh is the page, the
     // dword is pushed on as GetSlot's byte)
-    int GetData(unsigned short id, void **outData, unsigned int *outSize, unsigned int *outAux, unsigned short *outNextId,
-                int locked);
+    int GetData(unsigned short id, void **outData, unsigned int *outSize, unsigned int *outAux,
+                unsigned short *outNextId, int locked);
     void *GetBuffer(unsigned short id, int noLock);
     unsigned int ChangeRefCount(unsigned short id, int delta, int noLock);
     ~CNetLayerBufferPool() throw();

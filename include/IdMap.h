@@ -11,7 +11,7 @@ template <class T> class IdMap
     T defaultValue;
 
     typedef std::pair<typename stdext::hash_map<unsigned int, T>::iterator, bool> Cursor;
-    Cursor Find(const unsigned int &id); // 0x00506730
+    Cursor Find(const unsigned int &id);   // 0x00506730
     bool Contains(const unsigned int &id); // 0x005CAA60: `!empty() && find != end`
     IdMap(T value = T());
     unsigned char Insert(unsigned int *key, const T &name);

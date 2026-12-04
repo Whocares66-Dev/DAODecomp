@@ -8,7 +8,10 @@ class MaterialParamRef : public Graphics::MaterialParam
   public:
     virtual bool Apply(void *vs, void *ps, void *unknown,
                        void *driver); // override slot 5, matched, 0x0050F910
-    virtual int GetType() { return 7; }            /* override slot 6, not yet matched */
+    virtual int GetType()
+    {
+        return 7;
+    } /* override slot 6, not yet matched */
     virtual void SetValue(const void *data, unsigned size,
                           void *block); // override slot 8, matched, 0x00510000
     MaterialParamRef(const void *name);

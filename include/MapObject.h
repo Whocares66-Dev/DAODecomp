@@ -23,7 +23,7 @@ class BlockRef;
 class MapObject : public CGameObject, public SmartData::SmartObject
 {
   public:
-    virtual ~MapObject();                       // override slot 0, 0x007C81F0
+    virtual ~MapObject();            // override slot 0, 0x007C81F0
     virtual MapObject *AsMapObject() // override slot 18: Stub::ReturnThis 0x0079AF30
     {
         return this;

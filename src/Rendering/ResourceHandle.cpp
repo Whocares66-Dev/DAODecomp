@@ -34,5 +34,6 @@ template Multithreading::SynchSafePointer<GraphicsStructures::Morph> &Multithrea
 template Multithreading::SynchSafePointer<Graphics::MaterialState> &Multithreading::SynchSafePointer<
     Graphics::MaterialState>::operator=(const Multithreading::SynchSafePointer<Graphics::MaterialState> &);
 // Object.cpp fills a vector of blueprint pointers (std::_Fill) with it.
-template Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &Multithreading::SynchSafePointer<
-    GraphicsStructures::ObjectBlueprint>::operator=(const Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &);
+template Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &Multithreading::
+    SynchSafePointer<GraphicsStructures::ObjectBlueprint>::operator=(
+        const Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &);

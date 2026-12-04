@@ -28,7 +28,7 @@ class EmitterSplatParameters
     EmitterFlipbook flip;               // +0x1C
     ECBase::ECString name;              // +0x28
     ECBase::ECDynArray<AgeMapKey> list; // +0x44
-    Math::PointUA4f colourMultiplier; // +0x54, (1, 1, 1, 1) copied from the (1, 1, 1, 1) static
+    Math::PointUA4f colourMultiplier;   // +0x54, (1, 1, 1, 1) copied from the (1, 1, 1, 1) static
 };
 } // namespace GraphicsStructures
 typedef char GraphicsStructures__EmitterSplatParameters_off_spawnOnContact

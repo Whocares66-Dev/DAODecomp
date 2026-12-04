@@ -50,10 +50,10 @@ class CGameObject
                                                   and CCSoundObjectPannable have Stub::ReturnThis here) */
     virtual CCSoundObjectPannable *AsSoundObjectPannable(); /* slot 17: the object as a CCSoundObjectPannable, or 0
                                              (its table has Stub::ReturnThis 0x0079AF30 here) */
-    virtual MapObject *AsMapObject();                         /* slot 18: the object as a MapObject, or 0 (MapObject's
-                                                               table has Stub::ReturnThis 0x0079AF30 here) */
-    virtual MapLocation *AsMapLocation();                         /* slot 19: the object as a MapLocation, or 0 (MapLocation's
-                                                               table has Stub::ReturnThis 0x0079AF30 here) */
+    virtual MapObject *AsMapObject();                       /* slot 18: the object as a MapObject, or 0 (MapObject's
+                                                             table has Stub::ReturnThis 0x0079AF30 here) */
+    virtual MapLocation *AsMapLocation();                   /* slot 19: the object as a MapLocation, or 0 (MapLocation's
+                                                         table has Stub::ReturnThis 0x0079AF30 here) */
     // slot 20: the object as a Store, or 0: Store's table has 0x0079AF30 (returns
     // this) here, every other game object's 0x004137B0 (returns 0) (vftables);
     // ScriptCommand::STORESETMARKDOWN 0x0065ABC0 calls it and sets

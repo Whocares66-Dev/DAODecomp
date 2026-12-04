@@ -156,7 +156,7 @@ class Object : public Graphics::IAnimatable,
     virtual Multithreading::SynchSafePointer<ObjectBlueprint> *slot43(); // slot 43, 0x00571500 (folded get address
                                                                          // 0x40, folded: lea eax,[ecx+0x40],
                                                                          // &blueprint)
-    virtual void FindMaterialInstanceFromRoot(void *argument);                        // slot 44, 0x00542660
+    virtual void FindMaterialInstanceFromRoot(void *argument);           // slot 44, 0x00542660
     virtual ECBase::ECDynArray<unsigned int> FindMaterialInstancesByName(void *name); // slot 45, 0x0054CCA0
     virtual void ShowBoundsBox(bool show,
                                Graphics::ISceneInstance *scene);     // slot 46, 0x00545830

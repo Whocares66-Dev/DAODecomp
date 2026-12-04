@@ -17,7 +17,7 @@ class MeshParticle
   public:
     static float s_twoPi; // 0x00BF9380
     void ApplyMovementSpread(const EmitterParameters *parameters, const EmitterUpdateContext *__restrict emitter,
-                             float dt) __restrict; // 0x005ACB00
+                             float dt) __restrict;         // 0x005ACB00
     void GetOrientation(float *outQuat, const float *dir); // 0x005ACA20
     void InitRoll(void *unused, const EmitterParams *params, float base, float range,
                   const Quaternion *emitterRotation); // 0x005AC9A0
@@ -36,7 +36,7 @@ class MeshParticle
         return *this;
     }
     ~MeshParticle(); // out of line and empty (folded with 0x005BDCF0): a copy is member by member
-    MeshParticle();                                                                                  // 0x005AC5A0
+    MeshParticle();  // 0x005AC5A0
     void Update(const EmitterUpdateContext *emitter, const EmitterParameters *properties, float dt); // 0x005AC5E0
     void UpdateSpinAndMovementSpread(void *emitter, void *params,
                                      float dt); // 0x005ACCE0

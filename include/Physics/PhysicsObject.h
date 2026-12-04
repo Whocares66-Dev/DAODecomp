@@ -296,29 +296,29 @@ class PhysicsObject : public Physics::IPhysicsObject
     virtual void RemoveActor(void *actor);  // new slot 6, matched, 0x00839C00
     virtual Physics::PhysicsCloth *CreateCloth(ClothDesc *desc, Physics::PhysicsCloth *arg2,
                                                void *meshData); // new slot 7, matched, 0x00839F10
-    virtual void ReleaseCloth(PhysicsCloth *cloth); // new slot 8, matched, 0x00839C20
-    virtual int HasActorsOrCloths();                    // new slot 9, matched, 0x00838FF0
-    virtual void CreateJoints();                        // new slot 10, matched, 0x00839020
-    virtual void CreateLinkedObjects();                 // new slot 11, matched, 0x00839560
-    virtual void AttachCloths();                        // new slot 12, matched, 0x00839600
-    virtual int GetColumnCount();                       // new slot 13, matched, 0x004ECF70
-    virtual void SetUnk2C(int value);                   // slot 14, a folded setter of +0x2C (Stub::SetDword_0x2c
-                                                        // 0x005552B0); name INFERRED
-    virtual void SetPosition(float *pos);               // new slot 15, matched, 0x008393B0
+    virtual void ReleaseCloth(PhysicsCloth *cloth);             // new slot 8, matched, 0x00839C20
+    virtual int HasActorsOrCloths();                            // new slot 9, matched, 0x00838FF0
+    virtual void CreateJoints();                                // new slot 10, matched, 0x00839020
+    virtual void CreateLinkedObjects();                         // new slot 11, matched, 0x00839560
+    virtual void AttachCloths();                                // new slot 12, matched, 0x00839600
+    virtual int GetColumnCount();                               // new slot 13, matched, 0x004ECF70
+    virtual void SetUnk2C(int value);     // slot 14, a folded setter of +0x2C (Stub::SetDword_0x2c
+                                          // 0x005552B0); name INFERRED
+    virtual void SetPosition(float *pos); // new slot 15, matched, 0x008393B0
     virtual void SetOrientation(Quaternion *q,
-                                Quaternion *other);                       // new slot 16, matched, 0x00839470
-    virtual void SetKinematic();                                          // new slot 17, matched, 0x008396A0
-    virtual void SetDynamic();                                            // new slot 18, matched, 0x00839740
-    virtual void AddGroupsMaskBits(unsigned int bits);                    // new slot 19, matched, 0x008397F0
-    virtual int GetGroupsMask();                                          // new slot 20, matched, 0x00839080
-    virtual unsigned int GetCombinedGroupsMask();                         // new slot 21, matched, 0x008390E0
-    virtual void SetGroupsMask(unsigned int mask);                        // new slot 22, matched, 0x008398A0
-    virtual void CreateTriggerShapes(float radius);                       // new slot 23, matched, 0x00839140
+                                Quaternion *other);                                  // new slot 16, matched, 0x00839470
+    virtual void SetKinematic();                                                     // new slot 17, matched, 0x008396A0
+    virtual void SetDynamic();                                                       // new slot 18, matched, 0x00839740
+    virtual void AddGroupsMaskBits(unsigned int bits);                               // new slot 19, matched, 0x008397F0
+    virtual int GetGroupsMask();                                                     // new slot 20, matched, 0x00839080
+    virtual unsigned int GetCombinedGroupsMask();                                    // new slot 21, matched, 0x008390E0
+    virtual void SetGroupsMask(unsigned int mask);                                   // new slot 22, matched, 0x008398A0
+    virtual void CreateTriggerShapes(float radius);                                  // new slot 23, matched, 0x00839140
     virtual unsigned int GetActorNames(ECBase::ECDynArray<ECBase::ECString> *names); // new slot 24, matched, 0x00839FC0
-    virtual void *FindActorByName(const ECBase::ECString &name);          // new slot 25, matched, 0x008392B0
-    virtual void DisableCollisionsBetweenActors();                        // new slot 26, matched, 0x00839AE0
-    virtual void SetRoomId(int roomId);                                   // new slot 27, matched, 0x00839340
-    virtual void *FindActorBySimulatableNodeName(void *arg);              // new slot 28, matched, 0x0082B950
+    virtual void *FindActorByName(const ECBase::ECString &name);                     // new slot 25, matched, 0x008392B0
+    virtual void DisableCollisionsBetweenActors();                                   // new slot 26, matched, 0x00839AE0
+    virtual void SetRoomId(int roomId);                                              // new slot 27, matched, 0x00839340
+    virtual void *FindActorBySimulatableNodeName(void *arg);                         // new slot 28, matched, 0x0082B950
     PhysicsObject(PhysicsScene *scene, void *owner);
     ShapeRef FindShapeByName(void *name);
     PhysicsObjectStorage::vector<PhysicsActor *> actors;

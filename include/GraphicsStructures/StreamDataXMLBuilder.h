@@ -18,7 +18,7 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     virtual void SetUsage(int value)
     {
         usage = value;
-    }                                    /* new slot 5, not yet matched */
+    } /* new slot 5, not yet matched */
     virtual bool HasSemantic();          // new slot 6, matched, 0x00587350
     virtual void SetDataType(int value); /* new slot 7, not yet matched */
     virtual int GetDataType();           /* new slot 8, not yet matched */
@@ -26,7 +26,7 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     virtual void SetVertexData(void *p)
     {
         vertexData = p;
-    }                                                 /* new slot 10, not yet matched */
+    } /* new slot 10, not yet matched */
     virtual void SetElementCount(int value);          /* new slot 11, not yet matched */
     virtual int GetElementCount();                    // new slot 12, matched, 0x004F6A80
     virtual void SetStride(int value);                /* new slot 13, not yet matched */
@@ -47,7 +47,7 @@ class StreamDataXMLBuilder : public GraphicsStructures::XMLBuilder, public XMLPa
     virtual void SetFrequency(int value)
     {
         frequency = value;
-    }                                             /* new slot 28, not yet matched */
+    } /* new slot 28, not yet matched */
     virtual int GetFrequency();                   // new slot 29, matched, 0x00587390
     virtual void SetInstanced();                  // new slot 30, matched, 0x00587280
     virtual bool IsInstanced();                   // new slot 31, matched, 0x005873A0

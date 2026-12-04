@@ -5,7 +5,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-
 class ServiceHubImpl;
 
 namespace Fesl

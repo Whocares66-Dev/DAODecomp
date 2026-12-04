@@ -28,6 +28,6 @@ class RoomDoorMap : public Map<RoomDoorKey, ECBase::ECDynArray<unsigned int> >
     {
     }
     explicit RoomDoorMap(ECBase::ECDynArray<unsigned int> ids); // 0x006889D0 (folded Map constructor)
-    RoomDoorMap(const RoomDoorMap &source); // 0x0068C120
+    RoomDoorMap(const RoomDoorMap &source);                     // 0x0068C120
 };
 typedef char RoomDoorMap_size[sizeof(RoomDoorMap) == 0x24 ? 1 : -1];

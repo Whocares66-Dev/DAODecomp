@@ -33,7 +33,7 @@ class IGUISystem : public SmartData::SmartObject
     virtual bool Initialize(void *arg)
     {
         return false;
-    }                   // slot 5
+    } // slot 5
     virtual bool vf18() // slot 6 (InitializeGUISounds 0x005D44F0 returns it): Stub::ReturnFalse 0x005C5E80
     {
         return false;
@@ -54,7 +54,7 @@ class IGUISystem : public SmartData::SmartObject
     } // slot 10
     virtual void SetGuiVisible(bool visible)
     {
-    }                                                        // slot 11
+    } // slot 11
     virtual int SceneIdByName(const ECBase::ECString &name); // slot 12
     // slot 13: DragonAgeGUISystem's 0x0060AEB0 reads one argument (cmp
     // [esp+4],-1), returns al, ret 4; GUISystem's is Stub::ReturnFalse_4

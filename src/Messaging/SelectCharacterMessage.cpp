@@ -60,23 +60,28 @@ void *SelectCharacterMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void SelectCharacterMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void SelectCharacterMessage::vf0C()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void SelectCharacterMessage::vf1C(int,int)
-{}
+void SelectCharacterMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void SelectCharacterMessage::vf24(int,int)
-{}
+void SelectCharacterMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void SelectCharacterMessage::vf20(int,int,int,int)
-{}
+void SelectCharacterMessage::vf20(int, int, int, int)
+{
+}
 
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
 void SelectCharacterMessage::Read(void *stream)

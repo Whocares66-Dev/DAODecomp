@@ -54,4 +54,5 @@ void *GUI::ForceInventoryRefreshMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GUI::ForceInventoryRefreshMessage::Read(void *)
-{}
+{
+}

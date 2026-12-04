@@ -105,6 +105,8 @@ class IGraphics
     virtual bool IsGameRenderingEnabled() = 0;
     virtual void BeginPillarbox() = 0;
     virtual void EndPillarbox() = 0;
-    virtual ~IGraphics() {}
+    virtual ~IGraphics()
+    {
+    }
 };
 } // namespace Eclipse

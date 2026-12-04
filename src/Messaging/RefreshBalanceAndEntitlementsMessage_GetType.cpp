@@ -11,7 +11,8 @@ void *RefreshBalanceAndEntitlementsMessage::GetType()
 {
     if ((RefreshBalanceAndEntitlementsMessage::GetType::s_guard & 1) == 0)
     {
-        RefreshBalanceAndEntitlementsMessage::GetType::s_guard = RefreshBalanceAndEntitlementsMessage::GetType::s_guard | 1;
+        RefreshBalanceAndEntitlementsMessage::GetType::s_guard =
+            RefreshBalanceAndEntitlementsMessage::GetType::s_guard | 1;
         RefreshBalanceAndEntitlementsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &RefreshBalanceAndEntitlementsMessage::s_classInfo;

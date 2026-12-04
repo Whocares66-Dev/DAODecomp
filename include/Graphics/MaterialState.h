@@ -23,19 +23,19 @@ class MaterialState : public Multithreading::SynchSafePointerList<MaterialState>
     virtual void GetMemoryFootprint(int *total, int *video); // 0x004FA100
     DeviceStatePair *FindDeviceState(int state);             // 0x004FA270
     void CreateDeviceStates(void *material);
-    bool SetMaterialObject(void *safePointer); // 0x004FA8C0
+    bool SetMaterialObject(void *safePointer);                    // 0x004FA8C0
     ECBase::ECDynArray<DeviceStatePair> &GetDeviceStates();       // folded with ConsoleString::GetColor (0x00844A80)
     ECBase::ECDynArray<MaterialSamplerState> &GetSamplerStates(); // 0x00423DF0
     unsigned int GetSerial();                                     // folded Stub::GetDword_0x4C (0x00424060)
     bool IsValid();
-    void AddDeviceStatePair(void *pair);                                              // 0x004FA480
-    ECBase::ECString *GetName();                                                      // 0x004F9390
+    void AddDeviceStatePair(void *pair); // 0x004FA480
+    ECBase::ECString *GetName();         // 0x004F9390
     // Parsers of the XML state names and values: ecx is this, though the bodies
     // never read it (ret 4).
-    int ParseDeviceStateName(const ECBase::ECString &name);             // 0x004F93B0
-    unsigned int ParseDeviceStateValue(const ECBase::ECString &value);  // 0x004F98B0
-    int ParseSamplerStateName(const ECBase::ECString &name);            // 0x004F9DE0
-    unsigned int ParseSamplerStateValue(const ECBase::ECString &value); // 0x004F9F10
+    int ParseDeviceStateName(const ECBase::ECString &name);                           // 0x004F93B0
+    unsigned int ParseDeviceStateValue(const ECBase::ECString &value);                // 0x004F98B0
+    int ParseSamplerStateName(const ECBase::ECString &name);                          // 0x004F9DE0
+    unsigned int ParseSamplerStateValue(const ECBase::ECString &value);               // 0x004F9F10
     void AddDeviceState(const ECBase::ECString &name, const ECBase::ECString &value); // 0x004FA430
     void AddSamplerState(int stage, const ECBase::ECString &name, const ECBase::ECString &value,
                          const ECBase::ECString &texture);  // 0x004FB8B0

@@ -6,7 +6,9 @@ namespace Math
 class CollisionObject
 {
   public:
-    virtual ~CollisionObject() {}
+    virtual ~CollisionObject()
+    {
+    }
     virtual void vf04(void *arg);
     virtual int vf08();
     virtual bool vf0C(void *a, void *b, void *c) = 0;

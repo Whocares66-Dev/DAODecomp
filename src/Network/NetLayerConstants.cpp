@@ -1,4 +1,5 @@
-// Constants the exe keeps in .rdata and loads from memory (defined here, away from their users, so the compiler does not fold them).
+// Constants the exe keeps in .rdata and loads from memory (defined here, away from their users, so the compiler does
+// not fold them).
 extern const int DAT_00B588B4 = -2;
 extern const int DAT_00B588C0 = 4194304;
 extern const int DAT_00B588C4 = 8388608;

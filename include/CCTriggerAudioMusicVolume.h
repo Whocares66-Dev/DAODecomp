@@ -15,8 +15,8 @@ class CCTriggerAudioMusicVolume : public CCTrigger
                            unsigned int flags);   // slot 23, 0x00799AD0
     virtual int LoadFromStruct(void *saveStruct); // slot 34, 0x0079AAA0
     virtual int Load(void *gff, void *gffStruct,
-                     int mode);            // slot 112, 0x0079A480 (jmp CCTrigger::Load)
-    virtual int GetDataClass();            // slot 114, 0x0079B4A0
+                     int mode);  // slot 112, 0x0079A480 (jmp CCTrigger::Load)
+    virtual int GetDataClass();  // slot 114, 0x0079B4A0
     virtual int GetTriggerKind() // slot 115: returns 5 (folded with the other constant-returning stubs)
     {
         return 5;

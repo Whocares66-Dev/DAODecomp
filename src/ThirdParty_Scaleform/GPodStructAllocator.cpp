@@ -11,5 +11,5 @@ template GFxBatchPackage *GPodStructAllocator<GFxBatchPackage>::Allocate();
 template void GPodStructAllocator<GFxFontCacheManagerImpl::VectorGlyphShape>::FreeAll();
 
 // FUNCTION: 0x00972BA0 GPodStructAllocator<GFxFontCacheManagerImpl::VectorGlyphShape>::Allocate
-template GPodStructAllocator<GFxFontCacheManagerImpl::VectorGlyphShape>::ValueType *
-GPodStructAllocator<GFxFontCacheManagerImpl::VectorGlyphShape>::Allocate();
+template GPodStructAllocator<GFxFontCacheManagerImpl::VectorGlyphShape>::ValueType *GPodStructAllocator<
+    GFxFontCacheManagerImpl::VectorGlyphShape>::Allocate();
