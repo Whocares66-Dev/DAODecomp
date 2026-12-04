@@ -80,17 +80,6 @@ struct __declspec(align(16)) V3
     }
 };
 
-struct V4
-{
-    float x, y, z, w;
-    __forceinline void Set(float a, float b, float c)
-    {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
-
 struct __declspec(align(16)) A16
 {
     float v[4];

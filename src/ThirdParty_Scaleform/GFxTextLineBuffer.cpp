@@ -79,12 +79,6 @@ static void DrawRect(GRenderer *prenderer, const GRenderer::Matrix &mat, const G
     prenderer->SetIndexData(0, 0, GRenderer::Index_None);
 }
 #endif
-// The function below uses the older SDK shape layout (GFxShapeCharacterDef /
-// GFxConstShapeNoStyles); the exe uses GFxShapeBase and its derived classes.
-// Kept for reference, not compiled.
-#if 0
-
-#endif
 
 void GFxTextLineBuffer::SetHScrollOffset(UInt offsetArg)
 {

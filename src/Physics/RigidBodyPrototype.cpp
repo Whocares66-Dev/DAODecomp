@@ -27,19 +27,6 @@ struct Vec3T
     }
 };
 
-class Axis3
-{
-  public:
-    float x, y, z, w;
-    Axis3(float a, float b, float c) : x(a), y(b), z(c)
-    {
-    }
-    __forceinline operator const float *() const
-    {
-        return &x;
-    }
-};
-
 class __declspec(align(16)) AlignedQuaternion : public Quaternion
 {
 };

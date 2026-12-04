@@ -2,26 +2,6 @@
 #include "CResRef.h"
 // Resource-reference helper called by the executable assignment operator.
 #pragma pack(push, 1)
-struct C2
-{
-    unsigned char a, b;
-};
-struct C4
-{
-    C2 a, b;
-};
-struct C8
-{
-    C4 a, b;
-};
-struct C16
-{
-    C8 a, b;
-};
-struct C64
-{
-    C16 a, b, c, d;
-};
 struct PS
 {
     int a[17];

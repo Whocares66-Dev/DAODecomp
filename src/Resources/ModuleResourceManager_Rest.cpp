@@ -33,20 +33,6 @@ extern CTlkTable *g_tlkTable;
 
 extern const unsigned int DAT_00AF046C;
 
-static __forceinline unsigned ListCount(Gff4::ListReader &l)
-{
-    if (l.base != 0 && l.fieldBase != -1)
-    {
-        return *(unsigned *)((char *)l.base + l.fieldBase);
-    }
-    return 0;
-}
-
-static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
-{
-    s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
-}
-
 // FUNCTION: 0x005DB6E0
 ModuleResourceManager::ModuleResourceManager() : packageNames(0)
 {

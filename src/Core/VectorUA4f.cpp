@@ -1,20 +1,6 @@
 #include "Math/VectorUA4f.h"
 #include "Math/Vector4f.h"
 
-namespace
-{
-class StaticVectorUA4f : public Math::VectorUA4f
-{
-  public:
-    StaticVectorUA4f(const void *src) throw() : VectorUA4f(src)
-    {
-    }
-    ~StaticVectorUA4f() throw()
-    {
-    }
-};
-} // namespace
-
 // From src/Core/0x004D4880_Math_VectorUA4f_EqualsHomogeneous.cpp
 // FUNCTION: 0x004D4880
 int __cdecl Math::VectorUA4f::EqualsHomogeneous(void *a, void *b)

@@ -457,41 +457,11 @@ class CameraRig;
 
 extern CClientExoApp *g_clientExoApp;
 
-static __forceinline void SetCursorText(IGUISystem *gui, const ECBase::ECString &text)
-{
-    gui->SetCursor(const_cast<ECBase::ECString *>(&text));
-}
-
-static __forceinline int GetLastAxisX(const GameMode *mode)
-{
-    return mode->lastAxis.x;
-}
-
-static __forceinline int GetLastAxisY(const GameMode *mode)
-{
-    return mode->lastAxis.y;
-}
-
 // the exe calls the import thunk 0x0041E870 directly (no dllimport)
 extern "C" DWORD __stdcall GetTickCount();
 
-static __forceinline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
-{
-    return game->platform;
-}
-
-static __forceinline void SetPlatformCursor(const ECBase::ECString &name)
-{
-    GetPlatform(EclipseGame::Get())->SetCursorByName(const_cast<ECBase::ECString *>(&name));
-}
-
 // The token manager's object is cleared by name: the name is the caller's
 // temporary.
-static __forceinline void ClearTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
-}
 
 extern const unsigned char DAT_00B593FC;
 
@@ -537,21 +507,11 @@ __forceinline void *operator new(size_t, Gff4::TemplateView *storage)
     return storage;
 }
 
-static __forceinline bool HasBit(unsigned int flags, unsigned int bit)
-{
-    return ((flags >> bit) & 1) ? true : false;
-}
-
 static __forceinline float DistanceSquared(const Math::Vector4f &point, const Math::Vector4f &camera)
 {
     Math::Vector4f delta;
     delta.v = _mm_sub_ps(point.v, camera.v);
     return delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
-}
-
-static __forceinline float *ProjectablePosition(const Math::Vector4f &position)
-{
-    return const_cast<float *>(&position.x);
 }
 
 template __declspec(noinline) bool std::vector<Math::CollisionOutputParameter>::empty() const;

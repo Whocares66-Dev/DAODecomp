@@ -22,12 +22,6 @@ void operator delete(void *p) throw();
 void *__cdecl memcpy(void *dst, const void *src, size_t count);
 
 // One 12-byte record of the structs table or the fields table.
-struct CResGFFEntry
-{
-    unsigned int type;
-    int a;
-    int b;
-};
 
 __forceinline unsigned int Count(unsigned int *handle, CResGFF *self, void **bytes)
 {

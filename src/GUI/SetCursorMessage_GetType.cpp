@@ -138,9 +138,3 @@ namespace GUI
 void CopyEquipmentToPaperCreature(GraphicsStructures::Object *, GraphicsStructures::Object *, CCCreature *);
 
 }
-
-static __forceinline GraphicsStructures::Object *GetEffectObject(CCVisualEffect *effect)
-{
-    return static_cast<GraphicsStructures::Object *>(
-        static_cast<Graphics::IBaseObject *>(effect->CCObject::GetCurrentModel()));
-}

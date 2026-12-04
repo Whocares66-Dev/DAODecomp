@@ -147,12 +147,6 @@ static __forceinline void SetTlkFlagAndGet(CTlkTable *t, unsigned char flag, int
 
 extern CClientOptions *g_ClientOptions;
 
-struct VMScript
-{
-    ECBase::ECString name;
-    int pad[(0x240 - 0x1c) / 4];
-};
-
 class CCObject;
 
 void __cdecl SetFacing(CCObject *param_1, Vector3 *param_2);

@@ -59,10 +59,3 @@ void GUI::GUIFloatyLayer::OnShow()
 }
 
 // From src/GUI/0x0063E400_GUI_GUIFloatyLayer_GUIFloatyLayer.cpp
-
-static __forceinline int InitializeVisibility(unsigned char &enabled, unsigned char &hidden)
-{
-    static_cast<unsigned char volatile &>(enabled) = 1;
-    static_cast<unsigned char volatile &>(hidden) = 0;
-    return 0;
-}

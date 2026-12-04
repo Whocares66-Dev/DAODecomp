@@ -220,17 +220,6 @@ unsigned char __cdecl IsObjectOnScreen(CCObject *object, const Math::Vector4f *o
 
 int __stdcall GetCreatureProperty(float *value);
 
-static __forceinline float Clamp01(float x)
-{
-    if (x > 0.0f)
-    {
-        if (x < 1.0f)
-            return x;
-        return 1.0f;
-    }
-    return 0.0f;
-}
-
 class InventoryFlagsGuard
 {
   public:

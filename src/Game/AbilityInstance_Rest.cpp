@@ -38,8 +38,3 @@ AbilityInstance *AbilityInstance::FindInList(int abilityId, ECBase::ECDynArray<A
     }
     return 0;
 }
-
-static __forceinline void RemoveNamedAttribute(SmartData::IAttribute *attributes, const ECBase::ECString &name)
-{
-    attributes->RemoveMember(attributes->GetMemberId(const_cast<ECBase::ECString *>(&name)));
-}

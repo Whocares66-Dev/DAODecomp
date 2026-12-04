@@ -30,11 +30,6 @@ int __fastcall DefineSaveprofileAddinTokenStruct(void *context, void *, RootedFi
 int __fastcall DefineSaveprofileOfferStruct(void *context, void *, RootedFile *file);
 } // namespace Gff4
 
-static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
-{
-    t.AddField(id, Gff4::FieldType(value));
-}
-
 // From src/Resources/0x004753C0_Gff4_ReadChildString.cpp
 namespace Gff4
 {

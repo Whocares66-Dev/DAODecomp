@@ -243,16 +243,6 @@ __forceinline void *operator new(size_t size, ECBase::ECDynArray<CCObject *> *vi
     return storage;
 }
 
-static __forceinline void *MakeIterator(void *view)
-{
-    SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo *> > *result =
-        new ((ECBase::ECDynArray<GUI::HighlightInfo *> *)view)
-            SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo *> >;
-    if (result)
-        result->index = 0;
-    return result;
-}
-
 // From src/Data/0x005C5A60_SmartData_SmartObject_GetOwner.cpp
 // FUNCTION: 0x005C5A60
 void *SmartData::SmartObject::GetOwner()

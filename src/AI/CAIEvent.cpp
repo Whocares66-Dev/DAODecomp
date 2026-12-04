@@ -231,25 +231,10 @@ float __cdecl FastSqrt(float x);
 
 } // namespace Math
 
-static __forceinline float Rsqrt(float x)
-{
-    float r;
-    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
-    r = r * ((3.0 - r * r * x) * 0.5);
-    return r;
-}
-
 namespace Math
 {
 float __cdecl FastSqrtNoRefine(float x);
 
-}
-
-static __forceinline float RsqrtEstimate(float x)
-{
-    float r;
-    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
-    return r;
 }
 
 namespace Math

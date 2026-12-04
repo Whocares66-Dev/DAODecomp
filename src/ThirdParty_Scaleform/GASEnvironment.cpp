@@ -899,30 +899,6 @@ bool GASEnvironment::GetVariableRaw(const GetVarParams *pparams) const
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-class StringTokenizer
-{
-    const char *Str;
-    const char *const EndStr;
-    const char *Delimiters;
-    GASString Token;
-
-  public:
-    StringTokenizer(GASStringContext *psc, const char *str, size_t strSize, const char *delim)
-        : Str(str), EndStr(str + strSize), Delimiters(delim), Token(psc->GetBuiltin(GASBuiltin_empty_))
-    {
-    }
-    const char *SetDelimiters(const char *delim)
-    {
-        Delimiters = delim;
-        return delim;
-    }
-    bool NextToken(char *psep);
-    const GASString &GetToken() const
-    {
-        return Token;
-    }
-};
-
 namespace
 {
 struct TryData

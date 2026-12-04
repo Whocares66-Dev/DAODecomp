@@ -231,17 +231,6 @@ __declspec(align(16)) struct BoundsVec4
     float x, y, z, w;
 };
 
-struct BoundsVec4u
-{
-    float x, y, z, w;
-    __forceinline BoundsVec4u()
-    {
-    }
-    __forceinline BoundsVec4u(float a, float b, float c) : x(a), y(b), z(c)
-    {
-    }
-};
-
 // From src/Conversation/0x007E26E0_CutscenePlayer_CutscenePlayer.cpp
 
 extern float g_shadowRangeOverrideSq;

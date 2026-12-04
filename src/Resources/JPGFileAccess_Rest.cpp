@@ -12,48 +12,6 @@
 
 #pragma intrinsic(memcmp)
 
-struct ImageTextIterator
-{
-    std::map<ECBase::ECString, ECBase::ECString>::const_iterator it;
-    bool valid;
-    __forceinline ImageTextIterator() : it()
-    {
-    }
-};
-
-static __forceinline bool BeginInfo(const ECFileAccess::ImageTextInfo *info, ImageTextIterator &iter)
-{
-    if (info->map.size() != 0)
-    {
-        iter.it = info->map.begin();
-        iter.valid = true;
-        return true;
-    }
-    return false;
-}
-
-static __forceinline const ECBase::ECString &GetKey(const ECFileAccess::ImageTextInfo *info,
-                                                    const ImageTextIterator &iter)
-{
-    return iter.valid ? iter.it->first : info->name;
-}
-
-static __forceinline const ECBase::ECString &GetValue(const ECFileAccess::ImageTextInfo *info,
-                                                      const ImageTextIterator &iter)
-{
-    return iter.valid ? iter.it->second : info->defaultValue;
-}
-
-static __forceinline void NextInfo(const ECFileAccess::ImageTextInfo *info, ImageTextIterator &iter)
-{
-    if (iter.valid)
-    {
-        ++iter.it;
-        if (iter.it == info->map.end())
-            iter.valid = false;
-    }
-}
-
 extern const unsigned char DAT_00AF0460;
 
 // FUNCTION: 0x00495990
@@ -70,26 +28,6 @@ typedef ImageTextMap::Map::_Mybase ImageTextTree;
 template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
 {
     return this->value;
-}
-
-static __forceinline ImageTextMap::FindResult CopyImageTextLookup(const ImageTextMap::FindResult &other, bool &found)
-{
-    const ImageTextMap::FindResult::ImageTextLookupIterator position = other.it;
-    found = other.found;
-    return ImageTextMap::FindResult(position, found);
-}
-
-static __forceinline void UploadScreenshot(const ECBase::ECString &name, int kind)
-{
-    LockerUploadRequest request;
-    request.fileName = name;
-    request.description.Assign(L"Screenshot");
-    request.resourceType = 0xce9;
-    request.category = kind;
-    request.directory.Assign(L"");
-    request.overwrite = 1;
-    request.silent = 1;
-    EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(request);
 }
 
 ECFileAccess::JPGFileAccess::ExifTemplate ECFileAccess::JPGFileAccess::s_exifTemplate = {

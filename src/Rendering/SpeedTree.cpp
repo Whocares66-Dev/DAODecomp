@@ -49,11 +49,6 @@ unsigned short *__cdecl FloatsToHalfFloats(unsigned short *dest, const float *so
 
 }
 
-static __forceinline unsigned int CrcOf(const ECBase::ECString &s)
-{
-    return Crc32Wide(s.c_str(), (int)s.size());
-}
-
 extern ECBase::ECString g_emptyString;
 
 typedef std::basic_stringstream<char, std::char_traits<char>, std::allocator<char> > SS;
@@ -64,13 +59,6 @@ template <> __forceinline ECBase::ECDynArray<GraphicsStructures::SpeedTreeModel 
 
 template <> __forceinline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()
 {
-}
-
-template <class T> static __forceinline T *VectorData(std::vector<T> &values)
-{
-    if (!values.empty())
-        return &*values.begin();
-    return 0;
 }
 
 // FUNCTION: 0x0052BE60
@@ -136,10 +124,6 @@ __forceinline bool GraphicsStructures::SpeedTreeLibrary::AddModel(SpeedTreeModel
 // keep the model in ecx across the calls only when these bodies are seen.
 
 // The literal converts to a temporary before the mesh is read, as the exe does.
-static __forceinline void AssignMeshName(GraphicsStructures::Mesh *target, const ECBase::ECString &name)
-{
-    target->name = name;
-}
 
 // FUNCTION: 0x0052BFA0
 void GraphicsStructures::SpeedTreeModel::EnsureSptExtension(ECBase::ECString *path)

@@ -80,16 +80,6 @@ extern unsigned short s_frameStamp; // 0x00BF8510 (a word: UpdateBonePalette 0x0
 
 }
 
-static __forceinline float GetRadius(const Math::Sphere &sphere)
-{
-    return sphere.radius;
-}
-
-static __forceinline const float *RadiusAddress(const float &radius)
-{
-    return &radius;
-}
-
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
 namespace GraphicsStructures
@@ -118,12 +108,6 @@ template __declspec(noinline) void std::vector<RangePair>::resize(size_type);
 
 template <> inline ECBase::ECDynArray<RangePair>::~ECDynArray()
 {
-}
-
-static __forceinline bool HasParentData(const Physics::PhysicsCloth *cloth)
-{
-    const Physics::MeshFootprint *mesh = static_cast<const Physics::MeshFootprint *>(cloth->meshData);
-    return mesh->parentIndicesBegin != 0 || mesh->numParentIndicesPtr != 0;
 }
 
 namespace GraphicsStructures
@@ -794,37 +778,10 @@ GraphicsStructures::ObjectNodeMesh::~ObjectNodeMesh()
     lightState1BC = 0;
 }
 
-static __forceinline const float *ScaleComponents(const Math::Vector4f &scale)
-{
-    return &scale.x;
-}
-
-static __forceinline void *GetVertexShadowForUpload(D3DDriver::D3DVertexStream *stream, unsigned int size)
-{
-    stream->t.a = size;
-    stream->t.b = 0;
-    stream->t.c = 1;
-    return stream->GetShadowCopy();
-}
-
-static __forceinline void *GetIndexShadowForUpload(Graphics::IndexRenderStream *stream, unsigned int size)
-{
-    _ReadWriteBarrier();
-    stream->t.a = size;
-    stream->t.b = 0;
-    stream->t.c = 1;
-    return stream->GetShadowCopy();
-}
-
 namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(void *elements);
 
-}
-
-static __forceinline GraphicsStructures::VertexElement *GetVertexElements(const GraphicsStructures::MeshChunk &mesh)
-{
-    return mesh.vertexElements;
 }
 
 // FUNCTION: 0x0055B420

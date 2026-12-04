@@ -39,12 +39,6 @@ void __cdecl StripPathAndExtension(ECBase::ECString *s);
 
 namespace
 {
-__forceinline Graphics::MaterialObjectInstance *CreateMaterialInstance(Graphics::MaterialObjectManager *manager,
-                                                                       const ECBase::ECString &name)
-{
-    return static_cast<Graphics::MaterialObjectInstance *>(
-        manager->CreateInstance(const_cast<ECBase::ECString *>(&name)));
-}
 
 } // namespace
 
@@ -416,39 +410,6 @@ template __declspec(noinline) IntMapTree::size_type IntMapTree::count(const int 
 
 namespace GraphicsStructures
 {
-static __forceinline const VertexElement &ElementAt(const SpeedTreeModel::KindGeometry &geom, int index)
-{
-    return static_cast<const VertexElement *>(geom.vertexElements)[index];
-}
-
-static __forceinline void WriteWindAttribute(void *dest, const SpeedTreeModel::KindGeometry &geom,
-                                             const CSpeedTreeRT::SGeometry::IndexedGeometry &sdk, int e)
-{
-    for (unsigned int i = 0; i < geom.vertexCount; ++i)
-    {
-        float *v =
-            reinterpret_cast<float *>(static_cast<char *>(dest) + (ElementAt(geom, e).offset + geom.vertexSize * i));
-        v[0] = static_cast<float>(sdk.windMatrixIndices[0][i]);
-        v[1] = sdk.windWeights[0][i];
-        v[2] = static_cast<float>(sdk.windMatrixIndices[1][i]);
-        v[3] = sdk.windWeights[1][i];
-    }
-}
-
-static __forceinline void CopyAttribute(void *dest, const SpeedTreeModel::KindGeometry &geom, const void *source,
-                                        unsigned int size, int e)
-{
-    for (unsigned int i = 0; i < geom.vertexCount; ++i)
-    {
-        memcpy(static_cast<char *>(dest) + (ElementAt(geom, e).offset + geom.vertexSize * i),
-               static_cast<const char *>(source) + size * i, size);
-    }
-}
-
-static __forceinline bool IsMapped(const Map<int, int> &kinds, int index)
-{
-    return static_cast<unsigned char>(kinds.entries.count(index)) != 0;
-}
 
 } // namespace GraphicsStructures
 
@@ -519,10 +480,6 @@ namespace GraphicsStructures
 {
 namespace
 {
-struct BillboardTexCoord
-{
-    float u0, v0, u1, v1;
-};
 } // namespace
 
 } // namespace GraphicsStructures
@@ -691,15 +648,6 @@ extern Math::VectorUA4f CameraAngles;
 
 namespace
 {
-__forceinline const Math::VectorUA4f &ShaderVector(const float (&components)[4])
-{
-    return reinterpret_cast<const Math::VectorUA4f &>(components);
-}
-
-__forceinline const Math::VectorUA4f &ShaderVector(const Math::VectorUA4f &value)
-{
-    return value;
-}
 
 // VC8 places these strings in two different regions of the EH frame.
 // The storage element types retain the original /GS classification.

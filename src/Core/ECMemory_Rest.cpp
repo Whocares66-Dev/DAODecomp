@@ -17,14 +17,6 @@ bool s_poolFallbackEnabled = true;
 
 namespace
 {
-struct PoolInitEntry
-{
-    SIZE_T size;
-    int id;
-    const wchar_t *name;
-    unsigned int alignShift;
-    unsigned int granule;
-};
 
 struct PoolTls
 {

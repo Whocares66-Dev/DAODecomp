@@ -39,20 +39,6 @@ Fesl::TelemetryManagerImpl::~TelemetryManagerImpl()
     DirtySDK::TelemApiDestroy(telemetry);
 }
 
-static __forceinline void ReadSettingString(Fesl::TxnPacket *owner, const char *key, char *dst, int size)
-{
-    const char *p = owner->Find(key);
-    if (p)
-        DirtySDK::TagFieldGetString(p, dst, size, "");
-    else
-        *dst = 0;
-}
-
-static __forceinline int ReadSettingNumber(const char *field, int fallback)
-{
-    return DirtySDK::TagFieldGetNumber(field, fallback);
-}
-
 #pragma pack(push, 1)
 #pragma pack(pop)
 

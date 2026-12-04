@@ -34,12 +34,6 @@ static __forceinline void Cross(Vector3 &result, float leftZ, float leftY, float
     result.z = leftX * right.y - leftY * right.x;
 }
 
-static __forceinline int RandInt()
-{
-    g_randomState = g_randomState * 0x343fd + 0x269ec3;
-    return (g_randomState >> 16) & 0x7fff;
-}
-
 static __forceinline unsigned NextRandom(unsigned state)
 {
     state = state * 0x343fd + 0x269ec3;

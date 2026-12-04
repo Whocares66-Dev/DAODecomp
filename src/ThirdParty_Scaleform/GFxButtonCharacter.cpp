@@ -727,60 +727,6 @@ bool GFxButtonCharacter::IsTabable() const
 // resets the four words. (Owner class unknown: the function takes its object in
 // ecx, so it is a __fastcall helper.)
 
-struct Key
-{
-    unsigned a;
-    unsigned short b;
-    unsigned char c, d;
-
-    __forceinline unsigned Hash() const
-    {
-        return unsigned(d) ^ unsigned(c) ^ unsigned(b) ^ (a >> 6) ^ a;
-    }
-};
-
-struct ChainedHashValue
-{
-    Key key;
-    unsigned data;
-};
-
-struct ChainedHashEntry
-{
-    int next;
-    ChainedHashValue value;
-
-    __forceinline ChainedHashEntry(const ChainedHashEntry &o)
-    {
-        int oldNext = o.next;
-        _ReadWriteBarrier();
-        next = oldNext;
-        value = o.value;
-    }
-    __forceinline unsigned Hash() const
-    {
-        return value.key.Hash();
-    }
-    __forceinline void SetValue(const ChainedHashValue &v)
-    {
-        value = v;
-    }
-};
-
-struct Table
-{
-    unsigned count, mask;
-    ChainedHashEntry entries[1];
-};
-
-class ScaleformOwner
-{
-  public:
-    Table *table;
-    void FUN_00973660(unsigned);
-    void FUN_00973C70(const ChainedHashValue &, unsigned);
-};
-
 // Inserts a hashed entry, moving the displaced entry and fixing its chain when
 // the home slot is occupied.
 

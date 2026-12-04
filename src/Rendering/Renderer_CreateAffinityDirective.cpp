@@ -14,11 +14,6 @@
 #include "Renderer/ADAttributeAffinity.h"
 #include "Renderer/ADMultiPassAffinity.h"
 
-static __forceinline int SubmissionGroupCount(Renderer::SubmissionGroupList *l)
-{
-    return l->first == 0 ? 0 : l->last - l->first;
-}
-
 template <class T> __forceinline T *VectorData(std::vector<T> &v)
 {
     if (!v.empty())

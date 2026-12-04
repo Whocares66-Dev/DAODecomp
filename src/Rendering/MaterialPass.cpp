@@ -1187,18 +1187,6 @@ void Graphics::MaterialParameterBlock::Allocate(unsigned int registers)
     parameterOffset = MaterialPass::AllocParameterBytes(registers << 4);
 }
 
-namespace
-{
-__forceinline void CopyRange(const Graphics::MaterialParameterBlock *block, const unsigned short &offset,
-                             const unsigned short &count, const void *data, unsigned int bytes)
-{
-    memcpy(reinterpret_cast<void *>((offset << 4) + block->parameterOffset +
-                                    reinterpret_cast<unsigned int>(Graphics::MaterialPass::s_parameterPoolBlock)),
-           data, bytes < static_cast<unsigned int>(count << 4) ? bytes : static_cast<unsigned int>(count << 4));
-}
-
-} // namespace
-
 // FUNCTION: 0x00505F20
 Graphics::MaterialPass::MaterialPass() : registers(0)
 {

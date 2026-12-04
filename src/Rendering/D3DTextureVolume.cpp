@@ -343,53 +343,8 @@ D3DDriver::D3DTextureVolume::D3DTextureVolume(IDirect3DVolumeTexture9 *tex, unsi
     RegisterTextureMemory();
 }
 
-static __forceinline Gff4::StructReader EmptyRow()
-{
-    Gff4::StructReader row;
-    row.image = 0;
-    row.imageSize = 0;
-    row.dataPtr = 0;
-    return row;
-}
-
-struct CursorPeek : std::list<ECBase::ECString>::iterator
-{
-    void *Node() const volatile
-    {
-        return _Ptr;
-    }
-};
-
-struct ListPeek : std::list<ECBase::ECString>
-{
-    static ECBase::ECString &ValueOf(void *node)
-    {
-        return ((_Nodeptr)node)->_Myval;
-    }
-    static void *Head(const std::list<ECBase::ECString> *list)
-    {
-        return ((const ListPeek *)list)->_Myhead;
-    }
-};
-
 // ECList's cursor read inline: the element at a valid position (checked against
 // the head), else the fallback at +0xC.
-static __forceinline ECBase::ECString &CursorElement(ECBase::ECList<ECBase::ECString> *list,
-                                                     const ECBase::ECList<ECBase::ECString>::Cursor &pos)
-{
-    if (pos.second)
-    {
-        const volatile CursorPeek &iter = *(const volatile CursorPeek *)&pos.first;
-        const std::list<ECBase::ECString> *container = (const std::list<ECBase::ECString> *)iter._Mycont;
-        if (!container)
-            _invalid_parameter_noinfo();
-        void *node = iter.Node();
-        if (node == ListPeek::Head(container))
-            _invalid_parameter_noinfo();
-        return ListPeek::ValueOf(node);
-    }
-    return list->defaultValue;
-}
 
 // FUNCTION: 0x00875210
 unsigned int M2DA::GetColumnCount()

@@ -12,10 +12,6 @@ struct __declspec(align(16)) Matrix4x4fOut
 
 namespace Math
 {
-struct Vec4
-{
-    float x, y, z, w;
-};
 } // namespace Math
 
 namespace Geometry

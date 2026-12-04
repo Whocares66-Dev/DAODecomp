@@ -275,14 +275,6 @@ using Math::Vector4f;
 
 }
 
-class PositionedEntity
-{
-  public:
-    char pad0[0x10];
-    __declspec(align(16)) Math::Vector4f position;
-    void TransformPositionInPlace(float *matrix);
-};
-
 // From src/Rendering/0x0053DF30_RandomSignedUnitFloat.cpp
 // Candidate for 0x0053DF30 RandomSignedUnitFloat.
 

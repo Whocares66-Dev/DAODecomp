@@ -734,11 +734,6 @@ inline size_t hash_value(const ECString &value)
 
 } // namespace ECBase
 
-static __forceinline float PixelExtent(int pixels)
-{
-    return static_cast<float>(static_cast<unsigned>(pixels));
-}
-
 namespace Graphics
 {
 // FUNCTION: 0x005104B0

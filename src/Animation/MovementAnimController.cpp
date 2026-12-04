@@ -44,15 +44,6 @@ struct F7
     float v[7];
 };
 
-struct MoveFlags
-{
-    unsigned int forward : 1;
-    unsigned int backward : 1;
-    unsigned int unk2 : 2;
-    unsigned int strafeLeft : 1;
-    unsigned int strafeRight : 1;
-};
-
 class WideLocalString : public ECBase::ECString
 {
   public:

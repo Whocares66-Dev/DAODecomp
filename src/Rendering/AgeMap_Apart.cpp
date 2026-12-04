@@ -88,15 +88,4 @@ template <> inline __declspec(noinline) Math::Vector4f &Array<Math::Vector4f>::o
     return data[index];
 }
 
-static __forceinline void CrossEdges(Math::Vector4f &faceOrVertexNormal, const Math::Vector4f &edgeCB,
-                                     const Math::Vector4f &edgeAB)
-{
-    const float &qy = edgeCB.y, &pz = edgeAB.z;
-    const float &qz = edgeCB.z, &py = edgeAB.y;
-    const float &px = edgeAB.x, &qx = edgeCB.x;
-    faceOrVertexNormal.x = qy * pz - qz * py;
-    faceOrVertexNormal.y = qz * px - qx * pz;
-    faceOrVertexNormal.z = qx * py - qy * px;
-}
-
 } // namespace GraphicsStructures

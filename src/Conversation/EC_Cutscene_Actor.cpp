@@ -105,78 +105,6 @@ __declspec(align(16)) struct RealignPose
     float f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10;
 };
 
-static __forceinline float GetClipLength(const ECBase::ECString &clip)
-{
-    return Animation::AnimationManager::Get()->GetAnimationLength(clip);
-}
-
-static __forceinline float RoundFloat(volatile float x)
-{
-    return x;
-}
-
-static __forceinline Math::Vector4f *CallGetPosition(EC::Cutscene::Actor *a, Math::Vector4f *out)
-{
-    typedef Math::Vector4f *(EC::Cutscene::Actor::*GetPosOut)(Math::Vector4f *);
-    return (a->*reinterpret_cast<GetPosOut>(&EC::Cutscene::Actor::GetPosition))(out);
-}
-
-static __forceinline Math::CollisionOutputParameter *ElemAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &v,
-                                                            unsigned int i)
-{
-    if (i < v.InlineSize())
-        return &v.CheckedAt(i);
-    return &g_collisionOutputParameter;
-}
-
-static __forceinline float MaxHeight(float a, float b)
-{
-    if (b > a)
-        return b;
-    return a;
-}
-
-static __forceinline void RaycastDown(Physics::IPhysicsScene *scene,
-                                      ECBase::ECDynArray<Math::CollisionOutputParameter> *hits,
-                                      const Math::Vector4f *from, const Math::Vector4f &dir, unsigned int mask,
-                                      int zero)
-{
-    scene->RaycastAllRay(hits, &from->x, &dir.x, mask, zero);
-}
-
-static __forceinline unsigned char GetFlagByte(const Math::CollisionOutputParameter *e)
-{
-    unsigned int f = *(const unsigned int *)(const float *)&e->collisionMask;
-    return (unsigned char)(f >> 24);
-}
-
-static __forceinline EC::Cutscene::Actor::ClipRecord *ClipAt(ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord> &arr,
-                                                             unsigned int i)
-{
-    if (i < arr.InlineSize())
-        return &((EC::Cutscene::Actor::ClipRecord *volatile &)arr.RawFirstRef())[i];
-    return &ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::s_default;
-}
-
-static __forceinline unsigned int &CrustAt(const std::vector<unsigned int> &values, unsigned int i)
-{
-    const ECBase::ECDynArray<unsigned int> *arr = reinterpret_cast<const ECBase::ECDynArray<unsigned int> *>(&values);
-    unsigned int *p = arr->RawFirst();
-    if (p)
-    {
-        unsigned int count = (unsigned int)(arr->RawLast() - p);
-        p += i;
-        if (i < count)
-            return *p;
-    }
-    return *(unsigned int *)&ECBase::ECDynArray<int>::s_default;
-}
-
-static __forceinline int GetActorIdOf(const EC::Cutscene::Actor *a)
-{
-    return a->actorId;
-}
-
 static __forceinline bool IsPartyLeader(CCObject *object)
 {
     CCParty *party = g_clientExoApp->GetParty();
@@ -184,90 +112,6 @@ static __forceinline bool IsPartyLeader(CCObject *object)
     return leader == object->CGameObject_data.Get();
 }
 
-static __forceinline void SetModelPlaceImpl(Math::Vector4f *arg, EC::Cutscene::Actor *self, unsigned char storeBase)
-{
-    Math::Vector4f v;
-    float *__restrict pos = (float *)arg;
-    float local_54 = 0.0f;
-    CClientExoApp *app = g_clientExoApp;
-    CutscenePlayer *pl = self->player;
-    CCArea *area = pl ? pl->area : 0;
-    bool bVar6 = pl->lightOcclusion;
-    bool bVar8 = false;
-    int cell = -1;
-    if (bVar6 && app && area)
-    {
-        struct
-        {
-            Math::Vector4f pos;
-            float x, y, z, w;
-            int area;
-        } loc;
-        loc.x = 0.0;
-        loc.y = 0.0;
-        loc.z = 0.0;
-        loc.area = (int)area->CGameObject_data.Get();
-        Pathfinding::World *w = app->pathfindingWorld;
-        *(__m128 *)&loc.pos = *(__m128 *)pos;
-        if (w && w->GetCellData(&loc, 0, &cell))
-        {
-            bVar8 = cell != self->lightSubsetCell;
-        }
-    }
-    if (self->mappedCreatureId != 0xffffffff)
-    {
-        if (app)
-        {
-            CCCreature *c = self->GetMappedCreature();
-            if (c)
-            {
-                AnimBase *anim = c->GetAnimation();
-                anim->SetPosition((Math::Vector4f *)pos);
-                if (bVar6)
-                {
-                    c->SetLightSubsetIndex(cell);
-                }
-                CAppearance *ap = c->appearance;
-                local_54 = 0.9f;
-                if (ap)
-                {
-                    local_54 = ap->height * 0.5;
-                }
-            }
-        }
-    }
-    else
-    {
-        if (self->model != 0)
-        {
-            self->model->SetPlaceXYZ((const float *)((Math::Vector4f *)pos));
-            if (bVar6 && bVar8)
-            {
-                self->model->vfunction12(cell);
-                self->lightSubsetCell = cell;
-            }
-        }
-        else if (self->assembledEntity != 0)
-        {
-            self->assembledEntity->SetPosition((Math::Vector4f *)pos);
-            if (bVar6 && bVar8 && self->assembledEntity->SetFlaggedMeshValue(cell))
-                self->lightSubsetCell = cell;
-        }
-    }
-    v.x = pos[0];
-    v.y = pos[1];
-    v.z = pos[2] + local_54;
-    if (Vector3::NotEquals((const Vector3 *)&self->soundEmitter.position, (const Vector3 *)&v))
-    {
-        *(__m128 *)&self->soundEmitter.position = *(__m128 *)&v;
-        self->soundEmitter.dirty = 1;
-    }
-    if (storeBase != 0)
-    {
-        *(__m128 *)&self->basePosition = *(__m128 *)pos;
-    }
-    *(__m128 *)&self->position = *(__m128 *)pos;
-}
 } // namespace
 
 extern const double g_secondsPerAnimationFrame;
@@ -635,11 +479,4 @@ bool EC::Cutscene::Actor::Bind()
     UpdatePoseTransition();
     bound = true;
     return true;
-}
-
-static __forceinline void ScaleConversationTurn(float factor, const Math::Vector4f &turn, Math::Vector4f &offset)
-{
-    offset.x = factor * turn.x;
-    offset.y = factor * turn.y;
-    offset.z = factor * turn.z;
 }

@@ -95,12 +95,6 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBuffer
 
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 
-static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer::FrameBufferEffect *effect,
-                                                                       const ECBase::ECString &name)
-{
-    return effect->FindResource(&name);
-}
-
 // From src/Rendering/0x004558F0_Renderer_LoadFrameBufferEffects.cpp
 
 namespace Renderer
@@ -199,14 +193,6 @@ static __forceinline Graphics::RenderTarget **BoundSlot(unsigned i)
     return reinterpret_cast<Graphics::RenderTarget **>(Renderer::s_boundTargets.Data()) + i;
 }
 
-static __forceinline void InitializeClearColor(Renderer::ClearColor &color)
-{
-    color.r = 0.0f;
-    color.g = 0.0f;
-    color.b = 0.0f;
-    color.a = 1.0f;
-}
-
 // FUNCTION: 0x00455910
 Renderer::FrameBufferEffect *Renderer::FrameBufferEffect::Create(const wchar_t *name)
 {
@@ -231,16 +217,6 @@ typedef WStringMap<Renderer::FrameBufferResource *> RMap;
 
 // Begin with the empty case first (the branch order here: jne to the begin()
 // path).
-static __forceinline void BeginE(RMap &m, RMap::Iterator &it)
-{
-    if (m.map.empty())
-        it.valid = false;
-    else
-    {
-        it.it = m.map.begin();
-        it.valid = true;
-    }
-}
 
 namespace Renderer
 {
@@ -684,31 +660,11 @@ typedef General::SafePointer<ObjectNodeLightReference> LightReference;
 
 } // namespace Renderer
 
-template <class T> static __forceinline void AddUnique(ECBase::ECDynArray<T> *entries, const T &value)
-{
-    if (entries->IndexOf(value) == -1)
-        entries->push_back(value);
-}
-
 namespace Renderer
 {
 void __cdecl ApplyFBEffectRequestToLoaded(FBEffectRequest *request);
 
 void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<FrameBufferEffect *> *effects);
-
-static __forceinline const ShaderParameter &ScreenshotAt(const ShaderParameterList &queue, unsigned index)
-{
-    if (index < queue.size())
-        return queue[index];
-    return VectorAtOrEmpty<ShaderParameter>::s_default;
-}
-
-static __forceinline void SaveRenderTarget(Renderer *renderer, Graphics::GraphicsDriver *driver, unsigned i,
-                                           const ECBase::ECString &name)
-{
-    driver->SaveToFileOther(renderer->GetRenderTarget(), name, ScreenshotAt(renderer->vec2C, i).imageFormat,
-                            ScreenshotAt(renderer->vec2C, i).crop, ScreenshotAt(renderer->vec2C, i).imageInfo);
-}
 
 } // namespace Renderer
 
@@ -750,11 +706,6 @@ void FrameBufferEffects::ForgetBoundTarget(void *target)
 // From src/Rendering/0x00458B10_Renderer_FrameBufferEffects_Startup.cpp
 // The names reach their callees as const ECString& temporaries (a named local
 // adds a /GS buffer cookie).
-static __forceinline void RegisterTokenObject(const ECBase::ECString &name, void *object)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->RegisterToken(name, static_cast<SmartData::SmartObject *>(object));
-}
 
 extern Renderer::FrameBufferEffects g_loadedFrameBufferEffects;
 

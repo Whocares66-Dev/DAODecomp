@@ -57,16 +57,6 @@ __forceinline Math::Sphere::Sphere(const void *point, const void *r) : center()
     radius = *(const float *)r;
 }
 
-static __forceinline float GetRadius(const Math::Sphere &sphere)
-{
-    return sphere.radius;
-}
-
-static __forceinline const float *RadiusAddress(const float &radius)
-{
-    return &radius;
-}
-
 // 0x005C91F0: ECDynArray<T>::Begin (null when empty, else the first element),
 // out of line and folded across element types; UpdateBonePalette calls it.
 template <> inline __declspec(noinline) unsigned int *ECBase::ECDynArray<unsigned int>::Begin()
@@ -98,23 +88,6 @@ template <> inline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray(
 
 namespace GraphicsStructures
 {
-static __forceinline void SetMeshStream(Renderer::VertexStreamEntry &entry, unsigned offset, unsigned stride,
-                                        unsigned number, void *buffer)
-{
-    entry.stream = buffer;
-    entry.offset = number;
-    entry.byteOffset = offset;
-    entry.stride = stride;
-}
-
-static __forceinline Graphics::Batch *BuildMeshBatch(Graphics::GraphicsDriver *driver, ObjectNodeMeshBlueprint *mesh,
-                                                     ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
-                                                     unsigned count, unsigned start, unsigned base, unsigned primitive,
-                                                     VertexElement *volatile &declaration, unsigned vertices)
-{
-    return driver->CreateIndexedBatch(mesh->indexBuffer, &streams, count, start, base, primitive, 0, declaration,
-                                      vertices, 1, false);
-}
 
 unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
@@ -134,24 +107,6 @@ IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
-
-static __forceinline Graphics::Batch *BuildBatch(Graphics::GraphicsDriver *driver,
-                                                 ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
-                                                 unsigned vertices, unsigned primitiveType, unsigned startIndex,
-                                                 void *elements)
-{
-    return driver->CreateBatch(&streams, vertices, primitiveType, startIndex, elements, 1);
-}
-
-static __forceinline Graphics::Batch *BuildIndexedBatch(Graphics::GraphicsDriver *driver,
-                                                        GraphicsStructures::ObjectNodeMeshBlueprint *bp,
-                                                        ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
-                                                        unsigned count, unsigned primitiveType, unsigned baseVertex,
-                                                        unsigned startIndex, void *elements, unsigned vertices)
-{
-    return driver->CreateIndexedBatch(bp->indexBuffer, &streams, count, primitiveType, baseVertex, startIndex, 0,
-                                      elements, vertices, 1, false);
-}
 
 namespace GraphicsStructures
 {

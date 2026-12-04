@@ -6,35 +6,8 @@ extern ECBase::ECString g_emptyString;
 
 unsigned int __cdecl Crc32Wide(const void *data, int length);
 
-struct WStr
-{
-    int unk0;
-    wchar_t *ptr;
-    int pad8[3];
-    unsigned int size;
-    unsigned int res;
-    const wchar_t *c_str() const
-    {
-        return res >= 8 ? ptr : (const wchar_t *)&ptr;
-    }
-};
-
 typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *> AttrMap;
 typedef SmartData::Attribute<AttrMap, SmartData::NamedMemberLookup> NamedAttribute;
-
-static inline int HasKey(AttrMap *h, unsigned int key)
-{
-    if (!h->empty())
-    {
-        AttrMap::iterator endIt = h->end();
-        AttrMap::iterator it = h->lower_bound(key);
-        if (it != endIt)
-        {
-            return 1;
-        }
-    }
-    return 0;
-}
 
 namespace SmartData
 {

@@ -63,16 +63,6 @@ template <> inline PopupResultHandler::MemberFunctionMessageHandler()
     SetHandlerFn(&GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage);
 }
 
-static __forceinline void RegisterPopupToken(const ECBase::ECString &name, GUI::GUIPopupLayer *layer)
-{
-    SmartData::TokenManager::Get()->RegisterToken(name, layer);
-}
-
-static __forceinline void RegisterPopupResultMessage(const ECBase::ECString &name)
-{
-    MessageFactoryRegistry::Get()->RegisterText<ScriptDialogResultMessage>(name);
-}
-
 // The compiler sees the int constructor's body while keeping its call out of
 // line.
 template <>

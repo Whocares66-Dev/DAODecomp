@@ -31,19 +31,6 @@ extern const unsigned char g_keySizeByTarget[12];
 
 }
 
-static __forceinline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)
-{
-    Gff4::TemplateView view;
-    void *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
-    return reader->ReadDouble(field, &def);
-}
-
-static __forceinline unsigned GetListCount(Gff4::ListReader *reader)
-{
-    unsigned *p = *(unsigned *volatile *)&reader->first;
-    return p ? *p : 0;
-}
-
 namespace Animation
 {
 void __cdecl DecodeRotation32(unsigned int packed, float *out);
@@ -113,122 +100,7 @@ void *Animation::ModelAnimation::MakeTrackRef(void *out, void *arg)
     return out;
 }
 
-namespace
-{
-static __forceinline unsigned SweepEventCount(Gff4::ListReader *reader)
-{
-    unsigned *p = static_cast<volatile Gff4::ListReader *>(reader)->first;
-    return p ? *p : 0;
-}
-
-struct EventLookup
-{
-    Gff4::StructReader reader;
-    Gff4::TemplateView view;
-    // VC8 returns this aggregate through the caller's buffer and also returns its address in EAX.
-    Gff4::StructReader &GetElement(Gff4::ListReader &list, unsigned index)
-    {
-        typedef Gff4::StructReader *(Gff4::ListReader::*ReadElement)(Gff4::StructReader *, unsigned);
-        return *(list.*reinterpret_cast<ReadElement>(&Gff4::ListReader::GetStructElement))(&reader, index);
-    }
-};
-
-struct SampledEvent
-{
-    double time;
-    Clip::EventKey key;
-
-    __forceinline void Read(Gff4::ListReader &list, unsigned index)
-    {
-        EventLookup lookup;
-        const Gff4::StructReader &element = lookup.GetElement(list, index);
-        key.image = element.image;
-        time = 0.0;
-        key.imageSize = element.imageSize;
-        key.typeIndex = element.typeIndex;
-        key.dataPtr = element.dataPtr;
-        void *field = key.GetTemplateView(&lookup.view)->GetFieldByIndex(0);
-        time = key.ReadDouble(field, &time);
-    }
-
-    __forceinline void Emit(unsigned owner, const wchar_t *nodeName)
-    {
-        AnimEvent *event = new AnimEvent(owner, nodeName, time, key.GetString(), key.GetId());
-        Animation::AnimationManager::Get()->AddEvent(event, static_cast<unsigned char>(key.GetTarget()));
-    }
-};
-
-} // namespace
-
 // Points list at the list a struct field names, or empties it.
-static __forceinline void ResolveList(Gff4::ListReader &list, const Gff4::StructReader &reader,
-                                      const Gff4::Field *field)
-{
-    unsigned int raw;
-    if (field && (raw = *reinterpret_cast<const unsigned int *>(reader.dataPtr + field->offset)) != ~0u)
-    {
-        unsigned int type = static_cast<unsigned short>(field->typeWord);
-        Gff4::ImageHeader *image = reader.image;
-        list.listAddress = reinterpret_cast<unsigned int>(reinterpret_cast<char *>(image) + image->dataBase + raw);
-        list.imageAddress = reinterpret_cast<unsigned int>(image);
-        list.imageSize = reader.imageSize;
-        list.elementType = type;
-    }
-    else
-    {
-        list.listAddress = 0;
-        list.imageAddress = 0;
-        list.imageSize = 0;
-        list.elementType = ~0u;
-    }
-}
-
-static __forceinline Gff4::ListReader ResolveList(const Gff4::StructReader &reader, const Gff4::Field *field)
-{
-    Gff4::ListReader list;
-    unsigned int raw;
-    if (field && (raw = *reinterpret_cast<const unsigned int *>(reader.dataPtr + field->offset)) != ~0u)
-    {
-        Gff4::ImageHeader *image = reader.image;
-        list.elementType = static_cast<unsigned short>(field->typeWord);
-        list.listAddress = reinterpret_cast<unsigned int>(reinterpret_cast<char *>(image) + image->dataBase + raw);
-        list.imageAddress = reinterpret_cast<unsigned int>(image);
-        list.imageSize = reader.imageSize;
-    }
-    else
-    {
-        list.listAddress = 0;
-        list.imageAddress = 0;
-        list.imageSize = 0;
-        list.elementType = ~0u;
-    }
-    return list;
-}
-
-static __forceinline float ReadFloatField(Gff4::StructReader &reader, unsigned int id, float def)
-{
-    Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
-    return reader.ReadFloat(field, &def);
-}
-
-static __forceinline unsigned char ReadByteField(Gff4::StructReader &reader, unsigned int id, unsigned char def)
-{
-    unsigned char value = def;
-    Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
-    return reader.ReadByte(field, &value);
-}
-
-static __forceinline unsigned int ReadDwordField(Gff4::StructReader &reader, unsigned int id, unsigned int def)
-{
-    Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
-    return reader.ReadDword(field, &def);
-}
-
-static __forceinline const wchar_t *ReadStringField(Gff4::StructReader &reader, unsigned int id, const wchar_t *def)
-{
-    Gff4::Field *field = reader.GetTemplateView().FindFieldById(id);
-    return static_cast<const wchar_t *>(reader.ReadStringPtr(field, &def));
-}
 
 // From
 // src/Animation/0x00815860_Animation_ModelAnimationNode_ModelAnimationNode.cpp

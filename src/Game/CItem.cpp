@@ -14,14 +14,6 @@ bool __cdecl GetVariationNames(unsigned short baseItem, unsigned char variation,
 
 }
 
-struct wstring_s
-{
-    int pad[7];
-    ~wstring_s()
-    {
-    }
-};
-
 namespace Items
 {
 bool __cdecl GetVariationNames(unsigned short baseItem, unsigned char variation, void *modelName, void *iconName);

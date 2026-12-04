@@ -3,11 +3,6 @@
 #include <xmmintrin.h>
 #include <math.h>
 
-static __forceinline float TwiceDiffTimes(float a, float b, float c)
-{
-    return (a - b) * 2.0 * c;
-}
-
 __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
 {
     return storage;
@@ -24,29 +19,6 @@ namespace Math
 {
 
 } // namespace Math
-
-static __forceinline float RotationDot(const Quaternion &a, const Quaternion &b)
-{
-    const double ax = a.x;
-    const double bw = b.w;
-    return ax * b.x + a.y * b.y + a.z * b.z + a.w * bw;
-}
-
-static __forceinline void BlendRotations(Quaternion *out, const Quaternion *a, const Quaternion *b, float fromWeight,
-                                         float toWeight)
-{
-    const double aX = fromWeight * a->x;
-    const double bX = b->x * toWeight;
-    out->x = bX + aX;
-    out->y = fromWeight * a->y + toWeight * b->y;
-
-    const double bZ = toWeight * b->z;
-    out->z = a->z * fromWeight + bZ;
-
-    const float &aW = a->w;
-    const double bW = toWeight * b->w;
-    out->w = bW + fromWeight * aW;
-}
 
 // From src/Core/0x0068CB00_Quaternion_Normalize.cpp
 // FUNCTION: 0x0068CB00

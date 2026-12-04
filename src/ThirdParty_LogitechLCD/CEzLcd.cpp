@@ -23,19 +23,6 @@ struct TimerInit
     }
 };
 
-struct Allocation
-{
-    void *ptr;
-    __forceinline Allocation(unsigned int n) : ptr(::operator new(n))
-    {
-    }
-    __forceinline ~Allocation()
-    {
-        if (ptr)
-            ::operator delete(ptr);
-    }
-};
-
 __forceinline void *operator new(unsigned int, CEzLcdPage *ptr)
 {
     return ptr;

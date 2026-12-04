@@ -64,16 +64,6 @@ extern FixedArray<unsigned int> s_boundTargets; // 0x00C1E8D0: the target bound 
 
 void SetRenderTarget(void *view, unsigned int slot);
 
-static __forceinline Graphics::RenderTarget **SlotRef(unsigned int slot)
-{
-    Graphics::RenderTarget **p = &FixedArray<Graphics::RenderTarget *>::s_default;
-    if (slot < s_boundTargets.Size())
-    {
-        p = (Graphics::RenderTarget **)&s_boundTargets.Data()[slot];
-    }
-    return p;
-}
-
 void BindMainRenderTarget(unsigned char flag);
 
 } // namespace Renderer

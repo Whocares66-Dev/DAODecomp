@@ -6,11 +6,6 @@
 #include <string.h>
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
 
-static __forceinline double AbsSum2(float a, float b)
-{
-    return (float)fabs(a) + (float)fabs(b);
-}
-
 namespace Math
 {
 float __cdecl FastSqrt(float x);

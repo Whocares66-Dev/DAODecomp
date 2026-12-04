@@ -36,11 +36,6 @@ class StaticVectorUA4f : public Math::VectorUA4f
 
 } // namespace
 
-static __forceinline float TwiceDiffTimes(float a, float b, float c)
-{
-    return (a - b) * 2.0 * c;
-}
-
 __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
 {
     return storage;
@@ -64,11 +59,6 @@ extern const wchar_t DAT_00af0c94[];
 extern const wchar_t DAT_00af0ca0[];
 
 extern const wchar_t DAT_00af0ca4[];
-
-static __forceinline float Len2(Vector3 v)
-{
-    return v.y * v.y + v.x * v.x + v.z * v.z;
-}
 
 __forceinline void Multiply(volatile float &out, const volatile float &a, float b)
 {
@@ -147,25 +137,10 @@ float __cdecl FastSqrt(float x);
 
 } // namespace Math
 
-static __forceinline float Rsqrt(float x)
-{
-    float r;
-    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
-    r = r * ((3.0 - r * r * x) * 0.5);
-    return r;
-}
-
 namespace Math
 {
 float __cdecl FastSqrtNoRefine(float x);
 
-}
-
-static __forceinline float RsqrtEstimate(float x)
-{
-    float r;
-    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
-    return r;
 }
 
 namespace Math

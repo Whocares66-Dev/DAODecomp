@@ -9,26 +9,6 @@
 namespace Pathfinding
 {
 // Preserve the checked inline operations while size() remains an external call.
-struct RouteVectorAccess : std::vector<unsigned int>
-{
-    bool Empty() const
-    {
-        return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst) == 0;
-    }
-    unsigned int &At(unsigned int i)
-    {
-        if (!(i < (unsigned int)(_Myfirst == 0 ? 0 : _Mylast - _Myfirst)))
-            _invalid_parameter_noinfo();
-        return _Myfirst[i];
-    }
-    __forceinline void Push(const unsigned int &val)
-    {
-        if ((unsigned int)(_Myfirst == 0 ? 0 : _Mylast - _Myfirst) < capacity())
-            _Mylast = _Ufill(_Mylast, 1, val);
-        else
-            insert(end(), val);
-    }
-};
 
 } // namespace Pathfinding
 

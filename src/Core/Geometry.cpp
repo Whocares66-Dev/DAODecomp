@@ -23,29 +23,6 @@ static __forceinline float Dot3(const Vector3f &a, const Vector3f &b, float offs
 }
 
 // A free add: the member operator+ changes the order NearestPointOnSegment loads its two subtractions in.
-static __forceinline Vector3f Sum(const Vector3f &a, const Vector3f &b)
-{
-    return Vector3f(_mm_add_ps(a.simd, b.simd));
-}
-
-static __forceinline float Square(float v)
-{
-    return v * v;
-}
-
-static __forceinline float LengthSquared(const Vector3f &v)
-{
-    return Square(v.y) + Square(v.x) + Square(v.z);
-}
-
-static __forceinline float Range(float &t, const double &hi, const double &lo)
-{
-    if (hi < t)
-        t = static_cast<float>(hi);
-    if (lo > t)
-        t = static_cast<float>(lo);
-    return t;
-}
 
 struct Vec2f
 {
@@ -445,29 +422,4 @@ hit:
         normalOut->z = normal.z;
     }
     return result;
-}
-
-static __forceinline Math::Vector4f LineSum(const Math::Vector4f &a, const Math::Vector4f &b)
-{
-    return Math::Vector4f(_mm_add_ps(a.v, b.v));
-}
-
-static __forceinline Math::Vector4f LineDifference(const Math::Vector4f &a, const Math::Vector4f &b)
-{
-    return Math::Vector4f(_mm_sub_ps(a.v, b.v));
-}
-
-static __forceinline float SquareLineComponent(float value)
-{
-    return value * value;
-}
-
-static __forceinline float LineDot(const Math::Vector4f &a, const Math::Vector4f &b)
-{
-    return a.y * b.y + a.x * b.x + a.z * b.z;
-}
-
-static __forceinline float LineLengthSquared(const Math::Vector4f &v)
-{
-    return SquareLineComponent(v.y) + SquareLineComponent(v.x) + SquareLineComponent(v.z);
 }

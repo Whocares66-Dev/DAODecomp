@@ -128,11 +128,6 @@ extern float g_treeLodFactor;
 
 extern float g_creatureShowDistance;
 
-static __forceinline float Len2(Vector3 v)
-{
-    return v.y * v.y + v.x * v.x + v.z * v.z;
-}
-
 __forceinline void Multiply(volatile float &out, const volatile float &a, float b)
 {
     out = a * b;
@@ -246,24 +241,6 @@ template <class T> T &Array<T>::operator[](unsigned int index)
 
 namespace
 {
-__forceinline int Random15()
-{
-    g_randomState = g_randomState * 0x343fd + 0x269ec3;
-    return (g_randomState >> 16) & 0x7fff;
-}
-
-__forceinline Vector3f Add(const Vector3f &a, const Vector3f &b)
-{
-    return Vector3f(_mm_add_ps(a.simd, b.simd));
-}
-
-__forceinline Vector3f Negated(const Vector3f &a)
-{
-    float x = -a.x;
-    float y = -a.y;
-    float z = -a.z;
-    return Vector3f(x, y, z);
-}
 
 __forceinline Vector3f Scaled(const Vector3f &axis, float factor)
 {
@@ -291,40 +268,7 @@ __forceinline Vector3 &CopyVector3(Vector3 &dst, const Vector3 &src)
     return dst;
 }
 
-__forceinline void IncludeHeight(float &maximum, float &difference, const Vector3 &center, const Vector3 &neighbor)
-{
-    difference = (float)fabs(neighbor.z - center.z);
-    if (!(maximum > difference))
-        maximum = difference;
-}
-
 } // namespace
-
-static __forceinline float SplatPercentLifeElapsed(const GraphicsStructures::Splat &particle)
-{
-    double fraction;
-    if (particle.inverseLife == -1.0f)
-        return 0.0f;
-    if (particle.age < 0.0f)
-        goto expired;
-
-    fraction = static_cast<const volatile float &>(particle.age) * particle.inverseLife;
-    if (fraction >= 1.0f)
-        goto expired;
-    return static_cast<float>(fraction);
-
-expired:
-    return 1.0f;
-}
-
-static __forceinline unsigned PackSplatColor(const Math::PointUA4f &color)
-{
-    unsigned alpha = DAO_FloatToInt(color.w);
-    unsigned red = DAO_FloatToInt(color.x);
-    unsigned green = DAO_FloatToInt(color.y);
-    unsigned blue = DAO_FloatToInt(color.z);
-    return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
-}
 
 // FUNCTION: 0x0053DCA0
 const std::wstring &GraphicsStructures::ObjectNodeEmitter::GetPhysicsMaterial() const
@@ -394,14 +338,6 @@ namespace Homogeneous
 using Math::Vector4f;
 
 }
-
-class PositionedEntity
-{
-  public:
-    char pad0[0x10];
-    __declspec(align(16)) Math::Vector4f position;
-    void TransformPositionInPlace(float *matrix);
-};
 
 // FUNCTION: 0x0053DF30
 float __cdecl RandomSignedUnitFloat(void)

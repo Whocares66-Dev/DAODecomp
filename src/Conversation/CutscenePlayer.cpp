@@ -72,23 +72,8 @@ ECBase::ECString CutscenePlayer::GetEndScript()
     return endScript;
 }
 
-static __forceinline void Sample(Math::Vector4f &v, EC::Cutscene::Curve *&x, EC::Cutscene::Curve *&y,
-                                 EC::Cutscene::Curve *&z, float time)
-{
-    float a = x->ValueAt(time);
-    float b = y->ValueAt(time);
-    float c = z->ValueAt(time);
-    v.x = a;
-    v.y = b;
-    v.z = c;
-}
-
 // The tag's character at i, or its terminator when the tag is shorter (the same clamp as
 // ECString::_Ptr_at_clamped 0x00403E00).
-static __forceinline const wchar_t &TagCharAt(const ECBase::ECString &tag, unsigned int i)
-{
-    return i <= tag.size() ? tag[i] : tag[tag.size()];
-}
 
 // FUNCTION: 0x007E0D20
 void *CutscenePlayer::AddActor(void *gff4Struct)

@@ -71,12 +71,6 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBuffer
 
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 
-static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer::FrameBufferEffect *effect,
-                                                                       const ECBase::ECString &name)
-{
-    return effect->FindResource(&name);
-}
-
 #define FBIAssignFloat32ToResource(resource, value) FBIAssignFloat32ToResource(resource, value) throw()
 #include "Renderer/FBIAssignFloat32ToResource.h"
 #undef FBIAssignFloat32ToResource
@@ -146,12 +140,6 @@ template <class T> struct LinkedStringOperation
 namespace Renderer
 {
 void *__cdecl GetSharedTarget(void *name);
-
-struct FBTextureParam
-{
-    int pad0[3];
-    float value;
-};
 
 } // namespace Renderer
 
@@ -938,12 +926,6 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
 // Isolate legacy dependency declarations supplied by the consolidated headers.
 
 template <> __declspec(noalias) int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &);
-
-template <class T> static __forceinline void AddUnique(ECBase::ECDynArray<T> *entries, const T &value)
-{
-    if (entries->IndexOf(value) == -1)
-        entries->push_back(value);
-}
 
 namespace Renderer
 {

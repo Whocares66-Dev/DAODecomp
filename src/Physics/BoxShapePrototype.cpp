@@ -1,18 +1,5 @@
 #include "Physics/BoxShapePrototype.h"
 
-struct Vec3T
-{
-    float x, y, z;
-    int w;
-    Vec3T(float a, float b, float c) : x(a), y(b), z(c)
-    {
-    }
-    float *p()
-    {
-        return &x;
-    }
-};
-
 // From src/Physics/0x005AF3D0_Physics_BoxShapePrototype_BoxShapePrototype.cpp
 // FUNCTION: 0x005AF3D0
 Physics::BoxShapePrototype::BoxShapePrototype()

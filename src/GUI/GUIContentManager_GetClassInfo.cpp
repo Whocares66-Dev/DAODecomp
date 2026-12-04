@@ -46,24 +46,6 @@ class PRCInstalledContent;
 
 typedef ECBase::ECDynArray<PRCInstalledContent *> ContentArray;
 
-static __forceinline PRCInstalledContent *&ContentAt(ContentArray *a, unsigned n)
-{
-    if (!(n < a->InlineSize()))
-        _invalid_parameter_noinfo();
-    PRCInstalledContent **slot = &a->RawFirstRef()[n];
-    _ReadWriteBarrier();
-    return *slot;
-}
-
-static __forceinline PRCInstalledContent *&ContentIndex(ContentArray *a, unsigned n)
-{
-    if (!(n < a->InlineSize()))
-        _invalid_parameter_noinfo();
-    if (n < a->InlineSize())
-        return ContentAt(a, n);
-    return ContentArray::s_default;
-}
-
 // FUNCTION: 0x00723540
 Messages::ClassInfo *GUI::GUIContentManager::GetClassInfo()
 {
@@ -439,8 +421,3 @@ template <> inline CancelPurchaseHandler::MemberFunctionMessageHandler()
 
 // The executable leaves eax as is when already registered and otherwise
 // tail-calls the handlers.
-
-static __forceinline void RegisterPurchaseConfirmToken(const ECBase::ECString &name, GUI::GUIPurchaseConfirm *scene)
-{
-    SmartData::TokenManager::Get()->RegisterToken(name, scene);
-}

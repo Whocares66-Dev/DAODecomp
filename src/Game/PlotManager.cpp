@@ -89,11 +89,6 @@ static __forceinline TutorialControl *ModuleTutorialControl(CCModule *module)
     return module->field_0x498;
 }
 
-struct VectorCleanup : std::vector<unsigned int>
-{
-    using std::vector<unsigned int>::_Tidy;
-};
-
 static __forceinline void AddSaveField(Gff4::Template &t, unsigned int id, unsigned int word)
 {
     typedef void (Gff4::Template::*RealMethod)(unsigned int, Gff4::FieldType);

@@ -7,22 +7,6 @@ namespace ECMemory
 
 namespace Pathfinding
 {
-struct PathVec
-{
-    void *first;
-    void *last;
-    void *end;
-    __forceinline void Tidy()
-    {
-        if (first != 0)
-        {
-            ::operator delete(first);
-        }
-        first = 0;
-        last = 0;
-        end = 0;
-    }
-};
 } // namespace Pathfinding
 
 namespace

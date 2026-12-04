@@ -176,21 +176,6 @@ __forceinline void AddSchemaField(Gff4::Template *schema, unsigned int id, int w
                   &Gff4::Template::AddField)))(id, Gff4::TypeWord(word));
 }
 
-__forceinline void SetIntAttr(SmartData::Attribute<int> &attr, int v)
-{
-    attr.Set(v);
-}
-
-__forceinline unsigned char GetItemVariation(const CCItem *item)
-{
-    return item->variation;
-}
-
-__forceinline unsigned char GetItemHeraldry(const CCItem *item)
-{
-    return item->heraldry;
-}
-
 typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::NoMemberLookup> PropAttrOpaque;
 typedef SmartData::Attribute<ECBase::ECDynArray<unsigned int>, SmartData::NoMemberLookup> RuneAttrOpaque;
 

@@ -22,12 +22,6 @@ extern CTlkTable *g_tlkTable;
 
 extern CClientOptions *g_ClientOptions;
 
-static __forceinline bool LookupText(CTlkTable *table, unsigned id, unsigned char flag, ECBase::ECString *text)
-{
-    table->tlkFlag = flag;
-    return table->GetString(id, text, 0);
-}
-
 // From src/GUI/0x00401DB0_IGUISystem_StaticClassIdPtr.cpp
 // FUNCTION: 0x00401DB0
 Messages::ClassInfo *IGUISystem::StaticClassIdPtr() throw(){

@@ -277,14 +277,6 @@ using Math::Vector4f;
 
 }
 
-class PositionedEntity
-{
-  public:
-    char pad0[0x10];
-    __declspec(align(16)) Math::Vector4f position;
-    void TransformPositionInPlace(float *matrix);
-};
-
 // FUNCTION: 0x0053AD20
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b)
 {

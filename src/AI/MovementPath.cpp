@@ -19,14 +19,6 @@ namespace ECMemory
 
 void *__cdecl memset(void *dst, int value, unsigned int count);
 
-struct StampVec4
-{
-    float x;
-    float y;
-    float z;
-    float w;
-};
-
 static inline void ClearLocation(Vector4f &pos, Vector4f &dir, int &area)
 {
     pos.x = 0.0f;

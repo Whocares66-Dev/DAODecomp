@@ -11,11 +11,6 @@ extern int s_classInfo[1];
 
 }
 
-struct ClassInfoStub
-{
-    void *parent;
-};
-
 class Archive
 {
   public:

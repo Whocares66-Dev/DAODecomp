@@ -71,13 +71,6 @@ class EffectTarget
     virtual bool vf68();
 };
 
-class EffectObject
-{
-  public:
-    int pad0[10];
-    int state; // +0x28
-};
-
 namespace Gff4
 {
 }

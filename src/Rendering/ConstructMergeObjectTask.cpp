@@ -11,19 +11,6 @@ void __cdecl PushPoolId(unsigned int id);
 
 void __cdecl PopPoolId(unsigned int id) throw();
 
-struct PoolIdScope
-{
-    unsigned int id;
-    PoolIdScope(unsigned int i) : id(i)
-    {
-        PushPoolId(i);
-    }
-    ~PoolIdScope()
-    {
-        PopPoolId(id);
-    }
-};
-
 #include "IntLimits.h"
 #include "ECBase/ECDynArray.h"
 
@@ -74,26 +61,6 @@ void __cdecl PushPoolId(unsigned int id);
 void __cdecl PopPoolId(unsigned int id) throw();
 
 } // namespace ECMemory
-
-namespace
-{
-class ScopedPoolId
-{
-  public:
-    explicit ScopedPoolId(unsigned int id) : id(id)
-    {
-        ECMemory::PushPoolId(id);
-    }
-    ~ScopedPoolId() throw()
-    {
-        ECMemory::PopPoolId(id);
-    }
-
-  private:
-    unsigned int id;
-};
-
-} // namespace
 
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
@@ -190,12 +157,6 @@ template <class T> __declspec(noinline) void ECBase::ECDynArray<T>::InsertAt(con
         this->insert(this->begin() + index, value);
     else
         this->push_back(value);
-}
-
-static __forceinline void LoadDependencies(GraphicsStructures::DependencyList &dependencies,
-                                           const ECBase::ECString &file)
-{
-    dependencies.Load(&file);
 }
 
 // FUNCTION: 0x005771B0

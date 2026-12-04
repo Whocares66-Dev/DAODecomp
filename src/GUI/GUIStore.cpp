@@ -82,12 +82,6 @@ void CopyEquipmentToPaperCreature(GraphicsStructures::Object *, GraphicsStructur
 
 }
 
-static __forceinline GraphicsStructures::Object *GetEffectObject(CCVisualEffect *effect)
-{
-    return static_cast<GraphicsStructures::Object *>(
-        static_cast<Graphics::IBaseObject *>(effect->CCObject::GetCurrentModel()));
-}
-
 #undef GetObject // Keep the engine method name after windows.h.
 
 Messages::ClassInfo GUI::GUIStore::s_classInfo = {-1, 0};
@@ -368,15 +362,6 @@ extern unsigned char g_tokenStringObserverFlag;
 typedef std::vector<SmartData::IAttribute *> AttributePointers;
 
 typedef std::vector<SmartData::TokenPath> TokenPaths;
-
-static __forceinline void **GetObserverSlot(std::vector<void *> &observers, unsigned index)
-{
-    if (index < observers.size())
-    {
-        return &observers[index];
-    }
-    return 0;
-}
 
 // FUNCTION: 0x0072A0C0
 SmartData::TokenStringObserver::TokenStringObserver(const TokenStringObserver &other)

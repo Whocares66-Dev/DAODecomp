@@ -89,15 +89,6 @@ typedef ECBase::ECDynArray<PartyTacticEntry *> TacticArray;
 
 #pragma intrinsic(_ReadBarrier)
 
-static __forceinline IntAttr &PresetIdAt(ECBase::ECDynArray<IntAttr> &ids, unsigned int i)
-{
-    IntAttr *first = ids.RawFirst();
-    _ReadBarrier();
-    if (i < (first ? static_cast<unsigned>(ids.RawLast() - first) : 0))
-        return first[i];
-    return ECBase::ECDynArray<IntAttr>::s_default;
-}
-
 extern CClientExoApp *g_clientExoApp;
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -113,16 +104,6 @@ template <> inline SavePresetMessageHandler::MemberFunctionMessageHandler()
 }
 
 extern CRules *g_rules;
-
-static __forceinline void Add(Gff4::Template &t, unsigned int id, unsigned int v)
-{
-    t.AddField(id, Gff4::FieldType(v));
-}
-
-static __forceinline PartyTacticEntry **ElementAt(void *list, unsigned int idx)
-{
-    return &(*(ECBase::ECDynArray<PartyTacticEntry *> *)list)[idx];
-}
 
 template <> __forceinline ECBase::ECDynArray<TacticArray>::ECDynArray(unsigned count) : std::vector<TacticArray>(count)
 {
@@ -174,14 +155,6 @@ typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, LoadPreset
 template <> inline LoadPresetMessageHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&PartyTactics::HandleMessage_LoadPresetMessage);
-}
-
-static __forceinline void RegisterNamedAttribute(PartyTactics &tactics, const ECBase::ECString &name,
-                                                 SmartData::IAttribute *attribute, unsigned int &memberId)
-{
-    memberId = Crc32Wide(name.c_str(), name.size());
-    tactics.AddMember(memberId, attribute);
-    tactics.SetMemberName(const_cast<ECBase::ECString *>(&name), memberId);
 }
 
 // FUNCTION: 0x007AC3E0

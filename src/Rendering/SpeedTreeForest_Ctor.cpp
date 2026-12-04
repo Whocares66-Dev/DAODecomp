@@ -38,21 +38,6 @@ extern float g_cutoffFade;
 #define SPEEDTREE_LOD_MIN(value, high) ((value) < (high) ? (value) : (high))
 extern ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeInstances;
 
-namespace
-{
-
-__forceinline int GetLightKind(GraphicsStructures::ILight *light)
-{
-    typedef int(__thiscall * LightKind)(GraphicsStructures::ILight *);
-    return (*reinterpret_cast<LightKind **>(light))[4](light);
-}
-
-template <class T> __forceinline T *GetData(ECBase::ECDynArray<T> &a)
-{
-    return a.size() ? &*a.begin() : 0;
-}
-} // namespace
-
 extern Math::Vector4f g_speedTreeCameraPosition;
 extern Renderer::ICameraInternal *g_speedTreeCamera;
 extern unsigned char g_captureMovie;
@@ -109,9 +94,5 @@ extern Math::VectorUA4f CameraAngles; // 0x00C31708
 namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
-static __forceinline void *ParameterName(const ECBase::ECString &name)
-{
-    return const_cast<ECBase::ECString *>(&name);
-}
 
 } // namespace GraphicsStructures

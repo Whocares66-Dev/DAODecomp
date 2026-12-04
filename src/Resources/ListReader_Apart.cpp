@@ -10,10 +10,6 @@ namespace Gff4
 
 namespace Gff4
 {
-struct StructBuf
-{
-    int a, b, c, d;
-};
 } // namespace Gff4
 
 namespace Gff4

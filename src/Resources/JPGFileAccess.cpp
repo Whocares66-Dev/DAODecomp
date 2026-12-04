@@ -313,40 +313,11 @@ class FeslRecordTarget
     virtual void vf54(void *flags, void *data, int count);
 };
 
-struct FeslRecordLocal
-{
-    FeslRecordLocal();
-    __int64 value;
-    int flag;
-};
-
-class FeslTextInit
-{
-  public:
-    char buf[0x40];
-    FeslTextInit(char *s);
-};
-
-class FeslPersonaOut
-{
-  public:
-    int pad0[3];
-    ~FeslPersonaOut();
-};
-
 class FeslPersonaSource
 {
   public:
     virtual void vf00();
     virtual char *vf04(int a, int b, int c, int d);
-};
-
-class FeslTosResponse
-{
-  public:
-    char pad0[0xC];
-    char *body;
-    unsigned char GetString(const char *name, char *out, int size);
 };
 
 class FeslAwardObject
@@ -364,97 +335,6 @@ class FeslOptionTarget
     virtual void vf08(unsigned char v);
 };
 
-static __forceinline void ReportLoginError(int *codeBits, OnlineFeatures *self)
-{
-    int error = reinterpret_cast<int>(codeBits);
-    if (g_clientExoApp != 0)
-    {
-        IGUISystem *gs = g_clientExoApp->guiSystem;
-        if (gs != 0)
-        {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(gs->Scene(ScriptConst::GUI_LOGIN));
-            if (login != 0)
-            {
-                login->ShowErrorResult(error, 0, 0);
-            }
-        }
-    }
-    ECBase::ECString text = self->GetFeslErrorText(error, 0, 0);
-}
-
-static __forceinline OnlineFeatures::Achievement *AchievementAtInline(
-    ECBase::ECDynArray<OnlineFeatures::Achievement> &arr, unsigned int i)
-{
-    if (!arr.RawFirst() || !(i < arr.InlineSize()))
-        return &ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
-    OnlineFeatures::Achievement *volatile *p = &arr.RawFirstRef();
-    return &(*p)[i];
-}
-
-static __forceinline OnlineFeatures::Achievement &AchievementAtBarrier(
-    ECBase::ECDynArray<OnlineFeatures::Achievement> &arr, const unsigned int &i)
-{
-    if (!arr.RawFirst() || i >= arr.InlineSize())
-        return ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
-    _ReadWriteBarrier();
-    return arr.RawFirst()[i];
-}
-
-static __forceinline AddInRecord &UncheckedRecord(ECBase::ECDynArray<AddInRecord> &arr, unsigned int i)
-{
-    if (!arr.RawFirst() || i >= arr.InlineSize())
-        return ECBase::ECDynArray<AddInRecord>::s_default;
-    AddInRecord *volatile *p = &arr.RawFirstRef();
-    return (*p)[i];
-}
-
-class ProfileFieldText
-{
-  public:
-    __forceinline ProfileFieldText(const wchar_t *value)
-    {
-        get().ECString::ECString(value);
-    }
-    __forceinline ~ProfileFieldText() throw()
-    {
-        get().~ECString();
-    }
-    __forceinline ECBase::ECString &get()
-    {
-        return *reinterpret_cast<ECBase::ECString *>(storage);
-    }
-
-  private:
-    unsigned storage[sizeof(ECBase::ECString) / sizeof(unsigned)];
-};
-
-class WriteStringField
-{
-  public:
-    ProfileFieldText text;
-    __forceinline WriteStringField(Gff4::BlockRef &block, unsigned int id) : text(L"")
-    {
-        block.SetStringById(id, &text.get());
-    }
-};
-
-class WriteEmptyFields
-{
-  public:
-    __forceinline WriteEmptyFields(Gff4::BlockRef &rec) : field(WriteFirst(rec), Gff4::FieldId::SaveprofileContentUser)
-    {
-    }
-
-  private:
-    WriteStringField field;
-    __forceinline Gff4::BlockRef &WriteFirst(Gff4::BlockRef &rec)
-    {
-        field.WriteStringField::WriteStringField(rec, Gff4::FieldId::SaveprofileContentToken);
-        field.~WriteStringField();
-        return rec;
-    }
-};
-
 } // namespace
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -464,14 +344,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 typedef Messages::Private::MemberFunctionMessageHandler<OnlineFeatures, ReConnectMessage,
                                                         &OnlineFeatures::HandleMessage>
     ReConnectHandler;
-
-static __forceinline ReConnectHandler *ConstructReConnectHandler(void *storage,
-                                                                 bool (OnlineFeatures::*fn)(const ReConnectMessage &))
-{
-    ReConnectHandler *h = new (storage) ReConnectHandler();
-    h->SetHandlerFn(fn);
-    return h;
-}
 
 // FUNCTION: 0x004E29C0
 void ECFileAccess::JPGFileAccess::PatchExifTemplate(int arg)
@@ -622,26 +494,7 @@ enum FeslFieldReason
     FeslFieldTooYoungEvenWithConsent = 16,
 };
 
-struct FeslErrorEntry
-{
-    const char *name;
-    int reason;
-    const char *GetName() const
-    {
-        return name;
-    }
-    int GetReason() const
-    {
-        return reason;
-    }
-};
-
 } // namespace
-
-static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
-{
-    s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
-}
 
 namespace
 {
@@ -838,29 +691,10 @@ class FeslAwardList
     virtual FeslAwardEntry *GetAt(int);
 };
 
-class FeslDefEntry
-{
-  public:
-    void SetName(const char *source);
-    char value[0x44];
-};
-
-class FeslTextOwner
-{
-  public:
-    void SetText(const char *s);
-};
-
 class FeslAchievementSink
 {
   public:
     virtual void vf00(void *list, int count);
-};
-
-class FeslCleanupBlob
-{
-  public:
-    void FUN_004244C0();
 };
 
 class FeslShutdownEngine
@@ -893,43 +727,6 @@ class FeslShutdownEngine
     virtual void Log(int level, const char *text);
 };
 
-struct GameRecordHalf
-{
-    int w[16];
-};
-
-struct GameRecordBlob
-{
-    char pad[4];
-    GameRecordHalf lo;
-    GameRecordHalf hi;
-    int tail;
-    void Read(void *response);
-};
-
-static __forceinline void CopyNarrowText(char *dst, const char *src)
-{
-    char c;
-    do
-    {
-        c = *src++;
-        *dst++ = c;
-    } while (c);
-}
-
-struct InlineNarrowReturn
-{
-    char storage[sizeof(ECBase::PoolCharString)];
-    __forceinline ~InlineNarrowReturn()
-    {
-        ECBase::PoolCharString &text = *reinterpret_cast<ECBase::PoolCharString *>(storage);
-        if (text.capacity() >= 16)
-        {
-            ::operator delete(const_cast<char *>(text.c_str()));
-        }
-    }
-};
-
 struct NoThrowPlace
 {
     char c;
@@ -947,50 +744,7 @@ namespace
 #pragma warning(push)
 #pragma warning(disable : 4291)
 
-struct TelemetryString
-{
-    char storage[sizeof(ECBase::ECString)];
-    __forceinline ECBase::ECString *get() const
-    {
-        return reinterpret_cast<ECBase::ECString *>(const_cast<char *>(storage));
-    }
-    __forceinline TelemetryString()
-    {
-        new (reinterpret_cast<NoThrowPlace *>(storage)) ECBase::ECString();
-    }
-    __forceinline TelemetryString(const wchar_t *s)
-    {
-        new (reinterpret_cast<NoThrowPlace *>(storage)) ECBase::ECString(s);
-    }
-    __forceinline TelemetryString(long n, const wchar_t *fmt)
-    {
-        new (reinterpret_cast<NoThrowPlace *>(storage)) ECBase::ECString(n, fmt);
-    }
-    __forceinline TelemetryString(unsigned long n, const wchar_t *fmt)
-    {
-        new (reinterpret_cast<NoThrowPlace *>(storage)) ECBase::ECString(n, fmt);
-    }
-    __forceinline TelemetryString(double n, const wchar_t *fmt)
-    {
-        new (reinterpret_cast<NoThrowPlace *>(storage)) ECBase::ECString(n, fmt);
-    }
-    __forceinline ~TelemetryString()
-    {
-        get()->~ECString();
-    }
-};
-
 #pragma warning(pop)
-
-struct AchievementLess
-{
-    bool operator()(OnlineFeatures::Achievement *a, OnlineFeatures::Achievement *b) const
-    {
-        const int left = static_cast<int>(a->sortOrder);
-        const int right = static_cast<int>(b->sortOrder);
-        return left < right || (left == right && a->id < b->id);
-    }
-};
 
 } // namespace
 
@@ -1018,14 +772,6 @@ int __fastcall DefineSaveprofileProfileStruct(OnlineFeatures *context, FileArgum
 int __fastcall DefineSaveprofileAddinStruct(OnlineFeatures *context, FileArgument file);
 
 int __fastcall DefineSaveprofileOfferStruct(OnlineFeatures *context, FileArgument file);
-
-static __forceinline void AddProfileTemplateField(Template &t, unsigned int id, unsigned int type)
-{
-    typedef void (Template::*DeclaredMethod)(unsigned int, FieldType);
-    typedef void (Template::*TypeWordMethod)(unsigned int, TypeWord);
-    DeclaredMethod method = &Template::AddField;
-    (t.*reinterpret_cast<TypeWordMethod>(method))(id, TypeWord(type));
-}
 
 } // namespace Gff4
 
@@ -1078,23 +824,6 @@ int OnlineFeatures::QueueLockerUpload(LockerUploadRequest req)
 }
 
 // From src/Online/0x0047FA60_OnlineFeatures_OnStatisticReceived.cpp
-struct FeslStatData
-{
-    char name[64];
-    float value;
-    char text[256];
-};
-
-class FeslStatIter
-{
-  public:
-    FeslStatIter *Attach(void *result);
-    unsigned char FUN_004288E0(FeslStatData &data);
-
-    void *field;
-    int value;
-    int unk8;
-};
 
 using ECBase::ECString;
 
@@ -1113,30 +842,6 @@ extern ECString g_emptyString;
 extern Fesl::LegacyCommand DAT_00BF19E4;
 
 int FUN_004310B0(Fesl::TitleParametersImpl *);
-
-static __forceinline Fesl::ServiceRegistrar *Registrar(Fesl::TitleParametersImpl *title)
-{
-    return static_cast<Fesl::ServiceRegistrar *>(title->GetSubobject1D8());
-}
-
-static __forceinline Fesl::FrameworkParametersImpl *Framework(Fesl::TitleParametersImpl *title)
-{
-    return static_cast<Fesl::FrameworkParametersImpl *>(title->GetFrameworkParameters());
-}
-
-static __forceinline Fesl::TxnService *SummaryService()
-{
-    return static_cast<Fesl::TxnService *>(FUN_0041E250()->GetService10());
-}
-
-static __forceinline TransactorImpl *SummaryTransactor()
-{
-    return reinterpret_cast<TransactorImpl *>(SummaryService()->vf00());
-}
-
-static void IgnoreFlush()
-{
-}
 
 // The section owns a list whose fallback is passed to its constructor by value.
 template <> inline ListDefault::pair() : first(), second(ECString())

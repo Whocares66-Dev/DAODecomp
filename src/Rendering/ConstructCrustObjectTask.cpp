@@ -13,33 +13,6 @@ void __cdecl PushPoolId(unsigned int id);
 
 void __cdecl PopPoolId(unsigned int id) throw();
 
-struct PoolIdScope
-{
-    unsigned int id;
-    PoolIdScope(unsigned int i) : id(i)
-    {
-        PushPoolId(i);
-    }
-    ~PoolIdScope()
-    {
-        PopPoolId(id);
-    }
-};
-
-class ScopedPoolId
-{
-  public:
-    unsigned int id;
-    ScopedPoolId(unsigned int value) : id(value)
-    {
-        ECMemory::PushPoolId(id);
-    }
-    ~ScopedPoolId() throw()
-    {
-        ECMemory::PopPoolId(id);
-    }
-};
-
 // From
 // src/Rendering/0x00572A60_GraphicsStructures_ConstructMergeObjectTask_ConstructMergeObjectTask.cpp
 // FUNCTION: 0x00572A60

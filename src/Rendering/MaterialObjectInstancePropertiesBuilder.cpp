@@ -17,21 +17,7 @@ struct AttrMap
 
 using GraphicsStructures::AttrMap;
 
-struct AttrIterator
-{
-    AttrMap::Entries::const_iterator it;
-    bool more;
-};
-
 typedef std::list<AttrMap::Entries::value_type> AttrList;
-
-template <class Node> static __forceinline AttrList::const_iterator First(Node *head, const AttrList *list)
-{
-    // This is the embedded list of the attribute map already read by the caller.
-    __assume(list != 0);
-    Node *first = *(Node **)head;
-    return AttrList::const_iterator(first, list);
-}
 
 static __forceinline void *MakeMaterial(void *p)
 {

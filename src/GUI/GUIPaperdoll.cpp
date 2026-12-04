@@ -224,16 +224,6 @@ static __forceinline unsigned int RandModU(unsigned int n)
     return (unsigned int)rand() % n;
 }
 
-static __forceinline Renderer::ClearColor MakeClearColor(float r, float g, float b, float a)
-{
-    Renderer::ClearColor c;
-    c.r = r;
-    c.g = g;
-    c.b = b;
-    c.a = a;
-    return c;
-}
-
 static __forceinline const ECBase::ECString *CameraNamePtr(const ECBase::ECString &name)
 {
     return &name;
@@ -303,13 +293,6 @@ template <class T> static __forceinline void RegisterTokenObject(const ECBase::E
     unsigned hash = Crc32Wide((void *)name.c_str(), (int)name.size());
     tm->SetObject(hash, object);
     tm->tokens.SetMemberName((void *)&name, hash);
-}
-
-template <class A> static __forceinline void RegisterNamedMember(A *attr, const ECBase::ECString &name, void *member)
-{
-    unsigned hash = Crc32Wide((void *)name.c_str(), (int)name.size());
-    attr->AddMember(hash, member);
-    attr->SetMemberName((void *)&name, hash);
 }
 
 template <class T> static __forceinline void RegisterMessageText(const ECBase::ECString &name)

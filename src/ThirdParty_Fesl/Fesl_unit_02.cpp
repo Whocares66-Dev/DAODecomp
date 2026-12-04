@@ -6,18 +6,6 @@
 #include "Fesl/FeslUnknown_004422B0.h"
 #include "DirtySDK/TagField.h"
 
-static __forceinline bool ReadHistoryText(Fesl::TxnPacket *owner, const char *key, char *dest)
-{
-    const char *field = owner->Find(key);
-    if (field)
-    {
-        DirtySDK::TagFieldGetString(field, dest, 32, "");
-        return true;
-    }
-    dest[0] = 0;
-    return false;
-}
-
 // Initializes the empty tree: zeroed anchor pointing at itself, no nodes.
 // From src/ThirdParty_Fesl/0x004422F0_FUN_004422F0.cpp
 // FUNCTION: 0x004422F0

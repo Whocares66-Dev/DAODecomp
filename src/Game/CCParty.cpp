@@ -335,10 +335,6 @@ static __forceinline FollowerInfo &LookupFollower(ECBase::ECHashMap<unsigned int
     return m.defaultValue;
 }
 
-struct RegisterTokenHelperTag
-{
-};
-
 static __forceinline void RegisterTokenObject(SmartData::TokenManager *&tm, const ECBase::ECString &name,
                                               SmartData::SmartObject *obj)
 {

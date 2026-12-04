@@ -85,23 +85,6 @@ extern unsigned int g_multisampleRequest;
 
 extern unsigned int g_multisampleLimit;
 
-static __forceinline Graphics::RenderTarget **BoundSlot(unsigned i)
-{
-    if (!(i < Renderer::s_boundTargets.Size()))
-    {
-        return &FixedArray<Graphics::RenderTarget *>::s_default;
-    }
-    return reinterpret_cast<Graphics::RenderTarget **>(Renderer::s_boundTargets.Data()) + i;
-}
-
-static __forceinline void InitializeClearColor(Renderer::ClearColor &color)
-{
-    color.r = 0.0f;
-    color.g = 0.0f;
-    color.b = 0.0f;
-    color.a = 1.0f;
-}
-
 extern CClientOptions *g_ClientOptions;
 
 extern bool g_lowEndHardwareMode;
@@ -206,12 +189,6 @@ typedef General::SafePointer<ObjectNodeLightReference> LightReference;
 
 // Keep the request header's original string layout isolated from the STL.
 
-template <class T> static __forceinline void AddUnique(ECBase::ECDynArray<T> *entries, const T &value)
-{
-    if (entries->IndexOf(value) == -1)
-        entries->push_back(value);
-}
-
 namespace Renderer
 {
 void __cdecl ApplyFBEffectRequestToLoaded(FBEffectRequest *request);
@@ -221,19 +198,5 @@ void __cdecl ApplyFBEffectRequestToLoaded(FBEffectRequest *request);
 namespace Renderer
 {
 void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<FrameBufferEffect *> *effects);
-
-static __forceinline const ShaderParameter &ScreenshotAt(const ShaderParameterList &queue, unsigned index)
-{
-    if (index < queue.size())
-        return queue[index];
-    return VectorAtOrEmpty<ShaderParameter>::s_default;
-}
-
-static __forceinline void SaveRenderTarget(Renderer *renderer, Graphics::GraphicsDriver *driver, unsigned i,
-                                           const ECBase::ECString &name)
-{
-    driver->SaveToFileOther(renderer->GetRenderTarget(), name, ScreenshotAt(renderer->vec2C, i).imageFormat,
-                            ScreenshotAt(renderer->vec2C, i).crop, ScreenshotAt(renderer->vec2C, i).imageInfo);
-}
 
 } // namespace Renderer

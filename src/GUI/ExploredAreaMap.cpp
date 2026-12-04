@@ -380,11 +380,6 @@ void __stdcall ResampleImage(int a1, int a2, int a3, int a4, int a5, int a6, int
 
 // From src/GUI/0x0072B750_GUI_TournamentScoreboardEntry_TournamentScoreboardEntry.cpp
 
-static __forceinline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
-{
-    return ECFileAccess::Aliases::Get()->Find(name);
-}
-
 // From src/GUI/0x007C9C60_MinimapRefreshOperation_Execute.cpp
 // FUNCTION: 0x007C9C60
 void MinimapRefreshOperation::Execute()

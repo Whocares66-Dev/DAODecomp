@@ -1317,11 +1317,6 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLBoundingBox(XML_Document_Nod
     flatRef->SetVector4Field((Gff4::FieldRef *)flatRef->GetTemplateView().FindFieldById(0x17a7), &lo.x);
 }
 
-static __forceinline void SetDwordById_5A4770(Gff4::FlatRef *ref, unsigned int id, unsigned int value)
-{
-    ref->SetDwordField(ref->GetTemplateView().FindFieldById(id), &value);
-}
-
 namespace GraphicsStructures
 {
 // 0x00599C40: the vector's first element, or null when it is empty; out of line
@@ -1340,10 +1335,6 @@ __declspec(noinline) inline void Gff4::FlatRef::SetByteField(void *field, const 
         *(unsigned char *)GetFieldPtr(field) = *value;
 }
 
-static __forceinline void SetVector_g7(Gff4::FlatRef *out, unsigned int id, const Math::Vector4f &v)
-{
-    out->SetVector4Field(out->GetTemplateView().FindFieldById(id), &v.x);
-}
 static __forceinline void SetFloat_g7(Gff4::FlatRef *out, unsigned int id, const float *v)
 {
     out->SetFloatField(out->GetTemplateView().FindFieldById(id), v);
@@ -1591,61 +1582,9 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLIrradianceMap(XML_Document_N
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-static __forceinline void SetFloatVal_g8(Gff4::FlatRef *out, unsigned int id, const float *v)
-{
-    out->SetFloatField(out->GetTemplateView().FindFieldById(id), v);
-}
-
-static __forceinline void SetDwordVal_g8(Gff4::FlatRef *out, unsigned int id, const unsigned int *v)
-{
-    out->SetDwordField(out->GetTemplateView().FindFieldById(id), v);
-}
-
-static __forceinline void SetByteVal_g8(Gff4::FlatRef *out, unsigned int id, const unsigned char *v)
-{
-    out->SetByteField(out->GetTemplateView().FindFieldById(id), v);
-}
-
 static __forceinline void SetByteById_g8(Gff4::FlatRef *out, unsigned int id, unsigned char value)
 {
     out->SetByteField(out->GetTemplateView().FindFieldById(id), &value);
-}
-
-static __forceinline void SetDwordById_g8(Gff4::FlatRef *out, unsigned int id, unsigned int value)
-{
-    out->SetDwordField(out->GetTemplateView().FindFieldById(id), &value);
-}
-
-struct TemplateViewTemp_g8
-{
-    Gff4::TemplateView view;
-    __forceinline TemplateViewTemp_g8()
-    {
-    }
-};
-
-static __forceinline void SetDwordByIdT_g8(Gff4::FlatRef *out, unsigned int id, unsigned int value,
-                                           const TemplateViewTemp_g8 &temp = TemplateViewTemp_g8())
-{
-    out->SetDwordField(out->GetTemplateView((void *)&temp)->FindFieldById(id), &value);
-}
-
-static __forceinline void SetFloatByIdT_g8(Gff4::FlatRef *out, unsigned int id, float value,
-                                           const TemplateViewTemp_g8 &temp = TemplateViewTemp_g8())
-{
-    out->SetFloatField(out->GetTemplateView((void *)&temp)->FindFieldById(id), &value);
-}
-
-static __forceinline void SetByteByIdT_g8(Gff4::FlatRef *out, unsigned int id, unsigned char value,
-                                          const TemplateViewTemp_g8 &temp = TemplateViewTemp_g8())
-{
-    out->SetByteField(out->GetTemplateView((void *)&temp)->FindFieldById(id), &value);
-}
-
-static __forceinline void SetByteRefT_g8(Gff4::FlatRef *out, unsigned int id, const unsigned char &value,
-                                         const TemplateViewTemp_g8 &temp = TemplateViewTemp_g8())
-{
-    out->SetByteField(out->GetTemplateView((void *)&temp)->FindFieldById(id), &value);
 }
 
 // The attribute name and default are by-reference temporaries of a derived string.

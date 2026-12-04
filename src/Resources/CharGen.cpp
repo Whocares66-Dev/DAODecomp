@@ -73,11 +73,6 @@ void ReleaseRims();
 
 void __cdecl _invalid_parameter_noinfo();
 
-struct FlatRefLocal
-{
-    int v[4];
-};
-
 void _invalid_parameter_noinfo();
 
 // FUNCTION: 0x007B1740
@@ -147,11 +142,6 @@ void CharGen::ReleaseRims()
 void __stdcall ResampleImage(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int mode);
 
 // From src/GUI/0x0072B750_GUI_TournamentScoreboardEntry_TournamentScoreboardEntry.cpp
-
-static __forceinline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
-{
-    return ECFileAccess::Aliases::Get()->Find(name);
-}
 
 // From src/Resources/0x007B1910_Gff4_FlatRef_GetFieldRefById.cpp
 // FUNCTION: 0x007B1910

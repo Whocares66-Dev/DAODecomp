@@ -210,7 +210,3 @@ template <class T> __declspec(noinline) int ECDynArray<T>::IndexOf(const T &valu
 // The pass looks its parameters up by name id through a by-value helper: the id
 // is stored in an argument slot and its address passed to TryFind in both
 // branches.
-static __forceinline Map<unsigned int, void *>::Iterator FindById(Map<unsigned int, void *> &map, unsigned int id)
-{
-    return map.TryFind(id);
-}

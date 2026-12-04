@@ -276,11 +276,6 @@ void __stdcall ResampleImage(int a1, int a2, int a3, int a4, int a5, int a6, int
 
 // From src/GUI/0x0072B750_GUI_TournamentScoreboardEntry_TournamentScoreboardEntry.cpp
 
-static __forceinline const ECBase::ECString &FindFileAlias(const ECBase::ECString &name)
-{
-    return ECFileAccess::Aliases::Get()->Find(name);
-}
-
 // FUNCTION: 0x00726BE0
 GUI::Recipe::Recipe(int id, unsigned type, unsigned skill, void *name, void *product)
     : a58(id), a68(type), a78(skill), a88(*static_cast<const ECBase::ECString *>(name)),

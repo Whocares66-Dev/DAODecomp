@@ -138,45 +138,6 @@ struct EffectBuf
     unsigned char b28;
 };
 
-struct ClipRequest
-{
-    float f00;
-    float f04;
-    float f08;
-    int pad0c;
-    float f10;
-    float f14;
-    unsigned char b18;
-    unsigned char p19;
-    unsigned char p1a;
-    unsigned char p1b;
-    int u1c;
-    int a20;
-    unsigned char b24;
-    unsigned char p25;
-    unsigned char p26;
-    unsigned char p27;
-    int c28;
-    int d2c;
-    unsigned char e30;
-    unsigned char p31;
-    unsigned char p32;
-    unsigned char p33;
-    float f34;
-    float f38;
-    int pad3c;
-    float f40;
-    float f44;
-    float f48;
-    int pad4c;
-    unsigned char b50;
-    unsigned char b51;
-    unsigned char p52;
-    unsigned char p53;
-    int i54;
-    float f58;
-};
-
 __declspec(align(16)) struct ClipPlacement
 {
     unsigned char b00;
@@ -240,13 +201,6 @@ struct __declspec(align(16)) ZeroVec4
     ZeroVec4() : x(0), y(0), z(0)
     {
     }
-};
-
-struct RawItemMove
-{
-    int p0, p1, p2, p3, p4, p5, p6, p7;
-    int q0, q1, q2, q3, q4, q5, q6, q7;
-    int r0, r1, r2, r3, r4, r5, r6, r7;
 };
 
 typedef unsigned int ColumnId;

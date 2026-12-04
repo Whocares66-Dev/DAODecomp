@@ -188,21 +188,9 @@ class VSlots
     virtual void vf70(void *visitor);
 };
 
-class Visitor
-{
-  public:
-    int pad0[9];
-    unsigned flags; // +0x24
-};
-
 } // namespace GraphicsStructures
 
 extern ECBase::ECString g_emptyString;
-
-struct MorphTmp
-{
-    float x, y, z, w;
-};
 
 __forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
 {
@@ -284,10 +272,6 @@ __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::push_ba
 // The callees take the name by address; the exe passes a temporary bound to a
 // reference, whose address is taken again at the call (lea), not the
 // constructor's returned this.
-static __forceinline const ECBase::ECString *NameArgument(const ECBase::ECString &name)
-{
-    return &name;
-}
 
 #pragma intrinsic(_ReadBarrier, _WriteBarrier, _ReadWriteBarrier)
 
@@ -295,14 +279,6 @@ namespace GraphicsStructures
 {
 class TriggerSubObject;
 
-}
-
-static __forceinline void Homog(const float *v, float *out)
-{
-    float inv = (v[3] != 0.0f) ? 1.0f / v[3] : 1.0f;
-    out[0] = inv * v[0];
-    out[1] = v[1] * inv;
-    out[2] = inv * v[2];
 }
 
 namespace Geometry
@@ -346,23 +322,6 @@ namespace GraphicsStructures
 Graphics::IBaseObject *CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, int physics,
                                           int ownerId, int flagA, int flagB, float lifetime);
 
-}
-
-// Storage stays with the caller if construction throws. VC8 otherwise emits
-// an unwind handler for the standard placement delete.
-
-namespace
-{
-enum InPlace
-{
-    inPlace
-};
-
-} // namespace
-
-__forceinline void *operator new(size_t, void *storage, InPlace) throw()
-{
-    return storage;
 }
 
 namespace GraphicsStructures
@@ -436,11 +395,6 @@ __forceinline void GetExportFootprint(ExportValue &value, unsigned *system, unsi
 
 } // namespace GraphicsStructures
 
-static __forceinline bool HasAnimationTree(GraphicsStructures::Object *object, const wchar_t *name)
-{
-    return object->FindAnimationTree(name) != 0;
-}
-
 namespace Animation
 {
 class ModelAnimationTree;
@@ -458,13 +412,6 @@ template <> inline ECBase::ECDynArray<GraphicsStructures::Object *>::~ECDynArray
 }
 
 // This instantiation also has callers that use the out-of-line vector::size().
-static __forceinline Animation::ModelAnimationTree **AnimationTreeAt(
-    ECBase::ECDynArray<Animation::ModelAnimationTree *> &trees, unsigned int index)
-{
-    if (trees.RawFirst() != 0 && index < trees.InlineSize())
-        return &trees.CheckedAt(index);
-    return &ECBase::ECDynArray<Animation::ModelAnimationTree *>::s_default;
-}
 
 template <class T> __forceinline T *RangeBegin(ECBase::ECDynArray<T> &v)
 {
@@ -479,19 +426,6 @@ template <class T> __forceinline T *RangeEnd(ECBase::ECDynArray<T> &v)
 namespace
 {
 // the children's element range through the vector's own checked iterators
-template <class T> __forceinline T *ChildrenBegin(ECBase::ECDynArray<T> &children)
-{
-    if (children.size())
-        return &*children.begin();
-    return 0;
-}
-
-template <class T> __forceinline T *ChildrenEnd(ECBase::ECDynArray<T> &children)
-{
-    if (children.size())
-        return &*(children.end() - 1) + 1;
-    return 0;
-}
 
 } // namespace
 
@@ -501,14 +435,6 @@ namespace Graphics
 {
 class ISceneInstance;
 
-}
-
-static __forceinline Graphics::IRenderableNode **NodePtrAt(ECBase::ECDynArray<Graphics::IRenderableNode *> &nodes,
-                                                           unsigned int i)
-{
-    if (i < nodes.InlineSize())
-        return &nodes.CheckedAt(i);
-    return &ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
 }
 
 __forceinline Graphics::IRenderableNode *&NodeAt(ECBase::ECDynArray<Graphics::IRenderableNode *> &nodes, unsigned int i)
@@ -535,29 +461,6 @@ template <> inline __declspec(noinline) void std::vector<GraphicsStructures::Obj
     resize(_Newsize, 0);
 }
 
-static __forceinline void CopyRenderableNodeFlags(Graphics::IRenderableNode *dst, const Graphics::IRenderableNode *src)
-{
-    unsigned old = dst->flags;
-    unsigned value = src->flags;
-    dst->flags = value;
-    if (value != old)
-    {
-        dst->SyncUmbraProperties(old);
-    }
-}
-
-namespace
-{
-struct ObjectUmbraProxy
-{
-    Umbra::Object *primaryObject;
-    Umbra::Object *secondaryObject;
-    Umbra::ReferenceCount *model;
-    bool castsShadow;
-};
-
-} // namespace
-
 __forceinline bool IsTarget(const GraphicsStructures::ExportValue &value, const void *target)
 {
     if (value.valueType > 3)
@@ -579,12 +482,6 @@ __forceinline bool IsTarget(const GraphicsStructures::ExportValue &value, const 
     return false;
 }
 
-static __forceinline ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> &TreeEntries(
-    Animation::ModelAnimationTree *t)
-{
-    return reinterpret_cast<ECBase::ECDynArray<Animation::ModelAnimationTree::Entry> &>(t->entries);
-}
-
 __forceinline GraphicsStructures::ExportValue &GetExportValueOrNull(GraphicsStructures::Object *self,
                                                                     unsigned int index)
 {
@@ -593,20 +490,7 @@ __forceinline GraphicsStructures::ExportValue &GetExportValueOrNull(GraphicsStru
     return ECBase::ECDynArray<GraphicsStructures::ExportValue>::s_default;
 }
 
-static __forceinline GraphicsStructures::GraphicsStructuresManager *Identity(
-    GraphicsStructures::GraphicsStructuresManager *manager)
-{
-    return manager;
-}
-
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
-
-static __forceinline GraphicsStructures::ObjectNode *GetRootNode(GraphicsStructures::ObjectNode *node)
-{
-    while (node->parent)
-        node = node->parent;
-    return node;
-}
 
 namespace GraphicsStructures
 {
@@ -619,17 +503,6 @@ void SetColor(Graphics::IBaseObject *object, void *color);
 
 // The world translation is the matrix's last column; the orientation comes
 // from the matrix scaled by the object's uniform scale.
-static __forceinline void ReadPlacement(GraphicsStructures::ObjectNodeMesh *mesh, GraphicsStructures::Object *owner,
-                                        Math::Vector4f &place, Quaternion &orientation)
-{
-    Math::Matrix4x4f *matrix =
-        reinterpret_cast<Math::Matrix4x4f *>(static_cast<Graphics::IRenderableNode *>(mesh)->GetWorldMatrix());
-    place.x = matrix->row0.w;
-    place.y = matrix->row1.w;
-    place.z = matrix->row2.w;
-    place.w = matrix->row3.w;
-    matrix->ToQuaternion(&orientation.x, owner->scale);
-}
 
 // From src/Rendering/0x005502D0_GraphicsStructures_Object_GetFrameDelta.cpp
 // FUNCTION: 0x005502D0
@@ -644,85 +517,11 @@ namespace
 typedef Multithreading::SynchSafePointer<Animation::AnimationTree> AnimationTreeHandle;
 
 // GetTreeHandle constructs the handle in caller-provided return storage.
-class AnimationTreeResult
-{
-  public:
-    __forceinline explicit AnimationTreeResult(Animation::ModelAnimationTree *tree)
-    {
-        tree->GetTreeHandle(storage);
-    }
-
-    __forceinline ~AnimationTreeResult()
-    {
-        Handle().~AnimationTreeHandle();
-    }
-
-    __forceinline AnimationTreeHandle &Handle()
-    {
-        return *reinterpret_cast<AnimationTreeHandle *>(storage);
-    }
-
-  private:
-    void *storage[sizeof(AnimationTreeHandle) / sizeof(void *)];
-};
 
 } // namespace
 
-static __forceinline void UpdateExportController(GraphicsStructures::ExportValue &value, Animation::BlendNode *nodes,
-                                                 unsigned int nodeCount, Animation::ClipContribution *overrides,
-                                                 unsigned int overrideCount, Animation::ClipContribution *additives,
-                                                 unsigned int additiveCount, unsigned __int64 *tracks,
-                                                 unsigned int trackCount, int trackStride,
-                                                 const Math::Vector4f &animationScale, unsigned int trackBase)
-{
-    Animation::Animation &controller = reinterpret_cast<Animation::Animation &>(value);
-    const int scale = reinterpret_cast<int>(&animationScale);
-    switch (value.valueType)
-    {
-    case 0:
-        controller.UpdateFloatController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
-                                         trackCount, trackStride, scale, trackBase);
-        break;
-    case 1:
-        controller.UpdateVectorController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
-                                          trackCount, trackStride, scale, trackBase);
-        break;
-    case 2:
-        controller.UpdateRotationController(nodes, nodeCount, overrides, overrideCount, additives, additiveCount,
-                                            tracks, trackCount, trackStride, scale, trackBase);
-        break;
-    case 3:
-        controller.UpdateVector4Controller(nodes, nodeCount, overrides, overrideCount, additives, additiveCount, tracks,
-                                           trackCount, trackStride, scale, trackBase);
-        break;
-    }
-}
-
-static __forceinline Math::Vector4f TriggerSegmentDelta(const Math::Vector4f &end, __m128 start)
-{
-    Math::Vector4f delta;
-    delta.v = _mm_sub_ps(end.v, start);
-    return delta;
-}
-
-static __forceinline Vector3f TriggerSegmentDirection(const Math::Vector4f &delta, float &length)
-{
-    Math::Vector4f v;
-    v.v = delta.v;
-    length = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
-    Vector3f input(delta.v);
-    return Vector3::Normalized(input);
-}
-
 // attachedObjects' first element as DetachFromPhysicsScene and
 // ReleaseNodePhysicsActor read it: the second default slot when empty
-static __forceinline GraphicsStructures::Object *&FirstAttachedObject(
-    ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
-{
-    if (objects.InlineSize() != 0)
-        return objects.CheckedAt(0);
-    return ECBase::ECDynArray<GraphicsStructures::Object *>::s_default2;
-}
 
 // FUNCTION: 0x00550650
 void GraphicsStructures::ParticleVertexStandard::SetParticleVertexStandard(const Vector3 &p, const Math::Float4 &uv,

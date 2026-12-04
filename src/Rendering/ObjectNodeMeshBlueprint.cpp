@@ -471,14 +471,6 @@ static __forceinline ObjectBlueprint *BlueprintOf(const GUI::HeadPreset::ModelWe
 {
     return const_cast<GUI::HeadPreset::ModelWeight &>(weight).handle.Get();
 }
-static __forceinline unsigned MeshCount(ObjectBlueprint &blueprint)
-{
-    return blueprint.meshes.InlineSize();
-}
-static __forceinline bool HasMeshes(const ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > &meshes)
-{
-    return meshes.InlineSize() != 0;
-}
 static __forceinline Multithreading::SynchSafePointer<ObjectBlueprint> &BlueprintHandle(
     const GUI::HeadPreset::ModelWeight &weight)
 {

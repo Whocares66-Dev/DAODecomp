@@ -41,28 +41,9 @@ extern const unsigned char DAT_00B593FE;
 
 // The default arguments are distinct temporaries with their own lifetimes (Load
 // 0x0079A1D0).
-class TriggerDefaultString : public ECBase::ECString
-{
-  public:
-    TriggerDefaultString(const wchar_t *s) : ECBase::ECString(s)
-    {
-    }
-};
-
-class TriggerDefaultResRef : public CResRef
-{
-  public:
-    TriggerDefaultResRef(char *s) : CResRef(s)
-    {
-    }
-};
 
 // By-value construction preserves the temporary and its cleanup at the
 // assignment.
-static __forceinline void AssignTemplateName(ECBase::ECString &destination, ECBase::ECString name)
-{
-    destination = name;
-}
 
 // FUNCTION: 0x0067A690
 void *CCTrigger::Create(int type)
@@ -84,23 +65,6 @@ void *CCTrigger::Create(int type)
     default:
         return new CCTrigger();
     }
-}
-
-static __forceinline float TriggerDotXYZ(const Math::Vector4f &a, const Math::Vector4f &b)
-{
-    return a.y * b.y + b.x * a.x + a.z * b.z;
-}
-
-static __forceinline Math::Vector4f TriggerSubtract(const Math::Vector4f &a, const Math::Vector4f &b)
-{
-    Math::Vector4f d;
-    d.v = _mm_sub_ps(a.v, b.v);
-    return d;
-}
-
-static __forceinline Math::Vector4f TriggerScale(const Math::Vector4f &v, float t)
-{
-    return Math::Vector4f(t * v.x, t * v.y, t * v.z);
 }
 
 // FUNCTION: 0x0079A7E0
@@ -268,9 +232,4 @@ void CCTrigger::RegisterSaveStruct(void *registry)
     Gff4::Template b(0x52475254);
     DefineSaveStruct(&b, registry);
     s_saveTemplate = ((Gff4::RootedFile *)registry)->AddTemplate(&b);
-}
-
-static __forceinline void SetTriggerTag(CCTrigger *trigger, const ECBase::ECString &tag)
-{
-    trigger->SetTag(const_cast<ECBase::ECString *>(&tag));
 }

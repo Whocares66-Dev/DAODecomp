@@ -20,18 +20,6 @@
 
 extern ECBase::ECString g_emptyString;
 
-namespace Online
-{
-class XMLAttributesPair
-{
-  public:
-    int pad0[2];
-    XMLParser2::XMLAttributes first;
-    XMLParser2::XMLAttributes second;
-    ~XMLAttributesPair();
-};
-} // namespace Online
-
 // From src/Online/0x004B1CB0_Online_HttpRequest_BuildHeaders.cpp
 // FUNCTION: 0x00489640
 Online::HttpRequest::HttpRequest(unsigned type, bool withDefaults)

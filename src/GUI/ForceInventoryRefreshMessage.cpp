@@ -9,11 +9,6 @@ namespace Messages
 extern int s_classInfo[1];
 }
 
-struct ClassInfoStub
-{
-    void *parent;
-};
-
 // From src/GUI/0x00606EC0_GUI_ForceInventoryRefreshMessage_GetType.cpp
 // FUNCTION: 0x00606EC0
 void *GUI::ForceInventoryRefreshMessage::GetType()

@@ -64,30 +64,6 @@ template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 
 extern const unsigned int DAT_00AF046C;
 
-struct PlotGuidLocals
-{
-    int local20[4];
-    int local10[4];
-};
-
-struct PlotScratch
-{
-    int first[4];
-    int second[4];
-};
-
-struct PlotTemps
-{
-    int local20[4];
-    int local10[4];
-};
-
-struct ConvTemps
-{
-    int a[4];
-    int b[4];
-};
-
 inline void PushBackUnique(ECBase::ECDynArray<unsigned int> &v, unsigned int value)
 {
     if (v.IndexOf(value) == -1)
@@ -118,12 +94,6 @@ __forceinline SmartData::Attribute<unsigned int, ObjectIDMemberLookup> *GetParty
 __forceinline bool ContainsUInt(ECBase::ECDynArray<unsigned int> &v, unsigned int value)
 {
     return v.VectorContains(value);
-}
-
-static __forceinline void ReadCutStruct(const Gff4::GenericRef *value, Gff4::StructReader &reader)
-{
-    Gff4::GenericRef ref = {value->block, value->imageSize, value->a, static_cast<unsigned short>(value->typeIndex)};
-    ref.GetStructReader(reinterpret_cast<unsigned int *>(&reader));
 }
 
 // From src/Conversation/0x0068CFD0_Conversation_GetVOBank.cpp
@@ -239,107 +209,7 @@ CutscenePlayer::CutscenePlayer(Gff4::StructReader *gff4Struct, const ECBase::ECS
     Load(gff4Struct, true);
 }
 
-static __forceinline void AppendReply(ECBase::ECDynArray<unsigned int> &replies, const unsigned int &id)
-{
-    reinterpret_cast<std::vector<unsigned int *> *>(&replies)->push_back(reinterpret_cast<unsigned int *const &>(id));
-}
-
-static __forceinline Gff4::StructReader *LineReader(Gff4::ImageView &image, Gff4::StructReader &out, unsigned int line)
-{
-    return static_cast<Gff4::StructReader *>(reinterpret_cast<Conversation *>(&image)->GetLine(&out, line));
-}
-
-static __forceinline const unsigned int *Children(Gff4::ImageView &image, unsigned int line)
-{
-    Gff4::StructReader parent;
-    Gff4::StructReader *reader = LineReader(image, parent, line);
-    Gff4::TemplateView view;
-    Gff4::StructReader::ListPointer list;
-    reader->MakeListReader(&list,
-                           reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::ConversationLineChildrenList));
-    return reinterpret_cast<const unsigned int *>(list.data + list.offset) + 1;
-}
-
-static __forceinline Gff4::GenericRef MakeLineRef(Gff4::Block *block, unsigned size, unsigned offset, unsigned type)
-{
-    Gff4::GenericRef ref;
-    ref.imageSize = size;
-    ref.block = block;
-    ref.a = offset;
-    ref.typeIndex = static_cast<unsigned short>(type);
-    return ref;
-}
-
-static __forceinline Gff4::ListPtr LineList(Gff4::ImageView &image)
-{
-    Gff4::StructReader root;
-    image.GetRootStructReader(&root);
-    Gff4::TemplateView view;
-    Gff4::Field *field = root.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::ConversationLineList);
-    Gff4::ListPtr list;
-    int offset;
-    if (field)
-    {
-        int fieldOffset = field->offset;
-        offset = *reinterpret_cast<const int *>(fieldOffset + root.dataPtr);
-    }
-    if (!field || offset == -1)
-    {
-        list.list = 0;
-        list.block = 0;
-        list.imageSize = 0;
-    }
-    else
-    {
-        int dataBase = root.image->dataBase;
-        list.list = reinterpret_cast<const unsigned int *>(reinterpret_cast<char *>(root.image) + dataBase + offset);
-        list.block = reinterpret_cast<Gff4::Block *>(root.image);
-        list.imageSize = root.imageSize;
-    }
-    return list;
-}
-
-static __forceinline void ReadLineStruct(Gff4::ImageView &image, unsigned int index, Gff4::StructReader &out)
-{
-    Gff4::ListPtr list = LineList(image);
-    Gff4::GenericRef ref = MakeLineRef(list.block, list.imageSize, list.list[index * 2 + 2], list.list[index * 2 + 1]);
-    ref.GetStructReader(reinterpret_cast<unsigned int *>(&out));
-}
-
-static __forceinline unsigned int LineValue(Gff4::ImageView &image, unsigned int line, unsigned int id)
-{
-    Gff4::StructReader reader;
-    Gff4::GenericRef value;
-    return static_cast<Gff4::GenericRef *>(
-               static_cast<Gff4::StructReader *>(reinterpret_cast<Conversation *>(&image)->GetLine(&reader, line))
-                   ->GetValueRefById(&value, id))
-        ->a;
-}
-
-static __forceinline GameModeDialog *DialogMode()
-{
-    return static_cast<GameModeDialog *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_DIALOG]);
-}
-
-static __forceinline bool SkipLine(Gff4::ImageView &image, unsigned line)
-{
-    unsigned char fallback = 0;
-    Gff4::StructReader reader;
-    ReadLineStruct(image, line, reader);
-    Gff4::Field *field = reader.GetTemplateView().FindFieldById(Gff4::FieldId::ConversationLineSkip);
-    return reader.ReadByte(field, &fallback) != 0;
-}
-
 // The line getters use the embedded GFF image as their receiver.
-static __forceinline Conversation &GetLineReader(Conversation &conversation)
-{
-    return *reinterpret_cast<Conversation *>(&conversation.dlgImage);
-}
-
-static __forceinline GameModeDialog *GetDialogMode(GameModeController *controller)
-{
-    return static_cast<GameModeDialog *>(controller->modes[ScriptConst::GM_DIALOG]);
-}
 
 enum DialogueLineResult
 {
@@ -347,22 +217,3 @@ enum DialogueLineResult
     DialoguePassed,
     DialogueShown
 };
-
-static __forceinline DialogueLineResult PresentDialogueLine(Conversation &dialog, int line, unsigned speaker,
-                                                            LocString &text)
-{
-    if (!dialog.ambient && g_clientExoApp->player)
-    {
-        CAmbientDialogManager::Get()->Clear(speaker, false, false);
-        Conversation &data = GetLineReader(dialog);
-        if (!data.IsLineSkip(line) && (text.GetText()->size() || data.LineHasCut(line)))
-        {
-            if (!dialog.BeginOnce())
-                return DialogueFailed;
-            GetDialogMode(g_clientExoApp->GetGameModeController())->ShowLine(speaker, line);
-            return DialogueShown;
-        }
-        return DialoguePassed;
-    }
-    return DialogueFailed;
-}

@@ -116,66 +116,7 @@ extern unsigned int ParticleRandomSeedSpread;
 
 }
 
-static __forceinline const Vector3 &Negate(Math::Vector4f &out, const Vector3 &v)
-{
-    out.x = -v.x;
-    out.y = -v.y;
-    out.z = -v.z;
-    return reinterpret_cast<const Vector3 &>(out);
-}
-
-static __forceinline Vector3 &AsVector3(__m128 &v)
-{
-    return reinterpret_cast<Vector3 &>(v);
-}
-
-static __forceinline const Vector3 &AsVector3(const __m128 &v)
-{
-    return reinterpret_cast<const Vector3 &>(v);
-}
-
-static __forceinline const Vector3f &AsVector3f(const Math::Vector4f &v)
-{
-    return reinterpret_cast<const Vector3f &>(v);
-}
-
-static __forceinline void ScaleXYZ(Vector3f &scaled, const Math::Vector4f &v, float scale)
-{
-    scaled.x = v.x * scale;
-    scaled.y = v.y * scale;
-    scaled.z = v.z * scale;
-}
-
-static __forceinline float FastInvSqrt(const float &x)
-{
-    float r;
-    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
-    return r;
-}
-
-static __forceinline float FastRcp(const float &x)
-{
-    float r;
-    _mm_store_ss(&r, _mm_rcp_ss(_mm_load_ss(&x)));
-    return r;
-}
-
 extern unsigned g_randomState;
-
-static __forceinline Vector3f Scale(const Math::Vector4f *v, const float &s)
-{
-    Vector3f r;
-    r.x = s * v->x;
-    r.y = v->y * s;
-    r.z = s * v->z;
-    return r;
-}
-
-static __forceinline unsigned Rand15(unsigned &s)
-{
-    s = s * 0x343fd + 0x269ec3;
-    return (s >> 16) & 0x7fff;
-}
 
 class SubmitDriver
 {
@@ -472,49 +413,6 @@ float GraphicsStructures::SpriteParticle::GetPercentLifeElapsed()
 // Preserve the out-of-line axis vector accessors used by InitOrientation.
 #pragma inline_depth(0)
 #pragma inline_depth(255)
-
-static __forceinline Vector3 *VectorOutput(Math::Vector4f &v)
-{
-    return reinterpret_cast<Vector3 *>(&v);
-}
-
-static __forceinline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &p,
-                                            const GraphicsStructures::EmitterUpdateContext &context, Vector3 &direction,
-                                            __m128 *axis, float dt, Math::Vector4f &basis,
-                                            Math::Vector4f &spinAxesRight, Math::Vector4f &spinAxesUp,
-                                            Math::Vector4f &inner, Math::Vector4f &rotatedA, Math::Vector4f &rotatedB,
-                                            Math::Vector4f &side)
-{
-    float angle = dt * p.rotationSpeed * p.s_twoPi;
-    if (angle != 0.0f)
-    {
-        p.axisA = *reinterpret_cast<const __m128 *>(
-            Vector3::RotateAboutAxis(VectorOutput(spinAxesRight), &AsVector3(p.axisA), &AsVector3(*axis), angle));
-        p.axisB = *reinterpret_cast<const __m128 *>(
-            Vector3::RotateAboutAxis(VectorOutput(spinAxesUp), &AsVector3(p.axisB), &AsVector3(*axis), angle));
-        Vector3::Cross(VectorOutput(basis), &direction,
-                       Vector3::Cross(VectorOutput(inner), &direction, &AsVector3(context.vectors[1].v)));
-        Quaternion rotation = Quaternion::FromTo(&AsVector3(*axis), &AsVector3(basis.v));
-        *axis = basis.v;
-        p.axisA = Quaternion::RotateVector(&rotatedA, &rotation, &AsVector3(p.axisA))->v;
-        p.axisB = Quaternion::RotateVector(&rotatedB, &rotation, &AsVector3(p.axisB))->v;
-    }
-    else
-    {
-        basis.x = -direction.x;
-        basis.y = -direction.y;
-        basis.z = -direction.z;
-        direction.x = -direction.x;
-        direction.y = -direction.y;
-        direction.z = -direction.z;
-        Vector3f difference = Vector3f(p.position) - Vector3f(context.vectors[0].v);
-        Vector3::NormalizedPair(direction,
-                                *Vector3::Cross(VectorOutput(side), &AsVector3(basis.v), &AsVector3(difference.simd)),
-                                p.axisA.m128_f32, p.axisB.m128_f32);
-        return false;
-    }
-    return true;
-}
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 bool GraphicsStructures::SpawnVolumeMesh::vf04()

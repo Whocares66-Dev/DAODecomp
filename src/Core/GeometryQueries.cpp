@@ -7,12 +7,6 @@
 #include "Geometry.h"
 #include "Math/Vector3.h"
 
-static __forceinline float LenSq2D(const __m128 &v)
-{
-    float dz = 0.0f;
-    return v.m128_f32[0] * v.m128_f32[0] + v.m128_f32[1] * v.m128_f32[1] + dz * dz;
-}
-
 static __forceinline Math::Vector4f LineSum(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     return Math::Vector4f(_mm_add_ps(a.v, b.v));

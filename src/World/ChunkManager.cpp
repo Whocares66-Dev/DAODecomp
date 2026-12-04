@@ -103,12 +103,6 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBuffer
 
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 
-static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer::FrameBufferEffect *effect,
-                                                                       const ECBase::ECString &name)
-{
-    return effect->FindResource(&name);
-}
-
 // FUNCTION: 0x005C8210
 EC::CExteriorChunk *EC::ChunkManager::NewExteriorChunk(int id, int cellIndex, const ECBase::ECString &name)
 {
@@ -480,16 +474,6 @@ typedef WStringMap<Renderer::FrameBufferResource *> RMap;
 
 // Begin with the empty case first (the branch order here: jne to the begin()
 // path).
-static __forceinline void BeginE(RMap &m, RMap::Iterator &it)
-{
-    if (m.map.empty())
-        it.valid = false;
-    else
-    {
-        it.it = m.map.begin();
-        it.valid = true;
-    }
-}
 
 // FUNCTION: 0x005C92B0
 void EC::ChunkManager::RemovePendingRoom(void *room)

@@ -96,8 +96,3 @@ extern int s_mapFormat;
 extern PartitionDescription *s_partitionDescriptions;
 } // namespace ShadowMaps
 } // namespace Renderer
-
-static __forceinline ECBase::ECString *EffectName(const ECBase::ECString &name)
-{
-    return const_cast<ECBase::ECString *>(&name);
-}

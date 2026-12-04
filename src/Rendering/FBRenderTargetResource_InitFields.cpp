@@ -37,12 +37,6 @@ namespace Renderer
 {
 void *__cdecl GetSharedTarget(void *name);
 
-struct FBTextureParam
-{
-    int pad0[3];
-    float value;
-};
-
 } // namespace Renderer
 
 void RemoveAutoClearTarget(void *target);
@@ -58,16 +52,6 @@ void *GetSharedTarget(void *name);
 // 0x00454F20 is WideStringStream's member (WideStringStream.h), but the address
 // library names it Core::WideIostreamClearAndWrite, and the reference check
 // wants that name: called under it until the library takes the member's name.
-
-namespace Core
-{
-class WideIostream
-{
-  public:
-    WideStringStream *WideIostreamClearAndWrite(const wchar_t *text); // 0x00454F20
-};
-
-} // namespace Core
 
 __forceinline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
 {

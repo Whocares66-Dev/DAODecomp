@@ -98,11 +98,6 @@ inline ECFileAccess::PNGFileAccess::~PNGFileAccess()
 {
 }
 
-static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
-{
-    return ECFileAccess::Aliases::Get()->Find(name);
-}
-
 #ifdef DeleteFile
 #undef DeleteFile
 #endif
@@ -155,11 +150,6 @@ typedef ECBase::ECDynArray<
 static __forceinline void AddScreenshotSource(const ECBase::ECString &name)
 {
     ECResMan::Manager()->AddSource(&name, false, 0x186a5, 0, 0, 0, 0);
-}
-
-static __forceinline void ReleaseScreenshotSource(const ECBase::ECString &name)
-{
-    ECResMan::Manager()->ReleaseSource(name);
 }
 
 // FUNCTION: 0x00720790

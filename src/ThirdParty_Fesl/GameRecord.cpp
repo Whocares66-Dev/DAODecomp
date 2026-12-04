@@ -22,18 +22,6 @@ static __forceinline void FieldString(const char *field, char *out, int size)
     DirtySDK::TagFieldGetString(field, out, size, "");
 }
 
-static __forceinline bool ReadDefinitionString(Fesl::TxnPacket *owner, const char *key, char *out)
-{
-    const char *field = owner->Find(key);
-    if (field)
-    {
-        FieldString(field, out, 32);
-        return true;
-    }
-    out[0] = 0;
-    return false;
-}
-
 struct MemcheckText32
 {
     int v[8];

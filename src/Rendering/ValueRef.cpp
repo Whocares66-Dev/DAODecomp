@@ -152,10 +152,6 @@
 
 namespace Gff4
 {
-struct StructBuf
-{
-    int a, b, c, d;
-};
 
 ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 
@@ -205,16 +201,6 @@ extern FixedArray<unsigned int> s_boundTargets; // 0x00C1E8D0: the target bound 
 
 void SetRenderTarget(void *view, unsigned int slot);
 
-static __forceinline Graphics::RenderTarget **SlotRef(unsigned int slot)
-{
-    Graphics::RenderTarget **p = &FixedArray<Graphics::RenderTarget *>::s_default;
-    if (slot < s_boundTargets.Size())
-    {
-        p = (Graphics::RenderTarget **)&s_boundTargets.Data()[slot];
-    }
-    return p;
-}
-
 void SetRenderTarget(void *target, int slot);
 
 void BindMainRenderTarget(unsigned char flag);
@@ -258,15 +244,6 @@ extern unsigned char g_rendererSceneEnabled;
 extern unsigned int g_multisampleRequest;
 
 extern unsigned int g_multisampleLimit;
-
-static __forceinline Graphics::RenderTarget **BoundSlot(unsigned i)
-{
-    if (!(i < Renderer::s_boundTargets.Size()))
-    {
-        return &FixedArray<Graphics::RenderTarget *>::s_default;
-    }
-    return reinterpret_cast<Graphics::RenderTarget **>(Renderer::s_boundTargets.Data()) + i;
-}
 
 static __forceinline void InitializeClearColor(Renderer::ClearColor &color)
 {
@@ -485,16 +462,6 @@ __forceinline void *operator new(size_t size, ECBase::ECDynArray<CCObject *> *vi
     return storage;
 }
 
-static __forceinline void *MakeIterator(void *view)
-{
-    SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo *> > *result =
-        new ((ECBase::ECDynArray<GUI::HighlightInfo *> *)view)
-            SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo *> >;
-    if (result)
-        result->index = 0;
-    return result;
-}
-
 extern SmartData::TokenManager *g_tokenManager;
 
 template __declspec(noinline) void ECBase::PoolString::reserve(ECBase::PoolString::size_type);
@@ -554,29 +521,9 @@ namespace Renderer
 {
 void *__cdecl GetPreallocatedResource(int);
 
-static __forceinline FrameBufferResource *ResolveTarget(FrameBufferResource *r)
-{
-    switch (r->kind)
-    {
-    case 0:
-        return r;
-    case 1: {
-        register int index = ((FBBackbufferResource *)r)->sizeClass;
-        return (FrameBufferResource *)GetPreallocatedResource(index);
-    }
-    default:
-        return 0;
-    }
-}
-
 bool __cdecl FBParseCopy(FrameBufferFilter *, FrameBufferEffect *);
 
 } // namespace Renderer
-
-static __forceinline unsigned int CrcOf(const ECBase::ECString &s)
-{
-    return Crc32Wide(s.c_str(), (int)s.size());
-}
 
 // The original passes the left operand in ECX and the return buffer on the stack.
 // A VC8 single-inheritance member pointer expresses that convention.
@@ -600,23 +547,12 @@ namespace Renderer
 {
 void *__cdecl GetSharedTarget(void *name);
 
-struct FBTextureParam
-{
-    int pad0[3];
-    float value;
-};
-
 } // namespace Renderer
 
 void RemoveAutoClearTarget(void *target);
 
 namespace Core
 {
-class WideIostream
-{
-  public:
-    WideStringStream *WideIostreamClearAndWrite(const wchar_t *text); // 0x00454F20
-};
 
 } // namespace Core
 
@@ -1979,14 +1915,6 @@ namespace Homogeneous
 using Math::Vector4f;
 
 }
-
-class PositionedEntity
-{
-  public:
-    char pad0[0x10];
-    __declspec(align(16)) Math::Vector4f position;
-    void TransformPositionInPlace(float *matrix);
-};
 
 // From src/Rendering/0x0053AD20_MaskedFlagsDiffer.cpp
 // Candidate for 0x0053AD20 MaskedFlagsDiffer. Check: python tools/daocheck.py

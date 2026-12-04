@@ -27,16 +27,6 @@ namespace
 typedef Map<unsigned int, Gff4::Block *> BlockMap;
 }
 
-static __forceinline Gff4::TemplateView MakeTemplateView(const Gff4::Template &t)
-{
-    Gff4::TemplateView v;
-    v.imageBase = 0;
-    v.imageSize = 0;
-    v.record = reinterpret_cast<Gff4::TemplateRecord *>(const_cast<Gff4::Template *>(&t));
-    v.fields = const_cast<Gff4::Field *>(t.fields.GetData());
-    return v;
-}
-
 static __forceinline unsigned int ReadOffsetAt(Gff4::Block *block, unsigned int key)
 {
     return block->ReadUint32Checked(key, Gff4::TypeWord(4));

@@ -53,66 +53,8 @@ void *GraphicsStructures::MorphBuilderXML::TakeMorph()
 
 namespace GraphicsStructures
 {
-static __forceinline unsigned StringListCount(const Gff4::StructReader::ListPointer &list, const char *base)
-{
-    if (!base || list.offset == ~0u)
-        return 0;
-    unsigned result;
-    memcpy(&result, base + list.offset, sizeof(result));
-    return result;
-}
-
-static __forceinline unsigned NodeListCount(const Gff4::ListReader &list)
-{
-    return list.first ? *list.first : 0u;
-}
-
-static __forceinline int MorphListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
-{
-    int offset;
-    memcpy(&offset, reader.dataPtr + field.offset, sizeof(offset));
-    return offset;
-}
-
-static __forceinline void InitMorphNodeList(Gff4::ListReader &list, const Gff4::StructReader &reader,
-                                            const Gff4::Field *field)
-{
-    if (!field || MorphListOffset(reader, *field) == -1)
-    {
-        list.base = 0;
-        list.imageAddress = 0;
-        list.imageSize = 0;
-        list.elementType = ~0u;
-    }
-    else
-    {
-        const int offset = MorphListOffset(reader, *field);
-        const unsigned type = static_cast<unsigned short>(field->typeWord);
-        list.base = reinterpret_cast<char *>(reader.image) + offset + reader.image->dataBase;
-        list.imageAddress = reinterpret_cast<unsigned int>(reader.image);
-        list.imageSize = reader.imageSize;
-        list.elementType = type;
-    }
-}
 
 // These two inlined calls preserve VC8's string-temporary layout and push_back
 // argument order in both name-list loops.
-static __forceinline void AppendMorphEntry(ECBase::ECDynArray<ECBase::ECString> &names, const ECBase::ECString &name)
-{
-    names.push_back(name);
-}
 
-static __forceinline void AppendMorphName(Morph *const &morph, ECBase::ECString name, bool tint)
-{
-    const ECBase::ECString &entry = name;
-    if (tint)
-        AppendMorphEntry(morph->tintFileNames, entry);
-    else
-        AppendMorphEntry(morph->partNames, entry);
-}
-
-static __forceinline Morph::NodeInfo &GetMorphNode(MorphNodeMap &nodes, const ECBase::ECString &name)
-{
-    return nodes[name];
-}
 } // namespace GraphicsStructures

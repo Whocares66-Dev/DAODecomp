@@ -64,8 +64,3 @@ void *Input::DeviceStates::Get()
 // the device passed by value into an inline helper: the new expression's result
 // and the value InsertAt takes by address share one stack slot (0x0087DC50; a
 // named local or a converted temporary gets a second slot)
-static __forceinline void InsertDevice(ECBase::ECDynArray<ECInput::IRawInput *> &devices, ECInput::IRawInput *device,
-                                       unsigned int index)
-{
-    devices.InsertAt(device, index);
-}

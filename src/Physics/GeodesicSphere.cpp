@@ -29,24 +29,6 @@ typedef char StdOffset0_resource[offsetof(StdLayoutClass0, resource) == 0x0 ? 1 
 
 // Literal temporaries use integer storage to preserve VC8's original /GS
 // classification.
-class ResourceStringTemporary
-{
-    int storage[7];
-
-  public:
-    __forceinline ResourceStringTemporary(const wchar_t *const &text)
-    {
-        reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(text);
-    }
-    __forceinline ~ResourceStringTemporary()
-    {
-        reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::~ECString();
-    }
-    __forceinline ECBase::ECString *operator&()
-    {
-        return reinterpret_cast<ECBase::ECString *>(storage);
-    }
-};
 
 // FUNCTION: 0x00A3C9E0
 void *GeodesicSphere::GetRandomVertex()

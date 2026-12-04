@@ -100,34 +100,6 @@ static __forceinline const ECBase::ECString &TreeNameAt(ECBase::ECDynArray<ECBas
     return ECBase::ECDynArray<ECBase::ECString>::s_default;
 }
 
-static __forceinline int ReadEventListOffset(unsigned int offset, char *data)
-{
-    void *base = reinterpret_cast<void *>(offset);
-    int __based(base) *value = (int __based(base) *)(unsigned int)data;
-    return *value;
-}
-
-static __forceinline Gff4::ListReader ReadEventList(Gff4::StructReader &reader, Gff4::Field *field)
-{
-    Gff4::ListReader result;
-    int offset;
-    if (field && (offset = ReadEventListOffset(field->offset, reader.dataPtr)) != -1)
-    {
-        result.elementType = static_cast<unsigned short>(field->typeWord);
-        result.imageAddress = reinterpret_cast<int>(reader.image);
-        result.base = reinterpret_cast<char *>(reader.image) + reader.image->dataBase + offset;
-        result.imageSize = reader.imageSize;
-    }
-    else
-    {
-        result.base = 0;
-        result.imageAddress = 0;
-        result.imageSize = 0;
-        result.elementType = static_cast<unsigned int>(-1);
-    }
-    return result;
-}
-
 static __forceinline bool HasTreeSuffix(const ECBase::ECString &name, const wchar_t *extension)
 {
     ECBase::ECString suffix(extension);

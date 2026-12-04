@@ -288,19 +288,9 @@ __forceinline unsigned int &WalkPatchSlot(FixedArray<void *> &arr, unsigned int 
     return ((unsigned int *)arr.data)[i];
 }
 
-__forceinline GdaStore *GetRulesGdaStore(CRules *rules)
-{
-    return rules->gdaStore;
-}
-
 __forceinline Graphics::IBaseObject *GetAnimCurrentModel(AnimBase *anim)
 {
     return anim->modelLods->currentModel;
-}
-
-__forceinline bool GetSoundRowString(C2DASource *table, unsigned short app, unsigned int crc, ECBase::ECString &out)
-{
-    return table->GetStringByRowId(app, crc, &out);
 }
 
 __forceinline void AssignLocString(LocString &dst, const LocString &rhs)
@@ -311,27 +301,6 @@ __forceinline void AssignLocString(LocString &dst, const LocString &rhs)
     dst.tlkFlag = rhs.tlkFlag;
     dst.hasText = rhs.hasText;
     dst.isLiteral = rhs.isLiteral;
-}
-
-__forceinline Math::Vector4f SubHomogeneousVal(const Math::Vector4f &a, const Math::Vector4f &b)
-{
-    Math::Vector4f out;
-    Math::Vector4f::SubHomogeneous(&out, &a, &b);
-    return out;
-}
-
-__forceinline Math::Vector4f ScaledXYZVal(const Math::Vector4f &v, float s)
-{
-    Math::Vector4f out;
-    Math::Vector4f::ScaledXYZ(&out.x, &v.x, s);
-    return out;
-}
-
-__forceinline Math::Vector4f AddHomogeneousVal(const Math::Vector4f &a, const Math::Vector4f &b)
-{
-    Math::Vector4f out;
-    Math::Vector4f::AddHomogeneous(&out, &a, &b);
-    return out;
 }
 
 __forceinline bool ReadTableInt(C2DASource *table, unsigned short row, unsigned int column, int &out)

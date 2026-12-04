@@ -13,11 +13,6 @@
 #include "Quaternion.h"
 #include "Math/SineFade.h"
 
-static __forceinline float Len2(Vector3 v)
-{
-    return v.y * v.y + v.x * v.x + v.z * v.z;
-}
-
 __forceinline void Multiply(volatile float &out, const volatile float &a, float b)
 {
     out = a * b;
@@ -31,11 +26,6 @@ float __cdecl ReciprocalNR(float x);
 
 }
 
-static __forceinline float TwiceDiffTimes(float a, float b, float c)
-{
-    return (a - b) * 2.0 * c;
-}
-
 __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
 {
     return storage;
@@ -45,29 +35,6 @@ struct __declspec(align(16)) QuatCrossVec
 {
     float x, y, z, w;
 };
-
-static __forceinline float RotationDot(const Quaternion &a, const Quaternion &b)
-{
-    const double ax = a.x;
-    const double bw = b.w;
-    return ax * b.x + a.y * b.y + a.z * b.z + a.w * bw;
-}
-
-static __forceinline void BlendRotations(Quaternion *out, const Quaternion *a, const Quaternion *b, float fromWeight,
-                                         float toWeight)
-{
-    const double aX = fromWeight * a->x;
-    const double bX = b->x * toWeight;
-    out->x = bX + aX;
-    out->y = fromWeight * a->y + toWeight * b->y;
-
-    const double bZ = toWeight * b->z;
-    out->z = a->z * fromWeight + bZ;
-
-    const float &aW = a->w;
-    const double bW = toWeight * b->w;
-    out->w = bW + fromWeight * aW;
-}
 
 // FUNCTION: 0x004EDE20 Vector3::UnitY
 extern __declspec(selectany) Vector3 *(*const g_vector3UnitYEntry)() = &Vector3::UnitY;
@@ -1133,25 +1100,10 @@ float __cdecl FastSqrt(float x);
 
 }
 
-static __forceinline float Rsqrt(float x)
-{
-    float r;
-    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
-    r = r * ((3.0 - r * r * x) * 0.5);
-    return r;
-}
-
 namespace Math
 {
 float __cdecl FastSqrtNoRefine(float x);
 
-}
-
-static __forceinline float RsqrtEstimate(float x)
-{
-    float r;
-    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
-    return r;
 }
 
 namespace Math

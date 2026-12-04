@@ -20,30 +20,6 @@ typedef GraphicsStructures::DependencyList::DependencyMap DependencyMap;
 template __declspec(noinline) DependencyMap::Iterator DependencyMap::Base::_Mybase::lower_bound(
     const wchar_t *const &key);
 
-static __forceinline Gff4::ListReader ReadList(Gff4::StructReader &reader, Gff4::Field *field)
-{
-    if (field)
-    {
-        int offset = field->offset;
-        char *ptr = reader.dataPtr;
-        int off = *(int *)(ptr + offset);
-        if (off != -1)
-        {
-            unsigned int elem = static_cast<unsigned short>(field->typeWord);
-            char *data = reinterpret_cast<char *>(reader.image) + reader.image->dataBase + off;
-            return Gff4::ListReader(reinterpret_cast<unsigned int>(data), reinterpret_cast<unsigned int>(reader.image),
-                                    reader.imageSize, elem);
-        }
-    }
-    return Gff4::ListReader(0, 0, 0, -1);
-}
-
-static __forceinline void SetDependencyEntry(DependencyEntry *__restrict dst, const char *data, unsigned int offset)
-{
-    dst->data = data;
-    dst->offset = offset;
-}
-
 // 0x005ABAF0 returns a cursor containing both the checked STL iterator and a
 // found flag. The address library labels it as the STL's iterator-only find.
 // FUNCTION: 0x005ABAF0

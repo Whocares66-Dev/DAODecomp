@@ -16,12 +16,6 @@ unsigned int __cdecl GetPartitionMask(int index);
 
 } // namespace Renderer
 
-struct ADNodeShadowCasterNode
-{
-    int unk0;
-    unsigned unk4;
-};
-
 class ADNodeBase
 {
   public:

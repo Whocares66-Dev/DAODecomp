@@ -37,14 +37,6 @@ extern Multithreading::ThreadManager *g_threadManager;
 
 extern "C" char *__cdecl _strdup(const char *);
 
-struct ThreadNameInfo
-{
-    unsigned int dwType;
-    char *szName;
-    unsigned int dwThreadID;
-    unsigned int dwFlags;
-};
-
 void *__cdecl memset(void *, int, unsigned int);
 
 inline Multithreading::TaskQueue *&Multithreading::TaskQueueVector::FirstOrDefault()

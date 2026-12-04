@@ -9,11 +9,6 @@ namespace Messages
 extern int s_classInfo[1];
 }
 
-struct ClassInfoStub
-{
-    void *parent;
-};
-
 // From src/GUI/0x00607080_GUI_ShowJournalGUIMessage_Create.cpp
 // FUNCTION: 0x00607080
 Messages::Message *GUI::ShowJournalGUIMessage::Create()

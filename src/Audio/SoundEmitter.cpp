@@ -51,80 +51,9 @@
 
 extern ECBase::ECString g_emptyString;
 
-static __forceinline int NodeLength(const ECBase::ECString &tree, AnimBase *self, void *name)
-{
-    Graphics::IAnimatable *node = self->modelLods->currentModel->AsAnimatable();
-    int r = (int)(node->GetClipLength((ECBase::ECString *)name, &tree) * 1000.0);
-    return r;
-}
-
-static __forceinline void SetNamedAnimation(AnimBase *self, int animId, float blend, const ECBase::ECString &name,
-                                            const ECBase::ECString &treeName)
-{
-    self->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, (void *)&name, (void *)&treeName, true);
-}
-
-static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name,
-                                          ECBase::ECDynArray<Math::Float4> *values)
-{
-    static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())
-        ->SetVector4ArrayParameter((ECBase::ECString *)&name, values, false);
-}
-
 extern CRules *g_rules;
 
 extern const unsigned int DAT_00AF046C;
-
-static __forceinline const Vector3 &GetZeroVector()
-{
-    __pragma(inline_depth(0)) const Vector3 &z = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
-    __pragma(inline_depth(255)) return z;
-}
-
-static __forceinline const ECBase::ECString &TreeNameAt(ECBase::ECDynArray<ECBase::ECString> &names, unsigned int i)
-{
-    ECBase::ECString *begin = (ECBase::ECString *volatile &)names.RawFirstRef();
-    unsigned int count = begin == 0 ? 0 : (unsigned int)(names.RawLastRef() - begin);
-    if (i < count)
-    {
-        return *((ECBase::ECString *volatile &)names.RawFirstRef() + i);
-    }
-    return ECBase::ECDynArray<ECBase::ECString>::s_default;
-}
-
-static __forceinline int ReadEventListOffset(unsigned int offset, char *data)
-{
-    void *base = reinterpret_cast<void *>(offset);
-    int __based(base) *value = (int __based(base) *)(unsigned int)data;
-    return *value;
-}
-
-static __forceinline Gff4::ListReader ReadEventList(Gff4::StructReader &reader, Gff4::Field *field)
-{
-    Gff4::ListReader result;
-    int offset;
-    if (field && (offset = ReadEventListOffset(field->offset, reader.dataPtr)) != -1)
-    {
-        result.elementType = static_cast<unsigned short>(field->typeWord);
-        result.imageAddress = reinterpret_cast<int>(reader.image);
-        result.base = reinterpret_cast<char *>(reader.image) + reader.image->dataBase + offset;
-        result.imageSize = reader.imageSize;
-    }
-    else
-    {
-        result.base = 0;
-        result.imageAddress = 0;
-        result.imageSize = 0;
-        result.elementType = static_cast<unsigned int>(-1);
-    }
-    return result;
-}
-
-static __forceinline bool HasTreeSuffix(const ECBase::ECString &name, const wchar_t *extension)
-{
-    ECBase::ECString suffix(extension);
-    return name.EndsWithNoCase(suffix, 4);
-}
 
 // FUNCTION: 0x0069F5E0
 void SoundEmitter::SetPosition(const Math::Vector4f *pos)
@@ -141,64 +70,6 @@ void SoundEmitter::SetPosition(const Math::Vector4f *pos)
 void AnimBase::SetWeightRequest(int slot, int mode, float value, float blend)
 {
     weightRequests.SetRequest(slot, mode, value, blend);
-}
-
-static __forceinline TintBlock *OverrideAtChest(ECBase::ECDynArray<TintBlock> *vec, const volatile unsigned int &i,
-                                                unsigned int offset)
-{
-    TintBlock *first = vec->RawFirst();
-    if (first != 0)
-    {
-        unsigned int n = static_cast<unsigned int>(vec->RawLast() - first);
-        if (i < n)
-        {
-            return reinterpret_cast<TintBlock *>(reinterpret_cast<char *>((TintBlock *volatile &)vec->RawFirstRef()) +
-                                                 offset);
-        }
-    }
-    return &ECBase::ECDynArray<TintBlock>::s_default;
-}
-
-static __forceinline TintBlock *OverrideChecked(ECBase::ECDynArray<TintBlock> *vec, unsigned int i, unsigned int offset)
-{
-    unsigned int count = vec->RawFirst() ? static_cast<unsigned int>(vec->RawLast() - vec->RawFirst()) : 0;
-    if (i >= count)
-    {
-        _invalid_parameter_noinfo();
-    }
-    return reinterpret_cast<TintBlock *>(reinterpret_cast<char *>(vec->RawFirst()) + offset);
-}
-
-static __forceinline TintBlock *OverrideAt(ECBase::ECDynArray<TintBlock> *vec, unsigned int i, unsigned int offset)
-{
-    unsigned int n = vec->RawFirst() ? static_cast<unsigned int>(vec->RawLast() - vec->RawFirst()) : 0;
-    if (i < n)
-    {
-        return OverrideChecked(vec, i, offset);
-    }
-    return &ECBase::ECDynArray<TintBlock>::s_default;
-}
-
-static __forceinline void StripAnbSuffix(ECBase::ECString &s)
-{
-    if (s.EndsWithNoCase(L".anb", 4))
-    {
-        s.resize(s.size() - 4);
-    }
-}
-
-static __forceinline void SetHeraldryTexture(const ECBase::ECString &name, ECBase::ECDynArray<void *> &list,
-                                             unsigned int index, void *texture)
-{
-    void **p = reinterpret_cast<void **>(list.At(index));
-    static_cast<Graphics::MaterialObjectInstance *>(static_cast<Graphics::IRenderableNode *>(*p)->GetMaterialInstance())
-        ->SetTextureParameter(name, *static_cast<const ECBase::ECString *>(texture));
-}
-
-static __forceinline void SetGoreThreshold(Graphics::MaterialObjectInstance *mo, const ECBase::ECString &name,
-                                           float *value)
-{
-    mo->SetFloatParameter((void *)&name, value, false);
 }
 
 // FUNCTION: 0x0069F670

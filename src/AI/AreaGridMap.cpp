@@ -48,52 +48,7 @@ inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3
     return out;
 }
 
-static __forceinline unsigned int ReadDwordDef(Gff4::StructReader &reader, Gff4::Field *field, unsigned int fallback)
-{
-    return reader.ReadDword(field, &fallback);
-}
-
-static __forceinline float ReadFloatDef(Gff4::StructReader &reader, Gff4::Field *field, float fallback)
-{
-    return reader.ReadFloat(field, &fallback);
-}
-
 typedef Gff4::StructReader::ListPointer ListPointer;
-
-template <class T> static __forceinline bool ListData(const ListPointer &list, T *&data, unsigned *count)
-{
-    if (!list.data || list.offset == ~0u)
-        return false;
-    data = reinterpret_cast<T *>(list.data + list.offset + 4);
-    if (count)
-        *count = *reinterpret_cast<unsigned *>(list.data + list.offset);
-    return true;
-}
-
-template <class T>
-static __forceinline bool ReadArrayInlZero(Gff4::StructReader &reader, Gff4::Field *field, T *&data, unsigned *count)
-{
-    ListPointer list;
-    reader.MakeListReader(&list, field);
-    *count = 0;
-    return ListData(list, data, count);
-}
-
-template <class T>
-static __forceinline bool ReadArrayInl(Gff4::StructReader &reader, Gff4::Field *field, T *&data, unsigned *count)
-{
-    ListPointer list;
-    reader.MakeListReader(&list, field);
-    return ListData(list, data, count);
-}
-
-template <class T>
-static __forceinline bool ReadArrayById(Gff4::StructReader &reader, unsigned int id, T *&data, unsigned *count)
-{
-    ListPointer list;
-    reader.GetListReaderById(&list, id);
-    return ListData(list, data, count);
-}
 
 inline __declspec(noinline) Pathfinding::MapAbstractionBuilder::~MapAbstractionBuilder()
 {

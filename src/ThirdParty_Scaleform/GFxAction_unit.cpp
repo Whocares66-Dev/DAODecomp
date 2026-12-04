@@ -1022,11 +1022,6 @@ static void GAS_GlobalUnescapeSpecialHTML(const GASFnCall &fnArg)
     }
 }
 
-static void GAS_GlobalUpdateAfterEvent(const GASFnCall &fnArg)
-{
-    GUNUSED(fnArg);
-}
-
 #ifndef GFC_NO_IME_SUPPORT
 // FUNCTION: 0x00932500
 static void GAS_GlobalIMECommand(const GASFnCall &fnArg)

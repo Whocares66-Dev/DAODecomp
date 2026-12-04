@@ -75,27 +75,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 // The memory scan calls the checked iterator increment out of line.
 #pragma inline_depth(2)
 
-template <class Tree> static __forceinline void CountProviderMemory(const Tree &tree, int *bytes, int entrySize)
-{
-    struct
-    {
-        typename Tree::const_iterator it;
-        bool valid;
-    } scan;
-    if (tree.size() != 0)
-    {
-        scan.it = tree.begin();
-        scan.valid = true;
-        do
-        {
-            *bytes += entrySize;
-            if (!scan.valid)
-                break;
-            ++scan.it;
-        } while (scan.it != tree.end() && scan.valid);
-    }
-}
-
 #pragma inline_depth()
 #include "Graphics/MaterialState.h"
 

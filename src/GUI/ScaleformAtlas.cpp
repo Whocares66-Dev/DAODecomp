@@ -115,59 +115,9 @@ template __declspec(noinline) void std::vector<unsigned int>::push_back(const un
 template __declspec(noinline) unsigned int &std::map<unsigned int, unsigned int>::operator[](
     const unsigned int &_Keyval);
 
-static __forceinline float FloatyX(const Floaty *f)
-{
-    return f->stagePositionAndDistance.x;
-}
-
-static __forceinline float FloatyY(const Floaty *f)
-{
-    return f->stagePositionAndDistance.y;
-}
-
-template <class T> static __forceinline bool VecEmpty(const ECBase::ECDynArray<T> &v)
-{
-    return v.size() == 0;
-}
-
-template <class T> static __forceinline const T *VecData(const ECBase::ECDynArray<T> &v)
-{
-    if (!VecEmpty(v))
-        return &*v.begin();
-    return 0;
-}
-
 // The map walk through an "at end" predicate (negated at every use), and the
 // array data through a negated "is empty" predicate: same bytes as the plain
 // tests, but the forms the original's register choices need.
-static __forceinline bool Done(const FloatyMap::Iterator &i)
-{
-    return !i.valid;
-}
-
-static __forceinline const unsigned int &MKey(const FloatyMap &m, const FloatyMap::Iterator &i)
-{
-    if (!Done(i))
-        return i.it->first;
-    return m.key;
-}
-
-static __forceinline Floaty *const &MValue(const FloatyMap &m, const FloatyMap::Iterator &i)
-{
-    if (!Done(i))
-        return i.it->second;
-    return m.defaultValue;
-}
-
-static __forceinline void MNext(const FloatyMap &m, FloatyMap::Iterator &i)
-{
-    if (!Done(i))
-    {
-        ++i.it;
-        if (i.it == const_cast<FloatyMap::Tree &>(m.entries).end())
-            i.valid = false;
-    }
-}
 
 // From src/GUI/0x005234E0_GUI_ScaleformAtlas_LoadAtlasFile.cpp
 // FUNCTION: 0x005234E0

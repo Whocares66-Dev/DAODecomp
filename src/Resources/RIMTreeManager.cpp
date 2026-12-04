@@ -29,11 +29,6 @@ RIMTreeManager::~RIMTreeManager()
 
 // Observable's constructor is inline in the exe (observers = 0); the base is
 // copy-built from the cleared object
-static const Messages::Observable &ClearObservers(Messages::Observable *self)
-{
-    self->observers = 0;
-    return *self;
-}
 // From src/Resources/0x005DAEB0_RIMTreeManager_RIMTreeManager.cpp
 // FUNCTION: 0x005DAEB0
 RIMTreeManager::RIMTreeManager() : Messages::Observable(), rootTree(0), unloadTimer(0.0)

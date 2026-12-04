@@ -1757,14 +1757,6 @@ void GFxSprite::GotoFrame(UInt targetFrameNumberArg)
 
     if (targetFrameNumberArg < CurrentFrame)
     {
-#if 0
-        DisplayList.MarkAllEntriesForRemoval();
-        for (UInt fVar = 0; fVar < targetFrameNumberArg; fVar++)
-        {
-
-            ExecuteFrameTags(fVar, true);
-        }
-#endif
         for (UInt fVar = CurrentFrame; fVar > targetFrameNumberArg; fVar--)
         {
             ExecuteFrameTagsReverse(fVar);
@@ -2962,13 +2954,6 @@ void GFxSprite::AdvanceFrame(bool nextFrameArg, Float framePosArg)
 
             if (CurrentFrame != currentFrame0Var)
             {
-
-#if 0
-
-                FILE* fd = fopen("shapes", "at");
-                fprintf(fd, "Frame %d\n", CurrentFrame);
-                fclose(fd);
-#endif
 
                 ExecuteInitActionFrameTags(CurrentFrame);
 

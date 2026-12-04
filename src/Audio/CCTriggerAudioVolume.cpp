@@ -13,12 +13,6 @@
 #pragma intrinsic(_WriteBarrier)
 
 // An element of the sound list, or the static default past the end.
-static __forceinline unsigned int &SoundAt(FixedArray<unsigned int> &list, unsigned int i)
-{
-    if (i >= list.Size())
-        return FixedArray<unsigned int>::s_default;
-    return list.Data()[i];
-}
 
 static __forceinline float LengthXYZ(const Math::Vector4f &v)
 {

@@ -314,17 +314,6 @@ struct __declspec(align(16)) V3
     }
 };
 
-struct V4
-{
-    float x, y, z, w;
-    __forceinline void Set(float a, float b, float c)
-    {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
-
 struct __declspec(align(16)) A16
 {
     float v[4];
@@ -427,11 +416,6 @@ __forceinline void *operator new(size_t, void *storage, InPlace) throw()
 
 extern float g_debugSpeedTreeWorldTime;
 
-static __forceinline float TwiceDiffTimes(float a, float b, float c)
-{
-    return (a - b) * 2.0 * c;
-}
-
 __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
 {
     return storage;
@@ -442,29 +426,6 @@ struct __declspec(align(16)) QuatCrossVec
     float x, y, z, w;
 };
 
-static __forceinline float RotationDot(const Quaternion &a, const Quaternion &b)
-{
-    const double ax = a.x;
-    const double bw = b.w;
-    return ax * b.x + a.y * b.y + a.z * b.z + a.w * bw;
-}
-
-static __forceinline void BlendRotations(Quaternion *out, const Quaternion *a, const Quaternion *b, float fromWeight,
-                                         float toWeight)
-{
-    const double aX = fromWeight * a->x;
-    const double bX = b->x * toWeight;
-    out->x = bX + aX;
-    out->y = fromWeight * a->y + toWeight * b->y;
-
-    const double bZ = toWeight * b->z;
-    out->z = a->z * fromWeight + bZ;
-
-    const float &aW = a->w;
-    const double bW = toWeight * b->w;
-    out->w = bW + fromWeight * aW;
-}
-
 extern ECBase::ECString g_emptyString;
 
 typedef std::basic_stringstream<char, std::char_traits<char>, std::allocator<char> > SS;
@@ -474,13 +435,6 @@ template __declspec(noinline) void std::vector<Math::Float4>::resize(unsigned in
 template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(unsigned int n);
 
 template __declspec(noinline) void std::vector<float>::resize(unsigned int n);
-
-template <class T> static __forceinline T *VectorData(std::vector<T> &values)
-{
-    if (!values.empty())
-        return &*values.begin();
-    return 0;
-}
 
 inline __declspec(noinline) Math::Sphere::Sphere() : center(0.0f, 0.0f, 0.0f)
 {
@@ -511,14 +465,6 @@ inline __declspec(noinline) Math::Sphere &Math::Sphere::operator=(const Sphere &
     }
     return *this;
 }
-
-class EffectName : public ECBase::ECString
-{
-  public:
-    __forceinline EffectName(const wchar_t *s) : ECBase::ECString(s)
-    {
-    }
-};
 
 namespace Graphics
 {
@@ -599,13 +545,6 @@ class ISortable
     virtual void vf10();
     virtual void vf14();
     virtual Graphics::MaterialObjectInstance *GetMaterial();
-};
-
-struct SOMaterialSortNodes
-{
-    int unk0;
-    SQObject **first;
-    SQObject **last;
 };
 
 namespace ShadowMaps
@@ -3530,25 +3469,6 @@ void InstantiateFloatArrayConstructor()
 extern __declspec(selectany) unsigned int &(ECDynArray<unsigned int>::*const g_chunkRecordAccessor)(unsigned int) =
     &ECDynArray<unsigned int>::operator[];
 
-namespace
-{
-class IdPairMatches
-{
-  public:
-    __forceinline explicit IdPairMatches(const IdPair &value) : value(value)
-    {
-    }
-    __forceinline bool operator()(const IdPair &entry) const
-    {
-        return entry.second == value.second && entry.first == value.first;
-    }
-
-  private:
-    const IdPair &value;
-};
-
-} // namespace
-
 // CCParty and the exploration camera share this pointer-deleting loop at 0x006352C0.
 template <class T> void ECDynArray<T>::DeleteAll(bool release)
 {
@@ -3806,22 +3726,6 @@ void SpeedTreeModel::CreateLeafMeshLodMeshes(void *buffer, unsigned int baseOffs
 }
 
 } // namespace GraphicsStructures
-
-static __forceinline void SetMin(Math::AABB &box, float v)
-{
-    box.min.x = v;
-    box.min.y = v;
-    box.min.z = v;
-    box.UpdateCenter();
-}
-
-static __forceinline void SetMax(Math::AABB &box, float v)
-{
-    box.max.x = v;
-    box.max.y = v;
-    box.max.z = v;
-    box.UpdateCenter();
-}
 
 namespace GraphicsStructures
 {
@@ -4159,7 +4063,3 @@ int GraphicsStructures::SpeedTreeForest::GetKind()
 }
 
 // The literal converts to a temporary before the mesh is read, as the exe does.
-static __forceinline void AssignMeshName(GraphicsStructures::Mesh *target, const ECBase::ECString &name)
-{
-    target->name = name;
-}

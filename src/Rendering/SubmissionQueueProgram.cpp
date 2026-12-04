@@ -59,13 +59,6 @@ __forceinline int Renderer::SubmissionGroup::SizeOf() const
 
 int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
-static __forceinline Renderer::ExclusionDirective **Data(std::vector<Renderer::ExclusionDirective *> &v)
-{
-    if (v.size() != 0)
-        return &*v.begin();
-    return 0;
-}
-
 // From src/Rendering/0x0046C720_Renderer_SubmissionQueueProgram_BumpVersion.cpp
 // FUNCTION: 0x0046C720
 void Renderer::SubmissionQueueProgram::BumpVersion()

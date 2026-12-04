@@ -40,15 +40,6 @@ unsigned long long __cdecl FromNxControllersHit(const NxControllersHit *hit);
 
 namespace Physics
 {
-struct Vec3
-{
-    float x, y, z;
-};
-
-struct FilterData
-{
-    unsigned int a, b, c, d;
-};
 
 float *__cdecl ToNxVec3(float *dst, const float *src);
 
@@ -57,11 +48,6 @@ double *ToNxExtendedVec3(double *out, const float *in);
 float *ToNxVec3FromDoubles(float *dst, const double *src);
 
 } // namespace Physics
-
-struct DebugPosBuf
-{
-    int d0, d1, d2, d3, d4, d5;
-};
 
 namespace Physics
 {

@@ -19,24 +19,6 @@ using namespace Pathfinding;
 
 void __cdecl _invalid_parameter_noinfo();
 
-struct CellCoordinates
-{
-    int row, column;
-};
-
-static __forceinline CellCoordinates CellPosition(int side, int blockRow, int blockColumn, int cell)
-{
-    CellCoordinates c;
-    c.column = side * blockColumn + cell % side;
-    c.row = side * blockRow + cell / side;
-    return c;
-}
-
-static __forceinline unsigned char CellKindAt(Grid *grid, CellCoordinates c)
-{
-    return grid->CellKind(c.row, c.column);
-}
-
 typedef MapAbstractionBuilder::EdgeRecord EdgeRecord;
 
 // The template body, as every unit including the original header saw it

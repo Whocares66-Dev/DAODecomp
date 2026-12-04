@@ -98,50 +98,6 @@ static __forceinline unsigned int &SoundAt(FixedArray<unsigned int> &list, unsig
     return list.Data()[i];
 }
 
-static __forceinline float LengthXYZ(const Math::Vector4f &v)
-{
-    return (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-}
-
-static __forceinline float LengthXYZ(__m128 v)
-{
-    Math::Vector4f t;
-    t.v = v;
-    return (float)sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
-}
-
-static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
-
-static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
-{
-    Gff4::File *file = ref->block->file;
-    return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
-}
-
-static __forceinline unsigned int AddOffset(unsigned int a, unsigned int b)
-{
-    return a + b;
-}
-
-static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
-                                                   unsigned int &alignment)
-{
-    Gff4::File *file = block->file;
-    alignment = padding = size = 0;
-    return file;
-}
-
-static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
-                                           unsigned int type)
-{
-    result->blockOffset = offset;
-    result->block = block;
-    result->offset = type;
-}
-
 // FUNCTION: 0x00798DB0
 void CCTrigger::Update()
 {
@@ -562,12 +518,6 @@ void CCTriggerAudioVolume::WriteSoundListToSave(void *blockRef)
     }
 }
 
-static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, Gff4::Block *child)
-{
-    selected = child;
-    return Gff4::TypeWord(4);
-}
-
 // FUNCTION: 0x00799C30
 void Gff4::BlockRef::SetListElementVector3(unsigned int index, const float *vec3)
 {
@@ -577,11 +527,6 @@ void Gff4::BlockRef::SetListElementVector3(unsigned int index, const float *vec3
         unsigned int sz = block->file->GetTypeSizeFwd(TypeWord(offset));
         child->WriteVector4AlignedAt(sz * index + 4, reinterpret_cast<__m128 *>(const_cast<float *>(vec3)));
     }
-}
-
-static __forceinline unsigned int GetElementSize(unsigned int typeWord, Gff4::Block **block)
-{
-    return (*block)->file->GetTypeSizeFwd(Gff4::TypeWord(typeWord));
 }
 
 // FUNCTION: 0x00799C80

@@ -58,12 +58,6 @@ inline __declspec(noinline) Money **SmartData::Attribute<Money *, SmartData::Poi
     return &GetRef();
 }
 
-static __forceinline bool IsPartyInventory(unsigned int owner)
-{
-    CCParty *party = g_clientExoApp->GetParty();
-    return owner == party->CGameObject_data.Get();
-}
-
 // FUNCTION: 0x0080CFB0
 void __cdecl Inventory::DeclarePlotItemsField(void *a, void *b)
 {

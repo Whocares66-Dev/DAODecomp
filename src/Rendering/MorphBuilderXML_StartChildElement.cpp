@@ -44,14 +44,6 @@ extern GraphicsStructures::StreamDataXMLBuilder *DAT_00c32358;
 
 extern ECBase::ECString g_morphNameAttribute;
 
-static __forceinline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
-    ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *> &arr, unsigned int i)
-{
-    if (i < arr.InlineSize())
-        return &arr.CheckedAt(i);
-    return &DAT_00c32358;
-}
-
 __forceinline void StoreVector(float *out, const float &x, const float &y, const float &z)
 {
     __declspec(align(16)) Math::Vector4f v;
@@ -136,68 +128,9 @@ void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name
 
 namespace GraphicsStructures
 {
-static __forceinline unsigned StringListCount(const Gff4::StructReader::ListPointer &list, const char *base)
-{
-    if (!base || list.offset == ~0u)
-        return 0;
-    unsigned result;
-    memcpy(&result, base + list.offset, sizeof(result));
-    return result;
-}
-
-static __forceinline unsigned NodeListCount(const Gff4::ListReader &list)
-{
-    return list.first ? *list.first : 0u;
-}
-
-static __forceinline int MorphListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
-{
-    int offset;
-    memcpy(&offset, reader.dataPtr + field.offset, sizeof(offset));
-    return offset;
-}
-
-static __forceinline void InitMorphNodeList(Gff4::ListReader &list, const Gff4::StructReader &reader,
-                                            const Gff4::Field *field)
-{
-    if (!field || MorphListOffset(reader, *field) == -1)
-    {
-        list.base = 0;
-        list.imageAddress = 0;
-        list.imageSize = 0;
-        list.elementType = ~0u;
-    }
-    else
-    {
-        const int offset = MorphListOffset(reader, *field);
-        const unsigned type = static_cast<unsigned short>(field->typeWord);
-        list.base = reinterpret_cast<char *>(reader.image) + offset + reader.image->dataBase;
-        list.imageAddress = reinterpret_cast<unsigned int>(reader.image);
-        list.imageSize = reader.imageSize;
-        list.elementType = type;
-    }
-}
 
 // These two inlined calls preserve VC8's string-temporary layout and push_back
 // argument order in both name-list loops.
-static __forceinline void AppendMorphEntry(ECBase::ECDynArray<ECBase::ECString> &names, const ECBase::ECString &name)
-{
-    names.push_back(name);
-}
-
-static __forceinline void AppendMorphName(Morph *const &morph, ECBase::ECString name, bool tint)
-{
-    const ECBase::ECString &entry = name;
-    if (tint)
-        AppendMorphEntry(morph->tintFileNames, entry);
-    else
-        AppendMorphEntry(morph->partNames, entry);
-}
-
-static __forceinline Morph::NodeInfo &GetMorphNode(MorphNodeMap &nodes, const ECBase::ECString &name)
-{
-    return nodes[name];
-}
 
 } // namespace GraphicsStructures
 
@@ -222,66 +155,6 @@ namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
-}
-
-static __forceinline const wchar_t *ReadNodeString(Gff4::StructReader *reader, unsigned int id, const wchar_t *fallback)
-{
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
-    return static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback));
-}
-
-static __forceinline unsigned int ReadNodeDword(Gff4::StructReader *reader, unsigned int id, unsigned int fallback)
-{
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
-    return reader->ReadDword(field, &fallback);
-}
-
-static __forceinline float ReadNodeFloat(Gff4::StructReader *reader, unsigned int id, float fallback)
-{
-    Gff4::TemplateView view;
-    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
-    return reader->ReadFloat(field, &fallback);
-}
-
-static __forceinline void ReadNodeList(Gff4::StructReader *reader, Gff4::ListReader *list, unsigned int id)
-{
-    Gff4::TemplateView view;
-    reader->ReadList(list, reader->GetTemplateView(&view)->FindFieldById(id));
-}
-
-static __forceinline void ReadNodeListPointer(Gff4::StructReader *reader, Gff4::StructReader::ListPointer *list,
-                                              unsigned int id)
-{
-    Gff4::TemplateView view;
-    reader->MakeListReader(list, reader->GetTemplateView(&view)->FindFieldById(id));
-}
-
-static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
-{
-    return list.first ? *list.first : 0;
-}
-
-static __forceinline unsigned int ListCountAt(const char *data, unsigned int offset)
-{
-    return data && offset != ~0u ? *reinterpret_cast<const unsigned int *>(data + offset) : 0;
-}
-
-static __forceinline Vector3 ReadNodeTranslation(Gff4::StructReader *reader, unsigned int id)
-{
-    Vector3 result;
-    Math::Vector4f zero(0.0f, 0.0f, 0.0f);
-    Gff4::TemplateView view;
-    reader->ReadFloatVector3(&result, reader->GetTemplateView(&view)->FindFieldById(id), &zero.x);
-    return result;
-}
-
-static __forceinline void AssignReadTranslation(Vector3 &out, const Vector3 &value)
-{
-    out.x = value.x;
-    out.y = value.y;
-    out.z = value.z;
 }
 
 // From

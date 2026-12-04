@@ -23,32 +23,6 @@
 #include "EffectsManager.h"
 #include <stddef.h>
 
-class EffectIndices : public std::vector<unsigned>
-{
-  public:
-    __forceinline unsigned &operator[](unsigned i)
-    {
-        unsigned count = _Myfirst ? unsigned(_Mylast - _Myfirst) : 0;
-        if (i < count)
-            _ReadWriteBarrier();
-        else
-            _ReadWriteBarrier();
-        return _Myfirst[i];
-    }
-};
-
-class MatcherPattern : public EffectMatcherVector
-{
-  public:
-    __forceinline MatcherPattern(EffectMatcher &m, void *f, int a, bool b) : EffectMatcherVector(0)
-    {
-        m.fn = f;
-        m.arg = a;
-        m.flag = b;
-        push_back(m);
-    }
-};
-
 class EffectTarget
 {
   public:
@@ -86,21 +60,6 @@ class EffectObject
   public:
     int pad0[10];
     int state; // +0x28
-};
-
-class AbilityMatchers : public EffectMatcherVector
-{
-  public:
-    __forceinline AbilityMatchers(EffectMatcher &r) : EffectMatcherVector(0)
-    {
-        r.fn = (void *)&EffectMatcher::AbilityIs;
-        r.arg = 0;
-        r.flag = true;
-        push_back(r);
-    }
-    ~AbilityMatchers()
-    {
-    }
 };
 
 namespace
@@ -163,20 +122,6 @@ float __cdecl GameModes::DistanceToFocus2D(void *position)
     }
     return result;
 }
-
-namespace
-{
-class EffectMatchers : public EffectMatcherVector
-{
-  public:
-    __forceinline EffectMatchers(EffectMatcher::Predicate test, int kind, bool inverted) : EffectMatcherVector(0)
-    {
-        const EffectMatcher matcher(test, kind, inverted);
-        push_back(matcher);
-    }
-};
-
-} // namespace
 
 // From src/Game/0x007C4A60_EffectsHolder_ShouldStartEffectVisual.cpp
 // FUNCTION: 0x007C4A60

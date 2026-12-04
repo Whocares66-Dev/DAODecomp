@@ -109,18 +109,6 @@ static __forceinline bool IsDifferent(const ECBase::ECString &value, const ECBas
     return const_cast<ECBase::ECString &>(value) != const_cast<ECBase::ECString *>(&other);
 }
 
-static __forceinline SmartData::IAttribute *FindOptionMember(SmartData::IAttribute *attribute, unsigned int id)
-{
-    return static_cast<SmartData::IAttribute *>(attribute->CallVirtualSlot0(id));
-}
-
-static __forceinline SmartData::IAttribute *TabAttribute(SmartData::SmartObject *tab)
-{
-    // The tab array contains live SmartObjects. IAttribute is their second base
-    // at +0x1C.
-    return reinterpret_cast<SmartData::IAttribute *>(reinterpret_cast<char *>(tab) + 0x1c);
-}
-
 // FUNCTION: 0x006DBDA0
 void GameModeMovie::Enter()
 {
@@ -182,23 +170,6 @@ template <> inline RestoreDefaultsHandler::MemberFunctionMessageHandler()
     *reinterpret_cast<RestoreDefaultsMethod *>(&handlerFn) = method;
 }
 
-static __forceinline void WriteOptionDefault(IniFile *ini, SmartData::IAttribute *attribute,
-                                             const ECBase::ECString &key, const ECBase::ECString &file,
-                                             const ECBase::ECString &section)
-{
-    ini->WriteIniString(attribute->GetText(), file, section, key);
-}
-
-static __forceinline const std::pair<int, int> &ResolutionAt(std::vector<std::pair<int, int> > &values,
-                                                             unsigned int index)
-{
-    if (index < values.size())
-    {
-        return values[index];
-    }
-    return ECBase::ECDynArray<std::pair<int, int> >::s_default;
-}
-
 void SetGraphicsDetailLevel(int level); // 0x00458EB0
 
 void SetTextureQuality(int level); // 0x00459060
@@ -257,14 +228,6 @@ static __forceinline void FindOptionPairAt(ECBase::ECDynArray<SmartData::SmartOb
 #undef FIND
 #undef FIND_AT
 
-static __forceinline void ClearOptionToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    unsigned int hash =
-        static_cast<SmartData::IAttribute &>(manager->tokens).GetMemberId(const_cast<ECBase::ECString *>(&name));
-    manager->ClearObject(hash);
-}
-
 typedef Messages::Private::MemberFunctionMessageHandler<CClientOptions, CommitOptionsMessage,
                                                         &CClientOptions::HandleMessage>
     CommitHandler;
@@ -281,12 +244,6 @@ template <> inline CommitHandler::MemberFunctionMessageHandler()
 inline IniFile::~IniFile()
 {
     Clear();
-}
-
-static __forceinline void SendTelemetry(CClientOptions *options, unsigned int tab, const ECBase::ECString &name,
-                                        unsigned int id)
-{
-    options->SendOptionTelemetry(tab, const_cast<ECBase::ECString *>(&name), id);
 }
 
 // This override leaves the return register as set by its last call.

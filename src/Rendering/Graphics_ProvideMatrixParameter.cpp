@@ -34,10 +34,6 @@ typedef Map<unsigned int, Multithreading::SynchSafePointer<int> > TextureMap;
 
 // TextureParameterMap has the same tree, default key and default handle as this
 // Map instantiation.
-static __forceinline TextureMap &AsTextureMap(Graphics::TextureParameterMap &textures)
-{
-    return reinterpret_cast<TextureMap &>(textures);
-}
 
 namespace XMLParser2
 {

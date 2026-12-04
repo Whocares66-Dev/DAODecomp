@@ -712,13 +712,6 @@ Renderer::ScaleformRenderer::ScaleformRenderer() : statTriangles(0), statLines(0
     renderingToScreen = true;
 }
 
-static __forceinline void SetTexgenRow(float *row, const float *src, const float &scale)
-{
-    row[0] = scale * src[0];
-    row[1] = src[1] * scale;
-    static_cast<volatile float &>(row[3]) = scale * src[2];
-}
-
 // FUNCTION: 0x00A21F00
 bool Renderer::ScaleformRenderer::OnDeviceReset()
 {

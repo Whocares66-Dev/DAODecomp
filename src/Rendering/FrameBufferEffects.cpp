@@ -101,11 +101,6 @@ void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, void *semanti
 // From src/Rendering/0x00458B10_Renderer_FrameBufferEffects_Startup.cpp
 // The names reach their callees as const ECString& temporaries (a named local
 // adds a /GS buffer cookie).
-static __forceinline void RegisterTokenObject(const ECBase::ECString &name, void *object)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->RegisterToken(name, static_cast<SmartData::SmartObject *>(object));
-}
 
 extern Renderer::FrameBufferEffects g_loadedFrameBufferEffects;
 

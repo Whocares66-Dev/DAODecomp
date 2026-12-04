@@ -97,17 +97,6 @@ static __forceinline Alert *&SecondAt(ECBase::ECDynArray<Alert *> *v, unsigned i
     return ECBase::ECDynArray<Alert *>::s_default;
 }
 
-static __forceinline Alert *&FindAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
-{
-    if (i < BoundsSize(v))
-    {
-        Alert **base = v->RawFirst();
-        _ReadBarrier();
-        return base[i];
-    }
-    return ECBase::ECDynArray<Alert *>::s_default;
-}
-
 // From src/GUI/0x00628650_AlertPool_Release.cpp
 // FUNCTION: 0x00628650
 void AlertPool::Release(void **alert)

@@ -34,16 +34,6 @@ extern "C" void _ReadWriteBarrier();
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-static __forceinline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values, const unsigned &index,
-                                            GFxValue &fallback)
-{
-    if (index < values.InlineSize())
-    {
-        return values.CheckedAt(index);
-    }
-    return fallback;
-}
-
 extern Multithreading::Mutex g_observerMutex;
 
 // From src/GUI/0x00510F40_GUI_ScaleformDebugMemoryAllocator_Free.cpp
@@ -94,14 +84,4 @@ ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 GPtr<GFxMovieView> GuiMovie::GetMovieView()
 {
     return movieView;
-}
-
-static inline int ScreenWidth(const GUI::ScreenRect &rect)
-{
-    return rect.right;
-}
-
-static inline int ScreenHeight(const GUI::ScreenRect &rect)
-{
-    return rect.bottom;
 }

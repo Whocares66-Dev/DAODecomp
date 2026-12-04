@@ -53,21 +53,6 @@ extern float g_cutoffFade;
 
 extern ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeInstances;
 
-namespace
-{
-__forceinline int GetLightKind(GraphicsStructures::ILight *light)
-{
-    typedef int(__thiscall * LightKind)(GraphicsStructures::ILight *);
-    return (*reinterpret_cast<LightKind **>(light))[4](light);
-}
-
-template <class T> __forceinline T *GetData(ECBase::ECDynArray<T> &a)
-{
-    return a.size() ? &*a.begin() : 0;
-}
-
-} // namespace
-
 extern Math::Vector4f g_speedTreeCameraPosition;
 
 extern Renderer::ICameraInternal *g_speedTreeCamera;
@@ -140,22 +125,6 @@ unsigned char SpeedTreeForest::GetWorldBoundingSphere(Math::Sphere *sphere)
 
 } // namespace GraphicsStructures
 
-static __forceinline void SetMin(Math::AABB &box, float v)
-{
-    box.min.x = v;
-    box.min.y = v;
-    box.min.z = v;
-    box.UpdateCenter();
-}
-
-static __forceinline void SetMax(Math::AABB &box, float v)
-{
-    box.max.x = v;
-    box.max.y = v;
-    box.max.z = v;
-    box.UpdateCenter();
-}
-
 namespace SpeedTree
 {
 extern Math::VectorUA4f CameraAngles; // 0x00C31708
@@ -165,11 +134,6 @@ extern Math::VectorUA4f CameraAngles; // 0x00C31708
 namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
-
-static __forceinline void *ParameterName(const ECBase::ECString &name)
-{
-    return const_cast<ECBase::ECString *>(&name);
-}
 
 } // namespace GraphicsStructures
 
@@ -201,13 +165,6 @@ namespace Math
 {
 float __cdecl FastSqrtNoRefine(float x);
 
-}
-
-static __forceinline float RsqrtEstimate(float x)
-{
-    float r;
-    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
-    return r;
 }
 
 // From src/Core/0x005CBC90_Math_SineEase.cpp

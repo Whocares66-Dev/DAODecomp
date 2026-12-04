@@ -162,11 +162,6 @@ typedef ECBase::ECDynArray<
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >
     BoolArray;
 
-static __forceinline void AddScreenshotSource(const ECBase::ECString &name)
-{
-    ECResMan::Manager()->AddSource(&name, false, 0x186a5, 0, 0, 0, 0);
-}
-
 static __forceinline void ReleaseScreenshotSource(const ECBase::ECString &name)
 {
     ECResMan::Manager()->ReleaseSource(name);

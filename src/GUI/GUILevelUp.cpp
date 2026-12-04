@@ -65,25 +65,6 @@ template <> inline AbilityHandler::MemberFunctionMessageHandler()
         &GUI::GUICharGenBase::HandleMessage));
 }
 
-template <class MessageType, class Guard> static __forceinline void LinkGameMessageClass(Guard &guard)
-{
-    if ((guard & 1) == 0)
-    {
-        guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        MessageType::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-}
-
-template <class T> static __forceinline void RegisterMessageText(const ECBase::ECString &name)
-{
-    MessageFactoryRegistry::Get()->RegisterText<T>(name);
-}
-
 namespace GUI
 {
 // The inherited declaration returns int, but this override leaves EAX
@@ -210,18 +191,6 @@ namespace GUI
 {
 void __fastcall WriteHeroStatsXml(GUIPaperdoll *paperdoll);
 
-}
-
-static __forceinline void SendTelemetry()
-{
-    ECBase::ECString zero("0");
-    EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, &zero, 0);
-}
-
-static __forceinline void ClearCreature(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *tokens = SmartData::TokenManager::Get();
-    tokens->ClearObject(tokens->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
 namespace GUI

@@ -73,14 +73,6 @@ extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
 extern ECBase::ECString g_morphNameAttribute;
 
-static __forceinline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
-    ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *> &arr, unsigned int i)
-{
-    if (i < arr.InlineSize())
-        return &arr.CheckedAt(i);
-    return &arr.s_default;
-}
-
 // Keep the standalone getter visible so VC8 can reuse the fallback slot between fields.
 inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field, void *fallback)
 {

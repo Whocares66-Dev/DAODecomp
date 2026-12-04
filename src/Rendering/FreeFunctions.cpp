@@ -43,14 +43,6 @@ namespace Homogeneous
 using Math::Vector4f;
 }
 
-class PositionedEntity
-{
-  public:
-    char pad0[0x10];
-    __declspec(align(16)) Math::Vector4f position;
-    void TransformPositionInPlace(float *matrix);
-};
-
 // From src/Rendering/0x0053AD20_MaskedFlagsDiffer.cpp
 // Candidate for 0x0053AD20 MaskedFlagsDiffer. Check: python tools/daocheck.py
 // <this file> Put the declarations it needs above (classes, callees, globals),

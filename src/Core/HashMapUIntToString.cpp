@@ -111,13 +111,6 @@ __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0),
 {
 }
 
-static __forceinline const wchar_t &CharAtClamped(const ECBase::ECString &s, unsigned int idx)
-{
-    if (idx <= s.length())
-        return s[idx];
-    return s[s.length()];
-}
-
 namespace Eclipse
 {
 void __cdecl DestroyGraphics();
@@ -125,43 +118,6 @@ void __cdecl DestroyGraphics();
 void *__cdecl CreateGraphics();
 
 } // namespace Eclipse
-
-static __forceinline wchar_t CommandLineCharAt(const ECBase::ECString *s, unsigned p)
-{
-    if (p <= s->GetLength())
-        return s->textref()[p];
-    return 0;
-}
-
-static __forceinline void SetCameraViewport(Graphics::ICamera *camera, Eclipse::IGraphicsInternal *graphics)
-{
-    camera->SetViewport(0, 0, graphics->vf40(), graphics->GetFrequency());
-}
-
-static __forceinline void ReleaseSourceByName(const ECBase::ECString &name)
-{
-    ECResMan::Manager()->ReleaseSource(name);
-}
-
-static __forceinline void RemoveAliasByName(const ECBase::ECString &name)
-{
-    ECFileAccess::Aliases::Get()->Remove(const_cast<ECBase::ECString *>(&name));
-}
-
-static __forceinline void AddAlias(const ECBase::ECString &name, const ECBase::ECString &path)
-{
-    ECFileAccess::Aliases::Get()->Add(const_cast<ECBase::ECString *>(&name), const_cast<ECBase::ECString *>(&path));
-}
-
-static __forceinline void AddTextureSource(const ECBase::ECString &name, int priority, int flags)
-{
-    ECResMan::Manager()->AddSource(&name, 1, priority, &g_resourceSourceSkipNames, 0, flags, 0);
-}
-
-static __forceinline void ReleaseRimNamed(const ECBase::ECString &name)
-{
-    ECResMan::Manager()->ReleaseRim(name);
-}
 
 extern ECBase::ECString g_emptyString;
 
@@ -171,17 +127,6 @@ extern const unsigned int DAT_00AF0458;
 
 inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1)
 {
-}
-
-static __forceinline void SetLogDirectory(const ECBase::ECString &logs)
-{
-    const ECBase::ECString &path = ECFileAccess::Aliases::Get()->Find(logs);
-    static_cast<ECLog *>(EngineServices::GetLog())->SetLogFolder(path);
-}
-
-static __forceinline void SetGameLogFile(const ECBase::ECString &name)
-{
-    static_cast<ECLog *>(EngineServices::GetLog())->SetLogFile(&name, 4, 65000);
 }
 
 extern unsigned char g_eclipseStartupFlag;
@@ -194,11 +139,6 @@ const wchar_t *__cdecl ExecuteFile(const wchar_t *args);
 
 }
 
-static __forceinline void AssignCommandText(ECBase::ECString &target, const ECBase::ECString &source)
-{
-    target = source;
-}
-
 namespace GUI
 {
 void InstallScaleformAllocators();
@@ -209,12 +149,6 @@ void SetGraphicsDetailLevel(int level);
 
 void __cdecl SetTextureQuality(int level);
 
-static __forceinline bool GetGraphicsOption(SmartData::Attribute<bool> &option)
-{
-    unsigned char value = option.Get();
-    return reinterpret_cast<const bool &>(value);
-}
-
 // FUNCTION: 0x00412E20
 unsigned char HashMapUIntToString::TryInsert(unsigned int *key, const ECBase::ECString &text)
 {
@@ -223,14 +157,6 @@ unsigned char HashMapUIntToString::TryInsert(unsigned int *key, const ECBase::EC
 
 // The frame timers as the constructor resets them, before the exit code
 // (0x0040DD6A..0x0040DD81).
-static __forceinline int ResetTimers(EclipseGame &game, double gameTime, double renderTime)
-{
-    game.frameDeltaSeconds = static_cast<float>(gameTime);
-    game.renderDeltaSeconds = static_cast<float>(renderTime);
-    game.timerB4 = 0;
-    game.timerB8 = 0;
-    return -1;
-}
 
 // FUNCTION: 0x00412EB0
 bool EclipseGame::Update()

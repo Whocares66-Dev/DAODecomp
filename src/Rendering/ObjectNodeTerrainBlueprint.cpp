@@ -34,17 +34,6 @@ unsigned int GetVertexStride(void *declaration);
 
 }
 
-static __forceinline Graphics::Batch *CreateTerrainBatch(
-    Graphics::GraphicsDriver *driver, Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &mesh,
-    ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams, unsigned count, void *volatile &declaration,
-    volatile unsigned &vertexCount, Graphics::Batch *previous)
-{
-    if (previous)
-        driver->DestroyBatch(previous);
-    return driver->CreateIndexedBatch(mesh.Get()->deviceBuffer1, &streams, count, 0, 0, 0, 0, declaration, vertexCount,
-                                      0, true);
-}
-
 // FUNCTION: 0x005B22A0
 void GraphicsStructures::ObjectNodeTerrainBlueprint::GetMemoryFootprint(int *size, int *extra)
 {
