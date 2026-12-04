@@ -197,8 +197,8 @@ ECResMan::ResourceSource::~ResourceSource()
     ResourceMap::Cursor pos = map.First();
     while (pos.second)
     {
-        int key = (int)map.GetKey(pos);
-        ((Stub *)mgr)->NoOp_4(key);
+        const ECBase::ECString *key = map.GetKey(pos);
+        mgr->NotifyResourceChanged(key);
         delete map.GetValue(pos);
         map.Next(pos);
     }

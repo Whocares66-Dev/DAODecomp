@@ -79,7 +79,7 @@ __forceinline NameRequest::~NameRequest()
 
 // From src/ThirdParty_Fesl/0x00431C80_FUN_00431C80.cpp
 // FUNCTION: 0x00431C80
-void ConnectionState1::OnActivate(int arg)
+void ConnectionState1::OnActivate(const void *arg)
 {
     static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->InitializeServices();
     dispatcher->EnterState(3, arg);
@@ -87,14 +87,14 @@ void ConnectionState1::OnActivate(int arg)
 
 // From src/ThirdParty_Fesl/0x00431CB0_FUN_00431CB0.cpp
 // FUNCTION: 0x00431CB0
-void ConnectionState2::OnActivate(int)
+void ConnectionState2::OnActivate(const void *)
 {
     static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->InitializeServices();
     dispatcher->EnterState(4, 0);
 }
 
 // FUNCTION: 0x00431CE0
-void ConnectionState6::OnActivate(int arg)
+void ConnectionState6::OnActivate(const void *arg)
 {
     static_cast<ConnectionStateMachine *>(dispatcher)->connectionState = 2;
     ConnectionStateMachine *machine = static_cast<ConnectionStateMachine *>(dispatcher);
@@ -123,7 +123,7 @@ void ConnectionState11::vf50()
         r.operation = 0;
         r.errorCode = 0;
         r.reopenFlag = 1;
-        dispatcher->EnterState(0x12, (int)&r);
+        dispatcher->EnterState(0x12, &r);
     }
     else
     {
@@ -148,9 +148,9 @@ void ConnectionState12::vf4C()
 
 // NONMATCHING: 17 bytes differ; the dispatcher and the argument swap eax/edx
 // FUNCTION: 0x00432D10
-void ConnectionState16::OnActivate(int value)
+void ConnectionState16::OnActivate(const void *value)
 {
-    const Activation *activation = reinterpret_cast<const Activation *>(value);
+    const Activation *activation = static_cast<const Activation *>(value);
     if (activation)
     {
         static_cast<ConnectionStateMachine *>(dispatcher)->connectionState = 3;
@@ -183,7 +183,7 @@ void ConnectionState13::vf44(const NameRequest *source)
     {
         ConnectionState12::Activation activation(1);
         activation.record.CopyFrom(source);
-        dispatcher->EnterState(12, reinterpret_cast<int>(&activation));
+        dispatcher->EnterState(12, &activation);
     }
 }
 
@@ -247,9 +247,9 @@ void ConnectionState7::vf4C()
 }
 
 // FUNCTION: 0x00433420
-void ConnectionState8::OnActivate(int value)
+void ConnectionState8::OnActivate(const void *value)
 {
-    const LoginActivation *activation = reinterpret_cast<const LoginActivation *>(value);
+    const LoginActivation *activation = static_cast<const LoginActivation *>(value);
     data = (activation ? (activation->type == 3 ? activation : 0) : 0)->data;
     static_cast<ConnectionStateMachine *>(dispatcher)->GetListeners()->Notify(&ConnectionListener::vf50);
 }
@@ -340,7 +340,7 @@ void Fesl::ConnectionState11::vf34(int account, int flag)
 }
 
 // FUNCTION: 0x00436800
-void ConnectionState9::OnActivate(int value)
+void ConnectionState9::OnActivate(const void *value)
 {
     ConnectionSession *session = static_cast<ConnectionStateMachine *>(dispatcher)->session;
     *session->account = AccountInfo();
@@ -355,7 +355,7 @@ void Fesl::ConnectionState10::vf4C()
 }
 
 // FUNCTION: 0x00435DE0
-void ConnectionState7::OnActivate(int value)
+void ConnectionState7::OnActivate(const void *value)
 {
     ConnectionStateMachine *machine = static_cast<ConnectionStateMachine *>(dispatcher);
     pendingRequestId = 0;
@@ -373,7 +373,7 @@ void ConnectionState7::OnActivate(int value)
             return;
         }
     }
-    const LoginCredentials *login = reinterpret_cast<const LoginCredentials *>(value);
+    const LoginCredentials *login = static_cast<const LoginCredentials *>(value);
     if (!login)
     {
         machine->GetListeners()->Notify(&ConnectionListener::OnConnected);
@@ -430,7 +430,7 @@ void ConnectionState13::vf50()
 // Handler 14: once the theater connection exists, listens for its state and starts the lookup; otherwise waits.
 // From src/ThirdParty_Fesl/0x00431E50_FUN_00431E50.cpp
 // FUNCTION: 0x00431E50
-void ConnectionState14::OnActivate(int arg)
+void ConnectionState14::OnActivate(const void *arg)
 {
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     ServiceHubImpl *hub = DAT_00C1D9E4;
@@ -502,7 +502,7 @@ int DefaultConnectionManager::vf36()
 
 // From src/ThirdParty_Fesl/0x00431F70_FUN_00431F70.cpp
 // FUNCTION: 0x00431F70
-void Fesl::ConnectionState4::OnActivate(int arg)
+void Fesl::ConnectionState4::OnActivate(const void *arg)
 {
     if (static_cast<ConnectionStateMachine *>(dispatcher)->connectionState != 5)
         DirtySDK::NetConnConnect(0, 0, 0);
@@ -536,12 +536,12 @@ void ConnectionState9::vf28(const char *countryCode)
         }
     }
     CountryActivation record(1, countryCode);
-    dispatcher->EnterState(10, reinterpret_cast<int>(&record));
+    dispatcher->EnterState(10, &record);
 }
 
 // From src/ThirdParty_Fesl/0x00433580_FUN_00433580.cpp
 // FUNCTION: 0x00433580
-void ConnectionState15::OnActivate(int arg)
+void ConnectionState15::OnActivate(const void *arg)
 {
     DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf10);
 }
@@ -601,7 +601,7 @@ void ConnectionState18::vf0C()
             Reopen reopen;
             reopen.reopenFlag = activation.reopenFlag;
             reopen.type = 8;
-            dispatcher->EnterState(1, reinterpret_cast<int>(&reopen));
+            dispatcher->EnterState(1, &reopen);
         }
     }
 }
@@ -609,9 +609,9 @@ void ConnectionState18::vf0C()
 // From src/ThirdParty_Fesl/0x00432D80_FUN_00432D80.cpp
 // Copies a type-0 activation or clears the record.
 // FUNCTION: 0x00432D80
-void ConnectionState18::OnActivate(int value)
+void ConnectionState18::OnActivate(const void *value)
 {
-    const Activation *p = reinterpret_cast<const Activation *>(value);
+    const Activation *p = static_cast<const Activation *>(value);
     if (p)
     {
         const Activation *src = (const Activation *)(~((p->type != 0) ? ~0u : 0u) & (unsigned)p);

@@ -42,11 +42,11 @@ void Fesl::ConnectionState10::vf2C(bool value)
             event.send = 0;
             event.flag9 = 0;
             event.type = 5;
-            dispatcher->EnterState(11, reinterpret_cast<int>(&event));
+            dispatcher->EnterState(11, &event);
         }
         else
         {
-            dispatcher->EnterState(7, reinterpret_cast<int>(&record.data));
+            dispatcher->EnterState(7, &record.data);
         }
     }
     else

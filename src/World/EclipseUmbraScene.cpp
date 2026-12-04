@@ -444,7 +444,7 @@ void EclipseUmbraScene::SetMeshObjectsUmbraProperty0(bool value)
 // FUNCTION: 0x004672D0
 EclipseUmbraScene::~EclipseUmbraScene()
 {
-    reinterpret_cast<Umbra::ReferenceCount *>(unitSphereModel)->release();
+    unitSphereModel->release();
     unitSphereModel = 0;
     reinterpret_cast<Umbra::ReferenceCount *>(camera)->release();
     camera = 0;
@@ -727,7 +727,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
             Math::AABB bounds;
             mesh->GetBounds(&sphere, &bounds);
             model = CreateObbModel(bounds);
-            object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(model));
+            object = Umbra::Object::create(model);
             Math::Matrix4x4f world;
             world = *reinterpret_cast<const Math::Matrix4x4f *>(mesh->GetWorldMatrix());
             Math::Matrix4x4f transposed;
@@ -735,31 +735,31 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
             object->setObjectToCellMatrix(transform.m);
             if (mesh->slot08() && !mesh->IsWorldPlacementBaked() && (GetNodeOwner(node)->GetFlags() & 0x10000))
             {
-                secondary = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(model));
+                secondary = Umbra::Object::create(model);
                 secondary->setObjectToCellMatrix(transform.m);
             }
         }
         else
         {
-            object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
+            object = Umbra::Object::create(unitSphereModel);
             object->set(7, true);
         }
         break;
     }
     case 8:
-        object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
+        object = Umbra::Object::create(unitSphereModel);
         object->set(7, true);
         enabled = true;
         break;
     case 10:
-        object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
+        object = Umbra::Object::create(unitSphereModel);
         object->set(7, true);
         enabled = true;
         break;
     case 0x13:
     case 0x14:
         enabled = false;
-        object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
+        object = Umbra::Object::create(unitSphereModel);
         object->set(7, true);
         break;
     case 6:
@@ -769,7 +769,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         Vector3 halfExtents(1.0f, 1.0f, 1.0f);
         model = Umbra::OBBModel::create(reinterpret_cast<const Umbra::Vector3 &>(center),
                                         reinterpret_cast<const Umbra::Vector3 &>(halfExtents));
-        object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(model));
+        object = Umbra::Object::create(model);
         Math::Matrix4x4f world;
         world = *reinterpret_cast<const Math::Matrix4x4f *>(node->GetWorldMatrix());
         Math::Matrix4x4f transposed;
@@ -780,7 +780,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         break;
     }
     case 0xC:
-        object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
+        object = Umbra::Object::create(unitSphereModel);
         object->set(7, true);
         break;
     case 0xB: {
@@ -792,12 +792,12 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         Math::AABB bounds;
         bounds = forest->cameraBounds;
         model = CreateObbModel(bounds);
-        object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(model));
+        object = Umbra::Object::create(model);
         enabled = true;
         break;
     }
     case 0x15: {
-        object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
+        object = Umbra::Object::create(unitSphereModel);
         Math::Matrix4x4f identity = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
         object->setObjectToCellMatrix(identity.m);
         object->set(7, true);
@@ -805,7 +805,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         break;
     }
     default: {
-        object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
+        object = Umbra::Object::create(unitSphereModel);
         if (node->GetOwnerRenderable() && (GetNodeOwner(node)->GetFlags() & 0x40) && node->GetBoundingSphere())
         {
             Math::Sphere *sphere = static_cast<Math::Sphere *>(node->GetBoundingSphere());
@@ -865,7 +865,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
     UmbraBinding *binding = new UmbraBinding();
     binding->ref4 = reinterpret_cast<Umbra::ReferenceCount *>(secondary);
     binding->object = object;
-    binding->ref8 = reinterpret_cast<Umbra::ReferenceCount *>(model);
+    binding->ref8 = model;
     binding->enabled = enabled;
     node->umbraBlock = binding;
 }
@@ -889,8 +889,8 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
 
     if (object->GetFlags() & 0x100)
     {
-        Umbra::Object *first = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
-        Umbra::Object *second = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(unitSphereModel));
+        Umbra::Object *first = Umbra::Object::create(unitSphereModel);
+        Umbra::Object *second = Umbra::Object::create(unitSphereModel);
         first->setCell(cameraCell);
         second->setCell(shadowCell);
         BindObject(first, objectInterface);

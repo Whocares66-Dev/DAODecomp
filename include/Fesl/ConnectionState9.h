@@ -13,7 +13,7 @@ class ConnectionState9 : public ConnectionStateHandler
     explicit __forceinline ConnectionState9(StateMachine *owner) : ConnectionStateHandler(owner)
     {
     }
-    virtual void OnActivate(int value);          // 0x00436800
+    virtual void OnActivate(const void *value);  // 0x00436800
     virtual void OnDeactivate(unsigned nextKey); // 0x00433870
     virtual void vf28(const char *countryCode);  // 0x004328C0: sets the account's country, enters state 10
     virtual void vf4C();                         // 0x00436370: calls FUN_004362D0

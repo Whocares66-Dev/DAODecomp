@@ -69,7 +69,8 @@ class ResMan
     bool RegisterRim(ResourceSource *source, const ECBase::ECString *name, int priority,
                      unsigned int flag); // 0x004C7B00
     ECBase::ECDynArray<ECBase::ECString> *RescanDirectorySources(
-        ECBase::ECDynArray<ECBase::ECString> *names); // 0x004C6920
+        ECBase::ECDynArray<ECBase::ECString> *names);         // 0x004C6920
+    void NotifyResourceChanged(const ECBase::ECString *name); // 0x00455850 (folded Stub::NoOp_4)
 
     int sweepSuspendCount;                        // +0x00: zeroed first in the constructor (0x004C78B2 mov
                                                   // [esi],ebx)

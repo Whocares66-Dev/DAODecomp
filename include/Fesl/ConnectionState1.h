@@ -15,7 +15,7 @@ class ConnectionState1 : public ConnectionStateHandler
     {
     }
     // 0x00431C80: resets the title's registration list, then enters state 3 with arg.
-    virtual void OnActivate(int arg);
+    virtual void OnActivate(const void *arg);
 };
 
 typedef char ConnectionState1_size[sizeof(ConnectionState1) == 0x10 ? 1 : -1];

@@ -3675,12 +3675,12 @@ void CCObject::StepCommands(int p1, int p2)
 
 // From src/Game/0x0073D4D0_CCObject_AddSubAction.cpp
 // FUNCTION: 0x0073D4D0
-void CCObject::AddSubAction(int a, int b, int front, unsigned char c, int d)
+void CCObject::AddSubAction(int a, CDataArrays *b, int front, unsigned char c, int d)
 {
     CSSubActionHandler *h = g_clientExoApp->aiMaster->subActionHandler;
     SubAction *subAction = static_cast<SubActionPool *>(&h->pool)->New();
     subAction->type = a;
-    subAction->data = (CDataArrays *)b;
+    subAction->data = b;
     subAction->uninterruptible = c;
     subAction->durationMs = d;
     LinkSubAction(subAction, front);
@@ -3841,7 +3841,7 @@ int __stdcall CCObject::AddMoveToLocationSubAction(void *object, void *position,
         (p->*reinterpret_cast<void (CDataArrays::*)(int, unsigned char)>(&CDataArrays::SetFlag))(1, flag);
         p->SetFloat(0, value);
         p->SetVector(0, (Math::Vector4f *)position);
-        ((CCObject *)object)->AddSubAction(0xe, (int)p, b, 0, 0);
+        ((CCObject *)object)->AddSubAction(0xe, p, b, 0, 0);
         return 1;
     }
     return 0;
@@ -3860,7 +3860,7 @@ int __stdcall CCObject::AddApproachRangedSubAction(void *owner, unsigned int tar
         arr->SetFloat(0, f0);
         arr->SetFloat(1, f1);
         arr->SetObject(0, targetId);
-        self->AddSubAction(0xf, (int)arr, front, 0, 0);
+        self->AddSubAction(0xf, arr, front, 0, 0);
         return 1;
     }
     return 0;
@@ -3874,7 +3874,7 @@ int __stdcall CCObject::AddWaitSubAction(void *owner, int delayMs, int front)
     {
         CDataArrays *arr = new CDataArrays();
         arr->SetInteger(0, delayMs);
-        ((CCObject *)owner)->AddSubAction(0x24, (int)arr, front, 0, 0);
+        ((CCObject *)owner)->AddSubAction(0x24, arr, front, 0, 0);
         return 1;
     }
     return 0;
@@ -3890,7 +3890,7 @@ int __stdcall CCObject::AddSubAction41(CCObject *owner, unsigned int targetId, f
         p->SetObject(0, targetId);
         p->SetFloat(0, distance);
         p->SetInteger(0, value);
-        owner->AddSubAction(0x29, (int)p, front, 0, 0);
+        owner->AddSubAction(0x29, p, front, 0, 0);
         return 1;
     }
     return 0;
@@ -3932,7 +3932,7 @@ int CCObject::AddPlayAnimationSubAction(CCObject *self, int animationId, int fro
             arr->SetInteger(6, value);
         }
         arr->SetInteger(0, animationId);
-        self->AddSubAction(0x25, (int)arr, front, 0, 0);
+        self->AddSubAction(0x25, arr, front, 0, 0);
         return 1;
     }
     return 0;

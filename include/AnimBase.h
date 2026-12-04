@@ -150,7 +150,7 @@ class AnimBase
     virtual bool SetHeraldryMap(unsigned char index, void *texture);
     virtual bool SetTintMask(void *meshName, void *texture);
     virtual bool ApplyMaterialOverrides(std::vector<TintBlock> *overrides);
-    virtual bool AddModelByName(ECBase::ECString *name, int flag);
+    virtual bool AddModelByName(ECBase::ECString *name, TintBlock *tintBlock);
     virtual void Unload();
     virtual bool SetOpacity(float a,
                             bool b); // slot 8, 0x00A61900: returns ApplyModelOpacity's result

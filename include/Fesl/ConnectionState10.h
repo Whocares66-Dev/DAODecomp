@@ -13,7 +13,7 @@ class ConnectionState10 : public ConnectionStateHandler
 {
   public:
     explicit ConnectionState10(StateMachine *owner); // 0x00432A00
-    virtual void OnActivate(int value);              // 0x00435FE0
+    virtual void OnActivate(const void *value);      // 0x00435FE0
     virtual void OnDeactivate(unsigned nextKey);     // 0x00431DF0
     virtual void vf2C(bool value);                   // 0x00432A90
     virtual void vf4C();                             // 0x00435610

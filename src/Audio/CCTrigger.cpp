@@ -116,10 +116,8 @@ int CCTriggerAudioMusicVolume::LoadFromStruct(void *blockRef)
         enterState = br->GetRawDword(0x3ef1, (unsigned *)&blockRef);
         blockRef = 0;
         exitState = br->GetRawDword(0x3ef2, (unsigned *)&blockRef);
-        *(float *)&blockRef = 0.0f;
-        enterStateDelaySeconds = br->GetFloat(0x3ef3, *((float *)&blockRef));
-        *(float *)&blockRef = 0.0f;
-        exitStateDelaySeconds = br->GetFloat(0x3ef4, *((float *)&blockRef));
+        enterStateDelaySeconds = br->GetFloat(0x3ef3, 0.0f);
+        exitStateDelaySeconds = br->GetFloat(0x3ef4, 0.0f);
         return 1;
     }
     return 0;

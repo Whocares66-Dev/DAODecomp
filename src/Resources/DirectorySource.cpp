@@ -5,7 +5,6 @@
 #include "ECFileAccess/FileAccess.h"
 #include "ECResMan/ResMan.h"
 #include "ECResMan/TypeList.h"
-#include "Stub.h"
 #include <intrin.h>
 
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
@@ -248,7 +247,7 @@ bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
                         {
                             result = true;
                         }
-                        reinterpret_cast<Stub *>(manager)->NoOp_4(reinterpret_cast<int>(&item.name));
+                        manager->NotifyResourceChanged(&item.name);
                     }
                 }
                 item = *files.GetNext(&pos);
@@ -291,7 +290,7 @@ void DirectorySource::Rescan()
         do
         {
             ECBase::ECString *name = NextKey(map, pos);
-            reinterpret_cast<Stub *>(Manager())->NoOp_4(reinterpret_cast<int>(name));
+            Manager()->NotifyResourceChanged(name);
             Remove(name);
         } while (pos.second);
     }

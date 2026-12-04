@@ -238,7 +238,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     static int __cdecl AddPlayAnimationSubAction(CCObject *self, int param_2, int param_3, int param_4, int param_5,
                                                  int param_6,
                                                  int *param_7); // 0x007A5FC0
-    void AddSubAction(int a, int b, int front, unsigned char c,
+    void AddSubAction(int a, CDataArrays *b, int front, unsigned char c,
                       int d); // 0x0073D4D0
     static int __stdcall AddSubAction41(CCObject *owner, unsigned int targetId, float distance, int value,
                                         int front); // 0x007A1D70

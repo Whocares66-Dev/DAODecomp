@@ -33,7 +33,7 @@ static __forceinline Morph::NodeInfo &FindNode(Morph *morph, const ECString &nam
 
 static __forceinline void ApplyTint(AnimBase *model, ECString &part, TintBlock &tint)
 {
-    model->AddModelByName(&part, reinterpret_cast<int>(&tint));
+    model->AddModelByName(&part, &tint);
 }
 
 // FUNCTION: 0x006BD700

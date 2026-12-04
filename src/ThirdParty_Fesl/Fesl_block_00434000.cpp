@@ -87,7 +87,7 @@ void *FUN_0041E210(size_t);
 
 // From src/ThirdParty_Fesl/0x004340E0_FUN_004340E0.cpp
 // FUNCTION: 0x004340E0
-void Fesl::ConnectionState5::OnActivate(int unused)
+void Fesl::ConnectionState5::OnActivate(const void *unused)
 {
     static_cast<ConnectionStateMachine *>(dispatcher)->networkState = 1;
     DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf14);
@@ -130,13 +130,13 @@ void Fesl::ConnectionState8::FUN_00434480(TxnPacket *response, int unused)
     else
     {
         LoginCredentials login(data.text04, data.text84, data.textA4, data.encrypted);
-        dispatcher->EnterState(7, reinterpret_cast<int>(&login));
+        dispatcher->EnterState(7, &login);
     }
 }
 
 // From src/ThirdParty_Fesl/0x00434D90_FUN_00434D90.cpp
 // FUNCTION: 0x00434D90
-void Fesl::ConnectionState3::OnActivate(int unused)
+void Fesl::ConnectionState3::OnActivate(const void *unused)
 {
     static_cast<ConnectionStateMachine *>(dispatcher)->connectionState = 1;
     bool success = DirtySDK::NetConnConnect(0, 0, 0) >= 0;
@@ -190,7 +190,7 @@ void Fesl::ConnectionState11::FUN_00435620(TxnPacket *response, int unused)
     if (result == 0)
     {
         LoginCredentials login(account->name, account->password, flag1A);
-        dispatcher->EnterState(7, reinterpret_cast<int>(&login));
+        dispatcher->EnterState(7, &login);
         return;
     }
     if (result == 0x15)
@@ -228,12 +228,12 @@ void Fesl::CountryStore::Reserve(int count)
 // Initialises from an optional kind-5 node, either starting a request or
 // deferring via callback list.
 // FUNCTION: 0x00436380
-void Fesl::ConnectionState11::OnActivate(int value)
+void Fesl::ConnectionState11::OnActivate(const void *value)
 {
     pendingRequestId = 0;
     clearText = 0;
-    Activation *node = reinterpret_cast<Activation *>(value);
-    Activation *p = node ? (node->type == 5 ? node : 0) : 0;
+    const Activation *node = static_cast<const Activation *>(value);
+    const Activation *p = node ? (node->type == 5 ? node : 0) : 0;
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     AccountInfo *account = owner->session->account;
     if (p)

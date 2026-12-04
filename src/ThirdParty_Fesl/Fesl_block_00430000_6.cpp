@@ -185,7 +185,7 @@ bool ConnectionStateHandler::FUN_00433F20(int status)
             } m;
             m.type = st;
             m.value = status;
-            owner->EnterState(0x10, reinterpret_cast<int>(&m));
+            owner->EnterState(0x10, &m);
             return true;
         }
         owner->ReportError(-220, 2, 5, "");

@@ -35,7 +35,7 @@ class ConnectionState12 : public ConnectionStateHandler
     };
 
     virtual ~ConnectionState12();                 // 0x004337B0 (scalar deleting)
-    virtual void OnActivate(int value);           // 0x00436840
+    virtual void OnActivate(const void *value);   // 0x00436840
     virtual void OnDeactivate(unsigned nextKey);  // 0x00433D40
     virtual void vf40(const char *name);          // 0x00436150
     virtual void vf44(const NameRequest *source); // 0x00436140

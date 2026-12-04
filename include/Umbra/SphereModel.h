@@ -4,14 +4,15 @@
 // import slot 0x00ADA764):
 //   ?create@SphereModel@Umbra@@SAPAV12@ABVVector3@2@M@Z   static SphereModel*
 //   create(const Vector3&, float)
-// Object::create takes a `Model*`; the exe does not show whether SphereModel
-// derives from Model, so no base is declared. Opaque: no member, size or
-// vftable is visible.
+// Object::create takes a `Model*`; SphereModel derives from Model (which
+// derives from ReferenceCount). Opaque: no member, size or vftable is visible.
+#include "Umbra/Model.h"
+
 namespace Umbra
 {
 class Vector3;
 
-class SphereModel
+class SphereModel : public Model
 {
   public:
     static SphereModel *create(const Vector3 &center,

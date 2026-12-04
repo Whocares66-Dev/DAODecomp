@@ -5,13 +5,15 @@
 //   ?create@OBBModel@Umbra@@SAPAV12@ABVVector3@2@0@Z   static OBBModel*
 //   create(const Vector3&, const Vector3&)
 // Object::create takes a `Model*` (?create@Object@Umbra@@SAPAV12@PAVModel@2@@Z,
-// thunk 0x00A1C756); the exe does not show whether OBBModel derives from Model,
-// so no base is declared. Opaque: no member, size or vftable is visible.
+// thunk 0x00A1C756); OBBModel derives from Model (which derives from
+// ReferenceCount). Opaque: no member, size or vftable is visible.
+#include "Umbra/Model.h"
+
 namespace Umbra
 {
 class Vector3;
 
-class OBBModel
+class OBBModel : public Model
 {
   public:
     static OBBModel *create(const Vector3 &center,

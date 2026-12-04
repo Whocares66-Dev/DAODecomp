@@ -30,7 +30,7 @@ class ConnectionState11 : public ConnectionStateHandler
         bool unknown9; // +0x09, the request's flag (0x00436020)
     };
 
-    virtual void OnActivate(int value);         // 0x00436380
+    virtual void OnActivate(const void *value); // 0x00436380
     virtual void OnDeactivate(unsigned nextKey) // folded one-argument no-op
     {
     }

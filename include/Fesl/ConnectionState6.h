@@ -11,7 +11,7 @@ class ConnectionState6 : public ConnectionStateHandler
     explicit __forceinline ConnectionState6(StateMachine *owner) : ConnectionStateHandler(owner)
     {
     }
-    virtual void OnActivate(int arg); // 0x00431CE0
+    virtual void OnActivate(const void *arg); // 0x00431CE0
     virtual void OnDeactivate(unsigned nextKey)
     {
     }

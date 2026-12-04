@@ -85,7 +85,7 @@ void Fesl::ConnectionState10::vf50()
     if (record.optInFlag)
     {
         FeslData data = {0, 0, 0, record.countryFlags, true};
-        dispatcher->EnterState(0x12, reinterpret_cast<int>(&data));
+        dispatcher->EnterState(0x12, &data);
     }
     else
     {

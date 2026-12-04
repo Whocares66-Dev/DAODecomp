@@ -70,7 +70,7 @@ void Fesl::ConnectionStateMachine::ReportError(int error, int severity, int cate
         event.b = severity;
         event.d = 0;
         event.e = 0;
-        EnterState(0x12, (int)&event);
+        EnterState(0x12, &event);
         session->Reset();
         authBypassed = 0;
     }

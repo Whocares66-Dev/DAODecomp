@@ -176,7 +176,7 @@ bool AnimBase::SetWeightById(unsigned int animId, float weight, float blendTime,
     {
         return false;
     }
-    void *name = GdaTables::GetAnimName(animId, reinterpret_cast<unsigned char *>(&found));
+    void *name = GdaTables::GetAnimName(animId, &found);
     if (found)
     {
         found = SetWeight(name, weight, blendTime, extra);
@@ -193,7 +193,7 @@ bool AnimBase::SetBlendCurveById(unsigned int animId, void *curve, bool fadeIn, 
     {
         return false;
     }
-    void *name = GdaTables::GetAnimName(animId, reinterpret_cast<unsigned char *>(&found));
+    void *name = GdaTables::GetAnimName(animId, &found);
     if (found)
     {
         found = SetBlendCurve(name, curve, fadeIn, extra);
@@ -224,7 +224,7 @@ bool AnimBase::SetAnimationTimeById(int animId, float time)
     bool found = false;
     if (animId == 0)
         return false;
-    void *clip = GdaTables::GetAnimName(animId, reinterpret_cast<unsigned char *>(&found));
+    void *clip = GdaTables::GetAnimName(animId, &found);
     bool result = found;
     if (result)
         result = SetAnimationTime(clip, time, 0, 0);
@@ -568,7 +568,7 @@ static int s_m1SuffixLength = static_cast<int>(s_m1Suffix.size());
 #pragma bss_seg(pop)
 
 // FUNCTION: 0x00A5D070
-bool AnimBase::AddModelByName(ECBase::ECString *name, int flag)
+bool AnimBase::AddModelByName(ECBase::ECString *name, TintBlock *tintBlock)
 {
     Graphics::IBaseObject *model = modelLods->currentModel;
     if (model)
@@ -584,13 +584,13 @@ bool AnimBase::AddModelByName(ECBase::ECString *name, int flag)
                 Graphics::IRenderableNode *p = modelLods->currentModel->FindRenderableNodeByName(&s);
                 if (!p)
                     break;
-                result &= SetTintMaskColors(p, (void *)flag);
+                result &= SetTintMaskColors(p, tintBlock);
             }
             return result;
         }
         Graphics::IRenderableNode *p = modelLods->currentModel->FindRenderableNodeByName(name);
         if (p)
-            return SetTintMaskColors(p, (void *)flag);
+            return SetTintMaskColors(p, tintBlock);
     }
     return false;
 }
@@ -638,7 +638,7 @@ bool AnimBase::StopAnimationById(int id)
     {
         return false;
     }
-    clip = GdaTables::GetAnimName(id, reinterpret_cast<unsigned char *>(&flag));
+    clip = GdaTables::GetAnimName(id, &flag);
     bool result = flag;
     if (modelLods->currentModel != 0 && result == true)
     {
@@ -985,9 +985,9 @@ bool AnimBase::HasAnimationById(unsigned int id, void *arg)
     {
         if (model->AsAnimatable())
         {
-            unsigned char found = 0;
-            ECBase::ECString *name = GdaTables::GetAnimName(id, reinterpret_cast<unsigned char *>(&found));
-            if (found != 0)
+            bool found = false;
+            ECBase::ECString *name = GdaTables::GetAnimName(id, &found);
+            if (found)
             {
                 result = IsAnimationLoaded(name, arg);
             }
@@ -1333,7 +1333,7 @@ bool AnimBase::PlayAnimationById(unsigned int animId, float speed, float startOf
     {
         return false;
     }
-    void *name = GdaTables::GetAnimName(animId, reinterpret_cast<unsigned char *>(&found));
+    void *name = GdaTables::GetAnimName(animId, &found);
     if (found)
     {
         found = PlayAnimationByName(name, treeName, speed, startOffset, weight, blend);
@@ -1379,9 +1379,9 @@ int AnimBase::GetAnimationState(unsigned int animId)
     Graphics::IBaseObject *model = modelLods->currentModel;
     if (model != 0)
     {
-        unsigned char flag = 0;
-        ECBase::ECString *clipName = GdaTables::GetAnimName(animId, reinterpret_cast<unsigned char *>(&flag));
-        if (flag != 0)
+        bool flag = false;
+        ECBase::ECString *clipName = GdaTables::GetAnimName(animId, &flag);
+        if (flag)
         {
             Graphics::IAnimatable *sub = model->AsAnimatable();
             if (sub != 0)
@@ -1409,12 +1409,12 @@ int AnimBase::GetAnimationState(unsigned int animId)
 bool AnimBase::IsAnimationLooping(unsigned int animId)
 {
     bool result = false;
-    unsigned char found;
+    bool found;
     if (modelLods->currentModel)
     {
         unsigned int id = animId;
-        found = 0;
-        ECBase::ECString *clip = GdaTables::GetAnimName(id, reinterpret_cast<unsigned char *>(&found));
+        found = false;
+        ECBase::ECString *clip = GdaTables::GetAnimName(id, &found);
         if (found)
         {
             Graphics::IAnimatable *obj = modelLods->currentModel->AsAnimatable();
@@ -1618,7 +1618,7 @@ void AnimBase::SetRootWeightById(int animId, float weight, float blend)
     if (animId != 0)
     {
         bool found = false;
-        void *name = GdaTables::GetAnimName(animId, reinterpret_cast<unsigned char *>(&found));
+        void *name = GdaTables::GetAnimName(animId, &found);
         if (found)
         {
             void *tree = FindTreeNameForClip((const ECBase::ECString *)(name));
@@ -1637,7 +1637,7 @@ void AnimBase::SetRootBlendCurveById(int animId, void *curve, bool fadeIn)
     if (animId != 0)
     {
         bool found = false;
-        void *name = GdaTables::GetAnimName(animId, reinterpret_cast<unsigned char *>(&found));
+        void *name = GdaTables::GetAnimName(animId, &found);
         if (found)
         {
             void *tree = FindTreeNameForClip((const ECBase::ECString *)(name));
@@ -1658,10 +1658,11 @@ void *AnimBase::FindBlendCurve(int idA, int idB, void *treeA, void *treeB)
         Graphics::IAnimatable *lod = model->AsAnimatable();
         if (lod != 0)
         {
-            void *clipA = GdaTables::GetAnimName(idA, reinterpret_cast<unsigned char *>(&idA));
+            bool okA;
+            void *clipA = GdaTables::GetAnimName(idA, &okA);
             bool okB;
-            void *clipB = GdaTables::GetAnimName(idB, reinterpret_cast<unsigned char *>(&okB));
-            if ((char)idA != 0 && okB)
+            void *clipB = GdaTables::GetAnimName(idB, &okB);
+            if (okA && okB)
             {
                 void *tA = treeA;
                 if (treeA == 0)
@@ -1694,7 +1695,7 @@ void *AnimBase::GetClipRootTreeName(int clipId)
 {
     void *result = 0;
     bool found = false;
-    void *name = GdaTables::GetAnimName(clipId, reinterpret_cast<unsigned char *>(&found));
+    void *name = GdaTables::GetAnimName(clipId, &found);
     if (found)
     {
         result = FindTreeNameForClip((const ECBase::ECString *)(name));
@@ -1733,8 +1734,8 @@ int AnimBase::GetNodeLengthById(unsigned int id)
         Graphics::IBaseObject *model = modelLods->currentModel;
         if (model && model->AsAnimatable())
         {
-            unsigned char found = 0;
-            ECBase::ECString *name = GdaTables::GetAnimName(id, reinterpret_cast<unsigned char *>(&found));
+            bool found = false;
+            ECBase::ECString *name = GdaTables::GetAnimName(id, &found);
             if (found)
                 result = GetNodeLengthByName(name);
         }
@@ -1751,10 +1752,9 @@ float AnimBase::GetWeightById(int animId, void *treeName)
     {
         return result;
     }
-    int id = animId;
-    *(unsigned char *)&animId = 0;
-    void *name = GdaTables::GetAnimName(id, (unsigned char *)&animId);
-    if ((char)animId != 0)
+    bool found = false;
+    void *name = GdaTables::GetAnimName(animId, &found);
+    if (found)
     {
         result = GetWeight(name, treeName);
     }
@@ -1804,7 +1804,7 @@ int AnimBase::GetAnimationTimeById(int animId)
     if (animId != 0)
     {
         bool found = false;
-        void *name = GdaTables::GetAnimName(animId, reinterpret_cast<unsigned char *>(&found));
+        void *name = GdaTables::GetAnimName(animId, &found);
         if (found)
         {
             result = GetAnimationTime(name);
@@ -1818,7 +1818,7 @@ int AnimBase::GetAnimationTimeById(int animId)
 void AnimBase::PlayCurrentAnimation(float startOffset, bool startRootMotion)
 {
     Quaternion orientation;
-    unsigned char ok = 0;
+    bool ok = false;
     bool looping = IsAnimationLooping(currentAnimId);
     ECBase::ECString *prevTree = &previousRootTree;
     ECBase::ECString *curTree = &currentRootTree;

@@ -12,9 +12,9 @@ extern "C" void _ReadWriteBarrier();
 // Filters an optional object pointer, copies it into the embedded CountryActivation,
 // then updates the trailing data.
 // FUNCTION: 0x00435FE0
-void Fesl::ConnectionState10::OnActivate(int param)
+void Fesl::ConnectionState10::OnActivate(const void *param)
 {
-    const CountryActivation *src = reinterpret_cast<const CountryActivation *>(param);
+    const CountryActivation *src = static_cast<const CountryActivation *>(param);
     CountryActivation *value;
     if (src != 0)
     {

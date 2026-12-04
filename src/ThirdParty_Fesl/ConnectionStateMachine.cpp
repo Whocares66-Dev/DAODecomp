@@ -47,7 +47,7 @@ using namespace Fesl;
 
 // From src/ThirdParty_Fesl/0x00431AA0_FUN_00431AA0.cpp
 // FUNCTION: 0x00431AA0
-void ConnectionStateMachine::EnterState(unsigned key, int arg)
+void ConnectionStateMachine::EnterState(unsigned key, const void *arg)
 {
     StateMachine::EnterState(key, arg);
 }

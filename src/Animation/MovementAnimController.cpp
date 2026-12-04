@@ -1394,7 +1394,7 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
     {
     case 11:
     case 13: {
-        unsigned char found = 0;
+        bool found = false;
         ECBase::ECString *name = GdaTables::GetAnimName(data.transitionClip, &found);
         if (found && *name == (source.text = source.event->name))
         {
@@ -1404,14 +1404,14 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
         break;
     }
     case 23: {
-        unsigned char found = 0;
+        bool found = false;
         ECBase::ECString *name = GdaTables::GetAnimName(data.transitionClip, &found);
         if (found && *name == (source.text = source.event->name))
             data.locked = true;
         break;
     }
     case 24: {
-        unsigned char found = 0;
+        bool found = false;
         ECBase::ECString *name = GdaTables::GetAnimName(data.transitionClip, &found);
         if (found && *name == (source.text = source.event->name))
             data.locked = false;

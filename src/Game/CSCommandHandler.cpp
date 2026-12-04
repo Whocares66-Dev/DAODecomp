@@ -128,7 +128,7 @@ int CSCommandHandler::ExamineStart(Command *command, CCObject *object)
 int CSCommandHandler::TurnStart(Command *command, CCObject *object)
 {
     CDataArrays *p = new CDataArrays(*CommandData(command));
-    object->AddSubAction(0x2a, (int)p, 0, 0, 0);
+    object->AddSubAction(0x2a, p, 0, 0, 0);
     return 1;
 }
 
@@ -141,15 +141,15 @@ int CSCommandHandler::DropItemStart(Command *command, CCObject *object)
         CDataArrays *d = new CDataArrays();
         CDataArrays *src = command->data;
         d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
-        o->AddSubAction(0xe, (int)d, 0, 0, 0);
+        o->AddSubAction(0xe, d, 0, 0, 0);
 
         d = new CDataArrays();
         src = command->data;
         d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
-        o->AddSubAction(0x28, (int)d, 0, 0, 0);
+        o->AddSubAction(0x28, d, 0, 0, 0);
 
         CDataArrays *b = new CDataArrays(*CommandData(command));
-        o->AddSubAction(0x11, (int)b, 0, 0, 0);
+        o->AddSubAction(0x11, b, 0, 0, 0);
     }
     return 1;
 }
@@ -163,15 +163,15 @@ int CSCommandHandler::PickupItemStart(Command *command, CCObject *object)
         CDataArrays *d = new CDataArrays();
         CDataArrays *src = command->data;
         d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
-        o->AddSubAction(0xe, (int)d, 0, 0, 0);
+        o->AddSubAction(0xe, d, 0, 0, 0);
 
         d = new CDataArrays();
         src = command->data;
         d->SetVector(0, (Math::Vector4f *)&src->GetVector(0)->x);
-        o->AddSubAction(0x28, (int)d, 0, 0, 0);
+        o->AddSubAction(0x28, d, 0, 0, 0);
 
         CDataArrays *b = new CDataArrays(*CommandData(command));
-        o->AddSubAction(0x12, (int)b, 0, 0, 0);
+        o->AddSubAction(0x12, b, 0, 0, 0);
     }
     return 1;
 }
@@ -182,7 +182,7 @@ int CSCommandHandler::ForceFollowObjectStart(Command *command, CCObject *object)
     if (object != 0)
     {
         CDataArrays *b = new CDataArrays(*CommandData(command));
-        object->AddSubAction(0x1b, (int)b, 0, 0, 0);
+        object->AddSubAction(0x1b, b, 0, 0, 0);
         return 1;
     }
     return 0;
@@ -201,7 +201,7 @@ int CSCommandHandler::DoFunctionStart(Command *command, CCObject *object)
     if (object != 0)
     {
         pv = new CDataArrays(*CommandData(command));
-        object->AddSubAction(0x1d, (int)pv, 0, 0, 0);
+        object->AddSubAction(0x1d, pv, 0, 0, 0);
     }
     return 1;
 }
@@ -213,7 +213,7 @@ int CSCommandHandler::DoEventStart(Command *command, CCObject *object)
     if (object != 0)
     {
         pv = new CDataArrays(*CommandData(command));
-        object->AddSubAction(0x31, (int)pv, 0, 0, 0);
+        object->AddSubAction(0x31, pv, 0, 0, 0);
     }
     return 1;
 }
@@ -224,7 +224,7 @@ int CSCommandHandler::JumpToObjectStart(Command *command, CCObject *object)
     if (object != 0)
     {
         CDataArrays *b = new CDataArrays(*CommandData(command));
-        object->AddSubAction(0x20, (int)b, 0, 0, 0);
+        object->AddSubAction(0x20, b, 0, 0, 0);
         return 1;
     }
     return 0;
@@ -236,7 +236,7 @@ int CSCommandHandler::JumpToLocationStart(Command *command, CCObject *object)
     if (object != 0)
     {
         CDataArrays *b = new CDataArrays(*CommandData(command));
-        object->AddSubAction(0x21, (int)b, 0, 0, 0);
+        object->AddSubAction(0x21, b, 0, 0, 0);
         return 1;
     }
     return 0;
@@ -248,7 +248,7 @@ int CSCommandHandler::SpeakStringStart(Command *command, CCObject *object)
     if (object != 0)
     {
         CDataArrays *b = new CDataArrays(*CommandData(command));
-        object->AddSubAction(0x22, (int)b, 0, 0, 0);
+        object->AddSubAction(0x22, b, 0, 0, 0);
         return 1;
     }
     return 0;
@@ -260,7 +260,7 @@ int CSCommandHandler::SpeakStrrefStart(Command *command, CCObject *object)
     if (object != 0)
     {
         CDataArrays *b = new CDataArrays(*CommandData(command));
-        object->AddSubAction(0x23, (int)b, 0, 0, 0);
+        object->AddSubAction(0x23, b, 0, 0, 0);
         return 1;
     }
     return 0;
@@ -272,7 +272,7 @@ int CSCommandHandler::WaitStart(Command *command, CCObject *object)
     if (object != 0)
     {
         CDataArrays *b = new CDataArrays(*CommandData(command));
-        object->AddSubAction(0x24, (int)b, 0, 0, 0);
+        object->AddSubAction(0x24, b, 0, 0, 0);
         return 1;
     }
     return 0;
@@ -284,9 +284,9 @@ int CSCommandHandler::SheathingStart(Command *command, CCObject *object)
     CDataArrays *a = new CDataArrays();
     int v = command->data->GetInteger(1);
     a->SetInteger(0, v);
-    object->AddSubAction(0x24, (int)a, 0, 0, 0);
+    object->AddSubAction(0x24, a, 0, 0, 0);
     CDataArrays *b = new CDataArrays(*(CDataArrays *)(command = (Command *)command->data));
-    object->AddSubAction(0x30, (int)b, 0, 1, 0);
+    object->AddSubAction(0x30, b, 0, 1, 0);
     return 1;
 }
 
@@ -296,7 +296,7 @@ int CSCommandHandler::PlaySoundStart(Command *command, CCObject *object)
     if (object != 0)
     {
         CDataArrays *b = new CDataArrays(*CommandData(command));
-        object->AddSubAction(0x26, (int)b, 0, 0, 0);
+        object->AddSubAction(0x26, b, 0, 0, 0);
         return 1;
     }
     return 0;
@@ -309,7 +309,7 @@ int CSCommandHandler::ExecuteEffectStart(Command *command, CCObject *object)
     {
         CDataArrays *q = new CDataArrays(*CommandData(command));
         q->SetInteger(0, 0);
-        object->AddSubAction(0x33, (int)q, 0, 0, 0);
+        object->AddSubAction(0x33, q, 0, 0, 0);
         return 1;
     }
     return 0;
@@ -321,7 +321,7 @@ int CSCommandHandler::FlyStart(Command *command, CCObject *object)
     if (object->GetCreature() != 0)
     {
         CDataArrays *b = new CDataArrays(*CommandData(command));
-        object->AddSubAction(0x2f, (int)b, 0, 0, 0);
+        object->AddSubAction(0x2f, b, 0, 0, 0);
         return 1;
     }
     return 0;
@@ -484,7 +484,7 @@ int CSCommandHandler::AttackStart(Command *command, CCObject *object)
                 a->SetFlag(7, 1);
                 a->SetInteger(2, 1);
                 a->SetFloat(5, f);
-                self->AddSubAction(0xf, (int)a, 0, 0, 0);
+                self->AddSubAction(0xf, a, 0, 0, 0);
             }
             else
             {
@@ -496,14 +496,14 @@ int CSCommandHandler::AttackStart(Command *command, CCObject *object)
                 p->SetFlag(1, 1);
                 p->SetInteger(2, 1);
                 p->SetFloat(5, f);
-                self->AddSubAction(4, (int)p, 0, 0, 0);
+                self->AddSubAction(4, p, 0, 0, 0);
             }
             CDataArrays *b = new CDataArrays(*CommandData(command));
             b->SetInteger(0, command->type);
             b->SetInteger(1, ranged);
             b->SetInteger(2, CommandData(command)->GetInteger(2));
             b->SetObject(0, id);
-            self->AddSubAction(0x32, (int)b, 0, 0, 0);
+            self->AddSubAction(0x32, b, 0, 0, 0);
             return 1;
         }
     }
@@ -524,13 +524,13 @@ int CSCommandHandler::GiveItemStart(Command *command, CCObject *object)
             p->SetFloat(1, 0.0f);
             p->SetFloat(0, 0.1f);
             p->SetFloat(3, 0.5f);
-            object->AddSubAction(4, (int)p, 0, 0, 0);
+            object->AddSubAction(4, p, 0, 0, 0);
             p = new CDataArrays();
             p->SetObject(0, command->data->GetObject(1));
-            object->AddSubAction(0x27, (int)p, 0, 0, 0);
+            object->AddSubAction(0x27, p, 0, 0, 0);
         }
         b = new CDataArrays(*(CDataArrays *)(command = (Command *)command->data));
-        object->AddSubAction(0x1e, (int)b, 0, 0, 0);
+        object->AddSubAction(0x1e, b, 0, 0, 0);
         return 1;
     }
     return 0;
@@ -546,13 +546,13 @@ int CSCommandHandler::TakeItemStart(Command *command, CCObject *object)
         {
             p = new CDataArrays();
             p->SetObject(0, command->data->GetObject(0));
-            object->AddSubAction(0xf, (int)p, 0, 0, 0);
+            object->AddSubAction(0xf, p, 0, 0, 0);
             p = new CDataArrays();
             p->SetObject(0, command->data->GetObject(0));
-            object->AddSubAction(0x27, (int)p, 0, 0, 0);
+            object->AddSubAction(0x27, p, 0, 0, 0);
         }
         p = new CDataArrays(*(CDataArrays *)(command = (Command *)command->data));
-        object->AddSubAction(0x1f, (int)p, 0, 0, 0);
+        object->AddSubAction(0x1f, p, 0, 0, 0);
         return 1;
     }
     return 0;
@@ -567,12 +567,12 @@ int CSCommandHandler::SwitchWeaponSetsStart(Command *command, CCObject *object)
         CDataArrays *arr = new CDataArrays();
         int v = command->data->GetInteger(0);
         arr->SetInteger(0, v);
-        object->AddSubAction(0x16, (int)arr, 0, 1, 0);
+        object->AddSubAction(0x16, arr, 0, 1, 0);
         if (creature->combatData->WeaponsDrawn() == 1)
         {
             CDataArrays *arr2 = new CDataArrays();
             arr2->SetInteger(0, 1);
-            creature->AddSubAction(0x30, (int)arr2, 0, 1, 0);
+            creature->AddSubAction(0x30, arr2, 0, 1, 0);
         }
         return 1;
     }
@@ -622,10 +622,10 @@ int CSCommandHandler::InteractStart(Command *command, CCObject *volatile ownerAr
                 a->SetFloat(0, 0.1f);
                 a->SetFloat(1, 0.0f);
                 a->SetVector(0, &position);
-                object->AddSubAction(0x0e, (int)a, 0, 0, 0);
+                object->AddSubAction(0x0e, a, 0, 0, 0);
                 CDataArrays *b = new CDataArrays();
                 b->SetVector(0, &facing);
-                object->AddSubAction(0x2a, (int)b, 0, 0, 0);
+                object->AddSubAction(0x2a, b, 0, 0, 0);
             }
             goto copyAction;
         }
@@ -634,15 +634,15 @@ int CSCommandHandler::InteractStart(Command *command, CCObject *volatile ownerAr
             c->SetFloat(0, 0.1f);
             c->SetFloat(1, 0.0f);
             c->SetObject(0, data->GetObject(0));
-            object->AddSubAction(0x0f, (int)c, 0, 0, 0);
+            object->AddSubAction(0x0f, c, 0, 0, 0);
             CDataArrays *dd = new CDataArrays();
             dd->SetObject(0, command->data->GetObject(0));
-            object->AddSubAction(0x27, (int)dd, 0, 0, 0);
+            object->AddSubAction(0x27, dd, 0, 0, 0);
         }
     }
 copyAction: {
     CDataArrays *e = new CDataArrays(*data);
-    object->AddSubAction(0x35, (int)e, 0, 0, 0);
+    object->AddSubAction(0x35, e, 0, 0, 0);
 }
     return 1;
 }
@@ -782,12 +782,12 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
                         movement->SetFloat(1, 0.0f);
                         movement->SetFloat(0, 0.25f);
                         movement->SetFloat(3, creature->PersonalSpace());
-                        creature->AddSubAction(4, reinterpret_cast<int>(movement), 0, 0, 0);
+                        creature->AddSubAction(4, movement, 0, 0, 0);
                     }
                     else
                     {
                         movement->SetVector(0, &position);
-                        creature->AddSubAction(14, reinterpret_cast<int>(movement), 0, 0, 0);
+                        creature->AddSubAction(14, movement, 0, 0, 0);
                     }
                 }
                 else
@@ -811,12 +811,12 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
                         unsigned int condition = ((unsigned)values.flags >> 6) & 1;
                         movement->SetFlag(13, condition);
                         movement->SetObject(0, targetId);
-                        creature->AddSubAction(15, reinterpret_cast<int>(movement), 0, 0, 0);
+                        creature->AddSubAction(15, movement, 0, 0, 0);
                     }
                     else
                     {
                         movement->SetVector(0, &position);
-                        creature->AddSubAction(14, reinterpret_cast<int>(movement), 0, 0, 0);
+                        creature->AddSubAction(14, movement, 0, 0, 0);
                     }
                 }
             }
@@ -826,13 +826,13 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
                 {
                     CDataArrays *data = new CDataArrays;
                     data->SetObject(0, targetId);
-                    creature->AddSubAction(39, reinterpret_cast<int>(data), 0, 0, 0);
+                    creature->AddSubAction(39, data, 0, 0, 0);
                 }
                 else
                 {
                     CDataArrays *data = new CDataArrays;
                     data->SetVector(0, &position);
-                    creature->AddSubAction(40, reinterpret_cast<int>(data), 0, 0, 0);
+                    creature->AddSubAction(40, data, 0, 0, 0);
                 }
             }
         }
@@ -893,7 +893,7 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
         data->SetVector(0, &position);
         data->SetObject(0, targetId);
         data->SetObject(1, itemId);
-        creature->AddSubAction(50, reinterpret_cast<int>(data), 0, 0, 0);
+        creature->AddSubAction(50, data, 0, 0, 0);
     }
     return 1;
 }
@@ -912,7 +912,7 @@ int CSCommandHandler::PlayAnimationStart(Command *command, CCObject *object)
         anim->SetFloat(3, command->data->GetFloat(3));
         anim->SetFlag(4, command->data->GetFlag(4));
         unsigned char noFlag = command->data->GetFlag(7) == 0;
-        object->AddSubAction(0x25, (int)anim, 0, noFlag, 0);
+        object->AddSubAction(0x25, anim, 0, noFlag, 0);
         int mode = command->data->GetInteger(1);
         ECBase::ECString name(*(ECBase::ECString *)command->data->GetString(0));
         if (name.size() != 0)
@@ -922,11 +922,11 @@ int CSCommandHandler::PlayAnimationStart(Command *command, CCObject *object)
             second->SetInteger(1, mode);
             if (mode == 0 || mode == 1)
             {
-                object->AddSubAction(5, (int)second, 1, 0, 0);
+                object->AddSubAction(5, second, 1, 0, 0);
             }
             else if (mode == 2)
             {
-                object->AddSubAction(5, (int)second, 0, 0, 0);
+                object->AddSubAction(5, second, 0, 0, 0);
             }
             else
             {
@@ -969,18 +969,18 @@ int CSCommandHandler::MoveToLocationStart(Command *command, CCObject *object)
         arr = a;
         int v = command->data->GetInteger(0);
         a->SetInteger(0, v);
-        self->AddSubAction(0x24, (int)a, 0, 0, 0);
+        self->AddSubAction(0x24, a, 0, 0, 0);
 
         CDataArrays *b = new CDataArrays(*command->data);
         unsigned int mt = command->type;
         int mode = GetMovementMode(self, mt);
         b->SetInteger(2, mode);
-        self->AddSubAction(0x0e, (int)b, 0, 0, 0);
+        self->AddSubAction(0x0e, b, 0, 0, 0);
 
         CDataArrays *c = new CDataArrays();
         Math::Vector4f *vec = command->data->GetVector(1);
         c->SetVector(0, vec);
-        self->AddSubAction(0x2a, (int)c, 0, 0, 0);
+        self->AddSubAction(0x2a, c, 0, 0, 0);
 
         if (command->data->GetFlag(10) != 0)
         {
@@ -1001,7 +1001,7 @@ int CSCommandHandler::MoveToPointsStart(Command *command, CCObject *object)
         unsigned int t = command->type;
         int mode = GetMovementMode(creature, t);
         arr->SetInteger(2, mode);
-        creature->AddSubAction(0x34, (int)arr, 0, 0, 0);
+        creature->AddSubAction(0x34, arr, 0, 0, 0);
     }
     return 1;
 }
@@ -1017,7 +1017,7 @@ int CSCommandHandler::DriveStart(Command *command, CCObject *object)
         unsigned int type = command->type;
         int mode = GetMovementMode(obj, type);
         arr->SetInteger(2, mode);
-        obj->AddSubAction(0x10, (int)arr, 0, 0, 0);
+        obj->AddSubAction(0x10, arr, 0, 0, 0);
     }
     return 1;
 }
@@ -1041,11 +1041,11 @@ int CSCommandHandler::UseObjectStart(Command *command, CCObject *object)
             arr->SetFloat(3, f);
             int mode = GetMovementMode(creature, command->type);
             arr->SetInteger(2, mode);
-            creature->AddSubAction(4, (int)arr, 0, 0, 0);
+            creature->AddSubAction(4, arr, 0, 0, 0);
         }
         // the original reuses the command's register for its data (ebp)
         CDataArrays *copy = new CDataArrays(*(CDataArrays *)(command = (Command *)command->data));
-        object->AddSubAction(0x15, (int)copy, 0, 0, 0);
+        object->AddSubAction(0x15, copy, 0, 0, 0);
         return 1;
     }
     return 0;
@@ -1363,9 +1363,9 @@ int CSCommandHandler::MoveToObjectStart(Command *command, CCObject *object)
         if (target)
         {
             if (target->AsPlaceable())
-                self->AddSubAction(4, (int)actionData, 0, 0, 0);
+                self->AddSubAction(4, actionData, 0, 0, 0);
             else
-                self->AddSubAction(15, (int)actionData, 0, 0, 0);
+                self->AddSubAction(15, actionData, 0, 0, 0);
         }
         else
         {
@@ -1656,7 +1656,7 @@ int CSCommandHandler::StartConversationStart(Command *command, CCObject *object)
         action->SetFloat(0, distance);
         int mode = GetMovementMode(creature, command->type);
         action->SetInteger(2, mode);
-        object->AddSubAction(0xf, reinterpret_cast<int>(action), 0, 0, 0);
+        object->AddSubAction(0xf, action, 0, 0, 0);
     }
     else
     {
@@ -1683,15 +1683,15 @@ int CSCommandHandler::StartConversationStart(Command *command, CCObject *object)
             float space = appearance->radius;
             action->SetFloat(0, space);
             action->SetVector(0, &approach);
-            creature->AddSubAction(0xe, reinterpret_cast<int>(action), 0, 0, 0);
+            creature->AddSubAction(0xe, action, 0, 0, 0);
             action = new CDataArrays();
             action->SetVector(0, &center);
-            creature->AddSubAction(0x28, reinterpret_cast<int>(action), 0, 0, 0);
+            creature->AddSubAction(0x28, action, 0, 0, 0);
         }
     }
     CDataArrays *conversation = new CDataArrays(*(data = command->data));
     conversation->SetFlag(0, 0);
-    creature->AddSubAction(0xc, reinterpret_cast<int>(conversation), 0, 0, 0);
+    creature->AddSubAction(0xc, conversation, 0, 0, 0);
     return 1;
 }
 
@@ -1836,7 +1836,7 @@ applyDeathblow:
             sub->SetString(0, &name);
             sub->SetInteger(1, 1);
             sub->SetFlag(1, 1);
-            object->AddSubAction(5, reinterpret_cast<int>(sub), 1, 0, 0);
+            object->AddSubAction(5, sub, 1, 0, 0);
             data->SetString(0, &name);
         }
     }

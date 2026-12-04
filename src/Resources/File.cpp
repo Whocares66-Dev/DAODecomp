@@ -9,7 +9,6 @@
 #include "ECBase/ECDynArray.h"
 #include "ECMemory/Pools.h"
 #include "Map.h"
-#include "Stub.h"
 #include "CLCDBase.h"
 #include <string.h>
 #include <algorithm>
@@ -96,7 +95,7 @@ void Gff4::File::SetFileTypeAndVersion(int type, int version)
 // FUNCTION: 0x004D9830
 void Gff4::File::SetPlatform(int platform)
 {
-    reinterpret_cast<Stub *>(this)->SetDword_0x8(platform);
+    head.SetPlatform(platform);
 }
 
 // FUNCTION: 0x004D9D50

@@ -892,7 +892,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
         data->SetVector(1, &vectors.goal);
         data->SetFloat(2, angle);
         data->SetFloat(1, fraction);
-        creature->AddSubAction(0x25, (int)data, 0, 1, 0);
+        creature->AddSubAction(0x25, data, 0, 1, 0);
         return 1;
     }
     return -1;
@@ -1086,7 +1086,7 @@ int CSSubActionHandler::AttackPendingTurn(SubAction *subAction, CCObject *owner)
     arrays->SetFlag(2, 1);
     arrays->SetFloat(2, angle);
     arrays->SetFloat(1, 0.25f);
-    creature->AddSubAction(0x25, (int)arrays, 0, 1, 0);
+    creature->AddSubAction(0x25, arrays, 0, 1, 0);
     return 1;
 }
 
@@ -1814,7 +1814,7 @@ void CSSubActionHandler::QueueAimFireIfSeen(CCCreature *param_1, CCObject *param
         int len = param_1->AnimationLength(0xf9);
         p->SetFloat(3, (float)len / (float)iVar1);
     }
-    param_1->AddSubAction(0x25, (int)p, 0, 1, 0);
+    param_1->AddSubAction(0x25, p, 0, 1, 0);
 
     p = new CDataArrays();
     p->SetFlag(0, 0);
@@ -1829,11 +1829,11 @@ void CSSubActionHandler::QueueAimFireIfSeen(CCCreature *param_1, CCObject *param
     }
     p->SetObject(0, obj);
     p->SetVector(0, (Math::Vector4f *)param_3);
-    param_1->AddSubAction(6, (int)p, 0, 1, 0);
+    param_1->AddSubAction(6, p, 0, 1, 0);
 
     p = new CDataArrays();
     p->SetInteger(0, 0xf3);
-    param_1->AddSubAction(0x25, (int)p, 0, 1, 0);
+    param_1->AddSubAction(0x25, p, 0, 1, 0);
 }
 
 // FUNCTION: 0x007A4F90
@@ -1873,7 +1873,7 @@ void CSSubActionHandler::SetWeaponState(CCCreature *creature, int mode, unsigned
                 v = 0;
             CDataArrays *pCVar3 = new CDataArrays();
             pCVar3->SetInteger(0, v);
-            creature->AddSubAction(0x30, (int)pCVar3, 1, 1, 0);
+            creature->AddSubAction(0x30, pCVar3, 1, 1, 0);
             return;
         }
     }
@@ -2917,7 +2917,7 @@ int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)
         CDataArrays *c2 = new CDataArrays();
         c2->SetInteger(0, delay);
         c2->SetFlag(3, 1);
-        creature->AddSubAction(0x25, (int)c2, 0, 1, 0);
+        creature->AddSubAction(0x25, c2, 0, 1, 0);
         return 1;
     }
     CDataArrays *args = subAction->data;
@@ -4191,11 +4191,11 @@ int CSSubActionHandler::DrawOrSheathe(SubAction *subAction, CCObject *owner)
             data = new CDataArrays;
             data->SetInteger(0, animation);
             data->SetFlag(3, 1);
-            creature->AddSubAction(0x25, (int)data, 1, 1, 0);
+            creature->AddSubAction(0x25, data, 1, 1, 0);
 
             data = new CDataArrays;
             data->SetFlag(0, 1);
-            owner->AddSubAction(5, (int)data, 0, 1, 0);
+            owner->AddSubAction(5, data, 0, 1, 0);
         }
         else
         {
@@ -4214,7 +4214,7 @@ int CSSubActionHandler::DrawOrSheathe(SubAction *subAction, CCObject *owner)
                 data = new CDataArrays;
                 data->SetInteger(0, fallback);
                 data->SetFlag(3, 1);
-                creature->AddSubAction(0x25, (int)data, 1, 1, 0);
+                creature->AddSubAction(0x25, data, 1, 1, 0);
             }
             else
             {
@@ -4253,11 +4253,11 @@ int CSSubActionHandler::AttackPrepare(SubAction *subAction, CCObject *owner)
     {
         CDataArrays *prepare = new CDataArrays;
         prepare->SetObject(0, id);
-        creature->AddSubAction(0x27, reinterpret_cast<int>(prepare), 0, 0, 0);
+        creature->AddSubAction(0x27, prepare, 0, 0, 0);
         CDataArrays *attack = new CDataArrays;
         attack->SetObject(0, id);
         attack->SetInteger(2, subAction->data->GetInteger(2));
-        creature->AddSubAction(2, reinterpret_cast<int>(attack), 0, 0, 0);
+        creature->AddSubAction(2, attack, 0, 0, 0);
         return 1;
     }
 
@@ -4282,17 +4282,17 @@ int CSSubActionHandler::AttackPrepare(SubAction *subAction, CCObject *owner)
     {
         CDataArrays *prepare = new CDataArrays;
         prepare->SetObject(0, id);
-        creature->AddSubAction(0x27, reinterpret_cast<int>(prepare), 0, 0, 0);
+        creature->AddSubAction(0x27, prepare, 0, 0, 0);
         CDataArrays *attack = new CDataArrays;
         attack->SetObject(0, id);
         attack->SetInteger(2, subAction->data->GetInteger(2));
-        creature->AddSubAction(1, reinterpret_cast<int>(attack), 0, 1, 0);
+        creature->AddSubAction(1, attack, 0, 1, 0);
         return 1;
     }
 
     CDataArrays *turn = new CDataArrays;
     turn->SetObject(0, id);
-    creature->AddSubAction(0x0d, reinterpret_cast<int>(turn), 0, 1, 0);
+    creature->AddSubAction(0x0d, turn, 0, 1, 0);
     return 1;
 }
 
@@ -4639,11 +4639,11 @@ int CSSubActionHandler::UseAbilityPending(SubAction *subAction, CCObject *owner)
         g_rules->GetInt(1, ability, 0xd97c90c5, &flags);
         CDataArrays *preparation = new CDataArrays(*ActionData(subAction));
         preparation->SetFlag(0, 0);
-        creature->AddSubAction(7, reinterpret_cast<int>(preparation), 0, 1, 0);
+        creature->AddSubAction(7, preparation, 0, 1, 0);
         CDataArrays *useAbility = new CDataArrays(*ActionData(subAction));
         useAbility->SetFlag(0, 0);
         useAbility->SetFlag(1, (~flags) & 1);
-        creature->AddSubAction(8, reinterpret_cast<int>(useAbility), 0, 1, 0);
+        creature->AddSubAction(8, useAbility, 0, 1, 0);
         SubActionProgress *progress = owner->GetOrCreateSubActionProgress();
         if (progress != 0)
         {

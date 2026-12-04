@@ -12,7 +12,7 @@ class ConnectionState0 : public ConnectionStateHandler
     explicit __forceinline ConnectionState0(StateMachine *owner) : ConnectionStateHandler(owner)
     {
     }
-    virtual void OnActivate(int arg)
+    virtual void OnActivate(const void *arg)
     {
     }
     virtual void OnDeactivate(unsigned nextKey)

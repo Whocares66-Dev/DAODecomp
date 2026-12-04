@@ -1490,7 +1490,7 @@ bool __cdecl CAppearance::SetupHeadParts(void *appearance, AnimBase *sink)
         sink->ApplyMaterialOverrides(&parts);
         SetEmptyHeraldry(sink, L"");
         ECBase::ECString mask = a->GetBodyTintMaskFile();
-        if (!sink->SetTintMask(&mesh, &mask) || !sink->AddModelByName(&mesh, reinterpret_cast<int>(&body)))
+        if (!sink->SetTintMask(&mesh, &mask) || !sink->AddModelByName(&mesh, &body))
             return false;
         break;
     }
@@ -1501,7 +1501,7 @@ bool __cdecl CAppearance::SetupHeadParts(void *appearance, AnimBase *sink)
         if (mask.size() > 0)
         {
             sink->SetTintMask(&mesh, &mask);
-            sink->AddModelByName(&mesh, reinterpret_cast<int>(&body));
+            sink->AddModelByName(&mesh, &body);
         }
         Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph(
             *static_cast<Multithreading::SynchSafePointer<GraphicsStructures::Morph> *>(a->GetHeadMorph(true)));
@@ -1515,18 +1515,18 @@ bool __cdecl CAppearance::SetupHeadParts(void *appearance, AnimBase *sink)
                 TintBlock tattoo;
                 a->LoadTattooTint(&tattoo);
                 sink->SetTintMask(&part, &mask);
-                sink->AddModelByName(&part, reinterpret_cast<int>(&tattoo));
+                sink->AddModelByName(&part, &tattoo);
             }
             a->HeadPartName(&part, 1);
-            sink->AddModelByName(&part, reinterpret_cast<int>(&eye));
+            sink->AddModelByName(&part, &eye);
             a->tintBlock.operator=(eye);
             a->field0x128 = 1;
             a->HeadPartName(&part, 2);
-            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+            sink->AddModelByName(&part, &hair);
             a->HeadPartName(&part, 3);
-            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+            sink->AddModelByName(&part, &hair);
             a->HeadPartName(&part, 5);
-            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+            sink->AddModelByName(&part, &hair);
         }
         else
         {
@@ -1548,17 +1548,17 @@ bool __cdecl CAppearance::SetupHeadParts(void *appearance, AnimBase *sink)
         {
             ECBase::ECString part;
             a->HeadPartName(&part, 0);
-            sink->AddModelByName(&part, reinterpret_cast<int>(&body));
+            sink->AddModelByName(&part, &body);
             a->HeadPartName(&part, 1);
-            sink->AddModelByName(&part, reinterpret_cast<int>(&eye));
+            sink->AddModelByName(&part, &eye);
             a->tintBlock.operator=(eye);
             a->field0x128 = 1;
             a->HeadPartName(&part, 2);
-            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+            sink->AddModelByName(&part, &hair);
             a->HeadPartName(&part, 3);
-            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+            sink->AddModelByName(&part, &hair);
             a->HeadPartName(&part, 5);
-            sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
+            sink->AddModelByName(&part, &hair);
         }
         else
         {

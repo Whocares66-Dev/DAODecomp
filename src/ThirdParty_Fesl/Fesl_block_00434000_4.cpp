@@ -88,7 +88,7 @@ void Fesl::ConnectionState12::FUN_00434880(Fesl::TxnPacket *result, int unused)
     {
         char storage[sizeof(NameActivation)];
         new (storage) NameActivation(record);
-        dispatcher->EnterState(13, reinterpret_cast<int>(storage));
+        dispatcher->EnterState(13, storage);
         reinterpret_cast<NameActivation *>(storage)->record.SetStrings(0, 0);
         return;
     }

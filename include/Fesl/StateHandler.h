@@ -16,7 +16,7 @@ class StateHandler
     {
     }
     virtual ~StateHandler(); // 0x004311C0 (scalar deleting)
-    virtual void OnActivate(int arg) = 0;
+    virtual void OnActivate(const void *arg) = 0;
     virtual void OnDeactivate(unsigned nextKey) = 0;
 
     static __forceinline void *operator new(size_t size)

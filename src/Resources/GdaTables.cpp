@@ -265,9 +265,9 @@ static __forceinline bool ContainsAnimationName(const unsigned int &key)
 }
 
 // FUNCTION: 0x005CB720
-ECBase::ECString *GdaTables::GetAnimName(unsigned int animId, unsigned char *flag)
+ECBase::ECString *GdaTables::GetAnimName(unsigned int animId, bool *outFound)
 {
-    *flag = 0;
+    *outFound = false;
     if (g_animNamesLoaded == 0 && !LoadAnimNames())
     {
         return &g_emptyString;
@@ -276,7 +276,7 @@ ECBase::ECString *GdaTables::GetAnimName(unsigned int animId, unsigned char *fla
     {
         return &g_emptyString;
     }
-    *flag = 1;
+    *outFound = true;
     // The executable uses the shared ECHashMap lookup on IdMap's table and
     // fallback.
     return reinterpret_cast<ECBase::ECHashMap<unsigned int, ECBase::ECString> &>(s_animNameById).Find(animId);
@@ -300,7 +300,7 @@ int __cdecl GdaTables::GetAnimId(const ECBase::ECString &name)
 // FUNCTION: 0x005CB810
 ECBase::ECString *GdaTables::GetAnimNameOrEmpty(unsigned int animId)
 {
-    unsigned char local;
+    bool local;
     return GetAnimName(animId, &local);
 }
 

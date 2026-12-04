@@ -136,7 +136,7 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
                     activation.name[0] = 0;
                 else
                     strncpy(activation.name, p, 64);
-                dispatcher->EnterState(12, reinterpret_cast<int>(&activation));
+                dispatcher->EnterState(12, &activation);
                 return;
             }
             if (*state == 0 || *state == 1)
@@ -152,14 +152,14 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
     {
         LoginActivation &out = *reinterpret_cast<LoginActivation *>(&work);
         new (&out) LoginActivation(data.text04, data.text84, data.textA4, data.encrypted);
-        dispatcher->EnterState(8, reinterpret_cast<int>(&out));
+        dispatcher->EnterState(8, &out);
         return;
     }
     if (input->GetStatus() == 260)
     {
         CountryActivation &out = *reinterpret_cast<CountryActivation *>(&work);
         new (&out) CountryActivation(0, data, false, 0);
-        dispatcher->EnterState(10, reinterpret_cast<int>(&out));
+        dispatcher->EnterState(10, &out);
         return;
     }
     if (!FUN_00433F20(input->GetStatus()))

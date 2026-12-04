@@ -12,7 +12,7 @@ class ConnectionState15 : public ConnectionStateHandler
     explicit __forceinline ConnectionState15(StateMachine *owner) : ConnectionStateHandler(owner)
     {
     }
-    virtual void OnActivate(int arg); // 0x00433580: tells the connection's state listeners (slot 4)
+    virtual void OnActivate(const void *arg); // 0x00433580: tells the connection's state listeners (slot 4)
     virtual void OnDeactivate(unsigned nextKey)
     {
     }

@@ -12,7 +12,7 @@ class ConnectionState3 : public ConnectionStateHandler
     {
         connected = false;
     }
-    virtual void OnActivate(int value);         // 0x00434D90: starts the network connection (DirtySDK::NetConnConnect)
+    virtual void OnActivate(const void *value); // 0x00434D90: starts the network connection (DirtySDK::NetConnConnect)
     virtual void OnDeactivate(unsigned nextKey) // folded one-argument no-op
     {
     }

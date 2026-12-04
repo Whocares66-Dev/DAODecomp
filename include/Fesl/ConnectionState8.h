@@ -14,7 +14,7 @@ class ConnectionState8 : public ConnectionStateHandler
     explicit __forceinline ConnectionState8(StateMachine *owner) : ConnectionStateHandler(owner), type(3)
     {
     }
-    virtual void OnActivate(int value);         // 0x00433420
+    virtual void OnActivate(const void *value); // 0x00433420
     virtual void OnDeactivate(unsigned nextKey) // folded one-argument no-op
     {
     }

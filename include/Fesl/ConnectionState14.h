@@ -16,7 +16,7 @@ class ConnectionState14 : public ConnectionStateHandler, public ConnectionStateL
     {
         pending = false;
     }
-    virtual void OnActivate(int arg); // 0x00431E50
+    virtual void OnActivate(const void *arg); // 0x00431E50
     virtual void OnDeactivate(unsigned nextKey)
     {
     }

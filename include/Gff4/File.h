@@ -21,6 +21,8 @@ namespace Gff4
 class TemplateView;
 struct FileHeader
 {
+    void SetPlatform(int value); // 0x0041CD70 (folded Stub::SetDword_0x8)
+
     unsigned int magic;       // +0x00 'GFF '
     unsigned int version;     // +0x04 'V4.0'
     unsigned int platform;    // +0x08 'PC  '

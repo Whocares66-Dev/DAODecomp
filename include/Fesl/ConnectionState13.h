@@ -17,7 +17,7 @@ class ConnectionState13 : public ConnectionStateHandler
         pendingRequestId = 0;
     }
     virtual ~ConnectionState13();                 // 0x00433490 (scalar deleting)
-    virtual void OnActivate(int value);           // 0x00436920
+    virtual void OnActivate(const void *value);   // 0x00436920
     virtual void OnDeactivate(unsigned nextKey);  // 0x00433D90
     virtual void vf44(const NameRequest *source); // 0x004334E0
     virtual void vf4C();                          // 0x00432C70

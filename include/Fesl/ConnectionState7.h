@@ -14,7 +14,7 @@ class ConnectionState7 : public ConnectionStateHandler
     explicit __forceinline ConnectionState7(StateMachine *owner) : ConnectionStateHandler(owner), pendingRequestId(0)
     {
     }
-    virtual void OnActivate(int value);         // 0x00435DE0
+    virtual void OnActivate(const void *value); // 0x00435DE0
     virtual void OnDeactivate(unsigned nextKey) // folded one-argument no-op
     {
     }

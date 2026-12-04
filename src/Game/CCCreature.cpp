@@ -10292,7 +10292,7 @@ void CCCreature::OnModelLoaded(int mode)
             AnimBase *anim2 = GetAnimation();
             if (anim2 != 0)
             {
-                anim2->AddModelByName(&headPart, (int)&appearance->tintBlock);
+                anim2->AddModelByName(&headPart, &appearance->tintBlock);
             }
         }
         syncAlign.RefreshWithPartner();

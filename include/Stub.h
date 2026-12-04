@@ -19,9 +19,6 @@ class Stub
     static GraphicsStructures::GraphicsStructuresManager *GraphicsStructuresManager_Get_0x555810();
     // 0x00403C70: lea eax, [ecx + 0xc]; ret
     void *GetAddress_0xC();
-    // 0x0041CD70: mov eax, dword ptr [esp + 4]; mov dword ptr [ecx + 8], eax; ret
-    // 4
-    void SetDword_0x8(int);
     // 0x0041F050: mov eax, dword ptr [ecx + 0x10]; ret
     unsigned int GetDword_0x10();
     // 0x0041F060: mov eax, dword ptr [ecx + 0x14]; ret

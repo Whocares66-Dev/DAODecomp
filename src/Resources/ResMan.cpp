@@ -1004,3 +1004,8 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, void *a, void
     }
     return result;
 }
+
+// folded in the exe with Stub::NoOp_4 (0x00455850)
+__declspec(noinline) void ECResMan::ResMan::NotifyResourceChanged(const ECBase::ECString *)
+{
+}

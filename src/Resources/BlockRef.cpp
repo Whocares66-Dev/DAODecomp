@@ -1057,3 +1057,9 @@ Gff4::Handle Gff4::BlockRef::GetReferenceField(unsigned int fieldId)
 
 // FUNCTION: 0x0069FB10 std::vector<TintBlock>::size
 template std::vector<TintBlock>::size_type std::vector<TintBlock>::size() const;
+
+// folded in the exe with Stub::SetDword_0x8 (0x0041CD70)
+__declspec(noinline) void Gff4::FileHeader::SetPlatform(int value)
+{
+    platform = value;
+}

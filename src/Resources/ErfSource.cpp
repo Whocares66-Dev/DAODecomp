@@ -15,7 +15,6 @@ extern const unsigned int DAT_00AF0458;
 #include <string.h>
 #include "ECResMan/ResMan.h"
 #include "ECResMan/TypeList.h"
-#include "Stub.h"
 
 extern const int DAT_00AF0464;
 extern const unsigned char DAT_00AF0460;
@@ -531,8 +530,7 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
                     {
                         if (entries != 0)
                             entries[written++] = resources[i].name;
-                        reinterpret_cast<Stub *>(manager)->NoOp_4(
-                            reinterpret_cast<int>(&resources.GetOrDefault(i)->name));
+                        manager->NotifyResourceChanged(&resources.GetOrDefault(i)->name);
                         reinterpret_cast<TypeList &>(list).AddUnique(&name.Right(3).ToLowerAscii());
                     }
                 }
@@ -563,8 +561,7 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
                     {
                         if (entries != 0)
                             entries[written++] = resources[i].name;
-                        reinterpret_cast<Stub *>(manager)->NoOp_4(
-                            reinterpret_cast<int>(&resources.GetOrDefault(i)->name));
+                        manager->NotifyResourceChanged(&resources.GetOrDefault(i)->name);
                         reinterpret_cast<TypeList &>(list).AddUnique(&name.Right(3).ToLowerAscii());
                     }
                 }

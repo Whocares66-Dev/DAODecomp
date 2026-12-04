@@ -178,10 +178,10 @@ void ConnectionState9::FUN_004362D0()
 // From src/ThirdParty_Fesl/0x00436840_FUN_00436840.cpp
 // Starts the login the activation asks for.
 // FUNCTION: 0x00436840
-void ConnectionState12::OnActivate(int value)
+void ConnectionState12::OnActivate(const void *value)
 {
     int zero = 0;
-    const Activation *input = reinterpret_cast<const Activation *>(value);
+    const Activation *input = static_cast<const Activation *>(value);
     const Activation *p = input ? (input->type == 6 ? input : 0) : 0;
     int kind = p ? p->kind : zero;
     name[0] = zero;
@@ -208,9 +208,9 @@ void ConnectionState12::OnActivate(int value)
 }
 
 // FUNCTION: 0x00436920
-void ConnectionState13::OnActivate(int value)
+void ConnectionState13::OnActivate(const void *value)
 {
-    const NameActivation *activation = reinterpret_cast<const NameActivation *>(value);
+    const NameActivation *activation = static_cast<const NameActivation *>(value);
     const NameRequest *source = &(activation ? (activation->type == 7 ? activation : 0) : 0)->record;
     record = static_cast<NameRequest *>(Allocator::GetInstance()->vf07_Allocate(sizeof(NameRequest), 0));
     if (record)

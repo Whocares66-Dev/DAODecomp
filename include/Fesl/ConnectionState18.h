@@ -39,7 +39,7 @@ class ConnectionState18 : public ConnectionStateHandler
         char reopenFlag;
     };
 
-    virtual void OnActivate(int value); // 0x00432D80: keeps a copy of the activation (or a cleared one)
+    virtual void OnActivate(const void *value); // 0x00432D80: keeps a copy of the activation (or a cleared one)
 
     Activation activation; // +0x10
     bool active;           // +0x24
