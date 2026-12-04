@@ -380,7 +380,7 @@ def clang_vc8_args():
         daocheck.PHYSX / "SDKs" / "PhysXLoader" / "include",
         daocheck.PHYSX / "SDKs" / "Cooking" / "include",
         daocheck.PHYSX / "SDKs" / "NxCharacter" / "include",
-    ]
+    ] + [d for d in (list(daocheck.FMOD_INCLUDE) + list(daocheck.TINYXML_INCLUDE)) if d.exists()]
     args = [
         "--driver-mode=cl", "-m32", "/X", "/clang:-nobuiltininc",
         "/GR", "/EHsc", "/DWIN32", "/D_WINDOWS", "/DNDEBUG",
