@@ -14,16 +14,15 @@ DAODecomp aims to reconstruct clean, readable, whole-program-linkable C++ source
 
 Building requires Windows, the original **Visual C++ 2005 SP1** toolchain (`cl` 14.00.50727.762), the matching third-party SDKs (DirectX SDK Nov 2007, NVIDIA PhysX 2.8.1, FMOD Ex 4.24.16, Windows SDKs), Python 3.11+, and **your own legally obtained copy** of `DAOrigins.exe` (GOG `1.05.13263.0`).
 
-At a high level, from PowerShell at the repository root:
+At a high level, from PowerShell at the repository root using the included [Makefile](Makefile) (works with VC8 `C:\toolchains\msvc8\VC\Bin\nmake.exe` or GNU `make`):
 
 ```powershell
-# 1. Build all plain translation units and run the whole-program verification link
-python tools/link/build_objs.py --set plain --jobs 8
-python tools/link/measure_link.py plain --jobs 8
+# Build third-party static libraries + all objects + custom DAOrigins.exe
+nmake full IMAGE_ARG="--image <path-to-your-DAOrigins.exe>" JOBS=8
 
-# 2. Extract build measurements against your own DAOrigins.exe and build a custom executable
-python tools/custom_exe.py extract --image <path-to-your-DAOrigins.exe> --jobs 8
-python tools/custom_exe.py build --jobs 8
+# Or, once third-party libs are built and DAO_EXE is configured:
+nmake          # builds build/custom-exe/DAOrigins.exe
+nmake gate     # runs all 9 verification gates (link, lint, codegate, layoutgate, custom_exe)
 ```
 
 See **[BUILD.md](BUILD.md)** for complete step-by-step toolchain and SDK setup, third-party library build instructions, quality gates, and instructions for running the custom executable.
