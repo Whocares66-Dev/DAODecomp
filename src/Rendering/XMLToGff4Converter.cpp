@@ -3,9 +3,15 @@
 #ifndef WIN32
 #define WIN32
 #endif
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
 #include <NxPhysics.h>
 #include <NxConvexShapeDesc.h>
 #include <NxTriangleMeshShapeDesc.h>
+#pragma pop_macro("max")
+#pragma pop_macro("min")
 #include "Physics/ConvexShapePrototype.h"
 #include "Physics/MeshShapePrototype.h"
 #include "GraphicsStructures/XMLToGff4Converter.h"
@@ -33,8 +39,75 @@
 ECBase::ECString g_emptyString;
 extern float g_jointLimitInfinity;
 
+namespace Math
+{
+float __cdecl SphereVolume(float radius);
+float __cdecl BoxVolume(float *extents);
+float __cdecl CapsuleVolume(float length, float radius);
+} // namespace Math
+
 // These vector members are called out of line in the executable.
 template __declspec(noinline) unsigned int &std::vector<unsigned int>::back();
+
+namespace GraphicsStructures
+{
+// 0x00599C40: the vector's first element, or null when it is empty; out of line
+// with the vector in ecx.
+template <class T> T *__fastcall VectorFrontOrNull(ECBase::ECDynArray<T> *v);
+} // namespace GraphicsStructures
+
+template __declspec(noinline) std::vector<long>::vector(unsigned int);
+template __declspec(noinline) std::vector<long>::~vector();
+
+static __forceinline void SetFloat_g7(Gff4::FlatRef *out, unsigned int id, const float *v)
+{
+    out->SetFloatField(out->GetTemplateView().FindFieldById(id), v);
+}
+static __forceinline void SetDword_g7(Gff4::FlatRef *out, unsigned int id, const unsigned int *v)
+{
+    out->SetDwordField(out->GetTemplateView().FindFieldById(id), v);
+}
+static __forceinline void SetByte_g7(Gff4::FlatRef *out, unsigned int id, const unsigned char *v)
+{
+    out->SetByteField(out->GetTemplateView().FindFieldById(id), v);
+}
+
+static __forceinline ECBase::ECString &GetAttr_g7(XML_Document_Node *n, const ECBase::ECString &name,
+                                                  const ECBase::ECString &def)
+{
+    return n->GetAttribute(name, const_cast<ECBase::ECString &>(def));
+}
+
+static __forceinline void *GetField_59DE20(Gff4::FlatRef *out, unsigned int id)
+{
+    Gff4::TemplateView view;
+    return out->GetTemplateView(&view)->FindFieldById(id);
+}
+static __forceinline void SetOffset_59DE20(Gff4::FlatRef *out, unsigned int id, unsigned int v)
+{
+    out->SetOffsetField(GetField_59DE20(out, id), v);
+}
+static __forceinline void SetDword_59DE20(Gff4::FlatRef *out, unsigned int id, const unsigned int &v)
+{
+    out->SetDwordField(GetField_59DE20(out, id), &v);
+}
+static __forceinline void SetFloat_59DE20(Gff4::FlatRef *out, unsigned int id, const float &v)
+{
+    out->SetFloatField(GetField_59DE20(out, id), &v);
+}
+static __forceinline void SetByte_59DE20(Gff4::FlatRef *out, unsigned int id, const unsigned char &v)
+{
+    out->SetByteField(GetField_59DE20(out, id), &v);
+}
+static __forceinline void SetVector_59DE20(Gff4::FlatRef *out, unsigned int id, const Math::Vector4f &v)
+{
+    out->SetVector4Field(static_cast<Gff4::FieldRef *>(GetField_59DE20(out, id)), &v.x);
+}
+
+static __forceinline void SetFloatFieldByValue_599300(Gff4::FlatRef *ref, unsigned int id, float value)
+{
+    ref->SetFloatField(ref->GetTemplateView().FindFieldById(id), &value);
+}
 
 static __forceinline void AddTemplateField(Gff4::Template &t, unsigned int id, unsigned int type)
 {
@@ -189,7 +262,9 @@ void GraphicsStructures::XMLToGff4Converter::PushNodeType(const ECBase::ECString
 }
 
 // Keep the StreamData vector's push_back out of line as in the executable.
-#pragma inline_depth(1)
+template __declspec(noinline) void std::vector<GraphicsStructures::StreamData *>::push_back(
+    GraphicsStructures::StreamData *const &);
+
 // FUNCTION: 0x0059DD60
 void GraphicsStructures::XMLToGff4Converter::ReadXMLData(void *node, void *out)
 {
@@ -209,8 +284,6 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLData(void *node, void *out)
         PushNodeType(ECBase::ECString(L"Data"));
     }
 }
-
-#pragma inline_depth()
 
 static __forceinline void SetFloatVal(Gff4::FlatRef *out, unsigned int id, const float *v)
 {
@@ -1038,18 +1111,6 @@ bool GraphicsStructures::XMLToGff4Converter::BuildPHY(unsigned char **outData, i
 
 // ---- from g5.cpp
 
-static __forceinline void SetFloatFieldByValue_599300(Gff4::FlatRef *ref, unsigned int id, float value)
-{
-    ref->SetFloatField(ref->GetTemplateView().FindFieldById(id), &value);
-}
-
-namespace Math
-{
-float __cdecl SphereVolume(float radius);
-float __cdecl BoxVolume(float *extents);
-float __cdecl CapsuleVolume(float length, float radius);
-} // namespace Math
-
 // FUNCTION: 0x00597170
 void GraphicsStructures::XMLToGff4Converter::ReadXMLVertexData(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
@@ -1317,67 +1378,12 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLBoundingBox(XML_Document_Nod
     flatRef->SetVector4Field((Gff4::FieldRef *)flatRef->GetTemplateView().FindFieldById(0x17a7), &lo.x);
 }
 
-namespace GraphicsStructures
-{
-// 0x00599C40: the vector's first element, or null when it is empty; out of line
-// with the vector in ecx.
-template <class T> T *__fastcall VectorFrontOrNull(ECBase::ECDynArray<T> *v);
-} // namespace GraphicsStructures
-
-template __declspec(noinline) std::vector<long>::vector(unsigned int);
-template __declspec(noinline) std::vector<long>::~vector();
-
 // The original unit sees this body (noinline, still called out of line); it
 // changes how the callers' stack slots are shared.
 __declspec(noinline) inline void Gff4::FlatRef::SetByteField(void *field, const unsigned char *value)
 {
     if (field)
         *(unsigned char *)GetFieldPtr(field) = *value;
-}
-
-static __forceinline void SetFloat_g7(Gff4::FlatRef *out, unsigned int id, const float *v)
-{
-    out->SetFloatField(out->GetTemplateView().FindFieldById(id), v);
-}
-static __forceinline void SetDword_g7(Gff4::FlatRef *out, unsigned int id, const unsigned int *v)
-{
-    out->SetDwordField(out->GetTemplateView().FindFieldById(id), v);
-}
-static __forceinline void SetByte_g7(Gff4::FlatRef *out, unsigned int id, const unsigned char *v)
-{
-    out->SetByteField(out->GetTemplateView().FindFieldById(id), v);
-}
-
-static __forceinline ECBase::ECString &GetAttr_g7(XML_Document_Node *n, const ECBase::ECString &name,
-                                                  const ECBase::ECString &def)
-{
-    return n->GetAttribute(name, const_cast<ECBase::ECString &>(def));
-}
-
-static __forceinline void *GetField_59DE20(Gff4::FlatRef *out, unsigned int id)
-{
-    Gff4::TemplateView view;
-    return out->GetTemplateView(&view)->FindFieldById(id);
-}
-static __forceinline void SetOffset_59DE20(Gff4::FlatRef *out, unsigned int id, unsigned int v)
-{
-    out->SetOffsetField(GetField_59DE20(out, id), v);
-}
-static __forceinline void SetDword_59DE20(Gff4::FlatRef *out, unsigned int id, const unsigned int &v)
-{
-    out->SetDwordField(GetField_59DE20(out, id), &v);
-}
-static __forceinline void SetFloat_59DE20(Gff4::FlatRef *out, unsigned int id, const float &v)
-{
-    out->SetFloatField(GetField_59DE20(out, id), &v);
-}
-static __forceinline void SetByte_59DE20(Gff4::FlatRef *out, unsigned int id, const unsigned char &v)
-{
-    out->SetByteField(GetField_59DE20(out, id), &v);
-}
-static __forceinline void SetVector_59DE20(Gff4::FlatRef *out, unsigned int id, const Math::Vector4f &v)
-{
-    out->SetVector4Field(static_cast<Gff4::FieldRef *>(GetField_59DE20(out, id)), &v.x);
 }
 
 // FUNCTION: 0x0059E5F0

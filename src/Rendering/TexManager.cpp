@@ -62,8 +62,6 @@ ECBase::ECString g_imageExtensionJpg(L".jpg");
 static Multithreading::SynchSafePointer<Graphics::Texture> s_defaultTextureHandle(0);
 #pragma bss_seg(pop)
 
-// FUNCTION: 0x00AD3AA0 `dynamic initializer for 's_defaultTextureHandle''
-// FUNCTION: 0x00AD8BB0 `dynamic atexit destructor for 's_defaultTextureHandle''
 extern const int DAT_00B2B4C0;
 
 namespace TexManager
@@ -160,6 +158,9 @@ void TexManager::SetThreadLoadingName(unsigned int threadId, const ECBase::ECStr
     } while (i < 2);
 }
 
+// FUNCTION: 0x00AD3AA0 `dynamic initializer for 's_defaultTextureHandle''
+// FUNCTION: 0x00AD8BB0 `dynamic atexit destructor for 's_defaultTextureHandle''
+
 // FUNCTION: 0x00844F30
 void TexManager::EnableAsyncLoading()
 {
@@ -191,207 +192,9 @@ void TexManager::TextureManager::SetMipSkip(int mipSkip)
     }
 }
 
-// FUNCTION: 0x00844FB0
-void TexManager::TextureManager::SetNextTextureSize(int width, int height)
-{
-    D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
-    Graphics::GraphicsDriver *drv = mgr->GetCurrentDriver();
-    if (drv != 0)
-    {
-        drv->SetTextureLoadSize(width, height);
-    }
-}
-
-// FUNCTION: 0x008450A0
-int TexManager::TextureManager::GetImageFormat(const ECBase::ECString *wpath)
-{
-    const ECBase::ECString *s = wpath;
-    int result = 4;
-    if ((int)s->size() > 4)
-    {
-        ECBase::ECString ext = s->CheckedSubstring(s->size() - 4, 0xffffffff);
-        if (ext.operator==(g_imageExtensionDds))
-        {
-            result = 0;
-        }
-        else if (ext.operator==(g_imageExtensionTga))
-        {
-            result = 1;
-        }
-        else if (ext.operator==(g_imageExtensionPng))
-        {
-            result = 2;
-        }
-        else if (ext.operator==(g_imageExtensionJpg))
-        {
-            result = 3;
-        }
-    }
-    return result;
-}
-
 static __forceinline Math::Vector4f *AsVec4(Math::Float4 *p)
 {
     return reinterpret_cast<Math::Vector4f *>(p);
-}
-
-// FUNCTION: 0x00845190
-void __fastcall TexManager::ColorizeMipLevels(TextureManager *, TextureReference reference)
-{
-    Graphics::Texture2D *tex;
-    DimensionsResult dims = Dimensions(reference.handle);
-    int w = dims.w, h = dims.h;
-    int levels = (int)GetInternal(reference.handle)->GetLevels();
-    Math::Float4 c[2];
-    c[0].x = 0.0f;
-    int count, mipH;
-    Product(h, w, count, mipH);
-    c[0].y = 255.0f;
-    c[0].z = 0.0f;
-    c[0].w = 255.0f;
-    c[1].x = 255.0f;
-    c[1].y = 0.0f;
-    c[1].z = 0.0f;
-    c[1].w = 255.0f;
-    Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    tex = dev->CreateTexture2D(w, h, levels, 0, 3, 1);
-    reference.handle->Get()->ReleaseNative();
-    if (levels == 0)
-    {
-        levels = 1;
-    }
-    for (int i = 0; i < levels; ++i)
-    {
-        Graphics::LockedRect lr;
-        RECT r;
-        r.bottom = mipH;
-        r.top = 0;
-        r.left = 0;
-        r.right = w;
-        tex->LockLevel(i, &r, &lr, 0);
-        unsigned int *bits = (unsigned int *)lr.bits;
-        float t;
-        if (i == 0)
-        {
-            t = 0.0f;
-        }
-        else
-        {
-            t = (float)i / (levels - 1);
-            t = sqrtf(t);
-            t = sqrtf(t);
-        }
-        Math::Float4 a;
-        Math::Float4 b;
-        Math::Float4 sum;
-        reinterpret_cast<Math::VectorUA4f *>(Math::Vector4f::Scaled_cdecl(AsVec4(&b), t, AsVec4(&c[1])))
-            ->Add(&sum, Math::Vector4f::Scaled_cdecl(AsVec4(&a), 1.0f - t, AsVec4(&c[0])));
-        unsigned int color = dev->PackColor(&sum.x);
-        for (int k = 0; k < count; ++k)
-        {
-            bits[k] = color;
-        }
-        tex->UnlockLevel(i);
-        w = (w + 1) >> 1;
-        mipH = (mipH + 1) >> 1;
-        count = w * mipH;
-    }
-    reference.handle->Get()->SetNativeTexture(tex);
-}
-
-// FUNCTION: 0x00846B90
-TexManager::TextureManager::TexturePtr TexManager::TextureManager::LoadTextureResource(const ECBase::ECString &name,
-                                                                                       Resources *resource,
-                                                                                       TexturePtr *existing, int flag)
-{
-    TexturePtr result(0);
-    ECBase::ECString path;
-    if (flag75 == 1)
-    {
-        if (existing)
-        {
-            AssignDefaultTexture(*existing);
-            return *existing;
-        }
-    }
-    else if (existing)
-    {
-        existing->Get()->SetOverrideTexture(0);
-    }
-    path = name;
-    int fmt = GetImageFormat(&path);
-    if ((unsigned char)resource->LockSource())
-    {
-        void *data = resource->Data();
-        if (data)
-        {
-            switch (fmt)
-            {
-            case 0:
-            case 4:
-                result = (GetResourceTexture(resource));
-                if (existing && existing->target && result.target)
-                {
-                    if (existing->Get()->GetNativeTexture() != result.Get()->GetNativeTexture())
-                    {
-                        existing->Get()->ReleaseNative();
-                        existing->Get()->SetNativeTexture(result.Get()->GetNativeTexture());
-                        result.Get()->SetNativeTexture(0);
-                        result = (*existing);
-                    }
-                }
-                break;
-            case 1:
-                result = (LoadTGA(data, existing, flag));
-                break;
-            case 2:
-            case 3:
-                result = (LoadWithD3DX(data, resource->Size(), existing, flag));
-                break;
-            }
-            resource->Size();
-        }
-        resource->UnlockSource();
-    }
-    if (flag74 == 1 && result.target)
-    {
-        TextureReference ref = {&result};
-        TexManager::ColorizeMipLevels(this, ref);
-    }
-    return result;
-}
-
-// FUNCTION: 0x008474F0
-int TexManager::GetTextureWidth(const ECBase::ECString &name)
-{
-    TextureManager *manager = TextureManager::Get();
-    TextureManager::TexturePtr texture = manager->FindCachedTexture(name);
-    if (!texture.target)
-        return -1;
-    Graphics::TextureInternal *native = texture.Get()->GetNativeTexture();
-    if (native)
-        return native->GetWidth();
-    return -1;
-}
-
-// FUNCTION: 0x008475B0
-int TexManager::GetTextureHeight(const ECBase::ECString &name)
-{
-    TextureManager *manager = TextureManager::Get();
-    TextureManager::TexturePtr texture = manager->FindCachedTexture(name);
-    if (!texture.target)
-        return -1;
-    Graphics::TextureInternal *native = texture.Get()->GetNativeTexture();
-    if (native)
-        return native->GetHeight();
-    return -1;
-}
-
-// FUNCTION: 0x00847770
-void TexManager::PreloadTexture(TextureManager::TexturePtr *resource, const void *data, unsigned size)
-{
-    if (resource && data && resource->target)
-        TextureManager::Get()->MakeTextureHandle(data, size, resource, false);
 }
 
 // FUNCTION: 0x0084A4D0

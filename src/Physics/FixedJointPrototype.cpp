@@ -6,13 +6,6 @@
 #include "Physics/PhysicsActor.h"
 #include "Physics/PhysicsScene.h"
 
-// The executable folds this override into JointPrototype::GetMemoryFootprint.
-void Physics::FixedJointPrototype::GetMemoryFootprint(int *size, int *other)
-{
-    *size = sizeof(*this);
-    *other = 0;
-}
-
 namespace Physics
 {
 NxVec3 __cdecl ToNxVec3(const float *v);
@@ -92,15 +85,6 @@ NxMotorDesc ToNxMotorDesc(const float *value);
 
 namespace Physics
 {
-// FUNCTION: 0x005AF270
-Physics::FixedJointPrototype::FixedJointPrototype()
-{
-}
-
-// The compiler's scalar deleting destructor, emitted with the vftable in this
-// file.
-// FUNCTION: 0x005AF2B0 Physics::FixedJointPrototype::`scalar deleting destructor'
-
 // From src/Physics/0x00833690_Physics_FixedJointPrototype_CreateJoint.cpp
 // FUNCTION: 0x00833690
 void *FixedJointPrototype::CreateJoint(ActorRef *p1, ActorRef *p2)

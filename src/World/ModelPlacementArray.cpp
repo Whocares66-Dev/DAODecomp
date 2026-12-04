@@ -1,13 +1,6 @@
 #include "EC/ModelPlacementArray.h"
 #include "EC/ModelPlacement.h"
 
-// From src/World/0x005380D0_EC_ModelPlacementArray_GetAt.cpp
-// FUNCTION: 0x005380D0
-void *EC::ModelPlacementArray::GetAt(int index)
-{
-    return (char *)base + index * 0x140;
-}
-
 // From src/World/0x005CE1B0_EC_ModelPlacementArray_ModelPlacementArray.cpp
 // FUNCTION: 0x005CE1B0
 EC::ModelPlacementArray::~ModelPlacementArray()

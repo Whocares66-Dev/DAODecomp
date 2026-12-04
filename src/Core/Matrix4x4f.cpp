@@ -33,25 +33,6 @@ Math::Matrix4x4f *__cdecl Math::Matrix4x4f::Multiply(Matrix4x4f *out, Matrix4x4f
     return out;
 }
 
-// From src/Core/0x004524D0_Math_Matrix4x4f_OrthographicOffCenter.cpp
-// FUNCTION: 0x004524D0
-void __cdecl Math::Matrix4x4f::OrthographicOffCenter(float *out, float left, float right, float bottom, float top,
-                                                     float zNear, float zFar)
-{
-    float *id = (float *)GetIdentity();
-    *(__m128 *)&out[0] = *(__m128 *)&id[0];
-    *(__m128 *)&out[4] = *(__m128 *)&id[4];
-    *(__m128 *)&out[8] = *(__m128 *)&id[8];
-    *(__m128 *)&out[12] = *(__m128 *)&id[12];
-    out[0] = (float)(2.0 / (right - left));
-    out[5] = (float)(2.0 / (bottom - top));
-    out[10] = (float)(1.0 / (zFar - zNear));
-    out[3] = (float)-((left + right) / (right - left));
-    out[7] = (float)-((top + bottom) / (bottom - top));
-    out[11] = (float)(-zNear / (zFar - zNear));
-    out[15] = 1.0f;
-}
-
 // FUNCTION: 0x004D3360
 Math::Matrix4x4f &Math::Matrix4x4f::operator=(const float *src)
 {

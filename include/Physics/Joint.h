@@ -11,7 +11,13 @@ namespace nx_header_workaround
 {
 #include <NxMat34.h>
 }
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
 #include <NxPhysics.h>
+#pragma pop_macro("max")
+#pragma pop_macro("min")
 #include "ECBase/ECString.h"
 namespace Physics
 {

@@ -7,63 +7,23 @@
 #include "ECBase/ECDynArray.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
+#include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
 #include "GraphicsStructures/PHYBuilder.h"
 #include "Physics/RigidBodyPrototype.h"
+#include "Physics/CylindricalJointPrototype.h"
+#include "Physics/D6JointPrototype.h"
+#include "Physics/DistanceJointPrototype.h"
 #include "Physics/FixedJointPrototype.h"
 #include "Physics/PointInPlaneJointPrototype.h"
 #include "Physics/PointOnLineJointPrototype.h"
 #include "Physics/PrismaticJointPrototype.h"
+#include "Physics/PulleyJointPrototype.h"
+#include "Physics/RevoluteJointPrototype.h"
+#include "Physics/SphericalJointPrototype.h"
 
-namespace GraphicsStructures
-{
-class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
-{
-  public:
-    ObjectNodeMeshBlueprint();
-    virtual ObjectNode *Instantiate(char **, void *, Object *, Object *, ObjectBlueprint *, int *);
-    virtual unsigned GetNodeSize();
-    char pad130[0x1D0 - 0x130];
-};
-} // namespace GraphicsStructures
 namespace Physics
 {
 class ShapePrototype;
-class CylindricalJointPrototype
-{
-  public:
-    CylindricalJointPrototype();
-    int pad[0xa0 / 4];
-};
-class D6JointPrototype
-{
-  public:
-    D6JointPrototype();
-    int pad[0x1d0 / 4];
-};
-class DistanceJointPrototype
-{
-  public:
-    DistanceJointPrototype();
-    int pad[0xc0 / 4];
-};
-class PulleyJointPrototype
-{
-  public:
-    PulleyJointPrototype();
-    int pad[0xe0 / 4];
-};
-class RevoluteJointPrototype
-{
-  public:
-    RevoluteJointPrototype();
-    int pad[0xe0 / 4];
-};
-class SphericalJointPrototype
-{
-  public:
-    SphericalJointPrototype();
-    int pad[0x110 / 4];
-};
 } // namespace Physics
 struct PHYBlueprintJointData
 {

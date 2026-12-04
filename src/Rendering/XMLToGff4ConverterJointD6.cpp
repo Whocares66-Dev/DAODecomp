@@ -23,7 +23,7 @@ static __forceinline JointDrive DefaultJointDrive()
 
 typedef Math::Vector4f Vec4;
 
-static __forceinline void SetDwordById(Gff4::FlatRef *ref, unsigned int id, const unsigned int &val)
+static __forceinline void SetDwordRefById(Gff4::FlatRef *ref, unsigned int id, const unsigned int &val)
 {
     ref->SetDwordField(ref->GetTemplateView().FindFieldById(id), &val);
 }
@@ -42,7 +42,7 @@ __declspec(noinline) inline void Gff4::FlatRef::SetFloatField(void *field, const
 
 static __forceinline void WriteJointDrive(Gff4::FlatRef *ref, unsigned int firstField, const JointDrive &drive)
 {
-    SetDwordById(ref, firstField, drive.first);
+    SetDwordRefById(ref, firstField, drive.first);
     SetFloatById(ref, firstField + 1, drive.second.x);
     SetFloatById(ref, firstField + 2, drive.second.y);
     SetFloatById(ref, firstField + 3, drive.second.z);
@@ -214,13 +214,13 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
         break;
     }
 
-    SetDwordById(ref, 0x17eb, xMotion);
-    SetDwordById(ref, 0x17ec, yMotion);
-    SetDwordById(ref, 0x17ed, zMotion);
-    SetDwordById(ref, 0x17ee, swing1Motion);
+    SetDwordRefById(ref, 0x17eb, xMotion);
+    SetDwordRefById(ref, 0x17ec, yMotion);
+    SetDwordRefById(ref, 0x17ed, zMotion);
+    SetDwordRefById(ref, 0x17ee, swing1Motion);
     Gff4::TemplateView swingView;
     ref->SetDwordField(ref->GetTemplateView(&swingView)->FindFieldById(0x17ef), &swing2Motion);
-    SetDwordById(ref, 0x17f0, twistMotion);
+    SetDwordRefById(ref, 0x17f0, twistMotion);
 
     WriteJointLimit(ref, 0x17f1, linearLimit);
     WriteJointLimit(ref, 0x17f2, swing1Limit);
@@ -243,6 +243,6 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
     SetFloatById(ref, 0x1813, projAngle);
     SetFloatById(ref, 0x1814, gearRatio);
 
-    SetDwordById(ref, 0x1815, static_cast<unsigned int>(projMode));
-    SetDwordById(ref, 0x1816, static_cast<unsigned int>(d6Flags));
+    SetDwordRefById(ref, 0x1815, static_cast<unsigned int>(projMode));
+    SetDwordRefById(ref, 0x1816, static_cast<unsigned int>(d6Flags));
 }

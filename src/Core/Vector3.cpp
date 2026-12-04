@@ -88,10 +88,6 @@ Vector3 *Vector3::Cross(Vector3 *out, const Vector3 *a, const Vector3 *b)
     return out;
 }
 
-// Take the address of the inline accessor to emit its COMDAT.
-// FUNCTION: 0x00465770 Vector3f::Zero
-extern __declspec(selectany) const Vector3f &(*const g_vector3fZeroEntry)() = &Vector3f::Zero;
-
 // From src/Core/0x004D4580_Vector3_CopyXYZ.cpp
 // FUNCTION: 0x004D4580
 void *Vector3::CopyXYZ(void *src)

@@ -1,27 +1,13 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
 #include "D3DDriver/D3DSaveSurfaceTask.h"
 #include "ECFileAccess/FileAccess.h"
 #include "ECFileAccess/PNGFileAccess.h"
 #include "ECFileAccess/JPGFileAccess.h"
+#include <d3dx9tex.h>
 
 extern const unsigned int DAT_00AF0448;
 
 extern const unsigned int DAT_00AF0458;
-
-enum D3DXIMAGE_FILEFORMAT
-{
-    D3DXIFF_BMP,
-    D3DXIFF_JPG,
-    D3DXIFF_TGA,
-    D3DXIFF_PNG,
-    D3DXIFF_DDS
-};
-
-extern "C" HRESULT WINAPI D3DXSaveSurfaceToFileW(const wchar_t *name, D3DXIMAGE_FILEFORMAT format,
-                                                 IDirect3DSurface9 *surface, const PALETTEENTRY *palette,
-                                                 const RECT *sourceRect);
-
-extern "C" HRESULT WINAPI D3DXSaveTextureToFileW(const wchar_t *name, D3DXIMAGE_FILEFORMAT format,
-                                                 IDirect3DBaseTexture9 *texture, const PALETTEENTRY *palette);
 
 namespace ECMemory
 {
@@ -30,16 +16,6 @@ namespace ECMemory
 // The original builds the PNG writer with its destructor inline.
 inline ECFileAccess::PNGFileAccess::~PNGFileAccess()
 {
-}
-
-// From src/Rendering/0x00879150_D3DDriver_D3DSaveSurfaceTask_Initialize.cpp
-// FUNCTION: 0x00879150
-void D3DDriver::D3DSaveSurfaceTask::Initialize(const wchar_t *fileName, int imageFormat, IDirect3DTexture9 *texture)
-{
-    this->imageFormat = imageFormat;
-    this->fileName.Assign(fileName);
-    this->surface = 0;
-    this->texture = texture;
 }
 
 // From
@@ -122,28 +98,4 @@ int D3DDriver::D3DSaveSurfaceTask::Execute(float unused)
     }
     this->ReleaseAndDelete();
     return 3;
-}
-
-// From
-// src/Rendering/0x00879D70_D3DDriver_D3DSaveSurfaceTask_ReleaseAndDelete.cpp
-// FUNCTION: 0x00879D70
-void D3DDriver::D3DSaveSurfaceTask::ReleaseAndDelete()
-{
-    ECFileAccess::ImageTextInfo *info;
-    if (surface != 0)
-    {
-        surface->Release();
-    }
-    if (texture != 0)
-    {
-        texture->Release();
-    }
-    info = imageTextInfo;
-    if (info != 0)
-    {
-        info->~ImageTextInfo();
-        ::operator delete(info);
-        imageTextInfo = 0;
-    }
-    delete this;
 }

@@ -1566,12 +1566,6 @@ void Eclipse::IGraphicsInternal::RemoveGuiMovie(GPtr<GFxMovieView> movie)
 
 bool Eclipse::IGraphicsInternal::s_worldVisible = true;
 
-// FUNCTION: 0x0086B4C0
-bool Eclipse::IGraphicsInternal::GetByte_0x16C()
-{
-    return loadingScreenOn;
-}
-
 int Eclipse::IGraphicsInternal::vf40()
 {
     return field50;

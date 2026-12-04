@@ -184,12 +184,6 @@ int s_vertexElementTypeSizes[17] = {4, 8, 12, 16, 4, 4, 4, 8, 4, 4, 8, 4, 8, 4, 
 unsigned int GetVertexElementTypeSize(int type);
 } // namespace D3DDriver
 
-// FUNCTION: 0x008699E0
-unsigned int D3DDriver::GetVertexElementTypeSize(int type)
-{
-    return s_vertexElementTypeSizes[type];
-}
-
 // From src/Rendering/0x0086E020_D3DDriver_NvapiStatusIsError.cpp
 // Candidate for 0x0086E020 D3DDriver::NvapiStatusIsError.
 
@@ -204,12 +198,6 @@ namespace D3DDriver
 {
 unsigned int VertexElementSizeOf(int type);
 } // namespace D3DDriver
-
-// FUNCTION: 0x00869F20
-unsigned int D3DDriver::VertexElementSizeOf(int type)
-{
-    return GetVertexElementTypeSize(type);
-}
 
 // FUNCTION: 0x0086E020
 bool D3DDriver::NvapiStatusIsError(int status)
