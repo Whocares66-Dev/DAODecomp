@@ -12,18 +12,6 @@ void ConstructAABB(Math::AABB *out)
 }
 #pragma inline_depth()
 
-// From src/Core/0x00452F40_Math_AABB_operator.cpp
-// FUNCTION: 0x00452F40
-inline __declspec(noinline) Math::AABB &Math::AABB::operator=(const Math::AABB &source)
-{
-    const Math::AABB *s = &source;
-    CollisionObject::operator=(source);
-    *(__m128 *)&min = *(__m128 *)&s->min;
-    *(__m128 *)&max = *(__m128 *)&s->max;
-    *(__m128 *)&center = *(__m128 *)&s->center;
-    return *this;
-}
-
 extern __declspec(selectany) Math::AABB &(Math::AABB::*const g_emit_AABB_assign)(const Math::AABB &) =
     &Math::AABB::operator=;
 

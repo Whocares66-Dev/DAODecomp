@@ -1,18 +1,10 @@
+// The original translation unit of the object 0x004655A0..0x00465F20 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Renderer/ICameraInternal.h"
 #include "Math/Vector3f.h"
-
-// These published headers carry private support declarations that overlap
-// with the camera header. Keep those unused declarations local to each header.
 #include <vector>
-
-#define ICameraInternal FrameBufferEffectsCamera
-#define Core FrameBufferEffectsCore
-#define Resources FrameBufferEffectsResources
 #include "Renderer/FrameBufferEffects.h"
-#undef Resources
-#undef Core
-#undef ICameraInternal
-
 #include "Renderer/SubmissionQueueProgram.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Math/Vector3.h"
@@ -43,12 +35,25 @@ struct SubmitDriver
     virtual void s15();
     virtual void SetViewport(void *viewport);
 };
+
 } // namespace Graphics
 
-// From src/Rendering/0x004655A0_Renderer_ICameraInternal_GetName.cpp
-// The inline destructor of the camera base: its out-of-line copy is emitted
-// with the ICamera vftable that the constructor builds.
-// FUNCTION: 0x004657A0 Graphics::ICamera::~ICamera
+#include <math.h>
+#include <ostream>
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include <dao_x87.h>
+#include <xmmintrin.h>
+
+static __forceinline float Len2(Vector3 v)
+{
+    return v.y * v.y + v.x * v.x + v.z * v.z;
+}
+
+__forceinline void Multiply(volatile float &out, const volatile float &a, float b)
+{
+    out = a * b;
+}
 
 // FUNCTION: 0x004655A0
 const ECBase::ECString *Renderer::ICameraInternal::GetName()
@@ -155,6 +160,15 @@ float Renderer::ICameraInternal::GetFar()
 {
     return farDistance;
 }
+
+// Take the address of the inline accessor to emit its COMDAT.
+// FUNCTION: 0x00465770 Vector3f::Zero
+extern __declspec(selectany) const Vector3f &(*const g_vector3fZeroEntry)() = &Vector3f::Zero;
+
+// From src/Rendering/0x004655A0_Renderer_ICameraInternal_GetName.cpp
+// The inline destructor of the camera base: its out-of-line copy is emitted
+// with the ICamera vftable that the constructor builds.
+// FUNCTION: 0x004657A0 Graphics::ICamera::~ICamera
 
 // From src/Rendering/0x004657D0_Renderer_ICameraInternal_ICameraInternal.cpp
 // FUNCTION: 0x004657D0

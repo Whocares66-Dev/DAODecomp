@@ -108,6 +108,314 @@ bool CompareRenderablesByZDescending(IRenderable *, IRenderable *);
 Math::Vector4f g_treeColorLevelTint(1.0f, 1.0f, 1.0f, 1.0f);
 
 #include "GameModeLoadingState.h"
+#include "EC/ModelPlacementArray.h"
+#include "EC/ModelPlacement.h"
+#include "Math/CollisionOutputParameter.h"
+#include <new>
+#include "dao_vc8_intrin.h"
+#include <intrin.h>
+#include "Graphics/MaterialStateEntry.h"
+#include <windows.h>
+#include <vector>
+#include "Math/Matrix4x4f.h"
+#include "Math/Float4.h"
+#include "Renderer/RenderContext.h"
+#include "Renderer/FBFloat32Resource.h"
+#include "Graphics.h"
+#include "Graphics/IAnimatable.h"
+#include "Graphics/IRenderable.h"
+#include "Graphics/IRenderableNode.h"
+#include "Renderer/LightState.h"
+#include "Graphics/MaterialParam.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "Renderer/FBRenderTargetResource.h"
+#include "Renderer/ShadowMaps/Partition.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "GraphicsStructures/Object.h"
+#include "ECBase/ECDynArray.h"
+
+extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
+
+extern "C" void *__cdecl memcpy(void *dst, const void *src, size_t count);
+
+extern "C" wchar_t *__cdecl wcstok(wchar_t *string, const wchar_t *delimiters);
+
+void __cdecl _invalid_parameter_noinfo();
+
+extern float g_sceneFocalPlane;
+
+struct ColorValue
+{
+    float x, y, z, w;
+};
+
+namespace Renderer
+{
+namespace ShadowMaps
+{
+void *__cdecl GetCurrentPartition();
+
+struct ShaderBuffer;
+
+extern ShaderBuffer s_shaderBuffer;
+
+} // namespace ShadowMaps
+
+} // namespace Renderer
+
+namespace GraphicsStructures
+{
+class SpeedTreeInstance;
+
+}
+
+namespace SpeedTree
+{
+void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
+                                   unsigned int *outSize);
+
+void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned int *outSize);
+
+} // namespace SpeedTree
+
+extern unsigned char g_depthPassColorWrite;
+
+namespace Renderer
+{
+namespace ShadowMaps
+{
+void *__cdecl GetNearPartition();
+
+void *__cdecl GetFarPartition();
+
+} // namespace ShadowMaps
+
+void *__cdecl GetPreallocatedResource(int index);
+
+void *__cdecl GetColorCurveTextureRef();
+
+} // namespace Renderer
+
+__forceinline float *ConstAt0(std::vector<Math::Float4> &v)
+{
+    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
+    if (a.RawFirst() == 0 || a.RawLast() - a.RawFirst() == 0)
+        return (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
+    if (!((unsigned int)(a.RawLast() - a.RawFirst()) > 0u))
+        _invalid_parameter_noinfo();
+    return (float *)a.RawFirst();
+}
+
+__forceinline float *ConstAt1(std::vector<Math::Float4> &v)
+{
+    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
+    unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
+    return n > 1 ? (float *)(a.RawFirst() + 1) : (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
+}
+
+__forceinline Math::Float4 *Data(std::vector<Math::Float4> &v)
+{
+    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
+    unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
+    if (n)
+    {
+        Math::Float4 *ptr = a.RawFirst();
+        if (ptr > a.RawLast())
+            _invalid_parameter_noinfo();
+        if (ptr >= a.RawLast())
+            _invalid_parameter_noinfo();
+        return ptr;
+    }
+    else
+    {
+        return 0;
+    }
+}
+
+extern bool g_forceSimplePixelShader;
+
+extern bool g_materialGlobalFlag;
+
+namespace Multithreading
+{
+unsigned int GetCurrentThreadId();
+
+}
+
+extern unsigned int g_graphicsThreadId;
+
+extern bool g_multiProcessorMode;
+
+extern __m128 g_fogOverrideColor;
+
+extern float g_fogOverrideIntensity;
+
+extern float g_fogOverrideCap;
+
+extern float g_fogOverrideZenith;
+
+__forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
+{
+    if (i <= name.GetLength())
+        return name.textref()[i];
+    return 0;
+}
+
+struct __declspec(align(16)) MatrixStorage
+{
+    Math::Float4 row0, row1, row2, row3;
+};
+
+// Out of line in the exe for this element (0x004F8DC0), defined after
+// ProvideVector4Parameter, its caller.
+template <> void *ECBase::ECDynArray<Graphics::IAnimatableNode *>::At(unsigned int n);
+
+// Device state ids returned by Graphics::ParseDeviceStateName.
+enum DeviceStateId
+{
+    DS_ZENABLE = 0,
+    DS_FILLMODE = 1,
+    DS_SHADEMODE = 2,
+    DS_ZWRITEENABLE = 3,
+    DS_ALPHATESTENABLE = 4,
+    DS_SRCBLEND = 5,
+    DS_DESTBLEND = 6,
+    DS_CULLMODE = 7,
+    DS_ZFUNC = 8,
+    DS_ALPHAREF = 9,
+    DS_ALPHAFUNC = 10,
+    DS_ALPHABLENDENABLE = 11,
+    DS_FOGENABLE = 12,
+    DS_FOGCOLOR = 13,
+    DS_FOGTABLEMODE = 14,
+    DS_FOGSTART = 15,
+    DS_FOGEND = 16,
+    DS_FOGDENSITY = 17,
+    DS_RANGEFOGENABLE = 18,
+    DS_STENCILENABLE = 19,
+    DS_STENCILFAIL = 20,
+    DS_STENCILZFAIL = 21,
+    DS_STENCILPASS = 22,
+    DS_STENCILFUNC = 23,
+    DS_STENCILREF = 24,
+    DS_STENCILMASK = 25,
+    DS_STENCILWRITEMASK = 26,
+    DS_CLIPPING = 27,
+    DS_FOGVERTEXMODE = 28,
+    DS_CLIPPLANEENABLE = 29,
+    DS_MULTISAMPLEANTIALIAS = 30,
+    DS_MULTISAMPLEMASK = 31,
+    DS_COLORWRITEMASK = 32,
+    DS_BLENDOP = 33,
+    DS_SCISSORTESTENABLE = 34,
+    DS_SLOPESCALEDEPTHBIAS = 35,
+    DS_TWOSIDEDSTENCILMODE = 36,
+    DS_CCW_STENCILFAIL = 37,
+    DS_CCW_STENCILZFAIL = 38,
+    DS_CCW_STENCILPASS = 39,
+    DS_CCW_STENCILFUNC = 40,
+    DS_COLORWRITEMASK1 = 41,
+    DS_COLORWRITEMASK2 = 42,
+    DS_COLORWRITEMASK3 = 43,
+    DS_BLENDFACTOR = 44,
+    DS_SRGBWRITEENABLE = 45,
+    DS_DEPTHBIAS = 46,
+    DS_SEPARATEALPHABLENDENABLE = 47,
+    DS_SRCBLENDALPHA = 48,
+    DS_DESTBLENDALPHA = 49,
+    DS_BLENDOPALPHA = 50,
+};
+
+// Device state value tokens returned by Graphics::ParseDeviceStateValue.
+enum DeviceStateValueId
+{
+    ZBUFFERENABLE_FALSE = 0,
+    ZBUFFERENABLE_TRUE = 1,
+    ZBUFFER_USEW = 2,
+    FILL_POINT = 3,
+    FILL_WIREFRAME = 4,
+    FILL_SOLID = 5,
+    SHADE_FLAT = 6,
+    SHADE_GOURAUD = 7,
+    BLEND_ZERO = 8,
+    BLEND_ONE = 9,
+    BLEND_SRCCOLOR = 10,
+    BLEND_INVSRCCOLOR = 11,
+    BLEND_SRCALPHA = 12,
+    BLEND_INVSRCALPHA = 13,
+    BLEND_DESTALPHA = 14,
+    BLEND_INVDESTALPHA = 15,
+    BLEND_DESTCOLOR = 16,
+    BLEND_INVDESTCOLOR = 17,
+    BLEND_SRCALPHASAT = 18,
+    BLEND_BLENDFACTOR = 21,
+    BLEND_INVBLENDFACTOR = 22,
+    CULL_NONE = 23,
+    CULL_CW = 24,
+    CULL_CCW = 25,
+    CMP_NEVER = 26,
+    CMP_LESS = 27,
+    CMP_EQUAL = 28,
+    CMP_LESSEQUAL = 29,
+    CMP_GREATER = 30,
+    CMP_NOTEQUAL = 31,
+    CMP_GREATEREQUAL = 32,
+    CMP_ALWAYS = 33,
+    FOG_NONE = 34,
+    FOG_EXP = 35,
+    FOG_EXP2 = 36,
+    FOG_LINEAR = 37,
+    STENCILOP_KEEP = 38,
+    STENCILOP_ZERO = 39,
+    STENCILOP_REPLACE = 40,
+    STENCILOP_INCRSAT = 41,
+    STENCILOP_DECRSAT = 42,
+    STENCILOP_INVERT = 43,
+    STENCILOP_INCR = 44,
+    STENCILOP_DECR = 45,
+    BLENDOP_ADD = 46,
+    BLENDOP_SUBTRACT = 47,
+    BLENDOP_REVSUBTRACT = 48,
+    BLENDOP_MIN = 49,
+    BLENDOP_MAX = 50,
+};
+
+// Sampler state ids returned by Graphics::ParseSamplerStateName.
+enum SamplerStateId
+{
+    SAMP_ADDRESSU = 0,
+    SAMP_ADDRESSV = 1,
+    SAMP_ADDRESSW = 2,
+    SAMP_MAGFILTER = 3,
+    SAMP_MINFILTER = 4,
+    SAMP_MIPFILTER = 5,
+    SAMP_MIPMAPLODBIAS = 6,
+    SAMP_MAXMIPLEVEL = 7,
+    SAMP_SRGBTEXTURE = 9,
+    SAMP_ELEMENTINDEX = 10,
+    SAMP_BORDERCOLOR = 11,
+};
+
+// Sampler state value tokens returned by Graphics::ParseSamplerStateValue.
+enum SamplerStateValueId
+{
+    TEXADD_WRAP = 0,
+    TEXADD_MIRROR = 1,
+    TEXADD_CLAMP = 2,
+    TEXADD_BORDER = 3,
+    TEXADD_MIRRORONCE = 4,
+    TEXFILT_NONE = 5,
+    TEXFILT_POINT = 6,
+    TEXFILT_LINEAR = 7,
+    TEXFILT_ANISOTROPIC = 8,
+    TEXFILT_PYRAMIDALQUAD = 9,
+    TEXFILT_GAUSSIANQUAD = 10,
+};
+
+#include "AtmosphereConstants.h"
+#include "Multithreading/ScopedLock.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "Multithreading/SynchSafePointerListBase.h"
 
 // FUNCTION: 0x00537C60
 void Graphics::ISceneInstance::SetCamera(void *camera, bool ownsCamera, unsigned char setOwnership)
@@ -350,6 +658,145 @@ void Graphics::ISceneInstance::GetWaterFogParameters(void **outData, int *outSiz
     *outSize = 0x10;
 }
 
+// From src/World/0x005380D0_EC_ModelPlacementArray_GetAt.cpp
+// FUNCTION: 0x005380D0
+void *EC::ModelPlacementArray::GetAt(int index)
+{
+    return (char *)base + index * 0x140;
+}
+
+#pragma inline_depth(0)
+
+void dao_emit_CollisionOutputParameter_dtor(Math::CollisionOutputParameter *p);
+
+// FUNCTION: 0x00538140 Math::CollisionOutputParameter::operator=
+Math::CollisionOutputParameter &dao_emit_CollisionOutputParameter_assign(Math::CollisionOutputParameter *dst,
+                                                                         const Math::CollisionOutputParameter *src)
+{
+    return *dst = *src;
+}
+
+namespace Graphics
+{
+class IRenderable;
+
+bool __cdecl CompareRenderablesByZDescending(IRenderable *a, IRenderable *b);
+
+} // namespace Graphics
+
+// From src/Rendering/0x005382E0_Graphics_CompareRenderablesByZDescending.cpp
+// FUNCTION: 0x005382E0
+bool __cdecl Graphics::CompareRenderablesByZDescending(IRenderable *a, IRenderable *b)
+{
+    Graphics::Vec3 pa;
+    Graphics::Vec3 pb;
+    Graphics::Vec3 *ra = ((Graphics::Renderable *)a)->GetPosition(&pa);
+    Graphics::Vec3 *rb = ((Graphics::Renderable *)b)->GetPosition(&pb);
+    if (ra->z > rb->z)
+        return true;
+    return false;
+}
+
+#pragma inline_depth()
+
+// From src/Core/0x00538330_Math_CollisionOutputParameter_Reset.cpp
+// FUNCTION: 0x00538330
+void Math::CollisionOutputParameter::Reset()
+{
+    float z = 0.0f;
+    volatilePhysicsActor = 0;
+    volatilePointX = z;
+    volatilePointY = z;
+    volatilePointZ = z;
+    volatileNormalX = z;
+    volatileNormalY = z;
+    volatileNormalZ = 1.0f;
+    volatileCollisionMask = 0;
+    volatileOwnerSimulatable = 0;
+    unk30 = z;
+    volatileObjectId = -1;
+    unk2C = 0;
+    volatileWrittenFields = 0;
+    volatileRoomId = -1;
+    volatileSoundMaterial = -1;
+}
+
+// From src/Rendering/0x00538370_AtmosphereConstants_AtmosphereConstants.cpp
+// FUNCTION: 0x00538370
+AtmosphereConstants::AtmosphereConstants(void *owner)
+{
+    this->owner = owner;
+    ((AtmosphereSky *)this)->SetDefaults(2);
+}
+
+// From src/Rendering/0x00538490_AtmosphereConstants_operator.cpp
+// FUNCTION: 0x00538490
+AtmosphereConstants &AtmosphereConstants::operator=(const AtmosphereConstants &source)
+{
+    const AtmosphereConstants *s = &source;
+    m00 = s->m00;
+    m04 = s->m04;
+    m08 = s->m08;
+    m0c = s->m0c;
+    m10 = s->m10;
+    m14 = s->m14;
+    m18 = s->m18;
+    m1c = s->m1c;
+    m20 = s->m20;
+    m24 = s->m24;
+    m28 = s->m28;
+    m2c = s->m2c;
+    m30 = s->m30;
+    m34 = s->m34;
+    m38 = s->m38;
+    m3c = s->m3c;
+    m40 = s->m40;
+    m44 = s->m44;
+    m48 = s->m48;
+    m4c = s->m4c;
+    m50 = s->m50;
+    m54 = s->m54;
+    m58 = s->m58;
+    m5c = s->m5c;
+    m60 = s->m60;
+    m64 = s->m64;
+    m68 = s->m68;
+    m6c = s->m6c;
+    m70 = s->m70;
+    m74 = s->m74;
+    m78 = s->m78;
+    m7c = s->m7c;
+    m80 = s->m80;
+    dirty = s->dirty;
+    m88 = s->m88;
+    if (&v90 != &s->v90)
+        v90 = s->v90;
+    if (&va0 != &s->va0)
+        va0 = s->va0;
+    if (&vb0 != &s->vb0)
+        vb0 = s->vb0;
+    if (&vc0 != &s->vc0)
+        vc0 = s->vc0;
+    if (&vd0 != &s->vd0)
+        vd0 = s->vd0;
+    if (&ve0 != &s->ve0)
+        ve0 = s->ve0;
+    if (&vf0 != &s->vf0)
+        vf0 = s->vf0;
+    if (&v100 != &s->v100)
+        v100 = s->v100;
+    if (&v110 != &s->v110)
+        v110 = s->v110;
+    v120 = s->v120;
+    v130 = s->v130;
+    v140 = s->v140;
+    v150 = s->v150;
+    if (&v160 != &s->v160)
+        v160 = s->v160;
+    owner = s->owner;
+    return *this;
+}
+
 // FUNCTION: 0x00538750
 void Graphics::ISceneInstance::CopyLayoutVector4ToGlobal()
 {
@@ -388,6 +835,47 @@ void Graphics::ISceneInstance::UpdatePhysics()
     }
 }
 
+// From
+// src/Core/0x00538820_Math_CollisionOutputParameter_CollisionOutputParameter.cpp
+// FUNCTION: 0x00538820
+Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
+{
+    Math::CollisionOutputParameter *s = (Math::CollisionOutputParameter *)src;
+    volatileWrittenFields = s->volatileWrittenFields;
+    pointX = s->pointX;
+    pointY = s->pointY;
+    pointZ = s->pointZ;
+    normalX = s->normalX;
+    normalY = s->normalY;
+    normalZ = s->normalZ;
+    collisionMask = s->collisionMask;
+    ownerSimulatable = s->ownerSimulatable;
+    objectId = s->objectId;
+    i2C = s->i2C;
+    f30 = s->f30;
+    roomId = s->roomId;
+    soundMaterial = s->soundMaterial;
+    physicsActor = s->physicsActor;
+}
+
+Math::CollisionOutputParameter *dao_emit_CollisionOutputParameter_ctor(void *mem, void *src);
+
+// From src/Rendering/0x005389B0_Graphics_SetFogOverride.cpp
+// FUNCTION: 0x005389B0
+void Graphics::SetFogOverride(const void *fog_or_null)
+{
+    if (fog_or_null == 0)
+    {
+        g_fogOverrideEnabled = false;
+        return;
+    }
+    g_fogOverrideEnabled = true;
+    g_fogOverrideColor = *(const __m128 *)fog_or_null;
+    g_fogOverrideIntensity = ((const float *)fog_or_null)[4];
+    g_fogOverrideCap = ((const float *)fog_or_null)[5];
+    g_fogOverrideZenith = ((const float *)fog_or_null)[6];
+}
+
 // FUNCTION: 0x00538C00
 void Graphics::ISceneInstance::DetachAllObjects()
 {
@@ -407,6 +895,41 @@ void Graphics::ISceneInstance::DetachAllObjects()
         }
     }
     this->objects.clear();
+}
+
+// From src/Core/0x00538C90_Multithreading_SynchSafePointerListBase_Remove.cpp
+// FUNCTION: 0x00538C90
+void Multithreading::SynchSafePointerListBase::Remove(unsigned int id, bool flag)
+{
+    ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    Multithreading::SynchSafePointer<void> **begin;
+    Multithreading::SynchSafePointer<void> **end;
+    holders.GetRange(&begin, &end);
+    for (Multithreading::SynchSafePointer<void> **p = begin; p < end; ++p)
+    {
+        if ((unsigned int)*p == id)
+        {
+            holders.RemoveAt((unsigned int)(p - begin));
+            break;
+        }
+    }
+    if (strongCount != 0)
+    {
+        if (!flag)
+        {
+            --strongCount;
+        }
+        if (strongCount == 0)
+        {
+            lock.Unlock();
+            SynchSafeDeleteQueue::Get()->Add(this);
+        }
+        else
+        {
+            lock.Unlock();
+        }
+    }
 }
 
 // the first element and one past the last, or 0 for an empty or unallocated
@@ -991,12 +1514,6 @@ void Graphics::ISceneInstance::PlaceModelObject(IBaseObject *object, void *paren
     object->SetUserParametersOnNodes((char *)placement + 0x5c);
     object->SetRoom(parent);
     AddObject(object, true);
-}
-
-// FUNCTION: 0x0086E0F0
-void *Graphics::ISceneInstance::GetCamera()
-{
-    return camera;
 }
 
 unsigned __int64 Graphics::ISceneInstance::s_backgroundCategories;

@@ -1,9 +1,11 @@
+// The original translation unit of the object 0x008681B0..0x0086CCA0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
 #include "dao_vc8_intrin.h"
 #include <intrin.h>
 #include <d3dx9.h>
 #include "D3DDriver/D3DGraphicsDriver.h"
-
 #include "CClientOptions.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/Array.h"
@@ -33,7 +35,6 @@
 #include "Renderer/VertexStreamList.h"
 #include "Multithreading/Mutex.h"
 #include "Multithreading/ScopedLock.h"
-
 #include <d3d9.h>
 #include <dao_x87.h>
 #include <math.h>
@@ -42,17 +43,21 @@
 #include <windows.h>
 
 extern CClientOptions *g_ClientOptions;
+
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace D3DDriver
 {
 unsigned int GetPrimitiveCount(unsigned int count, unsigned int primitiveType);
+
 void ClearScratchTextureCache();
+
 } // namespace D3DDriver
 
 namespace GraphicsStructures
 {
 bool GetVertexElementMasks(void *elements, unsigned int *usage, unsigned int *texcoords, unsigned char *colors);
+
 }
 
 struct _D3DXIMAGE_INFO;
@@ -78,18 +83,6 @@ static __forceinline unsigned int ToUsage(unsigned int flags)
     return usage;
 }
 
-__forceinline unsigned ConvertUsage(unsigned f)
-{
-    unsigned a = f & 1;
-    a = a << 1;
-    a = a | (f & 4);
-    a = a << 6;
-    a = a | (f & 2);
-    a = a << 1;
-    a = a << 1;
-    return a | ((f >> 3) & 1);
-}
-
 static __forceinline int ConvertUsage(unsigned f, unsigned pool, unsigned &p)
 {
     int a = f & 1;
@@ -103,10 +96,472 @@ static __forceinline int ConvertUsage(unsigned f, unsigned pool, unsigned &p)
     return a | ((f >> 3) & 1);
 }
 
-// The cache cleanup is inlined in the executable.
-inline D3DDriver::D3DStateCache::~D3DStateCache()
+__forceinline unsigned ConvertUsage(unsigned f)
+{
+    unsigned a = f & 1;
+    a = a << 1;
+    a = a | (f & 4);
+    a = a << 6;
+    a = a | (f & 2);
+    a = a << 1;
+    a = a << 1;
+    return a | ((f >> 3) & 1);
+}
+
+#include "Graphics/SwapChain.h"
+#include <d3dx9tex.h>
+#include "D3DDriver/D3DSaveSurfaceTask.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Multithreading/ThreadManager.h"
+#include "ECFileAccess/JPGFileAccess.h"
+#include "ECFileAccess/PNGFileAccess.h"
+#include "ECFileAccess/ImageTextInfo.h"
+
+inline Graphics::SwapChain::~SwapChain()
 {
 }
+
+#include <map>
+#include "D3DDriver/ScratchTextureKey.h"
+
+// From src/Rendering/0x00865230_D3DDriver_GetFormatColorBits.cpp
+
+namespace D3DDriver
+{
+int GetFormatColorBits(int format);
+
+}
+
+#include <ctype.h>
+#include <stdio.h>
+#include "WideStringStream.h"
+#include <stdlib.h>
+#include <wchar.h>
+#include <hash_map>
+#include "ECBase/ECStringHashParams.h"
+#include "GraphicsStructures/StreamDataXMLBuilder.h"
+
+template <> std::wistream &std::wistream::get(wchar_t &ch);
+
+namespace Math
+{
+unsigned short *__cdecl FloatsToHalfFloats(unsigned short *, const float *, unsigned int);
+
+}
+
+typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > StreamAttrMap;
+
+namespace GraphicsStructures
+{
+int __cdecl ParseFloatList(const wchar_t *text, float *out, int stride);
+
+int __cdecl ParseVertexElement(const wchar_t *text, int declType, unsigned char *out);
+
+int __cdecl ParseIndexList(const wchar_t *text, int indexType, void *out);
+
+} // namespace GraphicsStructures
+
+namespace D3DDriver
+{
+unsigned int __cdecl GetVertexElementTypeSize(int type);
+
+}
+
+namespace ECBase
+{
+static __forceinline bool operator!=(ECString &a, const ECString &b)
+{
+    return a.operator!=(const_cast<ECString *>(&b));
+}
+
+} // namespace ECBase
+
+static __forceinline bool StreamStringEqualWide(ECBase::ECString &a, const wchar_t *b)
+{
+    return a.operator==(b);
+}
+
+static __forceinline bool StreamStringNotEqualWide(ECBase::ECString &a, const wchar_t *b)
+{
+    return a.operator!=(b);
+}
+
+static __forceinline bool StreamAttrFound(StreamAttrMap &m, const ECBase::ECString &k)
+{
+    StreamAttrMap::iterator e = m.end();
+    StreamAttrMap::iterator i = m.lower_bound(k);
+    return i != e;
+}
+
+static __forceinline bool StreamAttrContains(StreamAttrMap &m, const ECBase::ECString &k)
+{
+    return !m.empty() && StreamAttrFound(m, k);
+}
+
+namespace GraphicsStructures
+{
+__forceinline const XMLBuilder &InitializeXMLBuilder(XMLBuilder *builder)
+{
+    builder->builderKind = 4;
+    return *builder;
+}
+
+} // namespace GraphicsStructures
+
+namespace ECMemory
+{
+void Free(void *p);
+
+}
+
+#include <stddef.h>
+
+void __cdecl _invalid_parameter_noinfo();
+
+#include "IntLimits.h"
+#include "CClientExoApp.h"
+#include "Console/Console.h"
+#include "EC/WorldTimer.h"
+#include "ECMemory/Pools.h"
+#include "Eclipse/UpdateAndRenderLoadingGUITask.h"
+#include "EclipseGame.h"
+#include "FacialAnimation/FacialAnimationManager.h"
+#include "Graphics/GraphicsCapabilitiesDriver.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/MaterialManager.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "Graphics/MaterialPass.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "GraphicsStructures/SceneCamera.h"
+#include "GUI/ScaleformManager.h"
+#include "IGameRenderOperation.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "Renderer/LightManagerDefault.h"
+#include "Renderer/MoviePlayerInternal.h"
+#include "Renderer/RenderCommandProcessorTask.h"
+#include "Renderer/Renderer.h"
+#include "Renderer/ScaleformRenderer.h"
+#include "Renderer/ShaderParameter.h"
+#include "Renderer/ShadowMaps.h"
+#include "Renderer/SubmissionQueueNULL.h"
+
+bool IsLogSuppressed();
+
+#include "GraphicsStructures/VertexElement.h"
+#include "ResourceHandle.h"
+#include "SmartData/Attribute.h"
+#include "TexManager/TextureManager.h"
+#include "Graphics/DisplaySettings.h"
+#include "GFxMovieView.h"
+#include "GuiMovieRef.h"
+#include "Graphics/TextureInternal.h"
+#include "GUI/GUISystem.h"
+
+void __cdecl FUN_00542970(bool value); // 0x00542970, the setter for the graphics option at 0x00BF7B74
+
+extern unsigned char g_gameRenderingEnabled;
+
+extern ECBase::ECString g_emptyString;
+
+extern unsigned int g_streamingThreadId;
+
+extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
+
+extern const double g_aspectRatioSixteenByNine = 1.7777778f;
+
+extern GUI::ScaleformManager *g_scaleformManager;
+
+extern bool g_multiProcessorMode;
+
+extern bool g_fullscreen;
+
+namespace Multithreading
+{
+unsigned int GetCurrentThreadId();
+
+}
+
+namespace Renderer
+{
+void *__cdecl GetViewState();
+
+void __cdecl SelectDepthPath();
+
+void __cdecl BindMainRenderTarget(unsigned char flag);
+
+void __cdecl SetRenderTarget(void *, unsigned int);
+
+void ShutdownUmbra();
+
+void ReleaseDriverManagerObject();
+
+void SetLowEndHardwareMode(bool enabled);
+
+void AutoDetectVideoSettings();
+
+void InitUmbra(bool toolset);
+
+Renderer *CreateRenderer(Graphics::GraphicsDriver *, void *, void *, int, int, int, int, int, int, int, bool);
+
+Renderer *CreateOverlayRenderer(Renderer *);
+
+} // namespace Renderer
+
+namespace Graphics
+{
+void SetForceSimplePixelShader(bool value);
+
+void __cdecl SelectRenderThreadDriver(bool threaded);
+
+} // namespace Graphics
+
+namespace GraphicsStructures
+{
+unsigned int __cdecl GetVertexStride(VertexElement *elements);
+
+void AdvanceFrameStamp();
+
+void ShutdownPrimitives();
+
+void CreateParticleVertexPools();
+
+void DestroyParticleVertexPools();
+
+void InitializePrimitives(Graphics::GraphicsDriver *driver, int font, int segments);
+
+void __cdecl ResetParticleVertexPools();
+
+void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
+                                 bool flagA, bool flagB, float lifetime);
+
+Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, std::vector<float> *points,
+                                                           ECBase::ECDynArray<unsigned int> *colours, bool physics);
+
+} // namespace GraphicsStructures
+
+namespace TexManager
+{
+void EnableAsyncLoading();
+
+void EnableTexturePool();
+
+} // namespace TexManager
+
+static __forceinline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,
+                                                                      const ECBase::ECString &name)
+{
+    return static_cast<Graphics::MaterialObjectInstance *>(
+        manager->CreateInstance(const_cast<ECBase::ECString *>(&name)));
+}
+
+static __forceinline void SetClearFlags(Renderer::Renderer *renderer, const unsigned &flags)
+{
+    renderer->SetClearFlags(const_cast<unsigned *>(&flags));
+}
+
+static __forceinline Graphics::ICamera *SceneCameraOf(Graphics::ISceneInstance *scene)
+{
+    return static_cast<Graphics::ICamera *>(scene->GetCamera());
+}
+
+static __forceinline Graphics::ISceneInstance *OverlaySceneOf(Graphics::ICamera *camera)
+{
+    return camera->GetScene();
+}
+
+static __forceinline int ObjectCount(const ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
+{
+    return static_cast<int>(objects.size());
+}
+
+static __forceinline Graphics::IBaseObject **ObjectBegin(ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
+{
+    return ObjectCount(objects) ? &*objects.begin() : 0;
+}
+
+static __forceinline Graphics::IBaseObject **ObjectEnd(ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
+{
+    return ObjectCount(objects) ? &*(objects.end() - 1) + 1 : 0;
+}
+
+#include "GraphicsStructures/ObjectNodeAmbientLight.h"
+#include "Angle.h"
+#include <xmmintrin.h>
+#include "Math/Matrix4x4f.h"
+#include "Math/Vector3f.h"
+#include "GraphicsStructures/ObjectNodeLight.h"
+#include "CRoom.h"
+#include "IRoomLayout.h"
+#include "Math/VectorUA4f.h"
+#include <vector>
+#include <string>
+#include "GraphicsStructures/ObjectNode.h"
+#include "Physics/PhysicsObject.h"
+#include "Quaternion.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+#include "GraphicsStructures/Morph.h"
+#include "Math/SineFade.h"
+
+static __forceinline double AbsSum2(float a, float b)
+{
+    return (float)fabs(a) + (float)fabs(b);
+}
+
+namespace Math
+{
+float __cdecl ReciprocalNR(float x);
+
+}
+
+__declspec(align(16)) extern const float g_zeroMatrix4x4[16];
+
+// The original object 0x004D3360..0x004D4210 (tools/tu_map.py;
+// dev/2026-11-24-tu-restore-2.md): Math::Matrix4x4f members with Gff4's two
+// matrix byte-swappers, in the exe's order. Its STL COMDATs
+// (basic_ostream::flush, sentry) come from the headers.
+
+// Take the address of the header's inline copy assignment to emit its COMDAT.
+typedef Math::Matrix4x4f &(Math::Matrix4x4f::*MatrixCopyAssignment)(const Math::Matrix4x4f &);
+
+class OwnerSub
+{
+  public:
+    virtual void vf00();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05();
+    virtual void vf06();
+    virtual void vf07();
+    virtual void vf08();
+    virtual void vf09();
+    virtual void vf0A();
+    virtual void vf0B();
+    virtual void vf0C();
+    virtual void vf0D();
+    virtual void vf0E();
+    virtual void vf0F();
+    virtual void vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual void vf13();
+    virtual void vf14();
+    virtual void vf15();
+    virtual void vf16();
+    virtual void vf17();
+    virtual void vf18();
+    virtual void vf19();
+    virtual void vf1A();
+    virtual void vf1B();
+    virtual void vf1C();
+    virtual void vf1D();
+    virtual void vf1E();
+    virtual void vf1F();
+    virtual void vf20();
+    virtual void vf21();
+    virtual void vf22();
+    virtual void vf23();
+    virtual void vf24();
+    virtual void vf25();
+    virtual void vf26();
+    virtual void vf27();
+    virtual void vf28();
+    virtual unsigned char GetFlags();
+};
+
+namespace GraphicsStructures
+{
+class VSlots
+{
+  public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C(void *visitor);
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void vf30();
+    virtual void vf34();
+    virtual void vf38(void *visitor);
+    virtual void vf3C();
+    virtual void vf40();
+    virtual void vf44();
+    virtual void vf48();
+    virtual void vf4C();
+    virtual void vf50();
+    virtual void vf54();
+    virtual void vf58();
+    virtual void vf5C();
+    virtual void vf60();
+    virtual void vf64();
+    virtual void vf68();
+    virtual void vf6C();
+    virtual void vf70(void *visitor);
+};
+
+class Visitor
+{
+  public:
+    int pad0[9];
+    unsigned flags; // +0x24
+};
+
+} // namespace GraphicsStructures
+
+struct MorphTmp
+{
+    float x, y, z, w;
+};
+
+__forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
+{
+    _mm_store_ps(&d->m00, _mm_load_ps(&s->m00));
+    _mm_store_ps(&d->m10, _mm_load_ps(&s->m10));
+    _mm_store_ps(&d->m20, _mm_load_ps(&s->m20));
+    _mm_store_ps(&d->m30, _mm_load_ps(&s->m30));
+}
+
+namespace Math
+{
+int __cdecl IsWithinTolerance(float a, float b, float tol);
+
+float __cdecl SineEaseLookup(float t);
+
+float __cdecl FastSqrt(float x);
+
+} // namespace Math
+
+static __forceinline float Rsqrt(float x)
+{
+    float r;
+    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
+    r = r * ((3.0 - r * r * x) * 0.5);
+    return r;
+}
+
+namespace Math
+{
+inline __declspec(noinline) float __cdecl FastSqrtNoRefine(float x);
+
+}
+
+static __forceinline float RsqrtEstimate(float x)
+{
+    float r;
+    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
+    return r;
+}
+
+#include "D3DDriver/D3DDisplaySettings.h"
 
 // FUNCTION: 0x008681B0
 void D3DDriver::D3DGraphicsDriver::ClearStateValueTables() throw()
@@ -424,6 +879,28 @@ Graphics::RenderFX *D3DDriver::D3DGraphicsDriver::CreateEffectFromMemory(const v
     if (device != 0)
     {
         return new D3DRenderFX(data, device, size);
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00868BD0
+Graphics::VertexShader *D3DDriver::D3DGraphicsDriver::CreateVertexShaderFromBytecode(void *bytecode)
+{
+    if (device != 0)
+    {
+        return new D3DVertexShader(static_cast<const unsigned long *>(bytecode), device, this);
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00868C60
+Graphics::VertexShader *D3DDriver::D3DGraphicsDriver::CreateVertexShaderFromSource(const ECBase::ECString &a1,
+                                                                                   const ECBase::ECString &a2,
+                                                                                   const ECBase::ECString &a3)
+{
+    if (device != 0)
+    {
+        return new D3DVertexShader(a1, a2, a3, device, this);
     }
     return 0;
 }
@@ -815,10 +1292,85 @@ void D3DDriver::D3DGraphicsDriver::CopyBackBufferToSurface(void *target, int ind
     }
 }
 
+const unsigned int D3DDriver::D3DGraphicsDriver::s_primitiveTypeToD3D[6] = {4, 5, 6, 2, 3, 1};
+
+const unsigned int D3DDriver::D3DGraphicsDriver::s_poolToD3D[4] = {0, 1, 2, 3};
+
+const int D3DDriver::D3DGraphicsDriver::s_samplerStateToD3D[12] = {1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 4};
+
+const D3DFORMAT D3DDriver::D3DGraphicsDriver::s_formatToD3D[42] = {
+    D3DFMT_INDEX16,
+    D3DFMT_INDEX32,
+    D3DFMT_R8G8B8,
+    D3DFMT_A8R8G8B8,
+    D3DFMT_X8R8G8B8,
+    D3DFMT_A8,
+    D3DFMT_A2B10G10R10,
+    D3DFMT_A8B8G8R8,
+    D3DFMT_X8B8G8R8,
+    D3DFMT_G16R16,
+    D3DFMT_A2R10G10B10,
+    D3DFMT_A16B16G16R16,
+    D3DFMT_L8,
+    D3DFMT_L16,
+    D3DFMT_A8L8,
+    D3DFMT_V8U8,
+    D3DFMT_Q8W8V8U8,
+    D3DFMT_V16U16,
+    D3DFMT_Q16W16V16U16,
+    D3DFMT_CxV8U8,
+    D3DFMT_X8L8V8U8,
+    D3DFMT_A2W10V10U10,
+    D3DFMT_DXT1,
+    D3DFMT_DXT2,
+    D3DFMT_DXT3,
+    D3DFMT_DXT4,
+    D3DFMT_DXT5,
+    D3DFMT_D32,
+    D3DFMT_D24S8,
+    D3DFMT_D24X8,
+    D3DFMT_VERTEXDATA,
+    D3DFMT_R16F,
+    D3DFMT_G16R16F,
+    D3DFMT_A16B16G16R16F,
+    D3DFMT_R32F,
+    D3DFMT_G32R32F,
+    D3DFMT_A32B32G32R32F,
+    D3DFMT_A4R4G4B4,
+    D3DFMT_FORCE_DWORD,
+    D3DFMT_FORCE_DWORD,
+    (D3DFORMAT)MAKEFOURCC('A', 'T', 'I', '2'),
+    D3DFMT_UNKNOWN,
+};
+
+const unsigned int D3DDriver::D3DGraphicsDriver::s_formatElementSize[41] = {
+    2, 4, 4,  4,  4,  1,  4, 4, 4, 4, 4, 8, 1, 2, 2, 2,  4, 4,  8, 2, 4,
+    4, 8, 16, 16, 16, 16, 4, 4, 4, 0, 2, 4, 8, 4, 8, 32, 2, 16, 8, 16};
+
+// FUNCTION: 0x00869960
+void D3DDriver::D3DGraphicsDriver::DestroyBatch(Graphics::Batch *batch)
+{
+    delete batch;
+}
+
 // FUNCTION: 0x00869980
 void D3DDriver::D3DGraphicsDriver::UnbindRenderTarget(unsigned int index)
 {
     device->SetRenderTarget(index, 0);
+}
+
+namespace D3DDriver
+{
+extern int s_vertexElementTypeSizes[17];
+
+unsigned int GetVertexElementTypeSize(int type);
+
+} // namespace D3DDriver
+
+// FUNCTION: 0x008699E0
+unsigned int D3DDriver::GetVertexElementTypeSize(int type)
+{
+    return s_vertexElementTypeSizes[type];
 }
 
 // FUNCTION: 0x008699F0
@@ -958,6 +1510,74 @@ void D3DDriver::D3DGraphicsDriver::FlushUmbraLines()
         umbraRenderer->FlushLines();
 }
 
+// From src/Rendering/0x00869DA0_D3DDriver_D3DSwapChain_D3DSwapChain.cpp
+// FUNCTION: 0x00869DA0
+D3DDriver::D3DSwapChain::D3DSwapChain(IDirect3DSwapChain9 *sc, D3DGraphicsDriver *drv, HWND wnd,
+                                      IDirect3DSurface9 *depth, bool flag)
+    : D3DResetable(drv)
+{
+    d3dSwapChain = sc;
+    hwnd = wnd;
+    driver2 = drv;
+    depthStencil = depth;
+    flag25 = flag;
+    sc->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &backBuffer);
+    hasDepthStencil = depthStencil != 0;
+}
+
+// From src/Rendering/0x00869E60_D3DDriver_D3DSwapChain_D3DSwapChain.cpp
+// FUNCTION: 0x00869E60
+D3DDriver::D3DSwapChain::~D3DSwapChain()
+{
+    if (depthStencil != 0)
+    {
+        depthStencil->Release();
+    }
+    if (backBuffer != 0)
+    {
+        backBuffer->Release();
+    }
+    if (reinterpret_cast<IDirect3DSwapChain9 *>(d3dSwapChain) != 0)
+    {
+        reinterpret_cast<IDirect3DSwapChain9 *>(d3dSwapChain)->Release();
+    }
+}
+
+// From src/Rendering/0x0086E020_D3DDriver_NvapiStatusIsError.cpp
+// Candidate for 0x0086E020 D3DDriver::NvapiStatusIsError.
+
+int FUN_00A1E7A4(int status, char *buf);
+
+namespace D3DDriver
+{
+bool NvapiStatusIsError(int status);
+
+unsigned int VertexElementSizeOf(int type);
+
+} // namespace D3DDriver
+
+// FUNCTION: 0x00869F20
+unsigned int D3DDriver::VertexElementSizeOf(int type)
+{
+    return GetVertexElementTypeSize(type);
+}
+
+extern const unsigned int DAT_00AF0448;
+
+extern const unsigned int DAT_00AF0458;
+
+namespace D3DDriver
+{
+int NextPowerOfTwo(int n);
+
+unsigned ToD3DXImageFileFormat(unsigned format);
+
+} // namespace D3DDriver
+
+inline ECFileAccess::PNGFileAccess::~PNGFileAccess()
+{
+}
+
 // FUNCTION: 0x00869F30
 Graphics::SwapChain *D3DDriver::D3DGraphicsDriver::CreateSwapChain(HWND__ *hwnd, int p2, int p3, bool p4, int p5,
                                                                    bool p6)
@@ -1009,6 +1629,80 @@ Graphics::SwapChain *D3DDriver::D3DGraphicsDriver::CreateDefaultSwapChain(bool p
         return (Graphics::SwapChain *)new D3DSwapChain(sc, this, 0, ds, p);
     }
     return 0;
+}
+
+// FUNCTION: 0x0086A210
+int GraphicsStructures::StreamDataXMLBuilder::GetUsage()
+{
+    return usage;
+}
+
+// folded in the exe with Stub::GetDword_0x5C (0x00874E40)
+int GraphicsStructures::StreamDataXMLBuilder::GetVertexCount()
+{
+    return vertexCount;
+}
+
+// From
+// src/Rendering/0x0086A220_D3DDriver_D3DIndexStreamDriver_D3DIndexStreamDriver.cpp
+// FUNCTION: 0x0086A220
+D3DDriver::D3DIndexStreamDriver::D3DIndexStreamDriver(IDirect3DIndexBuffer9 *buffer, unsigned int size,
+                                                      unsigned int usageFlags, unsigned int fmt, const void *initial,
+                                                      D3DGraphicsDriver *driver)
+    : D3DIndexStream(size, fmt), D3DResetable(driver)
+{
+    locked = false;
+    indexBuffer = buffer;
+    usage = usageFlags;
+    void *dst = ::operator new(size);
+    shadowCopy = dst;
+    if (initial != 0)
+    {
+        memcpy(dst, initial, size);
+        t.flag = false;
+    }
+    else
+    {
+        memset(dst, 0, size);
+    }
+    unk4 = 10;
+    shadow40 = 0;
+    shadow44 = 0;
+    shadow48 = 0;
+}
+
+// From
+// src/Rendering/0x0086A330_D3DDriver_D3DIndexStreamDriver_D3DIndexStreamDriver.cpp
+// FUNCTION: 0x0086A330
+D3DDriver::D3DIndexStreamDriver::~D3DIndexStreamDriver()
+{
+    IDirect3DIndexBuffer9 *buffer = indexBuffer;
+    buffer->Release();
+    operator delete(shadowCopy);
+}
+
+// folded in the exe with Stub::GetDword_0x3C (0x004F6A90)
+void *D3DDriver::D3DIndexStreamDriver::GetShadowCopy()
+{
+    return shadowCopy;
+}
+
+// folded in the exe with Stub::GetDword_0x34 (0x00A53690)
+IDirect3DIndexBuffer9 *D3DDriver::D3DIndexStreamDriver::GetD3DIndexBuffer()
+{
+    return indexBuffer;
+}
+
+// folded in the exe with D3DResetable::OnDeviceLost (0x0086FF60)
+void D3DDriver::D3DIndexStreamDriver::OnDeviceLost(int)
+{
+    IDirect3DIndexBuffer9 *ib = indexBuffer;
+    lost = true;
+    if (ib != 0)
+    {
+        ib->Release();
+    }
+    indexBuffer = 0;
 }
 
 // FUNCTION: 0x0086A3F0
@@ -1267,6 +1961,74 @@ bool D3DDriver::D3DGraphicsDriver::ResetDevice()
     return true;
 }
 
+// folded in the exe with Stub::DeleteObject (0x00869960)
+void D3DDriver::D3DGraphicsDriver::DestroySwapChain(Graphics::SwapChain *swapChain)
+{
+    delete swapChain;
+}
+
+// folded in the exe with Stub::DeleteObject (0x00869960)
+void D3DDriver::D3DGraphicsDriver::DestroyViewport(Graphics::IViewport *viewport)
+{
+    delete viewport;
+}
+
+// folded in the exe with Stub::DeleteObject (0x00869960)
+void D3DDriver::D3DGraphicsDriver::DestroyRenderTarget(Graphics::RenderTarget *target)
+{
+    delete target;
+}
+
+// folded in the exe with Stub::GetDword_0x168 (0x0086B4D0)
+HWND__ *D3DDriver::D3DGraphicsDriver::GetWindowHandle()
+{
+    return hwnd;
+}
+
+// From
+// src/Rendering/0x0086B330_D3DDriver_D3DGraphicsDriver_UnregisterResetable.cpp
+// FUNCTION: 0x0086B330
+void D3DDriver::D3DGraphicsDriver::UnregisterResetable(D3DResetable *resetable)
+{
+    resetablesMutex.Lock(-1);
+    resetables.RemoveValue(resetable);
+    resetablesMutex.Unlock();
+}
+
+namespace
+{
+typedef D3DDriver::D3DStateCache StdLayoutClass0;
+
+typedef char StdOffset0_unk0[offsetof(StdLayoutClass0, device) == 0x0 ? 1 : -1];
+
+typedef char StdOffset0_first[offsetof(StdLayoutClass0, first) == 0x4 ? 1 : -1];
+
+typedef char StdOffset0_second[offsetof(StdLayoutClass0, second) == 0x30DC ? 1 : -1];
+
+typedef char StdOffset0_stateChanges[offsetof(StdLayoutClass0, stateChanges) == 0x61B4 ? 1 : -1];
+
+typedef char StdOffset0_stamps[offsetof(StdLayoutClass0, stamps) == 0x61C4 ? 1 : -1];
+
+typedef char StdOffset0_counter719c[offsetof(StdLayoutClass0, counter719c) == 0x719C ? 1 : -1];
+
+typedef char StdOffset0_pad_71A0[offsetof(StdLayoutClass0, pad_71A0) == 0x71A0 ? 1 : -1];
+
+typedef char StdOffset0_textureStageCount[offsetof(StdLayoutClass0, textureStageCount) == 0x71A4 ? 1 : -1];
+
+typedef char StdOffset0_samplerCount[offsetof(StdLayoutClass0, samplerCount) == 0x71A8 ? 1 : -1];
+
+typedef char StdOffset0_streamCount[offsetof(StdLayoutClass0, streamCount) == 0x71AC ? 1 : -1];
+
+} // namespace
+
+// From src/Rendering/0x0086B360_D3DDriver_D3DStateCache_D3DStateCache.cpp
+// FUNCTION: 0x0086B360
+inline D3DDriver::D3DStateCache::~D3DStateCache()
+{
+}
+
+void EmitD3DStateCacheDestructor(D3DDriver::D3DStateCache *p);
+
 // FUNCTION: 0x0086B370
 D3DDriver::D3DGraphicsDriver::~D3DGraphicsDriver()
 {
@@ -1295,6 +2057,31 @@ void D3DDriver::D3DGraphicsDriver::SetResetFailed(bool param_1)
 {
     resetFailed = param_1;
 }
+
+// FUNCTION: 0x0086B4C0
+bool Eclipse::IGraphicsInternal::GetByte_0x16C()
+{
+    return loadingScreenOn;
+}
+
+template <class T> __forceinline T *RangeEnd(ECBase::ECDynArray<T> &v)
+{
+    return v.size() != 0 ? &*(v.end() - 1) + 1 : 0;
+}
+
+// FUNCTION: 0x0086B4D0
+int GraphicsStructures::ObjectNode::GetAssignedRoomId()
+{
+    return roomId;
+}
+
+// folded in the exe with SmartData::Attribute::Get (0x0053CC40)
+int GraphicsStructures::ObjectNodeLight::Get()
+{
+    return affectDomain;
+}
+
+float EmitFastSqrtNoRefine(float x);
 
 // FUNCTION: 0x0086B4E0
 void D3DDriver::D3DGraphicsDriver::SetTextureLoadSize(int width, int height)
@@ -1522,95 +2309,12 @@ void D3DDriver::D3DGraphicsDriver::RegisterResetable(D3DResetable *resetable)
     resetablesMutex.Unlock();
 }
 
-const unsigned int D3DDriver::D3DGraphicsDriver::s_primitiveTypeToD3D[6] = {4, 5, 6, 2, 3, 1};
-const unsigned int D3DDriver::D3DGraphicsDriver::s_poolToD3D[4] = {0, 1, 2, 3};
-const int D3DDriver::D3DGraphicsDriver::s_samplerStateToD3D[12] = {1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 4};
-
-const D3DFORMAT D3DDriver::D3DGraphicsDriver::s_formatToD3D[42] = {
-    D3DFMT_INDEX16,
-    D3DFMT_INDEX32,
-    D3DFMT_R8G8B8,
-    D3DFMT_A8R8G8B8,
-    D3DFMT_X8R8G8B8,
-    D3DFMT_A8,
-    D3DFMT_A2B10G10R10,
-    D3DFMT_A8B8G8R8,
-    D3DFMT_X8B8G8R8,
-    D3DFMT_G16R16,
-    D3DFMT_A2R10G10B10,
-    D3DFMT_A16B16G16R16,
-    D3DFMT_L8,
-    D3DFMT_L16,
-    D3DFMT_A8L8,
-    D3DFMT_V8U8,
-    D3DFMT_Q8W8V8U8,
-    D3DFMT_V16U16,
-    D3DFMT_Q16W16V16U16,
-    D3DFMT_CxV8U8,
-    D3DFMT_X8L8V8U8,
-    D3DFMT_A2W10V10U10,
-    D3DFMT_DXT1,
-    D3DFMT_DXT2,
-    D3DFMT_DXT3,
-    D3DFMT_DXT4,
-    D3DFMT_DXT5,
-    D3DFMT_D32,
-    D3DFMT_D24S8,
-    D3DFMT_D24X8,
-    D3DFMT_VERTEXDATA,
-    D3DFMT_R16F,
-    D3DFMT_G16R16F,
-    D3DFMT_A16B16G16R16F,
-    D3DFMT_R32F,
-    D3DFMT_G32R32F,
-    D3DFMT_A32B32G32R32F,
-    D3DFMT_A4R4G4B4,
-    D3DFMT_FORCE_DWORD,
-    D3DFMT_FORCE_DWORD,
-    (D3DFORMAT)MAKEFOURCC('A', 'T', 'I', '2'),
-    D3DFMT_UNKNOWN,
-};
-
-const unsigned int D3DDriver::D3DGraphicsDriver::s_formatElementSize[41] = {
-    2, 4, 4,  4,  4,  1,  4, 4, 4, 4, 4, 8, 1, 2, 2, 2,  4, 4,  8, 2, 4,
-    4, 8, 16, 16, 16, 16, 4, 4, 4, 0, 2, 4, 8, 4, 8, 32, 2, 16, 8, 16};
-
-// FUNCTION: 0x00869960
-void D3DDriver::D3DGraphicsDriver::DestroyBatch(Graphics::Batch *batch)
+// From src/Rendering/0x0086BCC0_D3DDriver_D3DDisplaySettings_SetFlags.cpp
+// FUNCTION: 0x0086BCC0
+void D3DDriver::D3DDisplaySettings::SetFlags(unsigned char r, unsigned char g, unsigned char b, unsigned char a)
 {
-    delete batch;
-}
-
-// folded in the exe with Stub::DeleteObject (0x00869960)
-void D3DDriver::D3DGraphicsDriver::DestroySwapChain(Graphics::SwapChain *swapChain)
-{
-    delete swapChain;
-}
-
-// folded in the exe with Stub::DeleteObject (0x00869960)
-void D3DDriver::D3DGraphicsDriver::DestroyViewport(Graphics::IViewport *viewport)
-{
-    delete viewport;
-}
-
-// folded in the exe with Stub::DeleteObject (0x00869960)
-void D3DDriver::D3DGraphicsDriver::DestroyRenderTarget(Graphics::RenderTarget *target)
-{
-    delete target;
-}
-
-// folded in the exe with Stub::GetDword_0x168 (0x0086B4D0)
-HWND__ *D3DDriver::D3DGraphicsDriver::GetWindowHandle()
-{
-    return hwnd;
-}
-
-// From
-// src/Rendering/0x0086B330_D3DDriver_D3DGraphicsDriver_UnregisterResetable.cpp
-// FUNCTION: 0x0086B330
-void D3DDriver::D3DGraphicsDriver::UnregisterResetable(D3DResetable *resetable)
-{
-    resetablesMutex.Lock(-1);
-    resetables.RemoveValue(resetable);
-    resetablesMutex.Unlock();
+    flag39 = r;
+    flag3A = g;
+    flag3B = b;
+    flag3C = a;
 }

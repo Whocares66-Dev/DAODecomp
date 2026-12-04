@@ -27,8 +27,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelNodes(XML_Document_Node
     if (node->children.size() != 0)
     {
         Gff4::FlatFile *file = ref->file;
-        unsigned offset;
-        std::vector<unsigned> offsets;
+        unsigned long offset;
+        std::vector<unsigned long> offsets;
         const std::vector<XML_Document_Node *> &children = node->children;
         for (std::vector<XML_Document_Node *>::const_iterator it = children.begin(); it != children.end(); ++it)
         {
@@ -128,7 +128,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelNodes(XML_Document_Node
             // The count is followed by (type word, byte offset) entries.
             for (unsigned i = 0; i < offsets.size(); ++i)
             {
-                const unsigned &childOffset = offsets[i];
+                const unsigned long &childOffset = offsets[i];
                 std::pair<Gff4::FlatFile *, unsigned> entry(list.first,
                                                             list.second + sizeof(unsigned) + i * 2 * sizeof(unsigned));
                 Gff4::FlatRef child;
@@ -302,7 +302,7 @@ unsigned char GraphicsStructures::XMLToGff4Converter::ReadXMLPhysicsNodes(XML_Do
     if (node->children.size() != 0)
     {
         Gff4::FlatFile *file = ref->file;
-        std::vector<unsigned> offsets;
+        std::vector<unsigned long> offsets;
         const std::vector<XML_Document_Node *> &children = node->children;
         for (std::vector<XML_Document_Node *>::const_iterator it = children.begin(); it != children.end(); ++it)
         {
@@ -320,7 +320,7 @@ unsigned char GraphicsStructures::XMLToGff4Converter::ReadXMLPhysicsNodes(XML_Do
             }
             else
             {
-                unsigned offset;
+                unsigned long offset;
                 if (name.EqualsNoCase(L"Node") || name.EqualsNoCase(L"BoneHierarchy"))
                     offset = file->AllocStruct(tmplNode, 0);
                 else if (name.EqualsNoCase(L"NodeMesh") || name.EqualsNoCase(L"MeshHierarchy"))
@@ -375,7 +375,7 @@ unsigned char GraphicsStructures::XMLToGff4Converter::ReadXMLPhysicsNodes(XML_Do
             // The count is followed by (type word, byte offset) entries.
             for (unsigned i = 0; i < offsets.size(); ++i)
             {
-                const unsigned &childOffset = offsets[i];
+                const unsigned long &childOffset = offsets[i];
                 std::pair<Gff4::FlatFile *, unsigned> entry(list.first,
                                                             list.second + sizeof(unsigned) + i * 2 * sizeof(unsigned));
                 Gff4::FlatRef child;

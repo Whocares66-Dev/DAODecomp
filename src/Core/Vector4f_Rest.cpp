@@ -18,16 +18,6 @@ inline __declspec(noinline) float __cdecl Math::Vector4f::Distance(const Vector4
 extern __declspec(selectany) float(__cdecl *const g_emit_Vector4f_Distance)(
     const Math::Vector4f &, const Math::Vector4f &) = &Math::Vector4f::Distance;
 
-// From src/Core/0x00452EF0_Math_Vector4f_NormalizedW.cpp
-// FUNCTION: 0x00452EF0
-Math::Vector4f *Math::Vector4f::NormalizedW(const float *source)
-{
-    Math::Vector4f tmp(source[0], source[1], source[2], source[3]);
-    tmp.NormalizeW();
-    v = tmp.v;
-    return this;
-}
-
 // The header's inline UnitW, emitted here out of line.
 // FUNCTION: 0x00461FD0 Math::Vector4f::UnitW
 extern __declspec(selectany) const Math::Vector4f *(__cdecl *const g_vector4fUnitW)() = &Math::Vector4f::UnitW;

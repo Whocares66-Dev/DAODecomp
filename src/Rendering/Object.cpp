@@ -4904,46 +4904,6 @@ void *GraphicsStructures::Object::CreateCopy(void *arg)
     return 0;
 }
 
-// From src/Rendering/0x00568270_GraphicsStructures_Object_ReleaseContents.cpp
-// FUNCTION: 0x00568270
-void GraphicsStructures::Object::ReleaseContents(void *object)
-{
-    Object *o = (Object *)object;
-    if (o != 0)
-    {
-        Graphics::IBaseObject *b = o; // the IBaseObject sub-object (+8)
-        unsigned int flags = b->GetFlags();
-        if ((flags & 2) == 0 || o->rootNode != 0)
-        {
-            o->blueprint = 0;
-            o->ClearAnimationArrays();
-            o->renderableNodes.Clear(false);
-            o->lightNodes.Clear(false);
-            o->renderableNodes.Clear(false);
-            o->emitters.Clear(false);
-            CrustHookMap *m = o->crustMap;
-            if (m != 0)
-            {
-                m->Tidy();
-                ::operator delete(m);
-                o->crustMap = 0;
-            }
-            if (o->physicsObject != 0)
-            {
-                delete o->physicsObject;
-            }
-            o->physicsObject = 0;
-            o->rootNode->~ObjectNode();
-            if (o->rootNode != 0)
-            {
-                delete o->rootNode;
-            }
-            o->rootNode = 0;
-            o->SetFlagBits(2);
-        }
-    }
-}
-
 // folded in the exe with Eclipse::IGraphicsInternal::GetCurrentScene (0x0052AE60)
 void *GraphicsStructures::Object::slot26()
 {

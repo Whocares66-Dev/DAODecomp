@@ -1,6 +1,9 @@
+// The original translation unit of the object 0x0086E070..0x0086E490 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#define NOMINMAX
 #include "D3DDriver/D3DGraphicsCapabilitiesDriver.h"
 #include "ECBase/ECString.h"
-
 #include "EngineServices.h"
 #include "ECLog.h"
 #include "AMDMultiGPU.h"
@@ -10,6 +13,7 @@ bool IsLogSuppressed();
 namespace D3DDriver
 {
 bool __cdecl NvapiStatusIsError(int status);
+
 }
 
 int __cdecl NvAPI_Initialize();
@@ -28,6 +32,111 @@ int __cdecl FUN_00A1E948(void *dev, int *a, int *b, int *c);
     if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
     ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\D3DGraphicsCapabilities.cpp", line, 0x1a,          \
                __VA_ARGS__)
+#include "AtmosphereSky.h"
+#include "Animation/AnimationManager.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/ISceneSubManager.h"
+#include "Graphics/MaterialStateManager.h"
+#include "Renderer/ICameraInternal.h"
+#include "Physics/PhysicsScene.h"
+#include "Physics/PhysicsWorld.h"
+#include "Physics/PhysicsManager.h"
+
+// out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the
+// list clear)
+
+namespace std
+{
+template __declspec(noinline) void vector<Math::Float4>::resize(size_type count);
+
+template __declspec(noinline) void list<GraphicsStructures::Object *>::push_back(
+    GraphicsStructures::Object *const &value);
+
+template __declspec(noinline) void list<GraphicsStructures::Object *>::clear();
+
+} // namespace std
+
+// The executable calls these iterator-pair constructors out of line.
+template __declspec(noinline) std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::pair();
+
+namespace Graphics
+{
+unsigned __int64 ParseMaterialCategories(const wchar_t *);
+
+}
+
+struct ListFront
+{
+    void *ListFrontOrDefault(void *);
+};
+
+namespace ECBase
+{
+struct ListRaw
+{
+    void *GetNext_0xC(void *);
+};
+
+} // namespace ECBase
+
+static __forceinline void SetState(unsigned char v)
+{
+    Graphics::MaterialStateManager::Get()->forceSeparateAlphaBlend = v;
+}
+
+extern const float g_preethamAirRefractiveIndex = 1.0003f;
+
+struct Color4
+{
+    float x, y, z, w;
+};
+
+struct Color3
+{
+    float x, y, z;
+};
+
+__forceinline void SetSun(AtmosphereConstants *sky, const Color4 &c)
+{
+    sky->m28 = c.x;
+    sky->m2c = c.y;
+    sky->m30 = c.z;
+}
+
+__forceinline void SetCloud(AtmosphereConstants *sky, const Color4 &c)
+{
+    sky->m68 = c.x;
+    sky->m6c = c.y;
+    sky->m70 = c.z;
+}
+
+__forceinline void SetColor(float *dst, const Color4 &src)
+{
+    dst[0] = src.x;
+    dst[1] = src.y;
+    dst[2] = src.z;
+}
+
+extern __m128 g_fogOverrideColor;
+
+extern float g_fogOverrideIntensity, g_fogOverrideCap, g_fogOverrideZenith;
+
+struct SkyMatrix
+{
+    int data[16];
+};
+
+namespace Graphics
+{
+extern bool g_fogOverrideEnabled;
+
+bool CompareRenderablesByZDescending(IRenderable *, IRenderable *);
+
+} // namespace Graphics
+
+extern Math::Vector4f g_treeColorLevelTint;
+
+#include "GameModeLoadingState.h"
 
 // From
 // src/Rendering/0x00867FB0_D3DDriver_D3DGraphicsCapabilitiesDriver_D3DGraphicsCapabilitiesDriver.cpp
@@ -78,6 +187,12 @@ bool D3DDriver::D3DGraphicsCapabilitiesDriver::SupportsShaderModel(unsigned int 
     if (vertexShaderMajorVersion >= version && pixelShaderMajorVersion >= version)
         return true;
     return false;
+}
+
+// FUNCTION: 0x0086E0F0
+void *Graphics::ISceneInstance::GetCamera()
+{
+    return camera;
 }
 
 // From

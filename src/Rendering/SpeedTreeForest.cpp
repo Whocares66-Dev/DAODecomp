@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x0052D6D0..0x00537710 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0052CD60..0x00537710 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 // Keep this expression at x87 precision until the result is passed to SetLod.
@@ -10,6 +10,89 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#include "Physics/PhysicsObject.h"
+#include "GraphicsStructures/SpeedTreeInstance.h"
+#include "SpeedTree.h"
+#include "Physics/ShapePrototype.h"
+#include "Physics/SphereShapePrototype.h"
+#include "Physics/CapsuleShapePrototype.h"
+#include "Physics/RigidBodyPrototype.h"
+#include "Physics/IPhysicsScene.h"
+#include "Physics/BoxShapePrototype.h"
+#include "CSpeedWind.h"
+#include "Eclipse/IGraphicsInternal.h"
+
+extern float g_treeLodDistances;
+
+extern float g_treeLodDistance1;
+
+extern float g_treeLodDistance2;
+
+extern float g_treeLodDistance3;
+
+namespace Math
+{
+float __cdecl FastSqrt(float x);
+
+__forceinline Vector4f operator-(const Vector4f &a, const Vector4f &b)
+{
+    Vector4f r;
+    r.v = _mm_sub_ps(a.v, b.v);
+    return r;
+}
+
+__forceinline Vector4f operator+(const Vector4f &a, const Vector4f &b)
+{
+    Vector4f r;
+    r.v = _mm_add_ps(_mm_load_ps(&a.x), _mm_load_ps(&b.x));
+    return r;
+}
+
+__forceinline Vector4f operator*(const Vector4f &a, double s)
+{
+    Vector4f r;
+    r.x = a.x * s;
+    r.y = a.y * s;
+    r.z = a.z * s;
+    return r;
+}
+
+__forceinline Vector4f operator*(const Vector4f &a, float s)
+{
+    Vector4f r;
+    r.x = s * a.x;
+    r.y = s * a.y;
+    r.z = s * a.z;
+    return r;
+}
+
+} // namespace Math
+
+struct __declspec(align(16)) V3
+{
+    float x, y, z;
+    __forceinline void Set(float a, float b, float c)
+    {
+        x = a;
+        y = b;
+        z = c;
+    }
+};
+
+struct __declspec(align(16)) A16
+{
+    float v[4];
+};
+
+extern "C"
+{
+    __int64 __cdecl _time64(__int64 *timer);
+
+    void __cdecl srand(unsigned int seed);
+
+    int __cdecl rand();
+}
+
 #include "VC8StringOperations.h"
 #include <vector>
 #include "Graphics/MaterialTextureDeclaration.h"
@@ -17,17 +100,14 @@
 // The executable calls this VC8 vector member out of line.
 template <> std::vector<Graphics::MaterialTextureDeclaration>::~vector();
 
-#include "SpeedTree.h"
 #include "CClientExoApp.h"
 #include "CSpeedTreeRT.h"
 #include "ECSpeedTreeAllocator.h"
-#include "Eclipse/IGraphicsInternal.h"
 #include "GraphicsStructures/SceneCamera.h"
 #include "Renderer/ICameraInternal.h"
 #include "Math/Matrix4x4f.h"
 #include "SpeedTree/FartherFromPoint.h"
 #include "ECBase/ECString.h"
-#include "GraphicsStructures/SpeedTreeInstance.h"
 #include "GraphicsStructures/SpeedTreeLibrary.h"
 #include "GraphicsStructures/SpeedTreeModel.h"
 #include "Math/Float4.h"
@@ -48,19 +128,11 @@ template <> std::vector<Graphics::MaterialTextureDeclaration>::~vector();
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include <d3d9.h>
-#include "CSpeedWind.h"
 #include "Resources.h"
 #include <windows.h>
 #include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"
 #include "GraphicsStructures/SpeedTreeModel/LodMeshArray.h"
 #include "Renderer/RenderContext.h"
-#include "Physics/PhysicsObject.h"
-#include "Physics/ShapePrototype.h"
-#include "Physics/SphereShapePrototype.h"
-#include "Physics/CapsuleShapePrototype.h"
-#include "Physics/RigidBodyPrototype.h"
-#include "Physics/IPhysicsScene.h"
-#include "Physics/BoxShapePrototype.h"
 #include "dao_vc8_intrin.h"
 #include "Graphics/Batch.h"
 #include "Renderer/ObjectNodeLightReference.h"
@@ -238,98 +310,6 @@ extern const unsigned int DAT_00AF046C;
 
 bool g_inUmbraDepthPass;
 
-__declspec(noinline) inline void GraphicsStructures::SpeedTreeInstance::GetKindLod(int kind, int *level, float *alpha,
-                                                                                   int slot)
-{
-    switch (kind)
-    {
-    case 1:
-        *level = branchLod;
-        *alpha = kindAlpha[0] / 255.0;
-        return;
-    case 2:
-        *level = frondLod;
-        *alpha = kindAlpha[1] / 255.0;
-        return;
-    case 4:
-    case 8:
-        *level = leafLod[slot];
-        *alpha = kindAlpha[slot + 2] / 255.0;
-        return;
-    }
-}
-
-extern float g_treeLodDistances;
-
-extern float g_treeLodDistance1;
-
-extern float g_treeLodDistance2;
-
-extern float g_treeLodDistance3;
-
-namespace Math
-{
-float __cdecl FastSqrt(float x);
-
-__forceinline Vector4f operator-(const Vector4f &a, const Vector4f &b)
-{
-    Vector4f r;
-    r.v = _mm_sub_ps(a.v, b.v);
-    return r;
-}
-
-__forceinline Vector4f operator+(const Vector4f &a, const Vector4f &b)
-{
-    Vector4f r;
-    r.v = _mm_add_ps(_mm_load_ps(&a.x), _mm_load_ps(&b.x));
-    return r;
-}
-
-__forceinline Vector4f operator*(const Vector4f &a, double s)
-{
-    Vector4f r;
-    r.x = a.x * s;
-    r.y = a.y * s;
-    r.z = a.z * s;
-    return r;
-}
-
-__forceinline Vector4f operator*(const Vector4f &a, float s)
-{
-    Vector4f r;
-    r.x = s * a.x;
-    r.y = s * a.y;
-    r.z = s * a.z;
-    return r;
-}
-
-} // namespace Math
-
-struct __declspec(align(16)) V3
-{
-    float x, y, z;
-    __forceinline void Set(float a, float b, float c)
-    {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
-
-struct __declspec(align(16)) A16
-{
-    float v[4];
-};
-
-extern "C"
-{
-    __int64 __cdecl _time64(__int64 *timer);
-
-    void __cdecl srand(unsigned int seed);
-
-    int __cdecl rand();
-}
-
 float g_treeLodDistances = 15.0f;
 
 float g_treeLodDistance1 = 20.0f;
@@ -379,6 +359,57 @@ extern unsigned char g_depthPassColorWrite;
 
 extern bool g_shadowPartitionActive;
 
+// From src/Rendering/0x0052CD60_GraphicsStructures_SpeedTreeInstance_SetLod.cpp
+// FUNCTION: 0x0052CD60
+void GraphicsStructures::SpeedTreeInstance::SetLod(float lod)
+{
+    this->lod = lod;
+    if (lod <= 0.0f)
+    {
+        drawBillboard = true;
+        billboardFade = 1.0f;
+        return;
+    }
+    CSpeedTreeRT::SLodValues s;
+    model->GetLodValues(s, lod);
+    kindAlpha[0] = s.kindAlpha0;
+    kindAlpha[1] = s.kindAlpha1;
+    branchLod = s.branchLod;
+    int f = s.frondLod - 1;
+    int zero = 0;
+    frondLod = f < zero ? zero : f;
+    if (s.leaf0 > -1)
+    {
+        leafLod[0] = s.leaf0;
+        kindAlpha[2] = s.kindAlpha2;
+    }
+    else
+    {
+        leafLod[0] = -1;
+    }
+    if (s.leaf1 > -1)
+    {
+        leafLod[1] = s.leaf1;
+        kindAlpha[3] = s.kindAlpha3;
+    }
+    else
+    {
+        leafLod[1] = -1;
+    }
+    float fade = s.fade;
+    billboardFade = fade;
+    bool on;
+    if (fade > 0.0f)
+    {
+        on = true;
+    }
+    else
+    {
+        on = false;
+    }
+    drawBillboard = on;
+}
+
 // FUNCTION: 0x0052CE50
 __declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(void *vertices)
 {
@@ -389,12 +420,131 @@ __declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardL
     v[0x10C / 4] = billboardFade;
 }
 
+// From
+// src/Rendering/0x0052CE80_GraphicsStructures_SpeedTreeInstance_GetKindLod.cpp
+// FUNCTION: 0x0052CE80
+inline __declspec(noinline) void GraphicsStructures::SpeedTreeInstance::GetKindLod(int kind, int *level, float *alpha,
+                                                                                   int slot)
+{
+    switch (kind)
+    {
+    case 1:
+        *level = branchLod;
+        *alpha = kindAlpha[0] / 255.0;
+        return;
+    case 2:
+        *level = frondLod;
+        *alpha = kindAlpha[1] / 255.0;
+        return;
+    case 4:
+    case 8:
+        *level = leafLod[slot];
+        *alpha = kindAlpha[slot + 2] / 255.0;
+        return;
+    }
+}
+
 // Out-of-line bodies of SpeedTreeInstance's accessors: Cull's register use
 // relies on them being in this unit.
 // FUNCTION: 0x0052CF20
 __declspec(noinline) bool GraphicsStructures::SpeedTreeInstance::IsActive()
 {
     return unk8;
+}
+
+// FUNCTION: 0x0052CF30
+__declspec(noinline) bool GraphicsStructures::SpeedTreeInstance::IsVisible()
+{
+    return visible;
+}
+
+// FUNCTION: 0x0052CF40
+__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::SetVisible(bool visible)
+{
+    if (visible)
+    {
+        flags |= 2;
+        return;
+    }
+    flags &= ~2u;
+}
+
+// From
+// src/Rendering/0x0052CF60_GraphicsStructures_SpeedTreeInstance_ReleasePhysics.cpp
+// FUNCTION: 0x0052CF60
+void GraphicsStructures::SpeedTreeInstance::ReleasePhysics()
+{
+    if (physicsObject != 0)
+    {
+        if (physicsActor != 0)
+        {
+            physicsObject->ReleaseActor(physicsActor);
+            physicsActor = 0;
+        }
+        delete physicsObject;
+        physicsObject = 0;
+    }
+    if (simulatableNode != 0)
+    {
+        delete simulatableNode;
+        simulatableNode = 0;
+    }
+}
+
+// the exe folds this trivial body with Stub::ReturnZero_4 (0x009BD510)
+unsigned int GraphicsStructures::SpeedTreeInstance::GetPhysicsDescriptionNames(void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+Graphics::IAnimatable *GraphicsStructures::SpeedTreeInstance::GetAnimatable()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+unsigned int GraphicsStructures::SpeedTreeInstance::GetColumnCount()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void *GraphicsStructures::SpeedTreeInstance::GetSimulatableUserData()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+unsigned int GraphicsStructures::SpeedTreeInstance::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void GraphicsStructures::SpeedTreeInstance::AddGroupsMaskBits(unsigned int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void GraphicsStructures::SpeedTreeInstance::SetGroupsMask(unsigned int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void GraphicsStructures::SpeedTreeInstance::SetSimulatableUserData(void *)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void GraphicsStructures::SpeedTreeInstance::vf1C(unsigned int)
+{
+}
+
+void EmitSpeedTreeInstanceGetKindLod(GraphicsStructures::SpeedTreeInstance *inst, int kind, int *level, float *alpha,
+                                     int slot)
+{
+    inst->GetKindLod(kind, level, alpha, slot);
 }
 
 // Storage stays with the caller if construction throws. VC8 otherwise emits
@@ -574,23 +724,6 @@ typedef char StdOffset0_enabled[offsetof(StdLayoutClass0, enabled) == 0x10 ? 1 :
 } // namespace
 
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
-
-// FUNCTION: 0x0052CF30
-__declspec(noinline) bool GraphicsStructures::SpeedTreeInstance::IsVisible()
-{
-    return visible;
-}
-
-// FUNCTION: 0x0052CF40
-__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::SetVisible(bool visible)
-{
-    if (visible)
-    {
-        flags |= 2;
-        return;
-    }
-    flags &= ~2u;
-}
 
 using namespace GraphicsStructures;
 

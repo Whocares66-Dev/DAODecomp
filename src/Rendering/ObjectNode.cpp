@@ -329,12 +329,6 @@ template <class T> __forceinline T *RangeEnd(ECBase::ECDynArray<T> &v)
     return v.size() != 0 ? &*(v.end() - 1) + 1 : 0;
 }
 
-// FUNCTION: 0x0086B4D0
-int GraphicsStructures::ObjectNode::GetAssignedRoomId()
-{
-    return roomId;
-}
-
 // the exe folds this trivial body with Stub::ReturnTwo (0x004CCAE0)
 int GraphicsStructures::ObjectNodeLight::GetKind()
 {
@@ -378,12 +372,6 @@ Graphics::IRenderableNode *Graphics::IAnimatableNode::vf2C()
 int *GraphicsStructures::ObjectNode::GetVertexStreamMask()
 {
     return reinterpret_cast<int *>(&localRotation);
-}
-
-// folded in the exe with SmartData::Attribute::Get (0x0053CC40)
-int GraphicsStructures::ObjectNodeLight::Get()
-{
-    return affectDomain;
 }
 
 // folded in the exe with Stub::ReturnZero (0x004137B0)

@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00565F10..0x00568BB0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
 #include "GraphicsStructures/ObjectNode.h"
@@ -14,11 +17,72 @@
 #include <functional>
 
 extern "C" void _ReadWriteBarrier();
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 // the exe calls the list's push_back out of line (0x0054B3E0)
 template __declspec(noinline) void std::list<GraphicsStructures::ObjectNodeBlueprint *>::push_back(
     GraphicsStructures::ObjectNodeBlueprint *const &value);
+
+#include "Graphics/GraphicsDriver.h"
+#include "Animation/BlendNode.h"
+#include "Animation/ClipContribution.h"
+#include "Animation/KeyTrack.h"
+#include "Math/Vector4f.h"
+#include "Math/Vector3f.h"
+#include <math.h>
+#include "Physics/PhysicsObject.h"
+#include <xmmintrin.h>
+#include "GraphicsStructures/NodeAttachDependency.h"
+#include "GraphicsStructures/ObjectNodeEmitterTarget.h"
+#include "GraphicsStructures/TriggerSubObject.h"
+#include "GraphicsStructures/Morph.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/IMemoryFootprint.h"
+#include <new>
+#include "Math/VectorUA4f.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Math/AABB.h"
+#include "Math/Sphere.h"
+#include "Math/Vector3.h"
+#include "Animation/ModelAnimationTree.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "Animation/ProceduralController.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "GraphicsStructures/CrustHookMap.h"
+#include "GraphicsStructures/ObjectNodeCrust.h"
+#include "Quaternion.h"
+#include "GraphicsStructures/Dependency.h"
+#include "Graphics/MaterialArtVector4f.h"
+#include "Animation/AnimationTask.h"
+#include "Animation/AnimationTree.h"
+#include <vector>
+#include "Physics/ShapePrototype.h"
+#include "Physics/PhysicsScene.h"
+#include "Core/ListQueue.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "dao_vc8_intrin.h"
+#include "Graphics/IRenderable.h"
+#include "Graphics/IAnimatable.h"
+#include "Graphics/IBaseObject.h"
+#include "Animation/AnimationManager.h"
+#include "GraphicsStructures/ObjectNodeCloth.h"
+#include "Graphics/IRenderableNode.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObject.h"
+#include "Graphics/Material.h"
+#include "Umbra/ReferenceCount.h"
+#include "GraphicsStructures/LightmapRecord.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+#include "MaterialObjectRef.h"
+#include "GraphicsStructures/PhysicsNodeFunctor.h"
+#include <wchar.h>
+#include <intrin.h>
+#include "Multithreading/SynchSafePointer.h"
+#include "ECBase/ECDynArrayOps.h"
+#include <string.h>
 
 // FUNCTION: 0x00565F10
 Multithreading::SynchSafePointer<GraphicsStructures::Mesh> *GraphicsStructures::ObjectBlueprint::GetMesh(unsigned index)
@@ -211,6 +275,7 @@ struct ExportCopySourceLess
         return lhs.source < rhs.source;
     }
 };
+
 } // namespace GraphicsStructures
 
 static __forceinline Math::Vector4f NormalizedW(const Math::Vector4f &value)
@@ -262,7 +327,48 @@ GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::InstantiateAsCr
     return object;
 }
 
+// From src/Rendering/0x00568270_GraphicsStructures_Object_ReleaseContents.cpp
+// FUNCTION: 0x00568270
+void GraphicsStructures::Object::ReleaseContents(void *object)
+{
+    Object *o = (Object *)object;
+    if (o != 0)
+    {
+        Graphics::IBaseObject *b = o; // the IBaseObject sub-object (+8)
+        unsigned int flags = b->GetFlags();
+        if ((flags & 2) == 0 || o->rootNode != 0)
+        {
+            o->blueprint = 0;
+            o->ClearAnimationArrays();
+            o->renderableNodes.Clear(false);
+            o->lightNodes.Clear(false);
+            o->renderableNodes.Clear(false);
+            o->emitters.Clear(false);
+            CrustHookMap *m = o->crustMap;
+            if (m != 0)
+            {
+                m->Tidy();
+                ::operator delete(m);
+                o->crustMap = 0;
+            }
+            if (o->physicsObject != 0)
+            {
+                delete o->physicsObject;
+            }
+            o->physicsObject = 0;
+            o->rootNode->~ObjectNode();
+            if (o->rootNode != 0)
+            {
+                delete o->rootNode;
+            }
+            o->rootNode = 0;
+            o->SetFlagBits(2);
+        }
+    }
+}
+
 typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintPointer;
+
 typedef ECBase::ECDynArray<BlueprintPointer> BlueprintParts;
 
 template __declspec(noinline) void std::_Sort(GraphicsStructures::ExportValue *, GraphicsStructures::ExportValue *, int,

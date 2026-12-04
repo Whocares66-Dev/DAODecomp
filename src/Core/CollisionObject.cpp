@@ -32,30 +32,6 @@ void DestroyCollisionObject(Math::CollisionObject *object)
 // From src/Core/0x004522E0_Math_CollisionObject_operator.cpp
 namespace Math
 {
-// FUNCTION: 0x004522E0
-inline __declspec(noinline) CollisionObject &CollisionObject::operator=(const CollisionObject &source)
-{
-    const CollisionObject *src = &source;
-    __m128 *m = (__m128 *)matrices;
-    __m128 *sm = (__m128 *)src->matrices;
-    m[0] = sm[0];
-    m[1] = sm[1];
-    m[2] = sm[2];
-    m[3] = sm[3];
-    m[4] = sm[4];
-    m[5] = sm[5];
-    m[6] = sm[6];
-    m[7] = sm[7];
-    m[8] = sm[8];
-    m[9] = sm[9];
-    m[10] = sm[10];
-    m[11] = sm[11];
-    m[12] = sm[12];
-    m[13] = sm[13];
-    m[14] = sm[14];
-    m[15] = sm[15];
-    return *this;
-}
 
 extern __declspec(selectany) CollisionObject &(CollisionObject::*const g_emit_CollisionObject_assign)(
     const CollisionObject &) = &CollisionObject::operator=;

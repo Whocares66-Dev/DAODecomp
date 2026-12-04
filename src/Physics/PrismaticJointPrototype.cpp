@@ -9,18 +9,6 @@ namespace Physics
 NxVec3 __cdecl ToNxVec3(const float *v);
 }
 
-// The executable folds this override into JointPrototype::GetMemoryFootprint.
-void Physics::PrismaticJointPrototype::GetMemoryFootprint(int *size, int *other)
-{
-    *size = sizeof(*this);
-    *other = 0;
-}
-
-// FUNCTION: 0x005AF380
-Physics::PrismaticJointPrototype::PrismaticJointPrototype() : JointPrototype()
-{
-}
-
 inline Physics::PrismaticJointPrototype::PrismaticJointPrototype(const ECBase::ECString &name) : JointPrototype(name)
 {
 }

@@ -22,12 +22,6 @@ typedef char StdOffset0_samplerCount[offsetof(StdLayoutClass0, samplerCount) == 
 typedef char StdOffset0_streamCount[offsetof(StdLayoutClass0, streamCount) == 0x71AC ? 1 : -1];
 } // namespace
 
-// From src/Rendering/0x0086B360_D3DDriver_D3DStateCache_D3DStateCache.cpp
-// FUNCTION: 0x0086B360
-inline __declspec(noinline) D3DDriver::D3DStateCache::~D3DStateCache()
-{
-}
-
 // FUNCTION: 0x0086E580
 void D3DDriver::D3DStateStamps::Reset()
 {

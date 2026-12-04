@@ -29,90 +29,9 @@ static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templat
 }
 } // namespace Gff4
 
-// From src/Resources/0x0056AE80_Gff4_FlatFile_SetRootTemplate.cpp
-// FUNCTION: 0x0056AE80
-unsigned int Gff4::FlatFile::SetRootTemplate(void *tmpl)
-{
-    // the aligned copy is the call's temporary, destroyed after Reset
-    return Reset(MakeAlignedStruct(*(Template *)tmpl));
-}
-
-// From src/Resources/0x0056B160_Gff4_FlatFile_AppendArray.cpp
-// FUNCTION: 0x0056B160
-unsigned int Gff4::FlatFile::AppendArray(unsigned int count, const void *data)
-{
-    if (count == 0)
-    {
-        return 0xffffffff;
-    }
-    unsigned int r = AppendData(4, 4, data, true, count);
-    refs.insert(RefMap::value_type(r, 0x80000008));
-    return r;
-}
-
-// From src/Resources/0x0056B1C0_Gff4_FlatFile_AddBlob16.cpp
-// FUNCTION: 0x0056B1C0
-int Gff4::FlatFile::AddBlob16(unsigned int count, void *src)
-{
-    if (count == 0)
-    {
-        return -1;
-    }
-    int r = AppendData(0x10, 0x10, src, true, count);
-    refs.insert(RefMap::value_type(r, 0x8000000c));
-    return r;
-}
-
-// From src/Resources/0x0056B220_Gff4_FlatFile_AddString.cpp
-// FUNCTION: 0x0056B220
-inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
-{
-    wchar_t *s = *(wchar_t **)name;
-    if (s == 0 || *s == L'\0')
-    {
-        return -1;
-    }
-    ECBase::ECString key(s);
-    unsigned int result;
-    if (strings.Contains(key))
-    {
-        unsigned int *v = &strings.GetOrDefault(key);
-        return *v;
-    }
-    short *data = *(short **)name;
-    unsigned int r = AppendData(2, 2, data, true, wcslen((wchar_t *)data) + 1);
-    unsigned int value = r;
-    refs.insert(RefMap::value_type(r, 0xE));
-    strings.Insert(key, value);
-    result = r;
-    return result;
-}
-
 int dao_emit_FlatFile_AddString(Gff4::FlatFile *f, void *name)
 {
     return f->AddString(name);
-}
-
-// From src/Resources/0x0056CE50_Gff4_FlatFile_FlatFile.cpp
-// FUNCTION: 0x0056CE50
-Gff4::FlatFile::~FlatFile()
-{
-}
-
-// From src/Resources/0x0056F010_Gff4_FlatFile_AddSortedTemplate.cpp
-// FUNCTION: 0x0056F010
-int Gff4::FlatFile::AddSortedTemplate(const Template *def)
-{
-    return AddUniqueTemplate(templates, MakeSortedStruct(*def));
-}
-
-// From src/Resources/0x0056F0D0_Gff4_FlatFile_AddAlignedTemplate.cpp
-// FUNCTION: 0x0056F0D0
-int Gff4::FlatFile::AddAlignedTemplate(const Template *def)
-{
-    // the aligned copy is the call's temporary: its address is the returned
-    // pointer, and it dies after the add
-    return AddSortedTemplate(&(const Template &)MakeAlignedStruct(*def));
 }
 
 // From src/Resources/0x00580260_Gff4_FlatFile_AppendByteArray.cpp

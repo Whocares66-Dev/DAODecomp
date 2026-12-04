@@ -6,8 +6,14 @@
 #ifndef WIN32
 #define WIN32
 #endif
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
 #include <NxPhysics.h>
 #include <NxController.h>
+#pragma pop_macro("max")
+#pragma pop_macro("min")
 #include <new>
 #include "Physics/BoxShapePrototype.h"
 #include "Physics/RigidBodyPrototype.h"
@@ -148,23 +154,6 @@ void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
 } // namespace Physics
 
 template __declspec(noinline) void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
-
-// FUNCTION: 0x005AFE40
-void __stdcall Physics::CopyJointLimitSoftDesc(float *dest, float *src)
-{
-    dest[0] = src[0];
-    dest[1] = src[1];
-    dest[2] = src[2];
-    dest[3] = src[3];
-}
-
-// FUNCTION: 0x005AFE70
-void __stdcall Physics::CopyJointSpringDesc(float *dest, float *src)
-{
-    dest[0] = src[0];
-    dest[1] = src[1];
-    dest[2] = src[2];
-}
 
 // FUNCTION: 0x008187E0
 GeodesicSphere *Physics::GetGeodesicSphere()

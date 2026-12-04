@@ -1,12 +1,9 @@
 #pragma once
 #include "Renderer/ISubmissionOperation.h"
 
-#define __forceinline __declspec(noinline)
 #include "ECBase/ECString.h"
-#undef __forceinline
 #include "Renderer/FrameBufferStage.h"
 #include "Renderer/FrameBufferEffects.h"
-#pragma inline_depth(1)
 
 namespace Renderer
 {

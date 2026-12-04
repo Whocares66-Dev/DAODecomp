@@ -1,25 +1,190 @@
+// The original translation unit of the object 0x00844FB0..0x008477B0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include <math.h>
+#include "dao_vc8_intrin.h"
+#include "Math/Float4.h"
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include <windows.h>
+#include "TexManager.h"
+#include "TexManager/DDS.h"
+#include "TexManager/DDSResourceHelper.h"
+#include "TexManager/FillTGADataOp.h"
 #include "TexManager/PendingLoads.h"
-#include "TexManager/TextureManager.h"
+#include "TexManager/TexturePool.h"
+#include "ChunkPool.h"
+#include "TexManager/TextureLoadTask.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics/GraphicsCapabilitiesDriver.h"
 #include "Graphics/Texture.h"
+#include "Graphics/TextureCubeMap.h"
+#include "Graphics/TextureVolume.h"
+#include <d3d9.h>
+#include <string.h>
+#include <ddraw.h>
+#include "Graphics/GraphicsDriver.h"
+#include "Graphics/LockedRect.h"
+
+template <> void std::vector<void *>::push_back(void *const &);
+
+template __declspec(noinline) void std::vector<TexManager::TextureLoadTask *>::resize(unsigned int);
+
+extern unsigned int g_streamingThreadId;
+
+namespace TexManager
+{
+extern unsigned int *g_threadLoadingSlots[2];
+
+extern ECBase::ECString g_threadLoadingNames[2];
+
+extern bool g_asyncLoadingEnabled;
+
+extern bool g_texturePoolEnabled;
+
+// VC8 passes the manager in ecx and this one-word handle reference on the
+// stack.
+struct TextureReference
+{
+    TextureManager::TexturePtr *handle;
+};
+
+void __fastcall ColorizeMipLevels(TextureManager *manager, TextureReference texture);
+
+Graphics::TextureVolume *CreateVolumeTextureFallback(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
+                                                     const DDSFormat *, int);
+
+Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader *, const void *,
+                                                             Graphics::GraphicsDriver *, const DDSFormat *, int);
+
+void *CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
+                                           const DDSFormat *, int);
+
+} // namespace TexManager
+
+extern ECBase::ECString g_gpuMemoryOverTextureName;
+
+extern ECBase::ECString g_imageExtensionDds;
+
+extern ECBase::ECString g_imageExtensionTga;
+
+extern ECBase::ECString g_imageExtensionPng;
+
+extern ECBase::ECString g_imageExtensionJpg;
+
+// Built at startup (0x00AD3AA0; atexit destructor 0x00AD8BB0), right before TexManager::g_texturePoolEnabled.
+#pragma bss_seg(push, ".bss$tm0")
+
+static Multithreading::SynchSafePointer<Graphics::Texture> s_defaultTextureHandle(0);
+
+#pragma bss_seg(pop)
+
+extern const int DAT_00B2B4C0;
+
+namespace TexManager
+{
+struct TGAHdr
+{
+    int prefix[3];
+    unsigned short width;
+    unsigned short height;
+    unsigned char bpp;
+    unsigned char desc;
+};
+
+struct TGAFmt
+{
+    int srcBpp;
+    int dstBpp;
+    int format;
+};
+
+} // namespace TexManager
+
+namespace
+{
+using TexManager::TGAFmt;
+
+using TexManager::TGAHdr;
+
+__forceinline unsigned MaxU(unsigned a, unsigned b)
+{
+    return a > b ? a : b;
+}
+
+} // namespace
+
+// 0x00844F90 and 0x00844FA0 (folded getters), out of line but visible to the callers below.
+__declspec(noinline) inline int TexManager::TextureManager::GetMipSkip()
+{
+    return mipSkip;
+}
+
+__declspec(noinline) inline TexManager::TexturePool *TexManager::TextureManager::GetTexturePool()
+{
+    return texturePool;
+}
+
+__declspec(noinline) inline Graphics::TextureInternal *Graphics::Texture::GetNativeTexture()
+{
+    return reinterpret_cast<Graphics::TextureInternal *>(nativeTexture);
+}
+
+__declspec(noinline) inline unsigned int Graphics::TextureInternal::GetLevels()
+{
+    return levels;
+}
+
+static __forceinline Graphics::TextureInternal *GetInternal(Multithreading::SynchSafePointer<Graphics::Texture> *t)
+{
+    return t->Get()->GetNativeTexture();
+}
+
+static __forceinline void Product(int a, int b, int &out, int &height)
+{
+    out = (int)((__int64)a * b);
+    height = a;
+}
+
+struct DimensionsResult
+{
+    int w, h;
+};
+
+static __forceinline DimensionsResult Dimensions(Multithreading::SynchSafePointer<Graphics::Texture> *texture)
+{
+    DimensionsResult r;
+    r.w = GetInternal(texture)->GetWidth();
+    r.h = GetInternal(texture)->GetHeight();
+    if (r.w == -1)
+    {
+        r.w = GetInternal(texture)->GetEdgeLength();
+        r.h = r.w;
+    }
+    return r;
+}
+
+#include "TexManager/TextureManager.h"
 #include "Graphics/Texture2D.h"
 #include "Graphics.h"
 #include "Multithreading/ScopedLock.h"
 #include "Resource.h"
 #include "Renderer/ScaleformRenderer.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include "TexManager/TexturePool.h"
-#include "TexManager/DDSResourceHelper.h"
 #include "ECFileAccess/FileAccess.h"
 
 namespace TexManager
 {
 struct DDSFileHeader;
+
 void *MakeTexture(const DDSFileHeader *header, const void *data, Graphics::GraphicsDriver *driver, int flags);
+
 Graphics::Texture2D *CreateTextureFromTGA(void *header, Graphics::GraphicsDriver *driver);
+
 } // namespace TexManager
 
 typedef TexManager::TextureManager::TexturePtr SSP;
+
 typedef TexManager::TextureManager::TextureMap TextureMap;
 
 template <> __declspec(noinline) void TextureMap::Map::_Mybase::const_iterator::_Inc()
@@ -63,23 +228,60 @@ static __forceinline void BeginTextureMap(const TextureMap &textures, TextureMap
 }
 
 ECBase::ECString g_defaultMissingTextureName(L"default_missing");
+
 extern ECBase::ECString g_emptyString;
+
 ECBase::ECString g_ddsExtension(L"dds");
+
 extern int g_textureQuality;
+
 extern unsigned char g_textureManagerCreated;
+
 extern Eclipse::IGraphicsInternal *g_graphics;
+
 extern const unsigned int DAT_00AF0444;
+
 extern const unsigned int DAT_00AF0458;
+
 extern const unsigned int DAT_00AF046C;
 
-// From src/Rendering/0x00844F10_TexManager_TextureManager_DestroyInstance.cpp
-// FUNCTION: 0x00844F10
-void TexManager::TextureManager::DestroyInstance()
+#include "ResourceHandle.h"
+#pragma intrinsic(_ReadBarrier)
+#pragma intrinsic(_ReadWriteBarrier)
+#include "Multithreading/SynchSafePointer.h"
+#include "Resources.h"
+#include "CClientExoApp.h"
+
+namespace TexManager
 {
-    if (s_instance != 0)
+extern bool g_asyncLoadingEnabled;
+
+extern unsigned int *g_threadLoadingSlots[2];
+
+extern ECBase::ECString g_threadLoadingNames[2];
+
+} // namespace TexManager
+
+extern const unsigned int DAT_00AF0468;
+
+extern ECBase::ECString g_defaultMissingTextureName;
+
+extern ECBase::ECString g_imageExtensionDds;
+
+extern ECBase::ECString g_imageExtensionTga;
+
+extern ECBase::ECString g_imageExtensionPng;
+
+extern ECBase::ECString g_imageExtensionJpg;
+
+// FUNCTION: 0x00844FB0
+void TexManager::TextureManager::SetNextTextureSize(int width, int height)
+{
+    D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
+    Graphics::GraphicsDriver *drv = mgr->GetCurrentDriver();
+    if (drv != 0)
     {
-        delete s_instance;
-        s_instance = 0;
+        drv->SetTextureLoadSize(width, height);
     }
 }
 
@@ -121,6 +323,103 @@ void TexManager::TextureManager::Shutdown()
     submitResource = 0;
 }
 
+// FUNCTION: 0x008450A0
+int TexManager::TextureManager::GetImageFormat(const ECBase::ECString *wpath)
+{
+    const ECBase::ECString *s = wpath;
+    int result = 4;
+    if ((int)s->size() > 4)
+    {
+        ECBase::ECString ext = s->CheckedSubstring(s->size() - 4, 0xffffffff);
+        if (ext.operator==(g_imageExtensionDds))
+        {
+            result = 0;
+        }
+        else if (ext.operator==(g_imageExtensionTga))
+        {
+            result = 1;
+        }
+        else if (ext.operator==(g_imageExtensionPng))
+        {
+            result = 2;
+        }
+        else if (ext.operator==(g_imageExtensionJpg))
+        {
+            result = 3;
+        }
+    }
+    return result;
+}
+
+static __forceinline Math::Vector4f *AsVec4(Math::Float4 *p)
+{
+    return reinterpret_cast<Math::Vector4f *>(p);
+}
+
+// FUNCTION: 0x00845190
+void __fastcall TexManager::ColorizeMipLevels(TextureManager *, TextureReference reference)
+{
+    Graphics::Texture2D *tex;
+    DimensionsResult dims = Dimensions(reference.handle);
+    int w = dims.w, h = dims.h;
+    int levels = (int)GetInternal(reference.handle)->GetLevels();
+    Math::Float4 c[2];
+    c[0].x = 0.0f;
+    int count, mipH;
+    Product(h, w, count, mipH);
+    c[0].y = 255.0f;
+    c[0].z = 0.0f;
+    c[0].w = 255.0f;
+    c[1].x = 255.0f;
+    c[1].y = 0.0f;
+    c[1].z = 0.0f;
+    c[1].w = 255.0f;
+    Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    tex = dev->CreateTexture2D(w, h, levels, 0, 3, 1);
+    reference.handle->Get()->ReleaseNative();
+    if (levels == 0)
+    {
+        levels = 1;
+    }
+    for (int i = 0; i < levels; ++i)
+    {
+        Graphics::LockedRect lr;
+        RECT r;
+        r.bottom = mipH;
+        r.top = 0;
+        r.left = 0;
+        r.right = w;
+        tex->LockLevel(i, &r, &lr, 0);
+        unsigned int *bits = (unsigned int *)lr.bits;
+        float t;
+        if (i == 0)
+        {
+            t = 0.0f;
+        }
+        else
+        {
+            t = (float)i / (levels - 1);
+            t = sqrtf(t);
+            t = sqrtf(t);
+        }
+        Math::Float4 a;
+        Math::Float4 b;
+        Math::Float4 sum;
+        reinterpret_cast<Math::VectorUA4f *>(Math::Vector4f::Scaled_cdecl(AsVec4(&b), t, AsVec4(&c[1])))
+            ->Add(&sum, Math::Vector4f::Scaled_cdecl(AsVec4(&a), 1.0f - t, AsVec4(&c[0])));
+        unsigned int color = dev->PackColor(&sum.x);
+        for (int k = 0; k < count; ++k)
+        {
+            bits[k] = color;
+        }
+        tex->UnlockLevel(i);
+        w = (w + 1) >> 1;
+        mipH = (mipH + 1) >> 1;
+        count = w * mipH;
+    }
+    reference.handle->Get()->SetNativeTexture(tex);
+}
+
 // FUNCTION: 0x008453F0
 const ECBase::ECString &TexManager::TextureManager::FindNameByTexture(const TexturePtr &texture)
 {
@@ -145,6 +444,17 @@ const ECBase::ECString &TexManager::TextureManager::FindNameByTexture(const Text
         }
     }
     return g_emptyString;
+}
+
+// From src/Rendering/0x008455E0_TexManager_DDSResourceHelper_FreeResource.cpp
+// FUNCTION: 0x008455E0
+void TexManager::DDSResourceHelper::FreeResource(void *holder, unsigned a, unsigned b)
+{
+    if (holder != 0)
+    {
+        static_cast<TexManager::TextureManager::TexturePtr *>(holder)->Release();
+        ::operator delete(holder);
+    }
 }
 
 // FUNCTION: 0x00845600
@@ -279,6 +589,26 @@ void TexManager::TextureManager::PruneTextureCache()
     }
 }
 
+TexManager::TextureManager *TexManager::TextureManager::s_instance;
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void TexManager::TextureManager::NoOp()
+{
+}
+
+// From
+// src/Rendering/0x00845BE0_TexManager_TextureManager_GetResourceTexture.cpp
+// FUNCTION: 0x00845BE0
+TexManager::TextureManager::TexturePtr TexManager::TextureManager::GetResourceTexture(Resources *resource)
+{
+    void *d = resource->Data();
+    if (d == 0)
+    {
+        return TexturePtr(0);
+    }
+    return *static_cast<TexturePtr *>(resource->Data());
+}
+
 // FUNCTION: 0x00845C30
 TexManager::TextureManager::~TextureManager()
 {
@@ -307,6 +637,135 @@ void TexManager::TextureManager::AddCreatedTexture(const ECBase::ECString &name,
         entry = texture;
         entries[name].MakeWeak();
     }
+}
+
+// FUNCTION: 0x00845D80
+Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::Load(const ECBase::ECString &name,
+                                                                                     int flags,
+                                                                                     unsigned char allowAsync)
+{
+    if (flags == 0)
+    {
+        if (!g_graphics->f_c8)
+        {
+            flags = 1;
+        }
+        if (!g_asyncLoadingEnabled)
+        {
+            flags = 1;
+        }
+    }
+
+    ECBase::ECString lowerName = name.ToLowerAscii();
+    int dot = lowerName.find(L'.', 0);
+    if (dot != -1)
+    {
+        lowerName = lowerName.CheckedSubstring(0, dot);
+    }
+
+    Multithreading::ScopedLock lock(&mutexB0, true);
+    Multithreading::SynchSafePointer<Graphics::Texture> cached = FindCachedTexture(lowerName);
+    if (cached.target != 0)
+    {
+        return cached;
+    }
+
+    unsigned int threadId = ::GetCurrentThreadId();
+    if (!lowerName.empty())
+    {
+        for (int i = 0; i < 2; ++i)
+        {
+            unsigned int ownerId = *g_threadLoadingSlots[i];
+            if (ownerId != threadId && g_threadLoadingNames[i].EqualsNoCase(lowerName))
+            {
+                do
+                {
+                    lock.Unlock();
+                    Multithreading::Yield();
+                    lock.Lock(-1);
+                } while (g_threadLoadingNames[i].EqualsNoCase(lowerName));
+                Multithreading::SynchSafePointer<Graphics::Texture> found = FindCachedTexture(lowerName);
+                return found;
+            }
+        }
+    }
+
+    SetThreadLoadingName(threadId, lowerName);
+    lock.Unlock();
+
+    Multithreading::SynchSafePointer<Graphics::Texture> result(0);
+    if (name.empty())
+    {
+        result = new Graphics::Texture();
+        result.Get()->SetNativeTexture(submitResource);
+        result.Get()->ownsNative = false;
+    }
+    else
+    {
+        Resources res;
+        ECBase::ECString resName(name);
+        if (resName.find(L'.', 0) == (unsigned int)-1)
+        {
+            static ECBase::ECString s_extensions[4] = {g_imageExtensionDds, g_imageExtensionTga, g_imageExtensionPng,
+                                                       g_imageExtensionJpg};
+            for (unsigned int i = 0; i < 4; ++i)
+            {
+                resName = name + s_extensions[i];
+                res = Resources::FindNoWait(resName, DAT_00AF0468);
+                if (res.resource != 0)
+                {
+                    break;
+                }
+            }
+        }
+        else
+        {
+            res = Resources::FindNoWait(resName, DAT_00AF0468);
+        }
+
+        if (res.resource != 0)
+        {
+            bool canAsync = false;
+            if (allowAsync != 0)
+            {
+                bool isGraphicsThread = (::GetCurrentThreadId() == g_graphicsThreadId);
+                bool loadingScreen = g_graphics->GetByte_0x16C();
+                bool inMenu =
+                    g_clientExoApp != 0 && (g_clientExoApp->GetGameMode() == 0 || g_clientExoApp->GetGameMode() == 1);
+                if (field_0xa8 != 0 && g_asyncLoadingEnabled && isGraphicsThread && (loadingScreen || inMenu) &&
+                    !res.SourceIsRim())
+                {
+                    canAsync = true;
+                }
+            }
+            if (canAsync)
+            {
+                result = pendingLoads->QueueLoad(&resName, flags, res);
+            }
+            else
+            {
+                Resources::WaitLoaded(&res);
+                result = LoadTextureResource(resName, &res, 0, flags);
+            }
+        }
+        else
+        {
+            if (lowerName != &g_defaultMissingTextureName)
+            {
+                result = Load(g_defaultMissingTextureName, flags, 0);
+            }
+        }
+    }
+
+    lock.Lock(-1);
+    if (result.target != 0)
+    {
+        AddNamedTexture(lowerName, result);
+    }
+    SetThreadLoadingName(threadId, L"");
+    lock.Unlock();
+
+    return result;
 }
 
 // FUNCTION: 0x00846460
@@ -435,6 +894,68 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
     return result;
 }
 
+// FUNCTION: 0x00846B90
+TexManager::TextureManager::TexturePtr TexManager::TextureManager::LoadTextureResource(const ECBase::ECString &name,
+                                                                                       Resources *resource,
+                                                                                       TexturePtr *existing, int flag)
+{
+    TexturePtr result(0);
+    ECBase::ECString path;
+    if (flag75 == 1)
+    {
+        if (existing)
+        {
+            AssignDefaultTexture(*existing);
+            return *existing;
+        }
+    }
+    else if (existing)
+    {
+        existing->Get()->SetOverrideTexture(0);
+    }
+    path = name;
+    int fmt = GetImageFormat(&path);
+    if ((unsigned char)resource->LockSource())
+    {
+        void *data = resource->Data();
+        if (data)
+        {
+            switch (fmt)
+            {
+            case 0:
+            case 4:
+                result = (GetResourceTexture(resource));
+                if (existing && existing->target && result.target)
+                {
+                    if (existing->Get()->GetNativeTexture() != result.Get()->GetNativeTexture())
+                    {
+                        existing->Get()->ReleaseNative();
+                        existing->Get()->SetNativeTexture(result.Get()->GetNativeTexture());
+                        result.Get()->SetNativeTexture(0);
+                        result = (*existing);
+                    }
+                }
+                break;
+            case 1:
+                result = (LoadTGA(data, existing, flag));
+                break;
+            case 2:
+            case 3:
+                result = (LoadWithD3DX(data, resource->Size(), existing, flag));
+                break;
+            }
+            resource->Size();
+        }
+        resource->UnlockSource();
+    }
+    if (flag74 == 1 && result.target)
+    {
+        TextureReference ref = {&result};
+        TexManager::ColorizeMipLevels(this, ref);
+    }
+    return result;
+}
+
 // FUNCTION: 0x00846E50
 void TexManager::TextureManager::ReloadTextures(bool all)
 {
@@ -558,21 +1079,53 @@ SSP TexManager::TextureManager::CreateRenderTarget(const ECBase::ECString *name,
     return texture;
 }
 
-TexManager::TextureManager *TexManager::TextureManager::s_instance;
-
-// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
-void TexManager::TextureManager::NoOp()
+// FUNCTION: 0x008474F0
+int TexManager::GetTextureWidth(const ECBase::ECString &name)
 {
+    TextureManager *manager = TextureManager::Get();
+    TextureManager::TexturePtr texture = manager->FindCachedTexture(name);
+    if (!texture.target)
+        return -1;
+    Graphics::TextureInternal *native = texture.Get()->GetNativeTexture();
+    if (native)
+        return native->GetWidth();
+    return -1;
 }
-// From
-// src/Rendering/0x00845BE0_TexManager_TextureManager_GetResourceTexture.cpp
-// FUNCTION: 0x00845BE0
-TexManager::TextureManager::TexturePtr TexManager::TextureManager::GetResourceTexture(Resources *resource)
+
+// FUNCTION: 0x008475B0
+int TexManager::GetTextureHeight(const ECBase::ECString &name)
 {
-    void *d = resource->Data();
-    if (d == 0)
+    TextureManager *manager = TextureManager::Get();
+    TextureManager::TexturePtr texture = manager->FindCachedTexture(name);
+    if (!texture.target)
+        return -1;
+    Graphics::TextureInternal *native = texture.Get()->GetNativeTexture();
+    if (native)
+        return native->GetHeight();
+    return -1;
+}
+
+// From src/Rendering/0x00847670_TexManager_DDSResourceHelper_LoadResource.cpp
+// FUNCTION: 0x00847670
+bool __stdcall TexManager::DDSResourceHelper::LoadResource(void *ddsBytes, unsigned size, void **outObject,
+                                                           unsigned *outObjectSize)
+{
+    unsigned char bl = g_graphics->f_c8;
+    TexManager::TextureManager::TexturePtr *h = new TexManager::TextureManager::TexturePtr(0);
+    *h = TexManager::TextureManager::Get()->MakeTextureHandle(this, (unsigned int)ddsBytes, 0, bl == 0);
+    if (h->target != 0)
     {
-        return TexturePtr(0);
+        *outObject = h;
+        *outObjectSize = 8;
+        return true;
     }
-    return *static_cast<TexturePtr *>(resource->Data());
+    delete h;
+    return false;
+}
+
+// FUNCTION: 0x00847770
+void TexManager::PreloadTexture(TextureManager::TexturePtr *resource, const void *data, unsigned size)
+{
+    if (resource && data && resource->target)
+        TextureManager::Get()->MakeTextureHandle(data, size, resource, false);
 }

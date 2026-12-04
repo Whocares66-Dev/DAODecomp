@@ -17,51 +17,9 @@ namespace ECMemory
 {
 }
 
-namespace Multithreading
-{
-template <> struct SynchSafePointer<int> : public ResourceHandle
-{
-    SynchSafePointer(void *object);
-    void Release();
-    ~SynchSafePointer()
-    {
-        Release();
-    }
-};
-} // namespace Multithreading
-
+#include "Multithreading/SynchSafePointer.h"
 #include "Eclipse/IGraphicsInternal.h"
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-// From src/Rendering/0x008455E0_TexManager_DDSResourceHelper_FreeResource.cpp
-// FUNCTION: 0x008455E0
-void TexManager::DDSResourceHelper::FreeResource(void *holder, unsigned a, unsigned b)
-{
-    if (holder != 0)
-    {
-        reinterpret_cast<Multithreading::SynchSafePointer<int> *>(holder)->Release();
-        ::operator delete(holder);
-    }
-}
-
-// From src/Rendering/0x00847670_TexManager_DDSResourceHelper_LoadResource.cpp
-// FUNCTION: 0x00847670
-bool __stdcall TexManager::DDSResourceHelper::LoadResource(void *ddsBytes, unsigned size, void **outObject,
-                                                           unsigned *outObjectSize)
-{
-    unsigned char bl = g_graphics->f_c8;
-    Multithreading::SynchSafePointer<int> *h = new Multithreading::SynchSafePointer<int>(0);
-    *reinterpret_cast<TexManager::TextureManager::TexturePtr *>(h) =
-        TexManager::TextureManager::Get()->MakeTextureHandle(this, (unsigned int)ddsBytes, 0, bl == 0);
-    if (h->target != 0)
-    {
-        *outObject = h;
-        *outObjectSize = 8;
-        return true;
-    }
-    delete h;
-    return false;
-}
 
 TexManager::DDSResourceHelper *CreateDDSResourceHelper()
 {

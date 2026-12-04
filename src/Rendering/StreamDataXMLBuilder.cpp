@@ -21,6 +21,7 @@ typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParam
 
 namespace GraphicsStructures
 {
+int __cdecl ParseFloatList(const wchar_t *text, float *out, int stride);
 int __cdecl ParseVertexElement(const wchar_t *text, int declType, unsigned char *out);
 int __cdecl ParseIndexList(const wchar_t *text, int indexType, void *out);
 } // namespace GraphicsStructures
@@ -997,12 +998,6 @@ void GraphicsStructures::StreamDataXMLBuilder::SetIndexCount(int value)
     indexCount = value;
 }
 
-// FUNCTION: 0x0086A210
-int GraphicsStructures::StreamDataXMLBuilder::GetUsage()
-{
-    return usage;
-}
-
 // folded in the exe with Stub::GetDword_0x3C (0x004F6A90)
 int GraphicsStructures::StreamDataXMLBuilder::GetDataSize()
 {
@@ -1031,12 +1026,6 @@ void GraphicsStructures::StreamDataXMLBuilder::SetElementCount(int value)
 int GraphicsStructures::StreamDataXMLBuilder::GetPrimitiveType()
 {
     return primitiveType;
-}
-
-// folded in the exe with Stub::GetDword_0x5C (0x00874E40)
-int GraphicsStructures::StreamDataXMLBuilder::GetVertexCount()
-{
-    return vertexCount;
 }
 
 // folded in the exe with Stub::GetDword_0x20 (0x009601A0)

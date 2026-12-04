@@ -94,41 +94,6 @@ unsigned int Multithreading::SynchSafePointerListBase::AcquireStrong()
     return result;
 }
 
-// From src/Core/0x00538C90_Multithreading_SynchSafePointerListBase_Remove.cpp
-// FUNCTION: 0x00538C90
-void Multithreading::SynchSafePointerListBase::Remove(unsigned int id, bool flag)
-{
-    ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    Multithreading::SynchSafePointer<void> **begin;
-    Multithreading::SynchSafePointer<void> **end;
-    holders.GetRange(&begin, &end);
-    for (Multithreading::SynchSafePointer<void> **p = begin; p < end; ++p)
-    {
-        if ((unsigned int)*p == id)
-        {
-            holders.RemoveAt((unsigned int)(p - begin));
-            break;
-        }
-    }
-    if (strongCount != 0)
-    {
-        if (!flag)
-        {
-            --strongCount;
-        }
-        if (strongCount == 0)
-        {
-            lock.Unlock();
-            SynchSafeDeleteQueue::Get()->Add(this);
-        }
-        else
-        {
-            lock.Unlock();
-        }
-    }
-}
-
 // FUNCTION: 0x004D7C20
 int Multithreading::SynchSafePointerListBase::GetListByteSize()
 {

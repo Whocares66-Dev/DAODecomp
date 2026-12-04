@@ -1,6 +1,5 @@
 #pragma once
 #include "Renderer/ISubmissionOperation.h"
-#pragma auto_inline(off)
 #include <xmmintrin.h>
 #include "Renderer/SQObjectVector.h"
 

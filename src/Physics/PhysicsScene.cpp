@@ -405,6 +405,44 @@ Physics::IPhysicsController *Physics::PhysicsScene::CreateController(SCtrlDesc *
     return result;
 }
 
+// FUNCTION: 0x00821F10
+bool Physics::RaycastReportClosest::onHit(const NxRaycastHit &hit)
+{
+    if (!(hit.distance < maxDistance))
+        return true;
+    if (!(hit.distance < closestDistance))
+        return true;
+    if ((hit.shape->getGroupsMask().bits0 & includeMask) && !(hit.shape->getGroupsMask().bits0 & excludeMask) &&
+        hit.shape->userData)
+    {
+        closestDistance = hit.distance;
+        NxActor *actor = &hit.shape->getActor();
+        hitOwner = GetActorOwner(actor);
+        if (hitOwner)
+        {
+            result->physicsActor = (int)hitOwner;
+            ISimulatable *v = hitOwner->GetOwnerSimulatable();
+            Math::CollisionOutputParameter *rec = result;
+            rec->writtenFields |= 8;
+            rec->ownerSimulatable = v;
+        }
+        SetHitPoint(result, FromNxVec3(hit.worldImpact));
+        SetHitNormal(result, FromNxVec3(hit.worldNormal));
+        Math::CollisionOutputParameter *rec;
+        unsigned cv = hit.shape->getGroupsMask().bits0;
+        rec = result;
+        rec->writtenFields |= 4;
+        rec->collisionMask = cv;
+        unsigned id = GetActorObjectId(actor);
+        rec = result;
+        rec->writtenFields |= 16;
+        rec->objectId = id;
+        result->roomId = GetActorRoomId(actor);
+        result->soundMaterial = GetActorSoundMaterial(actor);
+    }
+    return true;
+}
+
 // FUNCTION: 0x00822070
 Physics::RaycastReportAll::RaycastReportAll(void *hits, float distance, unsigned include, unsigned exclude,
                                             const NxRay *segmentRay, bool edgeAngle)

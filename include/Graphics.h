@@ -41,7 +41,8 @@ class Renderable
     virtual void vf08();
     virtual Vec3 *GetPosition(Vec3 *out);
 };
-bool __cdecl CompareRenderablesByZDescending(void *a, void *b);
+class IRenderable;
+bool __cdecl CompareRenderablesByZDescending(IRenderable *a, IRenderable *b);
 extern bool g_fogOverrideEnabled;
 void SetFogOverride(const void *fog_or_null);
 void SetForceSimplePixelShader(bool enable);

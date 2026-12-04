@@ -81,23 +81,6 @@ __forceinline void D6JointPrototype::InitializeDrives(D6JointPrototype *__restri
     static_cast<volatile float &>(p->drivePosition.z) = 0.0f;
 }
 
-// From src/Physics/0x005AF1F0_Physics_JointPrototype_JointPrototype.cpp
-// FUNCTION: 0x005AF1F0
-JointPrototype::~JointPrototype()
-{
-}
-
-// The compiler's scalar deleting destructor, emitted with the vftable in this
-// file.
-// FUNCTION: 0x005AF250 Physics::JointPrototype::`scalar deleting destructor'
-
-// FUNCTION: 0x005AF290
-void JointPrototype::GetMemoryFootprint(int *size, int *second)
-{
-    *size = sizeof(*this);
-    *second = 0;
-}
-
 // FUNCTION: 0x00830D00
 unsigned int D6JointPrototype::GetFlags()
 {
