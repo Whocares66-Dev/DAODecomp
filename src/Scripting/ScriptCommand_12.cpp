@@ -89,7 +89,7 @@ int ScriptCommand::GETLOCALSTRING(int, int)
         {
             if (go->AsObject() == 0)
                 goto done;
-            CCObject *object = reinterpret_cast<CCObject *>(go->AsObject());
+            CCObject *object = go->AsObject();
             sb = &object->scriptVariables;
         }
         if (sb != 0)

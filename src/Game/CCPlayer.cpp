@@ -47,7 +47,7 @@ CCCreature *CCPlayer::GetControlledCreature()
     {
         if (obj->AsObject() != 0)
         {
-            return reinterpret_cast<CCCreature *>(obj->AsObject());
+            return static_cast<CCCreature *>(obj->AsObject());
         }
     }
     return 0;
@@ -237,7 +237,7 @@ void CCPlayer::RaiseEntryEvents(void *creature)
             int a = module->CGameObject_data.Get();
             int pid = playerId;
             AIMaster *am = g_clientExoApp->aiMaster;
-            am->AddEventDeltaTime(0, 0, pid, a, 10, (int)ev);
+            am->AddEventDeltaTime(0, 0, pid, a, 10, ev);
         }
         CCObject *obj = (CCObject *)creature;
         if (obj->ForScript_IsDead() == 1)
@@ -247,7 +247,7 @@ void CCPlayer::RaiseEntryEvents(void *creature)
                 CScriptEvent *ev2 = new CScriptEvent();
                 ev2->type = 4;
                 CCCreature *c = GetControlledCreature();
-                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, -1, c->CGameObject_data.Get(), 10, (int)ev2);
+                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, -1, c->CGameObject_data.Get(), 10, ev2);
             }
         }
     }
@@ -414,7 +414,7 @@ int CCPlayer::CreateHeroFromChargen(void *saveGame, bool appearanceOnly)
             CScriptEvent *ev = new CScriptEvent();
             ev->type = 0x35;
             ev->creator = obj->CGameObject_data.Get();
-            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, this->playerId, mod->CGameObject_data.Get(), 10, (int)ev);
+            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, this->playerId, mod->CGameObject_data.Get(), 10, ev);
         }
     }
     return result;

@@ -29,7 +29,7 @@ Messages::ClassInfo *Messages::MessageReceiver::GetClassInfo()
 // FUNCTION: 0x004E98F0
 Messages::MessageReceiver::~MessageReceiver()
 {
-    MessageRegistry::Get()->RemovePostedForReceiver(reinterpret_cast<int>(this));
+    MessageRegistry::Get()->RemovePostedForReceiver(this);
 }
 
 // From

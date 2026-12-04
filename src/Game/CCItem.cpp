@@ -1895,11 +1895,11 @@ CCItem *CCItem::CreateFromTemplate(void *resref, void *tagStruct)
             CCModule *module = g_clientExoApp->GetModule();
             SmartData::Attribute<unsigned int> *base = &obj->CGameObject_data;
             attr = base->Get();
-            CCObject *p = reinterpret_cast<CCObject *>(obj->AsObject());
+            CCObject *p = obj->AsObject();
             module->RemoveNamedSlot(&p->tagText, attr);
             obj->SetTag(tagStruct);
             attr = base->Get();
-            p = reinterpret_cast<CCObject *>(obj->AsObject());
+            p = obj->AsObject();
             module->SetNamedSlot(&p->tagText, attr);
         }
         return obj;
@@ -1958,8 +1958,7 @@ void CCItem::QueueOnHitEvents(unsigned int param_1, unsigned int param_2)
     BuildOnHitEvents(&local, (unsigned int *)param_1, param_2);
     for (unsigned int i = 0; i < local.InlineSize(); ++i)
     {
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10,
-                                                    (int)local[i]);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, local[i]);
     }
     reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&local)->Clear(false);
     ECBase::ECDynArray<unsigned int> *arr = runeSlots.GetValueAddress();

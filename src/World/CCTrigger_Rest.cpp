@@ -237,7 +237,7 @@ void CCTrigger::SetLocation(CCArea *area, void *position, int flag)
                 CScriptEvent *ev = new CScriptEvent();
                 ev->type = 3;
                 g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)this->CGameObject_data.Get(),
-                                                            (int)this->CGameObject_data.Get(), 10, (int)ev);
+                                                            (int)this->CGameObject_data.Get(), 10, ev);
             }
         }
         this->spawnHandled = 1;

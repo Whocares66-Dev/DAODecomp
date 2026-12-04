@@ -23,7 +23,7 @@ CCObject *AIMaster::LevelList::NextObject()
         CGameObject *obj = app->GetGameObjectById(id);
         if (obj && obj->AsObject())
         {
-            return reinterpret_cast<CCObject *>(obj->AsObject());
+            return obj->AsObject();
         }
     }
     return 0;

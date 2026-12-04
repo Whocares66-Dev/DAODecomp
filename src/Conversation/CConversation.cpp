@@ -2141,7 +2141,7 @@ void Conversation::BindObjectForSceneByObjectId(unsigned int objectId)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
     if (obj != 0)
     {
-        CCObject *r = (CCObject *)obj->AsObject();
+        CCObject *r = obj->AsObject();
         if (r != 0)
         {
             BindObjectForScene(r);
@@ -2277,10 +2277,10 @@ void Conversation::ReleaseObjectFromSceneByObjectId(int objectId)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
     if (obj != 0)
     {
-        int r = obj->AsObject();
+        CCObject *r = obj->AsObject();
         if (r != 0)
         {
-            ReleaseObjectFromScene((CCObject *)r);
+            ReleaseObjectFromScene(r);
             return;
         }
     }

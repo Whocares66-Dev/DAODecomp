@@ -43,7 +43,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual ~CCObject();                              // 0x0069A140
     // CGameObject's slots CCObject overrides (CCTrigger's tables, 0x00B1FEF4)
     virtual void SetId(int id);      // slot 1, 0x00694CD0
-    virtual int AsObject();          // slot 6: every CCObject table has the folded Stub::ReturnThis 0x0079AF30
+    virtual CCObject *AsObject();    // slot 6: every CCObject table has the folded Stub::ReturnThis 0x0079AF30
     virtual void *AsEffectsHolder(); // slot 15: the folded Stub::GetThisPlus_0x70_OrNull 0x00639D40 (its
                                      // SEffectsHolder)
     virtual unsigned char LoadPlacementFromStruct(void *gff4Struct,

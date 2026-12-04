@@ -152,12 +152,12 @@ void MessageRegistry::DeliverPosted()
 }
 
 // FUNCTION: 0x004D8970
-void MessageRegistry::RemovePostedForReceiver(int receiver)
+void MessageRegistry::RemovePostedForReceiver(Messages::MessageReceiver *receiver)
 {
     std::deque<Messages::PostedMessage>::iterator it = posted.begin();
     while (it != posted.end())
     {
-        if ((int)it->receiver == receiver)
+        if (it->receiver == receiver)
             it = posted.erase(it);
         else
             ++it;

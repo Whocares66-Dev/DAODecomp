@@ -58,7 +58,7 @@ bool CAmbientDialogManager::Arm(AmbientDialogEntry *entry, int speakerId, int li
     CGameObject *object = g_clientExoApp->GetGameObjectById(speakerId);
     if (!object)
         return true;
-    CCObject *speaker = reinterpret_cast<CCObject *>(object->AsObject());
+    CCObject *speaker = object->AsObject();
     if (!speaker || speaker->GetArea() != controlled->GetArea())
         return true;
 

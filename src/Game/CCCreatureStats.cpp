@@ -646,7 +646,7 @@ void CCCreatureStats::QueueAbilityAcquiredEvent(int ability, int a2, int a3)
         ((SetItemObjectForAbilityCall)&Abilities::SetItemObjectForAbility)((Abilities *)creature, ev, ability, a3, 1);
         ev->SetInteger(0, a2);
         ev->SetInteger(1, ability);
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)obj, (int)obj, 10, (int)ev);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)obj, (int)obj, 10, ev);
     }
 }
 

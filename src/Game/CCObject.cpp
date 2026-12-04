@@ -2189,7 +2189,7 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
                                 tmp->creator = CGameObject_data.Get();
                                 if (obj->AsObject() != 0)
                                 {
-                                    CCObject *o = (CCObject *)obj->AsObject();
+                                    CCObject *o = obj->AsObject();
                                     o->redirectedEvent = ev;
                                     o->RunEventScript(tmp);
                                     o->redirectedEvent = 0;
@@ -2242,7 +2242,7 @@ void CCObject::RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void *ot
             ev->SetInteger(0, (int)otherObject);
             ev->SetObject(0, obj);
             if (!runNow)
-                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, b, obj, 10, (int)ev);
+                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, b, obj, 10, ev);
             else
                 EventHandler(10, b, ev, 0, 0);
         }
@@ -3819,9 +3819,9 @@ void CCPlaceable::RemoveFromArea()
 }
 
 // FUNCTION: 0x0079AF30
-int CCObject::AsObject()
+CCObject *CCObject::AsObject()
 {
-    return reinterpret_cast<int>(this);
+    return this;
 }
 
 // FUNCTION: 0x00639D40

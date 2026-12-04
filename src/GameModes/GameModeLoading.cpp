@@ -2022,7 +2022,7 @@ void GameModeLoading::AreaLoadSteps()
             e->creator = c->CGameObject_data.Get();
             CCArea *owner = c->GetArea();
             g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, g_clientExoApp->player->playerId,
-                                                        owner->CGameObject_data.Get(), 10, reinterpret_cast<int>(e));
+                                                        owner->CGameObject_data.Get(), 10, e);
             g_clientExoApp->aiMaster->Update(0);
         }
         s->SetAreaStep(AreaLoadUpdateObjects);
@@ -2078,7 +2078,7 @@ void GameModeLoading::AreaLoadSteps()
             int ownerId = owner->CGameObject_data.Get();
             CCPlayer *player = g_clientExoApp->player;
             int playerId = player->playerId;
-            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, playerId, ownerId, 10, reinterpret_cast<int>(e));
+            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, playerId, ownerId, 10, e);
             g_clientExoApp->aiMaster->Update(0);
         }
         g_clientExoApp->GetModule()->levelLoaded = true;

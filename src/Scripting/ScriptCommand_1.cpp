@@ -63,6 +63,11 @@ extern "C" unsigned long __stdcall GetTickCount();
 namespace ScriptType = Scripting::ScriptType;
 namespace VMError = Scripting::VMError;
 
+template <class T> static __forceinline ScriptVariableTable *GetVariables(T *object, ScriptVariableTable T::*member)
+{
+    return &(object->*member);
+}
+
 namespace
 {
 // Handler IDs from the CVirtualMachineCommands dispatch table.
@@ -1494,11 +1499,11 @@ int ScriptCommand::GETTIME(int, int)
 // FUNCTION: 0x00653C90
 int ScriptCommand::ASSIGNFUNCTION(int, int)
 {
-    int iStack_8 = 0;
+    CVirtualMachineScript *iStack_8 = 0;
     int iStack_4;
     if (g_pVirtualMachine->StackPopObject(&iStack_4) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopCommand((CVirtualMachineScript **)&iStack_8) == 0)
+    if (g_pVirtualMachine->StackPopCommand(&iStack_8) == 0)
         return VMError::StackUnderflow;
     if (g_clientExoApp->GetGameObjectById(iStack_4) != 0)
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, selfId, iStack_4, 1, iStack_8);
@@ -1510,10 +1515,10 @@ int ScriptCommand::ASSIGNFUNCTION(int, int)
 int ScriptCommand::DELAYFUNCTION(int, int)
 {
     float f;
-    int cmd = 0;
+    CVirtualMachineScript *cmd = 0;
     if (g_pVirtualMachine->StackPopFloat(&f) == 0)
         return VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopCommand((CVirtualMachineScript **)&cmd) == 0)
+    if (g_pVirtualMachine->StackPopCommand(&cmd) == 0)
         return VMError::StackUnderflow;
     if (g_clientExoApp->GetGameObjectById(selfId) != 0)
     {
@@ -1944,12 +1949,12 @@ int ScriptCommand::GETORIENTATION(int, int)
     {
         if (o->AsObject() != 0)
         {
-            o = (CGameObject *)o->AsObject();
-            if (o != 0)
+            CCObject *co = o->AsObject();
+            if (co != 0)
             {
-                if (o->AsObject() != 0)
+                if (co->AsObject() != 0)
                 {
-                    v.v = static_cast<CCObject *>(o)->orientation.v;
+                    v.v = co->orientation.v;
                 }
             }
         }
@@ -1977,12 +1982,12 @@ int ScriptCommand::SETPOSITION(int, int)
     CCObject *obj = (CCObject *)g_clientExoApp->GetGameObjectById(*(int *)&objF);
     if (obj == 0)
         return 0;
-    if ((CCObject *)obj->AsObject() == 0)
+    if (obj->AsObject() == 0)
         return 0;
-    CCObject *o = (CCObject *)obj->AsObject();
+    CCObject *o = obj->AsObject();
     if (o == 0)
         return 0;
-    if ((CCObject *)o->AsObject() == 0)
+    if (o->AsObject() == 0)
         return 0;
     if (flag == 0 || o->objectType != 6)
     {
@@ -2049,7 +2054,7 @@ int ScriptCommand::CHECKLINEOFSIGHTPOSITION(int, int)
     {
         if (obj->AsObject() != 0)
         {
-            CCObject *o = (CCObject *)obj->AsObject();
+            CCObject *o = obj->AsObject();
             CCArea *area = o->Area();
             if (area != 0)
             {
@@ -2113,8 +2118,7 @@ int ScriptCommand::GETLOCALFLOAT(int, int)
         {
             if (obj->AsObject() != 0)
             {
-                int base = obj->AsObject();
-                backend = (ScriptVariableTable *)(base + 0x2e0);
+                backend = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
             }
         }
     }
@@ -2164,8 +2168,7 @@ int ScriptCommand::GETLOCALOBJECT(int, int)
         {
             if (obj->AsObject() != 0)
             {
-                int base = obj->AsObject();
-                backend = (ScriptVariableTable *)(base + 0x2e0);
+                backend = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
             }
         }
     }
@@ -2217,8 +2220,7 @@ int ScriptCommand::GETLOCALCOMMAND(int, int)
         {
             if (go->AsObject() != 0)
             {
-                char *p = (char *)go->AsObject();
-                sb = (ScriptVariableTable *)(p + 0x2e0);
+                sb = GetVariables(go->AsObject(), &CCObject::scriptVariables);
             }
         }
         if (sb != 0)

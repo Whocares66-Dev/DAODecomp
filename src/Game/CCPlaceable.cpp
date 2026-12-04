@@ -1107,7 +1107,7 @@ void CCPlaceable::RaisePlaceableCollisionEvent(unsigned int creatureId)
                 ev->creator = CGameObject_data.Get();
                 ev->SetObject(0, creatureId);
                 g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(),
-                                                            (int)CGameObject_data.Get(), 10, (int)ev);
+                                                            (int)CGameObject_data.Get(), 10, ev);
             }
         }
     }
@@ -1589,7 +1589,7 @@ void CCPlaceable::RaiseTrapTriggeredEvent(unsigned int objectId, void *position)
         ev->SetObject(0, objectId);
         ev->SetVector(0, (Math::Vector4f *)position);
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(), (int)CGameObject_data.Get(), 10,
-                                                    (int)ev);
+                                                    ev);
     }
 }
 
@@ -1888,7 +1888,7 @@ void CCPlaceable::SetLocation(CCArea *area, void *position, int flag)
             CScriptEvent *a6 = new CScriptEvent();
             a6->type = ScriptConst::EVENT_TYPE_SPAWN;
             g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(), (int)CGameObject_data.Get(),
-                                                        10, (int)a6);
+                                                        10, a6);
         }
         spawnHandled = 1;
         unsigned int uVar6 = CGameObject_data.Get();

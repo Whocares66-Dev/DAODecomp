@@ -807,7 +807,7 @@ void GameModePartyPicker::ApplyPartyChanges()
                 id = entry->creature;
                 event->SetObject(0, id);
                 event->type = 0x43;
-                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, reinterpret_cast<int>(event));
+                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, event);
                 break;
             }
             }
@@ -817,14 +817,13 @@ void GameModePartyPicker::ApplyPartyChanges()
     for (unsigned slot = 0; slot < 4; ++slot)
     {
         if (events[slot])
-            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10,
-                                                        reinterpret_cast<int>(events[slot]));
+            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, events[slot]);
     }
 
     CScriptEvent *event = new CScriptEvent;
     event->creator = moduleId;
     event->type = 0x47;
-    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, reinterpret_cast<int>(event));
+    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, event);
 }
 
 // FUNCTION: 0x00767060

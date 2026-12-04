@@ -687,7 +687,7 @@ void CSCommandHandler::SendCommandComplete(Command *command, CCObject *object)
         }
         else
         {
-            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, attr->Get(), attr->Get(), 10, (int)command);
+            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, attr->Get(), attr->Get(), 10, command);
         }
     }
 }

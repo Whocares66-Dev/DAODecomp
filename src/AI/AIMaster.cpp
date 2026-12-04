@@ -158,7 +158,7 @@ void AIMaster::DeleteEventData(int type, void *data)
 }
 
 // FUNCTION: 0x0064A630
-int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, int param_5, int param_6)
+int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, int param_5, void *param_6)
 {
     CAIEvent *node = new CAIEvent();
     node->dueDay = param_1;
@@ -166,7 +166,7 @@ int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, in
     node->callerId = param_3;
     node->targetId = param_4;
     node->kind = param_5;
-    node->data = (void *)param_6;
+    node->data = param_6;
     int found = 0;
     void *it = eventQueue.GetFrontNode();
     while (it != 0 && !found)
@@ -191,7 +191,7 @@ int AIMaster::AddEventNow(int param_1, int param_2, int param_3, int param_4, in
 }
 
 // FUNCTION: 0x0064A740
-int AIMaster::AddEventLater(int day, int time, int param_3, int param_4, int param_5, int param_6)
+int AIMaster::AddEventLater(int day, int time, int param_3, int param_4, int param_5, void *param_6)
 {
     int inserted;
     CAIEvent *node = new CAIEvent();
@@ -201,7 +201,7 @@ int AIMaster::AddEventLater(int day, int time, int param_3, int param_4, int par
     node->callerId = param_3;
     node->targetId = param_4;
     node->kind = param_5;
-    node->data = (void *)param_6;
+    node->data = param_6;
     void *back = eventQueue.GetBackNode();
     if (back != 0)
     {
@@ -421,7 +421,7 @@ void AIMaster::ClearEvents()
 
 // From src/AI/0x0064ACE0_AIMaster_AddEventDeltaTime.cpp
 // FUNCTION: 0x0064ACE0
-int AIMaster::AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, int a6)
+int AIMaster::AddEventDeltaTime(int days, int ms, int a3, int a4, int a5, void *a6)
 {
     int outMs;
     int outDay;

@@ -178,6 +178,11 @@ __forceinline ScriptVariableTable *TableAt(int base, int offset)
     return (ScriptVariableTable *)(base + offset);
 }
 
+template <class T> static __forceinline ScriptVariableTable *GetVariables(T *object, ScriptVariableTable T::*member)
+{
+    return &(object->*member);
+}
+
 static __forceinline ResRef CopyResRef(const void *p)
 {
     return *reinterpret_cast<const ResRef *>(p);
@@ -725,7 +730,7 @@ int ScriptCommand::SETORIENTATION(int, int)
     {
         if (o->AsObject() != 0)
         {
-            CCObject *p = reinterpret_cast<CCObject *>(o->AsObject());
+            CCObject *p = o->AsObject();
             if (p != 0)
             {
                 if (p->AsObject() != 0)
@@ -757,7 +762,7 @@ int ScriptCommand::GETPOSITION(int, int)
     {
         if (obj->AsObject() != 0)
         {
-            CCObject *object = reinterpret_cast<CCObject *>(obj->AsObject());
+            CCObject *object = obj->AsObject();
             if (object != 0)
             {
                 if (object->AsObject() != 0)
@@ -796,15 +801,15 @@ int ScriptCommand::SETFACINGPOSITION(int, int)
         return 0;
     if (obj->AsObject() == 0)
         return 0;
-    obj = reinterpret_cast<CGameObject *>(obj->AsObject());
-    if (obj == 0)
+    CCObject *co = obj->AsObject();
+    if (co == 0)
         return 0;
-    if (obj->AsObject() == 0)
+    if (co->AsObject() == 0)
         return 0;
-    *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&pos, *(__m128 *)&reinterpret_cast<CCObject *>(obj)->position);
+    *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&pos, *(__m128 *)&co->position);
     n = Vector3::Normalized(reinterpret_cast<Vector3 *>(&tmp), reinterpret_cast<const Vector3 *>(&diff));
     *(__m128 *)&diff = *(__m128 *)n;
-    SetFacing(reinterpret_cast<CCObject *>(obj), reinterpret_cast<Vector3 *>(&diff));
+    SetFacing(co, reinterpret_cast<Vector3 *>(&diff));
     return 0;
 }
 
@@ -833,8 +838,8 @@ int ScriptCommand::SETFACINGOBJECT(int, int argc)
     CGameObject *b = g_clientExoApp->GetGameObjectById(id2);
     if (a != 0 && a->AsObject() != 0 && b != 0 && b->AsObject() != 0)
     {
-        CCObject *self = (CCObject *)a->AsObject();
-        CCObject *other = (CCObject *)b->AsObject();
+        CCObject *self = a->AsObject();
+        CCObject *other = b->AsObject();
         if (self != 0 && self->AsObject() != 0 && other != 0 && other->AsObject() != 0)
         {
             __m128 d = _mm_sub_ps(_mm_load_ps(&other->position.x), _mm_load_ps(&self->position.x));
@@ -965,8 +970,7 @@ int ScriptCommand::GETLOCALINT(int, int)
         {
             if (obj->AsObject() != 0)
             {
-                int base = obj->AsObject();
-                backend = (ScriptVariableTable *)(base + 0x2e0);
+                backend = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
             }
         }
     }
@@ -1018,8 +1022,7 @@ int ScriptCommand::SETLOCALINT(int, int)
         }
         else if (go->AsObject() != 0)
         {
-            char *p = (char *)go->AsObject();
-            b = (ScriptVariableTable *)(p + 0x2e0);
+            b = GetVariables(go->AsObject(), &CCObject::scriptVariables);
         }
         if (b != 0)
         {
@@ -1066,7 +1069,7 @@ int ScriptCommand::SETLOCALSTRING(int, int)
         {
             if (obj->AsObject() == 0)
                 return 0;
-            backend = TableAt(obj->AsObject(), 0x2e0);
+            backend = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
         }
         if (backend != 0)
         {
@@ -1100,7 +1103,7 @@ int ScriptCommand::GETLOCALPLAYER(int, int)
         else if (obj->objectType == 3)
             backend = TableAt(obj->AsModule(), 0x394);
         else if (obj->AsObject())
-            backend = TableAt(obj->AsObject(), 0x2e0);
+            backend = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
     }
     unsigned int result = 0xffffffff;
     if (backend != 0)
@@ -1144,8 +1147,7 @@ int ScriptCommand::GETLOCALEVENT(int, int)
         {
             if (obj->AsObject() != 0)
             {
-                unsigned int p = (unsigned int)obj->AsObject();
-                sb = (ScriptVariableTable *)(p + 0x2e0);
+                sb = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
             }
         }
         if (sb != 0)
@@ -1196,8 +1198,7 @@ int ScriptCommand::SETLOCALEVENT(int, int)
             }
             else
             {
-                int base = obj->AsObject();
-                backend = (ScriptVariableTable *)(base + 0x2e0);
+                backend = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
             }
         }
         if (backend != 0)
@@ -1246,8 +1247,7 @@ int ScriptCommand::GETLOCALEFFECT(int, int)
         {
             if (obj->AsObject() != 0)
             {
-                unsigned int p = (unsigned int)obj->AsObject();
-                sb = (ScriptVariableTable *)(p + 0x2e0);
+                sb = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
             }
         }
         if (sb != 0)
@@ -1298,8 +1298,7 @@ int ScriptCommand::SETLOCALEFFECT(int, int)
             }
             else
             {
-                int base = obj->AsObject();
-                backend = (ScriptVariableTable *)(base + 0x2e0);
+                backend = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
             }
         }
         if (backend != 0)
@@ -1352,8 +1351,7 @@ int ScriptCommand::GETLOCALRESOURCE(int, int)
     }
     else
     {
-        int base = obj->AsObject();
-        sb = (ScriptVariableTable *)(base + 0x2e0);
+        sb = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
     }
     if (sb)
     {
@@ -1399,8 +1397,7 @@ int ScriptCommand::SETLOCALRESOURCE(int, int)
             backend = 0;
             if (obj->AsObject() != 0)
             {
-                int r = (int)obj->AsObject();
-                backend = (ScriptVariableTable *)(r + 0x2e0);
+                backend = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
             }
         }
         if (backend != 0)
@@ -1458,7 +1455,7 @@ int ScriptCommand::SIGNALEVENT(int, int argc)
         {
             if (flag == 0)
             {
-                ai->AddEventDeltaTime(0, 0, this->selfId, id, 10, (int)st);
+                ai->AddEventDeltaTime(0, 0, this->selfId, id, 10, st);
                 return 0;
             }
             ai->DeliverNow(this->selfId, id, 10, st);
@@ -1509,7 +1506,7 @@ int ScriptCommand::DELAYEVENT(int, int argc)
         int days = wt->SecondsToDays(seconds);
         wt = g_clientExoApp->worldTimer;
         int ms = wt->SecondsToDayMilliseconds(seconds);
-        ai->AddEventDeltaTime(days, ms, this->selfId, objId, 10, (int)obj);
+        ai->AddEventDeltaTime(days, ms, this->selfId, objId, 10, obj);
         obj = 0;
     }
     return 0;
@@ -1558,7 +1555,7 @@ int ScriptCommand::GETCURRENTEVENT(int, int)
     {
         if (obj->AsObject() != 0)
         {
-            CCObject *p = (CCObject *)obj->AsObject();
+            CCObject *p = obj->AsObject();
             if (p != 0)
                 target = (int)p->currentScriptEvent;
         }
@@ -1699,9 +1696,9 @@ int ScriptCommand::HANDLEEVENT(int, int)
 
     if (obj != (CGameObject *)zero)
     {
-        if (obj->AsObject() != zero)
+        if (obj->AsObject() != (CCObject *)zero)
         {
-            CCObject *o = (CCObject *)obj->AsObject();
+            CCObject *o = obj->AsObject();
             if (script.size() == zero)
                 script = o->eventScriptName;
             o->DeliverEventScript(ev, &script);
@@ -1748,7 +1745,7 @@ int ScriptCommand::HANDLEEVENT_STRING(int, int)
     {
         if (o->AsObject() != 0)
         {
-            CCObject *obj = (CCObject *)o->AsObject();
+            CCObject *obj = o->AsObject();
             if (s.size() == 0)
                 s = obj->eventScriptName;
             obj->DeliverEventScript(ev, &s);
@@ -1814,7 +1811,7 @@ int ScriptCommand::SETEVENTSCRIPT(int, int)
     {
         if (obj->AsObject() != 0)
         {
-            CCObject *p = (CCObject *)obj->AsObject();
+            CCObject *p = obj->AsObject();
             p->eventScriptName = script;
             p->eventScriptSet = 1;
         }
@@ -1853,7 +1850,7 @@ int ScriptCommand::ENABLEEVENT(int, int)
     {
         if (obj->AsObject() != 0)
         {
-            CCObject *r = (CCObject *)obj->AsObject();
+            CCObject *r = obj->AsObject();
             r->SetEventEnabled(event, enable);
             return 0;
         }
@@ -1894,7 +1891,7 @@ int ScriptCommand::REGISTEREVENTLISTENER(int, int)
         return 0;
     if (obj->AsObject() != 0)
     {
-        CCObject *o = reinterpret_cast<CCObject *>(obj->AsObject());
+        CCObject *o = obj->AsObject();
         o->RegisterEventListener(listener, eventType);
         return 0;
     }
@@ -1930,7 +1927,7 @@ int ScriptCommand::UNREGISTEREVENTLISTENER(int, int)
     {
         if (obj->AsObject() != 0)
         {
-            CCObject *o = (CCObject *)obj->AsObject();
+            CCObject *o = obj->AsObject();
             o->UnregisterEventListener(b, c);
             return 0;
         }
@@ -2094,7 +2091,7 @@ int ScriptCommand::GETRESREF(int, int)
     {
         if (obj->AsObject() != 0)
         {
-            result = *reinterpret_cast<ECBase::ECString *>(obj->AsObject() + 0x1cc);
+            result = obj->AsObject()->wsA;
         }
         else
         {
@@ -2129,7 +2126,7 @@ int ScriptCommand::GETTAG(int, int)
         const ECBase::ECString *p;
         if (obj->AsObject() != 0)
         {
-            p = &((CCObject *)obj->AsObject())->tagText;
+            p = &obj->AsObject()->tagText;
         }
         else if (obj->objectType == 4)
         {
@@ -3796,7 +3793,7 @@ int ScriptCommand::SETINDIVIDUALIMPACTAOEEVENT(int, int argc)
     if (ai != 0)
     {
         int t = this->selfId;
-        ai->AddEventDeltaTime(0, rand() % 0x96 + delay, t, t, 0x1d, (int)d);
+        ai->AddEventDeltaTime(0, rand() % 0x96 + delay, t, t, 0x1d, d);
     }
     return 0;
 }
@@ -5315,7 +5312,7 @@ int ScriptCommand::GETCURRENTEFFECT(int, int)
         goto done;
     if (o->AsObject() != 0)
     {
-        CCObject *p = (CCObject *)o->AsObject();
+        CCObject *p = o->AsObject();
         if (p == 0)
             goto done;
         ev = p->currentScriptEvent;
@@ -5363,7 +5360,7 @@ int ScriptCommand::SETISCURRENTEFFECTVALID(int, int)
     CScriptEvent *ev;
     if (obj->AsObject() != 0)
     {
-        CCObject *r = (CCObject *)obj->AsObject();
+        CCObject *r = obj->AsObject();
         if (r == 0)
             return 0;
         ev = r->currentScriptEvent;
@@ -6956,7 +6953,7 @@ int ScriptCommand::GETVISUALEFFECTLOCATION(int, int)
             CGameObject *o = g_clientExoApp->GetGameObjectById(id);
             if (o == 0)
                 goto push;
-            CCObject *d = (CCObject *)o->AsObject();
+            CCObject *d = o->AsObject();
             if (d == 0)
                 goto push;
             pos = *(__m128 *)&d->position;
@@ -8187,14 +8184,14 @@ int ScriptCommand::CHECKLINEOFSIGHTOBJECT(int commandId, int argumentCount)
     CGameObject *a, *b;
     a = g_clientExoApp->GetGameObjectById(idA);
     b = g_clientExoApp->GetGameObjectById(idB);
-    if (a != 0 && ((CCObject *)a->AsObject()) != 0 && b != 0 && ((CCObject *)b->AsObject()) != 0)
+    if (a != 0 && a->AsObject() != 0 && b != 0 && b->AsObject() != 0)
     {
-        CCArea *area = ((CCObject *)a->AsObject())->Area();
-        *(__m128 *)&vA = *(__m128 *)&((CCObject *)a->AsObject())->position;
-        if (area != 0 && area->CGameObject_data.Get() != ((CCObject *)b->AsObject())->areaId)
+        CCArea *area = a->AsObject()->Area();
+        *(__m128 *)&vA = *(__m128 *)&a->AsObject()->position;
+        if (area != 0 && area->CGameObject_data.Get() != b->AsObject()->areaId)
             return g_pVirtualMachine->StackPushInteger(0) != 0 ? 0 : Scripting::VMError::StackOverflow;
         {
-            *(__m128 *)&vB = *(__m128 *)&((CCObject *)b->AsObject())->position;
+            *(__m128 *)&vB = *(__m128 *)&b->AsObject()->position;
             if (area != 0)
             {
                 vA.z = vA.z + g_lineOfSightEyeHeight;
@@ -8227,7 +8224,7 @@ int ScriptCommand::TOSTRING(int, int)
             const wchar_t *p;
             if (o->AsObject())
             {
-                CCObject *info = (CCObject *)o->AsObject();
+                CCObject *info = o->AsObject();
                 p = info->tagText.c_str();
             }
             else
@@ -8337,11 +8334,11 @@ int ScriptCommand::SETTAG(int, int)
         if (obj->AsObject() != 0)
         {
             int attr = obj->CGameObject_data.Get();
-            CCObject *slot = (CCObject *)obj->AsObject();
+            CCObject *slot = obj->AsObject();
             module->RemoveNamedSlot(&slot->tagText, attr);
-            ((CCObject *)obj->AsObject())->SetTag(&tag);
+            obj->AsObject()->SetTag(&tag);
             attr = obj->CGameObject_data.Get();
-            slot = (CCObject *)obj->AsObject();
+            slot = obj->AsObject();
             module->SetNamedSlot(&slot->tagText, attr);
         }
     }
@@ -10182,8 +10179,7 @@ int ScriptCommand::SETLOCALCOMMAND(int, int)
             table = 0;
             if (obj->AsObject() != 0)
             {
-                int sub = obj->AsObject();
-                table = (ScriptVariableTable *)(sub + 0x2e0);
+                table = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
             }
         }
         if (table)
@@ -12012,7 +12008,7 @@ int ScriptCommand::GETEFFECTSBYCREATOR(int, int argumentCount)
     }
     else
     {
-        CCObject *owner = reinterpret_cast<CCObject *>(object->AsObject());
+        CCObject *owner = object->AsObject();
         if (owner)
         {
             unsigned areaId = owner->areaId;

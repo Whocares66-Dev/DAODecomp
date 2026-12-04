@@ -468,7 +468,7 @@ bool CutscenePlayer::BindObjectIdToActor(int actorId, int objectId, bool putBack
         CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
         if (obj != 0)
         {
-            CCObject *object = reinterpret_cast<CCObject *>(obj->AsObject());
+            CCObject *object = obj->AsObject();
             if (object != 0)
             {
                 return BindObjectToActor(actorId, object, putBack);

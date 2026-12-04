@@ -1296,7 +1296,7 @@ void Journal::UpdateCodexEntry(ECBase::ECString *resref, unsigned int flag, cons
                             LocString *name = entry->name.GetValueAddress();
                             ev->SetInteger(1, (int)name->stringId);
                             ev->SetInteger(2, (int)description->stringId);
-                            ai->AddEventDeltaTime(0, 0, (int)attr, (int)attr, 10, (int)ev);
+                            ai->AddEventDeltaTime(0, 0, (int)attr, (int)attr, 10, ev);
                         }
                     }
                 }
@@ -1552,7 +1552,7 @@ void Journal::CompletePlot(const ECBase::ECString &resref, bool fireEvent)
         event->type = 0x62;
         event->creator = id;
         event->SetString(0, entry->title.GetValueAddress()->GetText());
-        ai->AddEventDeltaTime(0, 0, id, id, 10, reinterpret_cast<int>(event));
+        ai->AddEventDeltaTime(0, 0, id, id, 10, event);
     }
 }
 

@@ -126,7 +126,7 @@ bool GameModeDead::HandleMessage_DeathResurrectPartyMessage(const ::DeathResurre
         ev->creator = moduleId;
         ev->SetObject(0, creature->CGameObject_data.Get());
         ev->type = 0x3d;
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, (int)ev);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, ev);
     }
     return true;
 }

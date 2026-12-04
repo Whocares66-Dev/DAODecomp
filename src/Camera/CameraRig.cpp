@@ -385,7 +385,7 @@ CCObject *CameraRig::FindObject(unsigned int objectId)
     {
         if (obj->AsObject() != 0)
         {
-            return reinterpret_cast<CCObject *>(obj->AsObject());
+            return obj->AsObject();
         }
     }
     return 0;

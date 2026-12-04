@@ -3,6 +3,7 @@
 
 class CCAreaOfEffectObject;
 class CCCreature;
+class CCObject;
 class CCSoundObject;
 class CCSoundObjectPannable;
 class CCTrigger;
@@ -28,7 +29,7 @@ class CGameObject
                                                           // (CCCreature returns itself)
     virtual int AsItem();                                 /* slot 5: the object as a CCItem, or 0 (CCItem's table
                                                              has Stub::ReturnThis 0x0079AF30 here) */
-    virtual int AsObject();                               /* slot 6: the object as a CCObject, or 0 (every CCObject
+    virtual CCObject *AsObject();                         /* slot 6: the object as a CCObject, or 0 (every CCObject
                                                              table has Stub::ReturnThis 0x0079AF30 here) */
     virtual int AsModule();                               /* slot 7: the object as a CCModule, or 0 (CCModule's
                                                              table has Stub::ReturnThis 0x0079AF30 here) */

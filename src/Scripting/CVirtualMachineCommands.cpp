@@ -366,7 +366,7 @@ void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status,
     }
     else if (obj->AsObject() != 0)
     {
-        *fourth = reinterpret_cast<CCObject *>(obj->AsObject())->tagText;
+        *fourth = obj->AsObject()->tagText;
         *status = 2;
         if (obj->GetCreature())
         {
@@ -1497,7 +1497,7 @@ static __forceinline void DescribeName(ECString *out, CGameObject *object)
 {
     if (object->AsObject())
     {
-        *out = reinterpret_cast<CCObject *>(object->AsObject())->tagText;
+        *out = object->AsObject()->tagText;
     }
     else if (object->objectType == 4)
     {

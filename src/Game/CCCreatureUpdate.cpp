@@ -151,7 +151,7 @@ void CCCreature::Update()
             event->creator = objectId.Get();
             event->type = 0x51;
             event->SetFloat(0, heartbeatTimer);
-            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, objectId.Get(), objectId.Get(), 10, (int)event);
+            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, objectId.Get(), objectId.Get(), 10, event);
             heartbeatTimer = 0.0;
         }
     }

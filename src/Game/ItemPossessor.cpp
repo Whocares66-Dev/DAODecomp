@@ -75,7 +75,7 @@ void ItemPossessor::RaiseInventoryAddedEvent(void *item)
     if ((g_inventoryFlags & 0x400) == 0)
     {
         ev->SetInteger(0, 0);
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, id, id, 10, (int)ev);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, id, id, 10, ev);
         return;
     }
     ev->SetInteger(0, 1);
@@ -104,7 +104,7 @@ void ItemPossessor::RaiseInventoryRemovedEvent(void *item)
     if ((g_inventoryFlags & 0x400) == 0)
     {
         ev->SetInteger(0, 0);
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, id, id, 10, (int)ev);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, id, id, 10, ev);
         return;
     }
     ev->SetInteger(0, 1);

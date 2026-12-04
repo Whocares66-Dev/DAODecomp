@@ -751,9 +751,8 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
     for (unsigned int i = start; i < reinterpret_cast<const std::vector<int> *>(list)->size(); ++i)
     {
         if (objects->GetGameObject((*list)[i], reinterpret_cast<int *>(&scan.object)) == DAT_00B59409 &&
-            scan.object->AsObject() &&
-            (unsigned char)reinterpret_cast<CCObject *>(scan.object->AsObject())->IsActive() &&
-            !reinterpret_cast<CCObject *>(scan.object->AsObject())->ForScript_IsDead())
+            scan.object->AsObject() && (unsigned char)scan.object->AsObject()->IsActive() &&
+            !scan.object->AsObject()->ForScript_IsDead())
         {
             if (scan.object->typeId == 6)
             {
@@ -826,7 +825,7 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
                                                     reinterpret_cast<void *>(abilityId), 0);
                 }
             }
-            if (reinterpret_cast<CCObject *>(scan.object->AsObject())->position.x - maxX > radius)
+            if (scan.object->AsObject()->position.x - maxX > radius)
                 return;
         }
     }

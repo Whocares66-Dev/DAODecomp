@@ -19,6 +19,11 @@
 namespace ScriptType = Scripting::ScriptType;
 namespace VMError = Scripting::VMError;
 
+template <class T> static __forceinline ScriptVariableTable *GetVariables(T *object, ScriptVariableTable T::*member)
+{
+    return &(object->*member);
+}
+
 template <class T> static __forceinline ScriptVariableTable *GetVariables(int object, ScriptVariableTable T::*member)
 {
     return &(reinterpret_cast<T *>(object)->*member);

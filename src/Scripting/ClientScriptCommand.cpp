@@ -1505,7 +1505,7 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
         }
         else if (obj->AsObject() != 0)
         {
-            CCObject *p = reinterpret_cast<CCObject *>(obj->AsObject());
+            CCObject *p = obj->AsObject();
             backend = &p->scriptVariables;
         }
     }
@@ -1590,7 +1590,7 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
         }
         else if (obj->AsObject() != 0)
         {
-            CCObject *target = reinterpret_cast<CCObject *>(obj->AsObject());
+            CCObject *target = obj->AsObject();
             backend = &target->scriptVariables;
         }
     }
@@ -1847,12 +1847,11 @@ int ClientScriptCommand::GETPOSITION(int commandId, int argumentCount)
     {
         if (obj->AsObject() != 0)
         {
-            obj = (CGameObject *)obj->AsObject();
-            if (obj != 0)
+            CCObject *o = obj->AsObject();
+            if (o != 0)
             {
-                if (obj->AsObject() != 0)
+                if (o->AsObject() != 0)
                 {
-                    CCObject *o = (CCObject *)obj;
                     if (commandId != kGetPosition)
                     {
                         if (commandId == kGetOrientation)
@@ -1897,7 +1896,7 @@ int ClientScriptCommand::SETORIENTATION(int commandId, int argumentCount)
     {
         if (o->AsObject() != 0)
         {
-            CCObject *p = (CCObject *)o->AsObject();
+            CCObject *p = o->AsObject();
             if (p != 0)
             {
                 if (p->AsObject() != 0)
@@ -1960,7 +1959,7 @@ int ClientScriptCommand::GETRESREF(int, int)
     {
         if (obj->AsObject() != 0)
         {
-            result = *reinterpret_cast<ECBase::ECString *>(obj->AsObject() + 0x1cc);
+            result = obj->AsObject()->wsA;
         }
         else
         {
@@ -2713,14 +2712,14 @@ int ClientScriptCommand::SETOBJECTTAG(int commandId, int argumentCount)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objId);
     if (tag.size() > 0 && obj != 0 && module != 0)
     {
-        if ((CCObject *)obj->AsObject() != 0)
+        if (obj->AsObject() != 0)
         {
             int value = obj->CGameObject_data.Get();
-            CCObject *o = (CCObject *)obj->AsObject();
+            CCObject *o = obj->AsObject();
             module->RemoveNamedSlot(&o->tagText, value);
-            ((CCObject *)obj->AsObject())->SetTag(&tag);
+            obj->AsObject()->SetTag(&tag);
             value = obj->CGameObject_data.Get();
-            o = (CCObject *)obj->AsObject();
+            o = obj->AsObject();
             module->SetNamedSlot(&o->tagText, value);
         }
     }
@@ -2748,14 +2747,14 @@ int ClientScriptCommand::CHECKLINEOFSIGHTOBJECT(int commandId, int argumentCount
     CGameObject *a, *b;
     a = g_clientExoApp->GetGameObjectById(idA);
     b = g_clientExoApp->GetGameObjectById(idB);
-    if (a != 0 && ((CCObject *)a->AsObject()) != 0 && b != 0 && ((CCObject *)b->AsObject()) != 0)
+    if (a != 0 && a->AsObject() != 0 && b != 0 && b->AsObject() != 0)
     {
-        CCArea *area = ((CCObject *)a->AsObject())->Area();
-        vA.v = ((CCObject *)a->AsObject())->position.v;
-        if (area != 0 && area->CGameObject_data.Get() != ((CCObject *)b->AsObject())->areaId)
+        CCArea *area = a->AsObject()->Area();
+        vA.v = a->AsObject()->position.v;
+        if (area != 0 && area->CGameObject_data.Get() != b->AsObject()->areaId)
             return g_VirtualMachine->StackPushInteger(0) != 0 ? 0 : VMError::StackOverflow;
         {
-            vB.v = ((CCObject *)b->AsObject())->position.v;
+            vB.v = b->AsObject()->position.v;
             if (area != 0)
             {
                 vA.z = vA.z + g_lineOfSightEyeHeight;

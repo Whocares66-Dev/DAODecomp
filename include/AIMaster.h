@@ -42,16 +42,16 @@ class AIMaster
         int cursor;
     };
 
-    AIMaster();                                                                                    // 0x0064B2E0
-    ~AIMaster();                                                                                   // 0x0064AF50
-    int SetAILevel(CCObject *object, unsigned int level);                                          // 0x0064B400
-    int ClearAILevel(void *object);                                                                // 0x0064B240
-    int ForScript_SetAILevel(CCObject *object, unsigned int level);                                // 0x0064B480
-    int AddEventNow(int param_1, int param_2, int param_3, int param_4, int param_5, int param_6); // 0x0064A630
+    AIMaster();                                                                                      // 0x0064B2E0
+    ~AIMaster();                                                                                     // 0x0064AF50
+    int SetAILevel(CCObject *object, unsigned int level);                                            // 0x0064B400
+    int ClearAILevel(void *object);                                                                  // 0x0064B240
+    int ForScript_SetAILevel(CCObject *object, unsigned int level);                                  // 0x0064B480
+    int AddEventNow(int param_1, int param_2, int param_3, int param_4, int param_5, void *param_6); // 0x0064A630
     int AddEventLater(int day, int time, int param_3, int param_4, int param_5,
-                      int param_6); // 0x0064A740
+                      void *param_6); // 0x0064A740
     int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5,
-                          int a6);              // 0x0064ACE0
+                          void *a6);            // 0x0064ACE0
     int EventPending(int param_1, int param_2); // 0x0064A850
     void *PopEvent();                           // 0x0064A8A0
     void ProcessEvent(AIEvent **ev);            // 0x0064A8C0

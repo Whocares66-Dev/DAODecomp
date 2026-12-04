@@ -55,8 +55,8 @@ int ScriptCommand::GETDISTANCEBETWEENOBJECTS(int, int)
     CCObject *o2 = (CCObject *)g_clientExoApp->GetGameObjectById(id2);
     if (o1 != 0 && o1->AsObject() != 0 && o2 != 0 && o2->AsObject() != 0)
     {
-        o1 = (CCObject *)o1->AsObject();
-        o2 = (CCObject *)o2->AsObject();
+        o1 = o1->AsObject();
+        o2 = o2->AsObject();
         if (o1 != 0 && o2 != 0 && o1->AsObject() != 0 && o2->AsObject() != 0)
         {
             __declspec(align(16)) Math::Vector4f diff;

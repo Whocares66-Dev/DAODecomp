@@ -465,7 +465,7 @@ int EffectsManager::ApplyAreaOfEffect(SEffectsHolder *holder, CGameEffect *effec
         }
         else
         {
-            CCObject *object = reinterpret_cast<CCObject *>(owner->AsObject());
+            CCObject *object = owner->AsObject();
             if (object != 0)
             {
                 stationary = 0;

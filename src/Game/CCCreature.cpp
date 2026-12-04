@@ -2478,7 +2478,7 @@ void CCCreature::CheckRoamDistance()
                     CScriptEvent *ev = new CScriptEvent();
                     ev->type = ScriptConst::EVENT_TYPE_ROAM_DIST_EXCEEDED;
                     g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(),
-                                                                10, (int)ev);
+                                                                10, ev);
                     roamReturnPending = true;
                 }
             }
@@ -3827,8 +3827,7 @@ void CCCreature::RaiseAttackImpact(void *swing, void *impact)
     ev->target = rec->targetId;
     ev->SetInteger(0, rec->result);
     ev->SetInteger(1, rec->effectId);
-    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(), (int)CGameObject_data.Get(), 10,
-                                                (int)ev);
+    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(), (int)CGameObject_data.Get(), 10, ev);
     if (rec->result == 0 || rec->result == 3)
         return;
     Equipment *eq = equipment.Get();
@@ -6998,7 +6997,7 @@ void CCCreature::RaiseAbilityImpact(CScriptEvent *param_1)
         ev->SetVector(0, &rec->location);
         ev->ownScript = L"ability_core";
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)CGameObject_data.Get(), (int)CGameObject_data.Get(), 10,
-                                                    (int)ev);
+                                                    ev);
         if (GetAbilityType(rec->ability, 0) == 4)
         {
             CCItem *item = g_clientExoApp->GetItemById(rec->itemId);
@@ -7118,7 +7117,7 @@ void CCCreature::OnManaStaminaChanged(float oldValue)
         CScriptEvent *a6 = new CScriptEvent();
         a6->type = ScriptConst::EVENT_TYPE_MANA_STAM_DEPLETED;
         a6->creator = CGameObject_data.Get();
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, (int)a6);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, a6);
     }
 }
 
@@ -7150,7 +7149,7 @@ void CCCreature::SendPerceptionAppear(CCCreature *other, unsigned char p2, unsig
         ev->SetInteger(2, p2);
         ev->SetInteger(3, p3);
         ev->SetObject(0, other->CGameObject_data.Get());
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, (int)ev);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, ev);
     }
 }
 
@@ -8458,7 +8457,7 @@ void CCCreature::SetLocation(CCArea *area, void *position, int flag)
                     int a = CGameObject_data.Get();
                     int b = CGameObject_data.Get();
                     AIMaster *ai = g_clientExoApp->aiMaster;
-                    ai->AddEventDeltaTime(0, 0, b, a, 10, (int)ev);
+                    ai->AddEventDeltaTime(0, 0, b, a, 10, ev);
                 }
             }
             spawnEventSent = 1;
@@ -11584,7 +11583,7 @@ void CCCreature::UpdatePerception()
                 ev->target = id;
                 ev->SetObject(0, id);
                 ev->SetFlag(0, IsHostileTo(id));
-                aiMaster->AddEventDeltaTime(0, 0, myId, myId, 10, reinterpret_cast<int>(ev));
+                aiMaster->AddEventDeltaTime(0, 0, myId, myId, 10, ev);
             }
             meleeRings.ClearBody(id);
             if (flags.stealthed)

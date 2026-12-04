@@ -1646,7 +1646,7 @@ int CSSubActionHandler::StayNearObject(SubAction *subAction, CCObject *owner)
         {
             if (b->AsObject() != 0)
             {
-                CCObject *c = (CCObject *)b->AsObject();
+                CCObject *c = b->AsObject();
                 if (c->areaId != a->areaId)
                 {
                     return -1;
@@ -2954,7 +2954,7 @@ int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)
         }
     }
     g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, creature->CGameObject_data.Get(),
-                                                creature->CGameObject_data.Get(), 10, (int)e3);
+                                                creature->CGameObject_data.Get(), 10, e3);
     return 1;
 }
 
@@ -2966,13 +2966,12 @@ int CSSubActionHandler::UseObject(SubAction *subAction, CCObject *owner)
     CDataArrays *data = subAction->data;
     unsigned id = data->GetObject(0);
     CGameObject *obj = g_clientExoApp->GetGameObjectById(id);
-    if (!obj || !reinterpret_cast<CCObject *>(obj->AsObject()) || !actor)
+    if (!obj || !obj->AsObject() || !actor)
         return -3;
 
-    CCObject *target = reinterpret_cast<CCObject *>(obj->AsObject());
+    CCObject *target = obj->AsObject();
     CCPlaceable *placeable = target->AsPlaceable();
-    if (reinterpret_cast<CCObject *>(obj->AsObject())->ForScript_IsDead() == 1 &&
-        (!placeable || placeable->IsInventoryEmpty()))
+    if (obj->AsObject()->ForScript_IsDead() == 1 && (!placeable || placeable->IsInventoryEmpty()))
         return -3;
 
     unsigned targetId = target->CGameObject_data.Get();
@@ -3004,7 +3003,7 @@ int CSSubActionHandler::UseObject(SubAction *subAction, CCObject *owner)
                 event = new CScriptEvent;
                 event->type = ScriptConst::EVENT_TYPE_TRAP_TRIGGERED;
                 event->creator = creator->CGameObject_data.Get();
-                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, creator->CGameObject_data.Get(), id, 10, (int)event);
+                g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, creator->CGameObject_data.Get(), id, 10, event);
             }
             return 1;
         }
@@ -3021,7 +3020,7 @@ int CSSubActionHandler::UseObject(SubAction *subAction, CCObject *owner)
             event->type = ScriptConst::EVENT_TYPE_USE;
             event->creator = actor->CGameObject_data.Get();
             event->SetInteger(0, side);
-            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, actor->CGameObject_data.Get(), id, 10, (int)event);
+            g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, actor->CGameObject_data.Get(), id, 10, event);
         }
     }
     return 1;

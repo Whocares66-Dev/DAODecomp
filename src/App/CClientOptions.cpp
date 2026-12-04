@@ -774,7 +774,7 @@ bool CClientOptions::HandleMessage_CommitOptionsMessage(const CommitOptionsMessa
             CScriptEvent *event = new CScriptEvent;
             event->type = 0x60;
             event->creator = id;
-            ai->AddEventDeltaTime(0, 0, id, id, 10, reinterpret_cast<int>(event));
+            ai->AddEventDeltaTime(0, 0, id, id, 10, event);
         }
     }
     if (EclipseGame::Get())

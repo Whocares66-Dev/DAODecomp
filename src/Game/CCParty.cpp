@@ -879,7 +879,7 @@ void CCParty::UpdateMemberGuiStats()
                             ev->creator = moduleId;
                             int total = inv->money.Get()->total.Get();
                             ev->SetInteger(0, total);
-                            ai->AddEventDeltaTime(0, 0, (int)moduleId, (int)moduleId, 10, (int)ev);
+                            ai->AddEventDeltaTime(0, 0, (int)moduleId, (int)moduleId, 10, ev);
                         }
                         sentMoneyUpdate = true;
                     }
@@ -2223,7 +2223,7 @@ bool CCParty::HandleMessage_ApplyPartyPickerChangesMessage(void *message)
                     ev->SetObject(0, id);
                     ev->type = 0x42;
                     am = g_clientExoApp->aiMaster;
-                    am->AddEventDeltaTime(0, 0, (int)a3, (int)a3, 10, (int)ev);
+                    am->AddEventDeltaTime(0, 0, (int)a3, (int)a3, 10, ev);
                 }
             }
             else if (want == 2 && state == 1)
@@ -2233,7 +2233,7 @@ bool CCParty::HandleMessage_ApplyPartyPickerChangesMessage(void *message)
                 ev->SetObject(0, id);
                 ev->type = 0x43;
                 am = g_clientExoApp->aiMaster;
-                am->AddEventDeltaTime(0, 0, (int)a3, (int)a3, 10, (int)ev);
+                am->AddEventDeltaTime(0, 0, (int)a3, (int)a3, 10, ev);
             }
         }
     }
@@ -2242,7 +2242,7 @@ bool CCParty::HandleMessage_ApplyPartyPickerChangesMessage(void *message)
     ev->creator = a3;
     ev->type = 0x47;
     am = g_clientExoApp->aiMaster;
-    am->AddEventDeltaTime(0, 0, (int)a3, (int)a3, 10, (int)ev);
+    am->AddEventDeltaTime(0, 0, (int)a3, (int)a3, 10, ev);
     return true;
 }
 

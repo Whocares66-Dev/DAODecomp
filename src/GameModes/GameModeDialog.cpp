@@ -304,7 +304,7 @@ bool GameModeDialog::TakeReply(int index)
         CGameObject *gameObject = g_clientExoApp->GetGameObjectById(speakerId);
         if (gameObject)
         {
-            CCObject *speaker = reinterpret_cast<CCObject *>(gameObject->AsObject());
+            CCObject *speaker = gameObject->AsObject();
             if (speaker)
             {
                 static_cast<SEffectsHolder *>(speaker)->GetAnimation()->StopVoice(true, skipped);
@@ -420,7 +420,7 @@ static __forceinline bool IsSpeakerVoiceFinished(GameModeDialog *d)
     CGameObject *gameObject = g_clientExoApp->GetGameObjectById(d->speakerId);
     if (gameObject)
     {
-        CCObject *speaker = reinterpret_cast<CCObject *>(gameObject->AsObject());
+        CCObject *speaker = gameObject->AsObject();
         if (speaker)
         {
             AnimBase *anim = static_cast<SEffectsHolder *>(speaker)->GetAnimation();
@@ -546,7 +546,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
         CGameObject *gameObject = g_clientExoApp->GetGameObjectById(speakerId);
         if (gameObject)
         {
-            CCObject *previous = reinterpret_cast<CCObject *>(gameObject->AsObject());
+            CCObject *previous = gameObject->AsObject();
             if (previous)
                 static_cast<SEffectsHolder *>(previous)->GetAnimation()->StopVoice(true, skipped);
         }

@@ -937,7 +937,7 @@ CCObject *CCArea::GetCCObjectById(unsigned int objectId)
     g_clientExoApp->objectArray->GetGameObject(objectId, reinterpret_cast<int *>(&objectId));
     if (objectId != 0)
     {
-        return reinterpret_cast<CCObject *>(reinterpret_cast<CGameObject *>(objectId)->AsObject());
+        return reinterpret_cast<CGameObject *>(objectId)->AsObject();
     }
     return 0;
 }
@@ -2233,7 +2233,7 @@ int CCArea::ResortObjectByX(CGameObject *object)
     if (index >= 0 && index < count)
     {
         moving->AsObject();
-        float x = reinterpret_cast<CCObject *>(moving->AsObject())->position.x;
+        float x = moving->AsObject()->position.x;
         int next = index + 1;
         CCObject *neighbor;
         if (next != count && (!(neighbor = GetCCObjectById(*static_cast<unsigned int *>(objectIds.At(next)))) ||
@@ -3855,7 +3855,7 @@ CCObject *CCArea::CreateObjectFromTemplate(int type, ResRef *templateRef, const 
             if (p)
             {
                 ok = p->InitFromTemplate(templateRef, 0, 0);
-                r = reinterpret_cast<CCObject *>(p->AsObject());
+                r = p->AsObject();
             }
         }
     }
@@ -3868,7 +3868,7 @@ CCObject *CCArea::CreateObjectFromTemplate(int type, ResRef *templateRef, const 
                 WaitForTemplateRimStr(templateRef->ToCString());
             }
             ok = c->LoadTemplateAndFinish(templateRef, 0, 0);
-            r = reinterpret_cast<CCObject *>(c->AsObject());
+            r = c->AsObject();
         }
     }
     if (r && ok)
@@ -5001,7 +5001,7 @@ int CCArea::RemoveObject(unsigned int param)
                     CScriptEvent *ev = new CScriptEvent();
                     ev->type = ScriptConst::EVENT_TYPE_EXIT;
                     ev->creator = obj->CGameObject_data.Get();
-                    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, param, CGameObject_data.Get(), 10, (int)ev);
+                    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, param, CGameObject_data.Get(), 10, ev);
                 }
                 SetCurrent(false);
             }
@@ -5317,16 +5317,16 @@ int CCArea::AddObject(unsigned int id, int flag)
                     CScriptEvent *ev = new CScriptEvent;
                     ev->type = ScriptConst::EVENT_TYPE_ENTER;
                     ev->creator = objectId;
-                    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, objectId, CGameObject_data.Get(), 10, (int)ev);
+                    g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, objectId, CGameObject_data.Get(), 10, ev);
                 }
                 SetCurrent(true);
             }
         }
     }
-    CRoom *r = (CRoom *)RoomAt((char *)obj->AsObject() + 0x120);
+    CRoom *r = (CRoom *)RoomAt(&obj->AsObject()->position);
     if (r != 0)
     {
-        ((CCObject *)obj->AsObject())->SetRoom(r);
+        obj->AsObject()->SetRoom(r);
     }
     return 1;
 }

@@ -89,7 +89,7 @@ bool VfxManager::AddEffectToScene(void *effect, void *ownerInterface)
             {
                 if (owner->AsObject() != 0)
                 {
-                    CCObject *object = reinterpret_cast<CCObject *>(owner->AsObject());
+                    CCObject *object = owner->AsObject();
                     // This slot returns the same object on both calls.
                     __assume(object != 0);
                     AnimBase *animation = static_cast<SEffectsHolder &>(*object).GetAnimation();
@@ -670,7 +670,7 @@ void VfxManager::Update(float dt, bool forceWhilePaused)
                 CGameObject *owner = g_clientExoApp->GetGameObjectById(EffectOwner(effect));
                 if (owner != 0)
                 {
-                    int isObject = owner->AsObject();
+                    CCObject *isObject = owner->AsObject();
                     int isArea = owner->AsArea();
                     if (isObject != 0 && isArea == 0)
                     {

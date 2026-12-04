@@ -395,7 +395,7 @@ void ClientAIMaster::Update()
                 // folded return-this 0x0079AF30)
                 if (obj && obj->AsObject())
                 {
-                    CCObject *p = (CCObject *)obj->AsObject();
+                    CCObject *p = obj->AsObject();
                     if (p)
                     {
                         p->EventHandler(kind, t, payload, a4, a8);

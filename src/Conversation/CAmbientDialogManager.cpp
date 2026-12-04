@@ -72,7 +72,7 @@ bool CAmbientDialogManager::PlayLine(void *entryArg)
     {
         return true;
     }
-    CCObject *speakerObject = (CCObject *)object->AsObject();
+    CCObject *speakerObject = object->AsObject();
     if (speakerObject == 0)
     {
         return true;
@@ -217,7 +217,7 @@ void CAmbientDialogManager::EndEntry(unsigned int id, bool flag)
         }
         if (gameObject)
         {
-            CCObject *object = (CCObject *)gameObject->AsObject();
+            CCObject *object = gameObject->AsObject();
             if (object)
                 object->GetAnimation()->StopVoice(true, flag);
         }
@@ -310,7 +310,7 @@ void CAmbientDialogManager::Update(float dt)
                             if (!gameObject)
                                 object = 0;
                             else
-                                object = reinterpret_cast<CCObject *>(gameObject->AsObject());
+                                object = gameObject->AsObject();
                             if (entry->timer <= 0.0f)
                             {
                                 if (object)

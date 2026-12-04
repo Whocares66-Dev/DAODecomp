@@ -13,6 +13,11 @@
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
 
+template <class T> static __forceinline ScriptVariableTable *GetVariables(T *object, ScriptVariableTable T::*member)
+{
+    return &(object->*member);
+}
+
 template <class T> static __forceinline ScriptVariableTable *GetVariables(int object, ScriptVariableTable T::*member)
 {
     return &(reinterpret_cast<T *>(object)->*member);

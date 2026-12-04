@@ -724,7 +724,7 @@ CCObject *CClientExoApp::GetObjectById(unsigned int id)
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
     if (r == DAT_00B59409 && obj != 0)
     {
-        return reinterpret_cast<CCObject *>(obj->AsObject());
+        return obj->AsObject();
     }
     return 0;
 }

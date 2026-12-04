@@ -523,7 +523,7 @@ void CProjectile::QueueAbilityCastImpact(CGameObject *receiver, ECBase::ECDynArr
     }
     ev->ownScript = L"ability_core";
     g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, receiver->CGameObject_data.Get(),
-                                                receiver->CGameObject_data.Get(), 10, (int)ev);
+                                                receiver->CGameObject_data.Get(), 10, ev);
 }
 
 // FUNCTION: 0x007E7390
@@ -1010,14 +1010,14 @@ void CProjectile::RaiseAttackImpact(CGameObject *object, ECBase::ECDynArray<unsi
         }
     }
     g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, object->CGameObject_data.Get(), object->CGameObject_data.Get(),
-                                                10, (int)ev);
+                                                10, ev);
     int code = rec->result;
     if (code != 0 && code != 3 && code != 5)
     {
         for (unsigned int k = 0; k < onHitEvents.InlineSize(); ++k)
         {
             g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, object->CGameObject_data.Get(),
-                                                        object->CGameObject_data.Get(), 10, (int)onHitEvents[k]);
+                                                        object->CGameObject_data.Get(), 10, onHitEvents[k]);
         }
         onHitEvents.Clear(false);
     }
@@ -1039,7 +1039,7 @@ void CProjectile::RaiseImpact(ECBase::ECDynArray<unsigned int> *hitIds)
         {
             ev->creator = CGameObject_data.Get();
             g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, object->CGameObject_data.Get(),
-                                                        object->CGameObject_data.Get(), 10, (int)impactEvent);
+                                                        object->CGameObject_data.Get(), 10, impactEvent);
             impactEvent = 0;
             return;
         }

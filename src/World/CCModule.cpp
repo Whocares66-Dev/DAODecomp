@@ -1278,7 +1278,7 @@ int CCModule::Load()
         event->type = ScriptConst::EVENT_TYPE_MODULE_LOAD;
         unsigned int id = CGameObject_data.Get();
         unsigned int other = CGameObject_data.Get();
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, other, id, 10, reinterpret_cast<int>(event));
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, other, id, 10, event);
     }
 
     GroupHostility &hostility = *g_clientExoApp->groupHostility;
@@ -1296,7 +1296,7 @@ int CCModule::Load()
         unsigned int id = CGameObject_data.Get();
         unsigned int other = CGameObject_data.Get();
         AIMaster *ai = g_clientExoApp->aiMaster;
-        ai->AddEventDeltaTime(0, 0, other, id, 10, reinterpret_cast<int>(event));
+        ai->AddEventDeltaTime(0, 0, other, id, 10, event);
     }
 
     CScriptEvent *event = new CScriptEvent();
@@ -1611,7 +1611,7 @@ int CCModule::AsModule()
     return (int)this;
 }
 
-int CGameObject::AsObject()
+CCObject *CGameObject::AsObject()
 {
     return 0;
 }

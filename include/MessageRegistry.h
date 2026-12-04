@@ -43,7 +43,8 @@ class MessageRegistry
     ~MessageRegistry();
     static MessageRegistry *Get();
     void AssignClassId(int *classId);
-    void RemovePostedForReceiver(int receiver); // 0x004D8970: drops the receiver's posted messages
+    void RemovePostedForReceiver(
+        Messages::MessageReceiver *receiver); // 0x004D8970: drops the receiver's posted messages
 
     // Preserve the out-of-line call in HasHandler.
     inline __declspec(noinline) SlotVectorBase &GetRow(unsigned int index);
