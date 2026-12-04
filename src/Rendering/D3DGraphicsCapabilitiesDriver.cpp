@@ -84,7 +84,7 @@ static __forceinline void SetState(unsigned char v)
     Graphics::MaterialStateManager::Get()->forceSeparateAlphaBlend = v;
 }
 
-extern const float g_preethamAirRefractiveIndex = 1.0003f;
+extern const float g_preethamAirRefractiveIndex;
 
 struct Color4
 {

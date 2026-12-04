@@ -66,28 +66,6 @@ extern EclipseGame *g_eclipseGame;
 
 extern double DAT_00c1d0a8;
 
-MapWithDescriptor DAT_00c1d0b0((LocString()));
-
-MapWithDescriptor DAT_00c1d0e8((LocString()));
-
-MapWithDescriptor DAT_00c1d120((LocString()));
-
-MapWithDescriptor DAT_00c1d158((LocString()));
-
-#pragma bss_seg(push, ".bss$eg0")
-
-static ECBase::ECDynArray<unsigned int> s_eclipseGameUnusedIds(0);
-
-#pragma bss_seg(pop)
-
-MapWithDescriptor DAT_00c1d2b8((LocString()));
-
-MapWithDescriptor DAT_00c1d2f0((LocString()));
-
-MapWithDescriptor DAT_00c1d328((LocString()));
-
-MapWithDescriptor DAT_00c1d360((LocString()));
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern AddInsManager g_addInsManager;
@@ -102,7 +80,7 @@ extern std::vector<ECBase::ECString> g_resourceSourceSkipNames;
 
 extern const double DAT_00ADE210;
 
-extern const float g_cameraFarClipDistance = 4000.0f;
+extern const float g_cameraFarClipDistance;
 
 extern float g_framesPerSecond;
 

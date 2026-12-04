@@ -1385,20 +1385,6 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, ResRe
     }
 }
 
-namespace Messages
-{
-ECBase::ECString EnsureMessageSuffix(const ECBase::ECString &name);
-
-Message *FromText(const ECBase::ECString &text);
-
-MessageFactoryRegistry *GetBindingTextRegistry();
-
-Message *FromBindingText(const ECBase::ECString &text);
-
-void RegisterMessageName(int typeId, const ECBase::ECString &name);
-
-} // namespace Messages
-
 IdMap<ECBase::ECString> g_messageNamesById;
 
 StringMap<unsigned int, ECBase::ECString> g_messageIdsByName(0);

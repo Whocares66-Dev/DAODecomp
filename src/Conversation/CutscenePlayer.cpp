@@ -676,6 +676,17 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
     state = 0;
 }
 
+// FUNCTION: 0x007E0DD0
+template <> FollowerMap::WStringMap(FollowerEntry value)
+{
+    defaultValue = value;
+}
+
+// FUNCTION: 0x007E0E90
+template <> FollowerMap::~WStringMap()
+{
+}
+
 static FollowerMap s_followerAniHackEntries((FollowerEntry()));
 
 template __declspec(noinline) FollowerEntry &FollowerMap::Map::operator[](const ECBase::ECString &);

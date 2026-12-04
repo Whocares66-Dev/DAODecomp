@@ -22,10 +22,6 @@ template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<Graphics
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "TintFile.h"
-#include "SaveGame.h"
-#include "Gff4/RootedFile.h"
-#include "Gff4/Template.h"
-#include "Gff4/FieldIds.h"
 #include <math.h>
 #include <string.h>
 #include "CCCreature.h"

@@ -1,12 +1,5 @@
 #include "IniFile.h"
-#include <new>
 #include <windows.h>
-
-void dao_emit_IniFile_specials(void *mem)
-{
-    IniFile *p = ::new (mem) IniFile();
-    p->~IniFile();
-}
 
 template __declspec(noinline) void std::list<ECBase::ECString>::clear();
 

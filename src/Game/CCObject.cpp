@@ -535,7 +535,7 @@ void __cdecl CCObject::SaveSchema_ScriptVarTable(void *builder, int unused)
 // FUNCTION: 0x00695290
 void __cdecl CCObject::SaveSchema_EffectList(void *schema, void *builder)
 {
-    EffectsHolder::AddEffectListField(schema, builder);
+    EffectsHolder::AddEffectList(schema, builder);
 }
 
 // From src/Game/0x006952A0_CCObject_SaveLodState.cpp

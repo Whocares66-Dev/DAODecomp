@@ -461,13 +461,8 @@ template bool ECBase::ECDynArray<Attribute<int> >::operator==(const ECBase::ECDy
 template ECBase::ECDynArray<Attribute<ECString> > &ECBase::ECDynArray<Attribute<ECString> >::operator=(
     const ECBase::ECDynArray<Attribute<ECString> > &);
 
-// FUNCTION: 0x005E1070
-template <> inline __declspec(noinline) void ECBase::ECDynArray<Attribute<ECString> >::Resize(unsigned int count)
-{
-    resize(count, Attribute<ECString>());
-}
-extern __declspec(selectany) void (ECBase::ECDynArray<Attribute<ECString> >::*const g_emit_AttrECString_Resize)(
-    unsigned int) = &ECBase::ECDynArray<Attribute<ECString> >::Resize;
+// FUNCTION: 0x005E1070 std::vector<Attribute<ECString> >::resize
+template __declspec(noinline) void std::vector<Attribute<ECString> >::resize(size_type);
 
 // FUNCTION: 0x005E1310 ECBase::ECDynArray<Attribute<ECString> >::ECDynArray
 template ECBase::ECDynArray<Attribute<ECString> >::ECDynArray(const ECBase::ECDynArray<Attribute<ECString> > &);
@@ -483,7 +478,7 @@ namespace ECBase
 {
 template <> __forceinline void ECDynArrayResizeDefault(std::vector<Attribute<ECString> > &v, unsigned int n)
 {
-    static_cast<ECDynArray<Attribute<ECString> > &>(v).Resize(n);
+    v.resize(n);
 }
 } // namespace ECBase
 // FUNCTION: 0x005E3560 ECBase::ECDynArray<Attribute<ECString> >::ECDynArray
@@ -499,7 +494,7 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Attribute<ECStri
     }
     else if (!empty())
     {
-        Resize(0);
+        resize(0);
     }
 }
 extern __declspec(selectany) void (ECBase::ECDynArray<Attribute<ECString> >::*const g_emit_AttrECString_Clear)(bool) =

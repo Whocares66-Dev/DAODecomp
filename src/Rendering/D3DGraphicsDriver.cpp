@@ -268,7 +268,7 @@ extern unsigned int g_streamingThreadId;
 
 extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
 
-extern const double g_aspectRatioSixteenByNine = 1.7777778f;
+extern const double g_aspectRatioSixteenByNine;
 
 extern GUI::ScaleformManager *g_scaleformManager;
 

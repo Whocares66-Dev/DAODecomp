@@ -123,7 +123,7 @@ __declspec(noinline) bool CClientExoApp::InitGraphicsDriver()
 }
 
 // folded in the exe with Core::ListQueue<?>::PopFront (0x005671E0)
-template <> __declspec(noinline) void *Core::ListQueue<void *>::PopFront() throw()
+template <> inline __declspec(noinline) void *Core::ListQueue<void *>::PopFront() throw()
 {
     if (!this->empty())
     {

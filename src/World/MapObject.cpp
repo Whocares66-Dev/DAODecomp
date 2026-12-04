@@ -72,13 +72,6 @@ template <class T> static __forceinline T *TrailAt(ECBase::ECDynArray<T> &array,
     return &VectorAtOrEmpty<T>::s_empty;
 }
 
-template __declspec(noinline) ECBase::ECDynArray<MapLocationConnection>::~ECDynArray();
-
-template __declspec(noinline) MapLocationConnection &ECBase::ECDynArray<MapLocationConnection>::operator[](
-    unsigned int);
-
-template __declspec(noinline) void std::vector<MapLocationConnection>::push_back(const MapLocationConnection &);
-
 // The library names this MapObject::VectorAtOrEmpty; it is the array's
 // out-of-line At for MapTrail elements.
 // FUNCTION: 0x007C5510
