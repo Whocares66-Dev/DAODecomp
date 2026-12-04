@@ -169,15 +169,15 @@ void GraphicsStructures::CSpeedTreeWind::WindInstance::SetMatrixAndLeafAngleCoun
     }
     windMatrices.Clear();
     windMatrices.Resize(numWindMatrices);
-    ((Core::PointerArray *)&branchOscillationX.angles)->Free();
-    ((Core::PointerArray *)&branchOscillationY.angles)->Free();
-    ((ECBase::ECDynArray<int> *)&branchOscillationX.angles)->Resize(numWindMatrices);
-    ((ECBase::ECDynArray<int> *)&branchOscillationY.angles)->Resize(numWindMatrices);
-    ((Core::PointerArray *)&leafRock.angles)->Free();
-    ((Core::PointerArray *)&leafRustle.angles)->Free();
+    branchOscillationX.angles.Free();
+    branchOscillationY.angles.Free();
+    branchOscillationX.Values().Resize(numWindMatrices);
+    branchOscillationY.Values().Resize(numWindMatrices);
+    leafRock.angles.Free();
+    leafRustle.angles.Free();
     leafAngleMatrices.Clear();
-    ((ECBase::ECDynArray<int> *)&leafRock.angles)->Resize(numLeafAngles);
-    ((ECBase::ECDynArray<int> *)&leafRustle.angles)->Resize(numLeafAngles);
+    leafRock.Values().Resize(numLeafAngles);
+    leafRustle.Values().Resize(numLeafAngles);
     leafAngleMatrices.Resize(numLeafAngles);
 }
 
