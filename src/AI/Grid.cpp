@@ -18,6 +18,7 @@
 #include "Math/CollisionOutputParameter.h"
 #include "GraphicsStructures/Object.h"
 #include "ECBase/ECDynArray.h"
+#include <limits>
 
 namespace ECBase
 {
@@ -328,11 +329,12 @@ float Pathfinding::Grid::CellHeight(int row, int column)
     return result;
 }
 
+static float s_infinityCellHeight = std::numeric_limits<float>::infinity();
+
 // From src/AI/0x00A49320_Pathfinding_Grid_CellHeightDifference.cpp
 // FUNCTION: 0x00A49320
 float Pathfinding::Grid::CellHeightDifference(int row1, int column1, int row2, int column2)
 {
-    static float s_infinityCellHeight;
     float result = s_infinityCellHeight;
     if (heights != 0 && row1 < rows && column1 < columns && row1 >= 0 && column1 >= 0 && row2 < rows &&
         column2 < columns && row2 >= 0 && column2 >= 0)

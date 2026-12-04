@@ -10,8 +10,8 @@
 namespace Fesl
 {
 const char *g_chunkDomain = "chunk";
-HandlerKey g_chunkCmdGetNextChunk = {0, "GetNextChunk", 0};
-LegacyCommand g_chunkCmdExpireAllChunks = {0, "ExpireAllChunks", 0};
+HandlerKey g_chunkCmdGetNextChunk = {g_chunkDomain, "GetNextChunk", 0};
+LegacyCommand g_chunkCmdExpireAllChunks = {g_chunkDomain, "ExpireAllChunks", 0};
 unsigned char g_chunkCommandsInitialized;
 LegacyCommand *g_chunkCommandTable[] = {
     reinterpret_cast<LegacyCommand *>(&g_chunkCmdGetNextChunk),

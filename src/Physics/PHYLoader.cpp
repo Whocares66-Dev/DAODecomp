@@ -22,6 +22,7 @@
 #include "GraphicsStructures/PHYToXMLBuilder.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECString.h"
+#include "ECBase/ECStringHashParams.h"
 #include "Gff4/GenericRef.h"
 #include "Gff4/ListPtr.h"
 #include "Resources.h"
@@ -96,8 +97,8 @@ unsigned int __cdecl GetVertexStride(VertexElement *elements);
 // FUNCTION: 0x00589C90
 void GraphicsStructures::MorphNodeXMLBuilder::ReadAttributes(void *attributeMap)
 {
-    morphName = (*static_cast<stdext::hash_map<std::wstring, ECBase::ECString> *>(
-        attributeMap))[*(const std::wstring *)&g_morphNameAttribute];
+    typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > AttrMap;
+    morphName = (*static_cast<AttrMap *>(attributeMap))[g_morphNameAttribute];
 }
 
 static __forceinline void ReadPhyListEntry(Gff4::GenericRef &ref, const Gff4::ListPtr &list, const unsigned *entry)

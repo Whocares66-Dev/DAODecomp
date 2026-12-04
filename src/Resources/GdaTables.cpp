@@ -17,7 +17,7 @@ unsigned char g_animNamesLoaded;
 
 extern ECBase::ECString g_emptyString;
 
-typedef stdext::hash_map<unsigned int, ECBase::ECString> AnimNameMap;
+typedef IdMap<ECBase::ECString>::Map AnimNameMap;
 
 // FUNCTION: 0x005CAA60 IdMap<ECBase::ECString>::Contains
 template bool IdMap<ECBase::ECString>::Contains(const unsigned int &id);

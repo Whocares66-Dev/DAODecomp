@@ -14,6 +14,7 @@
 #include "EC/ChunkManager.h"
 #include "Math/Vector4f.h"
 #include "GameModeController.h"
+#include <math.h>
 
 static __forceinline float StoreCost(volatile float *out, float value)
 {
@@ -21,7 +22,12 @@ static __forceinline float StoreCost(volatile float *out, float value)
     return value;
 }
 
-char g_modelLodOrder;
+const int g_modelLodOrder[4][4] = {
+    {0, 1, 2, 3},
+    {1, 0, 2, 3},
+    {2, 1, 0, 3},
+    {3, 2, 1, 0},
+};
 float g_objectShowDistance = 60.0f;
 extern float g_creatureShowDistance;
 
@@ -64,7 +70,7 @@ char *LodManager::LevelOrderRow(int row)
     {
         row = 0;
     }
-    return &g_modelLodOrder + row * 0x10;
+    return const_cast<char *>(reinterpret_cast<const char *>(g_modelLodOrder)) + row * 0x10;
 }
 
 // FUNCTION: 0x006170B0
@@ -84,10 +90,11 @@ bool LodManager::UpdateOrigin()
     return result;
 }
 
+static float s_sizeDivisor = static_cast<float>(sqrt(3.552500009536743));
+
 // FUNCTION: 0x006170F0
 float LodManager::BandDistance(CCObject *obj, bool flag)
 {
-    static float s_sizeDivisor;
     float result = 1000.0f;
     unsigned int areaId = obj->areaId;
     CCPlayer *player;

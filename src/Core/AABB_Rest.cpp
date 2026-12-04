@@ -1,5 +1,6 @@
 #include "Math/Vector3.h"
 #include "Math/AABB.h"
+#include <limits>
 
 // From src/Core/0x00451C10_Math_AABB_AABB.cpp
 // Emit the shared inline constructor for independent byte verification.
@@ -26,4 +27,4 @@ inline __declspec(noinline) Math::AABB &Math::AABB::operator=(const Math::AABB &
 extern __declspec(selectany) Math::AABB &(Math::AABB::*const g_emit_AABB_assign)(const Math::AABB &) =
     &Math::AABB::operator=;
 
-float Math::AABB::s_infinity;
+float Math::AABB::s_infinity = std::numeric_limits<float>::infinity();

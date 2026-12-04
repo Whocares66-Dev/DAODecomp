@@ -144,7 +144,7 @@ void GraphicsStructures::Font::DrawText(void *text, int x, int y, unsigned int c
     {
         if (!reinterpret_cast<MaterialObjectRef *>(material)->IsValid())
         {
-            CreateMaterialInstance(s_defaultMaterialName);
+            CreateMaterialInstance(&s_defaultMaterialName);
         }
         if (!static_cast<const ECBase::ECString *>(text)->empty() && s_drawEnabled != 0)
         {
@@ -172,10 +172,10 @@ GraphicsStructures::Font::Font(void *device, int sizeA_, int sizeB_)
     sizeB = sizeB_;
     material = 0;
     glyphBatch = CreateGlyphBatch(owner, s_defaultFontFace.c_str(), sizeA, sizeB);
-    CreateMaterialInstance(s_defaultMaterialName);
+    CreateMaterialInstance(&s_defaultMaterialName);
     LoadDefinition();
 }
 
-int GraphicsStructures::Font::s_defaultMaterialName[7];
+ECBase::ECString GraphicsStructures::Font::s_defaultMaterialName(L"Arial12.mao");
 ECBase::ECString GraphicsStructures::Font::s_defaultDefinitionName(L"Arial12.fnt");
-int GraphicsStructures::Font::s_defaultSemanticName[7];
+ECBase::ECString GraphicsStructures::Font::s_defaultSemanticName(L"Default");

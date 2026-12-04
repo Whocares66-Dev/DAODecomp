@@ -35,9 +35,9 @@ class CookedStream
     virtual ~CookedStream();
 };
 
-extern const int DAT_00B57F90;
+extern const GUID DAT_00B57F90;
 
-extern const int DAT_00B57FA0;
+extern const GUID DAT_00B57FA0;
 
 namespace Multithreading
 {

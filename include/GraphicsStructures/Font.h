@@ -33,8 +33,8 @@ class Font : public Graphics::IFont
     virtual bool SetSizeA(int);
     void CreateMaterialInstance(void *);
     void LoadDefinition();
-    static int s_defaultSemanticName[7];
-    static int s_defaultMaterialName[7];
+    static ECBase::ECString s_defaultSemanticName;
+    static ECBase::ECString s_defaultMaterialName;
     static ECBase::ECString s_defaultDefinitionName;
 
     __forceinline FontGlyphBatch *GetGlyphBatch() const

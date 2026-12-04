@@ -2,7 +2,7 @@
 #include "Multithreading/ScopedLock.h"
 
 typedef StringMap<unsigned int, ECBase::ECString>::Map ParameterIdHash;
-typedef stdext::hash_map<unsigned int, ECBase::ECString> ParameterNameHash;
+typedef IdMap<ECBase::ECString>::Map ParameterNameHash;
 
 template <> ParameterIdHash::iterator ParameterIdHash::_Mybase::lower_bound(const ECBase::ECString &);
 template <> unsigned int &ParameterIdHash::operator[](const ECBase::ECString &);

@@ -9,6 +9,7 @@
 #include "Multithreading/ThreadManager.h"
 #include "Compression.h"
 #include "TexManager.h"
+#include <limits>
 
 void ProfileLoadTag(int);
 
@@ -680,7 +681,7 @@ unsigned int ECResMan::RIMSource::LoadDirectory()
     return count;
 }
 
-float ECResMan::RIMSource::s_infinity;
+float ECResMan::RIMSource::s_infinity = std::numeric_limits<float>::infinity();
 
 // the exe folds this trivial body with bytes b802000000c3 (0x004CCAE0)
 int ECResMan::RIMSource::GetSortRank()

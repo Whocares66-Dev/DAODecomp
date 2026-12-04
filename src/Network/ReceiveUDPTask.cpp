@@ -9,7 +9,7 @@
 #include "CNetLayer.h"
 #include "dao_x87.h"
 
-int g_udpNetworkHandle;
+int g_udpNetworkHandle = 1;
 
 // From src/Network/0x00A411F0_ReceiveUDPTask_ReceiveUDPTask.cpp
 // FUNCTION: 0x00A411F0

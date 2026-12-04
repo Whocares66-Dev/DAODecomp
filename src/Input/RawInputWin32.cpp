@@ -54,7 +54,7 @@ extern "C" const GUID IID_IDirectInput8W;
 extern "C" const GUID GUID_SysKeyboard;
 extern "C" const GUID GUID_SysMouse;
 extern "C" const _DIDATAFORMAT c_dfDIKeyboard;
-extern "C" const _DIDATAFORMAT c_dfDIMouse;
+extern "C" const _DIDATAFORMAT c_dfDIMouse2;
 
 __forceinline Eclipse::IPlatform *GameWindow(const EclipseGame *game)
 {
@@ -651,7 +651,7 @@ ECInput::RawInputWin32::RawInputWin32()
     {
         directInputInitialized = false;
     }
-    if (directInputInitialized && mouse->SetDataFormat(&c_dfDIMouse) < 0)
+    if (directInputInitialized && mouse->SetDataFormat(&c_dfDIMouse2) < 0)
     {
         directInputInitialized = false;
     }
