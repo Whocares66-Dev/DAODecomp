@@ -1,5 +1,10 @@
 #include "AnimBase.h"
 #include "PartLookAtController.h"
+
+__forceinline void *operator new(unsigned int, Quaternion *p)
+{
+    return p;
+}
 #include "LookAt.h"
 #include "Math/VectorUA4f.h"
 #include <math.h>
@@ -126,7 +131,7 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
         {
             Quaternion &tmp = *(Quaternion *)&work.identityNormal;
             q = *tmp.FromAxisAngle(&axis.x, limit);
-            q = *Quaternion::FromYawPitchRoll(&tmp, Quaternion::Yaw(&q), Quaternion::Pitch(&q), 0.0f);
+            q = *new (&tmp) Quaternion(Quaternion::FromYawPitchRoll(Quaternion::Yaw(&q), Quaternion::Pitch(&q), 0.0f));
         }
     }
     float dot = (float)fabs(Math::VectorUA4f::Dot4(&rotation.x, &q.x));
@@ -181,8 +186,8 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
                     PartConfigFor(this)->maxAnimPitch
                 ? (pitch > PartConfigFor(this)->minAnimPitch ? pitch : PartConfigFor(this)->minAnimPitch)
                 : PartConfigFor(this)->maxAnimPitch;
-    rotation = *Quaternion::FromYawPitchRoll((Quaternion *)&work.stepAxis, (float)(yaw * 57.29582595825195),
-                                             (float)(pitch * 57.29582595825195), 0.0f);
+    rotation = *new ((Quaternion *)&work.stepAxis) Quaternion(
+        Quaternion::FromYawPitchRoll((float)(yaw * 57.29582595825195), (float)(pitch * 57.29582595825195), 0.0f));
     const LookAt::PartConfig *config = PartConfigFor(this);
     float up = 0;
     float centre;

@@ -108,6 +108,7 @@ void *CutscenePlayer::AddActor(void *gff4Struct)
 
 extern float g_shadowRangeOverrideSq;
 
+// NONMATCHING: 2 bytes differ; canonical return-by-value Quaternion::FromYawPitchRoll swaps its temporary stack slot (-80) with results.rotated (-64)
 // FUNCTION: 0x007E10A0
 CutscenePlayer::~CutscenePlayer()
 {
@@ -135,7 +136,6 @@ CutscenePlayer::~CutscenePlayer()
     struct __declspec(align(16)) VectorResults
     {
         Math::Vector4f rotated;
-        Quaternion yaw;
         Math::Vector4f normalized;
         Math::Vector4f facing;
         __forceinline VectorResults()
@@ -239,9 +239,8 @@ CutscenePlayer::~CutscenePlayer()
                         vectors.pitchFacing.CopyXYZ(&record.facing);
                         vectors.yawFacing.CopyXYZ(&record.facing);
                         static_cast<Graphics::IBaseObject *>(placeable->CCObject::GetCurrentModel())
-                            ->SetOrientation(
-                                Quaternion::FromYawPitchRoll(&results.yaw, Vector3::ToAngle(vectors.yawFacing),
-                                                             Vector3::Elevation(&vectors.pitchFacing), 0.0f));
+                            ->SetOrientation(&Quaternion::FromYawPitchRoll(
+                                Vector3::ToAngle(vectors.yawFacing), Vector3::Elevation(&vectors.pitchFacing), 0.0f));
                         static_cast<Graphics::IBaseObject *>(placeable->CCObject::GetCurrentModel())
                             ->AsAnimatable()
                             ->RemoveAllAnimationTrees();

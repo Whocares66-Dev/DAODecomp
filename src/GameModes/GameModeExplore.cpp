@@ -500,14 +500,6 @@ static __forceinline void ClearTokenObject(const ECBase::ECString &name)
 
 extern const unsigned char DAT_00B593FC;
 
-namespace Geometry
-{
-// 0x004EB3B0, also called by the scripting unit.
-char InCone2D(const Math::Vector4f *point, float radius, const Math::Vector4f *origin, const Math::Vector4f *direction,
-              float angle, float reach);
-
-} // namespace Geometry
-
 static __forceinline unsigned char IsInsideAimedArea(CCObject *object, CursorTarget &target)
 {
     switch (target.shape)

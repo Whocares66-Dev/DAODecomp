@@ -157,11 +157,6 @@
 template __declspec(noinline) void std::vector<int>::push_back(const int &value);
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
-namespace Geometry
-{
-char InCone2D(const Math::Vector4f *, float, const Math::Vector4f *, const Math::Vector4f *, float, float);
-}
-
 extern const int DAT_00B5940C;
 extern const unsigned char DAT_00B593FC;
 extern const unsigned char DAT_00B59400;

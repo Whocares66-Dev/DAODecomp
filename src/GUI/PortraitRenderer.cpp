@@ -456,17 +456,14 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
         position.z = 0.0;
         position.y = static_cast<float>((s_cameraDistanceBias + distance) * 30.0 / s_fovDegrees + 0.0);
         {
-            Quaternion tilt;
             AxisVector3 rotated;
             position.simd = _mm_load_ps(reinterpret_cast<float *>(Quaternion::RotateVector(
-                reinterpret_cast<Vector3 *>(&rotated), Quaternion::FromYawPitchRoll(&tilt, 0.0f, pitch, 0.0f),
+                reinterpret_cast<Vector3 *>(&rotated), &Quaternion::FromYawPitchRoll(0.0f, pitch, 0.0f),
                 reinterpret_cast<Vector3 *>(&position))));
         }
-        Quaternion q;
-        {
-            Math::Vector4f back(-position.x, -position.y, -position.z);
-            Quaternion::FromYawPitchRoll(&q, Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(&back)), -pitch, 0.0f);
-        }
+        Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(
+                                                        &Math::Vector4f(-position.x, -position.y, -position.z))),
+                                                    -pitch, 0.0f);
         {
             AxisVector3 axis, unit;
             typedef Vector3 *(Quaternion::*XAxisWithResult)(Vector3 *);
@@ -485,8 +482,8 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
                        position;
         }
         {
-            Quaternion product, turn;
-            q = *Quaternion::Multiply(&product, q, *Quaternion::FromYawPitchRoll(&turn, 0.0f, 90.0f, 0.0f));
+            Quaternion product;
+            q = *Quaternion::Multiply(&product, q, Quaternion::FromYawPitchRoll(0.0f, 90.0f, 0.0f));
         }
         {
             Quaternion conjugate;

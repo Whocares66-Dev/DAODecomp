@@ -130,7 +130,7 @@ int GameModeFlyCam::UpdateMouseLook()
         pitch = Quaternion::Pitch(const_cast<Quaternion *>(&cameraRig->GetOrientation())) + pitch;
         float lower = pitch < DAT_00B1D6A0 ? g_minPitchDegrees : pitch;
         pitch = lower > DAT_00B02CC0 ? 90.0f : (pitch < DAT_00B1D6A0 ? g_minPitchDegrees : pitch);
-        Quaternion::FromYawPitchRoll(&look.q, yaw, pitch, 0.0f);
+        new (&look.q) Quaternion(Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f));
         cameraRig->SetOrientation(&look.q, 0.0f, false);
         GetPlatform(EclipseGame::Get())->HoldCursor();
         _ReadWriteBarrier();

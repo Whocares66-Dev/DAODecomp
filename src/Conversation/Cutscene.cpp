@@ -2987,12 +2987,12 @@ void EC::Cutscene::Actor::ActionShake::Update(float dt, float tLocal)
                 {
                     actor->SetStageLocalOrientation(
                         *Quaternion::Multiply(&t3, *(Quaternion *)CALL_GET_STAGE_ORI(actor, (float *)&t2),
-                                              *Quaternion::FromYawPitchRoll(&t1, delta.x, delta.y, delta.z)),
+                                              *new (&t1)
+                                                  Quaternion(Quaternion::FromYawPitchRoll(delta.x, delta.y, delta.z))),
                         0);
-                    EC::Cutscene::Actor *a = actor;
-                    CutscenePlayer *pl = a->player;
+                    CutscenePlayer *pl = actor->player;
                     Conversation *conv = pl->conversation;
-                    if (conv != 0 && pl->cameraActor == a)
+                    if (conv != 0 && pl->cameraActor == actor)
                     {
                         AddOffset((Math::Vector4f *)&conv->cameraTurnOffset, delta.v);
                     }
@@ -5017,10 +5017,10 @@ void EC::Cutscene::Actor::UpdateBetweenCategories(int fromCategory, int toCatego
             if (time <= 3.0f)
             {
                 ScaleConversationTurn(static_cast<float>(1.0 - time / 3.0), player->conversationTurnOffset, offset);
-                Quaternion rotation, result;
+                Quaternion result;
                 SetStageLocalOrientation(
                     *Quaternion::Multiply(&result, GetStageLocalOrientation(),
-                                          *Quaternion::FromYawPitchRoll(&rotation, offset.x, offset.y, offset.z)),
+                                          Quaternion::FromYawPitchRoll(offset.x, offset.y, offset.z)),
                     false);
                 *reinterpret_cast<__m128 *>(&player->conversation->cameraTurnOffset) =
                     _mm_add_ps(*reinterpret_cast<__m128 *>(&player->conversation->cameraTurnOffset), offset.v);

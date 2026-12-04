@@ -1,4 +1,3 @@
-#define DAO_VECTOR3_EQUALS_VECTOR3F // HACK(0x004EED50): opt-in int view of Vector3::Equals (dev/hack-matches.tsv)
 #include <xmmintrin.h>
 #include "Geometry.h"
 #include "Math/Vector3.h"
@@ -49,40 +48,8 @@ static __forceinline float Dot3(const Math::Vector4f &offset, const __m128 &dire
     return offset.y * direction.m128_f32[1] + offset.x * direction.m128_f32[0] + offsetZ * direction.m128_f32[2];
 }
 
-// The two positions arrive as one pointer each, in a class passed by value
-// and read through its inline conversion: InCone2D loads them only after the
-// angle test, where plain pointer or reference parameters load at entry.
-struct Vector4fPtr
-{
-    const Math::Vector4f *p;
-    operator const Math::Vector4f *() const
-    {
-        return p;
-    }
-};
-
-namespace Geometry
-{
-bool SegmentMeetsCircle(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *c,
-                        float r); // 0x004EB240
-bool InCone2D(Vector4fPtr pointPosition, float radius, Vector4fPtr coneOrigin, const Math::Vector4f &coneDirection,
-              float angle, float reach);
-} // namespace Geometry
-
-// Which side of the edge start->end the point lies on (2D cross product).
-static __forceinline double SideOfEdge(const Math::Vector4f &point, const Math::Vector4f &start,
-                                       const Math::Vector4f &end)
-{
-    double first = end.y - start.y;
-    first *= point.x - start.x;
-    const double bx = end.x;
-    double second = bx - start.x;
-    const double ay = point.y;
-    second *= ay - start.y;
-    return first - second;
-}
-
 // From src/Core/0x004EED50_Geometry_NearestPointOnSegment.cpp
+// NONMATCHING: 1 bytes differ; canonical bool Vector3::Equals emits test al, al instead of test eax, eax (callee returns 0/1 in full eax)
 // FUNCTION: 0x004EED50
 Math::Vector4f *Geometry::NearestPointOnSegment(Math::Vector4f *out, const Math::Vector4f *a_, const Math::Vector4f *b_,
                                                 const Math::Vector4f *p_)
@@ -90,7 +57,7 @@ Math::Vector4f *Geometry::NearestPointOnSegment(Math::Vector4f *out, const Math:
     const Vector3f *a = reinterpret_cast<const Vector3f *>(a_);
     const Vector3f *b = reinterpret_cast<const Vector3f *>(b_);
     const Vector3f *p = reinterpret_cast<const Vector3f *>(p_);
-    if (Vector3::Equals(a, b))
+    if (Vector3::Equals(reinterpret_cast<const Vector3 *>(a), reinterpret_cast<const Vector3 *>(b)))
     {
         out->x = a->x;
         out->y = a->y;

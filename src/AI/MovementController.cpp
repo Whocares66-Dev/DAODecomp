@@ -1,4 +1,5 @@
 #include <cmath>
+#include "Math/Vector3f.h"
 #include "MovementController.h"
 #include "MovementParameters.h"
 #include "MovementAnimController.h"
@@ -564,25 +565,24 @@ void MovementController::TurnTowardMovement(MovementUpdate *param_1)
     {
         float elapsedSeconds = (float)param_1->milliseconds * 0.001f;
         float turnSeconds = (float)(0.4f - (magnitude / 180.0) * 0.2800000086426735);
-        double t;
+        float yaw;
         if (d > 0.0f)
         {
-            t = (elapsedSeconds / turnSeconds) * 180.0;
+            double t = (elapsedSeconds / turnSeconds) * 180.0;
             if (d < t)
                 t = d;
+            yaw = (float)t;
         }
         else
         {
-            t = (-elapsedSeconds / turnSeconds) * 180.0;
+            double t = (-elapsedSeconds / turnSeconds) * 180.0;
             if (d > t)
                 t = d;
+            yaw = (float)t;
         }
-        volatile float yaw = (float)t;
-        // The quaternion and normalized direction share the temporary buffer.
-        Math::Vector4f scratch;
-        Quaternion::RotateVector((Vector3 *)&rotatedDirection,
-                                 Quaternion::FromYawPitchRoll((Quaternion *)&scratch, yaw, 0.0f, 0.0f), (Vector3 *)v);
-        *(__m128 *)v = *(__m128 *)Vector3::Normalized((Vector3 *)&scratch, (Vector3 *)&rotatedDirection);
+        Quaternion::RotateVector((Vector3 *)&rotatedDirection, &Quaternion::FromYawPitchRoll(yaw, 0.0f, 0.0f),
+                                 (Vector3 *)v);
+        *(__m128 *)v = Vector3::Normalized(*(const Vector3f *)&rotatedDirection).simd;
     }
 }
 

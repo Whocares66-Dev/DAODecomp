@@ -72,7 +72,6 @@ class Quaternion
     }
     AxisVector3 GetXAxis();
     static float Roll(Quaternion q);
-    static Quaternion *FromYawPitchRoll(Quaternion *__restrict out, float x, float y, float z);
     void RotateTwoVectors(const Vector3 &in0, const Vector3 &in1, Vector3 &out0, Vector3 &out1);
     void Normalize();
     Quaternion Negate();

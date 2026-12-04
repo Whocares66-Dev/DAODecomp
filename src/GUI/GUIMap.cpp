@@ -402,14 +402,13 @@ void GUI::GUIMap::StampBrush(float *pos)
 {
     if (maskActive)
     {
-        Quaternion q;
         AxisVector3 scale;
         scale.x = brushScale;
         scale.y = brushScale;
         scale.z = 0.0f;
         float seed = pos[0] * 10.0 + pos[1];
         srand(*(unsigned int *)&seed);
-        Quaternion::FromYawPitchRoll(&q, (float)(rand() % 0x168), 0.0f, 0.0f);
+        Quaternion q = Quaternion::FromYawPitchRoll((float)(rand() % 0x168), 0.0f, 0.0f);
         Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f *)brushRenderContext->partMatrix, &q.x, pos,
                                                          &scale.x);
         visibilityBrushMaterial->Render(brushBatch, brushRenderContext, (void *)1);

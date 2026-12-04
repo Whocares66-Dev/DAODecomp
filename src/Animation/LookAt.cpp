@@ -94,8 +94,7 @@ void LookAt::InitState()
 // FUNCTION: 0x006C9FE0
 void LookAt::SetNeutralOffset(float yaw, float pitch)
 {
-    Quaternion q;
-    neutralOffset = *Quaternion::FromYawPitchRoll(&q, yaw, pitch, 0.0f);
+    neutralOffset = Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f);
     dirty = 1;
 }
 
@@ -177,6 +176,11 @@ void LookAt::ApplyPart(PartLookAtController *p, unsigned char flag, float dt, fl
     }
 }
 
+__forceinline void *operator new(unsigned int, Quaternion *p)
+{
+    return p;
+}
+
 // FUNCTION: 0x006CA250
 void LookAt::RecomputeTargetRotation()
 {
@@ -193,7 +197,8 @@ void LookAt::RecomputeTargetRotation()
             Vector3 &dir = inputs.direction;
             _mm_store_ps(&rotation.x, _mm_sub_ps(targetPosition.v, eyePosition.v));
             Vector3::Normalized(&dir, reinterpret_cast<const Vector3 *>(&rotation));
-            Quaternion::FromYawPitchRoll(&rotation, Vector3::ToAngle(dir), Vector3::Elevation(&dir), 0.0f);
+            new (&rotation)
+                Quaternion(Quaternion::FromYawPitchRoll(Vector3::ToAngle(dir), Vector3::Elevation(&dir), 0.0f));
             {
                 Quaternion product;
                 Quaternion conjugate;
@@ -468,15 +473,11 @@ void LookAt::GetObjectEyePlacement(CCObject *object, float *outPos, float *outRo
     }
     if (outRot != 0)
     {
-        Quaternion q;
         v.x = object->orientation.x;
         v.y = object->orientation.y;
         v.z = object->orientation.z;
-        Quaternion *r = Quaternion::FromYawPitchRoll(&q, Vector3::ToAngle(v), Vector3::Elevation(&v), 0.0f);
-        outRot[0] = r->x;
-        outRot[1] = r->y;
-        outRot[2] = r->z;
-        outRot[3] = r->w;
+        *reinterpret_cast<Quaternion *>(outRot) =
+            Quaternion::FromYawPitchRoll(Vector3::ToAngle(v), Vector3::Elevation(&v), 0.0f);
     }
     if (outUp != 0)
     {

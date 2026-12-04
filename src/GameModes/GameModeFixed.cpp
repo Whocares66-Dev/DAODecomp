@@ -70,17 +70,14 @@ void GameModeFixed::Leave(int arg)
 // FUNCTION: 0x0076D350
 void GameModeFixed::GetCameraPose(void *outPosition, void *outOrientation)
 {
-    __declspec(align(16)) float p[4];
-    p[0] = 0.0f;
-    p[1] = 0.0f;
-    p[2] = 6.0f;
-    *(__m128 *)outPosition = *(__m128 *)p;
-    float *r = (float *)Quaternion::FromYawPitchRoll((Quaternion *)p, 0.0f, 30.0f, 0.0f);
-    float *o = (float *)outOrientation;
-    o[0] = r[0];
-    o[1] = r[1];
-    o[2] = r[2];
-    o[3] = r[3];
+    {
+        __declspec(align(16)) float p[4];
+        p[0] = 0.0f;
+        p[1] = 0.0f;
+        p[2] = 6.0f;
+        *(__m128 *)outPosition = *(__m128 *)p;
+    }
+    *reinterpret_cast<Quaternion *>(outOrientation) = Quaternion::FromYawPitchRoll(0.0f, 30.0f, 0.0f);
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)

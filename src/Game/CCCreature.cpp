@@ -2596,6 +2596,11 @@ void CCCreature::UpdateMeleeRingCentre(int ringIndex)
 }
 
 // From src/Game/0x006A3150_CCCreature_ApplyRootMotion.cpp
+__forceinline void *operator new(unsigned int, Quaternion *p)
+{
+    return p;
+}
+
 // FUNCTION: 0x006A3150
 void CCCreature::ApplyRootMotion(float dt)
 {
@@ -2699,10 +2704,10 @@ void CCCreature::ApplyRootMotion(float dt)
             stepPos.y = velCopy.y;
             stepPos.z = velCopy.z;
             stepPos.w = 1.0f;
-            sa->StepToGoal(
-                dt, &modelA, &modelB, &stepPos,
-                Quaternion::FromYawPitchRoll((Quaternion *)&angles, Vector3::ToAngle(*(Vector3 *)&orient), 0.0f, 0.0f),
-                -1.0f, &goalPos, &goalRot);
+            sa->StepToGoal(dt, &modelA, &modelB, &stepPos,
+                           new (reinterpret_cast<Quaternion *>(&angles)) Quaternion(
+                               Quaternion::FromYawPitchRoll(Vector3::ToAngle(*(Vector3 *)&orient), 0.0f, 0.0f)),
+                           -1.0f, &goalPos, &goalRot);
             float *fp = Vector3::FromAngle(&angles.x, Quaternion::Yaw(&goalRot));
             *(__m128 *)&vel = *(__m128 *)fp;
             outRot.NormalizedW(&goalPos.x);
@@ -2739,10 +2744,10 @@ void CCCreature::ApplyRootMotion(float dt)
         stepPos.y = velCopy.y;
         stepPos.z = velCopy.z;
         stepPos.w = 1.0f;
-        uVar6 = sa->StepToGoal(
-            dt, &modelA, &modelB, &stepPos,
-            Quaternion::FromYawPitchRoll((Quaternion *)&angles, Vector3::ToAngle(*(Vector3 *)&orient), 0.0f, 0.0f),
-            -1.0f, &rot, &qStack58);
+        uVar6 = sa->StepToGoal(dt, &modelA, &modelB, &stepPos,
+                               new (reinterpret_cast<Quaternion *>(&angles)) Quaternion(
+                                   Quaternion::FromYawPitchRoll(Vector3::ToAngle(*(Vector3 *)&orient), 0.0f, 0.0f)),
+                               -1.0f, &rot, &qStack58);
     }
     if (bVar3)
     {
@@ -9520,8 +9525,7 @@ void CCCreature::UpdateMovement(float dt)
                         float pitch = Vector3::Elevation(&facing);
                         float targetYaw = Vector3::ToAngle(reinterpret_cast<const Vector3 &>(u.direction));
                         float targetPitch = Vector3::Elevation(reinterpret_cast<const Vector3 *>(&u.direction));
-                        Quaternion rotation;
-                        Quaternion::FromYawPitchRoll(&rotation, targetYaw - yaw, targetPitch - pitch, 0.0f);
+                        Quaternion rotation = Quaternion::FromYawPitchRoll(targetYaw - yaw, targetPitch - pitch, 0.0f);
                         root->AddRotation(reinterpret_cast<const Math::Vector4f *>(&rotation));
                     }
                 }

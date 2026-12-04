@@ -124,7 +124,7 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
                     high.z = world->GetCellHeight(heightArea, &high);
                     secondCorner.v = _mm_sub_ps(high.v, centre.v);
                     low.v = Vector3::Normalized(&geometry.normalized, &secondCorner)->v;
-                    if (fabsf(Vector3::Elevation(&low)) > 60.0)
+                    if (fabsf(Vector3::Elevation(reinterpret_cast<const Vector3 *>(&low))) > 60.0)
                         RingElement(places, i)->nearOnly = true;
                 }
             }

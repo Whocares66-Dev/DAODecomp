@@ -1,6 +1,11 @@
 #include <math.h>
 #include <xmmintrin.h>
 #include "SyncAlign.h"
+
+__forceinline void *operator new(unsigned int, Quaternion *p)
+{
+    return p;
+}
 #include "CCCreature.h"
 #include "CAppearance.h"
 #include "CClientExoApp.h"
@@ -356,9 +361,8 @@ void SyncAlign::AdjustRootMotion(float dt, Math::Vector4f *pos, Quaternion *inpu
         difference.x = -work.x;
         difference.y = -work.y;
         difference.z = -work.z;
-        goalRot =
-            *Quaternion::FromYawPitchRoll(reinterpret_cast<Quaternion *>(&partnerPos),
-                                          Vector3::ToAngle(reinterpret_cast<const Vector3 &>(difference)), 0.0f, 0.0f);
+        goalRot = *new (reinterpret_cast<Quaternion *>(&partnerPos)) Quaternion(
+            Quaternion::FromYawPitchRoll(Vector3::ToAngle(reinterpret_cast<const Vector3 &>(difference)), 0.0f, 0.0f));
     }
     else
     {
@@ -370,7 +374,8 @@ void SyncAlign::AdjustRootMotion(float dt, Math::Vector4f *pos, Quaternion *inpu
         float ownYaw = Quaternion::Yaw(reinterpret_cast<Quaternion *>(&work));
         float delta = static_cast<double>(ownYaw) - Quaternion::Yaw(rotation);
         float yaw = Quaternion::Yaw(reinterpret_cast<Quaternion *>(&nodeTransform)) - delta;
-        goalRot = *Quaternion::FromYawPitchRoll(reinterpret_cast<Quaternion *>(&difference), yaw, 0.0f, 0.0f);
+        goalRot = *new (reinterpret_cast<Quaternion *>(&difference))
+                      Quaternion(Quaternion::FromYawPitchRoll(yaw, 0.0f, 0.0f));
     }
 
     Math::Vector4f goalPos;

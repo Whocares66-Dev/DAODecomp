@@ -416,11 +416,9 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage(void *msg)
 {
     float scale = (float)g_graphics->sceneTime;
     float angle = (float)(scale * rotationSpeed * 0.0010000000474974513);
-    Quaternion local20;
     Quaternion local10;
     Quaternion *quaternion = &creatureOrientation;
-    Quaternion *t = Quaternion::FromYawPitchRoll(&local20, angle, 0.0f, 0.0f);
-    Quaternion *r = Quaternion::Multiply(&local10, *quaternion, *t);
+    Quaternion *r = Quaternion::Multiply(&local10, *quaternion, Quaternion::FromYawPitchRoll(angle, 0.0f, 0.0f));
     quaternion->x = r->x;
     quaternion->y = r->y;
     quaternion->z = r->z;
@@ -432,13 +430,11 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage(void *msg)
 // FUNCTION: 0x007B23A0
 bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollRightMessage(void *msg)
 {
-    Quaternion qa;
     float a = (float)g_graphics->sceneTime;
     Quaternion *quat = &creatureOrientation;
     float yaw = (float)(-a * rotationSpeed * 0.0010000000474974513);
-    Quaternion *r = Quaternion::FromYawPitchRoll(&qa, yaw, 0.0f, 0.0f);
     Quaternion product;
-    Quaternion *p = Quaternion::Multiply(&product, *quat, *r);
+    Quaternion *p = Quaternion::Multiply(&product, *quat, Quaternion::FromYawPitchRoll(yaw, 0.0f, 0.0f));
     quat->x = p->x;
     quat->y = p->y;
     quat->z = p->z;
@@ -447,6 +443,7 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollRightMessage(void *msg)
     return true;
 }
 
+// NONMATCHING: 3 bytes differ; canonical return-by-value Quaternion::FromYawPitchRoll puts its 90-degree temporary at [esp+0x4c] and tail2 at [esp+0x20] instead of [esp+0x3c]/[esp+0x40]
 // FUNCTION: 0x007B2430
 bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage(void *msg)
 {
@@ -463,9 +460,8 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage(void *msg)
     }
     __declspec(align(16)) Quaternion local30;
     __declspec(align(16)) Quaternion local50;
-    __declspec(align(16)) Quaternion local40;
     Quaternion *r =
-        Quaternion::Multiply(&local50, creatureOrientation, *Quaternion::FromYawPitchRoll(&local40, -m[1], 0.0f, 0.0f));
+        Quaternion::Multiply(&local50, creatureOrientation, Quaternion::FromYawPitchRoll(-m[1], 0.0f, 0.0f));
     CopyQuat(&creatureOrientation, r);
     SetOrientation(&creatureOrientation.x);
     if (attr144.Get() == 1)
@@ -481,19 +477,22 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage(void *msg)
         }
         cameraPitch = local54 + cameraPitch;
         local54 = (float)(local54 * 0.017453279346227646);
-        local40.FromAxisAngle(
-            &Vector3::Normalized(
-                 (Vector3 *)&local30,
-                 (cameraOrientation.*reinterpret_cast<XAxisWithResult>(static_cast<void (Quaternion::*)(float *)>(
-                                         &Quaternion::GetXAxis)))((Vector3 *)&local50))
-                 ->x,
-            local54);
-        _mm_store_ps(&cameraPosition.x, _mm_sub_ps(_mm_load_ps(&cameraPosition.x), _mm_load_ps(&cameraPivot.x)));
-        Vector3 *rv = Quaternion::RotateVector((Vector3 *)&local30, &local40, (const Vector3 *)&cameraPosition);
-        _mm_store_ps(&cameraPosition.x, _mm_load_ps(&rv->x));
-        _mm_store_ps(&cameraPosition.x, _mm_add_ps(_mm_load_ps(&cameraPivot.x), _mm_load_ps(&cameraPosition.x)));
-        Quaternion *mq = Quaternion::Multiply(&local30, local40, cameraOrientation);
-        CopyQuat(&cameraOrientation, mq);
+        {
+            __declspec(align(16)) Quaternion local40;
+            local40.FromAxisAngle(
+                &Vector3::Normalized(
+                     (Vector3 *)&local30,
+                     (cameraOrientation.*reinterpret_cast<XAxisWithResult>(static_cast<void (Quaternion::*)(float *)>(
+                                             &Quaternion::GetXAxis)))((Vector3 *)&local50))
+                     ->x,
+                local54);
+            _mm_store_ps(&cameraPosition.x, _mm_sub_ps(_mm_load_ps(&cameraPosition.x), _mm_load_ps(&cameraPivot.x)));
+            Vector3 *rv = Quaternion::RotateVector((Vector3 *)&local30, &local40, (const Vector3 *)&cameraPosition);
+            _mm_store_ps(&cameraPosition.x, _mm_load_ps(&rv->x));
+            _mm_store_ps(&cameraPosition.x, _mm_add_ps(_mm_load_ps(&cameraPivot.x), _mm_load_ps(&cameraPosition.x)));
+            Quaternion *mq = Quaternion::Multiply(&local30, local40, cameraOrientation);
+            CopyQuat(&cameraOrientation, mq);
+        }
         if (paperdollMode == 1)
         {
             g_clientExoApp->gameModeController->cameraRig->SetPosition(&cameraPosition, 0.0f, 0);
@@ -504,8 +503,7 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage(void *msg)
         {
             CopyQuat(&local50, &cameraOrientation);
             __declspec(align(16)) Quaternion tail2;
-            Quaternion *t2 = Quaternion::FromYawPitchRoll(&local30, 0.0f, 90.0f, 0.0f);
-            Quaternion *p = Quaternion::Multiply(&tail2, local50, *t2);
+            Quaternion *p = Quaternion::Multiply(&tail2, local50, Quaternion::FromYawPitchRoll(0.0f, 90.0f, 0.0f));
             CopyQuat(&local50, p);
             Quaternion *c = (local50.*reinterpret_cast<ConjugateWithResult>(&Quaternion::Conjugate))(&tail2);
             CopyQuat(&local50, c);
@@ -666,6 +664,7 @@ static inline float AppearanceHeight(const CAppearance *appearance)
     return appearance->height;
 }
 
+// NONMATCHING: 7 bytes differ; canonical return-by-value Quaternion::FromYawPitchRoll shares one temporary slot (+0x150/+0x140) instead of CameraWorkspace interior slots (+0x120/+0xf0/+0xa0)
 // FUNCTION: 0x007B38A0
 void GUI::GUIPaperdoll::UpdateCamera(int preset)
 {
@@ -685,7 +684,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         __declspec(align(16)) Vector3 depthDirection, widthDirection, headAxis;
         __declspec(align(16)) Quaternion bodyRotation;
         Math::Vector4f widthDifference;
-        Quaternion conjugate, headRotation;
+        Quaternion conjugate;
         Math::Vector4f depthDifference;
         Math::Vector4f headRotated;
 
@@ -710,7 +709,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         view.offset = s_headSideOffset;
         if (paperdollMode != 1)
             view.offset = 0;
-        cameraTargetOrientation = *Quaternion::FromYawPitchRoll(&work.headRotation, s_yawDegrees, cameraPitch, 0);
+        cameraTargetOrientation = Quaternion::FromYawPitchRoll(s_yawDegrees, cameraPitch, 0);
         work.origin.x = 0;
         work.origin.y = 0;
         work.origin.z = 0;
@@ -815,7 +814,7 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         float shift = s_bodyShiftScale;
         if (paperdollMode != 1)
             shift = 0;
-        cameraTargetOrientation = *Quaternion::FromYawPitchRoll(&work.bodyRotation, s_yawDegrees, cameraPitch, 0);
+        cameraTargetOrientation = Quaternion::FromYawPitchRoll(s_yawDegrees, cameraPitch, 0);
         CopyCameraVector(cameraTargetPosition, creaturePosition);
         cameraTargetPosition.z =
             (float)(*s_cameraHeightOffsetPtr + work.HalfHeight() + view.offset + cameraTargetPosition.z);
@@ -859,8 +858,8 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         CopyCameraVector(cameraPosition, cameraTargetPosition);
         cameraOrientation = cameraTargetOrientation;
         Quaternion orientation = cameraOrientation;
-        orientation = *Quaternion::Multiply((Quaternion *)&work.bodyRotated, orientation,
-                                            *Quaternion::FromYawPitchRoll((Quaternion *)&work.bodyAxis, 0, 90, 0));
+        orientation =
+            *Quaternion::Multiply((Quaternion *)&work.bodyRotated, orientation, Quaternion::FromYawPitchRoll(0, 90, 0));
         orientation = *orientation.Conjugate(&work.conjugate);
         if (sceneCamera)
         {

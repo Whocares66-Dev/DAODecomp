@@ -1889,6 +1889,11 @@ void CCObject::UpdateMovement(float dt)
     }
 }
 
+__forceinline void *operator new(unsigned int, Quaternion *p)
+{
+    return p;
+}
+
 // FUNCTION: 0x00697EE0
 void CCObject::SaveToStruct(void *p)
 {
@@ -1912,7 +1917,8 @@ void CCObject::SaveToStruct(void *p)
         else
         {
             const Vector3 *orient = reinterpret_cast<const Vector3 *>(&orientation);
-            q = Quaternion::FromYawPitchRoll(&temp, Vector3::ToAngle(*orient), Vector3::Elevation(orient), 0.0f);
+            q = new (&temp)
+                Quaternion(Quaternion::FromYawPitchRoll(Vector3::ToAngle(*orient), Vector3::Elevation(orient), 0.0f));
         }
         Quaternion &value = *reinterpret_cast<Quaternion *>(&valueScratch);
         value.x = q->x;

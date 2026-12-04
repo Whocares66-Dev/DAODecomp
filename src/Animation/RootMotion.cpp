@@ -1,5 +1,10 @@
 #include "RootMotion.h"
 
+__forceinline void *operator new(unsigned int, Quaternion *p)
+{
+    return p;
+}
+
 extern const float DAT_00B59720;
 
 // Update 0x00A65ED0 loads position before targetPosition (two movaps): the
@@ -51,13 +56,8 @@ void RootMotion::Start(void *clip, void *pos, void *orientation, float rate)
         this->clip = 0;
     }
     *(__m128 *)&position = *(__m128 *)pos;
-    Math::Vector4f tmp;
-    Math::Vector4f *r = (Math::Vector4f *)Quaternion::FromYawPitchRoll(
-        (Quaternion *)&tmp, Quaternion::Yaw((Quaternion *)orientation), 0.0f, 0.0f);
-    baseOrientation.x = r->x;
-    baseOrientation.y = r->y;
-    baseOrientation.z = r->z;
-    baseOrientation.w = r->w;
+    *(Quaternion *)&baseOrientation =
+        Quaternion::FromYawPitchRoll(Quaternion::Yaw((Quaternion *)orientation), 0.0f, 0.0f);
     currentOrientation.x = baseOrientation.x;
     currentOrientation.y = baseOrientation.y;
     currentOrientation.z = baseOrientation.z;
@@ -72,13 +72,7 @@ void RootMotion::Start(void *clip, void *pos, void *orientation, float rate)
 void RootMotion::Init(const Math::Vector4f *src, const Vector3 *v)
 {
     *(__m128 *)&position = *(const __m128 *)src;
-    Math::Vector4f q;
-    Math::Vector4f *p =
-        (Math::Vector4f *)Quaternion::FromYawPitchRoll((Quaternion *)&q, Vector3::ToAngle(*v), 0.0f, 0.0f);
-    baseOrientation.x = p->x;
-    baseOrientation.y = p->y;
-    baseOrientation.z = p->z;
-    baseOrientation.w = p->w;
+    *(Quaternion *)&baseOrientation = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*v), 0.0f, 0.0f);
     currentOrientation.x = baseOrientation.x;
     currentOrientation.y = baseOrientation.y;
     currentOrientation.z = baseOrientation.z;
@@ -120,8 +114,7 @@ void RootMotion::SetYawScale(float scale)
             float yawT = (float)((yawScale - 1.0) * Quaternion::Yaw(&local));
             float pitchT = (float)((yawScale - 1.0) * Quaternion::Pitch(&local));
             float rollT = (float)((yawScale - 1.0) * Quaternion::Roll(local));
-            Quaternion q;
-            Quaternion::FromYawPitchRoll(&q, yawT, pitchT, rollT);
+            Quaternion q = Quaternion::FromYawPitchRoll(yawT, pitchT, rollT);
             Quaternion m;
             Math::Vector4f *p = (Math::Vector4f *)Quaternion::Multiply(&m, q, *(const Quaternion *)&baseOrientation);
             currentOrientation.x = p->x;
@@ -208,7 +201,7 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
             if (hasTargetYaw)
             {
 
-                Quaternion::FromYawPitchRoll((Quaternion *)&temp, targetYaw, 0.0f, 0.0f);
+                new ((Quaternion *)&temp) Quaternion(Quaternion::FromYawPitchRoll(targetYaw, 0.0f, 0.0f));
                 Quaternion *orientation = (Quaternion *)&baseOrientation;
                 Quaternion *conj = orientation->Conjugate((Quaternion *)&extra);
                 Quaternion::Multiply((Quaternion *)&d, *(Quaternion *)&temp, *conj);
@@ -216,8 +209,8 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
                 float fVar9 = Quaternion::Yaw((Quaternion *)&d);
                 if ((float)fabs(fVar9) > 0.000001f)
                 {
-                    Math::Vector4f *p = (Math::Vector4f *)Quaternion::FromYawPitchRoll(
-                        (Quaternion *)&extra, (float)(fVar9 * ratio) + fVar8, 0.0f, 0.0f);
+                    Math::Vector4f *p = (Math::Vector4f *)new ((Quaternion *)&extra)
+                        Quaternion(Quaternion::FromYawPitchRoll((float)(fVar9 * ratio) + fVar8, 0.0f, 0.0f));
                     orientation->x = p->x;
                     orientation->y = p->y;
                     orientation->z = p->z;
@@ -237,7 +230,8 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
             Math::Vector4f *src;
             if (hasTargetYaw)
             {
-                src = (Math::Vector4f *)Quaternion::FromYawPitchRoll((Quaternion *)&extra, targetYaw, 0.0f, 0.0f);
+                src = (Math::Vector4f *)new ((Quaternion *)&extra)
+                    Quaternion(Quaternion::FromYawPitchRoll(targetYaw, 0.0f, 0.0f));
             }
             else
             {

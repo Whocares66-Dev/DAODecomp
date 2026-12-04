@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x004EAE80..0x004EB9F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#define DAO_VECTOR3_EQUALS_VECTOR3F // HACK(0x004EED50): opt-in int view of Vector3::Equals (dev/hack-matches.tsv)
 #include "FixedArray.h"
 #include "Math/Vector3f.h"
 #include <fvec.h>
@@ -260,28 +259,6 @@ int Geometry::WithinRadius2D(const Math::Vector4f *a, float ra, const Math::Vect
     return 0;
 }
 
-// The two positions arrive as one pointer each, in a class passed by value
-// and read through its inline conversion: InCone2D loads them only after the
-// angle test, where plain pointer or reference parameters load at entry.
-struct Vector4fPtr
-{
-    const Math::Vector4f *p;
-    operator const Math::Vector4f *() const
-    {
-        return p;
-    }
-};
-
-namespace Geometry
-{
-bool SegmentMeetsCircle(const Math::Vector4f *a, const Math::Vector4f *b, const Math::Vector4f *c,
-                        float r); // 0x004EB240
-
-bool InCone2D(Vector4fPtr pointPosition, float radius, Vector4fPtr coneOrigin, const Math::Vector4f &coneDirection,
-              float angle, float reach);
-
-} // namespace Geometry
-
 // Which side of the edge start->end the point lies on (2D cross product).
 static __forceinline double SideOfEdge(const Math::Vector4f &point, const Math::Vector4f &start,
                                        const Math::Vector4f &end)
@@ -295,13 +272,11 @@ static __forceinline double SideOfEdge(const Math::Vector4f &point, const Math::
     return first - second;
 }
 
+// NONMATCHING: 39 bytes differ; canonical const Math::Vector4f* parameters home esi/edi at prologue (+0x14/+0x18) instead of after the angle range check (+0x36/+0x39)
 // FUNCTION: 0x004EB3B0
-bool Geometry::InCone2D(Vector4fPtr pointPosition, float radius, Vector4fPtr coneOrigin,
-                        const Math::Vector4f &coneDirection, float angle, float reach)
+bool Geometry::InCone2D(const Math::Vector4f *point, float radius, const Math::Vector4f *origin,
+                        const Math::Vector4f *facing, float angle, float reach)
 {
-    const Math::Vector4f *point = pointPosition;
-    const Math::Vector4f *origin = coneOrigin;
-    const Math::Vector4f *facing = &coneDirection;
     float zero = 0.0f;
     if (angle >= zero && angle <= 180.0f &&
         (char)WithinRadius2D((const Math::Vector4f *)point, radius, (const Math::Vector4f *)origin, reach))
@@ -315,7 +290,7 @@ bool Geometry::InCone2D(Vector4fPtr pointPosition, float radius, Vector4fPtr con
         rightEnd.x = leftDirection[0] * reach;
         rightEnd.y = leftDirection[1] * reach;
         rightEnd.z = leftDirection[2] * reach;
-        _mm_store_ps(&leftEnd.x, _mm_add_ps(base1, *reinterpret_cast<const __m128 *>(&rightEnd)));
+        _mm_store_ps(&leftEnd.x, _mm_add_ps(*reinterpret_cast<const __m128 *>(&rightEnd), base1));
         Math::Vector4f rightVector;
         float *rightDirection = Vector3::FromAngle(&rightVector.x, heading - halfAngle);
 
@@ -327,8 +302,11 @@ bool Geometry::InCone2D(Vector4fPtr pointPosition, float radius, Vector4fPtr con
 
         if (0.0 < SideOfEdge(*point, rightEnd, *origin))
         {
-            if (0.0 <
-                (point->x - origin->x) * (leftEnd.y - origin->y) - (point->y - origin->y) * (leftEnd.x - origin->x))
+            double e1 = point->x - origin->x;
+            e1 *= leftEnd.y - origin->y;
+            double e2 = point->y - origin->y;
+            e2 *= leftEnd.x - origin->x;
+            if (0.0 < e1 - e2)
             {
                 return true;
             }

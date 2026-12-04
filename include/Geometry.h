@@ -3,9 +3,7 @@
 // Geometry::*; signatures and calling conventions from the matched definitions
 // (src/Core/0x004EAE80..0x004EED50, 0x0074BBC0, 0x008220D0). The vector
 // parameters are 16-byte vectors read with SSE loads (Math::Vector4f);
-// SegmentIntersection2D takes 2-float points. Not declared (library names, no
-// matched definition yet): InCone2D 0x004EB3B0, SegmentIntersectsPolygon
-// 0x004EE9B0.
+// SegmentIntersection2D takes 2-float points.
 #include "Math/Vector4f.h"
 #include "Math/Vector3f.h"
 
@@ -24,6 +22,8 @@ bool SegmentMeetsCircle(const Math::Vector4f *a, const Math::Vector4f *b, const 
                         float r); // 0x004EB240
 int WithinRadius2D(const Math::Vector4f *a, float ra, const Math::Vector4f *b,
                    float rb); // 0x004EB340
+bool InCone2D(const Math::Vector4f *pointPosition, float radius, const Math::Vector4f *coneOrigin,
+              const Math::Vector4f *coneDirection, float angle, float reach); // 0x004EB3B0
 bool ClipSegmentToAABB(const Math::Vector4f *from, const Math::Vector4f *to, const Math::Vector4f *min,
                        const Math::Vector4f *max, Math::Vector4f *hitOut,
                        Math::Vector4f *normalOut); // 0x004EB570

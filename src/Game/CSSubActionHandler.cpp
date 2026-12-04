@@ -2263,10 +2263,9 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(void *actor, void *clipReq
     }
     if (clip->f2 > 0.000001f)
     {
-        Quaternion tmp;
         Math::Vector4f r;
         Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&r),
-                                 Quaternion::FromYawPitchRoll(&tmp, out->targetYaw, 0.0f, 0.0f), Vector3::UnitY());
+                                 &Quaternion::FromYawPitchRoll(out->targetYaw, 0.0f, 0.0f), Vector3::UnitY());
         float d = clip->f2;
         outPos = outPos - Vector3f(r.x * d, r.y * d, d * r.z);
         out->hasTargetPosition = true;

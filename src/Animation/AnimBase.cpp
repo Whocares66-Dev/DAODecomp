@@ -406,9 +406,8 @@ bool AnimBase::SetFacingFromDirection(Vector3 *direction, bool useElevation)
             float yaw = Vector3::ToAngle(*direction);
             float pitch = useElevation ? Vector3::Elevation(direction) : Quaternion::Pitch(&q);
             float roll = Quaternion::Roll(q);
-            Quaternion out;
             Graphics::IBaseObject *model = static_cast<Graphics::IBaseObject *>(base);
-            model->SetOrientation(Quaternion::FromYawPitchRoll(&out, yaw, pitch, roll));
+            model->SetOrientation(&Quaternion::FromYawPitchRoll(yaw, pitch, roll));
             return true;
         }
     }

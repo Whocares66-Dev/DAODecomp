@@ -510,25 +510,27 @@ Math::Vector4f PartyFollow::SlotOffsetLocation(const Math::Vector4f &leaderPos, 
     out->z = leaderPos.z;
     Math::Vector4f rot;
     Math::Vector4f nrm;
-    Math::Vector4f buf;
-    buf.x = slotLength[0];
-    buf.y = slotLength[1];
-    buf.z = slotLength[2];
+    Vector3 *__restrict n;
+    {
+        Math::Vector4f tmp(slotLength[0], slotLength[1], slotLength[2]);
+        n = Vector3::Normalized((Vector3 *)&nrm, reinterpret_cast<const Vector3 *>(&tmp));
+    }
     Quaternion::RotateVector(
         (Vector3 *)&rot,
-        Quaternion::FromYawPitchRoll((Quaternion *)&buf,
-                                     Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(&leaderDir)), 0.0f, 0.0f),
-        Vector3::Normalized((Vector3 *)&nrm, (Vector3 *)&buf));
-    buf.x = slotLength[0];
-    buf.y = slotLength[1];
-    buf.z = slotLength[2];
-    float sum = buf.x * buf.x + buf.y * buf.y + buf.z * buf.z;
-    float len = (float)sqrt(sum);
-    __m128 o = *reinterpret_cast<__m128 *>(out);
-    buf.x = rot.x * len;
-    buf.y = rot.y * len;
-    buf.z = rot.z * len;
-    *reinterpret_cast<__m128 *>(out) = _mm_add_ps(o, *reinterpret_cast<__m128 *>(&buf));
+        &Quaternion::FromYawPitchRoll(Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(&leaderDir)), 0.0f, 0.0f), n);
+    {
+        Math::Vector4f buf;
+        buf.x = slotLength[0];
+        buf.y = slotLength[1];
+        buf.z = slotLength[2];
+        float sum = buf.x * buf.x + buf.y * buf.y + buf.z * buf.z;
+        float len = (float)sqrt(sum);
+        __m128 o = *reinterpret_cast<__m128 *>(out);
+        buf.x = rot.x * len;
+        buf.y = rot.y * len;
+        buf.z = rot.z * len;
+        *reinterpret_cast<__m128 *>(out) = _mm_add_ps(o, *reinterpret_cast<__m128 *>(&buf));
+    }
     return result;
 }
 

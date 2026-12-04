@@ -65,7 +65,6 @@ struct Vector3
     static Math::Vector4f *Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v); // 0x00451A30
     static float ToAngle(const Math::Vector4f &v);                                              // 0x004EE570
     static float ToAngle(const Vector3f &v);                                                    // 0x004EE570
-    static float Elevation(const Math::Vector4f *v);                                            // 0x004EE5A0
     static Vector3 *__cdecl ProjectOnto(Vector3 *__restrict out, const Vector3 *a,
                                         const Vector3 *b); // 0x0076EA20
     void *CopyXYZ(void *src);                              // 0x004D4580
@@ -123,10 +122,4 @@ struct Vector3
         y = y_;
         z = z_;
     }
-#ifdef DAO_VECTOR3_EQUALS_VECTOR3F // HACK(0x004EED50)
-    // The same on 16-aligned Vector3f, returning int: Geometry::NearestPointOnSegment 0x004EED76 tests eax.
-    // Opt-in: one more member here flips register ties in declaration-count-sensitive functions
-    // (Store::Store 0x007ED830, BuildPrimitiveBlueprint 0x00557590; docs/linking.md).
-    static int __cdecl Equals(const Vector3f *a, const Vector3f *b); // 0x004D4EB0
-#endif
 };
