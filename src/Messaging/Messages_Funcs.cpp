@@ -21,15 +21,6 @@ template __declspec(noinline) std::pair<MessageFactoryEntries::iterator, bool> M
 // FUNCTION: 0x00488AC0 stdext::hash_map<unsigned int, Messages::MessageFactoryEntry>::operator[]
 template __declspec(noinline) Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
 
-namespace Messages
-{
-ECBase::ECString EnsureMessageSuffix(const ECBase::ECString &name);
-Message *FromText(const ECBase::ECString &text);
-BindingTextRegistry *GetBindingTextRegistry();
-Message *FromBindingText(const ECBase::ECString &text);
-void RegisterMessageName(int typeId, const ECBase::ECString &name);
-} // namespace Messages
-
 extern IdMap<ECBase::ECString> g_messageNamesById;
 extern StringMap<unsigned int, ECBase::ECString> g_messageIdsByName;
 
@@ -118,48 +109,7 @@ void *StreamReadFloat4(std::wistream *stream, float *value)
 
 namespace Messages
 {
-// FUNCTION: 0x00524D40
-Message *FromGFxValues(const ECBase::ECString &name, void *values, unsigned int count)
-{
-    GFxValueDataStream stream;
-    stream.SetValues(values, count);
-    ECBase::ECString fullName = EnsureMessageSuffix(name);
-    MessageFactoryRegistry *factory = MessageFactoryRegistry::Get();
-    const wchar_t *text = fullName.c_str();
-    unsigned int hash = Crc32Wide(text, fullName.size());
-    Message *message = factory->CreateByHash(hash);
-    if (message != 0)
-        message->Read(&stream);
-    return message;
-}
 } // namespace Messages
-
-// FUNCTION: 0x00613A30
-Messages::BindingTextRegistry *Messages::GetBindingTextRegistry()
-{
-    static BindingTextRegistry s_registry;
-    return &s_registry;
-}
-
-// FUNCTION: 0x007957D0
-Messages::Message *Messages::FromBindingText(const ECBase::ECString &text)
-{
-    InputStringDataStream stream;
-    stream.SetText(text);
-    ECBase::ECString name;
-    DataStream *input = &stream;
-    input->ReadString(&name);
-    name = EnsureMessageSuffix(name);
-    MessageFactoryRegistry *factory = GetBindingTextRegistry();
-    const wchar_t *content = name.c_str();
-    unsigned int hash = Crc32Wide(content, name.size());
-    Message *result = factory->CreateByHash(hash);
-    if (result != 0)
-    {
-        result->Read(&stream);
-    }
-    return result;
-}
 
 // From src/Messaging/0x004D20E0_Messages_Post.cpp
 namespace Messages
@@ -181,24 +131,3 @@ namespace Messages
 // message the rest of the text builds.
 PostedMessage FromCallbackText(const ECBase::ECString &text);
 } // namespace Messages
-
-// FUNCTION: 0x00524BE0
-Messages::PostedMessage Messages::FromCallbackText(const ECBase::ECString &text)
-{
-    ECBase::ECString head = text.CheckedSubstring(0, text.find_first_of(L" ", 0));
-    unsigned int dot = head.find_last_of(L".", 0xffffffff);
-    ECBase::ECString name = head.CheckedSubstring(0, dot);
-    ECBase::ECString rest = text.CheckedSubstring(dot + 1, 0xffffffff);
-    SmartData::IAttribute *token = SmartData::TokenManager::Get()->Find(name, 0);
-    if (token)
-    {
-        void *receiver = token->GetOwner();
-        if (receiver)
-        {
-            Message *message = FromText(rest);
-            if (message)
-                return PostedMessage(static_cast<MessageReceiver *>(receiver), message);
-        }
-    }
-    return PostedMessage(0, 0);
-}

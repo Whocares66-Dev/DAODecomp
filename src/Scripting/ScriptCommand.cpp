@@ -427,32 +427,9 @@ static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreaturePro
     return *static_cast<CreatureProperty **>(properties.At(index));
 }
 
-// The script command calls this pool-string overload out of line.
-// FUNCTION: 0x004C25D0
-__declspec(noinline) void ECBase::ECString::Insert(const ECString &value, unsigned position)
-{
-    if (position <= size())
-        insert(position, value, 0, npos);
-}
-
 static __forceinline int StackPushString(const ECBase::ECString &s)
 {
     return g_pVirtualMachine->StackPushString(const_cast<ECBase::ECString *>(&s));
-}
-
-// From src/Scripting/0x0064E990_ScriptCommand_CONSOLECOMMAND.cpp
-// FUNCTION: 0x0064E990
-int ScriptCommand::CONSOLECOMMAND(int, int)
-{
-    ECBase::ECString a;
-    ECBase::ECString b;
-    if (g_pVirtualMachine->StackPopString(&a) == 0)
-        return Scripting::VMError::StackUnderflow;
-    Console::Console *c = (Console::Console *)Console::Console::Get();
-    b = c->ExecuteCommand(a, false);
-    if (g_pVirtualMachine->StackPushString(&b) == 0)
-        return Scripting::VMError::StackOverflow;
-    return 0;
 }
 
 static __forceinline Vector3 *AsVector3(Math::Vector4f *v)
@@ -473,6 +450,29 @@ struct RawScriptVariableKey
         return *reinterpret_cast<ScriptVariableKey *>(storage);
     }
 };
+
+// The script command calls this pool-string overload out of line.
+// FUNCTION: 0x004C25D0
+__declspec(noinline) void ECBase::ECString::Insert(const ECString &value, unsigned position)
+{
+    if (position <= size())
+        insert(position, value, 0, npos);
+}
+
+// From src/Scripting/0x0064E990_ScriptCommand_CONSOLECOMMAND.cpp
+// FUNCTION: 0x0064E990
+int ScriptCommand::CONSOLECOMMAND(int, int)
+{
+    ECBase::ECString a;
+    ECBase::ECString b;
+    if (g_pVirtualMachine->StackPopString(&a) == 0)
+        return Scripting::VMError::StackUnderflow;
+    Console::Console *c = (Console::Console *)Console::Console::Get();
+    b = c->ExecuteCommand(a, false);
+    if (g_pVirtualMachine->StackPushString(&b) == 0)
+        return Scripting::VMError::StackOverflow;
+    return 0;
+}
 
 // From src/Scripting/0x0064F310_ScriptCommand_VECTORTOANGLE.cpp
 // FUNCTION: 0x0064F310

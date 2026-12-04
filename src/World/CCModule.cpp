@@ -158,12 +158,6 @@ struct ModuleIdInfo
     unsigned version;
 };
 
-// FUNCTION: 0x0051B370
-ECBase::ECString CCModule::ForScript_GetName()
-{
-    return name;
-}
-
 // From src/World/0x005FE140_CCModule_DropAreaList.cpp
 // FUNCTION: 0x005FE140
 void CCModule::DropAreaList()

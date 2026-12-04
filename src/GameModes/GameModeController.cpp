@@ -1,8 +1,12 @@
+// The original translation unit of the object 0x0063FF40..0x00642BA0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
+#define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 #include <windows.h>
 #undef CreateDirectory
 #include <time.h>
 #include <new>
-
 #include "GameModeController.h"
 #include "GameMode.h"
 #include "ECMemory/ECMemory.h"
@@ -83,6 +87,7 @@ typedef ECBase::ECDynArray<GameModeRequest> RequestArray;
 // Out of line in the exe: the queue's sized constructor (the constructor) and
 // its release (the destructor).
 template __declspec(noinline) std::vector<GameModeRequest>::vector(size_type count);
+
 template __declspec(noinline) std::vector<GameModeRequest>::~vector();
 
 extern CClientExoApp *g_clientExoApp; // 0x00C327EC
@@ -97,20 +102,14 @@ extern const unsigned short DAT_00AF02C0;
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
+
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Messages::GameMessage,
                                                         &GameModeController::HandleMessage>
     Handler;
+
 template <> inline Handler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeController::HandleMessage_GameMessage);
-}
-
-// From
-// src/GameModes/0x0063FE70_GameModeController_HandleMessage_RawInputMessage.cpp
-// FUNCTION: 0x0063FE70
-void GameModeController::HandleMessage_RawInputMessage(void *msg)
-{
-    Messages::Send(static_cast<Messages::Message *>(msg), Eclipse::GroupedInputMappings::Get());
 }
 
 static __forceinline void ClearToken(const ECBase::ECString &name)
@@ -120,14 +119,217 @@ static __forceinline void ClearToken(const ECBase::ECString &name)
     manager->ClearObject(tokens->GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
+#include "Animation/AnimationManager.h"
+#include "CharGenGoBackMessage.h"
+#include "ExitToStartMenuMessage.h"
+#include "FindAbilityChainsMessage.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GUI/GUICharGen.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GUI/ScaleformManager.h"
+#include "GuiMovie.h"
+#include "gfx/GFxPlayer.h"
+
+static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
+{
+    int slot = slotIndex;
+    InputModes::Get()->Activate(&slot, name);
+}
+
+static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
+{
+    int slot = slotIndex;
+    InputModes::Get()->Deactivate(&slot, name);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, FindAbilityChainsMessage,
+                                                        &GameModeCharGen::HandleMessage>
+    FindAbilityChainsHandler;
+
+template <> inline FindAbilityChainsHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GameModeCharGen::HandleMessage_FindAbilityChainsMessage);
+}
+
+#include "CCObject.h"
+#include "CResGFF.h"
+#include "CResRef.h"
+#include "CCCombatData.h"
+#include "AnimationEvent.h"
+#include "ItemMove.h"
+#include "CCAreaOfEffectObject.h"
+#include "Gff4/BlockRef.h"
+#include "ECBase/ECString.h"
+#include <xmmintrin.h>
+#include "CGameObject.h"
+#include "AnimBase.h"
+#include "EffectsHolder.h"
+#include "Math/Vector3.h"
+#include "AnimModelLods.h"
+#include "Graphics/IBaseObject.h"
+#include "CRoom.h"
+#include "CGameEffect.h"
+#include "EffectList.h"
+#include "Gff4/StructReader.h"
+#include "Quaternion.h"
+#include "CRules.h"
+#include <dao_x87.h>
+#include "Math/Vector4f.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/Template.h"
+#include "EffectMatcherVector.h"
+#include "CurrentActionQueue.h"
+#include "CSCommandHandler.h"
+#include "CDataArrays.h"
+#include "CSSubActionHandler.h"
+#include "SubAction.h"
+#include "VisualEffectParams.h"
+#include "SEffectsHolder.h"
+#include "ResRef.h"
+#include "GameModeDialogData.h"
+#include "ObjectTimer.h"
+#include "LodManager.h"
+#include "AnimationRequest.h"
+#include "Command.h"
+#include "CVirtualMachine.h"
+#include "VfxManager.h"
+#include "GraphicsStructures/Object.h"
+#include "GdaTables.h"
+#include "CAmbientDialogManager.h"
+#include "FloatyLayer.h"
+#include "ObjectMap.h"
+#include "CGameObjectArray.h"
+#include "EventListener.h"
+#include "SubActionPool.h"
+#include "CClientOptions.h"
+#include "AnimationPlacement.h"
+#include "CProjectile.h"
+#include "ItemRepository.h"
+#include "Journal.h"
+#include "LookAt.h"
+#include "Graphics/IAnimatable.h"
+#include <math.h>
+#include <stdlib.h>
+#include "Math/Plane.h"
+#include "Math/Vector3f.h"
+#include <float.h>
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern CClientOptions *g_ClientOptions;
+
+extern const unsigned char DAT_00B59407;
+
+extern unsigned char g_objectGlowEnabled;
+
+extern CRules *g_rules;
+
+#include "World.h"
+#include "WideStringStream.h"
+#include "GameModeLoadingState.h"
+#include "Gff4/Field.h"
+#include "Game/ScriptConstants.h"
+#include "Gff4/FieldIds.h"
+#include "AnimEvent.h"
+#include "CommandParameterBlock.h"
+
+template __declspec(noinline)
+WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
+
+namespace
+{
+class ScopedVisualEffectParams : public VisualEffectParams
+{
+  public:
+    ScopedVisualEffectParams()
+    {
+        f0 = 0;
+        owner = -1;
+        scale = 1.0f;
+        tint = 0;
+    }
+    ~ScopedVisualEffectParams()
+    {
+        ReleaseTint();
+    }
+};
+
+} // namespace
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+namespace Lod
+{
+unsigned char __cdecl IsModelLevelAtMost2(void *object);
+
+}
+
+extern LodManager g_lodManager;
+
+typedef ECBase::ECList<Command *>::Cursor CommandCursor;
+
+namespace std
+{
+template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
+
+template __declspec(noinline) void list<unsigned int>::pop_front();
+
+} // namespace std
+
+class Commands
+{
+  public:
+    int Start(void *a, void *b); // 0x0064A500
+    void End(int a);             // 0x0064A510
+};
+
+namespace std
+{
+template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
+
+template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const &);
+
+} // namespace std
+
+void *operator new(unsigned int size);
+
+void operator delete(void *p);
+
+extern CVirtualMachine *g_pVirtualMachine;
+
+extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
+
+extern ECBase::ECString g_emptyString;
+
+template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
+
+template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
+
+template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
+
+template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
+
+static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
+                                                  const ECBase::ECList<Command *>::Cursor *__restrict position)
+{
+    if (position->second)
+    {
+        return *position->first;
+    }
+    return queue.defaultValue;
+}
+
 // Keep the COMDAT out of line so callers use the executable's register
 // convention.
 // FUNCTION: 0x0063FF40
-inline __declspec(noinline) DAO_IMPLEMENT_CLASS_INFO(GameModeController, SmartData::SmartObject::StaticClassInfo())
+inline __declspec(noinline) Messages::ClassInfo *GameModeController::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+}
 
-    // From src/GameModes/0x0063FFA0_GameModeController_DestroyModes.cpp
-    // FUNCTION: 0x0063FFA0
-    void GameModeController::DestroyModes()
+// From src/GameModes/0x0063FFA0_GameModeController_DestroyModes.cpp
+// FUNCTION: 0x0063FFA0
+void GameModeController::DestroyModes()
 {
     ClearToken(L"GameModeController");
     int i = 0;
@@ -177,6 +379,19 @@ bool GameModeController::HandleMessage_GameMessage(const ::Messages::GameMessage
         }
     }
     return handled;
+}
+
+// FUNCTION: 0x006400C0
+bool GameModeCharGen::HandleMessage_ExitToStartMenuMessage(const ::ExitToStartMenuMessage &)
+{
+    g_clientExoApp->ReturnToStartMenu(0);
+    return true;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool GameModeCharGen::RunsWorld()
+{
+    return 0;
 }
 
 // From src/GameModes/0x006400E0_GameModeController_HandleMessage_GUIMessage.cpp
@@ -290,6 +505,13 @@ void GameModeController::OnPausedChanged(bool paused)
     }
 }
 
+// From src/Game/0x00640310_CCObject_GetNameText.cpp
+// FUNCTION: 0x00640310
+void *CCObject::GetNameText()
+{
+    return nameAttribute.GetValueAddress()->GetText();
+}
+
 // From src/GameModes/0x00640360_GameModeController_HasLoadingRequest.cpp
 // FUNCTION: 0x00640360
 bool GameModeController::HasLoadingRequest()
@@ -392,6 +614,7 @@ void GameModeController::RegisterHandler_GameMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, ShutDownToStartMenuMessage,
                                                         &GameModeController::HandleMessage>
     Handler_0x00640550;
+
 template <> inline Handler_0x00640550::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeCharGen::HandleMessage_ExitToStartMenuMessage);
@@ -419,6 +642,7 @@ void GameModeController::RegisterHandler_ShutDownToStartMenuMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, GUI::GUIMessage,
                                                         &GameModeController::HandleMessage>
     Handler_0x006405D0;
+
 template <> inline Handler_0x006405D0::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeController::HandleMessage_GUIMessage);
@@ -441,6 +665,7 @@ void GameModeController::RegisterHandler_GUIMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, OpenConsoleMessage,
                                                         &GameModeController::HandleMessage>
     Handler_0x00640630;
+
 template <> inline Handler_0x00640630::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeController::HandleMessage_OpenConsoleMessage);
@@ -468,6 +693,7 @@ void GameModeController::RegisterHandler_OpenConsoleMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, PauseMessage,
                                                         &GameModeController::HandleMessage>
     Handler_0x006406B0;
+
 template <> inline Handler_0x006406B0::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeController::HandleMessage_PauseMessage);
@@ -495,6 +721,7 @@ void GameModeController::RegisterHandler_PauseMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, UnpauseMessage,
                                                         &GameModeController::HandleMessage>
     Handler_0x00640730;
+
 template <> inline Handler_0x00640730::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeController::HandleMessage_UnpauseMessage);
@@ -522,6 +749,7 @@ void GameModeController::RegisterHandler_UnpauseMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, UserTogglePauseMessage,
                                                         &GameModeController::HandleMessage>
     Handler_0x006407B0;
+
 template <> inline Handler_0x006407B0::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeController::HandleMessage_UserTogglePauseMessage);
@@ -549,6 +777,7 @@ void GameModeController::RegisterHandler_UserTogglePauseMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, SaveGameMessage,
                                                         &GameModeController::HandleMessage>
     Handler_0x00640830;
+
 template <> inline Handler_0x00640830::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeController::HandleMessage_LoadGameMessage);
@@ -576,6 +805,7 @@ void GameModeController::RegisterHandler_SaveGameMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, LoadGameMessage,
                                                         &GameModeController::HandleMessage>
     Handler_0x006408B0;
+
 template <> inline Handler_0x006408B0::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeController::HandleMessage_LoadGameMessage);
@@ -603,6 +833,7 @@ void GameModeController::RegisterHandler_LoadGameMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, SelectNextCharacterMessage,
                                                         &GameModeController::HandleMessage>
     Handler_0x00640930;
+
 template <> inline Handler_0x00640930::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeController::HandleMessage_SelectNextCharacterMessage);
@@ -630,6 +861,7 @@ void GameModeController::RegisterHandler_SelectNextCharacterMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, SelectPreviousCharacterMessage,
                                                         &GameModeController::HandleMessage>
     Handler_0x006409B0;
+
 template <> inline Handler_0x006409B0::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeController::HandleMessage_SelectNextCharacterMessage);
@@ -657,6 +889,7 @@ void GameModeController::RegisterHandler_SelectPreviousCharacterMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, RawInputMessage,
                                                         &GameModeController::HandleMessage>
     Handler_0x00640A30;
+
 template <> inline Handler_0x00640A30::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeController::HandleMessage_RawInputMessage);
@@ -988,6 +1221,7 @@ SmartData::SmartObject *GameModeController::Clone()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, SetGameModeMessage,
                                                         &GameModeController::HandleMessage>
     Handler_0x006417F0;
+
 template <> inline Handler_0x006417F0::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeController::HandleMessage_SetGameModeMessage);
@@ -1030,6 +1264,7 @@ static __forceinline void SetSwitchFields(GameModeController *self, int mode, in
 namespace Messages
 {
 void __cdecl RegisterFactories();
+
 }
 
 static __forceinline void RegisterControllerToken(const ECBase::ECString &name, GameModeController *controller)
@@ -1222,14 +1457,12 @@ void GameModeController::Shutdown()
     SwitchMode();
 }
 
-// From
-// src/GameModes/0x00642050_GameModeController_HandleMessage_TakeScreenshotMessage.cpp
 namespace ECFileAccess
 {
 bool __cdecl CreateDirectory(const ECBase::ECString &, bool);
+
 }
 
-extern Eclipse::IGraphicsInternal *g_graphics;
 extern const ECBase::ECString g_screenshotJpgExtension(L".jpg");
 
 static __forceinline ECBase::ECString &AsECString(const ECBase::ECString &s)
@@ -1340,6 +1573,7 @@ bool GameModeController::HandleMessage_TakeScreenshotMessage(const TakeScreensho
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, TakeScreenshotMessage,
                                                         &GameModeController::HandleMessage>
     Handler_0x00642A50;
+
 template <> inline Handler_0x00642A50::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeController::HandleMessage_TakeScreenshotMessage);
@@ -1405,19 +1639,6 @@ void GameModeController::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         GameModeController::RegisterMessageHandlers();
     }
-}
-
-// FUNCTION: 0x00694990
-void *GetControlledCreature()
-{
-    return g_clientExoApp->GetControlledCreature();
-}
-
-// From src/GameModes/0x006949C0_GameModeController_RequestCameraReset.cpp
-// FUNCTION: 0x006949C0
-void __fastcall GameModeController::RequestCameraReset(GameMode *)
-{
-    g_clientExoApp->gameModeController->cameraController->resetPending = true;
 }
 
 ECBase::ECString GameModeController::s_screenshotPrefix(L"Screenshot");

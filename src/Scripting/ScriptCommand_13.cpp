@@ -54,12 +54,6 @@ extern CVirtualMachine *g_pVirtualMachine;
 extern CClientExoApp *g_clientExoApp;
 extern const unsigned int DAT_00AF046C;
 
-struct EngineStructure
-{
-    int unk0;
-    CDataArrays *arrays;
-};
-
 // From src/Scripting/0x00656A50_ScriptCommand_SETLOCALOBJECT.cpp
 // FUNCTION: 0x00656A50
 int ScriptCommand::SETLOCALOBJECT(int, int)
@@ -315,14 +309,14 @@ int ScriptCommand::LOADCUTSCENE(int, int)
 int ScriptCommand::GETCOMMANDFLOAT(int, int)
 {
     float result = 0.0f;
-    EngineStructure *obj = 0;
+    Command *obj = 0;
     int index = 0;
     if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)(int *)&obj) == 0)
         return -639;
     if (g_pVirtualMachine->StackPopInteger(&index) == 0)
         return -639;
     if (obj != 0)
-        result = obj->arrays->GetFloat(index);
+        result = obj->data->GetFloat(index);
     if (g_pVirtualMachine->StackPushFloat(result) == 0)
         return -638;
     ((CommandPool *)(this))->ReleaseCommand(&obj);

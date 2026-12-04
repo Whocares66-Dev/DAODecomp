@@ -3,7 +3,9 @@
 class ItemFilter
 {
   public:
-    ItemFilter();
+    ItemFilter()
+    {
+    }
     virtual ~ItemFilter()
     {
     }

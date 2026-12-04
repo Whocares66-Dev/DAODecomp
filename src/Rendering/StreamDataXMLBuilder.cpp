@@ -986,18 +986,6 @@ GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder(void *attributeMa
         this->frequency = frequency.WideToLongSigned();
 }
 
-// FUNCTION: 0x00747B70
-void GraphicsStructures::StreamDataXMLBuilder::SetDataType(int value)
-{
-    dataType = value;
-}
-
-// FUNCTION: 0x00747B90
-void GraphicsStructures::StreamDataXMLBuilder::SetIndexCount(int value)
-{
-    indexCount = value;
-}
-
 // folded in the exe with Stub::GetDword_0x3C (0x004F6A90)
 int GraphicsStructures::StreamDataXMLBuilder::GetDataSize()
 {

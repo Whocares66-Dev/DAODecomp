@@ -2135,13 +2135,6 @@ void CClientExoApp::PlayStartupMoviesOrReturnToStartMenu()
     ReturnToStartMenu(0);
 }
 
-// From src/App/0x00745DF0_CClientExoApp_AcquireTimeScale.cpp
-// FUNCTION: 0x00745DF0
-void CClientExoApp::AcquireTimeScale(unsigned int creatureId)
-{
-    timeScaleHolds.push_back(creatureId);
-}
-
 // FUNCTION: 0x005D5080
 int CClientExoApp::LoadModuleResources(const ECBase::ECString & /*moduleName*/)
 {

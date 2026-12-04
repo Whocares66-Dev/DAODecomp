@@ -75,7 +75,7 @@ Messages::ClassInfo CCItem::s_classInfo = {-1, 0};
 #undef GetObject
 #endif
 
-__forceinline Messages::Private::MessageHandler::MessageHandler()
+inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
@@ -306,12 +306,6 @@ void CCItem::ReleaseReservation(unsigned int creatureId)
 LocString CCItem::GetDescription()
 {
     return *description.GetValueAddress();
-}
-
-// FUNCTION: 0x00743990
-ECBase::ECString CCItem::GetIconName()
-{
-    return *icon.GetValueAddress();
 }
 
 // FUNCTION: 0x00752B10
@@ -2509,14 +2503,14 @@ bool CCItem::HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage *msg)
     return success;
 }
 
-struct InventoryFlagsGuard
+struct ItemInventoryFlagsGuard
 {
     unsigned int saved;
-    __forceinline InventoryFlagsGuard(unsigned int flags) : saved(g_inventoryFlags)
+    __forceinline ItemInventoryFlagsGuard(unsigned int flags) : saved(g_inventoryFlags)
     {
         g_inventoryFlags |= flags;
     }
-    __forceinline ~InventoryFlagsGuard()
+    __forceinline ~ItemInventoryFlagsGuard()
     {
         g_inventoryFlags = saved;
     }
@@ -2540,7 +2534,7 @@ bool CCItem::HandleMessage_DetachRuneFromItemMessage(DetachRuneFromItemMessage *
             {
                 if (g_clientExoApp->GetParty()->inventory != 0)
                 {
-                    InventoryFlagsGuard flags(0x14);
+                    ItemInventoryFlagsGuard flags(0x14);
                     {
                         ItemLocation *dest = g_clientExoApp->GetParty()->inventory;
                         ItemMove move = ItemLocation::AddItemTo(item, dest);

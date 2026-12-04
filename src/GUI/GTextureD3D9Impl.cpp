@@ -1,5 +1,7 @@
-#include "Renderer/GTextureD3D9Impl.h"
+// The original translation unit of the object 0x00A27950..0x00A28440 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#include "Renderer/GTextureD3D9Impl.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics.h"
 #include "Graphics/GraphicsDriver.h"
@@ -7,7 +9,6 @@
 #include "Graphics/Texture2D.h"
 #include "Graphics/TextureInternal.h"
 #include <string.h>
-
 #include "Renderer/ScaleformRenderer.h"
 #include "SmartData/Attribute.h"
 #include "TexManager/TextureManager.h"
@@ -18,7 +19,8 @@ void __cdecl SoftwareResample(void *dst, int dstWidth, int dstHeight, int dstPit
 namespace Renderer
 {
 void __cdecl MipDownsample2xA8(int *width, int *height, unsigned char *pixels);
-} // namespace Renderer
+
+}
 
 namespace
 {
@@ -31,7 +33,58 @@ __forceinline void RemoveTextureNode(GRendererNode *node)
     node->pPrev = 0;
     node->pNext = 0;
 }
+
 } // namespace
+
+#include "SaveGame.h"
+#include "Gff4/BlockRef.h"
+#include "LocString.h"
+#include "CClientOptions.h"
+#include "CCParty.h"
+#include "Eclipse/GroupedInputMappings.h"
+#include <windows.h>
+#include "ECBase/ECString.h"
+#include "C2DASource.h"
+#include <wchar.h>
+#include <stdarg.h>
+#include <xstring>
+#include "CRules.h"
+#include "GUI/GUISystem.h"
+#include "CClientExoApp.h"
+#include "GUI/ScaleformManager.h"
+#include "GuiMovie.h"
+#include "gfx/GFxPlayer.h"
+#include "ECBase/ECDynArray.h"
+#include "GUI/HighlightInfo.h"
+#include "ECResMan/ResMan.h"
+#include "Game/ScriptConstants.h"
+#include "Gff4/FieldIds.h"
+#include "GUI/TournamentScoreboardEntry.h"
+#include "ECFileAccess/Aliases.h"
+#include "EclipseGame.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "LockerUploadRequest.h"
+#include "OnlineFeatures.h"
+#include "PopupData.h"
+
+// From src/GUI/0x004CA960_Crc32.cpp
+// Candidate for 0x004CA960 Crc32.
+
+extern const unsigned int g_crc32Table[256];
+
+extern CClientOptions *g_ClientOptions;
+
+extern GUI::ScaleformManager *g_scaleformManager;
+
+namespace CharGen
+{
+extern wchar_t *s_rimNames[2];
+
+extern unsigned s_rimCount;
+
+void ReleaseRims();
+
+} // namespace CharGen
 
 // FUNCTION: 0x00A27950
 int Renderer::GTextureD3D9Impl::GetFormat()
@@ -39,6 +92,56 @@ int Renderer::GTextureD3D9Impl::GetFormat()
     if (d3dTexture != 0)
         return static_cast<Graphics::TextureInternal *>(d3dTexture)->vf2C();
     return -1;
+}
+
+// From src/GUI/0x00A27970_SoftwareResample.cpp
+// Candidate for 0x00A27970 SoftwareResample.
+
+void __stdcall ResampleImage(unsigned char *dst, int dstWidth, int dstHeight, int dstPitch, const unsigned char *src,
+                             int srcWidth, int srcHeight, int srcPitch, int mode);
+
+// FUNCTION: 0x00A27970
+void __cdecl SoftwareResample(void *dst, int dstWidth, int dstHeight, int dstPitch, void *src, int srcWidth,
+                              int srcHeight, int srcPitch, int bytesPerPixel)
+{
+    switch (bytesPerPixel)
+    {
+    case 1:
+        ResampleImage(reinterpret_cast<unsigned char *>(dst), dstWidth, dstHeight, dstPitch,
+                      reinterpret_cast<const unsigned char *>(src), srcWidth, srcHeight, srcPitch, 3);
+        return;
+    case 3:
+        ResampleImage(reinterpret_cast<unsigned char *>(dst), dstWidth, dstHeight, dstPitch,
+                      reinterpret_cast<const unsigned char *>(src), srcWidth, srcHeight, srcPitch, 2);
+        return;
+    case 4:
+        ResampleImage(reinterpret_cast<unsigned char *>(dst), dstWidth, dstHeight, dstPitch,
+                      reinterpret_cast<const unsigned char *>(src), srcWidth, srcHeight, srcPitch, 1);
+        return;
+    }
+}
+
+// FUNCTION: 0x00A27A20
+void Renderer::GTextureD3D9Impl::Update(int level, int count, const UpdateRect *rects, const GImageBase *image)
+{
+    if (!d3dTexture && !CallRecreate())
+        return;
+
+    Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    for (int index = 0; index < count; ++index)
+    {
+        GRect<int> rect = rects[index].src;
+        GPoint<int> point = rects[index].dest;
+        GSize<int> size(rect.Width(), rect.Height());
+        GRect<int> dest(point.x, point.y, point.x + size.Width, point.y + size.Height);
+        Graphics::LockedRect locked;
+        driver->vfunction91(d3dTexture, reinterpret_cast<void *>(level), &dest, &locked, 0);
+        for (int row = 0; row < size.Height; ++row)
+            memcpy(static_cast<UByte *>(locked.bits) + locked.pitch * row,
+                   image->pData + ((rect.Top + row) * image->Pitch + image->GetBytesPerPixel() * rect.Left),
+                   image->GetBytesPerPixel() * size.Width);
+        driver->UploadTextureLevel(d3dTexture, level, &dest.Left, reinterpret_cast<int>(&locked), 0);
+    }
 }
 
 // FUNCTION: 0x00A27B60
@@ -354,29 +457,6 @@ bool Renderer::GTextureD3D9Impl::InitTextureFromFile(const char *filename, int t
     height = 0;
     width = 0;
     return false;
-}
-
-// FUNCTION: 0x00A27A20
-void Renderer::GTextureD3D9Impl::Update(int level, int count, const UpdateRect *rects, const GImageBase *image)
-{
-    if (!d3dTexture && !CallRecreate())
-        return;
-
-    Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
-    for (int index = 0; index < count; ++index)
-    {
-        GRect<int> rect = rects[index].src;
-        GPoint<int> point = rects[index].dest;
-        GSize<int> size(rect.Width(), rect.Height());
-        GRect<int> dest(point.x, point.y, point.x + size.Width, point.y + size.Height);
-        Graphics::LockedRect locked;
-        driver->vfunction91(d3dTexture, reinterpret_cast<void *>(level), &dest, &locked, 0);
-        for (int row = 0; row < size.Height; ++row)
-            memcpy(static_cast<UByte *>(locked.bits) + locked.pitch * row,
-                   image->pData + ((rect.Top + row) * image->Pitch + image->GetBytesPerPixel() * rect.Left),
-                   image->GetBytesPerPixel() * size.Width);
-        driver->UploadTextureLevel(d3dTexture, level, &dest.Left, reinterpret_cast<int>(&locked), 0);
-    }
 }
 
 // FUNCTION: 0x00A283B0

@@ -113,6 +113,12 @@ Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > 
     Multithreading::SynchSafePointer<GraphicsStructures::Morph>(0));
 extern const unsigned int DAT_00AF046C;
 
+typedef SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
+                             SmartData::ObserverNotification>
+    PaperCreatureAttribute;
+
+__declspec(noinline) GUI::GUIPaperdoll::TattooEntry __cdecl FUN_007FEC70(ECBase::ECString name, int component);
+
 namespace CharGen
 {
 void __cdecl ReleaseRims();
@@ -1910,9 +1916,6 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
     }
 }
 
-typedef SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-    PaperCreatureAttribute;
 // The exe sets the paper creature through the attribute's vftable.
 static __declspec(noinline) void SetPaperCreature(PaperCreatureAttribute &attribute, CCCreature *creature)
 {
@@ -5346,7 +5349,6 @@ void GUI::GUIPaperdoll::SetMorphMaterialVector(const ECBase::ECString &part, con
     target.vector.Math::VectorUA4f::VectorUA4f(static_cast<const void *>(&vector4));
 }
 
-extern const unsigned int DAT_00AF046C;
 inline Resources::~Resources()
 {
     Release();
@@ -5476,11 +5478,6 @@ void GUI::GUIPaperdoll::ReadCharFile(void *fileName, CharData *out)
     out->a130.Set(name);
 }
 
-using ECBase::ECDynArray;
-using ECBase::ECString;
-using Gff4::FlatFile;
-using Gff4::FlatRef;
-
 namespace GUI
 {
 void __fastcall WriteHeroStatsXml(GUIPaperdoll *paperdoll);
@@ -5534,17 +5531,17 @@ static __forceinline void Add(Gff4::Template &record, unsigned id, const unsigne
     record.AddField(id, Gff4::FieldType(type));
 }
 
-static __forceinline void SetString(FlatRef &ref, unsigned id, const ECString &text)
+static __forceinline void SetString(Gff4::FlatRef &ref, unsigned id, const ECBase::ECString &text)
 {
-    ref.SetStringField(id, const_cast<ECString *>(&text));
+    ref.SetStringField(id, const_cast<ECBase::ECString *>(&text));
 }
 
-static __forceinline Gff4::Field *FindField(FlatRef &ref, unsigned id)
+static __forceinline Gff4::Field *FindField(Gff4::FlatRef &ref, unsigned id)
 {
     return ref.GetTemplateView().FindFieldById(id);
 }
 
-static __forceinline void WriteString(FlatRef &ref, unsigned id, const ECString &text)
+static __forceinline void WriteString(Gff4::FlatRef &ref, unsigned id, const ECBase::ECString &text)
 {
     Gff4::Field *field = FindField(ref, id);
     const wchar_t *chars = text.c_str();
@@ -5552,22 +5549,23 @@ static __forceinline void WriteString(FlatRef &ref, unsigned id, const ECString 
         ref.SetOffsetField(field, ref.file->AddString(&chars));
 }
 
-static __forceinline void SetOffset(FlatRef &ref, unsigned id, unsigned offset)
+static __forceinline void SetOffset(Gff4::FlatRef &ref, unsigned id, unsigned offset)
 {
     ref.SetOffsetField(FindField(ref, id), offset);
 }
 
-static __forceinline void SetDword(FlatRef &ref, unsigned id, const unsigned &value)
+static __forceinline void SetDword(Gff4::FlatRef &ref, unsigned id, const unsigned &value)
 {
     ref.SetDwordField(FindField(ref, id), &value);
 }
 
-static __forceinline void SetFloat(FlatRef &ref, unsigned id, const float &value)
+static __forceinline void SetFloat(Gff4::FlatRef &ref, unsigned id, const float &value)
 {
     ref.SetFloatField(FindField(ref, id), &value);
 }
 
-static __forceinline void ListElement(FlatFile &file, unsigned offset, unsigned index, FlatRef &storage, FlatRef &out)
+static __forceinline void ListElement(Gff4::FlatFile &file, unsigned offset, unsigned index, Gff4::FlatRef &storage,
+                                      Gff4::FlatRef &out)
 {
     Gff4::FlatListRef *list = static_cast<Gff4::FlatListRef *>(file.GetOffsetFirstRefAt(&storage, offset));
     Gff4::TemplateView view;
@@ -5575,7 +5573,7 @@ static __forceinline void ListElement(FlatFile &file, unsigned offset, unsigned 
     out.Set(list->file, list->index, list->offset + 4 + stride * index);
 }
 
-static __forceinline void SetVector(FlatRef &ref, unsigned id, const Math::VectorUA4f *source)
+static __forceinline void SetVector(Gff4::FlatRef &ref, unsigned id, const Math::VectorUA4f *source)
 {
     Math::Vector4f value;
     if (!source)
@@ -5600,9 +5598,9 @@ static __forceinline AbilityMap::Iterator BeginAttributes(const AbilityMap &map)
     return first;
 }
 
-static __forceinline bool TryGetAttributeElement(FlatFile &file, unsigned offset,
+static __forceinline bool TryGetAttributeElement(Gff4::FlatFile &file, unsigned offset,
                                                  const std::map<unsigned, int> &entries, unsigned index,
-                                                 FlatRef &element)
+                                                 Gff4::FlatRef &element)
 {
     if (index >= entries.size())
         return false;
@@ -5614,8 +5612,12 @@ static __forceinline bool TryGetAttributeElement(FlatFile &file, unsigned offset
 }
 
 // FUNCTION: 0x007BE490
-void GUI::GUIPaperdoll::WriteCharFile(const ECString &path)
+void GUI::GUIPaperdoll::WriteCharFile(const ECBase::ECString &path)
 {
+    using ECBase::ECDynArray;
+    using ECBase::ECString;
+    using Gff4::FlatFile;
+    using Gff4::FlatRef;
     CCCreature *creature = sourceCreature;
     if (!creature || !creature->stats.Get() || !creature->appearance || !morphRecipe)
         return;

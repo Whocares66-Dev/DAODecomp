@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00694210..0x00694CD0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GameMode.h"
 #include "TutorialControl.h"
 #include "GameModeData.h"
@@ -52,13 +55,13 @@ void *GetControlledCreature();
 static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
-    static_cast<InputModes *>(InputModes::Get())->Activate(&slot, name);
+    InputModes::Get()->Activate(&slot, name);
 }
 
-__forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
+static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
 {
     int slot = slotIndex;
-    static_cast<InputModes *>(InputModes::Get())->Deactivate(&slot, name);
+    InputModes::Get()->Deactivate(&slot, name);
 }
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -109,16 +112,99 @@ static __forceinline void SetPlatformCursor(const ECBase::ECString &name)
 // temporary.
 static __forceinline void ClearTokenObject(const ECBase::ECString &name)
 {
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    tm->ClearObject(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
+    manager->ClearObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
-// From src/GameModes/0x0068CD50_GameModeDialog_UpdateCursorShape.cpp
-// FUNCTION: 0x0068CD50
-void GameModeDialog::UpdateCursorShape(float dt)
+#undef CreateDirectory
+#include <time.h>
+#include <new>
+#include "ECMemory/ECMemory.h"
+#include "Console/Console.h"
+#include "InputMapper.h"
+#include "SpellRimSlots.h"
+#include "GameModeCombat.h"
+#include "GameModeDead.h"
+#include "GameModeCutscene.h"
+#include "GameModeFixed.h"
+#include "GameModeGUI.h"
+#include "GameModePregame.h"
+#include "GameModeLoading.h"
+#include "GameModeMovie.h"
+#include "GameModePartyPicker.h"
+#include "IGUISystem.h"
+#include "ClientAIMaster.h"
+#include "AIMaster.h"
+#include "Math/SineFade.h"
+#include "Messages/GameMessage.h"
+#include "Messages/Message.h"
+#include "ShutDownToStartMenuMessage.h"
+#include "GameModeCharGen.h"
+#include "GUI/GUIMessage.h"
+#include "OpenConsoleMessage.h"
+#include "PauseMessage.h"
+#include "UnpauseMessage.h"
+#include "UserTogglePauseMessage.h"
+#include "SaveGameMessage.h"
+#include "LoadGameMessage.h"
+#include "SelectNextCharacterMessage.h"
+#include "SelectPreviousCharacterMessage.h"
+#include "RawInputMessage.h"
+#include "SetGameModeMessage.h"
+#include "TakeScreenshotMessage.h"
+#include "CameraControllerExplore.h"
+#include "CCArea.h"
+#include "CCPlaceable.h"
+#include "CScriptEvent.h"
+#include "ECBase/ECDynArray.h"
+#include "Eclipse/GroupedInputMappings.h"
+#include "ECFileAccess/Aliases.h"
+#include "ECFileAccess/ImageTextInfo.h"
+#include "LocString.h"
+#include "SaveGame.h"
+#include "CCParty.h"
+#include "CCCreatureStats.h"
+#include "DateTimeLocalization.h"
+#include "Renderer/ShaderParameter.h"
+
+bool IsLogSuppressed();
+
+// The request queue as the engine array it is used as (the header declares the
+// std::vector it derives from).
+typedef ECBase::ECDynArray<GameModeRequest> RequestArray;
+
+// Out of line in the exe: the queue's sized constructor (the constructor) and
+// its release (the destructor).
+template __declspec(noinline) std::vector<GameModeRequest>::vector(size_type count);
+
+template __declspec(noinline) std::vector<GameModeRequest>::~vector();
+
+static __forceinline void PushInputMode(const ECBase::ECString &name)
 {
-    GameMode::UpdateIdleCursor(dt);
+    InputModes::Get()->Push(&name);
 }
+
+extern const unsigned short DAT_00AF02C0;
+
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Messages::GameMessage,
+                                                        &GameModeController::HandleMessage>
+    Handler;
+
+template <> inline Handler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GameModeController::HandleMessage_GameMessage);
+}
+
+static __forceinline void ClearToken(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
+    SmartData::IAttribute *tokens = &manager->tokens;
+    manager->ClearObject(tokens->GetMemberId(const_cast<ECBase::ECString *>(&name)));
+}
+
+#include "AnimationEvent.h"
+#include "GdaTables.h"
+#include "AnimationRequest.h"
 
 // FUNCTION: 0x00694210
 GameMode::GameMode(int arg1, void *camera)
@@ -295,6 +381,12 @@ void GameMode::UpdateIdleCursor(float dt)
     static_cast<AxisPair &>(lastAxis) = p;
 }
 
+// FUNCTION: 0x00694990
+void *GetControlledCreature()
+{
+    return g_clientExoApp->GetControlledCreature();
+}
+
 // FUNCTION: 0x006949A0
 void GameMode::ProcessGUIRequest()
 {
@@ -303,6 +395,13 @@ void GameMode::ProcessGUIRequest()
     {
         gui->ShowPendingDialogBox();
     }
+}
+
+// From src/GameModes/0x006949C0_GameModeController_RequestCameraReset.cpp
+// FUNCTION: 0x006949C0
+void __fastcall GameModeController::RequestCameraReset(GameMode *)
+{
+    g_clientExoApp->gameModeController->cameraController->resetPending = true;
 }
 
 // From src/GameModes/0x006949E0_GameMode_RegisterHandler_NextPageMessage.cpp
@@ -406,27 +505,6 @@ void GameMode::RegisterMessageHandlers()
     self->RegisterHandler_PrevPageMessage();
 }
 
-// From
-// src/GameModes/0x007183A0_GameMode_HandleMessage_ShowPartyPickerMessage.cpp
-// FUNCTION: 0x007183A0
-bool GameMode::HandleMessage_ShowPartyPickerMessage(void *message)
-{
-    g_clientExoApp->gameModeController->SetGameMode(0xc, 0, 0);
-    return true;
-}
-
-// From src/GameModes/0x0076D560_GameModeFlyCam_Leave.cpp
-// FUNCTION: 0x0076D560
-void GameModeFlyCam::Leave(int arg)
-{
-    {
-        DeactivateInputMode(0, L"GameModeFlyCam");
-    }
-    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
-    camera->SetNearFar(0.25f, g_cameraFarClipDistance);
-    GameMode::Leave(arg);
-}
-
 const float GameMode::s_idleCursorSeconds = 3.0f;
 
 // Both handlers only return true: the linker folded them into Stub::ReturnTrue_4 (0x00722AE0).
@@ -438,12 +516,6 @@ bool GameMode::HandleMessage_NextPageMessage(void *message)
 bool GameMode::HandleMessage_PrevPageMessage(void *message)
 {
     return true;
-}
-
-// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-void *GameMode::IsInTargetingMode()
-{
-    return 0;
 }
 
 // the exe folds these trivial bodies with Stub::ReturnTrue (0x004137C0)
@@ -464,11 +536,6 @@ bool GameMode::UpdatesModule()
 
 // the exe folds these trivial bodies with Stub::ReturnFalse (0x005C5E80)
 bool GameMode::IsBaseMode()
-{
-    return false;
-}
-
-bool GameMode::IsFinished()
 {
     return false;
 }
@@ -506,4 +573,23 @@ void GameMode::GetCameraPose(void *, void *)
 bool GameMode::SetLoadKind(unsigned short)
 {
     return false;
+}
+
+// From src/Animation/0x00694C40_AnimationEvent_GetAnimationId.cpp
+// FUNCTION: 0x00694C40
+int AnimationEvent::GetAnimationId()
+{
+    return GdaTables::GetAnimId(this->name18);
+}
+
+// From src/Game/0x00694CB0_AnimationRequest_AnimationRequest.cpp
+// FUNCTION: 0x00694CB0
+AnimationRequest::AnimationRequest()
+{
+    speed = 1.0f;
+    state = 0;
+    animId = 0;
+    durationMs = 0;
+    flag = 0;
+    counter = 0;
 }

@@ -133,9 +133,9 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SelectResponseMessage,
                                                         &GameModeDialog::HandleMessage>
-    Handler;
+    SelectResponseHandler;
 
-template <> inline Handler::MemberFunctionMessageHandler()
+template <> inline SelectResponseHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeDialog::HandleMessage_SelectResponseMessage);
 }
@@ -198,38 +198,7 @@ static __forceinline void DeactivateDialogInputMode(int *slot, const ECBase::ECS
     InputModes::Get()->Deactivate(slot, name);
 }
 
-#pragma intrinsic(_WriteBarrier)
-
-namespace EC
-{
-namespace Cutscene
-{
-template <class T> T *__fastcall VectorBackOrDefault(std::vector<T> *times);
-
-}
-
-} // namespace EC
-
-template __declspec(noinline) bool std::vector<float>::empty() const;
-
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern const unsigned int DAT_00AF046C;
-
-// From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
-// Candidate for 0x00A3C030 CutsceneShake_FillRandom.
-
-int __cdecl rand();
-
-typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
-
-static __forceinline void Accumulate(float *dest, double value)
-{
-    value += *dest;
-    *dest = static_cast<float>(value);
-}
 
 // FUNCTION: 0x0068CC30
 bool GameModeDialog::IsParticipant(unsigned int creatureId)
@@ -284,6 +253,18 @@ void GameModeDialog::InvokeConversationOnNPCLineFinished()
 bool GameModeDialog::IsPointInBounds(float *xy)
 {
     return boundsMin.x < xy[0] && xy[0] < boundsMax.x && boundsMin.y < xy[1] && xy[1] < boundsMax.y;
+}
+
+// From src/GameModes/0x0068CD50_GameModeDialog_UpdateCursorShape.cpp
+// FUNCTION: 0x0068CD50
+void GameModeDialog::UpdateCursorShape(float dt)
+{
+    GameMode::UpdateIdleCursor(dt);
+}
+
+bool GameMode::IsFinished()
+{
+    return false;
 }
 
 // FUNCTION: 0x0068CD80
@@ -930,7 +911,7 @@ Messages::ClassInfo *GameModeDialog::GetClassInfo()
 // FUNCTION: 0x0068F0F0
 void GameModeDialog::RegisterHandler_SelectResponseMessage()
 {
-    Handler *h = new Handler();
+    SelectResponseHandler *h = new SelectResponseHandler();
     if ((SelectResponseMessage::GetType::s_guard & 1) == 0)
     {
         SelectResponseMessage::GetType::s_guard = SelectResponseMessage::GetType::s_guard | 1;

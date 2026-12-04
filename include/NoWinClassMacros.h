@@ -13,3 +13,9 @@
 #ifdef PlaySound
 #undef PlaySound
 #endif
+#ifdef SendMessage
+#undef SendMessage
+#endif
+#ifdef PostMessage
+#undef PostMessage
+#endif

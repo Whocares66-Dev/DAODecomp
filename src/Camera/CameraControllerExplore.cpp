@@ -1,42 +1,282 @@
-#include <CameraControllerExplore.h>
+// The original translation unit of the object 0x0076D3C0..0x00771540 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "GameModeFlyCam.h"
+#include "GameMode.h"
+#include "Messages/MessageObserver.h"
+#include "SmartData/IAttribute.h"
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observer.h"
+#include "Messages/Observable.h"
+#include "ECBase/ECHashMap.h"
+#include "ECBase/ECHashParams.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/InternalStorage.h"
+#include "SmartData/NamedMemberLookup.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/SmartObject.h"
+#include "CameraRig.h"
+#include "Input.h"
+#include "Quaternion.h"
+#include "GameModeData.h"
+#include "InputModes.h"
+#include "EclipseGame.h"
+#include "Eclipse/IPlatform.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/ICamera.h"
+#include "Math/Vector3.h"
+#include <intrin.h>
+#pragma intrinsic(_ReadWriteBarrier)
+#include "NoWinClassMacros.h"
+
+extern const double DAT_00B1D690;
+
+extern const double DAT_00B02CC0;
+
+extern const double DAT_00B1D6A0;
+
+Messages::ClassInfo GameModeFlyCam::s_classInfo = {-1, 0};
+
+namespace SmartData
+{
+typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup,
+                  InternalStorage, ObserverNotification>
+    ObjectAttribute;
+
+}
+
+__forceinline void *operator new(unsigned int, Quaternion *p)
+{
+    return p;
+}
+
+__forceinline float GetAxis(int key)
+{
+    return Input::Get()->FloatValue(&key);
+}
+
+__forceinline int GetIntAxis(int key)
+{
+    return Input::Get()->IntValue(&key);
+}
+
+__forceinline bool IsKeyDown(int key)
+{
+    return Input::Get()->IsDown(&key);
+}
+
+// The input mode names are the caller's temporaries (no /GS buffer cookie, as
+// the original): inline helpers taking them by const reference (AGENTS.md's
+// string rules).
+static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
+{
+    int slot = slotIndex;
+    InputModes::Get()->Activate(&slot, name);
+}
+
+static __forceinline void ActivateInputMode(const ECBase::ECString &name)
+{
+    int slot = 0;
+    InputModes::Get()->Activate(&slot, name);
+}
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern const float g_cameraFarClipDistance;
+
+extern const float g_minPitchDegrees;
+
+static __forceinline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
+{
+    return game->platform;
+}
+
+struct __declspec(align(16)) AlignedVector
+{
+    Vector3 xyz;
+    float w;
+};
+
+#include "TutorialControl.h"
+#include "CCCreature.h"
+#include "CCModule.h"
+#include "CClientExoApp.h"
+#include "NextPageMessage.h"
+#include "MessageRegistry.h"
+#include "Messages/Private/MessageHandler.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "PrevPageMessage.h"
+#include "GameModeController.h"
+#include "LodManager.h"
+#include "GameModeDialog.h"
+#include "GameModeExplore.h"
+#include "PlayerSteering.h"
+#include <windows.h>
+#include "ECBase/ECString.h"
+#include "OnlineFeatures.h"
+#include "SaveLoadProxy.h"
+#include "CAmbientDialogManager.h"
+#include "SmartData/TokenManager.h"
+#include "GUI/DragonAgeGUISystem.h"
+#undef GameModeData
+
+extern LodManager g_lodManager;
+
+void *GetControlledCreature();
+
+static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
+{
+    int slot = slotIndex;
+    InputModes::Get()->Deactivate(&slot, name);
+}
+
+inline Messages::Private::MessageHandler::MessageHandler()
+{
+}
+
+class GameModeController;
+
+class CameraRig;
+
+extern CClientExoApp *g_clientExoApp;
+
+static __forceinline void SetCursorText(IGUISystem *gui, const ECBase::ECString &text)
+{
+    gui->SetCursor(const_cast<ECBase::ECString *>(&text));
+}
+
+static __forceinline int GetLastAxisX(const GameMode *mode)
+{
+    return mode->lastAxis.x;
+}
+
+static __forceinline int GetLastAxisY(const GameMode *mode)
+{
+    return mode->lastAxis.y;
+}
+
+// the exe calls the import thunk 0x0041E870 directly (no dllimport)
+extern "C" DWORD __stdcall GetTickCount();
+
+static __forceinline void SetPlatformCursor(const ECBase::ECString &name)
+{
+    GetPlatform(EclipseGame::Get())->SetCursorByName(const_cast<ECBase::ECString *>(&name));
+}
+
+// The token manager's object is cleared by name: the name is the caller's
+// temporary.
+static __forceinline void ClearTokenObject(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
+    manager->ClearObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+}
+
+#undef CreateDirectory
+#include <time.h>
+#include <new>
+#include "ECMemory/ECMemory.h"
+#include "Console/Console.h"
+#include "InputMapper.h"
+#include "SpellRimSlots.h"
+#include "GameModeCombat.h"
+#include "GameModeDead.h"
+#include "GameModeCutscene.h"
+#include "GameModeFixed.h"
+#include "GameModeGUI.h"
+#include "GameModePregame.h"
+#include "GameModeLoading.h"
+#include "GameModeMovie.h"
+#include "GameModePartyPicker.h"
+#include "IGUISystem.h"
+#include "ClientAIMaster.h"
+#include "AIMaster.h"
+#include "Math/SineFade.h"
+#include "Messages/GameMessage.h"
+#include "Messages/Message.h"
+#include "ShutDownToStartMenuMessage.h"
+#include "GameModeCharGen.h"
+#include "GUI/GUIMessage.h"
+#include "OpenConsoleMessage.h"
+#include "PauseMessage.h"
+#include "UnpauseMessage.h"
+#include "UserTogglePauseMessage.h"
+#include "SaveGameMessage.h"
+#include "LoadGameMessage.h"
+#include "SelectNextCharacterMessage.h"
+#include "SelectPreviousCharacterMessage.h"
+#include "RawInputMessage.h"
+#include "SetGameModeMessage.h"
+#include "TakeScreenshotMessage.h"
+#include "CameraControllerExplore.h"
+#include "CCArea.h"
+#include "CCPlaceable.h"
+#include "CScriptEvent.h"
+#include "ECBase/ECDynArray.h"
+#include "Eclipse/GroupedInputMappings.h"
+#include "ECFileAccess/Aliases.h"
+#include "ECFileAccess/ImageTextInfo.h"
+#include "LocString.h"
+#include "SaveGame.h"
+#include "CCParty.h"
+#include "CCCreatureStats.h"
+#include "DateTimeLocalization.h"
+#include "Renderer/ShaderParameter.h"
+
+bool IsLogSuppressed();
+
+// The request queue as the engine array it is used as (the header declares the
+// std::vector it derives from).
+typedef ECBase::ECDynArray<GameModeRequest> RequestArray;
+
+// Out of line in the exe: the queue's sized constructor (the constructor) and
+// its release (the destructor).
+template __declspec(noinline) std::vector<GameModeRequest>::vector(size_type count);
+
+template __declspec(noinline) std::vector<GameModeRequest>::~vector();
+
+static __forceinline void PushInputMode(const ECBase::ECString &name)
+{
+    InputModes::Get()->Push(&name);
+}
+
+extern const unsigned short DAT_00AF02C0;
+
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Messages::GameMessage,
+                                                        &GameModeController::HandleMessage>
+    Handler;
+
+template <> inline Handler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GameModeController::HandleMessage_GameMessage);
+}
+
+static __forceinline void ClearToken(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
+    SmartData::IAttribute *tokens = &manager->tokens;
+    manager->ClearObject(tokens->GetMemberId(const_cast<ECBase::ECString *>(&name)));
+}
+
 #include "Camera.h"
 #include <Math/Vector3f.h>
-
-#include "CameraRig.h"
 #include "CCCombatData.h"
-#include "CCArea.h"
-#include "CCCreature.h"
 #include "CCObject.h"
-#include "CClientExoApp.h"
 #include "CClientOptions.h"
-#include "CCParty.h"
 #include "EC/ChunkManager.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
-#include "EclipseGame.h"
-#include "GameModeController.h"
 #include "GroupHostility.h"
-#include "Input.h"
-#include "Math/Vector3.h"
-#include "OnlineFeatures.h"
-#include "SmartData/Attribute.h"
 #include "World.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ICamera.h"
-#include "Graphics/ISceneInstance.h"
 #include <Math/Plane.h>
-
 #include <math.h>
-#include <windows.h>
 #include <xmmintrin.h>
 
 // The executable calls this VC8 vector member out of line.
 template __declspec(noinline) std::vector<ActivePartyMember *>::size_type std::vector<ActivePartyMember *>::size()
     const;
 
-extern CClientExoApp *g_clientExoApp;
+template <> __declspec(noinline) ECBase::ECDynArray<ActivePartyMember *>::~ECDynArray();
+
 extern CClientOptions *g_ClientOptions;
-extern Eclipse::IGraphicsInternal *g_graphics;
 
 // Inline here: the ground plane below is destroyed with no call; only the unwind
 // funclet reaches the out-of-line copy 0x00451CA0.
@@ -45,6 +285,616 @@ inline Math::Plane::~Plane()
 }
 
 unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
+
+#include "DeathResurrectPartyMessage.h"
+
+typedef Messages::Private::MemberFunctionMessageHandler<GameModeDead, DeathResurrectPartyMessage,
+                                                        &GameModeDead::HandleMessage>
+    DeathResurrectPartyHandler;
+
+template <> inline DeathResurrectPartyHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GameModeDead::HandleMessage_DeathResurrectPartyMessage);
+}
+
+Messages::ClassInfo GameModeCombat::s_classInfo = {-1, 0};
+
+// Members and token objects removed by name: the name is the caller's
+// temporary.
+static __forceinline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
+{
+    attr->RemoveMember(attr->GetMemberId(const_cast<ECBase::ECString *>(&name)));
+}
+
+template <class O> static __forceinline void RegisterTokenObject(const ECBase::ECString &name, O *object)
+{
+    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
+    unsigned int h = Crc32Wide((void *)name.c_str(), (int)name.size());
+    tm->SetObject(h, object);
+    ((SmartData::IAttribute *)&tm->tokens)->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
+}
+
+#include <ostream>
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include <dao_x87.h>
+
+static __forceinline float Len2(Vector3 v)
+{
+    return v.y * v.y + v.x * v.x + v.z * v.z;
+}
+
+__forceinline void Multiply(volatile float &out, const volatile float &a, float b)
+{
+    out = a * b;
+}
+
+#include "Camera/VectorEase.h"
+
+struct __declspec(align(16)) AlignedBuf
+{
+    int v[4];
+};
+
+#include <Math/SineEase.h>
+
+class CArea
+{
+  public:
+    char pad0[0x658];
+    void *chunkManager;
+};
+
+// From src/GameModes/0x0076D3C0_GameModeFlyCam_GameModeFlyCam.cpp
+// FUNCTION: 0x0076D3C0
+GameModeFlyCam::GameModeFlyCam(int a, void *b) : GameMode(a, b)
+{
+    modeNumber = 6;
+}
+
+// From src/GameModes/0x0076D400_GameModeFlyCam_GameModeFlyCam.cpp
+// FUNCTION: 0x0076D400
+GameModeFlyCam::~GameModeFlyCam()
+{
+}
+
+// FUNCTION: 0x0076D450
+Messages::ClassInfo *GameModeFlyCam::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// FUNCTION: 0x0076D4A0
+void GameModeFlyCam::Enter()
+{
+    GameMode::Enter();
+    {
+        ActivateInputMode(0, L"GameModeFlyCam");
+    }
+    cameraRig->SetCollisionMode(0, true);
+    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
+    camera->SetNearFar(0.01f, g_cameraFarClipDistance);
+}
+
+// From src/GameModes/0x0076D560_GameModeFlyCam_Leave.cpp
+// FUNCTION: 0x0076D560
+void GameModeFlyCam::Leave(int arg)
+{
+    {
+        DeactivateInputMode(0, L"GameModeFlyCam");
+    }
+    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
+    camera->SetNearFar(0.25f, g_cameraFarClipDistance);
+    GameMode::Leave(arg);
+}
+
+// FUNCTION: 0x0076D620
+int GameModeFlyCam::UpdateMouseLook()
+{
+    float yaw = -(float)GetIntAxis(0x1c) * 0.5;
+    float pitch = -(float)GetIntAxis(0x1d) * 0.5;
+    if (IsKeyDown(0x26))
+    {
+        struct __declspec(align(16))
+        {
+            Quaternion q;
+            struct
+            {
+                int left, top, right, bottom;
+            } rect;
+        } look;
+        EclipseGame::Get()->GetClientRect(&look.rect);
+        yaw = Quaternion::Yaw(const_cast<Quaternion *>(&cameraRig->GetOrientation())) + yaw;
+        pitch = Quaternion::Pitch(const_cast<Quaternion *>(&cameraRig->GetOrientation())) + pitch;
+        float lower = pitch < DAT_00B1D6A0 ? g_minPitchDegrees : pitch;
+        pitch = lower > DAT_00B02CC0 ? 90.0f : (pitch < DAT_00B1D6A0 ? g_minPitchDegrees : pitch);
+        new (&look.q) Quaternion(Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f));
+        cameraRig->SetOrientation(&look.q, 0.0f, false);
+        GetPlatform(EclipseGame::Get())->HoldCursor();
+        _ReadWriteBarrier();
+        return 1;
+    }
+    else
+    {
+        int key = 0x24;
+        if (!IsKeyDown(key) && !IsKeyDown(0x25))
+        {
+            GetPlatform(EclipseGame::Get())->ReleaseCursor();
+            return 1;
+        }
+        float speed = 1.0f;
+        if (IsKeyDown(0x22))
+            speed = s_fastSpeedFactor;
+        if (IsKeyDown(0x23))
+            speed = s_slowSpeedFactor;
+        struct __declspec(align(16))
+        {
+            __declspec(align(16)) Vector3 dir;
+            union __declspec(align(16)) {
+                double rate;
+                struct
+                {
+                    float x, y, z, w;
+                } pos; // the new camera position, a Math::Vector4f
+            } temp;
+        } move;
+        move.dir.y = 0.0f;
+        move.dir.z = 0.0f;
+        move.temp.rate = speed * DAT_00B1D690;
+        move.dir.x = move.temp.rate * yaw;
+        if (pitch > 0.10000000149011612 || pitch < -0.10000000149011612)
+        {
+            if (IsKeyDown(key))
+                move.dir.y = speed * 0.25 * pitch;
+            else if (IsKeyDown(0x25))
+                move.dir.z = pitch * move.temp.rate;
+        }
+        CameraRig *__restrict rig = cameraRig;
+        const Quaternion *__restrict orientation = &rig->orientation;
+        AlignedVector rotated;
+        const Vector3 *r = Quaternion::RotateVector(&rotated.xyz, orientation, &move.dir);
+        _mm_store_ps(&move.temp.pos.x,
+                     _mm_add_ps(_mm_load_ps(&r->x), *reinterpret_cast<const __m128 *>(&rig->finalPosition)));
+        cameraRig->SetPosition((Math::Vector4f *)&move.temp.pos, 0.0f, 0);
+        GetPlatform(EclipseGame::Get())->HoldCursor();
+        return 1;
+    }
+}
+
+// FUNCTION: 0x0076D950
+bool GameModeFlyCam::UpdateAnalogInput(float dt)
+{
+    static unsigned s_guard;
+    static __declspec(align(16)) float s_yawAxis[4];
+    static __declspec(align(16)) float s_pitchAxis[4];
+    static float s_moveSpeed = 6.0f;
+    static float s_turnRate = 1.5f;
+
+    if ((s_guard & 1) == 0)
+    {
+        s_guard = s_guard | 1;
+        s_yawAxis[0] = 0;
+        s_yawAxis[1] = 0;
+        s_yawAxis[2] = 1;
+    }
+    if ((s_guard & 2) == 0)
+    {
+        s_pitchAxis[0] = 1;
+        s_guard = s_guard | 2;
+        s_pitchAxis[1] = 0;
+        s_pitchAxis[2] = 0;
+    }
+
+    struct MotionState
+    {
+        float yaw, pitch;
+        Quaternion orientation;
+        Math::Float4 position;
+        Math::Float4 direction;
+        Quaternion orientationCopy;
+        Quaternion axis;
+    } motion;
+    AxisVector3 rotated;
+    *(int *)&motion.yaw = 0x27;
+    motion.yaw = Input::Get()->FloatValue((int *)&motion.yaw);
+    *(int *)&motion.pitch = 0x28;
+    motion.pitch = Input::Get()->FloatValue((int *)&motion.pitch);
+
+    Quaternion *source = &cameraRig->orientation;
+    motion.orientationCopy.x = source->x;
+    motion.orientationCopy.y = source->y;
+    motion.orientationCopy.z = source->z;
+    motion.orientationCopy.w = source->w;
+    motion.orientation.x = motion.orientationCopy.x;
+    motion.orientation.y = motion.orientationCopy.y;
+    motion.orientation.z = motion.orientationCopy.z;
+    motion.orientation.w = motion.orientationCopy.w;
+    if (motion.yaw != 0.0f)
+    {
+        float angle = -motion.yaw * s_turnRate * dt;
+        motion.axis.FromAxisAngle(s_yawAxis, angle);
+        motion.orientation = *Quaternion::Multiply((Quaternion *)&motion.position, motion.axis, motion.orientation);
+    }
+    if (motion.pitch != 0.0f)
+    {
+        float angle = motion.pitch * s_turnRate * dt;
+        motion.axis.FromAxisAngle(s_pitchAxis, angle);
+        motion.orientation = *Quaternion::Multiply((Quaternion *)&motion.position, motion.orientation, motion.axis);
+    }
+    if (motion.yaw != 0.0f || motion.pitch != 0.0f)
+    {
+        motion.orientationCopy.x = motion.orientation.x;
+        motion.orientationCopy.y = motion.orientation.y;
+        motion.orientationCopy.z = motion.orientation.z;
+        motion.orientationCopy.w = motion.orientation.w;
+        cameraRig->SetOrientation(&motion.orientationCopy, 0.0f, 0);
+    }
+
+    motion.yaw = GetAxis(0x29);
+    float fwd = GetAxis(0x2a);
+
+    motion.direction.x = 0.0f;
+    motion.direction.y = 0.0f;
+    motion.direction.z = 0.0f;
+
+    __m128 accumulated;
+    if (motion.yaw != 0.0f)
+    {
+        motion.position.x = motion.yaw;
+        motion.position.y = 0;
+        motion.position.z = 0;
+        accumulated = _mm_add_ps(*(__m128 *)&motion.direction, *(__m128 *)&motion.position);
+        *(__m128 *)&motion.direction = accumulated;
+    }
+    else
+    {
+        accumulated = *(__m128 *)&motion.direction;
+    }
+    if (fwd != 0.0f)
+    {
+        motion.position.x = 0;
+        motion.position.y = fwd;
+        motion.position.z = 0;
+        *(__m128 *)&motion.direction = _mm_add_ps(*(__m128 *)&motion.position, accumulated);
+    }
+    float len = sqrtf(motion.direction.x * motion.direction.x + motion.direction.y * motion.direction.y +
+                      motion.direction.z * motion.direction.z);
+    if (len > 0.0f)
+    {
+        AxisVector3 *originalPos = (AxisVector3 *)(&cameraRig->finalPosition);
+        motion.position.x = originalPos->x;
+        motion.position.y = originalPos->y;
+        motion.position.z = originalPos->z;
+        if (len > 1.0f)
+        {
+            *(__m128 *)&motion.direction =
+                *(__m128 *)Vector3::Normalized((Vector3 *)&motion.axis, (Vector3 *)&motion.direction);
+        }
+        accumulated =
+            *(__m128 *)Quaternion::RotateVector((Vector3 *)&rotated, &motion.orientation, (Vector3 *)&motion.direction);
+        float speed = s_moveSpeed * dt;
+
+        motion.axis.x = speed;
+        motion.axis.y = speed;
+        motion.axis.z = speed;
+        accumulated = _mm_mul_ps(*(__m128 *)&motion.axis, accumulated);
+        *(__m128 *)&motion.direction = accumulated;
+        *(__m128 *)&motion.position = _mm_add_ps(*(__m128 *)&motion.position, accumulated);
+        cameraRig->SetPosition((Math::Vector4f *)&motion.position, 0.0f, 0);
+    }
+    return true;
+}
+
+// From src/GameModes/0x0076DD20_GameModeFlyCam_Clone.cpp
+// FUNCTION: 0x0076DD20
+SmartData::SmartObject *GameModeFlyCam::Clone()
+{
+    return new GameModeFlyCam(*this);
+}
+
+// FUNCTION: 0x0076DDA0
+void GameModeFlyCam::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        if (GameMode::StaticClassInfo()->id == -1)
+        {
+            SmartData::SmartObject::RegisterClass();
+            GameMode::RegisterMessageHandlers();
+        }
+    }
+}
+
+// FUNCTION: 0x0076DDF0
+void GameModeFlyCam::Update(float dt)
+{
+    if (positionBlendFlag != 0)
+    {
+        if (!cameraRig->IsPositionBlending())
+        {
+            positionBlendFlag = 0;
+        }
+    }
+    else
+    {
+        int key = 0x22;
+        float speed = 1.0f;
+        __declspec(align(16)) Vector3 move;
+        move.x = 0.0f;
+        move.y = 0.0f;
+        move.z = 0.0f;
+        if (Input::Get()->IsDown(&key))
+        {
+            speed = s_fastSpeedFactor;
+        }
+        key = 0x23;
+        if (Input::Get()->IsDown(&key))
+        {
+            speed = s_slowSpeedFactor;
+        }
+        key = 0x1e;
+        if (Input::Get()->IsDown(&key))
+        {
+            move.x = move.x - dt * 15.0 * speed;
+        }
+        key = 0x1f;
+        if (Input::Get()->IsDown(&key))
+        {
+            move.x = dt * 15.0 * speed + move.x;
+        }
+        key = 0x20;
+        if (Input::Get()->IsDown(&key))
+        {
+            move.y = dt * 15.0 * speed + move.y;
+        }
+        key = 0x21;
+        if (Input::Get()->IsDown(&key))
+        {
+            move.y = move.y - dt * 15.0 * speed;
+        }
+        AlignedVector pos;
+        pos.xyz.x = 0.0f;
+        pos.xyz.y = 0.0f;
+        pos.xyz.z = 0.0f;
+        if (Vector3::NotEquals(&move, &pos.xyz))
+        {
+            CameraRig *rig = cameraRig;
+            const Quaternion *__restrict orientation = &rig->orientation;
+            AlignedVector rot;
+            const Vector3 *rotated = Quaternion::RotateVector(&rot.xyz, orientation, &move);
+            *reinterpret_cast<__m128 *>(&pos) = _mm_add_ps(*reinterpret_cast<const __m128 *>(&rig->finalPosition),
+                                                           *reinterpret_cast<const __m128 *>(rotated));
+            cameraRig->SetPosition(reinterpret_cast<Math::Vector4f *>(&pos), 0.0f, 0);
+        }
+        UpdateMouseLook();
+        UpdateAnalogInput(dt);
+    }
+    GameMode::Update(dt);
+}
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool GameModeFlyCam::IsBaseMode()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GameModeFlyCam::RegisterMessageHandlers()
+{
+}
+
+// FUNCTION: 0x0076DFE0
+GameModeDead::~GameModeDead()
+{
+}
+
+// FUNCTION: 0x0076E000
+void GameModeDead::Update(float dt)
+{
+    GameMode::Update(dt);
+    GameMode::ProcessGUIRequest();
+}
+
+// FUNCTION: 0x0076E050
+Messages::ClassInfo *GameModeDead::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// FUNCTION: 0x0076E0A0
+GameModeDead::GameModeDead(int a, int b) : GameMode(a, (void *)b)
+{
+    modeNumber = 2;
+    disablesSaving = true;
+    enablesSaving = false;
+}
+
+// FUNCTION: 0x0076E0F0
+void GameModeDead::Enter()
+{
+    if (EclipseGame::Get() != 0)
+    {
+        ECBase::ECString text;
+        CCCreature *creature = g_clientExoApp->GetControlledCreature();
+        float z = creature->position.z;
+        float y = creature->position.y;
+        float x = creature->position.x;
+        ECBase::ECString::Format(&text, L"%hs/%.2f/%.2f/%.2f",
+                                 g_clientExoApp->GetModule()->CurrentArea()->GetResRef().GetBuffer(), (double)x,
+                                 (double)y, (double)z);
+        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43505444, &text, 0);
+    }
+    GameMode::Enter();
+    cameraRig->SetCollisionMode(0, true);
+    g_clientExoApp->saveLoadProxy->ChooseHeroAndRefreshSaves();
+    g_clientExoApp->guiSystem->ShowDeathScreen();
+    ActivateInputMode(0, L"GameModeDead");
+}
+
+// FUNCTION: 0x0076E2D0
+void GameModeDead::Leave(int arg)
+{
+    g_clientExoApp->guiSystem->CloseDeathScreen();
+    g_clientExoApp->guiSystem->PopAllFullScreens();
+    {
+        DeactivateInputMode(0, L"GameModeDead");
+    }
+    GameMode::Leave(arg);
+}
+
+// FUNCTION: 0x0076E380
+SmartData::SmartObject *GameModeDead::Clone()
+{
+    return new GameModeDead(*this);
+}
+
+// FUNCTION: 0x0076E400
+bool GameModeDead::HandleMessage_DeathResurrectPartyMessage(const ::DeathResurrectPartyMessage &)
+{
+    CCModule *module = g_clientExoApp->GetModule();
+    unsigned int moduleId = module->CGameObject_data.Get();
+    CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
+    if (creature != 0)
+    {
+        CScriptEvent *ev = new CScriptEvent();
+        ev->creator = moduleId;
+        ev->SetObject(0, creature->CGameObject_data.Get());
+        ev->type = 0x3d;
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, ev);
+    }
+    return true;
+}
+
+// FUNCTION: 0x0076E4C0
+void GameModeDead::RegisterHandler_DeathResurrectPartyMessage()
+{
+    DeathResurrectPartyHandler *h = new DeathResurrectPartyHandler();
+    if ((DeathResurrectPartyMessage::GetType::s_guard & 1) == 0)
+    {
+        DeathResurrectPartyMessage::GetType::s_guard = DeathResurrectPartyMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        DeathResurrectPartyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &DeathResurrectPartyMessage::s_classInfo, h);
+}
+
+// FUNCTION: 0x0076E550
+void GameModeDead::RegisterMessageHandlers()
+{
+    GameModeDead *self = reinterpret_cast<GameModeDead *>(MessageRegistry::Get());
+    self->RegisterHandler_DeathResurrectPartyMessage();
+}
+
+// FUNCTION: 0x0076E560
+void GameModeDead::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        if (GameMode::StaticClassInfo()->id == -1)
+        {
+            SmartData::SmartObject::RegisterClass();
+            GameMode::RegisterMessageHandlers();
+        }
+        GameModeDead::RegisterMessageHandlers();
+    }
+}
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool GameModeDead::IsBaseMode()
+{
+    return 1;
+}
+
+// FUNCTION: 0x0076E5B0
+void GameModeCombat::Enter()
+{
+    GameModeExplore::Enter();
+    ActivateInputMode("GameModeCombat");
+}
+
+// FUNCTION: 0x0076E630
+void GameModeCombat::Leave(int arg)
+{
+    {
+        DeactivateInputMode(0, "GameModeCombat");
+    }
+    GameModeExplore::Leave(arg);
+}
+
+// FUNCTION: 0x0076E6C0
+void GameModeCombat::Update(float dt)
+{
+    GameModeExplore::Update(dt);
+}
+
+// FUNCTION: 0x0076E6D0
+GameModeCombat::~GameModeCombat()
+{
+    RemoveNamedMember(this, L"InCombatMode");
+    ClearToken(L"GameModeCombat");
+}
+
+// FUNCTION: 0x0076E7F0
+Messages::ClassInfo *GameModeCombat::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// FUNCTION: 0x0076E830
+void GameModeCombat::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        GameModeExplore::RegisterClass();
+    }
+}
+
+// FUNCTION: 0x0076E8A0
+SmartData::SmartObject *GameModeCombat::Clone()
+{
+    return new GameModeCombat(*this);
+}
+
+// FUNCTION: 0x0076E920
+GameModeCombat::GameModeCombat(int a, int b) : GameModeExplore(a, (void *)b)
+{
+    RegisterTokenObject(L"GameModeCombat", this);
+    modeNumber = 1;
+    disablesSaving = 1;
+    enablesSaving = 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool GameModeCombat::ShouldShowSelectionRings()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GameModeCombat::RegisterMessageHandlers()
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GameModeCombat::UpdateLookAtOffset()
+{
+}
+
+// FUNCTION: 0x0076EA20
+Vector3 *__cdecl Vector3::ProjectOnto(Vector3 *__restrict out, const Vector3 *a, const Vector3 *b)
+{
+    float dot = a->x * b->x + a->y * b->y + a->z * b->z;
+    float len = b->x * b->x + b->y * b->y + b->z * b->z;
+    float k = dot / len;
+    out->x = b->x * k;
+    out->y = b->y * k;
+    out->z = b->z * k;
+    return out;
+}
 
 // FUNCTION: 0x0076EA90
 void CameraControllerExplore::SetPitchLockForView()
@@ -139,6 +989,48 @@ void CameraControllerExplore::SendCameraTelemetry()
     usageTacticalSeconds = 0;
     usageZoomSum = 0.0f;
     usageSeconds = 0;
+}
+
+// From src/Camera/0x0076EE00_Camera_VectorEase_Start.cpp
+// FUNCTION: 0x0076EE00
+void Camera::VectorEase::Start(const __m128 *from, const __m128 *to, float seconds)
+{
+    this->from = *from;
+    _mm_store_ps((float *)&this->to, *to);
+    this->length = seconds;
+    this->elapsed = 0.0f;
+    if (seconds > 0.0f)
+    {
+        _mm_store_ps((float *)&this->current, *from);
+        this->active = 1;
+        return;
+    }
+    _mm_store_ps((float *)&this->current, *to);
+    this->active = 0;
+}
+
+// From src/Core/0x0076EE60_Math_SineEaseVector.cpp
+// FUNCTION: 0x0076EE60
+void *Math::SineEase::EaseVector(void *out, void *from, void *to, float t)
+{
+    __declspec(align(16)) struct Vec4
+    {
+        float x, y, z, w;
+    };
+    float arg = t * 3.1415927410125732 - 1.5707963705062866;
+    float s = sinf(arg);
+    float f = (float)((s + 1.0) * 0.5);
+    __m128 fr = _mm_load_ps((float *)from);
+    __m128 d = _mm_sub_ps(_mm_load_ps((float *)to), fr);
+    Vec4 dv;
+    _mm_store_ps(&dv.x, d);
+    Vec4 v;
+    v.x = dv.x * f;
+    v.y = dv.y * f;
+    v.z = dv.z * f;
+    __m128 r = _mm_add_ps(_mm_load_ps((float *)from), *(__m128 *)&v.x);
+    _mm_store_ps((float *)out, r);
+    return out;
 }
 
 // FUNCTION: 0x0076EF00
@@ -341,6 +1233,33 @@ bool CameraControllerExplore::PanClearsLevel(const Math::Vector4f *pos)
     return result;
 }
 
+// From src/Camera/0x0076F470_CameraControllerExplore_EaseFocusBackToTarget.cpp
+
+__forceinline float Distance(const __m128 *a, const __m128 *b)
+{
+    Math::Vector4f d;
+    *(__m128 *)&d = _mm_sub_ps(_mm_load_ps((const float *)b), _mm_load_ps((const float *)a));
+    return (float)sqrt((float)((d.y * d.y + d.x * d.x) + d.z * d.z));
+}
+
+// NONMATCHING: 21 bytes differ; the target pointer is loaded into eax and target+0x120 formed by lea (exe: loaded into edi, then add edi,0x120)
+// FUNCTION: 0x0076F470
+void CameraControllerExplore::EaseFocusBackToTarget(CCObject *target)
+{
+    const __m128 *to = (const __m128 *)&target->position;
+    const __m128 *from = (const __m128 *)&focus;
+    float dist = Distance(to, from);
+    if (dist <= 60.0)
+    {
+        double v = (1.0 - dist / 60.0) * s_focusEaseSeconds;
+        float seconds = (s_focusEaseMinSeconds < v) ? v : s_focusEaseMinSeconds;
+        focusEase.Start(from, to, seconds);
+        ClearPan();
+        return;
+    }
+    ClearPan();
+}
+
 // FUNCTION: 0x0076F550
 void CameraControllerExplore::SetPitchFromZoom()
 {
@@ -414,6 +1333,23 @@ bool CameraControllerExplore::IsCameraAboveRoofCutoff()
     return diff.z > roofCutoffHeight;
 }
 
+// From src/Camera/0x0076F720_Camera_GetCurrentAreaChunkManager.cpp
+// FUNCTION: 0x0076F720
+void *Camera::GetCurrentAreaChunkManager()
+{
+    void *result = 0;
+    CCModule *module = g_clientExoApp->GetModule();
+    if (module != 0)
+    {
+        CArea *area = (CArea *)(module->CurrentArea());
+        if (area != 0)
+        {
+            result = area->chunkManager;
+        }
+    }
+    return result;
+}
+
 // FUNCTION: 0x0076F750
 void CameraControllerExplore::UpdateUsageStats(float dt)
 {
@@ -443,30 +1379,34 @@ void CameraControllerExplore::UpdateUsageStats(float dt)
     }
 }
 
-// FUNCTION: 0x0076FAA0
-void CameraControllerExplore::OnZoomChanged(float zoom)
+// From src/Camera/0x0076F7F0_Camera_VectorEase_Update.cpp
+// FUNCTION: 0x0076F7F0
+void Camera::VectorEase::Update(float dt)
 {
-    if (tacticalViewFlag == 1)
+    if (this->length > 0.0f && this->elapsed < this->length)
     {
-        if (blocked != 0)
+        float t = this->elapsed + dt;
+        this->elapsed = t;
+        if (this->length < this->elapsed)
         {
-            float value = s_closeViewZoom > zoomSetting ? s_closeViewZoom : zoomSetting;
-            tacticalBlocked = 1;
-            zoomSetting = value;
+            this->elapsed = this->length;
         }
-    }
-    else
-    {
-        if (zoom < 0.0f && !IsTacticalViewClear(false))
+        float f = this->elapsed / this->length;
+        this->fraction = f;
+        if (this->fraction >= 1.0f)
         {
-            float value = zoomSetting > s_closeViewZoom ? zoomSetting : s_closeViewZoom;
-            zoomSetting = value;
+            this->fraction = 1.0f;
+            this->active = 0;
         }
-        if (zoom > 0.0f)
-            tacticalBlocked = 0;
+        AlignedBuf buf;
+        void *r = this->curve.EaseVector(&buf, this, &this->to, this->fraction);
+        *(__m128 *)&this->current = *(__m128 *)r;
     }
-    CameraControllerBase::OnZoomChanged(zoom);
 }
+
+float CameraControllerExplore::s_focusEaseSeconds = 0.6f;
+
+float CameraControllerExplore::s_focusEaseMinSeconds = 0.3f;
 
 // FUNCTION: 0x0076F890
 CameraControllerExplore::CameraControllerExplore(CameraRig *sceneCamera)
@@ -490,6 +1430,31 @@ CameraControllerExplore::CameraControllerExplore(CameraRig *sceneCamera)
     usageZoomSum = 0.0f;
     usageTacticalSeconds = 0;
     usageSeconds = 0;
+}
+
+// FUNCTION: 0x0076FAA0
+void CameraControllerExplore::OnZoomChanged(float zoom)
+{
+    if (tacticalViewFlag == 1)
+    {
+        if (blocked != 0)
+        {
+            float value = s_closeViewZoom > zoomSetting ? s_closeViewZoom : zoomSetting;
+            tacticalBlocked = 1;
+            zoomSetting = value;
+        }
+    }
+    else
+    {
+        if (zoom < 0.0f && !IsTacticalViewClear(false))
+        {
+            float value = zoomSetting > s_closeViewZoom ? zoomSetting : s_closeViewZoom;
+            zoomSetting = value;
+        }
+        if (zoom > 0.0f)
+            tacticalBlocked = 0;
+    }
+    CameraControllerBase::OnZoomChanged(zoom);
 }
 
 // FUNCTION: 0x0076FB60
@@ -928,6 +1893,70 @@ void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *tar
     }
 }
 
+static __forceinline void Stop(Camera::VectorEase &ease)
+{
+    ease.active = 0;
+    ease.fraction = 0.0f;
+    ease.elapsed = 0.0f;
+    ease.length = 0.0f;
+}
+
+static __forceinline void Stop(FloatRamp &ramp)
+{
+    ramp.t = 0.0f;
+    ramp.active = 0;
+    ramp.elapsed = 0.0f;
+    ramp.duration = 0.0f;
+}
+
+// FUNCTION: 0x007707D0
+void CameraControllerExplore::BeginFocusEase(CCObject *param1, CCObject *from)
+{
+    if (tacticalViewFlag != 0)
+        return;
+    CCObject *target = param1;
+    param1 = (CCObject *)target->CGameObject_data.Get();
+    // Reuse the dead argument slots for distance/duration and destination height.
+    union {
+        bool followed;
+        float start;
+    } temp;
+    temp.followed = followedObjects.Contains(&param1);
+    Math::Vector4f *endPosition;
+    Math::Vector4f *startPosition;
+    if (focusEase.active)
+    {
+        endPosition = &target->position;
+        startPosition = reinterpret_cast<Math::Vector4f *>(&focusEase.current);
+        *(float *)&param1 = Math::Vector4f::Distance(*startPosition, *endPosition);
+        if (*(float *)&param1 > s_focusEaseMaxDistance)
+        {
+            Stop(focusEase);
+            Stop(heightRamp);
+            return;
+        }
+
+        double t = (1.0 - *(float *)&param1 / s_focusEaseMaxDistance) * s_focusEaseSeconds;
+        *(float *)&param1 = s_focusEaseMinSeconds < t ? t : s_focusEaseMinSeconds;
+        focusEase.Start(&startPosition->v, &endPosition->v, *(float *)&param1);
+        *(float *)&from = target->GetHeight(temp.followed);
+        heightRamp.Begin(&heightRamp.current, (float *)&from, *(float *)&param1);
+        return;
+    }
+    endPosition = &target->position;
+    startPosition = &from->position;
+    *(float *)&param1 = Math::Vector4f::Distance(*startPosition, *endPosition);
+    if (*(float *)&param1 <= s_focusEaseMaxDistance)
+    {
+        double t = (1.0 - *(float *)&param1 / s_focusEaseMaxDistance) * s_focusEaseSeconds;
+        *(float *)&param1 = s_focusEaseMinSeconds < t ? t : s_focusEaseMinSeconds;
+        focusEase.Start(&startPosition->v, &endPosition->v, *(float *)&param1);
+        *(float *)&from = target->GetHeight(temp.followed);
+        temp.start = targetHeight;
+        heightRamp.Begin(&temp.start, (float *)&from, *(float *)&param1);
+    }
+}
+
 // FUNCTION: 0x007709B0
 void CameraControllerExplore::OnTargetChanged(void *target, void *p2)
 {
@@ -944,6 +1973,11 @@ void CameraControllerExplore::OnTargetChanged(void *target, void *p2)
         }
         *(__m128 *)&targetLastPosition = static_cast<CCObject *>(target)->position.v;
     }
+}
+
+static __forceinline unsigned char IsActive(const Camera::VectorEase &ease)
+{
+    return ease.active;
 }
 
 // FUNCTION: 0x00770A10
@@ -1059,14 +2093,6 @@ offscreen:
     }
 }
 
-template __declspec(noinline) std::vector<ActivePartyMember *>::~vector();
-// Owning pointer-array destructor for ActivePartyList (0x00770E80..0x00770FA0).
-// FUNCTION: 0x00770FA0
-template <> __declspec(noinline) ECBase::ECDynArray<ActivePartyMember *>::~ECDynArray()
-{
-    DeleteAll(false);
-}
-
 // From
 // src/Camera/0x00770E80_CameraControllerExplore_CollectActivePartyMembers.cpp
 // FUNCTION: 0x00770E80
@@ -1090,6 +2116,15 @@ ActivePartyList::ActivePartyList() : ECBase::ECDynArray<ActivePartyMember *>(0)
             }
         }
     }
+}
+
+template __declspec(noinline) std::vector<ActivePartyMember *>::~vector();
+
+// Owning pointer-array destructor for ActivePartyList (0x00770E80..0x00770FA0).
+// FUNCTION: 0x00770FA0
+template <> __declspec(noinline) ECBase::ECDynArray<ActivePartyMember *>::~ECDynArray()
+{
+    DeleteAll(false);
 }
 
 // From src/Camera/0x00770FF0_CameraControllerExplore_ResetBehind.cpp
@@ -1173,11 +2208,6 @@ static __forceinline unsigned int GetTargetId(const CameraControllerBase &contro
     return controller.targetId;
 }
 
-static __forceinline unsigned char IsActive(const Camera::VectorEase &ease)
-{
-    return ease.active;
-}
-
 static __forceinline void GetCameraYAxis(CameraRig &camera, AxisVector3 &axis)
 {
     camera.orientation.GetYAxis(reinterpret_cast<Vector3 *>(&axis));
@@ -1242,6 +2272,7 @@ void CameraControllerExplore::UpdateFocus(float dt)
     viewer.position.v = focus.v;
     targetLastPosition.v = target->position.v;
 }
+
 // FUNCTION: 0x007714B0
 void CameraControllerExplore::Update(float dt)
 {
@@ -1258,70 +2289,6 @@ void CameraControllerExplore::Update(float dt)
     UpdateUsageStats(dt);
 }
 
-static __forceinline void Stop(Camera::VectorEase &ease)
-{
-    ease.active = 0;
-    ease.fraction = 0.0f;
-    ease.elapsed = 0.0f;
-    ease.length = 0.0f;
-}
-
-static __forceinline void Stop(FloatRamp &ramp)
-{
-    ramp.t = 0.0f;
-    ramp.active = 0;
-    ramp.elapsed = 0.0f;
-    ramp.duration = 0.0f;
-}
-
-// FUNCTION: 0x007707D0
-void CameraControllerExplore::BeginFocusEase(CCObject *param1, CCObject *from)
-{
-    if (tacticalViewFlag != 0)
-        return;
-    CCObject *target = param1;
-    param1 = (CCObject *)target->CGameObject_data.Get();
-    // Reuse the dead argument slots for distance/duration and destination height.
-    union {
-        bool followed;
-        float start;
-    } temp;
-    temp.followed = followedObjects.Contains(&param1);
-    Math::Vector4f *endPosition;
-    Math::Vector4f *startPosition;
-    if (focusEase.active)
-    {
-        endPosition = &target->position;
-        startPosition = reinterpret_cast<Math::Vector4f *>(&focusEase.current);
-        *(float *)&param1 = Math::Vector4f::Distance(*startPosition, *endPosition);
-        if (*(float *)&param1 > s_focusEaseMaxDistance)
-        {
-            Stop(focusEase);
-            Stop(heightRamp);
-            return;
-        }
-
-        double t = (1.0 - *(float *)&param1 / s_focusEaseMaxDistance) * s_focusEaseSeconds;
-        *(float *)&param1 = s_focusEaseMinSeconds < t ? t : s_focusEaseMinSeconds;
-        focusEase.Start(&startPosition->v, &endPosition->v, *(float *)&param1);
-        *(float *)&from = target->GetHeight(temp.followed);
-        heightRamp.Begin(&heightRamp.current, (float *)&from, *(float *)&param1);
-        return;
-    }
-    endPosition = &target->position;
-    startPosition = &from->position;
-    *(float *)&param1 = Math::Vector4f::Distance(*startPosition, *endPosition);
-    if (*(float *)&param1 <= s_focusEaseMaxDistance)
-    {
-        double t = (1.0 - *(float *)&param1 / s_focusEaseMaxDistance) * s_focusEaseSeconds;
-        *(float *)&param1 = s_focusEaseMinSeconds < t ? t : s_focusEaseMinSeconds;
-        focusEase.Start(&startPosition->v, &endPosition->v, *(float *)&param1);
-        *(float *)&from = target->GetHeight(temp.followed);
-        temp.start = targetHeight;
-        heightRamp.Begin(&temp.start, (float *)&from, *(float *)&param1);
-    }
-}
-
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 void CameraControllerBase::vf28(int, int)
 {
@@ -1333,15 +2300,25 @@ bool CameraControllerBase::vf40()
 }
 
 float CameraControllerExplore::s_closeViewZoom = 0.5f;
+
 float CameraControllerExplore::s_closeFieldOfView = 60.0f;
+
 float CameraControllerExplore::s_tacticalFieldOfView = 42.5f;
+
 float CameraControllerExplore::s_wheelStepScale = 0.05f;
+
 float CameraControllerExplore::g_farDistance = 20.0f;
+
 float CameraControllerExplore::g_closeDistance = 3.0f;
+
 float CameraControllerExplore::s_tacticalPitchDegrees = 45.0f;
+
 float CameraControllerExplore::s_closeViewPitchDegrees = 85.0f;
+
 float CameraControllerExplore::s_roofFadeSeconds = 0.2f;
+
 float CameraControllerExplore::s_focusEaseMaxDistance = 15.0f;
+
 float CameraControllerExplore::s_sidewaysFocusFactor;
 
 void CameraControllerExplore::vf18()

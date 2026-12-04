@@ -77,7 +77,7 @@ inline __declspec(noinline) Money **SmartData::Attribute<Money *, SmartData::Poi
 {
     return &this->value;
 }
-__forceinline Messages::Private::MessageHandler::MessageHandler()
+inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
