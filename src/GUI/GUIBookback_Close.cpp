@@ -81,8 +81,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, HideBo
 
 template <> inline BookBackHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIBookback::*Callback)(const HideBookBackMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIBookback::HandleMessage_HideBookBackMessage;
+    SetHandlerFn(&GUI::GUIBookback::HandleMessage_HideBookBackMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, ShowBookContentsMessage,
@@ -91,8 +90,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, ShowBo
 
 template <> inline ShowBookContentsMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIBookback::*Callback)(const ShowBookContentsMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIBookback::HandleMessage_ShowBookContentsMessage;
+    SetHandlerFn(&GUI::GUIBookback::HandleMessage_ShowBookContentsMessage);
 }
 
 // FUNCTION: 0x007172A0
@@ -114,8 +112,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, ShowBo
 
 template <> inline ShowBookFrontMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIBookback::*Callback)(const ShowBookFrontMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIBookback::HandleMessage_ShowBookFrontMessage;
+    SetHandlerFn(&GUI::GUIBookback::HandleMessage_ShowBookFrontMessage);
 }
 
 // FUNCTION: 0x00717320
@@ -137,8 +134,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, HideBo
 
 template <> inline HideBookFrontMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIBookback::*Callback)(const HideBookFrontMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIBookback::HandleMessage_HideBookFrontMessage;
+    SetHandlerFn(&GUI::GUIBookback::HandleMessage_HideBookFrontMessage);
 }
 
 // FUNCTION: 0x007173A0

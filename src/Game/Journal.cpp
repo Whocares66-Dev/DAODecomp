@@ -102,8 +102,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<Journal, AcceptChantersQ
 
 template <> inline AcceptChantersQuestHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (Journal::*Callback)(const AcceptChantersQuestMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &Journal::HandleMessage_AcceptChantersQuestMessage;
+    SetHandlerFn(&Journal::HandleMessage_AcceptChantersQuestMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<Journal, MarkAllCodexAsReadMessage, &Journal::HandleMessage>
@@ -111,8 +110,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<Journal, MarkAllCodexAsR
 
 template <> inline MarkAllCodexAsReadHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (Journal::*Callback)(const MarkAllCodexAsReadMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &Journal::HandleMessage_MarkAllCodexAsReadMessage;
+    SetHandlerFn(&Journal::HandleMessage_MarkAllCodexAsReadMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<Journal, MarkCodexAsReadMessage, &Journal::HandleMessage>
@@ -120,8 +118,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<Journal, MarkCodexAsRead
 
 template <> inline MarkCodexAsReadHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (Journal::*Callback)(const MarkCodexAsReadMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &Journal::HandleMessage_MarkCodexAsReadMessage;
+    SetHandlerFn(&Journal::HandleMessage_MarkCodexAsReadMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<Journal, ClearChanterBoardMessage, &Journal::HandleMessage>
@@ -129,8 +126,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<Journal, ClearChanterBoa
 
 template <> inline ClearChanterBoardHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (Journal::*Callback)(const ClearChanterBoardMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &Journal::HandleMessage_ClearChanterBoardMessage;
+    SetHandlerFn(&Journal::HandleMessage_ClearChanterBoardMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<Journal, SetActiveQuestMessage, &Journal::HandleMessage>
@@ -138,8 +134,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<Journal, SetActiveQuestM
 
 template <> inline SetActiveQuestHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (Journal::*Callback)(const SetActiveQuestMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &Journal::HandleMessage_SetActiveQuestMessage;
+    SetHandlerFn(&Journal::HandleMessage_SetActiveQuestMessage);
 }
 
 static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)

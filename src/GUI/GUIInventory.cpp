@@ -141,41 +141,34 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, SetBa
 // view (one function in the exe).
 template <> inline PartyBackpackChangedHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIInventory::*Callback)(const GUI::ForceInventoryRefreshMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage;
+    SetHandlerFn(&GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage);
 }
 template <> inline PartyPlotItemsChangedHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIInventory::*Callback)(const PartyPlotItemsChangedMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIInventory::HandleMessage_PartyPlotItemsChangedMessage;
+    SetHandlerFn(&GUI::GUIInventory::HandleMessage_PartyPlotItemsChangedMessage);
 }
 template <> inline ContainerChangedHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIInventory::*Callback)(const ContainerChangedMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIInventory::HandleMessage_ContainerChangedMessage;
+    SetHandlerFn(&GUI::GUIInventory::HandleMessage_ContainerChangedMessage);
 }
 template <> inline SelectedGUICharacterChangedHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIInventory::*Callback)(const SelectedGUICharacterChangedMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIInventory::HandleMessage_SelectedGUICharacterChangedMessage;
+    SetHandlerFn(&GUI::GUIInventory::HandleMessage_SelectedGUICharacterChangedMessage);
 }
 template <> inline SetItemListFilterHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIInventory::*Callback)(const SetItemListFilterMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIInventory::HandleMessage_SetItemListFilterMessage;
+    SetHandlerFn(&GUI::GUIInventory::HandleMessage_SetItemListFilterMessage);
 }
 template <> inline ForceInventoryRefreshHandler::MemberFunctionMessageHandler()
 {
 }
 template <> inline ClearNewlyAcquiredFlagHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIInventory::*Callback)(const ClearNewlyAcquiredFlagMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIInventory::HandleMessage_ClearNewlyAcquiredFlagMessage;
+    SetHandlerFn(&GUI::GUIInventory::HandleMessage_ClearNewlyAcquiredFlagMessage);
 }
 template <> inline SetBackpackSortHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIInventory::*Callback)(const SetBackpackSortMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIInventory::HandleMessage_SetBackpackSortMessage;
+    SetHandlerFn(&GUI::GUIInventory::HandleMessage_SetBackpackSortMessage);
 }
 
 inline void *GUI::ForceInventoryRefreshMessage::GetType()

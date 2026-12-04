@@ -27,10 +27,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIDebugOptions, Te
 
 template <> inline TestHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIDebugOptions::*Callback)(const TestMessage &);
-    // The receiver's member pointer occupies the handler's function and
-    // adjustment words.
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIDebugOptions::HandleMessage;
+    SetHandlerFn(&GUI::GUIDebugOptions::HandleMessage);
 }
 
 bool GUI::GUIDebugOptions::HandleMessage(const TestMessage &)

@@ -412,9 +412,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, Exi
 
 template <> inline Handler::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModePartyPicker::*Callback)(const ExitPartyPickerMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_ExitPartyPickerMessage);
+    SetHandlerFn(&GameModePartyPicker::HandleMessage_ExitPartyPickerMessage);
 }
 
 // FUNCTION: 0x00765950
@@ -666,9 +664,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, Pan
 
 template <> inline Handler_0x00766600::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModePartyPicker::*Callback)(const PanCameraLeftMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_PanCameraLeftMessage);
+    SetHandlerFn(&GameModePartyPicker::HandleMessage_PanCameraLeftMessage);
 }
 
 // FUNCTION: 0x00766600
@@ -691,9 +687,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, Pan
 
 template <> inline Handler_0x00766680::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModePartyPicker::*Callback)(const PanCameraRightMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_PanCameraRightMessage);
+    SetHandlerFn(&GameModePartyPicker::HandleMessage_PanCameraRightMessage);
 }
 
 // FUNCTION: 0x00766680
@@ -1155,9 +1149,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, Sub
 
 template <> inline Handler_0x00767AD0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModePartyPicker::*Callback)(const SubmitPartyChangesMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_SubmitPartyChangesMessage);
+    SetHandlerFn(&GameModePartyPicker::HandleMessage_SubmitPartyChangesMessage);
 }
 
 // FUNCTION: 0x00767AD0
@@ -1185,9 +1177,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, Uns
 
 template <> inline Handler_0x00767B60::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModePartyPicker::*Callback)(const UnselectPartyMemberMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_UnselectPartyMemberMessage);
+    SetHandlerFn(&GameModePartyPicker::HandleMessage_UnselectPartyMemberMessage);
 }
 
 // FUNCTION: 0x00767B60
@@ -1215,9 +1205,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, Cle
 
 template <> inline Handler_0x00767BF0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModePartyPicker::*Callback)(const ClearPartyPickerMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_ClearPartyPickerMessage);
+    SetHandlerFn(&GameModePartyPicker::HandleMessage_ClearPartyPickerMessage);
 }
 
 // FUNCTION: 0x00767BF0
@@ -1245,9 +1233,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModePartyPicker, Sel
 
 template <> inline Handler_0x00768C10::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModePartyPicker::*Callback)(const SelectPartyMemberUnderCursorMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage);
+    SetHandlerFn(&GameModePartyPicker::HandleMessage_SelectPartyMemberUnderCursorMessage);
 }
 
 // FUNCTION: 0x00768AE0

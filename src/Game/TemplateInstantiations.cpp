@@ -17,8 +17,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, AcquireItem
 
 template <> inline AcquireItemHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCPlaceable::*Callback)(const AcquireItemMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCPlaceable::HandleMessage;
+    SetHandlerFn(static_cast<bool (CCPlaceable::*)(const AcquireItemMessage &)>(&CCPlaceable::HandleMessage));
 }
 
 // From src/Game/0x0062F1F0_CCParty_HandleMessage_ToggleHoldPartyMessage.cpp

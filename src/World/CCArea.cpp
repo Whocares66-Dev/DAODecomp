@@ -1688,8 +1688,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCArea, OnMinimapScaleCh
 
 template <> inline MinimapScaleHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCArea::*Callback)(const OnMinimapScaleChangedMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCArea::HandleMessage;
+    SetHandlerFn(&CCArea::HandleMessage);
 }
 
 // FUNCTION: 0x0067D3B0

@@ -57,20 +57,19 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, Cha
 
 template <> inline ResetHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGenBase::*Callback)(const ResetMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGenBase::HandleMessage;
+    SetHandlerFn(static_cast<bool (GUI::GUICharGenBase::*)(const ResetMessage &)>(&GUI::GUICharGenBase::HandleMessage));
 }
 
 template <> inline CharGenEndHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGenBase::*Callback)(const CharGenEndMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGenBase::HandleMessage;
+    SetHandlerFn(
+        static_cast<bool (GUI::GUICharGenBase::*)(const CharGenEndMessage &)>(&GUI::GUICharGenBase::HandleMessage));
 }
 
 template <> inline AbilityHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGenBase::*Callback)(const CharGenAssignAbilityMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGenBase::HandleMessage;
+    SetHandlerFn(static_cast<bool (GUI::GUICharGenBase::*)(const CharGenAssignAbilityMessage &)>(
+        &GUI::GUICharGenBase::HandleMessage));
 }
 
 template <class MessageType, class Guard> static __forceinline void LinkGameMessageClass(Guard &guard)
@@ -107,8 +106,8 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, Aut
 
 template <> inline Handler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGenBase::*Callback)(const ::AutoLevelUpMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGenBase::HandleMessage;
+    SetHandlerFn(static_cast<bool (GUI::GUICharGenBase::*)(const ::AutoLevelUpMessage &message)>(
+        &GUI::GUICharGenBase::HandleMessage));
 }
 
 namespace GUI
@@ -282,8 +281,8 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, Cha
 
 template <> inline AttributeHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGenBase::*Callback)(const ::CharGenAssignAttributeMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGenBase::HandleMessage;
+    SetHandlerFn(static_cast<bool (GUI::GUICharGenBase::*)(const ::CharGenAssignAttributeMessage &message)>(
+        &GUI::GUICharGenBase::HandleMessage));
 }
 
 // FUNCTION: 0x007FD130

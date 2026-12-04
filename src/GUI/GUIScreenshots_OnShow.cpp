@@ -123,8 +123,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIScreenshots, Sel
 
 template <> inline Handler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIScreenshots::*Callback)(const ::SelectNoneAllScreenshotsMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIScreenshots::HandleMessage_SelectNoneAllScreenshotsMessage;
+    SetHandlerFn(&GUI::GUIScreenshots::HandleMessage_SelectNoneAllScreenshotsMessage);
 }
 
 typedef ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
@@ -137,8 +136,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIScreenshots, Del
 
 template <> inline DeleteHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIScreenshots::*Callback)(const ::DeleteScreenshotsMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIScreenshots::HandleMessage_DeleteScreenshotsMessage;
+    SetHandlerFn(&GUI::GUIScreenshots::HandleMessage_DeleteScreenshotsMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIScreenshots, UploadScreenshotsMessage,
@@ -147,8 +145,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIScreenshots, Upl
 
 template <> inline UploadHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIScreenshots::*Callback)(const ::UploadScreenshotsMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIScreenshots::HandleMessage_UploadScreenshotsMessage;
+    SetHandlerFn(&GUI::GUIScreenshots::HandleMessage_UploadScreenshotsMessage);
 }
 
 typedef ECBase::ECDynArray<

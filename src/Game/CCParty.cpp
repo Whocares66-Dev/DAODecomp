@@ -159,8 +159,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ToggleHoldParty
 
 template <> inline ToggleHoldPartyHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCParty::*Callback)(void *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCParty::HandleMessage_ToggleHoldPartyMessage;
+    SetHandlerFn(&CCParty::HandleMessage_ToggleHoldPartyMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCParty, HideAlertMessage, &CCParty::HandleMessage>
@@ -168,8 +167,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCParty, HideAlertMessag
 
 template <> inline HideAlertHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCParty::*Callback)(HideAlertMessage *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCParty::HandleMessage_HideAlertMessage;
+    SetHandlerFn(&CCParty::HandleMessage_HideAlertMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCParty, HideUberAlertMessage, &CCParty::HandleMessage>
@@ -177,8 +175,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCParty, HideUberAlertMe
 
 template <> inline HideUberAlertHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCParty::*Callback)(void *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCParty::HandleMessage_HideUberAlertMessage;
+    SetHandlerFn(&CCParty::HandleMessage_HideUberAlertMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ToggleRunWalkMessage, &CCParty::HandleMessage>
@@ -186,8 +183,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ToggleRunWalkMe
 
 template <> inline ToggleRunWalkHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCParty::*Callback)(void *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCParty::HandleMessage_ToggleRunWalkMessage;
+    SetHandlerFn(&CCParty::HandleMessage_ToggleRunWalkMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectNextCharacterMessage, &CCParty::HandleMessage>
@@ -195,8 +191,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectNextChara
 
 template <> inline SelectNextCharacterHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCParty::*Callback)(int);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCParty::HandleMessage_SelectNextCharacterMessage;
+    SetHandlerFn(&CCParty::HandleMessage_SelectNextCharacterMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectPreviousCharacterMessage,
@@ -205,8 +200,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectPreviousC
 
 template <> inline SelectPreviousCharacterHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCParty::*Callback)(void *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCParty::HandleMessage_SelectPreviousCharacterMessage;
+    SetHandlerFn(&CCParty::HandleMessage_SelectPreviousCharacterMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ToggleFullPartySelectMessage, &CCParty::HandleMessage>
@@ -214,8 +208,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ToggleFullParty
 
 template <> inline ToggleFullPartySelectHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCParty::*Callback)(void *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCParty::HandleMessage_ToggleFullPartySelectMessage;
+    SetHandlerFn(&CCParty::HandleMessage_ToggleFullPartySelectMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ApplyPartyPickerChangesMessage,
@@ -224,8 +217,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCParty, ApplyPartyPicke
 
 template <> inline ApplyPartyPickerChangesHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCParty::*Callback)(void *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCParty::HandleMessage_ApplyPartyPickerChangesMessage;
+    SetHandlerFn(&CCParty::HandleMessage_ApplyPartyPickerChangesMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectCharacterMessage, &CCParty::HandleMessage>
@@ -233,8 +225,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectCharacter
 
 template <> inline SelectCharacterHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCParty::*Callback)(SelectCharacterMessage *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCParty::HandleMessage_SelectCharacterMessage;
+    SetHandlerFn(&CCParty::HandleMessage_SelectCharacterMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectPartyMemberIndexMessage, &CCParty::HandleMessage>
@@ -242,8 +233,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCParty, SelectPartyMemb
 
 template <> inline SelectPartyMemberIndexHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCParty::*Callback)(SelectPartyMemberIndexMessage *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCParty::HandleMessage_SelectPartyMemberIndexMessage;
+    SetHandlerFn(&CCParty::HandleMessage_SelectPartyMemberIndexMessage);
 }
 
 // These callers use the folded, out-of-line array accessor. Keeping the body

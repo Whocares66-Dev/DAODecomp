@@ -44,9 +44,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, FindAbi
 
 template <> inline FindAbilityChainsHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeCharGen::*Callback)(const FindAbilityChainsMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeCharGen::HandleMessage_FindAbilityChainsMessage);
+    SetHandlerFn(&GameModeCharGen::HandleMessage_FindAbilityChainsMessage);
 }
 
 // FUNCTION: 0x006400C0
@@ -252,8 +250,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, ExitToS
     ExitToStartMenuHandler;
 template <> inline ExitToStartMenuHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeCharGen::*Callback)(const ExitToStartMenuMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GameModeCharGen::HandleMessage_ExitToStartMenuMessage;
+    SetHandlerFn(&GameModeCharGen::HandleMessage_ExitToStartMenuMessage);
 }
 
 // FUNCTION: 0x007197F0
@@ -278,9 +275,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, CharGen
     CharGenGoBackHandler;
 template <> inline CharGenGoBackHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeCharGen::*Callback)(const CharGenGoBackMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeCharGen::HandleMessage_CharGenGoBackMessage);
+    SetHandlerFn(&GameModeCharGen::HandleMessage_CharGenGoBackMessage);
 }
 
 // FUNCTION: 0x00719880

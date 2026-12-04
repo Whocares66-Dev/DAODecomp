@@ -448,8 +448,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, DisplayFloa
 
 template <> inline DisplayFloatyHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCPlaceable::*Callback)(const DisplayFloatyMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCPlaceable::HandleMessage;
+    SetHandlerFn(static_cast<bool (CCPlaceable::*)(const DisplayFloatyMessage &)>(&CCPlaceable::HandleMessage));
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, InventoryClosedMessage,
@@ -458,8 +457,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, InventoryCl
 
 template <> inline InventoryClosedHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCPlaceable::*Callback)(const InventoryClosedMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCPlaceable::HandleMessage;
+    SetHandlerFn(static_cast<bool (CCPlaceable::*)(const InventoryClosedMessage &)>(&CCPlaceable::HandleMessage));
 }
 
 // FUNCTION: 0x0067A670

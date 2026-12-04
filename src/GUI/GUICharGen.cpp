@@ -110,58 +110,47 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGen
 
 template <> inline CharGenStartHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGen::*Callback)(int *msg);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenStartMessage;
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenStartMessage);
 }
 template <> inline CharGenGenderHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGen::*Callback)(int *msg);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenSelectGenderMessage;
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectGenderMessage);
 }
 template <> inline CharGenRaceHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGen::*Callback)(int *msg);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenSelectRaceMessage;
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectRaceMessage);
 }
 template <> inline CharGenClassHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGen::*Callback)(int *msg);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenSelectClassMessage;
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectClassMessage);
 }
 template <> inline CharGenSpecHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGen::*Callback)(int *msg);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenSelectSpecializationMessage;
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectSpecializationMessage);
 }
 template <> inline CharGenBgHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGen::*Callback)(int *msg);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenSelectBackgroundMessage;
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectBackgroundMessage);
 }
 template <> inline CharGenNameHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGen::*Callback)(int *msg);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenSelectNameMessage;
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectNameMessage);
 }
 template <> inline CharGenBeardHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGen::*Callback)(const Messages::CharGenUpdateBeardMessage &msg);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenUpdateBeardMessage;
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenUpdateBeardMessage);
 }
 template <> inline CharGenUploadHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGen::*Callback)(void *msg);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenUploadInfoMessage;
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenUploadInfoMessage);
 }
 template <> inline CharGenSaveHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGen::*Callback)(void *msg);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenSaveInfoMessage;
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSaveInfoMessage);
 }
 template <> inline CharGenResetHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGen::*Callback)(void *msg);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenResetCreatureMessage;
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenResetCreatureMessage);
 }
 
 namespace GUI
@@ -212,9 +201,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGen
 
 template <> inline CharGenAppearanceAndSoundHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGen::*Callback)(int *msg);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        &GUI::GUICharGen::HandleMessage_CharGenSelectAppearanceAndSoundSetMessage;
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenSelectAppearanceAndSoundSetMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, UpdateHeroAppearanceMessage,
@@ -223,8 +210,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, UpdateH
 
 template <> inline UpdateHeroAppearanceHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGen::*Callback)(int *msg);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGen::HandleMessage_UpdateHeroAppearanceMessage;
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_UpdateHeroAppearanceMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, ImportHeroMessage,
@@ -233,8 +219,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, ImportH
 
 template <> inline ImportHeroHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGen::*Callback)(const ImportHeroMessage &msg);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGen::HandleMessage_ImportHeroMessage;
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_ImportHeroMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenStartAppearanceSceneMessage,
@@ -243,8 +228,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGen
 
 template <> inline CharGenStartAppearanceHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICharGen::*Callback)(int *msg);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage;
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage);
 }
 
 // From

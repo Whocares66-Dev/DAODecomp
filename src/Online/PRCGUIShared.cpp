@@ -215,8 +215,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, RefreshBal
 
 template <> inline RefreshBalanceAndEntitlementsHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (PRCGUIShared::*Callback)(const RefreshBalanceAndEntitlementsMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &PRCGUIShared::HandleMessage_RefreshBalanceAndEntitlementsMessage;
+    SetHandlerFn(&PRCGUIShared::HandleMessage_RefreshBalanceAndEntitlementsMessage);
 }
 
 // FUNCTION: 0x004B3CB0
@@ -233,8 +232,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, InstallCon
 
 template <> inline InstallContentHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (PRCGUIShared::*Callback)(const InstallContentMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &PRCGUIShared::HandleMessage_InstallContentMessage;
+    SetHandlerFn(&PRCGUIShared::HandleMessage_InstallContentMessage);
 }
 
 // FUNCTION: 0x004B3D10
@@ -251,8 +249,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, DisplayInf
 
 template <> inline DisplayInformationDialogHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (PRCGUIShared::*Callback)(const DisplayInformationDialogMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &PRCGUIShared::HandleMessage_DisplayInformationDialogMessage;
+    SetHandlerFn(&PRCGUIShared::HandleMessage_DisplayInformationDialogMessage);
 }
 
 // FUNCTION: 0x004B3D70
@@ -269,8 +266,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, OpenTechni
 
 template <> inline OpenTechnicalHelpHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (PRCGUIShared::*Callback)(const OpenTechnicalHelpMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &PRCGUIShared::HandleMessage_OpenTechnicalHelpMessage;
+    SetHandlerFn(&PRCGUIShared::HandleMessage_OpenTechnicalHelpMessage);
 }
 
 // FUNCTION: 0x004B3DD0
@@ -286,8 +282,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, UpdateGame
 
 template <> inline UpdateGameHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (PRCGUIShared::*Callback)(const UpdateGameMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &PRCGUIShared::HandleMessage_UpdateGameMessage;
+    SetHandlerFn(&PRCGUIShared::HandleMessage_UpdateGameMessage);
 }
 
 // FUNCTION: 0x004B3E30
@@ -348,8 +343,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, RetryDownl
 
 template <> inline RetryDownloadOrInstallHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (PRCGUIShared::*Callback)(const RetryDownloadOrInstallMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &PRCGUIShared::HandleMessage_RetryDownloadOrInstallMessage;
+    SetHandlerFn(&PRCGUIShared::HandleMessage_RetryDownloadOrInstallMessage);
 }
 
 // FUNCTION: 0x004B3F90
@@ -442,8 +436,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, SetOfferSe
 
 template <> inline SetOfferSeenHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (PRCGUIShared::*Callback)(const SetOfferSeenMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &PRCGUIShared::HandleMessage_SetOfferSeenMessage;
+    SetHandlerFn(&PRCGUIShared::HandleMessage_SetOfferSeenMessage);
 }
 
 // FUNCTION: 0x004B43C0
@@ -458,8 +451,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, SetAddInSe
 
 template <> inline SetAddInSeenHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (PRCGUIShared::*Callback)(const SetAddInSeenMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &PRCGUIShared::HandleMessage_SetAddInSeenMessage;
+    SetHandlerFn(&PRCGUIShared::HandleMessage_SetAddInSeenMessage);
 }
 
 // FUNCTION: 0x004B4420
@@ -539,8 +531,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<PRCGUIShared, BuyDownloa
 
 template <> inline BuyDownloadHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (PRCGUIShared::*Callback)(const BuyDownloadMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &PRCGUIShared::HandleMessage_BuyDownloadMessage;
+    SetHandlerFn(&PRCGUIShared::HandleMessage_BuyDownloadMessage);
 }
 
 // FUNCTION: 0x004B46A0

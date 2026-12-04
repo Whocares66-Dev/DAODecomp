@@ -5123,8 +5123,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, AcquireItemM
 
 template <> inline AcquireItemMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCCreature::*Callback)(AcquireItemMessage *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCCreature::HandleMessage_AcquireItemMessage;
+    SetHandlerFn(&CCCreature::HandleMessage_AcquireItemMessage);
 }
 
 // FUNCTION: 0x006AA0B0
@@ -5157,8 +5156,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, AcquireAllIt
 
 template <> inline AcquireAllItemsMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef unsigned char (CCCreature::*Callback)(AcquireAllItemsMessage *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCCreature::HandleMessage_AcquireAllItemsMessage;
+    SetHandlerFn(&CCCreature::HandleMessage_AcquireAllItemsMessage);
 }
 
 // FUNCTION: 0x006AA130
@@ -5184,8 +5182,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, DropItemMess
 
 template <> inline DropItemMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCCreature::*Callback)(unsigned int *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCCreature::HandleMessage_DropItemMessage;
+    SetHandlerFn(&CCCreature::HandleMessage_DropItemMessage);
 }
 
 // FUNCTION: 0x006AA1B0
@@ -5210,8 +5207,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, DisplayFloat
 
 template <> inline DisplayFloatyMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCCreature::*Callback)(DisplayFloatyMessage *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCCreature::HandleMessage_DisplayFloatyMessage;
+    SetHandlerFn(&CCCreature::HandleMessage_DisplayFloatyMessage);
 }
 
 // FUNCTION: 0x006AA230
@@ -5237,8 +5233,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, SetQuickslot
 
 template <> inline QuickslotHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCCreature::*Callback)(SetQuickslotMessage *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCCreature::HandleMessage_SetQuickslotMessage;
+    SetHandlerFn(&CCCreature::HandleMessage_SetQuickslotMessage);
 }
 
 // FUNCTION: 0x006AA2B0
@@ -6367,8 +6362,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, SwitchWeapon
     SwitchWeaponSetHandler;
 template <> inline SwitchWeaponSetHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCCreature::*Callback)(void *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCCreature::HandleMessage_SwitchWeaponSetMessage;
+    SetHandlerFn(&CCCreature::HandleMessage_SwitchWeaponSetMessage);
 }
 
 // FUNCTION: 0x006AD5F0
@@ -7187,8 +7181,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, ShowAbilityH
 
 template <> inline ShowAbilityHeaderHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCCreature::*Callback)(AbilityMessage *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCCreature::HandleMessage_ShowAbilityHeaderMessage;
+    SetHandlerFn(&CCCreature::HandleMessage_ShowAbilityHeaderMessage);
 }
 
 // FUNCTION: 0x006B0E90
@@ -9322,8 +9315,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, PlaySoundSet
 
 template <> inline PlaySoundSetEntryMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCCreature::*Callback)(PlaySoundSetEntryMessage *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCCreature::HandleMessage_PlaySoundSetEntryMessage;
+    SetHandlerFn(&CCCreature::HandleMessage_PlaySoundSetEntryMessage);
 }
 
 // FUNCTION: 0x006B9DD0
@@ -9350,8 +9342,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, HideAbilityH
 
 template <> inline HideAbilityHeaderMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCCreature::*Callback)(int);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCCreature::HandleMessage_HideAbilityHeaderMessage;
+    SetHandlerFn(&CCCreature::HandleMessage_HideAbilityHeaderMessage);
 }
 
 // FUNCTION: 0x006B9E50
@@ -9895,8 +9886,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, UnequipItemM
 
 template <> inline UnequipItemMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCCreature::*Callback)(const UnequipItemMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCCreature::HandleMessage_UnequipItemMessage;
+    SetHandlerFn(&CCCreature::HandleMessage_UnequipItemMessage);
 }
 
 // FUNCTION: 0x006BCF50
@@ -10199,8 +10189,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, EquipItemMes
 
 template <> inline EquipItemMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCCreature::*Callback)(const EquipItemMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCCreature::HandleMessage_EquipItemMessage;
+    SetHandlerFn(&CCCreature::HandleMessage_EquipItemMessage);
 }
 
 // FUNCTION: 0x006BFB80
@@ -10225,8 +10214,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, SetSoundSetM
 
 template <> inline SetSoundSetMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCCreature::*Callback)(const SetSoundSetMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCCreature::HandleMessage_SetSoundSetMessage;
+    SetHandlerFn(&CCCreature::HandleMessage_SetSoundSetMessage);
 }
 
 // FUNCTION: 0x006BFC00

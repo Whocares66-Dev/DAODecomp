@@ -60,8 +60,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, HideBo
 
 template <> inline BookBackHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIBookback::*Callback)(const HideBookBackMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIBookback::HandleMessage_HideBookBackMessage;
+    SetHandlerFn(&GUI::GUIBookback::HandleMessage_HideBookBackMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, ShowBookContentsMessage,
@@ -70,8 +69,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, ShowBo
 
 template <> inline ShowBookContentsMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIBookback::*Callback)(const ShowBookContentsMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIBookback::HandleMessage_ShowBookContentsMessage;
+    SetHandlerFn(&GUI::GUIBookback::HandleMessage_ShowBookContentsMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, ShowBookFrontMessage,
@@ -80,8 +78,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, ShowBo
 
 template <> inline ShowBookFrontMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIBookback::*Callback)(const ShowBookFrontMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIBookback::HandleMessage_ShowBookFrontMessage;
+    SetHandlerFn(&GUI::GUIBookback::HandleMessage_ShowBookFrontMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, HideBookFrontMessage,
@@ -90,8 +87,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, HideBo
 
 template <> inline HideBookFrontMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIBookback::*Callback)(const HideBookFrontMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIBookback::HandleMessage_HideBookFrontMessage;
+    SetHandlerFn(&GUI::GUIBookback::HandleMessage_HideBookFrontMessage);
 }
 
 #pragma warning(push)

@@ -249,9 +249,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<WorldMap, WorldMapClosed
     Handler_0x00700B10;
 template <> inline Handler_0x00700B10::MemberFunctionMessageHandler()
 {
-    typedef bool (WorldMap::*Callback)(const WorldMapClosedMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&WorldMap::HandleMessage_WorldMapClosedMessage);
+    SetHandlerFn(&WorldMap::HandleMessage_WorldMapClosedMessage);
 }
 
 // FUNCTION: 0x00700B10
@@ -468,9 +466,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<WorldMap, WorldMapPreTra
     Handler_0x007011C0;
 template <> inline Handler_0x007011C0::MemberFunctionMessageHandler()
 {
-    typedef bool (WorldMap::*Callback)(const WorldMapPreTransitionMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&WorldMap::HandleMessage_WorldMapPreTransitionMessage);
+    SetHandlerFn(&WorldMap::HandleMessage_WorldMapPreTransitionMessage);
 }
 
 // FUNCTION: 0x007011C0
@@ -561,9 +557,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<WorldMap, WorldMapSwapMa
     Handler_0x007014A0;
 template <> inline Handler_0x007014A0::MemberFunctionMessageHandler()
 {
-    typedef bool (WorldMap::*Callback)(const WorldMapSwapMapsMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&WorldMap::HandleMessage_WorldMapSwapMapsMessage);
+    SetHandlerFn(&WorldMap::HandleMessage_WorldMapSwapMapsMessage);
 }
 
 // FUNCTION: 0x007014A0

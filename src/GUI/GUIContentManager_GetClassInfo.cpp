@@ -240,8 +240,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, 
 
 template <> inline Handler_0x00723B20::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIContentManager::*Callback)(const ::AddInDetailsMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIContentManager::HandleMessage_AddInDetailsMessage;
+    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_AddInDetailsMessage);
 }
 
 // FUNCTION: 0x00723B20
@@ -263,8 +262,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, 
 
 template <> inline Handler_0x00723BA0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIContentManager::*Callback)(const ::AddInEnableMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIContentManager::HandleMessage_AddInEnableMessage;
+    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_AddInEnableMessage);
 }
 
 // FUNCTION: 0x00723BA0
@@ -286,8 +284,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, 
 
 template <> inline Handler_0x00723C20::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIContentManager::*Callback)(const ::AddInDisableMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIContentManager::HandleMessage_AddInDisableMessage;
+    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_AddInDisableMessage);
 }
 
 // FUNCTION: 0x00723C20
@@ -309,8 +306,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, 
 
 template <> inline Handler_0x00723CA0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIContentManager::*Callback)(const ::AddInStatusMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIContentManager::HandleMessage_AddInStatusMessage;
+    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_AddInStatusMessage);
 }
 
 // FUNCTION: 0x00723CA0
@@ -332,8 +328,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, 
 
 template <> inline Handler_0x00723D20::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIContentManager::*Callback)(const ::GoToRedeemCodeMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIContentManager::HandleMessage_GoToRedeemCodeMessage;
+    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_GoToRedeemCodeMessage);
 }
 
 // FUNCTION: 0x00723D20
@@ -355,8 +350,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, 
 
 template <> inline Handler_0x00723DA0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIContentManager::*Callback)(const ::GUIPRCDialogResultMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIContentManager::HandleMessage_GUIPRCDialogResultMessage;
+    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_GUIPRCDialogResultMessage);
 }
 
 // FUNCTION: 0x00723DA0
@@ -431,8 +425,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPurchaseConfirm,
 
 template <> inline ConfirmPurchaseHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIPurchaseConfirm::*Callback)(const ConfirmPurchaseMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIPurchaseConfirm::HandleMessage_ConfirmPurchaseMessage;
+    SetHandlerFn(&GUI::GUIPurchaseConfirm::HandleMessage_ConfirmPurchaseMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPurchaseConfirm, CancelPurchaseMessage,
@@ -441,8 +434,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPurchaseConfirm,
 
 template <> inline CancelPurchaseHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIPurchaseConfirm::*Callback)(const CancelPurchaseMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIPurchaseConfirm::HandleMessage_CancelPurchaseMessage;
+    SetHandlerFn(&GUI::GUIPurchaseConfirm::HandleMessage_CancelPurchaseMessage);
 }
 
 // The executable leaves eax as is when already registered and otherwise

@@ -235,8 +235,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCItem, RepairItemMessag
 
 template <> inline RepairItemHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCItem::*Callback)(void *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCItem::HandleMessage_RepairItemMessage;
+    SetHandlerFn(&CCItem::HandleMessage_RepairItemMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCItem, AttachRuneToItemMessage, &CCItem::HandleMessage>
@@ -244,8 +243,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCItem, AttachRuneToItem
 
 template <> inline AttachRuneHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCItem::*Callback)(AttachRuneToItemMessage *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCItem::HandleMessage_AttachRuneToItemMessage;
+    SetHandlerFn(&CCItem::HandleMessage_AttachRuneToItemMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCItem, DetachRuneFromItemMessage, &CCItem::HandleMessage>
@@ -253,8 +251,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<CCItem, DetachRuneFromIt
 
 template <> inline DetachRuneHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (CCItem::*Callback)(DetachRuneFromItemMessage *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &CCItem::HandleMessage_DetachRuneFromItemMessage;
+    SetHandlerFn(&CCItem::HandleMessage_DetachRuneFromItemMessage);
 }
 
 typedef ECBase::ECDynArray<SmartData::Attribute<int> > PropertyArray;

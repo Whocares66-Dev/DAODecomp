@@ -67,9 +67,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoLoginMe
 
 template <> inline Handler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUILogin::*Callback)(const DoLoginMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_DoLoginMessage);
+    SetHandlerFn(&GUI::GUILogin::HandleMessage_DoLoginMessage);
 }
 
 extern CClientOptions *g_ClientOptions;
@@ -125,9 +123,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoLogoutM
 
 template <> inline Handler_0x0061B8B0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUILogin::*Callback)(const DoLogoutMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_DoLogoutMessage);
+    SetHandlerFn(&GUI::GUILogin::HandleMessage_DoLogoutMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoCancelLoginMessage,
@@ -136,9 +132,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoCancelL
 
 template <> inline Handler_0x0061B930::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUILogin::*Callback)(const DoCancelLoginMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_DoCancelLoginMessage);
+    SetHandlerFn(&GUI::GUILogin::HandleMessage_DoCancelLoginMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, ErrorResultMessage,
@@ -147,9 +141,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, ErrorResu
 
 template <> inline Handler_0x0061B9B0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUILogin::*Callback)(const ErrorResultMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_ErrorResultMessage);
+    SetHandlerFn(&GUI::GUILogin::HandleMessage_ErrorResultMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, BeginAccountCreationFlowMessage,
@@ -158,9 +150,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, BeginAcco
 
 template <> inline Handler_0x0061BA30::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUILogin::*Callback)(const BeginAccountCreationFlowMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_BeginAccountCreationFlowMessage);
+    SetHandlerFn(&GUI::GUILogin::HandleMessage_BeginAccountCreationFlowMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, UpdateCountrySelectionMessage,
@@ -169,9 +159,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, UpdateCou
 
 template <> inline Handler_0x0061BAB0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUILogin::*Callback)(const UpdateCountrySelectionMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_UpdateCountrySelectionMessage);
+    SetHandlerFn(&GUI::GUILogin::HandleMessage_UpdateCountrySelectionMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, UpdateLanguageSelectionMessage,
@@ -180,9 +168,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, UpdateLan
 
 template <> inline Handler_0x0061BB30::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUILogin::*Callback)(const UpdateLanguageSelectionMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_UpdateLanguageSelectionMessage);
+    SetHandlerFn(&GUI::GUILogin::HandleMessage_UpdateLanguageSelectionMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, AcceptTOSMessage, &GUI::GUILogin::HandleMessage>
@@ -190,9 +176,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, AcceptTOS
 
 template <> inline Handler_0x0061BBB0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUILogin::*Callback)(const AcceptTOSMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_AcceptTOSMessage);
+    SetHandlerFn(&GUI::GUILogin::HandleMessage_AcceptTOSMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, HandleOptionChangesMessage,
@@ -201,9 +185,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, HandleOpt
 
 template <> inline Handler_0x0061BC30::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUILogin::*Callback)(const HandleOptionChangesMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_HandleOptionChangesMessage);
+    SetHandlerFn(&GUI::GUILogin::HandleMessage_HandleOptionChangesMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, SetForwardingIdMessage,
@@ -212,9 +194,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, SetForwar
 
 template <> inline Handler_0x0061BCB0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUILogin::*Callback)(const SetForwardingIdMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_SetForwardingIdMessage);
+    SetHandlerFn(&GUI::GUILogin::HandleMessage_SetForwardingIdMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoCreateAccountMessage,
@@ -223,9 +203,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoCreateA
 
 template <> inline Handler_0x0061C090::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUILogin::*Callback)(const DoCreateAccountMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_DoCreateAccountMessage);
+    SetHandlerFn(&GUI::GUILogin::HandleMessage_DoCreateAccountMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, CancelAccountCreationMessage,
@@ -234,9 +212,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, CancelAcc
 
 template <> inline Handler_0x0061E3F0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUILogin::*Callback)(const CancelAccountCreationMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_CancelAccountCreationMessage);
+    SetHandlerFn(&GUI::GUILogin::HandleMessage_CancelAccountCreationMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, ViewTOSMessage, &GUI::GUILogin::HandleMessage>
@@ -244,9 +220,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, ViewTOSMe
 
 template <> inline Handler_0x0061E470::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUILogin::*Callback)(const ViewTOSMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_ViewTOSMessage);
+    SetHandlerFn(&GUI::GUILogin::HandleMessage_ViewTOSMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, CancelTOSMessage, &GUI::GUILogin::HandleMessage>
@@ -254,9 +228,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, CancelTOS
 
 template <> inline Handler_0x0061E4F0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUILogin::*Callback)(const CancelTOSMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GUI::GUILogin::HandleMessage_CancelTOSMessage);
+    SetHandlerFn(&GUI::GUILogin::HandleMessage_CancelTOSMessage);
 }
 
 // The executable leaves the return value unspecified.

@@ -81,8 +81,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeMovie, SkipMovie
 
 template <> inline Handler::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeMovie::*Callback)(const SkipMovieMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GameModeMovie::HandleMessage_SkipMovieMessage;
+    SetHandlerFn(&GameModeMovie::HandleMessage_SkipMovieMessage);
 }
 
 extern CClientOptions *g_ClientOptionsSaved;

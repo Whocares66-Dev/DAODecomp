@@ -64,8 +64,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<TutorialControl, Consume
 
 template <> inline TutorialHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (TutorialControl::*Callback)(const ConsumeTutorialMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &TutorialControl::HandleMessage_ConsumeTutorialMessage;
+    SetHandlerFn(&TutorialControl::HandleMessage_ConsumeTutorialMessage);
 }
 
 // FUNCTION: 0x00692E00

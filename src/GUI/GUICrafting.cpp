@@ -89,14 +89,12 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICrafting, CraftI
 
 template <> inline CountIngredientsHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICrafting::*Callback)(const ::CountIngredientsMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICrafting::HandleMessage_CountIngredientsMessage;
+    SetHandlerFn(&GUI::GUICrafting::HandleMessage_CountIngredientsMessage);
 }
 
 template <> inline CraftItemHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICrafting::*Callback)(const ::CraftItemMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICrafting::HandleMessage_CraftItemMessage;
+    SetHandlerFn(&GUI::GUICrafting::HandleMessage_CraftItemMessage);
 }
 
 // The array attributes' value address (folded out of line at 0x00403C70,

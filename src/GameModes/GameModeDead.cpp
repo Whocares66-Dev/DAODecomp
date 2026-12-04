@@ -46,8 +46,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeDead, DeathResur
 
 template <> inline Handler::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeDead::*Callback)(const DeathResurrectPartyMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GameModeDead::HandleMessage_DeathResurrectPartyMessage;
+    SetHandlerFn(&GameModeDead::HandleMessage_DeathResurrectPartyMessage);
 }
 
 // FUNCTION: 0x0076DFE0

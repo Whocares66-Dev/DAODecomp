@@ -103,9 +103,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Mess
     Handler;
 template <> inline Handler::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeController::*Callback)(const Messages::GameMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeController::HandleMessage_GameMessage);
+    SetHandlerFn(&GameModeController::HandleMessage_GameMessage);
 }
 
 // From
@@ -398,9 +396,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Shut
     Handler_0x00640550;
 template <> inline Handler_0x00640550::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeController::*Callback)(const ShutDownToStartMenuMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeCharGen::HandleMessage_ExitToStartMenuMessage);
+    SetHandlerFn(&GameModeCharGen::HandleMessage_ExitToStartMenuMessage);
 }
 
 // FUNCTION: 0x00640550
@@ -427,9 +423,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, GUI:
     Handler_0x006405D0;
 template <> inline Handler_0x006405D0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeController::*Callback)(const GUI::GUIMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeController::HandleMessage_GUIMessage);
+    SetHandlerFn(&GameModeController::HandleMessage_GUIMessage);
 }
 
 // FUNCTION: 0x006405D0
@@ -451,9 +445,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Open
     Handler_0x00640630;
 template <> inline Handler_0x00640630::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeController::*Callback)(const OpenConsoleMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeController::HandleMessage_OpenConsoleMessage);
+    SetHandlerFn(&GameModeController::HandleMessage_OpenConsoleMessage);
 }
 
 // FUNCTION: 0x00640630
@@ -480,9 +472,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Paus
     Handler_0x006406B0;
 template <> inline Handler_0x006406B0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeController::*Callback)(const PauseMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeController::HandleMessage_PauseMessage);
+    SetHandlerFn(&GameModeController::HandleMessage_PauseMessage);
 }
 
 // FUNCTION: 0x006406B0
@@ -509,9 +499,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Unpa
     Handler_0x00640730;
 template <> inline Handler_0x00640730::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeController::*Callback)(const UnpauseMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeController::HandleMessage_UnpauseMessage);
+    SetHandlerFn(&GameModeController::HandleMessage_UnpauseMessage);
 }
 
 // FUNCTION: 0x00640730
@@ -538,9 +526,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, User
     Handler_0x006407B0;
 template <> inline Handler_0x006407B0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeController::*Callback)(const UserTogglePauseMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeController::HandleMessage_UserTogglePauseMessage);
+    SetHandlerFn(&GameModeController::HandleMessage_UserTogglePauseMessage);
 }
 
 // FUNCTION: 0x006407B0
@@ -567,9 +553,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Save
     Handler_0x00640830;
 template <> inline Handler_0x00640830::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeController::*Callback)(const SaveGameMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeController::HandleMessage_LoadGameMessage);
+    SetHandlerFn(&GameModeController::HandleMessage_LoadGameMessage);
 }
 
 // FUNCTION: 0x00640830
@@ -596,9 +580,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Load
     Handler_0x006408B0;
 template <> inline Handler_0x006408B0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeController::*Callback)(const LoadGameMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeController::HandleMessage_LoadGameMessage);
+    SetHandlerFn(&GameModeController::HandleMessage_LoadGameMessage);
 }
 
 // FUNCTION: 0x006408B0
@@ -625,9 +607,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Sele
     Handler_0x00640930;
 template <> inline Handler_0x00640930::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeController::*Callback)(const SelectNextCharacterMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeController::HandleMessage_SelectNextCharacterMessage);
+    SetHandlerFn(&GameModeController::HandleMessage_SelectNextCharacterMessage);
 }
 
 // FUNCTION: 0x00640930
@@ -654,9 +634,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Sele
     Handler_0x006409B0;
 template <> inline Handler_0x006409B0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeController::*Callback)(const SelectPreviousCharacterMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeController::HandleMessage_SelectNextCharacterMessage);
+    SetHandlerFn(&GameModeController::HandleMessage_SelectNextCharacterMessage);
 }
 
 // FUNCTION: 0x006409B0
@@ -683,9 +661,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, RawI
     Handler_0x00640A30;
 template <> inline Handler_0x00640A30::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeController::*Callback)(const RawInputMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeController::HandleMessage_RawInputMessage);
+    SetHandlerFn(&GameModeController::HandleMessage_RawInputMessage);
 }
 
 // FUNCTION: 0x00640A30
@@ -1020,9 +996,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, SetG
     Handler_0x006417F0;
 template <> inline Handler_0x006417F0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeController::*Callback)(const SetGameModeMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeController::HandleMessage_SetGameModeMessage);
+    SetHandlerFn(&GameModeController::HandleMessage_SetGameModeMessage);
 }
 
 // FUNCTION: 0x006417F0
@@ -1377,9 +1351,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Take
     Handler_0x00642A50;
 template <> inline Handler_0x00642A50::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeController::*Callback)(const TakeScreenshotMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeController::HandleMessage_TakeScreenshotMessage);
+    SetHandlerFn(&GameModeController::HandleMessage_TakeScreenshotMessage);
 }
 
 // FUNCTION: 0x00642A50

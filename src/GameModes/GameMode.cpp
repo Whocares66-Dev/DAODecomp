@@ -364,8 +364,7 @@ void GameMode::RegisterHandler_NextPageMessage()
     if (h != 0)
     {
         h->Handler::MemberFunctionMessageHandler();
-        typedef bool (GameMode::*Callback)(void *);
-        *reinterpret_cast<Callback *>(&h->handlerFn) = &GameMode::HandleMessage_NextPageMessage;
+        h->SetHandlerFn(&GameMode::HandleMessage_NextPageMessage);
     }
     else
     {
@@ -394,8 +393,7 @@ void GameMode::RegisterHandler_PrevPageMessage()
     if (h != 0)
     {
         h->Handler::MemberFunctionMessageHandler();
-        typedef bool (GameMode::*Callback)(void *);
-        *reinterpret_cast<Callback *>(&h->handlerFn) = &GameMode::HandleMessage_PrevPageMessage;
+        h->SetHandlerFn(&GameMode::HandleMessage_PrevPageMessage);
     }
     else
     {

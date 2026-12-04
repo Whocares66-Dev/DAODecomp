@@ -59,8 +59,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<ArmyControl, UsePlotActi
 
 template <> inline UsePlotActionHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (ArmyControl::*Callback)(const UsePlotActionMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &ArmyControl::HandleMessage_UsePlotActionMessage;
+    SetHandlerFn(&ArmyControl::HandleMessage_UsePlotActionMessage);
 }
 
 static __forceinline void RegisterNamedMember(ArmyControl *self, const ECBase::ECString &name,

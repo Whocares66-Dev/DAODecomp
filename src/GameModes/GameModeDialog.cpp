@@ -99,8 +99,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SelectRe
     Handler;
 template <> inline Handler::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeDialog::*Callback)(const SelectResponseMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GameModeDialog::HandleMessage_SelectResponseMessage;
+    SetHandlerFn(&GameModeDialog::HandleMessage_SelectResponseMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SkipDialogMessage,
@@ -108,8 +107,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SkipDial
     Handler_0x0068F1F0;
 template <> inline Handler_0x0068F1F0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeDialog::*Callback)(const SkipDialogMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GameModeDialog::HandleMessage_SkipDialogMessage;
+    SetHandlerFn(&GameModeDialog::HandleMessage_SkipDialogMessage);
 }
 
 __forceinline LocString &LocString::operator=(const LocString &src)

@@ -196,26 +196,22 @@ typedef Messages::Private::MemberFunctionMessageHandler<Store, CloseStoreMessage
 
 template <> inline BuyItemHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (Store::*Callback)(const BuyItemMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &Store::HandleMessage_BuyItemMessage;
+    SetHandlerFn(&Store::HandleMessage_BuyItemMessage);
 }
 
 template <> inline SellItemHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (Store::*Callback)(const SellItemMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &Store::HandleMessage_SellItemMessage;
+    SetHandlerFn(&Store::HandleMessage_SellItemMessage);
 }
 
 template <> inline OpenStoreHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (Store::*Callback)(const OpenStoreMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &Store::HandleMessage_OpenStoreMessage;
+    SetHandlerFn(&Store::HandleMessage_OpenStoreMessage);
 }
 
 template <> inline CloseStoreHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (Store::*Callback)(const CloseStoreMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &Store::HandleMessage_CloseStoreMessage;
+    SetHandlerFn(&Store::HandleMessage_CloseStoreMessage);
 }
 
 template __declspec(noinline) std::vector<CCItem *>::iterator std::vector<CCItem *>::insert(iterator, CCItem *const &);

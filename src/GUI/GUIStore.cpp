@@ -103,8 +103,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, PartyBack
 
 template <> inline PartyBackpackChangedMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIStore::*Callback)(const ::PartyBackpackChangedMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIStore::HandleMessage_PartyBackpackChangedMessage;
+    SetHandlerFn(&GUI::GUIStore::HandleMessage_PartyBackpackChangedMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, StoreChangedMessage,
@@ -113,8 +112,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, StoreChan
 
 template <> inline StoreChangedMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIStore::*Callback)(const ::StoreChangedMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIStore::HandleMessage_StoreChangedMessage;
+    SetHandlerFn(&GUI::GUIStore::HandleMessage_StoreChangedMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, SetItemListFilterMessage,
@@ -123,8 +121,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, SetItemLi
 
 template <> inline SetItemListFilterMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIStore::*Callback)(const ::SetItemListFilterMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIStore::HandleMessage_SetItemListFilterMessage;
+    SetHandlerFn(&GUI::GUIStore::HandleMessage_SetItemListFilterMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, SetBackpackSortMessage,
@@ -133,8 +130,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIStore, SetBackpa
 
 template <> inline SetBackpackSortMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIStore::*Callback)(const ::SetBackpackSortMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIStore::HandleMessage_SetBackpackSortMessage;
+    SetHandlerFn(&GUI::GUIStore::HandleMessage_SetBackpackSortMessage);
 }
 
 template <> inline __declspec(noinline) FilteredGroupedItemView **GUI::GUIStore::ItemViewAttribute::GetValueAddress()

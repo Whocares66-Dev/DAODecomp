@@ -42,8 +42,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, FindAbility
 
 template <> inline FindAbilityChainsHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeGUI::*Callback)(const FindAbilityChainsMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GameModeGUI::HandleMessage_FindAbilityChainsMessage;
+    SetHandlerFn(&GameModeGUI::HandleMessage_FindAbilityChainsMessage);
 }
 
 extern LodManager g_lodManager;
@@ -294,9 +293,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, AreaTransit
     Handler_0x00718A60;
 template <> inline Handler_0x00718A60::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeGUI::*Callback)(const AreaTransitionMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeGUI::HandleMessage_AreaTransitionMessage);
+    SetHandlerFn(&GameModeGUI::HandleMessage_AreaTransitionMessage);
 }
 
 // FUNCTION: 0x00718A60
@@ -321,9 +318,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, ExitToStart
     Handler_0x00718AF0;
 template <> inline Handler_0x00718AF0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeGUI::*Callback)(const ExitToStartMenuMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeCharGen::HandleMessage_ExitToStartMenuMessage);
+    SetHandlerFn(&GameModeCharGen::HandleMessage_ExitToStartMenuMessage);
 }
 
 // FUNCTION: 0x00718AF0
@@ -347,8 +342,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, PerformAbil
     Handler_0x00718B80;
 template <> inline Handler_0x00718B80::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeGUI::*Callback)(const PerformAbilityMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GameModeGUI::HandleMessage_PerformAbilityMessage;
+    SetHandlerFn(&GameModeGUI::HandleMessage_PerformAbilityMessage);
 }
 
 // FUNCTION: 0x00718B80
@@ -372,8 +366,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, GiftItemMes
     Handler_0x00718C10;
 template <> inline Handler_0x00718C10::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeGUI::*Callback)(const GiftItemMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(&GameModeGUI::HandleMessage_GiftItemMessage);
+    SetHandlerFn(&GameModeGUI::HandleMessage_GiftItemMessage);
 }
 
 // FUNCTION: 0x00718C10
@@ -398,9 +391,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, ShowAllGuiL
     Handler_0x00718CA0;
 template <> inline Handler_0x00718CA0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeGUI::*Callback)(const ShowAllGuiLabelsMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeGUI::HandleMessage_ShowAllGuiLabelsMessage);
+    SetHandlerFn(&GameModeGUI::HandleMessage_ShowAllGuiLabelsMessage);
 }
 
 // FUNCTION: 0x00718CA0
@@ -425,9 +416,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, ShowPartyPi
     Handler_0x00718D30;
 template <> inline Handler_0x00718D30::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeGUI::*Callback)(const ShowPartyPickerMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameMode::HandleMessage_ShowPartyPickerMessage);
+    SetHandlerFn(&GameMode::HandleMessage_ShowPartyPickerMessage);
 }
 
 // FUNCTION: 0x00718D30

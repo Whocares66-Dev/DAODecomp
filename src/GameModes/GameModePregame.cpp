@@ -82,9 +82,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, ShowCre
 
 template <> inline ShowCreditsHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModePregame::*Callback)(const ShowCreditsMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModePregame::HandleMessage_ShowCreditsMessage);
+    SetHandlerFn(&GameModePregame::HandleMessage_ShowCreditsMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, RefreshCreditEntriesMessage,
@@ -92,8 +90,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, Refresh
     RefreshCreditsHandler;
 template <> inline RefreshCreditsHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModePregame::*Callback)(const RefreshCreditEntriesMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GameModePregame::HandleMessage_RefreshCreditEntriesMessage;
+    SetHandlerFn(&GameModePregame::HandleMessage_RefreshCreditEntriesMessage);
 }
 
 // FUNCTION: 0x0064CA30

@@ -470,8 +470,7 @@ static __forceinline ReConnectHandler *ConstructReConnectHandler(void *storage,
                                                                  bool (OnlineFeatures::*fn)(const ReConnectMessage &))
 {
     ReConnectHandler *h = new (storage) ReConnectHandler();
-    typedef bool (OnlineFeatures::*Callback)(const ReConnectMessage &);
-    *reinterpret_cast<Callback *>(&h->handlerFn) = fn;
+    h->SetHandlerFn(fn);
     return h;
 }
 

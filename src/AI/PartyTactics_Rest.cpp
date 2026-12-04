@@ -115,8 +115,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, SavePreset
 
 template <> inline SavePresetMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (PartyTactics::*Callback)(void *message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &PartyTactics::HandleMessage_SavePresetMessage;
+    SetHandlerFn(&PartyTactics::HandleMessage_SavePresetMessage);
 }
 
 extern CRules *g_rules;
@@ -150,8 +149,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, DirtyPrese
     DirtyPresetMessageHandler;
 template <> inline DirtyPresetMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (PartyTactics::*Callback)(void *message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &PartyTactics::HandleMessage_DirtyPresetMessage;
+    SetHandlerFn(&PartyTactics::HandleMessage_DirtyPresetMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, RefreshTacticsDataMessage,
@@ -159,8 +157,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, RefreshTac
     RefreshTacticsDataMessageHandler;
 template <> inline RefreshTacticsDataMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (PartyTactics::*Callback)(void *message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &PartyTactics::HandleMessage_RefreshTacticsDataMessage;
+    SetHandlerFn(&PartyTactics::HandleMessage_RefreshTacticsDataMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, ValidateActionMessage,
@@ -168,24 +165,21 @@ typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, ValidateAc
     ValidateActionMessageHandler;
 template <> inline ValidateActionMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (PartyTactics::*Callback)(void *message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &PartyTactics::HandleMessage_ValidateActionMessage;
+    SetHandlerFn(&PartyTactics::HandleMessage_ValidateActionMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, SetBehaviourMessage, &PartyTactics::HandleMessage>
     SetBehaviourMessageHandler;
 template <> inline SetBehaviourMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (PartyTactics::*Callback)(void *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &PartyTactics::HandleMessage_SetBehaviourMessage;
+    SetHandlerFn(&PartyTactics::HandleMessage_SetBehaviourMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, LoadPresetMessage, &PartyTactics::HandleMessage>
     LoadPresetMessageHandler;
 template <> inline LoadPresetMessageHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (PartyTactics::*Callback)(void *);
-    *reinterpret_cast<Callback *>(&handlerFn) = &PartyTactics::HandleMessage_LoadPresetMessage;
+    SetHandlerFn(&PartyTactics::HandleMessage_LoadPresetMessage);
 }
 
 static __forceinline void RegisterNamedAttribute(PartyTactics &tactics, const ECBase::ECString &name,

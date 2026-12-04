@@ -75,8 +75,7 @@ void ConversationData::RegisterHandler_SelectResponseMessage()
     if (handler)
     {
         handler->SelectResponseHandler::MemberFunctionMessageHandler();
-        typedef bool (ConversationData::*Callback)(const SelectResponseMessage &);
-        *reinterpret_cast<Callback *>(&handler->handlerFn) = &ConversationData::HandleMessage_SelectResponseMessage;
+        handler->SetHandlerFn(&ConversationData::HandleMessage_SelectResponseMessage);
     }
     else
     {

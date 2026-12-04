@@ -89,8 +89,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPurchaseConfirm,
 
 template <> inline ConfirmPurchaseHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIPurchaseConfirm::*Callback)(const ConfirmPurchaseMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIPurchaseConfirm::HandleMessage_ConfirmPurchaseMessage;
+    SetHandlerFn(&GUI::GUIPurchaseConfirm::HandleMessage_ConfirmPurchaseMessage);
 }
 
 // FUNCTION: 0x00724AF0
@@ -112,8 +111,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPurchaseConfirm,
 
 template <> inline CancelPurchaseHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIPurchaseConfirm::*Callback)(const CancelPurchaseMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIPurchaseConfirm::HandleMessage_CancelPurchaseMessage;
+    SetHandlerFn(&GUI::GUIPurchaseConfirm::HandleMessage_CancelPurchaseMessage);
 }
 
 // FUNCTION: 0x00724B70

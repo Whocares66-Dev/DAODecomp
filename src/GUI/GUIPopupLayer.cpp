@@ -60,8 +60,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPopupLayer, Scri
 
 template <> inline PopupResultHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIPopupLayer::*Callback)(const ScriptDialogResultMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage;
+    SetHandlerFn(&GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage);
 }
 
 static __forceinline void RegisterPopupToken(const ECBase::ECString &name, GUI::GUIPopupLayer *layer)

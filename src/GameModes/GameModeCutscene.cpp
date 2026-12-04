@@ -67,9 +67,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeCutscene, SkipCu
 
 template <> inline Handler::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeCutscene::*Callback)(const SkipCutsceneMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeCutscene::HandleMessage_SkipCutsceneMessage);
+    SetHandlerFn(&GameModeCutscene::HandleMessage_SkipCutsceneMessage);
 }
 
 // The names below are the caller's temporaries, built from the literals at the

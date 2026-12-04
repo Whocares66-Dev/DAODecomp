@@ -86,8 +86,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, 
 
 template <> inline Handler_0x00723B20::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIContentManager::*Callback)(const ::AddInDetailsMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIContentManager::HandleMessage_AddInDetailsMessage;
+    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_AddInDetailsMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, AddInEnableMessage,
@@ -96,8 +95,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, 
 
 template <> inline Handler_0x00723BA0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIContentManager::*Callback)(const ::AddInEnableMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIContentManager::HandleMessage_AddInEnableMessage;
+    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_AddInEnableMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, AddInDisableMessage,
@@ -106,8 +104,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, 
 
 template <> inline Handler_0x00723C20::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIContentManager::*Callback)(const ::AddInDisableMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIContentManager::HandleMessage_AddInDisableMessage;
+    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_AddInDisableMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, AddInStatusMessage,
@@ -116,8 +113,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, 
 
 template <> inline Handler_0x00723CA0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIContentManager::*Callback)(const ::AddInStatusMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIContentManager::HandleMessage_AddInStatusMessage;
+    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_AddInStatusMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, GoToRedeemCodeMessage,
@@ -126,8 +122,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, 
 
 template <> inline Handler_0x00723D20::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIContentManager::*Callback)(const ::GoToRedeemCodeMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIContentManager::HandleMessage_GoToRedeemCodeMessage;
+    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_GoToRedeemCodeMessage);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, GUIPRCDialogResultMessage,
@@ -136,8 +131,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, 
 
 template <> inline Handler_0x00723DA0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIContentManager::*Callback)(const ::GUIPRCDialogResultMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIContentManager::HandleMessage_GUIPRCDialogResultMessage;
+    SetHandlerFn(&GUI::GUIContentManager::HandleMessage_GUIPRCDialogResultMessage);
 }
 
 #pragma warning(disable : 4716)

@@ -447,9 +447,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, FocusCa
 
 template <> inline Handler::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const FocusCameraOnObject &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_FocusCameraOnObject);
+    SetHandlerFn(&GameModeExplore::HandleMessage_FocusCameraOnObject);
 }
 
 #undef GameModeData
@@ -654,8 +652,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPopupLayer, Scri
 
 template <> inline PopupResultHandler::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUIPopupLayer::*Callback)(const ScriptDialogResultMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage;
+    SetHandlerFn(&GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage);
 }
 
 // FUNCTION: 0x00709A00
@@ -2538,8 +2535,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectN
 
 template <> inline Handler_0x0070DA30::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const SelectNextCharacterMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::ForwardMessageToParty);
+    SetHandlerFn(&GameModeExplore::ForwardMessageToParty);
 }
 
 // FUNCTION: 0x0070DA30
@@ -2567,8 +2563,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectP
 
 template <> inline Handler_0x0070DAC0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const SelectPreviousCharacterMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::ForwardMessageToParty);
+    SetHandlerFn(&GameModeExplore::ForwardMessageToParty);
 }
 
 // FUNCTION: 0x0070DAC0
@@ -2596,9 +2591,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, Perform
 
 template <> inline Handler_0x0070DB50::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const PerformUseObjectMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_PerformUseObjectMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_PerformUseObjectMessage);
 }
 
 // FUNCTION: 0x0070DB50
@@ -2626,9 +2619,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ShowAll
 
 template <> inline Handler_0x0070DBE0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const ShowAllFloatiesMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_ShowAllFloatiesMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_ShowAllFloatiesMessage);
 }
 
 // FUNCTION: 0x0070DBE0
@@ -2656,9 +2647,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, HideAll
 
 template <> inline Handler_0x0070DC70::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const HideAllFloatiesMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_HideAllFloatiesMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_HideAllFloatiesMessage);
 }
 
 // FUNCTION: 0x0070DC70
@@ -2686,9 +2675,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CameraZ
 
 template <> inline Handler_0x0070DD00::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const CameraZoomInMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_CameraZoomInMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_CameraZoomInMessage);
 }
 
 // FUNCTION: 0x0070DD00
@@ -2716,9 +2703,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CameraZ
 
 template <> inline Handler_0x0070DD90::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const CameraZoomOutMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_CameraZoomOutMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_CameraZoomOutMessage);
 }
 
 // FUNCTION: 0x0070DD90
@@ -2746,9 +2731,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PreMove
 
 template <> inline Handler_0x0070DE20::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const PreMoveCharacterToLocationMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_PreMoveCharacterToLocationMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_PreMoveCharacterToLocationMessage);
 }
 
 // FUNCTION: 0x0070DE20
@@ -2776,9 +2759,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, MoveCha
 
 template <> inline Handler_0x0070DEB0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const MoveCharacterToLocationMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_MoveCharacterToLocationMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_MoveCharacterToLocationMessage);
 }
 
 // FUNCTION: 0x0070DEB0
@@ -2806,8 +2787,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ToggleR
 
 template <> inline Handler_0x0070DF40::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const ToggleRunWalkMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::ForwardMessageToParty);
+    SetHandlerFn(&GameModeExplore::ForwardMessageToParty);
 }
 
 // FUNCTION: 0x0070DF40
@@ -2835,9 +2815,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ToggleT
 
 template <> inline Handler_0x0070DFD0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const ToggleTacticalCameraMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_ToggleTacticalCameraMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_ToggleTacticalCameraMessage);
 }
 
 // FUNCTION: 0x0070DFD0
@@ -2865,8 +2843,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectP
 
 template <> inline Handler_0x0070E060::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const SelectPartyMemberIndexMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::ForwardMessageToParty);
+    SetHandlerFn(&GameModeExplore::ForwardMessageToParty);
 }
 
 // FUNCTION: 0x0070E060
@@ -2894,8 +2871,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ToggleF
 
 template <> inline Handler_0x0070E0F0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const ToggleFullPartySelectMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::ForwardMessageToParty);
+    SetHandlerFn(&GameModeExplore::ForwardMessageToParty);
 }
 
 // FUNCTION: 0x0070E0F0
@@ -2923,8 +2899,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ToggleH
 
 template <> inline Handler_0x0070E180::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const ToggleHoldPartyMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) = reinterpret_cast<Callback>(&GameModeExplore::ForwardMessageToParty);
+    SetHandlerFn(&GameModeExplore::ForwardMessageToParty);
 }
 
 // FUNCTION: 0x0070E180
@@ -2952,9 +2927,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectP
 
 template <> inline Handler_0x0070E210::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const SelectPartyMemberUnderCursorMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_SelectPartyMemberUnderCursorMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_SelectPartyMemberUnderCursorMessage);
 }
 
 // FUNCTION: 0x0070E210
@@ -2983,9 +2956,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ShowPar
 
 template <> inline Handler_0x0070E2A0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const ShowPartyPickerMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameMode::HandleMessage_ShowPartyPickerMessage);
+    SetHandlerFn(&GameMode::HandleMessage_ShowPartyPickerMessage);
 }
 
 // FUNCTION: 0x0070E2A0
@@ -3013,9 +2984,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CenterO
 
 template <> inline Handler_0x0070E330::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const CenterOnMainPartyMemberMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_CenterOnMainPartyMemberMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_CenterOnMainPartyMemberMessage);
 }
 
 // FUNCTION: 0x0070E330
@@ -3043,9 +3012,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CenterO
 
 template <> inline Handler_0x0070E3C0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const CenterOnObjectUnderCursorMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_CenterOnObjectUnderCursorMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_CenterOnObjectUnderCursorMessage);
 }
 
 // FUNCTION: 0x0070E3C0
@@ -3073,9 +3040,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CenterO
 
 template <> inline Handler_0x0070E450::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const CenterOnObjectMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_CenterOnObjectMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_CenterOnObjectMessage);
 }
 
 // FUNCTION: 0x0070E450
@@ -3103,9 +3068,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SetQuic
 
 template <> inline Handler_0x0070E4E0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const SetQuickslotMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_SetQuickslotMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_SetQuickslotMessage);
 }
 
 // FUNCTION: 0x0070E4E0
@@ -3133,9 +3096,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, Activat
 
 template <> inline Handler_0x0070E570::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const ActivateLinearTargetModeMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_ActivateLinearTargetModeMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_ActivateLinearTargetModeMessage);
 }
 
 // FUNCTION: 0x0070E570
@@ -3163,9 +3124,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, Activat
 
 template <> inline Handler_0x0070E600::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const ActivateAnalogTargetModeMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_ActivateAnalogTargetModeMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_ActivateAnalogTargetModeMessage);
 }
 
 // FUNCTION: 0x0070E600
@@ -3193,9 +3152,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, EnableO
 
 template <> inline Handler_0x0070E690::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const EnableObjectGlowMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_EnableObjectGlowMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_EnableObjectGlowMessage);
 }
 
 // FUNCTION: 0x0070E690
@@ -3223,9 +3180,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, Disable
 
 template <> inline Handler_0x0070E720::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const DisableObjectGlowMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_DisableObjectGlowMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_DisableObjectGlowMessage);
 }
 
 // FUNCTION: 0x0070E720
@@ -3533,9 +3488,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectN
 
 template <> inline Handler_0x0070F0C0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const SelectNextCreatureTargetMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_SelectNextCreatureTargetMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_SelectNextCreatureTargetMessage);
 }
 
 // FUNCTION: 0x0070F0C0
@@ -3563,9 +3516,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectP
 
 template <> inline Handler_0x0070F150::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const SelectPreviousCreatureTargetMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_SelectPreviousCreatureTargetMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_SelectPreviousCreatureTargetMessage);
 }
 
 // FUNCTION: 0x0070F150
@@ -3594,9 +3545,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, Telepor
 
 template <> inline Handler_0x0070F1E0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const TeleportPlayerMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_TeleportPlayerMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_TeleportPlayerMessage);
 }
 
 // FUNCTION: 0x0070F1E0
@@ -4005,9 +3954,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectN
 
 template <> inline Handler_0x00710920::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const SelectNextHostileTargetMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_SelectNextHostileTargetMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_SelectNextHostileTargetMessage);
 }
 
 // FUNCTION: 0x00710120
@@ -4135,9 +4082,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectP
 
 template <> inline Handler_0x007109B0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const SelectPreviousHostileTargetMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_SelectPreviousHostileTargetMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_SelectPreviousHostileTargetMessage);
 }
 
 // FUNCTION: 0x007109B0
@@ -4165,9 +4110,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectN
 
 template <> inline Handler_0x00710A40::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const SelectNextUsableObjectMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_SelectNextUsableObjectMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_SelectNextUsableObjectMessage);
 }
 
 // FUNCTION: 0x00710A40
@@ -4195,9 +4138,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectP
 
 template <> inline Handler_0x00710AD0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const SelectPreviousUsableObjectMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_SelectPreviousUsableObjectMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_SelectPreviousUsableObjectMessage);
 }
 
 // FUNCTION: 0x00710AD0
@@ -4859,9 +4800,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, Perform
 
 template <> inline Handler_0x00711F10::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const PerformAbilityMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_PerformAbilityMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_PerformAbilityMessage);
 }
 
 // FUNCTION: 0x00711F10
@@ -4889,9 +4828,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, Perform
 
 template <> inline Handler_0x00711FA0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const PerformAbilityOnPlayerMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_PerformAbilityOnPlayerMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_PerformAbilityOnPlayerMessage);
 }
 
 // FUNCTION: 0x00711FA0
@@ -4919,9 +4856,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, Perform
 
 template <> inline Handler_0x00712030::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const PerformAbilityOnTargetUnderCursorMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_PerformAbilityOnTargetUnderCursorMessage);
 }
 
 // FUNCTION: 0x00712030
@@ -4950,9 +4885,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, Perform
 
 template <> inline Handler_0x007120C0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const PerformAbilityOnSelectedTargetMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_PerformAbilityOnSelectedTargetMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_PerformAbilityOnSelectedTargetMessage);
 }
 
 // FUNCTION: 0x007120C0
@@ -4981,9 +4914,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CancelA
 
 template <> inline Handler_0x00712150::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const CancelAbilityTargetingMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_CancelAbilityTargetingMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_CancelAbilityTargetingMessage);
 }
 
 // FUNCTION: 0x00712150
@@ -5356,9 +5287,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectH
 
 template <> inline Handler_0x00712F00::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const SelectHostileUnderCursorMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_SelectHostileUnderCursorMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_SelectHostileUnderCursorMessage);
 }
 
 // FUNCTION: 0x00712F00
@@ -5514,9 +5443,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, Perform
 
 template <> inline Handler_0x00713490::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const PerformPrimaryActionOnTargetUnderCursorMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_PerformPrimaryActionOnTargetUnderCursorMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_PerformPrimaryActionOnTargetUnderCursorMessage);
 }
 
 // FUNCTION: 0x00713490
@@ -5546,9 +5473,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<
 
 template <> inline Handler_0x00713520::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const PerformSecondaryActionOnTargetUnderCursorMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_PerformSecondaryActionOnTargetUnderCursorMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_PerformSecondaryActionOnTargetUnderCursorMessage);
 }
 
 // FUNCTION: 0x00713520
@@ -5578,9 +5503,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, Perform
 
 template <> inline Handler_0x007135B0::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const PerformDefaultActionOnTargetMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_PerformDefaultActionOnTargetMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_PerformDefaultActionOnTargetMessage);
 }
 
 // FUNCTION: 0x007135B0
@@ -5609,9 +5532,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, Perform
 
 template <> inline Handler_0x00713640::MemberFunctionMessageHandler()
 {
-    typedef bool (GameModeExplore::*Callback)(const PerformSecondaryActionOnTargetMessage &);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_PerformSecondaryActionOnTargetMessage);
+    SetHandlerFn(&GameModeExplore::HandleMessage_PerformSecondaryActionOnTargetMessage);
 }
 
 // FUNCTION: 0x00713640

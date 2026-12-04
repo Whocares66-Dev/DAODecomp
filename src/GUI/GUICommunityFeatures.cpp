@@ -354,8 +354,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeature
 
 template <> inline Handler_0x006221D0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICommunityFeatures::*Callback)(const ::ClearAchievementStatusMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICommunityFeatures::HandleMessage_ClearAchievementStatusMessage;
+    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_ClearAchievementStatusMessage);
 }
 
 // FUNCTION: 0x006221D0
@@ -379,8 +378,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeature
 
 template <> inline Handler_0x00622250::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICommunityFeatures::*Callback)(const ::RetrieveScreenshotListMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICommunityFeatures::HandleMessage_RetrieveScreenshotListMessage;
+    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_RetrieveScreenshotListMessage);
 }
 
 // FUNCTION: 0x00622250
@@ -404,9 +402,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeature
 
 template <> inline Handler_0x006222D0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICommunityFeatures::*Callback)(const ::DeleteSelectedScreenshotsMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        &GUI::GUICommunityFeatures::HandleMessage_DeleteSelectedScreenshotsMessage;
+    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_DeleteSelectedScreenshotsMessage);
 }
 
 // FUNCTION: 0x006222D0
@@ -657,8 +653,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeature
 
 template <> inline Handler_0x006239C0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICommunityFeatures::*Callback)(const ::SelectScreenshotMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICommunityFeatures::HandleMessage_SelectScreenshotMessage;
+    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_SelectScreenshotMessage);
 }
 
 // FUNCTION: 0x006239C0
@@ -682,9 +677,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeature
 
 template <> inline Handler_0x00623A40::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICommunityFeatures::*Callback)(const ::UploadSelectedScreenshotsMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        &GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage;
+    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage);
 }
 
 // FUNCTION: 0x00623A40
@@ -709,8 +702,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeature
 
 template <> inline Handler_0x00623AC0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICommunityFeatures::*Callback)(const ::UnselectAllScreenshotsMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICommunityFeatures::HandleMessage_UnselectAllScreenshotsMessage;
+    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_UnselectAllScreenshotsMessage);
 }
 
 // FUNCTION: 0x00623AC0
@@ -734,8 +726,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeature
 
 template <> inline Handler_0x00623B40::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICommunityFeatures::*Callback)(const ::GUICanDeleteSSMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICommunityFeatures::HandleMessage_GUICanDeleteSSMessage;
+    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_GUICanDeleteSSMessage);
 }
 
 // FUNCTION: 0x00623B40
@@ -829,9 +820,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeature
 
 template <> inline Handler_0x00624870::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICommunityFeatures::*Callback)(const ::RetrieveAchievementInfoMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        &GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementInfoMessage;
+    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementInfoMessage);
 }
 
 // FUNCTION: 0x00624870
@@ -855,8 +844,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeature
 
 template <> inline Handler_0x006248F0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICommunityFeatures::*Callback)(const ::FilterScreenshotListMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICommunityFeatures::HandleMessage_FilterScreenshotListMessage;
+    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_FilterScreenshotListMessage);
 }
 
 // FUNCTION: 0x006248F0
@@ -988,9 +976,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeature
 
 template <> inline Handler_0x00625720::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICommunityFeatures::*Callback)(const ::RetrieveAchievementListMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) =
-        &GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementListMessage;
+    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementListMessage);
 }
 
 // FUNCTION: 0x00625720
@@ -1331,8 +1317,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeature
 
 template <> inline Handler_0x00627270::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICommunityFeatures::*Callback)(const ::ScreenshotInfoChangedMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICommunityFeatures::HandleMessage_ScreenshotInfoChangedMessage;
+    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_ScreenshotInfoChangedMessage);
 }
 
 // FUNCTION: 0x00627270
@@ -1356,8 +1341,7 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICommunityFeature
 
 template <> inline Handler_0x006272F0::MemberFunctionMessageHandler()
 {
-    typedef bool (GUI::GUICommunityFeatures::*Callback)(const ::LoadScreenshotInfoMessage &message);
-    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUICommunityFeatures::HandleMessage_LoadScreenshotInfoMessage;
+    SetHandlerFn(&GUI::GUICommunityFeatures::HandleMessage_LoadScreenshotInfoMessage);
 }
 
 // FUNCTION: 0x006272F0
