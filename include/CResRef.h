@@ -2,7 +2,6 @@
 
 #include "ECBase/ECString.h"
 #include "ResRef.h"
-#include "ECBase/ECString.h"
 
 // Resource reference: 0x41 bytes (ResRef::ResRef 0x00A29E50 stores the last
 // dword at +0x3D; CResRef::CopyLowered 0x00A2A090 copies 0x10 dwords and one

@@ -20,7 +20,6 @@
 #include "Math/Vector3.h"
 #include "ECBase/ECString.h"
 #include "FixedArray.h"
-#include "FixedArray.h"
 #include "Map.h"
 #include "EC/RoomBoundsMap.h"
 #include "Resources.h"

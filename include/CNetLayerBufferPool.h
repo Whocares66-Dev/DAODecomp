@@ -2,8 +2,6 @@
 
 #include "Multithreading/Mutex.h" // verified class header (tools/adopt.py)
 #include "CNetLayerBufferPage.h"  // verified class header (tools/adopt.py)
-#include "CNetLayerBufferPage.h"
-#include "Multithreading/Mutex.h"
 
 class CNetLayerBufferPool
 {

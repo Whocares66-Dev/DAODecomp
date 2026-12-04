@@ -21,8 +21,6 @@
 #include "Math/VectorUA4f.h"
 #include <stddef.h>
 
-#include "Math/VectorUA4f.h"
-
 // One lightmap atlas of a scene object (ModelPlacement::ReadLightmapAtlases
 // 0x00A29690 fills them): 0x48 bytes, a name, a 4-float vector and a path. The
 // default constructor (0x005730C0, shared by every unit that resizes the array)

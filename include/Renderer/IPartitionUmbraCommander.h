@@ -4,7 +4,6 @@
 #include "Graphics/IBaseObject.h"
 #include "Graphics/IAnimatable.h" // verified class header (tools/adopt.py)
 #include <xmmintrin.h>
-#include "Graphics/IMemoryFootprint.h" // verified class header (tools/adopt.py)
 #pragma intrinsic(_ReadWriteBarrier)
 
 #include "Umbra/Commander.h"

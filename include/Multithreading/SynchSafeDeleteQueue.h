@@ -4,7 +4,6 @@
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/Mutex.h" // verified class header (tools/adopt.py)
 #include <algorithm>
-#include "Multithreading/ScopedLock.h" // verified class header (tools/adopt.py)
 
 namespace Multithreading
 {

@@ -12,7 +12,6 @@
 // this (0x00522B1E).
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
-#include "SmartData/SmartObject.h"
 namespace GUI
 {
 // the screen rectangle GetScreenRect returns (by hidden pointer; GUISystem

@@ -5,7 +5,6 @@
 #include <xmmintrin.h>
 #include <vector>
 #include "Gff4/TemplateView.h"
-#include "Gff4/TypeWord.h"
 namespace Gff4
 {
 class FlatFile; // Gff4/FlatFile.h

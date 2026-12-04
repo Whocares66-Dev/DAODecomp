@@ -10,7 +10,6 @@
 #include <d3d9.h>
 #include "Graphics/GraphicsDriver.h"
 #include "ECBase/ECDynArray.h"
-#include "Multithreading/Mutex.h"
 #include "D3DDriver/D3DStateCache.h"
 #include "D3DDriver/D3DDeviceStateCache.h"
 #include "D3DDriver/D3DDisplaySettings.h"

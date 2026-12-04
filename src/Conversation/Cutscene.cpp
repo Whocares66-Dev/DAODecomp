@@ -3443,12 +3443,6 @@ void CutsceneShake_GaussianSmooth(int, int, float *, float *);
 
 void CutsceneShake_MakeOctaveNoise(unsigned int, float, bool, float, int, float, float *, int);
 
-// From src/Conversation/0x006903A0_ConversationData_RegisterClass.cpp
-#pragma warning(push)
-#pragma warning(disable : 4716)
-#pragma warning(pop)
-#include "AmbientDialogEntry.h" // verified class header (tools/adopt.py)
-
 __declspec(align(16)) struct BoundsVec4
 {
     float x, y, z, w;

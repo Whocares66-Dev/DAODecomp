@@ -7,7 +7,6 @@
 #include "Renderer/FrameBufferStage.h"
 #include "Renderer/FrameBufferEffects.h"
 #pragma inline_depth(1)
-#include "Renderer/FrameBufferStage.h"
 
 namespace Renderer
 {

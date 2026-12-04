@@ -13,7 +13,6 @@
 #include "ECBase/ECDynArray.h"
 #include "Core/ListQueue.h"
 #include "FixedArray.h"
-#include "FixedArray.h"
 #include "Quaternion.h"
 #include "Math/Vector3.h"
 

@@ -9,12 +9,10 @@
 #include "Fesl/ListenerList.h"
 #include "Fesl/FeslUnknown_0043C330.h"
 #include <stddef.h>
-#include "Fesl/FeslUnknown_0043C330.h"
 #include <EASTL/list.h>
 #include "Fesl/FeslUnknown_0043AED0.h"
 #include "Fesl/FeslUnknown_00440040.h"
 #include "Fesl/FeslUnknown_00438300.h"
-#include "Fesl/ListenerList.h"
 
 namespace Fesl
 {
