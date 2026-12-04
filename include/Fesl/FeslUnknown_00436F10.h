@@ -1,4 +1,5 @@
 #pragma once
+#include "Fesl/AchievementService.h"
 
 namespace Fesl
 {
@@ -22,7 +23,7 @@ class AchievementGrantBase
     virtual int vf18() = 0;
     virtual bool HasDate() = 0;
     virtual const FeslDateTime *GetDate() = 0;
-    virtual void vf24(int value) = 0;
+    virtual void vf24(AchievementService::DateRange *range) = 0;
     virtual Collection<AchievementHistoryEntry> *vf28() = 0; // the award's history
     virtual void vf2C() = 0;
     virtual void vf30() = 0;

@@ -57,8 +57,7 @@ found:
     if (inserted)
     {
         UserRecordEntry *notified = entry;
-        listeners.Notify3((ListenerList::Callback3)ListenerSlot(&UserManagerListener::vf04),
-                          reinterpret_cast<int>(value), reinterpret_cast<int>(&notified), 1);
+        listeners.Notify3(&UserManagerListener::vf04, static_cast<void *>(value), static_cast<void *>(&notified), 1);
     }
     return &entry->user;
 }

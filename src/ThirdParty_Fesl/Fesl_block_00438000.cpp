@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/TxnPacket.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/FeslUnknown_00436F30.h"
@@ -140,7 +140,7 @@ typedef bool (ErrorQueue::*QueueCallback)(int code, MemberCallback callback, uns
 
 // Clears the history, then requests it for the award's owner, or queues the offline error when disconnected.
 // FUNCTION: 0x00439640
-void AchievementGrant::vf24(int value)
+void AchievementGrant::vf24(AchievementService::DateRange *range)
 {
     history.values.clear();
     if (!FUN_0041E260())
@@ -149,8 +149,7 @@ void AchievementGrant::vf24(int value)
         goto offline;
     goto online;
 offline: {
-    TransactorImpl *transactor =
-        reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
+    TransactorImpl *transactor = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
     AchievementManagerImpl *manager = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
     int code = manager->TranslateError(-707);
     AwardCompletion method = &AchievementGrant::FUN_00439050;
@@ -159,14 +158,12 @@ offline: {
     return;
 }
 online: {
-    int buffer[64];
-    TxnPacket request((unsigned char *)buffer, 256);
+    char buffer[256];
+    TxnPacket request(buffer, 256);
     const char *names = name;
     static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
-        ->GetAchievementHistories(&request, &owner, &names, 1, reinterpret_cast<AchievementService::DateRange *>(value),
-                                  0);
-    TransactorImpl *dispatcher =
-        reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
+        ->GetAchievementHistories(&request, &owner, &names, 1, range, 0);
+    TransactorImpl *dispatcher = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
     dispatcher->SendWithCallback(&request, AwardCallback(this, &AchievementGrant::FUN_00439050), 0, 10000);
 }
 }

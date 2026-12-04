@@ -99,6 +99,19 @@ class ListenerList
         --dispatchDepth;
     }
 
+    template <class Listener, class First, class Second>
+    __declspec(noinline) void Notify2(void (Listener::*callback)(First *, Second *), First *first, Second *second)
+    {
+        void **end = entries.last;
+        ++dispatchDepth;
+        for (void **entry = entries.first; entry != end; ++entry)
+            if (*entry)
+                (static_cast<Listener *>(*entry)->*callback)(first, second);
+        if (extraEntry)
+            (static_cast<Listener *>(extraEntry)->*callback)(first, second);
+        --dispatchDepth;
+    }
+
     void Notify1(Callback1 callback, int arg);             // 0x00438090
     void Notify3(Callback3 callback, int a, int b, int c); // 0x004380E0
     void Add(void *value);                                 // 0x00440390

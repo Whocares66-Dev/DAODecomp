@@ -39,7 +39,7 @@ class ConnectionState12 : public ConnectionStateHandler
     virtual void OnDeactivate(unsigned nextKey);  // 0x00433D40
     virtual void vf40(const char *name);          // 0x00436150
     virtual void vf44(const NameRequest *source); // 0x00436140
-    virtual void vf48(int value);                 // 0x004358F0
+    virtual void vf48(char *value);               // 0x004358F0
     virtual void vf4C();                          // 0x00432C50
     virtual void vf50();                          // 0x00431E30
 

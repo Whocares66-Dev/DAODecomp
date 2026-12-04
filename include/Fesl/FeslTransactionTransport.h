@@ -17,8 +17,8 @@ class FeslTransactionTransport : public TransactionTransport
     virtual unsigned vf18(const TxnPacket *packet, char isRequest, char isFragmented); // 0x00425420
     virtual bool vf1C(const TxnPacket *packet);                                        // 0x0091FC50 (folded)
     virtual bool vf20(const TxnPacket *packet);                                        // 0x00425450
-    virtual int vf24(int value);                                                       // 0x00425460
-    virtual bool vf28(int value);                                                      // 0x00425490
+    virtual int vf24(TxnPacket *packet);                                               // 0x00425460
+    virtual bool vf28(const TxnPacket *packet);                                        // 0x00425490
 };
 
 } // namespace Fesl

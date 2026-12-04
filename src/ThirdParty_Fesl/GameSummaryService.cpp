@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/TxnPacket.h"
 #include "Fesl/LegacyCommand.h"
 #include "DirtySDK/TagField.h"
@@ -113,12 +113,12 @@ void Fesl::GameSummaryService::FUN_00422F20()
     }
 }
 
-static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
+static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, char *buffer)
 {
     const char *txn = fields->Find("TXN");
     if (txn)
     {
-        DirtySDK::TagFieldGetString(txn, reinterpret_cast<char *>(buffer), 32, "");
+        DirtySDK::TagFieldGetString(txn, buffer, 32, "");
         return true;
     }
     return false;
@@ -127,13 +127,13 @@ static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 // FUNCTION: 0x004278D0
 Fesl::LegacyCommand *Fesl::GameSummaryService::vf04(Fesl::TxnPacket *fields)
 {
-    int buffer[8];
+    char buffer[32];
     if (!ReadTxn(fields, buffer))
         return 0;
     Fesl::LegacyCommand **entry = g_gsumCommandTable;
     while (*entry)
     {
-        if (strcmp((*entry)->name, reinterpret_cast<char *>(buffer)) == 0)
+        if (strcmp((*entry)->name, buffer) == 0)
             return *entry;
         ++entry;
     }
@@ -165,8 +165,7 @@ void Fesl::GameSummaryService::StartReport(TxnPacket *self, const char *sessionI
 void Fesl::GameSummaryService::AddGameData(TxnPacket *fields, const char *session, const GameSummaryData *data,
                                            unsigned count)
 {
-    int storage[8];
-    char *key = reinterpret_cast<char *>(storage);
+    char key[32];
     const char *txn = g_gsumCmdAddGameData.name;
     fields->Clear();
     fields->SetMessageType(0x6773756d);
@@ -245,8 +244,7 @@ void Fesl::GameSummaryService::WriteAttributes(TxnPacket *fields, const char *na
                                                unsigned firstCount, const GameSummaryField *second,
                                                unsigned secondCount)
 {
-    int storage[32];
-    char *key = reinterpret_cast<char *>(storage);
+    char key[128];
     const char *prefix = name;
     unsigned count = secondCount;
     TxnPacket *output = fields;
@@ -471,7 +469,7 @@ void Fesl::GameSummaryService::GetPlayerInfo(TxnPacket *fields, const char *game
     fields->SetNumber("includeStats", includeStats ? 1 : 0);
 }
 
-int Fesl::GameSummaryService::vf00()
+TransactorImpl *Fesl::GameSummaryService::vf00()
 {
-    return reinterpret_cast<int>(GetHub()->feslTransactor);
+    return GetHub()->feslTransactor;
 }

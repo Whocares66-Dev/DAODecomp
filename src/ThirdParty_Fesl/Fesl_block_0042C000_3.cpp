@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "DirtySDK/TelemApi.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/ConnectionManagerImpl.h"
@@ -60,8 +60,8 @@ __forceinline char *copyRange(const char *first, const char *last, char *out)
 }
 
 struct FeslHandler;
-void __cdecl FUN_00427480(void *value, Fesl::SystemService *context);
-void __cdecl FUN_00427490(void *value, Fesl::SystemService *object);
+void __cdecl FUN_00427480(void *value, void *context);
+void __cdecl FUN_00427490(void *value, void *object);
 void __cdecl FUN_0042C2B0(void *arg, FeslHandler *object);
 void __cdecl FUN_0042C2C0(void *value, void *userData);
 
@@ -155,8 +155,8 @@ void Fesl::SystemService::OnStateChange(int state, TransactorImpl *, int *)
 {
     if (state == 3)
     {
-        int buffer[64];
-        TxnPacket request(reinterpret_cast<unsigned char *>(buffer), 256);
+        char buffer[256];
+        TxnPacket request(buffer, 256);
         ::ServiceHubImpl *hub = GetHub();
         unk10 = false;
         unk11 = false;
@@ -167,8 +167,8 @@ void Fesl::SystemService::OnStateChange(int state, TransactorImpl *, int *)
         const char *platform = ClientPlatform(hub);
         Hello(&request, clientString, title->GetSKU(), locale, title->GetClientVersion(), "4.3.7.1.1", platform,
               clientType);
-        reinterpret_cast<TransactorImpl *>(vf00())->SendRaw(
-            reinterpret_cast<int>(&request), reinterpret_cast<int>(FUN_0042C2B0), reinterpret_cast<int>(this), 10000);
+        vf00()->SendRaw(reinterpret_cast<int>(&request), reinterpret_cast<int>(FUN_0042C2B0),
+                        reinterpret_cast<int>(this), 10000);
     }
 }
 
@@ -182,10 +182,10 @@ static __forceinline void RegisterSystemCommand(TransactorImpl *p, const Fesl::L
 // FUNCTION: 0x0042EB10
 void Fesl::SystemService::RegisterHandlers()
 {
-    TransactorImpl *p = reinterpret_cast<TransactorImpl *>(vf00());
+    TransactorImpl *p = vf00();
     p->stateNotifier->AddListener(this, 0);
-    RegisterSystemCommand(p, &g_fsysCmdPing, reinterpret_cast<void(__cdecl *)(void *, void *)>(FUN_00427480), this);
-    RegisterSystemCommand(p, &g_fsysCmdGoodbye, reinterpret_cast<void(__cdecl *)(void *, void *)>(FUN_00427490), this);
+    RegisterSystemCommand(p, &g_fsysCmdPing, FUN_00427480, this);
+    RegisterSystemCommand(p, &g_fsysCmdGoodbye, FUN_00427490, this);
     RegisterSystemCommand(p, &g_fsysCmdMemCheck, FUN_0042C2C0, this);
 }
 

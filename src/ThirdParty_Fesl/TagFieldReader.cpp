@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/TagFieldReader.h"
 #include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
@@ -27,11 +27,11 @@ int Fesl::TagFieldReader::vf04(void *output)
         printf("no FESL allocator defined\n");
     allocator = DAT_00C1D9E0;
     char *value = static_cast<char *>(allocator->vf07_Allocate(vf1C(), 2));
-    unsigned char *it = reinterpret_cast<unsigned char *>(GetPrefix());
+    unsigned char *it = GetPrefix();
     while (ReadNextField(&it, key, FUN_0041D1C0()))
     {
         archive->WriteString(key);
-        GetStringField(key, reinterpret_cast<unsigned char *>(value), vf1C());
+        GetStringField(key, value, vf1C());
         archive->WriteString(value);
     }
     if (!DAT_00C1D9E0)
@@ -71,7 +71,7 @@ int TagFieldReader::FUN_0041D1F0(int)
 void TagFieldReader::Init(TxnPacket *fields, const char *start, const char *finish)
 {
     unsigned char *current;
-    int buffer[32];
+    char buffer[128];
     owner = fields;
     char *dest = prefix;
     if (start == 0)
@@ -84,22 +84,21 @@ void TagFieldReader::Init(TxnPacket *fields, const char *start, const char *fini
     else
         strncpy(dest, finish, 32);
     count = 0;
-    current = reinterpret_cast<unsigned char *>(GetPrefix());
-    while (ReadNextField(&current, reinterpret_cast<char *>(buffer), 128))
+    current = GetPrefix();
+    while (ReadNextField(&current, buffer, 128))
         ++count;
 }
 
 // FUNCTION: 0x0041D2B0
-char *TagFieldReader::GetPrefix() const
+unsigned char *TagFieldReader::GetPrefix() const
 {
-    return owner->GetData();
+    return reinterpret_cast<unsigned char *>(owner->GetData());
 }
 
 // FUNCTION: 0x0041D2C0
 bool TagFieldReader::ReadNextField(unsigned char **input, char *volatile output, unsigned size)
 {
-    int storage[64];
-    char *buffer = reinterpret_cast<char *>(storage);
+    char buffer[256];
     bool result = false;
     unsigned len = strlen(prefix);
     *input = DirtySDK::TagFieldSplit(*input, reinterpret_cast<unsigned char *>(buffer), 256);
@@ -143,15 +142,15 @@ bool TagFieldReader::ReadNextField(unsigned char **input, char *volatile output,
 }
 
 // FUNCTION: 0x00422500
-bool TagFieldReader::FUN_00422500(const char *key, unsigned char *out, int size, bool raw)
+bool TagFieldReader::FUN_00422500(const char *key, char *out, int size, bool raw)
 {
-    int buffer[32];
+    char buffer[128];
     if (!raw)
-        _snprintf(reinterpret_cast<char *>(buffer), 128, "%s%s%s", prefix, key, suffix);
-    const char *value = owner->Find(raw ? key : reinterpret_cast<const char *>(buffer));
+        _snprintf(buffer, 128, "%s%s%s", prefix, key, suffix);
+    const char *value = owner->Find(raw ? key : buffer);
     if (value)
     {
-        DirtySDK::TagFieldGetString(value, reinterpret_cast<char *>(out), size, "");
+        DirtySDK::TagFieldGetString(value, out, size, "");
         return true;
     }
     *out = 0;
@@ -161,19 +160,19 @@ bool TagFieldReader::FUN_00422500(const char *key, unsigned char *out, int size,
 // FUNCTION: 0x004225A0
 bool TagFieldReader::FUN_004225A0(const char *key, char fallback, char raw)
 {
-    int buffer[32];
+    char buffer[128];
     if (!raw)
-        _snprintf(reinterpret_cast<char *>(buffer), 128, "%s%s%s", prefix, key, suffix);
-    const char &first = raw ? *key : *reinterpret_cast<const char *>(buffer);
+        _snprintf(buffer, 128, "%s%s%s", prefix, key, suffix);
+    const char &first = raw ? *key : *buffer;
     TxnPacket *fields = owner;
     int defaultValue = fallback != 0;
-    const char *value = reinterpret_cast<const char *>(fields->Find(&first));
+    const char *value = fields->Find(&first);
     int result = value ? DirtySDK::TagFieldGetNumber(value, defaultValue) : defaultValue;
     return result != 0;
 }
 
 // FUNCTION: 0x00425DA0
-void TagFieldReader::GetStringField(const char *key, unsigned char *out, int size)
+void TagFieldReader::GetStringField(const char *key, char *out, int size)
 {
     FUN_00422500(key, out, size, false);
 }
@@ -187,10 +186,10 @@ void TagFieldReader::FUN_00425DC0(const char *key, char fallback)
 // FUNCTION: 0x00425DE0
 int TagFieldReader::FUN_00425DE0(const char *key, int fallback)
 {
-    int buffer[32];
-    _snprintf(reinterpret_cast<char *>(buffer), 128, "%s%s%s", prefix, key, suffix);
+    char buffer[128];
+    _snprintf(buffer, 128, "%s%s%s", prefix, key, suffix);
     TxnPacket *fields = owner;
-    const char *value = reinterpret_cast<const char *>(fields->Find(reinterpret_cast<char *>(buffer)));
+    const char *value = fields->Find(buffer);
     if (value)
         return DirtySDK::TagFieldGetNumber(value, fallback);
     return fallback;
@@ -199,11 +198,10 @@ int TagFieldReader::FUN_00425DE0(const char *key, int fallback)
 // FUNCTION: 0x00425E50
 float TagFieldReader::FUN_00425E50(const char *key, float fallback)
 {
-    int storage[32];
-    char *buffer = reinterpret_cast<char *>(storage);
+    char buffer[128];
     _snprintf(buffer, 128, "%s%s%s", prefix, key, suffix);
     TxnPacket *fields = owner;
-    const char *value = reinterpret_cast<const char *>(fields->Find(buffer));
+    const char *value = fields->Find(buffer);
     if (value)
         return static_cast<float>(atof(value));
     volatile float result = fallback;
@@ -213,8 +211,7 @@ float TagFieldReader::FUN_00425E50(const char *key, float fallback)
 // FUNCTION: 0x0042B920
 __int64 TagFieldReader::vf38(const char *key, __int64 fallback)
 {
-    int storage[32];
-    char *fullKey = reinterpret_cast<char *>(storage);
+    char fullKey[128];
     _snprintf(fullKey, 0x80, "%s%s%s", prefix, key, suffix);
     return owner->GetNumber64(fullKey, fallback);
 }

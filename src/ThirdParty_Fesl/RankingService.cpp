@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include <string.h>
 #include "DirtySDK/TagField.h"
 #include "Fesl/TxnPacket.h"
@@ -24,12 +24,12 @@ extern LegacyCommand g_rankCmdGetDateRange;
 int FUN_0041E160(unsigned value);
 void FUN_004277E0(Fesl::TxnPacket *object, const char *name, unsigned mask);
 
-static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
+static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, char *buffer)
 {
     const char *txn = fields->Find("TXN");
     if (txn)
     {
-        DirtySDK::TagFieldGetString(txn, reinterpret_cast<char *>(buffer), 32, "");
+        DirtySDK::TagFieldGetString(txn, buffer, 32, "");
         return true;
     }
     return false;
@@ -39,14 +39,14 @@ static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 // FUNCTION: 0x00428480
 Fesl::LegacyCommand *Fesl::RankingService::vf04(TxnPacket *fields)
 {
-    int buffer[8];
+    char buffer[32];
     if (!ReadTxn(fields, buffer))
         return 0;
 
     LegacyCommand **entry = g_rankCommandTable;
     while (*entry)
     {
-        if (strcmp((*entry)->name, reinterpret_cast<char *>(buffer)) == 0)
+        if (strcmp((*entry)->name, buffer) == 0)
             return *entry;
         ++entry;
     }
@@ -159,9 +159,9 @@ Fesl::RankingService *FUN_00428870(ServiceHubImpl *hub)
 }
 
 // The service interface's first slot is shared with the account service's (0x00428460).
-int Fesl::RankingService::vf00()
+TransactorImpl *Fesl::RankingService::vf00()
 {
-    return reinterpret_cast<int>(GetHub()->feslTransactor);
+    return GetHub()->feslTransactor;
 }
 
 // FUNCTION: 0x0042C2E0

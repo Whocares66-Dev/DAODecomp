@@ -34,21 +34,20 @@ void Fesl::AchievementManagerImpl::FUN_00441B90(TxnPacket *input, int unused)
         AchievementGroupDefinition info;
         char attribute[32];
         char value[32];
-        int count;
         while (iter.ReadNextGroupDef(&info))
         {
             GroupValue *lookup = &groups[eastl::string(info.name)];
             strncpy(lookup->name, info.name, 32);
             TagFieldReader *reader = &info.fields;
-            count = reinterpret_cast<int>(reader->GetPrefix());
-            while (reader->ReadNextField(reinterpret_cast<unsigned char **>(&count), value, 32))
+            unsigned char *cursor = reader->GetPrefix();
+            while (reader->ReadNextField(&cursor, value, 32))
                 lookup->SetAttribute(value, attribute);
             lookup->GetAttribute(DAT_00BF1E14, attribute, 32);
             eastl::string text(attribute);
             names.push_front(text);
             lookup->displayName = &names.front();
         }
-        count = 0;
+        int count = 0;
         const char **out = 0;
         FUN_00440600(&out, &count);
         TxnPacket fields;
@@ -56,7 +55,7 @@ void Fesl::AchievementManagerImpl::FUN_00441B90(TxnPacket *input, int unused)
         firstService->GetAchievementDefinitionsByGroup(&fields, out, count, 0);
         TransactorImpl::DefinitionCallback callback = &AchievementManagerImpl::FUN_00441450;
         AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-        reinterpret_cast<TransactorImpl *>(service->vf00())->SendRequest(&fields, this, callback, 0, 10000);
+        service->vf00()->SendRequest(&fields, this, callback, 0, 10000);
         Allocator::GetInstance()->vf08_Free(out, 2);
     }
     else

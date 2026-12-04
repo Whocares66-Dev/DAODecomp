@@ -22,10 +22,7 @@
 
 namespace Fesl
 {
-// The header declares these ConnectionListener slots without the int their dispatchers pass.
-typedef void (ConnectionListener::*ListenerStatus)(int);
 typedef void (ConnectionListener::*ListenerStatus3)(int, int, int);
-typedef void (ConnectionListener::*ListenerPair)(void *, int);
 
 // The header declares the DirtySDK entry point without the (unused) parameter its callers push.
 
@@ -74,7 +71,7 @@ void ConnectionStateMachine::NotifyOperationError(int op, int error)
         ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
-        p->Notify1(reinterpret_cast<ListenerStatus>(&ConnectionListener::vf18), error);
+        p->Notify1(&ConnectionListener::vf18, error);
         return;
     }
     if (op == 4)
@@ -126,7 +123,7 @@ void ConnectionStateMachine::NotifyOperationError(int op, int error)
         ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
-        p->Notify1(reinterpret_cast<ListenerStatus>(&ConnectionListener::vf34), error);
+        p->Notify1(&ConnectionListener::vf34, error);
     }
 }
 
@@ -139,12 +136,11 @@ void ConnectionState11::vf4C()
     int account = reinterpret_cast<int>(owner->session->account);
     if (clearText != 0)
     {
-        ActiveListeners(owner)->Notify1(reinterpret_cast<ListenerStatus>(&ConnectionListener::vf4C), account);
+        ActiveListeners(owner)->Notify1(&ConnectionListener::vf4C, account);
     }
     else
     {
-        ActiveListeners(owner)->Notify1(reinterpret_cast<ListenerStatus>(&ConnectionListener::OnAccountCreated),
-                                        account);
+        ActiveListeners(owner)->Notify1(&ConnectionListener::OnAccountCreated, account);
     }
 }
 
@@ -156,8 +152,7 @@ void ConnectionState13::vf4C()
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     void *list = owner->session->list04;
     (owner->overrideListeners ? owner->overrideListeners : &owner->listeners)
-        ->Notify2(reinterpret_cast<ListenerPair>(&ConnectionListener::OnPersonaNameSuggested), list,
-                  reinterpret_cast<int>(record));
+        ->Notify2(&ConnectionListener::OnPersonaNameSuggested, list, static_cast<void *>(record));
 }
 
 // Copies a record's text, flag and strings into a type-7 record.

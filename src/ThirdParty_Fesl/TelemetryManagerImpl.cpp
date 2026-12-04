@@ -19,16 +19,6 @@
 
 const char *FUN_0041E700();
 
-#pragma pack(push, 1)
-struct TelemetryValueText
-{
-    char first;
-    int words[3];
-    short tail;
-    char last;
-};
-#pragma pack(pop)
-
 namespace Fesl
 {
 
@@ -61,8 +51,7 @@ int TelemetryManagerImpl::SubmitEvent(int type, int value, const char *text)
 // FUNCTION: 0x0041E5B0
 __declspec(noinline) int TelemetryManagerImpl::SubmitIntEvent(int type, int key, int value)
 {
-    TelemetryValueText buffer = {0};
-    char *text = reinterpret_cast<char *>(&buffer);
+    char text[16] = {0};
     sprintf(text, "%d", value);
     return SubmitEvent(type, key, text);
 }
@@ -71,8 +60,7 @@ __declspec(noinline) int TelemetryManagerImpl::SubmitIntEvent(int type, int key,
 // FUNCTION: 0x0041E610
 __declspec(noinline) void TelemetryManagerImpl::FUN_0041E610(int type, int key, float value)
 {
-    TelemetryValueText buffer = {0};
-    char *text = reinterpret_cast<char *>(&buffer);
+    char text[16] = {0};
     sprintf(text, "%f", value);
     SubmitEvent(type, key, text);
 }
@@ -127,18 +115,17 @@ void Fesl::TelemetryManagerImpl::FUN_004236F0(TxnPacket *response, int)
         return;
     }
     TelemetryToken reply(response);
-    DirtySDK::TelemApiControl(telemetry, 0x6364626c, 0, (const char *)reply.disabled);
-    if (DirtySDK::TelemApiAuthorize(telemetry, (const char *)reply.token) == 0 &&
-        DirtySDK::TelemApiStart(telemetry) > 0)
+    DirtySDK::TelemApiControl(telemetry, 0x6364626c, 0, reply.disabled);
+    if (DirtySDK::TelemApiAuthorize(telemetry, reply.token) == 0 && DirtySDK::TelemApiStart(telemetry) > 0)
     {
         connectionState = 3;
         DirtySDK::TelemApiStatus(telemetry, 0x6c6f636c, (char *)&country, 4);
-        if (strstr((const char *)reply.disabled, (const char *)&country))
+        if (strstr(reply.disabled, (const char *)&country))
         {
             state = 0;
             DirtySDK::TelemApiControl(telemetry, 0x68616c74, 1, 0);
         }
-        else if (strstr((const char *)reply.enabled, (const char *)&country))
+        else if (strstr(reply.enabled, (const char *)&country))
         {
             state = 1;
             DirtySDK::TelemApiControl(telemetry, 0x68616c74, 0, 0);
@@ -172,12 +159,11 @@ void Fesl::TelemetryManagerImpl::ReportSystemInfo()
 // FUNCTION: 0x0042D3B0
 void Fesl::TelemetryManagerImpl::vf10()
 {
-    unsigned char buffer[0x100];
+    char buffer[0x100];
     TxnPacket request(buffer, 0x100);
     static_cast<AccountService *>(DAT_00C1D9E4->GetService0())->vf34(&request);
     void (TelemetryManagerImpl::*method)(TxnPacket *, int) = &TelemetryManagerImpl::FUN_004236F0;
-    TransactorImpl *transactor =
-        reinterpret_cast<TransactorImpl *>(static_cast<AccountService *>(DAT_00C1D9E4->GetService0())->vf00());
+    TransactorImpl *transactor = static_cast<AccountService *>(DAT_00C1D9E4->GetService0())->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
 }
 
@@ -187,7 +173,6 @@ void Fesl::TelemetryManagerImpl::vf18()
 {
     DirtySDK::TelemApiStop(telemetry);
     if (DAT_00C1D9E4->GetService0() && static_cast<AccountService *>(DAT_00C1D9E4->GetService0())->vf00())
-        reinterpret_cast<TransactorImpl *>(static_cast<AccountService *>(DAT_00C1D9E4->GetService0())->vf00())
-            ->CancelByOwner(this);
+        static_cast<AccountService *>(DAT_00C1D9E4->GetService0())->vf00()->CancelByOwner(this);
     connectionState = 2;
 }

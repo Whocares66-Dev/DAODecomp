@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "ServiceHubImpl.h"
 #include "Fesl/AchievementService.h"
 #include "Fesl/TxnPacket.h"
@@ -92,12 +92,12 @@ void Fesl::AchievementService::FUN_00421E40()
 
 namespace Fesl
 {
-static __forceinline bool ReadTxn(TxnPacket *fields, int *buffer)
+static __forceinline bool ReadTxn(TxnPacket *fields, char *buffer)
 {
     const char *txn = fields->Find("TXN");
     if (txn)
     {
-        DirtySDK::TagFieldGetString(txn, reinterpret_cast<char *>(buffer), 32, "");
+        DirtySDK::TagFieldGetString(txn, buffer, 32, "");
         return true;
     }
     return false;
@@ -106,13 +106,13 @@ static __forceinline bool ReadTxn(TxnPacket *fields, int *buffer)
 // FUNCTION: 0x00425EE0
 LegacyCommand *AchievementService::vf04(TxnPacket *fields)
 {
-    int buffer[8];
+    char buffer[32];
     if (!ReadTxn(fields, buffer))
         return 0;
     LegacyCommand **entry = g_achiCommandTable;
     while (*entry)
     {
-        if (strcmp((*entry)->name, reinterpret_cast<char *>(buffer)) == 0)
+        if (strcmp((*entry)->name, buffer) == 0)
             return *entry;
         ++entry;
     }
@@ -122,14 +122,14 @@ LegacyCommand *AchievementService::vf04(TxnPacket *fields)
 // FUNCTION: 0x00425F90
 void AchievementService::FUN_00425F90(TxnPacket *fields, const char **values, unsigned count, const char *name)
 {
-    int key[16];
-    int item[16];
-    sprintf(reinterpret_cast<char *>(key), "%s.[]", name);
-    fields->SetNumber(reinterpret_cast<char *>(key), count);
+    char key[64];
+    char item[64];
+    sprintf(key, "%s.[]", name);
+    fields->SetNumber(key, count);
     for (unsigned i = 0; i < count; ++i)
     {
-        sprintf(reinterpret_cast<char *>(item), "%s.%d", name, i);
-        fields->SetString(reinterpret_cast<char *>(item), values[i]);
+        sprintf(item, "%s.%d", name, i);
+        fields->SetString(item, values[i]);
     }
 }
 
@@ -172,16 +172,16 @@ void AchievementService::GetAchievementGroupDefinitions(TxnPacket *fields, const
 void AchievementService::FUN_0042B980(TxnPacket *fields, const AchievementService::Owner *owners, unsigned count,
                                       const char *name, const char *metadata)
 {
-    int value[8];
-    int countName[16];
-    int itemName[16];
-    sprintf(reinterpret_cast<char *>(countName), "%s.[]", name);
-    fields->SetNumber(reinterpret_cast<char *>(countName), count);
+    char value[32];
+    char countName[64];
+    char itemName[64];
+    sprintf(countName, "%s.[]", name);
+    fields->SetNumber(countName, count);
     for (unsigned i = 0; i < count; ++i)
     {
-        sprintf(reinterpret_cast<char *>(itemName), "%s.%d", name, i);
-        sprintf(reinterpret_cast<char *>(value), "%I64d", owners[i].id);
-        fields->SetString(reinterpret_cast<char *>(itemName), reinterpret_cast<char *>(value));
+        sprintf(itemName, "%s.%d", name, i);
+        sprintf(value, "%I64d", owners[i].id);
+        fields->SetString(itemName, value);
     }
     if (count > 0)
         fields->SetNumber(metadata, owners->type);
@@ -194,8 +194,7 @@ void AchievementService::FUN_0042B980(TxnPacket *fields, const AchievementServic
 void Fesl::AchievementService::FUN_0042BA50(TxnPacket *fields, DateRange *range, const char *startKey,
                                             const char *endKey)
 {
-    int storage[7];
-    char *buf = (char *)storage;
+    char buf[28];
     buf[0] = 0;
     range->start.ToString(buf, 25);
     fields->SetString(startKey, buf);
@@ -210,19 +209,19 @@ namespace Fesl
 void AchievementService::FUN_0042BAC0(TxnPacket *fields, const AchievementService::Owner *owner, const char **names,
                                       unsigned count, const AchievementService::Source *source)
 {
-    int buffer[8];
+    char buffer[32];
     if (owner)
     {
         fields->SetNumber("ownerType", owner->type);
-        sprintf(reinterpret_cast<char *>(buffer), "%I64d", owner->id);
-        fields->SetString("ownerId", reinterpret_cast<char *>(buffer));
+        sprintf(buffer, "%I64d", owner->id);
+        fields->SetString("ownerId", buffer);
     }
     FUN_00425F90(fields, names, count, "names");
     if (source)
     {
         fields->SetString("sourceType", source->type);
-        sprintf(reinterpret_cast<char *>(buffer), "%I64d", source->id);
-        fields->SetString("sourceId", reinterpret_cast<char *>(buffer));
+        sprintf(buffer, "%I64d", source->id);
+        fields->SetString("sourceId", buffer);
     }
 }
 
@@ -256,7 +255,7 @@ void AchievementService::GetOwnerAchievementsByGroup(TxnPacket *fields, const Ow
 void AchievementService::GetAchievementHistories(TxnPacket *fields, const Owner *owner, const char **names,
                                                  unsigned count, DateRange *range, unsigned chunkSize)
 {
-    int buffer[8];
+    char buffer[32];
     const char *txn = g_achiCmdGetAchievementHistories.name;
     fields->Clear();
     fields->SetMessageType(0x61636869);
@@ -264,8 +263,8 @@ void AchievementService::GetAchievementHistories(TxnPacket *fields, const Owner 
     if (owner)
     {
         fields->SetNumber("ownerType", owner->type);
-        sprintf(reinterpret_cast<char *>(buffer), "%I64d", owner->id);
-        fields->SetString("ownerId", reinterpret_cast<char *>(buffer));
+        sprintf(buffer, "%I64d", owner->id);
+        fields->SetString("ownerId", buffer);
     }
     FUN_00425F90(fields, names, count, "names");
     if (range)
@@ -277,7 +276,7 @@ void AchievementService::GetAchievementHistories(TxnPacket *fields, const Owner 
 void AchievementService::GetAchievementHistoriesByGroup(TxnPacket *fields, const Owner *owner, const char **names,
                                                         unsigned count, DateRange *range, unsigned chunkSize)
 {
-    int buffer[8];
+    char buffer[32];
     const char *txn = g_achiCmdGetAchievementHistoriesByGroup.name;
     fields->Clear();
     fields->SetMessageType(0x61636869);
@@ -285,8 +284,8 @@ void AchievementService::GetAchievementHistoriesByGroup(TxnPacket *fields, const
     if (owner)
     {
         fields->SetNumber("ownerType", owner->type);
-        sprintf(reinterpret_cast<char *>(buffer), "%I64d", owner->id);
-        fields->SetString("ownerId", reinterpret_cast<char *>(buffer));
+        sprintf(buffer, "%I64d", owner->id);
+        fields->SetString("ownerId", buffer);
     }
     FUN_00425F90(fields, names, count, "names");
     if (range)
@@ -319,7 +318,7 @@ void AchievementService::UnsetAchievements(TxnPacket *fields, const Owner *owner
 // FUNCTION: 0x0042BE90
 void AchievementService::SynchAchievements(TxnPacket *fields, const Owner *owner, const char **names, unsigned count)
 {
-    int buffer[8];
+    char buffer[32];
     const char *txn = g_achiCmdSynchAchievements.name;
     fields->Clear();
     fields->SetMessageType(0x61636869);
@@ -327,8 +326,8 @@ void AchievementService::SynchAchievements(TxnPacket *fields, const Owner *owner
     if (owner)
     {
         fields->SetNumber("ownerType", owner->type);
-        sprintf(reinterpret_cast<char *>(buffer), "%I64d", owner->id);
-        fields->SetString("ownerId", reinterpret_cast<char *>(buffer));
+        sprintf(buffer, "%I64d", owner->id);
+        fields->SetString("ownerId", buffer);
     }
     FUN_00425F90(fields, names, count, "names");
 }
@@ -336,7 +335,7 @@ void AchievementService::SynchAchievements(TxnPacket *fields, const Owner *owner
 // FUNCTION: 0x0042BF20
 void AchievementService::EvalAchievements(TxnPacket *fields, const Owner *owner, const char **names, unsigned count)
 {
-    int buffer[8];
+    char buffer[32];
     const char *txn = g_achiCmdEvalAchievements.name;
     fields->Clear();
     fields->SetMessageType(0x61636869);
@@ -344,8 +343,8 @@ void AchievementService::EvalAchievements(TxnPacket *fields, const Owner *owner,
     if (owner)
     {
         fields->SetNumber("ownerType", owner->type);
-        sprintf(reinterpret_cast<char *>(buffer), "%I64d", owner->id);
-        fields->SetString("ownerId", reinterpret_cast<char *>(buffer));
+        sprintf(buffer, "%I64d", owner->id);
+        fields->SetString("ownerId", buffer);
     }
     FUN_00425F90(fields, names, count, "names");
 }
@@ -354,7 +353,7 @@ void AchievementService::EvalAchievements(TxnPacket *fields, const Owner *owner,
 void AchievementService::EvalAchievementsByGroup(TxnPacket *fields, const Owner *owner, const char **names,
                                                  unsigned count)
 {
-    int buffer[8];
+    char buffer[32];
     const char *txn = g_achiCmdEvalAchievementsByGroup.name;
     fields->Clear();
     fields->SetMessageType(0x61636869);
@@ -362,15 +361,15 @@ void AchievementService::EvalAchievementsByGroup(TxnPacket *fields, const Owner 
     if (owner)
     {
         fields->SetNumber("ownerType", owner->type);
-        sprintf(reinterpret_cast<char *>(buffer), "%I64d", owner->id);
-        fields->SetString("ownerId", reinterpret_cast<char *>(buffer));
+        sprintf(buffer, "%I64d", owner->id);
+        fields->SetString("ownerId", buffer);
     }
     FUN_00425F90(fields, names, count, "names");
 }
 
-int AchievementService::vf00()
+::TransactorImpl *AchievementService::vf00()
 {
-    return reinterpret_cast<int>(GetHub()->feslTransactor);
+    return GetHub()->feslTransactor;
 }
 
 } // namespace Fesl

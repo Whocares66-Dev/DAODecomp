@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/ConnectionListener.h"
 #include "Fesl/SystemService.h"
@@ -46,7 +46,7 @@ void Fesl::ConnectionStateMachine::ReportError(int error, int severity, int cate
         if (system)
         {
             int bufferStorage[64];
-            unsigned char *buffer = (unsigned char *)bufferStorage;
+            char *buffer = (char *)bufferStorage;
             buffer[0] = 0;
             memset(buffer + 1, 0, 255);
             TxnPacket request(buffer, 256);
@@ -61,7 +61,7 @@ void Fesl::ConnectionStateMachine::ReportError(int error, int severity, int cate
             }
             else
                 system->Goodbye(&request, category, message);
-            reinterpret_cast<TransactorImpl *>(system->vf00())->Send(&request);
+            system->vf00()->Send(&request);
         }
         ErrorStateActivation event;
         event.c = error;

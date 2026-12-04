@@ -57,8 +57,7 @@ void Fesl::AchievementManagerImpl::vf18()
     awards.values.clear();
     names.clear();
     dates.clear();
-    TransactorImpl *ctx =
-        reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
+    TransactorImpl *ctx = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
     if (ctx)
         ctx->CancelByOwner(this);
     FUN_00441010(this);
@@ -85,13 +84,12 @@ int Fesl::UserKeySet::Erase(const UserKey &key)
 
 // From src/ThirdParty_Fesl/0x00443C70_FUN_00443C70.cpp
 // FUNCTION: 0x00443C70
-void Fesl::UserManagerImpl::vf44(int a, int count, int values)
+void Fesl::UserManagerImpl::vf44(__int64 *a, unsigned count, const int *values)
 {
     int size = (count + 8) * 32;
-    unsigned char *p = (unsigned char *)Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
+    char *p = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
     TxnPacket src(p, size);
-    static_cast<AccountService *>(FUN_0041E250()->GetService0())
-        ->vf28(&src, 0, 0, 0, 0, reinterpret_cast<__int64 *>(a), count);
-    FUN_00443B80(&src, reinterpret_cast<const int *>(values));
+    static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf28(&src, 0, 0, 0, 0, a, count);
+    FUN_00443B80(&src, values);
     Fesl::Allocator::GetInstance()->vf08_Free(p, 2);
 }

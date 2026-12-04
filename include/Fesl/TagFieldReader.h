@@ -32,7 +32,7 @@ class TagFieldReader : public Serializable
     virtual unsigned vf14() const;
     virtual unsigned FUN_0041D1C0() const; // 0x0041D1C0
     virtual unsigned vf1C() const;
-    virtual void GetStringField(const char *key, unsigned char *out,
+    virtual void GetStringField(const char *key, char *out,
                                 int size);                        // 0x00425DA0
     virtual int FUN_0041D1D0(const char *key, const char *value); // 0x0041D1D0
     virtual void FUN_00425DC0(const char *key, char fallback);    // 0x00425DC0
@@ -43,7 +43,7 @@ class TagFieldReader : public Serializable
     virtual int FUN_0041D1E0(int first, int second, int third);  // 0x0041D1E0
     virtual float FUN_00425E50(const char *key, float fallback); // 0x00425E50
     virtual int vf44(int first, int second, int third);
-    virtual char *GetPrefix() const; // 0x0041D2B0
+    virtual unsigned char *GetPrefix() const; // 0x0041D2B0
     virtual bool ReadNextField(unsigned char **input, char *output,
                                unsigned size); // 0x0041D2C0
     virtual int FUN_0041D1F0(int value);       // 0x0041D1F0
@@ -53,7 +53,7 @@ class TagFieldReader : public Serializable
 
     void Init(TxnPacket *fields, const char *prefix,
               const char *suffix); // 0x0041D200
-    bool FUN_00422500(const char *key, unsigned char *out, int size,
+    bool FUN_00422500(const char *key, char *out, int size,
                       bool raw);                                 // 0x00422500
     bool FUN_004225A0(const char *key, char fallback, char raw); // 0x004225A0
 

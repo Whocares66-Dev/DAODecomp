@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/UserInfoListReader.h"
 #include "Fesl/UserInfoRecord.h"
 #include "Fesl/TxnPacket.h"
@@ -12,7 +12,7 @@ UserInfoListReader *UserInfoListReader::Init(TxnPacket *fields)
 {
     count = 0;
     owner = fields;
-    const char *value = reinterpret_cast<const char *>(fields->Find("userInfo.[]"));
+    const char *value = fields->Find("userInfo.[]");
     count = value ? DirtySDK::TagFieldGetNumber(value, 0) : 0;
     return this;
 }
@@ -20,8 +20,7 @@ UserInfoListReader *UserInfoListReader::Init(TxnPacket *fields)
 // FUNCTION: 0x00425C60
 bool UserInfoListReader::ReadAt(unsigned index, UserInfoRecord *out)
 {
-    int buffer[16];
-    char *key = reinterpret_cast<char *>(buffer);
+    char key[64];
     if (!out || index >= count)
         return false;
     sprintf(key, "userInfo.%i.userName", index);

@@ -398,7 +398,7 @@ void AchievementGroup::vf14()
 {
     if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
     {
-        unsigned char buffer[256];
+        char buffer[256];
         TxnPacket request(buffer, sizeof(buffer));
         const char *group = name;
         AchievementService::Owner owner;
@@ -408,7 +408,7 @@ void AchievementGroup::vf14()
         static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
             ->EvalAchievementsByGroup(&request, &owner, &group, 1);
         AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-        reinterpret_cast<TransactorImpl *>(service->vf00())->Send(&request);
+        service->vf00()->Send(&request);
     }
 }
 
@@ -487,7 +487,7 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
         typedef void (AchievementManagerImpl::*Completion)(TxnPacket *, AchievementGrantList *);
         Completion method = &AchievementManagerImpl::FUN_0043D390;
         AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-        TransactorImpl *dispatcher = reinterpret_cast<TransactorImpl *>(service->vf00());
+        TransactorImpl *dispatcher = service->vf00();
         dispatcher->SendWithCallback(&request, MemberCallback(this, method), list, 10000);
     }
 }
@@ -574,7 +574,7 @@ void AchievementManagerImpl::PrimarySlot58(const void *ownerPtr, const char **na
     typedef void (AchievementManagerImpl::*Completion)(TxnPacket *, AchievementGrantList *);
     Completion method = &AchievementManagerImpl::FUN_0043C940;
     AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    TransactorImpl *dispatcher = reinterpret_cast<TransactorImpl *>(service->vf00());
+    TransactorImpl *dispatcher = service->vf00();
     dispatcher->SendWithCallback(&request, MemberCallback(this, method), list, 10000);
 }
 
@@ -655,8 +655,7 @@ void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
         FUN_0041E7B0('ACHI', 'EVNG', 0);
         AchievementManagerImpl *manager = GetAchievementManager();
         int code = manager->TranslateError(0);
-        callbacks.Notify3(ListenerCallback(&AchievementManagerListener::OnAchievementListReceived),
-                          reinterpret_cast<int>(&added), code, reinterpret_cast<int>(&achievementResults));
+        callbacks.Notify3(&AchievementManagerListener::OnAchievementListReceived, &added, code, &achievementResults);
     }
     if (static_cast<int>(removed.values.size()) > 0)
     {
@@ -671,16 +670,16 @@ void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
         FUN_0041E7B0('ACHI', 'EVNP', 0);
         AchievementManagerImpl *manager = GetAchievementManager();
         int code = manager->TranslateError(0);
-        callbacks.Notify3(ListenerCallback(&AchievementManagerListener::vf30), reinterpret_cast<int>(&changed), code,
-                          reinterpret_cast<int>(&awardResults));
+        callbacks.Notify3(&AchievementManagerListener::vf30, static_cast<void *>(&changed), code,
+                          static_cast<void *>(&awardResults));
     }
     if (static_cast<int>(deleted.values.size()) > 0)
     {
         FUN_0041E7B0('ACHI', 'EVND', 0);
         AchievementManagerImpl *manager = GetAchievementManager();
         int code = manager->TranslateError(0);
-        callbacks.Notify3(ListenerCallback(&AchievementManagerListener::vf34), reinterpret_cast<int>(&deleted), code,
-                          reinterpret_cast<int>(&awardResults));
+        callbacks.Notify3(&AchievementManagerListener::vf34, static_cast<void *>(&deleted), code,
+                          static_cast<void *>(&awardResults));
     }
 }
 
@@ -724,10 +723,10 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
             }
             char value[32];
             TagFieldReader *fields = &result.fields;
-            unsigned char *cursor = reinterpret_cast<unsigned char *>(fields->GetPrefix());
+            unsigned char *cursor = fields->GetPrefix();
             while (fields->ReadNextField(&cursor, iter.field, sizeof(iter.field)))
             {
-                fields->GetStringField(iter.field, reinterpret_cast<unsigned char *>(value), sizeof(value));
+                fields->GetStringField(iter.field, value, sizeof(value));
                 record.SetAttribute(iter.field, value);
             }
             record.GetAttribute(DAT_00BF1E14, value, sizeof(value));
@@ -753,7 +752,7 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
         typedef void (AchievementManagerImpl::*ResponseCallback)(TxnPacket *, int);
         ResponseCallback callback = &AchievementManagerImpl::FUN_0043D0E0;
         service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-        reinterpret_cast<TransactorImpl *>(service->vf00())->SendRequest(&request, this, callback, 0, 10000);
+        service->vf00()->SendRequest(&request, this, callback, 0, 10000);
         Allocator::GetInstance()->vf08_Free(requestedNames, 2);
     }
     else

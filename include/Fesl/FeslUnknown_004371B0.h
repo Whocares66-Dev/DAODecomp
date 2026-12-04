@@ -47,7 +47,7 @@ class AchievementAwardBase
     virtual void vf20() = 0;
     virtual void vf24() = 0;
     virtual void vf28() = 0;
-    virtual void vf2C(int) = 0;
+    virtual void vf2C(AchievementService::DateRange *range) = 0;
     virtual AwardHistoryList *vf30() = 0;
     virtual void vf34() = 0;
 };
@@ -74,7 +74,7 @@ class AchievementAward : public AchievementAwardBase
     virtual void vf20();
     virtual void vf24();
     virtual void vf28();
-    virtual void vf2C(int);
+    virtual void vf2C(AchievementService::DateRange *range);
     virtual AwardHistoryList *vf30() // 0x0089AFB0 (folded, returns +0x7C)
     {
         return &history;

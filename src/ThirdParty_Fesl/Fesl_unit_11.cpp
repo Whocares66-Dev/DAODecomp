@@ -39,8 +39,7 @@ static __forceinline int TranslateError(int code)
 
 static __forceinline void QueueAwardFailure(Fesl::AchievementAward *self, int code)
 {
-    TransactorImpl *p = reinterpret_cast<TransactorImpl *>(
-        static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
+    TransactorImpl *p = static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
     p->QueueMemberError(TranslateError(code), self, &Fesl::AchievementAward::FUN_0043E640, 0);
 }
 
@@ -50,15 +49,15 @@ template <class T> static __forceinline bool SendAwardEntry(Fesl::AchievementAwa
         return false;
     int buffer[64];
     int fieldsRaw[sizeof(Fesl::TxnPacket) / sizeof(int)];
-    new (fieldsRaw, NoThrowPlacement()) Fesl::TxnPacket((unsigned char *)buffer, 256);
+    new (fieldsRaw, NoThrowPlacement()) Fesl::TxnPacket((char *)buffer, 256);
     const char *value = item->key;
     Fesl::AchievementManagerImpl *lookup = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
     Fesl::AchievementService *service = static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1());
     // Preserve the slot address across GetClient(), then read the function.
     ServiceCall &operation = (*reinterpret_cast<ServiceCall **>(service))[11];
-    operation(service, reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw), &self->owner, &value, 1,
-              reinterpret_cast<const Fesl::AchievementService::Source *>(lookup->GetClient()));
-    reinterpret_cast<TransactorImpl *>(static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
+    operation(service, reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw), &self->owner, &value, 1, lookup->GetClient());
+    static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())
+        ->vf00()
         ->SendToMember(reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw), self, &Fesl::AchievementAward::FUN_0043E640, 0,
                        10000);
     reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw)->~TxnPacket();
@@ -74,8 +73,7 @@ void Fesl::AchievementAward::vf28()
     index = result;
     if (!result)
     {
-        TransactorImpl *p =
-            reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
+        TransactorImpl *p = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
         int status = TranslateError(-713);
         void (AchievementAward::*method)(TxnPacket *, int) = &AchievementAward::FUN_0043E640;
         TransactorImpl::QueueStatus queue = reinterpret_cast<TransactorImpl::QueueStatus>(&ErrorQueue::FUN_00420FF0);

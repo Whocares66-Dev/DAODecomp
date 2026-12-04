@@ -3,6 +3,9 @@
 namespace Fesl
 {
 
+class TxnPacket;
+class TxnService;
+
 // The default interface at 0x00AE16D4 contains 14 slots. The no-op
 // signatures below use the stack widths of their actual slot targets.
 class NullLogger
@@ -26,14 +29,14 @@ class NullLogger
     virtual void vf14(int, int)                                // folded to 0x00738C90
     {
     }
-    virtual void vf18(int, int, int, int, int); // 0x0041CB20
-    virtual void vf1C(int)                      // folded to 0x00455850
+    virtual void vf18(int, const char *, const char *, const char *, const char *); // 0x0041CB20
+    virtual void vf1C(int)                                                          // folded to 0x00455850
     {
     }
     virtual void vf20() // folded to 0x005BDCF0
     {
     }
-    virtual int vf24(int, int) // folded to 0x00A21F90
+    virtual int vf24(TxnPacket *, TxnService *) // folded to 0x00A21F90
     {
         return 0;
     }

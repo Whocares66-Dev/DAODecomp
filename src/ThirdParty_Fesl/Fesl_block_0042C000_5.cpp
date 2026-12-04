@@ -18,19 +18,6 @@ extern char *DAT_00BF1988;
 
 // Fills a Fesl SRTH request with LID/GID/PORT and, when the local address is
 // known, INT-PORT/INT-IP.
-struct Logger
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void output(const char *);
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8();
-    virtual bool enabled();
-};
 extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 struct Wrapper
 {
@@ -57,7 +44,7 @@ int FUN_0042F420(Fesl::TxnPacket *request, const char *direction, Fesl::AriesCon
 // FUNCTION: 0x0042F070
 void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
 {
-    if (!reinterpret_cast<Logger *>(DAT_00C1D9E8) || !reinterpret_cast<Logger *>(DAT_00C1D9E8)->enabled())
+    if (!DAT_00C1D9E8 || !DAT_00C1D9E8->HasOutputCallback())
         return;
     struct
     {
@@ -112,7 +99,7 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
         if ((unsigned)(local.w.end - local.w.begin + strlen(((char *)local.b.tempData))) >=
             (unsigned)(local.w.limit - local.w.begin - 1))
         {
-            reinterpret_cast<Logger *>(DAT_00C1D9E8)->output(local.w.begin);
+            DAT_00C1D9E8->Write(local.w.begin);
             if (local.w.begin != local.w.end)
             {
                 *local.w.begin = 0;
@@ -132,7 +119,7 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
         n = DirtySDK::TagFieldGetDelim(p, value, 128, (unsigned char *)"");
     }
     ((Append)FUN_0042E6E0)(&local.w, "}\n", "}\n" + 2);
-    reinterpret_cast<Logger *>(DAT_00C1D9E8)->output(local.w.begin);
+    DAT_00C1D9E8->Write(local.w.begin);
     if (local.w.limit - local.w.begin > 1)
     {
         char *allocated = local.w.begin;
@@ -152,7 +139,7 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
 // FUNCTION: 0x0042FB90
 int TransactorImpl::FUN_0042FB90(Fesl::TxnPacket *obj, const char *arg)
 {
-    if (transactionTransport->vf28(reinterpret_cast<int>(obj)))
+    if (transactionTransport->vf28(obj))
     {
         Fesl::FeslAriesPacket data;
         unsigned char allocated = Fesl::FUN_004208C0(&data, obj);

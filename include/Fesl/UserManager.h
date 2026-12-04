@@ -20,24 +20,24 @@ class UserManager : public ManagerBase
     virtual UserInfo *vf04(UserKey *value, __int64 id, const char *name,
                            float unused) = 0; // slot 1
     virtual UserInfo *vf08(UserKey *value, __int64 id, const char *name,
-                           __int64 unused) = 0;                                   // slot 2
-    virtual UserInfo *vf0C(UserKey *value, __int64 id, const char *name) = 0;     // slot 3
-    virtual void vf10(UserKey *value, UserInfo *entry) = 0;                       // slot 4
-    virtual bool vf14(const UserKey *key, const UserInfo *user) = 0;              // slot 5
-    virtual UserInfo *FUN_00442710(__int64 id) = 0;                               // slot 6
-    virtual UserInfo *FUN_00442770(const char *name) = 0;                         // slot 7
-    virtual UserInfo *FUN_00442810(const unsigned *key) = 0;                      // slot 8
-    virtual UserInfo *FUN_00442890(int value) = 0;                                // slot 9
-    virtual void *GetCurrentUser() = 0;                                           // slot 10
-    virtual char *FUN_004431F0() = 0;                                             // slot 11
-    virtual __int64 vf30() = 0;                                                   // slot 12
-    virtual void vf34(int a, int b, int c, int d) = 0;                            // slot 13
-    virtual void vf38(int a, int b, int c) = 0;                                   // slot 14
-    virtual void vf3C(int a, int b, int c, int d) = 0;                            // slot 15
-    virtual void vf40(int a, int b, int c) = 0;                                   // slot 16
-    virtual void vf44(int a, int b, int c) = 0;                                   // slot 17
-    virtual void vf48(int a, int b, int c) = 0;                                   // slot 18
-    virtual void FUN_00443350(const unsigned char **packets, unsigned count) = 0; // slot 19
+                           __int64 unused) = 0;                                          // slot 2
+    virtual UserInfo *vf0C(UserKey *value, __int64 id, const char *name) = 0;            // slot 3
+    virtual void vf10(UserKey *value, UserInfo *entry) = 0;                              // slot 4
+    virtual bool vf14(const UserKey *key, const UserInfo *user) = 0;                     // slot 5
+    virtual UserInfo *FUN_00442710(__int64 id) = 0;                                      // slot 6
+    virtual UserInfo *FUN_00442770(const char *name) = 0;                                // slot 7
+    virtual UserInfo *FUN_00442810(const unsigned *key) = 0;                             // slot 8
+    virtual UserInfo *FUN_00442890(int value) = 0;                                       // slot 9
+    virtual void *GetCurrentUser() = 0;                                                  // slot 10
+    virtual char *FUN_004431F0() = 0;                                                    // slot 11
+    virtual __int64 vf30() = 0;                                                          // slot 12
+    virtual void vf34(__int64 *pairs, unsigned count, int *keys, const int *values) = 0; // slot 13
+    virtual void vf38(__int64 *pairs, unsigned count, const int *values) = 0;            // slot 14
+    virtual void vf3C(const char **a, unsigned count, int *b, const int *values) = 0;    // slot 15
+    virtual void vf40(const char **a, unsigned count, const int *values) = 0;            // slot 16
+    virtual void vf44(__int64 *a, unsigned count, const int *values) = 0;                // slot 17
+    virtual void vf48(int a, int b, int c) = 0;                                          // slot 18
+    virtual void FUN_00443350(const unsigned char **packets, unsigned count) = 0;        // slot 19
 };
 
 typedef char Fesl__FeslUnknown_00442550_size[sizeof(UserManager) == 4 ? 1 : -1];

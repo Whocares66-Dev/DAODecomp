@@ -276,12 +276,12 @@ void Fesl::AchievementGrant::vf38()
 {
     if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
     {
-        int buffer[64];
-        TxnPacket request((unsigned char *)buffer, 256);
+        char buffer[256];
+        TxnPacket request(buffer, 256);
         const char *p = name;
         static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->EvalAchievements(&request, &owner, &p, 1);
         AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-        reinterpret_cast<TransactorImpl *>(service->vf00())->Send(&request);
+        service->vf00()->Send(&request);
     }
 }
 

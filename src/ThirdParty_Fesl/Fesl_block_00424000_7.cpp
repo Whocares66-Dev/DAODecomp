@@ -14,9 +14,9 @@
 #include <new>
 
 extern int DAT_00AE19D0;
-__forceinline Fesl::TxnPacket::TxnPacket(unsigned char *buffer, int size)
+__forceinline Fesl::TxnPacket::TxnPacket(char *buffer, int size)
 {
-    data = reinterpret_cast<char *>(buffer);
+    data = buffer;
     capacity = size;
     length = 0;
     transactionId = 0;
@@ -43,19 +43,8 @@ __forceinline Fesl::TxnPacket::~TxnPacket()
 // FUNCTION: 0x004261B0
 bool Fesl::NextChunkReader::ReadNextDefinition(AchievementDefinitionRecord *out)
 {
-    struct Buffer64
-    {
-        int data[16];
-    };
-    struct Buffer32
-    {
-        int data[8];
-    };
-    Buffer64 keybuf, valuebuf;
-    Buffer32 datebuf;
-    char *key = reinterpret_cast<char *>(&keybuf);
-    char *value = reinterpret_cast<char *>(&valuebuf);
-    char *date = reinterpret_cast<char *>(&datebuf);
+    char key[64], value[64];
+    char date[32];
     sprintf(key, "achievements.%d.ownerId", index);
     union {
         __int64 id;
@@ -109,10 +98,10 @@ bool Fesl::NextChunkReader::ReadNextDefinition(AchievementDefinitionRecord *out)
 // FUNCTION: 0x00427090
 void Fesl::SystemService::HandlePing(void *)
 {
-    unsigned char buffer[32];
+    char buffer[32];
     TxnPacket fields(buffer, 32);
     Ping(&fields);
-    reinterpret_cast<TransactorImpl *>(vf00())->SendResponse(&fields);
+    vf00()->SendResponse(&fields);
 }
 
 // From src/ThirdParty_Fesl/0x00427130_FUN_00427130.cpp
@@ -121,7 +110,7 @@ void Fesl::SystemService::HandlePing(void *)
 void Fesl::SystemService::HandleGoodbye(void *value)
 {
     TxnPacket *owner = static_cast<TxnPacket *>(value);
-    int buffer[64];
+    char buffer[256];
     const char *field = owner->Find("reason");
     int reason = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
     int error = 0;
@@ -129,8 +118,8 @@ void Fesl::SystemService::HandleGoodbye(void *value)
         error = -207;
     else if (reason == 2)
         error = -204;
-    sprintf(reinterpret_cast<char *>(buffer), "Goodbye received - code %i, err %i", reason, error);
-    DAT_00C1DA20->ReportError(error, 4, 5, reinterpret_cast<char *>(buffer));
+    sprintf(buffer, "Goodbye received - code %i, err %i", reason, error);
+    DAT_00C1DA20->ReportError(error, 4, 5, buffer);
 }
 
 // From src/ThirdParty_Fesl/0x00427DB0_FUN_00427DB0.cpp

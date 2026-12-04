@@ -4953,7 +4953,7 @@ static __forceinline Fesl::TxnService *SummaryService()
 }
 static __forceinline TransactorImpl *SummaryTransactor()
 {
-    return reinterpret_cast<TransactorImpl *>(SummaryService()->vf00());
+    return SummaryService()->vf00();
 }
 static void IgnoreFlush()
 {

@@ -54,8 +54,8 @@ void Fesl::ConnectionState7::FUN_00435360(const char *nuid, const char *password
 {
     if (!pendingRequestId)
     {
-        int buffer[256];
-        TxnPacket request((unsigned char *)buffer, 0x400);
+        char buffer[0x400];
+        TxnPacket request(buffer, 0x400);
         bool hasText = false;
         if (info)
         {
@@ -72,7 +72,7 @@ void Fesl::ConnectionState7::FUN_00435360(const char *nuid, const char *password
         int zero = 0;
         AccountService *account =
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-        reinterpret_cast<TransactorImpl *>(account->vf00())->SendRequest(&request, this, method, zero, 20000);
+        account->vf00()->SendRequest(&request, this, method, zero, 20000);
         pendingRequestId = request.GetUnk24();
         data = LoginCredentials(nuid, password, info, encrypted);
     }
@@ -89,8 +89,8 @@ void ConnectionState10::FUN_00435560(const char *code)
     static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
         ->vf1C(&request, const_cast<char *>(code));
     void (ConnectionState10::*method)(TxnPacket *, int) = &ConnectionState10::FUN_00434530;
-    TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(
-        static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])->vf00());
+    TransactorImpl *transactor =
+        static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 30000);
 }
 
@@ -99,8 +99,8 @@ void ConnectionState10::FUN_00435560(const char *code)
 // FUNCTION: 0x00435730
 void ConnectionState12::FUN_00435730(const NameRequest *source)
 {
-    int buffer[32];
-    TxnPacket request((unsigned char *)buffer, 128);
+    char buffer[128];
+    TxnPacket request(buffer, 128);
     NameRequest *allocated =
         static_cast<NameRequest *>(Allocator::GetInstance()->vf07_Allocate(sizeof(NameRequest), 0));
     record = allocated;
@@ -112,7 +112,7 @@ void ConnectionState12::FUN_00435730(const NameRequest *source)
     void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434880;
     AccountService *account =
         static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-    TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(account->vf00());
+    TransactorImpl *transactor = account->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
     recordTransaction = request.GetUnk24();
 }
@@ -128,15 +128,15 @@ void Fesl::ConnectionState12::FUN_00435840(const char *text)
             *dest = 0;
         else
             strncpy(dest, text, 64);
-        int buffer[64];
-        TxnPacket request((unsigned char *)buffer, 256);
+        char buffer[256];
+        TxnPacket request(buffer, 256);
         static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
             ->vf4C(&request, text);
         void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434950;
         int zero = 0;
         AccountService *account =
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-        reinterpret_cast<TransactorImpl *>(account->vf00())->SendRequest(&request, this, method, zero, 10000);
+        account->vf00()->SendRequest(&request, this, method, zero, 10000);
         nameTransaction = request.GetUnk24();
     }
 }
@@ -144,19 +144,19 @@ void Fesl::ConnectionState12::FUN_00435840(const char *text)
 // From src/ThirdParty_Fesl/0x004358F0_FUN_004358F0.cpp
 // Initializes request fields, dispatches the request, and saves its handle.
 // FUNCTION: 0x004358F0
-void ConnectionState12::vf48(int value)
+void ConnectionState12::vf48(char *value)
 {
     if (valueTransaction == 0)
     {
-        int buffer[64];
-        TxnPacket request((unsigned char *)buffer, 0x100);
+        char buffer[0x100];
+        TxnPacket request(buffer, 0x100);
         static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
-            ->vf58(&request, reinterpret_cast<char *>(value));
+            ->vf58(&request, value);
         void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434A70;
         int zero = 0;
         AccountService *account =
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-        reinterpret_cast<TransactorImpl *>(account->vf00())->SendRequest(&request, this, method, zero, 10000);
+        account->vf00()->SendRequest(&request, this, method, zero, 10000);
         valueTransaction = request.GetUnk24();
     }
 }
@@ -171,7 +171,7 @@ void ConnectionState9::FUN_004362D0()
     void (ConnectionState9::*method)(TxnPacket *, int) = &ConnectionState9::FUN_00435EC0;
     AccountService *account =
         static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-    TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(account->vf00());
+    TransactorImpl *transactor = account->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
 }
 
@@ -188,14 +188,14 @@ void ConnectionState12::OnActivate(const void *value)
     switch (kind)
     {
     case 0: {
-        int buffer[32];
-        TxnPacket fields((unsigned char *)buffer, 128);
+        char buffer[128];
+        TxnPacket fields(buffer, 128);
         static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
             ->vf64(&fields);
         void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00436410;
         AccountService *account =
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-        reinterpret_cast<TransactorImpl *>(account->vf00())->SendRequest(&fields, this, method, zero, 10000);
+        account->vf00()->SendRequest(&fields, this, method, zero, 10000);
         break;
     }
     case 1:
@@ -216,14 +216,14 @@ void ConnectionState13::OnActivate(const void *value)
     if (record)
         new (record) NameRequest;
     record->CopyFrom(source);
-    int buffer[256];
-    TxnPacket request((unsigned char *)buffer, sizeof(buffer));
+    char buffer[0x400];
+    TxnPacket request(buffer, sizeof(buffer));
     static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
         ->vf60(&request, source->name, const_cast<const char **>(source->strings), source->stringCount, 4);
     void (ConnectionState13::*method)(TxnPacket *, int) = &ConnectionState13::FUN_004365F0;
     AccountService *account =
         static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-    TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(account->vf00());
+    TransactorImpl *transactor = account->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
     pendingRequestId = request.GetUnk24();
 }

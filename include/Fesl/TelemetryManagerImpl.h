@@ -46,7 +46,7 @@ class TelemetryManagerImpl : public ManagerBase, public IdleListener, public Con
     virtual void vf1C()
     {
     }
-    virtual void vf20(void *)
+    virtual void vf20(unsigned)
     {
     }
     virtual int vf24() // folded to 0x007B51E0

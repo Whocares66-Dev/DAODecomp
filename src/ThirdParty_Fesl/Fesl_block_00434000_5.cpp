@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
 #include <string.h>
 #include <intrin.h>
 #include <stddef.h>
@@ -56,11 +56,11 @@ void Fesl::ConnectionState12::FUN_00434950(TxnPacket *response, int unused)
         struct Local
         {
             TxnPacket *response;
-            int buf[32];
+            char buf[128];
             __int64 id;
         } local;
         local.response = response;
-        response->GetString("lkey", reinterpret_cast<char *>(local.buf), 128);
+        response->GetString("lkey", local.buf, 128);
         local.id = local.response->GetNumber64("userId", 0);
         char *src = name;
         char *dst = static_cast<ConnectionStateMachine *>(dispatcher)->session->name86C;

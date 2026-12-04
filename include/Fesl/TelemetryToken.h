@@ -12,9 +12,9 @@ class TelemetryToken
   public:
     explicit TelemetryToken(TxnPacket *fields); // 0x00421D40
 
-    unsigned char token[0x100];
-    unsigned char enabled[0x400];
-    unsigned char disabled[0x400];
+    char token[0x100];
+    char enabled[0x400];
+    char disabled[0x400];
 };
 
 } // namespace Fesl

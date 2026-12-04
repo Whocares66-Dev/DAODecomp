@@ -34,9 +34,9 @@ __forceinline void backward(void **first, void **last, void **dest)
 // From src/ThirdParty_Fesl/0x00440070_FUN_00440070.cpp
 // Initializes the object, its lists, buffer, and registrations.
 // FUNCTION: 0x00440070
-Fesl::AchievementManagerImpl::AchievementManagerImpl(int value)
+Fesl::AchievementManagerImpl::AchievementManagerImpl(ServiceHubImpl *hub)
 {
-    unk3C = value;
+    unk3C = hub;
     lastStatus = 0;
     unk40 = 0;
     unk44 = 0;
@@ -123,11 +123,11 @@ void Fesl::AchievementManagerImpl::PrimarySlot44()
 
 // From src/ThirdParty_Fesl/0x004405D0_FUN_004405D0.cpp
 // FUNCTION: 0x004405D0
-Fesl::AchievementManagerImpl *FUN_004405D0(int param)
+Fesl::AchievementManagerImpl *FUN_004405D0(ServiceHubImpl *hub)
 {
     void *p = FUN_0041E210(sizeof(Fesl::AchievementManagerImpl));
     if (p != 0)
-        return new (p) Fesl::AchievementManagerImpl(param);
+        return new (p) Fesl::AchievementManagerImpl(hub);
     return 0;
 }
 

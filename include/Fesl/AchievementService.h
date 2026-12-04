@@ -43,7 +43,7 @@ class AchievementService : public TxnService, public HubService
     };
 
     explicit AchievementService(::ServiceHubImpl *hub);
-    virtual int vf00();                             // 0x00428460 (folded)
+    virtual ::TransactorImpl *vf00();               // 0x00428460 (folded)
     virtual LegacyCommand *vf04(TxnPacket *fields); // 0x00425EE0
     // 0x0042B840 (folded implicit scalar deleting destructor)
     virtual void GetOwnerAchievements(TxnPacket *, const Owner *, unsigned, const char **, unsigned,

@@ -10,7 +10,7 @@ namespace Fesl
 CountryListReader *CountryListReader::Init(TxnPacket *fields)
 {
     owner = fields;
-    const char *value = reinterpret_cast<const char *>(fields->Find("countryList.[]"));
+    const char *value = fields->Find("countryList.[]");
     count = value ? DirtySDK::TagFieldGetNumber(value, 0) : 0;
     index = 0;
     return this;

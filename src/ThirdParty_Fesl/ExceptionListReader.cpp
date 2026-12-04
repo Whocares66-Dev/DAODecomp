@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/ExceptionListReader.h"
 #include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
@@ -21,13 +21,12 @@ static __forceinline bool ReadExceptionName(TxnPacket *owner, const char *key, c
 // FUNCTION: 0x004223B0
 bool ExceptionListReader::ReadNext(char *name, int size, int *error)
 {
-    int storage[16];
-    char *key = reinterpret_cast<char *>(storage);
+    char key[64];
     sprintf(key, "exceptions.%d.name", index);
     if (ReadExceptionName(owner, key, name, size))
     {
         sprintf(key, "exceptions.%d.errorCode", index);
-        const char *code = reinterpret_cast<const char *>(owner->Find(key));
+        const char *code = owner->Find(key);
         *error = code ? DirtySDK::TagFieldGetNumber(code, -1) : -1;
         ++index;
         return true;

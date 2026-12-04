@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/Debug.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/TheaterService.h"
@@ -20,61 +20,6 @@ struct FeslWrapper
     virtual void f1();
     virtual void f2();
     virtual void *f3();
-};
-struct FeslTime
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void format(char *, int);
-};
-struct FeslService
-{
-    virtual void f00();
-    virtual void f01();
-    virtual void f02();
-    virtual void f03();
-    virtual void f04();
-    virtual void f05();
-    virtual void f06();
-    virtual void f07();
-    virtual void f08();
-    virtual void f09();
-    virtual void f10();
-    virtual void f11();
-    virtual void f12();
-    virtual void f13();
-    virtual void f14();
-    virtual void f15();
-    virtual void f16();
-    virtual void f17();
-    virtual void f18();
-    virtual void f19();
-    virtual void f20();
-    virtual void f21();
-    virtual void f22();
-    virtual void f23();
-    virtual void f24();
-    virtual void f25();
-    virtual void f26();
-    virtual void f27();
-    virtual FeslTime *f28();
-    virtual FeslTime *f29();
-    virtual __int64 f30();
-    virtual void f31();
-    virtual void f32();
-    virtual void f33();
-    virtual void f34();
-    virtual void f35(void *);
-};
-struct Log
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void __cdecl f5(int, const char *, ...);
 };
 extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
 struct FeslConnection
@@ -131,22 +76,6 @@ struct FeslHandler
     bool initialized, enabled;
     void HandleHelloResponse(Fesl::TxnPacket *);
 };
-#pragma pack(push, 1)
-struct TimeBuffer
-{
-    char first;
-    int a, b, c, d, e, f, g;
-    short h;
-    char last;
-};
-struct DiffBuffer
-{
-    char first;
-    int data[16];
-};
-#pragma pack(pop)
-// Applies connection settings from a successful hello transaction.
-
 // From src/ThirdParty_Fesl/0x0042C050_FUN_0042C050.cpp
 // FUNCTION: 0x0042C050
 void FeslHandler::HandleHelloResponse(Fesl::TxnPacket *fields)
@@ -154,15 +83,12 @@ void FeslHandler::HandleHelloResponse(Fesl::TxnPacket *fields)
     FeslState *state = (FeslState *)wrapper.f3();
     if (fields->GetStatusValue() == 0)
     {
-        int contextBuf[sizeof(Fesl::HelloResponse) / sizeof(int)];
-        Fesl::HelloResponse &context = *reinterpret_cast<Fesl::HelloResponse *>(contextBuf);
-        new (&context) Fesl::HelloResponse(fields);
-        reinterpret_cast<FeslService *>(DAT_00C1DA20)->f35(&context.currentTime);
+        Fesl::HelloResponse context(fields);
+        DAT_00C1DA20->SetServerTime(&context.currentTime);
         FeslConnection *connection = state->connection;
         connection->f5(context.theaterIp, context.theaterPort);
         connection->f6(context.messengerIp, context.messengerPort);
-        int remapBuf[25];
-        Fesl::DomainPartition &remap = *reinterpret_cast<Fesl::DomainPartition *>(remapBuf);
+        Fesl::DomainPartition remap;
         remap.components[0][0] = 0;
         remap.components[1][0] = 0;
         remap.components[2][0] = 0;
@@ -176,22 +102,15 @@ void FeslHandler::HandleHelloResponse(Fesl::TxnPacket *fields)
             FeslManager *m = root->manager;
             m->f2(4, 0);
         }
-        TimeBuffer local;
-        TimeBuffer utc;
-        memset(&local.a, 0, 31);
-        memset(&utc.a, 0, 31);
-        local.first = 0;
-        utc.first = 0;
-        DiffBuffer diffBuf;
-        diffBuf.first = 0;
-        memset(diffBuf.data, 0, 64);
-        char *diff = (char *)&diffBuf;
-        reinterpret_cast<FeslService *>(DAT_00C1DA20)->f29()->format((char *)&local, 32);
-        reinterpret_cast<FeslService *>(DAT_00C1DA20)->f28()->format((char *)&utc, 32);
-        sprintf(diff, "%I64d", reinterpret_cast<FeslService *>(DAT_00C1DA20)->f30());
-        reinterpret_cast<Log *>(DAT_00C1D9E8)->f5(128, "Adjusted Local Time (Local Timezone): %s\n", &local);
-        reinterpret_cast<Log *>(DAT_00C1D9E8)->f5(128, "Adjusted Local Time (Server Timezone, UTC): %s\n", &utc);
-        reinterpret_cast<Log *>(DAT_00C1D9E8)->f5(128, "Time Difference (Seconds): %s\n", diff);
+        char local[32] = {0};
+        char utc[32] = {0};
+        char diff[65] = {0};
+        DAT_00C1DA20->GetLocalServerTime()->ToString(local, 32);
+        DAT_00C1DA20->GetServerTime()->ToString(utc, 32);
+        sprintf(diff, "%I64d", DAT_00C1DA20->vf30());
+        DAT_00C1D9E8->Printf(128, "Adjusted Local Time (Local Timezone): %s\n", local);
+        DAT_00C1D9E8->Printf(128, "Adjusted Local Time (Server Timezone, UTC): %s\n", utc);
+        DAT_00C1D9E8->Printf(128, "Time Difference (Seconds): %s\n", diff);
         initialized = true;
     }
     else
@@ -221,7 +140,7 @@ void ServiceHubImpl::Idle()
     unsigned now = clock.GetTickCount();
     unsigned elapsed = now - lastIdleTick;
     if (elapsed > 10000 && lastIdleTick > 0)
-        reinterpret_cast<Log *>(DAT_00C1D9E8)->f5(0, "ServiceHubImpl::Idle starved - %d ms\n", elapsed);
+        DAT_00C1D9E8->Printf(0, "ServiceHubImpl::Idle starved - %d ms\n", elapsed);
     lastIdleTick = now;
     FUN_00428900();
     Fesl::IdleListener **p = listeners;

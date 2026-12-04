@@ -69,7 +69,7 @@ class TheaterService : public TxnService, public HubService
     }
     void FUN_004238B0(); // 0x004238B0, fills the lobby command table
 
-    virtual int vf00();                             // 0x00428B40
+    virtual ::TransactorImpl *vf00();               // 0x00428B40
     virtual LegacyCommand *vf04(TxnPacket *fields); // 0x00428B60
     // 0x0042B840 (folded implicit scalar deleting destructor)
     virtual void FUN_00428C30(TxnPacket *buf, const char *prod, const char *vers, const char *plat, const char *locale,

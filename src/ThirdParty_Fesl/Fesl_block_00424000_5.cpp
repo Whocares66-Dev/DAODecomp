@@ -27,7 +27,7 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
                                : malloc(sizeof(Fesl::TransactionPayload));
         b = p ? new (p) Fesl::TransactionPayload : 0;
         req->block = b;
-        b->expectedSize = transactionTransport->vf24(reinterpret_cast<int>(msg));
+        b->expectedSize = transactionTransport->vf24(msg);
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
         b->data = DAT_00C1D9E0->vf07_Allocate(b->expectedSize + 4, 1);

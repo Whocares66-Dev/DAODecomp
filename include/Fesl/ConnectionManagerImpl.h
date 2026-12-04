@@ -36,7 +36,7 @@ class ConnectionManagerImpl : public ConnectionManager
     virtual void vf12();                        // 0x004324B0: the active handler's vf24
     virtual void vf13(int a, int b);            // 0x004324D0: the active handler's vf34
     virtual void vf14();                        // 0x004324F0: the active handler's vf10
-    virtual void vf15(int value);               // 0x00432510: the active handler's vf3C
+    virtual void vf15(const char *value);       // 0x00432510: the active handler's vf3C
     virtual void vf16(const char *countryCode); // 0x00432530: the active handler's vf28
     virtual void vf17(bool value);              // 0x00432550: forwards to the dispatcher's active handler (slot 11)
     virtual void vf18();                        // 0x00432570: the active handler's vf30
@@ -45,7 +45,7 @@ class ConnectionManagerImpl : public ConnectionManager
                       char encrypted);             // 0x00432590: vf38(nuid, password, 0, encrypted)
     virtual void vf21(const NameRequest *request); // 0x00432600: the active handler's vf44
     virtual void vf22(const char *value);          // 0x004325E0: forwards to the dispatcher's active handler (slot 16)
-    virtual void vf23(int value);                  // 0x00432620: the active handler's vf48
+    virtual void vf23(char *value);                // 0x00432620: the active handler's vf48
     virtual void vf24(int category, const char *message); // 0x00433E10: reports through the dispatcher
     virtual void vf25(int, int, int, int)                 // folded to 0x0041D430 (ret 0x10)
     {

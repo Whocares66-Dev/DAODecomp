@@ -22,9 +22,9 @@ __forceinline Fesl::TxnPacket::TxnPacket()
     ownsChunks = false;
 }
 
-__forceinline Fesl::TxnPacket::TxnPacket(unsigned char *buffer, int size)
+__forceinline Fesl::TxnPacket::TxnPacket(char *buffer, int size)
 {
-    data = reinterpret_cast<char *>(buffer);
+    data = buffer;
     capacity = size;
     length = 0;
     transactionId = 0;

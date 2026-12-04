@@ -24,7 +24,7 @@ void ServiceHubImpl::FUN_0041E3B0(int value, void *arg)
         theaterTransactor->stateNotifier->NotifyStateChange(2, 0);
         theaterFields.port = static_cast<short>(value);
         theaterFields.address = reinterpret_cast<int>(arg);
-        theaterConnection->Connect(reinterpret_cast<Fesl::FeslAriesAddress *>(&theaterFields), false);
+        theaterConnection->Connect(&theaterFields, false);
     }
     else
     {
@@ -103,16 +103,13 @@ __forceinline AchievementDefinitionEntry::~AchievementDefinitionEntry()
 // Sends a constructed request through the Fesl service when its state permits.
 // From src/ThirdParty_Fesl/0x004377D0_FUN_004377D0.cpp
 // FUNCTION: 0x004377D0
-void AchievementManagerImpl::PrimarySlot5C(int a, int b, int c)
+void AchievementManagerImpl::PrimarySlot5C(const AchievementService::Owner *owner, const char **names, unsigned count)
 {
     if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
     {
         TxnPacket packet;
-        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
-            ->EvalAchievements(&packet, reinterpret_cast<const AchievementService::Owner *>(a),
-                               reinterpret_cast<const char **>(b), c);
-        reinterpret_cast<Transactor *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
-            ->Send(&packet);
+        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->EvalAchievements(&packet, owner, names, count);
+        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00()->Send(&packet);
     }
 }
 

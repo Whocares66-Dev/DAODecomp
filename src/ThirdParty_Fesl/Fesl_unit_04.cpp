@@ -123,18 +123,14 @@ ServiceHubImpl *FUN_0041E250();
 // storage.
 // From src/ThirdParty_Fesl/0x00443D00_FUN_00443D00.cpp
 // FUNCTION: 0x00443D00
-void Fesl::UserManagerImpl::vf34(int pairsArg, int countArg, int keysArg, int valuesArg)
+void Fesl::UserManagerImpl::vf34(__int64 *pairs, unsigned count, int *keys, const int *values)
 {
-    Pair *pairs = reinterpret_cast<Pair *>(pairsArg);
-    unsigned count = static_cast<unsigned>(countArg);
-    int *keys = reinterpret_cast<int *>(keysArg);
-    const int *values = reinterpret_cast<const int *>(valuesArg);
     int fieldsStorage[sizeof(TxnPacket) / sizeof(int)];
     TxnPacket *fields = reinterpret_cast<TxnPacket *>(fieldsStorage);
     if (!keys)
     {
         unsigned size = (count + 8) * 32;
-        unsigned char *buffer = (unsigned char *)Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
+        char *buffer = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
         new (fields) TxnPacket(buffer, size);
         static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf28(fields, pairs, count, 0, 0, 0, 0);
         FUN_00443B80(fields, values);
@@ -143,9 +139,10 @@ void Fesl::UserManagerImpl::vf34(int pairsArg, int countArg, int keysArg, int va
     else
     {
         unsigned size = (count + 9) * 32;
-        unsigned char *buffer = (unsigned char *)Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
+        char *buffer = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
         new (fields) TxnPacket(buffer, size);
-        FeslU04Entry *entries = (FeslU04Entry *)Fesl::Allocator::GetInstance()->vf07_Allocate(count * 16, 2);
+        FeslU04Entry *entries =
+            static_cast<FeslU04Entry *>(Fesl::Allocator::GetInstance()->vf07_Allocate(count * 16, 2));
         unsigned i = 0;
         if (i < count)
         {

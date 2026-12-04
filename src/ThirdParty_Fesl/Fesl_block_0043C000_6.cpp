@@ -28,7 +28,7 @@ static __forceinline void CopyDefinition(Fesl::AchievementDefinitionEntry *outpu
 static __forceinline TransactorImpl *Transactions()
 {
     Fesl::AchievementService *service = static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1());
-    return service ? reinterpret_cast<TransactorImpl *>(service->vf00()) : 0;
+    return service ? service->vf00() : 0;
 }
 
 // From src/ThirdParty_Fesl/0x0043CBE0_FUN_0043CBE0.cpp

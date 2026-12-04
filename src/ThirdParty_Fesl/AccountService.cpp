@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/AccountService.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/FeslDate.h"
@@ -9,12 +9,12 @@
 #include <stdio.h>
 #include <new>
 
-static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
+static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, char *buffer)
 {
     const char *txn = fields->Find("TXN");
     if (txn)
     {
-        DirtySDK::TagFieldGetString(txn, reinterpret_cast<char *>(buffer), 32, "");
+        DirtySDK::TagFieldGetString(txn, buffer, 32, "");
         return true;
     }
     return false;
@@ -93,16 +93,15 @@ __forceinline Fesl::AccountService::AccountService(ServiceHubImpl *hub) : HubSer
 }
 
 // FUNCTION: 0x00428460
-int Fesl::AccountService::vf00()
+TransactorImpl *Fesl::AccountService::vf00()
 {
-    return reinterpret_cast<int>(GetHub()->feslTransactor);
+    return GetHub()->feslTransactor;
 }
 
 // FUNCTION: 0x0042A380
 void Fesl::AccountService::vf64(TxnPacket *fields)
 {
-    int storage[4];
-    char *name = reinterpret_cast<char *>(storage);
+    char name[16];
     name[0] = 0;
     vf18(fields, name);
 }
@@ -139,14 +138,14 @@ void Fesl::AccountService::vf28(TxnPacket *fields, __int64 *ids, unsigned nids, 
 // FUNCTION: 0x0042A3F0
 Fesl::LegacyCommand *Fesl::AccountService::vf04(TxnPacket *fields)
 {
-    int buffer[8];
+    char buffer[32];
     if (!ReadTxn(fields, buffer))
         return 0;
 
     LegacyCommand **entry = g_acctCommandTable;
     while (*entry)
     {
-        if (strcmp((*entry)->name, reinterpret_cast<const char *>(buffer)) == 0)
+        if (strcmp((*entry)->name, buffer) == 0)
             return *entry;
         ++entry;
     }
@@ -768,8 +767,7 @@ void Fesl::AccountService::FUN_0042B6D0(TxnPacket *fields, __int64 userId, bool 
                                         bool global, const char *status, const char *group, const char *catalog,
                                         const char *product, FeslDate *start, FeslDate *end)
 {
-    unsigned storage[8];
-    char *text = reinterpret_cast<char *>(storage);
+    char text[32];
     if (id && *id)
         fields->SetString("entitlementId", id);
     if (tag && *tag)

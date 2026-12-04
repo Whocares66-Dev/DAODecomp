@@ -42,17 +42,6 @@ static __forceinline bool IsOnline()
     return FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4);
 }
 
-typedef void (AchievementManagerListener::*AwardMethod)(void *, int);
-
-// The dispatcher stores the x86 virtual member thunk as a single function pointer.
-static __forceinline ListenerList::Callback2 AwardCallback(AwardMethod callback)
-{
-    typedef char SingleWordMethod[sizeof(AwardMethod) == sizeof(ListenerList::Callback2) ? 1 : -1];
-    ListenerList::Callback2 dispatch;
-    memcpy(&dispatch, &callback, sizeof(dispatch));
-    return dispatch;
-}
-
 // The award definition's attribute (looked up by group and name).
 // FUNCTION: 0x0043A050
 bool AchievementGrant::vf0C(char *attribute, char *out, unsigned size)
@@ -155,8 +144,7 @@ void AchievementGrant::FUN_0043E110(TxnPacket *input, int)
         AchievementManagerImpl *object = GetAchievementManager();
         result = object->TranslateError(0);
         AchievementManagerImpl *notify = GetAchievementManager();
-        notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardGranted),
-                                  reinterpret_cast<int>(this), result);
+        notify->callbacks.Notify2(&AchievementManagerListener::OnAwardGranted, static_cast<void *>(this), result);
     }
     else
     {
@@ -165,8 +153,7 @@ void AchievementGrant::FUN_0043E110(TxnPacket *input, int)
             AchievementManagerImpl *object = GetAchievementManager();
             result = object->TranslateError(-710);
             AchievementManagerImpl *notify = GetAchievementManager();
-            notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardGranted),
-                                      reinterpret_cast<int>(this), result);
+            notify->callbacks.Notify2(&AchievementManagerListener::OnAwardGranted, static_cast<void *>(this), result);
         }
         else
         {
@@ -174,8 +161,7 @@ void AchievementGrant::FUN_0043E110(TxnPacket *input, int)
             AchievementManagerImpl *object = GetAchievementManager();
             result = object->TranslateError(error);
             AchievementManagerImpl *notify = GetAchievementManager();
-            notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardGranted),
-                                      reinterpret_cast<int>(this), result);
+            notify->callbacks.Notify2(&AchievementManagerListener::OnAwardGranted, static_cast<void *>(this), result);
         }
     }
 }
@@ -212,8 +198,7 @@ void AchievementGrant::FUN_0043E340(TxnPacket *input, int)
         AchievementManagerImpl *object = GetAchievementManager();
         result = object->TranslateError(0);
         AchievementManagerImpl *notify = GetAchievementManager();
-        notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardRemoved),
-                                  reinterpret_cast<int>(this), result);
+        notify->callbacks.Notify2(&AchievementManagerListener::OnAwardRemoved, static_cast<void *>(this), result);
     }
     else
     {
@@ -222,8 +207,7 @@ void AchievementGrant::FUN_0043E340(TxnPacket *input, int)
             AchievementManagerImpl *object = GetAchievementManager();
             result = object->TranslateError(-711);
             AchievementManagerImpl *notify = GetAchievementManager();
-            notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardRemoved),
-                                      reinterpret_cast<int>(this), result);
+            notify->callbacks.Notify2(&AchievementManagerListener::OnAwardRemoved, static_cast<void *>(this), result);
         }
         else
         {
@@ -231,8 +215,7 @@ void AchievementGrant::FUN_0043E340(TxnPacket *input, int)
             AchievementManagerImpl *object = GetAchievementManager();
             result = object->TranslateError(error);
             AchievementManagerImpl *notify = GetAchievementManager();
-            notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardRemoved),
-                                      reinterpret_cast<int>(this), result);
+            notify->callbacks.Notify2(&AchievementManagerListener::OnAwardRemoved, static_cast<void *>(this), result);
         }
     }
 }
@@ -254,20 +237,20 @@ void AchievementGrant::vf30()
             int error = FUN_0043E0C0(&definition);
             if (error)
             {
-                TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(
-                    static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
+                TransactorImpl *transactor = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
                 transactor->QueueMemberError(GetAchievementManager()->TranslateError(error), this,
                                              &AchievementGrant::FUN_0043E110, 0);
                 return;
             }
         }
-        unsigned char buffer[0x100];
+        char buffer[0x100];
         TxnPacket request(buffer, 0x100);
         const char *names = name;
         AchievementManagerImpl *manager = GetAchievementManager();
         static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
             ->SetAchievements(&request, &owner, &names, 1, manager->GetClient());
-        reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
+        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
+            ->vf00()
             ->SendToMember(&request, this, &AchievementGrant::FUN_0043E110, 0, 10000);
     }
     else if (definition.binary)
@@ -277,8 +260,7 @@ void AchievementGrant::vf30()
         {
             int result = GetAchievementManager()->TranslateError(error);
             AchievementManagerImpl *notify = GetAchievementManager();
-            notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardGranted),
-                                      reinterpret_cast<int>(this), result);
+            notify->callbacks.Notify2(&AchievementManagerListener::OnAwardGranted, static_cast<void *>(this), result);
             return;
         }
     }
@@ -286,8 +268,7 @@ void AchievementGrant::vf30()
     {
         int result = GetAchievementManager()->TranslateError(-707);
         AchievementManagerImpl *notify = GetAchievementManager();
-        notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardGranted),
-                                  reinterpret_cast<int>(this), result);
+        notify->callbacks.Notify2(&AchievementManagerListener::OnAwardGranted, static_cast<void *>(this), result);
     }
 }
 
@@ -299,25 +280,24 @@ void AchievementGrant::vf34()
     {
         int result = GetAchievementManager()->TranslateError(-707);
         AchievementManagerImpl *notify = GetAchievementManager();
-        notify->callbacks.Notify2(AwardCallback(&AchievementManagerListener::OnAwardRemoved),
-                                  reinterpret_cast<int>(this), result);
+        notify->callbacks.Notify2(&AchievementManagerListener::OnAwardRemoved, static_cast<void *>(this), result);
         return;
     }
     if (!HasDate())
     {
-        TransactorImpl *transactor =
-            reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
+        TransactorImpl *transactor = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
         transactor->QueueMemberError(GetAchievementManager()->TranslateError(-717), this,
                                      &AchievementGrant::FUN_0043E340, 0);
         return;
     }
-    unsigned char buffer[0x100];
+    char buffer[0x100];
     TxnPacket request(buffer, 0x100);
     const char *names = name;
     AchievementManagerImpl *manager = GetAchievementManager();
     static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
         ->UnsetAchievements(&request, &owner, &names, 1, manager->GetClient());
-    reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
+    static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
+        ->vf00()
         ->SendToMember(&request, this, &AchievementGrant::FUN_0043E340, 0, 10000);
 }
 // The definition record's implicit destructor: vf30 calls its out-of-line copy on its early returns.

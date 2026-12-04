@@ -12,7 +12,7 @@ void NullLogger::vf10(int, int, int, int, int, int, int, int)
 }
 
 // FUNCTION: 0x0041CB20
-void NullLogger::vf18(int, int, int, int, int)
+void NullLogger::vf18(int, const char *, const char *, const char *, const char *)
 {
 }
 

@@ -10,10 +10,10 @@ namespace Fesl
 TagBufferReader *TagBufferReader::ReadUrl(TxnPacket *fields)
 {
     owner = fields;
-    unsigned char *out = value;
+    char *out = value;
     const char *field = fields->Find("url");
     if (field)
-        DirtySDK::TagFieldGetString(field, reinterpret_cast<char *>(out), sizeof(value), "");
+        DirtySDK::TagFieldGetString(field, out, sizeof(value), "");
     else
         out[0] = 0;
     return this;

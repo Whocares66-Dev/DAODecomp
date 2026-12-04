@@ -14,8 +14,8 @@ namespace Fesl
 // FUNCTION: 0x0041F7F0
 void RankingServiceRegistration::Shutdown()
 {
-    TxnService *&service = reinterpret_cast<TxnService *&>(DAT_00C1D9E4->services[16]);
-    delete service;
+    void *&service = DAT_00C1D9E4->services[16];
+    delete static_cast<TxnService *>(service);
     service = 0;
 }
 

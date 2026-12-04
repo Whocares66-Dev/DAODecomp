@@ -56,8 +56,7 @@ void TransactorImpl::SendWithCallback(Fesl::TxnPacket *request, const Fesl::Memb
     transactionTransport->vf04(request, transaction->id);
     request->SetUnk24(transaction->id);
     request->SetFlags(transactionTransport->vf18(request, 1, 0));
-    transaction->debugError = Fesl::FUN_00425C00()->vf24(
-        reinterpret_cast<int>(request), reinterpret_cast<int>(transactionTransport->vf14(DAT_00C1D9E4, request)));
+    transaction->debugError = Fesl::FUN_00425C00()->vf24(request, transactionTransport->vf14(DAT_00C1D9E4, request));
     if (!transaction->debugError ? FUN_0042FB90(request, "->N") : (++submittedTransactionCount, 0))
         (errors.*queue)(-111, callback, context);
 }

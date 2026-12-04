@@ -32,7 +32,7 @@ class RankingService : public TxnService, public HubService
     }
     void FUN_004231C0(); // 0x004231C0, fills the stats command table
 
-    virtual int vf00();                             // slot 0, 0x00428460 (folded)
+    virtual ::TransactorImpl *vf00();               // slot 0, 0x00428460 (folded)
     virtual LegacyCommand *vf04(TxnPacket *fields); // slot 1, 0x00428480
     // slot 2, 0x0042B840 (folded implicit scalar deleting destructor)
     // The requests, one slot per command of the table (TXN names). VC8 lays an overload set out in reverse

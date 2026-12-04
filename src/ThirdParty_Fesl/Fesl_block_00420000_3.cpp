@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "DirtySDK/TagField.h"
 #include "Fesl/AchievementRecordReader.h"
 #include "Fesl/ChangeRecord.h"
@@ -41,18 +41,8 @@ static __forceinline void DispatchStatus(Fesl::MemberCallback *cb, Fesl::TxnPack
 // FUNCTION: 0x004222B0
 bool Fesl::AchievementRecordReader::ReadNextChange(ChangeRecord *out)
 {
-    struct Buffer32
-    {
-        int data[8];
-    };
-    struct Buffer64
-    {
-        int data[16];
-    };
-    Buffer32 d;
-    Buffer64 k;
-    char *date = reinterpret_cast<char *>(&d);
-    char *key = reinterpret_cast<char *>(&k);
+    char date[32];
+    char key[64];
     sprintf(key, "changes.%d.name", index);
     if (!ReadTagString(owner, key, out->name, 32))
         return false;

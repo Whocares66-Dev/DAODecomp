@@ -148,15 +148,15 @@ void *UserManagerImpl::GetCurrentUser()
 }
 
 // FUNCTION: 0x004431B0
-void UserManagerImpl::vf38(int a, int b, int c)
+void UserManagerImpl::vf38(__int64 *pairs, unsigned count, const int *values)
 {
-    vf34(a, b, 0, c);
+    vf34(pairs, count, 0, values);
 }
 
 // FUNCTION: 0x004431D0
-void UserManagerImpl::vf40(int a, int b, int c)
+void UserManagerImpl::vf40(const char **a, unsigned count, const int *values)
 {
-    vf3C(a, b, 0, c);
+    vf3C(a, count, 0, values);
 }
 
 // FUNCTION: 0x004431F0

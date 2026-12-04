@@ -77,7 +77,6 @@ void ServiceHubImpl::ConnectFesl()
 
     const char *locale = DAT_00C1DA20->GetSessionSettings()->locale;
     method = &ServiceHubImpl::FUN_00423460;
-    hostResolver->LookupService(serverInfo->GetClientString(), reinterpret_cast<int>(locale),
-                                Environment(serverInfo->environment), port,
+    hostResolver->LookupService(serverInfo->GetClientString(), locale, Environment(serverInfo->environment), port,
                                 LookupCallback(this, &method, sizeof(method)));
 }

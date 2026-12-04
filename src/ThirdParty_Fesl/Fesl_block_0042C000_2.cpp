@@ -166,18 +166,6 @@ struct FeslPoolNode
     FeslPoolNode *left;
     FeslPoolNode *right;
 };
-struct Allocator
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void deallocate(void *, int);
-};
 class FeslNodePool
 {
   public:
@@ -241,10 +229,10 @@ void FeslNodePool::FUN_0042E5A0(FeslPoolNode *node)
         }
         else
         {
-            if (!reinterpret_cast<Allocator *>(DAT_00C1D9E0))
+            if (!DAT_00C1D9E0)
                 printf("no FESL allocator defined\n");
-            if (reinterpret_cast<Allocator *>(DAT_00C1D9E0))
-                reinterpret_cast<Allocator *>(DAT_00C1D9E0)->deallocate(node, 0);
+            if (DAT_00C1D9E0)
+                DAT_00C1D9E0->vf08_Free(node, 0);
             else
                 free(node);
         }

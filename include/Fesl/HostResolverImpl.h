@@ -27,7 +27,7 @@ class HostResolverImpl : public HostResolver, public IdleListener
     virtual ~HostResolverImpl();
     virtual int Lookup(const char *host, int port,
                        const Callbacks &callbacks); // 0x004281D0
-    virtual int LookupService(const char *name, int unused, const char *suffix, int port,
+    virtual int LookupService(const char *name, const char *unused, const char *suffix, int port,
                               const Callbacks &callbacks); // 0x00427F60
     virtual void vf0C(int first, int second, int port,
                       const Callbacks &callbacks); // 0x004280D0

@@ -27,11 +27,11 @@ void UserManagerImpl::FUN_004432C0(UserKey *value, UserInfo *entry)
                     found = static_cast<UserRecordEntry *>(node->GetValue());
                     node = node->next;
                 }
-                if (reinterpret_cast<void *>(entry) == found)
+                if (static_cast<void *>(entry) == found)
                 {
                     found->keys.Erase(*value);
-                    listeners.Notify3(ListenerSlot(&UserManagerListener::vf08), reinterpret_cast<int>(value),
-                                      reinterpret_cast<int>(&entry), 1);
+                    listeners.Notify3(&UserManagerListener::vf08, static_cast<void *>(value),
+                                      static_cast<void *>(&entry), 1);
                     if (found->keys.Count() == 0)
                         list->Append(found, true);
                     return;

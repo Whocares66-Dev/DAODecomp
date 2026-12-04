@@ -21,7 +21,7 @@ int TransactorImpl::FUN_00424F10(const Fesl::TxnPacket &other)
 }
 
 // FUNCTION: 0x00427480
-void __cdecl FUN_00427480(void *value, Fesl::SystemService *context)
+void __cdecl FUN_00427480(void *value, void *context)
 {
-    context->HandlePing(value);
+    static_cast<Fesl::SystemService *>(context)->HandlePing(value);
 }

@@ -73,7 +73,7 @@ int Fesl::AriesConnection::Send(const FeslAriesPacket *packet)
 }
 
 // FUNCTION: 0x00426B10
-int Fesl::AriesConnection::Connect(FeslAriesAddress *__restrict address, bool secure)
+int Fesl::AriesConnection::Connect(EndpointAddress *__restrict address, bool secure)
 {
     if (!aries)
         return -202;
@@ -83,8 +83,8 @@ int Fesl::AriesConnection::Connect(FeslAriesAddress *__restrict address, bool se
     unsigned now = clock.GetTickCount();
     DirtySDK::ProtoAriesRef *session = state->aries;
     state->connectTime = now;
-    unsigned short port = address->port;
-    int result = ConnectAries(port, address->ip, session);
+    unsigned short port = static_cast<unsigned short>(address->port);
+    int result = ConnectAries(port, static_cast<unsigned>(address->address), session);
     if (secure)
         DirtySDK::ProtoAriesSecure(aries, 1);
     return result;

@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
@@ -105,11 +105,11 @@ GroupPair *eastl::copy_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::do
 // FUNCTION: 0x00441FE0
 void Fesl::AchievementManagerImpl::FUN_00441FE0()
 {
-    int buffer[32];
-    TxnPacket fields(reinterpret_cast<unsigned char *>(buffer), 128);
+    char buffer[128];
+    TxnPacket fields(buffer, 128);
     static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->GetAchievementGroupDefinitions(&fields, 0, 0, 0);
     void (AchievementManagerImpl::*m)(TxnPacket *, int) = &AchievementManagerImpl::FUN_00441B90;
     AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    TransactorImpl *req = reinterpret_cast<TransactorImpl *>(service->vf00());
+    TransactorImpl *req = service->vf00();
     req->SendWithCallback(&fields, MemberCallback(this, m), 0, 10000);
 }

@@ -13,12 +13,12 @@ class TagBufferReader
     TagBufferReader *ReadUrl(TxnPacket *fields); // 0x00421E00
     const char *GetValue() const
     {
-        return reinterpret_cast<const char *>(value);
+        return value;
     }
 
   private:
     TxnPacket *owner;
-    unsigned char value[256];
+    char value[256];
 };
 
 } // namespace Fesl

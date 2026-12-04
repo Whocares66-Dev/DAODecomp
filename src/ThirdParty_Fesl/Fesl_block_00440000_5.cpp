@@ -53,7 +53,7 @@ void Fesl::UserManagerImpl::FUN_00443B80(TxnPacket *request, const int *values)
     int *out = static_cast<int *>(callbacks.SetAt(-1, 0));
     void (UserManagerImpl::*method)(TxnPacket *, int) = &UserManagerImpl::FUN_004438B0;
     AccountService *service = static_cast<AccountService *>(FUN_0041E250()->GetService0());
-    TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(service->vf00());
+    TransactorImpl *transactor = service->vf00();
     transactor->SendWithCallback(request, MemberCallback(this, method), 0, 10000);
     out[6] = request->GetUnk24();
     const int *p = values;

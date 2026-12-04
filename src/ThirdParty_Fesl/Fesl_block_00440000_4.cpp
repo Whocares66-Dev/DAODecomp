@@ -142,8 +142,7 @@ void Fesl::AchievementManagerImpl::vf10()
     {
         typedef void (AchievementManagerImpl::*CallbackMethod)(TxnPacket *, int);
         CallbackMethod m = &AchievementManagerImpl::FUN_0043DA00;
-        Transactor *request = reinterpret_cast<Transactor *>(
-            static_cast<AchievementService *>(reinterpret_cast<ServiceHubImpl *>(unk3C)->GetService1())->vf00());
+        Transactor *request = static_cast<AchievementService *>(unk3C->GetService1())->vf00();
         {
             MemberCallback cb(this, m);
             RegisterStatusHandler(request, &Transactor::RegisterHandler, &g_achiCmdAchievementStatusChange, cb);
@@ -162,7 +161,8 @@ void Fesl::AchievementManagerImpl::vf10()
             key.type = 1;
             AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
             service->SynchAchievements(&fields, &key, data, length);
-            reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
+            static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
+                ->vf00()
                 ->SendRequest(&fields, this, &AchievementManagerImpl::FUN_00442090, 0, 10000);
             Allocator::GetInstance()->vf08_Free(data, 2);
             return;

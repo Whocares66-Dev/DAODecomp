@@ -11,18 +11,18 @@ TelemetryToken::TelemetryToken(TxnPacket *fields)
 {
     memset(token, 0, sizeof(token));
     fields->GetBinaryField("telemetryToken", token, sizeof(token));
-    unsigned char *output = enabled;
+    char *output = enabled;
     memset(output, 0, sizeof(enabled));
     const char *value = fields->Find("enabled");
     if (value)
-        DirtySDK::TagFieldGetString(value, reinterpret_cast<char *>(output), sizeof(enabled), "");
+        DirtySDK::TagFieldGetString(value, output, sizeof(enabled), "");
     else
         *output = 0;
     output = disabled;
     memset(output, 0, sizeof(disabled));
     value = fields->Find("disabled");
     if (value)
-        DirtySDK::TagFieldGetString(value, reinterpret_cast<char *>(output), sizeof(disabled), "");
+        DirtySDK::TagFieldGetString(value, output, sizeof(disabled), "");
     else
         *output = 0;
 }

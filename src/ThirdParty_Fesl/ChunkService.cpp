@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/ChunkService.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/TxnPacket.h"
@@ -36,12 +36,12 @@ ChunkService::ChunkService(ServiceHubImpl *hub) throw() : HubService(hub)
     }
 }
 
-static __forceinline bool ReadTxn(TxnPacket *fields, int *buffer)
+static __forceinline bool ReadTxn(TxnPacket *fields, char *buffer)
 {
     const char *field = fields->Find("TXN");
     if (field)
     {
-        DirtySDK::TagFieldGetString(field, reinterpret_cast<char *>(buffer), 32, "");
+        DirtySDK::TagFieldGetString(field, buffer, 32, "");
         return true;
     }
     return false;
@@ -50,13 +50,13 @@ static __forceinline bool ReadTxn(TxnPacket *fields, int *buffer)
 // FUNCTION: 0x00426E50
 LegacyCommand *ChunkService::vf04(TxnPacket *fields)
 {
-    int buffer[8];
+    char buffer[32];
     if (!ReadTxn(fields, buffer))
         return 0;
     LegacyCommand **entry = g_chunkCommandTable;
     while (*entry)
     {
-        if (strcmp((*entry)->name, reinterpret_cast<char *>(buffer)) == 0)
+        if (strcmp((*entry)->name, buffer) == 0)
             return *entry;
         ++entry;
     }
@@ -81,9 +81,9 @@ void ChunkService::FUN_00426F30(TxnPacket *fields)
     fields->SetString("TXN", txn);
 }
 
-int ChunkService::vf00()
+::TransactorImpl *ChunkService::vf00()
 {
-    return reinterpret_cast<int>(GetHub()->feslTransactor);
+    return GetHub()->feslTransactor;
 }
 
 } // namespace Fesl

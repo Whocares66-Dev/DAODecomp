@@ -91,8 +91,7 @@ static __forceinline void NotifyTermsOfServiceError(ConnectionStateMachine *owne
 // Slot 19 takes the account (declared without arguments in ConnectionListener).
 static __forceinline void NotifyAccountNeedsParent(ConnectionStateMachine *owner, int account)
 {
-    ListenersOf(owner)->Notify1(reinterpret_cast<void (ConnectionListener::*)(int)>(&ConnectionListener::vf4C),
-                                account);
+    ListenersOf(owner)->Notify1(&ConnectionListener::vf4C, account);
 }
 static __forceinline void NotifyLoginFailed(ConnectionStateMachine *owner, int code, int count, void *errors)
 {
@@ -275,7 +274,7 @@ void Fesl::ConnectionState15::vf0C()
         }
         ok = state == 3 || state == 4;
         if (!ok)
-            item->vf20(reinterpret_cast<void *>(FUN_0041E850()->GetTickCount()));
+            item->vf20(FUN_0041E850()->GetTickCount());
         ++i;
     }
     if (!ok)

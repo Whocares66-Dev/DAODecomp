@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/TxnPacket.h"
 #include "Fesl/LegacyCommand.h"
 #include "Fesl/SystemService.h"
@@ -29,12 +29,12 @@ LegacyCommand *g_fsysCommandTable[] = {
 };
 } // namespace Fesl
 
-static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
+static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, char *buffer)
 {
     const char *txn = fields->Find("TXN");
     if (txn)
     {
-        DirtySDK::TagFieldGetString(txn, reinterpret_cast<char *>(buffer), 32, "");
+        DirtySDK::TagFieldGetString(txn, buffer, 32, "");
         return true;
     }
     return false;
@@ -43,13 +43,13 @@ static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 // FUNCTION: 0x00426FE0
 Fesl::LegacyCommand *Fesl::SystemService::vf04(Fesl::TxnPacket *fields)
 {
-    int buffer[8];
+    char buffer[32];
     if (!ReadTxn(fields, buffer))
         return 0;
     Fesl::LegacyCommand **entry = g_fsysCommandTable;
     while (*entry)
     {
-        if (strcmp((*entry)->name, reinterpret_cast<char *>(buffer)) == 0)
+        if (strcmp((*entry)->name, buffer) == 0)
             return *entry;
         ++entry;
     }
@@ -129,7 +129,7 @@ Fesl::SystemService *FUN_00427400(::ServiceHubImpl *owner)
 
 // FUNCTION: 0x00427390 Fesl::SystemService::`scalar deleting destructor'
 
-int Fesl::SystemService::vf00()
+TransactorImpl *Fesl::SystemService::vf00()
 {
-    return reinterpret_cast<int>(GetHub()->feslTransactor);
+    return GetHub()->feslTransactor;
 }

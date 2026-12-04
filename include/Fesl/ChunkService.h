@@ -14,7 +14,7 @@ class ChunkService : public TxnService, public HubService
 {
   public:
     explicit ChunkService(::ServiceHubImpl *hub) throw(); // 0x00426DE0
-    virtual int vf00();                                   // Folded service selector.
+    virtual ::TransactorImpl *vf00();                     // Folded service selector.
     virtual LegacyCommand *vf04(TxnPacket *fields);       // 0x00426E50
     virtual void FUN_00426F00(TxnPacket *fields);         // 0x00426F00
     virtual void FUN_00426F30(TxnPacket *fields);         // 0x00426F30

@@ -310,7 +310,7 @@ void TransactorImpl::FUN_004250D0()
             }
             if (p->callback.dispatch ? 1 : (int)p->callback.storage.words[0])
             {
-                unsigned char buffer[256];
+                char buffer[256];
                 Fesl::TxnPacket fields(buffer, 256);
                 DAT_00C1D9E8->Printf(0, "TID %i --- returning debug error override, err=%i\n", p->id, p->debugError);
                 transactionTransport->vf04(&fields, p->id);
@@ -422,7 +422,7 @@ void TransactorImpl::FUN_00429F00(Fesl::PendingTransaction *transaction, int sta
         if (transaction->callback.dispatch ? 1 : (int)transaction->callback.storage.words[0])
         {
             {
-                unsigned char buffer[0x100];
+                char buffer[0x100];
                 Fesl::TxnPacket fields(buffer, 0x100);
                 DAT_00C1D9E8->Printf(0, "TID %i --- timeout of Nonblock request\n", transaction->id);
                 transactionTransport->vf04(&fields, transaction->id);
@@ -557,8 +557,8 @@ void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallba
         request->SetUnk24(transaction->id);
         request->SetFlags(transactionTransport->vf18(request, 1, 0));
 
-        transaction->debugError = Fesl::FUN_00425C00()->vf24(
-            reinterpret_cast<int>(request), reinterpret_cast<int>(transactionTransport->vf14(DAT_00C1D9E4, request)));
+        transaction->debugError =
+            Fesl::FUN_00425C00()->vf24(request, transactionTransport->vf14(DAT_00C1D9E4, request));
         if (!transaction->debugError)
         {
             if (FUN_0042FB90(request, "->N"))
@@ -591,8 +591,7 @@ int TransactorImpl::SendResponse(Fesl::TxnPacket *request)
     Fesl::TxnPacket *saved = request;
     (Fesl::TxnPacket *volatile &)request = 0;
     Fesl::NullLogger *logger = Fesl::NullLogger::GetInstance();
-    if (!logger->vf24(reinterpret_cast<int>(saved),
-                      reinterpret_cast<int>(transactionTransport->vf14(DAT_00C1D9E4, saved))))
+    if (!logger->vf24(saved, transactionTransport->vf14(DAT_00C1D9E4, saved)))
         return FUN_0042FB90(saved, "->R");
     ++submittedTransactionCount;
     return (int)request;

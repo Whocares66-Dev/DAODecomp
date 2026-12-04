@@ -23,12 +23,6 @@ class FeslAriesConnectionListener
     virtual void OnPacket(struct FeslAriesPacket *packet) = 0;
 };
 
-struct FeslAriesAddress
-{
-    int family;
-    unsigned ip;
-    unsigned short port;
-};
 struct FeslAriesPacket
 {
     // The inline construction in 0x0042F420: the scalars, then the field list.
@@ -71,7 +65,7 @@ class AriesConnection : public AriesTransport
     virtual void SetListener(FeslAriesConnectionListener *); // 0x00837BF0
     virtual int Update(unsigned now);                        // 0x00426B80
     virtual int Send(const FeslAriesPacket *packet);         // 0x00426AE0
-    virtual int Connect(FeslAriesAddress *, bool secure);    // 0x00426B10
+    virtual int Connect(EndpointAddress *, bool secure);     // 0x00426B10
     virtual void Close();                                    // 0x00426A80
     virtual void SetTimeout(unsigned timeout);               // 0x00426AB0
     virtual void FUN_00426AD0();                             // 0x00426AD0

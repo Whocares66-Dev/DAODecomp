@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/ErrorContainerReader.h"
 #include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
@@ -20,15 +20,14 @@ static __forceinline bool ReadErrorField(TxnPacket *owner, const char *key, char
 
 static __forceinline int ReadErrorCode(TxnPacket *owner, const char *key)
 {
-    const char *value = reinterpret_cast<const char *>(owner->Find(key));
+    const char *value = owner->Find(key);
     return value ? DirtySDK::TagFieldGetNumber(value, -1) : -1;
 }
 
 // FUNCTION: 0x00421970
 bool ErrorContainerReader::ReadNext(char *name, int *error, int size)
 {
-    int storage[16];
-    char *key = reinterpret_cast<char *>(storage);
+    char key[64];
     sprintf(key, "errorContainer.%d.fieldName", index);
     if (ReadErrorField(owner, key, name, size))
     {

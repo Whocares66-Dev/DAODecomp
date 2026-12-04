@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/AchievementManagerListener.h"
 #include "Fesl/FeslUnknown_00437050.h"
@@ -73,8 +73,8 @@ void AchievementGroup::vf18(AchievementService::DateRange *range)
             (ListenerList::Callback2)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf1C), (int)this, error);
         return;
     }
-    int buffer[64];
-    TxnPacket request((unsigned char *)buffer, 256);
+    char buffer[256];
+    TxnPacket request(buffer, 256);
     const char *names = name;
     AchievementService::Owner owner;
     UserManagerImpl *users = static_cast<UserManagerImpl *>(DAT_00C1D9E4->GetManager5());
@@ -82,8 +82,7 @@ void AchievementGroup::vf18(AchievementService::DateRange *range)
     owner.type = 1;
     static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
         ->GetAchievementHistoriesByGroup(&request, &owner, &names, 1, range, 0);
-    TransactorImpl *dispatcher =
-        reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
+    TransactorImpl *dispatcher = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
     dispatcher->SendWithCallback(&request, GroupCallback(this, &AchievementGroup::FUN_00439160), 0, 10000);
 }
 

@@ -16,12 +16,12 @@ bool Fesl::TransactionTransport::vf20(const TxnPacket *)
     return false;
 }
 
-int Fesl::TransactionTransport::vf24(int)
+int Fesl::TransactionTransport::vf24(TxnPacket *)
 {
     return 0;
 }
 
-bool Fesl::TransactionTransport::vf28(int)
+bool Fesl::TransactionTransport::vf28(const TxnPacket *)
 {
     return false;
 }

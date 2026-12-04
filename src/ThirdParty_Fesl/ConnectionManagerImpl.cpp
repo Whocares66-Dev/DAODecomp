@@ -257,7 +257,7 @@ void ConnectionManagerImpl::vf14()
 }
 
 // FUNCTION: 0x00432510
-void ConnectionManagerImpl::vf15(int value)
+void ConnectionManagerImpl::vf15(const char *value)
 {
     ConnectionStateMachine *owner = dispatcher;
     if (owner != 0)
@@ -328,7 +328,7 @@ void ConnectionManagerImpl::vf21(const NameRequest *request)
 }
 
 // FUNCTION: 0x00432620
-void ConnectionManagerImpl::vf23(int value)
+void ConnectionManagerImpl::vf23(char *value)
 {
     ConnectionStateMachine *owner = dispatcher;
     if (owner != 0)

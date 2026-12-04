@@ -90,7 +90,7 @@ class GameSummaryService : public TxnService, public HubService
     }
     void FUN_00422F20(); // 0x00422F20, fills the game summary command table
 
-    virtual int vf00();                             // slot 0, 0x00428460 (folded)
+    virtual ::TransactorImpl *vf00();               // slot 0, 0x00428460 (folded)
     virtual LegacyCommand *vf04(TxnPacket *fields); // slot 1, 0x004278D0
     // slot 2, 0x0042B840 (folded implicit scalar deleting destructor)
     // The requests, one slot per command of the table (TXN names).

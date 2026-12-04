@@ -107,9 +107,10 @@ int Fesl::AchievementManagerImpl::TranslateError(int code)
 
 // From src/ThirdParty_Fesl/0x00437910_FUN_00437910.cpp
 // FUNCTION: 0x00437910
-void Fesl::AchievementManagerImpl::PrimarySlot64(int a, int b, int c)
+void Fesl::AchievementManagerImpl::PrimarySlot64(const AchievementService::Owner *owner, const char **names,
+                                                 unsigned count)
 {
-    PrimarySlot60(a, b, c);
+    PrimarySlot60(owner, names, count);
 }
 
 // From src/ThirdParty_Fesl/0x00437C20_FUN_00437C20.cpp
@@ -181,7 +182,7 @@ void Fesl::AchievementManagerImpl::vf1C()
 {
 }
 
-void Fesl::AchievementManagerImpl::vf20(void *)
+void Fesl::AchievementManagerImpl::vf20(unsigned)
 {
 }
 

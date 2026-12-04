@@ -10,7 +10,7 @@ namespace Fesl
 {
 class AchievementManagerImpl;
 }
-Fesl::AchievementManagerImpl *FUN_004405D0(int hub);
+Fesl::AchievementManagerImpl *FUN_004405D0(ServiceHubImpl *hub);
 
 namespace Fesl
 {
@@ -18,13 +18,11 @@ namespace Fesl
 // FUNCTION: 0x0041F830
 void AchievementManagerRegistration::Shutdown()
 {
-    ManagerBase *&manager = reinterpret_cast<ManagerBase *&>(DAT_00C1D9E4->managers[0]);
-    if (manager)
-        delete manager;
+    void *&manager = DAT_00C1D9E4->managers[0];
+    delete static_cast<ManagerBase *>(manager);
     manager = 0;
-    TxnService *&service = reinterpret_cast<TxnService *&>(DAT_00C1D9E4->services[1]);
-    if (service)
-        delete service;
+    void *&service = DAT_00C1D9E4->services[1];
+    delete static_cast<TxnService *>(service);
     service = 0;
 }
 
@@ -68,7 +66,7 @@ void AchievementManagerRegistration::Initialize()
     hub->services[1] = service;
 
     hub = DAT_00C1D9E4;
-    AchievementManagerImpl *manager = FUN_004405D0(reinterpret_cast<int>(DAT_00C1D9E4));
+    AchievementManagerImpl *manager = FUN_004405D0(DAT_00C1D9E4);
     hub->managers[0] = manager;
 }
 

@@ -47,7 +47,8 @@ void Fesl::AchievementManagerImpl::PrimarySlot48(const void *owners, unsigned co
             static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
                 ->GetOwnerAchievementsByGroup(&request, static_cast<const AchievementService::Owner *>(owners), count,
                                               names, nameCount, 0);
-            reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
+            static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
+                ->vf00()
                 ->SendRequest(&request, this, &AchievementManagerImpl::FUN_0043AF50, 0, 10000);
             return;
         }

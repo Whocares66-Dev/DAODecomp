@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/Debug.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/RankingService.h"
@@ -57,7 +57,7 @@ __forceinline bool TxnPacket::Chunk::RemoveFromChain(TxnPacket *owner, const cha
     Chunk *node = this;
     do
     {
-        char *field = reinterpret_cast<char *>(owner->first + 1);
+        char *field = owner->first->Data();
         if (DirtySDK::TagFieldFind(field, key))
         {
             DirtySDK::TagFieldDelete(field, key);
@@ -159,7 +159,7 @@ void TxnPacket::FUN_0041FA20(size_t size)
         node->used = 0;
         last->next = node;
         last = node;
-        data = reinterpret_cast<char *>(node + 1);
+        data = node->Data();
         memset(node + 1, 0, size);
         capacity += size;
         ++chunkCount;
@@ -180,7 +180,7 @@ void TxnPacket::FUN_0041FA90(unsigned size)
     first->next = 0;
     first->size = capacity;
     first->used = 0;
-    data = reinterpret_cast<char *>(first + 1);
+    data = first->Data();
     chunkCount = 1;
     ownsChunks = true;
     if (data)
@@ -204,7 +204,7 @@ void TxnPacket::FUN_0041FB30()
                     Allocator::GetInstance()->vf08_Free(next, 3);
                 last = node;
                 node->next = 0;
-                data = reinterpret_cast<char *>(last + 1);
+                data = last->Data();
                 --chunkCount;
                 return;
             }
@@ -255,7 +255,7 @@ const char *TxnPacket::Find(const char *key)
         do
         {
             Chunk *next = node->next;
-            result = DirtySDK::TagFieldFind(reinterpret_cast<const char *>(node + 1), key);
+            result = DirtySDK::TagFieldFind(node->Data(), key);
             if (result)
                 return result;
             node = next;
@@ -346,7 +346,7 @@ void TxnPacket::Clear()
         first->used = 0;
         last = first;
         chunkCount = 1;
-        data = reinterpret_cast<char *>(first + 1);
+        data = first->Data();
     }
     if (data)
         *data = 0;
@@ -625,9 +625,9 @@ TxnPacket::TxnPacket()
 }
 
 // FUNCTION: 0x00424460
-TxnPacket::TxnPacket(unsigned char *buffer, int size)
+TxnPacket::TxnPacket(char *buffer, int size)
 {
-    data = reinterpret_cast<char *>(buffer);
+    data = buffer;
     capacity = size;
     length = 0;
     transactionId = 0;
@@ -662,7 +662,7 @@ char *TxnPacket::FormatDebugString(char *output, unsigned size)
             do
             {
                 Chunk *next = chunk->next;
-                FUN_00420510(chunk->used, reinterpret_cast<const char *>(chunk + 1), output);
+                FUN_00420510(chunk->used, chunk->Data(), output);
                 chunk = next;
             } while (chunk != 0);
             return output;
@@ -718,12 +718,12 @@ void TxnPacket::SetNumber(const char *key, int value)
 __int64 TxnPacket::GetNumber64(const char *key, __int64 fallback)
 {
     __int64 result = fallback;
-    int storage[16];
+    char storage[64];
     const char *value = Find(key);
     if (value)
     {
-        DirtySDK::TagFieldGetString(value, reinterpret_cast<char *>(storage), 64, "");
-        sscanf(reinterpret_cast<const char *>(storage), "%I64d", &result);
+        DirtySDK::TagFieldGetString(value, storage, 64, "");
+        sscanf(storage, "%I64d", &result);
     }
     return result;
 }
@@ -860,22 +860,12 @@ void TxnPacket::SetBinaryField(const char *key, const unsigned char *value, unsi
 
 } // namespace Fesl
 
-#pragma pack(push, 1)
-struct MaskTextBuffer
-{
-    char first;
-    int words[7];
-    short tail;
-    char last;
-};
-#pragma pack(pop)
-
 // Formats a mask as a comma-separated list of bit indices.
 // FUNCTION: 0x004277E0
 void FUN_004277E0(Fesl::TxnPacket *object, const char *name, unsigned mask)
 {
-    MaskTextBuffer buffer = {0};
-    char *p = reinterpret_cast<char *>(&buffer);
+    char buffer[32] = {0};
+    char *p = buffer;
     bool first = true;
     for (int i = 0; i < 7; ++i)
     {
@@ -913,7 +903,7 @@ void FUN_004277E0(Fesl::TxnPacket *object, const char *name, unsigned mask)
             if (first)
             {
                 first = false;
-                written = sprintf(reinterpret_cast<char *>(&buffer), "%d", i);
+                written = sprintf(buffer, "%d", i);
             }
             else
             {
@@ -922,7 +912,7 @@ void FUN_004277E0(Fesl::TxnPacket *object, const char *name, unsigned mask)
             p += written;
         }
     }
-    object->SetString(name, reinterpret_cast<char *>(&buffer));
+    object->SetString(name, buffer);
 }
 
 char DAT_00bf1482 = 10;

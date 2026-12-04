@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/TheaterService.h"
 #include "Fesl/TxnPacket.h"
 #include "ServiceHubImpl.h"
@@ -16,9 +16,9 @@ extern Fesl::LegacyCommand *PTR_PTR_00bf13b0[];
 extern const char *PTR_DAT_00bf13ac;
 
 // FUNCTION: 0x00428B40
-int Fesl::TheaterService::vf00()
+TransactorImpl *Fesl::TheaterService::vf00()
 {
-    return reinterpret_cast<int>(GetHub()->theaterTransactor);
+    return GetHub()->theaterTransactor;
 }
 
 // FUNCTION: 0x00428B60
@@ -260,8 +260,7 @@ void Fesl::TheaterService::FUN_004292A0(TxnPacket *fields, int lid, int gid, int
     fields->SetNumber("PID", pid);
     for (int i = 0; i < count; ++i)
     {
-        int storage[16];
-        char *name = reinterpret_cast<char *>(storage);
+        char name[64];
         name[0] = 0;
         memset(name + 1, 0, 63);
         sprintf(name, "P-%s", pairs[i].name);
@@ -488,7 +487,7 @@ void Fesl::TheaterService::FUN_0042D600(TxnPacket *object, const char *user, int
 // FUNCTION: 0x0042D670
 void Fesl::TheaterService::FUN_0042D670(TxnPacket *msg, __int64 uid, int type)
 {
-    int buf[8];
+    char buf[32];
     msg->Clear();
     msg->SetMessageType(0x47444154);
     msg->SetUnk28(3);
@@ -764,7 +763,7 @@ void Fesl::TheaterService::FUN_0042E000(TxnPacket *object, int lid, int gid, int
 // FUNCTION: 0x0042E070
 void Fesl::TheaterService::FUN_0042E070(TxnPacket *object, int lid, int gid, int intPort, int port, int)
 {
-    int buf[16];
+    char buf[64];
     object->Clear();
     object->SetMessageType(0x48545253);
     object->SetUnk28(3);
@@ -774,10 +773,10 @@ void Fesl::TheaterService::FUN_0042E070(TxnPacket *object, int lid, int gid, int
     unsigned addr = DirtySDK::NetConnStatus(0x61646472, 0, 0, 0);
     if (addr != 0)
     {
-        sprintf(reinterpret_cast<char *>(buf), "%hu.%hu.%hu.%hu", addr >> 24, static_cast<unsigned char>(addr >> 16),
+        sprintf(buf, "%hu.%hu.%hu.%hu", addr >> 24, static_cast<unsigned char>(addr >> 16),
                 static_cast<unsigned char>(addr >> 8), static_cast<unsigned char>(addr));
         object->SetNumber("INT-PORT", intPort);
-        object->SetString("INT-IP", reinterpret_cast<char *>(buf));
+        object->SetString("INT-IP", buf);
     }
 }
 

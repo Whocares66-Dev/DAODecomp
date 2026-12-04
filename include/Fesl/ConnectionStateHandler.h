@@ -55,7 +55,7 @@ class ConnectionStateHandler : public StateHandler
     virtual void vf38(const char *nuid, const char *password, const char *info, char encrypted)
     {
     }
-    virtual void vf3C(int)
+    virtual void vf3C(const char *)
     {
     }
     virtual void vf40(const char *)
@@ -64,7 +64,7 @@ class ConnectionStateHandler : public StateHandler
     virtual void vf44(const NameRequest *)
     {
     }
-    virtual void vf48(int)
+    virtual void vf48(char *)
     {
     }
     virtual void vf4C()

@@ -93,7 +93,7 @@ void TransactorImpl::FUN_00430430(TxnPacket *request, TxnPacket *response, unsig
     entry->state = 1;
     request->SetFlags(transactionTransport->vf18(request, 1, 0));
     NullLogger *log = FUN_00425C00();
-    entry->debugError = log->vf24((int)request, (int)transactionTransport->vf14(DAT_00C1D9E4, request));
+    entry->debugError = log->vf24(request, transactionTransport->vf14(DAT_00C1D9E4, request));
     if (!entry->debugError)
     {
         if (FUN_0042FB90(request, "->B"))

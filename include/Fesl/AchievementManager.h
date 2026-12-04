@@ -37,8 +37,8 @@ class AchievementManager : public ManagerBase
     virtual void PrimarySlot50() = 0;
     virtual void PrimarySlot54(const AchievementService::Owner *owner, const char **names, unsigned count) = 0;
     virtual void PrimarySlot58(const void *owner, const char **names, unsigned count) = 0;
-    virtual void PrimarySlot5C(int a, int b, int c) = 0;
-    virtual void PrimarySlot60(int a, int b, int c) = 0;
-    virtual void PrimarySlot64(int a, int b, int c) = 0;
+    virtual void PrimarySlot5C(const AchievementService::Owner *owner, const char **names, unsigned count) = 0;
+    virtual void PrimarySlot60(const AchievementService::Owner *owner, const char **names, unsigned count) = 0;
+    virtual void PrimarySlot64(const AchievementService::Owner *owner, const char **names, unsigned count) = 0;
 };
 } // namespace Fesl

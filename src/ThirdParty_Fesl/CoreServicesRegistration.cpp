@@ -74,21 +74,17 @@ __forceinline Fesl::TxnPacket::~TxnPacket()
 void Fesl::CoreServicesRegistration::Shutdown()
 {
     DAT_00C1D9E4->ShutdownTransport();
-    UserManagerImpl *&manager = reinterpret_cast<UserManagerImpl *&>(DAT_00C1D9E4->managers[5]);
-    if (manager)
-        delete manager;
+    void *&manager = DAT_00C1D9E4->managers[5];
+    delete static_cast<UserManagerImpl *>(manager);
     manager = 0;
-    TxnService *&account = reinterpret_cast<TxnService *&>(DAT_00C1D9E4->services[0]);
-    if (account)
-        delete account;
+    void *&account = DAT_00C1D9E4->services[0];
+    delete static_cast<TxnService *>(account);
     account = 0;
-    TxnService *&chunk = reinterpret_cast<TxnService *&>(DAT_00C1D9E4->services[4]);
-    if (chunk)
-        delete chunk;
+    void *&chunk = DAT_00C1D9E4->services[4];
+    delete static_cast<TxnService *>(chunk);
     chunk = 0;
-    TxnService *&system = reinterpret_cast<TxnService *&>(DAT_00C1D9E4->services[6]);
-    if (system)
-        delete system;
+    void *&system = DAT_00C1D9E4->services[6];
+    delete static_cast<TxnService *>(system);
     system = 0;
 }
 

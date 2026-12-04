@@ -14,8 +14,8 @@ namespace Fesl
 // FUNCTION: 0x0041F7B0
 void GameSummaryServiceRegistration::Shutdown()
 {
-    TxnService *&service = reinterpret_cast<TxnService *&>(DAT_00C1D9E4->services[10]);
-    delete service;
+    void *&service = DAT_00C1D9E4->services[10];
+    delete static_cast<TxnService *>(service);
     service = 0;
 }
 

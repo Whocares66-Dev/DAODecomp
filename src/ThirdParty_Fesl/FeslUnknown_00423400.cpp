@@ -58,7 +58,7 @@ StatsReader *StatsReader::Attach(TxnPacket *fields)
 {
     owner = fields;
     index = 0;
-    const char *value = reinterpret_cast<const char *>(fields->Find("stats.[]"));
+    const char *value = fields->Find("stats.[]");
     count = value ? DirtySDK::TagFieldGetNumber(value, 0) : 0;
     return this;
 }

@@ -131,7 +131,7 @@ Fesl::NextChunkReader::NextChunkReader(TxnPacket *fields)
 {
     owner = fields;
     index = 0;
-    const char *tag = reinterpret_cast<const char *>(fields->Find("nextChunkFlag"));
+    const char *tag = fields->Find("nextChunkFlag");
     int value = tag ? DirtySDK::TagFieldGetNumber(tag, 0) : 0;
     nextChunk = value != 0;
 }

@@ -19,7 +19,7 @@ class AccountService : public TxnService, public HubService
   public:
     explicit AccountService(::ServiceHubImpl *hub);
     void FUN_004216B0();                            // 0x004216B0
-    virtual int vf00();                             // slot 0, 0x00428460
+    virtual ::TransactorImpl *vf00();               // slot 0, 0x00428460
     virtual LegacyCommand *vf04(TxnPacket *fields); // slot 1, 0x0042A3F0
     // slot 2, 0x0042B840 (implicit scalar deleting destructor)
     virtual void vf0C(TxnPacket *txn, const char *password, const char *newPassword,

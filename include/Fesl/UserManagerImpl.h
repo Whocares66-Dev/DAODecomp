@@ -41,12 +41,13 @@ class UserManagerImpl : public UserManager
     virtual void *GetCurrentUser();                              // slot 10, 0x004431A0
     virtual char *FUN_004431F0();                                // slot 11, 0x004431F0
     virtual __int64 vf30();                                      // slot 12, 0x00443200
-    virtual void vf34(int a, int b, int c, int d);               // slot 13, 0x00443D00
-    virtual void vf38(int a, int b, int c);                      // slot 14, 0x004431B0
-    virtual void vf3C(int a, int b, int c, int d);               // slot 15, 0x00443E60
-    virtual void vf40(int a, int b, int c);                      // slot 16, 0x004431D0
-    virtual void vf44(int a, int b, int c);                      // slot 17, 0x00443C70
-    virtual void vf48(int a, int b, int c);                      // slot 18, 0x0048D0A0
+    virtual void vf34(__int64 *pairs, unsigned count, int *keys,
+                      const int *values);                                         // slot 13, 0x00443D00
+    virtual void vf38(__int64 *pairs, unsigned count, const int *values);         // slot 14, 0x004431B0
+    virtual void vf3C(const char **a, unsigned count, int *b, const int *values); // slot 15, 0x00443E60
+    virtual void vf40(const char **a, unsigned count, const int *values);         // slot 16, 0x004431D0
+    virtual void vf44(__int64 *a, unsigned count, const int *values);             // slot 17, 0x00443C70
+    virtual void vf48(int a, int b, int c);                                       // slot 18, 0x0048D0A0
     virtual void FUN_00443350(const unsigned char **packets,
                               unsigned count); // slot 19, 0x00443350
     virtual void FUN_004435B0(UserKey *key,

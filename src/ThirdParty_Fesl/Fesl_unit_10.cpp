@@ -22,7 +22,7 @@ namespace Fesl
 static __forceinline TransactionCanceller *Transactions()
 {
     AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    return service ? reinterpret_cast<TransactionCanceller *>(service->vf00()) : 0;
+    return service ? service->vf00() : 0;
 }
 } // namespace Fesl
 

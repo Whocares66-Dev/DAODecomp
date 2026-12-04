@@ -21,8 +21,8 @@ class TransactionTransport
     virtual unsigned vf18(const TxnPacket *packet, char isRequest, char isFragmented) = 0;
     virtual bool vf1C(const TxnPacket *packet) = 0; // 0x00430D70: true routes an inbound reply as unsolicited
     virtual bool vf20(const TxnPacket *packet);     // 0x0091FC50 (folded); 0x00430D70: true = unsolicited push
-    virtual int vf24(int value);                    // 0x009BD510 (folded)
-    virtual bool vf28(int value);                   // 0x0091FC50 (folded)
+    virtual int vf24(TxnPacket *packet);            // 0x009BD510 (folded)
+    virtual bool vf28(const TxnPacket *packet);     // 0x0091FC50 (folded)
 };
 
 } // namespace Fesl

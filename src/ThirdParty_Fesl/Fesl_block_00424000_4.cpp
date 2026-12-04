@@ -32,16 +32,16 @@ void Fesl::SystemService::HandleMemCheck(TxnPacket *response)
     if (response->GetStatusValue() == 0)
     {
         MemCheckRequest check(response);
-        unsigned char buffer[256];
+        char buffer[256];
         TxnPacket fields(buffer, 256);
         fields.Clear();
         fields.SetMessageType(0x66737973);
         fields.SetString("TXN", "MemCheck");
         fields.SetString("result", check.text);
         fields.SetUnk28((unk11 != 0) + 3);
-        reinterpret_cast<TransactorImpl *>(vf00())->SendResponse(&fields);
+        vf00()->SendResponse(&fields);
         if (unk10 && !unk11)
-            NotifyConnected(reinterpret_cast<TransactorImpl *>(vf00()));
+            NotifyConnected(vf00());
         unk11 = 1;
     }
 }

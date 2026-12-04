@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "DirtySDK/TagField.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/DomainPartition.h"
@@ -32,43 +32,35 @@ void Fesl::DomainPartition::Format(char *out)
     }
 }
 
-#pragma pack(push, 1)
-struct ComponentBuffer
-{
-    char first;
-    int words[8];
-};
-#pragma pack(pop)
-
 // FUNCTION: 0x00422CF0
 void FUN_00422CF0(Fesl::DomainPartition *out, Fesl::TxnPacket *fields)
 {
-    ComponentBuffer a = {0}, b = {0}, c = {0};
+    char a[33] = {0}, b[33] = {0}, c[33] = {0};
     const char *p = fields->Find("domainPartition.domain");
     if (p)
-        DirtySDK::TagFieldGetString(p, reinterpret_cast<char *>(&a), 33, "");
+        DirtySDK::TagFieldGetString(p, a, 33, "");
     else
-        a.first = 0;
+        a[0] = 0;
     p = fields->Find("domainPartition.subDomain");
     if (p)
-        DirtySDK::TagFieldGetString(p, reinterpret_cast<char *>(&b), 33, "");
+        DirtySDK::TagFieldGetString(p, b, 33, "");
     else
-        b.first = 0;
+        b[0] = 0;
     p = fields->Find("domainPartition.Key");
     if (p)
-        DirtySDK::TagFieldGetString(p, reinterpret_cast<char *>(&c), 33, "");
+        DirtySDK::TagFieldGetString(p, c, 33, "");
     else
-        c.first = 0;
-    strncpy(out->components[0], &a.first, 33);
-    strncpy(out->components[1], &b.first, 33);
-    strncpy(out->components[2], &c.first, 33);
+        c[0] = 0;
+    strncpy(out->components[0], a, 33);
+    strncpy(out->components[1], b, 33);
+    strncpy(out->components[2], c, 33);
 }
 
 // FUNCTION: 0x00422E30
 void Fesl::DomainPartition::Parse(const char *path) throw()
 {
     char *self = components[0];
-    int buffer[25];
+    char buffer[100];
     if (!path)
         return;
     if (*path != '/')
@@ -81,8 +73,8 @@ void Fesl::DomainPartition::Parse(const char *path) throw()
         }
         return;
     }
-    strncpy(reinterpret_cast<char *>(buffer), path, 100);
-    char *a = strtok(reinterpret_cast<char *>(buffer), "/");
+    strncpy(buffer, path, 100);
+    char *a = strtok(buffer, "/");
     if (!a)
         a = "";
     char *b = strtok(0, "/");

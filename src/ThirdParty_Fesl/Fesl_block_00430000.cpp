@@ -110,7 +110,7 @@ int TransactorImpl::Send(TxnPacket *request)
     request->SetFlags(transactionTransport->vf18(request, 1, 0));
     volatile int result = 0;
     NullLogger *log = NullLogger::GetInstance();
-    transaction->debugError = log->vf24((int)request, (int)transactionTransport->vf14(DAT_00C1D9E4, request));
+    transaction->debugError = log->vf24(request, transactionTransport->vf14(DAT_00C1D9E4, request));
     if (!transaction->debugError)
         return FUN_0042FB90(request, "->O");
     ++submittedTransactionCount;

@@ -8,9 +8,8 @@ namespace Fesl
 // FUNCTION: 0x0041F890
 void TelemetryManagerRegistration::Shutdown()
 {
-    ManagerBase *&manager = reinterpret_cast<ManagerBase *&>(DAT_00C1D9E4->managers[7]);
-    if (manager)
-        delete manager;
+    void *&manager = DAT_00C1D9E4->managers[7];
+    delete static_cast<ManagerBase *>(manager);
     manager = 0;
 }
 

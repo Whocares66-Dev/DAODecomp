@@ -14,6 +14,8 @@
 #include "Fesl/FeslUnknown_00440040.h"
 #include "Fesl/FeslUnknown_00438300.h"
 
+class ServiceHubImpl;
+
 namespace Fesl
 {
 class TxnPacket;
@@ -24,7 +26,7 @@ class AchievementGrantList;
 class AchievementManagerImpl : public AchievementManager, public IdleListener, public ConnectionLifecycleListener
 {
   public:
-    explicit AchievementManagerImpl(int value);                // 0x00440070
+    explicit AchievementManagerImpl(::ServiceHubImpl *hub);    // 0x00440070
     virtual ~AchievementManagerImpl();                         // 0x00440450 (scalar deleting 0x00440880)
     virtual void AddListener(AchievementManagerListener *);    // 0x00440400
     virtual void RemoveListener(AchievementManagerListener *); // 0x00440240
@@ -52,10 +54,13 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     virtual void PrimarySlot54(const AchievementService::Owner *owner, const char **names,
                                unsigned count);                                        // 0x0043E900
     virtual void PrimarySlot58(const void *owner, const char **names, unsigned count); // 0x0043D650
-    virtual void PrimarySlot5C(int a, int b, int c);                                   // 0x004377D0
-    virtual void PrimarySlot60(int a, int b, int c);                                   // 0x00437870
-    virtual void PrimarySlot64(int a, int b, int c);                                   // 0x00437910
-    virtual AchievementSource *GetClient()                                             // folded to 0x00818630
+    virtual void PrimarySlot5C(const AchievementService::Owner *owner, const char **names,
+                               unsigned count); // 0x004377D0
+    virtual void PrimarySlot60(const AchievementService::Owner *owner, const char **names,
+                               unsigned count); // 0x00437870
+    virtual void PrimarySlot64(const AchievementService::Owner *owner, const char **names,
+                               unsigned count); // 0x00437910
+    virtual AchievementSource *GetClient()      // folded to 0x00818630
     {
         return &client;
     }
@@ -67,7 +72,7 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     virtual void vf14();              // 0x005BDCF0
     virtual void vf18();              // 0x004411A0
     virtual void vf1C();              // 0x005BDCF0
-    virtual void vf20(void *context); // 0x00455850
+    virtual void vf20(unsigned tick); // 0x00455850
     virtual int vf24();               // 0x00875210
     virtual int vf28();               // 0x004137B0
     virtual int vf2C();               // 0x00424040
@@ -105,7 +110,7 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     char pad0C[4];
     AchievementSource client;
     int lastStatus;
-    int unk3C;
+    ::ServiceHubImpl *unk3C;
     int unk40;
     int unk44; // +0x44, PrimarySlot20 (0x00437630) returns unk44 * 0x60 + 0x80
     int state;

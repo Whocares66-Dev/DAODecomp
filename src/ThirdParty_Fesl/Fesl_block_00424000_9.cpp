@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "DirtySDK/TagField.h"
 #include "Fesl/FeslUnknown_004221B0.h"
 #include "Fesl/NextChunkReader.h"
@@ -23,16 +23,8 @@ static __forceinline bool ReadString(Fesl::TxnPacket *owner, const char *key, ch
 // FUNCTION: 0x00426520
 bool Fesl::NextChunkReader::ReadNextHistory(AchievementHistoryPacket *h)
 {
-    struct Buffer
-    {
-        int data[8];
-    } valueBuf;
-    struct Key
-    {
-        int data[16];
-    } keyBuf;
-    char *value = reinterpret_cast<char *>(&valueBuf);
-    char *key = reinterpret_cast<char *>(&keyBuf);
+    char value[32];
+    char key[64];
     const char *field;
     sprintf(key, "histories.%d.name", index);
     if (!ReadString(owner, key, h->text10))
@@ -73,7 +65,7 @@ bool Fesl::NextChunkReader::ReadNextHistory(AchievementHistoryPacket *h)
 // From src/ThirdParty_Fesl/0x00427490_FUN_00427490.cpp
 // Forwards the first argument to FUN_00427130 on the second argument.
 // FUNCTION: 0x00427490
-void __cdecl FUN_00427490(void *value, Fesl::SystemService *object)
+void __cdecl FUN_00427490(void *value, void *object)
 {
-    object->HandleGoodbye(value);
+    static_cast<Fesl::SystemService *>(object)->HandleGoodbye(value);
 }

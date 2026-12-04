@@ -47,7 +47,7 @@ int FUN_0041E160(unsigned value)
 // FUNCTION: 0x00420A30
 int __stdcall FUN_00420A30(Fesl::TxnPacket *fields)
 {
-    const char *value = reinterpret_cast<const char *>(fields->Find(DAT_00BF1490));
+    const char *value = fields->Find(DAT_00BF1490);
     if (value)
         return DirtySDK::TagFieldGetNumber(value, 0);
     return 0;
@@ -71,7 +71,7 @@ int __stdcall FUN_00420A80(int, unsigned char enabled, int)
 // FUNCTION: 0x00420A90
 int __stdcall FUN_00420A90(Fesl::TxnPacket *fields)
 {
-    const char *value = reinterpret_cast<const char *>(fields->Find(DAT_00BF1494));
+    const char *value = fields->Find(DAT_00BF1494);
     if (value)
         return DirtySDK::TagFieldGetNumber(value, 0);
     return 0;
@@ -279,19 +279,19 @@ unsigned __stdcall FUN_00425240(const Fesl::TxnPacket *fields)
 // FUNCTION: 0x00425250
 int __stdcall FUN_00425250(Fesl::TxnPacket *fields)
 {
-    const char *value = reinterpret_cast<const char *>(fields->Find(Fesl::g_errorCodeKey));
+    const char *value = fields->Find(Fesl::g_errorCodeKey);
     if (value)
         return DirtySDK::TagFieldGetNumber(value, 0);
     return 0;
 }
 
 // FUNCTION: 0x00425280
-bool __stdcall FUN_00425280(Fesl::TxnPacket *fields, unsigned char *out, int size)
+bool __stdcall FUN_00425280(Fesl::TxnPacket *fields, char *out, int size)
 {
     const char *value = fields->Find(PTR_s_localizedMessage_00bf1488);
     if (value)
     {
-        DirtySDK::TagFieldGetString(value, reinterpret_cast<char *>(out), size, "");
+        DirtySDK::TagFieldGetString(value, out, size, "");
         return true;
     }
     *out = 0;

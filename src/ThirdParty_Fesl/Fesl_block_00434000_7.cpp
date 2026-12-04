@@ -35,22 +35,22 @@ template <> eastl::string &eastl::string::assign(const char *, const char *);
 // From src/ThirdParty_Fesl/0x00435480_FUN_00435480.cpp
 // Builds and schedules a request, or reports a missing argument.
 // FUNCTION: 0x00435480
-void ConnectionState8::vf3C(int value)
+void ConnectionState8::vf3C(const char *value)
 {
     if (value)
     {
         TxnPacket request;
         if (data.textA4[0])
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
-                ->vf90(&request, 0, 0, data.textA4, reinterpret_cast<const char *>(value), 0);
+                ->vf90(&request, 0, 0, data.textA4, value, 0);
         else
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
-                ->vf90(&request, data.text04, data.text84, 0, reinterpret_cast<const char *>(value), 0);
+                ->vf90(&request, data.text04, data.text84, 0, value, 0);
         void (ConnectionState8::*method)(TxnPacket *, int) = &ConnectionState8::FUN_00434480;
         int zero = 0;
         AccountService *account =
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-        reinterpret_cast<TransactorImpl *>(account->vf00())->SendRequest(&request, this, method, zero, 10000);
+        account->vf00()->SendRequest(&request, this, method, zero, 10000);
     }
     else
     {

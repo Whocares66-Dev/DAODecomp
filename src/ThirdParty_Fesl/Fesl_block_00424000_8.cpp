@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "DirtySDK/TagField.h"
 #include "Fesl/AchievementRecord.h"
 #include "Fesl/AchievementRecordReader.h"
@@ -10,19 +10,8 @@
 // FUNCTION: 0x004263A0
 bool Fesl::AchievementRecordReader::ReadNextAchievement(AchievementRecord *out)
 {
-    struct Buffer64
-    {
-        int data[16];
-    };
-    struct Buffer32
-    {
-        int data[8];
-    };
-    Buffer64 keybuf, valuebuf;
-    Buffer32 datebuf;
-    char *key = reinterpret_cast<char *>(&keybuf);
-    char *value = reinterpret_cast<char *>(&valuebuf);
-    char *date = reinterpret_cast<char *>(&datebuf);
+    char key[64], value[64];
+    char date[32];
     sprintf(key, "achievements.%d.ownerId", index);
     unsigned __int64 id = -1;
     const char *field = owner->Find(key);

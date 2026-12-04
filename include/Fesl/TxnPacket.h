@@ -17,8 +17,8 @@ class ConnectionState10;
 class TxnPacket
 {
   public:
-    TxnPacket();                                // 0x00424420
-    TxnPacket(unsigned char *buffer, int size); // 0x00424460
+    TxnPacket();                       // 0x00424420
+    TxnPacket(char *buffer, int size); // 0x00424460
     __forceinline explicit TxnPacket(const TxnPacket &rhs) : value(rhs.value)
     {
         packetMode = rhs.packetMode;
@@ -148,6 +148,10 @@ class TxnPacket
         unsigned size;
         unsigned used;
         Chunk *next;
+        __forceinline char *Data()
+        {
+            return reinterpret_cast<char *>(this + 1);
+        }
         bool RemoveFromChain(TxnPacket *owner, const char *key);
     };
 

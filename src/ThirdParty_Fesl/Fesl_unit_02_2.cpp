@@ -36,7 +36,7 @@ void ConnectionState11::FUN_00436020(const AccountInfo *account, char flag)
         int zero = 0;
         AccountService *accountService =
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0]);
-        reinterpret_cast<TransactorImpl *>(accountService->vf00())->SendRequest(&request, this, method, zero, 20000);
+        accountService->vf00()->SendRequest(&request, this, method, zero, 20000);
         pendingRequestId = request.GetUnk24();
     }
 }

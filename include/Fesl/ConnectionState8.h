@@ -18,9 +18,9 @@ class ConnectionState8 : public ConnectionStateHandler
     virtual void OnDeactivate(unsigned nextKey) // folded one-argument no-op
     {
     }
-    virtual void vf3C(int value); // 0x00435480
-    virtual void vf4C();          // 0x00433470
-    virtual void vf50();          // 0x00431E30: enters state 7
+    virtual void vf3C(const char *value); // 0x00435480
+    virtual void vf4C();                  // 0x00433470
+    virtual void vf50();                  // 0x00431E30: enters state 7
 
     void FUN_00434480(TxnPacket *response, int unused); // 0x00434480
 

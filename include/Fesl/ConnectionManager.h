@@ -28,7 +28,7 @@ class ConnectionManager
     virtual void vf12() = 0;
     virtual void vf13(int a, int b) = 0;
     virtual void vf14() = 0;
-    virtual void vf15(int value) = 0;
+    virtual void vf15(const char *value) = 0;
     virtual void vf16(const char *countryCode) = 0;
     virtual void vf17(bool value) = 0;
     virtual void vf18() = 0;
@@ -36,7 +36,7 @@ class ConnectionManager
     virtual void vf20(const char *nuid, const char *password, char encrypted) = 0;
     virtual void vf21(const NameRequest *request) = 0;
     virtual void vf22(const char *value) = 0;
-    virtual void vf23(int value) = 0;
+    virtual void vf23(char *value) = 0;
     virtual void vf24(int category, const char *message) = 0;
     virtual void vf25(int a, int b, int c, int d) = 0;
     virtual char *vf26() = 0;

@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/Debug.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/DebugImpl.h"
@@ -87,11 +87,11 @@ void __cdecl Fesl::DebugImpl::Printf(unsigned size, const char *format, ...)
 // FUNCTION: 0x0041DF00
 int Fesl::DebugImpl::vf20(int error, const char *source, const char *file, long line)
 {
-    int storage[96];
+    char storage[384];
     if (error && outputCallback)
     {
-        sprintf(reinterpret_cast<char *>(storage), "error %d from '%.128s' at %.128s:%ld\n", error, source, file, line);
-        Write(reinterpret_cast<char *>(storage));
+        sprintf(storage, "error %d from '%.128s' at %.128s:%ld\n", error, source, file, line);
+        Write(storage);
     }
     return 0;
 }

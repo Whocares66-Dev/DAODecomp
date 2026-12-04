@@ -7,6 +7,7 @@
 #include "Fesl/Transactor.h"
 #include "Fesl/TxnPacket.h"
 #include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
 #include <EASTL/fixed_map.h>
 #include <EASTL/list.h>
 #include <string.h>
@@ -40,17 +41,15 @@ void Fesl::AchievementGrant::vf2C()
 
 // From src/ThirdParty_Fesl/0x00439350_FUN_00439350.cpp
 // FUNCTION: 0x00439350
-void Fesl::AchievementAward::vf2C(int arg)
+void Fesl::AchievementAward::vf2C(AchievementService::DateRange *range)
 {
     history.values.clear();
-    int buffer[64];
-    TxnPacket fields((unsigned char *)buffer, 256);
+    char buffer[256];
+    TxnPacket fields(buffer, 256);
     const char *p = name;
     static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
-        ->GetAchievementHistoriesByGroup(&fields, &owner, &p, 1, reinterpret_cast<AchievementService::DateRange *>(arg),
-                                         0);
-    Transactor *service =
-        reinterpret_cast<Transactor *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
+        ->GetAchievementHistoriesByGroup(&fields, &owner, &p, 1, range, 0);
+    Transactor *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
     void (FeslObjectImpl::*method)(TxnPacket *, int) = &FeslObjectImpl::FUN_00438C30;
     service->SendWithCallback(&fields, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0, 10000);
 }

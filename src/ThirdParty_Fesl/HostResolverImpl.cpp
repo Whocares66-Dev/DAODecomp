@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/Debug.h"
 
 #include "Fesl/HostResolverImpl.h"
@@ -36,11 +36,10 @@ HostResolverImpl::HostResolverImpl(ServiceHubImpl *owner)
 }
 
 // FUNCTION: 0x00427F60
-int HostResolverImpl::LookupService(const char *name, int unused, const char *suffix, int port,
+int HostResolverImpl::LookupService(const char *name, const char *unused, const char *suffix, int port,
                                     const Callbacks &callbacks)
 {
-    int storage[33];
-    char *host = reinterpret_cast<char *>(storage);
+    char host[132];
     host[0] = 0;
     if (strlen(name) + strlen(suffix) + 13 < 130)
     {

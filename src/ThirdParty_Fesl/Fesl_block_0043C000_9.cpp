@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/AchievementService.h"
 #include "Fesl/FeslDateTime.h"
@@ -80,8 +80,7 @@ void Fesl::AchievementAward::vf24()
     {
         if (index >= static_cast<int>(c->entries.size()) - 1)
         {
-            TransactorImpl *p = reinterpret_cast<TransactorImpl *>(
-                static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
+            TransactorImpl *p = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
             AchievementManagerImpl *l = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
             p->QueueMemberError(l->TranslateError(-0x2c8), this, &AchievementAward::FUN_0043E500, 0);
             return;
@@ -89,23 +88,22 @@ void Fesl::AchievementAward::vf24()
         AchievementDefinitionEntry *entry = c->GetEntryByIndex(index + 1);
         if (entry)
         {
-            int buffer[64];
-            TxnPacket fields(reinterpret_cast<unsigned char *>(buffer), 256);
+            char buffer[256];
+            TxnPacket fields(buffer, 256);
             const char *value = entry->key;
             AchievementManagerImpl *lookup = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
             AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
             typedef void(__thiscall * Submit)(AchievementService *, TxnPacket *, const AchievementService::Owner *,
                                               const char **, unsigned, const AchievementService::Source *);
             Submit *submit = reinterpret_cast<Submit *>(*reinterpret_cast<void **>(service)) + 10;
-            (*submit)(service, &fields, &owner, &value, 1,
-                      reinterpret_cast<const AchievementService::Source *>(lookup->GetClient()));
-            reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
+            (*submit)(service, &fields, &owner, &value, 1, lookup->GetClient());
+            static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
+                ->vf00()
                 ->SendToMember(&fields, this, &AchievementAward::FUN_0043E500, 0, 10000);
             return;
         }
     }
-    TransactorImpl *p =
-        reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
+    TransactorImpl *p = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
     AchievementManagerImpl *l = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
     int status = l->TranslateError(-0x2ca);
     void (AchievementAward::*method)(TxnPacket *, int) = &AchievementAward::FUN_0043E500;

@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/PersonaListReader.h"
 #include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
@@ -10,7 +10,7 @@ namespace Fesl
 PersonaListReader *PersonaListReader::Init(TxnPacket *fields)
 {
     owner = fields;
-    const char *value = reinterpret_cast<const char *>(fields->Find("personas.[]"));
+    const char *value = fields->Find("personas.[]");
     count = value ? DirtySDK::TagFieldGetNumber(value, 0) : 0;
     index = 0;
     return this;
@@ -19,8 +19,7 @@ PersonaListReader *PersonaListReader::Init(TxnPacket *fields)
 // FUNCTION: 0x00421B20
 bool PersonaListReader::ReadNext(char *out, int size)
 {
-    int storage[16];
-    char *key = reinterpret_cast<char *>(storage);
+    char key[64];
     sprintf(key, "personas.%d", index);
     const char *value = owner->Find(key);
     if (value != 0)

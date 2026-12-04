@@ -31,7 +31,7 @@ class SystemService : public TxnService, public HubService, public ConnectionSta
         return DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(size, 0) : malloc(size);
     }
 
-    virtual int vf00();                             // slot 0, 0x00428460 (folded): the hub's transactor
+    virtual ::TransactorImpl *vf00();               // slot 0, 0x00428460 (folded): the hub's transactor
     virtual LegacyCommand *vf04(TxnPacket *fields); // slot 1, 0x00426FE0
     virtual ~SystemService()                        // slot 2: scalar deleting 0x00427390
     {

@@ -52,7 +52,8 @@ struct KeyTree
 ServiceHubImpl *FUN_0041E250();
 struct UserNamePair
 {
-    int a, b;
+    int a;
+    const char *b;
 };
 
 // From src/ThirdParty_Fesl/0x00440450_FUN_00440450.cpp
@@ -137,19 +138,15 @@ void Fesl::UserManagerImpl::FUN_004435B0(UserKey *value, void *setArg)
 // From src/ThirdParty_Fesl/0x00443E60_FUN_00443E60.cpp
 // Builds a request from one or two arrays and submits it.
 // FUNCTION: 0x00443E60
-void Fesl::UserManagerImpl::vf3C(int aArg, int countArg, int bArg, int valuesArg)
+void Fesl::UserManagerImpl::vf3C(const char **a, unsigned count, int *b, const int *values)
 {
-    const char **a = reinterpret_cast<const char **>(aArg);
-    unsigned count = static_cast<unsigned>(countArg);
-    int *b = reinterpret_cast<int *>(bArg);
-    const int *values = reinterpret_cast<const int *>(valuesArg);
     int fieldsStorage[sizeof(TxnPacket) / sizeof(int)];
     TxnPacket *fields = reinterpret_cast<TxnPacket *>(fieldsStorage);
-    unsigned char *mem;
+    char *mem;
     if (!b)
     {
         unsigned size = count * 0x50 + 0x100;
-        mem = (unsigned char *)Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
+        mem = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
         new (fields) TxnPacket(mem, size);
         static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf28(fields, 0, 0, a, count, 0, 0);
         FUN_00443B80(fields, values);
@@ -157,13 +154,13 @@ void Fesl::UserManagerImpl::vf3C(int aArg, int countArg, int bArg, int valuesArg
     else
     {
         unsigned size = count * 0x70 + 0x100;
-        mem = (unsigned char *)Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
+        mem = static_cast<char *>(Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2));
         new (fields) TxnPacket(mem, size);
-        UserNamePair *pairs = (UserNamePair *)Fesl::Allocator::GetInstance()->vf07_Allocate(count * 8, 2);
+        UserNamePair *pairs = static_cast<UserNamePair *>(Fesl::Allocator::GetInstance()->vf07_Allocate(count * 8, 2));
         for (unsigned i = 0; i < count; i++)
         {
             pairs[i].a = b[i];
-            pairs[i].b = reinterpret_cast<int>(a[i]);
+            pairs[i].b = a[i];
         }
         static_cast<AccountService *>(FUN_0041E250()->GetService0())
             ->vf24(fields, 0, 0, reinterpret_cast<const char **>(pairs), count);
