@@ -366,7 +366,7 @@ def assignment(repo, job, budget):
     plan = read(state/'plan.json')
     workspace = folder.relative_to(repo).as_posix()
     command = subprocess.list2cmdline(['python', 'tools/source_check.py', job])
-    instructions = (repo/'docs'/('CONSOLIDATE.md' if plan['header'] else 'ADOPT.md')).read_text(encoding='utf-8')
+    instructions = (repo/'dev'/('CONSOLIDATE.md' if plan['header'] else 'ADOPT.md')).read_text(encoding='utf-8')
     prompt = (instructions + '\nAssigned job ' + job + '. Budget ' + str(budget) + ' checks. Read ' +
               workspace+'/packet.md. Run from the repository root: '+command+
               '\nEdit only '+', '.join(workspace+'/'+p for p in writable(plan))+'.')

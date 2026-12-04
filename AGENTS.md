@@ -8,7 +8,7 @@ Run every command from the repository root `C:\project\DAODecomp`.
 
 Not every agent launched in this repository is decompiling a single function. Read the guide for your task:
 
-- **Decompiling a function:** read **`docs/DECOMP_AGENT.md`** (full loop, compiler forensics, Bag of Tricks, when to stop) and **`docs/compiler_tips.md`** (VC8 SP1 codegen reference).
+- **Decompiling a function:** read **`dev/DECOMP_AGENT.md`** (full loop, compiler forensics, Bag of Tricks, when to stop) and **`docs/compiler_tips.md`** (VC8 SP1 codegen reference).
 - **Consolidating TUs, fixing headers, or fixing whole-program link issues:** follow the verification & link rules below (work in isolated git worktrees when parallelized).
 - **Naming / `DAOAddressLibrary` reconciliation:** verify every claim against `DAOrigins.exe` disassembly before proposing changes; never edit `C:\project\DAOAddressLibrary` without explicit authorization.
 
@@ -50,7 +50,7 @@ Not every agent launched in this repository is decompiling a single function. Re
 |---|---|
 | `include/` | Canonical shared class headers (one definition per class) |
 | `src/<Subsystem>/<Class>.cpp` | Consolidated byte-matched translation units (~2,920 units, ~24,430+ matched functions) |
-| `docs/DECOMP_AGENT.md` | Authoritative function-decompilation guide, compiler forensics, and Bag of Tricks |
+| `dev/DECOMP_AGENT.md` | Authoritative function-decompilation guide, compiler forensics, and Bag of Tricks |
 | `docs/compiler_tips.md` | Proven VC8 SP1 codegen patterns and idioms |
 | `tools/packet.py <0xADDR>` | Generate `scratch/<0xADDR>/packet.md` (disassembly, Ghidra decompile, callees, data, class skeleton) |
 | `tools/daocheck.py` / `tools/job_daocheck.py` | Compile and byte-compare every `// FUNCTION:` against `DAOrigins.exe` (for `job_daocheck.py`, put `--full` *after* the path!) |
@@ -63,4 +63,4 @@ Not every agent launched in this repository is decompiling a single function. Re
 | `tools/link/name_splits.py --check` / `--update` / `--tsv FILE` | Gate the measuring link's name splits, unproven references and type mismatches against `dev/name-splits-baseline.json`; lower the baseline; list the splits |
 | `C:\project\DAOAddressLibrary\data\addresses.csv` | Single source of truth for names, IDs, and addresses (read-only; `tools/addrlib.py kept` checks ID stability) |
 | `docs/linking.md`, `docs/layout.md`, `docs/data.md`, `docs/image.md`, `docs/translation-units.md` | Linking, declaration-count ties, exe layout, data sections, PE image, restoring original translation units |
-| `dev/` | Registers the tools read (NONMATCHING, HACK, flaky, proposed names, proofs) and `DAOAddressLibrary` proposals (never put scratch records in `docs/`) |
+| `dev/` | Registers the tools read (NONMATCHING, HACK, flaky, proposed names, proofs), agent/cloud runbooks, and `DAOAddressLibrary` proposals (never put scratch records in `docs/`) |

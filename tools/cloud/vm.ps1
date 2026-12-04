@@ -1,4 +1,4 @@
-# One Windows worker VM in GCP for DAODecomp (see docs/cloud.md). Nothing here runs by itself.
+# One Windows worker VM in GCP for DAODecomp (see dev/cloud.md). Nothing here runs by itself.
 #   pwsh tools/cloud/vm.ps1 status|create|start|stop|delete|password|upload
 # create: the VM (first boot runs tools/cloud/provision.ps1 from metadata). upload: the private bucket's inputs
 # (C:\toolchains, third_party\, the exe) -- copies leave this machine, so only on the user's word.

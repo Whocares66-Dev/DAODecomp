@@ -82,7 +82,7 @@ def seed(repo):
     (repo/'.gitignore').write_text('build/\n.env\nscratch/\n__pycache__/\n')
     shutil.copytree(TOOLS,repo/'tools',ignore=shutil.ignore_patterns('__pycache__'))
     for name in ('CONSOLIDATE.md','ADOPT.md'):
-        write_source(repo,'docs/'+name,(TOOLS.parent/'docs'/name).read_bytes())
+        write_source(repo,'dev/'+name,(TOOLS.parent/'dev'/name).read_bytes())
     (repo/'tools/apiworker.py').write_text(RUNNER)
     hierarchy = read(ROOT/'build/out/hierarchy.json')
     subset = {}
@@ -175,7 +175,7 @@ class SourceTests(unittest.TestCase):
             state, folder = source_jobs.paths(repo,job)
             source, header = 'src/Animation/ControllerEntryVector.cpp','include/Animation/ControllerEntryVector.h'
             write(state/'plan.json',dict(source=source,header=header,cls=job[6:]))
-            write_source(repo,'docs/CONSOLIDATE.md',(TOOLS.parent/'docs/CONSOLIDATE.md').read_bytes())
+            write_source(repo,'dev/CONSOLIDATE.md',(TOOLS.parent/'dev/CONSOLIDATE.md').read_bytes())
             write_source(repo,folder/'packet.md',b'fixture packet')
             with patch.object(apiworker,'REPO',repo):
                 task = apiworker.Task(job,'fixture',1)
