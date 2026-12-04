@@ -13,34 +13,12 @@ static __forceinline void InitOption(SmartData::SmartObject &obj, SmartData::Att
     obj.AddNamedMember(name, &attr);
 }
 
-__forceinline IniFile::~IniFile()
+inline IniFile::~IniFile()
 {
     Clear();
 }
 
 extern CClientOptions *g_ClientOptions;
-
-// FUNCTION: 0x005E5C20
-DebugOptions::DebugOptions(const DebugOptions &other)
-    : SmartData::SmartObject(other), enableDebugHelpers(other.enableDebugHelpers),
-      showConversationResponsesImmediately(other.showConversationResponsesImmediately), skipCharGen(other.skipCharGen),
-      suppressWarningPopups(other.suppressWarningPopups), enableController(other.enableController),
-      delayCameraLookTime(other.delayCameraLookTime), delayCameraLookOffset(other.delayCameraLookOffset),
-      disableItemGrouping(other.disableItemGrouping), screenEdgePanningPixels(other.screenEdgePanningPixels),
-      charCreatorCharGen(other.charCreatorCharGen), showLocStringIDs(other.showLocStringIDs),
-      disableGUICaching(other.disableGUICaching), disableCutscenes(other.disableCutscenes), stfu(other.stfu),
-      disableSoundOcclusion(other.disableSoundOcclusion), disableMovies(other.disableMovies),
-      enableOcclusionCulling(other.enableOcclusionCulling), enableCharacterLightRig(other.enableCharacterLightRig),
-      enableAnimation(other.enableAnimation), enableFullPixelShaders(other.enableFullPixelShaders),
-      enableTrees(other.enableTrees), enableAdaptiveLod(other.enableAdaptiveLod),
-      defaultSubmissionQueue(other.defaultSubmissionQueue), forceTextureMemoryLimit(other.forceTextureMemoryLimit),
-      enableDefaultPoolTextures(other.enableDefaultPoolTextures), showRawFormattingTags(other.showRawFormattingTags),
-      useTestServer(other.useTestServer), enableQuickSaveLoadWhileDebugging(other.enableQuickSaveLoadWhileDebugging),
-      suppressPartyActionDisplay(other.suppressPartyActionDisplay), useOptimizedPhysics(other.useOptimizedPhysics),
-      enablePlasmaLogging(other.enablePlasmaLogging), forceTrainingTutorials(other.forceTrainingTutorials),
-      sliderRanges(other.sliderRanges), obj2A0(other.obj2A0)
-{
-}
 
 // FUNCTION: 0x006F8A80
 DebugOptions::DebugOptions() : sliderRanges(Range(0.0f, 0.0f))
@@ -92,6 +70,10 @@ DebugOptions::~DebugOptions()
 {
 }
 
+__declspec(noinline) void DebugOptions::SaveToDragonAgeIni()
+{
+}
+
 // FUNCTION: 0x006F9F60
 void DebugOptions::LoadFromDragonAgeIni()
 {
@@ -125,7 +107,3 @@ float *DebugOptions::GetSliderRange(void *name)
 }
 
 ECBase::ECString DebugOptions::s_iniSectionName("DebugOptions");
-
-__declspec(noinline) void DebugOptions::SaveToDragonAgeIni()
-{
-}

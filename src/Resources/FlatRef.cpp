@@ -117,16 +117,6 @@ void Gff4::FlatRef::SetFloat4Field(void *field, const float *src)
     }
 }
 
-// From src/Resources/0x00A2A3F0_Gff4_FlatRef_Set.cpp
-// FUNCTION: 0x00A2A3F0
-void *Gff4::FlatRef::Set(FlatFile *file, unsigned int index, unsigned int offset)
-{
-    this->file = file;
-    this->index = index;
-    this->dataOffsetPtr = reinterpret_cast<unsigned char *>(offset);
-    return this;
-}
-
 // From src/Resources/0x00A2A5F0_Gff4_FlatRef_GetFieldRef.cpp
 // FUNCTION: 0x00A2A5F0
 void *Gff4::FlatRef::GetFieldRef(void *out, void *field)

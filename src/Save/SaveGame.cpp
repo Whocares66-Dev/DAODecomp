@@ -276,6 +276,112 @@ static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreaturePro
     return *static_cast<CreatureProperty **>(properties.At(index));
 }
 
+#include "TintBlock.h"
+#include "Gff4/TypeWord.h"
+#include "LocString.h"
+#include "Quaternion.h"
+#include <xmmintrin.h>
+
+static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
+{
+    return field->offset;
+}
+
+static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
+{
+    return field->offset;
+}
+
+static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
+{
+    Gff4::File *file = ref->block->file;
+    return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
+}
+
+static __forceinline unsigned int AddOffset(unsigned int a, unsigned int b)
+{
+    return a + b;
+}
+
+static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
+                                                   unsigned int &alignment)
+{
+    Gff4::File *file = block->file;
+    alignment = padding = size = 0;
+    return file;
+}
+
+static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
+                                           unsigned int type)
+{
+    result->blockOffset = offset;
+    result->block = block;
+    result->offset = type;
+}
+
+#include "CBWCBlowFish/Block.h"
+#include "Data/StructAccessor.h"
+#include "Map.h"
+#include "ECMemory/Pools.h"
+#include "dao_vc8_intrin.h"
+#include <stdlib.h>
+#include <wchar.h>
+
+void Gff4::FileHeader::SetFileTypeAndVersion(int type, int version)
+{
+    fileType = static_cast<unsigned int>(type);
+    fileVersion = static_cast<unsigned int>(version);
+}
+
+// GFF4 primitive field type codes (low 16 bits of a type word).
+
+namespace
+{
+enum FieldTypeCode
+{
+    kFieldTypeString = 14
+};
+
+} // namespace
+
+namespace Data
+{
+float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset);
+
+}
+
+namespace Gff4
+{
+ECBase::ECString __cdecl ReadChildString(void *block, unsigned int offset);
+
+void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
+
+void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
+
+unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
+
+} // namespace Gff4
+
+template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
+
+#include <windows.h>
+#include "AcquireItemMessage.h"
+#include "CCPlaceable.h"
+#include "MessageRegistry.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+
+__forceinline Messages::Private::MessageHandler::MessageHandler()
+{
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<CCPlaceable, AcquireItemMessage, &CCPlaceable::HandleMessage>
+    AcquireItemHandler;
+
+template <> inline AcquireItemHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(static_cast<bool (CCPlaceable::*)(const AcquireItemMessage &)>(&CCPlaceable::HandleMessage));
+}
+
 // FUNCTION: 0x00642BA0
 SaveGame::SaveGame() : unk0(0), unk4(0), fileBuffer(0), fileSize(0), saveFile(0), metaFile(0)
 {
@@ -315,6 +421,64 @@ ECBase::ECString __cdecl SaveGame::SlotPrefix(int kind)
     default:
         return ECBase::ECString(L"");
     }
+}
+
+// From src/Resources/0x00642D10_Gff4_BlockRef_ResolveStruct.cpp
+// FUNCTION: 0x00642D10
+Gff4::Handle *Gff4::BlockRef::ResolveStruct(Gff4::Handle *out)
+{
+    unsigned int tmp;
+    Gff4::Block *child = 0;
+    if (block->FindChild(blockOffset + 4, &child))
+    {
+        unsigned int *p = ReadDword(&tmp);
+        unsigned char w = (unsigned char)(*p >> 30);
+        if (w & 1)
+        {
+            unsigned int *q = ReadDword(&tmp);
+            *q &= 0xbfffffff;
+            unsigned int word = *q;
+            out->blockOffset = 0;
+            out->block = child;
+            out->typeWord.value = word;
+            return out;
+        }
+    }
+    out->block = 0;
+    out->typeWord = 0;
+    out->blockOffset = 0;
+    return out;
+}
+
+// From src/Resources/0x00642D90_Gff4_BlockRef_AllocateReferenced.cpp
+// FUNCTION: 0x00642D90
+void Gff4::BlockRef::AllocateReferenced()
+{
+    void *p = block->file->NewBlockFwd(TypeWord(offset), 0, 0);
+    block->SetChild(blockOffset, p);
+}
+
+// From src/Resources/0x00642DC0_Gff4_BlockRef_IsReferenceNull.cpp
+// FUNCTION: 0x00642DC0
+bool Gff4::BlockRef::IsReferenceNull()
+{
+    Gff4::Block *local = 0;
+    bool r = block->FindChild(blockOffset, &local);
+    return !r;
+}
+
+// FUNCTION: 0x00642DF0
+void Gff4::Block::WriteUInt64(unsigned int offset, unsigned long long *value)
+{
+    *(unsigned long long *)((unsigned char *)this->data + offset) = *value;
+}
+
+// From src/Resources/0x00642E10_Gff4_BlockRef_GetTypeWord.cpp
+// FUNCTION: 0x00642E10
+int *Gff4::BlockRef::GetTypeWord(int *out)
+{
+    *out = offset;
+    return out;
 }
 
 // FUNCTION: 0x00642E20 ECBase::ECDynArray<CreatureProperty*>::At
@@ -513,6 +677,112 @@ void SaveGame::GetStorySoFarStruct(void *outHandle)
     o[2] = 0;
 }
 
+// FUNCTION: 0x00643220
+Gff4::Handle Gff4::BlockRef::ResolveReference()
+{
+    Gff4::Block *child = 0;
+    Gff4::Handle r;
+    if (block->FindChild(blockOffset, &child))
+    {
+        unsigned char bit;
+        {
+            int type;
+            bit = static_cast<unsigned char>(static_cast<unsigned int>(*GetTypeWord(&type)) >> 30);
+        }
+        if (bit & 1)
+        {
+            int type;
+            unsigned int *tw = reinterpret_cast<unsigned int *>(GetTypeWord(&type));
+            *tw = *tw & 0xbfffffff;
+            unsigned int v = *tw;
+            r.blockOffset = 0;
+            r.block = child;
+            r.typeWord = v;
+            return r;
+        }
+    }
+    r.block = 0;
+    r.typeWord = 0;
+    r.blockOffset = 0;
+    return r;
+}
+
+// FUNCTION: 0x006432A0
+void Gff4::BlockRef::SetWideString(int fieldId, void *text)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field != 0)
+    {
+        unsigned int t = field->typeWord;
+        bool neg = ((t >> 31) & 1) != 0;
+        if (neg)
+            return;
+        bool f29 = ((t >> 29) & 1) != 0;
+        if (f29)
+            return;
+        bool f30 = ((t >> 30) & 1) != 0;
+        if (f30)
+            return;
+        if ((t & 0xffff) == 0xe)
+        {
+            block->SetStringPtr(GetFieldOffset(field) + blockOffset, static_cast<wchar_t **>(text));
+        }
+    }
+}
+
+// FUNCTION: 0x00643310
+Gff4::Handle Gff4::BlockRef::GetReferenceField(unsigned int fieldId)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field)
+    {
+        Gff4::TypeWord tw = field->typeWord;
+        unsigned char ref = (unsigned char)((tw.value >> 29) & 1);
+        if (ref)
+        {
+            tw.value &= 0xdfffffff;
+            return Gff4::Handle(block, GetFieldOffset(field) + blockOffset, tw);
+        }
+    }
+    return Gff4::Handle(0);
+}
+
+// From src/Resources/0x00643390_Gff4_BlockRef_SetUInt64.cpp
+// FUNCTION: 0x00643390
+void Gff4::BlockRef::SetUInt64(unsigned int fieldId, unsigned long long *value)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field != 0)
+    {
+        unsigned int t = field->typeWord;
+        bool neg = ((t >> 31) & 1) != 0;
+        if (neg)
+            return;
+        bool f29 = ((t >> 29) & 1) != 0;
+        if (f29)
+            return;
+        bool f30 = ((t >> 30) & 1) != 0;
+        if (f30)
+            return;
+        if ((t & 0xffff) != 6)
+            return;
+        block->WriteUInt64(GetFieldOffset(field) + blockOffset, value);
+    }
+}
+
+// FUNCTION: 0x00643400
+unsigned long long Gff4::Block::ReadUInt64(void *file, int offset)
+{
+    Gff4::Block *block = (Gff4::Block *)file;
+    return *(unsigned long long *)((unsigned char *)block->data + offset);
+}
+
 // FUNCTION: 0x00643420
 Gff4::BlockRef SaveGame::GetPlayerCharCharStruct()
 {
@@ -594,6 +864,26 @@ void __fastcall SaveGame::ForScript_SetCheatUsedFlag(SaveGame *save)
     }
 }
 
+// From src/Game/0x006435C0_CreatureProperties_GetTotal.cpp
+// FUNCTION: 0x006435C0
+float CreatureProperties::GetTotal(unsigned int id)
+{
+    if (id < 1000 && id < size() && *GetOrDefault(id))
+    {
+        return (*GetProperty(id))->GetTotal();
+    }
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.size() &&
+             *((CreatureProperties *)&heroicProperties)->GetProperty(id - 1000))
+    {
+        return (*((CreatureProperties *)&heroicProperties)->GetProperty(id - 1000))->GetTotal();
+    }
+    else if (id >= 2000 && id - 2000 < s_partyProperties.size() && *s_partyProperties.GetOrDefault(id - 2000))
+    {
+        return (*((CreatureProperties *)&s_partyProperties)->GetProperty(id - 2000))->GetTotal();
+    }
+    return 0.0f;
+}
+
 // FUNCTION: 0x006436B0
 float CreatureProperties::GetBase(unsigned int id)
 {
@@ -651,7 +941,158 @@ float CreatureProperties::GetModifier(unsigned int id)
     return 0.0f;
 }
 
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+// FUNCTION: 0x00643980
+unsigned long long Gff4::Block::ReadUInt64Checked(unsigned int offset, TypeWord typeWord)
+{
+    if (offset + 8 <= this->size)
+    {
+        return Gff4::Block::ReadUInt64(this, offset);
+    }
+    return 0;
+}
+
+// FUNCTION: 0x006439A0
+Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool create)
+{
+    const unsigned int areaListField = 0x3e81;
+    const unsigned int areaNameField = 1;
+    Gff4::BlockRef out;
+
+    if (!saveFile)
+        goto missing;
+
+    {
+        struct __declspec(align(8)) AreaReferences
+        {
+            union {
+                const wchar_t *defaultName;
+                struct
+                {
+                    Gff4::Block *block;
+                    unsigned int offset;
+                } created;
+            };
+            struct
+            {
+                Gff4::Block *block;
+                unsigned int offset;
+            } element;
+            Gff4::BlockRef genericList;
+            Gff4::BlockRef structList;
+            Gff4::BlockRef area;
+            Gff4::BlockRef root;
+            Gff4::Handle resolved;
+            Gff4::Handle result;
+
+            __forceinline AreaReferences(Gff4::RootedFile *file) : root(file->GetRootRef())
+            {
+            }
+        } refs(saveFile);
+
+        if (!refs.root.block)
+            goto missing;
+        refs.root.GetGenericListField(&refs.genericList, areaListField);
+        refs.root.GetStructListField(&refs.structList, areaListField);
+        if (!refs.genericList.block && !refs.structList.block)
+            goto missing;
+
+        unsigned int count = 0;
+        if (refs.genericList.block)
+            count = refs.genericList.GetListCount();
+        else if (refs.structList.block)
+            count = refs.structList.GetListCount();
+
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            Gff4::Handle *handle;
+            if (refs.genericList.block)
+            {
+                refs.genericList.GetGenericListElement(&refs.element, i);
+                if (!refs.element.block)
+                    continue;
+                handle = reinterpret_cast<Gff4::BlockRef *>(&refs.element)->ResolveStruct(&refs.resolved);
+                refs.area.offset = handle->typeWord;
+            }
+            else if (refs.structList.block)
+            {
+                handle = static_cast<Gff4::Handle *>(refs.structList.GetStructListElement(&refs.result, i));
+                refs.area.offset = handle->typeWord;
+            }
+            else
+                continue;
+
+            Gff4::Block *block = handle->block;
+            unsigned int blockOffset = handle->blockOffset;
+            refs.area.blockOffset = blockOffset;
+            refs.area.block = block;
+            if (block)
+            {
+                refs.defaultName = 0;
+                const wchar_t *savedName = refs.area.GetWideStringPointer(areaNameField, refs.defaultName);
+                if (const_cast<ECBase::ECString &>(areaName) == savedName)
+                {
+                    if (create)
+                    {
+                        if (refs.genericList.block)
+                            refs.genericList.RemoveListElement(i);
+                        else if (refs.structList.block)
+                            refs.structList.RemoveListElement(i);
+                        break;
+                    }
+                    out.block = block;
+                    out.blockOffset = blockOffset;
+                    out.offset = refs.area.offset;
+                    return out;
+                }
+            }
+        }
+
+        if (create)
+        {
+            Gff4::Handle *handle;
+            unsigned int typeWord;
+            if (refs.genericList.block)
+            {
+                unsigned int index = refs.genericList.GetListCount();
+                refs.genericList.ResizeList(index + 1);
+                refs.genericList.GetGenericListElement(&refs.created, index);
+                if (!refs.created.block)
+                    goto missing;
+                reinterpret_cast<Gff4::BlockRef *>(&refs.created)
+                    ->NewStructBlock(reinterpret_cast<unsigned int>(s_areaTemplate));
+                handle = reinterpret_cast<Gff4::BlockRef *>(&refs.created)->ResolveStruct(&refs.result);
+                typeWord = handle->typeWord;
+            }
+            else if (refs.structList.block)
+            {
+                handle = static_cast<Gff4::Handle *>(refs.structList.AppendStructListElement(&refs.result));
+                typeWord = handle->typeWord;
+            }
+            else
+                goto missing;
+
+            Gff4::Block *block = handle->block;
+            unsigned int blockOffset = handle->blockOffset;
+            refs.area.offset = typeWord;
+            refs.area.blockOffset = blockOffset;
+            refs.area.block = block;
+            if (block)
+            {
+                const wchar_t *name = areaName.c_str();
+                refs.area.SetWideString(areaNameField, &name);
+                out.block = block;
+                out.blockOffset = blockOffset;
+                out.offset = typeWord;
+                return out;
+            }
+        }
+    }
+missing:
+    out.block = 0;
+    out.blockOffset = 0;
+    memset(&out.offset, 0, 4);
+    return out;
+}
 
 // From src/Scripting/0x00643BF0_SaveGame_ForScript_LogStoryEvent.cpp
 // FUNCTION: 0x00643BF0
@@ -712,6 +1153,29 @@ ECBase::ECString __cdecl SaveGame::SlotFolder(const ECBase::ECString &character,
         ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")).c_str(),
         character.c_str(), SlotPrefix(kind).c_str(), slot);
     return result;
+}
+
+// From src/Resources/0x00643ED0_Gff4_BlockRef_GetUInt64.cpp
+// FUNCTION: 0x00643ED0
+unsigned long long Gff4::BlockRef::GetUInt64(int fieldId, unsigned long long *defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *f = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (f != 0)
+    {
+        unsigned int t = f->typeWord;
+        return block->ReadUInt64Checked(
+            AddOffset(*(volatile int *)&blockOffset, GetFieldOffset(static_cast<volatile Gff4::Field *>(f))),
+            TypeWord(t));
+    }
+    return *defaultValue;
+}
+
+// folded in the exe with Stub::SetDword_0x8 (0x0041CD70)
+__declspec(noinline) void Gff4::FileHeader::SetPlatform(int value)
+{
+    platform = value;
 }
 
 static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)

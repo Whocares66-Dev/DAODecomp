@@ -1,5 +1,31 @@
-#include "DADM.h"
+// The original translation unit of the object 0x004A49B0..0x004A9550 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include "DADM/PacketBuffer.h"
+#include "ECBase/ECString.h"
+#include <new>
+#include <stddef.h>
+
+extern "C" void *__cdecl memcpy(void *dst, const void *src, size_t count);
+
+void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
+
+namespace
+{
+typedef DADM::PacketBuffer StdLayoutClass0;
+
+typedef char StdOffset0_data[offsetof(StdLayoutClass0, data) == 0x0 ? 1 : -1];
+
+typedef char StdOffset0_cursor[offsetof(StdLayoutClass0, cursor) == 0x4 ? 1 : -1];
+
+typedef char StdOffset0_size[offsetof(StdLayoutClass0, size) == 0x8 ? 1 : -1];
+
+typedef char StdOffset0_consumed[offsetof(StdLayoutClass0, consumed) == 0xC ? 1 : -1];
+
+} // namespace
+
+#include "DADM.h"
 #include "OnlineFeatures.h"
 #include "StartDADMServiceTask.h"
 #include "Multithreading/ThreadManager.h"
@@ -24,19 +50,19 @@
 #include "dao_vc8_intrin.h"
 
 bool IsLogSuppressed();
+
 #include <string>
 #include <vector>
-#include "ECBase/ECString.h"
 #include "PopupData.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include <tinyxml.h>
 #include "ECBase/ECDynArrayOps.h"
-
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace ECResMan
 {
 void __cdecl ReloadChangedResources(bool flag);
+
 }
 
 #define LOG(line, ...)                                                                                                 \
@@ -49,12 +75,241 @@ inline StartDADMServiceTask::StartDADMServiceTask(DADM *service) : Multithreadin
     started = 0;
 }
 
-// FUNCTION: 0x004A4A50
-__declspec(noinline) void DADM::PacketBuffer::WriteByte(unsigned char value)
+__forceinline DWORD ClampPort(DWORD x, DWORD lo, DWORD hi)
 {
-    *cursor = value;
-    cursor += 1;
-    consumed += 1;
+    return (((x) > (lo) ? (x) : (lo)) < (hi) ? ((x) > (lo) ? (x) : (lo)) : (hi));
+}
+
+extern CClientExoApp *g_clientExoApp;
+
+#include "IGUISystem.h"
+#include "CCParty.h"
+#include "Notifications.h"
+#include <intrin.h>
+#include "MD5.h"
+#include "CClientOptions.h"
+#include "CTlkTable.h"
+#include "ECFileAccess/Aliases.h"
+#include "OfferTag.h"
+#include "AddInItemPriorityLess.h"
+#include "DateTimeLocalization.h"
+#include <algorithm>
+#include <stdio.h>
+
+template <> __forceinline ECBase::ECDynArray<OfferTag>::ECDynArray(unsigned int count) : std::vector<OfferTag>(count)
+{
+}
+
+extern AddInsManager g_addInsManager;
+
+extern CClientOptions *g_ClientOptions;
+
+extern CTlkTable *g_tlkTable;
+
+// From src/Online/0x0049B310_OfferManager_Update.cpp
+
+extern "C" void _ReadBarrier();
+
+#pragma intrinsic(_ReadBarrier)
+
+__forceinline AddInItem &PickElem(ECBase::ECDynArray<AddInItem> *a, AddInItem *first, unsigned int i)
+{
+    if (i < (first == 0 ? 0 : (unsigned int)(a->RawLast() - first)))
+    {
+        _ReadBarrier();
+        return first[i];
+    }
+    return ECBase::ECDynArray<AddInItem>::s_default;
+}
+
+__forceinline AddInItem &PickValue(ECBase::ECDynArray<AddInItem> *a, AddInItem *first, unsigned int i)
+{
+    if (i < (first == 0 ? 0 : (unsigned int)(a->RawLast() - first)))
+    {
+        _ReadBarrier();
+        return a->RawFirst()[i];
+    }
+    return ECBase::ECDynArray<AddInItem>::s_default;
+}
+
+// From src/Online/0x00497A30_OfferManager_ReleaseOfferSource.cpp
+
+static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
+{
+    s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
+}
+
+// out of line in the exe (0x004C3F90)
+template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+
+// the character's address, clamped to the terminator past the end
+// (std::wstring's checked element access)
+static __forceinline wchar_t *ClampedCharAt(ECBase::ECString *s, unsigned int i)
+{
+    if (i <= s->size())
+    {
+        return const_cast<wchar_t *>(s->c_str()) + i;
+    }
+    _ReadWriteBarrier();
+    unsigned int n = s->size();
+    return const_cast<wchar_t *>(s->c_str()) + n;
+}
+
+#include "ECBase/ECDynArray.h"
+
+namespace ECResMan
+{
+class ErfSource;
+
+}
+
+#include "LockerManager.h"
+#include "LockerUploadRequest.h"
+#include "GUI/GUICommunityFeatures.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
+#include "GUI/GUILogin.h"
+#include "GUI/GUIScene.h"
+#include "ModuleResourceManager.h"
+#include "C2DASource.h"
+#include "CRules.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "SoundManager.h"
+#include "Fesl/FeslUnknown_0043AED0.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/AllocatorImpl.h"
+#include "Fesl/FeslDate.h"
+#include "Fesl/AccountInfo.h"
+#include "Fesl/NameRequest.h"
+#include "Fesl/IntrusiveList.h"
+#include "Fesl/AchievementDefinition.h"
+#include "Fesl/GameRecord.h"
+#include "Fesl/StatsReader.h"
+#include "Fesl/TelemetryManagerImpl.h"
+#include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
+#include "BuildVersion.h"
+#include "ECFileAccess/FileAccess.h"
+#include "ECResMan/ErfSource.h"
+#include "LocString.h"
+
+void OnlineDebugOutput(int, const char *);
+
+#include "ReConnectMessage.h"
+#include "MessageRegistry.h"
+#include "Messages/Private/MessageHandler.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include <psapi.h>
+#include <time.h>
+#include <wininet.h>
+#include "Game/ScriptConstants.h"
+#include "Gff4/FieldIds.h"
+
+extern CRules *g_rules;
+
+extern ECBase::ECString g_emptyString;
+
+extern const char *g_localeCodes[24];
+
+extern const unsigned int DAT_00AF0440;
+
+extern const int DAT_00AF0454;
+
+ServiceHubImpl *FUN_0041E250();
+
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/TextList.h"
+#include "Fesl/FeslStatService.h"
+#include "ATL/CW2AEX.h"
+#include "Fesl/ServiceRegistrar.h"
+#include "Fesl/SessionSettings.h"
+#include "Fesl/FrameworkParametersImpl.h"
+#include "Fesl/AchievementManager.h"
+#include "Fesl/TxnService.h"
+#include "Fesl/LegacyCommand.h"
+#include "PRCGUIShared.h"
+#include "SmartData/TokenManager.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "IniFile.h"
+#include "Fesl/DebugImpl.h"
+#include "Fesl/TitleParametersImpl.h"
+
+void FUN_00427E20();
+
+void FUN_0042EBD0();
+
+namespace DirtySDK
+{
+struct LockerApiRef;
+
+void LockerApiAbort(LockerApiRef *p);
+
+} // namespace DirtySDK
+
+namespace DateTimeLocalization
+{
+void __cdecl FormatDate(unsigned __int64 time, void *outString);
+
+}
+
+template <> inline ECBase::ECDynArray<Online::DatedRecord>::~ECDynArray()
+{
+}
+
+template <> inline ECBase::ECDynArray<OnlineFeatures::Achievement>::~ECDynArray()
+{
+}
+
+// From src/Online/0x004A49B0_DADM_PacketBuffer_PacketBuffer.cpp
+// FUNCTION: 0x004A49B0
+DADM::PacketBuffer::PacketBuffer() throw()
+{
+    data = 0;
+    size = 0;
+    consumed = 0;
+    cursor = 0;
+}
+
+// From src/Online/0x004A49C0_DADM_PacketBuffer_Free.cpp
+// FUNCTION: 0x004A49C0
+void DADM::PacketBuffer::Free()
+{
+    if (data != 0)
+    {
+        ::operator delete(data);
+    }
+    data = 0;
+}
+
+// From src/Online/0x004A49E0_DADM_PacketBuffer_ReadDword.cpp
+// FUNCTION: 0x004A49E0
+unsigned int DADM::PacketBuffer::ReadDword()
+{
+    unsigned int v = *dwordCursor;
+    consumed += 4;
+    dwordCursor += 1;
+    return v;
+}
+
+// From src/Online/0x004A49F0_DADM_PacketBuffer_ReadByte.cpp
+// FUNCTION: 0x004A49F0
+unsigned char DADM::PacketBuffer::ReadByte()
+{
+    unsigned char b = *this->cursor;
+    this->count = this->count + 1;
+    this->cursor = this->cursor + 1;
+    return b;
+}
+
+// From src/Online/0x004A4A00_DADM_PacketBuffer_ReadWChars.cpp
+// FUNCTION: 0x004A4A00
+void DADM::PacketBuffer::ReadWChars(void *dest, unsigned int count)
+{
+    unsigned int bytes = count * 2;
+    memcpy(dest, cursor, bytes);
+    cursor += bytes;
+    consumed += bytes;
 }
 
 // FUNCTION: 0x004A4A30
@@ -65,38 +320,31 @@ __declspec(noinline) void DADM::PacketBuffer::WriteDword(unsigned int value)
     consumed += 4;
 }
 
-// FUNCTION: 0x004A5750
-void DADM::PacketBuffer::WriteWString(const ECBase::PoolString &str)
+// FUNCTION: 0x004A4A50
+__declspec(noinline) void DADM::PacketBuffer::WriteByte(unsigned char value)
 {
-    unsigned int count = str.size();
-    WriteDword(count * 2);
-    WriteWChars((void *)str.c_str(), count);
+    *cursor = value;
+    cursor += 1;
+    consumed += 1;
 }
 
-__forceinline DWORD ClampPort(DWORD x, DWORD lo, DWORD hi)
+// From src/Online/0x004A4A70_DADM_PacketBuffer_WriteBytes.cpp
+// FUNCTION: 0x004A4A70
+void DADM::PacketBuffer::WriteBytes(void *src, unsigned int length)
 {
-    return min(max(x, lo), hi);
+    memcpy(cursor, src, length);
+    cursor += length;
+    consumed += length;
 }
 
-extern CClientExoApp *g_clientExoApp;
-
-// FUNCTION: 0x0048E840
-DADM::DADM(const DADM &other)
-    : documentsPath(other.documentsPath), state(other.state), offerResetRequested(other.offerResetRequested),
-      isBusy(other.isBusy), heartBeatSocket(other.heartBeatSocket), address(other.address),
-      addressLen(other.addressLen), controlSocket((memcpy(heartbeat, other.heartbeat, 10), other.controlSocket)),
-      pendingPacketSize((memcpy(recvBuffer, other.recvBuffer, sizeof(recvBuffer)), other.pendingPacketSize)),
-      hasPendingPacketSize(other.hasPendingPacketSize), packet(other.packet),
-      offerXmlRequestPending(other.offerXmlRequestPending), entitlementRefreshPending(other.entitlementRefreshPending),
-      autoDownloadOffers(other.autoDownloadOffers), autoDownloadNewEntitlements(other.autoDownloadNewEntitlements),
-      autoDownloadOldEntitlements(other.autoDownloadOldEntitlements), autoInstall(other.autoInstall),
-      installPromptInGame(other.installPromptInGame), offersXmlLoaded(other.offersXmlLoaded),
-      optionsChanged(other.optionsChanged), isConfigured(other.isConfigured),
-      contentOperationFailed(other.contentOperationFailed), addInWarningShown(other.addInWarningShown),
-      failureLimitReached(other.failureLimitReached), queue(other.queue), tcpPort(other.tcpPort),
-      udpPort(other.udpPort), disconnectCount(other.disconnectCount), connectFailureCount(other.connectFailureCount),
-      contentEntries(other.contentEntries), messages(other.messages), offers(other.offers)
+// From src/Online/0x004A4AA0_DADM_PacketBuffer_WriteWChars.cpp
+// FUNCTION: 0x004A4AA0
+void DADM::PacketBuffer::WriteWChars(void *src, unsigned int count)
 {
+    unsigned int n = count * 2;
+    memcpy(cursor, src, n);
+    cursor += n;
+    consumed += n;
 }
 
 // FUNCTION: 0x004A4AD0
@@ -163,6 +411,12 @@ void DADM::ShutdownHeartBeat()
         CloseHeartBeatSocket();
         state = 3;
     }
+}
+
+// From src/Online/0x004A4C70_DADM_ContentEntry_ContentEntry.cpp
+// FUNCTION: 0x004A4C70
+DADM::ContentEntry::ContentEntry()
+{
 }
 
 // From src/Online/0x004A4CD0_DADM_SendToControlSocket.cpp
@@ -367,6 +621,30 @@ bool DADM::IsGameModePregame()
     return result;
 }
 
+// From src/Online/0x004A5310_DADM_ContentEntry_ContentEntry.cpp
+// FUNCTION: 0x004A5310
+DADM::ContentEntry::~ContentEntry()
+{
+}
+
+// From src/Online/0x004A5380_DADM_MessageEntry_MessageEntry.cpp
+// FUNCTION: 0x004A5380
+DADM::MessageEntry::~MessageEntry()
+{
+}
+
+// From src/Online/0x004A53F0_DADM_OfferEntry_OfferEntry.cpp
+// FUNCTION: 0x004A53F0
+DADM::OfferEntry::~OfferEntry()
+{
+}
+
+// From src/Online/0x004A5470_DADM_OfferEntry_OfferEntry.cpp
+// FUNCTION: 0x004A5470
+DADM::OfferEntry::OfferEntry()
+{
+}
+
 // From src/Online/0x004A54E0_DADM_SetBusy.cpp
 // FUNCTION: 0x004A54E0
 void DADM::SetBusy()
@@ -393,6 +671,84 @@ void DADM::BeginContentEvent(bool installed)
     {
         contentOperationFailed = true;
     }
+}
+
+// From src/Online/0x004A5530_DADM_MessageEntry_MessageEntry.cpp
+// FUNCTION: 0x004A5530
+DADM::MessageEntry::MessageEntry()
+{
+}
+
+// FUNCTION: 0x004A5590
+DADM::PacketBuffer::~PacketBuffer() throw()
+{
+    Free();
+}
+
+// From src/Online/0x004A55A0_DADM_PacketBuffer_Allocate.cpp
+// FUNCTION: 0x004A55A0
+bool DADM::PacketBuffer::Allocate(unsigned int size)
+{
+    Free();
+    void *dst = ::operator new(size);
+    data = dst;
+    this->size = size;
+    cursor = static_cast<unsigned char *>(dst);
+    consumed = 0;
+    if (dst == 0)
+    {
+        return false;
+    }
+    memset(dst, 0, size);
+    return true;
+}
+
+// From src/Online/0x004A55F0_DADM_PacketBuffer_Append.cpp
+// FUNCTION: 0x004A55F0
+DADM::PacketBuffer *DADM::PacketBuffer::Append(void *appendData, unsigned int length)
+{
+    PacketBuffer *r = new PacketBuffer();
+    if (data != 0)
+    {
+        r->Allocate(size + length);
+        memcpy(r->data, data, size);
+        memcpy(static_cast<char *>(r->data) + size, appendData, length);
+    }
+    return r;
+}
+
+// From src/Online/0x004A5660_DADM_PacketBuffer_ReadWString.cpp
+// FUNCTION: 0x004A5660
+ECBase::ECString DADM::PacketBuffer::ReadWString()
+{
+    unsigned int bytes = ReadDword();
+    unsigned int count = bytes >> 1;
+    __assume(count <= 0x7fffffffu);
+    wchar_t *buffer = new wchar_t[count + 1];
+    ReadWChars(buffer, count);
+    ECBase::ECString result(buffer, count);
+    delete[] buffer;
+    return result;
+}
+
+// From src/Online/0x004A56C0_StartDADMServiceTask_Execute.cpp
+// FUNCTION: 0x004A56C0
+int StartDADMServiceTask::Execute(float arg)
+{
+    if (this->dadm != 0)
+    {
+        this->started = this->dadm->StartService();
+    }
+    delete this;
+    return 3;
+}
+
+// FUNCTION: 0x004A5750
+void DADM::PacketBuffer::WriteWString(const ECBase::PoolString &str)
+{
+    unsigned int count = str.size();
+    WriteDword(count * 2);
+    WriteWChars((void *)str.c_str(), count);
 }
 
 // From src/Online/0x004A5790_DADM_Initialize.cpp
@@ -578,10 +934,72 @@ bool DADM::IsOfferKnown(const ECBase::ECString &name, const ECBase::ECString &ke
     return known;
 }
 
+// FUNCTION: 0x004A5F10
+bool __fastcall OfferManager::HasOffer(DADM *, OfferStringArg, OfferStringArg name)
+{
+    bool result = false;
+    if (EclipseGame::Get() != 0)
+    {
+        OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
+        if (features->offerMgr != 0)
+        {
+            ECBase::ECDynArray<Offer> *list = features->offerMgr->GetOfferList();
+            if (list != 0)
+            {
+                for (unsigned int i = 0; i < list->size(); ++i)
+                {
+                    if ((*list)[i].contentId == *name.value)
+                    {
+                        result = true;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return result;
+}
+
+__declspec(noinline) ECBase::ECDynArray<AddInItem> *OfferManager::GetAddInItems()
+{
+    return &addIns0;
+}
+
 // FUNCTION: 0x004A5FE0
 void DADM::ApplyPendingInstall()
 {
     RestartToInstall();
+}
+
+// FUNCTION: 0x004A5FF0
+bool DADM::IsOfferAvailable(Offer *offer)
+{
+    bool available = true;
+
+    for (unsigned int i = 0; i < messages.InlineSize(); ++i)
+    {
+        if (messages[i]->name4 == L"dragonage_na" && messages[i]->name20 == offer->contentId &&
+            messages[i]->name3c == offer->version)
+        {
+            available = false;
+            break;
+        }
+    }
+
+    if (available)
+    {
+        AddInsManager *addIns = EclipseGame::Get()->GetAddInManager();
+        for (unsigned int i = 0; i < addIns->GetCount(); ++i)
+        {
+            if ((*addIns)[i].w1c == offer->contentId && (*addIns)[i].wfc == offer->version)
+            {
+                available = false;
+                break;
+            }
+        }
+    }
+
+    return available;
 }
 
 // From src/Online/0x004A61A0_DADM_CountMessagesOfKind.cpp
@@ -842,6 +1260,67 @@ void DADM::ClearOfferEntries()
         }
     }
     offers.Clear(false);
+}
+
+static __forceinline void ReadOfferField(TiXmlElement *offer, const char *key, DADM::OfferEntry *entry,
+                                         ECBase::ECString DADM::OfferEntry::*field)
+{
+    const TiXmlNode *node = offer->FirstChild(key);
+    if (node && node->ToElement())
+        entry->*field = node->ToElement()->GetText();
+}
+
+static __forceinline void ReadOffer(DADM &service, DADM::OfferEntry *entry, TiXmlElement *offer)
+{
+    ReadOfferField(offer, "ParentContentID", entry, &DADM::OfferEntry::first);
+    ReadOfferField(offer, "ContentID", entry, &DADM::OfferEntry::second);
+    ReadOfferField(offer, "Version", entry, &DADM::OfferEntry::third);
+    ReadOfferField(offer, "DADMP", entry, &DADM::OfferEntry::fourth);
+
+    if (EclipseGame::Get())
+    {
+        OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
+        if (features->offerMgr)
+        {
+            ECBase::ECDynArray<AddInItem> *items = features->offerMgr->GetAddInItems();
+            if (items)
+            {
+                for (unsigned i = 0; i < items->GetCount(); ++i)
+                {
+                    if (static_cast<AddInItem *>(items->At(i))->w38 == entry->second)
+                        return;
+                }
+            }
+        }
+    }
+
+    service.offers.push_back(entry);
+}
+
+// FUNCTION: 0x004A71E0
+bool DADM::ParseOfferXmlQueryResponse(ECBase::ECString *xmlText)
+{
+    TiXmlDocument doc("DADMOfferXml");
+    doc.Parse(xmlText->ToNarrow().c_str(), 0, TIXML_ENCODING_UNKNOWN);
+    TiXmlElement *root = doc.FirstChildElement();
+    if (root && root->FirstChild())
+    {
+        if (strcmp(root->Value(), "DADMOffers") != 0)
+        {
+            ECBase::ECString error(
+                L"ParseOfferXmlQueryResponse() is not parsing a valid offer xml query. Must contain DADMOffers.");
+            return false;
+        }
+        for (TiXmlElement *offer = root->FirstChildElement("DADMOffer"); offer;
+             offer = offer->NextSiblingElement("DADMOffer"))
+            ReadOffer(*this, new OfferEntry, offer);
+        offersXmlLoaded = true;
+        return true;
+    }
+    if (!IsLogSuppressed() && EngineServices::Get())
+        ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x957, 0,
+                   L"ParseOfferXmlQueryResponse() : No Offers XML, maybe no internet connection?");
+    return false;
 }
 
 static __forceinline DADM::MessageEntry *NewMessageEntry()
@@ -1385,6 +1864,96 @@ void DADM::RetryDownload(int contentId)
     }
 }
 
+// FUNCTION: 0x004A8690
+bool DADM::ProcessPacket()
+{
+    bool result = false;
+    if (packet)
+    {
+        switch (static_cast<signed char>(packet->ReadByte()))
+        {
+        case 11:
+            isConfigured = 1;
+            RequestFullStatus();
+            result = true;
+            break;
+        case 2: {
+            int requestId = packet->ReadDword();
+            unsigned int index = ~0u;
+            unsigned int i = 0;
+            while (i < contentEntries.InlineSize())
+            {
+                if (contentEntries[i] && (*static_cast<ContentEntry **>(contentEntries.At(i)))->requestId == requestId)
+                {
+                    index = i;
+                    break;
+                }
+                ++i;
+            }
+            bool isNew = false;
+            if (index == ~0u)
+            {
+                ContentEntry *entry = new ContentEntry;
+                entry->requestId = requestId;
+                entry->name08 = packet->ReadWString();
+                entry->name24 = packet->ReadWString();
+                entry->name40 = packet->ReadWString();
+                entry->isKnownOffer = IsOfferKnown(entry->name08, entry->name24, entry->name40);
+                contentEntries.push_back(entry);
+                index = contentEntries.InlineSize() - 1;
+                isNew = true;
+            }
+            else
+            {
+                {
+                    unsigned int bytes = packet->ReadDword();
+                    PacketBuffer *buffer = packet;
+                    buffer->cursor += bytes;
+                    buffer->consumed += bytes;
+                }
+                {
+                    unsigned int bytes = packet->ReadDword();
+                    PacketBuffer *buffer = packet;
+                    buffer->cursor += bytes;
+                    buffer->consumed += bytes;
+                }
+                {
+                    unsigned int bytes = packet->ReadDword();
+                    PacketBuffer *buffer = packet;
+                    buffer->cursor += bytes;
+                    buffer->consumed += bytes;
+                }
+            }
+            contentEntries[index]->downloadStatus = packet->ReadDword();
+            contentEntries[index]->transferState = packet->ReadDword();
+            contentEntries[index]->progress = packet->ReadDword();
+            contentEntries[index]->progressTotal = packet->ReadDword();
+            UpdateContentProgress(isNew, index);
+            result = true;
+            break;
+        }
+        case 6: {
+            int id = packet->ReadDword();
+            int kind = static_cast<signed char>(packet->ReadByte());
+            RemoveContentEntry(id, kind);
+            result = true;
+            break;
+        }
+        case 7: {
+            int id = packet->ReadDword();
+            ECBase::ECString first = packet->ReadWString();
+            ECBase::ECString second = packet->ReadWString();
+            ECBase::ECString third = packet->ReadWString();
+            int kind = static_cast<signed char>(packet->ReadByte());
+            ProcessStatusMessage(id, &first, &second, &third, kind);
+            result = true;
+            break;
+        }
+        }
+    }
+    return result;
+}
+
 // From src/Online/0x004A8B10_DADM_RequestOfferXml.cpp
 // FUNCTION: 0x004A8B10
 void DADM::RequestOfferXml()
@@ -1707,6 +2276,8 @@ void DADM::Update()
     }
 }
 
+// Kept in DADM.cpp until DAOAddressLibrary renames 0x004B2DF0 from DADM::ShowDownloadFailedPopup
+// to PRCGUIShared::ShowDownloadFailedPopup (DADM::ProcessStatusMessage calls it on PRCGUIShared *).
 // FUNCTION: 0x004B2DF0
 void PRCGUIShared::ShowDownloadFailedPopup()
 {
@@ -1728,188 +2299,18 @@ void PRCGUIShared::ShowDownloadFailedPopup()
     }
 }
 
-static __forceinline void ReadOfferField(TiXmlElement *offer, const char *key, DADM::OfferEntry *entry,
-                                         ECBase::ECString DADM::OfferEntry::*field)
-{
-    const TiXmlNode *node = offer->FirstChild(key);
-    if (node && node->ToElement())
-        entry->*field = node->ToElement()->GetText();
-}
-
-static __forceinline void ReadOffer(DADM &service, DADM::OfferEntry *entry, TiXmlElement *offer)
-{
-    ReadOfferField(offer, "ParentContentID", entry, &DADM::OfferEntry::first);
-    ReadOfferField(offer, "ContentID", entry, &DADM::OfferEntry::second);
-    ReadOfferField(offer, "Version", entry, &DADM::OfferEntry::third);
-    ReadOfferField(offer, "DADMP", entry, &DADM::OfferEntry::fourth);
-
-    if (EclipseGame::Get())
-    {
-        OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-        if (features->offerMgr)
-        {
-            ECBase::ECDynArray<AddInItem> *items = features->offerMgr->GetAddInItems();
-            if (items)
-            {
-                for (unsigned i = 0; i < items->GetCount(); ++i)
-                {
-                    if (static_cast<AddInItem *>(items->At(i))->w38 == entry->second)
-                        return;
-                }
-            }
-        }
-    }
-
-    service.offers.push_back(entry);
-}
-
-// FUNCTION: 0x004A71E0
-bool DADM::ParseOfferXmlQueryResponse(ECBase::ECString *xmlText)
-{
-    TiXmlDocument doc("DADMOfferXml");
-    doc.Parse(xmlText->ToNarrow().c_str(), 0, TIXML_ENCODING_UNKNOWN);
-    TiXmlElement *root = doc.FirstChildElement();
-    if (root && root->FirstChild())
-    {
-        if (strcmp(root->Value(), "DADMOffers") != 0)
-        {
-            ECBase::ECString error(
-                L"ParseOfferXmlQueryResponse() is not parsing a valid offer xml query. Must contain DADMOffers.");
-            return false;
-        }
-        for (TiXmlElement *offer = root->FirstChildElement("DADMOffer"); offer;
-             offer = offer->NextSiblingElement("DADMOffer"))
-            ReadOffer(*this, new OfferEntry, offer);
-        offersXmlLoaded = true;
-        return true;
-    }
-    if (!IsLogSuppressed() && EngineServices::Get())
-        ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x957, 0,
-                   L"ParseOfferXmlQueryResponse() : No Offers XML, maybe no internet connection?");
-    return false;
-}
-
-// FUNCTION: 0x004A5FF0
-bool DADM::IsOfferAvailable(Offer *offer)
-{
-    bool available = true;
-
-    for (unsigned int i = 0; i < messages.InlineSize(); ++i)
-    {
-        if (messages[i]->name4 == L"dragonage_na" && messages[i]->name20 == offer->contentId &&
-            messages[i]->name3c == offer->version)
-        {
-            available = false;
-            break;
-        }
-    }
-
-    if (available)
-    {
-        AddInsManager *addIns = EclipseGame::Get()->GetAddInManager();
-        for (unsigned int i = 0; i < addIns->GetCount(); ++i)
-        {
-            if ((*addIns)[i].w1c == offer->contentId && (*addIns)[i].wfc == offer->version)
-            {
-                available = false;
-                break;
-            }
-        }
-    }
-
-    return available;
-}
-
-// FUNCTION: 0x004A8690
-bool DADM::ProcessPacket()
-{
-    bool result = false;
-    if (packet)
-    {
-        switch (static_cast<signed char>(packet->ReadByte()))
-        {
-        case 11:
-            isConfigured = 1;
-            RequestFullStatus();
-            result = true;
-            break;
-        case 2: {
-            int requestId = packet->ReadDword();
-            unsigned int index = ~0u;
-            unsigned int i = 0;
-            while (i < contentEntries.InlineSize())
-            {
-                if (contentEntries[i] && (*static_cast<ContentEntry **>(contentEntries.At(i)))->requestId == requestId)
-                {
-                    index = i;
-                    break;
-                }
-                ++i;
-            }
-            bool isNew = false;
-            if (index == ~0u)
-            {
-                ContentEntry *entry = new ContentEntry;
-                entry->requestId = requestId;
-                entry->name08 = packet->ReadWString();
-                entry->name24 = packet->ReadWString();
-                entry->name40 = packet->ReadWString();
-                entry->isKnownOffer = IsOfferKnown(entry->name08, entry->name24, entry->name40);
-                contentEntries.push_back(entry);
-                index = contentEntries.InlineSize() - 1;
-                isNew = true;
-            }
-            else
-            {
-                {
-                    unsigned int bytes = packet->ReadDword();
-                    PacketBuffer *buffer = packet;
-                    buffer->cursor += bytes;
-                    buffer->consumed += bytes;
-                }
-                {
-                    unsigned int bytes = packet->ReadDword();
-                    PacketBuffer *buffer = packet;
-                    buffer->cursor += bytes;
-                    buffer->consumed += bytes;
-                }
-                {
-                    unsigned int bytes = packet->ReadDword();
-                    PacketBuffer *buffer = packet;
-                    buffer->cursor += bytes;
-                    buffer->consumed += bytes;
-                }
-            }
-            contentEntries[index]->downloadStatus = packet->ReadDword();
-            contentEntries[index]->transferState = packet->ReadDword();
-            contentEntries[index]->progress = packet->ReadDword();
-            contentEntries[index]->progressTotal = packet->ReadDword();
-            UpdateContentProgress(isNew, index);
-            result = true;
-            break;
-        }
-        case 6: {
-            int id = packet->ReadDword();
-            int kind = static_cast<signed char>(packet->ReadByte());
-            RemoveContentEntry(id, kind);
-            result = true;
-            break;
-        }
-        case 7: {
-            int id = packet->ReadDword();
-            ECBase::ECString first = packet->ReadWString();
-            ECBase::ECString second = packet->ReadWString();
-            ECBase::ECString third = packet->ReadWString();
-            int kind = static_cast<signed char>(packet->ReadByte());
-            ProcessStatusMessage(id, &first, &second, &third, kind);
-            result = true;
-            break;
-        }
-        }
-    }
-    return result;
-}
-
-// FUNCTION: 0x0048E6D0 std::deque<unsigned int>::deque
-
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
+// FUNCTION: 0x004A9510
+void __fastcall OnlineFeatures::RequestWalletBalance(ContentManager *)
+{
+    if (EclipseGame::Get() != 0)
+    {
+        OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
+        if (f->offerMgr != 0)
+        {
+            EclipseGame::Get()->GetOnlineFeatures()->offerMgr->RequestWalletBalance();
+            return;
+        }
+    }
+}

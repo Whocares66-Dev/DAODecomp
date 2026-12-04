@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x004BE890..0x004BF0B0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Resource.h"
 #include "ECMemory/ECMemory.h"
 #include "ECResMan/ReadRequest.h"
@@ -10,18 +13,23 @@
 namespace Multithreading
 {
 void Yield();
+
 unsigned int GetCurrentThreadId();
+
 } // namespace Multithreading
 
 namespace ECResMan
 {
 ECBase::ECString GetFileExtension(ECBase::ECString *path);
+
 }
 
 extern unsigned int g_streamingThreadId;
 
 extern "C" void _ReadWriteBarrier();
+
 #pragma intrinsic(_ReadWriteBarrier)
+#include <wchar.h>
 
 // FUNCTION: 0x004BE890
 Resource::Resource()
@@ -411,4 +419,10 @@ void *Resource::GetBuffer()
         }
     }
     return 0;
+}
+
+// FUNCTION: 0x004BF090 swprintf
+int dao_emit_swprintf(wchar_t *buffer, const wchar_t *format)
+{
+    return swprintf(buffer, format);
 }

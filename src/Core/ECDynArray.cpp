@@ -479,7 +479,6 @@ template ECBase::ECDynArray<Attribute<int> >::ECDynArray(const ECBase::ECDynArra
 template ECBase::ECDynArray<Attribute<int> > &ECBase::ECDynArray<Attribute<int> >::operator=(
     const ECBase::ECDynArray<Attribute<int> > &);
 
-// FUNCTION: 0x005E3560 ECBase::ECDynArray<Attribute<ECString> >::ECDynArray
 namespace ECBase
 {
 template <> __forceinline void ECDynArrayResizeDefault(std::vector<Attribute<ECString> > &v, unsigned int n)
@@ -487,6 +486,7 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<Attribute<ECS
     static_cast<ECDynArray<Attribute<ECString> > &>(v).Resize(n);
 }
 } // namespace ECBase
+// FUNCTION: 0x005E3560 ECBase::ECDynArray<Attribute<ECString> >::ECDynArray
 template ECBase::ECDynArray<Attribute<ECString> >::ECDynArray(unsigned int);
 
 // FUNCTION: 0x005E35D0

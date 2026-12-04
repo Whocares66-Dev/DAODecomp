@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x004CA590..0x004CAA00 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ECFileAccess/Aliases.h"
 #include <memory>
 
@@ -17,454 +20,116 @@ static __forceinline bool ResolveAlias(ECFileAccess::AliasNode *node, const ECBa
     return false;
 }
 
-// FUNCTION: 0x004C9E30
-ECBase::ECString ECFileAccess::Aliases::GetExtensionForType(int *type)
-{
-    enum ResourceType
-    {
-        ResType_None = -1,
-        ResType_RES = 0,
-        ResType_BMP = 1,
-        ResType_MVE = 2,
-        ResType_TGA = 3,
-        ResType_WAV = 4,
-        ResType_WFX = 5,
-        ResType_PLT = 6,
-        ResType_INI = 7,
-        ResType_MP3 = 8,
-        ResType_MPG = 9,
-        ResType_TXT = 10,
-        ResType_WMA = 11,
-        ResType_WMV = 12,
-        ResType_XMV = 13,
-        ResType_LOG = 14,
-        ResType_PLH = 2000,
-        ResType_TEX = 2001,
-        ResType_MDL = 2002,
-        ResType_THG = 2003,
-        ResType_FNT = 2005,
-        ResType_LUA = 2007,
-        ResType_SLT = 2008,
-        ResType_NSS = 2009,
-        ResType_NCS = 2010,
-        ResType_MOD = 2011,
-        ResType_ARE = 2012,
-        ResType_SET = 2013,
-        ResType_IFO = 2014,
-        ResType_WOK = 2016,
-        ResType_2DA = 2017,
-        ResType_TLK = 2018,
-        ResType_TXI = 2022,
-        ResType_GIT = 2023,
-        ResType_BTI = 2024,
-        ResType_UTI = 2025,
-        ResType_BTC = 2026,
-        ResType_UTC = 2027,
-        ResType_PCK = 2028,
-        ResType_DLG = 2029,
-        ResType_ITP = 2030,
-        ResType_BTT = 2031,
-        ResType_UTT = 2032,
-        ResType_DDS = 2033,
-        ResType_BTS = 2034,
-        ResType_UTS = 2035,
-        ResType_LTR = 2036,
-        ResType_GFF = 2037,
-        ResType_FAC = 2038,
-        ResType_BTE = 2039,
-        ResType_UTE = 2040,
-        ResType_BTD = 2041,
-        ResType_UTD = 2042,
-        ResType_BTP = 2043,
-        ResType_UTP = 2044,
-        ResType_DFT = 2045,
-        ResType_GIC = 2046,
-        ResType_GUI = 2047,
-        ResType_CSS = 2048,
-        ResType_CCS = 2049,
-        ResType_BTM = 2050,
-        ResType_UTM = 2051,
-        ResType_DWK = 2052,
-        ResType_PWK = 2053,
-        ResType_BTG = 2054,
-        ResType_UTG = 2055,
-        ResType_JRL = 2056,
-        ResType_SAV = 2057,
-        ResType_UTW = 2058,
-        ResType_4PC = 2059,
-        ResType_SSF = 2060,
-        ResType_HAK = 2061,
-        ResType_NWM = 2062,
-        ResType_BIK = 2063,
-        ResType_NDB = 2064,
-        ResType_PTM = 2065,
-        ResType_PTT = 2066,
-        ResType_BAK = 2067,
-        ResType_LST = 2068,
-        ResType_TPC = 2069,
-        ResType_MDX = 2070,
-        ResType_TXB = 2071,
-        ResType_VIS = 2072,
-        ResType_MAP = 2073,
-        ResType_FX = 2100,
-        ResType_XML = 2101,
-        ResType_MML = 2102,
-        ResType_LYT = 3000,
-        ResType_CUT = 3001,
-        ResType_RIM = 3002,
-        ResType_PTH = 3003,
-        ResType_BWM = 3005,
-        ResType_RSV = 3009,
-        ResType_SIG = 3010,
-        ResType_XBX = 3011,
-        ResType_APL = 3012,
-        ResType_LIP = 3028,
-        ResType_ALS = 3029,
-        ResType_XLS = 3300,
-        ResType_SVR = 3301,
-        ResType_FXO = 3302,
-        ResType_PNG = 3303,
-        ResType_ART = 3304,
-        ResType_JPG = 3305,
-        ResType_IDS = 9996,
-        ResType_ERF = 9997,
-        ResType_BIF = 9998,
-        ResType_KEY = 9999
-    };
+#include "ECFileAccess/FileAccess.h"
+#include "ECFileAccess/DirectoryEntry.h"
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECList.h"
+#include <wchar.h>
+#undef RemoveDirectory
+#undef DeleteFile
+#undef CopyFile
+#include "EngineServices.h"
 
-    ECBase::ECString result;
-    switch (*type)
-    {
-    case ResType_None:
-        result.Assign(L"");
-        break;
-    case ResType_RES:
-        result.Assign(L"res");
-        break;
-    case ResType_BMP:
-        result.Assign(L"bmp");
-        break;
-    case ResType_MVE:
-        result.Assign(L"mve");
-        break;
-    case ResType_TGA:
-        result.Assign(L"tga");
-        break;
-    case ResType_WAV:
-        result.Assign(L"wav");
-        break;
-    case ResType_WFX:
-        result.Assign(L"wfx");
-        break;
-    case ResType_PLT:
-        result.Assign(L"plt");
-        break;
-    case ResType_INI:
-        result.Assign(L"ini");
-        break;
-    case ResType_MP3:
-        result.Assign(L"mp3");
-        break;
-    case ResType_MPG:
-        result.Assign(L"mpg");
-        break;
-    case ResType_TXT:
-        result.Assign(L"txt");
-        break;
-    case ResType_WMA:
-        result.Assign(L"wma");
-        break;
-    case ResType_WMV:
-        result.Assign(L"wmv");
-        break;
-    case ResType_XMV:
-        result.Assign(L"xmv");
-        break;
-    case ResType_LOG:
-        result.Assign(L"log");
-        break;
-    case ResType_PLH:
-        result.Assign(L"plh");
-        break;
-    case ResType_TEX:
-        result.Assign(L"tex");
-        break;
-    case ResType_MDL:
-        result.Assign(L"mdl");
-        break;
-    case ResType_THG:
-        result.Assign(L"thg");
-        break;
-    case ResType_FNT:
-        result.Assign(L"fnt");
-        break;
-    case ResType_LUA:
-        result.Assign(L"lua");
-        break;
-    case ResType_SLT:
-        result.Assign(L"slt");
-        break;
-    case ResType_NSS:
-        result.Assign(L"nss");
-        break;
-    case ResType_NCS:
-        result.Assign(L"ncs");
-        break;
-    case ResType_MOD:
-        result.Assign(L"mod");
-        break;
-    case ResType_ARE:
-        result.Assign(L"are");
-        break;
-    case ResType_SET:
-        result.Assign(L"set");
-        break;
-    case ResType_IFO:
-        result.Assign(L"ifo");
-        break;
-    case ResType_WOK:
-        result.Assign(L"wok");
-        break;
-    case ResType_2DA:
-        result.Assign(L"2da");
-        break;
-    case ResType_TLK:
-        result.Assign(L"tlk");
-        break;
-    case ResType_TXI:
-        result.Assign(L"txi");
-        break;
-    case ResType_GIT:
-        result.Assign(L"git");
-        break;
-    case ResType_BTI:
-        result.Assign(L"bti");
-        break;
-    case ResType_UTI:
-        result.Assign(L"uti");
-        break;
-    case ResType_BTC:
-        result.Assign(L"btc");
-        break;
-    case ResType_UTC:
-        result.Assign(L"utc");
-        break;
-    case ResType_PCK:
-        result.Assign(L"pck");
-        break;
-    case ResType_DLG:
-        result.Assign(L"dlg");
-        break;
-    case ResType_ITP:
-        result.Assign(L"itp");
-        break;
-    case ResType_BTT:
-        result.Assign(L"btt");
-        break;
-    case ResType_UTT:
-        result.Assign(L"utt");
-        break;
-    case ResType_DDS:
-        result.Assign(L"dds");
-        break;
-    case ResType_BTS:
-        result.Assign(L"bts");
-        break;
-    case ResType_UTS:
-        result.Assign(L"uts");
-        break;
-    case ResType_LTR:
-        result.Assign(L"ltr");
-        break;
-    case ResType_GFF:
-        result.Assign(L"gff");
-        break;
-    case ResType_FAC:
-        result.Assign(L"fac");
-        break;
-    case ResType_BTE:
-        result.Assign(L"bte");
-        break;
-    case ResType_UTE:
-        result.Assign(L"ute");
-        break;
-    case ResType_BTD:
-        result.Assign(L"btd");
-        break;
-    case ResType_UTD:
-        result.Assign(L"utd");
-        break;
-    case ResType_BTP:
-        result.Assign(L"btp");
-        break;
-    case ResType_UTP:
-        result.Assign(L"utp");
-        break;
-    case ResType_DFT:
-        result.Assign(L"dft");
-        break;
-    case ResType_GIC:
-        result.Assign(L"gic");
-        break;
-    case ResType_GUI:
-        result.Assign(L"gui");
-        break;
-    case ResType_CSS:
-        result.Assign(L"css");
-        break;
-    case ResType_CCS:
-        result.Assign(L"ccs");
-        break;
-    case ResType_BTM:
-        result.Assign(L"btm");
-        break;
-    case ResType_UTM:
-        result.Assign(L"utm");
-        break;
-    case ResType_DWK:
-        result.Assign(L"dwk");
-        break;
-    case ResType_PWK:
-        result.Assign(L"pwk");
-        break;
-    case ResType_BTG:
-        result.Assign(L"btg");
-        break;
-    case ResType_UTG:
-        result.Assign(L"utg");
-        break;
-    case ResType_JRL:
-        result.Assign(L"jrl");
-        break;
-    case ResType_SAV:
-        result.Assign(L"sav");
-        break;
-    case ResType_UTW:
-        result.Assign(L"utw");
-        break;
-    case ResType_4PC:
-        result.Assign(L"4pc");
-        break;
-    case ResType_SSF:
-        result.Assign(L"ssf");
-        break;
-    case ResType_NDB:
-        result.Assign(L"ndb");
-        break;
-    case ResType_PTM:
-        result.Assign(L"ptm");
-        break;
-    case ResType_PTT:
-        result.Assign(L"ptt");
-        break;
-    case ResType_BAK:
-        result.Assign(L"bak");
-        break;
-    case ResType_LST:
-        result.Assign(L"lst");
-        break;
-    case ResType_TPC:
-        result.Assign(L"tpc");
-        break;
-    case ResType_MAP:
-        result.Assign(L"map");
-        break;
-    case ResType_HAK:
-        result.Assign(L"hak");
-        break;
-    case ResType_NWM:
-        result.Assign(L"nwm");
-        break;
-    case ResType_BIK:
-        result.Assign(L"bik");
-        break;
-    case ResType_FX:
-        result.Assign(L"fx");
-        break;
-    case ResType_XML:
-        result.Assign(L"xml");
-        break;
-    case ResType_MML:
-        result.Assign(L"mml");
-        break;
-    case ResType_VIS:
-        result.Assign(L"vis");
-        break;
-    case ResType_TXB:
-        result.Assign(L"txb");
-        break;
-    case ResType_MDX:
-        result.Assign(L"mdx");
-        break;
-    case ResType_LYT:
-        result.Assign(L"lyt");
-        break;
-    case ResType_CUT:
-        result.Assign(L"cut");
-        break;
-    case ResType_APL:
-        result.Assign(L"apl");
-        break;
-    case ResType_ALS:
-        result.Assign(L"als");
-        break;
-    case ResType_RIM:
-        result.Assign(L"rim");
-        break;
-    case ResType_PTH:
-        result.Assign(L"pth");
-        break;
-    case ResType_LIP:
-        result.Assign(L"lip");
-        break;
-    case ResType_BWM:
-        result.Assign(L"bwm");
-        break;
-    case ResType_RSV:
-        result.Assign(L"rsv");
-        break;
-    case ResType_SIG:
-        result.Assign(L"sig");
-        break;
-    case ResType_XBX:
-        result.Assign(L"xbx");
-        break;
-    case ResType_XLS:
-        result.Assign(L"xls");
-        break;
-    case ResType_SVR:
-        result.Assign(L"svr");
-        break;
-    case ResType_FXO:
-        result.Assign(L"fxo");
-        break;
-    case ResType_PNG:
-        result.Assign(L"png");
-        break;
-    case ResType_ART:
-        result.Assign(L"art");
-        break;
-    case ResType_JPG:
-        result.Assign(L"jpg");
-        break;
-    case ResType_IDS:
-        result.Assign(L"ids");
-        break;
-    case ResType_KEY:
-        result.Assign(L"key");
-        break;
-    case ResType_BIF:
-        result.Assign(L"bif");
-        break;
-    case ResType_ERF:
-        result.Assign(L"erf");
-        break;
-    default:
-        result.Assign(L"");
-        break;
-    }
-    return result;
+template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
+
+template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(
+    const ECFileAccess::DirectoryEntry &);
+
+__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(0)
+{
 }
+
+extern EngineServices *g_services;
+
+__declspec(noinline) ECFileAccess::Aliases *__fastcall GetServiceAliases(EngineServices *services);
+
+namespace ECFileAccess
+{
+bool __stdcall FindLanguageEntry(const ECBase::ECString *path, void *unused, ECBase::ECString *wanted,
+                                 ECBase::ECDynArray<ECBase::ECString> *fallbacks, ECBase::ECString *out);
+
+bool DeleteFile(const ECBase::ECString &path) throw();
+
+bool RemoveDirectory(const ECBase::ECString *path);
+
+bool CopyFile(const ECBase::ECString &source, const ECBase::ECString &destination, bool failIfExists);
+
+bool CreateDirectory(const ECBase::ECString &path, bool recursive);
+
+bool FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern, ECBase::ECList<DirectoryEntry> &files,
+               bool sort);
+
+bool FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *files, bool sort);
+
+bool DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bool d);
+
+} // namespace ECFileAccess
+
+static __forceinline const wchar_t &LastPathCharacter(const ECBase::ECString &path)
+{
+    unsigned int length = path.size();
+    unsigned int index = length - 1;
+    if (index <= length)
+    {
+        return path.c_str()[index];
+    }
+    return path.c_str()[length];
+}
+
+#include "SaveGame.h"
+#include "Gff4/BlockRef.h"
+#include "LocString.h"
+#include "CClientOptions.h"
+#include "CCParty.h"
+#include "Eclipse/GroupedInputMappings.h"
+#include <windows.h>
+#include "C2DASource.h"
+#include <string.h>
+#include <stdarg.h>
+#include <xstring>
+#include "CRules.h"
+#include "GUI/GUISystem.h"
+#include "CClientExoApp.h"
+#include "GUI/ScaleformManager.h"
+#include "GuiMovie.h"
+#include "gfx/GFxPlayer.h"
+#include "GUI/HighlightInfo.h"
+#include "ECResMan/ResMan.h"
+#include "Game/ScriptConstants.h"
+#include "Gff4/FieldIds.h"
+#include "GUI/TournamentScoreboardEntry.h"
+#include "EclipseGame.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "LockerUploadRequest.h"
+#include "OnlineFeatures.h"
+#include "PopupData.h"
+
+// From src/GUI/0x004CA960_Crc32.cpp
+// Candidate for 0x004CA960 Crc32.
+
+extern const unsigned int g_crc32Table[256];
+
+extern CClientOptions *g_ClientOptions;
+
+extern GUI::ScaleformManager *g_scaleformManager;
+
+namespace CharGen
+{
+extern wchar_t *s_rimNames[2];
+
+extern unsigned s_rimCount;
+
+void ReleaseRims();
+
+} // namespace CharGen
+
+#include "ECMemory/ECMemory.h"
+#include "ECMemory/Pools.h"
+#include <new>
+#include "ScriptVariableNames.h"
+#include "ClampedUnitFloat.h"
+#include "Rect.h"
 
 // FUNCTION: 0x004CA590
 void ECFileAccess::Aliases::Clear()
@@ -481,6 +146,60 @@ void ECFileAccess::Aliases::Clear()
 ECFileAccess::Aliases::~Aliases()
 {
     Clear();
+}
+
+// FUNCTION: 0x004CA620
+bool ECFileAccess::Aliases::Add(void *name, void *path)
+{
+    bool result = false;
+    if (static_cast<ECBase::ECString *>(name)->size() > 0)
+    {
+        AliasNode *cur = head;
+        AliasNode *prev = 0;
+        bool found = false;
+        if (cur != 0)
+        {
+            do
+            {
+                if (found)
+                {
+                    goto done;
+                }
+                if (cur->entry.first == *static_cast<ECBase::ECString *>(name))
+                {
+                    found = true;
+                }
+                else
+                {
+                    if (cur->entry.first > *static_cast<ECBase::ECString *>(name))
+                    {
+                        break;
+                    }
+                    prev = cur;
+                    cur = cur->next;
+                }
+            } while (cur != 0);
+            if (found)
+            {
+                goto done;
+            }
+        }
+        AliasNode *node = new AliasNode;
+        node->entry.first = *static_cast<ECBase::ECString *>(name);
+        node->entry.second = *static_cast<ECBase::ECString *>(path);
+        node->next = cur;
+        if (prev != 0)
+        {
+            prev->next = node;
+        }
+        else
+        {
+            head = node;
+        }
+        result = true;
+    }
+done:
+    return result;
 }
 
 // FUNCTION: 0x004CA710
@@ -575,4 +294,74 @@ int ECFileAccess::Aliases::HasExtensionOfThree(const ECBase::ECString *name)
 ECFileAccess::Aliases::Aliases()
 {
     head = 0;
+}
+
+// FUNCTION: 0x004CA960
+unsigned int Crc32(const unsigned char *data, unsigned int len)
+{
+    unsigned int crc = 0xffffffff;
+    unsigned int i = 0;
+    unsigned int n = len;
+    if (n > 0)
+    {
+        do
+        {
+            unsigned int low = crc & 0xff;
+            unsigned int idx = data[i] ^ low;
+            crc = (crc >> 8) ^ g_crc32Table[idx];
+            i = i + 1;
+        } while (i < n);
+    }
+    return ~crc;
+}
+
+const unsigned int g_crc32Table[256] = {
+    0,          0x77073096, 0xee0e612c, 0x990951ba, 0x76dc419,  0x706af48f, 0xe963a535, 0x9e6495a3, 0xedb8832,
+    0x79dcb8a4, 0xe0d5e91e, 0x97d2d988, 0x9b64c2b,  0x7eb17cbd, 0xe7b82d07, 0x90bf1d91, 0x1db71064, 0x6ab020f2,
+    0xf3b97148, 0x84be41de, 0x1adad47d, 0x6ddde4eb, 0xf4d4b551, 0x83d385c7, 0x136c9856, 0x646ba8c0, 0xfd62f97a,
+    0x8a65c9ec, 0x14015c4f, 0x63066cd9, 0xfa0f3d63, 0x8d080df5, 0x3b6e20c8, 0x4c69105e, 0xd56041e4, 0xa2677172,
+    0x3c03e4d1, 0x4b04d447, 0xd20d85fd, 0xa50ab56b, 0x35b5a8fa, 0x42b2986c, 0xdbbbc9d6, 0xacbcf940, 0x32d86ce3,
+    0x45df5c75, 0xdcd60dcf, 0xabd13d59, 0x26d930ac, 0x51de003a, 0xc8d75180, 0xbfd06116, 0x21b4f4b5, 0x56b3c423,
+    0xcfba9599, 0xb8bda50f, 0x2802b89e, 0x5f058808, 0xc60cd9b2, 0xb10be924, 0x2f6f7c87, 0x58684c11, 0xc1611dab,
+    0xb6662d3d, 0x76dc4190, 0x1db7106,  0x98d220bc, 0xefd5102a, 0x71b18589, 0x6b6b51f,  0x9fbfe4a5, 0xe8b8d433,
+    0x7807c9a2, 0xf00f934,  0x9609a88e, 0xe10e9818, 0x7f6a0dbb, 0x86d3d2d,  0x91646c97, 0xe6635c01, 0x6b6b51f4,
+    0x1c6c6162, 0x856530d8, 0xf262004e, 0x6c0695ed, 0x1b01a57b, 0x8208f4c1, 0xf50fc457, 0x65b0d9c6, 0x12b7e950,
+    0x8bbeb8ea, 0xfcb9887c, 0x62dd1ddf, 0x15da2d49, 0x8cd37cf3, 0xfbd44c65, 0x4db26158, 0x3ab551ce, 0xa3bc0074,
+    0xd4bb30e2, 0x4adfa541, 0x3dd895d7, 0xa4d1c46d, 0xd3d6f4fb, 0x4369e96a, 0x346ed9fc, 0xad678846, 0xda60b8d0,
+    0x44042d73, 0x33031de5, 0xaa0a4c5f, 0xdd0d7cc9, 0x5005713c, 0x270241aa, 0xbe0b1010, 0xc90c2086, 0x5768b525,
+    0x206f85b3, 0xb966d409, 0xce61e49f, 0x5edef90e, 0x29d9c998, 0xb0d09822, 0xc7d7a8b4, 0x59b33d17, 0x2eb40d81,
+    0xb7bd5c3b, 0xc0ba6cad, 0xedb88320, 0x9abfb3b6, 0x3b6e20c,  0x74b1d29a, 0xead54739, 0x9dd277af, 0x4db2615,
+    0x73dc1683, 0xe3630b12, 0x94643b84, 0xd6d6a3e,  0x7a6a5aa8, 0xe40ecf0b, 0x9309ff9d, 0xa00ae27,  0x7d079eb1,
+    0xf00f9344, 0x8708a3d2, 0x1e01f268, 0x6906c2fe, 0xf762575d, 0x806567cb, 0x196c3671, 0x6e6b06e7, 0xfed41b76,
+    0x89d32be0, 0x10da7a5a, 0x67dd4acc, 0xf9b9df6f, 0x8ebeeff9, 0x17b7be43, 0x60b08ed5, 0xd6d6a3e8, 0xa1d1937e,
+    0x38d8c2c4, 0x4fdff252, 0xd1bb67f1, 0xa6bc5767, 0x3fb506dd, 0x48b2364b, 0xd80d2bda, 0xaf0a1b4c, 0x36034af6,
+    0x41047a60, 0xdf60efc3, 0xa867df55, 0x316e8eef, 0x4669be79, 0xcb61b38c, 0xbc66831a, 0x256fd2a0, 0x5268e236,
+    0xcc0c7795, 0xbb0b4703, 0x220216b9, 0x5505262f, 0xc5ba3bbe, 0xb2bd0b28, 0x2bb45a92, 0x5cb36a04, 0xc2d7ffa7,
+    0xb5d0cf31, 0x2cd99e8b, 0x5bdeae1d, 0x9b64c2b0, 0xec63f226, 0x756aa39c, 0x26d930a,  0x9c0906a9, 0xeb0e363f,
+    0x72076785, 0x5005713,  0x95bf4a82, 0xe2b87a14, 0x7bb12bae, 0xcb61b38,  0x92d28e9b, 0xe5d5be0d, 0x7cdcefb7,
+    0xbdbdf21,  0x86d3d2d4, 0xf1d4e242, 0x68ddb3f8, 0x1fda836e, 0x81be16cd, 0xf6b9265b, 0x6fb077e1, 0x18b74777,
+    0x88085ae6, 0xff0f6a70, 0x66063bca, 0x11010b5c, 0x8f659eff, 0xf862ae69, 0x616bffd3, 0x166ccf45, 0xa00ae278,
+    0xd70dd2ee, 0x4e048354, 0x3903b3c2, 0xa7672661, 0xd06016f7, 0x4969474d, 0x3e6e77db, 0xaed16a4a, 0xd9d65adc,
+    0x40df0b66, 0x37d83bf0, 0xa9bcae53, 0xdebb9ec5, 0x47b2cf7f, 0x30b5ffe9, 0xbdbdf21c, 0xcabac28a, 0x53b39330,
+    0x24b4a3a6, 0xbad03605, 0xcdd70693, 0x54de5729, 0x23d967bf, 0xb3667a2e, 0xc4614ab8, 0x5d681b02, 0x2a6f2b94,
+    0xb40bbe37, 0xc30c8ea1, 0x5a05df1b, 0x2d02ef8d};
+
+// FUNCTION: 0x004CA9A0
+unsigned int Crc32Wide(const void *data, int length)
+{
+    unsigned int crc = 0xFFFFFFFFu;
+    unsigned int n = (unsigned int)(length * 2);
+    if (n != 0)
+    {
+        const unsigned char *p = (const unsigned char *)data + 1;
+        unsigned int count = ((n - 1) >> 1) + 1;
+        do
+        {
+            crc = (crc >> 8) ^ g_crc32Table[(crc & 0xFF) ^ p[-1]];
+            crc = (crc >> 8) ^ g_crc32Table[(crc & 0xFF) ^ p[0]];
+            p += 2;
+            --count;
+        } while (count != 0);
+    }
+    return ~crc;
 }

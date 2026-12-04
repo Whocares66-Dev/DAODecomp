@@ -2,17 +2,6 @@
 #include <new>
 #include <windows.h>
 
-// FUNCTION: 0x0048A970
-inline __declspec(noinline) IniFile::IniFile() : sections(ListDefault())
-{
-}
-
-// FUNCTION: 0x0048A9D0
-inline __declspec(noinline) IniFile::~IniFile()
-{
-    Clear();
-}
-
 void dao_emit_IniFile_specials(void *mem)
 {
     IniFile *p = ::new (mem) IniFile();

@@ -28,26 +28,6 @@ bool CCParty::HandleMessage_ToggleHoldPartyMessage(void *message)
     return true;
 }
 
-// From src/Game/0x006435C0_CreatureProperties_GetTotal.cpp
-// FUNCTION: 0x006435C0
-float CreatureProperties::GetTotal(unsigned int id)
-{
-    if (id < 1000 && id < size() && *GetOrDefault(id))
-    {
-        return (*GetProperty(id))->GetTotal();
-    }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.size() &&
-             *((CreatureProperties *)&heroicProperties)->GetProperty(id - 1000))
-    {
-        return (*((CreatureProperties *)&heroicProperties)->GetProperty(id - 1000))->GetTotal();
-    }
-    else if (id >= 2000 && id - 2000 < s_partyProperties.size() && *s_partyProperties.GetOrDefault(id - 2000))
-    {
-        return (*((CreatureProperties *)&s_partyProperties)->GetProperty(id - 2000))->GetTotal();
-    }
-    return 0.0f;
-}
-
 // From src/Game/0x006AE360_CCItem_HasReservation.cpp
 // FUNCTION: 0x006AE360
 bool CCItem::HasReservation(unsigned int creatureId)

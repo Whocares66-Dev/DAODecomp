@@ -8,10 +8,6 @@
 #undef DeleteFile
 #undef CopyFile
 
-template <> __forceinline std::pair<ECBase::ECString, ECBase::ECString>::pair() : first(), second()
-{
-}
-
 #include "ECFileAccess/Aliases.h"
 #include "EngineServices.h"
 
@@ -25,11 +21,6 @@ __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0),
 
 extern ECBase::ECString g_emptyString;
 extern EngineServices *g_services;
-
-__declspec(noinline) ECFileAccess::Aliases *__fastcall GetServiceAliases(EngineServices *services)
-{
-    return services->aliases;
-}
 
 namespace ECFileAccess
 {
@@ -54,60 +45,6 @@ static __forceinline const wchar_t &LastPathCharacter(const ECBase::ECString &pa
         return path.c_str()[index];
     }
     return path.c_str()[length];
-}
-
-// FUNCTION: 0x00409EA0
-bool __stdcall ECFileAccess::FindLanguageEntry(const ECBase::ECString *path, void *unused, ECBase::ECString *wanted,
-                                               ECBase::ECDynArray<ECBase::ECString> *fallbacks, ECBase::ECString *out)
-{
-    ECBase::ECList<DirectoryEntry> files((DirectoryEntry()));
-    if (FindAllFiles(path, &files, false))
-    {
-        ECBase::ECList<DirectoryEntry>::Cursor it;
-        DirectoryEntry current;
-        current = *files.front(&it);
-        while (it.second)
-        {
-            if (current.name.EqualsNoCase(*wanted))
-            {
-                *out = current.name;
-                return true;
-            }
-            current = *files.GetNext(&it);
-        }
-
-        for (unsigned i = 0; i < fallbacks->size(); ++i)
-        {
-            current = *files.front(&it);
-            while (it.second)
-            {
-                if (current.name.EqualsNoCase((*fallbacks)[i]))
-                {
-                    *out = current.name;
-                    return false;
-                }
-                current = *files.GetNext(&it);
-            }
-        }
-
-        current = *files.front(&it);
-        *out = current.name;
-        return false;
-    }
-
-    *out = g_emptyString;
-    return false;
-}
-
-// FUNCTION: 0x004C0010
-ECFileAccess::Aliases *ECFileAccess::Aliases::Get()
-{
-    EngineServices *services = g_services;
-    if (services != 0)
-    {
-        return GetServiceAliases(services);
-    }
-    return 0;
 }
 
 // FUNCTION: 0x004C8F60
@@ -276,60 +213,6 @@ bool __cdecl ECFileAccess::DeleteTree(const ECBase::ECString &path, bool a, bool
     if (b && ok == true)
         ok = RemoveDirectory(&dir);
     return ok;
-}
-
-// FUNCTION: 0x004CA620
-bool ECFileAccess::Aliases::Add(void *name, void *path)
-{
-    bool result = false;
-    if (static_cast<ECBase::ECString *>(name)->size() > 0)
-    {
-        AliasNode *cur = head;
-        AliasNode *prev = 0;
-        bool found = false;
-        if (cur != 0)
-        {
-            do
-            {
-                if (found)
-                {
-                    goto done;
-                }
-                if (cur->entry.first == *static_cast<ECBase::ECString *>(name))
-                {
-                    found = true;
-                }
-                else
-                {
-                    if (cur->entry.first > *static_cast<ECBase::ECString *>(name))
-                    {
-                        break;
-                    }
-                    prev = cur;
-                    cur = cur->next;
-                }
-            } while (cur != 0);
-            if (found)
-            {
-                goto done;
-            }
-        }
-        AliasNode *node = new AliasNode;
-        node->entry.first = *static_cast<ECBase::ECString *>(name);
-        node->entry.second = *static_cast<ECBase::ECString *>(path);
-        node->next = cur;
-        if (prev != 0)
-        {
-            prev->next = node;
-        }
-        else
-        {
-            head = node;
-        }
-        result = true;
-    }
-done:
-    return result;
 }
 
 // FUNCTION: 0x004C93E0 std::list<ECFileAccess::DirectoryEntry>::push_back

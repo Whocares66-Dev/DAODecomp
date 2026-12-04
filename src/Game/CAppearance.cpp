@@ -22,6 +22,10 @@ template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<Graphics
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "TintFile.h"
+#include "SaveGame.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
+#include "Gff4/FieldIds.h"
 #include <math.h>
 #include <string.h>
 #include "CCCreature.h"
@@ -123,8 +127,6 @@ __declspec(noinline) void CAppearance::SetSkinTint(int value)
 }
 
 extern "C" void _ReadWriteBarrier(void);
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 static __forceinline int ReadAppearanceInt(CResGFF *gff, unsigned int *handle, char *name, int *success,
                                            unsigned int value)
@@ -1680,7 +1682,6 @@ class __declspec(novtable) AppearanceCache::AppearanceEntry;
 AppearanceCache::AppearanceEntry::~AppearanceEntry()
 {
 }
-
 // FUNCTION: 0x0074A440
 CAppearance::CAppearance()
     : bodyTintMask(0), originalBodyTintMask(0), skinTint(0), bodyTint(0), originalBodyTint(0), tattooTint(0),

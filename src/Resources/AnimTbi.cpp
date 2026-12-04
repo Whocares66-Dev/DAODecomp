@@ -5,6 +5,8 @@
 #include "Gff4/FieldIds.h"
 #include <wchar.h>
 
+extern const unsigned int DAT_00AF046C;
+
 typedef std::_Tree<std::_Tmap_traits<AnimTbi::BlendMap::key_type, void *, AnimTbi::BlendMap::key_compare,
                                      AnimTbi::BlendMap::allocator_type, false> >
     BlendTree;
@@ -12,7 +14,6 @@ template __declspec(noinline) BlendTree::_Nodeptr BlendTree::_Buynode();
 // FUNCTION: 0x00A69330 std::_Tree<std::_Tmap_traits<AnimTbi::BlendKey,void *>>::insert
 template __declspec(noinline) std::pair<BlendTree::iterator, bool> BlendTree::insert(const BlendTree::value_type &);
 template __declspec(noinline) BlendTree::iterator BlendTree::find(const BlendTree::key_type &);
-extern const unsigned int DAT_00AF046C;
 
 AnimTbi::BlendCurves::~BlendCurves()
 {
@@ -107,6 +108,16 @@ AnimTbi *AnimTbi::Acquire(const ECBase::ECString &name)
     }
     ++tbi->refCount;
     return tbi;
+}
+
+// FUNCTION: 0x00A698A0
+void AnimTbi::Release()
+{
+    refCount = refCount - 1;
+    if (refCount == 0)
+    {
+        s_cache.map.erase(name);
+    }
 }
 
 WStringMap<AnimTbi *> AnimTbi::s_cache(0);

@@ -52,36 +52,5 @@ class IB
 
 ServiceHubImpl *FUN_0041E250();
 
-// FUNCTION: 0x004914C0
-bool LockerManager::AcquireLockerUrl()
-{
-    if (FUN_0041E250() != 0)
-    {
-        if (FUN_0041E250()->GetService0() != 0)
-        {
-            if (static_cast<IB *>(FUN_0041E250()->GetService0())->vf00() != 0)
-            {
-                static_cast<IB *>(FUN_0041E250()->GetService0())->vf2C(download2924);
-                IC *u = static_cast<IB *>(FUN_0041E250()->GetService0())->vf00();
-                u->vf04(download2924, download2928, 10000);
-                if (download2928->HasError() == 1 || download2928->GetStatus() != 0)
-                {
-                    ECBase::ECString w130;
-                    w130 = EclipseGame::Get()->GetOnlineFeatures()->GetFeslErrorText(download2928->GetStatus(), 0, 0);
-                    OnlineDebugOutput(0, "GetStats() Failed to obtain Locker URL!\n");
-                }
-                else
-                {
-                    Fesl::TagBufferReader buf;
-                    buf.ReadUrl(download2928);
-                    wname4 = buf.GetValue();
-                    return true;
-                }
-            }
-        }
-    }
-    return false;
-}
-
 // FUNCTION: 0x00491A90 std::vector<LockerUploadRequest>::size
 template std::vector<LockerUploadRequest>::size_type std::vector<LockerUploadRequest>::size() const;

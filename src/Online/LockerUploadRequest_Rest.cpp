@@ -1,4 +1,3 @@
-void __cdecl operator delete(void *) throw();
 #include "LockerUploadRequest.h"
 
 #include <stddef.h>
@@ -39,21 +38,4 @@ LockerUploadRequest::~LockerUploadRequest()
         ::operator delete((void *)buffer);
         buffer = 0;
     }
-}
-
-// From src/Online/0x00491900_LockerUploadRequest_operator.cpp
-// FUNCTION: 0x00491900
-LockerUploadRequest &LockerUploadRequest::operator=(const LockerUploadRequest &other)
-{
-    buffer = other.buffer;
-    bufferSize = other.bufferSize;
-    fileName = other.fileName;
-    directory = other.directory;
-    description = other.description;
-    resourceType = other.resourceType;
-    category = other.category;
-    overwrite = other.overwrite;
-    isPublic = other.isPublic;
-    silent = other.silent;
-    return *this;
 }

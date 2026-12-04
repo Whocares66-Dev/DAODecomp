@@ -1142,15 +1142,6 @@ void Renderer::SubmissionStage::SetRenderMode(int mode)
 {
     renderMode = mode;
 }
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
-// FUNCTION: 0x004CE240
-int Renderer::SOSemanticOverride::Get()
-{
-    return 3;
-}
-
 Vector3 Renderer::SODistanceSort::s_eyePosition;
 
 // the exe folds this trivial body with Stub::ReturnTwo (0x004CCAE0)

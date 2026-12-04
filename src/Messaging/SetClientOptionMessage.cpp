@@ -4,23 +4,6 @@
 Messages::ClassInfo SetClientOptionMessage::s_classInfo = {-1, 0};
 unsigned int SetClientOptionMessage::GetType::s_guard;
 
-// From src/Messaging/0x005DD6D0_SetClientOptionMessage_GetType.cpp
-// FUNCTION: 0x005DD6D0
-void *SetClientOptionMessage::GetType()
-{
-    if ((SetClientOptionMessage::GetType::s_guard & 1) == 0)
-    {
-        SetClientOptionMessage::GetType::s_guard = SetClientOptionMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
-}
-
 // From
 // src/Messaging/0x007756D0_SetClientOptionMessage_SetClientOptionMessage.cpp
 // FUNCTION: 0x007756D0

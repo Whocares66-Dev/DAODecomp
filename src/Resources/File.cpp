@@ -1,18 +1,60 @@
+// The original translation unit of the object 0x004D92C0..0x004DF4E0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadBarrier, _ReadWriteBarrier)
-#include "Gff4/File.h"
-#include "Gff4/TypeWord.h"
-#include "Gff4/Template.h"
-#include "Gff4/TemplateView.h"
-#include "Gff4/Field.h"
-#include "Gff4/Block.h"
-#include "ECBase/ECDynArray.h"
-#include "ECMemory/Pools.h"
-#include "Map.h"
-#include "CLCDBase.h"
-#include <string.h>
 #include <algorithm>
+#include <stdlib.h>
+#include <string.h>
+#include <wchar.h>
+#include <xmmintrin.h>
+#include "Endian.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "ECMemory/Pools.h"
+#include "Gff4/Field.h"
+#include "Gff4/Template.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/Block.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/File.h"
+#include "Gff4/RootedFile.h"
 #include "Gff4/ImageView.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/BlockRef.h"
+#include "LocString.h"
+#include "Map.h"
+#include "Quaternion.h"
+#include "StringTable.h"
+#include "TintBlock.h"
+#include "CLCDBase.h"
+
+// GFF4 primitive field type codes (low 16 bits of a type word).
+namespace
+{
+enum FieldTypeCode
+{
+    kFieldTypeUint8 = 0,
+    kFieldTypeSint8 = 1,
+    kFieldTypeUint16 = 2,
+    kFieldTypeSint16 = 3,
+    kFieldTypeUint32 = 4,
+    kFieldTypeSint32 = 5,
+    kFieldTypeUint64 = 6,
+    kFieldTypeSint64 = 7,
+    kFieldTypeFloat32 = 8,
+    kFieldTypeFloat64 = 9,
+    kFieldTypeVector3f = 10,
+    kFieldTypeVector4f = 12,
+    kFieldTypeQuaternionf = 13,
+    kFieldTypeString = 14,
+    kFieldTypeColor4f = 15,
+    kFieldTypeMatrix4x4f = 16,
+    kFieldTypeTlkString = 17
+};
+} // namespace
+
+template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
 
 namespace Gff4
 {
@@ -25,6 +67,7 @@ extern const unsigned int DAT_00AF0F9C;
 namespace
 {
 typedef Map<unsigned int, Gff4::Block *> BlockMap;
+
 }
 
 static __forceinline unsigned int ReadOffsetAt(Gff4::Block *block, unsigned int key)
@@ -51,6 +94,199 @@ static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, u
     field.label = id;
     field.typeWord = type;
     field.offset = offset;
+}
+
+template <class T> struct VectorLayout
+{
+    void *unk0;
+    T *first;
+    T *last;
+    T *end;
+};
+
+static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
+{
+    return field->offset;
+}
+
+static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
+{
+    return field->offset;
+}
+
+static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
+{
+    Gff4::File *file = ref->block->file;
+    return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
+}
+
+static __forceinline unsigned int AddOffset(unsigned int a, unsigned int b)
+{
+    return a + b;
+}
+
+static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
+                                                   unsigned int &alignment)
+{
+    Gff4::File *file = block->file;
+    alignment = padding = size = 0;
+    return file;
+}
+
+static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
+                                           unsigned int type)
+{
+    result->blockOffset = offset;
+    result->block = block;
+    result->offset = type;
+}
+
+using namespace Gff4;
+
+__forceinline bool IsGff4(const ImageView &view)
+{
+    return view.data != 0 && view.size > 0x1c && *(const int *)view.data == 0x20464647 &&
+           ((const int *)view.data)[1] == 0x302e3456;
+}
+
+// SAMEUNIT: 0x00474E10
+inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
+{
+    *(unsigned int *)((unsigned char *)this->data + offset) = *value;
+}
+
+static __forceinline Gff4::TypeWord ElementType(const unsigned int &bits)
+{
+    return Gff4::TypeWord(bits);
+}
+
+static __forceinline Gff4::TypeWord ElementType(const Gff4::TypeWord &list)
+{
+    return Gff4::TypeWord(list.value & 0x7fffffff);
+}
+
+// FUNCTION: 0x004D92C0
+unsigned int __cdecl Gff4::GetPrimitiveSize(unsigned int type)
+{
+    switch (type)
+    {
+    case kFieldTypeUint8:
+        return 1;
+    case kFieldTypeSint8:
+        return 1;
+    case kFieldTypeUint16:
+        return 2;
+    case kFieldTypeSint16:
+        return 2;
+    case kFieldTypeUint64:
+        return 8;
+    case kFieldTypeSint64:
+        return 8;
+    case kFieldTypeFloat64:
+        return 8;
+    case kFieldTypeTlkString:
+        return 8;
+    case kFieldTypeVector3f:
+        return 0x10;
+    case kFieldTypeVector4f:
+        return 0x10;
+    case kFieldTypeQuaternionf:
+        return 0x10;
+    case kFieldTypeColor4f:
+        return 0x10;
+    case kFieldTypeMatrix4x4f:
+        return 0x40;
+    default:
+        return 4;
+    }
+}
+
+namespace Gff4
+{
+// FUNCTION: 0x004D9340
+unsigned int __cdecl GetPrimitiveAlignment(unsigned int type)
+{
+    switch (type)
+    {
+    case kFieldTypeUint8:
+        return 1;
+    case kFieldTypeSint8:
+        return 1;
+    case kFieldTypeUint16:
+        return 2;
+    case kFieldTypeSint16:
+        return 2;
+    case kFieldTypeUint32:
+        return 4;
+    case kFieldTypeSint32:
+        return 4;
+    case kFieldTypeUint64:
+        return 8;
+    case kFieldTypeSint64:
+        return 8;
+    case kFieldTypeFloat32:
+        return 4;
+    case kFieldTypeFloat64:
+        return 8;
+    case kFieldTypeVector3f:
+        return 16;
+    case 11:
+        return 4;
+    case kFieldTypeVector4f:
+        return 16;
+    case kFieldTypeQuaternionf:
+        return 16;
+    case kFieldTypeString:
+        return 4;
+    case kFieldTypeColor4f:
+        return 16;
+    case kFieldTypeMatrix4x4f:
+        return 16;
+    case kFieldTypeTlkString:
+        return 4;
+    }
+    return 4;
+}
+
+} // namespace Gff4
+
+// FUNCTION: 0x004D9450
+Gff4::Block::Block(File *file, unsigned int typeWord, void *data, unsigned int size, unsigned int count)
+{
+    this->file = file;
+    this->typeWord = typeWord;
+    this->data = data;
+    this->size = size;
+    this->buffer = (void *)count;
+    this->children = 0;
+}
+
+// From src/Resources/0x004D9480_Gff4_TypeWord_IsGenericReference.cpp
+// FUNCTION: 0x004D9480
+inline __declspec(noinline) int Gff4::TypeWord::IsGenericReference() const
+{
+    bool flag = ((value >> 0x1d) & 1) != 0;
+    unsigned int lo = value & 0xffff;
+    if (flag)
+    {
+        if (lo == 0xffff)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int dao_emit_TypeWord_IsGenericReference(const Gff4::TypeWord *tw)
+{
+    return tw->IsGenericReference();
+}
+
+// From src/Resources/0x004D9680_Gff4_Field_LabelLess.cpp
+// FUNCTION: 0x004D9680
+bool __cdecl Gff4::Field::LabelLess(void *a, void *b)
+{
+    return *(unsigned int *)a < *(unsigned int *)b;
 }
 
 // FUNCTION: 0x004D96A0
@@ -86,6 +322,46 @@ void Gff4::File::SetPlatform(int platform)
     head.SetPlatform(platform);
 }
 
+struct BlockChildMap : Map<unsigned int, Gff4::Block *>
+{
+    __declspec(noinline) void BeginInto(Iterator &first) const;
+
+    __declspec(noinline) Iterator Erase(Iterator &current)
+    {
+        Iterator next;
+        if (current.valid)
+        {
+            current.valid = false;
+            next.it = entries.erase(current.it);
+            if (next.it != entries.end())
+                next.valid = true;
+        }
+        return next;
+    }
+};
+
+// FUNCTION: 0x004D9840
+inline __declspec(noinline) void BlockChildMap::BeginInto(Iterator &first) const
+{
+    if (entries.size() == 0)
+    {
+        first.valid = false;
+    }
+    else
+    {
+        first.it = const_cast<Tree &>(entries).begin();
+        first.valid = true;
+    }
+}
+
+// From src/Resources/0x004D9CF0_Gff4_Template_GetView.cpp
+// FUNCTION: 0x004D9CF0
+Gff4::View Gff4::Template::GetView() const
+{
+    const std::vector<FieldEntry> &v = reinterpret_cast<const std::vector<FieldEntry> &>(fields);
+    return View(this, v.size() != 0 ? &*v.begin() : 0);
+}
+
 // FUNCTION: 0x004D9D50
 Gff4::TemplateView *Gff4::File::GetTemplateView(TemplateView *out, unsigned int index)
 {
@@ -94,10 +370,219 @@ Gff4::TemplateView *Gff4::File::GetTemplateView(TemplateView *out, unsigned int 
     return out;
 }
 
+// FUNCTION: 0x004D9DB0
+inline __declspec(noinline) bool Gff4::Block::FindChild(unsigned int offset, Block **child)
+{
+    Block *result = 0;
+    if (children)
+    {
+        Map<unsigned int, Block *>::Iterator i = static_cast<Map<unsigned int, Block *> *>(children)->TryFind(offset);
+        if (i.valid)
+            result = i.it->second;
+    }
+    *child = result;
+    return result != 0;
+}
+
+bool dao_emit_Block_comdats(Gff4::Block *b, unsigned int offset, const unsigned int *v, Gff4::Block **child);
+
+// FUNCTION: 0x004D9E10
+bool Gff4::Block::FindChild(unsigned int offset, const Block **child) const
+{
+    const Block *result = 0;
+    if (children)
+    {
+        typedef Map<unsigned int, Block *> ChildMap;
+        ChildMap::Iterator found((ChildMap::Iterator::UninitTag()));
+        found = static_cast<ChildMap *>(children)->TryFind(offset);
+        if (found.valid)
+        {
+            result = found.it->second;
+        }
+    }
+    *child = result;
+    return result != 0;
+}
+
+// FUNCTION: 0x004D9E70
+bool Gff4::File::StructTypesMatch(File *fileA, TypeWord typeA, File *fileB, TypeWord typeB)
+{
+    bool result = false;
+    do
+    {
+        unsigned char hiA = (unsigned char)(typeA.value >> 30);
+        if ((hiA & 1) == 0)
+        {
+            break;
+        }
+        unsigned char hiB = (unsigned char)(typeB.value >> 30);
+        if ((hiB & 1) == 0)
+        {
+            break;
+        }
+        if (((typeA.value & 0xffff) != 0) || ((typeB.value & 0xffff) != 0))
+        {
+            Gff4::TemplateView a;
+            Gff4::TemplateView b;
+            fileA->GetTemplateView(&a, typeA.value & 0xffff);
+            fileB->GetTemplateView(&b, typeB.value & 0xffff);
+            int la = a.GetLabel();
+            int lb = b.GetLabel();
+            if (la == -1)
+            {
+                break;
+            }
+            if (lb == -1)
+            {
+                break;
+            }
+            if (la != lb)
+            {
+                break;
+            }
+        }
+        result = true;
+    } while (0);
+    return result;
+}
+
 // FUNCTION: 0x004D9F10
 Gff4::TemplateView *Gff4::File::GetTemplateViewRef(TemplateView *out, unsigned int index)
 {
     GetTemplateView(out, index);
+    return out;
+}
+
+// From src/Resources/0x004D9F30_Gff4_BlockRef_GetStructLabel.cpp
+// FUNCTION: 0x004D9F30
+unsigned int Gff4::BlockRef::GetStructLabel()
+{
+    Gff4::TemplateView buf;
+    Gff4::File *f = block->file;
+    Gff4::TemplateView *v = f->GetTemplateViewRef(&buf, offset);
+    return v->GetLabel();
+}
+
+// From src/Resources/0x004D9F60_Gff4_BlockRef_GetField.cpp
+// FUNCTION: 0x004D9F60
+void *Gff4::BlockRef::GetField(unsigned int id)
+{
+    Gff4::TemplateView buf;
+    return Find(this, &buf, id);
+}
+
+// From src/Resources/0x004D9F90_Gff4_BlockRef_HasField.cpp
+// FUNCTION: 0x004D9F90
+bool Gff4::BlockRef::HasField(unsigned int id)
+{
+    Gff4::TemplateView buf;
+    Gff4::File *f = block->file;
+    return f->GetTemplateViewRef(&buf, offset)->FindFieldById(id) != 0;
+}
+
+// FUNCTION: 0x004D9FC0
+Gff4::BlockRef Gff4::BlockRef::GetStructField(unsigned int fieldId)
+{
+    TemplateView view;
+    Field *field = Find(this, &view, fieldId);
+    if (field)
+    {
+        fieldId = field->typeWord;
+        unsigned char isStruct = (unsigned char)(fieldId >> 30);
+        if (isStruct & 1)
+        {
+            unsigned int fieldOffset = GetFieldOffset(field);
+            fieldId &= 0xbfffffff;
+            return BlockRef(block, fieldOffset + blockOffset, TypeWord(fieldId));
+        }
+    }
+    return BlockRef(0, 0, TypeWord(0));
+}
+
+// From src/Resources/0x004DA040_Gff4_BlockRef_GetStructListField.cpp
+// FUNCTION: 0x004DA040
+Gff4::BlockRef *Gff4::BlockRef::GetStructListField(BlockRef *out, unsigned int id)
+{
+    Gff4::TemplateView view;
+    Gff4::File *file = block->file;
+    Gff4::Field *field =
+        (Gff4::Field *)((Gff4::TemplateView *)file->GetTemplateViewRef(&view, offset))->FindFieldById(id);
+    if (field != 0)
+    {
+        unsigned int flags = field->typeWord;
+        bool hi = ((flags >> 31) & 1) != 0;
+        bool mid = ((flags >> 30) & 1) != 0;
+        if (hi && mid)
+        {
+            ((BlockRef *)out)
+                ->BlockRef::BlockRef(block, GetFieldOffset(field) + blockOffset,
+                                     TypeWord(field->typeWord & 0x7fffffff));
+            return out;
+        }
+    }
+    Gff4::BlockRef *o = (Gff4::BlockRef *)out;
+    o->block = 0;
+    o->blockOffset = 0;
+    o->offset = 0;
+    return out;
+}
+
+// From src/Resources/0x004DA0C0_Gff4_BlockRef_GetGenericRefField.cpp
+// FUNCTION: 0x004DA0C0
+Gff4::RefOut Gff4::BlockRef::GetGenericRefField(unsigned int fieldId)
+{
+    Gff4::TemplateView view;
+    Gff4::File *file = block->file;
+    Gff4::Field *field =
+        (Gff4::Field *)((Gff4::TemplateView *)file->GetTemplateViewRef(&view, offset))->FindFieldById(fieldId);
+    if (field != 0)
+    {
+        unsigned char hi = (unsigned char)(field->typeWord >> 29);
+        if ((hi & 1) != 0 && (field->typeWord & 0xffff) == 0xffff)
+        {
+            return Gff4::RefOut(GetFieldOffset(field) + blockOffset, block);
+        }
+    }
+    return Gff4::RefOut();
+}
+
+// From src/Resources/0x004DA130_Gff4_BlockRef_GetGenericListField.cpp
+// FUNCTION: 0x004DA130
+Gff4::BlockRef *Gff4::BlockRef::GetGenericListField(BlockRef *out, unsigned int id)
+{
+    Gff4::TemplateView view;
+    Gff4::File *file = block->file;
+    Gff4::Field *field = static_cast<Gff4::Field *>(file->GetTemplateViewRef(&view, offset)->FindFieldById(id));
+    if (field)
+    {
+        unsigned int fieldOffset = GetFieldOffset(field);
+        unsigned int flags = field->typeWord;
+        if (((unsigned char)(flags >> 31) & 1) && ((unsigned char)(flags >> 29) & 1) && (flags & 0xffff) == 0xffff)
+        {
+            out->BlockRef::BlockRef(block, GetFieldOffset(field) + blockOffset, TypeWord(field->typeWord & 0x7fffffff));
+            return out;
+        }
+    }
+    out->block = 0;
+    out->blockOffset = 0;
+    out->offset = 0;
+    return out;
+}
+
+// From src/Resources/0x004DA1C0_Gff4_BlockRef_GetGenericListElement.cpp
+// FUNCTION: 0x004DA1C0
+void *Gff4::BlockRef::GetGenericListElement(void *out, unsigned int index)
+{
+    Gff4::Block *found = 0;
+    bool ok = block->FindChild(blockOffset, &found);
+    unsigned int *dst = (unsigned int *)out;
+    if (ok)
+    {
+        dst[0] = (unsigned int)found;
+        dst[1] = index * 8 + 4;
+        return out;
+    }
+    dst[0] = 0;
     return out;
 }
 
@@ -224,6 +709,32 @@ int Gff4::File::FindTemplateByLabel(unsigned int label)
     return -1;
 }
 
+// FUNCTION: 0x004DA870
+bool Gff4::File::TranslateStructType(File *srcFile, TypeWord typeWord, File *dstFile, unsigned int *out)
+{
+    bool ok = true;
+    if ((typeWord.value & 0xffff) == 0)
+    {
+        *out = typeWord.value;
+    }
+    else
+    {
+        TemplateView buf;
+        srcFile->GetTemplateView(&buf, typeWord.value & 0xffff);
+        unsigned int label = (unsigned int)buf.GetLabel();
+        unsigned int r = (unsigned int)dstFile->FindTemplateByLabel(label);
+        if (r != 0xffffffff)
+        {
+            *out = (r & 0xffff) | typeWord.value;
+        }
+        else
+        {
+            ok = false;
+        }
+    }
+    return ok;
+}
+
 // NewBlock sees these bodies in the same translation unit (0x004D9450 and
 // 0x004DA8E0).
 Gff4::Block::Block(File *file, TypeWord typeWord, void *data, unsigned int size, unsigned int count)
@@ -312,6 +823,15 @@ Gff4::Block *Gff4::File::NewBlock(File *ctx, TypeWord typeWord, unsigned int cou
     return block;
 }
 
+// From src/Resources/0x004DAAA0_Gff4_File_GetRootRef.cpp
+// FUNCTION: 0x004DAAA0
+Gff4::BlockRef Gff4::RootedFile::GetRootRef()
+{
+    TemplateView view;
+    GetTemplateViewRef(&view, 0);
+    return BlockRef(rootBlock, 0, TypeWord(view.GetLabel()));
+}
+
 // FUNCTION: 0x004DAAE0
 int Gff4::File::FindTemplate(unsigned int label)
 {
@@ -345,6 +865,34 @@ bool Gff4::File::FieldLess(const Field &a, const Field &b)
     }
     bool less = a.label < b.label;
     return less;
+}
+
+// FUNCTION: 0x004DACD0
+bool Gff4::Block::IsUnset(unsigned int offset, TypeWord typeWord)
+{
+    unsigned int length = file->GetTypeSizeFwd(typeWord);
+    if (data)
+    {
+        unsigned char *p = (unsigned char *)data + offset;
+        for (unsigned int i = 0; i < length; ++i, ++p)
+        {
+            if (*p != 0xff)
+                return false;
+        }
+    }
+    typedef Map<unsigned int, Block *> Children;
+    Children *owner = static_cast<Children *>(children);
+    if (owner)
+    {
+        Children::Iterator i = owner->Begin();
+        for (; i.valid; static_cast<Children *>(children)->Next(i))
+        {
+            unsigned int key = static_cast<Children *>(children)->Key(i);
+            if (key >= offset && key < offset + length)
+                return false;
+        }
+    }
+    return true;
 }
 
 __forceinline bool Gff4::File::FieldOrder::operator()(const Field &a, const Field &b)
@@ -514,20 +1062,95 @@ bool Gff4::File::IsBlockSizeValid(Block *block)
     return true;
 }
 
-// Gff4::TypeWord::IsGenericReference (0x004D9480, matched in src/Resources/TypeWord.cpp): its body
-// sits ahead of ConvertValue in the original unit; with it visible VC8 keeps srcType in a register.
-inline __declspec(noinline) int Gff4::TypeWord::IsGenericReference() const
+// From src/Resources/0x004DB240_Gff4_BlockRef_IsFieldUnset.cpp
+// FUNCTION: 0x004DB240
+bool Gff4::BlockRef::IsFieldUnset(unsigned int id)
 {
-    bool flag = ((value >> 0x1d) & 1) != 0;
-    unsigned int lo = value & 0xffff;
-    if (flag)
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = view.FindFieldById(id);
+    if (field != 0)
     {
-        if (lo == 0xffff)
-        {
-            return 1;
-        }
+        return block->IsUnset(AddOffset(static_cast<volatile unsigned int &>(blockOffset),
+                                        GetFieldOffset(static_cast<volatile Gff4::Field *>(field))),
+                              TypeWord(field->typeWord));
+    }
+    return true;
+}
+
+static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, Gff4::Block *child)
+{
+    selected = child;
+    return Gff4::TypeWord(4);
+}
+
+// FUNCTION: 0x004DB2A0
+unsigned int Gff4::BlockRef::GetListCount()
+{
+    Block *child = 0;
+    if (block->FindChild(blockOffset, &child))
+    {
+        Block *selected = child;
+        return selected->ReadUint32Checked(0, SelectListCountType(selected, child));
     }
     return 0;
+}
+
+// FUNCTION: 0x004DB2E0
+void *Gff4::BlockRef::GetStructListElement(void *out, unsigned int index)
+{
+    Block *volatile child = 0;
+    if (block->FindChild(blockOffset, (Block **)&child))
+    {
+        int size = block->file->GetTypeSizeFwd(TypeWord(offset));
+        SetStructListRef(static_cast<BlockRef *>(out), child, size * index + 4, offset & 0xbfffffff);
+        return out;
+    }
+    Gff4::BlockRef *o = (Gff4::BlockRef *)out;
+    o->block = 0;
+    o->blockOffset = 0;
+    o->offset = 0;
+    return out;
+}
+
+// FUNCTION: 0x004DB360
+unsigned int *Gff4::BlockRef::ReadDword(unsigned int *out)
+{
+    unsigned int v = block->ReadUint32Checked(blockOffset, TypeWord(4));
+    *out = v;
+    return out;
+}
+
+// From src/Resources/0x004DB5B0_Gff4_File_IsRootBlockValid.cpp
+// FUNCTION: 0x004DB5B0
+bool Gff4::RootedFile::IsRootBlockValid()
+{
+    return IsBlockSizeValid(rootBlock);
+}
+
+// FUNCTION: 0x004DBF40
+bool RootedFile::Write(ECBase::ECDynArray<unsigned char> &output)
+{
+    unsigned int headerSize = ComputeHeaderSize();
+    unsigned int start;
+    unsigned int end = 0;
+    AssignBlockOffsets(rootBlock, &start, &end);
+    output.resize(end + headerSize, 0xff);
+    WriteHeader(output.Begin());
+    WriteBlock(rootBlock, 0, output.Begin() + headerSize, end);
+    return true;
+}
+
+// From src/Resources/0x004DC150_Gff4_Template_AddField_int_int_int.cpp
+// FUNCTION: 0x004DC150
+void Gff4::Template::AddField(unsigned int id, FieldType type, int offset)
+{
+    Field bd = Field();
+    bd.label = id;
+    bd.typeWord = type.value;
+    bd.offset = offset;
+    fields.push_back(bd);
+    fieldCount = fields.size();
 }
 
 // Takes the child block stored at offset out of this block (zero if none) and clears the offset word.
@@ -551,6 +1174,377 @@ bool Gff4::Block::RemoveChild(unsigned int offset, Block **child)
         }
     }
     WriteUint32(offset, &DAT_00AF0F9C);
+    return true;
+}
+
+// FUNCTION: 0x004DC430
+void Gff4::Block::Clear()
+{
+    typedef Map<unsigned int, Block *> Children;
+    if (children)
+    {
+        Children::Iterator i = static_cast<Children *>(children)->Begin();
+        if (i.valid)
+        {
+            for (;;)
+            {
+                bool cur = i.valid;
+                Block *child = static_cast<Children *>(children)->Value(i);
+                if (child)
+                {
+                    child->Clear();
+                    delete child;
+                }
+                Children::Tree *t = &static_cast<Children *>(children)->entries;
+                if (!cur)
+                    break;
+                ++i.it;
+                if (i.it == t->end() || !i.valid)
+                    break;
+            }
+        }
+        delete static_cast<Children *>(children);
+        children = 0;
+    }
+    ::operator delete(buffer);
+    buffer = 0;
+    data = 0;
+}
+
+// FUNCTION: 0x004DC530
+bool Gff4::Block::SetChild(unsigned int offset, void *value)
+{
+    typedef Map<unsigned int, Block *> ChildMap;
+    Block *child = static_cast<Block *>(value);
+    if (child && !children)
+        children = new ChildMap(0);
+
+    ChildMap *map = static_cast<ChildMap *>(children);
+    if (map)
+    {
+        ChildMap::Iterator found = map->TryFind(offset);
+        if (found.valid)
+        {
+            Block *previous = found.it->second;
+            if (previous)
+            {
+                // VC8 merges these calls. Keeping replacement and removal separate here
+                // gives the original registers for the child and the map iterator.
+                if (child)
+                    previous->Clear();
+                else
+                    previous->Clear();
+                delete previous;
+            }
+
+            if (child)
+            {
+                static_cast<ChildMap *>(children)->ValueOrDefault(found) = child;
+                goto writeOffset;
+            }
+            static_cast<ChildMap *>(children)->entries.erase(found.it);
+            if (static_cast<ChildMap *>(children)->entries.empty())
+            {
+                delete static_cast<ChildMap *>(children);
+                children = 0;
+            }
+        }
+        else
+        {
+            if (child)
+                static_cast<ChildMap *>(children)->entries.insert(ChildMap::Tree::value_type(offset, child));
+            goto writeOffset;
+        }
+    }
+    _ReadWriteBarrier();
+writeOffset:
+    WriteUint32(offset, &DAT_00AF0F9C);
+    return true;
+}
+
+// FUNCTION: 0x004DC680
+bool Gff4::Block::RemoveChild(unsigned int offset)
+{
+    typedef Map<unsigned int, Block *> ChildMap;
+    if (this->children != 0)
+    {
+        ChildMap::Tree::iterator it;
+        bool found = false;
+        {
+            ChildMap::Iterator result = static_cast<ChildMap *>(this->children)->TryFind(offset);
+            if (result.valid)
+            {
+                it = result.it;
+                found = true;
+            }
+        }
+        if (found)
+        {
+            Block *child = it->second;
+            if (child != 0)
+            {
+                child->Clear();
+                delete child;
+            }
+            static_cast<ChildMap *>(this->children)->entries.erase(it);
+        }
+        if (static_cast<ChildMap *>(this->children)->entries.size() == 0)
+        {
+            delete static_cast<ChildMap *>(this->children);
+            this->children = 0;
+        }
+    }
+    WriteUint32(offset, &DAT_00AF0F9C);
+    return true;
+}
+
+template <class I> static __forceinline void AssignBlockMapIterator(I &dst, const I &src)
+{
+    dst.it = src.it;
+    dst.valid = src.valid;
+}
+
+// FUNCTION: 0x004DC750
+bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned int alignment)
+{
+    char *oldData = static_cast<char *>(data);
+    unsigned int oldSize = size;
+    char *oldBuffer = static_cast<char *>(buffer);
+    if (oldSize != newSize || oldData - oldBuffer != prefix ||
+        reinterpret_cast<unsigned int>(oldBuffer) % alignment != 0)
+    {
+        int pool;
+        if (alignment)
+        {
+            int bits = 0;
+            int remaining = alignment;
+            while ((remaining >>= 1) > 0)
+                ++bits;
+            pool = bits;
+        }
+        else
+        {
+            pool = 0;
+        }
+
+        char *allocation = static_cast<char *>(ECMemory::AllocateSwapped(pool, newSize + prefix));
+        char *payload = allocation + prefix;
+        memset(allocation, 0xff, newSize + prefix);
+        memmove(payload, oldData, oldSize < newSize ? oldSize : newSize);
+        data = payload;
+        size = newSize;
+        buffer = allocation;
+        ::operator delete(oldBuffer);
+
+        if (oldSize > newSize && children)
+        {
+            BlockChildMap::Iterator i = static_cast<BlockChildMap *>(children)->Begin();
+            while (i.valid)
+            {
+                if (static_cast<BlockChildMap *>(children)->Key(i) >= newSize)
+                {
+                    Block *child = static_cast<BlockChildMap *>(children)->Value(i);
+                    if (child)
+                    {
+                        child->Clear();
+                        delete child;
+                    }
+                    BlockChildMap *map = static_cast<BlockChildMap *>(children);
+                    AssignBlockMapIterator(i, map->Erase(i));
+                }
+                else
+                {
+                    static_cast<BlockChildMap *>(children)->Next(i);
+                }
+            }
+            if (static_cast<BlockChildMap *>(children)->entries.empty())
+            {
+                delete static_cast<BlockChildMap *>(children);
+                children = 0;
+            }
+        }
+    }
+    return true;
+}
+
+// NONMATCHING: 497 bytes differ; same calls and branches, VC8 lays the keep/drop blocks and the registers out differently
+// FUNCTION: 0x004DC930
+bool Gff4::Block::ShiftData(unsigned int pos, int delta)
+{
+    if (pos >= size)
+        return false;
+    unsigned int end = pos + delta;
+    if (static_cast<int>(end) < 0 || end >= size)
+        return false;
+    char *src = static_cast<char *>(data) + pos;
+    char *dst = src + delta;
+    unsigned int count = abs(delta);
+    unsigned int moved;
+    if (dst > src)
+    {
+        moved = size - pos - count;
+        memmove(dst, src, moved);
+        memset(src, 0xff, count);
+    }
+    else
+    {
+        moved = size - pos;
+        memmove(dst, src, moved);
+        memset(dst + moved, 0xff, count);
+    }
+    if (children)
+    {
+        Map<unsigned int, Block *> *kept = new Map<unsigned int, Block *>(0);
+        BlockChildMap::Iterator i;
+        static_cast<BlockChildMap *>(children)->BeginInto(i);
+        for (; i.valid; static_cast<BlockChildMap *>(children)->Next(i))
+        {
+            unsigned int key = static_cast<BlockChildMap *>(children)->Key(i);
+            if (key < pos)
+            {
+                if (key < end)
+                    goto keepEntry;
+            }
+            else
+            {
+                if (key >= pos + moved)
+                    goto dropEntry;
+                key += delta;
+            keepEntry:
+                kept->Insert(key, static_cast<BlockChildMap *>(children)->ValueOrDefault(i));
+                continue;
+            }
+        dropEntry: {
+            Block *child = static_cast<BlockChildMap *>(children)->ValueOrDefault(i);
+            if (child)
+            {
+                child->Clear();
+                delete child;
+            }
+        }
+        }
+        delete static_cast<BlockChildMap *>(children);
+        children = kept;
+        if (kept->entries.empty())
+        {
+            delete kept;
+            children = 0;
+        }
+    }
+    return true;
+}
+
+enum TypeFlagBit
+{
+    ReferenceBit = 29,
+    StructBit = 30,
+    ListBit = 31
+};
+
+static __forceinline unsigned char TypeFlag(unsigned int word, TypeFlagBit bit)
+{
+    return static_cast<unsigned char>(word >> bit) & 1;
+}
+
+static __forceinline unsigned TypeIndex(const Gff4::TypeWord &type)
+{
+    return type.value & 0xffff;
+}
+
+static __forceinline void DestroyBlock(Gff4::Block *block)
+{
+    if (block)
+    {
+        block->Clear();
+        delete block;
+    }
+}
+
+static __forceinline bool FinishConversion(Gff4::Block *source, Gff4::Block *converted, Gff4::Block **out)
+{
+    DestroyBlock(source);
+    *out = converted;
+    return true;
+}
+
+// FUNCTION: 0x004DCB70
+bool Gff4::File::ConvertToType(Block *block, File *sourceFile, TypeWord target, File *targetFile, Block **out)
+{
+    *out = 0;
+    if (!block)
+        return true;
+    TypeWord source(block->typeWord);
+    bool reference = TypeFlag(source, ReferenceBit);
+    if ((!reference || TypeIndex(source) != 0xffff) && !TypeFlag(source, StructBit) && source.value == target.value)
+    {
+        *out = block;
+        return true;
+    }
+    unsigned char compatible = 0;
+    compatible |= (reference && TypeIndex(source) == 0xffff && TypeFlag(source, ListBit) &&
+                   TypeFlag(target, ReferenceBit) && TypeIndex(target) == 0xffff && TypeFlag(target, ListBit))
+                      ? 1
+                      : 0;
+    compatible |=
+        (TypeFlag(source, StructBit) && TypeFlag(target, StructBit) && reference == TypeFlag(target, ReferenceBit) &&
+         TypeFlag(source, ListBit) == TypeFlag(target, ListBit) &&
+         StructTypesMatch(sourceFile, source, targetFile, target))
+            ? 1
+            : 0;
+    if (compatible)
+    {
+        unsigned int count = 0;
+        bool isList = TypeFlag(source, ListBit);
+        if (isList)
+            count = block->ReadUint32Checked(0, TypeWord(4));
+        // VC8 reloads the stored count for the layout calculation.
+        _ReadWriteBarrier();
+        unsigned int size = 0, padded = 0, align = 0;
+        GetTypeLayout(targetFile, target, count, 0, &size, &padded, &align);
+        unsigned int total = size + padded;
+        int pool = 0;
+        if (align != 0)
+        {
+            align = (unsigned int)((int)align >> 1);
+            while ((int)align > 0)
+            {
+                align = (unsigned int)((int)align >> 1);
+                ++pool;
+            }
+        }
+        void *buffer = ECMemory::AllocateSwapped(pool, total);
+        char *data = static_cast<char *>(buffer) + padded;
+        memset(buffer, 0xff, total);
+        Block *converted = new Block(this, target, data, size, reinterpret_cast<unsigned int>(buffer));
+        if (isList)
+        {
+            converted->WriteUint32(0, &count);
+            const TypeWord targetElement = ElementType(target);
+            unsigned int sourceSize = sourceFile->GetTypeSize(ElementType(source));
+            unsigned int targetSize = targetFile->GetTypeSize(ElementType(target));
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                const unsigned int sourceOffset = 4 + i * sourceSize;
+                if (!ConvertValue(sourceFile, block, sourceOffset, ElementType(source), targetFile, converted,
+                                  4 + i * targetSize, targetElement))
+                {
+                    DestroyBlock(converted);
+                    DestroyBlock(block);
+                    return false;
+                }
+            }
+            return FinishConversion(block, converted, out);
+        }
+        if (!ConvertValue(sourceFile, block, 0, source, targetFile, converted, 0, target))
+        {
+            DestroyBlock(converted);
+            DestroyBlock(block);
+            return false;
+        }
+        return FinishConversion(block, converted, out);
+    }
+    DestroyBlock(block);
+    *out = 0;
     return true;
 }
 
@@ -876,8 +1870,10 @@ static __forceinline bool ReadChildBlock(File *self, const void *image, const un
     return ResetChildOut(self, child)->ReadBlockFromImage(image, size, offset, type, &child) &&
            block->SetChild(fieldOffset, child);
 }
+
 } // namespace Gff4
 
+// NONMATCHING: 8 bytes differ; push edx and mov dword ptr [ecx], 0xe/edi swapped at both ReadBlockFromImage call sites when RootedFile::Load is in the same TU
 // FUNCTION: 0x004DD520
 bool Gff4::File::ReadValueFromImage(const void *image, unsigned size, Block *block, unsigned base, TypeWord typeWord)
 {
@@ -933,6 +1929,85 @@ bool Gff4::File::ReadValueFromImage(const void *image, unsigned size, Block *blo
         return true;
     }
     return true;
+}
+
+// FUNCTION: 0x004DD730
+void Gff4::BlockRef::ResizeList(unsigned int count)
+{
+    unsigned int listCount = GetListCount();
+    unsigned int n = count;
+    if (n == 0)
+    {
+        block->RemoveChild(blockOffset);
+        return;
+    }
+    if (n != listCount)
+    {
+        Gff4::Block *child = 0;
+        if (block->FindChild(blockOffset, &child))
+        {
+            TypeWord type(offset | 0x80000000);
+            unsigned int outSize, outPadded, outAlign;
+            PrepareListLayout(block, outSize, outPadded, outAlign)
+                ->GetTypeLayoutFwd(type, n, 0, &outSize, &outPadded, &outAlign);
+            Gff4::Block *target = *(Block *volatile *)&child;
+            target->WriteUint32(0, &count);
+            target->ResizeData(outSize, outPadded, outAlign);
+        }
+        else
+        {
+            TypeWord type(offset | 0x80000000);
+            Block *created = block->file->NewBlockFwd(type, n, 0);
+            block->SetChild(blockOffset, created);
+        }
+    }
+}
+
+// FUNCTION: 0x004DD810
+bool Gff4::BlockRef::RemoveListElement(unsigned int index)
+{
+    Block *child = 0;
+    if (block->FindChild(blockOffset, &child))
+    {
+        unsigned int count = child->ReadUint32Checked(0, TypeWord(4));
+        if (index < count)
+        {
+            unsigned int elemSize = child->file->GetTypeSizeFwd(ElementType(offset));
+            unsigned int pos = elemSize * index;
+            unsigned int newCount = count - 1;
+            pos += 4;
+            if (index != newCount && !child->ShiftData(pos + elemSize, static_cast<int>(0u - elemSize)))
+                return false;
+            TypeWord type(offset | 0x80000000u);
+            unsigned int outSize = 0, outPadded = 0, outAlign = 0;
+            block->file->GetTypeLayoutFwd(type, newCount, 0, &outSize, &outPadded, &outAlign);
+            child->WriteUint32(0, &newCount);
+            return child->ResizeData(outSize, outPadded, outAlign);
+        }
+    }
+    return false;
+}
+
+// From src/Resources/0x004DD910_Gff4_BlockRef_AppendStructListElement.cpp
+// FUNCTION: 0x004DD910
+void *Gff4::BlockRef::AppendStructListElement(void *outRef)
+{
+    unsigned int n = GetListCount();
+    n = n + 1;
+    ResizeList(n);
+    GetStructListElement(outRef, n);
+    return outRef;
+}
+
+// From src/Resources/0x004DD940_Gff4_BlockRef_NewStructBlock.cpp
+// FUNCTION: 0x004DD940
+void Gff4::BlockRef::NewStructBlock(unsigned int structType)
+{
+    unsigned int typeWord = structType | 0x40000000;
+    void *pvVar1 = block->file->NewBlockFwd(TypeWord(typeWord), 0, 0);
+    block->SetChild(blockOffset + 4, pvVar1);
+    structType = typeWord;
+    block->WriteUint32(blockOffset, &structType);
 }
 
 // FUNCTION: 0x004DDC70 Gff4::File::~File
@@ -1027,6 +2102,8 @@ bool Gff4::File::ExpandStructTemplates(unsigned int templateIndex)
     return true;
 }
 
+// FUNCTION: 0x004DE3C0 std::vector<Gff4::Template>::reserve
+
 // FUNCTION: 0x004DE780
 int Gff4::File::SetRootTemplate(void *templateByValue)
 {
@@ -1035,12 +2112,72 @@ int Gff4::File::SetRootTemplate(void *templateByValue)
     return 0;
 }
 
+// The template-array reserve wrapper calls VC8 reserve only above the current count.
+// FUNCTION: 0x004DE870
+template <> inline __declspec(noinline) void ECBase::ECDynArray<Gff4::Template>::ReserveIfAboveSize(unsigned int count)
+{
+    if (count > size())
+        reserve(count);
+}
+
 // FUNCTION: 0x004DEA20
 int Gff4::File::DefineRootTemplate(void *templateByValue)
 {
     return SetRootTemplate(
         const_cast<Template *>(&static_cast<const Template &>(BuildTemplate(*(const Template *)templateByValue))));
 }
+
+// From src/Resources/RootedFile.cpp
+// FUNCTION: 0x004DEAC0
+int Gff4::RootedFile::DefineRootTemplate(void *templateByValue)
+{
+    if (pendingTemplates == 0)
+    {
+        pendingTemplates = new File(*this);
+    }
+    return pendingTemplates->DefineRootTemplate(templateByValue);
+}
+
+// From src/Resources/0x004DEB60_Gff4_RootedFile_CommitRootBlock.cpp
+// FUNCTION: 0x004DEB60
+bool Gff4::RootedFile::CommitRootBlock()
+{
+    File *pending = pendingTemplates;
+    if (pending != 0)
+    {
+        if (rootBlock != 0)
+        {
+            Block *out;
+            bool ok = ConvertToType(TakeRoot(&out), this, 0x40000000, pending, &out);
+            rootBlock = out;
+            pending = pendingTemplates;
+            head = pending->head;
+            templates = pending->templates;
+            File *p = pendingTemplates;
+            if (p != 0)
+            {
+                p->templates.~ECDynArray();
+                ::operator delete(p);
+            }
+            pendingTemplates = 0;
+            return ok;
+        }
+        head = pending->head;
+        templates = pending->templates;
+        File *p = pendingTemplates;
+        if (p != 0)
+        {
+            p->templates.~ECDynArray();
+            ::operator delete(p);
+        }
+        pendingTemplates = 0;
+        rootBlock = NewBlock(this, 0x40000000, 0, 0);
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x004DEC40 std::vector<Gff4::Template>::push_back
 
 // FUNCTION: 0x004DEE40
 Gff4::File::File() : head(), templates(0)
@@ -1059,56 +2196,6 @@ void Gff4::File::Reset()
     head.structCount = 0;
     head.dataOffset = 0;
     templates.Clear(false);
-}
-
-// FUNCTION: 0x004DF060
-int Gff4::File::AddBuiltTemplate(const Template *templateByValue)
-{
-    Template sorted = MakeSortedStruct(*templateByValue);
-    unsigned int index = 0;
-    unsigned int wanted = sorted.templateId;
-    if (wanted != 0)
-    {
-        unsigned int count = templates.size();
-        for (index = 0; index < count; ++index)
-        {
-            if (templates[index].templateId == wanted)
-            {
-                templates[index] = sorted;
-                ExpandStructTemplates(index);
-                return (int)index;
-            }
-        }
-    }
-    unsigned int found =
-        FindOrAppendTemplate(templates, &static_cast<const Template &>(MakeSortedStruct(*templateByValue)));
-    ExpandStructTemplates(found);
-    return (int)found;
-}
-
-// FUNCTION: 0x004DF230
-int Gff4::File::AddTemplate(void *templateByValue)
-{
-    // the built template is the call's temporary: its address is the returned
-    // pointer
-    return AddBuiltTemplate(&static_cast<const Template &>(BuildTemplate(*(const Template *)templateByValue)));
-}
-
-// FUNCTION: 0x00A2B720
-Gff4::Template Gff4::File::MakeSortedStruct(Template def)
-{
-    std::sort(def.fields.begin(), def.fields.end(), (bool (*)(const Field &, const Field &))Field::LabelLess);
-    if (!def.structSize)
-        def.structSize = 1;
-    return def;
-}
-
-// The template-array reserve wrapper calls VC8 reserve only above the current count.
-// FUNCTION: 0x004DE870
-template <> inline __declspec(noinline) void ECBase::ECDynArray<Gff4::Template>::ReserveIfAboveSize(unsigned int count)
-{
-    if (count > size())
-        reserve(count);
 }
 
 // FUNCTION: 0x004DEF20
@@ -1150,125 +2237,117 @@ bool Gff4::File::ReadTemplates(const void *data, unsigned int size)
     return true;
 }
 
-enum TypeFlagBit
+// FUNCTION: 0x004DF060
+int Gff4::File::AddBuiltTemplate(const Template *templateByValue)
 {
-    ReferenceBit = 29,
-    StructBit = 30,
-    ListBit = 31
-};
-
-static __forceinline unsigned char TypeFlag(unsigned int word, TypeFlagBit bit)
-{
-    return static_cast<unsigned char>(word >> bit) & 1;
-}
-
-static __forceinline unsigned TypeIndex(const Gff4::TypeWord &type)
-{
-    return type.value & 0xffff;
-}
-
-static __forceinline void DestroyBlock(Gff4::Block *block)
-{
-    if (block)
+    Template sorted = MakeSortedStruct(*templateByValue);
+    unsigned int index = 0;
+    unsigned int wanted = sorted.templateId;
+    if (wanted != 0)
     {
-        block->Clear();
-        delete block;
-    }
-}
-
-static __forceinline bool FinishConversion(Gff4::Block *source, Gff4::Block *converted, Gff4::Block **out)
-{
-    DestroyBlock(source);
-    *out = converted;
-    return true;
-}
-
-static __forceinline Gff4::TypeWord ElementType(const Gff4::TypeWord &list)
-{
-    return Gff4::TypeWord(list.value & 0x7fffffff);
-}
-
-// FUNCTION: 0x004DCB70
-bool Gff4::File::ConvertToType(Block *block, File *sourceFile, TypeWord target, File *targetFile, Block **out)
-{
-    *out = 0;
-    if (!block)
-        return true;
-    TypeWord source(block->typeWord);
-    bool reference = TypeFlag(source, ReferenceBit);
-    if ((!reference || TypeIndex(source) != 0xffff) && !TypeFlag(source, StructBit) && source.value == target.value)
-    {
-        *out = block;
-        return true;
-    }
-    unsigned char compatible = 0;
-    compatible |= (reference && TypeIndex(source) == 0xffff && TypeFlag(source, ListBit) &&
-                   TypeFlag(target, ReferenceBit) && TypeIndex(target) == 0xffff && TypeFlag(target, ListBit))
-                      ? 1
-                      : 0;
-    compatible |=
-        (TypeFlag(source, StructBit) && TypeFlag(target, StructBit) && reference == TypeFlag(target, ReferenceBit) &&
-         TypeFlag(source, ListBit) == TypeFlag(target, ListBit) &&
-         StructTypesMatch(sourceFile, source, targetFile, target))
-            ? 1
-            : 0;
-    if (compatible)
-    {
-        unsigned int count = 0;
-        bool isList = TypeFlag(source, ListBit);
-        if (isList)
-            count = block->ReadUint32Checked(0, TypeWord(4));
-        // VC8 reloads the stored count for the layout calculation.
-        _ReadWriteBarrier();
-        unsigned int size = 0, padded = 0, align = 0;
-        GetTypeLayout(targetFile, target, count, 0, &size, &padded, &align);
-        unsigned int total = size + padded;
-        int pool = 0;
-        if (align != 0)
+        unsigned int count = templates.size();
+        for (index = 0; index < count; ++index)
         {
-            align = (unsigned int)((int)align >> 1);
-            while ((int)align > 0)
+            if (templates[index].templateId == wanted)
             {
-                align = (unsigned int)((int)align >> 1);
-                ++pool;
+                templates[index] = sorted;
+                ExpandStructTemplates(index);
+                return (int)index;
             }
         }
-        void *buffer = ECMemory::AllocateSwapped(pool, total);
-        char *data = static_cast<char *>(buffer) + padded;
-        memset(buffer, 0xff, total);
-        Block *converted = new Block(this, target, data, size, reinterpret_cast<unsigned int>(buffer));
-        if (isList)
-        {
-            converted->WriteUint32(0, &count);
-            const TypeWord targetElement = ElementType(target);
-            unsigned int sourceSize = sourceFile->GetTypeSize(ElementType(source));
-            unsigned int targetSize = targetFile->GetTypeSize(ElementType(target));
-            for (unsigned int i = 0; i < count; ++i)
-            {
-                const unsigned int sourceOffset = 4 + i * sourceSize;
-                if (!ConvertValue(sourceFile, block, sourceOffset, ElementType(source), targetFile, converted,
-                                  4 + i * targetSize, targetElement))
-                {
-                    DestroyBlock(converted);
-                    DestroyBlock(block);
-                    return false;
-                }
-            }
-            return FinishConversion(block, converted, out);
-        }
-        if (!ConvertValue(sourceFile, block, 0, source, targetFile, converted, 0, target))
-        {
-            DestroyBlock(converted);
-            DestroyBlock(block);
-            return false;
-        }
-        return FinishConversion(block, converted, out);
     }
-    DestroyBlock(block);
-    *out = 0;
-    return true;
+    unsigned int found =
+        FindOrAppendTemplate(templates, &static_cast<const Template &>(MakeSortedStruct(*templateByValue)));
+    ExpandStructTemplates(found);
+    return (int)found;
 }
 
-// FUNCTION: 0x004DE3C0 std::vector<Gff4::Template>::reserve
+// FUNCTION: 0x004DF230
+int Gff4::File::AddTemplate(void *templateByValue)
+{
+    // the built template is the call's temporary: its address is the returned
+    // pointer
+    return AddBuiltTemplate(&static_cast<const Template &>(BuildTemplate(*(const Template *)templateByValue)));
+}
 
-// FUNCTION: 0x004DEC40 std::vector<Gff4::Template>::push_back
+// From src/Resources/0x004DF2D0_Gff4_RootedFile_RootedFile.cpp
+// FUNCTION: 0x004DF2D0
+Gff4::RootedFile::RootedFile()
+{
+    pendingTemplates = 0;
+    rootBlock = 0;
+}
+
+// From src/Resources/0x004DF2F0_Gff4_RootedFile_AddTemplate.cpp
+// FUNCTION: 0x004DF2F0
+int Gff4::RootedFile::AddTemplate(void *templateByValue)
+{
+    if (pendingTemplates == 0)
+    {
+        pendingTemplates = new File(*this);
+    }
+    return pendingTemplates->AddTemplate(templateByValue);
+}
+
+// From src/Resources/0x004DF390_Gff4_RootedFile_Reset.cpp
+// FUNCTION: 0x004DF390
+void Gff4::RootedFile::Reset()
+{
+    File::Reset();
+    File *p = pendingTemplates;
+    if (p != 0)
+    {
+        p->templates.~ECDynArray();
+        ::operator delete(p);
+    }
+    Block *b = rootBlock;
+    pendingTemplates = 0;
+    if (b != 0)
+    {
+        b->Clear();
+        ::operator delete(b);
+    }
+    rootBlock = 0;
+}
+
+// From src/Resources/0x004DF3E0_Gff4_RootedFile_Load.cpp
+// FUNCTION: 0x004DF3E0
+bool Gff4::RootedFile::Load(const void *volatile image, unsigned int size)
+{
+    const void *data = image;
+    unsigned int viewStorage[2];
+    ImageView &view = *(ImageView *)viewStorage;
+    view.data = const_cast<void *>(data);
+    view.size = size;
+    if (!IsGff4(view))
+    {
+        return false;
+    }
+    else
+    {
+        Reset();
+        bool ok = ReadTemplates(data, size);
+        Block *out = 0;
+        if (ok)
+        {
+            unsigned int hdr = ((const unsigned int *)view.data)[6];
+            TemplateView tv;
+            view.GetTemplateView(&tv, 0);
+            unsigned int label = (unsigned int)tv.GetLabel();
+            ok = ReadBlockFromImage((const char *)data + hdr, size - hdr, 0, TypeWord(label | 0x40000000), &out);
+            if (ok)
+            {
+                rootBlock = out;
+            }
+        }
+        return ok;
+    }
+    return false;
+}
+
+// From src/Resources/0x004DF490_Gff4_RootedFile_RootedFile.cpp
+// FUNCTION: 0x004DF490
+Gff4::RootedFile::~RootedFile()
+{
+    Reset();
+}

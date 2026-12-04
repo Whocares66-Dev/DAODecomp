@@ -54,34 +54,6 @@ template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CSc
     unsigned int);
 template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type);
 
-// FUNCTION: 0x0047EB30
-bool OnlineFeatures::ForScript_IncrementAchievementCountByID(unsigned int index, int inc)
-{
-    ECBase::ECDynArray<Achievement> *arr = &vec6EF0;
-    if (arr->RawFirst() != 0)
-    {
-        unsigned int count = arr->RawLast() - arr->RawFirst();
-        if (index < count)
-        {
-            unsigned char locked = static_cast<Achievement *>(arr->At(index))->isUnlocked;
-            static_cast<Achievement *>(arr->At(index))->currentCount += inc;
-            if (static_cast<int>(static_cast<Achievement *>(arr->At(index))->currentCount) >=
-                static_cast<Achievement *>(arr->At(index))->requiredCount)
-            {
-                static_cast<Achievement *>(arr->At(index))->currentCount =
-                    static_cast<Achievement *>(arr->At(index))->requiredCount;
-                if (!locked)
-                {
-                    UnlockAchievementByIndex(index);
-                    return true;
-                }
-            }
-            return false;
-        }
-    }
-    return false;
-}
-
 // FUNCTION: 0x004C38E0
 ECBase::ECString &ECBase::ECString::ToUpperAscii(ECString &out) const
 {

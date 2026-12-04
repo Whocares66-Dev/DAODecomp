@@ -22,24 +22,6 @@
 #include "GameModeController.h"
 #include "SoundProjectMap.h"
 
-// FUNCTION: 0x004796B0
-bool __fastcall OpenWebPage(OnlineFeatures *, ECBase::ECString url)
-{
-    if (url.Find(L"http", 0) >= 0)
-    {
-        const wchar_t *file = url.c_str();
-        if ((unsigned)ShellExecuteW(0, L"open", file, 0, 0, 5) > 0x20)
-        {
-            return true;
-        }
-        else
-        {
-            return false;
-        }
-    }
-    return false;
-}
-
 // From src/App/0x004D1F80_Core_ListQueue_ExecuteAndDeleteAll.cpp
 // Candidate for 0x004D1F80 Core::ListQueue<?>::ExecuteAndDeleteAll.
 
@@ -70,23 +52,6 @@ template <> void Core::ListQueue<void *>::ExecuteAndDeleteAll()
 // From src/App/0x004C0050_EngineServices_EngineServices.cpp
 // Candidate for 0x004C0050 EngineServices::EngineServices. Check: python
 // tools/daocheck.py <this file>
-
-// FUNCTION: 0x004C0050
-EngineServices::EngineServices()
-{
-    EngineServices::InitHooks();
-    unkE4 = 0;
-    log = new ECLog();
-    buildVersion = new BuildVersion();
-    InitPerformanceFrequency();
-    aliases = new ECFileAccess::Aliases();
-    for (int i = 0; i < 0x31; ++i)
-    {
-        names[i] = 0;
-    }
-    random = new RandomGenerator();
-    mutex = new Multithreading::Mutex(true, 0);
-}
 
 // From src/App/0x005DF7E0_CClientOptions_VectorIndexOf.cpp
 // FUNCTION: 0x005DF7E0
@@ -157,17 +122,6 @@ __declspec(noinline) bool CClientExoApp::InitGraphicsDriver()
     return true;
 }
 
-// folded in the exe with Stub::ReturnTrue (0x004137C0)
-__declspec(noinline) bool SoundProjectMap::Initialize()
-{
-    return true;
-}
-
-__declspec(noinline) int BuildVersion::GetBuildNumber() const
-{
-    return buildNumber;
-}
-
 // folded in the exe with Core::ListQueue<?>::PopFront (0x005671E0)
 template <> __declspec(noinline) void *Core::ListQueue<void *>::PopFront() throw()
 {
@@ -186,4 +140,19 @@ class Command;
 template <> __declspec(noinline) unsigned int Core::ListQueue<Command *>::GetSize() const
 {
     return this->size();
+}
+
+__declspec(noinline) void EngineServices::InitHooks()
+{
+}
+
+// folded in the exe with Stub::ReturnTrue (0x004137C0)
+__declspec(noinline) bool SoundProjectMap::Initialize()
+{
+    return true;
+}
+
+__declspec(noinline) int BuildVersion::GetBuildNumber() const
+{
+    return buildNumber;
 }

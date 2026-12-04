@@ -44,15 +44,3 @@ Eclipse::UpdateTask *CreateUpdateTaskForVtable()
 // tools/daocheck.py <this file>
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-// FUNCTION: 0x0040AFE0
-void EclipseGame::CreateScenes()
-{
-    Graphics::ISceneInstance *s = CreateScene(true, true);
-    mainScene = s;
-    s->SetName(L"MainScene");
-    Graphics::ICamera *g = static_cast<Graphics::ICamera *>(mainScene->GetCamera());
-    guiScene = g->GetScene();
-    static_cast<Graphics::ISceneInstance *>(guiScene)->SetName(L"GUIScene");
-    g_graphics->SetCurrentScene(mainScene);
-}

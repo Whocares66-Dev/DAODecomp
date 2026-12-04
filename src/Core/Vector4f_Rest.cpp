@@ -22,36 +22,6 @@ extern __declspec(selectany) float(__cdecl *const g_emit_Vector4f_Distance)(
 // FUNCTION: 0x00461FD0 Math::Vector4f::UnitW
 extern __declspec(selectany) const Math::Vector4f *(__cdecl *const g_vector4fUnitW)() = &Math::Vector4f::UnitW;
 
-// From src/Core/0x004D4820_Math_Vector4f_DivideXYZ.cpp
-// FUNCTION: 0x004D4820
-Math::Vector4f *__cdecl Math::Vector4f::DivideXYZ(Vector4f *out, const Vector4f *v, float s)
-{
-    float *o = &out->x;
-    const float *p = &v->x;
-    float r = 1.0f / s;
-    o[0] = p[0];
-    o[1] = p[1];
-    o[2] = p[2];
-    o[3] = p[3];
-    __declspec(align(16)) float t[4];
-    t[0] = r;
-    t[1] = r;
-    t[2] = r;
-    t[3] = 1.0f;
-    __m128 a = _mm_load_ps(o);
-    a = _mm_mul_ps(a, _mm_load_ps(t));
-    _mm_store_ps(o, a);
-    return out;
-}
-
-// From src/Core/0x004D4950_Math_Vector4f_Dot4.cpp
-// FUNCTION: 0x004D4950
-float __cdecl Math::Vector4f::Dot4(const Vector4f &a, const Vector4f &b)
-{
-    __m128 m = _mm_mul_ps(a.v, b.v);
-    return m.m128_f32[0] + m.m128_f32[1] + m.m128_f32[2] + m.m128_f32[3];
-}
-
 // From src/Core/0x004EADF0_Math_Vector4f_DistanceSquaredXY.cpp
 // FUNCTION: 0x004EADF0
 float __cdecl Math::Vector4f::DistanceSquaredXY(const float *a, const float *b)

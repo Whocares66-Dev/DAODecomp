@@ -35,23 +35,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
 
-// FUNCTION: 0x004A9570
-bool GUI::GUIContentManager::OpenRedeemCodePage()
-{
-    ECBase::ECString url(*LocString(0x5b996).GetText());
-    ECBase::ECString token(L"");
-    if (EclipseGame::Get())
-    {
-        token = EclipseGame::Get()->GetOnlineFeatures()->GetOnlineToken();
-    }
-    if (token.size() != 0)
-    {
-        url.append(ECBase::ECString(L"?token=") + token);
-    }
-    OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), url);
-    return true;
-}
-
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 class PRCInstalledContent;

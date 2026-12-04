@@ -34,15 +34,6 @@ typedef char StdSizePrereq[sizeof(PrereqItem) == 0x40 ? 1 : -1];
 typedef char StdSizePRC[sizeof(PRCItem) == 0x20 ? 1 : -1];
 } // namespace
 
-// FUNCTION: 0x00485EF0
-AddInItem::AddInItem()
-    : w00(""), w1c(""), w38(""), w54(""), w70(""), w8c(""), wa8(""), wc4(""), we0(""), wfc(""), w118(""),
-      presentationFlags(-1), offerType(-1), priority(-1), flag140(0), isBioWare(0), price(-1), value148(-1), w14c(""),
-      w168(""), w184(""), itemFlags(0), hasBeenSeen(0), coreMounted(0), moduleMounted(0), offerSourceMounted(0),
-      isGameVersionCompatible(0), textureQuality(0), v1b0(0), v1c0(0)
-{
-}
-
 // FUNCTION: 0x00498D90
 bool AddInItem::IsComplete()
 {

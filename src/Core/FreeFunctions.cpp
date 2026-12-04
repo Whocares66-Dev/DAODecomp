@@ -39,40 +39,6 @@ void __cdecl operator delete(void *memory) throw()
 // From src/Core/0x004C0350_WideEqualNoCase.cpp
 // Candidate for 0x004C0350 WideEqualNoCase.
 
-// FUNCTION: 0x004C0350
-bool WideEqualNoCase(const wchar_t *a, const wchar_t *b, unsigned count)
-{
-    unsigned i = 0;
-    if (count > 0)
-    {
-        const wchar_t *pb = b;
-        int off = (int)a - (int)pb;
-        do
-        {
-            wchar_t ca = *(const wchar_t *)((unsigned)pb + off);
-            wchar_t cb = pb[0];
-            if (ca != cb)
-            {
-                if ((unsigned short)(ca - 0x41) <= 0x19)
-                {
-                    ca = ca + 0x20;
-                }
-                if ((unsigned short)(cb - 0x41) <= 0x19)
-                {
-                    cb = cb + 0x20;
-                }
-                if (ca != cb)
-                {
-                    return false;
-                }
-            }
-            ++i;
-            ++pb;
-        } while (i < count);
-    }
-    return true;
-}
-
 // From src/Core/0x004CA9A0_Crc32Wide.cpp
 extern const unsigned int g_crc32Table[256];
 const unsigned int g_crc32Table[256] = {
@@ -106,26 +72,6 @@ const unsigned int g_crc32Table[256] = {
     0x24b4a3a6, 0xbad03605, 0xcdd70693, 0x54de5729, 0x23d967bf, 0xb3667a2e, 0xc4614ab8, 0x5d681b02, 0x2a6f2b94,
     0xb40bbe37, 0xc30c8ea1, 0x5a05df1b, 0x2d02ef8d};
 
-// FUNCTION: 0x004CA9A0
-unsigned int Crc32Wide(const void *data, int length)
-{
-    unsigned int crc = 0xFFFFFFFFu;
-    unsigned int n = (unsigned int)(length * 2);
-    if (n != 0)
-    {
-        const unsigned char *p = (const unsigned char *)data + 1;
-        unsigned int count = ((n - 1) >> 1) + 1;
-        do
-        {
-            crc = (crc >> 8) ^ g_crc32Table[(crc & 0xFF) ^ p[-1]];
-            crc = (crc >> 8) ^ g_crc32Table[(crc & 0xFF) ^ p[0]];
-            p += 2;
-            --count;
-        } while (count != 0);
-    }
-    return ~crc;
-}
-
 // From src/Core/0x0053DEF0_RandomUnitFloat.cpp
 // Candidate for 0x0053DEF0 RandomUnitFloat. Check: python tools/daocheck.py
 // <this file>
@@ -143,13 +89,3 @@ extern unsigned int g_randomState;
 // then the function.
 
 // From src/Core/0x0070A9B0_Rect_ContainsPointWithMargin.cpp
-
-// The script variable name entry registered under key in a name table (the global table when table is null),
-// or the default entry.
-// FUNCTION: 0x004C08D0
-void *FUN_004C08D0(void *table, int key)
-{
-    if (table)
-        return *static_cast<ScriptVariableNames *>(table)->entries.GetOrDefault(key);
-    return *ScriptVariableNames::s_instance.entries.GetOrDefault(key);
-}
