@@ -1701,10 +1701,8 @@ void CCArea::RegisterHandler_OnMinimapScaleChangedMessage()
         OnMinimapScaleChangedMessage::GetType::s_guard |= 1;
         OnMinimapScaleChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&OnMinimapScaleChangedMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &OnMinimapScaleChangedMessage::s_classInfo,
+                                                        h);
 }
 
 // FUNCTION: 0x0067D6D0

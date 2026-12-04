@@ -178,9 +178,7 @@ void GUILevelUp::RegisterHandler_CharGenStartMessage()
     StartHandler *handler = new StartHandler;
     LinkGameMessage(CharGenStartMessage::GetType::s_guard, CharGenStartMessage::s_classInfo);
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&CharGenStartMessage::s_classInfo), reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CharGenStartMessage::s_classInfo, handler);
 }
 
 // FUNCTION: 0x00733F40
@@ -189,10 +187,8 @@ void GUILevelUp::RegisterHandler_CharGenSelectLevelupClassMessage()
     SelectClassHandler *handler = new SelectClassHandler;
     LinkGameMessage(CharGenSelectLevelupClassMessage::GetType::s_guard, CharGenSelectLevelupClassMessage::s_classInfo);
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&CharGenSelectLevelupClassMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CharGenSelectLevelupClassMessage::s_classInfo,
+                                                        handler);
 }
 
 // FUNCTION: 0x00733FF0

@@ -344,9 +344,7 @@ void GameModeMovie::RegisterHandler_SkipMovieMessage()
         }
         SkipMovieMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&SkipMovieMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &SkipMovieMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x006DC1F0

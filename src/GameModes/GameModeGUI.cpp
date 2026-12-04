@@ -287,9 +287,7 @@ void GameModeGUI::RegisterHandler_FindAbilityChainsMessage()
         }
         FindAbilityChainsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&FindAbilityChainsMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &FindAbilityChainsMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, AreaTransitionMessage, &GameModeGUI::HandleMessage>
@@ -315,9 +313,7 @@ void GameModeGUI::RegisterHandler_AreaTransitionMessage()
         }
         AreaTransitionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&AreaTransitionMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &AreaTransitionMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, ExitToStartMenuMessage,
@@ -344,9 +340,7 @@ void GameModeGUI::RegisterHandler_ExitToStartMenuMessage()
         }
         ExitToStartMenuMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&ExitToStartMenuMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ExitToStartMenuMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, PerformAbilityMessage, &GameModeGUI::HandleMessage>
@@ -371,9 +365,7 @@ void GameModeGUI::RegisterHandler_PerformAbilityMessage()
         }
         PerformAbilityMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&PerformAbilityMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PerformAbilityMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, GiftItemMessage, &GameModeGUI::HandleMessage>
@@ -398,8 +390,7 @@ void GameModeGUI::RegisterHandler_GiftItemMessage()
         }
         GiftItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GiftItemMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GiftItemMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, ShowAllGuiLabelsMessage,
@@ -426,9 +417,7 @@ void GameModeGUI::RegisterHandler_ShowAllGuiLabelsMessage()
         }
         ShowAllGuiLabelsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&ShowAllGuiLabelsMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ShowAllGuiLabelsMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeGUI, ShowPartyPickerMessage,
@@ -455,9 +444,7 @@ void GameModeGUI::RegisterHandler_ShowPartyPickerMessage()
         }
         ShowPartyPickerMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&ShowPartyPickerMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ShowPartyPickerMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00718DC0

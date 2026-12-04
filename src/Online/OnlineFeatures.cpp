@@ -1591,9 +1591,7 @@ void OnlineFeatures::RegisterHandler_ReConnectMessage()
         ReConnectMessage::GetType::s_guard = ReConnectMessage::GetType::s_guard | 1;
         ReConnectMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&ReConnectMessage::s_classInfo,
-                   (unsigned int)handler);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ReConnectMessage::s_classInfo, handler);
 }
 
 // FUNCTION: 0x0047A260

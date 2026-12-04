@@ -134,9 +134,7 @@ void CTlkTable::RegisterHandler_RimUnloadedMessage()
         }
         RimUnloadedMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)CTlkTable::StaticClassInfo(), (unsigned int *)&RimUnloadedMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(CTlkTable::StaticClassInfo(), &RimUnloadedMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x004E56E0
@@ -249,9 +247,7 @@ void CTlkTable::RegisterHandler_RimLoadedMessage()
         }
         RimLoadedMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)CTlkTable::StaticClassInfo(), (unsigned int *)&RimLoadedMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(CTlkTable::StaticClassInfo(), &RimLoadedMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x004E5EF0

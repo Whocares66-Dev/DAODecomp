@@ -52,5 +52,5 @@ class MessageRegistry
     bool Dispatch(Messages::MessageReceiver *receiver, Messages::Message *message);
     void Post(const Messages::PostedMessage &message); // 0x004D8C60: appends to posted deque
     void DeliverPosted();
-    void Register(unsigned int *classId, unsigned int *slot, unsigned int value);
+    void Register(Messages::ClassInfo *receiverClass, Messages::ClassInfo *messageClass, RegistryHandler *handler);
 };

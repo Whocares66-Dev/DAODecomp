@@ -249,9 +249,7 @@ void GameModeCutscene::RegisterHandler_SkipCutsceneMessage()
         }
         SkipCutsceneMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&SkipCutsceneMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SkipCutsceneMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x006927B0

@@ -327,9 +327,7 @@ void SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage()
         }
         LoadExternalSaveMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(),
-                   (unsigned int *)&LoadExternalSaveMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &LoadExternalSaveMessage::s_classInfo, h);
 }
 
 // From
@@ -361,9 +359,7 @@ void SaveLoadProxy::RegisterHandler_SaveKeyFrameMessage()
         }
         SaveKeyFrameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(), (unsigned int *)&SaveKeyFrameMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &SaveKeyFrameMessage::s_classInfo, h);
 }
 
 template <class T> struct DynArrayBounds
@@ -1293,9 +1289,7 @@ void SaveLoadProxy::RegisterHandler_RefreshHeroesMessage()
         }
         RefreshHeroesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(), (unsigned int *)&RefreshHeroesMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &RefreshHeroesMessage::s_classInfo, h);
 }
 
 // From
@@ -1330,8 +1324,7 @@ void SaveLoadProxy::RegisterHandler_RefreshHeroesForImportMessage()
         RefreshHeroesForImportMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     ((MessageRegistry *)this)
-        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(),
-                   (unsigned int *)&RefreshHeroesForImportMessage::s_classInfo, (unsigned int)h);
+        ->Register(SaveLoadProxy::StaticClassInfo(), &RefreshHeroesForImportMessage::s_classInfo, h);
 }
 
 // From src/Save/0x006D1530_SaveLoadProxy_RegisterHandler_DeleteHeroMessage.cpp
@@ -1358,9 +1351,7 @@ void SaveLoadProxy::RegisterHandler_DeleteHeroMessage()
         }
         DeleteHeroMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(), (unsigned int *)&DeleteHeroMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &DeleteHeroMessage::s_classInfo, h);
 }
 
 // From src/Save/0x006D15D0_SaveLoadProxy_ChooseHeroAndRefreshSaves.cpp
@@ -1557,9 +1548,7 @@ void SaveLoadProxy::RegisterHandler_ResumeGameMessage()
         }
         ResumeGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(), (unsigned int *)&ResumeGameMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &ResumeGameMessage::s_classInfo, h);
 }
 
 // From
@@ -1592,9 +1581,7 @@ void SaveLoadProxy::RegisterHandler_DeleteSaveGameMessage()
         }
         DeleteSaveGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(),
-                   (unsigned int *)&DeleteSaveGameMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &DeleteSaveGameMessage::s_classInfo, h);
 }
 
 // From src/Save/0x006D1BC0_SaveLoadProxy_RegisterHandler_SelectHeroMessage.cpp
@@ -1632,9 +1619,7 @@ void SaveLoadProxy::RegisterHandler_SelectHeroMessage()
         }
         SelectHeroMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(), (unsigned int *)&SelectHeroMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &SelectHeroMessage::s_classInfo, h);
 }
 
 // From
@@ -1813,9 +1798,7 @@ void SaveLoadProxy::RegisterHandler_SetSaveLoadModeMessage()
         }
         SetSaveLoadModeMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)SaveLoadProxy::StaticClassInfo(),
-                   (unsigned int *)&SetSaveLoadModeMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &SetSaveLoadModeMessage::s_classInfo, h);
 }
 
 // From src/Save/0x006D2080_SaveLoadProxy_RegisterHandler_SaveGameMessage.cpp
@@ -1846,8 +1829,7 @@ void SaveLoadProxy::RegisterHandler_SaveGameMessage()
         }
         SaveGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&SaveGameMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SaveGameMessage::s_classInfo, h);
 }
 
 // From src/Save/0x006D2100_SaveLoadProxy_RegisterHandler_LoadGameMessage.cpp
@@ -1878,8 +1860,7 @@ void SaveLoadProxy::RegisterHandler_LoadGameMessage()
         }
         LoadGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&LoadGameMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &LoadGameMessage::s_classInfo, h);
 }
 
 // From src/Save/0x006D2180_SaveLoadProxy_RegisterMessageHandlers.cpp

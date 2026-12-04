@@ -221,9 +221,8 @@ void ArmyControl::RegisterHandler_UsePlotActionMessage()
         }
         UsePlotActionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register((unsigned int *)ArmyControl::StaticClassInfo(),
-                                                        (unsigned int *)&UsePlotActionMessage::s_classInfo,
-                                                        (unsigned int)h);
+    reinterpret_cast<MessageRegistry *>(this)->Register(ArmyControl::StaticClassInfo(),
+                                                        &UsePlotActionMessage::s_classInfo, h);
 }
 
 // ArmyControl::UpdateCooldowns (0x006FC7B0) stays in

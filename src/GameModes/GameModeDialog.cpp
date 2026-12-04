@@ -746,9 +746,7 @@ void GameModeDialog::RegisterHandler_SelectResponseMessage()
         }
         SelectResponseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&SelectResponseMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectResponseMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x0068F1F0
@@ -765,8 +763,7 @@ void GameModeDialog::RegisterHandler_SkipDialogMessage()
         }
         SkipDialogMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&SkipDialogMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SkipDialogMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x0068F280

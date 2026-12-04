@@ -82,10 +82,7 @@ void GUIItemExamine::RegisterHandler_ShowItemExamineMessage()
         ShowItemExamineMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&ShowItemExamineMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &ShowItemExamineMessage::s_classInfo, handler);
 }
 
 // FUNCTION: 0x007202B0

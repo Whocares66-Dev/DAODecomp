@@ -67,9 +67,7 @@ void GUI::GUIFadeToBlackLoading::RegisterHandler_FadeCompleteMessage()
         }
         FadeCompleteMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&FadeCompleteMessage::s_classInfo), reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &FadeCompleteMessage::s_classInfo, handler);
 }
 
 // The executable leaves EAX unspecified when the class is already registered.

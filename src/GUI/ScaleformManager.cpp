@@ -558,9 +558,7 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_StopMovieMessage(MessageR
         StopMovieMessage::GetType::s_guard |= 1;
         StopMovieMessage::s_classInfo.parent = reinterpret_cast< ::ClassInfo *>(&Messages::Message::s_classInfo);
     }
-    registry->Register((unsigned int *)StaticClassInfo(),
-                       reinterpret_cast<unsigned int *>(&StopMovieMessage::s_classInfo),
-                       reinterpret_cast<unsigned int>(h));
+    registry->Register(StaticClassInfo(), &StopMovieMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x00512340_GUI_ScaleformManager_DispatchMouseDown.cpp
@@ -770,9 +768,7 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorScrollUpMessage(
         }
         GUICursorScrollUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    registry->Register((unsigned int *)StaticClassInfo(),
-                       reinterpret_cast<unsigned int *>(&GUICursorScrollUpMessage::s_classInfo),
-                       reinterpret_cast<unsigned int>(h));
+    registry->Register(StaticClassInfo(), &GUICursorScrollUpMessage::s_classInfo, h);
 }
 
 // From
@@ -805,9 +801,7 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorScrollDownMessag
         }
         GUICursorScrollDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    registry->Register((unsigned int *)StaticClassInfo(),
-                       reinterpret_cast<unsigned int *>(&GUICursorScrollDownMessage::s_classInfo),
-                       reinterpret_cast<unsigned int>(h));
+    registry->Register(StaticClassInfo(), &GUICursorScrollDownMessage::s_classInfo, h);
 }
 
 // From
@@ -938,9 +932,7 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonDownMe
         }
         GUICursorLeftButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    registry->Register((unsigned int *)StaticClassInfo(),
-                       reinterpret_cast<unsigned int *>(&GUICursorLeftButtonDownMessage::s_classInfo),
-                       reinterpret_cast<unsigned int>(h));
+    registry->Register(StaticClassInfo(), &GUICursorLeftButtonDownMessage::s_classInfo, h);
 }
 
 // From
@@ -973,9 +965,7 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonDblCli
         }
         GUICursorLeftButtonDblClickMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    registry->Register((unsigned int *)StaticClassInfo(),
-                       reinterpret_cast<unsigned int *>(&GUICursorLeftButtonDblClickMessage::s_classInfo),
-                       reinterpret_cast<unsigned int>(h));
+    registry->Register(StaticClassInfo(), &GUICursorLeftButtonDblClickMessage::s_classInfo, h);
 }
 
 // From
@@ -1003,9 +993,7 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonUpMess
         GUICursorLeftButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     MessageRegistry *reg = registry;
-    reg->Register((unsigned int *)StaticClassInfo(),
-                  reinterpret_cast<unsigned int *>(&GUICursorLeftButtonUpMessage::s_classInfo),
-                  reinterpret_cast<unsigned int>(h));
+    reg->Register(StaticClassInfo(), &GUICursorLeftButtonUpMessage::s_classInfo, h);
 }
 
 // From
@@ -1032,8 +1020,7 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonDownM
         }
         GUICursorRightButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    registry->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUICursorRightButtonDownMessage::s_classInfo,
-                       (unsigned int)h);
+    registry->Register(StaticClassInfo(), &GUICursorRightButtonDownMessage::s_classInfo, h);
 }
 
 // From
@@ -1066,8 +1053,7 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonDblCl
         }
         GUICursorRightButtonDblClickMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    registry->Register((unsigned int *)StaticClassInfo(),
-                       (unsigned int *)&GUICursorRightButtonDblClickMessage::s_classInfo, (unsigned int)h);
+    registry->Register(StaticClassInfo(), &GUICursorRightButtonDblClickMessage::s_classInfo, h);
 }
 
 // From
@@ -1095,9 +1081,7 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonUpMes
         GUICursorRightButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     MessageRegistry *reg = registry;
-    reg->Register((unsigned int *)StaticClassInfo(),
-                  reinterpret_cast<unsigned int *>(&GUICursorRightButtonUpMessage::s_classInfo),
-                  reinterpret_cast<unsigned int>(h));
+    reg->Register(StaticClassInfo(), &GUICursorRightButtonUpMessage::s_classInfo, h);
 }
 
 // From
@@ -1130,9 +1114,7 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDown
         }
         GUICursorMiddleButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    registry->Register((unsigned int *)StaticClassInfo(),
-                       reinterpret_cast<unsigned int *>(&GUICursorMiddleButtonDownMessage::s_classInfo),
-                       reinterpret_cast<unsigned int>(h));
+    registry->Register(StaticClassInfo(), &GUICursorMiddleButtonDownMessage::s_classInfo, h);
 }
 
 // From
@@ -1159,8 +1141,7 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDblC
         }
         GUICursorMiddleButtonDblClickMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    registry->Register((unsigned int *)StaticClassInfo(),
-                       (unsigned int *)&GUICursorMiddleButtonDblClickMessage::s_classInfo, (unsigned int)h);
+    registry->Register(StaticClassInfo(), &GUICursorMiddleButtonDblClickMessage::s_classInfo, h);
 }
 
 // From
@@ -1193,9 +1174,7 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonUpMe
         }
         GUICursorMiddleButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    registry->Register((unsigned int *)StaticClassInfo(),
-                       reinterpret_cast<unsigned int *>(&GUICursorMiddleButtonUpMessage::s_classInfo),
-                       reinterpret_cast<unsigned int>(h));
+    registry->Register(StaticClassInfo(), &GUICursorMiddleButtonUpMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x00514AF0_GUI_ScaleformManager_PreloadMovieDef.cpp
@@ -1269,9 +1248,7 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_PlayMovieMessage(MessageR
         PlayMovieMessage::GetType::s_guard |= 1;
         PlayMovieMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    registry->Register((unsigned int *)StaticClassInfo(),
-                       reinterpret_cast<unsigned int *>(&PlayMovieMessage::s_classInfo),
-                       reinterpret_cast<unsigned int>(h));
+    registry->Register(StaticClassInfo(), &PlayMovieMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x005151C0_GUI_ScaleformManager_RemoveMovie.cpp

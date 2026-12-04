@@ -658,9 +658,7 @@ void GameModePartyPicker::RegisterHandler_ExitPartyPickerMessage()
         }
         ExitPartyPickerMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&ExitPartyPickerMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ExitPartyPickerMessage::s_classInfo, h);
 }
 
 // From
@@ -685,9 +683,7 @@ void GameModePartyPicker::RegisterHandler_PanCameraLeftMessage()
         PanCameraLeftMessage::GetType::s_guard = PanCameraLeftMessage::GetType::s_guard | 1;
         PanCameraLeftMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&PanCameraLeftMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PanCameraLeftMessage::s_classInfo, h);
 }
 
 // From
@@ -712,9 +708,7 @@ void GameModePartyPicker::RegisterHandler_PanCameraRightMessage()
         PanCameraRightMessage::GetType::s_guard = PanCameraRightMessage::GetType::s_guard | 1;
         PanCameraRightMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&PanCameraRightMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PanCameraRightMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00766AB0
@@ -1183,9 +1177,7 @@ void GameModePartyPicker::RegisterHandler_SubmitPartyChangesMessage()
         }
         SubmitPartyChangesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&SubmitPartyChangesMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SubmitPartyChangesMessage::s_classInfo, h);
 }
 
 // From
@@ -1215,9 +1207,7 @@ void GameModePartyPicker::RegisterHandler_UnselectPartyMemberMessage()
         }
         UnselectPartyMemberMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&UnselectPartyMemberMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &UnselectPartyMemberMessage::s_classInfo, h);
 }
 
 // From
@@ -1247,9 +1237,7 @@ void GameModePartyPicker::RegisterHandler_ClearPartyPickerMessage()
         }
         ClearPartyPickerMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&ClearPartyPickerMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ClearPartyPickerMessage::s_classInfo, h);
 }
 
 // From
@@ -1305,9 +1293,7 @@ void GameModePartyPicker::RegisterHandler_SelectPartyMemberUnderCursorMessage()
         }
         SelectPartyMemberUnderCursorMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&SelectPartyMemberUnderCursorMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPartyMemberUnderCursorMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00769750

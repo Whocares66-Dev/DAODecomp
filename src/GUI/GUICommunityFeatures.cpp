@@ -367,10 +367,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_ClearAchievementStatusMessage()
         ClearAchievementStatusMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&ClearAchievementStatusMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &ClearAchievementStatusMessage::s_classInfo, h);
 }
 
 // From
@@ -395,10 +392,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_RetrieveScreenshotListMessage()
         RetrieveScreenshotListMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&RetrieveScreenshotListMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &RetrieveScreenshotListMessage::s_classInfo, h);
 }
 
 // From
@@ -424,10 +418,8 @@ void GUI::GUICommunityFeatures::RegisterHandler_DeleteSelectedScreenshotsMessage
         DeleteSelectedScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&DeleteSelectedScreenshotsMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &DeleteSelectedScreenshotsMessage::s_classInfo,
+                                                        h);
 }
 
 // From src/GUI/0x00622A00_GUI_GUICommunityFeatures_GUIAchievementInfo_Init.cpp
@@ -678,9 +670,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_SelectScreenshotMessage()
         SelectScreenshotMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&SelectScreenshotMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SelectScreenshotMessage::s_classInfo, h);
 }
 
 // From
@@ -706,10 +696,8 @@ void GUI::GUICommunityFeatures::RegisterHandler_UploadSelectedScreenshotsMessage
         UploadSelectedScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&UploadSelectedScreenshotsMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &UploadSelectedScreenshotsMessage::s_classInfo,
+                                                        h);
 }
 
 // From
@@ -734,10 +722,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_UnselectAllScreenshotsMessage()
         UnselectAllScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&UnselectAllScreenshotsMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &UnselectAllScreenshotsMessage::s_classInfo, h);
 }
 
 // From
@@ -762,9 +747,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_GUICanDeleteSSMessage()
         GUICanDeleteSSMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&GUICanDeleteSSMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &GUICanDeleteSSMessage::s_classInfo, h);
 }
 
 // From
@@ -860,10 +843,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_RetrieveAchievementInfoMessage()
         RetrieveAchievementInfoMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&RetrieveAchievementInfoMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &RetrieveAchievementInfoMessage::s_classInfo, h);
 }
 
 // From
@@ -888,9 +868,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_FilterScreenshotListMessage()
         FilterScreenshotListMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&FilterScreenshotListMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &FilterScreenshotListMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x00624E00_GUI_GUICommunityFeatures_GUICommunityFeatures.cpp
@@ -1024,10 +1002,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_RetrieveAchievementListMessage()
         RetrieveAchievementListMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&RetrieveAchievementListMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &RetrieveAchievementListMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x006257A0_GUI_GUICommunityFeatures_Clone.cpp
@@ -1369,10 +1344,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_ScreenshotInfoChangedMessage()
         ScreenshotInfoChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&ScreenshotInfoChangedMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &ScreenshotInfoChangedMessage::s_classInfo, h);
 }
 
 // From
@@ -1397,9 +1369,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_LoadScreenshotInfoMessage()
         LoadScreenshotInfoMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&LoadScreenshotInfoMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &LoadScreenshotInfoMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x00627370_GUI_GUICommunityFeatures_Close.cpp

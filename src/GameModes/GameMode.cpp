@@ -381,9 +381,7 @@ void GameMode::RegisterHandler_NextPageMessage()
         }
         NextPageMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)GameMode::StaticClassInfo(), (unsigned int *)&NextPageMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(GameMode::StaticClassInfo(), &NextPageMessage::s_classInfo, h);
 }
 
 // From src/GameModes/0x00694A60_GameMode_RegisterHandler_PrevPageMessage.cpp
@@ -413,9 +411,7 @@ void GameMode::RegisterHandler_PrevPageMessage()
         }
         PrevPageMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)GameMode::StaticClassInfo(), (unsigned int *)&PrevPageMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(GameMode::StaticClassInfo(), &PrevPageMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00694AE0

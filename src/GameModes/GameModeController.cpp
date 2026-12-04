@@ -388,9 +388,7 @@ void GameModeController::RegisterHandler_GameMessage()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&Messages::GameMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &Messages::GameMessage::s_classInfo, h);
 }
 
 // From
@@ -419,9 +417,7 @@ void GameModeController::RegisterHandler_ShutDownToStartMenuMessage()
         }
         ShutDownToStartMenuMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&ShutDownToStartMenuMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ShutDownToStartMenuMessage::s_classInfo, h);
 }
 
 // From
@@ -445,8 +441,7 @@ void GameModeController::RegisterHandler_GUIMessage()
         GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
         GUI::GUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUI::GUIMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GUIMessage::s_classInfo, h);
 }
 
 // From
@@ -475,9 +470,7 @@ void GameModeController::RegisterHandler_OpenConsoleMessage()
         }
         OpenConsoleMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&OpenConsoleMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &OpenConsoleMessage::s_classInfo, h);
 }
 
 // From
@@ -506,8 +499,7 @@ void GameModeController::RegisterHandler_PauseMessage()
         }
         PauseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&PauseMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PauseMessage::s_classInfo, h);
 }
 
 // From
@@ -536,8 +528,7 @@ void GameModeController::RegisterHandler_UnpauseMessage()
         }
         UnpauseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&UnpauseMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &UnpauseMessage::s_classInfo, h);
 }
 
 // From
@@ -566,9 +557,7 @@ void GameModeController::RegisterHandler_UserTogglePauseMessage()
         }
         UserTogglePauseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&UserTogglePauseMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &UserTogglePauseMessage::s_classInfo, h);
 }
 
 // From
@@ -597,8 +586,7 @@ void GameModeController::RegisterHandler_SaveGameMessage()
         }
         SaveGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&SaveGameMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SaveGameMessage::s_classInfo, h);
 }
 
 // From
@@ -627,8 +615,7 @@ void GameModeController::RegisterHandler_LoadGameMessage()
         }
         LoadGameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&LoadGameMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &LoadGameMessage::s_classInfo, h);
 }
 
 // From
@@ -657,9 +644,7 @@ void GameModeController::RegisterHandler_SelectNextCharacterMessage()
         }
         SelectNextCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&SelectNextCharacterMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectNextCharacterMessage::s_classInfo, h);
 }
 
 // From
@@ -688,9 +673,7 @@ void GameModeController::RegisterHandler_SelectPreviousCharacterMessage()
         }
         SelectPreviousCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&SelectPreviousCharacterMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPreviousCharacterMessage::s_classInfo, h);
 }
 
 // From
@@ -719,8 +702,7 @@ void GameModeController::RegisterHandler_RawInputMessage()
         }
         RawInputMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&RawInputMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &RawInputMessage::s_classInfo, h);
 }
 
 // From src/GameModes/0x00640B50_GameModeController_GameModeController.cpp
@@ -1057,9 +1039,7 @@ void GameModeController::RegisterHandler_SetGameModeMessage()
         }
         SetGameModeMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&SetGameModeMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SetGameModeMessage::s_classInfo, h);
 }
 
 // A game mode's number, read through an inline accessor.
@@ -1416,9 +1396,7 @@ void GameModeController::RegisterHandler_TakeScreenshotMessage()
         }
         TakeScreenshotMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&TakeScreenshotMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &TakeScreenshotMessage::s_classInfo, h);
 }
 
 // From src/GameModes/0x00642AD0_GameModeController_RegisterMessageHandlers.cpp

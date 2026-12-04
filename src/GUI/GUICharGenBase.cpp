@@ -262,9 +262,7 @@ void GUICharGenBase::RegisterHandler_ResetMessage()
     ResetHandler *handler = new ResetHandler;
     LinkGameMessageClass<ResetMessage>(ResetMessage::GetType::s_guard);
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(reinterpret_cast<unsigned int *>(&s_classInfo),
-                                                        reinterpret_cast<unsigned int *>(&ResetMessage::s_classInfo),
-                                                        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &ResetMessage::s_classInfo, handler);
 }
 
 // FUNCTION: 0x007FD0A0
@@ -273,9 +271,7 @@ void GUICharGenBase::RegisterHandler_CharGenEndMessage()
     CharGenEndHandler *handler = new CharGenEndHandler;
     LinkGameMessageClass<CharGenEndMessage>(CharGenEndMessage::GetType::s_guard);
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&CharGenEndMessage::s_classInfo), reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CharGenEndMessage::s_classInfo, handler);
 }
 
 } // namespace GUI
@@ -308,8 +304,7 @@ void GUI::GUICharGenBase::RegisterHandler_CharGenAssignAttributeMessage()
     }
     StaticClassInfo();
     MessageRegistry *reg = (MessageRegistry *)this;
-    reg->Register((unsigned int *)&s_classInfo, (unsigned int *)&CharGenAssignAttributeMessage::s_classInfo,
-                  (unsigned int)h);
+    reg->Register(&s_classInfo, &CharGenAssignAttributeMessage::s_classInfo, h);
 }
 
 namespace GUI
@@ -320,10 +315,8 @@ void GUICharGenBase::RegisterHandler_CharGenAssignAbilityMessage()
     AbilityHandler *handler = new AbilityHandler;
     LinkGameMessageClass<CharGenAssignAbilityMessage>(CharGenAssignAbilityMessage::GetType::s_guard);
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&CharGenAssignAbilityMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CharGenAssignAbilityMessage::s_classInfo,
+                                                        handler);
 }
 
 } // namespace GUI
@@ -345,9 +338,7 @@ void GUI::GUICharGenBase::RegisterHandler_AutoLevelUpMessage()
         AutoLevelUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&AutoLevelUpMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &AutoLevelUpMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x007FD2E0_GUI_GUICharGenBase_RegisterMessageHandlers.cpp

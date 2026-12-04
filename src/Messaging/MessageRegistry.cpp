@@ -177,22 +177,23 @@ MessageRegistry::MessageRegistry() : rowVector(0), nextClassId(0)
 
 // From src/Messaging/0x004D9190_MessageRegistry_Register.cpp
 // FUNCTION: 0x004D9190
-void MessageRegistry::Register(unsigned int *classId, unsigned int *slot, unsigned int value)
+void MessageRegistry::Register(Messages::ClassInfo *receiverClass, Messages::ClassInfo *messageClass,
+                               RegistryHandler *handler)
 {
-    if (*classId == (unsigned int)-1)
+    if (receiverClass->id == -1)
     {
         rows().push_back(RegistrySlots(0));
-        *classId = rows().size() - 1;
+        receiverClass->id = rows().size() - 1;
     }
-    AssignClassId((int *)slot);
-    RegistrySlots *row = &rows().rowOrDefault(*classId);
-    if (Row::first(*row) == 0 || !((unsigned int)*slot < row->size()))
+    AssignClassId(&messageClass->id);
+    RegistrySlots *row = &rows().rowOrDefault(static_cast<unsigned int>(receiverClass->id));
+    if (Row::first(*row) == 0 || !(static_cast<unsigned int>(messageClass->id) < row->size()))
     {
-        row->resize(*slot + 1);
+        row->resize(static_cast<unsigned int>(messageClass->id) + 1);
     }
-    if (Row::slotOrDefault(*row, *slot) == 0)
+    if (Row::slotOrDefault(*row, static_cast<unsigned int>(messageClass->id)) == 0)
     {
-        Row::slotOrDefault(*row, *slot) = reinterpret_cast<RegistryHandler *>(value);
+        Row::slotOrDefault(*row, static_cast<unsigned int>(messageClass->id)) = handler;
     }
 }
 

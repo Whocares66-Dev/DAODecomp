@@ -1165,10 +1165,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_SetFullScreenGUIMessage()
         }
         SetFullScreenGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(),
-                   reinterpret_cast<unsigned int *>(&SetFullScreenGUIMessage::s_classInfo),
-                   reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SetFullScreenGUIMessage::s_classInfo, h);
 }
 
 // From
@@ -1197,9 +1194,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ToggleMainInterfaceMessage()
         }
         ToggleMainInterfaceMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&ToggleMainInterfaceMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ToggleMainInterfaceMessage::s_classInfo, h);
 }
 
 // From
@@ -1228,9 +1223,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_HideFullScreenGUIMessage()
         }
         HideFullScreenGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&HideFullScreenGUIMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &HideFullScreenGUIMessage::s_classInfo, h);
 }
 
 // From
@@ -1276,9 +1269,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_DisplayContextMenuMessage()
         h = 0;
     }
     InitDisplayContextMenuType();
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&DisplayContextMenuMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &DisplayContextMenuMessage::s_classInfo, h);
 }
 
 // From
@@ -1306,9 +1297,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_HideContextMenuMessage()
         }
         HideContextMenuMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&HideContextMenuMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &HideContextMenuMessage::s_classInfo, h);
 }
 
 // From
@@ -1331,9 +1320,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ShowInventoryGUIMessage()
         GUI::ShowInventoryGUIMessage::GetType::s_guard |= 1;
         ShowInventoryGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        (unsigned int *)StaticClassInfo(), reinterpret_cast<unsigned int *>(&ShowInventoryGUIMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &ShowInventoryGUIMessage::s_classInfo, h);
 }
 
 // From
@@ -1356,9 +1343,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_HideInventoryGUIMessage()
         GUI::HideInventoryGUIMessage::GetType::s_guard |= 1;
         GUI::HideInventoryGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUI::HideInventoryGUIMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::HideInventoryGUIMessage::s_classInfo, h);
 }
 
 // From
@@ -1396,9 +1381,9 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ShowJournalGUIMessage()
         Handler;
     Handler *h = new Handler;
     reg->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(static_cast<ShowJournalGUIMessage *>(0)->ShowJournalGUIMessage::GetType()),
-        reinterpret_cast<unsigned int>(h));
+        StaticClassInfo(),
+        static_cast<Messages::ClassInfo *>(static_cast<ShowJournalGUIMessage *>(0)->ShowJournalGUIMessage::GetType()),
+        h);
 }
 
 // From
@@ -1436,9 +1421,9 @@ void GUI::DragonAgeGUISystem::RegisterHandler_HideJournalGUIMessage()
         Handler;
     Handler *h = new Handler;
     reg->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(static_cast<HideJournalGUIMessage *>(0)->HideJournalGUIMessage::GetType()),
-        reinterpret_cast<unsigned int>(h));
+        StaticClassInfo(),
+        static_cast<Messages::ClassInfo *>(static_cast<HideJournalGUIMessage *>(0)->HideJournalGUIMessage::GetType()),
+        h);
 }
 
 // From
@@ -1461,9 +1446,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ShowCharGenGUIMessage()
         GUI::ShowCharGenGUIMessage::GetType::s_guard |= 1;
         GUI::ShowCharGenGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUI::ShowCharGenGUIMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::ShowCharGenGUIMessage::s_classInfo, h);
 }
 
 // From
@@ -1486,9 +1469,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_HideCharGenGUIMessage()
         GUI::HideCharGenGUIMessage::GetType::s_guard |= 1;
         GUI::HideCharGenGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUI::HideCharGenGUIMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::HideCharGenGUIMessage::s_classInfo, h);
 }
 
 // From
@@ -1523,9 +1504,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ShowCraftingGUIMessage()
         }
         ShowCraftingGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&ShowCraftingGUIMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ShowCraftingGUIMessage::s_classInfo, h);
 }
 
 // From
@@ -1553,9 +1532,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_HideCraftingGUIMessage()
         }
         HideCraftingGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&HideCraftingGUIMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &HideCraftingGUIMessage::s_classInfo, h);
 }
 
 // From
@@ -1578,9 +1555,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ShowContainerGUIMessage()
         GUI::ShowContainerGUIMessage::GetType::s_guard |= 1;
         GUI::ShowContainerGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUI::ShowContainerGUIMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::ShowContainerGUIMessage::s_classInfo, h);
 }
 
 // From
@@ -1603,9 +1578,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_HideContainerGUIMessage()
         HideContainerGUIMessage::GetType::s_guard |= 1;
         HideContainerGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        (unsigned int *)StaticClassInfo(), reinterpret_cast<unsigned int *>(&HideContainerGUIMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &HideContainerGUIMessage::s_classInfo, h);
 }
 
 // From
@@ -1628,9 +1601,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_UpdateFloatyLayerStageSizeMessage(
         GUI::UpdateFloatyLayerStageSizeMessage::GetType::s_guard |= 1;
         GUI::UpdateFloatyLayerStageSizeMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(),
-                   (unsigned int *)&GUI::UpdateFloatyLayerStageSizeMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::UpdateFloatyLayerStageSizeMessage::s_classInfo, h);
 }
 
 // From
@@ -1659,8 +1630,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToQuestMessage()
         GoToQuestMessage::GetType::s_guard |= 1;
         GoToQuestMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GoToQuestMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GoToQuestMessage::s_classInfo, h);
 }
 
 // From
@@ -1683,9 +1653,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToCodexMessage()
         GUI::GoToCodexMessage::GetType::s_guard |= 1;
         GUI::GoToCodexMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUI::GoToCodexMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GoToCodexMessage::s_classInfo, h);
 }
 
 // From
@@ -1708,9 +1676,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToJournalPRCTabMessage()
         GUI::GoToJournalPRCTabMessage::GetType::s_guard |= 1;
         GUI::GoToJournalPRCTabMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUI::GoToJournalPRCTabMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GoToJournalPRCTabMessage::s_classInfo, h);
 }
 
 // From
@@ -1733,9 +1699,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToItemMessage()
         GUI::GoToItemMessage::GetType::s_guard = GUI::GoToItemMessage::GetType::s_guard | 1;
         GUI::GoToItemMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUI::GoToItemMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GoToItemMessage::s_classInfo, h);
 }
 
 // From
@@ -1758,9 +1722,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToLevelUpMessage()
         GUI::GoToLevelUpMessage::GetType::s_guard = GUI::GoToLevelUpMessage::GetType::s_guard | 1;
         GUI::GoToLevelUpMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUI::GoToLevelUpMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GoToLevelUpMessage::s_classInfo, h);
 }
 
 // From
@@ -1783,9 +1745,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToGuiWithFollowerMessage()
         GUI::GoToGuiWithFollowerMessage::GetType::s_guard |= 1;
         GUI::GoToGuiWithFollowerMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUI::GoToGuiWithFollowerMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GoToGuiWithFollowerMessage::s_classInfo, h);
 }
 
 // From
@@ -1808,9 +1768,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToStoreMessage()
         GoToStoreMessage::GetType::s_guard |= 1;
         GoToStoreMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUI::GoToStoreMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GoToStoreMessage::s_classInfo, h);
 }
 
 // From
@@ -1833,9 +1791,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToForumsMessage()
         GUI::GoToForumsMessage::GetType::s_guard |= 1;
         GUI::GoToForumsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUI::GoToForumsMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GoToForumsMessage::s_classInfo, h);
 }
 
 // From
@@ -1858,9 +1814,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToOnlineProfileMessage()
         GUI::GoToOnlineProfileMessage::GetType::s_guard |= 1;
         GUI::GoToOnlineProfileMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUI::GoToOnlineProfileMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::GoToOnlineProfileMessage::s_classInfo, h);
 }
 
 // From
@@ -1883,9 +1837,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_GoToForgotPasswordMessage()
         GoToForgotPasswordMessage::GetType::s_guard = GoToForgotPasswordMessage::GetType::s_guard | 1;
         GoToForgotPasswordMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GoToForgotPasswordMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GoToForgotPasswordMessage::s_classInfo, h);
 }
 
 // From
@@ -1908,10 +1860,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ShowDialogBoxMessage()
         ShowDialogBoxMessage::GetType::s_guard |= 1;
         ShowDialogBoxMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(),
-                   reinterpret_cast<unsigned int *>(&ShowDialogBoxMessage::s_classInfo),
-                   reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ShowDialogBoxMessage::s_classInfo, h);
 }
 
 // From
@@ -1934,9 +1883,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ShowItemSplitDialogMessage()
         ShowItemSplitDialogMessage::GetType::s_guard |= 1;
         ShowItemSplitDialogMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        (unsigned int *)StaticClassInfo(), reinterpret_cast<unsigned int *>(&ShowItemSplitDialogMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &ShowItemSplitDialogMessage::s_classInfo, h);
 }
 
 // From
@@ -1964,9 +1911,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_SetSoundSetMessage()
         }
         SetSoundSetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&SetSoundSetMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SetSoundSetMessage::s_classInfo, h);
 }
 
 // From
@@ -1989,9 +1934,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_TestSoundSetMessage()
         GUI::TestSoundSetMessage::GetType::s_guard |= 1;
         GUI::TestSoundSetMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUI::TestSoundSetMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::TestSoundSetMessage::s_classInfo, h);
 }
 
 // From
@@ -2038,10 +1981,10 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ForceInventoryRefreshMessage()
         h = 0;
     }
     MessageRegistry *reg = (MessageRegistry *)this;
-    reg->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(((ForceInventoryRefreshMessage *)0)->ForceInventoryRefreshMessage::GetType()),
-        reinterpret_cast<unsigned int>(h));
+    reg->Register(StaticClassInfo(),
+                  static_cast<Messages::ClassInfo *>(
+                      static_cast<ForceInventoryRefreshMessage *>(0)->ForceInventoryRefreshMessage::GetType()),
+                  h);
 }
 
 // From src/GUI/0x0060EA60_GUI_DragonAgeGUISystem_SetGuiHighlight.cpp
@@ -2234,9 +2177,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_InvokeCallbackMessage()
         }
         GUI::InvokeCallbackMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUI::InvokeCallbackMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::InvokeCallbackMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x0060F240_GUI_DragonAgeGUISystem_PopAllFullScreens.cpp
@@ -2398,9 +2339,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_PopGUIScreenMessage()
         }
         PopGUIScreenMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&PopGUIScreenMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PopGUIScreenMessage::s_classInfo, h);
 }
 
 // From
@@ -2429,9 +2368,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ToggleFullScreenGUIMessage()
         }
         ToggleFullScreenGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&ToggleFullScreenGUIMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ToggleFullScreenGUIMessage::s_classInfo, h);
 }
 
 // From
@@ -2459,9 +2396,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_SelectNextCharacterMessage()
         }
         SelectNextCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&SelectNextCharacterMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectNextCharacterMessage::s_classInfo, h);
 }
 
 // From
@@ -2505,10 +2440,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_SelectPreviousCharacterMessage()
         }
         SelectPreviousCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(),
-                   reinterpret_cast<unsigned int *>(&SelectPreviousCharacterMessage::s_classInfo),
-                   reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPreviousCharacterMessage::s_classInfo, h);
 }
 
 // From
@@ -2538,9 +2470,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_StartDraggingMessage()
 {
     Handler_0x0060F9A0 *h = new Handler_0x0060F9A0();
     ((GUI::StartDraggingMessage *)0)->GUI::StartDraggingMessage::GetType();
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUI::StartDraggingMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::StartDraggingMessage::s_classInfo, h);
 }
 
 // From
@@ -2569,9 +2499,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_StopDraggingMessage()
 {
     Handler_0x0060FA30 *h = new Handler_0x0060FA30();
     StopDraggingType();
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&StopDraggingMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &StopDraggingMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x0060FAC0_GUI_DragonAgeGUISystem_HideAndUnstack.cpp
@@ -2649,9 +2577,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_HideGUIScreenMessage()
         }
         HideGUIScreenMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&HideGUIScreenMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &HideGUIScreenMessage::s_classInfo, h);
 }
 
 // From
@@ -2675,9 +2601,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_DialogBoxClosedMessage()
         DialogBoxClosedMessage::GetType::s_guard |= 1;
         DialogBoxClosedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&DialogBoxClosedMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &DialogBoxClosedMessage::s_classInfo, h);
 }
 
 // From
@@ -3083,9 +3007,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_PushGUIScreenMessage()
         }
         PushGUIScreenMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&PushGUIScreenMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &PushGUIScreenMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x006116B0_GUI_DragonAgeGUISystem_Clone.cpp
@@ -3176,9 +3098,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_DisplayLastFullScreenGUIMessage()
         }
         DisplayLastFullScreenGUIMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&DisplayLastFullScreenGUIMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &DisplayLastFullScreenGUIMessage::s_classInfo, h);
 }
 
 // From
@@ -3206,10 +3126,8 @@ void GUI::DragonAgeGUISystem::RegisterHandler_CycleFullScreenGUIRightMessage()
         }
         CycleFullScreenGUIRightMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        (unsigned int *)StaticClassInfo(),
-        reinterpret_cast<unsigned int *>(&CycleFullScreenGUIRightMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &CycleFullScreenGUIRightMessage::s_classInfo,
+                                                        h);
 }
 
 // From
@@ -3237,9 +3155,7 @@ void GUI::DragonAgeGUISystem::RegisterHandler_CycleFullScreenGUILeftMessage()
         }
         CycleFullScreenGUILeftMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&CycleFullScreenGUILeftMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CycleFullScreenGUILeftMessage::s_classInfo, h);
 }
 
 namespace Messages

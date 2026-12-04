@@ -146,9 +146,7 @@ void GameModeDead::RegisterHandler_DeathResurrectPartyMessage()
         }
         DeathResurrectPartyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&DeathResurrectPartyMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &DeathResurrectPartyMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x0076E550

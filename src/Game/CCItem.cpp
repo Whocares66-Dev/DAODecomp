@@ -860,8 +860,7 @@ void CCItem::RegisterHandler_RepairItemMessage()
         }
         RepairItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&RepairItemMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &RepairItemMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00754020
@@ -2630,9 +2629,7 @@ void CCItem::RegisterHandler_AttachRuneToItemMessage()
         }
         AttachRuneToItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&AttachRuneToItemMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &AttachRuneToItemMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00759ED0
@@ -2649,9 +2646,7 @@ void CCItem::RegisterHandler_DetachRuneFromItemMessage()
         }
         DetachRuneFromItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        (unsigned int *)StaticClassInfo(), reinterpret_cast<unsigned int *>(&DetachRuneFromItemMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &DetachRuneFromItemMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00759F50

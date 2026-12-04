@@ -288,10 +288,7 @@ void CClientOptions::RegisterHandler_SetClientOptionMessage()
         }
         SetClientOptionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register(reinterpret_cast<unsigned int *>(StaticClassInfo()),
-                   reinterpret_cast<unsigned int *>(&SetClientOptionMessage::s_classInfo),
-                   reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SetClientOptionMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x005DEC10
@@ -647,9 +644,7 @@ void CClientOptions::RegisterHandler_RestoreDefaultsMessage()
         }
         RestoreDefaultsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&RestoreDefaultsMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &RestoreDefaultsMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CClientOptions, CommitOptionsMessage,
@@ -877,9 +872,7 @@ void CClientOptions::RegisterHandler_CommitOptionsMessage()
         }
         CommitOptionsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)CClientOptions::StaticClassInfo(),
-                   (unsigned int *)&CommitOptionsMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(CClientOptions::StaticClassInfo(), &CommitOptionsMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x005E7C70

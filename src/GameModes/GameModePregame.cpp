@@ -251,9 +251,7 @@ void GameModePregame::RegisterHandler_ShowCreditsMessage()
         }
         ShowCreditsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&ShowCreditsMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ShowCreditsMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x0064D1B0
@@ -333,9 +331,7 @@ void GameModePregame::RegisterHandler_RefreshCreditEntriesMessage()
         }
         RefreshCreditEntriesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&RefreshCreditEntriesMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &RefreshCreditEntriesMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x0064DB30

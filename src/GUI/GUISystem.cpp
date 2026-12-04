@@ -258,9 +258,7 @@ void GUI::GUISystem::RegisterHandler_Message()
     typedef Messages::Private::MemberFunctionMessageHandler<GUISystem, Messages::Message, &GUISystem::HandleMessage>
         Handler;
     Handler *h = new Handler;
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), reinterpret_cast<unsigned int *>(&Messages::Message::s_classInfo),
-                   reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &Messages::Message::s_classInfo, h);
 }
 
 // From src/GUI/0x00523D50_GUI_GUISystem_RegisterHandler_SetCursorMessage.cpp
@@ -269,9 +267,7 @@ void GUI::GUISystem::RegisterHandler_SetCursorMessage()
 {
     Handler *h = new Handler;
     SetCursorType();
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&GUI::SetCursorMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &GUI::SetCursorMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00523DD0

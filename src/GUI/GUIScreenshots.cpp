@@ -274,10 +274,7 @@ void GUI::GUIScreenshots::RegisterHandler_SelectNoneAllScreenshotsMessage()
         SelectNoneAllScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&SelectNoneAllScreenshotsMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SelectNoneAllScreenshotsMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007214E0
@@ -290,9 +287,7 @@ void GUI::GUIScreenshots::RegisterHandler_DeleteScreenshotsMessage()
         DeleteScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&DeleteScreenshotsMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &DeleteScreenshotsMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00721560
@@ -305,9 +300,7 @@ void GUI::GUIScreenshots::RegisterHandler_UploadScreenshotsMessage()
         UploadScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&UploadScreenshotsMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &UploadScreenshotsMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007215E0

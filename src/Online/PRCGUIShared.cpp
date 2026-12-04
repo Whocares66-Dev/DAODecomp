@@ -67,8 +67,7 @@ static __forceinline void RegisterPRCHandler(MessageRegistry *registry, Guard &g
         guard |= 1;
         info.parent = &Messages::Message::s_classInfo;
     }
-    registry->Register(reinterpret_cast<unsigned int *>(PRCGUIShared::StaticClassInfo()),
-                       reinterpret_cast<unsigned int *>(&info), reinterpret_cast<unsigned int>(handler));
+    registry->Register(PRCGUIShared::StaticClassInfo(), &info, handler);
 }
 
 // FUNCTION: 0x004B2890

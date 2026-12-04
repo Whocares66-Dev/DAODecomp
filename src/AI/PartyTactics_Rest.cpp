@@ -320,9 +320,7 @@ void PartyTactics::RegisterHandler_DirtyPresetMessage()
         }
         DirtyPresetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&DirtyPresetMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &DirtyPresetMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007AD210
@@ -339,9 +337,7 @@ void PartyTactics::RegisterHandler_SetBehaviourMessage()
         }
         SetBehaviourMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)PartyTactics::StaticClassInfo(), (unsigned int *)&SetBehaviourMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(PartyTactics::StaticClassInfo(), &SetBehaviourMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007AD290
@@ -358,9 +354,7 @@ void PartyTactics::RegisterHandler_RefreshTacticsDataMessage()
         }
         RefreshTacticsDataMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&RefreshTacticsDataMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &RefreshTacticsDataMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007AD9B0
@@ -705,8 +699,7 @@ void PartyTactics::RegisterHandler_LoadPresetMessage()
         }
         LoadPresetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&LoadPresetMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &LoadPresetMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007AE8D0
@@ -723,9 +716,7 @@ void PartyTactics::RegisterHandler_SavePresetMessage()
         }
         SavePresetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&SavePresetMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &SavePresetMessage::s_classInfo, h);
 }
 
 static __forceinline const unsigned &PartyPoolMemberAt(const ECBase::ECDynArray<unsigned> &pool, unsigned index)
@@ -1324,9 +1315,7 @@ void PartyTactics::RegisterHandler_ValidateActionMessage()
         }
         ValidateActionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&ValidateActionMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &ValidateActionMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007B08D0

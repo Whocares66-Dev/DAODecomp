@@ -715,9 +715,7 @@ void GUI::GUICharGen::RegisterHandler_CharGenStartMessage()
         CharGenStartMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)&GUICharGen::s_classInfo, (unsigned int *)&CharGenStartMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(&GUICharGen::s_classInfo, &CharGenStartMessage::s_classInfo, h);
 }
 
 // From
@@ -737,9 +735,7 @@ void GUI::GUICharGen::RegisterHandler_CharGenSelectGenderMessage()
         CharGenSelectGenderMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)&GUICharGen::s_classInfo, (unsigned int *)&CharGenSelectGenderMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(&GUICharGen::s_classInfo, &CharGenSelectGenderMessage::s_classInfo, h);
 }
 
 // From
@@ -759,9 +755,7 @@ void GUI::GUICharGen::RegisterHandler_CharGenSelectRaceMessage()
         CharGenSelectRaceMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)&GUICharGen::s_classInfo, (unsigned int *)&CharGenSelectRaceMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(&GUICharGen::s_classInfo, &CharGenSelectRaceMessage::s_classInfo, h);
 }
 
 // From
@@ -781,10 +775,7 @@ void GUI::GUICharGen::RegisterHandler_CharGenSelectClassMessage()
         CharGenSelectClassMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    ((MessageRegistry *)this)
-        ->Register(reinterpret_cast<unsigned int *>(&GUICharGen::s_classInfo),
-                   reinterpret_cast<unsigned int *>(&CharGenSelectClassMessage::s_classInfo),
-                   reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry *)this)->Register(&GUICharGen::s_classInfo, &CharGenSelectClassMessage::s_classInfo, h);
 }
 
 // From
@@ -804,10 +795,7 @@ void GUI::GUICharGen::RegisterHandler_CharGenSelectSpecializationMessage()
         CharGenSelectSpecializationMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    ((MessageRegistry *)this)
-        ->Register(reinterpret_cast<unsigned int *>(&GUICharGen::s_classInfo),
-                   reinterpret_cast<unsigned int *>(&CharGenSelectSpecializationMessage::s_classInfo),
-                   reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry *)this)->Register(&GUICharGen::s_classInfo, &CharGenSelectSpecializationMessage::s_classInfo, h);
 }
 
 // From
@@ -827,10 +815,8 @@ void GUI::GUICharGen::RegisterHandler_CharGenSelectBackgroundMessage()
         CharGenSelectBackgroundMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&GUICharGen::s_classInfo),
-        reinterpret_cast<unsigned int *>(&CharGenSelectBackgroundMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&GUICharGen::s_classInfo,
+                                                        &CharGenSelectBackgroundMessage::s_classInfo, h);
 }
 
 // From
@@ -850,10 +836,8 @@ void GUI::GUICharGen::RegisterHandler_CharGenSelectAppearanceAndSoundSetMessage(
         CharGenSelectAppearanceAndSoundSetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&CharGenSelectAppearanceAndSoundSetMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo,
+                                                        &CharGenSelectAppearanceAndSoundSetMessage::s_classInfo, h);
 }
 
 // From
@@ -873,9 +857,7 @@ void GUI::GUICharGen::RegisterHandler_CharGenSelectNameMessage()
         CharGenSelectNameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)&GUI::GUICharGen::s_classInfo,
-                   (unsigned int *)&CharGenSelectNameMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(&GUI::GUICharGen::s_classInfo, &CharGenSelectNameMessage::s_classInfo, h);
 }
 
 // From
@@ -895,9 +877,7 @@ void GUI::GUICharGen::RegisterHandler_CharGenUpdateBeardMessage()
         CharGenUpdateBeardMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)&GUI::GUICharGen::s_classInfo,
-                   (unsigned int *)&CharGenUpdateBeardMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(&GUI::GUICharGen::s_classInfo, &CharGenUpdateBeardMessage::s_classInfo, h);
 }
 
 // From
@@ -917,10 +897,7 @@ void GUI::GUICharGen::RegisterHandler_CharGenUploadInfoMessage()
         CharGenUploadInfoMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    ((MessageRegistry *)this)
-        ->Register(reinterpret_cast<unsigned int *>(&GUI::GUICharGen::s_classInfo),
-                   reinterpret_cast<unsigned int *>(&CharGenUploadInfoMessage::s_classInfo),
-                   reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry *)this)->Register(&GUI::GUICharGen::s_classInfo, &CharGenUploadInfoMessage::s_classInfo, h);
 }
 
 // From
@@ -940,9 +917,7 @@ void GUI::GUICharGen::RegisterHandler_CharGenSaveInfoMessage()
         CharGenSaveInfoMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)&GUICharGen::s_classInfo, (unsigned int *)&CharGenSaveInfoMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(&GUICharGen::s_classInfo, &CharGenSaveInfoMessage::s_classInfo, h);
 }
 
 // From
@@ -1103,10 +1078,7 @@ void GUI::GUICharGen::RegisterHandler_CharGenResetCreatureMessage()
         CharGenResetCreatureMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    ((MessageRegistry *)this)
-        ->Register(reinterpret_cast<unsigned int *>(&GUICharGen::s_classInfo),
-                   reinterpret_cast<unsigned int *>(&CharGenResetCreatureMessage::s_classInfo),
-                   reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry *)this)->Register(&GUICharGen::s_classInfo, &CharGenResetCreatureMessage::s_classInfo, h);
 }
 
 // From
@@ -1126,9 +1098,7 @@ void GUI::GUICharGen::RegisterHandler_UpdateHeroAppearanceMessage()
         UpdateHeroAppearanceMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&UpdateHeroAppearanceMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &UpdateHeroAppearanceMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x00738A20_GUI_GUICharGen_RegisterHandler_ImportHeroMessage.cpp
@@ -1147,9 +1117,7 @@ void GUI::GUICharGen::RegisterHandler_ImportHeroMessage()
         ImportHeroMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&ImportHeroMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &ImportHeroMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x00739730_GUI_GUICharGen_GUICharGen.cpp
@@ -1484,10 +1452,8 @@ void GUI::GUICharGen::RegisterHandler_CharGenStartAppearanceSceneMessage()
         CharGenStartAppearanceSceneMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&CharGenStartAppearanceSceneMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CharGenStartAppearanceSceneMessage::s_classInfo,
+                                                        h);
 }
 
 // From src/GUI/0x0073A610_GUI_GUICharGen_Clone.cpp

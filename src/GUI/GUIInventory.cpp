@@ -496,9 +496,7 @@ void GUI::GUIInventory::RegisterHandler_PartyBackpackChangedMessage()
         PartyBackpackChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&PartyBackpackChangedMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &PartyBackpackChangedMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00731E30
@@ -511,10 +509,7 @@ void GUI::GUIInventory::RegisterHandler_PartyPlotItemsChangedMessage()
         PartyPlotItemsChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&PartyPlotItemsChangedMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &PartyPlotItemsChangedMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00731EB0
@@ -527,9 +522,7 @@ void GUI::GUIInventory::RegisterHandler_ContainerChangedMessage()
         ContainerChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&ContainerChangedMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &ContainerChangedMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00731F30
@@ -542,10 +535,8 @@ void GUI::GUIInventory::RegisterHandler_SelectedGUICharacterChangedMessage()
         SelectedGUICharacterChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&SelectedGUICharacterChangedMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SelectedGUICharacterChangedMessage::s_classInfo,
+                                                        h);
 }
 
 // FUNCTION: 0x00731FB0
@@ -558,9 +549,7 @@ void GUI::GUIInventory::RegisterHandler_SetItemListFilterMessage()
         SetItemListFilterMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&SetItemListFilterMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SetItemListFilterMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00732030
@@ -582,8 +571,7 @@ void GUI::GUIInventory::RegisterHandler_ForceInventoryRefreshMessage()
     }
     ((ForceInventoryRefreshMessage *)0)->ForceInventoryRefreshMessage::GetType();
     MessageRegistry *reg = (MessageRegistry *)this;
-    reg->Register((unsigned int *)GUIInventory::StaticClassInfo(),
-                  (unsigned int *)&ForceInventoryRefreshMessage::s_classInfo, (unsigned int)h);
+    reg->Register(GUIInventory::StaticClassInfo(), &ForceInventoryRefreshMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007320B0
@@ -596,10 +584,7 @@ void GUI::GUIInventory::RegisterHandler_ClearNewlyAcquiredFlagMessage()
         ClearNewlyAcquiredFlagMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&ClearNewlyAcquiredFlagMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &ClearNewlyAcquiredFlagMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00732130
@@ -612,9 +597,7 @@ void GUI::GUIInventory::RegisterHandler_SetBackpackSortMessage()
         SetBackpackSortMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&SetBackpackSortMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SetBackpackSortMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007321D0

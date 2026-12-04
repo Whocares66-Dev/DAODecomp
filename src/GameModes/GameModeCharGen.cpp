@@ -244,9 +244,7 @@ void GameModeCharGen::RegisterHandler_FindAbilityChainsMessage()
         }
         FindAbilityChainsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&FindAbilityChainsMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &FindAbilityChainsMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, ExitToStartMenuMessage,
@@ -272,9 +270,7 @@ void GameModeCharGen::RegisterHandler_ExitToStartMenuMessage()
         }
         ExitToStartMenuMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&ExitToStartMenuMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ExitToStartMenuMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeCharGen, CharGenGoBackMessage,
@@ -301,9 +297,7 @@ void GameModeCharGen::RegisterHandler_CharGenGoBackMessage()
         }
         CharGenGoBackMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&CharGenGoBackMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CharGenGoBackMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00719910

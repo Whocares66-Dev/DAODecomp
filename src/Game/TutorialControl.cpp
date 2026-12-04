@@ -290,10 +290,8 @@ void TutorialControl::RegisterHandler_ConsumeTutorialMessage()
         }
         ConsumeTutorialMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&ConsumeTutorialMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &ConsumeTutorialMessage::s_classInfo,
+                                                        handler);
 }
 
 // FUNCTION: 0x00693950

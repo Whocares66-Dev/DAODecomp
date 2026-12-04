@@ -348,8 +348,7 @@ void GUI::GUILogin::RegisterHandler_DoLoginMessage()
         DoLoginMessage::GetType::s_guard = DoLoginMessage::GetType::s_guard | 1;
         DoLoginMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&DoLoginMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &DoLoginMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoLogoutMessage, &GUI::GUILogin::HandleMessage>
@@ -371,8 +370,7 @@ void GUI::GUILogin::RegisterHandler_DoLogoutMessage()
         DoLogoutMessage::GetType::s_guard = DoLogoutMessage::GetType::s_guard | 1;
         DoLogoutMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&DoLogoutMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &DoLogoutMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, DoCancelLoginMessage,
@@ -395,9 +393,7 @@ void GUI::GUILogin::RegisterHandler_DoCancelLoginMessage()
         DoCancelLoginMessage::GetType::s_guard = DoCancelLoginMessage::GetType::s_guard | 1;
         DoCancelLoginMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&DoCancelLoginMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &DoCancelLoginMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, ErrorResultMessage,
@@ -420,9 +416,7 @@ void GUI::GUILogin::RegisterHandler_ErrorResultMessage()
         ErrorResultMessage::GetType::s_guard = ErrorResultMessage::GetType::s_guard | 1;
         ErrorResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&ErrorResultMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ErrorResultMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, BeginAccountCreationFlowMessage,
@@ -445,9 +439,7 @@ void GUI::GUILogin::RegisterHandler_BeginAccountCreationFlowMessage()
         BeginAccountCreationFlowMessage::GetType::s_guard = BeginAccountCreationFlowMessage::GetType::s_guard | 1;
         BeginAccountCreationFlowMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&BeginAccountCreationFlowMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &BeginAccountCreationFlowMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, UpdateCountrySelectionMessage,
@@ -470,9 +462,7 @@ void GUI::GUILogin::RegisterHandler_UpdateCountrySelectionMessage()
         UpdateCountrySelectionMessage::GetType::s_guard = UpdateCountrySelectionMessage::GetType::s_guard | 1;
         UpdateCountrySelectionMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&UpdateCountrySelectionMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &UpdateCountrySelectionMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, UpdateLanguageSelectionMessage,
@@ -495,9 +485,7 @@ void GUI::GUILogin::RegisterHandler_UpdateLanguageSelectionMessage()
         UpdateLanguageSelectionMessage::GetType::s_guard = UpdateLanguageSelectionMessage::GetType::s_guard | 1;
         UpdateLanguageSelectionMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&UpdateLanguageSelectionMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &UpdateLanguageSelectionMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, AcceptTOSMessage, &GUI::GUILogin::HandleMessage>
@@ -519,8 +507,7 @@ void GUI::GUILogin::RegisterHandler_AcceptTOSMessage()
         AcceptTOSMessage::GetType::s_guard = AcceptTOSMessage::GetType::s_guard | 1;
         AcceptTOSMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&AcceptTOSMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &AcceptTOSMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, HandleOptionChangesMessage,
@@ -543,9 +530,7 @@ void GUI::GUILogin::RegisterHandler_HandleOptionChangesMessage()
         HandleOptionChangesMessage::GetType::s_guard = HandleOptionChangesMessage::GetType::s_guard | 1;
         HandleOptionChangesMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&HandleOptionChangesMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &HandleOptionChangesMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, SetForwardingIdMessage,
@@ -568,9 +553,7 @@ void GUI::GUILogin::RegisterHandler_SetForwardingIdMessage()
         SetForwardingIdMessage::GetType::s_guard = SetForwardingIdMessage::GetType::s_guard | 1;
         SetForwardingIdMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&SetForwardingIdMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SetForwardingIdMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x0061BD50
@@ -635,9 +618,7 @@ void GUI::GUILogin::RegisterHandler_DoCreateAccountMessage()
         DoCreateAccountMessage::GetType::s_guard = DoCreateAccountMessage::GetType::s_guard | 1;
         DoCreateAccountMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&DoCreateAccountMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &DoCreateAccountMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x0061C2C0
@@ -962,9 +943,7 @@ void GUI::GUILogin::RegisterHandler_CancelAccountCreationMessage()
         CancelAccountCreationMessage::GetType::s_guard = CancelAccountCreationMessage::GetType::s_guard | 1;
         CancelAccountCreationMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&CancelAccountCreationMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CancelAccountCreationMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, ViewTOSMessage, &GUI::GUILogin::HandleMessage>
@@ -986,8 +965,7 @@ void GUI::GUILogin::RegisterHandler_ViewTOSMessage()
         ViewTOSMessage::GetType::s_guard = ViewTOSMessage::GetType::s_guard | 1;
         ViewTOSMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&ViewTOSMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ViewTOSMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUILogin, CancelTOSMessage, &GUI::GUILogin::HandleMessage>
@@ -1009,8 +987,7 @@ void GUI::GUILogin::RegisterHandler_CancelTOSMessage()
         CancelTOSMessage::GetType::s_guard = CancelTOSMessage::GetType::s_guard | 1;
         CancelTOSMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&CancelTOSMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CancelTOSMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x0061E590

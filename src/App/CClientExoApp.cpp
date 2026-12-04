@@ -1860,8 +1860,7 @@ void CClientExoApp::RegisterHandler_GUIDialogResultMessage()
         GUIDialogResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     MessageRegistry *r = (MessageRegistry *)this;
-    r->Register((unsigned int *)CClientExoApp::StaticClassInfo(), (unsigned int *)&GUIDialogResultMessage::s_classInfo,
-                (unsigned int)h);
+    r->Register(CClientExoApp::StaticClassInfo(), &GUIDialogResultMessage::s_classInfo, h);
 }
 
 // From
@@ -1884,8 +1883,7 @@ void CClientExoApp::RegisterHandler_LoadModuleSkipUnauthorizedMessage()
         LoadModuleSkipUnauthorizedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     MessageRegistry *reg = (MessageRegistry *)this;
-    reg->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&LoadModuleSkipUnauthorizedMessage::s_classInfo,
-                  (unsigned int)h);
+    reg->Register(StaticClassInfo(), &LoadModuleSkipUnauthorizedMessage::s_classInfo, h);
 }
 
 bool IsLogSuppressed();

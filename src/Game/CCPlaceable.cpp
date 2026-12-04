@@ -1361,9 +1361,7 @@ void CCPlaceable::RegisterHandler_DisplayFloatyMessage()
         }
         DisplayFloatyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)CCPlaceable::StaticClassInfo(), (unsigned int *)&DisplayFloatyMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(CCPlaceable::StaticClassInfo(), &DisplayFloatyMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x0074EA10
@@ -1388,9 +1386,7 @@ void CCPlaceable::RegisterHandler_InventoryClosedMessage()
         }
         InventoryClosedMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&InventoryClosedMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &InventoryClosedMessage::s_classInfo, h);
 }
 
 typedef SmartData::Attribute<

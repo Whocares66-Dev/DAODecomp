@@ -487,9 +487,7 @@ void Journal::RegisterHandler_AcceptChantersQuestMessage()
         }
         AcceptChantersQuestMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&AcceptChantersQuestMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &AcceptChantersQuestMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x006ED620
@@ -827,10 +825,8 @@ void Journal::RegisterHandler_MarkAllCodexAsReadMessage()
         }
         MarkAllCodexAsReadMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&MarkAllCodexAsReadMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &MarkAllCodexAsReadMessage::s_classInfo,
+                                                        handler);
 }
 
 // FUNCTION: 0x006EEA50
@@ -868,9 +864,7 @@ void Journal::RegisterHandler_MarkCodexAsReadMessage()
         }
         MarkCodexAsReadMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&MarkCodexAsReadMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &MarkCodexAsReadMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x006EF5E0
@@ -1465,9 +1459,7 @@ void Journal::RegisterHandler_ClearChanterBoardMessage()
         }
         ClearChanterBoardMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&ClearChanterBoardMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &ClearChanterBoardMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x006F4FB0
@@ -1666,9 +1658,7 @@ void Journal::RegisterHandler_SetActiveQuestMessage()
         }
         SetActiveQuestMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&SetActiveQuestMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &SetActiveQuestMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x006F5DA0

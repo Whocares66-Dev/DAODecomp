@@ -279,10 +279,8 @@ void GUI::GUIStore::RegisterHandler_PartyBackpackChangedMessage()
         PartyBackpackChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&PartyBackpackChangedMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &PartyBackpackChangedMessage::s_classInfo,
+                                                        handler);
 }
 
 // FUNCTION: 0x00729BC0
@@ -295,9 +293,7 @@ void GUI::GUIStore::RegisterHandler_StoreChangedMessage()
         StoreChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&StoreChangedMessage::s_classInfo), reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &StoreChangedMessage::s_classInfo, handler);
 }
 
 // FUNCTION: 0x00729C40
@@ -310,10 +306,7 @@ void GUI::GUIStore::RegisterHandler_SetItemListFilterMessage()
         SetItemListFilterMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&SetItemListFilterMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SetItemListFilterMessage::s_classInfo, handler);
 }
 
 // FUNCTION: 0x00729CC0
@@ -326,10 +319,7 @@ void GUI::GUIStore::RegisterHandler_SetBackpackSortMessage()
         SetBackpackSortMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&SetBackpackSortMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SetBackpackSortMessage::s_classInfo, handler);
 }
 
 template <>

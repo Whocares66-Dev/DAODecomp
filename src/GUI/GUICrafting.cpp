@@ -211,9 +211,7 @@ void GUI::GUICrafting::RegisterHandler_CountIngredientsMessage()
         CountIngredientsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&CountIngredientsMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CountIngredientsMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007265E0
@@ -226,9 +224,7 @@ void GUI::GUICrafting::RegisterHandler_CraftItemMessage()
         CraftItemMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&CraftItemMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CraftItemMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00726660

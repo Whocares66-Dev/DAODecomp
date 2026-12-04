@@ -74,10 +74,8 @@ void Eclipse::GroupedInputMappings::RegisterHandler_EnableKeyRemappingMessage()
         }
         EnableKeyRemappingMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&EnableKeyRemappingMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &EnableKeyRemappingMessage::s_classInfo,
+                                                        handler);
 }
 
 // FUNCTION: 0x00894970
@@ -94,10 +92,8 @@ void Eclipse::GroupedInputMappings::RegisterHandler_DisableKeyRemappingMessage()
         }
         DisableKeyRemappingMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&DisableKeyRemappingMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &DisableKeyRemappingMessage::s_classInfo,
+                                                        handler);
 }
 
 // FUNCTION: 0x00895090
@@ -114,9 +110,7 @@ void Eclipse::GroupedInputMappings::RegisterHandler_RawInputMessage()
         }
         RawInputMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(reinterpret_cast<unsigned int *>(StaticClassInfo()),
-                                                        reinterpret_cast<unsigned int *>(&RawInputMessage::s_classInfo),
-                                                        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &RawInputMessage::s_classInfo, handler);
 }
 
 // From src/Input/0x00895DC0_Eclipse_GroupedInputMappings_Get.cpp

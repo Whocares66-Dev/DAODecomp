@@ -92,9 +92,8 @@ void ConversationData::RegisterHandler_SelectResponseMessage()
         }
         SelectResponseMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&SelectResponseMessage::s_classInfo), reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &SelectResponseMessage::s_classInfo,
+                                                        handler);
 }
 
 // FUNCTION: 0x00690390

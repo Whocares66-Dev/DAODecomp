@@ -115,9 +115,7 @@ void GUI::GUIDebugOptions::RegisterHandler_TestMessage()
         TestMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(reinterpret_cast<unsigned int *>(&s_classInfo),
-                                                        reinterpret_cast<unsigned int *>(&TestMessage::s_classInfo),
-                                                        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &TestMessage::s_classInfo, handler);
 }
 
 // FUNCTION: 0x0072A9F0

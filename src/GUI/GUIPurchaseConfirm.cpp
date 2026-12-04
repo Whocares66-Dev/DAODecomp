@@ -103,10 +103,7 @@ void GUI::GUIPurchaseConfirm::RegisterHandler_ConfirmPurchaseMessage()
         ConfirmPurchaseMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&ConfirmPurchaseMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &ConfirmPurchaseMessage::s_classInfo, handler);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPurchaseConfirm, CancelPurchaseMessage,
@@ -129,9 +126,7 @@ void GUI::GUIPurchaseConfirm::RegisterHandler_CancelPurchaseMessage()
         CancelPurchaseMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&CancelPurchaseMessage::s_classInfo), reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CancelPurchaseMessage::s_classInfo, handler);
 }
 
 // FUNCTION: 0x00724BF0

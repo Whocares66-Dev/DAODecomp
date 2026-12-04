@@ -105,8 +105,7 @@ void GUI::GUIBookback::RegisterHandler_ShowBookContentsMessage()
         ShowBookContentsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     Messages::ClassInfo *info = StaticClassInfo();
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)info, (unsigned int *)&ShowBookContentsMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(info, &ShowBookContentsMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, ShowBookFrontMessage,
@@ -129,8 +128,7 @@ void GUI::GUIBookback::RegisterHandler_ShowBookFrontMessage()
         ShowBookFrontMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     Messages::ClassInfo *info = StaticClassInfo();
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)info, (unsigned int *)&ShowBookFrontMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(info, &ShowBookFrontMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIBookback, HideBookFrontMessage,
@@ -153,8 +151,7 @@ void GUI::GUIBookback::RegisterHandler_HideBookFrontMessage()
         HideBookFrontMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     Messages::ClassInfo *info = StaticClassInfo();
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)info, (unsigned int *)&HideBookFrontMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(info, &HideBookFrontMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00717420
@@ -167,8 +164,7 @@ void GUI::GUIBookback::RegisterHandler_HideBookBackMessage()
         HideBookBackMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     Messages::ClassInfo *info = StaticClassInfo();
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)info, (unsigned int *)&HideBookBackMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(info, &HideBookBackMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007174A0

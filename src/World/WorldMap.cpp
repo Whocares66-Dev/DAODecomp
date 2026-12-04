@@ -269,9 +269,7 @@ void WorldMap::RegisterHandler_WorldMapClosedMessage()
         }
         WorldMapClosedMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&WorldMapClosedMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &WorldMapClosedMessage::s_classInfo, h);
 }
 
 // From
@@ -490,10 +488,8 @@ void WorldMap::RegisterHandler_WorldMapPreTransitionMessage()
         }
         WorldMapPreTransitionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&WorldMapPreTransitionMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &WorldMapPreTransitionMessage::s_classInfo,
+                                                        h);
 }
 
 // From src/World/0x00701240_WorldMap_HandleMessage_WorldMapSwapMapsMessage.cpp
@@ -585,9 +581,7 @@ void WorldMap::RegisterHandler_WorldMapSwapMapsMessage()
         }
         WorldMapSwapMapsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&WorldMapSwapMapsMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &WorldMapSwapMapsMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00701520

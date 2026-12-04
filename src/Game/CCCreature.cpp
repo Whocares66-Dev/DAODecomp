@@ -5154,9 +5154,7 @@ void CCCreature::RegisterHandler_AcquireItemMessage()
         }
         AcquireItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register(reinterpret_cast<unsigned int *>(StaticClassInfo()),
-                   (unsigned int *)&AcquireItemMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &AcquireItemMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, AcquireAllItemsMessage, &CCCreature::HandleMessage>
@@ -5182,10 +5180,8 @@ void CCCreature::RegisterHandler_AcquireAllItemsMessage()
         }
         AcquireAllItemsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&AcquireAllItemsMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &AcquireAllItemsMessage::s_classInfo,
+                                                        handler);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, DropItemMessage, &CCCreature::HandleMessage>
@@ -5211,9 +5207,7 @@ void CCCreature::RegisterHandler_DropItemMessage()
         }
         DropItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(reinterpret_cast<unsigned int *>(StaticClassInfo()),
-                                                        reinterpret_cast<unsigned int *>(&DropItemMessage::s_classInfo),
-                                                        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &DropItemMessage::s_classInfo, handler);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, DisplayFloatyMessage, &CCCreature::HandleMessage>
@@ -5239,9 +5233,7 @@ void CCCreature::RegisterHandler_DisplayFloatyMessage()
         }
         DisplayFloatyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&DisplayFloatyMessage::s_classInfo), reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &DisplayFloatyMessage::s_classInfo, handler);
 }
 
 // From src/Game/0x006AA2B0_CCCreature_RegisterHandler_SetQuickslotMessage.cpp
@@ -5277,8 +5269,7 @@ void CCCreature::RegisterHandler_SetQuickslotMessage()
         SetQuickslotMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     MessageRegistry *reg = (MessageRegistry *)this;
-    reg->Register(reinterpret_cast<unsigned int *>(StaticClassInfo()),
-                  (unsigned int *)&SetQuickslotMessage::s_classInfo, (unsigned int)h);
+    reg->Register(StaticClassInfo(), &SetQuickslotMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x006AA440
@@ -6408,9 +6399,7 @@ void CCCreature::RegisterHandler_SwitchWeaponSetMessage()
         }
         SwitchWeaponSetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register(reinterpret_cast<unsigned int *>(StaticClassInfo()),
-                   (unsigned int *)&SwitchWeaponSetMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SwitchWeaponSetMessage::s_classInfo, h);
 }
 
 // From
@@ -6458,9 +6447,7 @@ void CCCreature::RegisterHandler_SwitchWeaponSetNowMessage()
         SwitchWeaponSetNowMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     MessageRegistry *reg = (MessageRegistry *)this;
-    reg->Register(reinterpret_cast<unsigned int *>(StaticClassInfo()),
-                  reinterpret_cast<unsigned int *>(&SwitchWeaponSetNowMessage::s_classInfo),
-                  reinterpret_cast<unsigned int>(h));
+    reg->Register(StaticClassInfo(), &SwitchWeaponSetNowMessage::s_classInfo, h);
 }
 
 // From src/Game/0x006AD8F0_CCCreature_UpdateMovementSoundState.cpp
@@ -7231,10 +7218,7 @@ void CCCreature::RegisterHandler_ShowAbilityHeaderMessage()
         }
         ShowAbilityHeaderMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register(reinterpret_cast<unsigned int *>(CCCreature::StaticClassInfo()),
-                   reinterpret_cast<unsigned int *>(&ShowAbilityHeaderMessage::s_classInfo),
-                   reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry *)this)->Register(CCCreature::StaticClassInfo(), &ShowAbilityHeaderMessage::s_classInfo, h);
 }
 
 // Keep these VC8 calls out of line, as in the sound set's hash table constructor.
@@ -9361,10 +9345,8 @@ void CCCreature::RegisterHandler_PlaySoundSetEntryMessage()
         }
         PlaySoundSetEntryMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&PlaySoundSetEntryMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &PlaySoundSetEntryMessage::s_classInfo,
+                                                        handler);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, HideAbilityHeaderMessage,
@@ -9391,10 +9373,8 @@ void CCCreature::RegisterHandler_HideAbilityHeaderMessage()
         }
         HideAbilityHeaderMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&HideAbilityHeaderMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &HideAbilityHeaderMessage::s_classInfo,
+                                                        handler);
 }
 
 // FUNCTION: 0x006BA780
@@ -9972,9 +9952,7 @@ void CCCreature::RegisterHandler_UnequipItemMessage()
         }
         UnequipItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&UnequipItemMessage::s_classInfo), reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &UnequipItemMessage::s_classInfo, handler);
 }
 
 // FUNCTION: 0x006BD4D0
@@ -10244,9 +10222,7 @@ void CCCreature::RegisterHandler_EquipItemMessage()
         }
         EquipItemMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&EquipItemMessage::s_classInfo), reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &EquipItemMessage::s_classInfo, handler);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<CCCreature, SetSoundSetMessage, &CCCreature::HandleMessage>
@@ -10272,9 +10248,7 @@ void CCCreature::RegisterHandler_SetSoundSetMessage()
         }
         SetSoundSetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(StaticClassInfo()),
-        reinterpret_cast<unsigned int *>(&SetSoundSetMessage::s_classInfo), reinterpret_cast<unsigned int>(handler));
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &SetSoundSetMessage::s_classInfo, handler);
 }
 
 // From src/Game/0x006BFC80_CCCreature_OnAnimEventDeathblowDieMerge.cpp

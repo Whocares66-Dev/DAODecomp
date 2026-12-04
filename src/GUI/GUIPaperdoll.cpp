@@ -590,9 +590,7 @@ void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollLeftMessage()
         RotatePaperdollLeftMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&RotatePaperdollLeftMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &RotatePaperdollLeftMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007B3390
@@ -607,9 +605,7 @@ void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollRightMessage()
         RotatePaperdollRightMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&RotatePaperdollRightMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &RotatePaperdollRightMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007B3410
@@ -625,10 +621,7 @@ void GUI::GUIPaperdoll::RegisterHandler_RotatePaperdollCameraMessage()
         RotatePaperdollCameraMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&RotatePaperdollCameraMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &RotatePaperdollCameraMessage::s_classInfo, h);
 }
 
 static __forceinline Math::Vector4f &CopyCameraVector(Math::Vector4f &to, const Math::Vector4f &from)
@@ -943,9 +936,7 @@ void GUI::GUIPaperdoll::RegisterHandler_SetCameraPresetMessage()
         SetCameraPresetMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&SetCameraPresetMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SetCameraPresetMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007B4BB0
@@ -1072,10 +1063,7 @@ void GUI::GUIPaperdoll::RegisterHandler_CharGenAssignAttributeMessage()
         CharGenAssignAttributeMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&CharGenAssignAttributeMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CharGenAssignAttributeMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007B8470
@@ -1320,9 +1308,7 @@ void GUI::GUIPaperdoll::RegisterHandler_EquipmentChangedMessage()
         EquipmentChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&EquipmentChangedMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &EquipmentChangedMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007BAFF0
@@ -1342,9 +1328,7 @@ void GUI::GUIPaperdoll::RegisterHandler_CharGenAssignAbilityMessage()
         CharGenAssignAbilityMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&CharGenAssignAbilityMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &CharGenAssignAbilityMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007BB080
@@ -1560,9 +1544,7 @@ void GUI::GUIPaperdoll::RegisterHandler_LoadSeededCharactersMessage()
         LoadSeededCharactersMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&LoadSeededCharactersMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &LoadSeededCharactersMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007BBE80
@@ -1578,10 +1560,8 @@ void GUI::GUIPaperdoll::RegisterHandler_UpdatePaperDollFromSeededCharacterMessag
         UpdatePaperDollFromSeededCharacterMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&UpdatePaperDollFromSeededCharacterMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo,
+                                                        &UpdatePaperDollFromSeededCharacterMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007BBF80
@@ -1772,9 +1752,7 @@ void GUI::GUIPaperdoll::RegisterHandler_UpdatePortraitMessage()
         UpdatePortraitMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(&s_classInfo),
-        reinterpret_cast<unsigned int *>(&UpdatePortraitMessage::s_classInfo), reinterpret_cast<unsigned int>(h));
+    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &UpdatePortraitMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007BCAA0

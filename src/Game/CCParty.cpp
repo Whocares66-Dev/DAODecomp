@@ -1057,9 +1057,7 @@ void CCParty::RegisterHandler_ToggleHoldPartyMessage()
         }
         ToggleHoldPartyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&ToggleHoldPartyMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ToggleHoldPartyMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x006309A0
@@ -1080,8 +1078,7 @@ void CCParty::RegisterHandler_HideAlertMessage()
         HideAlertMessage::GetType::s_guard |= 1;
         HideAlertMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&HideAlertMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &HideAlertMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00630A00
@@ -1102,9 +1099,7 @@ void CCParty::RegisterHandler_HideUberAlertMessage()
         HideUberAlertMessage::GetType::s_guard |= 1;
         HideUberAlertMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&HideUberAlertMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &HideUberAlertMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00630A60
@@ -1130,9 +1125,7 @@ void CCParty::RegisterHandler_ToggleRunWalkMessage()
         }
         ToggleRunWalkMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&ToggleRunWalkMessage::s_classInfo,
-                   (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ToggleRunWalkMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00630F60
@@ -2661,10 +2654,7 @@ void CCParty::RegisterHandler_SelectNextCharacterMessage()
         }
         SelectNextCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register(reinterpret_cast<unsigned int *>(StaticClassInfo()),
-                   reinterpret_cast<unsigned int *>(&SelectNextCharacterMessage::s_classInfo),
-                   reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectNextCharacterMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00639730
@@ -2690,10 +2680,7 @@ void CCParty::RegisterHandler_SelectPreviousCharacterMessage()
         }
         SelectPreviousCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register(reinterpret_cast<unsigned int *>(StaticClassInfo()),
-                   reinterpret_cast<unsigned int *>(&SelectPreviousCharacterMessage::s_classInfo),
-                   reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPreviousCharacterMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x006397B0
@@ -2719,10 +2706,7 @@ void CCParty::RegisterHandler_ToggleFullPartySelectMessage()
         }
         ToggleFullPartySelectMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register(reinterpret_cast<unsigned int *>(StaticClassInfo()),
-                   reinterpret_cast<unsigned int *>(&ToggleFullPartySelectMessage::s_classInfo),
-                   reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ToggleFullPartySelectMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00639830
@@ -2748,10 +2732,7 @@ void CCParty::RegisterHandler_ApplyPartyPickerChangesMessage()
         }
         ApplyPartyPickerChangesMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register(reinterpret_cast<unsigned int *>(StaticClassInfo()),
-                   reinterpret_cast<unsigned int *>(&ApplyPartyPickerChangesMessage::s_classInfo),
-                   reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &ApplyPartyPickerChangesMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x006398B0
@@ -2955,10 +2936,7 @@ void CCParty::RegisterHandler_SelectCharacterMessage()
         }
         SelectCharacterMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register(reinterpret_cast<unsigned int *>(StaticClassInfo()),
-                   reinterpret_cast<unsigned int *>(&SelectCharacterMessage::s_classInfo),
-                   reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectCharacterMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x0063A330
@@ -2984,10 +2962,7 @@ void CCParty::RegisterHandler_SelectPartyMemberIndexMessage()
         }
         SelectPartyMemberIndexMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register(reinterpret_cast<unsigned int *>(StaticClassInfo()),
-                   reinterpret_cast<unsigned int *>(&SelectPartyMemberIndexMessage::s_classInfo),
-                   reinterpret_cast<unsigned int>(h));
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SelectPartyMemberIndexMessage::s_classInfo, h);
 }
 
 // The compiler emits this covariant return adjuster for MessageReceiver::Clone.

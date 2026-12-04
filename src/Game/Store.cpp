@@ -411,8 +411,7 @@ void Store::RegisterHandler_OpenStoreMessage()
         OpenStoreMessage::GetType::s_guard |= 1;
         OpenStoreMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&OpenStoreMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &OpenStoreMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007EBB40
@@ -835,8 +834,7 @@ void Store::RegisterHandler_SellItemMessage()
         SellItemMessage::GetType::s_guard |= 1;
         SellItemMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&SellItemMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &SellItemMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007ED270
@@ -856,8 +854,7 @@ void Store::RegisterHandler_CloseStoreMessage()
         CloseStoreMessage::GetType::s_guard |= 1;
         CloseStoreMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&CloseStoreMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &CloseStoreMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007ED2D0
@@ -939,8 +936,7 @@ void Store::RegisterHandler_BuyItemMessage()
         BuyItemMessage::GetType::s_guard |= 1;
         BuyItemMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-    ((MessageRegistry *)this)
-        ->Register((unsigned int *)StaticClassInfo(), (unsigned int *)&BuyItemMessage::s_classInfo, (unsigned int)h);
+    ((MessageRegistry *)this)->Register(StaticClassInfo(), &BuyItemMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007ED7D0 Store::Clone
