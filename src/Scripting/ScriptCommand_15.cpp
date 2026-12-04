@@ -39,21 +39,6 @@ class LocalLocationName
     wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
 };
 
-class GameObject
-{
-  public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual int vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual int vf6();
-    virtual int vf7();
-    int pad0[4];
-    char type;
-};
-
 #undef GetObject // windows.h maps GetObject to GetObjectA (GDI); the game's
                  // method is GetObject
 
@@ -94,25 +79,25 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
     {
         return -639;
     }
-    GameObject *obj = (GameObject *)g_clientExoApp->GetGameObjectById(id);
+    CGameObject *obj = g_clientExoApp->GetGameObjectById(id);
     ScriptVariableTable *self = 0;
     if (obj != 0)
     {
-        if (obj->type == 4)
+        if (obj->objectType == 4)
         {
-            int base = obj->vf2();
+            int base = obj->AsArea();
             self = (ScriptVariableTable *)(base + 0x260);
         }
-        else if (obj->type == 3)
+        else if (obj->objectType == 3)
         {
-            int base = obj->vf7();
+            int base = obj->AsModule();
             self = (ScriptVariableTable *)(base + 0x394);
         }
         else
         {
-            if (obj->vf6() != 0)
+            if (obj->AsObject() != 0)
             {
-                int base = obj->vf6();
+                char *base = (char *)obj->AsObject();
                 self = (ScriptVariableTable *)(base + 0x2e0);
             }
         }

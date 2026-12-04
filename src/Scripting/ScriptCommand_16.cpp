@@ -14,21 +14,6 @@
 #include "Inventory.h"
 #include "Money.h"
 
-class GameObject
-{
-  public:
-    virtual void *Slot0();
-    virtual void *Slot1();
-    virtual void *Slot2();
-    virtual void *Slot3();
-    virtual void *Slot4();
-    virtual void *Slot5();
-    virtual void *Slot6();
-    virtual void *Slot7();
-    int pad0[4];
-    unsigned char type;
-};
-
 void __cdecl Free(void *p);
 
 extern CClientExoApp *g_clientExoApp;
@@ -55,29 +40,29 @@ int ScriptCommand::SETLOCALPLAYER(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopEngineStructure(5, (void **)(int *)&structure) == 0)
         return -639;
-    GameObject *go = (GameObject *)g_clientExoApp->GetGameObjectById(objectId);
+    CGameObject *go = g_clientExoApp->GetGameObjectById(objectId);
     if (go != 0)
     {
         ScriptVariableTable *sb;
-        if (go->type == 4)
+        if (go->objectType == 4)
         {
-            char *p = (char *)go->Slot2();
+            char *p = (char *)go->AsArea();
             p += 0x260;
             sb = (ScriptVariableTable *)p;
         }
-        else if (go->type == 3)
+        else if (go->objectType == 3)
         {
-            char *p = (char *)go->Slot7();
+            char *p = (char *)go->AsModule();
             p += 0x394;
             sb = (ScriptVariableTable *)p;
         }
         else
         {
-            if (go->Slot6() == 0)
+            if (go->AsObject() == 0)
                 sb = 0;
             else
             {
-                char *p = (char *)go->Slot6();
+                char *p = (char *)go->AsObject();
                 p += 0x2e0;
                 sb = (ScriptVariableTable *)p;
             }

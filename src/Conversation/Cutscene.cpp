@@ -684,99 +684,6 @@ __forceinline void *operator new(unsigned int, Quaternion *p)
 
 typedef std::vector<void *> HookList;
 
-namespace EC
-{
-namespace Cutscene
-{
-class Actor::HookItem
-{
-  public:
-    virtual void v00();
-    virtual void v04();
-    virtual void v08();
-    virtual void v0C();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void v24();
-    virtual ECBase::ECString *GetName();
-};
-
-class Actor::ModelHandle
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual int vf10(void *a);
-    virtual void vf14(void *a);
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual int vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual ModelHandle *vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual void vf64();
-    virtual int vf68();
-    virtual void *vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7C();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8C();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9C();
-    virtual void vfA0();
-    virtual void vfA4();
-    virtual void vfA8();
-    virtual void vfAC();
-    virtual void vfB0();
-    virtual void vfB4();
-    virtual void vfB8();
-    virtual void vfBC();
-    virtual void vfC0();
-    virtual void vfC4();
-    virtual void vfC8();
-    virtual void vfCC();
-    virtual void vfD0();
-    virtual void vfD4();
-    virtual void vfD8();
-    virtual void vfDC();
-    virtual void vfE0();
-    virtual void vfE4();
-    virtual void vfE8();
-    virtual void vfEC();
-    virtual void vfF0(ModelHandle *b, ModelHandle *c, int x, const Math::Vector4f *position,
-                      const Quaternion *orientation);
-    virtual void vfF4();
-    virtual void vfF8(void *h);
-};
-
-} // namespace Cutscene
-
-} // namespace EC
-
 struct TemplateViewHolder
 {
     int pad[4];
@@ -866,22 +773,6 @@ char __cdecl ReadAreaTagAndLodPosition(void *resourceName, ECBase::ECString *out
 }
 
 } // namespace EC
-
-namespace
-{
-class CurveListReader : public Gff4::ListReader
-{
-  public:
-    ~CurveListReader()
-    {
-    }
-    unsigned int Count() const
-    {
-        return first ? *first : 0;
-    }
-};
-
-} // namespace
 
 __forceinline double TimeValue(const volatile float &x)
 {
@@ -3030,23 +2921,23 @@ void Actor::ActionLinkToActor::Unlink()
     Actor *target = (Actor *)actor->player->FindActorById(actorId);
     if (target != 0)
     {
-        ModelHandle *self = (ModelHandle *)actor->GetModelHandle();
-        ModelHandle *other = (ModelHandle *)target->GetModelHandle();
-        int r = 0;
-        if (other != 0 && other->vf4C() != 0)
+        Graphics::IBaseObject *self = actor->GetModelHandle();
+        Graphics::IBaseObject *other = target->GetModelHandle();
+        GraphicsStructures::ObjectNode *r = 0;
+        if (other != 0 && other->AsAnimatable() != 0)
         {
             if (*reinterpret_cast<const unsigned int *>(reinterpret_cast<const char *>(&name) + 0x14) == 0)
             {
-                r = other->vf4C()->vf68();
+                r = (GraphicsStructures::ObjectNode *)other->AsAnimatable()->slot26();
             }
             else
             {
-                r = other->vf4C()->vf10((void *)&name);
+                r = other->AsAnimatable()->FindNodeByName(&name);
             }
         }
         if (self != 0 && r != 0)
         {
-            self->vfF8((void *)r);
+            self->DetachFromNode(r);
         }
     }
 }
@@ -4197,7 +4088,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
 {
     struct
     {
-        ModelHandle *self;
+        Graphics::IBaseObject *self;
         Actor *target;
     } models;
     Actor *target = (Actor *)actor->player->FindActorById(actorId);
@@ -4207,18 +4098,19 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
     {
         if (flag49)
         {
-            ModelHandle *m = (ModelHandle *)target->GetModelHandle();
+            Graphics::IBaseObject *m = target->GetModelHandle();
             if (m != 0)
             {
-                GraphicsStructures::CrustHookMap *map = (GraphicsStructures::CrustHookMap *)m->vf6C();
+                GraphicsStructures::CrustHookMap *map = m->GetCrustMap();
                 if (map != 0)
                 {
                     void **slot = map->FindSlot(field4C);
                     if (*slot != 0)
                     {
                         const HookList *hooks = static_cast<const HookList *>(*slot);
-                        HookItem *h = static_cast<HookItem *>(*hooks->begin());
-                        name.operator=(*h->GetName());
+                        GraphicsStructures::ObjectNode *h =
+                            static_cast<GraphicsStructures::ObjectNode *>(*hooks->begin());
+                        name.operator=(*(ECBase::ECString *)h->GetName());
                     }
                 }
             }
@@ -4230,18 +4122,18 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                 t->GetStringByRowId(field4C, 0x90028895, &name);
         }
     }
-    models.self = (ModelHandle *)actor->GetModelHandle();
-    ModelHandle *b = 0;
-    ModelHandle *c = 0;
-    ModelHandle *th = (ModelHandle *)target->GetModelHandle();
+    models.self = actor->GetModelHandle();
+    Graphics::IAnimatable *b = 0;
+    GraphicsStructures::ObjectNode *c = 0;
+    Graphics::IBaseObject *th = target->GetModelHandle();
     target = (Actor *)th;
-    if (th != 0 && th->vf4C() != 0)
+    if (th != 0 && th->AsAnimatable() != 0)
     {
-        b = th->vf4C();
+        b = th->AsAnimatable();
         if (*reinterpret_cast<const unsigned int *>(reinterpret_cast<const char *>(&name) + 0x14) == 0)
-            c = (ModelHandle *)b->vf68();
+            c = (GraphicsStructures::ObjectNode *)b->slot26();
         else
-            c = (ModelHandle *)b->vf10(&name);
+            c = b->FindNodeByName(&name);
     }
     if (models.self != 0 && c != 0)
     {
@@ -4272,10 +4164,11 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
             Quaternion::Multiply(&rotations.ori,
                                  *reinterpret_cast<ActorLinkFields *>(actor)->originOri.Conjugate(&conj),
                                  *(Quaternion *)CALL_GET_STAGE_ORI(actor, &rotations.rot.x));
-            models.self->vfF0(b, c, c->vf28(), &pos, &rotations.ori);
+            models.self->AttachToObjectNode((GraphicsStructures::Object *)b, c, (const ECBase::ECString *)c->GetName(),
+                                            (const Math::VectorUA4f *)&pos, (const Math::VectorUA4f *)&rotations.ori);
             if (actor->player->state == 5)
             {
-                b->vf0C();
+                b->UpdateAnimationNow();
                 Math::Vector4f p;
                 p.x = 0;
                 p.y = 0;
@@ -4286,8 +4179,8 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                 q.y = 0;
                 q.z = 0;
                 q.w = 1.0f;
-                c->vf10(&p);
-                c->vf14(&q);
+                c->UpdateAndGetWorldTranslation(&p.x);
+                c->UpdateAndGetWorldRotation(&q.x);
                 {
                     Quaternion tmp3;
                     actor->SetModelPlace((Math::Vector4f *)((Vector3 *)&tmp3)
@@ -4309,10 +4202,11 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
         }
         else
         {
-            models.self->vfF0(b, c, c->vf28(), 0, 0);
+            models.self->AttachToObjectNode((GraphicsStructures::Object *)b, c, (const ECBase::ECString *)c->GetName(),
+                                            0, 0);
         }
         if (tLocal >= stop - start)
-            models.self->vfF8(c);
+            models.self->DetachFromNode(c);
     }
 }
 
@@ -5132,14 +5026,14 @@ EC::Cutscene::Actor::Action::~Action()
 void EC::Cutscene::Actor::Action::LoadCurves(void *gffStruct)
 {
     Gff4::StructReader *reader = (Gff4::StructReader *)gffStruct;
-    ::CurveListReader list;
+    Gff4::ListReader list;
     struct
     {
         int a, b, c, d;
     } view;
     reader->ReadList(&list, ((Gff4::TemplateView *)reader->GetTemplateView(&view))->FindFieldById(0x14b7));
-    curves.resize(list.Count());
-    for (unsigned int i = 0; i < list.Count(); ++i)
+    curves.resize(list.first ? *list.first : 0);
+    for (unsigned int i = 0; i < (list.first ? *list.first : 0); ++i)
     {
         CurveAt(i) = new Curve(&list.GetStructElement(i));
     }

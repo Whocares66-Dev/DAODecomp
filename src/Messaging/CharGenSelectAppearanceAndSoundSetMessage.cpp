@@ -4,22 +4,7 @@
 Messages::ClassInfo CharGenSelectAppearanceAndSoundSetMessage::s_classInfo = {-1, 0};
 unsigned int CharGenSelectAppearanceAndSoundSetMessage::GetType::s_guard;
 
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void *p);
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8(void *p);
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11(void *p);
-};
+#include "Messages/DataStream.h"
 
 // From
 // src/Messaging/0x00734F20_CharGenSelectAppearanceAndSoundSetMessage_CharGenSelectAppearanceAndSoundSetMess.cpp
@@ -75,9 +60,9 @@ void CharGenSelectAppearanceAndSoundSetMessage::InitType()
 // FUNCTION: 0x00735020
 void CharGenSelectAppearanceAndSoundSetMessage::Read(void *stream)
 {
-    ((Archive *)stream)->Slot8(&this->creatureId);
-    ((Archive *)stream)->Slot8(&this->appearanceId);
-    ((Archive *)stream)->Slot5(&this->name);
+    ((Messages::DataStream *)stream)->ReadUInt32(&this->creatureId);
+    ((Messages::DataStream *)stream)->ReadUInt32(&this->appearanceId);
+    ((Messages::DataStream *)stream)->ReadString(&this->name);
 }
 
 // From

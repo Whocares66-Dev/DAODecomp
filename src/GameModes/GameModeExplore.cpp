@@ -486,20 +486,6 @@ Messages::ClassInfo SetQuickslotMessage::s_classInfo = {-1, 0};
 
 unsigned int SetQuickslotMessage::GetType::s_guard;
 
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void *p);
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8(void *p);
-};
-
 // Use the template-view storage for the unaligned orientation between field
 // reads.
 __forceinline void *operator new(size_t, Gff4::TemplateView *storage)
@@ -1025,12 +1011,12 @@ void SetQuickslotMessage::InitType()
 // FUNCTION: 0x0070AEA0
 void SetQuickslotMessage::Read(void *stream)
 {
-    Archive *s = (Archive *)stream;
-    s->Slot8(&this->creatureId);
-    s->Slot8(&this->slotIndex);
-    s->Slot8(&this->abilityId);
-    s->Slot5(&this->itemTag);
-    s->Slot5(&this->itemTemplateResRef);
+    Messages::DataStream *s = (Messages::DataStream *)stream;
+    s->ReadUInt32(&this->creatureId);
+    s->ReadUInt32(&this->slotIndex);
+    s->ReadUInt32(&this->abilityId);
+    s->ReadString(&this->itemTag);
+    s->ReadString(&this->itemTemplateResRef);
 }
 
 // From

@@ -118,17 +118,6 @@ void ForScript_PreloadCharGen();
 
 Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 
-class WorldTimer
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual double GetTotalSeconds();
-};
-
 extern CClientExoApp *g_clientExoApp;
 
 extern CRules *g_rules;
@@ -1478,7 +1467,7 @@ int ScriptCommand::GETTIME(int, int)
     int t = 0;
     if (g_clientExoApp != 0)
     {
-        WorldTimer *w = (WorldTimer *)(g_clientExoApp->worldTimer);
+        EC::WorldTimer *w = g_clientExoApp->worldTimer;
         if (w != 0)
             t = (int)w->GetTotalSeconds();
     }

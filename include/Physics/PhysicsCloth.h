@@ -12,11 +12,16 @@ class PhysicsScene;
     "NxMat34.h",                                                                                                       \
     "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
 #pragma include_alias(<NxMat34.h>, <C : / toolchains / physx281 / PFiles / NVIDIA Corporation / NVIDIA PhysX SDK /     \
-                                    v2.8.1 / SDKs / Foundation / include / NxMat34.h>)
+                                    v2 .8.1 / SDKs / Foundation / include / NxMat34.h>)
 #include <NxPhysics.h>
 #include <NxStream.h>
 #include <xmmintrin.h>
 #include <math.h>
+
+namespace GraphicsStructures
+{
+class ClothDescription;
+}
 
 namespace Math
 {
@@ -30,7 +35,6 @@ class IPhysicsCloth : public Graphics::IMemoryFootprint
 {
 };
 struct MeshFootprint;
-struct ClothDescription;
 class SimulatableNode
 {
   public:
@@ -70,7 +74,7 @@ class PhysicsCloth : public IPhysicsCloth
     void GetBoundingSphere(Math::Sphere *);
     bool CreateNxCloth();
     bool Create(int);
-    ClothDescription *description;
+    GraphicsStructures::ClothDescription *description;
     union {
         void *meshData;
         MeshFootprint *footprint;

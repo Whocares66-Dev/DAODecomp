@@ -4,24 +4,7 @@
 Messages::ClassInfo ShowItemExamineMessage::s_classInfo = {-1, 0};
 unsigned int ShowItemExamineMessage::GetType::s_guard;
 
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void *p);
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13(void *p);
-};
+#include "Messages/DataStream.h"
 
 void FUN_00AD76C0();
 
@@ -87,9 +70,9 @@ void ShowItemExamineMessage::InitType()
 // FUNCTION: 0x0071FF60
 void ShowItemExamineMessage::Read(void *stream)
 {
-    ((Archive *)stream)->Slot5(&this->name);
-    ((Archive *)stream)->Slot13(&this->flag20);
-    ((Archive *)stream)->Slot13(&this->flag21);
+    ((Messages::DataStream *)stream)->ReadString(&this->name);
+    ((Messages::DataStream *)stream)->ReadBool(&this->flag20);
+    ((Messages::DataStream *)stream)->ReadBool(&this->flag21);
 }
 
 // From src/Messaging/0x0071FFA0_ShowItemExamineMessage_GetName.cpp

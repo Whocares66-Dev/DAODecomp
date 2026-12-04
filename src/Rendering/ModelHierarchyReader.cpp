@@ -181,25 +181,6 @@ template __declspec(noinline) void std::vector<unsigned int>::push_back(const un
 
 extern const unsigned int DAT_00AF046C;
 
-namespace GraphicsStructures
-{
-class PoolScope
-{
-  public:
-    unsigned int id;
-    PoolScope(unsigned int i)
-    {
-        id = i;
-        ECMemory::PushPoolId(i);
-    }
-    ~PoolScope()
-    {
-        ECMemory::PopPoolId(id);
-    }
-};
-
-} // namespace GraphicsStructures
-
 namespace Gff4
 {
 struct StructBuf

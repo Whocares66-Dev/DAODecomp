@@ -4,20 +4,7 @@
 Messages::ClassInfo FindAbilityChainsMessage::s_classInfo = {-1, 0};
 unsigned int FindAbilityChainsMessage::GetType::s_guard;
 
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8(void *p);
-    virtual void Slot9(void *p);
-};
+#include "Messages/DataStream.h"
 
 // From src/Messaging/0x00717C00_FindAbilityChainsMessage_GetType.cpp
 // FUNCTION: 0x00717C00
@@ -61,10 +48,10 @@ void FindAbilityChainsMessage::InitType()
 // FUNCTION: 0x00717CA0
 void FindAbilityChainsMessage::Read(void *stream)
 {
-    Archive *ar = (Archive *)stream;
-    ar->Slot8(&this->creatureId);
-    ar->Slot9(&this->abilityKind);
-    ar->Slot8(&this->showInCharGenMask);
+    Messages::DataStream *ar = (Messages::DataStream *)stream;
+    ar->ReadUInt32(&this->creatureId);
+    ar->ReadInt32(&this->abilityKind);
+    ar->ReadUInt32(&this->showInCharGenMask);
 }
 
 // From src/Messaging/0x00717CE0_FindAbilityChainsMessage_Create.cpp

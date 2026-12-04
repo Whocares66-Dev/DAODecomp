@@ -56,18 +56,6 @@ typedef stdext::_Hash<WorldObjectHashTraits> WorldObjectHash;
 
 template __forceinline void std::vector<unsigned int>::push_back(const unsigned int &value);
 
-class GameObject
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void Release();
-    virtual unsigned int GetRefCount();
-    virtual void Delete(int flags);
-    virtual unsigned int GetId();
-};
-
 // From src/Resources/0x004D5530_Resources_State.cpp
 // FUNCTION: 0x004D5530
 int Resources::State()
@@ -692,28 +680,28 @@ void WorldDatabase::ReleaseObjectById(unsigned int id)
 
 // From src/World/0x004D6840_WorldDatabase_ReleaseObjectRef.cpp
 // FUNCTION: 0x004D6840
-void WorldDatabase::ReleaseObjectRef(GameObject **slot)
+void WorldDatabase::ReleaseObjectRef(EC::WDObject **slot)
 {
     if (*slot != 0)
     {
         unsigned int count = (*slot)->GetRefCount();
         if (count > 1)
         {
-            (*slot)->Release();
+            (*slot)->DecrementRefCount();
             return;
         }
         unsigned int id = (*slot)->GetId();
         this->erase(id);
         if (*slot != 0)
         {
-            (*slot)->Delete(1);
+            delete *slot;
         }
         *slot = 0;
     }
 }
 
 // FUNCTION: 0x004D68A0
-void WorldDatabase::ReleaseObject(GameObject *object, int unused)
+void WorldDatabase::ReleaseObject(EC::WDObject *object, int unused)
 {
     ReleaseObjectRef(&object);
 }
@@ -724,7 +712,7 @@ void WorldDatabase::ReleaseObjectPtr(unsigned int *slot)
 {
     if (*slot != 0)
     {
-        ReleaseObject(reinterpret_cast<GameObject *>(*slot), 0);
+        ReleaseObject(reinterpret_cast<EC::WDObject *>(*slot), 0);
     }
     *slot = 0;
 }

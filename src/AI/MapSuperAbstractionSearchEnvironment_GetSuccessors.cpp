@@ -86,13 +86,6 @@ struct StampVec4
 
 namespace Geometry
 {
-struct Vec4f
-{
-    float x, y, z, w;
-};
-
-int PointWithinRadius2D(const Vec4f *a, const Vec4f *b, float r);
-
 bool __cdecl PointInTriangle(void *p, void *a, void *b, void *c);
 
 } // namespace Geometry

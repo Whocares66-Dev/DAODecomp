@@ -211,20 +211,6 @@ template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
 {
 }
 
-class PoolScope
-{
-  public:
-    unsigned int id;
-    PoolScope(unsigned int i) : id(i)
-    {
-        ECMemory::PushPoolId(id);
-    }
-    ~PoolScope() throw()
-    {
-        ECMemory::PopPoolId(id);
-    }
-};
-
 #include "GraphicsStructures/DependencyList.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
@@ -526,25 +512,6 @@ template __declspec(noinline) void std::vector<unsigned int>::push_back(const un
 #include "GraphicsStructures/ObjectNodeTerrain.h"
 #include "Multithreading/Event.h"
 #include "ECMemory/Pools.h"
-
-namespace GraphicsStructures
-{
-class PoolScope
-{
-  public:
-    unsigned int id;
-    PoolScope(unsigned int i)
-    {
-        id = i;
-        ECMemory::PushPoolId(i);
-    }
-    ~PoolScope()
-    {
-        ECMemory::PopPoolId(id);
-    }
-};
-
-} // namespace GraphicsStructures
 
 #include "dao_vc8_intrin.h"
 #include <NxPhysics.h>

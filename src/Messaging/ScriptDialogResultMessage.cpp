@@ -4,20 +4,7 @@
 Messages::ClassInfo ScriptDialogResultMessage::s_classInfo = {-1, 0};
 unsigned int ScriptDialogResultMessage::GetType::s_guard;
 
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9(void *p);
-};
+#include "Messages/DataStream.h"
 
 // From src/Messaging/0x00709080_ScriptDialogResultMessage_Create.cpp
 // FUNCTION: 0x00709080
@@ -60,9 +47,9 @@ void ScriptDialogResultMessage::InitType()
 // FUNCTION: 0x007091D0
 void ScriptDialogResultMessage::Read(void *stream)
 {
-    ((Archive *)stream)->Slot9(&this->ScriptDialogResultMessage_data.dialogId);
-    ((Archive *)stream)->Slot9(&this->ScriptDialogResultMessage_data.resultCode);
-    ((Archive *)stream)->Slot9(&this->ScriptDialogResultMessage_data.targetObjectId);
+    ((Messages::DataStream *)stream)->ReadInt32(&this->ScriptDialogResultMessage_data.dialogId);
+    ((Messages::DataStream *)stream)->ReadInt32(&this->ScriptDialogResultMessage_data.resultCode);
+    ((Messages::DataStream *)stream)->ReadInt32(&this->ScriptDialogResultMessage_data.targetObjectId);
 }
 
 // From src/Messaging/0x00709210_ScriptDialogResultMessage_GetName.cpp

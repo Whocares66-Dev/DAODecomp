@@ -15,30 +15,6 @@ unsigned int GUI::PrintToConsoleMessage::GetType::s_guard;
 
 extern ECBase::ECString g_emptyString;
 
-namespace
-{
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void *p);
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13(void *p);
-    virtual void Serialize(void *p);
-};
-
-} // namespace
-
 Messages::ClassInfo GUI::RunClientScriptMessage::s_classInfo = {-1, 0};
 
 unsigned int GUI::RunClientScriptMessage::GetType::s_guard;
@@ -213,7 +189,7 @@ void GUI::RunConsoleCommandMessage::InitType()
 // FUNCTION: 0x00525BD0
 void GUI::RunConsoleCommandMessage::Read(void *ar)
 {
-    ((Archive *)ar)->Serialize(&this->text);
+    ((Messages::DataStream *)ar)->ReadLine(&this->text);
 }
 
 // From src/GUI/0x00525C10_GUI_RunClientScriptMessage_GetType.cpp

@@ -1,31 +1,10 @@
 #include "TakeScreenshotMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
 Messages::ClassInfo TakeScreenshotMessage::s_classInfo = {-1, 0};
 unsigned int TakeScreenshotMessage::GetType::s_guard;
-
-namespace
-{
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void *p);
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13(void *p);
-};
-} // namespace
 
 // From src/Messaging/0x00650CE0_TakeScreenshotMessage_TakeScreenshotMessage.cpp
 // FUNCTION: 0x00650CE0
@@ -75,11 +54,11 @@ void TakeScreenshotMessage::InitType()
 // FUNCTION: 0x00650E00
 void TakeScreenshotMessage::Read(void *stream)
 {
-    ((Archive *)stream)->Slot13(&this->hideInterface);
-    ((Archive *)stream)->Slot5(&this->title);
-    ((Archive *)stream)->Slot5(&this->description);
-    ((Archive *)stream)->Slot5(&this->screenshotType);
-    ((Archive *)stream)->Slot5(&this->storyEventIdText);
+    ((Messages::DataStream *)stream)->ReadBool(&this->hideInterface);
+    ((Messages::DataStream *)stream)->ReadString(&this->title);
+    ((Messages::DataStream *)stream)->ReadString(&this->description);
+    ((Messages::DataStream *)stream)->ReadString(&this->screenshotType);
+    ((Messages::DataStream *)stream)->ReadString(&this->storyEventIdText);
 }
 
 // From

@@ -1,41 +1,10 @@
 #include "Multithreading/ThreadManager.h"
 #include "Core/Vector.h"
+#include "Graphics/IBaseObject.h"
+#include "Graphics/IAnimatable.h"
 #define DAO_ANIM_SCENE_BASE_DTOR_NOTHROW
 #include "Animation/AnimSceneManagerDefault.h"
 #undef DAO_ANIM_SCENE_BASE_DTOR_NOTHROW
-
-class SceneObjectStub
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void *vf4C();
-};
-
-class IdHolderStub
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual unsigned int vf08();
-};
 
 // From
 // src/Animation/0x0046C520_Animation_AnimSceneManagerDefault_AnimSceneManagerDefault.cpp
@@ -99,11 +68,11 @@ void Animation::AnimSceneManagerDefault::AddObject(void *object)
 // FUNCTION: 0x00810E00
 void Animation::AnimSceneManagerDefault::RemoveObject(void *object)
 {
-    SceneObjectStub *obj = (SceneObjectStub *)object;
-    IdHolderStub *id = (IdHolderStub *)obj->vf4C();
+    Graphics::IBaseObject *obj = (Graphics::IBaseObject *)object;
+    Graphics::IAnimatable *id = obj->AsAnimatable();
     if (id != 0)
     {
-        unsigned int value = id->vf08();
+        unsigned int value = (unsigned int)id->GetAnimationTask();
         Core::Vector *vec = reinterpret_cast<Core::Vector *>(&taskGroup.tasks);
         vec->VectorRemoveValueUnordered(value);
     }

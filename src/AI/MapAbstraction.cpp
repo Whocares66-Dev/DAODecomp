@@ -492,17 +492,12 @@ Pathfinding::MapAbstraction::MapAbstraction(const Grid *g, int bs, const Block *
 // FUNCTION: 0x00A4A840
 void Pathfinding::MapAbstraction::OverrideEntrancePlace(int block, int entrance, int column, int row)
 {
-    struct Place
-    {
-        int block;
-        int entrance;
-        unsigned char old;
-    } place;
-    place.block = block;
+    Pathfinding::SavedPlace place;
+    place.index = block;
     place.entrance = entrance;
-    place.old = memory[BlockOffset(block) + entrance * 2];
+    place.place = memory[BlockOffset(block) + entrance * 2];
     memory[BlockOffset(block) + entrance * 2] = (unsigned char)(row % blockSize * blockSize + column % blockSize);
-    savedPlaces.push_back(*(const Pathfinding::SavedPlace *)&place);
+    savedPlaces.push_back(place);
 }
 
 // From

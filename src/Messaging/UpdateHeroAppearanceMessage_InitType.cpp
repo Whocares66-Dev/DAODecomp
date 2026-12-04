@@ -4,20 +4,7 @@
 #include "UpdateHeroAppearanceMessage.h"
 #include "ECBase/ECString.h"
 
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8(void *p);
-    virtual void Slot9(void *p);
-};
+#include "Messages/DataStream.h"
 
 // From src/Messaging/0x007734F0_UpdateHeroAppearanceMessage_InitType.cpp
 // FUNCTION: 0x007734F0
@@ -44,7 +31,7 @@ void UpdateHeroAppearanceMessage::InitType()
 // FUNCTION: 0x00773550
 void UpdateHeroAppearanceMessage::Read(void *stream)
 {
-    ((Archive *)stream)->Slot9(&this->heroIndex);
-    ((Archive *)stream)->Slot8(&this->saveIndex);
-    ((Archive *)stream)->Slot8(&this->refreshSaveList);
+    ((Messages::DataStream *)stream)->ReadInt32(&this->heroIndex);
+    ((Messages::DataStream *)stream)->ReadUInt32(&this->saveIndex);
+    ((Messages::DataStream *)stream)->ReadUInt32(&this->refreshSaveList);
 }

@@ -4,24 +4,7 @@
 Messages::ClassInfo SelectScreenshotMessage::s_classInfo = {-1, 0};
 unsigned int SelectScreenshotMessage::GetType::s_guard;
 
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9(void *p);
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13(void *p);
-};
+#include "Messages/DataStream.h"
 
 // From src/Messaging/0x006213F0_SelectScreenshotMessage_GetType.cpp
 // FUNCTION: 0x006213F0
@@ -57,9 +40,9 @@ void SelectScreenshotMessage::InitType()
 // FUNCTION: 0x006214B0
 void SelectScreenshotMessage::Read(void *stream)
 {
-    Archive *s = (Archive *)stream;
-    s->Slot9(&this->screenshotIndex);
-    s->Slot13(&this->isSelected);
+    Messages::DataStream *s = (Messages::DataStream *)stream;
+    s->ReadInt32(&this->screenshotIndex);
+    s->ReadBool(&this->isSelected);
 }
 
 // From src/Messaging/0x006214E0_SelectScreenshotMessage_GetName.cpp

@@ -7,46 +7,7 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Multithreading/Mutex.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
-
-namespace GraphicsStructures
-{
-class PoolScope
-{
-  public:
-    unsigned int id;
-    PoolScope(unsigned int i)
-    {
-        id = i;
-        ECMemory::PushPoolId(i);
-    }
-    ~PoolScope()
-    {
-        ECMemory::PopPoolId(id);
-    }
-};
-
-} // namespace GraphicsStructures
-
 #include "GraphicsStructures/ConstructLightmapForExistingModelTask.h"
-
-namespace GraphicsStructures
-{
-class PoolIdScope
-{
-  public:
-    unsigned int id;
-    PoolIdScope(unsigned int i) : id(i)
-    {
-        ECMemory::PushPoolId(i);
-    }
-    ~PoolIdScope()
-    {
-        ECMemory::PopPoolId(id);
-    }
-};
-
-} // namespace GraphicsStructures
-
 #include "IntLimits.h"
 #include "ECBase/ECDynArray.h"
 
@@ -206,23 +167,6 @@ template <> std::vector<MeshLightmapRecord>::~vector();
 template <> __forceinline ECBase::ECDynArray<MeshLightmapRecord>::~ECDynArray()
 {
 }
-
-void __cdecl PushPoolId(unsigned int id);
-
-void __cdecl PopPoolId(unsigned int id) throw();
-
-struct PoolIdScope
-{
-    unsigned int id;
-    PoolIdScope(unsigned int i) : id(i)
-    {
-        PushPoolId(i);
-    }
-    ~PoolIdScope()
-    {
-        PopPoolId(id);
-    }
-};
 
 // From
 // src/Rendering/0x005774A0_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp

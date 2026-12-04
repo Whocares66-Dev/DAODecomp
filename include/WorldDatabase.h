@@ -10,7 +10,6 @@
 // The id-to-object table of the world: a hash map (0x28 bytes) plus ECHashMap's
 // default key and value, then one id pool per group (0x3C bytes, new at
 // CreateInstance 0x004C52E0, constructor 0x004D65A0).
-class GameObject;
 class WorldDatabase : public ECBase::ECHashMap<unsigned int, EC::WDObject *>
 {
   public:
@@ -51,8 +50,8 @@ class WorldDatabase : public ECBase::ECHashMap<unsigned int, EC::WDObject *>
     void Reset(bool recreatePools);                       // 0x004D6700
     unsigned int AddObject(unsigned int id, void *obj);   // 0x004D6760
     void ReleaseObjectById(unsigned int id);              // 0x004D67E0
-    void ReleaseObjectRef(GameObject **slot);             // 0x004D6840
-    void ReleaseObject(GameObject *object, int unused);   // 0x004D68A0
+    void ReleaseObjectRef(EC::WDObject **slot);           // 0x004D6840
+    void ReleaseObject(EC::WDObject *object, int unused); // 0x004D68A0
     void ReleaseObjectPtr(unsigned int *slot);            // 0x004D68B0
 
     IdPool *idPoolGroup0; // +0x30

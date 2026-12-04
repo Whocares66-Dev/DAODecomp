@@ -4,20 +4,7 @@
 Messages::ClassInfo CharGenAssignAbilityMessage::s_classInfo = {-1, 0};
 unsigned int CharGenAssignAbilityMessage::GetType::s_guard;
 
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8(void *p);
-    virtual void Slot9(void *p);
-};
+#include "Messages/DataStream.h"
 
 // From src/Messaging/0x007FC2E0_CharGenAssignAbilityMessage_GetType.cpp
 // FUNCTION: 0x007FC2E0
@@ -61,9 +48,9 @@ void CharGenAssignAbilityMessage::InitType()
 // FUNCTION: 0x007FC380
 void CharGenAssignAbilityMessage::Read(void *stream)
 {
-    ((Archive *)stream)->Slot8(&creatureId);
-    ((Archive *)stream)->Slot9(&abilityId);
-    ((Archive *)stream)->Slot9(&abilityType);
+    ((Messages::DataStream *)stream)->ReadUInt32(&creatureId);
+    ((Messages::DataStream *)stream)->ReadInt32(&abilityId);
+    ((Messages::DataStream *)stream)->ReadInt32(&abilityType);
 }
 
 // From src/Messaging/0x007FC3C0_CharGenAssignAbilityMessage_GetName.cpp

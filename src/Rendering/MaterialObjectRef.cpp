@@ -5,53 +5,6 @@
 
 using Graphics::MaterialObject;
 
-class VShader
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-};
-
-class Shader
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void *FindSemantic(void *name);
-};
-
-class ShaderNode
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-};
-
-class SemanticTable
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void *FindSemantic(void *name);
-};
-
-namespace Graphics
-{
-}
-
 // From src/Rendering/0x004F2710_MaterialObjectRef_GetName.cpp
 // FUNCTION: 0x004F2710
 void *MaterialObjectRef::GetName()
@@ -73,8 +26,7 @@ void MaterialObjectRef::CallShaderSlot3()
 {
     MaterialObject *a = reinterpret_cast<Multithreading::SynchSafePointer<MaterialObject> *>(&unk4)->Get();
     Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
-    VShader *v = reinterpret_cast<VShader *>(b->Get());
-    v->Slot3();
+    b->Get()->GetSerial();
 }
 
 // From src/Rendering/0x004F2750_MaterialObjectRef_SelectSemantic.cpp
@@ -83,8 +35,7 @@ bool MaterialObjectRef::SelectSemantic(void *name)
 {
     MaterialObject *a = reinterpret_cast<Multithreading::SynchSafePointer<MaterialObject> *>(&unk4)->Get();
     Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
-    Shader *s = (Shader *)b->Get();
-    void *r = s->FindSemantic(name);
+    void *r = b->Get()->FindSemanticByName(name);
     if (r != 0)
     {
         unkResult = r;
@@ -99,7 +50,7 @@ void MaterialObjectRef::CallShaderSlot4()
 {
     MaterialObject *a = reinterpret_cast<Multithreading::SynchSafePointer<MaterialObject> *>(&unk4)->Get();
     Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
-    ((ShaderNode *)b->Get())->Slot4();
+    b->Get()->GetSemantics();
 }
 
 // From src/Rendering/0x004F27B0_MaterialObjectRef_FindSemantic.cpp
@@ -108,8 +59,8 @@ Graphics::MaterialSemantic *Graphics::MaterialObjectInstance::FindSemantic(const
 {
     MaterialObject *a = materialObject.Get();
     Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
-    SemanticTable *c = (SemanticTable *)b->Get();
-    return reinterpret_cast<Graphics::MaterialSemantic *>(c->FindSemantic(const_cast<ECBase::ECString *>(&name)));
+    return reinterpret_cast<Graphics::MaterialSemantic *>(
+        b->Get()->FindSemanticByName(const_cast<ECBase::ECString *>(&name)));
 }
 
 // From src/Rendering/0x004F27D0_MaterialObjectRef_FindMaterialById.cpp

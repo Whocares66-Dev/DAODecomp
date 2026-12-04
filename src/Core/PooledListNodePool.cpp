@@ -4,22 +4,6 @@
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace GUI
-{
-class StatsFloaty;
-}
-
-namespace GUI
-{
-class StatsFloaty
-{
-  public:
-    StatsFloaty();
-};
-} // namespace GUI
-
-extern "C" void _invalid_parameter_noinfo();
-
 // From src/Core/0x00A37EE0_PooledListNodePool_FreeNode.cpp
 // FUNCTION: 0x00A37EE0
 void PooledListNodePool::FreeNode(void **node)

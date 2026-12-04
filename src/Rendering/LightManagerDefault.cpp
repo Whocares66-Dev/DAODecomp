@@ -122,146 +122,6 @@ namespace SunVector = Vector4f;
 
 } // namespace Math
 
-namespace Renderer
-{
-class Renderable
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0c();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1c();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2c();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void *vf38();
-    virtual void vf3c();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4c();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5c();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void *vf68();
-    virtual int vf6c();
-    virtual void vf70();
-    virtual void vf74();
-    virtual char vf78();
-};
-
-class Owner
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0c();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1c();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2c();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3c();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4c();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5c();
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6c();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual void vf7c();
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-    virtual void vf8c();
-    virtual void vf90();
-    virtual void vf94();
-    virtual void vf98();
-    virtual void vf9c();
-    virtual void vfa0();
-    virtual unsigned vfa4();
-    virtual void vfa8();
-    virtual void vfac();
-    virtual void vfb0();
-    virtual void vfb4();
-    virtual void vfb8();
-    virtual void vfbc();
-    virtual void vfc0();
-    virtual void vfc4();
-    virtual void vfc8();
-    virtual void vfcc();
-    virtual void vfd0();
-    virtual void vfd4();
-    virtual void vfd8();
-    virtual void vfdc();
-    virtual void vfe0();
-    virtual void vfe4();
-    virtual void vfe8();
-    virtual void vfec();
-    virtual void vff0();
-    virtual void vff4();
-    virtual void vff8();
-    virtual void vffc();
-    virtual void vf100();
-    virtual void vf104();
-    virtual void vf108();
-    virtual void vf10c();
-    virtual void vf110();
-    virtual void vf114();
-    virtual void vf118();
-    virtual void vf11c();
-    virtual void vf120();
-    virtual void vf124();
-    virtual void vf128();
-    virtual void vf12c();
-    virtual void vf130();
-    virtual void vf134();
-    virtual void vf138();
-    virtual void vf13c();
-    virtual void vf140();
-    virtual void vf144();
-    virtual void vf148();
-    virtual void vf14c();
-    virtual void vf150();
-    virtual void vf154();
-    virtual void vf158();
-    virtual void vf15c();
-    virtual void vf160();
-    virtual void vf164();
-    virtual void vf168();
-    virtual void vf16c();
-    virtual void vf170();
-    virtual void vf174();
-    virtual void vf178(bool *a, float *b);
-};
-
-} // namespace Renderer
-
 // The aligned overload shares the executable body at 0x00451A30; its body here lets VC8 see it does not escape
 // its arguments (ChooseForMoving shares the result's stack slot).
 inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v)
@@ -1196,8 +1056,8 @@ void Renderer::LightManagerDefault::ChooseForPoint(float *place, float radius, v
 // FUNCTION: 0x00464310
 void Renderer::LightManagerDefault::ChooseForLevel(void **pr, float *p2, float *p3, bool p4, bool p5)
 {
-    Renderable *renderable = (Renderable *)*pr;
-    char *state = (char *)renderable->vf68();
+    Graphics::IRenderableNode *renderable = (Graphics::IRenderableNode *)*pr;
+    char *state = (char *)renderable->GetLightState();
     if (state == 0)
     {
         return;
@@ -1209,17 +1069,17 @@ void Renderer::LightManagerDefault::ChooseForLevel(void **pr, float *p2, float *
         float radius;
         Math::Vector4f centre;
         void *subset;
-        Owner *owner;
+        Graphics::IBaseObject *owner;
         bool layoutChanged = *(int *)(state + 0x214) != layoutStamp;
         tmp18 = -1;
-        owner = (Owner *)renderable->vf38();
-        if (owner == 0 || (owner->vfa4() & 0x100000) == 0)
+        owner = renderable->GetOwnerObject();
+        if (owner == 0 || (owner->GetFlags() & 0x100000) == 0)
         {
-            tmp1c = renderable->vf6c();
+            tmp1c = renderable->GetRoomId();
         }
         else
         {
-            owner->vf178((bool *)&tmp1c, (float *)&tmp18);
+            owner->GetRoomIds(&tmp1c, &tmp18);
         }
         subset = 0;
         if (p5)
@@ -1245,7 +1105,7 @@ void Renderer::LightManagerDefault::ChooseForLevel(void **pr, float *p2, float *
                 bVar1 = true;
             }
         }
-        char cVar2 = renderable->vf78();
+        bool cVar2 = renderable->slot1E();
         levelDynamic.ChooseFor(&centre, radius, state, layoutChanged, 1, tmp1c, tmp18, 0xff, 0);
         if (cVar2 == 0 || bVar1)
         {

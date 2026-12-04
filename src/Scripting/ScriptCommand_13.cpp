@@ -25,21 +25,6 @@
 #include "CCItem.h"
 #include "Command.h"
 
-class GameObject
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual int vf08();
-    virtual void vf0c();
-    virtual void vf10();
-    virtual void vf14();
-    virtual int vf18();
-    virtual int vf1c();
-    int pad[4];
-    unsigned char type;
-};
-
 #undef GetObject
 
 void __cdecl _invalid_parameter_noinfo();
@@ -93,27 +78,27 @@ int ScriptCommand::SETLOCALOBJECT(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopObject(&value) == 0)
         return -639;
-    GameObject *obj = (GameObject *)g_clientExoApp->GetGameObjectById(id);
+    CGameObject *obj = g_clientExoApp->GetGameObjectById(id);
     if (obj != 0)
     {
         ScriptVariableTable *backend;
-        if (obj->type == 4)
+        if (obj->objectType == 4)
         {
-            int r = obj->vf08();
+            int r = obj->AsArea();
             backend = (ScriptVariableTable *)(r + 0x260);
         }
-        else if (obj->type == 3)
+        else if (obj->objectType == 3)
         {
-            int r = obj->vf1c();
+            int r = obj->AsModule();
             backend = (ScriptVariableTable *)(r + 0x394);
         }
         else
         {
-            if (obj->vf18() == 0)
+            if (obj->AsObject() == 0)
                 backend = 0;
             else
             {
-                int r = obj->vf18();
+                char *r = (char *)obj->AsObject();
                 backend = (ScriptVariableTable *)(r + 0x2e0);
             }
         }

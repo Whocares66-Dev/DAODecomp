@@ -4,23 +4,13 @@
 #include "GUI/ForceInventoryRefreshMessage.h"
 #include "ECBase/ECString.h"
 #include "GUI/InvokeCallbackMessage.h"
+#include "Messages/DataStream.h"
 
 namespace Messages
 {
 extern int s_classInfo[1];
 
 }
-
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void *p);
-};
 
 // From src/GUI/0x00607FF0_GUI_ForceInventoryRefreshMessage_CreateDefault.cpp
 // FUNCTION: 0x00607FF0
@@ -77,9 +67,9 @@ void GUI::InvokeCallbackMessage::InitType()
 // FUNCTION: 0x00608160
 void GUI::InvokeCallbackMessage::Read(void *ar)
 {
-    ((Archive *)ar)->Slot5(&this->movieName);
-    ((Archive *)ar)->Slot5(&this->functionName);
-    ((Archive *)ar)->Slot5(&this->argument);
+    ((Messages::DataStream *)ar)->ReadString(&this->movieName);
+    ((Messages::DataStream *)ar)->ReadString(&this->functionName);
+    ((Messages::DataStream *)ar)->ReadString(&this->argument);
 }
 
 // From src/GUI/0x006081A0_GUI_InvokeCallbackMessage_GetName.cpp

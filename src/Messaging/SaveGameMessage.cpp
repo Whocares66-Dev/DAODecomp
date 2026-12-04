@@ -3,20 +3,7 @@
 Messages::ClassInfo SaveGameMessage::s_classInfo = {-1, 0};
 unsigned int SaveGameMessage::GetType::s_guard;
 
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5(void *p);
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9(void *p);
-};
+#include "Messages/DataStream.h"
 
 // From src/Messaging/0x005D4110_SaveGameMessage_SaveGameMessage.cpp
 // FUNCTION: 0x005D4110
@@ -66,10 +53,10 @@ void SaveGameMessage::InitType()
 // FUNCTION: 0x005D4210
 void SaveGameMessage::Read(void *stream)
 {
-    Archive *ar = (Archive *)stream;
-    ar->Slot9(&this->saveField4);
-    ar->Slot9(&this->saveField8);
-    ar->Slot5(&this->name);
+    Messages::DataStream *ar = (Messages::DataStream *)stream;
+    ar->ReadInt32(&this->saveField4);
+    ar->ReadInt32(&this->saveField8);
+    ar->ReadString(&this->name);
 }
 
 // From

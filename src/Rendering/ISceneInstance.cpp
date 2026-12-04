@@ -21,67 +21,6 @@ template __declspec(noinline) void list<GraphicsStructures::Object *>::clear();
 
 // The executable calls these iterator-pair constructors out of line.
 template __declspec(noinline) std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::pair();
-namespace Physics
-{
-class IScene
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13();
-    virtual void Slot14();
-    virtual void Slot15();
-    virtual void Slot16();
-    virtual void Slot17();
-    virtual void Slot18();
-    virtual void Slot19();
-    virtual void Slot20();
-    virtual void Slot21();
-    virtual void Slot22();
-};
-} // namespace Physics
-namespace Graphics
-{
-class PhysicsScene
-{
-  public:
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void slot3();
-    virtual void slot4();
-    virtual void slot5();
-    virtual void slot6();
-    virtual void slot7();
-    virtual void slot8();
-    virtual void slot9();
-    virtual void slot10();
-    virtual void slot11();
-    virtual void slot12();
-    virtual void slot13();
-    virtual void slot14();
-    virtual void slot15();
-    virtual void slot16();
-    virtual void slot17();
-    virtual void slot18();
-    virtual void slot19();
-    virtual void slot20();
-    virtual void slot21();
-    virtual void slot22();
-    virtual bool IsSimulationEnabled();
-};
-} // namespace Graphics
 
 namespace Graphics
 {
@@ -206,12 +145,12 @@ void Graphics::ISceneInstance::SetPhysicsSimulationEnabled(bool enable)
         {
             CreatePhysicsScene();
         }
-        ((Physics::IScene *)physicsScene)->Slot21();
+        ((Physics::PhysicsScene *)physicsScene)->EnableSimulation();
         return;
     }
     if (physicsScene != 0)
     {
-        ((Physics::IScene *)physicsScene)->Slot22();
+        ((Physics::PhysicsScene *)physicsScene)->DisableSimulation();
     }
 }
 
@@ -222,7 +161,7 @@ bool Graphics::ISceneInstance::IsPhysicsSimulationEnabled()
     {
         return false;
     }
-    return ((Graphics::PhysicsScene *)physicsScene)->IsSimulationEnabled();
+    return ((Physics::PhysicsScene *)physicsScene)->IsSimulationEnabled();
 }
 
 // FUNCTION: 0x00537E20

@@ -6,6 +6,7 @@
 #include "Physics/MemoryStream.h"
 #include "Math/Sphere.h"
 #include "Physics/MeshFootprint.h"
+#include "GraphicsStructures/ClothDescription.h"
 namespace Physics
 {
 class __declspec(novtable) IPhysicsCloth;
@@ -32,12 +33,6 @@ struct GroupMaskVector : NxGroupsMask
 namespace ECMemory
 {
 }
-
-struct DescOwner
-{
-    char pad0[0xe8];
-    Physics::MemoryStream *stream;
-};
 
 class ClothMeshFactory
 {
@@ -168,23 +163,6 @@ namespace Physics
 NxMeshData __cdecl CopyNamedDesc(const void *src);
 }
 
-namespace Physics
-{
-struct ClothDescription
-{
-    int pad0[8];
-    float thickness, density, bendingStiffness, stretchingStiffness, dampingCoefficient, friction, pressure, tearFactor,
-        collisionResponseCoefficient, attachmentResponseCoefficient, attachmentTearFactor;
-    unsigned solverIterations;
-    float accelerationX, accelerationY, accelerationZ;
-    int unk5C;
-    float wakeUpCounter, sleepLinearVelocity;
-    int unk68;
-    unsigned collisionMask;
-    unsigned flags;
-};
-} // namespace Physics
-
 // From src/Physics/0x00830240_Physics_PhysicsCloth_FreeMeshData.cpp
 // FUNCTION: 0x00830240
 void Physics::PhysicsCloth::FreeMeshData()
@@ -243,7 +221,7 @@ void Physics::PhysicsCloth::GetMemoryFootprint(int *size, int *other)
 Physics::PhysicsCloth::PhysicsCloth(void *description, void *meshData, Physics::PhysicsObject *physicsObject,
                                     void *simulatableNode)
 {
-    this->description = (ClothDescription *)description;
+    this->description = (GraphicsStructures::ClothDescription *)description;
     this->meshData = meshData;
     this->physicsObject = physicsObject;
     this->scene = physicsObject->scene;
@@ -279,7 +257,7 @@ bool Physics::PhysicsCloth::CreateClothMesh()
     {
         return false;
     }
-    Physics::MemoryStream *ms = ((DescOwner *)description)->stream;
+    Physics::MemoryStream *ms = description->clothMeshStream;
     if (ms == 0)
     {
         return false;
@@ -413,14 +391,15 @@ bool Physics::PhysicsCloth::CreateNxCloth()
     desc.collisionResponseCoefficient = description->collisionResponseCoefficient;
     desc.attachmentResponseCoefficient = description->attachmentResponseCoefficient;
     desc.attachmentTearFactor = description->attachmentTearFactor;
-    desc.solverIterations = description->solverIterations;
+    desc.solverIterations = (unsigned)const_cast<const int &>(description->solverIterations);
     desc.externalAcceleration =
-        reinterpret_cast<NxVec3(__cdecl *)(const Vec3 &)>(&ToNxVec3)(Vec3(&description->accelerationX));
+        reinterpret_cast<NxVec3(__cdecl *)(const Vec3 &)>(&ToNxVec3)(Vec3(&description->externalAccelerationX));
     desc.wakeUpCounter = description->wakeUpCounter;
     desc.sleepLinearVelocity = description->sleepLinearVelocity;
-    desc.groupsMask = *reinterpret_cast<NxGroupsMask *>(
-        Math::Vector4f::Copy(&Math::Vector4f(), (const Math::Vector4f *)&GroupMaskVector(description->collisionMask)));
-    desc.flags = (description->flags & ~0x208) | 4;
+    desc.groupsMask = *reinterpret_cast<NxGroupsMask *>(Math::Vector4f::Copy(
+        &Math::Vector4f(),
+        (const Math::Vector4f *)&GroupMaskVector((unsigned)const_cast<const int &>(description->groupsMaskBits))));
+    desc.flags = ((unsigned)const_cast<const int &>(description->flags) & ~0x208) | 4;
     desc.meshData = CopyNamedDesc(meshData);
     desc.collisionGroup = (NxCollisionGroup)collisionGroup;
     desc.clothMesh = nxClothMesh;

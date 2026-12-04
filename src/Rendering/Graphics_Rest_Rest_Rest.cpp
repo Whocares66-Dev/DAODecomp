@@ -111,37 +111,33 @@ namespace std
 template __declspec(noinline) void vector<Math::Float4>::resize(size_type count);
 } // namespace std
 
-struct VectorStorage
-{
-    int pad;
-    Math::Float4 *first, *last, *end;
-};
-
 __forceinline float *ConstAt0(std::vector<Math::Float4> &v)
 {
-    if (((VectorStorage *)&v)->first == 0 || ((VectorStorage *)&v)->last - ((VectorStorage *)&v)->first == 0)
+    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
+    if (a.RawFirst() == 0 || a.RawLast() - a.RawFirst() == 0)
         return (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
-    if (!((unsigned int)(((VectorStorage *)&v)->last - ((VectorStorage *)&v)->first) > 0u))
+    if (!((unsigned int)(a.RawLast() - a.RawFirst()) > 0u))
         _invalid_parameter_noinfo();
-    return (float *)((VectorStorage *)&v)->first;
+    return (float *)a.RawFirst();
 }
 
 __forceinline float *ConstAt1(std::vector<Math::Float4> &v)
 {
-    unsigned n = ((VectorStorage *)&v)->first == 0 ? 0 : ((VectorStorage *)&v)->last - ((VectorStorage *)&v)->first;
-    return n > 1 ? (float *)(((VectorStorage *)&v)->first + 1)
-                 : (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
+    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
+    unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
+    return n > 1 ? (float *)(a.RawFirst() + 1) : (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
 }
 
 __forceinline Math::Float4 *Data(std::vector<Math::Float4> &v)
 {
-    unsigned n = ((VectorStorage *)&v)->first == 0 ? 0 : ((VectorStorage *)&v)->last - ((VectorStorage *)&v)->first;
+    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
+    unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
     if (n)
     {
-        Math::Float4 *ptr = ((VectorStorage *)&v)->first;
-        if (ptr > ((VectorStorage *)&v)->last)
+        Math::Float4 *ptr = a.RawFirst();
+        if (ptr > a.RawLast())
             _invalid_parameter_noinfo();
-        if (ptr >= ((VectorStorage *)&v)->last)
+        if (ptr >= a.RawLast())
             _invalid_parameter_noinfo();
         return ptr;
     }

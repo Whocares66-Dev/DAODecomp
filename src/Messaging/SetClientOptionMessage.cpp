@@ -1,21 +1,8 @@
 #include "SetClientOptionMessage.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo SetClientOptionMessage::s_classInfo = {-1, 0};
 unsigned int SetClientOptionMessage::GetType::s_guard;
-
-namespace
-{
-class Archive
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Serialize(void *p);
-};
-} // namespace
 
 // From src/Messaging/0x005DD6D0_SetClientOptionMessage_GetType.cpp
 // FUNCTION: 0x005DD6D0
@@ -66,8 +53,8 @@ void SetClientOptionMessage::InitType()
 // FUNCTION: 0x007757A0
 void SetClientOptionMessage::Read(void *stream)
 {
-    ((Archive *)stream)->Serialize(&this->name);
-    ((Archive *)stream)->Serialize(&this->value);
+    ((Messages::DataStream *)stream)->ReadString(&this->name);
+    ((Messages::DataStream *)stream)->ReadString(&this->value);
 }
 
 // From

@@ -14,6 +14,7 @@
 #include "Renderer/SOFBEffectStage.h"
 #include "Renderer/SODistanceSort.h"
 #include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/ICamera.h"
 #include "Graphics/IRenderableNode.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ISceneInstance.h"
@@ -36,85 +37,10 @@ class EffectName : public ECBase::ECString
     }
 };
 
-namespace Graphics
-{
-class RenderObject
-{
-  public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual MaterialObjectInstance *GetMaterialObjectInstance();
-};
-} // namespace Graphics
-
-namespace Renderer
-{
-class RenderObject
-{
-  public:
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual MaterialObjectRef *GetMaterialObjectRef();
-};
-} // namespace Renderer
-
-struct Matrix44
-{
-    float m[4][4];
-};
-
-class IRenderable
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual Matrix44 *GetTransform();
-};
-
 void __cdecl _invalid_parameter_noinfo();
 
-class EyeTarget
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual void Slot2();
-    virtual void Slot3();
-    virtual void Slot4();
-    virtual void Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
-    virtual void Slot9();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13();
-    virtual void SetEye(Vector3 *eye);
-};
-
 namespace Renderer
 {
-class ISortable
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual Graphics::MaterialObjectInstance *GetMaterial();
-};
-
 struct SOMaterialSortNodes
 {
     int unk0;
@@ -160,7 +86,7 @@ Renderer::SOSemanticOverride::SOSemanticOverride(wchar_t *semantic) : ISubmissio
 // FUNCTION: 0x0046F1E0
 void Renderer::SOSemanticOverride::ExecuteOnObject(void *object)
 {
-    MaterialObjectRef *r = ((::Renderer::RenderObject *)object)->GetMaterialObjectRef();
+    MaterialObjectRef *r = (MaterialObjectRef *)((Graphics::IRenderableNode *)object)->GetMaterialInstance();
     if (r != 0)
     {
         typedef int (MaterialObjectRef::*SlotQuery)();
@@ -215,7 +141,8 @@ Renderer::SOMaterialObjectInstanceOverride::SOMaterialObjectInstanceOverride(con
 // FUNCTION: 0x0046F360
 void Renderer::SOMaterialObjectInstanceOverride::ExecuteOnObject(void *object)
 {
-    Graphics::MaterialObjectInstance *inst = ((Graphics::RenderObject *)object)->GetMaterialObjectInstance();
+    Graphics::MaterialObjectInstance *inst =
+        (Graphics::MaterialObjectInstance *)((Graphics::IRenderableNode *)object)->GetMaterialInstance();
     if (this->enabled && inst != 0)
     {
         inst->SetInstanceOverride(this->instanceOverride, 1);
@@ -258,12 +185,12 @@ Renderer::SODistanceSort::SODistanceSort(int farthest) : ISubmissionOperation(0)
 // FUNCTION: 0x0046F470
 float __cdecl Renderer::SODistanceSort::DistanceSquaredToEye(void *object)
 {
-    IRenderable *r = (IRenderable *)object;
-    Matrix44 *t = r->GetTransform();
+    Graphics::IRenderableNode *r = (Graphics::IRenderableNode *)object;
+    float *t = r->GetWorldMatrix();
     __declspec(align(16)) Vector3 pos;
-    pos.x = t->m[0][3];
-    pos.y = t->m[1][3];
-    pos.z = t->m[2][3];
+    pos.x = t[3];
+    pos.y = t[7];
+    pos.z = t[11];
     float dx = s_eyePosition.x - pos.x;
     float dy = s_eyePosition.y - pos.y;
     float dz = s_eyePosition.z - pos.z;
@@ -375,8 +302,10 @@ void Renderer::SOSMResetInvisibles::ExecuteOnObject(void *object)
 // FUNCTION: 0x0046F760
 bool Renderer::SOMaterialSort::Less::operator()(SQObject *a, SQObject *b) const
 {
-    Graphics::MaterialObjectInstance *x = ((ISortable *)a)->GetMaterial();
-    Graphics::MaterialObjectInstance *y = ((ISortable *)b)->GetMaterial();
+    Graphics::MaterialObjectInstance *x =
+        (Graphics::MaterialObjectInstance *)((Graphics::IRenderableNode *)a)->GetMaterialInstance();
+    Graphics::MaterialObjectInstance *y =
+        (Graphics::MaterialObjectInstance *)((Graphics::IRenderableNode *)b)->GetMaterialInstance();
     void *pvVar1;
     void *pvVar2;
     Graphics::MaterialSemantic *s;
@@ -561,8 +490,8 @@ void Renderer::SODistanceSort::SortFarthestFirst(CameraDistanceGreater &pred)
 // FUNCTION: 0x004721C0
 void Renderer::SODistanceSort::Execute(void *nodes)
 {
-    EyeTarget *t = (EyeTarget *)(g_graphics->GetCurrentScene()->GetCamera());
-    t->SetEye(&s_eyePosition);
+    Graphics::ICamera *t = (Graphics::ICamera *)(g_graphics->GetCurrentScene()->GetCamera());
+    t->GetPosition(&s_eyePosition.x);
     switch (this->farthest)
     {
     case 0: {
