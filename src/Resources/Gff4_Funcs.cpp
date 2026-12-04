@@ -21,7 +21,6 @@
 #include "StringTable.h"
 #include "ECBase/ECString.h"
 #include "Gff4/FieldIds.h"
-// FUNCTION: 0x004860C0 Gff4::Template::Template
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 namespace
@@ -71,6 +70,7 @@ unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 int __fastcall DefineSaveprofileAddinStruct(void *context, void *, RootedFile *file);
 int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg);
 int __fastcall DefineSaveprofileOfferStruct(void *context, void *, RootedFile *file);
+void __cdecl SwapMatrix4x4fArray(void *data, int count);
 } // namespace Gff4
 
 static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
@@ -96,31 +96,10 @@ namespace Gff4
 ECBase::ECString __cdecl ReadChildString(void *block, unsigned int offset);
 }
 
-// FUNCTION: 0x004753C0
-ECBase::ECString __cdecl Gff4::ReadChildString(void *block, unsigned int offset)
-{
-    Gff4::Block *local = 0;
-    Gff4::Block *b = (Gff4::Block *)block;
-    if (b->FindChild(offset, &local))
-    {
-        return StringTable::GetStringAtOffset(local, 0);
-    }
-    return ECBase::ECString();
-}
-
 // From src/Resources/0x004785E0_Gff4_ReadUint32.cpp
 // Candidate for 0x004785E0 Gff4::ReadUint32. Check: python tools/daocheck.py
 // <this file> Put the declarations it needs above (classes, callees, globals),
 // then the function.
-
-// FUNCTION: 0x004785E0
-namespace Gff4
-{
-unsigned int ReadUint32(void *block, unsigned int offset)
-{
-    return *(unsigned int *)(offset + (int)((Block *)block)->data);
-}
-} // namespace Gff4
 
 // From src/Resources/0x00487570_Gff4_DefineSaveprofileAddinStructFields.cpp
 // Preserve the original nontrivial argument construction with the verified
@@ -128,16 +107,6 @@ unsigned int ReadUint32(void *block, unsigned int offset)
 
 namespace Gff4
 {
-// FUNCTION: 0x00487570
-void __fastcall DefineSaveprofileAddinStructFields(void *context, SaveprofileTemplateArg builder,
-                                                   SaveprofileFileArg file)
-{
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentName, Gff4::FieldType(kFieldTypeString));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentToken, Gff4::FieldType(kFieldTypeString));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentUser, Gff4::FieldType(kFieldTypeString));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentEnabled, Gff4::FieldType(kFieldTypeUint8));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentShown, Gff4::FieldType(kFieldTypeUint8));
-}
 } // namespace Gff4
 
 // From
@@ -146,40 +115,16 @@ namespace Gff4
 {
 // Retain the original nontrivial value-copy calling convention.
 
-// FUNCTION: 0x004875F0
-void __fastcall DefineSaveprofileAddinTokenStructFields(void *context, SaveprofileTemplateArg builder,
-                                                        SaveprofileFileArg file)
-{
-    Gff4::FieldType a(kFieldTypeString);
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentName, a);
-    Gff4::FieldType b(kFieldTypeString);
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentToken, b);
-}
 } // namespace Gff4
 
 // From src/Resources/0x00487630_Gff4_DefineSaveprofileOfferStructFields.cpp
 namespace Gff4
 {
 
-// FUNCTION: 0x00487630
-void __fastcall DefineSaveprofileOfferStructFields(void *context, SaveprofileTemplateArg builder,
-                                                   SaveprofileFileArg file)
-{
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentName, FieldType(kFieldTypeString));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentShown, FieldType(kFieldTypeUint8));
-}
 } // namespace Gff4
 
 namespace Gff4
 {
-// FUNCTION: 0x00487670
-int __fastcall DefineSaveprofileProfileStructFields(void *context, SaveprofileTemplateArg builder,
-                                                    SaveprofileFileArg file)
-{
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAccountName, Gff4::FieldType(kFieldTypeString));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileLocalAchievementData, Gff4::FieldType(0x80000000));
-    return file.file->AddTemplate(builder.builder);
-}
 } // namespace Gff4
 
 // From
@@ -191,16 +136,6 @@ namespace
 // Preserve the original argument construction ABI using the verified field
 // value.
 }
-// FUNCTION: 0x004876B0
-void __fastcall DefineSaveprofileAchievementStructFields(void *context, SaveprofileTemplateArg builder,
-                                                         SaveprofileFileArg file)
-{
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementID, Gff4::FieldType(kFieldTypeUint32));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementNew, Gff4::FieldType(kFieldTypeUint32));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementOnline, Gff4::FieldType(kFieldTypeUint32));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementCount, Gff4::FieldType(kFieldTypeUint32));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementDate, Gff4::FieldType(kFieldTypeString));
-}
 } // namespace Gff4
 
 // From src/Resources/0x004D92C0_Gff4_GetPrimitiveSize.cpp
@@ -209,209 +144,9 @@ namespace Gff4
 unsigned int GetPrimitiveSize(unsigned int type);
 }
 
-// FUNCTION: 0x00488F80
-int __fastcall Gff4::DefineSaveprofileAddinStruct(void *context, void *, RootedFile *file)
-{
-    Template t(0x4e494441);
-    SaveprofileTemplateArg builderArg = {&t};
-    SaveprofileFileArg fileArg = {file};
-    DefineSaveprofileAddinStructFields(context, builderArg, fileArg);
-    return file->AddTemplate(&t);
-}
-
-// FUNCTION: 0x00489020
-int __fastcall Gff4::DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg)
-{
-    Template t(0x54444441);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileAddinTokenStructFields(context, builderArg, arg);
-    return arg.file->AddTemplate(&t);
-}
-
-// FUNCTION: 0x004890C0
-int __fastcall Gff4::DefineSaveprofileOfferStruct(void *context, void *, RootedFile *file)
-{
-    Template t(0x5246464f);
-    SaveprofileTemplateArg builderArg = {&t};
-    SaveprofileFileArg fileArg = {file};
-    DefineSaveprofileOfferStructFields(context, builderArg, fileArg);
-    return file->AddTemplate(&t);
-}
-
-// FUNCTION: 0x00489160
-int __fastcall Gff4::DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg)
-{
-    Template t(0x56484341);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileAchievementStructFields(context, builderArg, arg);
-    return arg.file->AddTemplate(&t);
-}
-
-// FUNCTION: 0x00489AE0
-int __fastcall Gff4::DefineSaveprofileProfileStruct(void *context, void *, RootedFile *file)
-{
-    SaveprofileFileArg fileArg = {file};
-    unsigned int token = DefineSaveprofileAddinTokenStruct(context, fileArg);
-    unsigned int achievement = DefineSaveprofileAchievementStruct(context, fileArg);
-    Template t(0x464f5250);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileProfileStructFields(context, builderArg, fileArg);
-    AddFieldInline(t, Gff4::FieldId::SaveprofileAchievementList, achievement | 0xc0000000);
-    AddFieldInline(t, Gff4::FieldId::SaveprofileAddinTokenList, token | 0xc0000000);
-    return file->AddTemplate(&t);
-}
-
-// FUNCTION: 0x004D92C0
-unsigned int __cdecl Gff4::GetPrimitiveSize(unsigned int type)
-{
-    switch (type)
-    {
-    case kFieldTypeUint8:
-        return 1;
-    case kFieldTypeSint8:
-        return 1;
-    case kFieldTypeUint16:
-        return 2;
-    case kFieldTypeSint16:
-        return 2;
-    case kFieldTypeUint64:
-        return 8;
-    case kFieldTypeSint64:
-        return 8;
-    case kFieldTypeFloat64:
-        return 8;
-    case kFieldTypeTlkString:
-        return 8;
-    case kFieldTypeVector3f:
-        return 0x10;
-    case kFieldTypeVector4f:
-        return 0x10;
-    case kFieldTypeQuaternionf:
-        return 0x10;
-    case kFieldTypeColor4f:
-        return 0x10;
-    case kFieldTypeMatrix4x4f:
-        return 0x40;
-    default:
-        return 4;
-    }
-}
-
 namespace Gff4
 {
-// FUNCTION: 0x004D9340
-unsigned int __cdecl GetPrimitiveAlignment(unsigned int type)
-{
-    switch (type)
-    {
-    case kFieldTypeUint8:
-        return 1;
-    case kFieldTypeSint8:
-        return 1;
-    case kFieldTypeUint16:
-        return 2;
-    case kFieldTypeSint16:
-        return 2;
-    case kFieldTypeUint32:
-        return 4;
-    case kFieldTypeSint32:
-        return 4;
-    case kFieldTypeUint64:
-        return 8;
-    case kFieldTypeSint64:
-        return 8;
-    case kFieldTypeFloat32:
-        return 4;
-    case kFieldTypeFloat64:
-        return 8;
-    case kFieldTypeVector3f:
-        return 16;
-    case 11:
-        return 4;
-    case kFieldTypeVector4f:
-        return 16;
-    case kFieldTypeQuaternionf:
-        return 16;
-    case kFieldTypeString:
-        return 4;
-    case kFieldTypeColor4f:
-        return 16;
-    case kFieldTypeMatrix4x4f:
-        return 16;
-    case kFieldTypeTlkString:
-        return 4;
-    }
-    return 4;
-}
 } // namespace Gff4
-
-// FUNCTION: 0x004D9E70
-bool Gff4::File::StructTypesMatch(File *fileA, TypeWord typeA, File *fileB, TypeWord typeB)
-{
-    bool result = false;
-    do
-    {
-        unsigned char hiA = (unsigned char)(typeA.value >> 30);
-        if ((hiA & 1) == 0)
-        {
-            break;
-        }
-        unsigned char hiB = (unsigned char)(typeB.value >> 30);
-        if ((hiB & 1) == 0)
-        {
-            break;
-        }
-        if (((typeA.value & 0xffff) != 0) || ((typeB.value & 0xffff) != 0))
-        {
-            Gff4::TemplateView a;
-            Gff4::TemplateView b;
-            fileA->GetTemplateView(&a, typeA.value & 0xffff);
-            fileB->GetTemplateView(&b, typeB.value & 0xffff);
-            int la = a.GetLabel();
-            int lb = b.GetLabel();
-            if (la == -1)
-            {
-                break;
-            }
-            if (lb == -1)
-            {
-                break;
-            }
-            if (la != lb)
-            {
-                break;
-            }
-        }
-        result = true;
-    } while (0);
-    return result;
-}
-
-// FUNCTION: 0x004DA870
-bool Gff4::File::TranslateStructType(File *srcFile, TypeWord typeWord, File *dstFile, unsigned int *out)
-{
-    bool ok = true;
-    if ((typeWord.value & 0xffff) == 0)
-    {
-        *out = typeWord.value;
-    }
-    else
-    {
-        TemplateView buf;
-        srcFile->GetTemplateView(&buf, typeWord.value & 0xffff);
-        unsigned int label = (unsigned int)buf.GetLabel();
-        unsigned int r = (unsigned int)dstFile->FindTemplateByLabel(label);
-        if (r != 0xffffffff)
-        {
-            *out = (r & 0xffff) | typeWord.value;
-        }
-        else
-        {
-            ok = false;
-        }
-    }
-    return ok;
-}
 
 namespace Gff4
 {
@@ -535,11 +270,8 @@ unsigned int __cdecl Gff4::DefineModuleStruct(RootedFile *file)
     return file->AddTemplate(&t);
 }
 
-// From src/Resources/0x00A2A430_Gff4_SwapPrimitiveArray.cpp
 namespace Gff4
 {
-void __cdecl SwapMatrix4x4fArray(void *data, int count);
-
 // FUNCTION: 0x0069E170
 unsigned int __cdecl DefinePlayerStruct(void *builder)
 {
@@ -587,56 +319,4 @@ unsigned int __cdecl DefineMapLocationStruct(RootedFile *schemaBuilder)
     return schemaBuilder->AddTemplate(&t);
 }
 
-// FUNCTION: 0x00A2A430
-void __cdecl SwapPrimitiveArray(unsigned int type, void *data, int count)
-{
-    switch (type)
-    {
-    case kFieldTypeUint16:
-        Endian::SwapUInt16Array(data, count);
-        return;
-    case kFieldTypeSint16:
-        Endian::SwapWordArray(data, count);
-        return;
-    case kFieldTypeUint32:
-        Endian::SwapUInt32Array(data, count);
-        return;
-    case kFieldTypeSint32:
-        Endian::SwapDWordArray(data, count);
-        return;
-    case kFieldTypeUint64:
-        Endian::SwapUInt64Array(data, count);
-        return;
-    case kFieldTypeSint64:
-        Endian::SwapQWordArray(data, count);
-        return;
-    case kFieldTypeFloat32:
-        Endian::SwapFloatArray(data, count);
-        return;
-    case kFieldTypeFloat64:
-        Endian::SwapDoubleArray(data, count);
-        return;
-    case kFieldTypeVector3f:
-        Endian::SwapVector3Array(data, count);
-        return;
-    case kFieldTypeVector4f:
-        Endian::SwapVector4Array(data, count);
-        return;
-    case kFieldTypeQuaternionf:
-        Endian::SwapVector4Array(data, count);
-        return;
-    case kFieldTypeColor4f:
-        Endian::SwapColorArray(data, count);
-        return;
-    case kFieldTypeMatrix4x4f:
-        SwapMatrix4x4fArray(data, count);
-        return;
-    case kFieldTypeString:
-        Endian::SwapUInt32Array(data, count);
-        return;
-    case kFieldTypeTlkString:
-        Endian::SwapUInt32Array(data, count * 2);
-        return;
-    }
-}
 } // namespace Gff4

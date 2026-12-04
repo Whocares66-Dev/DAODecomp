@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x006DC880..0x006EAD00 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Input.h"
 #include "InputModeGroup.h"
 #include "Input/DeviceStates.h"
@@ -13,12 +16,16 @@
 Input *g_input;
 
 extern CClientOptions *g_ClientOptions;
+
 extern CRules *g_rules;
 
 // The executable calls this instantiation out of line.
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
+
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
+
 template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetFirst(Cursor *cursor);
+
 template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetNext_0xC(Cursor *cursor);
 
 static __forceinline unsigned int &CurrentBindingIndex(Input::BindingList *list,
@@ -28,6 +35,54 @@ static __forceinline unsigned int &CurrentBindingIndex(Input::BindingList *list,
         return *cursor->first;
     return list->defaultValue;
 }
+
+#include "LocString.h"
+#define INPUTWORD_SET_MOUSE(obj, val)                                                                                  \
+    ((obj).SetMouse(&static_cast<const unsigned int &>(static_cast<unsigned int>(val))))
+#define INPUTWORD_SET_KEYBOARD(obj, val)                                                                               \
+    ((obj).SetKeyboard(&static_cast<const unsigned int &>(static_cast<unsigned int>(val))))
+#include "Gff4/Block.h"
+#include "CBWCBlowFish/Block.h"
+#include "Data/StructAccessor.h"
+#include "Gff4/File.h"
+#include "Quaternion.h"
+#include "Map.h"
+#include "ECMemory/Pools.h"
+#include "dao_vc8_intrin.h"
+#include <string.h>
+#include <stdlib.h>
+#include <wchar.h>
+
+// GFF4 primitive field type codes (low 16 bits of a type word).
+
+namespace
+{
+enum FieldTypeCode
+{
+    kFieldTypeString = 14
+};
+
+} // namespace
+
+namespace Data
+{
+float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset);
+
+}
+
+namespace Gff4
+{
+ECBase::ECString __cdecl ReadChildString(void *block, unsigned int offset);
+
+void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
+
+void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
+
+unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
+
+} // namespace Gff4
+
+template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
 
 // FUNCTION: 0x006DC880
 void Input::AllowModes(const ECBase::ECString &text, const ECBase::ECString *names, unsigned int count)
@@ -399,6 +454,509 @@ void Input::SetPerformActionKeys()
     }
 }
 
+// FUNCTION: 0x006E30D0
+void __cdecl Input::RegisterActions()
+{
+    Eclipse::GroupedInputMappings *mappings = Eclipse::GroupedInputMappings::Get();
+    mappings->AddAction(L"SelectPartyMember1", LocString(0x5b22au), false, false);
+    mappings->AddAction(L"SelectPartyMember2", LocString(0x5b22bu), false, false);
+    mappings->AddAction(L"SelectPartyMember3", LocString(0x5b22cu), false, false);
+    mappings->AddAction(L"SelectPartyMember4", LocString(0x5b22du), false, false);
+    mappings->AddAction(L"SelectPartyMember1Inclusive", LocString(0x5b660u), false, false);
+    mappings->AddAction(L"SelectPartyMember2Inclusive", LocString(0x5b661u), false, false);
+    mappings->AddAction(L"SelectPartyMember3Inclusive", LocString(0x5b662u), false, false);
+    mappings->AddAction(L"SelectPartyMember4Inclusive", LocString(0x5b663u), false, false);
+    mappings->AddAction(L"ToggleFullPartySelect", LocString(0x5b22eu), false, false);
+    mappings->AddAction(L"SwapWeaponSets", LocString(0x5b22fu), false, false);
+    mappings->AddAction(L"ToggleCharacterRecord", LocString(0x5b230u), false, false);
+    mappings->AddAction(L"ToggleJournal", LocString(0x5b231u), false, false);
+    mappings->AddAction(L"ToggleInventory", LocString(0x5b232u), false, false);
+    mappings->AddAction(L"ToggleSkills", LocString(0x5b233u), false, false);
+    mappings->AddAction(L"ToggleSpellsTalents", LocString(0x5b234u), false, false);
+    mappings->AddAction(L"ToggleMap", LocString(0x5b236u), false, false);
+    mappings->AddAction(L"ToggleWorldMap", LocString(0x5b237u), false, false);
+    mappings->AddAction(L"ToggleMainMenu", LocString(0x5b238u), false, false);
+    mappings->AddAction(L"ToggleTactics", LocString(0x5b239u), false, false);
+    mappings->AddAction(L"TogglePause", LocString(0x5b23au), false, false);
+    mappings->AddAction(L"QuickSave", LocString(0x5b23bu), false, false);
+    mappings->AddAction(L"QuickLoad", LocString(0x5b23cu), false, false);
+    mappings->AddAction(L"HighlightObjects", LocString(0x5b23du), false, false);
+    mappings->AddAction(L"ActivateQuickslot1", LocString(0x5b23eu), false, false);
+    mappings->AddAction(L"ActivateQuickslot2", LocString(0x5b23fu), false, false);
+    mappings->AddAction(L"ActivateQuickslot3", LocString(0x5b240u), false, false);
+    mappings->AddAction(L"ActivateQuickslot4", LocString(0x5b241u), false, false);
+    mappings->AddAction(L"ActivateQuickslot5", LocString(0x5b242u), false, false);
+    mappings->AddAction(L"ActivateQuickslot6", LocString(0x5b243u), false, false);
+    mappings->AddAction(L"ActivateQuickslot7", LocString(0x5b244u), false, false);
+    mappings->AddAction(L"ActivateQuickslot8", LocString(0x5b245u), false, false);
+    mappings->AddAction(L"ActivateQuickslot9", LocString(0x5b246u), false, false);
+    mappings->AddAction(L"ActivateQuickslot10", LocString(0x5b247u), false, false);
+    mappings->AddAction(L"Screenshot", LocString(0x5b248u), false, false);
+    mappings->AddAction(L"OpenConsole", LocString(), false, false);
+    mappings->AddAction(L"HideMainInterface", LocString(0x5b249u), false, false);
+    mappings->AddAction(L"PanCameraUp", LocString(0x5b24au), false, false);
+    mappings->AddAction(L"PanCameraDown", LocString(0x5b24bu), false, false);
+    mappings->AddAction(L"PanCameraLeft", LocString(0x5b24cu), false, false);
+    mappings->AddAction(L"PanCameraRight", LocString(0x5b24du), false, false);
+    mappings->AddAction(L"RunCharacterForward", LocString(0x5b24eu), false, false);
+    mappings->AddAction(L"RunCharacterBackward", LocString(0x5b24fu), false, false);
+    mappings->AddAction(L"RunCharacterLeft", LocString(0x5b250u), false, false);
+    mappings->AddAction(L"RunCharacterRight", LocString(0x5b251u), false, false);
+    mappings->AddAction(L"ToggleRunWalk", LocString(0x5f696u), false, false);
+    mappings->AddAction(L"MoveCameraLeft", LocString(0x5b252u), false, false);
+    mappings->AddAction(L"MoveCameraRight", LocString(0x5b253u), false, false);
+    mappings->AddAction(L"PanCamera", LocString(0x5b254u), false, false);
+    mappings->AddAction(L"ZoomIn", LocString(0x5bf12u), true, false);
+    mappings->AddAction(L"ZoomOut", LocString(0x5bf13u), true, false);
+    mappings->AddAction(L"PerformPrimaryAction", LocString(), false, true);
+    mappings->AddAction(L"PerformSecondaryAction", LocString(), false, true);
+    mappings->AddAction(L"ToggleHoldParty", LocString(0x5d828u), false, false);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0x14u, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x40000u),
+                             L"CursorMovedMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0x15u, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x40000u),
+                             L"CursorMovedMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0x16u, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x50000u),
+                             L"CursorScrollUpMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0x17u, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x50000u),
+                             L"CursorScrollDownMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeKeyboard(0xd1u, 0x0u), *INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                             L"NextPageMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeKeyboard(0xc9u, 0x0u), *INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                             L"PrevPageMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0x16u, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x50000u),
+                             L"GUICursorScrollUpMessage", true);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0x17u, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x50000u),
+                             L"GUICursorScrollDownMessage", true);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0xcu, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x20000u),
+                             L"GUICursorLeftButtonDownMessage", true);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0xcu, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x10000u),
+                             L"GUICursorLeftButtonUpMessage", true);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0xcu, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x30000u),
+                             L"GUICursorLeftButtonDblClickMessage", true);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0xeu, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x20000u),
+                             L"GUICursorMiddleButtonDownMessage", true);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0xeu, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x10000u),
+                             L"GUICursorMiddleButtonUpMessage", true);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0xeu, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x30000u),
+                             L"GUICursorMiddleButtonDblClickMessage", true);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0xdu, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x20000u),
+                             L"GUICursorRightButtonDownMessage", true);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0xdu, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x10000u),
+                             L"GUICursorRightButtonUpMessage", true);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0xdu, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x30000u),
+                             L"GUICursorRightButtonDblClickMessage", true);
+    mappings->BindWithModifierVariants(*InputWord().MakeMouse(0xcu, 0x0u), 0x36, false);
+    mappings->BindWithModifierVariants(*InputWord().MakeMouse(0xeu, 0x0u), 0x37, false);
+    mappings->BindWithModifierVariants(*InputWord().MakeMouse(0xdu, 0x0u), 0x38, false);
+    {
+        InputWord state;
+        mappings->AddMapping(L"OpenConsole", (INPUTWORD_SET_KEYBOARD(state, 0x20000u), &state.value),
+                             L"OpenConsoleMessage", false);
+    }
+    {
+        InputWord state;
+        mappings->AddMapping(L"Screenshot", (INPUTWORD_SET_KEYBOARD(state, 0x20000u), &state.value),
+                             L"TakeScreenshotMessage", false);
+    }
+    {
+        InputWord state;
+        mappings->AddMapping(L"HideMainInterface", (INPUTWORD_SET_KEYBOARD(state, 0x20000u), &state.value),
+                             L"ToggleMainInterfaceMessage", false);
+    }
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0x4u), *InputWord().MakeGamepad(0x10000u),
+                             L"DisplayLastFullScreenGUIMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0x0u), *InputWord().MakeGamepad(0x10000u),
+                             L"SelectNextCharacterMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0x1u), *InputWord().MakeGamepad(0x10000u),
+                             L"SelectPreviousCharacterMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0xau), *InputWord().MakeGamepad(0x10000u),
+                             L"PerformDefaultActionOnTargetMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0xbu), *InputWord().MakeGamepad(0x10000u),
+                             L"PerformSecondaryActionOnTargetMessage", false);
+    mappings->AddMapping(L"SelectPartyMember1", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"SelectPartyMemberIndexMessage 0 0", false);
+    mappings->AddMapping(L"SelectPartyMember2", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"SelectPartyMemberIndexMessage 1 0", false);
+    mappings->AddMapping(L"SelectPartyMember3", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"SelectPartyMemberIndexMessage 2 0", false);
+    mappings->AddMapping(L"SelectPartyMember4", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"SelectPartyMemberIndexMessage 3 0", false);
+    mappings->AddMapping(L"SelectPartyMember1Inclusive", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"SelectPartyMemberIndexMessage 0 1", false);
+    mappings->AddMapping(L"SelectPartyMember2Inclusive", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"SelectPartyMemberIndexMessage 1 1", false);
+    mappings->AddMapping(L"SelectPartyMember3Inclusive", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"SelectPartyMemberIndexMessage 2 1", false);
+    mappings->AddMapping(L"SelectPartyMember4Inclusive", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"SelectPartyMemberIndexMessage 3 1", false);
+    mappings->AddMapping(L"ToggleFullPartySelect", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"ToggleFullPartySelectMessage", false);
+    mappings->AddMapping(L"ToggleHoldParty", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u), L"ToggleHoldPartyMessage",
+                         false);
+    mappings->AddMapping(L"SwapWeaponSets", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"InvokeCallbackMessage Quickbar Quickbar.SwitchWeaponSet", false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0x9u), *InputWord().MakeGamepad(0x20000u), L"UnpauseMessage",
+                             false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0x8u), *InputWord().MakeGamepad(0x20000u), L"UnpauseMessage",
+                             false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0x8u), *InputWord().MakeGamepad(0x10000u),
+                             L"ActivateLinearTargetModeMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0x9u), *InputWord().MakeGamepad(0x10000u),
+                             L" ActivateAnalogTargetModeMessage", false);
+    mappings->AddMapping(L"ZoomIn", INPUTWORD_SET_MOUSE(InputWord(), 0x50000u), L"CameraZoomInMessage", false);
+    mappings->AddMapping(L"ZoomOut", INPUTWORD_SET_MOUSE(InputWord(), 0x50000u), L"CameraZoomOutMessage", false);
+    mappings->AddInputMapping(L"ZoomIn", 0x17u);
+    mappings->AddInputMapping(L"ZoomOut", 0x18u);
+    mappings->AddMapping(L"TogglePause", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u), L"UserTogglePauseMessage",
+                         false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0x5u), *InputWord().MakeGamepad(0x10000u),
+                             L"UserTogglePauseMessage", false);
+    mappings->AddMapping(L"ToggleCharacterRecord", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"ToggleFullScreenGUIMessage CharacterRecord", false);
+    mappings->AddMapping(L"ToggleJournal", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"ToggleFullScreenGUIMessage Journal", false);
+    mappings->AddMapping(L"ToggleInventory", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"ToggleFullScreenGUIMessage Inventory", false);
+    mappings->AddMapping(L"ToggleSkills", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"ToggleFullScreenGUIMessage Skills", false);
+    mappings->AddMapping(L"ToggleSpellsTalents", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"ToggleFullScreenGUIMessage SpellsTalents", false);
+    mappings->AddMapping(L"ToggleMap", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u), L"ToggleFullScreenGUIMessage Map",
+                         false);
+    mappings->AddMapping(L"ToggleWorldMap", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"ToggleFullScreenGUIMessage WorldMap", false);
+    mappings->AddMapping(L"ToggleMainMenu", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"ToggleFullScreenGUIMessage MainMenu", false);
+    mappings->AddMapping(L"ToggleTactics", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"ToggleFullScreenGUIMessage Tactics", false);
+    mappings->BindWithModifierVariants(*InputWord().MakeMouse(0xcu, 0x0u), 0x4b, false);
+    mappings->BindWithModifierVariants(*InputWord().MakeMouse(0xcu, 0x100000u), 0x4b, false);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0xcu, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x10000u),
+                             L"SelectPartyMemberUnderCursorMessage 0", false);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0xcu, 0x100000u), *INPUTWORD_SET_MOUSE(InputWord(), 0x10000u),
+                             L"SelectPartyMemberUnderCursorMessage 1", false);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0xcu, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x10000u),
+                             L"SelectHostileUnderCursorMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0xcu, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x30000u),
+                             L"CenterOnObjectUnderCursorMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0xcu, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x10000u),
+                             L"StopDragSelectMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0xcu, 0x100000u), *INPUTWORD_SET_MOUSE(InputWord(), 0x10000u),
+                             L"StopDragSelectMessage", false);
+    mappings->BindWithModifierVariants(*InputWord().MakeMouse(0xcu, 0x0u), 0x30, false);
+    mappings->BindWithModifierVariants(*InputWord().MakeMouse(0xcu, 0x100000u), 0x31, false);
+    mappings->BindWithModifierVariants(*InputWord().MakeMouse(0xcu, 0x0u), 0x4a, false);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0xcu, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x10000u),
+                             L"PerformAbilityOnTargetUnderCursorMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeKeyboard(0x1u, 0x0u), *INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                             L"CancelAbilityTargetingMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeMouse(0xdu, 0x0u), *INPUTWORD_SET_MOUSE(InputWord(), 0x10000u),
+                             L"CancelAbilityTargetingMessage", true);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0xbu), *InputWord().MakeGamepad(0x10000u),
+                             L"CancelAbilityTargetingMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0xcu), *InputWord().MakeGamepad(0x10000u),
+                             L"PerformAbilityOnSelectedTargetMessage", false);
+    mappings->BindWithModifierVariants(*InputWord().MakeMouse(0xdu, 0x0u), 0x49, false);
+    mappings->BindWithModifierVariants(*InputWord().MakeMouse(0xdu, 0x100000u), 0x49, false);
+    mappings->AddMapping(L"PerformPrimaryAction", INPUTWORD_SET_MOUSE(InputWord(), 0x10000u),
+                         L"PerformPrimaryActionOnTargetUnderCursorMessage", false);
+    mappings->BindWithModifierVariants(InputWord(*InputWord().MakeKeyboard(0x0u, 0x100000u)), 0x32, false);
+    mappings->AddMapping(L"PerformSecondaryAction", INPUTWORD_SET_MOUSE(InputWord(), 0x10000u),
+                         L"PerformSecondaryActionOnTargetUnderCursorMessage", false);
+    {
+        InputWord state;
+        mappings->AddMapperEntry(*InputWord().MakeMouse(0xdu, 0x0u),
+                                 (INPUTWORD_SET_MOUSE(state, 0x20000u), state.value),
+                                 L"PreMoveCharacterToLocationMessage", true);
+    }
+    {
+        InputWord state;
+        mappings->AddMapperEntry(*InputWord().MakeMouse(0xdu, 0x0u),
+                                 (INPUTWORD_SET_MOUSE(state, 0x30000u), state.value),
+                                 L"PreMoveCharacterToLocationMessage", true);
+    }
+    {
+        InputWord state;
+        mappings->AddMapperEntry(*InputWord().MakeMouse(0xdu, 0x0u),
+                                 (INPUTWORD_SET_MOUSE(state, 0x10000u), state.value), L"MoveCharacterToLocationMessage",
+                                 true);
+    }
+    {
+        InputWord state;
+        mappings->AddMapping(L"QuickSave", (INPUTWORD_SET_KEYBOARD(state, 0x20000u), &state.value),
+                             L"SaveGameMessage -1 2", false);
+    }
+    {
+        InputWord state;
+        mappings->AddMapping(L"QuickLoad", (INPUTWORD_SET_KEYBOARD(state, 0x20000u), &state.value),
+                             L"LoadGameMessage -1 2", false);
+    }
+    mappings->AddMapperEntry(*InputWord().MakeKeyboard(0x1u, 0x0u), *INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                             L"SkipCutsceneMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0xcu), *InputWord().MakeGamepad(0x10000u), L"SkipCutsceneMessage",
+                             false);
+    mappings->AddMapperEntry(*InputWord().MakeKeyboard(0x1u, 0x0u), *INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                             "SkipDialogMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeKeyboard(0x2u, 0x0u), *INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                             "SelectResponseMessage 0", false);
+    mappings->AddMapperEntry(*InputWord().MakeKeyboard(0x3u, 0x0u), *INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                             "SelectResponseMessage 1", false);
+    mappings->AddMapperEntry(*InputWord().MakeKeyboard(0x4u, 0x0u), *INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                             "SelectResponseMessage 2", false);
+    mappings->AddMapperEntry(*InputWord().MakeKeyboard(0x5u, 0x0u), *INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                             "SelectResponseMessage 3", false);
+    mappings->AddMapperEntry(*InputWord().MakeKeyboard(0x6u, 0x0u), *INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                             "SelectResponseMessage 4", false);
+    mappings->AddMapperEntry(*InputWord().MakeKeyboard(0x7u, 0x0u), *INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                             "SelectResponseMessage 5", false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0x4u), *InputWord().MakeGamepad(0x10000u),
+                             L"HideFullScreenGUIMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeKeyboard(0x1u, 0x0u), *INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                             L"PopGUIScreenMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0x1fu), *InputWord().MakeGamepad(0x10000u),
+                             L"CycleFullScreenGUIRightMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0x1eu), *InputWord().MakeGamepad(0x10000u),
+                             L"CycleFullScreenGUILeftMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeKeyboard(0x1u, 0x0u), *INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                             L"SkipMovieMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeKeyboard(0x39u, 0x0u), *INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                             L"SkipMovieMessage", false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0xbu), *InputWord().MakeGamepad(0x10000u), L"SkipMovieMessage",
+                             false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0xcu), *InputWord().MakeGamepad(0x10000u), L"SkipMovieMessage",
+                             false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0xdu), *InputWord().MakeGamepad(0x10000u), L"SkipMovieMessage",
+                             false);
+    mappings->AddMapperEntry(*InputWord().MakeGamepad(0xau), *InputWord().MakeGamepad(0x10000u), L"SkipMovieMessage",
+                             false);
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeGamepad(0x20u), key.value)), 0x0);
+    }
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeGamepad(0x21u), key.value)), 0x1);
+    }
+    mappings->BindPairWithModifierVariants(*InputWord().MakeMouse(0xcu, 0x0u), *InputWord().MakeMouse(0xdu, 0x0u), 0x6,
+                                           true);
+    mappings->AddInputMapping(L"RunCharacterForward", 0x2u);
+    mappings->AddInputMapping(L"RunCharacterBackward", 0x3u);
+    mappings->AddInputMapping(L"RunCharacterLeft", 0x4u);
+    mappings->AddInputMapping(L"RunCharacterRight", 0x5u);
+    mappings->AddMapping(L"ToggleRunWalk", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u), L"ToggleRunWalkMessage",
+                         false);
+    mappings->AddInputMapping(L"MoveCameraLeft", 0x1au);
+    mappings->AddInputMapping(L"MoveCameraRight", 0x1bu);
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeGamepad(0x22u), key.value)), 0x7);
+    }
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeGamepad(0x23u), key.value)), 0x8);
+    }
+    mappings->AddInputMapping(L"PanCameraUp", 0x13u);
+    mappings->AddInputMapping(L"PanCameraDown", 0x14u);
+    mappings->AddInputMapping(L"PanCameraLeft", 0x15u);
+    mappings->AddInputMapping(L"PanCameraRight", 0x16u);
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeMouse(0x14u, 0x0u), key.value)), 0xb);
+    }
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeMouse(0x15u, 0x0u), key.value)), 0xc);
+    }
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeMouse(0x15u, 0x0u), key.value)), 0xd);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeKeyboard(0xc7u, 0x0u), key.value)), 0x9, false);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeKeyboard(0xcfu, 0x0u), key.value)), 0xa, false);
+    }
+    mappings->BindWithModifierVariants(*InputWord().MakeMouse(0xdu, 0x0u), 0xe, true);
+    mappings->BindWithModifierVariants(*InputWord().MakeMouse(0xdu, 0x0u), 0xf, true);
+    mappings->AddInputMapping(L"PanCamera", 0x10u);
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeMouse(0x14u, 0x0u), key.value)), 0x11);
+    }
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeMouse(0x15u, 0x0u), key.value)), 0x12);
+    }
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeMouse(0x14u, 0x0u), key.value)), 0x1c);
+    }
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeMouse(0x15u, 0x0u), key.value)), 0x1d);
+    }
+    mappings->BindWithModifierVariants(*InputWord().MakeKeyboard(0x1eu, 0x0u), 0x1e, true);
+    mappings->BindWithModifierVariants(*InputWord().MakeKeyboard(0x20u, 0x0u), 0x1f, true);
+    mappings->BindWithModifierVariants(*InputWord().MakeKeyboard(0x11u, 0x0u), 0x20, true);
+    mappings->BindWithModifierVariants(*InputWord().MakeKeyboard(0x1fu, 0x0u), 0x21, true);
+    mappings->BindPairWithModifierVariants(*InputWord().MakeMouse(0xcu, 0x0u), *InputWord().MakeMouse(0xdu, 0x0u), 0x20,
+                                           true);
+    mappings->BindWithModifierVariants(*InputWord().MakeMouse(0xeu, 0x0u), 0x25, true);
+    mappings->BindWithModifierVariants(*InputWord().MakeMouse(0xdu, 0x0u), 0x26, true);
+    mappings->BindWithModifierVariants(InputWord(*InputWord().MakeKeyboard(0x0u, 0x100000u)), 0x23, false);
+    mappings->BindWithModifierVariants(InputWord(*InputWord().MakeKeyboard(0x0u, 0x400000u)), 0x22, false);
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x3u), key.value)), 0x1f, false);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x0u), key.value)), 0x20, false);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x1u), key.value)), 0x21, false);
+    }
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeGamepad(0x22u), key.value)), 0x27);
+    }
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeGamepad(0x23u), key.value)), 0x28);
+    }
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeGamepad(0x20u), key.value)), 0x29);
+    }
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeGamepad(0x21u), key.value)), 0x2a);
+    }
+    {
+        InputWord x, y;
+        mappings->AddBindingPair(InputWord((x.MakeAxis(0u), x.value)), InputWord((y.MakeAxis(1u), y.value)), 0x2b);
+    }
+    mappings->AddInputMapping(L"HighlightObjects", 0x2cu);
+    mappings->AddMapping(L"HighlightObjects", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u), L"EnableObjectGlowMessage",
+                         false);
+    mappings->AddMapping(L"HighlightObjects", INPUTWORD_SET_KEYBOARD(InputWord(), 0x10000u),
+                         L"DisableObjectGlowMessage", false);
+    mappings->AddInputMapping(L"HighlightObjects", 0x2du);
+    mappings->AddMapping(L"HighlightObjects", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"ShowAllGuiLabelsMessage 1", false);
+    mappings->AddMapping(L"HighlightObjects", INPUTWORD_SET_KEYBOARD(InputWord(), 0x10000u),
+                         L"ShowAllGuiLabelsMessage 0", false);
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x8u), key.value)), 0x2c, false);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x9u), key.value)), 0x2c, false);
+    }
+    mappings->BindWithModifierVariants(InputWord(*InputWord().MakeKeyboard(0x0u, 0x100000u)), 0x2e, false);
+    mappings->BindWithModifierVariants(InputWord(*InputWord().MakeKeyboard(0x0u, 0x400000u)), 0x2f, false);
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x9u), key.value)), 0x39, false);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x8u), key.value)), 0x39, false);
+    }
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeGamepad(0x20u), key.value)), 0x3e);
+    }
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeGamepad(0x21u), key.value)), 0x3f);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x9u), key.value)), 0x3d, false);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x9u), key.value)), 0x42, false);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x9u), key.value)), 0x41, false);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x9u), key.value)), 0x43, false);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x9u), key.value)), 0x40, false);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x9u), key.value)), 0x44, false);
+    }
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeGamepad(0x20u), key.value)), 0x47);
+    }
+    {
+        InputWord key;
+        mappings->AddBinding(InputWord((key.MakeGamepad(0x21u), key.value)), 0x48);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x8u), key.value)), 0x46, false);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x8u), key.value)), 0x42, false);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x8u), key.value)), 0x41, false);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x8u), key.value)), 0x43, false);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x8u), key.value)), 0x40, false);
+    }
+    {
+        InputWord key;
+        mappings->BindWithModifierVariants(InputWord((key.MakeGamepad(0x8u), key.value)), 0x44, false);
+    }
+    mappings->AddMapping(L"ActivateQuickslot1", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"InvokeCallbackMessage Quickbar Quickbar.ActivateQuickslot 1", false);
+    mappings->AddMapping(L"ActivateQuickslot2", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"InvokeCallbackMessage Quickbar Quickbar.ActivateQuickslot 2", false);
+    mappings->AddMapping(L"ActivateQuickslot3", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"InvokeCallbackMessage Quickbar Quickbar.ActivateQuickslot 3", false);
+    mappings->AddMapping(L"ActivateQuickslot4", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"InvokeCallbackMessage Quickbar Quickbar.ActivateQuickslot 4", false);
+    mappings->AddMapping(L"ActivateQuickslot5", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"InvokeCallbackMessage Quickbar Quickbar.ActivateQuickslot 5", false);
+    mappings->AddMapping(L"ActivateQuickslot6", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"InvokeCallbackMessage Quickbar Quickbar.ActivateQuickslot 6", false);
+    mappings->AddMapping(L"ActivateQuickslot7", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"InvokeCallbackMessage Quickbar Quickbar.ActivateQuickslot 7", false);
+    mappings->AddMapping(L"ActivateQuickslot8", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"InvokeCallbackMessage Quickbar Quickbar.ActivateQuickslot 8", false);
+    mappings->AddMapping(L"ActivateQuickslot9", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"InvokeCallbackMessage Quickbar Quickbar.ActivateQuickslot 9", false);
+    mappings->AddMapping(L"ActivateQuickslot10", INPUTWORD_SET_KEYBOARD(InputWord(), 0x20000u),
+                         L"InvokeCallbackMessage Quickbar Quickbar.ActivateQuickslot 10", false);
+    s_actionsRegistered = true;
+}
+
+bool Input::s_actionsRegistered;
+
 // FUNCTION: 0x006E9510
 void __cdecl Input::SetDefaultKeyBindings()
 {
@@ -528,695 +1086,11 @@ void Input::ResetKeys()
     }
 }
 
-// FUNCTION: 0x00891090
-InputBinding::InputBinding()
-{
-    firstKey = 0;
-    secondKey = 0;
-    hasFirstKey = 0;
-    hasSecondKey = 0;
-}
-
-// FUNCTION: 0x008910A0
-InputBinding::InputBinding(int key)
-{
-    firstKey = key;
-    secondKey = 0;
-    hasFirstKey = 1;
-    hasSecondKey = 0;
-}
-
-// FUNCTION: 0x008910C0
-InputBinding::InputBinding(int key1, int key2)
-{
-    firstKey = key1;
-    secondKey = key2;
-    hasFirstKey = 1;
-    hasSecondKey = 1;
-}
-
-// FUNCTION: 0x00891100
-int Input::IsKeyValidForBinding(int *index, unsigned int *word)
-{
-    unsigned int idx = *index;
-    InputBinding *b;
-    if (idx < bindings.InlineSize())
-        b = &bindings.CheckedAt(idx);
-    else
-        b = (InputBinding *)&ECBase::ECDynArray<Input::Binding>::s_default;
-    if (*word != 0)
-    {
-        // Validated's unused integer argument carries FirstKey's pointer in the
-        // executable.
-        if (InputWord::Validated(reinterpret_cast<InputWord *>(&word),
-                                 reinterpret_cast<int>(b->FirstKey(reinterpret_cast<int *>(&index))),
-                                 reinterpret_cast<InputWord *>(word))
-                ->value == 0)
-            return 0;
-    }
-    return 1;
-}
-
-// FUNCTION: 0x00891170
-void Input::Bind(int *key, int input)
-{
-    unsigned idx = (unsigned)*key;
-    Binding *p;
-    if (idx < bindings.size())
-        p = &bindings[idx];
-    else
-        p = &ECBase::ECDynArray<Binding>::s_default;
-    unsigned int *value = reinterpret_cast<unsigned int *>(
-        reinterpret_cast<InputWord *>(&key)->CopyDword(reinterpret_cast<const unsigned int *>(input)));
-    *p = *(Binding *)&InputBinding(*value);
-}
-
 typedef ECBase::ECHashMap<int, Input::BindingList>::Base InputBindingMap;
+
 typedef stdext::_Hmap_traits<int, Input::BindingList, InputBindingMap::key_compare, InputBindingMap::allocator_type,
                              false>
     InputBindingMapTraits;
-
-// FUNCTION: 0x008919E0 stdext::_Hash<ListQueue>::_Hash
-template __declspec(noinline) stdext::_Hash<InputBindingMapTraits>::_Hash(const InputBindingMap::key_compare &,
-                                                                          const InputBindingMap::allocator_type &);
-
-// FUNCTION: 0x00891B40
-template <>
-ECBase::ECHashMap<int, Input::BindingList>::ECHashMap(Input::BindingList value)
-    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(0), defaultValue(value)
-{
-}
-
-// FUNCTION: 0x00891BC0
-Input::Input() : bindings(0), map(BindingList(0))
-{
-}
-
-// FUNCTION: 0x00891C30
-Input *Input::Get()
-{
-    if (g_input == 0)
-    {
-        g_input = new Input();
-    }
-    return g_input;
-}
-
-// FUNCTION: 0x00892210
-int Input::AppendBinding(const InputWord *key, const int *input)
-{
-    bindings.push_back((const Binding &)InputBinding(key->value));
-    int count = bindings.InlineSize();
-    key = (const InputWord *)(count + -1);
-    map[*input].push_back(*(unsigned int *)&key);
-    return bindings.InlineSize() + -1;
-}
-
-// FUNCTION: 0x008922A0
-int Input::AppendBindingPair(const InputWord *key1, const InputWord *key2, const int *input)
-{
-    bindings.push_back((const Binding &)InputBinding(key1->value, key2->value));
-    key2 = (const InputWord *)(bindings.InlineSize() - 1);
-    map[*input].push_back(*(unsigned int *)&key2);
-    return bindings.InlineSize() - 1;
-}
-
-// True when any binding of the input is down (a pair binding needs both keys);
-// false when the input modes block it.
-// FUNCTION: 0x00892340
-bool Input::IsDown(int *key)
-{
-    if (!InputModes::Get()->AllowsInput((unsigned int *)key))
-        return false;
-    BindingList *list = &map[*key];
-    BindingList::Cursor it;
-    bool result = false;
-    list->GetFirst(&it);
-    while (it.second)
-    {
-        InputBinding *b = &bindings[CurrentBindingIndex(list, &it)];
-        if (b->hasSecondKey)
-        {
-            StateAnswer a, c;
-            int k1, k2;
-            ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey(&k1), &a);
-            ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->SecondKey(&k2), &c);
-            result = result || (a.AsBool() && c.AsBool());
-        }
-        else
-        {
-            StateAnswer a;
-            int k1, k2;
-            if (*b->FirstKey(&k1))
-            {
-                ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey(&k2), &a);
-                result = result || a.AsBool();
-            }
-        }
-        list->GetNext_0xC(&it);
-    }
-    return result;
-}
-
-// FUNCTION: 0x008924F0
-int Input::IntValue(int *param_1)
-{
-    int *key = param_1;
-    if (!((InputModes *)InputModes::Get())->AllowsInput((unsigned int *)key))
-        return 0;
-    BindingList *lst = &map[*key];
-    unsigned int idx = static_cast<volatile unsigned int &>(lst->front());
-    InputBinding *b;
-    b = (InputBinding *)&bindings[idx];
-    int *p = b->FirstKey((int *)&param_1);
-    if (*p == 0)
-        return 0;
-    StateAnswer ans;
-    ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey((int *)&param_1), &ans);
-    return ans.AsInt();
-}
-
-// FUNCTION: 0x008925B0
-float Input::FloatValue(int *param_1)
-{
-    int *key = param_1;
-    if (!((InputModes *)InputModes::Get())->AllowsInput((unsigned int *)key))
-        return 0.0f;
-    BindingList *lst = &map[*key];
-    unsigned int idx = static_cast<volatile unsigned int &>(lst->front());
-    InputBinding *b;
-    b = (InputBinding *)&bindings[idx];
-    int *p = b->FirstKey((int *)&param_1);
-    if (*p == 0)
-        return 0.0f;
-    StateAnswer ans;
-    ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned int *)b->FirstKey((int *)&param_1), &ans);
-    return ans.AsFloat();
-}
-
-// FUNCTION: 0x00892670
-int *Input::AxisPair(int *out, int *key)
-{
-    int *k = key;
-    if (((InputModes *)InputModes::Get())->AllowsInput((unsigned int *)k))
-    {
-        BindingList *lst = &map[*k];
-        unsigned int idx = static_cast<volatile unsigned int &>(lst->front());
-        InputBinding *b;
-        b = (InputBinding *)&bindings[idx];
-        if (*b->FirstKey((int *)&key) != 0)
-        {
-            if (*b->SecondKey((int *)&key) != 0)
-            {
-                StateAnswer a;
-                StateAnswer c;
-                ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->FirstKey((int *)&key), &a);
-                ((DeviceStates *)DeviceStates::Get())->GetInputState((unsigned *)b->SecondKey((int *)&key), &c);
-                int hi = c.AsInt();
-                out[0] = a.AsInt();
-                out[1] = hi;
-                return out;
-            }
-        }
-    }
-    out[1] = 0;
-    out[0] = 0;
-    return out;
-}
-
-// FUNCTION: 0x00892820
-void Eclipse::GroupedInputMappings::AddMapperEntry(const unsigned int &key, const unsigned int &state,
-                                                   const ECBase::ECString &text, const bool &flag)
-{
-    InputMapper::Get()->AddEntry(const_cast<unsigned int *>(&key), const_cast<unsigned int *>(&state),
-                                 const_cast<ECBase::ECString *>(&text), const_cast<bool *>(&flag));
-}
-
-// FUNCTION: 0x00892850
-void Eclipse::GroupedInputMappings::BindWithModifierVariants(const InputWord &keyRef, const int &inputRef,
-                                                             bool withModifiers)
-{
-    InputWord *key = const_cast<InputWord *>(&keyRef);
-    int *input = const_cast<int *>(&inputRef);
-    // Keep the compiler-assigned slots for the modifier temporaries.
-    struct
-    {
-        unsigned int local_100;
-        InputWord local_fc;
-        unsigned int local_f8[4];
-        InputWord local_e8;
-        InputWord local_e4;
-        unsigned int local_e0[4];
-        InputWord local_d0;
-        InputWord local_cc;
-        unsigned int local_c8[4];
-        InputWord local_b8;
-        InputWord local_b4;
-        unsigned int local_b0[4];
-        InputWord local_a0;
-        InputWord local_9c;
-        unsigned int local_98[4];
-        InputWord local_88;
-        InputWord local_84;
-        unsigned int local_80[3];
-        InputWord local_74;
-        InputWord local_70;
-        unsigned int local_6c[4];
-        InputWord local_5c;
-        unsigned int local_58;
-        unsigned int local_54[3];
-        InputWord local_48;
-        InputWord local_44;
-        InputWord local_40;
-        InputWord local_3c;
-        InputWord local_38;
-        InputWord local_34;
-        InputWord local_30;
-        InputWord local_2c;
-        InputWord local_28;
-        InputWord local_24;
-        InputWord local_20;
-        InputWord local_1c;
-        InputWord local_18;
-        InputWord local_14;
-        InputWord local_10;
-        InputWord local_c;
-        InputWord local_8;
-        InputWord local_4;
-    } locals;
-    unsigned int deviceBits;
-    unsigned int *word;
-
-    if (withModifiers != '\0')
-    {
-        deviceBits = key->value & 0xf0000000;
-        if ((int)deviceBits <= 0x30000000)
-        {
-            if (deviceBits == 0x30000000)
-                goto LAB_common;
-            if (deviceBits != 0x10000000)
-            {
-                if (deviceBits != 0x20000000)
-                    return;
-                locals.local_80[0] = 0;
-                locals.local_f8[0] = key->GetCode();
-                word = locals.local_40.MakeMouse(locals.local_f8, locals.local_80);
-                locals.local_44.CopyDword(word);
-                Input::Get()->AppendBinding(&locals.local_44, input);
-                locals.local_f8[2] = 0x100000;
-                locals.local_80[2] = key->GetCode();
-                word = locals.local_38.MakeMouse(locals.local_80 + 2, locals.local_f8 + 2);
-                locals.local_e8.CopyDword(word);
-                Input::Get()->AppendBinding(&locals.local_e8, input);
-                locals.local_54[1] = 0x400000;
-                locals.local_e0[0] = key->GetCode();
-                word = locals.local_10.MakeMouse(locals.local_e0, locals.local_54 + 1);
-                locals.local_70.CopyDword(word);
-                Input::Get()->AppendBinding(&locals.local_70, input);
-                locals.local_e0[2] = 0x200000;
-                locals.local_58 = key->GetCode();
-                word = locals.local_30.MakeMouse(&locals.local_58, locals.local_e0 + 2);
-                locals.local_d0.CopyDword(word);
-                Input::Get()->AppendBinding(&locals.local_d0, input);
-                locals.local_6c[1] = 0x500000;
-                locals.local_c8[0] = key->GetCode();
-                word = locals.local_18.MakeMouse(locals.local_c8, locals.local_6c + 1);
-                locals.local_48.CopyDword(word);
-                Input::Get()->AppendBinding(&locals.local_48, input);
-                locals.local_c8[2] = 0x600000;
-                locals.local_6c[3] = key->GetCode();
-                word = locals.local_28.MakeMouse(locals.local_6c + 3, locals.local_c8 + 2);
-                locals.local_b8.CopyDword(word);
-                Input::Get()->AppendBinding(&locals.local_b8, input);
-                locals.local_80[1] = 0x300000;
-                locals.local_b0[0] = key->GetCode();
-                word = locals.local_8.MakeMouse(locals.local_b0, locals.local_80 + 1);
-                locals.local_74.CopyDword(word);
-                Input::Get()->AppendBinding(&locals.local_74, input);
-                locals.local_b0[2] = 0x700000;
-                locals.local_6c[0] = key->GetCode();
-                word = locals.local_20.MakeMouse(locals.local_6c, locals.local_b0 + 2);
-                locals.local_a0.CopyDword(word);
-                Input::Get()->AppendBinding(&locals.local_a0, input);
-                return;
-            }
-            locals.local_6c[2] = 0;
-            locals.local_98[0] = key->GetCode();
-            word = locals.local_3c.MakeKeyboard(locals.local_98, locals.local_6c + 2);
-            locals.local_5c.CopyDword(word);
-            Input::Get()->AppendBinding(&locals.local_5c, input);
-            locals.local_98[2] = 0x100000;
-            locals.local_54[0] = key->GetCode();
-            word = locals.local_34.MakeKeyboard(locals.local_54, locals.local_98 + 2);
-            locals.local_88.CopyDword(word);
-            Input::Get()->AppendBinding(&locals.local_88, input);
-            locals.local_54[2] = 0x400000;
-            locals.local_100 = key->GetCode();
-            word = locals.local_2c.MakeKeyboard(&locals.local_100, locals.local_54 + 2);
-            locals.local_fc.CopyDword(word);
-            Input::Get()->AppendBinding(&locals.local_fc, input);
-            locals.local_f8[1] = 0x200000;
-            locals.local_f8[3] = key->GetCode();
-            word = locals.local_24.MakeKeyboard(locals.local_f8 + 3, locals.local_f8 + 1);
-            locals.local_e4.CopyDword(word);
-            Input::Get()->AppendBinding(&locals.local_e4, input);
-            locals.local_e0[1] = 0x500000;
-            locals.local_e0[3] = key->GetCode();
-            word = locals.local_1c.MakeKeyboard(locals.local_e0 + 3, locals.local_e0 + 1);
-            locals.local_cc.CopyDword(word);
-            Input::Get()->AppendBinding(&locals.local_cc, input);
-            locals.local_c8[1] = 0x600000;
-            locals.local_c8[3] = key->GetCode();
-            word = locals.local_14.MakeKeyboard(locals.local_c8 + 3, locals.local_c8 + 1);
-            locals.local_b4.CopyDword(word);
-            Input::Get()->AppendBinding(&locals.local_b4, input);
-            locals.local_b0[1] = 0x300000;
-            locals.local_b0[3] = key->GetCode();
-            word = locals.local_c.MakeKeyboard(locals.local_b0 + 3, locals.local_b0 + 1);
-            locals.local_9c.CopyDword(word);
-            Input::Get()->AppendBinding(&locals.local_9c, input);
-            locals.local_98[1] = 0x700000;
-            locals.local_98[3] = key->GetCode();
-            word = locals.local_4.MakeKeyboard(locals.local_98 + 3, locals.local_98 + 1);
-            locals.local_84.CopyDword(word);
-            Input::Get()->AppendBinding(&locals.local_84, input);
-            return;
-        }
-        if (deviceBits != 0x40000000)
-            return;
-    LAB_common:
-        Input::Get()->AppendBinding(key, input);
-        return;
-    }
-    Input::Get()->AppendBinding(key, input);
-}
-
-// FUNCTION: 0x00892DC0
-void Eclipse::GroupedInputMappings::BindPairWithModifierVariants(const InputWord &firstKeyRef,
-                                                                 const InputWord &secondKeyRef, const int &inputRef,
-                                                                 bool withModifiers)
-{
-    InputWord *firstKey = const_cast<InputWord *>(&firstKeyRef);
-    InputWord *secondKey = const_cast<InputWord *>(&secondKeyRef);
-    int *input = const_cast<int *>(&inputRef);
-    // Keep the compiler-assigned slots for the modifier temporaries.
-    struct
-    {
-        unsigned int local_200;
-        InputWord local_1fc;
-        unsigned int local_1f8;
-        InputWord local_1f4;
-        unsigned int local_1f0[2];
-        InputWord local_1e8;
-        unsigned int local_1e4;
-        unsigned int local_1e0[3];
-        unsigned int local_1d4;
-        InputWord local_1d0;
-        InputWord local_1cc;
-        unsigned int local_1c8;
-        InputWord local_1c4;
-        unsigned int local_1c0[2];
-        InputWord local_1b8;
-        unsigned int local_1b4;
-        unsigned int local_1b0[3];
-        unsigned int local_1a4;
-        InputWord local_1a0;
-        InputWord local_19c;
-        unsigned int local_198;
-        InputWord local_194;
-        unsigned int local_190[2];
-        InputWord local_188;
-        unsigned int local_184;
-        unsigned int local_180[3];
-        unsigned int local_174;
-        InputWord local_170;
-        InputWord local_16c;
-        unsigned int local_168;
-        InputWord local_164;
-        unsigned int local_160[2];
-        InputWord local_158;
-        unsigned int local_154;
-        unsigned int local_150[3];
-        unsigned int local_144;
-        InputWord local_140;
-        InputWord local_13c;
-        unsigned int local_138;
-        InputWord local_134;
-        unsigned int local_130[2];
-        InputWord local_128;
-        unsigned int local_124;
-        unsigned int local_120[3];
-        unsigned int local_114;
-        InputWord local_110;
-        InputWord local_10c;
-        unsigned int local_108;
-        InputWord local_104;
-        unsigned int local_100;
-        InputWord local_fc;
-        InputWord local_f8;
-        unsigned int local_f4[4];
-        InputWord local_e4;
-        InputWord local_e0;
-        unsigned int local_dc[4];
-        InputWord local_cc;
-        InputWord local_c8;
-        unsigned int local_c4[3];
-        InputWord local_b8;
-        InputWord local_b4;
-        unsigned int local_b0[5];
-        InputWord local_9c;
-        InputWord local_98;
-        unsigned int local_94[5];
-        InputWord local_80;
-        InputWord local_7c;
-        InputWord local_78;
-        InputWord local_74;
-        InputWord local_70;
-        InputWord local_6c;
-        InputWord local_68;
-        InputWord local_64;
-        InputWord local_60;
-        InputWord local_5c;
-        InputWord local_58;
-        InputWord local_54;
-        InputWord local_50;
-        InputWord local_4c;
-        InputWord local_48;
-        InputWord local_44;
-        InputWord local_40;
-        InputWord local_3c;
-        InputWord local_38;
-        InputWord local_34;
-        InputWord local_30;
-        InputWord local_2c;
-        InputWord local_28;
-        InputWord local_24;
-        InputWord local_20;
-        InputWord local_1c;
-        InputWord local_18;
-        InputWord local_14;
-        InputWord local_10;
-        InputWord local_c;
-        InputWord local_8;
-        InputWord local_4;
-    } locals;
-    unsigned int deviceBits;
-    unsigned int *word;
-    if (withModifiers != 0)
-    {
-        deviceBits = firstKey->value & 0xf0000000;
-        if ((int)deviceBits <= 0x30000000)
-        {
-            if (deviceBits == 0x30000000)
-                goto common;
-            if (deviceBits != 0x10000000)
-            {
-                if (deviceBits != 0x20000000)
-                    return;
-                locals.local_100 = 0;
-                locals.local_1f8 = secondKey->GetCode();
-                word = locals.local_80.MakeMouse(&locals.local_1f8, &locals.local_100);
-                locals.local_f8.CopyDword(word);
-                locals.local_94[4] = 0;
-                locals.local_1f0[0] = firstKey->GetCode();
-                word = locals.local_78.MakeMouse(locals.local_1f0, locals.local_94 + 4);
-                locals.local_1e8.CopyDword(word);
-                Input::Get()->AppendBindingPair(&locals.local_1e8, &locals.local_f8, input);
-
-                locals.local_b0[4] = 0x100000;
-                locals.local_1e0[0] = secondKey->GetCode();
-                word = locals.local_20.MakeMouse(locals.local_1e0, locals.local_b0 + 4);
-                locals.local_b8.CopyDword(word);
-                locals.local_f4[1] = 0x100000;
-                locals.local_1e0[2] = firstKey->GetCode();
-                word = locals.local_70.MakeMouse(locals.local_1e0 + 2, locals.local_f4 + 1);
-                locals.local_1d0.CopyDword(word);
-                Input::Get()->AppendBindingPair(&locals.local_1d0, &locals.local_b8, input);
-
-                locals.local_f4[3] = 0x400000;
-                locals.local_1c8 = secondKey->GetCode();
-                word = locals.local_38.MakeMouse(&locals.local_1c8, locals.local_f4 + 3);
-                locals.local_e0.CopyDword(word);
-                locals.local_94[1] = 0x400000;
-                locals.local_1c0[0] = firstKey->GetCode();
-                word = locals.local_68.MakeMouse(locals.local_1c0, locals.local_94 + 1);
-                locals.local_1b8.CopyDword(word);
-                Input::Get()->AppendBindingPair(&locals.local_1b8, &locals.local_e0, input);
-
-                locals.local_b0[0] = 0x200000;
-                locals.local_1b0[0] = secondKey->GetCode();
-                word = locals.local_10.MakeMouse(locals.local_1b0, locals.local_b0);
-                locals.local_98.CopyDword(word);
-                locals.local_dc[1] = 0x200000;
-                locals.local_1b0[2] = firstKey->GetCode();
-                word = locals.local_60.MakeMouse(locals.local_1b0 + 2, locals.local_dc + 1);
-                locals.local_1a0.CopyDword(word);
-                Input::Get()->AppendBindingPair(&locals.local_1a0, &locals.local_98, input);
-
-                locals.local_dc[3] = 0x500000;
-                locals.local_198 = secondKey->GetCode();
-                word = locals.local_30.MakeMouse(&locals.local_198, locals.local_dc + 3);
-                locals.local_c8.CopyDword(word);
-                locals.local_b0[2] = 0x500000;
-                locals.local_190[0] = firstKey->GetCode();
-                word = locals.local_58.MakeMouse(locals.local_190, locals.local_b0 + 2);
-                locals.local_188.CopyDword(word);
-                Input::Get()->AppendBindingPair(&locals.local_188, &locals.local_c8, input);
-
-                locals.local_94[3] = 0x600000;
-                locals.local_180[0] = secondKey->GetCode();
-                word = locals.local_18.MakeMouse(locals.local_180, locals.local_94 + 3);
-                locals.local_fc.CopyDword(word);
-                locals.local_c4[1] = 0x600000;
-                locals.local_180[2] = firstKey->GetCode();
-                word = locals.local_50.MakeMouse(locals.local_180 + 2, locals.local_c4 + 1);
-                locals.local_170.CopyDword(word);
-                Input::Get()->AppendBindingPair(&locals.local_170, &locals.local_fc, input);
-
-                locals.local_f4[0] = 0x300000;
-                locals.local_168 = secondKey->GetCode();
-                word = locals.local_28.MakeMouse(&locals.local_168, locals.local_f4);
-                locals.local_e4.CopyDword(word);
-                locals.local_f4[2] = 0x300000;
-                locals.local_160[0] = firstKey->GetCode();
-                word = locals.local_48.MakeMouse(locals.local_160, locals.local_f4 + 2);
-                locals.local_158.CopyDword(word);
-                Input::Get()->AppendBindingPair(&locals.local_158, &locals.local_e4, input);
-
-                locals.local_dc[0] = 0x700000;
-                locals.local_150[0] = secondKey->GetCode();
-                word = locals.local_8.MakeMouse(locals.local_150, locals.local_dc);
-                locals.local_cc.CopyDword(word);
-                locals.local_dc[2] = 0x700000;
-                locals.local_150[2] = firstKey->GetCode();
-                word = locals.local_40.MakeMouse(locals.local_150 + 2, locals.local_dc + 2);
-                locals.local_140.CopyDword(word);
-
-                Input::Get()->AppendBindingPair(&locals.local_140, &locals.local_cc, input);
-                return;
-            }
-            locals.local_c4[0] = 0;
-            locals.local_138 = secondKey->GetCode();
-            word = locals.local_7c.MakeKeyboard(&locals.local_138, locals.local_c4);
-            locals.local_b4.CopyDword(word);
-            locals.local_c4[2] = 0;
-            locals.local_130[0] = firstKey->GetCode();
-            word = locals.local_74.MakeKeyboard(locals.local_130, locals.local_c4 + 2);
-            locals.local_128.CopyDword(word);
-            Input::Get()->AppendBindingPair(&locals.local_128, &locals.local_b4, input);
-
-            locals.local_b0[1] = 0x100000;
-            locals.local_120[0] = secondKey->GetCode();
-            word = locals.local_6c.MakeKeyboard(locals.local_120, locals.local_b0 + 1);
-            locals.local_9c.CopyDword(word);
-            locals.local_b0[3] = 0x100000;
-            locals.local_120[2] = firstKey->GetCode();
-            word = locals.local_64.MakeKeyboard(locals.local_120 + 2, locals.local_b0 + 3);
-            locals.local_110.CopyDword(word);
-            Input::Get()->AppendBindingPair(&locals.local_110, &locals.local_9c, input);
-
-            locals.local_94[0] = 0x400000;
-            locals.local_108 = secondKey->GetCode();
-            word = locals.local_5c.MakeKeyboard(&locals.local_108, locals.local_94);
-            locals.local_1fc.CopyDword(word);
-            locals.local_94[2] = 0x400000;
-            locals.local_200 = firstKey->GetCode();
-            word = locals.local_54.MakeKeyboard(&locals.local_200, locals.local_94 + 2);
-            locals.local_1f4.CopyDword(word);
-            Input::Get()->AppendBindingPair(&locals.local_1f4, &locals.local_1fc, input);
-
-            locals.local_1f0[1] = 0x200000;
-            locals.local_1e4 = secondKey->GetCode();
-            word = locals.local_4c.MakeKeyboard(&locals.local_1e4, locals.local_1f0 + 1);
-            locals.local_1cc.CopyDword(word);
-            locals.local_1e0[1] = 0x200000;
-            locals.local_1d4 = firstKey->GetCode();
-            word = locals.local_44.MakeKeyboard(&locals.local_1d4, locals.local_1e0 + 1);
-            locals.local_1c4.CopyDword(word);
-            Input::Get()->AppendBindingPair(&locals.local_1c4, &locals.local_1cc, input);
-
-            locals.local_1c0[1] = 0x500000;
-            locals.local_1b4 = secondKey->GetCode();
-            word = locals.local_3c.MakeKeyboard(&locals.local_1b4, locals.local_1c0 + 1);
-            locals.local_19c.CopyDword(word);
-            locals.local_1b0[1] = 0x500000;
-            locals.local_1a4 = firstKey->GetCode();
-            word = locals.local_34.MakeKeyboard(&locals.local_1a4, locals.local_1b0 + 1);
-            locals.local_194.CopyDword(word);
-            Input::Get()->AppendBindingPair(&locals.local_194, &locals.local_19c, input);
-
-            locals.local_190[1] = 0x600000;
-            locals.local_184 = secondKey->GetCode();
-            word = locals.local_2c.MakeKeyboard(&locals.local_184, locals.local_190 + 1);
-            locals.local_16c.CopyDword(word);
-            locals.local_180[1] = 0x600000;
-            locals.local_174 = firstKey->GetCode();
-            word = locals.local_24.MakeKeyboard(&locals.local_174, locals.local_180 + 1);
-            locals.local_164.CopyDword(word);
-            Input::Get()->AppendBindingPair(&locals.local_164, &locals.local_16c, input);
-
-            locals.local_160[1] = 0x300000;
-            locals.local_154 = secondKey->GetCode();
-            word = locals.local_1c.MakeKeyboard(&locals.local_154, locals.local_160 + 1);
-            locals.local_13c.CopyDword(word);
-            locals.local_150[1] = 0x300000;
-            locals.local_144 = firstKey->GetCode();
-            word = locals.local_14.MakeKeyboard(&locals.local_144, locals.local_150 + 1);
-            locals.local_134.CopyDword(word);
-            Input::Get()->AppendBindingPair(&locals.local_134, &locals.local_13c, input);
-
-            locals.local_130[1] = 0x700000;
-            locals.local_124 = secondKey->GetCode();
-            word = locals.local_c.MakeKeyboard(&locals.local_124, locals.local_130 + 1);
-            locals.local_10c.CopyDword(word);
-            locals.local_120[1] = 0x700000;
-            locals.local_114 = firstKey->GetCode();
-            word = locals.local_4.MakeKeyboard(&locals.local_114, locals.local_120 + 1);
-            locals.local_104.CopyDword(word);
-
-            Input::Get()->AppendBindingPair(&locals.local_104, &locals.local_10c, input);
-            return;
-        }
-        if (deviceBits != 0x40000000)
-            return;
-    common:
-        Input::Get()->AppendBindingPair(firstKey, secondKey, input);
-        return;
-    }
-    Input::Get()->AppendBindingPair(firstKey, secondKey, input);
-}
-
-// FUNCTION: 0x008937D0
-void Eclipse::GroupedInputMappings::AddBinding(const InputWord &key, const int &input)
-{
-    Input::Get()->AppendBinding(&key, &input);
-}
-
-// FUNCTION: 0x008937F0
-void Eclipse::GroupedInputMappings::AddBindingPair(const InputWord &key1, const InputWord &key2, const int &input)
-{
-    Input::Get()->AppendBindingPair(&key1, &key2, &input);
-}
 
 // Folded ICF bodies for unsigned int list/queue operations (0x004DF670, 0x0071C190, 0x007D7B80).
 template <> inline __declspec(noinline) unsigned int *ECBase::ECList<unsigned int>::GetFirst(Cursor *cursor)
@@ -1246,4 +1120,10 @@ template <> inline __declspec(noinline) unsigned int *ECBase::ECList<unsigned in
         }
     }
     return &defaultValue;
+}
+
+// FUNCTION: 0x006EACE0
+void Gff4::Block::WriteUInt16(unsigned int offset, unsigned short *value)
+{
+    *(unsigned short *)((unsigned char *)this->data + offset) = *value;
 }

@@ -1,10 +1,5 @@
 #include "DebugOptions.h"
 
-// FUNCTION: 0x005E5AA0
-DebugOptions::SliderRangeMap::~SliderRangeMap()
-{
-}
-
 // FUNCTION: 0x006F8960
 bool DebugOptions::SliderRangeMap::Insert(const ECBase::ECString &name, const Range &range)
 {
@@ -16,10 +11,4 @@ bool DebugOptions::SliderRangeMap::Insert(const ECBase::ECString &name, const Ra
 DebugOptions::SliderRangeMap::SliderRangeMap(Range defaultRange)
 {
     range = defaultRange;
-}
-
-// FUNCTION: 0x005E5B30
-DebugOptions::SliderRangeMap::SliderRangeMap(const SliderRangeMap &other)
-    : ranges(other.ranges), name(other.name), range(other.range)
-{
 }

@@ -1,11 +1,19 @@
-#include "LockerManager.h"
+// The original translation unit of the object 0x004914C0..0x00497360 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "LockerUploadRequest.h"
+#include "LockerDownloadRequest.h"
 #include "Fesl/TxnPacket.h"
+#include "LockerManager.h"
+#include "ECBase/ECString.h"
+#include "ServiceHubImpl.h"
+#include "Fesl/FeslUnknown_00421E00.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
 #include "DirectoryEntry.h"
 #include "LockerEntry.h"
 #include "ECFileAccess/Aliases.h"
 #include "ECMemory/ECMemory.h"
-#include "EclipseGame.h"
-#include "OnlineFeatures.h"
 #include "DirtySDK/LockerApi.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "PopupData.h"
@@ -14,6 +22,7 @@
 #include "ECFileAccess/FileAccess.h"
 
 void OnlineDebugOutput(int, const char *);
+
 #include <string.h>
 #include "IGUISystem.h"
 #include "ECFileAccess/JPGFileAccess.h"
@@ -24,9 +33,13 @@ void OnlineDebugOutput(int, const char *);
 namespace DirtySDK
 {
 struct LockerApiRef;
+
 void FUN_00A1DD60(LockerApiRef *p, int id);
+
 void FUN_00A1D850(LockerApiRef *ref);
+
 int FUN_00A1DF70(LockerApiRef *ref);
+
 } // namespace DirtySDK
 
 extern LockerManager *g_lockerManager;
@@ -34,9 +47,13 @@ extern LockerManager *g_lockerManager;
 extern const unsigned int DAT_00AF0448;
 
 extern const unsigned int DAT_00AF0440;
+
 extern const unsigned int DAT_00AF0444;
+
 extern const unsigned int DAT_00AF0450;
+
 extern const int DAT_00AF0454;
+
 extern const unsigned int DAT_00AF0458;
 
 static __forceinline LockerUploadRequest &AtIndex(ECBase::ECDynArray<LockerUploadRequest> &arr, unsigned int n)
@@ -78,6 +95,108 @@ struct LockerDirectory
     int maxBytes;
     LockerDirectoryEntry files[1];
 };
+
+#include <stddef.h>
+
+namespace
+{
+typedef LockerUploadRequest StdLayoutClass0;
+
+typedef char StdOffset0_buffer[offsetof(StdLayoutClass0, buffer) == 0x0 ? 1 : -1];
+
+typedef char StdOffset0_bufferSize[offsetof(StdLayoutClass0, bufferSize) == 0x4 ? 1 : -1];
+
+typedef char StdOffset0_fileName[offsetof(StdLayoutClass0, fileName) == 0x8 ? 1 : -1];
+
+typedef char StdOffset0_directory[offsetof(StdLayoutClass0, directory) == 0x24 ? 1 : -1];
+
+typedef char StdOffset0_description[offsetof(StdLayoutClass0, description) == 0x40 ? 1 : -1];
+
+typedef char StdOffset0_resourceType[offsetof(StdLayoutClass0, resourceType) == 0x5C ? 1 : -1];
+
+typedef char StdOffset0_category[offsetof(StdLayoutClass0, category) == 0x60 ? 1 : -1];
+
+typedef char StdOffset0_overwrite[offsetof(StdLayoutClass0, overwrite) == 0x64 ? 1 : -1];
+
+typedef char StdOffset0_isPublic[offsetof(StdLayoutClass0, isPublic) == 0x65 ? 1 : -1];
+
+typedef char StdOffset0_silent[offsetof(StdLayoutClass0, silent) == 0x66 ? 1 : -1];
+
+} // namespace
+
+#include <windows.h>
+#include "ECBase/ECDynArray.h"
+#include "CClientOptions.h"
+
+extern const unsigned char DAT_00AF0460;
+
+#include "Offer.h"
+#include "ATL/CW2AEX.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/DomainPartition.h"
+#include <stdlib.h>
+#include <string>
+
+// The wide input and the call to CW2AEX::Init identify the conversion direction.
+// FUNCTION: 0x00479760 ATL::CW2AEX<128>::CW2AEX
+template __declspec(noinline) ATL::CW2AEX<128>::CW2AEX(const wchar_t *);
+
+class IC
+{
+  public:
+    virtual void vf00();
+    virtual void vf04(Fesl::TxnPacket *a, Fesl::TxnPacket *b, int c);
+};
+
+class IB
+{
+  public:
+    virtual IC *vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C(Fesl::TxnPacket *d);
+};
+
+ServiceHubImpl *FUN_0041E250();
+
+// FUNCTION: 0x004914C0
+bool LockerManager::AcquireLockerUrl()
+{
+    if (FUN_0041E250() != 0)
+    {
+        if (FUN_0041E250()->GetService0() != 0)
+        {
+            if (static_cast<IB *>(FUN_0041E250()->GetService0())->vf00() != 0)
+            {
+                static_cast<IB *>(FUN_0041E250()->GetService0())->vf2C(download2924);
+                IC *u = static_cast<IB *>(FUN_0041E250()->GetService0())->vf00();
+                u->vf04(download2924, download2928, 10000);
+                if (download2928->HasError() == 1 || download2928->GetStatus() != 0)
+                {
+                    ECBase::ECString w130;
+                    w130 = EclipseGame::Get()->GetOnlineFeatures()->GetFeslErrorText(download2928->GetStatus(), 0, 0);
+                    OnlineDebugOutput(0, "GetStats() Failed to obtain Locker URL!\n");
+                }
+                else
+                {
+                    Fesl::TagBufferReader buf;
+                    buf.ReadUrl(download2928);
+                    wname4 = buf.GetValue();
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
 
 // FUNCTION: 0x004916B0
 void LockerManager::DeleteFileById(int id)
@@ -160,6 +279,23 @@ void LockerManager::UpdateDirectoryStats(void *event)
     }
 }
 
+// From src/Online/0x00491900_LockerUploadRequest_operator.cpp
+// FUNCTION: 0x00491900
+LockerUploadRequest &LockerUploadRequest::operator=(const LockerUploadRequest &other)
+{
+    buffer = other.buffer;
+    bufferSize = other.bufferSize;
+    fileName = other.fileName;
+    directory = other.directory;
+    description = other.description;
+    resourceType = other.resourceType;
+    category = other.category;
+    overwrite = other.overwrite;
+    isPublic = other.isPublic;
+    silent = other.silent;
+    return *this;
+}
+
 // FUNCTION: 0x00491960
 int LockerManager::ReadChunk(void *transfer, int count)
 {
@@ -235,6 +371,7 @@ void LockerManager::ShowTransferProgress(void *transfer, int unused, unsigned ch
 }
 
 #pragma strict_gs_check(push, on)
+
 // FUNCTION: 0x004923A0
 DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString *name)
 {
@@ -394,6 +531,31 @@ void LockerManager::FinishDownload(void *locker, int result)
     lm->transferBytesTotal = 0;
     lm->transferResult = 0;
     currentOperation = 0;
+}
+
+// FUNCTION: 0x00493F20 std::vector<LockerUploadRequest>::push_back
+
+// From src/Online/0x004940A0_LockerManager_LockerManager.cpp
+LockerManager *g_lockerManager;
+
+// FUNCTION: 0x004940A0
+LockerManager::LockerManager()
+    : uploadQueue(0), downloadQueue(0), unk2934(-1), unk2938(-1), maxLockerFiles(-1), lockerFileCount(-1), unk2944(-1),
+      unk2948(0x15e), unk294c(-1), unk2950(10), unk2954(-1), unk2958(10), unk295c(-1), unk2960(100),
+      uploadQueueMutex(true, 0), deleteQueueMutex(true, 0), deleteQueue(0)
+{
+    download2924 = new Fesl::TxnPacket();
+    download2928 = new Fesl::TxnPacket();
+    lockerApi = 0;
+    transferFile = 0;
+    uploadBuffer = 0;
+    maxBufferedUploads = 2;
+    g_lockerManager = this;
+    transferDelay = 0;
+    transferDelayCounter = 0;
+    currentOperation = 0;
+    directoryReceived = false;
+    cleanupQueued = false;
 }
 
 static __forceinline LockerUploadRequest &FirstUpload(ECBase::ECDynArray<LockerUploadRequest> &requests)
@@ -813,6 +975,38 @@ int LockerManager::QueueCleanup(DirtySDK::LockerApiRef **locker)
     return result;
 }
 
+// FUNCTION: 0x00495990
+ECFileAccess::JPGFileAccess::~JPGFileAccess()
+{
+    imageText.map.clear();
+}
+
+ECFileAccess::JPGFileAccess::ExifTemplate ECFileAccess::JPGFileAccess::s_exifTemplate = {
+    {0xFF, 0xD8},
+    {0xFF, 0xE1},
+    {0, 0},
+    {'E', 'x', 'i', 'f', 0, 0},
+    {'I', 'I'},
+    0x2A,
+    8,
+    2,
+    0x131,
+    2,
+    0,
+    0x26,
+    0x8769,
+    4,
+    1,
+    0,
+    0,
+    1,
+    0x927C,
+    7,
+    0,
+    0,
+    0,
+    {'U', 'N', 'I', 'C', 'O', 'D', 'E', 0}};
+
 // FUNCTION: 0x00495A50
 void LockerManager::Disconnect()
 {
@@ -1185,29 +1379,6 @@ void __cdecl LockerManager::StaticLockerCallback(DirtySDK::LockerApiRef *handle,
     g_lockerManager->LockerCallback(handle, event, fileName, locker);
 }
 
-// From src/Online/0x004940A0_LockerManager_LockerManager.cpp
-LockerManager *g_lockerManager;
-
-// FUNCTION: 0x004940A0
-LockerManager::LockerManager()
-    : uploadQueue(0), downloadQueue(0), unk2934(-1), unk2938(-1), maxLockerFiles(-1), lockerFileCount(-1), unk2944(-1),
-      unk2948(0x15e), unk294c(-1), unk2950(10), unk2954(-1), unk2958(10), unk295c(-1), unk2960(100),
-      uploadQueueMutex(true, 0), deleteQueueMutex(true, 0), deleteQueue(0)
-{
-    download2924 = new Fesl::TxnPacket();
-    download2928 = new Fesl::TxnPacket();
-    lockerApi = 0;
-    transferFile = 0;
-    uploadBuffer = 0;
-    maxBufferedUploads = 2;
-    g_lockerManager = this;
-    transferDelay = 0;
-    transferDelayCounter = 0;
-    currentOperation = 0;
-    directoryReceived = false;
-    cleanupQueued = false;
-}
-
 // From src/Online/0x00496FB0_LockerManager_LockerManager.cpp
 // FUNCTION: 0x00496FB0
 LockerManager::~LockerManager()
@@ -1229,4 +1400,100 @@ LockerManager::~LockerManager()
     }
 }
 
-// FUNCTION: 0x00493F20 std::vector<LockerUploadRequest>::push_back
+// Character storage preserves the original /GS local ordering.
+class PopupStorage
+{
+  public:
+    char storage[sizeof(PopupData)];
+    __forceinline PopupStorage()
+    {
+        ((PopupData *)storage)->PopupData::PopupData();
+    }
+    __forceinline ~PopupStorage()
+    {
+        ((PopupData *)storage)->~PopupData();
+    }
+};
+
+class VObj
+{
+  public:
+    virtual void *vf00();
+    virtual void *vf04();
+    virtual void *vf08();
+    virtual void *vf0C();
+    virtual void *vf10();
+    virtual void *vf14();
+    virtual void *vf18();
+    virtual void *vf1C();
+    virtual void *vf20();
+    virtual void *vf24();
+    virtual void *vf28();
+};
+
+#define AS(p) ((VObj *)(p))
+
+Fesl::ConnectionManagerImpl *FUN_0041E260();
+
+namespace DirtySDK
+{
+struct LockerFile;
+
+LockerApiRef *FUN_00A1D750(const char *name, void(__cdecl *callback)(LockerApiRef *, int, LockerFile *, void *),
+                           void *userdata);
+
+void FUN_00A1D890(LockerApiRef *record, const char *first, const char *second);
+
+void FUN_00A1D8D0(LockerApiRef *p, const char *persona, const char *game);
+
+} // namespace DirtySDK
+
+// FUNCTION: 0x004970A0
+bool LockerManager::Connect()
+{
+    char buf[100];
+    if (lockerApi != 0)
+    {
+        return false;
+    }
+    if (!(wname4.size() != 0 && wname4.size() <= 0x100 && FUN_0041E250() != 0 && FUN_0041E250()->GetManager5() != 0 &&
+          AS(FUN_0041E250()->GetManager5())->vf28() != 0 && FUN_0041E250()->vf54() != 0))
+    {
+        GUI::DragonAgeGUISystem *gs = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
+        if (gs != 0)
+        {
+            ECBase::ECString msg(*(ECBase::ECString *)LocString(0x5fe95).GetText());
+            PopupStorage popupStorage;
+            PopupData &pd = *(PopupData *)popupStorage.storage;
+            pd.first.AssignText(msg);
+            *(unsigned char *)&pd.showInputBox = false;
+            pd.locs28[0].SetStringId(0x4f76b);
+            ((ECBase::ECString &)pd.slots[0]).Assign(L"GUI.DialogBoxClosed");
+            gs->ShowPopup(&pd);
+        }
+        return false;
+    }
+    char *name = (char *)AS(AS(FUN_0041E250()->GetManager5())->vf28())->vf04();
+    reinterpret_cast<Fesl::DomainPartition *>(FUN_0041E250()->vf54())->Format(buf);
+    strncpy(host64, FUN_0041E260()->vf26(), 0x80);
+    strncpy(name24, name, 0x40);
+    void *pv;
+    if (wname4.capacity() >= 8)
+    {
+        pv = *(void **)((char *)&wname4 + 4);
+    }
+    else
+    {
+        pv = (char *)&wname4 + 4;
+    }
+    ATL::CW2AEX<128> conv(static_cast<const wchar_t *>(pv));
+    DirtySDK::LockerApiRef *h = DirtySDK::FUN_00A1D750(conv.m_psz, StaticLockerCallback, &lockerApi);
+    lockerApi = h;
+    unk8e4 = -1;
+    DirtySDK::FUN_00A1D890(h, host64, name24);
+    deleteQueue.Clear(false);
+    directoryReceived = false;
+    cleanupQueued = false;
+    DirtySDK::FUN_00A1D8D0(lockerApi, name24, buf);
+    return true;
+}

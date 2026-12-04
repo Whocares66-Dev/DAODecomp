@@ -92,6 +92,267 @@ template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &val
 
 } // namespace std
 
+template <> inline __declspec(noinline) std::vector<unsigned>::size_type std::vector<unsigned>::size() const
+{
+    return this->_Myfirst == 0 ? 0 : (size_type)(this->_Mylast - this->_Myfirst);
+}
+
+#include "SaveGame.h"
+#include "Gff4/Block.h"
+#include "Gff4/Field.h"
+#include "Gff4/File.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/FieldIds.h"
+#include "CClientExoApp.h"
+#include "CCParty.h"
+#include "CCPlayer.h"
+#include "CCCreatureStats.h"
+#include "CCModule.h"
+#include "CCArea.h"
+#include "CreatureProperty.h"
+#include "Inventory.h"
+#include "Money.h"
+#include "Equipment.h"
+#include "ItemIteratorHandle.h"
+#include "BuildVersion.h"
+#include <time.h>
+
+template <> __forceinline ECBase::PoolCharString::~basic_string()
+{
+    _Tidy(true);
+}
+
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
+{
+    return this->value;
+}
+
+using ECBase::ECString;
+
+using Gff4::BlockRef;
+
+static __forceinline void SetStringById(Gff4::BlockRef &ref, unsigned int id, const ECBase::ECString &value)
+{
+    ref.SetStringById(id, const_cast<ECBase::ECString *>(&value));
+}
+
+static __forceinline void SetText(BlockRef &item, unsigned field, const ECString &value)
+{
+    item.SetStringById(field, const_cast<ECString *>(&value));
+}
+
+static __forceinline void SetInt32(Gff4::BlockRef &ref, unsigned int id, const int &value)
+{
+    ref.SetInt32(id, const_cast<int *>(&value));
+}
+
+static __forceinline void SetInt(BlockRef &item, unsigned field, int value)
+{
+    int v = value;
+    item.SetInt32(field, &v);
+}
+
+static __forceinline void SetUInt(BlockRef &item, unsigned field, unsigned value)
+{
+    unsigned v = value;
+    item.SetUInt32(field, &v);
+}
+
+static __forceinline BlockRef AppendEntry(BlockRef &list)
+{
+    BlockRef added, entry;
+    list.AppendStructListElement(&added);
+    list.GetStructListElement(&entry, list.GetListCount() - 1);
+    return entry;
+}
+
+static __forceinline float PropertyValue(CreatureProperties &properties, unsigned id, bool current)
+{
+    float value;
+    if (id < properties.size() && properties[id] != 0)
+        value = current ? (*static_cast<CreatureProperty **>(properties.At(id)))->GetCurrent()
+                        : (*static_cast<CreatureProperty **>(properties.At(id)))->GetTotal();
+    else
+        value = 0.0f;
+    return value;
+}
+
+static __forceinline void SetUInt64(BlockRef &item, unsigned field, const unsigned __int64 &value)
+{
+    item.SetUInt64(field, const_cast<unsigned __int64 *>(&value));
+}
+
+static __forceinline SmartData::Attribute<Money *, SmartData::PointerMemberLookup> &GetMoneyAttribute(CCCreature *c)
+{
+    return c->inventory.Get()->money;
+}
+
+static __forceinline int GetMoneyTotal(Money *m)
+{
+    return m->total.Get();
+}
+
+static __forceinline void AdvanceItem(ItemIteratorHandle &it)
+{
+    if (it.handle)
+        it.handle->Next();
+}
+
+static __forceinline bool IsStoredItem(CCItem *item, ECBase::ECDynArray<unsigned> &storedIds)
+{
+    for (unsigned i = 0; i < storedIds.size(); ++i)
+    {
+        unsigned id = item->CGameObject_data.Get();
+        if (id == storedIds[i])
+            return true;
+    }
+    return false;
+}
+
+#include "Gff4/RootedFile.h"
+#include "ECBase/ECString.h"
+#include "SaveLoadProxy.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/ListReader.h"
+#include <new>
+#include <vector>
+#include "Gff4/Template.h"
+#include "ECBase/ECList.h"
+#include "ECFileAccess/DirectoryEntry.h"
+#include "ECFileAccess/Aliases.h"
+#include "ECFileAccess/FileAccess.h"
+#include "CCObject.h"
+#include "WorldDatabase.h"
+#include "AIMaster.h"
+#include "CreatureAbilities.h"
+#include "EC/WorldTimer.h"
+#include "EngineServices.h"
+#include "Journal.h"
+#include "CreaturePropertySimple.h"
+#include "CreaturePropertyAttribute.h"
+#include "CreaturePropertyDepletable.h"
+#include "CAIEvent.h"
+#include "CCTrigger.h"
+#include "CCTriggerTrap.h"
+#include "CCTriggerAreaTransition.h"
+#include "CCTriggerAudioReverb.h"
+#include "CCTriggerAudioVolume.h"
+#include "CCTriggerAudioMusicVolume.h"
+#include <stdio.h>
+#include <tinyxml.h>
+#include "GdaStore.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "LockerUploadRequest.h"
+#ifdef CreateFile
+#undef CreateFile
+#endif
+#ifdef CreateMetaFile
+#undef CreateMetaFile
+#endif
+
+namespace
+{
+enum SaveKind
+{
+    ManualSave = 0,
+    AutoSave = 1,
+    QuickSave = 2,
+    PostCampaignSave = 3,
+};
+
+} // namespace
+
+extern "C" void _ReadWriteBarrier();
+
+#pragma intrinsic(_ReadWriteBarrier)
+
+namespace ECFileAccess
+{
+bool __cdecl CreateDirectory(const ECBase::ECString &path, bool recursive);
+
+bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,
+                       ECBase::ECList<DirectoryEntry> &files, bool sort);
+
+} // namespace ECFileAccess
+
+extern ECBase::ECString g_emptyString;
+
+extern unsigned int g_scriptVarTemplateSVI1;
+
+extern unsigned int g_scriptVarTemplateSVF1;
+
+extern unsigned int g_scriptVarTemplateSVS1;
+
+extern unsigned int g_scriptVarTemplateSVO1;
+
+extern unsigned int g_scriptVarTemplateSVR1;
+
+// the cursor of ECList::front is built by a call (0x005389F0)
+template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
+
+extern "C" __int64 __cdecl _time64(__int64 *timer);
+
+static __forceinline void AddMetaField(Gff4::Template &t, unsigned id, unsigned k)
+{
+    t.AddField(id, k);
+}
+
+static __forceinline void AddFieldInline(Gff4::Template &tmpl, unsigned int id, unsigned int value)
+{
+    tmpl.AddField(id, Gff4::FieldType(value));
+}
+
+static __forceinline void Field(Gff4::Template &t, unsigned int id)
+{
+    t.AddField(id, Gff4::FieldType(0xe));
+}
+
+__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
+{
+}
+
+template <> ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::DirectoryEntry>::front();
+
+template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::clear();
+
+namespace Gff4
+{
+unsigned int __cdecl DefineModuleStruct(RootedFile *file);
+
+unsigned int __cdecl DefinePlayerStruct(void *builder);
+
+} // namespace Gff4
+
+#include "CreatureProperties.h"
+#include <intrin.h>
+#include "ECBase/ECDynArrayOps.h"
+
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+{
+    v.resize(n);
+}
+
+} // namespace ECBase
+
+extern const double DAT_00ADE210;
+
+static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
+{
+    saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
+}
+
+// The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
+// 0x00642E20), dereferenced.
+static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
+                                                  unsigned int index)
+{
+    return *static_cast<CreatureProperty **>(properties.At(index));
+}
+
 // FUNCTION: 0x00424090
 __declspec(noinline) void CAppearance::SetUnk54(unsigned int value)
 {
@@ -129,8 +390,6 @@ __declspec(noinline) void CAppearance::SetSkinTint(int value)
 }
 
 extern "C" void _ReadWriteBarrier(void);
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 static __forceinline int ReadAppearanceInt(CResGFF *gff, unsigned int *handle, char *name, int *success,
                                            unsigned int value)
@@ -1340,6 +1599,54 @@ CAppearance::~CAppearance()
 TwoDimArrayCache::~TwoDimArrayCache()
 {
     reinterpret_cast<TwoDimArrayCache *>(&entryList)->DeleteEntries();
+}
+
+// FUNCTION: 0x00749FA0
+void __cdecl SaveGame::AddAppearanceCommonFields(Gff4::Template *tmpl, void *)
+{
+    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceGore, 8);
+    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceDecapitated, 0);
+    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceItemHeraldryVariation, 0x80000000);
+}
+
+// FUNCTION: 0x00749FF0
+unsigned int __cdecl SaveGame::MakeAppearanceCreatureTemplate(void *writer)
+{
+    Gff4::Template t(0x31435041);
+    AddAppearanceCommonFields(&t, writer);
+    return ((Gff4::RootedFile *)writer)->AddTemplate(&t);
+}
+
+// FUNCTION: 0x0074A080
+void __cdecl SaveGame::AddAppearancePoolFields(Gff4::Template *tmpl, void *writer)
+{
+    AddAppearanceCommonFields(tmpl, writer);
+    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceType, 2);
+    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceOriginalType, 2);
+    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceGender, 0);
+}
+
+// FUNCTION: 0x0074A0E0
+unsigned int __cdecl SaveGame::MakeAppearancePoolTemplate(void *writer)
+{
+    Gff4::Template tmpl(0x314C5041);
+    AddAppearancePoolFields(&tmpl, writer);
+    return static_cast<Gff4::RootedFile *>(writer)->AddTemplate(&tmpl);
+}
+
+// FUNCTION: 0x0074A170
+void __cdecl SaveGame::AddAppearanceHeroFields(Gff4::Template *tmpl, void *writer)
+{
+    AddAppearancePoolFields(tmpl, writer);
+    AddFieldInline(*tmpl, Gff4::FieldId::SavegameAppearanceMorphName, 0xe);
+}
+
+// FUNCTION: 0x0074A1A0
+unsigned int __cdecl SaveGame::MakeAppearanceHeroTemplate(void *writer)
+{
+    Gff4::Template t(0x31505041);
+    AddAppearanceHeroFields(&t, writer);
+    return ((Gff4::RootedFile *)writer)->AddTemplate(&t);
 }
 
 // FUNCTION: 0x0074A440

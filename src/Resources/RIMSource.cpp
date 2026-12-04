@@ -49,27 +49,50 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 namespace
 {
-typedef ECResMan::ResourceSource StdLayoutClass0;
+typedef ECResMan::ResourceSource RIMResourceSourceLayout;
 
-typedef char StdOffset0_name[offsetof(StdLayoutClass0, name) == 0x4 ? 1 : -1];
+typedef char RIMResourceSourceOffset_name[offsetof(RIMResourceSourceLayout, name) == 0x4 ? 1 : -1];
 
-typedef char StdOffset0_map[offsetof(StdLayoutClass0, map) == 0x20 ? 1 : -1];
+typedef char RIMResourceSourceOffset_map[offsetof(RIMResourceSourceLayout, map) == 0x20 ? 1 : -1];
 
-typedef char StdOffset0_list[offsetof(StdLayoutClass0, list) == 0x50 ? 1 : -1];
+typedef char RIMResourceSourceOffset_list[offsetof(RIMResourceSourceLayout, list) == 0x50 ? 1 : -1];
 
-typedef char StdOffset0_priority[offsetof(StdLayoutClass0, priority) == 0x60 ? 1 : -1];
+typedef char RIMResourceSourceOffset_priority[offsetof(RIMResourceSourceLayout, priority) == 0x60 ? 1 : -1];
 
-typedef char StdOffset0_refCount[offsetof(StdLayoutClass0, refCount) == 0x64 ? 1 : -1];
+typedef char RIMResourceSourceOffset_refCount[offsetof(RIMResourceSourceLayout, refCount) == 0x64 ? 1 : -1];
 
-typedef char StdOffset0_closed[offsetof(StdLayoutClass0, closed) == 0x68 ? 1 : -1];
+typedef char RIMResourceSourceOffset_closed[offsetof(RIMResourceSourceLayout, closed) == 0x68 ? 1 : -1];
 
-typedef char StdOffset0_open[offsetof(StdLayoutClass0, open) == 0x69 ? 1 : -1];
+typedef char RIMResourceSourceOffset_open[offsetof(RIMResourceSourceLayout, open) == 0x69 ? 1 : -1];
 
-typedef char StdOffset0_flag6a[offsetof(StdLayoutClass0, flag6a) == 0x6A ? 1 : -1];
+typedef char RIMResourceSourceOffset_flag6a[offsetof(RIMResourceSourceLayout, flag6a) == 0x6A ? 1 : -1];
 
-typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x6C ? 1 : -1];
+typedef char RIMResourceSourceOffset_mutex[offsetof(RIMResourceSourceLayout, mutex) == 0x6C ? 1 : -1];
 
 } // namespace
+
+#include "ECBase/ECString.h"
+#include "ECResMan/ErfSource.h"
+#include "ResourceArray.h"
+#include <new>
+#include "CBWCXor.h"
+#include "CBWCBlowFish.h"
+#include "ECFileAccess/Aliases.h"
+#include "dao_vc8_intrin.h"
+#include "ECResMan/ReadRequestTask.h"
+#include "MD5.h"
+#include <string.h>
+#include "ECResMan/TypeList.h"
+#include "Renderer/SOSemanticOverride.h"
+#include "Resource.h"
+#include "WStringMap.h"
+
+extern ECBase::ECString g_emptyString;
+extern const unsigned int DAT_00AF0444;
+extern const unsigned int DAT_00AF0458;
+extern const int DAT_00AF0464;
+
+template __declspec(noinline) bool std::vector<Resource>::empty() const;
 
 // FUNCTION: 0x004CC0A0
 unsigned int ECResMan::RIMSource::LoadDirectory()
@@ -123,6 +146,29 @@ ECBase::ECString ECResMan::ResourceSource::GetFileName()
     return name;
 }
 
+// FUNCTION: 0x004CC230
+void ECResMan::GpuRimName(ECBase::ECString *name)
+{
+    int start = name->find_last_of(L"\\:", ECBase::ECString::npos);
+    if (start >= 0)
+    {
+        *name = name->CheckedSubstring(start + 1, ECBase::ECString::npos);
+    }
+    int dot = name->rfind(L'.');
+    if (dot >= 0)
+    {
+        name->Insert(L".gpu", dot);
+        return;
+    }
+    name->Assign(L"");
+}
+
+// FUNCTION: 0x004CC2F0
+bool ECResMan::IsGpuRimName(const ECBase::ECString *name)
+{
+    return name->ToLowerAscii().Find(L".gpu.rim", 0) != -1;
+}
+
 // the exe folds this trivial body with Stub::ReturnTrue_8 (0x00821560)
 bool ECResMan::ResourceSource::Decrypt(void *, unsigned int)
 {
@@ -172,6 +218,33 @@ bool ECResMan::RIMSource::Inflate()
     }
     ptrEC = 0;
     return ok;
+}
+
+// FUNCTION: 0x004CC4A0
+ResourceArray::Entry *ResourceArray::Copy(Entry *first, Entry *last, Entry *dest)
+{
+    while (first != last)
+    {
+        *dest = *first;
+        ++first;
+        ++dest;
+    }
+    return dest;
+}
+
+// FUNCTION: 0x004CC520
+ResourceArray::Entry *ResourceArray::CopyBackward(Entry *first, Entry *last, Entry *dest)
+{
+    if (first != last)
+    {
+        do
+        {
+            --last;
+            --dest;
+            *dest = *last;
+        } while (last != first);
+    }
+    return dest;
 }
 
 // FUNCTION: 0x004CC5A0
@@ -303,6 +376,15 @@ bool ECResMan::RIMSource::TryBeginRun(unsigned int *status)
     return ok;
 }
 
+// FUNCTION: 0x004CC920
+void ResourceArray::Fill(Entry *first, Entry *last, Entry *src)
+{
+    for (; first != last; ++first)
+    {
+        *first = *src;
+    }
+}
+
 // FUNCTION: 0x004CC9A0
 ECResMan::RIMSource::~RIMSource()
 {
@@ -417,6 +499,31 @@ bool ECResMan::RIMSource::FinishLoad()
     return done;
 }
 
+// FUNCTION: 0x004CCDF0
+ResourceArray::Entry *ResourceArray::CopyToNew(Entry *first, Entry *last, Entry *dest)
+{
+    ResourceArray::Entry *start = dest;
+    try
+    {
+        for (; first != last; ++first)
+        {
+            Entry *cur = dest;
+            new (cur) Entry(*first);
+            ++dest;
+        }
+    }
+    catch (...)
+    {
+        while (start != dest)
+        {
+            start->~Entry();
+            ++start;
+        }
+        throw;
+    }
+    return dest;
+}
+
 // Keep these cursor operations out of line for the archive's texture scan.
 // FUNCTION: 0x004CD5E0
 __declspec(noinline) void ECResMan::ResourceMap::GetFirst(Cursor &cursor)
@@ -435,6 +542,45 @@ template <>
 inline __declspec(noinline) Resource *&ECBase::ECHashMap<ECBase::ECString *, Resource *>::GetValue(Cursor &cursor)
 {
     return cursor.second ? cursor.first->second : defaultValue;
+}
+
+// FUNCTION: 0x004CD710 std::vector<Resource>::erase
+
+int ECResMan::ErfSource::GetSortRank()
+{
+    return 3;
+}
+
+static __forceinline unsigned int GetLength(const Resource *r)
+{
+    return r->length;
+}
+
+static __forceinline unsigned int GetFileSize(const Resource *r)
+{
+    return r->fileSize;
+}
+
+static __forceinline void SetLength(Resource *r, unsigned int n)
+{
+    r->length = n;
+}
+
+static __forceinline void SetFileSize(Resource *r, unsigned int n)
+{
+    r->fileSize = n;
+}
+
+// FUNCTION: 0x004CE190
+ECResMan::ErfSource::ErfSource()
+    : ResourceSource(L"", 0, false), unk8C(0), unk90(0), id(0), cipher(0), key0(0), key1(0), resources(0)
+{
+}
+
+// FUNCTION: 0x004CE240
+int Renderer::SOSemanticOverride::Get()
+{
+    return 3;
 }
 
 // Keep the VC8 pointer assignment out of line, as in the original constructor.
@@ -766,4 +912,11 @@ bool ECResMan::RIMSource::vf28(int)
 bool ECResMan::RIMSource::Add(void *, unsigned int)
 {
     return 0;
+}
+
+// From src/Resources/0x004CEB90_Resource_SetName.cpp
+// FUNCTION: 0x004CEB90
+void Resource::SetName(ECBase::ECString *n)
+{
+    name = n->ToLowerAscii();
 }

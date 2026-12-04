@@ -5,23 +5,6 @@
 Messages::ClassInfo RestoreDefaultsMessage::s_classInfo = {-1, 0};
 unsigned int RestoreDefaultsMessage::GetType::s_guard;
 
-// From src/Messaging/0x005DD710_RestoreDefaultsMessage_GetType.cpp
-// FUNCTION: 0x005DD710
-void *RestoreDefaultsMessage::GetType()
-{
-    if ((RestoreDefaultsMessage::GetType::s_guard & 1) == 0)
-    {
-        RestoreDefaultsMessage::GetType::s_guard = RestoreDefaultsMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
-}
-
 // From src/Messaging/0x007758C0_RestoreDefaultsMessage_InitType.cpp
 // FUNCTION: 0x007758C0
 void RestoreDefaultsMessage::InitType()

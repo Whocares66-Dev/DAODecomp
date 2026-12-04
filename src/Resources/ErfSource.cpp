@@ -40,12 +40,6 @@ static __forceinline void SetFileSize(Resource *r, unsigned int n)
     r->fileSize = n;
 }
 
-// FUNCTION: 0x004CE190
-ECResMan::ErfSource::ErfSource()
-    : ResourceSource(L"", 0, false), unk8C(0), unk90(0), id(0), cipher(0), key0(0), key1(0), resources(0)
-{
-}
-
 // FUNCTION: 0x004D03D0
 bool ECResMan::ErfSource::ReadHeader(unsigned int *outCount, unsigned int *outUnused, unsigned short *outFlags)
 {
@@ -575,10 +569,3 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
 }
 
 // FUNCTION: 0x004CDA60 std::vector<Resource>::resize
-
-// FUNCTION: 0x004CD710 std::vector<Resource>::erase
-
-int ECResMan::ErfSource::GetSortRank()
-{
-    return 3;
-}

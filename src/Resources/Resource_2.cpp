@@ -6,13 +6,6 @@
 // FUNCTION: 0x004CC430 Resource::Resource
 template void std::_Construct<Resource, Resource>(Resource *, const Resource &);
 
-// From src/Resources/0x004CEB90_Resource_SetName.cpp
-// FUNCTION: 0x004CEB90
-void Resource::SetName(ECBase::ECString *n)
-{
-    name = n->ToLowerAscii();
-}
-
 // From src/Resources/0x004E6550_Resource_ReplaceBufferIfValid.cpp
 // FUNCTION: 0x004E6550
 bool ECResMan::ResourceSource::ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b, unsigned int c)

@@ -5,16 +5,6 @@
 // These overrides leave the original return register unspecified on
 // fallthrough.
 
-// FUNCTION: 0x0048D4B0
-void OnlineFeatures::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        SmartData::SmartObject::RegisterClass();
-        OnlineFeatures::RegisterMessageHandlers();
-    }
-}
-
 // FUNCTION: 0x004AF550
 void ContentManager::RegisterClass()
 {

@@ -1,3 +1,7 @@
+// The original translation unit of the object 0x004AA820..0x004B1CB0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include "EclipseGame.h"
 #include "ContentManager.h"
 #include "OnlineFeatures.h"
@@ -68,13 +72,171 @@ static __forceinline AddInRecord *getRecord(ECBase::ECDynArray<AddInRecord> *mgr
 namespace Online
 {
 void __cdecl ParseReleaseDate(ECBase::ECString &dateText);
+
 }
 
-// From src/Online/0x004A9550_ContentManager_SetWalletBalance.cpp
-// FUNCTION: 0x004A9550
-void ContentManager::SetWalletBalance(int value)
+#include "ECBase/ECDynArray.h"
+
+namespace ECResMan
 {
-    field_0x18C.Set(value);
+class ErfSource;
+
+}
+
+#include "LockerManager.h"
+#include "LockerUploadRequest.h"
+#include "HttpManager.h"
+#include "Online/HttpRequest.h"
+#include "GUI/GUICommunityFeatures.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
+#include "CClientOptions.h"
+#include "GUI/GUILogin.h"
+#include "GUI/GUIScene.h"
+#include "GameModeController.h"
+#include "ModuleResourceManager.h"
+#include "C2DASource.h"
+#include "CRules.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "SoundManager.h"
+#include "Fesl/FeslUnknown_0043AED0.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/AllocatorImpl.h"
+#include "Fesl/FeslDate.h"
+#include "Fesl/AccountInfo.h"
+#include "Fesl/NameRequest.h"
+#include "Fesl/IntrusiveList.h"
+#include "Fesl/AchievementDefinition.h"
+#include "Fesl/GameRecord.h"
+#include "Fesl/StatsReader.h"
+#include "Fesl/TelemetryManagerImpl.h"
+#include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
+#include "BuildVersion.h"
+#include "ECFileAccess/FileAccess.h"
+#include "ECFileAccess/Aliases.h"
+#include "ECResMan/ErfSource.h"
+#include "EngineServices.h"
+#include "ECLog.h"
+#include "LocString.h"
+
+bool IsLogSuppressed();
+
+void OnlineDebugOutput(int, const char *);
+
+#include "ReConnectMessage.h"
+#include "MessageRegistry.h"
+#include "Messages/Private/MessageHandler.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include <algorithm>
+#include "dao_vc8_intrin.h"
+#include <new>
+#include <psapi.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <wininet.h>
+#include "Game/ScriptConstants.h"
+#include "Gff4/FieldIds.h"
+#include "IniFile.h"
+
+// The section owns a list whose fallback is passed to its constructor by value.
+template <> inline ListDefault::pair() : first(), second(ECBase::ECString())
+{
+}
+
+extern CClientExoApp *g_clientExoApp;
+
+extern CClientOptions *g_ClientOptions;
+
+extern CRules *g_rules;
+
+extern AddInsManager g_addInsManager;
+
+extern const char *g_localeCodes[24];
+
+extern const unsigned int DAT_00AF0440;
+
+extern const int DAT_00AF0454;
+
+ServiceHubImpl *FUN_0041E250();
+
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/TextList.h"
+#include "Fesl/FeslStatService.h"
+#include "ATL/CW2AEX.h"
+#include "Fesl/ServiceRegistrar.h"
+#include "Fesl/SessionSettings.h"
+#include "Fesl/FrameworkParametersImpl.h"
+#include "Fesl/AchievementManager.h"
+#include "Fesl/TxnService.h"
+#include "Fesl/LegacyCommand.h"
+#include "PRCGUIShared.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "Fesl/DebugImpl.h"
+#include "Fesl/TitleParametersImpl.h"
+#include "ECBase/ECDynArrayOps.h"
+
+void FUN_00427E20();
+
+void FUN_0042EBD0();
+
+namespace DirtySDK
+{
+struct LockerApiRef;
+
+void LockerApiAbort(LockerApiRef *p);
+
+} // namespace DirtySDK
+
+namespace DateTimeLocalization
+{
+void __cdecl FormatDate(unsigned __int64 time, void *outString);
+
+}
+
+template <> inline ECBase::ECDynArray<Online::DatedRecord>::~ECDynArray()
+{
+}
+
+template <> inline ECBase::ECDynArray<OnlineFeatures::Achievement>::~ECDynArray()
+{
+}
+
+#include "DADM.h"
+#include "DADM/PacketBuffer.h"
+#include "StartDADMServiceTask.h"
+#include "Multithreading/ThreadManager.h"
+#include "VC8VectorAccess.h"
+#include <windows.h>
+#include <shlobj.h>
+#include <string>
+#include <vector>
+#include "ECBase/ECString.h"
+#include <tinyxml.h>
+#pragma intrinsic(_ReadWriteBarrier)
+
+namespace ECResMan
+{
+void __cdecl ReloadChangedResources(bool flag);
+
+}
+
+#define LOG(line, ...)                                                                                                 \
+    if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
+    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", line, 14, __VA_ARGS__)
+
+inline StartDADMServiceTask::StartDADMServiceTask(DADM *service) : Multithreading::Task(4)
+{
+    dadm = service;
+    started = 0;
+}
+
+__forceinline DWORD ClampPort(DWORD x, DWORD lo, DWORD hi)
+{
+    return (((x) > (lo) ? (x) : (lo)) < (hi) ? ((x) > (lo) ? (x) : (lo)) : (hi));
 }
 
 // From src/Online/0x004AA820_ContentManager_ShowPendingPopup.cpp
@@ -840,6 +1002,12 @@ void ContentManager::AddDownloadingContentForSelectedOffer()
 SmartData::SmartObject *ContentManager::Clone()
 {
     return new ContentManager(*this);
+}
+
+// FUNCTION: 0x004B1C80
+ECBase::ECString OnlineFeatures::GetSku()
+{
+    return str6C74;
 }
 
 // From src/Online/0x004B2CE0_ContentManager_ShowInstallContentPopup.cpp

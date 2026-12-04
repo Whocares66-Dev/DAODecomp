@@ -1,42 +1,5 @@
 #include "Endian.h"
 
-// From src/Core/0x004D45E0_Endian_SwapVector3.cpp
-// FUNCTION: 0x004D45E0
-void Endian::SwapVector3()
-{
-    SwapUInt32Array(this, 3);
-}
-
-// From src/Resources/0x004D45F0_Endian_SwapVector3Array.cpp
-// FUNCTION: 0x004D45F0
-void Endian::SwapVector3Array(void *p, int count)
-{
-    if (0 < count)
-    {
-        do
-        {
-            ((Endian *)p)->SwapVector3();
-            p = (void *)((int)p + 0x10);
-            count = count + -1;
-        } while (count != 0);
-    }
-}
-
-// From src/Resources/0x004D4620_Endian_SwapVector4Array.cpp
-// FUNCTION: 0x004D4620
-void Endian::SwapVector4Array(void *p, int count)
-{
-    if (count > 0)
-    {
-        do
-        {
-            ((Endian *)p)->SwapVector4();
-            p = (char *)p + 0x10;
-            count = count - 1;
-        } while (count != 0);
-    }
-}
-
 // From src/Core/0x004E9930_Endian_SwapUInt64.cpp
 // FUNCTION: 0x004E9930
 void Endian::SwapUInt64(void *p)

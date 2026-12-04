@@ -46,35 +46,6 @@ static __forceinline void AddNamedSource(const ECBase::ECString &name, unsigned 
     ECResMan::Manager()->AddSource(&name, flag, priority, skip, 0, p6, 0);
 }
 
-// FUNCTION: 0x0040DFF0
-bool __fastcall ECResMan::SetUpSources(EclipseGame *game)
-{
-    g_resourceSourceSkipNames.push_back(L"toolset");
-    g_resourceSourceSkipNames.push_back(L"resmetrics");
-    ECResMan::Manager()->RegisterSourceMaker(0, (void *)DirectorySource::CreateLoose);
-    ECResMan::Manager()->RegisterSourceMaker(3, (void *)ErfSource::Create);
-    ECResMan::Manager()->RegisterSourceMaker(1, (void *)DirectorySource::CreateTree);
-    ECResMan::Manager()->RegisterSourceMaker(2, (void *)RIMSource::Create);
-    void *skip = &g_resourceSourceSkipNames;
-    AddNamedSource(L"AUDIO_SOUND:", 1, 0x186a8, skip, 0);
-    AddNamedSource(L"AUDIO_VO:", 1, 0x186a6, skip, 0);
-    AddNamedSource(L"DATA:", 1, 0x186a5, skip, 0);
-    AddNamedSource(L"WRITE_DATA:", 1, 0x4e27, skip, 1);
-    AddNamedSource(L"ENV:", 0, 0x186a2, 0, 0);
-    if (g_ClientOptions)
-        game->SetTextureQuality(g_ClientOptions->texturePack.Get());
-    else
-        game->SetTextureQuality(1);
-    AddNamedSource(L"PATCH:", 1, 100000, skip, 1);
-    AddNamedSource(L"WRITE_PATCH:", 1, 0x4e25, skip, 1);
-    AddNamedSource(L"OVERRIDE:", 1, 1, 0, 1);
-    AddNamedSource(L"WRITE_OVERRIDE:", 1, 0, 0, 1);
-    ECBase::ECString loc(*g_ClientOptions->attr118.GetValueAddress());
-    AddNamedSource(ECBase::operator+(L"LOCALE:", loc) + L"\\", 1, 0x186a1, 0, 0);
-    AddNamedSource(ECBase::operator+(L"WRITE_LOCALE:", loc) + L"\\", 1, 0x4e26, 0, 0);
-    return true;
-}
-
 // From src/Resources/0x004C55F0_ECResMan_IsValidResourceName.cpp
 // FUNCTION: 0x004C55F0
 bool __cdecl ECResMan::IsValidResourceName(const ECBase::ECString &name, bool strictSingleDot)
@@ -113,29 +84,6 @@ ECResMan::ResMan *ECResMan::Manager()
         s_manager = new ResMan();
     }
     return s_manager;
-}
-
-// FUNCTION: 0x004CC230
-void ECResMan::GpuRimName(ECBase::ECString *name)
-{
-    int start = name->find_last_of(L"\\:", ECBase::ECString::npos);
-    if (start >= 0)
-    {
-        *name = name->CheckedSubstring(start + 1, ECBase::ECString::npos);
-    }
-    int dot = name->rfind(L'.');
-    if (dot >= 0)
-    {
-        name->Insert(L".gpu", dot);
-        return;
-    }
-    name->Assign(L"");
-}
-
-// FUNCTION: 0x004CC2F0
-bool ECResMan::IsGpuRimName(const ECBase::ECString *name)
-{
-    return name->ToLowerAscii().Find(L".gpu.rim", 0) != -1;
 }
 
 // From src/Resources/0x004E6EE0_ECResMan_GetFileExtension.cpp

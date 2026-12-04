@@ -6,23 +6,33 @@
 #include "Quaternion.h"
 #include "Map.h"
 #include "ECMemory/Pools.h"
-#include <intrin.h>
+#include "dao_vc8_intrin.h"
 #include <string.h>
 #include <stdlib.h>
 #include <wchar.h>
-
-void Gff4::FileHeader::SetFileTypeAndVersion(int type, int version)
-{
-    fileType = static_cast<unsigned int>(type);
-    fileVersion = static_cast<unsigned int>(version);
-}
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 namespace
 {
 enum FieldTypeCode
 {
-    kFieldTypeString = 14
+    kFieldTypeUint8 = 0,
+    kFieldTypeSint8 = 1,
+    kFieldTypeUint16 = 2,
+    kFieldTypeSint16 = 3,
+    kFieldTypeUint32 = 4,
+    kFieldTypeSint32 = 5,
+    kFieldTypeUint64 = 6,
+    kFieldTypeSint64 = 7,
+    kFieldTypeFloat32 = 8,
+    kFieldTypeFloat64 = 9,
+    kFieldTypeVector3f = 10,
+    kFieldTypeVector4f = 12,
+    kFieldTypeQuaternionf = 13,
+    kFieldTypeString = 14,
+    kFieldTypeColor4f = 15,
+    kFieldTypeMatrix4x4f = 16,
+    kFieldTypeTlkString = 17
 };
 } // namespace
 
@@ -46,265 +56,10 @@ template __declspec(noinline) bool Map<unsigned int, Gff4::Block *>::Insert(cons
 extern const unsigned int DAT_00AF0F9C;
 extern const unsigned int DAT_00B0577C;
 
-// FUNCTION: 0x00474E10
-inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
-{
-    *(unsigned int *)((unsigned char *)this->data + offset) = *value;
-}
-
-// FUNCTION: 0x00475930
-void Gff4::Block::SetStringPtr(unsigned int offset, wchar_t **str)
-{
-    wchar_t *data = *str;
-    File *f = this->file;
-    int len = wcslen(data) + 1;
-    void *blk = f->NewBlockFwd(TypeWord(kFieldTypeString), len, data);
-    this->SetChild(offset, blk);
-}
-
-// FUNCTION: 0x004784F0
-ECBase::ECString Gff4::Block::ReadStringChecked(unsigned int offset, TypeWord typeWord)
-{
-    if (offset + 4 <= this->size)
-    {
-        return ReadChildString(this, offset);
-    }
-    return ECBase::ECString();
-}
-
-// FUNCTION: 0x00478A40
-void Gff4::Block::SetString(unsigned int field, std::wstring *text)
-{
-    const wchar_t *data = text->c_str();
-    Gff4::File *file = this->file;
-    unsigned int count = wcslen(data) + 1;
-    Block *block = file->NewBlockFwd(Gff4::TypeWord(kFieldTypeString), count, (void *)data);
-    this->SetChild(field, block);
-}
-
-// FUNCTION: 0x00479A90
-unsigned int Gff4::Block::ReadUint32Checked(unsigned int offset, TypeWord typeWord)
-{
-    if (offset + 4 <= this->size)
-    {
-        return ReadUint32(this, offset);
-    }
-    return 0;
-}
-
-// FUNCTION: 0x00479AB0
-unsigned char Gff4::Block::ReadByteChecked(unsigned int offset, TypeWord typeWord)
-{
-    if (offset + 1 <= this->size)
-    {
-        return ReadByte(this, offset);
-    }
-    return 0;
-}
-
-// FUNCTION: 0x004D9450
-Gff4::Block::Block(File *file, unsigned int typeWord, void *data, unsigned int size, unsigned int count)
-{
-    this->file = file;
-    this->typeWord = typeWord;
-    this->data = data;
-    this->size = size;
-    this->buffer = (void *)count;
-    this->children = 0;
-}
-
-// FUNCTION: 0x004D9DB0
-inline __declspec(noinline) bool Gff4::Block::FindChild(unsigned int offset, Block **child)
-{
-    Block *result = 0;
-    if (children)
-    {
-        Map<unsigned int, Block *>::Iterator i = static_cast<Map<unsigned int, Block *> *>(children)->TryFind(offset);
-        if (i.valid)
-            result = i.it->second;
-    }
-    *child = result;
-    return result != 0;
-}
-
 bool dao_emit_Block_comdats(Gff4::Block *b, unsigned int offset, const unsigned int *v, Gff4::Block **child)
 {
     b->WriteUint32(offset, v);
     return b->FindChild(offset, child);
-}
-
-// FUNCTION: 0x004D9E10
-bool Gff4::Block::FindChild(unsigned int offset, const Block **child) const
-{
-    const Block *result = 0;
-    if (children)
-    {
-        typedef Map<unsigned int, Block *> ChildMap;
-        ChildMap::Iterator found((ChildMap::Iterator::UninitTag()));
-        found = static_cast<ChildMap *>(children)->TryFind(offset);
-        if (found.valid)
-        {
-            result = found.it->second;
-        }
-    }
-    *child = result;
-    return result != 0;
-}
-
-// FUNCTION: 0x004DACD0
-bool Gff4::Block::IsUnset(unsigned int offset, TypeWord typeWord)
-{
-    unsigned int length = file->GetTypeSizeFwd(typeWord);
-    if (data)
-    {
-        unsigned char *p = (unsigned char *)data + offset;
-        for (unsigned int i = 0; i < length; ++i, ++p)
-        {
-            if (*p != 0xff)
-                return false;
-        }
-    }
-    typedef Map<unsigned int, Block *> Children;
-    Children *owner = static_cast<Children *>(children);
-    if (owner)
-    {
-        Children::Iterator i = owner->Begin();
-        for (; i.valid; static_cast<Children *>(children)->Next(i))
-        {
-            unsigned int key = static_cast<Children *>(children)->Key(i);
-            if (key >= offset && key < offset + length)
-                return false;
-        }
-    }
-    return true;
-}
-
-// FUNCTION: 0x004DC430
-void Gff4::Block::Clear()
-{
-    typedef Map<unsigned int, Block *> Children;
-    if (children)
-    {
-        Children::Iterator i = static_cast<Children *>(children)->Begin();
-        if (i.valid)
-        {
-            for (;;)
-            {
-                bool cur = i.valid;
-                Block *child = static_cast<Children *>(children)->Value(i);
-                if (child)
-                {
-                    child->Clear();
-                    delete child;
-                }
-                Children::Tree *t = &static_cast<Children *>(children)->entries;
-                if (!cur)
-                    break;
-                ++i.it;
-                if (i.it == t->end() || !i.valid)
-                    break;
-            }
-        }
-        delete static_cast<Children *>(children);
-        children = 0;
-    }
-    ::operator delete(buffer);
-    buffer = 0;
-    data = 0;
-}
-
-// FUNCTION: 0x004DC530
-bool Gff4::Block::SetChild(unsigned int offset, void *value)
-{
-    typedef Map<unsigned int, Block *> ChildMap;
-    Block *child = static_cast<Block *>(value);
-    if (child && !children)
-        children = new ChildMap(0);
-
-    ChildMap *map = static_cast<ChildMap *>(children);
-    if (map)
-    {
-        ChildMap::Iterator found = map->TryFind(offset);
-        if (found.valid)
-        {
-            Block *previous = found.it->second;
-            if (previous)
-            {
-                // VC8 merges these calls. Keeping replacement and removal separate here
-                // gives the original registers for the child and the map iterator.
-                if (child)
-                    previous->Clear();
-                else
-                    previous->Clear();
-                delete previous;
-            }
-
-            if (child)
-            {
-                static_cast<ChildMap *>(children)->ValueOrDefault(found) = child;
-                goto writeOffset;
-            }
-            static_cast<ChildMap *>(children)->entries.erase(found.it);
-            if (static_cast<ChildMap *>(children)->entries.empty())
-            {
-                delete static_cast<ChildMap *>(children);
-                children = 0;
-            }
-        }
-        else
-        {
-            if (child)
-                static_cast<ChildMap *>(children)->entries.insert(ChildMap::Tree::value_type(offset, child));
-            goto writeOffset;
-        }
-    }
-    _ReadWriteBarrier();
-writeOffset:
-    WriteUint32(offset, &DAT_00AF0F9C);
-    return true;
-}
-
-// FUNCTION: 0x004DC680
-bool Gff4::Block::RemoveChild(unsigned int offset)
-{
-    typedef Map<unsigned int, Block *> ChildMap;
-    if (this->children != 0)
-    {
-        ChildMap::Tree::iterator it;
-        bool found = false;
-        {
-            ChildMap::Iterator result = static_cast<ChildMap *>(this->children)->TryFind(offset);
-            if (result.valid)
-            {
-                it = result.it;
-                found = true;
-            }
-        }
-        if (found)
-        {
-            Block *child = it->second;
-            if (child != 0)
-            {
-                child->Clear();
-                delete child;
-            }
-            static_cast<ChildMap *>(this->children)->entries.erase(it);
-        }
-        if (static_cast<ChildMap *>(this->children)->entries.size() == 0)
-        {
-            delete static_cast<ChildMap *>(this->children);
-            this->children = 0;
-        }
-    }
-    WriteUint32(offset, &DAT_00AF0F9C);
-    return true;
-}
-
-// FUNCTION: 0x004EF090
-CBWCBlowFish::Block::Block(unsigned int a, unsigned int b)
-{
-    this->a = a;
-    this->b = b;
 }
 
 // FUNCTION: 0x005FE3E0
@@ -414,29 +169,6 @@ float Gff4::Block::ReadFloatAt(unsigned int offset, TypeWord typeWord)
     return 0.0f;
 }
 
-// FUNCTION: 0x00642DF0
-void Gff4::Block::WriteUInt64(unsigned int offset, unsigned long long *value)
-{
-    *(unsigned long long *)((unsigned char *)this->data + offset) = *value;
-}
-
-// FUNCTION: 0x00643400
-unsigned long long Gff4::Block::ReadUInt64(void *file, int offset)
-{
-    Gff4::Block *block = (Gff4::Block *)file;
-    return *(unsigned long long *)((unsigned char *)block->data + offset);
-}
-
-// FUNCTION: 0x00643980
-unsigned long long Gff4::Block::ReadUInt64Checked(unsigned int offset, TypeWord typeWord)
-{
-    if (offset + 8 <= this->size)
-    {
-        return Gff4::Block::ReadUInt64(this, offset);
-    }
-    return 0;
-}
-
 // FUNCTION: 0x00695470
 void Gff4::Block::WriteVector4At(unsigned int offset, float *q)
 {
@@ -486,12 +218,6 @@ unsigned short Gff4::Block::ReadUInt16(void *file, int offset)
     return *(unsigned short *)((unsigned char *)block->data + offset);
 }
 
-// FUNCTION: 0x006EACE0
-void Gff4::Block::WriteUInt16(unsigned int offset, unsigned short *value)
-{
-    *(unsigned short *)((unsigned char *)this->data + offset) = *value;
-}
-
 // FUNCTION: 0x006EB700
 unsigned short Gff4::Block::ReadUInt16Checked(unsigned int offset, TypeWord typeWord)
 {
@@ -504,19 +230,7 @@ unsigned short Gff4::Block::ReadUInt16Checked(unsigned int offset, TypeWord type
 
 struct BlockChildMap : Map<unsigned int, Gff4::Block *>
 {
-    // FUNCTION: 0x004D9840
-    __declspec(noinline) void BeginInto(Iterator &first) const
-    {
-        if (entries.size() == 0)
-        {
-            first.valid = false;
-        }
-        else
-        {
-            first.it = const_cast<Tree &>(entries).begin();
-            first.valid = true;
-        }
-    }
+    __declspec(noinline) void BeginInto(Iterator &first) const;
 
     __declspec(noinline) Iterator Erase(Iterator &current)
     {
@@ -536,134 +250,4 @@ template <class I> static __forceinline void AssignBlockMapIterator(I &dst, cons
 {
     dst.it = src.it;
     dst.valid = src.valid;
-}
-
-// FUNCTION: 0x004DC750
-bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned int alignment)
-{
-    char *oldData = static_cast<char *>(data);
-    unsigned int oldSize = size;
-    char *oldBuffer = static_cast<char *>(buffer);
-    if (oldSize != newSize || oldData - oldBuffer != prefix ||
-        reinterpret_cast<unsigned int>(oldBuffer) % alignment != 0)
-    {
-        int pool;
-        if (alignment)
-        {
-            int bits = 0;
-            int remaining = alignment;
-            while ((remaining >>= 1) > 0)
-                ++bits;
-            pool = bits;
-        }
-        else
-        {
-            pool = 0;
-        }
-
-        char *allocation = static_cast<char *>(ECMemory::AllocateSwapped(pool, newSize + prefix));
-        char *payload = allocation + prefix;
-        memset(allocation, 0xff, newSize + prefix);
-        memmove(payload, oldData, oldSize < newSize ? oldSize : newSize);
-        data = payload;
-        size = newSize;
-        buffer = allocation;
-        ::operator delete(oldBuffer);
-
-        if (oldSize > newSize && children)
-        {
-            BlockChildMap::Iterator i = static_cast<BlockChildMap *>(children)->Begin();
-            while (i.valid)
-            {
-                if (static_cast<BlockChildMap *>(children)->Key(i) >= newSize)
-                {
-                    Block *child = static_cast<BlockChildMap *>(children)->Value(i);
-                    if (child)
-                    {
-                        child->Clear();
-                        delete child;
-                    }
-                    BlockChildMap *map = static_cast<BlockChildMap *>(children);
-                    AssignBlockMapIterator(i, map->Erase(i));
-                }
-                else
-                {
-                    static_cast<BlockChildMap *>(children)->Next(i);
-                }
-            }
-            if (static_cast<BlockChildMap *>(children)->entries.empty())
-            {
-                delete static_cast<BlockChildMap *>(children);
-                children = 0;
-            }
-        }
-    }
-    return true;
-}
-
-// NONMATCHING: 497 bytes differ; same calls and branches, VC8 lays the keep/drop blocks and the registers out differently
-// FUNCTION: 0x004DC930
-bool Gff4::Block::ShiftData(unsigned int pos, int delta)
-{
-    if (pos >= size)
-        return false;
-    unsigned int end = pos + delta;
-    if (static_cast<int>(end) < 0 || end >= size)
-        return false;
-    char *src = static_cast<char *>(data) + pos;
-    char *dst = src + delta;
-    unsigned int count = abs(delta);
-    unsigned int moved;
-    if (dst > src)
-    {
-        moved = size - pos - count;
-        memmove(dst, src, moved);
-        memset(src, 0xff, count);
-    }
-    else
-    {
-        moved = size - pos;
-        memmove(dst, src, moved);
-        memset(dst + moved, 0xff, count);
-    }
-    if (children)
-    {
-        Map<unsigned int, Block *> *kept = new Map<unsigned int, Block *>(0);
-        BlockChildMap::Iterator i;
-        static_cast<BlockChildMap *>(children)->BeginInto(i);
-        for (; i.valid; static_cast<BlockChildMap *>(children)->Next(i))
-        {
-            unsigned int key = static_cast<BlockChildMap *>(children)->Key(i);
-            if (key < pos)
-            {
-                if (key < end)
-                    goto keepEntry;
-            }
-            else
-            {
-                if (key >= pos + moved)
-                    goto dropEntry;
-                key += delta;
-            keepEntry:
-                kept->Insert(key, static_cast<BlockChildMap *>(children)->ValueOrDefault(i));
-                continue;
-            }
-        dropEntry: {
-            Block *child = static_cast<BlockChildMap *>(children)->ValueOrDefault(i);
-            if (child)
-            {
-                child->Clear();
-                delete child;
-            }
-        }
-        }
-        delete static_cast<BlockChildMap *>(children);
-        children = kept;
-        if (kept->entries.empty())
-        {
-            delete kept;
-            children = 0;
-        }
-    }
-    return true;
 }

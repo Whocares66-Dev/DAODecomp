@@ -1173,32 +1173,6 @@ OfferManager::OfferManager() : addIns0(0), addIns(0), addIns2(0), u30(0), u40(0)
     unk9A = 0;
 }
 
-// FUNCTION: 0x004A5F10
-bool __fastcall OfferManager::HasOffer(DADM *, OfferStringArg, OfferStringArg name)
-{
-    bool result = false;
-    if (EclipseGame::Get() != 0)
-    {
-        OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-        if (features->offerMgr != 0)
-        {
-            ECBase::ECDynArray<Offer> *list = features->offerMgr->GetOfferList();
-            if (list != 0)
-            {
-                for (unsigned int i = 0; i < list->size(); ++i)
-                {
-                    if ((*list)[i].contentId == *name.value)
-                    {
-                        result = true;
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    return result;
-}
-
 // FUNCTION: 0x004A18D0
 void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
 {
@@ -1356,11 +1330,6 @@ done:
 
 // FUNCTION: 0x00497B70 std::vector<Offer>::size
 template std::vector<Offer>::size_type std::vector<Offer>::size() const;
-
-__declspec(noinline) ECBase::ECDynArray<AddInItem> *OfferManager::GetAddInItems()
-{
-    return &addIns0;
-}
 
 __declspec(noinline) ECBase::ECDynArray<unsigned int> *OfferManager::GetU30()
 {

@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00A2AEB0..0x00A2C4F0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Gff4/FlatFile.h"
 #include <wchar.h>
 #include "Gff4/Field.h"
@@ -17,6 +20,18 @@ static __forceinline void InitializeField(Field &field, unsigned int id, unsigne
     field.offset = offset;
 }
 
+} // namespace Gff4
+
+static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
+{
+    memset(&field, 0, sizeof(field));
+    field.label = id;
+    field.typeWord = type;
+    field.offset = offset;
+}
+
+namespace Gff4
+{
 static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
 {
     int idx = templates.IndexOf(sorted);
@@ -27,7 +42,54 @@ static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templat
     }
     return idx;
 }
+
 } // namespace Gff4
+
+#include "dao_vc8_intrin.h"
+#pragma intrinsic(_ReadBarrier, _ReadWriteBarrier)
+#include "Gff4/File.h"
+#include "Gff4/Template.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/Block.h"
+#include "ECBase/ECDynArray.h"
+#include "ECMemory/Pools.h"
+#include "Map.h"
+#include "CLCDBase.h"
+#include "Gff4/ImageView.h"
+
+namespace Gff4
+{
+unsigned int __cdecl GetPrimitiveAlignment(unsigned int type);
+
+unsigned int __cdecl GetPrimitiveSize(unsigned int type);
+
+} // namespace Gff4
+
+extern const unsigned int DAT_00AF0F9C;
+
+namespace
+{
+typedef Map<unsigned int, Gff4::Block *> BlockMap;
+
+}
+
+static __forceinline unsigned int ReadOffsetAt(Gff4::Block *block, unsigned int key)
+{
+    return block->ReadUint32Checked(key, Gff4::TypeWord(4));
+}
+
+// the template's index, appended when no equal one is there
+static __forceinline unsigned int FindOrAppendTemplate(ECBase::ECDynArray<Gff4::Template> &templates,
+                                                       const Gff4::Template *built)
+{
+    unsigned int found = templates.IndexOf(*built);
+    if (found == 0xffffffff)
+    {
+        found = templates.size();
+        templates.push_back(*built);
+    }
+    return found;
+}
 
 // From src/Resources/0x0056AE80_Gff4_FlatFile_SetRootTemplate.cpp
 // FUNCTION: 0x0056AE80
@@ -167,6 +229,47 @@ int Gff4::FlatFile::AppendVector4Array(unsigned int count, const void *src)
     return r;
 }
 
+namespace
+{
+struct StringListRegistration
+{
+    typedef Gff4::FlatFile::RefMap RefMap;
+    RefMap::value_type entry;
+    RefMap::Cursor result;
+
+    __forceinline StringListRegistration(RefMap &refs, unsigned int offset)
+        : entry(offset, 0x8000000e), result(refs.insert(entry))
+    {
+    }
+};
+
+typedef char StringListRegistrationStorageCheck[sizeof(StringListRegistration) >= sizeof(Gff4::FlatRef) &&
+                                                        __alignof(StringListRegistration) >= __alignof(Gff4::FlatRef) &&
+                                                        __has_trivial_destructor(StringListRegistration)
+                                                    ? 1
+                                                    : -1];
+
+} // namespace
+
+// FUNCTION: 0x0059DCD0
+int Gff4::FlatFile::CreateStringList(unsigned int count, const ECBase::ECString *strings)
+{
+    if (count == 0)
+        return -1;
+    int offset = AppendData(4, 4, 0, true, count);
+    StringListRegistration registration(refs, offset);
+    if (strings)
+    {
+        // The insertion result is discarded. Reuse its stack storage for the list reference.
+        FlatRef &ref = *::new (&registration) FlatRef;
+        ref.file = this;
+        ref.offset = offset;
+        for (unsigned int index = 0; index < count; ++index)
+            ref.SetStringElement(index, const_cast<wchar_t *>(strings[index].c_str()));
+    }
+    return offset;
+}
+
 // From src/Resources/0x007BAE90_Gff4_FlatFile_WriteUIntList.cpp
 // FUNCTION: 0x007BAE90
 unsigned int Gff4::FlatFile::WriteUIntList(unsigned int count, void *data)
@@ -178,20 +281,6 @@ unsigned int Gff4::FlatFile::WriteUIntList(unsigned int count, void *data)
     unsigned int r = AppendData(4, 4, data, true, count);
     refs.insert(RefMap::value_type(r, 0x80000005));
     return r;
-}
-
-// From src/Resources/0x00A2A410_Gff4_FlatFile_GetRootRef.cpp
-// FUNCTION: 0x00A2A410
-Gff4::FlatRef *Gff4::FlatFile::GetRootRef(FlatRef *out)
-{
-    out->Set(this, 0, 0);
-    return out;
-}
-
-// FUNCTION: 0x00A2A5E0
-std::pair<Gff4::FlatFile *, unsigned> Gff4::FlatFile::GetBlockRef(unsigned offset)
-{
-    return std::pair<FlatFile *, unsigned>(this, offset);
 }
 
 // FUNCTION: 0x00A2A630
@@ -211,6 +300,58 @@ Gff4::FlatRef *Gff4::FlatFile::GetRefAtOffset(FlatRef *out, unsigned int offset)
     out->Set(this, *(unsigned short *)refs.Find(offset), offset);
     return out;
 }
+
+// FUNCTION: 0x00A2B720
+Gff4::Template Gff4::File::MakeSortedStruct(Template def)
+{
+    std::sort(def.fields.begin(), def.fields.end(), (bool (*)(const Field &, const Field &))Field::LabelLess);
+    if (!def.structSize)
+        def.structSize = 1;
+    return def;
+}
+
+// FUNCTION: 0x00A2B800
+unsigned int Gff4::FlatFile::AppendData(unsigned int elementSize, unsigned int elementAlignment, const void *source,
+                                        bool hasCount, int count)
+{
+    ECBase::ECDynArray<unsigned char> &bytes = data;
+    unsigned int padding = 0;
+    unsigned int start = bytes.size();
+    padding = 0;
+    unsigned int countSize = 0;
+    unsigned int payloadSize = elementSize;
+    if (hasCount)
+    {
+        padding = (0u - start) & (sizeof(count) - 1);
+        countSize = sizeof(count);
+        alignment = countSize < alignment ? alignment : countSize;
+        payloadSize = elementSize * count;
+    }
+
+    padding += (elementAlignment - (start + countSize + padding) % elementAlignment) % elementAlignment;
+    alignment = alignment > elementAlignment ? alignment : elementAlignment;
+    bytes.resize(bytes.size() + payloadSize + countSize + padding, 0xff);
+
+    unsigned int offset = start + padding;
+    unsigned char *destination = bytes.Begin() + offset;
+    if (hasCount)
+    {
+        memcpy(destination, &count, sizeof(count));
+        destination += sizeof(count);
+    }
+    if (source)
+        memcpy(destination, source, payloadSize);
+    return offset;
+}
+
+namespace Gff4
+{
+void __cdecl SwapImageEndian(void *image, unsigned int size);
+
+}
+
+// FUNCTION: 0x00A2BA50 ECBase::ECDynArray<unsigned char>::Clear
+template void ECBase::ECDynArray<unsigned char>::Clear(bool);
 
 // FUNCTION: 0x00A2BB00
 Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)
@@ -315,14 +456,6 @@ int Gff4::FlatFile::AddCountedBlock(int count, const void *data)
     return r;
 }
 
-namespace Gff4
-{
-void __cdecl SwapImageEndian(void *image, unsigned int size);
-}
-
-// FUNCTION: 0x00A2BA50 ECBase::ECDynArray<unsigned char>::Clear
-template void ECBase::ECDynArray<unsigned char>::Clear(bool);
-
 // FUNCTION: 0x00A2BF50
 void Gff4::FlatFile::BuildImage(unsigned int platform, unsigned char **outData, int *outSize)
 {
@@ -416,6 +549,7 @@ int Gff4::FlatFile::Reset(const Template &root)
 }
 
 typedef Gff4::FlatFile::RefMap::Base OffsetTable;
+
 template __declspec(noinline) OffsetTable::hash_map(const key_compare &, const allocator_type &);
 
 template <>
@@ -438,77 +572,4 @@ Gff4::FlatFile::FlatFile(unsigned int fileType, unsigned int fileVersion)
     value.structSize = -1;
     templates.push_back(value);
     alignment = 1;
-}
-
-namespace
-{
-struct StringListRegistration
-{
-    typedef Gff4::FlatFile::RefMap RefMap;
-    RefMap::value_type entry;
-    RefMap::Cursor result;
-
-    __forceinline StringListRegistration(RefMap &refs, unsigned int offset)
-        : entry(offset, 0x8000000e), result(refs.insert(entry))
-    {
-    }
-};
-typedef char StringListRegistrationStorageCheck[sizeof(StringListRegistration) >= sizeof(Gff4::FlatRef) &&
-                                                        __alignof(StringListRegistration) >= __alignof(Gff4::FlatRef) &&
-                                                        __has_trivial_destructor(StringListRegistration)
-                                                    ? 1
-                                                    : -1];
-} // namespace
-
-// FUNCTION: 0x0059DCD0
-int Gff4::FlatFile::CreateStringList(unsigned int count, const ECBase::ECString *strings)
-{
-    if (count == 0)
-        return -1;
-    int offset = AppendData(4, 4, 0, true, count);
-    StringListRegistration registration(refs, offset);
-    if (strings)
-    {
-        // The insertion result is discarded. Reuse its stack storage for the list reference.
-        FlatRef &ref = *::new (&registration) FlatRef;
-        ref.file = this;
-        ref.offset = offset;
-        for (unsigned int index = 0; index < count; ++index)
-            ref.SetStringElement(index, const_cast<wchar_t *>(strings[index].c_str()));
-    }
-    return offset;
-}
-
-// FUNCTION: 0x00A2B800
-unsigned int Gff4::FlatFile::AppendData(unsigned int elementSize, unsigned int elementAlignment, const void *source,
-                                        bool hasCount, int count)
-{
-    ECBase::ECDynArray<unsigned char> &bytes = data;
-    unsigned int padding = 0;
-    unsigned int start = bytes.size();
-    padding = 0;
-    unsigned int countSize = 0;
-    unsigned int payloadSize = elementSize;
-    if (hasCount)
-    {
-        padding = (0u - start) & (sizeof(count) - 1);
-        countSize = sizeof(count);
-        alignment = countSize < alignment ? alignment : countSize;
-        payloadSize = elementSize * count;
-    }
-
-    padding += (elementAlignment - (start + countSize + padding) % elementAlignment) % elementAlignment;
-    alignment = alignment > elementAlignment ? alignment : elementAlignment;
-    bytes.resize(bytes.size() + payloadSize + countSize + padding, 0xff);
-
-    unsigned int offset = start + padding;
-    unsigned char *destination = bytes.Begin() + offset;
-    if (hasCount)
-    {
-        memcpy(destination, &count, sizeof(count));
-        destination += sizeof(count);
-    }
-    if (source)
-        memcpy(destination, source, payloadSize);
-    return offset;
 }

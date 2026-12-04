@@ -22,12 +22,6 @@ extern char DAT_00B96CD4;
 namespace ATL
 {
 
-// FUNCTION: 0x00474560
-void __cdecl AtlThrowImpl(int hr)
-{
-    throw hr;
-}
-
 } // namespace ATL
 
 // From src/Online/0x004AC0A0_PRCInstalledContent_PRCInstalledContent.cpp
