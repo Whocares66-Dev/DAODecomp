@@ -1,15 +1,15 @@
 {
- "count": 325,
+ "count": 283,
  "by_kind": {
-  "code": 317,
-  "code: several names": 146,
-  "code: undefined name": 218,
+  "code": 275,
+  "code: several names": 133,
+  "code: undefined name": 180,
   "const data": 8,
   "const data: several names": 8
  },
  "unproven_refs": 0,
  "unproven_by_how": {
-  "proven": 1756,
+  "proven": 1706,
   "unbound (no address; not counted)": 0
  },
  "type_mismatches": 0,
