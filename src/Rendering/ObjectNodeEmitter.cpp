@@ -236,7 +236,6 @@ template <> Array<Vector3f>::~Array() throw();
 
 namespace
 {
-
 __forceinline Vector3f Scaled(const Vector3f &axis, float factor)
 {
     return Vector3f(axis.x * factor, axis.y * factor, axis.z * factor);
@@ -345,13 +344,9 @@ namespace GraphicsStructures
 {
 extern unsigned int ClothWindRandomSeed;
 
-}
-
-namespace GraphicsStructures
-{
 void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags);
 
-}
+} // namespace GraphicsStructures
 
 // FUNCTION: 0x0053DF70
 unsigned int RandomBelow(unsigned int param_1)

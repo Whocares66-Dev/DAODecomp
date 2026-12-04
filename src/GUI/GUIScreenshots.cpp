@@ -30,6 +30,7 @@ __forceinline void ECDynArrayResizeDefault(
 {
     v.resize(n);
 }
+
 } // namespace ECBase
 
 __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)

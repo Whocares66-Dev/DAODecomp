@@ -55,6 +55,82 @@ extern CRules *g_rules;
 
 extern const unsigned int DAT_00AF046C;
 
+#include "CameraRig.h"
+#include "Angle.h"
+#include "CameraControllerExplore.h"
+#include "CameraRigBehaviour.h"
+#include "CameraRigShake.h"
+#include "CCObject.h"
+#include "CClientExoApp.h"
+#include "CGameObject.h"
+#include "CutscenePlayer.h"
+#include "GameModeController.h"
+#include "Math/CollisionOutputParameter.h"
+#include "Math/Vector3.h"
+#include "Math/VectorUA4f.h"
+#include "World.h"
+#include <math.h>
+#include <xmmintrin.h>
+
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+{
+    v.resize(n);
+}
+
+} // namespace ECBase
+
+#pragma comment(                                                                                                       \
+    linker,                                                                                                            \
+    "/alternatename:?RemoveAt@?$ECDynArray@QAVCameraRigBehaviour@@@ECBase@@QAEXI@Z=?RemoveAt@?$ECDynArray@I@ECBase@@QAEXI@Z")
+
+namespace Math
+{
+float __cdecl SineEaseLookup(float t);
+
+}
+
+// These template members are called out of line in the executable.
+typedef Map<unsigned int, float>::Tree NearFadeEntries;
+
+extern const float g_defaultFieldOfView;
+
+extern const float DAT_00AE2E00;
+
+static __forceinline float ZeroRawPos(float *raw)
+{
+    raw[0] = 0.0f;
+    raw[1] = 0.0f;
+    raw[2] = 0.0f;
+    return 0.0f;
+}
+
+static __forceinline Math::Vector4f &CopyPosition(Math::Vector4f &dest, const Math::Vector4f &source)
+{
+    dest.v = source.v;
+    return dest;
+}
+
+static __forceinline CameraRigBehaviour *&BehaviourAt(ECBase::ECDynArray<CameraRigBehaviour *> &list,
+                                                      unsigned int index)
+{
+    if (index < list.size())
+    {
+        return list.ElementAt(index);
+    }
+    return ECBase::ECDynArray<CameraRigBehaviour *>::s_default;
+}
+
+static __forceinline Quaternion &AssignQuaternion(Quaternion &dst, const Quaternion &src)
+{
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.z = src.z;
+    dst.w = src.w;
+    return dst;
+}
+
 // FUNCTION: 0x0069F5E0
 void SoundEmitter::SetPosition(const Math::Vector4f *pos)
 {
@@ -70,6 +146,12 @@ void SoundEmitter::SetPosition(const Math::Vector4f *pos)
 void AnimBase::SetWeightRequest(int slot, int mode, float value, float blend)
 {
     weightRequests.SetRequest(slot, mode, value, blend);
+}
+
+// FUNCTION: 0x0069F650
+bool CameraRig::IsTrailCountdownRunning()
+{
+    return trailCountdown >= 0.0f;
 }
 
 // FUNCTION: 0x0069F670

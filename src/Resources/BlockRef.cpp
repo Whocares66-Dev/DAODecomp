@@ -830,12 +830,6 @@ void Gff4::BlockRef::SetListElementString(int index, void *str)
     }
 }
 
-// FUNCTION: 0x0069F9F0
-void Gff4::BlockRef::SetReferenceNull()
-{
-    block->RemoveChild(blockOffset);
-}
-
 // From src/Resources/0x006A4860_Gff4_BlockRef_SetSint16.cpp
 // FUNCTION: 0x006A4860
 void Gff4::BlockRef::SetSint16(unsigned int fieldId, void *value)
@@ -899,23 +893,6 @@ void Gff4::BlockRef::SetUInt16(unsigned int label, unsigned short *value)
             return;
         block->WriteUInt16(GetFieldOffset(field) + blockOffset, value);
     }
-}
-
-// From src/Resources/0x0079A770_Gff4_BlockRef_GetListElementVector3.cpp
-// FUNCTION: 0x0079A770
-void *Gff4::BlockRef::GetListElementVector3(float *out, unsigned int index)
-{
-    Gff4::Block *child = 0;
-    if (block->FindChild(blockOffset, &child))
-    {
-        unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
-        child->ReadVector3Checked(out, size * index + 4, TypeWord(offset));
-        return out;
-    }
-    out[0] = 0.0f;
-    out[1] = 0.0f;
-    out[2] = 0.0f;
-    return out;
 }
 
 // From src/Resources/0x00A5A890_Gff4_BlockRef_SetListElementFloat.cpp

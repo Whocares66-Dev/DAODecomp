@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0075BC40..0x0075CB30 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Plots.h"
 #include "CRules.h"
 #include "CCCreature.h"
@@ -13,6 +16,24 @@
 #include <new>
 
 extern CRules *g_rules;
+
+#include <StdWString.h>
+#include "LocString.h"
+
+namespace LocalisedString
+{
+LocString __cdecl ReadGFF4(const void *base, int offset);
+
+LocString __cdecl ReadGFF4(const char *base, int offset);
+
+} // namespace LocalisedString
+
+#include "Gff4/ValueRef.h"
+#include <string>
+#include <intrin.h>
+#include <xmmintrin.h>
+
+typedef std::wstring WideString;
 
 // FUNCTION: 0x0075BC40
 void Plots::SetStoredFlag(unsigned int *words, unsigned int flag, bool value)
@@ -65,6 +86,133 @@ bool Plots::IsTutorialType(int entryType)
     }
     return result != 0;
 }
+
+// From src/Resources/0x0075BD30_LocalisedString_ReadGFF4.cpp
+// FUNCTION: 0x0075BD30
+LocString __cdecl LocalisedString::ReadGFF4(const void *base, volatile int offset)
+{
+    const char *data = static_cast<const char *>(base);
+    LocString result;
+    const int fieldOffset = offset;
+    const unsigned int stringId = *reinterpret_cast<const unsigned int *>(data + fieldOffset);
+    const int textOffset = *reinterpret_cast<const int *>(data + fieldOffset + 4);
+    result.stringId = stringId;
+
+    if (textOffset != 0)
+    {
+        const wchar_t *chars;
+        switch (textOffset)
+        {
+        case -1:
+            chars = L"";
+            break;
+        default:
+            // The UTF-16 text follows a four-byte length.
+            chars = reinterpret_cast<const wchar_t *>(data + textOffset + 4);
+            break;
+        }
+        result.SetText(chars);
+    }
+    return result;
+}
+
+// From src/Resources/0x0075BE70_LocalisedString_ReadGFF4.cpp
+// FUNCTION: 0x0075BE70
+LocString __cdecl LocalisedString::ReadGFF4(const char *base, int offset)
+{
+    return LocalisedString::ReadGFF4(static_cast<const void *>(base), offset);
+}
+
+static __forceinline CCPlayer *ExoPlayer(CClientExoApp *app)
+{
+    return app->player;
+}
+
+static __forceinline CCParty *PlayerParty(CCPlayer *player)
+{
+    return player->party;
+}
+
+static __forceinline CScriptEvent *CreatePlotEvent(int type, CCObject *object)
+{
+    CScriptEvent *event = new CScriptEvent;
+    if (event)
+    {
+        event->type = type;
+        event->creator = object->CGameObject_data.Get();
+    }
+    return event;
+}
+
+// FUNCTION: 0x0075BEA0
+bool Plots::RunPlotScript(int eventType, const ECBase::ECString &script, const ECBase::ECString &templateResRef,
+                          const ECBase::ECString &plotGuid, int entryType, int flag, int ownerId,
+                          unsigned char newValue, unsigned char oldValue)
+{
+    int result = -1;
+    CCParty *party = PlayerParty(ExoPlayer(g_clientExoApp));
+    if (party != 0)
+    {
+        int id = g_clientExoApp->GetControlledCreatureId();
+        CCObject *obj = g_clientExoApp->GetCreatureById(id);
+        if (obj != 0)
+        {
+            CScriptEvent *ev = CreatePlotEvent(eventType, obj);
+            if (ev != 0)
+            {
+                ev->SetString(0, &plotGuid);
+                ev->SetString(1, &templateResRef);
+                ev->SetInteger(1, flag);
+                ev->SetInteger(2, newValue);
+                ev->SetInteger(3, oldValue);
+                ev->SetInteger(4, flag > 0x7f);
+                ev->SetInteger(5, entryType);
+                ev->SetObject(0, ownerId);
+                obj->RunScriptWithEvent(ev, (void *)&script);
+                int outType;
+                int value;
+                if (g_pVirtualMachine->GetReturnInteger(&outType, &value) != 0)
+                {
+                    result = value;
+                }
+                delete ev;
+            }
+        }
+    }
+    bool r = result != 0;
+    return r;
+}
+
+// From src/Resources/0x0075C030_Gff4_StructReader_ReadLocalisedString.cpp
+// FUNCTION: 0x0075C030
+LocString Gff4::StructReader::ReadLocalisedString(const void *descriptor, const LocString &defaultValue)
+{
+    unsigned int local[2];
+    if (descriptor != 0)
+    {
+        unsigned int *pp = (unsigned int *)GetQword_0x0(local);
+        unsigned int *obj = (unsigned int *)*pp;
+        char *base = (char *)obj + ((ImageHeader *)obj)->dataBase;
+        int offset = ((const Field *)descriptor)->offset + (int)dataPtr - (int)base;
+        return LocalisedString::ReadGFF4(base, offset);
+    }
+    return defaultValue;
+}
+
+// From src/Resources/0x0075C160_Gff4_StructReader_GetLocalisedString.cpp
+// FUNCTION: 0x0075C160
+LocString Gff4::StructReader::GetLocalisedString(unsigned int fieldId, const LocString &defaultValue)
+{
+    struct B
+    {
+        int a, b, c, d;
+    } buf;
+    Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
+    return ReadLocalisedString(f, defaultValue);
+}
+
+void dao_emit_StructReader_comdats(Gff4::StructReader *r, void *out, unsigned int id, const void *vref,
+                                   const float *def);
 
 // FUNCTION: 0x0075C1B0
 Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
@@ -318,6 +466,12 @@ void *Plots::GetFlagOfferID(unsigned int plot, unsigned int flag)
     return L"";
 }
 
+// FUNCTION: 0x0075C890
+ECBase::ECString Plots::GetParentPlot(unsigned int plot)
+{
+    return GetPlotStruct(plot).ReadWStringById(0x32d9, ECBase::ECString());
+}
+
 // FUNCTION: 0x0075C920
 int Plots::GetFlagAssistCount(unsigned int plot, int flag)
 {
@@ -330,6 +484,12 @@ int Plots::GetFlagAssistCount(unsigned int plot, int flag)
     if (list.first != 0)
         return *list.first;
     return 0;
+}
+
+// FUNCTION: 0x0075C980
+ECBase::ECString Plots::GetFlagAssistTag(unsigned int plot, int flag, unsigned int index)
+{
+    return GetFlagAssistStruct(plot, flag, index).ReadWStringById(0x32dc, ECBase::ECString());
 }
 
 // FUNCTION: 0x0075CA20
@@ -358,76 +518,4 @@ int Plots::GetFlagIdByIndex(unsigned int plot, unsigned int index)
         }
     }
     return result;
-}
-
-// FUNCTION: 0x0075C890
-ECBase::ECString Plots::GetParentPlot(unsigned int plot)
-{
-    return GetPlotStruct(plot).ReadWStringById(0x32d9, ECBase::ECString());
-}
-
-// FUNCTION: 0x0075C980
-ECBase::ECString Plots::GetFlagAssistTag(unsigned int plot, int flag, unsigned int index)
-{
-    return GetFlagAssistStruct(plot, flag, index).ReadWStringById(0x32dc, ECBase::ECString());
-}
-
-static __forceinline CCPlayer *ExoPlayer(CClientExoApp *app)
-{
-    return app->player;
-}
-
-static __forceinline CCParty *PlayerParty(CCPlayer *player)
-{
-    return player->party;
-}
-
-static __forceinline CScriptEvent *CreatePlotEvent(int type, CCObject *object)
-{
-    CScriptEvent *event = new CScriptEvent;
-    if (event)
-    {
-        event->type = type;
-        event->creator = object->CGameObject_data.Get();
-    }
-    return event;
-}
-
-// FUNCTION: 0x0075BEA0
-bool Plots::RunPlotScript(int eventType, const ECBase::ECString &script, const ECBase::ECString &templateResRef,
-                          const ECBase::ECString &plotGuid, int entryType, int flag, int ownerId,
-                          unsigned char newValue, unsigned char oldValue)
-{
-    int result = -1;
-    CCParty *party = PlayerParty(ExoPlayer(g_clientExoApp));
-    if (party != 0)
-    {
-        int id = g_clientExoApp->GetControlledCreatureId();
-        CCObject *obj = g_clientExoApp->GetCreatureById(id);
-        if (obj != 0)
-        {
-            CScriptEvent *ev = CreatePlotEvent(eventType, obj);
-            if (ev != 0)
-            {
-                ev->SetString(0, &plotGuid);
-                ev->SetString(1, &templateResRef);
-                ev->SetInteger(1, flag);
-                ev->SetInteger(2, newValue);
-                ev->SetInteger(3, oldValue);
-                ev->SetInteger(4, flag > 0x7f);
-                ev->SetInteger(5, entryType);
-                ev->SetObject(0, ownerId);
-                obj->RunScriptWithEvent(ev, (void *)&script);
-                int outType;
-                int value;
-                if (g_pVirtualMachine->GetReturnInteger(&outType, &value) != 0)
-                {
-                    result = value;
-                }
-                delete ev;
-            }
-        }
-    }
-    bool r = result != 0;
-    return r;
 }

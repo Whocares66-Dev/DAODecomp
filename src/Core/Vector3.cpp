@@ -360,14 +360,6 @@ bool Vector3::IsZeroXYZ() const
     return !(x != 0.0f || y != 0.0f || z != 0.0f);
 }
 
-// From src/Core/0x00679FB0_Vector3_Length2D.cpp
-// FUNCTION: 0x00679FB0
-float Vector3::Length2D(float *v)
-{
-    __declspec(align(16)) Vector3 t(v[0], v[1], 0.0f);
-    return sqrtf(t.Dot(t));
-}
-
 // FUNCTION: 0x0076EA20
 Vector3 *__cdecl Vector3::ProjectOnto(Vector3 *__restrict out, const Vector3 *a, const Vector3 *b)
 {

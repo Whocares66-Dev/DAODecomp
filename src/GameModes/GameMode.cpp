@@ -113,54 +113,6 @@ static __forceinline void ClearTokenObject(const ECBase::ECString &name)
     tm->ClearObject(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
 
-// Inline linkage keeps VC8 from propagating the callee's register usage into
-// RegisterClass.
-// FUNCTION: 0x0064CAF0
-inline __declspec(noinline) Messages::ClassInfo *GameMode::StaticClassInfo() throw()
-{
-    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
-}
-
-// From src/GameModes/0x0064D250_GameMode_GetLoadKind.cpp
-// FUNCTION: 0x0064D250
-unsigned short GameMode::GetLoadKind()
-{
-    return 0;
-}
-
-// FUNCTION: 0x0064D260
-GameMode::GameMode(const GameMode &other)
-    : SmartObject(other), cameraRig(other.cameraRig), modeNumber(other.modeNumber), field_0x60(other.field_0x60),
-      positionBlendFlag(other.positionBlendFlag), disablesSaving(other.disablesSaving),
-      enablesSaving(other.enablesSaving), field_0x6C(other.field_0x6C), enterTime(other.enterTime),
-      idleTime(other.idleTime), lastAxis(other.lastAxis), field_0x80(other.field_0x80)
-{
-}
-
-// From src/GameModes/0x0064D2E0_GameMode_GetClassInfo.cpp
-// FUNCTION: 0x0064D2E0
-Messages::ClassInfo *GameMode::GetClassInfo()
-{
-    return (Messages::ClassInfo *)(StaticClassInfo());
-}
-
-// From src/GameModes/0x0064D3A0_GameMode_Clone.cpp
-// FUNCTION: 0x0064D3A0
-SmartData::SmartObject *GameMode::Clone()
-{
-    return new GameMode(*this);
-}
-
-// FUNCTION: 0x0064D410
-void GameMode::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        SmartData::SmartObject::RegisterClass();
-        GameMode::RegisterMessageHandlers();
-    }
-}
-
 // From src/GameModes/0x0068CD50_GameModeDialog_UpdateCursorShape.cpp
 // FUNCTION: 0x0068CD50
 void GameModeDialog::UpdateCursorShape(float dt)
@@ -521,11 +473,6 @@ bool GameMode::IsFinished()
     return false;
 }
 
-bool GameMode::IsInterruptible()
-{
-    return false;
-}
-
 bool GameMode::RunsAmbientDialog()
 {
     return false;
@@ -537,11 +484,6 @@ bool GameMode::RunsPerception()
 }
 
 bool GameMode::ShouldShowSelectionRings()
-{
-    return false;
-}
-
-bool GameMode::TakesData()
 {
     return false;
 }

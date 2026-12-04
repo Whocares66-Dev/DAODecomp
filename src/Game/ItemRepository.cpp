@@ -17,27 +17,6 @@ inline DirtyFlaggable::~DirtyFlaggable()
     s_registry.RemoveValue(p);
 }
 
-// From src/Game/0x0069FA00_ItemRepository_CountItemsIf.cpp
-// FUNCTION: 0x0069FA00
-int ItemRepository::CountItemsIf(bool (*predicate)(void *))
-{
-    int count = 0;
-    ItemIteratorHandle handle(reinterpret_cast<ItemLocation *>(this));
-
-    while (handle.handle ? reinterpret_cast<ItemIteratorImpl *>(handle.handle)->IsValidBool() : false)
-    {
-        if (!handle.handle)
-            break;
-        void *item = reinterpret_cast<ItemIteratorImpl *>(handle.handle)->Current();
-        if (item && predicate(item))
-            ++count;
-        if (!handle.handle)
-            break;
-        reinterpret_cast<ItemIteratorImpl *>(handle.handle)->Next();
-    }
-    return count;
-}
-
 // From src/Game/0x0080D2A0_ItemRepository_ItemRepository.cpp
 // FUNCTION: 0x0080D2A0
 ItemRepository::~ItemRepository()

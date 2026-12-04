@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x007310F0..0x00733930 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "OnlineFeatures.h"
 #include "GUI/GUIInventory.h"
 #include "GUI/GUIScene.h"
@@ -14,7 +17,6 @@
 #include "EclipseGame.h"
 #include "Equipment.h"
 #include "ItemMove.h"
-
 #include "FilteredGroupedItemView.h"
 #include "Inventory.h"
 #include "ItemIteratorHandle.h"
@@ -37,14 +39,14 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 
-#undef GetObject
-
 Messages::ClassInfo GUI::GUIInventory::s_classInfo = {-1, 0};
+
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 namespace GUI
 {
 void __fastcall WriteHeroStatsXml(GUIPaperdoll *p);
+
 }
 
 static __forceinline void ClearTokenObject(const ECBase::ECString &name)
@@ -120,24 +122,31 @@ inline Messages::Private::MessageHandler::MessageHandler()
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, PartyBackpackChangedMessage,
                                                         &GUI::GUIInventory::HandleMessage>
     PartyBackpackChangedHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, PartyPlotItemsChangedMessage,
                                                         &GUI::GUIInventory::HandleMessage>
     PartyPlotItemsChangedHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, ContainerChangedMessage,
                                                         &GUI::GUIInventory::HandleMessage>
     ContainerChangedHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, SelectedGUICharacterChangedMessage,
                                                         &GUI::GUIInventory::HandleMessage>
     SelectedGUICharacterChangedHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, SetItemListFilterMessage,
                                                         &GUI::GUIInventory::HandleMessage>
     SetItemListFilterHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, GUI::ForceInventoryRefreshMessage,
                                                         &GUI::GUIInventory::HandleMessage>
     ForceInventoryRefreshHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, ClearNewlyAcquiredFlagMessage,
                                                         &GUI::GUIInventory::HandleMessage>
     ClearNewlyAcquiredFlagHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIInventory, SetBackpackSortMessage,
                                                         &GUI::GUIInventory::HandleMessage>
     SetBackpackSortHandler;
@@ -148,30 +157,37 @@ template <> inline PartyBackpackChangedHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage);
 }
+
 template <> inline PartyPlotItemsChangedHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUIInventory::HandleMessage_PartyPlotItemsChangedMessage);
 }
+
 template <> inline ContainerChangedHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUIInventory::HandleMessage_ContainerChangedMessage);
 }
+
 template <> inline SelectedGUICharacterChangedHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUIInventory::HandleMessage_SelectedGUICharacterChangedMessage);
 }
+
 template <> inline SetItemListFilterHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUIInventory::HandleMessage_SetItemListFilterMessage);
 }
+
 template <> inline ForceInventoryRefreshHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage);
 }
+
 template <> inline ClearNewlyAcquiredFlagHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUIInventory::HandleMessage_ClearNewlyAcquiredFlagMessage);
 }
+
 template <> inline SetBackpackSortHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUIInventory::HandleMessage_SetBackpackSortMessage);
@@ -186,6 +202,29 @@ inline void *GUI::ForceInventoryRefreshMessage::GetType()
     }
     return &s_classInfo;
 }
+
+#include "GUI/GUIMain.h"
+
+// result on the fall-through path.
+
+namespace GUI
+{
+Messages::ClassInfo GUIMain::s_classInfo = {-1, 0};
+
+}
+
+#include "GUI/GUICutscene.h"
+
+namespace GUI
+{
+Messages::ClassInfo GUICutscene::s_classInfo = {-1, 0};
+
+}
+
+#include "GUI/GUIConversation.h"
+#include "GUI/GUISystem.h"
+
+Messages::ClassInfo GUI::GUIConversation::s_classInfo = {-1, 0};
 
 // FUNCTION: 0x007310F0
 GUI::GUIInventory::~GUIInventory()
@@ -666,4 +705,126 @@ GUI::GUIInventory::GUIInventory()
     MessageFactoryRegistry::Get()->RegisterText<ClearNewlyAcquiredFlagMessage>(L"ClearNewlyAcquiredFlagMessage");
     MessageFactoryRegistry::Get()->RegisterText<SetBackpackSortMessage>(L"SetBackpackSortMessage");
     heroSelected = 0;
+}
+
+namespace GUI
+{
+// FUNCTION: 0x00733150
+GUIMain::~GUIMain()
+{
+}
+
+// FUNCTION: 0x00733200
+Messages::ClassInfo *GUIMain::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// FUNCTION: 0x00733230
+void GUIMain::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1 && static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+    {
+        SmartData::SmartObject::RegisterClass();
+    }
+}
+
+// FUNCTION: 0x00733270
+SmartData::SmartObject *GUIMain::Clone()
+{
+    return new GUIMain(*this);
+}
+
+// FUNCTION: 0x00733320
+GUIMain::GUIMain() : GUIScene(L"Main", L"MainUI", 1, 0, 0), GUIMain_data(s_defaultMinimapDistance)
+{
+    SmartData::TokenManager::Get()->RegisterToken(L"GUIMain", this);
+    AddNamedMember(L"MinimapDistance", &GUIMain_data);
+}
+
+// the exe folds this body with GUI::GUIArmyControl::OnShow (0x0072B2A0)
+void GUIMain::OnShow()
+{
+    GUIScene::OnShow();
+}
+
+// the exe folds this body with GUI::GUITactics::Close (0x0072DB00)
+void GUIMain::Close()
+{
+    GUIScene::Close();
+}
+
+// FUNCTION: 0x007334C0
+GUICutscene::GUICutscene() : GUIScene(L"Cutscene", L"Cutscene", 5, 0, 0)
+{
+}
+
+// FUNCTION: 0x00733580
+GUICutscene::~GUICutscene()
+{
+}
+
+// FUNCTION: 0x007335D0
+Messages::ClassInfo *GUICutscene::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// FUNCTION: 0x00733620
+void GUICutscene::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1 && static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+    {
+        SmartData::SmartObject::RegisterClass();
+    }
+}
+
+// FUNCTION: 0x00733660
+SmartData::SmartObject *GUICutscene::Clone()
+{
+    return new GUICutscene(*this);
+}
+
+} // namespace GUI
+
+// FUNCTION: 0x007336E0
+GUI::GUIConversation::GUIConversation() : GUIScene(L"Conversation", L"conversation", 5, 0, 0)
+{
+}
+
+// FUNCTION: 0x007337A0
+GUI::GUIConversation::~GUIConversation()
+{
+}
+
+// FUNCTION: 0x007337F0
+Messages::ClassInfo *GUI::GUIConversation::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// FUNCTION: 0x00733840
+void GUI::GUIConversation::OnShow()
+{
+    GUISystem *guiSystem = system;
+    guiSystem->CloseScreen(*filename.GetValueAddress());
+    GUIScene::OnShow();
+}
+
+// The inherited return type is int. This override leaves EAX unspecified when
+// already registered.
+// FUNCTION: 0x00733870
+void GUI::GUIConversation::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+            SmartData::SmartObject::RegisterClass();
+    }
+}
+
+// FUNCTION: 0x007338B0
+SmartData::SmartObject *GUI::GUIConversation::Clone()
+{
+    return new GUIConversation(*this);
 }

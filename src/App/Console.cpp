@@ -66,35 +66,10 @@ void __cdecl ReloadChangedResources(bool flag);
 
 namespace Console
 {
-// FUNCTION: 0x00616A90
-void *__cdecl Command_RefreshModuleResources()
-{
-    ECResMan::ReloadChangedResources(false);
-    return (void *)L"Module Resources Refreshed";
-}
 } // namespace Console
 
 namespace Console
 {
-// FUNCTION: 0x00616C70
-unsigned short *__cdecl AddRecipe(unsigned short *args)
-{
-    static ECBase::ECString s_result;
-    ((ECBase::ECString &)s_result).Assign(L"AddRecipe [recipe ID]");
-    ECBase::ECString line((const wchar_t *)args);
-    int recipe = ((ECBase::ECString *)&line)->WideToLongSigned();
-    if (line != (const wchar_t *)0)
-    {
-        CCParty *party = g_clientExoApp->GetParty();
-        if (party != 0 && party->inventory != 0)
-        {
-            party->inventory->LearnRecipe(recipe);
-            ECBase::ECString::Format(&s_result, L"Added recipe %d", recipe);
-        }
-    }
-    unsigned short *r = (unsigned short *)s_result.c_str();
-    return r;
-}
 } // namespace Console
 
 // FUNCTION: 0x00840B30

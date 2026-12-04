@@ -67,15 +67,6 @@ __declspec(noinline) void __fastcall CopyJointSpringDesc(void *, void *, float *
 } // namespace Physics
 
 // From
-// src/Physics/0x0057F3F0_GraphicsStructures_PHYToBlueprintBuilder_GetBlueprint.cpp
-// FUNCTION: 0x0057F3F0
-Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsStructures::PHYToBlueprintBuilder::
-    GetBlueprint()
-{
-    return Multithreading::SynchSafePointer<ObjectBlueprint>(data);
-}
-
-// From
 // src/Physics/0x005AED20_GraphicsStructures_PHYToBlueprintBuilder_GetXml.cpp
 // FUNCTION: 0x005AED20
 void GraphicsStructures::PHYToBlueprintBuilder::GetXml(ECBase::ECString *outWString)

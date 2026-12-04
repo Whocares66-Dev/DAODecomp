@@ -1,43 +1,18 @@
+// The original translation unit of the object 0x00568C70..0x00568F20 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "GraphicsStructures/Dependency.h"
 #include "GraphicsStructures/Object.h"
-
 #include <string.h>
 #include "Math/Vector4f.h"
 #include "GraphicsStructures/ObjectNode.h"
-
-// FUNCTION: 0x00542EA0
-void GraphicsStructures::ObjectAttachDependency::SetOffsetTranslation(const Math::VectorUA4f *translation)
-{
-    if (static_cast<const void *>(offsetTranslation) != translation)
-    {
-        memcpy(offsetTranslation, translation, sizeof(offsetTranslation));
-    }
-}
-
-// FUNCTION: 0x00542ED0
-void GraphicsStructures::ObjectAttachDependency::SetOffsetRotation(Math::VectorUA4f rotation)
-{
-    offsetRotation[0] = rotation.x;
-    offsetRotation[1] = rotation.y;
-    offsetRotation[2] = rotation.z;
-    offsetRotation[3] = rotation.w;
-}
-
-// Emit the vftable and its deleting destructor for verification.
-// FUNCTION: 0x00542EF0 GraphicsStructures::ObjectAttachDependency::`scalar deleting destructor'
-void DestroyObjectAttachDependencyForVtable(GraphicsStructures::ObjectAttachDependency *dependency)
-{
-    dependency->GraphicsStructures::ObjectAttachDependency::~ObjectAttachDependency();
-}
-
-// FUNCTION: 0x0054A3E0
-void GraphicsStructures::ObjectAttachDependency::RemoveFromFollower()
-{
-    if (follower != 0)
-    {
-        follower->RemoveDependency(this);
-    }
-}
+#include "GraphicsStructures/NodeAttachDependency.h"
+#include "Math/Float4.h"
+#include <xmmintrin.h>
+#include <math.h>
+#include "ECBase/ECString.h"
 
 // FUNCTION: 0x00568C70
 void GraphicsStructures::ObjectAttachDependency::GetMemoryFootprint(int *total, int *other)
@@ -72,36 +47,58 @@ void GraphicsStructures::ObjectAttachDependency::OnDetached()
     }
 }
 
-// FUNCTION: 0x00568EF0
-void GraphicsStructures::ObjectAttachDependency::SetTarget(void *target)
+// From
+// src/Rendering/0x00568CF0_GraphicsStructures_NodeAttachDependency_Update.cpp
+// FUNCTION: 0x00568CF0
+bool GraphicsStructures::NodeAttachDependency::Update()
 {
-    this->target = static_cast<Object *>(target);
-    if (target != 0)
-    {
-        follower->SetCrustFollowedObject(target);
-        ObjectNode *node = this->target->FindNodeByName(&targetNodeName);
-        if (node != 0)
-        {
-            targetNode = node;
-        }
-    }
+    targetNode->EnsureTransformsUpdated();
+    followerNode->CopyLocalTransformFrom(targetNode);
+    return true;
 }
 
-// From src/Rendering/0x00542DD0_GraphicsStructures_ObjectAttachDependency_ObjectAttachDependency.cpp
-// FUNCTION: 0x00542DD0
-GraphicsStructures::ObjectAttachDependency::ObjectAttachDependency(Object *childObject)
+// From
+// src/Rendering/0x00568D10_GraphicsStructures_NodeAttachDependency_GetMemoryFootprint.cpp
+// FUNCTION: 0x00568D10
+void GraphicsStructures::NodeAttachDependency::GetMemoryFootprint(int *total, int *other)
 {
-    follower = childObject;
-    const Math::Vector4f &t = *Math::Vector4f::UnitW();
-    offsetTranslation[0] = t.x;
-    offsetTranslation[1] = t.y;
-    offsetTranslation[2] = t.z;
-    offsetTranslation[3] = t.w;
-    const Math::VectorUA4f *p = Math::VectorUA4f::UnitW();
-    offsetRotation[0] = p->x;
-    offsetRotation[1] = p->y;
-    offsetRotation[2] = p->z;
-    offsetRotation[3] = p->w;
+    *total = 0;
+    *other = 0;
+    *total += 0x30;
+}
+
+GraphicsStructures::NodeAttachDependency *CreateNodeAttachDependencyForVtable();
+
+void GraphicsStructures::Dependency::OnAttached()
+{
+}
+
+void GraphicsStructures::Dependency::OnDetached()
+{
+}
+
+// From src/Core/0x00568D30_Math_Vector4f_AddHomogeneous.cpp
+// FUNCTION: 0x00568D30
+Math::Vector4f *Math::Vector4f::AddHomogeneous(const Vector4f *other)
+{
+    Math::Vector4f tmp(other->x, other->y, other->z, other->w);
+    this->NormalizeW();
+    tmp.NormalizeW();
+    float keepW = this->w;
+    _mm_store_ps((float *)this, _mm_add_ps(_mm_load_ps((float *)this), _mm_load_ps(&tmp.x)));
+    this->w = keepW;
+    return this;
+}
+
+// From src/Rendering/0x00568D90_GraphicsStructures_Dependency_Detach.cpp
+// FUNCTION: 0x00568D90
+void GraphicsStructures::Dependency::Detach()
+{
+    if (this->target != 0)
+    {
+        this->target->RemoveDependent(this);
+    }
+    this->Clear();
 }
 
 // FUNCTION: 0x00568DB0
@@ -146,4 +143,19 @@ bool GraphicsStructures::ObjectAttachDependency::Update()
     follower->SetPlace(reinterpret_cast<const Math::Vector4f *>(&pos));
     follower->SetOrientation(&rot);
     return r;
+}
+
+// FUNCTION: 0x00568EF0
+void GraphicsStructures::ObjectAttachDependency::SetTarget(void *target)
+{
+    this->target = static_cast<Object *>(target);
+    if (target != 0)
+    {
+        follower->SetCrustFollowedObject(target);
+        ObjectNode *node = this->target->FindNodeByName(&targetNodeName);
+        if (node != 0)
+        {
+            targetNode = node;
+        }
+    }
 }

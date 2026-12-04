@@ -5,13 +5,6 @@
 Messages::ClassInfo UpdateLanguageSelectionMessage::s_classInfo = {-1, 0};
 unsigned int UpdateLanguageSelectionMessage::GetType::s_guard;
 
-// From src/Messaging/0x006197C0_UpdateLanguageSelectionMessage_Create.cpp
-// FUNCTION: 0x006197C0
-void *UpdateLanguageSelectionMessage::Create()
-{
-    return new UpdateLanguageSelectionMessage();
-}
-
 // From src/Messaging/0x0061A730_UpdateLanguageSelectionMessage_GetType.cpp
 // FUNCTION: 0x0061A730
 void *UpdateLanguageSelectionMessage::GetType()

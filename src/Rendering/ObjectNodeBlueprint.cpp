@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00571520..0x00572500 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
 #include "GraphicsStructures/Object.h"
 #include "Math/VectorUA4f.h"
@@ -13,6 +16,60 @@
 #include "Quaternion.h"
 #include "GraphicsStructures/ModelExport.h"
 #include "GraphicsStructures/ExportValue.h"
+#include "GraphicsStructures/ObjectBlueprint.h"
+#include "StringMap.h"
+#include "ECBase/ECString.h"
+#include "Math/Float4.h"
+#include <vector>
+
+namespace ECBase
+{
+inline size_t hash_value(const ECString &value)
+{
+    return stdext::hash_value(value.textref());
+}
+
+} // namespace ECBase
+
+typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintHandle;
+
+typedef GraphicsStructures::Morph::TargetEntry TargetEntry;
+
+typedef GraphicsStructures::Morph::TargetMap TargetMap;
+
+template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::Find(const K &key)
+{
+    Cursor r;
+    r.second = false;
+    typename Map::iterator i = map.find(key);
+    if (i != map.end())
+    {
+        r.second = true;
+        r.first = i;
+    }
+    return r;
+}
+
+template <> __declspec(noinline) TargetMap::StringMap(TargetEntry value);
+
+template <> inline __declspec(noinline) TargetMap::~StringMap();
+
+template <> bool TargetMap::Insert(const ECBase::ECString &key, const TargetEntry &value);
+
+template <>
+StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::StringMap(GraphicsStructures::Morph::NodeInfo);
+
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "Multithreading/Event.h"
+#include "GraphicsStructures/ConstructMergeObjectTask.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "Multithreading/Mutex.h"
+#include "GraphicsStructures/ConstructCrustObjectTask.h"
+#include "ECMemory/Pools.h"
+
+void __cdecl PushPoolId(unsigned int id);
+
+void __cdecl PopPoolId(unsigned int id) throw();
 
 // FUNCTION: 0x00571520
 void GraphicsStructures::ObjectNodeBlueprint::CollectResourceFootprint(void *collector)
@@ -22,6 +79,40 @@ void GraphicsStructures::ObjectNodeBlueprint::CollectResourceFootprint(void *col
         drawBatch->CollectResourceFootprint(static_cast<Graphics::MemoryFootprintTally *>(collector));
     }
 }
+
+// From
+// src/Rendering/0x00571540_GraphicsStructures_ExportValue_GetValuePointer.cpp
+// FUNCTION: 0x00571540
+void *GraphicsStructures::ExportValue::GetValuePointer()
+{
+    switch (valueType)
+    {
+    case 0:
+        return target;
+    case 1:
+        return target;
+    case 2:
+        return target;
+    case 3:
+        return target;
+    default:
+        return 0;
+    }
+}
+
+// folded in the exe with Stub::GetDword_0x20 (0x009601A0)
+template <unsigned int Type> const wchar_t *GraphicsStructures::ExportValue::GetName() const
+{
+    return name;
+}
+
+template __declspec(noinline) const wchar_t *GraphicsStructures::ExportValue::GetName<0>() const;
+
+template __declspec(noinline) const wchar_t *GraphicsStructures::ExportValue::GetName<1>() const;
+
+template __declspec(noinline) const wchar_t *GraphicsStructures::ExportValue::GetName<2>() const;
+
+template __declspec(noinline) const wchar_t *GraphicsStructures::ExportValue::GetName<3>() const;
 
 // FUNCTION: 0x00571570
 int GraphicsStructures::ObjectNodeBlueprint::GetTreeSize(int arg)
@@ -166,6 +257,13 @@ void GraphicsStructures::ObjectNodeBlueprint::CollectMaterialNames(std::vector<s
     }
 }
 
+// From src/Rendering/0x00571B30_GraphicsStructures_Morph_HasNode.cpp
+// FUNCTION: 0x00571B30
+bool GraphicsStructures::Morph::HasNode(const std::wstring *name)
+{
+    return nodes.HasKey(*reinterpret_cast<const ECBase::ECString *>(name));
+}
+
 // FUNCTION: 0x00571CA0
 GraphicsStructures::ObjectNodeBlueprint::~ObjectNodeBlueprint()
 {
@@ -185,7 +283,60 @@ GraphicsStructures::ObjectNodeBlueprint::~ObjectNodeBlueprint()
     }
 }
 
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+unsigned char GraphicsStructures::ObjectNodeBlueprint::GetUseVariationTint()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void GraphicsStructures::ObjectNodeBlueprint::AttachToObject(void *, void *)
+{
+}
+
+// folded in the exe with Stub::GetAddress_0x40 (0x00571500)
+void *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0x40()
+{
+    return bindMatrix;
+}
+
+// folded in the exe with Stub::GetAddress_0x80 (0x00533030)
+void *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0x80()
+{
+    return bindInverseMatrix;
+}
+
+// folded in the exe with Stub::GetAddress_0xC0 (0x00571510)
+ECBase::ECString *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0xC0()
+{
+    return &name;
+}
+
+// folded in the exe with 0x006EF100
+float *GraphicsStructures::ObjectNodeBlueprint::GetRestRotation()
+{
+    return &rotation.x;
+}
+
+// FUNCTION: 0x00571E20
+void GraphicsStructures::ObjectNodeBlueprint::AddExportBinding(Object *owner, void *source, void *destination,
+                                                               unsigned char size)
+{
+    typedef Object::ExportCopy ExportCopy;
+    ECBase::ECDynArray<ExportCopy> &copies = owner->exportCopies;
+    unsigned count = copies.size();
+    _ReadWriteBarrier();
+    if (count == copies.capacity())
+        copies.reserve(count + 4);
+    copies.resize(count + 1);
+    ExportCopy &copy = copies[count];
+    copy.size = size;
+    copy.source = source;
+    copy.destination = destination;
+}
+
 extern "C" void _ReadWriteBarrier();
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 template __declspec(noinline) void std::vector<GraphicsStructures::Object::ExportCopy>::resize(unsigned int);
@@ -197,6 +348,71 @@ GraphicsStructures::ObjectNodeBlueprint::ObjectNodeBlueprint()
 {
     physicsDescription = 0;
     drawBatch = 0;
+}
+
+// FUNCTION: 0x00571F90
+void GraphicsStructures::ObjectNodeBlueprint::BindExportValues(Object *target, ObjectNode *node)
+{
+    unsigned int count = exportValues.InlineSize();
+    unsigned char isObjectLevel = 0;
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        ModelExport &entry = exportValues[i];
+        if (entry.valueIndex < target->exportValues.InlineSize())
+        {
+            bool bound = false;
+            ExportValue &value = target->exportValues[entry.valueIndex];
+            if (value.valueType != 4)
+                bound = true;
+            switch (entry.controllerType)
+            {
+            case 0: {
+                void *source = node->GetExportValue(entry.variableType, &isObjectLevel);
+                if (bound)
+                    AddExportBinding(target, value.GetValuePointer(), source, 16);
+                else
+                {
+                    value.Init2(source, const_cast<wchar_t *>(entry.name.c_str()));
+                    value.valueType = 1;
+                }
+                break;
+            }
+            case 2: {
+                float *source = static_cast<float *>(node->GetExportValue(entry.variableType, &isObjectLevel));
+                if (bound)
+                    AddExportBinding(target, value.GetValuePointer(), source, 16);
+                else
+                {
+                    value.Init2(source, const_cast<wchar_t *>(entry.name.c_str()));
+                    value.valueType = 2;
+                }
+                break;
+            }
+            case 3: {
+                float *source = static_cast<float *>(node->GetExportValue(entry.variableType, &isObjectLevel));
+                if (bound)
+                    AddExportBinding(target, value.GetValuePointer(), source, 4);
+                else
+                {
+                    value.InitScalar2(source, const_cast<wchar_t *>(entry.name.c_str()));
+                    value.valueType = 0;
+                }
+                break;
+            }
+            case 9: {
+                int *source = static_cast<int *>(node->GetExportValue(entry.variableType, &isObjectLevel));
+                if (bound)
+                    AddExportBinding(target, value.GetValuePointer(), source, 16);
+                else
+                {
+                    value.Init(source, const_cast<wchar_t *>(entry.name.c_str()));
+                    value.valueType = 3;
+                }
+                break;
+            }
+            }
+        }
+    }
 }
 
 // FUNCTION: 0x00572230
@@ -271,133 +487,20 @@ void GraphicsStructures::ObjectNodeBlueprint::ApplyMorph(void *morphHandle, cons
     }
 }
 
-// FUNCTION: 0x005B0AA0
-void GraphicsStructures::ObjectNodeEmitterTargetBlueprint::GetMemoryFootprint(int *a, int *b)
+// FUNCTION: 0x005724A0
+void GraphicsStructures::ConstructCrustObjectTask::SetParameters(Multithreading::Event *event,
+                                                                 const ECBase::ECString &name,
+                                                                 const ECBase::ECString &effectName,
+                                                                 Graphics::IBaseObject *target, int maxInt, int pool,
+                                                                 int a4, int a5, int mask)
 {
-    int &main = *a;
-    int &other = *b;
-    int baseMain, baseOther;
-    main = 0;
-    other = 0;
-    main += 0x190;
-    ObjectNodeBlueprint::GetMemoryFootprint(&baseMain, &baseOther);
-    main += baseMain;
-    other += baseOther;
-}
-
-// FUNCTION: 0x00571F90
-void GraphicsStructures::ObjectNodeBlueprint::BindExportValues(Object *target, ObjectNode *node)
-{
-    unsigned int count = exportValues.InlineSize();
-    unsigned char isObjectLevel = 0;
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        ModelExport &entry = exportValues[i];
-        if (entry.valueIndex < target->exportValues.InlineSize())
-        {
-            bool bound = false;
-            ExportValue &value = target->exportValues[entry.valueIndex];
-            if (value.valueType != 4)
-                bound = true;
-            switch (entry.controllerType)
-            {
-            case 0: {
-                void *source = node->GetExportValue(entry.variableType, &isObjectLevel);
-                if (bound)
-                    AddExportBinding(target, value.GetValuePointer(), source, 16);
-                else
-                {
-                    value.Init2(source, const_cast<wchar_t *>(entry.name.c_str()));
-                    value.valueType = 1;
-                }
-                break;
-            }
-            case 2: {
-                float *source = static_cast<float *>(node->GetExportValue(entry.variableType, &isObjectLevel));
-                if (bound)
-                    AddExportBinding(target, value.GetValuePointer(), source, 16);
-                else
-                {
-                    value.Init2(source, const_cast<wchar_t *>(entry.name.c_str()));
-                    value.valueType = 2;
-                }
-                break;
-            }
-            case 3: {
-                float *source = static_cast<float *>(node->GetExportValue(entry.variableType, &isObjectLevel));
-                if (bound)
-                    AddExportBinding(target, value.GetValuePointer(), source, 4);
-                else
-                {
-                    value.InitScalar2(source, const_cast<wchar_t *>(entry.name.c_str()));
-                    value.valueType = 0;
-                }
-                break;
-            }
-            case 9: {
-                int *source = static_cast<int *>(node->GetExportValue(entry.variableType, &isObjectLevel));
-                if (bound)
-                    AddExportBinding(target, value.GetValuePointer(), source, 16);
-                else
-                {
-                    value.Init(source, const_cast<wchar_t *>(entry.name.c_str()));
-                    value.valueType = 3;
-                }
-                break;
-            }
-            }
-        }
-    }
-}
-
-// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-unsigned char GraphicsStructures::ObjectNodeBlueprint::GetUseVariationTint()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GraphicsStructures::ObjectNodeBlueprint::AttachToObject(void *, void *)
-{
-}
-
-// folded in the exe with Stub::GetAddress_0x40 (0x00571500)
-void *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0x40()
-{
-    return bindMatrix;
-}
-
-// folded in the exe with Stub::GetAddress_0x80 (0x00533030)
-void *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0x80()
-{
-    return bindInverseMatrix;
-}
-
-// folded in the exe with Stub::GetAddress_0xC0 (0x00571510)
-ECBase::ECString *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0xC0()
-{
-    return &name;
-}
-
-// folded in the exe with 0x006EF100
-float *GraphicsStructures::ObjectNodeBlueprint::GetRestRotation()
-{
-    return &rotation.x;
-}
-
-// FUNCTION: 0x00571E20
-void GraphicsStructures::ObjectNodeBlueprint::AddExportBinding(Object *owner, void *source, void *destination,
-                                                               unsigned char size)
-{
-    typedef Object::ExportCopy ExportCopy;
-    ECBase::ECDynArray<ExportCopy> &copies = owner->exportCopies;
-    unsigned count = copies.size();
-    _ReadWriteBarrier();
-    if (count == copies.capacity())
-        copies.reserve(count + 4);
-    copies.resize(count + 1);
-    ExportCopy &copy = copies[count];
-    copy.size = size;
-    copy.source = source;
-    copy.destination = destination;
+    doneEvent = event;
+    first = name;
+    second = effectName;
+    crustTarget = target;
+    maxLimit = maxInt;
+    poolId = pool;
+    paramA = a4;
+    paramB = a5;
+    groupsMask = mask;
 }

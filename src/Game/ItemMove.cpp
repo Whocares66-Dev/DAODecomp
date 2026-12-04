@@ -33,37 +33,3 @@ ItemMove::ItemMove(const ItemMove &other)
       itemChanged(other.itemChanged), count(other.count), message(other.message)
 {
 }
-
-// From src/Game/0x007616C0_ItemMove_ItemMove.cpp
-// FUNCTION: 0x007616C0
-ItemMove::~ItemMove()
-{
-}
-
-// From src/Game/0x007617F0_ItemMove_ItemMove.cpp
-// FUNCTION: 0x007617F0
-ItemMove::ItemMove() : success(0), item(0), displaced(0), itemChanged(0), count(0)
-{
-}
-
-// From src/Game/0x007621E0_ItemMove_DestroyDisplacedItems.cpp
-// FUNCTION: 0x007621E0
-void ItemMove::DestroyDisplacedItems()
-{
-    for (unsigned int i = 0; i < displaced.size(); ++i)
-    {
-        displaced[i]->ForScript_DestroyObject(0);
-    }
-    displaced.Clear(false);
-}
-
-// From src/Game/0x00762FB0_ItemMove_MoveItemsTo.cpp
-// FUNCTION: 0x00762FB0
-void ItemMove::MoveItemsTo(ItemLocation *holder)
-{
-    for (unsigned int i = 0; i < displaced.size(); ++i)
-    {
-        ItemLocation::MoveItemFindingPlace(displaced[i], holder);
-    }
-    displaced.Clear(false);
-}

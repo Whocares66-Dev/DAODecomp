@@ -1,4 +1,9 @@
+// The original translation unit of the object 0x00653650..0x00679670 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #define LOCSTRING_ASSIGN
+#define _interlockedbittestandset sdk_interlockedbittestandset
+#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include "Command.h"
@@ -87,8 +92,6 @@
 #include "EffectMatcherVector.h"
 #include "EffectsHolder.h"
 #include "ItemIteratorHandle.h"
-#define _interlockedbittestandset sdk_interlockedbittestandset
-#define _interlockedbittestandreset sdk_interlockedbittestandreset
 #include "ItemIteratorImpl.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
@@ -105,7 +108,6 @@
 #include "GUI/GUIGeneralScoreboard.h"
 #include "Notifications.h"
 #include "WorldMap.h"
-
 #include "CCCreatureStats.h"
 #include "CGameObjectArray.h"
 #include "GroupHostility.h"
@@ -135,10 +137,8 @@
 #include "ArmyControl.h"
 #include "TutorialControl.h"
 #include "CreatureProperty.h"
-
 #include "GUI/ShowContainerGUIMessage.h"
 #include "SEffectsHolder.h"
-
 #include "EC/WorldTimer.h"
 #include "GdaTables.h"
 #include "OpenStoreMessage.h"
@@ -154,22 +154,27 @@
 #include "RandomGenerator.h"
 #include "Math/Sphere.h"
 #include "ECBase/ECDynArrayOps.h"
-
 #undef LOCSTRING_ASSIGN
-
 #undef GetObject
 
 template __declspec(noinline) void std::vector<int>::push_back(const int &value);
+
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 extern const int DAT_00B5940C;
+
 extern const unsigned char DAT_00B593FC;
+
 extern const unsigned char DAT_00B59400;
+
 extern const unsigned char DAT_00B59403;
+
 extern const float g_lineOfSightEyeHeight;
+
 extern const int g_invalidTeamId;
 
 extern CClientOptions *g_ClientOptions;
+
 extern CRules *g_rules;
 
 __forceinline ScriptVariableTable *TableAt(int base, int offset)
@@ -196,12 +201,14 @@ inline __declspec(noinline) Inventory **SmartData::Attribute<Inventory *,
 {
     return &value;
 }
+
 template <>
 inline __declspec(noinline) Backpack **SmartData::Attribute<Backpack *,
                                                             SmartData::IndexedPointerMemberLookup>::GetValueAddress()
 {
     return &value;
 }
+
 template <>
 inline __declspec(noinline) Money **SmartData::Attribute<Money *, SmartData::PointerMemberLookup>::GetValueAddress()
 {
@@ -209,13 +216,16 @@ inline __declspec(noinline) Money **SmartData::Attribute<Money *, SmartData::Poi
 }
 
 extern const bool DAT_00B59409;
+
 extern int g_timeBeforeDecay;
+
 extern unsigned int g_inventoryFlags;
 
 #pragma intrinsic(_ReadWriteBarrier)
 #pragma intrinsic(_WriteBarrier)
 
 bool __cdecl IsObjectNearCameraFocus(CCObject *obj);
+
 unsigned char __cdecl IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
 
 int __stdcall GetCreatureProperty(float *value);
@@ -345,12 +355,14 @@ static __forceinline const ECBase::ECString &NamedCreatureTag(const ECBase::ECSt
 {
     return tag;
 }
+
 static __forceinline float ReadManaOrStaminaCurrent(CreatureProperties &properties)
 {
     if (properties.InlineSize() > 8 && *properties.GetOrDefault(8) != 0)
         return (*properties.GetProperty(8))->GetCurrent();
     return 0.0f;
 }
+
 static __forceinline float ReadManaOrStaminaTotal(CreatureProperties &properties)
 {
     if (properties.InlineSize() > 8 && *properties.GetOrDefault(8) != 0)
@@ -368,16 +380,64 @@ extern ECBase::ECString g_emptyString;
 namespace ECResMan
 {
 bool IsValidResourceName(const ECBase::ECString &name, bool strictSingleDot);
+
 }
 
 namespace Items
 {
 unsigned int MaskToSlot(unsigned int mask);
+
 }
 
 static __forceinline Messages::MessageReceiver *GuiSystemOf(CClientExoApp *app)
 {
     return app->guiSystem;
+}
+
+#include "Gff4/BlockRef.h"
+#include "Gff4/Field.h"
+// Save schema templates destroy the field array inline and call the vector
+// cleanup out of line.
+
+#include "CreaturePropertyDepletable.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/FieldIds.h"
+
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+{
+    v.resize(n);
+}
+
+} // namespace ECBase
+
+extern const double DAT_00ADE210;
+
+static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
+{
+    saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
+}
+
+// The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
+// 0x00642E20), dereferenced.
+static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
+                                                  unsigned int index)
+{
+    return *static_cast<CreatureProperty **>(properties.At(index));
+}
+
+// The script command calls this pool-string overload out of line.
+// FUNCTION: 0x004C25D0
+__declspec(noinline) void ECBase::ECString::Insert(const ECString &value, unsigned position)
+{
+    if (position <= size())
+        insert(position, value, 0, npos);
+}
+
+static __forceinline int StackPushString(const ECBase::ECString &s)
+{
+    return g_pVirtualMachine->StackPushString(const_cast<ECBase::ECString *>(&s));
 }
 
 // From src/Scripting/0x0064E990_ScriptCommand_CONSOLECOMMAND.cpp
@@ -449,14 +509,6 @@ int ScriptCommand::INSERTSTRING(int, int)
     if (g_pVirtualMachine->StackPushString(&text) == 0)
         return Scripting::VMError::StackOverflow;
     return 0;
-}
-
-// The script command calls this pool-string overload out of line.
-// FUNCTION: 0x004C25D0
-__declspec(noinline) void ECBase::ECString::Insert(const ECString &value, unsigned position)
-{
-    if (position <= size())
-        insert(position, value, 0, npos);
 }
 
 // FUNCTION: 0x006503F0
@@ -2155,6 +2207,7 @@ push:
 struct CResRefPlace
 {
 };
+
 __forceinline void *__cdecl operator new(size_t, void *p, CResRefPlace) throw()
 {
     return p;
@@ -2889,10 +2942,12 @@ static __forceinline Math::Vector4f LocPos(const CScriptLocation *l)
 {
     return Math::Vector4f(l->position.x, l->position.y, l->position.z);
 }
+
 static __forceinline Math::Vector4f LocOri(const CScriptLocation *l)
 {
     return Math::Vector4f(l->orientation.x, l->orientation.y, l->orientation.z);
 }
+
 static __forceinline void AssignVec16(Math::Vector4f &dst, const Math::Vector4f &src)
 {
     *(__m128 *)&dst = *(const __m128 *)&src;
@@ -3781,6 +3836,72 @@ int ScriptCommand::SETINDIVIDUALIMPACTAOEEVENT(int, int argc)
         int t = this->selfId;
         ai->AddEventDeltaTime(0, rand() % 0x96 + delay, t, t, 0x1d, d);
     }
+    return 0;
+}
+
+// FUNCTION: 0x0065C830
+int ScriptCommand::APPLYEFFECTATLOCATION(int, int argumentCount)
+{
+    int durationType;
+    void *rawEffect;
+    void *rawLocation;
+    float duration;
+    int creatorId = -1;
+    int ability = 0;
+
+    if (!g_pVirtualMachine->StackPopInteger(&durationType) ||
+        !g_pVirtualMachine->StackPopEngineStructure(3, &rawEffect) ||
+        !g_pVirtualMachine->StackPopEngineStructure(1, &rawLocation) || !g_pVirtualMachine->StackPopFloat(&duration) ||
+        !g_pVirtualMachine->StackPopObject(&creatorId) ||
+        (argumentCount >= 6 && !g_pVirtualMachine->StackPopInteger(&ability)))
+    {
+        return Scripting::VMError::StackUnderflow;
+    }
+
+    if (!rawEffect)
+        return 0;
+
+    CCArea *area = 0;
+    if (rawLocation)
+    {
+        int areaId = static_cast<CScriptLocation *>(rawLocation)->area;
+        area = g_clientExoApp->GetAreaById(areaId);
+    }
+    bool canApply = false;
+    if (area)
+    {
+        if (creatorId == -1)
+        {
+            creatorId = area->CGameObject_data.Get();
+            canApply = true;
+        }
+        else
+        {
+            canApply = IsObjectInArea(creatorId, area);
+        }
+    }
+
+    if (canApply)
+    {
+        Prepare(static_cast<CGameEffect *>(rawEffect), durationType, duration, creatorId, ability);
+        Math::Vector4f vector;
+        vector.x = static_cast<CScriptLocation *>(rawLocation)->position.x;
+        vector.y = static_cast<CScriptLocation *>(rawLocation)->position.y;
+        vector.z = static_cast<CScriptLocation *>(rawLocation)->position.z;
+        static_cast<CGameEffect *>(rawEffect)->SetVector(0, &vector);
+        vector.x = static_cast<CScriptLocation *>(rawLocation)->orientation.x;
+        vector.y = static_cast<CScriptLocation *>(rawLocation)->orientation.y;
+        vector.z = static_cast<CScriptLocation *>(rawLocation)->orientation.z;
+        static_cast<CGameEffect *>(rawEffect)->SetVector(1, &vector);
+        area->AddEffect(static_cast<CGameEffect *>(rawEffect));
+    }
+    else if (rawEffect)
+    {
+        delete static_cast<CGameEffect *>(rawEffect);
+        rawEffect = 0;
+    }
+    if (rawLocation)
+        delete static_cast<CScriptLocation *>(rawLocation);
     return 0;
 }
 
@@ -6792,11 +6913,6 @@ int ScriptCommand::CLOSEQUESTGROUP(int, int)
     return 0;
 }
 
-static __forceinline int StackPushString(const ECBase::ECString &s)
-{
-    return g_pVirtualMachine->StackPushString(const_cast<ECBase::ECString *>(&s));
-}
-
 // From src/Scripting/0x006640B0_ScriptCommand_GETPLOTSUMMARY.cpp
 // FUNCTION: 0x006640B0
 int ScriptCommand::GETPLOTSUMMARY(int commandId, int argumentCount)
@@ -7807,6 +7923,37 @@ int ScriptCommand::SHOWASALLYONMAP(int, int)
         return Scripting::VMError::StackUnderflow;
     if (c != 0)
         c->showAsAllyOnMap.Set(flag != 0);
+    return 0;
+}
+
+// From src/Scripting/0x00666650_ScriptCommand_GETFOLLOWERWOULDBELOCATION.cpp
+
+// The formation lookup returns its success flag in AL.
+typedef bool (CCParty::*FormationLookup)(int, Math::Vector4f *);
+
+// FUNCTION: 0x00666650
+int ScriptCommand::GETFOLLOWERWOULDBELOCATION(int, int)
+{
+    int followerId = -1;
+    if (g_pVirtualMachine->StackPopObject(&followerId) == 0)
+        return Scripting::VMError::StackUnderflow;
+
+    Math::Vector4f position(0.0f, 0.0f, 0.0f);
+    bool found =
+        (g_clientExoApp->GetParty()->*reinterpret_cast<FormationLookup>(
+                                          &CCParty::GetFollowerFormationPositionForControlled))(followerId, &position);
+    CScriptLocation *location = new CScriptLocation;
+    if (found)
+    {
+        CCCreature *creature = g_clientExoApp->GetControlledCreature();
+        location->area = creature->areaId;
+        location->position.simd = position.v;
+        location->orientation.simd = creature->orientation.v;
+    }
+    if (g_pVirtualMachine->StackPushEngineStructure(1, location) == 0)
+        return Scripting::VMError::StackOverflow;
+
+    delete location;
     return 0;
 }
 
@@ -9606,6 +9753,64 @@ int ScriptCommand::REMOVEITEMFROMINVENTORY(int, int argc)
     return 0;
 }
 
+// FUNCTION: 0x0066C870
+void CreatureProperties::SetBase(unsigned int id, float value)
+{
+    if (id < 1000 && id < InlineSize() && (*this)[id])
+    {
+        PropertyAt(*this, id)->SetBase(value);
+        return;
+    }
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
+             PropertyAt(heroicProperties, id - 1000))
+    {
+        PropertyAt(heroicProperties, id - 1000)->SetBase(value);
+        return;
+    }
+    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
+    {
+        PropertyAt(s_partyProperties, id - 2000)->SetBase(value);
+        return;
+    }
+    dirty = true;
+}
+
+// FUNCTION: 0x0066C960
+void CreatureProperties::SetCurrent(unsigned int id, float value)
+{
+    if (id < 1000)
+    {
+        if (id < InlineSize() && (*this)[id])
+        {
+            PropertyAt(*this, id)->SetCurrent(value);
+            goto done;
+        }
+    }
+    else if (id < 2000)
+    {
+        unsigned int n = heroicProperties.InlineSize();
+        unsigned int idx = id - 1000;
+        if (idx < n && PropertyAt(heroicProperties, idx))
+        {
+            PropertyAt(heroicProperties, idx)->SetCurrent(value);
+            goto done;
+        }
+    }
+    if (id >= 2000)
+    {
+        unsigned int n = s_partyProperties.InlineSize();
+        unsigned int idx = id - 2000;
+        if (idx < n && s_partyProperties[idx])
+        {
+            PropertyAt(s_partyProperties, idx)->SetCurrent(value);
+        }
+    }
+done:
+    dirty = true;
+}
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
 // From src/Scripting/0x0066CAC0_ScriptCommand_GETMELEERINGPOSITION.cpp
 // FUNCTION: 0x0066CAC0
 int ScriptCommand::GETMELEERINGPOSITION(int, int)
@@ -10119,6 +10324,17 @@ int ScriptCommand::COMMANDSTARTCONVERSATION(int, int argc)
     CSCommandHandler *p2 = master2->commandHandler;
     p2->pool.Release(&held);
     return 0;
+}
+
+// From src/Game/0x0066E3A0_CommandPool_ReleaseCommand.cpp
+// FUNCTION: 0x0066E3A0
+void CommandPool::ReleaseCommand(void *command)
+{
+    if (*(Command **)command != 0)
+    {
+        CSCommandHandler *handler = g_clientExoApp->aiMaster->commandHandler;
+        handler->pool.Release(static_cast<Command **>(command));
+    }
 }
 
 // From src/Scripting/0x0066E3F0_ScriptCommand_SETLOCALCOMMAND.cpp
@@ -10718,6 +10934,7 @@ struct CmdHolder
 {
     Command *value;
 };
+
 static __forceinline CmdHolder EmptyCmdHolder()
 {
     return CmdHolder();
@@ -10881,17 +11098,6 @@ int ScriptCommand::COMMANDJUMPTOLOCATION(int, int)
     }
     ReleaseCommandSlot(self, cmds);
     return 0;
-}
-
-// From src/Game/0x0066E3A0_CommandPool_ReleaseCommand.cpp
-// FUNCTION: 0x0066E3A0
-void CommandPool::ReleaseCommand(void *command)
-{
-    if (*(Command **)command != 0)
-    {
-        CSCommandHandler *handler = g_clientExoApp->aiMaster->commandHandler;
-        handler->pool.Release(static_cast<Command **>(command));
-    }
 }
 
 // FUNCTION: 0x006701B0
@@ -11306,6 +11512,206 @@ int ScriptCommand::GetNearestObjects(int command, int argc)
         delete location;
         location = 0;
     }
+    return 0;
+}
+
+template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
+
+// The executor calls this checked float lookup at 0x00671E0D and 0x00671E82.
+// Its out-of-range result is the float array default at 0x00C34AA4.
+template <> inline __declspec(noinline) float *FixedArray<float>::At(unsigned int index) const
+{
+    return index >= count ? &FixedArray<float>::s_default : Data() + index;
+}
+
+static __forceinline float PerceptionRange(CCCreature &creature)
+{
+    return creature.stats.Get()->perceptionRange;
+}
+
+static __forceinline float ClusterDistance(const Math::Vector4f &center, const CCCreature &other)
+{
+    Math::Vector4f point;
+    point.x = other.position.x;
+    point.y = other.position.y;
+    point.z = other.position.z;
+    Vector3f difference(_mm_sub_ps(center.v, point.v));
+    return Vector3::Magnitude(*reinterpret_cast<const Vector3 *>(&difference));
+}
+
+template <class T> static __forceinline T *CheckedElement(FixedArray<T> &array, unsigned int index)
+{
+    return index >= array.count ? &FixedArray<T>::s_default : static_cast<T *>(array.data) + index;
+}
+
+// FUNCTION: 0x00671980
+int ScriptCommand::GETCLUSTERCENTER(int, int)
+{
+    int object = -1;
+    int row = 0, minimum = 0, friendlyPenalty = 0, extra = 0;
+    CScriptLocation result;
+    result.area = -1;
+    if (!g_pVirtualMachine->StackPopObject(&object) || !g_pVirtualMachine->StackPopInteger(&row) ||
+        !g_pVirtualMachine->StackPopInteger(&minimum) || !g_pVirtualMachine->StackPopInteger(&friendlyPenalty) ||
+        !g_pVirtualMachine->StackPopInteger(&extra))
+        return Scripting::VMError::StackUnderflow;
+
+    GroupHostility *hostility = g_clientExoApp->groupHostility;
+    CCCreature *source = g_clientExoApp->GetCreatureById(object);
+    CCArea *area;
+    if (hostility && source && (area = source->Area()) != 0)
+    {
+        float tableValue = 0.0f, radius = 0.0f;
+        int tableRow = 0, alternateRow = 0, doubleRadius = 0;
+        g_rules->GetInt(1, row, 0x81F2A384, &tableRow);
+        g_rules->GetInt(1, row, 0x2EB7565C, &doubleRadius);
+        g_rules->GetInt(1, row, 0x5D3E0787, &alternateRow);
+        if (alternateRow == 0)
+            g_rules->GetFloat(1, row, 0x5E269FD0, &radius);
+        else
+            g_rules->GetFloat(0x60, alternateRow, 0xAE283C02, &radius);
+        C2DASource *table = g_rules->gdaStore->FindTable(0x86);
+        if (table)
+            table->GetFloatByRowId(tableRow, 0x45BD822C, &tableValue);
+        if (doubleRadius == 1)
+            radius += radius;
+
+        Math::Sphere sphere(&source->position, &static_cast<const float &>(PerceptionRange(*source)));
+        int roomId = source->roomId;
+        IRoomLayout *room = static_cast<IRoomLayout *>(source->Area()->GetRoomById(roomId));
+        RoomMask *roomMask = &room->masks;
+        std::vector<CreatureTreeEntry> *hits =
+            source->Area()->SpatialQuerySphere(reinterpret_cast<int>(roomMask), &sphere);
+        unsigned int hitCount = hits->size();
+        const CreatureTreeEntry *hit = static_cast<ECBase::ECDynArray<CreatureTreeEntry> *>(hits)->DataOrNull();
+        ECBase::ECDynArray<CCCreature *> creatures(0);
+        for (unsigned int hitIndex = 0; hitIndex < hitCount; ++hitIndex)
+        {
+            CCCreature *candidate = hit[hitIndex].creature;
+            if (candidate->stealthMode)
+            {
+                float range = candidate->stealthRadius;
+                if (Math::Vector4f::Distance(source->position, candidate->position) > range)
+                    continue;
+            }
+            int flags = hit[hitIndex].flags;
+            if (!(flags & 1) && (flags & 4))
+                creatures.push_back(candidate);
+        }
+
+        unsigned int count = creatures.InlineSize();
+        // Each seed owns its member list, friendly flags and cached distances.
+        ClusterEntry *clusters = new ClusterEntry[count];
+        int bestIndex = -1;
+        int bestScore = -1;
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            ClusterEntry &cluster = clusters[i];
+            FixedArray<unsigned int> &members = cluster.arr8;
+            GraphicsStructures::ByteBuffer &flags = cluster.buf10;
+            FixedArray<float> &distances = cluster.arr18;
+            members.Resize(count);
+            flags.Resize(count);
+            distances.Resize(count);
+            CCCreature *seed = creatures[i];
+            if (!hostility->IsCreatureHostile(source->GetCreature(), seed) || seed->IsDead() == 1)
+                continue;
+            Math::Vector4f center;
+            center.x = seed->position.x;
+            center.y = seed->position.y;
+            center.z = seed->position.z;
+            for (unsigned int j = 0; j < count; ++j)
+            {
+                float distance;
+                if (j == i)
+                {
+                    distance = 0.0f;
+                    *CheckedElement(distances, j) = distance;
+                }
+                else
+                {
+                    CCCreature *other = creatures[j];
+                    if (other->IsDead() == 1)
+                        continue;
+                    distance = 0.0f;
+                    // An earlier seed may already have measured this pair.
+                    if (j < i)
+                        distance = *clusters[j].arr18.At(i);
+                    if (distance == 0.0f)
+                    {
+                        distance = ClusterDistance(center, *other);
+                        *distances.At(j) = distance;
+                    }
+                }
+                if (!(distance <= radius))
+                    continue;
+                if (distance > 0.0f)
+                {
+                    bool fits = true;
+                    for (unsigned int k = 0; k < cluster.memberCount; ++k)
+                    {
+                        unsigned int member = *CheckedElement(members, k);
+                        float separation;
+                        if (member <= i)
+                            separation = *CheckedElement(clusters[member].arr18, j);
+                        else
+                            separation = ClusterDistance(center, *creatures[member]);
+                        if (separation > radius)
+                        {
+                            fits = false;
+                            break;
+                        }
+                    }
+                    if (!fits)
+                        continue;
+                }
+                *CheckedElement(members, cluster.memberCount++) = j;
+                CCCreature *target = creatures[j];
+                if (!hostility->IsCreatureHostile(source->GetCreature(), target))
+                {
+                    ++cluster.friendlyCount;
+                    *flags.At(j) = 1;
+                }
+            }
+            int friendly = cluster.friendlyCount;
+            int enemies = cluster.memberCount - friendly;
+            if (enemies < minimum)
+                continue;
+            if (enemies - friendly >= bestScore)
+            {
+                RandomGenerator *random = static_cast<RandomGenerator *>(EngineServices::GetRandomGenerator());
+                if (static_cast<int>(random->Next() % 100) >= friendly * friendlyPenalty)
+                {
+                    bestScore = enemies - friendly;
+                    bestIndex = i;
+                }
+            }
+        }
+        // The script returns an invalid location when the winning seed is at index zero.
+        if (bestIndex > 0)
+        {
+            ClusterEntry &cluster = clusters[bestIndex];
+            Vector3f center;
+            unsigned int enemyCount = cluster.memberCount - cluster.friendlyCount;
+            for (unsigned int i = 0; i < cluster.memberCount; ++i)
+            {
+                if (!*cluster.buf10.At(i))
+                {
+                    CCCreature *member = creatures[*CheckedElement(cluster.arr8, i)];
+                    center.simd = _mm_add_ps(member->position.v, center.simd);
+                }
+            }
+            float enemies = static_cast<float>(enemyCount);
+            center.x /= enemies;
+            center.y /= enemies;
+            center.z /= enemies;
+            result.area = area->CGameObject_data.Get();
+            result.position = center;
+        }
+        delete[] clusters;
+    }
+    if (!g_pVirtualMachine->StackPushEngineStructure(1, &result))
+        return Scripting::VMError::StackOverflow;
     return 0;
 }
 
@@ -11896,6 +12302,34 @@ int ScriptCommand::REMOVEALLEFFECTS(int, int)
     return 0;
 }
 
+// FUNCTION: 0x00673BE0
+int ScriptCommand::GETITEMVFXS(int, int)
+{
+    ECBase::ECDynArray<int> vfxIds;
+    int id;
+    if (g_pVirtualMachine->StackPopObject(&id) == 0)
+        return Scripting::VMError::StackUnderflow;
+    CCItem *item = g_clientExoApp->GetItemById(id);
+    if (item != 0 && item->effectList != 0)
+    {
+        ECBase::ECDynArray<CGameEffect *> effects(item->effectList->GetEffects());
+        for (unsigned int i = 0; i < effects.InlineSize(); ++i)
+        {
+            CGameEffect *effect = effects[i];
+            if (effect && effect->effectType == 4)
+            {
+                int value = effect->id;
+                vfxIds.push_back(value);
+            }
+        }
+    }
+    ScriptArray *param = new ScriptArray(&vfxIds);
+    if (g_pVirtualMachine->StackPushArray(param) == 0)
+        return Scripting::VMError::StackOverflow;
+    delete param;
+    return 0;
+}
+
 // From src/Scripting/0x00673D70_ScriptCommand_GetEffectsOrHasEffects.cpp
 // FUNCTION: 0x00673D70 ScriptCommand::GetEffectsOrHasEffects
 int ScriptCommand::GetEffectsOrHasEffects(int effectType, int argc)
@@ -12295,334 +12729,3 @@ int ScriptCommand::READINIENTRY(int, int)
     }
     return 0;
 }
-
-// From src/Scripting/0x00666650_ScriptCommand_GETFOLLOWERWOULDBELOCATION.cpp
-
-// The formation lookup returns its success flag in AL.
-typedef bool (CCParty::*FormationLookup)(int, Math::Vector4f *);
-
-// FUNCTION: 0x00666650
-int ScriptCommand::GETFOLLOWERWOULDBELOCATION(int, int)
-{
-    int followerId = -1;
-    if (g_pVirtualMachine->StackPopObject(&followerId) == 0)
-        return Scripting::VMError::StackUnderflow;
-
-    Math::Vector4f position(0.0f, 0.0f, 0.0f);
-    bool found =
-        (g_clientExoApp->GetParty()->*reinterpret_cast<FormationLookup>(
-                                          &CCParty::GetFollowerFormationPositionForControlled))(followerId, &position);
-    CScriptLocation *location = new CScriptLocation;
-    if (found)
-    {
-        CCCreature *creature = g_clientExoApp->GetControlledCreature();
-        location->area = creature->areaId;
-        location->position.simd = position.v;
-        location->orientation.simd = creature->orientation.v;
-    }
-    if (g_pVirtualMachine->StackPushEngineStructure(1, location) == 0)
-        return Scripting::VMError::StackOverflow;
-
-    delete location;
-    return 0;
-}
-
-// From src/Scripting/0x00673BE0_ScriptCommand_GETITEMVFXS.cpp
-
-// FUNCTION: 0x00673BE0
-int ScriptCommand::GETITEMVFXS(int, int)
-{
-    ECBase::ECDynArray<int> vfxIds;
-    int id;
-    if (g_pVirtualMachine->StackPopObject(&id) == 0)
-        return Scripting::VMError::StackUnderflow;
-    CCItem *item = g_clientExoApp->GetItemById(id);
-    if (item != 0 && item->effectList != 0)
-    {
-        ECBase::ECDynArray<CGameEffect *> effects(item->effectList->GetEffects());
-        for (unsigned int i = 0; i < effects.InlineSize(); ++i)
-        {
-            CGameEffect *effect = effects[i];
-            if (effect && effect->effectType == 4)
-            {
-                int value = effect->id;
-                vfxIds.push_back(value);
-            }
-        }
-    }
-    ScriptArray *param = new ScriptArray(&vfxIds);
-    if (g_pVirtualMachine->StackPushArray(param) == 0)
-        return Scripting::VMError::StackOverflow;
-    delete param;
-    return 0;
-}
-
-// FUNCTION: 0x0065C830
-int ScriptCommand::APPLYEFFECTATLOCATION(int, int argumentCount)
-{
-    int durationType;
-    void *rawEffect;
-    void *rawLocation;
-    float duration;
-    int creatorId = -1;
-    int ability = 0;
-
-    if (!g_pVirtualMachine->StackPopInteger(&durationType) ||
-        !g_pVirtualMachine->StackPopEngineStructure(3, &rawEffect) ||
-        !g_pVirtualMachine->StackPopEngineStructure(1, &rawLocation) || !g_pVirtualMachine->StackPopFloat(&duration) ||
-        !g_pVirtualMachine->StackPopObject(&creatorId) ||
-        (argumentCount >= 6 && !g_pVirtualMachine->StackPopInteger(&ability)))
-    {
-        return Scripting::VMError::StackUnderflow;
-    }
-
-    if (!rawEffect)
-        return 0;
-
-    CCArea *area = 0;
-    if (rawLocation)
-    {
-        int areaId = static_cast<CScriptLocation *>(rawLocation)->area;
-        area = g_clientExoApp->GetAreaById(areaId);
-    }
-    bool canApply = false;
-    if (area)
-    {
-        if (creatorId == -1)
-        {
-            creatorId = area->CGameObject_data.Get();
-            canApply = true;
-        }
-        else
-        {
-            canApply = IsObjectInArea(creatorId, area);
-        }
-    }
-
-    if (canApply)
-    {
-        Prepare(static_cast<CGameEffect *>(rawEffect), durationType, duration, creatorId, ability);
-        Math::Vector4f vector;
-        vector.x = static_cast<CScriptLocation *>(rawLocation)->position.x;
-        vector.y = static_cast<CScriptLocation *>(rawLocation)->position.y;
-        vector.z = static_cast<CScriptLocation *>(rawLocation)->position.z;
-        static_cast<CGameEffect *>(rawEffect)->SetVector(0, &vector);
-        vector.x = static_cast<CScriptLocation *>(rawLocation)->orientation.x;
-        vector.y = static_cast<CScriptLocation *>(rawLocation)->orientation.y;
-        vector.z = static_cast<CScriptLocation *>(rawLocation)->orientation.z;
-        static_cast<CGameEffect *>(rawEffect)->SetVector(1, &vector);
-        area->AddEffect(static_cast<CGameEffect *>(rawEffect));
-    }
-    else if (rawEffect)
-    {
-        delete static_cast<CGameEffect *>(rawEffect);
-        rawEffect = 0;
-    }
-    if (rawLocation)
-        delete static_cast<CScriptLocation *>(rawLocation);
-    return 0;
-}
-
-extern CRules *g_rules;
-
-template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
-
-// The executor calls this checked float lookup at 0x00671E0D and 0x00671E82.
-// Its out-of-range result is the float array default at 0x00C34AA4.
-template <> inline __declspec(noinline) float *FixedArray<float>::At(unsigned int index) const
-{
-    return index >= count ? &FixedArray<float>::s_default : Data() + index;
-}
-
-static __forceinline float PerceptionRange(CCCreature &creature)
-{
-    return creature.stats.Get()->perceptionRange;
-}
-
-static __forceinline float ClusterDistance(const Math::Vector4f &center, const CCCreature &other)
-{
-    Math::Vector4f point;
-    point.x = other.position.x;
-    point.y = other.position.y;
-    point.z = other.position.z;
-    Vector3f difference(_mm_sub_ps(center.v, point.v));
-    return Vector3::Magnitude(*reinterpret_cast<const Vector3 *>(&difference));
-}
-
-template <class T> static __forceinline T *CheckedElement(FixedArray<T> &array, unsigned int index)
-{
-    return index >= array.count ? &FixedArray<T>::s_default : static_cast<T *>(array.data) + index;
-}
-
-// FUNCTION: 0x00671980
-int ScriptCommand::GETCLUSTERCENTER(int, int)
-{
-    int object = -1;
-    int row = 0, minimum = 0, friendlyPenalty = 0, extra = 0;
-    CScriptLocation result;
-    result.area = -1;
-    if (!g_pVirtualMachine->StackPopObject(&object) || !g_pVirtualMachine->StackPopInteger(&row) ||
-        !g_pVirtualMachine->StackPopInteger(&minimum) || !g_pVirtualMachine->StackPopInteger(&friendlyPenalty) ||
-        !g_pVirtualMachine->StackPopInteger(&extra))
-        return Scripting::VMError::StackUnderflow;
-
-    GroupHostility *hostility = g_clientExoApp->groupHostility;
-    CCCreature *source = g_clientExoApp->GetCreatureById(object);
-    CCArea *area;
-    if (hostility && source && (area = source->Area()) != 0)
-    {
-        float tableValue = 0.0f, radius = 0.0f;
-        int tableRow = 0, alternateRow = 0, doubleRadius = 0;
-        g_rules->GetInt(1, row, 0x81F2A384, &tableRow);
-        g_rules->GetInt(1, row, 0x2EB7565C, &doubleRadius);
-        g_rules->GetInt(1, row, 0x5D3E0787, &alternateRow);
-        if (alternateRow == 0)
-            g_rules->GetFloat(1, row, 0x5E269FD0, &radius);
-        else
-            g_rules->GetFloat(0x60, alternateRow, 0xAE283C02, &radius);
-        C2DASource *table = g_rules->gdaStore->FindTable(0x86);
-        if (table)
-            table->GetFloatByRowId(tableRow, 0x45BD822C, &tableValue);
-        if (doubleRadius == 1)
-            radius += radius;
-
-        Math::Sphere sphere(&source->position, &static_cast<const float &>(PerceptionRange(*source)));
-        int roomId = source->roomId;
-        IRoomLayout *room = static_cast<IRoomLayout *>(source->Area()->GetRoomById(roomId));
-        RoomMask *roomMask = &room->masks;
-        std::vector<CreatureTreeEntry> *hits =
-            source->Area()->SpatialQuerySphere(reinterpret_cast<int>(roomMask), &sphere);
-        unsigned int hitCount = hits->size();
-        const CreatureTreeEntry *hit = static_cast<ECBase::ECDynArray<CreatureTreeEntry> *>(hits)->DataOrNull();
-        ECBase::ECDynArray<CCCreature *> creatures(0);
-        for (unsigned int hitIndex = 0; hitIndex < hitCount; ++hitIndex)
-        {
-            CCCreature *candidate = hit[hitIndex].creature;
-            if (candidate->stealthMode)
-            {
-                float range = candidate->stealthRadius;
-                if (Math::Vector4f::Distance(source->position, candidate->position) > range)
-                    continue;
-            }
-            int flags = hit[hitIndex].flags;
-            if (!(flags & 1) && (flags & 4))
-                creatures.push_back(candidate);
-        }
-
-        unsigned int count = creatures.InlineSize();
-        // Each seed owns its member list, friendly flags and cached distances.
-        ClusterEntry *clusters = new ClusterEntry[count];
-        int bestIndex = -1;
-        int bestScore = -1;
-        for (unsigned int i = 0; i < count; ++i)
-        {
-            ClusterEntry &cluster = clusters[i];
-            FixedArray<unsigned int> &members = cluster.arr8;
-            GraphicsStructures::ByteBuffer &flags = cluster.buf10;
-            FixedArray<float> &distances = cluster.arr18;
-            members.Resize(count);
-            flags.Resize(count);
-            distances.Resize(count);
-            CCCreature *seed = creatures[i];
-            if (!hostility->IsCreatureHostile(source->GetCreature(), seed) || seed->IsDead() == 1)
-                continue;
-            Math::Vector4f center;
-            center.x = seed->position.x;
-            center.y = seed->position.y;
-            center.z = seed->position.z;
-            for (unsigned int j = 0; j < count; ++j)
-            {
-                float distance;
-                if (j == i)
-                {
-                    distance = 0.0f;
-                    *CheckedElement(distances, j) = distance;
-                }
-                else
-                {
-                    CCCreature *other = creatures[j];
-                    if (other->IsDead() == 1)
-                        continue;
-                    distance = 0.0f;
-                    // An earlier seed may already have measured this pair.
-                    if (j < i)
-                        distance = *clusters[j].arr18.At(i);
-                    if (distance == 0.0f)
-                    {
-                        distance = ClusterDistance(center, *other);
-                        *distances.At(j) = distance;
-                    }
-                }
-                if (!(distance <= radius))
-                    continue;
-                if (distance > 0.0f)
-                {
-                    bool fits = true;
-                    for (unsigned int k = 0; k < cluster.memberCount; ++k)
-                    {
-                        unsigned int member = *CheckedElement(members, k);
-                        float separation;
-                        if (member <= i)
-                            separation = *CheckedElement(clusters[member].arr18, j);
-                        else
-                            separation = ClusterDistance(center, *creatures[member]);
-                        if (separation > radius)
-                        {
-                            fits = false;
-                            break;
-                        }
-                    }
-                    if (!fits)
-                        continue;
-                }
-                *CheckedElement(members, cluster.memberCount++) = j;
-                CCCreature *target = creatures[j];
-                if (!hostility->IsCreatureHostile(source->GetCreature(), target))
-                {
-                    ++cluster.friendlyCount;
-                    *flags.At(j) = 1;
-                }
-            }
-            int friendly = cluster.friendlyCount;
-            int enemies = cluster.memberCount - friendly;
-            if (enemies < minimum)
-                continue;
-            if (enemies - friendly >= bestScore)
-            {
-                RandomGenerator *random = static_cast<RandomGenerator *>(EngineServices::GetRandomGenerator());
-                if (static_cast<int>(random->Next() % 100) >= friendly * friendlyPenalty)
-                {
-                    bestScore = enemies - friendly;
-                    bestIndex = i;
-                }
-            }
-        }
-        // The script returns an invalid location when the winning seed is at index zero.
-        if (bestIndex > 0)
-        {
-            ClusterEntry &cluster = clusters[bestIndex];
-            Vector3f center;
-            unsigned int enemyCount = cluster.memberCount - cluster.friendlyCount;
-            for (unsigned int i = 0; i < cluster.memberCount; ++i)
-            {
-                if (!*cluster.buf10.At(i))
-                {
-                    CCCreature *member = creatures[*CheckedElement(cluster.arr8, i)];
-                    center.simd = _mm_add_ps(member->position.v, center.simd);
-                }
-            }
-            float enemies = static_cast<float>(enemyCount);
-            center.x /= enemies;
-            center.y /= enemies;
-            center.z /= enemies;
-            result.area = area->CGameObject_data.Get();
-            result.position = center;
-        }
-        delete[] clusters;
-    }
-    if (!g_pVirtualMachine->StackPushEngineStructure(1, &result))
-        return Scripting::VMError::StackOverflow;
-    return 0;
-}
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

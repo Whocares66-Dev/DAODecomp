@@ -1,9 +1,280 @@
+// The original translation unit of the object 0x006169F0..0x00616F50 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
+#define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 #include "LoadGameMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
 
 Messages::ClassInfo LoadGameMessage::s_classInfo = {-1, 0};
+
 unsigned int LoadGameMessage::GetType::s_guard;
+
+#include "Console/Console.h"
+#include "CVirtualMachine.h"
+#include "CCPlayer.h"
+#include "CCModule.h"
+#include "ECResMan/ResMan.h"
+#include "Inventory.h"
+#include "CCParty.h"
+#include "CClientExoApp.h"
+#include "GraphicsStructures/Font.h"
+#include "Multithreading/ScopedLock.h"
+#include "WideStringStream.h"
+#include "Resources.h"
+#include "Console/TemplateConsoleFunc.h"
+#include <vector>
+#include <string>
+#include "ECBase/ECDynArrayOps.h"
+
+// The console name map erases its tree nodes out of line.
+typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;
+
+typedef ConsoleNameMap::_Mybase ConsoleNameTree;
+
+// The int-keyed maps clear out of line (0x007F93A0).
+template __declspec(noinline) void Map<int, void *>::Tree::_Mybase::clear();
+
+extern "C" void _ReadWriteBarrier();
+
+#pragma intrinsic(_ReadWriteBarrier)
+
+static __forceinline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigned int i)
+{
+    unsigned int n = text.size();
+    _ReadWriteBarrier();
+    if (i > n)
+        return 0;
+    return text.c_str()[i];
+}
+
+static __forceinline const wchar_t *ConsoleText(const ECBase::ECString &text)
+{
+    const wchar_t *value = text.c_str();
+    _ReadWriteBarrier();
+    return value;
+}
+
+static __forceinline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsigned int pos)
+{
+    if (pos <= s.length())
+        return s[pos];
+    return s[s.length()];
+}
+
+extern const int DAT_00B190A4;
+
+extern const wchar_t g_consoleLineBreak[]; // "["
+
+extern const wchar_t g_consolePromptDelim[]; // "]"
+
+extern CVirtualMachine *g_pVirtualMachine;
+
+static __forceinline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
+                                      float seconds)
+{
+    self->PrintAt(const_cast<ECBase::ECString *>(&text), row, fromBottom, seconds);
+}
+
+namespace ECResMan
+{
+void __cdecl ReloadChangedResources(bool flag);
+
+}
+
+#include "CCObject.h"
+#include "CResGFF.h"
+#include "CResRef.h"
+#include "CCCreature.h"
+#include "CCCombatData.h"
+#include "AnimationEvent.h"
+#include "CCPlaceable.h"
+#include "ItemMove.h"
+#include "CCAreaOfEffectObject.h"
+#include "SmartData/Attribute.h"
+#include "Gff4/BlockRef.h"
+#include <xmmintrin.h>
+#include "CGameObject.h"
+#include "AnimBase.h"
+#include "EffectsHolder.h"
+#include "Math/Vector3.h"
+#include "AnimModelLods.h"
+#include "Graphics/IBaseObject.h"
+#include "CRoom.h"
+#include "CGameEffect.h"
+#include "AIMaster.h"
+#include "EffectList.h"
+#include "Gff4/StructReader.h"
+#include "Quaternion.h"
+#include "ECBase/ECDynArray.h"
+#include "CScriptEvent.h"
+#include "CRules.h"
+#include <dao_x87.h>
+#include "Math/Vector4f.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/Template.h"
+#include "EffectMatcherVector.h"
+#include "CurrentActionQueue.h"
+#include "CSCommandHandler.h"
+#include "CDataArrays.h"
+#include "CSSubActionHandler.h"
+#include "SubAction.h"
+#include "EclipseGame.h"
+#include "ClientAIMaster.h"
+#include "VisualEffectParams.h"
+#include "SEffectsHolder.h"
+#include "ResRef.h"
+#include "GameModeDialogData.h"
+#include "ObjectTimer.h"
+#include "LodManager.h"
+#include "AnimationRequest.h"
+#include "Command.h"
+#include "LocString.h"
+#include "Animation/AnimationManager.h"
+#include "VfxManager.h"
+#include "GraphicsStructures/Object.h"
+#include "GdaTables.h"
+#include "CAmbientDialogManager.h"
+#include "FloatyLayer.h"
+#include "ObjectMap.h"
+#include "CGameObjectArray.h"
+#include "EventListener.h"
+#include "CCCreatureStats.h"
+#include "SubActionPool.h"
+#include "CClientOptions.h"
+#include "AnimationPlacement.h"
+#include "GameModeController.h"
+#include "CCArea.h"
+#include "CProjectile.h"
+#include "ItemRepository.h"
+#include "Journal.h"
+#include "SpellRimSlots.h"
+#include "Input.h"
+#include "LookAt.h"
+#include "Graphics/IAnimatable.h"
+#include <math.h>
+#include <stdlib.h>
+#include "CameraControllerExplore.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/ICamera.h"
+#include "Math/Plane.h"
+#include "Math/Vector3f.h"
+#include <float.h>
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern CClientOptions *g_ClientOptions;
+
+extern const unsigned char DAT_00B59407;
+
+extern unsigned char g_objectGlowEnabled;
+
+extern CRules *g_rules;
+
+#include "World.h"
+#include "GameModeLoadingState.h"
+#include "Gff4/Field.h"
+#include "Game/ScriptConstants.h"
+#include "Gff4/FieldIds.h"
+#include "AnimEvent.h"
+#include "CommandParameterBlock.h"
+
+template __declspec(noinline)
+WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
+
+namespace
+{
+class ScopedVisualEffectParams : public VisualEffectParams
+{
+  public:
+    ScopedVisualEffectParams()
+    {
+        f0 = 0;
+        owner = -1;
+        scale = 1.0f;
+        tint = 0;
+    }
+    ~ScopedVisualEffectParams()
+    {
+        ReleaseTint();
+    }
+};
+
+} // namespace
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+namespace Lod
+{
+unsigned char __cdecl IsModelLevelAtMost2(void *object);
+
+}
+
+extern LodManager g_lodManager;
+
+typedef ECBase::ECList<Command *>::Cursor CommandCursor;
+
+namespace std
+{
+template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
+
+template __declspec(noinline) void list<unsigned int>::pop_front();
+
+} // namespace std
+
+class Commands
+{
+  public:
+    int Start(void *a, void *b); // 0x0064A500
+    void End(int a);             // 0x0064A510
+};
+
+bool IsLogSuppressed();
+
+namespace std
+{
+template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
+
+template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const &);
+
+} // namespace std
+
+void *operator new(unsigned int size);
+
+void operator delete(void *p);
+
+extern CClientExoApp *g_clientExoApp;
+
+extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
+
+extern ECBase::ECString g_emptyString;
+
+template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
+
+template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
+
+template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
+
+template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
+
+static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
+                                                  const ECBase::ECList<Command *>::Cursor *__restrict position)
+{
+    if (position->second)
+    {
+        return *position->first;
+    }
+    return queue.defaultValue;
+}
+
+#include "WeaponSetRecord.h"
+#include "CombatTreeSetRecord.h"
+#include "CCItem.h"
+#include "Equipment.h"
+#include "StringPairEntry.h"
+#include "ThreatEntry.h"
 
 // From src/Messaging/0x006169F0_LoadGameMessage_GetType.cpp
 // FUNCTION: 0x006169F0
@@ -42,6 +313,17 @@ void LoadGameMessage::InitType()
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
+
+namespace Console
+{
+// FUNCTION: 0x00616A90
+void *__cdecl Command_RefreshModuleResources()
+{
+    ECResMan::ReloadChangedResources(false);
+    return (void *)L"Module Resources Refreshed";
+}
+
+} // namespace Console
 
 // From src/Messaging/0x00616B10_LoadGameMessage_Clone.cpp
 // FUNCTION: 0x00616B10
@@ -85,3 +367,60 @@ void LoadGameMessage::Read(void *stream)
     input->ReadInt32(&slot);
     input->ReadInt32(&saveKind);
 }
+
+// FUNCTION: 0x00616BF0
+void CCObject::SetNameText(ECBase::ECString *text)
+{
+    nameAttribute.GetValueAddress()->SetText(*text);
+    nameAttribute.NotifyObservers();
+}
+
+// FUNCTION: 0x00616C20
+CombatTreeSetRecord CCCombatData::GetCombatTreeSetRecord()
+{
+    return weaponSetRecord;
+}
+
+// The weapon styles' tree and overlay names (the exe builds each with WeaponSetRecord's constructor 0x007C3410).
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
+namespace Console
+{
+// FUNCTION: 0x00616C70
+unsigned short *__cdecl AddRecipe(unsigned short *args)
+{
+    static ECBase::ECString s_result;
+    ((ECBase::ECString &)s_result).Assign(L"AddRecipe [recipe ID]");
+    ECBase::ECString line((const wchar_t *)args);
+    int recipe = ((ECBase::ECString *)&line)->WideToLongSigned();
+    if (line != (const wchar_t *)0)
+    {
+        CCParty *party = g_clientExoApp->GetParty();
+        if (party != 0 && party->inventory != 0)
+        {
+            party->inventory->LearnRecipe(recipe);
+            ECBase::ECString::Format(&s_result, L"Added recipe %d", recipe);
+        }
+    }
+    unsigned short *r = (unsigned short *)s_result.c_str();
+    return r;
+}
+
+} // namespace Console
+
+// Startup-constructed arrays preceding RefreshModuleResources/AddRecipe (0x00C33A9C, 0x00C33AAC;
+// inits 0x00AD05C0, 0x00AD05E0, atexit 0x00AD6880, 0x00AD6890).
+#pragma bss_seg(push, ".bss$c0")
+
+static ECBase::ECDynArray<void *> s_consoleCommandNodes(0);
+
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$c1")
+
+static ECBase::ECDynArray<ECBase::ECString> s_consoleCommandNames(0);
+
+// Startup-constructed console mutex (0x00C39CD4; init 0x00AD3930, atexit 0x00AD8AE0).
+#pragma bss_seg(push, ".bss$cm")
+
+static Multithreading::Mutex s_consoleMutex(1, 0);

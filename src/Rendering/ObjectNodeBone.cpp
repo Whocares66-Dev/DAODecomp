@@ -1,6 +1,24 @@
-#include "GraphicsStructures/ObjectNodeBone.h"
+// The original translation unit of the object 0x005B5CC0..0x005B5E70 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#include "GraphicsStructures/ObjectNodeUsePoint.h"
+#include "GraphicsStructures/ObjectNodeBone.h"
 #include <new>
+
+// From
+// src/Rendering/0x005B5CC0_GraphicsStructures_ObjectNodeUsePoint_GetMemoryFootprint.cpp
+// FUNCTION: 0x005B5CC0
+void GraphicsStructures::ObjectNodeUsePoint::GetMemoryFootprint(int *size, int *shared)
+{
+    int *puVar1 = size;
+    int *puVar2 = shared;
+    *puVar1 = 0;
+    *puVar2 = 0;
+    *puVar1 += 0x180;
+    ObjectNode::GetMemoryFootprint((int *)&size, (int *)&shared);
+    *puVar1 += *(int *)&size;
+    *puVar2 += *(int *)&shared;
+}
 
 // From
 // src/Rendering/0x005B5D00_GraphicsStructures_ObjectNodeBone_GetMemoryFootprint.cpp

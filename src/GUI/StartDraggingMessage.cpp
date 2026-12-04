@@ -33,11 +33,3 @@ void *GUI::DialogBoxClosedMessage::Create()
 {
     return new DialogBoxClosedMessage();
 }
-
-// FUNCTION: 0x00605D30
-void GUI::StartDraggingMessage::Read(void *stream)
-{
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
-    input->ReadFloat(&x);
-    input->ReadFloat(&y);
-}

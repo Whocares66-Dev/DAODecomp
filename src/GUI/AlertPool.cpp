@@ -1,10 +1,6 @@
-// The original translation unit of the object 0x00628650..0x00629F90 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00628500..0x00629F90 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include <AlertPool.h>
-#include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
-#include "Multithreading/ScopedLock.h"
 #include "Notifications.h"
 #include "Alert.h"
 #include "Ability.h"
@@ -15,6 +11,43 @@
 #include "Journal.h"
 #include "LocString.h"
 #include <intrin.h>
+
+extern CRules *g_rules;
+
+#pragma intrinsic(_ReadBarrier)
+#pragma intrinsic(_ReadWriteBarrier)
+
+struct ArrayBounds
+{
+    Alert **first;
+    Alert **last;
+    __forceinline ArrayBounds(const ArrayBounds &other) : first(other.first)
+    {
+        if (first)
+            last = other.last;
+    }
+};
+
+static __forceinline unsigned int BoundsSize(ECBase::ECDynArray<Alert *> *v)
+{
+    ArrayBounds b = *reinterpret_cast<const ArrayBounds *>(&v->RawFirstRef());
+    return b.first ? (unsigned int)(b.last - b.first) : 0u;
+}
+
+static __forceinline Alert *&FindAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
+{
+    if (i < BoundsSize(v))
+    {
+        Alert **base = v->RawFirst();
+        _ReadBarrier();
+        return base[i];
+    }
+    return ECBase::ECDynArray<Alert *>::s_default;
+}
+
+#include <AlertPool.h>
+#include "dao_vc8_intrin.h"
+#include "Multithreading/ScopedLock.h"
 
 template __declspec(noinline) void std::vector<Alert *>::resize(size_type n);
 
@@ -37,8 +70,6 @@ static __forceinline void SlotAtOffset(ECBase::ECDynArray<Alert *> &a, unsigned 
     }
 }
 
-extern CRules *g_rules;
-
 static __forceinline unsigned int AlertCount(ECBase::ECDynArray<Alert *> &array)
 {
     Alert **first = array.RawFirst();
@@ -54,26 +85,7 @@ static __forceinline unsigned int AlertCount(ECBase::ECDynArray<Alert *> &array)
     return static_cast<unsigned int>(last - first);
 }
 
-#pragma intrinsic(_ReadBarrier)
-
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
-
-struct ArrayBounds
-{
-    Alert **first;
-    Alert **last;
-    __forceinline ArrayBounds(const ArrayBounds &other) : first(other.first)
-    {
-        if (first)
-            last = other.last;
-    }
-};
-
-static __forceinline unsigned int BoundsSize(ECBase::ECDynArray<Alert *> *v)
-{
-    ArrayBounds b = *reinterpret_cast<const ArrayBounds *>(&v->RawFirstRef());
-    return b.first ? (unsigned int)(b.last - b.first) : 0u;
-}
 
 static __forceinline Alert *&FirstAt(ECBase::ECDynArray<Alert *> *v, unsigned int i)
 {
@@ -110,6 +122,20 @@ static __forceinline const ECBase::ECString &AsStringRef(unsigned int address)
 static __forceinline void SetWasUberRaw(Alert *alert, unsigned int value)
 {
     reinterpret_cast<SmartData::Attribute<unsigned int> &>(alert->wasUber).Set(value);
+}
+
+// FUNCTION: 0x00628500
+int Notifications::FindByType(int type)
+{
+    unsigned int i = 0;
+    ECBase::ECDynArray<Alert *> *v = alerts.GetValueAddress();
+    while (i < BoundsSize(v))
+    {
+        if (FindAt(v, i)->type.Get() == (unsigned int)type)
+            return i;
+        ++i;
+    }
+    return -1;
 }
 
 // From src/GUI/0x00628650_AlertPool_Release.cpp

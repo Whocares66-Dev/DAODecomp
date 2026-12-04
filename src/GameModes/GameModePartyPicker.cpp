@@ -1,9 +1,6 @@
 // The original translation unit of the object 0x00765360..0x0076D190 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-// The original translation unit of the object 0x00765360..0x0076D190 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "GameModePartyPicker.h"
 #include "AnimBase.h"
 #include "CCCreature.h"
@@ -100,10 +97,6 @@ template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const 
 {
     std::sort(this->begin(), this->end(), pred);
 }
-
-// FUNCTION: 0x0076ABD0 ECBase::ECDynArray::Sort
-template __declspec(noinline) void ECBase::ECDynArray<GameModePartyPicker::StageEntry>::Sort<PartyPickerEntryLess>(
-    const PartyPickerEntryLess &);
 
 Messages::ClassInfo GameModePartyPicker::s_classInfo = {-1, 0};
 
@@ -1327,6 +1320,10 @@ ECBase::ECDynArray<GameModePartyPicker::StageEntry>::ECDynArray(
     std::vector<GameModePartyPicker::StageEntry>::operator=(other);
 }
 
+// FUNCTION: 0x0076ABD0 ECBase::ECDynArray::Sort
+template __declspec(noinline) void ECBase::ECDynArray<GameModePartyPicker::StageEntry>::Sort<PartyPickerEntryLess>(
+    const PartyPickerEntryLess &);
+
 // FUNCTION: 0x0076AE60
 ECBase::ECDynArray<CCWayPoint *> SharedCharacterStage::GetObjectList()
 {
@@ -1811,6 +1808,7 @@ float GameModePartyPicker::s_selectSoundCooldownSeconds = 0.1f;
 // The friendly glow colour (120, 100, 50) / 255: the exe keeps it as static data (0x00C02218) and copies it into the
 // tint at start-up.
 Vector3 DAT_00c02218(120.0f / 255.0f, 100.0f / 255.0f, 50.0f / 255.0f);
+
 Vector3 GameModePartyPicker::s_mouseOverTint(DAT_00c02218);
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
@@ -1818,5 +1816,3 @@ bool GameModePartyPicker::RunsWorld()
 {
     return false;
 }
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

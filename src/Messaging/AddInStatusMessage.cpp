@@ -5,13 +5,6 @@
 Messages::ClassInfo AddInStatusMessage::s_classInfo = {-1, 0};
 unsigned int AddInStatusMessage::GetType::s_guard;
 
-// From src/Messaging/0x00722C80_AddInStatusMessage_Create.cpp
-// FUNCTION: 0x00722C80
-void *AddInStatusMessage::Create()
-{
-    return new AddInStatusMessage();
-}
-
 // From src/Messaging/0x007232E0_AddInStatusMessage_GetType.cpp
 // FUNCTION: 0x007232E0
 void *AddInStatusMessage::GetType()
@@ -48,10 +41,4 @@ void *AddInStatusMessage::GetName()
 {
     static ECBase::ECString s_name(L"AddInStatusMessage");
     return &s_name;
-}
-
-// Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
-void AddInStatusMessage::Read(void *stream)
-{
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
 }

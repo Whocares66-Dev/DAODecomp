@@ -4,13 +4,6 @@
 Messages::ClassInfo BeginAccountCreationFlowMessage::s_classInfo = {-1, 0};
 unsigned int BeginAccountCreationFlowMessage::GetType::s_guard;
 
-// From src/Messaging/0x006196E0_BeginAccountCreationFlowMessage_Create.cpp
-// FUNCTION: 0x006196E0
-void *__cdecl BeginAccountCreationFlowMessage::Create()
-{
-    return new BeginAccountCreationFlowMessage();
-}
-
 // From src/Messaging/0x00619EE0_BeginAccountCreationFlowMessage_GetType.cpp
 // FUNCTION: 0x00619EE0
 void *BeginAccountCreationFlowMessage::GetType()

@@ -4,13 +4,6 @@
 Messages::ClassInfo AcceptTOSMessage::s_classInfo = {-1, 0};
 unsigned int AcceptTOSMessage::GetType::s_guard;
 
-// From src/Messaging/0x006199C0_AcceptTOSMessage_Create.cpp
-// FUNCTION: 0x006199C0
-void *AcceptTOSMessage::Create()
-{
-    return new AcceptTOSMessage();
-}
-
 // From src/Messaging/0x0061A4D0_AcceptTOSMessage_GetType.cpp
 // FUNCTION: 0x0061A4D0
 void *AcceptTOSMessage::GetType()

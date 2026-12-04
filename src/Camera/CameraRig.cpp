@@ -1,9 +1,6 @@
 // The original translation unit of the object 0x006C21C0..0x006C50B0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-// The original translation unit of the object 0x006C21C0..0x006C50B0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "CameraRig.h"
 #include "Angle.h"
 #include "CameraControllerExplore.h"
@@ -30,7 +27,9 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::Collisi
 {
     v.resize(n);
 }
+
 } // namespace ECBase
+
 #pragma comment(                                                                                                       \
     linker,                                                                                                            \
     "/alternatename:?RemoveAt@?$ECDynArray@QAVCameraRigBehaviour@@@ECBase@@QAEXI@Z=?RemoveAt@?$ECDynArray@I@ECBase@@QAEXI@Z")
@@ -1401,10 +1400,4 @@ void CameraRig::SetOrientation(Quaternion *q, float seconds, bool easeKind)
         duration = (float)((float)acos((double)c) * 57.29582595825195);
     }
     behaviours[i]->duration = duration;
-}
-
-// FUNCTION: 0x0069F650
-bool CameraRig::IsTrailCountdownRunning()
-{
-    return trailCountdown >= 0.0f;
 }

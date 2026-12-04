@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0079A490..0x0079A7E0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Gff4/BlockRef.h"
 #include "CCTriggerAudioVolume.h"
 #include "CCSoundObject.h"
@@ -24,6 +27,54 @@ static __forceinline float LengthXYZ(__m128 v)
     Math::Vector4f t;
     t.v = v;
     return (float)sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
+}
+
+#include "TintBlock.h"
+#include "Gff4/Block.h"
+#include "Gff4/Field.h"
+#include "Gff4/File.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/TypeWord.h"
+#include "ECBase/ECString.h"
+#include "LocString.h"
+#include "Quaternion.h"
+#include <string.h>
+
+static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
+{
+    return field->offset;
+}
+
+static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
+{
+    return field->offset;
+}
+
+static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
+{
+    Gff4::File *file = ref->block->file;
+    return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
+}
+
+static __forceinline unsigned int AddOffset(unsigned int a, unsigned int b)
+{
+    return a + b;
+}
+
+static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
+                                                   unsigned int &alignment)
+{
+    Gff4::File *file = block->file;
+    alignment = padding = size = 0;
+    return file;
+}
+
+static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
+                                           unsigned int type)
+{
+    result->blockOffset = offset;
+    result->block = block;
+    result->offset = type;
 }
 
 // FUNCTION: 0x0079A490
@@ -123,49 +174,21 @@ int CCTriggerAudioVolume::LoadSoundListFromSave(void *blockRef)
     return 0;
 }
 
-// FUNCTION: 0x0079AB40
-int CCTriggerAudioVolume::LoadFromStruct(void *saveStruct)
-{
-    if (*(void **)saveStruct != 0)
-    {
-        CCTriggerAudioReverb::LoadFromStruct(saveStruct);
-        LoadSoundListFromSave(saveStruct);
-        return 1;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x0079B550
-CCTriggerAudioVolume::CCTriggerAudioVolume() : boundingRadius(0.0f), sounds(0)
-{
-    unk534 = 4.0f;
-}
-
-// FUNCTION: 0x00A11120
-int CCTriggerAudioVolume::GetTriggerKind()
-{
-    return 4;
-}
-
-// FUNCTION: 0x0079B5F0
-int CCTriggerAudioVolume::GetDataClass()
-{
-    return s_dataClass;
-}
-
-// FUNCTION: 0x0079BA00
-void __cdecl CCTriggerAudioVolume::DefineSaveStruct(void *templ, void *registry)
-{
-    CCTriggerAudioReverb::DefineSaveStruct(templ, registry);
-    ((Gff4::Template *)templ)->AddField(0x3eef, Gff4::FieldType(CCSoundObject::SaveTemplate(registry) | 0xc0000000));
-}
-
-// FUNCTION: 0x0079BD10
-void __cdecl CCTriggerAudioVolume::RegisterSaveStruct(void *registry)
-{
-    Gff4::Template buf(0x56415254);
-    CCTriggerAudioVolume::DefineSaveStruct(&buf, registry);
-    CCTriggerAudioVolume::s_dataClass = ((Gff4::RootedFile *)registry)->AddTemplate(&buf);
-}
-
 int CCTriggerAudioVolume::s_dataClass;
+
+// From src/Resources/0x0079A770_Gff4_BlockRef_GetListElementVector3.cpp
+// FUNCTION: 0x0079A770
+void *Gff4::BlockRef::GetListElementVector3(float *out, unsigned int index)
+{
+    Gff4::Block *child = 0;
+    if (block->FindChild(blockOffset, &child))
+    {
+        unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
+        child->ReadVector3Checked(out, size * index + 4, TypeWord(offset));
+        return out;
+    }
+    out[0] = 0.0f;
+    out[1] = 0.0f;
+    out[2] = 0.0f;
+    return out;
+}

@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00724980..0x00725B30 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GUI/GUIPurchaseConfirm.h"
 #include "CClientExoApp.h"
 #include "CancelPurchaseMessage.h"
@@ -19,6 +22,20 @@ inline Messages::Private::MessageHandler::MessageHandler()
 }
 
 Messages::ClassInfo GUI::GUIPurchaseConfirm::s_classInfo = {-1, 0};
+
+#include "GUI/GUIFloatyLayer.h"
+#include "CCArea.h"
+#include "CCObject.h"
+#include "ECBase/ECDynArray.h"
+#include "dao_vc8_intrin.h"
+#include <vector>
+#include "FloatyLayer.h"
+
+Messages::ClassInfo GUI::GUIFloatyLayer::s_classInfo = {-1, 0};
+
+#include "GUI/GUITooltips.h"
+
+template <> __declspec(noalias) SmartData::Attribute<float>::Attribute(const float &) throw();
 
 // FUNCTION: 0x00724980
 Messages::ClassInfo *GUI::GUIPurchaseConfirm::GetClassInfo()
@@ -168,4 +185,80 @@ GUI::GUIPurchaseConfirm::GUIPurchaseConfirm() : GUIScene(L"PurchaseConfirm", L"P
     RegisterPurchaseConfirmToken(L"PurchaseConfirm", this);
     MessageFactoryRegistry::Get()->RegisterText<ConfirmPurchaseMessage>(L"ConfirmPurchaseMessage");
     MessageFactoryRegistry::Get()->RegisterText<CancelPurchaseMessage>(L"CancelPurchaseMessage");
+}
+
+// FUNCTION: 0x00724FE0
+GUI::GUIFloatyLayer::GUIFloatyLayer() : GUIScene(L"FloatyLayer", L"FloatyLayer", 0, 0, 0)
+{
+}
+
+// FUNCTION: 0x00725110
+Messages::ClassInfo *GUI::GUIFloatyLayer::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// The original leaves EAX unspecified when the class is already registered.
+// FUNCTION: 0x00725140
+void GUI::GUIFloatyLayer::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+        {
+            SmartData::SmartObject::RegisterClass();
+        }
+    }
+}
+
+// FUNCTION: 0x00725180
+SmartData::SmartObject *GUI::GUIFloatyLayer::Clone()
+{
+    return new GUIFloatyLayer(*this);
+}
+
+// FUNCTION: 0x00725200
+void GUI::GUIFloatyLayer::OnShow()
+{
+    GUIScene::OnShow();
+    CCArea *area = g_clientExoApp->GetControlledCreatureArea();
+    ECBase::ECDynArray<unsigned int> ids(area->objectIds);
+    for (unsigned int i = 0; i < ids.InlineSize(); ++i)
+    {
+        const unsigned int *id = &ids.RawFirstRef()[i];
+        _ReadBarrier();
+        CCObject *object = g_clientExoApp->GetObjectById(*id);
+        if (object != 0)
+        {
+            object->UpdatePlotMarker();
+        }
+    }
+}
+
+// From src/GUI/0x0063E400_GUI_GUIFloatyLayer_GUIFloatyLayer.cpp
+
+// FUNCTION: 0x007252B0
+GUI::GUITooltips::~GUITooltips()
+{
+}
+
+// FUNCTION: 0x00725410
+GUI::GUITooltips::GUITooltips()
+    : GUIScene(L"Tooltips", L"Tooltips", 8, 0, 0), tooltipText(ECBase::ECString()), tooltipCompare0(ECBase::ECString()),
+      tooltipCompare1(ECBase::ECString()), tooltipType(0), hostAnchor(0), tooltipAnchor(0), minTooltipWidth(0.0f),
+      maxTooltipWidth(0.0f), hostX(0.0f), hostY(0.0f), hostWidth(0.0f), hostHeight(0.0f)
+{
+    SmartData::TokenManager::Get()->RegisterToken(L"GUITooltips", this);
+    AddNamedMember(L"TooltipText", &tooltipText);
+    AddNamedMember(L"TooltipCompare0", &tooltipCompare0);
+    AddNamedMember(L"TooltipCompare1", &tooltipCompare1);
+    AddNamedMember(L"TooltipType", &tooltipType);
+    AddNamedMember(L"HostAnchor", &hostAnchor);
+    AddNamedMember(L"TooltipAnchor", &tooltipAnchor);
+    AddNamedMember(L"MinTooltipWidth", &minTooltipWidth);
+    AddNamedMember(L"MaxTooltipWidth", &maxTooltipWidth);
+    AddNamedMember(L"HostX", &hostX);
+    AddNamedMember(L"HostY", &hostY);
+    AddNamedMember(L"HostWidth", &hostWidth);
+    AddNamedMember(L"HostHeight", &hostHeight);
 }

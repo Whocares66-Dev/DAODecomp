@@ -4,13 +4,6 @@
 Messages::ClassInfo DoCreateAccountMessage::s_classInfo = {-1, 0};
 unsigned int DoCreateAccountMessage::GetType::s_guard;
 
-// From src/Messaging/0x00619840_DoCreateAccountMessage_Create.cpp
-// FUNCTION: 0x00619840
-Messages::Message *DoCreateAccountMessage::Create()
-{
-    return new DoCreateAccountMessage();
-}
-
 // From src/Messaging/0x0061A010_DoCreateAccountMessage_GetType.cpp
 // FUNCTION: 0x0061A010
 void *DoCreateAccountMessage::GetType()

@@ -142,23 +142,6 @@ extern unsigned int g_randomState;
 // <this file> Put the declarations it needs above (classes, callees, globals),
 // then the function.
 
-// FUNCTION: 0x0069F8D0
-void ClampedUnitFloat::SetValue(float value)
-{
-    if (value != 0.0f && value != 1.0f)
-    {
-        interrupted = 0;
-    }
-    float r;
-    if (value > 0.0f && value < 1.0f)
-        r = value;
-    else if (!(value > 0.0f))
-        r = 0.0f;
-    else
-        r = 1.0f;
-    progress.Set(r);
-}
-
 // From src/Core/0x0070A9B0_Rect_ContainsPointWithMargin.cpp
 
 // The script variable name entry registered under key in a name table (the global table when table is null),

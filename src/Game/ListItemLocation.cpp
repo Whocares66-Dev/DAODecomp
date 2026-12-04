@@ -260,12 +260,6 @@ void __cdecl ListItemLocation::AddSaveFieldsToSchema(void *tmpl, unsigned int li
     ((Gff4::Template *)tmpl)->AddField(0x3f62, Gff4::FieldType(5));
 }
 
-// FUNCTION: 0x00722AE0
-bool ListItemLocation::CanRemove(CCItem *)
-{
-    return true;
-}
-
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 bool ListItemLocation::vf1C()

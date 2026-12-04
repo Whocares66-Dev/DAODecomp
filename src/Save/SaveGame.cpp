@@ -1,4 +1,8 @@
+// The original translation unit of the object 0x00642BA0..0x00648B10 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ECBase/ECDynArray.h"
+
 template <> inline __declspec(noinline) std::vector<unsigned>::size_type std::vector<unsigned>::size() const
 {
     return this->_Myfirst == 0 ? 0 : (size_type)(this->_Mylast - this->_Myfirst);
@@ -39,11 +43,22 @@ template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsign
 }
 
 using ECBase::ECString;
+
 using Gff4::BlockRef;
+
+static __forceinline void SetStringById(Gff4::BlockRef &ref, unsigned int id, const ECBase::ECString &value)
+{
+    ref.SetStringById(id, const_cast<ECBase::ECString *>(&value));
+}
 
 static __forceinline void SetText(BlockRef &item, unsigned field, const ECString &value)
 {
     item.SetStringById(field, const_cast<ECString *>(&value));
+}
+
+static __forceinline void SetInt32(Gff4::BlockRef &ref, unsigned int id, const int &value)
+{
+    ref.SetInt32(id, const_cast<int *>(&value));
 }
 
 static __forceinline void SetInt(BlockRef &item, unsigned field, int value)
@@ -120,7 +135,6 @@ static __forceinline bool IsStoredItem(CCItem *item, ECBase::ECDynArray<unsigned
 #include "Gff4/Template.h"
 #include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
-
 #include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/FileAccess.h"
 #include "CCObject.h"
@@ -166,25 +180,36 @@ enum SaveKind
     QuickSave = 2,
     PostCampaignSave = 3,
 };
+
 } // namespace
 
 extern "C" void _ReadWriteBarrier();
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace ECFileAccess
 {
 bool __cdecl CreateDirectory(const ECBase::ECString &path, bool recursive);
+
 bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,
                        ECBase::ECList<DirectoryEntry> &files, bool sort);
+
 } // namespace ECFileAccess
 
 extern CClientOptions *g_ClientOptions;
+
 extern CRules *g_rules;
+
 extern ECBase::ECString g_emptyString;
+
 extern unsigned int g_scriptVarTemplateSVI1;
+
 extern unsigned int g_scriptVarTemplateSVF1;
+
 extern unsigned int g_scriptVarTemplateSVS1;
+
 extern unsigned int g_scriptVarTemplateSVO1;
+
 extern unsigned int g_scriptVarTemplateSVR1;
 
 // the cursor of ECList::front is built by a call (0x005389F0)
@@ -218,17 +243,37 @@ template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::clea
 namespace Gff4
 {
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
+
 unsigned int __cdecl DefinePlayerStruct(void *builder);
+
 } // namespace Gff4
 
-static __forceinline void SetInt32(Gff4::BlockRef &ref, unsigned int id, const int &value)
+#include "CreatureProperties.h"
+#include <intrin.h>
+#include "ECBase/ECDynArrayOps.h"
+
+namespace ECBase
 {
-    ref.SetInt32(id, const_cast<int *>(&value));
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+{
+    v.resize(n);
 }
 
-static __forceinline void SetStringById(Gff4::BlockRef &ref, unsigned int id, const ECBase::ECString &value)
+} // namespace ECBase
+
+extern const double DAT_00ADE210;
+
+static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
 {
-    ref.SetStringById(id, const_cast<ECBase::ECString *>(&value));
+    saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
+}
+
+// The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
+// 0x00642E20), dereferenced.
+static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
+                                                  unsigned int index)
+{
+    return *static_cast<CreatureProperty **>(properties.At(index));
 }
 
 // FUNCTION: 0x00642BA0
@@ -271,6 +316,9 @@ ECBase::ECString __cdecl SaveGame::SlotPrefix(int kind)
         return ECBase::ECString(L"");
     }
 }
+
+// FUNCTION: 0x00642E20 ECBase::ECDynArray<CreatureProperty*>::At
+template void *ECBase::ECDynArray<CreatureProperty *>::At(unsigned int n);
 
 // From src/Save/0x00642E50_SaveGame_SaveGame.cpp
 // FUNCTION: 0x00642E50
@@ -545,6 +593,65 @@ void __fastcall SaveGame::ForScript_SetCheatUsedFlag(SaveGame *save)
         }
     }
 }
+
+// FUNCTION: 0x006436B0
+float CreatureProperties::GetBase(unsigned int id)
+{
+    if (id < 1000 && id < InlineSize() && (*this)[id])
+    {
+        return PropertyAt(*this, id)->GetBase();
+    }
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
+             PropertyAt(heroicProperties, id - 1000))
+    {
+        return PropertyAt(heroicProperties, id - 1000)->GetBase();
+    }
+    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
+    {
+        return PropertyAt(s_partyProperties, id - 2000)->GetBase();
+    }
+    return 0.0f;
+}
+
+// FUNCTION: 0x006437A0
+float CreatureProperties::GetCurrent(unsigned int id)
+{
+    if (id < 1000 && id < InlineSize() && (*this)[id])
+    {
+        return PropertyAt(*this, id)->GetCurrent();
+    }
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
+             PropertyAt(heroicProperties, id - 1000))
+    {
+        return PropertyAt(heroicProperties, id - 1000)->GetCurrent();
+    }
+    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
+    {
+        return PropertyAt(s_partyProperties, id - 2000)->GetCurrent();
+    }
+    return 0.0f;
+}
+
+// FUNCTION: 0x00643890
+float CreatureProperties::GetModifier(unsigned int id)
+{
+    if (id < 1000 && id < InlineSize() && (*this)[id])
+    {
+        return PropertyAt(*this, id)->GetModifier();
+    }
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
+             PropertyAt(heroicProperties, id - 1000))
+    {
+        return PropertyAt(heroicProperties, id - 1000)->GetModifier();
+    }
+    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
+    {
+        return PropertyAt(s_partyProperties, id - 2000)->GetModifier();
+    }
+    return 0.0f;
+}
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
 // From src/Scripting/0x00643BF0_SaveGame_ForScript_LogStoryEvent.cpp
 // FUNCTION: 0x00643BF0
@@ -859,6 +966,31 @@ ECBase::ECString SaveGame::GetCampaignResource()
     return g_emptyString;
 }
 
+#ifdef CopyFile
+#undef CopyFile
+#endif
+
+namespace ECFileAccess
+{
+bool __cdecl CopyFile(const ECBase::ECString &source, const ECBase::ECString &destination, bool failIfExists);
+
+}
+
+extern const unsigned int DAT_00AF0444;
+
+extern const unsigned int DAT_00AF0458;
+
+// FUNCTION: 0x006454D0
+bool SaveGame::HasPcV40Header(const void *data, unsigned int size)
+{
+    const unsigned int *p = (const unsigned int *)data;
+    bool valid = p && size > 28 && p[0] == 0x20464647 && p[1] == 0x302e3456;
+    if (!valid)
+        return valid;
+    bool r = p[2] == 0x20204350;
+    return r;
+}
+
 // From src/Save/0x00645510_SaveGame_IsSupportedVersion.cpp
 // FUNCTION: 0x00645510
 bool __stdcall SaveGame::IsSupportedVersion(void *data, unsigned int size)
@@ -908,6 +1040,95 @@ tail:
         return false;
     }
     return result;
+}
+
+void *SaveGame::s_areaTemplate;
+
+int CCTrigger::s_saveTemplate;
+
+int CreaturePropertySimple::s_saveTemplate;
+
+int CreaturePropertyDepletable::s_saveTemplate;
+
+// The executable's front() of the directory list is the ECList cursor operation behind a default cursor.
+// FUNCTION: 0x00645630 ECBase::ECList<ECFileAccess::DirectoryEntry>::front
+template <> __declspec(noinline) ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::DirectoryEntry>::front()
+{
+    Cursor cursor;
+    return *front(&cursor);
+}
+
+// FUNCTION: 0x00645650
+bool SaveGame::Read(ECBase::ECString *path)
+{
+    bool ok = false;
+    unsigned char *buffer = 0;
+    unsigned int size = 0;
+    {
+        ECFileAccess::FileAccess file(*path, DAT_00AF0444, DAT_00AF0458, 2);
+        if (file.handle != INVALID_HANDLE_VALUE)
+        {
+            size = file.Size();
+            buffer = static_cast<unsigned char *>(::operator new(size));
+            ok = file.Read(buffer, 1, size) == size;
+            if (!ok)
+            {
+                if (buffer)
+                {
+                    ::operator delete(buffer);
+                    buffer = 0;
+                }
+                size = 0;
+            }
+        }
+    }
+    if (!ok || !(ok = HasPcV40Header(buffer, size)) || !(ok = IsSupportedVersion(buffer, size)))
+    {
+        if (buffer)
+            ::operator delete(buffer);
+        return ok;
+    }
+    if (saveFile)
+    {
+        delete saveFile;
+        saveFile = 0;
+    }
+    if (fileBuffer)
+    {
+        ::operator delete(fileBuffer);
+        fileBuffer = 0;
+    }
+    fileBuffer = buffer;
+    fileSize = size;
+    g_clientExoApp->saveLoadProxy->SetLastPlayedGame(path);
+    ECBase::ECString prefix(ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")));
+    if (path->PrefixEqualsNoCase(&prefix, prefix.size()))
+    {
+        characterFolderName = path->CheckedSubstring(prefix.size(), -1);
+        if (static_cast<int>(characterFolderName.find(L'\\', 0)) >= 0)
+        {
+            unsigned end = characterFolderName.find(L'\\', 0);
+            characterFolderName = characterFolderName.CheckedSubstring(0, end);
+            ECBase::ECString folder = path->CheckedSubstring(0, path->rfind(L'\\'));
+            ECBase::ECString source;
+            ECBase::ECString destination;
+            ECBase::ECString::Format(&source, L"%ls\\%ls.jpg", folder.c_str(), characterFolderName.c_str());
+            ECBase::ECString::Format(
+                &destination, L"%ls%ls\\%ls.jpg",
+                ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")).c_str(),
+                characterFolderName.c_str(), characterFolderName.c_str());
+            ECFileAccess::CopyFile(source, destination, false);
+        }
+        else
+        {
+            characterFolderName.Assign(L"");
+        }
+    }
+    else
+    {
+        characterFolderName.Assign(L"");
+    }
+    return ok;
 }
 
 // FUNCTION: 0x00645A60
@@ -1016,6 +1237,266 @@ bool SaveGame::LoadFromSlot(ECBase::ECString *character, int slot, int kind)
         }
     }
     return false;
+}
+
+extern const unsigned int DAT_00AF0440;
+
+extern const int DAT_00AF0454;
+
+// FUNCTION: 0x00646280
+void SaveGame::Write(int slot, int kind, ECBase::ECString *saveName, ECBase::ECString *copyToPath)
+{
+    if (saveFile == 0 || metaFile == 0)
+    {
+        return;
+    }
+
+    ECBase::ECDynArray<unsigned char> saveData(0);
+    ECBase::ECDynArray<unsigned char> metaData(0);
+    if (!saveFile->Write(saveData))
+    {
+        return;
+    }
+    if (!metaFile->Write(metaData))
+    {
+        return;
+    }
+    if (!CreateSlotFolder(slot, kind))
+    {
+        return;
+    }
+
+    ECBase::ECString fileName(*saveName);
+    fileName.RemoveInvalidCharacters(false, false, false);
+    if (fileName.size() == 0)
+    {
+        fileName.Assign(L"savegame");
+    }
+
+    ECBase::ECString folder = SlotFolder(characterFolderName, slot, kind);
+    ECBase::ECString dasPath = folder + L"\\" + fileName + L".das";
+    ECFileAccess::FileAccess dasFile(dasPath, DAT_00AF0440, DAT_00AF0454, 2);
+    if (dasFile.handle == INVALID_HANDLE_VALUE)
+    {
+        return;
+    }
+
+    ECBase::ECString metPath = dasPath + L".met";
+    ECFileAccess::FileAccess metFile(metPath, DAT_00AF0440, DAT_00AF0454, 2);
+    if (metFile.handle == INVALID_HANDLE_VALUE)
+    {
+        return;
+    }
+
+    dasFile.Write(saveData.DataOrNull(), saveData.InlineSize(), 1);
+    metFile.Write(metaData.DataOrNull(), metaData.InlineSize(), 1);
+
+    ECBase::ECString src;
+    ECBase::ECString dst;
+    ECBase::ECString::Format(
+        &src, L"%ls%ls\\%ls.jpg",
+        ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")).c_str(),
+        characterFolderName.c_str(), characterFolderName.c_str());
+    ECBase::ECString::Format(&dst, L"%ls\\%ls.jpg", folder.c_str(), characterFolderName.c_str());
+    ECFileAccess::CopyFile(src, dst, false);
+
+    SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
+    proxy->SetLastPlayedGame(&dasPath);
+    if (!copyToPath->empty() && !ECFileAccess::CopyFile(dasPath, *copyToPath, false))
+    {
+        return;
+    }
+
+    Gff4::RootedFile *metadata = metaFile;
+    if (metadata != 0)
+    {
+        delete metadata;
+        metaFile = 0;
+    }
+}
+
+// VC8 uses both bodies to determine that the final property ID can share a stack slot.
+// SAMEUNIT: 0x00474E10
+inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
+{
+    const unsigned int word = *value;
+    memcpy(static_cast<unsigned char *>(data) + offset, &word, sizeof(word));
+}
+
+// SAMEUNIT: 0x00478420
+inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
+    if (field != 0)
+    {
+        unsigned int flags = field->typeWord;
+        unsigned char a = (unsigned char)(flags >> 31) & 1;
+        if (a)
+            return;
+        unsigned char b = (unsigned char)(flags >> 29) & 1;
+        if (b)
+            return;
+        unsigned char c = (unsigned char)(flags >> 30) & 1;
+        if (c)
+            return;
+        if ((flags & 0xffff) == 4)
+        {
+            block->WriteUint32(field->offset + blockOffset, static_cast<const unsigned int *>(value));
+        }
+    }
+}
+
+// FUNCTION: 0x00646740
+void SaveGame::RecordStorySoFarLevelUp()
+{
+    BlockRef story, levels;
+    GetStorySoFarStruct(&story);
+    if (!story.block)
+        return;
+    story.GetStructListField(&levels, Gff4::FieldId::SavegameStorySoFarLevelUpList);
+    if (!levels.block || !g_clientExoApp || !g_clientExoApp->GetParty())
+        return;
+    CClientExoApp *app = g_clientExoApp;
+    CCCreature *hero = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
+    if (!hero)
+        return;
+    for (unsigned i = 0; i < levels.GetListCount(); ++i)
+    {
+        BlockRef level;
+        levels.GetStructListElement(&level, i);
+        if (level.block)
+        {
+            unsigned recorded = GetDword(level, Gff4::FieldId::SavegameStorySoFarLevel, 0U);
+            if (recorded == unsigned(hero->GetLevel()))
+                return;
+        }
+    }
+    BlockRef entry = AppendEntry(levels);
+    if (!entry.block || !g_clientExoApp->player || !hero->stats.Get() || !hero->inventory.Get() ||
+        !hero->equipment.Get())
+        return;
+    CCCreatureStats *stats = hero->stats.Get();
+    __time64_t now = 0;
+    _time64(&now);
+    {
+        unsigned playTime = g_clientExoApp->player->ForScript_GetPlayTime();
+        SetUInt(entry, Gff4::FieldId::SavegameStorySoFarEventID, 100000 + hero->GetLevel());
+        entry.SetUInt32(Gff4::FieldId::SavegameStorySoFarGameTime, &playTime);
+    }
+    SetUInt64(entry, Gff4::FieldId::SavegameStorySoFarUTC, now);
+    CCModule *module = g_clientExoApp->GetModule();
+    ECString name;
+    if (module)
+    {
+        CCArea *area = module->CurrentArea();
+        if (area)
+        {
+            LocString *areaName = &area->areaName;
+            if (areaName)
+                name = *areaName->GetText();
+        }
+    }
+    entry.SetStringById(Gff4::FieldId::SavegameStorySoFarArea, &name);
+    SetInt(entry, Gff4::FieldId::SavegameStorySoFarLevel, hero->GetLevel());
+    {
+        int total = GetMoneyTotal(GetMoneyAttribute(hero).Get());
+        SetInt(entry, Gff4::FieldId::SavegameStorySoFarMoney, total);
+    }
+    CreatureProperties &properties = stats->properties;
+    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentHealth, int(PropertyValue(properties, 7, true)));
+    SetInt(entry, Gff4::FieldId::SavegameStorySoFarTotalHealth, int(PropertyValue(properties, 7, false)));
+    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentStamina, int(PropertyValue(properties, 8, true)));
+    SetInt(entry, Gff4::FieldId::SavegameStorySoFarTotalStamina, int(PropertyValue(properties, 8, false)));
+    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentXP, int(PropertyValue(properties, 19, false)));
+    BlockRef spells;
+    entry.GetStructFieldRef(&spells, Gff4::FieldId::SavegameStorySoFarSpellList);
+    if (spells.block)
+    {
+        ECBase::ECDynArray<unsigned> *abilities =
+            static_cast<ECBase::ECDynArray<unsigned> *>(stats->GetAbilityVector(2));
+        spells.ResizeList(abilities->size());
+        for (unsigned i = 0; i < abilities->size(); ++i)
+            spells.SetListElementDword(i, static_cast<int *>(abilities->At(i)));
+    }
+    BlockRef talents;
+    entry.GetStructFieldRef(&talents, Gff4::FieldId::SavegameStorySoFarTalentList);
+    if (talents.block)
+    {
+        ECBase::ECDynArray<unsigned> *abilities =
+            static_cast<ECBase::ECDynArray<unsigned> *>(stats->GetAbilityVector(1));
+        talents.ResizeList(abilities->size());
+        for (unsigned i = 0; i < abilities->size(); ++i)
+            talents.SetListElementDword(i, static_cast<int *>(abilities->At(i)));
+    }
+    BlockRef skills;
+    entry.GetStructFieldRef(&skills, Gff4::FieldId::SavegameStorySoFarSkillList);
+    if (skills.block)
+    {
+        ECBase::ECDynArray<unsigned> *abilities =
+            static_cast<ECBase::ECDynArray<unsigned> *>(stats->GetAbilityVector(3));
+        skills.ResizeList(abilities->InlineSize());
+        for (unsigned i = 0; i < abilities->size(); ++i)
+            skills.SetListElementDword(i, reinterpret_cast<int *>(&(*abilities)[i]));
+    }
+
+    unsigned attributeIds[] = {1, 2, 3, 4, 5, 6};
+    BlockRef attributes;
+    entry.GetStructListField(&attributes, Gff4::FieldId::SavegameStorySoFarAttributeList);
+    if (attributes.block)
+    {
+        for (unsigned i = 0; i < 6; ++i)
+        {
+            BlockRef attribute = AppendEntry(attributes);
+            if (attribute.block)
+            {
+                SetInt(attribute, Gff4::FieldId::SavegameStorySoFarAttributeBase,
+                       int(properties.GetBase(attributeIds[i])));
+                SetInt(attribute, Gff4::FieldId::SavegameStorySoFarAttributeModifier,
+                       int(properties.GetModifier(attributeIds[i])));
+            }
+        }
+    }
+    ECBase::ECDynArray<unsigned> storedIds;
+    Equipment *equipment = hero->equipment.Get();
+    if (equipment)
+        equipment->GetStoredItemIds(storedIds);
+    BlockRef equipmentList;
+    entry.GetStructListField(&equipmentList, Gff4::FieldId::SavegameStorySoFarEquipmentList);
+    if (!equipmentList.block)
+        return;
+    for (ItemIteratorHandle it(hero->equipment.Get()); it.IsValid() && it.handle; AdvanceItem(it))
+    {
+        if (!it.handle->Current())
+            continue;
+        CCItem *item = it.handle ? it.handle->Current() : 0;
+        unsigned slot = it.GetLocation().slot;
+        if ((slot == 0 || slot == 1 || slot == 2) && IsStoredItem(item, storedIds))
+            continue;
+        BlockRef savedItem = AppendEntry(equipmentList);
+        SetUInt(savedItem, Gff4::FieldId::SavegameStorySoFarEquipmentSlotID, it.GetLocation().slot);
+        SetText(savedItem, Gff4::FieldId::SavegameStorySoFarEquipmentResRef, item->tagText.ToNarrow().c_str());
+        SetInt(savedItem, Gff4::FieldId::SavegameStorySoFarEquipmentStackSize, item->stackSize.Get());
+        ECBase::ECDynArray<int> ids;
+        item->CollectProperties(&ids, 1);
+        BlockRef list;
+        savedItem.GetStructListField(&list, Gff4::FieldId::SavegameStorySoFarItemData);
+        if (list.block)
+        {
+            for (unsigned i = 0; i < ids.InlineSize(); ++i)
+            {
+                BlockRef property = AppendEntry(list);
+                if (property.block)
+                {
+                    int power = 0;
+                    item->SumPropertyPower(ids[i], &power, 1);
+                    SetUInt(property, Gff4::FieldId::SavegameStorySoFarItemProperty, ids[i]);
+                    property.SetUInt32(Gff4::FieldId::SavegameStorySoFarItemPower, &power);
+                }
+            }
+        }
+    }
 }
 
 static __forceinline unsigned char GetFieldFlags(const Gff4::Field *field)
@@ -1562,370 +2043,4 @@ unsigned int __cdecl SaveGame::MakeAppearanceHeroTemplate(void *writer)
     Gff4::Template t(0x31505041);
     AddAppearanceHeroFields(&t, writer);
     return ((Gff4::RootedFile *)writer)->AddTemplate(&t);
-}
-
-#ifdef CopyFile
-#undef CopyFile
-#endif
-namespace ECFileAccess
-{
-bool __cdecl CopyFile(const ECBase::ECString &source, const ECBase::ECString &destination, bool failIfExists);
-}
-extern const unsigned int DAT_00AF0444;
-extern const unsigned int DAT_00AF0458;
-
-// FUNCTION: 0x006454D0
-bool SaveGame::HasPcV40Header(const void *data, unsigned int size)
-{
-    const unsigned int *p = (const unsigned int *)data;
-    bool valid = p && size > 28 && p[0] == 0x20464647 && p[1] == 0x302e3456;
-    if (!valid)
-        return valid;
-    bool r = p[2] == 0x20204350;
-    return r;
-}
-
-// FUNCTION: 0x00645650
-bool SaveGame::Read(ECBase::ECString *path)
-{
-    bool ok = false;
-    unsigned char *buffer = 0;
-    unsigned int size = 0;
-    {
-        ECFileAccess::FileAccess file(*path, DAT_00AF0444, DAT_00AF0458, 2);
-        if (file.handle != INVALID_HANDLE_VALUE)
-        {
-            size = file.Size();
-            buffer = static_cast<unsigned char *>(::operator new(size));
-            ok = file.Read(buffer, 1, size) == size;
-            if (!ok)
-            {
-                if (buffer)
-                {
-                    ::operator delete(buffer);
-                    buffer = 0;
-                }
-                size = 0;
-            }
-        }
-    }
-    if (!ok || !(ok = HasPcV40Header(buffer, size)) || !(ok = IsSupportedVersion(buffer, size)))
-    {
-        if (buffer)
-            ::operator delete(buffer);
-        return ok;
-    }
-    if (saveFile)
-    {
-        delete saveFile;
-        saveFile = 0;
-    }
-    if (fileBuffer)
-    {
-        ::operator delete(fileBuffer);
-        fileBuffer = 0;
-    }
-    fileBuffer = buffer;
-    fileSize = size;
-    g_clientExoApp->saveLoadProxy->SetLastPlayedGame(path);
-    ECBase::ECString prefix(ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")));
-    if (path->PrefixEqualsNoCase(&prefix, prefix.size()))
-    {
-        characterFolderName = path->CheckedSubstring(prefix.size(), -1);
-        if (static_cast<int>(characterFolderName.find(L'\\', 0)) >= 0)
-        {
-            unsigned end = characterFolderName.find(L'\\', 0);
-            characterFolderName = characterFolderName.CheckedSubstring(0, end);
-            ECBase::ECString folder = path->CheckedSubstring(0, path->rfind(L'\\'));
-            ECBase::ECString source;
-            ECBase::ECString destination;
-            ECBase::ECString::Format(&source, L"%ls\\%ls.jpg", folder.c_str(), characterFolderName.c_str());
-            ECBase::ECString::Format(
-                &destination, L"%ls%ls\\%ls.jpg",
-                ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")).c_str(),
-                characterFolderName.c_str(), characterFolderName.c_str());
-            ECFileAccess::CopyFile(source, destination, false);
-        }
-        else
-        {
-            characterFolderName.Assign(L"");
-        }
-    }
-    else
-    {
-        characterFolderName.Assign(L"");
-    }
-    return ok;
-}
-
-extern const unsigned int DAT_00AF0440;
-extern const int DAT_00AF0454;
-
-// FUNCTION: 0x00646280
-void SaveGame::Write(int slot, int kind, ECBase::ECString *saveName, ECBase::ECString *copyToPath)
-{
-    if (saveFile == 0 || metaFile == 0)
-    {
-        return;
-    }
-
-    ECBase::ECDynArray<unsigned char> saveData(0);
-    ECBase::ECDynArray<unsigned char> metaData(0);
-    if (!saveFile->Write(saveData))
-    {
-        return;
-    }
-    if (!metaFile->Write(metaData))
-    {
-        return;
-    }
-    if (!CreateSlotFolder(slot, kind))
-    {
-        return;
-    }
-
-    ECBase::ECString fileName(*saveName);
-    fileName.RemoveInvalidCharacters(false, false, false);
-    if (fileName.size() == 0)
-    {
-        fileName.Assign(L"savegame");
-    }
-
-    ECBase::ECString folder = SlotFolder(characterFolderName, slot, kind);
-    ECBase::ECString dasPath = folder + L"\\" + fileName + L".das";
-    ECFileAccess::FileAccess dasFile(dasPath, DAT_00AF0440, DAT_00AF0454, 2);
-    if (dasFile.handle == INVALID_HANDLE_VALUE)
-    {
-        return;
-    }
-
-    ECBase::ECString metPath = dasPath + L".met";
-    ECFileAccess::FileAccess metFile(metPath, DAT_00AF0440, DAT_00AF0454, 2);
-    if (metFile.handle == INVALID_HANDLE_VALUE)
-    {
-        return;
-    }
-
-    dasFile.Write(saveData.DataOrNull(), saveData.InlineSize(), 1);
-    metFile.Write(metaData.DataOrNull(), metaData.InlineSize(), 1);
-
-    ECBase::ECString src;
-    ECBase::ECString dst;
-    ECBase::ECString::Format(
-        &src, L"%ls%ls\\%ls.jpg",
-        ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")).c_str(),
-        characterFolderName.c_str(), characterFolderName.c_str());
-    ECBase::ECString::Format(&dst, L"%ls\\%ls.jpg", folder.c_str(), characterFolderName.c_str());
-    ECFileAccess::CopyFile(src, dst, false);
-
-    SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
-    proxy->SetLastPlayedGame(&dasPath);
-    if (!copyToPath->empty() && !ECFileAccess::CopyFile(dasPath, *copyToPath, false))
-    {
-        return;
-    }
-
-    Gff4::RootedFile *metadata = metaFile;
-    if (metadata != 0)
-    {
-        delete metadata;
-        metaFile = 0;
-    }
-}
-
-// VC8 uses both bodies to determine that the final property ID can share a stack slot.
-// SAMEUNIT: 0x00474E10
-inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
-{
-    const unsigned int word = *value;
-    memcpy(static_cast<unsigned char *>(data) + offset, &word, sizeof(word));
-}
-
-// SAMEUNIT: 0x00478420
-inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
-    if (field != 0)
-    {
-        unsigned int flags = field->typeWord;
-        unsigned char a = (unsigned char)(flags >> 31) & 1;
-        if (a)
-            return;
-        unsigned char b = (unsigned char)(flags >> 29) & 1;
-        if (b)
-            return;
-        unsigned char c = (unsigned char)(flags >> 30) & 1;
-        if (c)
-            return;
-        if ((flags & 0xffff) == 4)
-        {
-            block->WriteUint32(field->offset + blockOffset, static_cast<const unsigned int *>(value));
-        }
-    }
-}
-
-// FUNCTION: 0x00646740
-void SaveGame::RecordStorySoFarLevelUp()
-{
-    BlockRef story, levels;
-    GetStorySoFarStruct(&story);
-    if (!story.block)
-        return;
-    story.GetStructListField(&levels, Gff4::FieldId::SavegameStorySoFarLevelUpList);
-    if (!levels.block || !g_clientExoApp || !g_clientExoApp->GetParty())
-        return;
-    CClientExoApp *app = g_clientExoApp;
-    CCCreature *hero = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
-    if (!hero)
-        return;
-    for (unsigned i = 0; i < levels.GetListCount(); ++i)
-    {
-        BlockRef level;
-        levels.GetStructListElement(&level, i);
-        if (level.block)
-        {
-            unsigned recorded = GetDword(level, Gff4::FieldId::SavegameStorySoFarLevel, 0U);
-            if (recorded == unsigned(hero->GetLevel()))
-                return;
-        }
-    }
-    BlockRef entry = AppendEntry(levels);
-    if (!entry.block || !g_clientExoApp->player || !hero->stats.Get() || !hero->inventory.Get() ||
-        !hero->equipment.Get())
-        return;
-    CCCreatureStats *stats = hero->stats.Get();
-    __time64_t now = 0;
-    _time64(&now);
-    {
-        unsigned playTime = g_clientExoApp->player->ForScript_GetPlayTime();
-        SetUInt(entry, Gff4::FieldId::SavegameStorySoFarEventID, 100000 + hero->GetLevel());
-        entry.SetUInt32(Gff4::FieldId::SavegameStorySoFarGameTime, &playTime);
-    }
-    SetUInt64(entry, Gff4::FieldId::SavegameStorySoFarUTC, now);
-    CCModule *module = g_clientExoApp->GetModule();
-    ECString name;
-    if (module)
-    {
-        CCArea *area = module->CurrentArea();
-        if (area)
-        {
-            LocString *areaName = &area->areaName;
-            if (areaName)
-                name = *areaName->GetText();
-        }
-    }
-    entry.SetStringById(Gff4::FieldId::SavegameStorySoFarArea, &name);
-    SetInt(entry, Gff4::FieldId::SavegameStorySoFarLevel, hero->GetLevel());
-    {
-        int total = GetMoneyTotal(GetMoneyAttribute(hero).Get());
-        SetInt(entry, Gff4::FieldId::SavegameStorySoFarMoney, total);
-    }
-    CreatureProperties &properties = stats->properties;
-    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentHealth, int(PropertyValue(properties, 7, true)));
-    SetInt(entry, Gff4::FieldId::SavegameStorySoFarTotalHealth, int(PropertyValue(properties, 7, false)));
-    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentStamina, int(PropertyValue(properties, 8, true)));
-    SetInt(entry, Gff4::FieldId::SavegameStorySoFarTotalStamina, int(PropertyValue(properties, 8, false)));
-    SetInt(entry, Gff4::FieldId::SavegameStorySoFarCurrentXP, int(PropertyValue(properties, 19, false)));
-    BlockRef spells;
-    entry.GetStructFieldRef(&spells, Gff4::FieldId::SavegameStorySoFarSpellList);
-    if (spells.block)
-    {
-        ECBase::ECDynArray<unsigned> *abilities =
-            static_cast<ECBase::ECDynArray<unsigned> *>(stats->GetAbilityVector(2));
-        spells.ResizeList(abilities->size());
-        for (unsigned i = 0; i < abilities->size(); ++i)
-            spells.SetListElementDword(i, static_cast<int *>(abilities->At(i)));
-    }
-    BlockRef talents;
-    entry.GetStructFieldRef(&talents, Gff4::FieldId::SavegameStorySoFarTalentList);
-    if (talents.block)
-    {
-        ECBase::ECDynArray<unsigned> *abilities =
-            static_cast<ECBase::ECDynArray<unsigned> *>(stats->GetAbilityVector(1));
-        talents.ResizeList(abilities->size());
-        for (unsigned i = 0; i < abilities->size(); ++i)
-            talents.SetListElementDword(i, static_cast<int *>(abilities->At(i)));
-    }
-    BlockRef skills;
-    entry.GetStructFieldRef(&skills, Gff4::FieldId::SavegameStorySoFarSkillList);
-    if (skills.block)
-    {
-        ECBase::ECDynArray<unsigned> *abilities =
-            static_cast<ECBase::ECDynArray<unsigned> *>(stats->GetAbilityVector(3));
-        skills.ResizeList(abilities->InlineSize());
-        for (unsigned i = 0; i < abilities->size(); ++i)
-            skills.SetListElementDword(i, reinterpret_cast<int *>(&(*abilities)[i]));
-    }
-
-    unsigned attributeIds[] = {1, 2, 3, 4, 5, 6};
-    BlockRef attributes;
-    entry.GetStructListField(&attributes, Gff4::FieldId::SavegameStorySoFarAttributeList);
-    if (attributes.block)
-    {
-        for (unsigned i = 0; i < 6; ++i)
-        {
-            BlockRef attribute = AppendEntry(attributes);
-            if (attribute.block)
-            {
-                SetInt(attribute, Gff4::FieldId::SavegameStorySoFarAttributeBase,
-                       int(properties.GetBase(attributeIds[i])));
-                SetInt(attribute, Gff4::FieldId::SavegameStorySoFarAttributeModifier,
-                       int(properties.GetModifier(attributeIds[i])));
-            }
-        }
-    }
-    ECBase::ECDynArray<unsigned> storedIds;
-    Equipment *equipment = hero->equipment.Get();
-    if (equipment)
-        equipment->GetStoredItemIds(storedIds);
-    BlockRef equipmentList;
-    entry.GetStructListField(&equipmentList, Gff4::FieldId::SavegameStorySoFarEquipmentList);
-    if (!equipmentList.block)
-        return;
-    for (ItemIteratorHandle it(hero->equipment.Get()); it.IsValid() && it.handle; AdvanceItem(it))
-    {
-        if (!it.handle->Current())
-            continue;
-        CCItem *item = it.handle ? it.handle->Current() : 0;
-        unsigned slot = it.GetLocation().slot;
-        if ((slot == 0 || slot == 1 || slot == 2) && IsStoredItem(item, storedIds))
-            continue;
-        BlockRef savedItem = AppendEntry(equipmentList);
-        SetUInt(savedItem, Gff4::FieldId::SavegameStorySoFarEquipmentSlotID, it.GetLocation().slot);
-        SetText(savedItem, Gff4::FieldId::SavegameStorySoFarEquipmentResRef, item->tagText.ToNarrow().c_str());
-        SetInt(savedItem, Gff4::FieldId::SavegameStorySoFarEquipmentStackSize, item->stackSize.Get());
-        ECBase::ECDynArray<int> ids;
-        item->CollectProperties(&ids, 1);
-        BlockRef list;
-        savedItem.GetStructListField(&list, Gff4::FieldId::SavegameStorySoFarItemData);
-        if (list.block)
-        {
-            for (unsigned i = 0; i < ids.InlineSize(); ++i)
-            {
-                BlockRef property = AppendEntry(list);
-                if (property.block)
-                {
-                    int power = 0;
-                    item->SumPropertyPower(ids[i], &power, 1);
-                    SetUInt(property, Gff4::FieldId::SavegameStorySoFarItemProperty, ids[i]);
-                    property.SetUInt32(Gff4::FieldId::SavegameStorySoFarItemPower, &power);
-                }
-            }
-        }
-    }
-}
-
-void *SaveGame::s_areaTemplate;
-int CCTrigger::s_saveTemplate;
-int CreaturePropertySimple::s_saveTemplate;
-int CreaturePropertyDepletable::s_saveTemplate;
-
-// The executable's front() of the directory list is the ECList cursor operation behind a default cursor.
-// FUNCTION: 0x00645630 ECBase::ECList<ECFileAccess::DirectoryEntry>::front
-template <> __declspec(noinline) ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::DirectoryEntry>::front()
-{
-    Cursor cursor;
-    return *front(&cursor);
 }

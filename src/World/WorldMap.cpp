@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x006FFB00..0x00702490 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "MapObject.h"
 #include "WorldMap.h"
 #include "MessageRegistry.h"
@@ -37,14 +40,18 @@ Messages::ClassInfo WorldMap::s_classInfo = {-1, 0};
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern ECBase::ECString g_emptyString;
+
 extern const unsigned int DAT_00AF046C;
 
 // The exe calls empty out of line (0x0086BEE0, folded across pointer element types).
 template __declspec(noinline) bool std::vector<MapObject *>::empty() const;
+
 // the name list's cursor is built by a call (0x005389F0); none of the cursor
 // calls lets the cursor's address escape
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
+
 template <> __declspec(noalias) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetFirst(Cursor *cursor);
+
 template <> __declspec(noalias) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetNext_0xC(Cursor *cursor);
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -63,6 +70,9 @@ static __forceinline MapObject *&MapRef(SmartData::Attribute<MapObject *, SmartD
     return *a.GetValueAddress();
 }
 
+#include "Messages/DataStream.h"
+#include "ECBase/ECString.h"
+
 // FUNCTION: 0x006FFB00
 void WorldMap::ForScript_SetWorldMapGuiStatus(int value)
 {
@@ -73,6 +83,59 @@ void WorldMap::ForScript_SetWorldMapGuiStatus(int value)
 bool WorldMap::IsTravelInProgress()
 {
     return transitionBegun;
+}
+
+// From
+// src/Messaging/0x006FFB30_HideGUIScreenMessage_HideGUIScreenMessage_FromName.cpp
+// FUNCTION: 0x006FFB30
+HideGUIScreenMessage::HideGUIScreenMessage(const ECBase::ECString &screenName) : screenNameStr(screenName)
+{
+}
+
+// From src/Messaging/0x006FFB90_HideGUIScreenMessage_GetType.cpp
+// FUNCTION: 0x006FFB90
+void *HideGUIScreenMessage::GetType()
+{
+    if ((HideGUIScreenMessage::GetType::s_guard & 1) == 0)
+    {
+        HideGUIScreenMessage::GetType::s_guard = HideGUIScreenMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x006FFBD0_HideGUIScreenMessage_InitType.cpp
+// FUNCTION: 0x006FFBD0
+void HideGUIScreenMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From
+// src/Messaging/0x006FFC30_HideGUIScreenMessage_HideGUIScreenMessage_constHideGUIScreenMessage.cpp
+// FUNCTION: 0x006FFC30
+HideGUIScreenMessage::HideGUIScreenMessage(const HideGUIScreenMessage &other)
+    : Messages::GameMessage(other), screenNameStr(other.screenNameStr)
+{
 }
 
 // From src/World/0x006FFEE0_WorldMap_StaticClassInfo.cpp
@@ -111,6 +174,21 @@ int WorldMap::GetGuiStatus()
 int WorldMap::GetTravelState()
 {
     return guiTravelStatus.Get();
+}
+
+// From src/Messaging/0x00700170_HideGUIScreenMessage_Clone.cpp
+// FUNCTION: 0x00700170
+void *HideGUIScreenMessage::Clone()
+{
+    return new HideGUIScreenMessage(*this);
+}
+
+// From src/Messaging/0x007001E0_HideGUIScreenMessage_GetName.cpp
+// FUNCTION: 0x007001E0
+void *HideGUIScreenMessage::GetName()
+{
+    static ECBase::ECString s_name(L"HideGUIScreenMessage");
+    return &s_name;
 }
 
 // From src/World/0x00700610_WorldMap_HandleMessage_WorldMapClosedMessage.cpp
@@ -247,6 +325,7 @@ void WorldMap::RefreshPlayerPins()
 // From src/World/0x00700B10_WorldMap_RegisterHandler_WorldMapClosedMessage.cpp
 typedef Messages::Private::MemberFunctionMessageHandler<WorldMap, WorldMapClosedMessage, &WorldMap::HandleMessage>
     Handler_0x00700B10;
+
 template <> inline Handler_0x00700B10::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&WorldMap::HandleMessage_WorldMapClosedMessage);
@@ -464,6 +543,7 @@ void WorldMap::ApplyLoadedMaps()
 typedef Messages::Private::MemberFunctionMessageHandler<WorldMap, WorldMapPreTransitionMessage,
                                                         &WorldMap::HandleMessage>
     Handler_0x007011C0;
+
 template <> inline Handler_0x007011C0::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&WorldMap::HandleMessage_WorldMapPreTransitionMessage);
@@ -555,6 +635,7 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
 // src/World/0x007014A0_WorldMap_RegisterHandler_WorldMapSwapMapsMessage.cpp
 typedef Messages::Private::MemberFunctionMessageHandler<WorldMap, WorldMapSwapMapsMessage, &WorldMap::HandleMessage>
     Handler_0x007014A0;
+
 template <> inline Handler_0x007014A0::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&WorldMap::HandleMessage_WorldMapSwapMapsMessage);

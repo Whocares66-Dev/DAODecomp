@@ -1,33 +1,283 @@
+// The original translation unit of the object 0x0064B570..0x0064C3F0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
+#include "Gff4/BlockRef.h"
+#include "HostilityRow.h"
+
+void operator delete(void *p) throw();
+
+#include "ECBase/ECDynArray.h"
+#include "Gff4/Template.h"
 #include <new>
 #include "GroupHostility.h"
-
 #include "AIMaster.h"
 #include "CCCreature.h"
 #include "CClientExoApp.h"
 #include "CResGFF.h"
-#include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
-#include "Gff4/Template.h"
-#include "HostilityRow.h"
 
 // Storage stays with the caller if construction throws. VC8 otherwise emits
 // an unwind handler for the standard placement delete.
+
 namespace
 {
 enum InPlace
 {
     inPlace
 };
+
 } // namespace
+
 __forceinline void *operator new(size_t, void *storage, InPlace) throw()
 {
     return storage;
 }
 
 template __declspec(noinline) void std::vector<HostilityRow *>::resize(size_type count);
+
+#include "CVirtualMachine.h"
+#include "EC/WorldTimer.h"
+#include "AIEventList.h"
+#include "CCArea.h"
+#include "CCModule.h"
+#include "CAIEvent.h"
+#include "PooledList.h"
+#undef _interlockedbittestandset
+#undef _interlockedbittestandreset
+#include "CSCommandHandler.h"
+#include "CSSubActionHandler.h"
+#include "EffectsManager.h"
+#include "ECBase/ECString.h"
+#include "CCObject.h"
+
+class CVirtualMachineScript;
+
+extern CVirtualMachine *g_pVirtualMachine;
+
+class DeletableObject
+{
+  public:
+    virtual void Release(int freeMemory);
+};
+
+class AIEvent;
+
+class AIEvent
+{
+  public:
+    virtual void Release(int freeMemory);
+    int dueDay;
+    int dueMilliseconds;
+    int callerId;
+    int objectId;
+    int type;
+    void **data;
+};
+
+namespace Clock
+{
+unsigned __int64 Microseconds();
+
+}
+
+inline Container12::~Container12()
+{
+    reinterpret_cast<PooledList *>(this)->~PooledList();
+}
+
+__forceinline AIEventList::~AIEventList()
+{
+}
+
+namespace World_Update
+{
+extern const int s_phaseBudgetsMicroseconds[5];
+
+}
+
+typedef void(__thiscall *VF)(void *);
+
+// From src/AI/0x0064B570_HostilityRow_HostilityRow.cpp
+// FUNCTION: 0x0064B570
+HostilityRow::HostilityRow()
+{
+    groupId = -1;
+    groups = 0;
+}
+
 // FUNCTION: 0x0064B580 ECBase::ECDynArray<HostilityRow *>::operator[]
 template __declspec(noinline) HostilityRow *const &ECBase::ECDynArray<HostilityRow *>::operator[](
     unsigned int index) const;
+
+// From src/AI/0x0064B5B0_HostilityRow_FindGroupIndex.cpp
+// FUNCTION: 0x0064B5B0
+int HostilityRow::FindGroupIndex(unsigned int group)
+{
+    if (groups == 0 || groups->empty())
+    {
+        return -1;
+    }
+    int lo = -1;
+    int hi = groups->size() - 1;
+    while (hi - lo > 1)
+    {
+        int mid = (hi + lo) / 2;
+        if (group <= (*groups)[mid])
+        {
+            hi = mid;
+        }
+        else
+        {
+            lo = mid;
+        }
+    }
+    if ((*groups)[hi] == group)
+    {
+        return hi;
+    }
+    return -1;
+}
+
+// From src/AI/0x0064B690_HostilityRow_Save.cpp
+// FUNCTION: 0x0064B690
+void HostilityRow::Save(void *saveStruct)
+{
+    Gff4::BlockRef *block = (Gff4::BlockRef *)saveStruct;
+    if (block->block)
+    {
+        Gff4::BlockRef local;
+        saveStruct = (void *)groupId;
+        block->SetUInt32(0x4043, &saveStruct);
+        block->GetStructFieldRef(&local, 0x4044);
+        if (local.block)
+        {
+            unsigned int count = groups ? groups->size() : 0;
+            local.ResizeList(count);
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                saveStruct = (void *)(*groups)[i];
+                local.SetListElementDword(i, (int *)&saveStruct);
+            }
+        }
+    }
+}
+
+namespace
+{
+struct CreatureIdIterator
+{
+    const void *container;
+    unsigned int *ptr;
+    __forceinline CreatureIdIterator(unsigned int *p, const void *v) : ptr(p), container(v)
+    {
+    }
+    __forceinline CreatureIdIterator &operator+=(int n)
+    {
+        ptr += n;
+        return *this;
+    }
+    __forceinline CreatureIdIterator operator+(int n) const
+    {
+        CreatureIdIterator t = *this;
+        return t += n;
+    }
+};
+
+} // namespace
+
+static __forceinline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, unsigned int i)
+{
+    if (i < v->InlineSize())
+    {
+        if (!(i < v->InlineSize()))
+            _invalid_parameter_noinfo();
+        return *(CreatureIdIterator(v->RawFirst(), v) + i).ptr;
+    }
+    return ECBase::ECDynArray<unsigned int>::s_default;
+}
+
+// FUNCTION: 0x0064B750
+void AIMaster::RefreshPerceptionForGroupChange(unsigned int groupA, unsigned int groupB)
+{
+    if (g_clientExoApp->GetControlledCreature() != 0)
+    {
+        CCArea *area = g_clientExoApp->GetAreaById(g_clientExoApp->GetControlledCreature()->areaId);
+        if (area != 0)
+        {
+            ECBase::ECDynArray<unsigned int> *v = &area->creatures;
+            unsigned int i = 0;
+            if (v->size() > 0)
+            {
+                do
+                {
+                    CCCreature *c = g_clientExoApp->GetCreatureById(CreatureIdAt(v, i));
+                    if (c != 0)
+                    {
+                        if (c->groupId == groupA)
+                        {
+                            c->QueuePerceivedOfGroup(groupB);
+                        }
+                        else if (c->groupId == groupB)
+                        {
+                            c->QueuePerceivedOfGroup(groupA);
+                        }
+                    }
+                    ++i;
+                } while (i < v->size());
+            }
+        }
+    }
+}
+
+namespace World_Update
+{
+
+}
+
+// From src/AI/0x0064B810_HostilityRow_IsHostileTo.cpp
+// FUNCTION: 0x0064B810
+int HostilityRow::IsHostileTo(unsigned int group)
+{
+    return FindGroupIndex(group) != -1;
+}
+
+// From src/AI/0x0064B830_GroupHostility_FindHostilityRow.cpp
+
+static __forceinline HostilityRow *&GetRow(ECBase::ECDynArray<HostilityRow *> *v, int pos)
+{
+    return pos < v->InlineSize() ? (*v)[pos] : ECBase::ECDynArray<HostilityRow *>::s_default;
+}
+
+// FUNCTION: 0x0064B830
+HostilityRow *GroupHostility::FindHostilityRow(volatile unsigned int group)
+{
+    if (hostility == 0 || hostility->empty())
+    {
+        return 0;
+    }
+    int lo = -1;
+    int hi = hostility->size() - 1;
+    while (hi - lo > 1)
+    {
+        int mid = (hi + lo) / 2;
+        if (group <= GetRow(hostility, mid)->groupId)
+        {
+            hi = mid;
+        }
+        else
+        {
+            lo = mid;
+        }
+    }
+    HostilityRow *row = GetRow(hostility, hi);
+    if (row != 0 && row->groupId == group)
+    {
+        return row;
+    }
+    return 0;
+}
 
 static __forceinline void AddFieldInline(Gff4::Template *parent, unsigned int id, unsigned int value)
 {
@@ -160,12 +410,110 @@ void GroupHostility::SaveHostility(Gff4::BlockRef *saveStruct)
     }
 }
 
+// From src/AI/0x0064BB10_HostilityRow_RemoveHostileGroup.cpp
+// FUNCTION: 0x0064BB10
+int HostilityRow::RemoveHostileGroup(unsigned int group)
+{
+    if (groups != 0)
+    {
+        int index = FindGroupIndex(group);
+        if (index != -1)
+        {
+            groups->RemoveAt(index);
+            return true;
+        }
+    }
+    return false;
+}
+
 // FUNCTION: 0x0064BB40
 int GroupHostility::ForScript_IsObjectHostile(unsigned int a, unsigned int b)
 {
     CCCreature *first = g_clientExoApp->GetCreatureById(a);
     CCCreature *second = g_clientExoApp->GetCreatureById(b);
     return IsCreatureHostile(first, second);
+}
+
+// From src/AI/0x0064BB80_HostilityRow_Clear.cpp
+// FUNCTION: 0x0064BB80
+void HostilityRow::Clear()
+{
+    if (groups != 0)
+    {
+        while (!groups->empty())
+        {
+            RemoveHostileGroup((*groups)[0]);
+        }
+        delete groups;
+        groups = 0;
+    }
+}
+
+// From src/AI/0x0064BC00_HostilityRow_AddHostileGroup.cpp
+// FUNCTION: 0x0064BC00
+int HostilityRow::AddHostileGroup(unsigned long group)
+{
+    unsigned int index = 0;
+    if (!groups)
+        groups = new ECBase::ECDynArray<unsigned long>(0);
+    if (!groups->size())
+    {
+        groups->push_back(group);
+        return 1;
+    }
+    {
+        unsigned long value = group;
+        while (index < (unsigned int)groups->size())
+        {
+            if (value == (*groups)[index])
+                return 0;
+            if (value < (*groups)[index])
+            {
+                groups->InsertAt(group, index);
+                return 1;
+            }
+            ++index;
+        }
+    }
+    groups->push_back(group);
+    return 1;
+}
+
+// From src/AI/0x0064BD20_HostilityRow_Load.cpp
+// FUNCTION: 0x0064BD20
+void HostilityRow::Load(void *saveStruct)
+{
+    Gff4::BlockRef *r = (Gff4::BlockRef *)saveStruct;
+    if (*(int *)saveStruct != 0)
+    {
+        unsigned int tmp = (unsigned int)groupId;
+        groupId = (int)r->GetRawDword(0x4043, &tmp);
+        int sub[3];
+        r->GetStructFieldRef(sub, 0x4044);
+        if (sub[0] != 0)
+        {
+            Gff4::BlockRef *list = (Gff4::BlockRef *)sub;
+            unsigned int count = list->GetListCount();
+            unsigned int n = 0;
+            if (count > 0)
+            {
+                do
+                {
+                    unsigned int group = list->GetListElementDword(n);
+                    AddHostileGroup(group);
+                    n = n + 1;
+                } while (n < count);
+            }
+        }
+    }
+}
+
+// From src/AI/0x0064BDA0_HostilityRow_DefineSaveStruct.cpp
+// FUNCTION: 0x0064BDA0
+void HostilityRow::DefineSaveStruct(Gff4::Template *schema, Gff4::RootedFile * /*file*/)
+{
+    schema->AddField(0x4043, Gff4::FieldType(4));
+    schema->AddField(0x4044, Gff4::FieldType(0x80000004));
 }
 
 static __forceinline HostilityRow *CreateDefaultHostilityRow()
@@ -429,40 +777,4 @@ GroupHostility::~GroupHostility()
         delete v;
         hostility = 0;
     }
-}
-
-// From src/AI/0x0064B830_GroupHostility_FindHostilityRow.cpp
-
-static __forceinline HostilityRow *&GetRow(ECBase::ECDynArray<HostilityRow *> *v, int pos)
-{
-    return pos < v->InlineSize() ? (*v)[pos] : ECBase::ECDynArray<HostilityRow *>::s_default;
-}
-
-// FUNCTION: 0x0064B830
-HostilityRow *GroupHostility::FindHostilityRow(volatile unsigned int group)
-{
-    if (hostility == 0 || hostility->empty())
-    {
-        return 0;
-    }
-    int lo = -1;
-    int hi = hostility->size() - 1;
-    while (hi - lo > 1)
-    {
-        int mid = (hi + lo) / 2;
-        if (group <= GetRow(hostility, mid)->groupId)
-        {
-            hi = mid;
-        }
-        else
-        {
-            lo = mid;
-        }
-    }
-    HostilityRow *row = GetRow(hostility, hi);
-    if (row != 0 && row->groupId == group)
-    {
-        return row;
-    }
-    return 0;
 }

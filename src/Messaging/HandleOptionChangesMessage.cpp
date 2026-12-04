@@ -4,13 +4,6 @@
 Messages::ClassInfo HandleOptionChangesMessage::s_classInfo = {-1, 0};
 unsigned int HandleOptionChangesMessage::GetType::s_guard;
 
-// From src/Messaging/0x00619A20_HandleOptionChangesMessage_Create.cpp
-// FUNCTION: 0x00619A20
-Messages::Message *HandleOptionChangesMessage::Create()
-{
-    return new HandleOptionChangesMessage();
-}
-
 // From src/Messaging/0x0061A9C0_HandleOptionChangesMessage_GetType.cpp
 // FUNCTION: 0x0061A9C0
 void *HandleOptionChangesMessage::GetType()

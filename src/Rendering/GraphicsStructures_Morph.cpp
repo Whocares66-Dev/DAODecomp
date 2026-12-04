@@ -71,13 +71,6 @@ GraphicsStructures::Morph::Morph(void *manager)
 {
 }
 
-// From src/Rendering/0x00571B30_GraphicsStructures_Morph_HasNode.cpp
-// FUNCTION: 0x00571B30
-bool GraphicsStructures::Morph::HasNode(const std::wstring *name)
-{
-    return nodes.HasKey(*reinterpret_cast<const ECBase::ECString *>(name));
-}
-
 typedef StringMap<std::vector<Math::Float4>, ECBase::ECString> InnerMorphMap;
 typedef StringMap<InnerMorphMap, ECBase::ECString> OuterMorphMap;
 

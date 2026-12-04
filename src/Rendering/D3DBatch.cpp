@@ -266,12 +266,6 @@ D3DDriver::D3DBatchIndex::D3DBatchIndex(int typeTag, unsigned primitiveCount, un
     this->vertexCount = vertexCount;
 }
 
-// FUNCTION: 0x006C5100
-void D3DDriver::D3DBatchIndex::SetStartIndex(unsigned int index)
-{
-    startIndex = index;
-}
-
 // Graphics::Batch's trivial virtuals: the exe folds each with a shared body (Stub::GetDword_0x8 0x007B51E0,
 // Stub::NoOp_4 0x00455850, Stub::ReturnZero 0x004137B0)
 unsigned int Graphics::Batch::GetFlags()
@@ -290,10 +284,6 @@ void Graphics::Batch::SetFirstVertex(unsigned)
 int Graphics::Batch::GetParam()
 {
     return 0;
-}
-
-void Graphics::Batch::SetStartIndex(unsigned int)
-{
 }
 
 int Graphics::Batch::GetStartIndex()

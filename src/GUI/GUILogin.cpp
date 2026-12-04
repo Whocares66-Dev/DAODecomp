@@ -1,9 +1,6 @@
 // The original translation unit of the object 0x0061AC20..0x0061FBA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-// The original translation unit of the object 0x0061AC20..0x0061FBA0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "GUI/GUILogin.h"
 #include "GUI/DialogBoxClosedMessage.h"
 #include "CClientExoApp.h"

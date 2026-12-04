@@ -360,14 +360,6 @@ void __cdecl SoftwareResample(void *dst, int dstWidth, int dstHeight, int dstPit
 
 // From src/GUI/0x0072B750_GUI_TournamentScoreboardEntry_TournamentScoreboardEntry.cpp
 
-// FUNCTION: 0x0072B750
-GUI::TournamentScoreboardEntry::TournamentScoreboardEntry() : name(ECBase::ECString()), defeated(false), isPlayer(false)
-{
-    AddNamedMember(L"Name", &name);
-    AddNamedMember(L"Defeated", &defeated);
-    AddNamedMember(L"IsPlayer", &isPlayer);
-}
-
 // From src/GUI/0x007B2DF0_Online_UploadCharacterInfo.cpp
 
 extern CClientOptions *g_ClientOptions;

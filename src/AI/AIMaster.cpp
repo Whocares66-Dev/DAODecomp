@@ -667,39 +667,6 @@ static __forceinline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int>
     return ECBase::ECDynArray<unsigned int>::s_default;
 }
 
-// FUNCTION: 0x0064B750
-void AIMaster::RefreshPerceptionForGroupChange(unsigned int groupA, unsigned int groupB)
-{
-    if (g_clientExoApp->GetControlledCreature() != 0)
-    {
-        CCArea *area = g_clientExoApp->GetAreaById(g_clientExoApp->GetControlledCreature()->areaId);
-        if (area != 0)
-        {
-            ECBase::ECDynArray<unsigned int> *v = &area->creatures;
-            unsigned int i = 0;
-            if (v->size() > 0)
-            {
-                do
-                {
-                    CCCreature *c = g_clientExoApp->GetCreatureById(CreatureIdAt(v, i));
-                    if (c != 0)
-                    {
-                        if (c->groupId == groupA)
-                        {
-                            c->QueuePerceivedOfGroup(groupB);
-                        }
-                        else if (c->groupId == groupB)
-                        {
-                            c->QueuePerceivedOfGroup(groupA);
-                        }
-                    }
-                    ++i;
-                } while (i < v->size());
-            }
-        }
-    }
-}
-
 namespace World_Update
 {
 extern const int s_phaseBudgetsMicroseconds[5] = {128, 192, 480, 1200, 3000};

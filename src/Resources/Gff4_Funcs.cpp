@@ -464,29 +464,11 @@ float *dao_emit_Gff4_CopyFloatVector3(float *dst, const void *base, int offset)
 // From src/Resources/0x00589CB0_Gff4_CopyFloatVector4At.cpp
 namespace Gff4
 {
-// FUNCTION: 0x00589CB0
-void *__cdecl CopyFloatVector4At(void *out, void *data, int offset)
-{
-    const float *src = reinterpret_cast<const float *>(static_cast<const char *>(data) + offset);
-    float *__restrict dst = static_cast<float *>(out);
-    float x = src[0];
-    dst[0] = x;
-    dst[1] = src[1];
-    dst[2] = src[2];
-    dst[3] = src[3];
-    return dst;
-}
 } // namespace Gff4
 
 // From src/Resources/0x00589CE0_Gff4_ReadFloatVector4At.cpp
 namespace Gff4
 {
-// FUNCTION: 0x00589CE0
-void *__cdecl ReadFloatVector4At(void *out, void *data, int offset)
-{
-    CopyFloatVector4At(out, data, offset);
-    return out;
-}
 } // namespace Gff4
 
 // From src/Resources/0x0058C600_Gff4_ReadUInt16At.cpp

@@ -51,10 +51,3 @@ template <> int *SmartData::Attribute<float>::GetTypeTag()
     extern const int DAT_00B190A4;
     return const_cast<int *>(&DAT_00B190A4);
 }
-
-// From src/Data/0x0072A590_SmartData_IAttribute_RemoveMember.cpp
-// FUNCTION: 0x0072A590
-void SmartData::IAttribute::RemoveMember(unsigned int key)
-{
-    this->NotifyObservers();
-}

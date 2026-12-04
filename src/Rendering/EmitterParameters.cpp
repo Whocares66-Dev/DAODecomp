@@ -6,7 +6,6 @@
 void *__cdecl memset(void *dst, int value, unsigned int count);
 
 #include "GraphicsStructures/Splat.h"
-
 // From src/Rendering/0x0053E310_GraphicsStructures_Splat_Splat.cpp
 
 #include "GraphicsStructures/EmitterUpdateTask.h"

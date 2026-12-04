@@ -5,13 +5,6 @@
 Messages::ClassInfo AddInDisableMessage::s_classInfo = {-1, 0};
 unsigned int AddInDisableMessage::GetType::s_guard;
 
-// From src/Messaging/0x00722B90_AddInDisableMessage_Create.cpp
-// FUNCTION: 0x00722B90
-void *AddInDisableMessage::Create()
-{
-    return new AddInDisableMessage();
-}
-
 // From src/Messaging/0x00723060_AddInDisableMessage_GetType.cpp
 // FUNCTION: 0x00723060
 void *AddInDisableMessage::GetType()
@@ -48,10 +41,4 @@ void *AddInDisableMessage::GetName()
 {
     static ECBase::ECString s_name(L"AddInDisableMessage");
     return &s_name;
-}
-
-// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
-void AddInDisableMessage::Read(void *stream)
-{
-    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&contentIndex);
 }

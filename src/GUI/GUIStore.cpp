@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x007293C0..0x0072A2C0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00729570..0x0072A2C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "GUI/DragonAgeGUISystem.h"
@@ -53,9 +53,11 @@ void __stdcall SetSystemAllocator(void *allocator);
 namespace GUI
 {
 class ScaleformMemoryAllocator;
+
 extern ScaleformMemoryAllocator g_scaleformAllocator;
 
 class ScaleformDebugMemoryAllocator;
+
 extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 
 class PrintToConsoleMessage;
@@ -342,9 +344,6 @@ void GUI::GUIStore::RegisterMessageHandlers()
     self = (GUIStore *)MessageRegistry::Get();
     self->RegisterHandler_SetBackpackSortMessage();
 }
-
-// The inherited return type is int. The registration path ends in
-// RegisterMessageHandlers.
 
 // FUNCTION: 0x0072A070
 void GUI::GUIStore::RegisterClass()

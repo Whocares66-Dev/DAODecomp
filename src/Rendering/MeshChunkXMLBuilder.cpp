@@ -130,25 +130,6 @@ namespace
 }
 
 // From
-// src/Rendering/0x0057F410_GraphicsStructures_MeshChunkXMLBuilder_StartChildElement.cpp
-// FUNCTION: 0x0057F410
-void *GraphicsStructures::MeshChunkXMLBuilder::StartChildElement(const wchar_t *name, void *attrs)
-{
-    if (_wcsicmp(name, L"Data") == 0)
-    {
-        StreamDataXMLBuilder *b = new StreamDataXMLBuilder(attrs);
-        StreamSubObject *sub = 0;
-        if (b != 0)
-        {
-            sub = (StreamSubObject *)((char *)b + 8);
-        }
-        sub->vf4(attrs);
-        return sub;
-    }
-    return 0;
-}
-
-// From
 // src/Rendering/0x0057F640_GraphicsStructures_MeshChunkXMLBuilder_TakeMeshChunk.cpp
 // FUNCTION: 0x0057F640
 GraphicsStructures::MeshChunk *GraphicsStructures::MeshChunkXMLBuilder::TakeMeshChunk()

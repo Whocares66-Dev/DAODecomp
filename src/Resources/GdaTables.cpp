@@ -19,9 +19,6 @@ extern ECBase::ECString g_emptyString;
 
 typedef IdMap<ECBase::ECString>::Map AnimNameMap;
 
-// FUNCTION: 0x005CAA60 IdMap<ECBase::ECString>::Contains
-template bool IdMap<ECBase::ECString>::Contains(const unsigned int &id);
-
 namespace GdaTables
 {
 IdMap<ECBase::ECString> s_animNameById;
@@ -196,6 +193,9 @@ bool __cdecl GdaTables::ComputeSyncPlacement(int table, int row, float *partnerP
     }
     return ok;
 }
+
+// FUNCTION: 0x005CAA60 IdMap<ECBase::ECString>::Contains
+template bool IdMap<ECBase::ECString>::Contains(const unsigned int &id);
 
 static __forceinline int HasAnimNameKey(unsigned int key)
 {

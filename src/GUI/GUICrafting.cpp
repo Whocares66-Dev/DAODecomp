@@ -4,7 +4,6 @@
 #include "GUI/Ingredient.h"
 #include "CResRef.h"
 #include "ItemTemplate.h"
-
 // Ingredient declares no destructor: the compiler-generated one (no vftable
 // stores, as in the exe) is emitted here.
 
@@ -322,9 +321,6 @@ Messages::ClassInfo *GUI::GUICrafting::GetClassInfo()
 {
     return StaticClassInfo();
 }
-
-// The inherited declaration returns int, but this override leaves EAX
-// unspecified.
 
 // FUNCTION: 0x00727570
 void GUI::GUICrafting::RegisterClass()

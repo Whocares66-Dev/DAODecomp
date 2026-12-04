@@ -106,12 +106,6 @@ void CCCombatData::ChooseWeaponSetRecord(void *outRecord, void *equipment)
     }
 }
 
-// FUNCTION: 0x00616C20
-CombatTreeSetRecord CCCombatData::GetCombatTreeSetRecord()
-{
-    return weaponSetRecord;
-}
-
 // FUNCTION: 0x007C3600
 void CCCombatData::SetWeaponSetRecord(const CombatTreeSetRecord &record)
 {

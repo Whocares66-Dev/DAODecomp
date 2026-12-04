@@ -69,17 +69,6 @@ void GraphicsStructures::Dependency::SetTarget(void *target)
     }
 }
 
-// From src/Rendering/0x00568D90_GraphicsStructures_Dependency_Detach.cpp
-// FUNCTION: 0x00568D90
-void GraphicsStructures::Dependency::Detach()
-{
-    if (this->target != 0)
-    {
-        this->target->RemoveDependent(this);
-    }
-    this->Clear();
-}
-
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 bool GraphicsStructures::Dependency::IsAttachment()
 {

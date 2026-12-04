@@ -1,8 +1,12 @@
+// The original translation unit of the object 0x0087DD90..0x00880570 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include <new>
 #include "ECInput/RawInputWin32.h"
 #include "CClientOptions.h"
 #include "Eclipse/PlatformWin32.h"
 #include "EclipseGame.h"
+#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 
 namespace ECBase
 {
@@ -10,50 +14,66 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 {
     v.resize(n);
 }
+
 } // namespace ECBase
+
 extern CClientOptions *g_ClientOptions;
+
 struct AxisTemps
 {
     InputWord w;
     InputWord s;
 };
+
 __forceinline const unsigned int *AxisWord(AxisTemps &t, unsigned int axis)
 {
     t.w.MakeAxis(&axis);
     return (const unsigned int *)t.s.CopyDword(&t.w.value);
 }
+
 #define BTN(n)                                                                                                         \
     if ((mouseButtons[n] & 0x80) && w->GetModifiers() == mask)                                                         \
         a->SetBool(true);                                                                                              \
     else                                                                                                               \
         a->SetBool(false);
+
 __forceinline void AppendRelease(ECBase::ECDynArray<ECInput::Event> *out, const ECInput::Event &value)
 {
     out->push_back(value);
 }
+
 using namespace ECInput;
+
 __forceinline void AppendEvent(ECBase::ECDynArray<Event> *events, const Event &event)
 {
     events->push_back(event);
 }
+
 struct DIDEVICEOBJECTDATA
 {
     unsigned int dwOfs, dwData, dwTimeStamp, dwSequence, dwAppData;
 };
+
 struct Entry20
 {
     int a[5];
 };
+
 extern "C" int __stdcall DirectInput8Create(void *hinst, unsigned int dwVersion, const void *riidltf, void **ppvOut,
                                             void *punkOuter);
 
 // DirectInput's own data (dxguid.lib, dinput8.lib; the exe holds them at 0x00B47EA4, 0x00B47E44, 0x00B47E54,
 // 0x00B47E2C, 0x00B47C24): the interface and device GUIDs and the keyboard and mouse data formats
 struct _DIDATAFORMAT;
+
 extern "C" const GUID IID_IDirectInput8W;
+
 extern "C" const GUID GUID_SysKeyboard;
+
 extern "C" const GUID GUID_SysMouse;
+
 extern "C" const _DIDATAFORMAT c_dfDIKeyboard;
+
 extern "C" const _DIDATAFORMAT c_dfDIMouse2;
 
 __forceinline Eclipse::IPlatform *GameWindow(const EclipseGame *game)
@@ -86,6 +106,12 @@ void ECInput::RawInputWin32::RefreshDeviceStates()
     {
         mouse->Acquire();
     }
+}
+
+// FUNCTION: 0x0087DE40
+ECBase::ECString *GraphicsStructures::ObjectNodeEmitterBlueprint::GetSemanticName()
+{
+    return &wsB;
 }
 
 // FUNCTION: 0x0087DE50
@@ -298,6 +324,7 @@ template <> __declspec(noinline) void ECBase::ECDynArray<ECInput::WindowKeyEvent
 
 // FUNCTION: 0x0087EBD0 std::vector<ECInput::Event>::push_back
 template __declspec(noinline) void std::vector<ECInput::Event>::push_back(const ECInput::Event &);
+
 template __declspec(noinline) void std::vector<ECInput::WindowKeyEvent>::push_back(const ECInput::WindowKeyEvent &);
 
 // FUNCTION: 0x0087EC60

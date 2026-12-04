@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00A0F7F0..0x00A1C570 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "InputWordLegacyTypes.h"
 #include "InputWord.h"
 #include "InputCode.h"
@@ -15,32 +18,42 @@ bool IsKeyboardButton(unsigned int code)
     return true;
 }
 
-// FUNCTION: 0x00880630
-int __cdecl IsMouseButton(unsigned int code)
+} // namespace InputCode
+
+#include "Gff4/BlockRef.h"
+#include "CCTriggerAudioVolume.h"
+#include "CCSoundObject.h"
+#include "CCSoundObjectPannable.h"
+#include "CClientExoApp.h"
+#include "CResGFF.h"
+#include "Math/Vector4f.h"
+#include "Gff4/Template.h"
+#include "Gff4/RootedFile.h"
+#include <xmmintrin.h>
+#include <math.h>
+#include <intrin.h>
+#pragma intrinsic(_WriteBarrier)
+
+// An element of the sound list, or the static default past the end.
+
+static __forceinline float LengthXYZ(const Math::Vector4f &v)
 {
-    if (code != 0xc && code != 0xd && code != 0xe && code != 0xf && code != 0x10 && code != 0x11 && code != 0x12 &&
-        code != 0x13)
-        return 0;
-    return 1;
+    return (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 }
 
-// FUNCTION: 0x00880670
-int __cdecl IsGamepadButton(unsigned int code)
+static __forceinline float LengthXYZ(__m128 v)
 {
-    if (code != 0 && code != 1 && code != 2 && code != 3 && code != 4 && code != 5 && code != 6 && code != 7 &&
-        code != 8 && code != 9 && code != 0xa && code != 0xb && code != 0xc && code != 0xd && code != 0xe &&
-        code != 0xf && code != 0x10 && code != 0x11 && code != 0x12 && code != 0x13 && code != 0x14 && code != 0x15 &&
-        code != 0x16 && code != 0x17 && code != 0x18 && code != 0x19 && code != 0x1a && code != 0x1b && code != 0x1c &&
-        code != 0x1d && code != 0x1e && code != 0x1f)
-        return 0;
-    return 1;
+    Math::Vector4f t;
+    t.v = v;
+    return (float)sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
 }
-} // namespace InputCode
 
 namespace
 {
 typedef InputWord StdLayoutClass0;
+
 typedef char StdOffset0_value[offsetof(StdLayoutClass0, value) == 0x0 ? 1 : -1];
+
 } // namespace
 
 extern CClientOptions *g_ClientOptions;
@@ -115,6 +128,31 @@ unsigned int InputWord::GetModifiers() const
     return word & 0xff00000;
 }
 
+namespace InputCode
+{
+// FUNCTION: 0x00880630
+int __cdecl IsMouseButton(unsigned int code)
+{
+    if (code != 0xc && code != 0xd && code != 0xe && code != 0xf && code != 0x10 && code != 0x11 && code != 0x12 &&
+        code != 0x13)
+        return 0;
+    return 1;
+}
+
+// FUNCTION: 0x00880670
+int __cdecl IsGamepadButton(unsigned int code)
+{
+    if (code != 0 && code != 1 && code != 2 && code != 3 && code != 4 && code != 5 && code != 6 && code != 7 &&
+        code != 8 && code != 9 && code != 0xa && code != 0xb && code != 0xc && code != 0xd && code != 0xe &&
+        code != 0xf && code != 0x10 && code != 0x11 && code != 0x12 && code != 0x13 && code != 0x14 && code != 0x15 &&
+        code != 0x16 && code != 0x17 && code != 0x18 && code != 0x19 && code != 0x1a && code != 0x1b && code != 0x1c &&
+        code != 0x1d && code != 0x1e && code != 0x1f)
+        return 0;
+    return 1;
+}
+
+} // namespace InputCode
+
 // From src/Input/0x00880740_InputWord_SetKeyboard.cpp
 // FUNCTION: 0x00880740
 unsigned int *InputWord::SetKeyboard(const unsigned int *code)
@@ -139,24 +177,37 @@ unsigned int InputWord::GetState() const
 }
 
 // From src/Input/0x00880C40_InputWord_Validated.cpp
+
 namespace
 {
 const unsigned DeviceMask = 0xF0000000;
+
 const unsigned Keyboard = 0x10000000;
+
 const unsigned Mouse = 0x20000000;
+
 const unsigned Axis = 0x30000000;
+
 const unsigned Gamepad = 0x40000000;
 
 const unsigned Release = 0x10000;
+
 const unsigned Press = 0x20000;
+
 const unsigned DoubleClick = 0x30000;
+
 const unsigned MouseMove = 0x40000;
+
 const unsigned Wheel = 0x50000;
 
 const int MouseX = 20;
+
 const int MouseY = 21;
+
 const int WheelUp = 22;
+
 const int WheelDown = 23;
+
 } // namespace
 
 // FUNCTION: 0x008807E0
@@ -415,6 +466,12 @@ ECBase::ECString InputWord::ToIniText() const
     unsigned int *word = StripModifiers(&local50);
     text.append(InputNames::Get()->NameOf(word));
     return text;
+}
+
+// FUNCTION: 0x00A11120
+int CCTriggerAudioVolume::GetTriggerKind()
+{
+    return 4;
 }
 
 // FUNCTION: 0x00A12A40

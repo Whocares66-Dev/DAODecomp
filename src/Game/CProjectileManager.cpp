@@ -1,3 +1,8 @@
+// The original translation unit of the object 0x006797D0..0x0067A050 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "CProjectileManager.h"
 #include "CProjectile.h"
 #include "CClientExoApp.h"
@@ -11,49 +16,56 @@
 namespace Multithreading
 {
 unsigned int GetCurrentThreadId();
-} // namespace Multithreading
+
+}
+
 extern CClientExoApp *g_clientExoApp;
+
 extern ProjectileCache g_projectileCache;
+
 unsigned int g_graphicsThreadId;
 
 // The exe calls these list and vector members out of line.
 typedef ECBase::ECList<unsigned int>::Cursor ActiveCursor;
+
 namespace std
 {
-template __declspec(noinline) ActiveCursor::pair();                                           // 0x005389F0
+template __declspec(noinline) ActiveCursor::pair(); // 0x005389F0
+
 template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const; // 0x007B51E0
-template __declspec(noinline) void list<unsigned int>::push_back(const unsigned int &value);  // 0x00698C30
+
+template __declspec(noinline) void list<unsigned int>::push_back(const unsigned int &value); // 0x00698C30
+
 } // namespace std
 
 typedef char CProjectileManager_hitHooks_at_0x4[offsetof(CProjectileManager, hitHooks) == 0x4 ? 1 : -1];
+
 typedef char CProjectileManager_active_at_0x1C[offsetof(CProjectileManager, active) == 0x1C ? 1 : -1];
+
 typedef char CProjectileManager_loading_at_0x2C[offsetof(CProjectileManager, loading) == 0x2C ? 1 : -1];
+
 typedef char CProjectileManager_size_0x3C[sizeof(CProjectileManager) == 0x3C ? 1 : -1];
 
-// From src/Game/0x00679670_CProjectile_New.cpp
-// FUNCTION: 0x00679670
-CProjectile *CProjectileManager::NewProjectile()
+#include "Math/Vector3.h"
+#include "Math/Vector3f.h"
+#include <math.h>
+#include <ostream>
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include <dao_x87.h>
+#include <xmmintrin.h>
+
+static __forceinline float Len2(Vector3 v)
 {
-    return new CProjectile();
+    return v.y * v.y + v.x * v.x + v.z * v.z;
 }
 
-// From src/Game/ProjectileLoadTask.cpp
-// FUNCTION: 0x006796F0
-ProjectileLoadTask::ProjectileLoadTask(CProjectile *projectile, CCArea *area) : Multithreading::Task(5)
+__forceinline void Multiply(volatile float &out, const volatile float &a, float b)
 {
-    this->projectile = projectile;
-    this->area = area;
+    out = a * b;
 }
 
-// FUNCTION: 0x00679720
-int ProjectileLoadTask::Execute(float dt)
-{
-    this->projectile->LoadModel();
-    ProjectileInitTask *init = new ProjectileInitTask(this->projectile, this->area);
-    Multithreading::ThreadManager::Get()->QueueTask(init, 0);
-    delete this;
-    return 3;
-}
+#include "Math/Float4.h"
 
 // From src/Game/0x006797D0_CProjectileManager_PickTargetHook.cpp
 // FUNCTION: 0x006797D0
@@ -287,4 +299,26 @@ void CProjectileManager::AddProjectile(CProjectile *projectile, CCArea *area)
             StartProjectile(projectile, area);
         }
     }
+}
+
+// From src/Core/0x00679FB0_Vector3_Length2D.cpp
+// FUNCTION: 0x00679FB0
+float Vector3::Length2D(float *v)
+{
+    __declspec(align(16)) Vector3 t(v[0], v[1], 0.0f);
+    return sqrtf(t.Dot(t));
+}
+
+// From src/Core/0x0067A000_Math_Vector4f_Distance2D.cpp
+// FUNCTION: 0x0067A000
+float Math::Vector4f::Distance2D(const Vector4f *a, const Vector4f *b)
+{
+    __m128 va = _mm_load_ps(&a->x);
+    __m128 vb = _mm_load_ps(&b->x);
+    __m128 d = _mm_sub_ps(va, vb);
+    __declspec(align(16)) float r[4];
+    _mm_store_ps(r, d);
+    float zero = 0.0f;
+    float s = (r[0] * r[0] + r[1] * r[1]) + zero * zero;
+    return (float)sqrt(s);
 }

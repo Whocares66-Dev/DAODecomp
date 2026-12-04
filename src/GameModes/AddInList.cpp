@@ -46,58 +46,5 @@ inline __declspec(noinline) void Gff4::BlockRef::SetStringById(unsigned int id, 
     }
 }
 
-// FUNCTION: 0x005F03D0
-int AddInList::WriteToSave()
-{
-    Gff4::BlockRef root = g_clientExoApp->saveGame->GetRootStruct();
-    Gff4::BlockRef list, element, temp;
-    if (root.block)
-    {
-        root.GetStructListField(&list, 0x3e86);
-        if (list.block)
-        {
-            unsigned count = 0;
-            for (unsigned i = 0; i < GetCount(); ++i)
-            {
-                if (PickAddIn(*this, i).enabled &&
-                    (!PickAddIn(*this, i).b15e ||
-                     (static_cast<AddInRecord *>(At(i))->b15e && static_cast<AddInRecord *>(At(i))->b15f)))
-                {
-                    ++count;
-                }
-            }
-            list.ResizeList(count);
-
-            unsigned out = 0;
-            for (unsigned i = 0; i < GetCount(); ++i)
-            {
-                if (PickAddIn(*this, i).enabled &&
-                    (!PickAddIn(*this, i).b15e || (PickAddIn(*this, i).b15e && PickAddIn(*this, i).b15f)))
-                {
-                    const Gff4::BlockRef &src = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&temp, out++));
-                    Gff4::Block *b = src.block;
-                    unsigned o = src.blockOffset;
-                    unsigned t = src.offset;
-                    element.block = b;
-                    element.blockOffset = o;
-                    element.offset = t;
-                    element.SetStringById(0x4024, &PickAddIn(*this, i).w1c);
-                    element.SetStringById(0x4025, &PickAddIn(*this, i).w17c);
-                    element.SetStringById(0x4026, &PickAddIn(*this, i).w198);
-                    element.SetStringById(0x4027, &PickAddIn(*this, i).w1b4);
-                    element.SetStringById(0x4028, &PickAddIn(*this, i).w1d0);
-                    element.SetStringById(0x4029, &PickAddIn(*this, i).w1ec);
-                    element.SetStringById(0x402a, &PickAddIn(*this, i).w208);
-                    element.SetStringById(0x402b, &PickAddIn(*this, i).w224);
-                    element.SetStringById(0x402c, &PickAddIn(*this, i).w240);
-                    element.SetStringById(0x402d, &PickAddIn(*this, i).w25c);
-                    element.SetStringById(0x402e, &PickAddIn(*this, i).w278);
-                }
-            }
-        }
-    }
-    return 1;
-}
-
 // FUNCTION: 0x005EDB60 std::vector<AddInXmlEntry>::size
 template std::vector<AddInXmlEntry>::size_type std::vector<AddInXmlEntry>::size() const;

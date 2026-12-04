@@ -1,4 +1,8 @@
+// The original translation unit of the object 0x006C51E0..0x006C9760 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 bool IsLogSuppressed();
+
 #include <new>
 #include <vector>
 #include "GameModeLoading.h"
@@ -203,6 +207,7 @@ enum SaveKind
 {
     SavePostCampaign = 3,
 };
+
 } // namespace
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -210,13 +215,17 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 class CProjectileManager;
 
 CClientExoApp *g_clientExoApp;
+
 extern ECBase::ECString g_emptyString;
 
 void *GetControlledCreature();
 
 extern "C" DWORD __stdcall GetTickCount();
+
 extern CTlkTable *g_tlkTable;
+
 extern const bool DAT_00AF1110;
+
 extern const bool DAT_00AF1111;
 
 namespace EC
@@ -225,10 +234,14 @@ namespace Cutscene
 {
 char __cdecl ReadAreaTagAndLodPosition(void *resourceName, ECBase::ECString *outAreaTag,
                                        Math::Vector4f *outLodPosition);
+
 }
+
 } // namespace EC
 
 Messages::ClassInfo GameModeLoading::s_classInfo = {-1, 0};
+
+#include "ECBase/ECString.h"
 
 // From src/GameModes/0x006C51E0_GameModeLoading_IsFinished.cpp
 // FUNCTION: 0x006C51E0
@@ -254,6 +267,38 @@ void GameModeLoading::ReleaseGraphicsCaches()
     Graphics::MaterialStateManager::Get()->PurgeExpired();
     Graphics::MaterialShaderManager::Get()->PurgeReleased();
     Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(true);
+}
+
+// From src/GameModes/0x006C5470_GameModeLoadingState_GameModeLoadingState.cpp
+// FUNCTION: 0x006C5470
+GameModeLoadingState::GameModeLoadingState() : begun(0)
+{
+    this->failCode = 0;
+    this->saveSlot = 0;
+    this->saveKind = 0;
+    ((ECBase::ECString *)&this->copyToPath)->Assign(L"");
+    ((ECBase::ECString *)&this->moduleName)->Assign(L"");
+    this->listSwapStep = 0;
+    this->gameLoadStep = 0;
+    this->saveStep = 0;
+    this->areaStep = 0;
+    this->loadedFromSave = 0;
+}
+
+void GameModeLoadingState::SetListSwapStep(int value)
+{
+    listSwapStep = value;
+}
+
+void GameModeLoadingState::SetSaveStep(int value)
+{
+    saveStep = value;
+}
+
+// folded in the exe with Stub::SetDword_0x74 (0x006C5100)
+void GameModeLoadingState::SetAreaStep(int value)
+{
+    areaStep = value;
 }
 
 // From src/GameModes/0x006C57C0_GameModeLoading_GameModeLoading.cpp
@@ -341,6 +386,7 @@ void GameModeLoading::Leave(int arg)
 
 // From src/GameModes/0x006C5A60_GameModeLoading_FailLoad.cpp
 #pragma code_seg(push, ".text$FailLoad")
+
 // FUNCTION: 0x006C5A60
 void GameModeLoading::FailLoad(int code)
 {
@@ -407,6 +453,7 @@ void GameModeLoading::FailLoad(int code)
     }
     g_clientExoApp->SetGameMode(ScriptConst::GM_PREGAME, 0, data);
 }
+
 #pragma code_seg(pop)
 
 // From src/GameModes/0x006C5C50_GameModeLoading_SwitchToArrivalArea.cpp
@@ -714,6 +761,207 @@ bool GameModeLoading::SetLoadKind(unsigned short kind)
     return true;
 }
 
+// From src/GameModes/0x006C6520_GameModeLoading_Worker.cpp
+
+extern CRules *g_rules;
+
+namespace ECFileAccess
+{
+bool __cdecl DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bool d);
+
+}
+
+namespace Online
+{
+void __cdecl UploadCharacterInfo(bool silent);
+
+}
+
+// FUNCTION: 0x006C6520
+void GameModeLoading::Worker(float dt)
+{
+    GameModeLoadingState *s = state;
+    switch (s->saveStep)
+    {
+    case SaveWaitForKeyFrame:
+        if (g_clientExoApp->saveGame != 0)
+        {
+            g_clientExoApp->SetPaused(true, false);
+            SaveLoadProxy *p = g_clientExoApp->saveLoadProxy;
+            if (p != 0 && p->KeyFrameTimer(dt))
+            {
+                s->SetSaveStep(SaveWriteModule);
+            }
+            updateLod = true;
+        }
+        break;
+    case SaveWriteModule:
+        if (!g_clientExoApp->saveGame->IsFileValid())
+        {
+            saveFailed = 1;
+            g_clientExoApp->SetPaused(false, false);
+            SetLoadKind(LoadAborted);
+            break;
+        }
+        if (!IsLogSuppressed() && EngineServices::Get() != 0)
+        {
+            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeLoading.cpp", 0x4cd, 0x16,
+                       L"Saving - Start");
+        }
+        g_clientExoApp->GetModule()->WriteToSave();
+        g_clientExoApp->GetModule()->areaList->PrepareSaveStructs();
+        s->SetSaveStep(SaveWriteAreas);
+        break;
+    case SaveWriteAreas:
+        if (!g_clientExoApp->GetModule()->areaList->WriteNextAreaToSave())
+        {
+            s->SetSaveStep(SaveWriteParty);
+        }
+        break;
+    case SaveWriteParty:
+        if (g_clientExoApp->GetParty() != 0)
+        {
+            g_clientExoApp->GetParty()->WriteToSave();
+        }
+        s->SetSaveStep(SaveWritePlayer);
+        break;
+    case SaveWritePlayer:
+        if (g_clientExoApp->player != 0)
+        {
+            if (s->saveKind == SavePostCampaign && g_clientExoApp->GetParty() != 0)
+            {
+                CClientExoApp *app = g_clientExoApp;
+                CCCreature *hero = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
+                if (hero != 0)
+                {
+                    Math::Vector4f pos(hero->position.x, hero->position.y, hero->position.z);
+                    Math::Vector4f ori(hero->orientation.x, hero->orientation.y, hero->orientation.z);
+                    C2DASource *table = g_rules->gdaStore->FindTable(0x120);
+                    if (table != 0)
+                    {
+                        Math::Vector4f p(0.0f, 0.0f, 0.0f);
+                        table->GetFloatByRowId(1, 0xcf96218c, &p.x);
+                        table->GetFloatByRowId(1, 0xd68d10cd, &p.y);
+                        table->GetFloatByRowId(1, 0xfda0430e, &p.z);
+                        hero->SetPosition(&p, false);
+                        Math::Vector4f o(0.0f, 0.0f, 0.0f);
+                        table->GetFloatByRowId(1, 0x256d749b, &o.x);
+                        table->GetFloatByRowId(1, 0x3c7645da, &o.y);
+                        table->GetFloatByRowId(1, 0x175b1619, &o.z);
+                        hero->SetOrientation(&o.v);
+                    }
+                    g_clientExoApp->player->WriteToSave();
+                    hero->SetPosition(&pos, false);
+                    hero->SetOrientation(&ori.v);
+                }
+            }
+            else
+            {
+                g_clientExoApp->player->WriteToSave();
+            }
+        }
+        s->SetSaveStep(SaveWriteWorldDatabase);
+        break;
+    case SaveWriteWorldDatabase: {
+        Gff4::BlockRef root = g_clientExoApp->saveGame->GetRootStruct();
+        WorldDatabase::Get()->WriteToSave(&root);
+        s->SetSaveStep(SaveWriteGameState);
+        break;
+    }
+    case SaveWriteGameState: {
+        Gff4::BlockRef game;
+        g_clientExoApp->saveGame->GetGameStateStruct(&game);
+        if (game.block != 0)
+        {
+            Gff4::BlockRef timer = game.GetStructField(Gff4::FieldId::SavegameWorldTimer);
+            g_clientExoApp->worldTimer->Save(&timer);
+            if (g_clientExoApp->aiMaster != 0)
+            {
+                Gff4::BlockRef ai = game.GetStructField(Gff4::FieldId::SavegameAIMaster);
+                if (ai.block != 0)
+                {
+                    g_clientExoApp->aiMaster->WriteEventQueue(&ai);
+                }
+            }
+            if (game.HasField(Gff4::FieldId::SavegameEffectStartingID))
+            {
+                game.SetInt32(Gff4::FieldId::SavegameEffectStartingID, &CGameEffect::s_nextEffectId);
+            }
+        }
+        reinterpret_cast<AddInList *>(EclipseGame::Get()->GetAddInManager())->WriteToSave();
+        s->SetSaveStep(SaveWriteMetadata);
+        break;
+    }
+    case SaveWriteMetadata:
+        g_clientExoApp->saveGame->WriteMetadata(&s->saveName);
+        s->SetSaveStep(SaveWriteSlot);
+        break;
+    case SaveWriteSlot:
+        if (!g_clientExoApp->saveGame->IsFileValid())
+        {
+            saveFailed = 1;
+            g_clientExoApp->SetPaused(false, false);
+            SetLoadKind(LoadAborted);
+        }
+        else
+        {
+            int slot = s->saveSlot;
+            int kind = s->saveKind;
+            g_clientExoApp->saveGame->CreateSlotFolder(slot, kind);
+            g_clientExoApp->saveLoadProxy->ChooseHero();
+            {
+                SaveGame *save = g_clientExoApp->saveGame;
+                ECBase::ECString folder(static_cast<const ECBase::PoolString &>(
+                    SaveGame::SlotFolder(save->characterFolderName, slot, kind)));
+                if (!ECFileAccess::DeleteTree(folder + L"\\", true, false, true, true))
+                {
+                    g_clientExoApp->SetPaused(false, false);
+                    SetLoadKind(LoadAborted);
+                    break;
+                }
+                save = g_clientExoApp->saveGame;
+                save->Write(slot, kind, &s->saveName, &s->copyToPath);
+                s->SetSaveStep(SaveIdle);
+            }
+            s->SetSaveStep(SaveRequestScreenshot);
+        }
+        break;
+    case SaveRequestScreenshot: {
+        int kind = s->saveKind;
+        if (kind != SavePostCampaign)
+        {
+            int slot = s->saveSlot;
+            SaveGame *save = g_clientExoApp->saveGame;
+            SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
+            ECBase::ECString path = proxy->ScreenshotPath(save->characterFolderName, slot, kind, false);
+            Renderer::ShaderParameter param(path.c_str(), 2, 1, Renderer::ShaderParameter::Vec4I(), 0, 1, -1);
+            g_graphics->RequestScreenshot(&param, true, true);
+        }
+        s->SetSaveStep(SaveFinalize);
+        break;
+    }
+    case SaveFinalize:
+        if (EclipseGame::Get() != 0)
+        {
+            EclipseGame::Get()->GetOnlineFeatures()->LoadOrCreateProfile();
+            Online::UploadCharacterInfo(true);
+            g_clientExoApp->saveGame->ExportStorySoFar(s->saveSlot, s->saveKind);
+        }
+        if (!IsLogSuppressed() && EngineServices::Get() != 0)
+        {
+            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeLoading.cpp", 0x586, 0x16,
+                       L"Saving - End");
+        }
+        g_clientExoApp->SetPaused(false, false);
+        SetLoadKind(LoadIdle);
+        break;
+    default:
+        SetLoadKind(LoadAborted);
+        g_clientExoApp->SetGameMode(g_clientExoApp->gameModeController->requestedFromMode, 0, 0);
+        break;
+    }
+}
+
 // From src/GameModes/0x006C6D00_GameModeLoading_Clone.cpp
 // FUNCTION: 0x006C6D00
 SmartData::SmartObject *GameModeLoading::Clone()
@@ -925,24 +1173,91 @@ void GameModeLoading::UpdateAreaTransition()
     }
 }
 
+// FUNCTION: 0x006C73C0
+void GameModeLoading::PlaceParty()
+{
+    CCPlayer *player = g_clientExoApp->player;
+    if (!player || !player->party)
+        return;
+    CCParty *party = player->party;
+    CSAreaList *list = g_clientExoApp->GetModule()->areaList;
+    CCArea *area = reinterpret_cast<CCArea *>(list->FindArea(&arrivalPoint.areaTag));
+    ECBase::ECDynArray<unsigned> &ids = *party->poolMembers.GetValueAddress();
+    Pathfinding::Vector4f &arrivalPos = arrivalPoint.position;
+    Pathfinding::Vector4f &arrivalDir = arrivalPoint.facing;
+    unsigned count = ids.InlineSize();
+    unsigned controlled = !g_clientExoApp ? -1 : g_clientExoApp->GetControlledCreatureId();
+    unsigned char loaded = state->loadedFromSave;
+    for (unsigned i = 0; i < count; ++i)
+    {
+        CCCreature *creature = g_clientExoApp->GetCreatureById(ids[i]);
+        if (creature)
+        {
+            unsigned id = creature->CGameObject_data.Get();
+            creature->Movement()->parameters->moverId = id;
+            creature->movementController.HardStop();
+            creature->Movement()->Clear();
+            if (party->IsInParty(creature->CGameObject_data.Get()))
+                creature->Play(1, 1.0f, -2.0f, 1);
+
+            Pathfinding::Vector4f position(0, 0, 0), safe(0, 0, 0), facing(0, 0, 0);
+            if (!loaded && party->activePartyIds.VectorContains(ids[i]))
+            {
+                if (creature->CGameObject_data.Get() != controlled)
+                {
+                    unsigned follower = creature->CGameObject_data.Get();
+                    int slot = party->GetFollowerSlot(follower, controlled);
+                    PartyFollow::SlotLocation(controlled, &arrivalPos.x, &arrivalDir.x, slot, creature, area,
+                                              &position.x, 1);
+                }
+                else
+                {
+                    position = arrivalPos;
+                }
+                facing = arrivalDir;
+            }
+            else
+            {
+                if (!loaded)
+                    creature->SetActive(0);
+                position = creature->position;
+                facing = creature->orientation;
+            }
+
+            if (!creature->IsActive() || loaded ||
+                !area->GetSafeLocation(&position, 20.0f, creature->Movement(), 1, &safe, true, 0, 0.0f))
+                safe = position;
+            creature->SetLocation(area, &safe, 0);
+            creature->SetOrientation(&facing.v);
+        }
+    }
+    CCModule *module = g_clientExoApp->GetModule();
+    module->arrival = arrivalPoint;
+    g_clientExoApp->RefreshAreaCreatureLightSubsets(area);
+}
+
 struct LoadingTreeName : ECBase::ECString
 {
     __forceinline LoadingTreeName(const wchar_t *text) : ECBase::ECString(text)
     {
     }
 };
+
 __forceinline CSAreaList *GetModuleAreaList(CCModule *m)
 {
     return m->areaList;
 }
+
 __forceinline EC::ITimer *GetGameClock(EclipseGame *g)
 {
     return g->timerB4;
 }
+
 __forceinline bool SetCurrentTreeStr(ModuleResourceManager *m, const ECBase::ECString &s)
 {
     return m->SetCurrentTree((void *)&s);
 }
+
 __forceinline ECBase::ECDynArray<unsigned int> &GetAreaObjectIds(CCArea *a)
 {
     return a->objectIds;
@@ -1694,240 +2009,6 @@ void GameModeLoading::UpdateAreaListSwap()
 done:;
 }
 
-// From src/GameModes/0x006C9680_GameModeLoading_Update.cpp
-// FUNCTION: 0x006C9680
-void GameModeLoading::Update(float dt)
-{
-    switch (loadKind)
-    {
-    case LoadFromSave:
-    case LoadNewGame:
-        UpdateGameLoad();
-        GameMode::Update(dt);
-        return;
-    case LoadWriteSave:
-        Worker(dt);
-        GameMode::Update(dt);
-        return;
-    case LoadAreaListSwap:
-        UpdateAreaListSwap();
-        GameMode::Update(dt);
-        return;
-    case LoadLightAreaTransition:
-        UpdateLightLoading();
-        GameMode::Update(dt);
-        return;
-    case LoadFinishArea:
-        AreaLoadSteps();
-        GameMode::Update(dt);
-        return;
-    case LoadResolveArrival:
-        UpdateAreaTransition();
-        break;
-    }
-    GameMode::Update(dt);
-}
-
-// From src/GameModes/0x006C6520_GameModeLoading_Worker.cpp
-
-extern CRules *g_rules;
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-namespace ECFileAccess
-{
-bool __cdecl DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bool d);
-}
-
-namespace Online
-{
-void __cdecl UploadCharacterInfo(bool silent);
-}
-
-// FUNCTION: 0x006C6520
-void GameModeLoading::Worker(float dt)
-{
-    GameModeLoadingState *s = state;
-    switch (s->saveStep)
-    {
-    case SaveWaitForKeyFrame:
-        if (g_clientExoApp->saveGame != 0)
-        {
-            g_clientExoApp->SetPaused(true, false);
-            SaveLoadProxy *p = g_clientExoApp->saveLoadProxy;
-            if (p != 0 && p->KeyFrameTimer(dt))
-            {
-                s->SetSaveStep(SaveWriteModule);
-            }
-            updateLod = true;
-        }
-        break;
-    case SaveWriteModule:
-        if (!g_clientExoApp->saveGame->IsFileValid())
-        {
-            saveFailed = 1;
-            g_clientExoApp->SetPaused(false, false);
-            SetLoadKind(LoadAborted);
-            break;
-        }
-        if (!IsLogSuppressed() && EngineServices::Get() != 0)
-        {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeLoading.cpp", 0x4cd, 0x16,
-                       L"Saving - Start");
-        }
-        g_clientExoApp->GetModule()->WriteToSave();
-        g_clientExoApp->GetModule()->areaList->PrepareSaveStructs();
-        s->SetSaveStep(SaveWriteAreas);
-        break;
-    case SaveWriteAreas:
-        if (!g_clientExoApp->GetModule()->areaList->WriteNextAreaToSave())
-        {
-            s->SetSaveStep(SaveWriteParty);
-        }
-        break;
-    case SaveWriteParty:
-        if (g_clientExoApp->GetParty() != 0)
-        {
-            g_clientExoApp->GetParty()->WriteToSave();
-        }
-        s->SetSaveStep(SaveWritePlayer);
-        break;
-    case SaveWritePlayer:
-        if (g_clientExoApp->player != 0)
-        {
-            if (s->saveKind == SavePostCampaign && g_clientExoApp->GetParty() != 0)
-            {
-                CClientExoApp *app = g_clientExoApp;
-                CCCreature *hero = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
-                if (hero != 0)
-                {
-                    Math::Vector4f pos(hero->position.x, hero->position.y, hero->position.z);
-                    Math::Vector4f ori(hero->orientation.x, hero->orientation.y, hero->orientation.z);
-                    C2DASource *table = g_rules->gdaStore->FindTable(0x120);
-                    if (table != 0)
-                    {
-                        Math::Vector4f p(0.0f, 0.0f, 0.0f);
-                        table->GetFloatByRowId(1, 0xcf96218c, &p.x);
-                        table->GetFloatByRowId(1, 0xd68d10cd, &p.y);
-                        table->GetFloatByRowId(1, 0xfda0430e, &p.z);
-                        hero->SetPosition(&p, false);
-                        Math::Vector4f o(0.0f, 0.0f, 0.0f);
-                        table->GetFloatByRowId(1, 0x256d749b, &o.x);
-                        table->GetFloatByRowId(1, 0x3c7645da, &o.y);
-                        table->GetFloatByRowId(1, 0x175b1619, &o.z);
-                        hero->SetOrientation(&o.v);
-                    }
-                    g_clientExoApp->player->WriteToSave();
-                    hero->SetPosition(&pos, false);
-                    hero->SetOrientation(&ori.v);
-                }
-            }
-            else
-            {
-                g_clientExoApp->player->WriteToSave();
-            }
-        }
-        s->SetSaveStep(SaveWriteWorldDatabase);
-        break;
-    case SaveWriteWorldDatabase: {
-        Gff4::BlockRef root = g_clientExoApp->saveGame->GetRootStruct();
-        WorldDatabase::Get()->WriteToSave(&root);
-        s->SetSaveStep(SaveWriteGameState);
-        break;
-    }
-    case SaveWriteGameState: {
-        Gff4::BlockRef game;
-        g_clientExoApp->saveGame->GetGameStateStruct(&game);
-        if (game.block != 0)
-        {
-            Gff4::BlockRef timer = game.GetStructField(Gff4::FieldId::SavegameWorldTimer);
-            g_clientExoApp->worldTimer->Save(&timer);
-            if (g_clientExoApp->aiMaster != 0)
-            {
-                Gff4::BlockRef ai = game.GetStructField(Gff4::FieldId::SavegameAIMaster);
-                if (ai.block != 0)
-                {
-                    g_clientExoApp->aiMaster->WriteEventQueue(&ai);
-                }
-            }
-            if (game.HasField(Gff4::FieldId::SavegameEffectStartingID))
-            {
-                game.SetInt32(Gff4::FieldId::SavegameEffectStartingID, &CGameEffect::s_nextEffectId);
-            }
-        }
-        reinterpret_cast<AddInList *>(EclipseGame::Get()->GetAddInManager())->WriteToSave();
-        s->SetSaveStep(SaveWriteMetadata);
-        break;
-    }
-    case SaveWriteMetadata:
-        g_clientExoApp->saveGame->WriteMetadata(&s->saveName);
-        s->SetSaveStep(SaveWriteSlot);
-        break;
-    case SaveWriteSlot:
-        if (!g_clientExoApp->saveGame->IsFileValid())
-        {
-            saveFailed = 1;
-            g_clientExoApp->SetPaused(false, false);
-            SetLoadKind(LoadAborted);
-        }
-        else
-        {
-            int slot = s->saveSlot;
-            int kind = s->saveKind;
-            g_clientExoApp->saveGame->CreateSlotFolder(slot, kind);
-            g_clientExoApp->saveLoadProxy->ChooseHero();
-            {
-                SaveGame *save = g_clientExoApp->saveGame;
-                ECBase::ECString folder(static_cast<const ECBase::PoolString &>(
-                    SaveGame::SlotFolder(save->characterFolderName, slot, kind)));
-                if (!ECFileAccess::DeleteTree(folder + L"\\", true, false, true, true))
-                {
-                    g_clientExoApp->SetPaused(false, false);
-                    SetLoadKind(LoadAborted);
-                    break;
-                }
-                save = g_clientExoApp->saveGame;
-                save->Write(slot, kind, &s->saveName, &s->copyToPath);
-                s->SetSaveStep(SaveIdle);
-            }
-            s->SetSaveStep(SaveRequestScreenshot);
-        }
-        break;
-    case SaveRequestScreenshot: {
-        int kind = s->saveKind;
-        if (kind != SavePostCampaign)
-        {
-            int slot = s->saveSlot;
-            SaveGame *save = g_clientExoApp->saveGame;
-            SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
-            ECBase::ECString path = proxy->ScreenshotPath(save->characterFolderName, slot, kind, false);
-            Renderer::ShaderParameter param(path.c_str(), 2, 1, Renderer::ShaderParameter::Vec4I(), 0, 1, -1);
-            g_graphics->RequestScreenshot(&param, true, true);
-        }
-        s->SetSaveStep(SaveFinalize);
-        break;
-    }
-    case SaveFinalize:
-        if (EclipseGame::Get() != 0)
-        {
-            EclipseGame::Get()->GetOnlineFeatures()->LoadOrCreateProfile();
-            Online::UploadCharacterInfo(true);
-            g_clientExoApp->saveGame->ExportStorySoFar(s->saveSlot, s->saveKind);
-        }
-        if (!IsLogSuppressed() && EngineServices::Get() != 0)
-        {
-            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeLoading.cpp", 0x586, 0x16,
-                       L"Saving - End");
-        }
-        g_clientExoApp->SetPaused(false, false);
-        SetLoadKind(LoadIdle);
-        break;
-    default:
-        SetLoadKind(LoadAborted);
-        g_clientExoApp->SetGameMode(g_clientExoApp->gameModeController->requestedFromMode, 0, 0);
-        break;
-    }
-}
-
 static __forceinline unsigned CutsceneLength(const EclipseGame &game)
 {
     return game.str144.GetLength();
@@ -2100,67 +2181,38 @@ void GameModeLoading::AreaLoadSteps()
     }
 }
 
-// FUNCTION: 0x006C73C0
-void GameModeLoading::PlaceParty()
+// From src/GameModes/0x006C9680_GameModeLoading_Update.cpp
+// FUNCTION: 0x006C9680
+void GameModeLoading::Update(float dt)
 {
-    CCPlayer *player = g_clientExoApp->player;
-    if (!player || !player->party)
-        return;
-    CCParty *party = player->party;
-    CSAreaList *list = g_clientExoApp->GetModule()->areaList;
-    CCArea *area = reinterpret_cast<CCArea *>(list->FindArea(&arrivalPoint.areaTag));
-    ECBase::ECDynArray<unsigned> &ids = *party->poolMembers.GetValueAddress();
-    Pathfinding::Vector4f &arrivalPos = arrivalPoint.position;
-    Pathfinding::Vector4f &arrivalDir = arrivalPoint.facing;
-    unsigned count = ids.InlineSize();
-    unsigned controlled = !g_clientExoApp ? -1 : g_clientExoApp->GetControlledCreatureId();
-    unsigned char loaded = state->loadedFromSave;
-    for (unsigned i = 0; i < count; ++i)
+    switch (loadKind)
     {
-        CCCreature *creature = g_clientExoApp->GetCreatureById(ids[i]);
-        if (creature)
-        {
-            unsigned id = creature->CGameObject_data.Get();
-            creature->Movement()->parameters->moverId = id;
-            creature->movementController.HardStop();
-            creature->Movement()->Clear();
-            if (party->IsInParty(creature->CGameObject_data.Get()))
-                creature->Play(1, 1.0f, -2.0f, 1);
-
-            Pathfinding::Vector4f position(0, 0, 0), safe(0, 0, 0), facing(0, 0, 0);
-            if (!loaded && party->activePartyIds.VectorContains(ids[i]))
-            {
-                if (creature->CGameObject_data.Get() != controlled)
-                {
-                    unsigned follower = creature->CGameObject_data.Get();
-                    int slot = party->GetFollowerSlot(follower, controlled);
-                    PartyFollow::SlotLocation(controlled, &arrivalPos.x, &arrivalDir.x, slot, creature, area,
-                                              &position.x, 1);
-                }
-                else
-                {
-                    position = arrivalPos;
-                }
-                facing = arrivalDir;
-            }
-            else
-            {
-                if (!loaded)
-                    creature->SetActive(0);
-                position = creature->position;
-                facing = creature->orientation;
-            }
-
-            if (!creature->IsActive() || loaded ||
-                !area->GetSafeLocation(&position, 20.0f, creature->Movement(), 1, &safe, true, 0, 0.0f))
-                safe = position;
-            creature->SetLocation(area, &safe, 0);
-            creature->SetOrientation(&facing.v);
-        }
+    case LoadFromSave:
+    case LoadNewGame:
+        UpdateGameLoad();
+        GameMode::Update(dt);
+        return;
+    case LoadWriteSave:
+        Worker(dt);
+        GameMode::Update(dt);
+        return;
+    case LoadAreaListSwap:
+        UpdateAreaListSwap();
+        GameMode::Update(dt);
+        return;
+    case LoadLightAreaTransition:
+        UpdateLightLoading();
+        GameMode::Update(dt);
+        return;
+    case LoadFinishArea:
+        AreaLoadSteps();
+        GameMode::Update(dt);
+        return;
+    case LoadResolveArrival:
+        UpdateAreaTransition();
+        break;
     }
-    CCModule *module = g_clientExoApp->GetModule();
-    module->arrival = arrivalPoint;
-    g_clientExoApp->RefreshAreaCreatureLightSubsets(area);
+    GameMode::Update(dt);
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)

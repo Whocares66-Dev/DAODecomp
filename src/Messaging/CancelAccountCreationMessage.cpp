@@ -4,13 +4,6 @@
 Messages::ClassInfo CancelAccountCreationMessage::s_classInfo = {-1, 0};
 unsigned int CancelAccountCreationMessage::GetType::s_guard;
 
-// From src/Messaging/0x006198A0_CancelAccountCreationMessage_Create.cpp
-// FUNCTION: 0x006198A0
-void *CancelAccountCreationMessage::Create()
-{
-    return new CancelAccountCreationMessage();
-}
-
 // From src/Messaging/0x0061A140_CancelAccountCreationMessage_GetType.cpp
 // FUNCTION: 0x0061A140
 void *CancelAccountCreationMessage::GetType()

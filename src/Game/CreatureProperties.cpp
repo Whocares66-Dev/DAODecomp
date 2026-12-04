@@ -1,13 +1,13 @@
+// The original translation unit of the object 0x00795BA0..0x007970D0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CreatureProperties.h"
-
 #include <intrin.h>
-
 #include "CRules.h"
 #include "ECBase/ECString.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/Field.h"
 #include "CreatureProperty.h"
-
 // Save schema templates destroy the field array inline and call the vector
 // cleanup out of line.
 
@@ -22,11 +22,13 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 {
     v.resize(n);
 }
+
 } // namespace ECBase
 
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern CRules *g_rules;
+
 extern const double DAT_00ADE210;
 
 static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
@@ -42,178 +44,65 @@ static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreaturePro
     return *static_cast<CreatureProperty **>(properties.At(index));
 }
 
-// FUNCTION: 0x00642E20 ECBase::ECDynArray<CreatureProperty*>::At
-template void *ECBase::ECDynArray<CreatureProperty *>::At(unsigned int n);
+#include "DerivedFunctionality.h"
+#include "CreaturePropertySimple.h"
+#include "CreaturePropertyAttribute.h"
+#include "CreaturePropertyDerived.h"
+#include <stddef.h>
 
-// FUNCTION: 0x006436B0
-float CreatureProperties::GetBase(unsigned int id)
+extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
+
+__forceinline void PushProperty(std::vector<CreatureProperty *> *list, CreatureProperty *obj, std::wstring *a2)
 {
-    if (id < 1000 && id < InlineSize() && (*this)[id])
-    {
-        return PropertyAt(*this, id)->GetBase();
-    }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
-    {
-        return PropertyAt(heroicProperties, id - 1000)->GetBase();
-    }
-    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
-    {
-        return PropertyAt(s_partyProperties, id - 2000)->GetBase();
-    }
-    return 0.0f;
+    wcsncpy(obj->name, a2->c_str(), 20);
+    list->push_back(obj);
 }
 
-// FUNCTION: 0x006437A0
-float CreatureProperties::GetCurrent(unsigned int id)
+// The literals convert at the call (ECString(const char*) 0x004C4140): a temporary bound to
+// const ECString& is no /GS buffer, so it sits below the shadow copy of the list parameter.
+__forceinline bool NotEqualType(ECBase::ECString &upper, const ECBase::ECString &type)
 {
-    if (id < 1000 && id < InlineSize() && (*this)[id])
-    {
-        return PropertyAt(*this, id)->GetCurrent();
-    }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
-    {
-        return PropertyAt(heroicProperties, id - 1000)->GetCurrent();
-    }
-    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
-    {
-        return PropertyAt(s_partyProperties, id - 2000)->GetCurrent();
-    }
-    return 0.0f;
+    return upper.operator!=(const_cast<ECBase::ECString *>(&type));
 }
 
-// FUNCTION: 0x00643890
-float CreatureProperties::GetModifier(unsigned int id)
+class RowTable
 {
-    if (id < 1000 && id < InlineSize() && (*this)[id])
-    {
-        return PropertyAt(*this, id)->GetModifier();
-    }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
-    {
-        return PropertyAt(heroicProperties, id - 1000)->GetModifier();
-    }
-    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
-    {
-        return PropertyAt(s_partyProperties, id - 2000)->GetModifier();
-    }
-    return 0.0f;
-}
+  public:
+    virtual void vf00();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05();
+    virtual void vf06();
+    virtual void vf07();
+    virtual void vf08();
+    virtual void vf09();
+    virtual void vf0A();
+    virtual void vf0B();
+    virtual void vf0C();
+    virtual void vf0D();
+    virtual void vf0E();
+    virtual void vf0F();
+    virtual void vf10();
+    virtual void GetRowValue(unsigned int row, unsigned int key, float *out);
+};
 
-// FUNCTION: 0x0066C870
-void CreatureProperties::SetBase(unsigned int id, float value)
+namespace
 {
-    if (id < 1000 && id < InlineSize() && (*this)[id])
-    {
-        PropertyAt(*this, id)->SetBase(value);
-        return;
-    }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
-    {
-        PropertyAt(heroicProperties, id - 1000)->SetBase(value);
-        return;
-    }
-    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
-    {
-        PropertyAt(s_partyProperties, id - 2000)->SetBase(value);
-        return;
-    }
-    dirty = true;
-}
+typedef CreatureProperty StdLayoutClass0;
 
-// FUNCTION: 0x0066C960
-void CreatureProperties::SetCurrent(unsigned int id, float value)
-{
-    if (id < 1000)
-    {
-        if (id < InlineSize() && (*this)[id])
-        {
-            PropertyAt(*this, id)->SetCurrent(value);
-            goto done;
-        }
-    }
-    else if (id < 2000)
-    {
-        unsigned int n = heroicProperties.InlineSize();
-        unsigned int idx = id - 1000;
-        if (idx < n && PropertyAt(heroicProperties, idx))
-        {
-            PropertyAt(heroicProperties, idx)->SetCurrent(value);
-            goto done;
-        }
-    }
-    if (id >= 2000)
-    {
-        unsigned int n = s_partyProperties.InlineSize();
-        unsigned int idx = id - 2000;
-        if (idx < n && s_partyProperties[idx])
-        {
-            PropertyAt(s_partyProperties, idx)->SetCurrent(value);
-        }
-    }
-done:
-    dirty = true;
-}
+typedef char StdOffset0_name[offsetof(StdLayoutClass0, name) == 0x4 ? 1 : -1];
 
-// FUNCTION: 0x0071A620
-void CreatureProperties::SetModifier(unsigned int id, float value)
-{
-    if (id < 1000 && id < InlineSize() && (*this)[id])
-    {
-        PropertyAt(*this, id)->SetModifier(value);
-    }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
-    {
-        PropertyAt(heroicProperties, id - 1000)->SetModifier(value);
-    }
-    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
-    {
-        PropertyAt(s_partyProperties, id - 2000)->SetModifier(value);
-    }
-    dirty = true;
-}
+typedef char StdOffset0_minimum[offsetof(StdLayoutClass0, minimum) == 0x2C ? 1 : -1];
 
-// FUNCTION: 0x0071A710
-void CreatureProperties::AddCurrent(unsigned int id, float value)
-{
-    if (id < 1000 && id < InlineSize() && (*this)[id])
-    {
-        PropertyAt(*this, id)->AddCurrent(value);
-    }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
-    {
-        PropertyAt(heroicProperties, id - 1000)->AddCurrent(value);
-    }
-    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
-    {
-        PropertyAt(s_partyProperties, id - 2000)->AddCurrent(value);
-    }
-    dirty = true;
-}
+typedef char StdOffset0_minimumAsCleared[offsetof(StdLayoutClass0, minimumAsCleared) == 0x30 ? 1 : -1];
 
-// FUNCTION: 0x0071A800
-void CreatureProperties::AddModifier(unsigned int id, float value)
-{
-    if (id < 1000 && id < InlineSize() && (*this)[id])
-    {
-        PropertyAt(*this, id)->AddModifier(value);
-    }
-    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
-             PropertyAt(heroicProperties, id - 1000))
-    {
-        PropertyAt(heroicProperties, id - 1000)->AddModifier(value);
-    }
-    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
-    {
-        PropertyAt(s_partyProperties, id - 2000)->AddModifier(value);
-    }
-    dirty = true;
-}
+typedef char StdOffset0_maximum[offsetof(StdLayoutClass0, maximum) == 0x34 ? 1 : -1];
+
+typedef char StdOffset0_maximumAsCleared[offsetof(StdLayoutClass0, maximumAsCleared) == 0x38 ? 1 : -1];
+
+} // namespace
 
 // FUNCTION: 0x00795BA0
 void CreatureProperties::RegenerateAll(int elapsed)
@@ -227,6 +116,7 @@ void CreatureProperties::RegenerateAll(int elapsed)
 // ResetToDefaults calls vector::size out of line while still inlining indexed
 // access.
 #pragma inline_depth(0)
+
 // FUNCTION: 0x00795C10
 void CreatureProperties::ResetToDefaults()
 {
@@ -409,6 +299,53 @@ void CreatureProperties::CloneDefaultProperties()
     {
         push_back(static_cast<CreatureProperty *>((*s_defaultProperties.GetOrDefault(i))->Clone(this)));
     }
+}
+
+// From src/Game/0x00796230_CreatureProperty_Create.cpp
+// FUNCTION: 0x00796230
+CreatureProperty *CreatureProperty::Create(ECBase::ECString *a1, std::wstring *a2, std::vector<CreatureProperty *> *a3,
+                                           void *container, int engineLink)
+{
+    CreatureProperty *obj;
+    ECBase::ECString upper = a1->ToUpperAscii();
+    if (upper == "ATTRIBUTE")
+    {
+        obj = new CreaturePropertyAttribute(container, engineLink);
+    }
+    else if (upper == "SIMPLE")
+    {
+        obj = new CreaturePropertySimple(container, engineLink);
+    }
+    else if (upper == "DEPLETABLE")
+    {
+        obj = new CreaturePropertyDepletable(container, engineLink);
+    }
+    else if (upper == "DERIVED")
+    {
+        obj = new CreaturePropertyDerived(container, engineLink);
+    }
+    else
+    {
+        NotEqualType(upper, "INVALID");
+        obj = new CreaturePropertySimple(container, engineLink);
+    }
+    PushProperty(a3, obj, a2);
+    return obj;
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CreatureProperty::SetRegenerationParameter(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CreatureProperty::Regenerate(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CreatureProperty::SetCurrent(float)
+{
 }
 
 // The default property by row, inline with the count's null-start-first form
@@ -691,9 +628,11 @@ void CreatureProperties::WriteToSave(void *saveStruct, bool isHero)
 }
 
 int CreatureProperties::s_instanceCount;
+
 unsigned int CreatureProperties::s_defaultPropertyCount;
 
 ECBase::ECDynArray<CreatureProperty *> CreatureProperties::s_defaultProperties(0);
+
 ECBase::ECDynArray<CreatureProperty *> CreatureProperties::s_partyProperties(0);
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

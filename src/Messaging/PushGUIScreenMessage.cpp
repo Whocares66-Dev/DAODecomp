@@ -76,16 +76,3 @@ void *PushGUIScreenMessage::GetName()
     static ECBase::ECString s_name(L"PushGUIScreenMessage");
     return &s_name;
 }
-
-// From src/Messaging/0x00772EF0_PushGUIScreenMessage_PushGUIScreenMessage.cpp
-// FUNCTION: 0x00772EF0
-PushGUIScreenMessage::PushGUIScreenMessage()
-{
-}
-
-// Read: the exe has one body for every message that reads a single string; the linker folds this with
-// GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
-void PushGUIScreenMessage::Read(void *stream)
-{
-    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
-}

@@ -1,7 +1,11 @@
+// The original translation unit of the object 0x00729290..0x00729570 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CloseStoreMessage.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo CloseStoreMessage::s_classInfo = {-1, 0};
+
 unsigned int CloseStoreMessage::GetType::s_guard;
 
 // From src/Messaging/0x00729290_CloseStoreMessage_GetType.cpp

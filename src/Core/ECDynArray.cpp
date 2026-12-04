@@ -317,14 +317,6 @@ extern __declspec(selectany) void (
     ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::*const g_emit_ModelGroupPtr_DeleteAll)(
     bool) = &ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::DeleteAll;
 
-// FUNCTION: 0x00541A10 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ECDynArray
-namespace ECBase
-{
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<AttachmentShape> &v, unsigned int n)
-{
-    v.resize(n);
-}
-} // namespace ECBase
 template ECDynArray<AttachmentShape>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x00541AA0 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape >::ResizeZeroFilled

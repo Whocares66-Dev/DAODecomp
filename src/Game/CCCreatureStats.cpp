@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x007199D0..0x0071F620 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECStringHashParams.h"
@@ -46,6 +49,7 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 {
     v.resize(n);
 }
+
 } // namespace ECBase
 
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
@@ -55,7 +59,6 @@ template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 }
 
 #pragma intrinsic(_ReadWriteBarrier)
-
 #ifdef GetObject
 #undef GetObject
 #endif
@@ -69,8 +72,10 @@ template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &va
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
 template __declspec(noinline) int &stdext::hash_map<ECBase::ECString, int>::operator[](const ECBase::ECString &key);
+
 template __declspec(noinline) StringMap<int, ECBase::ECString>::Map::iterator StringMap<
     int, ECBase::ECString>::Map::_Mybase::lower_bound(const ECBase::ECString &key);
+
 // The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
 template <>
 __declspec(noinline) StringMap<int, ECBase::ECString>::Map::size_type StringMap<
@@ -257,6 +262,29 @@ static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int,
     {
         stats->quickbarCursor = stats->quickbarCursor + 1;
     }
+}
+
+#include "CreatureProperties.h"
+#include "Gff4/Field.h"
+// Save schema templates destroy the field array inline and call the vector
+// cleanup out of line.
+
+#include "CreaturePropertyDepletable.h"
+#include "Gff4/FieldIds.h"
+
+extern const double DAT_00ADE210;
+
+static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
+{
+    saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
+}
+
+// The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
+// 0x00642E20), dereferenced.
+static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
+                                                  unsigned int index)
+{
+    return *static_cast<CreatureProperty **>(properties.At(index));
 }
 
 // FUNCTION: 0x0062D550
@@ -668,6 +696,65 @@ unsigned char CCCreatureStats::HasActiveBlendTreeAbility()
     return false;
 }
 
+// FUNCTION: 0x0071A620
+void CreatureProperties::SetModifier(unsigned int id, float value)
+{
+    if (id < 1000 && id < InlineSize() && (*this)[id])
+    {
+        PropertyAt(*this, id)->SetModifier(value);
+    }
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
+             PropertyAt(heroicProperties, id - 1000))
+    {
+        PropertyAt(heroicProperties, id - 1000)->SetModifier(value);
+    }
+    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
+    {
+        PropertyAt(s_partyProperties, id - 2000)->SetModifier(value);
+    }
+    dirty = true;
+}
+
+// FUNCTION: 0x0071A710
+void CreatureProperties::AddCurrent(unsigned int id, float value)
+{
+    if (id < 1000 && id < InlineSize() && (*this)[id])
+    {
+        PropertyAt(*this, id)->AddCurrent(value);
+    }
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
+             PropertyAt(heroicProperties, id - 1000))
+    {
+        PropertyAt(heroicProperties, id - 1000)->AddCurrent(value);
+    }
+    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
+    {
+        PropertyAt(s_partyProperties, id - 2000)->AddCurrent(value);
+    }
+    dirty = true;
+}
+
+// FUNCTION: 0x0071A800
+void CreatureProperties::AddModifier(unsigned int id, float value)
+{
+    if (id < 1000 && id < InlineSize() && (*this)[id])
+    {
+        PropertyAt(*this, id)->AddModifier(value);
+    }
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.InlineSize() &&
+             PropertyAt(heroicProperties, id - 1000))
+    {
+        PropertyAt(heroicProperties, id - 1000)->AddModifier(value);
+    }
+    else if (id >= 2000 && id - 2000 < s_partyProperties.InlineSize() && s_partyProperties[id - 2000])
+    {
+        PropertyAt(s_partyProperties, id - 2000)->AddModifier(value);
+    }
+    dirty = true;
+}
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
 // FUNCTION: 0x0071A940
 void CCCreatureStats::RegisterAttributes()
 {
@@ -840,6 +927,113 @@ void CCCreatureStats::ApplyItemStats(CCItem *item, float scale)
         const float modifier = itemValue * scale;
         AddModifier(propertyId, modifier, 1);
     } while (++row < rowCount);
+}
+
+// FUNCTION: 0x0071B600
+void CCCreatureStats::ApplyPassive(unsigned int ability, int condition, bool apply)
+{
+    int passiveRow = 0;
+    g_rules->GetInt(1, ability, 0xC4EE8EE0, &passiveRow);
+    if (passiveRow == 0)
+        return;
+
+    ability = passiveRow;
+    const unsigned int &row = ability;
+    GdaStore *store = g_rules->gdaStore;
+    C2DASource *table = store->FindTable(0x75);
+    if (table == 0)
+    {
+        return;
+    }
+
+    int conditionMask = 0;
+    g_rules->GetInt(0x75, row, 0xCA5FBBE9, &conditionMask);
+    float factor = 0.0f;
+    if (conditionMask == 0)
+    {
+        factor = 1.0f;
+    }
+    else
+    {
+        switch (condition)
+        {
+        case 0x10:
+            if (conditionMask & 0x10)
+                factor = 1.0f;
+            break;
+        case 1:
+            if (conditionMask & 1)
+                factor = 1.0f;
+            break;
+        case 2:
+            if (conditionMask & 2)
+                factor = 1.0f;
+            break;
+        case 4:
+            if (conditionMask & 4)
+                factor = 1.0f;
+            break;
+        case 8:
+            if (conditionMask & 8)
+                factor = 1.0f;
+            break;
+        }
+    }
+    if (!apply)
+    {
+        factor *= -1.0f;
+    }
+
+    for (int i = 1; i <= 3; i++)
+    {
+        ECBase::ECString propertyName;
+        ECBase::ECString modifierName;
+        ECBase::ECString::Format(&propertyName, L"Prop%d", i);
+        ECBase::ECString::Format(&modifierName, L"Modifier%d", i);
+        unsigned int propertyColumn = propertyName.ToLowerAscii().Crc32();
+        unsigned int modifierColumn = modifierName.ToLowerAscii().Crc32();
+
+        int propertyId = 0;
+        table->GetIntByRowId(row, propertyColumn, &propertyId);
+        if (propertyId == 0)
+        {
+            break;
+        }
+        float modifier = 0.0f;
+        bool hasModifier = table->GetFloatByRowId(row, modifierColumn, &modifier);
+        if (!hasModifier)
+        {
+            break;
+        }
+
+        int previousMaxHealth;
+        if (creature != 0)
+        {
+            previousMaxHealth = creature->GetMaxHealth();
+        }
+        else
+        {
+            previousMaxHealth = -1;
+        }
+        float scaled = modifier * factor;
+        AddModifier(propertyId, scaled, 1);
+        float current = properties.GetCurrent(propertyId);
+        int maxHealth;
+        if (creature != 0)
+        {
+            maxHealth = creature->GetMaxHealth();
+        }
+        else
+        {
+            maxHealth = -1;
+        }
+        if (apply && propertyId == 7 && previousMaxHealth != maxHealth &&
+            static_cast<int>(current) == previousMaxHealth)
+        {
+            float now = properties.GetCurrent(7);
+            SetCurrent(propertyId, now + modifier, 0);
+        }
+    }
 }
 
 // FUNCTION: 0x0071B970
@@ -1410,6 +1604,7 @@ CCCreatureStats::~CCCreatureStats()
         creatureAbilities = 0;
     }
 }
+
 #pragma inline_depth()
 
 // FUNCTION: 0x0071D920
@@ -1617,7 +1812,9 @@ void CCCreatureStats::RefreshQueuedAbilities()
 }
 
 typedef ECBase::ECDynArray<CCreatureAttribute *> AttributeList;
+
 typedef SmartData::Attribute<AttributeList, SmartData::IndexedPointerMemberLookup> ListAttribute;
+
 typedef SmartData::Attribute<float> FloatAttribute;
 
 static __forceinline void AppendAttribute(ListAttribute &list, CCreatureAttribute *attribute)
@@ -2096,114 +2293,6 @@ int CCCreatureStats::LoadFromTemplate(CResGFF *gff, unsigned int *structure, uns
     return 1;
 }
 
-// FUNCTION: 0x0071B600
-void CCCreatureStats::ApplyPassive(unsigned int ability, int condition, bool apply)
-{
-    int passiveRow = 0;
-    g_rules->GetInt(1, ability, 0xC4EE8EE0, &passiveRow);
-    if (passiveRow == 0)
-        return;
-
-    ability = passiveRow;
-    const unsigned int &row = ability;
-    GdaStore *store = g_rules->gdaStore;
-    C2DASource *table = store->FindTable(0x75);
-    if (table == 0)
-    {
-        return;
-    }
-
-    int conditionMask = 0;
-    g_rules->GetInt(0x75, row, 0xCA5FBBE9, &conditionMask);
-    float factor = 0.0f;
-    if (conditionMask == 0)
-    {
-        factor = 1.0f;
-    }
-    else
-    {
-        switch (condition)
-        {
-        case 0x10:
-            if (conditionMask & 0x10)
-                factor = 1.0f;
-            break;
-        case 1:
-            if (conditionMask & 1)
-                factor = 1.0f;
-            break;
-        case 2:
-            if (conditionMask & 2)
-                factor = 1.0f;
-            break;
-        case 4:
-            if (conditionMask & 4)
-                factor = 1.0f;
-            break;
-        case 8:
-            if (conditionMask & 8)
-                factor = 1.0f;
-            break;
-        }
-    }
-    if (!apply)
-    {
-        factor *= -1.0f;
-    }
-
-    for (int i = 1; i <= 3; i++)
-    {
-        ECBase::ECString propertyName;
-        ECBase::ECString modifierName;
-        ECBase::ECString::Format(&propertyName, L"Prop%d", i);
-        ECBase::ECString::Format(&modifierName, L"Modifier%d", i);
-        unsigned int propertyColumn = propertyName.ToLowerAscii().Crc32();
-        unsigned int modifierColumn = modifierName.ToLowerAscii().Crc32();
-
-        int propertyId = 0;
-        table->GetIntByRowId(row, propertyColumn, &propertyId);
-        if (propertyId == 0)
-        {
-            break;
-        }
-        float modifier = 0.0f;
-        bool hasModifier = table->GetFloatByRowId(row, modifierColumn, &modifier);
-        if (!hasModifier)
-        {
-            break;
-        }
-
-        int previousMaxHealth;
-        if (creature != 0)
-        {
-            previousMaxHealth = creature->GetMaxHealth();
-        }
-        else
-        {
-            previousMaxHealth = -1;
-        }
-        float scaled = modifier * factor;
-        AddModifier(propertyId, scaled, 1);
-        float current = properties.GetCurrent(propertyId);
-        int maxHealth;
-        if (creature != 0)
-        {
-            maxHealth = creature->GetMaxHealth();
-        }
-        else
-        {
-            maxHealth = -1;
-        }
-        if (apply && propertyId == 7 && previousMaxHealth != maxHealth &&
-            static_cast<int>(current) == previousMaxHealth)
-        {
-            float now = properties.GetCurrent(7);
-            SetCurrent(propertyId, now + modifier, 0);
-        }
-    }
-}
-
 const unsigned int CCCreatureStats::s_abilityListFieldIds[4] = {16306, 16305, 16307, 0xffffffff};
-const unsigned char CCCreatureStats::s_abilityListEnabled[4] = {1, 1, 1};
 
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+const unsigned char CCCreatureStats::s_abilityListEnabled[4] = {1, 1, 1};

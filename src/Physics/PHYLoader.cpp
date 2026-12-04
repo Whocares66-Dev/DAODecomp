@@ -1,16 +1,40 @@
-// The original translation unit of the object 0x00589C90..0x0058C080 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00589C70..0x0058C080 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
+
+#include "GraphicsStructures/MorphBuilderXML.h"
+#include "GraphicsStructures/Morph.h"
+#include "GraphicsStructures/MorphPartXMLBuilder.h"
+#include "GraphicsStructures/MorphNodeXMLBuilder.h"
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECStringHashParams.h"
+#include "Resources.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/StructReader.h"
+
+extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
+
+typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> MorphNodeMap;
+
+template <> GraphicsStructures::Morph::NodeInfo &MorphNodeMap::operator[](const ECBase::ECString &);
+
+extern ECBase::ECString g_morphNameAttribute;
+
+extern ECBase::ECString g_morphBuilderMorExtension;
+
+namespace GraphicsStructures
+{
+// These two inlined calls preserve VC8's string-temporary layout and push_back
+// argument order in both name-list loops.
+
+}
 
 // Kept first. MorphNodeXMLBuilder::ReadNode (0x00588A60) passes VertexElement's constructor to the array-new helper,
 // and VC8 orders two of its loads by that constructor's declaration number: it has to be 24..63 modulo 64. With nothing
 // before this line it is always 32, whatever the other headers declare.
 #include "GraphicsStructures/VertexElement.h"
-#include "GraphicsStructures/MorphNodeXMLBuilder.h"
-#include "GraphicsStructures/Morph.h"
-#include "Gff4/Field.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/StructReader.h"
 #include "Graphics/MaterialObject.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
@@ -21,11 +45,8 @@
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"
 #include "GraphicsStructures/PHYToXMLBuilder.h"
 #include "Multithreading/SynchSafePointer.h"
-#include "ECBase/ECString.h"
-#include "ECBase/ECStringHashParams.h"
 #include "Gff4/GenericRef.h"
 #include "Gff4/ListPtr.h"
-#include "Resources.h"
 #include "Quaternion.h"
 #include "Physics/MemoryStream.h"
 #include "Math/Float4.h"
@@ -37,8 +58,6 @@
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
 extern GraphicsStructures::StreamDataXMLBuilder *DAT_00c32358;
-
-extern ECBase::ECString g_morphNameAttribute;
 
 #pragma intrinsic(_WriteBarrier, _ReadBarrier, _ReadWriteBarrier)
 
@@ -92,6 +111,42 @@ unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
 }
 
+#include <string.h>
+#include "Math/PointUA4f.h"
+#include "SmartData/Attribute.h"
+#include "GroupHostility.h"
+#include "Journal.h"
+#include "ArmyControl.h"
+#include "CAmbientDialogManager.h"
+#include "ScriptVariableTable.h"
+#include "CGameObject.h"
+#include "MapObject.h"
+#include "SaveSchema.h"
+#include "Endian.h"
+#include "Gff4/Template.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/Block.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/File.h"
+#include "Gff4/RootedFile.h"
+#include "StringTable.h"
+#include "Gff4/FieldIds.h"
+#include "LocString.h"
+#include "Gff4/ValueRef.h"
+#include <string>
+#include <intrin.h>
+#include <xmmintrin.h>
+
+typedef std::wstring WideString;
+
+// From
+// src/Rendering/0x00589C70_GraphicsStructures_MorphPartXMLBuilder_ReadAttributes.cpp
+// FUNCTION: 0x00589C70
+void GraphicsStructures::MorphPartXMLBuilder::ReadAttributes(void *attributeMap)
+{
+    morphName = (*static_cast<AttributeMap *>(attributeMap))[g_morphNameAttribute];
+}
+
 // From
 // src/Rendering/0x00589C90_GraphicsStructures_MorphNodeXMLBuilder_ReadAttributes.cpp
 // FUNCTION: 0x00589C90
@@ -99,6 +154,67 @@ void GraphicsStructures::MorphNodeXMLBuilder::ReadAttributes(void *attributeMap)
 {
     typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > AttrMap;
     morphName = (*static_cast<AttrMap *>(attributeMap))[g_morphNameAttribute];
+}
+
+float *dao_emit_Gff4_CopyFloatVector3(float *dst, const void *base, int offset);
+
+// From src/Resources/0x00589CB0_Gff4_CopyFloatVector4At.cpp
+
+namespace Gff4
+{
+// FUNCTION: 0x00589CB0
+void *__cdecl CopyFloatVector4At(void *out, void *data, int offset)
+{
+    const float *src = reinterpret_cast<const float *>(static_cast<const char *>(data) + offset);
+    float *__restrict dst = static_cast<float *>(out);
+    float x = src[0];
+    dst[0] = x;
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+    return dst;
+}
+
+// FUNCTION: 0x00589CE0
+void *__cdecl ReadFloatVector4At(void *out, void *data, int offset)
+{
+    CopyFloatVector4At(out, data, offset);
+    return out;
+}
+
+} // namespace Gff4
+
+// From src/Resources/0x00589D00_Gff4_StructReader_ReadFloatVector4.cpp
+// FUNCTION: 0x00589D00
+void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, void *defaultValue)
+{
+    if (field != 0)
+    {
+        unsigned int buf[2];
+        unsigned int *p = GetQword_0x0(buf);
+        char *base = *(char **)p;
+        void *data = base + *(int *)(base + 0x18);
+        int offset = ((Field *)field)->offset + (int)dataPtr - (int)data;
+        ReadFloatVector4At(out, data, offset);
+        return out;
+    }
+    ((float *)out)[0] = ((float *)defaultValue)[0];
+    ((float *)out)[1] = ((float *)defaultValue)[1];
+    ((float *)out)[2] = ((float *)defaultValue)[2];
+    ((float *)out)[3] = ((float *)defaultValue)[3];
+    return out;
+}
+
+// From src/Resources/0x00589D70_Gff4_StructReader_ReadFloatVector4ById.cpp
+// FUNCTION: 0x00589D70
+void *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue)
+{
+    struct B
+    {
+        int a, b, c, d;
+    } buf;
+    ReadFloatVector4(out, GetTemplateView(&buf)->FindFieldById(id), defaultValue);
+    return out;
 }
 
 static __forceinline void ReadPhyListEntry(Gff4::GenericRef &ref, const Gff4::ListPtr &list, const unsigned *entry)
@@ -582,6 +698,41 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
     }
     part->AddJoint();
 }
+
+// From src/Resources/0x0058B770_Gff4_StructReader_GetListPtrById.cpp
+// FUNCTION: 0x0058B770
+void *Gff4::StructReader::GetListPtrById(void *__restrict out, unsigned int id)
+{
+    struct B
+    {
+        int a, b, c, d;
+    } buf;
+    Field *f = GetTemplateView(&buf)->FindFieldById(id);
+    if (f != 0)
+    {
+        char *p = (char *)f->offset;
+        int idx = *(int *)(p + (int)dataPtr);
+        if (idx != -1)
+        {
+            ImageHeader *h = image;
+            char *sum = (char *)h + h->dataBase;
+            sum += idx;
+            unsigned int *o = (unsigned int *)out;
+            o[0] = (unsigned int)sum;
+            o[1] = (unsigned int)h;
+            o[2] = imageSize;
+            return out;
+        }
+    }
+    unsigned int *o = (unsigned int *)out;
+    o[0] = 0;
+    o[1] = 0;
+    o[2] = 0;
+    return out;
+}
+
+void dao_emit_StructReader_comdats(Gff4::StructReader *r, void *out, unsigned int id, const void *vref,
+                                   const float *def);
 
 // FUNCTION: 0x0058B7E0
 void GraphicsStructures::PHYLoader::ReadPHYCollisionObject(Gff4::StructReader *reader)

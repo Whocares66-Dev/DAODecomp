@@ -1,9 +1,6 @@
 // The original translation unit of the object 0x0075CB30..0x00760460 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-// The original translation unit of the object 0x0075CB30..0x00760460 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "ECBase/ECStringHashParams.h"
 #include "PlotManager.h"
 #include <Plots.h>
@@ -152,6 +149,7 @@ static __forceinline void CopyBlockRef(Gff4::BlockRef &dest, const Gff4::BlockRe
 template <> __forceinline StringMap<PlotEntry, ECBase::ECString>::~StringMap()
 {
 }
+
 template <> __forceinline StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString>::~StringMap()
 {
 }

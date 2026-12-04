@@ -4,13 +4,6 @@
 Messages::ClassInfo ViewTOSMessage::s_classInfo = {-1, 0};
 unsigned int ViewTOSMessage::GetType::s_guard;
 
-// From src/Messaging/0x00619900_ViewTOSMessage_Create.cpp
-// FUNCTION: 0x00619900
-void *__cdecl ViewTOSMessage::Create()
-{
-    return new ViewTOSMessage();
-}
-
 // From src/Messaging/0x0061A270_ViewTOSMessage_GetType.cpp
 // FUNCTION: 0x0061A270
 void *ViewTOSMessage::GetType()

@@ -364,6 +364,7 @@ void ObjectMap::EraseAllWithValue(void *owner)
 #pragma warning(push)
 #pragma warning(disable : 4715 4716)
 #pragma warning(pop)
+
 // From src/GUI/0x0063E400_GUI_GUIFloatyLayer_GUIFloatyLayer.cpp
 
 static __forceinline int InitializeVisibility(unsigned char &enabled, unsigned char &hidden)

@@ -5,13 +5,6 @@
 Messages::ClassInfo GUI::ShowCharGenGUIMessage::s_classInfo = {-1, 0};
 unsigned int GUI::ShowCharGenGUIMessage::GetType::s_guard;
 
-// From src/GUI/0x00607200_GUI_ShowCharGenGUIMessage_Create.cpp
-// FUNCTION: 0x00607200
-Messages::Message *GUI::ShowCharGenGUIMessage::Create()
-{
-    return new ShowCharGenGUIMessage();
-}
-
 // From src/GUI/0x00608A90_GUI_ShowCharGenGUIMessage_GetType.cpp
 // FUNCTION: 0x00608A90
 void *GUI::ShowCharGenGUIMessage::GetType()

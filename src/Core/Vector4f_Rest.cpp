@@ -73,33 +73,6 @@ float __cdecl Math::Vector4f::DistanceSquaredXY(const float *a, const float *b)
     return d.m128_f32[0] * d.m128_f32[0] + d.m128_f32[1] * d.m128_f32[1] + zz * zz;
 }
 
-// From src/Core/0x00568D30_Math_Vector4f_AddHomogeneous.cpp
-// FUNCTION: 0x00568D30
-Math::Vector4f *Math::Vector4f::AddHomogeneous(const Vector4f *other)
-{
-    Math::Vector4f tmp(other->x, other->y, other->z, other->w);
-    this->NormalizeW();
-    tmp.NormalizeW();
-    float keepW = this->w;
-    _mm_store_ps((float *)this, _mm_add_ps(_mm_load_ps((float *)this), _mm_load_ps(&tmp.x)));
-    this->w = keepW;
-    return this;
-}
-
-// From src/Core/0x0067A000_Math_Vector4f_Distance2D.cpp
-// FUNCTION: 0x0067A000
-float Math::Vector4f::Distance2D(const Vector4f *a, const Vector4f *b)
-{
-    __m128 va = _mm_load_ps(&a->x);
-    __m128 vb = _mm_load_ps(&b->x);
-    __m128 d = _mm_sub_ps(va, vb);
-    __declspec(align(16)) float r[4];
-    _mm_store_ps(r, d);
-    float zero = 0.0f;
-    float s = (r[0] * r[0] + r[1] * r[1]) + zero * zero;
-    return (float)sqrt(s);
-}
-
 // From src/Core/0x00810ED0_Math_Vector4f_DividedByScalar.cpp
 // FUNCTION: 0x00810ED0
 Math::Vector4f *Math::Vector4f::DividedByScalar(Vector4f *out, float divisor) const

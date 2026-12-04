@@ -134,6 +134,7 @@ struct ItemLocationKeySlot
 {
     ItemLocationKey *slot;
 };
+
 static __forceinline void *operator new(size_t, ItemLocationKeySlot dst)
 {
     return dst.slot;

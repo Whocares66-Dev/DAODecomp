@@ -222,7 +222,9 @@ static __forceinline bool InputIsDown(Input *input, int key)
 }
 
 typedef bool (Input::*InputIsDownConstFn)(const int &);
+
 typedef int *(Input::*InputAxisPairConstFn)(int *, const int &);
+
 #define INPUT_IS_DOWN(inputPtr, keyVal)                                                                                \
     (((inputPtr)->*reinterpret_cast<InputIsDownConstFn>(static_cast<bool (Input::*)(int *)>(&Input::IsDown)))(keyVal))
 #define INPUT_AXIS_PAIR(inputPtr, outPtr, keyVal)                                                                      \
@@ -361,6 +363,7 @@ static __forceinline int MaxInt(int a, int b)
 }
 
 // Local parameter wrapper for UpdateAim (0x00710F80)
+
 namespace
 {
 class ScopedVisualEffectParams : public VisualEffectParams
@@ -378,6 +381,7 @@ class ScopedVisualEffectParams : public VisualEffectParams
         ReleaseTint();
     }
 };
+
 } // namespace
 
 // Local flag wrapper for UpdateInteractionMarkers (0x0070D340)
@@ -669,11 +673,6 @@ GUI::GUIPopupLayer::GUIPopupLayer()
 // <this file>
 
 extern unsigned int g_randomState;
-
-// From src/Core/0x007CD860_GetDoubleAtOffset.cpp
-// Candidate for 0x007CD860 GetDoubleAtOffset. Check: python tools/daocheck.py
-// <this file> Put the declarations it needs above (classes, callees, globals),
-// then the function.
 
 // FUNCTION: 0x0070A9B0
 int Rect::ContainsPointWithMargin(int *point, int marginX, int marginY)
@@ -5655,5 +5654,3 @@ bool GameModeExplore::RunsPerception()
 }
 
 int GameModeExplore::s_dragSelectStart[2];
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

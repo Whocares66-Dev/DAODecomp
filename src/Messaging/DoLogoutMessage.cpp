@@ -4,13 +4,6 @@
 Messages::ClassInfo DoLogoutMessage::s_classInfo = {-1, 0};
 unsigned int DoLogoutMessage::GetType::s_guard;
 
-// From src/Messaging/0x006195B0_DoLogoutMessage_Create.cpp
-// FUNCTION: 0x006195B0
-void *DoLogoutMessage::Create()
-{
-    return new DoLogoutMessage;
-}
-
 // From src/Messaging/0x00619C80_DoLogoutMessage_GetType.cpp
 // FUNCTION: 0x00619C80
 void *DoLogoutMessage::GetType()

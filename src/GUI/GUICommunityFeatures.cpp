@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00621DA0..0x00627D50 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GUI/GUICommunityFeatures.h"
 #include "GUI/GUIScreenshotInfo.h"
 #include "GUI/DragonAgeGUISystem.h"
@@ -46,21 +49,26 @@ Messages::ClassInfo GUI::GUICommunityFeatures::s_classInfo = {-1, 0};
 #endif
 
 extern "C" void _ReadBarrier();
+
 extern "C" void _ReadWriteBarrier();
+
 #pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern const unsigned int DAT_00AF0448;
+
 extern const unsigned int DAT_00AF0458;
 
 namespace Messages
 {
 bool Send(void *message, void *receiver);
+
 }
 
 namespace ECFileAccess
 {
 bool DeleteFile(const ECBase::ECString &path);
+
 }
 
 // Folded constant-true filter predicate (Stub::ReturnTrue at 0x004137C0).
@@ -74,6 +82,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 }
 
 extern template class std::map<ECBase::ECString, ECBase::ECString>;
+
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 template <>
@@ -220,68 +229,19 @@ static __forceinline ECBase::ECString &ExifValue(std::map<ECBase::ECString, ECBa
     return exif[key];
 }
 
-// From
-// src/GUI/0x00620900_GUI_GUICommunityFeatures_HandleMessage_RetrieveScreenshotListMessage.cpp
-// FUNCTION: 0x00620900
-bool GUI::GUICommunityFeatures::HandleMessage_RetrieveScreenshotListMessage(
-    const ::RetrieveScreenshotListMessage &message)
+namespace
 {
-    RefreshData();
-    return true;
+__forceinline void InitEmpty(GUI::GUIScreenshotInfo *screenshot, const ECBase::ECString &filename,
+                             const ECBase::ECString &title, const ECBase::ECString &description,
+                             const ECBase::ECString &date, const ECBase::ECString &hero,
+                             const ECBase::ECString &heroClassID, const ECBase::ECString &status,
+                             const ECBase::ECString &type)
+{
+    screenshot->Init(&filename, &title, &description, &date, &hero, &heroClassID, &status, &type, false, false, true,
+                     false);
 }
 
-// From src/GUI/0x00620910_GUI_GUICommunityFeatures_UploadCategoryOf.cpp
-// FUNCTION: 0x00620910
-int GUI::GUICommunityFeatures::UploadCategoryOf(int type)
-{
-    if (type == 2)
-    {
-        return 5;
-    }
-    if (type == 1)
-    {
-        return 6;
-    }
-    return type == 0 ? 7 : 0;
-}
-
-// From src/GUI/0x00620940_GUI_GUICommunityFeatures_ScreenshotFolderOf.cpp
-// FUNCTION: 0x00620940
-wchar_t *GUI::GUICommunityFeatures::ScreenshotFolderOf(int type)
-{
-    switch (type)
-    {
-    case 0:
-        return (wchar_t *)L"SCREENSHOTS_USER";
-    case 1:
-        return (wchar_t *)L"SCREENSHOTS_ACHIEVEMENT";
-    case 2:
-        return (wchar_t *)L"SCREENSHOTS_STORY";
-    default:
-        return (wchar_t *)L"";
-    }
-}
-
-// From src/GUI/0x00620980_GUI_GUICommunityFeatures_IsAchievementShot.cpp
-// FUNCTION: 0x00620980
-bool __cdecl GUI::GUICommunityFeatures::IsAchievementShot(GUIScreenshotInfo *info)
-{
-    return info->category == 1;
-}
-
-// From src/GUI/0x006209A0_GUI_GUICommunityFeatures_IsPlayerShot.cpp
-// FUNCTION: 0x006209A0
-bool __cdecl GUI::GUICommunityFeatures::IsPlayerShot(GUIScreenshotInfo *info)
-{
-    return info->category == 0;
-}
-
-// From src/GUI/0x006209B0_GUI_GUICommunityFeatures_IsStoryShot.cpp
-// FUNCTION: 0x006209B0
-bool __cdecl GUI::GUICommunityFeatures::IsStoryShot(GUIScreenshotInfo *info)
-{
-    return info->category == 2;
-}
+} // namespace
 
 // From
 // src/GUI/0x00621DA0_GUI_GUICommunityFeatures_HandleMessage_DeleteSelectedScreenshotsMessage.cpp
@@ -314,6 +274,11 @@ bool GUI::GUICommunityFeatures::HandleMessage_DeleteSelectedScreenshotsMessage(
     }
     return true;
 }
+
+// The achievement list's out-of-line At (its default element 0x00C34068 is the one this file's achievement
+// lists use).
+// FUNCTION: 0x00621EF0 ECBase::ECDynArray<OnlineFeatures::Achievement*>::At
+template void *ECBase::ECDynArray<OnlineFeatures::Achievement *>::At(unsigned int);
 
 // From
 // src/GUI/0x00622010_GUI_GUICommunityFeatures_HandleMessage_ClearAchievementStatusMessage.cpp
@@ -430,6 +395,41 @@ void GUI::GUICommunityFeatures::RegisterHandler_DeleteSelectedScreenshotsMessage
     }
     StaticClassInfo();
     AsRegistry(this)->Register(&s_classInfo, &DeleteSelectedScreenshotsMessage::s_classInfo, h);
+}
+
+// FUNCTION: 0x00622350
+void GUI::GUIScreenshotInfo::Init(const ECBase::ECString *a, const ECBase::ECString *b, const ECBase::ECString *c,
+                                  const ECBase::ECString *d, const ECBase::ECString *e, const ECBase::ECString *f,
+                                  const ECBase::ECString *g, const ECBase::ECString *h, bool i, bool j, bool k, bool l)
+{
+    AddNamedMember(L"Filename", &a58);
+    AddNamedMember(L"Title", &a80);
+    AddNamedMember(L"Description", &aa8);
+    AddNamedMember(L"Date", &ad0);
+    AddNamedMember(L"Hero", &af8);
+    AddNamedMember(L"HeroClassID", &a120);
+    AddNamedMember(L"Status", &a148);
+    AddNamedMember(L"Type", &a170);
+    AddNamedMember(L"Online", &a1a8);
+    AddNamedMember(L"Selected", &attr1b8);
+    AddNamedMember(L"Display", &a1c8);
+    AddNamedMember(L"InfoChanged", &a1d8);
+    AddNamedMember(L"Aspect", &a198);
+    a58.Set(*a);
+    a80.Set(*b);
+    aa8.Set(*c);
+    ad0.Set(*d);
+    af8.Set(*e);
+    a120.Set(*f);
+    a148.Set(*g);
+    a170.Set(*h);
+    a1a8.Set(i);
+    attr1b8.Set(j);
+    a1c8.Set(k);
+    a1d8.Set(l);
+    a198.Set(0.0f);
+    loaded = false;
+    category = 0;
 }
 
 // From src/GUI/0x00622A00_GUI_GUICommunityFeatures_GUIAchievementInfo_Init.cpp
@@ -748,6 +748,20 @@ void GUI::GUICommunityFeatures::RegisterHandler_GUICanDeleteSSMessage()
     AsRegistry(this)->Register(&s_classInfo, &GUICanDeleteSSMessage::s_classInfo, h);
 }
 
+// FUNCTION: 0x00623BC0
+GUI::GUIScreenshotInfo::GUIScreenshotInfo()
+    : a58(ECBase::ECString()), a80(ECBase::ECString()), aa8(ECBase::ECString()), ad0(ECBase::ECString()),
+      af8(ECBase::ECString()), a120(ECBase::ECString()), a148(ECBase::ECString()), a170(ECBase::ECString()), a198(0.0f),
+      a1a8(false), attr1b8(false), a1c8(false), a1d8(false)
+{
+    InitEmpty(this, L"", L"", L"", L"", L"", L"", L"", L"");
+}
+
+// FUNCTION: 0x00623FE0
+GUI::GUIScreenshotInfo::~GUIScreenshotInfo()
+{
+}
+
 // From
 // src/GUI/0x00624140_GUI_GUICommunityFeatures_GUIAchievementInfo_GUIAchievementInfo.cpp
 // FUNCTION: 0x00624140
@@ -1012,6 +1026,7 @@ namespace ECFileAccess
 {
 bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,
                        ECBase::ECList<DirectoryEntry> &files, bool sort);
+
 }
 
 template __declspec(noinline) std::list<ECFileAccess::DirectoryEntry>::size_type std::list<
@@ -1450,8 +1465,4 @@ void GUI::GUICommunityFeatures::RegisterClass()
     }
 }
 
-// The achievement list's out-of-line At (its default element 0x00C34068 is the one this file's achievement
-// lists use).
-// FUNCTION: 0x00621EF0 ECBase::ECDynArray<OnlineFeatures::Achievement*>::At
-template void *ECBase::ECDynArray<OnlineFeatures::Achievement *>::At(unsigned int);
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

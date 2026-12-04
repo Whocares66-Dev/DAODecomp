@@ -21,6 +21,7 @@ inline PoolScope::~PoolScope()
 {
     PopPoolId(poolId);
 }
+
 } // namespace ECMemory
 
 static __forceinline int BeginPool(ECMemory::PoolScope &scope, unsigned int id)
@@ -134,7 +135,6 @@ void DestroyXMLParser(IXMLParser *parser);
 } // namespace XMLParser2
 
 #include "GraphicsStructures/LoadMorph.h"
-
 #pragma intrinsic(_ReadWriteBarrier)
 #include <xmmintrin.h>
 #include "Multithreading/SynchSafePointer.h"
@@ -544,8 +544,6 @@ void ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant
 } // namespace GraphicsStructures
 
 extern ECBase::ECString DAT_00C31D8C;
-
-extern ECBase::ECString g_xmlExtension;
 
 static __forceinline bool MorphParseSucceeded(bool value)
 {

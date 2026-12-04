@@ -4,7 +4,6 @@
 #include "GUI/GUIChampionshipScoreboard.h"
 #include "GUI/ChampionshipScoreboardEntry.h"
 #include "SmartData/TokenManager.h"
-
 // The executable leaves the return value unspecified when the class is already
 // registered.
 #pragma warning(push)

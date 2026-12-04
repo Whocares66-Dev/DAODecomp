@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00761170..0x00763020 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include <windows.h>
 #include "Math/Vector3f.h"
 #include "ItemIteratorHandle.h" // first: its iterator interface still names the key type ItemLocation
@@ -24,9 +27,11 @@ template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 }
 
 extern unsigned int g_inventoryFlags;
+
 extern CClientExoApp *g_clientExoApp;
 
 template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
+
 template __declspec(noinline) void std::vector<void *>::push_back(void *const &value);
 
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
@@ -258,6 +263,12 @@ int ItemLocation::CountByTag(const ECBase::ECString &tag)
     return count;
 }
 
+// From src/Game/0x007616C0_ItemMove_ItemMove.cpp
+// FUNCTION: 0x007616C0
+ItemMove::~ItemMove()
+{
+}
+
 // FUNCTION: 0x00761720
 void ItemLocation::DestroyAllItems()
 {
@@ -271,6 +282,12 @@ void ItemLocation::DestroyAllItems()
                 delete item;
         }
     }
+}
+
+// From src/Game/0x007617F0_ItemMove_ItemMove.cpp
+// FUNCTION: 0x007617F0
+ItemMove::ItemMove() : success(0), item(0), displaced(0), itemChanged(0), count(0)
+{
 }
 
 // FUNCTION: 0x00761870
@@ -509,6 +526,17 @@ ItemMove ItemLocation::RemoveItemFromItsLocation(CCItem *item, int count)
     return result;
 }
 
+// From src/Game/0x007621E0_ItemMove_DestroyDisplacedItems.cpp
+// FUNCTION: 0x007621E0
+void ItemMove::DestroyDisplacedItems()
+{
+    for (unsigned int i = 0; i < displaced.size(); ++i)
+    {
+        displaced[i]->ForScript_DestroyObject(0);
+    }
+    displaced.Clear(false);
+}
+
 // FUNCTION: 0x00762240
 ItemMove ItemLocation::Add(CCItem *item, const ItemLocationKey &location)
 {
@@ -611,6 +639,87 @@ void ItemLocation::AddItemListToSchema(Gff4::Template *schema, Gff4::RootedFile 
     AddListField(schema, file, &t, id);
 }
 
+// From src/Game/0x007626C0_ItemLocation_LoadItemList.cpp
+template __declspec(noinline) bool std::vector<void *>::empty() const; // the exe calls it out of line (0x0086BEE0)
+
+static __forceinline int LoadTemplateName(CCItem *item, const ECBase::ECString &name)
+{
+    CResRef ref(name);
+    return item->LoadTemplate(&ref, true, 0);
+}
+
+// The string field's default is the address of a zero temporary (the exe
+// shares its slot with the dword field's -1).
+// FUNCTION: 0x007626C0
+void ItemLocation::LoadItemList(void *structReader, unsigned int listId)
+{
+    if (*(int *)structReader != 0)
+    {
+        Gff4::BlockRef list;
+        ((Gff4::BlockRef *)structReader)->GetStructListField(&list, listId);
+        if (list.block != 0)
+        {
+            DestroyAllItems();
+            InventoryFlagGuard guard(0x40);
+            unsigned int count = list.GetListCount();
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                Gff4::BlockRef entry;
+                list.GetStructListElement(&entry, i);
+                if (entry.block != 0)
+                {
+                    unsigned int defItemId = (unsigned int)-1;
+                    unsigned int itemId = entry.GetRawDword(0x17, &defItemId);
+                    CCItem *item = g_clientExoApp->GetItemById(itemId);
+                    if (item == 0)
+                    {
+                        ECBase::ECString name =
+                            entry.GetStringById(3, reinterpret_cast<const ECBase::ECString &>((const int &)0));
+                        if (name.size() > 0)
+                        {
+                            item = new CCItem(itemId, 0);
+                            if (item == 0)
+                            {
+                                return;
+                            }
+                            if (LoadTemplateName(item, name) != 0)
+                            {
+                                item->wsD = name;
+                            }
+                            else
+                            {
+                                delete item;
+                                item = 0;
+                                if (g_clientExoApp->GetGameMode() == 0xb)
+                                {
+                                    g_clientExoApp->saveLoadProxy->SetFlag_0x170(true);
+                                }
+                            }
+                        }
+                    }
+                    if (item != 0)
+                    {
+                        item->LoadFromStruct(&entry);
+                        __declspec(align(16)) struct
+                        {
+                            float x, y, z, w;
+                        } p;
+                        p.x = item->position.x;
+                        p.y = item->position.y;
+                        p.z = item->position.z;
+                        ItemLocationKey key = PositionToLocation(&p);
+                        ItemMove move = Add(item, key);
+                        if (!move.displaced.empty())
+                        {
+                            move.DestroyDisplacedItems();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 // FUNCTION: 0x00762990
 ItemMove ItemLocation::MoveItemTo(CCItem *item, ItemLocation *location, const ItemLocationKey *requestedKey)
 {
@@ -708,87 +817,6 @@ ItemMove ItemLocation::MoveAllItems(ItemLocation *src, ItemLocation *dest)
     return MoveItemList(items, dest);
 }
 
-// From src/Game/0x007626C0_ItemLocation_LoadItemList.cpp
-template __declspec(noinline) bool std::vector<void *>::empty() const; // the exe calls it out of line (0x0086BEE0)
-
-static __forceinline int LoadTemplateName(CCItem *item, const ECBase::ECString &name)
-{
-    CResRef ref(name);
-    return item->LoadTemplate(&ref, true, 0);
-}
-
-// The string field's default is the address of a zero temporary (the exe
-// shares its slot with the dword field's -1).
-// FUNCTION: 0x007626C0
-void ItemLocation::LoadItemList(void *structReader, unsigned int listId)
-{
-    if (*(int *)structReader != 0)
-    {
-        Gff4::BlockRef list;
-        ((Gff4::BlockRef *)structReader)->GetStructListField(&list, listId);
-        if (list.block != 0)
-        {
-            DestroyAllItems();
-            InventoryFlagGuard guard(0x40);
-            unsigned int count = list.GetListCount();
-            for (unsigned int i = 0; i < count; ++i)
-            {
-                Gff4::BlockRef entry;
-                list.GetStructListElement(&entry, i);
-                if (entry.block != 0)
-                {
-                    unsigned int defItemId = (unsigned int)-1;
-                    unsigned int itemId = entry.GetRawDword(0x17, &defItemId);
-                    CCItem *item = g_clientExoApp->GetItemById(itemId);
-                    if (item == 0)
-                    {
-                        ECBase::ECString name =
-                            entry.GetStringById(3, reinterpret_cast<const ECBase::ECString &>((const int &)0));
-                        if (name.size() > 0)
-                        {
-                            item = new CCItem(itemId, 0);
-                            if (item == 0)
-                            {
-                                return;
-                            }
-                            if (LoadTemplateName(item, name) != 0)
-                            {
-                                item->wsD = name;
-                            }
-                            else
-                            {
-                                delete item;
-                                item = 0;
-                                if (g_clientExoApp->GetGameMode() == 0xb)
-                                {
-                                    g_clientExoApp->saveLoadProxy->SetFlag_0x170(true);
-                                }
-                            }
-                        }
-                    }
-                    if (item != 0)
-                    {
-                        item->LoadFromStruct(&entry);
-                        __declspec(align(16)) struct
-                        {
-                            float x, y, z, w;
-                        } p;
-                        p.x = item->position.x;
-                        p.y = item->position.y;
-                        p.z = item->position.z;
-                        ItemLocationKey key = PositionToLocation(&p);
-                        ItemMove move = Add(item, key);
-                        if (!move.displaced.empty())
-                        {
-                            move.DestroyDisplacedItems();
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
 ItemLocationKey ItemLocation::s_invalidLocation;
 
 // Folded trivial base virtuals (Stub::NoOp_4 0x00455850, Stub::ReturnZero 0x004137B0).
@@ -816,3 +844,14 @@ __declspec(noinline) void ItemLocation::SetOwnerId(unsigned int id)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
+// From src/Game/0x00762FB0_ItemMove_MoveItemsTo.cpp
+// FUNCTION: 0x00762FB0
+void ItemMove::MoveItemsTo(ItemLocation *holder)
+{
+    for (unsigned int i = 0; i < displaced.size(); ++i)
+    {
+        ItemLocation::MoveItemFindingPlace(displaced[i], holder);
+    }
+    displaced.Clear(false);
+}

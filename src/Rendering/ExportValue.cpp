@@ -112,26 +112,6 @@ void GraphicsStructures::ExportValue::Init(int *source, wchar_t *name)
     irow[3] = source[3];
 }
 
-// From
-// src/Rendering/0x00571540_GraphicsStructures_ExportValue_GetValuePointer.cpp
-// FUNCTION: 0x00571540
-void *GraphicsStructures::ExportValue::GetValuePointer()
-{
-    switch (valueType)
-    {
-    case 0:
-        return target;
-    case 1:
-        return target;
-    case 2:
-        return target;
-    case 3:
-        return target;
-    default:
-        return 0;
-    }
-}
-
 // folded in the exe with Stub::GetDword_0x20 (0x009601A0)
 template <unsigned int Type> const wchar_t *GraphicsStructures::ExportValue::GetName() const
 {

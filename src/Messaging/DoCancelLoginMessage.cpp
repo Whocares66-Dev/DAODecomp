@@ -4,13 +4,6 @@
 Messages::ClassInfo DoCancelLoginMessage::s_classInfo = {-1, 0};
 unsigned int DoCancelLoginMessage::GetType::s_guard;
 
-// From src/Messaging/0x00619610_DoCancelLoginMessage_Create.cpp
-// FUNCTION: 0x00619610
-void *__cdecl DoCancelLoginMessage::Create()
-{
-    return new DoCancelLoginMessage();
-}
-
 // From src/Messaging/0x00619DB0_DoCancelLoginMessage_GetType.cpp
 // FUNCTION: 0x00619DB0
 void *DoCancelLoginMessage::GetType()

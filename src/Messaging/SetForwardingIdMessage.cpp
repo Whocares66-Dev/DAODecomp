@@ -5,13 +5,6 @@
 Messages::ClassInfo SetForwardingIdMessage::s_classInfo = {-1, 0};
 unsigned int SetForwardingIdMessage::GetType::s_guard;
 
-// From src/Messaging/0x00619A80_SetForwardingIdMessage_Create.cpp
-// FUNCTION: 0x00619A80
-void *SetForwardingIdMessage::Create()
-{
-    return new SetForwardingIdMessage();
-}
-
 // From src/Messaging/0x0061AAF0_SetForwardingIdMessage_GetType.cpp
 // FUNCTION: 0x0061AAF0
 void *SetForwardingIdMessage::GetType()

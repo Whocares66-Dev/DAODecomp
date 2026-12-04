@@ -2651,13 +2651,6 @@ void CCObject::SetFadeScale(float value)
     fadeScale = value;
 }
 
-// FUNCTION: 0x00616BF0
-void CCObject::SetNameText(ECBase::ECString *text)
-{
-    nameAttribute.GetValueAddress()->SetText(*text);
-    nameAttribute.NotifyObservers();
-}
-
 // From src/Game/0x00699F80_CCObject_ForScript_SetLocName.cpp
 // FUNCTION: 0x00699F80
 void CCObject::ForScript_SetLocName(const LocString &locName)
@@ -3815,12 +3808,6 @@ void CCPlaceable::RemoveFromArea()
     CCObject::RemoveFromArea();
 }
 
-// FUNCTION: 0x0079AF30
-CCObject *CCObject::AsObject()
-{
-    return this;
-}
-
 // FUNCTION: 0x00639D40
 void *CCObject::AsEffectsHolder()
 {
@@ -4105,18 +4092,6 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
     return result;
 }
 
-// FUNCTION: 0x00560070
-int CCObject::IsImmortal()
-{
-    return immortal;
-}
-
-// Slots of CCObject's tables whose bodies the exe shares with other classes' trivial functions.
-EffectList *CCObject::vf04()
-{
-    return effectList;
-}
-
 EffectList *CCObject::GetEffectList()
 {
     return effectList;
@@ -4228,16 +4203,6 @@ void CCObject::vfBC(int)
 
 void CCObject::vfC0()
 {
-}
-
-// ICF-folded with CCItem::ReleaseAnimation (0x00752B80)
-void CCObject::ReleaseAnimation()
-{
-    AnimBase *anim = (AnimBase *)GetAnimation();
-    if (anim != 0)
-    {
-        anim->Unload();
-    }
 }
 
 // folded in the exe with Stub::NoOp (0x005BDCF0)

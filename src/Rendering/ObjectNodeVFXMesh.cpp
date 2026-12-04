@@ -4,7 +4,6 @@
 #define centerX this->center.x
 #define centerY this->center.y
 #define centerZ this->center.z
-
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -114,7 +113,7 @@ namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
-} // namespace GraphicsStructures
+}
 
 // 0x005C91F0: ECDynArray<T>::Begin (null when empty, else the first element),
 // out of line and folded across element types; UpdateBonePalette calls it.
@@ -818,10 +817,6 @@ void *ObjectNodeMesh::GetMaterialInstance()
     return materialInstance;
 }
 
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
 static __forceinline void SetMeshStream(Renderer::VertexStreamEntry &entry, unsigned offset, unsigned stride,
                                         unsigned number, void *buffer)
 {
@@ -1134,9 +1129,9 @@ bool GraphicsStructures::ObjectNodeMesh::slot1E()
 }
 
 // Overrides with the same code as a sibling class's (the linker folded each pair).
+
 namespace GraphicsStructures
 {
-using namespace Graphics;
 Graphics::IBaseObject *GraphicsStructures::ObjectNodeMesh::GetOwnerObject()
 {
     return owner;
@@ -1148,6 +1143,7 @@ void *GraphicsStructures::ObjectNodeMesh::GetName()
 }
 
 } // namespace GraphicsStructures
+
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
 bool GraphicsStructures::ObjectNodeMesh::slot0F()
 {

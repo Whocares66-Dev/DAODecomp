@@ -4,13 +4,6 @@
 Messages::ClassInfo CancelTOSMessage::s_classInfo = {-1, 0};
 unsigned int CancelTOSMessage::GetType::s_guard;
 
-// From src/Messaging/0x00619960_CancelTOSMessage_Create.cpp
-// FUNCTION: 0x00619960
-void *CancelTOSMessage::Create()
-{
-    return new CancelTOSMessage();
-}
-
 // From src/Messaging/0x0061A3A0_CancelTOSMessage_GetType.cpp
 // FUNCTION: 0x0061A3A0
 void *CancelTOSMessage::GetType()

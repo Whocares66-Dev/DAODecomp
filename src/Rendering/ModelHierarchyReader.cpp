@@ -554,11 +554,6 @@ void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset);
 
 }
 
-namespace Gff4
-{
-
-} // namespace Gff4
-
 // out of line in the exe (0x0058E340)
 template __declspec(noinline) void std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned int count);
 
@@ -601,11 +596,6 @@ bool GraphicsStructures::ModelHierarchyReader::VisitLightProbeNode(ObjectNodeLig
 // The executable calls the VC8 string copy constructor out of line.
 #pragma inline_depth(0)
 #pragma inline_depth()
-
-namespace Gff4
-{
-
-} // namespace Gff4
 
 // From src/Resources/0x00A2A430_Gff4_SwapPrimitiveArray.cpp
 void __cdecl FUN_004E9AD0(short *data, int count);

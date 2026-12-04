@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00537C60..0x0053A7A0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #define NOMINMAX
 #include "AtmosphereSky.h"
 #include "ECBase/ECString.h"
@@ -9,14 +12,19 @@
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsWorld.h"
 #include "Physics/PhysicsManager.h"
+
 // out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the
 // list clear)
+
 namespace std
 {
 template __declspec(noinline) void vector<Math::Float4>::resize(size_type count);
+
 template __declspec(noinline) void list<GraphicsStructures::Object *>::push_back(
     GraphicsStructures::Object *const &value);
+
 template __declspec(noinline) void list<GraphicsStructures::Object *>::clear();
+
 } // namespace std
 
 // The executable calls these iterator-pair constructors out of line.
@@ -25,62 +33,81 @@ template __declspec(noinline) std::pair<std::list<GraphicsStructures::Object *>:
 namespace Graphics
 {
 unsigned __int64 ParseMaterialCategories(const wchar_t *);
+
 }
+
 struct ListFront
 {
     void *ListFrontOrDefault(void *);
 };
+
 namespace ECBase
 {
 struct ListRaw
 {
     void *GetNext_0xC(void *);
 };
+
 } // namespace ECBase
+
 static __forceinline void SetState(unsigned char v)
 {
     Graphics::MaterialStateManager::Get()->forceSeparateAlphaBlend = v;
 }
 
 extern const float g_preethamAirRefractiveIndex = 1.0003f;
+
 struct Color4
 {
     float x, y, z, w;
 };
+
 struct Color3
 {
     float x, y, z;
 };
+
 __forceinline void SetSun(AtmosphereConstants *sky, const Color4 &c)
 {
     sky->m28 = c.x;
     sky->m2c = c.y;
     sky->m30 = c.z;
 }
+
 __forceinline void SetCloud(AtmosphereConstants *sky, const Color4 &c)
 {
     sky->m68 = c.x;
     sky->m6c = c.y;
     sky->m70 = c.z;
 }
+
 __forceinline void SetColor(float *dst, const Color4 &src)
 {
     dst[0] = src.x;
     dst[1] = src.y;
     dst[2] = src.z;
 }
+
 extern __m128 g_fogOverrideColor;
+
 extern float g_fogOverrideIntensity, g_fogOverrideCap, g_fogOverrideZenith;
+
 struct SkyMatrix
 {
     int data[16];
 };
+
 namespace Graphics
 {
 bool g_fogOverrideEnabled;
+
 bool CompareRenderablesByZDescending(IRenderable *, IRenderable *);
+
 } // namespace Graphics
+
 Math::Vector4f g_treeColorLevelTint(1.0f, 1.0f, 1.0f, 1.0f);
+
+#include "GameModeLoadingState.h"
 
 // FUNCTION: 0x00537C60
 void Graphics::ISceneInstance::SetCamera(void *camera, bool ownsCamera, unsigned char setOwnership)
@@ -125,6 +152,12 @@ void Graphics::ISceneInstance::UpdateWind()
 void *Graphics::ISceneInstance::GetPhysicsScene(int unused)
 {
     return physicsScene;
+}
+
+// FUNCTION: 0x00537D70
+ECBase::ECList<GraphicsStructures::Object *> *Graphics::ISceneInstance::GetObjects()
+{
+    return &objects;
 }
 
 // FUNCTION: 0x00537D80
@@ -240,6 +273,12 @@ void Graphics::ISceneInstance::ClearDrawFlag()
 void Graphics::ISceneInstance::SetFocusObject(unsigned int object)
 {
     focusObject = (void *)object;
+}
+
+// FUNCTION: 0x00537F80
+void GameModeLoadingState::SetGameLoadStep(int step)
+{
+    gameLoadStep = step;
 }
 
 // FUNCTION: 0x00537F90
@@ -381,6 +420,7 @@ template <class T> __forceinline T *RangeBegin(ECBase::ECDynArray<T> &a)
     }
     return 0;
 }
+
 template <class T> __forceinline T *RangeEnd(ECBase::ECDynArray<T> &a)
 {
     if (a.RawFirst() != 0)
@@ -959,13 +999,8 @@ void *Graphics::ISceneInstance::GetCamera()
     return camera;
 }
 
-// FUNCTION: 0x00537D70
-ECBase::ECList<GraphicsStructures::Object *> *Graphics::ISceneInstance::GetObjects()
-{
-    return &objects;
-}
-
 unsigned __int64 Graphics::ISceneInstance::s_backgroundCategories;
+
 unsigned __int64 Graphics::ISceneInstance::s_terrainCategory;
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)

@@ -49,6 +49,34 @@ class PRCInstalledContent;
 
 typedef ECBase::ECDynArray<PRCInstalledContent *> ContentArray;
 
+#include "ListItemLocation.h"
+#include <vector>
+#include "ListItemIteratorImpl.h"
+#include "ItemMove.h"
+#include "CCItem.h"
+#include "SmartData/Attribute.h"
+#include "Gff4/BlockRef.h"
+#include "ItemLocation.h"
+#include "Gff4/Template.h"
+#include "ItemLocationKey.h"
+#include "ECBase/ECDynArrayOps.h"
+
+extern unsigned int g_inventoryFlags;
+
+class FlagGuard
+{
+  public:
+    unsigned int saved;
+    FlagGuard() : saved(g_inventoryFlags)
+    {
+        g_inventoryFlags = g_inventoryFlags | 0x46;
+    }
+    ~FlagGuard()
+    {
+        g_inventoryFlags = saved;
+    }
+};
+
 // FUNCTION: 0x00722AA0
 GUI::GUIContentManager::~GUIContentManager()
 {
@@ -59,6 +87,12 @@ void GUI::GUIContentManager::OnShow()
 {
     RefreshData();
     GUIScene::OnShow();
+}
+
+// FUNCTION: 0x00722AE0
+bool ListItemLocation::CanRemove(CCItem *)
+{
+    return true;
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, AddInDetailsMessage,

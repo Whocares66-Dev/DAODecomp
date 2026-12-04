@@ -7,13 +7,6 @@ unsigned int UpdateCountrySelectionMessage::GetType::s_guard;
 
 void FUN_00AD6940();
 
-// From src/Messaging/0x00619740_UpdateCountrySelectionMessage_Create.cpp
-// FUNCTION: 0x00619740
-void *UpdateCountrySelectionMessage::Create()
-{
-    return new UpdateCountrySelectionMessage();
-}
-
 // From src/Messaging/0x0061A600_UpdateCountrySelectionMessage_GetType.cpp
 // FUNCTION: 0x0061A600
 void *UpdateCountrySelectionMessage::GetType()

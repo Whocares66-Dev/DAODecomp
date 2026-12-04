@@ -66,38 +66,6 @@ float CreatureProperty::GetCurrent()
     return (-1.0f);
 }
 
-// From src/Game/0x00796230_CreatureProperty_Create.cpp
-// FUNCTION: 0x00796230
-CreatureProperty *CreatureProperty::Create(ECBase::ECString *a1, std::wstring *a2, std::vector<CreatureProperty *> *a3,
-                                           void *container, int engineLink)
-{
-    CreatureProperty *obj;
-    ECBase::ECString upper = a1->ToUpperAscii();
-    if (upper == "ATTRIBUTE")
-    {
-        obj = new CreaturePropertyAttribute(container, engineLink);
-    }
-    else if (upper == "SIMPLE")
-    {
-        obj = new CreaturePropertySimple(container, engineLink);
-    }
-    else if (upper == "DEPLETABLE")
-    {
-        obj = new CreaturePropertyDepletable(container, engineLink);
-    }
-    else if (upper == "DERIVED")
-    {
-        obj = new CreaturePropertyDerived(container, engineLink);
-    }
-    else
-    {
-        NotEqualType(upper, "INVALID");
-        obj = new CreaturePropertySimple(container, engineLink);
-    }
-    PushProperty(a3, obj, a2);
-    return obj;
-}
-
 // From src/Game/0x0079C330_CreatureProperty_CreatureProperty.cpp
 // FUNCTION: 0x0079C330
 CreatureProperty::CreatureProperty(void *source)
@@ -148,11 +116,6 @@ float CreatureProperty::GetBase()
     return 0.0f;
 }
 
-// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CreatureProperty::SetRegenerationParameter(int, int)
-{
-}
-
 // the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)
 float CreatureProperty::GetModifier()
 {
@@ -166,16 +129,6 @@ void CreatureProperty::AddCurrent(float)
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CreatureProperty::AddModifier(float)
-{
-}
-
-// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void CreatureProperty::Regenerate(int)
-{
-}
-
-// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void CreatureProperty::SetCurrent(float)
 {
 }
 

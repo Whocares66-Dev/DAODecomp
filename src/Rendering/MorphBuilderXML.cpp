@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x005895D0..0x00589B20 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x005895D0..0x00589C70 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "GraphicsStructures/MorphBuilderXML.h"
@@ -23,7 +23,9 @@ extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> MorphNodeMap;
 
 template <> GraphicsStructures::Morph::NodeInfo &MorphNodeMap::operator[](const ECBase::ECString &);
+
 template <> MorphNodeMap::iterator MorphNodeMap::_Mybase::lower_bound(const ECBase::ECString &);
+
 // The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
 template <> __declspec(noinline) MorphNodeMap::size_type MorphNodeMap::_Mybase::count(const ECBase::ECString &key) const
 {
@@ -274,4 +276,40 @@ void GraphicsStructures::TransformBuilder::EndElement(const wchar_t *name)
         }
     }
     ParseFloatList();
+}
+
+// From src/Rendering/0x00589B20_GraphicsStructures_MorphBuilderXML_Load.cpp
+// FUNCTION: 0x00589B20
+bool GraphicsStructures::MorphBuilderXML::Load(const void *resourceHandle)
+{
+    const Resources *r = static_cast<const Resources *>(resourceHandle);
+    if (r->resource == 0)
+    {
+        return false;
+    }
+    int size = const_cast<Resources *>(r)->Size();
+    Gff4::ImageView src;
+    src.data = const_cast<Resources *>(r)->Data();
+    src.size = size;
+    return Load(&src);
+}
+
+// From
+// src/Rendering/0x00589B70_GraphicsStructures_MorphBuilderXML_ReadAttributes.cpp
+// FUNCTION: 0x00589B70
+void GraphicsStructures::MorphBuilderXML::ReadAttributes(void *attributeMap)
+{
+    morph = new GraphicsStructures::Morph(owner);
+    if (morph == 0)
+    {
+        unk18 = 3;
+        return;
+    }
+    MorphPartXMLBuilder::AttributeMap *attrs = static_cast<MorphPartXMLBuilder::AttributeMap *>(attributeMap);
+    morph->name = (*attrs)[g_morphNameAttribute];
+    unsigned int pos = morph->name.find(g_morphBuilderMorExtension, 0);
+    if (pos != 0xffffffff)
+    {
+        morph->name = morph->name.Left(pos);
+    }
 }
