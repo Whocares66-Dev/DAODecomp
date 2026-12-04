@@ -152,6 +152,13 @@ def audit_image(exe_path, map_path):
         raise SystemExit(
             f"pure_link audit FAIL: found {len(dao_syms)} __dao_ symbols in map!"
         )
+    cycles = _find_recursion_cycles(exe_path, map_text)
+    if cycles:
+        lines = [
+            f"pure_link audit FAIL: {len(cycles)} unconditional recursion cycle(s) in .text:"
+        ]
+        lines.extend("  " + " -> ".join(cyc) for cyc in cycles[:10])
+        raise SystemExit("\n".join(lines))
     return dict(
         size=exe_path.stat().st_size,
         entry=f"0x{entry_va:08X}",
@@ -162,7 +169,69 @@ def audit_image(exe_path, map_path):
         affinity_mask=affinity,
         dao_syms=len(dao_syms),
         call_plus5_bytes=call_plus5,
+        recursion_cycles=len(cycles),
     )
+
+
+def _find_recursion_cycles(exe_path, map_text):
+    """Detect any unconditional self-recursion or small mutual-recursion cycles in .text
+    (e.g. a broken template wrapper calling operator= which calls back into the wrapper)."""
+    import capstone
+    import pefile
+
+    pe = pefile.PE(str(exe_path))
+    try:
+        base = pe.OPTIONAL_HEADER.ImageBase
+        text = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
+        data = text.get_data()
+        text_va = base + text.VirtualAddress
+    finally:
+        pe.close()
+
+    syms_by_va = {}
+    for line in map_text.splitlines():
+        m = re.match(r"^\s+0001:[0-9a-fA-F]{8}\s+(\S+)\s+([0-9a-fA-F]{8})\s+f\s+", line)
+        if m:
+            syms_by_va.setdefault(int(m.group(2), 16), []).append(m.group(1))
+
+    vas = sorted(syms_by_va)
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    direct_edge = {}
+    for idx, va in enumerate(vas):
+        end = vas[idx + 1] if idx + 1 < len(vas) else text_va + len(data)
+        size = min(end - va, 64)
+        off = va - text_va
+        if off < 0 or off + size > len(data):
+            continue
+        for ins in md.disasm(data[off : off + size], va):
+            mn = ins.mnemonic
+            if (mn.startswith("j") and mn != "jmp") or mn == "ret":
+                break
+            if mn in ("call", "jmp") and ins.op_str.startswith("0x"):
+                direct_edge[va] = int(ins.op_str, 16)
+                break
+
+    cycles = []
+    visited = set()
+    for va in vas:
+        if va in visited or va not in direct_edge:
+            continue
+        path = []
+        seen = {}
+        cur = va
+        while cur in direct_edge and len(path) < 10:
+            if cur in seen:
+                cyc = path[seen[cur] :]
+                if not any(c in visited for c in cyc):
+                    visited.update(cyc)
+                    cycles.append(
+                        [f"0x{c:08X}({syms_by_va.get(c, ['?'])[0]})" for c in cyc]
+                    )
+                break
+            seen[cur] = len(path)
+            path.append(cur)
+            cur = direct_edge[cur]
+    return cycles
 
 
 def main():

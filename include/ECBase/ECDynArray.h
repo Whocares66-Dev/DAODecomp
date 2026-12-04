@@ -294,7 +294,7 @@ template <class T> void ECDynArray<T>::ResizeZeroFilled(unsigned int count)
 
 template <class T> ECDynArray<T> &ECDynArray<T>::Assign(const ECDynArray &other)
 {
-    this->operator=(other);
+    static_cast<std::vector<T> &>(*this).operator=(other);
     return *this;
 }
 
