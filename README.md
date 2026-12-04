@@ -7,8 +7,8 @@ A byte-accurate C++ decompilation of **Dragon Age: Origins** (`DAOrigins.exe`, G
 DAODecomp aims to reconstruct clean, readable, whole-program-linkable C++ source code for *Dragon Age: Origins* using real engine types, canonical shared headers, VC8 STL, and official SDK headers (Direct3D 9, PhysX 2.8.1, FMOD Ex). Every decompiled engine function is compiled with the original Visual C++ 2005 SP1 toolchain and verified against `DAOrigins.exe` so the resulting translation units link cleanly into a working Windows executable.
 
 - **Headers (`include/`):** Canonical shared class and engine headers.
-- **Source (`src/`):** Consolidated C++ translation units organized by subsystem (~24,800+ matched functions across ~2,412 units).
-- **Documentation (`docs/`):** Toolchain, compiler codegen, linking, layout, data, PE image, and engineering documentation.
+- **Source (`src/`):** Consolidated C++ translation units organized by subsystem (~24,800+ matched functions across ~2,413 units).
+- **Build & Dev Docs (`BUILD.md`, `dev/`):** Build instructions in [BUILD.md](BUILD.md); decompilation/compiler/linking engineering notes and verification baselines in `dev/`.
 
 ## Building
 
@@ -26,7 +26,7 @@ python tools/custom_exe.py extract --image <path-to-your-DAOrigins.exe> --jobs 8
 python tools/custom_exe.py build --jobs 8
 ```
 
-See **[BUILD.md](BUILD.md)** for complete step-by-step toolchain setup, third-party library build instructions, quality gates, and instructions for running the custom executable, and **[docs/toolchain.md](docs/toolchain.md)** for exact compiler and SDK details.
+See **[BUILD.md](BUILD.md)** for complete step-by-step toolchain and SDK setup, third-party library build instructions, quality gates, and instructions for running the custom executable.
 
 ## Legal Disclaimer
 

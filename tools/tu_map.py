@@ -3,7 +3,7 @@
 Walks the whole code section and proposes the list of original object files: extent, functions in order, the
 classes inside, the evidence for each boundary and a confidence. Then cross-checks each engine object against src/
 (how many of its functions are matched, in how many files, how many private class copies those files carry) and
-marks the objects that are ready to be restored the way src/Core/CpuFeatures.cpp was (docs/translation-units.md).
+marks the objects that are ready to be restored the way src/Core/CpuFeatures.cpp was (dev/translation-units.md).
 
 Evidence, in order of use:
 1. Keys. Every function gets a key: its owner class or namespace from its name (template arguments stripped), or for

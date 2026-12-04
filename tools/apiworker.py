@@ -7,7 +7,7 @@ usage (one function, for trying it): python tools/apiworker.py 0x004517F0 [--mod
     python tools/apiworker.py 0x004517F0 --provider openai --model terra
     python tools/apiworker.py --provider openai --list-models
 
-The agent gets AGENTS.md and docs/compiler_tips.md as its system prompt (cached), the function's packet as its first
+The agent gets AGENTS.md and dev/compiler_tips.md as its system prompt (cached), the function's packet as its first
 message, and these tools, all pinned to its own function:
   read_file(path)              any file in the repository except .env and the game files
   list_dir(path)               a directory's entries
@@ -71,7 +71,7 @@ TOOLS = [
 
 SYSTEM_HEAD = """You decompile one function of Dragon Age: Origins (DAOrigins.exe) into C++ that compiles to exactly the
 same bytes, by trial and error against a checker. Below are the project's instructions (AGENTS.md) and what is known
-about the compiler (docs/compiler_tips.md). In this harness you do not run shell commands: the packet is already in
+about the compiler (dev/compiler_tips.md). In this harness you do not run shell commands: the packet is already in
 your first message, `check` runs daocheck.py on your candidate, and `finish` runs accept.py (MATCH or give-up). Write
 your candidate to scratch/<address>/candidate.cpp. Be brief in your text; spend your effort on the code.
 
@@ -83,7 +83,7 @@ def system_prompt(task=None):
         return task.instructions + '\nUse check to run the assigned checker and finish to return your verdict.'
 
     return SYSTEM_HEAD + '# AGENTS.md\n\n' + (REPO / 'AGENTS.md').read_text(encoding='utf-8') + \
-        '\n\n# docs/compiler_tips.md\n\n' + (REPO / 'docs' / 'compiler_tips.md').read_text(encoding='utf-8')
+        '\n\n# dev/compiler_tips.md\n\n' + (REPO / 'dev' / 'compiler_tips.md').read_text(encoding='utf-8')
 
 
 def task_tools(task):

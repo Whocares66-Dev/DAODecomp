@@ -74,7 +74,7 @@ PENDING = {}
 
 
 # Files that stay out of a merge. VC8 /EHsc infers nothrow from callee bodies in the same unit, which changes
-# constructors' unwind state and register use; these functions only match compiled apart (docs/compiler_tips.md).
+# constructors' unwind state and register use; these functions only match compiled apart (dev/compiler_tips.md).
 SEPARATE_FILES = {
     'src/Rendering/SpeedTreeInstance_2.cpp': 'compiled apart (EH nothrow inference)',
     'src/Rendering/SpeedTreeModel_CreateInstance.cpp': 'compiled apart (EH nothrow inference)',

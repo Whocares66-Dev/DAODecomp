@@ -297,7 +297,7 @@ def cli_job(req, trial):
     commands = [check, check + ' --full']
     allowed = ['Read', 'Glob', 'Grep', 'Edit(%s/**)' % workspace, 'Write(%s/**)' % workspace,
                *['Bash(%s)' % c for c in commands]]
-    prompt = (f'Decompile {addr}. Read AGENTS.md and docs/compiler_tips.md under {REPO.as_posix()} for the coding rules. '
+    prompt = (f'Decompile {addr}. Read AGENTS.md and dev/compiler_tips.md under {REPO.as_posix()} for the coding rules. '
               f'The prepared packet and candidate are in {trial.as_posix()}. Work only there. Do not look up the filed solution. '
               f'Run up to {req["budget"]} checks using {commands[0]} (optionally --full). '
               'The coordinator handles claims, packet creation and filing. Finish by writing '

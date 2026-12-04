@@ -25,7 +25,7 @@ from coff import Coff  # noqa: E402
 LINK = ROOT / 'build' / 'link'
 MSVC = daocheck.MSVC
 NO_WINDOW_LOW = 0x08000000 | 0x00004000
-# the game's C runtime: VC8 SP1 plus the KB971090 security update (docs/toolchain.md)
+# the game's C runtime: VC8 SP1 plus the KB971090 security update (BUILD.md)
 CRT_LIB = Path(os.environ.get('DAO_CRT_ROOT', r'C:\toolchains\msvc8-kb971090')) / 'VC' / 'LIB'
 DXSDK_LIB = Path(os.environ.get('DAO_DXSDK_ROOT', r'C:\toolchains\dxsdk-nov2007\x')) / 'Lib' / 'x86'
 PHYSX_LIB = daocheck.PHYSX / 'SDKs' / 'lib' / 'Win32'

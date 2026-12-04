@@ -45,17 +45,17 @@ from coff import Coff, Pe, REL32, DIR32, DIR32NB, SECREL  # noqa: E402
 
 MSVC = Path(os.environ.get('DAO_MSVC8_ROOT', r'C:\toolchains\msvc8'))
 # A file may name another build of the compiler (`// TOOLCHAIN: rtm`): some of the game's prebuilt libraries (DirtySDK,
-# AtiMultiGPU) were compiled with VC8 RTM 14.00.50727.42, before SP1's peepholes (docs/toolchain.md).
+# AtiMultiGPU) were compiled with VC8 RTM 14.00.50727.42, before SP1's peepholes (BUILD.md).
 TOOLCHAINS = {'rtm': Path(os.environ.get('DAO_MSVC8_RTM_ROOT', r'C:\toolchains\msvc8-rtm'))}
 TOOLCHAIN = re.compile(r'^[ \t]*//[ \t]*TOOLCHAIN:[ \t]*(\w+)[ \t]*$', re.M)
-# NVIDIA PhysX SDK 2.8.1, the version the game was built with (docs/toolchain.md): its headers, so a function can use
+# NVIDIA PhysX SDK 2.8.1, the version the game was built with (BUILD.md): its headers, so a function can use
 # NxActor*, NxScene* ... by their real declarations (#include <NxPhysics.h>); used only where it is installed
 PHYSX = Path(os.environ.get('DAO_PHYSX_ROOT', r'C:\toolchains\physx281\PFiles\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1'))
 PHYSX_INCLUDE = [p for p in (PHYSX / 'SDKs' / d / 'include'
                              for d in ('Physics', 'Foundation', 'PhysXLoader', 'NxCharacter', 'Cooking')) if p.is_dir()]
 # FMOD Ex 4.24.16 (FMOD's 4.24 branch; the game ships 4.24.24): its headers declare the game's 67 FMOD imports with
 # exactly the exe's decorated names (checked 2026-11-23). #define WIN32 before #include <fmod.hpp> / <fmod_event.hpp>
-# (their F_API is __stdcall only under WIN32); used only where it is installed (docs/toolchain.md)
+# (their F_API is __stdcall only under WIN32); used only where it is installed (BUILD.md)
 FMOD = Path(os.environ.get('DAO_FMOD_ROOT', r'C:\toolchains\fmod-4.24.16'))
 FMOD_INCLUDE = [p for p in (FMOD / 'api' / 'inc', FMOD / 'fmoddesignerapi' / 'api' / 'inc') if p.is_dir()]
 # TinyXML 2.5.3 as the game builds it (BUILD.md section 4: third_party/src, not committed): the engine's XML code

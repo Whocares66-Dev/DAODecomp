@@ -101,7 +101,7 @@ mostly template and header-inline code annotated in one place (`ECDynArray.cpp`,
 those is a COMDAT emitted by its first user.
 
 `/ORDER` cannot order data (strings, vftables, RTTI, globals keep our files' order) and cannot drop COMDAT copies our
-files emit that the original object did not. Only restoring the original objects fixes those (`docs/translation-units.md`).
+files emit that the original object did not. Only restoring the original objects fixes those (`dev/translation-units.md`).
 A generated per-object unity file would change code generation, because VC8's custom register conventions and inlining
 decisions are per file.
 
@@ -122,7 +122,7 @@ Each of these was a difference in a source, found by following the first diverge
   0x34 bytes, not the 0x28 of `pair<const uint, ECString>`).
 - `ECHashParams<K>` is an empty traits class whose call operator is the key itself (a masked identity hash); with a
   `hash_compare` base the insert compiles larger than the exe's. Shapes that kept a base or used `static const` instead
-  of the enum flipped declaration-count ties (`docs/linking.md`).
+  of the enum flipped declaration-count ties (`dev/linking.md`).
 - `PhysicsObject::GetActorNames` fills an `ECDynArray<ECString>`; a `std::vector<std::wstring>` parameter emitted a second
   `_Uninit_fill_n`.
 - `list<DirectoryEntry>::sort` must be instantiated (a body-less `template <>` hid it): the default constructor is out of
@@ -130,7 +130,7 @@ Each of these was a difference in a source, found by following the first diverge
 - `MovementAnimController`'s static tables are class statics built by `ECDynArray<ECString>(items, n)` and
   `ECDynArray<unsigned>(items, n)`, which instantiate the container chain the original emitted.
 - `LocString` has six real members and no padding members, so its implicit assignment is member-wise; the four
-  `Map<int, LocString>` statics per unit are described in `docs/translation-units.md`.
+  `Map<int, LocString>` statics per unit are described in `dev/translation-units.md`.
 
 Pattern: a missing or extra COMDAT early in an object moves everything after it, so each such difference is a source
 shape to find, not a link option.

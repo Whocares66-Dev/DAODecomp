@@ -1,6 +1,6 @@
 """Measure a declaration-count tie: which numbers of extra declarations before a function make it match.
 
-VC8 breaks some register-allocator ties by the index of the symbols involved (docs/compiler_tips.md: a named symbol
+VC8 breaks some register-allocator ties by the index of the symbols involved (dev/compiler_tips.md: a named symbol
 hashes as index*32 mod 2048, so the index mod 64 counts). Such a function matches or not depending on how many
 declarations precede it in its unit (dev/decl-count-flaky.txt). This tool turns that into numbers:
 

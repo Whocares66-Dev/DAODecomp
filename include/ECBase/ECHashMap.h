@@ -109,7 +109,7 @@ template <class K, class V, class P = ECHashParams<K> > class ECHashMap : public
 
 // erase(Cursor*) 0x004D0B30 (ECHashMap<ECString*, Resource*>): out of line, but
 // its body is visible to its callers (ResourceSource::Close 0x004E6740 matches
-// only so: docs/compiler_tips.md, a visible callee body)
+// only so: dev/compiler_tips.md, a visible callee body)
 template <class K, class V, class P> typename ECHashMap<K, V, P>::Cursor ECHashMap<K, V, P>::erase(Cursor *cursor)
 {
     Cursor result;

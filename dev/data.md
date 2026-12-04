@@ -107,4 +107,4 @@ Still open:
    set is mechanical; `s_classInfo` is `{-1, 0}`).
 3. RTTI names and hierarchies, SmartData namespaces and template arguments first.
 4. Missing overrides in vftables, and stand-in virtuals that share one name.
-5. Header reach and unit partitioning belong to the restoration of the original objects (`docs/translation-units.md`).
+5. Header reach and unit partitioning belong to the restoration of the original objects (`dev/translation-units.md`).

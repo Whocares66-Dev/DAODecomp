@@ -2,7 +2,7 @@
 
 You are decompiling open functions of **Dragon Age: Origins (`DAOrigins.exe`, GOG 1.05, compiled with Visual C++ 2005 SP1)** into clean, readable C++ that compiles to **byte-for-byte identical machine code**.
 
-Run every command from the repository root `C:\project\DAODecomp`. Read `AGENTS.md` and `docs/compiler_tips.md` for detailed VC8 compiler-matching recipes.
+Run every command from the repository root `C:\project\DAODecomp`. Read `AGENTS.md` and `dev/compiler_tips.md` for detailed VC8 compiler-matching recipes.
 
 ## Non-Negotiable Rules
 
@@ -61,7 +61,7 @@ Run every command from the repository root `C:\project\DAODecomp`. Read `AGENTS.
      - **Out-of-line library/template calls**: Use explicit specializations (`template<> void std::vector<T>::push_back(const T&);` or `template<> T& ECBase::ECDynArray<T>::operator[](unsigned int);`) instead of stand-in wrappers. If the caller ALSO relies on the optimizer seeing the body (not treating an out-param/iterator as escaped), use `template<> inline __declspec(noinline) ... { /* real body */ }`.
      - **Custom calling conventions / callee-register preservation**: VC8 does intra-TU custom calling conventions when a callee's body is defined earlier in the same `.cpp` file. Define the partner function above its caller in `candidate.cpp` (or test inside the class's consolidated `.cpp` TU, or file `SAMEUNIT: <partner_addr>` if the partner is already in another TU).
 
-   - **Bag of Tricks for Closing Score 1–20 Gaps** (when size & references match and only 1–20 bytes of registers, stack slots, SIB, SSE, or instruction order differ — work through these systematically, 1 change per check, reverting regressions; see also `docs/compiler_tips.md` Waves LF1 & LT22–LT28):
+   - **Bag of Tricks for Closing Score 1–20 Gaps** (when size & references match and only 1–20 bytes of registers, stack slots, SIB, SSE, or instruction order differ — work through these systematically, 1 change per check, reverting regressions; see also `dev/compiler_tips.md` Waves LF1 & LT22–LT28):
      0. **Proven High-Leverage Levers (Waves LF1 & LT22–LT28)**:
         - **Own-TU mod/ref & dropping bodiless `template <>` declarations:** Drop bodiless `template <> void std::vector<T>::push_back(...)` / `_Tidy()` declarations hiding template bodies (`CCParty::Add`, `ItemLocation::Add`, `BuildBillboards`), and test inside a copy of the owning consolidated TU (`EffectsManager::ApplyAreaOfEffect`, `CSSubActionHandler::Drive`).
         - **Visible `inline __declspec(noinline)` COMDAT template getters** (`SmartData::Attribute<bool/unsigned int>::Get()`, `vector<unsigned int>::size()`): enables VC8 register preservation (`StatsFloaty::Update`, `PerformActionOnTarget`, `SoundOcclusionCache::Query`). Note: for non-template class methods, VC8 may defer `inline __declspec(noinline)` until after callers — real non-inline SAMEUNIT above caller gives full call-effect analysis (`LoadTileLevel`).
@@ -101,7 +101,7 @@ Run every command from the repository root `C:\project\DAODecomp`. Read `AGENTS.
         - If an SSE load won't fold (`movaps`/`subps xmm0, [mem]`) or a cursor/list loop swaps registers/slots, remember VC8 runs per-TU escape analysis transitively through callees defined in the TU (even after the caller!). Expose the callee/template bodies as **`inline __declspec(noinline)`** COMDATs (never non-inline `template<>`, which causes `LNK4006` duplicate symbols at link time!) — e.g. `Math::Vector4f::DistanceSquared` (`0x006CAD80`), or all 5 `ECList<T>` helpers (`pair()`, `push_back`, `Insert`, `GetFirst`, `GetNext_0xC` in `0x00649E40` / `0x00649FA0`).
         - If a `sc=1..8` diff is ONLY a lone register swap or `_this$GSCopy$` shift after a call to a method in the same class, check whether that callee should be a real non-static `__thiscall` member (not `static __stdcall`) AND test defining its body above your function (`SAMEUNIT`, e.g. `0x007AAC10`, `0x006CEFF0`). Also check if dropping an unnecessary `template<> const_iterator::_Inc();` specialization exposes the STL body (`0x0045F8A0`).
         - If a `sc=1..10` diff is ONLY x87/SSE load order (`fld`/`movaps` operand order), remember two proven levers: (a) split any vector-grouping struct into separate named `Math::Vector4f` locals (`0x007E5950`), and (b) VC8's tie-breaker depends on the count of local scalar/pointer symbols in the function body (`0x0073D780` — use named intermediate locals, never unused dummy vars!). For stubborn SIB `[a+b]` or map-iterator reload swaps, test negated boolean predicates (`if (!VecEmpty(v))` / `Done(it)`, `0x0063E5B0`).
-        - If a `sc=1..4` diff is ONLY a local 2-instruction reorder of two independent loads, remember VC8's declaration-count sensitivity (`docs/compiler_tips.md`): try testing your candidate inside the class's real consolidated `.cpp` TU before giving up!
+        - If a `sc=1..4` diff is ONLY a local 2-instruction reorder of two independent loads, remember VC8's declaration-count sensitivity (`dev/compiler_tips.md`): try testing your candidate inside the class's real consolidated `.cpp` TU before giving up!
 
 4. **Header Edits (when needed for your own class)**:
    - Add missing exe-proven fields at exact offsets or missing methods with `// 0x<ADDR>` comments ONLY in your function's own class header.

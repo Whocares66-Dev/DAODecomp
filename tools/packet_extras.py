@@ -191,7 +191,7 @@ def diagnose(orig, mine, address):
     ma, mb = [i.mnemonic for i in a], [i.mnemonic for i in b]
     if ma == mb and orig != mine:
         out.append('the instruction sequence is the same; only registers, offsets or constants differ: the shape is '
-                   'right (docs/compiler_tips.md "Only one register differs")')
+                   'right (dev/compiler_tips.md "Only one register differs")')
     elif not out and abs(len(orig) - len(mine)) > max(16, len(orig) // 5):
         out.append('size: the original is %d bytes, yours %d: a block is %s' % (
             len(orig), len(mine), 'missing' if len(orig) > len(mine) else 'extra'))

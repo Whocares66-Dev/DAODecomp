@@ -62,7 +62,7 @@ extern "C" void _ReadWriteBarrier();
 // body is visible here, as the original unit's <vector> gave it, but not
 // inlined: StartElement's cleanup-state stores land as in the exe only when the
 // optimizer sees what push_back touches (an address passed to a call whose body
-// is hidden counts as escaped; docs/compiler_tips.md). Why the original did not
+// is hidden counts as escaped; dev/compiler_tips.md). Why the original did not
 // inline these in-class STL members is open (dev/2026-11-24-open-shims.md).
 template <> inline __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &_Val)
 {

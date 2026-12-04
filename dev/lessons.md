@@ -2,7 +2,7 @@
 
 This document records engineering lessons from decompiling `DAOrigins.exe`, a ~10 MB Visual C++ 2005 SP1 (`cl 14.00.50727.762`) x86 game binary, to byte-identical functions and a clean whole-program link.
 
-Unlike `dev/DECOMP_AGENT.md` (operational instructions for decompiling one function) or `docs/compiler_tips.md` (VC8 SP1 codegen idioms), this file captures the strategic and architectural lessons that apply to any large byte-accurate C++ decompilation.
+Unlike `dev/DECOMP_AGENT.md` (operational instructions for decompiling one function) or `dev/compiler_tips.md` (VC8 SP1 codegen idioms), this file captures the strategic and architectural lessons that apply to any large byte-accurate C++ decompilation.
 
 ---
 

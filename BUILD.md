@@ -46,7 +46,8 @@ None of these packages need to be installed; unpack them into `C:\toolchains\` u
      ```
   3. Copy `WinSDKCompiler-x86.msi\VC` → `C:\toolchains\msvc8\VC`.
   4. Copy `Include` and `Lib` from `WinSDKBuild-x86.msi` → `C:\toolchains\msvc8\SDK\`.
-  5. Verify: `C:\toolchains\msvc8\VC\Bin\cl.exe` reports `Version 14.00.50727.762 for 80x86`.
+  5. *(Optional, for rebuilding resources via `tools/rsrc_extract.py`)* Extract `rc.exe` 6.0.5724 and `rcdll.dll` from `WinSDKWin32Tools-x86` in the same ISO → `C:\toolchains\msvc8\SDK\Bin\`.
+  6. Verify: `C:\toolchains\msvc8\VC\Bin\cl.exe` reports `Version 14.00.50727.762 for 80x86`.
 
 ### 2.1a Visual C++ 2005 RTM Compiler (for RTM-built middleware)
 
@@ -131,7 +132,7 @@ The game ships `fmodex.dll` / `fmod_event.dll` 4.24.24; the 4.24.16 headers matc
 
 ## 3. Compiler & Linker Flags
 
-Every unit is compiled one file at a time (docs/toolchain.md section 1: the EA exe's Rich header lists only plain C and C++ objects). Custom register conventions and callee register-preservation effects are per file: VC8 makes them when the callee's body comes earlier in the same file.
+Every unit is compiled one file at a time (the EA executable's Rich header lists `linker 8.0`, `904` `Utc1400_CPP`, `295` `Utc1400_C`, `66` VS2005, and `20` MASM 8.0 objects at build `50727`, plus DX9 SDK 7.1 objects at `4035` and `3` pre-RTM objects at `50327` — only plain C/C++ objects, zero `/GL` whole-program objects). Custom register conventions and callee register-preservation effects are per file: VC8 makes them when the callee's body comes earlier in the same file.
 
 | Scope | Compiler | Flags | Notes |
 |---|---|---|---|

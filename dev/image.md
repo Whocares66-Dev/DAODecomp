@@ -2,7 +2,7 @@
 
 Tools (outputs in `build/`, ignored): `python tools/link/code_coverage.py [--link-dir build/link/plain]` for `.text`,
 `python tools/link/pe_compare.py [--link-dir ...] [--image NAME]` for headers, imports, exports, TLS, load config, debug
-directory and entry point, `python tools/rsrc_extract.py` for resources. Data sections are in `docs/data.md`.
+directory and entry point, `python tools/rsrc_extract.py` for resources. Data sections are in `dev/data.md`.
 
 ## 1. .text
 
@@ -88,11 +88,11 @@ resources were evidently written after the link the same way.
 - Headers: LARGE_ADDRESS_AWARE with relocations, linker 8.0, subsystem 4.0 Windows, stack and heap 1 MB / 4 KB, plus a
   security directory (an Authenticode signature) after the sections, which is outside the goal.
 - Exports: module name `DragonAge.exe`, 153 names. Six are ICF-folded or not exported by our sources (see
-  `docs/linking.md`).
+  `dev/linking.md`).
 
 ## 5. Open items for the final image
 
 - Sections: our `.text`, `.rdata` and `.data` are smaller than the exe's because of code and data no source defines yet
   (STL and engine template instances, dynamic initializers, zero-initialized globals); `.reloc` follows.
-- Functions are not at their exe addresses until the layout work is complete (`docs/layout.md`).
+- Functions are not at their exe addresses until the layout work is complete (`dev/layout.md`).
 - Third-party versions: TinyXML, the EZ LCD wrapper, expat codegen and CRT members differ from the exe's builds.

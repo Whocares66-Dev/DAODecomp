@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import linklib as L  # noqa: E402
 from coff import Coff  # noqa: E402
 
-# the exe's range for each library (docs/layout.md, section 1); library stem -> (low, high)
+# the exe's range for each library (dev/layout.md, section 1); library stem -> (low, high)
 RANGES = {
     'libcmt': (0x008E0DCB, 0x00909000),
     'libcpmt': (0x0089B990, 0x008E0DCB),

@@ -1329,7 +1329,7 @@ static void GAS_ShowStatusWindow(const GASFnCall &fnArg)
 void FUN_009CC4C0(const GASFnCall &);
 
 // Creates the global object, its built-ins, the initial prototypes and packages.
-// NONMATCHING: 46 bytes differ; KEY1/KEY2 refcount constants swap between edi and the immediate (c2 symbol-index tie, docs/linking.md)
+// NONMATCHING: 46 bytes differ; KEY1/KEY2 refcount constants swap between edi and the immediate (c2 symbol-index tie, dev/linking.md)
 // FUNCTION: 0x0093BF20
 GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
 {

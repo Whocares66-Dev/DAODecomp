@@ -109,7 +109,7 @@ CLI_ALLOWED = [
 ]
 CLI_PROMPT = (
     'You are decompiling one function of a game executable into C++ that compiles to byte-identical code, in the '
-    'repository {repo}. Read AGENTS.md (the loop and rules) and docs/compiler_tips.md there first.\n\n'
+    'repository {repo}. Read AGENTS.md (the loop and rules) and dev/compiler_tips.md there first.\n\n'
     'Your function is {addr} ({name}, {size} bytes). It is already claimed for you: skip step 1 and start with '
     '`python tools/packet.py {addr}`. Work only in scratch/{addr}/. Budget: about {budget} daocheck runs; use them: '
     'give up only when they are spent or as AGENTS.md says. '
@@ -1401,7 +1401,7 @@ class Pipeline:
                 last = self.last_giveup(addr)
                 self.note(addr, 'CONTINUE (coordinator): the last attempt stopped at score %s after %s checks; that is '
                           'one or two instructions. Start from the closest earlier attempt, spend at least %d checks, '
-                          'and work through docs/compiler_tips.md "Only one register differs" one item per check. '
+                          'and work through dev/compiler_tips.md "Only one register differs" one item per check. '
                           'Its notes: %s' % (last.get('score'), last.get('checks'), self.a.continue_checks, (last.get('notes') or '')[:300]))
                 self.meta[work_id.key(addr)] = dict(kind='continue', layer=tier, effort='medium', budget=25,
                                                 why='within %s points after %s checks' % (self.a.continue_score, last.get('checks')))

@@ -175,8 +175,8 @@ a GFx file; the `dllexport` on `Graphics::GraphicsCapabilitiesDriver`'s construc
 Without `--force` the link still fails on unresolved symbols, mostly virtual methods that our vftables name and no object
 defines (the exe has them ICF-folded), declarations in our sources that differ from the vendors' real headers (Umbra,
 SpeedTree, `D3DXMatrixLookAtLH`), and a few STL members. Fix by using the vendors' real headers and the real templates
-in those sources. What the resulting image still differs in (sections, imports, load config) is in `docs/image.md`;
-function and data placement is in `docs/layout.md`.
+in those sources. What the resulting image still differs in (sections, imports, load config) is in `dev/image.md`;
+function and data placement is in `dev/layout.md`.
 
 ### Readiness report and --strict
 

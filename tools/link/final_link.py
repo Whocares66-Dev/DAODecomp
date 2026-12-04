@@ -2,7 +2,7 @@
 build/final/DragonAge.exe from the same plain objects (build/link/plain/objs, the same renaming and binding as the
 measuring link: measure_link.prepare).
 
-What is the game's, read off the exe (docs/toolchain.md section 5; docs/linking.md section 3):
+What is the game's, read off the exe (BUILD.md section 5; dev/linking.md section 3):
   flags      /OPT:REF /OPT:ICF /LARGEADDRESSAWARE /FIXED:NO /SAFESEH:NO /INCREMENTAL:NO /DEBUG /PDB:DragonAge.pdb
              /OUT:DragonAge.exe, the exe's subsystem, subsystem version, stack and heap sizes, its entry point
              (WinMainCRTStartup); no /FORCE (a failing link reports what fails and writes no image; --force adds
@@ -55,7 +55,7 @@ OUT = L.ROOT / 'build' / 'final'
 NAME = 'DragonAge'
 RUNNABLE = L.daodb.EXE.name  # a strict link's image, under the game's file name (DAOrigins.exe)
 AFFINITY_MASK = 3
-# the Windows Server 2003 SP1 Platform SDK: its import libraries give the exe's hints (docs/toolchain.md)
+# the Windows Server 2003 SP1 Platform SDK: its import libraries give the exe's hints (BUILD.md)
 PSDK = Path(os.environ.get('DAO_PSDK_LIB', 'C:/toolchains/psdk-2003sp1/Lib'))
 
 

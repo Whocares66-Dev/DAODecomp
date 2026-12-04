@@ -78,7 +78,7 @@ A few units hold annotated explicit instantiations of STL members, so that the l
 `src/Scripting/EffectMatcherVectorStl.cpp`, `src/World/MapNoteList.cpp`. They are not original units: callers' headers
 declare the members with body-less `template<>` specializations (added while decompiling to keep the calls out of line),
 which stops the compiler instantiating them where the original object did. Fold each into its calling unit once those
-declarations are replaced by a source shape that gives the same calls (`docs/compiler_tips.md`, "Template members called
+declarations are replaced by a source shape that gives the same calls (`dev/compiler_tips.md`, "Template members called
 out of line"). Where the callers' declarations were deleted or written as `template __declspec(noinline)` in the calling
 unit, the calling object defines the member with the exe's bytes. `src/Core/ContainerLinkDefsD.cpp` holds engine template
 bodies (`WStringMap`, `DefaultSet`) that belong in their headers out of class.
