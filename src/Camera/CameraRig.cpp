@@ -23,6 +23,14 @@
 #include "World.h"
 #include <math.h>
 #include <xmmintrin.h>
+
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
 #pragma comment(                                                                                                       \
     linker,                                                                                                            \
     "/alternatename:?RemoveAt@?$ECDynArray@QAVCameraRigBehaviour@@@ECBase@@QAEXI@Z=?RemoveAt@?$ECDynArray@I@ECBase@@QAEXI@Z")

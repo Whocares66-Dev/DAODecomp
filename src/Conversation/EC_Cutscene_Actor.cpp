@@ -93,16 +93,8 @@ inline __declspec(noinline) std::vector<Math::CollisionOutputParameter>::size_ty
 
 template __declspec(noinline) std::vector<unsigned int>::vector(std::vector<unsigned int>::size_type);
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-template __declspec(noinline) void std::vector<EC::Cutscene::Actor::Action *>::_Tidy() throw();
 template __declspec(noinline) std::vector<EC::Cutscene::Actor::ClipRecord>::~vector();
 template <> __forceinline ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::~ECDynArray()
-{
-}
-template __declspec(noinline) void std::vector<EC::Cutscene::Actor::BlendGadRecord>::_Tidy() throw();
-template <> __forceinline ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::~ECDynArray()
-{
-}
-template <> __forceinline ECBase::ECDynArray<EC::Cutscene::Actor::Action *>::~ECDynArray()
 {
 }
 

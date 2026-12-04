@@ -14,11 +14,6 @@
 #include "GraphicsStructures/ModelExport.h"
 #include "GraphicsStructures/ExportValue.h"
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<GraphicsStructures::ObjectNodeBlueprint *>::_Tidy();
-template <> __forceinline ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint *>::~ECDynArray()
-{
-}
-
 // FUNCTION: 0x00571520
 void GraphicsStructures::ObjectNodeBlueprint::CollectResourceFootprint(void *collector)
 {

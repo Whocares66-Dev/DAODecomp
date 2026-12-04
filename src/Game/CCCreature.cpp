@@ -405,11 +405,6 @@ template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
 template __declspec(noinline) std::pair<CCCreature::SoundSetMap::iterator, bool> CCCreature::SoundSetMap::_Mybase::
     insert(const CCCreature::SoundSetMap::value_type &);
 
-template __declspec(noinline) void std::vector<Math::VectorUA4f>::_Tidy();
-template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
-{
-}
-
 extern Graphics::IRenderableNode *__cdecl FindEquipmentPartNode(CAppearance *, AnimBase *, unsigned char);
 
 static __forceinline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&event, const ECBase::ECString &name)
@@ -4975,11 +4970,11 @@ bool CCCreature::HasLootableItems()
     // 0x0069FA00 is named ItemRepository::CountItemsIf upstream but is called
     // with ecx = the Equipment and the Inventory (both ItemLocations): no class
     // between ItemLocation and ItemRepository holds it in the headers yet.
-    if (reinterpret_cast<ItemRepository *>(equipment.Get())->CountItemsIf((bool (*)(void *))&CCItem::IsDroppableByte) >
-        0)
+    if (reinterpret_cast<ItemRepository *>(equipment.Get())
+            ->CountItemsIf((bool (*)(void *)) & CCItem::IsDroppableByte) > 0)
         return true;
     int c =
-        reinterpret_cast<ItemRepository *>(inventory.Get())->CountItemsIf((bool (*)(void *))&CCItem::IsDroppableByte);
+        reinterpret_cast<ItemRepository *>(inventory.Get())->CountItemsIf((bool (*)(void *)) & CCItem::IsDroppableByte);
     if (c > 0)
         return true;
     return false;

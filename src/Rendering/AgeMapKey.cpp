@@ -221,7 +221,7 @@ struct VertexStream
 
 template __declspec(noinline) std::vector<Renderer::VertexStream>::vector(size_type);
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::VertexStream>::_Tidy();
+template __declspec(noinline) std::vector<Renderer::VertexStream>::~vector();
 
 namespace D3DDriver
 {

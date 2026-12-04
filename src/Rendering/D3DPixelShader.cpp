@@ -9,14 +9,14 @@
 inline D3DDriver::ShaderParameter::~ShaderParameter()
 {
 }
-template __declspec(noinline) void std::vector<D3DDriver::ShaderConstant>::_Tidy() throw();
+template __declspec(noinline) std::vector<D3DDriver::ShaderConstant>::~vector();
 // FUNCTION: 0x00872710 std::_Destroy_range<D3DDriver::ShaderParameter,std::allocator<D3DDriver::ShaderParameter>>
 template __declspec(noinline) void std::_Destroy_range<D3DDriver::ShaderParameter,
                                                        std::allocator<D3DDriver::ShaderParameter> >(
     D3DDriver::ShaderParameter *, D3DDriver::ShaderParameter *, std::allocator<D3DDriver::ShaderParameter> &,
     std::_Nonscalar_ptr_iterator_tag);
 // FUNCTION: 0x00873010 std::vector<D3DDriver::ShaderParameter>::_Tidy
-template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::_Tidy() throw();
+template __declspec(noinline) std::vector<D3DDriver::ShaderParameter>::~vector();
 
 // From src/Rendering/0x008713D0_D3DDriver_D3DPixelShader_OnDeviceLost.cpp
 // FUNCTION: 0x008713D0

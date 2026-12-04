@@ -4223,15 +4223,6 @@ template <> ECBase::ECString TlkAttribute::GetText()
     return result;
 }
 
-// FUNCTION: 0x005E6110
-template <> ECBase::ECString FloatAttribute::GetText()
-{
-    ECBase::ECString text;
-    float value = Get();
-    String::FromFloat(&value, &text);
-    return text;
-}
-
 // From src/Data/0x004ACA00_SmartData_Attribute_Set.cpp
 // FUNCTION: 0x004ACA00
 template <>

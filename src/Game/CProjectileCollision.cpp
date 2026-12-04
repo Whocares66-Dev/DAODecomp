@@ -5,10 +5,6 @@
 #include "Math/Vector3f.h"
 
 extern ProjectileCache g_projectileCache;
-template __declspec(noinline) void std::vector<unsigned int>::_Tidy() throw();
-template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
-{
-}
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
 static __forceinline const float *RayEnd(Math::Vector4f &end, const Math::Vector4f &offset, const Math::Vector4f &to)

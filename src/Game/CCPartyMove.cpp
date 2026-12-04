@@ -3,11 +3,6 @@
 #include "CClientExoApp.h"
 #include "PartyFollow.h"
 
-template __declspec(noinline) void std::vector<CCCreature *>::_Tidy() throw();
-template <> __forceinline ECBase::ECDynArray<CCCreature *>::~ECDynArray()
-{
-}
-
 static __forceinline float Distance2DSq(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f d;

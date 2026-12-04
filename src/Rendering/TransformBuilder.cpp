@@ -94,12 +94,6 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field,
     return *static_cast<void **>(fallback);
 }
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<Math::VectorUA4f>::_Tidy();
-
-template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
-{
-}
-
 namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements);

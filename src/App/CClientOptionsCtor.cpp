@@ -12,6 +12,16 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 
+namespace ECBase
+{
+template <>
+__forceinline void ECDynArrayResizeDefault(
+    std::vector<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
 namespace ECFileAccess
 {
 bool __cdecl CreateDirectory(const ECBase::ECString &path, bool recursive);

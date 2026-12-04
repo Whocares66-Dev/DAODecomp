@@ -27,33 +27,9 @@ template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 {
 }
 
-template <> __forceinline ECBase::ECDynArray<unsigned int *>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned int *>::_Tidy();
-
-template <> __forceinline ECBase::ECDynArray<int>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<int>::_Tidy();
-
-template <> __forceinline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) void std::vector<ECBase::ECString>::_Tidy();
-
 template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
 {
 }
-
-template <> __forceinline ECBase::ECDynArray<float>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<float>::_Tidy();
 
 // The creature-pool constructor folds with another StringMap instantiation.
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
@@ -78,12 +54,6 @@ template <> __forceinline PoolHashTraits::_Hmap_traits(const key_compare &)
 
 #include "CCArea.h"
 #include "AreaEntry.h"
-
-template <> __forceinline ECBase::ECDynArray<PooledVfx>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<PooledVfx>::_Tidy();
 
 template <>
 __forceinline DefaultHashMap<ECBase::ECString, AreaIdList *>::DefaultHashMap(AreaIdList *value) : PoolStringMap(value)
@@ -211,6 +181,14 @@ void ProfileLoadTag(int);
 #include "Core/Vector.h"
 #include "ECBase/ECDynArrayOps.h"
 
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
 typedef Math::CollisionOutputParameter GroundHit;
 
 template <> inline __declspec(noinline) std::vector<GroundHit>::size_type std::vector<GroundHit>::size() const
@@ -245,43 +223,7 @@ __declspec(noinline) CCArea::CreaturePoolMap::Map::size_type CCArea::CreaturePoo
     return !empty() && const_cast<_Hash *>(this)->find(key) != end();
 }
 
-template <> __forceinline ECBase::ECDynArray<EventListenerEntry *>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<EventListenerEntry *>::_Tidy();
-
-template <> __forceinline ECBase::ECDynArray<KDCreatureNode *>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<KDCreatureNode *>::_Tidy();
-
-template <> __forceinline ECBase::ECDynArray<CreatureTreeEntry>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<CreatureTreeEntry>::_Tidy();
-
 template __declspec(noinline) void std::vector<CreatureTreeEntry>::push_back(const CreatureTreeEntry &value);
-
-template <> __forceinline ECBase::ECDynArray<IKDNode *>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<IKDNode *>::_Tidy();
-
-template <> __forceinline ECBase::ECDynArray<CGameObject *>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<CGameObject *>::_Tidy();
-
-template <> __forceinline ECBase::ECDynArray<CCPlaceable *>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<CCPlaceable *>::_Tidy();
 
 template __declspec(noinline) bool std::vector<CCPlaceable *>::empty() const;
 

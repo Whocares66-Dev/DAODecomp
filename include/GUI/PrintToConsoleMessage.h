@@ -13,9 +13,6 @@ class PrintToConsoleMessage : public GUIMessage
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual ~PrintToConsoleMessage()
-    {
-    }
     virtual void Read(void *ar);
     static void *Create();
     static Messages::ClassInfo s_classInfo;

@@ -14,11 +14,6 @@ extern const int DAT_00AF0454;
 extern const unsigned int DAT_00AF0458;
 ServiceHubImpl *FUN_0041E250();
 
-template <> __forceinline ECBase::ECDynArray<unsigned char>::~ECDynArray()
-{
-}
-template __declspec(noinline) void std::vector<unsigned char>::_Tidy() throw();
-
 static __forceinline Fesl::AchievementManager *GetProfileAchievementManager()
 {
     return static_cast<Fesl::AchievementManager *>(FUN_0041E250()->GetManager0());

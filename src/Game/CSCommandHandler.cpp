@@ -1,8 +1,4 @@
 #include "ECBase/ECDynArray.h"
-template __declspec(noinline) __declspec(nothrow) void std::vector<int>::_Tidy();
-template <> inline ECBase::ECDynArray<int>::~ECDynArray()
-{
-}
 #include "CSCommandHandler.h"
 #include "CRules.h"
 #include "CCObject.h"
@@ -1542,10 +1538,10 @@ void CSCommandHandler::Initialize()
     startHandlers[0xf] = &CSCommandHandler::PlaySoundStart;
     endHandlers[0xf] = &CSCommandHandler::EndShared;
     startHandlers[0x10] =
-        (CSEndHandler)(int (CSCommandHandler::*)(Command *, CCObject *))&CSCommandHandler::DefaultStart;
+        (CSEndHandler)(int(CSCommandHandler::*)(Command *, CCObject *)) & CSCommandHandler::DefaultStart;
     endHandlers[0x10] = &CSCommandHandler::EndShared;
     startHandlers[0x11] =
-        (CSEndHandler)(int (CSCommandHandler::*)(Command *, CCObject *))&CSCommandHandler::DefaultStart;
+        (CSEndHandler)(int(CSCommandHandler::*)(Command *, CCObject *)) & CSCommandHandler::DefaultStart;
     endHandlers[0x11] = &CSCommandHandler::EndShared;
     startHandlers[0x24] = &CSCommandHandler::DoEventStart;
     endHandlers[0x24] = &CSCommandHandler::EndShared;

@@ -107,12 +107,6 @@ template __declspec(noinline) void Map<unsigned int, void *>::Tree::_Mybase::cle
 
 int Graphics::MaterialObjectInstance::s_constructDestructCount;
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<Graphics::MaterialParameterBlock *>::_Tidy();
-
-template <> inline ECBase::ECDynArray<Graphics::MaterialParameterBlock *>::~ECDynArray()
-{
-}
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 // From src/Rendering/0x004F25B0_Graphics_MaterialStateOverride_IsIdle.cpp

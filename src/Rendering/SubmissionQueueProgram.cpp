@@ -41,8 +41,6 @@ struct SQObjectClassesAccess : std::vector<void *>
     using std::vector<void *>::_Mylast;
 };
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::ExclusionDirective *>::_Tidy();
-
 // These dependencies are private to the group's implementation. Publishing
 // them conflicts with the queue program's matched string and array
 // declarations.

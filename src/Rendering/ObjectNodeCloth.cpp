@@ -64,12 +64,6 @@ typedef ECBase::ECDynArray<RangePair> RangeVec;
 
 template __declspec(noinline) void std::vector<RangePair>::resize(size_type);
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<RangePair>::_Tidy();
-
-template <> inline ECBase::ECDynArray<RangePair>::~ECDynArray()
-{
-}
-
 static __forceinline bool HasParentData(const Physics::PhysicsCloth *cloth)
 {
     const Physics::MeshFootprint *mesh = static_cast<const Physics::MeshFootprint *>(cloth->meshData);

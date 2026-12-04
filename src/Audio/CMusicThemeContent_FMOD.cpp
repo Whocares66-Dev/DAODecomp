@@ -9,7 +9,6 @@
 // at +0x14C is an ECDynArray<void*>).
 extern template __declspec(noinline) std::vector<void *>::vector(std::vector<void *>::size_type);
 extern template __declspec(noinline) void std::vector<void *>::push_back(void *const &);
-extern template __declspec(noinline) __declspec(nothrow) void std::vector<void *>::_Tidy();
 
 __forceinline void Normalize(ECBase::ECString &path, const ECBase::ECString &from, const ECBase::ECString &to)
 {

@@ -2,8 +2,6 @@
 #include "Messages/Observer.h"
 #include "ECBase/ECDynArrayOps.h"
 
-template __declspec(noinline) void std::vector<Messages::Observer *>::_Tidy() throw();
-
 // FUNCTION: 0x00610000 ECBase::ECDynArray<Messages::Observer *>::ECDynArray
 template __declspec(noinline) ECBase::ECDynArray<Messages::Observer *>::ECDynArray(
     const ECBase::ECDynArray<Messages::Observer *> &);

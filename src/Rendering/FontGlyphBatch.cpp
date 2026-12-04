@@ -5,11 +5,6 @@
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
 
-template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::_Tidy() throw();
-template <> __forceinline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()
-{
-}
-
 // FUNCTION: 0x0055CAC0
 GraphicsStructures::FontGlyphBatch::~FontGlyphBatch()
 {

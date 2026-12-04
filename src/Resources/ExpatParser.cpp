@@ -16,11 +16,7 @@ extern "C"
     void __cdecl XML_ParserFree(void *parser);
 }
 
-template <> __forceinline ECBase::ECDynArray<XMLParser3000::XMLNodeBuilder *>::~ECDynArray()
-{
-}
 template __declspec(noinline) void std::vector<XMLParser3000::XMLNodeBuilder *>::resize(size_type);
-template __declspec(noinline) void std::vector<XMLParser3000::XMLNodeBuilder *>::_Tidy() throw();
 
 // FUNCTION: 0x00851520
 bool XMLParser2::ExpatParser::Parse(void *buffer, int length)

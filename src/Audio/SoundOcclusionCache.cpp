@@ -82,10 +82,6 @@ SoundOcclusionCache::SoundOcclusionCache() : hits(0)
 
 // Out of line (0x0046C760, folded): known not to throw, so each exit path
 // calls it without an unwind-state store.
-template __declspec(noinline) void std::vector<float>::_Tidy() throw();
-template <> __forceinline ECBase::ECDynArray<float>::~ECDynArray()
-{
-}
 
 // Out of line in the exe (0x0067D390, one folded body for every 4-byte
 // element), but its body is visible in this unit: the caller keeps the

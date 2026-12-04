@@ -75,9 +75,6 @@ __forceinline DWORD ClampPort(DWORD x, DWORD lo, DWORD hi)
 
 extern CClientExoApp *g_clientExoApp;
 
-template __declspec(noinline) void std::vector<DADM::ContentEntry *>::_Tidy();
-template __declspec(noinline) void std::vector<DADM::OfferEntry *>::_Tidy();
-
 // FUNCTION: 0x0048E840
 DADM::DADM(const DADM &other)
     : documentsPath(other.documentsPath), state(other.state), offerResetRequested(other.offerResetRequested),

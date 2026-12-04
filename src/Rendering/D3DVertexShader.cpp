@@ -9,12 +9,12 @@
 inline D3DDriver::ShaderParameter::~ShaderParameter()
 {
 }
-template __declspec(noinline) void std::vector<D3DDriver::ShaderConstant>::_Tidy() throw();
+template __declspec(noinline) std::vector<D3DDriver::ShaderConstant>::~vector();
 template __declspec(noinline) void std::_Destroy_range<D3DDriver::ShaderParameter,
                                                        std::allocator<D3DDriver::ShaderParameter> >(
     D3DDriver::ShaderParameter *, D3DDriver::ShaderParameter *, std::allocator<D3DDriver::ShaderParameter> &,
     std::_Nonscalar_ptr_iterator_tag);
-template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::_Tidy() throw();
+template __declspec(noinline) std::vector<D3DDriver::ShaderParameter>::~vector();
 
 // From src/Rendering/0x008740D0_D3DDriver_D3DVertexShader_OnDeviceReset.cpp
 // FUNCTION: 0x008740D0

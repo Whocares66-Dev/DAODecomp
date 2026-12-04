@@ -807,7 +807,18 @@ void GAllocList::RemoveBlock(UByte *oldMemArg, int blocktypeArg)
         FreeList();
 }
 
-// FUNCTION: 0x0041B560 GAllocList::AddBlockLocked
+// FUNCTION: 0x0041B560
+void *GAllocList::AddBlockLocked(void *newArg, UPInt sizeArg, int blocktypeArg, const char *filenameArg, int lineArg,
+                                 const char *classnameArg)
+{
+    GLock::Locker lockVar(AllocListLock.GetLock());
+
+    if (!GFC_pAllocList)
+        AllocList();
+    GFC_pAllocList->AddBlock((UByte *)newArg, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
+
+    return ((UByte *)newArg) + Alloc_HeadSize;
+}
 
 // FUNCTION: 0x0041B5C0
 void *GAllocList::Update(AllocInfo *infoArg, void *newMemArg, UPInt sizeArg, int blocktypeArg, const char *filenameArg,

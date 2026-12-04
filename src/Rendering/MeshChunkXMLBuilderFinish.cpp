@@ -52,19 +52,6 @@ static void FindIndexRange16(const unsigned short *indices, unsigned int count, 
 } // namespace GraphicsStructures
 
 // The extra-stream arrays use the out-of-line vector cleanup in this unit.
-template __declspec(noinline) void std::vector<char *>::_Tidy() throw();
-template __declspec(noinline) void std::vector<int>::_Tidy() throw();
-template __declspec(noinline) void std::vector<unsigned char>::_Tidy() throw();
-
-template <> __forceinline ECBase::ECDynArray<char *>::~ECDynArray()
-{
-}
-template <> __forceinline ECBase::ECDynArray<int>::~ECDynArray()
-{
-}
-template <> __forceinline ECBase::ECDynArray<unsigned char>::~ECDynArray()
-{
-}
 
 __forceinline Math::Sphere::Sphere(const void *point, const void *r) : center()
 {

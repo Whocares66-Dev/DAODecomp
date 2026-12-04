@@ -12,15 +12,15 @@
 typedef ECBase::ECDynArray<Math::VectorUA4f> VectorParameterArray;
 
 // These container operations are called out of line in the morph writer.
-template __declspec(noinline) __declspec(nothrow) void std::vector<const float *>::_Tidy();
+template __declspec(noinline) std::vector<const float *>::~vector();
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned>::_Tidy();
+template __declspec(noinline) std::vector<unsigned>::~vector();
 
 template __declspec(noinline) std::vector<ECBase::ECString>::~vector();
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<VectorParameterArray *>::_Tidy();
+template __declspec(noinline) std::vector<VectorParameterArray *>::~vector();
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<Math::VectorUA4f>::_Tidy();
+template __declspec(noinline) std::vector<Math::VectorUA4f>::~vector();
 
 template __declspec(noinline) std::vector<Math::VectorUA4f>::size_type std::vector<Math::VectorUA4f>::size() const;
 
@@ -62,11 +62,6 @@ __forceinline void MorphTargetTable::_Myvec::assign(MorphTargetTable::_Myvec::si
 template __forceinline void MorphTargetTable::_Mybase::clear();
 
 // The GFF4 templates call the vector cleanup directly.
-template __declspec(noinline) __declspec(nothrow) void std::vector<Gff4::Field>::_Tidy();
-
-template <> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray()
-{
-}
 
 #include "GraphicsStructures/VertexElement.h"
 #include "Gff4/FlatFile.h"

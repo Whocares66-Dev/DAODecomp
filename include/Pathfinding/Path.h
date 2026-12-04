@@ -5,16 +5,6 @@
 #include "Pathfinding/PathBase.h"
 #include "Pathfinding/PathFollower.h"
 
-// The exe expands the waypoint array's destructor inside ~Path (a call to the
-// vector's _Tidy 0x0046C760).
-namespace std
-{
-template <> void vector<Vector3>::_Tidy() throw();
-}
-template <> inline ECBase::ECDynArray<Vector3>::~ECDynArray() throw()
-{
-}
-
 namespace Pathfinding
 {
 inline PathBase::~PathBase()

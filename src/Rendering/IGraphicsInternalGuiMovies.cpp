@@ -15,7 +15,7 @@ template __declspec(noinline) std::pair<GuiMovieTree::iterator, bool> GuiMovieTr
 // FUNCTION: 0x005290E0 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::erase
 template __declspec(noinline) GuiMovieTree::iterator GuiMovieTree::erase(GuiMovieTree::iterator);
 template __declspec(noinline) std::pair<Eclipse::GuiMovieSet::Set::const_iterator, bool>::pair();
-template __declspec(noinline) void std::vector<GuiMovieEntry>::_Tidy();
+template __declspec(noinline) std::vector<GuiMovieEntry>::~vector();
 // FUNCTION: 0x0052BB30 ECBase::ECDynArray<GuiMovieEntry>::ECDynArray
 template ECBase::ECDynArray<GuiMovieEntry>::ECDynArray(unsigned int);
 template <> __forceinline ECBase::ECDynArray<GuiMovieEntry>::~ECDynArray()

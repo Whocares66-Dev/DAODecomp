@@ -7,11 +7,7 @@ namespace std
 {
 template <> void vector<void *>::_Tidy() throw();
 } // namespace std
-template __declspec(noinline) __declspec(nothrow) void std::vector<TexManager::TextureLoadTask *>::_Tidy();
 template <> inline ECBase::ECDynArray<void *>::~ECDynArray()
-{
-}
-template <> inline ECBase::ECDynArray<TexManager::TextureLoadTask *>::~ECDynArray()
 {
 }
 

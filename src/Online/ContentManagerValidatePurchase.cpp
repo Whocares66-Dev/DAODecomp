@@ -11,8 +11,6 @@
 using ECBase::ECDynArray;
 using ECBase::ECString;
 
-template __declspec(noinline) void std::vector<unsigned>::_Tidy() throw();
-
 static __forceinline bool HasRegionalOffer(DADM *dadm, const ECString &region, const ECString &content)
 {
     // Both callers pass the embedded DADM in ECX and two string addresses on the stack.
@@ -28,10 +26,6 @@ template <> inline __declspec(noinline) unsigned ECBase::ECDynArray<AddInRecord>
 template <> inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress()
 {
     return &this->value;
-}
-
-template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
-{
 }
 
 // FUNCTION: 0x004B10A0

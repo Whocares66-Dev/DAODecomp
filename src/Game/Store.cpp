@@ -215,10 +215,6 @@ template <> inline CloseStoreHandler::MemberFunctionMessageHandler()
 }
 
 template __declspec(noinline) std::vector<CCItem *>::iterator std::vector<CCItem *>::insert(iterator, CCItem *const &);
-template __declspec(noinline) void std::vector<CCItem *>::_Tidy() throw();
-template <> inline ECBase::ECDynArray<CCItem *>::~ECDynArray()
-{
-}
 __forceinline void AppendItem(ECBase::ECDynArray<CCItem *> &vec, CCItem *const &value)
 {
     unsigned int size = vec.RawFirst() == 0 ? 0 : vec.RawLast() - vec.RawFirst();

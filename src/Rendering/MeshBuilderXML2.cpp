@@ -1,11 +1,6 @@
 #include "ECBase/ECDynArray.h"
 #include "Gff4/Field.h"
 
-template __declspec(noinline) void std::vector<Gff4::Field>::_Tidy() throw();
-template <> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray()
-{
-}
-
 #include "GraphicsStructures/MeshBuilderXML2.h"
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
 #include "GraphicsStructures/MeshXMLBuilder.h"
@@ -20,7 +15,7 @@ template <> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray()
 int g_meshChunkTemplate;
 
 template __declspec(noinline) std::vector<void *>::vector(size_type count);
-template __declspec(noinline) void std::vector<void *>::_Tidy() throw();
+template __declspec(noinline) std::vector<void *>::~vector();
 
 int g_meshVertexDeclaratorTemplate;
 int g_meshChunkBoundsTemplate;

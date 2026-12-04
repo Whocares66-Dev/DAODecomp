@@ -117,8 +117,6 @@ typedef ECBase::ECDynArray<RangePair> RangeVec;
 
 template __declspec(noinline) void std::vector<RangePair>::resize(size_type);
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<std::pair<unsigned int, unsigned int> >::_Tidy();
-
 template <> inline ECBase::ECDynArray<RangePair>::~ECDynArray()
 {
 }
@@ -866,10 +864,6 @@ void *ObjectNodeMesh::GetMaterialInstance()
 
 } // namespace GraphicsStructures
 
-template <> inline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()
-{
-}
-
 namespace GraphicsStructures
 {
 static __forceinline void SetMeshStream(Renderer::VertexStreamEntry &entry, unsigned offset, unsigned stride,
@@ -976,8 +970,6 @@ bool GraphicsStructures::ObjectNodeMesh::ApplyMorph(void *morph, bool highLod, i
     }
     return result;
 }
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::VertexStreamEntry>::_Tidy();
 
 namespace GraphicsStructures
 {

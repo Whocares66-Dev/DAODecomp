@@ -55,8 +55,14 @@ template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, b
 // VC8 passes the result string in the first, hidden stack argument.
 typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString &);
 
-// 0x004EC6B0: the header body emitted here differs only in the else branch
-// (resize(0), 244 vs 237 bytes), so it is not claimed.
+namespace ECBase
+{
+template <class T> __forceinline void ECDynArrayResize(std::vector<T> &v, unsigned int n, const Gff4::StructReader *)
+{
+    v.resize(n, Gff4::StructReader(0, 0, 0));
+}
+} // namespace ECBase
+
 template void ECBase::ECDynArray<Gff4::StructReader>::Clear(bool);
 
 using namespace D3DDriver;

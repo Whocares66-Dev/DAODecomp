@@ -166,8 +166,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::Command *>::_Tidy();
-
 // Helper for RegisterHandler_* message handler construction.
 template <class Msg, bool (GUI::GUIPaperdoll::*Handler)(const Msg &), class MemberFn, MemberFn Callback>
 static __forceinline Messages::Private::MemberFunctionMessageHandler<GUI::GUIPaperdoll, Msg, Handler> *

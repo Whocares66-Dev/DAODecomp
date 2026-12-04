@@ -38,7 +38,7 @@ template <> __forceinline FloatAttributeArray::~ECDynArray()
 }
 
 typedef ECBase::ECDynArray<unsigned int> UIntArray;
-template __declspec(noinline) void std::vector<unsigned int>::_Tidy() throw();
+template __declspec(noinline) std::vector<unsigned int>::~vector();
 template <> __forceinline UIntArray::~ECDynArray()
 {
 }

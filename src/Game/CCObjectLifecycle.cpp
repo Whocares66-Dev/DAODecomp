@@ -21,18 +21,6 @@ extern "C" void _ReadWriteBarrier();
 #include "LocString.h"
 #include "ECBase/ECString.h"
 
-template <> __forceinline ECBase::ECDynArray<EventListenerEntry *>::~ECDynArray()
-{
-}
-template <> __forceinline ECBase::ECDynArray<AnimationRequest *>::~ECDynArray()
-{
-}
-template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
-{
-}
-template __declspec(noinline) __declspec(nothrow) void std::vector<EventListenerEntry *>::_Tidy();
-template __declspec(noinline) __declspec(nothrow) void std::vector<AnimationRequest *>::_Tidy();
-template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 template <class T> __forceinline void DeleteAndClear(T *&ptr)
 {
     if (ptr)

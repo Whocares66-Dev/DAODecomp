@@ -15,9 +15,6 @@ class RunClientScriptMessage : public GUIMessage
     };
     virtual void *Clone();
     virtual void InitType();
-    virtual ~RunClientScriptMessage()
-    {
-    }
     virtual void Read(void *stream);
     static void *Create();
     static Messages::ClassInfo s_classInfo;

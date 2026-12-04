@@ -6,7 +6,7 @@
 // without a body).
 
 // FUNCTION: 0x0058D420 std::vector<GraphicsStructures::ClothAttachment>::_Tidy
-template __declspec(noinline) void std::vector<GraphicsStructures::ClothAttachment>::_Tidy();
+template __declspec(noinline) std::vector<GraphicsStructures::ClothAttachment>::~vector();
 
 // FUNCTION: 0x0058E170 std::vector<GraphicsStructures::ClothAttachment>::push_back
 template __declspec(noinline) void std::vector<GraphicsStructures::ClothAttachment>::push_back(

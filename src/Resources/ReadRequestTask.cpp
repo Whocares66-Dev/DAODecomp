@@ -52,20 +52,8 @@ __forceinline void ReleaseReadRequestTask(ReadRequestTask *task)
 
 } // namespace ECResMan
 
-template <> inline ECBase::ECDynArray<void *>::~ECDynArray()
-{
-}
-
-template <> inline ECBase::ECDynArray<ECResMan::ReadRequestTask *>::~ECDynArray()
-{
-}
-
 template __declspec(noinline) ECResMan::ReadRequestTask *&ECBase::ECDynArray<ECResMan::ReadRequestTask *>::operator[](
     unsigned int);
-
-template __declspec(noinline) void std::vector<void *>::_Tidy() throw();
-
-template __declspec(noinline) void std::vector<ECResMan::ReadRequestTask *>::_Tidy() throw();
 
 template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
 

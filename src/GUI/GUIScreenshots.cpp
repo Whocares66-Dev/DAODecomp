@@ -22,6 +22,16 @@
 #include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
 
+namespace ECBase
+{
+template <>
+__forceinline void ECDynArrayResizeDefault(
+    std::vector<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
 __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {
 }

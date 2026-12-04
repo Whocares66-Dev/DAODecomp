@@ -12,9 +12,6 @@ class PushGUIScreenMessage : public Messages::GameMessage
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual ~PushGUIScreenMessage()
-    {
-    }
     virtual void Read(void *);
     virtual void *GetName();
     virtual void vf1C(int, int);

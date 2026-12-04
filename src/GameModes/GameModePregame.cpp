@@ -24,6 +24,16 @@
 #include "IGUISystem.h"
 #include "GUI/GUICredits.h"
 
+namespace ECBase
+{
+template <>
+__forceinline void ECDynArrayResizeDefault(
+    std::vector<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
 Messages::ClassInfo GameModePregame::s_classInfo = {-1, 0};
 
 extern CClientOptions *g_ClientOptions;

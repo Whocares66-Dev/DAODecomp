@@ -6,9 +6,6 @@
 
 // The executable calls the vector's resize and cleanup out of line.
 template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
-template <> inline ECBase::ECDynArray<unsigned int>::~ECDynArray()
-{
-}
 
 #include "AnimBaseWield.h"
 #include "AnimModelLods.h"
@@ -22,8 +19,6 @@ template <> inline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 #include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
 #include "Physics/PhysicsObject.h"
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 
 extern CRules *g_rules;
 

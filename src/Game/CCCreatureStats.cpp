@@ -54,10 +54,6 @@ template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 // The array has no destructor work beyond the vector's out-of-line cleanup.
-template __declspec(noinline) void std::vector<CGameEffect *>::_Tidy();
-template <> __forceinline ECBase::ECDynArray<CGameEffect *>::~ECDynArray()
-{
-}
 
 template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &value);
 

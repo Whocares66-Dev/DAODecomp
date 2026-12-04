@@ -15,9 +15,6 @@ void __cdecl String::TextToInt(const ECBase::ECString &text, int *value)
     stream >> *value;
 }
 
-// FUNCTION: 0x00458520 String::FromFloat
-extern __declspec(selectany) void(__cdecl *const g_fromFloatEntry)(float *, ECBase::ECString *) = &String::FromFloat;
-
 // FUNCTION: 0x005CC6F0
 unsigned int ECBase::ECString::LowerCaseCrc32()
 {

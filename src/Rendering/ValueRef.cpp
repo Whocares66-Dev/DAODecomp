@@ -341,20 +341,6 @@ typedef SmartData::Attribute<ECBase::ECDynArray<UnsignedAttribute>, SmartData::I
 
 typedef SmartData::Attribute<ECBase::ECDynArray<FloatAttribute>, SmartData::IndexedMemberLookup> FloatAttributeArray;
 
-template __declspec(noinline) std::vector<FloatAttribute>::vector(const vector &);
-
-template <>
-__forceinline ECBase::ECDynArray<UnsignedAttribute>::ECDynArray(const ECDynArray &other)
-    : std::vector<UnsignedAttribute>(other)
-{
-}
-
-template <>
-__forceinline ECBase::ECDynArray<FloatAttribute>::ECDynArray(const ECDynArray &other)
-    : std::vector<FloatAttribute>(other)
-{
-}
-
 template <> __forceinline ECBase::ECDynArray<UnsignedAttribute>::~ECDynArray()
 {
 }

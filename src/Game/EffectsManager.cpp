@@ -47,12 +47,6 @@ enum EffectType
 };
 } // namespace
 
-template __declspec(noinline) void std::vector<CGameEffect *>::_Tidy();
-
-template <> __forceinline ECBase::ECDynArray<CGameEffect *>::~ECDynArray()
-{
-}
-
 extern CClientOptions *g_ClientOptions;
 
 struct ScopedVisualEffectParams : VisualEffectParams

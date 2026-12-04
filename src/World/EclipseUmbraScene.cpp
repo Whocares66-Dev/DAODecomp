@@ -3,7 +3,6 @@
 
 #include "Renderer/EclipseUmbraScene.h"
 #include "Renderer/EclipseUmbraCommander.h"
-template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/IPartitionUmbraCommander.h"
 #include "Renderer/OrthogonalCamera.h"

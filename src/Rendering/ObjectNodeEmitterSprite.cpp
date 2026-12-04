@@ -46,11 +46,6 @@ unsigned ParticleRandomSeedSpawn;
 extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
 extern GraphicsStructures::ParticleVertexPool *g_particleTangentVertexPool;
 
-template <> inline ECBase::ECDynArray<D3DDriver::VertexStreamBinding>::~ECDynArray()
-{
-}
-template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::VertexStreamBinding>::_Tidy();
-
 // FUNCTION: 0x00550030
 template <> int GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetKind()
 {

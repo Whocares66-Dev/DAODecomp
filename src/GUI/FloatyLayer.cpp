@@ -103,8 +103,6 @@ template __declspec(noinline) void std::vector<float>::push_back(const float &_V
 
 template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &_Val);
 
-template __declspec(noinline) void std::vector<const wchar_t *>::_Tidy();
-
 template __declspec(noinline) unsigned int &std::map<unsigned int, unsigned int>::operator[](
     const unsigned int &_Keyval);
 

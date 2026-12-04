@@ -109,12 +109,6 @@ static __forceinline void *MakeMaterial(void *p)
 // and VC8 orders two of its loads by that constructor's declaration number: it has to be 24..63 modulo 64. With nothing
 // before this line it is always 32, whatever the other headers declare.
 
-template <> inline ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) void std::vector<GraphicsStructures::StreamDataXMLBuilder *>::_Tidy() throw();
-
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
 extern GraphicsStructures::StreamDataXMLBuilder *DAT_00c32358;

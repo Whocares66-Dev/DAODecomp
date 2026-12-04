@@ -65,11 +65,6 @@ int g_primitiveDebugScene;
 bool g_primitiveMaterialText;
 float g_primitiveAlpha;
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::VertexStreamBinding>::_Tidy();
-template <> __forceinline ECBase::ECDynArray<D3DDriver::VertexStreamBinding>::~ECDynArray()
-{
-}
-
 namespace GraphicsStructures
 {
 void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *, const ECBase::ECString &);

@@ -36,10 +36,6 @@ template __declspec(noinline) UIntStringMap::Cursor UIntStringMap::Map::_Mybase:
 // FUNCTION: 0x0056E2F0 stdext::_Hash<ECString,ECDynArray<VectorUA4f>>::insert
 template __declspec(noinline) MorphParameterMap::Cursor MorphParameterMap::Map::_Mybase::insert(
     const MorphParameterMap::Map::value_type &);
-template __declspec(noinline) void std::vector<Math::VectorUA4f>::_Tidy() throw();
-template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
-{
-}
 
 // StringMap::Find (0x004C5BF0) and StringMap::Erase (0x004C6410), out of line per
 // map type: the position of the key, else an invalid cursor; the erased position's

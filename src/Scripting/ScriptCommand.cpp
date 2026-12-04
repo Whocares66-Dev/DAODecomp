@@ -12457,10 +12457,6 @@ int ScriptCommand::APPLYEFFECTATLOCATION(int, int argumentCount)
 
 extern CRules *g_rules;
 
-template <> __forceinline ECBase::ECDynArray<CCCreature *>::~ECDynArray()
-{
-}
-template __declspec(noinline) void std::vector<CCCreature *>::_Tidy();
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
 
 // The executor calls this checked float lookup at 0x00671E0D and 0x00671E82.

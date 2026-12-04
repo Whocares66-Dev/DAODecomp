@@ -8,13 +8,8 @@ typedef ECBase::ECDynArray<unsigned int> StreamIndices;
 
 // VC8 emits the vector cleanup and resize as separate functions for this
 // element type.
-template __declspec(noinline) void std::vector<StreamIndices>::_Tidy() throw();
 
 template __declspec(noinline) void std::vector<StreamIndices>::resize(size_type);
-
-template <> __forceinline ECBase::ECDynArray<StreamIndices>::~ECDynArray()
-{
-}
 
 namespace GraphicsStructures
 {

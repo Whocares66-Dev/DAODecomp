@@ -23,16 +23,6 @@ template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(unsigne
 
 template __declspec(noinline) void std::vector<float>::resize(unsigned int n);
 
-template __declspec(noinline) void std::vector<GraphicsStructures::SpeedTreeModel *>::_Tidy() throw();
-template <> __forceinline ECBase::ECDynArray<GraphicsStructures::SpeedTreeModel *>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::_Tidy() throw();
-template <> __forceinline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()
-{
-}
-
 template <class T> static __forceinline T *VectorData(std::vector<T> &values)
 {
     if (!values.empty())

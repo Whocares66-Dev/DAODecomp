@@ -39,15 +39,6 @@ namespace GUI
 void __stdcall ShowDialogBoxOk(unsigned int stringId);
 }
 
-template <> inline ECBase::ECDynArray<PRCInstalledContent *>::~ECDynArray()
-{
-}
-template __declspec(noinline) void std::vector<PRCInstalledContent *>::_Tidy();
-template <> inline ECBase::ECDynArray<PRCOffer *>::~ECDynArray()
-{
-}
-template __declspec(noinline) void std::vector<PRCOffer *>::_Tidy();
-
 static __forceinline void ShowInformationDialog(PRCGUIShared *context, unsigned int stringId)
 {
     typedef void(__thiscall * ShowDialog)(PRCGUIShared *, unsigned int);

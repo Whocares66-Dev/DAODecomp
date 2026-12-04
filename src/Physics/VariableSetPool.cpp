@@ -20,38 +20,6 @@ template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSe
 template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet<NxVec3> *>::resize(size_type);
 template __declspec(noinline) void std::vector<Physics::PhysicsNxClothVariableSet<float> *>::resize(size_type);
 template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
-template __declspec(noinline) __declspec(nothrow) void std::vector<void *>::_Tidy();
-template __declspec(noinline) __declspec(nothrow) void std::vector<
-    Physics::PhysicsNxActorVariableSet<NxMat34> *>::_Tidy();
-template __declspec(noinline) __declspec(nothrow) void std::vector<
-    Physics::PhysicsNxActorVariableSet<NxQuat> *>::_Tidy();
-template __declspec(noinline) __declspec(nothrow) void std::vector<
-    Physics::PhysicsNxActorVariableSet<NxVec3> *>::_Tidy();
-template __declspec(noinline) __declspec(nothrow) void std::vector<
-    Physics::PhysicsNxActorVariableSet_Unknown16 *>::_Tidy();
-template __declspec(noinline) __declspec(nothrow) void std::vector<
-    Physics::PhysicsNxClothVariableSet<float> *>::_Tidy();
-
-// Inline the empty engine destructors so the pool calls the vector cleanup
-// directly.
-template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
-{
-}
-template <> __forceinline ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxMat34> *>::~ECDynArray()
-{
-}
-template <> __forceinline ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxQuat> *>::~ECDynArray()
-{
-}
-template <> __forceinline ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxVec3> *>::~ECDynArray()
-{
-}
-template <> __forceinline ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet_Unknown16 *>::~ECDynArray()
-{
-}
-template <> __forceinline ECBase::ECDynArray<Physics::PhysicsNxClothVariableSet<float> *>::~ECDynArray()
-{
-}
 
 namespace Physics
 {

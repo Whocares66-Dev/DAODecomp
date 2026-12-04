@@ -3118,11 +3118,6 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
     return -1;
 }
 
-template <> __forceinline ECBase::ECDynArray<CCCreature *>::~ECDynArray()
-{
-}
-template __declspec(noinline) __declspec(nothrow) void std::vector<CCCreature *>::_Tidy();
-
 // v *= s, through three named products
 static __forceinline void ScaleInPlace(AlignedVec4 &v, float s)
 {

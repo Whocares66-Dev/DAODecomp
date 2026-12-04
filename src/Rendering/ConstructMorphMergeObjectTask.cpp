@@ -7,7 +7,7 @@
 #include "IntLimits.h"
 #include "ECBase/ECDynArray.h"
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template __declspec(noinline) std::vector<unsigned int>::~vector();
 
 template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
 {
@@ -166,8 +166,6 @@ void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *__restrict ind
 
 #include <stddef.h>
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::LightState *>::_Tidy();
-
 template __declspec(noinline) void std::vector<Renderer::LightState *>::resize(size_type);
 
 template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
@@ -323,12 +321,6 @@ extern int g_primitiveDebugScene;
 extern bool g_primitiveMaterialText;
 
 extern float g_primitiveAlpha;
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::VertexStreamBinding>::_Tidy();
-
-template <> __forceinline ECBase::ECDynArray<D3DDriver::VertexStreamBinding>::~ECDynArray()
-{
-}
 
 namespace GraphicsStructures
 {
@@ -1672,8 +1664,6 @@ template <class T> T *__fastcall VectorFrontOrNull(ECBase::ECDynArray<T> *v);
 } // namespace GraphicsStructures
 
 template __declspec(noinline) std::vector<long>::vector(unsigned int);
-
-template __declspec(noinline) void std::vector<long>::_Tidy() throw();
 
 // The original unit sees this body (noinline, still called out of line); it
 // changes how the callers' stack slots are shared.

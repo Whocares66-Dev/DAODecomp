@@ -71,12 +71,6 @@ extern ECBase::ECString DAT_00c303a4;
 
 template __declspec(noinline) void Map<unsigned int, void *>::Tree::_Mybase::clear();
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<Graphics::MaterialParameterBlock *>::_Tidy();
-
-template <> inline ECBase::ECDynArray<Graphics::MaterialParameterBlock *>::~ECDynArray()
-{
-}
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 // The memory scan calls the checked iterator increment out of line.

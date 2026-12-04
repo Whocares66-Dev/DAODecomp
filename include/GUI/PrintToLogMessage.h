@@ -12,9 +12,6 @@ class PrintToLogMessage : public GUIMessage
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual ~PrintToLogMessage()
-    {
-    }
     virtual void Read(void *ar);
     static void *Create();
     static Messages::ClassInfo s_classInfo;

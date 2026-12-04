@@ -33,12 +33,6 @@
 #include "Math/Vector3f.h"
 #include <limits>
 
-template <> inline ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) void std::vector<GraphicsStructures::StreamDataXMLBuilder *>::_Tidy() throw();
-
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
 extern GraphicsStructures::StreamDataXMLBuilder *DAT_00c32358;

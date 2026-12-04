@@ -128,16 +128,7 @@ struct GAllocList
     static bool VerifyCanarys(UByte *poffset, AllocInfo *pinfo);
 
     static void *AddBlockLocked(void *newArg, UPInt sizeArg, int blocktypeArg, const char *filenameArg, int lineArg,
-                                const char *classnameArg)
-    {
-        GLock::Locker lockVar(AllocListLock.GetLock());
-
-        if (!GFC_pAllocList)
-            AllocList();
-        GFC_pAllocList->AddBlock((UByte *)newArg, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
-
-        return ((UByte *)newArg) + Alloc_HeadSize;
-    }
+                                const char *classnameArg);
 
     static void *Remove(void *memArg, int blocktypeArg, const char *filenameArg, int lineArg, const char *classnameArg)
     {

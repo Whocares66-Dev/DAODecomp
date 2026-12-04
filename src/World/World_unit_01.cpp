@@ -22,6 +22,14 @@
 #include "Physics/IPhysicsScene.h"
 #include "Math/Sphere.h"
 
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
 template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
 {
     std::sort(this->begin(), this->end(), pred);

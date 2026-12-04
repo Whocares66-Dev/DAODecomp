@@ -5,8 +5,6 @@ template __declspec(noinline) void std::vector<D3DDriver::D3DUmbraRenderer::Debu
     const D3DDriver::D3DUmbraRenderer::DebugLine &);
 template __declspec(noinline) bool std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::empty() const;
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::_Tidy();
-
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 void __cdecl _invalid_parameter_noinfo();

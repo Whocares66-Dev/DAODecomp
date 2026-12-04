@@ -6,15 +6,6 @@
 #include "XMLParser2/IXMLParser.h"
 #include "XMLParser2/XMLBuilderBase.h"
 
-template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
-{
-}
-
-template <> __declspec(nothrow) void std::vector<Math::Float4>::_Tidy();
-template <> inline ECBase::ECDynArray<Math::Float4>::~ECDynArray()
-{
-}
-
 namespace Graphics
 {
 class MaterialObject;

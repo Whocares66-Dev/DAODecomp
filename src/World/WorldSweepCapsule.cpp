@@ -8,6 +8,14 @@
 #include <math.h>
 #include <xmmintrin.h>
 
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
 inline Math::CollisionOutputParameter::CollisionOutputParameter(void *)
 {
     pointX = 0.0f;

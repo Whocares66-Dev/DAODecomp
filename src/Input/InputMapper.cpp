@@ -36,7 +36,6 @@ template __declspec(noinline) void std::list<unsigned int>::push_back(const unsi
 template __declspec(noinline) void std::vector<InputMapper::Entry>::push_back(const InputMapper::Entry &);
 template <> ECBase::ECDynArray<InputMapper::Entry>::ECDynArray(unsigned int);
 template __declspec(noinline) Map<InputMapper::KeyWord, InputMapper::MappingList>::Map(InputMapper::MappingList);
-template __declspec(noinline) void std::vector<Messages::Message *>::_Tidy() throw();
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
 template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetFirst(Cursor *cursor);
 template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetNext_0xC(Cursor *cursor);
@@ -44,13 +43,6 @@ template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetN
 namespace Messages
 {
 Message *__cdecl FromBindingText(const ECBase::ECString &text);
-}
-template __declspec(noinline) void std::vector<ECInput::Event>::_Tidy() throw();
-template <> inline ECBase::ECDynArray<Messages::Message *>::~ECDynArray()
-{
-}
-template <> inline ECBase::ECDynArray<ECInput::Event>::~ECDynArray()
-{
 }
 
 // FUNCTION: 0x0087B970

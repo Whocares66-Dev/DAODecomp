@@ -66,6 +66,16 @@
 #include <utility>
 #include "ECBase/ECDynArrayOps.h"
 
+namespace ECBase
+{
+template <>
+__forceinline void ECDynArrayResizeDefault(
+    std::vector<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
 class AbilityInstance;
 class Alert;
 class ArmyInfo;

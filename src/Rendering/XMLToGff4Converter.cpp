@@ -1330,7 +1330,7 @@ template <class T> T *__fastcall VectorFrontOrNull(ECBase::ECDynArray<T> *v);
 } // namespace GraphicsStructures
 
 template __declspec(noinline) std::vector<long>::vector(unsigned int);
-template __declspec(noinline) void std::vector<long>::_Tidy() throw();
+template __declspec(noinline) std::vector<long>::~vector();
 
 // The original unit sees this body (noinline, still called out of line); it
 // changes how the callers' stack slots are shared.

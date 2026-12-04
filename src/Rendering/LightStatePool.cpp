@@ -4,7 +4,6 @@
 
 #include <stddef.h>
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::LightState *>::_Tidy();
 template __declspec(noinline) void std::vector<Renderer::LightState *>::resize(size_type);
 template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
 

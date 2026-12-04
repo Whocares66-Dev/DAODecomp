@@ -11,17 +11,6 @@
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
-template __declspec(noinline) void std::vector<unsigned int>::_Tidy() throw();
-
-template <> __forceinline std::vector<unsigned int>::~vector()
-{
-    this->_Tidy();
-}
-
-template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
-{
-}
-
 #include "Conversation.h"
 #include "ConversationFile.h"
 #include "Gff4/TemplateView.h"

@@ -136,7 +136,6 @@ template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::TattooEntry>::
     const GUI::GUIPaperdoll::TattooEntry &value);
 template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::TattooEntry>::resize(unsigned int n);
 template __declspec(noinline) void std::vector<ECBase::ECString>::resize(unsigned int n);
-template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::Command *>::_Tidy();
 template <>
 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &);
 

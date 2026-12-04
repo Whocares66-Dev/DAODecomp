@@ -21,7 +21,6 @@
 #include "ECBase/ECDynArrayOps.h"
 
 template <> bool ECBase::ECDynArray<SmartData::Attribute<int> >::Contains(const SmartData::Attribute<int> &);
-template __declspec(noinline) void std::vector<CCItem *>::_Tidy();
 extern CClientOptions *g_ClientOptions;
 
 template <class T, template <class> class L, template <class> class S, class N>

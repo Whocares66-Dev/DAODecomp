@@ -8,21 +8,8 @@ template <> inline ECBase::ECDynArray<int>::~ECDynArray()
 // ListItems 0x007AF6C0's item array destructs through the vector's out-of-line
 // _Tidy (folded with the pointer vectors').
 class CCItem;
-template __declspec(noinline) void std::vector<CCItem *>::_Tidy() throw();
-template <> inline ECBase::ECDynArray<CCItem *>::~ECDynArray()
-{
-}
 
 #include "ChunkPool.h"
-
-template __declspec(noinline) void std::vector<unsigned int>::_Tidy() throw();
-template <> inline std::vector<unsigned int>::~vector() throw()
-{
-    _Tidy();
-}
-template <> inline ECBase::ECDynArray<unsigned int>::~ECDynArray()
-{
-}
 
 #include "PartyTactics.h"
 #include "CCParty.h"

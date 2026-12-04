@@ -18,6 +18,14 @@
 #include <new>
 #include <xmmintrin.h>
 
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 // Use the template-view storage for the unaligned orientation between field

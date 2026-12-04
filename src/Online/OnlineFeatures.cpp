@@ -3,15 +3,6 @@ namespace ECResMan
 {
 class ErfSource;
 }
-template <> inline ECBase::ECDynArray<unsigned int>::~ECDynArray()
-{
-}
-template <> inline ECBase::ECDynArray<int>::~ECDynArray()
-{
-}
-template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
-{
-}
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include "OnlineFeatures.h"
 #include "OfferManager.h"
@@ -76,8 +67,6 @@ void OnlineDebugOutput(int, const char *);
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
-
 extern CClientExoApp *g_clientExoApp;
 extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
@@ -121,30 +110,10 @@ namespace DateTimeLocalization
 void __cdecl FormatDate(unsigned __int64 time, void *outString);
 }
 
-namespace std
-{
-template __declspec(noinline) void vector<int>::_Tidy() throw();
-template __declspec(noinline) void vector<ECResMan::ErfSource *>::_Tidy() throw();
-template __declspec(noinline) void vector<DADM::ContentEntry *>::_Tidy();
-template __declspec(noinline) void vector<DADM::MessageEntry *>::_Tidy();
-template __declspec(noinline) void vector<DADM::OfferEntry *>::_Tidy();
-} // namespace std
-template <> inline ECBase::ECDynArray<OnlineRec84>::~ECDynArray()
-{
-}
 template <> inline ECBase::ECDynArray<Online::DatedRecord>::~ECDynArray()
 {
 }
 template <> inline ECBase::ECDynArray<OnlineFeatures::Achievement>::~ECDynArray()
-{
-}
-template <> inline ECBase::ECDynArray<DADM::ContentEntry *>::~ECDynArray()
-{
-}
-template <> inline ECBase::ECDynArray<DADM::MessageEntry *>::~ECDynArray()
-{
-}
-template <> inline ECBase::ECDynArray<DADM::OfferEntry *>::~ECDynArray()
 {
 }
 // FUNCTION: 0x0048DE90 ECBase::ECDynArray<OnlineRec84>::ECDynArray
@@ -163,7 +132,6 @@ template __declspec(noinline) void std::vector<OnlineFeatures::Achievement>::res
 template __declspec(noinline) void std::vector<OnlineRec84>::resize(unsigned int);
 // FUNCTION: 0x004849C0 std::vector<OnlineRec84>::push_back
 template __declspec(noinline) void std::vector<OnlineRec84>::push_back(const OnlineRec84 &);
-template __declspec(noinline) void std::vector<OnlineRec84>::_Tidy();
 template __declspec(noinline) std::vector<Online::DatedRecord>::~vector();
 template __declspec(noinline) std::vector<OnlineFeatures::Achievement>::~vector();
 

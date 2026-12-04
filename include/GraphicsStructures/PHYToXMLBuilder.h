@@ -9,10 +9,6 @@
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/PHYBuilder.h"
 
-template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
-template <> inline ECBase::ECDynArray<void *>::~ECDynArray()
-{
-}
 template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 namespace GraphicsStructures

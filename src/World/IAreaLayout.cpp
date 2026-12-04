@@ -8,6 +8,14 @@
 #include "Physics/IPhysicsScene.h"
 #include "Math/CollisionOutputParameter.h"
 
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
 // The rooms' element, or the static default past the end, as the layout's
 // members read it inline (the address library's
 // FixedArray<IRoomLayout*>::s_default 0x00C326EC)

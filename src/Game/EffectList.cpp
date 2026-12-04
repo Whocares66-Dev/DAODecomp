@@ -5,11 +5,6 @@
 #include "Gff4/BlockRef.h"
 #include "Stub.h"
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<CGameEffect *>::_Tidy();
-template <> __forceinline ECBase::ECDynArray<CGameEffect *>::~ECDynArray()
-{
-}
-
 __forceinline const ECBase::ECDynArray<CGameEffect *> &EffectList::GetEffects()
 {
     return *reinterpret_cast<const ECBase::ECDynArray<CGameEffect *> *>(effects);

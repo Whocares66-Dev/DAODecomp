@@ -19,6 +19,14 @@
 #include "GraphicsStructures/Object.h"
 #include "ECBase/ECDynArray.h"
 
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
 typedef std::map<int, Pathfinding::AreaGridEntry *>::_Mybase ClipTree;
 
 template <> __declspec(noinline) ClipTree::_Nodeptr ClipTree::_Buynode()

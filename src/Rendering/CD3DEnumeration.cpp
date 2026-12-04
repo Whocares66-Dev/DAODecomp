@@ -12,10 +12,6 @@ template __declspec(noinline) bool std::vector<D3DDeviceCombo *>::empty() const;
 template __declspec(noinline) bool std::vector<D3DDeviceInfo *>::empty() const;
 // the local format list's destructor is inline here, its vector's _Tidy out of
 // line (0x0046C760, one folded body)
-template __declspec(noinline) void std::vector<D3DFORMAT>::_Tidy() throw();
-template <> inline ECBase::ECDynArray<D3DFORMAT>::~ECDynArray()
-{
-}
 
 // the display-mode order EnumerateAdapters sorts by (std::_Med3 0x0086BF10):
 // wider, then taller, then the higher format, then the higher refresh rate

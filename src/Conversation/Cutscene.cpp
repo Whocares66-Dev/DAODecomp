@@ -156,21 +156,9 @@ template __declspec(noinline) std::vector<unsigned int>::vector(std::vector<unsi
 
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
-template __declspec(noinline) void std::vector<EC::Cutscene::Actor::Action *>::_Tidy() throw();
-
 template __declspec(noinline) std::vector<EC::Cutscene::Actor::ClipRecord>::~vector();
 
 template <> __forceinline ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) void std::vector<EC::Cutscene::Actor::BlendGadRecord>::_Tidy() throw();
-
-template <> __forceinline ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::~ECDynArray()
-{
-}
-
-template <> __forceinline ECBase::ECDynArray<EC::Cutscene::Actor::Action *>::~ECDynArray()
 {
 }
 
@@ -558,8 +546,6 @@ void __cdecl Free(void *p);
 
 typedef std::vector<float *> NoiseVector;
 
-template __declspec(noinline) void NoiseVector::_Tidy();
-
 void __cdecl CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float frequency, int noiseType,
                                      bool correlated, float roughness, float rampIn, float rampOut, float **table,
                                      unsigned int *count);
@@ -919,10 +905,6 @@ typedef FrameAction::Key Key;
 
 typedef FrameAction::ParameterValue ParameterValue;
 
-template __declspec(noinline) void std::vector<Key>::_Tidy();
-
-template __declspec(noinline) void std::vector<ParameterValue>::_Tidy();
-
 static __forceinline Key *KeyAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
 {
     _ReadWriteBarrier();
@@ -1073,6 +1055,14 @@ static __forceinline void Place(EC::Cutscene::Actor *a, const Math::Vector4f &v,
 #include "ConversationData.h"
 #include "CAmbientDialogManager.h"
 #include "ResourceHandle.h"
+
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
 
 // From src/Conversation/0x007CCD70_EC_Cutscene_Actor_ClipRecord_ClipRecord.cpp
 // FUNCTION: 0x007CCD70

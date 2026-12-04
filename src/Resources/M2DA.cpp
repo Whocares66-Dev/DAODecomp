@@ -3,11 +3,21 @@
 template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 #include "Gff4/StructReader.h"
 
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Gff4::StructReader> &v, unsigned int n)
+{
+    v.resize(n, Gff4::StructReader(0, 0, 0));
+}
+template <class T> __forceinline void ECDynArrayResize(std::vector<T> &v, unsigned int n, const Gff4::StructReader *)
+{
+    v.resize(n, Gff4::StructReader(0, 0, 0));
+}
+} // namespace ECBase
+
 // VC8 passes the result string in the first, hidden stack argument.
 typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString &);
 
-// 0x004EC6B0: the header body emitted here differs only in the else branch
-// (resize(0), 244 vs 237 bytes), so it is not claimed.
 template void ECBase::ECDynArray<Gff4::StructReader>::Clear(bool);
 
 // From src/Resources/0x004EBB60_M2DA_ClearCounts.cpp

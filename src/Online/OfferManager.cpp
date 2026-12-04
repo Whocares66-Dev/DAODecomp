@@ -30,10 +30,6 @@ bool IsLogSuppressed();
 #include <stdlib.h>
 #include <string.h>
 
-template __declspec(noinline) void std::vector<OfferTag>::_Tidy();
-template <> __forceinline ECBase::ECDynArray<OfferTag>::~ECDynArray()
-{
-}
 template <> __forceinline ECBase::ECDynArray<OfferTag>::ECDynArray(unsigned int count) : std::vector<OfferTag>(count)
 {
 }

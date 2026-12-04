@@ -276,12 +276,6 @@ extern bool g_primitiveMaterialText;
 
 extern float g_primitiveAlpha;
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::VertexStreamBinding>::_Tidy();
-
-template <> __forceinline ECBase::ECDynArray<D3DDriver::VertexStreamBinding>::~ECDynArray()
-{
-}
-
 namespace GraphicsStructures
 {
 void __cdecl SetNodeTreeMaterialName(ObjectNodeBlueprint *, const ECBase::ECString &);
@@ -400,8 +394,6 @@ unsigned int GetCurrentPoolId();
 #include "Renderer/ShadowMaps.h"
 #include "Renderer/ShadowMaps/Partition.h"
 #include "Geometry.h"
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::LightState *>::_Tidy();
 
 template __declspec(noinline) void std::vector<Renderer::LightState *>::resize(size_type);
 

@@ -50,7 +50,7 @@ class PoolIdScope
 #include "IntLimits.h"
 #include "ECBase/ECDynArray.h"
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template __declspec(noinline) std::vector<unsigned int>::~vector();
 
 template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
 {
@@ -180,8 +180,6 @@ template <class T> __declspec(noinline) void ECBase::ECDynArray<T>::InsertAt(con
 }
 
 #include <stddef.h>
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::LightState *>::_Tidy();
 
 template __declspec(noinline) void std::vector<Renderer::LightState *>::resize(size_type);
 

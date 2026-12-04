@@ -209,11 +209,6 @@ inline __declspec(noinline) GraphicsStructures::ObjectNode **ECBase::ECDynArray<
     return 0;
 }
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::VertexStreamEntry>::_Tidy();
-template <> inline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()
-{
-}
-
 namespace GraphicsStructures
 {
 static __forceinline void SetMeshStream(Renderer::VertexStreamEntry &entry, unsigned offset, unsigned stride,

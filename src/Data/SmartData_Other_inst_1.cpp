@@ -6,6 +6,16 @@
 #include "GUI/GUICommunityFeatures.h"
 #include <windows.h>
 
+namespace ECBase
+{
+template <>
+__forceinline void ECDynArrayResizeDefault(
+    std::vector<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
 // From src/Data/0x004A06C0_SmartData_StringToValue.cpp
 namespace SmartData
 {

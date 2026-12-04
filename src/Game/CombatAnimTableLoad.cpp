@@ -11,11 +11,6 @@ template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 
 extern CRules *g_rules;
 
-template <> __forceinline ECBase::ECDynArray<int>::~ECDynArray()
-{
-}
-template __declspec(noinline) __declspec(nothrow) void std::vector<int>::_Tidy();
-
 template <class M> __forceinline ECBase::ECDynArray<int> *const &LookupRef(M &m, const unsigned int &k)
 {
     typename M::Tree::const_iterator it = m.entries.find(k);

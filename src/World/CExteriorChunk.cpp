@@ -22,10 +22,6 @@
 #include "Gff4/TemplateView.h"
 #include <string.h>
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<EC::ChunkTile *>::_Tidy();
-template <> __forceinline ECBase::ECDynArray<EC::ChunkTile *>::~ECDynArray()
-{
-}
 template __declspec(noinline) bool std::vector<EC::ChunkTile *>::empty() const;
 
 template __declspec(noinline) void std::vector<int>::resize(unsigned int);

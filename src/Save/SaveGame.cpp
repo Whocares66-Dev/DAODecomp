@@ -1,16 +1,4 @@
 #include "ECBase/ECDynArray.h"
-template __declspec(noinline) void std::vector<unsigned>::_Tidy() throw();
-template __declspec(noinline) void std::vector<int>::_Tidy() throw();
-template <> __forceinline std::vector<unsigned>::~vector() throw()
-{
-    _Tidy();
-}
-template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
-{
-}
-template <> __forceinline ECBase::ECDynArray<int>::~ECDynArray()
-{
-}
 template <> inline __declspec(noinline) std::vector<unsigned>::size_type std::vector<unsigned>::size() const
 {
     return this->_Myfirst == 0 ? 0 : (size_type)(this->_Mylast - this->_Myfirst);
@@ -1709,11 +1697,6 @@ bool SaveGame::Read(ECBase::ECString *path)
 
 extern const unsigned int DAT_00AF0440;
 extern const int DAT_00AF0454;
-
-template <> __forceinline ECBase::ECDynArray<unsigned char>::~ECDynArray()
-{
-}
-template __declspec(noinline) void std::vector<unsigned char>::_Tidy() throw();
 
 // FUNCTION: 0x00646280
 void SaveGame::Write(int slot, int kind, ECBase::ECString *saveName, ECBase::ECString *copyToPath)

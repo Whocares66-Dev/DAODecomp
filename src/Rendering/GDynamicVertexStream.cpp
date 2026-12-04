@@ -15,10 +15,6 @@ __forceinline int Limit(int count, int limit)
 }
 
 template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::resize(size_type);
-template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::_Tidy() throw();
-template <> inline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()
-{
-}
 
 extern bool g_scaleformVertexCacheEnabled;
 

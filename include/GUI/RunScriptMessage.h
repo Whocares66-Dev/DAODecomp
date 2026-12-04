@@ -11,9 +11,6 @@ class RunScriptMessage : public GUIMessage
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual ~RunScriptMessage()
-    {
-    }
     virtual void Read(void *stream);
     static void *Create();
     static Messages::ClassInfo s_classInfo;

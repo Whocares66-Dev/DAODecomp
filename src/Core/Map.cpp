@@ -142,7 +142,7 @@ template
 template void std::_Destroy<HandleMap>(HandleMap *);
 
 typedef ECBase::ECDynArray<unsigned int> RoomDoorIds;
-template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+template __declspec(noinline) std::vector<unsigned int>::~vector();
 template <> inline RoomDoorIds::~ECDynArray()
 {
 }

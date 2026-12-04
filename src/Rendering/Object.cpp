@@ -71,7 +71,6 @@
 // FUNCTION: 0x00542C90 FacialAnimation::IFaceAnimatable::~IFaceAnimatable
 // FUNCTION: 0x00543400 GraphicsStructures::IObjectNodeFunctor::~IObjectNodeFunctor
 // FUNCTION: 0x0046C760 std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy
-template __declspec(noinline) __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy();
 
 // The callees take the name by address; the exe passes a temporary bound to a
 // reference, whose address is taken again at the call (lea), not the
@@ -251,6 +250,22 @@ class ILight;
 
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
 template __declspec(noinline) unsigned std::vector<Animation::ModelAnimationTree *>::size() const;
+
+template <>
+inline __declspec(noinline) void ECBase::ECDynArray<Animation::ModelAnimationTree *>::GetRange(
+    Animation::ModelAnimationTree ***first, Animation::ModelAnimationTree ***last)
+{
+    if (this->InlineSize() != 0)
+    {
+        *first = &*this->begin();
+        *last = &*(this->end() - 1) + 1;
+    }
+    else
+    {
+        *first = 0;
+        *last = 0;
+    }
+}
 
 // This instantiation also has callers that use the out-of-line vector::size().
 static __forceinline Animation::ModelAnimationTree **AnimationTreeAt(

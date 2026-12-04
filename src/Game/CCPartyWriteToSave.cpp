@@ -15,20 +15,7 @@
 #include <Gff4/File.h>
 #include <Gff4/TemplateView.h>
 #include <string.h>
-template __declspec(noinline) void std::vector<unsigned int>::_Tidy() throw();
-template <> inline std::vector<unsigned int>::~vector() throw()
-{
-    _Tidy();
-}
-template <> inline ECBase::ECDynArray<unsigned int>::~ECDynArray()
-{
-}
 template __forceinline void std::vector<unsigned int>::push_back(const unsigned int &);
-
-template __declspec(noinline) void std::vector<PartyMemberApproval *>::_Tidy();
-template <> inline ECBase::ECDynArray<PartyMemberApproval *>::~ECDynArray()
-{
-}
 
 // Keep the integer writers visible to VC8 so it can reuse both approval field temporaries.
 inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)

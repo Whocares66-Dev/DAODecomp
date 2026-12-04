@@ -17,7 +17,6 @@ template <>
 std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &std::basic_string<
     wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::assign(const wchar_t *,
                                                                                      ECBase::PoolString::size_type);
-template <> void std::vector<ECBase::PoolString>::_Tidy() throw();
 template <> void std::vector<ECBase::PoolString>::pop_back();
 template <> bool std::vector<ECBase::PoolString>::empty() const;
 
