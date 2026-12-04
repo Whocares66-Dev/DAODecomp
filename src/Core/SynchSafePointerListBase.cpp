@@ -1,5 +1,5 @@
-#include "Multithreading/ScopedLock.h"           // verified class header (tools/adopt.py)
-#include "Multithreading/SynchSafeDeleteQueue.h" // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/SynchSafePointerListBase.h"
 

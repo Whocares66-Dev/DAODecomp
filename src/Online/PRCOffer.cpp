@@ -1,7 +1,7 @@
 #include "PRCOffer.h"
-#include "SmartData/IAttribute.h"     // verified class header (tools/adopt.py)
-#include "Messages/MessageObserver.h" // verified class header (tools/adopt.py)
-#include "Messages/MessageReceiver.h" // verified class header (tools/adopt.py)
+#include "SmartData/IAttribute.h"
+#include "Messages/MessageObserver.h"
+#include "Messages/MessageReceiver.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"

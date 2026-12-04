@@ -30,12 +30,6 @@ class InputStringDataStream : public Messages::DataStream
     virtual void ReadLine(void *out);           // override slot 14, matched, 0x004EACC0
     void SetText(const ECBase::ECString &text); // 0x004EA4D0
     InputStringDataStream();
-    std::wstringstream InputStringDataStream_data; // +0x4 own, 8 files [width from tsv]; also:
-                                                   // std::basic_stringstream<wchar_t,
-                                                   // std::char_traits<wchar_t>,
-                                                   // std::allocator<wchar_t> >
-                                                   // InputStringDataStream_data (own, 2 files),
-                                                   // char[16] InputStringDataStream_data (own, 1
-                                                   // files), int unk4 (own, 1 files)
+    std::wstringstream InputStringDataStream_data; // +0x4
 };
 } // namespace Messages

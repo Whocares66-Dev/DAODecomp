@@ -7,7 +7,7 @@
 #include "CClientExoApp.h"
 #include "CCModule.h"
 #include "SmartData/Attribute.h"
-#include "CommandPool.h" // verified class header (tools/adopt.py)
+#include "CommandPool.h"
 #include "CCParty.h"
 #include "ArmyControl.h"
 #include "CCItem.h"

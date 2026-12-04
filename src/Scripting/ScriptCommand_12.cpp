@@ -20,17 +20,17 @@
 #include "CVirtualMachine.h"
 #include "GameModeExplore.h"
 #include <windows.h>
-#include "ScriptVariableKey.h" // verified class header (tools/adopt.py)
+#include "ScriptVariableKey.h"
 #include "CClientExoApp.h"
 #include <xmmintrin.h>
-#include "CScriptLocation.h" // verified class header (tools/adopt.py)
+#include "CScriptLocation.h"
 #include <new>
 #include "Math/Vector3.h"
 #include "CCModule.h"
 #include "ECBase/ECString.h"
 #include <string>
 #include "SmartData/Attribute.h"
-#include "CGameObject.h" // verified class header (tools/adopt.py)
+#include "CGameObject.h"
 #include <math.h>
 #include "ScriptArray.h"
 #include "Game/ScriptConstants.h"

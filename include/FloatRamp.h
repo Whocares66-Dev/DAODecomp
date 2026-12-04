@@ -24,22 +24,20 @@ class FloatRamp
     }
     void Begin(float *from, float *to, float duration);
     void Advance(float dt);
-    float from;     // +0x0 own, 2 files [type?]; also: float from (structs.csv, 1
-                    // files)
-    float to;       // +0x4 own, 2 files
-    float duration; // +0x8 own, 2 files
-    float current;  // +0xC own, 2 files
+    float from;     // +0x0
+    float to;       // +0x4
+    float duration; // +0x8
+    float current;  // +0xC
     union {
         float unk10;
         float saved;
     }; // +0x10, zeroed by the constructor; not read by Begin or Advance
-    float elapsed; // +0x14 own, 2 files
+    float elapsed; // +0x14
     union {
         volatile float t;
         float fraction;
-    }; // +0x18 own, 1 files [width from tsv]; also: float t
-       // (structs.csv, 1 files)
-    unsigned char active; // +0x1C own, 2 files; also: uint8_t active (structs.csv, 1 files)
+    }; // +0x18
+    unsigned char active; // +0x1C
   protected:
     struct Uninitialized
     {

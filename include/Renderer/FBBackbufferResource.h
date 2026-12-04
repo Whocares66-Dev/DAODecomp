@@ -13,6 +13,6 @@ class FBBackbufferResource : public FrameBufferResource
         return true;
     }
     FBBackbufferResource(const ECBase::ECString &name, int sizeClass);
-    int sizeClass; // +0x2C own, 2 files
+    int sizeClass; // +0x2C
 };
 } // namespace Renderer

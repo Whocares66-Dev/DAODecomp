@@ -94,14 +94,8 @@ class CContentRenderer
         ECBase::ECString *outName);  /* new slot 25, not yet matched, named after
                                         EclipsePrivate::CContentRenderer_FMOD::GetSpeakerModeName
                                       */
-    Math::Vector4f listenerPosition; // +0x10 own, 1 files; also: float f10 (base-of-matched,
-                                     // 2 files), Vec3 pos (used, 2 files); overlapped by
-                                     // weaker: float f14 +0x14, float f18 +0x18
-    Math::Vector4f listenerForward;  // +0x20 own, 1 files; also: float f20
-                                     // (base-of-matched, 2 files); overlapped by
-                                     // weaker: float f24 +0x24, float f28 +0x28
-    Math::Vector4f listenerUp;       // +0x30 own, 1 files; also: float f30
-                                     // (base-of-matched, 2 files); overlapped by
-                                     // weaker: float f34 +0x34, float f38 +0x38
+    Math::Vector4f listenerPosition; // +0x10
+    Math::Vector4f listenerForward;  // +0x20
+    Math::Vector4f listenerUp;       // +0x30
 };
 } // namespace EclipsePrivate

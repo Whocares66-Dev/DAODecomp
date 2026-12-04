@@ -141,32 +141,17 @@ class MeleeRing
         }
     }
     void MarkPerceivedBody(unsigned int id, const Math::Vector4f &position, float radius);
-    /*__m128 centre;  // +0x0 own, 1 files; also: Math::Vector4f centre (own, 1
-     * files), Math::Vector4f centre (own, 1 files), ? centre (own, 7 files);
-     * overlapped by weaker: ? cy +0x4, ? cz +0x8, ? unkC +0xC
-     */
-    float radius;                            // +0x10 own, 11 files; also: ? radius (used, 2 files)
-    float degreesPerPlace;                   // +0x14 own, 12 files
-    int countIndex;                          // +0x18 own, 13 files
-    float disabledStart;                     // +0x1C own, 8 files
-    float disabledEnd;                       // +0x20 own, 7 files
-    float offset;                            // +0x24 own, 6 files
-    bool updateAlways;                       // +0x28 own, 2 files; also: unsigned char updateAlways
-                                             // (used, 1 files)
+    // +0x0 centre (declared above)
+    float radius;                            // +0x10
+    float degreesPerPlace;                   // +0x14
+    int countIndex;                          // +0x18
+    float disabledStart;                     // +0x1C
+    float disabledEnd;                       // +0x20
+    float offset;                            // +0x24
+    bool updateAlways;                       // +0x28
     char pad_0029[0x3];                      // +0x29 unproven
-    int crustId;                             // +0x2C own, 2 files; also: int index (used, 1 files)
-    Core::ListQueue<unsigned int> claimants; // +0x30 own, 3 files [width from tsv]; also:
-                                             // Core::ListQueue<unsigned int> claimants (own, 2 files), Core
-                                             // claimants (own, 1 files)
-    FixedArray<Math::Vector4f *> corners;    /* Math::Vector4f** cornerData;  //
-        +0x40 own, 2 files; also: FixedArray<Math::Vector4f*> corners (own, 1 files),
-        FixedArray<unsigned int> corners (own, 1 files), Core::PointerArray corners
-        (own, 1 files) int cornerCount;  // +0x44 own, 1 files; also: unsigned int
-        cornerCount (own, 1 files)
-        */
-    FixedArray<Place *> places;              // +0x48 own, 7 files [width from tsv]; also: Place** placesData
-                                             // (own, 4 files), PlaceArray places (own, 3 files),
-                                             // FixedArray<unsigned int> places (own, 1 files); overlapped by
-                                             // weaker: unsigned int placesCount +0x4C, Core::PointerArray
-                                             // corners +0x38
+    int crustId;                             // +0x2C
+    Core::ListQueue<unsigned int> claimants; // +0x30
+    FixedArray<Math::Vector4f *> corners;    // +0x40
+    FixedArray<Place *> places;              // +0x48
 };

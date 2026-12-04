@@ -3,7 +3,7 @@
 #include "gfx/GMemory.h"
 #include "gfx/GRefCount.h"
 #include "gfx/Text/GFxStyleSheet.h"
-#include "CSSHandler.h" // verified class header (tools/adopt.py)
+#include "CSSHandler.h"
 
 template <> void GTL::garray<GFxCSSValue<char> >::resize_impl(UPInt new_size);
 

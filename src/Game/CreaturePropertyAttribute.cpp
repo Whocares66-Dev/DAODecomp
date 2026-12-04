@@ -6,7 +6,7 @@
 #include "CreatureProperties.h"
 #include "DerivedFunctionality.h"
 #include "Gff4/BlockRef.h"
-#include "Gff4/Template.h" // verified class header (tools/adopt.py)
+#include "Gff4/Template.h"
 
 // Storage stays with the caller if construction throws. VC8 otherwise emits
 // an unwind handler for the standard placement delete.

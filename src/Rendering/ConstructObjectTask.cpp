@@ -5,8 +5,8 @@
 #include "Multithreading/Event.h"
 #include "ECMemory/Pools.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "Multithreading/Mutex.h"                // verified class header (tools/adopt.py)
-#include "Multithreading/SynchSafeDeleteQueue.h" // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
 
 namespace GraphicsStructures
 {

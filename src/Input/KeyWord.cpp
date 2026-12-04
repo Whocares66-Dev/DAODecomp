@@ -1,5 +1,5 @@
 #include "InputMapper/KeyWord.h"
-#include "InputWord.h" // verified class header (tools/adopt.py)
+#include "InputWord.h"
 
 // From src/Input/0x00880790_InputMapper_KeyWord_KeyWord.cpp
 // FUNCTION: 0x00880790

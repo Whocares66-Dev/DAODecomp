@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxAction.h"
-#include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
+#include "Math/VectorUA4f.h"
 
 // GASEnvironment::RecursionGuardHash's container::remove_alt<const void *>. Written on the real template
 // (`template void GASEnvironment::RecursionGuardHash::container::remove_alt<const void *>(const void *const &);`)

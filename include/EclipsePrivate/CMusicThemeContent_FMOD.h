@@ -44,34 +44,32 @@ class CMusicThemeContent_FMOD : public EclipsePrivate::CMusicThemeContent
     bool CollectSyncPoints(FMOD::ChannelGroup *group);
     bool LoadTheme();                         // 0x005C27A0
     bool SwitchTrack(ECBase::ECString *name); // 0x005C2D00
-    ECBase::ECString projectPath;             // +0x4 own, 4 files
-    FMOD::EventProject *eventProject;         // +0x20 own, 4 files
-    FMOD::EventGroup *themeGroup;             // +0x24 own, 4 files
-    FMOD::EventGroup *stingerGroup;           // +0x28 own, 4 files
+    ECBase::ECString projectPath;             // +0x4
+    FMOD::EventProject *eventProject;         // +0x20
+    FMOD::EventGroup *themeGroup;             // +0x24
+    FMOD::EventGroup *stingerGroup;           // +0x28
     FMOD::Event *mainEvent;
     FMOD::Event *combatEvent;
     FMOD::Event *deathEvent;
     FMOD::Event *stingerEvent;
     FMOD::Event *fromMainStinger;
     FMOD::Event *toMainStinger;
-    FMOD::Event *currentEvent;       // +0x44 own, 3 files; also: int currentEvent (own, 3 files),
-                                     // void* currentEvent (own, 2 files)
-    FMOD::Event *previousEvent;      // +0x48 own, 3 files; also: int previousEvent (own, 3 files),
-                                     // void* previousEvent (own, 1 files)
-    ECBase::ECString fevProjectName; // +0x4C own, 6 files; overlapped by weaker: int unk60 +0x60
-    ECBase::ECString themeGroupName; // +0x68 own, 6 files
-    ECBase::ECString previousTrack;  // +0x84 own, 4 files
-    ECBase::ECString currentTrack;   // +0xA0 own, 6 files; also: ECBase::ECString currentTrack (own, 1 files)
-    ECBase::ECString currentTheme;   // +0xBC own, 5 files
-    ECBase::ECString pendingTrack;   // +0xD8 own, 6 files; also: ECBase::ECString pendingTrack (own, 2 files)
-    ECBase::ECString pendingTheme;   // +0xF4 own, 6 files
-    float duckVolume;                // +0x110 own, 4 files
-    float musicVolume;               // +0x114 own, 4 files
-    float duckPitch;                 // +0x118 own, 4 files
-    float musicPitch;                // +0x11C own, 4 files
-    int themeDelay;                  // +0x120 own, 8 files
-    float musicStateValue;           // +0x124 own, 4 files; also: int musicStateValue (own, 3 files)
-    int playState;                   // +0x128 own, 11 files
+    FMOD::Event *currentEvent;       // +0x44
+    FMOD::Event *previousEvent;      // +0x48
+    ECBase::ECString fevProjectName; // +0x4C
+    ECBase::ECString themeGroupName; // +0x68
+    ECBase::ECString previousTrack;  // +0x84
+    ECBase::ECString currentTrack;   // +0xA0
+    ECBase::ECString currentTheme;   // +0xBC
+    ECBase::ECString pendingTrack;   // +0xD8
+    ECBase::ECString pendingTheme;   // +0xF4
+    float duckVolume;                // +0x110
+    float musicVolume;               // +0x114
+    float duckPitch;                 // +0x118
+    float musicPitch;                // +0x11C
+    int themeDelay;                  // +0x120
+    float musicStateValue;           // +0x124
+    int playState;                   // +0x128
     union {
         char pad_012C[0xC]; // +0x12C
         struct
@@ -81,14 +79,14 @@ class CMusicThemeContent_FMOD : public EclipsePrivate::CMusicThemeContent
             unsigned int previousPositionMs;
         };
     };
-    float fadeInProgress;                      // +0x138 own, 4 files
-    int fadeInMs;                              // +0x13C own, 3 files
-    int combatFadeInMs;                        // +0x140 own, 3 files
-    int mainFadeInMs;                          // +0x144 own, 3 files
-    int switchPositionMs;                      // +0x148 own, 3 files
+    float fadeInProgress;                      // +0x138
+    int fadeInMs;                              // +0x13C
+    int combatFadeInMs;                        // +0x140
+    int mainFadeInMs;                          // +0x144
+    int switchPositionMs;                      // +0x148
     ECBase::ECDynArray<void *> syncPointTimes; // +0x14C: built by ECDynArray<?>::ECDynArray(unsigned) 0x00519A40
                                                // (constructor 0x005C4680)
-    bool returnToMainOnEnd;                    // +0x15C own, 3 files; also: bool returnToMainOnEnd (own, 1 files)
-    bool pendingReturnToMainOnEnd;             // +0x15D own, 4 files
+    bool returnToMainOnEnd;                    // +0x15C
+    bool pendingReturnToMainOnEnd;             // +0x15D
 };
 } // namespace EclipsePrivate

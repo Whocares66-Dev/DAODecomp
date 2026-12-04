@@ -4,7 +4,7 @@
 #include <map>
 
 #include "Graphics/GraphicsDriver.h"
-#include "Graphics.h" // verified class header (tools/adopt.py)
+#include "Graphics.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "WStringMap.h"
 #include "Multithreading/SynchSafePointer.h"

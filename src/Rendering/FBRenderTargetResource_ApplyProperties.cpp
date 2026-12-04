@@ -7,7 +7,7 @@
 #include "Graphics/RenderTarget.h"
 #include <windows.h>
 #include <sstream>
-#include "Graphics/Texture.h" // verified class header (tools/adopt.py)
+#include "Graphics/Texture.h"
 #include "Graphics/TextureInternal.h"
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"

@@ -21,10 +21,7 @@ class DerivedFunctionality
     static float Formula_ManaStamina(CreatureProperties *volatile properties);
     static float __cdecl Formula_ResistanceMind(void *properties);
     static float __cdecl Formula_ResistancePhysical(void *properties);
-    int engineLink;            // +0x4 own, 16 files
-    CreatureProperties *owner; // +0x8 own, 3 files; also: void* owner (base-of-matched, 11
-                               // files), CreatureProperties* owner (base-of-matched, 1 files),
-                               // void * owner (used, 1 files)
-    bool evaluating;           // +0xC own, 13 files; also: int evaluating (base-of-matched,
-                               // 3 files)
+    int engineLink;            // +0x4
+    CreatureProperties *owner; // +0x8
+    bool evaluating;           // +0xC
 };

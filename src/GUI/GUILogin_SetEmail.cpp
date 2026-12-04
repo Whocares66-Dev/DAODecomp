@@ -2,7 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "GUI/GUILogin.h"
-#include "GUI/DialogBoxClosedMessage.h" // verified class header (tools/adopt.py)
+#include "GUI/DialogBoxClosedMessage.h"
 #include "CClientExoApp.h"
 #include "GUTF8Util.h"
 #include "MessageRegistry.h"

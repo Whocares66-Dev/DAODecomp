@@ -3,7 +3,7 @@
 #include <math.h>
 #include <ostream>
 #include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
+#include "Math/VectorUA4f.h"
 #include <dao_x87.h>
 #include <xmmintrin.h>
 

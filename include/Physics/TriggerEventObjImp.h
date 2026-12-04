@@ -88,13 +88,13 @@ struct TriggerEventObjImp : public Physics::TriggerEventObj
         float x, y, z, w;
     };
     char pad_0004[0xC];          // +0x0 unproven
-    Inner *actor;                // +0x10 own, 2 files
+    Inner *actor;                // +0x10
     char pad_0014[0xC];          // +0x14 unproven
-    Vec4 linearVelocity;         // +0x20 own, 1 files [type?]
-    unsigned actorGroup;         // +0x30 own, 1 files [width from tsv]
-    int groupsMaskBits0;         // +0x34 own, 1 files
+    Vec4 linearVelocity;         // +0x20
+    unsigned actorGroup;         // +0x30
+    int groupsMaskBits0;         // +0x34
     char pad_0038[0x8];          // +0x38 unproven
-    Vec4 globalPosition;         // +0x40 own, 1 files [width from tsv]
-    PhysicsObjectStandIn *shape; // +0x50 own, 1 files
+    Vec4 globalPosition;         // +0x40
+    PhysicsObjectStandIn *shape; // +0x50
 };
 } // namespace Physics

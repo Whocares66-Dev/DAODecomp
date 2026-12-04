@@ -10,9 +10,9 @@
 #include <vector>
 #include <string>
 #include <list>
-#include "Messages/Observer.h"        // verified class header (tools/adopt.py)
-#include "Messages/MessageReceiver.h" // verified class header (tools/adopt.py)
-#include "Messages/MessageObserver.h" // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"
+#include "Messages/MessageReceiver.h"
+#include "Messages/MessageObserver.h"
 
 #include "LocString.h"
 #include "CClientOptions.h"

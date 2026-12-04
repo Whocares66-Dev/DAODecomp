@@ -16,7 +16,7 @@ class VertexPool
     // SplatObjectVertexPool::Unlock 0x00562640 both end `mov al, 1`)
     virtual bool Unlock() = 0;
     VertexPool();
-    Multithreading::Mutex mutex; // +0x4 own, 3 files [width from tsv]
+    Multithreading::Mutex mutex; // +0x4
     unsigned int vertexBuffer;   // +0x24 the vertex buffer (the device's handle)
     unsigned int indexBuffer;    // +0x28 the index buffer (the device's handle)
     unsigned int vertexStride;   // +0x2C the vertex stride

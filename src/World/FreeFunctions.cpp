@@ -1,5 +1,5 @@
 #include "SmartData/Attribute.h"
-#include "CGameObject.h" // verified class header (tools/adopt.py)
+#include "CGameObject.h"
 #include "CCObject.h"
 #include "CClientExoApp.h"
 #include "Graphics/ISceneInstance.h"

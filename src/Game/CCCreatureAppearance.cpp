@@ -1,8 +1,8 @@
 #include <xstring>
 #include "CCCreatureAppearance.h"
-#include "TwoDimArrayCache.h" // verified class header (tools/adopt.py)
+#include "TwoDimArrayCache.h"
 
-#include "AppearanceCache.h" // verified class header (tools/adopt.py)
+#include "AppearanceCache.h"
 
 extern AppearanceCache g_appearanceCache;
 

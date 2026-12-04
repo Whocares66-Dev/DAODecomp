@@ -4,7 +4,7 @@
 #include "ECBase/ECString.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/StructReader.h"
-#include "CRules.h" // verified class header (tools/adopt.py)
+#include "CRules.h"
 #include "Quaternion.h"
 #include "EC/Cutscene/Actor/Action.h"
 

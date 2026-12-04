@@ -5,9 +5,9 @@
 #include "ECFileAccess/Aliases.h"
 #include "ECLog.h"
 #include "NameSlot.h"
-#include "Multithreading/Mutex.h" // verified class header (tools/adopt.py)
-#include "BuildVersion.h"         // verified class header (tools/adopt.py)
-#include "RandomGenerator.h"      // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h"
+#include "BuildVersion.h"
+#include "RandomGenerator.h"
 
 EngineServices *g_services;
 

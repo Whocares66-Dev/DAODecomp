@@ -1,5 +1,5 @@
 #include "MaterialObjectRef.h"
-#include "Graphics/Material.h" // verified class header (tools/adopt.py)
+#include "Graphics/Material.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/MaterialObjectInstance.h"
 

@@ -119,14 +119,13 @@ class CContent
     virtual int GetEvent();                                /* new slot 44, not yet matched, named after
                                                               EclipsePrivate::CContent_FMOD::GetEvent */
     CContent();
-    float directOcclusion;      // +0x10 own, 6 files
-    float reverbOcclusion;      // +0x14 own, 6 files
-    float panLevel;             // +0x18 own, 7 files
-    ECBase::ECString eventPath; // +0x1C own, 6 files; also: std::wstring unk1C (own, 1 files)
+    float directOcclusion;      // +0x10
+    float reverbOcclusion;      // +0x14
+    float panLevel;             // +0x18
+    ECBase::ECString eventPath; // +0x1C
     char pad_0038[0x8];         // +0x38 unproven
-    Math::Vector4f position;    // +0x40 own, 3 files; also: __m128 position (own, 1
-                                // files), Vector3 position (used, 1 files)
-    Math::Vector4f orientation; // +0x50 own, 3 files
-    Math::Vector4f velocity;    // +0x60 own, 3 files; also: __m128 velocity (own, 1 files)
+    Math::Vector4f position;    // +0x40
+    Math::Vector4f orientation; // +0x50
+    Math::Vector4f velocity;    // +0x60
 };
 } // namespace EclipsePrivate

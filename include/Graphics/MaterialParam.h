@@ -27,19 +27,18 @@ class MaterialParam : public Graphics::IMemoryFootprint
     void SetName(void *name);
     void *GetName();
     MaterialParam(int kind);
-    unsigned int nameId;                // +0x4 own, 4 files; also: unsigned char flag1D
-                                        // (base-of-matched, 1 files)
+    unsigned int nameId;                // +0x4
     unsigned int vertexShaderHandle;    // +0x08
     unsigned int pixelShaderHandle;     // +0x0C
-    unsigned short s10;                 // +0x10 own, 1 files
-    unsigned short vertexRegister;      // +0x12 own, 1 files
-    unsigned short vertexRegisterCount; // +0x14 own, 1 files
-    unsigned short s16;                 // +0x16 own, 1 files
-    unsigned short pixelRegister;       // +0x18 own, 1 files
-    unsigned short pixelRegisterCount;  // +0x1A own, 1 files
-    unsigned char flag1C;               // +0x1C own, 1 files
-    unsigned char flag;                 // +0x1D own, 4 files
+    unsigned short s10;                 // +0x10
+    unsigned short vertexRegister;      // +0x12
+    unsigned short vertexRegisterCount; // +0x14
+    unsigned short s16;                 // +0x16
+    unsigned short pixelRegister;       // +0x18
+    unsigned short pixelRegisterCount;  // +0x1A
+    unsigned char flag1C;               // +0x1C
+    unsigned char flag;                 // +0x1D
     char pad_001E[0x2];                 // +0x1E unproven
-    int usage;                          // +0x20 own, 5 files; also: int usage20 (base-of-matched, 1 files)
+    int usage;                          // +0x20
 };
 } // namespace Graphics

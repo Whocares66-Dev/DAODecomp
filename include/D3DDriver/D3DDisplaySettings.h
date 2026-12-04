@@ -19,10 +19,10 @@ class D3DDisplaySettings
     char pad_0018[0x18];         // +0x18 unproven
     int windowed;                // +0x30 (ToggleFullscreen flips it)
     char pad_0034[0x5];          // +0x34 unproven
-    unsigned char flag39;        // +0x39 own, 1 files
-    unsigned char flag3A;        // +0x3A own, 1 files
-    unsigned char flag3B;        // +0x3B own, 1 files
-    unsigned char flag3C;        // +0x3C own, 1 files
+    unsigned char flag39;        // +0x39
+    unsigned char flag3A;        // +0x3A
+    unsigned char flag3B;        // +0x3B
+    unsigned char flag3C;        // +0x3C
     char pad_003D[0xB];          // +0x3D to the end (0x48)
 };
 } // namespace D3DDriver

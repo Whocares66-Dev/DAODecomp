@@ -1,7 +1,7 @@
 #include "Multithreading/ThreadManager.h"
 #include "Multithreading/Task.h"
 #include "Multithreading/Thread.h"
-#include "Multithreading/ScopedLock.h" // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"
 
 // From src/Core/0x004E6180_Multithreading_Thread_ThreadProc.cpp
 // FUNCTION: 0x004E6180

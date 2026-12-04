@@ -36,10 +36,8 @@ class VectorUA4f
     static const VectorUA4f *__cdecl Zero();                // 0x004CBFE0 (static 0x00C2BEC8, not 16-aligned)
     static const VectorUA4f *__cdecl UnitW();               // 0x004CC020 (static 0x00C2BEEC, not 16-aligned)
     float x;
-    float y; // +0x4 own, 20 files; also: ? y (used, 32 files), ? key (used, 1
-             // files)
-    float z; // +0x8 own, 20 files; also: ? z (used, 32 files), ? a (used, 1 files)
-    float w; // +0xC own, 20 files; also: float x, y, z, w (used, 7 files), float
-             // x,y,z, w (used, 1 files), ? w (used, 24 files)
+    float y; // +0x4
+    float z; // +0x8
+    float w; // +0xC
 };
 } // namespace Math

@@ -11,8 +11,8 @@ class ADIncludesSemanticAffinity : public IAffinityDirective
     virtual bool vf08();              /* override slot 2, not yet matched */
     virtual int GetKind();
     ADIncludesSemanticAffinity(const wchar_t *name);
-    int affinity;      // +0x4 own, 2 files
-    int cachedSlot;    // +0x8 own, 2 files
-    bool cachedResult; // +0xC own, 2 files
+    int affinity;      // +0x4
+    int cachedSlot;    // +0x8
+    bool cachedResult; // +0xC
 };
 } // namespace Renderer

@@ -9,13 +9,13 @@
 #include "Multithreading/Mutex.h"
 #include "FixedArray.h"
 #include <windows.h>
-#include "Multithreading/ScopedLock.h" // verified class header (tools/adopt.py)
-#include "Graphics/RenderTarget.h"     // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"
+#include "Graphics/RenderTarget.h"
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Renderer/FBEffectRequest.h" // verified class header (tools/adopt.py)
+#include "Renderer/FBEffectRequest.h"
 #include <vector>
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 #include "CClientOptions.h"
 #include "Graphics/MaterialStateManager.h"
 #include "Renderer/FrameBufferFilter.h"

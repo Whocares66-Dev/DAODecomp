@@ -13,9 +13,9 @@ class ReadRequest
 {
   public:
     ReadRequest(void *resource);
-    void *resource;              // +0x0 own, 2 files; also: ? unk0 (used, 1 files)
-    int status;                  // +0x4 own, 3 files
-    Multithreading::Mutex mutex; // +0x8 own, 4 files [width from tsv]
+    void *resource;              // +0x0
+    int status;                  // +0x4
+    Multithreading::Mutex mutex; // +0x8
 };
 } // namespace ECResMan
 

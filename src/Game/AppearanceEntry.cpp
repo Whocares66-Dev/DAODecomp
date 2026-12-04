@@ -2,7 +2,7 @@
 #include "VC8StringOperations.h"
 // CRules embeds an older, shorter C2DASource declaration.
 #include "CRules.h"
-#include "C2DASource.h" // verified class header (tools/adopt.py)
+#include "C2DASource.h"
 
 extern CRules *g_rules;
 

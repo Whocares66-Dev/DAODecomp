@@ -24,5 +24,5 @@ class SetAddInSeenMessage : public Messages::Message
         addInIndex = other.addInIndex;
     }
     static void *Create();
-    int addInIndex; // +0x4 own, 3 files
+    int addInIndex; // +0x4
 };

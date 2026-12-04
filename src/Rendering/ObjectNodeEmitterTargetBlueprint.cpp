@@ -4,7 +4,7 @@
 #include "GraphicsStructures/ObjectNodeEmitterTargetBlueprint.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNodeEmitterTarget.h"
-#include "GraphicsStructures/Dependency.h" // verified class header (tools/adopt.py)
+#include "GraphicsStructures/Dependency.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

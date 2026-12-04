@@ -9,6 +9,6 @@ class PhysicsTrigger : public Physics::IPhysicsTrigger
     virtual ~PhysicsTrigger();
     PhysicsTrigger(int p);
     PhysicsTrigger *ScalarDelete(unsigned char flags);
-    int unk4; // +0x4 own, 2 files [type?]; also: int unk4 (used, 2 files)
+    int unk4; // +0x4
 };
 } // namespace Physics

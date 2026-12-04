@@ -10,13 +10,13 @@
 #include <vector>
 #include "ECBase/ECDynArray.h"
 #include "GameModeController.h"
-#include "Resources.h" // verified class header (tools/adopt.py)
+#include "Resources.h"
 #include "EclipseGame.h"
-#include "Gff4/ImageView.h"    // verified class header (tools/adopt.py)
-#include "Gff4/StructReader.h" // verified class header (tools/adopt.py)
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
 #include "ScriptArray.h"
 #include "GameModeCutsceneData.h"
-#include "CommandPool.h" // verified class header (tools/adopt.py)
+#include "CommandPool.h"
 #include "CCObject.h"
 #include "CCCreature.h"
 #include "CCCombatData.h"

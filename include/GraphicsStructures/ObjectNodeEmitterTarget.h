@@ -36,8 +36,6 @@ class ObjectNodeEmitterTarget : public GraphicsStructures::ObjectNode
     }
     static void *__cdecl Create(void *mem, void *owner, void *blueprint);
     // The destructor is the implicit one
-    Dependency *followDependency; // +0x180 own, 4 files; also: void* followDependency
-                                  // (used, 1 files), GraphicsStructures::Dependency*
-                                  // followDependency (structs.csv, 1 files)
+    Dependency *followDependency; // +0x180
 };
 } // namespace GraphicsStructures

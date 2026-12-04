@@ -20,7 +20,7 @@ class SubmissionQueue
     union {
         int unk4;
         int kind;
-    }; // +0x4 own, 2 files
+    }; // +0x4
   protected:
     // The base slot is pure; concrete queues fold this implementation together.
     __forceinline void AddAllItems(void *items)

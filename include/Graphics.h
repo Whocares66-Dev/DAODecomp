@@ -3,7 +3,7 @@
 #include <wchar.h>
 #include <stddef.h>
 #include <xmmintrin.h>
-#include "Renderer/RenderContext.h" // verified class header (tools/adopt.py)
+#include "Renderer/RenderContext.h"
 #include "Renderer/ShaderControlBooleans.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)

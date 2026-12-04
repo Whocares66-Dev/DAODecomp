@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Physics/Joint.h" // verified class header (tools/adopt.py)
+#include "Physics/Joint.h"
 
 namespace Physics
 {

@@ -3,9 +3,9 @@
 #include "GraphicsStructures/VertexElement.h"
 #include "GraphicsStructures/SpeedTreeLibrary.h"
 #include "SmartData/Attribute.h"
-#include "Graphics/MaterialSemantic.h" // verified class header (tools/adopt.py)
-#include "ECBase/ECString.h"           // verified class header (tools/adopt.py)
-#include "Math/VectorUA4f.h"           // verified class header (tools/adopt.py)
+#include "Graphics/MaterialSemantic.h"
+#include "ECBase/ECString.h"
+#include "Math/VectorUA4f.h"
 #include "GraphicsStructures/SpeedTreeInstance.h"
 #include "Math/Float4.h"
 #include "Graphics/MaterialObjectInstance.h"

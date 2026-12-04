@@ -2,7 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "ObjectTimer.h"
-#include "EC/WorldTimer.h" // verified class header (tools/adopt.py)
+#include "EC/WorldTimer.h"
 #include "CClientExoApp.h"
 #include "CResLST.h"
 

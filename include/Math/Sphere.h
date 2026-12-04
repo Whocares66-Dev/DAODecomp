@@ -28,6 +28,6 @@ __declspec(align(16)) class Sphere
         radius = 0.0f;
     }
     Vector4f center;
-    float radius; // +0x20 own, 5 files
+    float radius; // +0x20
 };
 } // namespace Math

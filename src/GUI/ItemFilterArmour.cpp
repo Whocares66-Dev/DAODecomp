@@ -1,5 +1,5 @@
 #include "ItemFilterArmour.h"
-#include "CItem.h" // verified class header (tools/adopt.py)
+#include "CItem.h"
 
 // From src/GUI/0x0080E030_ItemFilterArmour_Accept.cpp
 // FUNCTION: 0x0080E030

@@ -1,5 +1,5 @@
 #include "Console/ConsoleString.h"
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include <string>

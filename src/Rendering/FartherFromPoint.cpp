@@ -1,6 +1,6 @@
 #include <SpeedTree/FartherFromPoint.h>
 #include <xmmintrin.h>
-#include "GraphicsStructures/SpeedTreeInstance.h" // verified class header (tools/adopt.py)
+#include "GraphicsStructures/SpeedTreeInstance.h"
 
 using namespace SpeedTree;
 

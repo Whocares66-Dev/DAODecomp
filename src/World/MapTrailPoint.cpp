@@ -2,8 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "MapTrailPoint.h"
-#include "Gff4/TemplateView.h" // verified class header (tools/adopt.py)
-#include "Gff4/StructReader.h" // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"
+#include "Gff4/StructReader.h"
 
 // From src/World/0x0080D410_MapTrailPoint_MapTrailPoint.cpp
 // FUNCTION: 0x0080D410

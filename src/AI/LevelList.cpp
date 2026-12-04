@@ -1,6 +1,6 @@
 #include "CClientExoApp.h"
 #include "AIMaster/LevelList.h"
-#include "CGameObject.h" // verified class header (tools/adopt.py)
+#include "CGameObject.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

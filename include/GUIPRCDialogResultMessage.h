@@ -27,6 +27,6 @@ class GUIPRCDialogResultMessage : public Messages::Message
     virtual void Read(void *stream);
     static void *Create();
     static Messages::ClassInfo s_classInfo;
-    int dialogChoice; // +0x4 own, 2 files
-    int contentIndex; // +0x8 own, 2 files
+    int dialogChoice; // +0x4
+    int contentIndex; // +0x8
 };

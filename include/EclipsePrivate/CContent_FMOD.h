@@ -97,21 +97,17 @@ class CContent_FMOD : public EclipsePrivate::CContent
     bool HasEvent(bool anyState);
     bool GetEventFromSystem(int param_1);
     void *GetParameter(void *param);
-    ECBase::ECString reverbPresetName; // +0x70 own, 2 files; also: std::wstring
-                                       // reverbPresetName (own, 1 files), std::wstring first
-                                       // (own, 1 files); overlapped by weaker: float
-                                       // directOcclusion +0x80, float reverbOcclusion +0x84
+    ECBase::ECString reverbPresetName; // +0x70
     ECBase::ECString categoryName;     // +0x8C
     FMOD::Event *event;                // +0xA8
-    ECBase::ECString soundDefName;     // +0xAC own, 2 files; also: std::wstring wsC (own, 2
-                                       // files), std::wstring third (own, 1 files)
+    ECBase::ECString soundDefName;     // +0xAC
     int soundDefIndex;                 // +0xC8
-    unsigned char bypassReverb;        // +0xCC own, 4 files
-    unsigned char useEventCallback;    // +0xCD own, 4 files
+    unsigned char bypassReverb;        // +0xCC
+    unsigned char useEventCallback;    // +0xCD
     char pad_00CE[0x2];                // +0xCE unproven
-    float basePitch;                   // +0xD0 own, 4 files
-    float volumeScale;                 // +0xD4 own, 6 files
-    float pitchOffset;                 // +0xD8 own, 6 files
-    int unkDC;                         // +0xDC own, 4 files
+    float basePitch;                   // +0xD0
+    float volumeScale;                 // +0xD4
+    float pitchOffset;                 // +0xD8
+    int unkDC;                         // +0xDC
 };
 } // namespace EclipsePrivate

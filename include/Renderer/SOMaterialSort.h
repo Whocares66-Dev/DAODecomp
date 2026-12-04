@@ -1,7 +1,7 @@
 #pragma once
 #include "Renderer/ISubmissionOperation.h"
 
-#include "Graphics/MaterialSemantic.h" // verified class header (tools/adopt.py)
+#include "Graphics/MaterialSemantic.h"
 
 namespace Renderer
 {

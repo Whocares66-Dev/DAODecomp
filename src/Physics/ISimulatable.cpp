@@ -57,7 +57,7 @@ struct Vec3T
 };
 
 #include "Physics/CapsuleShapePrototype.h"
-#include "Quaternion.h" // verified class header (tools/adopt.py)
+#include "Quaternion.h"
 
 class Axis3
 {

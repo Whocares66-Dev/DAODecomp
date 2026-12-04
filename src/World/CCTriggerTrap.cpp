@@ -5,11 +5,11 @@
 #include "CCObject.h"
 #include "CClientExoApp.h"
 #include "AIMaster.h"
-#include "Gff4/Template.h" // verified class header (tools/adopt.py)
+#include "Gff4/Template.h"
 #include <windows.h>
-#include "Gff4/RootedFile.h" // verified class header (tools/adopt.py)
+#include "Gff4/RootedFile.h"
 #include "SmartData/Attribute.h"
-#include "CGameObject.h" // verified class header (tools/adopt.py)
+#include "CGameObject.h"
 #include "Gff4/BlockRef.h"
 
 int CCTriggerTrap::s_saveTemplate;

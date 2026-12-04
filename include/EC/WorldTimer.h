@@ -39,28 +39,20 @@ class WorldTimer : public EC::ITimer
     void SetDateTime(int year, int month, int day, int hour, int minute, int second, int ms, bool flag);
     int SubtractTimes(int day1, int ms1, int day2, int ms2, int *outDay, int *outMs);
     static int DefineSaveStruct(Gff4::RootedFile *r);
-    unsigned char fixedStep;                    // +0x20 own, 5 files; also: uint8_t fixedStep
-                                                // (structs.csv, 1 files)
+    unsigned char fixedStep;                    // +0x20
     char pad_0021[0x3];                         // +0x21 unproven
-    int fixedStepRate;                          // +0x24 own, 6 files; also: unsigned char fixedStep (own,
-                                                // 1 files)
-    unsigned __int64 worldMicroseconds;         // +0x28 own, 2 files; also: __int64 unk28 (own, 1
-                                                // files), int fixedStepRate (own, 1 files), int64_t
-                                                // worldMicroseconds (structs.csv, 1 files)
-    unsigned __int64 previousWorldMicroseconds; // +0x30 own, 2 files; also: unsigned long long
-                                                // previousWorldMicroseconds (used, 1 files),
-                                                // int64_t previousWorldMicroseconds
-                                                // (structs.csv, 1 files)
-    int frozenDay;                              // +0x38 own, 6 files
-    int frozenMilliseconds;                     // +0x3C own, 6 files
-    int dayOffset;                              // +0x40 own, 2 files
-    int millisecondOffset;                      // +0x44 own, 2 files
-    int minutesPerHour;                         // +0x48 own, 2 files
-    int millisecondsPerDay;                     // +0x4C own, 6 files
-    int secondsPerDay;                          // +0x50 own, 2 files; also: ? secondsPerDay (own, 1 files)
-    float timeScale;                            // +0x54 own, 6 files
-    unsigned char frozen;                       // +0x58 own, 5 files; also: bool frozen (own, 4 files),
-                                                // uint8_t frozen (structs.csv, 1 files)
+    int fixedStepRate;                          // +0x24
+    unsigned __int64 worldMicroseconds;         // +0x28
+    unsigned __int64 previousWorldMicroseconds; // +0x30
+    int frozenDay;                              // +0x38
+    int frozenMilliseconds;                     // +0x3C
+    int dayOffset;                              // +0x40
+    int millisecondOffset;                      // +0x44
+    int minutesPerHour;                         // +0x48
+    int millisecondsPerDay;                     // +0x4C
+    int secondsPerDay;                          // +0x50
+    float timeScale;                            // +0x54
+    unsigned char frozen;                       // +0x58
     char pad_0059[0x7];                         // +0x59 to the end, unproven
 };
 } // namespace EC

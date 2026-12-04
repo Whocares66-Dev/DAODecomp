@@ -1,8 +1,8 @@
 #include "ECBase/ECString.h"
 #include "Renderer/ADIncludesSemanticAffinity.h"
-#include "Graphics/MaterialSemantic.h" // verified class header (tools/adopt.py)
+#include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialObjectInstance.h"
-#include "MaterialObjectRef.h" // verified class header (tools/adopt.py)
+#include "MaterialObjectRef.h"
 
 class ADNodeBase
 {

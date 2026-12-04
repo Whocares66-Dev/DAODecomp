@@ -49,15 +49,11 @@ class SceneCamera : public Graphics::ICamera
     virtual int vf68();                                               /* override slot 26, not yet matched */
     virtual float GetFloat138();                                      // new slot 27, matched, 0x00537810
     SceneCamera(const ECBase::ECString *name, bool applyAspectCorrection, int orthogonal);
-    Renderer::ICameraInternal *innerCamera; // +0x4 own, 2 files; also: ? SceneCamera_data (own, 10
-                                            // files), ? innerCamera (own, 6 files), void* innerCamera
-                                            // (structs.csv, 1 files)
-    ECBase::ECString name;                  // +0x8 own, 3 files
-    Graphics::ICamera *sceneCamera;         // +0x24 own, 2 files; also: Renderer::OrthogonalCamera*
-                                            // sceneCamera (own, 1 files), ? SceneCamera_data (own, 1
-                                            // files), void* sceneCamera (structs.csv, 1 files)
-    Graphics::ISceneInstance *scene;        // +0x28 own, 2 files; also: void* scene (own, 1 files)
-    unsigned char ownsScene;                // +0x2C own, 2 files; also: bool ownsScene (own, 1 files)
+    Renderer::ICameraInternal *innerCamera; // +0x4
+    ECBase::ECString name;                  // +0x8
+    Graphics::ICamera *sceneCamera;         // +0x24
+    Graphics::ISceneInstance *scene;        // +0x28
+    unsigned char ownsScene;                // +0x2C
     char pad_002D[0x3];                     // +0x2D unproven
     Vector3f vec120; // +0x30: built from reinterpret_cast<const Vector3 &>(Vector3f::Zero()) x,y,z only (0x00537A00),
                      // stored whole by SetVec120 0x00537B80

@@ -2,7 +2,7 @@
 
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/IBaseObject.h"
-#include "Graphics/IAnimatable.h" // verified class header (tools/adopt.py)
+#include "Graphics/IAnimatable.h"
 #include <xmmintrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 

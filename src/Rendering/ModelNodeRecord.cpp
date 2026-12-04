@@ -1,5 +1,5 @@
 #include "GraphicsStructures/ModelNodeRecord.h"
-#include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
+#include "Math/VectorUA4f.h"
 #include <string>
 
 // From

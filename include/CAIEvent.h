@@ -33,12 +33,10 @@ class CAIEvent
     static void DefineSaveStruct(void *templ, void *registry);
     static void __cdecl DefineScriptEventSaveStruct(void *templ, void *registry);
     static void RegisterSaveStructs(Gff4::RootedFile *registry);
-    int dueDay;          // +0x4 own, 9 files; also: int f4 (used, 1 files)
-    int dueMilliseconds; // +0x8 own, 9 files; also: int f8 (used, 1 files)
-    ObjectId callerId;   // +0xC own, 9 files [width from tsv]; also: int fC (used,
-                         // 1 files)
-    ObjectId targetId;   // +0x10 own, 9 files [width from tsv]; also: int f10
-                         // (used, 1 files)
-    int kind;            // +0x14 own, 9 files; also: int f14 (used, 1 files)
-    void *data;          // +0x18 own, 9 files; also: int f18 (used, 1 files)
+    int dueDay;          // +0x4
+    int dueMilliseconds; // +0x8
+    ObjectId callerId;   // +0xC
+    ObjectId targetId;   // +0x10
+    int kind;            // +0x14
+    void *data;          // +0x18
 };

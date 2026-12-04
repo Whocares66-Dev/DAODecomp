@@ -9,9 +9,9 @@
 #include "EffectMatcherVector.h"
 #include "EffectList.h"
 #include "CCTriggerAreaTransition.h"
-#include "Gff4/Template.h" // verified class header (tools/adopt.py)
+#include "Gff4/Template.h"
 #include <windows.h>
-#include "Gff4/RootedFile.h" // verified class header (tools/adopt.py)
+#include "Gff4/RootedFile.h"
 #include "Gff4/BlockRef.h"
 
 namespace Gff4

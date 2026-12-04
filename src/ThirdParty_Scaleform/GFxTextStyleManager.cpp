@@ -9,7 +9,7 @@
 #include "gfx/GMemory.h"
 #include <new>
 #include <windows.h>
-#include "CSSHandler.h" // verified class header (tools/adopt.py)
+#include "CSSHandler.h"
 
 // FUNCTION: 0x009A9120 std::ghash_set::const_iterator::operator++
 template void GFxTextStyleManager::StyleHash::container::const_iterator::operator++();

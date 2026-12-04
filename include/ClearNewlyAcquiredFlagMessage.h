@@ -19,5 +19,5 @@ class ClearNewlyAcquiredFlagMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    int itemId; // +0x4 own, 3 files
+    int itemId; // +0x4
 };

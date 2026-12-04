@@ -1,7 +1,7 @@
 #include "Gff4/RootedFile.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/TemplateView.h"
-#include "Gff4/ImageView.h" // verified class header (tools/adopt.py)
+#include "Gff4/ImageView.h"
 
 using namespace Gff4;
 

@@ -12,7 +12,7 @@
 #include "AddInItem.h"
 #include "ECBase/ECString.h"
 #include "PRCDownloadingContent.h"
-#include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
+#include "Math/VectorUA4f.h"
 
 // From src/Conversation/0x007D38B0_EC_Cutscene_VectorBackOrDefault.cpp
 void __cdecl _invalid_parameter_noinfo();

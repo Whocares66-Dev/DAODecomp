@@ -13,8 +13,8 @@ class FBEffectRequest
     __forceinline ~FBEffectRequest()
     {
     }
-    FrameBufferEffect *owner; // +0x0 own, 1 files
-    ECBase::ECString file;    // +0x4 own, 1 files
-    ECBase::ECString effect;  // +0x20 own, 1 files
+    FrameBufferEffect *owner; // +0x0
+    ECBase::ECString file;    // +0x4
+    ECBase::ECString effect;  // +0x20
 };
 } // namespace Renderer

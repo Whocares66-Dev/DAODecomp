@@ -12,7 +12,7 @@ class Actor::ActionMakeActiveCamera : public Actor::Action
     virtual void Update(float dt,
                         float tLocal); // override slot 1, matched, 0x007D11E0
     ActionMakeActiveCamera(void *gffStruct, void *actor);
-    int field_0x28; // +0x28 own, 2 files
+    int field_0x28; // +0x28
 };
 } // namespace Cutscene
 } // namespace EC

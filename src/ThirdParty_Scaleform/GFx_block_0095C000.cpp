@@ -1,4 +1,4 @@
-#include "GFxResource.h" // verified class header (tools/adopt.py)
+#include "GFxResource.h"
 #include "ResourceHandle.h"
 
 // From src/ThirdParty_Scaleform/0x0095E300_FUN_0095E300.cpp

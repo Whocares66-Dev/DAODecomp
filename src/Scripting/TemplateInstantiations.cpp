@@ -1,4 +1,4 @@
-#include "CreatureProperty.h" // verified class header (tools/adopt.py)
+#include "CreatureProperty.h"
 #include "CCParty.h"
 #include "CreatureProperties.h"
 

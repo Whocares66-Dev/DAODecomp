@@ -24,9 +24,9 @@ extern bool g_scaleformVertexCacheEnabled;
 #include "Multithreading/Mutex.h"
 #include "FixedArray.h"
 #include <windows.h>
-#include "Multithreading/ScopedLock.h" // verified class header (tools/adopt.py)
-#include "Graphics/RenderTarget.h"     // verified class header (tools/adopt.py)
-#include "Renderer/FBEffectRequest.h"  // verified class header (tools/adopt.py)
+#include "Multithreading/ScopedLock.h"
+#include "Graphics/RenderTarget.h"
+#include "Renderer/FBEffectRequest.h"
 #include <vector>
 #include "CClientOptions.h"
 #include "Graphics/MaterialStateManager.h"

@@ -1,8 +1,8 @@
 #include "SmartData/Attribute.h"
 #include "Gff4/BlockRef.h"
 #include "CGameObject.h"
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
-#include "Gff4/Template.h"   // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
+#include "Gff4/Template.h"
 
 namespace Gff4
 {

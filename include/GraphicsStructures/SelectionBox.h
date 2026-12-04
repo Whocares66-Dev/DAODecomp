@@ -34,14 +34,11 @@ class SelectionBox : public IGameRenderOperation
     void SetCorners(int *topLeft, int *bottomRight);
     __declspec(noinline) bool CreateGraphics();
     SelectionBox(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
-    SelectionBoxVertex vertices[5]; // +0x8 own, 3 files [width from tsv]; also:
-                                    // GraphicsStructures::SelectionBoxVertex[5]
-                                    // vertices (structs.csv, 1 files)
-    void *materialInstance;         // +0x6C own, 4 files
-    void *drawBatch;                // +0x70 own, 4 files; also: void* materialInstance (own, 1
-                                    // files)
-    void *vertexBuffer;             // +0x74 own, 3 files; also: void* drawBatch (own, 1 files)
-    bool visible;                   // +0x78 own, 3 files
+    SelectionBoxVertex vertices[5]; // +0x8
+    void *materialInstance;         // +0x6C
+    void *drawBatch;                // +0x70
+    void *vertexBuffer;             // +0x74
+    bool visible;                   // +0x78
     char pad_0079[0x3];             // +0x79 to the end, unproven
 };
 } // namespace GraphicsStructures

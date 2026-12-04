@@ -45,13 +45,8 @@ class World
     union {
         AreaGridMap *areaGrids;
         AreaGridMap *p;
-    }; // +0x0 own, 6 files; also: ? areaGrids (own, 10 files), ? p (own, 1
-       // files), ? f0 (own, 1 files)
-    Pathfinder pathfinder; // +0x4 own, 6 files [width from tsv]; also: float f4 (own, 1
-                           // files), Pathfinding::Pathfinder pathfinder (structs.csv, 1
-                           // files); overlapped by weaker: ECBase::ECString name0 +0xB0,
-                           // float f8 +0x8, float f10 +0x10
-    EC::ITimer *timer;     // +0xE0 decided (dev/member-type-decisions.tsv); also: ?
-                           // timer (used, 17 files)
+    }; // +0x0
+    Pathfinder pathfinder; // +0x4
+    EC::ITimer *timer;     // +0xE0
 };
 } // namespace Pathfinding

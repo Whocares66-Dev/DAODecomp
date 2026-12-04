@@ -1,5 +1,5 @@
 #include "ItemFilter.h"
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 
 inline ItemFilter::ItemFilter()
 {

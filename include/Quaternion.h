@@ -75,10 +75,8 @@ class Quaternion
     void RotateTwoVectors(const Vector3 &in0, const Vector3 &in1, Vector3 &out0, Vector3 &out1);
     void Normalize();
     Quaternion Negate();
-    float x; // +0x0 own, 7 files; also: ? x (own, 75 files), ? v (used, 2 files)
-    float y; // +0x4 own, 21 files; also: ? y (own, 61 files)
-    float z; // +0x8 own, 21 files; also: float x, y, z (own, 9 files), float x,y,
-             // z (own, 1 files), ? z (own, 51 files)
-    float w; // +0xC own, 34 files [width from tsv]; also: float w (own, 22
-             // files), ? w (own, 23 files), float x,y,z, w (used, 2 files)
+    float x; // +0x0
+    float y; // +0x4
+    float z; // +0x8
+    float w; // +0xC
 };

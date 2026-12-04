@@ -16,7 +16,7 @@ class MaterialParamRef : public Graphics::MaterialParam
                           void *block); // override slot 8, matched, 0x00510000
     MaterialParamRef(const void *name);
     static void *Create(const void *name);
-    unsigned size;    // +0x24 own, 5 files [width from tsv]
-    const void *data; // +0x28 own, 5 files; also: void* data (structs.csv, 1 files)
+    unsigned size;    // +0x24
+    const void *data; // +0x28
 };
 } // namespace Graphics

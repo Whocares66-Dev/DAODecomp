@@ -1,5 +1,5 @@
 #include "TexManager/DDSResourceHelper.h"
-#include "ResourceHandle.h" // verified class header (tools/adopt.py)
+#include "ResourceHandle.h"
 
 #include "TexManager.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"

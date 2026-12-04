@@ -18,5 +18,5 @@ class Container12
   public:
     Container12();
     ~Container12();
-    Inner *data; // +0x0 own, 1 files; also: ? unk0 (used, 2 files)
+    Inner *data; // +0x0
 };

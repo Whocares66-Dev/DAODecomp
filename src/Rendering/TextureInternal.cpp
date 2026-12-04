@@ -11,7 +11,7 @@
 #include "Graphics/TextureCubeMap.h"
 #include "Graphics/TextureVolume.h"
 #include "ECBase/ECString.h"
-#include "Multithreading/Mutex.h" // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h"
 #include <new>
 
 int Graphics::TextureInternal::s_totalTextureBytes;

@@ -20,12 +20,11 @@ class RemoteMaterial
     Math::Vector4f tint;
     ECBase::ECString decalName; // +0x10 (copied by 0x004C2510, the pool string's
                                 // copy constructor)
-    float fresnelFalloff;       // +0x2C own, 2 files; also: float f2c (used, 1 files)
-    bool invertFresnel;         // +0x30 own, 2 files
+    float fresnelFalloff;       // +0x2C
+    bool invertFresnel;         // +0x30
     char pad_0031[0x3];         // +0x31 unproven
-    float alpha;                // +0x34 own, 2 files; also: float f34 (used, 1 files)
-    Object *owner;              // +0x38 own, 1 files; also: GraphicsStructures::Object* owner
-                                // (structs.csv, 1 files)
+    float alpha;                // +0x34
+    Object *owner;              // +0x38
     char pad_003C[0x4];         // +0x3C to the end, unproven
 };
 } // namespace GraphicsStructures

@@ -2,7 +2,7 @@
 #include "ScriptCommand.h"
 #include "CVirtualMachine.h"
 #include <windows.h>
-#include "ScriptVariableKey.h" // verified class header (tools/adopt.py)
+#include "ScriptVariableKey.h"
 #include "Stub.h"
 #include "CClientExoApp.h"
 #include "ECBase/ECString.h"

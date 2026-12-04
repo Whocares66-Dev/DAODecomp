@@ -32,9 +32,9 @@ class KDCreatureBranch : public IKDNode
     void Set(void *param_1, void *param_2, int param_3, float param_4);
 
     void *left;
-    void *right;        // +0x8 own, 2 files
-    float split;        // +0xC own, 3 files
-    int axis;           // +0x10 own, 3 files; also: int32_t axis (structs.csv, 1 files)
+    void *right;        // +0x8
+    float split;        // +0xC
+    int axis;           // +0x10
     char pad_0014[0x4]; // +0x14 unproven
     unsigned int roomMask[8];
 };

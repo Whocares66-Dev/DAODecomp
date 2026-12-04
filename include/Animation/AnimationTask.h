@@ -15,6 +15,6 @@ class AnimationTask : public Multithreading::Task
     virtual int Execute(float unused); // override slot 2, matched, 0x008154D0
     virtual const char *GetName();     // new slot 5, matched, 0x008154C0
     AnimationTask(void *object);
-    GraphicsStructures::Object *object; // +0x18 own, 2 files
+    GraphicsStructures::Object *object; // +0x18
 };
 } // namespace Animation

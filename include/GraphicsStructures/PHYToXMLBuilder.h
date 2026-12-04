@@ -207,12 +207,10 @@ class PHYToXMLBuilder : public GraphicsStructures::PHYBuilder
     __declspec(noinline) void PushNode(void *element);
     __declspec(noinline) int PopNode();
     PHYToXMLBuilder();
-    IXMLDOMDocument *obj4;             // +0x4 own, 6 files; also: IXMLDOMDocument* obj4 (own,
-                                       // 1 files), PHYObj* obj4 (own, 1 files)
-    ECBase::ECDynArray<void *> nodes8; // +0x8 own, 16 files [width from tsv]
+    IXMLDOMDocument *obj4;             // +0x4
+    ECBase::ECDynArray<void *> nodes8; // +0x8
     int shapeType;                     // +0x18
     int jointType;                     // +0x1C
-    ECBase::ECString str20;            // +0x20 own, 4 files [width from tsv]; also: std::wstring str20
-                                       // (own, 2 files), ? str20 (own, 2 files)
+    ECBase::ECString str20;            // +0x20
 };
 } // namespace GraphicsStructures

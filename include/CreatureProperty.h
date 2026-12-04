@@ -55,16 +55,11 @@ class CreatureProperty
     void SetLimits(float maximum, float minimum);
     void SetLimitsFromRow(void *table, unsigned int row);
     static void DefineSaveStruct(Gff4::Template *templ);
-    wchar_t name[20];       // +0x4 own, 6 files; also: Name name (base-of-matched, 1 files)
-    float minimum;          // +0x2C own, 13 files; also: ? minimum (base-of-matched, 4
-                            // files)
-    float minimumAsCleared; // +0x30 own, 11 files; also: int unk30 (own, 2 files),
-                            // ? minimumAsCleared (base-of-matched, 4 files)
-    float maximum;          // +0x34 own, 13 files; also: ? maximum (base-of-matched, 4
-                            // files)
-    float maximumAsCleared; // +0x38 own, 11 files; also: float minimum,
-                            // minimumAsCleared, maximum, maximumAsCleared
-                            // (base-of-matched, 4 files)
+    wchar_t name[20];       // +0x4
+    float minimum;          // +0x2C
+    float minimumAsCleared; // +0x30
+    float maximum;          // +0x34
+    float maximumAsCleared; // +0x38
 };
 
 typedef char CreatureProperty_name_at_0x4[offsetof(CreatureProperty, name) == 0x4 ? 1 : -1];

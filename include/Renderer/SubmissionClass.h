@@ -33,10 +33,10 @@ class SubmissionClass
     void SetCondition(SubmissionCondition *cond);
     bool GetFirstObjectMaterial(void **out);
     char pad_0000[0x10];            // +0x0 unproven
-    std::vector<void *> objects;    // +0x10 own, 1 files
+    std::vector<void *> objects;    // +0x10
     char pad_0020[0x4C];            // +0x20 unproven
-    unsigned int unk6C;             // +0x6C own, 5 files
-    int unk70;                      // +0x70 own, 1 files
-    SubmissionCondition *condition; // +0x74 own, 1 files
+    unsigned int unk6C;             // +0x6C
+    int unk70;                      // +0x70
+    SubmissionCondition *condition; // +0x74
 };
 } // namespace Renderer

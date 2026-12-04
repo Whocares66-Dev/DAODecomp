@@ -124,55 +124,36 @@ class LightManagerDefault : public Graphics::ISceneSubManager
     LightManagerDefault(void *scene);
     static int pointLights, pointLightsOther, lightsOfType2, lightsOfType3;
     void ChooseLightsOf(LightSourceObject *volatile obj);
-    LightList levelDynamic;         // +0xC own, 6 files [width from tsv]; also: ?
-                                    // levelDynamic (own, 3 files), Renderer::LightList
-                                    // levelDynamic (structs.csv, 1 files)
-    LightList levelStatic;          // +0x24 own, 6 files [width from tsv]; also: ?
-                                    // levelStatic (own, 3 files), Renderer::LightList
-                                    // levelStatic (structs.csv, 1 files)
-    LightList probes;               // +0x3C own, 5 files [width from tsv]; also: ? probes (own, 3
-                                    // files), Renderer::LightList probes (structs.csv, 1 files)
-    LightList ambient;              // +0x54 own, 5 files [width from tsv]; also: ? ambient (own, 3
-                                    // files), Renderer::LightList ambient (structs.csv, 1 files)
-    LightList figureStatic;         // +0x6C own, 5 files [width from tsv]; also: ?
-                                    // figureStatic (own, 3 files), Renderer::LightList
-                                    // figureStatic (structs.csv, 1 files)
-    LightList figureDynamic;        // +0x84 own, 5 files [width from tsv]; also: LightList
-                                    // levelDynamic, levelStatic, probes, ambient,
-                                    // figureStatic, figureDynamic (own, 2 files), ?
-                                    // figureDynamic (own, 1 files), Renderer::LightList
-                                    // figureDynamic (structs.csv, 1 files)
-    float unk9C;                    // +0x9C own, 1 files; the constructor copies +0xAC..+0xB8 here
-    float unkA0;                    // +0xA0 own, 1 files; the constructor copies +0xAC..+0xB8 here
-    float unkA4;                    // +0xA4 own, 1 files; the constructor copies +0xAC..+0xB8 here
-    float unkA8;                    // +0xA8 own, 1 files; the constructor copies +0xAC..+0xB8 here
-    float unkAC;                    // +0xAC own, 1 files; SunQuaternion::FromDirectionZUp result in the constructor
-    float unkB0;                    // +0xB0 own, 1 files; SunQuaternion::FromDirectionZUp result in the constructor
-    float unkB4;                    // +0xB4 own, 1 files; SunQuaternion::FromDirectionZUp result in the constructor
-    float unkB8;                    // +0xB8 own, 1 files; SunQuaternion::FromDirectionZUp result in the constructor
-    float unkBC;                    // +0xBC own, 1 files
-    Math::Vector4f shadowDirection; // +0xC0 own, 3 files; also: Vec4
-                                    // shadowDirection (own, 1 files)
-    int lightsStamp;                // +0xD0 own, 2 files; also: volatile int lightsStamp (own, 1
-                                    // files), ? lightsStamp (own, 1 files), unsigned int
-                                    // lightsStamp (used, 1 files)
-    int layoutStamp;                // +0xD4 own, 2 files; also: volatile int layoutStamp (own, 1
-                                    // files), ? layoutStamp (own, 1 files)
-    int frameStamp;                 // +0xD8 own, 2 files; also: volatile int frameStamp (own, 1
-                                    // files), ? frameStamp (own, 1 files)
-    float unkDC;                    // +0xDC own, 1 files
-    volatile float unkE0;           // +0xE0 own, 1 files [width from tsv]
-    float unkE4;                    // +0xE4 own, 1 files
-    float unkE8;                    // +0xE8 own, 1 files
-    int unkEC;                      // +0xEC own, 1 files
-    Math::Vector4f sunDirection;    // +0xF0 own, 3 files
-    Math::Vector4f sunColorLevel;   // +0x100 own, 3 files
-    Math::Vector4f sunColorFigures; // +0x110 own, 3 files
-    bool sunOccludable;             // +0x120 own, 3 files
-    bool useLightSubsets;           // +0x121 own, 1 files [width from tsv]; also: bool
-                                    // useLightSubsets (own, 1 files), ? useLightSubsets
-                                    // (used, 2 files)
-    LightSubsetLayout *layout;      // +0x124 own, 2 files; also: void* layout (structs.csv, 1 files)
+    LightList levelDynamic;         // +0xC
+    LightList levelStatic;          // +0x24
+    LightList probes;               // +0x3C
+    LightList ambient;              // +0x54
+    LightList figureStatic;         // +0x6C
+    LightList figureDynamic;        // +0x84
+    float unk9C;                    // +0x9C; the constructor copies +0xAC..+0xB8 here
+    float unkA0;                    // +0xA0; the constructor copies +0xAC..+0xB8 here
+    float unkA4;                    // +0xA4; the constructor copies +0xAC..+0xB8 here
+    float unkA8;                    // +0xA8; the constructor copies +0xAC..+0xB8 here
+    float unkAC;                    // +0xAC; SunQuaternion::FromDirectionZUp result in the constructor
+    float unkB0;                    // +0xB0; SunQuaternion::FromDirectionZUp result in the constructor
+    float unkB4;                    // +0xB4; SunQuaternion::FromDirectionZUp result in the constructor
+    float unkB8;                    // +0xB8; SunQuaternion::FromDirectionZUp result in the constructor
+    float unkBC;                    // +0xBC
+    Math::Vector4f shadowDirection; // +0xC0
+    int lightsStamp;                // +0xD0
+    int layoutStamp;                // +0xD4
+    int frameStamp;                 // +0xD8
+    float unkDC;                    // +0xDC
+    volatile float unkE0;           // +0xE0
+    float unkE4;                    // +0xE4
+    float unkE8;                    // +0xE8
+    int unkEC;                      // +0xEC
+    Math::Vector4f sunDirection;    // +0xF0
+    Math::Vector4f sunColorLevel;   // +0x100
+    Math::Vector4f sunColorFigures; // +0x110
+    bool sunOccludable;             // +0x120
+    bool useLightSubsets;           // +0x121
+    LightSubsetLayout *layout;      // +0x124
     char pad_0128[0x8];             // +0x128 to the end, unproven
 };
 } // namespace Renderer

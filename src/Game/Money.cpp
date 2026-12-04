@@ -8,8 +8,8 @@
 #include "DirtyFlaggable.h"
 #include "ECBase/ECDynArray.h"
 #include "DirtyFlaggableInline.h"
-#include "Gff4/TypeWord.h" // verified class header (tools/adopt.py)
-#include "Gff4/Template.h" // verified class header (tools/adopt.py)
+#include "Gff4/TypeWord.h"
+#include "Gff4/Template.h"
 
 typedef void(__thiscall *AttrSetFn)(void *self, int value);
 

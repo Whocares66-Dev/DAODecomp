@@ -23,8 +23,6 @@ class RoomMask
     // IRoomLayout::BuildVisibilityMasks 0x00A29063 mov ecx,edi); it reads nothing
     // of it
     Bits4 FromIndex(int index);
-    Bits4 vis; // +0x0 own, 3 files [width from tsv]; also: unsigned __int64[2]
-               // vis (own, 1 files)
-    Bits4 own; // +0x10 own, 3 files [width from tsv]; also: unsigned __int64[2]
-               // own (own, 1 files)
+    Bits4 vis; // +0x0
+    Bits4 own; // +0x10
 };

@@ -2,7 +2,7 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include <xmmintrin.h>
-#include "LockerUploadRequest.h" // verified class header (tools/adopt.py)
+#include "LockerUploadRequest.h"
 #include "EclipseGame.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"

@@ -29,12 +29,12 @@ Physics::PhysicsTrigger *Physics::PhysicsTrigger::ScalarDelete(unsigned char fla
 }
 
 // From src/Physics/0x00838EB0_Physics_PhysicsTriggerReport_onTrigger.cpp
-#include "Physics/TriggerEventObjImp.h" // verified class header (tools/adopt.py)
+#include "Physics/TriggerEventObjImp.h"
 // TriggerEventObjImp.h also declares the base. Isolate the repeated
 // declaration.
 namespace StandaloneHeader
 {
-#include "Physics/TriggerEventObj.h" // verified class header (tools/adopt.py)
+#include "Physics/TriggerEventObj.h"
 }
 #ifndef WIN32
 #define WIN32

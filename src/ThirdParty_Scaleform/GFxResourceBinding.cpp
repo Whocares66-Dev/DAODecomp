@@ -2,10 +2,10 @@
 #include "gfx/GFxResourceHandle.h"
 #include "gfx/GFxMovieDef.h"
 #include "GFxString.h"
-#include "GFxResource.h" // verified class header (tools/adopt.py)
+#include "GFxResource.h"
 #include "gfx/GRefCount.h"
-#include "GRefCountBaseImpl.h"             // verified class header (tools/adopt.py)
-#include "GFxResourceData/DataInterface.h" // verified class header (tools/adopt.py)
+#include "GRefCountBaseImpl.h"
+#include "GFxResourceData/DataInterface.h"
 #include <string.h>
 #include <windows.h>
 

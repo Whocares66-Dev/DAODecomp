@@ -1,5 +1,5 @@
 #include "ItemFilterAccessories.h"
-#include "CItem.h" // verified class header (tools/adopt.py)
+#include "CItem.h"
 
 // From src/GUI/0x0080E070_ItemFilterAccessories_Accept.cpp
 // FUNCTION: 0x0080E070

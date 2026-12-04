@@ -2,7 +2,7 @@
 #include <d3dx9shader.h>
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DPixelShader.h"
-#include "D3DDriver/D3DStateCache.h" // verified class header (tools/adopt.py)
+#include "D3DDriver/D3DStateCache.h"
 
 // FUNCTION: 0x00872510 std::vector<D3DDriver::ShaderConstant>::_Tidy
 // The exe expands the destructor inside the unit's loops over ShaderParameter ranges.

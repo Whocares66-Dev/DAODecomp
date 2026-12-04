@@ -13,5 +13,5 @@ class GameModeCutsceneData : public GameModeData
     {
     }
     static void *Create(const ECBase::ECString *name); // 0x00692150: 0 when the cutscene fails to load (state 6)
-    CutscenePlayer *player4;                           // +0x4 own, 1 files; also: ? player4 (own, 1 files)
+    CutscenePlayer *player4;                           // +0x4
 };

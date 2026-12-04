@@ -18,6 +18,6 @@ class Matrix4x4fArray
                           : *reinterpret_cast<Matrix4x4fUA *>(reinterpret_cast<char *>(data) + i * 0x40);
     }
     Matrix4x4fUA *data;
-    unsigned int count; // +0x4 own, 4 files
+    unsigned int count; // +0x4
 };
 } // namespace Math

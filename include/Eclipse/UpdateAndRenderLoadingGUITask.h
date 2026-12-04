@@ -19,6 +19,6 @@ class UpdateAndRenderLoadingGUITask : public Multithreading::Task
     virtual int GetStageCount();
     void WaitUntilFinished();
     static const float kStep;
-    bool unk18; // +0x18 own, 1 files; also: bool flag18 (used, 1 files)
+    bool unk18; // +0x18
 };
 } // namespace Eclipse

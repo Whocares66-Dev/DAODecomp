@@ -6,7 +6,7 @@
 // From src/AI/0x00A555B0_Pathfinding_FineSearch_Search.cpp
 #include <Pathfinding/SearchEnvironment.h>
 #include "Pathfinding/FineSearch.h"
-#include "EC/ITimer.h" // verified class header (tools/adopt.py)
+#include "EC/ITimer.h"
 
 void __cdecl _invalid_parameter_noinfo();
 

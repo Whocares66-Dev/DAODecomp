@@ -28,8 +28,8 @@ class MD5
     void Update(unsigned char *input, unsigned int inputLen);
     void Final();
     void HashString(WString *s, unsigned char *out);
-    unsigned int count[2];  // +0x0 own, 5 files
-    unsigned int state[4];  // +0x8 own, 5 files
-    int buffer[32];         // +0x18 own, 5 files
-    unsigned int digest[4]; // +0x98 own, 5 files
+    unsigned int count[2];  // +0x0
+    unsigned int state[4];  // +0x8
+    int buffer[32];         // +0x18
+    unsigned int digest[4]; // +0x98
 };

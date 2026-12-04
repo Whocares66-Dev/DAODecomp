@@ -12,9 +12,8 @@ class Rec4C
 {
   public:
     Rec4C(const Rec4C &src);
-    std::wstring name;    // +0x0 own, 2 files; also: ? data (used, 1 files), ? name
-                          // (used, 1 files)
-    std::wstring other;   // +0x1C own, 2 files; also: ? other (used, 1 files)
-    int value38;          // +0x38 own, 2 files
-    Math::VectorUA4f vec; // +0x3C own, 2 files [width from tsv]; also: ? vec (used, 1 files)
+    std::wstring name;    // +0x0
+    std::wstring other;   // +0x1C
+    int value38;          // +0x38
+    Math::VectorUA4f vec; // +0x3C
 };

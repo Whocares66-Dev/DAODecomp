@@ -5,7 +5,7 @@
 #include "Multithreading/Event.h"
 #include "GraphicsStructures/ConstructMergeObjectTask.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "Multithreading/Mutex.h" // verified class header (tools/adopt.py)
+#include "Multithreading/Mutex.h"
 
 void __cdecl PushPoolId(unsigned int id);
 

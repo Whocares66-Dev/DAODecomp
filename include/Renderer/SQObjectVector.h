@@ -21,7 +21,7 @@ class SQObjectVector
   public:
     void SortNearestFirst(const CameraDistanceLess &pred);
     char pad_0000[0x4];                // +0x0 unproven
-    Graphics::IRenderableNode **begin; // +0x4 own, 1 files
-    Graphics::IRenderableNode **end;   // +0x8 own, 1 files
+    Graphics::IRenderableNode **begin; // +0x4
+    Graphics::IRenderableNode **end;   // +0x8
 };
 } // namespace Renderer

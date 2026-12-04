@@ -1,7 +1,7 @@
 #include "FinalizeVFXTask.h"
 #include "VfxManager.h"
-#include "TwoDimArrayCache.h"  // verified class header (tools/adopt.py)
-#include "VisualEffectCache.h" // verified class header (tools/adopt.py)
+#include "TwoDimArrayCache.h"
+#include "VisualEffectCache.h"
 
 extern VisualEffectCache g_visualEffectCache;
 

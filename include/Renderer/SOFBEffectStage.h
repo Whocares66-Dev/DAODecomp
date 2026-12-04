@@ -17,12 +17,8 @@ class SOFBEffectStage : public ISubmissionOperation
     virtual void Execute(void *objects); // override slot 1, matched, 0x00471830
     virtual int Get();
     SOFBEffectStage(wchar_t *, wchar_t *);
-    FrameBufferEffect *eventGroup;  // +0xC own, 1 files; also: ? eventGroup (own, 1 files),
-                                    // FrameBufferEventGroup* eventGroup_C (structs.csv, 1 files)
-    FrameBufferStage *eventGroup10; // +0x10 own, 1 files; also: unsigned char
-                                    // enabled (own, 1 files), ? eventGroup10
-                                    // (own, 1 files), FrameBufferEventGroup*
-                                    // eventGroup_10 (structs.csv, 1 files)
-    unsigned char enabled;          // +0x14 own, 1 files; also: ? enabled (own, 1 files)
+    FrameBufferEffect *eventGroup;  // +0xC
+    FrameBufferStage *eventGroup10; // +0x10
+    unsigned char enabled;          // +0x14
 };
 } // namespace Renderer

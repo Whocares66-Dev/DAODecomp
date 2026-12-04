@@ -20,6 +20,6 @@ class ShowCharGenGUIMessage : public Messages::Message
     };
     static Messages::ClassInfo s_classInfo;
     static Messages::Message *Create();
-    int mode; // +0x4 own, 2 files
+    int mode; // +0x4
 };
 } // namespace GUI

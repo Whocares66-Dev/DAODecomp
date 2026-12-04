@@ -3,12 +3,12 @@
 #include "Animation/ModelAnimationTree.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
-#include "Gff4/TemplateView.h" // verified class header (tools/adopt.py)
-#include "Gff4/ListReader.h"   // verified class header (tools/adopt.py)
-#include "Gff4/StructReader.h" // verified class header (tools/adopt.py)
+#include "Gff4/TemplateView.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/StructReader.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
-#include "Animation/WeightTween.h" // verified class header (tools/adopt.py)
+#include "Animation/WeightTween.h"
 #include "ECBase/ECString.h"
 #include "Multithreading/SynchSafePointer.h"
 

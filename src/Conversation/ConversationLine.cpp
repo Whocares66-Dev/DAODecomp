@@ -3,9 +3,9 @@
 #include "ECBase/ECHashMap.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
-#include "Messages/Observer.h"        // verified class header (tools/adopt.py)
-#include "Messages/MessageReceiver.h" // verified class header (tools/adopt.py)
-#include "Messages/MessageObserver.h" // verified class header (tools/adopt.py)
+#include "Messages/Observer.h"
+#include "Messages/MessageReceiver.h"
+#include "Messages/MessageObserver.h"
 #include "Gff4/StructReader.h"
 
 // From src/Conversation/0x006EB600_ConversationLine_ConversationLine.cpp

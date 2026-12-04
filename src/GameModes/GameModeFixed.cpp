@@ -1,12 +1,12 @@
 #include "GameModeFixed.h"
 #include "GameMode.h"
-#include "InputModes.h" // verified class header (tools/adopt.py)
+#include "InputModes.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include <xmmintrin.h>
-#include "Quaternion.h"               // verified class header (tools/adopt.py)
-#include "Messages/MessageReceiver.h" // verified class header (tools/adopt.py)
-#include "Messages/MessageObserver.h" // verified class header (tools/adopt.py)
+#include "Quaternion.h"
+#include "Messages/MessageReceiver.h"
+#include "Messages/MessageObserver.h"
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
 #include "Messages/Observable.h"

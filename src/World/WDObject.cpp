@@ -2,7 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "EC/WDObject.h"
-#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "ECBase/ECString.h"
 #include "EC/GameObjectProxy.h"
 
 namespace EC

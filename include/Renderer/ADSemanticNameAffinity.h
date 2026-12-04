@@ -15,6 +15,6 @@ class ADSemanticNameAffinity : public IAffinityDirective
     {
         return 4;
     }
-    int unk4; // +0x4 own, 2 files; also: ? unk4 (own, 1 files)
+    int unk4; // +0x4
 };
 } // namespace Renderer
