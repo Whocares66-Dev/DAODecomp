@@ -2,6 +2,7 @@
 Messages/Private/MemberFunctionMessageHandler.h, Messages/... headers).
 usage: python tools/bighdr/blocked_by.py <now.jsonl> <baseline.jsonl>   (lists the worse units)
 """
+
 import json
 import re
 import sys
@@ -12,9 +13,14 @@ import apply  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 INCLUDE = re.compile(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]', re.M)
-BLOCKERS = ('StdWString.h', 'LocString.h', 'CTlkTable.h', 'MemberFunctionMessageHandler.h')
+BLOCKERS = (
+    "StdWString.h",
+    "LocString.h",
+    "CTlkTable.h",
+    "MemberFunctionMessageHandler.h",
+)
 headers = {}
-for p in (ROOT / 'include').rglob('*.h'):
+for p in (ROOT / "include").rglob("*.h"):
     headers.setdefault(p.name, []).append(p)
 
 
@@ -25,11 +31,11 @@ def closure(f):
         if p in seen or not p.exists():
             continue
         seen.add(p)
-        for inc in INCLUDE.findall(p.read_text(encoding='utf-8', errors='replace')):
-            base = inc.replace('\\', '/').split('/')[-1]
+        for inc in INCLUDE.findall(p.read_text(encoding="utf-8", errors="replace")):
+            base = inc.replace("\\", "/").split("/")[-1]
             if base in BLOCKERS:
                 out.add(base)
-            cand = ROOT / 'include' / inc
+            cand = ROOT / "include" / inc
             if cand.exists():
                 todo.append(cand)
             else:
@@ -37,12 +43,18 @@ def closure(f):
     return out
 
 
-now = {json.loads(l)['file']: json.loads(l) for l in open(sys.argv[1], encoding='utf-8')}
-base = {json.loads(l)['file']: json.loads(l) for l in open(sys.argv[2], encoding='utf-8')}
+now = {
+    json.loads(line)["file"]: json.loads(line)
+    for line in open(sys.argv[1], encoding="utf-8")
+}
+base = {
+    json.loads(line)["file"]: json.loads(line)
+    for line in open(sys.argv[2], encoding="utf-8")
+}
 worse = [f for f, r in now.items() if not apply.no_worse(r, base.get(f))]
 n = 0
 for f in sorted(worse):
     b = closure(f)
     n += bool(b)
-    print('%-90s %s' % (f, ','.join(sorted(b)) if b else '-'))
-print('worse %d, reaching a blocker %d' % (len(worse), n))
+    print("%-90s %s" % (f, ",".join(sorted(b)) if b else "-"))
+print("worse %d, reaching a blocker %d" % (len(worse), n))

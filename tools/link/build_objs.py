@@ -18,6 +18,7 @@ compiled again (--no-cache: always compile).
 usage: python tools/link/build_objs.py [--set plain] [--jobs 12] [--only REGEX] [--force]
 Every compile runs without a console window at below-normal priority.
 """
+
 import argparse
 import hashlib
 import json
@@ -33,15 +34,17 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'tools'))
+sys.path.insert(0, str(ROOT / "tools"))
 import daocheck  # noqa: E402
 import extract_keys  # noqa: E402
 import nonmatching  # noqa: E402
 
-LINK = ROOT / 'build' / 'link'
-NO_WINDOW_LOW = 0x08000000 | 0x00004000  # CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS (children inherit both)
+LINK = ROOT / "build" / "link"
+NO_WINDOW_LOW = (
+    0x08000000 | 0x00004000
+)  # CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS (children inherit both)
 INCLUDE_RE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*([<"])([^">]+)[">]', re.M)
-CHECKER_FILES = ('daocheck.py', 'coff.py', 'daodb.py', 'nonmatching.py')
+CHECKER_FILES = ("daocheck.py", "coff.py", "daodb.py", "nonmatching.py")
 
 
 class Deps:
@@ -49,7 +52,7 @@ class Deps:
 
     def __init__(self, root):
         self.root = Path(root).resolve()
-        self.inc = self.root / 'include'
+        self.inc = self.root / "include"
         self.cache = {}
         self.text = {}
 
@@ -58,15 +61,17 @@ class Deps:
             try:
                 self.text[p] = p.read_bytes()
             except OSError:
-                self.text[p] = b''
+                self.text[p] = b""
         return self.text[p]
 
     def _direct(self, p):
         if p in self.cache:
             return self.cache[p]
         out = []
-        for quote, name in INCLUDE_RE.findall(self._read(p).decode('utf-8', 'replace')):
-            name = name.replace('\\', '/')
+        for quote, raw_name in INCLUDE_RE.findall(
+            self._read(p).decode("utf-8", "replace")
+        ):
+            name = raw_name.replace("\\", "/")
             cands = ([p.parent / name] if quote == '"' else []) + [self.inc / name]
             for c in cands:
                 if c.is_file():
@@ -89,7 +94,9 @@ class Deps:
         h = hashlib.sha1(extra.encode())
         h.update(self._read(src))
         for d in sorted(self.closure(src)):
-            h.update(str(d.relative_to(self.root) if self.root in d.parents else d).encode())
+            h.update(
+                str(d.relative_to(self.root) if self.root in d.parents else d).encode()
+            )
             h.update(self._read(d))
         return h.hexdigest()
 
@@ -97,12 +104,18 @@ class Deps:
 def cache_dir():
     """build/objcache of the main checkout (git's common dir), shared by every worktree."""
     try:
-        common = subprocess.run(['git', 'rev-parse', '--git-common-dir'], cwd=str(ROOT), capture_output=True,
-                                text=True, creationflags=NO_WINDOW_LOW).stdout.strip()
+        common = subprocess.run(
+            ["git", "rev-parse", "--git-common-dir"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            creationflags=NO_WINDOW_LOW,
+            check=False,
+        ).stdout.strip()
         main = (ROOT / common).resolve().parent if common else ROOT
     except OSError:
         main = ROOT
-    d = main / 'build' / 'objcache'
+    d = main / "build" / "objcache"
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -110,8 +123,8 @@ def cache_dir():
 def library_stamp():
     """The address library's data files by content: the checker's names and results depend on them."""
     h = hashlib.sha1()
-    data = daocheck.daodb.ADDRLIB / 'data'
-    for f in sorted(data.glob('*.csv')) if data.is_dir() else []:
+    data = daocheck.daodb.ADDRLIB / "data"
+    for f in sorted(data.glob("*.csv")) if data.is_dir() else []:
         h.update(f.name.encode())
         h.update(f.read_bytes())
     return h.hexdigest()
@@ -119,11 +132,11 @@ def library_stamp():
 
 def cache_get(cdir, key, out_obj):
     """A cached object and its row for this key, copied to out_obj; None when there is none."""
-    meta, obj = cdir / (key + '.json'), cdir / (key + '.obj')
+    meta, obj = cdir / (key + ".json"), cdir / (key + ".obj")
     if not (meta.exists() and obj.exists()):
         return None
     try:
-        row = json.loads(meta.read_text(encoding='utf-8'))
+        row = json.loads(meta.read_text(encoding="utf-8"))
         out_obj.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(obj, out_obj)
         return row
@@ -134,11 +147,13 @@ def cache_get(cdir, key, out_obj):
 def cache_put(cdir, key, out_obj, row):
     """Keep a successfully built unit (object first, then its row: a reader never sees a row without an object)."""
     try:
-        tmp = cdir / ('%s.%d.%d.tmp' % (key, os.getpid(), threading.get_ident()))
+        tmp = cdir / ("%s.%d.%d.tmp" % (key, os.getpid(), threading.get_ident()))
         shutil.copyfile(out_obj, tmp)
-        os.replace(tmp, cdir / (key + '.obj'))
-        tmp.write_text(json.dumps({k: v for k, v in row.items() if k != 'hash'}), encoding='utf-8')
-        os.replace(tmp, cdir / (key + '.json'))
+        os.replace(tmp, cdir / (key + ".obj"))
+        tmp.write_text(
+            json.dumps({k: v for k, v in row.items() if k != "hash"}), encoding="utf-8"
+        )
+        os.replace(tmp, cdir / (key + ".json"))
     except OSError:
         pass
 
@@ -146,39 +161,57 @@ def cache_put(cdir, key, out_obj, row):
 def _parse_json_list(stdout):
     """Parse the JSON list printed by daocheck.py --json, tolerating leading NOT FOUND lines."""
     s = stdout.strip()
-    if s.startswith('['):
+    if s.startswith("["):
         try:
             got = json.loads(s)
             if isinstance(got, list):
                 return got
         except ValueError:
             pass
-    pos = stdout.rfind('\n[')
+    pos = stdout.rfind("\n[")
     while pos >= 0:
         try:
-            got = json.loads(stdout[pos + 1:])
+            got = json.loads(stdout[pos + 1 :])
             if isinstance(got, list):
                 return got
         except ValueError:
             pass
-        pos = stdout.rfind('\n[', 0, pos)
+        pos = stdout.rfind("\n[", 0, pos)
     return None
 
 
 def compile_plain(src, rel, out_obj, work):
     """daocheck --json --keep: the unit's object and the checker's results for it."""
-    wd = Path(tempfile.mkdtemp(prefix='plain', dir=str(work)))
+    wd = Path(tempfile.mkdtemp(prefix="plain", dir=str(work)))
     try:
-        r = subprocess.run([sys.executable, str(ROOT / 'tools' / 'daocheck.py'), str(src), '--json', '--keep', str(wd)],
-                           cwd=str(ROOT), capture_output=True, text=True, encoding='utf-8', errors='replace',
-                           creationflags=NO_WINDOW_LOW)
-        obj = wd / 'unit.obj'
+        r = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "tools" / "daocheck.py"),
+                str(src),
+                "--json",
+                "--keep",
+                str(wd),
+            ],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            creationflags=NO_WINDOW_LOW,
+            check=False,
+        )
+        obj = wd / "unit.obj"
         if not obj.exists():
             return dict(ok=False, error=(r.stdout + r.stderr).strip()[-600:])
         results = _parse_json_list(r.stdout)
         if results is None:
-            return dict(ok=False, error='checker output unreadable: ' + (r.stdout + r.stderr).strip()[-300:],
-                        results=None)
+            return dict(
+                ok=False,
+                error="checker output unreadable: "
+                + (r.stdout + r.stderr).strip()[-300:],
+                results=None,
+            )
         out_obj.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(obj, out_obj)
         return dict(ok=True, error=None, results=results)
@@ -190,107 +223,149 @@ def plan(kind, manifest, only=None, force=False):
     """(files, {file: rel}, [(file, rel, hash)] to build): the units whose object is missing, failed, or older than
     their content hash (the flags, the source, every project header it includes, the checker). The one rule
     tools/link/measure_link.py checks its objects by (stale())."""
-    objs = LINK / kind / 'objs'
+    objs = LINK / kind / "objs"
     deps = Deps(ROOT)
-    checker = ''
-    nm_stamp = ''
-    if kind == 'plain':
-        checker = hashlib.sha1(b''.join((ROOT / 'tools' / f).read_bytes() for f in CHECKER_FILES)).hexdigest()
+    checker = ""
+    nm_stamp = ""
+    if kind == "plain":
+        checker = hashlib.sha1(
+            b"".join((ROOT / "tools" / f).read_bytes() for f in CHECKER_FILES)
+        ).hexdigest()
         nm_path = nonmatching.registry_path()
         if nm_path.exists():
             nm_stamp = hashlib.sha1(nm_path.read_bytes()).hexdigest()
     # the src units, and the data the build reads from the exe (tools/extract_keys.py: build/generated/keys.cpp)
-    files = sorted((ROOT / 'src').rglob('*.cpp')) + extract_keys.generate()
+    files = sorted((ROOT / "src").rglob("*.cpp")) + extract_keys.generate()
     rels = {f: f.relative_to(ROOT).as_posix() for f in files}
     if only:
         files = [f for f in files if re.search(only, rels[f])]
     todo = []
     for f in files:
         rel = rels[f]
-        extra = kind + '|' + daocheck.source_flags(f) + '|' + checker
-        if nm_stamp and b'NONMATCHING' in deps._read(f):
-            extra += '|nm:' + nm_stamp
+        extra = kind + "|" + daocheck.source_flags(f) + "|" + checker
+        if nm_stamp and b"NONMATCHING" in deps._read(f):
+            extra += "|nm:" + nm_stamp
         h = deps.digest(f, extra)
         row = manifest.get(rel)
-        if force or not row or not row.get('ok') or row.get('hash') != h or not (objs / (rel + '.obj')).exists():
+        if (
+            force
+            or not row
+            or not row.get("ok")
+            or row.get("hash") != h
+            or not (objs / (rel + ".obj")).exists()
+        ):
             todo.append((f, rel, h))
     return files, rels, todo
 
 
-def stale(kind='plain', only=None):
+def stale(kind="plain", only=None):
     """The units (src-relative paths) whose object does not match the current sources and headers, and the units
     whose object is gone from the tree (a deleted source still in the manifest)."""
-    mpath = LINK / kind / 'manifest.json'
-    manifest = json.loads(mpath.read_text(encoding='utf-8')) if mpath.exists() else {}
+    mpath = LINK / kind / "manifest.json"
+    manifest = json.loads(mpath.read_text(encoding="utf-8")) if mpath.exists() else {}
     files, rels, todo = plan(kind, manifest, only)
     live = set(rels.values())
-    return sorted(rel for _f, rel, _h in todo) + sorted(r for r in manifest if r not in live)
+    return sorted(rel for _f, rel, _h in todo) + sorted(
+        r for r in manifest if r not in live
+    )
 
 
 def build(kind, jobs, only, force, use_cache=True):
     base = LINK / kind
-    objs, work = base / 'objs', base / 'work'
+    objs, work = base / "objs", base / "work"
     work.mkdir(parents=True, exist_ok=True)
-    mpath = base / 'manifest.json'
-    manifest = json.loads(mpath.read_text(encoding='utf-8')) if mpath.exists() else {}
+    mpath = base / "manifest.json"
+    manifest = json.loads(mpath.read_text(encoding="utf-8")) if mpath.exists() else {}
     files, rels, todo = plan(kind, manifest, only, force)
     live = set(rels.values())
-    for rel in [r for r in manifest if r not in live]:  # a source that is gone: its object goes too
-        (objs / (rel + '.obj')).unlink(missing_ok=True)
+    for rel in [
+        r for r in manifest if r not in live
+    ]:  # a source that is gone: its object goes too
+        (objs / (rel + ".obj")).unlink(missing_ok=True)
         del manifest[rel]
-    print('[%s] %d units, %d to build (%d jobs)' % (kind, len(files), len(todo), jobs), flush=True)
+    print(
+        "[%s] %d units, %d to build (%d jobs)" % (kind, len(files), len(todo), jobs),
+        flush=True,
+    )
     fn = compile_plain
     t0, done, failed, reused = time.time(), 0, 0, 0
     cdir = cache_dir() if use_cache and not force else None
-    stamp = library_stamp() if cdir else ''
+    stamp = library_stamp() if cdir else ""
 
     def one(item):
         f, rel, h = item
-        out = objs / (rel + '.obj')
+        out = objs / (rel + ".obj")
         out.unlink(missing_ok=True)
-        key = hashlib.sha1((h + '|' + stamp).encode()).hexdigest() if cdir else None
+        key = hashlib.sha1((h + "|" + stamp).encode()).hexdigest() if cdir else None
         row = cache_get(cdir, key, out) if cdir else None
         if row is not None:
-            row['hash'] = h
-            row['cached'] = True
+            row["hash"] = h
+            row["cached"] = True
             return rel, row
         row = fn(f, rel, out, work)
-        row['hash'] = h
-        if cdir and row.get('ok') and out.exists():
+        row["hash"] = h
+        if cdir and row.get("ok") and out.exists():
             cache_put(cdir, key, out, row)
         return rel, row
 
     with ThreadPoolExecutor(jobs) as ex:
         for rel, row in ex.map(one, todo):
-            reused += bool(row.pop('cached', False))
+            reused += bool(row.pop("cached", False))
             manifest[rel] = row
             done += 1
-            failed += not row['ok']
+            failed += not row["ok"]
             if done % 500 == 0:
-                mpath.write_text(json.dumps(manifest), encoding='utf-8')
-                print('  [%s] %d/%d (%d failed) %.0f s' % (kind, done, len(todo), failed, time.time() - t0), flush=True)
-    mpath.write_text(json.dumps(manifest), encoding='utf-8')
-    ok = sum(1 for r in manifest.values() if r.get('ok'))
-    print('[%s] built %d (%d failed, %d from the shared cache) in %.0f s; %d of %d units have an object' % (
-        kind, done, failed, reused, time.time() - t0, ok, len(manifest)), flush=True)
+                mpath.write_text(json.dumps(manifest), encoding="utf-8")
+                print(
+                    "  [%s] %d/%d (%d failed) %.0f s"
+                    % (kind, done, len(todo), failed, time.time() - t0),
+                    flush=True,
+                )
+    mpath.write_text(json.dumps(manifest), encoding="utf-8")
+    ok = sum(1 for r in manifest.values() if r.get("ok"))
+    print(
+        "[%s] built %d (%d failed, %d from the shared cache) in %.0f s; %d of %d units have an object"
+        % (kind, done, failed, reused, time.time() - t0, ok, len(manifest)),
+        flush=True,
+    )
     return manifest
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--set', default='plain', choices=['plain'])
-    ap.add_argument('--jobs', type=int, default=18)
-    ap.add_argument('--only', help='a regex on src paths: build only those (for trials)')
-    ap.add_argument('--force', action='store_true', help='rebuild even when the hash is unchanged (no cache)')
-    ap.add_argument('--no-cache', action='store_true', help='compile every unit to build; neither read nor fill the cache')
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument("--set", default="plain", choices=["plain"])
+    ap.add_argument("--jobs", type=int, default=18)
+    ap.add_argument(
+        "--only", help="a regex on src paths: build only those (for trials)"
+    )
+    ap.add_argument(
+        "--force",
+        action="store_true",
+        help="rebuild even when the hash is unchanged (no cache)",
+    )
+    ap.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="compile every unit to build; neither read nor fill the cache",
+    )
     a = ap.parse_args()
     manifest = build(a.set, max(1, a.jobs), a.only, a.force, use_cache=not a.no_cache)
-    failed = sorted(rel for rel, r in manifest.items() if (not a.only or re.search(a.only, rel)) and not r.get('ok'))
+    failed = sorted(
+        rel
+        for rel, r in manifest.items()
+        if (not a.only or re.search(a.only, rel)) and not r.get("ok")
+    )
     if failed:
-        print('[%s] FAIL: %d unit(s) failed to build: %s' % (a.set, len(failed), ', '.join(failed[:20])),
-              file=sys.stderr, flush=True)
+        print(
+            "[%s] FAIL: %d unit(s) failed to build: %s"
+            % (a.set, len(failed), ", ".join(failed[:20])),
+            file=sys.stderr,
+            flush=True,
+        )
         sys.exit(1)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

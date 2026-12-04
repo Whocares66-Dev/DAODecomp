@@ -1,4 +1,5 @@
 """PE size witnesses and near-miss controls. Run with python tools/test_class_size.py."""
+
 import json
 from pathlib import Path
 import tempfile
@@ -30,23 +31,50 @@ class SizeEvidence(unittest.TestCase):
         self.assertEqual(sizes.pushed_arguments(ins, 2, 1, set()), [])
 
     def test_typed_pointer_result(self):
-        ins = code("mov eax, dword ptr [esp + 8]", "lea eax, [eax + eax*2]", "shl eax, 4",
-                   "mov ecx, dword ptr [esp + 4]", "add eax, ecx", "ret")
+        ins = code(
+            "mov eax, dword ptr [esp + 8]",
+            "lea eax, [eax + eax*2]",
+            "shl eax, 4",
+            "mov ecx, dword ptr [esp + 4]",
+            "add eax, ecx",
+            "ret",
+        )
         self.assertEqual(sizes.scaled_return(ins)[1], 48)
         ins[1] = (2, "imul", "eax, eax, 3")
         self.assertEqual(sizes.scaled_return(ins)[1], 48)
         ins[3] = (4, "mov", "ecx, dword ptr [esp + 8]")
         self.assertIsNone(sizes.scaled_return(ins))
-        accessor = code("mov edx, dword ptr [ecx + 4]", "mov eax, dword ptr [esp + 4]",
-                        "lea eax, [edx + eax*8]", "ret 4")
+        accessor = code(
+            "mov edx, dword ptr [ecx + 4]",
+            "mov eax, dword ptr [esp + 4]",
+            "lea eax, [edx + eax*8]",
+            "ret 4",
+        )
         self.assertEqual(sizes.scaled_return(accessor, container=True)[1], 8)
 
     def test_copy_and_clear(self):
-        clear = code("push edi", "mov edi, ecx", "mov ecx, 3", "xor eax, eax",
-                     "rep stosd dword ptr es:[edi], eax", "stosb byte ptr es:[edi], al", "pop edi", "ret")
+        clear = code(
+            "push edi",
+            "mov edi, ecx",
+            "mov ecx, 3",
+            "xor eax, eax",
+            "rep stosd dword ptr es:[edi], eax",
+            "stosb byte ptr es:[edi], al",
+            "pop edi",
+            "ret",
+        )
         self.assertEqual(sizes.memory_count(clear, "memset"), (5, 13, True))
-        copy = code("push esi", "push edi", "mov edi, ecx", "mov esi, dword ptr [esp + 0xc]",
-                    "mov ecx, 6", "rep movsd dword ptr es:[edi], dword ptr [esi]", "pop edi", "pop esi", "ret")
+        copy = code(
+            "push esi",
+            "push edi",
+            "mov edi, ecx",
+            "mov esi, dword ptr [esp + 0xc]",
+            "mov ecx, 6",
+            "rep movsd dword ptr es:[edi], dword ptr [esi]",
+            "pop edi",
+            "pop esi",
+            "ret",
+        )
         self.assertEqual(sizes.memory_count(copy, "memcpy"), (6, 24, True))
         copy[2] = (3, "lea", "edi, [ecx + 4]")
         self.assertIsNone(sizes.memory_count(copy, "memcpy"))
@@ -58,53 +86,92 @@ class SizeEvidence(unittest.TestCase):
 
     def test_member_buffer_is_not_whole_object(self):
         with patch.object(daodb, "table", return_value={1: {"name": "T::T"}}):
-            for stmt in ("memset(&buf,0,sizeof(*this))", "memset(this,0,sizeof(buf))",
-                         "memset(this,0,24)", "if (flag) memset(this,0,sizeof(*this))"):
-                self.assertEqual(sizes.matched_operations("T", None, [(1, "T::T() { "+stmt+"; }")], 24), {})
+            for stmt in (
+                "memset(&buf,0,sizeof(*this))",
+                "memset(this,0,sizeof(buf))",
+                "memset(this,0,24)",
+                "if (flag) memset(this,0,sizeof(*this))",
+            ):
+                self.assertEqual(
+                    sizes.matched_operations(
+                        "T", None, [(1, "T::T() { " + stmt + "; }")], 24
+                    ),
+                    {},
+                )
 
     def test_containing_class_offsets(self):
         def field(t, name, offset, width):
-            return dict(type=t, field=name, offset=hex(offset), size=hex(width), evidence="fixture offset")
-        rows = {"Inner": [field("int", "last", 4, 4)],
-                "Outer": [field("Inner", "value", 4, 8), field("int", "next", 12, 4)]}
-        with tempfile.TemporaryDirectory(dir=daodb.REPO/"scratch") as tmp, patch.object(
-                daodb, "REPO", Path(tmp)), patch.object(daodb, "structs", return_value=rows):
-            hdr = Path(tmp)/"Outer.h"
+            return dict(
+                type=t,
+                field=name,
+                offset=hex(offset),
+                size=hex(width),
+                evidence="fixture offset",
+            )
+
+        rows = {
+            "Inner": [field("int", "last", 4, 4)],
+            "Outer": [field("Inner", "value", 4, 8), field("int", "next", 12, 4)],
+        }
+        with (
+            tempfile.TemporaryDirectory(dir=daodb.REPO / "scratch") as tmp,
+            patch.object(daodb, "REPO", Path(tmp)),
+            patch.object(daodb, "structs", return_value=rows),
+        ):
+            hdr = Path(tmp) / "Outer.h"
             hdr.write_text("struct Outer { int prefix; Inner value; int next; };")
-            report = Path(tmp)/"build/consolidate/Outer/classcheck.json"
+            report = Path(tmp) / "build/consolidate/Outer/classcheck.json"
             report.parent.mkdir(parents=True)
-            report.write_text(json.dumps(dict(class_name="Outer", verified=True, header="Outer.h")))
+            report.write_text(
+                json.dumps(dict(class_name="Outer", verified=True, header="Outer.h"))
+            )
             h = {"Inner": {}, "Outer": {"bases": []}}
-            self.assertEqual(list(sizes.contained_sizes("Inner", h, None).values()), [8])
+            self.assertEqual(
+                list(sizes.contained_sizes("Inner", h, None).values()), [8]
+            )
             rows["Outer"][1]["offset"] = "0x10"  # Unknown bytes or alignment padding.
             self.assertFalse(sizes.contained_sizes("Inner", h, None))
             rows["Outer"][1]["offset"] = "0xc"
             hdr.write_text("struct Outer { int prefix; Inner* value; int next; };")
             self.assertFalse(sizes.contained_sizes("Inner", h, None))
             hdr.write_text("struct Outer : Inner { int next; };")
-            h["Outer"]["bases"] = [dict(direct=True, offset=4, virtual=False, **{"class": "Inner"})]
-            self.assertEqual(list(sizes.contained_sizes("Inner", h, None).values()), [8])
+            h["Outer"]["bases"] = [
+                dict(direct=True, offset=4, virtual=False, **{"class": "Inner"})
+            ]
+            self.assertEqual(
+                list(sizes.contained_sizes("Inner", h, None).values()), [8]
+            )
             h["Outer"]["bases"][0]["virtual"] = True
             self.assertFalse(sizes.contained_sizes("Inner", h, None))
 
     def test_placement_type_and_cursor(self):
         s = "// FUNCTION: 0x00000001\nvoid f(){ void* b=operator_new(sizeof(A)); new(b) A; }"
         self.assertTrue(sizes.allocation_contract(s, 1, "A"))
-        unrelated = "// FUNCTION: 0x00000001\nvoid f(){}\n" + s.split("\n",1)[1]
+        unrelated = "// FUNCTION: 0x00000001\nvoid f(){}\n" + s.split("\n", 1)[1]
         self.assertFalse(sizes.allocation_contract(unrelated, 1, "A"))
-        self.assertFalse(sizes.allocation_contract(s.replace("sizeof(A)", "sizeof(A*)"), 1, "A"))
-        ins = code("mov eax, dword ptr [esi]", "push ebx", "push edi", "push eax", "call 0x100",
-                   "add dword ptr [esi], 0x20")
+        self.assertFalse(
+            sizes.allocation_contract(s.replace("sizeof(A)", "sizeof(A*)"), 1, "A")
+        )
+        ins = code(
+            "mov eax, dword ptr [esi]",
+            "push ebx",
+            "push edi",
+            "push eax",
+            "call 0x100",
+            "add dword ptr [esi], 0x20",
+        )
         self.assertEqual(list(sizes.cursor_steps(ins, 0x100)), [(5, 6, 32)])
         ins[-1] = (6, "add", "dword ptr [edi], 0x20")
         self.assertFalse(list(sizes.cursor_steps(ins, 0x100)))
 
     def test_disagreeing_sources_remain_visible(self):
         ev = {"stride at A": 4, "placement at B": 8}
-        with tempfile.TemporaryDirectory(dir=daodb.REPO/"scratch") as tmp, patch.object(
-                classcheck, "size_evidence", return_value=ev):
+        with (
+            tempfile.TemporaryDirectory(dir=daodb.REPO / "scratch") as tmp,
+            patch.object(classcheck, "size_evidence", return_value=ev),
+        ):
             work = Path(tmp)
-            src = work/"unit.cpp"
+            src = work / "unit.cpp"
             src.write_text("struct T { int value; };")
             result, _ = classcheck.size_probe(src, {"T": {"vftables": [1]}}, None, work)
             self.assertEqual(result["classes"]["T"]["actual"], 4)
@@ -114,12 +181,17 @@ class SizeEvidence(unittest.TestCase):
     def test_executable_witnesses(self):
         pe = classcheck.Pe(daodb.EXE)
         classes = json.loads(classcheck.hierarchy.OUT.read_bytes())
-        for cls, value, family in [("LodBand", 60, "array stride"), ("NxMat34", 48, "container stride"),
-                                   ("Elem16", 16, "container stride"),
-                                   ("GraphicsStructures::ObjectNodeCrust", 400, "placement cursor")]:
+        for cls, value, family in [
+            ("LodBand", 60, "array stride"),
+            ("NxMat34", 48, "container stride"),
+            ("Elem16", 16, "container stride"),
+            ("GraphicsStructures::ObjectNodeCrust", 400, "placement cursor"),
+        ]:
             with self.subTest(cls=cls):
                 ev = classcheck.size_evidence(cls, pe, classes)
-                self.assertIn(value, [n for key, n in ev.items() if key.startswith(family)])
+                self.assertIn(
+                    value, [n for key, n in ev.items() if key.startswith(family)]
+                )
 
 
 if __name__ == "__main__":

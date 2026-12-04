@@ -41,6 +41,7 @@ dev/name-splits-baseline.json (exit 1 when one grew); `--update` lowers the base
 when one grew, unless --force); `--tsv FILE` writes the splits to FILE, the unproven references to <stem>.unproven.tsv
 and the type mismatches to <stem>.types.tsv.
 """
+
 import argparse
 import json
 import re
@@ -54,25 +55,28 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 import daodb  # noqa: E402
 
-BASELINE = ROOT / 'dev' / 'name-splits-baseline.json'
-OUTPUT = ROOT / 'build' / 'link' / 'plain' / 'name_splits.json'
-EXCEPTIONS = ROOT / 'dev' / 'name-splits-exceptions.tsv'
-POOLED = re.compile(r'\?\?_C@|\?\?_8|__real@|__xmm@|\$SG')
-EH = re.compile(r'_{0,2}(?:ehfuncinfo|unwindtable|tryblocktable|catchsym|ehhandler|unwindfunclet|catch)\$')
-WRITABLE = ('.data', '.tls', '.bss')
+BASELINE = ROOT / "dev" / "name-splits-baseline.json"
+OUTPUT = ROOT / "build" / "link" / "plain" / "name_splits.json"
+EXCEPTIONS = ROOT / "dev" / "name-splits-exceptions.tsv"
+POOLED = re.compile(r"\?\?_C@|\?\?_8|__real@|__xmm@|\$SG")
+EH = re.compile(
+    r"_{0,2}(?:ehfuncinfo|unwindtable|tryblocktable|catchsym|ehhandler|unwindfunclet|catch)\$"
+)
+WRITABLE = (".data", ".tls", ".bss")
 
 
 def qualified(sym):
     """The qualified name with template arguments, without parameters or return type: two decorated names with the
     same qualified name are two declarations of one function or variable."""
-    if sym.startswith('?'):
+    if sym.startswith("?"):
         import linklib as L
+
         return L.undecorate(sym) or sym
     return sym
 
 
 def _key(name):
-    return daodb.strip_templates(daodb._norm(name)).split('::')[-2:]
+    return daodb.strip_templates(daodb._norm(name)).split("::")[-2:]
 
 
 def collect(learned, binds, defined_annotated, external):
@@ -101,14 +105,20 @@ class Bodies:
     def __init__(self, objdir, defining, bindings, addresses):
         """defining: {name: [src defining it]}; bindings: {src: {name: '0x..'}} (every binding the object has);
         addresses: {name: set of exe addresses} over all objects."""
-        self.objdir, self.defining, self.bindings, self.addresses = objdir, defining, bindings, addresses
+        self.objdir, self.defining, self.bindings, self.addresses = (
+            objdir,
+            defining,
+            bindings,
+            addresses,
+        )
         self.coffs, self.memo = {}, {}
 
     def coff(self, src):
         if src not in self.coffs:
             from coff import Coff
+
             try:
-                self.coffs[src] = Coff(self.objdir / (src + '.obj'))
+                self.coffs[src] = Coff(self.objdir / (src + ".obj"))
             except (OSError, ValueError):
                 self.coffs[src] = None
         return self.coffs[src]
@@ -123,30 +133,34 @@ class Bodies:
             s = c and c.defined(name)
             if not s:
                 continue
-            sec = c.sections[s['section']]
-            lo = s['value']
-            later = [x['value'] for x in c.section_symbols(sec['index']) if x['type'] == 0x20 and x['value'] > lo]
-            hi = min(later) if later else len(sec['data'])
+            sec = c.sections[s["section"]]
+            lo = s["value"]
+            later = [
+                x["value"]
+                for x in c.section_symbols(sec["index"])
+                if x["type"] == 0x20 and x["value"] > lo
+            ]
+            hi = min(later) if later else len(sec["data"])
             bind = self.bindings.get(src, {})
             rel = []
-            for off, index, typ in sec['relocs']:
+            for off, index, typ in sec["relocs"]:
                 if not lo <= off < hi:
                     continue
                 t = c.symbols[index]
-                n = t['name']
-                if t['section'] == sec['index'] and t['storage'] in (3, 6):
-                    target = ('label', t['value'] - lo)
+                n = t["name"]
+                if t["section"] == sec["index"] and t["storage"] in (3, 6):
+                    target = ("label", t["value"] - lo)
                 elif EH.match(n):
-                    target = ('eh', EH.match(n).group(0))
-                elif t['storage'] == 3 and t['section'] > 0:
-                    target = ('data', c.sections[t['section']]['data'])
+                    target = ("eh", EH.match(n).group(0))
+                elif t["storage"] == 3 and t["section"] > 0:
+                    target = ("data", c.sections[t["section"]]["data"])
                 else:
                     at = set(self.addresses.get(n, ()))
                     if n in bind:
                         at.add(int(bind[n], 16))
-                    target = ('name', n, frozenset(at))
+                    target = ("name", n, frozenset(at))
                 rel.append((off - lo, typ, target))
-            out = (sec['data'][lo:hi], rel)
+            out = (sec["data"][lo:hi], rel)
         self.memo[name] = out
         return out
 
@@ -154,16 +168,21 @@ class Bodies:
     def agree(x, y):
         if x == y:
             return True
-        if x[0] != 'name' or y[0] != 'name':
+        if x[0] != "name" or y[0] != "name":
             return False
         if x[2] and y[2]:
             return bool(x[2] & y[2])
-        return daodb.strip_templates(qualified(x[1])) == daodb.strip_templates(qualified(y[1]))
+        return daodb.strip_templates(qualified(x[1])) == daodb.strip_templates(
+            qualified(y[1])
+        )
 
     def alike(self, a, b):
         if a is None or b is None or a[0] != b[0] or len(a[1]) != len(b[1]):
             return False
-        return all(o1 == o2 and t1 == t2 and self.agree(x, y) for (o1, t1, x), (o2, t2, y) in zip(a[1], b[1]))
+        return all(
+            o1 == o2 and t1 == t2 and self.agree(x, y)
+            for (o1, t1, x), (o2, t2, y) in zip(a[1], b[1], strict=True)
+        )
 
     def odd(self, names):
         """The names whose definition differs from the largest set of mutually identical ones (or has none)."""
@@ -187,37 +206,46 @@ def code_fold(addr, names, bodies, defined=frozenset()):
     of one qualified name are two declarations of one function unless every one of them is defined (distinct
     overloads, each with its body: then the fold evidence decides)."""
     row = daodb.table().get(addr) or {}
-    if row.get('name') == '_purecall':
-        own = sorted(n for n in names if n not in ('__purecall', '_purecall'))
+    if row.get("name") == "_purecall":
+        own = sorted(n for n in names if n not in ("__purecall", "_purecall"))
         if not own:
             return None
-        return 'declared with a body where the exe\'s table has _purecall (declare it = 0): %s' % ' '.join(own)
+        return (
+            "declared with a body where the exe's table has _purecall (declare it = 0): %s"
+            % " ".join(own)
+        )
     same = Counter(qualified(n) for n in names)
     dup = [q for q, k in same.items() if k > 1]
     if dup and not all(n in defined for n in names if qualified(n) in dup):
-        return 'two declarations of %s' % dup[0]
-    if (row.get('name') or '').startswith('Stub::'):
+        return "two declarations of %s" % dup[0]
+    if (row.get("name") or "").startswith("Stub::"):
         return None
     if addr in daodb._multi_slot():
         return None
-    if row.get('name'):
+    if row.get("name"):
         # the address library's name, and the other functions folded there (folds.csv): each name must be one of
         # them (template arguments aside: instances of one template the linker folded)
-        keys = [_key(t) for t in [row['name']] + daodb.folds().get(row.get('id'), [])]
+        keys = [_key(t) for t in [row["name"]] + daodb.folds().get(row.get("id"), [])]
         odd = [n for n in names if _key(daodb.demangle(n) or n) not in keys]
         if not odd:
             return None
         if len(keys) > 1:
-            return 'not a folded name (folds.csv): %s' % ', '.join(sorted(odd))
-    if all(n in defined for n in names) and len({daodb.strip_templates(qualified(n)) for n in names}) == 1:
+            return "not a folded name (folds.csv): %s" % ", ".join(sorted(odd))
+    if (
+        all(n in defined for n in names)
+        and len({daodb.strip_templates(qualified(n)) for n in names}) == 1
+    ):
         return None  # instances of one template, each with its body: the linker folds them (or keeps each, both right)
     if bodies is None:
-        return 'no evidence of a fold'
+        return "no evidence of a fold"
     odd = bodies.odd(sorted(names))
     if not odd:
         return None
-    return 'no evidence of a fold: %s' % ('; '.join(
-        '%s %s' % (n, 'differs' if bodies.body(n) else 'not defined') for n in odd))
+    return "no evidence of a fold: %s" % (
+        "; ".join(
+            "%s %s" % (n, "differs" if bodies.body(n) else "not defined") for n in odd
+        )
+    )
 
 
 def check(uses, defined, section_of, bodies=None):
@@ -234,23 +262,40 @@ def check(uses, defined, section_of, bodies=None):
         if len(names) < 2:
             continue
         sec = section_of(addr)
-        kind = 'code' if sec == '.text' else 'writable data' if sec in WRITABLE else 'const data'
+        kind = (
+            "code"
+            if sec == ".text"
+            else "writable data"
+            if sec in WRITABLE
+            else "const data"
+        )
         problems = []
         plain = [n for n in names if not EH.match(n)]
-        if kind == 'writable data':
-            problems.append('several names for one variable')
+        if kind == "writable data":
+            problems.append("several names for one variable")
         elif len(plain) > 1 and not all(POOLED.match(n) for n in plain):
-            why = code_fold(addr, plain, bodies, defined) if kind == 'code' else 'several names for one constant'
+            why = (
+                code_fold(addr, plain, bodies, defined)
+                if kind == "code"
+                else "several names for one constant"
+            )
             if why:
                 problems.append(why)
         undefined = sorted(n for n in names if n not in defined)
         if undefined and len(undefined) < len(names):
-            problems.append('undefined: %s' % ' '.join(undefined))
+            problems.append("undefined: %s" % " ".join(undefined))
         if problems:
-            rows.append(dict(address='0x%08X' % addr, kind=kind, section=sec, problems=problems,
-                             exe_name=(daodb.table().get(addr) or {}).get('name') or '',
-                             names={n: sorted(f) for n, f in sorted(names.items())},
-                             defined=sorted(n for n in names if n in defined)))
+            rows.append(
+                dict(
+                    address="0x%08X" % addr,
+                    kind=kind,
+                    section=sec,
+                    problems=problems,
+                    exe_name=(daodb.table().get(addr) or {}).get("name") or "",
+                    names={n: sorted(f) for n, f in sorted(names.items())},
+                    defined=sorted(n for n in names if n in defined),
+                )
+            )
     for name, addrs in sorted(by_name.items()):
         if len(addrs) < 2 or POOLED.match(name) or EH.match(name):
             continue
@@ -258,10 +303,20 @@ def check(uses, defined, section_of, bodies=None):
             files = set()
             for a in addrs:
                 files |= uses[a][name]
-            rows.append(dict(address=' '.join('0x%08X' % a for a in sorted(addrs)), kind='writable data',
-                             section=section_of(min(addrs)), problems=['one name at %d addresses' % len(addrs)],
-                             exe_name=' | '.join((daodb.table().get(a) or {}).get('name') or '?' for a in sorted(addrs)),
-                             names={name: sorted(files)}, defined=[name] if name in defined else []))
+            rows.append(
+                dict(
+                    address=" ".join("0x%08X" % a for a in sorted(addrs)),
+                    kind="writable data",
+                    section=section_of(min(addrs)),
+                    problems=["one name at %d addresses" % len(addrs)],
+                    exe_name=" | ".join(
+                        (daodb.table().get(a) or {}).get("name") or "?"
+                        for a in sorted(addrs)
+                    ),
+                    names={name: sorted(files)},
+                    defined=[name] if name in defined else [],
+                )
+            )
     return rows
 
 
@@ -269,15 +324,30 @@ def summarize(rows):
     """{'count', 'by_kind'}: by_kind counts rows per kind and per problem class."""
     by = Counter()
     for r in rows:
-        by[r['kind']] += 1
-        for p in r['problems']:
-            cls = 'undefined name' if p.startswith('undefined') else 'several addresses' if p.startswith('one name') \
-                else 'several names'
-            by['%s: %s' % (r['kind'], cls)] += 1
+        by[r["kind"]] += 1
+        for p in r["problems"]:
+            cls = (
+                "undefined name"
+                if p.startswith("undefined")
+                else "several addresses"
+                if p.startswith("one name")
+                else "several names"
+            )
+            by["%s: %s" % (r["kind"], cls)] += 1
     return dict(count=len(rows), by_kind=dict(sorted(by.items())))
 
 
-def analyze(srcs, defined_by_src, refs_by_src, learned, binds, annotated, libsyms, section_of, objdir):
+def analyze(
+    srcs,
+    defined_by_src,
+    refs_by_src,
+    learned,
+    binds,
+    annotated,
+    libsyms,
+    section_of,
+    objdir,
+):
     """(rows, uses, defined) for one set of plain objects (objdir/<src>.obj): defined_by_src / refs_by_src are each
     object's external definitions and references, learned / binds / annotated as in collect()."""
     external = {s: defined_by_src[s] | refs_by_src[s] for s in srcs}
@@ -286,19 +356,29 @@ def analyze(srcs, defined_by_src, refs_by_src, learned, binds, annotated, libsym
     for s in srcs:
         for n in defined_by_src[s]:
             defining[n].append(s)
-    bindings = {s: dict(learned.get(s, {}), **binds.get(s, {}), **annotated.get(s, {})) for s in srcs}
+    bindings = {
+        s: dict(learned.get(s, {}), **binds.get(s, {}), **annotated.get(s, {}))
+        for s in srcs
+    }
     addresses = defaultdict(set)
     for addr, names in uses.items():
         for n in names:
             addresses[n].add(addr)
     defined = set(defining) | libsyms
-    return check(uses, defined, section_of, Bodies(objdir, defining, bindings, addresses)), uses, defined
+    return (
+        check(uses, defined, section_of, Bodies(objdir, defining, bindings, addresses)),
+        uses,
+        defined,
+    )
 
 
 # How the measuring link bound a reference (measure_link.prepare's bind_sources): 'learned' is proven by the
 # relocation of a function daocheck matched; the alias table's kinds are not.
-HOW = {'alias: library name': 'address-library name only', 'alias: overload by parameters': 'guessed by shape (parameters)',
-       'alias: placeholder': 'placeholder name (FUN_/DAT_<address>)'}
+HOW = {
+    "alias: library name": "address-library name only",
+    "alias: overload by parameters": "guessed by shape (parameters)",
+    "alias: placeholder": "placeholder name (FUN_/DAT_<address>)",
+}
 
 
 def vftable_proof(candidates, learned, objdir):
@@ -306,27 +386,30 @@ def vftable_proof(candidates, learned, objdir):
     ours that the object's matched code binds to an exe address (daocheck learned it), where the exe holds that
     address at the same offset. candidates: {src: {name: bound exe address}}."""
     from coff import Coff, Pe, DIR32
+
     exe, out = None, {}
     for src, want in candidates.items():
         tables = {n: int(a, 16) for n, a in learned.get(src, {}).items()}
         if not tables:
             continue
         try:
-            c = Coff(objdir / (src + '.obj'))
+            c = Coff(objdir / (src + ".obj"))
         except (OSError, ValueError):
             continue
         for n, base in tables.items():
             sym = c.defined(n)
-            if not sym or c.sections[sym['section']]['flags'] & 0x20:
+            if not sym or c.sections[sym["section"]]["flags"] & 0x20:
                 continue  # data only: a vftable, a table of pointers
-            sec = c.sections[sym['section']]
-            for off, index, typ in sec['relocs']:
-                target = c.symbols[index]['name']
-                if typ != DIR32 or target not in want or off < sym['value']:
+            sec = c.sections[sym["section"]]
+            for off, index, typ in sec["relocs"]:
+                target = c.symbols[index]["name"]
+                if typ != DIR32 or target not in want or off < sym["value"]:
                     continue
                 exe = exe or Pe(daodb.EXE)
                 try:
-                    held = int.from_bytes(exe.read(base + off - sym['value'], 4), 'little')
+                    held = int.from_bytes(
+                        exe.read(base + off - sym["value"], 4), "little"
+                    )
                 except ValueError:
                     continue
                 if held == want[target]:
@@ -344,86 +427,117 @@ def unproven(bind_sources, binds, defined, learned=None, objdir=None):
         for n, addr in b.items():
             if n in defined:
                 continue
-            h = bind_sources.get(src, {}).get(n, 'learned')
+            h = bind_sources.get(src, {}).get(n, "learned")
             how[n].add(h)
             where[n][int(addr, 16)].add(src)
     if learned is not None and objdir is not None:
         candidates = defaultdict(dict)
         for n, hs in how.items():
-            if 'learned' not in hs and len(where[n]) == 1:
+            if "learned" not in hs and len(where[n]) == 1:
                 addr = next(iter(where[n]))
                 for src in where[n][addr]:
                     candidates[src][n] = addr
         for n in vftable_proof(candidates, learned, objdir):
-            how[n].add('vftable')
+            how[n].add("vftable")
     counts, rows = Counter(), []
-    unbound = {n for b in bind_sources.values() for n, h in b.items() if h == 'unbound' and n not in defined}
+    unbound = {
+        n
+        for b in bind_sources.values()
+        for n, h in b.items()
+        if h == "unbound" and n not in defined
+    }
     if unbound:
-        counts['unbound (no address; not counted)'] = len(unbound - set(how))
+        counts["unbound (no address; not counted)"] = len(unbound - set(how))
     for n in sorted(how):
-        if 'learned' in how[n]:
-            h = 'proven'
-        elif 'vftable' in how[n]:
-            h = 'proven by the exe data (a vftable or table slot)'
+        if "learned" in how[n]:
+            h = "proven"
+        elif "vftable" in how[n]:
+            h = "proven by the exe data (a vftable or table slot)"
         else:
             h = HOW.get(min(how[n]), min(how[n]))
         counts[h] += 1
-        if not h.startswith('proven'):
-            rows.append(dict(name=n, how=h, address=' '.join('0x%08X' % a for a in sorted(where[n])),
-                             exe_name=' | '.join((daodb.table().get(a) or {}).get('name') or '' for a in sorted(where[n])),
-                             files=sorted(set().union(*where[n].values()))))
+        if not h.startswith("proven"):
+            rows.append(
+                dict(
+                    name=n,
+                    how=h,
+                    address=" ".join("0x%08X" % a for a in sorted(where[n])),
+                    exe_name=" | ".join(
+                        (daodb.table().get(a) or {}).get("name") or ""
+                        for a in sorted(where[n])
+                    ),
+                    files=sorted(set().union(*where[n].values())),
+                )
+            )
     return dict(count=len(rows), by_how=dict(sorted(counts.items())), rows=rows)
 
 
-DATA_CODES = ('_7', '_8', '_R', '_C', '_B')  # ??_7 vftable, ??_8 vbtable, ??_R RTTI, ??_C string, ??_B guard
-LOCAL_SCOPE_RX = re.compile(r'@\?(?:\d|[A-P]+@)\?\?')
-STD_VBASE_CLASSES = frozenset({
-    'std::basic_istream', 'std::basic_ostream', 'std::basic_iostream',
-    'std::basic_ifstream', 'std::basic_ofstream', 'std::basic_fstream',
-    'std::basic_istringstream', 'std::basic_ostringstream', 'std::basic_stringstream',
-    'std::istrstream', 'std::ostrstream', 'std::strstream',
-})
+DATA_CODES = (
+    "_7",
+    "_8",
+    "_R",
+    "_C",
+    "_B",
+)  # ??_7 vftable, ??_8 vbtable, ??_R RTTI, ??_C string, ??_B guard
+LOCAL_SCOPE_RX = re.compile(r"@\?(?:\d|[A-P]+@)\?\?")
+STD_VBASE_CLASSES = frozenset(
+    {
+        "std::basic_istream",
+        "std::basic_ostream",
+        "std::basic_iostream",
+        "std::basic_ifstream",
+        "std::basic_ofstream",
+        "std::basic_fstream",
+        "std::basic_istringstream",
+        "std::basic_ostringstream",
+        "std::basic_stringstream",
+        "std::istrstream",
+        "std::ostrstream",
+        "std::strstream",
+    }
+)
 
 
 def symbol_kind(sym):
     """'code', 'data' or None (a C name without decoration: either), read off the decoration."""
-    if sym.startswith('__imp_'):
-        return 'data'  # an import address table entry
-    if re.match(r'\?[^?@]+@\?(?:\d|[A-P]+@)\?\?', sym):
-        return 'data'  # a function's local static: ?name@?1??function...@4<type> or ?name@?BL@??function...
-    if sym.startswith('?'):
-        if sym.startswith('??') and sym[2:4] in DATA_CODES:
-            return 'data'
+    if sym.startswith("__imp_"):
+        return "data"  # an import address table entry
+    if re.match(r"\?[^?@]+@\?(?:\d|[A-P]+@)\?\?", sym):
+        return "data"  # a function's local static: ?name@?1??function...@4<type> or ?name@?BL@??function...
+    if sym.startswith("?"):
+        if sym.startswith("??") and sym[2:4] in DATA_CODES:
+            return "data"
         if LOCAL_SCOPE_RX.search(sym):
             import linklib as L
-            full = L.undecorate(sym, 0) or ''
-            prefix = full.split('`', 1)[0]
-            if re.search(r'\b__(?:cdecl|thiscall|stdcall|fastcall)\b', prefix):
-                return 'code'
-            return 'data' if full else None
-        if sym.startswith('??'):
-            return 'code'
+
+            full = L.undecorate(sym, 0) or ""
+            prefix = full.split("`", 1)[0]
+            if re.search(r"\b__(?:cdecl|thiscall|stdcall|fastcall)\b", prefix):
+                return "code"
+            return "data" if full else None
+        if sym.startswith("??"):
+            return "code"
         try:
             _, i = daodb._names(sym, 1, [])
         except (ValueError, IndexError):
             return None
-        c = sym[i:i + 1]
-        return 'data' if c.isdigit() else 'code' if c.isalpha() or c == '$' else None
-    if re.fullmatch(r'[_@][^@]+@\d+', sym):
-        return 'code'
+        c = sym[i : i + 1]
+        return "data" if c.isdigit() else "code" if c.isalpha() or c == "$" else None
+    if re.fullmatch(r"[_@][^@]+@\d+", sym):
+        return "code"
     return None
 
 
 def _split_params(text):
-    out, depth, cur = [], 0, ''
+    out, depth, cur = [], 0, ""
     for ch in text:
-        if ch in '<(':
+        if ch in "<(":
             depth += 1
-        elif ch in '>)':
+        elif ch in ">)":
             depth -= 1
-        if ch == ',' and depth == 0:
+        if ch == "," and depth == 0:
             out.append(cur.strip())
-            cur = ''
+            cur = ""
         else:
             cur += ch
     if cur.strip():
@@ -431,66 +545,91 @@ def _split_params(text):
     return out
 
 
-SCALAR4 = {'char', 'short', 'int', 'long', 'bool', 'float', 'wchar_t', '__wchar_t', 'short int', 'long int'}
-SCALAR8 = {'double', '__int64', 'long double'}
+SCALAR4 = {
+    "char",
+    "short",
+    "int",
+    "long",
+    "bool",
+    "float",
+    "wchar_t",
+    "__wchar_t",
+    "short int",
+    "long int",
+}
+SCALAR8 = {"double", "__int64", "long double"}
 
 
 def _param_bytes(p):
     t = p
-    while re.search(r'<[^<>]*>', t):
-        t = re.sub(r'<[^<>]*>', '', t)  # template arguments say nothing of the parameter's own size
-    t = re.sub(r'\b(?:const|volatile|signed|unsigned)\b', '', t).strip()
-    if '::*' in t:
+    while re.search(r"<[^<>]*>", t):
+        t = re.sub(
+            r"<[^<>]*>", "", t
+        )  # template arguments say nothing of the parameter's own size
+    t = re.sub(r"\b(?:const|volatile|signed|unsigned)\b", "", t).strip()
+    if "::*" in t:
         return None  # a member pointer: 4, 8 or 12 bytes by the class's inheritance
-    if t.endswith(('*', '&')) or re.search(r'\*\s*\)\s*\(', t) or re.search(r'\*\s*(?:__ptr64)?$', t):
+    if (
+        t.endswith(("*", "&"))
+        or re.search(r"\*\s*\)\s*\(", t)
+        or re.search(r"\*\s*(?:__ptr64)?$", t)
+    ):
         return 4
-    if t.startswith('enum '):
+    if t.startswith("enum "):
         return 4
-    t = ' '.join(t.split())
-    if t in SCALAR4 or t == '':  # '' : plain 'unsigned'
+    t = " ".join(t.split())
+    if t in SCALAR4 or t == "":  # '' : plain 'unsigned'
         return 4
     if t in SCALAR8:
         return 8
     return None  # a class, struct or union by value: its size is not known here
 
 
-CONV = {'A': 'cdecl', 'E': 'thiscall', 'G': 'stdcall', 'I': 'fastcall'}
+CONV = {"A": "cdecl", "E": "thiscall", "G": "stdcall", "I": "fastcall"}
 
 
 def decoration(sym):
     """(function kind, convention) read off a C++ decorated function name: kind 'member', 'static' or 'free'; None
     for what is not read here (a function template ??$, a thunk with an adjustor, data)."""
-    if not sym.startswith('?') or sym.startswith('??$'):
+    if not sym.startswith("?") or sym.startswith("??$"):
         return None
     if LOCAL_SCOPE_RX.search(sym):
         # A member of a function-local class (?1??Func... or ?BL@??Func...): read its own outer declaration before
         # the enclosing function's backtick-quoted signature so we never confuse the enclosing function's convention.
         import linklib as L
-        full = L.undecorate(sym, 0) or ''
-        prefix = full.split('`', 1)[0]
-        m = re.search(r'\b__(cdecl|thiscall|stdcall|fastcall)\b', prefix)
+
+        full = L.undecorate(sym, 0) or ""
+        prefix = full.split("`", 1)[0]
+        m = re.search(r"\b__(cdecl|thiscall|stdcall|fastcall)\b", prefix)
         if not m:
             return None
-        kind = 'static' if re.search(r'\bstatic\b', prefix) else (
-            'member' if re.search(r'\b(?:public|protected|private):', prefix) else 'free')
+        kind = (
+            "static"
+            if re.search(r"\bstatic\b", prefix)
+            else (
+                "member"
+                if re.search(r"\b(?:public|protected|private):", prefix)
+                else "free"
+            )
+        )
         return kind, m.group(1)
     i = 1
-    if sym.startswith('??'):
-        i = 4 if sym[2] == '_' else 3
+    if sym.startswith("??"):
+        i = 4 if sym[2] == "_" else 3
     try:
         _, i = daodb._names(sym, i, [])
     except (ValueError, IndexError):
         return None
-    c = sym[i:i + 1]
-    if c in ('Y', 'Z'):
-        kind, at = 'free', i + 1
-    elif c in ('C', 'D', 'K', 'L', 'S', 'T'):
-        kind, at = 'static', i + 1
-    elif c in ('A', 'B', 'E', 'F', 'I', 'J', 'M', 'N', 'Q', 'R', 'U', 'V'):
-        kind, at = 'member', i + 2  # after the this qualifier (A, B, ...)
+    c = sym[i : i + 1]
+    if c in ("Y", "Z"):
+        kind, at = "free", i + 1
+    elif c in ("C", "D", "K", "L", "S", "T"):
+        kind, at = "static", i + 1
+    elif c in ("A", "B", "E", "F", "I", "J", "M", "N", "Q", "R", "U", "V"):
+        kind, at = "member", i + 2  # after the this qualifier (A, B, ...)
     else:
         return None
-    conv = CONV.get(sym[at:at + 1])
+    conv = CONV.get(sym[at : at + 1])
     return (kind, conv) if conv else None
 
 
@@ -499,68 +638,89 @@ def expected_ret(sym, vbase_classes=frozenset()):
     (a by-value class parameter, a member pointer, a function returning a function pointer, fastcall, or not code).
     vbase_classes: classes with virtual bases (a vbtable ??_8 of theirs exists), whose constructors take a hidden
     most-derived flag."""
-    m = re.fullmatch(r'_[^@?]+@(\d+)', sym)
+    m = re.fullmatch(r"_[^@?]+@(\d+)", sym)
     if m:
-        return {int(m.group(1))}, 'stdcall'
+        return {int(m.group(1))}, "stdcall"
     dec = decoration(sym)
-    if dec is None or dec[1] == 'fastcall':
+    if dec is None or dec[1] == "fastcall":
         return None
     kind, conv = dec
     import linklib as L
+
     full = L.undecorate(sym, 0)
     if not full:
         return None
-    tail = re.sub(r'(?:\s*(?:const|volatile|throw\([^()]*\)))+\s*$', '', full)
-    if not tail.endswith(')') or re.search(r'\)\s*\([^()]*\)$', tail):
-        return None  # no parameter list read, or a function returning a function pointer
+    tail = re.sub(r"(?:\s*(?:const|volatile|throw\([^()]*\)))+\s*$", "", full)
+    if not tail.endswith(")") or re.search(r"\)\s*\([^()]*\)$", tail):
+        return (
+            None  # no parameter list read, or a function returning a function pointer
+        )
     depth = 0
     for i in range(len(tail) - 1, -1, -1):
-        if tail[i] == ')':
+        if tail[i] == ")":
             depth += 1
-        elif tail[i] == '(':
+        elif tail[i] == "(":
             depth -= 1
             if depth == 0:
                 break
     else:
         return None
-    params = _split_params(tail[i + 1:-1])
-    if '...' in params:
-        return {0}, 'cdecl (varargs)'
-    if conv == 'cdecl':
-        return {0}, 'cdecl'
-    params = [] if params in ([], ['void']) else params
+    params = _split_params(tail[i + 1 : -1])
+    if "..." in params:
+        return {0}, "cdecl (varargs)"
+    if conv == "cdecl":
+        return {0}, "cdecl"
+    params = [] if params in ([], ["void"]) else params
     sizes = [_param_bytes(x) for x in params]
     if None in sizes:
         return None
     n = sum(sizes)
-    if conv == 'thiscall' and kind != 'member':
-        n -= sizes[0] if sizes else 0  # a free or static function declared __thiscall: its first argument is in ecx
-    elif conv == 'stdcall' and kind == 'member':
+    if conv == "thiscall" and kind != "member":
+        n -= (
+            sizes[0] if sizes else 0
+        )  # a free or static function declared __thiscall: its first argument is in ecx
+    elif conv == "stdcall" and kind == "member":
         n += 4  # this, pushed
     out = {n}
-    head = re.sub(r'^(?:(?:public|protected|private):\s*)?(?:(?:static|virtual)\s+)*', '', full[:i]).strip()
-    conv_at = head.find('__' + conv)
-    ret_type = head[:conv_at].strip() if conv_at >= 0 else ''
-    ret_plain = re.sub(r'\b(?:const|volatile)\b', '', ret_type).strip()
-    if (re.match(r'(?:class|struct|union)\s', ret_plain) and not ret_plain.endswith(('*', '&'))) or \
-            re.search(r'::operator (?:const\s+|volatile\s+)*(?:class|struct|union) [^*&]*$', head):
-        out.add(n + 4)  # a class returned by value may come through a hidden pointer argument
-    if sym.startswith('??0'):
-        cls = daodb.strip_templates(head[conv_at + len(conv) + 2:].strip() if conv_at >= 0 else '').rsplit('::', 1)[0]
+    head = re.sub(
+        r"^(?:(?:public|protected|private):\s*)?(?:(?:static|virtual)\s+)*",
+        "",
+        full[:i],
+    ).strip()
+    conv_at = head.find("__" + conv)
+    ret_type = head[:conv_at].strip() if conv_at >= 0 else ""
+    ret_plain = re.sub(r"\b(?:const|volatile)\b", "", ret_type).strip()
+    if (
+        re.match(r"(?:class|struct|union)\s", ret_plain)
+        and not ret_plain.endswith(("*", "&"))
+    ) or re.search(
+        r"::operator (?:const\s+|volatile\s+)*(?:class|struct|union) [^*&]*$", head
+    ):
+        out.add(
+            n + 4
+        )  # a class returned by value may come through a hidden pointer argument
+    if sym.startswith("??0"):
+        cls = daodb.strip_templates(
+            head[conv_at + len(conv) + 2 :].strip() if conv_at >= 0 else ""
+        ).rsplit("::", 1)[0]
         if cls in vbase_classes:
             out.add(n + 4)  # the hidden most-derived flag of a class with virtual bases
     return out, conv
 
 
-_RET = re.compile(r'^\s*[0-9a-fA-F]+:\s+RET(?:N)?(?:\s+(0x[0-9a-fA-F]+|\d+))?\s*$', re.M)
+_RET = re.compile(
+    r"^\s*[0-9a-fA-F]+:\s+RET(?:N)?(?:\s+(0x[0-9a-fA-F]+|\d+))?\s*$", re.M
+)
 
 
 def exe_rets(addr):
     """The set of N in the exe function's `ret N` instructions (0 for a bare ret), or None (no facts, no ret)."""
     f = daodb.facts(addr)
-    if not f or not f.get('disassembly'):
+    if not f or not f.get("disassembly"):
         return None
-    rets = {int(m.group(1), 0) if m.group(1) else 0 for m in _RET.finditer(f['disassembly'])}
+    rets = {
+        int(m.group(1), 0) if m.group(1) else 0 for m in _RET.finditer(f["disassembly"])
+    }
     return rets or None
 
 
@@ -568,13 +728,16 @@ def vbase_classes(names):
     """The classes (templates: without arguments) with a vbtable (??_8) among names (plus the standard C++ iostream
     classes that virtually inherit std::basic_ios): their constructors take the hidden most-derived flag."""
     import linklib as L
+
     out = set(STD_VBASE_CLASSES)
     for n in names:
-        if n.startswith('??_8'):
-            u = L.undecorate(n, 0) or ''
+        if n.startswith("??_8"):
+            u = L.undecorate(n, 0) or ""
             m = re.match(r"(?:const\s+)?(.*)::`vbtable'", u)
             if m:
-                out.add(daodb.strip_templates(m.group(1).strip()))  # every instance of a template alike
+                out.add(
+                    daodb.strip_templates(m.group(1).strip())
+                )  # every instance of a template alike
     return out
 
 
@@ -590,20 +753,34 @@ def type_mismatches(uses, section_of, extra_names=()):
                 continue
             kind = symbol_kind(n)
             why = None
-            if kind == 'code' and sec != '.text':
-                why = 'function name bound to data (%s)' % sec
-            elif kind == 'data' and sec == '.text':
-                why = 'data name bound to code'
-            elif kind == 'code':
+            if kind == "code" and sec != ".text":
+                why = "function name bound to data (%s)" % sec
+            elif kind == "data" and sec == ".text":
+                why = "data name bound to code"
+            elif kind == "code":
                 exp = expected_ret(n, vb)
                 rets = exp and exe_rets(addr)
                 if rets and len(rets) == 1 and not rets & exp[0]:
-                    why = '%s declaration pops %s bytes, the exe function ret %d' % (
-                        exp[1], '/'.join(str(x) for x in sorted(exp[0])), next(iter(rets)))
+                    why = "%s declaration pops %s bytes, the exe function ret %d" % (
+                        exp[1],
+                        "/".join(str(x) for x in sorted(exp[0])),
+                        next(iter(rets)),
+                    )
             if why:
-                counts[why.split(' (')[0] if 'bound' in why else 'argument bytes differ (ret N)'] += 1
-                rows.append(dict(address='0x%08X' % addr, name=n, why=why,
-                                 exe_name=(daodb.table().get(addr) or {}).get('name') or '', files=sorted(files)))
+                counts[
+                    why.split(" (")[0]
+                    if "bound" in why
+                    else "argument bytes differ (ret N)"
+                ] += 1
+                rows.append(
+                    dict(
+                        address="0x%08X" % addr,
+                        name=n,
+                        why=why,
+                        exe_name=(daodb.table().get(addr) or {}).get("name") or "",
+                        files=sorted(files),
+                    )
+                )
     return dict(count=len(rows), by_kind=dict(sorted(counts.items())), rows=rows)
 
 
@@ -614,82 +791,152 @@ def exceptions():
     if not EXCEPTIONS.exists():
         return []
     import csv
-    with open(EXCEPTIONS, encoding='utf-8', newline='') as f:
-        return [r for r in csv.DictReader(f, delimiter='	') if (r.get('address') or '').strip()]
+
+    with open(EXCEPTIONS, encoding="utf-8", newline="") as f:
+        return [
+            r
+            for r in csv.DictReader(f, delimiter="	")
+            if (r.get("address") or "").strip()
+        ]
 
 
 def apply_exceptions(cur):
     """Moves the rows the exception list names (address and decorated name) out of cur's counted rows into
     cur['excepted']; idempotent."""
-    if 'excepted' in cur:
+    if "excepted" in cur:
         return cur
     listed = exceptions()
-    keys = {(int(r['address'], 16), r['name'].strip()) for r in listed}
-    hit = lambda addrs, names: any((int(a, 16), n) in keys for a in addrs for n in names)  # noqa: E731
+    keys = {(int(r["address"], 16), r["name"].strip()) for r in listed}
+
+    def hit(addrs, names):
+        return any((int(a, 16), n) in keys for a in addrs for n in names)
+
     excepted = []
     keep = []
-    for r in cur['rows']:
-        (excepted.append(dict(kind='name split', address=r['address'], names=sorted(r['names']))) if
-         hit(r['address'].split(), r['names']) else keep.append(r))
-    if len(keep) != len(cur['rows']):
+    for r in cur["rows"]:
+        (
+            excepted.append(
+                dict(kind="name split", address=r["address"], names=sorted(r["names"]))
+            )
+            if hit(r["address"].split(), r["names"])
+            else keep.append(r)
+        )
+    if len(keep) != len(cur["rows"]):
         cur.update(summarize(keep))
-        cur['rows'] = keep
-    for key, label in (('unproven_refs', 'unproven ref'), ('type_mismatches', 'type mismatch')):
+        cur["rows"] = keep
+    for key, label in (
+        ("unproven_refs", "unproven ref"),
+        ("type_mismatches", "type mismatch"),
+    ):
         block, keep = cur[key], []
-        for r in block['rows']:
-            (excepted.append(dict(kind=label, address=r['address'], names=[r['name']])) if
-             hit(r['address'].split(), [r['name']]) else keep.append(r))
-        block['count'] -= len(block['rows']) - len(keep)
-        block['rows'] = keep
-    cur['excepted'] = excepted
-    cur['exceptions_listed'] = len(listed)
+        for r in block["rows"]:
+            (
+                excepted.append(
+                    dict(kind=label, address=r["address"], names=[r["name"]])
+                )
+                if hit(r["address"].split(), [r["name"]])
+                else keep.append(r)
+            )
+        block["count"] -= len(block["rows"]) - len(keep)
+        block["rows"] = keep
+    cur["excepted"] = excepted
+    cur["exceptions_listed"] = len(listed)
     return cur
 
 
 def run(ctx, section_of, outdir, partial=False):
     """The measuring link's checks (tools/link/measure_link.py prepare's ctx). Writes outdir/name_splits.json; returns
     it."""
-    syms, srcs = ctx['syms'], ctx['srcs']
-    rows, uses, defined = analyze(srcs, {s: syms[s].defined for s in srcs}, {s: syms[s].refs for s in srcs},
-                                  ctx['learned'], ctx['binds_by_src'], ctx['annotated_by_src'], ctx['libsyms'],
-                                  section_of, ctx['objdir'])
+    syms, srcs = ctx["syms"], ctx["srcs"]
+    rows, uses, defined = analyze(
+        srcs,
+        {s: syms[s].defined for s in srcs},
+        {s: syms[s].refs for s in srcs},
+        ctx["learned"],
+        ctx["binds_by_src"],
+        ctx["annotated_by_src"],
+        ctx["libsyms"],
+        section_of,
+        ctx["objdir"],
+    )
     out = summarize(rows)
-    out['partial'] = partial
-    out['rows'] = rows
-    out['unproven_refs'] = unproven(ctx.get('bind_sources', {}), ctx['binds_by_src'], defined, ctx['learned'],
-                                    ctx['objdir'])
-    out['type_mismatches'] = type_mismatches(uses, section_of, extra_names=defined)
+    out["partial"] = partial
+    out["rows"] = rows
+    out["unproven_refs"] = unproven(
+        ctx.get("bind_sources", {}),
+        ctx["binds_by_src"],
+        defined,
+        ctx["learned"],
+        ctx["objdir"],
+    )
+    out["type_mismatches"] = type_mismatches(uses, section_of, extra_names=defined)
     apply_exceptions(out)
-    (outdir / 'name_splits.json').write_text(json.dumps(out, indent=0), encoding='utf-8')
+    (outdir / "name_splits.json").write_text(
+        json.dumps(out, indent=0), encoding="utf-8"
+    )
     return out
 
 
 def line(cur):
     """The summary line's counts."""
-    return 'name_splits %d, unproven_refs %d, type_mismatches %d%s' % (
-        cur['count'], cur['unproven_refs']['count'], cur['type_mismatches']['count'],
-        ' (excepted by dev/name-splits-exceptions.tsv: %d)' % len(cur['excepted']) if cur.get('excepted') else '')
+    return "name_splits %d, unproven_refs %d, type_mismatches %d%s" % (
+        cur["count"],
+        cur["unproven_refs"]["count"],
+        cur["type_mismatches"]["count"],
+        " (excepted by dev/name-splits-exceptions.tsv: %d)" % len(cur["excepted"])
+        if cur.get("excepted")
+        else "",
+    )
 
 
 def write_tsv(cur, path):
     """The splits to path; the unproven references and the type mismatches beside it (<stem>.unproven.tsv,
     <stem>.types.tsv)."""
     path = Path(path)
-    with open(path, 'w', encoding='utf-8', newline='') as f:
-        f.write('address\tkind\tproblem\texe_name\tname\tdefined\tfiles\n')
-        for r in cur['rows']:
-            for n, files in r['names'].items():
-                f.write('%s\t%s\t%s\t%s\t%s\t%s\t%s\n' % (
-                    r['address'], r['kind'], '; '.join(r['problems']), r['exe_name'], n,
-                    'yes' if n in r['defined'] else 'no', ' '.join(files)))
-    with open(path.with_suffix('.unproven.tsv'), 'w', encoding='utf-8', newline='') as f:
-        f.write('name\thow\taddress\texe_name\tfiles\n')
-        for r in cur['unproven_refs']['rows']:
-            f.write('%s\t%s\t%s\t%s\t%s\n' % (r['name'], r['how'], r['address'], r['exe_name'], ' '.join(r['files'])))
-    with open(path.with_suffix('.types.tsv'), 'w', encoding='utf-8', newline='') as f:
-        f.write('address\tname\twhy\texe_name\tfiles\n')
-        for r in cur['type_mismatches']['rows']:
-            f.write('%s\t%s\t%s\t%s\t%s\n' % (r['address'], r['name'], r['why'], r['exe_name'], ' '.join(r['files'])))
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write("address\tkind\tproblem\texe_name\tname\tdefined\tfiles\n")
+        for r in cur["rows"]:
+            for n, files in r["names"].items():
+                f.write(
+                    "%s\t%s\t%s\t%s\t%s\t%s\t%s\n"
+                    % (
+                        r["address"],
+                        r["kind"],
+                        "; ".join(r["problems"]),
+                        r["exe_name"],
+                        n,
+                        "yes" if n in r["defined"] else "no",
+                        " ".join(files),
+                    )
+                )
+    with open(
+        path.with_suffix(".unproven.tsv"), "w", encoding="utf-8", newline=""
+    ) as f:
+        f.write("name\thow\taddress\texe_name\tfiles\n")
+        for r in cur["unproven_refs"]["rows"]:
+            f.write(
+                "%s\t%s\t%s\t%s\t%s\n"
+                % (
+                    r["name"],
+                    r["how"],
+                    r["address"],
+                    r["exe_name"],
+                    " ".join(r["files"]),
+                )
+            )
+    with open(path.with_suffix(".types.tsv"), "w", encoding="utf-8", newline="") as f:
+        f.write("address\tname\twhy\texe_name\tfiles\n")
+        for r in cur["type_mismatches"]["rows"]:
+            f.write(
+                "%s\t%s\t%s\t%s\t%s\n"
+                % (
+                    r["address"],
+                    r["name"],
+                    r["why"],
+                    r["exe_name"],
+                    " ".join(r["files"]),
+                )
+            )
 
 
 def fake_overloads(path=OUTPUT):
@@ -698,96 +945,133 @@ def fake_overloads(path=OUTPUT):
     when there is no complete name_splits.json."""
     if not path.exists():
         return None
-    cur = json.loads(path.read_text(encoding='utf-8'))
-    if cur.get('partial'):
+    cur = json.loads(path.read_text(encoding="utf-8"))
+    if cur.get("partial"):
         return None
     out = defaultdict(list)
-    for r in cur['rows']:
-        if not any(p.startswith('two declarations of ') for p in r.get('problems', ())):
+    for r in cur["rows"]:
+        if not any(p.startswith("two declarations of ") for p in r.get("problems", ())):
             continue
         groups = defaultdict(list)
-        for n in r['names']:
+        for n in r["names"]:
             groups[qualified(n)].append(n)
         for names in groups.values():
             if len(names) < 2:
                 continue
-            names.sort(key=lambda n: (-len(r['names'][n]), n))
+            names.sort(key=lambda n: (-len(r["names"][n]), n))
             for n in names[1:]:
-                for f in r['names'][n]:
+                for f in r["names"][n]:
                     out[f].append(n)
     return dict(out)
 
 
-METRICS = (('name splits', lambda c: c['count'], 'count'),
-           ('unproven refs', lambda c: c['unproven_refs']['count'], 'unproven_refs'),
-           ('type mismatches', lambda c: c['type_mismatches']['count'], 'type_mismatches'))
+METRICS = (
+    ("name splits", lambda c: c["count"], "count"),
+    ("unproven refs", lambda c: c["unproven_refs"]["count"], "unproven_refs"),
+    ("type mismatches", lambda c: c["type_mismatches"]["count"], "type_mismatches"),
+)
 
 
 def gate(path=OUTPUT):
     """(ok, message): the current counts against the committed baseline (each may only go down). ok None when there is
     no current count."""
     if not path.exists():
-        return None, 'no %s: run tools/link/measure_link.py plain' % path.relative_to(ROOT)
-    cur = json.loads(path.read_text(encoding='utf-8'))
-    if cur.get('partial'):
-        return None, 'name_splits.json is from a partial link (--only)'
-    if 'unproven_refs' in cur:
+        return None, "no %s: run tools/link/measure_link.py plain" % path.relative_to(
+            ROOT
+        )
+    cur = json.loads(path.read_text(encoding="utf-8"))
+    if cur.get("partial"):
+        return None, "name_splits.json is from a partial link (--only)"
+    if "unproven_refs" in cur:
         apply_exceptions(cur)
-    if 'unproven_refs' not in cur:
-        return None, 'name_splits.json predates the binding checks: run tools/link/measure_link.py plain'
+    if "unproven_refs" not in cur:
+        return (
+            None,
+            "name_splits.json predates the binding checks: run tools/link/measure_link.py plain",
+        )
     if not BASELINE.exists():
-        return False, 'no baseline %s' % BASELINE.relative_to(ROOT)
-    base = json.loads(BASELINE.read_text(encoding='utf-8'))
+        return False, "no baseline %s" % BASELINE.relative_to(ROOT)
+    base = json.loads(BASELINE.read_text(encoding="utf-8"))
     worse, parts = [], []
     for label, get, key in METRICS:
         b = base.get(key)
-        parts.append('%s %d (baseline %s)' % (label, get(cur), b))
+        parts.append("%s %d (baseline %s)" % (label, get(cur), b))
         if b is None or get(cur) > b:
             worse.append(label)
-    listed, allowed = len(exceptions()), base.get('exceptions', 0)
-    parts.append('exceptions listed %d (baseline %d)' % (listed, allowed))
+    listed, allowed = len(exceptions()), base.get("exceptions", 0)
+    parts.append("exceptions listed %d (baseline %d)" % (listed, allowed))
     if listed > allowed:
-        worse.append('the exception list (it may only shrink)')
-    msg = ', '.join(parts)
+        worse.append("the exception list (it may only shrink)")
+    msg = ", ".join(parts)
     if worse:
-        return False, msg + ': grew: %s (build/link/plain/name_splits.json lists them)' % ', '.join(worse)
+        return (
+            False,
+            msg
+            + ": grew: %s (build/link/plain/name_splits.json lists them)"
+            % ", ".join(worse),
+        )
     return True, msg
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--check', action='store_true', help='compare with the baseline; exit 1 when a count grew')
-    ap.add_argument('--update', action='store_true', help='set the baseline to the current counts')
-    ap.add_argument('--force', action='store_true', help='with --update: also when a count grew')
-    ap.add_argument('--tsv', help='write the splits to this file (and <stem>.unproven.tsv, <stem>.types.tsv)')
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument(
+        "--check",
+        action="store_true",
+        help="compare with the baseline; exit 1 when a count grew",
+    )
+    ap.add_argument(
+        "--update", action="store_true", help="set the baseline to the current counts"
+    )
+    ap.add_argument(
+        "--force", action="store_true", help="with --update: also when a count grew"
+    )
+    ap.add_argument(
+        "--tsv",
+        help="write the splits to this file (and <stem>.unproven.tsv, <stem>.types.tsv)",
+    )
     a = ap.parse_args()
     if not OUTPUT.exists():
-        raise SystemExit('no %s: run tools/link/measure_link.py plain' % OUTPUT)
-    cur = apply_exceptions(json.loads(OUTPUT.read_text(encoding='utf-8')))
+        raise SystemExit("no %s: run tools/link/measure_link.py plain" % OUTPUT)
+    cur = apply_exceptions(json.loads(OUTPUT.read_text(encoding="utf-8")))
     print(line(cur))
-    for r in cur['excepted']:
-        print('  excepted %s %s %s' % (r['kind'], r['address'], ' '.join(r['names'])))
-    print('  splits %s' % json.dumps(cur['by_kind']))
-    print('  unproven %s' % json.dumps(cur['unproven_refs']['by_how']))
-    print('  types %s' % json.dumps(cur['type_mismatches']['by_kind']))
+    for r in cur["excepted"]:
+        print("  excepted %s %s %s" % (r["kind"], r["address"], " ".join(r["names"])))
+    print("  splits %s" % json.dumps(cur["by_kind"]))
+    print("  unproven %s" % json.dumps(cur["unproven_refs"]["by_how"]))
+    print("  types %s" % json.dumps(cur["type_mismatches"]["by_kind"]))
     if a.tsv:
         write_tsv(cur, a.tsv)
     ok, msg = gate()
     if a.update:
-        if cur.get('partial'):
-            raise SystemExit('refused: a partial link (--only)')
+        if cur.get("partial"):
+            raise SystemExit("refused: a partial link (--only)")
         if ok is False and BASELINE.exists() and not a.force:
-            raise SystemExit('refused: %s' % msg)
-        BASELINE.write_text(json.dumps(dict(
-            count=cur['count'], by_kind=cur['by_kind'], unproven_refs=cur['unproven_refs']['count'],
-            unproven_by_how=cur['unproven_refs']['by_how'], type_mismatches=cur['type_mismatches']['count'],
-            type_mismatches_by_kind=cur['type_mismatches']['by_kind'], exceptions=len(exceptions())), indent=1) + '\n', encoding='utf-8')
-        print('baseline written: %s' % line(cur))
+            raise SystemExit("refused: %s" % msg)
+        BASELINE.write_text(
+            json.dumps(
+                dict(
+                    count=cur["count"],
+                    by_kind=cur["by_kind"],
+                    unproven_refs=cur["unproven_refs"]["count"],
+                    unproven_by_how=cur["unproven_refs"]["by_how"],
+                    type_mismatches=cur["type_mismatches"]["count"],
+                    type_mismatches_by_kind=cur["type_mismatches"]["by_kind"],
+                    exceptions=len(exceptions()),
+                ),
+                indent=1,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        print("baseline written: %s" % line(cur))
         return
     if a.check:
         print(msg)
         sys.exit(0 if ok is True else 1)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

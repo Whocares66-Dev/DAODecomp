@@ -8,6 +8,7 @@
   DAOAddressLibrary tools/facts_dump.py writes from the ghidra-dao database ($CHAIN_CACHE/facts or
   %LOCALAPPDATA%/paragon-chain/facts, one 0xADDR.json a function).
 """
+
 import csv
 import functools
 import json
@@ -15,26 +16,40 @@ import os
 import re
 from pathlib import Path
 
-ADDRLIB = Path(os.environ.get('DAO_ADDRLIB', r'C:\project\DAOAddressLibrary'))
-EXE = Path(os.environ.get('DAO_EXE', ADDRLIB / 'game' / 'gog' / 'DAOrigins.exe'))
-FACTS = Path(os.environ.get('CHAIN_CACHE', Path(os.environ.get('LOCALAPPDATA', '')) / 'paragon-chain')) / 'facts'
-VTABLES = FACTS.parent / 'vtables'
+ADDRLIB = Path(os.environ.get("DAO_ADDRLIB", r"C:\project\DAOAddressLibrary"))
+EXE = Path(os.environ.get("DAO_EXE", ADDRLIB / "game" / "gog" / "DAOrigins.exe"))
+FACTS = (
+    Path(
+        os.environ.get(
+            "CHAIN_CACHE", Path(os.environ.get("LOCALAPPDATA", "")) / "paragon-chain"
+        )
+    )
+    / "facts"
+)
+VTABLES = FACTS.parent / "vtables"
 REPO = Path(__file__).resolve().parent.parent
 
-NON_ENGINE = ('ThirdParty:', 'Compiler:', 'Linker:')
+NON_ENGINE = ("ThirdParty:", "Compiler:", "Linker:")
 
 
 @functools.lru_cache(maxsize=None)
 def third_party(*parts):
     """third_party/<parts> of this checkout, else of the main checkout (a git worktree shares the ignored folder)."""
     import subprocess
-    here = REPO.joinpath('third_party', *parts)
+
+    here = REPO.joinpath("third_party", *parts)
     if here.exists():
         return here
     try:
-        common = subprocess.run(['git', 'rev-parse', '--git-common-dir'], cwd=str(REPO), capture_output=True,
-                                text=True, creationflags=0x08000000).stdout.strip()
-        main = (REPO / common).resolve().parent.joinpath('third_party', *parts)
+        common = subprocess.run(
+            ["git", "rev-parse", "--git-common-dir"],
+            cwd=str(REPO),
+            capture_output=True,
+            text=True,
+            creationflags=0x08000000,
+            check=False,
+        ).stdout.strip()
+        main = (REPO / common).resolve().parent.joinpath("third_party", *parts)
         if common and main.exists():
             return main
     except OSError:
@@ -44,30 +59,34 @@ def third_party(*parts):
 
 def check_work(default):
     # A source-job Codex CLI runs with only its draft directory writable.
-    return Path(os.environ.get('DAO_CHECK_WORK') or default)
+    return Path(os.environ.get("DAO_CHECK_WORK") or default)
 
 
 def _cached(name, sources, build):
     """build() once per change of its source files, kept as a pickle under build/out: every check, packet and
     accept is its own process, and parsing the 100k-row table each time was most of a check's CPU."""
     import pickle
+
     stamp = [(str(p), p.stat().st_mtime_ns) for p in sources]
-    cache = REPO / 'build' / 'out' / 'cache' / (name + '.pickle')
+    cache = REPO / "build" / "out" / "cache" / (name + ".pickle")
     try:
-        with open(cache, 'rb') as f:
+        with open(cache, "rb") as f:
             got_stamp, value = pickle.load(f)
         if got_stamp == stamp:
             return value
     except (OSError, EOFError, pickle.UnpicklingError, ValueError):
         pass
     value = build()
-    if os.environ.get('DAO_CHECK_WORK'):
-        return value  # private checker processes read shared caches but never publish them
+    if os.environ.get("DAO_CHECK_WORK"):
+        return (
+            value  # private checker processes read shared caches but never publish them
+        )
     cache.parent.mkdir(parents=True, exist_ok=True)
     import uuid
-    tmp = cache.with_name('%s.%d.%s.tmp' % (name, os.getpid(), uuid.uuid4().hex[:8]))
+
+    tmp = cache.with_name("%s.%d.%s.tmp" % (name, os.getpid(), uuid.uuid4().hex[:8]))
     try:
-        with open(tmp, 'wb') as f:
+        with open(tmp, "wb") as f:
             pickle.dump((stamp, value), f, protocol=pickle.HIGHEST_PROTOCOL)
         os.replace(tmp, cache)
     except OSError:  # another process won the race: its copy is as good
@@ -78,49 +97,61 @@ def _cached(name, sources, build):
 @functools.lru_cache(None)
 def table():
     """address -> {id, kind, name, comment}"""
-    return _cached('table', [ADDRLIB / 'data' / 'addresses.csv'], _table)
+    return _cached("table", [ADDRLIB / "data" / "addresses.csv"], _table)
 
 
 def _table():
     out = {}
-    with open(ADDRLIB / 'data' / 'addresses.csv', encoding='utf-8') as f:
+    with open(ADDRLIB / "data" / "addresses.csv", encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            a = row.get('gog-1.05')
+            a = row.get("gog-1.05")
             if a:
                 # several IDs can share a GOG address (functions other builds keep apart, folded here); the lowest ID
                 # is the address's primary row (addr-lib-agent, 2026-11-24)
-                addr, rid = int(a, 16), int(row['id'])
-                if addr not in out or rid < out[addr]['id']:
-                    out[addr] = dict(id=rid, kind=row['kind'], name=row['name'], comment=row['comment'])
+                addr, rid = int(a, 16), int(row["id"])
+                if addr not in out or rid < out[addr]["id"]:
+                    out[addr] = dict(
+                        id=rid,
+                        kind=row["kind"],
+                        name=row["name"],
+                        comment=row["comment"],
+                    )
     return out
 
 
 @functools.lru_cache(None)
 def subsystems():
     """id -> (subsystem, class, how)"""
+
     def build():
-        with open(ADDRLIB / 'data' / 'subsystems.csv', encoding='utf-8') as f:
-            return {int(r['id']): (r['subsystem'], r['class'], r['how']) for r in csv.DictReader(f)}
-    return _cached('subsystems', [ADDRLIB / 'data' / 'subsystems.csv'], build)
+        with open(ADDRLIB / "data" / "subsystems.csv", encoding="utf-8") as f:
+            return {
+                int(r["id"]): (r["subsystem"], r["class"], r["how"])
+                for r in csv.DictReader(f)
+            }
+
+    return _cached("subsystems", [ADDRLIB / "data" / "subsystems.csv"], build)
 
 
 def subsystem(address):
     t = table().get(address)
-    return subsystems().get(t['id'], ('unknown', '', ''))[0] if t else 'unknown'
+    return subsystems().get(t["id"], ("unknown", "", ""))[0] if t else "unknown"
 
 
 @functools.lru_cache(None)
 def fixes():
     """address -> [(what, value, why)]"""
-    return _cached('fixes', [ADDRLIB / 'data' / 'ghidra_fixes.csv'], _fixes)
+    return _cached("fixes", [ADDRLIB / "data" / "ghidra_fixes.csv"], _fixes)
 
 
 def _fixes():
     out = {}
-    with open(ADDRLIB / 'data' / 'ghidra_fixes.csv', encoding='utf-8') as f:
+    with open(ADDRLIB / "data" / "ghidra_fixes.csv", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             try:
-                out.setdefault(int(r['address'], 16), []).append((r['what'], r['value'], r['why']))
+                out.setdefault(int(r["address"], 16), []).append(
+                    (r["what"], r["value"], r["why"])
+                )
             except ValueError:
                 pass
     return out
@@ -130,33 +161,36 @@ def _fixes():
 def structs():
     """struct name -> [rows]"""
     out = {}
-    with open(ADDRLIB / 'data' / 'structs.csv', encoding='utf-8') as f:
+    with open(ADDRLIB / "data" / "structs.csv", encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            out.setdefault(r['struct'], []).append(r)
+            out.setdefault(r["struct"], []).append(r)
     return out
 
 
 def facts(address):
-    p = FACTS / ('0x%08X.json' % address)
+    p = FACTS / ("0x%08X.json" % address)
     if not p.exists():
         return None
-    v = json.loads(p.read_text(encoding='utf-8')).get('value') or None
+    v = json.loads(p.read_text(encoding="utf-8")).get("value") or None
     return v
 
 
 _SRC_FILES = {}
 
 
-def src_files(pattern='.cpp'):
+def src_files(pattern=".cpp"):
     """Every src/ file ending in pattern, recursively, sorted like sorted(Path.rglob()): os.scandir, which on Windows
     lists a directory's entries in one call (2026-11-20: three pathlib rglobs of ~21,000 files were half a packet)."""
     import os
     import time
+
     hit = _SRC_FILES.get(pattern)
-    if hit and time.time() - hit[0] < 5:  # one packet asks several times; a long-lived process never keeps it stale
+    if (
+        hit and time.time() - hit[0] < 5
+    ):  # one packet asks several times; a long-lived process never keeps it stale
         return list(hit[1])
     out = []
-    stack = [str(REPO / 'src')]
+    stack = [str(REPO / "src")]
     while stack:
         d = stack.pop()
         try:
@@ -178,39 +212,81 @@ def extent(address):
     v = facts(address)
     if not v:
         return None
-    for lo, hi in v.get('ranges', []):
-        lo, hi = int(lo, 16), int(hi, 16)
+    for lo_s, hi_s in v.get("ranges", []):
+        lo, hi = int(lo_s, 16), int(hi_s, 16)
         if lo == address:
             return hi - lo + 1
     return None
 
 
 def vtable_record(cls):
-    p = VTABLES / (re.sub(r'[<>:"/\\|?*]', '_', cls) + '.json')
-    return json.loads(p.read_text(encoding='utf-8')) if p.exists() else None
+    p = VTABLES / (re.sub(r'[<>:"/\\|?*]', "_", cls) + ".json")
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
 # --- a small MSVC demangler: the qualified name only, enough to check that a symbol names what its address is ---
 
-_OPS = {'0': None, '1': None, '2': 'operator new', '3': 'operator delete', '4': 'operator=', '5': 'operator>>',
-        '6': 'operator<<', '7': 'operator!', '8': 'operator==', '9': 'operator!=', 'A': 'operator[]',
-        'B': 'operator ', 'C': 'operator->', 'D': 'operator*', 'E': 'operator++', 'F': 'operator--',
-        'G': 'operator-', 'H': 'operator+', 'I': 'operator&', 'J': 'operator->*', 'K': 'operator/',
-        'L': 'operator%', 'M': 'operator<', 'N': 'operator<=', 'O': 'operator>', 'P': 'operator>=',
-        'Q': 'operator,', 'R': 'operator()', 'S': 'operator~', 'T': 'operator^', 'U': 'operator|',
-        'V': 'operator&&', 'W': 'operator||', 'X': 'operator*=', 'Y': 'operator+=', 'Z': 'operator-=',
-        '_0': 'operator/=', '_1': 'operator%=', '_2': 'operator>>=', '_3': 'operator<<=', '_4': 'operator&=',
-        '_5': 'operator|=', '_6': 'operator^=', '_7': 'vftable', '_8': 'vbtable', '_E': 'vector deleting destructor',
-        '_G': 'scalar deleting destructor', '_F': 'default constructor closure', '_U': 'operator new[]', '_V': 'operator delete[]'}
+_OPS = {
+    "0": None,
+    "1": None,
+    "2": "operator new",
+    "3": "operator delete",
+    "4": "operator=",
+    "5": "operator>>",
+    "6": "operator<<",
+    "7": "operator!",
+    "8": "operator==",
+    "9": "operator!=",
+    "A": "operator[]",
+    "B": "operator ",
+    "C": "operator->",
+    "D": "operator*",
+    "E": "operator++",
+    "F": "operator--",
+    "G": "operator-",
+    "H": "operator+",
+    "I": "operator&",
+    "J": "operator->*",
+    "K": "operator/",
+    "L": "operator%",
+    "M": "operator<",
+    "N": "operator<=",
+    "O": "operator>",
+    "P": "operator>=",
+    "Q": "operator,",
+    "R": "operator()",
+    "S": "operator~",
+    "T": "operator^",
+    "U": "operator|",
+    "V": "operator&&",
+    "W": "operator||",
+    "X": "operator*=",
+    "Y": "operator+=",
+    "Z": "operator-=",
+    "_0": "operator/=",
+    "_1": "operator%=",
+    "_2": "operator>>=",
+    "_3": "operator<<=",
+    "_4": "operator&=",
+    "_5": "operator|=",
+    "_6": "operator^=",
+    "_7": "vftable",
+    "_8": "vbtable",
+    "_E": "vector deleting destructor",
+    "_G": "scalar deleting destructor",
+    "_F": "default constructor closure",
+    "_U": "operator new[]",
+    "_V": "operator delete[]",
+}
 
 
 def _skip_number(s, i):
     """A template non-type number after '$0': '?' negative, one digit 0-9, or hex letters A-P ended by '@'."""
-    if s[i] == '?':
+    if s[i] == "?":
         i += 1
     if s[i].isdigit():
         return i + 1
-    j = s.index('@', i)
+    j = s.index("@", i)
     return j + 1
 
 
@@ -218,41 +294,45 @@ def _skip_type(s, i, back):
     """Skip one encoded type inside template arguments; returns the index after it. Names met inside are read with
     a table of their own (MSVC keeps a separate back-reference scope per template argument list)."""
     c = s[i]
-    if c in 'PQRS':  # pointer, const pointer, volatile pointer, ...: cv char (or '6' for a function) follows
-        if s[i + 1] == '6':
+    if (
+        c in "PQRS"
+    ):  # pointer, const pointer, volatile pointer, ...: cv char (or '6' for a function) follows
+        if s[i + 1] == "6":
             return _skip_func(s, i + 2, back)
-        if s[i + 1] == '8':  # pointer to member function: class name, then like a function
+        if (
+            s[i + 1] == "8"
+        ):  # pointer to member function: class name, then like a function
             _, j = _names(s, i + 2, [])
             return _skip_func(s, j + 1, back)
         j = i + 2
-        if s[j] == 'E':  # __ptr64 never occurs in x86 symbols; be safe
+        if s[j] == "E":  # __ptr64 never occurs in x86 symbols; be safe
             j += 1
         return _skip_type(s, j, back)
-    if c in 'AB' and s[i + 1] in 'ABCD':  # reference
+    if c in "AB" and s[i + 1] in "ABCD":  # reference
         return _skip_type(s, i + 2, back)
-    if c in 'VUTW' or (c == 'W' and s[i + 1].isdigit()):
+    if c in "VUTW" or (c == "W" and s[i + 1].isdigit()):
         j = i + 1
-        if c == 'W':
+        if c == "W":
             j += 1  # enum size digit
         _, j = _names(s, j, [])
         return j
-    if c == '$' and s.startswith('$$', i):
-        if s[i + 2] in 'QR':  # rvalue reference
+    if c == "$" and s.startswith("$$", i):
+        if s[i + 2] in "QR":  # rvalue reference
             return _skip_type(s, i + 4, back)
-        if s[i + 2] == 'C':  # cv-qualified type: $$C + cv char + type
+        if s[i + 2] == "C":  # cv-qualified type: $$C + cv char + type
             return _skip_type(s, i + 4, back)
-        if s[i + 2] == 'T':  # nullptr_t
+        if s[i + 2] == "T":  # nullptr_t
             return i + 3
         return _skip_type(s, i + 3, back)
-    if c == '_':
+    if c == "_":
         return i + 2
-    if c == 'Y':  # array: rank, dimensions, element
+    if c == "Y":  # array: rank, dimensions, element
         n = int(s[i + 1]) if s[i + 1].isdigit() else 1
         j = i + 2
         for _ in range(n):
             j = _skip_number(s, j)
         return _skip_type(s, j, back)
-    if c == '?':  # a modified type: ?A/?B + type
+    if c == "?":  # a modified type: ?A/?B + type
         return _skip_type(s, i + 2, back)
     return i + 1  # builtin or back-reference digit
 
@@ -261,14 +341,14 @@ def _skip_func(s, i, back):
     """After 'P6': calling convention, return type, argument types, '@' and 'Z'."""
     i += 1
     i = _skip_type(s, i, back)
-    if s[i] == 'X':
+    if s[i] == "X":
         i += 1
     else:
-        while s[i] not in '@Z':
+        while s[i] not in "@Z":
             i = _skip_type(s, i, back)
-        if s[i] == '@':
+        if s[i] == "@":
             i += 1
-    if s[i] == 'Z':
+    if s[i] == "Z":
         i += 1
     return i
 
@@ -276,41 +356,41 @@ def _skip_func(s, i, back):
 def _skip_mangled_symbol(s, i, back):
     """Skip a mangled symbol embedded in a template non-type argument ($1/$2/$H/$I/$J): name up to '@@', then
     storage/access code and function signature or variable type."""
-    if s[i] == '?':
+    if s[i] == "?":
         i += 1
-    if s[i] == '?':  # special name (??0, ??_G, ...)
-        i += 2 if s[i + 1] == '_' else 1
+    if s[i] == "?":  # special name (??0, ??_G, ...)
+        i += 2 if s[i + 1] == "_" else 1
     _, i = _names(s, i, [])
     c = s[i]
-    if c in 'YZ':  # free function: calling conv + sig
+    if c in "YZ":  # free function: calling conv + sig
         return _skip_func(s, i + 1, back)
-    if c in 'CDKLST':  # static member function: calling conv + sig
+    if c in "CDKLST":  # static member function: calling conv + sig
         return _skip_func(s, i + 1, back)
-    if c in 'ABEFIJMNQRUV':  # member function: this-cv + calling conv + sig
+    if c in "ABEFIJMNQRUV":  # member function: this-cv + calling conv + sig
         return _skip_func(s, i + 2, back)
-    if c in '01234':  # data: type + cv char
+    if c in "01234":  # data: type + cv char
         i = _skip_type(s, i + 1, back)
         return i + 1
-    return s.index('@', i) + 1 if s[i] != '@' else i
+    return s.index("@", i) + 1 if s[i] != "@" else i
 
 
 def _skip_targs(s, i):
     """Template argument list after '?$Name@': types and '$' non-type arguments up to the closing '@'."""
     back = []
-    while s[i] != '@':
-        if s[i] == '$' and not s.startswith('$$', i):
+    while s[i] != "@":
+        if s[i] == "$" and not s.startswith("$$", i):
             k = s[i + 1]
-            if k == '0':
+            if k == "0":
                 i = _skip_number(s, i + 2)
-            elif k in '12':  # address of a member / function / global
+            elif k in "12":  # address of a member / function / global
                 i = _skip_mangled_symbol(s, i + 2, back)
-            elif k in 'HIJ':  # member function pointer with 1/2/3 integer offsets
+            elif k in "HIJ":  # member function pointer with 1/2/3 integer offsets
                 i = _skip_mangled_symbol(s, i + 2, back)
-                for _ in range('HIJ'.index(k) + 1):
+                for _ in range("HIJ".index(k) + 1):
                     i = _skip_number(s, i)
             else:
-                i += 3 if k == 'D' else 2  # $D<n>: template parameter index
-                if k == 'D':
+                i += 3 if k == "D" else 2  # $D<n>: template parameter index
+                if k == "D":
                     i = _skip_number(s, i - 1)
         else:
             i = _skip_type(s, i, back)
@@ -320,19 +400,19 @@ def _skip_targs(s, i):
 def _names(s, i, back):
     """Read name fragments up to '@@' (or a lone '@' end); returns (list innermost-first, index after)."""
     parts = []
-    while i < len(s) and s[i] != '@':
+    while i < len(s) and s[i] != "@":
         if s[i].isdigit():
-            parts.append(back[int(s[i])] if int(s[i]) < len(back) else '?')
+            parts.append(back[int(s[i])] if int(s[i]) < len(back) else "?")
             i += 1
-        elif s.startswith('?$', i):
-            j = s.index('@', i + 2)
-            name = s[i + 2:j]
+        elif s.startswith("?$", i):
+            j = s.index("@", i + 2)
+            name = s[i + 2 : j]
             k = _skip_targs(s, j + 1)
-            parts.append(name + '<>')
-            back.append(name + '<>')
+            parts.append(name + "<>")
+            back.append(name + "<>")
             i = k
         else:
-            j = s.index('@', i)
+            j = s.index("@", i)
             name = s[i:j]
             parts.append(name)
             if name not in back:
@@ -343,37 +423,41 @@ def _names(s, i, back):
 
 def demangle(sym):
     """'?Get@Foo@NS@@QAEHXZ' -> 'NS::Foo::Get'. None when the symbol is not a C++ name this can read."""
-    if sym.startswith('__imp_'):
+    if sym.startswith("__imp_"):
         sym = sym[6:]
-    if not sym.startswith('?'):
-        return sym[1:].split('@')[0] if sym.startswith('_') else None  # C: one '_' added by cdecl/stdcall decoration
+    if not sym.startswith("?"):
+        return (
+            sym[1:].split("@")[0] if sym.startswith("_") else None
+        )  # C: one '_' added by cdecl/stdcall decoration
     try:
         back = []
-        if sym.startswith('??'):
+        if sym.startswith("??"):
             code = sym[2]
             i = 3
-            if code == '_':
+            if code == "_":
                 code = sym[2:4]
                 i = 4
-            if code == '$':  # a function template instance: ??$Name@<arguments>@<scope>@@
-                j = sym.index('@', 3)
-                if sym[3] == '?':
+            if (
+                code == "$"
+            ):  # a function template instance: ??$Name@<arguments>@<scope>@@
+                j = sym.index("@", 3)
+                if sym[3] == "?":
                     return None  # an operator or constructor template: not read
                 scope, _ = _names(sym, _skip_targs(sym, j + 1), back)
-                return '::'.join(list(reversed(scope)) + [sym[3:j] + '<>'])
+                return "::".join(list(reversed(scope)) + [sym[3:j] + "<>"])
             scope, _ = _names(sym, i, back)
-            cls = scope[0].rstrip('<>') if scope else ''
-            if code == '0':
+            cls = scope[0].rstrip("<>") if scope else ""
+            if code == "0":
                 head = cls
-            elif code == '1':
-                head = '~' + cls
+            elif code == "1":
+                head = "~" + cls
             else:
                 head = _OPS.get(code)
                 if head is None:
                     return None
-            return '::'.join(list(reversed(scope)) + [head])
+            return "::".join(list(reversed(scope)) + [head])
         parts, _ = _names(sym, 1, back)
-        return '::'.join(reversed(parts))
+        return "::".join(reversed(parts))
     except (ValueError, IndexError):
         return None
 
@@ -381,38 +465,48 @@ def demangle(sym):
 def strip_templates(name):
     out, depth = [], 0
     for ch in name:
-        if ch == '<':
+        if ch == "<":
             depth += 1
-        elif ch == '>':
+        elif ch == ">":
             depth -= 1
         elif depth == 0:
             out.append(ch)
-    return ''.join(out).replace(' ', '')
+    return "".join(out).replace(" ", "")
 
 
 def _norm(n):
     """Compiler-generated names: drop quotes and adjustor suffixes; a vector deleting destructor in a vftable is the
     scalar one when the program never deletes an array of the class."""
-    n = re.sub(r"`adjustor\{\d+\}'", '', n)
+    n = re.sub(r"`adjustor\{\d+\}'", "", n)
     # a library name may carry its parameter list, and a const qualifier after it: wstring(const char*),
     # ECString::operator+(const wchar_t*) const
-    n = re.sub(r'\([^()]*\)(\s*const)?$', '', n)
-    m = re.match(r'^[\w.]+\.dll!_?(\w+?)(?:@\d+)?$', n, flags=re.I)
+    n = re.sub(r"\([^()]*\)(\s*const)?$", "", n)
+    m = re.match(r"^[\w.]+\.dll!_?(\w+?)(?:@\d+)?$", n, flags=re.I)
     if m:  # an import: user32.dll!ShowWindow, binkw32.dll!_BinkPause@8 are the functions ShowWindow, BinkPause
         n = m.group(1)
-    n = re.sub(r'\?\d+\?\?(?:\?0)?', '', n)  # a function-local static (scope < 10, incl. ctor ?0): Class::?1???0Class::var -> Class::Class::var
-    n = re.sub(r'\?\?(?:\?0)?([^:]+)::\?[A-P]+::', r'\1::', n)  # a function-local static (scope >= 10): Class::??Func::?BC::var -> Class::Func::var
-    n = n.replace('`', '').replace("'", '').replace('vector deleting destructor', 'scalar deleting destructor')
+    n = re.sub(
+        r"\?\d+\?\?(?:\?0)?", "", n
+    )  # a function-local static (scope < 10, incl. ctor ?0): Class::?1???0Class::var -> Class::Class::var
+    n = re.sub(
+        r"\?\?(?:\?0)?([^:]+)::\?[A-P]+::", r"\1::", n
+    )  # a function-local static (scope >= 10): Class::??Func::?BC::var -> Class::Func::var
+    n = (
+        n.replace("`", "")
+        .replace("'", "")
+        .replace("vector deleting destructor", "scalar deleting destructor")
+    )
     # the standard typedefs are their templates: std::wstring::assign is std::basic_string<wchar_t,...>::assign
-    n = re.sub(r'\bstd::wstring\b', 'std::basic_string<wchar_t>', n)
-    n = re.sub(r'\bstd::string\b', 'std::basic_string<char>', n)
+    n = re.sub(r"\bstd::wstring\b", "std::basic_string<wchar_t>", n)
+    n = re.sub(r"\bstd::string\b", "std::basic_string<char>", n)
     # and its constructor and destructor are basic_string's: std::wstring::wstring, ~wstring (2026-11-20: 36 triaged)
-    n = re.sub(r'(std::basic_string<[^:]*>)::(~?)w?string(?=$|\()', r'\1::\2basic_string', n)
+    n = re.sub(
+        r"(std::basic_string<[^:]*>)::(~?)w?string(?=$|\()", r"\1::\2basic_string", n
+    )
     # the address library names a container's inherited members by the container (std::map<K,V>::find), the symbol
     # by the base that defines them (std::_Tree<std::_Tmap_traits<K,V,...>>::find): one name for both (addr-lib-agent,
     # 2026-11-19, issue #14). Likewise stdext::hash_map/hash_set over stdext::_Hash.
-    n = re.sub(r'\b(?:std::)?(?:multi)?(?:map|set)(?=<|::)', 'std::_Tree', n)
-    n = re.sub(r'\b(?:stdext::)?hash_(?:multi)?(?:map|set)(?=<|::)', 'stdext::_Hash', n)
+    n = re.sub(r"\b(?:std::)?(?:multi)?(?:map|set)(?=<|::)", "std::_Tree", n)
+    n = re.sub(r"\b(?:stdext::)?hash_(?:multi)?(?:map|set)(?=<|::)", "stdext::_Hash", n)
     return n
 
 
@@ -420,90 +514,132 @@ def overload_suffix(symbol, demangled, library):
     """An overload the library marks with its parameter's class: GUI::DragonAgeGUISystem::HandleMessage_SetFullScreenGUIMessage
     is HandleMessage(const SetFullScreenGUIMessage &) (the exe's RTTI names the message handlers' member pointer
     HandleMessage, overloaded per message: 2026-12-02). symbol: decorated; library: the library's qualified name."""
-    want = strip_templates(_norm(library)).split('::')[-2:]
-    got = strip_templates(_norm(demangled)).split('::')[-2:]
-    if len(want) != 2 or got[:-1] != want[:-1] or not want[-1].startswith(got[-1] + '_'):
+    want = strip_templates(_norm(library)).split("::")[-2:]
+    got = strip_templates(_norm(demangled)).split("::")[-2:]
+    if (
+        len(want) != 2
+        or got[:-1] != want[:-1]
+        or not want[-1].startswith(got[-1] + "_")
+    ):
         return False
-    return bool(re.search(r'[AP][AB][VU]%s@' % re.escape(want[-1][len(got[-1]) + 1:]), symbol))
+    return bool(
+        re.search(r"[AP][AB][VU]%s@" % re.escape(want[-1][len(got[-1]) + 1 :]), symbol)
+    )
 
 
 def names_agree(symbol, address):
     """None: nothing to check (no name at the address, or the symbol is unreadable); True/False otherwise.
     Compares the last two components of the qualified name, template arguments dropped."""
-    d = None if symbol.startswith('??$') else demangle(symbol)  # function templates: not compared (as before)
-    if d is None or re.search(r'\$S\d+$', d) or re.search(r'\?\$S\d+@', symbol):
+    d = (
+        None if symbol.startswith("??$") else demangle(symbol)
+    )  # function templates: not compared (as before)
+    if d is None or re.search(r"\$S\d+$", d) or re.search(r"\?\$S\d+@", symbol):
         return None  # unreadable, or compiler-made (a static-init guard ?$S1@ has no name in any source; a template whose
         # name starts with S, like ?$SynchSafePointer, is not one)
-    if re.match(r'_{0,2}(?:ehhandler|ehfuncinfo|unwindfunclet|catchsym|tryblocktable|unwindtable)\$', symbol) or \
-            re.match(r'_{0,2}(?:ehhandler|ehfuncinfo|unwindfunclet)\$', d):
+    if re.match(
+        r"_{0,2}(?:ehhandler|ehfuncinfo|unwindfunclet|catchsym|tryblocktable|unwindtable)\$",
+        symbol,
+    ) or re.match(r"_{0,2}(?:ehhandler|ehfuncinfo|unwindfunclet)\$", d):
         return None  # the compiler's exception tables and handlers for a function: no name of their own, bytes compared
     # a placeholder name (FUN_<addr>) counts at its own address; only the symbol's own last component is the
     # placeholder (2026-11-20: FUN_a::FUN_b compared the class's address)
-    m = re.search(r'(?:FUN|DAT|LAB|PTR|sub|unk|g)_?(?:0x)?([0-9a-fA-F]{8})\b', d.split('::')[-1])
+    m = re.search(
+        r"(?:FUN|DAT|LAB|PTR|sub|unk|g)_?(?:0x)?([0-9a-fA-F]{8})\b", d.split("::")[-1]
+    )
     if m:
         return int(m.group(1), 16) == address
     t = table().get(address)
-    if t and re.match(r'^[\w.]+\.dll!\d+$', t['name'] or '', re.I):
+    if t and re.match(r"^[\w.]+\.dll!\d+$", t["name"] or "", re.I):
         return None  # an import by ordinal: the table has no name for it
-    if not t or not t['name'] or t['kind'] == 'retired' or t['name'].startswith('Stub::'):
+    if (
+        not t
+        or not t["name"]
+        or t["kind"] == "retired"
+        or t["name"].startswith("Stub::")
+    ):
         return None  # unnamed, or folded code named for what it does (any source name may be right)
-    want = strip_templates(_norm(t['name'])).split('::')[-2:]
-    got = strip_templates(_norm(d)).split('::')[-2:]
+    want = strip_templates(_norm(t["name"])).split("::")[-2:]
+    got = strip_templates(_norm(d)).split("::")[-2:]
     if want == got:
         return True
-    if got[-1] == 'operator' and want[-1].startswith('operator') and got[:-1] == want[:-1]:
-        return True  # conversion operator ??B: demangle() drops the conversion target type
-    for other in folds().get(t['id'], ()):
-        if strip_templates(_norm(other)).split('::')[-2:] == got:
+    if (
+        got[-1] == "operator"
+        and want[-1].startswith("operator")
+        and got[:-1] == want[:-1]
+    ):
+        return (
+            True  # conversion operator ??B: demangle() drops the conversion target type
+        )
+    for other in folds().get(t["id"], ()):
+        if strip_templates(_norm(other)).split("::")[-2:] == got:
             return True  # identical code the linker folded: the library records this as another true name (folds.csv)
-    if len(want) == 2 and want[1].startswith(want[0] + '_') and got == [want[0], want[0]]:
+    if (
+        len(want) == 2
+        and want[1].startswith(want[0] + "_")
+        and got == [want[0], want[0]]
+    ):
         return True  # a constructor overload the library marks with a suffix (Renderer::Renderer_Texture): 17 left
-                     # by addr-lib-agent until the parameter types are known (2026-11-20)
-    if overload_suffix(symbol, d, t['name']):
+        # by addr-lib-agent until the parameter types are known (2026-11-20)
+    if overload_suffix(symbol, d, t["name"]):
         return True
-    if got == ['MemberFunctionMessageHandler', 'Handle'] and want[0] == 'MessageHandler' and \
-            re.fullmatch(r'Handle_\w+Receiver', want[1]):
+    if (
+        got == ["MemberFunctionMessageHandler", "Handle"]
+        and want[0] == "MessageHandler"
+        and re.fullmatch(r"Handle_\w+Receiver", want[1])
+    ):
         return True  # the message handler template's Handle, one body per receiver base offset: the library names each
-                     # by its receiver (MessageHandler::Handle_CCAreaReceiver, 2026-12-02)
-    if want[-1] == got[-1] and any(w == 'signature' and '__thiscall' in v for w, v, _ in fixes().get(address, [])) \
-            and len(strip_templates(_norm(t['name'])).split('::')) < len(strip_templates(_norm(d)).split('::')):
+        # by its receiver (MessageHandler::Handle_CCAreaReceiver, 2026-12-02)
+    if (
+        want[-1] == got[-1]
+        and any(
+            w == "signature" and "__thiscall" in v
+            for w, v, _ in fixes().get(address, [])
+        )
+        and len(strip_templates(_norm(t["name"])).split("::"))
+        < len(strip_templates(_norm(d)).split("::"))
+    ):
         return True  # a free function the library knows takes its first argument in ecx (a same-file custom
-                     # convention): a caller can only reproduce the call by declaring it a member; its own name is checked
-    if re.search(r'<[^<>]*>$', t['name']) and want[-1] == got[-1]:
+        # convention): a caller can only reproduce the call by declaring it a member; its own name is checked
+    if re.search(r"<[^<>]*>$", t["name"]) and want[-1] == got[-1]:
         return True  # the library writes template arguments on the function (Core::MapTryFind<unsigned int,?>):
-                     # the owner it would be a member of is not recorded, so the function's own name is what to check
-    if got[-1] == 'vftable' and want[-1].startswith('vftable') and got[:-1] == want[:-1]:
+        # the owner it would be a member of is not recorded, so the function's own name is what to check
+    if (
+        got[-1] == "vftable"
+        and want[-1].startswith("vftable")
+        and got[:-1] == want[:-1]
+    ):
         return True  # a class's second table: the library names it vftable_at_<offset>
-    if 'deletingdestructor' in got[-1] and (want[-1].startswith('~') or 'deletingdestructor' in want[-1]):
+    if "deletingdestructor" in got[-1] and (
+        want[-1].startswith("~") or "deletingdestructor" in want[-1]
+    ):
         return None  # compiler-generated, identical for a class and its base, folded: its bytes are compared anyway
-    if got[-1].startswith('~') and got[:-1] == want[:-1]:
+    if got[-1].startswith("~") and got[:-1] == want[:-1]:
         return None  # an inline destructor that only calls a member (vector::~vector -> _Tidy) folds into it
     if foldable(address):
         return None  # identical tiny functions share one address: the library's name may be another twin's
     return False
 
 
-
 @functools.lru_cache(None)
 def folds():
     """id -> [other true names]: identical code the linker folded under one address (addr-lib's data/folds.csv)."""
     out = {}
-    p = ADDRLIB / 'data' / 'folds.csv'
+    p = ADDRLIB / "data" / "folds.csv"
     if p.exists():
-        with open(p, encoding='utf-8') as f:
+        with open(p, encoding="utf-8") as f:
             for r in csv.DictReader(f):
-                out.setdefault(int(r['id']), []).append(r['name'])
+                out.setdefault(int(r["id"]), []).append(r["name"])
     return out
 
 
 @functools.lru_cache(None)
 def _shared_ids():
     out = set()
-    p = ADDRLIB / 'data' / 'notes.csv'
-    with open(p, encoding='utf-8') as f:
+    p = ADDRLIB / "data" / "notes.csv"
+    with open(p, encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            if r['flag'] in ('shared', 'ambiguous'):
-                out.add(int(r['id']))
+            if r["flag"] in ("shared", "ambiguous"):
+                out.add(int(r["id"]))
     return out
 
 
@@ -511,16 +647,26 @@ def _shared_ids():
 def _multi_slot():
     """Functions that fill more than one distinct vftable slot (different declaring class or slot): identical
     virtuals the linker folded into one, so one address carries several source names."""
+
     def build():
         seen = {}
-        for p in VTABLES.glob('*.json'):
-            for t in json.loads(p.read_text(encoding='utf-8'))['value'].get('vftables', []):
-                for sl in t['slots']:
+        for p in VTABLES.glob("*.json"):
+            for t in json.loads(p.read_text(encoding="utf-8"))["value"].get(
+                "vftables", []
+            ):
+                for sl in t["slots"]:
                     # a distinct (declaring class, slot, overriding class): the same override reached from several
                     # classes' tables, or the same code in several slots, both mean folding
-                    seen.setdefault(int(sl['function'], 16), set()).add((sl.get('declared'), sl['slot'], sl.get('defined')))
-        return {a for a, s in seen.items() if len({x[:2] for x in s}) > 1 or len({x[2] for x in s}) > 1}
-    return _cached('multi_slot2', sorted(VTABLES.glob('*.json'))[:1], build)
+                    seen.setdefault(int(sl["function"], 16), set()).add(
+                        (sl.get("declared"), sl["slot"], sl.get("defined"))
+                    )
+        return {
+            a
+            for a, s in seen.items()
+            if len({x[:2] for x in s}) > 1 or len({x[2] for x in s}) > 1
+        }
+
+    return _cached("multi_slot2", sorted(VTABLES.glob("*.json"))[:1], build)
 
 
 def foldable(address):
@@ -532,4 +678,4 @@ def foldable(address):
     if address in _multi_slot():
         return True
     t = table().get(address)
-    return bool(t and t['id'] in _shared_ids())
+    return bool(t and t["id"] in _shared_ids())

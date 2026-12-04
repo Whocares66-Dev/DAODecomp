@@ -2,6 +2,7 @@
 
 usage: python tools/bighdr/stdkinds.py include|src
 """
+
 import collections
 import re
 import sys
@@ -16,21 +17,28 @@ def main():
     kinds, ex = collections.Counter(), {}
     classes = collections.Counter()
     for f in std_files():
-        if not f.startswith(tree + '/'):
+        if not f.startswith(tree + "/"):
             continue
-        t = (ROOT / f).read_bytes().decode('utf-8', 'replace')
+        t = (ROOT / f).read_bytes().decode("utf-8", "replace")
         for _, _, b in blocks(t):
-            names = sorted(set(re.findall(r'\b(?:class|struct)\s+(\w+)\s*(?:<[^>{;]*>)?\s*(?::[^{;]*)?\{', b)))
-            fns = 'template<>' in b.replace(' ', '')
-            key = ','.join(names) or ('specializations' if fns else 'other')
+            names = sorted(
+                set(
+                    re.findall(
+                        r"\b(?:class|struct)\s+(\w+)\s*(?:<[^>{;]*>)?\s*(?::[^{;]*)?\{",
+                        b,
+                    )
+                )
+            )
+            fns = "template<>" in b.replace(" ", "")
+            key = ",".join(names) or ("specializations" if fns else "other")
             kinds[key] += 1
             ex.setdefault(key, f)
             for n in names:
                 classes[n] += 1
     for k, v in kinds.most_common(40):
-        print(v, k, '|', ex[k])
-    print('--- classes defined:', dict(classes.most_common(30)))
+        print(v, k, "|", ex[k])
+    print("--- classes defined:", dict(classes.most_common(30)))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

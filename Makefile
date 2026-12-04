@@ -15,6 +15,8 @@
 # Verification & quality targets:
 #   nmake gate                    Run all 9 verification gates (tools/link/gate_all.py)
 #   nmake lint                    Run hygiene, secret, hack, and stand-in checks (tools/lint.py --strict)
+#   nmake ruff                    Lint and format-check Python tools with ruff
+#   nmake ruff-format             Format Python tools with ruff
 #   nmake name-splits             Check measuring-link name splits against dev/name-splits-baseline.json
 #   nmake codegate                Check compiler-produced code & exe-fill against dev/codegate-baseline.json
 #   nmake layoutgate              Check class layouts, vftables, and init order against dev/layoutgate-baseline.json
@@ -42,7 +44,7 @@ BASE      = HEAD~1
 HEAD      = HEAD
 
 .PHONY: all full help toolchain third-party objs build link extract custom-exe exe final-link \
-        gate verify lint lint-strict name-splits codegate layoutgate header-gate status \
+        gate verify lint lint-strict ruff ruff-format name-splits codegate layoutgate header-gate status \
         check classcheck format format-check tidy packet next
 
 all: exe
@@ -61,6 +63,8 @@ help:
 	@echo   final-link    Run final_link.py layout check
 	@echo   gate          Run all 9 verification gates (tools/link/gate_all.py)
 	@echo   lint          Run tools/lint.py --strict
+	@echo   ruff          Lint and format-check Python tools with ruff
+	@echo   ruff-format   Format Python tools with ruff
 	@echo   name-splits   Check name splits baseline
 	@echo   codegate      Check codegate baseline
 	@echo   layoutgate    Check layoutgate baseline
@@ -104,6 +108,13 @@ lint:
 	$(PYTHON) tools/lint.py --strict
 
 lint-strict: lint
+
+ruff:
+	$(PYTHON) -m ruff check tools/
+	$(PYTHON) -m ruff format --check tools/
+
+ruff-format:
+	$(PYTHON) -m ruff format tools/
 
 name-splits:
 	$(PYTHON) tools/link/name_splits.py --check

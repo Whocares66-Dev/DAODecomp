@@ -22,6 +22,7 @@ stale units are rebuilt first, and the link refuses when one stays stale; --allo
 Outputs build/link/plain/{measure.exe, measure.map, link.log, summary.json, compare.json, name_splits.json}.
 usage: python tools/link/measure_link.py plain [--only REGEX] [--jobs 8]
 """
+
 import argparse
 import json
 import re
@@ -36,25 +37,35 @@ import linklib as L  # noqa: E402
 import name_splits  # noqa: E402
 import nonmatching  # noqa: E402  (tools/, on the path through linklib)
 
-BASE_FLAGS = ['/SUBSYSTEM:WINDOWS', '/MACHINE:X86', '/FORCE:MULTIPLE', '/FORCE:UNRESOLVED', '/NODEFAULTLIB:libc',
-              '/NODEFAULTLIB:msvcrt', '/NODEFAULTLIB:lgLcd.lib', '/IGNORE:4088']
+BASE_FLAGS = [
+    "/SUBSYSTEM:WINDOWS",
+    "/MACHINE:X86",
+    "/FORCE:MULTIPLE",
+    "/FORCE:UNRESOLVED",
+    "/NODEFAULTLIB:libc",
+    "/NODEFAULTLIB:msvcrt",
+    "/NODEFAULTLIB:lgLcd.lib",
+    "/IGNORE:4088",
+]
 
 
 def load_manifest(kind):
-    p = L.LINK / kind / 'manifest.json'
+    p = L.LINK / kind / "manifest.json"
     if not p.exists():
-        raise SystemExit('no %s objects: run tools/link/build_objs.py --set %s' % (kind, kind))
-    return json.loads(p.read_text(encoding='utf-8'))
+        raise SystemExit(
+            "no %s objects: run tools/link/build_objs.py --set %s" % (kind, kind)
+        )
+    return json.loads(p.read_text(encoding="utf-8"))
 
 
 def annotated_functions(plain):
     """[(src, address, symbol, per-file result)] for every annotated function the checker mapped to a symbol."""
-    out = []
-    for src, row in plain.items():
-        for r in row.get('results') or []:
-            if r.get('symbol') and r.get('address', '?') != '?':
-                out.append((src, int(r['address'], 16), r['symbol'], r))
-    return out
+    return [
+        (src, int(r["address"], 16), r["symbol"], r)
+        for src, row in plain.items()
+        for r in row.get("results") or []
+        if r.get("symbol") and r.get("address", "?") != "?"
+    ]
 
 
 def _symbols_job(path):
@@ -65,9 +76,22 @@ def _symbols_job(path):
 
 
 def _rewrite_job(args):
-    src, dst, binds, annotated, libsyms, vft, skip_exports, keep_alias, drop_comdats = args
+    src, dst, binds, annotated, libsyms, vft, skip_exports, keep_alias, drop_comdats = (
+        args
+    )
     stats = Counter()
-    d, r = L.rewrite(Path(src), Path(dst), binds, annotated, libsyms, stats, vft, skip_exports, keep_alias, drop_comdats)
+    d, r = L.rewrite(
+        Path(src),
+        Path(dst),
+        binds,
+        annotated,
+        libsyms,
+        stats,
+        vft,
+        skip_exports,
+        keep_alias,
+        drop_comdats,
+    )
     return d, r, stats
 
 
@@ -86,7 +110,11 @@ def shadowed_library_symbols(libs, own_code, all_def, libsyms, syms):
     want_drop = all_def & libsyms
     if not want_shadow and not want_drop:
         return set(), set()
-    owners = Counter(n for obj in syms.values() for n in obj.defined) if want_shadow else Counter()
+    owners = (
+        Counter(n for obj in syms.values() for n in obj.defined)
+        if want_shadow
+        else Counter()
+    )
     shadow, blocked, drop_comdats = set(), set(), set()
     for lib in libs:
         for _mn, body, msyms in L.read_archive(lib):
@@ -113,19 +141,19 @@ def exact_addresses(symbols, data_only=False):
     table = L.daodb.table()
     by_name = defaultdict(list)
     for addr, row in table.items():
-        if row['kind'] == 'data' and row['name']:
-            by_name[row['name']].append(addr)
-        elif not data_only and row['kind'] == 'function' and row['name']:
+        if row["kind"] == "data" and row["name"]:
+            by_name[row["name"]].append(addr)
+        elif not data_only and row["kind"] == "function" and row["name"]:
             # A row can spell out its parameters. Count all overloads before accepting a name-only match.
-            name = re.sub(r'(?<!operator)\([^()]*\)(?:\s*const)?$', '', row['name'])
+            name = re.sub(r"(?<!operator)\([^()]*\)(?:\s*const)?$", "", row["name"])
             by_name[name].append(addr)
     out = {}
     for sym in symbols:
-        name = L.undecorate(sym) if sym.startswith('?') else L.daodb.demangle(sym)
+        name = L.undecorate(sym) if sym.startswith("?") else L.daodb.demangle(sym)
         hits = by_name.get(name, [])
-        if not hits and data_only and re.fullmatch(r'DAT_[0-9a-fA-F]{8}', name or ''):
+        if not hits and data_only and re.fullmatch(r"DAT_[0-9a-fA-F]{8}", name or ""):
             addr = int(name[4:], 16)
-            if table.get(addr, {}).get('kind') == 'data':
+            if table.get(addr, {}).get("kind") == "data":
                 hits = [addr]
         if len(hits) == 1:
             out[sym] = hits[0]
@@ -142,8 +170,12 @@ def bind_data(syms, annotated, libsyms, code_addrs):
     for src, obj in syms.items():
         for sym in obj.data & mapped.keys():
             addr = mapped[sym]
-            if owners[sym] == per_address[addr] == 1 and sym not in libsyms and addr not in code_addrs:
-                bound[sym] = '0x%08X' % addr
+            if (
+                owners[sym] == per_address[addr] == 1
+                and sym not in libsyms
+                and addr not in code_addrs
+            ):
+                bound[sym] = "0x%08X" % addr
                 annotated.setdefault(src, {})[sym] = bound[sym]
     return bound
 
@@ -157,28 +189,42 @@ def duplicate_exports(syms, annotated):
     skip = defaultdict(set)
     for sym, sources in emitters.items():
         if len(sources) > 1:
-            owner = min(sources, key=lambda s: (sym not in annotated.get(s, {}), sym not in syms[s].defined, s))
+            owner = min(
+                sources,
+                key=lambda s: (
+                    sym not in annotated.get(s, {}),
+                    sym not in syms[s].defined,
+                    s,
+                ),
+            )
             for src in sources:
                 if src != owner:
                     skip[src].add(sym)
     return skip
 
 
-def library_gaps(log, all_def, libsyms, own_addr, linked_defs, members=(), everything=False):
+def library_gaps(
+    log, all_def, libsyms, own_addr, linked_defs, members=(), everything=False
+):
     """Supply only actual unresolved archive-member references. Prefer measured definitions at the same address.
     members: file names of library members linked as objects of their own (the final link's libobjs).
     everything: every unresolved reference counts (the final link: an object of ours can name a definition that
     rewrite() renamed too, e.g. a vftable emitted in another unit than the method)."""
-    lines = [line for line in log.splitlines()
-             if everything or re.match(r'^.*\.lib\([^)]+\)\s*:', line, re.I) or line.split(' : ', 1)[0] in members]
-    _, unresolved, _ = L.link_summary('\n'.join(lines))
-    missing = {n for n in unresolved - libsyms if not n.startswith('__imp_')}
+    lines = [
+        line
+        for line in log.splitlines()
+        if everything
+        or re.match(r"^.*\.lib\([^)]+\)\s*:", line, re.I)
+        or line.split(" : ", 1)[0] in members
+    ]
+    _, unresolved, _ = L.link_summary("\n".join(lines))
+    missing = {n for n in unresolved - libsyms if not n.startswith("__imp_")}
     absolute, alternates = {}, {}
     mapped = exact_addresses(missing - own_addr.keys())
     # Archives can also reference the original decorated name of a definition that rewrite() renamed.
     mapped.update({n: int(own_addr[n], 16) for n in missing & own_addr.keys()})
     for name, addr in mapped.items():
-        target = '__dao_%08X' % addr
+        target = "__dao_%08X" % addr
         if target in linked_defs:
             alternates[name] = target
         elif name not in all_def and name not in own_addr:
@@ -188,45 +234,69 @@ def library_gaps(log, all_def, libsyms, own_addr, linked_defs, members=(), every
 
 def tally(rows):
     """Status counts; identical, equivalent (NONMATCHING) and differs always present."""
-    c = Counter(v['status'] for v in rows)
-    return dict({k: c.pop(k, 0) for k in ('identical', 'equivalent', 'differs')}, **c)
+    c = Counter(v["status"] for v in rows)
+    return dict({k: c.pop(k, 0) for k in ("identical", "equivalent", "differs")}, **c)
 
 
 def compared_size(r):
     """The size an annotated function is compared at: a per-file MATCH proved its own size (Ghidra's extent can stop
     short); otherwise the exe's extent."""
-    own = r.get('match') or (r.get('byte_diffs') == 0 and not any(e.startswith('size') for e in r.get('errors') or []))
-    return r.get('size') if own else (r.get('original_size') or r.get('size'))
+    own = r.get("match") or (
+        r.get("byte_diffs") == 0
+        and not any(e.startswith("size") for e in r.get("errors") or [])
+    )
+    return r.get("size") if own else (r.get("original_size") or r.get("size"))
 
 
 def compare_all(mode_dir, funcs, name_of):
-    image, mapfile = mode_dir / 'measure.exe', mode_dir / 'measure.map'
+    image, mapfile = mode_dir / "measure.exe", mode_dir / "measure.map"
     if not image.exists():
-        raise SystemExit('the link wrote no image: see %s' % (mode_dir / 'link.log'))
+        raise SystemExit("the link wrote no image: see %s" % (mode_dir / "link.log"))
     cmp = L.Comparer(image, mapfile)
-    equivalent = nonmatching.equivalent()  # address -> the src file marking it NONMATCHING
+    equivalent = (
+        nonmatching.equivalent()
+    )  # address -> the src file marking it NONMATCHING
     out = {}
     for src, addr, sym, r in funcs:
         size = compared_size(r)
         if not size:
-            status, detail = 'absent', 'no size'
+            status, detail = "absent", "no size"
         else:
             status, detail = cmp.compare(name_of(sym, addr), addr, size)
-            if status == 'differs' and equivalent.get(addr) == src:
-                status = 'equivalent'  # a known, registered difference (detail keeps where)
-        out['0x%08X' % addr] = dict(file=src, symbol=sym, status=status, detail=detail,
-                                    per_file=('MATCH' if r.get('match') else 'bytes' if r.get('byte_diffs') else 'name'))
-    (mode_dir / 'compare.json').write_text(json.dumps(out, indent=0), encoding='utf-8')
+            if status == "differs" and equivalent.get(addr) == src:
+                status = (
+                    "equivalent"  # a known, registered difference (detail keeps where)
+                )
+        out["0x%08X" % addr] = dict(
+            file=src,
+            symbol=sym,
+            status=status,
+            detail=detail,
+            per_file=(
+                "MATCH"
+                if r.get("match")
+                else "bytes"
+                if r.get("byte_diffs")
+                else "name"
+            ),
+        )
+    (mode_dir / "compare.json").write_text(json.dumps(out, indent=0), encoding="utf-8")
     return out
 
 
-def link_dropping_corrupt(outdir, objects, libs, syslibs, flags, tries=20, name='measure'):
+def link_dropping_corrupt(
+    outdir, objects, libs, syslibs, flags, tries=20, name="measure"
+):
     """run_link, leaving out any object the linker rejects as corrupt (LNK1179 duplicate COMDAT: a unit that defines
     one function twice), one at a time. Returns (exit, log, dropped)."""
     objects, dropped = list(objects), []
     for _ in range(tries):
         rc, log = L.run_link(outdir, objects, libs, syslibs, flags, name)
-        m = re.search(r'^(\S+?) : fatal error LNK1179: invalid or corrupt file: duplicate COMDAT \'([^\']+)\'', log, re.M)
+        m = re.search(
+            r"^(\S+?) : fatal error LNK1179: invalid or corrupt file: duplicate COMDAT \'([^\']+)\'",
+            log,
+            re.M,
+        )
         if not m:
             return rc, log, dropped
         hit = [o for o in objects if Path(o).name == m.group(1)]
@@ -234,7 +304,10 @@ def link_dropping_corrupt(outdir, objects, libs, syslibs, flags, tries=20, name=
             return rc, log, dropped
         objects.remove(hit[0])
         dropped.append(dict(object=str(hit[0]), comdat=m.group(2)))
-        print('  left out %s (LNK1179 duplicate COMDAT %s)' % (m.group(1), m.group(2)), flush=True)
+        print(
+            "  left out %s (LNK1179 duplicate COMDAT %s)" % (m.group(1), m.group(2)),
+            flush=True,
+        )
     return rc, log, dropped
 
 
@@ -242,21 +315,34 @@ def thunk_addresses():
     """The exe's import thunks (Linker:ImportThunk): a reference must not be bound to one, or the link never pulls
     the import and the exe's thunk is a hole; the import library produces both."""
     subs = L.daodb.subsystems()
-    return {addr for addr, row in L.daodb.table().items() if subs.get(row['id'], ('',))[0] == 'Linker:ImportThunk'}
+    return {
+        addr
+        for addr, row in L.daodb.table().items()
+        if subs.get(row["id"], ("",))[0] == "Linker:ImportThunk"
+    }
 
 
 def exe_sections():
     """An exe address -> the name of the exe section holding it ('?' outside every section; a section spans the
     larger of its virtual and raw size). A gap's kind is read off it: code in .text, data elsewhere."""
     import pefile
+
     pe = pefile.PE(str(L.daodb.EXE), fast_load=True)
     base = pe.OPTIONAL_HEADER.ImageBase
-    spans = [(x.Name.rstrip(b'\0').decode(), base + x.VirtualAddress,
-              base + x.VirtualAddress + max(x.Misc_VirtualSize, x.SizeOfRawData)) for x in pe.sections]
-    return lambda addr: next((name for name, lo, hi in spans if lo <= addr < hi), '?')
+    spans = [
+        (
+            x.Name.rstrip(b"\0").decode(),
+            base + x.VirtualAddress,
+            base + x.VirtualAddress + max(x.Misc_VirtualSize, x.SizeOfRawData),
+        )
+        for x in pe.sections
+    ]
+    return lambda addr: next((name for name, lo, hi in spans if lo <= addr < hi), "?")
 
 
-def prepare(a, outdir, only_exports=None, exe_vftables=True, libraries=None, own_names=False):
+def prepare(
+    a, outdir, only_exports=None, exe_vftables=True, libraries=None, own_names=False
+):
     """The part of the plain link that both the measuring and the final link share: the objects with symbols renamed
     by address (outdir/objs2), the gap object, the libraries. only_exports: when given, an /EXPORT directive for a
     name outside it is dropped from every object (the final link: the exe's export table). exe_vftables False: our
@@ -269,42 +355,59 @@ def prepare(a, outdir, only_exports=None, exe_vftables=True, libraries=None, own
     node layouts differ, stay two functions). Returns a dict."""
     t0 = time.time()
     outdir.mkdir(parents=True, exist_ok=True)
-    plain = load_manifest('plain')
-    srcs = sorted(s for s, r in plain.items() if r.get('ok') and (not a.only or re.search(a.only, s)))
-    objdir = L.LINK / 'plain' / 'objs'
-    objs2 = outdir / 'objs2'
+    plain = load_manifest("plain")
+    srcs = sorted(
+        s
+        for s, r in plain.items()
+        if r.get("ok") and (not a.only or re.search(a.only, s))
+    )
+    objdir = L.LINK / "plain" / "objs"
+    objs2 = outdir / "objs2"
     funcs = [f for f in annotated_functions(plain) if f[0] in set(srcs)]
     annotated_by_src = {}
-    for src, addr, sym, r in funcs:
-        annotated_by_src.setdefault(src, {})[sym] = '0x%08X' % addr
+    for src, addr, sym, _r in funcs:
+        annotated_by_src.setdefault(src, {})[sym] = "0x%08X" % addr
     at_addr = {}
-    for src, addr, sym, r in funcs:
+    for _src, addr, sym, _r in funcs:
         at_addr.setdefault(addr, sym)
     libs, syslibs, missing = libraries + ([],) if libraries else L.libraries()
     libsyms = L.library_symbols(libs, syslibs)
-    print('[plain] %d objects, %d annotated functions; %d libraries + %d system (missing: %s); %d library symbols' % (
-        len(srcs), len(funcs), len(libs), len(syslibs), missing, len(libsyms)), flush=True)
-    paths = [objdir / (s + '.obj') for s in srcs]
+    print(
+        "[plain] %d objects, %d annotated functions; %d libraries + %d system (missing: %s); %d library symbols"
+        % (len(srcs), len(funcs), len(libs), len(syslibs), missing, len(libsyms)),
+        flush=True,
+    )
+    paths = [objdir / (s + ".obj") for s in srcs]
     with ProcessPoolExecutor(a.jobs) as ex:
-        syms = dict(zip(srcs, ex.map(_symbols_job, paths, chunksize=64)))
+        syms = dict(zip(srcs, ex.map(_symbols_job, paths, chunksize=64), strict=True))
     all_def = {n for obj in syms.values() for n in obj.defined}
     unresolved = {r for obj in syms.values() for r in obj.refs} - all_def - libsyms
-    unresolved = {s for s in unresolved if not s.startswith('__imp_')}
+    unresolved = {s for s in unresolved if not s.startswith("__imp_")}
     aliases, how = L.alias_table(unresolved, at_addr)
-    print('[plain] %d names referenced and defined by no object: %s' % (len(unresolved), dict(how)), flush=True)
+    print(
+        "[plain] %d names referenced and defined by no object: %s"
+        % (len(unresolved), dict(how)),
+        flush=True,
+    )
     learned = {}
     for s in srcs:
         b = {}
-        for r in plain[s].get('results') or []:
-            b.update(r.get('learned') or {})
+        for r in plain[s].get("results") or []:
+            b.update(r.get("learned") or {})
         learned[s] = b
-    vft, vkinds = L.vftable_map({n for n in all_def if n.startswith('??_7')}) if exe_vftables else ({}, {})
+    vft, vkinds = (
+        L.vftable_map({n for n in all_def if n.startswith("??_7")})
+        if exe_vftables
+        else ({}, {})
+    )
     # a reference to one of our own annotated functions by its name: that function's address (its definition is
     # renamed to __dao_<address>, so the name alone would no longer resolve)
     sym_addrs = {}
-    for src, addr, sym, r in funcs:
+    for _src, addr, sym, _r in funcs:
         sym_addrs.setdefault(sym, set()).add(addr)
-    own_addr = {sym: '0x%08X' % next(iter(v)) for sym, v in sym_addrs.items() if len(v) == 1}
+    own_addr = {
+        sym: "0x%08X" % next(iter(v)) for sym, v in sym_addrs.items() if len(v) == 1
+    }
     own_code = set(own_addr)
     data_addrs = bind_data(syms, annotated_by_src, libsyms, at_addr)
     own_addr.update(data_addrs)
@@ -313,45 +416,78 @@ def prepare(a, outdir, only_exports=None, exe_vftables=True, libraries=None, own
     # strong symbols outside own_code, keep a strong alias on the renamed COMDAT so archive-internal callers bind
     # to our definition before link.exe pulls that library member.
     rewrite_libsyms = libsyms - own_code
-    shadow_libsyms, drop_comdats = shadowed_library_symbols(libs, own_code, all_def, libsyms, syms)
+    shadow_libsyms, drop_comdats = shadowed_library_symbols(
+        libs, own_code, all_def, libsyms, syms
+    )
     skip_exports = duplicate_exports(syms, annotated_by_src)
     thunks = thunk_addresses()
     bind_how = Counter()
     jobs, sources = [], {}
-    for s, p in zip(srcs, paths):
+    for s, p in zip(srcs, paths, strict=True):
         obj = syms[s]
         mine, binds = learned.get(s, {}), {}
-        source = sources[s] = {}  # how each reference was bound (name_splits: proven or not)
+        source = sources[
+            s
+        ] = {}  # how each reference was bound (name_splits: proven or not)
         for r in obj.refs:
-            if not exe_vftables and r.startswith('??_7'):
+            if not exe_vftables and r.startswith("??_7"):
                 continue
             if own_names and r in own_addr:
-                addr, how_ = own_addr[r], 'a global of ours' if r in data_addrs else 'an annotated function of ours'
+                addr, how_ = (
+                    own_addr[r],
+                    "a global of ours"
+                    if r in data_addrs
+                    else "an annotated function of ours",
+                )
             elif own_names and r in all_def and r not in sym_addrs:
-                bind_how['kept: a name our objects define'] += 1
+                bind_how["kept: a name our objects define"] += 1
                 continue
             elif r in mine:
-                addr, how_ = mine[r], 'proven by the object\'s matched code'
+                addr, how_ = mine[r], "proven by the object's matched code"
             elif r in own_addr:
-                addr, how_ = own_addr[r], 'a global of ours' if r in data_addrs else 'an annotated function of ours'
-            elif r in aliases and aliases[r]['address']:
-                addr, how_ = aliases[r]['address'], 'alias table'
+                addr, how_ = (
+                    own_addr[r],
+                    "a global of ours"
+                    if r in data_addrs
+                    else "an annotated function of ours",
+                )
+            elif r in aliases and aliases[r]["address"]:
+                addr, how_ = aliases[r]["address"], "alias table"
             else:
-                bind_how['unbound'] += 1
-                source[r] = 'unbound'
+                bind_how["unbound"] += 1
+                source[r] = "unbound"
                 continue
-            source[r] = 'learned' if r in mine else 'own' if r in own_addr else 'alias: ' + aliases[r]['how']
+            source[r] = (
+                "learned"
+                if r in mine
+                else "own"
+                if r in own_addr
+                else "alias: " + aliases[r]["how"]
+            )
             if int(addr, 16) in thunks:
-                bind_how['left to the import library (an exe import thunk)'] += 1
+                bind_how["left to the import library (an exe import thunk)"] += 1
                 continue
             binds[r] = addr
             bind_how[how_] += 1
         for n in obj.defined:
-            if exe_vftables and n.startswith('??_7') and mine.get(n):
+            if exe_vftables and n.startswith("??_7") and mine.get(n):
                 binds[n] = mine[n]
-        skip = set(skip_exports.get(s, ())) | {e for e in obj.exports if only_exports is not None and e not in only_exports}
-        jobs.append((str(p), str(objs2 / (s + '.obj')), binds, annotated_by_src.get(s, {}), rewrite_libsyms, vft, skip,
-                     shadow_libsyms, drop_comdats & obj.defined))
+        skip = set(skip_exports.get(s, ())) | {
+            e for e in obj.exports if only_exports is not None and e not in only_exports
+        }
+        jobs.append(
+            (
+                str(p),
+                str(objs2 / (s + ".obj")),
+                binds,
+                annotated_by_src.get(s, {}),
+                rewrite_libsyms,
+                vft,
+                skip,
+                shadow_libsyms,
+                drop_comdats & obj.defined,
+            )
+        )
     # every original name each address was bound from (a gap's own definitions, see own_gap_definitions)
     bound_names = {}
     for job in jobs:
@@ -366,21 +502,49 @@ def prepare(a, outdir, only_exports=None, exe_vftables=True, libraries=None, own
     section_of = exe_sections()
     gaps = {n: int(n[6:], 16) for n in referenced_dao - defined_dao}
     kinds = {}
-    for n, addr in gaps.items():
-        kinds[addr] = 'code' if section_of(addr) == '.text' else 'data'
-    gap_path = outdir / 'gaps.obj'
+    for addr in gaps.values():
+        kinds[addr] = "code" if section_of(addr) == ".text" else "data"
+    gap_path = outdir / "gaps.obj"
     gap_names = dict(gaps, __dao_unreferenced=0)
     L.gap_object(gap_names, kinds, gap_path)
-    objects = [objs2 / (s + '.obj') for s in srcs] + [gap_path]
+    objects = [objs2 / (s + ".obj") for s in srcs] + [gap_path]
     # VC8 roots some dynamically initialized COMDAT globals with /INCLUDE:<original name>.
     # Like a library reference, that directive has no COFF relocation for rewrite() to rename.
-    alt = ['/ALTERNATENAME:%s=%s' % (sym, L.dao(addr)) for sym, addr in sorted(data_addrs.items())]
-    return dict(t0=t0, srcs=srcs, funcs=funcs, objs2=objs2, libs=libs, syslibs=syslibs, libsyms=libsyms, syms=syms,
-                all_def=all_def, aliases=aliases, own_addr=own_addr, annotated_by_src=annotated_by_src,
-                data_addrs=data_addrs, gaps=gaps, gap_names=gap_names, kinds=kinds, gap_path=gap_path, bound_names=bound_names,
-                objects=objects, alt=alt, stats=stats, defined_dao=defined_dao, bind_how=bind_how, vkinds=vkinds, outdir=outdir,
-                learned=learned, binds_by_src={s: job[2] for s, job in zip(srcs, jobs)}, objdir=objdir,
-                bind_sources=sources)
+    alt = [
+        "/ALTERNATENAME:%s=%s" % (sym, L.dao(addr))
+        for sym, addr in sorted(data_addrs.items())
+    ]
+    return dict(
+        t0=t0,
+        srcs=srcs,
+        funcs=funcs,
+        objs2=objs2,
+        libs=libs,
+        syslibs=syslibs,
+        libsyms=libsyms,
+        syms=syms,
+        all_def=all_def,
+        aliases=aliases,
+        own_addr=own_addr,
+        annotated_by_src=annotated_by_src,
+        data_addrs=data_addrs,
+        gaps=gaps,
+        gap_names=gap_names,
+        kinds=kinds,
+        gap_path=gap_path,
+        bound_names=bound_names,
+        objects=objects,
+        alt=alt,
+        stats=stats,
+        defined_dao=defined_dao,
+        bind_how=bind_how,
+        vkinds=vkinds,
+        outdir=outdir,
+        learned=learned,
+        binds_by_src={s: job[2] for s, job in zip(srcs, jobs, strict=True)},
+        objdir=objdir,
+        bind_sources=sources,
+    )
 
 
 def own_gap_definitions(ctx):
@@ -389,32 +553,53 @@ def own_gap_definitions(ctx):
     (/ALTERNATENAME) instead of an absolute symbol at the exe's address, so our image calls our own code. When several
     names were bound to one address (an ICF fold in the exe), the first by name is taken."""
     out = {}
-    for g, addr in ctx['gaps'].items():
-        names = sorted(n for n in ctx['bound_names'].get(addr, ()) if n in ctx['all_def'])
+    for g, addr in ctx["gaps"].items():
+        names = sorted(
+            n for n in ctx["bound_names"].get(addr, ()) if n in ctx["all_def"]
+        )
         if names:
             out[g] = names[0]
     return out
 
 
-def link_with_gaps(ctx, flags, libs, syslibs, name='measure'):
+def link_with_gaps(ctx, flags, libs, syslibs, name="measure"):
     """Link, then supply the library externals that no object defines (library_gaps) and link again. Returns
     (exit code, log, dropped corrupt objects, absolute library aliases, linked library aliases)."""
-    outdir, objects, objs2 = ctx['outdir'], ctx['objects'], ctx['objs2']
-    run = lambda objs, fl: link_dropping_corrupt(outdir, objs, libs, syslibs, fl, name=name)  # noqa: E731
+    outdir, objects, objs2 = ctx["outdir"], ctx["objects"], ctx["objs2"]
+
+    def run(objs, fl):
+        return link_dropping_corrupt(outdir, objs, libs, syslibs, fl, name=name)
+
     rc, log, dropped = run(objects, flags)
-    left_out = {Path(row['object']) for row in dropped}
-    linked_defs = {L.dao(addr) for s, defs in ctx['annotated_by_src'].items() if objs2 / (s + '.obj') not in left_out
-                   for sym, addr in defs.items() if sym in ctx['syms'][s].defined}
-    members = {Path(p).name for p in objects if 'libobjs' in Path(p).parts}
-    absolute, alternates = library_gaps(log, ctx['all_def'], ctx['libsyms'], ctx['own_addr'], linked_defs, members,
-                                        everything=ctx.get('alias_renamed', False))
+    left_out = {Path(row["object"]) for row in dropped}
+    linked_defs = {
+        L.dao(addr)
+        for s, defs in ctx["annotated_by_src"].items()
+        if objs2 / (s + ".obj") not in left_out
+        for sym, addr in defs.items()
+        if sym in ctx["syms"][s].defined
+    }
+    members = {Path(p).name for p in objects if "libobjs" in Path(p).parts}
+    absolute, alternates = library_gaps(
+        log,
+        ctx["all_def"],
+        ctx["libsyms"],
+        ctx["own_addr"],
+        linked_defs,
+        members,
+        everything=ctx.get("alias_renamed", False),
+    )
     if absolute or alternates:
         if absolute:
-            kinds = ctx['kinds']
+            kinds = ctx["kinds"]
             for addr in absolute.values():
-                kinds[addr] = 'code' if L.daodb.table()[addr]['kind'] == 'function' else 'data'
-            L.gap_object({**ctx['gap_names'], **absolute}, kinds, ctx['gap_path'])
-        flags = flags + ['/ALTERNATENAME:%s=%s' % item for item in sorted(alternates.items())]
+                kinds[addr] = (
+                    "code" if L.daodb.table()[addr]["kind"] == "function" else "data"
+                )
+            L.gap_object({**ctx["gap_names"], **absolute}, kinds, ctx["gap_path"])
+        flags = flags + [
+            "/ALTERNATENAME:%s=%s" % item for item in sorted(alternates.items())
+        ]
         rc, log, extra_drops = run([p for p in objects if p not in left_out], flags)
         dropped += extra_drops
     return rc, log, dropped, absolute, alternates
@@ -425,93 +610,164 @@ def ensure_current(a):
     shared cache use): the stale ones are rebuilt first; any still stale (a failed compile) stop the link. With
     --allow-stale nothing is checked and the summary says so. Returns the stale units left (only with --allow-stale)."""
     import build_objs
+
     if a.allow_stale:
-        left = build_objs.stale('plain', a.only)
-        print('[plain] *** --allow-stale: %d units are not current; the numbers below may not be this tree\'s ***' %
-              len(left), flush=True)
+        left = build_objs.stale("plain", a.only)
+        print(
+            "[plain] *** --allow-stale: %d units are not current; the numbers below may not be this tree's ***"
+            % len(left),
+            flush=True,
+        )
         return left
-    left = build_objs.stale('plain', a.only)
+    left = build_objs.stale("plain", a.only)
     if left:
-        print('[plain] %d units are not current (%s%s): rebuilding them first' % (
-            len(left), ', '.join(left[:5]), ' ...' if len(left) > 5 else ''), flush=True)
-        build_objs.build('plain', a.jobs, a.only, False)
-        left = build_objs.stale('plain', a.only)
+        print(
+            "[plain] %d units are not current (%s%s): rebuilding them first"
+            % (len(left), ", ".join(left[:5]), " ..." if len(left) > 5 else ""),
+            flush=True,
+        )
+        build_objs.build("plain", a.jobs, a.only, False)
+        left = build_objs.stale("plain", a.only)
     if left:
-        raise SystemExit('[plain] refused: %d units have no current object (compile failed or the source is gone):\n'
-                         '  %s\nfix them, or run with --allow-stale to measure the old objects deliberately' % (
-                             len(left), '\n  '.join(left)))
+        raise SystemExit(
+            "[plain] refused: %d units have no current object (compile failed or the source is gone):\n"
+            "  %s\nfix them, or run with --allow-stale to measure the old objects deliberately"
+            % (len(left), "\n  ".join(left))
+        )
     return []
 
 
 def plain_mode(a):
-    outdir = L.LINK / 'plain'
+    outdir = L.LINK / "plain"
     stale_units = ensure_current(a)
     ctx = prepare(a, outdir)
     splits = name_splits.run(ctx, exe_sections(), outdir, partial=bool(a.only))
-    print('[plain] %s: %s; unproven %s; types %s' % (name_splits.line(splits), json.dumps(splits['by_kind']), json.dumps(
-        splits['unproven_refs']['by_how']), json.dumps(splits['type_mismatches']['by_kind'])), flush=True)
-    flags = BASE_FLAGS + ['/OPT:NOREF', '/OPT:NOICF'] + ctx['alt']
-    rc, log, dropped, absolute, alternates = link_with_gaps(ctx, flags, ctx['libs'], ctx['syslibs'])
+    print(
+        "[plain] %s: %s; unproven %s; types %s"
+        % (
+            name_splits.line(splits),
+            json.dumps(splits["by_kind"]),
+            json.dumps(splits["unproven_refs"]["by_how"]),
+            json.dumps(splits["type_mismatches"]["by_kind"]),
+        ),
+        flush=True,
+    )
+    flags = BASE_FLAGS + ["/OPT:NOREF", "/OPT:NOICF"] + ctx["alt"]
+    rc, log, dropped, absolute, alternates = link_with_gaps(
+        ctx, flags, ctx["libs"], ctx["syslibs"]
+    )
     summary, unres, dups = L.link_summary(log)
-    summary['left_out_corrupt'] = dropped
-    aliases, libsyms = ctx['aliases'], ctx['libsyms']
+    summary["left_out_corrupt"] = dropped
+    aliases, libsyms = ctx["aliases"], ctx["libsyms"]
     causes = Counter()
     for u in unres:
-        if u.startswith('__imp_'):
-            causes['a DLL import no import library provides'] += 1
+        if u.startswith("__imp_"):
+            causes["a DLL import no import library provides"] += 1
         elif u in aliases:
-            causes['no address: alias %s' % aliases[u]['how']] += 1
+            causes["no address: alias %s" % aliases[u]["how"]] += 1
         elif u in libsyms:
-            causes['a library name that did not resolve'] += 1
+            causes["a library name that did not resolve"] += 1
         else:
-            causes['other'] += 1
-    summary.update(mode='plain', exit=rc, objects=len(ctx['srcs']), stale_units=stale_units, rename=dict(ctx['stats']),
-                   bindings=dict(ctx['bind_how']), vftables=dict(ctx['vkinds']), gaps=len(ctx['gaps']),
-                   data_definitions=len(ctx['data_addrs']), absolute_library_aliases=absolute,
-                   linked_library_aliases=alternates, unresolved_by_cause=dict(causes.most_common()),
-                   name_splits=dict(count=splits['count'], by_kind=splits['by_kind'],
-                                    unproven_refs=splits['unproven_refs']['count'],
-                                    unproven_by_how=splits['unproven_refs']['by_how'],
-                                    type_mismatches=splits['type_mismatches']['count'],
-                                    type_mismatches_by_kind=splits['type_mismatches']['by_kind']),
-                   seconds_link=round(time.time() - ctx['t0']))
-    print('[plain] link exit %d: %s' % (rc, json.dumps({k: summary[k] for k in ('codes', 'unresolved_symbols', 'duplicate_symbols')})), flush=True)
-    res = compare_all(outdir, ctx['funcs'], lambda sym, addr: ('__dao_%08X' % addr, sym))
-    summary['compare'] = tally(res.values())
-    summary['seconds'] = round(time.time() - ctx['t0'])
-    (outdir / 'summary.json').write_text(json.dumps(summary, indent=1), encoding='utf-8')
-    print('[plain] compared: %s, %s (%d s)%s' % (summary['compare'], name_splits.line(splits), summary['seconds'],
-                                                 ' *** STALE: %d units not current (--allow-stale) ***' % len(stale_units)
-                                                 if a.allow_stale else ''))
+            causes["other"] += 1
+    summary.update(
+        mode="plain",
+        exit=rc,
+        objects=len(ctx["srcs"]),
+        stale_units=stale_units,
+        rename=dict(ctx["stats"]),
+        bindings=dict(ctx["bind_how"]),
+        vftables=dict(ctx["vkinds"]),
+        gaps=len(ctx["gaps"]),
+        data_definitions=len(ctx["data_addrs"]),
+        absolute_library_aliases=absolute,
+        linked_library_aliases=alternates,
+        unresolved_by_cause=dict(causes.most_common()),
+        name_splits=dict(
+            count=splits["count"],
+            by_kind=splits["by_kind"],
+            unproven_refs=splits["unproven_refs"]["count"],
+            unproven_by_how=splits["unproven_refs"]["by_how"],
+            type_mismatches=splits["type_mismatches"]["count"],
+            type_mismatches_by_kind=splits["type_mismatches"]["by_kind"],
+        ),
+        seconds_link=round(time.time() - ctx["t0"]),
+    )
+    print(
+        "[plain] link exit %d: %s"
+        % (
+            rc,
+            json.dumps(
+                {
+                    k: summary[k]
+                    for k in ("codes", "unresolved_symbols", "duplicate_symbols")
+                }
+            ),
+        ),
+        flush=True,
+    )
+    res = compare_all(
+        outdir, ctx["funcs"], lambda sym, addr: ("__dao_%08X" % addr, sym)
+    )
+    summary["compare"] = tally(res.values())
+    summary["seconds"] = round(time.time() - ctx["t0"])
+    (outdir / "summary.json").write_text(
+        json.dumps(summary, indent=1), encoding="utf-8"
+    )
+    print(
+        "[plain] compared: %s, %s (%d s)%s"
+        % (
+            summary["compare"],
+            name_splits.line(splits),
+            summary["seconds"],
+            " *** STALE: %d units not current (--allow-stale) ***" % len(stale_units)
+            if a.allow_stale
+            else "",
+        )
+    )
     if a.strict:
-        cmp_ = summary['compare']
-        problems = []
-        for k in ('differs', 'absent', 'duplicate'):
-            if cmp_.get(k, 0):
-                problems.append('%s=%d' % (k, cmp_[k]))
-        if summary.get('duplicate_symbols', 0):
-            problems.append('duplicate_symbols=%d' % summary['duplicate_symbols'])
-        if summary.get('left_out_corrupt'):
-            problems.append('left_out_corrupt=%d' % len(summary['left_out_corrupt']))
+        cmp_ = summary["compare"]
+        problems = [
+            "%s=%d" % (k, cmp_[k])
+            for k in ("differs", "absent", "duplicate")
+            if cmp_.get(k, 0)
+        ]
+        if summary.get("duplicate_symbols", 0):
+            problems.append("duplicate_symbols=%d" % summary["duplicate_symbols"])
+        if summary.get("left_out_corrupt"):
+            problems.append("left_out_corrupt=%d" % len(summary["left_out_corrupt"]))
         if problems:
-            print('[plain] STRICT FAIL: %s' % ', '.join(problems), file=sys.stderr, flush=True)
+            print(
+                "[plain] STRICT FAIL: %s" % ", ".join(problems),
+                file=sys.stderr,
+                flush=True,
+            )
             sys.exit(1)
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('mode', choices=['plain'])
-    ap.add_argument('--only', help='a regex on src paths: link only those objects (for trials)')
-    ap.add_argument('--jobs', type=int, default=8)
-    ap.add_argument('--allow-stale', action='store_true',
-                    help='link the objects as they are, even those older than their sources or headers (the summary '
-                         'line and summary.json say so)')
-    ap.add_argument('--strict', action='store_true',
-                    help='exit 1 if any annotated function differs/is absent/duplicate, or if duplicate_symbols or '
-                         'corrupt objects occurred')
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument("mode", choices=["plain"])
+    ap.add_argument(
+        "--only", help="a regex on src paths: link only those objects (for trials)"
+    )
+    ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument(
+        "--allow-stale",
+        action="store_true",
+        help="link the objects as they are, even those older than their sources or headers (the summary "
+        "line and summary.json say so)",
+    )
+    ap.add_argument(
+        "--strict",
+        action="store_true",
+        help="exit 1 if any annotated function differs/is absent/duplicate, or if duplicate_symbols or "
+        "corrupt objects occurred",
+    )
     a = ap.parse_args()
     plain_mode(a)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

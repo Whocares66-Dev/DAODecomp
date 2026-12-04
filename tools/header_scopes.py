@@ -3,20 +3,23 @@
 Used by tools/workgraph.py to tell a private copy of a class (a header redefining a class another header owns) from
 an unrelated nested type of the same short name (GFxValueDataStream's `struct Entry`, SafePointerNameMap's `Node`).
 """
+
 import re
 from collections import defaultdict
 
 # a definition head: `namespace X {`, `class|struct|union X ... {` (bases allowed, no `;`, `(`, `=` before the brace)
-HEAD = re.compile(r'\bnamespace\s+([A-Za-z_]\w*)\s*\{'
-                  r'|\b(?:class|struct|union)\s+(?:__declspec\s*\([^)]*\)\s*)?([A-Za-z_]\w*)\s*(?:final\s*)?'
-                  r'(?::(?!:)[^;{(=]*)?\{'
-                  r'|[{}]')
-COMMENT = re.compile(r'//[^\n]*|/\*.*?\*/', re.S)
+HEAD = re.compile(
+    r"\bnamespace\s+([A-Za-z_]\w*)\s*\{"
+    r"|\b(?:class|struct|union)\s+(?:__declspec\s*\([^)]*\)\s*)?([A-Za-z_]\w*)\s*(?:final\s*)?"
+    r"(?::(?!:)[^;{(=]*)?\{"
+    r"|[{}]"
+)
+COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
-PREPROC = re.compile(r'^[ \t]*#[^\n]*(?:\\\n[^\n]*)*', re.M)
+PREPROC = re.compile(r"^[ \t]*#[^\n]*(?:\\\n[^\n]*)*", re.M)
 
 # headers that are a third-party SDK's own: the classes they define are theirs, and they are never copies
-SDK_DIRS = ('gfx/',)
+SDK_DIRS = ("gfx/",)
 
 
 def is_sdk(rel):
@@ -25,25 +28,27 @@ def is_sdk(rel):
 
 def definitions(text):
     """[(qualified name, namespace path, nested-in-class)] for every class/struct/union defined (with a body)."""
-    t = PREPROC.sub(' ', STRING.sub('""', COMMENT.sub(' ', text)))
+    t = PREPROC.sub(" ", STRING.sub('""', COMMENT.sub(" ", text)))
     stack = []  # entries: ('ns', name) | ('cls', name) | ('blk', None)
     out = []
     for m in HEAD.finditer(t):
         ns, cls = m.group(1), m.group(2)
         tok = m.group(0)
         if ns:
-            stack.append(('ns', ns))
+            stack.append(("ns", ns))
         elif cls:
-            path = [n for k, n in stack if k in ('ns', 'cls')]
-            nspath = [n for k, n in stack if k == 'ns']
-            in_block = any(k == 'blk' for k, _ in stack)
-            nested = any(k == 'cls' for k, _ in stack)
-            if not in_block:  # a local class inside a function body is not a header-level definition
-                out.append(('::'.join(path + [cls]), '::'.join(nspath), nested))
-            stack.append(('cls', cls))
-        elif tok == '{':
-            stack.append(('blk', None))
-        elif tok == '}':
+            path = [n for k, n in stack if k in ("ns", "cls")]
+            nspath = [n for k, n in stack if k == "ns"]
+            in_block = any(k == "blk" for k, _ in stack)
+            nested = any(k == "cls" for k, _ in stack)
+            if (
+                not in_block
+            ):  # a local class inside a function body is not a header-level definition
+                out.append(("::".join(path + [cls]), "::".join(nspath), nested))
+            stack.append(("cls", cls))
+        elif tok == "{":
+            stack.append(("blk", None))
+        elif tok == "}":
             if stack:
                 stack.pop()
     return out
@@ -59,13 +64,15 @@ def copies(texts):
     Pathfinding::Block is not a copy of Gff4::Block. Nested classes match only by exact qualified name.
     """
     defs = {rel: definitions(t) for rel, t in texts.items()}
-    owners = defaultdict(set)      # qualified name -> owning headers
-    by_short = defaultdict(set)    # short name -> {(owner header, qualified name, namespace)}
+    owners = defaultdict(set)  # qualified name -> owning headers
+    by_short = defaultdict(
+        set
+    )  # short name -> {(owner header, qualified name, namespace)}
     sdk_owned = set()
     for rel, ds in defs.items():
-        stem = rel.rsplit('/', 1)[-1][:-2]
+        stem = rel.rsplit("/", 1)[-1][:-2]
         for q, ns, nested in ds:
-            short = q.rsplit('::', 1)[-1]
+            short = q.rsplit("::", 1)[-1]
             if nested:
                 continue
             if is_sdk(rel) or short == stem:
@@ -89,9 +96,9 @@ def copies(texts):
                 continue
             if nested or owners.get(q):
                 continue
-            short = q.rsplit('::', 1)[-1]
-            for h, oq, ons in by_short.get(short, ()):
-                if h != rel and (ns == '' or ons == '' or ns == ons):
+            short = q.rsplit("::", 1)[-1]
+            for h, _oq, ons in by_short.get(short, ()):
+                if h != rel and (ns == "" or ons == "" or ns == ons):
                     found.add(q)
                     break
         out[rel] = sorted(found)

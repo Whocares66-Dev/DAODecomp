@@ -11,6 +11,7 @@ READY = dirty, and none of the headers it includes (transitively) is dirty. Rank
 usage: python tools/workgraph.py <master worktree> [check.jsonl]
   -> build/out/workgraph.json and a printed summary
 """
+
 import json
 import re
 import sys
@@ -20,30 +21,38 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import header_scopes  # noqa: E402
 
-LEGACY = '--legacy-copies' in sys.argv
+LEGACY = "--legacy-copies" in sys.argv
 
 INC = re.compile(r'^[ \t]*#[ \t]*include[ \t]*[<"]([^">]+)[">]', re.M)
-DIRTY = re.compile(r'namespace\s+std\s*\{|#\s*define\s+(std|wstring|string|vector|allocator|ECBase|Vector4f|Messages)\b'
-                   r'|\b(class|struct)\s+(wstring|basic_string)\b')
-CLASSDEF = re.compile(r'^\s*(?:template\s*<[^>]*>\s*)?(?:class|struct)\s+([A-Za-z_]\w*)\s*(?::[^;{]*)?\{', re.M)
+DIRTY = re.compile(
+    r"namespace\s+std\s*\{|#\s*define\s+(std|wstring|string|vector|allocator|ECBase|Vector4f|Messages)\b"
+    r"|\b(class|struct)\s+(wstring|basic_string)\b"
+)
+CLASSDEF = re.compile(
+    r"^\s*(?:template\s*<[^>]*>\s*)?(?:class|struct)\s+([A-Za-z_]\w*)\s*(?::[^;{]*)?\{",
+    re.M,
+)
 
 
 # a `namespace std { ... }` block holding only `template<>` declarations (members the exe calls out of line, no bodies)
 # or `template __declspec(noinline)` instantiations of them (the same members, defined in the calling unit)
 # is the accepted form, not stand-in machinery
-_STD_BLOCK = re.compile(r'namespace\s+std\s*\{([^{}]*)\}')
+_STD_BLOCK = re.compile(r"namespace\s+std\s*\{([^{}]*)\}")
 
 
 def _strip_decl_only_std(text):
     def keep(m):
-        lines = [l.split('//')[0].strip() for l in m.group(1).splitlines()]
-        joined = ' '.join(l for l in lines if l)
-        if not joined or not joined.endswith(';'):
+        lines = [line.split("//")[0].strip() for line in m.group(1).splitlines()]
+        joined = " ".join(line for line in lines if line)
+        if not joined or not joined.endswith(";"):
             return m.group(0)
-        stmts = [s.strip() for s in joined[:-1].split(';')]
-        if stmts and all(re.match(r'^template\s*(<\s*>|__declspec\(noinline\)\s)', s) for s in stmts):
-            return ''
+        stmts = [s.strip() for s in joined[:-1].split(";")]
+        if stmts and all(
+            re.match(r"^template\s*(<\s*>|__declspec\(noinline\)\s)", s) for s in stmts
+        ):
+            return ""
         return m.group(0)
+
     return _STD_BLOCK.sub(keep, text)
 
 
@@ -57,39 +66,55 @@ def legacy_copies(text):
     own = defaultdict(set)
     for n, hs in definers.items():
         for h in hs:
-            if h.rsplit('/', 1)[-1][:-2] == n:
+            if h.rsplit("/", 1)[-1][:-2] == n:
                 own[n].add(h)
-    return {rel: sorted(n for n, hs in definers.items() if rel in hs and own.get(n) and rel not in own[n])
-            for rel in text}
+    return {
+        rel: sorted(
+            n
+            for n, hs in definers.items()
+            if rel in hs and own.get(n) and rel not in own[n]
+        )
+        for rel in text
+    }
 
 
 def main(tree, check):
     tree = Path(tree).resolve()
-    inc_root = tree / 'include'
-    headers = {p.relative_to(inc_root).as_posix(): p for p in inc_root.rglob('*.h')}
+    inc_root = tree / "include"
+    headers = {p.relative_to(inc_root).as_posix(): p for p in inc_root.rglob("*.h")}
     by_base = defaultdict(list)
     for rel in headers:
-        by_base[rel.rsplit('/', 1)[-1]].append(rel)
-    text = {rel: p.read_text(encoding='utf-8', errors='replace') for rel, p in headers.items()}
+        by_base[rel.rsplit("/", 1)[-1]].append(rel)
+    text = {
+        rel: p.read_text(encoding="utf-8", errors="replace")
+        for rel, p in headers.items()
+    }
 
     def resolve(name, here):
-        name = name.replace('\\', '/')
+        name = name.replace("\\", "/")
         if name in headers:
             return name
-        cand = (here.rsplit('/', 1)[0] + '/' + name) if '/' in here else name
+        cand = (here.rsplit("/", 1)[0] + "/" + name) if "/" in here else name
         if cand in headers:
             return cand
-        hits = by_base.get(name.rsplit('/', 1)[-1], [])
+        hits = by_base.get(name.rsplit("/", 1)[-1], [])
         return hits[0] if len(hits) == 1 else None
 
-    deps = {rel: set(filter(None, (resolve(n, rel) for n in INC.findall(t)))) - {rel} for rel, t in text.items()}
+    deps = {
+        rel: set(filter(None, (resolve(n, rel) for n in INC.findall(t)))) - {rel}
+        for rel, t in text.items()
+    }
     # a copy: the header defines a class another header owns (header_scopes: by qualified name, nested types only
     # by exact name, SDK headers own what they define). Where no header owns the class, it has no canonical home yet:
     # not counted here (it is the class-extraction work)
     shared_copy = header_scopes.copies(text) if not LEGACY else legacy_copies(text)
-    dirty = {rel: bool(DIRTY.search(_strip_decl_only_std(t))) or bool(shared_copy[rel]) for rel, t in text.items()}
+    dirty = {
+        rel: bool(DIRTY.search(_strip_decl_only_std(t))) or bool(shared_copy[rel])
+        for rel, t in text.items()
+    }
 
     closure = {}
+
     def down(rel, stack=()):
         if rel in closure:
             return closure[rel]
@@ -100,25 +125,26 @@ def main(tree, check):
             s |= {d} | down(d, stack + (rel,))
         closure[rel] = s
         return s
+
     for rel in headers:
         down(rel)
 
     # src units: their headers (direct + transitive) and their failing functions
-    src_root = tree / 'src'
+    src_root = tree / "src"
     unit_hdrs = {}
-    for p in src_root.rglob('*.cpp'):
+    for p in src_root.rglob("*.cpp"):
         rel = p.relative_to(tree).as_posix()
-        t = p.read_text(encoding='utf-8', errors='replace')
-        direct = set(filter(None, (resolve(n, '') for n in INC.findall(t))))
+        t = p.read_text(encoding="utf-8", errors="replace")
+        direct = set(filter(None, (resolve(n, "") for n in INC.findall(t))))
         hs = set(direct)
         for d in direct:
             hs |= closure.get(d, set())
         unit_hdrs[rel] = hs
     failing = defaultdict(int)
     if check and Path(check).exists():
-        for line in open(check, encoding='utf-8'):
+        for line in open(check, encoding="utf-8"):
             row = json.loads(line)
-            failing[row['file']] = sum(1 for x in row['results'] if not x.get('match'))
+            failing[row["file"]] = sum(1 for x in row["results"] if not x.get("match"))
     reach, blocked = defaultdict(int), defaultdict(int)
     for unit, hs in unit_hdrs.items():
         for h in hs:
@@ -129,41 +155,83 @@ def main(tree, check):
     nodes = {}
     for rel in headers:
         dirty_below = sorted(d for d in closure[rel] if dirty[d])
-        nodes[rel] = dict(dirty=dirty[rel], reach=reach[rel], blocked_functions=blocked[rel] if dirty[rel] else 0,
-                          shared_class_copies=shared_copy[rel], depends_on_dirty=dirty_below,
-                          ready=dirty[rel] and not dirty_below)
+        nodes[rel] = dict(
+            dirty=dirty[rel],
+            reach=reach[rel],
+            blocked_functions=blocked[rel] if dirty[rel] else 0,
+            shared_class_copies=shared_copy[rel],
+            depends_on_dirty=dirty_below,
+            ready=dirty[rel] and not dirty_below,
+        )
     # layers: a dirty header's layer is 1 + the max layer of the dirty headers below it
     layer = {}
+
     def lay(rel):
         if rel in layer:
             return layer[rel]
-        below = [d for d in nodes[rel]['depends_on_dirty'] if d != rel]
+        below = [d for d in nodes[rel]["depends_on_dirty"] if d != rel]
         layer[rel] = 0
         layer[rel] = 1 + max((lay(d) for d in below), default=-1)
         return layer[rel]
-    for rel, n in nodes.items():
-        if n['dirty']:
-            n['layer'] = lay(rel)
-    outs = [a[6:] for a in sys.argv if a.startswith('--out=')]
-    out = Path(outs[0]) if outs else tree.parent / 'out' / ('workgraph-legacy.json' if LEGACY else 'workgraph.json')
-    out.write_text(json.dumps(nodes, indent=1, sort_keys=True), encoding='utf-8')
 
-    d = [r for r, n in nodes.items() if n['dirty']]
-    ready = sorted((r for r in d if nodes[r]['ready']), key=lambda r: (-nodes[r]['blocked_functions'], -nodes[r]['reach']))
-    print('headers %d | dirty %d | ready now %d | layers %d' % (len(nodes), len(d), len(ready),
-          1 + max((nodes[r]['layer'] for r in d), default=-1)))
-    for k in range(0, 1 + max((nodes[r]['layer'] for r in d), default=-1)):
-        print('  layer %d: %d headers' % (k, sum(1 for r in d if nodes[r]['layer'] == k)))
-    print('ready, by blocked functions (then reach):')
+    for rel, n in nodes.items():
+        if n["dirty"]:
+            n["layer"] = lay(rel)
+    outs = [a[6:] for a in sys.argv if a.startswith("--out=")]
+    out = (
+        Path(outs[0])
+        if outs
+        else tree.parent
+        / "out"
+        / ("workgraph-legacy.json" if LEGACY else "workgraph.json")
+    )
+    out.write_text(json.dumps(nodes, indent=1, sort_keys=True), encoding="utf-8")
+
+    d = [r for r, n in nodes.items() if n["dirty"]]
+    ready = sorted(
+        (r for r in d if nodes[r]["ready"]),
+        key=lambda r: (-nodes[r]["blocked_functions"], -nodes[r]["reach"]),
+    )
+    print(
+        "headers %d | dirty %d | ready now %d | layers %d"
+        % (
+            len(nodes),
+            len(d),
+            len(ready),
+            1 + max((nodes[r]["layer"] for r in d), default=-1),
+        )
+    )
+    for k in range(0, 1 + max((nodes[r]["layer"] for r in d), default=-1)):
+        print(
+            "  layer %d: %d headers" % (k, sum(1 for r in d if nodes[r]["layer"] == k))
+        )
+    print("ready, by blocked functions (then reach):")
     for r in ready[:25]:
         n = nodes[r]
-        print('  %-55s blocks %4d  reach %4d  copies:%s' % (r, n['blocked_functions'], n['reach'], ','.join(n['shared_class_copies'][:4])))
-    print('largest blockers overall (any layer):')
-    for r in sorted(d, key=lambda r: -nodes[r]['blocked_functions'])[:12]:
+        print(
+            "  %-55s blocks %4d  reach %4d  copies:%s"
+            % (
+                r,
+                n["blocked_functions"],
+                n["reach"],
+                ",".join(n["shared_class_copies"][:4]),
+            )
+        )
+    print("largest blockers overall (any layer):")
+    for r in sorted(d, key=lambda r: -nodes[r]["blocked_functions"])[:12]:
         n = nodes[r]
-        print('  %-55s blocks %4d  reach %4d  layer %d  waits on %d' % (r, n['blocked_functions'], n['reach'], n['layer'], len(n['depends_on_dirty'])))
+        print(
+            "  %-55s blocks %4d  reach %4d  layer %d  waits on %d"
+            % (
+                r,
+                n["blocked_functions"],
+                n["reach"],
+                n["layer"],
+                len(n["depends_on_dirty"]),
+            )
+        )
 
 
-if __name__ == '__main__':
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
     main(args[0], args[1] if len(args) > 1 else None)

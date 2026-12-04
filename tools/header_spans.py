@@ -1,5 +1,6 @@
 """Class definitions and their spans in header text, for the header comparison tools (header_gen, header_measure,
 header_compare): the opening pattern also accepts DLL annotations and out-of-class definitions of nested types."""
+
 import functools
 import os
 import re
@@ -7,8 +8,10 @@ import subprocess
 
 import classdb
 
-HEADER_OPEN = re.compile(r'\b(namespace|class|struct|union)\s+(?:__declspec\s*\(\w+(?:\([^()]*\))?\)\s*)*'
-                         r'([A-Za-z_]\w*(?:::[A-Za-z_]\w*)*)\s*(?::(?!:)[^{;()]*)?\{')
+HEADER_OPEN = re.compile(
+    r"\b(namespace|class|struct|union)\s+(?:__declspec\s*\(\w+(?:\([^()]*\))?\)\s*)*"
+    r"([A-Za-z_]\w*(?:::[A-Za-z_]\w*)*)\s*(?::(?!:)[^{;()]*)?\{"
+)
 
 
 def class_spans(text, openings=HEADER_OPEN):
@@ -17,23 +20,32 @@ def class_spans(text, openings=HEADER_OPEN):
     stack = []
     opens = {m.end() - 1: m for m in openings.finditer(code)}
     for i, ch in enumerate(code):
-        if ch == '{':
+        if ch == "{":
             m = opens.get(i)
             if m:
                 stack.append((m.group(1), m.group(2), m.start()))
             else:
                 stack.append((None, None, i))
-        elif ch == '}' and stack:
+        elif ch == "}" and stack:
             kind, name, start = stack.pop()
-            if kind in ('class', 'struct', 'union'):
-                scope = [n for k, n, _ in stack if k in ('namespace', 'class', 'struct')]
-                end = code.find(';', i)
-                yield '::'.join(scope + [name]), start, end + 1 if 0 <= end - i < 3 else i + 1
+            if kind in ("class", "struct", "union"):
+                scope = [
+                    n for k, n, _ in stack if k in ("namespace", "class", "struct")
+                ]
+                end = code.find(";", i)
+                yield (
+                    "::".join(scope + [name]),
+                    start,
+                    end + 1 if 0 <= end - i < 3 else i + 1,
+                )
 
 
 # a pad: an unproven extent kept as a byte array (pad*, pNN, unk*): the generator splits these, the strict check
 # exempts them; one definition for both
-PADRE = re.compile(r'^([ \t]*)((?:unsigned[ \t]+)?char)[ \t]+((?:pad|p[0-9A-Fa-f]{2,4}|unk)\w*)[ \t]*\[([^\]\n]+)\][ \t]*;[ \t]*$', re.M)
+PADRE = re.compile(
+    r"^([ \t]*)((?:unsigned[ \t]+)?char)[ \t]+((?:pad|p[0-9A-Fa-f]{2,4}|unk)\w*)[ \t]*\[([^\]\n]+)\][ \t]*;[ \t]*$",
+    re.M,
+)
 
 
 @functools.lru_cache(8)
@@ -43,10 +55,10 @@ def _brace_events(text):
     opens = {m.end() - 1: m for m in HEADER_OPEN.finditer(code)}
     out = []
     for i, ch in enumerate(code):
-        if ch == '{':
+        if ch == "{":
             m = opens.get(i)
-            out.append((i, m.group(2) if m and m.group(1) != 'union' else None))
-        elif ch == '}':
+            out.append((i, m.group(2) if m and m.group(1) != "union" else None))
+        elif ch == "}":
             out.append((i, False))
     return out
 
@@ -73,10 +85,10 @@ def _brace_kinds(text):
     opens = {m.end() - 1: m for m in HEADER_OPEN.finditer(code)}
     out = []
     for i, ch in enumerate(code):
-        if ch == '{':
+        if ch == "{":
             m = opens.get(i)
             out.append((i, m.group(1) if m else None))
-        elif ch == '}':
+        elif ch == "}":
             out.append((i, False))
     return out
 
@@ -93,28 +105,32 @@ def in_class_at(text, pos):
         else:
             stack.append(kind)
     named = [k for k in stack if k]
-    return bool(named) and named[-1] in ('class', 'struct', 'union')
+    return bool(named) and named[-1] in ("class", "struct", "union")
 
 
 def qualified_name(text, short):
     """The qualified name of the first `class|struct <short>` in the text (nested types are Outer::Inner)."""
-    m = re.search(r'^\s*(?:class|struct)\s+(?:__declspec\([^)]*\)\s*)?%s\b' % re.escape(short), text, re.M)
+    m = re.search(
+        r"^\s*(?:class|struct)\s+(?:__declspec\([^)]*\)\s*)?%s\b" % re.escape(short),
+        text,
+        re.M,
+    )
     if not m:
         raise AttributeError(short)
-    return '::'.join(scope_at(text, m.start()) + [short])
+    return "::".join(scope_at(text, m.start()) + [short])
 
 
 def split_params(s):
     """A parameter list split at its top-level commas: stripped pieces, a blank last piece dropped."""
-    out, depth, cur = [], 0, ''
+    out, depth, cur = [], 0, ""
     for ch in s:
-        if ch in '<([':
+        if ch in "<([":
             depth += 1
-        elif ch in '>)]':
+        elif ch in ">)]":
             depth -= 1
-        if ch == ',' and depth == 0:
+        if ch == "," and depth == 0:
             out.append(cur.strip())
-            cur = ''
+            cur = ""
         else:
             cur += ch
     if cur.strip():
@@ -122,16 +138,21 @@ def split_params(s):
     return out
 
 
-def changed_lines(base, head, root='include'):
+def changed_lines(base, head, root="include"):
     """{file: set of new-side line numbers} of what the change from base to head adds or changes under root."""
-    diff = subprocess.run(['git', 'diff', '-U0', base, head, '--', root], capture_output=True, text=True,
-                          errors='replace').stdout
+    diff = subprocess.run(
+        ["git", "diff", "-U0", base, head, "--", root],
+        capture_output=True,
+        text=True,
+        errors="replace",
+        check=False,
+    ).stdout
     out, cur = {}, None
-    for l in diff.split('\n'):
-        if l.startswith('+++ b/'):
-            cur = l[6:]
-        elif l.startswith('@@') and cur:
-            m = re.search(r'\+(\d+)(?:,(\d+))?', l)
+    for line in diff.split("\n"):
+        if line.startswith("+++ b/"):
+            cur = line[6:]
+        elif line.startswith("@@") and cur:
+            m = re.search(r"\+(\d+)(?:,(\d+))?", line)
             a, n = int(m.group(1)), int(m.group(2) or 1)
             out.setdefault(cur, set()).update(range(a, a + n))
     return out
@@ -144,23 +165,27 @@ def reverse_closure(tree, changed_headers):
     """src files that include (transitively) any of the changed headers, by include name."""
     base = {os.path.basename(h) for h in changed_headers}
     includers = {}
-    for root in ('include', 'src'):
+    for root in ("include", "src"):
         for dp, _, fs in os.walk(tree / root):
             for f in fs:
-                if f.endswith(('.h', '.inl', '.cpp')):
+                if f.endswith((".h", ".inl", ".cpp")):
                     p = os.path.join(dp, f)
-                    rel = os.path.relpath(p, tree).replace(os.sep, '/')
+                    rel = os.path.relpath(p, tree).replace(os.sep, "/")
                     try:
-                        incs = _INCLUDE.findall(open(p, encoding='utf-8', errors='replace').read())
+                        incs = _INCLUDE.findall(
+                            open(p, encoding="utf-8", errors="replace").read()
+                        )
                     except OSError:
                         continue
                     for i in incs:
-                        includers.setdefault(os.path.basename(i.replace('\\', '/')), set()).add(rel)
+                        includers.setdefault(
+                            os.path.basename(i.replace("\\", "/")), set()
+                        ).add(rel)
     todo, seen, hit = list(base), set(base), set()
     while todo:
         b = todo.pop()
         for rel in includers.get(b, ()):
-            if rel.startswith('src/'):
+            if rel.startswith("src/"):
                 hit.add(rel)
             else:
                 nb = os.path.basename(rel)

@@ -26,6 +26,7 @@ Usage:
   python tools/lint.py --status          # print build/link/worklist progress summary
   python tools/lint.py --format FILE     # byte-safe clang-format on FILE (verifies daocheck MATCH)
 """
+
 import argparse
 import json
 import os
@@ -40,6 +41,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import workgraph  # noqa: E402
 import nonmatching  # noqa: E402
+
 sys.path.insert(0, str(ROOT / "tools" / "link"))
 import name_splits  # noqa: E402
 import standin_kinds  # noqa: E402
@@ -47,10 +49,18 @@ import standin_kinds  # noqa: E402
 _HOME_USER = os.path.basename(os.path.expanduser("~"))
 
 FORBIDDEN_PATTERNS = [
-    ("Local user home path (PII)", re.compile(r"(?i)(?:(?:[a-z]:|/[a-z])[/\\]+users[/\\]+|/home/|/Users/)[A-Za-z0-9._-]+")),
+    (
+        "Local user home path (PII)",
+        re.compile(
+            r"(?i)(?:(?:[a-z]:|/[a-z])[/\\]+users[/\\]+|/home/|/Users/)[A-Za-z0-9._-]+"
+        ),
+    ),
     ("Raw __declspec(naked)", re.compile(r"__declspec\s*\(\s*naked\s*\)")),
     ("Cross-src #include hack", re.compile(r'#\s*include\s*[<"](?:\.\./)+src/')),
-    ("Hardcoded exe address deref", re.compile(r"\*\s*\([^)]*\*\s*\)\s*0x00[4-9A-Fa-f][0-9A-Fa-f]{5}\b")),
+    (
+        "Hardcoded exe address deref",
+        re.compile(r"\*\s*\([^)]*\*\s*\)\s*0x00[4-9A-Fa-f][0-9A-Fa-f]{5}\b"),
+    ),
 ]
 
 
@@ -59,10 +69,15 @@ def _dlc_password_pattern():
     (tools/extract_keys.py): a source that spells one out is rejected. None when the exe cannot be read."""
     try:
         import extract_keys
+
         words = [w for w in extract_keys.texts() if w]
     except (Exception, SystemExit):
         return None
-    return re.compile(r"\b(?:" + "|".join(map(re.escape, words)) + r")\b") if words else None
+    return (
+        re.compile(r"\b(?:" + "|".join(map(re.escape, words)) + r")\b")
+        if words
+        else None
+    )
 
 
 _DLC_RX = _dlc_password_pattern()
@@ -71,7 +86,9 @@ if _DLC_RX is not None:
 WITHHELD = {"DLC password literal"}  # reported without the matched text
 
 if _HOME_USER and len(_HOME_USER) >= 3:
-    FORBIDDEN_PATTERNS.append(("Local username (PII)", re.compile(r"(?i)\b" + re.escape(_HOME_USER) + r"\b")))
+    FORBIDDEN_PATTERNS.append(
+        ("Local username (PII)", re.compile(r"(?i)\b" + re.escape(_HOME_USER) + r"\b"))
+    )
 
 RAW_ASM_RX = re.compile(r"\b__asm\b")
 RAW_ASM_ALLOWLIST = {
@@ -114,7 +131,9 @@ def _check_include_hygiene(rel, text, is_cpp):
             continue
         hdr = m.group(1)
         if is_cpp and seen_fn and rel not in MID_INCLUDE_ALLOWLIST:
-            errs.append(f"{rel}:{line_no}: Mid-file #include after function body: {hdr}")
+            errs.append(
+                f"{rel}:{line_no}: Mid-file #include after function body: {hdr}"
+            )
         if if_depth == 0 and "NoWinClassMacros" not in hdr:
             if hdr in seen:
                 errs.append(f"{rel}:{line_no}: Duplicate #include: {hdr}")
@@ -132,7 +151,9 @@ def iter_code_files():
                 yield p
 
 
-FUNC_ANNOT_RX = re.compile(r"//\s*FUNCTION:\s*(?:DAO\s+)?(0x[0-9a-fA-F]+)[ \t]*([^\r\n]*)")
+FUNC_ANNOT_RX = re.compile(
+    r"//\s*FUNCTION:\s*(?:DAO\s+)?(0x[0-9a-fA-F]+)[ \t]*([^\r\n]*)"
+)
 
 
 def _is_comdat_annotation(named, head):
@@ -157,14 +178,16 @@ def _scan_function_annotations(rel, text, by_addr):
         named = m.group(2).strip()
         line_no = text.count("\n", 0, m.start()) + 1
         # Collect the declaration/definition header up to its '{' or ';' (blanked of comments/strings)
-        rest = code[m.end():]
+        rest = code[m.end() :]
         end = len(rest)
         for ch in ("{", ";"):
             idx = rest.find(ch)
             if 0 <= idx < end:
                 end = idx
-        head = rest[:min(end, 400)]
-        by_addr.setdefault(addr, []).append((rel, line_no, named, _is_comdat_annotation(named, head)))
+        head = rest[: min(end, 400)]
+        by_addr.setdefault(addr, []).append(
+            (rel, line_no, named, _is_comdat_annotation(named, head))
+        )
 
 
 def duplicate_function_violations(by_addr):
@@ -182,7 +205,9 @@ def duplicate_function_violations(by_addr):
                 names = [x[2] for x in fent]
                 if not (all(names) and len(set(names)) == len(names)):
                     lines = ", ".join(str(x[1]) for x in fent)
-                    out.append(f"{rel}:{fent[0][1]}: Duplicate // FUNCTION: 0x{addr:08X} in same file (lines {lines})")
+                    out.append(
+                        f"{rel}:{fent[0][1]}: Duplicate // FUNCTION: 0x{addr:08X} in same file (lines {lines})"
+                    )
         if len(by_file) > 1 and not all(e[3] for e in entries):
             first = entries[0]
             for rel, line_no, _named, _comdat in entries[1:]:
@@ -200,7 +225,7 @@ def run_lint(strict=False, standin_tsv=None, standin_update=False):
     legacy_ox_standins = 0
     total_cpp = 0
     total_ox = 0
-    nm_marks = {}   # address -> (file, line, diff_bytes)
+    nm_marks = {}  # address -> (file, line, diff_bytes)
     hack_marks = {}  # address -> first file:line
     func_annots = {}  # address -> [(file, line, named, is_comdat)]
 
@@ -216,10 +241,12 @@ def run_lint(strict=False, standin_tsv=None, standin_update=False):
                 hard_errors.append(f"{rel}:{line_no}: {label}: {shown}")
 
         marks, probs = nonmatching.markers(text)
-        hard_errors += [f"{rel}:{x[len('line '):]}" for x in probs]
+        hard_errors += [f"{rel}:{x[len('line ') :]}" for x in probs]
         for addr, (line_no, n, _why) in marks.items():
             if addr in nm_marks:
-                hard_errors.append(f"{rel}:{line_no}: NONMATCHING 0x{addr:08X} is also marked in {nm_marks[addr][0]}")
+                hard_errors.append(
+                    f"{rel}:{line_no}: NONMATCHING 0x{addr:08X} is also marked in {nm_marks[addr][0]}"
+                )
             else:
                 nm_marks[addr] = (rel, line_no, n)
         for addr, line_no in nonmatching.hack_markers(text).items():
@@ -234,7 +261,9 @@ def run_lint(strict=False, standin_tsv=None, standin_update=False):
                 hard_errors.append(f"{rel}:{line_no}: Raw inline __asm: {m.group(0)}")
 
         if not is_upstream_sdk:
-            hard_errors += _check_include_hygiene(rel, text, p.suffix.lower() in (".cpp", ".c"))
+            hard_errors += _check_include_hygiene(
+                rel, text, p.suffix.lower() in (".cpp", ".c")
+            )
 
         if p.suffix.lower() in (".cpp", ".c"):
             total_cpp += 1
@@ -257,7 +286,9 @@ def run_lint(strict=False, standin_tsv=None, standin_update=False):
     hard_errors += duplicate_function_violations(func_annots)
     hard_errors += registry_violations(nm_marks, hack_marks)
 
-    print(f"Scanned {total_cpp:,} .cpp ({total_cpp - total_ox:,} consolidated, {total_ox:,} 0x*.cpp)")
+    print(
+        f"Scanned {total_cpp:,} .cpp ({total_cpp - total_ox:,} consolidated, {total_ox:,} 0x*.cpp)"
+    )
     print(f"  Hard violations (secrets/hacks/naked/cross-src): {len(hard_errors)}")
     for e in hard_errors[:30]:
         print(f"    ERROR: {e}")
@@ -268,21 +299,32 @@ def run_lint(strict=False, standin_tsv=None, standin_update=False):
         print(f"    ... +{len(consolidated_standins) - 15} more")
     print(f"  Headers with stand-ins:           {len(header_standins)}")
     print(f"  Legacy 0x*.cpp with stand-ins:    {legacy_ox_standins}")
-    print(f"  NONMATCHING: {len(nm_marks)} marked, {len(nonmatching.registry()[0])} registered | "
-          f"HACK: {len(hack_marks)} addresses marked, {len(nonmatching.hack_registry()[0])} registered")
+    print(
+        f"  NONMATCHING: {len(nm_marks)} marked, {len(nonmatching.registry()[0])} registered | "
+        f"HACK: {len(hack_marks)} addresses marked, {len(nonmatching.hack_registry()[0])} registered"
+    )
     splits_ok, splits_msg = name_splits.gate()
     print(f"  Name splits (measuring link):     {splits_msg}")
     kinds = standin_kinds.census()
     kinds_ok, kinds_msg = standin_kinds.gate(kinds)
     print(f"  Stand-in kinds:                   {kinds_msg}")
     if standin_tsv:
-        print(f"    {standin_kinds.write_tsv(kinds, standin_tsv)} rows written to {standin_tsv}")
+        print(
+            f"    {standin_kinds.write_tsv(kinds, standin_tsv)} rows written to {standin_tsv}"
+        )
     if standin_update:
-        print(f"    {standin_kinds.BASELINE.relative_to(ROOT).as_posix()} {standin_kinds.update(kinds)}")
+        print(
+            f"    {standin_kinds.BASELINE.relative_to(ROOT).as_posix()} {standin_kinds.update(kinds)}"
+        )
 
     if hard_errors:
         return 1
-    if strict and (consolidated_standins or header_standins or splits_ok is False or kinds_ok is False):
+    if strict and (
+        consolidated_standins
+        or header_standins
+        or splits_ok is False
+        or kinds_ok is False
+    ):
         return 1
     return 0
 
@@ -297,16 +339,24 @@ def registry_violations(nm_marks, hack_marks):
     for addr, (rel, line_no, n) in sorted(nm_marks.items()):
         r = rows.get(addr)
         if r is None:
-            out.append(f"{rel}:{line_no}: NONMATCHING 0x{addr:08X} has no row in {reg_name}")
+            out.append(
+                f"{rel}:{line_no}: NONMATCHING 0x{addr:08X} has no row in {reg_name}"
+            )
             continue
         if r.get("diff_bytes") != str(n):
-            out.append(f"{rel}:{line_no}: NONMATCHING 0x{addr:08X} says {n} bytes differ, {reg_name} says "
-                       f"{r.get('diff_bytes')}")
+            out.append(
+                f"{rel}:{line_no}: NONMATCHING 0x{addr:08X} says {n} bytes differ, {reg_name} says "
+                f"{r.get('diff_bytes')}"
+            )
         if rel not in [f.strip() for f in r.get("file", "").split(",")]:
-            out.append(f"{reg_name}:{r['line']}: 0x{addr:08X} names file {r.get('file')!r}, its marker is in {rel}")
+            out.append(
+                f"{reg_name}:{r['line']}: 0x{addr:08X} names file {r.get('file')!r}, its marker is in {rel}"
+            )
     for addr, r in sorted(rows.items()):
         if addr not in nm_marks:
-            out.append(f"{reg_name}:{r['line']}: 0x{addr:08X} has no NONMATCHING marker in src/")
+            out.append(
+                f"{reg_name}:{r['line']}: 0x{addr:08X} has no NONMATCHING marker in src/"
+            )
     hrows, hprobs = nonmatching.hack_registry()
     hreg = nonmatching.hack_registry_path()
     hreg_name = hreg.relative_to(ROOT).as_posix() if ROOT in hreg.parents else str(hreg)
@@ -316,17 +366,25 @@ def registry_violations(nm_marks, hack_marks):
             out.append(f"{where}: HACK(0x{addr:08X}) has no row in {hreg_name}")
     for addr, r in sorted(hrows.items()):
         if addr not in hack_marks:
-            out.append(f"{hreg_name}:{r['line']}: 0x{addr:08X} has no HACK(0x{addr:08X}) marker in src/ or include/")
+            out.append(
+                f"{hreg_name}:{r['line']}: 0x{addr:08X} has no HACK(0x{addr:08X}) marker in src/ or include/"
+            )
     return out
 
 
 def run_status():
     all_cpp = list((ROOT / "src").rglob("*.cpp"))
     ox = [p for p in all_cpp if p.name.startswith("0x")]
-    print(f"src/ units: {len(all_cpp):,} total ({len(all_cpp) - len(ox):,} consolidated, {len(ox):,} 0x*.cpp)")
+    print(
+        f"src/ units: {len(all_cpp):,} total ({len(all_cpp) - len(ox):,} consolidated, {len(ox):,} 0x*.cpp)"
+    )
     wl = ROOT / "dev" / "worklist.tsv"
     if wl.exists():
-        rows = [l.split("\t") for l in wl.read_text(encoding="utf-8").splitlines()[1:] if l.strip()]
+        rows = [
+            line.split("\t")
+            for line in wl.read_text(encoding="utf-8").splitlines()[1:]
+            if line.strip()
+        ]
         # Count live matches in src/
         matched = set()
         for p in all_cpp:
@@ -335,7 +393,9 @@ def run_status():
                 matched.add(int(m.group(1), 16))
         wl_addrs = {int(r[0], 16) for r in rows}
         done = len(wl_addrs & matched)
-        print(f"worklist:   {done:,} / {len(wl_addrs):,} matched ({100.0 * done / max(len(wl_addrs), 1):.2f}%)")
+        print(
+            f"worklist:   {done:,} / {len(wl_addrs):,} matched ({100.0 * done / max(len(wl_addrs), 1):.2f}%)"
+        )
     summ = ROOT / "build" / "link" / "plain" / "summary.json"
     if summ.exists():
         s = json.loads(summ.read_text(encoding="utf-8"))
@@ -345,9 +405,11 @@ def run_status():
         diff = c.get("differs", 0)
         tot = ident + equiv + diff
         pct = (100.0 * ident / tot) if tot else 0.0
-        print(f"plain link: {s.get('objects', 0):,} objs | {ident:,}/{tot:,} byte-identical ({pct:.2f}%), "
-              f"{equiv:,} NONMATCHING | "
-              f"unresolved={s.get('unresolved_symbols', '?')} | dups={s.get('duplicate_symbols', '?')}")
+        print(
+            f"plain link: {s.get('objects', 0):,} objs | {ident:,}/{tot:,} byte-identical ({pct:.2f}%), "
+            f"{equiv:,} NONMATCHING | "
+            f"unresolved={s.get('unresolved_symbols', '?')} | dups={s.get('duplicate_symbols', '?')}"
+        )
     return 0
 
 
@@ -370,7 +432,11 @@ def find_clang_format():
 
 def clang_vc8_args():
     import daocheck  # noqa: E402
-    dxsdk = Path(os.environ.get("DAO_DXSDK_ROOT", r"C:\toolchains\dxsdk-nov2007\x")) / "Include"
+
+    dxsdk = (
+        Path(os.environ.get("DAO_DXSDK_ROOT", r"C:\toolchains\dxsdk-nov2007\x"))
+        / "Include"
+    )
     inc_dirs = [
         daocheck.MSVC / "VC" / "include",
         daocheck.MSVC / "SDK" / "Include",
@@ -380,16 +446,35 @@ def clang_vc8_args():
         daocheck.PHYSX / "SDKs" / "PhysXLoader" / "include",
         daocheck.PHYSX / "SDKs" / "Cooking" / "include",
         daocheck.PHYSX / "SDKs" / "NxCharacter" / "include",
-    ] + [d for d in (list(daocheck.FMOD_INCLUDE) + list(daocheck.TINYXML_INCLUDE)) if d.exists()]
+    ] + [
+        d
+        for d in (list(daocheck.FMOD_INCLUDE) + list(daocheck.TINYXML_INCLUDE))
+        if d.exists()
+    ]
     args = [
-        "--driver-mode=cl", "-m32", "/X", "/clang:-nobuiltininc",
-        "/GR", "/EHsc", "/DWIN32", "/D_WINDOWS", "/DNDEBUG",
-        "/D_CRT_SECURE_NO_WARNINGS", "/D_CRT_NONSTDC_NO_DEPRECATE",
+        "--driver-mode=cl",
+        "-m32",
+        "/X",
+        "/clang:-nobuiltininc",
+        "/GR",
+        "/EHsc",
+        "/DWIN32",
+        "/D_WINDOWS",
+        "/DNDEBUG",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/D_CRT_NONSTDC_NO_DEPRECATE",
         "/D_Complex=_Complex_vc8",
         "/clang:-fms-compatibility-version=14.00",
-        "-Wno-microsoft", "-Wno-ignored-attributes", "-Wno-invalid-offsetof",
-        "-Wno-pragma-pack", "-Wno-vla-extension-static-assert", "-Wno-gnu-folding-constant",
-        "-I", str(ROOT / "include"), "-I", str(ROOT / "include" / "gfx"),
+        "-Wno-microsoft",
+        "-Wno-ignored-attributes",
+        "-Wno-invalid-offsetof",
+        "-Wno-pragma-pack",
+        "-Wno-vla-extension-static-assert",
+        "-Wno-gnu-folding-constant",
+        "-I",
+        str(ROOT / "include"),
+        "-I",
+        str(ROOT / "include" / "gfx"),
     ]
     for d in inc_dirs:
         args += ["/imsvc", str(d)]
@@ -399,10 +484,25 @@ def clang_vc8_args():
 def run_tidy(targets):
     ct = find_llvm_tool("clang-tidy")
     if not ct:
-        print("clang-tidy not found on PATH or in C:\\Program Files\\LLVM\\bin.", file=sys.stderr)
+        print(
+            "clang-tidy not found on PATH or in C:\\Program Files\\LLVM\\bin.",
+            file=sys.stderr,
+        )
         return 1
-    cmd = [ct, "--config-file=" + str(ROOT / ".clang-tidy")] + targets + ["--"] + clang_vc8_args()
-    r = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, errors="replace")
+    cmd = (
+        [ct, "--config-file=" + str(ROOT / ".clang-tidy")]
+        + targets
+        + ["--"]
+        + clang_vc8_args()
+    )
+    r = subprocess.run(
+        cmd,
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        errors="replace",
+        check=False,
+    )
     if r.stdout:
         print(r.stdout, end="")
     if r.stderr:
@@ -413,7 +513,10 @@ def run_tidy(targets):
 def run_format(target_str, check_only=False):
     cf = find_clang_format()
     if not cf:
-        print("clang-format not found on PATH or in C:\\Program Files\\LLVM\\bin.", file=sys.stderr)
+        print(
+            "clang-format not found on PATH or in C:\\Program Files\\LLVM\\bin.",
+            file=sys.stderr,
+        )
         return 1
     p = Path(target_str)
     if not p.is_absolute():
@@ -422,7 +525,13 @@ def run_format(target_str, check_only=False):
         print(f"Not a file: {p}", file=sys.stderr)
         return 1
     orig = p.read_text(encoding="utf-8", errors="replace")
-    r = subprocess.run([cf, "-style=file", str(p)], capture_output=True, text=True, cwd=str(ROOT))
+    r = subprocess.run(
+        [cf, "-style=file", str(p)],
+        capture_output=True,
+        text=True,
+        cwd=str(ROOT),
+        check=False,
+    )
     if r.returncode != 0:
         print(r.stderr, file=sys.stderr)
         return r.returncode
@@ -437,25 +546,47 @@ def run_format(target_str, check_only=False):
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td) / p.name
         tmp.write_text(formatted, encoding="utf-8")
-        pr = subprocess.run([sys.executable, str(ROOT / "tools" / "daocheck.py"), "--json", str(tmp)],
-                            capture_output=True, text=True, cwd=str(ROOT))
+        pr = subprocess.run(
+            [sys.executable, str(ROOT / "tools" / "daocheck.py"), "--json", str(tmp)],
+            capture_output=True,
+            text=True,
+            cwd=str(ROOT),
+            check=False,
+        )
         if pr.returncode != 0:
-            print(f"ABORTED format on {p.name}: formatted copy failed daocheck (rc={pr.returncode})", file=sys.stderr)
+            print(
+                f"ABORTED format on {p.name}: formatted copy failed daocheck (rc={pr.returncode})",
+                file=sys.stderr,
+            )
             return 1
         try:
-            res = json.loads(pr.stdout[pr.stdout.index("["):])
+            res = json.loads(pr.stdout[pr.stdout.index("[") :])
         except Exception:
-            print(f"ABORTED format on {p.name}: formatted copy failed to compile", file=sys.stderr)
+            print(
+                f"ABORTED format on {p.name}: formatted copy failed to compile",
+                file=sys.stderr,
+            )
             return 1
         rows = res if isinstance(res, list) else res.get("results", [])
         # a NONMATCHING function keeps exactly the byte count its marker records
         marks = nonmatching.markers(formatted)[0]
-        want = lambda x: (marks.get(int(x["address"], 16), (0, -1))[1] if x.get("nonmatching") else 0)  # noqa: E731
+
+        def want(x):
+            return (
+                marks.get(int(x["address"], 16), (0, -1))[1]
+                if x.get("nonmatching")
+                else 0
+            )
+
         if not rows or not all(
-            x.get("byte_diffs", 1) == want(x) and (x.get("nonmatching") or x.get("match"))
+            x.get("byte_diffs", 1) == want(x)
+            and (x.get("nonmatching") or x.get("match"))
             for x in rows
         ):
-            print(f"ABORTED format on {p.name}: byte diff detected after formatting!", file=sys.stderr)
+            print(
+                f"ABORTED format on {p.name}: byte diff detected after formatting!",
+                file=sys.stderr,
+            )
             return 1
     p.write_text(formatted, encoding="utf-8")
     print(f"FORMATTED (byte-verified 0 diffs): {p.relative_to(ROOT).as_posix()}")
@@ -463,15 +594,41 @@ def run_format(target_str, check_only=False):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="DAODecomp lint, status, and byte-safe formatter.")
-    ap.add_argument("--strict", action="store_true", help="Fail on stand-ins in consolidated .cpp or include/ headers")
-    ap.add_argument("--status", action="store_true", help="Show project unit/worklist/link metrics")
-    ap.add_argument("--format", metavar="FILE", help="Format FILE with clang-format only if byte-identical")
-    ap.add_argument("--format-check", metavar="FILE", help="Check if FILE matches .clang-format")
-    ap.add_argument("--tidy", nargs="+", metavar="FILE", help="Run clang-tidy (.clang-tidy) against VC8 SDK headers")
-    ap.add_argument("--standin-tsv", metavar="FILE", help="List the stand-in kinds per file (kind, file, count, items)")
-    ap.add_argument("--standin-update", action="store_true",
-                    help="Lower dev/stand-in-baseline.json to the current totals (refused when one grew)")
+    ap = argparse.ArgumentParser(
+        description="DAODecomp lint, status, and byte-safe formatter."
+    )
+    ap.add_argument(
+        "--strict",
+        action="store_true",
+        help="Fail on stand-ins in consolidated .cpp or include/ headers",
+    )
+    ap.add_argument(
+        "--status", action="store_true", help="Show project unit/worklist/link metrics"
+    )
+    ap.add_argument(
+        "--format",
+        metavar="FILE",
+        help="Format FILE with clang-format only if byte-identical",
+    )
+    ap.add_argument(
+        "--format-check", metavar="FILE", help="Check if FILE matches .clang-format"
+    )
+    ap.add_argument(
+        "--tidy",
+        nargs="+",
+        metavar="FILE",
+        help="Run clang-tidy (.clang-tidy) against VC8 SDK headers",
+    )
+    ap.add_argument(
+        "--standin-tsv",
+        metavar="FILE",
+        help="List the stand-in kinds per file (kind, file, count, items)",
+    )
+    ap.add_argument(
+        "--standin-update",
+        action="store_true",
+        help="Lower dev/stand-in-baseline.json to the current totals (refused when one grew)",
+    )
     args = ap.parse_args()
 
     if args.tidy:
@@ -482,7 +639,11 @@ def main():
         return run_format(args.format_check, check_only=True)
     if args.status:
         return run_status()
-    return run_lint(strict=args.strict, standin_tsv=args.standin_tsv, standin_update=args.standin_update)
+    return run_lint(
+        strict=args.strict,
+        standin_tsv=args.standin_tsv,
+        standin_update=args.standin_update,
+    )
 
 
 if __name__ == "__main__":

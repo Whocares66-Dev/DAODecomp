@@ -2,6 +2,7 @@
 blockers' baselines and gates.
 usage: python tools/bighdr/cb_reach.py <out.txt> <header>...   (headers as include/...)
 """
+
 import sys
 from pathlib import Path
 
@@ -13,9 +14,9 @@ def main():
     out, heads = sys.argv[1], sys.argv[2:]
     units = sorted(reach(heads, includer_index()))
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    Path(out).write_text('\n'.join(units) + '\n', encoding='utf-8')
-    print('units:', len(units))
+    Path(out).write_text("\n".join(units) + "\n", encoding="utf-8")
+    print("units:", len(units))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

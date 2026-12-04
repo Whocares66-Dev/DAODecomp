@@ -5,6 +5,7 @@ Writes the changed files' list; measuring is separate.
 
 usage: python tools/bighdr/reach_rename.py <header basename> <out-list.txt> [--skip file ...]
 """
+
 import re
 import sys
 from pathlib import Path
@@ -25,28 +26,28 @@ def reach_files(base):
         seen.add(b)
         for f in by.get(b, ()):
             files.add(f)
-            if f.startswith('include/'):
-                todo.append(f.split('/')[-1])
+            if f.startswith("include/"):
+                todo.append(f.split("/")[-1])
     return files
 
 
 def main():
     args = sys.argv[1:]
-    skip = set(args[args.index('--skip') + 1:]) if '--skip' in args else set()
+    skip = set(args[args.index("--skip") + 1 :]) if "--skip" in args else set()
     base, out = args[0], args[1]
     changed = []
     for f in sorted(reach_files(base)):
         if f in skip:
             continue
         p = ROOT / f
-        s = p.read_bytes().decode('utf-8', 'surrogateescape')
-        t = re.sub(r'\bstd::wstring\b', 'ECBase::ECString', s)
+        s = p.read_bytes().decode("utf-8", "surrogateescape")
+        t = re.sub(r"\bstd::wstring\b", "ECBase::ECString", s)
         if t != s:
-            p.write_bytes(t.encode('utf-8', 'surrogateescape'))
+            p.write_bytes(t.encode("utf-8", "surrogateescape"))
             changed.append(f)
-    Path(out).write_text('\n'.join(changed) + '\n', encoding='utf-8')
-    print('changed', len(changed))
+    Path(out).write_text("\n".join(changed) + "\n", encoding="utf-8")
+    print("changed", len(changed))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

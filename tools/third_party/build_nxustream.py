@@ -7,58 +7,88 @@ NDEBUG: the exe's NXU has none of the source's assert() code (SchemaBlock::store
 SchemaBlock::~SchemaBlock, the CustomCopy getters, NXU's TinyXML); with it the library has 857 functions byte for byte
 the exe's against 780 without it, and none matches only without it.
 """
-import os, re, glob, shutil, subprocess, sys
 
-T = os.environ.get('DAO_MSVC8_ROOT', r'C:\toolchains\msvc8')
-SDK = r'C:\toolchains\physx281\PFiles\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1'
-SRC = SDK + r'\Tools\NxuStream2'
-INCS = [SRC] + [SDK + r'\SDKs' + s for s in (r'\Physics\include', r'\Foundation\include', r'\Cooking\include',
-                                             r'\PhysXLoader\include', r'\NxCharacter\include')]
-DEFS = ['WIN32', 'NDEBUG']
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-TP = os.path.abspath(os.path.join(ROOT, 'third_party'))
-if '--out' in sys.argv:
-    TP = os.path.abspath(sys.argv[sys.argv.index('--out') + 1])
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+T = os.environ.get("DAO_MSVC8_ROOT", r"C:\toolchains\msvc8")
+SDK = r"C:\toolchains\physx281\PFiles\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1"
+SRC = SDK + r"\Tools\NxuStream2"
+INCS = [SRC] + [
+    SDK + r"\SDKs" + s
+    for s in (
+        r"\Physics\include",
+        r"\Foundation\include",
+        r"\Cooking\include",
+        r"\PhysXLoader\include",
+        r"\NxCharacter\include",
+    )
+]
+DEFS = ["WIN32", "NDEBUG"]
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+TP = os.path.abspath(os.path.join(ROOT, "third_party"))
+if "--out" in sys.argv:
+    TP = os.path.abspath(sys.argv[sys.argv.index("--out") + 1])
 
 env = dict(os.environ)
-env['INCLUDE'] = T + r'\VC\INCLUDE;' + T + r'\SDK\Include'
-env['LIB'] = T + r'\VC\LIB;' + T + r'\SDK\Lib'
-env['PATH'] = T + r'\VC\Bin;' + env['PATH']
+env["INCLUDE"] = T + r"\VC\INCLUDE;" + T + r"\SDK\Include"
+env["LIB"] = T + r"\VC\LIB;" + T + r"\SDK\Lib"
+env["PATH"] = T + r"\VC\Bin;" + env["PATH"]
+
 
 def run(cmd, cwd):
-    p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True)
+    p = subprocess.run(
+        cmd, cwd=cwd, env=env, capture_output=True, text=True, check=False
+    )
     return p.returncode, (p.stdout + p.stderr).strip()
 
+
 def func_count(lib):
-    rc, out = run([T + r'\VC\Bin\link.exe', '/dump', '/symbols', lib], TP)
-    n = 0; names = set()
+    rc, out = run([T + r"\VC\Bin\link.exe", "/dump", "/symbols", lib], TP)
+    n = 0
+    names = set()
     for line in out.splitlines():
         # function COMDAT/external definitions: "() External"/"() Static" with a section
-        if re.search(r'\bSECT\w+\b.*\(\)\s+(External|Static)\b', line):
-            n += 1; names.add(line.split('| ', 1)[1].split(' ')[0])
-    return '%d (%d unique)' % (n, len(names))
+        if re.search(r"\bSECT\w+\b.*\(\)\s+(External|Static)\b", line):
+            n += 1
+            names.add(line.split("| ", 1)[1].split(" ")[0])
+    return "%d (%d unique)" % (n, len(names))
+
 
 def build(variant, opt):
     # every source file, NXU_hull.cpp included: its 68 functions in the exe (0x008D8A70..0x008DDDxx) are byte for byte its own
-    files = sorted(os.path.basename(f) for f in glob.glob(SRC + r'\*.cpp'))
-    wd = os.path.join(TP, 'build', 'nxustream2' + ('' if variant == 'O2Ob1' else '-' + variant))
-    if os.path.exists(wd): shutil.rmtree(wd)
+    files = sorted(os.path.basename(f) for f in glob.glob(SRC + r"\*.cpp"))
+    wd = os.path.join(
+        TP, "build", "nxustream2" + ("" if variant == "O2Ob1" else "-" + variant)
+    )
+    if os.path.exists(wd):
+        shutil.rmtree(wd)
     os.makedirs(wd)
-    args = ['/nologo', '/c'] + opt + ['/Oy', '/GS', '/EHsc', '/Gy', '/GF', '/MT', '/GR']
-    args += ['/D' + d for d in DEFS] + ['/I' + i for i in INCS]
+    args = ["/nologo", "/c"] + opt + ["/Oy", "/GS", "/EHsc", "/Gy", "/GF", "/MT", "/GR"]
+    args += ["/D" + d for d in DEFS] + ["/I" + i for i in INCS]
     # /O2 /Ob1 order as in the other entries
-    rc, log = run([T + r'\VC\Bin\cl.exe'] + args + [os.path.join(SRC, f) for f in files], wd)
-    print(variant, 'cl rc', rc)
-    warns = [l for l in log.splitlines() if 'error' in l or 'warning' in l]
-    print('\n'.join(warns[:40]) if warns else 'no warnings')
-    if rc: print(log[-3000:]); sys.exit(1)
-    objs = [os.path.splitext(f)[0] + '.obj' for f in files]
-    out = os.path.join(TP, 'built', 'nxustream2-2.8.1-%s.lib' % variant)
+    rc, log = run(
+        [T + r"\VC\Bin\cl.exe"] + args + [os.path.join(SRC, f) for f in files], wd
+    )
+    print(variant, "cl rc", rc)
+    warns = [line for line in log.splitlines() if "error" in line or "warning" in line]
+    print("\n".join(warns[:40]) if warns else "no warnings")
+    if rc:
+        print(log[-3000:])
+        sys.exit(1)
+    objs = [os.path.splitext(f)[0] + ".obj" for f in files]
+    out = os.path.join(TP, "built", "nxustream2-2.8.1-%s.lib" % variant)
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    if os.path.exists(out): os.remove(out)
-    rc, l2 = run([T + r'\VC\Bin\lib.exe', '/nologo', '/OUT:' + out] + objs, wd)
+    if os.path.exists(out):
+        os.remove(out)
+    rc, l2 = run([T + r"\VC\Bin\lib.exe", "/nologo", "/OUT:" + out] + objs, wd)
     print(l2)
-    print(out, len(files), 'files,', func_count(out), 'function symbols')
+    print(out, len(files), "files,", func_count(out), "function symbols")
 
-build('O2Ob1', ['/O2', '/Ob1'])
-build('O2', ['/O2'])
+
+build("O2Ob1", ["/O2", "/Ob1"])
+build("O2", ["/O2"])

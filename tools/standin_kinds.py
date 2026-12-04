@@ -17,6 +17,7 @@ counted per file and kind. tools/lint.py --strict fails when a kind's total grow
   Fesl stand-in       a made-up Fesl class name (FeslUnknown_<address>, Fesl<hex digits><Name> such as Fesl43CNode,
                       FeslBase / FeslDerived): distinct names per file, definitions and uses
 """
+
 import json
 import re
 import sys
@@ -24,43 +25,59 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'tools'))
-sys.path.insert(0, str(ROOT / 'tools' / 'link'))
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tools" / "link"))
 import accept  # noqa: E402
 import classdb  # noqa: E402
 import name_splits  # noqa: E402
 import nonmatching  # noqa: E402
 
-BASELINE = ROOT / 'dev' / 'stand-in-baseline.json'
-KINDS = ('fake overload', 'placeholder', 'class copy', 'Fesl stand-in', 'unmarked warning hack')
+BASELINE = ROOT / "dev" / "stand-in-baseline.json"
+KINDS = (
+    "fake overload",
+    "placeholder",
+    "class copy",
+    "Fesl stand-in",
+    "unmarked warning hack",
+)
 
-FESL = re.compile(r'\bFesl(?:Unknown_[0-9A-Fa-f]{6,8}|(?=[0-9A-F]*\d)[0-9A-F]{3,}[A-Za-z]\w*|Base|Derived)\b')
+FESL = re.compile(
+    r"\bFesl(?:Unknown_[0-9A-Fa-f]{6,8}|(?=[0-9A-F]*\d)[0-9A-F]{3,}[A-Za-z]\w*|Base|Derived)\b"
+)
 PLACEHOLDERS = (
-    ('member', re.compile(r'(?:->|\.)\s*(unk_?[0-9A-Fa-f]+|pad_?[0-9A-Fa-f]*|field_?[0-9A-Fa-f]+|FUN_[0-9A-Fa-f]{6,8})\b')),
-    ('FUN_ class', re.compile(r'\b(?:class|struct)\s+(\w*FUN_[0-9A-Fa-f]{6,8}\w*)')),
-    ('operator=(void *)', re.compile(r'(void\s*\*\s*operator\s*=\s*\(\s*void\s*\*)')),
-    ('Stub:: call', re.compile(r'\b(Stub::\w+)\s*\(')),
+    (
+        "member",
+        re.compile(
+            r"(?:->|\.)\s*(unk_?[0-9A-Fa-f]+|pad_?[0-9A-Fa-f]*|field_?[0-9A-Fa-f]+|FUN_[0-9A-Fa-f]{6,8})\b"
+        ),
+    ),
+    ("FUN_ class", re.compile(r"\b(?:class|struct)\s+(\w*FUN_[0-9A-Fa-f]{6,8}\w*)")),
+    ("operator=(void *)", re.compile(r"(void\s*\*\s*operator\s*=\s*\(\s*void\s*\*)")),
+    ("Stub:: call", re.compile(r"\b(Stub::\w+)\s*\(")),
 )
 
 
 def code_files():
-    for base in ('include', 'src'):
-        for p in sorted((ROOT / base).rglob('*')):
-            if p.suffix.lower() in ('.h', '.hpp', '.cpp', '.c') and not p.relative_to(ROOT).as_posix().startswith(
-                    ('include/EASTL/', 'include/EABase/')):
+    for base in ("include", "src"):
+        for p in sorted((ROOT / base).rglob("*")):
+            if p.suffix.lower() in (".h", ".hpp", ".cpp", ".c") and not p.relative_to(
+                ROOT
+            ).as_posix().startswith(("include/EASTL/", "include/EABase/")):
                 yield p
 
 
-PRAGMA_WARN = re.compile(r'#\s*pragma\s+warning\s*\(([^)]*)\)')
-PRAGMA_ACTION = re.compile(r'\b(disable|default|error|once|suppress|[1-4])\s*:\s*([0-9\s]+)')
-WARNING_CODES = re.compile(r'\b(4716|4715|4033)\b')
-ANNOT = re.compile(r'//\s*FUNCTION:\s*(?:DAO\s+)?(0x[0-9A-Fa-f]+)')
-SIGNATURE = re.compile(r'\s*((?:[\w:<>,*&\s]|\([^)]*\))*?)([~\w:<>]+)\s*\(')
+PRAGMA_WARN = re.compile(r"#\s*pragma\s+warning\s*\(([^)]*)\)")
+PRAGMA_ACTION = re.compile(
+    r"\b(disable|default|error|once|suppress|[1-4])\s*:\s*([0-9\s]+)"
+)
+WARNING_CODES = re.compile(r"\b(4716|4715|4033)\b")
+ANNOT = re.compile(r"//\s*FUNCTION:\s*(?:DAO\s+)?(0x[0-9A-Fa-f]+)")
+SIGNATURE = re.compile(r"\s*((?:[\w:<>,*&\s]|\([^)]*\))*?)([~\w:<>]+)\s*\(")
 SPECIFIERS = re.compile(
-    r'\b(?:inline|static|virtual|__forceinline|__cdecl|__stdcall|__thiscall|__fastcall|'
+    r"\b(?:inline|static|virtual|__forceinline|__cdecl|__stdcall|__thiscall|__fastcall|"
     r'__declspec\([^)]*\)|template\s*<[^>]*>)\s*|extern\s+"C"\s*'
 )
-GOTO_LABELS = re.compile(r'^(?:[A-Za-z_]\w*\s*:\s*)+')
+GOTO_LABELS = re.compile(r"^(?:[A-Za-z_]\w*\s*:\s*)+")
 
 
 def _disabled_spans(code):
@@ -69,18 +86,18 @@ def _disabled_spans(code):
     stack, active, spans, start = [], set(), [], None
     for m in PRAGMA_WARN.finditer(code):
         arg = m.group(1).strip()
-        if re.fullmatch(r'push(?:\s*,\s*\d+)?', arg):
+        if re.fullmatch(r"push(?:\s*,\s*\d+)?", arg):
             stack.append(set(active))
-        elif arg == 'pop':
+        elif arg == "pop":
             active = stack.pop() if stack else set()
         else:
             for part in PRAGMA_ACTION.finditer(arg):
                 action, nums = part.group(1), set(WARNING_CODES.findall(part.group(2)))
                 if not nums:
                     continue
-                if action == 'disable':
+                if action == "disable":
                     active |= nums
-                elif action in ('default', 'error', '1', '2', '3', '4'):
+                elif action in ("default", "error", "1", "2", "3", "4"):
                     active -= nums
         if active and start is None:
             start = m.end()
@@ -97,7 +114,7 @@ def missing_returns(text, registry=None):
     / 4033)` covers (respecting `push`/`pop` nesting and `default`/`error` re-enables) that return a value and do not
     end with a return or throw statement: the warning silenced so that the function falls off its end with whatever EAX
     holds, a hack. marked: a `// HACK(<address>)` marker for it in the text and its row in dev/hack-matches.tsv."""
-    if 'pragma' not in text or not WARNING_CODES.search(text):
+    if "pragma" not in text or not WARNING_CODES.search(text):
         return []
     code = classdb.strip(text)
     rows = registry if registry is not None else nonmatching.hack_registry()[0]
@@ -108,35 +125,41 @@ def missing_returns(text, registry=None):
             addr = int(f.group(1), 16)
             if addr in seen:
                 continue
-            brace = code.find('{', f.end())
+            brace = code.find("{", f.end())
             if brace < 0:
                 continue
-            head = code[f.end():brace]
-            if ';' in head:  # a declaration-only annotation (a COMDAT the compiler makes)
+            head = code[f.end() : brace]
+            if (
+                ";" in head
+            ):  # a declaration-only annotation (a COMDAT the compiler makes)
                 continue
             sig = SIGNATURE.match(head)
             if not sig:
                 continue
-            ret = SPECIFIERS.sub('', sig.group(1)).strip()
+            ret = SPECIFIERS.sub("", sig.group(1)).strip()
             name = sig.group(2)
-            if not ret or ret == 'void' or '~' in name:
+            if not ret or ret == "void" or "~" in name:
                 continue  # a constructor, destructor or void function
             depth, i = 0, brace
             while i < len(code):
-                if code[i] == '{':
+                if code[i] == "{":
                     depth += 1
-                elif code[i] == '}':
+                elif code[i] == "}":
                     depth -= 1
                     if depth == 0:
                         break
                 i += 1
-            body = code[brace + 1:i].rstrip()
-            last = re.split(r'[;{}]', body[:-1])[-1].strip() if body.endswith(';') else ''
-            last = GOTO_LABELS.sub('', last)
-            if re.match(r'(?:return|throw)\b', last):
+            body = code[brace + 1 : i].rstrip()
+            last = (
+                re.split(r"[;{}]", body[:-1])[-1].strip() if body.endswith(";") else ""
+            )
+            last = GOTO_LABELS.sub("", last)
+            if re.match(r"(?:return|throw)\b", last):
                 continue
             seen.add(addr)
-            out.append((addr, name, text.count('\n', 0, i) + 1, addr in marks and addr in rows))
+            out.append(
+                (addr, name, text.count("\n", 0, i) + 1, addr in marks and addr in rows)
+            )
     return out
 
 
@@ -146,61 +169,85 @@ def census(splits=name_splits.OUTPUT):
     hack_rows = nonmatching.hack_registry()[0]
     for p in code_files():
         rel = p.relative_to(ROOT).as_posix()
-        text = p.read_text(encoding='utf-8', errors='replace')
+        text = p.read_text(encoding="utf-8", errors="replace")
         code = classdb.strip(text)
         fesl = sorted(set(FESL.findall(code)))
-        out['Fesl stand-in'][rel] += fesl
+        out["Fesl stand-in"][rel] += fesl
         for what, rx in PLACEHOLDERS:
-            out['placeholder'][rel] += ['%s %s' % (what, m) for m in rx.findall(code)]
-        if rel.startswith('src/') and p.suffix.lower() == '.cpp':
-            out['class copy'][rel] += [n for n in accept.standins(text) if not FESL.search(n)]
-        out['unmarked warning hack'][rel] += ['0x%08X %s' % (a, n) for a, n, _l, marked in missing_returns(text, hack_rows)
-                                              if not marked]
+            out["placeholder"][rel] += ["%s %s" % (what, m) for m in rx.findall(code)]
+        if rel.startswith("src/") and p.suffix.lower() == ".cpp":
+            out["class copy"][rel] += [
+                n for n in accept.standins(text) if not FESL.search(n)
+            ]
+        out["unmarked warning hack"][rel] += [
+            "0x%08X %s" % (a, n)
+            for a, n, _l, marked in missing_returns(text, hack_rows)
+            if not marked
+        ]
     fake = name_splits.fake_overloads(splits)
     if fake is None:
-        out['fake overload'] = None
+        out["fake overload"] = None
     else:
         for rel, items in fake.items():
-            out['fake overload'][rel] += items
-    return {k: ({f: v for f, v in d.items() if v} if d is not None else None) for k, d in out.items()}
+            out["fake overload"][rel] += items
+    return {
+        k: ({f: v for f, v in d.items() if v} if d is not None else None)
+        for k, d in out.items()
+    }
 
 
 def totals(c):
-    return {k: (sum(len(v) for v in d.values()) if d is not None else None) for k, d in c.items()}
+    return {
+        k: (sum(len(v) for v in d.values()) if d is not None else None)
+        for k, d in c.items()
+    }
 
 
 def gate(c):
     """(ok, message): ok False when a kind's total grew past the baseline, None when there is no baseline."""
     cur = totals(c)
-    msg = ', '.join('%s %s' % (k, '?' if v is None else v) for k, v in cur.items())
+    msg = ", ".join("%s %s" % (k, "?" if v is None else v) for k, v in cur.items())
     if not BASELINE.exists():
-        return None, msg + ' (no %s)' % BASELINE.relative_to(ROOT).as_posix()
-    base = json.loads(BASELINE.read_text(encoding='utf-8'))
-    worse = ['%s %d > %d' % (k, v, base[k]) for k, v in cur.items() if v is not None and k in base and v > base[k]]
-    return (False, msg + ': grew: ' + '; '.join(worse)) if worse else (True, msg + ' (baseline %s)' % ', '.join(
-        '%d' % base.get(k, 0) for k in KINDS))
+        return None, msg + " (no %s)" % BASELINE.relative_to(ROOT).as_posix()
+    base = json.loads(BASELINE.read_text(encoding="utf-8"))
+    worse = [
+        "%s %d > %d" % (k, v, base[k])
+        for k, v in cur.items()
+        if v is not None and k in base and v > base[k]
+    ]
+    return (
+        (False, msg + ": grew: " + "; ".join(worse))
+        if worse
+        else (
+            True,
+            msg + " (baseline %s)" % ", ".join("%d" % base.get(k, 0) for k in KINDS),
+        )
+    )
 
 
 def update(c, force=False):
     """Lower the baseline to the current totals (refused when one grew, unless force). Returns the message."""
     cur = totals(c)
     if any(v is None for v in cur.values()):
-        return 'not written: a count is unknown (run tools/link/measure_link.py plain first)'
+        return "not written: a count is unknown (run tools/link/measure_link.py plain first)"
     if BASELINE.exists() and not force:
-        base = json.loads(BASELINE.read_text(encoding='utf-8'))
+        base = json.loads(BASELINE.read_text(encoding="utf-8"))
         worse = [k for k, v in cur.items() if k in base and v > base[k]]
         if worse:
-            return 'not written: grew: %s (--force to accept)' % ', '.join(worse)
-    BASELINE.write_text(json.dumps(cur, indent=1) + '\n', encoding='utf-8')
-    return 'written: %s' % json.dumps(cur)
+            return "not written: grew: %s (--force to accept)" % ", ".join(worse)
+    BASELINE.write_text(json.dumps(cur, indent=1) + "\n", encoding="utf-8")
+    return "written: %s" % json.dumps(cur)
 
 
 def write_tsv(c, path):
     """kind, file, count, items (one row a file)."""
-    lines = ['kind\tfile\tcount\titems']
+    lines = ["kind\tfile\tcount\titems"]
     for k in KINDS:
         for rel, items in sorted((c.get(k) or {}).items()):
-            shown = ', '.join('%s x%d' % (i, n) if n > 1 else i for i, n in Counter(items).most_common())
-            lines.append('%s\t%s\t%d\t%s' % (k, rel, len(items), shown))
-    Path(path).write_text('\n'.join(lines) + '\n', encoding='utf-8')
+            shown = ", ".join(
+                "%s x%d" % (i, n) if n > 1 else i
+                for i, n in Counter(items).most_common()
+            )
+            lines.append("%s\t%s\t%d\t%s" % (k, rel, len(items), shown))
+    Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
     return len(lines) - 1
