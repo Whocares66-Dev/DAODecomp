@@ -79,7 +79,7 @@ class GRefCountBaseImpl
     do                                                                                                                 \
     {                                                                                                                  \
         if (p)                                                                                                         \
-            InitNewRefCountMem((class_name *)p);                                                                       \
+            InitNewRefCountMem((class_name *)(p));                                                                     \
     } while (0)
 
     GFC_MEMORY_REDEFINE_NEW_IMPL(GRefCountBaseImpl, GFC_REFCOUNTALLOC_INIT_MEM)

@@ -437,9 +437,9 @@ class GASFnCall : public GFxLogBase<GASFnCall>
 #define CHECK_THIS_PTR(fn, classname, classnamestr)                                                                    \
     do                                                                                                                 \
     {                                                                                                                  \
-        if (!fn.CheckThisPtr(GASObjectInterface::Object_##classname))                                                  \
+        if (!(fn).CheckThisPtr(GASObjectInterface::Object_##classname))                                                \
         {                                                                                                              \
-            fn.ThisPtrError(classnamestr, __FILE__, __LINE__);                                                         \
+            (fn).ThisPtrError(classnamestr, __FILE__, __LINE__);                                                       \
             return;                                                                                                    \
         }                                                                                                              \
     } while (0)
@@ -447,9 +447,9 @@ class GASFnCall : public GFxLogBase<GASFnCall>
 #define CHECK_THIS_PTR(fn, classname, classnamestr)                                                                    \
     do                                                                                                                 \
     {                                                                                                                  \
-        if (!fn.CheckThisPtr(GASObjectInterface::Object_##classname))                                                  \
+        if (!(fn).CheckThisPtr(GASObjectInterface::Object_##classname))                                                \
         {                                                                                                              \
-            fn.ThisPtrError(classnamestr, NULL, 0);                                                                    \
+            (fn).ThisPtrError(classnamestr, NULL, 0);                                                                  \
             return;                                                                                                    \
         }                                                                                                              \
     } while (0)

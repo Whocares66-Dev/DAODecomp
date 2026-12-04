@@ -48,11 +48,11 @@
              ((UInt32)((color) & GFC_RGB12_BLUE_MASK) << 4) | ((UInt32)((color) & GFC_RGB12_ALPHA_MASK) << 16))
 
 #define GFC_RGB12_TO_RGB64(color)                                                                                      \
-    (UInt64)(((UInt64)GFC_RGB12_RED(color) << 8) << 32) | (((UInt64)GFC_RGB12_GREEN(color) << 8) << 16) |              \
-        (((UInt64)GFC_RGB12_BLUE(color) << 8))
+    (UInt64)((((UInt64)GFC_RGB12_RED(color) << 8) << 32) | (((UInt64)GFC_RGB12_GREEN(color) << 8) << 16) |             \
+             (((UInt64)GFC_RGB12_BLUE(color) << 8)))
 #define GFC_RGB12_TO_RGBA64(color)                                                                                     \
-    (UInt64)(((UInt64)GFC_RGB12_RED(color) << 8) << 32) | (((UInt64)GFC_RGB12_GREEN(color) << 8) << 16) |              \
-        (((UInt64)GFC_RGB12_BLUE(color) << 8)) | (((UInt64)GFC_RGB12_ALPHA(color) << 8) << 48)
+    (UInt64)((((UInt64)GFC_RGB12_RED(color) << 8) << 32) | (((UInt64)GFC_RGB12_GREEN(color) << 8) << 16) |             \
+             (((UInt64)GFC_RGB12_BLUE(color) << 8)) | (((UInt64)GFC_RGB12_ALPHA(color) << 8) << 48))
 
 #define GFC_RGB15_RED_BITS 5
 #define GFC_RGB15_GREEN_BITS 5
@@ -95,11 +95,11 @@
              (((color) & GFC_RGB15_ALPHA_MASK) << 16))
 
 #define GFC_RGB15_TO_RGB64(color)                                                                                      \
-    (UInt64)(((UInt64)GFC_RGB15_RED(color) << 8) << 32) | (((UInt64)GFC_RGB15_GREEN(color) << 8) << 16) |              \
-        (((UInt64)GFC_RGB15_BLUE(color) << 8))
+    (UInt64)((((UInt64)GFC_RGB15_RED(color) << 8) << 32) | (((UInt64)GFC_RGB15_GREEN(color) << 8) << 16) |             \
+             (((UInt64)GFC_RGB15_BLUE(color) << 8)))
 #define GFC_RGB15_TO_RGBA64(color)                                                                                     \
-    (UInt64)(((UInt64)GFC_RGB15_RED(color) << 8) << 32) | (((UInt64)GFC_RGB15_GREEN(color) << 8) << 16) |              \
-        (((UInt64)GFC_RGB15_BLUE(color) << 8)) | (((UInt64)GFC_RGB15_ALPHA(color) << 8) << 48)
+    (UInt64)((((UInt64)GFC_RGB15_RED(color) << 8) << 32) | (((UInt64)GFC_RGB15_GREEN(color) << 8) << 16) |             \
+             (((UInt64)GFC_RGB15_BLUE(color) << 8)) | (((UInt64)GFC_RGB15_ALPHA(color) << 8) << 48))
 
 #define GFC_RGB16_RED_BITS 5
 #define GFC_RGB16_GREEN_BITS 6
@@ -133,8 +133,8 @@
              ((UInt32)((color) & GFC_RGB16_BLUE_MASK) << 3))
 
 #define GFC_RGB16_TO_RGB64(color)                                                                                      \
-    (UInt64)(((UInt64)GFC_RGB16_RED(color) << 8) << 32) | (((UInt64)GFC_RGB16_GREEN(color) << 8) << 16) |              \
-        (((UInt64)GFC_RGB16_BLUE(color) << 8))
+    (UInt64)((((UInt64)GFC_RGB16_RED(color) << 8) << 32) | (((UInt64)GFC_RGB16_GREEN(color) << 8) << 16) |             \
+             (((UInt64)GFC_RGB16_BLUE(color) << 8)))
 
 #define GFC_RGB32_RED_BITS 8
 #define GFC_RGB32_GREEN_BITS 8
@@ -174,11 +174,11 @@
     (UInt16)((((color) & 0xF8) >> 3) | (((color) & 0xFC00) >> 5) | (((color) & 0xF80000) >> 8))
 
 #define GFC_RGB32_TO_RGB64(color)                                                                                      \
-    (UInt64)(((UInt64)GFC_RGB32_RED(color) << 8) << 32) | (((UInt64)GFC_RGB32_GREEN(color) << 8) << 16) |              \
-        (((UInt64)GFC_RGB32_BLUE(color) << 8))
+    (UInt64)((((UInt64)GFC_RGB32_RED(color) << 8) << 32) | (((UInt64)GFC_RGB32_GREEN(color) << 8) << 16) |             \
+             (((UInt64)GFC_RGB32_BLUE(color) << 8)))
 #define GFC_RGB32_TO_RGBA64(color)                                                                                     \
-    (UInt64)(((UInt64)GFC_RGB32_RED(color) << 8) << 32) | (((UInt64)GFC_RGB32_GREEN(color) << 8) << 16) |              \
-        (((UInt64)GFC_RGB32_BLUE(color) << 8)) | (((UInt64)GFC_RGB32_ALPHA(color) << 8) << 48)
+    (UInt64)((((UInt64)GFC_RGB32_RED(color) << 8) << 32) | (((UInt64)GFC_RGB32_GREEN(color) << 8) << 16) |             \
+             (((UInt64)GFC_RGB32_BLUE(color) << 8)) | (((UInt64)GFC_RGB32_ALPHA(color) << 8) << 48))
 
 #define GRGB(r, g, b) GFC_RGB32_MAKE(r, g, b)
 #define GRGBA(r, g, b, a) GFC_RGBA32_MAKE(r, g, b, a)

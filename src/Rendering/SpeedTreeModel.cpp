@@ -511,7 +511,6 @@ void GraphicsStructures::SpeedTreeModel::ReleaseGeometry(unsigned int kind)
     }
     p = &flags;
     *p = *p & 0xfdffffff;
-    return;
 }
 
 extern Math::Vector4f g_treeColorLevelTint;

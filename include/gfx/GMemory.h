@@ -111,7 +111,6 @@ class GMemory
     {
         GUNUSED4(blocktype, pfilename, line, pclassname);
         GMemory::Free(pmemBlock);
-        return;
     }
 
     GINLINE static void *DebugAllocAligned(UPInt size, UPInt align, UPInt extra, int blocktype, const char *pfilename,
@@ -125,7 +124,6 @@ class GMemory
     {
         GUNUSED4(blocktype, pfilename, line, pclassname);
         GMemory::FreeAligned(pmemBlock);
-        return;
     }
 
     GINLINE static void DetectMemoryLeaks()

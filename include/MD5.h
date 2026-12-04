@@ -2,10 +2,10 @@
 
 #include <string.h>
 #define ROTL(x, n) (((x) << (n)) | ((x) >> (32 - (n))))
-#define F(x, y, z) (((x) & (y)) | ((~x) & (z)))
-#define G(x, y, z) (((x) & (z)) | ((y) & (~z)))
+#define F(x, y, z) (((x) & (y)) | ((~(x)) & (z)))
+#define G(x, y, z) (((x) & (z)) | ((y) & (~(z))))
 #define H(x, y, z) ((x) ^ (y) ^ (z))
-#define I(x, y, z) ((y) ^ ((x) | (~z)))
+#define I(x, y, z) ((y) ^ ((x) | (~(z))))
 #define STEP(f, a, b, c, d, xk, s, ac)                                                                                 \
     {                                                                                                                  \
         (a) += f(b, c, d) + (xk) + (unsigned int)(ac);                                                                 \

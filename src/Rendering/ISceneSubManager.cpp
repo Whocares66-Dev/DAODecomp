@@ -4,12 +4,6 @@
 #include "Renderer/LightManagerDefault.h"
 #include "Renderer/EmitterManager.h"
 
-// ISceneInstance uses recovered containers alongside the VC8 STL.
-namespace SceneContainers
-{
-using std::pair;
-}
-
 // From src/Rendering/0x0046C4F0_Graphics_ISceneSubManager_ISceneSubManager.cpp
 // FUNCTION: 0x0046C4F0
 Graphics::ISceneSubManager::ISceneSubManager(int type, void *scene)
