@@ -6,6 +6,14 @@
 #include "WideStringStream.h"
 #include <istream>
 
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
 // From src/Rendering/0x00599E90_GraphicsStructures_StreamData_StreamData.cpp
 // FUNCTION: 0x00599E90
 GraphicsStructures::StreamData::~StreamData()

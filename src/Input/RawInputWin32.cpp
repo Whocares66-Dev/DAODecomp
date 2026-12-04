@@ -3,6 +3,14 @@
 #include "CClientOptions.h"
 #include "Eclipse/PlatformWin32.h"
 #include "EclipseGame.h"
+
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
 extern CClientOptions *g_ClientOptions;
 struct AxisTemps
 {

@@ -39,6 +39,14 @@
 #include "TutorialControl.h"
 #include "ECBase/ECDynArrayOps.h"
 
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {
     this->reserve(this->size() + other->size());

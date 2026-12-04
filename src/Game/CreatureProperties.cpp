@@ -16,6 +16,14 @@
 #include "Gff4/FieldIds.h"
 #include "ECBase/ECDynArrayOps.h"
 
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern CRules *g_rules;
