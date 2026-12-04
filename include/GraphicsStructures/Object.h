@@ -70,7 +70,7 @@ class Dependency;
 class TriggerSubObject;
 class CrustHookMap;
 class RemoteMaterial;
-struct ExportValue;
+class ExportValue;
 
 class Object : public Graphics::IAnimatable,
                public Graphics::IRenderable,

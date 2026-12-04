@@ -1,9 +1,8 @@
+// The original translation unit of the object 0x00A49C70..0x00A4BAA0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Pathfinding/MapAbstraction.h"
 #include <deque>
-
-namespace ECMemory
-{
-}
 
 namespace Pathfinding
 {
@@ -23,10 +22,7 @@ struct Block3
         end = 0;
     }
 };
-} // namespace Pathfinding
 
-namespace Pathfinding
-{
 struct BlockList
 {
     int *first;
@@ -36,6 +32,7 @@ struct BlockList
         return first == 0 ? 0 : (unsigned)(last - first);
     }
 };
+
 } // namespace Pathfinding
 
 void __cdecl _invalid_parameter_noinfo();
@@ -51,10 +48,7 @@ struct Binding
     unsigned char c;
     unsigned char pad[3];
 };
-} // namespace Pathfinding
 
-namespace Pathfinding
-{
 struct BindingVec
 {
     Binding *first;
@@ -85,10 +79,7 @@ struct BindingVec
         }
     }
 };
-} // namespace Pathfinding
 
-namespace Pathfinding
-{
 struct SuperPlace
 {
     unsigned int block;
@@ -96,10 +87,7 @@ struct SuperPlace
     unsigned char place;
     unsigned char pad[3];
 };
-} // namespace Pathfinding
 
-namespace Pathfinding
-{
 struct SuperPlaceVec
 {
     SuperPlace *first;
@@ -130,10 +118,7 @@ struct SuperPlaceVec
         }
     }
 };
-} // namespace Pathfinding
 
-namespace Pathfinding
-{
 struct ListRef
 {
     union {
@@ -143,6 +128,7 @@ struct ListRef
     int index;
     int pad[2];
 };
+
 } // namespace Pathfinding
 
 struct UintVec
@@ -174,22 +160,99 @@ __forceinline short addBlock(int block, int delta)
     return (short)(block + delta);
 }
 
-// From src/AI/0x00A45CD0_Pathfinding_MapAbstraction_HasSecondLevel.cpp
-// FUNCTION: 0x00A45CD0
-int Pathfinding::MapAbstraction::HasSecondLevel()
+#include "Pathfinding/AbstractSearch.h"
+#include <string.h>
+#include "ECBase/ECDynArray.h"
+#include "Pathfinding/MapAbstractionBuilder.h"
+
+typedef ECBase::ECHashMap<unsigned, Pathfinding::AStarSearch::Node> AStarNodeMap;
+
+typedef AStarNodeMap::Base::_Mybase AStarHash;
+
+typedef AStarNodeMap::Base AStarNodeTable;
+
+template __declspec(noinline) AStarNodeTable::hash_map(const key_compare &, const allocator_type &);
+
+template <>
+__forceinline AStarNodeMap::ECHashMap(const unsigned &key, const Pathfinding::AStarSearch::Node &value)
+    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(key), defaultValue(value)
 {
-    int *first = ((int *)Storage(blocks).first);
-    int size;
+}
+
+static __forceinline Pathfinding::AStarSearch::Node CopyAStarNode(const Pathfinding::AStarSearch::Node &value)
+{
+    Pathfinding::AStarSearch::Node copy;
+    memcpy(&copy, &value, sizeof(Pathfinding::Quad));
+    copy.heapIndex = value.heapIndex;
+    return copy;
+}
+
+// the default Node stores 0xFFFE in its word before the map's constructor (0x00A53020); the map's own
+// default value (operator[] 0x00A52B20) has a zero word
+static __forceinline Pathfinding::AStarSearch::Node DefaultAStarNode()
+{
+    Pathfinding::AStarSearch::Node node;
+    node.heapIndex = 0xfffe;
+    return node;
+}
+
+#include "Pathfinding/Pathfinder.h"
+#include <math.h>
+#include <algorithm>
+#include "Pathfinding/AreaGridMap.h"
+#include "Math/Vector3f.h"
+#include "Pathfinding/Grid.h"
+#include "Pathfinding/MapAbstractionSearchEnvironment.h"
+#include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"
+#include "Pathfinding/MapSearchEnvironment.h"
+
+namespace
+{
+__forceinline Pathfinding::Grid *GridFor(const Pathfinding::AreaGridEntry *entry)
+{
+    return entry->grid;
+}
+
+__forceinline void AssignXYZ(Vector3 &out, const Vector3f &v)
+{
+    out.x = v.x;
+    out.y = v.y;
+    out.z = v.z;
+}
+
+__forceinline int RangeCount(const ECBase::ECDynArray<Vector3> &points)
+{
+    int first = (int)points.RawFirst();
     if (first == 0)
     {
-        size = 0;
+        return 0;
+    }
+    return ((int)points.RawLast() - first) / 12;
+}
+
+__forceinline int WaypointCount(const ECBase::ECDynArray<Vector3> &waypoints)
+{
+    int first = (int)waypoints.RawFirst();
+    int count;
+    if (first == 0)
+    {
+        count = 0;
     }
     else
     {
-        size = (int)(((int *)Storage(blocks).last) - first);
+        count = ((int)waypoints.RawLast() - first) / 12;
     }
-    return (size != blockRows * blockColumns) ? 1 : 0;
+    return count;
 }
+
+__forceinline int RecountWaypoints(const ECBase::ECDynArray<Vector3> &points)
+{
+    if (points.RawFirst() == 0)
+        return 0;
+    return ((int)points.RawLast() - (int)points.RawFirst()) / 12;
+}
+
+} // namespace
 
 // From src/AI/0x00A49C70_Pathfinding_MapAbstraction_BlockOfCell.cpp
 // FUNCTION: 0x00A49C70
@@ -503,6 +566,7 @@ void Pathfinding::MapAbstraction::OverrideEntrancePlace(int block, int entrance,
 // From
 // src/AI/0x00A4A8E0_Pathfinding_MapAbstraction_OverrideSuperEntrancePlace.cpp
 #define SuperBlockCells() (blockSize + blockSize)
+
 // FUNCTION: 0x00A4A8E0
 void Pathfinding::MapAbstraction::OverrideSuperEntrancePlace(int superBlock, int superEntrance, int column, int row)
 {
@@ -560,6 +624,11 @@ Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReade
         }
     }
     return 0;
+}
+
+// FUNCTION: 0x00A4AB30
+Pathfinding::AStarSearch::~AStarSearch() throw()
+{
 }
 
 // From src/AI/0x00A4AB80_Pathfinding_MapAbstraction_Neighbours.cpp
@@ -831,4 +900,15 @@ int MapAbstraction::RegionOfCell(int column, int row)
         }
     }
     return FloodFindRegion(column, row, block);
+}
+
+// FUNCTION: 0x00A4BA70
+int Pathfinding::Pathfinder::ShouldCollapseTail(Path *s, Path **)
+{
+    int d = s->cornersCutThroughIndex - s->smoothingStartIndex;
+    if (d > 5 || s->cornersCutThroughIndex == s->smoothedThroughIndex)
+    {
+        return true;
+    }
+    return false;
 }

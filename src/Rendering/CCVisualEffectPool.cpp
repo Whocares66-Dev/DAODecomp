@@ -123,14 +123,4 @@ template <> ChunkPool<CCVisualEffect>::ChunkPool(unsigned int n) : chunks(0), re
         Grow(n);
 }
 
-// From src/Rendering/0x0079E730_CCVisualEffectPool_NewEffect.cpp
-// FUNCTION: 0x0079E730
-CCVisualEffect *CCVisualEffectPool::NewEffect()
-{
-    CCVisualEffect *e = Acquire();
-    if (e)
-        new (e) CCVisualEffect(-1);
-    return e;
-}
-
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

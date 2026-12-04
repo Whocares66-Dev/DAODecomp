@@ -895,89 +895,9 @@ void Gff4::BlockRef::SetUInt16(unsigned int label, unsigned short *value)
     }
 }
 
-// From src/Resources/0x00A5A890_Gff4_BlockRef_SetListElementFloat.cpp
-// FUNCTION: 0x00A5A890
-void Gff4::BlockRef::SetListElementFloat(unsigned int index, float *value)
-{
-    Gff4::Block *child = 0;
-    if (block->FindChild(blockOffset, &child))
-    {
-        unsigned int size = block->file->GetTypeSizeFwd(Gff4::TypeWord(offset));
-        Gff4::Field *f = (Gff4::Field *)child;
-        f->StoreFloat(size * index + 4, value);
-    }
-}
-
-// From src/Resources/0x00A5A8E0_Gff4_BlockRef_GetStructFieldRef.cpp
-// FUNCTION: 0x00A5A8E0
-void *Gff4::BlockRef::GetStructFieldRef(void *outBlockRef, unsigned int fieldId)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = (Gff4::Field *)view.FindFieldById(fieldId);
-    if (field)
-    {
-        unsigned char neg = (unsigned char)((field->typeWord >> 31) & 1);
-        if (neg)
-        {
-            unsigned int tw = field->typeWord & 0x7fffffff;
-            unsigned int pos = GetFieldOffset(field) + blockOffset;
-            Gff4::BlockRef *r = (Gff4::BlockRef *)outBlockRef;
-            r->block = block;
-            r->blockOffset = pos;
-            r->offset = tw;
-            return outBlockRef;
-        }
-    }
-    Gff4::BlockRef *z = (Gff4::BlockRef *)outBlockRef;
-    z->block = 0;
-    z->blockOffset = 0;
-    z->offset = 0;
-    return outBlockRef;
-}
-
-// From src/Resources/0x00A5A960_Gff4_BlockRef_SetListElementVector4.cpp
-// FUNCTION: 0x00A5A960
-void Gff4::BlockRef::SetListElementVector4(unsigned int index, const void *vec4)
-{
-    Gff4::Block *child = 0;
-    if (block->FindChild(blockOffset, &child))
-    {
-        Gff4::TypeWord tw(offset);
-        unsigned int size = block->file->GetTypeSizeFwd(tw);
-        child->WriteVector4At(size * index + 4, (float *)vec4);
-    }
-}
-
-// From src/Resources/0x00A5B2D0_Gff4_BlockRef_GetListElementFloat.cpp
-// FUNCTION: 0x00A5B2D0
-float Gff4::BlockRef::GetListElementFloat(unsigned int index)
-{
-    Gff4::Block *child = 0;
-    if (block->FindChild(blockOffset, &child))
-    {
-        unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
-        return child->ReadFloatAt(size * index + 4, TypeWord(offset));
-    }
-    return 0.0f;
-}
-
 static __forceinline unsigned int GetElementSize(unsigned int typeWord, Gff4::Block **block)
 {
     return (*block)->file->GetTypeSizeFwd(Gff4::TypeWord(typeWord));
-}
-
-// FUNCTION: 0x00A5B330
-Quaternion Gff4::BlockRef::GetListElementQuaternion(unsigned int index)
-{
-    Block *child = 0;
-    if (block->FindChild(blockOffset, &child))
-    {
-        unsigned int size = GetElementSize(offset, &block);
-        index = size * index + 4;
-        return child->ReadQuaternionChecked(index, TypeWord(offset));
-    }
-    return Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
 // From src/Resources/0x00479960_Gff4_BlockRef_GetStringById.cpp

@@ -9,16 +9,3 @@ unsigned int Clip::EventKey::GetId()
     unsigned int *field = static_cast<unsigned int *>(GetTemplateView(&view)->GetFieldByIndex(1));
     return ReadDword(field, &defaultValue);
 }
-
-// FUNCTION: 0x00815950
-unsigned int Clip::EventKey::GetTarget()
-{
-    struct
-    {
-        unsigned int defaultValue;
-        Gff4::TemplateView view;
-    } lookup;
-    lookup.defaultValue = 0;
-    void *field = GetTemplateView(&lookup.view)->GetFieldByIndex(2);
-    return ReadDword(static_cast<unsigned int *>(field), &lookup.defaultValue);
-}

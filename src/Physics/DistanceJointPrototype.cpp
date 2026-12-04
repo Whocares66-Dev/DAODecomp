@@ -7,11 +7,6 @@ namespace Physics
 {
 
 NxVec3 ToNxVec3(const float *value);
-// FUNCTION: 0x00830D30
-unsigned int DistanceJointPrototype::GetFlags()
-{
-    return flags & 7;
-}
 
 // FUNCTION: 0x00832840
 DistanceJointPrototype::DistanceJointPrototype() : maxDistance(0.0f), minDistance(0.0f), spring(0.0f, 0.0f, 0.0f)

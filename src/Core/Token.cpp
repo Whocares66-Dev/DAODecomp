@@ -11,9 +11,6 @@ unsigned int SmartData::TokenManager::GetObjectByName(unsigned int key)
     return (unsigned int)GetObject(tokensAttr->GetMemberId((void *)key));
 }
 
-// From src/Core/0x0086FEA0_General_Token_Token.cpp
-// FUNCTION: 0x0086FEA0 General::Token::~Token
-
 // Force emission of the inline destructor for the per-file byte verifier.
 // Disabling inlining here also emits the scalar deleting destructor/vftable.
 #pragma inline_depth(0)

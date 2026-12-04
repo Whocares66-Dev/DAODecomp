@@ -1,15 +1,16 @@
+// The original translation unit of the object 0x00A38B60..0x00A39560 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "AnimClip.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 #include "Math/VectorUA4f.h"
-
 #include <intrin.h>
 #include <wchar.h>
 #include "Quaternion.h"
 
 namespace
 {
-
 __forceinline Math::Vector4f ScaleKeyVector(const Math::Vector4f &vector, float scale)
 {
     return Math::Vector4f(vector.x * scale, vector.y * scale, vector.z * scale);
@@ -35,10 +36,21 @@ __forceinline Vector3 *AsVector3(float *p)
 
 } // namespace
 
-// FUNCTION: 0x00A38B50
-AnimClip::~AnimClip()
+#include "Math/Vector3f.h"
+#include <xmmintrin.h>
+#include <math.h>
+
+__forceinline void *operator new(unsigned int, Math::Vector4f *storage)
 {
+    return storage;
 }
+
+struct __declspec(align(16)) QuatCrossVec
+{
+    float x, y, z, w;
+};
+
+// From src/Core/0x004CB640_Quaternion_Multiply.cpp
 
 // FUNCTION: 0x00A38B60
 void *AnimClip::NextRotationKey(void *key)
@@ -50,6 +62,18 @@ void *AnimClip::NextRotationKey(void *key)
 void *AnimClip::NextVectorKey(void *key)
 {
     return (void *)((int)key + 0x10);
+}
+
+// From src/Core/0x00A38B80_Quaternion_Negate.cpp
+// FUNCTION: 0x00A38B80
+Quaternion Quaternion::Negate()
+{
+    Quaternion q;
+    q.x = -x;
+    q.y = -y;
+    q.z = -z;
+    q.w = -w;
+    return q;
 }
 
 // FUNCTION: 0x00A38BB0
@@ -163,6 +187,14 @@ float *__cdecl AnimClip::SampleVectorKeys(float *__restrict out, void *keys, uns
     return out;
 }
 
+// The original callers depend on the registers this out-of-line helper
+// preserves.
+// FUNCTION: 0x00A38EA0
+__declspec(noinline) int Gff4::StructReader::HasGff4Header()
+{
+    return image != 0 && imageSize > 0x1c && image->words[0] == 0x20464647 && image->words[1] == 0x302e3456;
+}
+
 // FUNCTION: 0x00A38ED0
 int AnimClip::GetLengthMs()
 {
@@ -242,12 +274,51 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
     return false;
 }
 
-// The original callers depend on the registers this out-of-line helper
-// preserves.
-// FUNCTION: 0x00A38EA0
-__declspec(noinline) int Gff4::StructReader::HasGff4Header()
+// FUNCTION: 0x00A390F0
+bool AnimClip::GetGobTranslation(int timeMs, Vector3 *out)
 {
-    return image != 0 && imageSize > 0x1c && image->words[0] == 0x20464647 && image->words[1] == 0x302e3456;
+    Gff4::ListReader tracks;
+    {
+        Gff4::StructReader rootStorage;
+        Gff4::TemplateView rootView;
+        Gff4::StructReader *root = static_cast<Gff4::StructReader *>(GetRootStructReader(&rootStorage));
+        root->ReadList(&tracks, root->GetTemplateView(&rootView)->FindFieldById(0xfa5));
+    }
+
+    for (unsigned int i = 0; i < (tracks.first ? *tracks.first : 0); ++i)
+    {
+        Gff4::StructReader track(tracks.GetStructElement(i));
+        {
+            const wchar_t *defaultName = 0;
+            Gff4::TemplateView trackView;
+            Gff4::Field *nameField = track.GetTemplateView(&trackView)->FindFieldById(0xfa0);
+            if (wcscmp(static_cast<const wchar_t *>(track.ReadStringPtr(nameField, &defaultName)),
+                       L"gob_gobtranslation") != 0)
+                continue;
+        }
+
+        GobListPointer keys;
+        {
+            GobListPointer listPointer;
+            Gff4::TemplateView trackView;
+            track.MakeListReader(&listPointer, track.GetTemplateView(&trackView)->FindFieldById(0xfa4));
+            if (!listPointer.data || listPointer.offset == ~0u)
+                return false;
+            if (*(unsigned int *)(listPointer.data + listPointer.offset) == 0)
+                return false;
+            keys = listPointer;
+        }
+
+        unsigned int count = *(unsigned int *)(keys.data + keys.offset) / 4;
+        {
+            Math::Vector4f sample;
+            float *result =
+                SampleVectorKeys(&sample.x, keys.data + keys.offset + 4, count, static_cast<float>(timeMs / 1000.0));
+            *reinterpret_cast<__m128 *>(out) = *reinterpret_cast<const __m128 *>(result);
+        }
+        return true;
+    }
+    return false;
 }
 
 // FUNCTION: 0x00A39260
@@ -326,51 +397,4 @@ bool AnimClip::HasGobYaw()
         result = y > 9.999999974752427e-07f;
     }
     return result;
-}
-
-// FUNCTION: 0x00A390F0
-bool AnimClip::GetGobTranslation(int timeMs, Vector3 *out)
-{
-    Gff4::ListReader tracks;
-    {
-        Gff4::StructReader rootStorage;
-        Gff4::TemplateView rootView;
-        Gff4::StructReader *root = static_cast<Gff4::StructReader *>(GetRootStructReader(&rootStorage));
-        root->ReadList(&tracks, root->GetTemplateView(&rootView)->FindFieldById(0xfa5));
-    }
-
-    for (unsigned int i = 0; i < (tracks.first ? *tracks.first : 0); ++i)
-    {
-        Gff4::StructReader track(tracks.GetStructElement(i));
-        {
-            const wchar_t *defaultName = 0;
-            Gff4::TemplateView trackView;
-            Gff4::Field *nameField = track.GetTemplateView(&trackView)->FindFieldById(0xfa0);
-            if (wcscmp(static_cast<const wchar_t *>(track.ReadStringPtr(nameField, &defaultName)),
-                       L"gob_gobtranslation") != 0)
-                continue;
-        }
-
-        GobListPointer keys;
-        {
-            GobListPointer listPointer;
-            Gff4::TemplateView trackView;
-            track.MakeListReader(&listPointer, track.GetTemplateView(&trackView)->FindFieldById(0xfa4));
-            if (!listPointer.data || listPointer.offset == ~0u)
-                return false;
-            if (*(unsigned int *)(listPointer.data + listPointer.offset) == 0)
-                return false;
-            keys = listPointer;
-        }
-
-        unsigned int count = *(unsigned int *)(keys.data + keys.offset) / 4;
-        {
-            Math::Vector4f sample;
-            float *result =
-                SampleVectorKeys(&sample.x, keys.data + keys.offset + 4, count, static_cast<float>(timeMs / 1000.0));
-            *reinterpret_cast<__m128 *>(out) = *reinterpret_cast<const __m128 *>(result);
-        }
-        return true;
-    }
-    return false;
 }

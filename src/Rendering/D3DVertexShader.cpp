@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x008740D0..0x008749D0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
 #include <d3dx9shader.h>
 #include "D3DDriver/D3DGraphicsDriver.h"
@@ -9,12 +12,17 @@
 inline D3DDriver::ShaderParameter::~ShaderParameter()
 {
 }
+
 template __declspec(noinline) std::vector<D3DDriver::ShaderConstant>::~vector();
+
 template __declspec(noinline) void std::_Destroy_range<D3DDriver::ShaderParameter,
                                                        std::allocator<D3DDriver::ShaderParameter> >(
     D3DDriver::ShaderParameter *, D3DDriver::ShaderParameter *, std::allocator<D3DDriver::ShaderParameter> &,
     std::_Nonscalar_ptr_iterator_tag);
+
 template __declspec(noinline) std::vector<D3DDriver::ShaderParameter>::~vector();
+
+#include "D3DDriver/D3DTextureMixIn.h"
 
 // From src/Rendering/0x008740D0_D3DDriver_D3DVertexShader_OnDeviceReset.cpp
 // FUNCTION: 0x008740D0
@@ -261,4 +269,15 @@ void D3DDriver::D3DVertexShader::GetMemoryFootprint(void *tally)
 ECBase::ECDynArray<D3DDriver::ShaderConstant> *D3DDriver::D3DVertexShader::GetConstants()
 {
     return &constants;
+}
+
+// From src/Rendering/0x008749C0_D3DDriver_D3DTextureMixIn_D3DTextureMixIn.cpp
+// FUNCTION: 0x008749C0
+inline __declspec(noinline) D3DDriver::D3DTextureMixIn::~D3DTextureMixIn()
+{
+}
+
+void EmitD3DTextureMixInDestructor(D3DDriver::D3DTextureMixIn *p)
+{
+    p->D3DDriver::D3DTextureMixIn::~D3DTextureMixIn();
 }

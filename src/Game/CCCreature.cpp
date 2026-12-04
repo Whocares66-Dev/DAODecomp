@@ -11749,8 +11749,6 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
     }
 }
 
-// FUNCTION: 0x00A322A0 CombatTreeSetRecord::~CombatTreeSetRecord
-
 // The sums are temporaries: the exe builds them, Scale3's results and the FromTo
 // and Multiply products in the slots of dead locals (offset, front, back)
 static __forceinline Math::Vector4f AddVectors(const Math::Vector4f &a, const Math::Vector4f &b)

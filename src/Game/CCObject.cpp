@@ -3921,44 +3921,6 @@ int CCObject::AddPlayAnimationSubAction(CCObject *self, int animationId, int fro
     return 0;
 }
 
-// From src/Game/0x007E4A30_CCAreaOfEffectObject_RaiseEnterOrExitEvent.cpp
-// FUNCTION: 0x007E4A30
-void CCAreaOfEffectObject::RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void *otherObject,
-                                                 unsigned char runNow)
-{
-    a = this->creatorId;
-    otherObject = (void *)this->abilityId;
-    CCObject::RaiseEnterOrExitEvent(enter, a, b, otherObject, runNow);
-}
-
-// From src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp
-// FUNCTION: 0x007E4C70
-void CCAreaOfEffectObject::SaveToStruct(void *saveStruct)
-{
-    Gff4::BlockRef *this_00 = (Gff4::BlockRef *)saveStruct;
-    CCObject::SaveToStruct(saveStruct);
-    this_00->SetInt32(Gff4::FieldId::SavegameAOEID, &this->areaEffectId);
-    *(unsigned char *)&saveStruct = this->shape;
-    this_00->SetUInt8(Gff4::FieldId::SavegameAOEShape, &saveStruct);
-    this_00->SetFloat(Gff4::FieldId::SavegameAOERadius, &this->radius);
-    this_00->SetFloat(Gff4::FieldId::SavegameAOEWidth, &this->width);
-    this_00->SetFloat(Gff4::FieldId::SavegameAOELength, &this->length);
-    saveStruct = (void *)this->creatorId;
-    this_00->SetInt32(Gff4::FieldId::SavegameAOECreator, &saveStruct);
-    saveStruct = (void *)this->durationMs;
-    this_00->SetUInt32(Gff4::FieldId::SavegameAOEDuration, &saveStruct);
-    this_00->SetUInt8(Gff4::FieldId::SavegameAOEDurationType, &this->durationType);
-    *(unsigned char *)&saveStruct = (unsigned char)this->placeAtOwnerPending;
-    this_00->SetUInt8(Gff4::FieldId::SavegameAOELinked, &saveStruct);
-    this_00->SetInt32(Gff4::FieldId::SavegameAOEAbilityID, &this->abilityId);
-    this_00->SetInt32(Gff4::FieldId::SavegameAOEFlags, &this->flags);
-    if (this_00->HasField(Gff4::FieldId::SavegameAOEStationary))
-    {
-        *(unsigned char *)&saveStruct = (unsigned char)this->stationary;
-        this_00->SetUInt8(Gff4::FieldId::SavegameAOEStationary, &saveStruct);
-    }
-}
-
 // From src/Game/0x006984F0_CCObject_GetProjectileQueue.cpp
 namespace
 {
@@ -4134,11 +4096,6 @@ float CCObject::PersonalSpace()
     return 0.0f;
 }
 
-int CCObject::ContainsPoint(const float *)
-{
-    return 0;
-}
-
 bool CCObject::InMeleeReach(CCCreature *, Math::Vector4f *)
 {
     return true;
@@ -4147,10 +4104,6 @@ bool CCObject::InMeleeReach(CCCreature *, Math::Vector4f *)
 short CCObject::GetAction(unsigned int)
 {
     return 0;
-}
-
-void CCObject::AIUpdate(float)
-{
 }
 
 void CCObject::ConsumeAmmunition()

@@ -71,17 +71,6 @@ template ECDynArray<EC::Cutscene::Actor::ClipRecord>::ECDynArray(unsigned int);
 // FUNCTION: 0x007D7940 ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::ECDynArray
 template ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::ECDynArray(unsigned int);
 
-// FUNCTION: 0x008488E0 ECBase::ECDynArray<TexManager::TexturePool::Spec>::ECDynArray
-// the default element is all zero words
-namespace ECBase
-{
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<TexManager::TexturePool::Spec> &v, unsigned int n)
-{
-    TexManager::TexturePool::Spec zero;
-    memset(&zero, 0, sizeof zero);
-    v.resize(n, zero);
-}
-} // namespace ECBase
 template ECDynArray<TexManager::TexturePool::Spec>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x00872870 ECBase::ECDynArray<D3DDriver::ShaderMember>::ECDynArray

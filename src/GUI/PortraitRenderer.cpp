@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x007F3120..0x007F4A50 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Renderer/Renderer.h"
 #include "PortraitRenderer.h"
 #include "AIMaster.h"
@@ -28,8 +31,11 @@
 #include <dao_x87.h>
 
 extern CRules *g_rules;
+
 extern Eclipse::IGraphicsInternal *g_graphics;
+
 ECBase::ECString g_TagPaperdoll(L"paperdoll");
+
 ECBase::ECString g_TagPlayer(L"player");
 
 bool SetModelGoreThreshold(AnimBaseWield *model, float goreLevel);
@@ -72,13 +78,229 @@ struct ClearColorValue : Renderer::ClearColor
         a = alpha;
     }
 };
+
 } // namespace
+
+#include "Graphics/MaterialObjectInstance.h"
+#include "GraphicsStructures/Morph.h"
+#include "TintBlock.h"
+
+template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get();
+
+#include "CResGFF.h"
+#include "Gff4/BlockRef.h"
+#include "CExoGFF.h"
+#include "CCItem.h"
+#include "CClientOptions.h"
+#include "ECBase/ECDynArray.h"
+#include "Graphics/IRenderableNode.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "TintFile.h"
+#include <math.h>
+#include <string.h>
+#include "CCCreature.h"
+
+static __forceinline void *TemplateResourceAddress(const CResRef &resource)
+{
+    return const_cast<CResRef *>(&resource);
+}
+
+extern CClientOptions *g_ClientOptions;
+
+namespace GraphicsStructures
+{
+Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(ECBase::ECString *name);
+
+}
+
+template __declspec(noinline) void std::vector<ECBase::ECString>::resize(size_type count);
+
+template __declspec(noinline) void std::vector<TintBlock>::push_back(const TintBlock &value);
+
+Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *model, unsigned char part);
+
+static __forceinline void SetNodeHidden(Graphics::IRenderableNode *node, bool hidden)
+{
+    unsigned int oldFlags = node->flags;
+    if (hidden)
+        node->flags |= 0x400;
+    else
+        node->flags &= ~0x400;
+    if (node->flags != oldFlags)
+        node->SyncUmbraProperties(oldFlags);
+}
+
+static __forceinline void SetMorphNamed(CAppearance *appearance, const ECBase::ECString &name)
+{
+    appearance->SetMorphName(&name);
+}
+
+#include "ECBase/ECHashParams.h"
+#include "TwoDimArrayCache.h"
+#include "dao_vc8_intrin.h"
+
+typedef TwoDimArrayCache::Entry *EntryPtr;
+
+typedef stdext::_Hash<stdext::_Hmap_traits<int, EntryPtr, ECBase::ECHashParams<int>,
+                                           std::allocator<std::pair<const int, EntryPtr> >, false> >
+    EntryHash;
+
+// The exe calls these list and hash members out of line.
+
+namespace std
+{
+template __declspec(noinline) list<EntryPtr>::size_type list<EntryPtr>::size()
+    const; // 0x007B51E0 (folded: Stub::GetDword_0x8)
+
+template __declspec(noinline) EntryPtr &list<EntryPtr>::front(); // 0x00697BF0
+
+template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &value); // 0x00698C30
+
+} // namespace std
 
 // FUNCTION: 0x007F3120
 void PortraitRenderer::UpdateGraphicsObject()
 {
     if (renderer != 0)
         renderer->SaveQueuedScreenshots();
+}
+
+static __forceinline Vector3f Scaled(const Vector3 &v, float scale)
+{
+    return Vector3f(v.x * scale, v.y * scale, scale * v.z);
+}
+
+static __forceinline Vector3f Cartesian(const Math::Vector4f &point)
+{
+    float inverseW = point.w != 0.0f ? 1.0f / point.w : 1.0f;
+    return Vector3f(inverseW * point.x, point.y * inverseW, inverseW * point.z);
+}
+
+// FUNCTION: 0x007F3130
+void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, float verticalOffset,
+                                   float horizontalOffset, float lightX, float lightY, float lightZ)
+{
+    static float s_cameraDistanceBias;
+    static float s_fovDegrees = 10.0f;
+    C2DASource *table = g_rules->gdaStore->FindTable(7);
+    if (table)
+    {
+        int row = cameraRow;
+        bool changed = false;
+        ECBase::ECString *tag = &sourceCreature->tagText;
+        if (*tag != &g_TagPaperdoll)
+        {
+            CCCreature *source = sourceCreature;
+            CAppearance *appearance = source->appearance;
+            changed = appearance->appearanceType != appearance->originalAppearanceType;
+            changed |= cameraRow == 1 && sourceCreature->appearance->appearanceType != 15 &&
+                       *GetTag(sourceCreature) != &g_TagPlayer;
+            if (changed)
+            {
+                int count = table->vf14();
+                for (int i = 1; i < count; ++i)
+                {
+                    int type;
+                    if (table->GetIntByRowIndex(i, 0x052bea01, &type) == true &&
+                        type == sourceCreature->appearance->appearanceType)
+                    {
+                        row = i;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (pitch == 65505.0 || changed)
+            table->GetFloatByRowIndex(row, 0x5b84aec7, &pitch);
+        if (facing == 65505.0 || changed)
+            table->GetFloatByRowIndex(row, 0x97a92b07, &facing);
+        if (distance == 65505.0 || changed)
+            table->GetFloatByRowIndex(row, 0xefbefd6c, &distance);
+        if (verticalOffset == 65505.0 || changed)
+            table->GetFloatByRowIndex(row, 0xdb253899, &verticalOffset);
+        if (horizontalOffset == 65505.0 || changed)
+            table->GetFloatByRowIndex(row, 0x3a4bfc34, &horizontalOffset);
+        if (lightX == 65505.0 || changed)
+            table->GetFloatByRowIndex(row, 0x8327ea19, &lightX);
+        if (lightY == 65505.0 || changed)
+            table->GetFloatByRowIndex(row, 0x1e280b6f, &lightY);
+        if (lightZ == 65505.0 || changed)
+            table->GetFloatByRowIndex(row, 0x62492eb4, &lightZ);
+    }
+
+    {
+        float sine, cosine;
+        Vector3f position;
+        position.x = 0.0;
+        position.z = 0.0;
+        position.y = static_cast<float>((s_cameraDistanceBias + distance) * 30.0 / s_fovDegrees + 0.0);
+        {
+            AxisVector3 rotated;
+            position.simd = _mm_load_ps(&Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated),
+                                                                  &Quaternion::FromYawPitchRoll(0.0f, pitch, 0.0f),
+                                                                  reinterpret_cast<Vector3 *>(&position))
+                                             ->x);
+        }
+        Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(
+                                                        &Math::Vector4f(-position.x, -position.y, -position.z))),
+                                                    -pitch, 0.0f);
+        {
+            AxisVector3 axis, unit;
+            position = Scaled(*Vector3::Normalized(reinterpret_cast<Vector3 *>(&unit),
+                                                   q.GetXAxis(reinterpret_cast<Vector3 *>(&axis))),
+                              horizontalOffset) +
+                       position;
+        }
+        {
+            AxisVector3 axis, unit;
+            position = Scaled(*Vector3::Normalized(reinterpret_cast<Vector3 *>(&unit),
+                                                   q.GetZAxis(reinterpret_cast<Vector3 *>(&axis))),
+                              verticalOffset) +
+                       position;
+        }
+        {
+            Quaternion product;
+            q = *Quaternion::Multiply(&product, q, Quaternion::FromYawPitchRoll(0.0f, 90.0f, 0.0f));
+        }
+        {
+            Quaternion conjugate;
+            q = *q.Conjugate(&conjugate);
+        }
+
+        Math::Vector4f head(0.0f, 0.0f, 0.0f, 1.0f);
+        float angle = static_cast<float>(-facing * 0.017453279346227646);
+        DAO_SinCos(angle, &sine, &cosine);
+        Vector3f orientation(sine, cosine, 0.0f);
+        creature.SetOrientation(&orientation.simd);
+        creature.HeadTransform(&head.x);
+        position = Cartesian(head) + position;
+
+        Math::Vector4f light1 = lightRig->GetPlace();
+        Math::Vector4f light2 = lightProbe->GetPlace();
+        light1.x = lightX;
+        light2.x = lightX;
+        light1.y = lightY;
+        light2.y = lightY;
+        light1.z = lightZ;
+        light2.z = lightZ;
+        lightRig->SetPlace(&light1);
+        lightProbe->SetPlace(&light2);
+
+        if (camera)
+        {
+            float fov = static_cast<float>(s_fovDegrees * 0.017453279346227646);
+            camera->SetPositionOrientation(&position.x, &q.x);
+            camera->SetFieldOfView(fov);
+            camera->SetNearFar(0.15f, 40.0f);
+            if (renderer)
+            {
+                Graphics::RenderTarget *target = renderer->GetRenderTarget();
+                if (target)
+                    camera->SetViewport(0, 0, target->GetWidth(), target->GetHeight());
+            }
+        }
+    }
 }
 
 // FUNCTION: 0x007F3740
@@ -260,6 +482,32 @@ void PortraitRenderer::Setup()
     }
 }
 
+static __forceinline void CopyPartState(CAppearance &dst, const CAppearance &src)
+{
+    memcpy(dst.slotBaseItem, src.slotBaseItem, sizeof(dst.slotBaseItem));
+    memcpy(dst.slotVariation, src.slotVariation, sizeof(dst.slotVariation));
+    memcpy(dst.slotHeraldry, src.slotHeraldry, sizeof(dst.slotHeraldry));
+    memcpy(dst.slotMaterialType, src.slotMaterialType, sizeof(dst.slotMaterialType));
+    memcpy(dst.slotTintOverride, src.slotTintOverride, sizeof(dst.slotTintOverride));
+    memcpy(dst.gore, src.gore, sizeof(dst.gore));
+    memcpy(dst.headPartId, src.headPartId, sizeof(dst.headPartId));
+    memcpy(dst.headPartVariation, src.headPartVariation, sizeof(dst.headPartVariation));
+    memcpy(dst.headPartGore, src.headPartGore, sizeof(dst.headPartGore));
+}
+
+// FUNCTION: 0x007F41D0
+CAppearance::CAppearance(const CAppearance &src)
+    : bodyTintMask(src.bodyTintMask), originalBodyTintMask(src.originalBodyTintMask), tattoo(src.tattoo),
+      skinTint(src.skinTint), bodyTint(src.bodyTint), originalBodyTint(src.originalBodyTint),
+      tattooTint(src.tattooTint), hairColor(src.hairColor), eyesColor(src.eyesColor), f40(src.f40), f44(src.f44),
+      f48(src.f48), gender(src.gender), dw54(src.dw54), appearanceType(src.appearanceType),
+      originalAppearanceType(src.originalAppearanceType), loaded(src.loaded), decapitated(src.decapitated),
+      helmetFullFace(src.helmetFullFace), radius(src.radius), height(src.height), sizeExtent(src.sizeExtent),
+      tintBlock(src.tintBlock), field0x128(src.field0x128),
+      headMorphName((CopyPartState(*this, src), src.headMorphName)), morphRef(src.morphRef)
+{
+}
+
 // FUNCTION: 0x007F4440
 void PortraitRenderer::RefreshClone(CAppearance *appearance)
 {
@@ -382,142 +630,4 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
     }
     scene->drawOnce = 1;
     return 1;
-}
-
-static __forceinline Vector3f Scaled(const Vector3 &v, float scale)
-{
-    return Vector3f(v.x * scale, v.y * scale, scale * v.z);
-}
-
-static __forceinline Vector3f Cartesian(const Math::Vector4f &point)
-{
-    float inverseW = point.w != 0.0f ? 1.0f / point.w : 1.0f;
-    return Vector3f(inverseW * point.x, point.y * inverseW, inverseW * point.z);
-}
-
-// FUNCTION: 0x007F3130
-void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, float verticalOffset,
-                                   float horizontalOffset, float lightX, float lightY, float lightZ)
-{
-    static float s_cameraDistanceBias;
-    static float s_fovDegrees = 10.0f;
-    C2DASource *table = g_rules->gdaStore->FindTable(7);
-    if (table)
-    {
-        int row = cameraRow;
-        bool changed = false;
-        ECBase::ECString *tag = &sourceCreature->tagText;
-        if (*tag != &g_TagPaperdoll)
-        {
-            CCCreature *source = sourceCreature;
-            CAppearance *appearance = source->appearance;
-            changed = appearance->appearanceType != appearance->originalAppearanceType;
-            changed |= cameraRow == 1 && sourceCreature->appearance->appearanceType != 15 &&
-                       *GetTag(sourceCreature) != &g_TagPlayer;
-            if (changed)
-            {
-                int count = table->vf14();
-                for (int i = 1; i < count; ++i)
-                {
-                    int type;
-                    if (table->GetIntByRowIndex(i, 0x052bea01, &type) == true &&
-                        type == sourceCreature->appearance->appearanceType)
-                    {
-                        row = i;
-                        break;
-                    }
-                }
-            }
-        }
-
-        if (pitch == 65505.0 || changed)
-            table->GetFloatByRowIndex(row, 0x5b84aec7, &pitch);
-        if (facing == 65505.0 || changed)
-            table->GetFloatByRowIndex(row, 0x97a92b07, &facing);
-        if (distance == 65505.0 || changed)
-            table->GetFloatByRowIndex(row, 0xefbefd6c, &distance);
-        if (verticalOffset == 65505.0 || changed)
-            table->GetFloatByRowIndex(row, 0xdb253899, &verticalOffset);
-        if (horizontalOffset == 65505.0 || changed)
-            table->GetFloatByRowIndex(row, 0x3a4bfc34, &horizontalOffset);
-        if (lightX == 65505.0 || changed)
-            table->GetFloatByRowIndex(row, 0x8327ea19, &lightX);
-        if (lightY == 65505.0 || changed)
-            table->GetFloatByRowIndex(row, 0x1e280b6f, &lightY);
-        if (lightZ == 65505.0 || changed)
-            table->GetFloatByRowIndex(row, 0x62492eb4, &lightZ);
-    }
-
-    {
-        float sine, cosine;
-        Vector3f position;
-        position.x = 0.0;
-        position.z = 0.0;
-        position.y = static_cast<float>((s_cameraDistanceBias + distance) * 30.0 / s_fovDegrees + 0.0);
-        {
-            AxisVector3 rotated;
-            position.simd = _mm_load_ps(&Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated),
-                                                                  &Quaternion::FromYawPitchRoll(0.0f, pitch, 0.0f),
-                                                                  reinterpret_cast<Vector3 *>(&position))
-                                             ->x);
-        }
-        Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(
-                                                        &Math::Vector4f(-position.x, -position.y, -position.z))),
-                                                    -pitch, 0.0f);
-        {
-            AxisVector3 axis, unit;
-            position = Scaled(*Vector3::Normalized(reinterpret_cast<Vector3 *>(&unit),
-                                                   q.GetXAxis(reinterpret_cast<Vector3 *>(&axis))),
-                              horizontalOffset) +
-                       position;
-        }
-        {
-            AxisVector3 axis, unit;
-            position = Scaled(*Vector3::Normalized(reinterpret_cast<Vector3 *>(&unit),
-                                                   q.GetZAxis(reinterpret_cast<Vector3 *>(&axis))),
-                              verticalOffset) +
-                       position;
-        }
-        {
-            Quaternion product;
-            q = *Quaternion::Multiply(&product, q, Quaternion::FromYawPitchRoll(0.0f, 90.0f, 0.0f));
-        }
-        {
-            Quaternion conjugate;
-            q = *q.Conjugate(&conjugate);
-        }
-
-        Math::Vector4f head(0.0f, 0.0f, 0.0f, 1.0f);
-        float angle = static_cast<float>(-facing * 0.017453279346227646);
-        DAO_SinCos(angle, &sine, &cosine);
-        Vector3f orientation(sine, cosine, 0.0f);
-        creature.SetOrientation(&orientation.simd);
-        creature.HeadTransform(&head.x);
-        position = Cartesian(head) + position;
-
-        Math::Vector4f light1 = lightRig->GetPlace();
-        Math::Vector4f light2 = lightProbe->GetPlace();
-        light1.x = lightX;
-        light2.x = lightX;
-        light1.y = lightY;
-        light2.y = lightY;
-        light1.z = lightZ;
-        light2.z = lightZ;
-        lightRig->SetPlace(&light1);
-        lightProbe->SetPlace(&light2);
-
-        if (camera)
-        {
-            float fov = static_cast<float>(s_fovDegrees * 0.017453279346227646);
-            camera->SetPositionOrientation(&position.x, &q.x);
-            camera->SetFieldOfView(fov);
-            camera->SetNearFar(0.15f, 40.0f);
-            if (renderer)
-            {
-                Graphics::RenderTarget *target = renderer->GetRenderTarget();
-                if (target)
-                    camera->SetViewport(0, 0, target->GetWidth(), target->GetHeight());
-            }
-        }
-    }
 }

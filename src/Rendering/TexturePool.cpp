@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x008477B0..0x0084A840 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "TexManager/TexturePool.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "ECBase/ECString.h"
@@ -9,29 +12,136 @@
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 typedef ECBase::ECDynArray<TexManager::PoolEntry> PoolEntries;
+
 typedef Map<TexManager::TextureShape, PoolEntries> ShapeTable;
+
 typedef std::_Tree<std::_Tmap_traits<TexManager::TextureShape, PoolEntries, std::less<TexManager::TextureShape>,
                                      std::allocator<std::pair<const TexManager::TextureShape, PoolEntries> >, false> >
     ShapeTree;
 
 template __declspec(noinline) ShapeTree::iterator ShapeTree::erase(iterator first, iterator last);
+
 // (removed noinline on _Tidy which poisoned ~ECDynArray<Spec> and ~ECDynArray<PoolEntry>)
 template __declspec(noinline) std::vector<TexManager::TexturePool::Spec>::size_type std::vector<
     TexManager::TexturePool::Spec>::size() const;
+
 template <> inline __declspec(noinline) ShapeTree::iterator ShapeTree::find(const key_type &key)
 {
     iterator found = lower_bound(key);
     return found == end() || _DEBUG_LT_PRED(this->comp, key, _Key(found._Mynode())) ? end() : found;
 }
+
 template __declspec(noinline) void ShapeTree::_Erase(_Nodeptr);
+
 template __declspec(noinline) void std::vector<TexManager::TexturePool::Spec>::reserve(size_type count);
+
 template __declspec(noinline) PoolEntries &ShapeTable::Tree::operator[](const TexManager::TextureShape &);
+
 template __declspec(noinline) ShapeTree::_Nodeptr ShapeTree::_Buynode();
 
 namespace TexManager
 {
 extern bool g_texturePoolEnabled;
+
 }
+
+#include <math.h>
+#include "dao_vc8_intrin.h"
+#include "Math/Float4.h"
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include <windows.h>
+#include "TexManager.h"
+#include "TexManager/DDS.h"
+#include "TexManager/DDSResourceHelper.h"
+#include "TexManager/FillTGADataOp.h"
+#include "TexManager/PendingLoads.h"
+#include "ChunkPool.h"
+#include "TexManager/TextureLoadTask.h"
+#include "Graphics/GraphicsCapabilitiesDriver.h"
+#include "Graphics/Texture.h"
+#include "Graphics/TextureCubeMap.h"
+#include "Graphics/TextureVolume.h"
+#include <d3d9.h>
+#include <string.h>
+#include <ddraw.h>
+#include "Graphics/LockedRect.h"
+
+template <> void std::vector<void *>::push_back(void *const &);
+
+template __declspec(noinline) void std::vector<TexManager::TextureLoadTask *>::resize(unsigned int);
+
+extern unsigned int g_streamingThreadId;
+
+namespace TexManager
+{
+extern unsigned int *g_threadLoadingSlots[2];
+
+extern ECBase::ECString g_threadLoadingNames[2];
+
+extern bool g_asyncLoadingEnabled;
+
+extern bool g_texturePoolEnabled;
+
+// VC8 passes the manager in ecx and this one-word handle reference on the
+// stack.
+struct TextureReference
+{
+    TextureManager::TexturePtr *handle;
+};
+
+void __fastcall ColorizeMipLevels(TextureManager *manager, TextureReference texture);
+
+Graphics::TextureVolume *CreateVolumeTextureFallback(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
+                                                     const DDSFormat *, int);
+
+Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader *, const void *,
+                                                             Graphics::GraphicsDriver *, const DDSFormat *, int);
+
+void *CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *, const void *, Graphics::GraphicsDriver *,
+                                           const DDSFormat *, int);
+
+} // namespace TexManager
+
+extern ECBase::ECString g_gpuMemoryOverTextureName;
+
+extern ECBase::ECString g_imageExtensionDds;
+
+extern ECBase::ECString g_imageExtensionTga;
+
+extern ECBase::ECString g_imageExtensionPng;
+
+extern ECBase::ECString g_imageExtensionJpg;
+
+// Built at startup (0x00AD3AA0; atexit destructor 0x00AD8BB0), right before TexManager::g_texturePoolEnabled.
+#pragma bss_seg(push, ".bss$tm0")
+
+static Multithreading::SynchSafePointer<Graphics::Texture> s_defaultTextureHandle(0);
+
+#pragma bss_seg(pop)
+#include "ECBase/ECDynArray.h"
+#include "Graphics/DeviceStatePair.h"
+#include "GFxMovieView.h"
+#include "GuiMovieEntry.h"
+#include "GraphicsStructures/ClothAttachment.h"
+#include "SmartData/TokenPath.h"
+#include "Gff4/ListReader.h"
+#include "CCArea.h"
+#include "MapTrail.h"
+#include "EC/Cutscene/Actor.h"
+#include "D3DDriver/ShaderMember.h"
+#include "Eclipse/GroupedInputMappings.h"
+#include "Math/Vector3.h"
+#include "Multithreading/SynchSafePointer.h"
+#include "Graphics/Material.h"
+#include "EC/Cutscene/Actor/ActionFrameBufferEffect.h"
+#include "Resource.h"
+
+// The array members the units that call them declare out of line (body-less `template<>` declarations) and the exe
+// emits as one COMDAT per element type. Explicit instantiations of the template's own bodies; where the exe's
+// default element differs from what the compiler builds for T() the body is written out.
+
+using namespace ECBase;
 
 // FUNCTION: 0x008477B0
 void TexManager::TexturePool::AddTextureSize(Graphics::TextureInternal *texture)
@@ -64,6 +174,22 @@ Graphics::TextureInternal *TexManager::TexturePool::CreatePooledDeviceTexture(co
     }
     texture->flag1C = true;
     return texture;
+}
+
+// FUNCTION: 0x00847870
+int TexManager::TextureShape::operator<(const TextureShape &other) const
+{
+    if (a < other.a || (a == other.a && b < other.b) || (a == other.a && b == other.b && c < other.c) ||
+        (a == other.a && b == other.b && c == other.c && d < other.d) ||
+        (a == other.a && b == other.b && c == other.c && d == other.d && e < other.e))
+        return true;
+    return false;
+}
+
+// FUNCTION: 0x008478F0
+void TexManager::EnableTexturePool()
+{
+    g_texturePoolEnabled = true;
 }
 
 // The pool calls the shape map's lookup with the map subobject as this.
@@ -201,6 +327,18 @@ void TexManager::TexturePool::ReleaseTexture(void *ptr)
         }
     }
 }
+
+// FUNCTION: 0x008488E0 ECBase::ECDynArray<TexManager::TexturePool::Spec>::ECDynArray
+// the default element is all zero words
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<TexManager::TexturePool::Spec> &v, unsigned int n)
+{
+    TexManager::TexturePool::Spec zero;
+    memset(&zero, 0, sizeof zero);
+    v.resize(n, zero);
+}
+} // namespace ECBase
 
 // FUNCTION: 0x008490A0
 void TexManager::TexturePool::DestroyAll()

@@ -389,9 +389,3 @@ GRenderer *Renderer::GTextureD3D9Impl::GetRenderer() const
 {
     return static_cast<GRenderer *>(renderer);
 }
-
-// FUNCTION: 0x008A4B30
-bool Renderer::GTextureD3D9Impl::IsDataValid() const
-{
-    return d3dTexture ? true : false;
-}

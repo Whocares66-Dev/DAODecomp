@@ -1,9 +1,61 @@
+// The original translation unit of the object 0x005B5E70..0x005BDCE0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include <math.h>
+#include "CClientExoApp.h"
+#include "SoundManager.h"
+#include "CCCreature.h"
+
+namespace Audio
+{
+float __stdcall VolumeSliderToDecibels(float slider);
+
+}
+
+extern const float DAT_00AE7110;
+
+class Sub70
+{
+  public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void vf30();
+    virtual void vf34();
+    virtual void vf38();
+    virtual void vf3C();
+    virtual void vf40();
+    virtual void vf44();
+    virtual void vf48();
+    virtual void vf4C();
+    virtual void vf50();
+    virtual void vf54();
+    virtual void vf58();
+    virtual void vf5C();
+    virtual void vf60();
+    virtual int vf64();
+};
+
+namespace Audio
+{
+unsigned char __cdecl ShouldPlayMovementSound(CCCreature *creature);
+
+}
+
 #include "SoundEventInstance.h"
 #include "EclipsePrivate/CContent.h"
 #include "EclipsePrivate/CContentRenderer.h"
 #include "Quaternion.h"
 #include "ECBase/ECString.h"
-#include "SoundManager.h"
 #include "SoundDuck.h"
 #include "ECBase/ECDynArray.h"
 #include "MusicController.h"
@@ -19,7 +71,36 @@ template __declspec(noinline) ECBase::PoolCharString::~basic_string() throw();
 // (0x004072E0) out of line.
 
 extern const wchar_t *g_voiceCategoryNames[4];
+
 ECBase::ECString g_allLinesListName(L"all_lines_list");
+
+// From src/Audio/0x005B6110_Audio_DecibelsToGain.cpp
+// FUNCTION: 0x005B6110
+float SoundManager::DecibelsToGain(float decibels)
+{
+    float t = decibels / 20.0;
+    float g = (float)pow(10.0, (double)t);
+    *(volatile float *)&g = g;
+    if (DAT_00AE7110 >= g)
+    {
+        volatile float z = 0.0f;
+        return z;
+    }
+    if (g > 1.0f)
+    {
+        volatile float o = 1.0f;
+        return o;
+    }
+    return g;
+}
+
+// FUNCTION: 0x005B6180
+bool __cdecl SoundEventInstance::LessByDistance(SoundEventInstance *a, SoundEventInstance *b)
+{
+    if (a->listenerDistance < b->listenerDistance)
+        return true;
+    return false;
+}
 
 // VC8 uses this same-unit definition to keep the duck pointer in ECX across
 // Update.
@@ -65,14 +146,6 @@ __declspec(noinline) bool SoundDuck::Update(float dt)
         }
         break;
     }
-    return false;
-}
-
-// FUNCTION: 0x005B6180
-bool __cdecl SoundEventInstance::LessByDistance(SoundEventInstance *a, SoundEventInstance *b)
-{
-    if (a->listenerDistance < b->listenerDistance)
-        return true;
     return false;
 }
 
@@ -583,6 +656,7 @@ static __forceinline void ParseDuckParameters(SoundEventInstance &instance, Soun
     else
         instance.ducks.push_back(ptr);
 }
+
 // FUNCTION: 0x005B9750
 bool SoundEventInstance::ParseEventParameters()
 {
@@ -899,6 +973,7 @@ static __forceinline const SoundManager::SoundSettings &Settings(const SoundMana
 }
 
 #pragma strict_gs_check(on)
+
 // FUNCTION: 0x005BAC80
 bool SoundEventInstance::Start(bool startPaused, bool cutsceneScale)
 {

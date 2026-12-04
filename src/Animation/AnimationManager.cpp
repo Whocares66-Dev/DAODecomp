@@ -721,8 +721,6 @@ double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipNam
     return -1.0;
 }
 
-// FUNCTION: 0x00815870 Graphics::IMemoryFootprint::~IMemoryFootprint
-
 // Globals the exe builds at start-up: named by address, no code of ours reads them yet. Where a line says so, the unit
 // is not proven. reads them yet.
 MapWithDescriptor DAT_00c38f74((LocString())); // unit not proven: placed by tu_map object range

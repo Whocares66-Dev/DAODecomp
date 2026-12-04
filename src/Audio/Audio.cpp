@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x007C4A80..0x007C4B80 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include <math.h>
 #include "CClientExoApp.h"
 #include "SoundManager.h"
@@ -6,7 +9,8 @@
 namespace Audio
 {
 float __stdcall VolumeSliderToDecibels(float slider);
-} // namespace Audio
+
+}
 
 extern const float DAT_00AE7110;
 
@@ -44,27 +48,32 @@ class Sub70
 namespace Audio
 {
 unsigned char __cdecl ShouldPlayMovementSound(CCCreature *creature);
+
 }
 
-// From src/Audio/0x005B6110_Audio_DecibelsToGain.cpp
-// FUNCTION: 0x005B6110
-float SoundManager::DecibelsToGain(float decibels)
-{
-    float t = decibels / 20.0;
-    float g = (float)pow(10.0, (double)t);
-    *(volatile float *)&g = g;
-    if (DAT_00AE7110 >= g)
-    {
-        volatile float z = 0.0f;
-        return z;
-    }
-    if (g > 1.0f)
-    {
-        volatile float o = 1.0f;
-        return o;
-    }
-    return g;
-}
+#include "Graphics/IRenderableNode.h"
+#include "Graphics/IBaseObject.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Math/VectorUA4f.h"
+#include "ECBase/ECString.h"
+#include <windows.h>
+#include "SmartData/Attribute.h"
+#include "ECBase/ECDynArray.h"
+#include "AnimBaseWield.h"
+#include "EffectGUIInfo.h"
+#include "Ability.h"
+#include "CCObject.h"
+#include "CCArea.h"
+#include "EC/ChunkManager.h"
+#include "Math/Vector4f.h"
+#include "SubActions.h"
+#include "CAppearance.h"
+#include "AnimBase.h"
+#include "AnimModelLods.h"
+#include "TintBlock.h"
+#include <xmmintrin.h>
+
+class CCParty;
 
 // From src/Audio/0x007C4A80_Audio_ShouldPlayMovementSound.cpp
 // FUNCTION: 0x007C4A80
@@ -84,4 +93,34 @@ unsigned char __cdecl Audio::ShouldPlayMovementSound(CCCreature *creature)
         }
     }
     return 1;
+}
+
+// From src/Game/0x007C4AE0_IsObjectNearCameraFocus.cpp
+// FUNCTION: 0x007C4AE0
+bool __cdecl IsObjectNearCameraFocus(CCObject *obj)
+{
+    bool result = false;
+    if (obj->visible == result)
+    {
+        goto done;
+    }
+    if (obj->GetCreature() != 0 && obj->GetCreature()->modelOnScreen == result)
+    {
+        goto done;
+    }
+    {
+        CCArea *area = g_clientExoApp->GetControlledCreatureArea();
+        if (area != 0 && area->chunkManager_658 != 0)
+        {
+            struct FocusPoint
+            {
+                float x, y, z, w;
+            } v;
+            *(__m128 *)&v = area->chunkManager_658->streamPoint.v;
+            float d = Math::Vector4f::DistanceSquaredXY((float *)&v, &obj->position.x);
+            result = d < 2500.0f;
+        }
+    }
+done:
+    return result;
 }

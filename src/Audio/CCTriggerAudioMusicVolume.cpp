@@ -21,13 +21,4 @@ int CCTriggerAudioMusicVolume::GetDataClass()
     return s_dataClass;
 }
 
-// From src/Audio/0x0079BC80_CCTriggerAudioMusicVolume_RegisterSaveStruct.cpp
-// FUNCTION: 0x0079BC80
-void __cdecl CCTriggerAudioMusicVolume::RegisterSaveStruct(void *registry)
-{
-    Gff4::Template fr(0x4d415254);
-    CCTriggerAudioMusicVolume::DefineSaveStruct(&fr, registry);
-    s_dataClass = ((Gff4::RootedFile *)registry)->AddTemplate(&fr);
-}
-
 int CCTriggerAudioMusicVolume::s_dataClass;

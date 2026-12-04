@@ -1,9 +1,18 @@
+// The original translation unit of the object 0x0064DC30..0x00653650 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "CScriptLocation.h"
+#include "CResGFF.h"
+#include "GUI/GUITournamentScoreboard.h"
+#include "GUI/TournamentScoreboardEntry.h"
 #include "ScriptCommand.h"
 #include "EngineServices.h"
 #include <string>
 #include "CVirtualMachine.h"
 #include <windows.h>
+
 extern "C" unsigned long __stdcall GetTickCount();
+
 #include "ECBase/ECString.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "RandomGenerator.h"
@@ -42,7 +51,6 @@ extern "C" unsigned long __stdcall GetTickCount();
 #include "CCItem.h"
 #pragma inline_depth(8)
 #include "AttachRuneToItemMessage.h"
-#pragma inline_depth(1)
 #include "CCObject.h"
 #include "CCCreature.h"
 #include "CCCombatData.h"
@@ -57,9 +65,9 @@ extern "C" unsigned long __stdcall GetTickCount();
 #include "CClientOptions.h"
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
-#include "CScriptLocation.h"
 
 namespace ScriptType = Scripting::ScriptType;
+
 namespace VMError = Scripting::VMError;
 
 template <class T> static __forceinline ScriptVariableTable *GetVariables(T *object, ScriptVariableTable T::*member)
@@ -81,6 +89,7 @@ enum ServerCommandId
     kSetEffectObject = 0x2b0,
     kSetEffectString = 0x2b2,
 };
+
 } // namespace
 
 extern "C" void _ReadWriteBarrier(void);
@@ -148,6 +157,20 @@ struct __declspec(align(16)) Vec3
 };
 
 extern const float g_lineOfSightEyeHeight;
+
+// From src/Scripting/0x0064DD90_CScriptLocation_CScriptLocation_copy.cpp
+// FUNCTION: 0x0064DD90
+CScriptLocation &CScriptLocation::operator=(const CScriptLocation &src)
+{
+    position.x = src.position.x;
+    position.y = src.position.y;
+    position.z = src.position.z;
+    orientation.x = src.orientation.x;
+    orientation.y = src.orientation.y;
+    orientation.z = src.orientation.z;
+    area = src.area;
+    return *this;
+}
 
 // From src/Scripting/0x0064DF50_ScriptCommand_PRINTINTEGER.cpp
 // FUNCTION: 0x0064DF50
@@ -1818,8 +1841,6 @@ int ScriptCommand::GETCURRENTSCRIPTRESOURCE(int, int)
     return 0;
 }
 
-// From src/Scripting/0x00654E40_ScriptCommand_ADDITEMSUBITEM.cpp
-#pragma inline_depth(8)
 // FUNCTION: 0x00654E40
 int ScriptCommand::ADDITEMSUBITEM(int, int)
 {
@@ -1842,7 +1863,6 @@ int ScriptCommand::ADDITEMSUBITEM(int, int)
     }
     return 0;
 }
-#pragma inline_depth(1)
 
 // From src/Scripting/0x00655000_ScriptCommand_GetAreaOrAttackTarget.cpp
 // FUNCTION: 0x00655000

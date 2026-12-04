@@ -473,10 +473,6 @@ typedef char StdOffset0_path[offsetof(StdLayoutAnimateFace, path) == 0x28 ? 1 : 
 
 typedef char StdOffset0_unk44[offsetof(StdLayoutAnimateFace, unk44) == 0x44 ? 1 : -1];
 
-} // namespace
-
-namespace
-{
 typedef EC::Cutscene::Actor::ActionAnimateFace StdLayoutClass2;
 
 typedef char StdOffset0_wsA[offsetof(StdLayoutClass2, wsA) == 0x28 ? 1 : -1];
@@ -611,7 +607,9 @@ static __forceinline StructReader StructById(const StructReader &source, unsigne
 } // namespace Gff4
 
 typedef float *(EC::Cutscene::Actor::*GetStageOriOutFn)(float *);
+
 typedef void *(Gff4::StructReader::*ReadStructOutFn)(void *, unsigned int);
+
 #define CALL_GET_STAGE_ORI(actorPtr, outPtr)                                                                           \
     (((actorPtr)->*reinterpret_cast<GetStageOriOutFn>(static_cast<Quaternion (EC::Cutscene::Actor::*)()>(              \
                        &EC::Cutscene::Actor::GetStageLocalOrientation)))(outPtr))
@@ -620,7 +618,6 @@ typedef void *(Gff4::StructReader::*ReadStructOutFn)(void *, unsigned int);
                         static_cast<Gff4::StructReader (Gff4::StructReader::*)(unsigned int)>(                         \
                             &Gff4::StructReader::ReadStructById)))(outPtr, id))
 
-class AnimBaseWield;
 bool __cdecl SetModelGoreThreshold(AnimBaseWield *model, float goreLevel);
 
 struct TemplateBuf
@@ -912,6 +909,7 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::Collisi
 {
     v.resize(n);
 }
+
 } // namespace ECBase
 
 // From src/Conversation/0x007CCD70_EC_Cutscene_Actor_ClipRecord_ClipRecord.cpp
@@ -1051,6 +1049,7 @@ void EC::Cutscene::Actor::SetMappedObject(unsigned int objectId)
 }
 
 void ProfileLoadTag(int);
+
 bool IsLogSuppressed();
 
 // From src/Conversation/0x007CD160_EC_Cutscene_Actor_ForceModelLevel.cpp
@@ -1255,8 +1254,6 @@ double __cdecl GetDoubleAtOffset(char *base, int offset)
 {
     return *(double *)(base + offset);
 }
-
-// From src/Core/0x0070A9B0_Rect_ContainsPointWithMargin.cpp
 
 // FUNCTION: 0x007CDC40
 void CutscenePlayer::SetStage(void *position, void *orientation)
@@ -2026,8 +2023,6 @@ template <> void FixedArray<double>::Resize(unsigned int n)
 
 // The string array's destructor (a jump to Clear), emitted out of line.
 // FUNCTION: 0x007CEFB0 WStringArray::~WStringArray
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
 // From src/Conversation/0x007CF2D0_EC_Cutscene_Curve_GetVertexCount.cpp
 // FUNCTION: 0x007CF2D0
@@ -5709,8 +5704,6 @@ EC::Cutscene::Actor::ActionLinkToActor::ActionLinkToActor(Gff4::StructReader *gf
     flag48 = reader->ReadByte(field, (unsigned char *)&actor) != 0;
 }
 
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
 // From
 // src/Conversation/0x007DBA50_EC_Cutscene_Actor_ActionChangeVisibility_ActionChangeVisibility.cpp
 // FUNCTION: 0x007DBA50
@@ -6875,11 +6868,17 @@ void EC::Cutscene::Actor::ActionJumpToCamera::Update(float dt, float tLocal)
 // Globals the exe builds at start-up, named by address; no code of ours reads them yet.
 // A line marked "unit not proven" is placed only by its tu_map object range.
 ECBase::ECString DAT_00c4c158(L"<chest>");
+
 ECBase::ECString DAT_00c4c174(L"GlovesM1");
+
 ECBase::ECString DAT_00c4c190(L"BootsM1");
+
 ECBase::ECString DAT_00c4c1ac(L"<main_weapon>");
+
 ECBase::ECString DAT_00c4c1c8(L"<offhand_weapon>");
+
 ECBase::ECString DAT_00c4c1e4(L"HelmetM1");
+
 ECBase::ECString DAT_00c4c200(L"CloakM1");
 
 // FUNCTION: 0x007DF4A0

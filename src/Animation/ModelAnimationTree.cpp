@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00813710..0x008150F0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Animation/ModelAnimationTree.h"
 #include "Animation/AnimationManager.h"
 #include "Animation/AnimationTree.h"
@@ -16,7 +19,6 @@
 #include <new>
 #include <string.h>
 #include <vector>
-
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)
@@ -49,68 +51,7 @@ static __forceinline GraphicsStructures::Object *ModelObject(int model)
     return reinterpret_cast<GraphicsStructures::Object *>(model);
 }
 
-// FUNCTION: 0x00811CE0
-float ModelAnimationTree::Entry::GetClipLength()
-{
-    float result = -1.0f;
-    if (target != 0)
-    {
-        ModelAnimation *animation = AsModelAnimation(Get());
-        animation->Load();
-        result = animation->clipLength;
-    }
-    return result;
-}
-
-// FUNCTION: 0x00811E90
-ModelAnimationTree::Entry &ModelAnimationTree::Entry::operator=(const Entry &other)
-{
-    Multithreading::SynchSafePointer<int>::operator=(other);
-    memcpy(&tween, &other.tween, sizeof(tween));
-    rate = other.rate;
-    notifyTime = other.notifyTime;
-    eventIndex = other.eventIndex;
-    clipId = other.clipId;
-    playhead = other.playhead;
-    previousTime = other.previousTime;
-    alive = other.alive;
-    return *this;
-}
-
-// FUNCTION: 0x008134B0
-void ModelAnimationTree::ResizeEntries(unsigned int count)
-{
-    reinterpret_cast<std::vector<Entry> *>(this)->resize(count, Entry(false, 1.0f));
-}
-
-// FUNCTION: 0x00813630
-float ModelAnimationTree::GetWeightByName(const void *name)
-{
-    int index = FindNode(name);
-    return GetWeight(index);
-}
-
-// FUNCTION: 0x00813650
-bool ModelAnimationTree::HasNode(const void *nameKey)
-{
-    return FindNode(nameKey) != -1;
-}
-
-// FUNCTION: 0x00813670
-void ModelAnimationTree::Entry::SetTime(float *seconds)
-{
-    double t = (double)*seconds * 65535.0;
-    double r = t / (double)GetClipLength();
-    playhead = (unsigned short)(int)r;
-}
-
-// FUNCTION: 0x008136C0
-void ModelAnimationTree::Entry::SetPreviousTime(float *seconds)
-{
-    double t = (double)*seconds * 65535.0;
-    double r = t / (double)GetClipLength();
-    previousTime = (unsigned short)(int)r;
-}
+#include "Animation/ModelAnimationTree/EntryVector.h"
 
 // FUNCTION: 0x00813710
 int ModelAnimationTree::GetTreeName()
@@ -622,6 +563,22 @@ void ModelAnimationTree::UpdateWeights()
     }
 }
 
+namespace Animation
+{
+// From
+// src/Animation/0x008143F0_Animation_ModelAnimationTree_EntryVector_Back.cpp
+// FUNCTION: 0x008143F0
+ModelAnimationTree::Entry *ModelAnimationTree::EntryVector::Back()
+{
+    if (!empty())
+    {
+        return &*(end() - 1);
+    }
+    return &ECBase::ECDynArray<ModelAnimationTree::Entry>::s_default;
+}
+
+} // namespace Animation
+
 // FUNCTION: 0x00814460 ECBase::ECDynArray<Animation::ClipContribution>::Back
 template Animation::ClipContribution &ECBase::ECDynArray<Animation::ClipContribution>::Back();
 
@@ -709,8 +666,11 @@ done:
 }
 
 template __declspec(noinline) void std::vector<Animation::ClipContribution>::resize(unsigned);
+
 template __declspec(noinline) void std::vector<Animation::BlendNode>::resize(unsigned);
+
 template __declspec(noinline) void std::vector<unsigned>::resize(unsigned);
+
 template __declspec(noinline) void std::vector<unsigned>::push_back(const unsigned &);
 
 namespace Animation
@@ -857,6 +817,7 @@ void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *n
         weight = 0.0f;
     activeNodeIndices.resize(0);
 }
+
 } // namespace Animation
 
 // FUNCTION: 0x00814FA0
@@ -878,6 +839,22 @@ void *ModelAnimationTree::GetTreeHandle(void *out)
     static_cast<Multithreading::SynchSafePointer<AnimationTree> *>(out)->CopyFrom(treeDefinition);
     return out;
 }
+
+namespace Animation
+{
+// From
+// src/Animation/0x00814FF0_Animation_ModelAnimationTree_EntryVector_EntryVector.cpp
+// FUNCTION: 0x00814FF0
+ModelAnimationTree::EntryVector::EntryVector(unsigned int n)
+{
+    unsigned int count = 0;
+    if (n > count)
+    {
+        resize(n, ModelAnimationTree::Entry(false, 1.0f));
+    }
+}
+
+} // namespace Animation
 
 // FUNCTION: 0x00815070
 ModelAnimationTree::ModelAnimationTree()

@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x007C3950..0x007C4970 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // Load uses the executable's out-of-line LocString assignment.
 #define LOCSTRING_ASSIGN
 #include "CCWayPoint.h"
@@ -10,11 +13,31 @@
 #include "Gff4/BlockRef.h"
 
 extern CRules *g_rules;
+
 extern ECBase::ECString g_emptyString;
 
 static __forceinline void SetString(Gff4::BlockRef &block, unsigned int id, const ECBase::ECString &value)
 {
     block.SetStringById(id, const_cast<ECBase::ECString *>(&value));
+}
+
+#include "SmartData/TokenManager.h"
+#include "SaveSchema.h"
+#include "CCCreatureStats.h"
+#include "CCObject.h"
+#include "Command.h"
+#include "CurrentActionQueue.h"
+#include "Equipment.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
+#include "Inventory.h"
+#include "ListItemLocation.h"
+#include "PartyTactics.h"
+#include "SaveGame.h"
+
+static __forceinline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
+{
+    builder->AddField(id, Gff4::FieldType(value));
 }
 
 // FUNCTION: 0x007C3950
@@ -61,6 +84,48 @@ void CCWayPoint::SaveToStruct(void *saveStruct)
     LocString *note = mapNote.GetValueAddress();
     block->SetStringById(0x4148, note->GetText());
 }
+
+// FUNCTION: 0x007C3F90
+MapNoteList::MapNoteList() : mapNotes(ECBase::ECDynArray<CCWayPoint *>(0))
+{
+    AddNamedMember(L"MapNotes", &mapNotes);
+    SmartData::TokenManager::Get()->RegisterToken(L"MapNoteList", this);
+}
+
+// FUNCTION: 0x007C4120
+MapNoteList::~MapNoteList()
+{
+    mapNotes.GetValueAddress()->Clear(false);
+    mapNotes.NotifyObservers();
+}
+
+// From src/Save/0x007C41E0_SaveSchema_MakeWPT1Template.cpp
+// FUNCTION: 0x007C41E0
+void *__cdecl SaveSchema::MakeWPT1Template(void *writer)
+{
+    Gff4::Template t(0x31545057);
+    CCObject::SaveSchema_IdTagPosition(&t, (int)writer);
+    CCObject::SaveSchema_Orientation(&t, (int)writer);
+    CCObject::SaveSchema_Active(&t, (int)writer);
+    AddField(&t, 0x4146, 0U);
+    AddField(&t, 0x4147, 0U);
+    AddField(&t, 0x4149, 4U);
+    AddField(&t, 0x4148, 0xeU);
+    AddField(&t, 0x414a, 0x11U);
+    return (void *)((Gff4::RootedFile *)writer)->AddTemplate(&t);
+}
+
+// FUNCTION: 0x007C4300
+void *MapNoteList::GetMapNotes()
+{
+    if (s_instance == 0)
+    {
+        s_instance = new MapNoteList();
+    }
+    return &s_instance->mapNotes;
+}
+
+MapNoteList *MapNoteList::s_instance;
 
 typedef SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>, SmartData::IndexedPointerMemberLookup> MapNotesAttribute;
 

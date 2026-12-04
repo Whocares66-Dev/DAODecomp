@@ -394,22 +394,6 @@ void TexManager::PreloadTexture(TextureManager::TexturePtr *resource, const void
         TextureManager::Get()->MakeTextureHandle(data, size, resource, false);
 }
 
-// FUNCTION: 0x00847870
-int TexManager::TextureShape::operator<(const TextureShape &other) const
-{
-    if (a < other.a || (a == other.a && b < other.b) || (a == other.a && b == other.b && c < other.c) ||
-        (a == other.a && b == other.b && c == other.c && d < other.d) ||
-        (a == other.a && b == other.b && c == other.c && d == other.d && e < other.e))
-        return true;
-    return false;
-}
-
-// FUNCTION: 0x008478F0
-void TexManager::EnableTexturePool()
-{
-    g_texturePoolEnabled = true;
-}
-
 // FUNCTION: 0x0084A4D0
 template <> bool ChunkPool<TexManager::TextureLoadTask>::Grow(unsigned int count)
 {

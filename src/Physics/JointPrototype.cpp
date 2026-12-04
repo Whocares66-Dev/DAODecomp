@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00832CD0..0x00833670 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "VC8StringOperations.h"
 #include "Physics/JointPrototype.h"
 #include "Physics/D6JointPrototype.h"
@@ -9,24 +12,29 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "ECBase/ECString.h"
 #include <limits>
-
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern const float DAT_00B2740C;
 
 namespace Physics
 {
-
 NxVec3 ToNxVec3(const float *value);
+
 void *__cdecl ToNxQuat(void *out, void *in);
+
 NxJointLimitSoftDesc ToNxJointLimitSoftDesc(const void *value);
+
 NxJointDriveDesc ToNxJointDriveDesc(const void *value);
+
 int ToNxD6JointMotion(int *motion);
+
 int ToNxJointProjectionMode(int *mode);
 
 // Startup-constructed empty string preceding Physics::s_infinity (0x00C39AB4; init 0x00AD3810, atexit 0x00AD8A70).
 #pragma bss_seg(push, ".bss$jp")
+
 static ECBase::ECString s_physicsDefaultName;
+
 #pragma bss_seg(pop)
 
 static const float s_infinity = std::numeric_limits<float>::infinity();
@@ -81,6 +89,82 @@ __forceinline void D6JointPrototype::InitializeDrives(D6JointPrototype *__restri
     static_cast<volatile float &>(p->drivePosition.z) = 0.0f;
 }
 
+} // namespace Physics
+
+#include "Physics/CylindricalJoint.h"
+#include "Physics/CylindricalJointPrototype.h"
+
+namespace Physics
+{
+NxVec3 __cdecl ToNxVec3(const float *v);
+
+}
+
+// The executable folds this override into JointPrototype::GetMemoryFootprint.
+void Physics::CylindricalJointPrototype::GetMemoryFootprint(int *size, int *other)
+{
+    *size = sizeof(*this);
+    *other = 0;
+}
+
+#include "Physics/SphericalJointPrototype.h"
+#include "Physics/SphericalJoint.h"
+
+namespace Physics
+{
+NxJointLimitDesc ToNxJointLimitDesc(const float *value);
+
+__forceinline SphericalJointPrototype::Limit::Limit()
+{
+}
+
+__forceinline SphericalJointPrototype::Limit::Limit(float value, float restitution, float hardness)
+    : value(value), restitution(restitution), hardness(hardness)
+{
+}
+
+__forceinline SphericalJointPrototype::TwistSettings::TwistSettings() : projectionDistance(0.01f)
+{
+    low.value = 0.0f;
+    low.restitution = 0.0f;
+    high.value = 0.0f;
+    high.restitution = 0.0f;
+    low.hardness = 1.0f;
+    high.hardness = 1.0f;
+}
+
+__forceinline SphericalJointPrototype::TwistSettings::TwistSettings(float distance) : projectionDistance(distance)
+{
+    low.hardness = 1.0f;
+    high.hardness = 1.0f;
+    low.value = 0.0f;
+    low.restitution = 0.0f;
+    high.value = 0.0f;
+    high.restitution = 0.0f;
+}
+
+__forceinline SphericalJointPrototype::Springs::Springs()
+{
+    twist.spring = 0.0f;
+    twist.damper = 0.0f;
+    twist.targetValue = 0.0f;
+    swing.spring = 0.0f;
+    swing.damper = 0.0f;
+    swing.targetValue = 0.0f;
+    joint.spring = 0.0f;
+    joint.damper = 0.0f;
+    joint.targetValue = 0.0f;
+}
+
+} // namespace Physics
+
+#include "Physics/PulleyJointPrototype.h"
+#include "Physics/PulleyJoint.h"
+
+namespace Physics
+{
+NxMotorDesc ToNxMotorDesc(const float *value);
+
 // From src/Physics/0x005AF1F0_Physics_JointPrototype_JointPrototype.cpp
 // FUNCTION: 0x005AF1F0
 JointPrototype::~JointPrototype()
@@ -96,15 +180,6 @@ void JointPrototype::GetMemoryFootprint(int *size, int *second)
 {
     *size = sizeof(*this);
     *second = 0;
-}
-
-// FUNCTION: 0x00830D00
-unsigned int D6JointPrototype::GetFlags()
-{
-    int flags = field_0x1C0;
-    if (flags == 1)
-        return 1;
-    return ((flags != 2) - 1) & 2;
 }
 
 // FUNCTION: 0x00832170
@@ -165,22 +240,12 @@ D6JointPrototype::D6JointPrototype(const ECBase::ECString &name)
     static_cast<volatile int &>(field_0x1C0) = -1;
 }
 
-// From src/Physics/0x00832C70_Physics_JointPrototype_CopyCommonFieldsTo.cpp
-// FUNCTION: 0x00832C70
-void JointPrototype::CopyCommonFieldsTo(void *dest)
+// FUNCTION: 0x00832CD0
+JointPrototype *CylindricalJointPrototype::Clone()
 {
-    char *s = (char *)this;
-    char *d = (char *)dest;
-    *(__m128 *)(d + 0x10) = *(__m128 *)(s + 0x10);
-    *(__m128 *)(d + 0x20) = *(__m128 *)(s + 0x20);
-    *(__m128 *)(d + 0x30) = *(__m128 *)(s + 0x30);
-    *(__m128 *)(d + 0x40) = *(__m128 *)(s + 0x40);
-    *(__m128 *)(d + 0x50) = *(__m128 *)(s + 0x50);
-    *(__m128 *)(d + 0x60) = *(__m128 *)(s + 0x60);
-    *(float *)(d + 0x70) = *(float *)(s + 0x70);
-    *(float *)(d + 0x74) = *(float *)(s + 0x74);
-    *(unsigned char *)(d + 0x78) = *(unsigned char *)(s + 0x78);
-    ((ECBase::ECString *)(d + 0x7c))->operator=(*(ECBase::ECString *)(s + 0x7c));
+    CylindricalJointPrototype *result = new CylindricalJointPrototype(L"");
+    CopyCommonFieldsTo(result);
+    return result;
 }
 
 // FUNCTION: 0x00832D80
@@ -222,6 +287,37 @@ D6JointPrototype *D6JointPrototype::Clone()
     dest->name = name;
     dest->name = name;
     dest->name = name;
+    return dest;
+}
+
+// FUNCTION: 0x00833250
+PulleyJointPrototype *PulleyJointPrototype::Clone()
+{
+    PulleyJointPrototype *dest = new PulleyJointPrototype(L"");
+    CopyCommonFieldsTo(dest);
+    dest->pulleyA = pulleyA;
+    dest->pulleyB = pulleyB;
+    dest->distance = distance;
+    dest->stiffness = stiffness;
+    dest->ratio = ratio;
+    dest->flags = flags;
+    dest->motor = motor;
+    return dest;
+}
+
+// FUNCTION: 0x008334E0
+JointPrototype *SphericalJointPrototype::Clone()
+{
+    SphericalJointPrototype *dest = new SphericalJointPrototype(L"");
+    CopyCommonFieldsTo(dest);
+    dest->twist.low = twist.low;
+    dest->twist.high = twist.high;
+    dest->swingAxis = swingAxis;
+    dest->twist.projectionDistance = twist.projectionDistance;
+    dest->springs.twist = springs.twist;
+    dest->springs.swing = springs.swing;
+    dest->springs.joint = springs.joint;
+    dest->flags = flags;
     return dest;
 }
 
@@ -280,5 +376,4 @@ void *D6JointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
     NxJoint *joint = scene->createJoint(desc);
     return new D6Joint(joint);
 }
-
 } // namespace Physics

@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0086CCA0..0x0086DFD0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CD3DEnumeration.h"
 #include "D3DAdapterInfo.h"
 #include "D3DDeviceCombo.h"
@@ -7,9 +10,13 @@
 
 // out of line in the exe (one folded body per element size)
 template __declspec(noinline) bool std::vector<D3DDISPLAYMODE>::empty() const;
+
 template __declspec(noinline) bool std::vector<D3DMULTISAMPLE_TYPE>::empty() const;
+
 template __declspec(noinline) bool std::vector<D3DDeviceCombo *>::empty() const;
+
 template __declspec(noinline) bool std::vector<D3DDeviceInfo *>::empty() const;
+
 // the local format list's destructor is inline here, its vector's _Tidy out of
 // line (0x0046C760, one folded body)
 
@@ -203,6 +210,18 @@ void CD3DEnumeration::BuildDSMSConflictList(D3DDeviceCombo *device_combo)
                                             *(BOOL *)&device_combo->Windowed, ms, NULL);
         }
     }
+}
+
+// FUNCTION: 0x0086D560
+D3DDeviceInfo::~D3DDeviceInfo()
+{
+    unsigned int count = combos.size();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        D3DDeviceCombo *p = *combos.GetOrDefault(i);
+        delete p;
+    }
+    combos.Clear(false);
 }
 
 // FUNCTION: 0x0086D630

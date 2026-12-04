@@ -1,22 +1,66 @@
+// The original translation unit of the object 0x008514F0..0x00851E00 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "XMLParser2/ExpatParser.h"
+#include "ECMemory/Pools.h"
+
+extern "C"
+{
+    void *__cdecl XML_ParserCreate_MM(void *encoding, void *memsuite, void *nameSep);
+
+    void __cdecl XML_ParserFree(void *parser);
+}
+
 #include "XMLParser3000/ExpatParser.h"
 #include "ECBase/ECString.h"
 #include "XMLParser2/ExpatApi.h"
 #include "XMLParser2/XMLAttributes.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
-#include "ECMemory/Pools.h"
 
 extern "C"
 {
     int __cdecl XML_Parse(void *parser, const char *s, int len, int isFinal);
+
     int __cdecl XML_GetErrorCode(void *parser);
+
     int __cdecl XML_GetCurrentLineNumber(void *parser);
+
     const wchar_t *__cdecl XML_ErrorString(int code);
+
     __declspec(nothrow) void *__cdecl XML_ParserCreate_MM(void *encoding, void *memsuite, void *nameSep);
-    void __cdecl XML_ParserFree(void *parser);
 }
 
 template __declspec(noinline) void std::vector<XMLParser3000::XMLNodeBuilder *>::resize(size_type);
+
+#include "XMLParser2/XMLParser.h"
+
+namespace XMLParser2
+{
+void __cdecl DestroyXMLParser(IXMLParser *parser);
+
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
+
+} // namespace XMLParser2
+
+#include "XMLParser2/IXMLParser.h"
+
+// FUNCTION: 0x008514F0
+XMLParser2::ExpatParser::ExpatParser() throw()
+{
+    parser = XML_ParserCreate_MM(0, &s_memorySuite, 0);
+}
+
+// From src/Resources/0x00851510_XMLParser2_ExpatParser_ExpatParser.cpp
+// FUNCTION: 0x00851510
+XMLParser2::ExpatParser::~ExpatParser()
+{
+    XML_ParserFree(parser);
+}
+
+// Expat's memory handling suite: malloc, realloc and free.
+void *XMLParser2::ExpatParser::s_memorySuite[3] = {
+    (void *)static_cast<void *(__cdecl *)(unsigned int)>(&::operator new), (void *)&ECMemory::ReallocateOrAllocate,
+    (void *)static_cast<void(__cdecl *)(void *)>(&::operator delete)};
 
 // FUNCTION: 0x00851520
 bool XMLParser2::ExpatParser::Parse(void *buffer, int length)
@@ -36,6 +80,67 @@ bool XMLParser2::ExpatParser::Parse(void *buffer, int length)
         return true;
     }
     return false;
+}
+
+// From src/Resources/0x00851610_XMLParser2_IXMLParser_GetExpatParser.cpp
+// FUNCTION: 0x00851610
+int XMLParser2::XMLParser::GetExpatParser()
+{
+    return unk4[0];
+}
+
+// From src/Resources/0x00851620_XMLParser2_IXMLParser_Parse.cpp
+// FUNCTION: 0x00851620
+bool XMLParser2::XMLParser::Parse()
+{
+    return expat->Parse(buffer, length);
+}
+
+// FUNCTION: 0x00851640
+void __cdecl XMLParser2::DestroyXMLParser(IXMLParser *parser)
+{
+    delete parser;
+}
+
+// From src/Resources/0x00851660_XMLParser2_IXMLParser_IXMLParser.cpp
+// Emit the canonical inline destructor in its owning translation unit.
+// FUNCTION: 0x00851660 XMLParser2::IXMLParser::~IXMLParser
+
+#pragma inline_depth(0)
+
+namespace
+{
+template <class T> void DestroyInPlace(T *object)
+{
+    object->T::~T();
+}
+
+template void DestroyInPlace(XMLParser2::IXMLParser *);
+
+} // namespace
+
+#pragma inline_depth()
+
+// From src/Resources/0x00851690_XMLParser2_XMLParser_XMLParser.cpp
+// FUNCTION: 0x00851690
+XMLParser2::XMLParser::XMLParser(void *buffer, unsigned int length)
+{
+    this->buffer = buffer;
+    this->length = length;
+    this->expat = new ExpatParser;
+}
+
+// From src/Resources/0x00851710_XMLParser2_XMLParser_XMLParser.cpp
+// FUNCTION: 0x00851710
+XMLParser2::XMLParser::~XMLParser()
+{
+    delete this->expat;
+}
+
+// FUNCTION: 0x00851740
+XMLParser2::IXMLParser *__cdecl XMLParser2::CreateXMLParser(void *buffer, unsigned int length)
+{
+    return new XMLParser2::XMLParser(buffer, length);
 }
 
 // FUNCTION: 0x00851830
@@ -191,4 +296,5 @@ bool XMLParser3000::ExpatParser::Parse(const char *buffer, int length, XMLNodeBu
 void *XMLParser3000::ExpatParser::s_memorySuite2[3] = {
     (void *)static_cast<void *(__cdecl *)(unsigned int)>(&::operator new), (void *)&ECMemory::ReallocateOrAllocate,
     (void *)static_cast<void(__cdecl *)(void *)>(&::operator delete)};
+
 unsigned char XMLParser3000::ExpatParser::s_active;

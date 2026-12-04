@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00832920..0x00832C00 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Physics/PulleyJointPrototype.h"
 #include "Physics/PulleyJoint.h"
 #include "Physics/PhysicsActor.h"
@@ -5,14 +8,62 @@
 
 namespace Physics
 {
-
 NxVec3 ToNxVec3(const float *value);
+
 NxMotorDesc ToNxMotorDesc(const float *value);
 
-// FUNCTION: 0x00830D40
-unsigned int PulleyJointPrototype::GetFlags() const
+} // namespace Physics
+
+#include "Physics/SphericalJointPrototype.h"
+#include "Physics/SphericalJoint.h"
+#include <intrin.h>
+
+namespace Physics
 {
-    return flags & 3;
+NxJointLimitDesc ToNxJointLimitDesc(const float *value);
+
+int ToNxJointProjectionMode(int *mode);
+
+__forceinline SphericalJointPrototype::Limit::Limit()
+{
+}
+
+__forceinline SphericalJointPrototype::Limit::Limit(float value, float restitution, float hardness)
+    : value(value), restitution(restitution), hardness(hardness)
+{
+}
+
+__forceinline SphericalJointPrototype::TwistSettings::TwistSettings() : projectionDistance(0.01f)
+{
+    low.value = 0.0f;
+    low.restitution = 0.0f;
+    high.value = 0.0f;
+    high.restitution = 0.0f;
+    low.hardness = 1.0f;
+    high.hardness = 1.0f;
+}
+
+__forceinline SphericalJointPrototype::TwistSettings::TwistSettings(float distance) : projectionDistance(distance)
+{
+    low.hardness = 1.0f;
+    high.hardness = 1.0f;
+    low.value = 0.0f;
+    low.restitution = 0.0f;
+    high.value = 0.0f;
+    high.restitution = 0.0f;
+}
+
+__forceinline SphericalJointPrototype::Springs::Springs()
+{
+    twist.spring = 0.0f;
+    twist.damper = 0.0f;
+    twist.targetValue = 0.0f;
+    swing.spring = 0.0f;
+    swing.damper = 0.0f;
+    swing.targetValue = 0.0f;
+    joint.spring = 0.0f;
+    joint.damper = 0.0f;
+    joint.targetValue = 0.0f;
 }
 
 // The executable folds this override with ShapePrototype::GetMemoryFootprint at
@@ -43,53 +94,29 @@ PulleyJointPrototype::PulleyJointPrototype(const ECBase::ECString &name) : Joint
     ratio = 1.0f;
 }
 
-// FUNCTION: 0x00833250
-PulleyJointPrototype *PulleyJointPrototype::Clone()
+// FUNCTION: 0x00832A10
+SphericalJointPrototype::SphericalJointPrototype() : swingAxis(0.0f, 0.0f, 1.0f), swingLimit(0.0f, 0.0f, 1.0f)
 {
-    PulleyJointPrototype *dest = new PulleyJointPrototype(L"");
-    CopyCommonFieldsTo(dest);
-    dest->pulleyA = pulleyA;
-    dest->pulleyB = pulleyB;
-    dest->distance = distance;
-    dest->stiffness = stiffness;
-    dest->ratio = ratio;
-    dest->flags = flags;
-    dest->motor = motor;
-    return dest;
+    flags = 0;
+    projectionMode = 0;
 }
 
-// FUNCTION: 0x00835D40
-void *PulleyJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
+// FUNCTION: 0x00832AD0
+void SphericalJointPrototype::GetMemoryFootprint(int *size, int *extra)
 {
-    NxPulleyJointDesc desc;
-    PhysicsActor *actorA = reinterpret_cast<PhysicsActor *>(a);
-    PhysicsActor *actorB = reinterpret_cast<PhysicsActor *>(b);
-    NxActor *actor0 = actorA->GetNxActor(0);
-    NxActor *actor1 = actorB->GetNxActor(0);
-    PhysicsScene *owner = actorA->scene;
-    NxScene *scene = owner->nxScene;
-    desc.actor[0] = actor0;
-    desc.actor[1] = actor1;
-    desc.localNormal[0] = ToNxVec3(&localAxisA.x);
-    desc.localNormal[1] = ToNxVec3(&localAxisB.x);
-    desc.localAxis[0] = ToNxVec3(&localNormalA.x);
-    desc.localAxis[1] = ToNxVec3(&localNormalB.x);
-    desc.localAnchor[0] = ToNxVec3(&localAnchorA.x);
-    desc.localAnchor[1] = ToNxVec3(&localAnchorB.x);
-    desc.maxForce = maxForce;
-    desc.maxTorque = maxTorque;
-    desc.jointFlags |= (collisionEnabled == 1);
-    desc.pulley[0] = ToNxVec3(&pulleyA.x);
-    desc.pulley[1] = ToNxVec3(&pulleyB.x);
-    desc.distance = distance;
-    desc.stiffness = stiffness;
-    desc.ratio = ratio;
-    desc.flags = GetFlags();
-    desc.motor = ToNxMotorDesc(&motor.velocity);
-    if (!desc.isValid())
-        return 0;
-    NxJoint *joint = scene->createJoint(desc);
-    return new PulleyJoint(joint);
+    *size = sizeof(*this);
+    *extra = 0;
 }
 
+// FUNCTION: 0x00832AF0 Physics::SphericalJointPrototype::`scalar deleting destructor'
+
+// FUNCTION: 0x00832B20
+SphericalJointPrototype::SphericalJointPrototype(const ECBase::ECString &name)
+    : JointPrototype(name), twist(1.0f), swingLimit(0.0f, 0.0f, 1.0f)
+{
+    flags = 0;
+    swingAxis = JointVec3(0.0f, 0.0f, 1.0f);
+    _ReadWriteBarrier();
+    projectionMode = 0;
+}
 } // namespace Physics

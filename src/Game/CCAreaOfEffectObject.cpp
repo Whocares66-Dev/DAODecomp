@@ -1,5 +1,9 @@
-#include "CCAreaOfEffectObject.h"
+// The original translation unit of the object 0x007E45E0..0x007E6630 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
+#define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
+#include "CCAreaOfEffectObject.h"
 #include "AIMaster.h"
 #include "CCArea.h"
 #include "CCCreature.h"
@@ -27,6 +31,7 @@
 #include <math.h>
 
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
@@ -40,7 +45,9 @@ static __forceinline void AppendAreaEffectId(ECBase::ECDynArray<unsigned int> &i
 }
 
 extern const int DAT_00B5940C;
+
 extern const bool DAT_00B59409;
+
 extern CRules *g_rules;
 
 static __forceinline void SetAreaEffectTag(CCAreaOfEffectObject &object, const ECBase::ECString &tag)
@@ -75,6 +82,180 @@ static __forceinline Math::Vector4f Difference(const Math::Vector4f &a, const Ma
     Math::Vector4f result;
     result.v = _mm_sub_ps(a.v, b.v);
     return result;
+}
+
+#include "CCObject.h"
+#include "CResRef.h"
+#include "CCCombatData.h"
+#include "AnimationEvent.h"
+#include "CCPlaceable.h"
+#include "ItemMove.h"
+#include "SmartData/Attribute.h"
+#include <xmmintrin.h>
+#include "CGameObject.h"
+#include "AnimBase.h"
+#include "EffectsHolder.h"
+#include "AnimModelLods.h"
+#include "Graphics/IBaseObject.h"
+#include "CRoom.h"
+#include "CGameEffect.h"
+#include "EffectList.h"
+#include "Gff4/StructReader.h"
+#include "ECBase/ECDynArray.h"
+#include <dao_x87.h>
+#include "Gff4/TypeWord.h"
+#include "Gff4/Template.h"
+#include "EffectMatcherVector.h"
+#include "CurrentActionQueue.h"
+#include "CSCommandHandler.h"
+#include "CDataArrays.h"
+#include "CSSubActionHandler.h"
+#include "SubAction.h"
+#include "EclipseGame.h"
+#include "ClientAIMaster.h"
+#include "VisualEffectParams.h"
+#include "SEffectsHolder.h"
+#include "ResRef.h"
+#include "GameModeDialogData.h"
+#include "LodManager.h"
+#include "AnimationRequest.h"
+#include "Command.h"
+#include "CVirtualMachine.h"
+#include "LocString.h"
+#include "Animation/AnimationManager.h"
+#include "VfxManager.h"
+#include "GraphicsStructures/Object.h"
+#include "GdaTables.h"
+#include "CAmbientDialogManager.h"
+#include "FloatyLayer.h"
+#include "ObjectMap.h"
+#include "EventListener.h"
+#include "CCCreatureStats.h"
+#include "SubActionPool.h"
+#include "CClientOptions.h"
+#include "CCParty.h"
+#include "AnimationPlacement.h"
+#include "GameModeController.h"
+#include "CProjectile.h"
+#include "ItemRepository.h"
+#include "Journal.h"
+#include "SpellRimSlots.h"
+#include "Input.h"
+#include "LookAt.h"
+#include "Graphics/IAnimatable.h"
+#include <stdlib.h>
+#include "CameraControllerExplore.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/ICamera.h"
+#include "Math/Plane.h"
+#include <float.h>
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern CClientOptions *g_ClientOptions;
+
+extern const unsigned char DAT_00B59407;
+
+extern unsigned char g_objectGlowEnabled;
+
+#include "World.h"
+#include "WideStringStream.h"
+#include "GameModeLoadingState.h"
+#include "Gff4/Field.h"
+#include "Game/ScriptConstants.h"
+#include "Gff4/FieldIds.h"
+#include "AnimEvent.h"
+#include "CommandParameterBlock.h"
+
+template __declspec(noinline)
+WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
+
+namespace
+{
+class ScopedVisualEffectParams : public VisualEffectParams
+{
+  public:
+    ScopedVisualEffectParams()
+    {
+        f0 = 0;
+        owner = -1;
+        scale = 1.0f;
+        tint = 0;
+    }
+    ~ScopedVisualEffectParams()
+    {
+        ReleaseTint();
+    }
+};
+
+} // namespace
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+namespace Lod
+{
+unsigned char __cdecl IsModelLevelAtMost2(void *object);
+
+}
+
+extern LodManager g_lodManager;
+
+typedef ECBase::ECList<Command *>::Cursor CommandCursor;
+
+namespace std
+{
+template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
+
+template __declspec(noinline) void list<unsigned int>::pop_front();
+
+} // namespace std
+
+class Commands
+{
+  public:
+    int Start(void *a, void *b); // 0x0064A500
+    void End(int a);             // 0x0064A510
+};
+
+bool IsLogSuppressed();
+
+namespace std
+{
+template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
+
+template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const &);
+
+} // namespace std
+
+void *operator new(unsigned int size);
+
+void operator delete(void *p);
+
+extern CClientExoApp *g_clientExoApp;
+
+extern CVirtualMachine *g_pVirtualMachine;
+
+extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
+
+extern ECBase::ECString g_emptyString;
+
+template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
+
+template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
+
+template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
+
+template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
+
+static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
+                                                  const ECBase::ECList<Command *>::Cursor *__restrict position)
+{
+    if (position->second)
+    {
+        return *position->first;
+    }
+    return queue.defaultValue;
 }
 
 // FUNCTION: 0x007E45E0
@@ -228,6 +409,16 @@ void CCAreaOfEffectObject::SetShape(char shape, float a, float b)
     }
 }
 
+// From src/Game/0x007E4A30_CCAreaOfEffectObject_RaiseEnterOrExitEvent.cpp
+// FUNCTION: 0x007E4A30
+void CCAreaOfEffectObject::RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void *otherObject,
+                                                 unsigned char runNow)
+{
+    a = this->creatorId;
+    otherObject = (void *)this->abilityId;
+    CCObject::RaiseEnterOrExitEvent(enter, a, b, otherObject, runNow);
+}
+
 // FUNCTION: 0x007E4A50
 void CCAreaOfEffectObject::EventHandler(int eventId, int a, void *b, int c, int d)
 {
@@ -288,6 +479,43 @@ void CCAreaOfEffectObject::Update()
     }
     UpdateEffects();
     StepCommands(static_cast<int>(t), static_cast<int>(t >> 32));
+}
+
+// From src/Game/0x007E4C70_CCAreaOfEffectObject_SaveToStruct.cpp
+// FUNCTION: 0x007E4C70
+void CCAreaOfEffectObject::SaveToStruct(void *saveStruct)
+{
+    Gff4::BlockRef *this_00 = (Gff4::BlockRef *)saveStruct;
+    CCObject::SaveToStruct(saveStruct);
+    this_00->SetInt32(Gff4::FieldId::SavegameAOEID, &this->areaEffectId);
+    *(unsigned char *)&saveStruct = this->shape;
+    this_00->SetUInt8(Gff4::FieldId::SavegameAOEShape, &saveStruct);
+    this_00->SetFloat(Gff4::FieldId::SavegameAOERadius, &this->radius);
+    this_00->SetFloat(Gff4::FieldId::SavegameAOEWidth, &this->width);
+    this_00->SetFloat(Gff4::FieldId::SavegameAOELength, &this->length);
+    saveStruct = (void *)this->creatorId;
+    this_00->SetInt32(Gff4::FieldId::SavegameAOECreator, &saveStruct);
+    saveStruct = (void *)this->durationMs;
+    this_00->SetUInt32(Gff4::FieldId::SavegameAOEDuration, &saveStruct);
+    this_00->SetUInt8(Gff4::FieldId::SavegameAOEDurationType, &this->durationType);
+    *(unsigned char *)&saveStruct = (unsigned char)this->placeAtOwnerPending;
+    this_00->SetUInt8(Gff4::FieldId::SavegameAOELinked, &saveStruct);
+    this_00->SetInt32(Gff4::FieldId::SavegameAOEAbilityID, &this->abilityId);
+    this_00->SetInt32(Gff4::FieldId::SavegameAOEFlags, &this->flags);
+    if (this_00->HasField(Gff4::FieldId::SavegameAOEStationary))
+    {
+        *(unsigned char *)&saveStruct = (unsigned char)this->stationary;
+        this_00->SetUInt8(Gff4::FieldId::SavegameAOEStationary, &saveStruct);
+    }
+}
+
+int CCObject::ContainsPoint(const float *)
+{
+    return 0;
+}
+
+void CCObject::AIUpdate(float)
+{
 }
 
 // FUNCTION: 0x007E4DA0
@@ -445,182 +673,6 @@ void CCAreaOfEffectObject::ExitListedCreatures(int unused)
             }
         }
     }
-}
-
-// FUNCTION: 0x007E5D80
-void CCAreaOfEffectObject::ReattachToOwner(CCArea *area, const Math::Vector4f *position)
-{
-    CClientExoApp *app = g_clientExoApp;
-    unsigned int ownerId = attachedToId;
-    CCCreature *owner = app->GetCreatureById(ownerId);
-    if (!owner || GetArea() != area)
-        return;
-
-    if (owner->triggerSet.VectorContains(CGameObject_data.Get()) || !(unsigned char)owner->IsActive() ||
-        owner->IsDead())
-    {
-        owner->triggerSet.RemoveValue(CGameObject_data.Get());
-    }
-
-    ExitListedCreatures(0);
-    SetPosition(position, false);
-    owner->triggerSet.FindOrAppend(CGameObject_data.Get());
-    ScanCreatures(0, 0);
-}
-
-// FUNCTION: 0x007E5E60
-void CCAreaOfEffectObject::GetCreaturesInside(void *outIds)
-{
-    CCArea *area = this->GetArea();
-    if (area != 0)
-    {
-        unsigned int i = 0;
-        ECBase::ECDynArray<unsigned int> &ids = area->creatures;
-        unsigned int count = ids.size();
-        if (count > 0)
-        {
-            do
-            {
-                CCCreature *c = g_clientExoApp->GetCreatureById(ids[i]);
-                if (c != 0)
-                {
-                    const unsigned int trigger = CGameObject_data.Get();
-                    const bool inside = c->IsInsideTriggerOrAOE(trigger);
-                    if (inside)
-                    {
-                        void *value = reinterpret_cast<void *>(c->CGameObject_data.Get());
-                        std::vector<void *> *out =
-                            static_cast<std::vector<void *> *>(*static_cast<void *volatile *>(&outIds));
-                        out->push_back(value);
-                    }
-                }
-                i = i + 1;
-                count = ids.size();
-            } while (i < count);
-        }
-    }
-}
-
-// FUNCTION: 0x007E5F10
-CCAreaOfEffectObject::CCAreaOfEffectObject(unsigned int id)
-    : CCObject(0xc, id), stationary(0), heartbeatPending(true), stampedGridCells(0)
-{
-    int day;
-    g_clientExoApp->worldTimer->WorldTime(&day, &id);
-    radius = 0.0f;
-    shape = 0;
-    width = 0.0f;
-    length = 0.0f;
-    {
-        unsigned char *pb = unk480;
-        int *pd = unk44C;
-        int n = 3;
-        do
-        {
-            *pb = 0;
-            pd[3] = 0;
-            *pd = 0;
-            pd = pd + 1;
-            pb = pb + 1;
-            n = n - 1;
-        } while (n != 0);
-    }
-    stateBuffer0 = 0;
-    unk474 = 0;
-    unk478 = 0;
-    stateCount = 0;
-    unk47C = 0;
-    stateBuffer2 = 0;
-    scene = 0;
-    stateFlags = 0;
-    stateAnimIds = 0;
-    stateBuffer1 = 0;
-    stateAnimator = 0;
-    stateAnimatorReady = 0;
-    unk498 = 0;
-    unk4A8 = -1;
-    lastEntered = DAT_00B5940C;
-    lastLeft = DAT_00B5940C;
-    creatorId = DAT_00B5940C;
-    corners = 0;
-    durationMs = 0;
-    durationType = 3;
-    g_clientExoApp->aiMaster->SetAILevel(this, 0);
-    CCObject::SetVisible(true);
-    spellLevel = 0;
-    placeAtOwnerPending = 0;
-    abilityId = 0;
-    effectId = -1;
-    this->flags = 0;
-}
-
-// FUNCTION: 0x007E6410
-void CCAreaOfEffectObject::RestoreState()
-{
-    unsigned int key;
-    if (this->attachedToId != 0xffffffff)
-    {
-        CCCreature *obj = g_clientExoApp->GetCreatureById(this->attachedToId);
-        if (obj != 0)
-        {
-            key = CGameObject_data.Get();
-            int idx = obj->ownedAreasOfEffect.IndexOf(key);
-            if (idx == -1)
-            {
-                AppendAreaEffectId(obj->ownedAreasOfEffect, key);
-            }
-            obj->AddAttachedObject(CGameObject_data.Get());
-            key = CGameObject_data.Get();
-            obj->triggerSet.FindOrAppend(key);
-            this->placeAtOwnerPending = 1;
-        }
-    }
-}
-
-// FUNCTION: 0x007E64A0
-void CCAreaOfEffectObject::OnPositionChanged(void *pos, int arg)
-{
-    CCObject::OnPositionChanged(pos, arg);
-    if (areaId != -1)
-    {
-        ScanCreatures(&position, static_cast<const Math::Vector4f *>(pos));
-    }
-}
-
-// FUNCTION: 0x007E64D0
-void CCAreaOfEffectObject::AttachToObject(unsigned int ownerId)
-{
-    struct
-    {
-        CGameObject *raw;
-        unsigned int key;
-    } locals;
-
-    if (attachedToId != DAT_00B5940C)
-    {
-        CCCreature *oldOwner = LookupCreature(g_clientExoApp->objectArray, attachedToId, locals.raw);
-        if (oldOwner)
-        {
-            locals.key = CGameObject_data.Get();
-            oldOwner->ownedAreasOfEffect.RemoveValue(locals.key);
-            oldOwner->RemoveAttachedObject(CGameObject_data.Get());
-        }
-    }
-
-    CCCreature *owner = LookupCreature(g_clientExoApp->objectArray, ownerId, locals.raw);
-    if (owner)
-    {
-        locals.key = CGameObject_data.Get();
-        if (owner->ownedAreasOfEffect.IndexOf(locals.key) == -1)
-            AppendAreaEffectId(owner->ownedAreasOfEffect, locals.key);
-        owner->AddAttachedObject(CGameObject_data.Get());
-        if (g_clientExoApp->GetGameMode() == 9)
-        {
-            locals.key = CGameObject_data.Get();
-            owner->triggerSet.FindOrAppend(locals.key);
-        }
-    }
-    attachedToId = ownerId;
 }
 
 // From src/Game/0x007E5670_CCAreaOfEffectObject_RemoveFromArea.cpp
@@ -845,6 +897,113 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
     }
 }
 
+// FUNCTION: 0x007E5D80
+void CCAreaOfEffectObject::ReattachToOwner(CCArea *area, const Math::Vector4f *position)
+{
+    CClientExoApp *app = g_clientExoApp;
+    unsigned int ownerId = attachedToId;
+    CCCreature *owner = app->GetCreatureById(ownerId);
+    if (!owner || GetArea() != area)
+        return;
+
+    if (owner->triggerSet.VectorContains(CGameObject_data.Get()) || !(unsigned char)owner->IsActive() ||
+        owner->IsDead())
+    {
+        owner->triggerSet.RemoveValue(CGameObject_data.Get());
+    }
+
+    ExitListedCreatures(0);
+    SetPosition(position, false);
+    owner->triggerSet.FindOrAppend(CGameObject_data.Get());
+    ScanCreatures(0, 0);
+}
+
+// FUNCTION: 0x007E5E60
+void CCAreaOfEffectObject::GetCreaturesInside(void *outIds)
+{
+    CCArea *area = this->GetArea();
+    if (area != 0)
+    {
+        unsigned int i = 0;
+        ECBase::ECDynArray<unsigned int> &ids = area->creatures;
+        unsigned int count = ids.size();
+        if (count > 0)
+        {
+            do
+            {
+                CCCreature *c = g_clientExoApp->GetCreatureById(ids[i]);
+                if (c != 0)
+                {
+                    const unsigned int trigger = CGameObject_data.Get();
+                    const bool inside = c->IsInsideTriggerOrAOE(trigger);
+                    if (inside)
+                    {
+                        void *value = reinterpret_cast<void *>(c->CGameObject_data.Get());
+                        std::vector<void *> *out =
+                            static_cast<std::vector<void *> *>(*static_cast<void *volatile *>(&outIds));
+                        out->push_back(value);
+                    }
+                }
+                i = i + 1;
+                count = ids.size();
+            } while (i < count);
+        }
+    }
+}
+
+// FUNCTION: 0x007E5F10
+CCAreaOfEffectObject::CCAreaOfEffectObject(unsigned int id)
+    : CCObject(0xc, id), stationary(0), heartbeatPending(true), stampedGridCells(0)
+{
+    int day;
+    g_clientExoApp->worldTimer->WorldTime(&day, &id);
+    radius = 0.0f;
+    shape = 0;
+    width = 0.0f;
+    length = 0.0f;
+    {
+        unsigned char *pb = unk480;
+        int *pd = unk44C;
+        int n = 3;
+        do
+        {
+            *pb = 0;
+            pd[3] = 0;
+            *pd = 0;
+            pd = pd + 1;
+            pb = pb + 1;
+            n = n - 1;
+        } while (n != 0);
+    }
+    stateBuffer0 = 0;
+    unk474 = 0;
+    unk478 = 0;
+    stateCount = 0;
+    unk47C = 0;
+    stateBuffer2 = 0;
+    scene = 0;
+    stateFlags = 0;
+    stateAnimIds = 0;
+    stateBuffer1 = 0;
+    stateAnimator = 0;
+    stateAnimatorReady = 0;
+    unk498 = 0;
+    unk4A8 = -1;
+    lastEntered = DAT_00B5940C;
+    lastLeft = DAT_00B5940C;
+    creatorId = DAT_00B5940C;
+    corners = 0;
+    durationMs = 0;
+    durationType = 3;
+    g_clientExoApp->aiMaster->SetAILevel(this, 0);
+    CCObject::SetVisible(true);
+    spellLevel = 0;
+    placeAtOwnerPending = 0;
+    abilityId = 0;
+    effectId = -1;
+    this->flags = 0;
+}
+
 // FUNCTION: 0x007E60D0
 void CCAreaOfEffectObject::SetLocation(CCArea *area, void *rawPosition, int flag)
 {
@@ -899,6 +1058,75 @@ void CCAreaOfEffectObject::SetLocation(CCArea *area, void *rawPosition, int flag
     if (!area->triggerAndAreaOfEffectIds.VectorContains(CGameObject_data.Get()))
         AppendAreaEffectId(area->triggerAndAreaOfEffectIds, CGameObject_data.Get());
     ScanCreatures(0, 0);
+}
+
+// FUNCTION: 0x007E6410
+void CCAreaOfEffectObject::RestoreState()
+{
+    unsigned int key;
+    if (this->attachedToId != 0xffffffff)
+    {
+        CCCreature *obj = g_clientExoApp->GetCreatureById(this->attachedToId);
+        if (obj != 0)
+        {
+            key = CGameObject_data.Get();
+            int idx = obj->ownedAreasOfEffect.IndexOf(key);
+            if (idx == -1)
+            {
+                AppendAreaEffectId(obj->ownedAreasOfEffect, key);
+            }
+            obj->AddAttachedObject(CGameObject_data.Get());
+            key = CGameObject_data.Get();
+            obj->triggerSet.FindOrAppend(key);
+            this->placeAtOwnerPending = 1;
+        }
+    }
+}
+
+// FUNCTION: 0x007E64A0
+void CCAreaOfEffectObject::OnPositionChanged(void *pos, int arg)
+{
+    CCObject::OnPositionChanged(pos, arg);
+    if (areaId != -1)
+    {
+        ScanCreatures(&position, static_cast<const Math::Vector4f *>(pos));
+    }
+}
+
+// FUNCTION: 0x007E64D0
+void CCAreaOfEffectObject::AttachToObject(unsigned int ownerId)
+{
+    struct
+    {
+        CGameObject *raw;
+        unsigned int key;
+    } locals;
+
+    if (attachedToId != DAT_00B5940C)
+    {
+        CCCreature *oldOwner = LookupCreature(g_clientExoApp->objectArray, attachedToId, locals.raw);
+        if (oldOwner)
+        {
+            locals.key = CGameObject_data.Get();
+            oldOwner->ownedAreasOfEffect.RemoveValue(locals.key);
+            oldOwner->RemoveAttachedObject(CGameObject_data.Get());
+        }
+    }
+
+    CCCreature *owner = LookupCreature(g_clientExoApp->objectArray, ownerId, locals.raw);
+    if (owner)
+    {
+        locals.key = CGameObject_data.Get();
+        if (owner->ownedAreasOfEffect.IndexOf(locals.key) == -1)
+            AppendAreaEffectId(owner->ownedAreasOfEffect, locals.key);
+        owner->AddAttachedObject(CGameObject_data.Get());
+        if (g_clientExoApp->GetGameMode() == 9)
+        {
+            locals.key = CGameObject_data.Get();
+            owner->triggerSet.FindOrAppend(locals.key);
+        }
+    }
+    attachedToId = ownerId;
 }
 
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)

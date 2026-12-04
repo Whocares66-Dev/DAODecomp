@@ -1,7 +1,9 @@
+// The original translation unit of the object 0x007C3490..0x007C3950 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "WeaponSetRecord.h"
 #include "CombatTreeSetRecord.h"
 #include "CCCombatData.h"
-
 #include "CClientExoApp.h"
 #include "CCItem.h"
 #include "CCObject.h"
@@ -10,24 +12,49 @@
 #include "StringPairEntry.h"
 #include "ThreatEntry.h"
 #include "ECBase/ECDynArrayOps.h"
+// Script backend entry points on their owning classes.
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "CAppearance.h"
+#include "CCCreature.h"
+#include "CCCreatureStats.h"
+#include "CCPlayer.h"
+#include "CScriptEvent.h"
+#include "CItem.h"
+#include "CommandParameterBlock.h"
+#include "CRules.h"
+#include "CScriptLocation.h"
+#include "Command.h"
+#include "CooldownEntry.h"
+#include "CooldownManager.h"
+#include "CreatureAbilities.h"
+#include "EclipseGame.h"
+#include "GUI/GUILoading.h"
+#include "MessageRegistry.h"
+#include "OnlineFeatures.h"
+#include "QuickslotEntry.h"
+#include "ScriptVariableTable.h"
+#include "SetFullScreenGUIMessage.h"
+#include "SlotItemLocation.h"
+#include "WorldMap.h"
+#include <intrin.h>
+#include <xmmintrin.h>
+#include "SmartData/Attribute.h"
+#include "CCParty.h"
+#include "CVirtualMachine.h"
+#include "ClientScriptCommand.h"
+#pragma intrinsic(_ReadWriteBarrier)
 
-// FUNCTION: 0x007C33D0
-void CCCombatData::SetWeaponsDrawn(unsigned char drawn, int which)
-{
-    switch (which)
-    {
-    case 0:
-        mainHandDrawn = drawn;
-        offHandDrawn = drawn;
-        break;
-    case 1:
-        mainHandDrawn = drawn;
-        break;
-    case 2:
-        offHandDrawn = drawn;
-        break;
-    }
-}
+extern const int DAT_00B5940C;
+
+extern ECBase::ECString g_emptyString;
+
+extern CRules *g_rules;
+
+template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
+    unsigned int);
+
+template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type);
 
 // FUNCTION: 0x007C3490
 void CCCombatData::ClearTargetIfGone()
@@ -166,6 +193,16 @@ CGameEffect *CCCombatData::FindImpactEffect(unsigned int id)
     return result;
 }
 
+// FUNCTION: 0x007C3770
+void *CCCombatData::ForScript_GetAttackImpactDamageEffect(void *id)
+{
+    CGameEffect *effect = FindImpactEffect(reinterpret_cast<unsigned int>(id));
+    id = effect;
+    if (effect != 0)
+        impactEffects.RemoveValue(*reinterpret_cast<CGameEffect **>(&id));
+    return effect;
+}
+
 // FUNCTION: 0x007C37A0
 CCCombatData::CCCombatData() : impactEffects(0)
 {
@@ -199,8 +236,6 @@ void CCCombatData::StoreImpactEffect(CGameEffect *effect)
     }
 }
 
-// FUNCTION: 0x00A322A0 CombatTreeSetRecord::~CombatTreeSetRecord
-
 // FUNCTION: 0x007C38D0
 CCCombatData::~CCCombatData()
 {
@@ -209,9 +244,13 @@ CCCombatData::~CCCombatData()
 
 // The weapon styles' tree and overlay names (the exe builds each with WeaponSetRecord's constructor 0x007C3410).
 const WeaponSetRecord CCCombatData::s_weaponSetNone(-1, L"", L"");
+
 const WeaponSetRecord CCCombatData::s_weaponSetOW(0, L"OW.anb", L"OWOverlay.anb");
+
 const WeaponSetRecord CCCombatData::s_weaponSetWS(1, L"WS.anb", L"WSOverlay.anb");
+
 const WeaponSetRecord CCCombatData::s_weaponSetTW(2, L"TW.anb", L"TWOverlay.anb");
+
 const WeaponSetRecord CCCombatData::s_weaponSetDW(3, L"DW.anb", L"DWOverlay.anb");
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

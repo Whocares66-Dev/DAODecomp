@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0079D410..0x0079F110 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ECBase/ECDynArray.h"
 #include "VfxManager.h"
 #include "CameraRig.h"
@@ -29,27 +32,54 @@ template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsign
 }
 
 extern VisualEffectCache g_visualEffectCache;
+
 extern Eclipse::IGraphicsInternal *g_graphics;
+
 extern "C" unsigned long __stdcall GetTickCount();
 
 static __forceinline unsigned int EffectOwner(CCVisualEffect *effect)
 {
     return effect->owner;
 }
+
 static __forceinline unsigned int EffectCrustTarget(CCVisualEffect *effect)
 {
     return effect->crustTarget;
 }
+
 static __forceinline unsigned char EffectCrustBound(CCVisualEffect *effect)
 {
     return effect->crustBound;
 }
+
 static __forceinline int EffectPhase(const CCVisualEffect *effect)
 {
     int phase;
     memcpy(&phase, &effect->phase, sizeof(phase));
     return phase;
 }
+
+#include <CCVisualEffectPool.h>
+#include "Multithreading/ScopedLock.h"
+#include "ECBase/ECDynArrayOps.h"
+
+template __declspec(noinline) void std::vector<CCVisualEffect *>::resize(size_type n);
+
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
+#include "dao_vc8_intrin.h"
+#pragma intrinsic(_ReadWriteBarrier)
+#include "CCVisualEffect.h"
+#include "LoadVFXTask.h"
+#include "Graphics/IBaseObject.h"
+#include "Resources.h"
+
+static __forceinline unsigned int EffectKey(const VisualEffectParams &params)
+{
+    return params.f0;
+}
+
+#include "TwoDimArrayCache.h"
 
 // FUNCTION: 0x0079D410
 bool VfxManager::AddEffectToScene(void *effect, void *ownerInterface)
@@ -244,6 +274,50 @@ bool VfxManager::DetonateEmitter(void *event)
         memcpy(&result, &handled, sizeof(result));
     }
     return result;
+}
+
+// FUNCTION: 0x0079D9F0
+void VfxManager::FinishPlacement(void **effectHolder, unsigned int ownerId, bool loaded, void *crustTarget)
+{
+    if (*effectHolder == 0)
+    {
+        return;
+    }
+    if (loaded)
+    {
+        if (list44.VectorContains(*reinterpret_cast<CCVisualEffect **>(effectHolder)))
+        {
+            if (!AddEffectToScene(*effectHolder, crustTarget))
+                goto remove;
+            CCArea *area = g_clientExoApp->GetAreaById(ownerId);
+            if (area == 0)
+            {
+                loaded &= AttachToOwnerModel(*effectHolder, ownerId, crustTarget);
+                SyncEffectToOwner(static_cast<CCVisualEffect *>(*effectHolder));
+            }
+            if (!loaded)
+                goto remove;
+            if (static_cast<CCVisualEffect *>(*effectHolder)->placement != 1)
+            {
+                static_cast<CCVisualEffect *>(*effectHolder)->AdvancePhase();
+            }
+            static_cast<CCVisualEffect *>(*effectHolder)->placement = 3;
+            if (area != 0)
+            {
+                CCVisualEffect *effect = static_cast<CCVisualEffect *>(*effectHolder);
+                effect->SetPosition(&effect->position);
+                effect = static_cast<CCVisualEffect *>(*effectHolder);
+                effect->SetOrientation(&effect->orientation.v);
+            }
+        }
+        if (list44.VectorContains(*reinterpret_cast<CCVisualEffect **>(effectHolder)))
+        {
+            return;
+        }
+    }
+remove:
+    list44.RemoveValue(*reinterpret_cast<CCVisualEffect **>(effectHolder));
+    pool.Release(reinterpret_cast<CCVisualEffect **>(effectHolder));
 }
 
 // FUNCTION: 0x0079DB90
@@ -472,6 +546,18 @@ void VfxManager::MoveAttachedEffects(GraphicsStructures::Object *fromObject, Gra
     }
 }
 
+// From src/Rendering/0x0079E730_CCVisualEffectPool_NewEffect.cpp
+// FUNCTION: 0x0079E730
+CCVisualEffect *CCVisualEffectPool::NewEffect()
+{
+    CCVisualEffect *e = Acquire();
+    if (e)
+        new (e) CCVisualEffect(-1);
+    return e;
+}
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
 // FUNCTION: 0x0079E790
 VfxManager::VfxManager() : pool(0x14), list44(0), pendingLoads(0), kept(0)
 {
@@ -489,6 +575,65 @@ VfxManager *VfxManager::Get()
         s_instance = new VfxManager();
     }
     return s_instance;
+}
+
+// Separate from VfxManager.cpp so template/inline boundaries match the exe's
+// register coloring in CreateEffect (0x0079E8A0).
+// FUNCTION: 0x0079E8A0
+CCVisualEffect *VfxManager::CreateEffect(VisualEffectParams *descriptor, int heldMode, const Math::Vector4f *position,
+                                         const Math::Vector4f *orientation, int crustTarget)
+{
+    VfxManager *volatile manager = this;
+    CCVisualEffect *allocated = static_cast<CCVisualEffectPool *>(&pool)->NewEffect();
+    CCVisualEffect *result = allocated;
+    if (!allocated)
+        return result;
+    CCVisualEffect &effect = *allocated;
+    list44.push_back(result);
+    if (position)
+        effect.SetPosition(position);
+    if (orientation)
+        effect.SetOrientation(&orientation->v);
+
+    VisualEffectCache::VisualEffectEntry *entry =
+        static_cast<VisualEffectCache::VisualEffectEntry *>(g_visualEffectCache.GetEntry(EffectKey(*descriptor)));
+    const unsigned char usesModel = entry->crustEffect;
+    Graphics::IBaseObject *target = reinterpret_cast<Graphics::IBaseObject *>(crustTarget);
+    float scale = 0.0f;
+    CCObject *owner = g_clientExoApp->GetObjectById(descriptor->owner);
+    if (owner)
+    {
+        if (usesModel && !target)
+            target = static_cast<Graphics::IBaseObject *>(owner->GetModelObject());
+        scale = owner->PersonalSpace();
+    }
+    if (!crustTarget)
+    {
+        unsigned ownerId = descriptor->owner;
+        effect.owner = ownerId;
+    }
+    if (target)
+        effect.crustTarget = target->slot15();
+    const bool hasTarget = target != 0;
+    const bool inModeNine = g_clientExoApp->GetGameMode() == 9;
+    bool allowQueue = !(hasTarget || inModeNine);
+    int placement = heldMode == 1 ? 1 : 2;
+    effect.placement = placement;
+    if (Multithreading::GetCurrentThreadId() == g_graphicsThreadId && allowQueue && heldMode != 2)
+    {
+        unsigned id = effect.CGameObject_data.Get();
+        VfxManager *receiver = manager;
+        crustTarget = static_cast<int>(id);
+        _ReadWriteBarrier();
+        receiver->pendingLoads.push_back(reinterpret_cast<const unsigned &>(crustTarget));
+        g_visualEffectCache.AddReference(descriptor->f0);
+        LoadVFXTask *waiter = new LoadVFXTask(reinterpret_cast<unsigned>(allocated),
+                                              reinterpret_cast<const VFXParams *>(descriptor), scale);
+        Multithreading::ThreadManager::Get()->QueueTask(waiter, 0);
+        return allocated;
+    }
+    manager->LoadAndPlace(reinterpret_cast<void **>(&result), descriptor, target, scale);
+    return result;
 }
 
 // FUNCTION: 0x0079EAA0
@@ -603,6 +748,31 @@ void __stdcall VfxManager::ApplyRemoteMaterial(unsigned int effectHandle)
     }
 }
 
+// FUNCTION: 0x0079ED10
+int LoadVFXTask::Execute(float unused)
+{
+    VfxManager::Get()->LoadAndPlace((void **)&data.handle, reinterpret_cast<VisualEffectParams *>(&data.a), 0, data.s);
+    delete this;
+    return 3;
+}
+
+// From src/Rendering/0x0079ED50_FinalizeVFXTask_Execute.cpp
+// FUNCTION: 0x0079ED50
+int FinalizeVFXTask::Execute(float unused)
+{
+    void *local = (void *)this->holder->attr.Get();
+    VfxManager::Get()->pendingLoads.RemoveValue((unsigned int)local);
+    static_cast<TwoDimArrayCache *>(&g_visualEffectCache)->ReleaseReference(this->holder->cacheKey);
+    VfxManager::Get()->FinishPlacement((void **)&this->holder, this->ownerId, this->loaded, (void *)0);
+    delete this;
+    return 3;
+}
+
+FinalizeVFXTask *CreateFinalizeVFXTaskForVtable()
+{
+    return new FinalizeVFXTask;
+}
+
 // FUNCTION: 0x0079EDC0
 int VfxManager::Place(VisualEffectParams *params, int id, int mode, const Math::Vector4f *pos,
                       const Math::Vector4f *dir, int arg)
@@ -712,50 +882,6 @@ void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object *fromObject
         }
         ++index;
     }
-}
-
-// FUNCTION: 0x0079D9F0
-void VfxManager::FinishPlacement(void **effectHolder, unsigned int ownerId, bool loaded, void *crustTarget)
-{
-    if (*effectHolder == 0)
-    {
-        return;
-    }
-    if (loaded)
-    {
-        if (list44.VectorContains(*reinterpret_cast<CCVisualEffect **>(effectHolder)))
-        {
-            if (!AddEffectToScene(*effectHolder, crustTarget))
-                goto remove;
-            CCArea *area = g_clientExoApp->GetAreaById(ownerId);
-            if (area == 0)
-            {
-                loaded &= AttachToOwnerModel(*effectHolder, ownerId, crustTarget);
-                SyncEffectToOwner(static_cast<CCVisualEffect *>(*effectHolder));
-            }
-            if (!loaded)
-                goto remove;
-            if (static_cast<CCVisualEffect *>(*effectHolder)->placement != 1)
-            {
-                static_cast<CCVisualEffect *>(*effectHolder)->AdvancePhase();
-            }
-            static_cast<CCVisualEffect *>(*effectHolder)->placement = 3;
-            if (area != 0)
-            {
-                CCVisualEffect *effect = static_cast<CCVisualEffect *>(*effectHolder);
-                effect->SetPosition(&effect->position);
-                effect = static_cast<CCVisualEffect *>(*effectHolder);
-                effect->SetOrientation(&effect->orientation.v);
-            }
-        }
-        if (list44.VectorContains(*reinterpret_cast<CCVisualEffect **>(effectHolder)))
-        {
-            return;
-        }
-    }
-remove:
-    list44.RemoveValue(*reinterpret_cast<CCVisualEffect **>(effectHolder));
-    pool.Release(reinterpret_cast<CCVisualEffect **>(effectHolder));
 }
 
 // folded in the exe with Stub::ReturnFalse_4 (0x0091FC50)

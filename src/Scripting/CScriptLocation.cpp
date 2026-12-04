@@ -1,21 +1,54 @@
-#include "CScriptLocation.h"
+// The original translation unit of the object 0x007ABCB0..0x007AC000 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#include "CScriptLocation.h"
 #include "CResGFF.h"
 #include "GUI/GUITournamentScoreboard.h"
 #include "GUI/TournamentScoreboardEntry.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR
+#include "PartyTacticEntry.h"
+#include "ECBase/ECHashMap.h"
+#include "ECBase/ECHashParams.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
+#include "Messages/Observer.h"
+#include "Messages/MessageReceiver.h"
+#include "ECBase/ECString.h"
+#include "Messages/MessageObserver.h"
+#undef GetClassInfo
+#undef RegisterClass
+#define HasMember(args)                                                                                                \
+    HasMember(args);                                                                                                   \
+    static const int hasMemberPureSpecifier
+#define GetMemberId(args)                                                                                              \
+    GetMemberId(args);                                                                                                 \
+    static const int getMemberIdPureSpecifier
+#include "SmartData/IAttribute.h"
+#undef GetMemberId
+#undef HasMember
+#include "Gff4/BlockRef.h"
+#include <string.h>
+#include <vector>
+#include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
 
-// From src/Scripting/0x0064DD90_CScriptLocation_CScriptLocation_copy.cpp
-// FUNCTION: 0x0064DD90
-CScriptLocation &CScriptLocation::operator=(const CScriptLocation &src)
+namespace
 {
-    position.x = src.position.x;
-    position.y = src.position.y;
-    position.z = src.position.z;
-    orientation.x = src.orientation.x;
-    orientation.y = src.orientation.y;
-    orientation.z = src.orientation.z;
-    area = src.area;
-    return *this;
+// An expression temporary avoids VC8 treating a named string as a GS buffer.
+// Inline the derived constructor so SetValue uses the temporary address rather
+// than the base constructor return value, as in the original call sequence.
+struct EmptyString : ECBase::ECString
+{
+    __forceinline EmptyString() : ECBase::ECString(L"")
+    {
+    }
+};
+
+} // namespace
+
+__forceinline void AddSaveField(Gff4::Template &local, unsigned int id, unsigned int value)
+{
+    local.AddField(id, Gff4::FieldType(value));
 }
 
 // From src/Scripting/0x007ABCB0_CScriptLocation_Equals.cpp
@@ -81,4 +114,20 @@ unsigned int CScriptLocation::WriteToGff(void *gff, void *gffStruct)
 
 CScriptLocation::~CScriptLocation()
 {
+}
+
+// From src/AI/0x007ABEC0_PartyTacticEntry_Reset.cpp
+// FUNCTION: 0x007ABEC0
+void PartyTacticEntry::Reset()
+{
+    enabled.Set(true);
+    target.Set(0);
+    condition.Set(0);
+    command.Set(0);
+    commandParam.Set(0);
+    commandItem.Set(-1);
+    itemName.Set(EmptyString());
+    itemIcon.Set(EmptyString());
+    itemResRef.Assign(L"");
+    itemTag.Assign(L"");
 }

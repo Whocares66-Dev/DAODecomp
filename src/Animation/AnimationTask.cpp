@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x008154A0..0x00815870 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 // The original translation unit of the object 0x008154A0..0x00815800 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
@@ -29,10 +26,6 @@ namespace Animation
 {
 extern const unsigned char g_keySizeByTarget[12];
 
-}
-
-namespace Animation
-{
 void __cdecl DecodeRotation32(unsigned int packed, float *out);
 
 void __cdecl DecodeRotation48(unsigned short *packed, float *out);
@@ -77,34 +70,4 @@ int Animation::AnimationTask::Execute(float unused)
     return 3;
 }
 
-// FUNCTION: 0x00815800
-void *Animation::ModelAnimation::MakeTrackRef(void *out, void *arg)
-{
-    Gff4::GenericRef *ref = static_cast<Gff4::GenericRef *>(out);
-    if (arg != 0)
-    {
-        Gff4::StructReader *reader = (Gff4::StructReader *)this;
-        unsigned tmp;
-        unsigned typeWord = *(unsigned short *)reader->GetFieldTypeWord(&tmp, (Gff4::Field *)arg);
-        unsigned raw = reader->GetFieldRawDword((Gff4::Field *)arg);
-        ref->block = reinterpret_cast<Block *>(reader->image);
-        ref->typeIndex = typeWord;
-        ref->imageSize = reader->imageSize;
-        ref->a = raw;
-        return out;
-    }
-    ref->block = 0;
-    ref->imageSize = 0;
-    ref->typeIndex = 0xffffffff;
-    ref->a = 0xffffffff;
-    return out;
-}
-
 // Points list at the list a struct field names, or empties it.
-
-// From
-// src/Animation/0x00815860_Animation_ModelAnimationNode_ModelAnimationNode.cpp
-// FUNCTION: 0x00815860
-Animation::ModelAnimationNode::ModelAnimationNode()
-{
-}

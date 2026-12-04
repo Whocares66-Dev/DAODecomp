@@ -253,33 +253,3 @@ unsigned char SubActions::WithinBand(const Math::Vector4f *a, const Math::Vector
 Ability::~Ability()
 {
 }
-
-// From src/Game/0x007C4AE0_IsObjectNearCameraFocus.cpp
-// FUNCTION: 0x007C4AE0
-bool __cdecl IsObjectNearCameraFocus(CCObject *obj)
-{
-    bool result = false;
-    if (obj->visible == result)
-    {
-        goto done;
-    }
-    if (obj->GetCreature() != 0 && obj->GetCreature()->modelOnScreen == result)
-    {
-        goto done;
-    }
-    {
-        CCArea *area = g_clientExoApp->GetControlledCreatureArea();
-        if (area != 0 && area->chunkManager_658 != 0)
-        {
-            struct FocusPoint
-            {
-                float x, y, z, w;
-            } v;
-            *(__m128 *)&v = area->chunkManager_658->streamPoint.v;
-            float d = Math::Vector4f::DistanceSquaredXY((float *)&v, &obj->position.x);
-            result = d < 2500.0f;
-        }
-    }
-done:
-    return result;
-}

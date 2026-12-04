@@ -10,20 +10,6 @@ void EffectMatcherVector::PushBackMatcher(void *testFunction, int value, bool fl
     push_back(rule);
 }
 
-// FUNCTION: 0x00A64770
-bool EffectMatcherVector::MatchesAll(CGameEffect *effect)
-{
-    typedef bool(__thiscall * Predicate)(EffectMatcherVector *, CGameEffect *, int);
-    for (unsigned int i = 0; i < size(); ++i)
-    {
-        Predicate test = reinterpret_cast<Predicate>((*this)[i].fn);
-        EffectMatcher matcher = (*this)[i];
-        if (test(this, effect, matcher.arg) == matcher.flag)
-            return false;
-    }
-    return true;
-}
-
 // Folded in the exe with ECBase::ECDynArray<EffectMatcher>::ECDynArray(unsigned int) (0x00670B20).
 EffectMatcherVector::EffectMatcherVector(unsigned int count) : ECBase::ECDynArray<EffectMatcher>(count)
 {

@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00838E80..0x0083A0A0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Physics/PhysicsObject.h"
 #include "Physics/ISimulatable.h"
 #include "Physics/ISimulatableNode.h"
@@ -6,17 +9,25 @@
 #include "Physics/ShapePrototype.h"
 #include "Physics/PhysicsCloth.h"
 #include "Physics/PhysicsScene.h"
+
 extern "C" int __cdecl isdigit(int);
+
 template __declspec(noinline) bool std::vector<Physics::PhysicsActor *>::empty() const;
+
 template __declspec(noinline) void std::vector<Physics::PhysicsActor *>::push_back(Physics::PhysicsActor *const &);
+
 template __declspec(noinline) void std::vector<Physics::PhysicsCloth *>::push_back(Physics::PhysicsCloth *const &);
+
 #include "CClientExoApp.h"
+
 extern CClientExoApp *g_clientExoApp;
+
 __forceinline void Loop(register unsigned n, register Physics::PhysicsObject *self)
 {
     for (unsigned i = 0; i < n; ++i)
         self->actors[i]->CreateJoints();
 }
+
 namespace Physics
 {
 __forceinline PhysicsActor *FinishCreateActor(unsigned int actorHandle, PhysicsObject *self,
@@ -54,6 +65,7 @@ __forceinline PhysicsActor *FinishCreateActor(unsigned int actorHandle, PhysicsO
     self->actors.push_back(reinterpret_cast<PhysicsActor *const &>(actorHandle));
     return actor;
 }
+
 } // namespace Physics
 
 __forceinline Physics::PhysicsCloth *Finalize(Physics::PhysicsCloth *c, Physics::ClothDesc *desc,
@@ -78,6 +90,23 @@ template <class T> inline T *VecEnd(PhysicsObjectStorage::vector<T> &v)
 }
 
 } // namespace Physics
+
+#include "Physics/PhysicsTrigger.h"
+#include "Physics/TriggerEventObjImp.h"
+#ifndef WIN32
+#define WIN32
+#endif
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
+#include <NxPhysics.h>
+#pragma pop_macro("max")
+#pragma pop_macro("min")
+#include "Physics/PhysicsTriggerReport.h"
+
+void __cdecl operator delete(void *) throw();
+
 // From src/Physics/0x0082B8D0_Physics_PhysicsObject_PhysicsObject.cpp
 // FUNCTION: 0x0082B8D0
 Physics::PhysicsObject::PhysicsObject(PhysicsScene *scene, void *owner)
@@ -92,7 +121,50 @@ Physics::PhysicsObject::PhysicsObject(PhysicsScene *scene, void *owner)
 void *Physics::PhysicsObject::FindActorBySimulatableNodeName(void *arg)
 {
     ISimulatableNode *found = owner->FindSimulatableNodeByName(static_cast<const ECBase::ECString *>(arg));
-    return reinterpret_cast<void *>(found->GetPhysicsActor());
+    return static_cast<void *>(found->GetPhysicsActor());
+}
+
+// From
+// src/Physics/0x00838E90_Physics_PhysicsTrigger_scalardeletingdestructor.cpp
+// FUNCTION: 0x00838E90
+Physics::PhysicsTrigger *Physics::PhysicsTrigger::ScalarDelete(unsigned char flags)
+{
+    this->PhysicsTrigger::~PhysicsTrigger();
+    if (flags & 1)
+        operator delete(this);
+    return this;
+}
+
+// From src/Physics/0x00838EB0_Physics_PhysicsTriggerReport_onTrigger.cpp
+
+namespace Physics
+{
+inline TriggerEventObj::~TriggerEventObj()
+{
+}
+
+unsigned int __cdecl FromNxTriggerFlags(unsigned int *);
+
+class TriggerShape
+{
+  public:
+    virtual void vf00();
+    virtual void vf04(TriggerEventObjImp *, unsigned int, TriggerEventObjImp *, unsigned int, unsigned int);
+};
+
+} // namespace Physics
+
+// FUNCTION: 0x00838EB0
+void Physics::PhysicsTriggerReport::onTrigger(NxShape &a, NxShape &b, NxTriggerFlag flags)
+{
+    if (handler)
+    {
+        TriggerEventObjImp evA, evB;
+        evA.shape = &a;
+        evB.shape = &b;
+        unsigned int f = FromNxTriggerFlags((unsigned int *)&flags);
+        ((TriggerShape *)handler)->vf04(&evA, a.getGroupsMask().bits0, &evB, b.getGroupsMask().bits0, f);
+    }
 }
 
 // From src/Physics/0x00838FF0_Physics_PhysicsObject_HasActorsOrCloths.cpp

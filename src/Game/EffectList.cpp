@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00A64640..0x00A650C0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "EffectList.h"
 #include "CGameEffect.h"
 #include "CResGFF.h"
@@ -14,6 +17,101 @@ static __forceinline ECBase::ECDynArray<CGameEffect *> &EffectArray(EffectList *
 {
     return *reinterpret_cast<ECBase::ECDynArray<CGameEffect *> *>(list->effects);
 }
+
+#include "EffectsHolder.h"
+#include <intrin.h>
+#pragma intrinsic(_ReadWriteBarrier)
+#include "Gff4/TypeWord.h"
+#include "Gff4/Template.h"
+#include "EffectsManager.h"
+#include <stddef.h>
+
+template __declspec(noinline) bool std::vector<void *>::empty() const;
+
+template __declspec(noinline) std::vector<unsigned>::size_type std::vector<unsigned>::size() const;
+
+class EffectIndices : public std::vector<unsigned>
+{
+  public:
+    __forceinline unsigned &operator[](unsigned i)
+    {
+        unsigned count = _Myfirst ? unsigned(_Mylast - _Myfirst) : 0;
+        if (i < count)
+            _ReadWriteBarrier();
+        else
+            _ReadWriteBarrier();
+        return _Myfirst[i];
+    }
+};
+
+class MatcherPattern : public EffectMatcherVector
+{
+  public:
+    __forceinline MatcherPattern(EffectMatcher &m, void *f, int a, bool b) : EffectMatcherVector(0)
+    {
+        m.fn = f;
+        m.arg = a;
+        m.flag = b;
+        push_back(m);
+    }
+};
+
+class EffectTarget
+{
+  public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void vf30();
+    virtual void vf34();
+    virtual void vf38();
+    virtual void vf3C();
+    virtual void vf40();
+    virtual void vf44();
+    virtual void vf48();
+    virtual void vf4C();
+    virtual void vf50();
+    virtual void vf54();
+    virtual void vf58();
+    virtual void vf5C();
+    virtual void vf60();
+    virtual int GetTargetState();
+    virtual bool vf68();
+};
+
+class AbilityMatchers : public EffectMatcherVector
+{
+  public:
+    __forceinline AbilityMatchers(EffectMatcher &r) : EffectMatcherVector(0)
+    {
+        r.fn = (void *)&EffectMatcher::AbilityIs;
+        r.arg = 0;
+        r.flag = true;
+        push_back(r);
+    }
+    ~AbilityMatchers()
+    {
+    }
+};
+
+namespace
+{
+typedef EffectsHolder StdLayoutClass0;
+
+typedef char StdOffset0_notify[offsetof(StdLayoutClass0, notify) == 0x4 ? 1 : -1];
+
+typedef char StdOffset0_immediate[offsetof(StdLayoutClass0, immediate) == 0x5 ? 1 : -1];
+
+} // namespace
 
 // FUNCTION: 0x00A64640
 CGameEffect *EffectList::FindTopAnimationEffect()
@@ -44,6 +142,33 @@ unsigned int EffectList::GetEffectFlags()
             flags |= e->GetFlags();
     }
     return flags;
+}
+
+// From src/Game/0x00A64740_EffectsHolder_GetEffectsFlags.cpp
+// FUNCTION: 0x00A64740
+unsigned int EffectsHolder::GetEffectsFlags()
+{
+    unsigned int flags = GetDefaultEffectFlags();
+    EffectList *list = GetEffectList();
+    if (list != 0)
+    {
+        flags |= list->GetEffectFlags();
+    }
+    return flags;
+}
+
+// FUNCTION: 0x00A64770
+bool EffectMatcherVector::MatchesAll(CGameEffect *effect)
+{
+    typedef bool(__thiscall * Predicate)(EffectMatcherVector *, CGameEffect *, int);
+    for (unsigned int i = 0; i < size(); ++i)
+    {
+        Predicate test = reinterpret_cast<Predicate>((*this)[i].fn);
+        EffectMatcher matcher = (*this)[i];
+        if (test(this, effect, matcher.arg) == matcher.flag)
+            return false;
+    }
+    return true;
 }
 
 // FUNCTION: 0x00A64840
@@ -85,6 +210,7 @@ struct EffectArrayCleanup
         EffectArray(list).~Array();
     }
 };
+
 } // namespace
 
 // FUNCTION: 0x00A648A0
@@ -219,6 +345,63 @@ void EffectList::ReadFromSave(void *resGffArg, void *parentStructArg, void *bloc
     }
 }
 
+// From src/Game/0x00A64CE0_EffectsHolder_AddEffectListField.cpp
+// FUNCTION: 0x00A64CE0
+void __cdecl EffectsHolder::AddEffectListField(void *unused, void *builder)
+{
+    unsigned int v = CGameEffect::DefineSaveStruct(builder);
+    ((Gff4::Template *)unused)->AddField(0x40ef, Gff4::FieldType(v | 0xc0000000));
+}
+
+// From src/Game/0x00A64D10_EffectsHolder_CollectMatchingEffects.cpp
+// FUNCTION: 0x00A64D10
+void EffectsHolder::CollectMatchingEffects(void *outEffects, int type, int creator, int field44, int effectId,
+                                           int durationType)
+{
+    EffectList *list = this->GetEffectList();
+    if (list != 0)
+    {
+        list->CollectMatchingEffects(outEffects, type, 0, creator, field44, effectId, durationType);
+        EffectIndices *v = static_cast<EffectIndices *>(outEffects);
+        unsigned int i = 0;
+        if (v->size() > 0)
+        {
+            do
+            {
+                (*v)[i];
+                ++i;
+            } while (i < v->size());
+        }
+    }
+}
+
+// From src/Game/0x00A64D80_EffectsHolder_CollectEffects.cpp
+// FUNCTION: 0x00A64D80
+void EffectsHolder::CollectEffects(void *pattern, EffectMatcherVector *matchers, bool includeAll)
+{
+    EffectList *list = GetEffectList();
+    if (list != 0)
+    {
+        if (!includeAll)
+        {
+            EffectMatcher r;
+            r.fn = (void *)&EffectMatcher::DurationTypeIs;
+            r.arg = 6;
+            r.flag = true;
+            matchers->push_back(r);
+            r.fn = (void *)&EffectMatcher::DurationTypeIs;
+            r.arg = 5;
+            r.flag = true;
+            matchers->push_back(r);
+            r.fn = (void *)&EffectMatcher::InvalidWordIs;
+            r.arg = 0;
+            r.flag = false;
+            matchers->push_back(r);
+        }
+        list->CollectEffectsMatchingPattern(pattern, matchers);
+    }
+}
+
 // FUNCTION: 0x00A64E20
 void EffectList::WriteToSave(void *saveStruct)
 {
@@ -265,4 +448,41 @@ void EffectList::WriteToSave(void *saveStruct)
 CGameEffect *EffectList::GetDword_0x0()
 {
     return topAnimationEffect;
+}
+
+// From src/Game/0x00A64FA0_EffectsHolder_GetAbilityEffects.cpp
+// FUNCTION: 0x00A64FA0
+void EffectsHolder::GetAbilityEffects(void *pattern)
+{
+    EffectMatcher r;
+    AbilityMatchers matchers(r);
+    r.fn = (void *)&EffectMatcher::DurationTypeIs;
+    r.arg = 1;
+    r.flag = true;
+    matchers.push_back(r);
+    r.fn = (void *)&EffectMatcher::TypeIs;
+    r.arg = 4;
+    r.flag = true;
+    matchers.push_back(r);
+    r.fn = (void *)&EffectMatcher::TypeIs;
+    r.arg = 6;
+    r.flag = true;
+    matchers.push_back(r);
+    r.fn = (void *)&EffectMatcher::TypeIs;
+    r.arg = 10;
+    r.flag = true;
+    matchers.push_back(r);
+    CollectEffects(pattern, &matchers, false);
+}
+
+// Slot 3 of the effects table: the shared "return 0" body (0x004137B0).
+unsigned int EffectsHolder::GetDefaultEffectFlags()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+EffectList *EffectsHolder::GetEffectList()
+{
+    return 0;
 }

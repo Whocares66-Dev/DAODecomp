@@ -1,7 +1,12 @@
+// The original translation unit of the object 0x0086FE10..0x0086FED0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "D3DDriver/D3DViewport.h"
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "General/Token.h"
+#include "SmartData/TokenManager.h"
 
 // From src/Rendering/0x0086FE10_D3DDriver_D3DViewport_Apply.cpp
 // FUNCTION: 0x0086FE10
@@ -70,3 +75,14 @@ float D3DDriver::D3DViewport::GetMax()
 {
     return maxDepth.f;
 }
+
+// From src/Core/0x0086FEA0_General_Token_Token.cpp
+// FUNCTION: 0x0086FEA0 General::Token::~Token
+
+// Force emission of the inline destructor for the per-file byte verifier.
+// Disabling inlining here also emits the scalar deleting destructor/vftable.
+#pragma inline_depth(0)
+
+void dao_emit_Token_destructor(General::Token *token);
+
+#pragma inline_depth()

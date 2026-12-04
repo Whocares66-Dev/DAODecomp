@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00881AA0..0x008823C0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // InputNames: the table of input word names (0x00881AA0, 0x00882010 -
 // 0x00882350).
 #include "InputNames.h"
@@ -16,6 +19,18 @@ void InputNames::Register(const unsigned int *word, const ECBase::ECString &name
     }
     byWord.Entries()[*word] = name;
     byName.map[name].value = *word;
+}
+
+// From src/Input/0x00882070_InputNames_NameOf.cpp
+// FUNCTION: 0x00882070
+ECBase::ECString InputNames::NameOf(const unsigned int *word)
+{
+    if (byWord.Entries().find(*word) == byWord.Entries().end())
+    {
+        return ECBase::ECString(L"---<ERROR - Unregistered value >---");
+    }
+    ECBase::ECString &name = byWord.Entries()[*word];
+    return name;
 }
 
 // FUNCTION: 0x008820F0
@@ -57,16 +72,4 @@ InputNames *InputNames::Get()
 {
     static InputNames s_instance;
     return &s_instance;
-}
-
-// From src/Input/0x00882070_InputNames_NameOf.cpp
-// FUNCTION: 0x00882070
-ECBase::ECString InputNames::NameOf(const unsigned int *word)
-{
-    if (byWord.Entries().find(*word) == byWord.Entries().end())
-    {
-        return ECBase::ECString(L"---<ERROR - Unregistered value >---");
-    }
-    ECBase::ECString &name = byWord.Entries()[*word];
-    return name;
 }

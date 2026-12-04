@@ -46,15 +46,3 @@ void Quaternion::Normalize()
     z = z * scale;
     w = scale * w;
 }
-
-// From src/Core/0x00A38B80_Quaternion_Negate.cpp
-// FUNCTION: 0x00A38B80
-Quaternion Quaternion::Negate()
-{
-    Quaternion q;
-    q.x = -x;
-    q.y = -y;
-    q.z = -z;
-    q.w = -w;
-    return q;
-}

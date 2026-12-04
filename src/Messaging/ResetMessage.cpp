@@ -50,13 +50,6 @@ void *ResetMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007FCA20_ResetMessage_Clone.cpp
-// FUNCTION: 0x007FCA20
-void *ResetMessage::Clone()
-{
-    return new ResetMessage(*this);
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ResetMessage::vf28(int)
 {

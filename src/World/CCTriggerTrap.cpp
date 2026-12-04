@@ -1,28 +1,63 @@
 // The original translation unit of the object 0x0079B840..0x0079BA40 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "CResGFF.h"
+#include "CCTriggerAreaTransition.h"
+#include "CCTriggerAudioMusicVolume.h"
+#include "CCTriggerAudioVolume.h"
 #include "CCTriggerTrap.h"
+#include "Math/Vector4f.h"
+#include "Math/Vector3f.h"
+#include "CCTrigger.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/BlockRef.h"
+#include <math.h>
+#include <xmmintrin.h>
 #include <string>
 #include <vector>
 #include "CCObject.h"
+#include "CCArea.h"
+#include "CCCreature.h"
 #include "CClientExoApp.h"
 #include "AIMaster.h"
+#include "CCModule.h"
+#include "CScriptEvent.h"
+#include "ObjectTimer.h"
+#include "Clock.h"
+#include "ResRef.h"
+#include "CResRef.h"
+#include "CResGFF.h"
+#include "CExoGFF.h"
 #include "Gff4/Template.h"
+
+__forceinline float Abs(float v)
+{
+    return (float)fabs(v);
+}
+
+namespace SaveSchema
+{
+void __cdecl AddObjectEventScriptField(void *builder, void *arg);
+
+void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
+
+} // namespace SaveSchema
+
+extern const unsigned char DAT_00B593FE;
+
+// The default arguments are distinct temporaries with their own lifetimes (Load
+// 0x0079A1D0).
+
+// By-value construction preserves the temporary and its cleanup at the
+// assignment.
+
 #include <windows.h>
-#include "Gff4/RootedFile.h"
 #include "SmartData/Attribute.h"
 #include "CGameObject.h"
-#include "Gff4/BlockRef.h"
 
 int CCTriggerTrap::s_saveTemplate;
 
-#include "CCTriggerAudioVolume.h"
 #include "CCSoundObject.h"
 #include "CCSoundObjectPannable.h"
-#include "Math/Vector4f.h"
-#include <xmmintrin.h>
-#include <math.h>
 #include <intrin.h>
 #pragma intrinsic(_WriteBarrier)
 
@@ -40,26 +75,43 @@ static __forceinline float LengthXYZ(__m128 v)
     return (float)sqrt(t.x * t.x + t.y * t.y + t.z * t.z);
 }
 
-#include "CCTriggerAudioMusicVolume.h"
 #include "CCTriggerAudioReverb.h"
 #include "ECBase/ECString.h"
+#include "SoundManager.h"
+#include "ECStack.h"
+#include <list>
 
-// From src/World/0x0079B230_CCTriggerTrap_CCTriggerTrap.cpp
-// FUNCTION: 0x0079B230
-CCTriggerTrap::CCTriggerTrap()
+// The executable calls these out of line.
+template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();
+
+template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value);
+
+static __forceinline void ReverbFromTrigger(CCTriggerAudioReverb *t)
 {
-    trapDetectable = 1;
-    trapDisarmable = 1;
-    trapDetection = 0;
-    trapDisarm = 0;
-    trapOwnerId = -1;
+    ECBase::ECString s;
+    s = t->reverbString;
+    SoundManager::Get()->SetReverbPreset(s, 0.0f, -1.0f);
 }
 
-// From src/World/0x0079B290_CCTriggerTrap_GetDataClass.cpp
-// FUNCTION: 0x0079B290
-int CCTriggerTrap::GetDataClass()
+#include "Gff4/TypeWord.h"
+#include "EffectMatcherVector.h"
+#include "EffectList.h"
+
+// FUNCTION: 0x0079B840
+void CCTrigger::DefineSaveStruct(void *templ, void *registry)
 {
-    return s_saveTemplate;
+    CCObject::SaveSchema_IdTagPosition(templ, (int)registry);
+    CCObject::SaveSchema_Orientation(templ, (int)registry);
+    CCObject::SaveSchema_TemplateResRef(templ, (int)registry);
+    CCObject::SaveSchema_Active(templ, (int)registry);
+    SaveSchema::AddObjectEventScriptField(templ, registry);
+    SaveSchema::AddCommandListAndActionQueueFields((Gff4::Template *)templ, registry);
+    CCObject::SaveSchema_ScriptVarTable(templ, (int)registry);
+    typedef void (Gff4::Template::*FieldMethod)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*SaveFieldMethod)(unsigned int, Gff4::FieldType);
+    SaveFieldMethod addField = reinterpret_cast<SaveFieldMethod>(static_cast<FieldMethod>(&Gff4::Template::AddField));
+    (((Gff4::Template *)templ)->*addField)(0x3ef0, Gff4::FieldType(5));
+    (((Gff4::Template *)templ)->*addField)(0x3ee5, Gff4::FieldType(0x8000000a));
 }
 
 // From src/World/0x0079B8B0_CCTriggerTrap_DefineSaveStruct.cpp
@@ -77,6 +129,14 @@ void CCTriggerTrap::DefineSaveStruct(void *templ, void *registry)
     (t->*addField)(0x3ee9, Gff4::FieldType(5));
     (t->*addField)(0x3eea, Gff4::FieldType(5));
     (t->*addField)(0x3eeb, Gff4::FieldType(5));
+}
+
+// From src/World/0x0079B930_CCTriggerAreaTransition_DefineSaveStruct.cpp
+// FUNCTION: 0x0079B930
+void __cdecl CCTriggerAreaTransition::DefineSaveStruct(void *templ, void *registry)
+{
+    CCTrigger::DefineSaveStruct(templ, registry);
+    static_cast<Gff4::Template *>(templ)->AddField(0x3eee, Gff4::FieldType(5));
 }
 
 // From src/Audio/0x0079B960_CCTriggerAudioReverb_DefineSaveStruct.cpp
@@ -103,21 +163,4 @@ void __cdecl CCTriggerAudioVolume::DefineSaveStruct(void *templ, void *registry)
 {
     CCTriggerAudioReverb::DefineSaveStruct(templ, registry);
     ((Gff4::Template *)templ)->AddField(0x3eef, Gff4::FieldType(CCSoundObject::SaveTemplate(registry) | 0xc0000000));
-}
-
-// From src/World/0x0079BAD0_CCTriggerTrap_RegisterSaveStruct.cpp
-// FUNCTION: 0x0079BAD0
-void CCTriggerTrap::RegisterSaveStruct(void *registry)
-{
-    Gff4::Template t(0x50545254);
-    DefineSaveStruct(&t, registry);
-    s_saveTemplate = ((Gff4::RootedFile *)registry)->AddTemplate(&t);
-}
-
-// FUNCTION: 0x0079BD10
-void __cdecl CCTriggerAudioVolume::RegisterSaveStruct(void *registry)
-{
-    Gff4::Template buf(0x56415254);
-    CCTriggerAudioVolume::DefineSaveStruct(&buf, registry);
-    CCTriggerAudioVolume::s_dataClass = ((Gff4::RootedFile *)registry)->AddTemplate(&buf);
 }

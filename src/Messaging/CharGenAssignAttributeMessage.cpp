@@ -51,13 +51,6 @@ void *CharGenAssignAttributeMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007FC920_CharGenAssignAttributeMessage_Clone.cpp
-// FUNCTION: 0x007FC920
-void *CharGenAssignAttributeMessage::Clone()
-{
-    return new CharGenAssignAttributeMessage(*this);
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CharGenAssignAttributeMessage::vf28(int)
 {

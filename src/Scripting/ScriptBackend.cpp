@@ -582,16 +582,6 @@ void CCCreatureStats::ForScript_CharGen_ClearAbilityList(unsigned int param)
     }
 }
 
-// FUNCTION: 0x007C3770
-void *CCCombatData::ForScript_GetAttackImpactDamageEffect(void *id)
-{
-    CGameEffect *effect = FindImpactEffect(reinterpret_cast<unsigned int>(id));
-    id = effect;
-    if (effect != 0)
-        impactEffects.RemoveValue(*reinterpret_cast<CGameEffect **>(&id));
-    return effect;
-}
-
 // From src/Scripting/0x006D9070_ClientScriptCommand_ADDABILITY.cpp
 
 // Out of line in the exe (the folded getter 0x0053CC40); its body is visible to

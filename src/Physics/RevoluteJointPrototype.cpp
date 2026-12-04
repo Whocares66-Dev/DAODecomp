@@ -11,12 +11,6 @@ NxJointLimitDesc ToNxJointLimitDesc(const float *value);
 NxMotorDesc ToNxMotorDesc(const float *value);
 int ToNxJointProjectionMode(int *mode);
 
-// FUNCTION: 0x00830D20
-unsigned int RevoluteJointPrototype::GetFlags()
-{
-    return options.flags & 7;
-}
-
 // FUNCTION: 0x00832370
 RevoluteJointPrototype::RevoluteJointPrototype() : spring(0.0f, 0.0f, 0.0f)
 {

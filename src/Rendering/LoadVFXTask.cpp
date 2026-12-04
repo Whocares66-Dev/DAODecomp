@@ -18,11 +18,3 @@ class __declspec(novtable) LoadVFXTask;
 LoadVFXTask::~LoadVFXTask()
 {
 }
-
-// FUNCTION: 0x0079ED10
-int LoadVFXTask::Execute(float unused)
-{
-    VfxManager::Get()->LoadAndPlace((void **)&data.handle, reinterpret_cast<VisualEffectParams *>(&data.a), 0, data.s);
-    delete this;
-    return 3;
-}

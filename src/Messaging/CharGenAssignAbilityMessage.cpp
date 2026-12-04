@@ -61,13 +61,6 @@ void *CharGenAssignAbilityMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007FC9A0_CharGenAssignAbilityMessage_Clone.cpp
-// FUNCTION: 0x007FC9A0
-void *CharGenAssignAbilityMessage::Clone()
-{
-    return new CharGenAssignAbilityMessage(*this);
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CharGenAssignAbilityMessage::vf28(int)
 {

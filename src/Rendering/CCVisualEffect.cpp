@@ -719,13 +719,3 @@ VisualEffectCache::VisualEffectEntry::VisualEffectEntry()
     cessationSoundVolume = 0.0f;
     cessationSoundPitch = 0.0f;
 }
-
-// FUNCTION: 0x007E9840
-void VisualEffectParams::ReleaseTint()
-{
-    if (tint)
-    {
-        operator delete(tint);
-        tint = 0;
-    }
-}

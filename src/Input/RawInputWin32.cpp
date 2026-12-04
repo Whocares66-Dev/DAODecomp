@@ -81,6 +81,10 @@ __forceinline Eclipse::IPlatform *GameWindow(const EclipseGame *game)
     return game->platform;
 }
 
+#include "ECInput/Event.h"
+#include "InputMapper.h"
+#include "Messages/Message.h"
+
 // FUNCTION: 0x0087DD90 ECInput::IRawInput::~IRawInput
 // FUNCTION: 0x00413840
 void ECInput::RawInputWin32::SetPendingEvent(Event event)
@@ -988,3 +992,39 @@ void ECInput::RawInputWin32::Poll(void *arg)
     ReadMouse((ECBase::ECDynArray<Event> *)arg);
     RefreshDeviceStates();
 }
+
+// FUNCTION: 0x00880520
+ECInput::Event::Event(unsigned int *word, unsigned int *state, unsigned int timestamp, unsigned int sequence)
+    : key(word, state)
+{
+    this->timestamp = timestamp;
+    this->sequence = sequence;
+}
+
+// FUNCTION: 0x00880550
+InputMapper::KeyWord ECInput::Event::GetKeyWord() const
+{
+    return key;
+}
+
+// Defined here (away from InputMapper.cpp's noinline std::vector<Messages::Message *>::_Tidy)
+// so it matches the folded ECBase::ECDynArray<PRCDownloadingContent*>::DeleteAll (0x004AC7F0) byte-for-byte.
+template <> inline __declspec(noinline) void ECBase::ECDynArray<Messages::Message *>::DeleteAll(bool freeStorage)
+{
+    unsigned int count = this->size();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        delete ElementAt(i);
+    }
+    if (freeStorage)
+    {
+        this->clear();
+        std::vector<Messages::Message *>().swap(*this);
+    }
+    else
+    {
+        this->resize(0, 0);
+    }
+}
+
+void EmitMessageArrayDeleteAll(ECBase::ECDynArray<Messages::Message *> *arr, bool freeStorage);

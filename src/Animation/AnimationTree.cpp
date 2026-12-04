@@ -1,30 +1,65 @@
-#include "Animation/AnimationTree.h"
-#include "Animation/AnimationManager.h"
+// The original translation unit of the object 0x00811BD0..0x00813710 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Animation/ModelAnimationTree.h"
+#include "Animation/ModelAnimation.h"
+#include "GraphicsStructures/Object.h"
+#include <math.h>
+
+using namespace Animation;
+
+#include "Animation/AnimationManager.h"
+#include "Animation/AnimationTree.h"
+#include "Animation/BlendNode.h"
+#include "Animation/ClipContribution.h"
+#include "Animation/WeightTween.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "Graphics/IBaseObject.h"
+#include "Graphics/IMemoryFootprint.h"
+#include "Math/Vector4f.h"
+#include "Multithreading/SynchSafePointer.h"
+#include "VC8VectorAccess.h"
+#include <new>
+#include <string.h>
+#include <vector>
 #include "dao_vc8_intrin.h"
+#pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)
+
+template __declspec(noinline) void std::vector<Animation::BlendTreeNode>::push_back(const Animation::BlendTreeNode &);
+
+static __forceinline ECBase::ECDynArray<ModelAnimationTree::Entry> &TreeEntries(ModelAnimationTree *t)
+{
+    return static_cast<ECBase::ECDynArray<ModelAnimationTree::Entry> &>(
+        static_cast<std::vector<ModelAnimationTree::Entry> &>(t->entries));
+}
+
+static __forceinline unsigned int DumpEntriesSize(ModelAnimationTree *t)
+{
+    int b = *(int volatile *)&TreeEntries(t).RawFirstRef();
+    if (!b)
+        return 0;
+    return (*(int volatile *)&TreeEntries(t).RawLastRef() - b) / 0x34;
+}
+
+static __forceinline ModelAnimation *AsModelAnimation(int *p)
+{
+    return reinterpret_cast<ModelAnimation *>(p);
+}
+
 #include "Gff4/TemplateView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
-#include "Animation/WeightTween.h"
-#include "ECBase/ECString.h"
-#include "Multithreading/SynchSafePointer.h"
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace Multithreading
-{
-}
-
-namespace Gff4
-{
-}
 
 namespace Gff4
 {
 void *ReadStringPtrAt(void *base, int offset);
+
 }
 
 __declspec(noinline) inline void *Gff4::StructReader::ReadStringPtr(void *field, void *defaultValue)
@@ -68,6 +103,123 @@ __declspec(noinline) inline void *Gff4::StructReader::ReadList(void *field, void
 namespace Animation
 {
 #pragma vtordisp(off)
+
+}
+
+// FUNCTION: 0x00811BD0
+unsigned short Animation::ModelAnimationTree::Entry::GetPlayhead()
+{
+    return playhead;
+}
+
+// FUNCTION: 0x00811BE0
+void ModelAnimationTree::Entry::Advance(double dt, unsigned int flags)
+{
+    if (rate != 0.0f)
+    {
+        int step = (int)((double)rate * dt);
+        int v = (int)(unsigned short)step + (int)playhead;
+        unsigned char nf = (unsigned char)~flags;
+        if (nf & 1)
+        {
+            v = (v + 0x10000) % 0x10000;
+        }
+        else
+        {
+            v &= (v <= 0) - 1;
+            if (v >= 0xffff)
+                v = 0xffff;
+        }
+        playhead = (unsigned short)v;
+    }
+}
+
+// FUNCTION: 0x00811C70
+void ModelAnimationTree::Entry::RetireIfFinished(void *model, unsigned int flags)
+{
+    if (alive)
+    {
+        float zero = 0.0f;
+        int keep = ((flags & 1) == 0) || playhead != 0xffff || tween.currentWeight > zero;
+        unsigned char keepByte = (unsigned char)keep;
+        alive = keepByte;
+        if (!keepByte)
+        {
+            tween.SetImmediate(0.0f);
+            notifyTime = -1.0f;
+            ((GraphicsStructures::Object *)model)->ReleaseTrackRow(clipId);
+            clipId = 0xffff;
+        }
+    }
+}
+
+// FUNCTION: 0x00811CE0
+float ModelAnimationTree::Entry::GetClipLength()
+{
+    float result = -1.0f;
+    if (target != 0)
+    {
+        ModelAnimation *animation = AsModelAnimation(Get());
+        animation->Load();
+        result = animation->clipLength;
+    }
+    return result;
+}
+
+// FUNCTION: 0x00811D10
+void Animation::ModelAnimationTree::Entry::FireEvents(void *sink, void *nodeName, unsigned int flags, double dt)
+{
+    if (!IsValid())
+        return;
+
+    int position = playhead;
+    const unsigned int cycles = static_cast<unsigned int>(floor(dt / GetClipLength()));
+    const int cycleTicks = cycles * 65535;
+    if (rate >= 0.0f)
+    {
+        if (playhead < static_cast<unsigned short>(previousTime))
+            position += 65535;
+        position += cycleTicks;
+    }
+    else
+    {
+        if (playhead > static_cast<unsigned short>(previousTime))
+            position -= 65535;
+        position -= cycleTicks;
+    }
+
+    eventIndex = reinterpret_cast<ModelAnimation *>(Get())->SweepEvents(
+        reinterpret_cast<unsigned int>(sink), static_cast<const wchar_t *>(nodeName), dt,
+        (GetClipLength() / 65535.0f) * position, (GetClipLength() / 65535.0f) * previousTime, notifyTime, eventIndex,
+        (flags & 1) == 0, tween.currentWeight > 0.0f);
+}
+
+// From src/Animation/0x00811E30_Animation_ModelAnimationTree_Entry_Entry.cpp
+// FUNCTION: 0x00811E30
+ModelAnimationTree::Entry::~Entry()
+{
+}
+
+// FUNCTION: 0x00811E90
+ModelAnimationTree::Entry &ModelAnimationTree::Entry::operator=(const Entry &other)
+{
+    Multithreading::SynchSafePointer<int>::operator=(other);
+    memcpy(&tween, &other.tween, sizeof(tween));
+    rate = other.rate;
+    notifyTime = other.notifyTime;
+    eventIndex = other.eventIndex;
+    clipId = other.clipId;
+    playhead = other.playhead;
+    previousTime = other.previousTime;
+    alive = other.alive;
+    return *this;
+}
+
+// From src/Animation/0x00811F00_Animation_ModelAnimationTree_Entry_Entry.cpp
+// FUNCTION: 0x00811F00
+ModelAnimationTree::Entry::Entry(const Entry &other) : Multithreading::SynchSafePointer<int>(0)
+{
+    *this = other;
 }
 
 // From src/Animation/0x00811F70_Animation_AnimationTree_GetNodeName.cpp
@@ -273,6 +425,12 @@ Animation::AnimationTree::AnimationTree(void *gff, void *buffer)
     Load(gff);
 }
 
+// FUNCTION: 0x008134B0
+void ModelAnimationTree::ResizeEntries(unsigned int count)
+{
+    reinterpret_cast<std::vector<Entry> *>(this)->resize(count, Entry(false, 1.0f));
+}
+
 // From src/Animation/0x00813510_Animation_AnimationTree_CreateInstance.cpp
 // FUNCTION: 0x00813510
 void *Animation::AnimationTree::CreateInstance()
@@ -308,4 +466,33 @@ Animation::AnimationTree::NodeIndex::Cursor Animation::AnimationTree::NodeIndex:
         result.first = entry;
     }
     return result;
+}
+
+// FUNCTION: 0x00813630
+float ModelAnimationTree::GetWeightByName(const void *name)
+{
+    int index = FindNode(name);
+    return GetWeight(index);
+}
+
+// FUNCTION: 0x00813650
+bool ModelAnimationTree::HasNode(const void *nameKey)
+{
+    return FindNode(nameKey) != -1;
+}
+
+// FUNCTION: 0x00813670
+void ModelAnimationTree::Entry::SetTime(float *seconds)
+{
+    double t = (double)*seconds * 65535.0;
+    double r = t / (double)GetClipLength();
+    playhead = (unsigned short)(int)r;
+}
+
+// FUNCTION: 0x008136C0
+void ModelAnimationTree::Entry::SetPreviousTime(float *seconds)
+{
+    double t = (double)*seconds * 65535.0;
+    double r = t / (double)GetClipLength();
+    previousTime = (unsigned short)(int)r;
 }

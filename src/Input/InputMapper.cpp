@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0087B970..0x0087D9E0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "InputMapper.h"
 #include "InputWord.h"
 #include "InputCode.h"
@@ -13,42 +16,59 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECList.h"
 #include "InputModes.h"
-
 #include "dao_vc8_intrin.h"
-
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern CRules *g_rules;
+
 Map<int, LocString> g_keyboardKeyTexts((LocString()));
+
 Map<int, LocString> g_mouseKeyTexts((LocString()));
+
 Map<int, LocString> g_axisTexts((LocString()));
+
 Map<int, LocString> g_triggerTexts((LocString()));
+
 LocString g_shiftPrefixText;
+
 LocString g_ctrlPrefixText;
+
 LocString g_altPrefixText;
+
 LocString g_unknownKeyText;
+
 WStringMap<unsigned int> InputMapper::s_keyCodesByName(0);
 
 InputMapper *g_inputMapper;
 
 // Out-of-line instances used by the executable.
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
+
 template __declspec(noinline) void std::vector<InputMapper::Entry>::push_back(const InputMapper::Entry &);
+
 template <> ECBase::ECDynArray<InputMapper::Entry>::ECDynArray(unsigned int);
+
 template __declspec(noinline) Map<InputMapper::KeyWord, InputMapper::MappingList>::Map(InputMapper::MappingList);
+
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
+
 template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetFirst(Cursor *cursor);
+
 template <> __declspec(noalias) unsigned int *ECBase::ECList<unsigned int>::GetNext_0xC(Cursor *cursor);
 
 namespace Messages
 {
 Message *__cdecl FromBindingText(const ECBase::ECString &text);
+
 }
 
 static __forceinline const unsigned int *KeyWordPtr(const InputMapper::KeyWord &kw)
 {
     return &kw.word;
 }
+
+#include "ECInput/Event.h"
+#include "Messages/Message.h"
 
 // FUNCTION: 0x0087B970
 int InputMapper::IsKeyValidForEntry(unsigned index, unsigned *key)
@@ -63,6 +83,39 @@ int InputMapper::IsKeyValidForEntry(unsigned index, unsigned *key)
     }
     return 1;
 }
+
+// Defined here, away from its callers in InputMapper.cpp, which only declare it.
+// NONMATCHING: 5 bytes differ; the unwind-state store of the filler element is scheduled before the word store, the exe stores it after
+// FUNCTION: 0x0087C840
+template <> ECBase::ECDynArray<InputMapper::Entry>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count);
+    }
+}
+
+// Defined here (away from InputMapper.cpp's noinline std::vector<Messages::Message *>::_Tidy)
+// so it matches the folded ECBase::ECDynArray<PRCDownloadingContent*>::DeleteAll (0x004AC7F0) byte-for-byte.
+template <> inline __declspec(noinline) void ECBase::ECDynArray<Messages::Message *>::DeleteAll(bool freeStorage)
+{
+    unsigned int count = this->size();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        delete ElementAt(i);
+    }
+    if (freeStorage)
+    {
+        this->clear();
+        std::vector<Messages::Message *>().swap(*this);
+    }
+    else
+    {
+        this->resize(0, 0);
+    }
+}
+
+void EmitMessageArrayDeleteAll(ECBase::ECDynArray<Messages::Message *> *arr, bool freeStorage);
 
 static __forceinline unsigned int &CurrentIndex(ECBase::ECList<unsigned int> *list,
                                                 const ECBase::ECList<unsigned int>::Cursor *__restrict cursor)
@@ -224,21 +277,25 @@ unsigned int *InputWord::MakeKeyboard(const unsigned int &code, const unsigned i
     word = code | mods | 0x10000000;
     return &word;
 }
+
 unsigned int *InputWord::MakeMouse(const unsigned int &code, const unsigned int &mods)
 {
     word = code | mods | 0x20000000;
     return &word;
 }
+
 unsigned int *InputWord::MakeAxis(const unsigned int &code)
 {
     word = code | 0x30000000;
     return &word;
 }
+
 unsigned int *InputWord::MakeGamepad(const unsigned int &code)
 {
     word = code | 0x40000000;
     return &word;
 }
+
 // FUNCTION: 0x00881C70
 template <> bool Map<int, LocString>::Insert(const int &key, const LocString &value)
 {
@@ -251,28 +308,24 @@ template <> bool Map<int, LocString>::Insert(const int &key, const LocString &va
     g_keyboardKeyTexts.Insert(code, text);                                                                             \
     s_keyCodesByName.Insert(name, code);                                                                               \
     InputNames::Get()->Register(InputWord().MakeKeyboard((unsigned int)(code), 0u), name)
-
 #define ADD_KEY_MOUSE(row, code, name)                                                                                 \
     bOk = table->GetIntByRowId(row, col, &strref) && bOk;                                                              \
     text.SetStringId(strref);                                                                                          \
     g_mouseKeyTexts.Insert(code, text);                                                                                \
     s_keyCodesByName.Insert(name, code);                                                                               \
     InputNames::Get()->Register(InputWord().MakeMouse((unsigned int)(code), 0u), name)
-
 #define ADD_KEY_AXIS(row, code, name)                                                                                  \
     bOk = table->GetIntByRowId(row, col, &strref) && bOk;                                                              \
     text.SetStringId(strref);                                                                                          \
     g_axisTexts.Insert(code, text);                                                                                    \
     s_keyCodesByName.Insert(name, code);                                                                               \
     InputNames::Get()->Register(InputWord().MakeAxis((unsigned int)(code)), name)
-
 #define ADD_KEY_GAMEPAD(row, code, name)                                                                               \
     bOk = table->GetIntByRowId(row, col, &strref) && bOk;                                                              \
     text.SetStringId(strref);                                                                                          \
     g_triggerTexts.Insert(code, text);                                                                                 \
     s_keyCodesByName.Insert(name, code);                                                                               \
     InputNames::Get()->Register(InputWord().MakeGamepad((unsigned int)(code)), name)
-
 #define ADD_KEY_GAMEPAD_NOOK(row, code, name)                                                                          \
     table->GetIntByRowId(row, col, &strref);                                                                           \
     text.SetStringId(strref);                                                                                          \
