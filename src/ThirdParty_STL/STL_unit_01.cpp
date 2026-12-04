@@ -2,14 +2,13 @@
 #include <string>
 #include <hash_map>
 #include <utility>
+#include "ECBase/ECListDirectoryEntry.h"
 // Moves a valid cursor backward, invalidating it at the first element.
 // ECHashMap and cursor layout are established by the adjacent 0x004D0B30.
 // From src/ThirdParty_STL/0x004D0AD0_stdext_hash_map_iterator_operator.cpp
 // FUNCTION: 0x004D0AD0 ECBase::ECHashMap::Previous
 template void ECBase::ECHashMap<std::wstring *, int, ECBase::ECHashParams<std::wstring *> >::Previous(
     ECBase::ECHashMap<std::wstring *, int, ECBase::ECHashParams<std::wstring *> >::Cursor *);
-
-#include "ECBase/ECListDirectoryEntry.h"
 
 typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
 

@@ -1066,6 +1066,13 @@ static __forceinline void Place(EC::Cutscene::Actor *a, const Math::Vector4f &v,
 
 #include "EC/Cutscene/ActorMember168Core.h"
 #include "EC/Cutscene/ActorMember168.h"
+#include "ClampedUnitFloat.h"
+#include "Rect.h"
+#include "ECBase/ECDynArrayOps.h"
+#include "MessageRegistry.h"
+#include "ConversationData.h"
+#include "CAmbientDialogManager.h"
+#include "ResourceHandle.h"
 
 // From src/Conversation/0x007CCD70_EC_Cutscene_Actor_ClipRecord_ClipRecord.cpp
 // FUNCTION: 0x007CCD70
@@ -1413,9 +1420,7 @@ double __cdecl GetDoubleAtOffset(char *base, int offset)
     return *(double *)(base + offset);
 }
 
-#include "ClampedUnitFloat.h"
 // From src/Core/0x0070A9B0_Rect_ContainsPointWithMargin.cpp
-#include "Rect.h"
 
 // FUNCTION: 0x007CDC40
 void CutscenePlayer::SetStage(void *position, void *orientation)
@@ -2187,7 +2192,6 @@ template <> void FixedArray<double>::Resize(unsigned int n)
 // FUNCTION: 0x007CEFB0 WStringArray::~WStringArray
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"
 
 // From src/Conversation/0x007CF2D0_EC_Cutscene_Curve_GetVertexCount.cpp
 // FUNCTION: 0x007CF2D0
@@ -3440,13 +3444,10 @@ void CutsceneShake_GaussianSmooth(int, int, float *, float *);
 void CutsceneShake_MakeOctaveNoise(unsigned int, float, bool, float, int, float, float *, int);
 
 // From src/Conversation/0x006903A0_ConversationData_RegisterClass.cpp
-#include "MessageRegistry.h" // verified class header (tools/adopt.py)
-#include "ConversationData.h"
 #pragma warning(push)
 #pragma warning(disable : 4716)
 #pragma warning(pop)
 #include "AmbientDialogEntry.h" // verified class header (tools/adopt.py)
-#include "CAmbientDialogManager.h"
 
 __declspec(align(16)) struct BoundsVec4
 {
@@ -3527,8 +3528,6 @@ char Stage::GetBounds(float *stagePosition, const Quaternion *stageOrientation, 
     outMax[2] = outMax[2] + 1.0f;
     return 1;
 }
-
-#include "ResourceHandle.h"
 
 extern float g_shadowRangeOverrideSq;
 
@@ -5916,7 +5915,6 @@ EC::Cutscene::Actor::ActionLinkToActor::ActionLinkToActor(Gff4::StructReader *gf
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"
 
 // From
 // src/Conversation/0x007DBA50_EC_Cutscene_Actor_ActionChangeVisibility_ActionChangeVisibility.cpp

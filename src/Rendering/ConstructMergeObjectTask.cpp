@@ -140,6 +140,7 @@ void DestroyXMLParser(IXMLParser *parser);
 } // namespace XMLParser2
 
 #include "GraphicsStructures/LoadMorph.h"
+#include "Geometry.h"
 
 // From
 // src/Rendering/0x00576FA0_GraphicsStructures_ConstructMergeObjectTask_ConstructMergeObjectTask.cpp
@@ -180,8 +181,6 @@ void GraphicsStructures::ConstructMergeObjectTask::Reset(void *event,
     unk44 = w1;
     groupsMask = w2;
 }
-
-#include "Geometry.h"
 
 extern float g_triangulateInfinity;
 

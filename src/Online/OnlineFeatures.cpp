@@ -93,6 +93,21 @@ ServiceHubImpl *FUN_0041E250();
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/NameRequest.h"
 #include "Fesl/TextList.h"
+#include "Fesl/FeslStatService.h"
+#include "ATL/CW2AEX.h"
+#include "Fesl/ServiceRegistrar.h"
+#include "Fesl/SessionSettings.h"
+#include "Fesl/FrameworkParametersImpl.h"
+#include "Fesl/AchievementManager.h"
+#include "Fesl/TxnService.h"
+#include "Fesl/LegacyCommand.h"
+#include "PRCGUIShared.h"
+#include "SmartData/TokenManager.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "IniFile.h"
+#include "Fesl/DebugImpl.h"
+#include "Fesl/TitleParametersImpl.h"
+#include "ECBase/ECDynArrayOps.h"
 void FUN_00427E20();
 void FUN_0042EBD0();
 
@@ -4613,10 +4628,6 @@ ECBase::ECString OnlineFeatures::GetSku()
 }
 
 // From src/Online/0x0047F5F0_OnlineFeatures_ForScript_UpdateOnlineStatistic.cpp
-#include "OnlineFeatures.h"
-#include "ServiceHubImpl.h"
-#include "Fesl/FeslStatService.h"
-#include "ATL/CW2AEX.h"
 
 ServiceHubImpl *FUN_0041E250();
 
@@ -4905,34 +4916,6 @@ void OnlineFeatures::OnLoginSuccess(void *name)
         }
     }
 }
-
-#include "Fesl/ServiceRegistrar.h"
-#include "Fesl/TxnPacket.h"
-#include "Fesl/SessionSettings.h"
-#include "ServiceHubImpl.h"
-#include "Fesl/TelemetryManagerImpl.h"
-#include "Fesl/FrameworkParametersImpl.h"
-#include "Fesl/AchievementManager.h"
-#include "Fesl/ConnectionManagerImpl.h"
-#include "Fesl/TxnService.h"
-#include "Fesl/LegacyCommand.h"
-#include "TransactorImpl.h"
-#include "OnlineFeatures.h"
-#include "CClientOptions.h"
-#include "ContentManager.h"
-#include "OfferManager.h"
-#include "PRCGUIShared.h"
-#include "HttpManager.h"
-#include "Online/HttpRequest.h"
-#include "SmartData/TokenManager.h"
-#include "Messages/MessageFactoryRegistry.h"
-#include "ReConnectMessage.h"
-#include "EngineServices.h"
-#include "ECLog.h"
-#include "IniFile.h"
-#include "Fesl/DebugImpl.h"
-#include "Fesl/AllocatorImpl.h"
-#include "Fesl/TitleParametersImpl.h"
 
 Messages::ClassInfo OnlineFeatures::s_classInfo = {-1, 0};
 
@@ -5265,7 +5248,6 @@ template void std::vector<OnlineRec84>::clear();
 template void std::vector<Online::DatedRecord>::clear();
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"
 
 // the exe folds these trivial Fesl listener callbacks with Stub::NoOp / NoOp_4 / NoOp_8 / NoOp_12 / 0x0041D430
 void OnlineFeatures::vf00(int, int)

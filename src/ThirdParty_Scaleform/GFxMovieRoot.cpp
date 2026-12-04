@@ -19,6 +19,15 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 #include "gfx/GFile.h"
 #include <math.h>
 #include <stdlib.h>
+#include <float.h>
+#include <limits.h>
+#include "gfx/GTLTypes.h"
+#include "gfx/GFxASString.h"
+#include "gfx/GRefCount.h"
+#include "gfx/GFxAction.h"
+#include "GFxFontManagerStates.h"
+#include "gfx/GFxFunction.h"
+#include "gfx/GFxObjectProto.h"
 
 #pragma inline_depth(0)
 void SetMouseCursorCount(GFxMovieRoot &root, UInt count)
@@ -737,17 +746,6 @@ template void GTL::ghashset_entry<
 template ptrdiff_t GASStringHash<GFxMovieRoot::StickyVarNode *>::container::find_index_core<
     GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref>(
     const GTL::ghash_node<GASString, GFxMovieRoot::StickyVarNode *, GASStringHashFunctor>::node_ref &, size_t) const;
-
-#include "gfx/GFxPlayerImpl.h"
-#include <float.h>
-#include <limits.h>
-#include "gfx/GTLTypes.h"
-#include "gfx/GFxASString.h"
-#include "gfx/GRefCount.h"
-#include "gfx/GFxAction.h"
-#include "GFxFontManagerStates.h"
-#include "gfx/GFxFunction.h"
-#include "gfx/GFxObjectProto.h"
 
 // Selects a tab stop or the nearest focus rectangle in the requested direction.
 // FUNCTION: 0x00952940

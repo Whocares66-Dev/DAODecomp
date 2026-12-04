@@ -570,6 +570,9 @@ class PoolScope
 #include "GraphicsStructures/VertexElement.h"
 #include <stdlib.h>
 #include "Gff4/FlatFile.h"
+#include "GraphicsStructures/LightmapRecord.h"
+#include "GraphicsStructures/MorphBuilderXML.h"
+#include "ECResMan.h"
 
 extern ECBase::ECString g_emptyString;
 
@@ -1204,12 +1207,7 @@ void Emit_FindIndexRange16(const unsigned short *indices, unsigned int count, un
 
 } // namespace GraphicsStructures
 
-#include "GraphicsStructures/LightmapRecord.h"
-
 template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty() const;
-
-#include "GraphicsStructures/MorphBuilderXML.h"
-#include "ECResMan.h"
 
 extern ECBase::ECString DAT_00C31D8C;
 

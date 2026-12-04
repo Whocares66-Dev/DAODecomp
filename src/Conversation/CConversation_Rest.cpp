@@ -58,6 +58,10 @@ template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
+#include "ResourceHandle.h"
+#include "EclipseGame.h"
+#include "Quaternion.h"
+#include "CutscenePlayer.h"
 
 extern const unsigned int DAT_00AF046C;
 
@@ -172,11 +176,6 @@ bool Conversation::IsLineNoVOIngame(unsigned int lineIndex)
 }
 
 // From src/Conversation/0x007E2A70_CutscenePlayer_CutscenePlayer.cpp
-#include "ResourceHandle.h" // verified class header (tools/adopt.py)
-#include "Resources.h"      // verified class header (tools/adopt.py)
-#include "EclipseGame.h"
-#include "Quaternion.h"     // verified class header (tools/adopt.py)
-#include "Gff4/ImageView.h" // verified class header (tools/adopt.py)
 class CCArea;
 class Conversation;
 class Resource;
@@ -197,8 +196,6 @@ class Curve;
 } // namespace Cutscene
 } // namespace EC
 
-#include "ECBase/ECDynArray.h"
-#include "CutscenePlayer.h"
 extern float g_shadowRangeOverrideSq;
 
 __forceinline void InitializePosition(Math::Vector4f &v)

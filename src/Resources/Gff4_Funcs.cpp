@@ -11,9 +11,8 @@
 #include "Endian.h"
 #include "ECBase/ECDynArray.h"
 #include "Gff4/Field.h"
-// FUNCTION: 0x004860C0 Gff4::Template::Template
-#include "Gff4/Template.h" // verified class header (tools/adopt.py)
-#include "Gff4/TypeWord.h" // verified class header (tools/adopt.py)
+#include "Gff4/Template.h"
+#include "Gff4/TypeWord.h"
 #include "Gff4/Block.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/File.h"
@@ -21,6 +20,7 @@
 #include "StringTable.h"
 #include "ECBase/ECString.h"
 #include "Gff4/FieldIds.h"
+// FUNCTION: 0x004860C0 Gff4::Template::Template
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 namespace

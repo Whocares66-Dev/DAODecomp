@@ -143,6 +143,22 @@ extern const int DAT_00AF0454;
 ServiceHubImpl *FUN_0041E250();
 
 #include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/FeslStatService.h"
+#include "ATL/CW2AEX.h"
+#include "Fesl/ServiceRegistrar.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/SessionSettings.h"
+#include "Fesl/FrameworkParametersImpl.h"
+#include "Fesl/AchievementManager.h"
+#include "Fesl/TxnService.h"
+#include "Fesl/LegacyCommand.h"
+#include "TransactorImpl.h"
+#include "PRCGUIShared.h"
+#include "SmartData/TokenManager.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "IniFile.h"
+#include "Fesl/DebugImpl.h"
+#include "Fesl/TitleParametersImpl.h"
 
 void FUN_00427E20();
 
@@ -1067,9 +1083,6 @@ int OnlineFeatures::QueueLockerUpload(LockerUploadRequest req)
     return -1;
 }
 
-#include "Fesl/FeslStatService.h"
-#include "ATL/CW2AEX.h"
-
 // From src/Online/0x0047FA60_OnlineFeatures_OnStatisticReceived.cpp
 struct FeslStatData
 {
@@ -1088,21 +1101,6 @@ class FeslStatIter
     int value;
     int unk8;
 };
-
-#include "Fesl/ServiceRegistrar.h"
-#include "Fesl/TxnPacket.h"
-#include "Fesl/SessionSettings.h"
-#include "Fesl/FrameworkParametersImpl.h"
-#include "Fesl/AchievementManager.h"
-#include "Fesl/TxnService.h"
-#include "Fesl/LegacyCommand.h"
-#include "TransactorImpl.h"
-#include "PRCGUIShared.h"
-#include "SmartData/TokenManager.h"
-#include "Messages/MessageFactoryRegistry.h"
-#include "IniFile.h"
-#include "Fesl/DebugImpl.h"
-#include "Fesl/TitleParametersImpl.h"
 
 using ECBase::ECString;
 

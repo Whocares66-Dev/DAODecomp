@@ -384,6 +384,23 @@ unsigned int GetCurrentPoolId();
 }
 
 #include <stddef.h>
+#include "GraphicsStructures/LightmapRecord.h"
+#include "GraphicsStructures/MorphBuilderXML.h"
+#include "XMLParser3000/ExpatParser.h"
+#include "ECResMan.h"
+#include "Gff4/StructReader.h"
+#include "Math/Float4.h"
+#include "Renderer/FrameBufferInstruction.h"
+#include "Renderer/FBIBindTarget.h"
+#include "Renderer/FBIRunSemantic.h"
+#include "Renderer/FBRenderTargetResource.h"
+#include "Renderer/FBIAssignFloat32.h"
+#include "Renderer/FrameBufferEffect.h"
+#include "Renderer/FrameBufferFilter.h"
+#include "Renderer/FrameBufferStage.h"
+#include "Renderer/ShadowMaps.h"
+#include "Renderer/ShadowMaps/Partition.h"
+#include "Geometry.h"
 
 template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::LightState *>::_Tidy();
 
@@ -591,8 +608,6 @@ void Emit_FindIndexRange16(const unsigned short *indices, unsigned int count, un
 
 } // namespace GraphicsStructures
 
-#include "GraphicsStructures/LightmapRecord.h"
-
 template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty() const;
 
 namespace GraphicsStructures
@@ -613,10 +628,6 @@ void ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant
 }
 
 } // namespace GraphicsStructures
-
-#include "GraphicsStructures/MorphBuilderXML.h"
-#include "XMLParser3000/ExpatParser.h"
-#include "ECResMan.h"
 
 extern ECBase::ECString DAT_00C31D8C;
 
@@ -648,9 +659,6 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(void *nam
     return CreateCrustObjectDirect(name, name2, target, GetMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
 }
 
-#include "Gff4/StructReader.h"
-#include "Math/Float4.h"
-
 // The legacy signature uses an opaque global type. The implementation uses the engine class.
 class ObjectNode;
 
@@ -660,17 +668,7 @@ bool __stdcall ReadNodeBoundingBox(Gff4::StructReader *reader, Multithreading::S
 
 }
 
-#include "Renderer/FrameBufferInstruction.h"
-#include "Renderer/FBIBindTarget.h"
-#include "Renderer/FBIRunSemantic.h"
-#include "Renderer/FBRenderTargetResource.h"
 #pragma auto_inline(on)
-#include "Renderer/FBIAssignFloat32.h"
-#include "Renderer/FrameBufferEffect.h"
-#include "Renderer/FrameBufferFilter.h"
-#include "Renderer/FrameBufferStage.h"
-#include "Renderer/ShadowMaps.h"
-#include "Renderer/ShadowMaps/Partition.h"
 
 namespace Renderer
 {
@@ -886,8 +884,6 @@ void GraphicsStructures::GraphicsStructuresManager::ReleaseLightState(void *ligh
 {
     lightStatePool.Release(reinterpret_cast<Renderer::LightState **>(&lightState));
 }
-
-#include "Geometry.h"
 
 extern float g_triangulateInfinity;
 

@@ -145,6 +145,7 @@ extern ECBase::ECString g_xmlExtension;
 #include "Renderer/FBRenderTargetResource.h"
 #include "Renderer/ShadowMaps/Partition.h"
 #include "Renderer/FrameBufferEffects.h"
+#include "Geometry.h"
 #undef Core
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
@@ -330,8 +331,6 @@ void *GraphicsStructures::GraphicsStructuresManager::GetRenderable(int handle)
     }
     return 0;
 }
-
-#include "Geometry.h"
 
 extern float g_triangulateInfinity;
 

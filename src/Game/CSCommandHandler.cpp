@@ -40,6 +40,23 @@ template <> inline ECBase::ECDynArray<int>::~ECDynArray()
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
 #include "Game/ScriptConstants.h"
+#include <CSCommandHandler.h>
+#include <Command.h>
+#include <CCCreature.h>
+#include <CCCreatureStats.h>
+#include <CCItem.h>
+#include <CCCombatData.h>
+#include <CClientExoApp.h>
+#include <CGameEffect.h>
+#include <GdaTables.h>
+#include <Math/Vector4f.h>
+#include "CAppearance.h"
+#include <CClientOptions.h>
+#include <DeathblowParams.h>
+#include <Equipment.h>
+#include <CAppearance.h>
+#include <GameModeController.h>
+#include <CameraControllerExplore.h>
 
 extern CRules *g_rules;
 
@@ -674,17 +691,6 @@ void CSCommandHandler::SendCommandComplete(Command *command, CCObject *object)
         }
     }
 }
-
-#include <CSCommandHandler.h>
-#include <Command.h>
-#include <CCCreature.h>
-#include <CCCreatureStats.h>
-#include <CCItem.h>
-#include <CCCombatData.h>
-#include <CClientExoApp.h>
-#include <CGameEffect.h>
-#include <GdaTables.h>
-#include <Math/Vector4f.h>
 
 extern CRules *g_rules;
 
@@ -1595,8 +1601,6 @@ void CSCommandHandler::Initialize()
     combatAnimTable.Load(0x66, &first, &second, &third);
 }
 
-#include "CAppearance.h"
-
 extern const float DAT_00B0F268;
 
 static __forceinline float AppearanceRadius(const CCCreature *creature)
@@ -1690,21 +1694,6 @@ int CSCommandHandler::StartConversationStart(Command *command, CCObject *object)
     creature->AddSubAction(0xc, reinterpret_cast<int>(conversation), 0, 0, 0);
     return 1;
 }
-
-#include <CSCommandHandler.h>
-#include <Command.h>
-#include <CCCreature.h>
-#include <CClientExoApp.h>
-#include <CClientOptions.h>
-#include <CGameEffect.h>
-#include <DeathblowParams.h>
-#include <Equipment.h>
-#include <CCItem.h>
-#include <CCCombatData.h>
-#include <CAppearance.h>
-#include <GdaTables.h>
-#include <GameModeController.h>
-#include <CameraControllerExplore.h>
 
 extern CRules *g_rules;
 extern CClientOptions *g_ClientOptions;

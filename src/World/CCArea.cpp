@@ -208,6 +208,8 @@ void ProfileLoadTag(int);
 #include "IAreaLayout.h"
 #include "ECResMan/ResMan.h"
 #include <utility>
+#include "Core/Vector.h"
+#include "ECBase/ECDynArrayOps.h"
 
 typedef Math::CollisionOutputParameter GroundHit;
 
@@ -475,8 +477,6 @@ static __forceinline CCAreaOfEffectObject *NewAreaEffect(unsigned int id)
 {
     return new CCAreaOfEffectObject(id);
 }
-
-#include "Core/Vector.h"
 
 static __forceinline void CopyIterator(CCArea::DoorMap::Iterator &to, const CCArea::DoorMap::Iterator &from)
 {
@@ -2222,8 +2222,6 @@ void CCArea::DestroyOwnedObjects()
         delete obj;
     }
 }
-
-#include "ECBase/ECDynArrayOps.h"
 
 // FUNCTION: 0x0067F660
 int CCArea::ResortObjectByX(CGameObject *object)

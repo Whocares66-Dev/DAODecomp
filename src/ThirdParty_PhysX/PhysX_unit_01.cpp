@@ -2,6 +2,7 @@
 #define WIN32
 #endif
 #include <NxPhysics.h>
+#include <../../../Tools/NxuStream2/NXU_schema.h>
 // From src/ThirdParty_PhysX/0x00597CF0_FUN_00597CF0.cpp
 // FUNCTION: 0x00597CF0 NxTriangleMeshShapeDesc::isValid
 NxTriangleMeshShapeDesc instance;
@@ -10,8 +11,6 @@ NxTriangleMeshShapeDesc instance;
 // From src/ThirdParty_PhysX/0x00830ED0_FUN_00830ED0.cpp
 // FUNCTION: 0x00830ED0 NxPointInPlaneJointDesc::isValid
 NxPointInPlaneJointDesc jointDescriptor;
-
-#include <../../../Tools/NxuStream2/NXU_schema.h>
 
 namespace ECMemory
 {

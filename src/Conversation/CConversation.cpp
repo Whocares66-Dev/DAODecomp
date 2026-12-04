@@ -154,6 +154,9 @@ static __forceinline Gff4::StructReader *ReadConversationLine(ConversationFile *
 #include "Messages/MessageReceiver.h" // verified class header (tools/adopt.py)
 #include "Messages/MessageObserver.h" // verified class header (tools/adopt.py)
 #include "CutscenePlayer.h"
+#include "ResourceHandle.h"
+#include "EclipseGame.h"
+#include "Quaternion.h"
 
 static __forceinline void FormatLineId(unsigned int id, ECBase::ECString &name)
 {
@@ -1603,9 +1606,6 @@ void Conversation::AddParticipant(unsigned int objectId)
 }
 
 // From src/Conversation/0x007E2A70_CutscenePlayer_CutscenePlayer.cpp
-#include "ResourceHandle.h" // verified class header (tools/adopt.py)
-#include "EclipseGame.h"
-#include "Quaternion.h" // verified class header (tools/adopt.py)
 
 class CCArea;
 

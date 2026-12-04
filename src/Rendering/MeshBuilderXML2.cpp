@@ -15,6 +15,7 @@ template <> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray()
 #include "Gff4/Template.h"
 #include <string.h>
 #include <wchar.h>
+#include "ECBase/ECDynArrayOps.h"
 
 int g_meshChunkTemplate;
 
@@ -293,4 +294,3 @@ static ECBase::ECString s_vertexDeclsTag(L"VertexDecls");
 #pragma bss_seg(pop)
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

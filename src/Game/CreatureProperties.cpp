@@ -23,6 +23,7 @@ template <> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray()
 #include "CreaturePropertyDepletable.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/FieldIds.h"
+#include "ECBase/ECDynArrayOps.h"
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -697,4 +698,3 @@ ECBase::ECDynArray<CreatureProperty *> CreatureProperties::s_defaultProperties(0
 ECBase::ECDynArray<CreatureProperty *> CreatureProperties::s_partyProperties(0);
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"

@@ -2,6 +2,7 @@
 #include <string>
 #include <hash_map>
 #include <utility>
+#include "ECBase/ECList.h"
 typedef std::wstring *Key;
 typedef stdext::hash_map<Key, int> Map;
 typedef Map::_Mybase Hash;
@@ -12,7 +13,6 @@ typedef std::pair<Map::iterator, bool> Result;
 // FUNCTION: 0x004D0B30 ECBase::ECHashMap::erase
 template Result ECBase::ECHashMap<Key, int, ECBase::ECHashParams<Key> >::erase(Result *);
 
-#include "ECBase/ECList.h"
 template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();
 // Erases the stored iterator and reports whether its successor is not the end.
 // From src/ThirdParty_STL/0x0062ABC0_std_map_erase.cpp
