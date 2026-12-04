@@ -77,7 +77,7 @@ bool LodManager::UpdateOrigin()
         EC::ChunkManager *chunks = area->chunkManager_658;
         if (chunks != 0)
         {
-            *reinterpret_cast<__m128 *>(origin) = chunks->streamPoint.v;
+            origin.v = chunks->streamPoint.v;
             result = true;
         }
     }
@@ -99,7 +99,7 @@ float LodManager::BandDistance(CCObject *obj, bool flag)
         {
             Math::Vector4f position;
             const Math::Vector4f *actualPosition = static_cast<const Math::Vector4f *>(anim->GetPosition(&position));
-            result = Math::Vector4f::Distance(*reinterpret_cast<const Math::Vector4f *>(origin), *actualPosition);
+            result = Math::Vector4f::Distance(origin, *actualPosition);
             if (!skipDistanceScale)
             {
                 result = distanceScale * result;
@@ -435,16 +435,10 @@ bool LodManager::AcquireObject(unsigned int level, unsigned int id)
     return result;
 }
 
-static __forceinline void ClearOrigin(float *origin)
-{
-    origin[0] = 0.0f;
-    origin[1] = 0.0f;
-    origin[2] = 0.0f;
-}
-
 // FUNCTION: 0x00618CC0
 LodManager::LodManager()
-    : distanceScale((ClearOrigin(origin), 1.0f)), bandPassTimer(0.0f), enabled(true), skipDistanceScale(false), tail(0)
+    : origin(0.0f, 0.0f, 0.0f), distanceScale(1.0f), bandPassTimer(0.0f), enabled(true), skipDistanceScale(false),
+      tail(0)
 {
     updatePending = false;
     field160 = 0;

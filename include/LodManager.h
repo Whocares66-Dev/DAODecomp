@@ -2,6 +2,7 @@
 #include "ILodRecycler.h"
 #include "LodBand.h"
 #include "ECBase/ECDynArray.h"
+#include "Math/Vector4f.h"
 #include <stddef.h>
 #include <utility>
 class CCObject;
@@ -39,8 +40,7 @@ class LodManager : public ILodRecycler
     bool UpdateOrigin();                                           // 0x006170B0
     void RebuildBands();                                           // 0x00618DC0
 
-    char pad_0004[0xC];                         // +0x4 nothing proves a field here
-    float origin[4];                            // +0x10, aligned SIMD load/store in UpdateOrigin
+    Math::Vector4f origin;                      // +0x10 (16-byte aligned via __m128)
     float distanceScale;                        // +0x20
     float bandPassTimer;                        // +0x24
     bool enabled;                               // +0x28
