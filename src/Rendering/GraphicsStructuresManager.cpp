@@ -139,7 +139,6 @@ extern ECBase::ECString g_xmlExtension;
 #include "Graphics/IAnimatable.h"
 #include "Graphics/IRenderable.h"
 #include "Graphics/IRenderableNode.h"
-#include "Renderer/LightState.h"
 #include "Graphics/MaterialParam.h"
 #include "GraphicsStructures/ObjectNodeMesh.h"
 #include "Renderer/FBRenderTargetResource.h"

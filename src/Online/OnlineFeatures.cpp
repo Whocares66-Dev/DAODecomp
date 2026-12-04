@@ -91,7 +91,6 @@ extern const int DAT_00AF0454;
 
 ServiceHubImpl *FUN_0041E250();
 #include "Fesl/ConnectionManagerImpl.h"
-#include "Fesl/NameRequest.h"
 #include "Fesl/TextList.h"
 #include "Fesl/FeslStatService.h"
 #include "ATL/CW2AEX.h"

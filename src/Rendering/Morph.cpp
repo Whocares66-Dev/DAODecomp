@@ -74,7 +74,6 @@ template <> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray()
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Gff4/FlatListRef.h"
 #include "Math/Point4f.h"
-#include "Math/VectorUA4f.h"
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00569090

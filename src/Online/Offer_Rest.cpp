@@ -73,7 +73,6 @@ Offer::Offer(const ECBase::ECString &p1, const ECBase::ECString &p2, const ECBas
 }
 
 // From src/Online/0x004970A0_LockerManager_Connect.cpp
-#include <windows.h>
 #include <string.h>
 #include <stdlib.h>
 #include <ECBase/ECString.h>

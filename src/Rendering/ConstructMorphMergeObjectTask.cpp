@@ -279,7 +279,6 @@ static __forceinline void SetDependencyEntry(DependencyEntry *__restrict dst, co
 #include "GraphicsStructures/PrimitiveMesh.h"
 #include <dao_x87.h>
 #include "Graphics/MaterialObjectManager.h"
-#include <new>
 #include <math.h>
 #include "GraphicsStructures/MeshChunk.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"

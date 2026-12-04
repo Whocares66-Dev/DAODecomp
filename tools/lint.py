@@ -79,6 +79,49 @@ RAW_ASM_ALLOWLIST = {
     "src/Core/CpuFeatures.cpp",
 }
 
+INCLUDE_LINE_RX = re.compile(r"^\s*#\s*include\s+([<\"][^>\"]+[>\"])")
+MID_INCLUDE_ALLOWLIST = {
+    "src/Core/Map.cpp",
+    "src/Data/SmartObject.cpp",
+    "src/Input/GroupedInputMappings.cpp",
+    "src/Online/Offer_Rest.cpp",
+    "src/Physics/PhysicsTrigger.cpp",
+    "src/Rendering/Morph.cpp",
+    "src/Rendering/ValueRef.cpp",
+    "src/ThirdParty_Scaleform/GFxASCharacter.cpp",
+}
+
+
+def _check_include_hygiene(rel, text, is_cpp):
+    """Flag mid-file #includes (after the first // FUNCTION:) and duplicate top-level #includes."""
+    errs = []
+    seen = set()
+    seen_fn = False
+    if_depth = 0
+    for line_no, line in enumerate(text.splitlines(), 1):
+        s = line.strip()
+        if re.match(r"^#\s*if", s):
+            if_depth += 1
+            continue
+        if re.match(r"^#\s*endif", s):
+            if_depth = max(0, if_depth - 1)
+            continue
+        if is_cpp and s.startswith("// FUNCTION:"):
+            seen_fn = True
+            continue
+        m = INCLUDE_LINE_RX.match(line)
+        if not m:
+            continue
+        hdr = m.group(1)
+        if is_cpp and seen_fn and rel not in MID_INCLUDE_ALLOWLIST:
+            errs.append(f"{rel}:{line_no}: Mid-file #include after function body: {hdr}")
+        if if_depth == 0 and "NoWinClassMacros" not in hdr:
+            if hdr in seen:
+                errs.append(f"{rel}:{line_no}: Duplicate #include: {hdr}")
+            else:
+                seen.add(hdr)
+    return errs
+
 
 def iter_code_files():
     for base in (ROOT / "include", ROOT / "src"):
@@ -189,6 +232,9 @@ def run_lint(strict=False, standin_tsv=None, standin_update=False):
             if m:
                 line_no = text.count("\n", 0, m.start()) + 1
                 hard_errors.append(f"{rel}:{line_no}: Raw inline __asm: {m.group(0)}")
+
+        if not is_upstream_sdk:
+            hard_errors += _check_include_hygiene(rel, text, p.suffix.lower() in (".cpp", ".c"))
 
         if p.suffix.lower() in (".cpp", ".c"):
             total_cpp += 1

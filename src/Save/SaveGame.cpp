@@ -121,35 +121,24 @@ static __forceinline bool IsStoredItem(CCItem *item, ECBase::ECDynArray<unsigned
     return false;
 }
 
-#include "SaveGame.h"
 #include "Gff4/RootedFile.h"
 #include "ECBase/ECString.h"
-#include "Gff4/BlockRef.h"
-#include "CClientExoApp.h"
 #include "SaveLoadProxy.h"
-#include "Gff4/TemplateView.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
-#include "Gff4/Field.h"
 #include "Gff4/ListReader.h"
 #include <new>
-#include <string.h>
 #include <vector>
 #include "Gff4/Template.h"
-#include "CCPlayer.h"
 #include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
 
 #include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/FileAccess.h"
 #include "CCObject.h"
-#include "CCParty.h"
-#include "CCArea.h"
 #include "WorldDatabase.h"
 #include "AIMaster.h"
 #include "CAppearance.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
 #include "CClientOptions.h"
 #include "CreatureAbilities.h"
 #include "EC/WorldTimer.h"
@@ -165,13 +154,11 @@ static __forceinline bool IsStoredItem(CCItem *item, ECBase::ECDynArray<unsigned
 #include "CCTriggerAudioReverb.h"
 #include "CCTriggerAudioVolume.h"
 #include "CCTriggerAudioMusicVolume.h"
-#include "Gff4/FieldIds.h"
 #include <stdio.h>
 #include <tinyxml.h>
 #include "CRules.h"
 #include "GdaStore.h"
 #include "C2DASource.h"
-#include "CCModule.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "LockerUploadRequest.h"
