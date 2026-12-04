@@ -207,7 +207,7 @@ class PhysicsControllerCapsule : public Physics::IPhysicsControllerCapsule
     virtual ~PhysicsControllerCapsule(); // slot 0, 0x008386E0
     virtual void GetMemoryFootprint(int *size,
                                     int *extra); // override slot 1, matched, 0x00837CC0
-    virtual void vf08();                         /* new slot 2, not yet matched */
+    virtual int vf08();                          // slot 2, folded with Stub::ReturnZero (0x004137B0)
     virtual void QueueRelease();                 // new slot 3, matched, 0x00837CE0
     virtual void Move(float *p, unsigned int a2, float a3, unsigned char *a4, float a5,
                       unsigned int *a6);              // new slot 4, matched, 0x00838240

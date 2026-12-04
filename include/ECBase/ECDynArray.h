@@ -256,13 +256,8 @@ template <class T> bool ECDynArray<T>::operator!=(const ECDynArray &other)
     return !operator==(other);
 }
 
-template <class T> __forceinline void ECDynArrayOnDestroy(ECDynArray<T> &)
-{
-}
-
 template <class T> ECDynArray<T>::~ECDynArray()
 {
-    ECDynArrayOnDestroy(*this);
 }
 
 // Defined here, as the original's template header gave it (the body is the

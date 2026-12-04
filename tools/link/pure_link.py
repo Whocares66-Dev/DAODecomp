@@ -159,6 +159,13 @@ def audit_image(exe_path, map_path):
         ]
         lines.extend("  " + " -> ".join(cyc) for cyc in cycles[:10])
         raise SystemExit("\n".join(lines))
+    bad_dtors = _find_poisoned_dynarray_dtors(exe_path, map_text)
+    if bad_dtors:
+        lines = [
+            f"pure_link audit FAIL: {len(bad_dtors)} non-owning ECDynArray destructor(s) call DeleteAll/DestroyAll:"
+        ]
+        lines.extend("  " + b for b in bad_dtors[:10])
+        raise SystemExit("\n".join(lines))
     return dict(
         size=exe_path.stat().st_size,
         entry=f"0x{entry_va:08X}",
@@ -171,6 +178,57 @@ def audit_image(exe_path, map_path):
         call_plus5_bytes=call_plus5,
         recursion_cycles=len(cycles),
     )
+
+
+def _find_poisoned_dynarray_dtors(exe_path, map_text):
+    """Fail if any non-owning ECDynArray<T>::~ECDynArray() calls DeleteAll/DestroyAll."""
+    import capstone
+    import pefile
+
+    # ActivePartyList (0x00770FA0) is the only owning pointer-array specialization
+    # intentionally annotated on ECDynArray<ActivePartyMember *>::~ECDynArray.
+    allowed = ("ActivePartyMember",)
+    pe = pefile.PE(str(exe_path))
+    try:
+        base = pe.OPTIONAL_HEADER.ImageBase
+        text = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
+        data = text.get_data()
+        text_va = base + text.VirtualAddress
+    finally:
+        pe.close()
+
+    syms_by_va = {}
+    for line in map_text.splitlines():
+        m = re.match(r"^\s+0001:[0-9a-fA-F]{8}\s+(\S+)\s+([0-9a-fA-F]{8})\s+f\s+", line)
+        if m:
+            syms_by_va.setdefault(int(m.group(2), 16), []).append(m.group(1))
+
+    vas = sorted(syms_by_va)
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    bad = []
+    for idx, va in enumerate(vas):
+        names = [
+            n
+            for n in syms_by_va[va]
+            if n.startswith("??1?$ECDynArray@") and not any(a in n for a in allowed)
+        ]
+        if not names:
+            continue
+        end = vas[idx + 1] if idx + 1 < len(vas) else text_va + len(data)
+        size = min(end - va, 160)
+        off = va - text_va
+        if off < 0 or off + size > len(data):
+            continue
+        for ins in md.disasm(data[off : off + size], va):
+            if ins.mnemonic in ("call", "jmp") and ins.op_str.startswith("0x"):
+                tgt = int(ins.op_str, 16)
+                t_names = syms_by_va.get(tgt, [])
+                if any("DeleteAll" in tn or "DestroyAll" in tn for tn in t_names):
+                    bad.append(f"0x{va:08X} {names[0]} -> {t_names[0]}")
+                    break
+            if ins.mnemonic == "ret":
+                break
+    return bad
 
 
 def _find_recursion_cycles(exe_path, map_text):

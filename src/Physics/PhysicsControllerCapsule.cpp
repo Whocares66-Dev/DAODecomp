@@ -168,8 +168,9 @@ MyHitOut *__cdecl FromNxControllerShapeHit(MyHitOut *out, const NxControllerShap
 } // namespace Physics
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-void Physics::PhysicsControllerCapsule::vf08()
+int Physics::PhysicsControllerCapsule::vf08()
 {
+    return 0;
 }
 
 Physics::PhysicsControllerCapsule::~PhysicsControllerCapsule()

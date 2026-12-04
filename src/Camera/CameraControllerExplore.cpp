@@ -1060,7 +1060,8 @@ offscreen:
 }
 
 template __declspec(noinline) std::vector<ActivePartyMember *>::~vector();
-// Folded with the owning pointer-array destructor at 0x00770FA0.
+// Owning pointer-array destructor for ActivePartyList (0x00770E80..0x00770FA0).
+// FUNCTION: 0x00770FA0
 template <> __declspec(noinline) ECBase::ECDynArray<ActivePartyMember *>::~ECDynArray()
 {
     DeleteAll(false);

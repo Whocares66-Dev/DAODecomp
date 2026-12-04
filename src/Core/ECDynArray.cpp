@@ -879,16 +879,6 @@ template ECBase::ECDynArray<Attribute<unsigned int> >::ECDynArray(unsigned int);
 // FUNCTION: 0x0076B610 ECBase::ECDynArray<Attribute<unsigned int> >::Clear
 template void ECBase::ECDynArray<Attribute<unsigned int> >::Clear(bool);
 
-// FUNCTION: 0x00770FA0 ECBase::ECDynArray<void *>::~ECDynArray
-namespace ECBase
-{
-template <> __forceinline void ECDynArrayOnDestroy(ECDynArray<void *> &self)
-{
-    self.DeleteAll(false);
-}
-} // namespace ECBase
-template ECDynArray<void *>::~ECDynArray();
-
 // FUNCTION: 0x00796940 ECBase::ECDynArray<CreatureProperty *>::DeleteAllVirtual
 template void ECBase::ECDynArray<CreatureProperty *>::DeleteAllVirtual(unsigned char);
 

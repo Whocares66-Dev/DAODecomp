@@ -88,8 +88,9 @@ Renderer::SSFBEffectsEnabled *CreateSSFBEffectsEnabledForVtable()
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-void Renderer::SSFBEffectsEnabled::vf08()
+int Renderer::SSFBEffectsEnabled::vf08()
 {
+    return 1;
 }
 
 // FUNCTION: 0x0046F6D0

@@ -12,7 +12,7 @@ class ISubmissionSwitch
     {
     }
     virtual bool IsEnabled();
-    virtual void vf08() = 0;
+    virtual int vf08() = 0;
     static void *Create(int type);
 };
 } // namespace Renderer
