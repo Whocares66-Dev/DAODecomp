@@ -224,8 +224,8 @@ __forceinline float Length3(__m128 delta)
     return sqrtf(squared);
 }
 
-__forceinline int CheckReach(const Math::Vector4f &origin, PositionReference creaturePosition,
-                             PositionReference requestedPosition)
+__forceinline bool CheckReach(const Math::Vector4f &origin, PositionReference creaturePosition,
+                              PositionReference requestedPosition)
 {
     const Math::Vector4f &target = creaturePosition.value;
     const __m128 center = _mm_load_ps(&origin.x);
@@ -238,12 +238,7 @@ __forceinline int CheckReach(const Math::Vector4f &origin, PositionReference cre
     const float pointDistance = Length3(toPoint);
     const bool creatureIsCloser = creatureDistance <= pointDistance;
 
-    if (!withinReach && !creatureIsCloser)
-    {
-        if (!(Math::Vector4f::Distance(point, target) < 1.0e-6f))
-            return 0;
-    }
-    return 1;
+    return withinReach || creatureIsCloser || (Math::Vector4f::Distance(point, target) < 1.0e-6f);
 }
 
 __forceinline void ApplyMask(Physics::PhysicsObject *obj, int mask)
@@ -950,9 +945,9 @@ void CCPlaceable::ForScript_SetLocName(const LocString &locName)
 }
 
 // FUNCTION: 0x0074D0A0
-int CCPlaceable::InMeleeReach(CCCreature *other, Math::Vector4f *pos)
+bool CCPlaceable::InMeleeReach(CCCreature *other, Math::Vector4f *pos)
 {
-    return CheckReach(position, PositionReference(other->position), PositionReference(*pos));
+    return CheckReach(position, PositionReference(other->position), PositionReference(*pos)) || false;
 }
 
 // FUNCTION: 0x0074D1B0
@@ -1947,15 +1942,9 @@ Messages::ClassInfo *CCPlaceable::GetClassInfo()
 }
 
 // FUNCTION: 0x00750ED0
-int CCPlaceable::IsPickable()
+bool CCPlaceable::IsPickable()
 {
-    int result = 1;
-    if (interactive != 0)
-    {
-        if (roomSeenState == result)
-            return result;
-    }
-    return 0;
+    return interactive != 0 && roomSeenState == 1;
 }
 
 // FUNCTION: 0x00750EF0

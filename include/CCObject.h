@@ -84,7 +84,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void OnPositionChanged(void *position,
                                    int flag); // slot 31, 0x00697AE0
     virtual void OnOrientationChanged();
-    virtual int InMeleeReach(CCCreature *other, Math::Vector4f *param_2);
+    virtual bool InMeleeReach(CCCreature *other, Math::Vector4f *param_2);
     virtual int LoadFromStruct(void *saveStruct); // slot 34, 0x00698ED0
     virtual void RemoveVisualEffects();
     virtual void vf90(int);
@@ -169,7 +169,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void SetPlotDestination(bool value);
     virtual void SetPlotGiver(bool flag);
     virtual void UpdatePlotMarker();
-    virtual int IsPickable();   // slot 100 (0x0069A020 for both: folded)
+    virtual bool IsPickable();  // slot 100 (0x0069A020 for both: folded)
     virtual bool IsUsableNow(); // slot 101
     virtual void ForScript_DestroyObject(int param_1);
     virtual bool CanGlow();

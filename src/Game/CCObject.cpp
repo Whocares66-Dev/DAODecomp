@@ -4137,14 +4137,14 @@ bool CCObject::IsRoomInView()
     return true;
 }
 
-int CCObject::IsPickable()
+bool CCObject::IsPickable()
 {
-    return interactive;
+    return *reinterpret_cast<const bool *>(&interactive);
 }
 
 bool CCObject::IsUsableNow()
 {
-    return interactive;
+    return *reinterpret_cast<const bool *>(&interactive);
 }
 
 bool CCObject::ShouldShowInteractiveEffect()
@@ -4167,9 +4167,9 @@ int CCObject::ContainsPoint(const float *)
     return 0;
 }
 
-int CCObject::InMeleeReach(CCCreature *, Math::Vector4f *)
+bool CCObject::InMeleeReach(CCCreature *, Math::Vector4f *)
 {
-    return 1;
+    return true;
 }
 
 short CCObject::GetAction(unsigned int)

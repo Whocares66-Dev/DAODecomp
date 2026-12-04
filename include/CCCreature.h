@@ -176,7 +176,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out, int unused);
     virtual void OnPositionChanged(void *position, int flag);
     virtual void OnOrientationChanged();
-    virtual int InMeleeReach(CCCreature *other, Math::Vector4f *param_2);
+    virtual bool InMeleeReach(CCCreature *other, Math::Vector4f *param_2);
     virtual int LoadFromStruct(void *saveStruct);
     virtual void RemoveVisualEffects();
     virtual bool ShouldShowInteractiveEffect();
@@ -227,7 +227,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void EndManualPlacement();
     virtual void SetPlotDestination(bool value);
     virtual void SetPlotGiver(bool flag);
-    virtual int IsPickable();
+    virtual bool IsPickable();
     virtual bool CanGlow();
     virtual bool IsWithinCameraRange();
     virtual void UpdateInteractionMarker(bool force,

@@ -3062,20 +3062,13 @@ void CCCreature::ClearRootMotionFlags()
 
 // From src/Game/0x006A3D00_CCCreature_InMeleeReach.cpp
 // FUNCTION: 0x006A3D00
-int CCCreature::InMeleeReach(CCCreature *other, Math::Vector4f *param_2)
+bool CCCreature::InMeleeReach(CCCreature *other, Math::Vector4f *param_2)
 {
     float fVar3 = (float)(CCObject::PersonalSpaces((int *)other, (int *)this) + (double)1.2f);
     __m128 d = _mm_sub_ps(other->position.v, position.v);
     float d2 = (d.m128_f32[1] * d.m128_f32[1] + d.m128_f32[0] * d.m128_f32[0]) + d.m128_f32[2] * d.m128_f32[2];
     float dist = sqrtf(d2);
-    if (dist <= fVar3)
-    {
-        if (SubActions::WithinBand(&other->position, param_2, 1.2f, 0.0f))
-        {
-            return 1;
-        }
-    }
-    return 0;
+    return dist <= fVar3 && SubActions::WithinBand(&other->position, param_2, 1.2f, 0.0f);
 }
 
 // From src/Game/0x006A3DC0_CCCreature_InStrikingReach.cpp
@@ -4969,11 +4962,11 @@ bool CCCreature::HasLootableItems()
     // 0x0069FA00 is named ItemRepository::CountItemsIf upstream but is called
     // with ecx = the Equipment and the Inventory (both ItemLocations): no class
     // between ItemLocation and ItemRepository holds it in the headers yet.
-    if (reinterpret_cast<ItemRepository *>(equipment.Get())
-            ->CountItemsIf((bool (*)(void *)) & CCItem::IsDroppableByte) > 0)
+    if (reinterpret_cast<ItemRepository *>(equipment.Get())->CountItemsIf((bool (*)(void *))&CCItem::IsDroppableByte) >
+        0)
         return true;
     int c =
-        reinterpret_cast<ItemRepository *>(inventory.Get())->CountItemsIf((bool (*)(void *)) & CCItem::IsDroppableByte);
+        reinterpret_cast<ItemRepository *>(inventory.Get())->CountItemsIf((bool (*)(void *))&CCItem::IsDroppableByte);
     if (c > 0)
         return true;
     return false;
@@ -9382,14 +9375,9 @@ ItemLocation *CCCreature::GetItemLocation()
 }
 
 // FUNCTION: 0x006BA810
-int CCCreature::IsPickable()
+bool CCCreature::IsPickable()
 {
-    if (interactive == 0 || stealthMode != 0)
-    {
-        if (isInParty.Get() == 0)
-            return false;
-    }
-    return true;
+    return (interactive != 0 && stealthMode == 0) || isInParty.Get() != 0;
 }
 
 // From src/Game/0x006BA840_CCCreature_ShouldShowInteractiveEffect.cpp

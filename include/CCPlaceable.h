@@ -58,10 +58,10 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual void SetFacingAngle(float angle);           // slot 30, 0x0074BB10
     virtual void OnPositionChanged(void *position,
                                    int flag); // slot 31, 0x0074BB70
-    virtual int InMeleeReach(CCCreature *other,
-                             Math::Vector4f *position); // slot 33, 0x0074D0A0
-    virtual int LoadFromStruct(void *saveStruct);       // slot 34, 0x0074FE30
-    virtual bool ShouldShowInteractiveEffect();         // slot 37, 0x0074E940
+    virtual bool InMeleeReach(CCCreature *other,
+                              Math::Vector4f *position); // slot 33, 0x0074D0A0
+    virtual int LoadFromStruct(void *saveStruct);        // slot 34, 0x0074FE30
+    virtual bool ShouldShowInteractiveEffect();          // slot 37, 0x0074E940
     virtual unsigned char MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float space, bool claim,
                                         int flag);         // slot 38, 0x0074F240
     virtual bool OnAnimationEvent(void *event, bool skip); // slot 46, 0x0074C360
@@ -88,7 +88,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual void RestoreState();                                 // slot 86, 0x007500D0
     virtual void Update();                                       // slot 87, 0x0074DA40
     virtual void AIUpdate(float dt);                             // slot 88, 0x0074D8C0
-    virtual int IsPickable();                                    // slot 100, 0x00750ED0
+    virtual bool IsPickable();                                   // slot 100, 0x00750ED0
     virtual bool IsUsableNow();                                  // slot 101, 0x00750F90
     virtual bool CanGlow();                                      // slot 103, 0x0074BCF0
     virtual bool IsWithinCameraRange();                          // slot 104, 0x0074CA20
