@@ -142,19 +142,19 @@ void BinkVideo::LockPlaneTextures(void *bink)
             int flags = (i != cur) ? 2 : 0;
             rc.right = e[-2]->GetWidth();
             rc.bottom = e[-2]->GetHeight();
-            e[-2]->LockLevel(0, reinterpret_cast<int *>(&rc), &lr, flags);
+            e[-2]->LockLevel(0, &rc, &lr, flags);
             o[-1] = (int)lr.bits;
             o[0] = lr.pitch;
 
             rc.right = e[-1]->GetWidth();
             rc.bottom = e[-1]->GetHeight();
-            e[-1]->LockLevel(0, reinterpret_cast<int *>(&rc), &lr, flags);
+            e[-1]->LockLevel(0, &rc, &lr, flags);
             o[2] = (int)lr.bits;
             o[3] = lr.pitch;
 
             rc.right = e[0]->GetWidth();
             rc.bottom = e[0]->GetHeight();
-            e[0]->LockLevel(0, reinterpret_cast<int *>(&rc), &lr, flags);
+            e[0]->LockLevel(0, &rc, &lr, flags);
             o[5] = (int)lr.bits;
             o[6] = lr.pitch;
 
@@ -162,7 +162,7 @@ void BinkVideo::LockPlaneTextures(void *bink)
             {
                 rc.right = e[1]->GetWidth();
                 rc.bottom = e[1]->GetHeight();
-                e[1]->LockLevel(0, reinterpret_cast<int *>(&rc), &lr, flags);
+                e[1]->LockLevel(0, &rc, &lr, flags);
                 o[8] = (int)lr.bits;
                 o[9] = lr.pitch;
             }

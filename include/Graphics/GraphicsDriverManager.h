@@ -23,7 +23,7 @@ class GraphicsDriverManager
     virtual void ReleaseDriver() = 0;
     virtual bool Initialize() = 0;
     virtual void Shutdown();
-    virtual void vf14() = 0;
+    virtual int vf14() = 0;
     virtual void DestroyDriver() = 0;
     virtual GraphicsDriver *GetCurrentDriver() = 0; // slot 7 (0x1C): D3D's 0x008653B0 is a jmp to
                                                     // Graphics::GetCurrentDriver 0x005278C0, which

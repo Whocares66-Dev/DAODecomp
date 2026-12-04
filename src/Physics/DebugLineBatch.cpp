@@ -117,7 +117,7 @@ Physics::DebugLineBatch::DebugLineBatch(Graphics::GraphicsDriver *driver) : mute
     vertexBuffer = driver->CreateVertexStream(0, bufferBytes, 3, 1, false, false);
     ECBase::ECDynArray<Renderer::VertexStreamEntry> vec(0);
     ((Renderer::VertexStreamList *)this)->AddStream((unsigned int)vertexBuffer, vertexStride, &vec);
-    vertexDeclaration = device->CreateBatchWithPrimitive(&vec, 5000, 3, 0, 0, (int)elems, 1);
+    vertexDeclaration = device->CreateBatchWithPrimitive(&vec, 5000, 3, 0, 0, elems, 1);
 }
 
 // From src/Physics/0x0053BD30_Physics_DebugLineBatch_Get.cpp
@@ -153,8 +153,7 @@ void Physics::DebugLineBatch::AddLines(unsigned int lineCount, void *vertices, v
             reinterpret_cast<Renderer::VertexStreamList *>(this)->AddStream(
                 reinterpret_cast<unsigned int>(vertexBuffer), vertexStride, &streams);
             int count = DAO_FloatToInt((float)((float)((usedLines + lineCount) * 2) * 1.4140000343322754));
-            vertexDeclaration =
-                device->CreateBatchWithPrimitive(&streams, count, 3, 0, 0, reinterpret_cast<int>(elems), 1);
+            vertexDeclaration = device->CreateBatchWithPrimitive(&streams, count, 3, 0, 0, elems, 1);
         }
         const Math::Vector4f *verts = reinterpret_cast<const Math::Vector4f *>(vertices);
         const unsigned int *cols = reinterpret_cast<const unsigned int *>(colours);

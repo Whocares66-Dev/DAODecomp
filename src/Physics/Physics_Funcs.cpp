@@ -186,7 +186,7 @@ Physics::RigidBodyPrototype *__cdecl Physics::MakeBoxBodyPrototype(const Vector3
     pose.w = 1.0f;
     shape->SetPose(*(const IntVec4 *)&pose, *(const Math::Vec4a *)rotation);
     body = new RigidBodyPrototype();
-    ((Eclipse::IGraphicsInternal *)body)->Eclipse::IGraphicsInternal::RegisterObject((Graphics::IBaseObject *)shape);
+    body->AddShape(shape);
     return body;
 }
 
@@ -202,8 +202,7 @@ Physics::RigidBodyPrototype *Physics::MakeCapsuleBody(float radius, float height
     pose.w = 1.0f;
     shape->SetPose(reinterpret_cast<const IntVec4 &>(pose), *reinterpret_cast<const Math::Vec4a *>(&orientation));
     RigidBodyPrototype *body = new RigidBodyPrototype();
-    reinterpret_cast<Eclipse::IGraphicsInternal *>(body)->Eclipse::IGraphicsInternal::RegisterObject(
-        (Graphics::IBaseObject *)shape);
+    body->AddShape(shape);
     return body;
 }
 

@@ -10,7 +10,10 @@ class CreatureProperties : public ECBase::ECDynArray<CreatureProperty *>
   public:
     CreatureProperties();  // 0x00796AD0
     ~CreatureProperties(); // 0x00796A50
-    CreatureProperty **GetProperty(unsigned int index);
+    __forceinline CreatureProperty **GetProperty(unsigned int index)
+    {
+        return static_cast<CreatureProperty **>(At(index));
+    }
     float GetTotal(unsigned int id);
     float GetBase(unsigned int id);                         // 0x006436B0
     float GetCurrent(unsigned int id);                      // 0x006437A0

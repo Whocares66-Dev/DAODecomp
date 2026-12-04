@@ -33,12 +33,6 @@ extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-namespace GraphicsStructures
-{
-void __stdcall AddExportBinding(Object *owner, void *source, void *destination, unsigned char size);
-
-}
-
 // FUNCTION: 0x005B0590
 void GraphicsStructures::ObjectNodeUsePointBlueprint::GetMemoryFootprint(int *a, int *b)
 {

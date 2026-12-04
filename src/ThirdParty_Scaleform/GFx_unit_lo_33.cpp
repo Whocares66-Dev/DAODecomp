@@ -55,7 +55,7 @@ bool GFxMovieRoot::ReleaseLevelMovie(SInt level)
             GFxSprite *psprite = MovieLevels[MovieLevels.size() - 1].pSprite;
             psprite->OnEventUnload();
             DoActions();
-            psprite->ClearDisplayList();
+            psprite->ForceShutdown();
             MovieLevels.remove(MovieLevels.size() - 1);
         }
         pLevel0Movie = 0;
@@ -71,7 +71,7 @@ bool GFxMovieRoot::ReleaseLevelMovie(SInt level)
             GPtr<GFxSprite> psprite = MovieLevels[i].pSprite;
             psprite->OnEventUnload();
             DoActions();
-            psprite->ClearDisplayList();
+            psprite->ForceShutdown();
             MovieLevels.remove(i);
             LevelClipsChanged = true;
             return true;

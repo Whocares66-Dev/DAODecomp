@@ -282,7 +282,7 @@ FxArchive &FxCompiledFaceGraphHash::Serialize(FxArchive &archive)
                 entry.key.Serialize(ar)->operator<<(entry.value);
                 // The archive uses the same array append routine for this bucket
                 // layout.
-                reinterpret_cast<FxArray<FxCompiledHashEntry> &>(buckets[index]).PushBack(entry);
+                buckets[index].PushBack(entry);
             }
         }
     }

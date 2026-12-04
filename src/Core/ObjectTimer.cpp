@@ -44,3 +44,13 @@ CResLST::CResLST(ResRef *arg) : CResGFF(0x814, LstTagHolder().s, arg)
 {
     strncpy((char *)this + 0x58, "LST ", 4);
 }
+
+// folded in the exe with Stub::ZeroDwords_0_4_8 (0x0041CAF0)
+ObjectTimer::ObjectTimer() : lastMilliseconds(0), lastDay(0), deltaMilliseconds(0)
+{
+}
+
+// folded in the exe with Stub::NoOp (0x005BDCF0)
+ObjectTimer::~ObjectTimer()
+{
+}

@@ -3037,3 +3037,9 @@ Graphics::SwapChain *Renderer::Renderer::GetSwapChain()
 {
     return surface0C;
 }
+
+// folded in the exe with D3DDriver::D3DBatchIndex::GetVertexCount (0x00870880)
+Renderer::MoviePlayerInternal *Renderer::Renderer::GetMoviePlayer()
+{
+    return moviePlayer78;
+}

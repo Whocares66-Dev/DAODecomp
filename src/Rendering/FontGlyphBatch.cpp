@@ -169,8 +169,7 @@ GraphicsStructures::FontGlyphBatch::FontGlyphBatch(const ECBase::ECString &name,
     elems[2].usage = 5;
     elems[2].usageIndex = 0;
     elems[2].method = 0;
-    // The driver interface declares the vertex-element argument as a 32-bit word.
-    batch = this->driver->CreateBatchWithPrimitive(&streams, 0x6000, 0, 0, 0, reinterpret_cast<int>(elems), 0);
+    batch = this->driver->CreateBatchWithPrimitive(&streams, 0x6000, 0, 0, 0, elems, 0);
 }
 
 // FUNCTION: 0x0055CBD0
@@ -183,4 +182,10 @@ Graphics::Batch *GraphicsStructures::FontGlyphBatch::GetBatch() const
 unsigned int GraphicsStructures::FontGlyphBatch::GetLineHeight() const
 {
     return unk848;
+}
+
+// folded in the exe with G2DA::GetColumnCount (0x004ECF70)
+unsigned int GraphicsStructures::FontGlyphBatch::GetVertexCount() const
+{
+    return vertexCount;
 }

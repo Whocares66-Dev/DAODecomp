@@ -54,7 +54,7 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual Graphics::Batch *CreateBatch(void *streams, unsigned int vertexCount, unsigned int primitiveType,
                                          unsigned int firstVertex, void *elements,
                                          int unused); // 0x00A21F70
-    virtual Graphics::Batch *CreateBatchWithPrimitive(void *a1, int a2, int a3, int a4, int a5, int a6,
+    virtual Graphics::Batch *CreateBatchWithPrimitive(void *a1, int a2, int a3, int a4, int a5, void *a6,
                                                       int a7); // 0x00A21F80
     virtual void DestroyBatch(Graphics::Batch *batch);         // 0x00A224C0
     virtual void DrawBatch(Graphics::Batch *batch, int p2, int p3, int p4,

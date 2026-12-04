@@ -31,10 +31,10 @@ class ObjectNodeWeapontrail : public GraphicsStructures::ObjectNode, public Grap
     virtual Graphics::IBaseObject *GetOwnerObject();         // 0x00541610
     virtual void UpdateBonePalette();                        // 0x005B1820
     virtual void RenderPasses(void *context, void *pass,
-                              void *index);                 // 0x005B0C70
-    virtual bool RemoveTextureParameter(unsigned int name); // 0x005B0CB0
-    virtual Graphics::IRenderable *GetOwnerRenderable();    // 0x0053D9A0
-    void UpdateTrail();                                     // 0x005B0F60
+                              void *index);              // 0x005B0C70
+    virtual bool RemoveTextureParameter(void *name);     // 0x005B0CB0
+    virtual Graphics::IRenderable *GetOwnerRenderable(); // 0x0053D9A0
+    void UpdateTrail();                                  // 0x005B0F60
 
     float length;                                // +0x1AC
     void *segments;                              // +0x1B0

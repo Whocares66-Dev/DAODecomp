@@ -149,3 +149,17 @@ void Renderer::EmitterManager::BeginUpdate(void *scene, void *unused)
 }
 
 int Renderer::EmitterManager::s_updateEnabled = 1;
+
+// the exe folds this body with Graphics::ISceneSubManager::OnObjectEvent (0x00810D30)
+void Renderer::EmitterManager::OnObjectEvent(void *object, int kind)
+{
+    switch (kind)
+    {
+    case 1:
+        RemoveObject(object);
+        break;
+    case 2:
+        AddObject(object);
+        break;
+    }
+}

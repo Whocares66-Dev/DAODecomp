@@ -404,7 +404,7 @@ void GUI::GUIMap::StampBrush(float *pos)
         Quaternion q = Quaternion::FromYawPitchRoll((float)(rand() % 0x168), 0.0f, 0.0f);
         Math::Matrix4x4f::FromQuaternionTranslationScale((Math::Matrix4x4f *)brushRenderContext->partMatrix, &q.x, pos,
                                                          &scale.x);
-        visibilityBrushMaterial->Render(brushBatch, brushRenderContext, (void *)1);
+        visibilityBrushMaterial->Render(brushBatch, brushRenderContext, 1);
     }
 }
 

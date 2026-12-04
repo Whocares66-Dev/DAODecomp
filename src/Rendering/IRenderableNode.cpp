@@ -145,7 +145,7 @@ unsigned char Graphics::IRenderableNode::GetWorldBoundingSphere(Math::Sphere *)
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
-bool Graphics::IRenderableNode::RemoveTextureParameter(unsigned int)
+bool Graphics::IRenderableNode::RemoveTextureParameter(void *)
 {
     return 0;
 }

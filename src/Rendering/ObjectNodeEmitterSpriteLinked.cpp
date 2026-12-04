@@ -55,7 +55,7 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Render(void *context)
         unsigned int count = GetParticleCount();
         if (count > 0 && unk50C == 1)
         {
-            materialInstance->Render(GetDrawBatch(), context, reinterpret_cast<void *>(1));
+            materialInstance->Render(GetDrawBatch(), context, 1);
         }
     }
 }

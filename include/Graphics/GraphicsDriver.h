@@ -79,9 +79,9 @@ class GraphicsDriver
                                       int vertexCount, int unused, bool alternateType) = 0; // 0x60
     virtual Batch *CreateBatch(void *streams, unsigned int vertexCount, unsigned int primitiveType,
                                unsigned int firstVertex, void *elements,
-                               int unused) = 0;                                                            // 0x64
-    virtual Batch *CreateBatchWithPrimitive(void *a1, int a2, int a3, int a4, int a5, int a6, int a7) = 0; // 0x68
-    virtual void DestroyBatch(Batch *batch) = 0;                                                           // 0x6C
+                               int unused) = 0;                                                              // 0x64
+    virtual Batch *CreateBatchWithPrimitive(void *a1, int a2, int a3, int a4, int a5, void *a6, int a7) = 0; // 0x68
+    virtual void DestroyBatch(Batch *batch) = 0;                                                             // 0x6C
     virtual void DrawBatch(Batch *batch, int p2, int p3, int p4,
                            int p5) = 0;                                                            // 0x70
     virtual void DrawBatchRange(Batch *batch, int p2, int p3, int p4, int p5, int p6, int p7) = 0; // 0x74

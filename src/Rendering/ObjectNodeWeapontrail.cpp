@@ -56,12 +56,12 @@ namespace GraphicsStructures
 using namespace Graphics;
 
 // FUNCTION: 0x005B0CB0
-bool ObjectNodeMesh::RemoveTextureParameter(unsigned int name)
+bool ObjectNodeMesh::RemoveTextureParameter(void *name)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
-        instance->RemoveTextureParameter(reinterpret_cast<void *>(name));
+        instance->RemoveTextureParameter(name);
     }
     return true;
 }
@@ -386,7 +386,7 @@ void ObjectNodeWeapontrail::Render(void *context)
     if (enabled || fading)
     {
         UpdateTrail();
-        materialInstance->Render(drawBatch, context, reinterpret_cast<void *>(1));
+        materialInstance->Render(drawBatch, context, 1);
     }
 }
 
@@ -503,7 +503,7 @@ __forceinline void BuildTrailGeometry(const GraphicsStructures::ObjectNodeWeapon
     streams.push_back(positions);
     streams.push_back(attributes);
 
-    node->drawBatch = driver->CreateBatchWithPrimitive(&streams, 0, 1, 0, 0, reinterpret_cast<int>(decl), 1);
+    node->drawBatch = driver->CreateBatchWithPrimitive(&streams, 0, 1, 0, 0, decl, 1);
     owner->AddRenderableNode(&static_cast<Graphics::IRenderableNode &>(*node));
 }
 
@@ -562,12 +562,12 @@ void *GraphicsStructures::ObjectNodeWeapontrail::GetMaterialInstance()
     return materialInstance;
 }
 
-bool GraphicsStructures::ObjectNodeWeapontrail::RemoveTextureParameter(unsigned int name)
+bool GraphicsStructures::ObjectNodeWeapontrail::RemoveTextureParameter(void *name)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
-        instance->RemoveTextureParameter(reinterpret_cast<void *>(name));
+        instance->RemoveTextureParameter(name);
     }
     return true;
 }

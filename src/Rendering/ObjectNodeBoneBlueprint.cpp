@@ -35,7 +35,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeBoneBlueprint::Ins
     Object *own = owner;
     char **cursor = arenaCursor;
 
-    ObjectNode *node = &((ObjectNodeBone *)*cursor)->ObjectNodeBone::ObjectNodeBone(own, this);
+    ObjectNode *node = static_cast<ObjectNode *>(ObjectNodeBone::ConstructAt(*cursor, own, this));
     *cursor += sizeof(ObjectNodeBone);
     InitNode(own, context, node, readerWord);
     node->instantiated = 1;

@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GAtomic.h"
 #include "gfx/GMemory.h"
+#include "gfx/GFxFontCacheManager.h"
 #include "gfx/GFxGlyphCache.h"
 #include "Math/VectorUA4f.h"
 
@@ -58,8 +59,9 @@ static __forceinline unsigned HashGlyphKey(const GFxGlyphHashKey &k)
 // every list node and refreshes.
 // From src/ThirdParty_Scaleform/0x00972910_FUN_00972910.cpp
 // FUNCTION: 0x00972910
-void __fastcall FUN_00972910(GFxFontCacheSweepState *self)
+void GFxFontCacheManagerImpl::UnlockAllGlyphs()
 {
+    GFxFontCacheSweepState *self = reinterpret_cast<GFxFontCacheSweepState *>(this);
     self->lock.Lock();
     if (self->enabled)
     {

@@ -4530,10 +4530,10 @@ void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float
                 {
                 }
             } mw;
-            mw.handle = GraphicsStructures::GraphicsStructuresManager::Get()->FindObjectBlueprint((void *)&name);
+            mw.handle = GetGraphicsStructures()->FindObjectBlueprint((void *)&name);
             if (!mw.handle.target)
             {
-                mw.handle = GraphicsStructures::GraphicsStructuresManager::Get()->LoadObjectBlueprint((void *)&name);
+                mw.handle = GetGraphicsStructures()->LoadObjectBlueprint((void *)&name);
                 if (!mw.handle.target)
                     return;
             }
@@ -4887,8 +4887,8 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
     GraphicsStructures::Object **model = &headMorphModel;
     flagD8 = 0;
     ComposeMorphTask::ReloadPartModel(model, &preset.names, &vec1D4);
-    GraphicsStructures::GraphicsStructuresManager::Get()->AddObjectMorphTargets(
-        static_cast<Graphics::IBaseObject *>(*model), L"Head_Morph", &preset);
+    GetGraphicsStructures()->AddObjectMorphTargets(static_cast<Graphics::IBaseObject *>(*model), L"Head_Morph",
+                                                   &preset);
     CCCreature *o1 = paperCreature.Get();
     CAppearance *app = o1->appearance;
     app->morphRef.operator=(*(const Multithreading::SynchSafePointer<void> *)(*model)->GetMorphSafePointer());

@@ -692,7 +692,7 @@ GFxMovieDataDef::LoadTaskData::~LoadTaskData()
 
     if (pMetadata)
     {
-        GFREE_ALIGN(pMetadata);
+        GFREE(pMetadata);
         pMetadata = 0;
     }
 }

@@ -1190,7 +1190,7 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, void *drawArg
                 Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
                 drv->SetRenderState(9, v);
             }
-            selectedMaterial->Render(value, drawArg, reinterpret_cast<void *>(1));
+            selectedMaterial->Render(value, drawArg, 1);
         }
     }
 
@@ -1209,7 +1209,7 @@ void SpeedTreeModel::DrawLeafInstance(SpeedTreeInstance *instance, void *drawArg
             Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
             double d = alpha * 255.0;
             drv->SetRenderState(9, (unsigned int)d);
-            selectedMaterial->Render(value, drawArg, reinterpret_cast<void *>(1));
+            selectedMaterial->Render(value, drawArg, 1);
         }
     }
 }
@@ -2168,7 +2168,7 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(void *instance, void *draw
                 Graphics::GraphicsDriver *drv = Graphics::GetCurrentDriver();
                 drv->SetRenderState(9, v);
             }
-            selectedMaterial->Render(meshVal, drawArg_00, reinterpret_cast<void *>(1));
+            selectedMaterial->Render(meshVal, drawArg_00, 1);
         }
     }
 }
@@ -2651,7 +2651,7 @@ __declspec(noinline) void SpeedTreeForest::DrawBillboards(void *context, bool pe
     if (0 < count)
     {
         sink->SetElementCount(count * 6);
-        billboardMaterial->Render(sink, context, reinterpret_cast<void *>(1));
+        billboardMaterial->Render(sink, context, 1);
     }
 }
 

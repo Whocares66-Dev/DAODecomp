@@ -83,7 +83,7 @@ void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, void *semanti
                         ::Renderer::SetEffectPassFlag();
                         set = true;
                     }
-                    filter->material->Render(quad, &::Renderer::s_renderContext, reinterpret_cast<void *>(1));
+                    filter->material->Render(quad, &::Renderer::s_renderContext, 1);
                     if (set)
                     {
                         ::Renderer::ClearEffectPassFlag();

@@ -5,11 +5,6 @@ struct VFXParams
 {
     int a, b, c, d;
 };
-struct VFXBuffer
-{
-    int a, b, c;
-    ~VFXBuffer();
-};
 struct VFXData
 {
     int handle;
@@ -23,7 +18,7 @@ struct VFXData
     }
     ~VFXData()
     {
-        reinterpret_cast<VFXBuffer *>(&a)->~VFXBuffer();
+        reinterpret_cast<VisualEffectParams *>(&a)->ReleaseTint();
     }
 };
 class LoadVFXTask : public Multithreading::Task

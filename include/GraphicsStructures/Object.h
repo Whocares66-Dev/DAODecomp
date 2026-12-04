@@ -130,7 +130,7 @@ class Object : public Graphics::IAnimatable,
                                            void *nodeName); // slot 23, 0x00549D80
     virtual void RemoveAllAnimationTrees();                 // slot 24, 0x0054D4A0
     virtual void UpdatePhase(double t, unsigned int phase); // slot 25, 0x00546B90
-    virtual void slot26();                                  // slot 26, 0x0052AE60 (signature not settled)
+    virtual void *slot26();                                 // slot 26, 0x0052AE60 (rootNode)
     virtual float GetClipLength(ECBase::ECString *name,
                                 const void *param); // slot 27, 0x00547210
     virtual bool IsAnimationNodeAdditive(const void *clipName,
@@ -139,7 +139,7 @@ class Object : public Graphics::IAnimatable,
                                          const void *treeName); // slot 29, 0x005473C0
     virtual unsigned char IsAnimationNodeLooping(const void *clipName,
                                                  const void *treeName); // slot 30, 0x005474A0
-    virtual void slot31();                                              // slot 31, 0x004431A0 (signature not settled)
+    virtual unsigned int slot31();                                      // slot 31, 0x004431A0 (unk30)
     virtual bool HasAnimationNode(const ECBase::ECString &treeName,
                                   const ECBase::ECString &nodeName); // slot 32, 0x00546C50
     virtual void AddDependent(Dependency *dependency);      // slot 33, 0x0054DCA0 (push_back on dependents +0x264;
@@ -235,7 +235,7 @@ class Object : public Graphics::IAnimatable,
                                             Math::Vector4f *c6,
                                             Math::Vector4f *c7); // slot 44, 0x0054F930 (adjustor{4} to IRenderable
                                                                  // slot 6, 0x00543010, ret 0x20)
-    virtual void slot45();                                       // slot 45, 0x00439320 (signature not settled)
+    virtual void *slot45();                                      // slot 45, 0x00439320 (&lightNodes)
     virtual void *GetBoundsBoxInterface();                       // slot 46, 0x0054F860
     virtual void *CreateCopy(void *arg);                         // slot 48, 0x0054FE20
     virtual bool SetMorph(const Multithreading::SynchSafePointer<Morph> *morphPointer,

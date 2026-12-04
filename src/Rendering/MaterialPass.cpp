@@ -587,7 +587,7 @@ void Graphics::MaterialPass::ApplyParameters(void *context, void *block)
 }
 
 // FUNCTION: 0x00504AE0
-bool Graphics::MaterialEffectPass::Apply(void *, void *, void *, MaterialParameterBlock *, unsigned int)
+bool Graphics::MaterialEffectPass::Apply(void *, void *, int, MaterialParameterBlock *, unsigned int)
 {
     unsigned count = StageCount(stages);
     Renderer::FrameBufferStage **base = StageData(stages, 0);
@@ -1335,7 +1335,7 @@ bool Graphics::MaterialPass::Load()
 }
 
 // FUNCTION: 0x00506550
-bool Graphics::MaterialPass::Apply(void *batch, void *context, void *drawArg, MaterialParameterBlock *block,
+bool Graphics::MaterialPass::Apply(void *batch, void *context, int instanceCount, MaterialParameterBlock *block,
                                    unsigned int force)
 {
     MaterialParam **begin;
@@ -1382,7 +1382,7 @@ bool Graphics::MaterialPass::Apply(void *batch, void *context, void *drawArg, Ma
     }
 done:
     block->UploadConstantRanges(device);
-    device->DrawBatch(static_cast<Graphics::Batch *>(batch), reinterpret_cast<int>(drawArg), 0xffffffff, 0, 0);
+    device->DrawBatch(static_cast<Graphics::Batch *>(batch), instanceCount, 0xffffffff, 0, 0);
     return true;
 }
 

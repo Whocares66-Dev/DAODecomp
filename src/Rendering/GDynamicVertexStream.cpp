@@ -598,8 +598,8 @@ bool Renderer::GDynamicVertexStream::Initialize()
     ECBase::ECDynArray<VertexStreamEntry> empty(0);
     cachedIndexedBatches[0] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
     indexedBatches[0] = driver->CreateIndexedBatch(indexStream, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
-    primitiveBatches[0] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, reinterpret_cast<int>(elems), 1);
-    lineStripBatch = driver->CreateBatchWithPrimitive(&streams, 1, 4, 0, 0, reinterpret_cast<int>(elems), 1);
+    primitiveBatches[0] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, elems, 1);
+    lineStripBatch = driver->CreateBatchWithPrimitive(&streams, 1, 4, 0, 0, elems, 1);
 
     elems[0].offset = 0;
     elems[0].stream = 0;
@@ -619,7 +619,7 @@ bool Renderer::GDynamicVertexStream::Initialize()
     elems[3].stream = -1;
     streams.GetOrDefault(0)->stride = 20;
     layoutStrides[1] = 20;
-    primitiveBatches[1] = driver->CreateBatchWithPrimitive(&streams, 1, 0, 0, 0, reinterpret_cast<int>(elems), 1);
+    primitiveBatches[1] = driver->CreateBatchWithPrimitive(&streams, 1, 0, 0, 0, elems, 1);
     cachedIndexedBatches[1] = 0;
     indexedBatches[1] = 0;
 
@@ -638,7 +638,7 @@ bool Renderer::GDynamicVertexStream::Initialize()
     layoutStrides[2] = 8;
     cachedIndexedBatches[2] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
     indexedBatches[2] = driver->CreateIndexedBatch(indexStream, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
-    primitiveBatches[2] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, reinterpret_cast<int>(elems), 1);
+    primitiveBatches[2] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, elems, 1);
 
     elems[0].offset = 0;
     elems[0].stream = 0;
@@ -660,7 +660,7 @@ bool Renderer::GDynamicVertexStream::Initialize()
     layoutStrides[3] = 12;
     cachedIndexedBatches[3] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
     indexedBatches[3] = driver->CreateIndexedBatch(indexStream, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
-    primitiveBatches[3] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, reinterpret_cast<int>(elems), 1);
+    primitiveBatches[3] = driver->CreateBatchWithPrimitive(&streams, 3, 0, 0, 0, elems, 1);
 
     indexWriteOffset = 0;
     vertexWriteOffset = 0;

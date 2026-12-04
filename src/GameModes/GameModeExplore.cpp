@@ -1248,6 +1248,21 @@ World::RaycastHit &World::RaycastHit::operator=(const RaycastHit &src)
     return *this;
 }
 
+// folded in the exe with World::RaycastHit::operator= (0x0070B4F0)
+World::RaycastHit::RaycastHit(const RaycastHit &src)
+{
+    position.x = src.position.x;
+    position.y = src.position.y;
+    position.z = src.position.z;
+    type = src.type;
+    objectId = src.objectId;
+    isWalkable = src.isWalkable;
+    reserved1C = src.reserved1C;
+    ownerSimulatable = src.ownerSimulatable;
+    collisionFlags = src.collisionFlags;
+    soundMaterial = src.soundMaterial;
+}
+
 // FUNCTION: 0x0070B540
 bool GameModeExplore::ShouldShowSelectionRings()
 {

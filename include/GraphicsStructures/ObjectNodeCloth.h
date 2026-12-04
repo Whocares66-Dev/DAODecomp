@@ -68,7 +68,7 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     virtual void RenderPasses(void *context, void *pass,
                               void *index);                      // 0x00564760
     virtual bool SetTextureParameter(void *name, void *texture); // 0x005B2260
-    virtual bool RemoveTextureParameter(unsigned int name);      // 0x005B0CB0
+    virtual bool RemoveTextureParameter(void *name);             // 0x005B0CB0
     virtual Renderer::LightState *GetLightState();               // 0x0050FC90
     virtual int GetRoomId();                                     // 0x00564950
     virtual Graphics::IRenderable *GetOwnerRenderable();         // 0x0053D9A0

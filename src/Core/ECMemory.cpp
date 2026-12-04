@@ -180,7 +180,7 @@ bool __cdecl ECMemory::EnsureInitialized()
     bool result = true;
     g_memoryManager = (ECPrivate::MemoryManager *)malloc(sizeof(ECPrivate::MemoryManager));
     new (g_memoryManager) ECPrivate::MemoryManager();
-    ((Stub *)&g_memoryManager->mutex)->NoOp_4(1);
+    g_memoryManager->mutex.SetLockLevel(1);
 
     Multithreading::ScopedLock lock(&g_memoryManager->mutex, false);
     lock.Lock(-1);

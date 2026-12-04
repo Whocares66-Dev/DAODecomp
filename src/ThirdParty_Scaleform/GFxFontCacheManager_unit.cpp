@@ -1144,25 +1144,6 @@ GFxLog* logArg)
 }
 #endif
 
-void GFxFontCacheManagerImpl::UnlockAllGlyphs()
-{
-    GLock::Locker guardVar(&StateLock);
-    if (LockAllInFrame)
-    {
-        VectorGlyphShape *shapeVar = VectorGlyphShapeList.GetFirst();
-        while (!VectorGlyphShapeList.IsNull(shapeVar))
-        {
-            shapeVar->Flags &= ~VectorGlyphShape::LockGlyphFlag;
-            shapeVar = GPodDList<VectorGlyphShape>::GetNext(shapeVar);
-        }
-#ifndef GFC_NO_GLYPH_CACHE
-        Cache.UnlockAllGlyphs();
-#endif
-    }
-    RasterCacheWarning = true;
-    VectorCacheWarning = true;
-}
-
 void GFxFontCacheManagerImpl::RenEventHandler::OnEvent(GRenderer *rendererArg,
                                                        GRenderer::EventHandler::EventType eventTypeArg)
 {

@@ -14,7 +14,7 @@ GFxDataAllocator::~GFxDataAllocator()
     while (pAllocations)
     {
         Block *next = pAllocations->pNext;
-        GFREE_ALIGN(pAllocations);
+        GFREE(pAllocations);
         pAllocations = next;
     }
 }

@@ -1,13 +1,15 @@
 #include "ATL/CW2AEX.h"
 #include <windows.h>
 
+namespace ATL
+{
 #pragma optimize("sy", on)
 #pragma optimize("y", off)
 // Retrieves the current thread's ANSI code page, falling back to the system
 // code page.
 // From src/ThirdParty_ATL/0x00908DE8_FUN_00908DE8.cpp
 // FUNCTION: 0x00908DE8
-unsigned int FUN_00908DE8()
+UINT WINAPI _AtlGetThreadACPFake()
 {
     unsigned int codePage = 0;
     char buffer[7];
@@ -25,8 +27,6 @@ unsigned int FUN_00908DE8()
     return codePage;
 }
 
-namespace ATL
-{
 typedef UINT(WINAPI *ACPFunction)();
 extern ACPFunction g_pfnGetConversionACP;
 // The NT variant of the code-page getter: the thread's ANSI code page is
@@ -36,7 +36,6 @@ UINT WINAPI FUN_00908E4D()
 {
     return CP_THREAD_ACP;
 }
-UINT WINAPI _AtlGetThreadACPFake();
 #pragma optimize("y", off)
 #pragma optimize("s", on)
 // From src/ThirdParty_ATL/0x00908E51_ATL__AtlGetThreadACPThunk.cpp

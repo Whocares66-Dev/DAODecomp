@@ -186,7 +186,7 @@ bool ECResMan::ResourceSource::ListNames(NameList *names, ECBase::ECString *type
 ECResMan::ResourceSource::ResourceSource(const ECBase::ECString &n, int prio, unsigned char f)
     : name(n), map(), list(0), priority(prio), refCount(1), closed(false), open(false), flag6a(f), mutex(true, 0)
 {
-    ((Stub *)&mutex)->NoOp_4(0xb);
+    mutex.SetLockLevel(0xb);
 }
 
 // From src/Resources/0x004E6D10_ECResMan_ResourceSource_ResourceSource.cpp

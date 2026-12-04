@@ -236,4 +236,10 @@ const ECBase::ECString &Physics::RigidBodyPrototype::GetName() const
     return name;
 }
 
+// folded in the exe with Eclipse::IGraphicsInternal::RegisterObject (0x00529510)
+void Physics::RigidBodyPrototype::AddShape(ShapePrototype *shape)
+{
+    shapes.push_back(shape);
+}
+
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

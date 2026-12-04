@@ -4423,182 +4423,177 @@ static bool GAS_IsRelativePathToken(GASStringContext *scArg, const GASString &at
             scArg->GetBuiltin(GASBuiltin__parent).CompareBuiltIn_CaseCheck(athComponentArg, scArg->IsCaseSensitive()));
 }
 
-// 0x0093D340 (checked as FUN_0093D340 in GASEnvironment.cpp)
-bool GASEnvironment::FindVariable(const GetVarParams *paramsArg, bool onlyTargetsArg, GASString *varNameArg) const
+// Resolves a dotted or slash-delimited ActionScript variable/target path in
+// GASEnvironment.
+// FUNCTION: 0x0093D340
+bool GASEnvironment::FindVariable(const GetVarParams *pparams, bool onlyTargets, GASString *varName) const
 {
-    const GASString &athArg = *paramsArg->pVarName;
-    GASValue *resultArg = paramsArg->pResult;
-    const GTL::garray<GASWithStackEntry> *withStackArg = paramsArg->pWithStack;
-    GFxASCharacter **plastTargetArg = paramsArg->ppLastTarget;
-    GASValue *ownerArg = paramsArg->pOwner;
-    if (athArg.IsEmpty())
+    const GASEnvironment *env = this;
+    if (pparams->pVarName->IsEmpty())
     {
-        if (resultArg)
-            resultArg->SetAsCharacter(Target);
+        if (pparams->pResult)
+            pparams->pResult->SetAsCharacter(env->GetTarget());
         return true;
     }
 
-    GASValue currentVar;
-    bool currentFoundVar = false;
-    const char *pVar = athArg.ToCStr();
-    size_t lengthVar = athArg.GetSize();
+    GASValue current;
+    bool currentFound = false;
+    const char *p = pparams->pVarName->ToCStr();
+    size_t length = pparams->pVarName->GetSize();
     static const char *onlySlashesDelim = ":/";
     static const char *const regularDelim = ":./";
-    const char *delimVar = regularDelim;
+    const char *delim = regularDelim;
 
-    if (ownerArg)
-        ownerArg->SetUndefined();
-    if (plastTargetArg)
-        *plastTargetArg = 0;
+    if (pparams->pOwner)
+        pparams->pOwner->SetUndefined();
+    if (pparams->ppLastTarget)
+        *pparams->ppLastTarget = 0;
 
-    GASSERT(Target);
-
-    if (*pVar == '/')
+    if (*p == '/')
     {
-
-        currentVar.SetAsCharacter(Target->GetASRootMovie());
-        currentFoundVar = true;
-        pVar++;
-        lengthVar--;
-        delimVar = onlySlashesDelim;
-        if (ownerArg)
-            *ownerArg = currentVar;
+        current.SetAsCharacter(env->GetTarget()->GetASRootMovie());
+        currentFound = true;
+        p++;
+        length--;
+        delim = onlySlashesDelim;
+        if (pparams->pOwner)
+            *pparams->pOwner = current;
     }
-    else if (*pVar == '.')
+    else if (*p == '.')
     {
-        delimVar = onlySlashesDelim;
+        delim = onlySlashesDelim;
     }
 
-    StringTokenizer arserVar(GetSC(), pVar, lengthVar, delimVar);
-    char sepVar;
+    StringTokenizer parser(env->GetSC(), p, length, delim);
+    char sep = 0;
 
-    bool first_tokenVar = true;
-    while (arserVar.NextToken(&sepVar))
+    bool first_token = true;
+    while (parser.NextToken(&sep))
     {
-        const GASString &tokenVar = arserVar.GetToken();
+        const GASString &token = parser.GetToken();
 
-        if (tokenVar.GetSize())
+        if (token.GetSize())
         {
-            if (varNameArg)
+            if (varName)
             {
-                *varNameArg = tokenVar;
+                *varName = token;
             }
-            GASValue memberVar;
-            bool memberFoundVar = false;
-            if (currentVar.IsCharacter() || (!currentFoundVar && GAS_IsRelativePathToken(GetSC(), tokenVar)))
+            GASValue member;
+            bool memberFound = false;
+            if (current.IsCharacter() || (!currentFound && GAS_IsRelativePathToken(env->GetSC(), token)))
             {
-                if (!currentFoundVar)
+                if (!currentFound)
                 {
-
-                    if (withStackArg && withStackArg->size() > 0)
+                    if (pparams->pWithStack && pparams->pWithStack->size() > 0)
                     {
-                        GASObjectInterface *objVar = (*withStackArg)[withStackArg->size() - 1].GetObjectInterface();
-                        if (objVar->IsASCharacter())
-                            currentVar.SetAsCharacter(objVar->ToASCharacter());
+                        GASObjectInterface *pobj =
+                            (*pparams->pWithStack)[pparams->pWithStack->size() - 1].GetObjectInterface();
+                        if (pobj->IsASCharacter())
+                            current.SetAsCharacter(pobj->ToASCharacter());
                     }
-                    if (currentVar.IsUndefined())
-                        currentVar.SetAsCharacter(Target);
-                    currentFoundVar = true;
+                    if (current.IsUndefined())
+                        current.SetAsCharacter(env->GetTarget());
+                    currentFound = true;
                 }
-                GFxASCharacter *mVar = currentVar.ToASCharacter(this)->GetRelativeTarget(tokenVar, first_tokenVar);
-                if (mVar)
+                GFxASCharacter *pm = current.ToASCharacter(env)->GetRelativeTarget(token, first_token);
+                if (pm)
                 {
-                    memberVar.SetAsCharacter(mVar);
-                    memberFoundVar = true;
+                    member.SetAsCharacter(pm);
+                    memberFound = true;
                 }
             }
-            if (!memberFoundVar)
+            if (!memberFound)
             {
-                if (!currentFoundVar)
+                if (!currentFound)
                 {
-
-                    memberFoundVar = GetVariableRaw(tokenVar, &memberVar, withStackArg);
+                    GASEnvironment::GetVarParams rawParams;
+                    rawParams.pVarName = &token;
+                    rawParams.pResult = &member;
+                    rawParams.pWithStack = pparams->pWithStack;
+                    rawParams.ppLastTarget = 0;
+                    rawParams.pOwner = 0;
+                    rawParams.ExcludeFlags = 0;
+                    memberFound = env->GetVariableRaw(&rawParams);
                 }
                 else
                 {
-                    if (!currentVar.IsObject() && !currentVar.IsCharacter() && !currentVar.IsFunction())
+                    if (!current.IsObject() && !current.IsCharacter() && !current.IsFunction())
                     {
-                        memberVar.SetUndefined();
-                        memberFoundVar = false;
+                        member.SetUndefined();
+                        memberFound = false;
                     }
                     else
                     {
-                        GASObjectInterface *iobjVar = currentVar.ToObjectInterface(this);
-                        if (iobjVar)
+                        GASObjectInterface *piobj = current.ToObjectInterface(env);
+                        if (piobj)
                         {
-                            memberFoundVar =
-                                iobjVar->GetMember(const_cast<GASEnvironment *>(this), tokenVar, &memberVar);
-                            if (!memberFoundVar)
+                            memberFound = piobj->GetMember(const_cast<GASEnvironment *>(env), token, &member);
+                            if (!memberFound)
                             {
-                                memberVar.SetUndefined();
-                                memberFoundVar = false;
+                                member.SetUndefined();
+                                memberFound = false;
                             }
                         }
                     }
                 }
             }
-            if (ownerArg)
-                *ownerArg = currentVar;
-            if ((onlyTargetsArg && !memberVar.IsCharacter()) || !memberFoundVar)
+            if (pparams->pOwner)
+                *pparams->pOwner = current;
+            if ((onlyTargets && !member.IsCharacter()) || !memberFound)
             {
-                currentVar.SetUndefined();
-                currentFoundVar = false;
-                if (arserVar.NextToken(&sepVar))
+                current.SetUndefined();
+                currentFound = false;
+                if (parser.NextToken(&sep))
                 {
-                    if (ownerArg)
-                        ownerArg->SetUndefined();
-                    if (plastTargetArg)
-                        *plastTargetArg = 0;
-                    if (varNameArg)
-                        *varNameArg = GetBuiltin(GASBuiltin_empty_);
+                    if (pparams->pOwner)
+                        pparams->pOwner->SetUndefined();
+                    if (pparams->ppLastTarget)
+                        *pparams->ppLastTarget = 0;
+                    if (varName)
+                        *varName = env->GetBuiltin(GASBuiltin_empty_);
                 }
                 break;
             }
 
-            currentVar = memberVar;
-            currentFoundVar = memberFoundVar;
+            current = member;
+            currentFound = memberFound;
         }
-        if (delimVar == onlySlashesDelim)
+        if (delim == onlySlashesDelim)
         {
-            if (sepVar == ':')
+            if (sep == ':')
             {
-                delimVar = arserVar.SetDelimiters(regularDelim);
-                if (plastTargetArg && currentVar.IsCharacter())
-                {
-                    *plastTargetArg = currentVar.ToASCharacter(this);
-                }
+                delim = parser.SetDelimiters(regularDelim);
+                if (pparams->ppLastTarget && current.IsCharacter())
+                    *pparams->ppLastTarget = current.ToASCharacter(env);
+                goto next_token;
             }
         }
-        else
+        else if (sep == '.')
         {
-            if (sepVar == '.')
-            {
-                if (plastTargetArg && currentVar.IsCharacter())
-                {
-                    *plastTargetArg = currentVar.ToASCharacter(this);
-                }
-            }
+            if (pparams->ppLastTarget && current.IsCharacter())
+                *pparams->ppLastTarget = current.ToASCharacter(env);
+            goto next_token;
         }
-
-        if (sepVar == '/')
+        if (sep == '/')
         {
-            delimVar = arserVar.SetDelimiters(onlySlashesDelim);
+            delim = parser.SetDelimiters(onlySlashesDelim);
         }
-        first_tokenVar = false;
+    next_token:
+        first_token = false;
     }
-    if (plastTargetArg && currentVar.IsCharacter())
+    if (pparams->ppLastTarget && current.IsCharacter())
     {
-        *plastTargetArg = currentVar.ToASCharacter(this);
+        *pparams->ppLastTarget = current.ToASCharacter(env);
     }
-    if (ownerArg && (!ownerArg->IsObject() && !ownerArg->IsCharacter() && !ownerArg->IsFunction()))
+    if (pparams->pOwner &&
+        (!pparams->pOwner->IsObject() && !pparams->pOwner->IsCharacter() && !pparams->pOwner->IsFunction()))
     {
-
-        ownerArg->SetUndefined();
+        pparams->pOwner->SetUndefined();
     }
-    if (!currentFoundVar)
+    if (!currentFound)
         return false;
-    if (resultArg)
-        *resultArg = currentVar;
+    if (pparams->pResult)
+        *pparams->pResult = current;
     return true;
 }
 

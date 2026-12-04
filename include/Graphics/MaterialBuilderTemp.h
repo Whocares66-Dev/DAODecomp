@@ -20,7 +20,6 @@ class MaterialBuilderTemp
     {
         return kind;
     }
-    void SetName(const ECBase::ECString &name);
     unsigned int kind;
 };
 

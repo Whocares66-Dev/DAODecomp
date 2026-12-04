@@ -563,7 +563,7 @@ void GraphicsStructures::ObjectNodeCloth::Render(void *context)
     if (hasUploadedSimulationResults)
     {
         UpdateBonePalette();
-        materialInstance->Render(GetDrawBatch(), context, reinterpret_cast<void *>(instanceCount));
+        materialInstance->Render(GetDrawBatch(), context, instanceCount);
     }
 }
 
@@ -576,7 +576,7 @@ void GraphicsStructures::ObjectNodeCloth::RenderPasses(void *context, void *pass
     }
     if (hasUploadedSimulationResults)
     {
-        materialInstance->RenderPasses(GetDrawBatch(), context, reinterpret_cast<void *>(instanceCount),
+        materialInstance->RenderPasses(GetDrawBatch(), context, instanceCount,
                                        static_cast<Graphics::MaterialPass *>(pass),
                                        reinterpret_cast<unsigned int>(index));
     }
@@ -876,12 +876,12 @@ int GraphicsStructures::ObjectNodeCloth::GetRoomId()
     return GetAssignedRoomId();
 }
 
-bool GraphicsStructures::ObjectNodeCloth::RemoveTextureParameter(unsigned int name)
+bool GraphicsStructures::ObjectNodeCloth::RemoveTextureParameter(void *name)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
-        instance->RemoveTextureParameter(reinterpret_cast<void *>(name));
+        instance->RemoveTextureParameter(name);
     }
     return true;
 }

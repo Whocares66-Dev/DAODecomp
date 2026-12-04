@@ -362,3 +362,9 @@ void D3DDriver::D3DBatchIndex::SetVertexCount(unsigned int count)
 {
     vertexCount = count;
 }
+
+// folded in the exe with Graphics::MaterialObject::GetResourceContext (0x004FE900)
+int D3DDriver::D3DBatchIndex::GetResourceContext()
+{
+    return (int)minVertexIndex;
+}

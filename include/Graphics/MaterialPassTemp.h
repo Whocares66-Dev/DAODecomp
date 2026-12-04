@@ -27,7 +27,7 @@ class MaterialPassTemp : public MaterialBuilderTemp
     virtual void Build();
     virtual void ReadAttributes(const wchar_t **attributes);
     virtual const ECBase::ECString *GetName();        // slot 4 (folded 0x004F9390)
-    virtual void vf14();                              // slot 5 (folded 0x00A11390)
+    virtual ECBase::ECString *vf14();                 // slot 5 (folded 0x00A11390)
     virtual const ECBase::ECString *GetPixelShader(); // slot 6 (folded 0x00571500)
     virtual const ECBase::ECString *GetState();       // slot 7 (folded 0x0054F890)
     virtual MaterialPass *GetPass();                  // slot 8 (folded 0x0069A0D0)

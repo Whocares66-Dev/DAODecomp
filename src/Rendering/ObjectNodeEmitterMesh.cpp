@@ -560,12 +560,12 @@ int GraphicsStructures::ObjectNodeEmitter::GetVertexCount()
     return count;
 }
 
-bool GraphicsStructures::ObjectNodeEmitter::RemoveTextureParameter(unsigned int name)
+bool GraphicsStructures::ObjectNodeEmitter::RemoveTextureParameter(void *name)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
-        instance->RemoveTextureParameter(reinterpret_cast<void *>(name));
+        instance->RemoveTextureParameter(name);
     }
     return true;
 }

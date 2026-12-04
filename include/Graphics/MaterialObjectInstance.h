@@ -107,9 +107,9 @@ class MaterialObjectInstance : public IMemoryFootprint
     MaterialObjectInstance(const void *materialObject); // 0x004F5080
     virtual ~MaterialObjectInstance();                  // 0x004F5220
     virtual void GetMemoryFootprint(int *systemBytes,
-                                    int *otherBytes);  // 0x004F2D80
-    virtual bool Render(void *p1, void *p2, void *p3); // 0x004F5840
-    virtual void VisitResources(void *sink);           // 0x004F2C50
+                                    int *otherBytes);           // 0x004F2D80
+    virtual bool Render(void *p1, void *p2, int instanceCount); // 0x004F5840
+    virtual void VisitResources(void *sink);                    // 0x004F2C50
     bool SelectSemantic(void *name);
     void ApplyDeclaredTextures(const ECBase::ECString &infix);      // 0x004F6310
     void ApplyLightmapTexture(const wchar_t *name);                 // 0x004F64C0
@@ -162,7 +162,7 @@ class MaterialObjectInstance : public IMemoryFootprint
     void *GetVector4ArrayParameter(void *name);                            // 0x004F41D0
     void SetVector4ArrayParameter(void *name, void *values,
                                   bool byReference); // 0x004F4780
-    bool RenderPasses(void *p1, void *p2, void *p3, MaterialPass *pass,
+    bool RenderPasses(void *p1, void *p2, int instanceCount, MaterialPass *pass,
                       unsigned int index); // 0x004F4AC0 (pass: PreparePassBlock's and Apply's)
     void SetTextureParameter(const ECBase::ECString &name,
                              const ECBase::ECString &resourceName); // 0x004F5CE0

@@ -94,7 +94,7 @@ void GraphicsStructures::ObjectNodeTerrain::Render(void *context)
         return;
     if (!reinterpret_cast<MaterialObjectRef *>(materialInstance)->IsValid())
         return;
-    materialInstance->Render(GetDrawBatch(), context, (void *)instanceCount);
+    materialInstance->Render(GetDrawBatch(), context, instanceCount);
 }
 
 // FUNCTION: 0x005B2050

@@ -41,10 +41,7 @@ class CGameEffect : public CDataArrays
     void SetInvalidWord(int word);                                   // 0x00424030
     static unsigned int __cdecl DefineSaveStruct(void *templateSet); // 0x00A659C0
     static void __cdecl SetCreatorFromObjectId(CGameEffect *effect,
-                                               int creatorId);                                             // 0x0079F410
-    static void __stdcall Prepare(CGameEffect *self, int type, float seconds, int creatorId, int ability); // 0x0065C760
-    void Prepare(CGameEffect *self, int type, float seconds, unsigned int creatorId,
-                 int ability); // 0x0065C760: callers pass ScriptCommand* in ecx
+                                               int creatorId); // 0x0079F410
 
     static int s_nextEffectId; // 0x00C1CF10
     static __forceinline int NextEffectId()

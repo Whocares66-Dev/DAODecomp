@@ -104,7 +104,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Render(v
             if (n > 0 && unk50C == 1)
             {
                 unk50C = 0;
-                materialInstance->Render(GetDrawBatch(), context, reinterpret_cast<void *>(1));
+                materialInstance->Render(GetDrawBatch(), context, 1);
             }
         }
     }
@@ -1004,8 +1004,8 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::RenderPa
         {
             if (GetParticleCount() > 0)
             {
-                materialInstance->RenderPasses(GetDrawBatch(), a, reinterpret_cast<void *>(1),
-                                               static_cast<Graphics::MaterialPass *>(b), reinterpret_cast<unsigned>(c));
+                materialInstance->RenderPasses(GetDrawBatch(), a, 1, static_cast<Graphics::MaterialPass *>(b),
+                                               reinterpret_cast<unsigned>(c));
             }
         }
     }

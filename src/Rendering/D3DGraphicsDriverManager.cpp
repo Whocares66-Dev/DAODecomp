@@ -1311,3 +1311,9 @@ bool D3DDriver::D3DGraphicsCapabilitiesDriverManager::vf04()
 {
     return true;
 }
+
+// folded in the exe with 0x004431A0
+int D3DDriver::D3DGraphicsDriverManager::vf14()
+{
+    return capabilitiesManager;
+}

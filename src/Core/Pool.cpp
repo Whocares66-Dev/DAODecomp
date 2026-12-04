@@ -43,7 +43,7 @@ bool ECPrivate::Pool::Initialize(int id, const wchar_t *name, void *a, unsigned 
     {
         return false;
     }
-    ((Stub *)&mutex)->NoOp_4(1);
+    mutex.SetLockLevel(1);
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     wcsncpy(this->name, name, 0x3f);

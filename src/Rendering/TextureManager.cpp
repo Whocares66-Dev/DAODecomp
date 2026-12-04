@@ -494,7 +494,7 @@ TexManager::TextureManager::TextureManager()
     mipSkip = g_textureQuality != 0 ? 1 : 2;
     defaultTexture = static_cast<Graphics::Texture *>(0);
     defaultTextureName = g_defaultMissingTextureName;
-    reinterpret_cast<Stub *>(&mutexB0)->NoOp_4(14);
+    mutexB0.SetLockLevel(14);
     DDSResourceHelper *helper = new DDSResourceHelper();
     Resource::RegisterProcessor(&g_ddsExtension, helper);
     texturePool = new TexturePool();
@@ -504,7 +504,7 @@ TexManager::TextureManager::TextureManager()
     submitResource = driver->CreateTexture2D(1, 1, 1, 0, 3, 1);
     RECT rect = {0, 0, 1, 1};
     Graphics::LockedRect locked;
-    static_cast<Graphics::Texture2D *>(submitResource)->LockLevel(0, reinterpret_cast<int *>(&rect), &locked, 0);
+    static_cast<Graphics::Texture2D *>(submitResource)->LockLevel(0, &rect, &locked, 0);
     *static_cast<int *>(locked.bits) = 0;
     static_cast<Graphics::Texture2D *>(submitResource)->UnlockLevel(0);
 }
@@ -548,7 +548,7 @@ SSP TexManager::TextureManager::CreateRenderTarget(const ECBase::ECString *name,
         rect.right = width;
         Graphics::LockedRect locked;
         Graphics::Texture2D *surface = static_cast<Graphics::Texture2D *>(texture.Get()->GetNativeTexture());
-        surface->LockLevel(0, reinterpret_cast<int *>(&rect), &locked, 0);
+        surface->LockLevel(0, &rect, &locked, 0);
         memset(locked.bits, 0, locked.pitch * height);
         surface->UnlockLevel(0);
     }

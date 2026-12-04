@@ -39,7 +39,7 @@ class D3DGraphicsDriverManager : public Graphics::GraphicsDriverManager
     virtual void ReleaseDriver();                              // slot 2, 0x00865410
     virtual bool Initialize();                                 // slot 3, 0x008653C0
     virtual void Shutdown();                                   // slot 4, 0x00865370
-    virtual void vf14();                                       // slot 5
+    virtual int vf14();                                        // slot 5, 0x004431A0 (capabilitiesManager)
     virtual void DestroyDriver();                              // slot 6, 0x00865830
     virtual Graphics::GraphicsDriver *GetCurrentDriver();      // slot 7, 0x008653B0 (jmp to Graphics::GetCurrentDriver
                                                                // 0x005278C0)

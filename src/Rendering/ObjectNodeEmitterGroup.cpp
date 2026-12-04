@@ -209,4 +209,16 @@ void GraphicsStructures::ObjectNodeEmitterGroup::CollectResourceFootprint(void *
 {
 }
 
+// folded in the exe with Stub::ReturnFalse_4 (0x0091FC50)
+bool GraphicsStructures::ObjectNodeEmitterGroup::vf84(void *)
+{
+    return false;
+}
+
+// folded in the exe with Stub::ReturnFalse_4 (0x0091FC50)
+bool GraphicsStructures::ObjectNodeEmitterGroup::vf88(void *)
+{
+    return false;
+}
+
 } // namespace GraphicsStructures

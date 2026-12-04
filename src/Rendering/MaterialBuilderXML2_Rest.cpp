@@ -851,7 +851,7 @@ void Graphics::MaterialParamTemp::ReadAttributes(const wchar_t **attributes)
         }
         else if (_wcsicmp(attributes[i], L"Type") == 0)
         {
-            SetName(ECBase::ECString(attributes[i + 1]));
+            SetType(ECBase::ECString(attributes[i + 1]));
         }
         else if (_wcsicmp(attributes[i], L"Default") == 0)
         {
@@ -899,7 +899,7 @@ void Graphics::MaterialInternalParamTemp::ReadAttributes(const wchar_t **attribu
         }
         else if (_wcsicmp(attributes[i], L"Type") == 0)
         {
-            SetName(ECBase::ECString(attributes[i + 1]));
+            SetType(ECBase::ECString(attributes[i + 1]));
         }
         else if (_wcsicmp(attributes[i], L"Stage") == 0)
         {
@@ -1906,6 +1906,30 @@ void Graphics::MaterialSemanticTemp::SetName(const ECBase::ECString &value)
 void Graphics::MaterialTechniqueTemp::SetName(const ECBase::ECString &value)
 {
     name = value;
+}
+
+// folded in the exe with Graphics::MaterialPassTemp::SetName (0x0050C500)
+void Graphics::MaterialParamTemp::SetType(const ECBase::ECString &value)
+{
+    type = value;
+}
+
+// folded in the exe with Graphics::MaterialPassTemp::SetName (0x0050C500)
+void Graphics::MaterialInternalParamTemp::SetType(const ECBase::ECString &value)
+{
+    type = value;
+}
+
+// folded in the exe with 0x00A11390
+ECBase::ECString *Graphics::MaterialPassTemp::vf14()
+{
+    return &vertexShader;
+}
+
+// folded in the exe with 0x00A11390
+ECBase::ECString *Graphics::MaterialSemanticTemp::vf14()
+{
+    return &renderClass;
 }
 
 // folded in the exe with 0x00424040

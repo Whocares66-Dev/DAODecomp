@@ -64,11 +64,7 @@ int swprintf(wchar_t *buffer, const wchar_t *format, ...);
 
 int swprintf(wchar_t *, const wchar_t *, ...);
 
-struct NodeVectorView
-{
-    unsigned first, second, last;
-    void resize(int);
-};
+template <> __declspec(noinline) void std::vector<void *>::resize(unsigned int);
 
 class CookedStream
 {
@@ -183,25 +179,25 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeType(int shape)
         value = L"Sphere";
         break;
     }
-    NodeVectorView *v = (NodeVectorView *)&nodes8;
+    GraphicsStructures::NodeVec *v = (GraphicsStructures::NodeVec *)&nodes8;
     struct
     {
         unsigned a;
         unsigned b;
     } volatile tmp;
-    unsigned last = v->last;
-    if (v->second > last)
+    unsigned last = v->f8;
+    if (v->f4 > last)
     {
         _invalid_parameter_noinfo();
     }
     tmp.a = (unsigned)v;
     tmp.b = last;
-    if (last <= v->second)
+    if (last <= v->f4)
     {
         _invalid_parameter_noinfo();
     }
     unsigned p = last - 4;
-    if (p >= ((NodeVectorView *)tmp.a)->last)
+    if (p >= ((GraphicsStructures::NodeVec *)tmp.a)->f8)
     {
         _invalid_parameter_noinfo();
     }
@@ -1135,24 +1131,24 @@ void GraphicsStructures::PHYToXMLBuilder::PushNode(void *element)
 // FUNCTION: 0x005AE990
 int GraphicsStructures::PHYToXMLBuilder::PopNode()
 {
-    NodeVectorView *v = (NodeVectorView *)&nodes8;
+    GraphicsStructures::NodeVec *v = (GraphicsStructures::NodeVec *)&nodes8;
     struct
     {
         unsigned a;
         unsigned b;
     } volatile tmp;
-    unsigned last = v->last;
-    if (v->second > last)
+    unsigned last = v->f8;
+    if (v->f4 > last)
     {
         _invalid_parameter_noinfo();
     }
     tmp.b = last;
-    if (last <= v->second)
+    if (last <= v->f4)
     {
         _invalid_parameter_noinfo();
     }
     unsigned p = last - 4;
-    if (p >= v->last)
+    if (p >= v->f8)
     {
         _invalid_parameter_noinfo();
     }
@@ -1160,7 +1156,7 @@ int GraphicsStructures::PHYToXMLBuilder::PopNode()
     typedef void(__stdcall * DelFn)(void *);
     DelFn f = (DelFn)((*(void ***)e)[2]);
     f(e);
-    unsigned sec = v->second;
+    unsigned sec = v->f4;
     int cnt;
     if (sec == 0)
     {
@@ -1168,10 +1164,10 @@ int GraphicsStructures::PHYToXMLBuilder::PopNode()
     }
     else
     {
-        cnt = (int)(v->last - sec) >> 2;
+        cnt = (int)(v->f8 - sec) >> 2;
     }
     int n = cnt - 1;
-    v->resize(n);
+    nodes8.resize(n);
     return n;
 }
 

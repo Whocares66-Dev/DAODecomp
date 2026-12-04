@@ -19,7 +19,7 @@ class MaterialEffectPass : public MaterialPass
     MaterialEffectPass();          // 0x005064B0
     virtual ~MaterialEffectPass(); // 0x00504E30
     virtual bool Load();           // 0x00505EC0
-    virtual bool Apply(void *batch, void *context, void *drawArg, MaterialParameterBlock *block,
+    virtual bool Apply(void *batch, void *context, int instanceCount, MaterialParameterBlock *block,
                        unsigned int force); // 0x00504AE0
     virtual bool Validate();                // 0x00503970
     virtual void Rebind()

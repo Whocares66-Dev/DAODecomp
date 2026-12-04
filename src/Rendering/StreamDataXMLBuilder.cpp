@@ -1062,3 +1062,15 @@ bool GraphicsStructures::StreamDataXMLBuilder::IsSignaled()
 {
     return isIndexData;
 }
+
+// folded in the exe with 0x004431A0
+int GraphicsStructures::StreamDataXMLBuilder::GetIndexCount()
+{
+    return indexCount;
+}
+
+// folded in the exe with G2DA::GetColumnCount (0x004ECF70)
+unsigned int GraphicsStructures::StreamDataXMLBuilder::GetColumnCount()
+{
+    return reinterpret_cast<unsigned int>(vertexData);
+}

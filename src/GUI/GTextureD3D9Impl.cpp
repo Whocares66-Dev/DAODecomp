@@ -235,8 +235,7 @@ bool Renderer::GTextureD3D9Impl::InitTexture(GImageBase *image, int targetWidth,
 
     for (level = 0; level < levelsNeeded; level++)
     {
-        static_cast<Graphics::Texture2D *>(d3dTexture)
-            ->LockLevel(level, reinterpret_cast<int *>(&sourceRect), &locked, 0);
+        static_cast<Graphics::Texture2D *>(d3dTexture)->LockLevel(level, &sourceRect, &locked, 0);
 
         UInt pitch = sourceImage->GetPitch();
         const UByte *mipData = sourceImage->GetMipLevelData(0, 0, 0, 0);

@@ -265,7 +265,7 @@ void __fastcall TexManager::ColorizeMipLevels(TextureManager *, TextureReference
         r.top = 0;
         r.left = 0;
         r.right = w;
-        tex->LockLevel(i, reinterpret_cast<int *>(&r), &lr, 0);
+        tex->LockLevel(i, &r, &lr, 0);
         unsigned int *bits = (unsigned int *)lr.bits;
         float t;
         if (i == 0)
@@ -738,7 +738,7 @@ Graphics::Texture2D *TexManager::CreateTexture2DFromDDS(const DDSFileHeader *h, 
                 rc.left = 0;
                 rc.bottom = height;
                 rc.right = width;
-                tex->LockLevel(level, reinterpret_cast<int *>(&rc), &lr, 0);
+                tex->LockLevel(level, &rc, &lr, 0);
                 char *dst = (char *)lr.bits;
                 if (fi->id == 4)
                 {
@@ -1023,7 +1023,7 @@ Graphics::Texture2D *TexManager::CreateCompressedTexture2DFromDDS(const DDSFileH
                     rc.left = 0;
                     rc.right = W;
                     Graphics::LockedRect lr;
-                    tex->LockLevel(k, reinterpret_cast<int *>(&rc), &lr, 0);
+                    tex->LockLevel(k, &rc, &lr, 0);
                     unsigned int across = (fi->blockDim - rc.left + rc.right - 1) / fi->blockDim;
                     unsigned int rowBytes = across * fi->dstBpp;
                     char *bits = (char *)lr.bits;
@@ -1307,7 +1307,7 @@ __declspec(noinline) bool TexManager::FillTGADataOp::Execute()
     rect.top = 0;
     rect.left = 0;
     rect.right = ((unsigned short *)this->header)[6];
-    this->texture->LockLevel(0, (int *)&rect, &lr, 0);
+    this->texture->LockLevel(0, &rect, &lr, 0);
     unsigned size = (unsigned)((unsigned short *)this->header)[7] * (unsigned)((unsigned short *)this->header)[6] *
                     *(unsigned *)((char *)this->format + 4);
     memcpy(lr.bits, pvVar2, size);

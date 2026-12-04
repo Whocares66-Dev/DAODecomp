@@ -376,3 +376,9 @@ bool Physics::PhysicsManager::CookClothMesh(void *src, void *owner)
         return true;
     return false;
 }
+
+// folded in the exe with 0x004431A0
+EC::ITimer *Physics::PhysicsManager::GetTimer()
+{
+    return timer;
+}

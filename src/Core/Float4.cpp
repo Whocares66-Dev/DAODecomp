@@ -31,3 +31,12 @@ Math::Float4 &Math::Float4::operator=(const Float4 &other)
     *(int *)&w = p[3];
     return *this;
 }
+
+// folded in the exe with Math::VectorUA4f::VectorUA4f (0x004D4DD0)
+__declspec(noinline) Math::Float4::Float4(float x_, float y_, float z_, float w_)
+{
+    x = x_;
+    y = y_;
+    z = z_;
+    w = w_;
+}

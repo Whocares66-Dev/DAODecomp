@@ -21,11 +21,7 @@ class ObjectNodeBone : public ObjectNode
     {
     }
     // The out-of-line constructor 0x005B0920 takes `this` on the stack with its
-    // arguments and permits null (a custom convention; caller pops 12 bytes):
-    // declared variadic so callers pass it so.
-    ObjectNodeBone(Object *owner, ObjectNodeBoneBlueprint *blueprint, ...) throw();
-    // ObjectNodeBone.cpp writes the same function as a static, until the
-    // whole-program build.
+    // arguments and permits null (a custom convention; caller pops 12 bytes).
     static void *ConstructAt(void *where, void *owner,
                              void *blueprint); // 0x005B0920
     Math::Matrix4x4f bindInverse;              // +0x180

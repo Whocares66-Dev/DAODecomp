@@ -1,4 +1,5 @@
 #include "GraphicsStructures/AgeMapKey.h"
+#include "GraphicsStructures/ModelHierarchyReader.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "Gff4/StructReader.h"
 #include "Math/Float4.h"
@@ -12,12 +13,9 @@
 
 template __declspec(noinline) unsigned int std::vector<GraphicsStructures::AgeMapKey>::size() const;
 
-namespace GraphicsStructures
-{
-bool __stdcall ReadAgeMapElement(Gff4::StructReader *volatile reader, AgeMapKey *element);
-}
 // FUNCTION: 0x0058D0A0
-bool __stdcall GraphicsStructures::ReadAgeMapElement(Gff4::StructReader *volatile reader, AgeMapKey *element)
+bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructReader *volatile reader,
+                                                                 AgeMapKey *element)
 {
     Gff4::StructReader *self = reader;
     float def0 = 0.0f;

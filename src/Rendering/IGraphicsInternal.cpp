@@ -342,7 +342,7 @@ void *Eclipse::IGraphicsInternal::GetDisplayEnumerator()
 // FUNCTION: 0x005277E0
 void Eclipse::IGraphicsInternal::DrawVignette()
 {
-    vignetteMaterial->Render(vignetteMesh, Renderer::GetViewState(), reinterpret_cast<void *>(1));
+    vignetteMaterial->Render(vignetteMesh, Renderer::GetViewState(), 1);
 }
 
 // FUNCTION: 0x00527810
@@ -674,8 +674,7 @@ void Eclipse::IGraphicsInternal::DrawMixGui(const void *arg)
     driverSlots[0x11C / 4](renderThreadDriver,
                            static_cast<SmartData::Attribute<void *> *>(handle->GetDword_0x0())->Get(), 0);
 
-    static_cast<Graphics::MaterialObjectInstance *>(objD)->Render(objE, Renderer::GetViewState(),
-                                                                  reinterpret_cast<void *>(1));
+    static_cast<Graphics::MaterialObjectInstance *>(objD)->Render(objE, Renderer::GetViewState(), 1);
     renderThreadDriver->SetTexture(0, 0);
 }
 

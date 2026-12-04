@@ -180,3 +180,9 @@ bool Vector3::NotEquals3(void *other)
         eq = 0;
     return !(unsigned char)eq;
 }
+
+// folded in the exe with Stub::GetByte_0x10 (0x004FE920)
+int MapItemIteratorImpl::IsValid()
+{
+    return cursor.second;
+}

@@ -90,8 +90,6 @@ class ObjectNodeBlueprint;
 // Mat16 with the matrix question).
 class PhysicsDescription
 {
-  public:
-    void *GetAddress_0x64();
 };
 struct __declspec(align(16)) Mat16
 {

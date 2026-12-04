@@ -1,5 +1,6 @@
 #include "SmartData/Attribute.h"
 #include "CGameObject.h"
+#include "ScriptCommand.h"
 #include "CCObject.h"
 #include "CClientExoApp.h"
 #include "Graphics/ISceneInstance.h"
@@ -13,7 +14,7 @@
 
 // From src/World/0x0065C7D0_IsObjectInArea.cpp
 // FUNCTION: 0x0065C7D0
-bool __stdcall IsObjectInArea(unsigned int objectId, void *area)
+bool ScriptCommand::IsObjectInArea(unsigned int objectId, CCArea *area)
 {
     CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
     bool result = false;

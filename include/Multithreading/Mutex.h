@@ -15,6 +15,7 @@ class Mutex
     Mutex(bool recursive, int unused);
     bool Lock(int timeout);
     bool Unlock();
+    void SetLockLevel(int level); // 0x00455850 (folded Stub::NoOp_4)
     ~Mutex();
     char criticalSection[24]; // +0x0
     unsigned int lockCount;   // +0x18

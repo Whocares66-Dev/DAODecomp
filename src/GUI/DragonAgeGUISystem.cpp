@@ -3510,3 +3510,9 @@ bool GUI::DragonAgeGUISystem::ShowScene(int sceneId)
 {
     return ShowRequestedScene(this, sceneId);
 }
+
+// folded in the exe with Stub::ReturnFalse_4 (0x0091FC50)
+bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToForumsMessage &)
+{
+    return false;
+}

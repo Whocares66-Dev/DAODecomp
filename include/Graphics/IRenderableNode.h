@@ -65,7 +65,7 @@ class IRenderableNode
     virtual unsigned char SetFloatParameter(void *name, float value);  // 0x00559F50 (slot 0x54)
     virtual bool SetTextureParameter(void *name,
                                      void *texture);                    // 0x005B2260 (slot 0x58)
-    virtual bool RemoveTextureParameter(unsigned int name);             // 0x005B0CB0 (slot 0x5C)
+    virtual bool RemoveTextureParameter(void *name);                    // 0x005B0CB0 (slot 0x5C)
     virtual bool GetTextureDefaultName(void *name, void *out);          // 0x60
     virtual void SetFlagBit4(unsigned char on);                         // 0x64
     virtual Renderer::LightState *GetLightState();                      // 0x68

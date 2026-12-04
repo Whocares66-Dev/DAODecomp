@@ -1,4 +1,5 @@
 #include "CGameEffect.h"
+#include "ScriptCommand.h"
 #include "CClientExoApp.h"
 #include "CCAreaOfEffectObject.h"
 #include "CRules.h"
@@ -33,7 +34,7 @@ void CGameEffect::SetInvalidWord(int param_1)
 }
 
 // FUNCTION: 0x0065C760
-void __stdcall CGameEffect::Prepare(CGameEffect *self, int type, float f, int creatorId, int ability)
+void ScriptCommand::Prepare(CGameEffect *self, int type, float f, unsigned int creatorId, int ability)
 {
     if (type > ScriptConst::EFFECT_DURATION_TYPE_INVALID &&
         (type <= 4 || type == ScriptConst::EFFECT_DURATION_TYPE_DEATH))
@@ -47,7 +48,7 @@ void __stdcall CGameEffect::Prepare(CGameEffect *self, int type, float f, int cr
             IsLogSuppressed();
         self->duration = r;
     }
-    SetCreatorFromObjectId(self, creatorId);
+    CGameEffect::SetCreatorFromObjectId(self, (int)creatorId);
     self->abilityId = ability;
 }
 

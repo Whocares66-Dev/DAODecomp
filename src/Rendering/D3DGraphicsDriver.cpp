@@ -1108,14 +1108,14 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatch(void *streamList, uns
 
 // FUNCTION: 0x0086A950
 Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateBatchWithPrimitive(void *streamList, int count, int primitive, int,
-                                                                        int firstVertex, int elements, int)
+                                                                        int firstVertex, void *elements, int)
 {
     typedef ECBase::ECDynArray<Renderer::VertexStreamEntry> Streams;
     Streams &streams = *static_cast<Streams *>(streamList);
     Graphics::VertexStreamMask mask;
     unsigned usage, texcoords;
     unsigned char colors;
-    int *declarationElements = reinterpret_cast<int *>(elements);
+    int *declarationElements = static_cast<int *>(elements);
     GraphicsStructures::GetVertexElementMasks(declarationElements, &usage, &texcoords, &colors);
     mask.SetUsage(usage);
     mask.SetTexCoords(texcoords);

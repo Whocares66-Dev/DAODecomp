@@ -168,3 +168,9 @@ ECBase::ECString *Graphics::MaterialShader::GetName()
 {
     return &name;
 }
+
+// folded in the exe with G2DA::GetColumnCount (0x004ECF70)
+int Graphics::MaterialShader::GetSerial() const
+{
+    return serial;
+}

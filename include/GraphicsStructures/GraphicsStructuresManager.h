@@ -176,6 +176,7 @@ GraphicsStructuresManager *CreateManager();
 void DestroyManager();
 GraphicsStructuresManager *GetManager();
 } // namespace GraphicsStructures
+GraphicsStructures::GraphicsStructuresManager *GetGraphicsStructures(); // 0x007B1730
 
 typedef char GraphicsStructures__GraphicsStructuresManager_off_dependencies
     [offsetof(GraphicsStructures::GraphicsStructuresManager, dependencies) == 0x4 ? 1 : -1];

@@ -258,12 +258,12 @@ int GraphicsStructures::ObjectNodeTerrain::GetRoomId()
     return GetAssignedRoomId();
 }
 
-bool GraphicsStructures::ObjectNodeTerrain::RemoveTextureParameter(unsigned int name)
+bool GraphicsStructures::ObjectNodeTerrain::RemoveTextureParameter(void *name)
 {
     MaterialObjectInstance *instance = materialInstance;
     if (instance != 0)
     {
-        instance->RemoveTextureParameter(reinterpret_cast<void *>(name));
+        instance->RemoveTextureParameter(name);
     }
     return true;
 }
@@ -293,6 +293,12 @@ bool GraphicsStructures::ObjectNodeTerrain::SetTextureParameter(void *name, void
     }
     instance->SetTextureParameter(*static_cast<const ECBase::ECString *>(name), resourceName);
     return true;
+}
+
+// folded in the exe with Stub::GetAddress_0x90 (0x00537D70)
+void *ObjectNodeTerrain::GetBoundingSphere()
+{
+    return &bounds;
 }
 
 } // namespace GraphicsStructures

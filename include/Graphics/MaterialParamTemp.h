@@ -21,6 +21,7 @@ class MaterialParamTemp : public MaterialBuilderTemp
     virtual void Build();
     virtual void ReadAttributes(const wchar_t **attributes);
     virtual int GetParam();
+    void SetType(const ECBase::ECString &value);        // +0x08 (folded 0x0050C500)
     void SetParamName(const ECBase::ECString &value);   // +0x24 (folded with SetVertexShader 0x00509610)
     void SetDefault(const ECBase::ECString &value);     // +0x40 (folded with SetPixelShader 0x005093A0)
     void SetStage(const ECBase::ECString &value);       // 0x00509340

@@ -59,7 +59,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual unsigned char SetFloatParameter(void *name,
                                             float value);        // 0x00559F50
     virtual bool SetTextureParameter(void *name, void *texture); // 0x00559F80
-    virtual bool RemoveTextureParameter(unsigned int name);      // 0x005B0CB0
+    virtual bool RemoveTextureParameter(void *name);             // 0x005B0CB0
     virtual bool GetTextureDefaultName(void *name, void *out);   // 0x0055AFA0
     virtual Renderer::LightState *GetLightState();               // 0x004F6A90
     virtual int GetRoomId();                                     // 0x00564950

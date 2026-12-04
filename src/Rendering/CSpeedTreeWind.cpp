@@ -491,3 +491,9 @@ void GraphicsStructures::CSpeedTreeWind::SetFloat2_0x24(float a, float b)
     bendExponent = a;
     leafExponent = b;
 }
+
+// folded in the exe with Graphics::MaterialParamTemp::GetParam (0x0050AC40)
+unsigned GraphicsStructures::CSpeedTreeWind::GetParam()
+{
+    return windInstances.count;
+}

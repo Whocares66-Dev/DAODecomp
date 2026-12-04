@@ -39,11 +39,6 @@ class Stub
     // 0x00442940: mov eax, dword ptr [ecx]; mov edx, dword ptr [eax + 4]; jmp edx
     void TailCallVirtual_0x4();
     static int __cdecl ReturnMaxInt();
-    // 0x00455850: ret 4
-    void NoOp_4(const char *);
-    void NoOp_4(const wchar_t *);
-    void NoOp_4(int);
-    void NoOp_4(void *);
     // 0x00458A20: push -1; push 0xa70cc3; mov eax, dword ptr fs:[0]; push eax
     void Destroy_Map_WString_0xC_Handle_0x28();
     // 0x004621C0: mov eax, dword ptr [ecx]; ret

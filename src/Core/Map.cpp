@@ -77,14 +77,6 @@ template <> void SoundSetMap::ClearMapOfOwnedVectors()
     entries.clear();
 }
 
-// FUNCTION: 0x005D0B10
-template <> EC::RoomBounds &Map<int, EC::RoomBounds>::FindValue(const int &key)
-{
-    Tree::iterator found;
-    found = entries.find(key);
-    return found != entries.end() ? found->second : defaultValue;
-}
-
 // FUNCTION: 0x00680DE0
 template <> void TeamMap::MapEraseDeleteVector(const int &key)
 {

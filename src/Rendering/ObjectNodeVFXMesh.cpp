@@ -186,7 +186,7 @@ void GraphicsStructures::ObjectNodeMesh::Render(void *context)
     {
         static_cast<Renderer::RenderContext *>(context)->drawnObject = this;
         UpdateBonePalette();
-        materialInstance->Render(GetDrawBatch(), context, reinterpret_cast<void *>(instanceCount));
+        materialInstance->Render(GetDrawBatch(), context, instanceCount);
     }
 }
 
@@ -196,7 +196,7 @@ void GraphicsStructures::ObjectNodeMesh::RenderPasses(void *context, void *pass,
     if (static_cast<unsigned int>(instanceCount) > 0)
     {
         static_cast<Renderer::RenderContext *>(context)->drawnObject = this;
-        materialInstance->RenderPasses(GetDrawBatch(), context, reinterpret_cast<void *>(instanceCount),
+        materialInstance->RenderPasses(GetDrawBatch(), context, instanceCount,
                                        static_cast<Graphics::MaterialPass *>(pass),
                                        reinterpret_cast<unsigned int>(index));
     }
@@ -1202,4 +1202,10 @@ bool GraphicsStructures::ObjectNodeMesh::slot0F()
 int GraphicsStructures::ObjectNodeMesh::GetKind()
 {
     return 1;
+}
+
+// folded in the exe with Stub::GetDword_0x3C (0x004F6A90)
+Renderer::LightState *GraphicsStructures::ObjectNodeMesh::GetLightState()
+{
+    return static_cast<Renderer::LightState *>(lightState1BC);
 }

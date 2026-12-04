@@ -221,12 +221,12 @@ void Graphics::MaterialStateOverride::SetInstance(MaterialObjectInstance *owner)
 
 // From src/Rendering/0x004F5840_Graphics_MaterialObjectInstance_Render.cpp
 // FUNCTION: 0x004F5840
-bool Graphics::MaterialObjectInstance::Render(void *p1, void *p2, void *p3)
+bool Graphics::MaterialObjectInstance::Render(void *p1, void *p2, int instanceCount)
 {
     unsigned int index = 0;
     if (inst44 != 0)
     {
-        bool r = inst44->Render(p1, p2, p3);
+        bool r = inst44->Render(p1, p2, instanceCount);
         if (unk48 == 1)
             SetInstanceOverride(0, 0);
         return r;
@@ -276,7 +276,7 @@ bool Graphics::MaterialObjectInstance::Render(void *p1, void *p2, void *p3)
                 PreparePassBlock(pass, index);
                 ApplyPassParameters(pass, index);
                 MaterialParameterBlock *block = passBlocks[index];
-                if (!pass->Apply(p1, p2, p3, block, force))
+                if (!pass->Apply(p1, p2, instanceCount, block, force))
                 {
                     if (flag10 == 1)
                     {

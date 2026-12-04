@@ -449,7 +449,7 @@ void GraphicsStructures::Object::SetAnimationScale(float scale)
 GraphicsStructures::ObjectNode *GraphicsStructures::Object::FindNodeByName(const ECBase::ECString *name)
 {
     if (rootNode != 0)
-        return rootNode->FindNodeByName(name);
+        return rootNode->FindDescendant(name);
     return 0;
 }
 
@@ -4884,6 +4884,42 @@ template <> inline __declspec(noinline) void std::vector<unsigned __int64>::resi
     unsigned __int64 value;
     *reinterpret_cast<unsigned *>(&value) = 0;
     resize(newSize, value);
+}
+
+// folded in the exe with Eclipse::IGraphicsInternal::GetCurrentScene (0x0052AE60)
+void *GraphicsStructures::Object::slot26()
+{
+    return rootNode;
+}
+
+// folded in the exe with 0x004431A0
+unsigned int GraphicsStructures::Object::slot31()
+{
+    return unk30;
+}
+
+// folded in the exe with Stub::SetDword_0x28 (0x0054F750)
+void GraphicsStructures::Object::slot16(int value)
+{
+    unk30 = static_cast<unsigned int>(value);
+}
+
+// folded in the exe with Stub::GetAddress_0x68 (0x00439320)
+void *GraphicsStructures::Object::slot45()
+{
+    return &lightNodes;
+}
+
+// folded in the exe with Stub::SetDword_0x28 (0x0054F750)
+void GraphicsStructures::Object::vf1C(unsigned int value)
+{
+    unk34 = value;
+}
+
+// folded in the exe with G2DA::GetColumnCount (0x004ECF70)
+unsigned int GraphicsStructures::Object::GetColumnCount()
+{
+    return groupsMask;
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

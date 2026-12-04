@@ -40,7 +40,7 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
     } // secondary table thunk 0x005B2490
     virtual Graphics::IBaseObject *GetOwnerObject();                  // 0x00541610
     virtual bool SetTextureParameter(void *name, void *texture);      // 0x005B2260
-    virtual bool RemoveTextureParameter(unsigned int name);           // 0x005B0CB0
+    virtual bool RemoveTextureParameter(void *name);                  // 0x005B0CB0
     virtual int GetRoomId();                                          // 0x00564950
     virtual void *GetBoundingSphere();                                // 0x00537D70
     virtual void GetWorldPosition(float *out);                        // secondary table thunk 0x005B2430

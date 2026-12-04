@@ -26,7 +26,7 @@ class Texture2D : public TextureInternal
     virtual bool LockTopLevel(int *width, int *height, int *pitch,
                               void **bits); // slot 16, 0x00554C50
     virtual bool UnlockTopLevel();          // slot 17, 0x005545C0
-    virtual void LockLevel(int level, int *rect, LockedRect *locked,
+    virtual void LockLevel(int level, const void *rect, LockedRect *locked,
                            unsigned flags) = 0; // slot 21
     virtual void UnlockLevel(int level) = 0;    // slot 22
 

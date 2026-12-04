@@ -844,16 +844,16 @@ void Graphics::MaterialObjectInstance::ClearParameters()
 }
 
 // FUNCTION: 0x004F4AC0
-bool Graphics::MaterialObjectInstance::RenderPasses(void *p1, void *p2, void *p3, MaterialPass *pass,
+bool Graphics::MaterialObjectInstance::RenderPasses(void *p1, void *p2, int instanceCount, MaterialPass *pass,
                                                     unsigned int index)
 {
     if (!flag10)
-        return Render(p1, p2, p3);
+        return Render(p1, p2, instanceCount);
 
     PreparePassBlock(pass, index);
     ApplyPassParameters(pass, index);
     MaterialParameterBlock *block = passBlocks[index];
-    bool result = pass->Apply(p1, p2, p3, block, false);
+    bool result = pass->Apply(p1, p2, instanceCount, block, false);
     if (!result)
     {
         MaterialObjectManager *manager = MaterialObjectManager::Get();

@@ -425,3 +425,9 @@ int GraphicsStructures::ObjectNodeLight::Get()
 {
     return affectDomain;
 }
+
+// folded in the exe with Stub::ReturnZero (0x004137B0)
+int Graphics::IAnimatableNode::vf30()
+{
+    return 0;
+}

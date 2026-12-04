@@ -1601,3 +1601,17 @@ void Renderer::LightManagerDefault::ChooseLightsOf(LightSourceObject *volatile o
 }
 
 // FUNCTION: 0x00463DB0 std::vector<General::SafePointer<Renderer::ObjectNodeLightReference>>::push_back
+
+// the exe folds this body with Graphics::ISceneSubManager::OnObjectEvent (0x00810D30)
+void Renderer::LightManagerDefault::OnObjectEvent(void *object, int kind)
+{
+    switch (kind)
+    {
+    case 1:
+        RemoveObject(object);
+        break;
+    case 2:
+        AddObject(object);
+        break;
+    }
+}

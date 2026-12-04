@@ -36,7 +36,7 @@ class IAnimatable
   public:
     virtual ~IAnimatable()
     {
-    }                                                         // slot  0
+    } // slot  0
     virtual void vfunction1(void *array) = 0;                 // slot  1, 0x005494F0
     virtual Animation::AnimationTask *GetAnimationTask() = 0; // slot  2, 0x0054F660 (returns Object +0x2A4;
                                                               // UpdateAnimationNow 0x00549600 calls its Execute)
@@ -83,7 +83,7 @@ class IAnimatable
     virtual void RemoveAllAnimationTrees() = 0;                 // slot 24, 0x0054D4A0
     virtual void UpdatePhase(double t,
                              unsigned int phase) = 0; // slot 25, 0x00546B90
-    virtual void slot26() = 0;                        // slot 26, 0x0052AE60 (signature not settled)
+    virtual void *slot26() = 0;                       // slot 26, 0x0052AE60 (rootNode)
     virtual float GetClipLength(ECBase::ECString *name,
                                 const void *param) = 0; // slot 27, 0x00547210
     virtual bool IsAnimationNodeAdditive(const void *clipName,
@@ -92,10 +92,10 @@ class IAnimatable
                                          const void *treeName) = 0; // slot 29, 0x005473C0
     virtual unsigned char IsAnimationNodeLooping(
         const void *clipName,
-        const void *treeName) = 0; // slot 30, 0x005474A0 (not bool:
-                                   // AnimBase::IsAnimationLooping 0x00A5E99C
-                                   // tests al and setne; it returns a byte local)
-    virtual void slot31() = 0;     // slot 31, 0x004431A0 (signature not settled)
+        const void *treeName) = 0;     // slot 30, 0x005474A0 (not bool:
+                                       // AnimBase::IsAnimationLooping 0x00A5E99C
+                                       // tests al and setne; it returns a byte local)
+    virtual unsigned int slot31() = 0; // slot 31, 0x004431A0 (unk30)
     virtual bool HasAnimationNode(const ECBase::ECString &treeName,
                                   const ECBase::ECString &nodeName) = 0; // slot 32, 0x00546C50
     virtual void AddDependent(

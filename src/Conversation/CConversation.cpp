@@ -2336,3 +2336,8 @@ int __cdecl Conversation::ResolveObjectTag(ECBase::ECString *tag, int ownerId, i
     }
     return -1;
 }
+
+// folded in the exe with Stub::NoOp_4 (0x00455850)
+__declspec(noinline) void Conversation::OnMissingSpeaker(int)
+{
+}

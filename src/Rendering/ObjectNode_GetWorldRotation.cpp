@@ -9,6 +9,7 @@
 #include <string>
 #include "GraphicsStructures/ObjectNode.h"
 #include "Physics/PhysicsObject.h"
+#include "Physics/RigidBodyPrototype.h"
 #include "Quaternion.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
@@ -487,8 +488,9 @@ void GraphicsStructures::ObjectNode::AttachPhysicsActors(void *physicsScene)
     PhysicsDescription *description = blueprint->physicsDescription;
     if (description)
     {
-        void *actor = ((Physics::PhysicsObject *)physicsScene)
-                          ->FindActorByLooseName(*(const ECBase::ECString *)description->GetAddress_0x64());
+        void *actor =
+            ((Physics::PhysicsObject *)physicsScene)
+                ->FindActorByLooseName(reinterpret_cast<Physics::RigidBodyPrototype *>(description)->GetName());
         if (actor != 0)
         {
             SetPhysicsActor(actor);

@@ -23,6 +23,6 @@ class IAnimatableNode
     virtual void GetBindMatrices(float *, float *) = 0;
     virtual void *GetName() = 0;
     virtual Graphics::IRenderableNode *vf2C();
-    virtual void vf30();
+    virtual int vf30();
 };
 } // namespace Graphics

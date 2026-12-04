@@ -223,4 +223,10 @@ void *GraphicsStructures::ObjectNodeCrust::GetName()
     return ObjectNode::GetName();
 }
 
+// folded in the exe with GASTextFieldObject::GetKind (0x008CED90)
+int ObjectNodeCrust::GetKind() const
+{
+    return 13;
+}
+
 } // namespace GraphicsStructures

@@ -197,8 +197,7 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
                                        (Quaternion *)&q, (float)(rot[0] * 0.017453279346227646),
                                        (float)(rot[1] * 0.017453279346227646), (float)(rot[2] * 0.017453279346227646)));
                     shape->collisionMask = 0x1001020;
-                    ((Eclipse::IGraphicsInternal *)&proto)
-                        ->Eclipse::IGraphicsInternal::RegisterObject((Graphics::IBaseObject *)shape);
+                    proto.AddShape(shape);
                     shape = 0;
                 }
             }

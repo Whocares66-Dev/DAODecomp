@@ -95,7 +95,7 @@ class ObjectNodeEmitter : public ObjectNode, public Graphics::IRenderableNode
     virtual unsigned char SetFloatParameter(void *name,
                                             float value);        // 0x00559F50
     virtual bool SetTextureParameter(void *name, void *texture); // 0x00559F80
-    virtual bool RemoveTextureParameter(unsigned int name);      // 0x005B0CB0
+    virtual bool RemoveTextureParameter(void *name);             // 0x005B0CB0
     virtual bool GetTextureDefaultName(void *name, void *out);   // 0x0055AFA0
     virtual Graphics::IRenderable *GetOwnerRenderable();         // 0x0053D9A0
 

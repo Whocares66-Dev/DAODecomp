@@ -697,7 +697,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
             {
                 ECBase::ECString::Format(&speakerName, L"Missing - %ls",
                                          (const wchar_t *)conversation->GetLineSpeakerTag(line));
-                ((Stub *)conversation)->NoOp_4(line);
+                conversation->OnMissingSpeaker(line);
             }
             ECBase::ECString display;
             display = *text.GetText();

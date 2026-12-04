@@ -34,7 +34,7 @@ class MaterialPass : public IMemoryFootprint
     virtual bool Load();                                     // 0x00506520
     // slot 3 (vftable 0x00AF434C: 0x00506550, ret 0x14, al result;
     // MaterialObjectInstance::Render 0x004F5840 calls it per pass)
-    virtual bool Apply(void *batch, void *context, void *drawArg, MaterialParameterBlock *block,
+    virtual bool Apply(void *batch, void *context, int instanceCount, MaterialParameterBlock *block,
                        unsigned int force);                  // 0x00506550
     virtual bool Validate();                                 // 0x005040F0
     virtual void Rebind();                                   // 0x00505ED0

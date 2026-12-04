@@ -188,27 +188,7 @@ GraphicsStructures::ObjectNodeBlueprint::~ObjectNodeBlueprint()
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
-namespace GraphicsStructures
-{
-void __stdcall AddExportBinding(Object *owner, void *source, void *destination, unsigned char size);
-}
 template __declspec(noinline) void std::vector<GraphicsStructures::Object::ExportCopy>::resize(unsigned int);
-
-// FUNCTION: 0x00571E20
-void __stdcall GraphicsStructures::AddExportBinding(Object *owner, void *source, void *destination, unsigned char size)
-{
-    typedef Object::ExportCopy ExportCopy;
-    ECBase::ECDynArray<ExportCopy> &copies = owner->exportCopies;
-    unsigned count = copies.size();
-    _ReadWriteBarrier();
-    if (count == copies.capacity())
-        copies.reserve(count + 4);
-    copies.resize(count + 1);
-    ExportCopy &copy = copies[count];
-    copy.size = size;
-    copy.source = source;
-    copy.destination = destination;
-}
 
 // FUNCTION: 0x00571ED0
 GraphicsStructures::ObjectNodeBlueprint::ObjectNodeBlueprint()
@@ -385,4 +365,33 @@ void GraphicsStructures::ObjectNodeBlueprint::AttachToObject(void *, void *)
 void *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0x40()
 {
     return bindMatrix;
+}
+
+// folded in the exe with Stub::GetAddress_0x80 (0x00533030)
+void *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0x80()
+{
+    return bindInverseMatrix;
+}
+
+// folded in the exe with Stub::GetAddress_0xC0 (0x00571510)
+ECBase::ECString *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0xC0()
+{
+    return &name;
+}
+
+// FUNCTION: 0x00571E20
+void GraphicsStructures::ObjectNodeBlueprint::AddExportBinding(Object *owner, void *source, void *destination,
+                                                               unsigned char size)
+{
+    typedef Object::ExportCopy ExportCopy;
+    ECBase::ECDynArray<ExportCopy> &copies = owner->exportCopies;
+    unsigned count = copies.size();
+    _ReadWriteBarrier();
+    if (count == copies.capacity())
+        copies.reserve(count + 4);
+    copies.resize(count + 1);
+    ExportCopy &copy = copies[count];
+    copy.size = size;
+    copy.source = source;
+    copy.destination = destination;
 }

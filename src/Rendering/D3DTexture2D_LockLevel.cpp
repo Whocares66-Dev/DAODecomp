@@ -37,7 +37,7 @@ __forceinline unsigned CubeFaceFlags(unsigned a)
 
 // From src/Rendering/0x00876250_D3DDriver_D3DTexture2D_LockLevel.cpp
 // FUNCTION: 0x00876250
-void D3DDriver::D3DTexture2D::LockLevel(int level, int *rect, Graphics::LockedRect *out, unsigned mask)
+void D3DDriver::D3DTexture2D::LockLevel(int level, const void *rect, Graphics::LockedRect *out, unsigned mask)
 {
     if (pool == 0)
     {
@@ -80,7 +80,7 @@ void D3DDriver::D3DTexture2D::LockLevel(int level, int *rect, Graphics::LockedRe
     flags *= 8;
     flags |= mask & 2;
     flags *= 8;
-    typedef long(__stdcall * LockFn2)(void *, int, void *, void *, unsigned);
+    typedef long(__stdcall * LockFn2)(void *, int, void *, const void *, unsigned);
     ((LockFn2)(*(void ***)deviceTexture)[19])(deviceTexture, level, out, rect, flags);
 }
 

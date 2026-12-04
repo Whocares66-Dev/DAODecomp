@@ -17,7 +17,7 @@ class __declspec(align(16)) ObjectNodeCrust : public ObjectNode
     virtual void UpdateWorldTransform(void *, void *, void *);
     virtual void ClearAttachDependency();
     virtual void DeleteAttachDependency();
-    virtual void GetKind() const;
+    virtual int GetKind() const;
     virtual void GetMemoryFootprint(int *, int *);
     static void *Create(void *, void *, void *);
     static void *CreateObjectNodeCrust(void *, void *, void *);

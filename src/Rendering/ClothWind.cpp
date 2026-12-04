@@ -451,3 +451,10 @@ void GraphicsStructures::ClothWind::SetWorldWindSamplePeriod(float seconds)
 {
     worldWindSamplePeriod = seconds;
 }
+
+// folded in the exe with Stub::SetFloatPair_0x10 (0x005BDE60)
+void GraphicsStructures::ClothWind::SetChannelResponse(float response, float rateLimit)
+{
+    channelResponse = response;
+    channelRateLimit = rateLimit;
+}
