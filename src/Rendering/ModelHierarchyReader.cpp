@@ -1170,12 +1170,12 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachment(Gff4::StructR
                 reader->ReadFloatVector3(
                     &v, reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MMHClothAttachmentLocalPos),
                     &def.x);
-                Math::VectorUA4f pos;
+                Math::Vector4f pos;
                 pos.x = v.x;
                 pos.y = v.y;
                 pos.z = v.z;
                 pos.w = 1.0f;
-                // the position is copy-constructed in place (VectorUA4f's copy constructor 0x004621A0)
+                // the position is copy-constructed in place (VectorUA4f(const Vector4f &) 0x004621A0)
                 reinterpret_cast<Math::VectorUA4f *>(&att.localPos)->Math::VectorUA4f::VectorUA4f(pos);
             }
         }

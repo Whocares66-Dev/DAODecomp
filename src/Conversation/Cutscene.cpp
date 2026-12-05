@@ -6000,7 +6000,7 @@ void EC::Cutscene::Actor::ActionJumpToPlace::Update(float dt, float tLocal)
                         Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(&direction)) * 0.017453279346227646);
                     Quaternion *facing = rotation.FromAxisAngle(&axis.x, angle);
                     reinterpret_cast<Math::VectorUA4f *>(&orientation)
-                        ->Math::VectorUA4f::VectorUA4f(*reinterpret_cast<const Math::VectorUA4f *>(facing));
+                        ->Math::VectorUA4f::VectorUA4f(*reinterpret_cast<const Math::Vector4f *>(facing));
                 }
             }
 

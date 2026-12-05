@@ -533,7 +533,7 @@ Math::Point4f *NewPoint4fArray(unsigned int count)
 
 // From src/Core/VectorUA4f.cpp
 // FUNCTION: 0x004621A0
-Math::VectorUA4f::VectorUA4f(const VectorUA4f &o)
+Math::VectorUA4f::VectorUA4f(const Math::Vector4f &o)
 {
     x = o.x;
     y = o.y;

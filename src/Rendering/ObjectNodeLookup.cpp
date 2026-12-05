@@ -229,7 +229,8 @@ bool GraphicsStructures::Object::AttachToObjectNode(Object *targetObject, Object
         {
             if (((ObjectAttachDependency *volatile &)attach)->IsObjectAttachment())
             {
-                ((ObjectAttachDependency *volatile &)attach)->SetOffsetRotation(Math::VectorUA4f(*offsetRotation));
+                ((ObjectAttachDependency *volatile &)attach)
+                    ->SetOffsetRotation(Math::VectorUA4f(*(const Math::Vector4f *)offsetRotation));
             }
         }
         transformsPending = true;

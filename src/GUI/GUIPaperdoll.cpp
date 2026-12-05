@@ -4042,10 +4042,10 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(void *structReader, bool applyRaceRul
                 vector.parameter = element.ReadWStringById(Gff4::FieldId::MorphMatParamName, ECBase::ECString());
                 vector.component = ReadDwordField(element, Gff4::FieldId::MorphMatParamIndex, 0);
                 Math::Vector4f fallback(0.0f, 0.0f, 0.0f, 1.0f);
-                __declspec(align(16)) Math::VectorUA4f read(Math::VectorUA4f::Uninitialized);
+                Math::Vector4f read;
                 element.ReadFloatVector4(
                     &read, element.GetTemplateView().FindFieldById(Gff4::FieldId::MorphMatParamVector), &fallback.x);
-                vector.vector.Math::VectorUA4f::VectorUA4f(static_cast<const void *>(&read));
+                vector.vector.Math::VectorUA4f::VectorUA4f(read);
                 ECBase::ECDynArray<HeadPreset::MaterialVector> &entries = morphRecipe->materials;
                 entries.push_back(vector);
             }

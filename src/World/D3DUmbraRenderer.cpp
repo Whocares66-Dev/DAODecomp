@@ -262,12 +262,12 @@ void D3DDriver::D3DUmbraRenderer::DrawLine(void *from, void *to, void *color)
     tmp.y = ((float *)from)[1];
     tmp.z = ((float *)from)[2];
     tmp.w = 1.0f;
-    ((Math::VectorUA4f *)&line.from)->Math::VectorUA4f::VectorUA4f(*(const Math::VectorUA4f *)&tmp);
+    ((Math::VectorUA4f *)&line.from)->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&tmp);
     tmp.x = ((float *)to)[0];
     tmp.y = ((float *)to)[1];
     tmp.z = ((float *)to)[2];
     tmp.w = 1.0f;
-    ((Math::VectorUA4f *)&line.to)->Math::VectorUA4f::VectorUA4f(*(const Math::VectorUA4f *)&tmp);
+    ((Math::VectorUA4f *)&line.to)->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&tmp);
     line.c0 = ((unsigned *)color)[0];
     line.c1 = ((unsigned *)color)[1];
     line.c2 = ((unsigned *)color)[2];

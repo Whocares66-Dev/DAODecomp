@@ -1465,7 +1465,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(void *gffStruct)
                                 static_cast<FBFloat32Resource *>(resource)->SetValue(value.ReadFloat());
                                 break;
                             case 4: {
-                                Math::VectorUA4f v(reinterpret_cast<const Math::VectorUA4f &>(value.ReadVector4()));
+                                Math::VectorUA4f v(value.ReadVector4());
                                 reinterpret_cast<Math::VectorUA4f *>(
                                     static_cast<FBVector4fResource *>(resource)->vecRaw)
                                     ->Math::VectorUA4f::VectorUA4f(&v);
