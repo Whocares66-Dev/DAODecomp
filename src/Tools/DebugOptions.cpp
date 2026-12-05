@@ -25,8 +25,9 @@ extern CClientOptions *g_ClientOptions;
 float *DebugOptions::GetSliderRange(void *name)
 {
     // the slider ranges have WStringMap's shape (map, name, default at +0x28)
-    return reinterpret_cast<float *>(&reinterpret_cast<WStringMap<Range> &>(sliderRanges)
-                                          .GetOrDefault(*static_cast<const ECBase::ECString *>(name)));
+    return &reinterpret_cast<WStringMap<Range> &>(sliderRanges)
+                .GetOrDefault(*static_cast<const ECBase::ECString *>(name))
+                .a;
 }
 
 // FUNCTION: 0x006F8A80

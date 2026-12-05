@@ -1,25 +1,10 @@
-// The original translation unit of the object 0x0076D3C0..0x00771540 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of CameraControllerExplore (0x0076EA20..0x00771540), functions in exe order.
 
-#include "GameModeFlyCam.h"
 #include "MapWithDescriptor.h"
-#include "GameMode.h"
-#include "Messages/MessageObserver.h"
-#include "SmartData/IAttribute.h"
-#include "Messages/MessageReceiver.h"
-#include "Messages/Observer.h"
-#include "Messages/Observable.h"
-#include "ECBase/ECHashMap.h"
-#include "ECBase/ECHashParams.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/InternalStorage.h"
-#include "SmartData/NamedMemberLookup.h"
-#include "SmartData/ObserverNotification.h"
-#include "SmartData/SmartObject.h"
+#include "CameraControllerExplore.h"
 #include "CameraRig.h"
 #include "Input.h"
 #include "Quaternion.h"
-#include "GameModeData.h"
 #include "InputModes.h"
 #include "EclipseGame.h"
 #include "Eclipse/IPlatform.h"
@@ -30,22 +15,50 @@
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 #include "NoWinClassMacros.h"
+#include "CCCreature.h"
+#include "CCModule.h"
+#include "CClientExoApp.h"
+#include "GameModeController.h"
+#include "GameModeExplore.h"
+#include <windows.h>
+#include "ECBase/ECString.h"
+#include "OnlineFeatures.h"
+#include "SmartData/TokenManager.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include <new>
+#include "ECMemory/ECMemory.h"
+#include "InputMapper.h"
+#include "IGUISystem.h"
+#include "CCArea.h"
+#include "CCPlaceable.h"
+#include "ECBase/ECDynArray.h"
+#include "LocString.h"
+#include "CCParty.h"
+#include "Camera.h"
+#include <Math/Vector3f.h>
+#include "CCCombatData.h"
+#include "CCObject.h"
+#include "CClientOptions.h"
+#include "EC/ChunkManager.h"
+#include "GroupHostility.h"
+#include "World.h"
+#include <Math/Plane.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include <ostream>
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include <dao_x87.h>
+#include "Camera/VectorEase.h"
+#include <Math/SineEase.h>
 
-extern const double DAT_00B1D690;
+extern Eclipse::IGraphicsInternal *g_graphics;
 
-extern const double DAT_00B02CC0;
+extern CClientExoApp *g_clientExoApp;
 
-extern const double DAT_00B1D6A0;
+extern CClientOptions *g_ClientOptions;
 
-Messages::ClassInfo GameModeFlyCam::s_classInfo = {-1, 0};
-
-namespace SmartData
-{
-typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup,
-                  InternalStorage, ObserverNotification>
-    ObjectAttribute;
-
-}
+extern "C" DWORD __stdcall GetTickCount();
 
 __forceinline void *operator new(unsigned int, Quaternion *p)
 {
@@ -67,27 +80,6 @@ __forceinline bool IsKeyDown(int key)
     return Input::Get()->IsDown(&key);
 }
 
-// The input mode names are the caller's temporaries (no /GS buffer cookie, as
-// the original): inline helpers taking them by const reference (AGENTS.md's
-// string rules).
-static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Activate(&slot, name);
-}
-
-static __forceinline void ActivateInputMode(const ECBase::ECString &name)
-{
-    int slot = 0;
-    InputModes::Get()->Activate(&slot, name);
-}
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern const float g_cameraFarClipDistance;
-
-extern const float g_minPitchDegrees;
-
 static __forceinline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
 {
     return game->platform;
@@ -98,178 +90,6 @@ struct __declspec(align(16)) AlignedVector
     Vector3 xyz;
     float w;
 };
-
-#include "TutorialControl.h"
-#include "CCCreature.h"
-#include "CCModule.h"
-#include "CClientExoApp.h"
-#include "NextPageMessage.h"
-#include "MessageRegistry.h"
-#include "Messages/Private/MessageHandler.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "PrevPageMessage.h"
-#include "GameModeController.h"
-#include "LodManager.h"
-#include "GameModeDialog.h"
-#include "GameModeExplore.h"
-#include "PlayerSteering.h"
-#include <windows.h>
-#include "ECBase/ECString.h"
-#include "OnlineFeatures.h"
-#include "SaveLoadProxy.h"
-#include "CAmbientDialogManager.h"
-#include "SmartData/TokenManager.h"
-#include "GUI/DragonAgeGUISystem.h"
-#undef GameModeData
-
-extern LodManager g_lodManager;
-
-void *GetControlledCreature();
-
-static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Deactivate(&slot, name);
-}
-
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
-class GameModeController;
-
-class CameraRig;
-
-extern CClientExoApp *g_clientExoApp;
-
-static __forceinline void SetCursorText(IGUISystem *gui, const ECBase::ECString &text)
-{
-    gui->SetCursor(const_cast<ECBase::ECString *>(&text));
-}
-
-static __forceinline int GetLastAxisX(const GameMode *mode)
-{
-    return mode->lastAxis.x;
-}
-
-static __forceinline int GetLastAxisY(const GameMode *mode)
-{
-    return mode->lastAxis.y;
-}
-
-// the exe calls the import thunk 0x0041E870 directly (no dllimport)
-extern "C" DWORD __stdcall GetTickCount();
-
-static __forceinline void SetPlatformCursor(const ECBase::ECString &name)
-{
-    GetPlatform(EclipseGame::Get())->SetCursorByName(const_cast<ECBase::ECString *>(&name));
-}
-
-// The token manager's object is cleared by name: the name is the caller's
-// temporary.
-static __forceinline void ClearTokenObject(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    manager->ClearObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
-}
-
-#undef CreateDirectory
-#include <time.h>
-#include <new>
-#include "ECMemory/ECMemory.h"
-#include "Console/Console.h"
-#include "InputMapper.h"
-#include "SpellRimSlots.h"
-#include "GameModeCombat.h"
-#include "GameModeDead.h"
-#include "GameModeCutscene.h"
-#include "GameModeFixed.h"
-#include "GameModeGUI.h"
-#include "GameModePregame.h"
-#include "GameModeLoading.h"
-#include "GameModeMovie.h"
-#include "GameModePartyPicker.h"
-#include "IGUISystem.h"
-#include "ClientAIMaster.h"
-#include "AIMaster.h"
-#include "Math/SineFade.h"
-#include "Messages/GameMessage.h"
-#include "Messages/Message.h"
-#include "ShutDownToStartMenuMessage.h"
-#include "GameModeCharGen.h"
-#include "GUI/GUIMessage.h"
-#include "OpenConsoleMessage.h"
-#include "PauseMessage.h"
-#include "UnpauseMessage.h"
-#include "UserTogglePauseMessage.h"
-#include "SaveGameMessage.h"
-#include "LoadGameMessage.h"
-#include "SelectNextCharacterMessage.h"
-#include "SelectPreviousCharacterMessage.h"
-#include "RawInputMessage.h"
-#include "SetGameModeMessage.h"
-#include "TakeScreenshotMessage.h"
-#include "CameraControllerExplore.h"
-#include "CCArea.h"
-#include "CCPlaceable.h"
-#include "CScriptEvent.h"
-#include "ECBase/ECDynArray.h"
-#include "Eclipse/GroupedInputMappings.h"
-#include "ECFileAccess/Aliases.h"
-#include "ECFileAccess/ImageTextInfo.h"
-#include "LocString.h"
-#include "SaveGame.h"
-#include "CCParty.h"
-#include "CCCreatureStats.h"
-#include "DateTimeLocalization.h"
-#include "Renderer/ShaderParameter.h"
-
-bool IsLogSuppressed();
-
-// The request queue as the engine array it is used as (the header declares the
-// std::vector it derives from).
-typedef ECBase::ECDynArray<GameModeRequest> RequestArray;
-
-// Out of line in the exe: the queue's sized constructor (the constructor) and
-// its release (the destructor).
-template __declspec(noinline) std::vector<GameModeRequest>::vector(size_type count);
-
-template __declspec(noinline) std::vector<GameModeRequest>::~vector();
-
-static __forceinline void PushInputMode(const ECBase::ECString &name)
-{
-    InputModes::Get()->Push(&name);
-}
-
-extern const unsigned short DAT_00AF02C0;
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeController, Messages::GameMessage,
-                                                        &GameModeController::HandleMessage>
-    Handler;
-
-template <> inline Handler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeController::HandleMessage_GameMessage);
-}
-
-static __forceinline void ClearToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    SmartData::IAttribute *tokens = &manager->tokens;
-    manager->ClearObject(tokens->GetMemberId(const_cast<ECBase::ECString *>(&name)));
-}
-
-#include "Camera.h"
-#include <Math/Vector3f.h>
-#include "CCCombatData.h"
-#include "CCObject.h"
-#include "CClientOptions.h"
-#include "EC/ChunkManager.h"
-#include "GroupHostility.h"
-#include "World.h"
-#include <Math/Plane.h>
-#include <math.h>
-#include <xmmintrin.h>
 
 // Stock VC8 insert/push_back with size() expanded inline so marking size() noinline
 // below does not poison these COMDATs (insert 137B == 0x006F1160, push_back 105B == 0x006F1340).
@@ -296,8 +116,6 @@ template __declspec(noinline) std::vector<ActivePartyMember *>::size_type std::v
 
 template <> __declspec(noinline) ECBase::ECDynArray<ActivePartyMember *>::~ECDynArray();
 
-extern CClientOptions *g_ClientOptions;
-
 // Inline here: the ground plane below is destroyed with no call; only the unwind
 // funclet reaches the out-of-line copy 0x00451CA0.
 inline Math::Plane::~Plane()
@@ -305,39 +123,6 @@ inline Math::Plane::~Plane()
 }
 
 unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
-
-#include "DeathResurrectPartyMessage.h"
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeDead, DeathResurrectPartyMessage,
-                                                        &GameModeDead::HandleMessage>
-    DeathResurrectPartyHandler;
-
-template <> inline DeathResurrectPartyHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeDead::HandleMessage_DeathResurrectPartyMessage);
-}
-
-Messages::ClassInfo GameModeCombat::s_classInfo = {-1, 0};
-
-// Members and token objects removed by name: the name is the caller's
-// temporary.
-static __forceinline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
-{
-    attr->RemoveMember(attr->GetMemberId(const_cast<ECBase::ECString *>(&name)));
-}
-
-template <class O> static __forceinline void RegisterTokenObject(const ECBase::ECString &name, O *object)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned int h = Crc32Wide((void *)name.c_str(), (int)name.size());
-    tm->SetObject(h, object);
-    ((SmartData::IAttribute *)&tm->tokens)->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
-}
-
-#include <ostream>
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include <dao_x87.h>
 
 static __forceinline float Len2(Vector3 v)
 {
@@ -349,14 +134,10 @@ __forceinline void Multiply(volatile float &out, const volatile float &a, float 
     out = a * b;
 }
 
-#include "Camera/VectorEase.h"
-
 struct __declspec(align(16)) AlignedBuf
 {
     int v[4];
 };
-
-#include <Math/SineEase.h>
 
 class CArea
 {
@@ -364,540 +145,6 @@ class CArea
     char pad0[0x658];
     void *chunkManager;
 };
-
-// From src/GameModes/0x0076D3C0_GameModeFlyCam_GameModeFlyCam.cpp
-// FUNCTION: 0x0076D3C0
-GameModeFlyCam::GameModeFlyCam(int a, void *b) : GameMode(a, b)
-{
-    modeNumber = 6;
-}
-
-// From src/GameModes/0x0076D400_GameModeFlyCam_GameModeFlyCam.cpp
-// FUNCTION: 0x0076D400
-GameModeFlyCam::~GameModeFlyCam()
-{
-}
-
-// FUNCTION: 0x0076D450
-Messages::ClassInfo *GameModeFlyCam::GetClassInfo()
-{
-    return StaticClassInfo();
-}
-
-// FUNCTION: 0x0076D4A0
-void GameModeFlyCam::Enter()
-{
-    GameMode::Enter();
-    {
-        ActivateInputMode(0, L"GameModeFlyCam");
-    }
-    cameraRig->SetCollisionMode(0, true);
-    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
-    camera->SetNearFar(0.01f, g_cameraFarClipDistance);
-}
-
-// From src/GameModes/0x0076D560_GameModeFlyCam_Leave.cpp
-// FUNCTION: 0x0076D560
-void GameModeFlyCam::Leave(int arg)
-{
-    {
-        DeactivateInputMode(0, L"GameModeFlyCam");
-    }
-    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
-    camera->SetNearFar(0.25f, g_cameraFarClipDistance);
-    GameMode::Leave(arg);
-}
-
-// FUNCTION: 0x0076D620
-int GameModeFlyCam::UpdateMouseLook()
-{
-    float yaw = -(float)GetIntAxis(0x1c) * 0.5;
-    float pitch = -(float)GetIntAxis(0x1d) * 0.5;
-    if (IsKeyDown(0x26))
-    {
-        struct __declspec(align(16))
-        {
-            Quaternion q;
-            struct
-            {
-                int left, top, right, bottom;
-            } rect;
-        } look;
-        EclipseGame::Get()->GetClientRect(&look.rect);
-        yaw = Quaternion::Yaw(const_cast<Quaternion *>(&cameraRig->GetOrientation())) + yaw;
-        pitch = Quaternion::Pitch(const_cast<Quaternion *>(&cameraRig->GetOrientation())) + pitch;
-        float lower = pitch < DAT_00B1D6A0 ? g_minPitchDegrees : pitch;
-        pitch = lower > DAT_00B02CC0 ? 90.0f : (pitch < DAT_00B1D6A0 ? g_minPitchDegrees : pitch);
-        new (&look.q) Quaternion(Quaternion::FromYawPitchRoll(yaw, pitch, 0.0f));
-        cameraRig->SetOrientation(&look.q, 0.0f, false);
-        GetPlatform(EclipseGame::Get())->HoldCursor();
-        _ReadWriteBarrier();
-        return 1;
-    }
-    else
-    {
-        int key = 0x24;
-        if (!IsKeyDown(key) && !IsKeyDown(0x25))
-        {
-            GetPlatform(EclipseGame::Get())->ReleaseCursor();
-            return 1;
-        }
-        float speed = 1.0f;
-        if (IsKeyDown(0x22))
-            speed = s_fastSpeedFactor;
-        if (IsKeyDown(0x23))
-            speed = s_slowSpeedFactor;
-        struct __declspec(align(16))
-        {
-            __declspec(align(16)) Vector3 dir;
-            union __declspec(align(16)) {
-                double rate;
-                struct
-                {
-                    float x, y, z, w;
-                } pos; // the new camera position, a Math::Vector4f
-            } temp;
-        } move;
-        move.dir.y = 0.0f;
-        move.dir.z = 0.0f;
-        move.temp.rate = speed * DAT_00B1D690;
-        move.dir.x = move.temp.rate * yaw;
-        if (pitch > 0.10000000149011612 || pitch < -0.10000000149011612)
-        {
-            if (IsKeyDown(key))
-                move.dir.y = speed * 0.25 * pitch;
-            else if (IsKeyDown(0x25))
-                move.dir.z = pitch * move.temp.rate;
-        }
-        CameraRig *__restrict rig = cameraRig;
-        const Quaternion *__restrict orientation = &rig->orientation;
-        AlignedVector rotated;
-        const Vector3 *r = Quaternion::RotateVector(&rotated.xyz, orientation, &move.dir);
-        _mm_store_ps(&move.temp.pos.x, _mm_add_ps(_mm_load_ps(&r->x), rig->finalPosition.v));
-        cameraRig->SetPosition((Math::Vector4f *)&move.temp.pos, 0.0f, 0);
-        GetPlatform(EclipseGame::Get())->HoldCursor();
-        return 1;
-    }
-}
-
-// FUNCTION: 0x0076D950
-bool GameModeFlyCam::UpdateAnalogInput(float dt)
-{
-    static unsigned s_guard;
-    static __declspec(align(16)) float s_yawAxis[4];
-    static __declspec(align(16)) float s_pitchAxis[4];
-    static float s_moveSpeed = 6.0f;
-    static float s_turnRate = 1.5f;
-
-    if ((s_guard & 1) == 0)
-    {
-        s_guard = s_guard | 1;
-        s_yawAxis[0] = 0;
-        s_yawAxis[1] = 0;
-        s_yawAxis[2] = 1;
-    }
-    if ((s_guard & 2) == 0)
-    {
-        s_pitchAxis[0] = 1;
-        s_guard = s_guard | 2;
-        s_pitchAxis[1] = 0;
-        s_pitchAxis[2] = 0;
-    }
-
-    struct MotionState
-    {
-        float yaw, pitch;
-        Quaternion orientation;
-        Math::Float4 position;
-        Math::Float4 direction;
-        Quaternion orientationCopy;
-        Quaternion axis;
-    } motion;
-    AxisVector3 rotated;
-    *(int *)&motion.yaw = 0x27;
-    motion.yaw = Input::Get()->FloatValue((int *)&motion.yaw);
-    *(int *)&motion.pitch = 0x28;
-    motion.pitch = Input::Get()->FloatValue((int *)&motion.pitch);
-
-    Quaternion *source = &cameraRig->orientation;
-    motion.orientationCopy.x = source->x;
-    motion.orientationCopy.y = source->y;
-    motion.orientationCopy.z = source->z;
-    motion.orientationCopy.w = source->w;
-    motion.orientation.x = motion.orientationCopy.x;
-    motion.orientation.y = motion.orientationCopy.y;
-    motion.orientation.z = motion.orientationCopy.z;
-    motion.orientation.w = motion.orientationCopy.w;
-    if (motion.yaw != 0.0f)
-    {
-        float angle = -motion.yaw * s_turnRate * dt;
-        motion.axis.FromAxisAngle(s_yawAxis, angle);
-        motion.orientation = *Quaternion::Multiply((Quaternion *)&motion.position, motion.axis, motion.orientation);
-    }
-    if (motion.pitch != 0.0f)
-    {
-        float angle = motion.pitch * s_turnRate * dt;
-        motion.axis.FromAxisAngle(s_pitchAxis, angle);
-        motion.orientation = *Quaternion::Multiply((Quaternion *)&motion.position, motion.orientation, motion.axis);
-    }
-    if (motion.yaw != 0.0f || motion.pitch != 0.0f)
-    {
-        motion.orientationCopy.x = motion.orientation.x;
-        motion.orientationCopy.y = motion.orientation.y;
-        motion.orientationCopy.z = motion.orientation.z;
-        motion.orientationCopy.w = motion.orientation.w;
-        cameraRig->SetOrientation(&motion.orientationCopy, 0.0f, 0);
-    }
-
-    motion.yaw = GetAxis(0x29);
-    float fwd = GetAxis(0x2a);
-
-    motion.direction.x = 0.0f;
-    motion.direction.y = 0.0f;
-    motion.direction.z = 0.0f;
-
-    __m128 accumulated;
-    if (motion.yaw != 0.0f)
-    {
-        motion.position.x = motion.yaw;
-        motion.position.y = 0;
-        motion.position.z = 0;
-        accumulated = _mm_add_ps(*(__m128 *)&motion.direction, *(__m128 *)&motion.position);
-        *(__m128 *)&motion.direction = accumulated;
-    }
-    else
-    {
-        accumulated = *(__m128 *)&motion.direction;
-    }
-    if (fwd != 0.0f)
-    {
-        motion.position.x = 0;
-        motion.position.y = fwd;
-        motion.position.z = 0;
-        *(__m128 *)&motion.direction = _mm_add_ps(*(__m128 *)&motion.position, accumulated);
-    }
-    float len = sqrtf(motion.direction.x * motion.direction.x + motion.direction.y * motion.direction.y +
-                      motion.direction.z * motion.direction.z);
-    if (len > 0.0f)
-    {
-        AxisVector3 *originalPos = (AxisVector3 *)(&cameraRig->finalPosition);
-        motion.position.x = originalPos->x;
-        motion.position.y = originalPos->y;
-        motion.position.z = originalPos->z;
-        if (len > 1.0f)
-        {
-            *(__m128 *)&motion.direction =
-                *(__m128 *)Vector3::Normalized((Vector3 *)&motion.axis, (Vector3 *)&motion.direction);
-        }
-        accumulated =
-            *(__m128 *)Quaternion::RotateVector((Vector3 *)&rotated, &motion.orientation, (Vector3 *)&motion.direction);
-        float speed = s_moveSpeed * dt;
-
-        motion.axis.x = speed;
-        motion.axis.y = speed;
-        motion.axis.z = speed;
-        accumulated = _mm_mul_ps(*(__m128 *)&motion.axis, accumulated);
-        *(__m128 *)&motion.direction = accumulated;
-        *(__m128 *)&motion.position = _mm_add_ps(*(__m128 *)&motion.position, accumulated);
-        cameraRig->SetPosition((Math::Vector4f *)&motion.position, 0.0f, 0);
-    }
-    return true;
-}
-
-// From src/GameModes/0x0076DD20_GameModeFlyCam_Clone.cpp
-// FUNCTION: 0x0076DD20
-SmartData::SmartObject *GameModeFlyCam::Clone()
-{
-    return new GameModeFlyCam(*this);
-}
-
-// FUNCTION: 0x0076DDA0
-void GameModeFlyCam::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        if (GameMode::StaticClassInfo()->id == -1)
-        {
-            SmartData::SmartObject::RegisterClass();
-            GameMode::RegisterMessageHandlers();
-        }
-    }
-}
-
-// FUNCTION: 0x0076DDF0
-void GameModeFlyCam::Update(float dt)
-{
-    if (positionBlendFlag != 0)
-    {
-        if (!cameraRig->IsPositionBlending())
-        {
-            positionBlendFlag = 0;
-        }
-    }
-    else
-    {
-        int key = 0x22;
-        float speed = 1.0f;
-        __declspec(align(16)) Vector3 move;
-        move.x = 0.0f;
-        move.y = 0.0f;
-        move.z = 0.0f;
-        if (Input::Get()->IsDown(&key))
-        {
-            speed = s_fastSpeedFactor;
-        }
-        key = 0x23;
-        if (Input::Get()->IsDown(&key))
-        {
-            speed = s_slowSpeedFactor;
-        }
-        key = 0x1e;
-        if (Input::Get()->IsDown(&key))
-        {
-            move.x = move.x - dt * 15.0 * speed;
-        }
-        key = 0x1f;
-        if (Input::Get()->IsDown(&key))
-        {
-            move.x = dt * 15.0 * speed + move.x;
-        }
-        key = 0x20;
-        if (Input::Get()->IsDown(&key))
-        {
-            move.y = dt * 15.0 * speed + move.y;
-        }
-        key = 0x21;
-        if (Input::Get()->IsDown(&key))
-        {
-            move.y = move.y - dt * 15.0 * speed;
-        }
-        Math::Vector4f pos(0.0f, 0.0f, 0.0f);
-        if (Vector3::NotEquals(&move, reinterpret_cast<const Vector3 *>(&pos)))
-        {
-            CameraRig *rig = cameraRig;
-            const Quaternion *__restrict orientation = &rig->orientation;
-            Math::Vector4f rot;
-            const Math::Vector4f *rotated = Quaternion::RotateVector(&rot, orientation, &move);
-            pos.v = _mm_add_ps(rig->finalPosition.v, rotated->v);
-            cameraRig->SetPosition(&pos, 0.0f, 0);
-        }
-        UpdateMouseLook();
-        UpdateAnalogInput(dt);
-    }
-    GameMode::Update(dt);
-}
-
-// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-bool GameModeFlyCam::IsBaseMode()
-{
-    return 1;
-}
-
-// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
-void GameModeFlyCam::RegisterMessageHandlers()
-{
-}
-
-// FUNCTION: 0x0076DFE0
-GameModeDead::~GameModeDead()
-{
-}
-
-// FUNCTION: 0x0076E000
-void GameModeDead::Update(float dt)
-{
-    GameMode::Update(dt);
-    GameMode::ProcessGUIRequest();
-}
-
-// FUNCTION: 0x0076E050
-Messages::ClassInfo *GameModeDead::GetClassInfo()
-{
-    return StaticClassInfo();
-}
-
-// FUNCTION: 0x0076E0A0
-GameModeDead::GameModeDead(int a, int b) : GameMode(a, (void *)b)
-{
-    modeNumber = 2;
-    disablesSaving = true;
-    enablesSaving = false;
-}
-
-// FUNCTION: 0x0076E0F0
-void GameModeDead::Enter()
-{
-    if (EclipseGame::Get() != 0)
-    {
-        ECBase::ECString text;
-        CCCreature *creature = g_clientExoApp->GetControlledCreature();
-        float z = creature->position.z;
-        float y = creature->position.y;
-        float x = creature->position.x;
-        ECBase::ECString::Format(&text, L"%hs/%.2f/%.2f/%.2f",
-                                 g_clientExoApp->GetModule()->CurrentArea()->GetResRef().GetBuffer(), (double)x,
-                                 (double)y, (double)z);
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43505444, &text, 0);
-    }
-    GameMode::Enter();
-    cameraRig->SetCollisionMode(0, true);
-    g_clientExoApp->saveLoadProxy->ChooseHeroAndRefreshSaves();
-    g_clientExoApp->guiSystem->ShowDeathScreen();
-    ActivateInputMode(0, L"GameModeDead");
-}
-
-// FUNCTION: 0x0076E2D0
-void GameModeDead::Leave(int arg)
-{
-    g_clientExoApp->guiSystem->CloseDeathScreen();
-    g_clientExoApp->guiSystem->PopAllFullScreens();
-    {
-        DeactivateInputMode(0, L"GameModeDead");
-    }
-    GameMode::Leave(arg);
-}
-
-// FUNCTION: 0x0076E380
-SmartData::SmartObject *GameModeDead::Clone()
-{
-    return new GameModeDead(*this);
-}
-
-// FUNCTION: 0x0076E400
-bool GameModeDead::HandleMessage_DeathResurrectPartyMessage(const ::DeathResurrectPartyMessage &)
-{
-    CCModule *module = g_clientExoApp->GetModule();
-    unsigned int moduleId = module->CGameObject_data.Get();
-    CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
-    if (creature != 0)
-    {
-        CScriptEvent *ev = new CScriptEvent();
-        ev->creator = moduleId;
-        ev->SetObject(0, creature->CGameObject_data.Get());
-        ev->type = 0x3d;
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, ev);
-    }
-    return true;
-}
-
-// FUNCTION: 0x0076E4C0
-void GameModeDead::RegisterHandler_DeathResurrectPartyMessage()
-{
-    DeathResurrectPartyHandler *h = new DeathResurrectPartyHandler();
-    if ((DeathResurrectPartyMessage::GetType::s_guard & 1) == 0)
-    {
-        DeathResurrectPartyMessage::GetType::s_guard = DeathResurrectPartyMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        DeathResurrectPartyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &DeathResurrectPartyMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x0076E550
-void GameModeDead::RegisterMessageHandlers()
-{
-    GameModeDead *self = reinterpret_cast<GameModeDead *>(MessageRegistry::Get());
-    self->RegisterHandler_DeathResurrectPartyMessage();
-}
-
-// FUNCTION: 0x0076E560
-void GameModeDead::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        if (GameMode::StaticClassInfo()->id == -1)
-        {
-            SmartData::SmartObject::RegisterClass();
-            GameMode::RegisterMessageHandlers();
-        }
-        GameModeDead::RegisterMessageHandlers();
-    }
-}
-
-// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-bool GameModeDead::IsBaseMode()
-{
-    return 1;
-}
-
-// FUNCTION: 0x0076E5B0
-void GameModeCombat::Enter()
-{
-    GameModeExplore::Enter();
-    ActivateInputMode("GameModeCombat");
-}
-
-// FUNCTION: 0x0076E630
-void GameModeCombat::Leave(int arg)
-{
-    {
-        DeactivateInputMode(0, "GameModeCombat");
-    }
-    GameModeExplore::Leave(arg);
-}
-
-// FUNCTION: 0x0076E6C0
-void GameModeCombat::Update(float dt)
-{
-    GameModeExplore::Update(dt);
-}
-
-// FUNCTION: 0x0076E6D0
-GameModeCombat::~GameModeCombat()
-{
-    RemoveNamedMember(this, L"InCombatMode");
-    ClearToken(L"GameModeCombat");
-}
-
-// FUNCTION: 0x0076E7F0
-Messages::ClassInfo *GameModeCombat::GetClassInfo()
-{
-    return StaticClassInfo();
-}
-
-// FUNCTION: 0x0076E830
-void GameModeCombat::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        GameModeExplore::RegisterClass();
-    }
-}
-
-// FUNCTION: 0x0076E8A0
-SmartData::SmartObject *GameModeCombat::Clone()
-{
-    return new GameModeCombat(*this);
-}
-
-// FUNCTION: 0x0076E920
-GameModeCombat::GameModeCombat(int a, int b) : GameModeExplore(a, (void *)b)
-{
-    RegisterTokenObject(L"GameModeCombat", this);
-    modeNumber = 1;
-    disablesSaving = 1;
-    enablesSaving = 0;
-}
-
-// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-bool GameModeCombat::ShouldShowSelectionRings()
-{
-    return 1;
-}
-
-// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
-void GameModeCombat::RegisterMessageHandlers()
-{
-}
-
-// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
-void GameModeCombat::UpdateLookAtOffset()
-{
-}
 
 // FUNCTION: 0x0076EA20
 Vector3 *__cdecl Vector3::ProjectOnto(Vector3 *__restrict out, const Vector3 *a, const Vector3 *b)
@@ -2346,30 +1593,6 @@ void CameraControllerExplore::vf18()
 
 CameraControllerExplore::Point2i CameraControllerExplore::s_noPanDragPoint(-2147483647 - 1, -2147483647 - 1);
 
-// FUNCTION: 0x00AD2AF0 `dynamic initializer for 'DAT_00c376f4''
-// FUNCTION: 0x00AD7D80 `dynamic atexit destructor for 'DAT_00c376f4''
-MapWithDescriptor DAT_00c376f4((LocString()));
-// FUNCTION: 0x00AD2B20 `dynamic initializer for 'DAT_00c3772c''
-// FUNCTION: 0x00AD7D90 `dynamic atexit destructor for 'DAT_00c3772c''
-MapWithDescriptor DAT_00c3772c((LocString()));
-// FUNCTION: 0x00AD2B50 `dynamic initializer for 'DAT_00c37764''
-// FUNCTION: 0x00AD7DA0 `dynamic atexit destructor for 'DAT_00c37764''
-MapWithDescriptor DAT_00c37764((LocString()));
-// FUNCTION: 0x00AD2B80 `dynamic initializer for 'DAT_00c3779c''
-// FUNCTION: 0x00AD7DB0 `dynamic atexit destructor for 'DAT_00c3779c''
-MapWithDescriptor DAT_00c3779c((LocString()));
-// FUNCTION: 0x00AD2C70 `dynamic initializer for 'DAT_00c378c0''
-// FUNCTION: 0x00AD7E00 `dynamic atexit destructor for 'DAT_00c378c0''
-MapWithDescriptor DAT_00c378c0((LocString()));
-// FUNCTION: 0x00AD2CA0 `dynamic initializer for 'DAT_00c378f8''
-// FUNCTION: 0x00AD7E10 `dynamic atexit destructor for 'DAT_00c378f8''
-MapWithDescriptor DAT_00c378f8((LocString()));
-// FUNCTION: 0x00AD2CD0 `dynamic initializer for 'DAT_00c37930''
-// FUNCTION: 0x00AD7E20 `dynamic atexit destructor for 'DAT_00c37930''
-MapWithDescriptor DAT_00c37930((LocString()));
-// FUNCTION: 0x00AD2D00 `dynamic initializer for 'DAT_00c37968''
-// FUNCTION: 0x00AD7E30 `dynamic atexit destructor for 'DAT_00c37968''
-MapWithDescriptor DAT_00c37968((LocString()));
 // FUNCTION: 0x00AD2D30 `dynamic initializer for 'DAT_00c379a4''
 // FUNCTION: 0x00AD7E40 `dynamic atexit destructor for 'DAT_00c379a4''
 MapWithDescriptor DAT_00c379a4((LocString()));

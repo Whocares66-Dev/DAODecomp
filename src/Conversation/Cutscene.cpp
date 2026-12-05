@@ -596,17 +596,6 @@ static __forceinline StructReader StructById(const StructReader &source, unsigne
 }
 
 } // namespace Gff4
-typedef float *(EC::Cutscene::Actor::*GetStageOriOutFn)(float *);
-
-typedef void *(Gff4::StructReader::*ReadStructOutFn)(void *, unsigned int);
-
-#define CALL_GET_STAGE_ORI(actorPtr, outPtr)                                                                           \
-    (((actorPtr)->*reinterpret_cast<GetStageOriOutFn>(static_cast<Quaternion (EC::Cutscene::Actor::*)()>(              \
-                       &EC::Cutscene::Actor::GetStageLocalOrientation)))(outPtr))
-#define CALL_READ_STRUCT(readerPtr, outPtr, id)                                                                        \
-    (((readerPtr)->*reinterpret_cast<ReadStructOutFn>(                                                                 \
-                        static_cast<Gff4::StructReader (Gff4::StructReader::*)(unsigned int)>(                         \
-                            &Gff4::StructReader::ReadStructById)))(outPtr, id))
 
 bool __cdecl SetModelGoreThreshold(AnimBaseWield *model, float goreLevel);
 
@@ -633,6 +622,11 @@ struct __declspec(align(16)) AlignedVec3
 #define PLAYER_STAGE(player) (reinterpret_cast<Stage *>(&(player)->stageData))
 
 __forceinline void *operator new(unsigned int, Quaternion *p)
+{
+    return p;
+}
+
+__forceinline void *operator new(unsigned int, Gff4::StructReader *p)
 {
     return p;
 }
@@ -1413,8 +1407,9 @@ void *EC::Cutscene::Actor::GetOrientation(void *outQuaternion)
     {
         if (model != 0)
         {
-            typedef void *(__thiscall * GetOriFn)(Graphics::IBaseObject *, void *);
-            (*reinterpret_cast<GetOriFn **>(model))[14](model, outQuaternion);
+            Quaternion *q = static_cast<Quaternion *>(outQuaternion);
+            __assume(q != 0);
+            new (q) Quaternion(model->GetOrientation());
             return outQuaternion;
         }
         if (assembledEntity != 0)
@@ -3481,8 +3476,10 @@ float EC::Cutscene::Curve::ValueAt(float time)
         switch (kind2)
         {
         case 0: {
-            CALL_READ_STRUCT(transitions.GetStructElement(buffers.second, index), &local48, 0x1505);
-            CALL_READ_STRUCT(transitions.GetStructElement(buffers.third, index), &local58, 0x1506);
+            new (&local48)
+                Gff4::StructReader(transitions.GetStructElement(buffers.second, index)->ReadStructById(0x1505));
+            new (&local58)
+                Gff4::StructReader(transitions.GetStructElement(buffers.third, index)->ReadStructById(0x1506));
             points[0][0] = GetVertexTime(index);
             points[0][1] = GetVertexValue(index);
             scalar.value = 0.0f;
@@ -4094,7 +4091,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
                 pos.w = 1.0f;
             }
             Quaternion::Multiply(&rotations.ori, *actor->originOri.Conjugate(&conj),
-                                 *(Quaternion *)CALL_GET_STAGE_ORI(actor, &rotations.rot.x));
+                                 *new (&rotations.rot) Quaternion(actor->GetStageLocalOrientation()));
             models.self->AttachToObjectNode((GraphicsStructures::Object *)b, c, (const ECBase::ECString *)c->GetName(),
                                             (const Math::VectorUA4f *)&pos, (const Math::VectorUA4f *)&rotations.ori);
             if (actor->player->state == 5)
@@ -5014,13 +5011,13 @@ void EC::Cutscene::Actor::ActionPlayAnimation::ApplyGadStep(float tLocal, float 
     RotateGadDelta(&vec);
     if (blendsGad == 0)
     {
-        Quad tmp;
-        float *p = actor->GetStageLocalPosition((float *)&tmp);
+        Quaternion tmp;
+        float *p = actor->GetStageLocalPosition(&tmp.x);
         Quad pos;
         *(__m128 *)&pos = _mm_add_ps(*(__m128 *)p, *(__m128 *)&vec);
         actor->SetStagePlace((const Math::Vector4f *)&pos, 0);
         actor->SetStageLocalOrientation(*Quaternion::Multiply((Quaternion *)&pos,
-                                                              *(Quaternion *)CALL_GET_STAGE_ORI(actor, (float *)&tmp),
+                                                              *new (&tmp) Quaternion(actor->GetStageLocalOrientation()),
                                                               *(Quaternion *)&rot),
                                         false);
         _mm_store_ps((float *)&gad, _mm_load_ps((float *)&vec));
@@ -5451,7 +5448,6 @@ EC::Cutscene::Actor::ActionLightRadius::ActionLightRadius(void *gffStruct, void 
 
 // From
 // src/Conversation/0x007DACE0_EC_Cutscene_Actor_ActionLightIntensity_ActionLightIntensity.cpp
-// FUNCTION: 0x007DCE30 EC::Cutscene::Actor::ActionLightIntensity::`scalar deleting destructor'
 // FUNCTION: 0x007DACE0
 EC::Cutscene::Actor::ActionLightIntensity::ActionLightIntensity(void *gffStruct, void *actor)
     : EC::Cutscene::Actor::Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
@@ -6161,6 +6157,8 @@ EC::Cutscene::Actor::ActionOrientationFollowsCurve::ActionOrientationFollowsCurv
     : Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
 {
 }
+
+// FUNCTION: 0x007DCE30 EC::Cutscene::Actor::ActionLightIntensity::`scalar deleting destructor'
 
 // From
 // src/Conversation/0x007DCE50_EC_Cutscene_Actor_ActionDrawWeapon_ActionDrawWeapon.cpp

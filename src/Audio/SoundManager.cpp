@@ -2395,6 +2395,15 @@ static __forceinline const SoundManager::SoundSettings &Settings(const SoundMana
     return manager->settings;
 }
 
+struct FindResultPlacementTag
+{
+};
+
+__forceinline void *operator new(size_t, unsigned char *p, FindResultPlacementTag)
+{
+    return p;
+}
+
 #pragma strict_gs_check(on)
 
 // FUNCTION: 0x005BAC80
@@ -2462,13 +2471,9 @@ bool SoundEventInstance::Start(bool startPaused, bool cutsceneScale)
                 timeSinceStart = 0.0f;
                 if (category.name.size() != 0)
                 {
-                    typedef CategoryMap::FindResult *(CategoryMap::*FindInto)(CategoryMap::FindResult *,
-                                                                              const ECBase::ECString &);
-                    const FindInto findInto = reinterpret_cast<FindInto>(&CategoryMap::Find);
-                    CategoryMap::FindResult *storage =
-                        reinterpret_cast<CategoryMap::FindResult *>(category.searchStorage);
                     const CategoryMap::FindResult *__restrict found =
-                        (SoundManager::Get()->categoryDuckingEvents.*findInto)(storage, category.name);
+                        new (category.searchStorage, FindResultPlacementTag())
+                            CategoryMap::FindResult(SoundManager::Get()->categoryDuckingEvents.Find(category.name));
                     CategoryMap::FindResult entry;
                     entry.it = found->it;
                     entry.found = found->found;
@@ -3061,7 +3066,8 @@ bool SoundManager::PlayOnEmitter(void *path, void *emitter, void *params)
             result = true;
             goto done;
         }
-        reinterpret_cast<ECBase::ECDynArray<void *> &>(owner->instances).RemoveValue(inst);
+        SoundEventInstance *failed = inst;
+        owner->instances.RemoveValue(failed);
     }
     if (inst != 0)
     {
