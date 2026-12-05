@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x007C49B0..0x007C4A80 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x007C4970..0x007C4A80 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "AI.h"
@@ -32,6 +32,23 @@ typedef char StdOffset0_notify[offsetof(StdLayoutClass0, notify) == 0x4 ? 1 : -1
 typedef char StdOffset0_immediate[offsetof(StdLayoutClass0, immediate) == 0x5 ? 1 : -1];
 
 } // namespace
+
+namespace Lod
+{
+// FUNCTION: 0x007C4970
+unsigned char IsModelLevelAtMost2OrNull(CCObject *object)
+{
+    if (object && object->GetModelLodLevel() > 2)
+        return 0;
+    return 1;
+}
+
+// FUNCTION: 0x007C4990
+unsigned char IsModelLevelAtMost2(void *object)
+{
+    return static_cast<CCObject *>(object)->GetModelLodLevel() <= 2;
+}
+} // namespace Lod
 
 // FUNCTION: 0x007C49B0
 int __cdecl AI::AdjustAILevelForBand(void *creature, int baseLevel)

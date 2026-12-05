@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00621DA0..0x00627D50 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00620900..0x00627D50 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "GUI/GUICommunityFeatures.h"
@@ -242,6 +242,69 @@ __forceinline void InitEmpty(GUI::GUIScreenshotInfo *screenshot, const ECBase::E
 }
 
 } // namespace
+
+// From
+// src/GUI/0x00620900_GUI_GUICommunityFeatures_HandleMessage_RetrieveScreenshotListMessage.cpp
+// FUNCTION: 0x00620900
+bool GUI::GUICommunityFeatures::HandleMessage_RetrieveScreenshotListMessage(
+    const ::RetrieveScreenshotListMessage &message)
+{
+    RefreshData();
+    return true;
+}
+
+// From src/GUI/0x00620910_GUI_GUICommunityFeatures_UploadCategoryOf.cpp
+// FUNCTION: 0x00620910
+int GUI::GUICommunityFeatures::UploadCategoryOf(int type)
+{
+    if (type == 2)
+    {
+        return 5;
+    }
+    if (type == 1)
+    {
+        return 6;
+    }
+    return type == 0 ? 7 : 0;
+}
+
+// From src/GUI/0x00620940_GUI_GUICommunityFeatures_ScreenshotFolderOf.cpp
+// FUNCTION: 0x00620940
+wchar_t *GUI::GUICommunityFeatures::ScreenshotFolderOf(int type)
+{
+    switch (type)
+    {
+    case 0:
+        return (wchar_t *)L"SCREENSHOTS_USER";
+    case 1:
+        return (wchar_t *)L"SCREENSHOTS_ACHIEVEMENT";
+    case 2:
+        return (wchar_t *)L"SCREENSHOTS_STORY";
+    default:
+        return (wchar_t *)L"";
+    }
+}
+
+// From src/GUI/0x00620980_GUI_GUICommunityFeatures_IsAchievementShot.cpp
+// FUNCTION: 0x00620980
+bool __cdecl GUI::GUICommunityFeatures::IsAchievementShot(GUIScreenshotInfo *info)
+{
+    return info->category == 1;
+}
+
+// From src/GUI/0x006209A0_GUI_GUICommunityFeatures_IsPlayerShot.cpp
+// FUNCTION: 0x006209A0
+bool __cdecl GUI::GUICommunityFeatures::IsPlayerShot(GUIScreenshotInfo *info)
+{
+    return info->category == 0;
+}
+
+// From src/GUI/0x006209B0_GUI_GUICommunityFeatures_IsStoryShot.cpp
+// FUNCTION: 0x006209B0
+bool __cdecl GUI::GUICommunityFeatures::IsStoryShot(GUIScreenshotInfo *info)
+{
+    return info->category == 2;
+}
 
 // From
 // src/GUI/0x00621DA0_GUI_GUICommunityFeatures_HandleMessage_DeleteSelectedScreenshotsMessage.cpp

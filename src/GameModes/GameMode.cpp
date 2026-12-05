@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00694210..0x00694CD0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x005D4A50..0x007F3120 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "GameMode.h"
@@ -206,6 +206,36 @@ static __forceinline void ClearToken(const ECBase::ECString &name)
 #include "AnimationEvent.h"
 #include "GdaTables.h"
 #include "AnimationRequest.h"
+#include "GameModes.h"
+#include "EffectMatcherVector.h"
+#include "CCObject.h"
+
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
+namespace
+{
+
+class EffectMatchers : public EffectMatcherVector
+{
+  public:
+    __forceinline EffectMatchers(EffectMatcher::Predicate test, int kind, bool inverted) : EffectMatcherVector(0)
+    {
+        EffectMatcher matcher(test, kind, inverted);
+        push_back(matcher);
+    }
+};
+
+} // namespace
+
+// FUNCTION: 0x005D4A50
+Messages::ClassInfo *CClientExoApp::StaticClassInfo(){DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
+
+// Emit the shared virtual destructor and vftable for verification.
+// FUNCTION: 0x005D4AB0 GameModeData::~GameModeData
+GameModeData *CreateGameModeDataForVtable()
+{
+    return new GameModeData;
+}
 
 // FUNCTION: 0x00694210
 GameMode::GameMode(int arg1, void *camera)
@@ -593,6 +623,31 @@ AnimationRequest::AnimationRequest()
     durationMs = 0;
     flag = 0;
     counter = 0;
+}
+
+// FUNCTION: 0x007F2FF0
+void __cdecl GameModes::ClearType2EffectVisualsInArea()
+{
+    CCArea *first = g_clientExoApp->GetModule()->CurrentArea();
+    if (first != 0)
+    {
+        CCArea *area = g_clientExoApp->GetModule()->CurrentArea();
+        unsigned int i = 0;
+        ECBase::ECDynArray<unsigned int> &ids = area->objectIds;
+        if (ids.size() > 0)
+        {
+            do
+            {
+                CCObject *obj = g_clientExoApp->GetObjectById(ids[i]);
+                if (obj != 0 && obj->ShouldShowInteractiveEffect())
+                {
+                    EffectMatchers vec(&EffectMatcher::TypeIs, 2, false);
+                    obj->StopEffectVisualsMatching(&vec);
+                }
+                ++i;
+            } while (i < ids.size());
+        }
+    }
 }
 
 // FUNCTION: 0x00AD1170 `dynamic initializer for 'DAT_00c35174''

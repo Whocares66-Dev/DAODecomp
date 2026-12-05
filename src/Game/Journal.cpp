@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x006EAD00..0x006F87A0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0064DBA0..0x006F87A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "SetActiveQuestMessage.h"
@@ -493,6 +493,12 @@ template <> inline __declspec(noinline) unsigned short SmartData::Attribute<unsi
 template <class T> static __forceinline const T &NullDefault(void *const &slot)
 {
     return *reinterpret_cast<const T *>(&slot);
+}
+
+// FUNCTION: 0x0064DBA0
+void Journal::SetStoryPlot(ECBase::ECString w0)
+{
+    storyPlot.operator=(w0);
 }
 
 // From src/Messaging/0x006EAD00_SetActiveQuestMessage_SetActiveQuestMessage.cpp
