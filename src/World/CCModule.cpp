@@ -396,7 +396,7 @@ void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset);
 namespace Gff4
 {
 // FUNCTION: 0x005FE6A0
-void *CopyVector3(void *out, void *file, unsigned int offset)
+inline __declspec(noinline) void *CopyVector3(void *out, void *file, unsigned int offset)
 {
     float *src = (float *)(static_cast<char *>(static_cast<Block *>(file)->data) + offset);
     float *dst = (float *)out;
@@ -471,7 +471,6 @@ int CCModule::OnGameLoaded()
     return 0;
 }
 
-// NONMATCHING: 37 bytes differ; VC8 C2 sees same-TU Gff4::CopyVector3 (0x005FE6A0) preserves edx and omits push/pop esi (-2 bytes)
 // FUNCTION: 0x005FEA20
 void *Gff4::Block::ReadVector3Checked(void *out, unsigned int offset, TypeWord typeWord)
 {

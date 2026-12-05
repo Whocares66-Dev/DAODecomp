@@ -54,11 +54,6 @@ __forceinline void Copy4(float *d, const float *s)
     d[3] = s[3];
 }
 
-__forceinline Math::VectorUA4f *AsVectorUA4f(Math::Float4 &v)
-{
-    return reinterpret_cast<Math::VectorUA4f *>(&v);
-}
-
 } // namespace
 
 #include "OC3Ent/Face/FxAnimSet.h"
@@ -191,6 +186,17 @@ bool FacialAnimation::FacialAnimationPlayer::UnbindBones()
     return true;
 }
 
+static __forceinline void CopyWeights(Math::VectorUA4f &dst, const Math::VectorUA4f &src)
+{
+    dst.Math::VectorUA4f::VectorUA4f(&src);
+}
+
+// The player stores the snapshot in the four-float member used by StopAnimation.
+template <class T> static __forceinline void CopyWeights(Math::Float4 &dst, const T &src)
+{
+    reinterpret_cast<Math::VectorUA4f *>(&dst)->Math::VectorUA4f::VectorUA4f(&src);
+}
+
 // FUNCTION: 0x0084EC40
 bool FacialAnimation::FacialAnimationPlayer::StopAnimation(bool fade, bool stopSound)
 {
@@ -199,8 +205,8 @@ bool FacialAnimation::FacialAnimationPlayer::StopAnimation(bool fade, bool stopS
         return false;
     actorInstance->StopAnim();
     fadeOutStartTime = currentTime;
-    AsVectorUA4f(v28)->Math::VectorUA4f::VectorUA4f(&v48);
-    AsVectorUA4f(v38)->Math::VectorUA4f::VectorUA4f(&v58);
+    CopyWeights(v28, v48);
+    CopyWeights(v38, v58);
     for (unsigned int i = 0; i < poses.size(); ++i)
     {
         Copy3(&PoseAt(poses, i)->fadePositionX, &PoseAt(poses, i)->positionX);
@@ -266,17 +272,6 @@ static __forceinline float FxAcos(float x)
 static __forceinline float FxSin(float x)
 {
     return (float)sin((double)x);
-}
-
-static __forceinline void CopyWeights(Math::VectorUA4f &dst, const Math::VectorUA4f &src)
-{
-    dst.Math::VectorUA4f::VectorUA4f(&src);
-}
-
-// The player stores the snapshot in the four-float member used by StopAnimation.
-static __forceinline void CopyWeights(Math::Float4 &dst, const Math::VectorUA4f &src)
-{
-    AsVectorUA4f(dst)->Math::VectorUA4f::VectorUA4f(&src);
 }
 
 // Flips from to the hemisphere of to, so the blend takes the shorter arc.
@@ -599,6 +594,11 @@ void FacialAnimation::FacialAnimationPlayer::PoseVector::Clear(bool release)
     {
         resize(0, PoseEntry());
     }
+}
+
+static __forceinline Math::VectorUA4f *AsVectorUA4f(Math::Float4 &v)
+{
+    return reinterpret_cast<Math::VectorUA4f *>(&v);
 }
 
 // FUNCTION: 0x008509A0

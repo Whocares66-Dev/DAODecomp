@@ -18,22 +18,19 @@ template ScriptVariableNames::Slot ECBase::ECDynArray<ScriptVariableNames::Slot>
 #include "Multithreading/ScopedLock.h"
 #include "ECBase/ECDynArrayOps.h"
 
-// NONMATCHING: 175 bytes differ; VC8 colours entry/count the other way round (ebx/edi) and the exe's two inline size computations of the final entries[id] are not shared (219 vs 236 bytes)
 // FUNCTION: 0x004E7EF0
 void ScriptVariableNames::RegisterEntry(Entry *entry)
 {
     unsigned bucket = entry->nameCRC & 0xfff;
     entry->next = s_instance.buckets[bucket];
     s_instance.buckets[bucket] = entry;
-    int count = s_instance.entries.size();
-    if (count <= entry->id)
+    unsigned int n = s_instance.entries.size();
+    for (int i = (int)n; i <= entry->id; ++i)
     {
-        Entry *empty = 0;
-        do
-        {
-            s_instance.entries.push_back(empty);
-            ++count;
-        } while (count <= entry->id);
+        s_instance.entries.push_back(0);
+    }
+    if (s_instance.entries[entry->id] != 0)
+    {
     }
     s_instance.entries[entry->id] = entry;
 }
