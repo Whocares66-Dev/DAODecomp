@@ -28,6 +28,7 @@ int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 int __cdecl _wtoi(const wchar_t *str);
 
 #include "Renderer/FrameBufferFilter.h"
+#include "Renderer/FBRenderTargetResource.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "MaterialObjectRef.h"
@@ -158,3 +159,26 @@ void *Renderer::FrameBufferFilter::FindSemantic(wchar_t *name)
     }
     return 0;
 }
+
+namespace Renderer
+{
+// FUNCTION: 0x0045D2F0
+bool __cdecl BindTargetToFilter(void *filter, void *target, wchar_t *param)
+{
+    FBRenderTargetResource *resource = static_cast<FBRenderTargetResource *>(target);
+    if (filter && resource && resource->dirty && param && resource->kind == 0)
+    {
+        ECBase::ECString s(param);
+        FrameBufferFilter *f = (FrameBufferFilter *)filter;
+        if (f->GetTextureParameter(&s) != 0)
+        {
+        }
+        else
+        {
+            f->SetTextureParameter(&s, &resource->textureHandle);
+            return true;
+        }
+    }
+    return false;
+}
+} // namespace Renderer

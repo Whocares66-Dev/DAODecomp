@@ -194,6 +194,20 @@ static __forceinline Graphics::RenderTarget **BoundSlot(unsigned i)
     return reinterpret_cast<Graphics::RenderTarget **>(Renderer::s_boundTargets.Data()) + i;
 }
 
+namespace Renderer
+{
+void __cdecl ProcessFBEffectRequests();
+}
+
+// FUNCTION: 0x004558F0
+int __cdecl Renderer::LoadFrameBufferEffects(const ECBase::ECString &fileName, void *effectsOut)
+{
+    int result = FrameBufferEffect::LoadEffectFile(fileName,
+                                                   *static_cast<ECBase::ECDynArray<FrameBufferEffect *> *>(effectsOut));
+    ProcessFBEffectRequests();
+    return result;
+}
+
 // FUNCTION: 0x00455910
 Renderer::FrameBufferEffect *Renderer::FrameBufferEffect::Create(const wchar_t *name)
 {

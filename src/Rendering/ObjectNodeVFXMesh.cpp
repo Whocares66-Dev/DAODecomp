@@ -136,14 +136,23 @@ inline __declspec(noinline) Graphics::IAnimatableNode **ECBase::ECDynArray<Graph
 // FUNCTION: 0x00451C70 Math::Sphere::~Sphere
 // FUNCTION: 0x00451C80 Math::Sphere::`scalar deleting destructor'
 // FUNCTION: 0x00559FF0
-inline __declspec(noinline) Math::Sphere::Sphere(const void *center, const void *radius) : center()
+inline Math::Sphere::Sphere(const void *center, const void *radius) : center()
 {
     const float *c = (const float *)center;
-    const float *r = (const float *)radius;
     centerX = c[0];
     centerY = c[1];
     centerZ = c[2];
-    this->radius = *r;
+    this->radius = *(const float *)radius;
+}
+
+static __forceinline float GetRadius(const Math::Sphere &sphere)
+{
+    return sphere.radius;
+}
+
+static __forceinline const float *RadiusAddress(const float &radius)
+{
+    return &radius;
 }
 
 // FUNCTION: 0x0055A020 GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh
@@ -410,6 +419,64 @@ void GraphicsStructures::ObjectNodeMesh::UnlockIndexBuffer()
     m->GetCurrentDriver()->UnlockBuffer(v);
 }
 
+// FUNCTION: 0x0055A450
+void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(void *a, void *b, void *c)
+{
+    ObjectNode::UpdateWorldTransform(a, b, c);
+    if (baked)
+        return;
+    Math::Sphere sphere;
+    Math::AABB box;
+    __declspec(align(16)) Math::Matrix4x4f::Row result = {0, 0, 0, 1};
+    GetBounds(&sphere, &box);
+    float *matrix = static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
+    __declspec(align(16)) Math::Matrix4x4f::Row input = {sphere.center.x, sphere.center.y, sphere.center.z, 1};
+    __declspec(align(16)) Math::Matrix4x4f::Row output;
+    float *p = Math::Matrix4x4f::MultiplyVector4(&output.x, matrix, &input.x);
+    if (&result.x != p)
+        result = *(Math::Matrix4x4f::Row *)p;
+    struct ProjectedVec3
+    {
+        float x, y, z;
+    };
+    struct
+    {
+        ProjectedVec3 xyz;
+        float padding;
+    } projected;
+    ProjectedVec3 &center = projected.xyz;
+    float inv = result.w != 0 ? 1.0f / result.w : 1.0f;
+    Math::Sphere *oldSphere = boundSphere;
+    center.x = inv * result.x;
+    center.y = (volatile float &)result.y * inv;
+    center.z = inv * result.z;
+    if (oldSphere)
+    {
+        oldSphere->Set((const __m128 *)&center, RadiusAddress(GetRadius(sphere)));
+    }
+    else
+    {
+        boundSphere = new Math::Sphere(&center, RadiusAddress(GetRadius(sphere)));
+    }
+    Umbra::Object *obj;
+    if (umbraBlock && GetMeshChunkFlag_0x1D0() && (obj = *(Umbra::Object **)umbraBlock))
+    {
+        struct MatrixStorage
+        {
+            float m[16];
+        } mStorage, transStorage;
+        Math::Matrix4x4f &m = *(Math::Matrix4x4f *)&mStorage;
+        m = *(Math::Matrix4x4f *)static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
+        Math::Matrix4x4f *t = m.Transpose((Math::Matrix4x4f *)&transStorage);
+        struct Copy
+        {
+            int v[16];
+        };
+        Copy values = *(Copy *)t;
+        obj->setObjectToCellMatrix((float *)&values);
+    }
+}
+
 // From
 // src/Rendering/0x0055A6D0_GraphicsStructures_ObjectNodeMesh_GetWorldBoundingSphere.cpp
 // FUNCTION: 0x0055A6D0
@@ -647,6 +714,76 @@ bool GraphicsStructures::ObjectNodeMesh::SetVertexPositions(ECBase::ECDynArray<f
         UnlockVertexBuffer();
         return result;
     }
+}
+
+// FUNCTION: 0x0055AD80
+void GraphicsStructures::ObjectNodeMesh::BakeWorldPlacement()
+{
+    Math::Sphere sphere;
+    Math::Sphere *sph = &sphere;
+    Math::AABB box;
+    struct V
+    {
+        float x, y, z, w;
+    };
+    V res;
+    V out;
+    V v;
+    res.x = 0.0f;
+    res.y = 0.0f;
+    res.z = 0.0f;
+    res.w = 1.0f;
+
+    this->GetBounds(sph, &box);
+    float *m = static_cast<Graphics::IRenderableNode *>(this)->GetWorldMatrix();
+    v.x = sph->center.x;
+    v.y = sph->center.y;
+    v.z = sph->center.z;
+    v.w = 1.0f;
+    float *p = Math::Matrix4x4f::MultiplyVector4(&out.x, m, &v.x);
+    if (&res.x != p)
+    {
+        res = *(V *)p;
+    }
+    float inv;
+    if (res.w != 0.0f)
+    {
+        inv = 1.0f / res.w;
+    }
+    else
+    {
+        inv = 1.0f;
+    }
+    Math::Sphere *oldSphere = boundSphere;
+    v.x = inv * res.x;
+    v.y = (volatile float &)res.y * inv;
+    v.z = inv * res.z;
+
+    if (oldSphere != 0)
+    {
+        delete oldSphere;
+        boundSphere = 0;
+    }
+    void *mem = ::operator new(0x30);
+    Math::Sphere *ns;
+    if (mem != 0)
+    {
+        ns = (Math::Sphere *)mem;
+        float radius = sph->radius;
+        ns->Math::Sphere::Sphere(&v, &radius);
+    }
+    else
+    {
+        ns = 0;
+    }
+    boundSphere = ns;
+
+    int count = (int)children.InlineSize();
+    for (int i = 0; i < count; ++i)
+    {
+        children[i]->BakeWorldPlacement();
+    }
+    baked = 1;
 }
 
 namespace GraphicsStructures
@@ -1162,7 +1299,9 @@ Renderer::LightState *GraphicsStructures::ObjectNodeMesh::GetLightState()
     return static_cast<Renderer::LightState *>(lightState1BC);
 }
 
+#pragma inline_depth(0)
 void EmitSphereVoidPtrCtor(const void *center, const void *radius)
 {
     Math::Sphere s(center, radius);
 }
+#pragma inline_depth()

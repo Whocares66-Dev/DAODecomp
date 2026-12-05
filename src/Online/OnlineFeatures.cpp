@@ -5847,6 +5847,15 @@ Online::TextTable::TextTable(ECBase::ECString s)
     text = s;
 }
 
+// Preserve the calls made by the executable's VC8 hash_map subscript.
+template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(
+    const unsigned int &);
+template __declspec(noinline) std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
+    const MessageFactoryEntries::value_type &);
+
+// FUNCTION: 0x00488AC0 stdext::hash_map<unsigned int, Messages::MessageFactoryEntry>::operator[]
+template __declspec(noinline) Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
+
 // FUNCTION: 0x00488CF0
 void OnlineFeatures::ProcessHttpResponses()
 {

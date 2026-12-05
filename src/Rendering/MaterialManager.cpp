@@ -15,6 +15,30 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 extern "C" void _ReadWriteBarrier();
 
+static __forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
+{
+    if (i <= name.GetLength())
+        return name.textref()[i];
+    return 0;
+}
+
+namespace Graphics
+{
+// FUNCTION: 0x004F7AA0
+bool __cdecl IsValidResourceName(const ECBase::ECString &name)
+{
+    unsigned length = name.GetLength();
+    for (unsigned i = 0; i < length; ++i)
+    {
+        unsigned c = ResourceNameCharAt(name, i);
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == '-' ||
+              c == '(' || c == ')' || c == '.'))
+            return false;
+    }
+    return true;
+}
+} // namespace Graphics
+
 // From src/Rendering/0x004F7B20_Graphics_MaterialManager_ReloadShaders.cpp
 // FUNCTION: 0x004F7B20
 void Graphics::MaterialManager::ReloadShaders()
