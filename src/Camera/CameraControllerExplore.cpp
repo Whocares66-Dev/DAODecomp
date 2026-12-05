@@ -453,8 +453,7 @@ int GameModeFlyCam::UpdateMouseLook()
         const Quaternion *__restrict orientation = &rig->orientation;
         AlignedVector rotated;
         const Vector3 *r = Quaternion::RotateVector(&rotated.xyz, orientation, &move.dir);
-        _mm_store_ps(&move.temp.pos.x,
-                     _mm_add_ps(_mm_load_ps(&r->x), *reinterpret_cast<const __m128 *>(&rig->finalPosition)));
+        _mm_store_ps(&move.temp.pos.x, _mm_add_ps(_mm_load_ps(&r->x), rig->finalPosition.v));
         cameraRig->SetPosition((Math::Vector4f *)&move.temp.pos, 0.0f, 0);
         GetPlatform(EclipseGame::Get())->HoldCursor();
         return 1;
@@ -662,8 +661,8 @@ void GameModeFlyCam::Update(float dt)
             const Quaternion *__restrict orientation = &rig->orientation;
             AlignedVector rot;
             const Vector3 *rotated = Quaternion::RotateVector(&rot.xyz, orientation, &move);
-            *reinterpret_cast<__m128 *>(&pos) = _mm_add_ps(*reinterpret_cast<const __m128 *>(&rig->finalPosition),
-                                                           *reinterpret_cast<const __m128 *>(rotated));
+            *reinterpret_cast<__m128 *>(&pos) =
+                _mm_add_ps(rig->finalPosition.v, *reinterpret_cast<const __m128 *>(rotated));
             cameraRig->SetPosition(reinterpret_cast<Math::Vector4f *>(&pos), 0.0f, 0);
         }
         UpdateMouseLook();
@@ -1329,7 +1328,7 @@ float *CameraControllerExplore::GetPivotOffset(float *out)
 bool CameraControllerExplore::IsCameraAboveRoofCutoff()
 {
     __declspec(align(16)) Math::Vector4f diff;
-    *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&rig->finalPosition, *(__m128 *)&focus);
+    diff.v = _mm_sub_ps(rig->finalPosition.v, focus.v);
     return diff.z > roofCutoffHeight;
 }
 
@@ -1574,7 +1573,7 @@ void CameraControllerExplore::SyncZoomToScene()
     void *target = FindCreature(targetId);
     if (target != 0)
     {
-        *(__m128 *)&targetLastPosition = static_cast<CCObject *>(target)->position.v;
+        targetLastPosition.v = static_cast<CCObject *>(target)->position.v;
     }
     // 0x0076F720 does not read ecx; this caller passes this there
     typedef void *(__thiscall * ChunkManagerGetter)(CameraControllerExplore *);
@@ -1964,14 +1963,14 @@ void CameraControllerExplore::OnTargetChanged(void *target, void *p2)
     {
         if (tacticalViewFlag == 1)
         {
-            *(__m128 *)&panOffset = _mm_sub_ps(*(__m128 *)&focus, static_cast<CCObject *>(target)->position.v);
+            panOffset.v = _mm_sub_ps(focus.v, static_cast<CCObject *>(target)->position.v);
             panOffset.z = 0.0f;
         }
         else if (p2 != 0)
         {
-            BeginFocusEase((CCObject *)(target), (CCObject *)(p2));
+            BeginFocusEase(static_cast<CCObject *>(target), static_cast<CCObject *>(p2));
         }
-        *(__m128 *)&targetLastPosition = static_cast<CCObject *>(target)->position.v;
+        targetLastPosition.v = static_cast<CCObject *>(target)->position.v;
     }
 }
 
@@ -2028,7 +2027,7 @@ void CameraControllerExplore::KeepInView(CCObject *leader, PartyMembers *partyLi
     static float s_keepInViewMarginFraction = 0.25f;
     if (panDragAnchor.x != s_noPanDragPoint.x || panDragAnchor.y != s_noPanDragPoint.y)
     {
-        *(__m128 *)&panOffset = _mm_add_ps(*(__m128 *)&dragPanOffset, *(__m128 *)&panOffset);
+        panOffset.v = _mm_add_ps(dragPanOffset.v, panOffset.v);
         ((volatile Math::Vector4f *)&dragPanOffset)->x = 0.0f;
         ((volatile Math::Vector4f *)&dragPanOffset)->y = 0.0f;
         ((volatile Math::Vector4f *)&dragPanOffset)->z = 0.0f;
@@ -2040,7 +2039,7 @@ void CameraControllerExplore::KeepInView(CCObject *leader, PartyMembers *partyLi
         Math::Vector4f delta;
         Vector3 p;
     } local;
-    *(__m128 *)&local.delta = _mm_sub_ps(*(__m128 *)&targetLastPosition, *(__m128 *)&leader->position);
+    local.delta.v = _mm_sub_ps(targetLastPosition.v, leader->position.v);
     local.delta.z = 0.0f;
     if (IsHostileTargetInCentre(leader, partyList))
     {
@@ -2084,12 +2083,12 @@ offscreen:
     add:
         AddVec4(panOffset, local.delta);
     }
-    *(__m128 *)&local.delta = _mm_sub_ps(*(__m128 *)&focus, *(__m128 *)&leader->position);
+    local.delta.v = _mm_sub_ps(focus.v, leader->position.v);
     local.delta.z = 0.0f;
     if ((float)(local.delta.x * local.delta.x + local.delta.y * local.delta.y + local.delta.z * local.delta.z) <
         (float)(panOffset.x * panOffset.x + panOffset.y * panOffset.y + panOffset.z * panOffset.z))
     {
-        *(__m128 *)&panOffset = *(__m128 *)&local.delta;
+        panOffset.v = local.delta.v;
     }
 }
 
