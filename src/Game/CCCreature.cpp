@@ -4991,9 +4991,9 @@ void CCCreature::ConsumeAmmunition()
 
 // From src/Game/0x006A68C0_CCCreature_SetGender.cpp
 // FUNCTION: 0x006A68C0
-void CCCreature::SetGender(int gender)
+void CCCreature::SetGender(unsigned char gender)
 {
-    appearance->SetGender((unsigned char)gender);
+    appearance->SetGender(gender);
     unsigned int a = GetParty()->leader.Get();
     unsigned int b = CGameObject_data.Get();
     if (a != b)

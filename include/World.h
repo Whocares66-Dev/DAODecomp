@@ -68,7 +68,7 @@ class World
 
     World();  // 0x0079AF30 (the shared return-this stub; new 1 in CClientExoApp::Initialize 0x005DB8A6)
     ~World(); // 0x005BDCF0 (folded destructor)
-    static Physics::IPhysicsScene *CurrentScene(); // 0x00648B30
+    Physics::IPhysicsScene *CurrentScene(); // 0x00648B30
     void ClassifyHit(HitResult *out,
                      Math::CollisionOutputParameter *hit);                                             // 0x00648B70
     void CollectRayHits(void *hits, const float *from, const float *to, unsigned int mask, bool flag); // 0x00648BD0

@@ -227,7 +227,6 @@ void World::RaycastObjectIds(void *ids, const float *from, const float *to, unsi
     }
 }
 
-// NONMATCHING: 13 bytes differ; VC8 C2 schedules mov [esp+0x60],ecx 3 instructions earlier (+0x32 vs +0x3b) when World::CurrentScene (0x00648B30) is in the same TU
 // FUNCTION: 0x006490B0
 bool World::SweepCapsuleNearest(HitResult *out, const void *from, const void *to, float radius, unsigned int mask,
                                 int mode)
@@ -329,7 +328,6 @@ __forceinline void Add(__m128 *out, const __m128 *__restrict position, const __m
 }
 
 // From src/World/0x006493E0_World_OverlapSphereNearest.cpp
-// NONMATCHING: 10 bytes differ; VC8 C2 schedules mov [esp+0x5c],ecx 2 instructions earlier (+0x32 vs +0x38) when World::CurrentScene (0x00648B30) is in the same TU
 // FUNCTION: 0x006493E0
 bool World::OverlapSphereNearest(HitResult *outPos, const void *center, float radius, unsigned int mask)
 {
