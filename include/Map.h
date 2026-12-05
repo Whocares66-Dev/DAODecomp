@@ -30,7 +30,7 @@ template <class K, class V> class Map
     __forceinline Map() : defaultValue()
     {
     }
-    __forceinline explicit Map(V value)
+    explicit Map(V value)
     {
         defaultValue = value;
     } // by value: Graphics::MaterialObject's two out-of-line forms (0x00501F00,
