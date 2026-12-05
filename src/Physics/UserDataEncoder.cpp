@@ -15,6 +15,23 @@
 template __declspec(noinline) void std::vector<Physics::ActorUserRecord>::resize(size_type);
 template __declspec(noinline) void std::vector<Physics::ShapeUserRecord>::resize(size_type);
 
+// FUNCTION: 0x00827B70
+template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ActorUserRecord>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count);
+    }
+}
+// FUNCTION: 0x00827BE0
+template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRecord>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count);
+    }
+}
+
 // The record arrays use out-of-line destructors that tail-call the vectors'
 // cleanup.
 // FUNCTION: 0x00824410 std::vector<Physics::ActorUserRecord>::_Tidy
@@ -56,8 +73,8 @@ Physics::UserDataEncoder::UserDataEncoder(int count, PhysicsScene *scene)
     properties = 0;
     propertiesCapacity = 0;
     this->scene = scene;
-    actorRecords.resize(count);
-    shapeRecords.resize(count * 2);
+    actorRecords.Resize(count);
+    shapeRecords.Resize(count * 2);
     encodedProperties.ReserveIfAboveSize(count * 2);
 }
 
@@ -110,7 +127,7 @@ const char *Physics::UserDataEncoder::EncodeUserProperties(NxActor *actor)
     else
     {
         if (actorRecords.size() <= actorRecordCount)
-            actorRecords.resize(actorRecords.size() + 32);
+            actorRecords.Resize(actorRecords.size() + 32);
         AtActor(actorRecords, actorRecordCount) = *static_cast<ActorUserRecord *>(actor->userData);
         AtActor(actorRecords, actorRecordCount).ResetObjectAndOwner();
         ECBase::ECString::Format(&part, L"%d", actorRecordCount);
@@ -129,7 +146,7 @@ const char *Physics::UserDataEncoder::EncodeUserProperties(NxActor *actor)
         else
         {
             if (shapeRecords.size() <= shapeRecordCount)
-                shapeRecords.resize(shapeRecords.size() + 32);
+                shapeRecords.Resize(shapeRecords.size() + 32);
             AtShape(shapeRecords, shapeRecordCount) = *static_cast<ShapeUserRecord *>(shapeList[i]->userData);
             AtShape(shapeRecords, shapeRecordCount).ResetOwner();
             ECBase::ECString::Format(&part, L",%d", shapeRecordCount);

@@ -111,10 +111,11 @@ void *ScriptVariableKey::ScriptVariableKey_wstring(void *table, ECBase::ECString
     return this;
 }
 
+// FUNCTION: 0x004E8EC0 ECBase::ECDynArray<ScriptVariableNames::Slot>::operator=
 // FUNCTION: 0x004E9480
 ScriptVariableNames::Group::Group(ECBase::ECDynArray<Slot> initial) : slots(0)
 {
-    slots.std::vector<Slot>::operator=(initial);
+    slots = initial;
 }
 
 // FUNCTION: 0x004E9520
