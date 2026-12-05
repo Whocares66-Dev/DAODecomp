@@ -597,7 +597,7 @@ void Pathfinding::FineSearch::RelaxOpenNode(unsigned p1, unsigned p2, SearchEnvi
     }
 }
 
-// NONMATCHING: 366 bytes differ; VC8 swaps ebx/edi between environment and start/current in the merged FineSearch TU, preventing tail-merge at found: (639 vs 609 bytes)
+// NONMATCHING: 9 bytes differ; exact size 609 bytes; VC8 places spilled current in [esp+0x24] and end in [esp+0x20] instead of [esp+0x38]/[esp+0x24] because &width is address-taken in the same TU as WriteNodeWord (0x00A547F0)
 // FUNCTION: 0x00A555B0
 bool FineSearch::Search(SearchEnvironment *environment, unsigned start, unsigned goal, std::vector<unsigned> *outPath,
                         EC::ITimer *timer, float timeLimit, int width)
@@ -621,7 +621,6 @@ bool FineSearch::Search(SearchEnvironment *environment, unsigned start, unsigned
     while (keepGoing)
     {
         current = HeapFront();
-        width = current;
         HeapPop();
         ++expansions;
         if (current == goal)
@@ -637,10 +636,10 @@ bool FineSearch::Search(SearchEnvironment *environment, unsigned start, unsigned
             switch (state)
             {
             case 0:
-                RelaxOpenNode(width, node, environment, goal);
+                RelaxOpenNode(current, node, environment, goal);
                 break;
             case 2:
-                PushOpenNode(width, node, environment, goal);
+                PushOpenNode(current, node, environment, goal);
                 break;
             }
             if (timer->SinceUpdate() > timeLimit)
