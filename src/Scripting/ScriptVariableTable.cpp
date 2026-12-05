@@ -352,6 +352,10 @@ void *Gff4::File::NewFloatValue(const float *value)
     return f;
 }
 
+// Exe quirk (compiler-generated operator=): shallow-copies resourceNames and
+// attachedPointers as raw pointers (unlike the deep-copying copy constructor
+// 0x0069CB10), which would double-free if the source is destroyed while the
+// destination remains live.
 // FUNCTION: 0x00702650
 CScriptEvent &CScriptEvent::operator=(const CScriptEvent &source)
 {

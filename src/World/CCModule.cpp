@@ -1034,7 +1034,7 @@ void CCModule::SetEventEnabled(int eventId, int bEnable)
 
 // From src/World/0x00601860_CCModule_GetObjectsInAreaByTag.cpp
 // FUNCTION: 0x00601860
-void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, int typeId, std::vector<unsigned int> *out)
+void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, CCArea *area, std::vector<unsigned int> *out)
 {
     ECBase::ECString *savedTag = tag;
     std::vector<unsigned int> *savedOut = out;
@@ -1050,7 +1050,7 @@ void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, int typeId, std::vec
         TagIndexEntry *e = (i < tagIndex.InlineSize()) ? (TagIndexEntry *)((char *)tagIndex.RawFirst() + off)
                                                        : &ECBase::ECDynArray<TagIndexEntry>::s_default;
         CCObject *obj = g_clientExoApp->GetObjectById(e->objectId);
-        if (obj && (int)obj->GetArea() == typeId)
+        if (obj && obj->GetArea() == area)
         {
             TagIndexEntry *e2 = (i < tagIndex.InlineSize()) ? (TagIndexEntry *)((char *)tagIndex.RawFirst() + off)
                                                             : &ECBase::ECDynArray<TagIndexEntry>::s_default;

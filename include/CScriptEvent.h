@@ -23,11 +23,14 @@ class CScriptEvent : public CDataArrays
     int Equals(const void *other);                           // 0x0069BBA0
     int WriteToResGFF(void *resGff, unsigned int structId);  // 0x0069BC60
     int ReadFromResGFF(void *resGff, unsigned int structId); // 0x0069BCD0
-    unsigned int GetIntegerAt(unsigned int index);           // 0x0069BDB0
-    void WriteToSave(void *handle);                          // 0x0069BF70
-    void *GetResource(unsigned int index);                   // 0x0069C0F0
-    static unsigned int DefineSaveStruct(void *context);     // 0x0069CCA0
-    int ReadFromSave(void *readerPtr);                       // 0x0069CDC0
+    // Returns attachedPointers->At(index) (an attached CGameEffect *, not an
+    // integer); named GetIntegerAt to match DAOAddressLibrary (0x0069bdb0)
+    // until renamed to GetAttachedEffect there.
+    CGameEffect *GetIntegerAt(unsigned int index);       // 0x0069BDB0
+    void WriteToSave(void *handle);                      // 0x0069BF70
+    void *GetResource(unsigned int index);               // 0x0069C0F0
+    static unsigned int DefineSaveStruct(void *context); // 0x0069CCA0
+    int ReadFromSave(void *readerPtr);                   // 0x0069CDC0
     void ForScript_SetEventResource(unsigned int index,
                                     ECBase::ECString *value); // 0x0069CF90
     void GrowEffectList(unsigned int count);                  // 0x0069D050
