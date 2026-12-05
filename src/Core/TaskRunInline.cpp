@@ -1,5 +1,7 @@
 // Early Task/LocString/IObservable COMDAT cluster (0x00401C70..0x00401CB0).
 
+#include "PCH/CorePCH.h"
+
 #define LOCSTRING_COPY_CTOR
 #define LOCSTRING_DTOR
 #define LOCSTRING_ASSIGN
@@ -9,7 +11,6 @@
 #include "IntLimits.h"
 #include "LocString.h"
 #include "Messages/IObservable.h"
-#pragma hdrstop
 // Emit Scaleform GAcquireInterface/GDefaultAcquireInterface/GMutex/GEvent/GSemaphore/GThread
 // COMDATs (0x00401CD0..0x00401D70) in this Bucket B /EHsc unit (83B vector deleting dtor).
 #include "gfx/GThreads.h"

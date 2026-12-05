@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004EDD70..0x004EDDE0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include "Angle.h"
 
 // FUNCTION: 0x004EDD70

@@ -1,9 +1,9 @@
 // Bucket A ECDynArray instantiation for RIMTree (0x00A59860).
 
+#include "PCH/CorePCH.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECDynArrayOps.h"
 #include "RIMTreeManager.h"
-#pragma hdrstop
 
 // FUNCTION: 0x00A59860
 template <> inline __declspec(noinline) void ECBase::ECDynArray<RIMTree *>::DeleteAll(bool release)

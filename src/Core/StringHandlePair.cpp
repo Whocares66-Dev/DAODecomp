@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0069F990..0x0069FC90 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include "StringHandlePair.h"
 #include "TintBlock.h"
 #include "Gff4/BlockRef.h"

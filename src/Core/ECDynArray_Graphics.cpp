@@ -1,5 +1,6 @@
 // Bucket B ECDynArray instantiations for Graphics/Renderer/Models/Animation (0x004F3720..0x00587ED0).
 
+#include "PCH/CorePCH.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArrayOps.h"
@@ -26,7 +27,6 @@
 #include "Multithreading/SynchSafePointer.h"
 #include "ScriptVariableTable.h"
 #include "VfxManager.h"
-#pragma hdrstop
 
 namespace Graphics
 {

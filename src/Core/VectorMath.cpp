@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004D4580..0x004D4F40 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include "Endian.h"
 #include "Math/Float4.h"
 #include "Math/Vector3.h"
@@ -12,7 +13,6 @@
 #include <math.h>
 #include <ostream>
 #include <xmmintrin.h>
-#pragma hdrstop
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))

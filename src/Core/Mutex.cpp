@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "Multithreading/Mutex.h"
 
 // From src/Core/0x004CB280_Multithreading_Mutex_Mutex.cpp

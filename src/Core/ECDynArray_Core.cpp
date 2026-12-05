@@ -1,10 +1,10 @@
 // Bucket A ECDynArray instantiations for Core/Multithreading (0x004BC4E0..0x004E7850).
 
+#include "PCH/CorePCH.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArrayOps.h"
 #include "Multithreading/TaskQueue.h"
-#pragma hdrstop
 
 using ECBase::ECString;
 using Multithreading::TaskQueue;

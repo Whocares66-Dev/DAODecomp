@@ -1,7 +1,7 @@
+#include "PCH/CorePCH.h"
 #include <vector>
 #include "Core/Vector.h"
 #include "EC/Cutscene/Actor/ClipRecord.h"
-#pragma hdrstop
 
 // FUNCTION: 0x007D67E0 Core::Vector::VectorReserveIfLarger<EC::Cutscene::Actor::ClipRecord>
 template <class T> void Core::Vector::VectorReserveIfLarger(unsigned int size)

@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "HashMapUIntToString.h"
 
 // FUNCTION: 0x00412E20

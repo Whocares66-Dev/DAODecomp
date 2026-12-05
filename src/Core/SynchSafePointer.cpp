@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "General/SafePointer.h"
 #include "Multithreading/SynchSafePointer.h"
 
