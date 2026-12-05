@@ -5,9 +5,6 @@
 #include "Core/ListQueue.h"
 #include "ECBase/ECDynArrayOps.h"
 template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
-// ~ChunkPool<Command> reads the blocks' count through the unsigned vector's size
-// 0x0067D390 (one body for every element type).
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -90,57 +87,3 @@ template <> Command *ChunkPool<Command>::Acquire()
     }
     return result;
 }
-
-// From src/Game/0x00745A90_CommandPool_ReleaseAll.cpp
-// FUNCTION: 0x00745A90
-template <> void ChunkPool<Command>::ReleaseAll()
-{
-    unsigned int i = 0;
-    if (usedCount > 0)
-    {
-        do
-        {
-            Command **ref;
-            if (i < records.Count())
-            {
-                ref = records.RawFirst() + i;
-            }
-            else
-            {
-                ref = &ECBase::ECDynArray<Command *>::s_default;
-            }
-            Release(ref);
-            ++i;
-        } while (i < usedCount);
-    }
-    usedCount = 0;
-}
-
-// From src/Game/0x00745BA0_CommandPool_CommandPool.cpp
-// FUNCTION: 0x00745BA0
-template <> ChunkPool<Command>::~ChunkPool()
-{
-    ReleaseAll();
-    unsigned int i = 0;
-    if (((std::vector<unsigned int> *)this)->size() > 0)
-    {
-        do
-        {
-            ::operator delete(chunks[i]);
-            ++i;
-        } while (i < ((std::vector<unsigned int> *)this)->size());
-    }
-}
-
-// From src/Game/0x00746490_CommandPool_CommandPool.cpp
-// FUNCTION: 0x00746490
-template <>
-ChunkPool<Command>::ChunkPool(unsigned int initialBlocks) : chunks(0), records(0), usedCount(0), mutex(false, 0)
-{
-    if (initialBlocks > 0)
-    {
-        Grow(initialBlocks);
-    }
-}
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
