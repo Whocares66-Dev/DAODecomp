@@ -659,17 +659,13 @@ void CCModule::WriteToSave()
         unsigned int tmp = g_timeBeforeDecay;
         campaign.SetInt32(Gff4::FieldId::SavegameCreatureTimeBeforeDecay, &tmp);
         variableTable.WriteToSave(&campaign);
-        Gff4::BlockRef blocks[3];
-        Gff4::BlockRef &journalBlock = blocks[2];
-        campaign.GetStructField(&journalBlock, Gff4::FieldId::SavegameJournal);
+        Gff4::BlockRef journalBlock = campaign.GetStructField(Gff4::FieldId::SavegameJournal);
         if (journalBlock.block != 0 && journal != 0)
             journal->WriteToSave(&journalBlock);
-        Gff4::BlockRef &mapBlock = blocks[0];
-        campaign.GetStructField(&mapBlock, Gff4::FieldId::SavegameWorldmap);
+        Gff4::BlockRef mapBlock = campaign.GetStructField(Gff4::FieldId::SavegameWorldmap);
         if (mapBlock.block != 0 && worldMap != 0)
             worldMap->WriteToSave(&mapBlock);
-        Gff4::BlockRef &armyBlock = blocks[1];
-        campaign.GetStructField(&armyBlock, Gff4::FieldId::SavegamePlotActions);
+        Gff4::BlockRef armyBlock = campaign.GetStructField(Gff4::FieldId::SavegamePlotActions);
         if (armyBlock.block != 0 && armyControl != 0)
             armyControl->WriteToSave(&armyBlock);
         g_clientExoApp->groupHostility->SaveHostility(&campaign);

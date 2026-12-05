@@ -108,12 +108,11 @@ class BlockRef
                            const LocString &defaultValue); // 0x00630880
 
     // fields and structs
-    unsigned int GetStructLabel();                             // 0x004D9F30
-    void *GetField(unsigned int id);                           // 0x004D9F60
-    bool HasField(unsigned int id);                            // 0x004D9F90
-    bool IsFieldUnset(unsigned int id);                        // 0x004DB240
-    BlockRef GetStructField(unsigned fieldId);                 // 0x004D9FC0
-    BlockRef *GetStructField(BlockRef *out, unsigned fieldId); // 0x004D9FC0
+    unsigned int GetStructLabel();             // 0x004D9F30
+    void *GetField(unsigned int id);           // 0x004D9F60
+    bool HasField(unsigned int id);            // 0x004D9F90
+    bool IsFieldUnset(unsigned int id);        // 0x004DB240
+    BlockRef GetStructField(unsigned fieldId); // 0x004D9FC0
     void *GetStructFieldRef(void *outBlockRef,
                             unsigned int fieldId);                 // 0x00A5A8E0
     BlockRef *GetStructListField(BlockRef *out, unsigned int id);  // 0x004DA040

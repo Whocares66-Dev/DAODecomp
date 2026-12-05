@@ -11,7 +11,6 @@
 #include "CCParty.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
-#include "CCPlaceable.h"
 #ifdef GetClassInfo
 #undef GetClassInfo
 #endif
@@ -249,23 +248,15 @@ __forceinline void AppendItem(ECBase::ECDynArray<CCItem *> &vec, CCItem *const &
 }
 
 #include "SaveSchema.h"
-#include "CCCreatureStats.h"
-#include "Command.h"
-#include "CurrentActionQueue.h"
-#include "Equipment.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 #include "ListItemLocation.h"
-#include "PartyTactics.h"
-#include "SaveGame.h"
 
 static __forceinline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
 {
     builder->AddField(id, Gff4::FieldType(value));
 }
 
-#include "TutorialControl.h"
-#include "Journal.h"
 #undef RegisterClass
 
 // Keep the original register result for these side-effect-only overrides.
@@ -1004,6 +995,7 @@ void Store::RegisterClass()
 
 extern const unsigned char DAT_00B59403;
 
+// NONMATCHING: 694 bytes differ; VC8 declaration-count tie (ebp holds 0 vs -1, 796 vs 803 bytes)
 // FUNCTION: 0x007ED830
 Store::Store()
     : CCObject(DAT_00B59403, -1), inventory(static_cast<ItemRepository *>(0)), markUp(100), markDown(100), money(-1),
