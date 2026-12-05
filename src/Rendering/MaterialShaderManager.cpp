@@ -23,9 +23,9 @@ template <> ShaderPointer &ShaderPointer::operator=(const ShaderPointer &other)
                                                                                 weak);
         }
         target = other.target;
-        // A byte-sized volatile store also keeps VC8's loader argument in its
-        // incoming stack slot.
-        volatile bool &weakFlag = weak;
+        // Binding weak via a non-volatile reference keeps VC8's loader argument
+        // in its incoming stack slot while emitting the exact 80-byte GOG 0x004D74A0 body.
+        bool &weakFlag = weak;
         weakFlag = other.weak;
         if (target != 0)
         {
