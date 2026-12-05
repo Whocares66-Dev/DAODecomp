@@ -179,10 +179,10 @@ void GraphicsStructures::ClothWind::Reset()
     tmp.z = 0.0f;
     gustDirectionOffset.v = *(__m128 *)&tmp;
     *(volatile float *)&worldWindTimer = 0.0f;
-    channels[0].Reset(*(volatile float *)&currentStrength);
-    channels[1].Reset(direction.x);
-    channels[2].Reset(direction.y);
-    channels[3].Reset(direction.z);
+    strengthChannel.Reset(*(volatile float *)&currentStrength);
+    directionXChannel.Reset(direction.x);
+    directionYChannel.Reset(direction.y);
+    directionZChannel.Reset(direction.z);
 }
 
 // FUNCTION: 0x00586570
@@ -201,9 +201,9 @@ void GraphicsStructures::ClothWind::SetGustDirectionChange(float change, float *
 // FUNCTION: 0x005865B0
 float *GraphicsStructures::ClothWind::GetWindVector(float *out)
 {
-    out[0] = channels[1].value * channels[0].value;
-    out[1] = channels[2].value * channels[0].value;
-    out[2] = channels[3].value * channels[0].value;
+    out[0] = directionXChannel.value * strengthChannel.value;
+    out[1] = directionYChannel.value * strengthChannel.value;
+    out[2] = directionZChannel.value * strengthChannel.value;
     return out;
 }
 
@@ -255,9 +255,9 @@ void GraphicsStructures::ClothWind::SampleWorldWind(void *position)
             Vector3 *n =
                 Vector3::Normalized(reinterpret_cast<Vector3 *>(&out), reinterpret_cast<const Vector3 *>(&direction));
             direction.v = *reinterpret_cast<const __m128 *>(n);
-            channels[1].target = direction.x;
-            channels[2].target = direction.y;
-            channels[3].target = direction.z;
+            directionXChannel.target = direction.x;
+            directionYChannel.target = direction.y;
+            directionZChannel.target = direction.z;
         }
         if (scaleStrengthByWorldWind)
         {
@@ -301,39 +301,22 @@ void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags);
 
 }
 
-struct ClothZeroQuad
+GraphicsStructures::ClothWindChannel::ClothWindChannel()
 {
-    float x, y, z, w;
-    __declspec(noinline) ClothZeroQuad();
-};
-
-__declspec(noinline) ClothZeroQuad::ClothZeroQuad()
-{
-    x = 0.0f;
-    y = 0.0f;
-    z = 0.0f;
-    w = 0.0f;
+    target = 0.0f;
+    value = 0.0f;
+    lastStep = 0.0f;
+    lastDt = 0.0f;
 }
 
 // FUNCTION: 0x005867C0
 GraphicsStructures::ClothWind::ClothWind()
     : direction(0.0f, 0.0f, 0.0f), channelResponse(0.0f), channelRateLimit(0.0f), strength(0.0f), gustStrengthMin(0.0f),
       gustStrengthMax(0.0f), gustDurationMin(0.0f), gustDurationMax(0.0f), gustIntervalMin(0.0f), gustIntervalMax(0.0f),
-      gustDirectionChange(0.0f), gustAxisRatio(0.0f, 0.0f, 0.0f)
+      gustDirectionChange(0.0f), gustAxisRatio(0.0f, 0.0f, 0.0f), useWorldWindParameters(true),
+      useWorldWindDirection(true), scaleStrengthByWorldWind(true), worldWindSamplePeriod(1.0f), worldWindTimer(0.0f),
+      gustDirectionOffset(0.0f, 0.0f, 0.0f), worldWindSampler(0)
 {
-    useWorldWindParameters = true;
-    useWorldWindDirection = true;
-    scaleStrengthByWorldWind = true;
-    worldWindSamplePeriod = 1.0f;
-    worldWindTimer = 0.0f;
-    gustDirectionOffset.x = 0.0f;
-    gustDirectionOffset.y = 0.0f;
-    gustDirectionOffset.z = 0.0f;
-    reinterpret_cast<ClothZeroQuad &>(channels[0]).ClothZeroQuad::ClothZeroQuad();
-    reinterpret_cast<ClothZeroQuad &>(channels[1]).ClothZeroQuad::ClothZeroQuad();
-    reinterpret_cast<ClothZeroQuad &>(channels[2]).ClothZeroQuad::ClothZeroQuad();
-    reinterpret_cast<ClothZeroQuad &>(channels[3]).ClothZeroQuad::ClothZeroQuad();
-    worldWindSampler = 0;
     Reset();
 }
 
@@ -389,9 +372,9 @@ void GraphicsStructures::ClothWind::Update(float dt, const Vector3 *position)
         if (gusting)
         {
             gustStrength = 0.0f;
-            channels[1].target = direction.x;
-            channels[2].target = direction.y;
-            channels[3].target = direction.z;
+            directionXChannel.target = direction.x;
+            directionYChannel.target = direction.y;
+            directionZChannel.target = direction.z;
             SetXYZ(gustDirectionOffset, 0.0f, 0.0f, 0.0f);
             gustTimer = RandomFloatInRange(this, gustIntervalMin, gustIntervalMax);
         }
@@ -417,18 +400,18 @@ void GraphicsStructures::ClothWind::Update(float dt, const Vector3 *position)
             targetDirection.v = _mm_add_ps(_mm_load_ps(&wind->gustDirectionOffset.x), wind->direction.v);
             Math::Vector4f normalized;
             targetDirection.v = Vector3::Normalized(&normalized, &targetDirection)->v;
-            wind->channels[1].target = targetDirection.x;
-            wind->channels[2].target = targetDirection.y;
-            wind->channels[3].target = targetDirection.z;
+            wind->directionXChannel.target = targetDirection.x;
+            wind->directionYChannel.target = targetDirection.y;
+            wind->directionZChannel.target = targetDirection.z;
         }
         gusting = !gusting;
     }
 
-    channels[0].target = gustStrength + currentStrength;
-    channels[0].Advance(dt, channelResponse, channelRateLimit);
-    channels[1].Advance(dt, channelResponse, channelRateLimit);
-    channels[2].Advance(dt, channelResponse, channelRateLimit);
-    channels[3].Advance(dt, channelResponse, channelRateLimit);
+    strengthChannel.target = gustStrength + currentStrength;
+    strengthChannel.Advance(dt, channelResponse, channelRateLimit);
+    directionXChannel.Advance(dt, channelResponse, channelRateLimit);
+    directionYChannel.Advance(dt, channelResponse, channelRateLimit);
+    directionZChannel.Advance(dt, channelResponse, channelRateLimit);
 }
 
 // folded in the exe with CreaturePropertyAttribute::SetModifier (0x00795A40)

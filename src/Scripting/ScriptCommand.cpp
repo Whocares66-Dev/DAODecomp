@@ -15474,21 +15474,15 @@ void EffectMatcherVector::PushBackMatcher(void *testFunction, int value, bool fl
     push_back(rule);
 }
 
-// Folded in the exe with ECBase::ECDynArray<EffectMatcher>::ECDynArray(unsigned int) (0x00670B20).
-EffectMatcherVector::EffectMatcherVector(unsigned int count)
-    : ECBase::ECDynArray<EffectMatcher>(static_cast<const EffectMatcher *>(0), 0)
-{
-    if (count > 0)
-    {
-        this->resize(count, EffectMatcher());
-    }
-}
-
-// Folded in the exe with EffectFilter::EffectFilter (0x006741E0).
+// Folded identically with EffectFilter::EffectFilter (0x006741E0).
 EffectMatcherVector::EffectMatcherVector(EffectMatcher::Predicate testFunction, int value, bool flag)
     : ECBase::ECDynArray<EffectMatcher>(0)
 {
-    push_back(EffectMatcher(testFunction, value, flag));
+    EffectMatcher rec;
+    rec.fn = (void *)testFunction;
+    rec.arg = value;
+    rec.flag = flag;
+    push_back(rec);
 }
 
 // FUNCTION: 0x00672EA0 ScriptCommand::SPLITSTRING

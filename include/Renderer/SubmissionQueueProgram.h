@@ -8,11 +8,6 @@ namespace Renderer
 {
 class SubmissionGroup;
 }
-namespace std
-{
-template <> vector<unsigned>::vector(size_type);
-template <> void vector<unsigned>::_Tidy() throw();
-} // namespace std
 #include "ECBase/ECDynArray.h"
 namespace Core
 {
@@ -31,13 +26,13 @@ class SubmissionQueueProgram : public SubmissionQueue
     {
         AddAllItems(items);
     }
-    std::vector<unsigned> groupsA; // +0x08
-    ECBase::ECString name;         // +0x18
+    ECBase::ECDynArray<unsigned> groupsA; // +0x08
+    ECBase::ECString name;                // +0x18
     unsigned groupCount, flags38;
     int unk3C;
-    unsigned version;                  // +0x40: serial in the high word, revision in the low word
-    std::vector<unsigned> groupsB;     // +0x44
-    std::vector<unsigned> *activeList; // +0x54
+    unsigned version;                         // +0x40: serial in the high word, revision in the low word
+    ECBase::ECDynArray<unsigned> groupsB;     // +0x44
+    ECBase::ECDynArray<unsigned> *activeList; // +0x54
     static unsigned s_nextSerial;
     SubmissionQueueProgram();
     virtual ~SubmissionQueueProgram();
