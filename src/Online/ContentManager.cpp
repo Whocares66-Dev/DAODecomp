@@ -24,6 +24,8 @@
 Messages::ClassInfo ContentManager::s_classInfo = {-1, 0};
 
 template <> void std::vector<unsigned int>::_Tidy() throw();
+// Defined out of line in src/Core/ECDynArray.cpp (0x004AA9A0).
+template <> const void *ECBase::ECDynArray<AddInItem>::At(unsigned int) const;
 
 extern ECBase::ECString g_emptyString;
 

@@ -52,8 +52,6 @@ template __declspec(noinline) void vector<Math::Float4>::resize(size_type count)
 template __declspec(noinline) void list<GraphicsStructures::Object *>::push_back(
     GraphicsStructures::Object *const &value);
 
-template __declspec(noinline) void list<GraphicsStructures::Object *>::clear();
-
 } // namespace std
 
 // The executable calls these iterator-pair constructors out of line.

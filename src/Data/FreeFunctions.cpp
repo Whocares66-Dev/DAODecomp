@@ -73,6 +73,22 @@ inline __declspec(noinline) ECBase::ECString SmartData::Attribute<AbilityInstanc
     return result;
 }
 
+template <>
+__declspec(noinline) inline SmartData::SmartObject *SmartData::Attribute<SmartData::SmartObject *,
+                                                                         SmartData::PointerMemberLookup>::Get() const
+    throw()
+{
+    return value;
+}
+
+// Folded with 0x004A1CA0 in DAOrigins.exe (125B).
+template <> ECBase::ECString SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    IntegerToECString((int)Get(), &result);
+    return result;
+}
+
 void EmitFreeFunctionAttrGetTexts(void *p)
 {
     static_cast<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> *>(p)

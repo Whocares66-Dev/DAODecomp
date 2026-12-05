@@ -78,6 +78,7 @@ template <> inline __declspec(noinline) unsigned short Attribute<unsigned short,
 template <> ECBase::ECString Attribute<short, NoMemberLookup>::GetText();
 template <> ECBase::ECString Attribute<unsigned char, NoMemberLookup>::GetText();
 template <> ECBase::ECString Attribute<AbilityInstance *, PointerMemberLookup>::GetText();
+template <> ECBase::ECString Attribute<SmartObject *, PointerMemberLookup>::GetText();
 template <> ECBase::ECString Attribute<GUI::DragData *, PointerMemberLookup>::GetText();
 } // namespace SmartData
 

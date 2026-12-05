@@ -7861,6 +7861,9 @@ bool CCCreature::MeetsItemRequirement(CCItem *item, int index)
     return result;
 }
 
+// Defined out of line in src/Core/ECDynArray.cpp (0x005E06A0).
+template <> void *ECBase::ECDynArray<SmartData::Attribute<int> >::At(unsigned int);
+
 // FUNCTION: 0x006ACF60
 bool CCCreature::MeetsItemPropertyCondition(CCItem *item, unsigned int propertyIndex)
 {
@@ -7876,7 +7879,7 @@ bool CCCreature::MeetsItemPropertyCondition(CCItem *item, unsigned int propertyI
             {
                 itemConditionResult = 0;
                 ECBase::ECString script;
-                table->GetStringByRowId(static_cast<SmartData::Attribute<int> *>(props->GetAt(propertyIndex))->Get(),
+                table->GetStringByRowId(static_cast<SmartData::Attribute<int> *>(props->At(propertyIndex))->Get(),
                                         0x75784cde, &script);
                 unsigned int id = CGameObject_data.Get();
                 CScriptEvent *ev = new CScriptEvent();
@@ -7884,7 +7887,7 @@ bool CCCreature::MeetsItemPropertyCondition(CCItem *item, unsigned int propertyI
                 ev->creator = id;
                 ev->SetObject(0, obj->CGameObject_data.Get());
                 ev->SetObject(1, id);
-                ev->SetInteger(0, static_cast<SmartData::Attribute<int> *>(props->GetAt(propertyIndex))->Get());
+                ev->SetInteger(0, static_cast<SmartData::Attribute<int> *>(props->At(propertyIndex))->Get());
                 DeliverNamedEvent(this, ev, script.c_str());
                 return itemConditionResult == 1;
             }
