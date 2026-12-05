@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "SelectNextCreatureTargetMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo SelectNextCreatureTargetMessage::s_classInfo = {-1, 0};
 unsigned int SelectNextCreatureTargetMessage::GetType::s_guard;

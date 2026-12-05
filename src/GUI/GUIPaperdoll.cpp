@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 // Asks Math/VectorUA4f.h and GUI/HeadPreset.h for the constructors that leave a vector unwritten.
+#include "PCH/GUIPCH.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Graphics/GraphicsDriver.h"
 #include "GUI/GUIPaperdoll.h"
@@ -96,7 +97,6 @@
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include <stdio.h>
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 extern const float DAT_00B24D94;
 

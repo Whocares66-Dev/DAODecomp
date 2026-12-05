@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007FBF70..0x007FCA90 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "CharGenStartMessage.h"
 #include "ECBase/ECString.h"
 
@@ -13,7 +14,6 @@
 #include "CharGenAssignAbilityMessage.h"
 #include "AutoLevelUpMessage.h"
 #include "Messages/DataStream.h"
-#pragma hdrstop
 
 Messages::ClassInfo CharGenStartMessage::s_classInfo = {-1, 0};
 

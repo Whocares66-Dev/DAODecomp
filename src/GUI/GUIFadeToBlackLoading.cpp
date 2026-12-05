@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007280B0..0x007281D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/GUILightLoading.h"
 #include "GUI/GUIFadeToBlackLoading.h"
 #include "FadeCompleteMessage.h"

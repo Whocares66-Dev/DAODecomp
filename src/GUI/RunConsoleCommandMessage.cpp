@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/RunConsoleCommandMessage.h"
 
 Messages::ClassInfo GUI::RunConsoleCommandMessage::s_classInfo = {-1, 0};

@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "MakeDonationMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo MakeDonationMessage::s_classInfo = {-1, 0};
 unsigned int MakeDonationMessage::GetType::s_guard;

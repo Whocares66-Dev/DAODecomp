@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00720010..0x00720750 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/GUIItemExamine.h"
 #include "CClientExoApp.h"
 #include "GUI/DragonAgeGUISystem.h"
@@ -11,7 +12,6 @@
 #include "SmartData/TokenManager.h"
 #include <stddef.h>
 #include <string.h>
-#pragma hdrstop
 
 Messages::ClassInfo GUI::GUIItemExamine::s_classInfo = {-1, 0};
 

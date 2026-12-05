@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "InstallContentMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"

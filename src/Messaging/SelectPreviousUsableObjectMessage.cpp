@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "SelectPreviousUsableObjectMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo SelectPreviousUsableObjectMessage::s_classInfo = {-1, 0};
 unsigned int SelectPreviousUsableObjectMessage::GetType::s_guard;

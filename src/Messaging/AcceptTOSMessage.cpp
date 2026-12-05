@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "AcceptTOSMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo AcceptTOSMessage::s_classInfo = {-1, 0};
 unsigned int AcceptTOSMessage::GetType::s_guard;

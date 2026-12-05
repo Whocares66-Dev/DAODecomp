@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00716A50..0x00716D00 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "ShowBookContentsMessage.h"
 #include "ECBase/ECString.h"
 
@@ -9,7 +10,6 @@
 #include "HideBookFrontMessage.h"
 
 #include "HideBookBackMessage.h"
-#pragma hdrstop
 
 Messages::ClassInfo ShowBookContentsMessage::s_classInfo = {-1, 0};
 

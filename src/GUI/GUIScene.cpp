@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/GUIScene.h"
 #include "GUI/GUISystem.h"
 #include "GUI/GUIManager.h"

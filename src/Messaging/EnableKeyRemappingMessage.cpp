@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "EnableKeyRemappingMessage.h"
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"

@@ -1,10 +1,10 @@
 // The original translation unit of the object 0x0075AA50..0x0075BC40 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "Ability.h"
 #include "AbilityGUIInfo.h"
 #include "Journal.h"
-#pragma hdrstop
 
 // Defined in src/Game/CCCreatureTextHelpers.cpp (0x006BFB00) and src/Data/FreeFunctions.cpp (0x004A1CA0).
 template <> ECBase::ECString SmartData::Attribute<Ability *, SmartData::PointerMemberLookup>::GetText();

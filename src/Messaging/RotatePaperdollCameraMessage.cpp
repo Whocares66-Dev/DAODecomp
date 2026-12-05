@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00605CE0..0x0060A5A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "RotatePaperdollCameraMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"

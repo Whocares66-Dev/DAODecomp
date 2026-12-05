@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "AcceptChantersQuestMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo AcceptChantersQuestMessage::s_classInfo = {-1, 0};
 unsigned int AcceptChantersQuestMessage::GetType::s_guard;

@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "HandleOptionChangesMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo HandleOptionChangesMessage::s_classInfo = {-1, 0};
 unsigned int HandleOptionChangesMessage::GetType::s_guard;

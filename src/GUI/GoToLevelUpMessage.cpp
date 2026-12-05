@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "Messages/DataStream.h"
 #include "GUI/GoToLevelUpMessage.h"
 #include "ECBase/ECString.h"

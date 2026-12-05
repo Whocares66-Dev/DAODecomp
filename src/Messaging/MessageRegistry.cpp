@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "MessageRegistryRows.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/Private/MessageHandler.h"
@@ -6,7 +7,6 @@
 #include "PartyBackpackChangedMessage.h"
 #include "MessageRegistry.h"
 #include <intrin.h>
-#pragma hdrstop
 #pragma intrinsic(_WriteBarrier)
 
 template <> void std::vector<RegistryHandler *>::resize(size_type);

@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "CenterOnObjectMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo CenterOnObjectMessage::s_classInfo = {-1, 0};
 unsigned int CenterOnObjectMessage::GetType::s_guard;

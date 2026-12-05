@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00401DB0..0x00401ED0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #define LOCSTRING_COPY_CTOR
 #define LOCSTRING_DTOR
 #define LOCSTRING_ASSIGN

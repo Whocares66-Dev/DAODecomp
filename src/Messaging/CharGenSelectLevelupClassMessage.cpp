@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00733930..0x00733BF0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/GUICharGenBase.h"
 #include "AIMaster.h"
 #include "AutoLevelUpMessage.h"
@@ -33,7 +34,6 @@
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "Messages/DataStream.h"
-#pragma hdrstop
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {

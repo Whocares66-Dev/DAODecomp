@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "ExitToStartMenuMessage.h"
 
 // From src/Messaging/0x00717BC0_ExitToStartMenuMessage_GetType.cpp

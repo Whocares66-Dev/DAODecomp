@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005252A0..0x00525830 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/RunClientScriptMessage.h"
 #include "Messages/DataStream.h"
 

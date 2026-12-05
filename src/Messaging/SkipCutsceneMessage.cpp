@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "SkipCutsceneMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo SkipCutsceneMessage::s_classInfo = {-1, 0};
 unsigned int SkipCutsceneMessage::GetType::s_guard;

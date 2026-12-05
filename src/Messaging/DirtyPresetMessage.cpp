@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007AC020..0x007AC840 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "DirtyPresetMessage.h"
 #include "ECBase/ECString.h"
 
@@ -11,7 +12,6 @@
 #include "SetBehaviourMessage.h"
 
 #include "RefreshTacticsDataMessage.h"
-#pragma hdrstop
 
 extern "C" int __cdecl atexit(void(__cdecl *func)(void));
 

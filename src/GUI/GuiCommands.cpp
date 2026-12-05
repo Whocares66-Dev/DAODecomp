@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00714770..0x007169D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GuiFSCommand.h"
 #include "GuiCommands.h"
 #include "GuiExternal.h"

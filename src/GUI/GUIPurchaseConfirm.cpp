@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00724610..0x00725B30 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/GUIPurchaseConfirm.h"
 #include "CClientExoApp.h"
 #include "CancelPurchaseMessage.h"
@@ -16,7 +17,6 @@
 #include "OnlineFeatures.h"
 #include "SmartData/TokenManager.h"
 #include <string.h>
-#pragma hdrstop
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {

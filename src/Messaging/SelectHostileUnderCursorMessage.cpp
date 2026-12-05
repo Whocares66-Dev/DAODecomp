@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "SelectHostileUnderCursorMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo SelectHostileUnderCursorMessage::s_classInfo = {-1, 0};
 unsigned int SelectHostileUnderCursorMessage::GetType::s_guard;

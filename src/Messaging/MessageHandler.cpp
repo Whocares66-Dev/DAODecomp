@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "Messages/Private/MessageHandler.h"
 
 inline Messages::Private::MessageHandler::MessageHandler()

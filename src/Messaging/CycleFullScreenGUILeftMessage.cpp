@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "CycleFullScreenGUILeftMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo CycleFullScreenGUILeftMessage::s_classInfo = {-1, 0};
 unsigned int CycleFullScreenGUILeftMessage::GetType::s_guard;

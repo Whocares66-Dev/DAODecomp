@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00605C40..0x0060A3E0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "RotatePaperdollLeftMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
@@ -11,7 +12,6 @@
 #include "AttachRuneToItemMessage.h"
 #include "DetachRuneFromItemMessage.h"
 #include "SetSoundSetMessage.h"
-#pragma hdrstop
 
 Messages::ClassInfo RotatePaperdollLeftMessage::s_classInfo = {-1, 0};
 

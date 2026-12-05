@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "ShutDownToStartMenuMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo ShutDownToStartMenuMessage::s_classInfo = {-1, 0};
 unsigned int ShutDownToStartMenuMessage::GetType::s_guard;

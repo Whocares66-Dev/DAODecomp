@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include <xlocale>
 #include "ECBase/ECString.h"
 #include "Messages/InputStringDataStream.h"
-#pragma hdrstop
 
 extern template class std::basic_istream<wchar_t>;
 

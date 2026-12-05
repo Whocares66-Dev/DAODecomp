@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "GUICursorMiddleButtonUpMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo GUICursorMiddleButtonUpMessage::s_classInfo = {-1, 0};
 unsigned int GUICursorMiddleButtonUpMessage::GetType::s_guard;

@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "CursorMovedMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo CursorMovedMessage::s_classInfo = {-1, 0};
 unsigned int CursorMovedMessage::GetType::s_guard;

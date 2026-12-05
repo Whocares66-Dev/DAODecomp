@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "SaveGameMessage.h"
 
 Messages::ClassInfo SaveGameMessage::s_classInfo = {-1, 0};

@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "SelectPreviousHostileTargetMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo SelectPreviousHostileTargetMessage::s_classInfo = {-1, 0};
 unsigned int SelectPreviousHostileTargetMessage::GetType::s_guard;

@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "CharGenSelectAppearanceAndSoundSetMessage.h"
 #include "ECBase/ECString.h"
 

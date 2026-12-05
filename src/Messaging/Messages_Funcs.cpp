@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "Messages/GFxValueDataStream.h"
 #include "ECBase/ECString.h"
 #include "MessageRegistry.h"

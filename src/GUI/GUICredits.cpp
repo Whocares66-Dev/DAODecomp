@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/GUICredits.h"
 #include "ECBase/ECString.h"
 #include "GUI/GUIScene.h"
@@ -9,7 +10,6 @@
 #include "CClientOptions.h"
 #include "Resources.h"
 #include <string>
-#pragma hdrstop
 
 Messages::ClassInfo GUI::GUICredits::s_classInfo = {-1, 0};
 

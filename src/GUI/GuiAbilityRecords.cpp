@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GuiAbilityRecords.h"
 #include "Ability.h"
 #include "CRules.h"

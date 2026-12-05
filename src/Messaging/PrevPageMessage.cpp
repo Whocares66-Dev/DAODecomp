@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "PrevPageMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo PrevPageMessage::s_classInfo = {-1, 0};
 unsigned int PrevPageMessage::GetType::s_guard;

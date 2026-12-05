@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "GUI/InvokeCallbackMessage.h"
 

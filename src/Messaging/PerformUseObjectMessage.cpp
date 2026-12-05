@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "PerformUseObjectMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
-#pragma hdrstop
 
 Messages::ClassInfo PerformUseObjectMessage::s_classInfo = {-1, 0};
 unsigned int PerformUseObjectMessage::GetType::s_guard;

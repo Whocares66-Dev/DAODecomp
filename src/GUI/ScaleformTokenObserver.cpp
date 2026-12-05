@@ -1,10 +1,10 @@
 // The original translation unit of the object 0x00524A80..0x00524E30 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include <vector>
 #include "GUI/ScaleformTokenObserver.h"
 #include <stddef.h>
-#pragma hdrstop
 
 namespace
 {

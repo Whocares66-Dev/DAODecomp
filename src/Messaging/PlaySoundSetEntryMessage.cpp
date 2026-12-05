@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "PlaySoundSetEntryMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo PlaySoundSetEntryMessage::s_classInfo = {-1, 0};
 unsigned int PlaySoundSetEntryMessage::GetType::s_guard;

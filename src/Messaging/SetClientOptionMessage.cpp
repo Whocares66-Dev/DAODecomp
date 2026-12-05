@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "SetClientOptionMessage.h"
 #include "Messages/DataStream.h"
 

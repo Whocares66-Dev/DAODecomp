@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/GUIItemUpgrade.h"
 
 #include "CCCreature.h"

@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "PerformDefaultActionOnTargetMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo PerformDefaultActionOnTargetMessage::s_classInfo = {-1, 0};
 unsigned int PerformDefaultActionOnTargetMessage::GetType::s_guard;

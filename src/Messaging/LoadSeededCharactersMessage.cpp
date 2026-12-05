@@ -1,11 +1,11 @@
 // The original translation unit of the object 0x007FBC10..0x007FBE40 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "LoadSeededCharactersMessage.h"
 #include "ECBase/ECString.h"
 
 #include "UpdatePaperDollFromSeededCharacterMessage.h"
-#pragma hdrstop
 
 Messages::ClassInfo LoadSeededCharactersMessage::s_classInfo = {-1, 0};
 

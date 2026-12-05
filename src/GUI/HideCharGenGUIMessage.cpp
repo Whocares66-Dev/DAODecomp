@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/HideCharGenGUIMessage.h"
 #include "ECBase/ECString.h"
 

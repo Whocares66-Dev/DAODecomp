@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/GUICharGen.h"
 #include "GUI/GUIPaperdoll.h"
 #include "GUI/AppearanceSlider.h"
@@ -51,7 +52,6 @@
 #include "SmartData/CustomPolicyHelpers/MemberSetterFunctor.h"
 #include "TlkString.h"
 #include <intrin.h>
-#pragma hdrstop
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 

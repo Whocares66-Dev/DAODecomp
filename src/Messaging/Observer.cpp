@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "Messages/Observer.h"
 #include "Messages/Observable.h"
 #include "ECBase/ECDynArray.h"
@@ -8,7 +9,6 @@
 #include "Graphics.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 

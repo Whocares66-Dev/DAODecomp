@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0063BFA0..0x0063FE70 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "FloatyLayer.h"
 #include "MapWithDescriptor.h"
 #include "ObjectMap.h"

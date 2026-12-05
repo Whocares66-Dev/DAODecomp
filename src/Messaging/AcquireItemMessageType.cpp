@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "AcquireItemMessage.h"
 #include "DropItemMessage.h"
 #include "UnequipItemMessage.h"

@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "UpdateLanguageSelectionMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo UpdateLanguageSelectionMessage::s_classInfo = {-1, 0};
 unsigned int UpdateLanguageSelectionMessage::GetType::s_guard;

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x006A4360..0x006A4440 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "EffectGUIInfo.h"
 #include "CGameEffect.h"
 #include "CWalkHitInfo.h"

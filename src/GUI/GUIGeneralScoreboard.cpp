@@ -1,11 +1,11 @@
 // The original translation unit of the object 0x0072C210..0x0072DE80 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/GUIChampionshipScoreboard.h"
 #include "GUI/ChampionshipScoreboardEntry.h"
 #include "SmartData/TokenManager.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 Messages::ClassInfo GUI::GUIChampionshipScoreboard::s_classInfo = {-1, 0};
 

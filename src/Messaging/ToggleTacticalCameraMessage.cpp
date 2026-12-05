@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "ToggleTacticalCameraMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo ToggleTacticalCameraMessage::s_classInfo = {-1, 0};
 unsigned int ToggleTacticalCameraMessage::GetType::s_guard;

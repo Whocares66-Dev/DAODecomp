@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00619550..0x00619C80 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "DoLoginMessage.h"
 #include "ECBase/ECString.h"
 #include "DoLogoutMessage.h"
@@ -18,7 +19,6 @@
 #include "AcceptTOSMessage.h"
 #include "HandleOptionChangesMessage.h"
 #include "SetForwardingIdMessage.h"
-#pragma hdrstop
 
 Messages::ClassInfo DoLoginMessage::s_classInfo = {-1, 0};
 

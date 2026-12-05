@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "UpdateHeroAppearanceMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
-#pragma hdrstop
 
 Messages::ClassInfo UpdateHeroAppearanceMessage::s_classInfo = {-1, 0};
 

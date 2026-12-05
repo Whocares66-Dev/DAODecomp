@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "ToggleFullPartySelectMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo ToggleFullPartySelectMessage::s_classInfo = {-1, 0};
 unsigned int ToggleFullPartySelectMessage::GetType::s_guard;

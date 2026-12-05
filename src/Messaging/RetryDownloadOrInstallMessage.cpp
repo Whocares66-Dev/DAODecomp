@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "RetryDownloadOrInstallMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"

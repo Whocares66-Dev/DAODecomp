@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00725E70..0x007280B0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/Ingredient.h"
 #include "CResRef.h"
 #include "ItemTemplate.h"

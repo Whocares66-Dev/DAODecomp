@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x006058C0..0x00609210 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "Messages/DataStream.h"
 #include "GUI/GoToQuestMessage.h"
 #include "ECBase/ECString.h"

@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "ClearAchievementStatusMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo ClearAchievementStatusMessage::s_classInfo = {-1, 0};
 unsigned int ClearAchievementStatusMessage::GetType::s_guard;

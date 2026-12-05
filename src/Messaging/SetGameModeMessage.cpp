@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "SetGameModeMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo SetGameModeMessage::s_classInfo = {-1, 0};
 unsigned int SetGameModeMessage::GetType::s_guard;

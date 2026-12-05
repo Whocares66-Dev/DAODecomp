@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "ActivateLinearTargetModeMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo ActivateLinearTargetModeMessage::s_classInfo = {-1, 0};
 unsigned int ActivateLinearTargetModeMessage::GetType::s_guard;

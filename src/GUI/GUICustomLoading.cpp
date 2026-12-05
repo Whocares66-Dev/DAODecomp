@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00728710..0x00729030 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/GUICustomLoading.h"
 #include "SmartData/TokenManager.h"
 #include "GUI/GUIFadeToBlackLoading.h"
@@ -10,7 +11,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include <string.h>
 #include "GUI/GUILoading.h"
-#pragma hdrstop
 
 namespace
 {

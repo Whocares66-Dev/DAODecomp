@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "ToggleFullScreenGUIMessage.h"
 #include "PopGUIScreenMessage.h"
 #include "CycleFullScreenGUILeftMessage.h"

@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "SetCameraPresetMessage.h"
 #include "OnMinimapScaleChangedMessage.h"
 #include "Messages/ClassInfo.h"

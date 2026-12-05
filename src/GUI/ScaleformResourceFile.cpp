@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00522F50..0x005234E0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #define GFILE_OUT_OF_LINE
 #include "GUI/ScaleformResourceFile.h"
 #include <string.h>

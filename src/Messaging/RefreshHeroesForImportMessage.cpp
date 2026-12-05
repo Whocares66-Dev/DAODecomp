@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "RefreshHeroesForImportMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 // From src/Messaging/0x0077C3A0_RefreshHeroesForImportMessage_Clone.cpp
 // FUNCTION: 0x0077C3A0

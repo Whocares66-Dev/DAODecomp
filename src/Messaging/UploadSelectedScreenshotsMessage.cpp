@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "UploadSelectedScreenshotsMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo UploadSelectedScreenshotsMessage::s_classInfo = {-1, 0};
 unsigned int UploadSelectedScreenshotsMessage::GetType::s_guard;

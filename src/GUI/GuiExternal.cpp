@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00713F00..0x00714770 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #define NOMINMAX
 #include <string.h>
 #include <windows.h>

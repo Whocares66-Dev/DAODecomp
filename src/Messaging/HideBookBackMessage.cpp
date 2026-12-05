@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "HideBookBackMessage.h"
 #include "ECBase/ECString.h"
 

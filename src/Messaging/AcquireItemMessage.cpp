@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "AcquireItemMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo AcquireItemMessage::s_classInfo = {-1, 0};
 

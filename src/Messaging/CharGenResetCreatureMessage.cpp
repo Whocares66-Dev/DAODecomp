@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007346E0..0x00736680 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "CharGenResetCreatureMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
@@ -21,7 +22,6 @@
 #include "CharGenSelectNameMessage.h"
 #include "CharGenUploadInfoMessage.h"
 #include "CharGenSaveInfoMessage.h"
-#pragma hdrstop
 
 Messages::ClassInfo CharGenResetCreatureMessage::s_classInfo = {-1, 0};
 unsigned int CharGenResetCreatureMessage::GetType::s_guard;

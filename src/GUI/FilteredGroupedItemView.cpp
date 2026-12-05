@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007F8410..0x007FBC10 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "FilteredGroupedItemView.h"
 #include "CCItem.h"
 #include "CClientExoApp.h"

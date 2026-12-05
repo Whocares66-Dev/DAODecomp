@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "ResetMessage.h"
 #include "ECBase/ECString.h"
 

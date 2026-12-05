@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/StopDraggingMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"

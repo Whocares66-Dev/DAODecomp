@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "CraftItemMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo CraftItemMessage::s_classInfo = {-1, 0};
 unsigned int CraftItemMessage::GetType::s_guard;

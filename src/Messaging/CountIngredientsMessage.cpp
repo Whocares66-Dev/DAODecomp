@@ -1,12 +1,12 @@
 // The original translation unit of the object 0x00725B30..0x00725D40 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "CountIngredientsMessage.h"
 #include "ECBase/ECString.h"
 
 #include "CraftItemMessage.h"
 #include "Messages/DataStream.h"
-#pragma hdrstop
 
 Messages::ClassInfo CountIngredientsMessage::s_classInfo = {-1, 0};
 

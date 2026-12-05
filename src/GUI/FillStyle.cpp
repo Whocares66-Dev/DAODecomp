@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A1FA00..0x00A20640 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "Renderer/ScaleformRenderer.h"
 #include "Renderer/GTextureD3D9Impl.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"

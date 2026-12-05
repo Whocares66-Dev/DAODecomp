@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "SharedCharacterStage.h"
 #include "CClientExoApp.h"
 #include "CResRef.h"

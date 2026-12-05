@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "UpdateGameMessage.h"
 #include "ECBase/ECString.h"
 

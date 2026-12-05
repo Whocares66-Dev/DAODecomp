@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "PerformAbilityOnSelectedTargetMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo PerformAbilityOnSelectedTargetMessage::s_classInfo = {-1, 0};
 int PerformAbilityOnSelectedTargetMessage::GetType::s_guard;

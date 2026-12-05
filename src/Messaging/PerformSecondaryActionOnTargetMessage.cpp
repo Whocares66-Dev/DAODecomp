@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "PerformSecondaryActionOnTargetMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo PerformSecondaryActionOnTargetMessage::s_classInfo = {-1, 0};
 unsigned int PerformSecondaryActionOnTargetMessage::GetType::s_guard;

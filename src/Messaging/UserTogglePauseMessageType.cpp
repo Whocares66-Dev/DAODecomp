@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "UserTogglePauseMessage.h"
 #include "ShutDownToStartMenuMessage.h"
 #include "GameModeRequest.h"

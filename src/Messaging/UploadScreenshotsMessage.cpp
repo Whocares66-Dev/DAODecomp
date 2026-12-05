@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "UploadScreenshotsMessage.h"
 #include "ECBase/ECString.h"
 

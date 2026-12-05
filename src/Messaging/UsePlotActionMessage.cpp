@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "UsePlotActionMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo UsePlotActionMessage::s_classInfo = {-1, 0};
 unsigned int UsePlotActionMessage::GetType::s_guard;

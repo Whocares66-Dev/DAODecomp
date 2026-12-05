@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "DetachRuneFromItemMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo DetachRuneFromItemMessage::s_classInfo = {-1, 0};
 unsigned int DetachRuneFromItemMessage::GetType::s_guard;

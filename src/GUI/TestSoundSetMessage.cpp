@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/TestSoundSetMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"

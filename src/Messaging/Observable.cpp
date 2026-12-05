@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "Messages/Observable.h"
 #include "Messages/Observer.h"
 #include "ECBase/ECDynArrayOps.h"

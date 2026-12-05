@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007B1650..0x007B1740 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/GUIPaperdoll.h"
 #include "Graphics/GraphicsDriver.h"
 #include "CCCreature.h"
@@ -98,7 +99,6 @@
 #include "Gff4/FlatListRef.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include <stdio.h>
-#pragma hdrstop
 
 extern LodManager g_lodManager;
 

@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "RefreshCreditEntriesMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo RefreshCreditEntriesMessage::s_classInfo = {-1, 0};
 

@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/ScaleformManager.h"
 #include "GUI/ScaleformAtlas.h"
 #include "TexManager/TextureManager.h"

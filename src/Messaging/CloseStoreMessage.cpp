@@ -1,9 +1,9 @@
 // The original translation unit of the object 0x00729290..0x00729570 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "CloseStoreMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo CloseStoreMessage::s_classInfo = {-1, 0};
 

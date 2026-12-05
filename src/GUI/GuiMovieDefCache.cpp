@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "WStringMap.h"
 #include "gfx/GFxPlayer.h"
 

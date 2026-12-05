@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "IsValidTargetMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo IsValidTargetMessage::s_classInfo = {-1, 0};
 unsigned int IsValidTargetMessage::GetType::s_guard;
