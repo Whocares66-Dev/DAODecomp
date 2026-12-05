@@ -172,30 +172,6 @@ namespace Gff4
 unsigned char ReadByte(void *base, int fieldOffset);
 }
 
-// From src/Resources/0x00587F00_Gff4_CopyFloatVector3.cpp
-namespace Gff4
-{
-float *CopyFloatVector3(float *__restrict dst, const void *base, int offset);
-}
-
-// FUNCTION: 0x00587F00
-namespace Gff4
-{
-inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
-{
-    const char *b = (const char *)base;
-    dst[0] = *(const float *)(b + offset);
-    dst[1] = *(const float *)(b + offset + 4);
-    dst[2] = *(const float *)(b + offset + 8);
-    return dst;
-}
-} // namespace Gff4
-
-float *dao_emit_Gff4_CopyFloatVector3(float *dst, const void *base, int offset)
-{
-    return Gff4::CopyFloatVector3(dst, base, offset);
-}
-
 // From src/Resources/0x00589CB0_Gff4_CopyFloatVector4At.cpp
 namespace Gff4
 {

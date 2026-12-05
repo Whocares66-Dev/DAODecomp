@@ -14,12 +14,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 }
 } // namespace ECBase
 
-// From src/Rendering/0x00599E90_GraphicsStructures_StreamData_StreamData.cpp
-// FUNCTION: 0x00599E90
-GraphicsStructures::StreamData::~StreamData()
-{
-}
-
 // FUNCTION: 0x0059D260
 template <>
 inline __declspec(noinline) void ECBase::ECDynArray<GraphicsStructures::StreamData *>::DeleteAll(bool freeStorage)
@@ -141,111 +135,6 @@ int GraphicsStructures::ParseIndexType(ECBase::ECString *indexType)
     }
     char r = s->EqualsNoCase(L"Index16");
     return (r != 0) - 1;
-}
-
-// From src/Rendering/0x005B3FC0_GraphicsStructures_StreamData_StreamData.cpp
-// FUNCTION: 0x005B3FC0
-GraphicsStructures::StreamData::StreamData()
-    : kind(0), semantic(-1), elementType(-1), indexType(-1), count(0), primitiveType(0), instance(0), looping(0),
-      frequency(1)
-{
-}
-
-// FUNCTION: 0x005B4060
-void GraphicsStructures::XMLToGff4Converter::ReadVector3FromStream(void *streamPtr, float *out)
-{
-    WideStringStream *stream = static_cast<WideStringStream *>(streamPtr);
-    int i = 0;
-    float *v = out;
-    do
-    {
-        if (stream->AtEnd())
-            break;
-        stream->stream >> *v;
-        i = i + 1;
-        v = v + 1;
-    } while (i < 3);
-    out[3] = 0.0f;
-}
-
-// FUNCTION: 0x005B40E0
-void GraphicsStructures::XMLToGff4Converter::ReadMatrix4FromStream(WideStringStream *stream, float *out)
-{
-    float *p = out;
-    int i = 0;
-    do
-    {
-        if (stream->AtEnd())
-        {
-            return;
-        }
-        stream->stream >> *p;
-        ++i;
-        ++p;
-    } while (i < 0x10);
-}
-
-// FUNCTION: 0x005B4120
-void GraphicsStructures::XMLToGff4Converter::ReadIntAndVector3FromStream(void *streamPtr, void *out)
-{
-    std::wistream *stream = static_cast<std::wistream *>(streamPtr);
-    float *f = (float *)out;
-    *stream >> *(unsigned int *)out;
-    *stream >> f[1];
-    *stream >> f[2];
-    *stream >> f[3];
-}
-
-// FUNCTION: 0x005B4160
-void GraphicsStructures::XMLToGff4Converter::ReadIntListFromStream(WideStringStream *stream, void *listPtr)
-{
-    std::vector<unsigned int> *v = static_cast<std::vector<unsigned int> *>(listPtr);
-    unsigned int value;
-    while (!stream->AtEnd())
-    {
-        stream->stream >> value;
-        v->push_back(value);
-    }
-}
-
-// FUNCTION: 0x005B4200
-void GraphicsStructures::XMLToGff4Converter::ReadFloatListFromStream(WideStringStream *stream, void *listPtr)
-{
-    std::vector<float> *v = static_cast<std::vector<float> *>(listPtr);
-    float value;
-    while (!stream->AtEnd())
-    {
-        stream->stream >> value;
-        v->push_back(value);
-    }
-}
-
-// FUNCTION: 0x005B42A0
-void GraphicsStructures::XMLToGff4Converter::ReadUShortListFromStream(WideStringStream *stream, void *listPtr)
-{
-    std::vector<unsigned short> *v = static_cast<std::vector<unsigned short> *>(listPtr);
-    unsigned short value;
-    while (!stream->AtEnd())
-    {
-        stream->stream >> value;
-        v->push_back(value);
-    }
-}
-
-// FUNCTION: 0x005B47C0
-void GraphicsStructures::XMLToGff4Converter::ReadFloatsFromStream(void *streamPtr, int count, float *out)
-{
-    std::wistream *stream = static_cast<std::wistream *>(streamPtr);
-    int n = count;
-    if (n > 0)
-    {
-        float *p = out;
-        do
-        {
-            *stream >> *p;
-            p += 1;
-        } while (--n != 0);
-    }
 }
 
 // FUNCTION: 0x005B4DF0 std::vector<std::pair<std::basic_string<wchar_t>,std::basic_string<wchar_t>>>::size

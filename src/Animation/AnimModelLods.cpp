@@ -774,15 +774,3 @@ void AnimModelLods::ReloadModel(bool band)
     }
     ActivatePendingModel(1, level);
 }
-
-// FUNCTION: 0x00616F80
-void LodBand::Reset()
-{
-    fC = 0.0f;
-    objectCount = 0;
-}
-
-// FUNCTION: 0x00616FA0
-LodManager::DistanceEntry::DistanceEntry(unsigned int id, float distance) : first(id), second(distance)
-{
-}

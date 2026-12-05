@@ -81,9 +81,3 @@ class PointerArrayHolder
     Core::PointerArray arr; // at +4
     void Forward();
 };
-
-// FUNCTION: 0x00A56370
-void PointerArrayHolder::Forward()
-{
-    arr.Free();
-}

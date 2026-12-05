@@ -63,45 +63,6 @@ unsigned int Gff4::FlatFile::AppendByteArray(unsigned int count, const void *src
     return r;
 }
 
-// From src/Resources/0x0059D440_Gff4_FlatFile_AppendUIntArray.cpp
-// FUNCTION: 0x0059D440
-int Gff4::FlatFile::AppendUIntArray(unsigned int count, unsigned int *data)
-{
-    if (count == 0)
-    {
-        return -1;
-    }
-    int r = AppendData(4, 4, data, true, count);
-    refs.insert(RefMap::value_type(r, 0x80000004));
-    return r;
-}
-
-// From src/Resources/0x0059D4A0_Gff4_FlatFile_AppendUShortArray.cpp
-// FUNCTION: 0x0059D4A0
-int Gff4::FlatFile::AppendUShortArray(unsigned int count, const void *src)
-{
-    if (count == 0)
-    {
-        return -1;
-    }
-    int r = AppendData(2, 2, src, true, count);
-    refs.insert(RefMap::value_type(r, 0x80000002));
-    return r;
-}
-
-// From src/Resources/0x0059D500_Gff4_FlatFile_AppendVector4Array.cpp
-// FUNCTION: 0x0059D500
-int Gff4::FlatFile::AppendVector4Array(unsigned int count, const void *src)
-{
-    if (count == 0)
-    {
-        return -1;
-    }
-    int r = AppendData(0x10, 0x10, src, true, count);
-    refs.insert(RefMap::value_type(r, 0x8000000a));
-    return r;
-}
-
 namespace
 {
 struct StringListRegistration
@@ -123,25 +84,6 @@ typedef char StringListRegistrationStorageCheck[sizeof(StringListRegistration) >
                                                     : -1];
 
 } // namespace
-
-// FUNCTION: 0x0059DCD0
-int Gff4::FlatFile::CreateStringList(unsigned int count, const ECBase::ECString *strings)
-{
-    if (count == 0)
-        return -1;
-    int offset = AppendData(4, 4, 0, true, count);
-    StringListRegistration registration(refs, offset);
-    if (strings)
-    {
-        // The insertion result is discarded. Reuse its stack storage for the list reference.
-        FlatRef &ref = *::new (&registration) FlatRef;
-        ref.file = this;
-        ref.offset = offset;
-        for (unsigned int index = 0; index < count; ++index)
-            ref.SetStringElement(index, const_cast<wchar_t *>(strings[index].c_str()));
-    }
-    return offset;
-}
 
 // From src/Resources/0x007BAE90_Gff4_FlatFile_WriteUIntList.cpp
 // FUNCTION: 0x007BAE90

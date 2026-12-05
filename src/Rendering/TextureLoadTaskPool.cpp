@@ -121,16 +121,4 @@ template <> ChunkPool<TexManager::TextureLoadTask>::ChunkPool(unsigned int initi
     }
 }
 
-// From src/Rendering/0x0084AC60_TexManager_TextureLoadTaskPool_AllocateTask.cpp
-// FUNCTION: 0x0084AC60
-TexManager::TextureLoadTask *TexManager::TextureLoadTaskPool::AllocateTask()
-{
-    TextureLoadTask *t = Acquire();
-    if (t)
-    {
-        new (t) TextureLoadTask();
-    }
-    return t;
-}
-
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
