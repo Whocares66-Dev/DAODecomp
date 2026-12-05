@@ -27,6 +27,12 @@ nmake gate     # runs all verification gates (tools/link/gate_all.py)
 
 See **[BUILD.md](BUILD.md)** for complete step-by-step toolchain and SDK setup, third-party library build instructions, quality gates, and instructions for running the rebuilt executable.
 
+## Thanks
+
+- [NWNX:EE](https://github.com/nwnxee/unified), for information about the Aurora Engine
+- [xoreos](https://github.com/xoreos/xoreos), for reference of engine functionality
+- [fnv_decomp](https://github.com/momusdigital/fnv_decomp), for early decompilation strategy
+
 ## Legal Disclaimer
 
 - **No copyrighted game data is included.** This repository contains **no** game assets, **no** game binaries (`DAOrigins.exe`), **no** proprietary third-party SDK redistributables, and **no** copyrighted DLC encryption keys. Any DLC key bytes or PE resources required to assemble a local playable executable are extracted locally on your machine from your own copy of `DAOrigins.exe` into the git-ignored `build/` directory and must never be distributed.
