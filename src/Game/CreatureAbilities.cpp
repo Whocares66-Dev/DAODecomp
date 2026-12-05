@@ -35,9 +35,6 @@ typedef Map<int, QuickslotEntry *> QuickbarMap;
 
 typedef ECBase::ECDynArray<AbilityInstance *> AbilityInstanceList;
 
-// Specialized in src/Core/ECDynArray.cpp (0x0062D2A0, default element {0, -1}).
-template <> ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count);
-
 namespace Destroyer
 {
 void __fastcall AddAbilityInstance(std::list<DestroyerHelperBase *> *helpers, void *, AbilityInstance *instance);
@@ -62,7 +59,7 @@ static __forceinline const wchar_t &characterOrTerminator(const ECString &text, 
 
 int GetAbilityType(unsigned int abilityId, int flag);
 
-// FUNCTION: 0x004E7DE0 ECBase::ECDynArray<std::pair<unsigned int,unsigned int>>::operator=
+// FUNCTION: 0x004E7DE0 ECBase::ECDynArray<QueuedAbility>::operator=
 
 // FUNCTION: 0x00629F90
 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup> *CreatureAbilities::
@@ -765,11 +762,6 @@ void CreatureAbilities::AddOrUpdateInstance(int abilityId, int type, unsigned in
     instance->SetCooldownEntry(static_cast<CooldownEntry *>(cooldown));
 }
 
-static __forceinline Elem8 &QueuedEntry(QueuedAbilityList &entries, unsigned int index)
-{
-    return index < entries.InlineSize() ? entries.CheckedAt(index) : AbilityChains::s_outOfRangeEntry;
-}
-
 static __forceinline ECBase::ECString *QueuedItemTag(unsigned int itemId)
 {
     ECBase::ECString *tag = 0;
@@ -840,8 +832,8 @@ void CreatureAbilities::RefreshReadyFlags(QueuedAbilityList *list)
 {
     for (unsigned int i = 0; i < list->size(); ++i)
     {
-        int id = QueuedEntry(*list, i).first;
-        AbilityInstance *ability = FindInstance(id, QueuedItemTag(QueuedEntry(*list, i).second));
+        int id = (*list)[i].abilityId;
+        AbilityInstance *ability = FindInstance(id, QueuedItemTag((*list)[i].itemId));
         if (ability)
         {
             float time = ability->cooldownEntry ? ability->cooldownEntry->timeLeft.Get() : 0.0f;
@@ -852,8 +844,8 @@ void CreatureAbilities::RefreshReadyFlags(QueuedAbilityList *list)
     QueuedAbilityList removed = AbilityChains::CollectEntriesNotIn(list, &lastQueuedAbilities);
     for (unsigned int j = 0; j < removed.InlineSize(); ++j)
     {
-        int id = QueuedEntry(removed, j).first;
-        AbilityInstance *ability = FindInstance(id, QueuedItemTag(QueuedEntry(removed, j).second));
+        int id = removed[j].abilityId;
+        AbilityInstance *ability = FindInstance(id, QueuedItemTag(removed[j].itemId));
         if (ability)
             ability->pendingActivation.Set(0);
     }
