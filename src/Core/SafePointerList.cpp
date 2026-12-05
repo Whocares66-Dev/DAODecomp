@@ -1,12 +1,9 @@
 #include "General/SafePointerList.h"
 #include "General/SafePointer.h"
-#include "ECBase/ECDynArray.h"
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
 
 template __declspec(noinline) bool std::vector<LightPointer *>::empty() const;
-template __declspec(noinline) std::vector<LightPointer *>::~vector();
-template __declspec(noinline) std::vector<LightPointer *>::vector(size_type);
 
 // From src/Core/0x004628A0_General_SafePointerList_RemoveReference.cpp
 // FUNCTION: 0x004628A0
@@ -16,7 +13,7 @@ void General::SafePointerList<Renderer::ObjectNodeLightReference>::RemoveReferen
 {
     LightPointer **begin;
     LightPointer **end;
-    ((ECBase::ECDynArray<LightPointer *> *)&list)->GetRange(&begin, &end);
+    list.GetRange(&begin, &end);
     LightPointer **it = begin;
     if (begin < end)
     {
@@ -24,7 +21,7 @@ void General::SafePointerList<Renderer::ObjectNodeLightReference>::RemoveReferen
         {
             if (*it == ref)
             {
-                ((ECBase::ECDynArray<unsigned int> *)&list)->RemoveAt((unsigned int)(it - begin));
+                list.RemoveAt((unsigned int)(it - begin));
                 break;
             }
             ++it;
@@ -61,10 +58,9 @@ template <> General::SafePointerList<Renderer::ObjectNodeLightReference>::~SafeP
 {
     while (!list.empty())
     {
-        ECBase::ECDynArray<LightPointer *> *arr = (ECBase::ECDynArray<LightPointer *> *)&list;
-        arr->Back();
-        *arr->Back() = 0;
-        arr->Back();
+        list.Back();
+        *list.Back() = 0;
+        list.Back();
     }
 }
 
