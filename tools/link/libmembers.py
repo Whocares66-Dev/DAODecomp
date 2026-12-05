@@ -251,6 +251,12 @@ def place(ex, outdir, libs):
                         break
                 if ext0:
                     pure_comdat = (ext0, bytes(real_secs[0]["data"]))
+            # an assembler member (llmul, llshr, ...) is one plain .text section; its code may sit where the address
+            # table has no function start, so it may be found by a raw scan like an unnamed COMDAT
+            one_code_sec = (
+                sum(1 for sec in c.sections[1:] if sec["flags"] & SCN_CODE and sec["data"])
+                == 1
+            )
             found, comdats = [], {}
             for sec in c.sections[1:]:
                 if not sec["flags"] & SCN_CODE or len(sec["data"]) < 4:
@@ -277,7 +283,7 @@ def place(ex, outdir, libs):
                     not hits
                     and not has_crt_init
                     and ext_sym
-                    and (sec["flags"] & SCN_COMDAT)
+                    and ((sec["flags"] & SCN_COMDAT) or one_code_sec)
                     and len(sec["data"]) >= 32
                 ):
                     raw_hits = [
@@ -394,6 +400,24 @@ def place(ex, outdir, libs):
         named = [r for r in g if r["by_name"]]
         aliases = [r for r in g if r.get("_keep_icf_alias")]
         keep += (named or g[:1]) + [r for r in aliases if r not in (named or g[:1])]
+    # A member's place is its own code. Code several members define (an inline COMDAT such as
+    # _LocaleUpdate::_LocaleUpdate in 52 libcmt members, TinyXML inlines in two NXU members) sits with the member
+    # the exe pulled first, so keying a later member by it (or by a named function after its unnamed code) moves the
+    # whole member ahead of its neighbours. Key each member by the lowest address only it claims, if it has one.
+    claims = collections.Counter()
+    for r in keep:
+        for a in r.get("_found", set()) | r.get("_named", set()):
+            claims[a] += 1
+    for r in keep:
+        if r.get("_keep_icf_alias"):
+            continue
+        own = [
+            a
+            for a in r.get("_found", set()) | r.get("_named", set())
+            if claims[a] == 1 and _in_ranges(r["lib"], a)
+        ]
+        if own:
+            r["key"] = min(own)
     for r in keep:
         r.pop("_found", None)
         r.pop("_named", None)

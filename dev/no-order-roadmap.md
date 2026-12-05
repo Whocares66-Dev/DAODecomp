@@ -72,6 +72,66 @@ Every strategy hits the exact same 9-function / 336-byte prefix inside `src/Core
 2. **`Early Scaleform + Fesl + DirtySDK` (`0x00416D60..0x00451780`):** Net internal drift across all `1,749` functions is only **`-176 B`**, with **`471`** functions already in `runs >= 16` (`ProtoUpnp.cpp`: 96 at `-5,168 B`, `TagField.cpp`: 80 at `-5,152 B`). Zeroing the `-4,960 B` drift in `Main/Core/App` immediately unlocks this entire band!
 3. **`Late engine / Pathfinding / NVAPI` (`0x00A1D000..0x00A6E9A0`):** `1,296 / 1,534` (`84.5%`) in-order, `449` in `runs >= 16` (`CNetLayerSessionInfo.cpp`: 73 at `-3,552 B`), only `+2,011 B` net drift.
 
+### 3.1 What decides the library island's offsets (NXU, libcpmt, libcmt: `0x0089B990..0x00908DE8`)
+
+Measured on the `claude/w21-noorder-libs` build (`smart_non_stray`, zero `/ORDER`); pairs are the placed members'
+COMDATs found in the map (1,504 in the island).
+
+- **The island's absolute offset is the upstream drift.** Its entry delta equals the exit delta of the LCD wrapper
+  objects just before it (`CLCDGfx.cpp` `0x0089B800`: `+1,216` -> NXU entry `+1,184`; after the changes below `+2,848`
+  -> `+2,800`), and it moves between links whose library members are identical, because ICF (below) reshuffles the
+  engine code upstream. No island exact VA is possible until that drift is `0 B`; exact island VAs stayed `0`.
+- **Member order (fixed).** In a link with explicit members, the island's order is the members' keys. `libmembers.place`
+  keyed a member by the lowest address any of its code matched, including COMDATs other members also define:
+  `_ctype.obj` took `0x008E18C1`, the `_LocaleUpdate::_LocaleUpdate` inline that 52 libcmt members define (its own code
+  is at `0x008E55FE`), and moved 988 B of `is*` functions 15 KB early (the roadmap's `+464 B` run and the `-16,066 B`
+  hole); NXU's `tinyxmlparser`/`tinystr` were keyed by shared TinyXML inlines inside `NXU_tinyxml` (`+7,168 B` swing),
+  and the global TinyXML library likewise (`+7,280 / -8,704 B` swings at `0x004B5000`). Now a member is keyed by the
+  lowest address only it claims (93 members re-keyed, 7 moved in order). Internal swings (sum of `|step|` between runs
+  of 8+): **50,690 B -> 724 B**.
+- **Missing member (fixed).** `llshr.obj` (`__allshr`, one plain 16-aligned `.text`, 33 B) sits at `0x008E5A60` where
+  the address table has no function, so it was never placed and was pulled at the end of `.text` (`-45 B` step after
+  `__allmul`). Single-section assembler members now get the same raw scan as unnamed COMDATs; it is the only member
+  this adds; the 14 assembler members it re-keys to their section start keep their order.
+- **ICF keeper choice (not fixable in the island).** Every remaining step of 16 B or more is a fold class whose kept body
+  lies in another module than in the exe: NXU `getBaseType`/`Stub::Return*` 6-byte stubs kept in engine or GFx code,
+  `NxArray` destructors, NXU-vs-global TinyXML (`ConvertUTF32ToUTF8`, `StringEqual`, `SkipWhiteSpace`: the `-272..-544 B`
+  step at `0x008DE120`), CRT `output*.obj` static `write_char/write_multi_char/write_string` copies (`-80..-160 B` then
+  back), the 3-byte `xor eax,eax; ret` CRT stubs. Proof that the keeper is a whole-link property
+  (scratch probe `scratch/w21libs/icf/icf*.py`, not committed; real link.exe, no `/ORDER`): with N identical external functions in N objects the
+  body lands in the object at link position 2/2, 1/3, 2/4, 5/5, 6/6, 6 or 7/7 (forward vs reversed), 5/8, 7/10; the
+  order main calls them and their names change nothing; adding 1..40 unrelated, non-identical functions in one more
+  object (before or after) moves the keeper of a 6-copy class among u3/u4/u5/u6. Reducing the 24,699 `/INCLUDE` roots
+  to the 250 needed leaves every island delta unchanged, so roots do not matter. The keepers can only match the exe once the
+  link's whole COMDAT set and order do.
+- **Left over, not ICF (21 B):** two 5-byte libcpmt forwarders (`0x008E07B7`, `0x008E0A7C`) that only unannotated STL
+  instances call in the exe (`basic_ostream<wchar_t>` inserters, `num_get<wchar_t>`), dropped by `/OPT:REF` in ours
+  (absorbed by `memset`'s 16-byte alignment at delta 0); 7 B of int3 before `_snwprintf` (`0x008E7720`): the empty
+  16-aligned `.text` of `huge.obj` or `atlssup.obj` (the only two such members, neither placeable by code; which one
+  needs the `.data` order, `huge.obj` has 8 B of `.data`) pulled between `vswprint.obj` and `snwprint.obj`; 4 B at
+  `0x008E300B` inside `wincrt0.obj`'s span with no body in our image. The odd offsets (`-509/-514/-519 B`) are these
+  bytes before the next 16-aligned assembler section rounds the delta again.
+- **Library versions:** placed KB971090 members match the exe's bytes (relocations masked); the `output.obj` differences
+  noted in `BUILD.md` are the ICF keepers above, not code.
+- **Natural pulls (no explicit members), for a plain link:** with `NxuStream2`, `libcpmt`, `libcmt` searched first, in
+  that order, link.exe reproduces the exe's block order and libcpmt's member order exactly (19/19 in order), NXU 13/18
+  and libcmt 194/318: members are pulled in the order their symbols are first referenced (the exe's libcmt starts
+  `typinfo`, `memcpy_s`, `memmove_s`, `stdexcpt`, `invarg`, `throw`, `trnsctrl`, `secchk`: `DAThreadManager.obj`'s
+  references). The rest follows our engine objects' reference order, so it is upstream.
+
+| island (`0x0089B990..0x00908DE8`) | base (HEAD tools) | member keys | + `llshr.obj` (committed) |
+|---|---:|---:|---:|
+| internal steps (between runs of 8+), sum of `\|step\|` | 26, 50,690 B | 21, 724 B | 27, 1,615 B (21 B not ICF) |
+| largest step | 16,530 B | 112 B | 544 B (ICF) |
+| combined in runs >= 16 (audit region row) | 1,254 | 1,327 | 1,284 |
+| at the modal delta (audit `ModUnl`) | 273 | 478 | 301 |
+| exact VAs, island / global annotated | 0 / 14 | 0 / 5 | 0 / 10 |
+
+Global (`smart_non_stray`): annotated in order 17,031 -> 17,026, annotated in runs >= 16 3,746 -> 3,854, combined in
+runs >= 16 5,126 -> 5,301; the exact counts are accidental zero crossings that ICF reshuffles move. The `/ORDER` pure
+link is unchanged (25,045 in order, 24,447 in runs >= 16, island steps identical: `/ORDER` places those COMDATs).
+`no_order_audit.py` now re-places members when `placement.json` is older than `libmembers.py` or a member library.
+
 ---
 
 ## 4. Exact TU Classification Breakdown (`1,609` Compiled Plain TUs)

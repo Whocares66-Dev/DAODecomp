@@ -265,8 +265,15 @@ def load_lib_members(ex, libobjs_dir, tp_libs, out_dir, objs, jobs):
     """Load pre-extracted library member objects read-only from placement.json (or extract to out_dir),
     and filter LNK2005 collisions identically to pure_link.py."""
     raw_rows = None
-    if libobjs_dir is not None and (libobjs_dir / "placement.json").is_file():
-        data = json.loads((libobjs_dir / "placement.json").read_text(encoding="utf-8"))
+    pj = libobjs_dir / "placement.json" if libobjs_dir is not None else None
+    if pj is not None and pj.is_file():
+        # a placement made before the placement rules (libmembers.py) or the libraries last changed is stale
+        inputs = [Path(LM.__file__)] + [p for p in PL._member_libs(tp_libs) if p.is_file()]
+        if pj.stat().st_mtime < max(p.stat().st_mtime for p in inputs):
+            print(f"[no-order-audit] {pj} is older than libmembers.py or a member library: placing again", flush=True)
+            pj = None
+    if pj is not None and pj.is_file():
+        data = json.loads(pj.read_text(encoding="utf-8"))
         resolved = []
         missing = 0
         for r in data:
