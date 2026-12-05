@@ -378,8 +378,8 @@ void GuiFSCommand::HasAbilityPreRequisites(GuiMovie *movie, const char *name)
     ss << name;
     unsigned int id = 0xffffffff;
     ss.stream >> id;
-    unsigned int level = 0;
-    ss.stream >> level;
+    unsigned int abilityId = 0;
+    ss.stream >> abilityId;
     CCCreature *creature = g_clientExoApp->GetCreatureById(id);
     if (creature)
     {
@@ -387,7 +387,7 @@ void GuiFSCommand::HasAbilityPreRequisites(GuiMovie *movie, const char *name)
         if (stats)
         {
             GFxValue ret;
-            ret.SetBoolean(stats->IsAbilityAvailable(level));
+            ret.SetBoolean(stats->IsAbilityAvailable(abilityId));
             movie->SetFSCommandReturnValue(ret);
         }
     }
@@ -432,13 +432,13 @@ void GuiFSCommand::IsModalAbilityActive(GuiMovie *movie, const char *name)
     ss << name;
     unsigned id = 0xffffffff;
     ss.stream >> id;
-    unsigned cc = 0;
-    ss.stream >> cc;
+    unsigned abilityId = 0;
+    ss.stream >> abilityId;
     CCCreature *creature = g_clientExoApp->GetCreatureById(id);
     if (creature)
     {
         CCCreatureStats *stats = creature->stats.Get();
-        unsigned value = cc;
+        unsigned value = abilityId;
         value = stats->activeModalAbilities.VectorContains(value);
         movie->SetFSCommandReturnValue(GFxValue((Double)(int)value));
     }

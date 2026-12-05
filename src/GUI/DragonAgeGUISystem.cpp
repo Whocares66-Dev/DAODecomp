@@ -2067,6 +2067,8 @@ void GUI::DragonAgeGUISystem::SelectAdjacentCharacter(int direction)
     }
     unsigned int step = count + (unsigned int)direction;
     ECBase::ECDynArray<unsigned int> *summons = party->summons.GetValueAddress();
+    // Exe quirk (0x0060EF8A..0x0060EFEC): skip summons; take any id other than -1;
+    // take -1 only if it is the selected creature or unavailable.
     do
     {
         index = (step + index) % count;

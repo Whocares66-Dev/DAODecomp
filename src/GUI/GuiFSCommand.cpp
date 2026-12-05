@@ -999,130 +999,141 @@ ECBase::ECString __cdecl ExpandDesignerTag(const ECBase::ECString &tag)
 
     bool swapMouse = g_ClientOptions->swapMouseButtons.Get();
 
+    // CRC-32 of the UTF-16LE designer tag with brackets (e.g. L"<CameraLeft/>").
     enum DesignerTagHash
     {
-        TagMoveCameraLeft = 0x3099b859u,
-        TagMoveCameraRight = 0x4cc64741u,
-        TagZoomIn = 0x90d8965eu,
-        TagZoomOut = 0x7df5ce9cu,
-        TagRunCharacterForward = 0x1a7cdc63u,
-        TagRunCharacterBackward = 0x573560afu,
-        TagRunCharacterRight = 0xd036f9cdu,
-        TagRunCharacterLeft = 0x81036069u,
-        TagTogglePause = 0x592ce0fdu,
-        TagToggleCharacterRecord = 0xc94b01fdu,
-        TagToggleJournal = 0x2022a75bu,
-        TagToggleInventory = 0x9cc1864eu,
-        TagToggleSkills = 0xc17f2f43u,
-        TagToggleSpellsTalents = 0xcb64b7e5u,
-        TagToggleMap = 0xe20aece1u,
-        TagToggleMainMenu = 0xe3822346u,
-        TagToggleTactics = 0xfe490e28u,
-        TagToggleFullPartySelect = 0xc98d7d59u,
-        TagSelectPartyMember1 = 0x1addb8d9u,
-        TagSelectPartyMember2 = 0x9c49ca77u,
-        TagSelectPartyMember3 = 0x571519d2u,
-        TagSelectPartyMember4 = 0x4a10296au,
-        TagSwapWeaponSets = 0x4e30bcd8u,
-        TagToggleRunWalk = 0x9520567du,
-        TagToggleHoldParty = 0xcf740346u,
-        TagQuickSave = 0xce4cb1b8u,
-        TagQuickLoad = 0xaec865a0u,
-        TagHighlightObjects = 0x07cc5686u,
-        TagScreenshot = 0xdd2671d2u,
-        TagPlayerFirstName = 0x7295cd60u,
-        TagPlayerLastName = 0xcaad80adu,
-        TagPlayerFullName = 0x8595d073u,
-        TagDogName = 0x8473b14cu,
+        kTag_CameraLeft = 0x3099b859u,
+        kTag_CameraRight = 0x4cc64741u,
+        kTag_ZoomInMouse = 0x90d8965eu,
+        kTag_ZoomOutMouse = 0x7df5ce9cu,
+        kTag_MoveForwardKey = 0x1a7cdc63u,
+        kTag_MoveBackwardKey = 0x573560afu,
+        kTag_MoveRightKey = 0xd036f9cdu,
+        kTag_MoveLeftKey = 0x81036069u,
+        kTag_PauseKey = 0x592ce0fdu,
+        kTag_CharacterRecordKey = 0xc94b01fdu,
+        kTag_JournalKey = 0x2022a75bu,
+        kTag_InventoryKey = 0x9cc1864eu,
+        kTag_SkillsKey = 0xc17f2f43u,
+        kTag_SpellsTalentsKey = 0xcb64b7e5u,
+        kTag_AreaMapKey = 0xe20aece1u,
+        kTag_MainMenuKey = 0xe3822346u,
+        kTag_TacticsKey = 0xfe490e28u,
+        kTag_PartySelectKey = 0xc98d7d59u,
+        kTag_SelectChar1 = 0x1addb8d9u,
+        kTag_SelectChar2 = 0x9c49ca77u,
+        kTag_SelectChar3 = 0x571519d2u,
+        kTag_SelectChar4 = 0x4a10296au,
+        kTag_SwapWeaponsKey = 0x4e30bcd8u,
+        kTag_RunWalkKey = 0x9520567du,
+        kTag_HoldPositionsKey = 0xcf740346u,
+        kTag_QuickSaveKey = 0xce4cb1b8u,
+        kTag_QuickLoadKey = 0xaec865a0u,
+        kTag_HighlightKey = 0x07cc5686u,
+        kTag_ScreenshotKey = 0xdd2671d2u,
+        kTag_RightClickDefault = 0x4fbe9dfdu,
+        kTag_LeftClickDefault = 0x2270e9d4u,
+        kTag_RightClickDefaultCapped = 0xad658054u,
+        kTag_LeftClickDefaultCapped = 0xad5c18adu,
+        kTag_RightClickingDefault = 0x1f929cedu,
+        kTag_LeftClickingDefault = 0xe5fe4f5au,
+        kTag_RightClickingDefaultCapped = 0x47c01040u,
+        kTag_LeftClickingDefaultCapped = 0x1908836bu,
+        kTag_RightButtonDefault = 0x625af2f8u,
+        kTag_LeftButtonDefault = 0x7174b5f8u,
+        kTag_FirstName = 0x7295cd60u,
+        kTag_LastName = 0xcaad80adu,
+        kTag_FullName = 0x8595d073u,
+        kTag_DogName = 0x8473b14cu,
     };
 
     switch (const_cast<ECBase::ECString &>(tag).Crc32())
     {
-    case TagMoveCameraLeft:
+    case kTag_CameraLeft:
         return *(ECBase::ECString *)input->GetKeyText(L"MoveCameraLeft");
-    case TagMoveCameraRight:
+    case kTag_CameraRight:
         return *(ECBase::ECString *)input->GetKeyText(L"MoveCameraRight");
-    case TagZoomIn:
+    case kTag_ZoomInMouse:
         return *(ECBase::ECString *)input->GetKeyText(L"ZoomIn");
-    case TagZoomOut:
+    case kTag_ZoomOutMouse:
         return *(ECBase::ECString *)input->GetKeyText(L"ZoomOut");
-    case TagRunCharacterForward:
+    case kTag_MoveForwardKey:
         return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterForward");
-    case TagRunCharacterBackward:
+    case kTag_MoveBackwardKey:
         return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterBackward");
-    case TagRunCharacterRight:
+    case kTag_MoveRightKey:
         return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterRight");
-    case TagRunCharacterLeft:
+    case kTag_MoveLeftKey:
         return *(ECBase::ECString *)input->GetKeyText(L"RunCharacterLeft");
-    case TagTogglePause:
+    case kTag_PauseKey:
         return *(ECBase::ECString *)input->GetKeyText(L"TogglePause");
-    case TagToggleCharacterRecord:
+    case kTag_CharacterRecordKey:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleCharacterRecord");
-    case TagToggleJournal:
+    case kTag_JournalKey:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleJournal");
-    case TagToggleInventory:
+    case kTag_InventoryKey:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleInventory");
-    case TagToggleSkills:
+    case kTag_SkillsKey:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleSkills");
-    case TagToggleSpellsTalents:
+    case kTag_SpellsTalentsKey:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleSpellsTalents");
-    case TagToggleMap:
+    case kTag_AreaMapKey:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleMap");
-    case TagToggleMainMenu:
+    case kTag_MainMenuKey:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleMainMenu");
-    case TagToggleTactics:
+    case kTag_TacticsKey:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleTactics");
-    case TagToggleFullPartySelect:
+    case kTag_PartySelectKey:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleFullPartySelect");
-    case TagSelectPartyMember1:
+    case kTag_SelectChar1:
         return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember1");
-    case TagSelectPartyMember2:
+    case kTag_SelectChar2:
         return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember2");
-    case TagSelectPartyMember3:
+    case kTag_SelectChar3:
         return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember3");
-    case TagSelectPartyMember4:
+    case kTag_SelectChar4:
         return *(ECBase::ECString *)input->GetKeyText(L"SelectPartyMember4");
-    case TagSwapWeaponSets:
+    case kTag_SwapWeaponsKey:
         return *(ECBase::ECString *)input->GetKeyText(L"SwapWeaponSets");
-    case TagToggleRunWalk:
+    case kTag_RunWalkKey:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleRunWalk");
-    case TagToggleHoldParty:
+    case kTag_HoldPositionsKey:
         return *(ECBase::ECString *)input->GetKeyText(L"ToggleHoldParty");
-    case TagQuickSave:
+    case kTag_QuickSaveKey:
         return *(ECBase::ECString *)input->GetKeyText(L"QuickSave");
-    case TagQuickLoad:
+    case kTag_QuickLoadKey:
         return *(ECBase::ECString *)input->GetKeyText(L"QuickLoad");
-    case TagHighlightObjects:
+    case kTag_HighlightKey:
         return *(ECBase::ECString *)input->GetKeyText(L"HighlightObjects");
-    case TagScreenshot:
+    case kTag_ScreenshotKey:
         return *(ECBase::ECString *)input->GetKeyText(L"Screenshot");
-    case 0x4fbe9dfd:
+    case kTag_RightClickDefault:
         return *(swapMouse ? LocString(0x6171c) : LocString(0x6171b)).GetText();
-    case 0x2270e9d4:
+    case kTag_LeftClickDefault:
         return *(swapMouse ? LocString(0x6171b) : LocString(0x6171c)).GetText();
-    case 0xad658054:
+    case kTag_RightClickDefaultCapped:
         return *(swapMouse ? LocString(0x50bd7) : LocString(0x50bd8)).GetText();
-    case 0xad5c18ad:
+    case kTag_LeftClickDefaultCapped:
         return *(swapMouse ? LocString(0x50bd8) : LocString(0x50bd7)).GetText();
-    case 0x1f929ced:
+    case kTag_RightClickingDefault:
         return *(swapMouse ? LocString(0x6171e) : LocString(0x6171d)).GetText();
-    case 0xe5fe4f5a:
+    case kTag_LeftClickingDefault:
         return *(swapMouse ? LocString(0x6171d) : LocString(0x6171e)).GetText();
-    case 0x47c01040:
+    case kTag_RightClickingDefaultCapped:
         return *(swapMouse ? LocString(0x61720) : LocString(0x6171f)).GetText();
-    case 0x1908836b:
+    case kTag_LeftClickingDefaultCapped:
         return *(swapMouse ? LocString(0x6171f) : LocString(0x61720)).GetText();
-    case 0x625af2f8:
+    case kTag_RightButtonDefault:
         return *(swapMouse ? LocString(0x61722) : LocString(0x61721)).GetText();
-    case 0x7174b5f8:
+    case kTag_LeftButtonDefault:
         return *(swapMouse ? LocString(0x61721) : LocString(0x61722)).GetText();
-    case TagPlayerFirstName:
+    case kTag_FirstName:
         return *g_clientExoApp->GetParty()->GetFirstNameString();
-    case TagPlayerLastName:
+    case kTag_LastName:
         return *g_clientExoApp->GetParty()->GetLastNameString();
-    case TagPlayerFullName:
+    case kTag_FullName:
         return g_clientExoApp->GetParty()->GetFullNameString();
-    case TagDogName:
+    case kTag_DogName:
         return *g_clientExoApp->GetParty()->GetDogNameString();
     default:
         return tag;
