@@ -15,8 +15,24 @@ inline __declspec(noinline) void *SmartData::Attribute<TlkString, SmartData::NoM
 namespace SmartData
 {
 class NullAttribute;
+
 extern NullAttribute g_nullAttribute;
+
 } // namespace SmartData
+template <>
+void *SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString> >,
+                           SmartData::IndexedMemberLookup>::FindMember(unsigned int id);
+
+// From src/Data/0x004133A0_SmartData_Attribute_SetMemberName.cpp
+// FUNCTION: 0x004133A0
+void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *>, SmartData::NamedMemberLookup,
+                          SmartData::InternalStorage, SmartData::ObserverNotification>::SetMemberName(void *name,
+                                                                                                      unsigned int key)
+{
+    unsigned int k = key;
+    static_cast<HashMapUIntToString &>(NamedMemberLookup::s_memberNames)
+        .TryInsert(&k, *static_cast<ECBase::ECString *>(name));
+}
 
 // FUNCTION: 0x006F0DC0
 template <>
@@ -38,15 +54,4 @@ void EmitAttrTlkArrayFindMember(
 {
     a->SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString> >,
                             SmartData::IndexedMemberLookup>::FindMember(id);
-}
-
-// From src/Data/0x004133A0_SmartData_Attribute_SetMemberName.cpp
-// FUNCTION: 0x004133A0
-void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *>, SmartData::NamedMemberLookup,
-                          SmartData::InternalStorage, SmartData::ObserverNotification>::SetMemberName(void *name,
-                                                                                                      unsigned int key)
-{
-    unsigned int k = key;
-    static_cast<HashMapUIntToString &>(NamedMemberLookup::s_memberNames)
-        .TryInsert(&k, *static_cast<ECBase::ECString *>(name));
 }

@@ -19,53 +19,80 @@
 #include <string.h>
 
 typedef Fesl::AwardResultMapImpl<Fesl::AchievementGrant>::Map ErrorMap;
+
 typedef ErrorMap::base_type::base_type ErrorTree;
 
 typedef eastl::list<Fesl::AchievementHistoryEntry> HistoryList;
+
 typedef eastl::list<Fesl::AwardHistoryRecord> RecordList;
+
 typedef eastl::list<Fesl::AchievementGrant> AwardList;
 
 typedef eastl::vector<eastl::string> StringVector;
+
 typedef eastl::generic_iterator<eastl::string *, void> StringIterator;
 
 typedef eastl::vector_map<eastl::string, eastl::string> AttributeMap;
+
 typedef AttributeMap::base_type AttributeVector;
+
 typedef AttributeVector::value_type Attribute;
+
 typedef AttributeVector::iterator AttributeIterator;
+
 typedef eastl::generic_iterator<Attribute *, void> AttributeCursor;
 
 typedef eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry> DefinitionMap;
+
 typedef DefinitionMap::base_type DefinitionVector;
+
 typedef DefinitionVector::value_type DefinitionPair;
+
 typedef DefinitionVector::iterator DefinitionIterator;
+
 typedef eastl::generic_iterator<DefinitionPair *, void> DefIterator;
 
 typedef Fesl::GroupMap::base_type GroupVector;
+
 typedef GroupVector::value_type GroupPair;
+
 typedef Fesl::GroupMap::iterator GroupIterator;
+
 typedef Fesl::GroupMap::value_compare GroupCompare;
 
 template <> void eastl::string::RangeInitialize(const char *, const char *);
+
 template <> eastl::string &eastl::string::assign(const char *, const char *);
+
 template <> ErrorTree::rbtree(const ErrorTree::allocator_type &);
+
 template <> void eastl::ListBase<Fesl::AchievementHistoryEntry, eastl::allocator>::DoClear();
+
 template <> void eastl::ListBase<Fesl::AwardHistoryRecord, eastl::allocator>::DoClear();
+
 template <> void eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::DoClear();
+
 template <> HistoryList::iterator HistoryList::erase(HistoryList::iterator, HistoryList::iterator);
+
 template <> RecordList::iterator RecordList::erase(RecordList::iterator, RecordList::iterator);
+
 template <> AwardList::iterator AwardList::erase(AwardList::iterator, AwardList::iterator);
+
 template <>
 template <>
 void HistoryList::DoInsert<HistoryList::const_iterator>(eastl::ListNodeBase *, HistoryList::const_iterator,
                                                         HistoryList::const_iterator, eastl::false_type);
+
 template <>
 template <>
 void RecordList::DoInsert<RecordList::const_iterator>(eastl::ListNodeBase *, RecordList::const_iterator,
                                                       RecordList::const_iterator, eastl::false_type);
+
 template <>
 template <>
 void AwardList::DoInsert<AwardList::const_iterator>(eastl::ListNodeBase *, AwardList::const_iterator,
                                                     AwardList::const_iterator, eastl::false_type);
+
 template <> DefinitionVector &DefinitionVector::operator=(const DefinitionVector &);
 
 // FUNCTION: 0x00438210
@@ -88,6 +115,19 @@ template <> bool eastl::operator<(const eastl::string &a, const eastl::string &b
 
 // FUNCTION: 0x00438650 eastl::vector<eastl::basic_string<char>>::DoDestroyValues
 template void StringVector::DoDestroyValues(StringVector::pointer, StringVector::pointer);
+
+template <>
+GroupIterator eastl::lower_bound(GroupIterator first, GroupIterator last, const eastl::string &value, GroupCompare);
+
+template <>
+DefinitionIterator eastl::lower_bound(DefinitionIterator first, DefinitionIterator last, const eastl::string &value,
+                                      DefinitionMap::value_compare);
+
+template <>
+AttributeIterator eastl::lower_bound(AttributeIterator first, AttributeIterator last, const eastl::string &value,
+                                     AttributeMap::value_compare);
+
+// FUNCTION: 0x00438690 eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>::pair
 
 // FUNCTION: 0x004387F0
 template <>
@@ -199,8 +239,6 @@ GroupIterator eastl::lower_bound(GroupIterator first, GroupIterator last, const 
 template AttributeCursor eastl::uninitialized_copy_impl(AttributeCursor, AttributeCursor, AttributeCursor,
                                                         eastl::false_type);
 
-// FUNCTION: 0x00438690 eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>::pair
-
 // FUNCTION: 0x00438AC0 eastl::uninitialized_copy_impl<eastl::generic_iterator<eastl::basic_string<char> *>>
 template StringIterator eastl::uninitialized_copy_impl(StringIterator, StringIterator, StringIterator,
                                                        eastl::false_type);
@@ -237,6 +275,7 @@ template ErrorMap::fixed_map();
 template AwardList &AwardList::operator=(const AwardList &);
 
 // FUNCTION: 0x0043CB30 eastl::pair<eastl::basic_string<char, eastl::allocator>, Fesl::AchievementDefinitionEntry>::pair
+
 namespace
 {
 void EmitPairCopyCtor(DefinitionPair *dst, const DefinitionPair &src)
@@ -244,8 +283,8 @@ void EmitPairCopyCtor(DefinitionPair *dst, const DefinitionPair &src)
     new (dst) DefinitionPair(src);
     new (dst + 1) DefinitionPair(src);
 }
-} // namespace
 
+} // namespace
 // FUNCTION: 0x0043CB70 eastl::uninitialized_copy_impl
 template DefIterator eastl::uninitialized_copy_impl(DefIterator, DefIterator, DefIterator, eastl::false_type);
 
@@ -308,8 +347,8 @@ __forceinline AchievementGroupEntry::AchievementGroupEntry(const AchievementGrou
     indexed = other.indexed;
     entries = other.entries;
 }
-} // namespace Fesl
 
+} // namespace Fesl
 struct GroupEntry
 {
     __forceinline GroupEntry(const GroupEntry &other) : first(other.first), second(other.second)

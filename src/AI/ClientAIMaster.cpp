@@ -19,11 +19,14 @@
 #include "ECStack.h"
 
 extern CVirtualMachine *g_VirtualMachine;
+
 extern CClientExoApp *g_clientExoApp;
 
 // The exe calls these list members out of line.
-template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();         // 0x005389F0
-template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();               // 0x005389F0
+template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair(); // 0x005389F0
+
+template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair(); // 0x005389F0
+
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value); // 0x00698C30
 
 // FUNCTION: 0x00649990
@@ -179,40 +182,6 @@ template <> inline __declspec(noinline) CAIEvent **ECBase::ECList<CAIEvent *>::G
     return &defaultValue;
 }
 
-// FUNCTION: 0x00649E40
-int ClientAIMaster::AddEventNow(int day, int time, int caller, int target, int kind, void *state)
-{
-    EventCursor pos;
-    CAIEvent *ev = new CAIEvent();
-    ev->dueDay = day;
-    ev->dueMilliseconds = time;
-    ev->callerId = caller;
-    ev->targetId = target;
-    ev->kind = kind;
-    ev->data = state;
-    int inserted = 0;
-    delayedEvents.GetFirst(&pos);
-    while (pos.second && !inserted)
-    {
-        CAIEvent *const &cur = pos.second ? *pos.first : delayedEvents.defaultValue;
-        int curMs = cur->dueMilliseconds;
-        int curDay = cur->dueDay;
-        EC::WorldTimer *timer = g_clientExoApp->worldTimer;
-        if (timer->CompareTimes(curDay, curMs, day, time) == 1)
-        {
-            delayedEvents.Insert(ev, pos);
-            inserted = 1;
-        }
-        else
-        {
-            delayedEvents.GetNext_0xC(&pos);
-        }
-    }
-    if (!inserted)
-        delayedEvents.push_back(ev);
-    return 1;
-}
-
 template <> inline __declspec(noinline) void std::list<CAIEvent *>::push_front(CAIEvent *const &value)
 {
     _Insert(begin(), value);
@@ -272,6 +241,40 @@ done:
 // FUNCTION: 0x00649CF0 ClientAIMaster::InsertListElementAfter<void *>
 template ECBase::ECList<void *>::Cursor ClientAIMaster::InsertListElementAfter<void *>(
     void *const &, const ECBase::ECList<void *>::Cursor &);
+
+// FUNCTION: 0x00649E40
+int ClientAIMaster::AddEventNow(int day, int time, int caller, int target, int kind, void *state)
+{
+    EventCursor pos;
+    CAIEvent *ev = new CAIEvent();
+    ev->dueDay = day;
+    ev->dueMilliseconds = time;
+    ev->callerId = caller;
+    ev->targetId = target;
+    ev->kind = kind;
+    ev->data = state;
+    int inserted = 0;
+    delayedEvents.GetFirst(&pos);
+    while (pos.second && !inserted)
+    {
+        CAIEvent *const &cur = pos.second ? *pos.first : delayedEvents.defaultValue;
+        int curMs = cur->dueMilliseconds;
+        int curDay = cur->dueDay;
+        EC::WorldTimer *timer = g_clientExoApp->worldTimer;
+        if (timer->CompareTimes(curDay, curMs, day, time) == 1)
+        {
+            delayedEvents.Insert(ev, pos);
+            inserted = 1;
+        }
+        else
+        {
+            delayedEvents.GetNext_0xC(&pos);
+        }
+    }
+    if (!inserted)
+        delayedEvents.push_back(ev);
+    return 1;
+}
 
 // FUNCTION: 0x00649FA0
 int ClientAIMaster::AddEventLater(int day, int time, int caller, int target, int kind, void *state)

@@ -10,15 +10,17 @@ namespace OC3Ent
 {
 namespace Face
 {
-
 template <class T> static __forceinline void FxConstruct(T *where)
 {
     new (where) T(0u);
 }
 
 unsigned int FUN_00A09F70();
+
 unsigned int FUN_00A09F80();
+
 FxString FUN_00A09F90();
+
 FxString FUN_00A09FC0();
 
 FxArray<FxArchive *> *g_fxArchiveRegistry;
@@ -55,8 +57,11 @@ static __forceinline const char *ArchiveNameCString(FxString &text)
 }
 
 FxArchive &FUN_00A0DEF0(FxArchive &archive, unsigned char &value);
+
 FxArchive &FUN_00A0DF50(FxArchive &archive, unsigned short &value);
+
 FxArchive &FUN_00A0E020(FxArchive &archive, unsigned int &value);
+
 FxArchive &FUN_00A0E0F0(FxArchive &archive, float &value);
 
 __forceinline FxArchive::ClassVersions::ClassVersions() : count(0), removed(0), collisions(0), hits(0)
@@ -78,6 +83,44 @@ void FxArchive::SerializeBytes(void *buffer, unsigned int count)
         store->vf14(buffer, count);
     else
         store->vfunction5(buffer, count);
+}
+
+template <> void FxArray<FxObject *>::PushBack(FxObject *const &value)
+{
+    FxPushBackPointer(*this, value);
+}
+
+template <> inline FxArray<FxArchive::NameEntry>::~FxArray()
+{
+    Clear();
+}
+
+template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &stream);
+
+// Keep the bucket insertion and string buffer copy bodies visible to VC8.
+// It uses them to prove that the local entry does not escape.
+void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end);
+
+static __forceinline FxArchive::ClassVersion *AllocateClassVersions(const unsigned int &length)
+{
+    return !length ? 0 : static_cast<FxArchive::ClassVersion *>(FxAlloc(length * sizeof(FxArchive::ClassVersion)));
+}
+
+template <> __forceinline FxArray<FxArchive::ClassVersion>::FxArray(const unsigned int &length, ReserveStorage)
+{
+    data = AllocateClassVersions(length);
+    capacity = length;
+    count = 0;
+}
+
+// FUNCTION: 0x00A09450
+template <> __forceinline FxArray<FxArchive::ClassVersion>::~FxArray()
+{
+    FUN_00A1AB10(data, data + count);
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
 }
 
 // FUNCTION: 0x00A0C790
@@ -460,11 +503,6 @@ FxArchive::NameEntry::NameEntry()
 {
 }
 
-template <> void FxArray<FxObject *>::PushBack(FxObject *const &value)
-{
-    FxPushBackPointer(*this, value);
-}
-
 // FUNCTION: 0x00A0E530
 FxArchive::NameEntry::NameEntry(const FxString &value) : text(value, FxString::CopyBuffer())
 {
@@ -579,6 +617,20 @@ void ConstructClassVersion(FxArchive::ClassVersion *destination, const FxArchive
     new (destination) FxArchive::ClassVersion(*source);
 }
 
+union VersionSlot {
+    unsigned int raw;
+    unsigned short value;
+};
+
+static __forceinline void ReadNameVersion(FxArchive &archive, VersionSlot &slot)
+{
+    if (archive.version < 1700 && archive.IsLoading())
+    {
+        slot.raw = 0;
+        archive.operator<<(slot.value);
+    }
+}
+
 // FUNCTION: 0x00A0EA20
 bool FxArchive::ClassVersions::Find(const char *text, unsigned short &out)
 {
@@ -602,24 +654,6 @@ bool FxArchive::ClassVersions::Find(const char *text, unsigned short &out)
     return false;
 }
 
-template <> inline FxArray<FxArchive::NameEntry>::~FxArray()
-{
-    Clear();
-}
-
-union VersionSlot {
-    unsigned int raw;
-    unsigned short value;
-};
-
-static __forceinline void ReadNameVersion(FxArchive &archive, VersionSlot &slot)
-{
-    if (archive.version < 1700 && archive.IsLoading())
-    {
-        slot.raw = 0;
-        archive.operator<<(slot.value);
-    }
-}
 // FUNCTION: 0x00A0ECA0
 template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &stream)
 {
@@ -685,48 +719,6 @@ template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &strea
     return stream;
 }
 
-// FUNCTION: 0x00A0F010
-int FxArchive::AddName(const FxString *text)
-{
-    int result = -1;
-    if (text)
-    {
-        result = directory->names.entries.FindText(const_cast<FxString &>(*text));
-        if (result == -1)
-        {
-            directory->names.entries.PushBack(NameEntry(*text));
-            result = directory->names.entries.count - 1;
-        }
-    }
-    return result;
-}
-
-// Keep the bucket insertion and string buffer copy bodies visible to VC8.
-// It uses them to prove that the local entry does not escape.
-void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end);
-
-static __forceinline FxArchive::ClassVersion *AllocateClassVersions(const unsigned int &length)
-{
-    return !length ? 0 : static_cast<FxArchive::ClassVersion *>(FxAlloc(length * sizeof(FxArchive::ClassVersion)));
-}
-
-template <> __forceinline FxArray<FxArchive::ClassVersion>::FxArray(const unsigned int &length, ReserveStorage)
-{
-    data = AllocateClassVersions(length);
-    capacity = length;
-    count = 0;
-}
-
-// FUNCTION: 0x00A09450
-template <> __forceinline FxArray<FxArchive::ClassVersion>::~FxArray()
-{
-    FUN_00A1AB10(data, data + count);
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
-}
-
 static __forceinline void CopyClassVersion(FxArchive::ClassVersion *destination, const FxArchive::ClassVersion &source)
 {
     new (destination) FxArchive::ClassVersion(&source);
@@ -756,6 +748,22 @@ template <> void FxArray<FxArchive::ClassVersion>::PushBack(const FxArchive::Cla
         ConstructClassVersion(data + count, &entry);
         ++count;
     }
+}
+
+// FUNCTION: 0x00A0F010
+int FxArchive::AddName(const FxString *text)
+{
+    int result = -1;
+    if (text)
+    {
+        result = directory->names.entries.FindText(const_cast<FxString &>(*text));
+        if (result == -1)
+        {
+            directory->names.entries.PushBack(NameEntry(*text));
+            result = directory->names.entries.count - 1;
+        }
+    }
+    return result;
 }
 
 // FUNCTION: 0x00A0F0A0

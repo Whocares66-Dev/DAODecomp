@@ -1,9 +1,11 @@
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
-
 #include "AbilityInstance.h"
+
 typedef SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> AbilityAttribute;
+
 typedef SmartData::Attribute<unsigned int> UnsignedAttribute;
+
 typedef SmartData::Attribute<float> FloatAttribute;
 
 // Out of line in the exe (0x00478290); its body is visible to this unit, so
@@ -20,9 +22,9 @@ template bool ECBase::ECDynArray<AbilityAttribute>::Contains(const AbilityAttrib
 // FUNCTION: 0x00768B80 ECBase::ECDynArray<SmartData::Attribute<unsigned int>>::IndexOf
 template int ECBase::ECDynArray<UnsignedAttribute>::IndexOf(const UnsignedAttribute &);
 
+// FUNCTION: 0x007B1CA0 SmartData::operator==<float>
+template bool SmartData::operator==(const FloatAttribute &, const FloatAttribute &);
+
 // FUNCTION: 0x007B2930 std::_Find<SmartData::Attribute<float>*>
 // FUNCTION: 0x007B4A60 ECBase::ECDynArray<SmartData::Attribute<float>>::IndexOf
 template int ECBase::ECDynArray<FloatAttribute>::IndexOf(const FloatAttribute &);
-
-// FUNCTION: 0x007B1CA0 SmartData::operator==<float>
-template bool SmartData::operator==(const FloatAttribute &, const FloatAttribute &);

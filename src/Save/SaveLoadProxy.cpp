@@ -65,11 +65,17 @@
 #include "ECBase/ECDynArrayOps.h"
 
 Messages::ClassInfo SaveLoadProxy::s_classInfo = {-1, 0};
+
 Messages::ClassInfo RefreshHeroesMessage::s_classInfo = {-1, 0};
+
 unsigned int RefreshHeroesMessage::GetType::s_guard;
+
 Messages::ClassInfo RefreshHeroesForImportMessage::s_classInfo = {-1, 0};
+
 unsigned int RefreshHeroesForImportMessage::GetType::s_guard;
+
 Messages::ClassInfo SelectHeroMessage::s_classInfo = {-1, 0};
+
 unsigned int SelectHeroMessage::GetType::s_guard;
 
 namespace
@@ -81,8 +87,8 @@ enum SaveKind
     QuickSave = 2,
     PostCampaignSave = 3,
 };
-} // namespace
 
+} // namespace
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -91,9 +97,13 @@ inline Messages::Private::MessageHandler::MessageHandler()
 #undef RegisterClass
 
 extern const unsigned int DAT_00AF0444;
+
 extern const unsigned int DAT_00AF0458;
+
 extern CClientOptions *g_ClientOptions;
+
 extern CRules *g_rules;
+
 extern ECBase::ECString g_emptyString;
 
 __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
@@ -145,9 +155,10 @@ namespace ECFileAccess
 {
 bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,
                        ECBase::ECList<DirectoryEntry> &files, bool sort);
-bool __cdecl DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bool d);
-} // namespace ECFileAccess
 
+bool __cdecl DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bool d);
+
+} // namespace ECFileAccess
 __forceinline const wchar_t *WideText(const ECBase::ECString &text)
 {
     return text.c_str();
@@ -155,6 +166,7 @@ __forceinline const wchar_t *WideText(const ECBase::ECString &text)
 
 // SaveEntry vectors call the VC8 cleanup routine out of line.
 template __declspec(noinline) std::vector<SaveLoadProxy::SaveEntry>::~vector();
+
 template <> __forceinline ECBase::ECDynArray<SaveLoadProxy::SaveEntry>::~ECDynArray()
 {
 }
@@ -337,6 +349,33 @@ ECBase::ECString SaveLoadProxy::ScreenshotPath(const ECBase::ECString &character
     return result;
 }
 
+#pragma inline_depth(255)
+template <> void DefaultSet<int>::Insert(const int *value);
+
+template <> bool DefaultSet<int>::Contains(const int *key);
+
+// From src/Save/0x006D1530_SaveLoadProxy_RegisterHandler_DeleteHeroMessage.cpp
+typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteHeroMessage, &SaveLoadProxy::HandleMessage>
+    DeleteHeroHandler;
+
+template <> inline DeleteHeroHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(static_cast<bool (SaveLoadProxy::*)(const DeleteHeroMessage &)>(&SaveLoadProxy::HandleMessage));
+}
+
+// FUNCTION: 0x006CB8D0
+void SaveLoadProxy::SetLastPlayedGame(ECBase::ECString *path)
+{
+    CClientOptions *self = g_ClientOptions;
+    if (self != 0)
+    {
+        self->attr1A0.Set(*path);
+        self->SaveToDragonAgeIni();
+        self->CopyToSaved(true);
+    }
+}
+
+#pragma inline_depth()
 // From src/Save/0x006CB910_SaveLoadProxy_CanOpenForRead.cpp
 // FUNCTION: 0x006CB910
 bool SaveLoadProxy::CanOpenForRead(void *path)
@@ -410,38 +449,6 @@ void SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage()
     ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &LoadExternalSaveMessage::s_classInfo, h);
 }
 
-// From
-// src/Save/0x006CBDF0_SaveLoadProxy_RegisterHandler_SaveKeyFrameMessage.cpp
-// FUNCTION: 0x006CBDF0
-void SaveLoadProxy::RegisterHandler_SaveKeyFrameMessage()
-{
-    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SaveKeyFrameMessage,
-                                                            &SaveLoadProxy::HandleMessage>
-        Handler_0x006CBDF0;
-    Handler_0x006CBDF0 *h = (Handler_0x006CBDF0 *)::operator new(0x10);
-    if (h != 0)
-    {
-        h->Handler_0x006CBDF0::MemberFunctionMessageHandler();
-        h->SetHandlerFn(
-            static_cast<bool (SaveLoadProxy::*)(const SaveKeyFrameMessage &)>(&SaveLoadProxy::HandleMessage));
-    }
-    else
-    {
-        h = 0;
-    }
-    if ((SaveKeyFrameMessage::GetType::s_guard & 1) == 0)
-    {
-        SaveKeyFrameMessage::GetType::s_guard |= 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard |= 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        SaveKeyFrameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &SaveKeyFrameMessage::s_classInfo, h);
-}
-
 template <class T> struct DynArrayBounds
 {
     T *first;
@@ -487,6 +494,38 @@ template <class T> __forceinline const Messages::Observable *AttrObsPtr(const Sm
     return attr ? static_cast<const Messages::Observable *>(attr) : 0;
 }
 
+// From
+// src/Save/0x006CBDF0_SaveLoadProxy_RegisterHandler_SaveKeyFrameMessage.cpp
+// FUNCTION: 0x006CBDF0
+void SaveLoadProxy::RegisterHandler_SaveKeyFrameMessage()
+{
+    typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, SaveKeyFrameMessage,
+                                                            &SaveLoadProxy::HandleMessage>
+        Handler_0x006CBDF0;
+    Handler_0x006CBDF0 *h = (Handler_0x006CBDF0 *)::operator new(0x10);
+    if (h != 0)
+    {
+        h->Handler_0x006CBDF0::MemberFunctionMessageHandler();
+        h->SetHandlerFn(
+            static_cast<bool (SaveLoadProxy::*)(const SaveKeyFrameMessage &)>(&SaveLoadProxy::HandleMessage));
+    }
+    else
+    {
+        h = 0;
+    }
+    if ((SaveKeyFrameMessage::GetType::s_guard & 1) == 0)
+    {
+        SaveKeyFrameMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SaveKeyFrameMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &SaveKeyFrameMessage::s_classInfo, h);
+}
+
 // From src/Save/0x006CBF10_SaveLoadProxy_ChooseHero.cpp
 // FUNCTION: 0x006CBF10
 void SaveLoadProxy::ChooseHero()
@@ -513,18 +552,6 @@ void SaveLoadProxy::ChooseHero()
     }
 }
 
-// From src/Save/0x006CC040_SaveLoadProxy_ReadMetaTimePlayed.cpp
-// FUNCTION: 0x006CC040
-void SaveLoadProxy::ReadMetaTimePlayed(Gff4::StructReader reader, void *dest)
-{
-    unsigned int local_14;
-    unsigned int local_10[4];
-    local_14 = 0;
-    void *field = reader.GetTemplateView(&local_10[0])->FindFieldById(Gff4::FieldId::SavegameMetaTimePlayed);
-    int seconds = reader.ReadDword((unsigned int *)field, &local_14);
-    DateTimeLocalization::FormatElapsedTime(seconds, (ECBase::ECString *)dest);
-}
-
 struct ECStringStorage
 {
     int storage[sizeof(ECBase::ECString) / sizeof(int)];
@@ -545,6 +572,18 @@ struct ECStringStorage
         return *reinterpret_cast<ECBase::ECString *>(storage);
     }
 };
+
+// From src/Save/0x006CC040_SaveLoadProxy_ReadMetaTimePlayed.cpp
+// FUNCTION: 0x006CC040
+void SaveLoadProxy::ReadMetaTimePlayed(Gff4::StructReader reader, void *dest)
+{
+    unsigned int local_14;
+    unsigned int local_10[4];
+    local_14 = 0;
+    void *field = reader.GetTemplateView(&local_10[0])->FindFieldById(Gff4::FieldId::SavegameMetaTimePlayed);
+    int seconds = reader.ReadDword((unsigned int *)field, &local_14);
+    DateTimeLocalization::FormatElapsedTime(seconds, (ECBase::ECString *)dest);
+}
 
 // From src/Save/0x006CC130_SaveLoadProxy_ReadMetaAreaName.cpp
 // FUNCTION: 0x006CC090
@@ -572,28 +611,6 @@ void SaveLoadProxy::ReadMetaStoryText(Gff4::StructReader reader, void *dest)
 {
     *static_cast<ECBase::ECString *>(dest) =
         reader.ReadWStringById(Gff4::FieldId::SavegameJournalStoryText, ECBase::ECString());
-}
-
-// From src/Save/0x006CC300_SaveLoadProxy_ReadMetaClass.cpp
-// FUNCTION: 0x006CC300
-void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, void *destLocString, unsigned int *volatile outClassId)
-{
-    Gff4::TemplateView buf;
-    LocString *d;
-    d = LocString().CopyTo((LocString *)destLocString);
-    destLocString = 0;
-    void *field = reader.GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::SavegameMetaClass);
-    unsigned int value = reader.ReadDword(field, (unsigned int *)&destLocString);
-    unsigned int *id = outClassId;
-    *id = value;
-    C2DASource *table = g_rules->gdaStore->FindTable(3);
-    if (table != 0)
-    {
-        if (table->GetIntByRowId(*id, 0x3273f70d, (int *)&outClassId))
-        {
-            *d = LocString((unsigned int)outClassId);
-        }
-    }
 }
 
 template <class T> struct SaveArrayView
@@ -630,6 +647,28 @@ template <class T> struct SaveArrayView
         return ECBase::ECDynArray<T>::s_default;
     }
 };
+
+// From src/Save/0x006CC300_SaveLoadProxy_ReadMetaClass.cpp
+// FUNCTION: 0x006CC300
+void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, void *destLocString, unsigned int *volatile outClassId)
+{
+    Gff4::TemplateView buf;
+    LocString *d;
+    d = LocString().CopyTo((LocString *)destLocString);
+    destLocString = 0;
+    void *field = reader.GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::SavegameMetaClass);
+    unsigned int value = reader.ReadDword(field, (unsigned int *)&destLocString);
+    unsigned int *id = outClassId;
+    *id = value;
+    C2DASource *table = g_rules->gdaStore->FindTable(3);
+    if (table != 0)
+    {
+        if (table->GetIntByRowId(*id, 0x3273f70d, (int *)&outClassId))
+        {
+            *d = LocString((unsigned int)outClassId);
+        }
+    }
+}
 
 // From src/Save/0x006CC8C0_SaveLoadProxy_FindResumePath.cpp
 // FUNCTION: 0x006CC440
@@ -707,6 +746,15 @@ void HeroInfo::ReadMetaBackground(Gff4::StructReader reader, LocString *dest)
     }
 }
 
+#pragma inline_depth(255)
+static __forceinline void RegisterSaveMember(SaveFileInfo &info, const ECBase::ECString &name,
+                                             SmartData::IAttribute *member, int &id)
+{
+    id = Crc32Wide(name.c_str(), name.size());
+    info.AddMember(id, member);
+    info.SetMemberName((void *)&name, id);
+}
+
 #pragma inline_depth(0)
 // FUNCTION: 0x006CC8C0
 bool SaveLoadProxy::FindResumePath(ECBase::ECString *outPath)
@@ -731,16 +779,8 @@ bool SaveLoadProxy::FindResumePath(ECBase::ECString *outPath)
     }
     return found;
 }
+
 #pragma inline_depth(255)
-
-static __forceinline void RegisterSaveMember(SaveFileInfo &info, const ECBase::ECString &name,
-                                             SmartData::IAttribute *member, int &id)
-{
-    id = Crc32Wide(name.c_str(), name.size());
-    info.AddMember(id, member);
-    info.SetMemberName((void *)&name, id);
-}
-
 // FUNCTION: 0x006CCA00
 SaveFileInfo::SaveFileInfo(int slotValue, int saveTypeValue, unsigned int low, unsigned int high,
                            const ECBase::ECString &screenshotValue)
@@ -779,6 +819,30 @@ HeroInfo::HeroInfo(ECBase::ECString name, unsigned __int64 time)
     AddNamedMember(L"Screenshot", &m1E4);
 }
 
+// FUNCTION: 0x006CD760
+template <> inline __declspec(noinline) bool DefaultSet<int>::Contains(const int *key)
+{
+    return set.find(*key) != set.end();
+}
+
+// An attribute's value reset in place; the pointer stays for the reads below.
+template <class A, class T> static __forceinline T *ResetValue(A &attribute, T value)
+{
+    T *p = attribute.GetValueAddress();
+    *p = value;
+    return p;
+}
+
+template <class A> static __forceinline LocString *ResetText(A &attribute, const LocString &value)
+{
+    return value.CopyTo(attribute.GetValueAddress());
+}
+
+static __forceinline unsigned int ReadDwordOr(Gff4::StructReader &reader, Gff4::Field *field, unsigned int value)
+{
+    return reader.ReadDword(field, &value);
+}
+
 // FUNCTION: 0x006CDE50
 void SaveLoadProxy::FindNewestSaveOfKind(const ECBase::ECString &dir, int kind, long *outSlot, int *outKind,
                                          unsigned __int64 *bestTime, ECBase::ECString *outPath)
@@ -814,29 +878,17 @@ void SaveLoadProxy::FindNewestSaveOfKind(const ECBase::ECString &dir, int kind, 
     }
 }
 
+// FUNCTION: 0x006CE7A0
+template <> inline __declspec(noinline) void DefaultSet<int>::Insert(const int *value)
+{
+    set.insert(*value);
+}
+
 // FUNCTION: 0x006CE9D0
 void SaveLoadProxy::ClearHeroList()
 {
     heroList.GetValueAddress()->DestroyAll(0);
     heroList.NotifyObservers();
-}
-
-// An attribute's value reset in place; the pointer stays for the reads below.
-template <class A, class T> static __forceinline T *ResetValue(A &attribute, T value)
-{
-    T *p = attribute.GetValueAddress();
-    *p = value;
-    return p;
-}
-
-template <class A> static __forceinline LocString *ResetText(A &attribute, const LocString &value)
-{
-    return value.CopyTo(attribute.GetValueAddress());
-}
-
-static __forceinline unsigned int ReadDwordOr(Gff4::StructReader &reader, Gff4::Field *field, unsigned int value)
-{
-    return reader.ReadDword(field, &value);
 }
 
 // FUNCTION: 0x006CEA00
@@ -1006,66 +1058,6 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
     saves.push_back(info);
 }
 
-// From src/Save/0x006D02C0_SaveLoadProxy_SaveLoadProxy.cpp
-// FUNCTION: 0x006D02C0
-SaveLoadProxy::~SaveLoadProxy()
-{
-    ClearSaves();
-    ClearHeroList();
-}
-
-// From src/Save/0x006D0420_SaveLoadProxy_GetClassInfo.cpp
-// FUNCTION: 0x006D0420
-Messages::ClassInfo *SaveLoadProxy::GetClassInfo()
-{
-    return StaticClassInfo();
-}
-
-// From src/Save/0x006D0530_SaveLoadProxy_SaveLoadProxy_constSaveLoadProxy.cpp
-// FUNCTION: 0x006D0530
-SaveLoadProxy::SaveLoadProxy(const SaveLoadProxy &other)
-    : SmartData::SmartObject(other), savingAllowed(other.savingAllowed), savingEnabled(other.savingEnabled),
-      nextManualSlot(other.nextManualSlot), nextAutoSlot(other.nextAutoSlot), nextQuickSlot(other.nextQuickSlot),
-      nextPostCampaignSlot(other.nextPostCampaignSlot), mode(other.mode), currentHero(other.currentHero),
-      currentHeroDir(other.currentHeroDir), saveName(other.saveName), saveFileList(other.saveFileList),
-      heroList(other.heroList), keyFrameSeconds(other.keyFrameSeconds), importItemIssues(other.importItemIssues),
-      importingHero(other.importingHero), importingAppearanceOnly(other.importingAppearanceOnly)
-{
-}
-
-// From src/Save/0x006D06B0_SaveLoadProxy_Clone.cpp
-// FUNCTION: 0x006D06B0
-SmartData::SmartObject *SaveLoadProxy::Clone()
-{
-    return new SaveLoadProxy(*this);
-}
-
-// From src/Save/0x006D0720_SaveLoadProxy_ResetForPregame.cpp
-// FUNCTION: 0x006D0720
-void SaveLoadProxy::ResetForPregame()
-{
-    SmartData::Attribute<ECBase::ECString> *selected;
-    RefreshHeroes(false);
-    {
-        ECStringStorage empty(L"");
-        selected = &currentHero;
-        selected->Set(empty.value());
-    }
-    {
-        ECStringStorage empty(L"");
-        currentHeroDir.Set(empty.value());
-    }
-
-    ECBase::ECDynArray<HeroInfo *> *heroes = heroList.GetValueAddress();
-    if (DynArrayGetCount(GetDynArrayBounds(*heroes)))
-    {
-        SmartData::Attribute<ECBase::ECString> *source = &DynArrayAt(*heroes, 0, heroes->RawFirst())->m70;
-        selected->value = *AttrValuePtr(source);
-        selected->observers = AttrObsPtr(source)->observers;
-        currentHeroDir.Set(DynArrayAt(*heroes, 0, heroes->RawFirst())->m98);
-    }
-}
-
 static __forceinline C2DASource *FindNamedTable(const ECBase::ECString &name)
 {
     GdaStore *store = g_rules->gdaStore;
@@ -1181,12 +1173,93 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
     }
 }
 
+// From src/Save/0x006D02C0_SaveLoadProxy_SaveLoadProxy.cpp
+// FUNCTION: 0x006D02C0
+SaveLoadProxy::~SaveLoadProxy()
+{
+    ClearSaves();
+    ClearHeroList();
+}
+
+// From src/Save/0x006D0420_SaveLoadProxy_GetClassInfo.cpp
+// FUNCTION: 0x006D0420
+Messages::ClassInfo *SaveLoadProxy::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// From src/Save/0x006D0530_SaveLoadProxy_SaveLoadProxy_constSaveLoadProxy.cpp
+// FUNCTION: 0x006D0530
+SaveLoadProxy::SaveLoadProxy(const SaveLoadProxy &other)
+    : SmartData::SmartObject(other), savingAllowed(other.savingAllowed), savingEnabled(other.savingEnabled),
+      nextManualSlot(other.nextManualSlot), nextAutoSlot(other.nextAutoSlot), nextQuickSlot(other.nextQuickSlot),
+      nextPostCampaignSlot(other.nextPostCampaignSlot), mode(other.mode), currentHero(other.currentHero),
+      currentHeroDir(other.currentHeroDir), saveName(other.saveName), saveFileList(other.saveFileList),
+      heroList(other.heroList), keyFrameSeconds(other.keyFrameSeconds), importItemIssues(other.importItemIssues),
+      importingHero(other.importingHero), importingAppearanceOnly(other.importingAppearanceOnly)
+{
+}
+
+// From src/Save/0x006D06B0_SaveLoadProxy_Clone.cpp
+// FUNCTION: 0x006D06B0
+SmartData::SmartObject *SaveLoadProxy::Clone()
+{
+    return new SaveLoadProxy(*this);
+}
+
+__forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
+{
+    return ECFileAccess::Aliases::Get()->Find(name);
+}
+
+// From src/Save/0x006D0720_SaveLoadProxy_ResetForPregame.cpp
+// FUNCTION: 0x006D0720
+void SaveLoadProxy::ResetForPregame()
+{
+    SmartData::Attribute<ECBase::ECString> *selected;
+    RefreshHeroes(false);
+    {
+        ECStringStorage empty(L"");
+        selected = &currentHero;
+        selected->Set(empty.value());
+    }
+    {
+        ECStringStorage empty(L"");
+        currentHeroDir.Set(empty.value());
+    }
+
+    ECBase::ECDynArray<HeroInfo *> *heroes = heroList.GetValueAddress();
+    if (DynArrayGetCount(GetDynArrayBounds(*heroes)))
+    {
+        SmartData::Attribute<ECBase::ECString> *source = &DynArrayAt(*heroes, 0, heroes->RawFirst())->m70;
+        selected->value = *AttrValuePtr(source);
+        selected->observers = AttrObsPtr(source)->observers;
+        currentHeroDir.Set(DynArrayAt(*heroes, 0, heroes->RawFirst())->m98);
+    }
+}
+
+class SaveNameString : public ECBase::ECString
+{
+  public:
+    __forceinline SaveNameString(const wchar_t *s) : ECBase::ECString(s)
+    {
+    }
+};
+
 // From src/Save/0x006D0890_SaveLoadProxy_HandleMessage_RefreshHeroesMessage.cpp
 // FUNCTION: 0x006D0890
 bool SaveLoadProxy::HandleMessage(const RefreshHeroesMessage &)
 {
     RefreshHeroes(false);
     return true;
+}
+
+static __forceinline SaveFileInfo *&AtIndex(ECBase::ECDynArray<SaveFileInfo *> &arr, unsigned int n)
+{
+    _ReadWriteBarrier();
+    if (arr.RawFirst() != 0 && n < arr.size())
+        return arr.ElementAt(n);
+    return ECBase::ECDynArray<SaveFileInfo *>::s_default;
 }
 
 // From
@@ -1208,11 +1281,6 @@ bool SaveLoadProxy::HandleMessage(const RefreshHeroesForImportMessage &message)
     return true;
 }
 
-__forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
-{
-    return ECFileAccess::Aliases::Get()->Find(name);
-}
-
 // From src/Save/0x006D0900_SaveLoadProxy_HandleMessage_DeleteHeroMessage.cpp
 // FUNCTION: 0x006D0900
 bool SaveLoadProxy::HandleMessage(const DeleteHeroMessage &message)
@@ -1227,87 +1295,6 @@ bool SaveLoadProxy::HandleMessage(const DeleteHeroMessage &message)
         RefreshHeroes(false);
     }
     return true;
-}
-
-class SaveNameString : public ECBase::ECString
-{
-  public:
-    __forceinline SaveNameString(const wchar_t *s) : ECBase::ECString(s)
-    {
-    }
-};
-
-// From src/Save/0x006D1160_SaveLoadProxy_RefreshSaves.cpp
-// FUNCTION: 0x006D1160
-void SaveLoadProxy::RefreshSaves()
-{
-    ClearSaves();
-    if (!currentHero.GetValueAddress()->empty())
-    {
-        nextManualSlot.Set(1);
-        nextAutoSlot.Set(1);
-        nextQuickSlot.Set(1);
-        nextPostCampaignSlot.Set(1);
-        if (!currentHeroDir.GetValueAddress()->empty())
-        {
-            int slot = 0;
-            GatherSaves(ManualSave, &slot);
-            nextManualSlot.Set(slot);
-            if (mode.Get() != 1)
-            {
-                slot = 0;
-                GatherSaves(AutoSave, &slot);
-                nextAutoSlot.Set(slot);
-                slot = 0;
-                GatherSaves(QuickSave, &slot);
-                nextQuickSlot.Set(slot);
-                slot = 0;
-                GatherSaves(PostCampaignSave, &slot);
-                nextPostCampaignSlot.Set(slot);
-            }
-        }
-        if (mode.Get() == 1)
-        {
-            SaveFileInfo *info = new SaveFileInfo(-1, ManualSave, 0, 0, SaveNameString(L""));
-            ECBase::ECString::Format(info->name.GetValueAddress(), LocString(0x52172).GetText()->c_str());
-            if (g_clientExoApp->GetParty() != 0)
-            {
-                CClientExoApp *app = g_clientExoApp;
-                unsigned int hero = g_clientExoApp->GetParty()->GetHero();
-                CCCreature *creature = app->GetCreatureById(hero);
-                if (creature != 0)
-                {
-                    CCCreatureStats *st = creature->stats.Get();
-                    int cls = st->GetClass();
-                    *info->classID.GetValueAddress() = cls;
-                }
-            }
-            int secs = g_clientExoApp->player->ForScript_GetPlayTime();
-            DateTimeLocalization::FormatElapsedTime(secs, info->timePlayed.GetValueAddress());
-            saveFileList.GetValueAddress()->InsertAt(info, 0);
-        }
-        saveFileList.NotifyObservers();
-    }
-}
-
-static __forceinline SaveFileInfo *&AtIndex(ECBase::ECDynArray<SaveFileInfo *> &arr, unsigned int n)
-{
-    _ReadWriteBarrier();
-    if (arr.RawFirst() != 0 && n < arr.size())
-        return arr.ElementAt(n);
-    return ECBase::ECDynArray<SaveFileInfo *>::s_default;
-}
-
-// FUNCTION: 0x006CE7A0
-template <> inline __declspec(noinline) void DefaultSet<int>::Insert(const int *value)
-{
-    set.insert(*value);
-}
-
-// FUNCTION: 0x006CD760
-template <> inline __declspec(noinline) bool DefaultSet<int>::Contains(const int *key)
-{
-    return set.find(*key) != set.end();
 }
 
 // FUNCTION: 0x006D0A50
@@ -1416,6 +1403,62 @@ void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
     }
 }
 
+// From src/Save/0x006D1160_SaveLoadProxy_RefreshSaves.cpp
+// FUNCTION: 0x006D1160
+void SaveLoadProxy::RefreshSaves()
+{
+    ClearSaves();
+    if (!currentHero.GetValueAddress()->empty())
+    {
+        nextManualSlot.Set(1);
+        nextAutoSlot.Set(1);
+        nextQuickSlot.Set(1);
+        nextPostCampaignSlot.Set(1);
+        if (!currentHeroDir.GetValueAddress()->empty())
+        {
+            int slot = 0;
+            GatherSaves(ManualSave, &slot);
+            nextManualSlot.Set(slot);
+            if (mode.Get() != 1)
+            {
+                slot = 0;
+                GatherSaves(AutoSave, &slot);
+                nextAutoSlot.Set(slot);
+                slot = 0;
+                GatherSaves(QuickSave, &slot);
+                nextQuickSlot.Set(slot);
+                slot = 0;
+                GatherSaves(PostCampaignSave, &slot);
+                nextPostCampaignSlot.Set(slot);
+            }
+        }
+        if (mode.Get() == 1)
+        {
+            SaveFileInfo *info = new SaveFileInfo(-1, ManualSave, 0, 0, SaveNameString(L""));
+            ECBase::ECString::Format(info->name.GetValueAddress(), LocString(0x52172).GetText()->c_str());
+            if (g_clientExoApp->GetParty() != 0)
+            {
+                CClientExoApp *app = g_clientExoApp;
+                unsigned int hero = g_clientExoApp->GetParty()->GetHero();
+                CCCreature *creature = app->GetCreatureById(hero);
+                if (creature != 0)
+                {
+                    CCCreatureStats *st = creature->stats.Get();
+                    int cls = st->GetClass();
+                    *info->classID.GetValueAddress() = cls;
+                }
+            }
+            int secs = g_clientExoApp->player->ForScript_GetPlayTime();
+            DateTimeLocalization::FormatElapsedTime(secs, info->timePlayed.GetValueAddress());
+            saveFileList.GetValueAddress()->InsertAt(info, 0);
+        }
+        saveFileList.NotifyObservers();
+    }
+}
+
+// From
+// src/Save/0x006D14B0_SaveLoadProxy_RegisterHandler_RefreshHeroesForImportMessage.cpp
+
 // FUNCTION: 0x006D1430
 void SaveLoadProxy::RegisterHandler_RefreshHeroesMessage()
 {
@@ -1446,9 +1489,6 @@ void SaveLoadProxy::RegisterHandler_RefreshHeroesMessage()
     ((MessageRegistry *)this)->Register(SaveLoadProxy::StaticClassInfo(), &RefreshHeroesMessage::s_classInfo, h);
 }
 
-// From
-// src/Save/0x006D14B0_SaveLoadProxy_RegisterHandler_RefreshHeroesForImportMessage.cpp
-
 // FUNCTION: 0x006D14B0
 void SaveLoadProxy::RegisterHandler_RefreshHeroesForImportMessage()
 {
@@ -1478,14 +1518,6 @@ void SaveLoadProxy::RegisterHandler_RefreshHeroesForImportMessage()
     }
     ((MessageRegistry *)this)
         ->Register(SaveLoadProxy::StaticClassInfo(), &RefreshHeroesForImportMessage::s_classInfo, h);
-}
-
-// From src/Save/0x006D1530_SaveLoadProxy_RegisterHandler_DeleteHeroMessage.cpp
-typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteHeroMessage, &SaveLoadProxy::HandleMessage>
-    DeleteHeroHandler;
-template <> inline DeleteHeroHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(static_cast<bool (SaveLoadProxy::*)(const DeleteHeroMessage &)>(&SaveLoadProxy::HandleMessage));
 }
 
 // FUNCTION: 0x006D1530
@@ -2052,16 +2084,6 @@ SaveLoadProxy::SaveLoadProxy()
     }
 }
 
-// FUNCTION: 0x006CB8D0
-void SaveLoadProxy::SetLastPlayedGame(ECBase::ECString *path)
-{
-    CClientOptions *self = g_ClientOptions;
-    if (self != 0)
-    {
-        self->attr1A0.Set(*path);
-        self->SaveToDragonAgeIni();
-        self->CopyToSaved(true);
-    }
-}
-
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
+#pragma inline_depth()

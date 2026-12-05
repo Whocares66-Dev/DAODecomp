@@ -10,15 +10,18 @@
 #include <EASTL/sort.h>
 
 int FUN_004373A0(const Fesl::AchievementAward *left, const Fesl::AchievementAward *right);
+
 // The record list's sort comparator (installed by Sort, reset to FUN_004373A0 after).
 Fesl::AchievementAwardList::Compare DAT_00BF1E08 = FUN_004373A0;
+
 namespace Fesl
 {
 bool __cdecl FUN_004395E0(AchievementAward a, AchievementAward b);
-}
 
+} // namespace Fesl
 // The list collections' Count, Find and At: every collection's copy compiles to the same code and the exe keeps
 // one of each (the first collection's here; the others fold into it).
+
 namespace Fesl
 {
 // FUNCTION: 0x00438280
@@ -52,10 +55,13 @@ AchievementGrant *AchievementGrantList::At(int index)
     return 0;
 }
 
-// FUNCTION: 0x0043FB10
-unsigned AchievementGrantList::Count() const
+// FUNCTION: 0x0043AF10
+void AchievementAwardList::Sort(Compare compare)
 {
-    return values.size();
+    if (compare)
+        DAT_00BF1E08 = compare;
+    eastl::insertion_sort(values.begin(), values.end(), FUN_004395E0);
+    DAT_00BF1E08 = FUN_004373A0;
 }
 
 AchievementAward *AchievementAwardList::Find(const char *name)
@@ -170,12 +176,10 @@ unsigned AwardHistoryList::Count() const
     return values.size();
 }
 
-// FUNCTION: 0x0043AF10
-void AchievementAwardList::Sort(Compare compare)
+// FUNCTION: 0x0043FB10
+unsigned AchievementGrantList::Count() const
 {
-    if (compare)
-        DAT_00BF1E08 = compare;
-    eastl::insertion_sort(values.begin(), values.end(), FUN_004395E0);
-    DAT_00BF1E08 = FUN_004373A0;
+    return values.size();
 }
+
 } // namespace Fesl

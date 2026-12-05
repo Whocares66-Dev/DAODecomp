@@ -45,6 +45,7 @@ class CCItem;
 #include "SmartData/SmartObject.h"
 
 Messages::ClassInfo PartyTactics::s_classInfo = {-1, 0};
+
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
 #include "Messages/Observer.h"
@@ -122,12 +123,7 @@ static __forceinline PartyTacticEntry **ElementAt(void *list, unsigned int idx)
 
 template __declspec(noinline) void std::vector<TacticArray>::resize(unsigned int);
 
-// FUNCTION: 0x007B0F10
-template <>
-inline __declspec(noinline) ECBase::ECDynArray<TacticArray>::ECDynArray(const ECBase::ECDynArray<TacticArray> &other)
-{
-    ECDynArrayCopyAssign(*this, other);
-}
+template <> ECBase::ECDynArray<TacticArray>::ECDynArray(const ECBase::ECDynArray<TacticArray> &other);
 
 // FUNCTION: 0x004D9100
 template <> inline __declspec(noinline) ECBase::ECDynArray<TacticArray>::ECDynArray(unsigned int count)
@@ -180,12 +176,19 @@ template <> inline LoadPresetMessageHandler::MemberFunctionMessageHandler()
     SetHandlerFn(&PartyTactics::HandleMessage_LoadPresetMessage);
 }
 
-static __forceinline void RegisterNamedAttribute(PartyTactics &tactics, const ECBase::ECString &name,
-                                                 SmartData::IAttribute *attribute, unsigned int &memberId)
+// FUNCTION: 0x007AC000
+unsigned int PartyTactics::TargetTypeToAbilityTargetBit(unsigned int targetType)
 {
-    memberId = Crc32Wide(name.c_str(), name.size());
-    tactics.AddMember(memberId, attribute);
-    tactics.SetMemberName(const_cast<ECBase::ECString *>(&name), memberId);
+    unsigned int result = 2;
+    if (targetType == 1)
+    {
+        return 1;
+    }
+    if (targetType == 3)
+    {
+        result = 4;
+    }
+    return result;
 }
 
 namespace
@@ -201,7 +204,6 @@ struct EmptyString : ECBase::ECString
 };
 
 } // namespace
-
 __forceinline void AddSaveField(Gff4::Template &local, unsigned int id, unsigned int value)
 {
     local.AddField(id, Gff4::FieldType(value));
@@ -780,21 +782,6 @@ static __forceinline const unsigned &PartyPoolMemberAt(const ECBase::ECDynArray<
         return ECBase::ECDynArray<unsigned>::s_default;
     _ReadWriteBarrier();
     return first[index];
-}
-
-// FUNCTION: 0x007AC000
-unsigned int PartyTactics::TargetTypeToAbilityTargetBit(unsigned int targetType)
-{
-    unsigned int result = 2;
-    if (targetType == 1)
-    {
-        return 1;
-    }
-    if (targetType == 3)
-    {
-        result = 4;
-    }
-    return result;
 }
 
 // FUNCTION: 0x007AEB50
@@ -1517,6 +1504,21 @@ void PartyTactics::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         PartyTactics::RegisterMessageHandlers();
     }
+}
+
+// FUNCTION: 0x007B0F10
+template <>
+inline __declspec(noinline) ECBase::ECDynArray<TacticArray>::ECDynArray(const ECBase::ECDynArray<TacticArray> &other)
+{
+    ECDynArrayCopyAssign(*this, other);
+}
+
+static __forceinline void RegisterNamedAttribute(PartyTactics &tactics, const ECBase::ECString &name,
+                                                 SmartData::IAttribute *attribute, unsigned int &memberId)
+{
+    memberId = Crc32Wide(name.c_str(), name.size());
+    tactics.AddMember(memberId, attribute);
+    tactics.SetMemberName(const_cast<ECBase::ECString *>(&name), memberId);
 }
 
 // FUNCTION: 0x007B0F70

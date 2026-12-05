@@ -16,6 +16,7 @@
 #include <stdlib.h>
 
 extern const char DAT_00AE4158[] = "\n%s\n";
+
 Fesl::TitleParametersImpl *DAT_00C1DA08 = 0;
 
 // FUNCTION: 0x0041CB90 Fesl::TitleInfo::`scalar deleting destructor'
@@ -83,8 +84,6 @@ void *Fesl::TitleParametersImpl::GetSubobject1D8()
 
 // FUNCTION: 0x00429940 Fesl::TitleParametersImpl::~TitleParametersImpl
 
-// FUNCTION: 0x00429AF0 Fesl::ServiceRegistrar::`scalar deleting destructor'
-
 // FUNCTION: 0x004299C0
 void Fesl::TitleParametersImpl::Dump(const char *name)
 {
@@ -112,8 +111,7 @@ void Fesl::TitleParametersImpl::Dump(const char *name)
     log->Write("---------------------------------------\n");
 }
 
-// Initializes the global title parameters through the Fesl allocator.
-// FUNCTION: 0x0042E1A0 Fesl::TitleParametersImpl::`scalar deleting destructor'
+// FUNCTION: 0x00429AF0 Fesl::ServiceRegistrar::`scalar deleting destructor'
 
 // FUNCTION: 0x0042E130
 void FUN_0042E130()
@@ -133,3 +131,6 @@ void FUN_0042E130()
             DAT_00C1DA08 = 0;
     }
 }
+
+// Initializes the global title parameters through the Fesl allocator.
+// FUNCTION: 0x0042E1A0 Fesl::TitleParametersImpl::`scalar deleting destructor'

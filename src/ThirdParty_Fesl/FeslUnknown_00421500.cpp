@@ -31,8 +31,8 @@ void eastl::fixed_pool_base::init(void *pMemory, size_t memorySize, size_t nodeS
 // The node pool of ServiceHubImpl's registration map (32 nodes of 0x1C bytes, overflowing to the FESL allocator).
 typedef eastl::fixed_node_pool<0x1C, 32, 4, 0, true, Fesl::ContainerAllocator> RegistrationPool;
 
-// FUNCTION: 0x004258F0 eastl::fixed_node_pool<28,32,4,0,1,Fesl::ContainerAllocator>::fixed_node_pool
-template RegistrationPool::fixed_node_pool(void *pNodeBuffer);
-
 // FUNCTION: 0x00421500 eastl::fixed_node_pool<28,32,4,0,1,Fesl::ContainerAllocator>::fixed_node_pool
 template RegistrationPool::fixed_node_pool(const RegistrationPool &x);
+
+// FUNCTION: 0x004258F0 eastl::fixed_node_pool<28,32,4,0,1,Fesl::ContainerAllocator>::fixed_node_pool
+template RegistrationPool::fixed_node_pool(void *pNodeBuffer);

@@ -1,6 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/Debug.h"
-
 #include "Fesl/HostResolverImpl.h"
 #include "Fesl/AllocatorImpl.h"
 #include "ServiceHubImpl.h"
@@ -18,6 +17,14 @@
 
 namespace Fesl
 {
+// Unregisters the listener base from the hub while lookups are outstanding.
+// FUNCTION: 0x00428380 Fesl::HostResolverImpl::`scalar deleting destructor'
+// FUNCTION: 0x004231A0 Fesl::HostResolver::`scalar deleting destructor'
+__forceinline HostResolverImpl::~HostResolverImpl()
+{
+    if (count > 0)
+        hub->RemoveListener(this);
+}
 
 // FUNCTION: 0x00427EC0
 HostResolverImpl::HostResolverImpl(ServiceHubImpl *owner)
@@ -92,12 +99,6 @@ DomainPartition *HostResolverImpl::GetDomainPartition()
     return &path;
 }
 
-// FUNCTION: 0x004281A0
-void HostResolverImpl::SetDomainPartition(const DomainPartition &partition)
-{
-    path = partition;
-}
-
 __forceinline int HostResolverImpl::FindAvailableEntry()
 {
     int index = 0;
@@ -110,6 +111,12 @@ __forceinline int HostResolverImpl::FindAvailableEntry()
         ++entry;
     } while (index < 4);
     return -1;
+}
+
+// FUNCTION: 0x004281A0
+void HostResolverImpl::SetDomainPartition(const DomainPartition &partition)
+{
+    path = partition;
 }
 
 // FUNCTION: 0x004281D0
@@ -131,17 +138,7 @@ int HostResolverImpl::Lookup(const char *host, int port, const Callbacks &callba
     return -1;
 }
 
-// Unregisters the listener base from the hub while lookups are outstanding.
-// FUNCTION: 0x00428380 Fesl::HostResolverImpl::`scalar deleting destructor'
-// FUNCTION: 0x004231A0 Fesl::HostResolver::`scalar deleting destructor'
-__forceinline HostResolverImpl::~HostResolverImpl()
-{
-    if (count > 0)
-        hub->RemoveListener(this);
-}
-
 } // namespace Fesl
-
 // Finishes completed hostname lookups: reports each result and frees the slot.
 // FUNCTION: 0x00428290
 void Fesl::HostResolverImpl::Idle(int)

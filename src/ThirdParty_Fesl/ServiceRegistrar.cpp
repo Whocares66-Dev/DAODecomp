@@ -15,8 +15,6 @@
 
 namespace Fesl
 {
-// FUNCTION: 0x00421610 Fesl::RegisteredService::`scalar deleting destructor'
-
 // FUNCTION: 0x0041F450
 void ServiceRegistrar::Clear()
 {
@@ -147,6 +145,8 @@ void ServiceRegistrar::Dump() const
     }
 }
 
+// FUNCTION: 0x00421610 Fesl::RegisteredService::`scalar deleting destructor'
+
 // FUNCTION: 0x004241F0
 void ServiceRegistrar::RegisterCoreServices()
 {
@@ -211,4 +211,5 @@ void ServiceRegistrar::RegisterTelemetryManager()
         memory = malloc(sizeof(TelemetryManagerRegistration));
     FUN_0041F4A0(memory ? new (memory) TelemetryManagerRegistration : 0);
 }
+
 } // namespace Fesl

@@ -3,15 +3,19 @@
 #include "TwoDimArrayCache.h"
 
 class CAIEvent;
+
 class Command;
+
 namespace GraphicsStructures
 {
 class ObjectNode;
-class ObjectNodeBlueprint;
-} // namespace GraphicsStructures
 
+class ObjectNodeBlueprint;
+
+} // namespace GraphicsStructures
 // The queue's PopFront, called out of line (the header declares it without a body): the front element, or the
 // fallback when empty. One body in the exe, shared by the pointer and 4-byte element types.
+
 namespace Core
 {
 template <class T> T ListQueue<T>::PopFront()
@@ -24,22 +28,23 @@ template <class T> T ListQueue<T>::PopFront()
     }
     return this->defaultValue;
 }
-} // namespace Core
 
-// FUNCTION: 0x005671E0 Core::ListQueue<?>::PopFront
-template CAIEvent *Core::ListQueue<CAIEvent *>::PopFront();
+} // namespace Core
 template Command *Core::ListQueue<Command *>::PopFront();
+
 template TwoDimArrayCache::Entry *Core::ListQueue<TwoDimArrayCache::Entry *>::PopFront();
+
 template GraphicsStructures::ObjectNode *Core::ListQueue<GraphicsStructures::ObjectNode *>::PopFront();
+
 template GraphicsStructures::ObjectNodeBlueprint *Core::ListQueue<
     GraphicsStructures::ObjectNodeBlueprint *>::PopFront();
+
 template unsigned int Core::ListQueue<unsigned int>::PopFront();
 
-// ECDeque's PopFront (DADM.cpp calls it out of line): the static default when empty, else the front element read
-// after the pop.
 namespace ECBase
 {
 template <class T> T ECDeque<T>::s_default;
+
 template <class T> T ECDeque<T>::PopFront()
 {
     if (this->empty())
@@ -50,7 +55,13 @@ template <class T> T ECDeque<T>::PopFront()
     this->pop_front();
     return value;
 }
-} // namespace ECBase
 
+} // namespace ECBase
 // FUNCTION: 0x004A64F0 ECBase::ECDeque<unsigned int>::PopFront
 template unsigned int ECBase::ECDeque<unsigned int>::PopFront();
+
+// ECDeque's PopFront (DADM.cpp calls it out of line): the static default when empty, else the front element read
+// after the pop.
+
+// FUNCTION: 0x005671E0 Core::ListQueue<?>::PopFront
+template CAIEvent *Core::ListQueue<CAIEvent *>::PopFront();

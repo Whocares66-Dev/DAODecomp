@@ -3,7 +3,6 @@
 #include <intrin.h>
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxArray.h"
-
 #include "OC3Ent/Face/FxCompiledFaceGraph.h"
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 #include "OC3Ent/Face/FxString.h"
@@ -16,7 +15,6 @@ namespace OC3Ent
 {
 namespace Face
 {
-
 template <> __forceinline FxArray<FxFaceGraphNode *>::~FxArray()
 {
     FxFree(data, capacity * sizeof(*data));
@@ -56,6 +54,7 @@ template <class T> static __forceinline void ReserveWordArray(FxArray<T> &array,
         FxFree(oldData, oldCapacity * sizeof(*storage));
     }
 }
+
 template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::Reserve(unsigned length)
 {
     ReserveWordArray(*this, length);
@@ -67,6 +66,7 @@ template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::PushBac
 }
 
 extern FxClass *g_fxFaceGraphNodeClass;
+
 static __forceinline FxClass *GetNodeClass()
 {
     if (!g_fxFaceGraphNodeClass)
@@ -79,11 +79,15 @@ static __forceinline FxClass *GetNodeClass()
 static void __cdecl IgnoreCompiledFaceGraph(FxCompiledFaceGraph *)
 {
 }
+
 static void __cdecl IgnoreFaceGraphCompile(FxCompiledFaceGraph *, FxFaceGraph *)
 {
 }
+
 void (*g_fxCompiledFaceGraphCallback)(FxCompiledFaceGraph *) = IgnoreCompiledFaceGraph;
+
 void(__cdecl *PTR_NoOp_00C1C084)(FxCompiledFaceGraph *, FxFaceGraph *) = IgnoreFaceGraphCompile;
+
 void(__cdecl *PTR_NoOp_00C1C088)(FxCompiledFaceGraph *, FxFaceGraph *) = IgnoreFaceGraphCompile;
 
 template <> inline FxArray<FxFaceGraphNodeUserProperty>::~FxArray()
@@ -323,6 +327,39 @@ FxArchive &FxCompiledFaceGraphHash::Serialize(FxArchive &archive)
     return *ar;
 }
 
+// FUNCTION: 0x00A1B290
+FxCompiledFaceGraphNode::FxCompiledFaceGraphNode(FxFaceGraphNode *src, void *owner)
+{
+    nodeType = GetCompiledNodeType(src);
+    name = src->name;
+    float t = src->minVal;
+    nodeMin = t;
+    oneOverNodeMin = (t > 0.0f || t < 0.0f) ? 1.0f / t : 1.0f;
+    t = src->maxVal;
+    nodeMax = t;
+    oneOverNodeMax = (t > 0.0f || t < 0.0f) ? 1.0f / t : 1.0f;
+    trackValue = inputValue = finalValue = 0.0f;
+    unsigned value = src->inputOp;
+    operation = value;
+    inputOp = 3;
+    nodeFlags = 0;
+    unsigned count = src->GetNumUserProperties();
+    properties.Reserve(count);
+    for (unsigned i = 0; i < count; ++i)
+        properties.PushBack(src->GetUserProperty(i));
+    count = src->links.count;
+    links.Reserve(count);
+    for (unsigned i = 0; i < count; ++i)
+    {
+        FxFaceGraphNodeLink &s = src->links.data[i];
+        FxName n(s.nameA.GetCString());
+        unsigned v = s.linkFnType;
+        unsigned index = ~0u;
+        static_cast<FxCompiledFaceGraph *>(owner)->hash.Find(n.GetCString(), index);
+        links.PushBack(FxCompiledFaceGraphLink(index, v, s.list));
+    }
+}
+
 // FUNCTION: 0x00A1B4A0
 FxCompiledFaceGraphNode::~FxCompiledFaceGraphNode()
 {
@@ -453,62 +490,6 @@ FxCompiledFaceGraph::FxCompiledFaceGraph()
 {
 }
 
-// FUNCTION: 0x00A1C2E0
-FxArchive &operator<<(FxArchive &arc, FxCompiledFaceGraph &graph)
-{
-    arc.SerializeClassVersion("FxCompiledFaceGraph", 1, 0);
-    FxArchive &result = graph.nodes.Serialize(arc);
-    graph.hash.Serialize(result);
-    return arc;
-}
-
-// FUNCTION: 0x00A1C310
-FxCompiledFaceGraph::~FxCompiledFaceGraph()
-{
-    g_fxCompiledFaceGraphCallback(this);
-    hash.Clear();
-    FxCompiledFaceGraphNode *storage = static_cast<FxCompiledFaceGraphNode *volatile &>(nodes.data);
-    static_cast<FxCompiledFaceGraphNode *volatile &>(nodes.data) = 0;
-    unsigned capacity = static_cast<volatile unsigned &>(nodes.capacity);
-    static_cast<volatile unsigned &>(nodes.capacity) = 0;
-    unsigned count = static_cast<volatile unsigned &>(nodes.count);
-    FxArray<FxCompiledFaceGraphNode> pending(storage, capacity, count);
-    nodes.count = 0;
-}
-
-// FUNCTION: 0x00A1B290
-FxCompiledFaceGraphNode::FxCompiledFaceGraphNode(FxFaceGraphNode *src, void *owner)
-{
-    nodeType = GetCompiledNodeType(src);
-    name = src->name;
-    float t = src->minVal;
-    nodeMin = t;
-    oneOverNodeMin = (t > 0.0f || t < 0.0f) ? 1.0f / t : 1.0f;
-    t = src->maxVal;
-    nodeMax = t;
-    oneOverNodeMax = (t > 0.0f || t < 0.0f) ? 1.0f / t : 1.0f;
-    trackValue = inputValue = finalValue = 0.0f;
-    unsigned value = src->inputOp;
-    operation = value;
-    inputOp = 3;
-    nodeFlags = 0;
-    unsigned count = src->GetNumUserProperties();
-    properties.Reserve(count);
-    for (unsigned i = 0; i < count; ++i)
-        properties.PushBack(src->GetUserProperty(i));
-    count = src->links.count;
-    links.Reserve(count);
-    for (unsigned i = 0; i < count; ++i)
-    {
-        FxFaceGraphNodeLink &s = src->links.data[i];
-        FxName n(s.nameA.GetCString());
-        unsigned v = s.linkFnType;
-        unsigned index = ~0u;
-        static_cast<FxCompiledFaceGraph *>(owner)->hash.Find(n.GetCString(), index);
-        links.PushBack(FxCompiledFaceGraphLink(index, v, s.list));
-    }
-}
-
 static __forceinline FxString &NodeGetNameAsString(FxNamedObject *obj)
 {
     return obj->name.GetAsString();
@@ -613,6 +594,29 @@ void FxCompiledFaceGraph::Compile(FxFaceGraph *graph)
 
         PTR_NoOp_00C1C088(this, graph);
     }
+}
+
+// FUNCTION: 0x00A1C2E0
+FxArchive &operator<<(FxArchive &arc, FxCompiledFaceGraph &graph)
+{
+    arc.SerializeClassVersion("FxCompiledFaceGraph", 1, 0);
+    FxArchive &result = graph.nodes.Serialize(arc);
+    graph.hash.Serialize(result);
+    return arc;
+}
+
+// FUNCTION: 0x00A1C310
+FxCompiledFaceGraph::~FxCompiledFaceGraph()
+{
+    g_fxCompiledFaceGraphCallback(this);
+    hash.Clear();
+    FxCompiledFaceGraphNode *storage = static_cast<FxCompiledFaceGraphNode *volatile &>(nodes.data);
+    static_cast<FxCompiledFaceGraphNode *volatile &>(nodes.data) = 0;
+    unsigned capacity = static_cast<volatile unsigned &>(nodes.capacity);
+    static_cast<volatile unsigned &>(nodes.capacity) = 0;
+    unsigned count = static_cast<volatile unsigned &>(nodes.count);
+    FxArray<FxCompiledFaceGraphNode> pending(storage, capacity, count);
+    nodes.count = 0;
 }
 
 void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end);

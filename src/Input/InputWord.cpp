@@ -31,9 +31,10 @@ bool IsKeyboardButton(unsigned int code)
 namespace
 {
 typedef InputWord StdLayoutClass0;
-typedef char StdOffset0_value[offsetof(StdLayoutClass0, value) == 0x0 ? 1 : -1];
-} // namespace
 
+typedef char StdOffset0_value[offsetof(StdLayoutClass0, value) == 0x0 ? 1 : -1];
+
+} // namespace
 extern CClientOptions *g_ClientOptions;
 
 extern CRules *g_rules;
@@ -144,7 +145,6 @@ int __cdecl IsGamepadButton(unsigned int code)
 }
 
 } // namespace InputCode
-
 // From src/Input/0x00880740_InputWord_SetKeyboard.cpp
 // FUNCTION: 0x00880740
 unsigned int *InputWord::SetKeyboard(const unsigned int *code)
@@ -215,7 +215,6 @@ const int WheelUp = 22;
 const int WheelDown = 23;
 
 } // namespace
-
 // FUNCTION: 0x008807E0
 InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const unsigned *keyWord, const unsigned *volatile event)
 {
@@ -457,6 +456,16 @@ bool InputNames::HasName(const ECBase::ECString &name)
     return byName.map.find(name) != byName.map.end();
 }
 
+template <> WStringMap<InputNames::Word>::WStringMap(InputNames::Word defaultValue);
+
+template <> InputNames::TextTable<InputNames::Word>::TextTable(ECBase::ECString text);
+
+// FUNCTION: 0x00881C70
+template <> bool Map<int, LocString>::Insert(const int &key, const LocString &value)
+{
+    return entries.insert(std::pair<const int, LocString>(key, value)).second;
+}
+
 // FUNCTION: 0x00882010
 void InputNames::Register(const unsigned int *word, const ECBase::ECString &name)
 {
@@ -522,6 +531,33 @@ InputNames *InputNames::Get()
     return &s_instance;
 }
 
+// Same-TU callees (0x00880570..0x00881C70) and WStringMap::Insert template
+// body: VC8 sees their bodies don't escape const-ref scalar temporaries and
+// packs all 716 into 2 stack slots!
+unsigned int *InputWord::MakeKeyboard(const unsigned int &code, const unsigned int &mods)
+{
+    word = code | mods | 0x10000000;
+    return &word;
+}
+
+unsigned int *InputWord::MakeMouse(const unsigned int &code, const unsigned int &mods)
+{
+    word = code | mods | 0x20000000;
+    return &word;
+}
+
+unsigned int *InputWord::MakeAxis(const unsigned int &code)
+{
+    word = code | 0x30000000;
+    return &word;
+}
+
+unsigned int *InputWord::MakeGamepad(const unsigned int &code)
+{
+    word = code | 0x40000000;
+    return &word;
+}
+
 // From src/Input/0x008823C0_InputWord_Parse.cpp
 // FUNCTION: 0x008823C0
 unsigned int *InputWord::Parse(ECBase::ECString *text)
@@ -559,39 +595,6 @@ unsigned int *InputWord::Parse(ECBase::ECString *text)
         }
     }
     return &value;
-}
-
-// Same-TU callees (0x00880570..0x00881C70) and WStringMap::Insert template
-// body: VC8 sees their bodies don't escape const-ref scalar temporaries and
-// packs all 716 into 2 stack slots!
-unsigned int *InputWord::MakeKeyboard(const unsigned int &code, const unsigned int &mods)
-{
-    word = code | mods | 0x10000000;
-    return &word;
-}
-
-unsigned int *InputWord::MakeMouse(const unsigned int &code, const unsigned int &mods)
-{
-    word = code | mods | 0x20000000;
-    return &word;
-}
-
-unsigned int *InputWord::MakeAxis(const unsigned int &code)
-{
-    word = code | 0x30000000;
-    return &word;
-}
-
-unsigned int *InputWord::MakeGamepad(const unsigned int &code)
-{
-    word = code | 0x40000000;
-    return &word;
-}
-
-// FUNCTION: 0x00881C70
-template <> bool Map<int, LocString>::Insert(const int &key, const LocString &value)
-{
-    return entries.insert(std::pair<const int, LocString>(key, value)).second;
 }
 
 #define ADD_KEY_KB(row, code, name)                                                                                    \

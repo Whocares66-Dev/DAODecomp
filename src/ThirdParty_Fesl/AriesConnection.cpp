@@ -25,8 +25,6 @@ __forceinline Fesl::AriesConnection::AriesConnection(int size)
     timeout = 240000;
 }
 
-// FUNCTION: 0x00426CF0 Fesl::AriesConnection::`scalar deleting destructor'
-
 // Destroys the ProtoAries object and drops the listener; inlined into the
 // deleting destructor 0x00426CF0.
 Fesl::AriesConnection::~AriesConnection()
@@ -154,6 +152,8 @@ int Fesl::AriesConnection::Update(unsigned now)
     }
     return 0;
 }
+
+// FUNCTION: 0x00426CF0 Fesl::AriesConnection::`scalar deleting destructor'
 
 // FUNCTION: 0x00426D60
 Fesl::AriesConnection *FUN_00426D60(int size)

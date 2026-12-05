@@ -6,45 +6,7 @@ namespace OC3Ent
 {
 namespace Face
 {
-// FUNCTION: 0x00A16CB0
-template <> FxArray<FxAnimCurve::Key>::FxArray(const FxArray &other) : FxArrayStorage<FxAnimCurve::Key>(&other)
-{
-    while (count < other.count)
-    {
-        const FxAnimCurve::Key &source = other.data[count];
-        FxAnimCurve::Key *destination = &data[count];
-        new (destination) FxAnimCurve::Key(source);
-        ++count;
-    }
-}
-
-// Rebuilds the curve keys from groups of four serialized floats.
-// FUNCTION: 0x00A16FB0
-void FxAnimCurve::InsertKeys(float *values, unsigned keyCount)
-{
-    if (values && keyCount > 0)
-    {
-        FxArray<Key> temporary(keyCount);
-        temporary.count = keyCount;
-        // Preserve the initial range check after setting the array length.
-        unsigned index = keyCount ^ temporary.count;
-        if (keyCount > index)
-            do
-            {
-                float time = *values++;
-                float value = *values++;
-                float inSlope = *values++;
-                float outSlope = *values++;
-                new (&temporary.data[index]) Key(time, value, inSlope, outSlope);
-            } while (++index < keyCount);
-        FxSwap(keys.data, temporary.data);
-        FxSwap(keys.capacity, temporary.capacity);
-        unsigned oldCount = keys.count;
-        keys.count = keyCount;
-        temporary.count = oldCount;
-        static_cast<volatile unsigned &>(cachedKeyIndex) = -1;
-    }
-}
+template <> FxArray<FxAnimCurve::Key>::FxArray(const FxArray &other);
 
 // Evaluates a keyed curve at a given time.
 // FUNCTION: 0x00A16890
@@ -107,6 +69,46 @@ float FxAnimCurve::EvaluateAt(float time)
         }
     }
     return result;
+}
+
+// FUNCTION: 0x00A16CB0
+template <> FxArray<FxAnimCurve::Key>::FxArray(const FxArray &other) : FxArrayStorage<FxAnimCurve::Key>(&other)
+{
+    while (count < other.count)
+    {
+        const FxAnimCurve::Key &source = other.data[count];
+        FxAnimCurve::Key *destination = &data[count];
+        new (destination) FxAnimCurve::Key(source);
+        ++count;
+    }
+}
+
+// Rebuilds the curve keys from groups of four serialized floats.
+// FUNCTION: 0x00A16FB0
+void FxAnimCurve::InsertKeys(float *values, unsigned keyCount)
+{
+    if (values && keyCount > 0)
+    {
+        FxArray<Key> temporary(keyCount);
+        temporary.count = keyCount;
+        // Preserve the initial range check after setting the array length.
+        unsigned index = keyCount ^ temporary.count;
+        if (keyCount > index)
+            do
+            {
+                float time = *values++;
+                float value = *values++;
+                float inSlope = *values++;
+                float outSlope = *values++;
+                new (&temporary.data[index]) Key(time, value, inSlope, outSlope);
+            } while (++index < keyCount);
+        FxSwap(keys.data, temporary.data);
+        FxSwap(keys.capacity, temporary.capacity);
+        unsigned oldCount = keys.count;
+        keys.count = keyCount;
+        temporary.count = oldCount;
+        static_cast<volatile unsigned &>(cachedKeyIndex) = -1;
+    }
 }
 
 // The executable shares this constructor body with NXU::NxJointLimitSoftDesc.

@@ -58,7 +58,7 @@ namespace Messages
 {
 bool Send(Message *message, MessageReceiver *receiver);
 
-}
+} // namespace Messages
 
 namespace SmartData
 {
@@ -67,7 +67,6 @@ class NullAttribute;
 extern NullAttribute g_nullAttribute;
 
 } // namespace SmartData
-
 extern ECBase::ECString g_emptyString;
 
 #include <stddef.h>
@@ -91,7 +90,6 @@ typedef char StdOffset0_reserved38[offsetof(StdLayoutClass0, reserved38) == 0x38
 typedef char StdOffset0_text44[offsetof(StdLayoutClass0, text44) == 0x44 ? 1 : -1];
 
 } // namespace
-
 // From src/Data/0x005C5F70_SmartData_TokenManager_SetRoot.cpp
 // FUNCTION: 0x005C5F70
 void SmartData::TokenManager::SetRoot(unsigned int key, void *attribute)
@@ -166,6 +164,20 @@ void SmartData::TokenStringObserver::UpdateAll(float dt)
     }
 }
 
+// FUNCTION: 0x005C6550
+unsigned int SmartData::TokenManager::FindKeyOfObject(void *object)
+{
+    TokenRoots *roots = tokens.GetValueAddress();
+    TokenRoots::Cursor pos = roots->First();
+    while (pos.second)
+    {
+        if (static_cast<ObjectAttribute *>(roots->GetValue(pos))->Get() == object)
+            return roots->GetKey(pos);
+        tokens.GetValueAddress()->Next(pos);
+    }
+    return 0xffffffffu;
+}
+
 // From src/Data/0x005C6650_SmartData_TokenManager_SetObject.cpp
 // FUNCTION: 0x005C6650
 void SmartData::TokenManager::SetObject(unsigned int hash, SmartObject *object)
@@ -203,30 +215,16 @@ void SmartData::TokenManager::ClearObject(unsigned int hash)
     }
 }
 
-// From src/Data/0x005C6750_SmartData_TokenManager_SetPlaceholderObject.cpp
-// FUNCTION: 0x005C6750
-void SmartData::TokenManager::SetPlaceholderObject(unsigned int key)
-{
-    SetObject(key, &placeholder);
-}
-
 inline __declspec(noinline) TokenRoots *RootAttribute::GetValueAddress()
 {
     return &this->value;
 }
 
-// FUNCTION: 0x005C6550
-unsigned int SmartData::TokenManager::FindKeyOfObject(void *object)
+// From src/Data/0x005C6750_SmartData_TokenManager_SetPlaceholderObject.cpp
+// FUNCTION: 0x005C6750
+void SmartData::TokenManager::SetPlaceholderObject(unsigned int key)
 {
-    TokenRoots *roots = tokens.GetValueAddress();
-    TokenRoots::Cursor pos = roots->First();
-    while (pos.second)
-    {
-        if (static_cast<ObjectAttribute *>(roots->GetValue(pos))->Get() == object)
-            return roots->GetKey(pos);
-        tokens.GetValueAddress()->Next(pos);
-    }
-    return 0xffffffffu;
+    SetObject(key, &placeholder);
 }
 
 ECBase::ECString SmartData::TokenManager::s_openBracket(L"[");
@@ -421,6 +419,8 @@ SmartData::TokenStringNotifier::~TokenStringNotifier()
     delete notificationMessage;
 }
 
+// FUNCTION: 0x005C7860 ECBase::ECDynArray<SmartData::TokenPath>::~ECDynArray
+
 // FUNCTION: 0x005C7A20
 SmartData::TokenStringObserver::TokenStringObserver(void *path, float delayTime)
     : Messages::Observer(), text(*static_cast<const ECBase::ECString *>(path))
@@ -489,6 +489,11 @@ void SmartData::TokenStringObserver::Refresh()
     Resolve(0);
 }
 
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void SmartData::TokenStringObserver::UpdateValue()
+{
+}
+
 // FUNCTION: 0x005C7CF0
 void SmartData::TokenStringObserver::Update(float dt)
 {
@@ -514,11 +519,6 @@ void SmartData::TokenStringObserver::Update(float dt)
     }
     UpdateValue();
     dirty = false;
-}
-
-// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
-void SmartData::TokenStringObserver::UpdateValue()
-{
 }
 
 // From src/Data/0x005C7D60_SmartData_MemberIterator_MemberIterator.cpp
@@ -703,5 +703,3 @@ SmartData::TokenPath::TokenPath(const ECBase::ECString &path, int separatorMode)
         } while (i < (int)count);
     }
 }
-
-// FUNCTION: 0x005C7860 ECBase::ECDynArray<SmartData::TokenPath>::~ECDynArray

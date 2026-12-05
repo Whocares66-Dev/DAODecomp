@@ -24,6 +24,9 @@ const char *FUN_0041E700();
 
 namespace Fesl
 {
+// FUNCTION: 0x0041CC70 Fesl::ConnectionLifecycleListener::`scalar deleting destructor'
+
+// FUNCTION: 0x0041D440 Fesl::IdleListener::`scalar deleting destructor'
 
 // Unregisters both interfaces and destroys the telemetry API instance.
 // FUNCTION: 0x0041E4B0
@@ -44,10 +47,6 @@ TelemetryManagerImpl::~TelemetryManagerImpl()
     DAT_00C1DA20->RemoveStateListener(this);
     DirtySDK::TelemApiDestroy(telemetry);
 }
-
-// FUNCTION: 0x004236A0 Fesl::TelemetryManagerImpl::`scalar deleting destructor'
-// FUNCTION: 0x0041D440 Fesl::IdleListener::`scalar deleting destructor'
-// FUNCTION: 0x0041CC70 Fesl::ConnectionLifecycleListener::`scalar deleting destructor'
 
 // Updates the telemetry client from the idle-listener subobject.
 // FUNCTION: 0x0041E520
@@ -111,7 +110,6 @@ void TelemetryManagerImpl::FUN_0041E6A0()
 }
 
 } // namespace Fesl
-
 // FUNCTION: 0x0041E7B0
 int FUN_0041E7B0(int type, int key, const char *text)
 {
@@ -130,6 +128,11 @@ int FUN_0041E7E0(int type, int key, int value)
     return -1;
 }
 
+namespace Fesl
+{
+// FUNCTION: 0x004236A0 Fesl::TelemetryManagerImpl::`scalar deleting destructor'
+
+} // namespace Fesl
 // Starts telemetry with the token the server sent and picks the local mode from the country lists.
 // FUNCTION: 0x004236F0
 void Fesl::TelemetryManagerImpl::FUN_004236F0(TxnPacket *response, int)

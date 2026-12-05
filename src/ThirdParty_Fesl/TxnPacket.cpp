@@ -39,16 +39,19 @@ unsigned char DAT_00ae1108[256] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
+
 extern char DAT_00bf1482;
 
 int FUN_0041E160(unsigned value);
+
 void FUN_00420510(int count, const char *input, char *output); // 0x00420510, src/ThirdParty_Fesl/Base64.cpp
+
 extern const char DAT_00AE3BB0[];
+
 extern const char DAT_00AE3BB8[];
 
 namespace Fesl
 {
-
 static __forceinline unsigned GetFragmentationSize()
 {
     TitleParametersImpl *parameters = DAT_00C1DA08;
@@ -364,14 +367,7 @@ void TxnPacket::Clear()
     packetMode = 4;
 }
 
-// FUNCTION: 0x009601A0
-int TxnPacket::GetStatus() const
-{
-    return status;
-}
-
 } // namespace Fesl
-
 // FUNCTION: 0x0041FEB0
 int __cdecl FUN_0041FEB0(unsigned char *buffer, int size, unsigned char *text)
 {
@@ -556,7 +552,6 @@ static int FUN_00420170(char *dst, int dstSize, const char *key, const char *val
 
 namespace Fesl
 {
-
 // FUNCTION: 0x004202F0
 bool TxnPacket::GetBinaryField(const char *key, void *out, int size)
 {
@@ -665,12 +660,6 @@ inline __declspec(noinline) TxnPacket::~TxnPacket()
     Reset();
 }
 
-void EmitTxnPacketComdats(char *buffer, int size)
-{
-    TxnPacket a;
-    TxnPacket b(buffer, size);
-}
-
 // FUNCTION: 0x004244D0
 int TxnPacket::Reserve(unsigned size, const char *key)
 {
@@ -686,6 +675,12 @@ int TxnPacket::Reserve(unsigned size, const char *key)
         Delete(key);
     }
     return 0;
+}
+
+void EmitTxnPacketComdats(char *buffer, int size)
+{
+    TxnPacket a;
+    TxnPacket b(buffer, size);
 }
 
 // FUNCTION: 0x00424530
@@ -880,7 +875,6 @@ void TxnPacket::SetBinaryField(const char *key, const unsigned char *value, unsi
 }
 
 } // namespace Fesl
-
 // Formats a mask as a comma-separated list of bit indices.
 // FUNCTION: 0x004277E0
 void FUN_004277E0(Fesl::TxnPacket *object, const char *name, unsigned mask)
@@ -936,4 +930,13 @@ void FUN_004277E0(Fesl::TxnPacket *object, const char *name, unsigned mask)
     object->SetString(name, buffer);
 }
 
+namespace Fesl
+{
+// FUNCTION: 0x009601A0
+int TxnPacket::GetStatus() const
+{
+    return status;
+}
+
+} // namespace Fesl
 char DAT_00bf1482 = 10;

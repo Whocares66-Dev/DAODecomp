@@ -9,8 +9,8 @@ namespace OC3Ent
 {
 namespace Face
 {
-
 extern FxClass *g_fxNamedObjectClass;
+
 FxObject *FUN_00A149D0();
 
 FxClass *g_fxBoneClass;
@@ -81,18 +81,6 @@ FxBone::FxBone(const FxBone &other)
 {
 }
 
-// FUNCTION: 0x00A1C510
-FxArchive &operator<<(FxArchive &arc, FxQuat &quat)
-{
-    return arc.operator<<(quat.w).operator<<(quat.x).operator<<(quat.y).operator<<(quat.z);
-}
-
-// FUNCTION: 0x00A1C540
-FxArchive &operator<<(FxArchive &arc, FxVec3 &vector)
-{
-    return arc.operator<<(vector.x).operator<<(vector.y).operator<<(vector.z);
-}
-
 // Placed here so the only TU emitting FxBone::vftable and FxBone's scalar deleting
 // destructor COMDAT (0x00A14AE0) sees inline FxBone::~FxBone().
 // FUNCTION: 0x00A14DC0
@@ -107,6 +95,23 @@ template <> FxArray<FxBone>::FxArray(const FxArray &other) : FxArrayStorage<FxBo
     }
 }
 
+#pragma inline_depth(0)
+template <> void FxArray<FxMasterBonePose>::Reserve(unsigned n);
+
+// FUNCTION: 0x00A187A0
+FxArrayStorage<FxMasterBonePose>::~FxArrayStorage()
+{
+    FxMasterBonePose *end = data + count;
+    for (FxMasterBonePose *pose = data; pose != end; ++pose)
+        if (pose)
+            pose->bone.FxBone::~FxBone();
+    FxFree(data, capacity * sizeof(FxMasterBonePose));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+#pragma inline_depth()
 // FUNCTION: 0x00A187F0
 template <> void FxArray<FxMasterBonePose>::Reserve(unsigned n)
 {
@@ -135,21 +140,6 @@ template <> void FxArray<FxMasterBonePose>::Reserve(unsigned n)
         temp.count = oldSize;
     }
 }
-
-#pragma inline_depth(0)
-// FUNCTION: 0x00A187A0
-FxArrayStorage<FxMasterBonePose>::~FxArrayStorage()
-{
-    FxMasterBonePose *end = data + count;
-    for (FxMasterBonePose *pose = data; pose != end; ++pose)
-        if (pose)
-            pose->bone.FxBone::~FxBone();
-    FxFree(data, capacity * sizeof(FxMasterBonePose));
-    data = 0;
-    count = 0;
-    capacity = 0;
-}
-#pragma inline_depth()
 
 // Appends a bone pose, growing and copying the backing storage when full.
 // FUNCTION: 0x00A18930
@@ -190,6 +180,18 @@ template <> FxArray<FxMasterBonePose>::FxArray(const FxArray &other) : FxArraySt
         new (destination) FxMasterBonePose(source);
         ++count;
     }
+}
+
+// FUNCTION: 0x00A1C510
+FxArchive &operator<<(FxArchive &arc, FxQuat &quat)
+{
+    return arc.operator<<(quat.w).operator<<(quat.x).operator<<(quat.y).operator<<(quat.z);
+}
+
+// FUNCTION: 0x00A1C540
+FxArchive &operator<<(FxArchive &arc, FxVec3 &vector)
+{
+    return arc.operator<<(vector.x).operator<<(vector.y).operator<<(vector.z);
 }
 
 } // namespace Face

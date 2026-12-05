@@ -1,23 +1,18 @@
 #include <xlocale>
 #include "ECBase/ECString.h"
-
 #include <windows.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sstream>
 #include <vector>
-
 #pragma intrinsic(wcslen)
 
-namespace ECBase
-{
-} // namespace ECBase
+#pragma inline_depth(8)
+// The CRT's inline wide-character comparison (wchar.h), emitted out of line by the string comparisons above.
+// FUNCTION: 0x00413800 wmemcmp
 
-// FUNCTION: 0x004C0D90
-__declspec(noinline) ECBase::ECString::ECString()
-{
-}
+#pragma inline_depth()
 __declspec(noinline) inline ECBase::ECString::~ECString()
 {
 }
@@ -126,6 +121,11 @@ bool ECBase::ECString::EqualsNoCase(const wchar_t *s, unsigned count)
     return WideEqualNoCase(a, s, n);
 }
 
+// FUNCTION: 0x004C0D90
+__declspec(noinline) ECBase::ECString::ECString()
+{
+}
+
 // From src/Core/0x004C0DE0_ECBase_ECString_operator.cpp
 // FUNCTION: 0x004C0DE0
 bool ECBase::ECString::operator==(const ECString &other)
@@ -162,6 +162,50 @@ bool ECBase::ECString::operator!=(const wchar_t *text) const
     return compare(0, _Mysize, text, wcslen(text)) != 0;
 }
 
+#pragma inline_depth(0)
+// From src/Core/0x004C0EC0_ECBase_ECString_EndsWith.cpp
+// FUNCTION: 0x004C0EC0
+bool ECBase::ECString::EndsWith(void *suffix, unsigned n)
+{
+    ECString *s = (ECString *)suffix;
+    unsigned len = (unsigned)_Mysize;
+    if (len < n)
+    {
+        if (len == (unsigned)s->_Mysize)
+            n = len;
+        else
+            return false;
+    }
+    else
+    {
+        if ((unsigned)s->_Mysize < n)
+            return false;
+    }
+    return BaseString::compare(len - n, n, *s, (unsigned)s->_Mysize - n, n) == 0;
+}
+
+#pragma inline_depth(8)
+// From src/Core/0x004C0F10_ECBase_ECString_EndsWithNoCase.cpp
+// FUNCTION: 0x004C0F10
+bool ECBase::ECString::EndsWithNoCase(const ECString &suffix, unsigned count) const
+{
+    const unsigned thisLength = size();
+    if (thisLength < count)
+    {
+        if (thisLength == suffix.size())
+            count = thisLength;
+        else
+            return false;
+    }
+    else if (suffix.size() < count)
+    {
+        return false;
+    }
+
+    return WideEqualNoCase(c_str() + (size() - count), suffix.c_str() + (suffix.size() - count), count);
+}
+
+#pragma inline_depth()
 // FUNCTION: 0x004C0F70
 ECBase::ECString::size_type ECBase::ECString::find(const ECString &value, size_type offset) const
 {
@@ -171,6 +215,19 @@ ECBase::ECString::size_type ECBase::ECString::find(const ECString &value, size_t
     return BaseString::find(value.c_str(), offset, n);
 }
 
+#pragma inline_depth(0)
+// From src/Core/0x004C0FB0_ECBase_ECString_Find.cpp
+// FUNCTION: 0x004C0FB0
+int ECBase::ECString::Find(const wchar_t *chars, unsigned start)
+{
+    if (!chars)
+        chars = s_emptyChars;
+    if (start > (unsigned)_Mysize)
+        return -1;
+    return (int)BaseString::find(chars, start, wcslen(chars));
+}
+
+#pragma inline_depth()
 // FUNCTION: 0x004C1000
 ECBase::ECString::size_type ECBase::ECString::find(wchar_t ch, size_type offset) const
 {
@@ -193,6 +250,15 @@ unsigned ECBase::ECString::rfind(wchar_t ch)
     return BaseString::rfind(ch, (size_type)-1);
 }
 
+#pragma inline_depth(8)
+// From src/Core/0x004C1150_ECBase_ECString_Crc32.cpp
+// FUNCTION: 0x004C1150
+unsigned int ECBase::ECString::Crc32()
+{
+    return Crc32Wide((void *)c_str(), size());
+}
+
+#pragma inline_depth()
 // FUNCTION: 0x004C1240
 bool ECBase::ECString::operator>(const ECString &other) const
 {
@@ -201,102 +267,7 @@ bool ECBase::ECString::operator>(const ECString &other) const
     return other.compare(0, other._Mysize, s, n) < 0;
 }
 
-// FUNCTION: 0x004C2510
-__declspec(noinline) ECBase::ECString::ECString(const ECString &other) : BaseString(other)
-{
-}
-
-// FUNCTION: 0x004C38E0
-ECBase::ECString &ECBase::ECString::ToUpperAscii(ECString &out) const
-{
-    out.resize(size());
-    for (size_type i = 0; i < size(); ++i)
-    {
-        wchar_t c = (*this)[i];
-        if (static_cast<unsigned short>(c - L'a') <= L'z' - L'a')
-            c -= L'a' - L'A';
-        out[i] = c;
-    }
-    return out;
-}
-
-// FUNCTION: 0x004C3A50
-ECBase::ECString &ECBase::ECString::ToLowerAscii(ECString &out) const
-{
-    out.resize(size());
-    for (size_type i = 0; i < size(); ++i)
-    {
-        wchar_t c = (*this)[i];
-        if (static_cast<unsigned short>(c - L'A') <= L'Z' - L'A')
-            c += L'a' - L'A';
-        out[i] = c;
-    }
-    return out;
-}
-
-#pragma inline_depth(0)
-// From src/Core/0x004C0EC0_ECBase_ECString_EndsWith.cpp
-// FUNCTION: 0x004C0EC0
-bool ECBase::ECString::EndsWith(void *suffix, unsigned n)
-{
-    ECString *s = (ECString *)suffix;
-    unsigned len = (unsigned)_Mysize;
-    if (len < n)
-    {
-        if (len == (unsigned)s->_Mysize)
-            n = len;
-        else
-            return false;
-    }
-    else
-    {
-        if ((unsigned)s->_Mysize < n)
-            return false;
-    }
-    return BaseString::compare(len - n, n, *s, (unsigned)s->_Mysize - n, n) == 0;
-}
 #pragma inline_depth(8)
-
-// From src/Core/0x004C0F10_ECBase_ECString_EndsWithNoCase.cpp
-// FUNCTION: 0x004C0F10
-bool ECBase::ECString::EndsWithNoCase(const ECString &suffix, unsigned count) const
-{
-    const unsigned thisLength = size();
-    if (thisLength < count)
-    {
-        if (thisLength == suffix.size())
-            count = thisLength;
-        else
-            return false;
-    }
-    else if (suffix.size() < count)
-    {
-        return false;
-    }
-
-    return WideEqualNoCase(c_str() + (size() - count), suffix.c_str() + (suffix.size() - count), count);
-}
-
-#pragma inline_depth(0)
-// From src/Core/0x004C0FB0_ECBase_ECString_Find.cpp
-// FUNCTION: 0x004C0FB0
-int ECBase::ECString::Find(const wchar_t *chars, unsigned start)
-{
-    if (!chars)
-        chars = s_emptyChars;
-    if (start > (unsigned)_Mysize)
-        return -1;
-    return (int)BaseString::find(chars, start, wcslen(chars));
-}
-#pragma inline_depth(8)
-
-// From src/Core/0x004C1150_ECBase_ECString_Crc32.cpp
-// FUNCTION: 0x004C1150
-unsigned int ECBase::ECString::Crc32()
-{
-    return Crc32Wide((void *)c_str(), size());
-}
-
 // FUNCTION: 0x004C2480
 ECBase::ECString::ECString(const wchar_t *text)
 {
@@ -305,6 +276,13 @@ ECBase::ECString::ECString(const wchar_t *text)
     assign(text, wcslen(text));
 }
 
+#pragma inline_depth()
+// FUNCTION: 0x004C2510
+__declspec(noinline) ECBase::ECString::ECString(const ECString &other) : BaseString(other)
+{
+}
+
+#pragma inline_depth(8)
 // From
 // src/Core/0x004C2540_ECBase_ECString_ECString_constwchar_t_unsignedint.cpp
 // FUNCTION: 0x004C2540
@@ -502,8 +480,17 @@ bool ECBase::ECString::StartsWith(wchar_t *s, unsigned n)
     return compare(0, n, BaseString(str), 0, n) == 0;
 }
 
+// The replacement at 0x004C2F70 reads the replacement text through its
+// terminator.
+// FUNCTION: 0x004C2F70
+ECBase::PoolString &ECBase::ECString::replace(size_type offset, size_type count, const ECString &value)
+{
+    return BaseString::replace(offset, count, value.c_str());
+}
+
 #pragma inline_depth(0)
 #pragma intrinsic(wcslen)
+
 // From src/Core/0x004C2FC0_ECBase_ECString_ReplaceFirst.cpp
 // FUNCTION: 0x004C2FC0
 int ECBase::ECString::ReplaceFirst(ECString *from, ECString *to, int start)
@@ -516,16 +503,8 @@ int ECBase::ECString::ReplaceFirst(ECString *from, ECString *to, int start)
     }
     return -1;
 }
+
 #pragma inline_depth(8)
-
-// The replacement at 0x004C2F70 reads the replacement text through its
-// terminator.
-// FUNCTION: 0x004C2F70
-ECBase::PoolString &ECBase::ECString::replace(size_type offset, size_type count, const ECString &value)
-{
-    return BaseString::replace(offset, count, value.c_str());
-}
-
 // From src/Core/0x004C3000_ECBase_ECString_ReplaceAll.cpp
 // FUNCTION: 0x004C3000
 void ECBase::ECString::ReplaceAll(ECString *from, ECString *to)
@@ -718,6 +697,22 @@ ECBase::ECString ECBase::ECString::ToUpperAscii() const
     return result;
 }
 
+#pragma inline_depth()
+// FUNCTION: 0x004C38E0
+ECBase::ECString &ECBase::ECString::ToUpperAscii(ECString &out) const
+{
+    out.resize(size());
+    for (size_type i = 0; i < size(); ++i)
+    {
+        wchar_t c = (*this)[i];
+        if (static_cast<unsigned short>(c - L'a') <= L'z' - L'a')
+            c -= L'a' - L'A';
+        out[i] = c;
+    }
+    return out;
+}
+
+#pragma inline_depth(8)
 // From src/Core/0x004C3970_ECBase_ECString_ToLowerAscii_const.cpp
 // FUNCTION: 0x004C3970
 ECBase::ECString ECBase::ECString::ToLowerAscii() const
@@ -736,6 +731,22 @@ ECBase::ECString ECBase::ECString::ToLowerAscii() const
     return result;
 }
 
+#pragma inline_depth()
+// FUNCTION: 0x004C3A50
+ECBase::ECString &ECBase::ECString::ToLowerAscii(ECString &out) const
+{
+    out.resize(size());
+    for (size_type i = 0; i < size(); ++i)
+    {
+        wchar_t c = (*this)[i];
+        if (static_cast<unsigned short>(c - L'A') <= L'Z' - L'A')
+            c += L'a' - L'A';
+        out[i] = c;
+    }
+    return out;
+}
+
+#pragma inline_depth(8)
 // From src/Core/0x004C3AE0_ECBase_ECString_ToNarrow.cpp
 // FUNCTION: 0x004C3AE0
 ECBase::PoolCharString ECBase::ECString::ToNarrow() const
@@ -855,6 +866,18 @@ std::wostream &ECBase::ECString::WriteTo(std::wostream &stream) const
     return stream << *this;
 }
 
+#pragma inline_depth(8)
+// FUNCTION: 0x004C4BE0
+std::wistream &ECBase::ECString::ReadFrom(std::wistream &stream)
+{
+    if ((stream >> *this).rdstate() & (std::ios_base::failbit | std::ios_base::badbit))
+        BaseString::assign(static_cast<const wchar_t *>(L""), static_cast<size_type>(0));
+    return stream;
+}
+
+wchar_t ECBase::ECString::s_emptyChars[2];
+
+#pragma inline_depth(0)
 // From src/Core/0x004C4C20_ECBase_ECString_Split.cpp
 // FUNCTION: 0x004C4C20
 void ECBase::ECString::Split(void *delims, void *out)
@@ -876,17 +899,5 @@ void ECBase::ECString::Split(void *delims, void *out)
         o->push_back(CheckedSubstring(static_cast<int>(start), -1));
     }
 }
-#pragma inline_depth(8)
 
-// FUNCTION: 0x004C4BE0
-std::wistream &ECBase::ECString::ReadFrom(std::wistream &stream)
-{
-    if ((stream >> *this).rdstate() & (std::ios_base::failbit | std::ios_base::badbit))
-        BaseString::assign(static_cast<const wchar_t *>(L""), static_cast<size_type>(0));
-    return stream;
-}
-
-wchar_t ECBase::ECString::s_emptyChars[2];
-
-// The CRT's inline wide-character comparison (wchar.h), emitted out of line by the string comparisons above.
-// FUNCTION: 0x00413800 wmemcmp
+#pragma inline_depth()

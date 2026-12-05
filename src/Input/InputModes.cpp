@@ -43,12 +43,6 @@ int InputModeGroup::BarsInput(unsigned int *key)
 // and Deactivate (the address library had them as InputModes::FindName and
 // InputModes::GroupAt).
 // FUNCTION: 0x0088ECA0 std::_Tree<std::_Tmap_traits<ECBase::ECString,InputModeGroup>>::find
-// FUNCTION: 0x008909D0 std::map<ECBase::ECString,InputModeGroup>::operator[]
-typedef std::_Tree<std::_Tmap_traits<ECBase::ECString, InputModeGroup, std::less<ECBase::ECString>,
-                                     std::allocator<std::pair<const ECBase::ECString, InputModeGroup> >, false> >
-    GroupTree;
-template GroupTree::iterator GroupTree::find(const ECBase::ECString &);
-template InputModeGroup &std::map<ECBase::ECString, InputModeGroup>::operator[](const ECBase::ECString &);
 
 // From src/Input/0x0088EDE0_InputModes_AllowsInput.cpp
 // FUNCTION: 0x0088EDE0
@@ -92,6 +86,14 @@ bool InputModes::AllowsInput(unsigned int *input)
     }
     return found;
 }
+
+typedef std::_Tree<std::_Tmap_traits<ECBase::ECString, InputModeGroup, std::less<ECBase::ECString>,
+                                     std::allocator<std::pair<const ECBase::ECString, InputModeGroup> >, false> >
+    GroupTree;
+
+template GroupTree::iterator GroupTree::find(const ECBase::ECString &);
+
+template InputModeGroup &std::map<ECBase::ECString, InputModeGroup>::operator[](const ECBase::ECString &);
 
 // From src/Input/0x0088F1D0_InputModeGroup_AllowsText.cpp
 // FUNCTION: 0x0088F1D0
@@ -289,6 +291,8 @@ template <> bool WStringMap<InputModeGroup>::Insert(const ECBase::ECString &key,
 {
     return map.insert(Map::value_type(key, value)).second;
 }
+
+// FUNCTION: 0x008909D0 std::map<ECBase::ECString,InputModeGroup>::operator[]
 
 // From src/Input/0x00890AE0_InputModes_DefineGroup.cpp
 // FUNCTION: 0x00890AE0
