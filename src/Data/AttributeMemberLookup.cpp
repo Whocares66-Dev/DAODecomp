@@ -56,3 +56,13 @@ void EmitAttrTlkArrayFindMember(
     a->SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString> >,
                             SmartData::IndexedMemberLookup>::FindMember(id);
 }
+
+template <>
+ECBase::ECHashMap<unsigned int, ECBase::ECString>::ECHashMap(ECBase::ECString value)
+    : defaultKey(0), defaultValue(value)
+{
+}
+
+template <>
+ECBase::ECHashMap<unsigned int, ECBase::ECString> SmartData::NamedMemberLookup<ECBase::ECHashMap<
+    unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > >::s_memberNames((ECBase::ECString()));
