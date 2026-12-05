@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 #include "Fesl/AllocatorImpl.h"
@@ -11,6 +11,7 @@
 #include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/AriesConnection.h"
 #include "Fesl/HostResolverImpl.h"
+#include "Fesl/CountryRecord.h"
 #include "Fesl/CountryTableInterface.h"
 #include "Fesl/LoginCredentials.h"
 #include "Fesl/ConnectionState8.h"
@@ -965,4 +966,435 @@ void Fesl::ConnectionManagerImpl::AddStateListener(ConnectionLifecycleListener *
 {
     if (listener != 0)
         stateListeners.Add(listener);
+}
+
+struct FeslObject;
+struct FeslResult;
+struct FeslResultVtable
+{
+    void *pad;
+    int(__thiscall *get)(FeslResult *);
+};
+struct FeslResult
+{
+    FeslResultVtable *vtable;
+};
+struct FeslObjectVtable
+{
+    void *pad[4];
+    FeslResult *(__thiscall *get)(FeslObject *);
+};
+struct FeslObject
+{
+    FeslObjectVtable *vtable;
+};
+extern bool DAT_00C1D9FC, DAT_00C1D9FD;
+void *__cdecl FUN_0041CDD0(unsigned, const char *, int);
+void __cdecl FUN_0041CDE0(void *, int);
+void FUN_00427E20();
+ServiceHubImpl *FUN_00430B10();
+
+// Initializes Fesl services and checks the supplied object's configuration.
+// FUNCTION: 0x004310B0
+int FUN_004310B0(FeslObject *p)
+{
+    int status;
+    if (!p || p != reinterpret_cast<FeslObject *>(DAT_00C1DA08))
+        status = -114;
+    else
+    {
+        if (!DAT_00C1D9E0)
+        {
+            void *mem = malloc(sizeof(Fesl::AllocatorImpl));
+            DAT_00C1D9E0 = mem ? ::new (mem) Fesl::AllocatorImpl(FUN_0041CDD0, FUN_0041CDE0) : 0;
+            DAT_00C1D9FC = 1;
+        }
+        if (!DAT_00C1D9E8)
+        {
+            Fesl::Debug::Init();
+            DAT_00C1D9FD = 1;
+        }
+        FUN_00430B10();
+        FeslResult *result = p->vtable->get(p);
+        ServiceHubImpl *x = DAT_00C1D9E4;
+        status = Fesl::DefaultConnectionManager::FUN_00435AA0(x, result->vtable->get(result));
+        if (status)
+        {
+            FUN_00427E20();
+            status = -115;
+        }
+    }
+    return status;
+}
+
+static __forceinline void CopyText(char *destination, const char *source, size_t size)
+{
+    if (!source)
+        *destination = 0;
+    else
+        strncpy(destination, source, size);
+}
+
+// FUNCTION: 0x00431350
+Fesl::AccountInfo::AccountInfo()
+{
+    flag33C = 0;
+    flag33D = 0;
+    name[0] = 0;
+    password[0] = 0;
+    textA0[0] = 0;
+    country[0] = 0;
+    language[0] = 0;
+    text128[0] = 0;
+    text150[0] = 0;
+    text183[0] = 0;
+    text1B6[0] = 0;
+    text236[0] = 0;
+    text2B6[0] = 0;
+    text2F6[0] = 0;
+    accountVersion = 1;
+}
+
+// FUNCTION: 0x004313C0
+Fesl::AccountInfo::AccountInfo(const char *newName, const char *newPassword, const FeslDate *newBirthDate,
+                               const char *newText128, const char *newCountry, const char *newTextA0, char newFlag33C,
+                               char newFlag33D)
+{
+    flag33C = newFlag33C;
+    flag33D = newFlag33D;
+    name[0] = 0;
+    password[0] = 0;
+    textA0[0] = 0;
+    country[0] = 0;
+    language[0] = 0;
+    text128[0] = 0;
+    if (newName)
+        strncpy(name, newName, sizeof(name));
+    if (newPassword)
+        strncpy(password, newPassword, sizeof(password));
+    if (newTextA0)
+        strncpy(textA0, newTextA0, sizeof(textA0));
+    if (newCountry)
+        strncpy(country, newCountry, sizeof(country));
+    if (newBirthDate)
+        birthDate = *newBirthDate;
+    if (newText128)
+        strncpy(text128, newText128, sizeof(text128));
+    text150[0] = 0;
+    text183[0] = 0;
+    text1B6[0] = 0;
+    text236[0] = 0;
+    text2B6[0] = 0;
+    text2F6[0] = 0;
+    accountVersion = 1;
+}
+
+// FUNCTION: 0x004314E0
+inline __declspec(noinline) Fesl::AccountInfo::~AccountInfo()
+{
+}
+
+void EmitAccountInfoDtor(Fesl::AccountInfo *p)
+{
+    p->~AccountInfo();
+}
+
+// FUNCTION: 0x004314F0
+Fesl::AccountInfo &Fesl::AccountInfo::operator=(const AccountInfo &other)
+{
+    CopyText(name, other.name, sizeof(name));
+    CopyText(password, other.password, sizeof(password));
+    CopyText(textA0, other.textA0, sizeof(textA0));
+    CopyText(country, other.country, sizeof(country));
+    CopyText(language, other.language, sizeof(language));
+    birthDate.SetDate(other.birthDate.month, other.birthDate.day, other.birthDate.year);
+    CopyText(text128, other.text128, sizeof(text128));
+    flag33C = other.flag33C;
+    flag33D = other.flag33D;
+    CopyText(text150, other.text150, sizeof(text150));
+    CopyText(text183, other.text183, sizeof(text183));
+    CopyText(text1B6, other.text1B6, sizeof(text1B6));
+    CopyText(text236, other.text236, sizeof(text236));
+    CopyText(text2B6, other.text2B6, sizeof(text2B6));
+    CopyText(text2F6, other.text2F6, sizeof(text2F6));
+    accountVersion = other.accountVersion;
+    return *this;
+}
+
+// FUNCTION: 0x004316E0
+void Fesl::AccountInfo::SetLanguage(const char *text)
+{
+    CopyText(language, text, sizeof(language));
+}
+
+// Linear search of the list for the entry whose code equals the given string.
+// FUNCTION: 0x00431B50
+CountryTableInterface::Entry *CountryTable::FindByCode(const char *code)
+{
+    for (unsigned int i = 0; i < GetCount(); i++)
+    {
+        Entry *item = GetAt(i);
+        if (strcmp(item->code, code) == 0)
+            return item;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00432220
+Fesl::SessionSettings &Fesl::SessionSettings::operator=(const SessionSettings &other)
+{
+    mode = other.mode;
+    flags = other.flags;
+    const char *src = other.names.text;
+    char *dst = names.text;
+    if (!src)
+        *dst = 0;
+    else
+        strncpy(dst, src, 0x400);
+    src += 0x400;
+    dst += 0x400;
+    if (!src)
+        *dst = 0;
+    else
+        strncpy(dst, src, 0x40);
+    enabled = other.enabled;
+    flag449 = other.flag449;
+    for (int i = 0; i < 16; ++i)
+        locale[i] = other.locale[i];
+    return *this;
+}
+
+// FUNCTION: 0x004322F0
+Fesl::SessionSettings::SessionSettings(const char *locale, int mode, int flags, const SessionNames *names)
+{
+    this->mode = mode;
+    this->flags = flags;
+    char *p = this->names.text;
+    p[0] = 0;
+    p[0x400] = 0;
+    enabled = 0;
+    flag449 = 0;
+    if (names)
+        this->names = *names;
+    char *dst = this->locale;
+    *dst = 0;
+    if (!locale)
+    {
+        *dst = (char)(int)locale;
+        return;
+    }
+    strncpy(dst, locale, 0x10);
+}
+
+// FUNCTION: 0x00432360
+Fesl::NameRequest::NameRequest(const char *name, bool flag, const char **strings, int count)
+{
+    this->flag = flag;
+    this->strings = 0;
+    stringCount = 0;
+    if (name != 0)
+    {
+        strncpy(this->name, name, 0x3f);
+        this->name[0x3f] = 0;
+    }
+    SetStrings(strings, count);
+}
+
+// FUNCTION: 0x004323B0
+inline __declspec(noinline) Fesl::NameRequest::~NameRequest()
+{
+    SetStrings(0, 0);
+}
+
+void EmitNameRequestDtor(Fesl::NameRequest *p)
+{
+    p->~NameRequest();
+}
+
+// The string copy the FESL callers share. The exe's AllocateSelf(n + 1) is inline here.
+// FUNCTION: 0x00433270 eastl::basic_string<char>::RangeInitialize
+template <> inline __declspec(noinline) void eastl::string::RangeInitialize(const char *pBegin, const char *pEnd)
+{
+    const size_type n = (size_type)(pEnd - pBegin);
+    const size_type capacity = n + 1;
+    if (capacity > 1)
+    {
+        mpBegin = DoAllocate(capacity);
+        mpEnd = mpBegin;
+        mpCapacity = mpBegin + capacity;
+    }
+    else
+        AllocateSelf();
+    mpEnd = CharStringUninitializedCopy(pBegin, pEnd, mpBegin);
+    *mpEnd = 0;
+}
+
+namespace
+{
+struct StringRangeInitAccess : eastl::string
+{
+    using eastl::string::RangeInitialize;
+};
+} // namespace
+
+void EmitStringRangeInitialize(eastl::string *s, const char *pBegin, const char *pEnd)
+{
+    static_cast<StringRangeInitAccess *>(s)->RangeInitialize(pBegin, pEnd);
+}
+
+// Frees each entry, the vector's storage and the vector.
+// FUNCTION: 0x00433800
+void Fesl::CountryStore::Clear()
+{
+    if (entries)
+    {
+        for (Entries::iterator it = entries->begin(), end = entries->end(); it != end; ++it)
+            Allocator::GetInstance()->vf08_Free(*it, 0);
+        entries->~Entries();
+        Allocator::GetInstance()->vf08_Free(entries, 0);
+        entries = 0;
+    }
+}
+
+// Releases each entry, its backing storage, and the containing list.
+// FUNCTION: 0x00433890
+void Fesl::TextStore::Clear()
+{
+    if (strings)
+    {
+        Strings::iterator end = strings->end();
+        for (Strings::iterator p = strings->begin(); p != end; ++p)
+        {
+            (*p)->~basic_string();
+            Fesl::Allocator::GetInstance()->vf08_Free(*p, 0);
+        }
+        strings->~Strings();
+        Fesl::Allocator::GetInstance()->vf08_Free(strings, 0);
+        strings = 0;
+    }
+}
+
+template <> void CountryStore::Entries::reserve(CountryStore::Entries::size_type);
+template <> void TextStore::Strings::reserve(TextStore::Strings::size_type);
+template <> eastl::string &eastl::string::assign(const char *, const char *);
+
+// FUNCTION: 0x00435990
+void Fesl::CountryStore::Reserve(int count)
+{
+    Clear();
+    if (!entries)
+    {
+        Entries *p = (Entries *)Fesl::Allocator::GetInstance()->vf07_Allocate(sizeof(Entries), 0);
+        entries = p;
+        if (p)
+            new (p) Entries;
+    }
+    if (count > 0)
+        entries->reserve(count);
+}
+
+// FUNCTION: 0x004359F0
+void __fastcall FUN_004359F0(Fesl::CountryStore *self, const Fesl::CountryRecord *, const Fesl::CountryRecord *source)
+{
+    if (!self->entries)
+    {
+        self->Clear();
+        if (!self->entries)
+        {
+            Fesl::CountryStore::Entries *p =
+                static_cast<Fesl::CountryStore::Entries *>(Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0));
+            self->entries = p;
+            if (p)
+            {
+                p->mpBegin = 0;
+                p->mpEnd = 0;
+                p->mpCapacity = 0;
+                p->mAllocator.eastl::allocator::allocator("EASTL vector");
+            }
+        }
+    }
+    Fesl::CountryTableInterface::Entry *p =
+        static_cast<Fesl::CountryTableInterface::Entry *>(Fesl::Allocator::GetInstance()->vf07_Allocate(0x90, 0));
+    if (p)
+        memset(p, 0, 0x90);
+    memcpy(p, source, sizeof(*p));
+    self->entries->push_back(p);
+}
+
+// FUNCTION: 0x00435C60
+void Fesl::CountryTable::vf10(const char *code, int destination)
+{
+    Entry record;
+    unsigned index = 0;
+    for (unsigned i = 0; i < GetCount(); ++index, ++i)
+    {
+        Entry *p = GetAt(i);
+        if (strcmp(p->code, code) == 0)
+        {
+            record = *p;
+            break;
+        }
+    }
+    if (index < GetCount())
+    {
+        if (entries && (int)index < (int)entries->size() && (int)index >= 0)
+        {
+            Entries &v = *entries;
+            Entries::iterator it = v.begin() + index;
+            Entry *value = *it;
+            v.erase(it);
+            Fesl::Allocator::GetInstance()->vf08_Free(value, 0);
+        }
+        if (entries)
+        {
+            Entry *p = static_cast<Entry *>(Fesl::Allocator::GetInstance()->vf07_Allocate(0x90, 0));
+            if (p)
+                memset(p, 0, 0x90);
+            *p = record;
+            entries->insert(entries->mpBegin + destination, p);
+        }
+    }
+}
+
+// FUNCTION: 0x00436160
+void Fesl::TextStore::Reserve(int count)
+{
+    Clear();
+    if (!strings)
+    {
+        strings = (Strings *)Fesl::Allocator::GetInstance()->vf07_Allocate(sizeof(Strings), 0);
+        Strings *p = strings;
+        if (p)
+            new (p) Strings;
+    }
+    if (count > 0)
+        strings->reserve(count);
+}
+
+// FUNCTION: 0x004361C0
+void Fesl::TextStore::Append(const eastl::string *source)
+{
+    if (!strings)
+    {
+        Clear();
+        if (!strings)
+        {
+            TextStore::Strings *newList =
+                static_cast<TextStore::Strings *>(Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0));
+            strings = newList;
+            if (newList)
+            {
+                newList->mpBegin = 0;
+                newList->mpEnd = 0;
+                newList->mpCapacity = 0;
+                newList->mAllocator.eastl::allocator::allocator("EASTL vector");
+            }
+        }
+    }
+    eastl::string *entry = static_cast<eastl::string *>(Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0));
+    if (entry)
+        entry = new (entry) eastl::string();
+    if (source != entry)
+        entry->assign(source->begin(), source->end());
+    strings->push_back(entry);
 }

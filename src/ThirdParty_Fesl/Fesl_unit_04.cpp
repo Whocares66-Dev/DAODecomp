@@ -20,48 +20,17 @@ int FUN_0041E160(unsigned);
 
 #include <string.h>
 #include <new>
-struct List
-{
-    List *next;
-    List *prev;
-};
-struct Allocator
-{
-    void *FUN_0041CE80(unsigned, int);
-};
 __forceinline Fesl::AchievementGrant::AchievementGrant()
 {
     key[0] = 0;
     name[0] = 0;
     count = 0;
 }
-struct FeslU04Node
-{
-    FeslU04Node *next;
-    FeslU04Node *prev;
-    Fesl::AchievementGrant value;
-};
 int FUN_0041E7B0(int, int, const char *);
-struct Check
-{
-    virtual void f0();
-    virtual int f1();
-};
-class FeslHandler
-{
-  public:
-    char pad[0x80];
-    Check check;
-    List list;
-    Allocator allocator;
-    int pad90[4];
-    Fesl::ListenerList callback;
-    void FUN_0043B9A0(Fesl::TxnPacket *, int);
-};
 // Reads achievements and dispatches the completion callback.
 // From src/ThirdParty_Fesl/0x0043B9A0_FUN_0043B9A0.cpp
 // FUNCTION: 0x0043B9A0
-void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
+void Fesl::AchievementManagerImpl::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
 {
     if (!input->HasError())
     {
@@ -69,8 +38,6 @@ void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
         Fesl::AchievementDefinitionRecord a;
         if (it.ReadNextDefinition(&a))
         {
-            List *head = &list;
-            Allocator *alloc = (Allocator *)(head + 1);
             do
             {
                 Fesl::AchievementGrant d;
@@ -79,20 +46,14 @@ void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
                 d.count = a.count;
                 d.owner = a.owner;
                 d.date = a.date;
-                FeslU04Node *n = (FeslU04Node *)reinterpret_cast<Fesl::ContainerAllocator *>(alloc)->Allocate(0x80, 0);
-                if (&n->value)
-                    new (&n->value) Fesl::AchievementGrant(d);
-                n->next = (FeslU04Node *)head;
-                n->prev = (FeslU04Node *)head->prev;
-                head->prev->next = (List *)n;
-                head->prev = (List *)n;
+                ownedGrants.values.push_back(d);
             } while (it.ReadNextDefinition(&a));
         }
-        if (!check.f1())
+        if (!ownedGrants.Count())
             FUN_0041E7B0(0x41434849, 0x45564e5a, 0);
         Fesl::AchievementManagerImpl *svc = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
         int result = svc->TranslateError(0);
-        callback.Notify1(
+        callbacks.Notify1(
             (Fesl::ListenerList::Callback1)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved),
             result);
     }
@@ -101,7 +62,7 @@ void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
         unsigned code = input->GetStatus();
         Fesl::AchievementManagerImpl *svc = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
         int result = svc->TranslateError(code);
-        callback.Notify1(
+        callbacks.Notify1(
             (Fesl::ListenerList::Callback1)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved),
             result);
     }

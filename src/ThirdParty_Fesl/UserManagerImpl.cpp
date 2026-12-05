@@ -12,6 +12,7 @@
 #include "Fesl/FeslUnknown_00442B40.h"
 #include "Fesl/FeslUnknown_00442DD0.h"
 #include "Fesl/FeslUnknown_00443450.h"
+#include "Fesl/FeslUnknown_00443A90.h"
 #include "Fesl/ListenerList.h"
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/TxnPacket.h"
@@ -73,7 +74,10 @@ struct Copy36
     int values[9];
 };
 
-struct KeyTreeNode;
+struct KeyTreeNode : FeslTreeNode
+{
+    unsigned key;
+};
 struct KeyInsertResult
 {
     KeyTreeNode *node;
@@ -81,6 +85,10 @@ struct KeyInsertResult
 };
 struct KeyTree
 {
+    int pad0;
+    FeslTreeNode sentinel;
+    int count;
+    Fesl::ContainerAllocator allocator;
     void Insert(KeyInsertResult *out, unsigned *key, int unused);
 };
 
@@ -1076,4 +1084,173 @@ void Fesl::UserManagerImpl::vf3C(const char **a, unsigned count, int *b, const i
     }
     Fesl::Allocator::GetInstance()->vf08_Free(mem, 2);
     fields->~TxnPacket();
+}
+
+// FUNCTION: 0x004422B0
+void Fesl::TempIdSet::FUN_004422B0(FeslTreeNode *node)
+{
+    while (node != 0)
+    {
+        FUN_004422B0(node->mpNodeRight);
+        FeslTreeNode *next = node->mpNodeLeft;
+        allocator.Free(node, 0x14);
+        node = next;
+    }
+}
+
+#pragma inline_depth(0)
+// FUNCTION: 0x00442330
+void Fesl::UserKeySet::FUN_00442330(FeslTreeNode *node)
+{
+    while (node)
+    {
+        FUN_00442330(node->mpNodeRight);
+        FeslTreeNode *next = node->mpNodeLeft;
+        static_cast<Node *>(node)->value.UserKey::~UserKey();
+        allocator.Free(node, sizeof(Node));
+        node = next;
+    }
+}
+#pragma inline_depth()
+
+// FUNCTION: 0x00442370
+Fesl::UserKeySet::Iterator Fesl::UserKeySet::FUN_00442370(FeslTreeNode *parent, const UserKey &key, bool forceRight)
+{
+    int insertLeft = (!forceRight && parent != &sentinel && !(key < static_cast<Node *>(parent)->value)) ? 1 : 0;
+    Node *node = static_cast<Node *>(allocator.Allocate(sizeof(Node), 0));
+    new (&node->value) UserKey(key);
+    FUN_00421200(node, parent, &sentinel, insertLeft);
+    ++count;
+    return Iterator(node);
+}
+
+struct FeslTreeCopyHelper
+{
+    char pad[0x18];
+    Fesl::ContainerAllocator allocator;
+    __forceinline Fesl::UserKeySet::Node *DoCreateNode(const Fesl::UserKey &val)
+    {
+        Fesl::UserKeySet::Node *node = static_cast<Fesl::UserKeySet::Node *>(allocator.Allocate(sizeof(*node), 0));
+        new (&node->value) Fesl::UserKey(val);
+        return node;
+    }
+    Fesl::UserKeySet::Node *CloneNode(Fesl::UserKeySet::Node *src, Fesl::UserKeySet::Node *parent);
+};
+
+// FUNCTION: 0x00442E20
+Fesl::UserKeySet::Node *FeslTreeCopyHelper::CloneNode(Fesl::UserKeySet::Node *src, Fesl::UserKeySet::Node *parent)
+{
+    Fesl::UserKeySet::Node *node = DoCreateNode(src->value);
+    node->mpNodeRight = 0;
+    node->mpNodeLeft = 0;
+    node->mpNodeParent = parent;
+    node->mColor = src->mColor;
+    return node;
+}
+
+// FUNCTION: 0x00442F90
+void KeyTree::Insert(KeyInsertResult *out, unsigned *key, int unused)
+{
+    KeyTreeNode *parent = static_cast<KeyTreeNode *>(&sentinel);
+    KeyTreeNode *node = static_cast<KeyTreeNode *>(sentinel.mpNodeParent);
+    bool less = true;
+    while (node)
+    {
+        parent = node;
+        less = *key < node->key;
+        node = static_cast<KeyTreeNode *>(less ? node->mpNodeLeft : node->mpNodeRight);
+    }
+    KeyTreeNode *insertionParent = parent;
+    if (less)
+    {
+        if (parent != static_cast<KeyTreeNode *>(sentinel.mpNodeLeft))
+        {
+            parent = static_cast<KeyTreeNode *>(FUN_00421120(parent));
+        }
+        else
+        {
+            int side = parent != static_cast<KeyTreeNode *>(&sentinel) && *key >= parent->key;
+            KeyTreeNode *n = static_cast<KeyTreeNode *>(allocator.Allocate(sizeof(KeyTreeNode), 0));
+            if (&n->key)
+                n->key = *key;
+            FUN_00421200(n, parent, &sentinel, side);
+            ++count;
+            out->node = n;
+            out->inserted = true;
+            return;
+        }
+    }
+    if (parent->key < *key)
+    {
+        int side = insertionParent != static_cast<KeyTreeNode *>(&sentinel) && *key >= insertionParent->key;
+        KeyTreeNode *n = static_cast<KeyTreeNode *>(allocator.Allocate(sizeof(KeyTreeNode), 0));
+        if (&n->key)
+            n->key = *key;
+        FUN_00421200(n, insertionParent, &sentinel, side);
+        ++count;
+        out->node = n;
+        out->inserted = true;
+        return;
+    }
+    out->node = parent;
+    out->inserted = false;
+}
+
+// FUNCTION: 0x00443350
+void Fesl::UserManagerImpl::FUN_00443350(const unsigned char **packets, unsigned count)
+{
+    if (packets)
+    {
+        for (unsigned i = 0; i < count; ++i)
+        {
+            UserKey local(7, 0);
+            FUN_004432C0(&local, reinterpret_cast<UserInfo *>(const_cast<unsigned char *>(packets[i])));
+        }
+    }
+}
+
+// FUNCTION: 0x00443450
+Fesl::UserRecordEntry::UserRecordEntry()
+{
+}
+
+// FUNCTION: 0x00443A90
+void Fesl::RecordPoolNode::ReleaseValue()
+{
+    UserRecordEntry *object = static_cast<UserRecordEntry *>(static_cast<PoolNode *>(this)->GetValue());
+    object->keys.~UserKeySet();
+    object->user.UserInfoImpl::~UserInfoImpl();
+}
+
+// FUNCTION: 0x00443C30
+void Fesl::RecordPoolNode::SetValue(const void *input)
+{
+    UserRecordEntry *state = reinterpret_cast<UserRecordEntry *>(storage);
+    new (state) UserRecordEntry();
+    if (input)
+    {
+        const UserRecordEntry *src = static_cast<const UserRecordEntry *>(input);
+        state->user = src->user;
+        state->keys = src->keys;
+    }
+}
+
+#pragma pointers_to_members(full_generality, multiple_inheritance)
+
+// FUNCTION: 0x00443B80
+void Fesl::UserManagerImpl::FUN_00443B80(TxnPacket *request, const int *values)
+{
+    int *out = static_cast<int *>(callbacks.SetAt(-1, 0));
+    void (UserManagerImpl::*method)(TxnPacket *, int) = &UserManagerImpl::FUN_004438B0;
+    AccountService *service = static_cast<AccountService *>(FUN_0041E250()->GetService0());
+    TransactorImpl *transactor = service->vf00();
+    transactor->SendWithCallback(request, MemberCallback(this, method), 0, 10000);
+    out[6] = request->GetUnk24();
+    const int *p = values;
+    out[0] = p[0];
+    out[1] = p[1];
+    out[2] = p[2];
+    out[3] = p[3];
+    out[4] = p[4];
+    out[5] = p[5];
 }

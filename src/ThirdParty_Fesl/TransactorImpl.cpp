@@ -48,6 +48,7 @@
 #include "Fesl/LoginActivation.h"
 #include "Fesl/ConnectionState10.h"
 #include "Fesl/MemberCallback.h"
+#include "Fesl/FeslUnknown_00425940.h"
 #include "Fesl/FeslUnknown_0042A320.h"
 
 extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
@@ -58,9 +59,11 @@ Fesl::HandlerKey DAT_00BF1744 = {"", 0, 0};
 
 using Fesl::TxnPacket;
 typedef TransactorImpl::Transactions::base_type TransactionVector;
-template <> void TransactionVector::reserve(size_type n);
-template <> void TransactionVector::push_back();
+typedef eastl::VectorBase<Fesl::PendingTransaction, TransactorImpl::Transactions::fixed_allocator_type>
+    TransactionVectorBase;
 template <> void TransactionVector::DoDestroyValues(value_type *first, value_type *last);
+template <> Fesl::PendingTransaction *TransactionVectorBase::DoAllocate(size_type n);
+template <> void TransactionVectorBase::DoFree(Fesl::PendingTransaction *p, size_type n);
 
 __forceinline Fesl::IntrusiveList::IntrusiveList() : count(0), head(0), tail(0)
 {
@@ -556,6 +559,42 @@ int *Fesl::IntVector::FUN_0042A320(int count)
     return 0;
 }
 
+static __forceinline Fesl::PendingTransaction *FindPendingTransaction(TransactorImpl *self, int value)
+{
+    unsigned count = self->transactions.end() - self->transactions.begin();
+    unsigned i = 0;
+    if (count)
+    {
+        _ReadBarrier();
+        Fesl::PendingTransaction *start = self->transactions.begin();
+        do
+        {
+            Fesl::PendingTransaction *p = start + i;
+            if (p->id == value)
+                return p;
+            ++i;
+        } while (i < count);
+    }
+    return 0;
+}
+
+template <class T> __forceinline const T &maxval(const T &a, const T &b)
+{
+    return a < b ? b : a;
+}
+
+static __forceinline char *copyRange(const char *first, const char *last, char *out)
+{
+    memmove(out, first, last - first);
+    return out + (last - first);
+}
+
+// FUNCTION: 0x0042E340
+void TransactorImpl::FUN_0042E340(int value)
+{
+    FUN_00429F00(FindPendingTransaction(this, value), -0x68);
+}
+
 // FUNCTION: 0x0042E390
 void TransactorImpl::CancelByOwner(const void *owner)
 {
@@ -594,6 +633,60 @@ struct Wrapper
     Wrapper *AppendRange(const char *first, const char *last);
     void Append(const char *);
 };
+
+// FUNCTION: 0x0042E6E0
+Wrapper *Wrapper::AppendRange(const char *first, const char *last)
+{
+    if (first != last)
+    {
+        size_t count = last - first;
+        size_t length = end - begin;
+        size_t capacity = limit - begin - 1;
+        if (length + count > capacity)
+        {
+            size_t needed = length + count;
+            size_t grown = capacity > 8 ? capacity * 2 : 8;
+            size_t n = maxval(grown, needed) + 1;
+            char *dst = static_cast<char *>(reinterpret_cast<Fesl::CharBuffer *>(this)->Allocate(n));
+            char *newEnd = copyRange(begin, end, dst);
+            newEnd = copyRange(first, last, newEnd);
+            *newEnd = 0;
+            int oldcapacity = limit - begin;
+            if (oldcapacity > 1)
+                reinterpret_cast<Fesl::IntVector *>(this)->Deallocate(reinterpret_cast<int *>(begin), oldcapacity);
+            begin = dst;
+            end = newEnd;
+            limit = dst + n;
+        }
+        else
+        {
+            copyRange(first + 1, last, end + 1);
+            end[count] = 0;
+            *end = *first;
+            end += count;
+        }
+    }
+    return this;
+}
+
+// FUNCTION: 0x0042ECE0
+void Wrapper::Append(const char *s)
+{
+    AppendRange(s, s + strlen(s));
+}
+
+// FUNCTION: 0x0042ED10 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::~vector
+template TransactionVector::~vector();
+
+// FUNCTION: 0x0042ED70 eastl::vector<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::reserve
+template void TransactionVector::reserve(TransactionVector::size_type count);
+
+// FUNCTION: 0x0042EE30 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::DoInsertValue
+template void TransactionVector::DoInsertValue(iterator position, const value_type &value);
+
+// FUNCTION: 0x0042F740 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::push_back
+template void TransactionVector::push_back();
+
 struct Buffers
 {
     int lineData[64];
@@ -692,6 +785,23 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
                 free(allocated);
         }
     }
+}
+
+// Logs and sends one request through the transport, then frees the packet's payload.
+// FUNCTION: 0x0042F420
+int FUN_0042F420(Fesl::TxnPacket *request, const char *direction, Fesl::AriesConnection *transport)
+{
+    Fesl::FeslAriesPacket packet;
+    unsigned char allocated = Fesl::FUN_004208C0(&packet, request);
+    FUN_0042F070(&packet, direction);
+    int result = transport->Send(&packet);
+    if (allocated)
+    {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        DAT_00C1D9E0->vf08_Free(const_cast<char *>(packet.payload), 2);
+    }
+    return result;
 }
 
 // Dispatches pending error callbacks, advances the transport, and retries the front queued packet.

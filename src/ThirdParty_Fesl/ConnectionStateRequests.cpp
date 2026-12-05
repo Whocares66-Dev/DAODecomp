@@ -1,8 +1,8 @@
-// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 // The connection states' requests: each binds its reply handler through a general (two-word) member pointer.
-#pragma pointers_to_members(full_generality, multiple_inheritance)
 #include "Fesl/ConnectionState13.h"
 #include "Fesl/ConnectionStateMachine.h"
+#include "Fesl/AccountInfo.h"
 #include "Fesl/AccountService.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/NameRequest.h"
@@ -43,6 +43,89 @@
 #include "Fesl/ConnectionState8.h"
 #include "Fesl/AchievementDefinition.h"
 #include "Fesl/ConnectionState9.h"
+#include "Fesl/NameListReader.h"
+#include "Fesl/ListenerSlot.h"
+#include <EASTL/string.h>
+
+using namespace Fesl;
+
+template <> __forceinline eastl::vector<eastl::string *>::vector() : base_type()
+{
+}
+template <> void TextStore::Strings::reserve(TextStore::Strings::size_type);
+extern template void ListenerList::Notify3<ConnectionListener, int, int, int>(void (ConnectionListener::*)(int, int,
+                                                                                                           int),
+                                                                              int, int, int);
+
+int FUN_0041E7E0(int, int, int);
+
+// Processes a response and dispatches the resulting list or error.
+// FUNCTION: 0x004365F0
+void ConnectionState13::FUN_004365F0(TxnPacket *input, int unused)
+{
+    pendingRequestId = 0;
+    if (!input->GetStatus())
+    {
+        NameListReader context;
+        context.Init(input);
+        TextList *owner = static_cast<ConnectionStateMachine *>(dispatcher)->session->list04;
+        owner->Clear();
+        if (!owner->strings)
+        {
+            TextStore::Strings *p = static_cast<TextStore::Strings *>(
+                Allocator::GetInstance()->vf07_Allocate(sizeof(TextStore::Strings), 0));
+            owner->strings = p;
+            if (p)
+                new (p) TextStore::Strings();
+        }
+        owner->strings->reserve(4);
+        int bufferStorage[64];
+        char *buffer = (char *)bufferStorage;
+        while (context.ReadNext(buffer, 256))
+        {
+            eastl::string value(buffer);
+            owner->Append(&value);
+        }
+        static_cast<ConnectionStateMachine *>(dispatcher)
+            ->GetListeners()
+            ->Notify2((ListenerList::Callback2)ListenerSlot(&ConnectionListener::OnPersonaNameSuggested), (int)owner,
+                      (int)record);
+    }
+    else
+    {
+        ConnectionStateMachine *machine = static_cast<ConnectionStateMachine *>(dispatcher);
+        unsigned result = input->GetStatus();
+        if (result == 0xa0 || result == 0xa3)
+            FUN_0041E7E0(0x41434354, 0x45525252, result);
+        machine->GetListeners()->Notify3(&ConnectionListener::OnLoginFailed, (int)result, 0, 0);
+    }
+}
+
+#pragma pointers_to_members(full_generality, multiple_inheritance)
+
+#define DEFINE_EXACT_SEND_REQUEST(ReceiverType)                                                                        \
+    template <>                                                                                                        \
+    inline __declspec(noinline) void TransactorImpl::SendRequest<ReceiverType>(                                        \
+        Fesl::TxnPacket * request, ReceiverType * receiver, void(ReceiverType::*method)(Fesl::TxnPacket *, int),       \
+        int flags, int timeout)                                                                                        \
+    {                                                                                                                  \
+        Fesl::MemberCallback callback;                                                                                 \
+        callback.receiver = receiver;                                                                                  \
+        memset(callback.storage.words, 0, sizeof(callback.storage.words));                                             \
+        unsigned words[4];                                                                                             \
+        memcpy(words, &method, sizeof(method));                                                                        \
+        words[2] = callback.storage.words[2];                                                                          \
+        words[3] = callback.storage.words[3];                                                                          \
+        callback.dispatch = Fesl::FUN_00431FA0;                                                                        \
+        memcpy(callback.storage.words, words, sizeof(words));                                                          \
+        SendWithCallback(request, callback, (void *)flags, timeout);                                                   \
+    }
+
+DEFINE_EXACT_SEND_REQUEST(Fesl::ConnectionState7)
+DEFINE_EXACT_SEND_REQUEST(Fesl::ConnectionState11)
+DEFINE_EXACT_SEND_REQUEST(Fesl::ConnectionState12)
+DEFINE_EXACT_SEND_REQUEST(Fesl::ConnectionState13)
+#undef DEFINE_EXACT_SEND_REQUEST
 
 namespace Fesl
 {
@@ -226,6 +309,34 @@ void ConnectionState13::OnActivate(const void *value)
     TransactorImpl *transactor = account->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
     pendingRequestId = request.GetUnk24();
+}
+
+// Starts a Fesl request for the supplied input.
+// FUNCTION: 0x00436020
+void ConnectionState11::FUN_00436020(const AccountInfo *account, char flag)
+{
+    if (!pendingRequestId)
+    {
+        TxnPacket request;
+        flag1A = flag;
+        if (account != static_cast<ConnectionStateMachine *>(dispatcher)->session->account)
+            *static_cast<ConnectionStateMachine *>(dispatcher)->session->account = *account;
+        FeslDate dob(account->birthDate);
+        AccountService *service =
+            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0]);
+        service->vf50(&request, account->name, account->password, *reinterpret_cast<const bool *>(&account->flag33C),
+                      *reinterpret_cast<const bool *>(&account->flag33D), account->textA0, &dob, 0, 0, 1, 0, 0, 0, 0,
+                      account->text128, account->country, account->language,
+                      static_cast<ConnectionStateMachine *>(dispatcher)->tosVersion[0]
+                          ? static_cast<ConnectionStateMachine *>(dispatcher)->tosVersion
+                          : 0);
+        void (ConnectionState11::*method)(TxnPacket *, int) = &ConnectionState11::FUN_00435620;
+        int zero = 0;
+        AccountService *accountService =
+            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0]);
+        accountService->vf00()->SendRequest(&request, this, method, zero, 20000);
+        pendingRequestId = request.GetUnk24();
+    }
 }
 
 } // namespace Fesl
