@@ -1280,69 +1280,143 @@ def pure_order_file(
             b_info and _targets(b_info[0], b_info[1], addr, t0_exe, text_exe) is not None
         )
 
-    # A fold class places its single surviving COMDAT at its lowest verified exe address
-    # (annotated, or proven with matching exe bytes — matching link.exe placing an ICF-folded
-    # COMDAT at its first occurrence, while preventing an unverified learned binding from
-    # dragging an annotated function away).
-    lead = {}
+    # A fold class places its single surviving COMDAT at its best verified exe address:
+    #   tier 0: annotated function (ground truth; lowest annotated address wins, never
+    #           dragged away by a non-annotated proven binding).
+    #   tier 1: non-annotated proven with matching exe bytes and no ann_at conflict;
+    #           when multiple addresses appear in one fold class (e.g. a few minority
+    #           symbols crossing Bucket A vs Bucket B /Z7 debug-info boundaries), pick
+    #           the majority-voted exe address (ties broken by lowest address/object)
+    #           so 1-8 cross-bucket symbols cannot hijack a 100-230 symbol class and
+    #           collide with the other bucket's copy.
+    #   tier 2: proven without verified exe bytes (majority-voted, then lowest).
+    #   tier 3: unproven fallback (earliest object).
+    cls_tier0 = {}  # c -> best [addr, rank, idx]
+    cls_votes = {1: collections.defaultdict(collections.Counter), 2: collections.defaultdict(collections.Counter)}
+    cls_pos = {1: {}, 2: {}}  # (c, addr) -> earliest [addr, rank, idx]
+    cls_ident = {1: set(), 2: set()}  # (c, addr) with identical match
+    cls_tier3 = {}  # c -> earliest [addr, rank, idx]
     for row in rows:
         sym = row[3]
         c = cls.get(sym, sym)
-        if sym in ann_set or (
+        addr = int(row[0])
+        pos = row[:3]
+        if sym in ann_set:
+            if c not in cls_tier0 or pos < cls_tier0[c]:
+                cls_tier0[c] = pos
+        elif (
             sym in known
-            and ann_at.get(int(row[0]), c) == c
-            and _bytes_match(sym, int(row[0]))
+            and ann_at.get(addr, c) == c
+            and _bytes_match(sym, addr)
         ):
-            tier = 0
+            cls_votes[1][c][addr] += 1
+            key = (c, addr)
+            if key not in cls_pos[1] or pos < cls_pos[1][key]:
+                cls_pos[1][key] = pos
+            if sym in identical and identical[sym] == addr:
+                cls_ident[1].add(key)
         elif sym in known:
-            tier = 1
+            cls_votes[2][c][addr] += 1
+            key = (c, addr)
+            if key not in cls_pos[2] or pos < cls_pos[2][key]:
+                cls_pos[2][key] = pos
+            if sym in identical and identical[sym] == addr:
+                cls_ident[2].add(key)
         else:
-            tier = 2
-        k = (tier, row[:3])
-        if c not in lead or k < lead[c]:
-            lead[c] = k
-    for row in rows:
-        c = cls.get(row[3], row[3])
-        if lead[c][1] != row[:3]:
-            if row[0] != lead[c][1][0]:
-                stats["folded with another COMDAT, moved to its place"] += 1
-            row[0:3] = lead[c][1][:2] + [lead[c][1][2] + 0.5]
+            if c not in cls_tier3 or pos < cls_tier3[c]:
+                cls_tier3[c] = pos
+
+    def _ranked_candidates(c, t):
+        # Returns [(addr, votes, pos)] sorted by (-votes, pos)
+        vc = cls_votes[t].get(c)
+        if not vc:
+            return []
+        return sorted(
+            ((a, cnt, cls_pos[t][(c, a)]) for a, cnt in vc.items()),
+            key=lambda x: (-x[1], x[2]),
+        )
+
+    lead = {}  # c -> (tier, [addr, rank, idx], vote_count)
+    tier1_alts = {}  # c -> [(addr, votes, pos)] for re-homing if first choice collides
+    all_classes = {cls.get(r[3], r[3]) for r in rows}
+    for c in all_classes:
+        if c in cls_tier0:
+            lead[c] = (0, cls_tier0[c], 0)
+        elif c in cls_votes[1]:
+            cands = _ranked_candidates(c, 1)
+            a0, v0, p0 = cands[0]
+            lead[c] = (1, p0, v0)
+            if len(cands) > 1:
+                tier1_alts[c] = cands[1:]
+        elif c in cls_votes[2]:
+            cands = _ranked_candidates(c, 2)
+            a0, v0, p0 = cands[0]
+            lead[c] = (2, p0, v0)
+        else:
+            lead[c] = (3, cls_tier3[c], 0)
 
     # At most one fold class may occupy any proven exe address (unless it's a library member's
     # fallback anchor): when two non-folding classes claim the same exe address (e.g. a sibling
     # template instance bound by a caller to the exe's primary instance), placing both inserts
     # extra bytes right in the middle of .text. Keep the single best fold class at each address
-    # (annotated > identical > bytes-match-exe > earliest object) and move losing classes to far.
+    # (annotated > highest vote count > identical > bytes-match-exe > earliest object).
+    # Losing non-annotated classes try their next-best unoccupied verified (tier-1) address
+    # before being moved to far.
     by_addr_cls = collections.defaultdict(dict)
-    for row in rows:
-        sym = row[3]
-        c = cls.get(sym, sym)
-        tier = lead[c][0]
-        if tier == 2:
+    for c, (tier, pos, vcnt) in lead.items():
+        if tier == 3:
             continue
-        addr = int(row[0])
-        is_ann = 0 if sym in ann_set else 1
-        is_ident = 0 if sym in identical and identical[sym] == addr else 1
-        is_bytes = 0 if _bytes_match(sym, addr) else 1
-        score = (is_ann, is_ident, is_bytes, row[1], row[2])
-        if c not in by_addr_cls[addr] or score < by_addr_cls[addr][c]:
-            by_addr_cls[addr][c] = score
+        addr = int(pos[0])
+        is_ann = 0 if tier == 0 else 1
+        is_ident = 0 if (tier in (1, 2) and (c, addr) in cls_ident[tier]) else 1
+        is_bytes = 0 if tier in (0, 1) else 1
+        by_addr_cls[addr][c] = (is_ann, -vcnt, is_ident, is_bytes, pos[1], pos[2])
 
-    demoted_classes = set()
+    occupied = set(by_addr_cls)
+    losers = []
     for addr, cmap in by_addr_cls.items():
         if len(cmap) <= 1:
             continue
         winner = min(cmap, key=lambda c: cmap[c])
         for c in cmap:
-            if c != winner:
-                # Never demote a fold class that holds an annotated function
-                if cmap[c][0] > 0:
-                    demoted_classes.add((addr, c))
+            if c != winner and cmap[c][0] > 0:
+                losers.append((c, addr))
+
+    demoted_classes = set()
+    # Try to re-home losing classes with unoccupied verified tier-1 alternatives first
+    # (deterministic order: highest alternative vote count, then lowest address/object).
+    rehome_order = []
+    for c, orig_addr in losers:
+        alts = tier1_alts.get(c)
+        if alts:
+            rehome_order.append((-alts[0][1], alts[0][2], c, orig_addr, alts))
+        else:
+            demoted_classes.add((orig_addr, c))
+    rehome_order.sort()
+    for _nv, _p, c, orig_addr, alts in rehome_order:
+        placed = False
+        for alt_addr, alt_v, alt_pos in alts:
+            if alt_addr not in occupied and ann_at.get(alt_addr, c) == c:
+                lead[c] = (1, alt_pos, alt_v)
+                occupied.add(alt_addr)
+                stats["collision loser re-homed to unoccupied verified address"] += 1
+                placed = True
+                break
+        if not placed:
+            demoted_classes.add((orig_addr, c))
+
+    for row in rows:
+        c = cls.get(row[3], row[3])
+        lpos = lead[c][1]
+        if lpos != row[:3]:
+            if row[0] != lpos[0]:
+                stats["folded with another COMDAT, moved to its place"] += 1
+            row[0:3] = lpos[:2] + [lpos[2] + 0.5]
 
     for row in rows:
         c = cls.get(row[3], row[3])
         if (
-            lead[c][0] == 2
+            lead[c][0] == 3
             and ordered[int(row[1])] not in members
         ):
             row[0] = far
