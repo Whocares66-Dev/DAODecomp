@@ -56,10 +56,11 @@ Pieces of the final-link layout code (`tools/link/layout.py`, `linklib.py`, `lib
 - **Annotated functions kept.** `/INCLUDE:__dao_<address>` for every annotated function an object defines, so
   `/OPT:REF` does not drop functions whose referrers are not ours (exe vftables, callers not decompiled). `--no-include`
   and `--no-members` turn these off.
-- **ICF fold classes.** link.exe keeps any member of an ICF fold group, not the one `/ORDER` lists first, so all members
-  of a fold class are listed together at the class's lowest annotated (else lowest proven) address. Classes are computed
-  like ICF: read-only COMDATs of equal size, characteristics, bytes and relocations, targets by their own class, to a
-  fixed point.
+- **ICF fold classes.** `/ORDER` never stops a fold; link.exe keeps a member of its own choosing (not the one `/ORDER`
+  lists first) and the body goes where that member is listed, or to the unlisted tail (`dev/order-icf-audit.md`). So a
+  fold class is listed whole or not at all, together at its lowest annotated address, else the verified proven address
+  most of its members name, else its lowest proven one. Classes are computed like ICF: read-only COMDATs of equal size,
+  characteristics, bytes and relocations, targets by their own class, to a fixed point.
 - **Proven addresses.** `layout.known_addresses` takes names proven by matched calls with a strict majority; further
   rules prove names from unannotated code equal to the exe's (`known_from_code`), from the address library's name plus
   equal bytes (`known_by_name`), from the one exe function with our bytes and references (`known_by_bytes`), and from
