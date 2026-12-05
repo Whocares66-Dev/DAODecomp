@@ -176,28 +176,6 @@ __forceinline void AddSchemaField(Gff4::Template *schema, unsigned int id, int w
     schema->AddField(id, Gff4::FieldType(word));
 }
 
-typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::NoMemberLookup> PropAttrOpaque;
-typedef SmartData::Attribute<ECBase::ECDynArray<unsigned int>, SmartData::NoMemberLookup> RuneAttrOpaque;
-
-__forceinline ECBase::ECDynArray<SmartData::Attribute<int> > *GetPropArrayOpaque(
-    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::IndexedMemberLookup> &attr)
-{
-    return reinterpret_cast<PropAttrOpaque *>(&attr)->GetValueAddress();
-}
-
-__forceinline ECBase::ECDynArray<unsigned int> *GetRuneArrayOpaque(
-    SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup> &attr)
-{
-    return reinterpret_cast<RuneAttrOpaque *>(&attr)->GetValueAddress();
-}
-
-typedef SmartData::Attribute<int, SmartData::PointerMemberLookup> IntAttrOpaque;
-
-__forceinline int GetIntAttrOpaque(SmartData::Attribute<int> &attr)
-{
-    return reinterpret_cast<IntAttrOpaque *>(&attr)->Get();
-}
-
 __forceinline void PushBackInt(ECBase::ECDynArray<int> &v, const int &val)
 {
     if (v.InlineSize() < v.capacity())
@@ -251,14 +229,6 @@ __forceinline unsigned ReadDword(Gff4::BlockRef *source, unsigned id, unsigned i
     return source->GetRawDword(id, &storage);
 }
 
-__forceinline bool ReadByte(Gff4::BlockRef *source, unsigned id, unsigned initial, unsigned &storage)
-{
-    storage = initial;
-    unsigned char *byte = reinterpret_cast<unsigned char *>(&storage);
-    *byte = source->GetUInt8(id, byte) != 0;
-    return *reinterpret_cast<bool *>(&storage);
-}
-
 __forceinline CResRef MakeResRef(const ECBase::ECString *name)
 {
     return CResRef(*name);
@@ -278,13 +248,17 @@ unsigned char CCItem::IsDroppableByte(CCItem *item)
 extern const unsigned int DAT_00AF046C;
 
 // FUNCTION: 0x00755EB0
-template <> void ECBase::ECDynArray<SmartData::Attribute<int> >::RemoveAt(unsigned int index)
+template <>
+inline __declspec(noinline) void ECBase::ECDynArray<SmartData::Attribute<int> >::RemoveAt(unsigned int index)
 {
     if (this->RawFirst() && index < this->size())
     {
         this->erase(this->begin() + index, this->begin() + index + 1);
     }
 }
+
+extern __declspec(selectany) void (ECBase::ECDynArray<SmartData::Attribute<int> >::*const g_emit_AttrInt_RemoveAt)(
+    unsigned int) = &ECBase::ECDynArray<SmartData::Attribute<int> >::RemoveAt;
 
 // 0x007572D0 CCItem::ReadFields left standalone: address library misnames
 // 0x00756510 as std::vector::ReserveIfLarger.

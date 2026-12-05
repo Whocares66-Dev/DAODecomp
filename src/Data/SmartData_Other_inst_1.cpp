@@ -320,6 +320,14 @@ typedef SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::Intern
 // FUNCTION: 0x0069FC20 SmartData::operator==<short>
 template bool SmartData::operator==(const ShortAttribute &, const ShortAttribute &);
 
+namespace SmartData
+{
+bool operator==(const ShortAttribute &a, const ShortAttribute &b)
+{
+    return SmartData::operator== <short>(a, b);
+}
+} // namespace SmartData
+
 // From
 // src/Data/0x006A46A0_SmartData_IndexedPointerMemberLookup_GetMemberName.cpp
 class Equipment;

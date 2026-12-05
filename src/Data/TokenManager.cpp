@@ -701,3 +701,5 @@ SmartData::TokenPath::TokenPath(const ECBase::ECString &path, int separatorMode)
         } while (i < (int)count);
     }
 }
+
+// FUNCTION: 0x005C7860 ECBase::ECDynArray<SmartData::TokenPath>::~ECDynArray

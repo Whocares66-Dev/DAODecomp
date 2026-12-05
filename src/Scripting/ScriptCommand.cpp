@@ -765,13 +765,6 @@ static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, uns
     t.AddField(id, Gff4::FieldType(value));
 }
 
-template __declspec(noinline) ECBase::ECDynArray<MapLocationConnection>::~ECDynArray();
-
-template __declspec(noinline) MapLocationConnection &ECBase::ECDynArray<MapLocationConnection>::operator[](
-    unsigned int);
-
-template __declspec(noinline) void std::vector<MapLocationConnection>::push_back(const MapLocationConnection &);
-
 #include "ECBase/ECStringHashParams.h"
 #include "CCCreatureAppearance.h"
 #include "CItem.h"
@@ -14657,7 +14650,7 @@ static __forceinline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int>
 
 namespace World_Update
 {
-extern const int s_phaseBudgetsMicroseconds[5] = {128, 192, 480, 1200, 3000};
+extern const int s_phaseBudgetsMicroseconds[5];
 
 }
 

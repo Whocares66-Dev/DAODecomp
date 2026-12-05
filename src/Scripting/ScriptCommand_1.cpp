@@ -54,7 +54,7 @@ extern CClientExoApp *g_clientExoApp;
 #include "CDataArrays.h"
 #include "LocString.h"
 
-extern CTlkTable *g_tlkTable;
+CTlkTable *g_tlkTable;
 
 extern const bool DAT_00AF1110;
 
@@ -201,8 +201,6 @@ void ForScript_PreloadCharGen();
 Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 
 extern CRules *g_rules;
-
-extern CTlkTable *g_tlkTable;
 
 extern const bool DAT_00AF1111;
 
@@ -2865,41 +2863,6 @@ void CCModule::SetSharedCharAreaName(ECBase::ECString name)
 void CCModule::SetSharedChar2DAName(ECBase::ECString name)
 {
     partyPicker = name;
-}
-
-CCAreaOfEffectObject *CGameObject::AsAreaOfEffectObject()
-{
-    return 0;
-}
-
-int CGameObject::AsItem()
-{
-    return 0;
-}
-
-int CCModule::AsModule()
-{
-    return (int)this;
-}
-
-CCObject *CGameObject::AsObject()
-{
-    return 0;
-}
-
-CCPlaceable *CGameObject::AsPlaceable()
-{
-    return 0;
-}
-
-CCTrigger *CGameObject::AsTrigger()
-{
-    return 0;
-}
-
-CCWayPoint *CGameObject::AsWayPoint()
-{
-    return 0;
 }
 
 // FUNCTION: 0x00652550 FixedArray<float>::At

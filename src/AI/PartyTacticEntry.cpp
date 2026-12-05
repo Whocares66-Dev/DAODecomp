@@ -43,6 +43,8 @@ class CCItem;
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 #include "SmartData/SmartObject.h"
+
+Messages::ClassInfo PartyTactics::s_classInfo = {-1, 0};
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
 #include "Messages/Observer.h"

@@ -1,6 +1,7 @@
 #include "CharGenSelectBackgroundMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
+#include <new>
 
 Messages::ClassInfo CharGenSelectBackgroundMessage::s_classInfo = {-1, 0};
 unsigned int CharGenSelectBackgroundMessage::GetType::s_guard;
@@ -8,13 +9,20 @@ unsigned int CharGenSelectBackgroundMessage::GetType::s_guard;
 // From
 // src/Messaging/0x00734C90_CharGenSelectBackgroundMessage_CharGenSelectBackgroundMessage.cpp
 // FUNCTION: 0x00734C90
-CharGenSelectBackgroundMessage::CharGenSelectBackgroundMessage()
+inline CharGenSelectBackgroundMessage::CharGenSelectBackgroundMessage()
 {
     creatureId = 0;
     previousBackgroundId = 0;
     backgroundId = 0;
     rebuildPaperdoll = 0;
 }
+
+#pragma inline_depth(0)
+void dao_emit_CharGenSelectBackgroundMessage_ctor(void *p)
+{
+    ::new (p) CharGenSelectBackgroundMessage();
+}
+#pragma inline_depth()
 
 // From src/Messaging/0x00734CB0_CharGenSelectBackgroundMessage_GetType.cpp
 // FUNCTION: 0x00734CB0

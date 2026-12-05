@@ -1,6 +1,7 @@
 #include "CharGenSelectGenderMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
+#include <new>
 
 Messages::ClassInfo CharGenSelectGenderMessage::s_classInfo = {-1, 0};
 unsigned int CharGenSelectGenderMessage::GetType::s_guard;
@@ -8,13 +9,20 @@ unsigned int CharGenSelectGenderMessage::GetType::s_guard;
 // From
 // src/Messaging/0x007347F0_CharGenSelectGenderMessage_CharGenSelectGenderMessage.cpp
 // FUNCTION: 0x007347F0
-CharGenSelectGenderMessage::CharGenSelectGenderMessage()
+inline CharGenSelectGenderMessage::CharGenSelectGenderMessage()
 {
     creatureId = 0;
     previousGenderId = 0;
     genderId = 0;
     rebuildPaperdoll = 0;
 }
+
+#pragma inline_depth(0)
+void dao_emit_CharGenSelectGenderMessage_ctor(void *p)
+{
+    ::new (p) CharGenSelectGenderMessage();
+}
+#pragma inline_depth()
 
 // From src/Messaging/0x00734810_CharGenSelectGenderMessage_GetType.cpp
 // FUNCTION: 0x00734810

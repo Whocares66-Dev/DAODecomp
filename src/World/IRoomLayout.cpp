@@ -90,46 +90,6 @@ struct RoomModelUseCompare : stdext::hash_compare<RoomModelUse>
 
 typedef stdext::hash_map<RoomModelUse, int, RoomModelUseCompare> RoomModelCounts;
 
-static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBaseObject **scene)
-{
-    bool available = *room->pendingObjects.GetOrDefault(i) != 0;
-    if (available == true)
-    {
-        if (scene[i])
-            delete scene[i];
-        scene[i] = reinterpret_cast<Graphics::IBaseObject *>(*room->pendingObjects.GetOrDefault(i));
-        scene[i]->SetRoom(room);
-        scene[i]->SetFlagBits(0x8000);
-        *room->pendingObjects.GetOrDefault(i) = 0;
-    }
-    return available;
-}
-
-// Keep indexed access inline when Unload calls vector::size out of line.
-static __forceinline GraphicsStructures::Object *&RoomObjectAt(
-    ECBase::ECDynArray<GraphicsStructures::Object *> &objects, unsigned int index)
-{
-    if (objects.RawFirst() != 0 && index < objects.InlineSize())
-        return objects.CheckedAt(index);
-    return ECBase::ECDynArray<GraphicsStructures::Object *>::s_default;
-}
-
-static __forceinline Graphics::IBaseObject *RoomBaseObjectAt(ECBase::ECDynArray<GraphicsStructures::Object *> &objects,
-                                                             unsigned int index)
-{
-    return reinterpret_cast<Graphics::IBaseObject *>(RoomObjectAt(objects, index));
-}
-
-static __forceinline EC::ModelPlacementArray *ModelPlacementsOf(CRoom *room)
-{
-    return reinterpret_cast<EC::ModelPlacementArray *>(room->GetModelPlacements());
-}
-
-static __forceinline unsigned int ListPointerCount(const Gff4::StructReader::ListPointer &list)
-{
-    return list.data && list.offset != ~0u ? *reinterpret_cast<const unsigned int *>(list.data + list.offset) : 0;
-}
-
 static __forceinline void ResetDarkness(Math::SineFade &fade)
 {
     fade.from = 1.0f;

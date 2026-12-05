@@ -2832,25 +2832,6 @@ int CCObject::AddPlayAnimationSubAction(CCObject *self, int animationId, int fro
     return 0;
 }
 
-SubActionProgress *CCObject::GetOrCreateSubActionProgress()
-{
-    return 0;
-}
-
-bool CCObject::InMeleeReach(CCCreature *, Math::Vector4f *)
-{
-    return true;
-}
-
-short CCObject::GetAction(unsigned int)
-{
-    return 0;
-}
-
-void CCObject::SetCurrentHealth(int, int)
-{
-}
-
 // FUNCTION: 0x007A6150
 int CSSubActionHandler::AttackPrepare(SubAction *subAction, CCObject *owner)
 {
@@ -5091,14 +5072,4 @@ int CSSubActionHandler::HandleAction29(SubAction *, CCObject *)
 int CSSubActionHandler::HandleAction31(SubAction *, CCObject *)
 {
     return 1;
-}
-
-// The animation subaction builder inlines the placement constructor.
-inline AnimationPlacement::AnimationPlacement() : pos(0.0f, 0.0f, 0.0f)
-{
-    targetYaw = 0.0f;
-    hasTargetYaw = false;
-    rootMotionDurationFraction = 1.0f;
-    hasTargetPosition = false;
-    unk28 = false;
 }

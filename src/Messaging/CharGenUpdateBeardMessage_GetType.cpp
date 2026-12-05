@@ -4,6 +4,7 @@
 #include "CharGenUpdateBeardMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
+#include <new>
 
 Messages::ClassInfo CharGenUpdateBeardMessage::s_classInfo = {-1, 0};
 
@@ -27,10 +28,17 @@ void *CharGenUpdateBeardMessage::GetType()
 }
 
 // FUNCTION: 0x007344A0
-CharGenUpdateBeardMessage::CharGenUpdateBeardMessage()
+inline CharGenUpdateBeardMessage::CharGenUpdateBeardMessage()
 {
     beardValue = 0;
 }
+
+#pragma inline_depth(0)
+void dao_emit_CharGenUpdateBeardMessage_ctor(void *p)
+{
+    ::new (p) CharGenUpdateBeardMessage();
+}
+#pragma inline_depth()
 
 // From src/Messaging/0x007344C0_CharGenUpdateBeardMessage_InitType.cpp
 // FUNCTION: 0x007344C0

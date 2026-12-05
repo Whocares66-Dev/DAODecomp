@@ -282,7 +282,7 @@ bool FacialAnimation::FacialAnimationManager::UnloadBlueprintsOf(void *blueprint
 
 // FUNCTION: 0x0084CBF0 StringMap<FacialAnimation::FacialAnimationBlueprint *,ECBase::ECString>::Advance
 template void StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECString>::Advance(Cursor *);
-// FUNCTION: 0x0084CBF0 StringMap<OC3Ent::Face::FxAnimSet *,ECBase::ECString>::Advance
+// ICF-folded with 0x0084CBF0 above (same machine code).
 template void StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString>::Advance(Cursor *);
 
 // FUNCTION: 0x0084CD70
@@ -832,6 +832,7 @@ void FacialAnimation::FacialAnimationManager::vf38()
 {
 }
 
+ECBase::ECString FacialAnimation::FacialAnimationManager::s_fxaExtension(L".fxa");
 ECBase::ECString FacialAnimation::FacialAnimationManager::s_fxeExtension(L".fxe");
 
 // Globals the exe builds at start-up: named by address, no code of ours reads them yet. Where a line says so, the unit

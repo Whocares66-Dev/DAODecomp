@@ -45,7 +45,7 @@ inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)
 
 // From src/Core/0x004519D0_Math_Vector4f_Distance.cpp
 // FUNCTION: 0x004519D0
-float __cdecl Math::Vector4f::Distance(const Vector4f &a, const Vector4f &b)
+inline __declspec(noinline) float __cdecl Math::Vector4f::Distance(const Vector4f &a, const Vector4f &b)
 {
     __m128 d = _mm_sub_ps(a.v, b.v);
     float s = (d.m128_f32[1] * d.m128_f32[1] + d.m128_f32[0] * d.m128_f32[0]) + d.m128_f32[2] * d.m128_f32[2];
@@ -53,6 +53,8 @@ float __cdecl Math::Vector4f::Distance(const Vector4f &a, const Vector4f &b)
 }
 
 extern __declspec(selectany) float (*const g_vector3MagnitudeEntry)(const Vector3 &) = &Vector3::Magnitude;
+extern __declspec(selectany) float(__cdecl *const g_vector4fDistanceEntry)(
+    const Math::Vector4f &, const Math::Vector4f &) = &Math::Vector4f::Distance;
 
 // FUNCTION: 0x00451A30
 Vector3 Vector3::Normalized(const Vector3 &v)

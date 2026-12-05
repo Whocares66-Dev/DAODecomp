@@ -14,10 +14,6 @@ template <> void __declspec(nothrow) ECBase::ECDynArray<void *>::RemoveValue(voi
 typedef std::vector<SmartData::IAttribute *> AttributePointers;
 
 typedef std::vector<SmartData::TokenPath> TokenPaths;
-// FUNCTION: 0x005C7860 ECBase::ECDynArray<SmartData::TokenPath>::~ECDynArray
-template <> ECBase::ECDynArray<SmartData::TokenPath>::~ECDynArray()
-{
-}
 
 static __forceinline void **GetObserverSlot(std::vector<void *> &observers, unsigned index)
 {

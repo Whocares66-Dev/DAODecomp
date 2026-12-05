@@ -1,6 +1,7 @@
 #include "CharGenSelectClassMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
+#include <new>
 
 Messages::ClassInfo CharGenSelectClassMessage::s_classInfo = {-1, 0};
 unsigned int CharGenSelectClassMessage::GetType::s_guard;
@@ -8,10 +9,17 @@ unsigned int CharGenSelectClassMessage::GetType::s_guard;
 // From
 // src/Messaging/0x00734A50_CharGenSelectClassMessage_CharGenSelectClassMessage.cpp
 // FUNCTION: 0x00734A50
-CharGenSelectClassMessage::CharGenSelectClassMessage()
+inline CharGenSelectClassMessage::CharGenSelectClassMessage()
     : creatureId(0), previousClassId(0), classId(0), rebuildPaperdoll(0)
 {
 }
+
+#pragma inline_depth(0)
+void dao_emit_CharGenSelectClassMessage_ctor(void *p)
+{
+    ::new (p) CharGenSelectClassMessage();
+}
+#pragma inline_depth()
 
 // From src/Messaging/0x00734A70_CharGenSelectClassMessage_GetType.cpp
 // FUNCTION: 0x00734A70

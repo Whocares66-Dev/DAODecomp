@@ -9,6 +9,7 @@
 
 #include "GFxLog.h"
 #include "GFxStringBuiltins.h"
+#include "NoWinClassMacros.h"
 
 #include <stdio.h>
 

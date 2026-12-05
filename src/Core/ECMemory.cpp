@@ -15,13 +15,13 @@
 #include "ECMemory/PoolScope.h"
 #include "ECPrivate/Block.h"
 
-extern ECPrivate::MemoryManager *g_memoryManager;
+ECPrivate::MemoryManager *g_memoryManager;
 
 int g_ecMemoryInitialized = -1;
 
 namespace ECMemory
 {
-extern bool s_poolFallbackEnabled;
+bool s_poolFallbackEnabled;
 
 }
 

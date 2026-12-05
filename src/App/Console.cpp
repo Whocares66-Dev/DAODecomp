@@ -193,12 +193,6 @@ template <> inline __declspec(noinline) void *Core::ListQueue<void *>::PopFront(
 
 class Command;
 
-// folded in the exe with Stub::GetDword_0x8 (0x007B51E0)
-template <> __declspec(noinline) unsigned int Core::ListQueue<Command *>::GetSize() const
-{
-    return this->size();
-}
-
 // FUNCTION: 0x00840D60
 void Console::Console::SetViewportHeight(int height)
 {
