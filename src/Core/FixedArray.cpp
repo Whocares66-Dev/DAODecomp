@@ -62,12 +62,12 @@ template <> void FixedArray<unsigned int>::Resize(unsigned int count)
 }
 
 // FUNCTION: 0x00750FD0
-template <> void FixedArray<unsigned int>::Copy(const FixedArray &source, unsigned int count)
+template <> void FixedArray<void *>::Copy(const FixedArray &source, unsigned int count)
 {
     this->count = count;
     if (count <= 0)
         return;
-    data = new unsigned int[count]();
+    data = new void *[count]();
     unsigned int i = 0;
     if (this->count > 0)
     {
@@ -80,7 +80,7 @@ template <> void FixedArray<unsigned int>::Copy(const FixedArray &source, unsign
 }
 
 // FUNCTION: 0x00751040
-template <> FixedArray<unsigned int>::FixedArray(const FixedArray &source)
+template <> FixedArray<void *>::FixedArray(const FixedArray &source)
 {
     data = 0;
     count = 0;
