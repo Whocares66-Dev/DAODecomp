@@ -130,6 +130,19 @@ struct AchievementManagerCallbacks : Fesl::AchievementManagerImpl
     void FUN_0043BBD0(Fesl::TxnPacket *owner, int unused);
 };
 
+static __forceinline Fesl::AchievementDefinitionEntry *FindDefinition(Fesl::GroupMap &groups, const char *key)
+{
+    Fesl::GroupMap::iterator it = groups.begin();
+    Fesl::GroupMap::iterator end = groups.end();
+    for (; it != end; ++it)
+    {
+        Fesl::AchievementDefinitionEntry *found = it->second.FindEntry(key);
+        if (found)
+            return found;
+    }
+    return 0;
+}
+
 // Copies response achievements into the pending list and queues completion.
 // From src/ThirdParty_Fesl/0x0043BBD0_FUN_0043BBD0.cpp
 // FUNCTION: 0x0043BBD0
@@ -145,24 +158,18 @@ void AchievementManagerCallbacks::FUN_0043BBD0(Fesl::TxnPacket *owner, int unuse
         {
             Fesl::AchievementGrant record;
             strncpy(record.name, achievement.name, 32);
-            Fesl::GroupMap::iterator p = groups.begin();
-            Fesl::GroupMap::iterator last = groups.end();
-            for (; p != last; ++p)
+            Fesl::AchievementDefinitionEntry *found = FindDefinition(groups, achievement.name);
+            if (found)
             {
-                void *found = p->second.FindEntry(achievement.name);
-                if (found)
-                {
-                    const char *name = reinterpret_cast<const char *>(found) + 0x18;
-                    if (name == 0)
-                        record.key[0] = 0;
-                    else
-                        strncpy(record.key, name, 32);
-                    record.count = achievement.count;
-                    record.owner = achievement.owner;
-                    record.date = achievement.date;
-                    ownedGrants.values.push_back(record);
-                    break;
-                }
+                const char *name = found->name;
+                if (name == 0)
+                    record.key[0] = 0;
+                else
+                    strncpy(record.key, name, 32);
+                record.count = achievement.count;
+                record.owner = achievement.owner;
+                record.date = achievement.date;
+                ownedGrants.values.push_back(record);
             }
         }
         if (!ownedGrants.Count())

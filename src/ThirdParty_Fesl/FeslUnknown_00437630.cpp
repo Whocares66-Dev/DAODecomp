@@ -48,12 +48,6 @@ template <>
 template <>
 DefinitionPair *eastl::copy_impl<false, std::random_access_iterator_tag>::do_copy(DefinitionPair *, DefinitionPair *,
                                                                                   DefinitionPair *);
-__forceinline Fesl::AchievementDefinitionEntry::~AchievementDefinitionEntry()
-{
-}
-__forceinline Fesl::AttributedRecord::~AttributedRecord()
-{
-}
 
 template <> void eastl::ListBase<Fesl::AchievementAward, eastl::allocator>::DoClear();
 
@@ -423,19 +417,14 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
     for (unsigned i = 0; i < count; ++i)
     {
         AchievementGrant item;
-        const char *key = names[i];
-        GroupMap::iterator it = groups.begin(), end = groups.end();
-        for (; it != end; ++it)
+        AchievementDefinitionEntry *entry = FindDefinition(groups, names[i]);
+        if (entry)
         {
-            AchievementDefinitionEntry *entry = it->second.FindEntry(key);
-            if (!entry)
-                continue;
             CopyName(item.name, entry->key);
             CopyName(item.key, entry->name);
             if (owner)
                 item.owner = *owner;
             list->values.push_back(item);
-            break;
         }
     }
     AwardResults results;
@@ -542,19 +531,14 @@ void AchievementManagerImpl::PrimarySlot58(const void *ownerPtr, const char **na
     for (unsigned i = 0; i < count; ++i)
     {
         AchievementGrant item;
-        const char *key = names[i];
-        GroupMap::iterator it = groups.begin(), end = groups.end();
-        for (; it != end; ++it)
+        AchievementDefinitionEntry *entry = FindDefinition(groups, names[i]);
+        if (entry)
         {
-            AchievementDefinitionEntry *entry = it->second.FindEntry(key);
-            if (!entry)
-                continue;
             CopyName(item.name, entry->key);
             CopyName(item.key, entry->name);
             if (owner)
                 item.owner = *owner;
             list->values.push_back(item);
-            break;
         }
     }
     AwardResults results;

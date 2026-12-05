@@ -12,7 +12,9 @@ class AchievementDefinitionEntry : public AttributedRecord
     AchievementDefinitionEntry();
     AchievementDefinitionEntry(const AchievementDefinitionEntry &);            // 0x0043C3A0
     AchievementDefinitionEntry &operator=(const AchievementDefinitionEntry &); // 0x0043C430
-    virtual ~AchievementDefinitionEntry();                                     // 0x00439BC0
+    virtual ~AchievementDefinitionEntry()                                      // 0x00439BC0
+    {
+    }
     char key[32];
     int points;
     int awardIndex;

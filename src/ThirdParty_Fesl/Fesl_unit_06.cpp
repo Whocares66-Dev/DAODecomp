@@ -3,25 +3,6 @@
 #include "Fesl/FeslUnknown_00429F00.h"
 #include "ServiceHubImpl.h"
 
-namespace Fesl
-{
-static __forceinline TransactionCanceller *Transactions()
-{
-    AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    return service ? service->vf00() : 0;
-}
-
-inline AwardHistoryList::~AwardHistoryList()
-{
-}
-
-inline AchievementAward::~AchievementAward()
-{
-    if (Transactions())
-        Transactions()->CancelByOwner(this);
-}
-} // namespace Fesl
-
 // Scalar deleting destructor of FeslUnknown_00439280 (vftable 0x00AE5674, base 0x00AE1A0C).
 // FUNCTION: 0x00439280 Fesl::AwardHistoryList::`scalar deleting destructor'
 

@@ -102,23 +102,8 @@ extern Fesl::AchievementAwardList::Compare DAT_00BF1E08;
 
 namespace Fesl
 {
-static __forceinline TransactionCanceller *Transactions()
-{
-    AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    return service ? service->vf00() : 0;
-}
-
-__forceinline AwardHistoryList::~AwardHistoryList()
-{
-}
-
 // Cancels the award's pending transactions, then destroys its history.
-// FUNCTION: 0x004392B0
-inline __declspec(noinline) AchievementAward::~AchievementAward()
-{
-    if (Transactions())
-        Transactions()->CancelByOwner(this);
-}
+// FUNCTION: 0x004392B0 Fesl::AchievementAward::~AchievementAward
 
 // FUNCTION: 0x00439930 Fesl::AchievementAward::`scalar deleting destructor'
 

@@ -60,19 +60,8 @@ void eastl::insertion_sort(eastl::list<Fesl::AchievementGrant>::iterator, eastl:
 
 namespace Fesl
 {
-static __forceinline TransactionCanceller *Transactions()
-{
-    AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    return service ? service->vf00() : 0;
-}
-
 // Cancels the award's pending transactions, then destroys its history and date.
-// FUNCTION: 0x00438FB0
-inline __declspec(noinline) AchievementGrant::~AchievementGrant()
-{
-    if (Transactions())
-        Transactions()->CancelByOwner(this);
-}
+// FUNCTION: 0x00438FB0 Fesl::AchievementGrant::~AchievementGrant
 
 // FUNCTION: 0x00439620 Fesl::AchievementGrant::`scalar deleting destructor'
 

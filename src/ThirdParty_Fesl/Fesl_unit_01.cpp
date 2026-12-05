@@ -85,9 +85,6 @@ __forceinline AttributedRecord::AttributedRecord()
     name[0] = 0;
     displayName = 0;
 }
-__forceinline AttributedRecord::~AttributedRecord()
-{
-}
 __forceinline AchievementDefinitionEntry::AchievementDefinitionEntry()
 {
     key[0] = 0;
@@ -95,9 +92,6 @@ __forceinline AchievementDefinitionEntry::AchievementDefinitionEntry()
     awardIndex = -1;
     count = 0;
     binary = false;
-}
-__forceinline AchievementDefinitionEntry::~AchievementDefinitionEntry()
-{
 }
 
 // Sends a constructed request through the Fesl service when its state permits.

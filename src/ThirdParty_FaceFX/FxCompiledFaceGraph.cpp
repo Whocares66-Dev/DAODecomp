@@ -99,13 +99,7 @@ template <> __forceinline FxArray<float>::~FxArray()
 
 extern const FxCompiledNodeType g_fxCompiledNodeTypes[9];
 
-// FUNCTION: 0x00A09440
-void __fastcall InitializeCompiledHashBucket(FxCompiledHashBucket *bucket)
-{
-    bucket->data = 0;
-    bucket->capacity = 0;
-    bucket->count = 0;
-}
+// FUNCTION: 0x00A09440 OC3Ent::Face::FxCompiledHashBucket::`default constructor closure'
 
 // FUNCTION: 0x00A19AC0
 int FxCompiledFaceGraphNode::GetCompiledNodeType(FxFaceGraphNode *node)
@@ -589,11 +583,6 @@ void FxCompiledFaceGraph::Compile(FxFaceGraph *graph)
 }
 
 void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end);
-
-// Folded with FxArray<...>::FxArray at 0x00A09440.
-FxCompiledHashBucket::FxCompiledHashBucket() : data(0), capacity(0), count(0)
-{
-}
 
 // Folded with FxArray<FxArchive::ClassVersion>::~FxArray at 0x00A09450.
 FxCompiledHashBucket::~FxCompiledHashBucket()

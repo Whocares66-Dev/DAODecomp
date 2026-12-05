@@ -21,16 +21,6 @@ template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, Attr
 
 namespace Fesl
 {
-// The definition record's destructors are inline here (the record units expand them; vf30 also calls the
-// out-of-line copy 0x00439BC0 this unit emits).
-inline AchievementDefinitionEntry::~AchievementDefinitionEntry()
-{
-}
-
-inline AttributedRecord::~AttributedRecord()
-{
-}
-
 static __forceinline AchievementManagerImpl *GetAchievementManager()
 {
     return static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());

@@ -33,10 +33,6 @@ eastl::generic_iterator<EntryPair *, void> eastl::uninitialized_copy_impl(eastl:
                                                                           eastl::generic_iterator<EntryPair *, void>,
                                                                           eastl::false_type);
 
-__forceinline Fesl::AttributedRecord::~AttributedRecord()
-{
-}
-
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 
 struct AchievementManagerCallbacks : Fesl::AchievementManagerImpl

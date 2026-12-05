@@ -15,16 +15,6 @@ ErrorTree::iterator ErrorTree::DoInsertValueImpl(ErrorTree::node_type *pNodePare
 typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
 template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
 
-namespace Fesl
-{
-__forceinline AttributedRecord::~AttributedRecord()
-{
-}
-__forceinline AchievementDefinitionEntry::~AchievementDefinitionEntry()
-{
-}
-} // namespace Fesl
-
 struct FeslRecord
 {
     eastl::string key;

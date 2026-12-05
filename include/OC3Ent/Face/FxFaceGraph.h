@@ -35,13 +35,15 @@ struct FxFaceGraphNodeHashEntry
     __forceinline FxFaceGraphNodeHashEntry()
     {
     }
-    __forceinline FxFaceGraphNodeHashEntry(const FxString &s, FxFaceGraphNode *n)
+    __forceinline FxFaceGraphNodeHashEntry(const FxString &s, FxFaceGraphNode *const &n)
         : name(s, FxString::CopyBuffer()), node(n)
     {
     }
     FxString name;
     FxFaceGraphNode *node;
 };
+
+template <> __declspec(noalias) void FxArray<FxFaceGraphNodeHashEntry>::PushBack(const FxFaceGraphNodeHashEntry &entry);
 
 struct FxFaceGraphNodeHash : public FxHashTable
 {

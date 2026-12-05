@@ -17,20 +17,6 @@ template <> TransactionVector::~vector();
 
 // The achievement groups' list clear (FeslUnknown_00440040's list) destroys every group, its award list, each
 // award's history and date inline.
-namespace Fesl
-{
-static __forceinline TransactionCanceller *Transactions()
-{
-    AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    return service ? service->vf00() : 0;
-}
-} // namespace Fesl
-
-__forceinline Fesl::AchievementGrant::~AchievementGrant()
-{
-    if (Transactions())
-        Transactions()->CancelByOwner(this);
-}
 
 // From src/ThirdParty_Fesl/0x0043F110_FUN_0043F110.cpp
 // FUNCTION: 0x0043F110 eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::DoClear

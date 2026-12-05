@@ -28,16 +28,6 @@ template <> void eastl::ListBase<Fesl::FeslDateTime, eastl::allocator>::DoClear(
 void __fastcall FUN_00441010(Fesl::AchievementManagerImpl *);
 ServiceHubImpl *FUN_0041E250();
 
-namespace Fesl
-{
-__forceinline AttributedRecord::~AttributedRecord()
-{
-}
-__forceinline AchievementDefinitionEntry::~AchievementDefinitionEntry()
-{
-}
-} // namespace Fesl
-
 // From src/ThirdParty_Fesl/0x00440D80_FUN_00440D80.cpp
 // FUNCTION: 0x00440D80
 void Fesl::AchievementGroupEntry::InsertEntry(const AchievementDefinitionEntry &value)

@@ -12,21 +12,6 @@ void AwardList::DoInsert<AwardList::const_iterator>(eastl::ListNodeBase *, Award
                                                     AwardList::const_iterator, eastl::false_type);
 template <> void eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::DoClear();
 
-namespace Fesl
-{
-static __forceinline TransactionCanceller *Transactions()
-{
-    AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    return service ? service->vf00() : 0;
-}
-
-__forceinline AchievementGrant::~AchievementGrant()
-{
-    if (Transactions())
-        Transactions()->CancelByOwner(this);
-}
-} // namespace Fesl
-
 // Rebuilds the achievement groups from the current records.
 // From src/ThirdParty_Fesl/0x0043FB30_FUN_0043FB30.cpp
 // FUNCTION: 0x0043FB30
