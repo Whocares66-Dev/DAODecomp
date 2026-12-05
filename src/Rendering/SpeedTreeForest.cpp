@@ -895,6 +895,12 @@ Physics::PhysicsActor *CInstancePhysicsNode::GetPhysicsActor()
     return unk4;
 }
 
+// the exe folds this trivial body with GFxCharacterHandle::ReleaseCharacter (0x0097B350)
+void CInstancePhysicsNode::ClearPhysicsActor()
+{
+    unk4 = 0;
+}
+
 // the exe folds this trivial body with Stub::GetDword_0x50 (0x00875220)
 Physics::ISimulatable *CInstancePhysicsNode::GetOwnerSimulatable()
 {

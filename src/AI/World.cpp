@@ -6,23 +6,6 @@
 #include "Pathfinding/MapSearchEnvironment.h"
 #include <vector>
 
-template <class T> struct AllocationGuard
-{
-    T *ptr;
-    __forceinline AllocationGuard(T *p) : ptr(p)
-    {
-    }
-    __forceinline ~AllocationGuard() throw()
-    {
-        if (ptr)
-            ::operator delete(ptr);
-    }
-    __forceinline void release()
-    {
-        ptr = 0;
-    }
-};
-
 namespace Pathfinding
 {
 struct AreaGrid
@@ -67,17 +50,18 @@ __declspec(align(16)) struct AlignedVec4Rec
 // FUNCTION: 0x00A454D0
 Pathfinding::World *Pathfinding::World::CreateInstance()
 {
-    World *p = s_instance;
-    if (!p)
+    if (!s_instance)
     {
-        p = (World *)::operator new(sizeof(World));
-        AllocationGuard<World> guard(p);
-        if (p)
-            p->World::World();
-        else
-            p = 0;
-        guard.release();
-        s_instance = p;
+        // Inlined derived/wrapper ctor keeps `esi` live across `World::World`
+        // while letting `new` emit the exact compiler-generated `operator delete`
+        // unwind funclet at 0x00ACBE50 (instead of an AllocationGuard dtor).
+        struct Instance : World
+        {
+            __forceinline Instance()
+            {
+            }
+        };
+        s_instance = new Instance();
     }
     return s_instance;
 }

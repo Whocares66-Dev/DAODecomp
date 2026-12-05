@@ -18,6 +18,9 @@ class CollisionObject
     CollisionObject &operator=(const CollisionObject &source);
     // Four 64-byte matrices at +0x10. Integer storage preserves the stack-buffer
     // classification of the original callers while retaining 16-byte alignment.
-    __declspec(align(16)) int matrices[64];
+    union {
+        __declspec(align(16)) int matrices[64];
+        __m128 rows[16];
+    };
 };
 } // namespace Math

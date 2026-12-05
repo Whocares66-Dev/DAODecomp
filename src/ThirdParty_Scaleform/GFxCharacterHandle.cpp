@@ -47,6 +47,7 @@ void GFxCharacterHandle::ChangeName(const GASString &name, GFxASCharacter *paren
 }
 
 // Shared ICF stub (0x0097B350).
+// FUNCTION: 0x0097B350
 void GFxCharacterHandle::ReleaseCharacter()
 {
     pCharacter = 0;
