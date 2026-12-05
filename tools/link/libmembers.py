@@ -137,11 +137,58 @@ def _match_section(code, base, cands, masked, roffs, early_reloc):
     return hits
 
 
+def _match_raw_in_ranges(code, base, stem, masked, roffs):
+    """Scan raw .text inside stem's ranges for a section whose start is absent from ex['fns']."""
+    mlen = len(masked)
+    if mlen < 32:
+        return []
+    rel = {r + j for r in roffs for j in range(4) if r + j < mlen}
+    best_off = best_len = 0
+    i = 0
+    while i < mlen:
+        if i not in rel:
+            j = i + 1
+            while j < mlen and j not in rel:
+                j += 1
+            if j - i > best_len:
+                best_off, best_len = i, j - i
+            i = j
+        else:
+            i += 1
+    if best_len < 8:
+        return []
+    needle = masked[best_off : best_off + best_len]
+    hits = []
+    for lo, hi in _ranges(stem):
+        o_lo = max(0, lo - base)
+        o_hi = min(len(code), hi - base)
+        pos = o_lo
+        while True:
+            idx = code.find(needle, pos, o_hi)
+            if idx < 0:
+                break
+            start = idx - best_off
+            if o_lo <= start and start + mlen <= o_hi:
+                if not roffs:
+                    ok = code[start : start + mlen] == masked
+                else:
+                    cand = bytearray(code[start : start + mlen])
+                    for r in roffs:
+                        if r + 4 <= mlen:
+                            cand[r : r + 4] = b"\0\0\0\0"
+                    ok = bytes(cand) == masked
+                if ok:
+                    hits.append(base + start)
+            pos = idx + 1
+    return hits
+
+
 def place(ex, outdir, libs):
     """Write the members of libs as objects; return [dict(path, key, lib, member, comdats={name: address})] for the
     members placed in the exe, in key order."""
     base, code, entry_va = _exe_code()
     starts = ex["fns"]
+    starts_set = set(starts)
     index = collections.defaultdict(list)
     for a in starts:
         o = a - base
@@ -163,6 +210,7 @@ def place(ex, outdir, libs):
         d = Path(outdir) / "libobjs" / stem
         d.mkdir(parents=True, exist_ok=True)
         lib_candidates = []
+        icf_alias_candidates = []
         for n, (mname, body, syms) in enumerate(L.read_archive(lib)):
             path = d / (
                 "%03d-%s.obj"
@@ -182,6 +230,27 @@ def place(ex, outdir, libs):
             has_crt_init = any(
                 sec["name"].startswith(".CRT$X") for sec in c.sections[1:]
             )
+            real_secs = [
+                sec
+                for sec in c.sections[1:]
+                if not sec["name"].startswith((".debug", ".drectve"))
+            ]
+            pure_comdat = None
+            if (
+                not has_crt_init
+                and len(real_secs) == 1
+                and (real_secs[0]["flags"] & SCN_CODE)
+                and (real_secs[0]["flags"] & SCN_COMDAT)
+                and not real_secs[0]["relocs"]
+                and len(real_secs[0]["data"]) >= 3
+            ):
+                ext0 = ""
+                for s in c.section_symbols(real_secs[0]["index"]):
+                    if s["storage"] == 2:
+                        ext0 = s["name"]
+                        break
+                if ext0:
+                    pure_comdat = (ext0, bytes(real_secs[0]["data"]))
             found, comdats = [], {}
             for sec in c.sections[1:]:
                 if not sec["flags"] & SCN_CODE or len(sec["data"]) < 4:
@@ -194,16 +263,32 @@ def place(ex, outdir, libs):
                     cands = [
                         a for a in index.get(masked[:3], ()) if _in_ranges(stem, a)
                     ]
-                if not cands:
-                    continue
-                hits = _match_section(code, base, cands, masked, roffs, early_reloc)
-                if not hits:
-                    continue
+                hits = (
+                    _match_section(code, base, cands, masked, roffs, early_reloc)
+                    if cands
+                    else []
+                )
                 ext_sym = ""
                 for s in c.section_symbols(sec["index"]):
                     if s["storage"] == 2:
                         ext_sym = s["name"]
                         break
+                if (
+                    not hits
+                    and not has_crt_init
+                    and ext_sym
+                    and (sec["flags"] & SCN_COMDAT)
+                    and len(sec["data"]) >= 32
+                ):
+                    raw_hits = [
+                        a
+                        for a in _match_raw_in_ranges(code, base, stem, masked, roffs)
+                        if a not in starts_set
+                    ]
+                    if len(raw_hits) == 1:
+                        hits = raw_hits
+                if not hits:
+                    continue
                 ext_nm = (
                     _norm(L.undecorate(ext_sym, 0x1000) if ext_sym.startswith("?") else ext_sym)
                     if ext_sym
@@ -249,11 +334,17 @@ def place(ex, outdir, libs):
                         _found=set(found),
                         _named=set(named),
                         _has_crt_init=has_crt_init,
+                        _pure_comdat=pure_comdat,
                     )
                 )
+            elif pure_comdat is not None:
+                icf_alias_candidates.append((str(path), mname, pure_comdat))
         # Drop by_name=False members whose matched addresses are all already claimed by by_name=True members
         # (prevents phantom pulls via shared COMDAT/masked helpers like cerr.obj, wexecve.obj, NXU_GraphicsMesh.obj),
         # and never force-link an unnamed member carrying .CRT$X* dynamic initializers.
+        # Exception: pure single-COMDAT, zero-relocation ICF aliases (e.g. libcmt ldiv.obj -> div, initcoll.obj ->
+        # _matherr) carry no data/CRT sections and must be ordered at their folded VA so link.exe does not drag the
+        # folded function to the end of .text.
         claimed = set()
         for r in lib_candidates:
             if r["by_name"]:
@@ -265,11 +356,34 @@ def place(ex, outdir, libs):
                 if r["_has_crt_init"]:
                     continue
                 unclaimed = r["_found"] - claimed
-                if not unclaimed:
-                    continue
-                r["key"] = min(unclaimed)
-                r["bytes_at"] = r["key"]
-                rows.append(r)
+                if unclaimed:
+                    r["key"] = min(unclaimed)
+                    r["bytes_at"] = r["key"]
+                    rows.append(r)
+                elif r["_pure_comdat"] is not None:
+                    icf_alias_candidates.append((r["path"], r["member"], r["_pure_comdat"]))
+        for apath, mname, (ext0, raw_bytes) in icf_alias_candidates:
+            ahits = [
+                a
+                for a in sorted(claimed)
+                if _in_ranges(stem, a)
+                and 0 <= a - base
+                and code[a - base : a - base + len(raw_bytes)] == raw_bytes
+            ]
+            if len(ahits) == 1:
+                a0 = ahits[0]
+                rows.append(
+                    dict(
+                        path=apath,
+                        key=a0,
+                        lib=stem,
+                        member=mname,
+                        comdats={ext0: a0},
+                        by_name=False,
+                        bytes_at=a0,
+                        _keep_icf_alias=True,
+                    )
+                )
     # identical code in several members (the C runtime's entry variants, tiny stubs) matches one exe address; the exe
     # has one copy (ICF): keep the members whose symbol names the address table gives there, else the first member
     groups = collections.defaultdict(list)
@@ -278,11 +392,14 @@ def place(ex, outdir, libs):
     keep = []
     for g in groups.values():
         named = [r for r in g if r["by_name"]]
-        keep += named or g[:1]
+        aliases = [r for r in g if r.get("_keep_icf_alias")]
+        keep += (named or g[:1]) + [r for r in aliases if r not in (named or g[:1])]
     for r in keep:
         r.pop("_found", None)
         r.pop("_named", None)
         r.pop("_has_crt_init", None)
+        r.pop("_pure_comdat", None)
+        r.pop("_keep_icf_alias", None)
     rows = keep
     if os.environ.get("DAO_MEMBER_RANGE"):
         a, b = (int(x, 16) for x in os.environ["DAO_MEMBER_RANGE"].split("-"))
