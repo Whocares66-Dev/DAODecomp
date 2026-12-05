@@ -158,9 +158,6 @@ void __cdecl operator delete(void *memory) throw()
     ECMemory::Free(memory);
 }
 
-// From src/Core/0x004C0350_WideEqualNoCase.cpp
-// Candidate for 0x004C0350 WideEqualNoCase.
-
 // From src/Core/0x004CA9A0_Crc32Wide.cpp
 extern const unsigned int g_crc32Table[256];
 
