@@ -84,6 +84,19 @@ void Joint::GetActors(void **out1, void **out2)
 }
 } // namespace Physics
 
+// Emit the inline destructor for the owner-unit byte and vftable checks.
+#pragma inline_depth(0)
+namespace Physics
+{
+void DestroyIPhysicsJointInPlace(IPhysicsJoint *joint)
+{
+    joint->IPhysicsJoint::~IPhysicsJoint();
+}
+} // namespace Physics
+#pragma inline_depth()
+
+// FUNCTION: 0x0083A680 Physics::IPhysicsJoint::~IPhysicsJoint
+
 // From src/Physics/0x0083A6B0_Physics_Joint_Joint.cpp
 // FUNCTION: 0x0083A6B0
 Physics::Joint::Joint(void *owner)

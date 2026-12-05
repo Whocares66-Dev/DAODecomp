@@ -1,10 +1,23 @@
-// The original translation unit of the object 0x00832CD0..0x00833670 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00831F90..0x00833670 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
+
+#include "Physics/D6Joint.h"
+
+void __cdecl operator delete(void *) throw();
+
+// From src/Physics/0x00831FC0_Physics_D6Joint_scalardeletingdestructor.cpp
+
+#include "Physics/DistanceJoint.h"
+#include "Physics/FixedJoint.h"
+#include "Physics/PointInPlaneJoint.h"
+#include "Physics/PointOnLineJoint.h"
+#include "Physics/PrismaticJoint.h"
+#include "Physics/PulleyJoint.h"
+#include "Physics/SphericalJoint.h"
 
 #include "VC8StringOperations.h"
 #include "Physics/JointPrototype.h"
 #include "Physics/D6JointPrototype.h"
-#include "Physics/D6Joint.h"
 #include "Physics/PhysicsActor.h"
 #include "Physics/PhysicsScene.h"
 #include <xmmintrin.h>
@@ -108,7 +121,6 @@ void Physics::CylindricalJointPrototype::GetMemoryFootprint(int *size, int *othe
 }
 
 #include "Physics/SphericalJointPrototype.h"
-#include "Physics/SphericalJoint.h"
 
 namespace Physics
 {
@@ -159,11 +171,115 @@ __forceinline SphericalJointPrototype::Springs::Springs()
 } // namespace Physics
 
 #include "Physics/PulleyJointPrototype.h"
-#include "Physics/PulleyJoint.h"
 
 namespace Physics
 {
 NxMotorDesc ToNxMotorDesc(const float *value);
+
+}
+
+#include "Physics/RevoluteJointPrototype.h"
+#include "Physics/RevoluteJoint.h"
+#include "Physics/ShapePrototype.h"
+
+__forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
+{
+    d->row[0] = s->row[0];
+    d->row[1] = s->row[1];
+    d->row[2] = s->row[2];
+    d->row[3] = s->row[3];
+}
+
+#include "Physics/DistanceJointPrototype.h"
+
+namespace Physics
+{
+// The executable folds this override with ShapePrototype::GetMemoryFootprint at
+// 0x008323E0.
+void PulleyJointPrototype::GetMemoryFootprint(int *size, int *other)
+{
+    *size = sizeof(*this);
+    *other = 0;
+}
+
+// FUNCTION: 0x00831FC0
+D6Joint *D6Joint::ScalarDelete(unsigned char flags)
+{
+    this->D6Joint::~D6Joint();
+    if (flags & 1)
+        operator delete(this);
+    return this;
+}
+
+// FUNCTION: 0x00831FF0
+DistanceJoint *DistanceJoint::ScalarDelete(unsigned char flags)
+{
+    this->DistanceJoint::~DistanceJoint();
+    if (flags & 1)
+        operator delete(this);
+    return this;
+}
+
+// FUNCTION: 0x00832020
+FixedJoint *FixedJoint::ScalarDelete(unsigned char flags)
+{
+    this->FixedJoint::~FixedJoint();
+    if (flags & 1)
+        operator delete(this);
+    return this;
+}
+
+// FUNCTION: 0x00832050
+PointInPlaneJoint *PointInPlaneJoint::ScalarDelete(unsigned char flags)
+{
+    this->PointInPlaneJoint::~PointInPlaneJoint();
+    if (flags & 1)
+        operator delete(this);
+    return this;
+}
+
+// FUNCTION: 0x00832080
+PointOnLineJoint *PointOnLineJoint::ScalarDelete(unsigned char flags)
+{
+    this->PointOnLineJoint::~PointOnLineJoint();
+    if (flags & 1)
+        operator delete(this);
+    return this;
+}
+
+} // namespace Physics
+
+// From
+// src/Physics/0x008320B0_Physics_PrismaticJoint_scalardeletingdestructor.cpp
+// FUNCTION: 0x008320B0
+Physics::PrismaticJoint *Physics::PrismaticJoint::ScalarDelete(unsigned char flags)
+{
+    this->PrismaticJoint::~PrismaticJoint();
+    if (flags & 1)
+        operator delete(this);
+    return this;
+}
+
+// From src/Physics/0x008320E0_Physics_PulleyJoint_scalardeletingdestructor.cpp
+// FUNCTION: 0x008320E0
+Physics::PulleyJoint *Physics::PulleyJoint::ScalarDelete(unsigned char flags)
+{
+    this->PulleyJoint::~PulleyJoint();
+    if (flags & 1)
+        operator delete(this);
+    return this;
+}
+
+namespace Physics
+{
+// FUNCTION: 0x00832140
+SphericalJoint *SphericalJoint::ScalarDelete(unsigned char flags)
+{
+    this->SphericalJoint::~SphericalJoint();
+    if (flags & 1)
+        operator delete(this);
+    return this;
+}
 
 // FUNCTION: 0x00832170
 JointPrototype::JointPrototype() : maxForce(s_infinity), maxTorque(s_infinity), collisionEnabled(true)
@@ -180,6 +296,42 @@ JointPrototype::JointPrototype(const ECBase::ECString &n)
     localAxisA = localAxisB = JointVec3(1.0f, 0.0f, 0.0f);
     localNormalA = localNormalB = JointVec3(0.0f, 0.0f, 1.0f);
     localAnchorA = localAnchorB = JointVec3(0.0f, 0.0f, 0.0f);
+}
+
+// FUNCTION: 0x00832370
+RevoluteJointPrototype::RevoluteJointPrototype() : spring(0.0f, 0.0f, 0.0f)
+{
+    projectionDistance = 1.0f;
+    projectionAngle = 0.0872f;
+}
+
+} // namespace Physics
+
+// From src/Physics/0x008323E0_Physics_ShapePrototype_GetMemoryFootprint.cpp
+// FUNCTION: 0x008323E0
+void Physics::ShapePrototype::GetMemoryFootprint(int *size, int *other)
+{
+    *size = 0xe0;
+    *other = 0;
+}
+
+namespace Physics
+{
+// Folded with ShapePrototype::GetMemoryFootprint at 0x008323E0.
+void RevoluteJointPrototype::GetMemoryFootprint(int *size, int *other)
+{
+    *size = sizeof(*this);
+    *other = 0;
+}
+
+// FUNCTION: 0x00832400 Physics::RevoluteJointPrototype::`scalar deleting destructor'
+
+// FUNCTION: 0x00832430
+RevoluteJointPrototype::RevoluteJointPrototype(const ECBase::ECString &name)
+    : JointPrototype(name), spring(0.0f, 0.0f, 0.0f)
+{
+    projectionDistance = 1.0f;
+    projectionAngle = 0.0872f;
 }
 
 // FUNCTION: 0x008324B0
@@ -221,6 +373,106 @@ D6JointPrototype::D6JointPrototype(const ECBase::ECString &name)
     static_cast<volatile float &>(gearRatio) = 1.0f;
     static_cast<volatile int &>(projectionMode) = 0;
     static_cast<volatile int &>(field_0x1C0) = -1;
+}
+
+// FUNCTION: 0x00832840
+DistanceJointPrototype::DistanceJointPrototype() : maxDistance(0.0f), minDistance(0.0f), spring(0.0f, 0.0f, 0.0f)
+{
+    flags = 0;
+}
+
+// FUNCTION: 0x00832880
+void DistanceJointPrototype::GetMemoryFootprint(int *size, int *other)
+{
+    *size = sizeof(*this);
+    *other = 0;
+}
+
+// FUNCTION: 0x008328A0 Physics::DistanceJointPrototype::`scalar deleting destructor'
+
+// FUNCTION: 0x008328D0
+DistanceJointPrototype::DistanceJointPrototype(const ECBase::ECString &name)
+    : JointPrototype(name), spring(0.0f, 0.0f, 0.0f)
+{
+    maxDistance = 0.0f;
+    flags = 0;
+    minDistance = 0.0f;
+}
+
+// FUNCTION: 0x00832920
+PulleyJointPrototype::PulleyJointPrototype()
+{
+    distance = 0.0f;
+    flags = 0;
+    stiffness = 1.0f;
+    ratio = 1.0f;
+}
+
+// FUNCTION: 0x00832980 Physics::PulleyJointPrototype::`scalar deleting destructor'
+
+// FUNCTION: 0x008329B0
+PulleyJointPrototype::PulleyJointPrototype(const ECBase::ECString &name) : JointPrototype(name)
+{
+    distance = 0.0f;
+    flags = 0;
+    stiffness = 1.0f;
+    ratio = 1.0f;
+}
+
+// FUNCTION: 0x00832A10
+SphericalJointPrototype::SphericalJointPrototype() : swingAxis(0.0f, 0.0f, 1.0f), swingLimit(0.0f, 0.0f, 1.0f)
+{
+    flags = 0;
+    projectionMode = 0;
+}
+
+// FUNCTION: 0x00832AD0
+void SphericalJointPrototype::GetMemoryFootprint(int *size, int *extra)
+{
+    *size = sizeof(*this);
+    *extra = 0;
+}
+
+// FUNCTION: 0x00832AF0 Physics::SphericalJointPrototype::`scalar deleting destructor'
+
+// FUNCTION: 0x00832B20
+SphericalJointPrototype::SphericalJointPrototype(const ECBase::ECString &name)
+    : JointPrototype(name), twist(1.0f), swingLimit(0.0f, 0.0f, 1.0f)
+{
+    flags = 0;
+    swingAxis = JointVec3(0.0f, 0.0f, 1.0f);
+    _ReadWriteBarrier();
+    projectionMode = 0;
+}
+
+// FUNCTION: 0x00832C00
+CylindricalJointPrototype::CylindricalJointPrototype()
+{
+}
+
+// FUNCTION: 0x00832C20 Physics::CylindricalJointPrototype::`scalar deleting destructor'
+
+// FUNCTION: 0x00832C50
+CylindricalJointPrototype::CylindricalJointPrototype(const ECBase::ECString &name) : JointPrototype(name)
+{
+}
+
+// From src/Physics/0x00832C70_Physics_JointPrototype_CopyCommonFieldsTo.cpp
+// FUNCTION: 0x00832C70
+void JointPrototype::CopyCommonFieldsTo(void *dest)
+{
+    char *s = (char *)this;
+    char *d = (char *)dest;
+    *(__m128 *)(d + 0x10) = *(__m128 *)(s + 0x10);
+    *(__m128 *)(d + 0x20) = *(__m128 *)(s + 0x20);
+    *(__m128 *)(d + 0x30) = *(__m128 *)(s + 0x30);
+    *(__m128 *)(d + 0x40) = *(__m128 *)(s + 0x40);
+    *(__m128 *)(d + 0x50) = *(__m128 *)(s + 0x50);
+    *(__m128 *)(d + 0x60) = *(__m128 *)(s + 0x60);
+    *(float *)(d + 0x70) = *(float *)(s + 0x70);
+    *(float *)(d + 0x74) = *(float *)(s + 0x74);
+    *(unsigned char *)(d + 0x78) = *(unsigned char *)(s + 0x78);
+    ((ECBase::ECString *)(d + 0x7c))->operator=(*(ECBase::ECString *)(s + 0x7c));
 }
 
 // FUNCTION: 0x00832CD0
@@ -273,6 +525,18 @@ D6JointPrototype *D6JointPrototype::Clone()
     return dest;
 }
 
+// FUNCTION: 0x00833150
+JointPrototype *DistanceJointPrototype::Clone()
+{
+    DistanceJointPrototype *dest = new DistanceJointPrototype(L"");
+    CopyCommonFieldsTo(dest);
+    dest->maxDistance = maxDistance;
+    dest->minDistance = minDistance;
+    dest->spring = spring;
+    dest->flags = flags;
+    return dest;
+}
+
 // FUNCTION: 0x00833250
 PulleyJointPrototype *PulleyJointPrototype::Clone()
 {
@@ -286,6 +550,21 @@ PulleyJointPrototype *PulleyJointPrototype::Clone()
     dest->flags = flags;
     dest->motor = motor;
     return dest;
+}
+
+// FUNCTION: 0x00833370
+RevoluteJointPrototype *RevoluteJointPrototype::Clone()
+{
+    RevoluteJointPrototype *result = new RevoluteJointPrototype(L"");
+    CopyCommonFieldsTo(result);
+    result->lowLimit = lowLimit;
+    result->highLimit = highLimit;
+    result->motor = motor;
+    result->spring = spring;
+    result->projectionDistance = projectionDistance;
+    result->projectionAngle = projectionAngle;
+    result->options = options;
+    return result;
 }
 
 // FUNCTION: 0x008334E0
@@ -303,5 +582,4 @@ JointPrototype *SphericalJointPrototype::Clone()
     dest->flags = flags;
     return dest;
 }
-
 } // namespace Physics

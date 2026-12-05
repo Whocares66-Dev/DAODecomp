@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0084E750..0x008514F0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "FacialAnimation/FacialAnimationPlayer.h"
 #include "FacialAnimation/IFaceAnimatable.h"
 #include "FacialAnimation/FacialAnimationBlueprint.h"
@@ -18,8 +21,6 @@
 #include <math.h>
 #include <xmmintrin.h>
 
-template __declspec(noinline) std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::~vector();
-
 namespace
 {
 template <class T> __forceinline T ReadInput(const volatile T &input)
@@ -33,9 +34,10 @@ __forceinline FacialAnimation::FacialAnimationPlayer::PoseEntry *PoseAt(
     FacialAnimation::FacialAnimationPlayer::BoneArray &a, unsigned int i)
 {
     if (i < a.size())
-        return &a[i];
+        return &a.ElementAt(i);
     return &FacialAnimation::FacialAnimationPlayer::BoneArray::s_default;
 }
+
 // The pose entry's vector groups are assigned as units: one At for each side.
 __forceinline void Copy3(float *d, const float *s)
 {
@@ -43,6 +45,7 @@ __forceinline void Copy3(float *d, const float *s)
     d[1] = s[1];
     d[2] = s[2];
 }
+
 __forceinline void Copy4(float *d, const float *s)
 {
     d[0] = s[0];
@@ -50,7 +53,11 @@ __forceinline void Copy4(float *d, const float *s)
     d[2] = s[2];
     d[3] = s[3];
 }
+
 } // namespace
+
+#include "OC3Ent/Face/FxAnimSet.h"
+#include "FacialAnimation/FacialAnimationPlayer/PoseVector.h"
 
 // From
 // src/Animation/0x0084E750_FacialAnimation_FacialAnimationPlayer_SetAnimatable.cpp
@@ -86,6 +93,26 @@ bool FacialAnimation::FacialAnimationPlayer::CancelFadeOut()
     this->fadeOutStartTime = -1.0;
     return true;
 }
+
+// From src/Animation/0x0084E7A0_FacialAnimation_CreateFxActorInstance.cpp
+
+namespace FacialAnimation
+{
+OC3Ent::Face::FxActorInstance *__cdecl CreateFxActorInstance(OC3Ent::Face::FxActor *actor);
+
+}
+
+// FUNCTION: 0x0084E7A0
+OC3Ent::Face::FxActorInstance *__cdecl FacialAnimation::CreateFxActorInstance(OC3Ent::Face::FxActor *actor)
+{
+    return new OC3Ent::Face::FxActorInstance(actor);
+}
+
+FacialAnimation::FacialAnimationPlayer::PoseEntry FacialAnimation::FacialAnimationPlayer::BoneArray::s_default;
+
+// FUNCTION: 0x0084E810 std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::size
+template std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::size_type std::vector<
+    FacialAnimation::FacialAnimationPlayer::PoseEntry>::size() const;
 
 // From
 // src/Animation/0x0084E890_FacialAnimation_FacialAnimationPlayer_IsPlaying.cpp
@@ -132,7 +159,7 @@ float FacialAnimation::FacialAnimationPlayer::GetAnimDuration()
 FacialAnimation::FacialAnimationPlayer::PoseEntry *FacialAnimation::FacialAnimationPlayer::BoneArray::At(unsigned int i)
 {
     if (i < size())
-        return &(*this)[i];
+        return &ElementAt(i);
     return &s_default;
 }
 
@@ -536,6 +563,39 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
     }
 }
 
+template <> inline ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::ECDynArray(unsigned int)
+{
+}
+
+// FUNCTION: 0x008507C0
+FacialAnimation::FacialAnimationPlayer::PoseVector::PoseVector(unsigned int count)
+{
+    if (count > 0)
+    {
+        resize(count, PoseEntry());
+    }
+}
+
+// FUNCTION: 0x00850850
+void FacialAnimation::FacialAnimationPlayer::PoseVector::Resize(unsigned int count)
+{
+    resize(count, PoseEntry());
+}
+
+// FUNCTION: 0x00850890
+void FacialAnimation::FacialAnimationPlayer::PoseVector::Clear(bool release)
+{
+    if (release)
+    {
+        clear();
+        std::vector<PoseEntry>().swap(*this);
+    }
+    else if (size() != 0)
+    {
+        resize(0, PoseEntry());
+    }
+}
+
 // FUNCTION: 0x008509A0
 FacialAnimation::FacialAnimationPlayer::FacialAnimationPlayer()
     : blueprint(0), animatable(0), soundInstance(0), poses(0), poseStore(0), fadeOutStartTime(-1.0), currentTime(0.0),
@@ -799,10 +859,12 @@ static __forceinline OC3Ent::Face::FxCompiledFaceGraphNode &GraphNode(OC3Ent::Fa
 {
     return actor->compiled.nodes.data[i];
 }
+
 static __forceinline const char *PropertyText(OC3Ent::Face::FxFaceGraphNodeUserProperty &p)
 {
     return p.strings.data[0].GetData();
 }
+
 namespace FacialAnimation
 {
 OC3Ent::Face::FxActorInstance *CreateFxActorInstance(OC3Ent::Face::FxActor *actor);
@@ -836,9 +898,3 @@ FacialAnimationPlayer *FacialAnimationPlayer::Create(FacialAnimationBlueprint *b
     return player;
 }
 } // namespace FacialAnimation
-
-FacialAnimation::FacialAnimationPlayer::PoseEntry FacialAnimation::FacialAnimationPlayer::BoneArray::s_default;
-
-// FUNCTION: 0x0084E810 std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::size
-template std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::size_type std::vector<
-    FacialAnimation::FacialAnimationPlayer::PoseEntry>::size() const;

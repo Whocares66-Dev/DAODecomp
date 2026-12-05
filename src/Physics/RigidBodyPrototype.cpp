@@ -213,20 +213,11 @@ void Physics::RigidBodyPrototype::AddJoint(JointPrototype *joint)
     joints.push_back(joint);
 }
 
-// The compiler's scalar deleting destructor, emitted with the vftable in this
-// file.
-// FUNCTION: 0x0081C450 Physics::RigidBodyPrototype::`scalar deleting destructor'
-
 // FUNCTION: 0x00439020
 const ECBase::ECString &Physics::RigidBodyPrototype::GetName() const
 {
     return name;
 }
 
-// folded in the exe with Eclipse::IGraphicsInternal::RegisterObject (0x00529510)
-void Physics::RigidBodyPrototype::AddShape(ShapePrototype *shape)
-{
-    shapes.push_back(shape);
-}
-
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+// FUNCTION: 0x0081C450 Physics::RigidBodyPrototype::`scalar deleting destructor'

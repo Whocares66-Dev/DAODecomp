@@ -72,12 +72,6 @@ void D3DDriver::D3DTexture2D::BindToStageIfValid(int stage)
     }
 }
 
-// FUNCTION: 0x0081F0F0
-int D3DDriver::D3DTexture2D::GetHeight()
-{
-    return height;
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void D3DDriver::D3DTexture2D::OnDeviceReset(IDirect3DDevice9 *)
 {

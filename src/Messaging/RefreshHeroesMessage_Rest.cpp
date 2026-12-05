@@ -1,26 +1,6 @@
 #include "RefreshHeroesMessage.h"
 #include "ECBase/ECString.h"
 
-Messages::ClassInfo RefreshHeroesMessage::s_classInfo = {-1, 0};
-unsigned int RefreshHeroesMessage::GetType::s_guard;
-
-// From src/Messaging/0x006CB430_RefreshHeroesMessage_GetType.cpp
-// FUNCTION: 0x006CB430
-void *RefreshHeroesMessage::GetType()
-{
-    if ((RefreshHeroesMessage::GetType::s_guard & 1) == 0)
-    {
-        RefreshHeroesMessage::GetType::s_guard = RefreshHeroesMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
-}
-
 // From src/Messaging/0x0077C2C0_RefreshHeroesMessage_Clone.cpp
 // FUNCTION: 0x0077C2C0
 void *RefreshHeroesMessage::Clone()

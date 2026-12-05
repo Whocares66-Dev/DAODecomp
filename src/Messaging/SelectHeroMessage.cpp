@@ -2,26 +2,6 @@
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
-Messages::ClassInfo SelectHeroMessage::s_classInfo = {-1, 0};
-unsigned int SelectHeroMessage::GetType::s_guard;
-
-// From src/Messaging/0x006CB4B0_SelectHeroMessage_GetType.cpp
-// FUNCTION: 0x006CB4B0
-void *SelectHeroMessage::GetType()
-{
-    if ((SelectHeroMessage::GetType::s_guard & 1) == 0)
-    {
-        SelectHeroMessage::GetType::s_guard = SelectHeroMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
-}
-
 // From src/Messaging/0x0077C480_SelectHeroMessage_Clone.cpp
 // FUNCTION: 0x0077C480
 void *SelectHeroMessage::Clone()

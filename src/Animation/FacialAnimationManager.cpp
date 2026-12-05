@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0084C600..0x0084E750 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "MapWithDescriptor.h"
 #include "LocString.h"
 #include "FacialAnimation/FacialAnimationManager.h"
@@ -23,18 +26,25 @@ namespace OC3Ent
 namespace Face
 {
 void FxSDKStartup(const FxMemoryAllocationPolicy *policy);
+
 void FxSDKShutdown();
+
 unsigned char __cdecl FxLoadFromMemory(FxObject *object, void *data, int size, void (*callback)(float), float interval);
+
 } // namespace Face
+
 } // namespace OC3Ent
 
 namespace FacialAnimation
 {
 OC3Ent::Face::FxAnimSet *__cdecl CreateFxAnimSet();
+
 }
 
 typedef StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString> FacialAnimSetMap;
+
 typedef StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECString> FacialBlueprintMap;
+
 template <> unsigned int FacialAnimSetMap::Map::_Mybase::erase(const ECBase::ECString &);
 
 template <class T, class K>
@@ -54,12 +64,17 @@ static __forceinline void BeginIter(StringMap<T, K> &map, typename StringMap<T, 
 unsigned int FacialAnimation::FacialAnimationManager::s_allocatedBytes;
 
 typedef StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECString>::Map FacialAnimationBlueprintMap;
+
 typedef StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString>::Map FacialAnimationAnimSetMap;
+
 template __declspec(noinline) FacialAnimationAnimSetMap::iterator FacialAnimationAnimSetMap::_Mybase::lower_bound(
     const ECBase::ECString &);
+
 template __declspec(noinline) FacialAnimationBlueprintMap::iterator FacialAnimationBlueprintMap::_Mybase::lower_bound(
     const ECBase::ECString &);
+
 template __declspec(noinline) void std::list<FacialAnimationBlueprintMap::value_type>::clear();
+
 template __declspec(noinline) void std::vector<FacialAnimationBlueprintMap::_Myvec_value_type>::_Assign_n(
     size_type, const FacialAnimationBlueprintMap::_Myvec_value_type &);
 
@@ -82,6 +97,38 @@ template <> inline __declspec(noinline) void std::vector<void *>::_Tidy()
     }
     _Myfirst = 0, _Mylast = 0, _Myend = 0;
 }
+
+#include "OC3Ent/Face/FxActorInstance.h"
+#include "OC3Ent/Face/FxString.h"
+
+typedef StringMap<unsigned int, ECBase::ECString>::Map BoneHashMap;
+
+template <> std::pair<BoneHashMap::iterator, bool> BoneHashMap::_Mybase::insert(const BoneHashMap::value_type &);
+
+// Visible COMDAT body: lets VC8 see that result does not escape, keeping its
+// container/node in esi/edi across _invalid_parameter_noinfo in GetBoneIndex
+// (0x0084D6D0), while matching MaterialParameterNames.cpp's StringMap::Find.
+template <>
+inline __declspec(noinline) StringMap<unsigned int, ECBase::ECString>::Cursor StringMap<
+    unsigned int, ECBase::ECString>::Find(const ECBase::ECString &key)
+{
+    Cursor result;
+    BoneHashMap::iterator entry = map.find(key);
+    if (entry != map.end())
+    {
+        result.second = true;
+        result.first = entry;
+    }
+    return result;
+}
+
+namespace FacialAnimation
+{
+void *__cdecl CreateFxActor();
+
+}
+
+typedef FacialBlueprintMap::Map FacialAnimationBlueprintMap;
 
 // From
 // src/Animation/0x0084C600_FacialAnimation_FacialAnimationManager_Allocate.cpp
@@ -131,6 +178,52 @@ bool FacialAnimation::FacialAnimationManager::Initialize()
     return true;
 }
 
+namespace FacialAnimation
+{
+// FUNCTION: 0x0084C7F0
+void *__cdecl CreateFxActor(void)
+{
+    return new OC3Ent::Face::FxActor();
+}
+
+} // namespace FacialAnimation
+
+// From src/Animation/0x0084C860_FacialAnimation_CreateFxAnimSet.cpp
+// best attempt, score 4 (0 = match), Claude Haiku 5.5: Function body matches: 0
+// bytes differ in 0x0084C860 itself (score 4 only from one reference problem).
+// Shape: `return new OC3Ent::Face::FxAnimSet();` where FxAnimSet has an inline
+// `static void* operator new(unsigned) { return FxAlloc(0x20); }` (cdecl
+// FxAlloc in namespace OC3Ent::Face) and a `static void operator
+// delete(void*)`; the new-expression gives the EH frame, the null check and the
+// ctor call. Remaining diff: the compiler-generated
+// __ehhandler$?CreateFxAnimSet@FacialAnimation@1@SAPAXXZ at 0xAC93D4 differs
+// (10 bytes, likely the mov/jmp to ehfuncinfo/__CxxFrameHandler3). Tried global
+// class FacialAnimation (mangled
+// @FacialAnimation@@SA...) and nested namespace
+// FacialAnimation::FacialAnimation (mangled @FacialAnimation@1@SA..., matches
+// the original name): both leave the same 10-byte handler diff, so the name is
+// not the cause; suspect the handler/funcinfo layout or a second EH-related
+// detail. Checks used: 6. Candidate for 0x0084C860
+// FacialAnimation::CreateFxAnimSet.
+
+namespace FacialAnimation
+{
+OC3Ent::Face::FxAnimSet *__cdecl CreateFxAnimSet(void);
+
+}
+
+// FUNCTION: 0x0084C860
+OC3Ent::Face::FxAnimSet *__cdecl FacialAnimation::CreateFxAnimSet(void)
+{
+    return new OC3Ent::Face::FxAnimSet();
+}
+
+namespace FacialAnimation
+{
+OC3Ent::Face::FxActorInstance *__cdecl CreateFxActorInstance(OC3Ent::Face::FxActor *actor);
+
+}
+
 // FUNCTION: 0x0084CAF0
 bool FacialAnimation::FacialAnimationManager::UpdatePlayers(double dt)
 {
@@ -156,12 +249,41 @@ bool FacialAnimation::FacialAnimationManager::Update(double dt)
     return UpdatePlayers(dt);
 }
 
-// FUNCTION: 0x0084CBF0
 template <class T, class K> __declspec(noalias) void StringMap<T, K>::Advance(Cursor *cursor)
 {
     Next(*cursor);
 }
+
+// Unloads every blueprint name that maps to the given blueprint; false when the
+// blueprint is null, none maps to it, or one fails to unload.
+// FUNCTION: 0x0084CC50
+bool FacialAnimation::FacialAnimationManager::UnloadBlueprintsOf(void *blueprint)
+{
+    Multithreading::ScopedLock lock(&mutexA8, false);
+    lock.Lock(-1);
+    if (blueprint == 0)
+        return false;
+    bool found = false;
+    StringMap<FacialAnimationBlueprint *, ECBase::ECString>::Cursor it = blueprints.First();
+    while (it.second)
+    {
+        if (blueprints.GetValue(it) == blueprint)
+        {
+            if (!UnloadBlueprint(const_cast<ECBase::ECString *>(&it.first->first)))
+                return false;
+            found = true;
+        }
+        blueprints.Next(it);
+    }
+    if (!found)
+        return false;
+    return true;
+}
+
+// FUNCTION: 0x0084CBF0 StringMap<FacialAnimation::FacialAnimationBlueprint *,ECBase::ECString>::Advance
 template void StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECString>::Advance(Cursor *);
+// FUNCTION: 0x0084CBF0 StringMap<OC3Ent::Face::FxAnimSet *,ECBase::ECString>::Advance
+template void StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString>::Advance(Cursor *);
 
 // FUNCTION: 0x0084CD70
 void FacialAnimation::FacialAnimationManager::GetMemoryFootprint(int *bytes, int *other)
@@ -201,20 +323,6 @@ void FacialAnimation::FacialAnimationManager::GetMemoryFootprint(int *bytes, int
     }
 }
 
-// FUNCTION: 0x0084D060
-bool FacialAnimation::FacialAnimationManager::DestroyPlayer(void *player)
-{
-    Multithreading::ScopedLock lock(&mutexA8, false);
-    lock.Lock(-1);
-    FacialAnimationPlayer *p = static_cast<FacialAnimationPlayer *>(player);
-    *static_cast<void *volatile *>(&player) = p;
-    if (!p)
-        return false;
-    players.RemoveValue(reinterpret_cast<FacialAnimationPlayer *&>(player));
-    delete p;
-    return true;
-}
-
 // From
 // src/Animation/0x0084D120_FacialAnimation_FacialAnimationManager_EraseBlueprint.cpp
 // FUNCTION: 0x0084CF30 stdext::_Hash<FacialAnimation::FacialAnimationBlueprint>::erase
@@ -235,6 +343,20 @@ void FacialAnimation::FacialAnimationManager::EraseBlueprint(const ECBase::ECStr
             delete bp;
         }
     }
+}
+
+// FUNCTION: 0x0084D060
+bool FacialAnimation::FacialAnimationManager::DestroyPlayer(void *player)
+{
+    Multithreading::ScopedLock lock(&mutexA8, false);
+    lock.Lock(-1);
+    FacialAnimationPlayer *p = static_cast<FacialAnimationPlayer *>(player);
+    *static_cast<void *volatile *>(&player) = p;
+    if (!p)
+        return false;
+    players.RemoveValue(reinterpret_cast<FacialAnimationPlayer *&>(player));
+    delete p;
+    return true;
 }
 
 // FUNCTION: 0x0084D1A0
@@ -293,12 +415,166 @@ void *FacialAnimation::FacialAnimationManager::CreatePlayer(void *blueprint)
 }
 
 // From
+// src/Animation/0x0084D4F0_FacialAnimation_FacialAnimationBlueprint_FacialAnimationBlueprint.cpp
+// FUNCTION: 0x0084D4F0
+FacialAnimation::FacialAnimationBlueprint::FacialAnimationBlueprint(OC3Ent::Face::FxActor *param)
+    : actor(param), boneIndices(0)
+{
+    ECBase::ECString defaultName(L"default_");
+    unsigned pos = defaultName.size();
+    for (unsigned i = 0; i < param->bones.bones.count; ++i)
+    {
+        unsigned offset = i * sizeof(OC3Ent::Face::FxMasterBoneListEntry);
+        offset += (unsigned)param->bones.bones.data;
+        OC3Ent::Face::FxString &text = ((OC3Ent::Face::FxMasterBoneListEntry *)offset)->bone.name.GetAsString();
+        ECBase::ECString key(text.Substring(pos, 0xffffffff).ToWide().GetData());
+        boneIndices.Insert(key, i);
+    }
+}
+
+// From
+// src/Animation/0x0084D660_FacialAnimation_FacialAnimationBlueprint_GetMemoryFootprint.cpp
+// FUNCTION: 0x0084D660
+void FacialAnimation::FacialAnimationBlueprint::GetMemoryFootprint(int *bytes, int *other)
+{
+    *bytes += sizeof(*this);
+    StringMap<unsigned int, ECBase::ECString>::Cursor pos = boneIndices.First();
+    while (pos.second)
+    {
+        const ECBase::ECString &key = pos.second ? pos.first->first : boneIndices.name;
+        *bytes += key.size() * sizeof(wchar_t) + sizeof(int);
+        boneIndices.Next(pos);
+    }
+}
+
+// From
+// src/Animation/0x0084D6D0_FacialAnimation_FacialAnimationBlueprint_GetBoneIndex.cpp
+// FUNCTION: 0x0084D6D0
+int FacialAnimation::FacialAnimationBlueprint::GetBoneIndex(void *name)
+{
+    StringMap<unsigned int, ECBase::ECString>::Cursor r =
+        boneIndices.Find(*static_cast<const ECBase::ECString *>(name));
+    if (!r.second)
+    {
+        return -1;
+    }
+    return (int)r.first->second;
+}
+
+// From
+// src/Animation/0x0084D720_FacialAnimation_FacialAnimationBlueprint_FacialAnimationBlueprint.cpp
+// FUNCTION: 0x0084D720
+FacialAnimation::FacialAnimationBlueprint::~FacialAnimationBlueprint()
+{
+    boneIndices.map.clear();
+}
+
+// the exe folds this body with Stub::GetDword_0x14 (0x0041F060)
+unsigned int FacialAnimation::FacialAnimationBlueprint::vf0C()
+{
+    return boneIndices.map.size();
+}
+
+// From
 // src/Animation/0x0084D7E0_FacialAnimation_FacialAnimationManager_FacialAnimationManager.cpp
 // FUNCTION: 0x0084D7E0
 FacialAnimation::FacialAnimationManager::FacialAnimationManager()
     : hasShutDown(0), sdkInitialized(0), animSets(0), players(0), blueprints(0), mutexA8(true, 0),
       ignoreVoicePosition(0)
 {
+}
+
+template __declspec(noinline) std::pair<FacialAnimationBlueprintMap::iterator, bool> FacialAnimationBlueprintMap::
+    _Mybase::insert(const FacialAnimationBlueprintMap::value_type &);
+
+template <>
+inline __declspec(noinline) bool FacialBlueprintMap::Insert(const ECBase::ECString &key,
+                                                            FacialAnimation::FacialAnimationBlueprint *const &value)
+{
+    return map.insert(Map::value_type(key, value)).second;
+}
+
+template <>
+inline __declspec(noinline) OC3Ent::Face::FxAnimSet *const &FacialAnimSetMap::GetValueOrDefault(
+    const Cursor &cursor) const
+{
+    if (cursor.second)
+        return cursor.first->second;
+    return defaultValue;
+}
+
+static __forceinline bool EqualByte(unsigned char a, unsigned char b)
+{
+    return a == b;
+}
+
+// FUNCTION: 0x0084D870
+FacialAnimation::FacialAnimationBlueprint *FacialAnimation::FacialAnimationManager::GetBlueprint(ECBase::ECString *name,
+                                                                                                 bool create)
+{
+    Multithreading::ScopedLock lock(&mutexA8, false);
+    lock.Lock(-1);
+    ECBase::ECString key;
+    if (name->EndsWithNoCase(s_fxaExtension, s_fxaExtension.size()))
+    {
+        unsigned length = name->size() - s_fxaExtension.size();
+        name->Left(length).ToLowerAscii(key);
+    }
+    else
+    {
+        name->ToLowerAscii(key);
+    }
+    FacialAnimationBlueprint *blueprint = *blueprints.FindOrDefault(key);
+    if (!blueprint && create)
+    {
+        OC3Ent::Face::FxActor *actor = static_cast<OC3Ent::Face::FxActor *>(CreateFxActor());
+        if (!actor)
+            return 0;
+        {
+            ECBase::ECString full = key + s_fxaExtension;
+            Resources res = Resources::Find(full, DAT_00AF046C);
+            if (!res.resource)
+            {
+                delete actor;
+                return 0;
+            }
+            if (OC3Ent::Face::FxLoadFromMemory(actor, res.Data(), res.Size(), 0, 0.01f) != 1)
+            {
+                delete actor;
+                return 0;
+            }
+            blueprint = new FacialAnimationBlueprint(actor);
+            FacialAnimationBlueprint *created = blueprint;
+            if (!created)
+            {
+                delete actor;
+                return 0;
+            }
+            if (EqualByte(OC3Ent::Face::FxActor::AddActor(actor), 0))
+            {
+                delete created;
+                delete actor;
+                return 0;
+            }
+            if (EqualByte(blueprints.Insert(key, blueprint), 0))
+            {
+                OC3Ent::Face::FxActor::RemoveActor(actor);
+                delete created;
+                delete actor;
+                return 0;
+            }
+            FacialAnimSetMap::Cursor it;
+            FacialAnimSetMap *sets = &animSets;
+            sets->GetFirst(&it);
+            while (it.second)
+            {
+                OC3Ent::Face::FxAnimSet *set = sets->GetValueOrDefault(it);
+                actor->MountAnimSet(*set, 0);
+                sets->Advance(&it);
+            }
+        }
+    }
+    return blueprint;
 }
 
 // Loads an animation set from a resource's bytes, files it under the name and
@@ -556,43 +832,70 @@ void FacialAnimation::FacialAnimationManager::vf38()
 {
 }
 
-// FUNCTION: 0x00AD8BE0 `FacialAnimation::FacialAnimationManager::Get'::`2'::`dynamic atexit destructor for 's_instance''
-
-ECBase::ECString FacialAnimation::FacialAnimationManager::s_fxaExtension(L".fxa");
 ECBase::ECString FacialAnimation::FacialAnimationManager::s_fxeExtension(L".fxe");
 
 // Globals the exe builds at start-up: named by address, no code of ours reads them yet. Where a line says so, the unit
 // is not proven. reads them yet.
 MapWithDescriptor DAT_00c3b218((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b250((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b288((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b2c0((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b350((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b3c0((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b3f8((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b388((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b434((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b46c((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b4a4((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b514((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b54c((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b584((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b5bc((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b804((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b83c((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b874((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b8ac((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b8e8((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b920((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b958((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b990((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3b9dc((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3ba14((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3ba4c((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3ba84((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3baec((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3bb24((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3bb5c((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3bb94((LocString())); // unit not proven: placed by tu_map object range
 
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+MapWithDescriptor DAT_00c3b250((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b288((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b2c0((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b350((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b3c0((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b3f8((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b388((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b434((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b46c((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b4a4((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b514((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b54c((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b584((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b5bc((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b804((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b83c((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b874((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b8ac((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b8e8((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b920((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b958((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b990((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3b9dc((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3ba14((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3ba4c((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3ba84((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3baec((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3bb24((LocString())); // unit not proven: placed by tu_map object range
+
+MapWithDescriptor DAT_00c3bb5c((LocString())); // unit not proven: placed by tu_map object range
+
+// FUNCTION: 0x00AD8BE0 `FacialAnimation::FacialAnimationManager::Get'::`2'::`dynamic atexit destructor for 's_instance''
+
+MapWithDescriptor DAT_00c3bb94((LocString())); // unit not proven: placed by tu_map object range

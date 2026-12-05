@@ -10,12 +10,6 @@ class Texture;
 #include <vector>
 #include "ECBase/ECDynArray.h"
 #include "Renderer/LightGroup.h"
-// The exe calls these members as functions of their own (~LightState 0x0046B040
-// calls _Tidy 0x0046C760).
-namespace std
-{
-template <> void vector<void *>::_Tidy() throw();
-} // namespace std
 namespace GraphicsStructures
 {
 class ObjectNodeLightProbe;

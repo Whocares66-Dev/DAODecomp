@@ -1,13 +1,14 @@
 // The original translation unit of the object 0x0081DD10..0x00820E20 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#ifndef WIN32
+#define WIN32
+#endif
+
 #include "Physics/PhysicsActor.h"
 #include "Physics/ISimulatableNode.h"
 #include "Physics/PhysicsObject.h"
 #include "Physics/PhysicsScene.h"
-#ifndef WIN32
-#define WIN32
-#endif
 #pragma include_alias(                                                                                                 \
     "NxMat34.h",                                                                                                       \
     "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
@@ -115,6 +116,101 @@ static __forceinline NxVec3 FromNxV(const NxVec3 &v)
 {
     return Physics::ToNxVec3(&v.x);
 }
+
+#include "D3DDriver/D3DTexture2D.h"
+#include "D3DDriver/D3DStateCache.h"
+#include "Graphics/MemoryFootprintTally.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DTextureCubeMap.h"
+
+namespace D3DDriver
+{
+inline D3DTextureMixIn::~D3DTextureMixIn()
+{
+}
+
+void *GetScratchTexture(int width, int height, unsigned format, unsigned pool);
+
+void *GetScratchTexture(int w, int h, unsigned format, IDirect3DDevice9 *device);
+
+} // namespace D3DDriver
+
+typedef int(__stdcall *CreateCubeTextureFn)(IDirect3DDevice9 *self, unsigned edgeLength, unsigned levels,
+                                            unsigned usage, unsigned format, unsigned pool,
+                                            IDirect3DCubeTexture9 **ppCubeTexture, void **pSharedHandle);
+
+typedef void *(__thiscall *ManagerVfn)(void *self);
+
+typedef void(__stdcall *LockFace5Fn)(void *self, unsigned, unsigned, unsigned, unsigned);
+
+typedef void(__stdcall *LockFace6Fn)(void *self, unsigned, unsigned, unsigned, unsigned, unsigned);
+
+namespace D3DDriver
+{
+void *GetScratchTexture(int w, int h, unsigned format, unsigned usage);
+
+}
+
+__forceinline unsigned CubeFaceFlags(unsigned a)
+{
+    return ((a & 1) ? 0x2000 : 0) | ((a & 2) ? 0x0010 : 0) | ((a & 4) ? 0x4000 : 0) | ((a & 8) ? 0x8000 : 0) |
+           ((a & 0x10) ? 0x1000 : 0) | ((a & 0x20) ? 0x0800 : 0);
+}
+
+namespace D3DDriver
+{
+void *GetScratchTexture(int w, int h, unsigned format, void *device);
+
+}
+
+#pragma include_alias(                                                                                                 \
+    "NxConvexForceFieldShapeDesc.h",                                                                                   \
+    "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Physics/include/NxConvexForceFieldShapeDesc.h")
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
+#pragma pop_macro("max")
+#pragma pop_macro("min")
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "Math/Matrix4x4f.h"
+#include "Multithreading/Mutex.h"
+#include "Physics/ISimulatable.h"
+#include "Physics/RigidBodyPrototype.h"
+#include "Physics/PhysicsAllocator.h"
+
+namespace Physics
+{
+NxVec3 __cdecl ToNxVec3(const float *v);
+
+NxMat34 __cdecl ToNxMat34(const float *m);
+
+void __cdecl SetActorObjectId(NxActor *actor, int id);
+
+void __cdecl SetActorOwner(NxActor *actor, void *owner);
+
+__forceinline const float *PositionOf(RigidBodyPrototype *p)
+{
+    return &p->position.x;
+}
+
+__forceinline int TypeOf(RigidBodyPrototype *p)
+{
+    return p->bodyType;
+}
+
+__forceinline bool RespondsTo(RigidBodyPrototype *p)
+{
+    return p->collisionResponseEnabled;
+}
+
+__forceinline void AddDescShape(NxActorDesc_Template<PhysicsAllocator> &d, NxShapeDesc *s)
+{
+    d.shapes.pushBack(s);
+}
+
+} // namespace Physics
 
 // FUNCTION: 0x0081DD10
 void *Physics::PhysicsActor::GetGlobalPose(void *out)
@@ -515,6 +611,12 @@ bool Physics::PhysicsActor::IsStatic()
     return unk40 == 2;
 }
 
+// FUNCTION: 0x0081F0F0
+int D3DDriver::D3DTexture2D::GetHeight()
+{
+    return height;
+}
+
 // FUNCTION: 0x0081F100
 Physics::PhysicsActor::~PhysicsActor()
 {
@@ -899,11 +1001,154 @@ static __forceinline Vector3f NegatedNormal(const Vector3f &axis)
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
-// From
-// src/Physics/0x00820FE0_Physics_PhysicsScene_PhysicsEntityReport_GetObjectId.cpp
-// FUNCTION: 0x00820FE0
-template <>
-unsigned int Physics::PhysicsScene::PhysicsEntityReport<NxSweepQueryHit>::GetObjectId(NxSweepQueryHit entity)
+// FUNCTION: 0x00820470
+bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, void *owner, int group, bool forceStatic)
 {
-    return Physics::GetActorObjectId(&entity.hitShape->getActor());
+    ISimulatableNode *ownerNode = static_cast<ISimulatableNode *>(owner);
+    unk20 = forceStatic;
+    unk40 = TypeOf(proto);
+    name = proto->GetName();
+    jointPrototypes = proto->joints;
+    node = ownerNode;
+
+    ECBase::ECDynArray<RigidBodyPrototype *> bodies;
+    if (proto->bodyType == 2 && proto->shapes.size() > 1)
+    {
+        proto->SplitByShape(bodies);
+    }
+    else
+    {
+        bodies.push_back(proto);
+    }
+
+    bool failed = false;
+    for (unsigned int i = 0; i < bodies.size(); ++i)
+    {
+        RigidBodyPrototype *body = bodies[i];
+        ECBase::ECDynArray<ShapePrototype *> &prototypes = body->shapes;
+        ECBase::ECDynArray<NxShapeDesc *> shapeDescs;
+        NxActorDesc_Template<PhysicsAllocator> desc;
+        desc.globalPose.t = ToNxVec3(PositionOf(proto));
+        bool shapesOK = true;
+        for (ShapePrototype **it = prototypes.Begin(); it != prototypes.End(); ++it)
+        {
+            if (!CreateShapeDesc(&shapeDescs, *it))
+            {
+                shapesOK = false;
+                continue;
+            }
+            NxShapeDesc *shape = shapeDescs.Back();
+            if (group == 5)
+            {
+                shape->group = 5;
+            }
+            else if (group == 3)
+            {
+                shape->group = 3;
+            }
+            else if (group == 8)
+            {
+                shape->group = 8;
+            }
+            AddDescShape(desc, shape);
+        }
+        if (!shapesOK)
+        {
+            ownerNode->GetOwnerSimulatable()->GetAnimatable();
+        }
+        if (desc.shapes.size() == 0)
+        {
+            continue;
+        }
+
+        NxBodyDesc bodyDesc;
+        if (!unk20 && body->bodyType != 2)
+        {
+            desc.body = &bodyDesc;
+            desc.density = body->density;
+            if (desc.density == 0.0f)
+            {
+                desc.density = 9.999999974752427e-07f;
+            }
+        }
+        else
+        {
+            desc.body = 0;
+        }
+        desc.flags |= RespondsTo(body) ? 0 : NX_AF_DISABLE_RESPONSE;
+        if (node)
+        {
+            Math::Matrix4x4f pose;
+            node->GetWorldMatrix(&pose);
+            desc.globalPose = ToNxMat34((float *)&pose);
+        }
+        desc.flags |= NX_AF_USER_ACTOR_PAIR_FILTERING;
+        desc.group = (NxActorGroup)group;
+        unk48 = group;
+
+        int len = (int)body->GetName().size();
+        if (len > 0)
+        {
+            desc.name = new char[len + 1];
+            if (desc.name)
+            {
+                strcpy(const_cast<char *>(desc.name), body->GetName().ToNarrow().c_str());
+            }
+        }
+
+        PhysicsScene *lockScene = scene;
+        lockScene->mutex.Lock(-1);
+        PhysicsManager::Get()->Lock(true);
+        NxActor *actor = scene->nxScene->createActor(desc);
+        if (!actor)
+        {
+            failed = true;
+            continue;
+        }
+        actor->resetUserActorPairFiltering();
+        unsigned int id = 0;
+        if (node)
+        {
+            ISimulatable *sim = node->GetOwnerSimulatable();
+            if (sim)
+            {
+                id = sim->vf20();
+            }
+        }
+        SetActorObjectId(actor, id);
+        SetActorOwner(actor, this);
+        AddShapesOf(actor);
+
+        unsigned int count = prototypes.size();
+        NxShape *const *actorShapes = actor->getShapes();
+        if (count == actor->getNbShapes())
+        {
+            for (unsigned int j = 0; j < count; ++j)
+            {
+                SetShapeOwner(actorShapes[j], this);
+                float volume = prototypes[j]->volume;
+                SetShapeVolume(actorShapes[j], volume);
+                unsigned char allow = prototypes[j]->allowEmitterSpawn;
+                SetShapeAllowEmitterSpawn(actorShapes[j], allow);
+            }
+        }
+        if (IsKinematic())
+        {
+            actor->raiseBodyFlag(NX_BF_KINEMATIC);
+        }
+        shapeDescs.DeleteAll(true);
+        PhysicsScene *currentScene = scene;
+        PhysicsManager::Get()->Unlock();
+        currentScene->mutex.Unlock();
+        nxActors.push_back(actor);
+    }
+    if (bodies[0] != proto)
+    {
+        bodies.DeleteAll(false);
+    }
+    if (IsDynamic())
+    {
+        scene->AddDynamicActor(this);
+    }
+    return failed;
 }

@@ -1,7 +1,10 @@
-#include "Physics/PhysicsManager.h"
+// The original translation unit of the object 0x00818680..0x00819770 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #ifndef WIN32
 #define WIN32
 #endif
+#include "Physics/PhysicsManager.h"
 #pragma include_alias(                                                                                                 \
     "NxMat34.h",                                                                                                       \
     "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
@@ -15,7 +18,6 @@
 #include <NxRemoteDebugger.h>
 #pragma pop_macro("max")
 #pragma pop_macro("min")
-
 #include "Physics/MemoryStream.h"
 #include "Physics/PhysicsAllocator.h"
 #include "Physics/PhysicsWorld.h"
@@ -34,13 +36,32 @@
 namespace Console
 {
 void Print(const ECBase::ECString &text, int channel, float seconds);
+
 }
 
 namespace Physics
 {
 GeodesicSphere *GetGeodesicSphere();
+
 int __cdecl ToNxPlatform(int *platform);
+
 } // namespace Physics
+
+#include <stddef.h>
+#include <new>
+
+// 0x004136A0 ECMemory::ReallocateOrAllocate: cdecl, two stack arguments (ptr,
+// size).
+
+namespace ECMemory
+{
+void *__cdecl ReallocateOrAllocate(void *ptr, unsigned int size);
+
+}
+
+#include "Physics/ErrorStream.h"
+
+bool g_physicsReportErrors = true;
 
 // FUNCTION: 0x00818680
 bool Physics::PhysicsManager::Lock(bool wait)
@@ -95,6 +116,109 @@ void Physics::PhysicsManager::GetMemoryFootprint(int *total, int *other)
     float f = (float)a;
     int r = (int)(f * 0.8f);
     *total = r;
+}
+
+// Folded with GUI::ScaleformMemoryAllocator::Alloc (0x00510F10).
+void *Physics::PhysicsAllocator::malloc(NxU32 size)
+{
+    return ::operator new(size);
+}
+
+// Folded with FMODMemoryAllocCallback (0x0052D6C0).
+void *Physics::PhysicsAllocator::malloc(NxU32 size, NxMemoryType type)
+{
+    return ::operator new(size);
+}
+
+// Folded with GUI::ScaleformDebugMemoryAllocator::Alloc (0x00510F50).
+void *Physics::PhysicsAllocator::mallocDEBUG(NxU32 size, const char *fileName, int line, const char *className,
+                                             NxMemoryType type)
+{
+    return ::operator new(size);
+}
+
+// Folded with GUI::ScaleformMemoryAllocator::Free (0x00510F00).
+void Physics::PhysicsAllocator::free(void *memory)
+{
+    ::operator delete(memory);
+}
+
+// The base's inline virtuals, emitted with its vftable (PhysicsAllocator's
+// constructor stores it first).
+// FUNCTION: 0x00818770 NxUserAllocator::mallocDEBUG
+// FUNCTION: 0x00818790 NxUserAllocator::malloc
+
+// FUNCTION: 0x008187E0
+GeodesicSphere *Physics::GetGeodesicSphere()
+{
+    static GeodesicSphere s_sphere(2);
+    return &s_sphere;
+}
+
+// FUNCTION: 0x00818870
+void Physics::ErrorStream::reportError(NxErrorCode code, const char *message, const char *file, int line)
+{
+    if (g_physicsReportErrors != 0)
+    {
+        ECBase::ECString msg(L"");
+        msg.append(file);
+        msg.append(L" (");
+        msg.append(static_cast<long>(line));
+        msg.append(L") :");
+        switch (code)
+        {
+        case NXE_INVALID_PARAMETER:
+            msg.append(L"Invalid Parameter");
+            break;
+        case NXE_INVALID_OPERATION:
+            msg.append(L"Invalid Operation");
+            break;
+        case NXE_OUT_OF_MEMORY:
+            msg.append(L"Out of Memory");
+            break;
+        case NXE_INTERNAL_ERROR:
+            msg.append(L"Internal Error");
+            break;
+        default:
+            msg.append(L"Unknown Error");
+            break;
+        case NXE_ASSERTION:
+            msg.append(L"Assertion");
+            break;
+        case NXE_DB_INFO:
+            msg.append(L"DB Info");
+            break;
+        case NXE_DB_WARNING:
+            msg.append(L"DB Warning");
+            break;
+        case NXE_DB_PRINT:
+            msg.append(L"DB Print");
+            break;
+        }
+        msg.append(L": ");
+        msg.append(message);
+    }
+}
+
+// FUNCTION: 0x00818AE0
+NxAssertResponse Physics::ErrorStream::reportAssertViolation(const char *message, const char *file, int line)
+{
+    if (g_physicsReportErrors != 0)
+    {
+        ECBase::ECString msg(L"access violation : ");
+        msg.append(message);
+        msg.append(L"(");
+        msg.append(file);
+        msg.append(L" line ");
+        msg.append(static_cast<long>(line));
+        msg.append(L")");
+    }
+    return NX_AR_CONTINUE;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Physics::ErrorStream::print(char const *)
+{
 }
 
 // FUNCTION: 0x00818C00
@@ -267,6 +391,24 @@ int Physics::PhysicsManager::GetSceneIndex(PhysicsScene *scene)
     }
     return -1;
 }
+
+// From src/Physics/0x008192B0_Physics_PhysicsAllocator_mallocDEBUG.cpp
+// FUNCTION: 0x008192B0
+void *Physics::PhysicsAllocator::mallocDEBUG(size_t size, const char *file, int line)
+{
+    return ::operator new(size);
+}
+
+// From src/Physics/0x008192C0_Physics_PhysicsAllocator_realloc.cpp
+// FUNCTION: 0x008192C0
+void *Physics::PhysicsAllocator::realloc(void *memory, unsigned int size)
+{
+    return ECMemory::ReallocateOrAllocate(memory, size);
+}
+
+// Taking the address emits the out-of-line copy of the inline singleton getter.
+// FUNCTION: 0x008192E0 Physics::PhysicsAllocator::Get
+Physics::PhysicsAllocator *(*GetPhysicsAllocator)() = &Physics::PhysicsAllocator::Get;
 
 // FUNCTION: 0x00819310
 Physics::PhysicsManager::PhysicsManager()
