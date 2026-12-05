@@ -3184,7 +3184,7 @@ void GameModeExplore::Enter()
     if (g_clientExoApp->GetModule() != 0)
     {
         TutorialControl *t = g_clientExoApp->GetModule()->field_0x498;
-        if (t->i88 != 0)
+        if (t->trainingMode != 0)
         {
             g_clientExoApp->SetPaused(true, false);
             PushInputMode(L"TrainingTutorialMode");

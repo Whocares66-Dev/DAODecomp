@@ -42,13 +42,10 @@ class TutorialControl : public SmartData::SmartObject
     SmartData::Attribute<bool> enabled;                                      // +0x74
     unsigned char pausedByTutorial;                                          // +0x84
     char pad_0085[3];                                                        // +0x85
-    // Training mode (0 when inactive); kept as i88 because outside TUs (CClientExoApp, GameModeExplore, SaveLoadProxy)
-    // reference it directly.
-    int i88;                                // +0x88
-    SmartData::Attribute<int> trainingStep; // +0x8C
-    // Waited event kind; kept as i9c because CClientExoApp.cpp references it directly.
-    int i9c;          // +0x9C
-    int waitEventArg; // +0xA0
+    int trainingMode;                                                        // +0x88 (0 when inactive)
+    SmartData::Attribute<int> trainingStep;                                  // +0x8C
+    int waitEventKind;                                                       // +0x9C
+    int waitEventArg;                                                        // +0xA0
 
   private:
     void InsertTutorial(Tutorial *tutorial, ECBase::ECString &resRef, unsigned int index);
@@ -56,7 +53,7 @@ class TutorialControl : public SmartData::SmartObject
 typedef char TutorialControl_off_pendingList[offsetof(TutorialControl, pendingList) == 0x58 ? 1 : -1];
 typedef char TutorialControl_off_enabled[offsetof(TutorialControl, enabled) == 0x74 ? 1 : -1];
 typedef char TutorialControl_off_pausedByTutorial[offsetof(TutorialControl, pausedByTutorial) == 0x84 ? 1 : -1];
-typedef char TutorialControl_off_i88[offsetof(TutorialControl, i88) == 0x88 ? 1 : -1];
+typedef char TutorialControl_off_trainingMode[offsetof(TutorialControl, trainingMode) == 0x88 ? 1 : -1];
 typedef char TutorialControl_off_trainingStep[offsetof(TutorialControl, trainingStep) == 0x8C ? 1 : -1];
-typedef char TutorialControl_off_i9c[offsetof(TutorialControl, i9c) == 0x9C ? 1 : -1];
+typedef char TutorialControl_off_waitEventKind[offsetof(TutorialControl, waitEventKind) == 0x9C ? 1 : -1];
 typedef char TutorialControl_off_waitEventArg[offsetof(TutorialControl, waitEventArg) == 0xA0 ? 1 : -1];

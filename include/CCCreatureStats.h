@@ -80,13 +80,8 @@ class CCCreatureStats : public SmartData::SmartObject
     int GetBackground();                     // 0x0071AFB0
     int GetClass();                          // 0x0071B010
     ECBase::ECString GetClassName();         // 0x00719F90
-    // Temporary alias for GameModePartyPicker.cpp:1693 (outside this branch's ownership).
-    __forceinline ECBase::ECString GetStringAttr_0x7C()
-    {
-        return GetClassName();
-    }
-    int GetRacialType();                    // 0x00719EA0
-    unsigned int GetWeaponStyleCondition(); // 0x0071A0C0
+    int GetRacialType();                     // 0x00719EA0
+    unsigned int GetWeaponStyleCondition();  // 0x0071A0C0
     void GuiAbilitiesAddIfNotOwner(unsigned int arg,
                                    void *creature);          // 0x00719B30
     void GuiAbilitiesRemoveIfOwner(int arg, void *creature); // 0x00719B50

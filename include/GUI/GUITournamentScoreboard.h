@@ -38,7 +38,7 @@ class GUITournamentScoreboard : public GUI::GUIScene
     // 0x0072BF70 (not declared: secondary table) virtual
     // ~GUITournamentScoreboard();  // override slot 0 of the table at +32,
     // 0x0072BF50 (not declared: secondary table)
-    void ForScript_SetTournamentScoreboardEntry(unsigned int index, const ECBase::ECString &name, bool winner,
+    void ForScript_SetTournamentScoreboardEntry(unsigned int index, const ECBase::ECString &name, bool defeated,
                                                 bool isPlayer);    // 0x0072B690
     GUITournamentScoreboard();                                     // 0x0072BCD0
     GUITournamentScoreboard(const GUITournamentScoreboard &other); // 0x0072C070

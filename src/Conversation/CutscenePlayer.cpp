@@ -942,13 +942,6 @@ CutscenePlayer::CutscenePlayer(Gff4::StructReader *gff4Struct, const ECBase::ECS
 
 // The line getters use the embedded GFF image as their receiver.
 
-enum DialogueLineResult
-{
-    DialogueFailed = -1,
-    DialoguePassed,
-    DialogueShown
-};
-
 typedef Core::ListQueue<unsigned int> ActorDependencyList;
 
 typedef Map<unsigned int, ActorDependencyList> ActorDependencyMap;

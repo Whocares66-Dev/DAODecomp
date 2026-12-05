@@ -713,7 +713,7 @@ void GUI::DragonAgeGUISystem::OnGameModeChanged()
         {
             return;
         }
-        if (module->field_0x498->i88 == 0)
+        if (module->field_0x498->trainingMode == 0)
         {
             return;
         }

@@ -1690,7 +1690,7 @@ void GameModePartyPicker::Update(float dt)
                     CCCreatureStats *stats = creature->stats.Get();
                     *mouseOverDescription.GetValueAddress() =
                         label + L" " + ECBase::ECString(static_cast<long>(creature->GetLevel()), 0) + L" " +
-                        stats->GetStringAttr_0x7C();
+                        stats->GetClassName();
                     mouseOverDescription.NotifyObservers();
                 }
             }
