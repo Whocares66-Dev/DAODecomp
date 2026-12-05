@@ -1,3 +1,4 @@
+#include "PCH/ScriptingPCH.h"
 #include "CreatureProperty.h"
 #include "CCParty.h"
 #include "CreatureProperties.h"

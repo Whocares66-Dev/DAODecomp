@@ -5,7 +5,7 @@ namespace Gff4
 class Field
 {
   public:
-    static bool LabelLess(void *a, void *b);
+    static bool LabelLess(const Field &a, const Field &b);
     void StoreFloat(int offset, float *value);
     void SwapEndian();
     unsigned int label;    // +0x0 field label / ID

@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include <string.h>
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"

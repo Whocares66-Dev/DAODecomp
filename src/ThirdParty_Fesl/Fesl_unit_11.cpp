@@ -1,5 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
-#include "ECFileAccess/ImageTextInfo.h"
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/AchievementService.h"
 #include "Fesl/FeslDateTime.h"
@@ -18,14 +17,6 @@ extern template void TransactorImpl::QueueMemberError<Fesl::AchievementAward>(
 extern template void TransactorImpl::SendToMember<Fesl::AchievementAward>(
     Fesl::TxnPacket *, Fesl::AchievementAward *, void (Fesl::AchievementAward::*)(Fesl::TxnPacket *, int), void *,
     unsigned);
-
-struct NoThrowPlacement
-{
-};
-inline void *operator new(size_t, void *p, NoThrowPlacement) throw()
-{
-    return p;
-}
 
 typedef void(__thiscall *ServiceCall)(Fesl::AchievementService *, Fesl::TxnPacket *,
                                       const Fesl::AchievementService::Owner *, const char **, unsigned,
@@ -47,20 +38,17 @@ template <class T> static __forceinline bool SendAwardEntry(Fesl::AchievementAwa
 {
     if (!item)
         return false;
-    int buffer[64];
-    int fieldsRaw[sizeof(Fesl::TxnPacket) / sizeof(int)];
-    new (fieldsRaw, NoThrowPlacement()) Fesl::TxnPacket((char *)buffer, 256);
+    char buffer[256];
+    Fesl::TxnPacket fields(buffer, 256);
     const char *value = item->key;
     Fesl::AchievementManagerImpl *lookup = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
     Fesl::AchievementService *service = static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1());
     // Preserve the slot address across GetClient(), then read the function.
     ServiceCall &operation = (*reinterpret_cast<ServiceCall **>(service))[11];
-    operation(service, reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw), &self->owner, &value, 1, lookup->GetClient());
+    operation(service, &fields, &self->owner, &value, 1, lookup->GetClient());
     static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())
         ->vf00()
-        ->SendToMember(reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw), self, &Fesl::AchievementAward::FUN_0043E640, 0,
-                       10000);
-    reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw)->~TxnPacket();
+        ->SendToMember(&fields, self, &Fesl::AchievementAward::FUN_0043E640, 0, 10000);
     return true;
 }
 
@@ -91,22 +79,3 @@ void Fesl::AchievementAward::vf28()
         return;
     QueueAwardFailure(this, -715);
 }
-
-namespace Online
-{
-class __declspec(novtable) FeslU11DatedRecord : public Fesl::FeslDateTime
-{
-  public:
-    ECBase::ECString first;
-    ECBase::ECString second;
-    int pad44[3];
-    ECFileAccess::ImageTextInfo image;
-    ~FeslU11DatedRecord();
-};
-// Destroys the record's image and strings, then its date base.
-// From src/ThirdParty_Fesl/0x00486B10_FUN_00486B10.cpp
-// FUNCTION: 0x00486B10
-FeslU11DatedRecord::~FeslU11DatedRecord()
-{
-}
-} // namespace Online

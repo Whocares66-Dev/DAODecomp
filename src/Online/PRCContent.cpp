@@ -1,11 +1,11 @@
 // The original translation unit of the object 0x004A98E0..0x004A9DE0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/OnlinePCH.h"
 #include <limits>
 #include "PRCContent.h"
 #include "PRCInstalledContent.h"
 #include "AddInRecord.h"
-#pragma hdrstop
 
 // Next unique content identifier (PRCContent::s_nextId in the executable).
 int PRCContent::s_nextId;

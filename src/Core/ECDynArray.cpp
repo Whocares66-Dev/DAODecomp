@@ -1,5 +1,6 @@
 // Bucket A ECDynArray instantiations for Game/GUI/Cutscene/SmartData (0x005B74E0..0x0080D430).
 
+#include "PCH/CorePCH.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "AbilityInstance.h"
@@ -35,7 +36,6 @@
 #include "VfxManager.h"
 #include <utility>
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 class Alert;
 class ArmyInfo;

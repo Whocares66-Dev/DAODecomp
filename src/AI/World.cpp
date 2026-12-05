@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A454D0..0x00A455A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include <limits>
 #include "Pathfinding/World.h"
 #include "Location.h"
 #include "Pathfinding/MapSearchEnvironment.h"
@@ -88,3 +89,14 @@ bool Pathfinding::MapSearchEnvironment::IsDoorCell(unsigned int node)
     char cVar1 = ((Grid *)field_0xC)->CellKind(node & 0xffff, node >> 0x10);
     return cVar1 == 7;
 }
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c4c0b4 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c4c0b8 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD4880 `dynamic initializer for 'DAT_00c4c0b4''
+// FUNCTION: 0x00AD4890 `dynamic initializer for 'DAT_00c4c0b8''

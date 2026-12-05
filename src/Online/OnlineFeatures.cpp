@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
+#include <limits>
 #include "ECBase/ECDynArray.h"
 
 namespace ECResMan
@@ -7167,3 +7168,14 @@ void OnlineFeatures::vf30(void *, int, void *)
 void OnlineFeatures::vf34(void *, int, void *)
 {
 }
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c2398c = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c23990 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00ACE7C0 `dynamic initializer for 'DAT_00c2398c''
+// FUNCTION: 0x00ACE7D0 `dynamic initializer for 'DAT_00c23990''

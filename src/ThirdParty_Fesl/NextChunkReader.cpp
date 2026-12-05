@@ -113,24 +113,16 @@ bool Fesl::NextChunkReader::ReadNextDefinition(AchievementDefinitionRecord *out)
     char key[64], value[64];
     char date[32];
     sprintf(key, "achievements.%d.ownerId", index);
-    union {
-        __int64 id;
-        struct
-        {
-            unsigned low, high;
-        };
-    } u;
-    u.id = -1;
+    __int64 id = -1;
     const char *p = owner->Find(key);
     if (p)
     {
         DirtySDK::TagFieldGetString(p, value, 64, "");
-        sscanf(value, "%I64d", &u.id);
+        sscanf(value, "%I64d", &id);
     }
-    if ((u.high & u.low) == 0xffffffff)
+    if (id == -1)
         return false;
-    reinterpret_cast<unsigned *>(&out->owner.id)[1] = u.high;
-    reinterpret_cast<unsigned *>(&out->owner.id)[0] = u.low;
+    out->owner.id = id;
     out->owner.type = 1;
     sprintf(key, "achievements.%d.count", index);
     p = owner->Find(key);

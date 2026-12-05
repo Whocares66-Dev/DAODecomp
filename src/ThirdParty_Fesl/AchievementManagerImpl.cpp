@@ -495,8 +495,8 @@ struct InlineStringCopy
         else
         {
             mpBegin = reinterpret_cast<char *>(&eastl::gEmptyString);
-            mpEnd = reinterpret_cast<char *>(&eastl::gEmptyString);
-            mpCapacity = reinterpret_cast<char *>(&eastl::gEmptyString) + 1;
+            mpEnd = mpBegin;
+            mpCapacity = mpBegin + 1;
         }
         char *dst = mpBegin;
         memmove(dst, copyBegin, static_cast<size_t>(copyEnd - copyBegin));
@@ -1143,11 +1143,11 @@ void Fesl::InlinePtrVector::Insert(void **pos, void *const &value)
                                     reinterpret_cast<Fesl::ContainerAllocator *>(&allocator)->Allocate(capacity * 4, 0))
                               : 0;
         int n = reinterpret_cast<char *>(pos) - reinterpret_cast<char *>(first);
-        void **p = reinterpret_cast<void **>(memmove(dst, first, n)) + (n >> 2);
+        void **p = static_cast<void **>(memmove(dst, first, n)) + (n >> 2);
         if (p)
             *p = value;
         n = reinterpret_cast<char *>(last) - reinterpret_cast<char *>(pos);
-        void **finish = reinterpret_cast<void **>(memmove(p + 1, pos, n)) + (n >> 2);
+        void **finish = static_cast<void **>(memmove(p + 1, pos, n)) + (n >> 2);
         if (first)
             allocator.Release(first, limit);
         first = dst;

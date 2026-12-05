@@ -42,6 +42,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import daodb  # noqa: E402
 import nonmatching  # noqa: E402
+import pch_build  # noqa: E402
 from coff import Coff, Pe, REL32, DIR32, DIR32NB, SECREL  # noqa: E402
 
 MSVC = Path(os.environ.get("DAO_MSVC8_ROOT", r"C:\toolchains\msvc8"))
@@ -131,18 +132,39 @@ def compile_unit(src, flags, workdir):
     )
     cl = str(MSVC / "VC" / "Bin" / "cl.exe")
     low = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
-    hm = HDRSTOP.search(text)
-    pch_args = []
+    pch_args, pch_info = pch_build.prepare_pch_for_source(
+        src, flags, toolchain=MSVC, text=text, env=env
+    )
+    if pch_info is not None:
+        if not pch_info["ok"]:
+            return 2, pch_info["error"], obj, asm
+        if pch_info["debug_mode"] == "Zi":
+            flags = [f for f in flags if not f.startswith("/Fd")]
+        hm = None  # project PCH supersedes legacy #pragma hdrstop
+    else:
+        hm = HDRSTOP.search(text)
     if hm:
         # /Yc /Z7 + /Yu /Z7 embeds a PCH type-table reference (-INCLUDE:___@@_PchSym_... and
         # LF_PRECOMP) to the discarded _pch.obj -> LNK2011 at link time. Switching to /Zi with
         # a per-workdir temp PDB keeps identical associative .debug$S sections inside unit.obj
         # (preserving Bucket B /OPT:ICF EH folding) with zero PchSym references and zero LNK2011.
+        # Note: VC8 has no /Yl- disable switch (/Yl- was added in VC9; VC8 parses it as /Yl<sym>
+        # with sym="-", forcing PchSym on every /Zi unit). Also, Scaleform's GEXPORT expands to
+        # __declspec(dllexport) unless GFC_BUILD_STATICLIB is defined, which makes VC8 emit
+        # exported inline methods into _pch.obj and inject -INCLUDE:___@@_PchSym_... into
+        # unit.obj under both Bucket A and Bucket B; defining GFC_BUILD_STATICLIB on non-Scaleform
+        # PCH units keeps _pch.obj free of dllexport code while ThirdParty_Scaleform/*.cpp still
+        # emits all 153 exe exports.
         use_zi = any(f in ("/Z7", "/Zi") for f in flags)
         if use_zi:
-            flags = [f for f in flags if f not in ("/Z7", "/Zi") and not f.startswith("/Fd")]
+            flags = [
+                f for f in flags if f not in ("/Z7", "/Zi") and not f.startswith("/Fd")
+            ]
             flags = flags + ["/Zi", "/Fd" + str(workdir / "unit.pdb")]
-        yl_args = [] if use_zi else ["/Yl-"]
+        if "ThirdParty_Scaleform" not in Path(src).resolve().parts and not any(
+            f in ("/DGFC_BUILD_STATICLIB", "-DGFC_BUILD_STATICLIB") for f in flags
+        ):
+            flags = list(flags) + ["/DGFC_BUILD_STATICLIB"]
         pch, pch_stub, pch_obj = (
             workdir / "unit.pch",
             workdir / "_pch_stub.cpp",
@@ -154,9 +176,6 @@ def compile_unit(src, flags, workdir):
                 cl,
                 "/nologo",
                 "/c",
-            ]
-            + yl_args
-            + [
                 "/Yc",
                 "/Fp" + str(pch),
                 "/Fo" + str(pch_obj),
@@ -182,7 +201,7 @@ def compile_unit(src, flags, workdir):
                 if line.strip() and line.strip() != pch_stub.name
             )
             return pr.returncode, out, obj, asm
-        pch_args = yl_args + ["/Yu", "/Fp" + str(pch)]
+        pch_args = ["/Yu", "/Fp" + str(pch)]
     cmd = (
         [cl, "/nologo", "/c"]
         + pch_args

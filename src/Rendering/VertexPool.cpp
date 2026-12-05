@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00562250..0x00562640 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/VertexPool.h"
 #include "Graphics/GraphicsDriver.h"
 #include "GraphicsStructures/ParticleVertexPool.h"

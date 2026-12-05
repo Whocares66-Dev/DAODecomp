@@ -2,6 +2,7 @@
 // MaterialBuilderXML2 and its element builders (the Temp classes), in the exe's
 // order. Their functions are interleaved in the exe, so they were one
 // translation unit.
+#include "PCH/GraphicsPCH.h"
 #include "Renderer/FrameBufferEffect.h"
 #include "Graphics/TemplateShaderParamRef.h"
 #include <wchar.h>
@@ -43,7 +44,6 @@
 #include "Graphics/TemplateShaderParam.h"
 #include "Graphics/MaterialLogicBlock.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 namespace Math
 {

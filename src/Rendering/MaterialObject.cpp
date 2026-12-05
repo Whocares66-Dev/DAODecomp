@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004FE900..0x00503120 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/MaterialParameterNames.h"
 #include "Graphics/Texture.h"
@@ -27,7 +28,6 @@
 #include "Graphics/TextureParameterMap.h"
 #include "Graphics/MaterialPassStateArray.h"
 #include "ECBase/ECDynArray.h"
-#pragma hdrstop
 
 typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
 

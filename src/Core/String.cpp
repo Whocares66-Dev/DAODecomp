@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include <ctype.h>
 #include "String/String.h"
 

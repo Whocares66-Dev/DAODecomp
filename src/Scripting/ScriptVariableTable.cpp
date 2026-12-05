@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00702490..0x00706270 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ScriptingPCH.h"
 #include "ScriptVariableTable.h"
 #include "Command.h"
 #include "CGameEffect.h"
@@ -73,7 +74,6 @@
 #include "CCParty.h"
 #include "CVirtualMachine.h"
 #include "ClientScriptCommand.h"
-#pragma hdrstop
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -568,7 +568,7 @@ static __forceinline Block *NewWideStringBlock(File *file, unsigned int count, c
 } // namespace Gff4
 
 // FUNCTION: 0x00702AC0
-void Gff4::GenericRef::SetWideString(std::wstring value)
+void Gff4::GenericRef::SetWideString(ECBase::ECString value)
 {
     Block *owner = block;
     File *file = owner->file;
@@ -621,10 +621,6 @@ void ScriptVariableTable::WriteValueField(ScriptVariable *volatile record, Gff4:
 // FUNCTION: 0x00702C70
 void ScriptVariableTable::AddValueField(ScriptVariable *record, Gff4::BlockRef *saveStruct)
 {
-    // The matched copy constructor uses the pool string. The shared GFF header
-    // still declares this by-value argument with the legacy std::wstring type.
-    typedef void (Gff4::GenericRef::*SetWideString)(ECBase::ECString);
-    SetWideString setWideString = reinterpret_cast<SetWideString>(&Gff4::GenericRef::SetWideString);
     Gff4::RefOut field = saveStruct->GetGenericRefField(Gff4::FieldId::ScriptVarTableValue);
     Gff4::GenericRef &ref = *reinterpret_cast<Gff4::GenericRef *>(&field);
     switch (record->type)
@@ -636,13 +632,13 @@ void ScriptVariableTable::AddValueField(ScriptVariable *record, Gff4::BlockRef *
         ref.SetFloat(record->floatValue);
         return;
     case 3:
-        (ref.*setWideString)(*static_cast<const ECBase::ECString *>(record->value));
+        ref.SetWideString(*static_cast<const ECBase::ECString *>(record->value));
         return;
     case 4:
         ref.SetUInt32(record->uintValue);
         return;
     case 12:
-        (ref.*setWideString)(*static_cast<const ECBase::ECString *>(record->value));
+        ref.SetWideString(*static_cast<const ECBase::ECString *>(record->value));
         return;
     }
 }

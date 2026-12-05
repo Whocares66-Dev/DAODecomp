@@ -9,6 +9,7 @@
 // them). WideStringStream::ResetWideStringStream 0x0050F440 sits in this range
 // too: an out-of-line copy of the header's member, emitted beside its first
 // caller (set aside for the link).
+#include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "Graphics/MaterialArtFloat.h"
@@ -29,7 +30,6 @@
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector4f.h"
 #include "Multithreading/SynchSafePointer.h"
-#pragma hdrstop
 
 namespace Graphics
 {

@@ -1,3 +1,4 @@
+#include "PCH/FaceFXPCH.h"
 #include <new>
 #include "OC3Ent/Face/FxObject.h"
 #include "OC3Ent/Face/FxArchive.h"
@@ -5,7 +6,6 @@
 #include "OC3Ent/Face/FxDataContainer.h"
 #include "OC3Ent/Face/FxAnimCurve.h"
 #include "OC3Ent/Face/FxFaceGraphNodeLink.h"
-#pragma hdrstop
 
 namespace OC3Ent
 {

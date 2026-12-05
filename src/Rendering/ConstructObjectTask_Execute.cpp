@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00572C40..0x00576060 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ConstructObjectTask.h"
 #include "Multithreading/Event.h"
 #include "ECMemory/Pools.h"
@@ -10,7 +11,6 @@
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "GraphicsStructures/ConstructLightmapForExistingModelTask.h"
 #include "GraphicsStructures/ConstructMorphMergeObjectTask.h"
-#pragma hdrstop
 
 template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
 {

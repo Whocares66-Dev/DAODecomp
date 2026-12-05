@@ -4,6 +4,7 @@
 // The original translation unit of the object 0x004B93D0..0x004BACA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include "ECPrivate/MemoryManager.h"
 #include "Multithreading/ScopedLock.h"
 #include "ECPrivate/Block.h"

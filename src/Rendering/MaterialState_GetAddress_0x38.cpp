@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialState.h"
 #include "Graphics/MaterialVertexShader.h"
 #include "Graphics/MaterialStateManager.h"

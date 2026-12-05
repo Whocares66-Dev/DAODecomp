@@ -1,6 +1,6 @@
+#include "PCH/AppPCH.h"
 #include "EclipseGame.h"
 #include "Multithreading/ScopedLock.h"
-#pragma hdrstop
 
 // FUNCTION: 0x00401BD0
 void EclipseGame::RequestExit(int exitCode)

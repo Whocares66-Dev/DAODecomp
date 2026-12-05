@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "ECBase/ECString.h"
 #include "Math/Vector4f.h"
 

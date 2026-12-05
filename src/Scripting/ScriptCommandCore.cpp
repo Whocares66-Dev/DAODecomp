@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0064DC30..0x00653650 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ScriptingPCH.h"
 #define LOCSTRING_ASSIGN
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
@@ -234,7 +235,6 @@
 #include "RimLoadedMessage.h"
 #include "Pathfinding/AreaGridMap.h"
 #include "ClientScriptCommand.h"
-#pragma hdrstop
 
 extern const unsigned int COMMAND_PRINTINTEGER = 0;
 extern const unsigned int COMMAND_PRINTFLOAT = 1;

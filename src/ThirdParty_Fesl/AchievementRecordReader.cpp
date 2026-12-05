@@ -68,8 +68,7 @@ bool AchievementRecordReader::ReadNextAchievement(AchievementRecord *out)
     }
     if (id == static_cast<unsigned __int64>(-1))
         return false;
-    reinterpret_cast<unsigned *>(&out->owner.id)[1] = static_cast<unsigned>(id >> 32);
-    reinterpret_cast<unsigned *>(&out->owner.id)[0] = static_cast<unsigned>(id);
+    out->owner.id = id;
     out->owner.type = 1;
     sprintf(key, "achievements.%d.count", index);
     field = owner->Find(key);

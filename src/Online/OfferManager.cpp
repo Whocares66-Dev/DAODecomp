@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00497360..0x004A49B0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/OnlinePCH.h"
 #include <limits>
 #include "Offer.h"
 #include "ATL/CW2AEX.h"
@@ -81,7 +82,6 @@ bool IsLogSuppressed();
 #include <algorithm>
 #include <stdlib.h>
 #include <string.h>
-#pragma hdrstop
 
 extern AddInsManager g_addInsManager;
 

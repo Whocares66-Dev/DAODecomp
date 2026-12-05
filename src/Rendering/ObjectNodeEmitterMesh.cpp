@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeEmitterMesh.h"
 #include "GraphicsStructures/MeshParticle.h"
 #include "GraphicsStructures/Object.h"
@@ -26,7 +27,6 @@
 #include "Graphics/MaterialPass.h"
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
-#pragma hdrstop
 
 // FUNCTION: 0x005832B0
 template <>

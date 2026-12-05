@@ -1,5 +1,6 @@
 // Bucket B ECDynArray instantiations for Online/PRC/Messages (0x00474F50..0x004AA9A0).
 
+#include "PCH/CorePCH.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECDynArrayOps.h"
 #include "Achievement.h"
@@ -11,7 +12,6 @@
 #include "Offer.h"
 #include "Online/DatedRecord.h"
 #include "PRCDownloadingContent.h"
-#pragma hdrstop
 
 class PRCOffer;
 

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004B8AE0..0x004B93D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include <stdlib.h>
 #include <windows.h>
 #include <new>

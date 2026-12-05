@@ -17,8 +17,6 @@ template <class T> __forceinline T Max(T a, T b)
 } // namespace
 // SetInverse needs this body in the same TU for VC8's register allocation.
 
-// FUNCTION: 0x00402AB0 GMatrix2D::Swap
-
 // From src/ThirdParty_Scaleform/0x009778F0_GMatrix2D_IsValid.cpp
 // FUNCTION: 0x009778F0
 bool GMatrix2D::IsValid() const

@@ -500,7 +500,7 @@ template void std::vector<unsigned int>::_Construct_n(size_type, const unsigned 
 // FUNCTION: 0x00A2B720
 Gff4::Template Gff4::File::MakeSortedStruct(Template def)
 {
-    std::sort(def.fields.begin(), def.fields.end(), (bool (*)(const Field &, const Field &))Field::LabelLess);
+    std::sort(def.fields.begin(), def.fields.end(), Field::LabelLess);
     if (!def.structSize)
         def.structSize = 1;
     return def;

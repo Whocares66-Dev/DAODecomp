@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005AC3D0..0x005ACD50 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/DependencyList.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"

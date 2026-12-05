@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "IExternalDeviceCaps.h"
 
 // From src/Rendering/0x00865850_IExternalDeviceCaps_IExternalDeviceCaps.cpp

@@ -1,3 +1,4 @@
+#include <limits>
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DGraphicsCapabilitiesDriverManager.h"
 #include "CD3DEnumeration.h"
@@ -1359,3 +1360,14 @@ int D3DDriver::D3DGraphicsDriverManager::vf14()
 {
     return capabilitiesManager;
 }
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c3a0c8 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c3a0c0 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD3B70 `dynamic initializer for 'DAT_00c3a0c8''
+// FUNCTION: 0x00AD3B80 `dynamic initializer for 'DAT_00c3a0c0''

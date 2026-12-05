@@ -1,6 +1,8 @@
 // The original translation unit of the object 0x00A32240..0x00A32B50 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
+
 #define NOMINMAX
 
 #include "NameRegistry.h"

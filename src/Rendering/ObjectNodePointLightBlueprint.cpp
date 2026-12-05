@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0055F1E0..0x0055F460 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include "Animation/RandomWaveController.h"
 #include <new>
@@ -12,7 +13,6 @@
 #include "WideStringStream.h"
 #include <intrin.h>
 #include "GraphicsStructures/ZeroVector4.h"
-#pragma hdrstop
 
 extern const unsigned int DAT_00AF046C;
 

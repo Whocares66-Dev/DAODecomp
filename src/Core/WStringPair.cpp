@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "VC8StringOperations.h"
 #include "WStringPair.h"
 

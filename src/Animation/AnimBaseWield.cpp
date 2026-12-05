@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 
+#include <limits>
 #include "ECBase/ECDynArray.h"
 
 // The executable calls the vector's resize and cleanup out of line.
@@ -704,3 +705,9 @@ static ECBase::ECString s_animBaseWieldHeadNodeNames[6] = {L"FaceM1",  L"EyesM1"
 // FUNCTION: 0x00AD9490 `dynamic atexit destructor for 's_animBaseWieldHeadNodeNames''
 // FUNCTION: 0x00AD94C0 `AnimBaseWield::LoadWeapon'::`9'::`dynamic atexit destructor for 's_meshList''
 // FUNCTION: 0x00AD94D0 `AnimBaseWield::SetWeaponTrailsEnabled'::`10'::`dynamic atexit destructor for 's_nodeList''
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c4c544 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD4DA0 `dynamic initializer for 'DAT_00c4c544''

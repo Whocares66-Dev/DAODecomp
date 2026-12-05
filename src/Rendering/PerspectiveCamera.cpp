@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "Renderer/PerspectiveCamera.h"
 #include "Graphics/ICamera.h"
 #include "Renderer/ICameraInternal.h"
@@ -9,7 +10,6 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Math/Vector3.h"
 #include <math.h>
-#pragma hdrstop
 
 #undef far
 

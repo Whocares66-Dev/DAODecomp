@@ -18,7 +18,6 @@
 namespace Fesl
 {
 // Unregisters the listener base from the hub while lookups are outstanding.
-// FUNCTION: 0x00428380 Fesl::HostResolverImpl::`scalar deleting destructor'
 // FUNCTION: 0x004231A0 Fesl::HostResolver::`scalar deleting destructor'
 __forceinline HostResolverImpl::~HostResolverImpl()
 {
@@ -168,6 +167,8 @@ void Fesl::HostResolverImpl::Idle(int)
         }
     }
 }
+
+// FUNCTION: 0x00428380 Fesl::HostResolverImpl::`scalar deleting destructor'
 
 // Creates the hostname lookup manager for the service hub.
 // FUNCTION: 0x00428400

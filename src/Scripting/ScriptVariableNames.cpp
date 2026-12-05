@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004E7EF0..0x004E8750 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ScriptingPCH.h"
 #include "ScriptVariableNames.h"
 #include "NameEntryPool.h"
 #include "ECBase/ECString.h"

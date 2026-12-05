@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00653650..0x00679670 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ScriptingPCH.h"
 #define LOCSTRING_ASSIGN
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
@@ -234,7 +235,6 @@
 #ifdef GetObject
 #undef GetObject
 #endif
-#pragma hdrstop
 
 extern "C" unsigned long __stdcall GetTickCount();
 

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00588960..0x005890F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/TransformBuilder.h"
 #include <ctype.h>
 #include "WideStringStream.h"

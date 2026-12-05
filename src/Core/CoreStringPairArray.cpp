@@ -1,7 +1,7 @@
+#include "PCH/CorePCH.h"
 #include <utility>
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 // FUNCTION: 0x005B7170
 template <>

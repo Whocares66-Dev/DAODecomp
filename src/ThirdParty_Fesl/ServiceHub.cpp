@@ -13,7 +13,6 @@
 
 // Reports services and managers that were not cleaned up; the members' destructors free the registration tree and
 // the vector's overflow storage.
-// FUNCTION: 0x0042FFB0 ServiceHubImpl::`scalar deleting destructor'
 // FUNCTION: 0x0041CB50 Fesl::ServiceHub::`scalar deleting destructor'
 // FUNCTION: 0x0042F830
 ServiceHubImpl::~ServiceHubImpl() throw()
@@ -25,6 +24,7 @@ ServiceHubImpl::~ServiceHubImpl() throw()
         if (managers[j])
             DAT_00C1D9E8->Printf(0x100, "Error: Manager #%i not cleaned up properly!!\n", j);
 }
+// FUNCTION: 0x0042FFB0 ServiceHubImpl::`scalar deleting destructor'
 
 typedef ServiceHubImpl::Registrations RegistrationMap;
 

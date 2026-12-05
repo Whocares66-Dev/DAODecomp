@@ -5,6 +5,7 @@
 // Candidate for 0x00458EB0 SetGraphicsDetailLevel.
 
 // MSVC 8's intrinsic declarations conflict with the Windows SDK prototypes.
+#include "PCH/GraphicsPCH.h"
 #define _interlockedbittestandset msvc8_interlockedbittestandset
 #define _interlockedbittestandreset msvc8_interlockedbittestandreset
 #include "GraphicsStructures/ClothWindChannel.h"
@@ -16,7 +17,6 @@
 #include <intrin.h>
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
-#pragma hdrstop
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
