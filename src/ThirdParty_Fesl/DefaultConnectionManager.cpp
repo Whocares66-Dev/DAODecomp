@@ -166,41 +166,6 @@ static __forceinline ListenerList *ActiveListeners(ConnectionStateMachine *owner
 }
 
 } // namespace Fesl
-// Starts an outbound transaction or reports an error.
-// From src/ThirdParty_Fesl/0x004305B0_FUN_004305B0.cpp
-// FUNCTION: 0x004305B0
-void TransactorImpl::SendWithCallback(Fesl::TxnPacket *request, const Fesl::MemberCallback &callback, void *context,
-                                      unsigned timeout)
-{
-    if (!callback.dispatch && !callback.storage.words[0])
-    {
-        Send(request);
-        return;
-    }
-    QueueCallback queue = reinterpret_cast<QueueCallback>(&ErrorQueue::FUN_00420FF0);
-    if (request->GetStatusValue())
-    {
-        (errors.*queue)(-103, callback, context);
-        return;
-    }
-    int version = request->GetUnk28();
-    if (version != stateNotifier->GetValue())
-    {
-        (errors.*queue)(-105, callback, context);
-        return;
-    }
-    Fesl::PendingTransaction *transaction = FUN_0042FC80();
-    FUN_004209F0(transaction, timeout);
-    transaction->callback = callback;
-    transaction->context = context;
-    transaction->state = 1;
-    transactionTransport->vf04(request, transaction->id);
-    request->SetUnk24(transaction->id);
-    request->SetFlags(transactionTransport->vf18(request, 1, 0));
-    transaction->debugError = Fesl::FUN_00425C00()->vf24(request, transactionTransport->vf14(DAT_00C1D9E4, request));
-    if (!transaction->debugError ? FUN_0042FB90(request, "->N") : (++submittedTransactionCount, 0))
-        (errors.*queue)(-111, callback, context);
-}
 
 using namespace Fesl;
 
@@ -2148,11 +2113,3 @@ void ConnectionState9::OnActivate(const void *value)
 }
 
 } // namespace Fesl
-#pragma inline_depth(0)
-// FUNCTION: 0x00442230 Fesl::UserKey::`scalar deleting destructor'
-
-// FUNCTION: 0x004424B0 Fesl::UserKey::UserKey
-
-// FUNCTION: 0x004424E0 Fesl::UserKey::~UserKey
-
-#pragma inline_depth()

@@ -11,14 +11,8 @@
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/NextChunkReader.h"
 #include "Fesl/TxnPacket.h"
+#include <EASTL/allocator.h>
 #include <new>
-
-struct FeslU03Node
-{
-    FeslU03Node *next;
-    FeslU03Node *prev;
-    Fesl::AchievementHistoryEntry value;
-};
 
 // Processes records and schedules the resulting callback.
 // From src/ThirdParty_Fesl/0x00439160_FUN_00439160.cpp
@@ -37,14 +31,7 @@ void Fesl::AchievementGroup::FUN_00439160(Fesl::TxnPacket *owner, int unused)
             {
                 Fesl::AchievementHistoryEntry dest(&record);
                 Fesl::AchievementGrant *entry = static_cast<Fesl::AchievementGrant *>(awards.Find(record.text10));
-                FeslU03Node *head = reinterpret_cast<FeslU03Node *>(&entry->history.values);
-                FeslU03Node *node = (FeslU03Node *)((Fesl::ContainerAllocator *)((char *)head + 8))->Allocate(0x78, 0);
-                if (&node->value)
-                    new (&node->value) Fesl::AchievementHistoryEntry(dest);
-                node->next = head;
-                node->prev = head->prev;
-                head->prev->next = node;
-                head->prev = node;
+                entry->history.values.push_back(dest);
             } while (flag.ReadNextGroupHistory(&record));
         }
         Fesl::AchievementManagerImpl *manager =
