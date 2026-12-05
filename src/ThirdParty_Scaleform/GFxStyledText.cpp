@@ -18,14 +18,6 @@ inline __declspec(noinline) void GTL::garray_base<
     new (Buffer + index) GFxStyledText::ParagraphPtrWrapper(paragraph);
 }
 
-// FUNCTION: 0x0091FAC0 GRange::ShrinkRange
-
-// FUNCTION: 0x00920600 GFxStyledText::HTMLImageTagInfo::HTMLImageTagInfo
-
-// FUNCTION: 0x00922AE0 GFxStyledText::HTMLImageTagInfo::~HTMLImageTagInfo
-
-// FUNCTION: 0x00922BC0 std::garray_base<GFxStyledText::HTMLImageTagInfo>::reserve
-
 GFxTextParagraph *GFxTextAllocator::AllocateParagraph(const GFxTextParagraph &srcParaArg)
 {
     return new GFxTextParagraph(srcParaArg, this);
@@ -39,8 +31,6 @@ GFxTextParagraph::TextBuffer::~TextBuffer()
     GASSERT(pText == NULL && Size == 0 && Allocated == 0);
 }
 
-// Merged from GFxStyledText.cpp (same original Scaleform TU)
-// FUNCTION: 0x00925160 std::garray<GFxStyledText::HTMLImageTagInfo>::resize_impl
 // FUNCTION: 0x00984F40 GFxStyledText::NewLineStr
 const char *(GFxStyledText::*EmitNewLineStr())() const
 {

@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "Renderer/ObjectNodeLightReference.h"
 #include "General/SafePointer.h"
 #include "General/SafePointerBodies.h"

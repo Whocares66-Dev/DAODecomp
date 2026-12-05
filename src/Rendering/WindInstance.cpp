@@ -1,6 +1,6 @@
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/CSpeedTreeWind/WindInstance.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 using namespace GraphicsStructures;
 

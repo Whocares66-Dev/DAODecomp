@@ -1,5 +1,6 @@
 // Consolidated Renderer::FBRenderTargetResource translation unit, functions in exe order (0x0045DD80..0x00461E10).
 
+#include "PCH/GraphicsPCH.h"
 #include "VC8StringOperations.h"
 #include "Renderer/FBRenderTargetResource.h"
 #include "Renderer/FBEclipseResource.h"
@@ -15,7 +16,6 @@
 #include "WideStringStream.h"
 #include "Renderer/FBTextureResource.h"
 #include "TexManager/TextureManager.h"
-#pragma hdrstop
 
 // The original passes the left operand in ECX and the return buffer on the stack.
 // A VC8 single-inheritance member pointer expresses that convention.

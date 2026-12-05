@@ -1,6 +1,6 @@
+#include "PCH/CorePCH.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 // The executable also has a separate string-array accessor COMDAT with a
 // different default element.

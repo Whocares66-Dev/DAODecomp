@@ -38,7 +38,7 @@ static __forceinline void CopyOrientation(Quaternion &out, const Quaternion &ori
     out.w = orientation.w;
 }
 
-std::vector<ECBase::ECString> g_resourceSourceSkipNames(0);
+std::vector<ECBase::ECString> g_resourceSourceSkipNames;
 
 extern CClientOptions *g_ClientOptions;
 

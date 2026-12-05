@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005B0580..0x005B0650 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeUsePointBlueprint.h"
 #include "GraphicsStructures/ObjectNodeSnaptoPointBlueprint.h"
 #include "GraphicsStructures/ObjectNodeUsePoint.h"
@@ -18,7 +19,6 @@
 #include "Quaternion.h"
 #include "GraphicsStructures/ModelExport.h"
 #include "GraphicsStructures/ExportValue.h"
-#pragma hdrstop
 
 template <> __forceinline ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint *>::~ECDynArray()
 {

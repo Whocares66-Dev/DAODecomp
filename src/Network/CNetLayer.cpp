@@ -1819,6 +1819,28 @@ CClientExoApp *CNetLayer::GetOwner()
 static ECBase::ECString s_netLayerEmptyString(L"");
 #pragma bss_seg(pop)
 
+extern const int DAT_00B58E04;
+extern const int DAT_00B58E30;
+extern const int DAT_00B58E34;
+
+int g_udpNetworkHandle = DAT_00B58E00;
+
+#pragma bss_seg(push, ".bss$nl1")
+static int DAT_00c4be8c = DAT_00B58E04;
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$nl2")
+static int DAT_00c4be90 = DAT_00B58E30;
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$nl3")
+static int DAT_00c4be94 = DAT_00B58E34;
+#pragma bss_seg(pop)
+
 // FUNCTION: 0x00AD47B0 `dynamic initializer for 's_netLayerEmptyString''
+// FUNCTION: 0x00AD47D0 `dynamic initializer for 'g_udpNetworkHandle''
+// FUNCTION: 0x00AD47E0 `dynamic initializer for 'DAT_00c4be8c''
+// FUNCTION: 0x00AD47F0 `dynamic initializer for 'DAT_00c4be90''
+// FUNCTION: 0x00AD4800 `dynamic initializer for 'DAT_00c4be94''
 // FUNCTION: 0x00AD9330 `dynamic atexit destructor for 's_netLayerEmptyString''
 // FUNCTION: 0x00AD9340 `CNetLayer::GetHostAddressPortString'::`8'::`dynamic atexit destructor for 's_text''

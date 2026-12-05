@@ -1,10 +1,10 @@
+#include "PCH/FaceFXPCH.h"
 #include "OC3Ent/Face/FxMemoryAllocationPolicy.h"
 #include "OC3Ent/Face/FxUnknown_00A084E0.h"
 #include "OC3Ent/Face/FxObject.h"
 #include <stdlib.h>
 #include <new>
 #include <intrin.h>
-#pragma hdrstop
 
 void *__cdecl FUN_0041CDD0(unsigned int size, const char *, int);
 void __cdecl FUN_0041CDE0(void *p, int);

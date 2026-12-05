@@ -1,3 +1,4 @@
+#include "PCH/ScriptingPCH.h"
 #include "ScriptDebugger.h"
 #include "CVirtualMachine.h"
 #include "CVirtualMachineCmdImplementer.h"
@@ -11,7 +12,6 @@
 #include <wchar.h>
 #include <windows.h>
 #include <xstring>
-#pragma hdrstop
 
 #pragma intrinsic(_ReadWriteBarrier)
 

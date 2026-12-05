@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00562640..0x00562E00 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/SplatObjectVertexPool.h"
 #include "Graphics/GraphicsDriver.h"
 #include <map>
@@ -10,7 +11,6 @@
 #include "GraphicsStructures/VertexPool.h"
 #include "dao_x87.h"
 #include <string.h>
-#pragma hdrstop
 
 typedef std::map<unsigned int, void *> SplatSlotMap;
 

@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "General/SafePointer.h"
 #include "Multithreading/SynchSafePointer.h"
 
@@ -184,6 +185,31 @@ template <class T> static __forceinline void RegisterStrong(SynchSafePointer<T> 
         static_cast<const T *>(holder->target)->AddHolder(holder, false);
 }
 
+template <class T> static __forceinline void CopyStrong(SynchSafePointer<T> *holder, const SynchSafePointer<T> &other)
+{
+    if (holder != &other)
+    {
+        holder->target = other.target;
+        holder->weak = other.weak;
+        if (holder->target != 0)
+            static_cast<const T *>(holder->target)->AddHolder(holder, holder->weak);
+    }
+}
+
+template <class T> static __forceinline SynchSafePointer<T> &AssignPtrStrong(SynchSafePointer<T> *holder, T *object)
+{
+    if (holder->target != object)
+    {
+        if (holder->target != 0)
+            holder->target->Remove(reinterpret_cast<unsigned int>(holder), holder->weak);
+        holder->target = object;
+        holder->weak = false;
+        if (object != 0)
+            static_cast<const T *>(object)->AddHolder(holder, false);
+    }
+    return *holder;
+}
+
 template <class T> static __forceinline void Unregister(SynchSafePointer<T> *holder)
 {
     T *target = holder->target;
@@ -192,14 +218,122 @@ template <class T> static __forceinline void Unregister(SynchSafePointer<T> *hol
     holder->target = 0;
 }
 
+template <> SynchSafePointer<Animation::AnimationTree>::SynchSafePointer(void *object)
+{
+    RegisterStrong(this, object);
+}
+template <> void SynchSafePointer<Animation::AnimationTree>::CopyFrom(const SynchSafePointer &other)
+{
+    CopyStrong(this, other);
+}
+template <>
+SynchSafePointer<Animation::AnimationTree> &SynchSafePointer<Animation::AnimationTree>::operator=(
+    Animation::AnimationTree *object)
+{
+    return AssignPtrStrong(this, object);
+}
+
+template <> SynchSafePointer<Animation::ModelAnimation>::SynchSafePointer(void *object)
+{
+    RegisterStrong(this, object);
+}
+template <> void SynchSafePointer<Animation::ModelAnimation>::CopyFrom(const SynchSafePointer &other)
+{
+    CopyStrong(this, other);
+}
+template <>
+SynchSafePointer<Animation::ModelAnimation> &SynchSafePointer<Animation::ModelAnimation>::operator=(
+    Animation::ModelAnimation *object)
+{
+    return AssignPtrStrong(this, object);
+}
+
+template <> SynchSafePointer<Graphics::Material>::SynchSafePointer(void *object)
+{
+    RegisterStrong(this, object);
+}
+template <> void SynchSafePointer<Graphics::Material>::CopyFrom(const SynchSafePointer &other)
+{
+    CopyStrong(this, other);
+}
+template <>
+SynchSafePointer<Graphics::Material> &SynchSafePointer<Graphics::Material>::operator=(Graphics::Material *object)
+{
+    return AssignPtrStrong(this, object);
+}
+
+template <> SynchSafePointer<Graphics::MaterialObject>::SynchSafePointer(void *object)
+{
+    RegisterStrong(this, object);
+}
+template <> void SynchSafePointer<Graphics::MaterialObject>::CopyFrom(const SynchSafePointer &other)
+{
+    CopyStrong(this, other);
+}
+template <>
+SynchSafePointer<Graphics::MaterialObject> &SynchSafePointer<Graphics::MaterialObject>::operator=(
+    Graphics::MaterialObject *object)
+{
+    return AssignPtrStrong(this, object);
+}
+
+template <> SynchSafePointer<Graphics::MaterialState>::SynchSafePointer(void *object)
+{
+    RegisterStrong(this, object);
+}
+template <> void SynchSafePointer<Graphics::MaterialState>::CopyFrom(const SynchSafePointer &other)
+{
+    CopyStrong(this, other);
+}
+template <>
+SynchSafePointer<Graphics::MaterialState> &SynchSafePointer<Graphics::MaterialState>::operator=(
+    Graphics::MaterialState *object)
+{
+    return AssignPtrStrong(this, object);
+}
+
+template <> SynchSafePointer<Graphics::Texture>::SynchSafePointer(void *object)
+{
+    RegisterStrong(this, object);
+}
+template <> void SynchSafePointer<Graphics::Texture>::CopyFrom(const SynchSafePointer &other)
+{
+    CopyStrong(this, other);
+}
+template <>
+SynchSafePointer<Graphics::Texture> &SynchSafePointer<Graphics::Texture>::operator=(Graphics::Texture *object)
+{
+    return AssignPtrStrong(this, object);
+}
+
 template <> SynchSafePointer<GraphicsStructures::Mesh>::SynchSafePointer(void *object)
 {
     RegisterStrong(this, object);
+}
+template <> void SynchSafePointer<GraphicsStructures::Mesh>::CopyFrom(const SynchSafePointer &other)
+{
+    CopyStrong(this, other);
+}
+template <>
+SynchSafePointer<GraphicsStructures::Mesh> &SynchSafePointer<GraphicsStructures::Mesh>::operator=(
+    GraphicsStructures::Mesh *object)
+{
+    return AssignPtrStrong(this, object);
 }
 
 template <> SynchSafePointer<GraphicsStructures::ObjectBlueprint>::SynchSafePointer(void *object)
 {
     RegisterStrong(this, object);
+}
+template <> void SynchSafePointer<GraphicsStructures::ObjectBlueprint>::CopyFrom(const SynchSafePointer &other)
+{
+    CopyStrong(this, other);
+}
+template <>
+SynchSafePointer<GraphicsStructures::ObjectBlueprint> &SynchSafePointer<GraphicsStructures::ObjectBlueprint>::operator=(
+    GraphicsStructures::ObjectBlueprint *object)
+{
+    return AssignPtrStrong(this, object);
 }
 
 template <> void SynchSafePointer<GraphicsStructures::Mesh>::Release()
@@ -271,70 +405,41 @@ template <> SynchSafePointer<GraphicsStructures::Morph>::~SynchSafePointer()
     Unregister(this);
 }
 
-// Explicit instantiations for concrete +0x04 vbptr targets.
-// (Morph::CopyFrom/Release are in TemplateInstantiations.cpp;
+// Explicit instantiations for concrete +0x04 vbptr targets (MakeWeak/MakeStrong/operator=(const&)).
+// (Ctor(void*)/CopyFrom/operator=(T*)/Release/~dtor are specialized above to call Bucket B const AddHolder/Remove;
+// Morph::CopyFrom/Release are in TemplateInstantiations.cpp;
 // Texture/Mesh/Morph/MaterialState/ObjectBlueprint::operator=(const&) are in ResourceHandle.cpp.)
-template SynchSafePointer<Animation::AnimationTree>::SynchSafePointer(void *);
-template void SynchSafePointer<Animation::AnimationTree>::CopyFrom(const SynchSafePointer<Animation::AnimationTree> &);
 template void SynchSafePointer<Animation::AnimationTree>::MakeWeak();
 template void SynchSafePointer<Animation::AnimationTree>::MakeStrong();
 template SynchSafePointer<Animation::AnimationTree> &SynchSafePointer<Animation::AnimationTree>::operator=(
-    Animation::AnimationTree *);
-template SynchSafePointer<Animation::AnimationTree> &SynchSafePointer<Animation::AnimationTree>::operator=(
     const SynchSafePointer<Animation::AnimationTree> &);
 
-template SynchSafePointer<Animation::ModelAnimation>::SynchSafePointer(void *);
-template void SynchSafePointer<Animation::ModelAnimation>::CopyFrom(
-    const SynchSafePointer<Animation::ModelAnimation> &);
 template void SynchSafePointer<Animation::ModelAnimation>::MakeWeak();
 template void SynchSafePointer<Animation::ModelAnimation>::MakeStrong();
 template SynchSafePointer<Animation::ModelAnimation> &SynchSafePointer<Animation::ModelAnimation>::operator=(
-    Animation::ModelAnimation *);
-template SynchSafePointer<Animation::ModelAnimation> &SynchSafePointer<Animation::ModelAnimation>::operator=(
     const SynchSafePointer<Animation::ModelAnimation> &);
 
-template SynchSafePointer<Graphics::Material>::SynchSafePointer(void *);
-template void SynchSafePointer<Graphics::Material>::CopyFrom(const SynchSafePointer<Graphics::Material> &);
 template void SynchSafePointer<Graphics::Material>::MakeWeak();
 template void SynchSafePointer<Graphics::Material>::MakeStrong();
-template SynchSafePointer<Graphics::Material> &SynchSafePointer<Graphics::Material>::operator=(Graphics::Material *);
 template SynchSafePointer<Graphics::Material> &SynchSafePointer<Graphics::Material>::operator=(
     const SynchSafePointer<Graphics::Material> &);
 
-template SynchSafePointer<Graphics::MaterialObject>::SynchSafePointer(void *);
-template void SynchSafePointer<Graphics::MaterialObject>::CopyFrom(const SynchSafePointer<Graphics::MaterialObject> &);
 template void SynchSafePointer<Graphics::MaterialObject>::MakeWeak();
 template void SynchSafePointer<Graphics::MaterialObject>::MakeStrong();
 template SynchSafePointer<Graphics::MaterialObject> &SynchSafePointer<Graphics::MaterialObject>::operator=(
-    Graphics::MaterialObject *);
-template SynchSafePointer<Graphics::MaterialObject> &SynchSafePointer<Graphics::MaterialObject>::operator=(
     const SynchSafePointer<Graphics::MaterialObject> &);
 
-template SynchSafePointer<Graphics::MaterialState>::SynchSafePointer(void *);
-template void SynchSafePointer<Graphics::MaterialState>::CopyFrom(const SynchSafePointer<Graphics::MaterialState> &);
 template void SynchSafePointer<Graphics::MaterialState>::MakeWeak();
 template void SynchSafePointer<Graphics::MaterialState>::MakeStrong();
-template SynchSafePointer<Graphics::MaterialState> &SynchSafePointer<Graphics::MaterialState>::operator=(
-    Graphics::MaterialState *);
 
-template SynchSafePointer<Graphics::Texture>::SynchSafePointer(void *);
-template void SynchSafePointer<Graphics::Texture>::CopyFrom(const SynchSafePointer<Graphics::Texture> &);
 template void SynchSafePointer<Graphics::Texture>::MakeWeak();
 template void SynchSafePointer<Graphics::Texture>::MakeStrong();
-template SynchSafePointer<Graphics::Texture> &SynchSafePointer<Graphics::Texture>::operator=(Graphics::Texture *);
 
-template void SynchSafePointer<GraphicsStructures::Mesh>::CopyFrom(const SynchSafePointer<GraphicsStructures::Mesh> &);
 template void SynchSafePointer<GraphicsStructures::Mesh>::MakeWeak();
 template void SynchSafePointer<GraphicsStructures::Mesh>::MakeStrong();
-template SynchSafePointer<GraphicsStructures::Mesh> &SynchSafePointer<GraphicsStructures::Mesh>::operator=(
-    GraphicsStructures::Mesh *);
 
-template void SynchSafePointer<GraphicsStructures::ObjectBlueprint>::CopyFrom(
-    const SynchSafePointer<GraphicsStructures::ObjectBlueprint> &);
 template void SynchSafePointer<GraphicsStructures::ObjectBlueprint>::MakeWeak();
 template void SynchSafePointer<GraphicsStructures::ObjectBlueprint>::MakeStrong();
-template SynchSafePointer<GraphicsStructures::ObjectBlueprint> &SynchSafePointer<
-    GraphicsStructures::ObjectBlueprint>::operator=(GraphicsStructures::ObjectBlueprint *);
 
 // Explicit instantiations for concrete +0x30 vbptr shader targets.
 template void SynchSafePointer<Graphics::MaterialPixelShader>::Release();

@@ -40,6 +40,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import daocheck  # noqa: E402
 import extract_keys  # noqa: E402
 import nonmatching  # noqa: E402
+import pch_build  # noqa: E402
 
 LINK = ROOT / "build" / "link"
 NO_WINDOW_LOW = (
@@ -255,17 +256,39 @@ def plan(kind, manifest, only=None, force=False):
         nm_path = nonmatching.registry_path()
         if nm_path.exists():
             nm_stamp = hashlib.sha1(nm_path.read_bytes()).hexdigest()
-    # the src units, and the data the build reads from the exe (tools/extract_keys.py: build/generated/keys.cpp)
-    files = sorted((ROOT / "src").rglob("*.cpp")) + extract_keys.generate()
+    # the src units (excluding project PCH creator TUs built by tools/pch_build.py),
+    # and the data the build reads from the exe (tools/extract_keys.py: build/generated/keys.cpp)
+    src_files = [
+        f
+        for f in sorted((ROOT / "src").rglob("*.cpp"))
+        if not pch_build.is_pch_source(f, ROOT)
+    ]
+    files = src_files + extract_keys.generate()
     rels = {f: f.relative_to(ROOT).as_posix() for f in files}
     if only:
         files = [f for f in files if re.search(only, rels[f])]
+    pch_reg = pch_build.discover_pchs(ROOT)
+    pch_deps = pch_build.HeaderDeps(ROOT) if pch_reg else None
     todo = []
     for f in files:
         rel = rels[f]
-        extra = kind + "|" + daocheck.source_flags(f) + "|" + checker
-        if nm_stamp and b"NONMATCHING" in deps._read(f):
+        flags = daocheck.source_flags(f)
+        extra = kind + "|" + flags + "|" + checker
+        raw = deps._read(f)
+        if nm_stamp and b"NONMATCHING" in raw:
             extra += "|nm:" + nm_stamp
+        if pch_reg and b"PCH" in raw:
+            text = raw.decode("utf-8", "replace")
+            spec = pch_build.detect_pch(f, text=text, root=ROOT, registry=pch_reg)
+            if spec is not None:
+                pplan = pch_build.compute_pch_plan(
+                    spec,
+                    flags,
+                    toolchain=pch_build.unit_toolchain(text),
+                    deps=pch_deps,
+                    root=ROOT,
+                )
+                extra += "|pch:" + pplan["hash"]
         h = deps.digest(f, extra)
         row = manifest.get(rel)
         if (
@@ -307,6 +330,56 @@ def build(kind, jobs, only, force, use_cache=True):
     ]:  # a source that is gone: its object goes too
         (objs / (rel + ".obj")).unlink(missing_ok=True)
         del manifest[rel]
+
+    # Pre-build every needed per-project PCH before the parallel .obj pool so workers
+    # run at full speed with zero lock contention and pure_link.py gets pch_manifest.json.
+    pch_by_src, pch_records, pch_errors = pch_build.prebuild_for_sources(
+        files,
+        daocheck.source_flags,
+        jobs=min(jobs, 8),
+        force=force,
+        root=ROOT,
+        manifest_path=base / "pch_manifest.json",
+        merge_manifest=bool(only),
+    )
+    if pch_records:
+        n_cached = sum(1 for r in pch_records if r.get("cached"))
+        print(
+            "[%s] PCH: %d ready (%d cached, %d built, %d failed)"
+            % (
+                kind,
+                len(pch_records),
+                n_cached,
+                len(pch_records) - n_cached - len(pch_errors),
+                len(pch_errors),
+            ),
+            flush=True,
+        )
+    if pch_errors:
+        for khash, pname, err in pch_errors:
+            print(
+                "[%s] PCH FAIL %s (%s):\n%s" % (kind, pname, khash, err),
+                file=sys.stderr,
+                flush=True,
+            )
+        raise SystemExit(1)
+
+    # If a Bucket B (/Z7 or /Zi) PCH was freshly built (new build signature), ensure every
+    # consumer of that PCH is rebuilt so its .debug$T LF_PRECOMP matches the new <Name>PCH.obj.
+    todo_rels = {rel for _f, rel, _h in todo}
+    fresh_b_rels = {
+        rel
+        for rel, info in pch_by_src.items()
+        if info.get("bucket") == "B" and not info.get("cached") and rel not in todo_rels
+    }
+    if fresh_b_rels:
+        file_by_rel = {rel: f for f, rel in rels.items()}
+        for rel in sorted(fresh_b_rels):
+            row = manifest.get(rel) or {}
+            h = row.get("hash")
+            if h:
+                todo.append((file_by_rel[rel], rel, h))
+
     print(
         "[%s] %d units, %d to build (%d jobs)" % (kind, len(files), len(todo), jobs),
         flush=True,
@@ -320,7 +393,20 @@ def build(kind, jobs, only, force, use_cache=True):
         f, rel, h = item
         out = objs / (rel + ".obj")
         out.unlink(missing_ok=True)
-        key = hashlib.sha1((h + "|" + stamp).encode()).hexdigest() if cdir else None
+        cache_extra = ""
+        pch_info = pch_by_src.get(rel)
+        if pch_info and pch_info.get("bucket") == "B":
+            # Bucket B (/Z7 or /Zi) consumer objects embed the exact path and build signature
+            # of <Name>PCH.obj; include both in the shared objcache key to prevent LNK4206.
+            cache_extra = "|pchobj:%s:%s" % (
+                pch_info.get("obj_path", ""),
+                pch_info.get("obj_sha1", ""),
+            )
+        key = (
+            hashlib.sha1((h + "|" + stamp + cache_extra).encode()).hexdigest()
+            if cdir
+            else None
+        )
         row = cache_get(cdir, key, out) if cdir else None
         if row is not None:
             row["hash"] = h

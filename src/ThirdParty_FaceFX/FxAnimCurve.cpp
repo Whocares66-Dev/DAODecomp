@@ -1,9 +1,9 @@
+#include "PCH/FaceFXPCH.h"
 #include <intrin.h>
 #include <new>
 #include "OC3Ent/Face/FxAnimCurve.h"
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxClass.h"
-#pragma hdrstop
 
 namespace OC3Ent
 {

@@ -8,10 +8,10 @@
 // filter/handler funclets of each detector, 0x004D24DC/0x004D24EC and
 // 0x004D258D/0x004D259D, come with their functions). tools/tu_extent.py
 // 0x004D2600.
+#include "PCH/CorePCH.h"
 #include <excpt.h>
 #include "CpuFeatures.h"
 #include "WideStringStream.h"
-#pragma hdrstop
 
 // FUNCTION: 0x004D2480
 bool CpuFeatures::DetectSSE()

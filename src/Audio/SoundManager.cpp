@@ -4,6 +4,7 @@
 #ifndef WIN32
 #define WIN32
 #endif
+#include <limits>
 #include "SoundManager.h"
 #include "EclipsePrivate/CContentRenderer_FMOD.h"
 #include "Math/Vector3.h"
@@ -3445,3 +3446,14 @@ const float SoundManager::s_stealthDuckingDecibels = -12.0f;
 const wchar_t *g_voiceCategoryNames[4] = {L"VOconversation", L"VOambient", L"VOambient_ss", L"VOnarration"};
 
 SoundManager *SoundManager::s_instance;
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c323bc = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c323c0 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00ACFEE0 `dynamic initializer for 'DAT_00c323bc''
+// FUNCTION: 0x00ACFEF0 `dynamic initializer for 'DAT_00c323c0''

@@ -5,6 +5,7 @@
 #define DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
+#include <limits>
 #include "Quaternion.h"
 #include "Renderer/LightList.h"
 #include "Renderer/LightGroup.h"
@@ -1530,3 +1531,14 @@ void Renderer::LightManagerDefault::OnObjectEvent(void *object, int kind)
         break;
     }
 }
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c1eb70 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c1eb68 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00ACE680 `dynamic initializer for 'DAT_00c1eb70''
+// FUNCTION: 0x00ACE690 `dynamic initializer for 'DAT_00c1eb68''

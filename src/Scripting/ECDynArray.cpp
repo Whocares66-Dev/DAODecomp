@@ -1,3 +1,4 @@
+#include "PCH/ScriptingPCH.h"
 #include "ECBase/ECDynArray.h"
 #include "CCArea.h"
 

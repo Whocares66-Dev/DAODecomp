@@ -1,9 +1,9 @@
+#include "PCH/CorePCH.h"
 #include <vector>
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECDynArray.h"
 #include "Physics/Contact.h"
 #include "SwapRemoveList.h"
-#pragma hdrstop
 
 void __cdecl _invalid_parameter_noinfo();
 

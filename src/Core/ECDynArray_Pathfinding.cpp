@@ -1,9 +1,9 @@
 // Bucket B ECDynArray instantiations for Pathfinding (0x00A47520..0x00A480A0).
 
+#include "PCH/CorePCH.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECDynArrayOps.h"
 #include "Math/Vector3.h"
-#pragma hdrstop
 
 template <>
 inline Vector3 *__cdecl std::_Copy_opt<Vector3 *, Vector3 *, std::forward_iterator_tag>(

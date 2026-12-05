@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
+#include "PCH/GraphicsPCH.h"
 #include "D3DDriver/D3DSwapChain.h"
 #include <windows.h>
 #include "Graphics/SwapChain.h"

@@ -1,9 +1,25 @@
 #include "SmartData/CustomPolicyHelpers/MemberGetterFunctor.h"
 
+namespace GUI
+{
+class __multiple_inheritance GUIPaperdoll;
+}
+
 // FUNCTION: 0x00736040
 template <> float SmartData::CustomPolicyHelpers::MemberGetterFunctor<float, GUI::GUIPaperdoll>::Call()
 {
-    return ((float(__thiscall *)(void *))function)((char *)object + adjust);
+    struct TypedFunctor
+    {
+        void *vtable;
+        GUI::GUIPaperdoll *object;
+        float (GUI::GUIPaperdoll::*member)();
+    };
+    union {
+        MemberGetterFunctor *self;
+        TypedFunctor *typed;
+    } view;
+    view.self = this;
+    return (view.typed->object->*view.typed->member)();
 }
 
 // From

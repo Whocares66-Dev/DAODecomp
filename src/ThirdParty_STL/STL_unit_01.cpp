@@ -36,7 +36,9 @@ extern __declspec(selectany) ECFileAccess::DirectoryEntry *(DirectoryList::*cons
 
 typedef std::list<void *> PointerList;
 template __declspec(noinline) std::pair<PointerList::iterator, bool>::pair();
+extern template void PointerList::_Incsize(PointerList::size_type);
 template __declspec(noinline) void std::list<void *>::push_back(void *const &);
+extern template PointerList::iterator PointerList::insert(PointerList::iterator, void *const &);
 // Inserts before an optional iterator, or appends when no position was
 // supplied.
 // From src/ThirdParty_STL/0x00649DB0_std_list_insert.cpp
@@ -80,4 +82,5 @@ typedef stdext::_Hmap_traits<unsigned, unsigned, HashCompare, std::allocator<std
 // Inserts a key-value pair into the hash table, splitting a bucket when
 // needed.
 // FUNCTION: 0x00827140 stdext::_Hash::insert
-template class stdext::_Hash<Traits>;
+template __declspec(noinline) std::pair<stdext::_Hash<Traits>::iterator, bool> stdext::_Hash<Traits>::insert(
+    const stdext::_Hash<Traits>::value_type &);

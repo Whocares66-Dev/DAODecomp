@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004EE610..0x004EEED0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include "FixedArray.h"
 #include "Math/Vector3f.h"
 #include <fvec.h>

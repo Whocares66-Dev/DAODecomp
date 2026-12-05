@@ -1,9 +1,9 @@
 // The original translation unit of the object 0x005B08E0..0x005B0A90 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeBone.h"
 #include <new>
-#pragma hdrstop
 
 // FUNCTION: 0x005B08E0
 void GraphicsStructures::ObjectNodeBoneBlueprint::GetMemoryFootprint(int *a, int *b)

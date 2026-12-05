@@ -76,11 +76,6 @@ typedef Fesl::GroupMap::value_type GroupEntry;
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-struct Copy36
-{
-    int values[9];
-};
-
 struct KeyTreeNode : FeslTreeNode
 {
     unsigned key;
@@ -183,64 +178,6 @@ static __forceinline PoolNode *TakeFreeNode(UserCallbackList *list)
     return node;
 }
 
-// VC8 emits these member deleting destructors when it constructs the manager.
-// FUNCTION: 0x00433920 Fesl::ListenerList::`scalar deleting destructor'
-
-} // namespace Fesl
-// From src/ThirdParty_Fesl/0x00440450_FUN_00440450.cpp
-// FUNCTION: 0x00440450
-Fesl::AchievementManagerImpl::~AchievementManagerImpl()
-{
-    DAT_00C1D9E4->RemoveListener(this);
-    DAT_00C1DA20->RemoveStateListener(this);
-    lastStatus = 0;
-    unk3C = 0;
-    unk40 = 0;
-}
-
-// From src/ThirdParty_Fesl/0x00440760_FUN_00440760.cpp
-// Copies the base and the embedded vector map.
-// FUNCTION: 0x00440760
-inline __declspec(noinline) Fesl::AchievementGroupEntry::AchievementGroupEntry(const AchievementGroupEntry &other)
-    : AttributedRecord(other)
-{
-    indexed = other.indexed;
-    entries = other.entries;
-}
-
-// From src/ThirdParty_Fesl/0x00440AD0_FUN_00440AD0.cpp
-// FUNCTION: 0x00440AD0 eastl::copy_backward_impl<0,std::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *>
-template GroupEntry *eastl::copy_backward_impl<false, std::random_access_iterator_tag>::do_copy<
-    GroupEntry *, GroupEntry *>(GroupEntry *, GroupEntry *, GroupEntry *);
-
-// From src/ThirdParty_Fesl/0x00440D80_FUN_00440D80.cpp
-// FUNCTION: 0x00440D80
-void Fesl::AchievementGroupEntry::InsertEntry(const AchievementDefinitionEntry &value)
-{
-    eastl::string key(value.key);
-    entries.insert(DefinitionMap::value_type(key, value));
-}
-
-// From src/ThirdParty_Fesl/0x004411A0_FUN_004411A0.cpp
-// FUNCTION: 0x004411A0
-void Fesl::AchievementManagerImpl::vf18()
-{
-    ownedGrants.values.clear();
-    ownedAwards.values.clear();
-    groupList.values.clear();
-    granted.values.clear();
-    awards.values.clear();
-    names.clear();
-    dates.clear();
-    TransactorImpl *ctx = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
-    if (ctx)
-        ctx->CancelByOwner(this);
-    FUN_00441010(this);
-    state = 2;
-}
-
-namespace Fesl
-{
 // FUNCTION: 0x00442250
 UserKeySet::Iterator UserKeySet::Find(const UserKey &key)
 {
@@ -266,10 +203,6 @@ UserKeySet::Iterator UserKeySet::Find(const UserKey &key)
 }
 
 } // namespace Fesl
-void EmitAchievementGroupEntryCopyCtor(void *p, const Fesl::AchievementGroupEntry &other)
-{
-    new (p) Fesl::AchievementGroupEntry(other);
-}
 
 // FUNCTION: 0x004422B0
 void Fesl::TempIdSet::FUN_004422B0(FeslTreeNode *node)
@@ -551,7 +484,7 @@ Fesl::UserInfoImpl &Fesl::UserInfoImpl::operator=(const UserInfoImpl &source)
     flags[12] = source.flags[12];
     externalId = source.externalId;
     hasExternalId = source.hasExternalId;
-    *reinterpret_cast<Copy36 *>(data) = *reinterpret_cast<const Copy36 *>(source.data);
+    memcpy(data, source.data, sizeof(data));
     active = source.active;
     return *this;
 }

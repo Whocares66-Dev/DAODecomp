@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "Console/ConsoleFunc.h"
 #include "Core/ListQueue.h"
 #include "Gff4/FlatRef.h"

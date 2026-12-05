@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004F2810..0x004F4D90 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include "ECBase/ECDynArray.h"
 #include "AddInRecord.h"
 #include "Conversation.h"

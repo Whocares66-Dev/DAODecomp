@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialEffectParamTemp.h"
 
 // FUNCTION: 0x0096CDA0

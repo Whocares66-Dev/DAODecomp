@@ -1,7 +1,9 @@
 // The original translation unit of the object 0x004A49B0..0x004A9550 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/OnlinePCH.h"
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
+#include <limits>
 #include "DADM/PacketBuffer.h"
 #include "ECBase/ECString.h"
 #include <new>
@@ -56,7 +58,6 @@ bool IsLogSuppressed();
 #include "GUI/DragonAgeGUISystem.h"
 #include <tinyxml.h>
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace ECResMan
@@ -2313,3 +2314,14 @@ void PRCGUIShared::ShowDownloadFailedPopup()
         }
     }
 }
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c2b2d8 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c2b2d0 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00ACEAF0 `dynamic initializer for 'DAT_00c2b2d8''
+// FUNCTION: 0x00ACEB00 `dynamic initializer for 'DAT_00c2b2d0''

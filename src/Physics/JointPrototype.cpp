@@ -584,3 +584,5 @@ JointPrototype *SphericalJointPrototype::Clone()
     return dest;
 }
 } // namespace Physics
+
+// FUNCTION: 0x00AD3830 Physics::`dynamic initializer for 's_infinity''

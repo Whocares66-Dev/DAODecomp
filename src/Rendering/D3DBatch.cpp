@@ -4,6 +4,7 @@
 // The original translation unit of the object 0x00870850..0x008711C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "D3DDriver/D3DBatch.h"
 #include "ECBase/ECDynArray.h"
 #include <d3d9.h>
@@ -11,7 +12,6 @@
 #include "D3DDriver/D3DStateCache.h"
 #include "D3DDriver/D3DBatchIndex.h"
 #include "Graphics/Batch.h"
-#pragma hdrstop
 
 namespace D3DDriver
 {

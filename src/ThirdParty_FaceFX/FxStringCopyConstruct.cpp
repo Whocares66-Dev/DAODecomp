@@ -1,3 +1,4 @@
+#include "PCH/FaceFXPCH.h"
 #include <new>
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 #include "OC3Ent/Face/FxArchive.h"

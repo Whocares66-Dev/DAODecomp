@@ -16,5 +16,4 @@ template <class T> class NamedMemberLookup
     void *GetMemberName(T *members, unsigned int id);
     static ECBase::ECHashMap<unsigned int, ECBase::ECString> s_memberNames;
 };
-template <class T> ECBase::ECHashMap<unsigned int, ECBase::ECString> NamedMemberLookup<T>::s_memberNames;
 } // namespace SmartData

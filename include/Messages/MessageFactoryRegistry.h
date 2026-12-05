@@ -29,9 +29,9 @@ class MessageFactoryEntry
     ~MessageFactoryEntry(); // 0x00474FD0
 };
 
-// Keep calls out of line while allowing the registry's cleanup code to emit
-// the destructor in any translation unit that needs it.
-inline __declspec(noinline) MessageFactoryEntry::~MessageFactoryEntry()
+// Allow VC8 to inline the destructor into list::_Tidy/clear while keeping
+// out-of-line emission available for RegisterText/operator[] and the owning TUs.
+inline MessageFactoryEntry::~MessageFactoryEntry()
 {
     if (prototype != 0)
     {
@@ -56,7 +56,7 @@ class BindingTextEntry
     ~BindingTextEntry(); // 0x00606F30
 };
 
-inline __declspec(noinline) BindingTextEntry::~BindingTextEntry()
+inline BindingTextEntry::~BindingTextEntry()
 {
     if (prototype != 0)
     {
@@ -94,11 +94,13 @@ class MessageFactoryRegistry
 namespace Messages
 {
 // The binding-text registry is a second factory registry: GetBindingTextRegistry 0x00613A30 builds it with the
-// hash_map's constructor, RegisterBindingText inserts through the hash_map's operator[] (0x006114F0, which calls
-// the hash_map's lower_bound), and FromBindingText 0x007957D0 looks names up with CreateByHash.
-class BindingTextRegistry : public MessageFactoryRegistry
+// hash_map's constructor (0x00610070), RegisterBindingText inserts through the hash_map's operator[] (0x006114F0,
+// which calls the hash_map's lower_bound), and FromBindingText 0x007957D0 looks names up with CreateByHash.
+class BindingTextRegistry
 {
   public:
+    BindingTextEntries entries;
+    Message *CreateByHash(unsigned int hash);
     template <class T> void RegisterBindingText(const ECBase::ECString &name);
 };
 
@@ -117,6 +119,5 @@ template <class T> void MessageFactoryRegistry::RegisterText(const ECBase::ECStr
 
 template <class T> void Messages::BindingTextRegistry::RegisterBindingText(const ECBase::ECString &name)
 {
-    reinterpret_cast<BindingTextEntries &>(entries)[Crc32Wide((void *)name.c_str(), (int)name.length())] =
-        BindingTextEntry(CreatorOf<T>(), name);
+    entries[Crc32Wide((void *)name.c_str(), (int)name.length())] = BindingTextEntry(CreatorOf<T>(), name);
 }

@@ -1,3 +1,4 @@
+#include "PCH/ScriptingPCH.h"
 #include "EffectMatcherVector.h"
 
 // The effect matcher vector's out-of-line STL instantiations (a separate unit:

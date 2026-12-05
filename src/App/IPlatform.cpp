@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00413660..0x00413870 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AppPCH.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Multithreading/ThreadManager.h"
 #include "EclipseGame.h"
@@ -24,7 +25,6 @@
 #include <stdio.h>
 #include <sstream>
 #include <vector>
-#pragma hdrstop
 #pragma intrinsic(wcslen)
 
 extern ECPrivate::MemoryManager *g_memoryManager;
@@ -64,6 +64,12 @@ void *__cdecl operator new(size_t size)
     return ECMemory::Allocate(size, -1);
 }
 
+// The exe folds operator new[] with operator new (0x00413660).
+void *__cdecl operator new[](size_t size)
+{
+    return ECMemory::Allocate(size, -1);
+}
+
 // The source's out-of-line entries into the pool-ID stack (the address library names them like the callees).
 // FUNCTION: 0x00413670 PoolIdTop
 unsigned int __cdecl PoolIdTop()
@@ -95,6 +101,12 @@ void *__cdecl ECMemory::ReallocateOrAllocate(void *ptr, unsigned int size)
 
 // FUNCTION: 0x004136C0
 void __cdecl operator delete(void *memory) throw()
+{
+    ECMemory::Free(memory);
+}
+
+// The exe folds operator delete[] with operator delete (0x004136C0).
+void __cdecl operator delete[](void *memory) throw()
 {
     ECMemory::Free(memory);
 }

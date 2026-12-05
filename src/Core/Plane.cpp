@@ -1,6 +1,8 @@
 // The original translation unit of the object 0x004D4210..0x004D4580 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
+
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "Math/Vector4f.h"

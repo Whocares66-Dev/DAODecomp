@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A37E40..0x00A38550 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include "PooledList.h"
 #include "GUI/FloatyPool.h"
 #include "PooledListNodePool.h"

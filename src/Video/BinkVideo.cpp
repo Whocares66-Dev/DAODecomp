@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 // Built without /EHsc: CreateDrawResources 0x004D7540 destroys its strings,
 // shader pointers and stream array with no unwind frame or cookie.
+#include "PCH/GraphicsPCH.h"
 #include "BinkVideo.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/MaterialShader.h"
