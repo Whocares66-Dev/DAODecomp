@@ -172,6 +172,13 @@ template bool DefaultSet<unsigned long>::Contains(const unsigned long *);
 template void DefaultSet<unsigned int>::Insert(const unsigned int *);
 template void DefaultSet<Physics::PhysicsActor *>::Insert(Physics::PhysicsActor *const *);
 
+// Out-of-line pair default constructor (0x005389F0) so DefaultSet<GuiMovie *>::Erase matches 0x00824B30 (110 bytes)
+// and folds cleanly with DefaultSet<Physics::PhysicsActor *>::Erase.
+template <>
+inline __declspec(noinline) std::pair<std::multiset<GuiMovie *>::const_iterator, bool>::pair() : first(), second()
+{
+}
+
 // The GuiMovie* set's Erase, folded with PhysicsScene's 0x00824B30.
 template DefaultSet<GuiMovie *>::Iterator DefaultSet<GuiMovie *>::Erase(Iterator &);
 
