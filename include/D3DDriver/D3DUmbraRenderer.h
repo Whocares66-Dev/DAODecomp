@@ -72,8 +72,8 @@ struct DebugLine
     };
     __forceinline DebugLine &operator=(const DebugLine &other)
     {
-        ((Math::VectorUA4f *)&from)->Math::VectorUA4f::VectorUA4f((const void *)&other.from);
-        ((Math::VectorUA4f *)&to)->Math::VectorUA4f::VectorUA4f((const void *)&other.to);
+        ((Math::VectorUA4f *)&from)->Math::VectorUA4f::VectorUA4f(*(const Math::VectorUA4f *)&other.from);
+        ((Math::VectorUA4f *)&to)->Math::VectorUA4f::VectorUA4f(*(const Math::VectorUA4f *)&other.to);
         c = other.c;
         return *this;
     }
