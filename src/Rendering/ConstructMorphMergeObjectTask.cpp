@@ -999,7 +999,7 @@ void *GraphicsStructures::GraphicsStructuresManager::OpenMeshXml(const ECBase::E
 {
     std::wofstream *stream = new std::wofstream();
     ECBase::ECString fullName = dir + name + L".msh.xml";
-    std::wstring path = fullName.c_str();
+    ECBase::PoolString path = fullName.c_str();
     std::string narrow(path.begin(), path.end());
     stream->open(narrow.c_str(), std::ios::out);
     *stream << L"<?xml version=\"1.0\" ?>\n";
