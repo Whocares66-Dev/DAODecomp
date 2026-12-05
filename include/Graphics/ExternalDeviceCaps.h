@@ -26,7 +26,7 @@ class ExternalDeviceCaps : public IExternalDeviceCaps
     {
         return maxAnisotropy;
     }
-    virtual ECBase::ECDynArray<unsigned int> *GetMultisampleTypes()
+    virtual ECBase::ECDynArray<MultisampleType> *GetMultisampleTypes()
     {
         return &multisampleTypes;
     }
@@ -35,7 +35,7 @@ class ExternalDeviceCaps : public IExternalDeviceCaps
         return &displayModes;
     }
     ExternalDeviceCaps();
-    ECBase::ECDynArray<unsigned int> multisampleTypes;
+    ECBase::ECDynArray<MultisampleType> multisampleTypes;
     ECBase::ECDynArray<DisplayModeEntry> displayModes;
     unsigned int maxAnisotropy;
 };

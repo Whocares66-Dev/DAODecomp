@@ -8,6 +8,15 @@
 #include "D3DDriver/D3DDisplaySettings.h"
 #include "ECBase/ECDynArrayOps.h"
 
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<D3DDSMSConflict> &v, unsigned int n)
+{
+    D3DDSMSConflict tmp;
+    v.resize(n, tmp);
+}
+} // namespace ECBase
+
 // out of line in the exe (one folded body per element size)
 template __declspec(noinline) bool std::vector<D3DDISPLAYMODE>::empty() const;
 

@@ -603,8 +603,8 @@ Pathfinding::AStarSearch::~AStarSearch() throw()
 void Pathfinding::MapAbstraction::Neighbours(int block, int k,
                                              std::vector<std::pair<unsigned short, unsigned short> > *volatile out)
 {
-    std::vector<unsigned int> *result = (std::vector<unsigned int> *)out;
-    ((std::vector<Word> *)result)->resize(0, Word());
+    std::vector<Word> *result = (std::vector<Word> *)out;
+    result->resize(0, Word());
     if (block < 0 || block >= blockRows * blockColumns)
     {
         return;
@@ -631,35 +631,35 @@ void Pathfinding::MapAbstraction::Neighbours(int block, int k,
         {
         case 0:
             v.lo = (short)(block - blockColumns);
-            result->push_back(*(unsigned int *)&out);
+            result->push_back(*(Word *)&out);
             break;
         case 1:
             v.lo = (short)(block + 1);
-            result->push_back(*(unsigned int *)&out);
+            result->push_back(*(Word *)&out);
             break;
         case 2:
             v.lo = (short)(block + blockColumns);
-            result->push_back(*(unsigned int *)&out);
+            result->push_back(*(Word *)&out);
             break;
         case 3:
             v.lo = (short)(block - 1);
-            result->push_back(*(unsigned int *)&out);
+            result->push_back(*(Word *)&out);
             break;
         case 7:
             v.lo = (short)(block - blockColumns - 1);
-            result->push_back(*(unsigned int *)&out);
+            result->push_back(*(Word *)&out);
             break;
         case 4:
             v.lo = (short)(block - blockColumns + 1);
-            result->push_back(*(unsigned int *)&out);
+            result->push_back(*(Word *)&out);
             break;
         case 5:
             v.lo = (short)(block + blockColumns + 1);
-            result->push_back(*(unsigned int *)&out);
+            result->push_back(*(Word *)&out);
             break;
         case 6:
             v.lo = (short)(block + blockColumns - 1);
-            result->push_back(*(unsigned int *)&out);
+            result->push_back(*(Word *)&out);
             break;
         default:
             continue;

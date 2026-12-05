@@ -971,7 +971,7 @@ Graphics::ExternalDeviceCaps *D3DGraphicsDriverManager::BuildExternalDeviceCaps(
             {
 #define CASE(n)                                                                                                        \
     case n: {                                                                                                          \
-        unsigned v = n;                                                                                                \
+        Graphics::MultisampleType v = static_cast<Graphics::MultisampleType>(n);                                       \
         caps.multisampleTypes.push_back(v);                                                                            \
         break;                                                                                                         \
     }

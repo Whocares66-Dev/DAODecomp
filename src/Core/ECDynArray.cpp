@@ -1059,6 +1059,20 @@ extern __declspec(selectany) void (ECBase::ECDynArray<ECString *>::*const g_emit
 // FUNCTION: 0x00A2F130 ECBase::ECDynArray<Resources>::Clear
 template void ECBase::ECDynArray<Resources>::Clear();
 
+template <>
+inline Vector3 *__cdecl std::_Copy_opt<Vector3 *, Vector3 *, std::forward_iterator_tag>(
+    Vector3 *_First, Vector3 *_Last, Vector3 *_Dest, std::forward_iterator_tag, std::_Nonscalar_ptr_iterator_tag,
+    std::_Range_checked_iterator_tag)
+{
+    for (; _First != _Last; ++_Dest, ++_First)
+    {
+        _Dest->x = _First->x;
+        _Dest->y = _First->y;
+        _Dest->z = _First->z;
+    }
+    return _Dest;
+}
+
 // FUNCTION: 0x00A47520 ECBase::ECDynArray<Vector3 >::At
 template void *ECBase::ECDynArray<Vector3>::At(unsigned int);
 
@@ -1114,7 +1128,7 @@ template <> inline __declspec(noinline) void *ECBase::ECDynArray<ECBase::ECStrin
 {
     if (index < size())
         return &ElementAt(index);
-    return &s_default;
+    return &s_default2;
 }
 extern __declspec(selectany) void *(ECBase::ECDynArray<ECBase::ECString *>::*const g_emit_ECStringPtr_At)(
     unsigned int) = &ECBase::ECDynArray<ECBase::ECString *>::At;
