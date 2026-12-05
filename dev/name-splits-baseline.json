@@ -1,10 +1,8 @@
 {
- "count": 79,
+ "count": 10,
  "by_kind": {
-  "code": 71,
-  "code: several names": 71,
-  "const data": 8,
-  "const data: several names": 8
+  "code": 10,
+  "code: several names": 10
  },
  "unproven_refs": 0,
  "unproven_by_how": {},
