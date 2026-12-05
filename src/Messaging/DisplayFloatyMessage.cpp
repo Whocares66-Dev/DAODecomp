@@ -78,21 +78,6 @@ DisplayFloatyMessage::DisplayFloatyMessage(const DisplayFloatyMessage &other)
     duration = other.duration;
 }
 
-// From src/Messaging/0x00655D90_DisplayFloatyMessage_Clone.cpp
-// FUNCTION: 0x00655D90
-void *DisplayFloatyMessage::Clone()
-{
-    return new DisplayFloatyMessage(*this);
-}
-
-// From src/Messaging/0x00655E00_DisplayFloatyMessage_GetName.cpp
-// FUNCTION: 0x00655E00
-void *DisplayFloatyMessage::GetName()
-{
-    static ECBase::ECString s_name(L"DisplayFloatyMessage");
-    return &s_name;
-}
-
 // From src/Messaging/0x00774FE0_DisplayFloatyMessage_DisplayFloatyMessage.cpp
 // FUNCTION: 0x00774FE0
 DisplayFloatyMessage::DisplayFloatyMessage() : objectId(0)

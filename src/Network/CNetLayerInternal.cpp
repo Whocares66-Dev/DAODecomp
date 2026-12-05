@@ -1,3 +1,6 @@
+// The original translation unit of CNetLayerInternal + ReceiveUDPTask + AddressTranslationTask + CNetLayerPlayerInfo +
+// WinSockError (0x00A40740..0x00A417B0, 0x00A43760..0x00A454D0).
+
 #include "ReceiveUDPTask.h"
 #include <winsock2.h>
 #include "AddressTranslationTask.h"
@@ -10,8 +13,6 @@ struct EndpointRecord
 {
     int a, b, c, d;
 };
-
-extern const unsigned short DAT_00B58EA8;
 
 extern const unsigned short DAT_00B58EA8;
 
@@ -33,12 +34,6 @@ extern const int DAT_00B58E2C;
 
 extern "C" void _ReadWriteBarrier();
 
-extern const int DAT_00B58E00;
-
-extern const int DAT_00B58DE4;
-
-extern const int DAT_00B58DE8;
-
 struct SockAddrIn
 {
     unsigned short family;
@@ -56,47 +51,103 @@ extern const unsigned char DAT_00B58DF1;
 namespace Network
 {
 void FormatLastWinSockError();
+
 }
 
 namespace
 {
 typedef CNetLayerInternal StdLayoutClass0;
+
 typedef char StdOffset0_unk0[offsetof(StdLayoutClass0, winsockStarted) == 0x0 ? 1 : -1];
+
 typedef char StdOffset0_sockets[offsetof(StdLayoutClass0, sockets) == 0x4 ? 1 : -1];
+
 typedef char StdOffset0_udpPort[offsetof(StdLayoutClass0, udpPort) == 0x24 ? 1 : -1];
+
 typedef char StdOffset0_udpSecondPort[offsetof(StdLayoutClass0, udpSecondPort) == 0x28 ? 1 : -1];
+
 typedef char StdOffset0_endpointHighWater[offsetof(StdLayoutClass0, endpointHighWater) == 0x2C ? 1 : -1];
+
 typedef char StdOffset0_endpointCapacity[offsetof(StdLayoutClass0, endpointCapacity) == 0x30 ? 1 : -1];
+
 typedef char StdOffset0_endpointKinds[offsetof(StdLayoutClass0, endpointKinds) == 0x34 ? 1 : -1];
+
 typedef char StdOffset0_endpointLastSeenTicks[offsetof(StdLayoutClass0, endpointLastSeenTicks) == 0x38 ? 1 : -1];
+
 typedef char StdOffset0_endpointRecords[offsetof(StdLayoutClass0, endpointRecords) == 0x3C ? 1 : -1];
+
 typedef char StdOffset0_endpointPins[offsetof(StdLayoutClass0, endpointPins) == 0x40 ? 1 : -1];
+
 typedef char StdOffset0_localAddressesFilled[offsetof(StdLayoutClass0, localAddressesFilled) == 0x44 ? 1 : -1];
+
 typedef char StdOffset0_localAddressCount[offsetof(StdLayoutClass0, localAddressCount) == 0x48 ? 1 : -1];
+
 typedef char StdOffset0_pad_004C[offsetof(StdLayoutClass0, pad_004C) == 0x4C ? 1 : -1];
+
 typedef char StdOffset0_localAddresses[offsetof(StdLayoutClass0, localAddresses) == 0x50 ? 1 : -1];
+
 typedef char StdOffset0_endpointMutex[offsetof(StdLayoutClass0, endpointMutex) == 0x84C ? 1 : -1];
+
 typedef char StdOffset0_bufferPool[offsetof(StdLayoutClass0, bufferPool) == 0x86C ? 1 : -1];
+
 typedef char StdOffset0_reading[offsetof(StdLayoutClass0, reading) == 0x870 ? 1 : -1];
+
 typedef char StdOffset0_readCurrentId[offsetof(StdLayoutClass0, readCurrentId) == 0x874 ? 1 : -1];
+
 typedef char StdOffset0_readNextId[offsetof(StdLayoutClass0, readNextId) == 0x876 ? 1 : -1];
+
 typedef char StdOffset0_resolveMutex[offsetof(StdLayoutClass0, resolveMutex) == 0x878 ? 1 : -1];
+
 typedef char StdOffset0_resolveRequest[offsetof(StdLayoutClass0, resolveRequest) == 0x898 ? 1 : -1];
+
 typedef char StdOffset0_pad_089C[offsetof(StdLayoutClass0, pad_089C) == 0x89C ? 1 : -1];
+
 typedef char StdOffset0_resolving[offsetof(StdLayoutClass0, resolving) == 0xC9C ? 1 : -1];
+
 typedef char StdOffset0_resolveFinished[offsetof(StdLayoutClass0, resolveFinished) == 0xCA0 ? 1 : -1];
+
 typedef char StdOffset0_resolveSucceeded[offsetof(StdLayoutClass0, resolveSucceeded) == 0xCA4 ? 1 : -1];
+
 typedef char StdOffset0_resolvedRecord[offsetof(StdLayoutClass0, resolvedRecord) == 0xCA8 ? 1 : -1];
+
 typedef char StdOffset0_pad_0CB8[offsetof(StdLayoutClass0, pad_0CB8) == 0xCB8 ? 1 : -1];
+
 typedef char StdOffset0_listingHostIpv4Address[offsetof(StdLayoutClass0, listingHostIpv4Address) == 0xCBC ? 1 : -1];
+
 typedef char StdOffset0_pad_0CC0[offsetof(StdLayoutClass0, pad_0CC0) == 0xCC0 ? 1 : -1];
+
 typedef char StdOffset0_listingHostPort[offsetof(StdLayoutClass0, listingHostPort) == 0xCC8 ? 1 : -1];
+
 typedef char StdOffset0_pad_0CCA[offsetof(StdLayoutClass0, pad_0CCA) == 0xCCA ? 1 : -1];
+
 typedef char StdOffset0_owner[offsetof(StdLayoutClass0, owner) == 0xCCC ? 1 : -1];
+
 typedef char StdOffset0_tcpSockets[offsetof(StdLayoutClass0, tcpSockets) == 0xCD0 ? 1 : -1];
+
 typedef char StdOffset0_tcpStates[offsetof(StdLayoutClass0, tcpStates) == 0xCF0 ? 1 : -1];
+
 typedef char StdOffset0_openUdpFlag[offsetof(StdLayoutClass0, openUdpFlag) == 0xD10 ? 1 : -1];
+
 } // namespace
+
+#include "EC/ITimer.h"
+#include "Multithreading/Task.h"
+#include "EngineServices.h"
+#include "RandomGenerator.h"
+#include "CClientExoApp.h"
+#include "CNetLayer.h"
+#include "dao_x87.h"
+
+int g_udpNetworkHandle = 1;
+
+#include "INetLayer.h"
+
+struct hostent;
+
+extern "C" __declspec(dllimport) hostent *__stdcall gethostbyname(const char *name);
+
+// All seven members call the engine pool string constructor/destructor.
+#include "CNetLayerPlayerInfo.h"
 
 // From src/Network/0x00A40740_CNetLayerInternal_CNetLayerInternal.cpp
 // FUNCTION: 0x00A40740
@@ -477,6 +528,78 @@ void CNetLayerInternal::PurgeIdleEndpoints(unsigned int idleSeconds)
     }
 }
 
+// From src/Network/0x00A411F0_ReceiveUDPTask_ReceiveUDPTask.cpp
+// FUNCTION: 0x00A411F0
+ReceiveUDPTask::ReceiveUDPTask(unsigned int udpSocket, CClientExoApp *owner) : Multithreading::Task(4)
+{
+    receiveTimer = new EC::ITimer();
+    this->udpSocket = udpSocket;
+    this->owner = owner;
+}
+
+// From src/Network/0x00A41280_ReceiveUDPTask_ReceiveUDPTask.cpp
+// FUNCTION: 0x00A41280
+ReceiveUDPTask::~ReceiveUDPTask()
+{
+    delete receiveTimer;
+}
+
+// FUNCTION: 0x00A412E0
+int ReceiveUDPTask::Execute(float timeBudget)
+{
+    if (Multithreading::ThreadManager::Get()->IsShuttingDown())
+    {
+        return 4;
+    }
+
+    EC::ITimer *timer = receiveTimer;
+    timer->Update(0.0f);
+
+    CNetLayer *net = owner->netLayer;
+    int result;
+    if (net != 0)
+    {
+        timeval tv;
+        fd_set readfds;
+        int ready;
+
+        tv.tv_sec = 0;
+        tv.tv_usec = DAO_FloatToInt((float)(timeBudget * 1000000.0));
+
+        do
+        {
+            readfds.fd_count = 1;
+            readfds.fd_array[0] = udpSocket;
+            ready = select(udpSocket + 1, &readfds, 0, 0, &tv);
+            if (ready > 0)
+            {
+                ((RandomGenerator *)EngineServices::GetRandomGenerator())->AddTimingEntropy();
+                net->ReceiveDatagram(g_udpNetworkHandle, udpSocket, 0, 1);
+            }
+            tv.tv_usec -= DAO_FloatToInt((float)(receiveTimer->SinceUpdate() * 1000000.0));
+        } while (ready > 0 && tv.tv_usec > 0);
+
+        if (ready != -1)
+        {
+            result = 2;
+        }
+        else
+        {
+            result = 4;
+        }
+    }
+    else
+    {
+        result = 5;
+    }
+
+    if (result == 4 || result == 5)
+    {
+        delete this;
+    }
+    return result;
+}
+
 // From src/Network/0x00A41410_CNetLayerInternal_ReleaseTables.cpp
 // FUNCTION: 0x00A41410
 void CNetLayerInternal::ReleaseTables()
@@ -535,7 +658,66 @@ int CNetLayerInternal::IsEndpointAddressLocal(unsigned int endpointId)
     return 0;
 }
 
-// From src/Network/0x00A43760_CNetLayerInternal_CNetLayerInternal.cpp
+// From src/Network/0x00A41560_AddressTranslationTask_Execute.cpp
+// FUNCTION: 0x00A41560
+int AddressTranslationTask::Execute(float unused)
+{
+    INetLayer *obj = static_cast<INetLayer *>(holder18->sub);
+    hostent *phVar2 = gethostbyname(hostName.c_str());
+    int result;
+    if (obj != 0)
+    {
+        obj->SetResolvedHost(phVar2);
+        result = 3;
+    }
+    else
+    {
+        result = 5;
+    }
+    delete this;
+    return result;
+}
+
+// From src/Network/0x00A415C0_AddressTranslationTask_AddressTranslationTask.cpp
+// FUNCTION: 0x00A415C0
+AddressTranslationTask::AddressTranslationTask(NetHolder *owner, const ECBase::PoolCharString &name)
+    : Multithreading::Task(4)
+{
+    holder18 = owner;
+    hostName.assign(name, 0, 0xffffffff);
+}
+
+// From src/Network/0x00A41680_CNetLayerPlayerInfo_Clear.cpp
+// FUNCTION: 0x00A41680
+void CNetLayerPlayerInfo::Clear()
+{
+    inUse = 0;
+    name4.Assign(L"");
+    language = 0;
+    isGameMaster = 0;
+    isPlayer = 0;
+    flags50 = 0;
+    flags54 = 0;
+    flags58 = 0;
+    flags5c = 0;
+    str60.Assign(L"");
+    str98.Assign(L"");
+    strD8.Assign(L"");
+    expansionFlagsF8 = 0;
+    str7c.Assign(L"");
+    expansionFlagsF4 = 0;
+    statusB4 = 0;
+    stateB8 = 0;
+    portFC = 0;
+}
+
+// From src/Network/0x00A41710_CNetLayerPlayerInfo_CNetLayerPlayerInfo.cpp
+// FUNCTION: 0x00A41710
+CNetLayerPlayerInfo::CNetLayerPlayerInfo()
+{
+    this->Clear();
+}
+
 // FUNCTION: 0x00A43760
 CNetLayerInternal::~CNetLayerInternal()
 {
@@ -921,6 +1103,195 @@ inet: {
 done:
     resolveMutex.Unlock();
 }
+
+namespace Network
+{
+// FUNCTION: 0x00A44410
+void __cdecl FormatLastWinSockError()
+{
+    ECBase::ECString text("No Error");
+    int error = WSAGetLastError();
+    switch (error)
+    {
+    case WSAEINTR:
+        text = "WSAEINTR";
+        break;
+    case WSAEBADF:
+        text = "WSAEBADF";
+        break;
+    case WSAEACCES:
+        text = "WSAEACCES";
+        break;
+    case WSAEFAULT:
+        text = "WSAEFAULT";
+        break;
+    case WSAEINVAL:
+        text = "WSAEINVAL";
+        break;
+    case WSAEMFILE:
+        text = "WSAEMFILE";
+        break;
+    case WSAEWOULDBLOCK:
+        text = "WSAEWOULDBLOCK";
+        break;
+    case WSAEINPROGRESS:
+        text = "WSAEINPROGRESS";
+        break;
+    case WSAEALREADY:
+        text = "WSAEALREADY";
+        break;
+    case WSAENOTSOCK:
+        text = "WSAENOTSOCK";
+        break;
+    case WSAEDESTADDRREQ:
+        text = "WSAEDESTADDRREQ";
+        break;
+    case WSAEMSGSIZE:
+        text = "WSAEMSGSIZE";
+        break;
+    case WSAEPROTOTYPE:
+        text = "WSAEPROTOTYPE";
+        break;
+    case WSAENOPROTOOPT:
+        text = "WSAENOPROTOOPT";
+        break;
+    case WSAEPROTONOSUPPORT:
+        text = "WSAEPROTONOSUPPORT";
+        break;
+    case WSAESOCKTNOSUPPORT:
+        text = "WSAESOCKTNOSUPPORT";
+        break;
+    case WSAEOPNOTSUPP:
+        text = "WSAEOPNOTSUPP";
+        break;
+    case WSAEPFNOSUPPORT:
+        text = "WSAEPFNOSUPPORT";
+        break;
+    case WSAEAFNOSUPPORT:
+        text = "WSAEAFNOSUPPORT";
+        break;
+    case WSAEADDRINUSE:
+        text = "WSAEADDRINUSE";
+        break;
+    case WSAEADDRNOTAVAIL:
+        text = "WSAEADDRNOTAVAIL";
+        break;
+    case WSAENETDOWN:
+        text = "WSAENETDOWN";
+        break;
+    case WSAENETUNREACH:
+        text = "WSAENETUNREACH";
+        break;
+    case WSAENETRESET:
+        text = "WSAENETRESET";
+        break;
+    case WSAECONNABORTED:
+        text = "WSAECONNABORTED";
+        break;
+    case WSAECONNRESET:
+        text = "WSAECONNRESET";
+        break;
+    case WSAENOBUFS:
+        text = "WSAENOBUFS";
+        break;
+    case WSAEISCONN:
+        text = "WSAEISCONN";
+        break;
+    case WSAENOTCONN:
+        text = "WSAENOTCONN";
+        break;
+    case WSAESHUTDOWN:
+        text = "WSAESHUTDOWN";
+        break;
+    case WSAETOOMANYREFS:
+        text = "WSAETOOMANYREFS";
+        break;
+    case WSAETIMEDOUT:
+        text = "WSAETIMEDOUT";
+        break;
+    case WSAECONNREFUSED:
+        text = "WSAECONNREFUSED";
+        break;
+    case WSAELOOP:
+        text = "WSAELOOP";
+        break;
+    case WSAENAMETOOLONG:
+        text = "WSAENAMETOOLONG";
+        break;
+    case WSAEHOSTDOWN:
+        text = "WSAEHOSTDOWN";
+        break;
+    case WSAEHOSTUNREACH:
+        text = "WSAEHOSTUNREACH";
+        break;
+    case WSAENOTEMPTY:
+        text = "WSAENOTEMPTY";
+        break;
+    case WSAEPROCLIM:
+        text = "WSAEPROCLIM";
+        break;
+    case WSAEUSERS:
+        text = "WSAEUSERS";
+        break;
+    case WSAEDQUOT:
+        text = "WSAEDQUOT";
+        break;
+    case WSAESTALE:
+        text = "WSAESTALE";
+        break;
+    case WSAEREMOTE:
+        text = "WSAEREMOTE";
+        break;
+    case WSASYSNOTREADY:
+        text = "WSASYSNOTREADY";
+        break;
+    case WSAVERNOTSUPPORTED:
+        text = "WSAVERNOTSUPPORTED";
+        break;
+    case WSANOTINITIALISED:
+        text = "WSANOTINITIALISED";
+        break;
+    case WSAEDISCON:
+        text = "WSAEDISCON";
+        break;
+    case WSAENOMORE:
+        text = "WSAENOMORE";
+        break;
+    case WSAECANCELLED:
+        text = "WSAECANCELLED";
+        break;
+    case WSAEINVALIDPROCTABLE:
+        text = "WSAEINVALIDPROCTABLE";
+        break;
+    case WSAEINVALIDPROVIDER:
+        text = "WSAEINVALIDPROVIDER";
+        break;
+    case WSAEPROVIDERFAILEDINIT:
+        text = "WSAEPROVIDERFAILEDINIT";
+        break;
+    case WSASYSCALLFAILURE:
+        text = "WSASYSCALLFAILURE";
+        break;
+    case WSASERVICE_NOT_FOUND:
+        text = "WSASERVICE_NOT_FOUND";
+        break;
+    case WSATYPE_NOT_FOUND:
+        text = "WSATYPE_NOT_FOUND";
+        break;
+    case WSA_E_NO_MORE:
+        text = "WSA_E_NO_MORE";
+        break;
+    case WSA_E_CANCELLED:
+        text = "WSA_E_CANCELLED";
+        break;
+    case WSAEREFUSED:
+        text = "WSAEREFUSED";
+        break;
+    }
+    ECBase::ECString::Format(&text, L"WinSockError: %i (%ls)", error, text.c_str());
+}
+
+} // namespace Network
 
 // From src/Network/0x00A45320_CNetLayerInternal_ConnectTcpSocket.cpp
 // FUNCTION: 0x00A45320

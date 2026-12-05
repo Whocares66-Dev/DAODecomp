@@ -655,12 +655,6 @@ Messages::ClassInfo CCArea::s_classInfo = {-1, 0};
 
 extern const bool DAT_00B59409;
 
-// FUNCTION: 0x0066E3D0
-void *CCArea::GetTeam(int teamId, int teamType)
-{
-    return GetTeamMapForType(teamType)->FindValue(teamId);
-}
-
 // FUNCTION: 0x0067A050
 int CCArea::UpdateTimerAndEffects()
 {

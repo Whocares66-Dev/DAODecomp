@@ -4,59 +4,192 @@
 #define LOCSTRING_ASSIGN
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
+#define _interlockedbittestandset _intrin_bittestandset
+#define _interlockedbittestandreset _intrin_bittestandreset
+#include "CScriptLocation.h"
+#include "CResGFF.h"
+#include "GUI/GUITournamentScoreboard.h"
+#include "GUI/TournamentScoreboardEntry.h"
 #include "ScriptCommand.h"
+#include "EngineServices.h"
+#include <string>
 #include "CVirtualMachine.h"
-#include "Command.h"
-#include "CommandPool.h"
-#include "AIMaster.h"
-#include "CClientExoApp.h"
-#include "CSCommandHandler.h"
 #include <windows.h>
+
+extern "C" unsigned long __stdcall GetTickCount();
+
 #include "ECBase/ECString.h"
+#pragma intrinsic(_ReadWriteBarrier)
+#include "RandomGenerator.h"
+#include <stdlib.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include "Math/Vector3.h"
+#include <dao_x87.h>
+#pragma inline_depth(1)
+#include <LocString.h>
+#include "CDataArrays.h"
+#undef GetObject
+#include "CAmbientDialogManager.h"
+#include "SoundManager.h"
+#include "PartyTactics.h"
+#include "Renderer/FBFloat32Resource.h"
+#undef FindResource
+#define Refresh()                                                                                                      \
+    Refresh();                                                                                                         \
+    void *FindResource(void *name)
+#include "Renderer/FrameBufferEffects.h"
+#undef Refresh
 #include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "CClientExoApp.h"
+#include "EC/WorldTimer.h"
+#include "C2DASource.h"
+#include "CRules.h"
+#define LoadEnvironmentTables()                                                                                        \
+    LoadEnvironmentTables();                                                                                           \
+    void *FindTableByName(void *name)
+#undef LoadEnvironmentTables
+#include "CTlkTable.h"
 #include "SmartData/Attribute.h"
-#include "DetachRuneFromItemMessage.h"
+#include "CCModule.h"
+#include "CCItem.h"
+#pragma inline_depth(8)
+#include "AttachRuneToItemMessage.h"
+#include "CCObject.h"
+#include "CCCreature.h"
+#include "CCCombatData.h"
+#include "CGameObject.h"
+#include "CCArea.h"
+#include "EffectsHolder.h"
+#include "RootMotion.h"
+#include "AnimBase.h"
 #include "ScriptVariableTable.h"
 #include "ScriptVariableKey.h"
-#include "CGameObject.h"
+#include "AIMaster.h"
+#include "CClientOptions.h"
+#include "Game/ScriptConstants.h"
+#include "Scripting/VMOpcodes.h"
+
+namespace ScriptType = Scripting::ScriptType;
+
+namespace VMError = Scripting::VMError;
+
+template <class T> static __forceinline ScriptVariableTable *GetVariables(T *object, ScriptVariableTable T::*member)
+{
+    return &(object->*member);
+}
+
+namespace
+{
+// Handler IDs from the CVirtualMachineCommands dispatch table.
+enum ServerCommandId
+{
+    kGetArea = 0xdf,
+    kGetAttackTarget = 0x20a,
+    kUnlockAchievementById = 0x268,
+    kUnlockAchievement = 0x27e,
+    kSetEffectInteger = 0x2ac,
+    kSetEffectFloat = 0x2ae,
+    kSetEffectObject = 0x2b0,
+    kSetEffectString = 0x2b2,
+};
+
+} // namespace
+
+extern "C" void _ReadWriteBarrier(void);
+
+struct __declspec(align(16)) VecAligned
+{
+    float x;
+    float y;
+    float z;
+    float w;
+};
+
+struct PowArgs
+{
+    float first;
+    float second;
+};
+
+__declspec(align(16)) struct Vec3f
+{
+    float x;
+    float y;
+    float z;
+};
+
+int _ftol2_sse();
+
+struct ECObject
+{
+    char pad0[0x20];
+    int areaId;
+};
+
+void ForScript_PreloadCharGen();
+
+extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
+
+extern CClientExoApp *g_clientExoApp;
+
+extern CRules *g_rules;
+
+extern CTlkTable *g_tlkTable;
+
+extern const bool DAT_00AF1110;
+
+extern const bool DAT_00AF1111;
+
+static __forceinline void SetTlkFlagAndGet(CTlkTable *t, unsigned char flag, int id, ECBase::ECString *out)
+{
+    t->tlkFlag = flag;
+    t->GetString(id, out, 0);
+}
+
+extern CClientOptions *g_ClientOptions;
+
+class CCObject;
+
+void __cdecl SetFacing(CCObject *param_1, Vector3 *param_2);
+
+struct __declspec(align(16)) Vec3
+{
+    float x;
+    float y;
+    float z;
+};
+
+extern const float g_lineOfSightEyeHeight;
+
+#include "Command.h"
+#include "CommandPool.h"
+#include "CSCommandHandler.h"
+#include "DetachRuneFromItemMessage.h"
 #include <new>
 #include "ItemMove.h"
 #include "GameModeDialogData.h"
 #include "CCParty.h"
-#include "CRules.h"
-#include <LocString.h>
 #include "ResRef.h"
-#include "CDataArrays.h"
-#include "CScriptLocation.h"
 #include "Math/Vector4f.h"
-#include "CCObject.h"
-#include "CCModule.h"
 #include "Console/Console.h"
-#include "OnlineFeatures.h"
-#include "CClientOptions.h"
-#include "CCItem.h"
 #include "CScriptEvent.h"
 #include "CResRef.h"
-#include "CCArea.h"
-#include "CCCreature.h"
 #include "GameModeController.h"
 #include "PlotManager.h"
 #include "PartyTacticEntry.h"
-#include "PartyTactics.h"
 #include "FloatyLayer.h"
 #include "Journal.h"
 #include "MapLocation.h"
 #include "SaveGame.h"
 #include "CGameEffect.h"
 #include "ThreatTable.h"
-#include "CCCombatData.h"
 #include "Store.h"
 #include "CAppearance.h"
 #include "Pathfinding/World.h"
 #include "MovementParameters.h"
 #include "MovementPath.h"
-#include "Math/Vector3.h"
-#include <xmmintrin.h>
 #include <intrin.h>
 #include "ECMemory/ECMemory.h"
 #include "CCSoundObject.h"
@@ -69,7 +202,6 @@
 #include "GUI/GUIPaperdoll.h"
 #include "IGUISystem.h"
 #include "SetFullScreenGUIMessage.h"
-#include "C2DASource.h"
 #include "PopupData.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/GUICharacterRecord.h"
@@ -78,10 +210,8 @@
 #include "MapObject.h"
 #include "Equipment.h"
 #include "ItemPossessor.h"
-#include "EngineServices.h"
 #include "ECLog.h"
 #include "ScriptStackValue.h"
-#include "SoundManager.h"
 #include "MusicController.h"
 #include "Inventory.h"
 #include "Money.h"
@@ -90,18 +220,14 @@
 #include "ThreatEntry.h"
 #include "Geometry.h"
 #include "EffectMatcherVector.h"
-#include "EffectsHolder.h"
 #include "ItemIteratorHandle.h"
 #include "ItemIteratorImpl.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 #include "ScriptArray.h"
 #include "CCAreaOfEffectObject.h"
-#include "AnimBase.h"
 #include "IniFile.h"
 #include "ListItemLocation.h"
-#include <math.h>
-#include <stdlib.h>
 #include "BuyDownloadMessage.h"
 #include "AddInsManager.h"
 #include "ContentManager.h"
@@ -131,7 +257,6 @@
 #include "GameModeCharGen.h"
 #include "GUI/GUICharGen.h"
 #include "GUI/GUILevelUp.h"
-#include <string>
 #include "CreatureProperties.h"
 #include "ExploredAreaMap.h"
 #include "ArmyControl.h"
@@ -139,27 +264,22 @@
 #include "CreatureProperty.h"
 #include "GUI/ShowContainerGUIMessage.h"
 #include "SEffectsHolder.h"
-#include "EC/WorldTimer.h"
 #include "GdaTables.h"
 #include "OpenStoreMessage.h"
 #include "GameModeMovie.h"
 #include "ArrivalPoint.h"
 #include "GUI/GUIChampionshipScoreboard.h"
-#include "GUI/GUITournamentScoreboard.h"
-#include "Game/ScriptConstants.h"
-#include "Scripting/VMOpcodes.h"
 #include "IRoomLayout.h"
 #include "ClusterEntry.h"
 #include "FixedArray.h"
-#include "RandomGenerator.h"
 #include "Math/Sphere.h"
 #include "ECBase/ECDynArrayOps.h"
 #undef LOCSTRING_ASSIGN
-#undef GetObject
+
+template <> FixedArray<unsigned int>::~FixedArray() throw();
+template <> FixedArray<float>::~FixedArray() throw();
 
 template __declspec(noinline) void std::vector<int>::push_back(const int &value);
-
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 extern const int DAT_00B5940C;
 
@@ -169,22 +289,11 @@ extern const unsigned char DAT_00B59400;
 
 extern const unsigned char DAT_00B59403;
 
-extern const float g_lineOfSightEyeHeight;
-
 extern const int g_invalidTeamId;
-
-extern CClientOptions *g_ClientOptions;
-
-extern CRules *g_rules;
 
 __forceinline ScriptVariableTable *TableAt(int base, int offset)
 {
     return (ScriptVariableTable *)(base + offset);
-}
-
-template <class T> static __forceinline ScriptVariableTable *GetVariables(T *object, ScriptVariableTable T::*member)
-{
-    return &(object->*member);
 }
 
 static __forceinline ResRef CopyResRef(const void *p)
@@ -221,7 +330,6 @@ extern int g_timeBeforeDecay;
 
 extern unsigned int g_inventoryFlags;
 
-#pragma intrinsic(_ReadWriteBarrier)
 #pragma intrinsic(_WriteBarrier)
 
 bool __cdecl IsObjectNearCameraFocus(CCObject *obj);
@@ -419,6 +527,11 @@ static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned in
     saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
 }
 
+static __forceinline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
+{
+    schema.AddField(id, value);
+}
+
 // The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
 // 0x00642E20), dereferenced.
 static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
@@ -451,252 +564,662 @@ struct RawScriptVariableKey
     }
 };
 
-// The script command calls this pool-string overload out of line.
-// FUNCTION: 0x004C25D0
-__declspec(noinline) void ECBase::ECString::Insert(const ECString &value, unsigned position)
-{
-    if (position <= size())
-        insert(position, value, 0, npos);
-}
+#include "TakeScreenshotMessage.h"
+#include "MovementController.h"
+#include "LockerUploadRequest.h"
 
-// From src/Scripting/0x0064E990_ScriptCommand_CONSOLECOMMAND.cpp
-// FUNCTION: 0x0064E990
-int ScriptCommand::CONSOLECOMMAND(int, int)
+// By-value 16-byte position helper: the argument copies decide the load order.
+struct PositionCopy
 {
-    ECBase::ECString a;
-    ECBase::ECString b;
-    if (g_pVirtualMachine->StackPopString(&a) == 0)
-        return Scripting::VMError::StackUnderflow;
-    Console::Console *c = (Console::Console *)Console::Console::Get();
-    b = c->ExecuteCommand(a, false);
-    if (g_pVirtualMachine->StackPushString(&b) == 0)
-        return Scripting::VMError::StackOverflow;
-    return 0;
-}
-
-// From src/Scripting/0x0064F310_ScriptCommand_VECTORTOANGLE.cpp
-// FUNCTION: 0x0064F310
-int ScriptCommand::VECTORTOANGLE(int, int)
-{
-    Math::Vector4f v;
-    Math::Vector4f n;
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = 0.0f;
-    if (g_pVirtualMachine->StackPopVector(&v.x) == 0)
-        return Scripting::VMError::StackUnderflow;
-    Vector3 *p = Vector3::Normalized(AsVector3(&n), AsConstVector3(&v));
-    v.v = _mm_load_ps(&p->x);
-    float angle = Vector3::ToAngle(*AsConstVector3(&v));
-    if (g_pVirtualMachine->StackPushFloat(angle) != 0)
-        return 0;
-    return Scripting::VMError::StackOverflow;
-}
-
-// FUNCTION: 0x006502B0
-int ScriptCommand::INSERTSTRING(int, int)
-{
-    ECBase::ECString insertion;
-    ECBase::ECString text;
-    int position;
-    if (g_pVirtualMachine->StackPopString(&text) == 0)
-        return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopString(&insertion) == 0)
-        return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&position) == 0)
-        return Scripting::VMError::StackUnderflow;
-    text.Insert(insertion, position);
-    if (g_pVirtualMachine->StackPushString(&text) == 0)
-        return Scripting::VMError::StackOverflow;
-    return 0;
-}
-
-// FUNCTION: 0x006503F0
-int ScriptCommand::SUBSTRING(int, int)
-{
-    ECBase::ECString src;
-    ECBase::ECString dst;
-    int pos;
-    int count;
-    if (g_pVirtualMachine->StackPopString(&src) == 0)
-        return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&pos) == 0)
-        return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&count) == 0)
-        return Scripting::VMError::StackUnderflow;
-    dst = src.CheckedSubstring(pos, count);
-    if (g_pVirtualMachine->StackPushString(&dst) == 0)
-        return Scripting::VMError::StackOverflow;
-    return 0;
-}
-
-// From src/Scripting/0x00651270_ScriptCommand_GetEffectValue.cpp
-// FUNCTION: 0x00651270
-int ScriptCommand::GetEffectValue(int id, int)
-{
-    CDataArrays *arr = 0;
-    unsigned int idx;
-    float f;
-    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)(int *)&arr) == 0)
-        return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger((int *)&idx) == 0)
-        return Scripting::VMError::StackUnderflow;
-    if (id == 0x2ab)
+    float x, y, z, w;
+    __forceinline PositionCopy()
     {
-        int v = -1;
-        if (arr)
-            v = arr->GetInteger(idx);
-        if (g_pVirtualMachine->StackPushInteger(v) == 0)
-            return Scripting::VMError::StackOverflow;
     }
-    else if (id == 0x2ad)
+    __forceinline PositionCopy(const PositionCopy &v)
     {
-        f = -1.0f;
-        if (arr)
-            f = arr->GetFloat(idx);
-        if (g_pVirtualMachine->StackPushFloat(f) == 0)
-            return Scripting::VMError::StackOverflow;
+        *(__m128 *)this = *(__m128 *)&v;
     }
-    else if (id == 0x2af)
-    {
-        int v = -1;
-        if (arr)
-            v = arr->GetObject(idx);
-        if (g_pVirtualMachine->StackPushObject(v) == 0)
-            return Scripting::VMError::StackOverflow;
-    }
-    else if (id == 0x2b1)
-    {
-        ECBase::ECString s;
-        if (arr)
-        {
-            ECBase::ECString *p = arr->GetString(idx);
-            s = *p;
-        }
-        if (g_pVirtualMachine->StackPushString(&s) == 0)
-            return Scripting::VMError::StackOverflow;
-    }
-    if (arr)
-        delete arr;
-    return 0;
+};
+
+__forceinline PositionCopy Subtract(PositionCopy b, PositionCopy a)
+{
+    __declspec(align(16)) PositionCopy d;
+    *(__m128 *)&d = _mm_sub_ps(*(__m128 *)&b, *(__m128 *)&a);
+    return d;
 }
 
-// From src/Scripting/0x00651CF0_ScriptCommand_GetHasAchievement.cpp
-// FUNCTION: 0x00651CF0
-int ScriptCommand::GetHasAchievement(int cmd, int argc)
+#include "Messages/DataStream.h"
+
+#include "OfferManager.h"
+
+template <class T> static __forceinline ScriptVariableTable *GetVariables(int object, ScriptVariableTable T::*member)
 {
-    bool found = false;
+    return &(reinterpret_cast<T *>(object)->*member);
+}
+
+#include "EquipSlotKey.h"
+#include "GraphicsStructures/Array.h"
+#include "ItemLocation.h"
+#include "GameModeExplore.h"
+
+struct __declspec(align(16)) VectorStorage
+{
+    Vector3f value;
+    VectorStorage()
+    {
+    }
+    __forceinline VectorStorage &operator=(const VectorStorage &other)
+    {
+        *(__m128 *)this = *(__m128 *)&other;
+        return *this;
+    }
+};
+
+#include <vector>
+#include "Resources.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
+#include "GameModeCutsceneData.h"
+
+void __cdecl _invalid_parameter_noinfo();
+
+CVirtualMachine *g_pVirtualMachine;
+
+__forceinline bool ContainsRune(ECBase::ECDynArray<unsigned int> *a, unsigned int count, unsigned int i)
+{
+    for (; i < count; ++i)
+    {
+        if ((*a)[i] != 0xffffffff)
+            return true;
+    }
+    return false;
+}
+
+// StructReader carries older declarations of these shared types.
+
+extern CVirtualMachine *g_pVirtualMachine;
+
+extern const unsigned int DAT_00AF046C;
+
+// The verified declaration omits the existing default constructor entry point.
+#pragma warning(disable : 4483)
+
+extern "C" void __cdecl __identifier("??0ECString@ECBase@@QAE@XZ")(void *);
+
+typedef void(__thiscall *WideStringDefaultCtor)(void *);
+
+class LocalLocationName
+{
+  public:
+    __forceinline LocalLocationName()
+    {
+        reinterpret_cast<WideStringDefaultCtor>(&__identifier("??0ECString@ECBase@@QAE@XZ"))(storage);
+    }
+    __forceinline ~LocalLocationName()
+    {
+        get()->~ECString();
+    }
+    __forceinline ECBase::ECString *get()
+    {
+        return reinterpret_cast<ECBase::ECString *>(storage);
+    }
+    wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
+};
+
+struct CCommandRec
+{
+    int unk0;
+    CDataArrays *data;
+};
+
+__declspec(align(16)) struct Vec4Out
+{
+    float x;
+    float y;
+    float z;
+    float w;
+};
+
+void __cdecl Free(void *p);
+
+#include "VC8StringOperations.h"
+
+#include "Gff4/Template.h"
+#include "VisualEffectParams.h"
+#include "Math/VectorUA4f.h"
+
+bool IsLogSuppressed();
+
+#include "Graphics/ISceneInstance.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Rect.h"
+#include "ByteArray.h"
+#include "CVirtualMachineCommands.h"
+#include "CVirtualMachineCmdImplementer.h"
+#include <CNetLayer.h>
+#include <string.h>
+
+void operator delete(void *p) throw();
+
+class CNetLayer;
+
+#include "VMCommandHandler.h"
+
+extern CTlkTable *g_tlkTable;
+
+static __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
+{
+    table->tlkFlag = DAT_00AF1110;
+    table->GetString(id, out, 0);
+}
+
+__forceinline ECBase::ECString LookupText(int id)
+{
+    ECBase::ECString tmp;
+    g_tlkTable->tlkFlag = DAT_00AF1110;
+    g_tlkTable->GetString(id, static_cast<ECBase::ECString *>(&tmp), 0);
+    return tmp;
+}
+
+struct ReportString
+{
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    __forceinline ECBase::ECString &value()
+    {
+        return *(ECBase::ECString *)storage;
+    }
+    __forceinline ReportString(const char *text)
+    {
+        value().ECString::ECString(text);
+    }
+    __forceinline ~ReportString()
+    {
+        value().~ECString();
+    }
+};
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+// The script ABI consumes the integer result of slot zero (vf00 in the header).
+__forceinline int GetPropertyType(CreatureProperty *property)
+{
+    typedef int(__thiscall * PropertyTypeGetter)(CreatureProperty *);
+    return (**reinterpret_cast<PropertyTypeGetter **>(property))(property);
+}
+
+#include "FilteredGroupedItemView.h"
+
+namespace
+{
+enum FieldTypeCode
+{
+    kFieldTypeSint8 = 1,
+    kFieldTypeString = 14,
+    kFieldTypeTlkString = 17
+};
+
+} // namespace
+
+static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
+{
+    t.AddField(id, Gff4::FieldType(value));
+}
+
+template __declspec(noinline) ECBase::ECDynArray<MapLocationConnection>::~ECDynArray();
+
+template __declspec(noinline) MapLocationConnection &ECBase::ECDynArray<MapLocationConnection>::operator[](
+    unsigned int);
+
+template __declspec(noinline) void std::vector<MapLocationConnection>::push_back(const MapLocationConnection &);
+
+#include "ECBase/ECStringHashParams.h"
+#include "CCCreatureAppearance.h"
+#include "CItem.h"
+#include "CooldownManager.h"
+#include "CreatureAbilities.h"
+#include "CCreatureAttribute.h"
+#include "Ability.h"
+#include "AbilityChains.h"
+#include "AbilityInstance.h"
+#include "Abilities.h"
+#include "GuiAbilityRecords.h"
+#include "QuickslotEntry.h"
+#include "ECStack.h"
+
+template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
+{
+    this->reserve(this->size() + other->size());
+    this->insert(this->end(), other->begin(), other->end());
+}
+
+#ifdef GetObject
+#undef GetObject
+#endif
+
+// The array has no destructor work beyond the vector's out-of-line cleanup.
+
+template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &value);
+
+template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
+
+template __declspec(noinline) int &stdext::hash_map<ECBase::ECString, int>::operator[](const ECBase::ECString &key);
+
+template __declspec(noinline) StringMap<int, ECBase::ECString>::Map::iterator StringMap<
+    int, ECBase::ECString>::Map::_Mybase::lower_bound(const ECBase::ECString &key);
+
+// The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
+template <>
+__declspec(noinline) StringMap<int, ECBase::ECString>::Map::size_type StringMap<
+    int, ECBase::ECString>::Map::_Mybase::count(const ECBase::ECString &key) const
+{
+    return !empty() && const_cast<_Hash *>(this)->find(key) != end();
+}
+
+template <>
+stdext::hash_map<ECBase::ECString, int>::size_type stdext::_Hash<stdext::_Hmap_traits<
+    ECBase::ECString, int, stdext::hash_compare<ECBase::ECString, std::less<ECBase::ECString> >,
+    std::allocator<std::pair<const ECBase::ECString, int> >, false> >::erase(const ECBase::ECString &key);
+
+template <>
+inline __declspec(noinline) Equipment *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::Get()
+    const throw()
+{
+    return this->value;
+}
+
+extern const unsigned int g_quickbarFieldIds[5];
+
+int GetAbilityType(unsigned int ability, int hint);
+
+static __forceinline void UnregisterNamedMember(CCCreatureStats *self, const ECBase::ECString &name)
+{
+    SmartData::IAttribute *table = self;
+    table->RemoveMember(table->GetMemberId(const_cast<ECBase::ECString *>(&name)));
+}
+
+static __forceinline void RegisterNamedMember(SmartData::IAttribute &table, const ECBase::ECString &name, void *attr)
+{
+    unsigned int crc = Crc32Wide(name.c_str(), name.size());
+    table.AddMember(crc, attr);
+    table.SetMemberName((void *)&name, crc);
+}
+
+static CreatureProperty *const s_nullProp = 0;
+
+static __forceinline CreatureProperty *const *PropPtrConst(ECBase::ECDynArray<CreatureProperty *> &props,
+                                                           unsigned int index)
+{
+    if (index < props.InlineSize())
+    {
+        return &props.CheckedAt(index);
+    }
+    return &s_nullProp;
+}
+
+static __forceinline CreatureProperty *const *PropPtr(ECBase::ECDynArray<CreatureProperty *> &props, unsigned int index)
+{
+    if (index < props.InlineSize())
+    {
+        return &props.CheckedAt(index);
+    }
+    return &ECBase::ECDynArray<CreatureProperty *>::s_default;
+}
+
+static __forceinline float LookupPropBase(CreatureProperties &props, unsigned int index)
+{
+    CreatureProperty *const *e = PropPtrConst(props, index);
+    if (*e != 0)
+    {
+        return (*props.GetProperty(index))->GetBase();
+    }
+    return 0.0f;
+}
+
+static __forceinline void StorePropBase(CreatureProperties &props, unsigned int index, float value)
+{
+    CreatureProperty *const *e = PropPtrConst(props, index);
+    if (*e != 0)
+    {
+        (*props.GetProperty(index))->SetBase(value);
+    }
+    else
+    {
+        props.dirty = true;
+    }
+}
+
+static __forceinline void MapFirst(const Map<int, QuickslotEntry *> &bar, Map<int, QuickslotEntry *>::Iterator &cursor)
+{
+    if (bar.entries.empty())
+    {
+        cursor.valid = false;
+    }
+    else
+    {
+        cursor.it = const_cast<Map<int, QuickslotEntry *>::Tree &>(bar.entries).begin();
+        cursor.valid = true;
+    }
+}
+
+static __forceinline float InlineGetCurrent(CreatureProperties &props, unsigned int id)
+{
+    if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id))
+    {
+        return (*props.GetProperty(id))->GetCurrent();
+    }
+    else if (id >= 1000 && id < 2000 && id - 1000 < props.heroicProperties.InlineSize() &&
+             *((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))
+    {
+        return (*((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))->GetCurrent();
+    }
+    else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize() &&
+             *PropPtr(CreatureProperties::s_partyProperties, id - 2000))
+    {
+        return (*((CreatureProperties *)&CreatureProperties::s_partyProperties)->GetProperty(id - 2000))->GetCurrent();
+    }
+    return 0.0f;
+}
+
+static __forceinline float InlineGetCurrentDirect(CreatureProperties &props, unsigned int id)
+{
+    if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id))
+    {
+        return (*PropPtr(props, id))->GetCurrent();
+    }
+    else if (id >= 1000 && id < 2000 && id - 1000 < props.heroicProperties.InlineSize() &&
+             *((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))
+    {
+        return (*((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))->GetCurrent();
+    }
+    else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize() &&
+             *PropPtr(CreatureProperties::s_partyProperties, id - 2000))
+    {
+        return (*((CreatureProperties *)&CreatureProperties::s_partyProperties)->GetProperty(id - 2000))->GetCurrent();
+    }
+    return 0.0f;
+}
+
+static __forceinline float InlineGetModifier(CreatureProperties &props, unsigned int id)
+{
+    if (id < 1000 && id < props.InlineSize() && *PropPtr(props, id))
+    {
+        return (*props.GetProperty(id))->GetModifier();
+    }
+    else if (id >= 1000 && id < 2000 && id - 1000 < props.heroicProperties.InlineSize() &&
+             *((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))
+    {
+        return (*((CreatureProperties *)&props.heroicProperties)->GetProperty(id - 1000))->GetModifier();
+    }
+    else if (id >= 2000 && id - 2000 < CreatureProperties::s_partyProperties.InlineSize() &&
+             *PropPtr(CreatureProperties::s_partyProperties, id - 2000))
+    {
+        return (*((CreatureProperties *)&CreatureProperties::s_partyProperties)->GetProperty(id - 2000))->GetModifier();
+    }
+    return 0.0f;
+}
+
+static __forceinline float InlineSaveCurrent(CreatureProperties &props, unsigned int i)
+{
+    return !(i < props.InlineSize()) || !*PropPtr(props, i) ? 0.0f : (*props.GetProperty(i))->GetCurrent();
+}
+
+static __forceinline float InlineSaveCurrentDirect(CreatureProperties &props, unsigned int i)
+{
+    return !(i < props.InlineSize()) || !*PropPtr(props, i) ? 0.0f : (*PropPtr(props, i))->GetCurrent();
+}
+
+static __forceinline C2DASource *FindAbilityTable(GdaStore *s)
+{
+    return s->FindTable(1);
+}
+
+static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int, QuickslotEntry *> *e)
+{
+    unsigned int last = (unsigned int)e->entries.size() - 1;
+    _ReadWriteBarrier();
+    if ((unsigned int)stats->quickbarCursor >= last)
+    {
+        stats->PublishQuickslotReasons();
+        stats->quickbarCursor = 0;
+    }
+    else
+    {
+        stats->quickbarCursor = stats->quickbarCursor + 1;
+    }
+}
+
+#include "Gff4/TemplateView.h"
+#include "Gff4/Block.h"
+#include "Gff4/File.h"
+#include "World.h"
+#include "ClientAIMaster.h"
+#include "Quaternion.h"
+#include "VfxManager.h"
+#include <float.h>
+#include <algorithm>
+#include <wchar.h>
+#include "WStringMap.h"
+#include "CCTrigger.h"
+#include "IAreaLayout.h"
+#include "ECResMan/ResMan.h"
+#include <utility>
+#include "CSSubActionHandler.h"
+#include "EffectsManager.h"
+#include "EventListener.h"
+#include "SpellRimSlots.h"
+#include "KDCreatureNode.h"
+
+static __forceinline ThreatEntry MakeDefaultThreatEntry()
+{
+    ThreatEntry entry;
+    entry.id = -1;
+    entry.a = 0.0;
+    entry.b = 0.0;
+    return entry;
+}
+
+class EffectFilter : public EffectMatcherVector
+{
+  public:
+    EffectFilter(int param1, int param2, unsigned char param3);
+};
+
+#include "Core/ListQueue.h"
+
+template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
+
+// From src/Scripting/0x00653650_ScriptCommand_PRINTRESOURCE.cpp
+// FUNCTION: 0x00653650
+int ScriptCommand::PRINTRESOURCE(int, int)
+{
     ECBase::ECString name;
-    int idx;
-    if (cmd == 0x275)
-    {
-        if (g_pVirtualMachine->StackPopString(&name) == 0)
-            return Scripting::VMError::StackUnderflow;
-        if (EclipseGame::Get() != 0)
-        {
-            if (EclipseGame::Get()->GetOnlineFeatures()->HasAchievementByName(name) != 0)
-                found = true;
-        }
-    }
-    else if (cmd == 0x25b)
-    {
-        if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
-            return Scripting::VMError::StackUnderflow;
-        if (EclipseGame::Get() != 0)
-        {
-            if (EclipseGame::Get()->GetOnlineFeatures()->HasAchievementByIndex(idx) != 0)
-                found = true;
-        }
-    }
-    if (g_pVirtualMachine->StackPushInteger(found) == 0)
-        return Scripting::VMError::StackOverflow;
+    int value;
+    if (g_pVirtualMachine->StackPopResource(&name) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopInteger(&value) == 0)
+        return VMError::StackUnderflow;
     return 0;
 }
 
-// From src/Scripting/0x00651E20_ScriptCommand_INCREMENTACHIEVEMENTCOUNT.cpp
-// FUNCTION: 0x00651E20
-int ScriptCommand::INCREMENTACHIEVEMENTCOUNT(int, int)
+// FUNCTION: 0x00653700
+int ScriptCommand::TAKESCREENSHOT(int, int argc)
 {
-    int a = 0;
-    int r = -1;
-    int b = 1;
-    if (g_pVirtualMachine->StackPopInteger(&a) == 0)
-        return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&b) == 0)
-        return Scripting::VMError::StackUnderflow;
-    if (EclipseGame::Get() != 0)
+    int mode = 0;
+    int id1 = 0;
+    int id2 = 0;
+    int id3 = 0;
+    ECBase::ECString name;
+    ECBase::ECString text;
+    if (argc > 0)
     {
-        r = EclipseGame::Get()->GetOnlineFeatures()->ForScript_IncrementAchievementCountByID(a, b);
+        if (g_pVirtualMachine->StackPopInteger(&mode) == 0)
+            return -639;
+        if (!(g_pVirtualMachine->StackPopInteger(&id1) && g_pVirtualMachine->StackPopInteger(&id2) &&
+              g_pVirtualMachine->StackPopInteger(&id3) && g_pVirtualMachine->StackPopString(&name)))
+            return -639;
     }
-    if (g_pVirtualMachine->StackPushInteger(r) != 0)
+    if (g_ClientOptions->autoScreenshots.Get() == 0)
         return 0;
-    return Scripting::VMError::StackOverflow;
+    switch (id3)
+    {
+    case 0:
+        text = *LocString(0x615f3).GetText();
+        break;
+    case 1:
+        text = *LocString(0x615f2).GetText();
+        break;
+    case 2:
+        text = *LocString(0x61bbc).GetText();
+        if (text.size() == 0)
+            text = *LocString(0x615f3).GetText();
+        break;
+    case 3:
+        text = *LocString(0x61bbb).GetText();
+        if (text.size() == 0)
+            text = *LocString(0x615f2).GetText();
+        break;
+    }
+    bool bad = !LocString(id1).EnsureResolved() || !LocString(id2).EnsureResolved();
+    if (!bad)
+    {
+        TakeScreenshotMessage msg;
+        msg.hideInterface = mode != 0;
+        msg.title = *LocString(id1).GetText();
+        msg.description = *LocString(id2).GetText();
+        msg.screenshotType = text;
+        msg.storyEventIdText = name;
+        GameModeController *gm = g_clientExoApp->gameModeController;
+        gm->HandleMessage_TakeScreenshotMessage(msg);
+        if (g_ClientOptions->autoScreenshotsNotification.Get() && g_clientExoApp->GetParty() != 0)
+        {
+            LocString *alert;
+            CCParty *party;
+            (alert = &LocString(0x60afc), party = g_clientExoApp->GetParty(),
+             party->notifications.AddScreenshotAlert(reinterpret_cast<unsigned int>(alert->GetText()),
+                                                     reinterpret_cast<unsigned int>(&g_emptyString), 0));
+        }
+    }
+    return 0;
 }
 
-// From src/Scripting/0x00651EC0_ScriptCommand_UPDATESTAT.cpp
-// FUNCTION: 0x00651EC0
-int ScriptCommand::UPDATESTAT(int, int)
+// From src/Scripting/0x00653C30_ScriptCommand_GETDEBUGHELPERSENABLED.cpp
+// FUNCTION: 0x00653C30
+int ScriptCommand::GETDEBUGHELPERSENABLED(int, int)
 {
-    ECBase::ECString s1;
-    ECBase::ECString s2;
-    float f = 0.0f;
-    int i1;
-    int i2;
-    if (g_pVirtualMachine->StackPopString(&s1) == 0)
-        return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&i1) == 0)
-        return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&i2) == 0)
-        return Scripting::VMError::StackUnderflow;
+    int iVar1 = g_pVirtualMachine->StackPushInteger(0);
+    return iVar1 != 0 ? 0 : VMError::StackOverflow;
+}
+
+// From src/Scripting/0x00653C50_ScriptCommand_GETTIME.cpp
+// FUNCTION: 0x00653C50
+int ScriptCommand::GETTIME(int, int)
+{
+    int t = 0;
+    if (g_clientExoApp != 0)
+    {
+        EC::WorldTimer *w = g_clientExoApp->worldTimer;
+        if (w != 0)
+            t = (int)w->GetTotalSeconds();
+    }
+    int r = g_pVirtualMachine->StackPushInteger(t);
+    return r != 0 ? 0 : VMError::StackOverflow;
+}
+
+// From src/Scripting/0x00653C90_ScriptCommand_ASSIGNFUNCTION.cpp
+// FUNCTION: 0x00653C90
+int ScriptCommand::ASSIGNFUNCTION(int, int)
+{
+    CVirtualMachineScript *iStack_8 = 0;
+    int iStack_4;
+    if (g_pVirtualMachine->StackPopObject(&iStack_4) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopCommand(&iStack_8) == 0)
+        return VMError::StackUnderflow;
+    if (g_clientExoApp->GetGameObjectById(iStack_4) != 0)
+        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, selfId, iStack_4, 1, iStack_8);
+    return 0;
+}
+
+// From src/Scripting/0x00653D20_ScriptCommand_DELAYFUNCTION.cpp
+// FUNCTION: 0x00653D20
+int ScriptCommand::DELAYFUNCTION(int, int)
+{
+    float f;
+    CVirtualMachineScript *cmd = 0;
     if (g_pVirtualMachine->StackPopFloat(&f) == 0)
-        return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopString(&s2) == 0)
-        return Scripting::VMError::StackUnderflow;
-    if (EclipseGame::Get() != 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopCommand(&cmd) == 0)
+        return VMError::StackUnderflow;
+    if (g_clientExoApp->GetGameObjectById(selfId) != 0)
     {
-        EclipseGame::Get()->GetOnlineFeatures()->ForScript_UpdateOnlineStatistic(s1, i1, i2, f, s2);
+        EC::WorldTimer *wt = g_clientExoApp->worldTimer;
+        int days = wt->SecondsToDays(f);
+        EC::WorldTimer *wt2 = g_clientExoApp->worldTimer;
+        int ms = wt2->SecondsToDayMilliseconds(f);
+        g_clientExoApp->aiMaster->AddEventDeltaTime(days, ms, selfId, selfId, 1, cmd);
     }
     return 0;
 }
 
-// From src/Scripting/0x00652050_ScriptCommand_GETSTAT.cpp
-// FUNCTION: 0x00652050
-int ScriptCommand::GETSTAT(int, int)
+// From src/Scripting/0x00653DE0_ScriptCommand_EXECUTESCRIPT.cpp
+// FUNCTION: 0x00653DE0
+int ScriptCommand::EXECUTESCRIPT(int, int)
 {
-    ECBase::ECString s;
-    int v;
-    if (g_pVirtualMachine->StackPopString(&s) == 0)
-    {
-        return Scripting::VMError::StackUnderflow;
-    }
-    if (g_pVirtualMachine->StackPopInteger(&v) == 0)
-    {
-        return Scripting::VMError::StackUnderflow;
-    }
-    if (EclipseGame::Get() != 0)
-    {
-        EclipseGame::Get()->GetOnlineFeatures()->ForScript_GetOnlineStatistic(s, v);
-    }
-    if (g_pVirtualMachine->StackPushFloat(0.0f) == 0)
-        return Scripting::VMError::StackOverflow;
+    ECBase::ECString name;
+    int objectId;
+    if (g_pVirtualMachine->StackPopString(&name) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
+        return VMError::StackUnderflow;
+    ECBase::ECString copy(name);
+    CGameObject *found = g_clientExoApp->GetGameObjectById(objectId);
+    if (found != 0)
+        g_pVirtualMachine->RunScript(&copy, objectId, true, -1);
+    else
+        g_pVirtualMachine->RunScript(&copy, -1, false, -1);
     return 0;
 }
 
-// From src/Scripting/0x00652170_ScriptCommand_SENDTELEMTRY.cpp
-// FUNCTION: 0x00652170
-int ScriptCommand::SENDTELEMTRY(int, int)
+// From src/Scripting/0x00653EF0_ScriptCommand_GETM2DASTRING.cpp
+// FUNCTION: 0x00653EF0
+int ScriptCommand::GETM2DASTRING(int, int argc)
 {
-    ECBase::ECString s;
-    int a;
-    int b;
-    if (g_pVirtualMachine->StackPopInteger(&a) == 0)
-        return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopInteger(&b) == 0)
-        return Scripting::VMError::StackUnderflow;
-    if (g_pVirtualMachine->StackPopString(&s) == 0)
-        return Scripting::VMError::StackUnderflow;
-    if (EclipseGame::Get() != 0)
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(a, b, &s, 0);
+    ECBase::ECString columnName;
+    ECBase::ECString result;
+    int handle = -1;
+    ECBase::ECString tableName;
+    int row;
+    if (g_pVirtualMachine->StackPopInteger(&handle) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopString(&columnName) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopInteger(&row) == 0)
+        return VMError::StackUnderflow;
+    if (argc > 3)
+    {
+        if (g_pVirtualMachine->StackPopString(&tableName) == 0)
+            return VMError::StackUnderflow;
+    }
+    if (g_rules != 0)
+    {
+        C2DASource *table;
+        if (handle != -1)
+        {
+            GdaStore *store = g_rules->gdaStore;
+            table = store->FindTable(handle);
+        }
+        else
+        {
+            GdaStore *store = g_rules->gdaStore;
+            table = store->FindTableByName(&tableName);
+        }
+        if (table != 0)
+        {
+            table->GetStringByRowId(row, columnName.Trim(L" \t").ToLowerAscii().Crc32(), &result);
+        }
+    }
+    if (g_pVirtualMachine->StackPushString(&result) == 0)
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -741,6 +1264,221 @@ int ScriptCommand::GETM2DARESOURCE(int, int argc)
     return 0;
 }
 
+// From src/Scripting/0x006543B0_ScriptCommand_GETM2DAROWIDFROMROWINDEX.cpp
+// FUNCTION: 0x006543B0
+int ScriptCommand::GETM2DAROWIDFROMROWINDEX(int, int argc)
+{
+    int tableIdx = -1;
+    if (g_pVirtualMachine->StackPopInteger(&tableIdx) == 0)
+        return VMError::StackUnderflow;
+    int rowIdx = 0;
+    if (g_pVirtualMachine->StackPopInteger(&rowIdx) == 0)
+        return VMError::StackUnderflow;
+    ECBase::ECString name;
+    if (argc > 2)
+    {
+        if (g_pVirtualMachine->StackPopString(&name) == 0)
+            return VMError::StackUnderflow;
+    }
+    C2DASource *table;
+    if (tableIdx != -1)
+    {
+        GdaStore *s = g_rules->gdaStore;
+        table = (C2DASource *)s->FindTable(tableIdx);
+    }
+    else
+    {
+        GdaStore *s = g_rules->gdaStore;
+        table = (C2DASource *)s->FindTableByName(&name);
+    }
+    int outRow = -1;
+    if (table != 0)
+        table->GetIntByRowIndex(rowIdx, 0x66fbc936, &outRow);
+    if (g_pVirtualMachine->StackPushInteger(outRow) == 0)
+        return VMError::StackOverflow;
+    return 0;
+}
+
+// From src/Scripting/0x006544F0_ScriptCommand_GETM2DAINT.cpp
+// FUNCTION: 0x006544F0
+int ScriptCommand::GETM2DAINT(int, int argc)
+{
+    unsigned int tableIdx = -1;
+    ECBase::ECString name;
+    int rowIdx = 0;
+    int out = 0;
+    ECBase::ECString name2;
+    if (g_pVirtualMachine->StackPopInteger((int *)&tableIdx) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopString(&name) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopInteger(&rowIdx) == 0)
+        return VMError::StackUnderflow;
+    if (argc > 3)
+    {
+        if (g_pVirtualMachine->StackPopString(&name2) == 0)
+            return VMError::StackUnderflow;
+    }
+    C2DASource *table = 0;
+    if (tableIdx != -1)
+    {
+        table = g_rules->gdaStore->FindTable(tableIdx);
+    }
+    else
+    {
+        GdaStore *store = g_rules->gdaStore;
+        table = (C2DASource *)store->FindTableByName(&name2);
+    }
+    if (table != 0)
+    {
+        table->GetIntByRowId(rowIdx, name.Trim(L" \t").ToLowerAscii().Crc32(), &out);
+    }
+    if (g_pVirtualMachine->StackPushInteger(out) == 0)
+        return VMError::StackOverflow;
+    return 0;
+}
+
+// From src/Scripting/0x00654700_ScriptCommand_GETHASHEDM2DAINT.cpp
+// FUNCTION: 0x00654700
+int ScriptCommand::GETHASHEDM2DAINT(int, int)
+{
+    int tableId;
+    unsigned int row;
+    int rowId;
+    int value;
+    tableId = -1;
+    row = 0;
+    rowId = 0;
+    value = 0;
+    if (g_pVirtualMachine->StackPopInteger(&tableId) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopInteger((int *)&row) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopInteger(&rowId) == 0)
+        return VMError::StackUnderflow;
+    if (tableId != -1)
+    {
+        GdaStore *store = g_rules->gdaStore;
+        C2DASource *t = store->FindTable(tableId);
+        if (t != 0)
+            t->GetIntByRowId(rowId, row, &value);
+    }
+    if (g_pVirtualMachine->StackPushInteger(value) != 0)
+        return 0;
+    return VMError::StackOverflow;
+}
+
+// From src/Scripting/0x006547C0_ScriptCommand_GETM2DAFLOAT.cpp
+// FUNCTION: 0x006547C0
+int ScriptCommand::GETM2DAFLOAT(int, int argc)
+{
+    int tableId = -1;
+    ECBase::ECString colName;
+    float value = 0.0f;
+    int rowId = 0;
+    ECBase::ECString tableName;
+    if (!g_pVirtualMachine->StackPopInteger(&tableId))
+        return VMError::StackUnderflow;
+    if (!g_pVirtualMachine->StackPopString(&colName))
+        return VMError::StackUnderflow;
+    if (!g_pVirtualMachine->StackPopInteger(&rowId))
+        return VMError::StackUnderflow;
+    if (argc > 3 && !g_pVirtualMachine->StackPopString(&tableName))
+        return VMError::StackUnderflow;
+    C2DASource *table;
+    if (tableId != -1)
+        table = g_rules->gdaStore->FindTable(tableId);
+    else
+    {
+        GdaStore *store = g_rules->gdaStore;
+        table = store->FindTableByName(&tableName);
+    }
+    if (table)
+        table->GetFloatByRowId(rowId, colName.Trim(L" \t").ToLowerAscii().Crc32(), &value);
+    if (!g_pVirtualMachine->StackPushFloat(value))
+        return VMError::StackOverflow;
+    return 0;
+}
+
+// From src/Scripting/0x006549D0_ScriptCommand_GETM2DAROWS.cpp
+// FUNCTION: 0x006549D0
+int ScriptCommand::GETM2DAROWS(int, int argc)
+{
+    int tableId = -1;
+    int value = 0;
+    ECBase::ECString name;
+    if (g_pVirtualMachine->StackPopInteger(&tableId) == 0)
+        return VMError::StackUnderflow;
+    if (argc > 1)
+    {
+        if (g_pVirtualMachine->StackPopString(&name) == 0)
+            return VMError::StackUnderflow;
+    }
+    C2DASource *table;
+    if (tableId != -1)
+        table = g_rules->gdaStore->FindTable(tableId);
+    else
+    {
+        GdaStore *store = g_rules->gdaStore;
+        table = static_cast<C2DASource *>(store->FindTableByName(&name));
+    }
+    if (table != 0)
+    {
+        // Slot 0x14 returns the row count in the game ABI.
+        typedef int(__thiscall * RowCount)(C2DASource *);
+        C2DASource *source = reinterpret_cast<C2DASource *>(table);
+        value = (*reinterpret_cast<RowCount **>(source))[5](source);
+    }
+    if (g_pVirtualMachine->StackPushInteger(value) == 0)
+        return VMError::StackOverflow;
+    return 0;
+}
+
+// From src/Scripting/0x00654AE0_ScriptCommand_GETM2DACOLUMNS.cpp
+// FUNCTION: 0x00654AE0
+int ScriptCommand::GETM2DACOLUMNS(int, int)
+{
+    int id = -1;
+    int count = 0;
+    if (g_pVirtualMachine->StackPopInteger(&id) == 0)
+        return VMError::StackUnderflow;
+    GdaStore *store = g_rules->gdaStore;
+    C2DASource *table = store->FindTable(id);
+    if (table != 0)
+        count = table->GetColumnCount();
+    return g_pVirtualMachine->StackPushInteger(count) != 0 ? 0 : VMError::StackOverflow;
+}
+
+// From src/Scripting/0x00654B50_ScriptCommand_GETTLKTABLESTRING.cpp
+// FUNCTION: 0x00654B50
+int ScriptCommand::GETTLKTABLESTRING(int, int)
+{
+    ECBase::ECString s1;
+    ECBase::ECString s2;
+    int flag;
+    int id;
+    if (g_pVirtualMachine->StackPopInteger(&id) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
+        return VMError::StackUnderflow;
+    if (flag != DAT_00AF1110 && flag != DAT_00AF1111)
+        flag = DAT_00AF1110;
+    SetTlkFlagAndGet(g_tlkTable, (unsigned char)flag, id, &s1);
+    s2 = s1;
+    if (g_pVirtualMachine->StackPushString(&s2) == 0)
+        return VMError::StackOverflow;
+    return 0;
+}
+
+// From src/Scripting/0x00654CB0_ScriptCommand_GETGAMEDIFFICULTY.cpp
+// FUNCTION: 0x00654CB0
+int ScriptCommand::GETGAMEDIFFICULTY(int, int)
+{
+    int v = g_ClientOptions->attr68.Get();
+    int r = g_pVirtualMachine->StackPushInteger(v);
+    return (r != 0) ? 0 : VMError::StackOverflow;
+}
+
 // From src/Scripting/0x00654CE0_ScriptCommand_GETGRAPHICSDETAILLEVEL.cpp
 // FUNCTION: 0x00654CE0
 int ScriptCommand::GETGRAPHICSDETAILLEVEL(int, int)
@@ -748,6 +1486,59 @@ int ScriptCommand::GETGRAPHICSDETAILLEVEL(int, int)
     int v = g_ClientOptions->graphicsDetailLevel.Get();
     int r = g_pVirtualMachine->StackPushInteger(v);
     return (r != 0) ? 0 : Scripting::VMError::StackOverflow;
+}
+
+// From src/Scripting/0x00654D10_ScriptCommand_DEBUGSPAWNDEBUGGER.cpp
+// FUNCTION: 0x00654D10
+int ScriptCommand::DEBUGSPAWNDEBUGGER(int, int)
+{
+    CCModule *m = g_clientExoApp->GetModule();
+    if (m != 0 && m->flag194 != 0)
+        g_pVirtualMachine->RequestDebuggerBreak(1);
+    return 0;
+}
+
+// From src/Scripting/0x00654D40_ScriptCommand_GETCURRENTSCRIPTNAME.cpp
+// FUNCTION: 0x00654D40
+int ScriptCommand::GETCURRENTSCRIPTNAME(int, int)
+{
+    ECBase::ECString *n = &g_pVirtualMachine->scripts[g_pVirtualMachine->nestingLevel].name;
+    int r = g_pVirtualMachine->StackPushString(n);
+    return (r != 0) ? 0 : VMError::StackOverflow;
+}
+
+// From src/Scripting/0x00654D70_ScriptCommand_GETCURRENTSCRIPTRESOURCE.cpp
+// FUNCTION: 0x00654D70
+int ScriptCommand::GETCURRENTSCRIPTRESOURCE(int, int)
+{
+    ECBase::ECString *name = &g_pVirtualMachine->scripts[g_pVirtualMachine->nestingLevel].name;
+    ECBase::ECString resource(ECBase::ECString(*name + L".ncs"));
+    if (g_pVirtualMachine->StackPushResource(&resource) == 0)
+        return VMError::StackOverflow;
+    return 0;
+}
+
+// FUNCTION: 0x00654E40
+int ScriptCommand::ADDITEMSUBITEM(int, int)
+{
+    int obj;
+    int obj2;
+    int val;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopObject(&obj2) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopInteger(&val) == 0)
+        return VMError::StackUnderflow;
+    CCItem *item = (CCItem *)g_clientExoApp->GetItemById(obj);
+    if (item != 0)
+    {
+        AttachRuneToItemMessage msg;
+        msg.slotIndex = val;
+        msg.runeItemId = obj2;
+        item->HandleMessage_AttachRuneToItemMessage(&msg);
+    }
+    return 0;
 }
 
 // From src/Scripting/0x00654F30_ScriptCommand_REMOVEITEMSUBITEM.cpp
@@ -768,6 +1559,121 @@ int ScriptCommand::REMOVEITEMSUBITEM(int, int)
         item->HandleMessage_DetachRuneFromItemMessage(&msg);
     }
     return 0;
+}
+
+// From src/Scripting/0x00655000_ScriptCommand_GetAreaOrAttackTarget.cpp
+// FUNCTION: 0x00655000
+int ScriptCommand::GetAreaOrAttackTarget(int param_1, int)
+{
+    int id = 0xffffffff;
+    int value = -1;
+    if (g_pVirtualMachine->StackPopObject(&id) == 0)
+        return VMError::StackUnderflow;
+    CCObject *obj = g_clientExoApp->GetObjectById(id);
+    if (obj != 0)
+    {
+        if (param_1 == kGetArea)
+            value = obj->areaId;
+        CCCreature *c = obj->GetCreature();
+        if (c != 0 && param_1 == kGetAttackTarget && c->combatData != 0)
+            value = c->combatData->attackTargetId;
+    }
+    return g_pVirtualMachine->StackPushObject(value) ? 0 : VMError::StackOverflow;
+}
+
+// From src/Scripting/0x00655090_ScriptCommand_GETFACING.cpp
+// FUNCTION: 0x00655090
+int ScriptCommand::GETFACING(int, int argc)
+{
+    volatile float facing = -1.0f;
+    int obj;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return VMError::StackUnderflow;
+    int dir = 1;
+    if (argc > 1 && g_pVirtualMachine->StackPopInteger(&dir) == 0)
+        return VMError::StackUnderflow;
+    CCObject *p = g_clientExoApp->GetObjectById(obj);
+    if (p != 0)
+    {
+        __declspec(align(16)) Vector3 v;
+        v.x = p->orientation.x;
+        v.y = p->orientation.y;
+        v.z = p->orientation.z;
+        if (dir == 1)
+            v.y = v.y * -1.0;
+        facing = Vector3::ToAngle(v);
+    }
+    return g_pVirtualMachine->StackPushFloat(facing) ? 0 : VMError::StackOverflow;
+}
+
+// FUNCTION: 0x00655170
+void __cdecl SetFacing(CCObject *param_1, Vector3 *param_2)
+{
+    if (!param_1->IsActive())
+    {
+        param_1->SetOrientation((const __m128 *)param_2);
+        return;
+    }
+    CCCreature *pvVar3 = param_1->GetCreature();
+    if (pvVar3 != 0)
+    {
+        pvVar3->movementController.SetDesiredFacing(&param_2->x);
+        return;
+    }
+    param_1->SetFacingAngle(Vector3::ToAngle(*param_2));
+}
+
+// From src/Scripting/0x006551D0_ScriptCommand_SETFACING.cpp
+// FUNCTION: 0x006551D0
+int ScriptCommand::SETFACING(int, int argc)
+{
+    int flag;
+    float angle;
+    int obj;
+    __declspec(align(16)) Vector3 v;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopFloat(&angle) == 0)
+        return VMError::StackUnderflow;
+    flag = 1;
+    if (argc > 2 && g_pVirtualMachine->StackPopInteger(&flag) == 0)
+        return VMError::StackUnderflow;
+    Vector3::FromAngle(&v.x, angle);
+    if (flag == 1)
+        v.y = v.y * -1.0;
+    CCObject *o = g_clientExoApp->GetObjectById(obj);
+    if (o != 0)
+        SetFacing(o, &v);
+    return 0;
+}
+
+// From src/Scripting/0x00655290_ScriptCommand_GETORIENTATION.cpp
+// FUNCTION: 0x00655290
+int ScriptCommand::GETORIENTATION(int, int)
+{
+    int id;
+    Math::Vector4f v;
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+    if (g_pVirtualMachine->StackPopObject(&id) == 0)
+        return VMError::StackUnderflow;
+    CGameObject *o = g_clientExoApp->GetGameObjectById(id);
+    if (o != 0)
+    {
+        if (o->AsObject() != 0)
+        {
+            CCObject *co = o->AsObject();
+            if (co != 0)
+            {
+                if (co->AsObject() != 0)
+                {
+                    v.v = co->orientation.v;
+                }
+            }
+        }
+    }
+    return g_pVirtualMachine->StackPushVector((float *)&v) != 0 ? 0 : VMError::StackOverflow;
 }
 
 // From src/Scripting/0x00655340_ScriptCommand_SETORIENTATION.cpp
@@ -831,6 +1737,76 @@ int ScriptCommand::GETPOSITION(int, int)
         }
     }
     return g_pVirtualMachine->StackPushVector(&v.x) != 0 ? 0 : Scripting::VMError::StackOverflow;
+}
+
+// From src/Scripting/0x006554B0_ScriptCommand_SETPOSITION.cpp
+// FUNCTION: 0x006554B0
+int ScriptCommand::SETPOSITION(int, int)
+{
+    Math::Vector4f pos;
+    float objF;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    int flag;
+    Math::Vector4f out;
+    if (g_pVirtualMachine->StackPopObject((int *)&objF) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopVector(&pos.x) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
+        return VMError::StackUnderflow;
+    CCObject *obj = (CCObject *)g_clientExoApp->GetGameObjectById(*(int *)&objF);
+    if (obj == 0)
+        return 0;
+    if (obj->AsObject() == 0)
+        return 0;
+    CCObject *o = obj->AsObject();
+    if (o == 0)
+        return 0;
+    if (o->AsObject() == 0)
+        return 0;
+    if (flag == 0 || o->objectType != 6)
+    {
+        o->SetPosition((Math::Vector4f *)&pos, false);
+        return 0;
+    }
+    CCCreature *c = o->GetCreature();
+    CCArea *area = o->Area();
+    if (area != 0 && c != 0)
+    {
+        if (c->InPartyByte())
+        {
+            if (!c->IsControlled())
+            {
+                CCCreature *controlled = g_clientExoApp->GetControlledCreature();
+                if (controlled != 0)
+                {
+                    Math::Vector4f diff;
+                    _mm_store_ps((float *)&diff,
+                                 _mm_sub_ps(_mm_load_ps((float *)&pos), _mm_load_ps((float *)&controlled->position)));
+                    if (Vector3::LengthSquared2D((float *)&diff) < 0.01f)
+                        c->PlaceInPartyFormation(controlled, &pos.x);
+                }
+            }
+        }
+        out.x = 0.0f;
+        out.y = 0.0f;
+        out.z = 0.0f;
+        int r = area->GetSafeLocation((Math::Vector4f *)&pos, 5.0f, c->Movement(), 1, (Math::Vector4f *)&out, true, 1,
+                                      0.0f);
+        if (r == 1)
+        {
+            ((EffectsHolder *)(SEffectsHolder *)c)->RemoveSyncEffects();
+            c->syncAlign.SetRate(0.0f);
+            c->syncAlign.StopPartnerRate();
+            AnimBase *anim = c->GetAnimation();
+            anim->rootMotion.Reset();
+            c->SetPosition((Math::Vector4f *)&out, false);
+            return 0;
+        }
+    }
+    return 0;
 }
 
 // From src/Scripting/0x006556B0_ScriptCommand_SETFACINGPOSITION.cpp
@@ -959,6 +1935,33 @@ int ScriptCommand::GETANGLEBETWEENOBJECTS(int, int)
     return g_pVirtualMachine->StackPushFloat(angle) ? 0 : Scripting::VMError::StackOverflow;
 }
 
+// From src/Scripting/0x00655A50_ScriptCommand_GETDISTANCEBETWEENOBJECTS.cpp
+// FUNCTION: 0x00655A50
+int ScriptCommand::GETDISTANCEBETWEENOBJECTS(int, int)
+{
+    float dist = -1.0f;
+    int id1;
+    if (g_pVirtualMachine->StackPopObject(&id1) == 0)
+        return -0x27f;
+    int id2;
+    if (g_pVirtualMachine->StackPopObject(&id2) == 0)
+        return -0x27f;
+    CCObject *o1 = (CCObject *)g_clientExoApp->GetGameObjectById(id1);
+    CCObject *o2 = (CCObject *)g_clientExoApp->GetGameObjectById(id2);
+    if (o1 != 0 && o1->AsObject() != 0 && o2 != 0 && o2->AsObject() != 0)
+    {
+        o1 = o1->AsObject();
+        o2 = o2->AsObject();
+        if (o1 != 0 && o2 != 0 && o1->AsObject() != 0 && o2->AsObject() != 0)
+        {
+            __declspec(align(16)) Math::Vector4f diff;
+            *(__m128 *)&diff = *(__m128 *)&Subtract(*(PositionCopy *)&o2->position, *(PositionCopy *)&o1->position);
+            dist = Vector3::Magnitude(*(Vector3 *)&diff);
+        }
+    }
+    return g_pVirtualMachine->StackPushFloat(dist) ? 0 : -0x27e;
+}
+
 // From src/Scripting/0x00655B70_ScriptCommand_GETDISTANCEBETWEENLOCATIONS.cpp
 // FUNCTION: 0x00655B70
 int ScriptCommand::GETDISTANCEBETWEENLOCATIONS(int, int)
@@ -993,6 +1996,71 @@ int ScriptCommand::GETDISTANCEBETWEENLOCATIONS(int, int)
         return Scripting::VMError::StackOverflow;
     delete a;
     delete b;
+    return 0;
+}
+
+// From src/Scripting/0x00655CA0_ScriptCommand_CHECKLINEOFSIGHTPOSITION.cpp
+// FUNCTION: 0x00655CA0
+int ScriptCommand::CHECKLINEOFSIGHTPOSITION(int, int)
+{
+    Vec3 from;
+    Vec3 to;
+    from.x = 0.0f;
+    from.y = 0.0f;
+    from.z = 0.0f;
+    to.x = 0.0f;
+    to.y = 0.0f;
+    to.z = 0.0f;
+    int value = 0;
+    if (g_pVirtualMachine->StackPopVector((float *)&from) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopVector((float *)&to) == 0)
+        return VMError::StackUnderflow;
+    CGameObject *obj = (CGameObject *)g_clientExoApp->GetGameObjectById(this->selfId);
+    if (obj != 0)
+    {
+        if (obj->AsObject() != 0)
+        {
+            CCObject *o = obj->AsObject();
+            CCArea *area = o->Area();
+            if (area != 0)
+            {
+                from.z = from.z + g_lineOfSightEyeHeight;
+                to.z = to.z + g_lineOfSightEyeHeight;
+                value = area->LineOfSight(&from, &to, 0, -1, 0x24) ? 1 : 0;
+            }
+        }
+    }
+    int r = g_pVirtualMachine->StackPushInteger(value);
+    return r != 0 ? 0 : VMError::StackOverflow;
+}
+
+// From src/Messaging/0x00655D90_DisplayFloatyMessage_Clone.cpp
+// FUNCTION: 0x00655D90
+void *DisplayFloatyMessage::Clone()
+{
+    return new DisplayFloatyMessage(*this);
+}
+
+// From src/Messaging/0x00655E00_DisplayFloatyMessage_GetName.cpp
+// FUNCTION: 0x00655E00
+void *DisplayFloatyMessage::GetName()
+{
+    static ECBase::ECString s_name(L"DisplayFloatyMessage");
+    return &s_name;
+}
+
+// From src/Scripting/0x00655E90_ScriptCommand_RESOURCETOSTRING.cpp
+// FUNCTION: 0x00655E90
+int ScriptCommand::RESOURCETOSTRING(int, int)
+{
+    ECBase::ECString res;
+    ECBase::ECString str;
+    if (g_pVirtualMachine->StackPopResource(&res) == 0)
+        return VMError::StackUnderflow;
+    str = res;
+    if (g_pVirtualMachine->StackPushString(&str) == 0)
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -1093,6 +2161,158 @@ int ScriptCommand::SETLOCALINT(int, int)
     return 0;
 }
 
+// From src/Scripting/0x00656290_ScriptCommand_GETLOCALFLOAT.cpp
+// FUNCTION: 0x00656290
+int ScriptCommand::GETLOCALFLOAT(int, int)
+{
+    union {
+        ScriptVariableKey *alignment;
+        unsigned char bytes[sizeof(ScriptVariableKey)];
+    } keyStorage;
+    ScriptVariableKey &key = *reinterpret_cast<ScriptVariableKey *>(&keyStorage);
+    float value;
+    int objId;
+    ECBase::ECString name;
+
+    if (g_pVirtualMachine->StackPopObject(&objId) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopString(&name) == 0)
+        return VMError::StackUnderflow;
+
+    ScriptVariableTable *backend = 0;
+    CGameObject *obj = g_clientExoApp->GetGameObjectById(objId);
+    if (obj != 0)
+    {
+        if (obj->typeId == 4)
+        {
+            int base = obj->AsArea();
+            backend = (ScriptVariableTable *)(base + 0x260);
+        }
+        else if (obj->typeId == 3)
+        {
+            int base = obj->AsModule();
+            backend = (ScriptVariableTable *)(base + 0x394);
+        }
+        else
+        {
+            if (obj->AsObject() != 0)
+            {
+                backend = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
+            }
+        }
+    }
+
+    value = 0.0f;
+    if (backend != 0)
+    {
+        key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        value = backend->ForScript_GetLocalFloat(&key);
+    }
+
+    if (g_pVirtualMachine->StackPushFloat(value) == 0)
+        return VMError::StackOverflow;
+    return 0;
+}
+
+// From src/Scripting/0x00656420_ScriptCommand_SETLOCALFLOAT.cpp
+// FUNCTION: 0x00656420
+int ScriptCommand::SETLOCALFLOAT(int, int)
+{
+    struct Locals
+    {
+        __declspec(align(4)) unsigned char key[sizeof(ScriptVariableKey)];
+        ECBase::ECString name;
+    } locals;
+    int objectId;
+    float value;
+    if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
+    {
+        return VMError::StackUnderflow;
+    }
+    if (g_pVirtualMachine->StackPopString(&locals.name) == 0)
+    {
+        return VMError::StackUnderflow;
+    }
+    if (g_pVirtualMachine->StackPopFloat(&value) == 0)
+    {
+        return VMError::StackUnderflow;
+    }
+    CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
+    if (obj != 0)
+    {
+        ScriptVariableTable *backend;
+        if (obj->objectType == 4)
+        {
+            backend = GetVariables(obj->AsArea(), &CCArea::variableTable);
+        }
+        else if (obj->objectType == 3)
+        {
+            backend = GetVariables(obj->AsModule(), &CCModule::variableTable);
+        }
+        else
+        {
+            if (obj->AsObject() == 0)
+            {
+                return 0;
+            }
+            backend = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
+        }
+        if (backend != 0)
+        {
+            reinterpret_cast<ScriptVariableKey *>(locals.key)
+                ->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &locals.name, 1);
+            backend->ForScript_SetLocalFloat((const ScriptVariableKey *)&locals.key, value, 0, true);
+        }
+    }
+    return 0;
+}
+
+// From src/Scripting/0x00656590_ScriptCommand_GETLOCALSTRING.cpp
+// FUNCTION: 0x00656590
+int ScriptCommand::GETLOCALSTRING(int, int)
+{
+    unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
+    ECBase::ECString args;
+    ECBase::ECString result;
+    int obj;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopString(&args) == 0)
+        return VMError::StackUnderflow;
+    CGameObject *go = g_clientExoApp->GetGameObjectById(obj);
+    if (go != 0)
+    {
+        ScriptVariableTable *sb;
+        if (go->objectType == 4)
+        {
+            CCArea *area = reinterpret_cast<CCArea *>(go->AsArea());
+            sb = &area->variableTable;
+        }
+        else if (go->objectType == 3)
+        {
+            CCModule *module = reinterpret_cast<CCModule *>(go->AsModule());
+            sb = &module->variableTable;
+        }
+        else
+        {
+            if (go->AsObject() == 0)
+                goto done;
+            CCObject *object = go->AsObject();
+            sb = &object->scriptVariables;
+        }
+        if (sb != 0)
+        {
+            reinterpret_cast<ScriptVariableKey *>(keyStorage)
+                ->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &args, 1);
+            result = sb->ForScript_GetLocalString(reinterpret_cast<const ScriptVariableKey *>(keyStorage));
+        }
+    }
+done:
+    if (g_pVirtualMachine->StackPushString(&result) == 0)
+        return VMError::StackOverflow;
+    return 0;
+}
+
 // From src/Scripting/0x00656750_ScriptCommand_SETLOCALSTRING.cpp
 // FUNCTION: 0x00656750
 int ScriptCommand::SETLOCALSTRING(int, int)
@@ -1135,6 +2355,207 @@ int ScriptCommand::SETLOCALSTRING(int, int)
     return 0;
 }
 
+// From src/Scripting/0x006568D0_ScriptCommand_GETLOCALOBJECT.cpp
+// FUNCTION: 0x006568D0
+int ScriptCommand::GETLOCALOBJECT(int, int)
+{
+    unsigned int keyStorage[2];
+    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
+    int value;
+    int objId;
+    ECBase::ECString name;
+
+    if (g_pVirtualMachine->StackPopObject(&objId) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopString(&name) == 0)
+        return VMError::StackUnderflow;
+
+    ScriptVariableTable *backend = 0;
+    CGameObject *obj = g_clientExoApp->GetGameObjectById(objId);
+    if (obj != 0)
+    {
+        if (obj->typeId == 4)
+        {
+            int base = obj->AsArea();
+            backend = (ScriptVariableTable *)(base + 0x260);
+        }
+        else if (obj->typeId == 3)
+        {
+            int base = obj->AsModule();
+            backend = (ScriptVariableTable *)(base + 0x394);
+        }
+        else
+        {
+            if (obj->AsObject() != 0)
+            {
+                backend = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
+            }
+        }
+    }
+
+    value = -1;
+    if (backend != 0)
+    {
+        key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+        value = backend->ForScript_GetLocalObject(&key);
+    }
+
+    if (g_pVirtualMachine->StackPushObject(value) == 0)
+        return VMError::StackOverflow;
+    return 0;
+}
+
+// From src/Scripting/0x00656A50_ScriptCommand_SETLOCALOBJECT.cpp
+// FUNCTION: 0x00656A50
+int ScriptCommand::SETLOCALOBJECT(int, int)
+{
+    struct
+    {
+        wchar_t keyStorage[4];
+        ECBase::ECString name;
+    } locals;
+    ECBase::ECString &name = locals.name;
+    int id;
+    int value;
+    if (g_pVirtualMachine->StackPopObject(&id) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopString(&name) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopObject(&value) == 0)
+        return -639;
+    CGameObject *obj = g_clientExoApp->GetGameObjectById(id);
+    if (obj != 0)
+    {
+        ScriptVariableTable *backend;
+        if (obj->objectType == 4)
+        {
+            int r = obj->AsArea();
+            backend = (ScriptVariableTable *)(r + 0x260);
+        }
+        else if (obj->objectType == 3)
+        {
+            int r = obj->AsModule();
+            backend = (ScriptVariableTable *)(r + 0x394);
+        }
+        else
+        {
+            if (obj->AsObject() == 0)
+                backend = 0;
+            else
+            {
+                char *r = (char *)obj->AsObject();
+                backend = (ScriptVariableTable *)(r + 0x2e0);
+            }
+        }
+        if (backend != 0)
+        {
+            ScriptVariableKey &key = *(ScriptVariableKey *)locals.keyStorage;
+            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            backend->ForScript_SetLocalObject(&key, value, 0, true);
+        }
+    }
+    return 0;
+}
+
+// From src/Scripting/0x00656BC0_ScriptCommand_GETLOCALLOCATION.cpp
+// FUNCTION: 0x00656BC0
+int ScriptCommand::GETLOCALLOCATION(int, int)
+{
+    ECBase::ECString name;
+    CScriptLocation *found = 0;
+    int objId;
+    unsigned int keyStorage[2];
+    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
+    if (g_pVirtualMachine->StackPopObject(&objId) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopString(&name) == 0)
+        return -639;
+    CGameObject *obj = g_clientExoApp->GetGameObjectById(objId);
+    if (obj != 0)
+    {
+        ScriptVariableTable *table = 0;
+        if (obj->objectType == 4)
+        {
+            table = GetVariables(obj->AsArea(), &CCArea::variableTable);
+        }
+        else if (obj->objectType == 3)
+        {
+            table = GetVariables(obj->AsModule(), &CCModule::variableTable);
+        }
+        else if (obj->AsObject() != 0)
+        {
+            table = GetVariables(obj->AsObject(), &CCObject::scriptVariables);
+        }
+        if (table != 0)
+        {
+            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            found = table->ForScript_GetLocalLocation(&key);
+        }
+    }
+    if (g_pVirtualMachine->StackPushEngineStructure(1, found) == 0)
+        return -638;
+    if (found != 0)
+    {
+        found->~CScriptLocation();
+        ::operator delete(found);
+    }
+    return 0;
+}
+
+// From src/Scripting/0x00656D60_ScriptCommand_SETLOCALLOCATION.cpp
+// FUNCTION: 0x00656D60
+int ScriptCommand::SETLOCALLOCATION(int, int)
+{
+    LocalLocationName name;
+    unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
+    ScriptVariableKey &key = *reinterpret_cast<ScriptVariableKey *>(keyStorage);
+    int id;
+    CScriptLocation *loc;
+    if (g_pVirtualMachine->StackPopObject(&id) == 0)
+    {
+        return -639;
+    }
+    if (g_pVirtualMachine->StackPopString(name.get()) == 0)
+    {
+        return -639;
+    }
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)(int *)&loc) == 0)
+    {
+        return -639;
+    }
+    CGameObject *obj = g_clientExoApp->GetGameObjectById(id);
+    ScriptVariableTable *self = 0;
+    if (obj != 0)
+    {
+        if (obj->objectType == 4)
+        {
+            int base = obj->AsArea();
+            self = (ScriptVariableTable *)(base + 0x260);
+        }
+        else if (obj->objectType == 3)
+        {
+            int base = obj->AsModule();
+            self = (ScriptVariableTable *)(base + 0x394);
+        }
+        else
+        {
+            if (obj->AsObject() != 0)
+            {
+                char *base = (char *)obj->AsObject();
+                self = (ScriptVariableTable *)(base + 0x2e0);
+            }
+        }
+
+        if (self != 0)
+        {
+            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), name.get(), 1);
+            self->ForScript_SetLocalLocation(&key, (CScriptLocation *)loc, 0, true);
+        }
+    }
+    delete loc;
+    return 0;
+}
+
 // From src/Scripting/0x00656EF0_ScriptCommand_GETLOCALPLAYER.cpp
 // FUNCTION: 0x00656EF0
 int ScriptCommand::GETLOCALPLAYER(int, int)
@@ -1166,6 +2587,58 @@ int ScriptCommand::GETLOCALPLAYER(int, int)
     }
     if (g_pVirtualMachine->StackPushEngineStructure(5, (void *)result) == 0)
         return Scripting::VMError::StackOverflow;
+    return 0;
+}
+
+// From src/Scripting/0x00657070_ScriptCommand_SETLOCALPLAYER.cpp
+// FUNCTION: 0x00657070
+int ScriptCommand::SETLOCALPLAYER(int, int)
+{
+    ECBase::ECString name;
+    int objectId;
+    int *structure;
+    unsigned int keyStorage[2];
+    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
+    if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopString(&name) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopEngineStructure(5, (void **)(int *)&structure) == 0)
+        return -639;
+    CGameObject *go = g_clientExoApp->GetGameObjectById(objectId);
+    if (go != 0)
+    {
+        ScriptVariableTable *sb;
+        if (go->objectType == 4)
+        {
+            char *p = (char *)go->AsArea();
+            p += 0x260;
+            sb = (ScriptVariableTable *)p;
+        }
+        else if (go->objectType == 3)
+        {
+            char *p = (char *)go->AsModule();
+            p += 0x394;
+            sb = (ScriptVariableTable *)p;
+        }
+        else
+        {
+            if (go->AsObject() == 0)
+                sb = 0;
+            else
+            {
+                char *p = (char *)go->AsObject();
+                p += 0x2e0;
+                sb = (ScriptVariableTable *)p;
+            }
+        }
+        if (sb != 0)
+        {
+            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            sb->ForScript_SetLocalPlayer(&key, *structure, 0, true);
+        }
+    }
+    ::operator delete(structure);
     return 0;
 }
 
@@ -1266,6 +2739,55 @@ int ScriptCommand::SETLOCALEVENT(int, int)
     {
         delete st;
     }
+    return 0;
+}
+
+// From src/Scripting/0x00657500_ScriptCommand_GETLOCALCOMMAND.cpp
+// FUNCTION: 0x00657500
+int ScriptCommand::GETLOCALCOMMAND(int, int)
+{
+    int obj;
+    struct
+    {
+        wchar_t keyStorage[4];
+        ECBase::ECString name;
+    } locals;
+    ScriptVariableKey &key = *(ScriptVariableKey *)locals.keyStorage;
+    ECBase::ECString &name = locals.name;
+    ScriptVariableTable *sb = 0;
+    Command *b = 0;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopString(&name) == 0)
+        return VMError::StackUnderflow;
+    CGameObject *go = g_clientExoApp->GetGameObjectById(obj);
+    if (go != 0)
+    {
+        if (go->typeId == 4)
+        {
+            char *p = (char *)go->AsArea();
+            sb = (ScriptVariableTable *)(p + 0x260);
+        }
+        else if (go->typeId == 3)
+        {
+            char *p = (char *)go->AsModule();
+            sb = (ScriptVariableTable *)(p + 0x394);
+        }
+        else
+        {
+            if (go->AsObject() != 0)
+            {
+                sb = GetVariables(go->AsObject(), &CCObject::scriptVariables);
+            }
+        }
+        if (sb != 0)
+        {
+            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
+            b = sb->ForScript_GetLocalCommand(&key);
+        }
+    }
+    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Command - ScriptType::EngineStructure, b) == 0)
+        return VMError::StackOverflow;
     return 0;
 }
 
@@ -1700,6 +3222,42 @@ int ScriptCommand::SETEVENTTYPE(int, int)
     return 0;
 }
 
+// From src/Scripting/0x00658470_ScriptCommand_GETEVENTLOCATION.cpp
+// FUNCTION: 0x00658470
+int ScriptCommand::GETEVENTLOCATION(int, int)
+{
+    CScriptEvent *arr;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Event - ScriptType::EngineStructure, (void **)&arr) == 0)
+        return VMError::StackUnderflow;
+    int idx;
+    if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
+        return VMError::StackUnderflow;
+    VectorStorage pos;
+
+    GraphicsStructures::Array<Math::Vector4f> *vecs = arr->vectors;
+    if (vecs != 0)
+    {
+        int count = vecs->size;
+        if (count > idx)
+            *(__m128 *)&pos = *(__m128 *)arr->GetVector(idx);
+    }
+    unsigned int id = arr->creator;
+    unsigned int objVal = 0;
+    CCObject *obj = g_clientExoApp->GetObjectById(id);
+    if (obj != 0)
+        objVal = obj->areaId;
+    CScriptLocation *loc = new CScriptLocation();
+    *reinterpret_cast<VectorStorage *>(&loc->position) = pos;
+    loc->area = objVal;
+    *reinterpret_cast<VectorStorage *>(&loc->orientation) = VectorStorage();
+    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Location - ScriptType::EngineStructure, loc) == 0)
+        return VMError::StackOverflow;
+    if (arr != 0)
+        delete arr;
+    delete loc;
+    return 0;
+}
+
 // From src/Scripting/0x006585F0_ScriptCommand_SETEVENTLOCATION.cpp
 // FUNCTION: 0x006585F0
 int ScriptCommand::SETEVENTLOCATION(int, int)
@@ -1885,6 +3443,13 @@ int ScriptCommand::SETEVENTSCRIPT(int, int)
     return 0;
 }
 
+// From src/Messaging/0x00658C50_TakeScreenshotMessage_Clone.cpp
+// FUNCTION: 0x00658C50
+void *TakeScreenshotMessage::Clone()
+{
+    return new TakeScreenshotMessage(*this);
+}
+
 // From src/Scripting/0x00658CC0_ScriptCommand_ENABLEEVENT.cpp
 // FUNCTION: 0x00658CC0
 int ScriptCommand::ENABLEEVENT(int, int)
@@ -1960,6 +3525,14 @@ int ScriptCommand::REGISTEREVENTLISTENER(int, int)
         m->RegisterEventListener(listener, eventType);
     }
     return 0;
+}
+
+// From src/Messaging/0x00658EB0_TakeScreenshotMessage_GetName.cpp
+// FUNCTION: 0x00658EB0
+void *TakeScreenshotMessage::GetName()
+{
+    static ECBase::ECString s_name(L"TakeScreenshotMessage");
+    return &s_name;
 }
 
 // From src/Scripting/0x00658F20_ScriptCommand_UNREGISTEREVENTLISTENER.cpp
@@ -2352,8 +3925,6 @@ int ScriptCommand::ISIMMORTAL(int, int)
     }
     return (g_pVirtualMachine->StackPushInteger(result) != 0) ? 0 : Scripting::VMError::StackOverflow;
 }
-
-bool IsLogSuppressed();
 
 // From src/Scripting/0x00659C50_ScriptCommand_SETIMMORTAL.cpp
 // FUNCTION: 0x00659C50
@@ -3299,6 +4870,55 @@ int ScriptCommand::SETLOCATIONPOSITION(int, int)
     return 0;
 }
 
+// From src/Scripting/0x0065B630_ScriptCommand_GETFACINGFROMLOCATION.cpp
+// FUNCTION: 0x0065B630
+int ScriptCommand::GETFACINGFROMLOCATION(int, int)
+{
+    CScriptLocation *obj;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure,
+                                                   (void **)(int *)&obj) == 0)
+        return VMError::StackUnderflow;
+    Math::Vector4f tmp;
+    tmp.x = obj->orientation.x;
+    tmp.y = obj->orientation.y;
+    tmp.z = obj->orientation.z;
+    Math::Vector4f n;
+    Vector3::Normalized(reinterpret_cast<Vector3 *>(&n), reinterpret_cast<const Vector3 *>(&tmp));
+    n.y = n.y * -1.0;
+    float angle = Vector3::ToAngle(reinterpret_cast<const Vector3 &>(n));
+    if (g_pVirtualMachine->StackPushFloat(angle) == 0)
+        return VMError::StackOverflow;
+    if (obj != 0)
+    {
+        CScriptLocation *p = obj;
+        p->~CScriptLocation();
+        ::operator delete(p);
+    }
+    return 0;
+}
+
+// From src/Scripting/0x0065B6F0_ScriptCommand_SETLOCATIONFACING.cpp
+// FUNCTION: 0x0065B6F0
+int ScriptCommand::SETLOCATIONFACING(int, int)
+{
+    CScriptLocation *obj = 0;
+    float angle;
+    Math::Vector4f v;
+    if (g_pVirtualMachine->StackPopEngineStructure(ScriptType::Location - ScriptType::EngineStructure, (void **)&obj) ==
+        0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopFloat(&angle) == 0)
+        return VMError::StackUnderflow;
+    Vector3::FromAngle(&v.x, angle);
+    v.y = (float)((double)v.y * -1.0);
+    obj->orientation.simd = v.v;
+    if (g_pVirtualMachine->StackPushEngineStructure(ScriptType::Location - ScriptType::EngineStructure, obj) == 0)
+        return VMError::StackOverflow;
+    if (obj != 0)
+        delete obj;
+    return 0;
+}
+
 // From src/Scripting/0x0065B7B0_ScriptCommand_GETORIENTATIONFROMLOCATION.cpp
 // FUNCTION: 0x0065B7B0
 int ScriptCommand::GETORIENTATIONFROMLOCATION(int, int)
@@ -3319,6 +4939,34 @@ int ScriptCommand::GETORIENTATIONFROMLOCATION(int, int)
         return Scripting::VMError::StackOverflow;
     if (p)
         delete p;
+    return 0;
+}
+
+// From src/Scripting/0x0065B860_ScriptCommand_SETLOCATIONORIENTATION.cpp
+// FUNCTION: 0x0065B860
+int ScriptCommand::SETLOCATIONORIENTATION(int, int)
+{
+    Math::Vector4f v;
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+    CScriptLocation *obj = 0;
+    if (g_pVirtualMachine->StackPopEngineStructure(1, (void **)&obj) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopVector(&v.x) == 0)
+        return -639;
+    Math::Vector4f n;
+    v.v = *reinterpret_cast<const __m128 *>(
+        Vector3::Normalized(reinterpret_cast<Vector3 *>(&n), reinterpret_cast<const Vector3 *>(&v)));
+    obj->orientation.simd = v.v;
+    if (g_pVirtualMachine->StackPushEngineStructure(1, obj) == 0)
+        return -638;
+    if (obj != 0)
+    {
+        CScriptLocation *p = obj;
+        p->~CScriptLocation();
+        ::operator delete(p);
+    }
     return 0;
 }
 
@@ -3839,6 +5487,42 @@ int ScriptCommand::SETINDIVIDUALIMPACTAOEEVENT(int, int argc)
     return 0;
 }
 
+// FUNCTION: 0x0065C760
+void ScriptCommand::Prepare(CGameEffect *self, int type, float f, unsigned int creatorId, int ability)
+{
+    if (type > ScriptConst::EFFECT_DURATION_TYPE_INVALID &&
+        (type <= 4 || type == ScriptConst::EFFECT_DURATION_TYPE_DEATH))
+        self->durationType = (unsigned char)type;
+    else
+        self->durationType = ScriptConst::EFFECT_DURATION_TYPE_PERMANENT;
+    if (type == ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY)
+    {
+        int r = (int)((double)f * 1000.0);
+        if (r == 0)
+            IsLogSuppressed();
+        self->duration = r;
+    }
+    CGameEffect::SetCreatorFromObjectId(self, (int)creatorId);
+    self->abilityId = ability;
+}
+
+// From src/World/0x0065C7D0_IsObjectInArea.cpp
+// FUNCTION: 0x0065C7D0
+bool ScriptCommand::IsObjectInArea(unsigned int objectId, CCArea *area)
+{
+    CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
+    bool result = false;
+    if (obj != 0)
+    {
+        CCObject *comp = obj->AsObject();
+        if (comp != 0)
+            result = comp->GetArea() == area;
+        else
+            result = reinterpret_cast<void *>(obj->AsArea()) == area;
+    }
+    return result;
+}
+
 // FUNCTION: 0x0065C830
 int ScriptCommand::APPLYEFFECTATLOCATION(int, int argumentCount)
 {
@@ -4146,6 +5830,23 @@ int ScriptCommand::SET_MUSIC_VOLUME_STATE_BY_TAG(int, int)
         if (area != 0)
             area->SetMusicVolumeStateByTag(tag, state);
     }
+    return 0;
+}
+
+// From src/Scripting/0x0065D290_ScriptCommand_GETEFFECTVALID.cpp
+// FUNCTION: 0x0065D290
+int ScriptCommand::GETEFFECTVALID(int, int)
+{
+    CGameEffect *p = 0;
+    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)(int *)&p) == 0)
+        return -639;
+    int r = 1;
+    if (p == 0 || p->effectType == 0 || p->invalid == 1)
+        r = 0;
+    if (g_pVirtualMachine->StackPushInteger(r) == 0)
+        return -638;
+    if (p != 0)
+        delete p;
     return 0;
 }
 
@@ -4480,6 +6181,106 @@ int ScriptCommand::GETCOMBATSTATE(int, int)
     if (g_pVirtualMachine->StackPushInteger(state) != 0)
         return 0;
     return Scripting::VMError::StackOverflow;
+}
+
+// From src/Scripting/0x0065DE40_ScriptCommand_SETATTACKRESULT.cpp
+// FUNCTION: 0x0065DE40
+int ScriptCommand::SETATTACKRESULT(int, int)
+{
+    int creatureId = 0xffffffff;
+    if (g_pVirtualMachine->StackPopObject(&creatureId) == 0)
+        return -639;
+    int resultMain = 0;
+    if (g_pVirtualMachine->StackPopInteger(&resultMain) == 0)
+        return -639;
+    CGameEffect *effectMain = 0;
+    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&effectMain) == 0)
+        return -639;
+    int resultOff = 0;
+    if (g_pVirtualMachine->StackPopInteger(&resultOff) == 0)
+        return -639;
+    CGameEffect *effectOff = 0;
+    if (g_pVirtualMachine->StackPopEngineStructure(3, (void **)&effectOff) == 0)
+        return -639;
+    CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
+    if (creature != 0)
+    {
+        Command *cmd = creature->GetCurrentCommand();
+        int obj = 0;
+        CDataArrays *array = 0;
+        if (cmd != 0 && (array = cmd->data, (obj = array->GetObject(0)) != -1))
+        {
+            int *rec = (int *)creature->GetMainHandAttackRecord();
+            rec[1] = obj;
+            rec[0] = resultMain;
+            if (resultMain != 3 && effectMain != 0 && effectMain->effectType != 0)
+            {
+                int id = effectMain->id;
+                rec[2] = id;
+                CGameEffect *e = new CGameEffect(*effectMain);
+                creature->combatData->StoreImpactEffect(e);
+            }
+            rec = (int *)creature->GetOffHandAttackRecord();
+            rec[1] = obj;
+            rec[0] = resultOff;
+            if (resultOff != 3 && effectOff != 0 && effectOff->effectType != 0)
+            {
+                int id = effectOff->id;
+                rec[2] = id;
+                CGameEffect *e = new CGameEffect(*effectOff);
+                creature->combatData->StoreImpactEffect(e);
+            }
+        }
+    }
+    if (effectMain != 0)
+        delete effectMain;
+    if (effectOff != 0)
+        delete effectOff;
+    return 0;
+}
+
+// From src/Scripting/0x0065E050_ScriptCommand_SETABILITYRESULT.cpp
+// FUNCTION: 0x0065E050
+int ScriptCommand::SETABILITYRESULT(int, int argc)
+{
+    int objId = -1;
+    if (g_pVirtualMachine->StackPopObject(&objId) == 0)
+        return -639;
+    int a = -1;
+    if (g_pVirtualMachine->StackPopInteger(&a) == 0)
+        return -639;
+    int b = 0;
+    if (argc > 2 && g_pVirtualMachine->StackPopInteger(&b) == 0)
+        return -639;
+    CCObject *obj = (CCObject *)g_clientExoApp->GetCreatureById(objId);
+    if (obj == 0)
+        return 1;
+    CCommandRec *cmd = (CCommandRec *)obj->GetCurrentCommand();
+    if (cmd == 0)
+        return 1;
+    {
+        {
+            int v0 = cmd->data->GetInteger(0);
+            int o1 = cmd->data->GetObject(1);
+            int o0 = cmd->data->GetObject(0);
+            float *vec = (float *)cmd->data->GetVector(0);
+            Vec4Out tmp;
+            tmp.x = vec[0];
+            tmp.y = vec[1];
+            tmp.z = vec[2];
+            int *p = (int *)((CCCreature *)obj)->GetCastRecord();
+            if (p != 0)
+            {
+                p[1] = o0;
+                p[0] = v0;
+                p[2] = a;
+                *(__m128 *)(p + 4) = *(__m128 *)&tmp;
+                p[0xf] = o1;
+                p[0x10] = b;
+            }
+            return 0;
+        }
+    }
 }
 
 // From
@@ -5824,6 +7625,36 @@ int ScriptCommand::ADJUSTFOLLOWERAPPROVAL(int, int argc)
     return 0;
 }
 
+// From src/Scripting/0x00661190_ScriptCommand_GETFOLLOWERAPPROVAL.cpp
+// FUNCTION: 0x00661190
+int ScriptCommand::GETFOLLOWERAPPROVAL(int, int)
+{
+    int obj;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return VMError::StackUnderflow;
+    CCParty *party = g_clientExoApp->GetParty();
+    int result = 0;
+    if (party != 0)
+        result = party->ForScript_GetFollowerApproval(obj);
+    return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : VMError::StackOverflow;
+}
+
+// From src/Scripting/0x006611F0_ScriptCommand_SETFOLLOWERAPPROVALENABLED.cpp
+// FUNCTION: 0x006611F0
+int ScriptCommand::SETFOLLOWERAPPROVALENABLED(int, int)
+{
+    int obj;
+    int flag;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
+        return -639;
+    CCParty *party = g_clientExoApp->GetParty();
+    if (party != 0)
+        party->SetApprovalEnabled(obj, flag != 0);
+    return 0;
+}
+
 // From
 // src/Scripting/0x00661250_ScriptCommand_SETFOLLOWERAPPROVALDESCRIPTION.cpp
 // FUNCTION: 0x00661250
@@ -6543,6 +8374,18 @@ int ScriptCommand::SETCANLEVELUP(int, int count)
     return 0;
 }
 
+// From src/Scripting/0x00662F00_ScriptCommand_GETMAXLEVEL.cpp
+// FUNCTION: 0x00662F00
+int ScriptCommand::GETMAXLEVEL(int, int)
+{
+    int level = 0;
+    CCParty *party = g_clientExoApp->GetParty();
+    if (party != 0)
+        level = party->maxLevel;
+    int r = g_pVirtualMachine->StackPushInteger(level);
+    return (r != 0) ? 0 : -639;
+}
+
 // From src/Scripting/0x00662F40_ScriptCommand_OPENCHANTERSGUI.cpp
 // FUNCTION: 0x00662F40
 int ScriptCommand::OPENCHANTERSGUI(int, int)
@@ -6683,6 +8526,18 @@ int ScriptCommand::SHOWPARTYPICKERGUI(int, int)
     return 0;
 }
 
+// From src/Scripting/0x00663660_ScriptCommand_SETPARTYPICKERGUISTATUS.cpp
+// FUNCTION: 0x00663660
+int ScriptCommand::SETPARTYPICKERGUISTATUS(int, int)
+{
+    int status = 0;
+    if (g_pVirtualMachine->StackPopInteger(&status) == 0)
+        return -639;
+    CCParty *party = g_clientExoApp->GetParty();
+    party->partyPickerGuiStatus.Set(status);
+    return 0;
+}
+
 // From src/Scripting/0x006636B0_ScriptCommand_GETPARTYPICKERGUISTATUS.cpp
 // FUNCTION: 0x006636B0
 int ScriptCommand::GETPARTYPICKERGUISTATUS(int, int)
@@ -6709,6 +8564,28 @@ int ScriptCommand::SETTRAININGMODE(int, int)
                 m->field_0x498->ForScript_SetTrainingMode(mode);
             }
         }
+    }
+    return 0;
+}
+
+// From src/Scripting/0x00663760_ScriptCommand_BEGINTRAININGSTEP.cpp
+// FUNCTION: 0x00663760
+int ScriptCommand::BEGINTRAININGSTEP(int, int argc)
+{
+    int a;
+    int b;
+    int c;
+    if (g_pVirtualMachine->StackPopInteger(&a) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopInteger(&b) == 0)
+        return VMError::StackUnderflow;
+    c = 0;
+    if (argc > 2 && g_pVirtualMachine->StackPopInteger(&c) == 0)
+        return VMError::StackUnderflow;
+    if (g_clientExoApp != 0 && g_clientExoApp->GetModule() != 0 && g_clientExoApp->GetModule()->field_0x498 != 0)
+    {
+        CCModule *m = g_clientExoApp->GetModule();
+        m->field_0x498->ForScript_BeginTrainingStep(a, b, c);
     }
     return 0;
 }
@@ -6913,6 +8790,22 @@ int ScriptCommand::CLOSEQUESTGROUP(int, int)
     return 0;
 }
 
+// From src/Scripting/0x00663FE0_ScriptCommand_REMOVEQUEST.cpp
+// FUNCTION: 0x00663FE0
+int ScriptCommand::REMOVEQUEST(int, int)
+{
+    ECBase::ECString s;
+    if (g_pVirtualMachine->StackPopString(&s) == 0)
+        return VMError::StackUnderflow;
+    Journal *j = g_clientExoApp->GetJournal();
+    if (j != 0)
+    {
+        if (!j->IsInPlotGroups(&s))
+            j->RemovePlot(s);
+    }
+    return 0;
+}
+
 // From src/Scripting/0x006640B0_ScriptCommand_GETPLOTSUMMARY.cpp
 // FUNCTION: 0x006640B0
 int ScriptCommand::GETPLOTSUMMARY(int commandId, int argumentCount)
@@ -6950,6 +8843,22 @@ int ScriptCommand::GETPLOTSUMMARY(int commandId, int argumentCount)
             return Scripting::VMError::StackOverflow;
         return 0;
     }
+}
+
+// From src/Scripting/0x00664350_ScriptCommand_SETSOUNDSET.cpp
+// FUNCTION: 0x00664350
+int ScriptCommand::SETSOUNDSET(int, int)
+{
+    int obj = -1;
+    ECBase::ECString s;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopString(&s) == 0)
+        return VMError::StackUnderflow;
+    CCCreature *c = g_clientExoApp->GetCreatureById(obj);
+    if (c != 0)
+        c->ForScript_SetSoundSet(&s, 1);
+    return 0;
 }
 
 // From src/Scripting/0x00664440_ScriptCommand_SETLOCNAME.cpp
@@ -7072,6 +8981,48 @@ push:
     if (loc != 0)
     {
         delete loc;
+    }
+    return 0;
+}
+
+// From src/Scripting/0x00664840_ScriptCommand_REQUESTTARGET.cpp
+// FUNCTION: 0x00664840
+int ScriptCommand::REQUESTTARGET(int, int argc)
+{
+    int a0;
+    float a1;
+    float a2;
+    int a3;
+    int a5;
+    if (g_pVirtualMachine->StackPopInteger(&a0) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopFloat(&a1) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopFloat(&a2) == 0)
+        return VMError::StackUnderflow;
+    a3 = 0;
+    if (g_pVirtualMachine->StackPopInteger(&a3) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopObject(&a5) == 0)
+        return VMError::StackUnderflow;
+    ECBase::ECString s;
+    if (argc >= 5)
+    {
+        if (g_pVirtualMachine->StackPopString(&s) == 0)
+            return VMError::StackUnderflow;
+    }
+    int gm = g_clientExoApp->gameModeController->GetGameMode();
+    if (gm == ScriptConst::GM_EXPLORE)
+    {
+        GameModeController *controller = g_clientExoApp->gameModeController;
+        GameModeExplore *ex = reinterpret_cast<GameModeExplore *>(controller->modes[ScriptConst::GM_EXPLORE]);
+        ex->BeginScriptTargeting(a0, a1, a2, a3, selfId, a5, s);
+    }
+    else if (gm == ScriptConst::GM_COMBAT)
+    {
+        GameMode **modes = g_clientExoApp->gameModeController->modes;
+        GameModeExplore *ex = reinterpret_cast<GameModeExplore *>(modes[ScriptConst::GM_COMBAT]);
+        ex->BeginScriptTargeting(a0, a1, a2, a3, selfId, a5, s);
     }
     return 0;
 }
@@ -7287,6 +9238,34 @@ int ScriptCommand::SETWORLDMAPPLAYERLOCATION(int, int)
     return 0;
 }
 
+// From src/Scripting/0x00664F50_ScriptCommand_SETWORLDMAPPRIMARY.cpp
+// FUNCTION: 0x00664F50
+int ScriptCommand::SETWORLDMAPPRIMARY(int, int)
+{
+    int obj;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return VMError::StackUnderflow;
+    WorldMap *wm = g_clientExoApp->GetWorldMap();
+    if (wm != 0)
+        wm->ForScript_SetWorldMapPrimary(obj);
+    return 0;
+}
+
+// From src/Scripting/0x00664F90_ScriptCommand_SETWORLDMAPSECONDARY.cpp
+// FUNCTION: 0x00664F90
+int ScriptCommand::SETWORLDMAPSECONDARY(int, int)
+{
+    void *obj;
+    if (g_pVirtualMachine->StackPopObject((int *)&obj) == 0)
+        return -639;
+    WorldMap *worldMap = g_clientExoApp->GetWorldMap();
+    if (worldMap != 0)
+    {
+        worldMap->ForScript_SetWorldMapSecondary((int)obj);
+    }
+    return 0;
+}
+
 // From src/Scripting/0x00664FD0_ScriptCommand_OPENPRIMARYWORLDMAP.cpp
 // FUNCTION: 0x00664FD0
 int ScriptCommand::OPENPRIMARYWORLDMAP(int, int)
@@ -7334,6 +9313,27 @@ int ScriptCommand::REVEALCURRENTMAP(int, int)
         if (map != 0)
             map->SetAllExplored(1);
     }
+    return 0;
+}
+
+// From src/Scripting/0x00665060_ScriptCommand_WORLDMAPSTARTTRAVELLING.cpp
+// FUNCTION: 0x00665060
+int ScriptCommand::WORLDMAPSTARTTRAVELLING(int, int argc)
+{
+    ECBase::ECString a;
+    ECBase::ECString b;
+    int obj;
+    if (g_pVirtualMachine->StackPopString(&a) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopString(&b) == 0)
+        return -639;
+    obj = -1;
+    if (argc > 2 && g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return -639;
+    void *startPin = g_clientExoApp->GetMapLocationById(obj);
+    WorldMap *map = g_clientExoApp->GetWorldMap();
+    if (map != 0)
+        map->StartTravelling(a, b, startPin);
     return 0;
 }
 
@@ -7454,6 +9454,23 @@ int ScriptCommand::SETITEMIRREMOVABLE(int, int)
     CCItem *item = (CCItem *)g_clientExoApp->GetItemById(objectId);
     if (item != 0)
         item->SetIrremovable(value != 0);
+    return 0;
+}
+
+// From src/Scripting/0x00665510_ScriptCommand_SETITEMINDESTRUCTIBLE.cpp
+// FUNCTION: 0x00665510
+int ScriptCommand::SETITEMINDESTRUCTIBLE(int, int)
+{
+    int obj;
+    int flag;
+    // flag is an int slot read back as bool at the call
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopInteger(&flag) == 0)
+        return VMError::StackUnderflow;
+    CCItem *item = (CCItem *)g_clientExoApp->GetItemById(obj);
+    if (item != 0)
+        item->SetIndestructible(flag);
     return 0;
 }
 
@@ -7585,6 +9602,67 @@ int ScriptCommand::SETPLOTACTIONSET(int, int)
     CCModule *module = g_clientExoApp->GetModule();
     if (module->armyControl != 0)
         module->armyControl->ForScript_SetPlotActionSet(value);
+    return 0;
+}
+
+// From src/Scripting/0x00665930_ScriptCommand_SETPLOTACTIONSENABLED.cpp
+// FUNCTION: 0x00665930
+int ScriptCommand::SETPLOTACTIONSENABLED(int, int)
+{
+    int value;
+    if (g_pVirtualMachine->StackPopInteger(&value) == 0)
+        return VMError::StackUnderflow;
+    CCModule *module = g_clientExoApp->GetModule();
+    if (module->armyControl != 0)
+        module->armyControl->ForScript_SetPlotActionsEnabled(value != 0);
+    return 0;
+}
+
+// From src/Scripting/0x00665980_ScriptCommand_SETPLOTACTIONSTATE.cpp
+// FUNCTION: 0x00665980
+int ScriptCommand::SETPLOTACTIONSTATE(int, int)
+{
+    int a;
+    int b;
+    if (g_pVirtualMachine->StackPopInteger(&a) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&b) == 0)
+        return -639;
+    CCModule *m = g_clientExoApp->GetModule();
+    if (m->armyControl != 0)
+        m->armyControl->ForScript_SetPlotActionState(a, b);
+    return 0;
+}
+
+// From src/Scripting/0x006659E0_ScriptCommand_GETPLOTACTIONSTATE.cpp
+// FUNCTION: 0x006659E0
+int ScriptCommand::GETPLOTACTIONSTATE(int, int)
+{
+    unsigned int id;
+    unsigned int result = 0;
+    if (g_pVirtualMachine->StackPopInteger((int *)&id) == 0)
+        return -639;
+    CCModule *module = g_clientExoApp->GetModule();
+    if (module->armyControl != 0)
+        result = module->armyControl->ForScript_GetPlotActionState(id);
+    return g_pVirtualMachine->StackPushInteger(result) ? 0 : -638;
+}
+
+// From src/Scripting/0x00665A50_ScriptCommand_SETPLOTACTIONCOUNT.cpp
+// FUNCTION: 0x00665A50
+int ScriptCommand::SETPLOTACTIONCOUNT(int, int)
+{
+    int a;
+    int b;
+    if (g_pVirtualMachine->StackPopInteger(&a) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&b) == 0)
+        return -639;
+    CCModule *m = g_clientExoApp->GetModule();
+    if (m->armyControl != 0)
+    {
+        m->armyControl->ForScript_SetPlotActionCount(a, b);
+    }
     return 0;
 }
 
@@ -8163,6 +10241,372 @@ int ScriptCommand::LOGSTORYEVENT(int, int)
     return 0;
 }
 
+// FUNCTION: 0x00666E70
+void ByteArray::Resize(unsigned int size)
+{
+    unsigned char *dst;
+    if (size > 0)
+    {
+        dst = new unsigned char[size]();
+        unsigned int i;
+        unsigned int n = count;
+        if (size < n)
+        {
+            n = size;
+        }
+        i = 0;
+        while (i < n)
+        {
+            dst[i] = static_cast<unsigned char *>(data)[i];
+            ++i;
+        }
+        ::operator delete(data);
+        data = dst;
+        count = size;
+    }
+    else
+    {
+        Core::PointerArray::Free();
+    }
+}
+
+using ECBase::ECString;
+
+static __forceinline void DescribeName(ECString *out, CGameObject *object)
+{
+    if (object->AsObject())
+    {
+        *out = object->AsObject()->tagText;
+    }
+    else if (object->objectType == 4)
+    {
+        *out = reinterpret_cast<CCArea *>(object->AsArea())->tag;
+    }
+    else if (object->objectType == 3)
+    {
+        *out = reinterpret_cast<CCModule *>(object->AsModule())->tag;
+    }
+}
+
+static __forceinline Vector3f GetPosition(const CScriptLocation &location)
+{
+    return location.position;
+}
+
+static __forceinline const float &Component(const Vector3f &position, unsigned index)
+{
+    return position.simd.m128_f32[index];
+}
+
+static __forceinline int EventType(const CScriptEvent &source)
+{
+    return source.type;
+}
+
+static __forceinline unsigned Creator(const CScriptEvent &source)
+{
+    return source.creator;
+}
+
+static __forceinline int AreaId(const CScriptLocation &source)
+{
+    return source.area;
+}
+
+static __forceinline CDataArrays *Parameters(const Command &source)
+{
+    return source.data;
+}
+
+static __forceinline int EffectType(const CGameEffect &source)
+{
+    return source.effectType;
+}
+
+static __forceinline int Duration(const CGameEffect &source)
+{
+    return source.duration;
+}
+
+// The object id of a game effect by index. The out-of-range side repeats the
+// range test before it falls back to the default slot (the repeat emits no
+// code, but the compiler only keeps the loop index in ebx with it present).
+static __forceinline const unsigned &EffectObjectId(ECBase::ECDynArray<unsigned> &objects, unsigned index)
+{
+    if (index < objects.InlineSize())
+        return objects.CheckedAt(index);
+    if (index < objects.InlineSize())
+        _invalid_parameter_noinfo();
+    return ECBase::ECDynArray<unsigned>::s_default;
+}
+
+template <class T>
+static __forceinline void DescribeNumericFields(ECBase::ECDynArray<T> *fields, const wchar_t *labelFormat,
+                                                const wchar_t *valueFormat, int *count, void **labels, void **values)
+{
+    for (unsigned index = 0; index < fields->size(); ++index)
+    {
+        ECString *label = new ECString;
+        ECString *value = new ECString;
+        ECString::Format(label, labelFormat, index);
+        ECString::Format(value, valueFormat, (*fields)[index]);
+        labels[*count] = label;
+        values[*count] = value;
+        ++*count;
+    }
+}
+
+static __forceinline void DescribeStringFields(ECBase::ECDynArray<ECString> *fields, int *count, void **labels,
+                                               void **values)
+{
+    for (unsigned index = 0; index < fields->size(); ++index)
+    {
+        ECString *label = new ECString;
+        ECString *value = new ECString;
+        ECString::Format(label, L"String %d", index);
+        *value = (*fields)[index];
+        labels[*count] = label;
+        values[*count] = value;
+        ++*count;
+    }
+}
+
+// FUNCTION: 0x00666F10
+void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *structure, int *status, void **outLabel,
+                                                           void **outValue)
+{
+    ECString *label;
+    ECString *value;
+    unsigned i;
+    if (!structure)
+    {
+        *status = 0;
+        return;
+    }
+    if (type == 0)
+    {
+        CScriptEvent *data = static_cast<CScriptEvent *>(structure);
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Event Type");
+        ECString::Format(value, L"%d", EventType(*data));
+        *outLabel = label;
+        *outValue = value;
+        label = new ECString;
+        value = new ECString;
+        CGameObject *creator = g_clientExoApp->GetGameObjectById(Creator(*data));
+        if (creator)
+            DescribeName(value, creator);
+        else
+            value->Assign(L"OBJECT_INVALID");
+        ECString::Format(label, L"Creator");
+        outLabel[1] = label;
+        outValue[1] = value;
+        *status = 2;
+        for (i = 0; i < data->integers->size(); ++i)
+        {
+            label = new ECString;
+            value = new ECString;
+            ECString::Format(label, L"Integer %d", i);
+            ECString::Format(value, L"%d", data->GetInteger(i));
+            outLabel[*status] = label;
+            outValue[*status] = value;
+            ++*status;
+        }
+        for (i = 0; i < data->floats->size(); ++i)
+        {
+            label = new ECString;
+            value = new ECString;
+            ECString::Format(label, L"Float %d", i);
+            ECString::Format(value, L"%f", (double)data->GetFloat(i));
+            outLabel[*status] = label;
+            outValue[*status] = value;
+            ++*status;
+        }
+        for (i = 0; i < data->strings->size(); ++i)
+        {
+            label = new ECString;
+            value = new ECString;
+            ECString::Format(label, L"String %d", i);
+            *value = *data->GetString(i);
+            outLabel[*status] = label;
+            outValue[*status] = value;
+            ++*status;
+        }
+        for (i = 0; i < data->objects->size(); ++i)
+        {
+            label = new ECString;
+            value = new ECString;
+            ECString::Format(label, L"Object %d", i);
+            CClientExoApp *app = g_clientExoApp;
+            unsigned objectId = data->GetObject(i);
+            CGameObject *object = app->GetGameObjectById(objectId);
+            if (object)
+                DescribeName(value, object);
+            else
+                *value = "OBJECT_INVALID";
+            outLabel[*status] = label;
+            outValue[*status] = value;
+            ++*status;
+        }
+    }
+    else if (type == 1)
+    {
+        CScriptLocation *location = static_cast<CScriptLocation *>(structure);
+        *status = 2;
+        value = new ECString;
+        label = new ECString;
+        ECString::Format(label, L"Area");
+        CCArea *area = g_clientExoApp->GetAreaById(AreaId(*location));
+        if (area)
+            *value = *area->areaName.GetText();
+        else
+            ECString::Format(value, L"OBJECT_INVALID");
+        *outLabel = label;
+        *outValue = value;
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Position");
+        ECString::Format(value, L"{%f,%f,%f}", Component(GetPosition(*location), 0),
+                         Component(GetPosition(*location), 1), Component(GetPosition(*location), 2));
+        outLabel[1] = label;
+        outValue[1] = value;
+    }
+    else if (type == 2)
+    {
+        Command *command = static_cast<Command *>(structure);
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Command Id");
+        ECString::Format(value, L"%d", static_cast<unsigned>(command->type));
+        *outLabel = label;
+        *outValue = value;
+        *status = 1;
+        if (Parameters(*command) && Parameters(*command)->integers)
+            DescribeNumericFields(Parameters(*command)->integers, L"Integer %d", L"%d", status, outLabel, outValue);
+        if (Parameters(*command) && Parameters(*command)->floats)
+            DescribeNumericFields(Parameters(*command)->floats, L"Float %d", L"%f", status, outLabel, outValue);
+        if (Parameters(*command) && Parameters(*command)->flags)
+            DescribeNumericFields(Parameters(*command)->flags, L"Bool %d", L"%d", status, outLabel, outValue);
+        if (Parameters(*command) && Parameters(*command)->strings)
+            DescribeStringFields(Parameters(*command)->strings, status, outLabel, outValue);
+        if (Parameters(*command) && Parameters(*command)->objects)
+        {
+            ECBase::ECDynArray<unsigned> *array = Parameters(*command)->objects;
+            for (i = 0; i < array->size(); ++i)
+            {
+                label = new ECString;
+                value = new ECString;
+                ECString::Format(label, L"Object %d", i);
+                CGameObject *object = g_clientExoApp->GetGameObjectById((*array)[i]);
+                if (object)
+                    DescribeName(value, object);
+                else
+                    *value = "OBJECT_INVALID";
+                outLabel[*status] = label;
+                outValue[*status] = value;
+                ++*status;
+            }
+        }
+    }
+    else if (type == 3)
+    {
+        CGameEffect *data = static_cast<CGameEffect *>(structure);
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Type");
+        ECString::Format(value, L"%d", EffectType(*data));
+        *outLabel = label;
+        *outValue = value;
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Duration Type");
+        int durationType = data->durationType;
+        switch (durationType)
+        {
+        case 1:
+            ECString::Format(value, L"DURATION_TYPE_INSTANT");
+            break;
+        case 2:
+            ECString::Format(value, L"DURATION_TYPE_TEMPORARY");
+            break;
+        case 3:
+            ECString::Format(value, L"DURATION_TYPE_PERMANENT");
+            break;
+        case 4:
+            ECString::Format(value, L"DURATION_TYPE_EQUIPPED");
+            break;
+        case 5:
+            ECString::Format(value, L"DURATION_TYPE_INNATE");
+            break;
+        default:
+            ECString::Format(value, L"%d", durationType);
+            break;
+        }
+        outLabel[1] = label;
+        outValue[1] = value;
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Subtype");
+        ECString::Format(value, L"SUBTYPE_INVALID");
+        outLabel[2] = label;
+        outValue[2] = value;
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Duration Time");
+        ECString::Format(value, L"%d", Duration(*data));
+        outLabel[3] = label;
+        outValue[3] = value;
+        *status = 4;
+        if (data->integers)
+            DescribeNumericFields(data->integers, L"Integer %d", L"%d", status, outLabel, outValue);
+        if (data->floats)
+            DescribeNumericFields(data->floats, L"Float %d", L"%f", status, outLabel, outValue);
+        if (data->CDataArrays::flags)
+            DescribeNumericFields(data->CDataArrays::flags, L"Bool %d", L"%d", status, outLabel, outValue);
+        if (data->strings)
+            DescribeStringFields(data->strings, status, outLabel, outValue);
+        if (data->objects)
+        {
+            ECBase::ECDynArray<unsigned> *array = data->objects;
+            for (i = 0; i < array->size(); ++i)
+            {
+                label = new ECString;
+                value = new ECString;
+                ECString::Format(label, L"Object %d", i);
+                CGameObject *object = g_clientExoApp->GetGameObjectById(EffectObjectId(*array, i));
+                if (object)
+                    DescribeName(value, object);
+                else
+                    *value = "OBJECT_INVALID";
+                outLabel[*status] = label;
+                outValue[*status] = value;
+                ++*status;
+            }
+        }
+    }
+    else if (type == 4)
+    {
+        *status = 1;
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Item Property!");
+        ECString::Format(value, L"To Be Defined");
+        *outLabel = label;
+        *outValue = value;
+    }
+    else if (type == 5)
+    {
+        *status = 1;
+        label = new ECString;
+        value = new ECString;
+        ECString::Format(label, L"Player Number");
+        ECString::Format(value, L"%d", reinterpret_cast<int>(structure));
+        *outLabel = label;
+        *outValue = value;
+    }
+}
+
 // From src/Scripting/0x00668820_ScriptCommand_PRINTTOLOG.cpp
 // FUNCTION: 0x00668820
 int ScriptCommand::PRINTTOLOG(int, int)
@@ -8632,6 +11076,133 @@ int ScriptCommand::UPDATECREATUREPROPERTY(int, int)
     return 0;
 }
 
+// FUNCTION: 0x00669AB0
+int ScriptCommand::HasAddOrRemoveAbility(int param_1, int param_2)
+{
+    int objectId = -1;
+    if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
+        return 0xfffffd81;
+    int abilityId = 0;
+    if (g_pVirtualMachine->StackPopInteger(&abilityId) == 0)
+        return 0xfffffd81;
+    int notify = 0;
+    if (param_2 > 2 && g_pVirtualMachine->StackPopInteger(&notify) == 0)
+        return 0xfffffd81;
+    CCCreature *creature = g_clientExoApp->GetCreatureById(objectId);
+    int abilityType = 0;
+    bool ok = g_rules->GetInt(1, abilityId, 0xe1a8f4ea, &abilityType);
+    if (abilityId > 0 && creature != 0 && ok)
+    {
+        switch (param_1)
+        {
+        case 0xfc: {
+            CCCreatureStats *stats = creature->stats.Get();
+            bool has = stats->HasAbility(abilityId, abilityType);
+            if (g_pVirtualMachine->StackPushInteger(has) == 0)
+                return 0xfffffd82;
+            break;
+        }
+        case 0xfd: {
+            if (abilityType == 4)
+                break;
+            creature->stats.Get()->AddAbility(abilityId, abilityType, -1);
+            if (notify == 0)
+                break;
+            if (g_clientExoApp->GetParty()->IsInPartyPool(objectId) == 0)
+                break;
+            CCParty *party = g_clientExoApp->GetParty();
+            party->notifications.AddUberAbilityAlert(objectId, abilityType, abilityId);
+            break;
+        }
+        case 0xfe:
+            if (abilityType == 4)
+                break;
+            creature->stats.Get()->RemoveAbility(abilityId, abilityType, 0, 3);
+            break;
+        default:
+            break;
+        }
+    }
+    else if (param_1 == 0xfc)
+    {
+        if (g_pVirtualMachine->StackPushInteger(0) == 0)
+            return 0xfffffd82;
+    }
+    return 0;
+}
+
+// From src/Scripting/0x00669C70_ScriptCommand_GETITEMINEQUIPSLOT.cpp
+// FUNCTION: 0x00669C70
+int ScriptCommand::GETITEMINEQUIPSLOT(int, int argc)
+{
+    struct
+    {
+        CGameObject *gameObj;
+        int type;
+        int slot;
+        unsigned objId;
+        int pair[2];
+    } v;
+    v.gameObj = 0;
+    if (g_pVirtualMachine->StackPopInteger(&v.type) == 0)
+        return VMError::StackUnderflow;
+    if (g_pVirtualMachine->StackPopObject((int *)&v.objId) == 0)
+        return VMError::StackUnderflow;
+    int defaultSlot = static_cast<int>(ScriptConst::INVALID_WEAPON_SET);
+    v.slot = defaultSlot;
+    if (argc >= 3)
+    {
+        if (g_pVirtualMachine->StackPopInteger(&v.slot) == 0)
+            return VMError::StackUnderflow;
+    }
+    CGameObjectArray *objects = g_clientExoApp->objectArray;
+    int result = DAT_00B5940C;
+    bool ok = objects->GetGameObject(v.objId, (int *)&v.gameObj);
+    if (ok != DAT_00B59409)
+        goto end;
+    {
+        CCCreature *body = v.gameObj->GetCreature();
+        if (body == 0)
+            goto end;
+        if (body->equipment.Get() == 0)
+            goto end;
+        CCItem *item = 0;
+        if (v.type == ScriptConst::INVENTORY_SLOT_MAIN)
+        {
+            v.pair[0] = ScriptConst::INVENTORY_SLOT_BITE;
+            v.pair[1] = defaultSlot;
+            EquipSlotKey key1(v.pair);
+            item = body->equipment.Get()->GetItemAt(reinterpret_cast<const ItemLocationKey &>(key1));
+        }
+        if (item == 0)
+        {
+            v.pair[0] = v.type;
+            v.pair[1] = v.slot;
+            EquipSlotKey key2(v.pair);
+            item = body->equipment.Get()->GetItemAt(reinterpret_cast<const ItemLocationKey &>(key2));
+            if (item == 0)
+                goto end;
+        }
+        if (item->defaultAmmo.Get() != 0)
+            goto end;
+        result = item->CGameObject_data.Get();
+    }
+end:
+    return g_pVirtualMachine->StackPushObject(result) ? 0 : VMError::StackOverflow;
+}
+
+// FUNCTION: 0x00669DE0
+ClusterEntry::ClusterEntry()
+{
+    friendlyCount = 0;
+    memberCount = 0;
+}
+
+// FUNCTION: 0x00669E60
+ClusterEntry::~ClusterEntry()
+{
+}
+
 // From src/Scripting/0x00669E80_ScriptCommand_SETMODALABILITY.cpp
 // FUNCTION: 0x00669E80
 int ScriptCommand::SETMODALABILITY(int, int)
@@ -8669,6 +11240,27 @@ int ScriptCommand::GETITEMMATERIALTYPE(int, int)
     if (g_pVirtualMachine->StackPushInteger(value) != 0)
         return 0;
     return Scripting::VMError::StackOverflow;
+}
+
+// From src/Scripting/0x00669F90_ScriptCommand_SETITEMMATERIALTYPE.cpp
+// FUNCTION: 0x00669F90
+int ScriptCommand::SETITEMMATERIALTYPE(int, int)
+{
+    unsigned int i = 0;
+    int obj = -1;
+    int mat = 0;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&mat) == 0)
+        return -639;
+    CCItem *item = g_clientExoApp->GetItemById(obj);
+    if (item == 0)
+        return 0;
+    ECBase::ECDynArray<unsigned int> *a = item->runeSlots.GetValueAddress();
+    if (ContainsRune(a, a->size(), i))
+        return 0;
+    item->SetMaterialType(mat);
+    return 0;
 }
 
 // From src/Scripting/0x0066A060_ScriptCommand_GETITEMMATERIALPROGRESSION.cpp
@@ -8917,6 +11509,91 @@ int ScriptCommand::TOGGLEGAMEPAUSE(int, int)
     }
     g_clientExoApp->SetPaused(false, 0);
     return 0;
+}
+
+// From src/Scripting/0x0066A810_ScriptCommand_GetItemStackSizes.cpp
+// FUNCTION: 0x0066A810
+int ScriptCommand::GetItemStackSizes(int command, int)
+{
+    int value = 0;
+    int id;
+    if (g_pVirtualMachine->StackPopObject(&id) == 0)
+        return -639;
+    CCItem *item = g_clientExoApp->GetItemById(id);
+    if (item != 0)
+    {
+        if (item->IsStackable())
+        {
+            if (command == 299)
+                value = item->GetMaxStackSize();
+            else
+                value = item->stackSize.Get();
+        }
+        else
+        {
+            value = 1;
+        }
+    }
+    if (g_pVirtualMachine->StackPushInteger(value) != 0)
+        return 0;
+    return -638;
+}
+
+// From src/Scripting/0x0066A8A0_ScriptCommand_SETITEMSTACKSIZE.cpp
+// FUNCTION: 0x0066A8A0
+int ScriptCommand::SETITEMSTACKSIZE(int, int)
+{
+    int n = 0;
+    int obj;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&n) == 0)
+        return -639;
+    CCItem *item = g_clientExoApp->GetItemById(obj);
+    if (item != 0 && item->IsStackable())
+    {
+        int m = item->GetMaxStackSize();
+        int v;
+        if (n < m)
+            v = n;
+        else
+            v = item->GetMaxStackSize();
+        int r;
+        if (v < 0)
+        {
+            n = 0;
+        }
+        else
+        {
+            if (n >= item->GetMaxStackSize())
+                n = item->GetMaxStackSize();
+        }
+        r = n;
+        int cur = item->stackSize.Get();
+        if (r != cur)
+        {
+            item->SetStackSize(r);
+            if (n <= 0)
+                item->ForScript_DestroyObject(0);
+        }
+    }
+    return 0;
+}
+
+// From src/Scripting/0x0066A980_ScriptCommand_GETGOLD.cpp
+// FUNCTION: 0x0066A980
+int ScriptCommand::GETGOLD(int, int)
+{
+    int obj;
+    int value = 0;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return -639;
+    CCCreature *c = g_clientExoApp->GetCreatureById(obj);
+    if (c != 0)
+    {
+        value = c->inventory.Get()->money.Get()->total.Get();
+    }
+    return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : -638;
 }
 
 // FUNCTION: 0x0066AA00
@@ -9753,6 +12430,74 @@ int ScriptCommand::REMOVEITEMFROMINVENTORY(int, int argc)
     return 0;
 }
 
+// From src/Scripting/0x0066C500_ScriptCommand_BACKGROUNDDEFAULTSINDEX.cpp
+// FUNCTION: 0x0066C500
+int ScriptCommand::BACKGROUNDDEFAULTSINDEX(int, int)
+{
+    int value = -1;
+    int obj = -1;
+    if (g_pVirtualMachine->StackPopObject(&obj) == 0)
+        return VMError::StackUnderflow;
+    CCCreature *creature = g_clientExoApp->GetCreatureById(obj);
+    if (creature != 0)
+    {
+        CCCreatureStats *stats = creature->stats.Get();
+        if (stats != 0)
+            value = stats->ForScript_GetBackgroundDefaultsIndex();
+    }
+    if (g_pVirtualMachine->StackPushInteger(value) != 0)
+        return 0;
+    return VMError::StackOverflow;
+}
+
+// From src/Scripting/0x0066C580_ScriptCommand_UPLOADSCREENSHOT.cpp
+// FUNCTION: 0x0066C580
+int ScriptCommand::UPLOADSCREENSHOT(int, int)
+{
+    int tmp = 0;
+    ECBase::ECString a;
+    ECBase::ECString b;
+    ECBase::ECString c;
+    if (g_pVirtualMachine->StackPopString(&a) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopString(&b) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopString(&c) == 0)
+        return -639;
+    if (EclipseGame::Get() != 0)
+    {
+        LockerUploadRequest req;
+        req.fileName = a;
+        req.category = 0;
+        req.description = c;
+        req.overwrite = true;
+        req.silent = true;
+        EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(req);
+    }
+    return 0;
+}
+
+// From
+// src/Scripting/0x0066C770_CreatureProperties_ForScript_GetCreaturePropertyType.cpp
+// FUNCTION: 0x0066C770
+int CreatureProperties::ForScript_GetCreaturePropertyType(unsigned int id)
+{
+    if (id < 1000 && id < size() && *GetOrDefault(id))
+    {
+        return GetPropertyType(*GetProperty(id));
+    }
+    else if (id >= 1000 && id < 2000 && id - 1000 < heroicProperties.size() &&
+             *((CreatureProperties *)&heroicProperties)->GetProperty(id - 1000))
+    {
+        return GetPropertyType(*((CreatureProperties *)&heroicProperties)->GetProperty(id - 1000));
+    }
+    else if (id >= 2000 && id - 2000 < s_partyProperties.size() && *s_partyProperties.GetOrDefault(id - 2000))
+    {
+        return GetPropertyType(*((CreatureProperties *)&s_partyProperties)->GetProperty(id - 2000));
+    }
+    return 0;
+}
+
 // FUNCTION: 0x0066C870
 void CreatureProperties::SetBase(unsigned int id, float value)
 {
@@ -9964,6 +12709,54 @@ int ScriptCommand::SetCreatureMaxManaOrStamina(int, int)
     return 0;
 }
 
+// FUNCTION: 0x0066CF60
+int __stdcall GetCreatureProperty(float *out)
+{
+    int c;
+    int mode;
+    int obj;
+    if (!g_pVirtualMachine->StackPopObject(&obj))
+        return 0xfffffd81;
+    if (!g_pVirtualMachine->StackPopInteger(&c))
+        return 0xfffffd81;
+    mode = 1;
+    if (!g_pVirtualMachine->StackPopInteger(&mode))
+        return 0xfffffd81;
+    CCCreature *creature = g_clientExoApp->GetCreatureById(obj);
+    if (!creature)
+        return 0;
+    {
+        SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *a = &creature->stats;
+        if (a->Get())
+        {
+            switch (mode)
+            {
+            case 1: {
+                CCCreatureStats *d = a->Get();
+                *out = d->properties.GetTotal(c);
+                return 0;
+            }
+            case 2: {
+                CCCreatureStats *d = a->Get();
+                *out = d->properties.GetBase(c);
+                return 0;
+            }
+            case 3: {
+                CCCreatureStats *d = a->Get();
+                *out = d->properties.GetCurrent(c);
+                return 0;
+            }
+            case 4: {
+                CCCreatureStats *d = a->Get();
+                *out = d->properties.GetModifier(c);
+                return 0;
+            }
+            }
+        }
+    }
+    return 0;
+}
+
 // From src/Scripting/0x0066D0A0_ScriptCommand_GETCREATUREATTRIBUTE.cpp
 // FUNCTION: 0x0066D0A0
 int ScriptCommand::GETCREATUREATTRIBUTE(int, int)
@@ -10028,6 +12821,80 @@ int ScriptCommand::GETCOMMANDQUEUESIZE(int, int)
         size = static_cast<CCObject *>(o)->commandQueue.GetSize();
     }
     return g_pVirtualMachine->StackPushInteger(size) != 0 ? 0 : Scripting::VMError::StackOverflow;
+}
+
+// From src/Scripting/0x0066D230_ScriptCommand_LOADCUTSCENE.cpp
+// FUNCTION: 0x0066D230
+int ScriptCommand::LOADCUTSCENE(int, int)
+{
+    ECBase::ECString name;
+    int args[3];
+    args[2] = -1;
+    args[1] = 1;
+    ScriptArray *arrays[2];
+    arrays[0] = 0;
+    arrays[1] = 0;
+    args[0] = 0;
+    int buf[6];
+    if (g_pVirtualMachine->StackPopResource(&name) == 0)
+        return -639;
+    ECBase::ECString copy(name);
+    if (g_pVirtualMachine->StackPopObject(&args[2]) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&args[1]) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopArray(&arrays[0]) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopArray(&arrays[1]) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&args[0]) == 0)
+        return -639;
+
+    Resources res = Resources::Find(copy, DAT_00AF046C);
+    if (res.resource == 0)
+        return 0;
+    {
+        int size = res.Size();
+        Gff4::StructReader *reader = (Gff4::StructReader *)buf;
+        reader->image = (Gff4::ImageHeader *)res.Data();
+        reader->imageSize = size;
+        if ((unsigned char)reader->HasGff4Header())
+        {
+            if (EclipseGame::Get()->f208 != 0)
+            {
+                Gff4::ImageView *view = (Gff4::ImageView *)buf;
+                Gff4::StructReader *root = (Gff4::StructReader *)((char *)buf + 8);
+                view->GetRootStructReader(root);
+                void *dflt = 0;
+                const wchar_t *s = (const wchar_t *)root->ReadStringById(0x1389, &dflt);
+                ECBase::ECString text(s);
+                if (!text.empty())
+                    g_pVirtualMachine->RunScript(&text, -1, 0, -1);
+            }
+            else
+            {
+                GameModeCutsceneData *cd = (GameModeCutsceneData *)GameModeCutsceneData::Create(&copy);
+                if (cd != 0)
+                {
+                    g_clientExoApp->gameModeController->SetGameMode(5, 1, cd);
+                    unsigned int n = arrays[0]->Size();
+                    ScriptArray::StringArray *strs = arrays[0]->GetStringVector();
+                    ScriptArray::ObjectArray *objs = arrays[1]->GetObjectVector();
+                    for (unsigned int i = 0; i < n; ++i)
+                    {
+                        ECBase::ECString s(**(ECBase::ECString **)strs->At(i));
+                        int id = *(int *)objs->At(i);
+                        CutscenePlayer *player = cd->player4;
+                        player->BindObjectIdToActorByTag(s, id, true);
+                    }
+                }
+            }
+            delete arrays[0];
+            delete arrays[1];
+        }
+    }
+
+    return 0;
 }
 
 // From src/Scripting/0x0066D580_ScriptCommand_GETNUMTACTICS.cpp
@@ -10120,6 +12987,55 @@ int ScriptCommand::GETPRCENABLED(int, int)
     return 0;
 }
 
+// From src/Scripting/0x0066D930_ScriptCommand_ISPRCAVAILABLE.cpp
+// FUNCTION: 0x0066D930
+int ScriptCommand::ISPRCAVAILABLE(int, int)
+{
+    int available = 0;
+    if (EclipseGame::Get() != 0)
+    {
+        if (EclipseGame::Get() != 0)
+        {
+            EclipseGame *g = EclipseGame::Get();
+            AddInsManager *mgr = g->GetAddInManager();
+            int addCount = mgr->InlineSize();
+            bool hasAddIns = addCount > 0;
+            bool hasOffers = false;
+            OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
+            OfferManager *offers = f->offerMgr;
+            if (offers != 0)
+            {
+                int n = offers->addIns0.InlineSize();
+                hasOffers = n > 0;
+            }
+            if (hasAddIns || hasOffers)
+                available = 1;
+            else
+                available = 0;
+        }
+    }
+    int r = g_pVirtualMachine->StackPushInteger(available);
+    return r != 0 ? 0 : VMError::StackOverflow;
+}
+
+// FUNCTION: 0x0066DA00
+void MapLocation::SetStatus(int status, bool flag)
+{
+    if (!activatedOnce && state.Get() != 2 && status == 2)
+    {
+        activatedOnce = 1;
+        if (!flag)
+            recentlyActivated.Set(true);
+    }
+
+    SmartData::Attribute<int> *current = &state;
+    if (status != current->Get())
+    {
+        lastState = *current;
+        current->Set(status);
+    }
+}
+
 // From src/Scripting/0x0066DA90_ScriptCommand_INTRIGGER.cpp
 // FUNCTION: 0x0066DA90
 int ScriptCommand::INTRIGGER(int, int)
@@ -10195,6 +13111,12 @@ int ScriptCommand::SETWORLDMAPLOCATIONSTATUS(int argc, int argCount)
     return 0;
 }
 
+// FUNCTION: 0x0066DD60
+bool CCCreatureStats::HasActiveModalAbility(unsigned int ability)
+{
+    return activeModalAbilities.VectorContains(*(int *)&ability);
+}
+
 // From src/Scripting/0x0066DD80_ScriptCommand_ISMODALABILITYACTIVE.cpp
 // FUNCTION: 0x0066DD80
 int ScriptCommand::ISMODALABILITYACTIVE(int, int)
@@ -10220,6 +13142,47 @@ int ScriptCommand::ISMODALABILITYACTIVE(int, int)
     }
     int pushed = g_pVirtualMachine->StackPushInteger(value);
     return (pushed != 0) ? 0 : Scripting::VMError::StackOverflow;
+}
+
+// From
+// src/Scripting/0x0066DFB0_CVirtualMachineCommands_DestroyGameDefinedStructure.cpp
+// FUNCTION: 0x0066DFB0
+void CVirtualMachineCommands::DestroyGameDefinedStructure(int type, void *obj)
+{
+    if (type == 0)
+    {
+        if (obj != 0)
+        {
+            delete static_cast<CScriptEvent *>(obj);
+            return;
+        }
+        return;
+    }
+    else if (type == 1)
+    {
+        delete static_cast<CScriptLocation *>(obj);
+        return;
+    }
+    else if (type == 2)
+    {
+        CSCommandHandler *h = g_clientExoApp->aiMaster->commandHandler;
+        if (h != 0)
+        {
+            Command *local = static_cast<Command *>(obj);
+            h->pool.Release(&local);
+            return;
+        }
+        return;
+    }
+    else if (type == 3 || type == 4)
+    {
+        if (obj != 0)
+        {
+            delete static_cast<CGameEffect *>(obj);
+            return;
+        }
+        return;
+    }
 }
 
 // From src/Scripting/0x0066E040_ScriptCommand_IsPerceivingOrInAOE.cpp
@@ -10337,6 +13300,375 @@ void CommandPool::ReleaseCommand(void *command)
     }
 }
 
+extern const unsigned int DAT_00AF0444;
+
+extern const unsigned int DAT_00AF0458;
+
+extern Math::CollisionOutputParameter g_collisionOutputParameter;
+
+// Inline helper keeping GetOrDefault inline even when std::vector<unsigned
+// int>::size is specialized out-of-line.
+template <class T> static __forceinline T *InlineGetOrDefault(ECBase::ECDynArray<T> &arr, unsigned int n)
+{
+    if (arr.RawFirst() != 0 && n < arr.InlineSize())
+    {
+        return &arr.CheckedAt(n);
+    }
+    return &ECBase::ECDynArray<T>::s_default;
+}
+
+#pragma pack(push, 1)
+
+struct LocalRes
+{
+    char a;
+    char b;
+    char c;
+    struct
+    {
+        int w[16];
+        char tail;
+    } ref; // Unconstructed ResRef representation.
+};
+
+#pragma pack(pop)
+
+namespace
+{
+struct ScopedVisualEffectParams : VisualEffectParams
+{
+    ScopedVisualEffectParams()
+    {
+        f0 = 0;
+        owner = -1;
+        scale = 1.0f;
+        tint = 0;
+    }
+    ~ScopedVisualEffectParams()
+    {
+        ReleaseTint();
+    }
+};
+
+} // namespace
+
+struct StoreAllocation
+{
+    void *memory;
+    __forceinline StoreAllocation() : memory(::operator new(sizeof(Store)))
+    {
+    }
+    __forceinline ~StoreAllocation()
+    {
+        ::operator delete(memory);
+    }
+};
+
+__forceinline void *operator new(unsigned int, StoreAllocation &allocation) throw()
+{
+    return allocation.memory;
+}
+
+struct StoreConstruction
+{
+    StoreAllocation allocation;
+    __forceinline StoreConstruction(Store *&store)
+    {
+        store = new (allocation) Store();
+    }
+};
+
+static __forceinline Renderer::FrameBufferEffect *FindEffect(Renderer::FrameBufferEffects *effects,
+                                                             const ECBase::ECString &name)
+{
+    return effects->Find(const_cast<ECBase::ECString *>(&name));
+}
+
+// pooledVfx's element, or the area's empty element past the end (inline in the
+// exe)
+static __forceinline unsigned int PooledVfxCount(ECBase::ECDynArray<PooledVfx> &vfx)
+{
+    return vfx.InlineSize();
+}
+
+static __forceinline PooledVfx *PooledVfxAt(ECBase::ECDynArray<PooledVfx> &vfx, unsigned int i)
+{
+    if (i < vfx.InlineSize())
+    {
+        _ReadWriteBarrier();
+        return vfx.RawFirst() + i;
+    }
+    return &CCArea::s_emptyPooledVfx;
+}
+
+class __declspec(align(16)) SegPoint : public Vector3
+{
+  public:
+    float w;
+    __forceinline SegPoint()
+    {
+    }
+    __forceinline SegPoint(float a, float b, float c)
+    {
+        x = a;
+        y = b;
+        z = c;
+    }
+};
+
+static __forceinline unsigned int GetDword(Gff4::BlockRef *b, unsigned int id, unsigned int def)
+{
+    return b->GetRawDword(id, &def);
+}
+
+static __forceinline Gff4::RefOut GetGenericElem(Gff4::BlockRef &b, unsigned int i)
+{
+    unsigned int out[2];
+    return *static_cast<Gff4::RefOut *>(b.GetGenericListElement(out, i));
+}
+
+static __forceinline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, unsigned int (&buf)[4])
+{
+    return *static_cast<Gff4::StructReader *>(img.GetRootStructReader(buf));
+}
+
+static __forceinline CCSoundObject *NewSound(int id)
+{
+    return new CCSoundObject(id);
+}
+
+static __forceinline CCWayPoint *NewWayPoint(unsigned int id)
+{
+    return new CCWayPoint(id);
+}
+
+static __forceinline CCAreaOfEffectObject *NewAreaEffect(unsigned int id)
+{
+    return new CCAreaOfEffectObject(id);
+}
+
+static __forceinline void CopyIterator(CCArea::DoorMap::Iterator &to, const CCArea::DoorMap::Iterator &from)
+{
+    to.it = from.it;
+    to.valid = from.valid;
+}
+
+namespace RaycastWalk
+{
+__declspec(align(16)) struct Vector3 : ::Vector3
+{
+    float w;
+};
+
+} // namespace RaycastWalk
+
+typedef RaycastWalk::Vector3 SegmentVector;
+
+struct Pos3
+{
+    float x, y, z;
+};
+
+struct HitInfo
+{
+    int pad0;
+    unsigned flags; // +4
+    Pos3 pos;       // +8
+    Pos3 normal;    // +0x14
+    int collisionMask;
+    Physics::ISimulatable *ownerSimulatable; // +0x24
+    int pad28[6];
+    int hitFlag;
+    int surfaceFlag;
+};
+
+__forceinline Math::CollisionOutputParameter *GetHit(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
+                                                     unsigned i)
+{
+    return hits.RawFirst() && i < hits.Count() ? hits.RawFirst() + i : &g_collisionOutputParameter;
+}
+
+struct Frame
+{
+    ECBase::ECDynArray<Math::CollisionOutputParameter> hits;
+    SegmentVector vv;
+    __forceinline Frame() : hits(0)
+    {
+    }
+};
+
+static __forceinline ECBase::ECDynArray<unsigned int> *NewPool()
+{
+    return new ECBase::ECDynArray<unsigned int>(0);
+}
+
+static __forceinline void InsertPool(CCArea::CreaturePoolMap &pools, const ECBase::ECString &key,
+                                     ECBase::ECDynArray<unsigned int> *ids)
+{
+    pools.Insert(key, ids);
+}
+
+static __forceinline void PutPool(CCArea::CreaturePoolMap &pools, const ECBase::ECString &key,
+                                  ECBase::ECDynArray<unsigned int> *value)
+{
+    ECBase::ECDynArray<unsigned int> *pool = value;
+    for (unsigned int i = 0; i < pool->size(); ++i)
+        (*pool)[i] = 0xffffffffu;
+    pools.Insert(key, value);
+}
+
+template <class T> __forceinline void RegisterAreaAttribute(CCArea *area, const wchar_t *text, T *attr)
+{
+    ECBase::ECString name(text);
+    unsigned key = Crc32Wide(name.c_str(), name.size());
+    area->AddMember(key, attr);
+    area->SetMemberName(&name, key);
+}
+
+__declspec(align(16)) struct LosVec4
+{
+    float x, y, z, w;
+    __forceinline LosVec4 operator-(const LosVec4 &o) const
+    {
+        LosVec4 r;
+        *(__m128 *)&r.x = _mm_sub_ps(*(__m128 *)&x, *(__m128 *)&o.x);
+        return r;
+    }
+};
+
+class EventListenerEntry : public EventListener
+{
+};
+
+static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
+                                           void *field, const ECBase::ECString &name)
+{
+    unsigned int nameId = (unsigned int)name.c_str();
+    unsigned int a = self->CGameObject_data.Get();
+    unsigned int b = self->CGameObject_data.Get();
+    const Gff4::StructReader *s = &reader.GetStructField(static_cast<Gff4::Field *>(field));
+    return world->AddAreaGrid(b, a, *reinterpret_cast<const Pathfinding::AreaGridBounds *>(s), nameId);
+}
+
+template <class T> static __forceinline T *InlineData(ECBase::ECDynArray<T> &arr)
+{
+    if (arr.RawFirst() == 0 || arr.InlineSize() == 0)
+        return 0;
+    T *p = arr.RawFirst();
+    if (p > arr.RawLast())
+        _invalid_parameter_noinfo();
+    if (p >= arr.RawLast())
+        _invalid_parameter_noinfo();
+    return p;
+}
+
+static __forceinline void WaitForTemplateRimStr(const ECBase::ECString &name)
+{
+    SpellRimSlots::WaitForTemplateRim(const_cast<ECBase::ECString *>(&name));
+}
+
+static __forceinline void PushBackInline(std::vector<unsigned int> *vec, unsigned int *v)
+{
+    ECBase::ECDynArray<unsigned int> *arr = static_cast<ECBase::ECDynArray<unsigned int> *>(vec);
+    unsigned int s = arr->InlineSize();
+    if (s < arr->capacity())
+    {
+        unsigned int *l = arr->RawLast();
+        *l = *v;
+        arr->RawLastRef() = l + 1;
+    }
+    else
+    {
+        vec->insert(vec->end(), *v);
+    }
+}
+
+static __forceinline void CopyLocString(LocString &dst, const LocString &src)
+{
+    dst.resolved = src.resolved;
+    dst.stringId = src.stringId;
+    dst.text = src.text;
+    dst.tlkFlag = src.tlkFlag;
+    dst.hasText = src.hasText;
+    dst.isLiteral = src.isLiteral;
+}
+
+struct ExpansionEntry
+{
+    LocString name;
+    int id;
+};
+
+static __forceinline bool Within(float target, double hit)
+{
+    return target - (double)1e-6f <= hit && hit <= target + (double)1e-6f;
+}
+
+namespace SaveSchema
+{
+unsigned int __cdecl MakeCRE1Template(void *a);
+
+unsigned int __cdecl MakeAOE1Template(void *a);
+
+void *__cdecl MakeWPT1Template(void *a);
+
+unsigned int __cdecl MakeSTO1Template(void *a);
+
+} // namespace SaveSchema
+
+static __forceinline const Math::Vector4f &CreatureNodePosition(const IKDNode *node)
+{
+    return static_cast<const CCCreature *>(static_cast<const KDCreatureNode *>(node)->creature)->position;
+}
+
+struct CompareByX
+{
+    bool operator()(const IKDNode *a, const IKDNode *b) const
+    {
+        return CreatureNodePosition(a).x < CreatureNodePosition(b).x;
+    }
+};
+
+struct CompareByY
+{
+    bool operator()(const IKDNode *a, const IKDNode *b) const
+    {
+        return CreatureNodePosition(a).y < CreatureNodePosition(b).y;
+    }
+};
+
+template <class P> static __forceinline void SortRange(IKDNode **first, IKDNode **last, P pred)
+{
+    std::_Sort(first, last, last - first, pred);
+}
+
+static __forceinline IKDNode **InlineCheckedBegin(ECBase::ECDynArray<IKDNode *> &v)
+{
+    IKDNode **p = v.RawFirst();
+    if (p > v.RawLast())
+        _invalid_parameter_noinfo();
+    return p;
+}
+
+static __forceinline IKDNode **InlineCheckedEnd(ECBase::ECDynArray<IKDNode *> &v)
+{
+    IKDNode **p = v.RawLast();
+    if (v.RawFirst() > p)
+        _invalid_parameter_noinfo();
+    return p;
+}
+
+template <class P> static __forceinline void SortCreatureNodes(ECBase::ECDynArray<IKDNode *> &v, P pred)
+{
+    SortRange(InlineCheckedBegin(v), InlineCheckedEnd(v), pred);
+}
+
+// FUNCTION: 0x0066E3D0
+void *CCArea::GetTeam(int teamId, int teamType)
+{
+    return GetTeamMapForType(teamType)->FindValue(teamId);
+}
+
 // From src/Scripting/0x0066E3F0_ScriptCommand_SETLOCALCOMMAND.cpp
 // FUNCTION: 0x0066E3F0
 int ScriptCommand::SETLOCALCOMMAND(int, int)
@@ -10383,6 +13715,46 @@ int ScriptCommand::SETLOCALCOMMAND(int, int)
         }
     }
     ((CommandPool *)this)->ReleaseCommand(&cmd);
+    return 0;
+}
+
+// From src/Scripting/0x0066E570_ScriptCommand_GETTEAM.cpp
+// FUNCTION: 0x0066E570
+int ScriptCommand::GETTEAM(int, int argc)
+{
+    int team = g_invalidTeamId;
+    if (g_pVirtualMachine->StackPopInteger(&team) == 0)
+        return VMError::StackUnderflow;
+    int teamType = 6;
+    if (argc > 1)
+    {
+        if (g_pVirtualMachine->StackPopInteger(&teamType) == 0)
+            return VMError::StackUnderflow;
+        double l = log((double)teamType);
+        teamType = (int)(l / log(2.0)) + 1;
+    }
+    ScriptArray *param = 0;
+    if (team != g_invalidTeamId)
+    {
+        CCModule *m = g_clientExoApp->GetModule();
+        if (m)
+        {
+            CCArea *area = m->CurrentArea();
+            if (area)
+            {
+                ScriptArray::ObjectArray *members =
+                    static_cast<ScriptArray::ObjectArray *>(area->GetTeam(team, teamType));
+                if (members)
+                    param = new ScriptArray(members);
+            }
+        }
+    }
+    if (!param)
+        param = new ScriptArray(ScriptArray::kObject);
+    if (g_pVirtualMachine->StackPushArray(param) == 0)
+        return VMError::StackOverflow;
+    if (param)
+        delete param;
     return 0;
 }
 
@@ -10583,6 +13955,49 @@ int ScriptCommand::SETCOMMANDINT(int, int)
     if (local_c != 0)
         (*(CDataArrays **)(local_c + 4))->SetInteger(local_4, local_8);
     ((CommandPool *)this)->ReleaseCommand(&local_c);
+    return 0;
+}
+
+// From src/Scripting/0x0066EDB0_ScriptCommand_GETCOMMANDFLOAT.cpp
+// FUNCTION: 0x0066EDB0
+int ScriptCommand::GETCOMMANDFLOAT(int, int)
+{
+    float result = 0.0f;
+    Command *obj = 0;
+    int index = 0;
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)(int *)&obj) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&index) == 0)
+        return -639;
+    if (obj != 0)
+        result = obj->data->GetFloat(index);
+    if (g_pVirtualMachine->StackPushFloat(result) == 0)
+        return -638;
+    ((CommandPool *)(this))->ReleaseCommand(&obj);
+    return 0;
+}
+
+// From src/Scripting/0x0066EE60_ScriptCommand_SETCOMMANDFLOAT.cpp
+// FUNCTION: 0x0066EE60
+int ScriptCommand::SETCOMMANDFLOAT(int, int)
+{
+    Command *cs;
+    float f;
+    int idx;
+    f = 0.0f;
+    cs = 0;
+    idx = 0;
+    if (g_pVirtualMachine->StackPopEngineStructure(2, (void **)&cs) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopFloat(&f) == 0)
+        return -639;
+    if (g_pVirtualMachine->StackPopInteger(&idx) == 0)
+        return -639;
+    if (cs != 0)
+        cs->data->SetFloat(idx, f);
+    if (g_pVirtualMachine->StackPushEngineStructure(2, cs) == 0)
+        return -638;
+    reinterpret_cast<CommandPool *>(this)->ReleaseCommand(&cs);
     return 0;
 }
 
@@ -11194,6 +14609,77 @@ int ScriptCommand::COMMANDDOEVENT(int, int)
         return Scripting::VMError::StackOverflow;
     ReleaseCommandSlot(this, &command);
     return 0;
+}
+
+// From src/AI/0x006705F0_AIMaster_AppendCommaText.cpp
+// FUNCTION: 0x006705F0
+void AIMaster::AppendCommaText(const ECBase::ECString &text)
+{
+    if (recordScriptNames != 0)
+    {
+        scriptNames = (scriptNames + text) + L',';
+    }
+}
+
+namespace
+{
+struct CreatureIdIterator
+{
+    const void *container;
+    unsigned int *ptr;
+    __forceinline CreatureIdIterator(unsigned int *p, const void *v) : ptr(p), container(v)
+    {
+    }
+    __forceinline CreatureIdIterator &operator+=(int n)
+    {
+        ptr += n;
+        return *this;
+    }
+    __forceinline CreatureIdIterator operator+(int n) const
+    {
+        CreatureIdIterator t = *this;
+        return t += n;
+    }
+};
+
+} // namespace
+
+static __forceinline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, unsigned int i)
+{
+    if (i < v->InlineSize())
+    {
+        if (!(i < v->InlineSize()))
+            _invalid_parameter_noinfo();
+        return *(CreatureIdIterator(v->RawFirst(), v) + i).ptr;
+    }
+    return ECBase::ECDynArray<unsigned int>::s_default;
+}
+
+namespace World_Update
+{
+extern const int s_phaseBudgetsMicroseconds[5] = {128, 192, 480, 1200, 3000};
+
+}
+
+// FUNCTION: 0x00670940
+void CVirtualMachineCommands::ReportMessage(void *text)
+{
+    AIMaster *master = g_clientExoApp->aiMaster;
+    bool differs;
+    {
+        ReportString empty("");
+        differs = ((ECBase::ECString *)text)->operator!=(&empty.value());
+    }
+    if (differs)
+    {
+        master->AppendCommaText(*(ECBase::ECString *)text);
+    }
+}
+
+// FUNCTION: 0x00670BA0
+void ThreatTable::Resize(int n)
+{
+    entries.resize(n, MakeDefaultThreatEntry());
 }
 
 // From src/Scripting/0x00670BE0_ScriptCommand_GETITEMSUBITEMS.cpp
@@ -12000,6 +15486,28 @@ int ScriptCommand::GetObjectsInAreaOrAOE(int id, int argc)
     return 0;
 }
 
+// FUNCTION: 0x00672E70
+void EffectMatcherVector::PushBackMatcher(void *testFunction, int value, bool flag)
+{
+    EffectMatcher rule;
+    rule.fn = testFunction;
+    rule.arg = value;
+    rule.flag = flag;
+    push_back(rule);
+}
+
+// Folded in the exe with ECBase::ECDynArray<EffectMatcher>::ECDynArray(unsigned int) (0x00670B20).
+EffectMatcherVector::EffectMatcherVector(unsigned int count) : ECBase::ECDynArray<EffectMatcher>(count)
+{
+}
+
+// Folded in the exe with EffectFilter::EffectFilter (0x006741E0).
+EffectMatcherVector::EffectMatcherVector(EffectMatcher::Predicate testFunction, int value, bool flag)
+    : ECBase::ECDynArray<EffectMatcher>(0)
+{
+    push_back(EffectMatcher(testFunction, value, flag));
+}
+
 // FUNCTION: 0x00672EA0 ScriptCommand::SPLITSTRING
 int ScriptCommand::SPLITSTRING(int, int)
 {
@@ -12439,6 +15947,17 @@ int ScriptCommand::GETEFFECTSBYCREATOR(int, int argumentCount)
     return 0;
 }
 
+// From src/Scripting/0x006741E0_ScriptBackend_MakeEffectFilter.cpp
+// FUNCTION: 0x006741E0
+EffectFilter::EffectFilter(int param1, int param2, unsigned char param3) : EffectMatcherVector(0)
+{
+    EffectMatcher rec;
+    rec.fn = (void *)param1;
+    rec.arg = param2;
+    *(unsigned char *)&rec.flag = param3;
+    push_back(rec);
+}
+
 // From src/Scripting/0x00674260_ScriptCommand_GETITEMPROPERTIES.cpp
 // FUNCTION: 0x00674260 ScriptCommand::GETITEMPROPERTIES
 int ScriptCommand::GETITEMPROPERTIES(int, int)
@@ -12524,6 +16043,16 @@ static __forceinline unsigned int *ElementOrDefault(ECBase::ECDynArray<unsigned 
     return &ECBase::ECDynArray<unsigned int>::s_default;
 }
 
+#pragma inline_depth(2)
+static inline unsigned int OutOfLineUIntSize1(const ECBase::ECDynArray<unsigned int> *v)
+{
+    return v->size();
+}
+static __forceinline unsigned int OutOfLineUIntSize(const ECBase::ECDynArray<unsigned int> *v)
+{
+    return OutOfLineUIntSize1(v);
+}
+
 // FUNCTION: 0x00674690 ScriptCommand::REMOVEEFFECTSBYCREATOR
 int ScriptCommand::REMOVEEFFECTSBYCREATOR(int, int)
 {
@@ -12542,7 +16071,7 @@ int ScriptCommand::REMOVEEFFECTSBYCREATOR(int, int)
         if (area)
             areaVec = &area->objectIds;
         unsigned i = 0;
-        if (areaVec->size() > i)
+        if (OutOfLineUIntSize(areaVec) > i)
         {
             do
             {
@@ -12563,11 +16092,12 @@ int ScriptCommand::REMOVEEFFECTSBYCREATOR(int, int)
                     o2->RemoveMatchingEffects(&matchers, false);
                 }
                 ++i;
-            } while (i < areaVec->size());
+            } while (i < OutOfLineUIntSize(areaVec));
         }
     }
     return 0;
 }
+#pragma inline_depth()
 
 // From src/Scripting/0x006747F0_ScriptCommand_REMOVEITEMVFX.cpp
 // FUNCTION: 0x006747F0 ScriptCommand::REMOVEITEMVFX
@@ -12617,6 +16147,62 @@ int ScriptCommand::REMOVEALLITEMVFXS(int, int)
         item->immediate = true;
         item->RemoveMatchingEffects(&EffectMatcherVector(&EffectMatcher::TypeIs, 4, false), false);
         item->immediate = false;
+    }
+    return 0;
+}
+
+// From src/Game/0x00674A90_CommandPool_AllocateCommand.cpp
+// FUNCTION: 0x00674A90
+Command *CommandPool::AllocateCommand()
+{
+    Command *c = Acquire();
+    if (c != 0)
+    {
+        new (c) Command();
+    }
+    return c;
+}
+
+// FUNCTION: 0x00674AF0
+void *CVirtualMachineCommands::CopyGameDefinedStructure(int structureType, void *source)
+{
+    if (structureType == 0)
+    {
+        if (source != 0)
+        {
+            return new CScriptEvent(*(CScriptEvent *)source);
+        }
+    }
+    else if (structureType == 1)
+    {
+        if (source != 0)
+        {
+            return new CScriptLocation(*static_cast<const CScriptLocation *>(source));
+        }
+    }
+    else if (structureType == 2)
+    {
+        if (source != 0)
+        {
+            CSCommandHandler *h = g_clientExoApp->aiMaster->commandHandler;
+            if (h != 0)
+            {
+                Command *c = static_cast<CommandPool *>(&h->pool)->AllocateCommand();
+                c->CopyFrom((const Command *)source);
+                return c;
+            }
+        }
+    }
+    else
+    {
+        if (structureType != 3 && structureType != 4)
+        {
+            return (void *)((structureType != 5) - 1 & (unsigned)source);
+        }
+        if (source != 0)
+        {
+            return new CGameEffect(*(CGameEffect *)source);
+        }
     }
     return 0;
 }
@@ -12728,4 +16314,855 @@ int ScriptCommand::READINIENTRY(int, int)
         return Scripting::VMError::StackOverflow;
     }
     return 0;
+}
+
+// FUNCTION: 0x00675210
+void CVirtualMachineCommands::InitializeCommands()
+{
+    commandTable = (void **)::operator new(0xd7c);
+    for (int i = 0; i < 0x35f; ++i)
+    {
+        commandTable[i] = 0;
+    }
+    Register(0, HandlerAddress(&ScriptCommand::PRINTINTEGER), "COMMAND_PRINTINTEGER");
+    Register(1, HandlerAddress(&ScriptCommand::PRINTFLOAT), "COMMAND_PRINTFLOAT");
+    Register(2, HandlerAddress(&ScriptCommand::PRINTSTRING), "COMMAND_PRINTSTRING");
+    Register(3, HandlerAddress(&ScriptCommand::PRINTOBJECT), "COMMAND_PRINTOBJECT");
+    Register(4, HandlerAddress(&ScriptCommand::PRINTVECTOR), "COMMAND_PRINTVECTOR");
+    Register(5, HandlerAddress(&ScriptCommand::PRINTTOLOG), "COMMAND_PRINTTOLOG");
+    Register(0x8f, HandlerAddress(&ScriptCommand::LOGTRACE), "COMMAND_LOGTRACE");
+    Register(0x82, HandlerAddress(&ScriptCommand::PRINTTOLOGANDFLUSH), "COMMAND_PRINTTOLOGANDFLUSH");
+    Register(0x2a2, HandlerAddress(&ScriptCommand::IgnoreString), "COMMAND_WARNING");
+    Register(0x2a8, HandlerAddress(&ScriptCommand::PROBE), "COMMAND_PROBE");
+    Register(0x2c1, HandlerAddress(&ScriptCommand::GETTIME), "COMMAND_GETTIME");
+    Register(0xb0, HandlerAddress(&ScriptCommand::GETLOWRESTIMER), "COMMAND_GETLOWRESTIMER");
+    Register(0x51, HandlerAddress(&ScriptCommand::PRINTTOSCREEN), "COMMAND_PRINTTOSCREEN");
+    Register(0x52, HandlerAddress(&ScriptCommand::PRINTTOLOGWINDOW), "COMMAND_PRINTTOLOGWINDOW");
+    Register(0x2dd, HandlerAddress(&ScriptCommand::PRINTRESOURCE), "COMMAND_PRINTRESOURCE");
+    Register(0xae, HandlerAddress(&ScriptCommand::IgnoreString), "COMMAND_SENDTORUNDB");
+    Register(0xaf, HandlerAddress(&ScriptCommand::SENDGAMEEVENTTORUNDB), "COMMAND_SENDGAMEEVENTTORUNDB");
+    Register(599, HandlerAddress(&ScriptCommand::TAKESCREENSHOT), "COMMAND_TAKESCREENSHOT");
+    Register(0x334, HandlerAddress(&ScriptCommand::SCREENSHOT), "COMMAND_SCREENSHOT");
+    Register(0x14b, HandlerAddress(&ScriptCommand::GETDEBUGHELPERSENABLED), "COMMAND_GETDEBUGHELPERSENABLED");
+    Register(6, HandlerAddress(&ScriptCommand::ASSIGNFUNCTION), "COMMAND_ASSIGNFUNCTION");
+    Register(7, HandlerAddress(&ScriptCommand::DELAYFUNCTION), "COMMAND_DELAYFUNCTION");
+    Register(8, HandlerAddress(&ScriptCommand::EXECUTESCRIPT), "COMMAND_EXECUTESCRIPT");
+    Register(9, HandlerAddress(&ScriptCommand::GETM2DASTRING), "COMMAND_GETM2DASTRING");
+    Register(0xd, HandlerAddress(&ScriptCommand::GETM2DARESOURCE), "COMMAND_GETM2DARESOURCE");
+    Register(0x29b, HandlerAddress(&ScriptCommand::GETM2DAINT), "COMMAND_GETM2DAINT");
+    Register(0x8a, HandlerAddress(&ScriptCommand::GETM2DAFLOAT), "COMMAND_GETM2DAFLOAT");
+    Register(0xb, HandlerAddress(&ScriptCommand::GETM2DAROWS), "COMMAND_GETM2DAROWS");
+    Register(0xc, HandlerAddress(&ScriptCommand::GETM2DACOLUMNS), "COMMAND_GETM2DACOLUMNS");
+    Register(0xe, HandlerAddress(&ScriptCommand::GETTLKTABLESTRING), "COMMAND_GETTLKTABLESTRING");
+    Register(0xf, HandlerAddress(&ScriptCommand::GETGAMEDIFFICULTY), "COMMAND_GETGAMEDIFFICULTY");
+    Register(0x353, HandlerAddress(&ScriptCommand::GETGRAPHICSDETAILLEVEL), "COMMAND_GETGRAPHICSDETAILLEVEL");
+    Register(0x10, HandlerAddress(&ScriptCommand::DEBUGSPAWNDEBUGGER), "COMMAND_DEBUGSPAWNDEBUGGER");
+    Register(0x2c0, HandlerAddress(&ScriptCommand::CONSOLECOMMAND), "COMMAND_CONSOLECOMMAND");
+    Register(0x91, HandlerAddress(&ScriptCommand::GETCURRENTSCRIPTNAME), "COMMAND_GETCURRENTSCRIPTNAME");
+    Register(0x134, HandlerAddress(&ScriptCommand::GETCURRENTSCRIPTRESOURCE), "COMMAND_GETCURRENTSCRIPTRESOURCE");
+    Register(0x25a, HandlerAddress(&ScriptCommand::GETGAMEPLOTASSIST), "COMMAND_GETGAMEPLOTASSIST");
+    Register(0x349, HandlerAddress(&ScriptCommand::GETHASHEDM2DAINT), "COMMAND_GETHASHEDM2DAINT");
+    Register(0x358, HandlerAddress(&ScriptCommand::GETM2DAROWIDFROMROWINDEX), "COMMAND_GETM2DAROWIDFROMROWINDEX");
+    Register(0x11, HandlerAddress(&ScriptCommand::GETFACING), "COMMAND_GETFACING");
+    Register(0x12, HandlerAddress(&ScriptCommand::SETFACING), "COMMAND_SETFACING");
+    Register(0x290, HandlerAddress(&ScriptCommand::GETORIENTATION), "COMMAND_GETORIENTATION");
+    Register(0x291, HandlerAddress(&ScriptCommand::SETORIENTATION), "COMMAND_SETORIENTATION");
+    Register(0x15, HandlerAddress(&ScriptCommand::GETPOSITION), "COMMAND_GETPOSITION");
+    Register(0x16, HandlerAddress(&ScriptCommand::SETPOSITION), "COMMAND_SETPOSITION");
+    Register(0x17, HandlerAddress(&ScriptCommand::SETFACINGPOSITION), "COMMAND_SETFACINGPOSITION");
+    Register(0x18, HandlerAddress(&ScriptCommand::SETFACINGOBJECT), "COMMAND_SETFACINGOBJECT");
+    Register(0xa1, HandlerAddress(&ScriptCommand::GETANGLEBETWEENOBJECTS), "COMMAND_GETANGLEBETWEENOBJECTS");
+    Register(0x19, HandlerAddress(&ScriptCommand::RANDOM), "COMMAND_RANDOM");
+    Register(0x2ff, HandlerAddress(&ScriptCommand::RANDOMFLOAT), "COMMAND_RANDOMFLOAT");
+    Register(0x1a, HandlerAddress(&ScriptCommand::ABS), "COMMAND_ABS");
+    Register(0x1b, HandlerAddress(&ScriptCommand::FABS), "COMMAND_FABS");
+    Register(0x1c, HandlerAddress(&ScriptCommand::COS), "COMMAND_COS");
+    Register(0x1d, HandlerAddress(&ScriptCommand::SIN), "COMMAND_SIN");
+    Register(0x1e, HandlerAddress(&ScriptCommand::TAN), "COMMAND_TAN");
+    Register(0x1f, HandlerAddress(&ScriptCommand::ACOS), "COMMAND_ACOS");
+    Register(0x20, HandlerAddress(&ScriptCommand::ASIN), "COMMAND_ASIN");
+    Register(0x21, HandlerAddress(&ScriptCommand::ATAN), "COMMAND_ATAN");
+    Register(0x22, HandlerAddress(&ScriptCommand::LOG), "COMMAND_LOG");
+    Register(0x23, HandlerAddress(&ScriptCommand::POW), "COMMAND_POW");
+    Register(0x24, HandlerAddress(&ScriptCommand::SQRT), "COMMAND_SQRT");
+    Register(0x25, HandlerAddress(&ScriptCommand::GETDISTANCEBETWEENOBJECTS), "COMMAND_GETDISTANCEBETWEENOBJECTS");
+    Register(0x26, HandlerAddress(&ScriptCommand::GETDISTANCEBETWEENLOCATIONS), "COMMAND_GETDISTANCEBETWEENLOCATIONS");
+    Register(0x27, HandlerAddress(&ScriptCommand::INTRIGGER), "COMMAND_INTRIGGER");
+    Register(0x28, HandlerAddress(&ScriptCommand::ISVECTOREMPTY), "COMMAND_ISVECTOREMPTY");
+    Register(0x29, HandlerAddress(&ScriptCommand::VECTOR), "COMMAND_VECTOR");
+    Register(0x2a, HandlerAddress(&ScriptCommand::GETVECTORMAGNITUDE), "COMMAND_GETVECTORMAGNITUDE");
+    Register(0x2b, HandlerAddress(&ScriptCommand::GETVECTORNORMALIZE), "COMMAND_GETVECTORNORMALIZE");
+    Register(0x2c, HandlerAddress(&ScriptCommand::ANGLETOVECTOR), "COMMAND_ANGLETOVECTOR");
+    Register(0x2d, HandlerAddress(&ScriptCommand::VECTORTOANGLE), "COMMAND_VECTORTOANGLE");
+    Register(0x2e, HandlerAddress(&ScriptCommand::CHECKLINEOFSIGHTOBJECT), "COMMAND_CHECKLINEOFSIGHTOBJECT");
+    Register(0x2f, HandlerAddress(&ScriptCommand::CHECKLINEOFSIGHTPOSITION), "COMMAND_CHECKLINEOFSIGHTPOSITION");
+    Register(0x30, HandlerAddress(&ScriptCommand::INTTOFLOAT), "COMMAND_INTTOFLOAT");
+    Register(0x31, HandlerAddress(&ScriptCommand::FLOATTOINT), "COMMAND_FLOATTOINT");
+    Register(0x32, HandlerAddress(&ScriptCommand::INTTOSTRING), "COMMAND_INTTOSTRING");
+    Register(0x95, HandlerAddress(&ScriptCommand::TOSTRING), "COMMAND_TOSTRING");
+    Register(0x33, HandlerAddress(&ScriptCommand::StringToInt), "COMMAND_STRINGTOINT");
+    Register(0x34, HandlerAddress(&ScriptCommand::FLOATTOSTRING), "COMMAND_FLOATTOSTRING");
+    Register(0x35, HandlerAddress(&ScriptCommand::STRINGTOFLOAT), "COMMAND_STRINGTOFLOAT");
+    Register(0x36, HandlerAddress(&ScriptCommand::OBJECTTOSTRING), "COMMAND_OBJECTTOSTRING");
+    Register(0x37, HandlerAddress(&ScriptCommand::VECTORTOSTRING), "COMMAND_VECTORTOSTRING");
+    Register(0x38, HandlerAddress(&ScriptCommand::STRINGTOVECTOR), "COMMAND_STRINGTOVECTOR");
+    Register(0x39, HandlerAddress(&ScriptCommand::INTTOHEXSTRING), "COMMAND_INTTOHEXSTRING");
+    Register(0x3a, HandlerAddress(&ScriptCommand::StringToInt), "COMMAND_HEXSTRINGTOINT");
+    Register(0x3b, HandlerAddress(&ScriptCommand::CHARTOINT), "COMMAND_CHARTOINT");
+    Register(0x3c, HandlerAddress(&ScriptCommand::INTTOCHAR), "COMMAND_INTTOCHAR");
+    Register(0x3d, HandlerAddress(&ScriptCommand::FEETTOMETERS), "COMMAND_FEETTOMETERS");
+    Register(0x3e, HandlerAddress(&ScriptCommand::YARDSTOMETERS), "COMMAND_YARDSTOMETERS");
+    Register(0x2dc, HandlerAddress(&ScriptCommand::RESOURCETOSTRING), "COMMAND_RESOURCETOSTRING");
+    Register(0x17f, HandlerAddress(&ScriptCommand::SPLITSTRING), "COMMAND_SPLITSTRING");
+    Register(0x3f, HandlerAddress(&ScriptCommand::GETLOCALINT), "COMMAND_GETLOCALINT");
+    Register(0x40, HandlerAddress(&ScriptCommand::SETLOCALINT), "COMMAND_SETLOCALINT");
+    Register(0x42, HandlerAddress(&ScriptCommand::GETLOCALFLOAT), "COMMAND_GETLOCALFLOAT");
+    Register(0x43, HandlerAddress(&ScriptCommand::SETLOCALFLOAT), "COMMAND_SETLOCALFLOAT");
+    Register(0x45, HandlerAddress(&ScriptCommand::GETLOCALSTRING), "COMMAND_GETLOCALSTRING");
+    Register(0x46, HandlerAddress(&ScriptCommand::SETLOCALSTRING), "COMMAND_SETLOCALSTRING");
+    Register(0x48, HandlerAddress(&ScriptCommand::GETLOCALOBJECT), "COMMAND_GETLOCALOBJECT");
+    Register(0x49, HandlerAddress(&ScriptCommand::SETLOCALOBJECT), "COMMAND_SETLOCALOBJECT");
+    Register(0x4b, HandlerAddress(&ScriptCommand::GETLOCALLOCATION), "COMMAND_GETLOCALLOCATION");
+    Register(0x4c, HandlerAddress(&ScriptCommand::SETLOCALLOCATION), "COMMAND_SETLOCALLOCATION");
+    Register(0x4e, HandlerAddress(&ScriptCommand::GETLOCALPLAYER), "COMMAND_GETLOCALPLAYER");
+    Register(0x4f, HandlerAddress(&ScriptCommand::SETLOCALPLAYER), "COMMAND_SETLOCALPLAYER");
+    Register(0x54, HandlerAddress(&ScriptCommand::GETLOCALEVENT), "COMMAND_GETLOCALEVENT");
+    Register(0x55, HandlerAddress(&ScriptCommand::SETLOCALEVENT), "COMMAND_SETLOCALEVENT");
+    Register(0x57, HandlerAddress(&ScriptCommand::GETLOCALCOMMAND), "COMMAND_GETLOCALCOMMAND");
+    Register(0x58, HandlerAddress(&ScriptCommand::SETLOCALCOMMAND), "COMMAND_SETLOCALCOMMAND");
+    Register(0x5a, HandlerAddress(&ScriptCommand::GETLOCALEFFECT), "COMMAND_GETLOCALEFFECT");
+    Register(0x5b, HandlerAddress(&ScriptCommand::SETLOCALEFFECT), "COMMAND_SETLOCALEFFECT");
+    Register(0x5d, (void *)0, "COMMAND_GETLOCALITEMPROPERTY");
+    Register(0x5e, (void *)0, "COMMAND_SETLOCALITEMPROPERTY");
+    Register(0x2e0, HandlerAddress(&ScriptCommand::GETLOCALRESOURCE), "COMMAND_GETLOCALRESOURCE");
+    Register(0x2e1, HandlerAddress(&ScriptCommand::SETLOCALRESOURCE), "COMMAND_SETLOCALRESOURCE");
+    Register(0x60, HandlerAddress(&ScriptCommand::GETSTRINGLENGTH), "COMMAND_GETSTRINGLENGTH");
+    Register(0x61, HandlerAddress(&ScriptCommand::STRINGUPPERCASE), "COMMAND_STRINGUPPERCASE");
+    Register(0x62, HandlerAddress(&ScriptCommand::STRINGLOWERCASE), "COMMAND_STRINGLOWERCASE");
+    Register(99, HandlerAddress(&ScriptCommand::STRINGRIGHT), "COMMAND_STRINGRIGHT");
+    Register(100, HandlerAddress(&ScriptCommand::STRINGLEFT), "COMMAND_STRINGLEFT");
+    Register(0x65, HandlerAddress(&ScriptCommand::INSERTSTRING), "COMMAND_INSERTSTRING");
+    Register(0x66, HandlerAddress(&ScriptCommand::SUBSTRING), "COMMAND_SUBSTRING");
+    Register(0x67, HandlerAddress(&ScriptCommand::FINDSUBSTRING), "COMMAND_FINDSUBSTRING");
+    Register(0x68, HandlerAddress(&ScriptCommand::ISSTRINGEMPTY), "COMMAND_ISSTRINGEMPTY");
+    Register(0xb3, HandlerAddress(&ScriptCommand::GETSTRINGBYSTRID), "COMMAND_GETSTRINGBYSTRID");
+    Register(0x69, HandlerAddress(&ScriptCommand::SIGNALEVENT), "COMMAND_SIGNALEVENT");
+    Register(0x6a, HandlerAddress(&ScriptCommand::EVENT), "COMMAND_EVENT");
+    Register(0x6b, HandlerAddress(&ScriptCommand::ISEVENTVALID), "COMMAND_ISEVENTVALID");
+    Register(0x6c, HandlerAddress(&ScriptCommand::GETCURRENTEVENT), "COMMAND_GETCURRENTEVENT");
+    Register(0x6d, HandlerAddress(&ScriptCommand::GETEVENTCREATOR), "COMMAND_GETEVENTCREATOR");
+    Register(0x6e, HandlerAddress(&ScriptCommand::SETEVENTCREATOR), "COMMAND_SETEVENTCREATOR");
+    Register(0x6f, HandlerAddress(&ScriptCommand::GETEVENTTYPE), "COMMAND_GETEVENTTYPE");
+    Register(0x70, HandlerAddress(&ScriptCommand::SETEVENTTYPE), "COMMAND_SETEVENTTYPE");
+    Register(0x71, HandlerAddress(&ScriptCommand::GETEVENTINTEGER), "COMMAND_GETEVENTINTEGER");
+    Register(0x72, HandlerAddress(&ScriptCommand::SETEVENTINTEGER), "COMMAND_SETEVENTINTEGER");
+    Register(0x73, HandlerAddress(&ScriptCommand::GETEVENTFLOAT), "COMMAND_GETEVENTFLOAT");
+    Register(0x74, HandlerAddress(&ScriptCommand::SETEVENTFLOAT), "COMMAND_SETEVENTFLOAT");
+    Register(0x75, HandlerAddress(&ScriptCommand::GETEVENTOBJECT), "COMMAND_GETEVENTOBJECT");
+    Register(0x76, HandlerAddress(&ScriptCommand::SETEVENTOBJECT), "COMMAND_SETEVENTOBJECT");
+    Register(0x77, HandlerAddress(&ScriptCommand::GETEVENTSTRING), "COMMAND_GETEVENTSTRING");
+    Register(0x78, HandlerAddress(&ScriptCommand::SETEVENTSTRING), "COMMAND_SETEVENTSTRING");
+    Register(0x83, HandlerAddress(&ScriptCommand::GETEVENTLOCATION), "COMMAND_GETEVENTLOCATION");
+    Register(0x84, HandlerAddress(&ScriptCommand::SETEVENTLOCATION), "COMMAND_SETEVENTLOCATION");
+    Register(0x2df, HandlerAddress(&ScriptCommand::GETEVENTRESOURCE), "COMMAND_GETEVENTRESOURCE");
+    Register(0x2de, HandlerAddress(&ScriptCommand::SETEVENTRESOURCE), "COMMAND_SETEVENTRESOURCE");
+    Register(0x79, HandlerAddress(&ScriptCommand::HANDLEEVENT), "COMMAND_HANDLEEVENT");
+    Register(0x7a, HandlerAddress(&ScriptCommand::SETEVENTSCRIPT), "COMMAND_SETEVENTSCRIPT");
+    Register(0x7b, HandlerAddress(&ScriptCommand::ENABLEEVENT), "COMMAND_ENABLEEVENT");
+    Register(0x7c, HandlerAddress(&ScriptCommand::REGISTEREVENTLISTENER), "COMMAND_REGISTEREVENTLISTENER");
+    Register(0x7d, HandlerAddress(&ScriptCommand::UNREGISTEREVENTLISTENER), "COMMAND_UNREGISTEREVENTLISTENER");
+    Register(0x7e, HandlerAddress(&ScriptCommand::GETEVENTTARGET), "COMMAND_GETEVENTTARGET");
+    Register(0x80, HandlerAddress(&ScriptCommand::DELAYEVENT), "COMMAND_DELAYEVENT");
+    Register(0x85, HandlerAddress(&ScriptCommand::HANDLEEVENT_STRING), "COMMAND_HANDLEEVENT_STRING");
+    Register(0xce, HandlerAddress(&ScriptCommand::ISOBJECTVALID), "COMMAND_ISOBJECTVALID");
+    Register(0xcf, HandlerAddress(&ScriptCommand::GETOBJECTTYPE), "COMMAND_GETOBJECTTYPE");
+    Register(0xd0, HandlerAddress(&ScriptCommand::GETRESREF), "COMMAND_GETRESREF");
+    Register(0x346, HandlerAddress(&ScriptCommand::GETNAMESTRREF), "COMMAND_GETNAMESTRREF");
+    Register(0xd1, HandlerAddress(&ScriptCommand::GETTAG), "COMMAND_GETTAG");
+    Register(0xd2, HandlerAddress(&ScriptCommand::SETTAG), "COMMAND_SETTAG");
+    Register(0x132, HandlerAddress(&ScriptCommand::CREATEOBJECT), "COMMAND_CREATEOBJECT");
+    Register(0xd3, HandlerAddress(&ScriptCommand::GETOBJECTBYTAG), "COMMAND_GETOBJECTBYTAG");
+    Register(0xd4, HandlerAddress(&ScriptCommand::CREATEITEMONOBJECT), "COMMAND_CREATEITEMONOBJECT");
+    Register(0xd5, HandlerAddress(&ScriptCommand::CREATEPOOL), "COMMAND_CREATEPOOL");
+    Register(0xd6, HandlerAddress(&ScriptCommand::DESTROYOBJECT), "COMMAND_DESTROYOBJECT");
+    Register(0xd7, HandlerAddress(&ScriptCommand::ISDESTROYABLE), "COMMAND_ISDESTROYABLE");
+    Register(0xd8, HandlerAddress(&ScriptCommand::SETDESTROYABLE), "COMMAND_SETDESTROYABLE");
+    Register(0xd9, HandlerAddress(&ScriptCommand::ISPLOT), "COMMAND_ISPLOT");
+    Register(0xda, HandlerAddress(&ScriptCommand::SETPLOT), "COMMAND_SETPLOT");
+    Register(0xdb, HandlerAddress(&ScriptCommand::ISIMMORTAL), "COMMAND_ISIMMORTAL");
+    Register(0xdc, HandlerAddress(&ScriptCommand::SETIMMORTAL), "COMMAND_SETIMMORTAL");
+    Register(0xdd, HandlerAddress(&ScriptCommand::GETAILEVEL), "COMMAND_GETAILEVEL");
+    Register(0xde, HandlerAddress(&ScriptCommand::SETAILEVEL), "COMMAND_SETAILEVEL");
+    Register(0xdf, HandlerAddress(&ScriptCommand::GetAreaOrAttackTarget), "COMMAND_GETAREA");
+    Register(0xe0, HandlerAddress(&ScriptCommand::GETMODULE), "COMMAND_GETMODULE");
+    Register(0xe2, HandlerAddress(&CSCommandHandler::AppearStart), "COMMAND_ISITEMIDENTIFIED");
+    Register(0xe3, HandlerAddress(&CSCommandHandler::AppearStart), "COMMAND_SETITEMIDENTIFIED");
+    Register(0xe4, HandlerAddress(&CSCommandHandler::AppearStart), "COMMAND_GETITEMIDENTIFYLOREDIFFICULTY");
+    Register(0xe5, HandlerAddress(&CSCommandHandler::AppearStart), "COMMAND_SETITEMIDENTIFYLOREDIFFICULTY");
+    Register(0xe6, HandlerAddress(&CSCommandHandler::AppearStart), "COMMAND_RESTOREOBJECT");
+    Register(0xe7, HandlerAddress(&CSCommandHandler::AppearStart), "COMMAND_GETCREATURESTEALTHMODE");
+    Register(0xe8, HandlerAddress(&CSCommandHandler::AppearStart), "COMMAND_ISCREATURESKILLSUCCESSFUL");
+    Register(0x2db, HandlerAddress(&ScriptCommand::ISCONJURING), "COMMAND_ISCONJURING");
+    Register(0x8d, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_GETACTIVE");
+    Register(0x8c, HandlerAddress(&ScriptCommand::SETACTIVE), "COMMAND_SETACTIVE");
+    Register(0x18a, HandlerAddress(&ScriptCommand::SetAttackOrAimLoopDuration), "COMMAND_SETAIMLOOPDURATION");
+    Register(0x161, HandlerAddress(&ScriptCommand::SetAttackOrAimLoopDuration), "COMMAND_SETATTACKDURATION");
+    Register(0x2a1, HandlerAddress(&ScriptCommand::FilterOrGetObjectsInShape), "COMMAND_GETALLOBJECTSINSHAPE");
+    Register(0xc5, HandlerAddress(&ScriptCommand::FilterOrGetObjectsInShape), "COMMAND_FILTEROBJECTSINSHAPE");
+    Register(0xcd, HandlerAddress(&ScriptCommand::GETCREATURESINMELEERING), "COMMAND_GETCREATURESINMELEERING");
+    Register(0x25e, HandlerAddress(&ScriptCommand::GETMELEERINGPOSITION), "COMMAND_GETMELEERINGPOSITION");
+    Register(0xc4, HandlerAddress(&ScriptCommand::PLAYOVERLAYANIMATION), "COMMAND_PLAYOVERLAYANIMATION");
+    Register(0xbb, HandlerAddress(&ScriptCommand::SETFORCEVISIBLE), "COMMAND_SETFORCEVISIBLE");
+    Register(0xc1, HandlerAddress(&ScriptCommand::FireProjectile), "COMMAND_FIREPROJECTILE");
+    Register(0x172, HandlerAddress(&ScriptCommand::FireProjectile), "COMMAND_FIREHOMINGPROJECTILE");
+    Register(0x173, HandlerAddress(&ScriptCommand::SETPROJECTILEIMPACTEVENT), "COMMAND_SETPROJECTILEIMPACTEVENT");
+    Register(0x2a4, HandlerAddress(&ScriptCommand::SetObjectProperty), "COMMAND_SETINTERACTIVE");
+    Register(0x2a5, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_GETINTERACTIVE");
+    Register(0x16b, HandlerAddress(&ScriptCommand::GETISHUMANOID), "COMMAND_GETISHUMANOID");
+    Register(0x182, HandlerAddress(&ScriptCommand::SCALEEQUIPPEDITEMS), "COMMAND_SCALEEQUIPPEDITEMS");
+    Register(0x184, HandlerAddress(&ScriptCommand::ISMOVING), "COMMAND_ISMOVING");
+    Register(0xcc, HandlerAddress(&ScriptCommand::UPDATETHREATTABLE), "COMMAND_UPDATETHREATTABLE");
+    Register(0xcb, HandlerAddress(&ScriptCommand::CLEARENEMYTHREAT), "COMMAND_CLEARENEMYTHREAT");
+    Register(0xca, HandlerAddress(&ScriptCommand::CLEARTHREATTABLE), "COMMAND_CLEARTHREATTABLE");
+    Register(0xc9, HandlerAddress(&ScriptCommand::GETTHREATTABLESIZE), "COMMAND_GETTHREATTABLESIZE");
+    Register(200, HandlerAddress(&ScriptCommand::GETTHREATENEMY), "COMMAND_GETTHREATENEMY");
+    Register(199, HandlerAddress(&ScriptCommand::GETTHREATVALUEBYINDEX), "COMMAND_GETTHREATVALUEBYINDEX");
+    Register(0xc6, HandlerAddress(&ScriptCommand::GETTHREATVALUEBYOBJECTID), "COMMAND_GETTHREATVALUEBYOBJECTID");
+    Register(0xe9, HandlerAddress(&ScriptCommand::GETHEALTH), "COMMAND_GETHEALTH");
+    Register(0xea, HandlerAddress(&ScriptCommand::SETHEALTH), "COMMAND_SETHEALTH");
+    Register(0xeb, HandlerAddress(&ScriptCommand::GETMAXHEALTH), "COMMAND_GETMAXHEALTH");
+    Register(0xec, HandlerAddress(&ScriptCommand::SETMAXHEALTH), "COMMAND_SETMAXHEALTH");
+    Register(0xed, HandlerAddress(&ScriptCommand::ISDEAD), "COMMAND_ISDEAD");
+    Register(0x146, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_HASDEATHEFFECT");
+    Register(0xee, HandlerAddress(&ScriptCommand::GetCreatureManaOrStamina), "COMMAND_GETCREATURESTAMINA");
+    Register(0xef, HandlerAddress(&ScriptCommand::SetCreatureManaOrStamina), "COMMAND_SETCREATURESTAMINA");
+    Register(0xf0, HandlerAddress(&ScriptCommand::GetCreatureMaxManaOrStamina), "COMMAND_GETCREATUREMAXSTAMINA");
+    Register(0xf1, HandlerAddress(&ScriptCommand::SetCreatureMaxManaOrStamina), "COMMAND_SETCREATUREMAXSTAMINA");
+    Register(0xf2, HandlerAddress(&ScriptCommand::GetCreatureManaOrStamina), "COMMAND_GETCREATUREMANA");
+    Register(0xf3, HandlerAddress(&ScriptCommand::SetCreatureManaOrStamina), "COMMAND_SETCREATUREMANA");
+    Register(0xf4, HandlerAddress(&ScriptCommand::GetCreatureMaxManaOrStamina), "COMMAND_GETCREATUREMAXMANA");
+    Register(0xf5, HandlerAddress(&ScriptCommand::SetCreatureMaxManaOrStamina), "COMMAND_SETCREATUREMAXMANA");
+    Register(0xf8, HandlerAddress(&ScriptCommand::GETCREATUREATTRIBUTE), "COMMAND_GETCREATUREATTRIBUTE");
+    Register(0x2e2, HandlerAddress(&ScriptCommand::GETCREATUREPROPERTY), "COMMAND_GETCREATUREPROPERTY");
+    Register(0x2e3, HandlerAddress(&ScriptCommand::GETCREATUREPROPERTYTYPE), "COMMAND_GETCREATUREPROPERTYTYPE");
+    Register(0x2e4, HandlerAddress(&ScriptCommand::SETCREATUREPROPERTY), "COMMAND_SETCREATUREPROPERTY");
+    Register(0x2e5, HandlerAddress(&ScriptCommand::UPDATECREATUREPROPERTY), "COMMAND_UPDATECREATUREPROPERTY");
+    Register(0xf9, (void *)0, "COMMAND_HASSPELL");
+    Register(0xfa, (void *)0, "COMMAND_ADDSPELL");
+    Register(0xfb, (void *)0, "COMMAND_REMOVESPELL");
+    Register(0xfc, HandlerAddress(&ScriptCommand::HasAddOrRemoveAbility), "COMMAND_GETHASABILITY");
+    Register(0x262, HandlerAddress(&ScriptCommand::ISABILITYAVAILABLE), "COMMAND_ISABILITYAVAILABLE");
+    Register(0xfd, HandlerAddress(&ScriptCommand::HasAddOrRemoveAbility), "COMMAND_ADDABILITY");
+    Register(0xfe, HandlerAddress(&ScriptCommand::HasAddOrRemoveAbility), "COMMAND_REMOVEABILITY");
+    Register(0x267, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_GETABILITYCOUNT");
+    Register(0x35b, HandlerAddress(&ScriptCommand::GETABILITYLIST), "COMMAND_GETABILITYLIST");
+    Register(0xff, (void *)0, "COMMAND_GETCREATURESKILLRANK");
+    Register(0x100, (void *)0, "COMMAND_SETCREATURESKILLRANK");
+    Register(0x101, (void *)0, "COMMAND_SETCREATUREXP");
+    Register(0x102, (void *)0, "COMMAND_GETCREATUREXP");
+    Register(0x103, (void *)0, "COMMAND_ADDCREATUREXP");
+    Register(0x104, (void *)0, "COMMAND_REMOVECREATUREXP");
+    Register(0x105, (void *)0, "COMMAND_GETCREATUREALIGNMENT");
+    Register(0x106, (void *)0, "COMMAND_SETCREATUREALIGNMENT");
+    Register(0xb7, HandlerAddress(&ScriptCommand::GETCREATURERANK), "COMMAND_GETCREATURERANK");
+    Register(0x2fe, HandlerAddress(&ScriptCommand::SETCREATURERANK), "COMMAND_SETCREATURERANK");
+    Register(0xb8, HandlerAddress(&ScriptCommand::GETCANDIEPERMANENTLY), "COMMAND_GETCANDIEPERMANENTLY");
+    Register(0x2fb, HandlerAddress(&ScriptCommand::GETCOMBATANTTYPE), "COMMAND_GETCOMBATANTTYPE");
+    Register(0x13b, HandlerAddress(&ScriptCommand::GETCREATURETREASURECATEGORY), "COMMAND_GETCREATURETREASURECATEGORY");
+    Register(0x145, HandlerAddress(&ScriptCommand::SETCLASSRANK), "COMMAND_SETCLASSRANK");
+    Register(0x26f, HandlerAddress(&ScriptCommand::GETCLASSRANK), "COMMAND_GETCLASSRANK");
+    Register(0x16c, HandlerAddress(&ScriptCommand::SHOWASALLYONMAP), "COMMAND_SHOWASALLYONMAP");
+    Register(0x27d, HandlerAddress(&ScriptCommand::BACKGROUNDDEFAULTSINDEX), "COMMAND_BACKGROUNDDEFAULTSINDEX");
+    Register(0x107, HandlerAddress(&ScriptCommand::GETCREATUREGENDER), "COMMAND_GETCREATUREGENDER");
+    Register(0x108, HandlerAddress(&ScriptCommand::SETCREATUREGENDER), "COMMAND_SETCREATUREGENDER");
+    Register(0x109, (void *)0, "COMMAND_GETCREATURESIZE");
+    Register(0x10a, (void *)0, "COMMAND_SETCREATURESIZE");
+    Register(0x10b, (void *)0, "COMMAND_GETCREATURESPEED");
+    Register(0x10c, (void *)0, "COMMAND_SETCREATURESPEED");
+    Register(0x10d, HandlerAddress(&ScriptCommand::GETCREATURERACIALTYPE), "COMMAND_GETCREATURERACIALTYPE");
+    Register(0x10e, HandlerAddress(&ScriptCommand::SETCREATURERACIALTYPE), "COMMAND_SETCREATURERACIALTYPE");
+    Register(0x10f, (void *)0, "COMMAND_GETCREATUREAGE");
+    Register(0x110, (void *)0, "COMMAND_SETCREATUREAGE");
+    Register(0x112, (void *)0, "COMMAND_SETCREATUREAPPEARANCE");
+    Register(0x113, HandlerAddress(&ScriptCommand::GETNAME), "COMMAND_GETNAME");
+    Register(0x114, HandlerAddress(&ScriptCommand::SETNAME), "COMMAND_SETNAME");
+    Register(0x133, HandlerAddress(&ScriptCommand::SETLOCNAME), "COMMAND_SETLOCNAME");
+    Register(0x115, (void *)0, "COMMAND_GETRANDOMNAME");
+    Register(0x2cf, HandlerAddress(&ScriptCommand::GETCREATUREGORELEVEL), "COMMAND_GETCREATUREGORELEVEL");
+    Register(0x2d0, HandlerAddress(&ScriptCommand::SETCREATUREGORELEVEL), "COMMAND_SETCREATUREGORELEVEL");
+    Register(0x96, HandlerAddress(&ScriptCommand::GETAPPEARANCETYPE), "COMMAND_GETAPPEARANCETYPE");
+    Register(0xb2, HandlerAddress(&ScriptCommand::SETAPPEARANCETYPE), "COMMAND_SETAPPEARANCETYPE");
+    Register(0xab, HandlerAddress(&ScriptCommand::GETITEMHERALDRY), "COMMAND_GETITEMHERALDRY");
+    Register(0xac, HandlerAddress(&ScriptCommand::SETITEMHERALDRY), "COMMAND_SETITEMHERALDRY");
+    Register(0x283, HandlerAddress(&ScriptCommand::SetObjectProperty), "COMMAND_SETCREATUREISGHOST");
+    Register(0x282, HandlerAddress(&ScriptCommand::SetObjectProperty), "COMMAND_SETCREATUREISSTATUE");
+    Register(0x2be, HandlerAddress(&ScriptCommand::SETCREATURES_TIME_BEFORE_DECAY),
+             "COMMAND_SETCREATURES_TIME_BEFORE_DECAY");
+    Register(0x2ba, HandlerAddress(&ScriptCommand::SetObjectProperty), "COMMAND_SETBODYBAG_DECAY_DELAY");
+    Register(0x116, (void *)0, "COMMAND_GETAREAPROPERTIES");
+    Register(0x289, (void *)0, "COMMAND_SETAREAPROPERTIES");
+    Register(0x2c3, HandlerAddress(&ScriptCommand::GetObjectsInAreaOrAOE), "COMMAND_GETOBJECTSINAREA");
+    Register(0x2e9, HandlerAddress(&ScriptCommand::DOAREATRANSITION), "COMMAND_DOAREATRANSITION");
+    Register(0x165, HandlerAddress(&ScriptCommand::LINKAREAMINIMAPS), "COMMAND_LINKAREAMINIMAPS");
+    Register(0x35a, HandlerAddress(&ScriptCommand::SETSHAREDCHARAREANAME), "COMMAND_SETSHAREDCHARAREANAME");
+    Register(0x118, (void *)0, "COMMAND_GETAREAOFEFFECTCREATOR");
+    Register(0x1bd, HandlerAddress(&ScriptCommand::GETCLUSTERCENTER), "COMMAND_GETCLUSTERCENTER");
+    Register(0x14e, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_GETAOEFLAGS");
+    Register(0x14f, HandlerAddress(&ScriptCommand::SetObjectProperty), "COMMAND_SETAOEFLAGS");
+    Register(0x150, HandlerAddress(&ScriptCommand::IsPerceivingOrInAOE), "COMMAND_ISINAOE");
+    Register(0x151, HandlerAddress(&ScriptCommand::GetObjectsInAreaOrAOE), "COMMAND_GETCREATURESINAOE");
+    Register(0x185, HandlerAddress(&ScriptCommand::GETABILITIESDUETOAOES), "COMMAND_GETABILITIESDUETOAOES");
+    Register(0x34d, HandlerAddress(&ScriptCommand::SETINDIVIDUALIMPACTAOEEVENT), "COMMAND_SETINDIVIDUALIMPACTAOEEVENT");
+    Register(0x119, (void *)0, "COMMAND_GETOPENSTATE");
+    Register(0x11a, (void *)0, "COMMAND_ISUSEABLE");
+    Register(0x11b, (void *)0, "COMMAND_SETUSEABLE");
+    Register(0x11c, (void *)0, "COMMAND_ISCONTAINER");
+    Register(0x11d, (void *)0, "COMMAND_SETCONTAINER");
+    Register(0x11e, HandlerAddress(&ScriptCommand::GETPLACEABLESTATE), "COMMAND_GETPLACEABLESTATE");
+    Register(0x11f, HandlerAddress(&ScriptCommand::SETPLACEABLESTATE), "COMMAND_SETPLACEABLESTATE");
+    Register(0x120, (void *)0, "COMMAND_GETTRANSITIONTARGET");
+    Register(0x121, (void *)0, "COMMAND_SETTRANSITIONTARGET");
+    Register(0x122, (void *)0, "COMMAND_ISDOORCOMMANDPOSSIBLE");
+    Register(0x97, HandlerAddress(&ScriptCommand::SETPLACEABLEACTIONRESULT), "COMMAND_SETPLACEABLEACTIONRESULT");
+    Register(0x98, HandlerAddress(&ScriptCommand::GETPLACEABLEACTION), "COMMAND_GETPLACEABLEACTION");
+    Register(0x99, HandlerAddress(&ScriptCommand::GETPLACEABLEBASETYPE), "COMMAND_GETPLACEABLEBASETYPE");
+    Register(0x9a, HandlerAddress(&ScriptCommand::GETPLACEABLEAUTOREMOVEKEY), "COMMAND_GETPLACEABLEAUTOREMOVEKEY");
+    Register(0x9b, HandlerAddress(&ScriptCommand::GETPLACEABLEKEYREQUIRED), "COMMAND_GETPLACEABLEKEYREQUIRED");
+    Register(0x9c, HandlerAddress(&ScriptCommand::GETPLACEABLEKEYTAG), "COMMAND_GETPLACEABLEKEYTAG");
+    Register(0x9d, HandlerAddress(&ScriptCommand::GETPLACEABLEPICKLOCKLEVEL), "COMMAND_GETPLACEABLEPICKLOCKLEVEL");
+    Register(0x332, HandlerAddress(&ScriptCommand::GETPLACEABLETREASURERANK), "COMMAND_GETPLACEABLETREASURERANK");
+    Register(0x331, HandlerAddress(&ScriptCommand::GETPLACEABLETREASURECATEGORY),
+             "COMMAND_GETPLACEABLETREASURECATEGORY");
+    Register(0x164, HandlerAddress(&ScriptCommand::GETPLACEABLEPOPUPTEXT), "COMMAND_GETPLACEABLEPOPUPTEXT");
+    Register(0x33b, HandlerAddress(&ScriptCommand::GETCREATUREBODYBAG), "COMMAND_GETCREATUREBODYBAG");
+    Register(0x123, HandlerAddress(&ScriptCommand::GETITEMVALUE), "COMMAND_GETITEMVALUE");
+    Register(0x124, (void *)0, "COMMAND_GETITEMTYPE");
+    Register(0x125, (void *)0, "COMMAND_GETITEMDEFENSEVALUE");
+    Register(0x126, (void *)0, "COMMAND_ISWEAPONRANGED");
+    Register(0x127, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_ISITEMDROPPABLE");
+    Register(0x128, HandlerAddress(&ScriptCommand::SetObjectProperty), "COMMAND_SETITEMDROPPABLE");
+    Register(0x129, (void *)0, "COMMAND_ISITEMSTOLEN");
+    Register(0x12a, (void *)0, "COMMAND_SETITEMSTOLEN");
+    Register(299, HandlerAddress(&ScriptCommand::GetItemStackSizes), "COMMAND_GETMAXITEMSTACKSIZE");
+    Register(0x28a, (void *)0, "COMMAND_SETMAXITEMSTACKSIZE");
+    Register(300, HandlerAddress(&ScriptCommand::GetItemStackSizes), "COMMAND_GETITEMSTACKSIZE");
+    Register(0x12d, HandlerAddress(&ScriptCommand::SETITEMSTACKSIZE), "COMMAND_SETITEMSTACKSIZE");
+    Register(0x12e, (void *)0, "COMMAND_HASITEMPROPERTY");
+    Register(0x86, HandlerAddress(&ScriptCommand::GETITEMATTACKRATING), "COMMAND_GETITEMATTACKRATING");
+    Register(0x87, HandlerAddress(&ScriptCommand::GETBASEITEMTYPE), "COMMAND_GETBASEITEMTYPE");
+    Register(0x88, HandlerAddress(&ScriptCommand::GETITEMMATERIALTYPE), "COMMAND_GETITEMMATERIALTYPE");
+    Register(0x89, HandlerAddress(&ScriptCommand::SETITEMMATERIALTYPE), "COMMAND_SETITEMMATERIALTYPE");
+    Register(0x171, HandlerAddress(&ScriptCommand::GETITEMMATERIALPROGRESSION), "COMMAND_GETITEMMATERIALPROGRESSION");
+    Register(0xb4, HandlerAddress(&ScriptCommand::GETITEMSININVENTORY), "COMMAND_GETITEMSININVENTORY");
+    Register(0xbe, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_GETITEMABILITYID");
+    Register(0xbf, HandlerAddress(&ScriptCommand::SETITEMABILITYID), "COMMAND_SETITEMABILITYID");
+    Register(0x131, HandlerAddress(&ScriptCommand::GETITEMSTAT), "COMMAND_GETITEMSTAT");
+    Register(0x32c, HandlerAddress(&ScriptCommand::CANUSEITEM), "COMMAND_CANUSEITEM");
+    Register(0x32d, HandlerAddress(&ScriptCommand::SetObjectProperty), "COMMAND_SETCRREATURECANUSEITEM");
+    Register(0x285, HandlerAddress(&ScriptCommand::SetObjectProperty), "COMMAND_SETITEMDAMAGED");
+    Register(0x286, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_GETITEMDAMAGED");
+    Register(0x281, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_ISITEMSTEALABLE");
+    Register(0x170, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_GETITEMUNIQUE");
+    Register(0x335, HandlerAddress(&ScriptCommand::GETITEMSUBITEMS), "COMMAND_GETITEMSUBITEMS");
+    Register(0x336, HandlerAddress(&ScriptCommand::ADDITEMSUBITEM), "COMMAND_ADDITEMSUBITEM");
+    Register(0x337, HandlerAddress(&ScriptCommand::REMOVEITEMSUBITEM), "COMMAND_REMOVEITEMSUBITEM");
+    Register(0x154, HandlerAddress(&ScriptCommand::LOADITEMSFROMTEMPLATE), "COMMAND_LOADITEMSFROMTEMPLATE");
+    Register(0x166, HandlerAddress(&ScriptCommand::GETITEMEQUIPSLOT), "COMMAND_GETITEMEQUIPSLOT");
+    Register(0x177, HandlerAddress(&ScriptCommand::SETITEMIRREMOVABLE), "COMMAND_SETITEMIRREMOVABLE");
+    Register(0x178, HandlerAddress(&ScriptCommand::ISITEMIRREMOVABLE), "COMMAND_ISITEMIRREMOVABLE");
+    Register(0x179, HandlerAddress(&ScriptCommand::SETITEMINDESTRUCTIBLE), "COMMAND_SETITEMINDESTRUCTIBLE");
+    Register(0x17a, HandlerAddress(&ScriptCommand::ISITEMINDESTRUCTIBLE), "COMMAND_ISITEMINDESTRUCTIBLE");
+    Register(0x12f, HandlerAddress(&ScriptCommand::ADDITEMPROPERTY), "COMMAND_ADDITEMPROPERTY");
+    Register(0x130, HandlerAddress(&ScriptCommand::REMOVEITEMPROPERTY), "COMMAND_REMOVEITEMPROPERTY");
+    Register(0x13c, HandlerAddress(&ScriptCommand::GETITEMPROPERTIES), "COMMAND_GETITEMPROPERTIES");
+    Register(0x310, HandlerAddress(&ScriptCommand::GETITEMPROPERTYPOWER), "COMMAND_GETITEMPROPERTYPOWER");
+    Register(0x18b, HandlerAddress(&ScriptCommand::GETPARTYPOOLLIST), "COMMAND_GETPARTYPOOLLIST");
+    Register(0x18c, HandlerAddress(&ScriptCommand::ADDTOPARTY), "COMMAND_ADDTOPARTY");
+    Register(0x18d, HandlerAddress(&ScriptCommand::REMOVEFROMPARTY), "COMMAND_REMOVEFROMPARTY");
+    Register(0x18e, HandlerAddress(&ScriptCommand::GETPARTYSIZE), "COMMAND_GETPARTYSIZE");
+    Register(0x1f8, HandlerAddress(&ScriptCommand::GETPARTYLIST), "COMMAND_GETPARTYLIST");
+    Register(399, HandlerAddress(&ScriptCommand::GETFOLLOWERSTATE), "COMMAND_GETFOLLOWERSTATE");
+    Register(0x2c2, HandlerAddress(&ScriptCommand::SETFOLLOWERSTATE), "COMMAND_SETFOLLOWERSTATE");
+    Register(400, HandlerAddress(&ScriptCommand::GETFOLLOWERSUBSTATE), "COMMAND_GETFOLLOWERSUBSTATE");
+    Register(0x90, HandlerAddress(&ScriptCommand::SETFOLLOWERSUBSTATE), "COMMAND_SETFOLLOWERSUBSTATE");
+    Register(0x92, HandlerAddress(&ScriptCommand::ISFOLLOWERLOCKED), "COMMAND_ISFOLLOWERLOCKED");
+    Register(0x93, HandlerAddress(&ScriptCommand::SETFOLLOWERLOCKED), "COMMAND_SETFOLLOWERLOCKED");
+    Register(0x300, HandlerAddress(&ScriptCommand::GETFOLLOWPARTYLEADER), "COMMAND_GETFOLLOWPARTYLEADER");
+    Register(0x301, HandlerAddress(&ScriptCommand::SETFOLLOWPARTYLEADER), "COMMAND_SETFOLLOWPARTYLEADER");
+    Register(0x81, HandlerAddress(&ScriptCommand::ISFOLLOWER), "COMMAND_ISFOLLOWER");
+    Register(0x2ca, HandlerAddress(&ScriptCommand::ISCONTROLLED), "COMMAND_ISCONTROLLED");
+    Register(0x303, HandlerAddress(&ScriptCommand::SHOWDEATHSCREEN), "COMMAND_SHOWDEATHSCREEN");
+    Register(0x141, HandlerAddress(&ScriptCommand::SETDEATHHINT), "COMMAND_SETDEATHHINT");
+    Register(0x142, HandlerAddress(&ScriptCommand::SETLOADHINT), "COMMAND_SETLOADHINT");
+    Register(0x169, HandlerAddress(&ScriptCommand::IgnoreString), "COMMAND_SETLOADIMAGE");
+    Register(0x32e, HandlerAddress(&ScriptCommand::SETCONTROLLABLE), "COMMAND_SETCONTROLLABLE");
+    Register(0x32f, HandlerAddress(&ScriptCommand::SETPRIMARYCONTROLLED), "COMMAND_SETPRIMARYCONTROLLED");
+    Register(0x144, HandlerAddress(&ScriptCommand::ADJUSTFOLLOWERAPPROVAL), "COMMAND_ADJUSTFOLLOWERAPPROVAL");
+    Register(0x26e, HandlerAddress(&ScriptCommand::GETFOLLOWERAPPROVAL), "COMMAND_GETFOLLOWERAPPROVAL");
+    Register(0x17e, HandlerAddress(&ScriptCommand::SETFOLLOWERAPPROVALENABLED), "COMMAND_SETFOLLOWERAPPROVALENABLED");
+    Register(0x33d, HandlerAddress(&ScriptCommand::SETFOLLOWERAPPROVALDESCRIPTION),
+             "COMMAND_SETFOLLOWERAPPROVALDESCRIPTION");
+    Register(0x270, HandlerAddress(&ScriptCommand::GETPARTYLEADER), "COMMAND_GETPARTYLEADER");
+    Register(0x271, HandlerAddress(&ScriptCommand::SETPARTYLEADER), "COMMAND_SETPARTYLEADER");
+    Register(0x15f, HandlerAddress(&ScriptCommand::ADDNONPARTYFOLLOWER), "COMMAND_ADDNONPARTYFOLLOWER");
+    Register(0x160, HandlerAddress(&ScriptCommand::REMOVENONPARTYFOLLOWER), "COMMAND_REMOVENONPARTYFOLLOWER");
+    Register(0x2d8, HandlerAddress(&ScriptCommand::GETFOLLOWERWOULDBELOCATION), "COMMAND_GETFOLLOWERWOULDBELOCATION");
+    Register(0x351, HandlerAddress(&ScriptCommand::SETCAMERAZOOM), "COMMAND_SETCAMERAZOOM");
+    Register(0x13d, HandlerAddress(&ScriptCommand::GETPACKAGE), "COMMAND_GETPACKAGE");
+    Register(0x13e, HandlerAddress(&ScriptCommand::GETPACKAGEAI), "COMMAND_GETPACKAGEAI");
+    Register(0x313, HandlerAddress(&ScriptCommand::ISPARTYAIENABLED), "COMMAND_ISPARTYAIENABLED");
+    Register(0x304, HandlerAddress(&ScriptCommand::GETNUMTACTICS), "COMMAND_GETNUMTACTICS");
+    Register(0x305, HandlerAddress(&ScriptCommand::SETNUMTACTICS), "COMMAND_SETNUMTACTICS");
+    Register(0x306, HandlerAddress(&ScriptCommand::ISTACTICENABLED), "COMMAND_ISTACTICENABLED");
+    Register(0x307, HandlerAddress(&ScriptCommand::GETTACTICTARGETTYPE), "COMMAND_GETTACTICTARGETTYPE");
+    Register(0x174, HandlerAddress(&ScriptCommand::GETTACTICTARGETOBJECT), "COMMAND_GETTACTICTARGETOBJECT");
+    Register(0x308, HandlerAddress(&ScriptCommand::GETTACTICCONDITION), "COMMAND_GETTACTICCONDITION");
+    Register(0x175, HandlerAddress(&ScriptCommand::GETTACTICCONDITIONOBJECT), "COMMAND_GETTACTICCONDITIONOBJECT");
+    Register(0x309, HandlerAddress(&ScriptCommand::GETTACTICCOMMAND), "COMMAND_GETTACTICCOMMAND");
+    Register(0x30a, HandlerAddress(&ScriptCommand::GETTACTICCOMMANDPARAM), "COMMAND_GETTACTICCOMMANDPARAM");
+    Register(0x176, HandlerAddress(&ScriptCommand::GETTACTICCOMMANDITEM), "COMMAND_GETTACTICCOMMANDITEM");
+    Register(0x13f, HandlerAddress(&ScriptCommand::SETTACTICENTRY), "COMMAND_SETTACTICENTRY");
+    Register(0x16d, HandlerAddress(&ScriptCommand::GETTACTICPRESETID), "COMMAND_GETTACTICPRESETID");
+    Register(0x16e, HandlerAddress(&ScriptCommand::SETTACTICPRESETID), "COMMAND_SETTACTICPRESETID");
+    Register(0x16f, HandlerAddress(&ScriptCommand::ADDTACTICPRESETID), "COMMAND_ADDTACTICPRESETID");
+    Register(0x191, HandlerAddress(&ScriptCommand::GETITEMINEQUIPSLOT), "COMMAND_GETITEMINEQUIPSLOT");
+    Register(0x192, (void *)0, "COMMAND_ADDITEMTOINVENTORY");
+    Register(0x193, HandlerAddress(&ScriptCommand::REMOVEITEMFROMINVENTORY), "COMMAND_REMOVEITEMFROMINVENTORY");
+    Register(0x17b, HandlerAddress(&ScriptCommand::REMOVEITEMSBYTAG), "COMMAND_REMOVEITEMSBYTAG");
+    Register(0x17c, HandlerAddress(&ScriptCommand::COUNTITEMSBYTAG), "COMMAND_COUNTITEMSBYTAG");
+    Register(0x196, HandlerAddress(&ScriptCommand::ADDGOLD), "COMMAND_ADDGOLD");
+    Register(0x197, (void *)0, "COMMAND_REMOVEGOLD");
+    Register(0x198, HandlerAddress(&ScriptCommand::GETGOLD), "COMMAND_GETGOLD");
+    Register(0x199, HandlerAddress(&ScriptCommand::SETGOLD), "COMMAND_SETGOLD");
+    Register(0x19a, HandlerAddress(&ScriptCommand::OPENINVENTORY), "COMMAND_OPENINVENTORY");
+    Register(0x2a3, HandlerAddress(&ScriptCommand::GETITEMPOSSESSEDBY), "COMMAND_GETITEMPOSSESSEDBY");
+    Register(0x111, HandlerAddress(&ScriptCommand::SWITCHWEAPONSET), "COMMAND_SWITCHWEAPONSET");
+    Register(0xa7, HandlerAddress(&ScriptCommand::GETACTIVEWEAPONSET), "COMMAND_GETACTIVEWEAPONSET");
+    Register(0x188, HandlerAddress(&ScriptCommand::EquipOrUnequipItem), "COMMAND_EQUIPITEM");
+    Register(0x189, HandlerAddress(&ScriptCommand::EquipOrUnequipItem), "COMMAND_UNEQUIPITEM");
+    Register(0xa0, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_GETWEAPONSUNSHEATHEDSTATUS");
+    Register(0x187, HandlerAddress(&ScriptCommand::SETCANCHANGEEQUIPMENT), "COMMAND_SETCANCHANGEEQUIPMENT");
+    Register(0x194, HandlerAddress(&ScriptCommand::GETMAXINVENTORYSIZE), "COMMAND_GETMAXINVENTORYSIZE");
+    Register(0x195, HandlerAddress(&ScriptCommand::SETMAXINVENTORYSIZE), "COMMAND_SETMAXINVENTORYSIZE");
+    Register(0x159, HandlerAddress(&ScriptCommand::STOREPARTYINVENTORY), "COMMAND_STOREPARTYINVENTORY");
+    Register(0x15a, HandlerAddress(&ScriptCommand::STOREFOLLOWERINVENTORY), "COMMAND_STOREFOLLOWERINVENTORY");
+    Register(0x15b, HandlerAddress(&ScriptCommand::RESTOREPARTYINVENTORY), "COMMAND_RESTOREPARTYINVENTORY");
+    Register(0x15c, HandlerAddress(&ScriptCommand::RESTOREFOLLOWERINVENTORY), "COMMAND_RESTOREFOLLOWERINVENTORY");
+    Register(0x15d, HandlerAddress(&ScriptCommand::MOVEITEM), "COMMAND_MOVEITEM");
+    Register(0x15e, HandlerAddress(&ScriptCommand::MOVEALLITEMS), "COMMAND_MOVEALLITEMS");
+    Register(0x19b, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_GETTRAPDETECTIONDIFFICULTY");
+    Register(0x19c, (void *)0, "COMMAND_SETTRAPDETECTIONDIFFICULTY");
+    Register(0x19d, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_GETTRAPDISARMDIFFICULTY");
+    Register(0x19e, (void *)0, "COMMAND_SETTRAPDISARMDIFFICULTY");
+    Register(0x19f, (void *)0, "COMMAND_ISTRAPDETECTED");
+    Register(0x1a0, HandlerAddress(&ScriptCommand::SETTRAPDETECTED), "COMMAND_SETTRAPDETECTED");
+    Register(0x1a1, (void *)0, "COMMAND_ISTRAPDISARMED");
+    Register(0x1a2, (void *)0, "COMMAND_SETTRAPDISARMED");
+    Register(0x1a3, (void *)0, "COMMAND_ISTRAPPED");
+    Register(0x1a4, (void *)0, "COMMAND_SETTRAPPED");
+    Register(0x1a5, (void *)0, "COMMAND_ISLOCKED");
+    Register(0x1a6, (void *)0, "COMMAND_SETLOCKED");
+    Register(0x1a7, (void *)0, "COMMAND_GETUNLOCKDIFFICULTY");
+    Register(0x1a8, (void *)0, "COMMAND_SETUNLOCKDIFFICULTY");
+    Register(0x1a9, (void *)0, "COMMAND_ISKEYREQUIRED");
+    Register(0x1aa, (void *)0, "COMMAND_SETKEYREQUIRED");
+    Register(0x1ab, (void *)0, "COMMAND_ISREMOVEKEYAFTERUSE");
+    Register(0x1ac, (void *)0, "COMMAND_SETREMOVEKEYAFTERUSE");
+    Register(0x1ad, (void *)0, "COMMAND_GETUNLOCKKEYTAG");
+    Register(0x1ae, (void *)0, "COMMAND_SETUNLOCKKEYTAG");
+    Register(0x1af, (void *)0, "COMMAND_GETTRAPCREATOR");
+    Register(0x1b0, (void *)0, "COMMAND_SETTRAPCREATOR");
+    Register(0x1b1, HandlerAddress(&ScriptCommand::GetNearestObjects), "COMMAND_GETNEARESTOBJECT");
+    Register(0x1b2, HandlerAddress(&ScriptCommand::GetNearestObjects), "COMMAND_GETNEARESTOBJECTTOLOCATION");
+    Register(0x1b3, HandlerAddress(&ScriptCommand::GetNearestObjects), "COMMAND_GETNEARESTOBJECTBYTAG");
+    Register(0x1b4, HandlerAddress(&ScriptCommand::GetNearestObjects), "COMMAND_GETNEARESTOBJECTBYGROUP");
+    Register(0x7f, HandlerAddress(&ScriptCommand::GetNearestObjects), "COMMAND_GETNEARESTOBJECTBYHOSTILITY");
+    Register(0x168, HandlerAddress(&ScriptCommand::GETSINGLENEARESTOBJECTBYTAG), "COMMAND_GETSINGLENEARESTOBJECTBYTAG");
+    Register(0xa4, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_ISPERCEIVINGHOSTILE");
+    Register(0xa5, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_ISPARTYPERCEIVINGHOSTILE");
+    Register(0xa6, HandlerAddress(&ScriptCommand::TRIGGERPERCEPTION), "COMMAND_TRIGGERPERCEPTION");
+    Register(0xa9, HandlerAddress(&ScriptCommand::GETPERCEIVEDCREATURELIST), "COMMAND_GETPERCEIVEDCREATURELIST");
+    Register(0xaa, HandlerAddress(&ScriptCommand::IsPerceivingOrInAOE), "COMMAND_ISPERCEIVING");
+    Register(0x1be, HandlerAddress(&ScriptCommand::CLEARPERCEPTIONLIST), "COMMAND_CLEARPERCEPTIONLIST");
+    Register(0x1b5, (void *)0, "COMMAND_SPEAKONELINERCONVERSATION");
+    Register(0x1b6, HandlerAddress(&ScriptCommand::GETPCSPEAKER), "COMMAND_GETPCSPEAKER");
+    Register(0x1b7, (void *)0, "COMMAND_GETLASTSPEAKER");
+    Register(0x1b8, HandlerAddress(&ScriptCommand::BEGINCONVERSATION), "COMMAND_BEGINCONVERSATION");
+    Register(0x1b9, (void *)0, "COMMAND_SETCUSTOMTOKEN");
+    Register(0x1ba, (void *)0, "COMMAND_INCONVERSATION");
+    Register(0x1bb, HandlerAddress(&ScriptCommand::GETCONVERSATIONENTRYPARAMETER),
+             "COMMAND_GETCONVERSATIONENTRYPARAMETER");
+    Register(0x1bc, HandlerAddress(&ScriptCommand::HASCONVERSATION), "COMMAND_HASCONVERSATION");
+    Register(0x158, HandlerAddress(&ScriptCommand::DIALOGISAMBIENT), "COMMAND_DIALOGISAMBIENT");
+    Register(0x278, HandlerAddress(&ScriptCommand::BEGINSLIDESHOW), "COMMAND_BEGINSLIDESHOW");
+    Register(0x272, HandlerAddress(&ScriptCommand::CLEARAMBIENTDIALOGS), "COMMAND_CLEARAMBIENTDIALOGS");
+    Register(0x1bf, HandlerAddress(&ScriptCommand::OPENSTORE), "COMMAND_OPENSTORE");
+    Register(0x1c0, HandlerAddress(&ScriptCommand::STOREGETMONEY_STORESETMONEY), "COMMAND_STOREGETMONEY");
+    Register(0x1c1, HandlerAddress(&ScriptCommand::STOREGETMONEY_STORESETMONEY), "COMMAND_STORESETMONEY");
+    Register(0x1c2, HandlerAddress(&ScriptCommand::STOREGETMAXBUYPRICE), "COMMAND_STOREGETMAXBUYPRICE");
+    Register(0x1c3, HandlerAddress(&ScriptCommand::STORESETMAXBUYPRICE), "COMMAND_STORESETMAXBUYPRICE");
+    Register(0x1c4, HandlerAddress(&ScriptCommand::STOREGETMARKUP_STOREGETMARKDOWN), "COMMAND_STOREGETMARKUP");
+    Register(0x1c5, HandlerAddress(&ScriptCommand::STORESETMARKUP), "COMMAND_STORESETMARKUP");
+    Register(0x139, HandlerAddress(&ScriptCommand::STOREGETMARKUP_STOREGETMARKDOWN), "COMMAND_STOREGETMARKDOWN");
+    Register(0x13a, HandlerAddress(&ScriptCommand::STORESETMARKDOWN), "COMMAND_STORESETMARKDOWN");
+    Register(0x27c, HandlerAddress(&ScriptCommand::OPENITEMUPGRADEGUI), "COMMAND_OPENITEMUPGRADEGUI");
+    Register(0x1c6, HandlerAddress(&ScriptCommand::LOCATION), "COMMAND_LOCATION");
+    Register(0x1c7, HandlerAddress(&ScriptCommand::ISLOCATIONVALID), "COMMAND_ISLOCATIONVALID");
+    Register(0x1c8, HandlerAddress(&ScriptCommand::ISLOCATIONSAFE), "COMMAND_ISLOCATIONSAFE");
+    Register(0x293, HandlerAddress(&ScriptCommand::GETSAFELOCATION), "COMMAND_GETSAFELOCATION");
+    Register(0x1c9, HandlerAddress(&ScriptCommand::GETLOCATION), "COMMAND_GETLOCATION");
+    Register(0x1ca, HandlerAddress(&ScriptCommand::SETLOCATION), "COMMAND_SETLOCATION");
+    Register(0x1cb, HandlerAddress(&ScriptCommand::GETPOSITIONFROMLOCATION), "COMMAND_GETPOSITIONFROMLOCATION");
+    Register(0x1cc, HandlerAddress(&ScriptCommand::SETLOCATIONPOSITION), "COMMAND_SETLOCATIONPOSITION");
+    Register(0x1cd, HandlerAddress(&ScriptCommand::GETAREAFROMLOCATION), "COMMAND_GETAREAFROMLOCATION");
+    Register(0x1ce, HandlerAddress(&ScriptCommand::SETLOCATIONAREA), "COMMAND_SETLOCATIONAREA");
+    Register(0x1cf, HandlerAddress(&ScriptCommand::GETFACINGFROMLOCATION), "COMMAND_GETFACINGFROMLOCATION");
+    Register(0x292, HandlerAddress(&ScriptCommand::SETLOCATIONFACING), "COMMAND_SETLOCATIONFACING");
+    Register(0x1d0, HandlerAddress(&ScriptCommand::GETORIENTATIONFROMLOCATION), "COMMAND_GETORIENTATIONFROMLOCATION");
+    Register(0x1d1, HandlerAddress(&ScriptCommand::SETLOCATIONORIENTATION), "COMMAND_SETLOCATIONORIENTATION");
+    Register(0x1d2, HandlerAddress(&ScriptCommand::GETGROUPHOSTILITY), "COMMAND_GETGROUPHOSTILITY");
+    Register(0x1d3, HandlerAddress(&ScriptCommand::SETGROUPHOSTILITY), "COMMAND_SETGROUPHOSTILITY");
+    Register(0x1d4, HandlerAddress(&ScriptCommand::ISHOSTILE), "COMMAND_ISHOSTILE");
+    Register(0x1d5, HandlerAddress(&ScriptCommand::GETGROUPID), "COMMAND_GETGROUPID");
+    Register(0x1d6, HandlerAddress(&ScriptCommand::SETGROUPID), "COMMAND_SETGROUPID");
+    Register(0x1d7, HandlerAddress(&ScriptCommand::SETREACTIONOVERRIDE), "COMMAND_SETREACTIONOVERRIDE");
+    Register(0x29d, HandlerAddress(&ScriptCommand::RESETREACTION), "COMMAND_RESETREACTION");
+    Register(0x326, HandlerAddress(&ScriptCommand::SETTEAMID), "COMMAND_SETTEAMID");
+    Register(0x327, HandlerAddress(&ScriptCommand::GETTEAMID), "COMMAND_GETTEAMID");
+    Register(0x328, HandlerAddress(&ScriptCommand::GETTEAM), "COMMAND_GETTEAM");
+    Register(0x1d8, (void *)0, "COMMAND_SENDMESSAGETOPLAYER");
+    Register(0x1d9, (void *)0, "COMMAND_SENDMESSAGETOPLAYERBYSTRREF");
+    Register(0x1da, (void *)0, "COMMAND_SENDMESSAGETOGM");
+    Register(0x1db, (void *)0, "COMMAND_SENDFEEDBACKTOPLAYER");
+    Register(0x1dc, (void *)0, "COMMAND_SENDFEEDBACKTOPLAYERBYSTRREF");
+    Register(0x1dd, HandlerAddress(&ScriptCommand::PLAYSOUND), "COMMAND_PLAYSOUND");
+    Register(0x1de, HandlerAddress(&ScriptCommand::STOPSOUND), "COMMAND_STOPSOUND");
+    Register(0x1df, HandlerAddress(&ScriptCommand::PLAYSOUNDSET), "COMMAND_PLAYSOUNDSET");
+    Register(0x1e0, HandlerAddress(&ScriptCommand::SOUNDOBJECTPLAY), "COMMAND_SOUNDOBJECTPLAY");
+    Register(0x1e1, HandlerAddress(&ScriptCommand::SOUNDOBJECTSTOP), "COMMAND_SOUNDOBJECTSTOP");
+    Register(0x1e2, (void *)0, "COMMAND_SOUND_NOTUSED1");
+    Register(0x1e3, (void *)0, "COMMAND_SOUND_NOTUSED2");
+    Register(0x1e4, HandlerAddress(&ScriptCommand::PlayOrStopMusic), "COMMAND_PLAYMUSIC");
+    Register(0x1e5, HandlerAddress(&ScriptCommand::PlayOrStopMusic), "COMMAND_STOPMUSIC");
+    Register(0x1e6, HandlerAddress(&ScriptCommand::MUSIC_SETINTENSITY), "COMMAND_MUSIC_SETINTENSITY");
+    Register(0x1e7, HandlerAddress(&ScriptCommand::ACTIVATE_SOUND_BY_TAG), "COMMAND_ACTIVATE_SOUND_BY_TAG");
+    Register(0x1e8, HandlerAddress(&ScriptCommand::SET_MUSIC_VOLUME_STATE_BY_TAG),
+             "COMMAND_SET_MUSIC_VOLUME_STATE_BY_TAG");
+    Register(0x1e9, (void *)0, "COMMAND_SOUND_NOTUSED5");
+    Register(0x1ea, (void *)0, "COMMAND_SOUND_NOTUSED6");
+    Register(0x1eb, (void *)0, "COMMAND_SOUND_NOTUSED7");
+    Register(0x1ec, (void *)0, "COMMAND_SOUND_NOTUSED8");
+    Register(0x1ed, (void *)0, "COMMAND_SOUND_NOTUSED9");
+    Register(0x1ee, (void *)0, "COMMAND_SOUND_NOTUSED10");
+    Register(0xb6, HandlerAddress(&ScriptCommand::SETSOUNDSET), "COMMAND_SETSOUNDSET");
+    Register(0x1ef, (void *)0, "COMMAND_SETTIME");
+    Register(0x1f0, (void *)0, "COMMAND_GETTIMEHOUR");
+    Register(0x1f1, (void *)0, "COMMAND_GETTIMEMINUTE");
+    Register(0x1f2, (void *)0, "COMMAND_GETTIMESECOND");
+    Register(499, (void *)0, "COMMAND_GETTIMEMILLISECOND");
+    Register(0x33e, HandlerAddress(&ScriptCommand::GETTIMEPLAYEDSECOND), "COMMAND_GETTIMEPLAYEDSECOND");
+    Register(500, HandlerAddress(&ScriptCommand::ISHERO), "COMMAND_ISHERO");
+    Register(0x1f5, (void *)0, "COMMAND_ISGM");
+    Register(0x1f6, HandlerAddress(&ScriptCommand::GETHERO), "COMMAND_GETHERO");
+    Register(0xa8, HandlerAddress(&ScriptCommand::GETCONTROLLED), "COMMAND_GETCONTROLLED");
+    Register(0x1f7, (void *)0, "COMMAND_ISPLAYERVALID");
+    Register(0x53, HandlerAddress(&ScriptCommand::GETPARTY), "COMMAND_GETPARTY");
+    Register(0x1f9, (void *)0, "COMMAND_GETPLAYERPUBLICCDKEY");
+    Register(0x1fa, (void *)0, "COMMAND_GETPLAYERIPADDRESS");
+    Register(0x1fb, (void *)0, "COMMAND_GETPLAYERNAME");
+    Register(0x1fc, (void *)0, "COMMAND_GETSTARTLOCATION");
+    Register(0x1fd, (void *)0, "COMMAND_KICKPLAYER");
+    Register(0x1fe, (void *)0, "COMMAND_BANPLAYER");
+    Register(0x1ff, (void *)0, "COMMAND_UNBANPLAYER");
+    Register(0x200, (void *)0, "COMMAND_ENDGAME");
+    Register(0x201, HandlerAddress(&ScriptCommand::AUTOSAVE), "COMMAND_AUTOSAVE");
+    Register(0x202, (void *)0, "COMMAND_SAVEGAME");
+    Register(0x203, (void *)0, "COMMAND_EXPORTCHARACTER");
+    Register(0x204, (void *)0, "COMMAND_EXPORTALLCHARACTERS");
+    Register(0x205, (void *)0, "COMMAND_EXPLOREAREA");
+    Register(0x206, (void *)0, "COMMAND_UNEXPLOREAREA");
+    Register(0x207, (void *)0, "COMMAND_DISABLEMINIMAP");
+    Register(0x208, (void *)0, "COMMAND_EXPLOREOBJECTRADIUS");
+    Register(0x209, (void *)0, "COMMAND_UNEXPLOREOBJECTRADIUS");
+    Register(0x340, HandlerAddress(&ScriptCommand::SAVEGAMEPOSTCAMPAIGN), "COMMAND_SAVEGAMEPOSTCAMPAIGN");
+    Register(0x2f0, HandlerAddress(&ScriptCommand::SETWORLDMAPGUISTATUS), "COMMAND_SETWORLDMAPGUISTATUS");
+    Register(0x2f1, HandlerAddress(&ScriptCommand::SETWORLDMAPLOCATIONSTATUS), "COMMAND_SETWORLDMAPLOCATIONSTATUS");
+    Register(0x2f2, HandlerAddress(&ScriptCommand::SETWORLDMAPPLAYERLOCATION), "COMMAND_SETWORLDMAPPLAYERLOCATION");
+    Register(0x2f3, HandlerAddress(&ScriptCommand::SETWORLDMAPPRIMARY), "COMMAND_SETWORLDMAPPRIMARY");
+    Register(0x2f4, HandlerAddress(&ScriptCommand::SETWORLDMAPSECONDARY), "COMMAND_SETWORLDMAPSECONDARY");
+    Register(0x2f5, HandlerAddress(&ScriptCommand::OPENPRIMARYWORLDMAP), "COMMAND_OPENPRIMARYWORLDMAP");
+    Register(0x183, HandlerAddress(&ScriptCommand::CLOSEPRIMARYWORLDMAP), "COMMAND_CLOSEPRIMARYWORLDMAP");
+    Register(0x135, HandlerAddress(&ScriptCommand::OPENFADEMAP), "COMMAND_OPENFADEMAP");
+    Register(0x14c, HandlerAddress(&ScriptCommand::REVEALCURRENTMAP), "COMMAND_REVEALCURRENTMAP");
+    Register(0x2b8, HandlerAddress(&ScriptCommand::WORLDMAPSTARTTRAVELLING), "COMMAND_WORLDMAPSTARTTRAVELLING");
+    Register(0x2b9, HandlerAddress(&ScriptCommand::WORLDMAPCOMPLETERANDOMENCOUNTER),
+             "COMMAND_WORLDMAPCOMPLETERANDOMENCOUNTER");
+    Register(600, HandlerAddress(&ScriptCommand::SETWORLDMAPLOCATIONLOCNAME), "COMMAND_SETWORLDMAPLOCATIONLOCNAME");
+    Register(0x20b, (void *)0, "COMMAND_GETSPELLTARGETOBJECT");
+    Register(0x20c, (void *)0, "COMMAND_GETSPELLTARGETLOCATION");
+    Register(0x20a, HandlerAddress(&ScriptCommand::GetAreaOrAttackTarget), "COMMAND_GETATTACKTARGET");
+    Register(0x20d, HandlerAddress(&ScriptCommand::SETCOMBATSTATE), "COMMAND_SETCOMBATSTATE");
+    Register(0x20e, HandlerAddress(&ScriptCommand::GETCOMBATSTATE), "COMMAND_GETCOMBATSTATE");
+    Register(0x2d5, HandlerAddress(&ScriptCommand::SETMODALABILITY), "COMMAND_SETMODALABILITY");
+    Register(0x2d6, HandlerAddress(&ScriptCommand::ISMODALABILITYACTIVE), "COMMAND_ISMODALABILITYACTIVE");
+    Register(0x2b5, HandlerAddress(&ScriptCommand::GetWeaponCombatStat), "COMMAND_GETWEAPONATTACKRATING");
+    Register(699, HandlerAddress(&ScriptCommand::GetWeaponCombatStat), "COMMAND_GETWEAPONBASEDAMAGE");
+    Register(700, HandlerAddress(&ScriptCommand::GetWeaponCombatStat), "COMMAND_GETCREATURESTRENGTHMODIFIER");
+    Register(0x2bd, HandlerAddress(&ScriptCommand::GetWeaponCombatStat), "COMMAND_GETWEAPONSTRENGTHMODIFIER");
+    Register(0x2bf, HandlerAddress(&ScriptCommand::GetWeaponCombatStat), "COMMAND_GETWEAPONARMOURPENETRATION");
+    Register(0x2b3, HandlerAddress(&ScriptCommand::SETATTACKRESULT), "COMMAND_SETATTACKRESULT");
+    Register(0x2cb, HandlerAddress(&ScriptCommand::SETABILITYRESULT), "COMMAND_SETABILITYRESULT");
+    Register(0x2b7, HandlerAddress(&ScriptCommand::RETRIEVEATTACKIMPACTDAMAGEEFFECT),
+             "COMMAND_RETRIEVEATTACKIMPACTDAMAGEEFFECT");
+    Register(0x2a0, HandlerAddress(&ScriptCommand::SPAWNBODYBAG), "COMMAND_SPAWNBODYBAG");
+    Register(0xb9, HandlerAddress(&ScriptCommand::ENABLEWEAPONTRAIL), "COMMAND_ENABLEWEAPONTRAIL");
+    Register(0xc2, HandlerAddress(&ScriptCommand::SETCOOLDOWN), "COMMAND_SETCOOLDOWN");
+    Register(0xc3, HandlerAddress(&ScriptCommand::GETREMAININGCOOLDOWN), "COMMAND_GETREMAININGCOOLDOWN");
+    Register(0x330, HandlerAddress(&ScriptCommand::GETCONDITIONEDABILITIES), "COMMAND_GETCONDITIONEDABILITIES");
+    Register(0x333, HandlerAddress(&ScriptCommand::CANUSECONDITIONEDABILITY), "COMMAND_CANUSECONDITIONEDABILITY");
+    Register(0x140, HandlerAddress(&ScriptCommand::CLEARABILITYLIST), "COMMAND_CLEARABILITYLIST");
+    Register(0x162, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_GETWEAPONSTYLE");
+    Register(0x211, HandlerAddress(&ScriptCommand::GETGAMEMODE), "COMMAND_GETGAMEMODE");
+    Register(0x212, HandlerAddress(&ScriptCommand::SETGAMEMODE), "COMMAND_SETGAMEMODE");
+    Register(0x16a, HandlerAddress(&ScriptCommand::SHOWSTARTMENU), "COMMAND_SHOWSTARTMENU");
+    Register(0xbc, HandlerAddress(&ScriptCommand::TOGGLEGAMEPAUSE), "COMMAND_TOGGLEGAMEPAUSE");
+    Register(0xbd, HandlerAddress(&ScriptCommand::GETAUTOPAUSECOMBATSTATUS), "COMMAND_GETAUTOPAUSECOMBATSTATUS");
+    Register(0x213, (void *)0, "COMMAND_COMMAND");
+    Register(0x214, (void *)0, "COMMAND_ISCOMMANDVALID");
+    Register(0x215, HandlerAddress(&ScriptCommand::ADDCOMMAND), "COMMAND_ADDCOMMAND");
+    Register(0x274, HandlerAddress(&ScriptCommand::ISCOMMANDPLAYERISSUED), "COMMAND_ISCOMMANDPLAYERISSUED");
+    Register(0x216, HandlerAddress(&ScriptCommand::REMOVECOMMANDBYINDEX), "COMMAND_REMOVECOMMANDBYINDEX");
+    Register(0x217, HandlerAddress(&ScriptCommand::REMOVECOMMAND), "COMMAND_REMOVECOMMAND");
+    Register(0x219, (void *)0, "COMMAND_INSERTCOMMAND");
+    Register(0x21a, HandlerAddress(&ScriptCommand::CLEARALLCOMMANDS), "COMMAND_CLEARALLCOMMANDS");
+    Register(0x14, HandlerAddress(&ScriptCommand::GETPREVIOUSCOMMAND), "COMMAND_GETPREVIOUSCOMMAND");
+    Register(0x21b, HandlerAddress(&ScriptCommand::GETCURRENTCOMMAND), "COMMAND_GETCURRENTCOMMAND");
+    Register(0x21c, HandlerAddress(&ScriptCommand::CLEARCURRENTCOMMAND), "COMMAND_CLEARCURRENTCOMMAND");
+    Register(0x218, HandlerAddress(&ScriptCommand::GETCOMMANDBYINDEX), "COMMAND_GETCOMMANDBYINDEX");
+    Register(0x2d4, HandlerAddress(&ScriptCommand::GETCOMMANDQUEUESIZE), "COMMAND_GETCOMMANDQUEUESIZE");
+    Register(0x21d, HandlerAddress(&ScriptCommand::GETCOMMANDTYPE), "COMMAND_GETCOMMANDTYPE");
+    Register(0x21e, (void *)0, "COMMAND_SETCOMMANDTYPE");
+    Register(0x2da, HandlerAddress(&ScriptCommand::GETCOMMANDPRIORITY), "COMMAND_GETCOMMANDPRIORITY");
+    Register(0x21f, (void *)0, "COMMAND_GETCOMMANDID");
+    Register(0x220, HandlerAddress(&ScriptCommand::GETCOMMANDINT), "COMMAND_GETCOMMANDINT");
+    Register(0x221, HandlerAddress(&ScriptCommand::SETCOMMANDINT), "COMMAND_SETCOMMANDINT");
+    Register(0x222, HandlerAddress(&ScriptCommand::GETCOMMANDFLOAT), "COMMAND_GETCOMMANDFLOAT");
+    Register(0x223, HandlerAddress(&ScriptCommand::SETCOMMANDFLOAT), "COMMAND_SETCOMMANDFLOAT");
+    Register(0x224, (void *)0, "COMMAND_GETCOMMANDBOOL");
+    Register(0x225, (void *)0, "COMMAND_SETCOMMANDBOOL");
+    Register(0x226, HandlerAddress(&ScriptCommand::GETCOMMANDOBJECT), "COMMAND_GETCOMMANDOBJECT");
+    Register(0x227, HandlerAddress(&ScriptCommand::SETCOMMANDOBJECT), "COMMAND_SETCOMMANDOBJECT");
+    Register(0x228, (void *)0, "COMMAND_GETCOMMANDSTRING");
+    Register(0x229, (void *)0, "COMMAND_SETCOMMANDSTRING");
+    Register(0x22a, (void *)0, "COMMAND_GETCOMMANDVECTOR");
+    Register(0x22b, (void *)0, "COMMAND_SETCOMMANDVECTOR");
+    Register(0x22e, (void *)0, "COMMAND_COMMANDRANDOMWALK");
+    Register(0x22f, HandlerAddress(&ScriptCommand::COMMANDMOVETOLOCATION), "COMMAND_COMMANDMOVETOLOCATION");
+    Register(0x284, HandlerAddress(&ScriptCommand::COMMANDMOVETOMULTILOCATIONS), "COMMAND_COMMANDMOVETOMULTILOCATIONS");
+    Register(0x230, HandlerAddress(&ScriptCommand::COMMANDMOVETOOBJECT), "COMMAND_COMMANDMOVETOOBJECT");
+    Register(0x231, HandlerAddress(&ScriptCommand::COMMANDMOVEAWAYFROMOBJECT), "COMMAND_COMMANDMOVEAWAYFROMOBJECT");
+    Register(0x32b, HandlerAddress(&ScriptCommand::COMMANDFLY), "COMMAND_COMMANDFLY");
+    Register(0x232, HandlerAddress(&ScriptCommand::CommandEquipOrUnequipItem), "COMMAND_COMMANDEQUIPITEM");
+    Register(0x233, HandlerAddress(&ScriptCommand::CommandEquipOrUnequipItem), "COMMAND_COMMANDUNEQUIPITEM");
+    Register(0x234, (void *)0, "COMMAND_COMMANDPICKUPITEM");
+    Register(0x235, (void *)0, "COMMAND_COMMANDPUTDOWNITEM");
+    Register(0x9e, HandlerAddress(&ScriptCommand::CommandSheatheOrUnsheatheWeapons), "COMMAND_COMMANDSHEATHEWEAPONS");
+    Register(0x9f, HandlerAddress(&ScriptCommand::CommandSheatheOrUnsheatheWeapons), "COMMAND_COMMANDUNSHEATHEWEAPONS");
+    Register(0xa2, HandlerAddress(&ScriptCommand::COMMANDSWITCHWEAPONSET), "COMMAND_COMMANDSWITCHWEAPONSET");
+    Register(0x236, HandlerAddress(&ScriptCommand::COMMANDATTACK), "COMMAND_COMMANDATTACK");
+    Register(0x237, (void *)0, "COMMAND_COMMANDSPEAKSTRING");
+    Register(0x238, (void *)0, "COMMAND_COMMANDSPEAKSTRINGBYSTRREF");
+    Register(0x239, HandlerAddress(&ScriptCommand::COMMANDPLAYANIMATION), "COMMAND_COMMANDPLAYANIMATION");
+    Register(0x23a, (void *)0, "COMMAND_COMMANDOPENDOOR");
+    Register(0x23b, (void *)0, "COMMAND_COMMANDCLOSEDOOR");
+    Register(0x23c, (void *)0, "COMMAND_COMMANDUNLOCK");
+    Register(0x23d, (void *)0, "COMMAND_COMMANDLOCK");
+    Register(0x23e, (void *)0, "COMMAND_COMMANDCASTSPELLATOBJECT");
+    Register(0x23f, (void *)0, "COMMAND_COMMANDCASTSPELLATLOCATION");
+    Register(0x240, (void *)0, "COMMAND_COMMANDGIVEITEM");
+    Register(0x241, (void *)0, "COMMAND_COMMANDTAKEITEM");
+    Register(0x242, HandlerAddress(&ScriptCommand::COMMANDWAIT), "COMMAND_COMMANDWAIT");
+    Register(0x243, HandlerAddress(&ScriptCommand::COMMANDSTARTCONVERSATION), "COMMAND_COMMANDSTARTCONVERSATION");
+    Register(0x244, HandlerAddress(&ScriptCommand::COMMANDJUMPTOOBJECT), "COMMAND_COMMANDJUMPTOOBJECT");
+    Register(0x245, HandlerAddress(&ScriptCommand::COMMANDJUMPTOLOCATION), "COMMAND_COMMANDJUMPTOLOCATION");
+    Register(0x246, HandlerAddress(&ScriptCommand::COMMANDUSEABILITY), "COMMAND_COMMANDUSEABILITY");
+    Register(0x247, (void *)0, "COMMAND_COMMANDUSESKILL");
+    Register(0x248, (void *)0, "COMMAND_COMMANDUSEITEM");
+    Register(0x249, HandlerAddress(&ScriptCommand::COMMANDDOFUNCTION), "COMMAND_COMMANDDOFUNCTION");
+    Register(0x24a, HandlerAddress(&ScriptCommand::COMMANDUSEOBJECT), "COMMAND_COMMANDUSEOBJECT");
+    Register(0x24c, (void *)0, "COMMAND_COMMANDMOVEAWAYFROMLOCATION");
+    Register(0x24d, (void *)0, "COMMAND_COMMANDFORCEMOVETOLOCATION");
+    Register(0x24e, (void *)0, "COMMAND_COMMANDFORCEMOVETOOBJECT");
+    Register(0x24f, (void *)0, "COMMAND_COMMANDFORCEFOLLOWOBJECT");
+    Register(0x250, (void *)0, "COMMAND_COMMANDEXAMINE");
+    Register(0x2cc, HandlerAddress(&ScriptCommand::SETCOMMANDRESULT), "COMMAND_SETCOMMANDRESULT");
+    Register(0x2d1, HandlerAddress(&ScriptCommand::COMMANDDOEVENT), "COMMAND_COMMANDDOEVENT");
+    Register(0xf6, HandlerAddress(&ScriptCommand::COMMANDDEATHBLOW), "COMMAND_COMMANDDEATHBLOW");
+    Register(0x147, HandlerAddress(&ScriptCommand::COMMANDTURN), "COMMAND_COMMANDTURN");
+    Register(0x338, HandlerAddress(&ScriptCommand::SETROAMLOCATION), "COMMAND_SETROAMLOCATION");
+    Register(0x339, HandlerAddress(&ScriptCommand::SETROAMRADIUS), "COMMAND_SETROAMRADIUS");
+    Register(0x33a, HandlerAddress(&ScriptCommand::GETROAMLOCATION), "COMMAND_GETROAMLOCATION");
+    Register(0x24b, HandlerAddress(&ScriptCommand::INTERACTWITHOBJECT), "COMMAND_INTERACTWITHOBJECT");
+    Register(0x13, HandlerAddress(&ScriptCommand::EFFECT), "COMMAND_EFFECT");
+    Register(0x253, HandlerAddress(&ScriptCommand::GETEFFECTVALID), "COMMAND_GETEFFECTVALID");
+    Register(0x254, HandlerAddress(&ScriptCommand::APPLYEFFECTATLOCATION), "COMMAND_APPLYEFFECTATLOCATION");
+    Register(0x255, HandlerAddress(&ScriptCommand::APPLYEFFECTONOBJECT), "COMMAND_APPLYEFFECTONOBJECT");
+    Register(0x94, HandlerAddress(&ScriptCommand::APPLYEFFECTONPARTY), "COMMAND_APPLYEFFECTONPARTY");
+    Register(0x256, HandlerAddress(&ScriptCommand::REMOVEEFFECT), "COMMAND_REMOVEEFFECT");
+    Register(0x251, HandlerAddress(&ScriptCommand::REMOVEEFFECTSBYPARAMETERS), "COMMAND_REMOVEEFFECTSBYPARAMETERS");
+    Register(0x252, HandlerAddress(&ScriptCommand::REMOVEALLEFFECTS), "COMMAND_REMOVEALLEFFECTS");
+    Register(0x8b, HandlerAddress(&ScriptCommand::REMOVEEFFECTSBYCREATOR), "COMMAND_REMOVEEFFECTSBYCREATOR");
+    Register(0x25c, HandlerAddress(&ScriptCommand::GetEffectProperty), "COMMAND_GETEFFECTTYPE");
+    Register(0x260, HandlerAddress(&ScriptCommand::GetEffectProperty), "COMMAND_GETEFFECTDURATIONTYPE");
+    Register(0x264, HandlerAddress(&ScriptCommand::GetEffectProperty), "COMMAND_GETEFFECTCREATOR");
+    Register(0x265, HandlerAddress(&ScriptCommand::SetEffectProperty), "COMMAND_SETEFFECTCREATOR");
+    Register(0x266, HandlerAddress(&ScriptCommand::GetEffectProperty), "COMMAND_GETEFFECTID");
+    Register(0x25d, HandlerAddress(&ScriptCommand::GetEffectProperty), "COMMAND_GETEFFECTFLAGS");
+    Register(0x25f, HandlerAddress(&ScriptCommand::GetEffectProperty), "COMMAND_GETEFFECTANIMATION");
+    Register(0x26c, HandlerAddress(&ScriptCommand::GetEffectProperty), "COMMAND_GETEFFECTABILITYID");
+    Register(0x26d, HandlerAddress(&ScriptCommand::SetEffectProperty), "COMMAND_SETEFFECTABILITYID");
+    Register(0x261, HandlerAddress(&ScriptCommand::SetEffectProperty), "COMMAND_SETEFFECTFLAGS");
+    Register(0x263, HandlerAddress(&ScriptCommand::SetEffectProperty), "COMMAND_SETEFFECTANIMATION");
+    Register(0x2a9, HandlerAddress(&ScriptCommand::GETCURRENTEFFECT), "COMMAND_GETCURRENTEFFECT");
+    Register(0x2aa, HandlerAddress(&ScriptCommand::SETISCURRENTEFFECTVALID), "COMMAND_SETISCURRENTEFFECTVALID");
+    Register(0x2ab, HandlerAddress(&ScriptCommand::GetEffectValue), "COMMAND_GETEFFECTINTEGER");
+    Register(0x2ad, HandlerAddress(&ScriptCommand::GetEffectValue), "COMMAND_GETEFFECTFLOAT");
+    Register(0x2af, HandlerAddress(&ScriptCommand::GetEffectValue), "COMMAND_GETEFFECTOBJECT");
+    Register(0x2b1, HandlerAddress(&ScriptCommand::GetEffectValue), "COMMAND_GETEFFECTSTRING");
+    Register(0x2ac, HandlerAddress(&ScriptCommand::SetEffectValue), "COMMAND_SETEFFECTINTEGER");
+    Register(0x2ae, HandlerAddress(&ScriptCommand::SetEffectValue), "COMMAND_SETEFFECTFLOAT");
+    Register(0x2b0, HandlerAddress(&ScriptCommand::SetEffectValue), "COMMAND_SETEFFECTOBJECT");
+    Register(0x2b2, HandlerAddress(&ScriptCommand::SetEffectValue), "COMMAND_SETEFFECTSTRING");
+    Register(0x2c8, HandlerAddress(&ScriptCommand::GetEffectsOrHasEffects), "COMMAND_GETEFFECTS");
+    Register(0xc0, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_GETEFFECTSFLAGS");
+    Register(0xb1, HandlerAddress(&ScriptCommand::GetEffectsOrHasEffects), "COMMAND_GETHASEFFECT");
+    Register(0x2c9, HandlerAddress(&ScriptCommand::GETEFFECTSBYCREATOR), "COMMAND_GETEFFECTSBYCREATOR");
+    Register(0xba, HandlerAddress(&ScriptCommand::GETVISUALEFFECTLOCATION), "COMMAND_GETVISUALEFFECTLOCATION");
+    Register(0x2f9, HandlerAddress(&ScriptCommand::SetEffectEngineValue), "COMMAND_SETEFFECTENGINEFLOAT");
+    Register(0x28f, HandlerAddress(&ScriptCommand::SetEffectEngineValue), "COMMAND_SETEFFECTENGINEINTEGER");
+    Register(0x2fa, HandlerAddress(&ScriptCommand::SetEffectEngineValue), "COMMAND_SETEFFECTENGINEOBJECT");
+    Register(0x2d7, HandlerAddress(&ScriptCommand::SetEffectEngineValue), "COMMAND_SETEFFECTENGINEVECTOR");
+    Register(0x27a, HandlerAddress(&ScriptCommand::EFFECTAREAOFEFFECT), "COMMAND_EFFECTAREAOFEFFECT");
+    Register(0x27b, HandlerAddress(&ScriptCommand::EFFECTVISUALEFFECT), "COMMAND_EFFECTVISUALEFFECT");
+    Register(0x30c, HandlerAddress(&ScriptCommand::ADDITEMVFX), "COMMAND_ADDITEMVFX");
+    Register(0x30d, HandlerAddress(&ScriptCommand::GETITEMVFXS), "COMMAND_GETITEMVFXS");
+    Register(0x30e, HandlerAddress(&ScriptCommand::REMOVEITEMVFX), "COMMAND_REMOVEITEMVFX");
+    Register(0x30f, HandlerAddress(&ScriptCommand::REMOVEALLITEMVFXS), "COMMAND_REMOVEALLITEMVFXS");
+    Register(0x341, HandlerAddress(&ScriptCommand::EFFECTDAMAGE), "COMMAND_EFFECTDAMAGE");
+    Register(0x342, HandlerAddress(&ScriptCommand::EFFECTIMPACT), "COMMAND_EFFECTIMPACT");
+    Register(0x343, HandlerAddress(&ScriptCommand::EffectModifyProperty), "COMMAND_EFFECTMODIFYPROPERTY");
+    Register(0x347, HandlerAddress(&ScriptCommand::SetObjectProperty), "COMMAND_SETPHYSICSCONTROLLER");
+    Register(0x34f, HandlerAddress(&ScriptCommand::EffectModifyProperty), "COMMAND_EFFECTMODIFYPROPERTYHOSTILE");
+    Register(0x356, HandlerAddress(&ScriptCommand::ApplyOrRemoveEffectModifyProperty),
+             "COMMAND_APPLYEFFECTMODIFYPROPERTY");
+    Register(0x357, HandlerAddress(&ScriptCommand::ApplyOrRemoveEffectModifyProperty),
+             "COMMAND_REMOVEEFFECTMODIFYPROPERTY");
+    Register(0x287, HandlerAddress(&ScriptCommand::LOADCUTSCENE), "COMMAND_LOADCUTSCENE");
+    Register(0x288, HandlerAddress(&ScriptCommand::PLAYCUTSCENE), "COMMAND_PLAYCUTSCENE");
+    Register(0xad, HandlerAddress(&ScriptCommand::PLAYMOVIE), "COMMAND_PLAYMOVIE");
+    Register(0x28c, HandlerAddress(&ScriptCommand::SETMAPPINSTATE), "COMMAND_SETMAPPINSTATE");
+    Register(0x28d, HandlerAddress(&ScriptCommand::GETMAPPINSTATE), "COMMAND_GETMAPPINSTATE");
+    Register(0x294, HandlerAddress(&ScriptCommand::GetPartyPlotFlag), "COMMAND_GETPARTYPLOTFLAG");
+    Register(0x295, HandlerAddress(&ScriptCommand::SetPartyPlotFlag), "COMMAND_SETPARTYPLOTFLAG");
+    Register(0x296, HandlerAddress(&ScriptCommand::GetPartyPlotFlag), "COMMAND_GETPARTYPLOTVAR");
+    Register(0x297, HandlerAddress(&ScriptCommand::SetPartyPlotFlag), "COMMAND_SETPARTYPLOTVAR");
+    Register(0x2e6, HandlerAddress(&ScriptCommand::GETPLOTRESREF), "COMMAND_GETPLOTRESREF");
+    Register(0x355, HandlerAddress(&ScriptCommand::GETPLOTGUID), "COMMAND_GETPLOTGUID");
+    Register(0x2e7, HandlerAddress(&ScriptCommand::GETPLOTFLAGNAME), "COMMAND_GETPLOTFLAGNAME");
+    Register(0xb5, HandlerAddress(&ScriptCommand::GETPLOTREWARDID), "COMMAND_GETPLOTREWARDID");
+    Register(0x2ee, HandlerAddress(&ScriptCommand::SETSTORYPLOT), "COMMAND_SETSTORYPLOT");
+    Register(0x2ef, HandlerAddress(&ScriptCommand::SETPLOTGIVER), "COMMAND_SETPLOTGIVER");
+    Register(0x17d, HandlerAddress(&ScriptCommand::GETPLOTSUMMARY), "COMMAND_GETPLOTSUMMARY");
+    Register(0x298, (void *)0, "COMMAND_GETPLOTENTRY2DA");
+    Register(0x299, HandlerAddress(&ScriptCommand::GETPLOTNAME), "COMMAND_GETPLOTNAME");
+    Register(0x29a, (void *)0, "COMMAND_GETPLOTPRIORITY");
+    Register(0x34e, HandlerAddress(&ScriptCommand::CLOSEQUESTGROUP), "COMMAND_CLOSEQUESTGROUP");
+    Register(0x352, HandlerAddress(&ScriptCommand::REMOVEQUEST), "COMMAND_REMOVEQUEST");
+    Register(0x2c4, HandlerAddress(&ScriptCommand::GETARRAYSIZE), "COMMAND_GETARRAYSIZE");
+    Register(0x302, HandlerAddress(&ScriptCommand::DISPLAYPORTRAITMESSAGE), "COMMAND_DISPLAYPORTRAITMESSAGE");
+    Register(0x2e8, HandlerAddress(&ScriptCommand::DISPLAYFLOATYMESSAGE), "COMMAND_DISPLAYFLOATYMESSAGE");
+    Register(0x167, HandlerAddress(&ScriptCommand::SIGNALDAMAGE), "COMMAND_SIGNALDAMAGE");
+    Register(0x2ea, HandlerAddress(&ScriptCommand::STARTCHARGEN), "COMMAND_STARTCHARGEN");
+    Register(0x186, HandlerAddress(&ScriptCommand::PRELOADCHARGEN), "COMMAND_PRELOADCHARGEN");
+    Register(0x2eb, HandlerAddress(&ScriptCommand::DISPLAYSTATUSMESSAGE), "COMMAND_DISPLAYSTATUSMESSAGE");
+    Register(0x2ec, HandlerAddress(&ScriptCommand::SETQUICKSLOT), "COMMAND_SETQUICKSLOT");
+    Register(0x14a, HandlerAddress(&ScriptCommand::GETQUICKSLOT), "COMMAND_GETQUICKSLOT");
+    Register(0x148, HandlerAddress(&ScriptCommand::SetObjectProperty), "COMMAND_SETQUICKSLOTBAR");
+    Register(0x149, HandlerAddress(&ScriptCommand::SetObjectProperty), "COMMAND_LOCKQUICKSLOTBAR");
+    Register(0x2ed, HandlerAddress(&ScriptCommand::SHOWFLOATYICON), "COMMAND_SHOWFLOATYICON");
+    Register(0x2f8, HandlerAddress(&ScriptCommand::SETCANLEVELUP), "COMMAND_SETCANLEVELUP");
+    Register(0x279, HandlerAddress(&ScriptCommand::GETCANLEVELUP), "COMMAND_GETCANLEVELUP");
+    Register(0x181, HandlerAddress(&ScriptCommand::SETAUTOLEVELUP), "COMMAND_SETAUTOLEVELUP");
+    Register(0x180, HandlerAddress(&ScriptCommand::GETAUTOLEVELUP), "COMMAND_GETAUTOLEVELUP");
+    Register(0x348, HandlerAddress(&ScriptCommand::GETMAXLEVEL), "COMMAND_GETMAXLEVEL");
+    Register(0x14d, HandlerAddress(&ScriptCommand::SetObjectProperty), "COMMAND_CLEARPROPERTIES");
+    Register(0x30b, HandlerAddress(&ScriptCommand::OPENCHANTERSGUI), "COMMAND_OPENCHANTERSGUI");
+    Register(0x314, HandlerAddress(&ScriptCommand::SHOWGENERALSCOREBOARDGUI), "COMMAND_SHOWGENERALSCOREBOARDGUI");
+    Register(0x315, HandlerAddress(&ScriptCommand::SHOWCHAMPIONSHIPSCOREBOARDGUI),
+             "COMMAND_SHOWCHAMPIONSHIPSCOREBOARDGUI");
+    Register(0x316, HandlerAddress(&ScriptCommand::SHOWTOURNAMENTSCOREBOARDGUI), "COMMAND_SHOWTOURNAMENTSCOREBOARDGUI");
+    Register(0x317, HandlerAddress(&ScriptCommand::ADDGENERALSCOREBOARDENTRY), "COMMAND_ADDGENERALSCOREBOARDENTRY");
+    Register(0x318, HandlerAddress(&ScriptCommand::SETCHAMPIONSHIPSCOREBOARDENTRY),
+             "COMMAND_SETCHAMPIONSHIPSCOREBOARDENTRY");
+    Register(0x319, HandlerAddress(&ScriptCommand::SETTOURNAMENTSCOREBOARDENTRY),
+             "COMMAND_SETTOURNAMENTSCOREBOARDENTRY");
+    Register(0x31a, HandlerAddress(&ScriptCommand::SHOWPARTYPICKERGUI), "COMMAND_SHOWPARTYPICKERGUI");
+    Register(0x137, HandlerAddress(&ScriptCommand::SETPARTYPICKERGUISTATUS), "COMMAND_SETPARTYPICKERGUISTATUS");
+    Register(0x138, HandlerAddress(&ScriptCommand::GETPARTYPICKERGUISTATUS), "COMMAND_GETPARTYPICKERGUISTATUS");
+    Register(0x136, HandlerAddress(&ScriptCommand::SHOWTUTORIAL), "COMMAND_SHOWTUTORIAL");
+    Register(0x34a, HandlerAddress(&ScriptCommand::SETTRAININGMODE), "COMMAND_SETTRAININGMODE");
+    Register(0x34b, HandlerAddress(&ScriptCommand::BEGINTRAININGSTEP), "COMMAND_BEGINTRAININGSTEP");
+    Register(0x143, HandlerAddress(&ScriptCommand::SHOWPOPUP), "COMMAND_SHOWPOPUP");
+    Register(0x163, HandlerAddress(&ScriptCommand::SHOWCRAFTINGGUI), "COMMAND_SHOWCRAFTINGGUI");
+    Register(0x2d2, HandlerAddress(&ScriptCommand::SHOWSPECUNLOCKEDNOTIFICATION),
+             "COMMAND_SHOWSPECUNLOCKEDNOTIFICATION");
+    Register(0x2d3, HandlerAddress(&ScriptCommand::SHOWAREAUNLOCKEDNOTIFICATION),
+             "COMMAND_SHOWAREAUNLOCKEDNOTIFICATION");
+    Register(0x34c, HandlerAddress(&ScriptCommand::SETGAMECOMPLETIONPERCENTAGE), "COMMAND_SETGAMECOMPLETIONPERCENTAGE");
+    Register(0x350, HandlerAddress(&ScriptCommand::HIGHLIGHTGUIELEMENT), "COMMAND_HIGHLIGHTGUIELEMENT");
+    Register(0x35c, HandlerAddress(&ScriptCommand::REQUESTTARGET), "COMMAND_REQUESTTARGET");
+    Register(800, HandlerAddress(&ScriptCommand::SETATMOSPHERE), "COMMAND_SETATMOSPHERE");
+    Register(0x321, HandlerAddress(&ScriptCommand::SETATMOSPHERE_RGB), "COMMAND_SETATMOSPHERE_RGB");
+    Register(0x322, HandlerAddress(&ScriptCommand::RESETATMOSPHERE), "COMMAND_RESETATMOSPHERE");
+    Register(0x323, HandlerAddress(&ScriptCommand::FB_SETEFFECTRESOURCE), "COMMAND_FB_SETEFFECTRESOURCE");
+    Register(0x324, HandlerAddress(&ScriptCommand::FB_SETEFFECTENABLED), "COMMAND_FB_SETEFFECTENABLED");
+    Register(0x325, HandlerAddress(&ScriptCommand::SetObjectProperty), "COMMAND_SETLOOKATENABLED");
+    Register(0x2f6, HandlerAddress(&ScriptCommand::SetObjectProperty), "COMMAND_SETSTEALTHENABLED");
+    Register(0x2f7, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_GETSTEALTHENABLED");
+    Register(0x329, HandlerAddress(&ScriptCommand::READINIENTRY), "COMMAND_READINIENTRY");
+    Register(0x2b6, HandlerAddress(&ScriptCommand::GETPLATFORM), "COMMAND_GETPLATFORM");
+    Register(0x273, HandlerAddress(&ScriptCommand::SETCHEATUSEDFLAG), "COMMAND_SETCHEATUSEDFLAG");
+    Register(0x26b, HandlerAddress(&ScriptCommand::SHOWALLCODEXENTRIES), "COMMAND_SHOWALLCODEXENTRIES");
+    Register(0x35e, HandlerAddress(&ScriptCommand::ISPACKAGELOADED), "COMMAND_ISPACKAGELOADED");
+    Register(0x2fc, HandlerAddress(&ScriptCommand::SetObjectProperty), "COMMAND_SETCREATURECANBETRACKED");
+    Register(0x2fd, HandlerAddress(&ScriptCommand::GetObjectProperty), "COMMAND_GETCREATURECANBETRACKED");
+    Register(0x32a, HandlerAddress(&ScriptCommand::SETPLOTACTIONSET), "COMMAND_SETPLOTACTIONSET");
+    Register(0x31b, HandlerAddress(&ScriptCommand::SETPLOTACTIONSENABLED), "COMMAND_SETPLOTACTIONSENABLED");
+    Register(0x31c, HandlerAddress(&ScriptCommand::SETPLOTACTIONSTATE), "COMMAND_SETPLOTACTIONSTATE");
+    Register(0x31d, HandlerAddress(&ScriptCommand::GETPLOTACTIONSTATE), "COMMAND_GETPLOTACTIONSTATE");
+    Register(0x31e, HandlerAddress(&ScriptCommand::SETPLOTACTIONCOUNT), "COMMAND_SETPLOTACTIONCOUNT");
+    Register(799, HandlerAddress(&ScriptCommand::GETPLOTACTIONCOUNT), "COMMAND_GETPLOTACTIONCOUNT");
+    Register(0x35d, HandlerAddress(&ScriptCommand::SETPLOTACTIONCOOLDOWN), "COMMAND_SETPLOTACTIONCOOLDOWN");
+    Register(0x152, HandlerAddress(&ScriptCommand::DEBUGSENDRAWINPUTEVENT), "COMMAND_DEBUGSENDRAWINPUTEVENT");
+    Register(0x153, HandlerAddress(&ScriptCommand::DEBUGSETCURSORPOSITION), "COMMAND_DEBUGSETCURSORPOSITION");
+    Register(0x155, HandlerAddress(&ScriptCommand::GETAUTOLEVELFOLLOWERS), "COMMAND_GETAUTOLEVELFOLLOWERS");
+    Register(0x259, HandlerAddress(&ScriptCommand::GETSHOWSPECIALMOVEFLOATIES), "COMMAND_GETSHOWSPECIALMOVEFLOATIES");
+    Register(0x156, HandlerAddress(&ScriptCommand::INITHEARTBEAT), "COMMAND_INITHEARTBEAT");
+    Register(0x157, HandlerAddress(&ScriptCommand::ENDHEARTBEAT), "COMMAND_ENDHEARTBEAT");
+    Register(0x27e, HandlerAddress(&ScriptCommand::UnlockAchievement), "COMMAND_UNLOCKACHIEVEMENT");
+    Register(0x268, HandlerAddress(&ScriptCommand::UnlockAchievement), "COMMAND_UNLOCKACHIEVEMENTBYID");
+    Register(0x275, HandlerAddress(&ScriptCommand::GetHasAchievement), "COMMAND_GETHASACHIEVEMENT");
+    Register(0x25b, HandlerAddress(&ScriptCommand::GetHasAchievement), "COMMAND_GETHASACHIEVEMENTBYID");
+    Register(0x26a, HandlerAddress(&ScriptCommand::GETACHIEVEMENTCOUNT), "COMMAND_GETACHIEVEMENTCOUNT");
+    Register(0x269, HandlerAddress(&ScriptCommand::INCREMENTACHIEVEMENTCOUNT), "COMMAND_INCREMENTACHIEVEMENTCOUNT");
+    Register(0x27f, HandlerAddress(&ScriptCommand::UPDATESTAT), "COMMAND_UPDATESTAT");
+    Register(0x280, HandlerAddress(&ScriptCommand::GETSTAT), "COMMAND_GETSTAT");
+    Register(0x276, HandlerAddress(&ScriptCommand::SENDTELEMTRY), "COMMAND_SENDTELEMTRY");
+    Register(0x277, HandlerAddress(&ScriptCommand::UPLOADSCREENSHOT), "COMMAND_UPLOADSCREENSHOT");
+    Register(0x345, HandlerAddress(&ScriptCommand::LOGSTORYEVENT), "COMMAND_LOGSTORYEVENT");
+    Register(0x33c, HandlerAddress(&ScriptCommand::GETPRCENABLED), "COMMAND_GETPRCENABLED");
+    Register(0x33f, HandlerAddress(&ScriptCommand::BUYDOWNLOAD), "COMMAND_BUYDOWNLOAD");
+    Register(0x344, HandlerAddress(&ScriptCommand::ISPRCAVAILABLE), "COMMAND_ISPRCAVAILABLE");
+    Register(0x354, HandlerAddress(&ScriptCommand::OPENJOURNALPRCTAB), "COMMAND_OPENJOURNALPRCTAB");
+    Register(0x359, HandlerAddress(&ScriptCommand::ISPRC), "COMMAND_ISPRC");
 }

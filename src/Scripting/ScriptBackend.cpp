@@ -89,21 +89,6 @@ void GUI::GUILoading::ForScript_SetLoadHint(LocString *hint)
     GUILoading_data.NotifyObservers();
 }
 
-// FUNCTION: 0x0069CF90
-void CScriptEvent::ForScript_SetEventResource(unsigned int index, ECBase::ECString *value)
-{
-    if (resourceNames == 0)
-        resourceNames = new ECBase::ECDynArray<ResourceName>(0);
-    ECBase::ECDynArray<ResourceName> *names = resourceNames;
-    if (names != 0)
-    {
-        if (index >= names->InlineSize())
-            names->resize(index + 1);
-        ResourceName *name = resourceNames->GetOrDefault(index);
-        *name = *value;
-    }
-}
-
 // FUNCTION: 0x0069F440
 void CCCreature::ForScript_InitHeartbeat(float interval)
 {

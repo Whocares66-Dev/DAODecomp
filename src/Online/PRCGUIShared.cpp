@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x004B2890..0x004B50F0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "PRCGUIShared.h"
 #include "AddInsManager.h"
 #include "BuyDownloadMessage.h"
@@ -56,7 +59,10 @@ static __forceinline void RegisterPRCHandler(MessageRegistry *registry, Guard &g
 }
 
 // FUNCTION: 0x004B2890
-DAO_IMPLEMENT_CLASS_INFO(PRCGUIShared, SmartData::SmartObject::StaticClassInfo())
+// Inline linkage keeps VC8 from propagating the callee's register usage into
+// RegisterClass 0x004B4E30.
+inline __declspec(noinline) Messages::ClassInfo *PRCGUIShared::StaticClassInfo(){
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
 
 // FUNCTION: 0x004B28F0
 PRCGUIShared::~PRCGUIShared()
@@ -177,7 +183,35 @@ void __stdcall ShowDialogBoxOk(unsigned int stringId)
         gui->ShowPopup(&popup);
     }
 }
+
 } // namespace GUI
+
+// From src/Online/0x004B2CE0_ContentManager_ShowInstallContentPopup.cpp
+// FUNCTION: 0x004B2CE0
+bool PRCGUIShared::ShowInstallContentPopup()
+{
+    bool result = true;
+    if (flag58 == 0)
+    {
+        PopupData popup;
+        popup.first.SetStringId(0x6033e);
+        *(char *)&popup.showInputBox = 0;
+        popup.locs28[0].SetStringId(0x61511);
+        popup.slots[0].Assign(L"PRCGUIShared.InstallContent 1");
+        popup.locs28[1].SetStringId(0x61554);
+        popup.slots[1].Assign(L"PRCGUIShared.InstallContent 0");
+        if (g_clientExoApp != 0)
+        {
+            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+            if (gui != 0)
+            {
+                result = gui->ShowPopup(&popup);
+                flag58 = 1;
+            }
+        }
+    }
+    return result;
+}
 
 // FUNCTION: 0x004B3BF0
 SmartData::SmartObject *PRCGUIShared::Clone()
@@ -533,6 +567,16 @@ void PRCGUIShared::RegisterMessageHandlers()
     RegisterHandler_SetOfferSeenMessage(MessageRegistry::Get());
     RegisterHandler_SetAddInSeenMessage(MessageRegistry::Get());
     RegisterHandler_UpdateGameMessage(MessageRegistry::Get());
+}
+
+// FUNCTION: 0x004B4E30
+void PRCGUIShared::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        SmartData::SmartObject::RegisterClass();
+        PRCGUIShared::RegisterMessageHandlers();
+    }
 }
 
 static __forceinline void RegisterTokenObject(const ECBase::ECString &name, PRCGUIShared *object)

@@ -28,6 +28,8 @@
 #include "GUI/GUIPurchaseConfirm.h"
 #include "CancelPurchaseMessage.h"
 #include "ConfirmPurchaseMessage.h"
+
+Messages::ClassInfo GUI::GUIContentManager::s_classInfo = {-1, 0};
 #include "IGUISystem.h"
 #include "OfferManager.h"
 #include <string.h>

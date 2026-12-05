@@ -84,17 +84,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<D3DDriver::Sh
 } // namespace ECBase
 template ECDynArray<D3DDriver::ShaderMember>::ECDynArray(unsigned int);
 
-// FUNCTION: 0x008940D0 ECBase::ECDynArray<Eclipse::GroupedInputMappings::Mapping>::ECDynArray
-// the default element is left as the stack has it
-namespace ECBase
-{
-template <>
-__forceinline void ECDynArrayResizeDefault(std::vector<Eclipse::GroupedInputMappings::Mapping> &v, unsigned int n)
-{
-    Eclipse::GroupedInputMappings::Mapping element;
-    v.resize(n, element);
-}
-} // namespace ECBase
 template ECDynArray<Eclipse::GroupedInputMappings::Mapping>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x004F7F00 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear

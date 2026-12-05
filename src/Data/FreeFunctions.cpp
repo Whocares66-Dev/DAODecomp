@@ -4,42 +4,7 @@
 #include "SmartData/Attribute.h"
 #include "AbilityInstance.h"
 
-// From src/Data/0x004B19E0_ParseUIntFromWString.cpp
-// FUNCTION: 0x004B19E0
-void ParseUIntFromWString(const ECBase::ECString &text, unsigned int *value)
-{
-    std::wstringstream stream;
-    text.WriteTo(stream);
-    stream >> *value;
-}
-
-// From src/Data/0x004B1A90_FormatUIntToWString.cpp
-typedef std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > WStringStream;
-
-struct IntToTextFrame
-{
-    int ssStorage[0x15];
-    int iosStorage[13];
-    __forceinline IntToTextFrame()
-    {
-        ((WStringStream *)ssStorage)
-            ->std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_stringstream(
-                (std::ios_base::openmode)3);
-    }
-    __forceinline ~IntToTextFrame()
-    {
-        ((WStringStream *)ssStorage)->WStringStream::~basic_stringstream();
-        ((std::ios_base *)iosStorage)->std::ios_base::~ios_base();
-    }
-};
-
-// FUNCTION: 0x004B1A90
-void FormatUIntToWString(unsigned int *value, ECBase::ECString *out)
-{
-    IntToTextFrame f;
-    ((std::basic_ostream<wchar_t, std::char_traits<wchar_t> > *)&f.ssStorage[2])->operator<<((long)*value);
-    out->Assign(((WStringStream *)f.ssStorage)->str().c_str());
-}
+void FormatUIntToWString(unsigned int *value, ECBase::ECString *out);
 
 // From src/Data/0x005C7350_IntegerToECString.cpp
 // FUNCTION: 0x005C7350
@@ -58,6 +23,7 @@ __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, Smar
 }
 
 // From src/Data/0x004B1BF0_SmartData_Attribute_GetText.cpp
+// NONMATCHING: 5 bytes differ; mov edi, ecx and mov esi, [esp+0x28] swap after FormatUIntToWString moved to ContentManager.cpp
 // FUNCTION: 0x004B1BF0
 template <>
 inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText()
@@ -76,6 +42,7 @@ __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, Expl
 }
 
 // From src/Data/0x00613AB0_SmartData_Attribute_GetText.cpp
+// NONMATCHING: 5 bytes differ; mov edi, ecx and mov esi, [esp+0x28] swap after FormatUIntToWString moved to ContentManager.cpp
 // FUNCTION: 0x00613AB0
 template <>
 inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::GetText()

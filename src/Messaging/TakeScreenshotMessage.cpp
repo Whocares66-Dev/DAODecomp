@@ -79,21 +79,6 @@ TakeScreenshotMessage::~TakeScreenshotMessage()
 {
 }
 
-// From src/Messaging/0x00658C50_TakeScreenshotMessage_Clone.cpp
-// FUNCTION: 0x00658C50
-void *TakeScreenshotMessage::Clone()
-{
-    return new TakeScreenshotMessage(*this);
-}
-
-// From src/Messaging/0x00658EB0_TakeScreenshotMessage_GetName.cpp
-// FUNCTION: 0x00658EB0
-void *TakeScreenshotMessage::GetName()
-{
-    static ECBase::ECString s_name(L"TakeScreenshotMessage");
-    return &s_name;
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void TakeScreenshotMessage::vf28(int)
 {

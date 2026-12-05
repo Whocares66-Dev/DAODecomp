@@ -1,3 +1,5 @@
+// The original translation unit of CNetLayerWindow + CNetLayerIdQueue (0x00A417C0..0x00A42E60).
+
 #include "CNetLayerWindow.h"
 #include <windows.h>
 #include "CNetLayer.h"
@@ -44,6 +46,7 @@ template <> inline __declspec(noinline) void std::list<unsigned short>::push_bac
 {
     _Insert(end(), val);
 }
+#include "CNetLayerIdQueue.h"
 
 // FUNCTION: 0x00A417C0
 void CNetLayerWindow::ResetCompressionStreams()
@@ -400,6 +403,45 @@ int CNetLayerWindow::HasQueuedOutgoing()
     return 1;
 }
 
+// FUNCTION: 0x00A41F30
+void CNetLayerWindow::SendQueuedFrame(unsigned short frameBufferId)
+{
+    unk2C = unk2C + 1;
+    slotFrameIds[unk20 % windowSize] = frameBufferId;
+    SendFrame((unsigned char)DAT_00B58E18, (unsigned short)unk20, frameBufferId);
+    unk20 = unk20 + 1;
+    if (unk20 > 0xffffu)
+        unk20 = 0;
+}
+
+// FUNCTION: 0x00A41FE0
+CNetLayerIdQueue::CNetLayerIdQueue(unsigned short tag)
+{
+    ids.defaultValue = tag;
+}
+
+// FUNCTION: 0x00A42010
+unsigned short CNetLayerIdQueue::PopFront()
+{
+    if (!ids.empty())
+    {
+        unsigned short result = ids.std::list<unsigned short>::front();
+        ids.pop_front();
+        return result;
+    }
+    return ids.defaultValue;
+}
+
+// NONMATCHING: 42 bytes differ; VC8 /EHsc infers Reset (0x00A41B90) is nothrow in the same TU and omits mov byte ptr [esp+0x18], 3 (164 vs 169 bytes)
+// FUNCTION: 0x00A42060
+CNetLayerWindow::CNetLayerWindow() : primaryQueue(0), secondaryQueue(0), unk184(0), unk194(0)
+{
+    deflStream = 0;
+    inflStream = 0;
+    unk0 = 1;
+    Reset(0);
+}
+
 // FUNCTION: 0x00A42110
 void CNetLayerWindow::ReleaseAllFrames()
 {
@@ -667,6 +709,7 @@ int CNetLayerWindow::DeliverNextMessage(int channel)
 
 // The executable calls the queue destructor out of line.
 #pragma inline_depth(0)
+
 // FUNCTION: 0x00A428F0
 CNetLayerWindow::~CNetLayerWindow()
 {

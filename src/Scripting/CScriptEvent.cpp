@@ -1,13 +1,21 @@
+// The original translation unit of the object 0x0069BAA0..0x0069D200 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CScriptEvent.h"
-#include <string>
-#include <vector>
 #include "CDataArrays.h"
-#include <string.h>
-#include "Gff4/RootedFile.h"
-#include "Gff4/Template.h"
-#include "Gff4/BlockRef.h"
+#include "CGameEffect.h"
 #include "CResGFF.h"
 #include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "Gff4/Block.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/File.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
+#include "Gff4/TypeWord.h"
+#include <string>
+#include <string.h>
+#include <vector>
 
 static __forceinline void AddFieldInline(Gff4::Template *t, unsigned int id, unsigned int v)
 {
@@ -16,11 +24,11 @@ static __forceinline void AddFieldInline(Gff4::Template *t, unsigned int id, uns
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-class CGameEffect;
-
 template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
     unsigned int index);
+
 template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type count);
+
 template __declspec(noinline) void std::vector<void *>::resize(size_type count);
 
 // From src/Scripting/0x0069BAA0_CScriptEvent_InitStaticOnce.cpp
@@ -103,6 +111,36 @@ unsigned int CScriptEvent::GetIntegerAt(unsigned int index)
     return 0;
 }
 
+static __forceinline unsigned int GetElementSize(unsigned int typeWord, Gff4::Block **block)
+{
+    return (*block)->file->GetTypeSizeFwd(Gff4::TypeWord(typeWord));
+}
+
+// From src/Resources/0x0069BDE0_Gff4_BlockRef_GetListElementString.cpp
+// FUNCTION: 0x0069BDE0
+ECBase::ECString Gff4::BlockRef::GetListElementString(int index)
+{
+    Gff4::Block *child = 0;
+    if (block->FindChild(blockOffset, &child))
+    {
+        unsigned int size = GetElementSize(offset, &block);
+        index = index * size + 4;
+        return child->ReadStringChecked(index, TypeWord(offset));
+    }
+    return ECBase::ECString();
+}
+
+// FUNCTION: 0x0069BE50
+void Gff4::BlockRef::SetListElementString(int index, void *str)
+{
+    Gff4::Block *child = 0;
+    if (block->FindChild(blockOffset, &child))
+    {
+        unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
+        child->SetString(size * index + 4, static_cast<std::wstring *>(str));
+    }
+}
+
 // FUNCTION: 0x0069BF70
 void CScriptEvent::WriteToSave(void *handle)
 {
@@ -168,6 +206,23 @@ CScriptEvent::~CScriptEvent()
     }
 }
 
+// FUNCTION: 0x0069CB10
+CScriptEvent::CScriptEvent(const CScriptEvent &other)
+    : CDataArrays(other), type(other.type), creator(other.creator), target(other.target)
+{
+    resourceNames = 0;
+    attachedPointers = 0;
+    if (other.resourceNames != 0)
+    {
+        resourceNames =
+            static_cast<ECBase::ECDynArray<ResourceName> *>(new std::vector<ResourceName>(*other.resourceNames));
+    }
+    if (other.attachedPointers != 0)
+    {
+        attachedPointers = new ECBase::ECDynArray<void *>(*other.attachedPointers);
+    }
+}
+
 // From src/Scripting/0x0069CCA0_CScriptEvent_DefineSaveStruct.cpp
 // FUNCTION: 0x0069CCA0
 unsigned int CScriptEvent::DefineSaveStruct(void *context)
@@ -213,6 +268,23 @@ int CScriptEvent::ReadFromSave(void *readerPtr)
     return 1;
 }
 
+// FUNCTION: 0x0069CF90
+void CScriptEvent::ForScript_SetEventResource(unsigned int index, ECBase::ECString *value)
+{
+    if (resourceNames == 0)
+        resourceNames = new ECBase::ECDynArray<ResourceName>(0);
+    ECBase::ECDynArray<ResourceName> *names = resourceNames;
+    if (names != 0)
+    {
+        if (index >= names->InlineSize())
+            names->resize(index + 1);
+        ResourceName *name = resourceNames->GetOrDefault(index);
+        *name = *value;
+    }
+}
+
+// From src/Scripting/0x006D9070_ClientScriptCommand_ADDABILITY.cpp
+
 // FUNCTION: 0x0069D050
 void CScriptEvent::GrowEffectList(unsigned int count)
 {
@@ -247,22 +319,5 @@ void CScriptEvent::SetEffect(unsigned int index, CGameEffect *effect)
         // The first checked lookup accounts for the unused size calculation.
         (void)(*attachedPointers)[index];
         (*attachedPointers)[index] = effect;
-    }
-}
-
-// FUNCTION: 0x0069CB10
-CScriptEvent::CScriptEvent(const CScriptEvent &other)
-    : CDataArrays(other), type(other.type), creator(other.creator), target(other.target)
-{
-    resourceNames = 0;
-    attachedPointers = 0;
-    if (other.resourceNames != 0)
-    {
-        resourceNames =
-            static_cast<ECBase::ECDynArray<ResourceName> *>(new std::vector<ResourceName>(*other.resourceNames));
-    }
-    if (other.attachedPointers != 0)
-    {
-        attachedPointers = new ECBase::ECDynArray<void *>(*other.attachedPointers);
     }
 }
