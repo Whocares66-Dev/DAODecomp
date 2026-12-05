@@ -1387,14 +1387,13 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, ResRe
 
 IdMap<ECBase::ECString> g_messageNamesById;
 
-StringMap<unsigned int, ECBase::ECString> g_messageIdsByName(0);
+StringMap<int, ECBase::ECString> g_messageIdsByName(0);
 
 // FUNCTION: 0x00A37E10
 void Messages::RegisterMessageName(int typeId, const ECBase::ECString &name)
 {
-    unsigned int *id = reinterpret_cast<unsigned int *>(&typeId);
-    g_messageNamesById.Insert(id, name);
-    g_messageIdsByName.Insert(name, *id);
+    g_messageNamesById.Insert(&typeId, name);
+    g_messageIdsByName.Insert(name, typeId);
 }
 
 namespace Messages

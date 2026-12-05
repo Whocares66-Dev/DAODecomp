@@ -6,7 +6,7 @@
 #include "Multithreading/ScopedLock.h"
 
 typedef StringMap<unsigned int, ECBase::ECString>::Map ParameterIdHash;
-typedef IdMap<ECBase::ECString>::Map ParameterNameHash;
+typedef IdMap<ECBase::ECString, unsigned int>::Map ParameterNameHash;
 
 template <> ParameterIdHash::iterator ParameterIdHash::_Mybase::lower_bound(const ECBase::ECString &);
 template <> unsigned int &ParameterIdHash::operator[](const ECBase::ECString &);
@@ -31,7 +31,8 @@ inline __declspec(noinline) StringMap<unsigned int, ECBase::ECString>::Cursor St
 
 // The 12-byte result holds a checked hash iterator and a separate validity flag.
 // FUNCTION: 0x00506730
-template <> IdMap<ECBase::ECString>::Cursor IdMap<ECBase::ECString>::Find(const unsigned int &id)
+template <>
+IdMap<ECBase::ECString, unsigned int>::Cursor IdMap<ECBase::ECString, unsigned int>::Find(const unsigned int &id)
 {
     Cursor result;
     ParameterNameHash::iterator entry;
@@ -60,7 +61,7 @@ void *Graphics::MaterialParameterNames::GetName(unsigned int id)
 {
     Multithreading::ScopedLock lock(&s_mutex, false);
     lock.Lock(-1);
-    IdMap<ECBase::ECString>::Cursor found = ids.Find(id);
+    IdMap<ECBase::ECString, unsigned int>::Cursor found = ids.Find(id);
     if (found.second)
         return &found.first->second;
     static ECBase::ECString s_emptyName;

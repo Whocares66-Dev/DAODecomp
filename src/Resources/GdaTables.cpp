@@ -35,7 +35,7 @@ namespace GdaTables
 {
 IdMap<ECBase::ECString> s_animNameById;
 
-StringMap<unsigned int, ECBase::ECString> s_animIdByName;
+StringMap<int, ECBase::ECString> s_animIdByName;
 
 } // namespace GdaTables
 
@@ -206,10 +206,10 @@ bool __cdecl GdaTables::ComputeSyncPlacement(int table, int row, float *partnerP
     return ok;
 }
 
-// FUNCTION: 0x005CAA60 IdMap<ECBase::ECString>::Contains
-template bool IdMap<ECBase::ECString>::Contains(const unsigned int &id);
+// FUNCTION: 0x005CAA60 IdMap<ECBase::ECString, int>::Contains
+template bool IdMap<ECBase::ECString, int>::Contains(const int &id);
 
-static __forceinline int HasAnimNameKey(unsigned int key)
+static __forceinline int HasAnimNameKey(int key)
 {
     AnimNameMap &names = GdaTables::s_animNameById.map;
     if (!names.empty())
@@ -242,12 +242,12 @@ unsigned char GdaTables::LoadAnimNames()
         if (table != 0)
         {
             int count = table->vf14();
-            unsigned int id;
+            int id;
             int column = table->FindColumn(0x7a398af9);
             ECBase::ECString name;
             for (int row = 0; row < count; ++row)
             {
-                if (table->GetIntByIndices(row, 0, reinterpret_cast<int *>(&id)))
+                if (table->GetIntByIndices(row, 0, &id))
                 {
                     if (table->GetStringByIndices(row, column, &name))
                     {
@@ -274,13 +274,13 @@ void GdaTables::ClearAnimNames()
     }
 }
 
-static __forceinline bool ContainsAnimationName(const unsigned int &key)
+static __forceinline bool ContainsAnimationName(const int &key)
 {
     return g_rules != 0 && GdaTables::s_animNameById.Contains(key);
 }
 
 // FUNCTION: 0x005CB720
-ECBase::ECString *GdaTables::GetAnimName(unsigned int animId, bool *outFound)
+ECBase::ECString *GdaTables::GetAnimName(int animId, bool *outFound)
 {
     *outFound = false;
     if (g_animNamesLoaded == 0 && !LoadAnimNames())
@@ -294,7 +294,7 @@ ECBase::ECString *GdaTables::GetAnimName(unsigned int animId, bool *outFound)
     *outFound = true;
     // The executable uses the shared ECHashMap lookup on IdMap's table and
     // fallback.
-    return reinterpret_cast<ECBase::ECHashMap<unsigned int, ECBase::ECString> &>(s_animNameById).Find(animId);
+    return reinterpret_cast<ECBase::ECHashMap<int, ECBase::ECString> &>(s_animNameById).Find(animId);
 }
 
 // FUNCTION: 0x005CB780
@@ -320,16 +320,16 @@ ECBase::ECString *GdaTables::GetAnimNameOrEmpty(unsigned int animId)
 }
 
 // The ECString instance of the constructor (src/Core/IdMap.cpp defines the PoolString one, 0x005CB2D0).
-template <class T> IdMap<T>::IdMap(T value) : unk28(0), defaultValue(value)
+template <class T, class K> IdMap<T, K>::IdMap(T value) : unk28(0), defaultValue(value)
 {
 }
 
-template IdMap<ECBase::ECString>::IdMap(ECBase::ECString);
+template IdMap<ECBase::ECString, int>::IdMap(ECBase::ECString);
 
 // The ECString instance of Insert (src/Core/IdMap.cpp defines the PoolString one, 0x005CB360).
-template <class T> unsigned char IdMap<T>::Insert(unsigned int *key, const T &name)
+template <class T, class K> unsigned char IdMap<T, K>::Insert(K *key, const T &name)
 {
-    return map.insert(std::pair<const unsigned int, T>(*key, name)).second;
+    return map.insert(std::pair<const K, T>(*key, name)).second;
 }
 
-template unsigned char IdMap<ECBase::ECString>::Insert(unsigned int *, const ECBase::ECString &);
+template unsigned char IdMap<ECBase::ECString, int>::Insert(int *, const ECBase::ECString &);

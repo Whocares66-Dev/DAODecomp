@@ -249,6 +249,9 @@ template __declspec(noinline) EntryHash::size_type EntryHash::erase(const int &k
 
 } // namespace stdext
 
+// 0x004DFE00 is std::list<ECBase::ECString>::push_front (52 bytes; DAOAddressLibrary mislabels it push_back).
+// FUNCTION: 0x004DFE00 std::list<ECBase::ECString>::push_front
+
 // FUNCTION: 0x004DFEC0
 template <> inline __declspec(noinline) void std::list<ECBase::ECString>::merge(std::list<ECBase::ECString> &_Right)
 {
@@ -328,7 +331,7 @@ void GdaStore::Load()
                 if ((unsigned int)(id - 0x2711) <= 0x3e6)
                 {
                     one.clear();
-                    one.push_back(worksheet + L".gda");
+                    one.push_front(worksheet + L".gda");
                     BuildTable(i, worksheet, one);
                 }
                 else

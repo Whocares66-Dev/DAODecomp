@@ -30,7 +30,7 @@ class MaterialParameterNames : private StringMap<unsigned int, ECBase::ECString>
   private:
     typedef StringMap<unsigned int, ECBase::ECString> NameMap;
 
-    IdMap<ECBase::ECString> ids; // +0x48
+    IdMap<ECBase::ECString, unsigned int> ids; // +0x48
     static Multithreading::Mutex s_mutex;
     static unsigned int s_nextId;
 };
