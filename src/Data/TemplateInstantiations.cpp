@@ -565,6 +565,8 @@ inline __declspec(noinline) unsigned char SmartData::Attribute<unsigned char, Sm
     return value;
 }
 
+template <> ECBase::ECString SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::GetText();
+
 template <>
 inline __declspec(noinline) unsigned short SmartData::Attribute<unsigned short, SmartData::NoMemberLookup>::Get() const
     throw()

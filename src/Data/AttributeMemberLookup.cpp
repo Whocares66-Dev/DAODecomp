@@ -3,6 +3,15 @@
 #include "TlkString.h"
 #include "HashMapUIntToString.h"
 
+template <>
+inline __declspec(noinline) void *SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::GetTextInto(void *out)
+{
+    LocString *loc = static_cast<LocString *>(this->GetValueAddress());
+    void *text = loc->GetText();
+    static_cast<ECBase::ECString *>(out)->operator=(*static_cast<ECBase::ECString *>(text));
+    return out;
+}
+
 namespace SmartData
 {
 class NullAttribute;

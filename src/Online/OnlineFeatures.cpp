@@ -92,6 +92,11 @@ template <> inline short SmartData::Attribute<short, SmartData::NoMemberLookup>:
     return value;
 }
 
+template <> ECBase::ECString SmartData::Attribute<short, SmartData::NoMemberLookup>::GetText();
+
+class AbilityInstance;
+template <> ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText();
+
 extern CClientExoApp *g_clientExoApp;
 
 extern CClientOptions *g_ClientOptions;
@@ -434,6 +439,24 @@ template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resi
 
 #include "AddInItem.h"
 #include "DateTimeLocalization.h"
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+template <> inline __declspec(noinline) void *ECBase::ECDynArray<AddInItem>::At(unsigned int index)
+{
+    AddInItem *result;
+    if (index < InlineSize())
+    {
+        if (!(index < InlineSize()))
+            _invalid_parameter_noinfo();
+        result = this->_Myfirst + index;
+    }
+    else
+    {
+        result = &s_default;
+    }
+    return result;
+}
 #include <stddef.h>
 #include "AddInRecord.h"
 #include "XMLParser2/XMLAttributes.h"
@@ -6002,8 +6025,27 @@ template <> inline std::basic_string<wchar_t>::~basic_string()
 void __cdecl FormatBoolToWString(bool *value, void *out)
 {
     std::wstringstream stream;
-    stream << static_cast<long>(*value);
+    stream << *value;
     static_cast<ECBase::ECString *>(out)->Assign(stream.str().c_str());
+}
+
+namespace SmartData
+{
+template <class T> inline __declspec(noinline) void ValueToString(T *value, ECBase::ECString *outString)
+{
+    std::wstringstream stream;
+    stream << *value;
+    outString->Assign(stream.str().c_str());
+}
+} // namespace SmartData
+
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<short, SmartData::NoMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    short value = Get();
+    SmartData::ValueToString<short>(&value, &result);
+    return result;
 }
 
 // FUNCTION: 0x00489CB0

@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxAction.h"
 
-template __declspec(noinline) void GASStringHash<SByte>::container::check_expand();
+template <> void GASStringHash<SByte>::container::check_expand();
 
 template __declspec(noinline) void GASStringHash<GASFunctionRef>::container::check_expand();
 
