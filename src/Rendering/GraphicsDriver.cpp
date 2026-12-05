@@ -20,7 +20,7 @@
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 // FUNCTION: 0x00868140
-inline __declspec(noinline) Graphics::GraphicsDriver::~GraphicsDriver()
+inline Graphics::GraphicsDriver::~GraphicsDriver()
 {
 }
 
@@ -32,15 +32,17 @@ bool Graphics::GraphicsDriver::LoadMeshFromXFile(int, int, int, int, int, int, i
 
 // From src/Rendering/0x00868180_Graphics_SwapChain_SwapChain.cpp
 // FUNCTION: 0x00868180
-inline __declspec(noinline) Graphics::SwapChain::~SwapChain()
+inline Graphics::SwapChain::~SwapChain()
 {
 }
 
+#pragma inline_depth(0)
 void EmitGraphicsDriverDestructors(Graphics::GraphicsDriver *driver, Graphics::SwapChain *swapChain)
 {
     driver->Graphics::GraphicsDriver::~GraphicsDriver();
     swapChain->Graphics::SwapChain::~SwapChain();
 }
+#pragma inline_depth()
 
 // the exe folds this body with vfunction72 (0x0053A870)
 int Graphics::GraphicsDriver::vfunction70(

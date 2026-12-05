@@ -378,48 +378,47 @@ bool Renderer::MoviePlayerInternal::Preload(void *name)
     return true;
 }
 
+namespace
+{
 typedef StringMap<unsigned int, ECBase::ECString>::Map PreloadedMap;
 
-// ClearPreloaded's hash_map::clear keeps the list's clear and the bucket
-// vector's assign inline (erase and _Insert_n stay out of line).
-template <> __forceinline void std::list<PreloadedMap::value_type>::clear()
+struct PreloadedListAccess : std::list<PreloadedMap::value_type>
 {
-    _Nodeptr _Pnext;
-    _Nodeptr _Pnode = _Nextnode(_Myhead);
-    _Nextnode(_Myhead) = _Myhead;
-    _Prevnode(_Myhead) = _Myhead;
-    _Mysize = 0;
-    for (; _Pnode != _Myhead; _Pnode = _Pnext)
+    __forceinline void ClearInline()
     {
-        _Pnext = _Nextnode(_Pnode);
-        this->_Alnod.destroy(_Pnode);
-        this->_Alnod.deallocate(_Pnode, 1);
+        _Nodeptr _Pnext;
+        _Nodeptr _Pnode = _Nextnode(_Myhead);
+        _Nextnode(_Myhead) = _Myhead;
+        _Prevnode(_Myhead) = _Myhead;
+        _Mysize = 0;
+        for (; _Pnode != _Myhead; _Pnode = _Pnext)
+        {
+            _Pnext = _Nextnode(_Pnode);
+            this->_Alnod.destroy(_Pnode);
+            this->_Alnod.deallocate(_Pnode, 1);
+        }
     }
+};
+
+static __forceinline void AssignPreloadedBuckets(PreloadedMap::_Myvec &vec, PreloadedMap::_Myvec::size_type count,
+                                                 const PreloadedMap::_Myvec_value_type &val)
+{
+    PreloadedMap::_Myvec_value_type tmp = val;
+    vec.erase(vec.begin(), vec.end());
+    vec.insert(vec.begin(), count, tmp);
 }
 
-template <>
-__forceinline void std::vector<PreloadedMap::_Myvec_value_type>::_Assign_n(size_type _Count,
-                                                                           const PreloadedMap::_Myvec_value_type &_Val)
+struct PreloadedMapAccess : PreloadedMap
 {
-    PreloadedMap::_Myvec_value_type _Tmp = _Val;
-    erase(begin(), end());
-    insert(begin(), _Count, _Tmp);
-}
-
-template <>
-__forceinline void std::vector<PreloadedMap::_Myvec_value_type>::assign(size_type _Count,
-                                                                        const PreloadedMap::_Myvec_value_type &_Val)
-{
-    _Assign_n(_Count, _Val);
-}
-
-template <> __forceinline void PreloadedMap::_Mybase::clear()
-{
-    _List.clear();
-    _Vec.assign(min_buckets + 1, end());
-    _Mask = 1;
-    _Maxidx = 1;
-}
+    __forceinline void ClearInline()
+    {
+        static_cast<PreloadedListAccess &>(_List).ClearInline();
+        AssignPreloadedBuckets(_Vec, min_buckets + 1, end());
+        _Mask = 1;
+        _Maxidx = 1;
+    }
+};
+} // namespace
 
 // From src/Video/0x00468F20_Renderer_MoviePlayerInternal_ClearPreloaded.cpp
 // FUNCTION: 0x00468F20
@@ -434,7 +433,7 @@ void Renderer::MoviePlayerInternal::ClearPreloaded()
             BinkClose(bink);
         preloaded.Next(cursor);
     }
-    preloaded.map.clear();
+    static_cast<PreloadedMapAccess &>(preloaded.map).ClearInline();
 }
 
 // FUNCTION: 0x00469070
