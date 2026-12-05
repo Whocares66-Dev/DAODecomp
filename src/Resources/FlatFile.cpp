@@ -766,18 +766,7 @@ int Gff4::FlatFile::Reset(const Template &root)
     return 0;
 }
 
-typedef Gff4::FlatFile::RefMap::Base OffsetTable;
-
-template __declspec(noinline) OffsetTable::hash_map(const key_compare &, const allocator_type &);
-
-template <>
-__forceinline ECBase::
-    ECHashMap<unsigned int, unsigned int, stdext::hash_compare<unsigned int, std::less<unsigned int> > >::ECHashMap(
-        const unsigned int &key, const unsigned int &value)
-    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(key), defaultValue(value)
-{
-}
-
+// FUNCTION: 0x00A2B6A0 stdext::_Hash<stdext::_Hmap_traits<unsigned int,unsigned int>>::_Hash
 // FUNCTION: 0x00A2C3C0
 Gff4::FlatFile::FlatFile(unsigned int fileType, unsigned int fileVersion)
     : File(File::EmptyHeader()), data(0), refs(0, 0), image(0), strings(0)

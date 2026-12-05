@@ -24,6 +24,19 @@ typedef stdext::_Hmap_traits<ECBase::ECString, unsigned int, UIntStringMap::Map:
 typedef stdext::_Hmap_traits<ECBase::ECString, ResourceSourceQueue *, ResourceSourceMap::Map::key_compare,
                              ResourceSourceMap::Map::allocator_type, false>
     ResourceSourceMapTraits;
+typedef stdext::_Hmap_traits<ECBase::ECString, MorphParameterArray, MorphParameterMap::Map::key_compare,
+                             MorphParameterMap::Map::allocator_type, false>
+    MorphParameterTraits;
+
+template <> __forceinline UIntStringMapTraits::_Hmap_traits(const key_compare &) : comp()
+{
+}
+template <> __forceinline ResourceSourceMapTraits::_Hmap_traits(const key_compare &) : comp()
+{
+}
+template <> __forceinline MorphParameterTraits::_Hmap_traits(const key_compare &) : comp()
+{
+}
 
 template __declspec(noinline) stdext::_Hash<UIntStringMapTraits>::_Hash(const UIntStringMap::Map::key_compare &,
                                                                         const UIntStringMap::Map::allocator_type &);
