@@ -4,6 +4,7 @@
 #include "gfx/GFxAsBroadcaster.h"
 #include "gfx/GFxRectangle.h"
 #include "gfx/GFxPlayerImpl.h"
+#include "gfx/GFxSoundObject.h"
 
 // Stage resolves the weak reference inline before reading the viewport.
 template <> inline GWeakPtr<GFxMovieRoot>::operator GPtr<GFxMovieRoot>()
@@ -11,6 +12,23 @@ template <> inline GWeakPtr<GFxMovieRoot>::operator GPtr<GFxMovieRoot>()
     CheckProxy();
     return GPtr<GFxMovieRoot>(pObject);
 }
+
+extern const GASNameFunction g_gasStageFunctionTable[];
+
+// Same code as GASSelectionProto::GlobalCtor; the exe keeps one copy (0x009BE430).
+void GASStageProto::GlobalCtor(const GASFnCall &fn)
+{
+    fn.Result->SetNull();
+}
+
+// FUNCTION: 0x009A8280 GASPrototype<GASStageObject,GASEnvironment>::AddInterface
+
+const GASNameFunction g_gasStageFunctionTable[] = {{"addListener", &GASSoundProto::GetTransform},
+                                                   {"removeListener", &GASSoundProto::GetTransform},
+                                                   {"broadcastMessage", &GASSoundProto::GetTransform},
+                                                   {0, 0}};
+
+// FUNCTION: 0x009BD2B0 GASStringContext::CompareConstString_CaseInsensitive
 
 // FUNCTION: 0x009BD320
 bool GASStageCtorFunction::SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val,
@@ -240,4 +258,23 @@ bool GASStageCtorFunction::SetMember(GASEnvironment *penv, const GASString &name
     return GASObject::SetMember(penv, name, val, flags);
 }
 
-// FUNCTION: 0x009BD2B0 GASStringContext::CompareConstString_CaseInsensitive
+// FUNCTION: 0x009BDFE0 GASPrototype<GASStageObject,GASEnvironment>::~GASPrototype
+template GASPrototype<GASStageObject, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009BE070
+GASStageProto::GASStageProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASStageObject>(sc, prototype, constructor)
+{
+    InitFunctionMembers(sc, g_gasStageFunctionTable, prototype);
+}
+
+// FUNCTION: 0x009BE0C0
+GASFunctionRef GASStageCtorFunction::Register(GASGlobalContext *pgc)
+{
+    GASStringContext sc(pgc, 8);
+    GASFunctionRef ctor(*new GASStageCtorFunction(&sc, pgc->GetMovieRoot()));
+    GPtr<GASObject> proto = *new GASStageProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    pgc->SetPrototype(GASBuiltin_Stage, proto);
+    pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Stage), GASValue(ctor));
+    return ctor;
+}

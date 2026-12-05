@@ -8,6 +8,20 @@
 #include <string.h>
 #include <stdio.h>
 #include <new>
+#include <EASTL/fixed_vector.h>
+#include "Fesl/ContainerAllocator.h"
+#include "Fesl/TagFieldReader.h"
+#include "Fesl/AchievementGroupDefinition.h"
+#include "Fesl/NextChunkReader.h"
+#include "Fesl/PendingTransaction.h"
+#include "Fesl/Debug.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/TheaterService.h"
+#include "Fesl/FeslDateTime.h"
+#include "Fesl/CriticalSection.h"
+#include "Fesl/DomainPartition.h"
+#include "Fesl/SystemService.h"
+#include "Fesl/HelloResponse.h"
 
 static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, char *buffer)
 {
@@ -19,6 +33,85 @@ static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, char *buffer)
     }
     return false;
 }
+
+__forceinline Fesl::AccountService::AccountService(ServiceHubImpl *hub) : HubService(hub)
+{
+    FUN_004216B0();
+}
+
+typedef eastl::VectorBase<
+    int, eastl::fixed_vector_allocator<sizeof(int), 32, sizeof(int), 0, true, Fesl::ContainerAllocator> >
+    FeslIntVectorBase;
+typedef eastl::fixed_vector<Fesl::PendingTransaction, 128, true, Fesl::ContainerAllocator>::base_type
+    FeslTransactionVector;
+typedef eastl::VectorBase<
+    Fesl::PendingTransaction,
+    eastl::fixed_vector_allocator<sizeof(Fesl::PendingTransaction), 128, 4, 0, true, Fesl::ContainerAllocator> >
+    FeslTransactionVectorBase;
+
+void FUN_00422CF0(Fesl::DomainPartition *, Fesl::TxnPacket *);
+struct FeslWrapper
+{
+    virtual void f0();
+    virtual void f1();
+    virtual void f2();
+    virtual void *f3();
+};
+extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
+struct FeslConnection
+{
+    virtual void f0();
+    virtual void f1();
+    virtual void f2();
+    virtual void f3();
+    virtual void f4();
+    virtual void f5(char *, int);
+    virtual void f6(char *, int);
+    virtual void f7();
+    virtual void f8();
+    virtual void f9();
+    virtual void f10(char *);
+};
+struct FeslTimer
+{
+    virtual void f0();
+    virtual void f1();
+    virtual void f2();
+    virtual void f3();
+    virtual void f4();
+    virtual void f5();
+    virtual void f6(int);
+};
+struct FeslState
+{
+    char pad0[4];
+    FeslConnection *connection;
+    char pad8[0xd4];
+    FeslTimer *timer;
+};
+struct FeslManager
+{
+    virtual void f0();
+    virtual void f1();
+    virtual void f2(int, int);
+};
+__forceinline void Notify(FeslManager *m)
+{
+    m->f2(4, 0);
+}
+struct FeslRoot
+{
+    char pad[0x33c0];
+    FeslManager *manager;
+};
+struct FeslHandler
+{
+    virtual FeslRoot *f0();
+    FeslWrapper wrapper;
+    char pad[8];
+    bool initialized, enabled;
+    void HandleHelloResponse(Fesl::TxnPacket *);
+};
 
 namespace Fesl
 {
@@ -87,15 +180,30 @@ LegacyCommand *g_acctCommandTable[] = {
 };
 } // namespace Fesl
 
-__forceinline Fesl::AccountService::AccountService(ServiceHubImpl *hub) : HubService(hub)
-{
-    FUN_004216B0();
-}
+// From src/ThirdParty_Fesl/0x004215A0_FUN_004215A0.cpp
+// FUNCTION: 0x004215A0 eastl::VectorBase<int,eastl::fixed_vector_allocator<4,32,4,0,1,Fesl::ContainerAllocator> >::DoFree
+template void FeslIntVectorBase::DoFree(int *, FeslIntVectorBase::size_type);
+template void FeslTransactionVectorBase::DoFree(Fesl::PendingTransaction *, FeslTransactionVectorBase::size_type);
 
 // FUNCTION: 0x00428460
 TransactorImpl *Fesl::AccountService::vf00()
 {
     return GetHub()->feslTransactor;
+}
+
+// FUNCTION: 0x0042A2D0 eastl::VectorBase<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::DoAllocate
+template <> Fesl::PendingTransaction *FeslTransactionVectorBase::DoAllocate(FeslTransactionVectorBase::size_type count)
+{
+    if (count)
+    {
+        unsigned size = count * sizeof(Fesl::PendingTransaction);
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0)
+            return static_cast<Fesl::PendingTransaction *>(DAT_00C1D9E0->vf07_Allocate(size, 0));
+        return static_cast<Fesl::PendingTransaction *>(malloc(size));
+    }
+    return 0;
 }
 
 // FUNCTION: 0x0042A380
@@ -819,6 +927,112 @@ Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub)
     void *memory = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::AccountService), 0)
                                 : malloc(sizeof(Fesl::AccountService));
     return memory ? new (memory) Fesl::AccountService(hub) : 0;
+}
+
+// From src/ThirdParty_Fesl/0x0042C050_FUN_0042C050.cpp
+// FUNCTION: 0x0042C050
+void FeslHandler::HandleHelloResponse(Fesl::TxnPacket *fields)
+{
+    FeslState *state = (FeslState *)wrapper.f3();
+    if (fields->GetStatusValue() == 0)
+    {
+        Fesl::HelloResponse context(fields);
+        DAT_00C1DA20->SetServerTime(&context.currentTime);
+        FeslConnection *connection = state->connection;
+        connection->f5(context.theaterIp, context.theaterPort);
+        connection->f6(context.messengerIp, context.messengerPort);
+        Fesl::DomainPartition remap;
+        remap.components[0][0] = 0;
+        remap.components[1][0] = 0;
+        remap.components[2][0] = 0;
+        remap.Parse("");
+        FUN_00422CF0(&remap, fields);
+        state->connection->f10(remap.components[0]);
+        state->timer->f6(context.timeout * 1000);
+        if (enabled && !initialized)
+        {
+            FeslRoot *root = f0();
+            FeslManager *m = root->manager;
+            m->f2(4, 0);
+        }
+        char local[32] = {0};
+        char utc[32] = {0};
+        char diff[65] = {0};
+        DAT_00C1DA20->GetLocalServerTime()->ToString(local, 32);
+        DAT_00C1DA20->GetServerTime()->ToString(utc, 32);
+        sprintf(diff, "%I64d", DAT_00C1DA20->vf30());
+        DAT_00C1D9E8->Printf(128, "Adjusted Local Time (Local Timezone): %s\n", local);
+        DAT_00C1D9E8->Printf(128, "Adjusted Local Time (Server Timezone, UTC): %s\n", utc);
+        DAT_00C1D9E8->Printf(128, "Time Difference (Seconds): %s\n", diff);
+        initialized = true;
+    }
+    else
+        DAT_00C1DA20->ReportError(fields->GetStatusValue(), 2, 5, "Hello txn is in error.");
+}
+
+// From src/ThirdParty_Fesl/0x0042C2B0_FUN_0042C2B0.cpp
+// FUNCTION: 0x0042C2B0
+void __cdecl FUN_0042C2B0(void *arg, FeslHandler *object)
+{
+    object->HandleHelloResponse(static_cast<Fesl::TxnPacket *>(arg));
+}
+
+// From src/ThirdParty_Fesl/0x0042C2C0_FUN_0042C2C0.cpp
+// FUNCTION: 0x0042C2C0
+void __cdecl FUN_0042C2C0(void *value, void *userData)
+{
+    static_cast<Fesl::SystemService *>(userData)->HandleMemCheck(static_cast<Fesl::TxnPacket *>(value));
+}
+
+// From src/ThirdParty_Fesl/0x0042D310_ServiceHubImpl_Idle.cpp
+// FUNCTION: 0x0042D310
+void ServiceHubImpl::Idle()
+{
+    Fesl::CriticalSection &clock = DAT_00BF1DD4;
+    clock.Enter();
+    unsigned now = clock.GetTickCount();
+    unsigned elapsed = now - lastIdleTick;
+    if (elapsed > 10000 && lastIdleTick > 0)
+        DAT_00C1D9E8->Printf(0, "ServiceHubImpl::Idle starved - %d ms\n", elapsed);
+    lastIdleTick = now;
+    FUN_00428900();
+    Fesl::IdleListener **p = listeners;
+    for (int i = 16; i; ++p, --i)
+        if (*p)
+        {
+            unsigned tick = clock.GetTickCount();
+            (*p)->Idle(tick);
+        }
+    clock.Leave();
+}
+
+// From src/ThirdParty_Fesl/0x0042E7F0_FUN_0042E7F0.cpp
+// FUNCTION: 0x0042E7F0 eastl::vector<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::DoDestroyValues
+template <> void FeslTransactionVector::DoDestroyValues(Fesl::PendingTransaction *first, Fesl::PendingTransaction *last)
+{
+    for (; first < last; ++first)
+    {
+        Fesl::TransactionPayload *b = first->block;
+        if (b)
+        {
+            b->~TransactionPayload();
+            Fesl::TransactionPayload::operator delete(b);
+        }
+        first->state = 0;
+        first->id = 0;
+        first->response = 0;
+        first->context = 0;
+        first->timeout = 0;
+        first->block = 0;
+        first->payloadSize = 0;
+        first->callback.Clear();
+        first->statusCallback.Clear();
+        first->debugError = 0;
+    }
+}
+
+__forceinline Fesl::TagFieldReader::~TagFieldReader()
+{
 }
 
 // FUNCTION: 0x0042E8D0

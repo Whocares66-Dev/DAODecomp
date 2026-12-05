@@ -1,6 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/Text/GFxStyleSheet.h"
-
 #include "gfx/Text/GFxTextStyleParserHandler.h"
 #include "gfx/Text/GFxSGMLParser.h"
 #include <stdlib.h>
@@ -10,9 +9,178 @@
 #include <new>
 #include <windows.h>
 #include "CSSHandler.h"
+#include "gfx/Text/GFxCSSValue.h"
+#include <ctype.h>
+
+typedef GTL::ghash_node<GFxTextStyleKey, GFxTextStyle *, GFxTextStyleKey::HashFunctor> GFxTextStyleNode;
+
+static __forceinline GFxCSSValue<char> MakeEndToken()
+{
+    GFxCSSValue<char> tok;
+    tok.Type = 10;
+    tok.pData = 0;
+    tok.Length = 0;
+    return tok;
+}
+
+void __cdecl operator delete(void *);
+
+// From src/ThirdParty_Scaleform/0x009A8AA0_FUN_009A8AA0.cpp
+// FUNCTION: 0x009A8AA0
+template <> CSSHandler<wchar_t> *CSSHandler<wchar_t>::DeletingDestructor(unsigned char flags)
+{
+    this->CSSHandler<wchar_t>::~CSSHandler();
+    if (flags & 1)
+    {
+        operator delete(this);
+    }
+    return this;
+}
+
+template class CSSHandler<char>;
+
+// Scans the next CSS token from the input.
+// From src/ThirdParty_Scaleform/0x009A8AC0_FUN_009A8AC0.cpp
+// FUNCTION: 0x009A8AC0
+template <> GFxCSSValue<char> GFxCSSLexer<char>::GetNextToken()
+{
+    if (current.Type == 10)
+    {
+        return MakeEndToken();
+    }
+    begin += current.Length;
+    line += prevLine;
+    column += prevColumn;
+    current.pData = begin;
+    current.Length = 1;
+    prevLine = 0;
+    prevColumn = 0;
+    const char *p = current.pData;
+    if (p == end)
+    {
+        current = MakeEndToken();
+    }
+    else if (isspace(*p))
+    {
+        do
+        {
+            if (*p == '\n')
+            {
+                ++prevLine;
+                prevColumn = 0;
+            }
+            ++prevColumn;
+            ++p;
+            if (p == end || !isspace(*p))
+                break;
+            ++current.Length;
+        } while (1);
+        current.Type = 2;
+    }
+    else if (isalpha(*p) || *p == '_' || *p == '.')
+    {
+        ++prevColumn;
+        ++p;
+        while (p != end && (isalnum(*p) || *p == '-' || *p == '_'))
+        {
+            ++current.Length;
+            ++prevColumn;
+            ++p;
+        }
+        current.Type = 0;
+    }
+    else if (*p == '"')
+    {
+        ++prevColumn;
+        ++p;
+        while (p != end && *p != '"')
+        {
+            ++current.Length;
+            ++(volatile unsigned &)prevColumn;
+            ++p;
+        }
+        ++prevColumn;
+        ++current.Length;
+        current.Type = 1;
+    }
+    else if (isdigit(*p))
+    {
+        ++prevColumn;
+        ++p;
+        while (p != end && (isdigit(*p) || *p == '.'))
+        {
+            ++current.Length;
+            ++prevColumn;
+            ++p;
+        }
+        current.Type = 3;
+        if (*p == '.')
+        {
+            ++current.Length;
+            prevColumn += 2;
+            p += 2;
+            while (p != end && isdigit(*p))
+            {
+                ++current.Length;
+                ++prevColumn;
+                ++p;
+            }
+        }
+    }
+    else if (*p == '#')
+    {
+        ++prevColumn;
+        ++p;
+        while (p != end && isxdigit(*p))
+        {
+            ++current.Length;
+            ++prevColumn;
+            ++p;
+        }
+        current.Type = 4;
+    }
+    else
+    {
+        switch (*p)
+        {
+        case ',':
+            ++prevColumn;
+            current.Type = 5;
+            break;
+        case ';':
+            ++prevColumn;
+            current.Type = 8;
+            break;
+        case ':':
+            ++prevColumn;
+            current.Type = 9;
+            break;
+        case '{':
+            ++prevColumn;
+            current.Type = 6;
+            break;
+        case '}':
+            ++prevColumn;
+            current.Type = 7;
+            break;
+        default:
+            ++prevColumn;
+            current.Type = 11;
+        }
+    }
+    return current;
+}
+
+// FUNCTION: 0x009A90C0
+GFxTextStyleKey::GFxTextStyleKey(GFxTextStyleKey::KeyType type, GFxString name) : Type(type), Value(name)
+{
+    HashValue = GFxString::BernsteinHashFunction(name.ToCStr(), name.GetSize(), 0x1505) + Type;
+}
 
 // FUNCTION: 0x009A9120 std::ghash_set::const_iterator::operator++
 template void GFxTextStyleManager::StyleHash::container::const_iterator::operator++();
+
+// FUNCTION: 0x009A9170 CSSHandler<char>::`scalar deleting destructor'
 
 // Applies a "#rrggbb" colour to each style.
 // FUNCTION: 0x009A9190
@@ -35,6 +203,27 @@ void TextStyleParserHandler<char>::FUN_009A9190(GTL::garray<GFxTextStyle *> &sty
     UInt32 color = strtol(text, (char **)&end, 16);
     for (UPInt j = 0; j < styles.size(); ++j)
         styles[j]->TextFormat.SetColor32(color);
+}
+
+// FUNCTION: 0x009A9330
+template <> void TextStyleParserHandler<char>::FUN_009A9330(Styles &styles, const Tokens &tokens)
+{
+    UPInt i = 0;
+    if (tokens[0].Type == 2)
+    {
+        i = 1;
+        if (tokens.size() < 2)
+            return;
+    }
+    const GFxCSSValue<char> &t = tokens[i];
+    if (t.Type != 3)
+        return;
+    char *end = 0;
+    const char *text = t.pData;
+    Float value = (Float)strtod(text, &end);
+    if (value != 0.0f)
+        for (UPInt j = 0; j < styles.size(); ++j)
+            styles[j]->TextFormat.SetFontSize(value);
 }
 
 // Applies a numeric letter spacing to each style.
@@ -252,9 +441,17 @@ void TextStyleParserHandler<wchar_t>::FUN_009A9A70(GTL::garray<GFxTextStyle *> &
             styles[j]->ParagraphFormat.SetIndent((SInt)value);
 }
 
+// FUNCTION: 0x009A9BA0 std::garray<GFxCSSValue<char> >::resize_impl
+template void GTL::garray<GFxCSSValue<char> >::resize_impl(UPInt);
+
+// FUNCTION: 0x009A9C50 std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::operator==
+template bool GFxTextStyleNode::operator== <GFxTextStyleKey>(const GFxTextStyleKey &) const;
+
+// FUNCTION: 0x009A9CB0 std::ghashset_entry<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf>::clear
+template void GTL::ghashset_entry<GFxTextStyleNode, GFxTextStyleNode::node_hashf>::clear();
+
 // Applies a display mode (inline, block or none) to each style.
 // FUNCTION: 0x009A9CE0 std::ghashset_entry<GFxTextStyleKey>::ghashset_entry
-typedef GTL::ghash_node<GFxTextStyleKey, GFxTextStyle *, GFxTextStyleKey::HashFunctor> GFxTextStyleNode;
 template GTL::ghashset_entry<GFxTextStyleNode, GFxTextStyleNode::node_hashf>::ghashset_entry(
     const GTL::ghashset_entry<GFxTextStyleNode, GFxTextStyleNode::node_hashf> &);
 
@@ -325,6 +522,44 @@ void TextStyleParserHandler<char>::FUN_009A9E10(GTL::garray<GFxTextStyle *> &sty
             styles[j]->TextFormat.SetItalic(true);
     }
 }
+
+// FUNCTION: 0x009A9EF0
+template <> void TextStyleParserHandler<char>::FUN_009A9EF0(Styles &styles, const Tokens &tokens)
+{
+    UPInt i = 0;
+    if (tokens[0].Type == 2)
+    {
+        i = 1;
+        if (tokens.size() < 2)
+            return;
+    }
+    const GFxCSSValue<char> &t = tokens[i];
+    if (t.Type != 0 && (t.Type != 1 || t.Length <= 2))
+        return;
+    UPInt len = t.Length;
+    const char *text = t.pData;
+    if (t.Type == 1)
+    {
+        ++text;
+        len -= 2;
+    }
+    UPInt n = len < 6 ? len : 6;
+    if (GFxSGMLCharIter<char>::StrCompare(text, "normal", n) == 0)
+    {
+        for (UPInt j = 0; j < styles.size(); ++j)
+            styles[j]->TextFormat.SetBold(false);
+    }
+    else
+    {
+        if (len >= 4)
+            len = 4;
+        if (GFxSGMLCharIter<char>::StrCompare(text, "bold", len) == 0)
+            for (UPInt j = 0; j < styles.size(); ++j)
+                styles[j]->TextFormat.SetBold(true);
+    }
+}
+
+template <> void GFxTextStyleManager::StyleHash::container::set_raw_capacity(size_t);
 
 // Applies kerning (true or false) to each style.
 // FUNCTION: 0x009A9FD0
@@ -511,6 +746,46 @@ void TextStyleParserHandler<wchar_t>::FUN_009AA400(GTL::garray<GFxTextStyle *> &
     }
 }
 
+// Applies normal or bold styling to each object based on the supplied entry.
+// From src/ThirdParty_Scaleform/0x009AA4E0_FUN_009AA4E0.cpp
+// FUNCTION: 0x009AA4E0
+template <> void TextStyleParserHandler<wchar_t>::FUN_009AA4E0(Styles &styles, const Tokens &tokens)
+{
+    UPInt i = 0;
+    if (tokens[0].Type == 2)
+    {
+        i = 1;
+        if (tokens.size() < 2)
+            return;
+    }
+    const GFxCSSValue<wchar_t> &t = tokens[i];
+    if (t.Type != 0 && (t.Type != 1 || t.Length <= 2))
+        return;
+    UPInt len = t.Length;
+    const wchar_t *text = t.pData;
+    if (t.Type == 1)
+    {
+        ++text;
+        len -= 2;
+    }
+    UPInt n = len < 6 ? len : 6;
+    if (GFxSGMLCharIter<wchar_t>::StrCompare(text, "normal", n) == 0)
+    {
+        for (UPInt j = 0; j < styles.size(); ++j)
+            styles[j]->TextFormat.SetBold(false);
+    }
+    else
+    {
+        if (len >= 4)
+            len = 4;
+        if (GFxSGMLCharIter<wchar_t>::StrCompare(text, "bold", len) == 0)
+        {
+            for (UPInt j = 0; j < styles.size(); ++j)
+                styles[j]->TextFormat.SetBold(true);
+        }
+    }
+}
+
 // FUNCTION: 0x009AA6A0
 template <>
 void TextStyleParserHandler<wchar_t>::ParseTextAlign(GTL::garray<GFxTextStyle *> &styles,
@@ -590,11 +865,13 @@ void TextStyleParserHandler<wchar_t>::ParseTextDecoration(GTL::garray<GFxTextSty
     }
 }
 
+// From src/ThirdParty_Scaleform/0x009AA900_FUN_009AA900.cpp
+// FUNCTION: 0x009AA900 std::ghash_set::find_index_core
+template SPInt GFxTextStyleManager::StyleHash::container::find_index_core<GFxTextStyleKey>(const GFxTextStyleKey &,
+                                                                                           UPInt) const;
+
 // FUNCTION: 0x009AA970 std::ghash_set::clear
 template void GFxTextStyleManager::StyleHash::container::clear();
-
-// FUNCTION: 0x009A9BA0 std::garray<GFxCSSValue<char> >::resize_impl
-template void GTL::garray<GFxCSSValue<char> >::resize_impl(UPInt);
 
 // Dispatches a parsed property to its value parser.
 // FUNCTION: 0x009AA9E0
@@ -668,12 +945,46 @@ template <> void TextStyleParserHandler<wchar_t>::OnDeclaration(Token *property,
         FUN_009A9A70(*styles, *values);
 }
 
+// FUNCTION: 0x009AAE40 std::ghash_set::remove_alt
+template void GFxTextStyleManager::StyleHash::container::remove_alt<GFxTextStyleKey>(const GFxTextStyleKey &);
+
 // FUNCTION: 0x009AB7B0
 void GFxTextStyle::Reset()
 {
     TextFormat = GFxTextFormat();
     ParagraphFormat = GFxTextParagraphFormat();
 }
+
+// Both encodings share this body (vftables 0x00B507E0 / 0x00B507F4, slot 2): a
+// finished rule empties the styles collected for its selectors.
+// FUNCTION: 0x009AB890
+template <> void TextStyleParserHandler<char>::OnEndRule(GTL::garray<GFxTextStyle *> *styles)
+{
+    styles->clear();
+}
+
+template <> void TextStyleParserHandler<wchar_t>::OnEndRule(GTL::garray<GFxTextStyle *> *styles)
+{
+    styles->clear();
+}
+
+// FUNCTION: 0x009AB8E0 std::ghash_set::add
+template void GFxTextStyleManager::StyleHash::container::add<GFxTextStyleNode>(const GFxTextStyleNode &, size_t);
+
+// From src/ThirdParty_Scaleform/0x009ABA10_FUN_009ABA10.cpp
+// FUNCTION: 0x009ABA10
+void GFxTextStyleManager::ClearStyles()
+{
+    for (StyleHash::iterator it = Styles.begin(); it != Styles.end(); ++it)
+    {
+        delete it->second;
+    }
+    Styles.clear();
+}
+
+// FUNCTION: 0x009ABAC0 std::ghash_set::add
+template void GFxTextStyleManager::StyleHash::container::add<GFxTextStyleNode::node_ref>(
+    const GFxTextStyleNode::node_ref &, size_t);
 
 // FUNCTION: 0x009ABC50
 GFxTextStyleManager::~GFxTextStyleManager()
@@ -687,110 +998,15 @@ const GFxTextStyleManager::StyleHash &GFxTextStyleManager::GetStyles() const
     return Styles;
 }
 
-// FUNCTION: 0x009ABE90
-void GFxTextStyleManager::ClearStyle(GFxTextStyleKey::KeyType type, const char *name, UPInt len)
+// From src/ThirdParty_Scaleform/0x009ABCF0_FUN_009ABCF0.cpp
+// FUNCTION: 0x009ABCF0
+const GFxTextStyle *GFxTextStyleManager::GetStyle(GFxTextStyleKey::KeyType type, const char *name, UPInt len) const
 {
     if (len == GFC_MAX_UPINT)
         len = strlen(name);
-    GFxString str(name, len);
-    ClearStyle(type, str);
+    GFxString key(name, len);
+    return GetStyle(type, key);
 }
-
-template <> bool GFxTextStyleManager::ParseCSSImpl<wchar_t>(const wchar_t *buffer, UPInt len);
-
-// FUNCTION: 0x009A90C0
-GFxTextStyleKey::GFxTextStyleKey(GFxTextStyleKey::KeyType type, GFxString name) : Type(type), Value(name)
-{
-    HashValue = GFxString::BernsteinHashFunction(name.ToCStr(), name.GetSize(), 0x1505) + Type;
-}
-
-// FUNCTION: 0x009AC050
-bool GFxTextStyleManager::ParseCSS(const char *buffer, UPInt len)
-{
-    return ParseCSSImpl(buffer, len);
-}
-
-// Parses a wide-character CSS stylesheet buffer via ParseCSSImpl<wchar_t>.
-// FUNCTION: 0x009AC060
-bool GFxTextStyleManager::ParseCSS(const wchar_t *buffer, UPInt len)
-{
-    return ParseCSSImpl(buffer, len);
-}
-
-// FUNCTION: 0x009A9330
-template <> void TextStyleParserHandler<char>::FUN_009A9330(Styles &styles, const Tokens &tokens)
-{
-    UPInt i = 0;
-    if (tokens[0].Type == 2)
-    {
-        i = 1;
-        if (tokens.size() < 2)
-            return;
-    }
-    const GFxCSSValue<char> &t = tokens[i];
-    if (t.Type != 3)
-        return;
-    char *end = 0;
-    const char *text = t.pData;
-    Float value = (Float)strtod(text, &end);
-    if (value != 0.0f)
-        for (UPInt j = 0; j < styles.size(); ++j)
-            styles[j]->TextFormat.SetFontSize(value);
-}
-
-// FUNCTION: 0x009A9C50 std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::operator==
-template bool GFxTextStyleNode::operator== <GFxTextStyleKey>(const GFxTextStyleKey &) const;
-
-// FUNCTION: 0x009A9CB0 std::ghashset_entry<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf>::clear
-template void GTL::ghashset_entry<GFxTextStyleNode, GFxTextStyleNode::node_hashf>::clear();
-
-// FUNCTION: 0x009A9EF0
-template <> void TextStyleParserHandler<char>::FUN_009A9EF0(Styles &styles, const Tokens &tokens)
-{
-    UPInt i = 0;
-    if (tokens[0].Type == 2)
-    {
-        i = 1;
-        if (tokens.size() < 2)
-            return;
-    }
-    const GFxCSSValue<char> &t = tokens[i];
-    if (t.Type != 0 && (t.Type != 1 || t.Length <= 2))
-        return;
-    UPInt len = t.Length;
-    const char *text = t.pData;
-    if (t.Type == 1)
-    {
-        ++text;
-        len -= 2;
-    }
-    UPInt n = len < 6 ? len : 6;
-    if (GFxSGMLCharIter<char>::StrCompare(text, "normal", n) == 0)
-    {
-        for (UPInt j = 0; j < styles.size(); ++j)
-            styles[j]->TextFormat.SetBold(false);
-    }
-    else
-    {
-        if (len >= 4)
-            len = 4;
-        if (GFxSGMLCharIter<char>::StrCompare(text, "bold", len) == 0)
-            for (UPInt j = 0; j < styles.size(); ++j)
-                styles[j]->TextFormat.SetBold(true);
-    }
-}
-
-template <> void GFxTextStyleManager::StyleHash::container::set_raw_capacity(size_t);
-
-// FUNCTION: 0x009AAE40 std::ghash_set::remove_alt
-template void GFxTextStyleManager::StyleHash::container::remove_alt<GFxTextStyleKey>(const GFxTextStyleKey &);
-
-// FUNCTION: 0x009AB8E0 std::ghash_set::add
-template void GFxTextStyleManager::StyleHash::container::add<GFxTextStyleNode>(const GFxTextStyleNode &, size_t);
-
-// FUNCTION: 0x009ABAC0 std::ghash_set::add
-template void GFxTextStyleManager::StyleHash::container::add<GFxTextStyleNode::node_ref>(
-    const GFxTextStyleNode::node_ref &, size_t);
 
 // FUNCTION: 0x009ABD60
 const GFxTextStyle *GFxTextStyleManager::GetStyle(GFxTextStyleKey::KeyType type, const wchar_t *name, UPInt len) const
@@ -827,6 +1043,17 @@ struct StyleParseState
     bool Parse(const wchar_t *text, UPInt length, CSSHandler<wchar_t> *handler, GTL::garray<GFxTextStyle *> *formats);
 };
 
+// FUNCTION: 0x009ABE90
+void GFxTextStyleManager::ClearStyle(GFxTextStyleKey::KeyType type, const char *name, UPInt len)
+{
+    if (len == GFC_MAX_UPINT)
+        len = strlen(name);
+    GFxString str(name, len);
+    ClearStyle(type, str);
+}
+
+template <> bool GFxTextStyleManager::ParseCSSImpl<wchar_t>(const wchar_t *buffer, UPInt len);
+
 // FUNCTION: 0x009ABFA0
 template <> bool GFxTextStyleManager::ParseCSSImpl<wchar_t>(const wchar_t *buffer, UPInt len)
 {
@@ -834,4 +1061,17 @@ template <> bool GFxTextStyleManager::ParseCSSImpl<wchar_t>(const wchar_t *buffe
     GTL::garray<GFxTextStyle *> arr;
     TextStyleParserHandler<wchar_t> h(this);
     return st.Parse(buffer, len, &h, &arr);
+}
+
+// FUNCTION: 0x009AC050
+bool GFxTextStyleManager::ParseCSS(const char *buffer, UPInt len)
+{
+    return ParseCSSImpl(buffer, len);
+}
+
+// Parses a wide-character CSS stylesheet buffer via ParseCSSImpl<wchar_t>.
+// FUNCTION: 0x009AC060
+bool GFxTextStyleManager::ParseCSS(const wchar_t *buffer, UPInt len)
+{
+    return ParseCSSImpl(buffer, len);
 }

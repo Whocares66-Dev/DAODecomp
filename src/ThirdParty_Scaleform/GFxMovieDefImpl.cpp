@@ -1,16 +1,14 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxMovieDef.h"
 #include "gfx/GFxLoadProcess.h"
-
-typedef GTL::garray_base<GPtr<GFxMovieDefImpl>, GTL::garray<GPtr<GFxMovieDefImpl> > > GFxMovieDefImplPtrArrayBase;
-
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxText.h"
-
 #include "gfx/GFxFontManager.h"
-
 #include "gfx/GFxShapeCharacterDef.h"
+#include "gfx/GFxFontResource.h"
+
+typedef GTL::garray_base<GPtr<GFxMovieDefImpl>, GTL::garray<GPtr<GFxMovieDefImpl> > > GFxMovieDefImplPtrArrayBase;
 
 template <>
 inline __declspec(noinline) void GTL::ghash_set<GFxSharedStateImpl::StatePtr,
@@ -222,6 +220,15 @@ bool GFxMovieDefImpl::BindTaskData::WaitForBindStateFlags(UInt flagsArg)
 
     return (GetBindState() & flagsArg) != 0;
 }
+
+// FUNCTION: 0x009175B0 GFxCharPosInfo::GFxCharPosInfo
+// FUNCTION: 0x00918800 std::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>
+// FUNCTION: 0x00918840 std::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>
+// FUNCTION: 0x00918CF0 GFxMovieDataDef::LoadTaskData::InitEmptyMovieDef
+// FUNCTION: 0x00919F30 GFxStringHash<GFxResourceHandle>::get_CaseInsensitive
+// FUNCTION: 0x0091A950 GFxMovieDataDef::LoadTaskData::GetLabeledFrame
+// FUNCTION: 0x0095DDA0 std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>::operator=
+// FUNCTION: 0x00961670 std::ghashset_entry<std::ghash_node<GFxResourceId,GFxString,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxString,std::gfixed_size_hash<GFxResourceId> >::node_hashf>::get_cached_hash
 
 // FUNCTION: 0x00917730
 UInt GFxMovieDataDef::LoadTaskData::GetMetadata(char *buffArg, UInt buffSizeArg) const
@@ -860,6 +867,26 @@ void GFxMovieDefImpl::BindTaskData::ResolveImport(GFxImportData *importArg, GFxM
     }
 }
 
+// Creates font resources for the entries and appends an empty resource slot.
+// From src/ThirdParty_Scaleform/0x0091BFE0_FUN_0091BFE0.cpp
+// FUNCTION: 0x0091BFE0
+bool GFxMovieDefImpl::BindTaskData::ResolveImportThroughFontLib(GFxImportData *pimport)
+{
+    for (UInt i = 0; i < pimport->Imports.size(); ++i)
+    {
+        GFxImportData::Symbol &symbol = pimport->Imports[i];
+        GFxResourceBindData bindData;
+        bindData.pBinding = &ResourceBinding;
+        GPtr<GFxFontData> pfontData = *new GFxFontData(symbol.SymbolName.ToCStr(), 0);
+        pfontData->SetNotResolvedFlag();
+        bindData.pResource = *new GFxFontResource(pfontData, &ResourceBinding);
+        SetResourceBindData(GFxResourceId(symbol.CharacterId), bindData, symbol.SymbolName.ToCStr());
+    }
+    GLock::Locker lock(&ImportSourceLock);
+    ImportSourceMovies.push_back(GPtr<GFxMovieDefImpl>());
+    return true;
+}
+
 // FUNCTION: 0x0091C110
 GFxFontResource *GFxMovieDefImpl::GetFontResource(const char *fontName, UInt styleFlags, SearchInfo *psearchInfo)
 {
@@ -1072,12 +1099,3 @@ void GFxMovieDefImpl::VisitImportedMovies(GFxMovieDefImpl::ImportVisitor *visito
         }
     }
 }
-
-// FUNCTION: 0x009175B0 GFxCharPosInfo::GFxCharPosInfo
-// FUNCTION: 0x00918800 std::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>
-// FUNCTION: 0x00918840 std::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>
-// FUNCTION: 0x00918CF0 GFxMovieDataDef::LoadTaskData::InitEmptyMovieDef
-// FUNCTION: 0x00919F30 GFxStringHash<GFxResourceHandle>::get_CaseInsensitive
-// FUNCTION: 0x0091A950 GFxMovieDataDef::LoadTaskData::GetLabeledFrame
-// FUNCTION: 0x0095DDA0 std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>::operator=
-// FUNCTION: 0x00961670 std::ghashset_entry<std::ghash_node<GFxResourceId,GFxString,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxString,std::gfixed_size_hash<GFxResourceId> >::node_hashf>::get_cached_hash

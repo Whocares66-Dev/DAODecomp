@@ -1,4 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "GMemory.h"
+#include <stddef.h>
+#include <string.h>
+
 #ifndef INC_GTESSELLATOR_H
 #define INC_GTESSELLATOR_H
 
@@ -39,6 +43,106 @@ inline void GTessellator::addStyles(const MonoChainType *mcArg)
         StyleCounts[lsVar] ^= 1;
         StyleCounts[rsVar] ^= 1;
     }
+}
+
+struct GFxByteBufferCopy
+{
+    unsigned int count;
+    unsigned int size;
+    void *data;
+    GFxByteBufferCopy &operator=(const GFxByteBufferCopy &other);
+};
+
+// FUNCTION: 0x009D7930 GPodBVector<GTessellator::PendingEndType,6>::allocateBlock
+// FUNCTION: 0x009D79A0 GPodBVector<unsigned int,10>::allocateBlock
+// FUNCTION: 0x009E1890 GPodBVector<GTessellator::EdgeType,10>::allocateBlock
+// FUNCTION: 0x009E37A0 GTessellator::pendingMonotoneStyle
+// FUNCTION: 0x009E37C0 GTessellator::startingMonotoneStyle
+// FUNCTION: 0x009E38B0 GAlg::UpperBound<GPodVector<GTessellator::MonoChainType *>,GTessellator::MonoChainType *,bool (__cdecl*)(GTessellator::MonoChainType const *,GTessellator::MonoChainType const *)>
+// FUNCTION: 0x009E3BF0 GAlg::SwapElements<GTessellator::MonotoneType>
+// FUNCTION: 0x009E4980 GPodVector<GTessellator::MonoChainType *>::operator=
+// FUNCTION: 0x009E49F0 GPodVector<GTessellator::ScanChainType>::operator=
+// FUNCTION: 0x009E4A80 GPodBVector<GTessellator::MonoChainType,6>::allocateBlock
+// FUNCTION: 0x009E4AF0 GPodBVector<GTessellator::BaseLineType,4>::allocateBlock
+// FUNCTION: 0x009E4C40 GPodBVector<unsigned int,8>::allocateBlock
+// FUNCTION: 0x009E4D20 GAlg::InsertionSort<GPodBVector<GTessellator::IntersectionType,6>,bool (__cdecl*)(GTessellator::IntersectionType const &,GTessellator::IntersectionType const &)>
+// FUNCTION: 0x009E4ED0 GAlg::QuickSort<GPodBVector<unsigned int,10>,GTessellator::CmpScanbeams>
+// FUNCTION: 0x009E53E0 GAlg::QuickSort<GPodBVector<GTessellator::MonotoneType,6>,bool (__cdecl*)(GTessellator::MonotoneType const &,GTessellator::MonotoneType const &)>
+// FUNCTION: 0x009E5E50 GPodBVector<GPointType,10>::add
+// FUNCTION: 0x009E5E90 GPodBVector<GTessellator::BaseLineType,4>::add
+// FUNCTION: 0x009E5ED0 GPodBVector<GTessellator::PendingEndType,6>::add
+// FUNCTION: 0x009E5F10 GPodBVector<GTessellator::MonotoneType,6>::add
+// FUNCTION: 0x009E5F70 GPodBVector<unsigned int,8>::add
+// FUNCTION: 0x009E5FB0 GPodBVector<GTessellator::TriangleType,10>::add
+
+// FUNCTION: 0x009DD370 GPodVector<unsigned int>::allocate
+
+// FUNCTION: 0x009E37D0
+inline bool GTessellator::monoChainLess(const MonoChainType *aArg, const MonoChainType *bArg)
+{
+    return aArg->ySort < bArg->ySort;
+}
+
+// FUNCTION: 0x009E37F0
+inline bool GTessellator::styleLess(const MonotoneType &aArg, const MonotoneType &bArg)
+{
+    return aArg.style < bArg.style;
+}
+
+// FUNCTION: 0x009E3810
+inline bool GTessellator::activeChainLess(const MonoChainType *aArg, const MonoChainType *bArg)
+{
+    if (aArg->xb != bArg->xb)
+        return aArg->xb < bArg->xb;
+    return aArg->xt < bArg->xt;
+}
+
+// FUNCTION: 0x009E3850
+inline bool GTessellator::intersectionLess(const IntersectionType &aArg, const IntersectionType &bArg)
+{
+    return aArg.y < bArg.y;
+}
+
+// FUNCTION: 0x009E3870
+inline GTessellator::CoordType GTessellator::distanceSquare(const VertexType &v1Arg, const VertexType &v2Arg)
+{
+    GCoordType dxVar = v2Arg.x - v1Arg.x;
+    GCoordType dyVar = v2Arg.y - v1Arg.y;
+    return dxVar * dxVar + dyVar * dyVar;
+}
+
+// FUNCTION: 0x009E3900 GTessBaseLineIterator<GPodVector<GTessellator::ScanChainType>>::Next
+
+// FUNCTION: 0x009E3970 GAlg::QuickSort<GPodVector<GTessellator::MonoChainType *>>
+
+// FUNCTION: 0x009E3C60
+inline bool GTessellator::forwardMin(int idxArg, int startArg) const
+{
+    CoordType yVar = Vertices[idxArg].y;
+    if (idxArg <= startArg)
+        return Vertices[idxArg + 1].y > yVar;
+    return Vertices[idxArg - 1].y >= yVar && Vertices[idxArg + 1].y > yVar;
+}
+
+// FUNCTION: 0x009E3D10
+inline bool GTessellator::reverseMin(int idxArg, int endArg) const
+{
+    CoordType yVar = Vertices[idxArg].y;
+    if (idxArg >= endArg)
+        return Vertices[idxArg - 1].y > yVar;
+    return Vertices[idxArg - 1].y > yVar && Vertices[idxArg + 1].y >= yVar;
+}
+
+// FUNCTION: 0x009E3DB0
+inline int GTessellator::findElderStyle() const
+{
+    unsigned iVar;
+    for (iVar = MaxStyle; iVar >= MinStyle; --iVar)
+    {
+        if (StyleCounts[iVar])
+            return iVar;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x009E3DF0
@@ -406,76 +510,6 @@ inline void GTessellator::addTriangle(const TriangleType &tArg)
     }
 }
 
-// FUNCTION: 0x009DD370 GPodVector<unsigned int>::allocate
-
-// FUNCTION: 0x009E37D0
-inline bool GTessellator::monoChainLess(const MonoChainType *aArg, const MonoChainType *bArg)
-{
-    return aArg->ySort < bArg->ySort;
-}
-
-// FUNCTION: 0x009E37F0
-inline bool GTessellator::styleLess(const MonotoneType &aArg, const MonotoneType &bArg)
-{
-    return aArg.style < bArg.style;
-}
-
-// FUNCTION: 0x009E3810
-inline bool GTessellator::activeChainLess(const MonoChainType *aArg, const MonoChainType *bArg)
-{
-    if (aArg->xb != bArg->xb)
-        return aArg->xb < bArg->xb;
-    return aArg->xt < bArg->xt;
-}
-
-// FUNCTION: 0x009E3850
-inline bool GTessellator::intersectionLess(const IntersectionType &aArg, const IntersectionType &bArg)
-{
-    return aArg.y < bArg.y;
-}
-
-// FUNCTION: 0x009E3870
-inline GTessellator::CoordType GTessellator::distanceSquare(const VertexType &v1Arg, const VertexType &v2Arg)
-{
-    GCoordType dxVar = v2Arg.x - v1Arg.x;
-    GCoordType dyVar = v2Arg.y - v1Arg.y;
-    return dxVar * dxVar + dyVar * dyVar;
-}
-
-// FUNCTION: 0x009E3900 GTessBaseLineIterator<GPodVector<GTessellator::ScanChainType>>::Next
-
-// FUNCTION: 0x009E3970 GAlg::QuickSort<GPodVector<GTessellator::MonoChainType *>>
-
-// FUNCTION: 0x009E3C60
-inline bool GTessellator::forwardMin(int idxArg, int startArg) const
-{
-    CoordType yVar = Vertices[idxArg].y;
-    if (idxArg <= startArg)
-        return Vertices[idxArg + 1].y > yVar;
-    return Vertices[idxArg - 1].y >= yVar && Vertices[idxArg + 1].y > yVar;
-}
-
-// FUNCTION: 0x009E3D10
-inline bool GTessellator::reverseMin(int idxArg, int endArg) const
-{
-    CoordType yVar = Vertices[idxArg].y;
-    if (idxArg >= endArg)
-        return Vertices[idxArg - 1].y > yVar;
-    return Vertices[idxArg - 1].y > yVar && Vertices[idxArg + 1].y >= yVar;
-}
-
-// FUNCTION: 0x009E3DB0
-inline int GTessellator::findElderStyle() const
-{
-    unsigned iVar;
-    for (iVar = MaxStyle; iVar >= MinStyle; --iVar)
-    {
-        if (StyleCounts[iVar])
-            return iVar;
-    }
-    return 0;
-}
-
 // FUNCTION: 0x009E3EB0
 unsigned GTessellator::lastMonoVertex(const MonotoneType *mArg) const
 {
@@ -754,6 +788,21 @@ void GTessellator::findMaxDiameter(unsigned *pArg, unsigned *qArg) const
         }
     }
 }
+
+// From src/ThirdParty_Scaleform/0x009E48F0_FUN_009E48F0.cpp
+// FUNCTION: 0x009E48F0
+GFxByteBufferCopy &GFxByteBufferCopy::operator=(const GFxByteBufferCopy &other)
+{
+    count = other.count;
+    size = other.size;
+    data = size ? GMemory::Alloc(size) : 0;
+    if (count != 0)
+        memcpy(data, other.data, count);
+    return *this;
+}
+
+// FUNCTION: 0x009E4930 GPodVector<bool>::capacity
+template void GPodVector<bool>::capacity(unsigned, unsigned);
 
 // FUNCTION: 0x009E4A60 GPodBVector<GTessellator::TriangleType,10>::last
 
@@ -2491,28 +2540,3 @@ void GTessellator::Monotonize(const GCompoundShape &shapeArg, int addStyleArg)
 }
 
 #endif
-
-// FUNCTION: 0x009D7930 GPodBVector<GTessellator::PendingEndType,6>::allocateBlock
-// FUNCTION: 0x009D79A0 GPodBVector<unsigned int,10>::allocateBlock
-// FUNCTION: 0x009E1890 GPodBVector<GTessellator::EdgeType,10>::allocateBlock
-// FUNCTION: 0x009E37A0 GTessellator::pendingMonotoneStyle
-// FUNCTION: 0x009E37C0 GTessellator::startingMonotoneStyle
-// FUNCTION: 0x009E38B0 GAlg::UpperBound<GPodVector<GTessellator::MonoChainType *>,GTessellator::MonoChainType *,bool (__cdecl*)(GTessellator::MonoChainType const *,GTessellator::MonoChainType const *)>
-// FUNCTION: 0x009E3BF0 GAlg::SwapElements<GTessellator::MonotoneType>
-// FUNCTION: 0x009E4980 GPodVector<GTessellator::MonoChainType *>::operator=
-// FUNCTION: 0x009E49F0 GPodVector<GTessellator::ScanChainType>::operator=
-// FUNCTION: 0x009E4A80 GPodBVector<GTessellator::MonoChainType,6>::allocateBlock
-// FUNCTION: 0x009E4AF0 GPodBVector<GTessellator::BaseLineType,4>::allocateBlock
-// FUNCTION: 0x009E4C40 GPodBVector<unsigned int,8>::allocateBlock
-// FUNCTION: 0x009E4D20 GAlg::InsertionSort<GPodBVector<GTessellator::IntersectionType,6>,bool (__cdecl*)(GTessellator::IntersectionType const &,GTessellator::IntersectionType const &)>
-// FUNCTION: 0x009E4ED0 GAlg::QuickSort<GPodBVector<unsigned int,10>,GTessellator::CmpScanbeams>
-// FUNCTION: 0x009E53E0 GAlg::QuickSort<GPodBVector<GTessellator::MonotoneType,6>,bool (__cdecl*)(GTessellator::MonotoneType const &,GTessellator::MonotoneType const &)>
-// FUNCTION: 0x009E5E50 GPodBVector<GPointType,10>::add
-// FUNCTION: 0x009E5E90 GPodBVector<GTessellator::BaseLineType,4>::add
-// FUNCTION: 0x009E5ED0 GPodBVector<GTessellator::PendingEndType,6>::add
-// FUNCTION: 0x009E5F10 GPodBVector<GTessellator::MonotoneType,6>::add
-// FUNCTION: 0x009E5F70 GPodBVector<unsigned int,8>::add
-// FUNCTION: 0x009E5FB0 GPodBVector<GTessellator::TriangleType,10>::add
-
-// FUNCTION: 0x009E4930 GPodVector<bool>::capacity
-template void GPodVector<bool>::capacity(unsigned, unsigned);

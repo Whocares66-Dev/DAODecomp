@@ -28,6 +28,21 @@ class GFxIMEManagerImpl : public GNewOverrideBase
     bool IMEDisabled;
 };
 
+// 0x009AE730: DAOAddressLibrary still names this GFxIMEHelper::IsCandidateListActive;
+// it is GFxIMEManager::IsCandidateListLoaded() const.
+// FUNCTION: 0x009AE730
+bool __fastcall FUN_009AE730(const GFxIMEManager *self)
+{
+    if (self->pImpl->pMovie)
+    {
+        GFxValue v;
+        if (!self->pImpl->pMovie->GetVariable(&v, "_global.gfx_ime_candidate_list_state"))
+            v.SetNumber(0.0);
+        return self->pImpl->pMovie->GetLevelMovie(9999) && v.GetNumber() == 2.0;
+    }
+    return false;
+}
+
 // FUNCTION: 0x009AE7B0
 void GFxIMEManager::EnableIME(bool enable)
 {
@@ -37,10 +52,6 @@ void GFxIMEManager::EnableIME(bool enable)
         OnEnableIME(enable);
     }
 }
-
-// 0x009AE730: DAOAddressLibrary still names this GFxIMEHelper::IsCandidateListActive;
-// it is GFxIMEManager::IsCandidateListLoaded() const.
-bool __fastcall FUN_009AE730(const GFxIMEManager *self);
 
 // From src/ThirdParty_Scaleform/0x009AE7E0_FUN_009AE7E0.cpp
 // FUNCTION: 0x009AE7E0
