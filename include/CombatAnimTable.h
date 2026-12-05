@@ -31,23 +31,23 @@ class CombatAnimTable
                    unsigned int *third); // 0x00A3A2E0
     unsigned int PackKeyFromLists(void *firstValues, void *secondValues,
                                   void *thirdValues); // 0x00A3A440
-    unsigned int PickRandomRow(unsigned int key);     // 0x00A3A4A0
+    unsigned int PickRandomRow(int key);              // 0x00A3A4A0
     unsigned int PickRandomAnimation(void *firstValues, void *secondValues,
                                      void *thirdValues); // 0x00A3A510
     // avoids the attacker's last row: reads CombatAnimPicker::lastPickByAttacker
     // (+0x50)
-    unsigned int PickNonRepeating(unsigned int key,
+    unsigned int PickNonRepeating(int key,
                                   unsigned int attackerId); // 0x00A3AFE0
     unsigned int PickAnimation(void *firstValues, void *secondValues, void *thirdValues,
                                unsigned int attackerId); // 0x00A3B0D0
 
-    Map<unsigned int, ECBase::ECDynArray<int> *> rowsByKey; // +0x00
-    ECBase::ECDynArray<int> firstWidths;                    // +0x14
-    ECBase::ECDynArray<int> thirdWidths;                    // +0x24
-    ECBase::ECDynArray<int> secondWidths;                   // +0x34
-    int thirdBits;                                          // +0x44
-    int firstBits;                                          // +0x48
-    int secondBits;                                         // +0x4C
+    Map<int, ECBase::ECDynArray<int> *> rowsByKey; // +0x00
+    ECBase::ECDynArray<int> firstWidths;           // +0x14
+    ECBase::ECDynArray<int> thirdWidths;           // +0x24
+    ECBase::ECDynArray<int> secondWidths;          // +0x34
+    int thirdBits;                                 // +0x44
+    int firstBits;                                 // +0x48
+    int secondBits;                                // +0x4C
 };
 
 typedef char CombatAnimTable_size_0x50[sizeof(CombatAnimTable) == 0x50 ? 1 : -1];

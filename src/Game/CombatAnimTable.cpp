@@ -11,13 +11,16 @@
 
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {
-    this->reserve(this->size() + other->size());
+    size_t extra = 0;
+    size_t current = this->size();
+    extra = other->size();
+    this->reserve(current + extra);
     this->insert(this->end(), other->begin(), other->end());
 }
 
 extern CRules *g_rules;
 
-template <class M> __forceinline ECBase::ECDynArray<int> *const &LookupRef(M &m, const unsigned int &k)
+template <class M> __forceinline ECBase::ECDynArray<int> *const &LookupRef(M &m, const int &k)
 {
     typename M::Tree::const_iterator it = m.entries.find(k);
     return it != m.entries.end() ? it->second : m.defaultValue;
@@ -76,7 +79,7 @@ unsigned int CombatAnimTable::PackKeyFromLists(void *firstValues, void *secondVa
 }
 
 // FUNCTION: 0x00A3A4A0
-unsigned int CombatAnimTable::PickRandomRow(unsigned int key)
+unsigned int CombatAnimTable::PickRandomRow(int key)
 {
     ECBase::ECDynArray<int> *list = rowsByKey.FindValue(key);
     int count;
@@ -137,7 +140,7 @@ bool CombatAnimTable::ReadRowColumns(unsigned int row, ECBase::ECDynArray<int> *
 }
 
 // FUNCTION: 0x00A3AFE0
-unsigned int CombatAnimTable::PickNonRepeating(unsigned int key, unsigned int attackerId)
+unsigned int CombatAnimTable::PickNonRepeating(int key, unsigned int attackerId)
 {
     ECBase::ECDynArray<int> *list = rowsByKey.FindValue(key);
     if (list == 0 || list->Count() < 1)
@@ -151,7 +154,7 @@ unsigned int CombatAnimTable::PickNonRepeating(unsigned int key, unsigned int at
     unsigned int count = list->Count();
     if (count > 1)
     {
-        if (prevKey == key)
+        if (prevKey == (unsigned int)key)
         {
             unsigned int step = 1;
             if (count > 2)
@@ -161,7 +164,7 @@ unsigned int CombatAnimTable::PickNonRepeating(unsigned int key, unsigned int at
         else
         {
             index = rand() % count;
-            prevKey = key;
+            prevKey = (unsigned int)key;
         }
         std::pair<unsigned int, unsigned int> &p = picks->entries[attackerId];
         p.first = index;
@@ -185,7 +188,7 @@ CombatAnimTable::CombatAnimTable()
 // FUNCTION: 0x00A3B1A0
 CombatAnimTable::~CombatAnimTable()
 {
-    reinterpret_cast<Map<int, ECBase::ECDynArray<int> *> *>(&rowsByKey)->ClearMapOfOwnedVectors();
+    rowsByKey.ClearMapOfOwnedVectors();
 }
 
 // FUNCTION: 0x00A3B240
@@ -207,7 +210,7 @@ void CombatAnimTable::Load(unsigned int tableId, void *firstColumns, void *secon
     ComputeColumnWidths(thirdIds, &thirdWidths, &thirdBits, table);
 
     typedef ECBase::ECDynArray<int> RowList;
-    typedef Map<unsigned int, RowList *> RowMap;
+    typedef Map<int, RowList *> RowMap;
     unsigned int requiredSecond, requiredThird;
     // Group source rows by the requirements encoded in their columns.
     RowMap rowsByRequirement;
@@ -227,12 +230,11 @@ void CombatAnimTable::Load(unsigned int tableId, void *firstColumns, void *secon
                         unsigned int firstMask = PackBitList(&firstValues, &firstWidths, firstBits);
                         unsigned int secondMask = PackBitList(&secondValues, &secondWidths, secondBits);
                         unsigned int thirdMask = PackBitList(&thirdValues, &thirdWidths, thirdBits);
-                        unsigned int packedKey = PackKey(firstMask, secondMask, thirdMask);
-                        unsigned int lookupKey = packedKey;
+                        int packedKey = (int)PackKey(firstMask, secondMask, thirdMask);
+                        int lookupKey = packedKey;
                         if (!rowsByRequirement.FindValue(lookupKey))
                         {
-                            rowsByRequirement.entries.insert(
-                                std::pair<unsigned int, RowList *>(packedKey, new RowList(0)));
+                            rowsByRequirement.entries.insert(std::pair<int, RowList *>(packedKey, new RowList(0)));
                         }
                         RowList *rows = rowsByRequirement.FindValue(lookupKey);
                         const int *rowAddr = &row;
@@ -272,11 +274,11 @@ void CombatAnimTable::Load(unsigned int tableId, void *firstColumns, void *secon
                 {
                     do
                     {
-                        unsigned int requiredKey = rowsByRequirement.Key(it);
+                        int requiredKey = rowsByRequirement.Key(it);
                         unsigned int requiredFirst = 0;
                         requiredSecond = 0;
                         requiredThird = 0;
-                        UnpackKey(requiredKey, &requiredFirst, &requiredSecond, &requiredThird);
+                        UnpackKey((unsigned int)requiredKey, &requiredFirst, &requiredSecond, &requiredThird);
                         bool firstMatches = (first & requiredFirst) == requiredFirst;
                         bool secondMatches = (requiredSecond == second);
                         bool thirdMatches = true;
@@ -292,12 +294,11 @@ void CombatAnimTable::Load(unsigned int tableId, void *firstColumns, void *secon
                         }
                         if (firstMatches && secondMatches && thirdMatches)
                         {
-                            unsigned int destinationKey = PackKey(first, second, third);
+                            int destinationKey = (int)PackKey(first, second, third);
                             RowList *const &existing = LookupRef(rowsByKey, destinationKey);
                             if (!existing)
                             {
-                                rowsByKey.entries.insert(
-                                    std::pair<unsigned int, RowList *>(destinationKey, new RowList(0)));
+                                rowsByKey.entries.insert(std::pair<int, RowList *>(destinationKey, new RowList(0)));
                             }
                             RowList *matchingRows = LookupRef(rowsByRequirement, requiredKey);
                             RowList *destinationRows = LookupRef(rowsByKey, destinationKey);

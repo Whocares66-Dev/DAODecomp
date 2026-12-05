@@ -1,6 +1,5 @@
 #include "ItemIteratorHandle.h"
 #include "ItemLocation.h"
-#include <new>
 
 // From src/Game/0x007641D0_ItemIteratorHandle_ItemIteratorHandle.cpp
 // FUNCTION: 0x007641D0
@@ -25,7 +24,8 @@ ItemLocationKey ItemIteratorHandle::GetLocation()
 
 ItemLocationKey *ItemIteratorHandle::CurrentLocation(ItemLocationKey *out) const
 {
+    ItemLocationKey *__restrict dst = out;
     ItemIteratorImpl *iter = *const_cast<ItemIteratorHandle *>(this);
-    *out = iter ? iter->CurrentLocation() : ItemLocation::s_invalidLocation;
-    return out;
+    *dst = iter ? iter->CurrentLocation() : ItemLocation::s_invalidLocation;
+    return dst;
 }

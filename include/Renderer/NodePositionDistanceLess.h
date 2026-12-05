@@ -25,7 +25,7 @@ class NodePositionDistanceLess
         y = other.y;
         z = other.z;
     }
-    bool operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b);
+    __declspec(noalias) bool operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b);
     float x;
     float y;  // +0x4
     float z;  // +0x8
