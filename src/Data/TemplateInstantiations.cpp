@@ -558,6 +558,20 @@ inline __declspec(noinline) void *SmartData::Attribute<
     return 0;
 }
 
+template <>
+inline __declspec(noinline) unsigned char SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::Get() const
+    throw()
+{
+    return value;
+}
+
+template <>
+inline __declspec(noinline) unsigned short SmartData::Attribute<unsigned short, SmartData::NoMemberLookup>::Get() const
+    throw()
+{
+    return value;
+}
+
 // From src/Data/0x007B27C0_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x007B27C0
 template <>

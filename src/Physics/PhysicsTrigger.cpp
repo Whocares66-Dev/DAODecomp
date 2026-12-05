@@ -85,14 +85,16 @@ __declspec(noinline) void *Physics::ControllerUserSlot::GetUserObject()
 
 // From src/Physics/0x00838DD0_Physics_TriggerEventObj_TriggerEventObj.cpp
 // FUNCTION: 0x00838DD0
-inline __declspec(noinline) Physics::TriggerEventObj::~TriggerEventObj()
+inline Physics::TriggerEventObj::~TriggerEventObj()
 {
 }
 
+#pragma inline_depth(0)
 void dao_emit_TriggerEventObj_dtor(Physics::TriggerEventObj *p)
 {
     p->Physics::TriggerEventObj::~TriggerEventObj();
 }
+#pragma inline_depth()
 
 // From src/Physics/0x00838E00_Physics_PhysicsTrigger_PhysicsTrigger.cpp
 // FUNCTION: 0x00838E00
