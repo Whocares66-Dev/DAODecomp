@@ -12,6 +12,10 @@
 #include "Physics/PhysicsManager.h"
 #include "Physics/MeshShapePrototype.h"
 #include "Physics/MemoryStream.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "Graphics/IRenderableNode.h"
+#include "GraphicsStructures/VertexElement.h"
+#include "Math/Vector3.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
 #include "GraphicsStructures/ObjectNode.h"
@@ -159,8 +163,34 @@ template <class V> __forceinline typename V::value_type *PrimitiveData(V *v)
 
 template __declspec(noinline) void std::vector<unsigned>::resize(unsigned);
 
+bool g_lowEndHardwareMode;
+int g_graphicsDetailLevel = 2;
+float g_emitterLodDistance0[3] = {2000.0f, 80.0f, 30.0f};
+float g_treeLodFactor = 1.0f;
+float g_creatureShowDistance = 60.0f;
+
 namespace GraphicsStructures
 {
+unsigned int ClothWindRandomSeed;
+
+// FUNCTION: 0x005557F0
+GraphicsStructuresManager *CreateManager()
+{
+    return GraphicsStructuresManager::Create();
+}
+
+// FUNCTION: 0x00555800
+void DestroyManager()
+{
+    GraphicsStructuresManager::Destroy();
+}
+
+// FUNCTION: 0x00555810
+GraphicsStructuresManager *GetManager()
+{
+    return GraphicsStructuresManager::Get();
+}
+
 void __cdecl BuildCircleVertices(const float *, float, int, float *);
 // FUNCTION: 0x00555820
 Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(ECBase::ECString *name)
@@ -357,6 +387,27 @@ static __forceinline void SetNamedParameter(const ECBase::ECString &name, Graphi
 {
     Object *owner = static_cast<Object *>(object);
     SetNodeTreeParameter(owner->rootNode, const_cast<ECBase::ECString *>(&name), value);
+}
+
+// From src/Rendering/0x00555FC0_GraphicsStructures_AddNodeTreeRenderFlags.cpp
+// FUNCTION: 0x00555FC0
+void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags)
+{
+    if (node != 0)
+    {
+        Graphics::IRenderableNode *r = node->vf2C();
+        if (r != 0)
+        {
+            unsigned int old = r->flags;
+            r->flags = old | flags;
+            if ((old | flags) != old)
+                r->SyncUmbraProperties(old);
+        }
+        for (unsigned int i = 0; i < node->children.size(); ++i)
+        {
+            AddNodeTreeRenderFlags(node->children[i], flags);
+        }
+    }
 }
 
 // FUNCTION: 0x00556050

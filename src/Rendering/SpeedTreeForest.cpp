@@ -2889,6 +2889,14 @@ void SpeedTreeWorld::UpdateWindProxies()
     }
 }
 
+// FUNCTION: 0x00532830
+void *SpeedTreeModel::CreateInstance()
+{
+    SpeedTreeInstance *p = new SpeedTreeInstance(this, instanceCount);
+    instanceCount = instanceCount + 1;
+    return p;
+}
+
 // FUNCTION: 0x005328A0
 bool SpeedTreeForest::HasNoInstances()
 {
@@ -3950,6 +3958,27 @@ GraphicsStructures::SpeedTreeModel::KindGeometry::KindGeometry() : indices(0)
     vertexElements = 0;
     vertexSize = 0;
     vertexCount = 0;
+}
+
+// From
+// src/Rendering/0x005354D0_GraphicsStructures_SpeedTreeModel_KindGeometry_KindGeometry.cpp
+// FUNCTION: 0x005354D0
+GraphicsStructures::SpeedTreeModel::KindGeometry::~KindGeometry()
+{
+    if (vertexElements != 0)
+    {
+        operator delete(vertexElements);
+    }
+    unsigned int n = indices.count;
+    int *arr = (int *)indices.GetData();
+    Graphics::GraphicsDriver *drv = Graphics::GetSubmitDriver();
+    for (unsigned int i = 0; i < n; i++)
+    {
+        if (arr[i] != 0)
+        {
+            drv->DestroyBatch((Graphics::Batch *)arr[i]);
+        }
+    }
 }
 
 // FUNCTION: 0x005355B0

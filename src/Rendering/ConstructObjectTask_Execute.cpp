@@ -820,3 +820,8 @@ template <> ChunkPool<Renderer::LightState>::~ChunkPool()
         } while (i < chunks.size());
     }
 }
+
+// The lightmap atlas array's vector destructor: out of line, called from
+// ObjectParams' destructor (which only declares this specialization).
+// FUNCTION: 0x00575740 std::vector<MeshLightmapRecord>::~vector
+template __declspec(noinline) std::vector<MeshLightmapRecord>::~vector();

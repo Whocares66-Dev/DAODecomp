@@ -2429,6 +2429,15 @@ void Renderer::Renderer::RemoveFrameBufferEffect(void *effect)
     frameEffects.effects.RemoveValue(value);
 }
 
+// FUNCTION: 0x00459DB0 std::vector<Renderer::ShaderParameter>::erase
+
+// FUNCTION: 0x00459E20 std::vector<Renderer::ShaderParameter>::_Tidy
+template __declspec(noinline) void std::vector<Renderer::ShaderParameter>::_Tidy();
+
+// FUNCTION: 0x00459E70 std::vector<Renderer::ShaderParameter>::~vector
+
+// FUNCTION: 0x0045A2D0 std::vector<Renderer::ShaderParameter>::resize
+
 // FUNCTION: 0x0045A3B0
 Renderer::ShaderParameterList::ShaderParameterList(unsigned int count)
 {

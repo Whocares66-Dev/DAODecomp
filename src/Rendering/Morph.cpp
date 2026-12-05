@@ -1322,6 +1322,32 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
 
 } // namespace GraphicsStructures
 
+typedef TargetMap::Map TargetTable;
+typedef stdext::_Hmap_traits<ECBase::ECString, TargetEntry, TargetTable::key_compare, TargetTable::allocator_type,
+                             false>
+    TargetTraits;
+template <> __forceinline TargetTraits::_Hmap_traits(const key_compare &) : comp()
+{
+}
+
+// FUNCTION: 0x0056DFF0 stdext::_Hash<ObjectBlueprint,TargetNode>::_Hash
+// FUNCTION: 0x0056E940
+template <>
+__declspec(noinline) TargetMap::StringMap(TargetEntry value)
+    : map(Map::key_compare(), Map::allocator_type()), defaultValue(value)
+{
+}
+
+// FUNCTION: 0x0056E9D0
+template <> inline __declspec(noinline) TargetMap::~StringMap()
+{
+}
+
+void dao_emit_GraphicsStructures_Morph_TargetMap_dtor(TargetMap *p)
+{
+    p->~TargetMap();
+}
+
 // From src/Rendering/0x0056EB00_GraphicsStructures_Morph_Morph.cpp
 // FUNCTION: 0x0056EB00
 GraphicsStructures::Morph::Morph(void *manager)
@@ -1510,6 +1536,12 @@ unsigned char Morph::Write(unsigned int platformTag, void **outData, unsigned in
 
 } // namespace GraphicsStructures
 
+// FUNCTION: 0x0056FFF0
+template <> bool TargetMap::Insert(const ECBase::ECString &key, const TargetEntry &value)
+{
+    return map.insert(Map::value_type(key, value)).second;
+}
+
 // FUNCTION: 0x005701A0
 void GraphicsStructures::Morph::AddTargets(const void *preset)
 {
@@ -1535,6 +1567,31 @@ void GraphicsStructures::Morph::AddTargets(const void *preset)
             targets.Insert(handle.Get()->name, value);
         }
     }
+}
+
+typedef StringMap<std::vector<Math::Float4>, ECBase::ECString> InnerMorphMap;
+typedef StringMap<InnerMorphMap, ECBase::ECString> OuterMorphMap;
+
+typedef OuterMorphMap::Map OuterMorphTable;
+typedef stdext::_Hmap_traits<ECBase::ECString, InnerMorphMap, OuterMorphTable::key_compare,
+                             OuterMorphTable::allocator_type, false>
+    OuterMorphTraits;
+template <> __forceinline OuterMorphTraits::_Hmap_traits(const key_compare &) : comp()
+{
+}
+
+// FUNCTION: 0x00570080 stdext::_Hash<StringMap,Float4>::_Hash
+// FUNCTION: 0x005703C0
+template <>
+OuterMorphMap::StringMap(InnerMorphMap value)
+    : map(OuterMorphMap::Map::key_compare(), OuterMorphMap::Map::allocator_type()), defaultValue(value)
+{
+}
+
+// From src/Rendering/0x00570450_StringMap_StringMap.cpp
+// FUNCTION: 0x00570450
+template <> OuterMorphMap::~StringMap()
+{
 }
 
 // FUNCTION: 0x00570B30

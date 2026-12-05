@@ -39,6 +39,7 @@ void Renderer::ADNodeShadowCasterAffinity::Merge(void *other)
 
 // From
 // src/Rendering/0x0046E410_Renderer_ADMaterialNameAffinity_ADMaterialNameAffinity.cpp
+// FUNCTION: 0x0046E400 Renderer::IAffinityDirective::~IAffinityDirective
 // FUNCTION: 0x0046E410
 Renderer::ADMaterialNameAffinity::ADMaterialNameAffinity(const wchar_t *n)
 {
