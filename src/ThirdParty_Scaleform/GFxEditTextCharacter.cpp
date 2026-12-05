@@ -2,7 +2,6 @@
 // GFxEditTextCharacter: the dynamic/input text field character (Scaleform
 // GFx), exe 0x00920760..0x0092E340.
 #define GFXTEXTIMAGEDESC_OUT_OF_LINE
-#define GFXWEAKPTR_NOALIAS
 #include "gfx/GUTF8Util.h"
 #include "gfx/GFxEditTextCharacter.h"
 #include "gfx/GFxNumber.h"
@@ -1503,8 +1502,7 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
         return;
 
     const GFxMouseState *ms = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
-    GPtr<GFxASCharacter> topMost =
-        const_cast<GWeakPtr<GFxASCharacter> &>(ms->TopmostEntity).operator GPtr<GFxASCharacter>();
+    GPtr<GFxASCharacter> topMost = ms->GetTopmostEntity();
     if (topMost.GetPtr() != this)
     {
         if (pCSS && pCSS->pASStyleSheet && IsHtml() && pDocument->MayHaveUrl())

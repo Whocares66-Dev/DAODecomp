@@ -1,9 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GRefCount.h"
-
-class GFxASCharacter;
-template <> GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>();
-
 #include "gfx/GFxMouse.h"
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxPoint.h"
@@ -16,13 +12,7 @@ template <> inline __declspec(noinline) Double PixelsToTwips<Double>(Double x)
     return Double((x)*Double(20.));
 }
 
-// FUNCTION: 0x0092B7C0
-template <> inline __declspec(noinline) GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
-{
-    CheckProxy();
-    GPtr<GFxASCharacter> retained(pObject);
-    return GPtr<GFxASCharacter>(retained);
-}
+// FUNCTION: 0x0092B7C0 GFxMouseState::GetTopmostEntity
 
 inline __declspec(noinline) GPtr<GFxASCharacter> GFxMouseState::GetActiveEntity()
 {
@@ -33,7 +23,7 @@ inline __declspec(noinline) GPtr<GFxASCharacter> GFxMouseState::GetActiveEntity(
 void GFx_GenerateMouseEvents(UInt mouseIndexArg, GFxMouseState *msArg)
 {
     GPtr<GFxASCharacter> activeEntityVar = msArg->GetActiveEntity();
-    GPtr<GFxASCharacter> topmostEntityVar = msArg->TopmostEntity.operator GPtr<GFxASCharacter>();
+    GPtr<GFxASCharacter> topmostEntityVar = msArg->GetTopmostEntity();
 
     if (msArg->PrevButtonsState & 1)
     {

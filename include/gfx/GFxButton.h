@@ -36,7 +36,7 @@ class GFxLoadProcess;
 class GFxMouseState
 {
   public:
-    GWeakPtr<GFxASCharacter> TopmostEntity;
+    mutable GWeakPtr<GFxASCharacter> TopmostEntity;
     GWeakPtr<GFxASCharacter> PrevTopmostEntity;
     GWeakPtr<GFxASCharacter> ActiveEntity;
     UInt CurButtonsState;
@@ -53,7 +53,7 @@ class GFxMouseState
     void UpdateState(const GFxInputEventsQueue::Entry *event); // 0x009516A0
 
     GPtr<GFxASCharacter> GetActiveEntity();
-    GPtr<GFxASCharacter> GetTopmostEntity()
+    __declspec(noinline) GPtr<GFxASCharacter> GetTopmostEntity() const
     {
         return TopmostEntity;
     }

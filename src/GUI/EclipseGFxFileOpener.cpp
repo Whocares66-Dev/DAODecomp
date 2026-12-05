@@ -6,8 +6,3 @@ GFile *EclipseGFxFileOpener::OpenFile(const char *file)
 {
     return (GFile *)new GUI::ScaleformResourceFile(file);
 }
-
-void EclipseGFxFileOpener_EmitRTTI()
-{
-    EclipseGFxFileOpener obj;
-}
