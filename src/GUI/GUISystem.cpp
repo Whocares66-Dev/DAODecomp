@@ -21,6 +21,10 @@ ECBase::ECString GUI::GUISystem::s_name(L"GUI");
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
+typedef DeletingMap<int, GUI::GUIScene *> SceneMap;
+typedef SceneMap::Tree::_Mybase SceneTree;
+template __declspec(noinline) void SceneTree::_Erase(_Nodeptr);
+
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
