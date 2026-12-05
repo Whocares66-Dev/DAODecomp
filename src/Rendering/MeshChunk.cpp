@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "GraphicsStructures/MeshChunk.h"
+#include "GraphicsStructures/MeshBuilderGFF.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
@@ -128,12 +129,6 @@ void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, float *defaul
 extern __declspec(selectany) unsigned (Gff4::StructReader::*const g_emit_StructReader_ReadDword)(void *, unsigned *) =
     &Gff4::StructReader::ReadDword;
 
-namespace GraphicsStructures
-{
-bool __stdcall ReadMeshChunk(Gff4::StructReader reader, MeshChunk *chunk);
-
-}
-
 namespace
 {
 using namespace Gff4;
@@ -212,7 +207,7 @@ inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(void *field, 
 }
 
 // FUNCTION: 0x0057E7D0
-bool __stdcall GraphicsStructures::ReadMeshChunk(Gff4::StructReader reader, MeshChunk *chunk)
+bool GraphicsStructures::MeshBuilderGFF::ReadMeshChunk(Gff4::StructReader reader, MeshChunk *chunk)
 {
     using namespace Gff4;
 

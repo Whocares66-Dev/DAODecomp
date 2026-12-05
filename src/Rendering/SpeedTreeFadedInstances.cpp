@@ -1,5 +1,6 @@
 #include "SpeedTree/DrawFadedInstances.h"
 #include "SpeedTree.h"
+#include "SpeedTree/FartherFromPoint.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "GraphicsStructures/SpeedTreeInstance.h"
 #include "Math/Vector3.h"
@@ -14,13 +15,11 @@ using GraphicsStructures::SpeedTreeModel;
 // FUNCTION: 0x00534CF0
 void __cdecl SpeedTree::DrawFadedInstances(void *renderContext)
 {
-    __declspec(align(16)) Vector3 pos;
-    pos.x = g_speedTreeCameraPosition.x;
-    pos.y = g_speedTreeCameraPosition.y;
-    pos.z = g_speedTreeCameraPosition.z;
-    // The executable passes the array in ECX and leaves EDX untouched.
-    typedef void(__thiscall * SortInstances)(ECBase::ECDynArray<SpeedTreeInstance *> &, const Vector3 &);
-    reinterpret_cast<SortInstances>(&SortInstancesFarToNear)(g_fadedTreeInstances, pos);
+    __declspec(align(16)) FartherFromPoint pred;
+    pred.x = g_speedTreeCameraPosition.x;
+    pred.y = g_speedTreeCameraPosition.y;
+    pred.z = g_speedTreeCameraPosition.z;
+    g_fadedTreeInstances.Sort(pred);
 
     SpeedTreeInstance **begin;
     SpeedTreeInstance **end;

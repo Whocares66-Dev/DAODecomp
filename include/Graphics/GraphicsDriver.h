@@ -98,7 +98,7 @@ class GraphicsDriver
     virtual void DestroyShader(void *shader) = 0;                                      // 0x90
     virtual void SetPixelShader(void *shader) = 0;                                     // 0x94
     virtual void SetVertexShader(void *shader) = 0;                                    // 0x98
-    virtual void SetRenderState(unsigned int state,
+    virtual void SetRenderState(int state,
                                 unsigned int value) = 0; // 0x9C
     virtual void SetSamplerStateUnchecked(int sampler, int state,
                                           int value) = 0;                // 0xA0

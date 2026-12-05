@@ -73,7 +73,7 @@ bool Multithreading::ThreadManager::WaitEvent()
 
 // From src/Core/0x004BBD70_Multithreading_ThreadManager_SetThreadName.cpp
 // FUNCTION: 0x004BBD70
-void __stdcall Multithreading::ThreadManager::SetThreadName(unsigned int threadId, const char *name)
+void Multithreading::ThreadManager::SetThreadName(unsigned int threadId, const char *name)
 {
     ThreadNameInfo info;
     info.dwType = 0x1000;

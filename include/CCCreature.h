@@ -301,7 +301,7 @@ class CCCreature : public CCObject, public ItemPossessor
                                                          // SETCREATUREGORELEVEL 0x0065D650 passes +0x7B0
     static void __cdecl ApplyHeadMorph(CAppearance *appearance,
                                        AnimBase *anim);         // 0x006BD700
-    static void ApplyHandItemStealth(CCItem *item);             // 0x006BC360
+    static void ApplyHandItemStealth(void *item);               // 0x006BC360
     void ApplySavedPortraitSettings();                          // 0x006ADA50
     bool ApplySpawnDead();                                      // 0x006BF710
     void ApplyWieldModelTrees(void *item, int kind);            // 0x006B78D0
@@ -355,15 +355,15 @@ class CCCreature : public CCObject, public ItemPossessor
     void EnterCombat();                                           // 0x006ABA40
     unsigned char Equip(CCItem *item, int slot, int weaponSet);   // 0x006BC7F0
     bool EventStringHasPlayHit(void *event);                      // 0x0069E720
-    void EyesLocal(float *out);                                   // 0x006A1BF0
+    Vector3 *EyesLocal(Vector3 *out);                             // 0x006A1BF0
     void FillCastRecordFromEffect(CDataArrays *effect);           // 0x006A3B90
     void *FindAbilityItem(int abilityId, ECBase::ECString *tag,
-                          bool allowAny);               // 0x006A6400
-    Physics::PhysicsActor *FindCoarseSelectionActor();  // 0x006A19E0 (returns
-                                                        // PhysicsObject::FindActorByName, slot 25, of the
-                                                        // model's physics object +0x1BC)
-    int FindDeathblowSyncPlacement(CCCreature *target); // 0x006A3780
-    void ForEachHandSlotItem(void *callback);           // 0x006A0ED0
+                          bool allowAny);                      // 0x006A6400
+    Physics::PhysicsActor *FindCoarseSelectionActor();         // 0x006A19E0 (returns
+                                                               // PhysicsObject::FindActorByName, slot 25, of the
+                                                               // model's physics object +0x1BC)
+    int FindDeathblowSyncPlacement(CCCreature *target);        // 0x006A3780
+    void ForEachHandSlotItem(void(__cdecl *callback)(void *)); // 0x006A0ED0
     void ForScript_AddItemProperty(CCItem *item, int propertyId,
                                    int power);      // 0x006AC9A0
     void ForScript_ScaleEquippedItems(int param_1); // 0x006A88F0

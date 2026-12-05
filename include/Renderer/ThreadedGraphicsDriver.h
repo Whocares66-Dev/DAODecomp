@@ -75,7 +75,7 @@ class ThreadedGraphicsDriver : public Graphics::GraphicsDriver
     virtual void DestroyShader(void *shader);                                                // 0x00A22550
     virtual void SetPixelShader(void *shader);                                               // 0x00A22F80
     virtual void SetVertexShader(void *shader);                                              // 0x00A22FF0
-    virtual void SetRenderState(unsigned int state,
+    virtual void SetRenderState(int state,
                                 unsigned int value); // 0x00A23060
     virtual void SetSamplerStateUnchecked(int sampler, int state,
                                           int value);                // 0x00A220E0

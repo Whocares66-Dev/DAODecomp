@@ -3323,26 +3323,14 @@ template <> inline __declspec(noinline) bool Map<int, int>::Insert(const int &ke
 
 bool EmitMapIntIntInsert(Map<int, int> *m, const int &key, const int &value);
 
-namespace SpeedTree
-{
 // FUNCTION: 0x005338B0
-void __fastcall SortInstancesFarToNear(ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> &instances, void *,
-                                       const Vector3 &point)
+template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
 {
-    FartherFromPoint predicate;
-    predicate.x = point.x;
-    predicate.y = point.y;
-    predicate.z = point.z;
-    GraphicsStructures::SpeedTreeInstance **last = instances.RawLast();
-    if (instances.RawFirst() > last)
-        _invalid_parameter_noinfo();
-    GraphicsStructures::SpeedTreeInstance **first = instances.RawFirst();
-    if (first > instances.RawLast())
-        _invalid_parameter_noinfo();
-    std::_Sort(first, last, last - first, predicate);
+    std::sort(this->begin(), this->end(), pred);
 }
 
-} // namespace SpeedTree
+template void ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *>::Sort<SpeedTree::FartherFromPoint>(
+    const SpeedTree::FartherFromPoint &);
 
 namespace GraphicsStructures
 {
@@ -3557,10 +3545,6 @@ bool GraphicsStructures::SpeedTreeModel::Compute(CSpeedTreeRT::ELightingMethod *
     return false;
 }
 
-typedef std::map<int, int>::_Mybase IntMapTree;
-
-template __declspec(noinline) IntMapTree::size_type IntMapTree::count(const int &) const;
-
 namespace GraphicsStructures
 {
 static __forceinline const VertexElement &ElementAt(const SpeedTreeModel::KindGeometry &geom, int index)
@@ -3592,9 +3576,9 @@ static __forceinline void CopyAttribute(void *dest, const SpeedTreeModel::KindGe
     }
 }
 
-static __forceinline bool IsMapped(const Map<int, int> &kinds, int index)
+static __forceinline bool IsMapped(Map<int, int> &kinds, int index)
 {
-    return static_cast<unsigned char>(kinds.entries.count(index)) != 0;
+    return static_cast<unsigned char>(kinds.Contains(index)) != 0;
 }
 
 // Unmapped texture-coordinate elements carry the two wind matrix indices and their weights.
@@ -4449,4 +4433,9 @@ void SpeedTreeForest::Render(void *renderContext)
 int GraphicsStructures::SpeedTreeForest::GetKind()
 {
     return 11;
+}
+
+template <> inline __declspec(noinline) bool Map<int, int>::Contains(const int &key)
+{
+    return entries.find(key) != entries.end();
 }

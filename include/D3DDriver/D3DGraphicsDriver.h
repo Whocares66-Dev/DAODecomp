@@ -78,7 +78,7 @@ class D3DGraphicsDriver : public Graphics::GraphicsDriver
     virtual void DestroyShader(void *shader);                                                // 0x00868D30
     virtual void SetPixelShader(void *shader);                                               // 0x00868CF0
     virtual void SetVertexShader(void *shader);                                              // 0x00868D10
-    virtual void SetRenderState(unsigned int state,
+    virtual void SetRenderState(int state,
                                 unsigned int value); // 0x00868E90
     virtual void SetSamplerStateUnchecked(int sampler, int state,
                                           int value);                // 0x00868F60

@@ -95,10 +95,7 @@ Multithreading::Thread::~Thread()
 int Multithreading::Thread::Run()
 {
     ThreadManager *mgr = ThreadManager::Get();
-    {
-        reinterpret_cast<void(__thiscall *)(ThreadManager *, unsigned int, const char *)>(
-            &ThreadManager::SetThreadName)(mgr, 0xffffffff, name.ToNarrow().c_str());
-    }
+    mgr->SetThreadName(0xffffffff, name.ToNarrow().c_str());
     for (;;)
     {
         Task *waiter = mgr->GetNextTask(threadIndex);

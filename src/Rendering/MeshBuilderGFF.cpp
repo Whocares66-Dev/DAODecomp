@@ -212,11 +212,6 @@ namespace
 
 namespace GraphicsStructures
 {
-// The matched chunk reader consumes its two stack arguments. Its caller also supplies the builder in ECX.
-bool __stdcall ReadMeshChunk(Gff4::StructReader, MeshChunk *);
-
-typedef bool(__thiscall *ReadChunkWithBuilder)(MeshBuilderGFF *, Gff4::StructReader, MeshChunk *);
-
 static __forceinline unsigned int ListCount(const Gff4::StructReader::ListPointer &list)
 {
     if (list.data && list.offset != ~0u)
@@ -292,7 +287,7 @@ bool __fastcall GraphicsStructures::ReadMesh(MeshBuilderGFF *builder, int, Gff4:
         (chunkList.*readElement)(i).GetStructReader(reinterpret_cast<unsigned int *>(&chunkReader));
         MeshChunk *chunk = new MeshChunk;
         builder->mesh.Get()->chunks.push_back(chunk);
-        if (!reinterpret_cast<ReadChunkWithBuilder>(&ReadMeshChunk)(builder, chunkReader, chunk))
+        if (!builder->ReadMeshChunk(chunkReader, chunk))
             result = false;
         ++i;
     }

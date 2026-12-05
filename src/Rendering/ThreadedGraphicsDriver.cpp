@@ -1042,7 +1042,7 @@ void ::Renderer::ThreadedGraphicsDriver::SetVertexShader(void *shader)
 // From
 // src/Rendering/0x00A23060_Renderer_ThreadedGraphicsDriver_SetRenderState.cpp
 // FUNCTION: 0x00A23060
-void ::Renderer::ThreadedGraphicsDriver::SetRenderState(unsigned int state, unsigned int value)
+void ::Renderer::ThreadedGraphicsDriver::SetRenderState(int state, unsigned int value)
 {
     ::Renderer::GraphicsCommandRing *ring = commandRing;
     ring->freeBytes -= 8;
