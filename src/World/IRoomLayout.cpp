@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00A28550..0x00A29690 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00423E70..0x00A29690 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "TreeInstanceArray.h"
@@ -171,6 +171,12 @@ template __declspec(noinline) bool std::vector<Math::CollisionOutputParameter>::
 
 template <> __forceinline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArray()
 {
+}
+
+// FUNCTION: 0x00423E70
+void *IRoomLayout::GetName()
+{
+    return (void *)(&fogColor);
 }
 
 // FUNCTION: 0x00A28550

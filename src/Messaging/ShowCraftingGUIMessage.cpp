@@ -1,11 +1,52 @@
-// The original translation unit of the object 0x006072E0..0x006073C0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00606040..0x0060A920 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "ShowCraftingGUIMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-
 #include "HideCraftingGUIMessage.h"
+
+Messages::ClassInfo ShowCraftingGUIMessage::s_classInfo = {-1, 0};
+
+unsigned int ShowCraftingGUIMessage::GetType::s_guard;
+
+// From src/Messaging/0x00606040_ShowCraftingGUIMessage_GetType.cpp
+// FUNCTION: 0x00606040
+void *ShowCraftingGUIMessage::GetType()
+{
+    if ((ShowCraftingGUIMessage::GetType::s_guard & 1) == 0)
+    {
+        ShowCraftingGUIMessage::GetType::s_guard = ShowCraftingGUIMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00606080_ShowCraftingGUIMessage_InitType.cpp
+// FUNCTION: 0x00606080
+void ShowCraftingGUIMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
 
 // From src/Messaging/0x006072E0_ShowCraftingGUIMessage_Create.cpp
 // FUNCTION: 0x006072E0
@@ -20,6 +61,22 @@ void *ShowCraftingGUIMessage::Create()
 void *HideCraftingGUIMessage::Create()
 {
     return new HideCraftingGUIMessage();
+}
+
+// From src/Messaging/0x0060A840_ShowCraftingGUIMessage_Clone.cpp
+// FUNCTION: 0x0060A840
+void *ShowCraftingGUIMessage::Clone()
+{
+    ShowCraftingGUIMessage *p = new ShowCraftingGUIMessage(*this);
+    return p;
+}
+
+// From src/Messaging/0x0060A8B0_ShowCraftingGUIMessage_GetName.cpp
+// FUNCTION: 0x0060A8B0
+void *ShowCraftingGUIMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ShowCraftingGUIMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)

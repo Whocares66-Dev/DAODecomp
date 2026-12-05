@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00775FF0..0x00779A70 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00772620..0x0077B300 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PerformAbilityMessage.h"
@@ -214,6 +214,44 @@ class MessageStream
     virtual void vf2C();
     virtual void ReadField(void *field);
 };
+
+// From src/Messaging/0x00772620_PerformAbilityMessage_GetType.cpp
+// FUNCTION: 0x00772620
+void *PerformAbilityMessage::GetType()
+{
+    if ((PerformAbilityMessage::GetType::s_guard & 1) == 0)
+    {
+        PerformAbilityMessage::GetType::s_guard = PerformAbilityMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00772660_PerformAbilityMessage_InitType.cpp
+// FUNCTION: 0x00772660
+void PerformAbilityMessage::InitType()
+{
+    if ((PerformAbilityMessage::GetType::s_guard & 1) == 0)
+    {
+        PerformAbilityMessage::GetType::s_guard = PerformAbilityMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
 
 // From src/Messaging/0x00775FF0_PerformAbilityMessage_Create.cpp
 // FUNCTION: 0x00775FF0
@@ -1339,6 +1377,21 @@ void *ShowAbilityHeaderMessage::Create()
 void *OpenConsoleMessage::Create()
 {
     return new OpenConsoleMessage();
+}
+
+// From src/Messaging/0x0077B210_PerformAbilityMessage_Clone.cpp
+// FUNCTION: 0x0077B210
+void *PerformAbilityMessage::Clone()
+{
+    return new PerformAbilityMessage(*this);
+}
+
+// From src/Messaging/0x0077B290_PerformAbilityMessage_GetName.cpp
+// FUNCTION: 0x0077B290
+void *PerformAbilityMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PerformAbilityMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)

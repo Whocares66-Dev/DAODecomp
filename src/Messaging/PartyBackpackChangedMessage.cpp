@@ -1,24 +1,60 @@
-// The original translation unit of the object 0x007306D0..0x007309D0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00729030..0x007309D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PartyBackpackChangedMessage.h"
 #include "ECBase/ECString.h"
-
 #include "PartyPlotItemsChangedMessage.h"
+#include "ContainerChangedMessage.h"
+#include "SelectedGUICharacterChangedMessage.h"
+#include "SetItemListFilterMessage.h"
+#include "ClearNewlyAcquiredFlagMessage.h"
+#include "SetBackpackSortMessage.h"
 
 int __cdecl atexit(void(__cdecl *func)(void));
 
 void __cdecl FUN_00ad7850();
 
-#include "ContainerChangedMessage.h"
+Messages::ClassInfo PartyBackpackChangedMessage::s_classInfo = {-1, 0};
 
-#include "SelectedGUICharacterChangedMessage.h"
+unsigned int PartyBackpackChangedMessage::GetType::s_guard;
 
-#include "SetItemListFilterMessage.h"
+// From src/Messaging/0x00729030_PartyBackpackChangedMessage_GetType.cpp
+// FUNCTION: 0x00729030
+void *PartyBackpackChangedMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
 
-#include "ClearNewlyAcquiredFlagMessage.h"
+// From src/Messaging/0x00729060_PartyBackpackChangedMessage_Clone.cpp
+// FUNCTION: 0x00729060
+void *PartyBackpackChangedMessage::Clone()
+{
+    return new PartyBackpackChangedMessage(*this);
+}
 
-#include "SetBackpackSortMessage.h"
+// From src/Messaging/0x007290D0_PartyBackpackChangedMessage_InitType.cpp
+// FUNCTION: 0x007290D0
+void PartyBackpackChangedMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x007290F0_PartyBackpackChangedMessage_GetName.cpp
+// FUNCTION: 0x007290F0
+void *PartyBackpackChangedMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PartyBackpackChangedMessage");
+    return &s_name;
+}
 
 // From src/Messaging/0x007306D0_PartyBackpackChangedMessage_Create.cpp
 // FUNCTION: 0x007306D0

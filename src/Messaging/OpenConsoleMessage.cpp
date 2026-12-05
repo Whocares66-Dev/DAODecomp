@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00780040..0x00795930 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00775F50..0x00795930 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "OpenConsoleMessage.h"
@@ -280,6 +280,44 @@ template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntr
 
 template __declspec(noinline) std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
     const MessageFactoryEntries::value_type &);
+
+// From src/Messaging/0x00775F50_OpenConsoleMessage_GetType.cpp
+// FUNCTION: 0x00775F50
+void *OpenConsoleMessage::GetType()
+{
+    if ((OpenConsoleMessage::GetType::s_guard & 1) == 0)
+    {
+        OpenConsoleMessage::GetType::s_guard = OpenConsoleMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00775F90_OpenConsoleMessage_InitType.cpp
+// FUNCTION: 0x00775F90
+void OpenConsoleMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
 
 // From src/Messaging/0x00780040_OpenConsoleMessage_Clone.cpp
 // FUNCTION: 0x00780040

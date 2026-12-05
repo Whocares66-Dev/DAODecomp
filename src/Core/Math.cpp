@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x004EDDE0..0x004EE610 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x004EAD30..0x00A2C560 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "Math/Vector3.h"
@@ -28,6 +28,24 @@ struct __declspec(align(16)) QuatCrossVec
 {
     float x, y, z, w;
 };
+
+namespace Math
+{
+// FUNCTION: 0x004EAD30
+float __cdecl HomogeneousLength(float *v)
+{
+    __declspec(align(16)) float t[3];
+    float zero = 0.0f;
+    float scale = (v[3] != zero) ? 1.0f / v[3] : 1.0f;
+    t[0] = v[0] * scale;
+    t[1] = v[1] * scale;
+    t[2] = v[2] * scale;
+    float y = t[1];
+    float x = t[0];
+    float s = (x * x + y * y) + t[2] * t[2];
+    return sqrtf(s);
+}
+} // namespace Math
 
 // FUNCTION: 0x004EDDE0
 int __cdecl Math::IsWithinTolerance(float a, float b, float tol)
@@ -1237,4 +1255,79 @@ float __cdecl Vector3::Elevation(const Vector3 *v)
     float r = (float)sqrt((double)s);
     float a = (float)atan2(z, (double)r);
     return (float)(a * 57.29582595825195);
+}
+
+// FUNCTION: 0x0063BF60
+float __stdcall Math::Lerp(float fraction, float from, float to)
+{
+    return from + fraction * (to - from);
+}
+
+// FUNCTION: 0x0063BF80
+float __stdcall Math::InverseLerp(float value, float from, float to)
+{
+    return (value - from) / (to - from);
+}
+
+// FUNCTION: 0x00A28440
+unsigned short *__cdecl Math::FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count)
+{
+    unsigned int i = 0;
+    if (i < count)
+    {
+        do
+        {
+            unsigned short &half = dest[i];
+            half = 0;
+            half |= (*reinterpret_cast<const unsigned int *>(&source[i]) >> 16) & 0x8000;
+
+            int exponent = static_cast<int>((*reinterpret_cast<const unsigned int *>(&source[i]) >> 23) & 0xff) - 112;
+            if (exponent < 0)
+            {
+                exponent = 0;
+            }
+            int exponentBits = (exponent & 0x1f) << 10;
+
+            int mantissa = *reinterpret_cast<const unsigned int *>(&source[i]) & 0x7fffff;
+            int roundBit = (mantissa >> 12) & 1;
+            mantissa = (mantissa >> 13) & 0x3ff;
+            if (roundBit != 0)
+            {
+                if (mantissa < 0x3ff)
+                {
+                    ++mantissa;
+                }
+                else if (exponentBits < 0x1f)
+                {
+                    mantissa = 0;
+                    ++exponentBits;
+                }
+            }
+            half |= static_cast<unsigned short>(exponentBits);
+            half |= static_cast<unsigned short>(mantissa);
+            ++i;
+        } while (i < count);
+    }
+    return dest;
+}
+
+// FUNCTION: 0x00A2C4F0
+float Math::SphereVolume(float radius)
+{
+    return (float)(radius * 4.188790446185777 * radius * radius);
+}
+
+// FUNCTION: 0x00A2C510
+float __cdecl Math::BoxVolume(float *extents)
+{
+    return extents[1] * extents[0] * extents[2];
+}
+
+// FUNCTION: 0x00A2C530
+float __cdecl Math::CapsuleVolume(float length, float radius)
+{
+    float fVar1;
+
+    fVar1 = SphereVolume(radius);
+    return radius * 3.1415927410125732 * radius * length + fVar1;
 }
