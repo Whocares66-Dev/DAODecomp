@@ -551,7 +551,7 @@ inline GRenderer::~GRenderer()
 }
 
 // FUNCTION: 0x00A216B0
-Renderer::ScaleformRenderer::ShaderRecord::~ShaderRecord()
+inline Renderer::ScaleformRenderer::ShaderRecord::~ShaderRecord()
 {
 }
 
@@ -566,7 +566,7 @@ Renderer::ScaleformRenderer::~ScaleformRenderer()
 // From
 // src/Rendering/0x00A217F0_Renderer_ScaleformRenderer_ShaderRecord_ShaderRecord.cpp
 // FUNCTION: 0x00A217F0
-Renderer::ScaleformRenderer::ShaderRecord::ShaderRecord() : handle(0)
+inline Renderer::ScaleformRenderer::ShaderRecord::ShaderRecord() : handle(0)
 {
 }
 
