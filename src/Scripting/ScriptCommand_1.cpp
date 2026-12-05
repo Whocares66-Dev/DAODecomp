@@ -3405,10 +3405,3 @@ int CVirtualMachineCommands::ReceiveFromDebugger(void *buffer, void *length)
     }
     return result;
 }
-
-// FUNCTION: 0x00651A90
-void CCObject::SetEventScript(void *name)
-{
-    eventScriptName = *(ECBase::ECString *)name;
-    eventScriptSet = 1;
-}

@@ -28,21 +28,6 @@ void SetAddInSeenMessage::InitType()
     }
 }
 
-// From src/Messaging/0x004B3A30_SetAddInSeenMessage_Clone.cpp
-// FUNCTION: 0x004B3A30
-void *SetAddInSeenMessage::Clone()
-{
-    return new SetAddInSeenMessage(*this);
-}
-
-// From src/Messaging/0x004B3AA0_SetAddInSeenMessage_GetName.cpp
-// FUNCTION: 0x004B3AA0
-void *SetAddInSeenMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SetAddInSeenMessage");
-    return &s_name;
-}
-
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
 void SetAddInSeenMessage::Read(void *stream)
 {

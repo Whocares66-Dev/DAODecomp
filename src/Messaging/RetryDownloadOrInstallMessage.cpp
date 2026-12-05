@@ -28,21 +28,6 @@ void RetryDownloadOrInstallMessage::InitType()
     }
 }
 
-// From src/Messaging/0x004B3870_RetryDownloadOrInstallMessage_Clone.cpp
-// FUNCTION: 0x004B3870
-void *RetryDownloadOrInstallMessage::Clone()
-{
-    return new RetryDownloadOrInstallMessage(*this);
-}
-
-// From src/Messaging/0x004B38E0_RetryDownloadOrInstallMessage_GetName.cpp
-// FUNCTION: 0x004B38E0
-void *RetryDownloadOrInstallMessage::GetName()
-{
-    static ECBase::ECString s_name(L"RetryDownloadOrInstallMessage");
-    return &s_name;
-}
-
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
 void RetryDownloadOrInstallMessage::Read(void *stream)
 {

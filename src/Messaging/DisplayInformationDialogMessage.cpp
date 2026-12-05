@@ -28,21 +28,6 @@ void DisplayInformationDialogMessage::InitType()
     }
 }
 
-// From src/Messaging/0x004B3790_DisplayInformationDialogMessage_Clone.cpp
-// FUNCTION: 0x004B3790
-void *DisplayInformationDialogMessage::Clone()
-{
-    return new DisplayInformationDialogMessage(*this);
-}
-
-// From src/Messaging/0x004B3800_DisplayInformationDialogMessage_GetName.cpp
-// FUNCTION: 0x004B3800
-void *DisplayInformationDialogMessage::GetName()
-{
-    static ECBase::ECString s_name(L"DisplayInformationDialogMessage");
-    return &s_name;
-}
-
 // Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
 void DisplayInformationDialogMessage::Read(void *stream)
 {

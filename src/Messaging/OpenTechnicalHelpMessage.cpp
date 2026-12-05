@@ -26,18 +26,3 @@ void OpenTechnicalHelpMessage::InitType()
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
-
-// From src/Messaging/0x004B34F0_OpenTechnicalHelpMessage_Clone.cpp
-// FUNCTION: 0x004B34F0
-void *OpenTechnicalHelpMessage::Clone()
-{
-    return new OpenTechnicalHelpMessage(*this);
-}
-
-// From src/Messaging/0x004B3560_OpenTechnicalHelpMessage_GetName.cpp
-// FUNCTION: 0x004B3560
-void *OpenTechnicalHelpMessage::GetName()
-{
-    static ECBase::ECString s_name(L"OpenTechnicalHelpMessage");
-    return &s_name;
-}

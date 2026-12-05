@@ -3226,7 +3226,6 @@ void CCPlaceable::OnAnimEventProjectileLoad()
 
 // The script variable buckets are copied through the element copy constructor
 // (eh vector copy constructor iterator), out of line here.
-// FUNCTION: 0x0068A3C0 ECBase::ECDynArray<ScriptVariable>::ECDynArray
 // FUNCTION: 0x007515D0
 CCObject::CCObject(const CCObject &o)
     : CGameObject(o), SmartData::SmartObject(o), SEffectsHolder(o), tagAttribute(o.tagAttribute),

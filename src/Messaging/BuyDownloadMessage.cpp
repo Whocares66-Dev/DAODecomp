@@ -40,21 +40,6 @@ BuyDownloadMessage::BuyDownloadMessage(const BuyDownloadMessage &other) : Messag
 {
 }
 
-// From src/Messaging/0x004B35D0_BuyDownloadMessage_Clone.cpp
-// FUNCTION: 0x004B35D0
-void *BuyDownloadMessage::Clone()
-{
-    return new BuyDownloadMessage(*this);
-}
-
-// From src/Messaging/0x004B3640_BuyDownloadMessage_GetName.cpp
-// FUNCTION: 0x004B3640
-void *BuyDownloadMessage::GetName()
-{
-    static ECBase::ECString s_name(L"BuyDownloadMessage");
-    return &s_name;
-}
-
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
 void BuyDownloadMessage::Read(void *stream)
 {

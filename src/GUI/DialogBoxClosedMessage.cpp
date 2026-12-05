@@ -26,19 +26,3 @@ void GUI::DialogBoxClosedMessage::InitType()
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
-
-// From src/GUI/0x004B3330_GUI_DialogBoxClosedMessage_Clone.cpp
-// FUNCTION: 0x004B3330
-void *GUI::DialogBoxClosedMessage::Clone()
-{
-    DialogBoxClosedMessage *p = new DialogBoxClosedMessage(*this);
-    return p;
-}
-
-// From src/GUI/0x004B33A0_GUI_DialogBoxClosedMessage_GetName.cpp
-// FUNCTION: 0x004B33A0
-void *GUI::DialogBoxClosedMessage::GetName()
-{
-    static ECBase::ECString s_name(L"DialogBoxClosedMessage");
-    return &s_name;
-}

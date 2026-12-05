@@ -28,21 +28,6 @@ void InstallContentMessage::InitType()
     }
 }
 
-// From src/Messaging/0x004B36B0_InstallContentMessage_Clone.cpp
-// FUNCTION: 0x004B36B0
-void *InstallContentMessage::Clone()
-{
-    return new InstallContentMessage(*this);
-}
-
-// From src/Messaging/0x004B3720_InstallContentMessage_GetName.cpp
-// FUNCTION: 0x004B3720
-void *InstallContentMessage::GetName()
-{
-    static ECBase::ECString s_name(L"InstallContentMessage");
-    return (void *)&s_name;
-}
-
 // the exe folds this body with 0x00774030
 void InstallContentMessage::Read(void *stream)
 {

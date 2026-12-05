@@ -28,18 +28,3 @@ void UpdateGameMessage::InitType()
         UpdateGameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
-
-// From src/Messaging/0x004B3B10_UpdateGameMessage_Clone.cpp
-// FUNCTION: 0x004B3B10
-void *UpdateGameMessage::Clone()
-{
-    return new UpdateGameMessage(*this);
-}
-
-// From src/Messaging/0x004B3B80_UpdateGameMessage_GetName.cpp
-// FUNCTION: 0x004B3B80
-void *UpdateGameMessage::GetName()
-{
-    static ECBase::ECString s_name(L"UpdateGameMessage");
-    return &s_name;
-}

@@ -28,21 +28,6 @@ void SetOfferSeenMessage::InitType()
     }
 }
 
-// From src/Messaging/0x004B3950_SetOfferSeenMessage_Clone.cpp
-// FUNCTION: 0x004B3950
-void *SetOfferSeenMessage::Clone()
-{
-    return new SetOfferSeenMessage(*this);
-}
-
-// From src/Messaging/0x004B39C0_SetOfferSeenMessage_GetName.cpp
-// FUNCTION: 0x004B39C0
-void *SetOfferSeenMessage::GetName()
-{
-    static ECBase::ECString s_name(L"SetOfferSeenMessage");
-    return &s_name;
-}
-
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
 void SetOfferSeenMessage::Read(void *stream)
 {
