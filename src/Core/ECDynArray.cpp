@@ -60,7 +60,11 @@
 #include "VfxManager.h"
 #include "Animation/BlendNode.h"
 #include "Animation/ClipContribution.h"
+#include "Animation/ModelAnimation.h"
+#include "Elem8.h"
+#include "GraphicsStructures/Array.h"
 #include "GraphicsStructures/ExportValue.h"
+#include "Math/Point4f.h"
 #include "Multithreading/Thread.h"
 #include "Renderer/FrameBufferFilter.h"
 #include <utility>
@@ -1112,3 +1116,112 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned int>::D
 }
 extern __declspec(selectany) void (ECBase::ECDynArray<unsigned int>::*const g_emit_UInt_DeleteAll)(bool) =
     &ECBase::ECDynArray<unsigned int>::DeleteAll;
+
+// FUNCTION: 0x00A2DAE0
+template <> inline __declspec(noinline) void *ECBase::ECDynArray<ECBase::ECString *>::At(unsigned int index)
+{
+    if (index < size())
+        return &ElementAt(index);
+    return &s_default2;
+}
+extern __declspec(selectany) void *(ECBase::ECDynArray<ECBase::ECString *>::*const g_emit_ECStringPtr_At)(
+    unsigned int) = &ECBase::ECDynArray<ECBase::ECString *>::At;
+
+// The assignment at 0x0072BB00 copies four-byte object IDs.
+typedef std::vector<unsigned int> ObjectIdVector;
+// FUNCTION: 0x0072BB00 std::vector<unsigned int>::operator=
+template __declspec(noinline) ObjectIdVector &ObjectIdVector::operator=(const ObjectIdVector &);
+
+// FUNCTION: 0x0053B060 ECBase::ECDynArray<unsigned int>::ECDynArray
+template ECBase::ECDynArray<unsigned int>::ECDynArray(const ECDynArray &);
+
+// From src/Core/0x0054C810_ECBase_ECDynArray_ECDynArray.cpp
+// GraphicsStructures::Object's clip key cursors (+0x18C; Object::Object 0x0054F990)
+// FUNCTION: 0x0054C810 ECBase::ECDynArray<Animation::TrackCursor>::ECDynArray
+template ECBase::ECDynArray<Animation::TrackCursor>::ECDynArray(unsigned int count);
+
+// From src/Core/0x0054CB50_ECBase_ECDynArray_Clear.cpp
+// GraphicsStructures::ObjectNodeEmitter::shapes (+0x4C4; Object::UnbindEmittersFromPhysics 0x0054E0C0)
+// FUNCTION: 0x0054CB50 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::Clear
+template void ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::Clear(bool release);
+
+// From src/Core/0x004F3BA0_Core_VectorClear.cpp
+namespace Core
+{
+template <class T> struct VecOwner : public std::vector<T>
+{
+    void VectorClear(bool freeStorage);
+};
+
+// FUNCTION: 0x004F3BA0
+template <class T> void VecOwner<T>::VectorClear(bool freeStorage)
+{
+    if (freeStorage)
+    {
+        this->clear();
+        std::vector<T>().swap(*this);
+        return;
+    }
+    if (!this->empty())
+    {
+        this->resize(0);
+    }
+}
+
+struct Elem8
+{
+    int a;
+    int b;
+};
+template struct VecOwner<Elem8>;
+} // namespace Core
+
+// From src/Core/0x005728B0_ECBase_ECDynArray_At.cpp
+// Not an ECDynArray member: the element block is read at +0, unchecked, as
+// GraphicsStructures::Array keeps it (Object::FindTriggerVertexNearSegment
+// 0x00543910 calls it on an Array<Math::Vector4f> whose size it reads at +4).
+// FUNCTION: 0x005728B0
+template <>
+inline __declspec(noinline) Math::Vector4f &GraphicsStructures::Array<Math::Vector4f>::operator[](unsigned int index)
+{
+    return data[index];
+}
+extern __declspec(selectany) Math::Vector4f &(
+    GraphicsStructures::Array<Math::Vector4f>::*const g_emit_ArrayVector4f_Index)(unsigned int) =
+    &GraphicsStructures::Array<Math::Vector4f>::operator[];
+
+// From
+// src/Core/0x00573200_ECBase_ECDynArray_ECDynArray_constECBase_ECDynArray.cpp
+// FUNCTION: 0x00573200
+template <> GraphicsStructures::Array<Math::Point4f>::Array(const Array &other) : data(0)
+{
+    operator=(other);
+}
+
+// From src/Core/0x00573250_ECBase_ECDynArray_ECDynArray.cpp
+// FUNCTION: 0x00573250
+template <> GraphicsStructures::Array<GraphicsStructures::Array<Math::Vector4f> >::~Array()
+{
+    if (data)
+    {
+        delete[] data;
+    }
+}
+
+// From src/Core/0x0062D2A0_ECBase_ECDynArray_ECDynArray.cpp
+// FUNCTION: 0x0062D2A0
+// The (ability, item) entries of AbilityChains::CollectEntriesNotIn, CreatureAbilities' queued abilities and
+// CCCreatureStats::RefreshQueuedAbilities; the default entry is AbilityChains::s_outOfRangeEntry's {0, -1}.
+template <> inline __declspec(noinline) ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        Elem8 value(0, 0xffffffff);
+        resize(count, value);
+    }
+}
+
+void dao_emit_ECDynArray_Elem8_ctor(ECBase::ECDynArray<Elem8> *p, unsigned int count)
+{
+    p->ECBase::ECDynArray<Elem8>::ECDynArray(count);
+}
