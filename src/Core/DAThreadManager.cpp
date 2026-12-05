@@ -86,6 +86,7 @@ Eclipse::DAThreadManager::~DAThreadManager()
 // FUNCTION: 0x00401040 std::bad_alloc::bad_alloc
 template Multithreading::Thread **std::_Allocate<Multithreading::Thread *>(size_t, Multithreading::Thread **);
 
+// FUNCTION: 0x00401740 ECBase::ECDynArray<Multithreading::Thread* >::Back
 namespace Eclipse
 {
 // FUNCTION: 0x004017D0

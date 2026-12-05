@@ -10,6 +10,9 @@
 #include "LocString.h"
 #include "Messages/IObservable.h"
 #pragma hdrstop
+// Emit Scaleform GAcquireInterface/GDefaultAcquireInterface/GMutex/GEvent/GSemaphore/GThread
+// COMDATs (0x00401CD0..0x00401D70) in this Bucket B /EHsc unit (83B vector deleting dtor).
+#include "gfx/GThreads.h"
 
 // From src/Core/0x00401C70_Multithreading_Task_RunInline.cpp
 // FUNCTION: 0x00401C70
