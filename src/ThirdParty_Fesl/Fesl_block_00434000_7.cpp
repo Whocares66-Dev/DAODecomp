@@ -32,6 +32,24 @@ using namespace Fesl;
 
 template <> eastl::string &eastl::string::assign(const char *, const char *);
 
+// Match 0x00433700 (88B) for the ConnectionState8 specialization.
+template <>
+inline __declspec(noinline) void TransactorImpl::SendRequest<ConnectionState8>(
+    TxnPacket *request, ConnectionState8 *receiver, void (ConnectionState8::*method)(TxnPacket *, int), int flags,
+    int timeout)
+{
+    MemberCallback callback;
+    callback.receiver = receiver;
+    memset(callback.storage.words, 0, sizeof(callback.storage.words));
+    unsigned words[4];
+    memcpy(words, &method, sizeof(method));
+    words[2] = callback.storage.words[2];
+    words[3] = callback.storage.words[3];
+    callback.dispatch = FUN_00431FA0;
+    memcpy(callback.storage.words, words, sizeof(words));
+    SendWithCallback(request, callback, (void *)flags, timeout);
+}
+
 // From src/ThirdParty_Fesl/0x00435480_FUN_00435480.cpp
 // Builds and schedules a request, or reports a missing argument.
 // FUNCTION: 0x00435480

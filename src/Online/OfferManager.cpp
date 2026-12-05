@@ -81,10 +81,6 @@ bool IsLogSuppressed();
 #include <stdlib.h>
 #include <string.h>
 
-template <> __forceinline ECBase::ECDynArray<OfferTag>::ECDynArray(unsigned int count) : std::vector<OfferTag>(count)
-{
-}
-
 extern AddInsManager g_addInsManager;
 
 extern CClientOptions *g_ClientOptions;
@@ -901,6 +897,9 @@ AddInItem::AddInItem(const AddInItem &other)
       v1c0(other.v1c0)
 {
 }
+
+// FUNCTION: 0x0049DB50 ECBase::ECDynArray<OfferTag>::ECDynArray
+template ECBase::ECDynArray<OfferTag>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x0049E130
 void AddInItem::ParsePRCItem(TiXmlAttribute *element)

@@ -58,6 +58,19 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
               hasVertexDeltas(true), material(0)
         {
         }
+        // 0x005693A0: copies translation x/y/z as floats (fld/fstp), then remaining fields.
+        inline __declspec(noinline) NodeInfo &operator=(const NodeInfo &other)
+        {
+            translation.x = other.translation.x;
+            translation.y = other.translation.y;
+            translation.z = other.translation.z;
+            vertexStream = other.vertexStream;
+            vertexDeclaration = other.vertexDeclaration;
+            vertexCount = other.vertexCount;
+            hasVertexDeltas = other.hasVertexDeltas;
+            material = other.material;
+            return *this;
+        }
         virtual void GetMemoryFootprint(int *main, int *other); // 0x005690B0
         void VisitResources(void *visitor);                     // 0x00569110
         void ApplyMaterialParams(void *material, bool flag);    // 0x005696E0

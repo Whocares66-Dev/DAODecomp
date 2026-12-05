@@ -150,7 +150,8 @@ struct ExteriorModelUseCompare : stdext::hash_compare<ExteriorModelUse>
 
     bool operator()(const ExteriorModelUse &left, const ExteriorModelUse &right) const
     {
-        return (*this)(left) < (*this)(right);
+        return const_cast<ECBase::ECString &>(left.name).LowerCaseCrc32() <
+               const_cast<ECBase::ECString &>(right.name).LowerCaseCrc32();
     }
 };
 

@@ -53,6 +53,32 @@ template __declspec(noinline) void std::vector<Alert *>::resize(size_type n);
 
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
+// Defined out of line in src/Core/ECDynArray.cpp (0x006285F0, 89B); keeping the
+// declaration here prevents AlertPool.cpp from emitting an 86B COMDAT poisoned by the
+// noinline std::vector<unsigned int>::size() above.
+template <> unsigned int &ECBase::ECDynArray<unsigned int>::Back();
+
+// Match 0x0068F840 (269B) despite the noinline std::vector<Alert *>::resize(size_type) above.
+template <> inline __declspec(noinline) void ECBase::ECDynArray<Alert *>::DestroyAll(char freeStorage)
+{
+    unsigned int count = this->size();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        Alert *elem = std::vector<Alert *>::operator[](i);
+        if (elem != 0)
+        {
+            delete elem;
+        }
+    }
+    if (freeStorage)
+    {
+        this->erase(this->begin(), this->end());
+        std::vector<Alert *>().swap(*this);
+        return;
+    }
+    this->resize(0, static_cast<Alert *>(0));
+}
+
 // the element's slot at a byte offset, or the static default (inline in the
 // exe's pool growth)
 static __forceinline void SlotAtOffset(ECBase::ECDynArray<Alert *> &a, unsigned int idx,
