@@ -1330,23 +1330,28 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
 {
     struct
     {
-        int effectType, type, flags, loopRow, reach, animation;
+        int conjureVfx;   // abi_base ConjureVFX
+        int abilityType;  // abi_base AbilityType
+        int targetType;   // abi_base TargetType
+        int conjureSpeed; // abi_base spellconjuringspeeds row
+        int rangeRow;     // abi_base Range row
+        int conjureAnim;  // abi_base ConjureAnim
     } values;
     if (!command || !object || object->ForScript_IsDead() == 1 || !object->GetCreature())
         return 0;
     CCCreature *creature = object->GetCreature();
     int ability = command->data->GetInteger(0);
-    values.flags = -1;
-    values.reach = -1;
-    values.type = 0;
-    if (!g_rules->GetInt(1, ability, 0xe1a8f4ea, &values.type) ||
-        !g_rules->GetInt(1, ability, 0x0f642429, &values.flags) ||
-        !g_rules->GetInt(1, ability, 0x81f2a384, &values.reach))
+    values.targetType = -1;
+    values.rangeRow = -1;
+    values.abilityType = 0;
+    if (!g_rules->GetInt(1, ability, 0xe1a8f4ea, &values.abilityType) ||
+        !g_rules->GetInt(1, ability, 0x0f642429, &values.targetType) ||
+        !g_rules->GetInt(1, ability, 0x81f2a384, &values.rangeRow))
         return 0;
     int itemId = -1;
     CCCreatureStats *stats;
     int canUse;
-    if (values.type == 4)
+    if (values.abilityType == 4)
     {
         itemId = command->data->GetObject(1);
         if (itemId == -1)
@@ -1382,7 +1387,7 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
     }
     else
         position.v = target->position.v;
-    if (!IsValidAbilityTarget(userId, targetId, values.flags))
+    if (!IsValidAbilityTarget(userId, targetId, values.targetType))
         return 0;
     if (userId != targetId)
     {
@@ -1401,7 +1406,7 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
             {
                 moveSpeed = command->data->GetFloat(5);
                 CDataArrays *movement;
-                if (values.reach == 0)
+                if (values.rangeRow == 0)
                 {
                     movement = new CDataArrays;
                     movement->SetFlag(1, 1);
@@ -1424,7 +1429,7 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
                 else
                 {
                     float distance = 0.0f;
-                    g_rules->GetFloat(0x86, values.reach, 0x45bd822c, &distance);
+                    g_rules->GetFloat(0x86, values.rangeRow, 0x45bd822c, &distance);
                     distance = creature->ClampReach60(distance);
                     int ruleFlag = 0;
                     g_rules->GetInt(1, ability, 0x015032bb, &ruleFlag);
@@ -1439,7 +1444,7 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
                     movement->SetFloat(5, moveSpeed);
                     if (!ground)
                     {
-                        unsigned int condition = ((unsigned)values.flags >> 6) & 1;
+                        unsigned int condition = ((unsigned)values.targetType >> 6) & 1;
                         movement->SetFlag(13, condition);
                         movement->SetObject(0, targetId);
                         creature->AddSubAction(15, movement, 0, 0, 0);
@@ -1469,17 +1474,17 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
         }
         CDataArrays *source;
         CDataArrays *data = new CDataArrays(*(source = command->data));
-        values.animation = 0;
-        values.loopRow = 0;
-        values.effectType = 0;
-        bool ready = g_rules->GetInt(1, ability, 0x9abeaef1, &values.animation) &&
-                     g_rules->GetInt(1, ability, 0x07f4f006, &values.loopRow) &&
-                     g_rules->GetInt(1, ability, 0x2b6bdc9f, &values.effectType);
+        values.conjureAnim = 0;
+        values.conjureSpeed = 0;
+        values.conjureVfx = 0;
+        bool ready = g_rules->GetInt(1, ability, 0x9abeaef1, &values.conjureAnim) &&
+                     g_rules->GetInt(1, ability, 0x07f4f006, &values.conjureSpeed) &&
+                     g_rules->GetInt(1, ability, 0x2b6bdc9f, &values.conjureVfx);
         if (!ready)
             return 0;
-        if ((unsigned short)values.animation)
+        if ((unsigned short)values.conjureAnim)
         {
-            unsigned short anim = (unsigned short)values.animation;
+            unsigned short anim = (unsigned short)values.conjureAnim;
             unsigned short transition = (unsigned short)GdaTables::GetAnimTransitionTo(anim);
             int animLength = object->AnimationLength(anim);
             int transitionLength = object->AnimationLength(transition);
@@ -1487,7 +1492,7 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
             if (object->IsAnimationLooping(transition))
             {
                 int loops = 0;
-                g_rules->GetInt(0x87, values.loopRow, 0x07f4f006, &loops);
+                g_rules->GetInt(0x87, values.conjureSpeed, 0x07f4f006, &loops);
                 if (loops > 0)
                     duration = loops * transitionLength + animLength;
             }
@@ -1499,14 +1504,14 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
             float speed = 1.0f;
             if (animLength > duration && transitionLength == 0 && duration > 0)
                 speed = (float)animLength / (float)duration;
-            if (values.effectType > 0)
+            if (values.conjureVfx > 0)
             {
                 CGameEffect *effect = new CGameEffect(4);
                 effect->durationType = 2;
                 effect->duration = (unsigned)((float)duration / speed);
                 CGameEffect::SetCreatorFromObjectId(effect, object->CGameObject_data.Get());
                 effect->abilityId = ability;
-                effect->SetInteger(0, values.effectType);
+                effect->SetInteger(0, values.conjureVfx);
                 effect->engineParams.SetFlag(5, 1);
                 effect->engineParams.SetInteger(5, 1);
                 unsigned effectId = effect->id;
@@ -1519,7 +1524,7 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
         }
         data->SetInteger(0, command->type);
         data->SetInteger(1, ability);
-        data->SetInteger(2, 4 << values.type);
+        data->SetInteger(2, 4 << values.abilityType);
         data->SetInteger(6, autoDraw);
         data->SetVector(0, &position);
         data->SetObject(0, targetId);

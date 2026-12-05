@@ -691,6 +691,7 @@ bool MovementController::AdvanceAlongPath(CCArea *, float step, Vec *position, V
             path->startsAwayFromMover = false;
             AdvanceWaypoint();
             Vec *point = (Vec *)GetNextWaypoint(&delta);
+            // Exe quirk: subtracts currentDirection rather than currentPosition on the first-waypoint branch.
             waypoint.v = _mm_sub_ps(point->v, _mm_load_ps(&currentDirection.x));
             currentDirection.v = ((Vec *)Vector3::Normalized((Vector3 *)&result, (Vector3 *)&waypoint))->v;
             blend = 1.0f;

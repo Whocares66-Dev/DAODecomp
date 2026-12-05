@@ -125,6 +125,8 @@ Physics::IPhysicsScene *World::CurrentScene()
 }
 
 // FUNCTION: 0x00648B70
+// Exe quirk: when a hit matches neither branch, out->type is left untouched (retaining whatever the
+// caller's buffer already held).
 void World::ClassifyHit(HitResult *out, Math::CollisionOutputParameter *hit)
 {
     unsigned int flags = hit->collisionMask;
@@ -448,6 +450,8 @@ int World::Raycast(RaycastHit *results, int maxHits, Math::Vector4f *from, Math:
         xyz.z = hit.pointZ;
         reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&xyz);
         result.position.v = position.v;
+        // Exe quirk: results[count].type is not cleared before ClassifyHit, so an unclassified hit
+        // inherits whatever type the caller's buffer held from an earlier ray.
         ClassifyHit(reinterpret_cast<HitResult *>(&result), &hit);
         result.ownerSimulatable = hit.ownerSimulatable;
         result.objectId = hit.objectId;

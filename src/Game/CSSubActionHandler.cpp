@@ -2627,11 +2627,11 @@ bool CSSubActionHandler::ApproachTargetValid(CCObject *target, CCCreature *creat
     return true;
 }
 
+// FUNCTION: 0x007A5A30
 // Fills the AnimationPlacement of a clip played against clip->partner: the sync table row gives
 // the angles and distance that place the actor around the partner; then the clip's fixed yaw (f0)
 // or target point (vec), its distance f2 (negative: to that distance from the point; positive:
 // back along the yaw) and, with zeroB, the ground height at the result.
-// FUNCTION: 0x007A5A30
 void __cdecl CSSubActionHandler::ComputeClipPlacement(void *actor, void *clipRequest, void *outPlacement)
 {
     CCObject *const self = (CCObject *)actor;
@@ -3423,8 +3423,8 @@ int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)
         return -3;
     }
     unsigned int ability = subAction->data->GetInteger(1);
-    int out = 0;
-    if (!g_rules->GetInt(1, ability, 0xf95409f5, &out))
+    int castAnim = 0; // abi_base CastAnim row
+    if (!g_rules->GetInt(1, ability, 0xf95409f5, &castAnim))
     {
         return -1;
     }
@@ -3465,13 +3465,13 @@ int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)
     ev->SetInteger(0, ability);
     DeliverNamedEvent(creature, ev, L"ability_core");
     CastRecord *castRecord = creature->GetCastRecord();
-    int delay = out;
+    int castAnimRow = castAnim;
     int mode = subAction->data->GetInteger(6);
     this->SetWeaponState(creature, mode, 0);
-    if (delay != 0)
+    if (castAnimRow != 0)
     {
         CDataArrays *c2 = new CDataArrays();
-        c2->SetInteger(0, delay);
+        c2->SetInteger(0, castAnimRow);
         c2->SetFlag(3, 1);
         creature->AddSubAction(0x25, c2, 0, 1, 0);
         return 1;

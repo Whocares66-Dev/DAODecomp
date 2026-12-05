@@ -2585,6 +2585,8 @@ bool AttachWeaponPart(AnimBaseWield *animation, CAppearance *appearance, unsigne
 }
 
 // From src/Game/0x006A13C0_CAppearance_ApplyModelScale.cpp
+// Sets the animation translation scale via AnimBase slot 0x7C -> animatable slot 0x30
+// (applied to translation keys of clips without AnimationIgnoreScale); does not scale model geometry.
 // FUNCTION: 0x006A13C0
 bool __cdecl CAppearance::ApplyModelScale(const CAppearance *appearance, AnimBase *model)
 {
@@ -3099,7 +3101,7 @@ void CCCreature::EventHandler(int event, int a, void *data, int b, int c)
 // FUNCTION: 0x006A26D0
 void CCCreature::ChooseAmbientIdle()
 {
-    ScriptVariableTable *sb = (ScriptVariableTable *)((char *)this + 0x2E0);
+    ScriptVariableTable *sb = &scriptVariables;
     if (sb != 0)
     {
         union {
@@ -3860,12 +3862,9 @@ bool CCCreature::CanCorpseDecay()
     {
         if ((!noPermanentDeath || creaturePoolRef) && !combatantType &&
             (!g_clientExoApp->GetParty() ||
-             !g_clientExoApp->GetParty()->IsInPartyPool(
-                 ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                        SmartData::ObserverNotification> *)((char *)this + 4))
-                     ->Get())))
+             !g_clientExoApp->GetParty()->IsInPartyPool(static_cast<int>(CGameObject_data.Get()))))
         {
-            ScriptVariableTable *sb = (ScriptVariableTable *)((char *)this + 0x2e0);
+            ScriptVariableTable *sb = &scriptVariables;
             if (!sb || GetLocal(sb) <= 0)
             {
                 int behaviour = GetDecayBehaviour();
@@ -4233,7 +4232,9 @@ Math::Vector4f *CCCreature::GetStrikePoint(Math::Vector4f *out, int from)
     return out;
 }
 
+// Compiler-emitted COMDAT destructor instantiated by CreatePhysicsController below.
 // FUNCTION: 0x0069EDB0 Physics::SCtrlDesc::~SCtrlDesc
+
 // FUNCTION: 0x006B1ED0
 void CCCreature::CreatePhysicsController(float a, float b)
 {
@@ -6081,6 +6082,7 @@ failed:
 }
 
 // From src/Game/0x006A8EE0_CCCreature_MeleeRingSpot.cpp
+// Parameters `space` and `flag` are unused in the exe (creature->PersonalSpace() is queried directly).
 // FUNCTION: 0x006A8EE0
 unsigned char CCCreature::MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float space, bool claim, int flag)
 {
@@ -12414,7 +12416,6 @@ void CCCreature::RefreshHandItemStealth()
     }
 }
 
-// From src/Game/0x006BC670_CCCreature_UpdateCorpseDecay.cpp
 // FUNCTION: 0x006BC4B0
 void CCCreature::OnHealthChanged(float oldHealth, bool playEffects)
 {
@@ -12795,7 +12796,8 @@ void CCCreature::RegisterHandler_UnequipItemMessage()
     reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &UnequipItemMessage::s_classInfo, handler);
 }
 
-// The compiler emits this covariant return adjuster for SmartData::SmartObject::Clone.
+// The compiler emits this covariant return adjuster for SmartData::SmartObject::Clone
+// (adds +0x18 to adjust CCCreature* to its SmartData::SmartObject base subobject).
 // FUNCTION: 0x006BD4A0 CCCreature::Clone
 
 // FUNCTION: 0x006BD4D0
@@ -13181,7 +13183,7 @@ void CCCreature::Update()
     if (roomId == -1)
         UpdateRoom();
     UpdateEffects();
-    CGameEffect *effect = GetEffectList()->GetDword_0x0();
+    CGameEffect *effect = GetEffectList()->GetTopAnimationEffect();
     if (effect && !effect->invalid)
     {
         if (!HasCommandOfType(0x20))

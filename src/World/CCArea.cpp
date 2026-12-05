@@ -19,7 +19,11 @@ template <> std::vector<unsigned int>::~vector() throw();
 
 template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
 
-template __declspec(noinline) std::vector<int>::size_type std::vector<int>::size() const;
+template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
+{
+    __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
+    __pragma(inline_depth(255)) return n;
+}
 
 template __declspec(noinline) bool std::vector<void *>::empty() const;
 
@@ -3749,6 +3753,7 @@ void CCArea::AddToObjectLists(volatile unsigned int objectId)
         default:
             break;
         }
+        // The exe reuses one stack slot for position.x and the output insertion index.
         union {
             float x;
             unsigned int index;
@@ -5815,6 +5820,8 @@ void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
     }
 
     CResGFF::GetStruct((int *)&saveStruct, areStruct, "EventScripts");
+    // Despite the .are list name "EnabledEvents", these entries populate disabledEvents
+    // and switch the listed events off.
     CResGFF::GetList(&list, &saveStruct, "EnabledEvents");
 
     int success;
@@ -5901,7 +5908,7 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *param_1)
         self->roomsSeenDirty = 0;
         unsigned int i = 0;
         ECBase::ECDynArray<unsigned int> found(i);
-        if (param_1->size() > 0)
+        if (CallVectorSize(param_1) > 0)
         {
             do
             {
@@ -5932,7 +5939,7 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *param_1)
                     }
                 }
                 i++;
-            } while (i < param_1->size());
+            } while (i < CallVectorSize(param_1));
         }
         unsigned int n = found.InlineSize();
         unsigned int k = 0;
@@ -6150,9 +6157,9 @@ void SEffectsHolder::SEffectsHolder_SetControllerInteractionCount(unsigned char)
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-unsigned char SEffectsHolder::IsNotDeathblowing()
+bool SEffectsHolder::IsNotDeathblowing()
 {
-    return 0;
+    return false;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)

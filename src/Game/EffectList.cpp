@@ -249,11 +249,8 @@ void EffectList::CollectEffectsMatchingPattern(void *out, void *patternArg)
 }
 
 // FUNCTION: 0x00A64B10
-void EffectList::ReadFromSave(void *resGffArg, void *parentStructArg, void *blockRefArg)
+void EffectList::ReadFromSave(CResGFF *resGff, unsigned int *parentStruct, Gff4::BlockRef *blockRef)
 {
-    CResGFF *resGff = (CResGFF *)resGffArg;
-    unsigned int *parentStruct = (unsigned int *)parentStructArg;
-    Gff4::BlockRef *blockRef = (Gff4::BlockRef *)blockRefArg;
     char list[20];
     unsigned elem;
     Gff4::BlockRef emptyBlock;
@@ -371,12 +368,12 @@ void EffectsHolder::CollectEffects(void *pattern, EffectMatcherVector *matchers,
 }
 
 // FUNCTION: 0x00A64E20
-void EffectList::WriteToSave(void *saveStruct)
+void EffectList::WriteToSave(Gff4::BlockRef *saveStruct)
 {
     const ECBase::ECDynArray<CGameEffect *> &allEffects = GetEffects();
     const unsigned int total = allEffects.size();
     Gff4::BlockRef list;
-    static_cast<Gff4::BlockRef *>(saveStruct)->GetStructListField(&list, 0x40ef);
+    saveStruct->GetStructListField(&list, 0x40ef);
     if (!list.block)
         return;
 

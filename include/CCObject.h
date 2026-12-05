@@ -80,7 +80,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                                                            // fadeScale +0x198 through the +0x70 this)
     virtual AnimBase *GetAnimation();                      // slot 24, 0x0069A000 (table 0x00B1FDCC; returns animBase
                                                            // +0x154 through the +0x70 this)
-    virtual unsigned char IsNotDeathblowing();             // slot 26, 0x006953C0 (table 0x00B1FDCC; through the
+    virtual bool IsNotDeathblowing();                      // slot 26, 0x006953C0 (table 0x00B1FDCC; through the
                                                            // +0x70 this)
     virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out,
                                            int unused); // slot 29, 0x0069A090
@@ -252,10 +252,10 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned char BeginConversation(unsigned int targetId,
                                     const ECBase::ECString *dialogName); // 0x006976B0
     int BlendLength(int lengthMs, float x);                              // 0x00694FE0
-    void ClearCurrentCommand(int p1, int p2, unsigned char p3,
-                             unsigned char p4); // 0x0073C730
-    void OnCommandCleared();                    // 0x005BDCF0 (folded no-op)
-    void ClearModelStateMasks();                // 0x00696AB0
+    void ClearCurrentCommand(int result, int immediateEvent, unsigned char hard,
+                             unsigned char andStatic); // 0x0073C730
+    void OnCommandCleared();                           // 0x005BDCF0 (folded no-op)
+    void ClearModelStateMasks();                       // 0x00696AB0
     void DebugTraceByTag(int a, const ECBase::ECString &tag,
                          const ECBase::ECString &c); // 0x00695620
     void DeliverEventScript(CScriptEvent *&ev,

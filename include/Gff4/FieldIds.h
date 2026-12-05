@@ -1799,6 +1799,7 @@ enum Enum
     SavegameItemInfinite = 16232,
     SavegameItemCurrentVFXPropertyID = 16233,
     SavegameItemCurrentVFXPropertyPower = 16234,
+    SavegameItemHeraldry = 16237,
     SavegameObjectPlot = 16250,
     SavegameObjectHealth = 16251,
     SavegameObjectMaxHealth = 16252,

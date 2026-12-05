@@ -626,44 +626,6 @@ EffectsManager::~EffectsManager()
     }
 }
 
-namespace
-{
-// Temporary bridge for SEffectsHolder slot 26 (IsNotDeathblowing): in the exe slot 26 returns
-// bool so TryStartEffectAnimation tail-jumps directly (`jmp edx`). Remove once SEffectsHolder.h:46,
-// CCObject.h:83, CCObject.cpp:661, and CCArea.cpp:6153 change IsNotDeathblowing() to return bool.
-class IsNotDeathblowingBridge
-{
-  public:
-    virtual void slot00();
-    virtual void slot01();
-    virtual void slot02();
-    virtual void slot03();
-    virtual void slot04();
-    virtual void slot05();
-    virtual void slot06();
-    virtual void slot07();
-    virtual void slot08();
-    virtual void slot09();
-    virtual void slot10();
-    virtual void slot11();
-    virtual void slot12();
-    virtual void slot13();
-    virtual void slot14();
-    virtual void slot15();
-    virtual void slot16();
-    virtual void slot17();
-    virtual void slot18();
-    virtual void slot19();
-    virtual void slot20();
-    virtual void slot21();
-    virtual void slot22();
-    virtual void slot23();
-    virtual void slot24();
-    virtual int GetModelLodLevel();
-    virtual bool IsNotDeathblowing();
-};
-} // namespace
-
 // From src/Game/0x0079F180_EffectsHolder_TryStartEffectAnimation.cpp
 // FUNCTION: 0x0079F180
 bool EffectsHolder::TryStartEffectAnimation(EffectsHolder *holder, CGameEffect *effect)
@@ -676,7 +638,7 @@ bool EffectsHolder::TryStartEffectAnimation(EffectsHolder *holder, CGameEffect *
         if (!top || top->GetAnimationPriority() <= effect->GetAnimationPriority())
         {
             if (effect->IsSync())
-                result = ((IsNotDeathblowingBridge *)holder)->IsNotDeathblowing();
+                result = static_cast<SEffectsHolder *>(holder)->IsNotDeathblowing();
         }
     }
     return result;
@@ -696,7 +658,7 @@ bool EffectsHolder::HasEffectList(void *saveStruct)
 
 // From src/Game/0x0079F200_SEffectsHolder_WriteToSave.cpp
 // FUNCTION: 0x0079F200
-void SEffectsHolder::WriteToSave(void *saveStruct)
+void SEffectsHolder::WriteToSave(Gff4::BlockRef *saveStruct)
 {
     EffectList *list = GetEffectList();
     if (list != 0)
@@ -707,12 +669,12 @@ void SEffectsHolder::WriteToSave(void *saveStruct)
 
 // From src/Game/0x0079F220_SEffectsHolder_ReadFromSave.cpp
 // FUNCTION: 0x0079F220
-void SEffectsHolder::ReadFromSave(void *a, void *b, void *c)
+void SEffectsHolder::ReadFromSave(CResGFF *resGff, unsigned int *parentStruct, Gff4::BlockRef *blockRef)
 {
     EffectList *list = GetEffectList();
     if (list)
     {
-        list->ReadFromSave(a, b, c);
+        list->ReadFromSave(resGff, parentStruct, blockRef);
     }
 }
 
