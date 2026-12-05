@@ -675,6 +675,11 @@ enum XMLNodeType
     XMLNodeType_None = 0
 };
 
+static __forceinline ECBase::ECDynArray<XMLNodeType> &NodeStack(ECBase::ECDynArray<unsigned int> &stack)
+{
+    return *reinterpret_cast<ECBase::ECDynArray<XMLNodeType> *>(&stack);
+}
+
 } // namespace GraphicsStructures
 // FUNCTION: 0x005996E0
 Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(void *vertexList, void *indexList,
@@ -723,7 +728,7 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(
 // FUNCTION: 0x00599E80
 int GraphicsStructures::XMLToGff4Converter::GetCurrentNodeType()
 {
-    return reinterpret_cast<ECBase::ECDynArray<XMLNodeType> *>(&nodeStack)->Back();
+    return NodeStack(nodeStack).Back();
 }
 
 // From src/Rendering/0x00599E90_GraphicsStructures_StreamData_StreamData.cpp
@@ -735,7 +740,7 @@ GraphicsStructures::StreamData::~StreamData()
 // FUNCTION: 0x00599F00
 void GraphicsStructures::XMLToGff4Converter::PopNodeType()
 {
-    nodeStack.pop_back();
+    NodeStack(nodeStack).pop_back();
 }
 
 // FUNCTION: 0x0059A2E0
@@ -1247,8 +1252,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointSpherical(XML_Document_
 // FUNCTION: 0x0059D380
 void GraphicsStructures::XMLToGff4Converter::PushNodeType(const ECBase::ECString &name)
 {
-    unsigned int type = ParseNodeType(name);
-    nodeStack.push_back(type);
+    XMLNodeType type = static_cast<XMLNodeType>(ParseNodeType(name));
+    NodeStack(nodeStack).push_back(type);
 }
 
 // From src/Resources/0x0059D440_Gff4_FlatFile_AppendUIntArray.cpp

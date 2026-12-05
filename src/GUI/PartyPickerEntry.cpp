@@ -16,14 +16,8 @@ inline __declspec(noinline) CCCreature *SmartData::Attribute<CCCreature *, Smart
     return this->value;
 }
 
-template <>
-inline __declspec(noinline) ECBase::ECString SmartData::Attribute<CCCreature *,
-                                                                  SmartData::PointerMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    ECBase::ECString::AssignInt((int)Get(), &result);
-    return result;
-}
+// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
+template <> ECBase::ECString SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::GetText();
 
 // FUNCTION: 0x00630B80
 PartyPickerEntry::PartyPickerEntry()
