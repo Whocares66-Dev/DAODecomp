@@ -1,5 +1,5 @@
 #pragma once
-#include <vector>
+#include "ECBase/ECDynArray.h"
 
 namespace Renderer
 {
@@ -24,7 +24,7 @@ template <class T> class SafePointerList
     void AddReference(SafePointer<T> *ref, unsigned char weak);
     void RemoveReference(SafePointer<T> *ref, unsigned char weak);
 
-    std::vector<SafePointer<T> *> list; // +0x04, 16 bytes
-    int strongCount;                    // +0x14
+    ECBase::ECDynArray<SafePointer<T> *> list; // +0x04, 16 bytes
+    int strongCount;                           // +0x14
 };
 } // namespace General

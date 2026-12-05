@@ -162,9 +162,6 @@ __forceinline int LightDomain(GraphicsStructures::ILight *p)
     return ((LightFn *)(*(void ***)p))[5](p);
 }
 
-extern template
-    __declspec(noinline) std::vector<General::SafePointer<Renderer::ObjectNodeLightReference> *>::vector(size_type);
-
 #include "Math/PointUA4f.h"
 #include "Math/Vector4f.h"
 #include "Math/Float4.h"

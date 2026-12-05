@@ -259,8 +259,9 @@ extern ScratchTextureMap g_scratchTextureCache; // 0x00C3A1A0
 IDirect3DTexture9 *GetScratchTexture(int width, int height, int format, IDirect3DDevice9 *device);
 } // namespace D3DDriver
 
-// Out of line in the exe: find 0x00875690, operator[] 0x00876050.
-template __declspec(noinline) D3DDriver::ScratchTextureMap::iterator D3DDriver::ScratchTextureMap::_Mybase::find(
+// Out of line in the exe: find 0x00875690 (defined in D3DTextureVolume.cpp), operator[] 0x00876050.
+template <>
+D3DDriver::ScratchTextureMap::iterator D3DDriver::ScratchTextureMap::_Mybase::find(
     const D3DDriver::ScratchTextureKey &key);
 template __declspec(noinline) IDirect3DTexture9 *&D3DDriver::ScratchTextureMap::operator[](
     const D3DDriver::ScratchTextureKey &key);
