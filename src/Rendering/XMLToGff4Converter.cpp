@@ -58,8 +58,8 @@ float __cdecl CapsuleVolume(float length, float radius);
 
 } // namespace Math
 
-// These vector members are called out of line in the executable.
-template __declspec(noinline) unsigned int &std::vector<unsigned int>::back();
+// WStringMap<Gff4::FlatRef>::WStringMap (0x0059D3B0) is specialized in src/Rendering/WStringMap.cpp.
+template <> WStringMap<Gff4::FlatRef>::WStringMap(Gff4::FlatRef);
 
 namespace GraphicsStructures
 {
@@ -708,10 +708,21 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(
     return stream;
 }
 
+namespace GraphicsStructures
+{
+// nodeStack holds this enum in DAOrigins.exe (its ECDynArray::s_default is 0x00C3239C, distinct from
+// ECDynArray<unsigned int>::s_default 0x00C313C0).
+enum XMLNodeType
+{
+    XMLNodeType_None = 0
+};
+} // namespace GraphicsStructures
+
+// FUNCTION: 0x00599DB0 ECBase::ECDynArray<enum GraphicsStructures::XMLNodeType>::Back
 // FUNCTION: 0x00599E80
 int GraphicsStructures::XMLToGff4Converter::GetCurrentNodeType()
 {
-    return nodeStack.back();
+    return reinterpret_cast<ECBase::ECDynArray<XMLNodeType> *>(&nodeStack)->Back();
 }
 
 // From src/Rendering/0x00599E90_GraphicsStructures_StreamData_StreamData.cpp
@@ -1342,18 +1353,18 @@ void GraphicsStructures::XMLToGff4Converter::StoreSpawnVolumeData(StreamData *st
 
         Array<Math::Vector4f> arr(0);
         // The scalar stream stores a contiguous sequence of XYZ triples.
-        const Vector3 *p = reinterpret_cast<const Vector3 *>(stream->points.Begin());
-        if (p != reinterpret_cast<const Vector3 *>(stream->points.End()))
+        const float *p = stream->points.Begin();
+        if (p != stream->points.End())
         {
             do
             {
                 Math::Vector4f v;
-                v.x = p->x;
-                v.y = p->y;
-                v.z = p->z;
+                v.x = p[0];
+                v.y = p[1];
+                v.z = p[2];
                 arr.PushBack(v);
-                ++p;
-            } while (p != reinterpret_cast<const Vector3 *>(stream->points.End()));
+                p += 3;
+            } while (p != stream->points.End());
         }
         unsigned int off = AppendSpawnVectors(dstRef->file, arr);
         dstRef->SetOffsetField(FindSpawnField(dstRef, 0x10), off);

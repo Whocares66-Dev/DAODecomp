@@ -29,6 +29,9 @@ extern const unsigned int g_quickbarFieldIds[5] = {16308, 16313, 16314, 16315, 1
 typedef Map<int, QuickslotEntry *> QuickbarMap;
 typedef ECBase::ECDynArray<AbilityInstance *> AbilityInstanceList;
 
+// Specialized in src/Core/ECDynArray.cpp (0x0062D2A0, default element {0, -1}).
+template <> ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count);
+
 namespace Destroyer
 {
 void __fastcall AddAbilityInstance(std::list<DestroyerHelperBase *> *helpers, void *, AbilityInstance *instance);

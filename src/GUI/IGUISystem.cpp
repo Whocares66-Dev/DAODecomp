@@ -15,6 +15,13 @@
 #include "Messages/MessageObserver.h"
 
 #include "LocString.h"
+#include "SmartData/Attribute.h"
+
+// Specialized in src/Data/AttributeIntText.cpp (0x00413430).
+template <>
+ECBase::ECString SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                      SmartData::ObserverNotification>::GetText();
+
 #include "CClientOptions.h"
 #include "CTlkTable.h"
 

@@ -45,6 +45,14 @@
 #include "OnlineFeatures.h"
 #include "TutorialControl.h"
 #include "Journal.h"
+
+// Specialized in src/Data/AttributeFloatText.cpp (0x005E6110) and src/Data/FreeFunctions.cpp (0x004B1BF0).
+template <>
+ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                      SmartData::ObserverNotification>::GetText();
+template <>
+ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                      SmartData::ObserverNotification>::GetText();
 namespace GUI
 {
 class __single_inheritance ScaleformManager;
