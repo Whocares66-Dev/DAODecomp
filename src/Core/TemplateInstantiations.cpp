@@ -76,8 +76,20 @@ template void ECBase::ECDynArray<OnlineRec24>::Clear(bool);
 
 // From src/Core/0x004F71A0_Multithreading_SynchSafePointer_SynchSafePointer.cpp
 // FUNCTION: 0x004F71A0 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom
-template void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(
-    const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &);
+template <>
+void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(
+    const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &other)
+{
+    if (this != &other)
+    {
+        target = other.target;
+        weak = other.weak;
+        if (target != 0)
+        {
+            static_cast<const GraphicsStructures::Morph *>(target)->AddHolder(this, weak);
+        }
+    }
+}
 
 // From src/Core/0x00501CC0_Map__Tidy.cpp
 // FUNCTION: 0x00501CC0 std::_Tree<>::_Tidy
@@ -95,7 +107,15 @@ template void ECBase::ECDynArray<void *>::RemoveAtSwap(unsigned int);
 
 // From src/Core/0x00538F30_Multithreading_SynchSafePointer_Release.cpp
 // FUNCTION: 0x00538F30 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release
-template void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release();
+template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release()
+{
+    GraphicsStructures::Morph *t = target;
+    if (t != 0)
+    {
+        t->Remove((unsigned int)this, weak);
+    }
+    target = 0;
+}
 
 // From src/Core/0x00541980_ECBase_ECDynArray_operator.cpp
 // FUNCTION: 0x00541980 ECBase::ECDynArray<unsigned int>::operator=
@@ -111,6 +131,9 @@ template void __cdecl ECBase::ECHashMap<unsigned int, SmartData::IAttribute *,
 // From src/Core/0x004572A0_Core_VectorReserveIfLarger.cpp
 // FUNCTION: 0x004572A0 ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize
 template void ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize(unsigned int);
+
+// FUNCTION: 0x0072C7E0 ECBase::ECDynArray<void *>::ReserveIfAboveSize
+template void ECBase::ECDynArray<void *>::ReserveIfAboveSize(unsigned int);
 
 // From src/Core/0x00474F30_ECBase_ECDynArray_GetCount.cpp
 // FUNCTION: 0x00474F30 ECBase::ECDynArray<OnlineRec84>::GetCount

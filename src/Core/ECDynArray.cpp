@@ -242,6 +242,8 @@ extern __declspec(selectany) void *(ECBase::ECDynArray<void *>::*const g_emit_Vo
 
 namespace ECBase
 {
+template <> ECDynArray<Math::VectorUA4f> &ECDynArray<Math::VectorUA4f>::Assign(const ECDynArray<Math::VectorUA4f> &);
+
 template <>
 __forceinline void ECDynArrayCopyAssign(ECDynArray<Math::VectorUA4f> &dst, const ECDynArray<Math::VectorUA4f> &src)
 {
@@ -808,12 +810,8 @@ extern __declspec(selectany) void (ECBase::ECDynArray<void *>::*const g_emit_Voi
 // FUNCTION: 0x00721940 ECBase::ECDynArray<Attribute<bool> >::Clear
 template void ECBase::ECDynArray<Attribute<bool> >::Clear(bool);
 
-// FUNCTION: 0x0072BC30 ECBase::ECDynArray<PrereqItem >::operator=
-template ECBase::ECDynArray<PrereqItem> &ECBase::ECDynArray<PrereqItem>::operator=(
-    const ECBase::ECDynArray<PrereqItem> &);
-
-// FUNCTION: 0x0072C7E0 ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize
-template void ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize(unsigned int);
+// FUNCTION: 0x0072BC30 ECBase::ECDynArray<void *>::operator=
+template ECBase::ECDynArray<void *> &ECBase::ECDynArray<void *>::operator=(const ECBase::ECDynArray<void *> &);
 
 // FUNCTION: 0x0073C620 ECBase::ECDynArray<SubAction* >::GetAt
 template void *ECBase::ECDynArray<SubAction *>::GetAt(unsigned int);

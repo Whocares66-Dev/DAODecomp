@@ -51,13 +51,14 @@ template <class A> class IndexedPointerMemberLookup
     void *GetMemberName(A *array, unsigned int index);
     int GetMemberId(void *name); // 0x007268E0: the name text as a signed number
 
-    static void *FindMemberPolicy(A *array, unsigned int index)
+    static __forceinline void *FindMemberPolicy(A *array, unsigned int index)
     {
-        if (index < array->size())
+        if (index < array->InlineSize())
         {
-            if ((*array)[index] != 0)
+            typename A::value_type &element = (*array)[index];
+            if (element != 0)
             {
-                return static_cast<IAttribute *>((*array)[index]);
+                return static_cast<IAttribute *>(element);
             }
             return 0;
         }
