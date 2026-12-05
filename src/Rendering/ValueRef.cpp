@@ -2563,11 +2563,15 @@ bool Renderer::Renderer::IsValid()
     return flag40;
 }
 
+static __forceinline bool IsDisplaySettingsFullScreen(const DisplaySettings &s)
+{
+    return s.windowed == false;
+}
+
 // FUNCTION: 0x0045A9D0
 bool Renderer::Renderer::IsFullScreen()
 {
-    const DisplaySettings *s = &static_cast<const DisplaySettings &>(device->GetDisplaySettings());
-    return s->windowed == false;
+    return IsDisplaySettingsFullScreen(device->GetDisplaySettings());
 }
 
 // FUNCTION: 0x0045A9F0
