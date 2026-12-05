@@ -19,14 +19,7 @@ template <> basic_string<wchar_t>::~basic_string();
 
 } // namespace std
 
-template <>
-__declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graphics::MaterialPass *const &value)
-{
-    if (_Mylast != _Myend)
-        *_Mylast++ = value;
-    else
-        _Insert_n(end(), 1, value);
-}
+template __declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graphics::MaterialPass *const &);
 
 extern int g_graphicsDetailLevel;
 

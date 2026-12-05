@@ -80,12 +80,6 @@ bool IsLogSuppressed();
 // std::vector it derives from).
 typedef ECBase::ECDynArray<GameModeRequest> RequestArray;
 
-// Out of line in the exe: the queue's sized constructor (the constructor) and
-// its release (the destructor).
-template __declspec(noinline) std::vector<GameModeRequest>::vector(size_type count);
-
-template __declspec(noinline) std::vector<GameModeRequest>::~vector();
-
 extern CClientExoApp *g_clientExoApp; // 0x00C327EC
 
 static __forceinline void PushInputMode(const ECBase::ECString &name)

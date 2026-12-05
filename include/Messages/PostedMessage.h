@@ -19,6 +19,17 @@ struct PostedMessage
         Message *p = o.message;
         message = p ? static_cast<Message *>(p->Clone()) : 0;
     }
+    PostedMessage &operator=(const PostedMessage &o)
+    {
+        if (this != &o)
+        {
+            delete message;
+            receiver = o.receiver;
+            Message *p = o.message;
+            message = p ? static_cast<Message *>(p->Clone()) : 0;
+        }
+        return *this;
+    }
     // The queue entry owns its cloned message.
     ~PostedMessage()
     {

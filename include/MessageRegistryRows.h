@@ -5,6 +5,9 @@
 
 typedef Messages::Private::MessageHandler RegistryHandler;
 
+// The executable calls this VC8 vector operation out of line.
+template <> void std::vector<RegistryHandler *>::resize(size_type);
+
 // Each stored row is an ECBase::ECDynArray<MessageHandler *>. GetSlot receives that array in ECX.
 typedef ECBase::ECDynArray<RegistryHandler *> RegistrySlots;
 
@@ -27,10 +30,10 @@ class MessageRegistry::Row : public RegistrySlots
     }
 };
 
-class MessageRegistry::Rows : public std::vector<RegistrySlots>
+class MessageRegistry::Rows : public ECBase::ECDynArray<RegistrySlots>
 {
   public:
-    explicit Rows(unsigned count) : std::vector<RegistrySlots>(count)
+    explicit Rows(unsigned count) : ECBase::ECDynArray<RegistrySlots>(count)
     {
     }
     RegistrySlots *first() const
@@ -40,7 +43,7 @@ class MessageRegistry::Rows : public std::vector<RegistrySlots>
     RegistrySlots &rowOrDefault(unsigned index)
     {
         if (index < size())
-            return (*this)[index];
+            return static_cast<std::vector<RegistrySlots> &>(*this)[index];
         return s_defaultRow;
     }
 };

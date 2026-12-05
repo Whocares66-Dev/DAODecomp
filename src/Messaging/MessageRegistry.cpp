@@ -29,7 +29,7 @@ MessageRegistry::SlotVectorBase &MessageRegistry::GetRow(unsigned int index)
 {
 
     if (index < rows().size())
-        return rows()[index];
+        return static_cast<std::vector<RegistrySlots> &>(rows())[index];
     return s_defaultRow;
 }
 
@@ -205,16 +205,6 @@ RegistryHandler *MessageRegistry::s_defaultSlot;
 // FUNCTION: 0x00ACED30 `dynamic initializer for 'MessageRegistry::s_defaultRow''
 // FUNCTION: 0x00AD5850 `dynamic atexit destructor for 'MessageRegistry::s_defaultRow''
 MessageRegistry::Row MessageRegistry::s_defaultRow;
-
-template <> inline __declspec(noinline) __declspec(nothrow) void std::vector<RegistryHandler *>::_Tidy()
-{
-    if (_Myfirst != 0)
-    {
-        _Destroy(_Myfirst, _Mylast);
-        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-    }
-    _Myfirst = 0, _Mylast = 0, _Myend = 0;
-}
 
 template <> inline __declspec(noinline) void std::vector<RegistryHandler *>::resize(size_type _Newsize)
 {

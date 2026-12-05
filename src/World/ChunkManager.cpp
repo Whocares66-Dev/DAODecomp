@@ -98,10 +98,7 @@ static __forceinline IRoomLayout *&RoomRef(FixedArray<IRoomLayout *> &rooms, uns
     return static_cast<IRoomLayout **>(rooms.data)[i];
 }
 
-template <> inline __declspec(noinline) void std::vector<EC::ChunkViewer *>::push_back(EC::ChunkViewer *const &val)
-{
-    this->insert(this->end(), val);
-}
+template __declspec(noinline) void std::vector<EC::ChunkViewer *>::push_back(EC::ChunkViewer *const &);
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 

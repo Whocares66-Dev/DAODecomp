@@ -11,6 +11,9 @@ struct AliasNode
 {
     struct Entry
     {
+        __forceinline Entry()
+        {
+        }
         ECBase::ECString first;
         ECBase::ECString second;
     };

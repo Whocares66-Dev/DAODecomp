@@ -99,7 +99,18 @@ void *__cdecl GetColorCurveTextureRef();
 namespace std
 {
 template __declspec(noinline) void vector<Math::Float4>::resize(size_type count);
+template __declspec(noinline) void vector<Graphics::MaterialSamplerState>::resize(size_type count);
 
+} // namespace std
+
+// FUNCTION: 0x004FB520
+template <>
+inline __declspec(noinline) ECBase::ECDynArray<Graphics::MaterialSamplerState>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count);
+    }
 }
 
 extern bool g_forceSimplePixelShader;
