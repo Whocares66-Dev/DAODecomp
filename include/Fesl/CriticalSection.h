@@ -25,6 +25,7 @@ namespace Fesl
 class CriticalSection
 {
   public:
+    CriticalSection(DirtySDK::NetCrit *c, const char *name);
     virtual ~CriticalSection();               // slot 0, 0x00423D00 (scalar deleting
                                               // destructor)
     virtual void Sleep(unsigned long ms) = 0; // slot 1, _purecall

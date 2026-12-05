@@ -3,14 +3,17 @@
 #include "DirtySDK/Net.h"
 #include "DirtySDK/NetCrit.h"
 
-static DirtySDK::NetCrit s_plasmaGlobalCrit;
+DirtySDK::NetCrit g_plasmaGlobalCrit;
 
 namespace Fesl
 {
-GlobalCriticalSection::GlobalCriticalSection()
+CriticalSection::CriticalSection(DirtySDK::NetCrit *c, const char *name) : crit(c)
 {
-    crit = &s_plasmaGlobalCrit;
-    DirtySDK::NetCritInit(crit, "PlasmaGlobalCrit");
+    DirtySDK::NetCritInit(crit, name);
+}
+
+GlobalCriticalSection::GlobalCriticalSection() : CriticalSection(&g_plasmaGlobalCrit, "PlasmaGlobalCrit")
+{
 }
 
 // FUNCTION: 0x0041E860
@@ -51,4 +54,6 @@ CriticalSection::~CriticalSection()
 }
 } // namespace Fesl
 
+// FUNCTION: 0x00ACE470 `dynamic initializer for 'DAT_00BF1DD4''
+// FUNCTION: 0x00AD5390 `dynamic atexit destructor for 'DAT_00BF1DD4''
 Fesl::GlobalCriticalSection DAT_00BF1DD4;
