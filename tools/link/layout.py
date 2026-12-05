@@ -212,7 +212,7 @@ def identical_addresses(ex):
     return {
         n: a
         for n, a in CC.identical_names().items()
-        if ex["lo"] <= a < ex["text_x"] and not n.startswith("__")
+        if ex["lo"] <= a < ex["text_x"] and not n.startswith("__dao_")
     }
 
 
