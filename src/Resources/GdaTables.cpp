@@ -29,6 +29,7 @@ typedef stdext::_Hmap_traits<ECBase::ECString, int, AnimIdHash::key_compare, Ani
 template <> __forceinline AnimIdHashTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
+template __declspec(noinline) AnimIdHash::size_type AnimIdHash::erase(const ECBase::ECString &);
 
 extern CRules *g_rules;
 

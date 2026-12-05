@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /Z7
 #include "GraphicsStructures/Array.h"
 #include "Math/PointUA4f.h"
 #include "Math/Vector3f.h"

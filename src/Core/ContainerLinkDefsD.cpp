@@ -72,8 +72,6 @@ template WStringMap<EclipsePrivate::CContentBank *>::FindResult WStringMap<Eclip
 // FUNCTION: 0x006003E0 WStringMap<int>::GetOrDefault
 template int &WStringMap<int>::GetOrDefault(const ECBase::ECString &);
 
-template bool WStringMap<unsigned int>::Insert(const ECBase::ECString &, const unsigned int &);
-
 template bool WStringMap<EclipsePrivate::CategoryData *>::Insert(const ECBase::ECString &,
                                                                  EclipsePrivate::CategoryData *const &);
 
@@ -88,8 +86,6 @@ template DefaultSet<unsigned long>::~DefaultSet();
 
 // FUNCTION: 0x006B10B0 DefaultSet<int>::operator=
 template DefaultSet<int> &DefaultSet<int>::operator=(const DefaultSet<int> &);
-
-template unsigned int &WStringMap<unsigned int>::GetOrDefault(const ECBase::ECString &);
 
 template AnimTbi *&WStringMap<AnimTbi *>::GetOrDefault(const ECBase::ECString &);
 
@@ -146,10 +142,6 @@ template bool WStringMap<int>::Insert(const ECBase::ECString &, const int &);
 template WStringMap<ResourceProcessor *>::WStringMap(ResourceProcessor *);
 
 template WStringMap<ResourceProcessor *>::~WStringMap();
-
-template WStringMap<unsigned int>::WStringMap(unsigned int);
-
-template WStringMap<unsigned int>::~WStringMap();
 
 template WStringMap<AnimBase::TreeClipCache *>::WStringMap(AnimBase::TreeClipCache *);
 
