@@ -1,16 +1,13 @@
+// Kept separate from src/Game/CCCreatureStats.cpp (0x007199D0..0x0071F620):
+// DAOrigins.exe inlines CooldownEntry::~CooldownEntry inside CooldownManager::DestroyEntries
+// (0x0071C0C0) while calling 0x0071A280 out of line in CooldownManager::~CooldownManager,
+// Remove, and Tick.
 #include "CooldownEntry.h"
 #include "CooldownManager.h"
 
 // From src/Game/0x0071A280_CooldownEntry_CooldownEntry.cpp
 // FUNCTION: 0x0071A280
 __forceinline CooldownEntry::~CooldownEntry()
-{
-}
-
-// From src/Game/0x0071A8F0_CooldownEntry_CooldownEntry.cpp
-// FUNCTION: 0x0071A8F0
-CooldownEntry::CooldownEntry(int id, ECBase::ECString *tag, float duration)
-    : abilityId(id), tag(*tag), duration(duration), timeLeft(0.0f), fractionLeft(0.0f)
 {
 }
 

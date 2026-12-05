@@ -10195,6 +10195,12 @@ int ScriptCommand::SETWORLDMAPLOCATIONSTATUS(int argc, int argCount)
     return 0;
 }
 
+// FUNCTION: 0x0066DD60
+bool CCCreatureStats::HasActiveModalAbility(unsigned int ability)
+{
+    return activeModalAbilities.VectorContains(*(int *)&ability);
+}
+
 // From src/Scripting/0x0066DD80_ScriptCommand_ISMODALABILITYACTIVE.cpp
 // FUNCTION: 0x0066DD80
 int ScriptCommand::ISMODALABILITYACTIVE(int, int)
@@ -11194,6 +11200,16 @@ int ScriptCommand::COMMANDDOEVENT(int, int)
         return Scripting::VMError::StackOverflow;
     ReleaseCommandSlot(this, &command);
     return 0;
+}
+
+// From src/AI/0x006705F0_AIMaster_AppendCommaText.cpp
+// FUNCTION: 0x006705F0
+void AIMaster::AppendCommaText(const ECBase::ECString &text)
+{
+    if (recordScriptNames != 0)
+    {
+        scriptNames = (scriptNames + text) + L',';
+    }
 }
 
 // From src/Scripting/0x00670BE0_ScriptCommand_GETITEMSUBITEMS.cpp

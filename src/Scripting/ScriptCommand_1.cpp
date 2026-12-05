@@ -2233,3 +2233,10 @@ int ScriptCommand::GETLOCALCOMMAND(int, int)
         return VMError::StackOverflow;
     return 0;
 }
+
+// FUNCTION: 0x00651A90
+void CCObject::SetEventScript(void *name)
+{
+    eventScriptName = *(ECBase::ECString *)name;
+    eventScriptSet = 1;
+}

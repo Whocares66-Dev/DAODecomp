@@ -1706,12 +1706,6 @@ const ECBase::ECString *Graphics::MaterialPassTemp::GetState()
     return &state;
 }
 
-// FUNCTION: 0x0069A0D0
-Graphics::MaterialPass *Graphics::MaterialPassTemp::GetPass()
-{
-    return pass;
-}
-
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
 void Graphics::MaterialBuilderXML2::CharacterData(wchar_t const *, int)
 {

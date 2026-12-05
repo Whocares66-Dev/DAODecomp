@@ -740,6 +740,14 @@ bool CCArea::HandleMessage(const OnMinimapScaleChangedMessage &msg)
     return true;
 }
 
+// FUNCTION: 0x0067A670
+int CCPlaceable::BlocksSight()
+{
+    if (baseType != ScriptConst::PLACEABLE_TYPE_DOOR && baseType != 8)
+        return 0;
+    return 1;
+}
+
 // FUNCTION: 0x0067AA80
 int CCArea::ApplyEffectsAfterLoad()
 {

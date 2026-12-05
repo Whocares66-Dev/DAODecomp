@@ -47,11 +47,5 @@ namespace Messages
 {
 namespace Private
 {
-// FUNCTION: 0x006A4CF0
-bool MessageHandler::Handle_GameObjectReceiver(void *receiver, void *message)
-{
-    char *p = receiver ? (char *)receiver - 0x18 : 0;
-    return (((Target *)(p + adjust))->*handlerFn)(message);
-}
 } // namespace Private
 } // namespace Messages

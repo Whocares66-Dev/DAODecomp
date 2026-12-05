@@ -248,11 +248,11 @@ class CCCreature : public CCObject, public ItemPossessor
                                           // on to the bag's slot unchanged
     virtual void SetGlow(int param_1);
     virtual void AppendModelObjects(
-        std::vector<unsigned int> *outVector); // slot 111, 0x006B7330 (CCObject's 0x0069A920 pushes
-                                               // into it with std::vector<unsigned int>::push_back
-                                               // 0x0049D170)
-    virtual void SetTag(void *tag);            // new slot 112, 0x006A2170 (ret 4: passes its
-                                               // argument on to CCObject::SetTag 0x00696590)
+        std::vector<GraphicsStructures::Object *> *outVector); // slot 111, 0x006B7330 (CCObject's 0x0069A920 pushes
+                                                               // into it with std::vector<GraphicsStructures::Object
+                                                               // *>::push_back 0x0049D170)
+    virtual void SetTag(void *tag); // new slot 112, 0x006A2170 (ret 4: passes its
+                                    // argument on to CCObject::SetTag 0x00696590)
     virtual CCCreature *vf1C4()
     {
         return this;

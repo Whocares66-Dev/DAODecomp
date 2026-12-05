@@ -72,6 +72,14 @@ SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPo
     }
 }
 
+// FUNCTION: 0x00629FD0
+QuickslotEntry::QuickslotEntry() : abilityId(0)
+{
+    resRef.FromCString("");
+    errorReason = -1;
+    flag68 = true;
+}
+
 // From src/Game/0x0062A3B0_CreatureAbilities_GetModuleListWithCurrent.cpp
 // FUNCTION: 0x0062A3B0
 ECString CreatureAbilities::GetModuleListWithCurrent()

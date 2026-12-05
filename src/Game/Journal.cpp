@@ -1810,12 +1810,6 @@ SmartData::SmartObject *Journal::Clone()
     return new Journal(*this);
 }
 
-// FUNCTION: 0x0075BC10
-ECBase::ECString Journal::GetStoryPlotResRef()
-{
-    return storyPlot;
-}
-
 static __forceinline unsigned int JournalEntryCount(const ECBase::ECDynArray<JournalEntry *> &entries)
 {
     JournalEntry **first = entries.RawFirst();

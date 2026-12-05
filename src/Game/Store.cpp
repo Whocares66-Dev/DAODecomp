@@ -235,11 +235,6 @@ __forceinline void AppendItem(ECBase::ECDynArray<CCItem *> &vec, CCItem *const &
         vec.insert(it, value);
     }
 }
-// FUNCTION: 0x00750EC0
-void *Store::GetItemContainer()
-{
-    return static_cast<ItemPossessor *>(this);
-}
 
 // FUNCTION: 0x007EB340
 DAO_IMPLEMENT_CLASS_INFO(Store, SmartData::SmartObject::StaticClassInfo())
@@ -978,14 +973,6 @@ Store::Store()
 Store *Store::AsStore()
 {
     return this;
-}
-
-void Store::RestoreState()
-{
-}
-
-void Store::Update()
-{
 }
 
 int Store::vf1C0(int, int)
