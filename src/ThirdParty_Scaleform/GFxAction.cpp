@@ -2185,7 +2185,10 @@ const GASAsFunctionObject::ArgSpec &GASAsFunctionObject::AddArg(int reg, const G
 }
 
 // Out-of-line copies of inline members, kept alive by taking their addresses:
-static GASValue &(GASEnvironment::*const EmitTop1)() = &GASEnvironment::Top1;
+GASValue &(GASEnvironment::*EmitTop1())()
+{
+    return &GASEnvironment::Top1;
+}
 
 extern __declspec(selectany) bool (GASValue::*const EmitIsPrimitive)() const = &GASValue::IsPrimitive;
 

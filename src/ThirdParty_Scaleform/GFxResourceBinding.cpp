@@ -10,8 +10,10 @@
 #include <windows.h>
 
 // FUNCTION: 0x0090D660 GFxResourceBinding::GetResourceData
-extern void (GFxResourceBinding::*const EmitIndexedResourceData)(GFxResourceBindData *,
-                                                                 UInt) const = &GFxResourceBinding::GetResourceData;
+void (GFxResourceBinding::*EmitIndexedResourceData())(GFxResourceBindData *, UInt) const
+{
+    return &GFxResourceBinding::GetResourceData;
+}
 
 // FUNCTION: 0x0091D7C0
 GFxResourceBinding::GFxResourceBinding() : ResourceLock(0)
@@ -98,5 +100,7 @@ void GFxLoadStates::SetRelativePathForDataDef(GFxMovieDataDef *pdef)
 }
 
 // FUNCTION: 0x00922F10 GFxResourceBinding::GetResourceData
-extern GFxResourceBindData (GFxResourceBinding::*const EmitResourceData)(const GFxResourceHandle &) =
-    &GFxResourceBinding::GetResourceData;
+GFxResourceBindData (GFxResourceBinding::*EmitResourceData())(const GFxResourceHandle &)
+{
+    return &GFxResourceBinding::GetResourceData;
+}

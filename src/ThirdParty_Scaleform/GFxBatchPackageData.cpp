@@ -25,7 +25,10 @@ template void GTL::ghash<GFxBatchPackageData::BatchInfoKey, GFxBatchPackageData:
         size_t);
 
 // FUNCTION: 0x00973F10 GFxBatchPackageData::RemoveAll
-void (GFxBatchPackageData::*EmitRemoveAllBatchData)() = &GFxBatchPackageData::RemoveAll;
+void (GFxBatchPackageData::*EmitRemoveAllBatchData())()
+{
+    return &GFxBatchPackageData::RemoveAll;
+}
 
 // FUNCTION: 0x00974AB0 GFxBatchPackageData::GFxBatchPackageData
 #pragma inline_depth(0)

@@ -2,12 +2,19 @@
 #include "gfx/GFxAction.h"
 
 // FUNCTION: 0x0091FA80 GASStringContext::CreateConstString
-extern GASString (GASStringContext::*const MakeContextConstant)(const char *) const =
-    &GASStringContext::CreateConstString;
+GASString (GASStringContext::*MakeContextConstant())(const char *) const
+{
+    return &GASStringContext::CreateConstString;
+}
 
 // FUNCTION: 0x0092A6D0 GASStringContext::CompareConstString_CaseCheck
-extern bool (GASStringContext::*const CompareContextConstant)(const GASString &, const char *) =
-    &GASStringContext::CompareConstString_CaseCheck;
+bool (GASStringContext::*CompareContextConstant())(const GASString &, const char *)
+{
+    return &GASStringContext::CompareConstString_CaseCheck;
+}
 
 // FUNCTION: 0x0092FD40 GASStringContext::CreateString
-extern GASString (GASStringContext::*const MakeContextString)(const char *) const = &GASStringContext::CreateString;
+GASString (GASStringContext::*MakeContextString())(const char *) const
+{
+    return &GASStringContext::CreateString;
+}

@@ -8,6 +8,9 @@ template void ImportSymbols::resize_impl(UPInt);
 
 // Taking the address emits the inline member without changing its inlining
 // options.
-void (GFxImportData::*EmitImportAddSymbol)(const char *, int, UInt) = &GFxImportData::AddSymbol;
+void (GFxImportData::*EmitImportAddSymbol())(const char *, int, UInt)
+{
+    return &GFxImportData::AddSymbol;
+}
 
 // FUNCTION: 0x00911970 GFxImportData::AddSymbol

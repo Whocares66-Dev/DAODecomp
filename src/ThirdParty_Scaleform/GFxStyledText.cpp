@@ -42,7 +42,10 @@ GFxTextParagraph::TextBuffer::~TextBuffer()
 // Merged from GFxStyledText.cpp (same original Scaleform TU)
 // FUNCTION: 0x00925160 std::garray<GFxStyledText::HTMLImageTagInfo>::resize_impl
 // FUNCTION: 0x00984F40 GFxStyledText::NewLineStr
-const char *(GFxStyledText::*EmitNewLineStr)() const = &GFxStyledText::NewLineStr;
+const char *(GFxStyledText::*EmitNewLineStr())() const
+{
+    return &GFxStyledText::NewLineStr;
+}
 
 // FUNCTION: 0x00984F60
 GFxTextParagraph::TextBuffer::TextBuffer(const TextBuffer &oArg, GFxTextAllocator *allocatorArg)
@@ -521,8 +524,11 @@ GFxTextParagraph *GFxStyledText::GetLastParagraph()
 
 // FUNCTION: 0x00985FE0 std::find_index_in_sorted_array<GFxStyledText::ParagraphComparator,std::garray<GFxStyledText::ParagraphPtrWrapper>,unsigned int>
 // FUNCTION: 0x00986C60 GFxStyledText::HTMLImageTagInfo::operator=
-GFxStyledText::HTMLImageTagInfo &(GFxStyledText::HTMLImageTagInfo::*EmitCopyHTMLImageInfo)(
-    const GFxStyledText::HTMLImageTagInfo &) = &GFxStyledText::HTMLImageTagInfo::operator=;
+GFxStyledText::HTMLImageTagInfo &(GFxStyledText::HTMLImageTagInfo::*EmitCopyHTMLImageInfo())(
+    const GFxStyledText::HTMLImageTagInfo &)
+{
+    return &GFxStyledText::HTMLImageTagInfo::operator=;
+}
 
 // FUNCTION: 0x00986E30 GFxSGMLElementDesc::FindElem<char>
 // FUNCTION: 0x00986E80 GFxSGMLElementDesc::FindElem<wchar_t>
@@ -3165,8 +3171,11 @@ UPInt GFxStyledText::InsertStyledText(const GFxStyledText &textArg, UPInt osArg,
 // FUNCTION: 0x0098D360 GFxStyledText::AppendString
 
 // FUNCTION: 0x0098D380 GFxStyledText::AppendString
-extern UPInt (GFxStyledText::*const EmitStyledTextAppendString)(
-    const wchar_t *, UPInt, const GFxTextFormat *, const GFxTextParagraphFormat *) = &GFxStyledText::AppendString;
+UPInt (GFxStyledText::*EmitStyledTextAppendString())(const wchar_t *, UPInt, const GFxTextFormat *,
+                                                     const GFxTextParagraphFormat *)
+{
+    return &GFxStyledText::AppendString;
+}
 
 // FUNCTION: 0x0098D3A0 GFxStyledText::~GFxStyledText
 

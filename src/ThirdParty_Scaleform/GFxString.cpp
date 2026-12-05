@@ -747,8 +747,14 @@ GFxString GFxString_Copy(const GFxString &text)
 #pragma inline_depth()
 // From src/ThirdParty_Scaleform/0x0091F8C0_GFxString_operator_equals.cpp
 // FUNCTION: 0x0091F8C0 GFxString::operator==
-bool (GFxString::*GFxString_EqualsText)(const char *) const = &GFxString::operator==;
+bool (GFxString::*GFxString_EqualsText())(const char *) const
+{
+    return &GFxString::operator==;
+}
 
 // From src/ThirdParty_Scaleform/0x00984D90_GFxString_CompareNoCase.cpp
 // FUNCTION: 0x00984D90 GFxString::CompareNoCase
-int (GFxString::*GFxString_CompareNoCaseString)(const GFxString &) const = &GFxString::CompareNoCase;
+int (GFxString::*GFxString_CompareNoCaseString())(const GFxString &) const
+{
+    return &GFxString::CompareNoCase;
+}

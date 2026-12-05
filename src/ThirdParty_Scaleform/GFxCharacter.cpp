@@ -23,7 +23,10 @@
 // FUNCTION: 0x00922F80 GFxCharacter::GetRectBounds
 
 // FUNCTION: 0x0092AB10 GFxCharacter::GetWorldMatrix
-extern GFxCharacter::Matrix (GFxCharacter::*const EmitCharacterWorldMatrix)() const = &GFxCharacter::GetWorldMatrix;
+GFxCharacter::Matrix (GFxCharacter::*EmitCharacterWorldMatrix())() const
+{
+    return &GFxCharacter::GetWorldMatrix;
+}
 
 // Marks the owning movie root dirty.
 // FUNCTION: 0x0097B020

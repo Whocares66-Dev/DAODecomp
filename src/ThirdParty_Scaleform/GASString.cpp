@@ -12,24 +12,40 @@ bool GASStringsDiffer(const GASString &first, const GASString &second)
 #pragma inline_depth()
 
 // FUNCTION: 0x0091F920 GASString::operator==
-extern bool (GASString::*const CompareActionString)(const char *) const = &GASString::operator==;
+bool (GASString::*CompareActionString())(const char *) const
+{
+    return &GASString::operator==;
+}
 
 // FUNCTION: 0x0091F970 GASString::AssignNode
-extern void (GASString::*const AssignActionStringNode)(GASStringNode *) = &GASString::AssignNode;
+void (GASString::*AssignActionStringNode())(GASStringNode *)
+{
+    return &GASString::AssignNode;
+}
 
 // FUNCTION: 0x00929AF0 GASString::CompareBuiltIn_CaseCheck
-extern bool (GASString::*const CompareActionBuiltin)(const GASString &,
-                                                     bool) const = &GASString::CompareBuiltIn_CaseCheck;
+bool (GASString::*CompareActionBuiltin())(const GASString &, bool) const
+{
+    return &GASString::CompareBuiltIn_CaseCheck;
+}
 
 // FUNCTION: 0x0092F920 GASString::operator<
-extern bool (GASString::*const EmitActionStringLess)(const GASString &) const = &GASString::operator<;
+bool (GASString::*EmitActionStringLess())(const GASString &) const
+{
+    return &GASString::operator<;
+}
 
 // FUNCTION: 0x0092F970 GASString::operator>
-extern bool (GASString::*const EmitActionStringGreater)(const GASString &) const = &GASString::operator>;
+bool (GASString::*EmitActionStringGreater())(const GASString &) const
+{
+    return &GASString::operator>;
+}
 
 // FUNCTION: 0x0092F9C0 GASString::CompareBuiltIn_CaseInsensitive
-extern bool (GASString::*const CompareActionBuiltinInsensitive)(const GASString &) const =
-    &GASString::CompareBuiltIn_CaseInsensitive;
+bool (GASString::*CompareActionBuiltinInsensitive())(const GASString &) const
+{
+    return &GASString::CompareBuiltIn_CaseInsensitive;
+}
 
 // FUNCTION: 0x0097FCD0
 UInt32 GASString::HashFunction(const char *charArg, size_t lengthArg)

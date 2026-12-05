@@ -4,47 +4,110 @@
 #include "gfx/GFxFontManager.h"
 #include "gfx/Text/GFxTextDocViewFormatter.h"
 
-Float (GFxTextDocView::*EmitTextDocViewGetBlurX)() const = &GFxTextDocView::GetBlurX;
+Float (GFxTextDocView::*EmitTextDocViewGetBlurX())() const
+{
+    return &GFxTextDocView::GetBlurX;
+}
 
-Float (GFxTextDocView::*EmitTextDocViewGetBlurY)() const = &GFxTextDocView::GetBlurY;
+Float (GFxTextDocView::*EmitTextDocViewGetBlurY())() const
+{
+    return &GFxTextDocView::GetBlurY;
+}
 
-Float (GFxTextDocView::*EmitTextDocViewGetBlurStrength)() const = &GFxTextDocView::GetBlurStrength;
+Float (GFxTextDocView::*EmitTextDocViewGetBlurStrength())() const
+{
+    return &GFxTextDocView::GetBlurStrength;
+}
 
-Float (GFxTextDocView::*EmitTextDocViewGetShadowBlurX)() const = &GFxTextDocView::GetShadowBlurX;
+Float (GFxTextDocView::*EmitTextDocViewGetShadowBlurX())() const
+{
+    return &GFxTextDocView::GetShadowBlurX;
+}
 
-Float (GFxTextDocView::*EmitTextDocViewGetShadowBlurY)() const = &GFxTextDocView::GetShadowBlurY;
+Float (GFxTextDocView::*EmitTextDocViewGetShadowBlurY())() const
+{
+    return &GFxTextDocView::GetShadowBlurY;
+}
 
-Float (GFxTextDocView::*EmitTextDocViewGetShadowStrength)() const = &GFxTextDocView::GetShadowStrength;
+Float (GFxTextDocView::*EmitTextDocViewGetShadowStrength())() const
+{
+    return &GFxTextDocView::GetShadowStrength;
+}
 
-void (GFxTextDocView::*EmitTextDocViewSetKnockOut)(bool) = &GFxTextDocView::SetKnockOut;
+void (GFxTextDocView::*EmitTextDocViewSetKnockOut())(bool)
+{
+    return &GFxTextDocView::SetKnockOut;
+}
 
-void (GFxTextDocView::*EmitTextDocViewSetHideObject)(bool) = &GFxTextDocView::SetHideObject;
+void (GFxTextDocView::*EmitTextDocViewSetHideObject())(bool)
+{
+    return &GFxTextDocView::SetHideObject;
+}
 
-void (GFxTextDocView::*EmitTextDocViewSetShadowQuality)(UInt) = &GFxTextDocView::SetShadowQuality;
+void (GFxTextDocView::*EmitTextDocViewSetShadowQuality())(UInt)
+{
+    return &GFxTextDocView::SetShadowQuality;
+}
 
-void (GFxTextDocView::*EmitTextDocViewSetShadowAngle)(Float) = &GFxTextDocView::SetShadowAngle;
+void (GFxTextDocView::*EmitTextDocViewSetShadowAngle())(Float)
+{
+    return &GFxTextDocView::SetShadowAngle;
+}
 
-Float (GFxTextDocView::*EmitTextDocViewGetShadowAngle)() const = &GFxTextDocView::GetShadowAngle;
+Float (GFxTextDocView::*EmitTextDocViewGetShadowAngle())() const
+{
+    return &GFxTextDocView::GetShadowAngle;
+}
 
-void (GFxTextDocView::*EmitTextDocViewSetShadowDistance)(Float) = &GFxTextDocView::SetShadowDistance;
+void (GFxTextDocView::*EmitTextDocViewSetShadowDistance())(Float)
+{
+    return &GFxTextDocView::SetShadowDistance;
+}
 
-Float (GFxTextDocView::*EmitTextDocViewGetShadowDistance)() const = &GFxTextDocView::GetShadowDistance;
+Float (GFxTextDocView::*EmitTextDocViewGetShadowDistance())() const
+{
+    return &GFxTextDocView::GetShadowDistance;
+}
 
-void (GFxTextDocView::*EmitTextDocViewSetShadowColor)(UInt) = &GFxTextDocView::SetShadowColor;
+void (GFxTextDocView::*EmitTextDocViewSetShadowColor())(UInt)
+{
+    return &GFxTextDocView::SetShadowColor;
+}
 
-void (GFxTextDocView::*EmitTextDocViewSetBlurX)(Float) = &GFxTextDocView::SetBlurX;
+void (GFxTextDocView::*EmitTextDocViewSetBlurX())(Float)
+{
+    return &GFxTextDocView::SetBlurX;
+}
 
-void (GFxTextDocView::*EmitTextDocViewSetBlurY)(Float) = &GFxTextDocView::SetBlurY;
+void (GFxTextDocView::*EmitTextDocViewSetBlurY())(Float)
+{
+    return &GFxTextDocView::SetBlurY;
+}
 
-void (GFxTextDocView::*EmitTextDocViewSetBlurStrength)(Float) = &GFxTextDocView::SetBlurStrength;
+void (GFxTextDocView::*EmitTextDocViewSetBlurStrength())(Float)
+{
+    return &GFxTextDocView::SetBlurStrength;
+}
 
-void (GFxTextDocView::*EmitTextDocViewSetShadowBlurX)(Float) = &GFxTextDocView::SetShadowBlurX;
+void (GFxTextDocView::*EmitTextDocViewSetShadowBlurX())(Float)
+{
+    return &GFxTextDocView::SetShadowBlurX;
+}
 
-void (GFxTextDocView::*EmitTextDocViewSetShadowBlurY)(Float) = &GFxTextDocView::SetShadowBlurY;
+void (GFxTextDocView::*EmitTextDocViewSetShadowBlurY())(Float)
+{
+    return &GFxTextDocView::SetShadowBlurY;
+}
 
-void (GFxTextDocView::*EmitTextDocViewSetShadowStrength)(Float) = &GFxTextDocView::SetShadowStrength;
+void (GFxTextDocView::*EmitTextDocViewSetShadowStrength())(Float)
+{
+    return &GFxTextDocView::SetShadowStrength;
+}
 
-void (GFxTextDocView::*EmitTextDocViewSetShadowAlpha)(Float) = &GFxTextDocView::SetShadowAlpha;
+void (GFxTextDocView::*EmitTextDocViewSetShadowAlpha())(Float)
+{
+    return &GFxTextDocView::SetShadowAlpha;
+}
 
 template __declspec(noinline) void GTL::garray_base<
     GFxTextDocView::ImageSubstitutor::Element,
@@ -140,11 +203,16 @@ struct GFxTextDocViewVScrollAccessor : public GFxTextDocView
 // FUNCTION: 0x0092A910 GFxTextDocView::GetShadowDistance
 
 // FUNCTION: 0x0092A930 GFxTextDocView::GetShadowAlpha
-extern Float (GFxTextDocView::*const EmitGetShadowAlpha)() const = &GFxTextDocView::GetShadowAlpha;
+Float (GFxTextDocView::*EmitGetShadowAlpha())() const
+{
+    return &GFxTextDocView::GetShadowAlpha;
+}
 
 // FUNCTION: 0x0092A950 GFxTextDocView::SetVAlignment
-extern void (GFxTextDocView::*const EmitTextDocViewSetVAlignment)(GFxTextDocView::ViewVAlignment) =
-    &GFxTextDocView::SetVAlignment;
+void (GFxTextDocView::*EmitTextDocViewSetVAlignment())(GFxTextDocView::ViewVAlignment)
+{
+    return &GFxTextDocView::SetVAlignment;
+}
 
 // FUNCTION: 0x0092AB30 GFxTextDocView::SetShadowColor
 

@@ -14,8 +14,10 @@ GASRecursionGuard::GASRecursionGuard(const GASArrayObject *pThis) : ThisPtr(pThi
     ThisPtr->CallProlog();
 }
 
-extern void (GASArrayObject::*const EmitGASArrayObject_SortFunctor)(GASArraySortFunctor &) =
-    &GASArrayObject::Sort<GASArraySortFunctor>;
+void (GASArrayObject::*EmitGASArrayObject_SortFunctor())(GASArraySortFunctor &)
+{
+    return &GASArrayObject::Sort<GASArraySortFunctor>;
+}
 
 extern const GASNameFunction g_gasArrayFunctionTable[];
 

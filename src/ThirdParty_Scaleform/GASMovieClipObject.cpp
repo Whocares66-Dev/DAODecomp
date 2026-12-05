@@ -38,7 +38,10 @@ bool GASMovieClipObject::ActsAsButton() const
 }
 
 // FUNCTION: 0x00966F30 GASMovieClipObject::GetSprite
-GPtr<GFxSprite> (GASMovieClipObject::*EmitMovieClipSprite)() = &GASMovieClipObject::GetSprite;
+GPtr<GFxSprite> (GASMovieClipObject::*EmitMovieClipSprite())()
+{
+    return &GASMovieClipObject::GetSprite;
+}
 
 // FUNCTION: 0x0096B120
 void GASMovieClipObject::ForceShutdown()

@@ -39,8 +39,10 @@ inline __declspec(noinline) void GTL::ghash_set<GFxSharedStateImpl::StatePtr,
 
 // The variadic inline is emitted out of line here (GFxSWFProcessInfo::Initialize logs the SWF header through it).
 // FUNCTION: 0x009131F0 GFxLog::LogMessageByType
-extern void (GFxLog::*const EmitLogMessageByType)(GFxLog::LogMessageType, const char *,
-                                                  ...) = &GFxLog::LogMessageByType;
+void (GFxLog::*EmitLogMessageByType())(GFxLog::LogMessageType, const char *, ...)
+{
+    return &GFxLog::LogMessageByType;
+}
 
 // FUNCTION: 0x00913280
 GFxLoaderImpl::FileFormatType GFxLoaderImpl::DetectFileFormat(GFile *file)

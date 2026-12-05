@@ -37,10 +37,16 @@ GFxTextFormat &AssignGFxTextFormat(GFxTextFormat &format, const GFxTextFormat &o
 // FUNCTION: 0x00984E60 GFxTextFormat::SetAlpha
 
 // FUNCTION: 0x00985A50 GFxTextFormat::SetLetterSpacing
-void (GFxTextFormat::*EmitTextLetterSpacing)(Float) = &GFxTextFormat::SetLetterSpacing;
+void (GFxTextFormat::*EmitTextLetterSpacing())(Float)
+{
+    return &GFxTextFormat::SetLetterSpacing;
+}
 
 // FUNCTION: 0x00985A80 GFxTextFormat::SetFontSize
-void (GFxTextFormat::*EmitTextFontSize)(Float) = &GFxTextFormat::SetFontSize;
+void (GFxTextFormat::*EmitTextFontSize())(Float)
+{
+    return &GFxTextFormat::SetFontSize;
+}
 
 #pragma inline_depth(0)
 void SetTextFormatAlpha(GFxTextFormat &format, UInt8 alpha)
@@ -50,15 +56,24 @@ void SetTextFormatAlpha(GFxTextFormat &format, UInt8 alpha)
 
 #pragma inline_depth()
 // FUNCTION: 0x00985B10 GFxTextFormat::SetImageDesc
-void (GFxTextFormat::*EmitTextImageDesc)(GFxTextHTMLImageTagDesc *) = &GFxTextFormat::SetImageDesc;
+void (GFxTextFormat::*EmitTextImageDesc())(GFxTextHTMLImageTagDesc *)
+{
+    return &GFxTextFormat::SetImageDesc;
+}
 
 // FUNCTION: 0x00985B50 GFxTextFormat::GetImageDesc
-GFxTextHTMLImageTagDesc *(GFxTextFormat::*EmitTextFormatGetImageDesc)() const = &GFxTextFormat::GetImageDesc;
+GFxTextHTMLImageTagDesc *(GFxTextFormat::*EmitTextFormatGetImageDesc())() const
+{
+    return &GFxTextFormat::GetImageDesc;
+}
 
 // FUNCTION: 0x00989810 GFxTextFormat::GFxTextFormat
 
 // FUNCTION: 0x00991E40 GFxTextFormat::GetFontHandle
-GFxFontHandle *(GFxTextFormat::*EmitTextFormatGetFontHandle)() const = &GFxTextFormat::GetFontHandle;
+GFxFontHandle *(GFxTextFormat::*EmitTextFormatGetFontHandle())() const
+{
+    return &GFxTextFormat::GetFontHandle;
+}
 
 // FUNCTION: 0x009A01D0
 void GFxTextFormat::SetUrl(const char *url, UPInt length)

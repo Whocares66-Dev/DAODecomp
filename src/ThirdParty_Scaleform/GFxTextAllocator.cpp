@@ -44,10 +44,14 @@ template void GTL::ghash_set<GFxTextParagraphFormatPtr, GFxTextParagraphFormatPt
     GFxTextParagraphFormat *>(GFxTextParagraphFormat *const &);
 
 // FUNCTION: 0x0098B7D0 GFxTextAllocator::AllocateTextFormat
-GFxTextFormat *(GFxTextAllocator::*GFxTextAllocator_AllocateTextFormat)(const GFxTextFormat &) =
-    &GFxTextAllocator::AllocateTextFormat;
+GFxTextFormat *(GFxTextAllocator::*GFxTextAllocator_AllocateTextFormat())(const GFxTextFormat &)
+{
+    return &GFxTextAllocator::AllocateTextFormat;
+}
 
 // From src/ThirdParty_Scaleform/0x0098B850_FUN_0098B850.cpp
 // FUNCTION: 0x0098B850 GFxTextAllocator::AllocateParagraphFormat
-GFxTextParagraphFormat *(GFxTextAllocator::*GFxTextAllocator_AllocateParagraphFormat)(const GFxTextParagraphFormat &) =
-    &GFxTextAllocator::AllocateParagraphFormat;
+GFxTextParagraphFormat *(GFxTextAllocator::*GFxTextAllocator_AllocateParagraphFormat())(const GFxTextParagraphFormat &)
+{
+    return &GFxTextAllocator::AllocateParagraphFormat;
+}

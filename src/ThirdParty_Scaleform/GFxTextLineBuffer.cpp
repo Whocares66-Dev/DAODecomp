@@ -138,13 +138,22 @@ void GFxTextLineBuffer::CheckIntegrity() const
 // FUNCTION: 0x00974610 GFxTextLineBuffer::Line::Begin
 
 // FUNCTION: 0x00990840 GFxTextLineBuffer::GlyphEntry::SetFontSize
-void (GFxTextLineBuffer::GlyphEntry::*EmitSetGlyphFontSize)(Float) = &GFxTextLineBuffer::GlyphEntry::SetFontSize;
+void (GFxTextLineBuffer::GlyphEntry::*EmitSetGlyphFontSize())(Float)
+{
+    return &GFxTextLineBuffer::GlyphEntry::SetFontSize;
+}
 
 // FUNCTION: 0x009908E0 GFxTextLineBuffer::Line::SetBaseLineOffset
-void (GFxTextLineBuffer::Line::*EmitSetLineBaseline)(Float) = &GFxTextLineBuffer::Line::SetBaseLineOffset;
+void (GFxTextLineBuffer::Line::*EmitSetLineBaseline())(Float)
+{
+    return &GFxTextLineBuffer::Line::SetBaseLineOffset;
+}
 
 // FUNCTION: 0x00990C20 GFxTextLineBuffer::Line::GetDescent
-Float (GFxTextLineBuffer::Line::*EmitGetLineDescent)() const = &GFxTextLineBuffer::Line::GetDescent;
+Float (GFxTextLineBuffer::Line::*EmitGetLineDescent())() const
+{
+    return &GFxTextLineBuffer::Line::GetDescent;
+}
 
 // FUNCTION: 0x009AF220 GFxTextLineBuffer::LineYOffsetComparator::Compare
 

@@ -10,7 +10,10 @@ template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *psc, GASObje
 
 // From src/ThirdParty_Scaleform/0x00980FA0_FUN_00980FA0.cpp
 // FUNCTION: 0x00980FA0 GASEnvironment::CallTop
-extern GASValue (GASEnvironment::*const EmitEnvCallTop)(int) const = &GASEnvironment::CallTop;
+GASValue (GASEnvironment::*EmitEnvCallTop())(int) const
+{
+    return &GASEnvironment::CallTop;
+}
 
 // FUNCTION: 0x00981220
 void GASFunctionProto::Call(const GASFnCall &fn)

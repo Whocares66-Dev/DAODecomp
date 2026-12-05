@@ -13,7 +13,10 @@ static __forceinline void TransformPoint(const GMatrix2D &m, Float x, Float y, F
 // FUNCTION: 0x00944440 GFxScale9GridInfo::MakeKey
 // Keep the inline key writer emitted in the same unit as the grid
 // implementation.
-extern void (GFxScale9GridInfo::*const GFxScale9GridInfoMakeKey)(Float *) const = &GFxScale9GridInfo::MakeKey;
+void (GFxScale9GridInfo::*GFxScale9GridInfoMakeKey())(Float *) const
+{
+    return &GFxScale9GridInfo::MakeKey;
+}
 
 extern const UByte g_gfxFontStyleMap[16];
 

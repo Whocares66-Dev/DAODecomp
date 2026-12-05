@@ -1148,8 +1148,10 @@ void GFxASCharacter::OnFocus(FocusEventType event, GFxASCharacter *oldOrNewFocus
 
 // From src/ThirdParty_Scaleform/0x0097EAA0_FUN_0097EAA0.cpp
 // FUNCTION: 0x0097EAA0 GASStringHash<char>::get_CaseCheck
-bool (GASStringHash<SByte>::*EmitGASStringHashGetCaseCheck)(const GASString &, SByte *,
-                                                            bool) const = &GASStringHash<SByte>::get_CaseCheck;
+bool (GASStringHash<SByte>::*EmitGASStringHashGetCaseCheck())(const GASString &, SByte *, bool) const
+{
+    return &GASStringHash<SByte>::get_CaseCheck;
+}
 
 // GASStringHash<SByte> (GASGlobalContext::StandardMemberMap's type): inserts a
 // key and value with their hash.

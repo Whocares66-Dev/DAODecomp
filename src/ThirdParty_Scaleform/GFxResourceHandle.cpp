@@ -4,10 +4,14 @@
 #include "GFxResource.h"
 #include "ResourceHandle.h"
 
-GFxResource *(GFxResourceHandle::*EmitResourceHandleLookup)(const GFxResourceBinding *) const =
-    &GFxResourceHandle::GetResource;
-GFxResource *(GFxResourceHandle::*EmitResourceHandleBindingLookup)(GFxResourceBinding *, GFxResourceBinding **) const =
-    &GFxResourceHandle::GetResourceAndBinding;
+GFxResource *(GFxResourceHandle::*EmitResourceHandleLookup())(const GFxResourceBinding *) const
+{
+    return &GFxResourceHandle::GetResource;
+}
+GFxResource *(GFxResourceHandle::*EmitResourceHandleBindingLookup())(GFxResourceBinding *, GFxResourceBinding **) const
+{
+    return &GFxResourceHandle::GetResourceAndBinding;
+}
 
 // FUNCTION: 0x00910240
 void GFxResourceHandle::Assign(const GFxResourceHandle &other)

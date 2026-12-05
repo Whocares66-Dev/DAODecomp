@@ -30,10 +30,16 @@ int FUN_0092A970(double number)
 }
 
 // FUNCTION: 0x0092FD70 GASNumberUtil::IsPOSITIVE_INFINITY
-extern bool (*const EmitIsPositiveInfinity)(GASNumber) = &GASNumberUtil::IsPOSITIVE_INFINITY;
+bool (*EmitIsPositiveInfinity())(GASNumber)
+{
+    return &GASNumberUtil::IsPOSITIVE_INFINITY;
+}
 
 // FUNCTION: 0x0092FDA0 GASNumberUtil::IsNEGATIVE_INFINITY
-extern bool (*const EmitIsNegativeInfinity)(GASNumber) = &GASNumberUtil::IsNEGATIVE_INFINITY;
+bool (*EmitIsNegativeInfinity())(GASNumber)
+{
+    return &GASNumberUtil::IsNEGATIVE_INFINITY;
+}
 
 // FUNCTION: 0x009B29C0
 GASNumber GASNumberUtil::NaN()

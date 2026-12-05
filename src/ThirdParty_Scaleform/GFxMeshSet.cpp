@@ -107,8 +107,10 @@ template void GTL::garray_base<GFxTexture9Grid, GTL::garray<GFxTexture9Grid> >::
 // FUNCTION: 0x009D11F0 GTessellator::~GTessellator
 
 // FUNCTION: 0x009D1350 GFxTexture9Grid::operator=
-static GFxTexture9Grid &(GFxTexture9Grid::*const EmitTexture9GridAssign)(const GFxTexture9Grid &) =
-    &GFxTexture9Grid::operator=;
+GFxTexture9Grid &(GFxTexture9Grid::*EmitTexture9GridAssign())(const GFxTexture9Grid &)
+{
+    return &GFxTexture9Grid::operator=;
+}
 
 // FUNCTION: 0x009D1820 std::garray<unsigned short>::resize_impl
 

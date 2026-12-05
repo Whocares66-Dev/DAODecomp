@@ -12,23 +12,36 @@
 unsigned int __cdecl gfc_sprintf(char *, unsigned int, const char *, ...);
 
 // FUNCTION: 0x0091FA10 GASEnvironment::CreateConstString
-extern GASString (GASEnvironment::*const MakeConstActionString)(const char *) const =
-    &GASEnvironment::CreateConstString;
+GASString (GASEnvironment::*MakeConstActionString())(const char *) const
+{
+    return &GASEnvironment::CreateConstString;
+}
 
 // FUNCTION: 0x0091FA50 GASEnvironment::CreateString
-extern GASString (GASEnvironment::*const MakeActionString)(const GFxString &) const = &GASEnvironment::CreateString;
+GASString (GASEnvironment::*MakeActionString())(const GFxString &) const
+{
+    return &GASEnvironment::CreateString;
+}
 
 // FUNCTION: 0x00922FA0 GASEnvironment::GetTopIndex
-extern int (GASEnvironment::*const EmitEnvironmentGetTopIndex)() const = &GASEnvironment::GetTopIndex;
+int (GASEnvironment::*EmitEnvironmentGetTopIndex())() const
+{
+    return &GASEnvironment::GetTopIndex;
+}
 
 // FUNCTION: 0x00924480 std::ghashset_entry<GASString,GASValue,GASStringHashFunctor>::clear
 
 // FUNCTION: 0x0092A6A0 GASEnvironment::CreateString
-extern GASString (GASEnvironment::*const MakeActionStringFromBytes)(const char *) const = &GASEnvironment::CreateString;
+GASString (GASEnvironment::*MakeActionStringFromBytes())(const char *) const
+{
+    return &GASEnvironment::CreateString;
+}
 
 // FUNCTION: 0x0092FD10 GASEnvironment::CreateString
-extern GASString (GASEnvironment::*const MakeActionStringFromWide)(const wchar_t *) const =
-    &GASEnvironment::CreateString;
+GASString (GASEnvironment::*MakeActionStringFromWide())(const wchar_t *) const
+{
+    return &GASEnvironment::CreateString;
+}
 
 // FUNCTION: 0x00930C90
 void GASEnvironment::SetTargetOnConstruct(GFxASCharacter *target)
@@ -1303,10 +1316,14 @@ int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int 
     return (int)pactionBuffer->GetLength();
 }
 
-extern bool (*const EmitGAS_InvokeParsed)(const char *, GASValue *, GASObjectInterface *, GASEnvironment *,
-                                          const char *, va_list) = &GAS_InvokeParsed;
+bool (*EmitGAS_InvokeParsed())(const char *, GASValue *, GASObjectInterface *, GASEnvironment *, const char *, va_list)
+{
+    return &GAS_InvokeParsed;
+}
 
-extern bool (*const EmitGAS_Invoke)(const char *, GASValue *, GASObjectInterface *, GASEnvironment *, int,
-                                    int) = &GAS_Invoke;
+bool (*EmitGAS_Invoke())(const char *, GASValue *, GASObjectInterface *, GASEnvironment *, int, int)
+{
+    return &GAS_Invoke;
+}
 
 // FUNCTION: 0x0096C8C0 GASEnvironment::`scalar deleting destructor'

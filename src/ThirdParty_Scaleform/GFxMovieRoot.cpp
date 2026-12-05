@@ -80,11 +80,16 @@ void Emit_009272E0(MyHash *h, const GASString &k, const Val8 &v)
 }
 
 // FUNCTION: 0x0092A9B0 GFxMovieRoot::GetMouseState
-extern const GFxMouseState *(GFxMovieRoot::*const EmitMovieRootGetMouseState)(UInt) const =
-    &GFxMovieRoot::GetMouseState;
+const GFxMouseState *(GFxMovieRoot::*EmitMovieRootGetMouseState())(UInt) const
+{
+    return &GFxMovieRoot::GetMouseState;
+}
 
 // FUNCTION: 0x0092B830 GFxMovieRoot::IsFocused
-extern bool (GFxMovieRoot::*const EmitMovieRootIsFocused)(const GFxASCharacter *) const = &GFxMovieRoot::IsFocused;
+bool (GFxMovieRoot::*EmitMovieRootIsFocused())(const GFxASCharacter *) const
+{
+    return &GFxMovieRoot::IsFocused;
+}
 
 #pragma inline_depth(0)
 GFxLog *EmitMovieRootGetCachedLog(const GFxMovieRoot &root)
@@ -102,8 +107,10 @@ GFxMovieRoot::DragState MakeEmptyDragState()
 }
 
 // FUNCTION: 0x00935230 GFxMovieRoot::SetDragState
-extern void (GFxMovieRoot::*const EmitMovieRootSetDragState)(const GFxMovieRoot::DragState &) =
-    &GFxMovieRoot::SetDragState;
+void (GFxMovieRoot::*EmitMovieRootSetDragState())(const GFxMovieRoot::DragState &)
+{
+    return &GFxMovieRoot::SetDragState;
+}
 
 typedef GTL::ghash<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::container GFxEventHandlerSet;
 
@@ -4080,7 +4087,10 @@ __declspec(selectany) void (*keep_GFxCharPosInfo_Assign)(GFxCharPosInfo *,
 
 // From src/ThirdParty_Scaleform/0x0097DB20_FUN_0097DB20.cpp
 // FUNCTION: 0x0097DB20 GFxMovieRoot::GetDragState
-extern void (GFxMovieRoot::*const EmitMovieRootGetDragState)(GFxMovieRoot::DragState *) = &GFxMovieRoot::GetDragState;
+void (GFxMovieRoot::*EmitMovieRootGetDragState())(GFxMovieRoot::DragState *)
+{
+    return &GFxMovieRoot::GetDragState;
+}
 
 // Adds a copy of an event-handler node to the set behind
 // GFxASCharacter::EventHandlers (used when the hash is copied).

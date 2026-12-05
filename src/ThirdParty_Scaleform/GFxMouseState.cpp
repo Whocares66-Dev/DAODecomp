@@ -24,8 +24,10 @@ bool GFxMouseState::IsTopmostEntityChanged()
              (prevTopmost || PrevTopmostEntityIsNull));
 }
 
-extern GPtr<GFxASCharacter> (GFxMouseState::*const EmitGFxMouseState_GetActiveEntity)() =
-    &GFxMouseState::GetActiveEntity;
+GPtr<GFxASCharacter> (GFxMouseState::*EmitGFxMouseState_GetActiveEntity())()
+{
+    return &GFxMouseState::GetActiveEntity;
+}
 
 extern "C" void _ReadWriteBarrier(void);
 

@@ -159,7 +159,10 @@ template void GFxFontGlyphPacker::GlyphGeometryHashType::container::add<
 
 // From src/ThirdParty_Scaleform/0x0097A0B0_FUN_0097A0B0.cpp
 // FUNCTION: 0x0097A0B0 GRectPacker::AddRect
-extern void (GRectPacker::*const EmitRectPackerAddRect)(unsigned, unsigned, unsigned) = &GRectPacker::AddRect;
+void (GRectPacker::*EmitRectPackerAddRect())(unsigned, unsigned, unsigned)
+{
+    return &GRectPacker::AddRect;
+}
 
 // From src/ThirdParty_Scaleform/0x0097A130_FUN_0097A130.cpp
 // FUNCTION: 0x0097A130

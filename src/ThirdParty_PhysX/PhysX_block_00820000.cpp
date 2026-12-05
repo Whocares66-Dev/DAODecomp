@@ -9,4 +9,8 @@
 // NxEffectorDesc's inline virtuals, emitted with its vftable.
 // FUNCTION: 0x00837750 NxEffectorDesc::setToDefault
 // FUNCTION: 0x00837760 NxEffectorDesc::~NxEffectorDesc
-NxSpringAndDamperEffectorDesc springAndDamperEffectorDesc;
+bool Emit_NxSpringAndDamperEffectorDesc()
+{
+    NxSpringAndDamperEffectorDesc desc;
+    return desc.isValid();
+}

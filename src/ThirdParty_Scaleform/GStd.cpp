@@ -4,7 +4,10 @@
 
 // Case-insensitive C string comparison wrapper forwarding to _stricmp.
 // FUNCTION: 0x0090B0D0 gfc_sprintf
-extern size_t (*const GStdFormatString)(char *, size_t, const char *, ...) = &gfc_sprintf;
+size_t (*GStdFormatString())(char *, size_t, const char *, ...)
+{
+    return &gfc_sprintf;
+}
 
 // FUNCTION: 0x0091F890
 int gfc_stricmp(const char *dest, const char *src)

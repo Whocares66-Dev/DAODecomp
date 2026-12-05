@@ -29,31 +29,70 @@ template
                                                GTL::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> > >::
         insert(UPInt, const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);
 
-void (GFxEditTextCharacter::*EmitTextFieldSetHtml)(bool) = &GFxEditTextCharacter::SetHtml;
+void (GFxEditTextCharacter::*EmitTextFieldSetHtml())(bool)
+{
+    return &GFxEditTextCharacter::SetHtml;
+}
 
-void (GFxEditTextCharacter::*EmitTextFieldSetPassword)(bool) = &GFxEditTextCharacter::SetPassword;
+void (GFxEditTextCharacter::*EmitTextFieldSetPassword())(bool)
+{
+    return &GFxEditTextCharacter::SetPassword;
+}
 
-void (GFxEditTextCharacter::*EmitTextFieldSetMouseWheelEnabled)(bool) = &GFxEditTextCharacter::SetMouseWheelEnabled;
+void (GFxEditTextCharacter::*EmitTextFieldSetMouseWheelEnabled())(bool)
+{
+    return &GFxEditTextCharacter::SetMouseWheelEnabled;
+}
 
-void (GFxEditTextCharacter::*EmitTextFieldSetCondenseWhite)(bool) = &GFxEditTextCharacter::SetCondenseWhite;
+void (GFxEditTextCharacter::*EmitTextFieldSetCondenseWhite())(bool)
+{
+    return &GFxEditTextCharacter::SetCondenseWhite;
+}
 
-void (GFxEditTextCharacter::*EmitTextFieldSetHandCursor)(bool) = &GFxEditTextCharacter::SetHandCursor;
+void (GFxEditTextCharacter::*EmitTextFieldSetHandCursor())(bool)
+{
+    return &GFxEditTextCharacter::SetHandCursor;
+}
 
-void (GFxEditTextCharacter::*EmitTextFieldSetUseRichClipboard)(bool) = &GFxEditTextCharacter::SetUseRichClipboard;
+void (GFxEditTextCharacter::*EmitTextFieldSetUseRichClipboard())(bool)
+{
+    return &GFxEditTextCharacter::SetUseRichClipboard;
+}
 
-void (GFxEditTextCharacter::*EmitTextFieldSetAlwaysShowSelection)(bool) = &GFxEditTextCharacter::SetAlwaysShowSelection;
+void (GFxEditTextCharacter::*EmitTextFieldSetAlwaysShowSelection())(bool)
+{
+    return &GFxEditTextCharacter::SetAlwaysShowSelection;
+}
 
-void (GFxEditTextCharacter::*EmitTextFieldSetNoAutoSelection)(bool) = &GFxEditTextCharacter::SetNoAutoSelection;
+void (GFxEditTextCharacter::*EmitTextFieldSetNoAutoSelection())(bool)
+{
+    return &GFxEditTextCharacter::SetNoAutoSelection;
+}
 
-void (GFxEditTextCharacter::*EmitTextFieldSetIMEDisabledFlag)(bool) = &GFxEditTextCharacter::SetIMEDisabledFlag;
+void (GFxEditTextCharacter::*EmitTextFieldSetIMEDisabledFlag())(bool)
+{
+    return &GFxEditTextCharacter::SetIMEDisabledFlag;
+}
 
-void (GFxEditTextCharacter::*EmitTextFieldDirtyFlag)() = &GFxEditTextCharacter::SetDirtyFlag;
+void (GFxEditTextCharacter::*EmitTextFieldDirtyFlag())()
+{
+    return &GFxEditTextCharacter::SetDirtyFlag;
+}
 
-void (GFxEditTextCharacter::*EmitTextFieldResetBlink)(bool, bool) = &GFxEditTextCharacter::ResetBlink;
+void (GFxEditTextCharacter::*EmitTextFieldResetBlink())(bool, bool)
+{
+    return &GFxEditTextCharacter::ResetBlink;
+}
 
-void (GFxEditTextCharacter::*EmitTextFieldSetSelectable)(bool) = &GFxEditTextCharacter::SetSelectable;
+void (GFxEditTextCharacter::*EmitTextFieldSetSelectable())(bool)
+{
+    return &GFxEditTextCharacter::SetSelectable;
+}
 
-Float (GFxTextDocView::*EmitDocViewGetFontScaleFactor)() const = &GFxTextDocView::GetFontScaleFactor;
+Float (GFxTextDocView::*EmitDocViewGetFontScaleFactor())() const
+{
+    return &GFxTextDocView::GetFontScaleFactor;
+}
 
 extern const unsigned short g_gfxTextAlignTable[6];
 
@@ -1064,7 +1103,10 @@ GFxEditTextCharacter::GFxEditTextCharacter(GFxEditTextCharacterDef *def, GFxMovi
 // FUNCTION: 0x0092A9F0 GFxEditTextCharacter::SetHandCursor
 
 // FUNCTION: 0x0092AA10 GFxEditTextCharacter::SetNoTranslate
-extern void (GFxEditTextCharacter::*const EmitTextFieldSetNoTranslate)(bool) = &GFxEditTextCharacter::SetNoTranslate;
+void (GFxEditTextCharacter::*EmitTextFieldSetNoTranslate())(bool)
+{
+    return &GFxEditTextCharacter::SetNoTranslate;
+}
 
 // FUNCTION: 0x0092AA30 GFxEditTextCharacter::SetUseRichClipboard
 

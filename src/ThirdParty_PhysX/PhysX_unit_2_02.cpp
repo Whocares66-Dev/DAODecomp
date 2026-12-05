@@ -16,9 +16,17 @@ const char *EnumToString(NxFluidCollisionMethod value);
 // Resets the controller descriptor to SDK defaults.
 // From src/ThirdParty_PhysX/0x00820EA0_FUN_00820EA0.cpp
 // FUNCTION: 0x00820EA0 NxControllerDesc::setToDefault
-NxBoxControllerDesc controllerDesc;
+bool Emit_NxBoxControllerDesc()
+{
+    NxBoxControllerDesc desc;
+    return desc.isValid();
+}
 
 // Resets the capsule controller descriptor to its defaults.
 // From src/ThirdParty_PhysX/0x00820F10_FUN_00820F10.cpp
 // FUNCTION: 0x00820F10 NxCapsuleControllerDesc::setToDefault
-NxCapsuleControllerDesc capsuleControllerDesc;
+bool Emit_NxCapsuleControllerDesc()
+{
+    NxCapsuleControllerDesc desc;
+    return desc.isValid();
+}
