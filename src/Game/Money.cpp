@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "Money.h"
 #include "SmartData/Attribute.h"
 #include "Gff4/BlockRef.h"
@@ -10,7 +11,6 @@
 #include "DirtyFlaggableInline.h"
 #include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
-#pragma hdrstop
 
 template <> void ECBase::ECDynArray<void *>::RemoveValue(void *const &value) throw();
 

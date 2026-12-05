@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "MoveUpdateFrame.h"
 
 // From src/Game/0x0069F750_MoveUpdateFrame_MoveUpdateFrame.cpp

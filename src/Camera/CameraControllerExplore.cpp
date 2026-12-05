@@ -1,5 +1,6 @@
 // The original translation unit of CameraControllerExplore (0x0076EA20..0x00771540), functions in exe order.
 
+#include "PCH/GamePCH.h"
 #include "MapWithDescriptor.h"
 #include "CameraControllerExplore.h"
 #include "CameraRig.h"
@@ -51,7 +52,6 @@
 #include <dao_x87.h>
 #include "Camera/VectorEase.h"
 #include <Math/SineEase.h>
-#pragma hdrstop
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "CreatureAbilities.h"
 #include "AbilityInstance.h"
 #include "SmartData/Attribute.h"
@@ -21,7 +22,6 @@
 #include "EclipseGame.h"
 #include "Destroyer/DestroyerHelper.h"
 #include "CooldownEntry.h"
-#pragma hdrstop
 
 using ECBase::ECString;
 

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0064CA30..0x0064DBA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "GameMode.h"
 #include "MapWithDescriptor.h"
 #include "TutorialControl.h"
@@ -34,7 +35,6 @@
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECHashParams.h"
-#pragma hdrstop
 
 namespace SmartData
 {

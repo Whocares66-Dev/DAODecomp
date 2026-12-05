@@ -1,4 +1,5 @@
 // CCObject command queue methods (0x0073C5E0..0x0073D4D0) plus CCCreature::ForScript_IsConjuring (0x0073C7B0).
+#include "PCH/GamePCH.h"
 #include <windows.h>
 #include "CCObject.h"
 #include "CCCreature.h"
@@ -19,7 +20,6 @@
 #include "Game/ScriptConstants.h"
 #include "Math/Vector4f.h"
 #include "ObjectTimer.h"
-#pragma hdrstop
 
 static __forceinline int MaxInt(int a, int b)
 {

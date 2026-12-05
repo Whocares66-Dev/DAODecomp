@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007C4970..0x007C4A80 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "AI.h"
 #include "CCCreature.h"
 #include "GameModes.h"
@@ -14,7 +15,6 @@
 #include "Gff4/BlockRef.h"
 #include "EffectsHolder.h"
 #include <intrin.h>
-#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 #include "EffectList.h"
 #include "CGameEffect.h"

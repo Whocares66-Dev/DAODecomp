@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "CameraControllerBase.h"
 
 #include "Angle.h"
@@ -15,7 +16,6 @@
 #include "TutorialControl.h"
 #include <intrin.h>
 #include <math.h>
-#pragma hdrstop
 
 extern const double g_cameraYawOffsetDegrees = 270.0;
 extern const double DAT_00AF14C0;

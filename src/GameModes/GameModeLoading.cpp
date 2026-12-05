@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x006C50B0..0x006C9760 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 bool IsLogSuppressed();
 
 #include <new>
@@ -98,7 +99,6 @@ bool IsLogSuppressed();
 #include "D3DDriver/D3DStateCache.h"
 #include "D3DDriver/D3DBatchIndex.h"
 #include "Graphics/Batch.h"
-#pragma hdrstop
 
 namespace
 {

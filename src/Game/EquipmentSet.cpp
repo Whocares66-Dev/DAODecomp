@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "EquipmentSet.h"
 #include <map>
 #include "ItemLocation.h"

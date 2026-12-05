@@ -2,10 +2,10 @@
 // (tools/tu_restore.py).
 
 // Store: a merchant (CCObject + ItemPossessor), 0x007EB340..0x007ED830.
+#include "PCH/GamePCH.h"
 #include "CResGFF.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "dao_vc8_intrin.h"
-#pragma hdrstop
 #pragma intrinsic(_WriteBarrier)
 #include <new>
 #include "Store.h"

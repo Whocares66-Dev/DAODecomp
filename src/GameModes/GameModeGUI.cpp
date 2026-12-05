@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00717BA0..0x007199D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "FindAbilityChainsMessage.h"
 #include "MapWithDescriptor.h"
 #include "ECBase/ECString.h"
@@ -37,7 +38,6 @@
 #include "ShowPartyPickerMessage.h"
 #include "GameModeController.h"
 #include "GUI/DragonAgeGUISystem.h"
-#pragma hdrstop
 
 Messages::ClassInfo FindAbilityChainsMessage::s_classInfo = {-1, 0};
 

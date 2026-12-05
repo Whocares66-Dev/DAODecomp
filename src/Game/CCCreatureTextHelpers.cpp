@@ -3,6 +3,7 @@
 // unit as src/Game/CCCreature.cpp, kept apart because that file's headers
 // declare std::wstring's destructor out of line (NameRegistry.h), which
 // AssignInt's inline string teardown contradicts.
+#include "PCH/GamePCH.h"
 #include <sstream>
 #include "ECBase/ECString.h"
 #include "SmartData/Attribute.h"

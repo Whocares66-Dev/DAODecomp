@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0079C330..0x0079D360 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "CreatureProperty.h"
 #include "DerivedFunctionality.h"
 #include "CreaturePropertySimple.h"
@@ -9,7 +10,6 @@
 #include "CreaturePropertyDerived.h"
 #include "ECBase/ECString.h"
 #include <stddef.h>
-#pragma hdrstop
 
 extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 

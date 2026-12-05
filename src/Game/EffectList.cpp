@@ -1,13 +1,13 @@
 // The original translation unit of the object 0x00A64620..0x00A650C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "ILodRecycler.h"
 #include "EffectList.h"
 #include "CGameEffect.h"
 #include "CResGFF.h"
 #include "EffectMatcherVector.h"
 #include "Gff4/BlockRef.h"
-#pragma hdrstop
 
 __forceinline const ECBase::ECDynArray<CGameEffect *> &EffectList::GetEffects()
 {

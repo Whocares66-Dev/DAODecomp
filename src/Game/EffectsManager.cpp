@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0079F110..0x007A1AE0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #define DAO_ANIMBASE_CLASS_DECLARED
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
@@ -35,7 +36,6 @@
 #include "CRules.h"
 #include "AnimBase.h"
 #include "Game/ScriptConstants.h"
-#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace

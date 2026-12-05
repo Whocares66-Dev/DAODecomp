@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "GUI/GUITournamentScoreboard.h"
 #include "GUI/TournamentScoreboardEntry.h"
 #include "ECBase/ECString.h"

@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "SaveSchema.h"
 #include "CCCreatureStats.h"
 #include "CCObject.h"

@@ -1,11 +1,11 @@
 // The original translation unit of the object 0x00424090..0x0074BB10 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "GraphicsStructures/Morph.h"
 #include "TintBlock.h"
 #include "CAppearance.h"
-#pragma hdrstop
 
 template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get();
 

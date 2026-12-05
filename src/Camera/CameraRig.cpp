@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x006C21C0..0x006C50B0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "CameraRig.h"
 #include "Angle.h"
 #include "CameraControllerExplore.h"
@@ -20,7 +21,6 @@
 #include "World.h"
 #include <math.h>
 #include <xmmintrin.h>
-#pragma hdrstop
 
 namespace ECBase
 {

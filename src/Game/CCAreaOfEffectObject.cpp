@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007E45E0..0x007E6630 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 #include "CCAreaOfEffectObject.h"
@@ -29,7 +30,6 @@
 #include "Math/Vector4f.h"
 #include <intrin.h>
 #include <math.h>
-#pragma hdrstop
 
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 

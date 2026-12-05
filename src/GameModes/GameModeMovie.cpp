@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x006DBDA0..0x006DC880 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "GameModeMovie.h"
 #include "MapWithDescriptor.h"
 #include "CClientExoApp.h"
@@ -43,7 +44,6 @@
 #include "Renderer/FrameBufferEffects.h"
 #include "ECLog.h"
 #include "EngineServices.h"
-#pragma hdrstop
 
 Messages::ClassInfo GameModeMovie::s_classInfo = {-1, 0};
 

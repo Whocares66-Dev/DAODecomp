@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A3BE40..0x00A3C9E0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "CRules.h"
 #include "AIEventList.h"
 #include "PlaceableStateTable.h"
@@ -23,7 +24,6 @@
 #include "ECBase/ECDynArray.h"
 #include "CutscenePlayer.h"
 #include "Map.h"
-#pragma hdrstop
 
 // The cache's list storage is torn down by the pooled list's destructor
 // (0x00A2CDA0), as in AIMaster's destructor.

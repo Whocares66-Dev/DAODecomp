@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "GUI/GUIDebugOptions.h"
 #include "CommitOptionsMessage.h"
 #include "CClientOptions.h"
@@ -13,7 +14,6 @@
 #include "TestMessage.h"
 #include "ECBase/ECString.h"
 #include "SmartData/Attribute.h"
-#pragma hdrstop
 
 extern CClientOptions *g_ClientOptions;
 

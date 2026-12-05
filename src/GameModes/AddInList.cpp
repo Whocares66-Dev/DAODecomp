@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "AddInXmlEntry.h"
 #include "Gff4/Field.h"
 #include "Gff4/TemplateView.h"

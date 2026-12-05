@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00741F10..0x00747B40 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "Command.h"
 #include "CSCommandHandler.h"
 #include "CCItem.h"
@@ -13,7 +14,6 @@
 #include "Gff4/Template.h"
 #include "Gff4/RootedFile.h"
 #include "dao_vc8_intrin.h"
-#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern CRules *g_rules;

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007970D0..0x00798DB0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "ItemIteratorHandle.h"
 #include "Equipment.h"
 #include "CRules.h"
@@ -23,7 +24,6 @@
 #include "EquipmentItemIteratorImpl.h"
 #include "Inventory.h"
 #include "DirtyFlaggableInline.h"
-#pragma hdrstop
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "StringPairEntry.h"
 
 // FUNCTION: 0x0069F7E0

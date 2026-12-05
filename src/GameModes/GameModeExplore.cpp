@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00709280..0x00713F00 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "ECBase/ECStringHashParams.h"
 #include "MapWithDescriptor.h"
 #include "GUI/GUIPopupLayer.h"
@@ -155,7 +156,6 @@
 #include "World/HitResult.h"
 #include "ClampedUnitFloat.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 template <class T, template <class> class Lookup>
 static __forceinline void SetPopupAttribute(SmartData::Attribute<T, Lookup> &attribute,

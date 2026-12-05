@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x006A51C0..0x006C21C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #define NOMINMAX
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
@@ -64,7 +65,6 @@
 #include "ExploredAreaMap.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include <intrin.h>
-#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 #include "Conversation.h"
 #include "EclipseGame.h"

@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "GameModeDead.h"
 #include "MapWithDescriptor.h"
 #include "GameMode.h"
@@ -20,7 +21,6 @@
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "SaveLoadProxy.h"
-#pragma hdrstop
 
 Messages::ClassInfo GameModeDead::s_classInfo = {-1, 0};
 

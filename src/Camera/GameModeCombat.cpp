@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "GameModeCombat.h"
 #include "MapWithDescriptor.h"
 #include "GameModeExplore.h"
@@ -5,7 +6,6 @@
 #include "ECBase/ECString.h"
 #include "SmartData/TokenManager.h"
 #include "NoWinClassMacros.h"
-#pragma hdrstop
 
 Messages::ClassInfo GameModeCombat::s_classInfo = {-1, 0};
 

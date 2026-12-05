@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00694210..0x00694CD0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "GameMode.h"
 #include "MapWithDescriptor.h"
 #include "TutorialControl.h"
@@ -44,7 +45,6 @@
 #include "SmartData/TokenManager.h"
 #include "Eclipse/IPlatform.h"
 #include "GUI/DragonAgeGUISystem.h"
-#pragma hdrstop
 
 Messages::ClassInfo GameMode::s_classInfo = {-1, 0};
 

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00679670..0x0067A050 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "CProjectileManager.h"
@@ -12,7 +13,6 @@
 #include "Multithreading/ThreadManager.h"
 #include <stdlib.h>
 #include <stddef.h>
-#pragma hdrstop
 
 namespace Multithreading
 {

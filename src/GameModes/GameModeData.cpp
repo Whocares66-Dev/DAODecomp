@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "CClientExoApp.h"
 #include "GameModeData.h"
 #include "SmartData/SmartObject.h"

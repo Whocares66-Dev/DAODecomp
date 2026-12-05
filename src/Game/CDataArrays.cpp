@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A59E10..0x00A5C7F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "Gff4/FieldIds.h"
 #include "Math/Vector3f.h"
 #include "Quaternion.h"
@@ -19,7 +20,6 @@
 #ifdef GetObject
 #undef GetObject
 #endif
-#pragma hdrstop
 
 using ECBase::ECDynArray;
 

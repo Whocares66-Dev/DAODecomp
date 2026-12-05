@@ -1,6 +1,7 @@
 // CCObject's command queueing. Kept apart from CCObject.cpp: AddCommand matches
 // only where the bodies of RunEventScript and GetCurrentCommandType are not
 // visible (in CCObject.cpp the compiler keeps the event pointer in a register).
+#include "PCH/GamePCH.h"
 #include <windows.h>
 #include "CCObject.h"
 #include "CCCreature.h"

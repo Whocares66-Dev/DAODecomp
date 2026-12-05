@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "DebugOptions.h"
 
 // FUNCTION: 0x006F8960

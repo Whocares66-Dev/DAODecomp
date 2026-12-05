@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A3A260..0x00A3B9F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include <math.h>
 #include <stdlib.h>
 #include "CombatAnimTable.h"
@@ -8,7 +9,6 @@
 #include "C2DASource.h"
 #include "CRules.h"
 #include "GdaStore.h"
-#pragma hdrstop
 
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {

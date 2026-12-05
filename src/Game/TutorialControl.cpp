@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00692E00..0x00694210 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "TutorialControl.h"
 #include "CClientOptions.h"
 #include "CClientExoApp.h"
@@ -23,7 +24,6 @@
 #include "SmartData/TokenManager.h"
 #include "Tutorial.h"
 #include "SmartData/IAttribute.h"
-#pragma hdrstop
 
 Messages::ClassInfo TutorialControl::s_classInfo = {-1, 0};
 

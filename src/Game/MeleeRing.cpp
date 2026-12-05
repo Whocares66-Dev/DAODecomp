@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007CACE0..0x007CCD70 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "MeleeRing.h"
 #include "MeleeRings.h"
 #include "CClientExoApp.h"
@@ -10,7 +11,6 @@
 #include "Pathfinding/World.h"
 #include <algorithm>
 #include <utility>
-#pragma hdrstop
 
 // The 16-byte aligned 3-vector the ring code keeps its locals in (the fourth
 // float is never written)

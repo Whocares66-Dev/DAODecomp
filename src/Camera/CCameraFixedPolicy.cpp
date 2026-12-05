@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "CCameraFixedPolicy.h"
 #include "EC/ChunkViewer.h"
 #include "EC/IndoorStreamPolicy.h"

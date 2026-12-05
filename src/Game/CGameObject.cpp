@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A57F70..0x00A583F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "SmartData/Attribute.h"
 #include "Gff4/BlockRef.h"
 #include "CGameObject.h"
@@ -16,7 +17,6 @@
 #include "Gff4/StructReader.h"
 #include "ECResMan/ResMan.h"
 #include <stddef.h>
-#pragma hdrstop
 
 namespace
 {

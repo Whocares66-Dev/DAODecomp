@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "PartyMemberApproval.h"
 #include "LocString.h"
 

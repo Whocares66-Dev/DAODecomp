@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00761170..0x00763020 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include <windows.h>
 #include "Math/Vector3f.h"
 #include "ItemIteratorHandle.h" // first: its iterator interface still names the key type ItemLocation
@@ -19,7 +20,6 @@
 #include "SaveLoadProxy.h"
 #include "CResRef.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {
