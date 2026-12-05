@@ -1,4 +1,5 @@
 // The original translation unit of CNetLayerWindow + CNetLayerIdQueue (0x00A417C0..0x00A42E60).
+// FLAGS: /O2 /Ob1 /Oy /GS /EHs /Gy /GF /MT /GR
 
 #include "CNetLayerWindow.h"
 #include <windows.h>
@@ -432,7 +433,6 @@ unsigned short CNetLayerIdQueue::PopFront()
     return ids.defaultValue;
 }
 
-// NONMATCHING: 42 bytes differ; VC8 /EHsc infers Reset (0x00A41B90) is nothrow in the same TU and omits mov byte ptr [esp+0x18], 3 (164 vs 169 bytes)
 // FUNCTION: 0x00A42060
 CNetLayerWindow::CNetLayerWindow() : primaryQueue(0), secondaryQueue(0), unk184(0), unk194(0)
 {

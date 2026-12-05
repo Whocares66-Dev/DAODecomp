@@ -6,14 +6,6 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
-#include <math.h>
-#include "LocString.h"
-#include "Gff4/ValueRef.h"
-#include <string>
-#include <intrin.h>
-#include <xmmintrin.h>
-
-typedef std::wstring WideString;
 
 // From
 // src/Rendering/0x0057E3E0_GraphicsStructures_MeshChunk_GetVertexDataSize.cpp
@@ -219,7 +211,6 @@ inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(void *field, 
     return *value;
 }
 
-// NONMATCHING: 119 bytes differ; three 16-byte stack slots ([esp+0x14]/[esp+0x24]/[esp+0x44]) permute after moving Math::Vector4f::NormalizeW to its real TU (src/Core/VectorMath.cpp)
 // FUNCTION: 0x0057E7D0
 bool __stdcall GraphicsStructures::ReadMeshChunk(Gff4::StructReader reader, MeshChunk *chunk)
 {
@@ -275,8 +266,14 @@ bool __stdcall GraphicsStructures::ReadMeshChunk(Gff4::StructReader reader, Mesh
     StructReader bounds = reader.GetStructField(reader.GetTemplateView().FindFieldById(8020));
     Math::AABB box;
     Math::Sphere sphere;
-    box.min.v = AsPoint(ReadVector(bounds, 8017, Math::Vector4f(0, 0, 0, 1))).v;
-    box.max.v = AsPoint(ReadVector(bounds, 8018, Math::Vector4f(0, 0, 0, 1))).v;
+    {
+        Math::Vector4f v = ReadVector(bounds, 8017, Math::Vector4f(0, 0, 0, 1));
+        box.min.v = AsPoint(v).v;
+    }
+    {
+        Math::Vector4f v = ReadVector(bounds, 8018, Math::Vector4f(0, 0, 0, 1));
+        box.max.v = AsPoint(v).v;
+    }
     sphere.SetCenterRadius(&ReadVector(bounds, 8019, Math::Vector4f(0, 0, 0, 1)));
     chunk->SetBounds(&sphere, &box);
     unsigned value = ReadUInt(reader, 8034);

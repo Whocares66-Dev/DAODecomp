@@ -9,6 +9,7 @@
 #include "Renderer/ShadowMaps.h"
 #include "Umbra/Camera.h"
 #include "Umbra/Cell.h"
+#include "Umbra/Matrix4x4.h"
 #include "Umbra/OBBModel.h"
 #include "Umbra/ReferenceCount.h"
 #include "Umbra/SphereModel.h"
@@ -25,7 +26,6 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics.h"
 #include "Graphics/MaterialObjectInstance.h"
-#include <d3d9.h>
 #include <intrin.h>
 #include "Graphics/ISceneInstance.h"
 
@@ -48,9 +48,38 @@ extern const double DAT_00AE7D48;
 
 float g_cutoffFade = 1.0f;
 
-namespace Graphics
+inline Math::CollisionObject &Math::CollisionObject::operator=(const CollisionObject &source)
 {
-class ICamera;
+    const CollisionObject *src = &source;
+    __m128 *m = static_cast<__m128 *>(static_cast<void *>(matrices));
+    const __m128 *sm = static_cast<const __m128 *>(static_cast<const void *>(src->matrices));
+    m[0] = sm[0];
+    m[1] = sm[1];
+    m[2] = sm[2];
+    m[3] = sm[3];
+    m[4] = sm[4];
+    m[5] = sm[5];
+    m[6] = sm[6];
+    m[7] = sm[7];
+    m[8] = sm[8];
+    m[9] = sm[9];
+    m[10] = sm[10];
+    m[11] = sm[11];
+    m[12] = sm[12];
+    m[13] = sm[13];
+    m[14] = sm[14];
+    m[15] = sm[15];
+    return *this;
+}
+
+inline Math::AABB &Math::AABB::operator=(const AABB &source)
+{
+    const Math::AABB *s = &source;
+    CollisionObject::operator=(source);
+    min.v = s->min.v;
+    max.v = s->max.v;
+    center.v = s->center.v;
+    return *this;
 }
 
 namespace SpeedTree
@@ -617,8 +646,7 @@ EclipseUmbraScene::EclipseUmbraScene(Graphics::ISceneInstance *owner)
     center.z = 0.0f;
     center.y = 0.0f;
     center.x = 0.0f;
-    D3DMATRIX matrix = *static_cast<const D3DMATRIX *>(Math::Matrix4x4f::GetIdentity());
-    const Umbra::Matrix4x4 &transform = reinterpret_cast<const Umbra::Matrix4x4 &>(matrix);
+    Umbra::Matrix4x4 transform = *static_cast<const Umbra::Matrix4x4 *>(Math::Matrix4x4f::GetIdentity());
     camera->setCameraToCellMatrix(transform);
     cameraCell->setCellToWorldMatrix(transform);
     unitSphereModel = Umbra::SphereModel::create(AsUmbraVec3(center), 1.0f);
@@ -671,7 +699,6 @@ static __forceinline void BindNode(Umbra::Object *proxy, Graphics::IRenderableNo
     AsUmbraRef(proxy)->setUserPointer(user);
 }
 
-// NONMATCHING: 6 bytes differ; two independent loads after Umbra::Object::set (+0x51e) swap order with the declaration count
 // FUNCTION: 0x004678F0
 void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
 {
@@ -699,7 +726,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
             model = CreateObbModel(bounds);
             object = Umbra::Object::create(model);
             Math::Matrix4x4f world;
-            memcpy(world.m, mesh->GetWorldMatrix(), sizeof(world.m));
+            world = *static_cast<const Math::Matrix4x4f *>(static_cast<const void *>(mesh->GetWorldMatrix()));
             Math::Matrix4x4f transposed;
             Math::Matrix4x4f transform = *world.Transpose(&transposed);
             object->setObjectToCellMatrix(transform.m);
@@ -740,7 +767,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         model = Umbra::OBBModel::create(AsUmbraVec3(center), AsUmbraVec3(halfExtents));
         object = Umbra::Object::create(model);
         Math::Matrix4x4f world;
-        memcpy(world.m, node->GetWorldMatrix(), sizeof(world.m));
+        world = *static_cast<const Math::Matrix4x4f *>(static_cast<const void *>(node->GetWorldMatrix()));
         Math::Matrix4x4f transposed;
         Math::Matrix4x4f transform = *world.Transpose(&transposed);
         object->setObjectToCellMatrix(transform.m);

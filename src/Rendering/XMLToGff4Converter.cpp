@@ -1583,7 +1583,6 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeMesh(XML_Document_Node *
     out->SetByteField(out->GetTemplateView().FindFieldById(0x18be), (const unsigned char *)&value);
 }
 
-// NONMATCHING: 42 bytes differ; VC8 swaps edi and ebp roles (out vs indexAttr) and schedules idx=-1 before cmp over exact-size 573 bytes
 // FUNCTION: 0x0059EEC0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLNode(XML_Document_Node *node, Gff4::FlatRef *out, bool flag)
 {
@@ -1595,8 +1594,8 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNode(XML_Document_Node *node
     {
         ECBase::ECString *indexAttr = &node->GetAttribute(L"Index", g_emptyString);
         ECBase::ECString *boneAttr = &node->GetAttribute(L"BoneIndex", g_emptyString);
-        unsigned int idx = -1;
-        if (indexAttr->size() != 0)
+        unsigned int idx;
+        if (indexAttr->size() != 0 ? (idx = -1, true) : (idx = -1, false))
         {
             idx = indexAttr->WideToLongSigned();
             unsigned int n = idx + 1;

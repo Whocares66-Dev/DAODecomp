@@ -135,7 +135,8 @@ void GraphicsStructures::SpriteParticle::GetNormal(Vector3f &out)
 }
 
 // FUNCTION: 0x0057BDF0
-void __cdecl Vector3::NormalizedPair(const Vector3 &a, const Vector3 &b, float *outA, float *outB)
+inline __declspec(noinline) void __cdecl Vector3::NormalizedPair(const Vector3 &a, const Vector3 &b, float *outA,
+                                                                 float *outB)
 {
     const float lengthSqA = a.Dot(a);
     const float lengthSqB = b.Dot(b);
@@ -164,7 +165,7 @@ void __cdecl Vector3::NormalizedPair(const Vector3 &a, const Vector3 &b, float *
 
 // From src/Core/0x0057BEC0_Vector3_Normalized.cpp
 // FUNCTION: 0x0057BEC0
-Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 &in)
+inline __declspec(noinline) Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 &in)
 {
     float len2 = in.x * in.x + in.y * in.y + in.z * in.z;
     float r;
@@ -502,7 +503,6 @@ static __forceinline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &
     return true;
 }
 
-// NONMATCHING: 151 bytes differ; VC8 swaps ebx/edi between params and updateContext (and rotates scratch regs) after Vector3::Normalized/NormalizedPair moved into this TU
 // FUNCTION: 0x0057C7B0
 void GraphicsStructures::SpriteParticle::UpdateOrientation(void *updateContext, void *params, float dt)
 {
