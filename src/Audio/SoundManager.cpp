@@ -57,11 +57,11 @@ static __forceinline ECBase::ECString *StringArgument(const ECBase::ECString &va
 
 struct __declspec(align(16)) Work
 {
-    float v[3];
+    Vector3 v;
     float gap0;
-    float fwd[3];
+    Vector3 fwd;
     float gap[1];
-    float up[3];
+    Vector3 up;
 };
 
 extern CRules *g_rules;
@@ -592,19 +592,17 @@ void SoundManager::SetListenerOrientationFromQuat(float *quat)
 {
     Work w;
 
-    w.v[0] = 0.0f;
-    w.v[1] = 1.0f;
-    w.v[2] = 0.0f;
-    Quaternion::RotateVector(reinterpret_cast<Vector3 *>(w.up), reinterpret_cast<const Quaternion *>(quat),
-                             reinterpret_cast<const Vector3 *>(w.v));
+    w.v.x = 0.0f;
+    w.v.y = 1.0f;
+    w.v.z = 0.0f;
+    Quaternion::RotateVector(&w.up, reinterpret_cast<const Quaternion *>(quat), &w.v);
 
-    w.v[0] = 0.0f;
-    w.v[1] = 0.0f;
-    w.v[2] = -1.0f;
-    Quaternion::RotateVector(reinterpret_cast<Vector3 *>(w.fwd), reinterpret_cast<const Quaternion *>(quat),
-                             reinterpret_cast<const Vector3 *>(w.v));
+    w.v.x = 0.0f;
+    w.v.y = 0.0f;
+    w.v.z = -1.0f;
+    Quaternion::RotateVector(&w.fwd, reinterpret_cast<const Quaternion *>(quat), &w.v);
 
-    SetListenerOrientation(w.up, w.fwd);
+    SetListenerOrientation(&w.up.x, &w.fwd.x);
 }
 
 // FUNCTION: 0x005B6530
@@ -813,14 +811,13 @@ void SoundEventInstance::SetOrientationFromQuat(const float *quat_xyzw)
 {
     if (content)
     {
-        __declspec(align(16)) float out[4];
-        __declspec(align(16)) float v[4];
-        v[0] = 0.0f;
-        v[1] = 1.0f;
-        v[2] = 0.0f;
-        Quaternion::RotateVector(reinterpret_cast<Vector3 *>(out), reinterpret_cast<const Quaternion *>(quat_xyzw),
-                                 reinterpret_cast<const Vector3 *>(v));
-        content->Set3DOrientation(out);
+        __declspec(align(16)) Vector3 out;
+        __declspec(align(16)) Vector3 v;
+        v.x = 0.0f;
+        v.y = 1.0f;
+        v.z = 0.0f;
+        Quaternion::RotateVector(&out, reinterpret_cast<const Quaternion *>(quat_xyzw), &v);
+        content->Set3DOrientation(&out.x);
     }
 }
 
@@ -1259,7 +1256,7 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
     static int s_testPercent = 100;
     Math::Vector4f a;
     Math::Vector4f b;
-    Math::Vector4f c;
+    __declspec(align(16)) Vector3 c;
     float dist;
     float occ;
     float info;
@@ -1307,8 +1304,8 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
         _ReadWriteBarrier();
         __m128 left = b.v;
         _ReadWriteBarrier();
-        c.v = _mm_sub_ps(left, right);
-        if (Vector3::Magnitude(reinterpret_cast<const Vector3 &>(c)) > 0.05f)
+        _mm_store_ps(&c.x, _mm_sub_ps(left, right));
+        if (Vector3::Magnitude(c) > 0.05f)
         {
             if (rand() % 100 > s_testPercent)
                 return;
@@ -2787,10 +2784,10 @@ bool SoundManager::EventExists(void *name)
     {
         ECBase::ECString cat;
         unsigned char *pb;
-        const wchar_t *const *cur = g_voiceCategoryNames;
+        int i = 0;
         do
         {
-            ECBase::ECString::Format(&cat, L"%s%s", folder.c_str(), *cur);
+            ECBase::ECString::Format(&cat, L"%s%s", folder.c_str(), g_voiceCategoryNames[i]);
             if (inst.content->LoadEvent(&cat, 0, true))
             {
                 if (inst.GetProperty(&g_allLinesListName, &pb))
@@ -2826,9 +2823,8 @@ bool SoundManager::EventExists(void *name)
                     _ReadWriteBarrier();
                 }
             }
-            cur++;
-        } while (reinterpret_cast<int>(cur) <
-                 reinterpret_cast<int>(g_voiceCategoryNames) + static_cast<int>(sizeof(g_voiceCategoryNames)));
+            i++;
+        } while (i < 4);
     }
     return false;
 }

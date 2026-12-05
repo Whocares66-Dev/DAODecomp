@@ -195,49 +195,52 @@ static __forceinline float ReadReal(StructReader *reader, unsigned id, const flo
 static __forceinline unsigned PreloadCount(const char *data, unsigned offset)
 {
     if (data && offset != ~0u)
-        return *reinterpret_cast<const unsigned *>(data + offset);
+    {
+        unsigned value;
+        memcpy(&value, data + offset, sizeof(value));
+        return value;
+    }
     return 0;
+}
+
+template <bool SplitAdd> static __forceinline Gff4::ListReader ReadListImpl(StructReader *reader, unsigned id)
+{
+    Gff4::Field *field = FieldById(reader, id);
+    if (field)
+    {
+        int fieldOffset = field->offset;
+        int offset;
+        memcpy(&offset, reader->dataPtr + fieldOffset, sizeof(offset));
+        if (offset != -1)
+        {
+            unsigned type = static_cast<unsigned short>(field->typeWord);
+            Gff4::ImageHeader *image = reader->image;
+            unsigned size = reader->imageSize;
+            unsigned base = reinterpret_cast<unsigned>(image);
+            unsigned address;
+            if (SplitAdd)
+            {
+                unsigned data = base + image->dataBase;
+                address = data + offset;
+            }
+            else
+            {
+                address = base + image->dataBase + offset;
+            }
+            return Gff4::ListReader(address, base, size, type);
+        }
+    }
+    return Gff4::ListReader(0, 0, 0, ~0u);
 }
 
 static __forceinline Gff4::ListReader ReadList(StructReader *reader, unsigned id)
 {
-    Gff4::Field *field = FieldById(reader, id);
-    if (field)
-    {
-        int fieldOffset = field->offset;
-        int offset = *reinterpret_cast<const int *>(reader->dataPtr + fieldOffset);
-        if (offset != -1)
-        {
-            unsigned type = static_cast<unsigned short>(field->typeWord);
-            Gff4::ImageHeader *image = reader->image;
-            unsigned size = reader->imageSize;
-            unsigned base = reinterpret_cast<unsigned>(image);
-            unsigned address = base + image->dataBase + offset;
-            return Gff4::ListReader(address, base, size, type);
-        }
-    }
-    return Gff4::ListReader(0, 0, 0, ~0u);
+    return ReadListImpl<false>(reader, id);
 }
 
 static __forceinline Gff4::ListReader ReadCurveList(StructReader *reader, unsigned id)
 {
-    Gff4::Field *field = FieldById(reader, id);
-    if (field)
-    {
-        int fieldOffset = field->offset;
-        int offset = *reinterpret_cast<const int *>(reader->dataPtr + fieldOffset);
-        if (offset != -1)
-        {
-            unsigned type = static_cast<unsigned short>(field->typeWord);
-            Gff4::ImageHeader *image = reader->image;
-            unsigned size = reader->imageSize;
-            unsigned base = reinterpret_cast<unsigned>(image);
-            unsigned data = base + image->dataBase;
-            unsigned address = data + offset;
-            return Gff4::ListReader(address, base, size, type);
-        }
-    }
-    return Gff4::ListReader(0, 0, 0, ~0u);
+    return ReadListImpl<true>(reader, id);
 }
 
 static __forceinline Gff4::ListPtr ReadActionList(StructReader *reader, unsigned id)
@@ -247,7 +250,8 @@ static __forceinline Gff4::ListPtr ReadActionList(StructReader *reader, unsigned
     if (field)
     {
         int fieldOffset = field->offset;
-        int offset = *reinterpret_cast<const int *>(reader->dataPtr + fieldOffset);
+        int offset;
+        memcpy(&offset, reader->dataPtr + fieldOffset, sizeof(offset));
         if (offset != -1)
         {
             Gff4::ImageHeader *image = reader->image;
@@ -1034,21 +1038,6 @@ static __forceinline void CopyPosition(CutscenePlayer::BindRecord::Float3 &dest,
 template __declspec(noinline) void std::vector<CutscenePlayer::BindRecord>::push_back(
     const CutscenePlayer::BindRecord &);
 
-struct BindRecordStorage
-{
-    __declspec(align(4)) char bytes[sizeof(CutscenePlayer::BindRecord)];
-    __forceinline BindRecordStorage()
-    {
-        CutscenePlayer::BindRecord *record = reinterpret_cast<CutscenePlayer::BindRecord *>(this);
-        record->finalOri.x = 0.0f;
-        record->finalOri.y = 0.0f;
-        record->finalOri.z = 0.0f;
-        record->finalOri.w = 1.0f;
-        typedef ECBase::ECDynArray<ECBase::ECString> Names;
-        record->animationTreeNames.Names::ECDynArray(0);
-    }
-};
-
 // FUNCTION: 0x007E30B0
 bool CutscenePlayer::BindObjectToActor(volatile int actorId, CCObject *object, bool putBack)
 {
@@ -1068,7 +1057,7 @@ bool CutscenePlayer::BindObjectToActor(volatile int actorId, CCObject *object, b
             CCPlaceable *placeable = obj->AsPlaceable();
             if (iVar4 == 0 && placeable == 0)
                 goto null_object;
-            actor->bindRecord = reinterpret_cast<BindRecord *>(new BindRecordStorage);
+            actor->bindRecord = new BindRecord();
             if (actor->bindRecord != 0)
             {
                 if (iVar4 != 0)
