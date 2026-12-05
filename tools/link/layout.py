@@ -1702,6 +1702,47 @@ def exe_data_order(ex, items_path=None, tu_path=TU_MAP):
     return out
 
 
+def _crt_start(map_path, groups, syms):
+    """Lowest .text VA of a libcmt member in the map: matches both LIBCMT:* archive
+    members and extracted libobjs/libcmt/*.obj members (via libobjs/placement.json,
+    excluding basenames shared with other prebuilt libraries)."""
+    unique_libcmt = set()
+    libcmt_comdats = set()
+    placement_path = Path(map_path).parent / "libobjs" / "placement.json"
+    if placement_path.is_file():
+        placement = json.loads(placement_path.read_text(encoding="utf-8"))
+        by_base = collections.defaultdict(set)
+        for r in placement:
+            by_base[Path(r["path"]).name.lower()].add(r.get("lib"))
+            if r.get("lib") == "libcmt":
+                libcmt_comdats.update(r.get("comdats", ()))
+        unique_libcmt = {b for b, libs in by_base.items() if libs == {"libcmt"}}
+    else:
+        # Fallback when measuring a copied .map without sibling libobjs/placement.json
+        libcmt_comdats = {
+            "??1type_info@@UAE@XZ",
+            "_WinMainCRTStartup",
+            "___security_init_cookie",
+            "__cinit",
+        }
+    return min(
+        (
+            a
+            for n, a, sec, off, obj in syms
+            if group_of(groups, sec, off) == ".text"
+            and (
+                obj.upper().startswith("LIBCMT:")
+                or obj.lower() in unique_libcmt
+                or (
+                    n in libcmt_comdats
+                    and (not placement_path.is_file() and re.fullmatch(r"\d+-m\.obj", obj, re.I) or placement_path.is_file())
+                )
+            )
+        ),
+        default=None,
+    )
+
+
 def measure(map_path, funcs, ex=None, items_path=None, learned=None):
     ex = ex or exe_text()
     known = {**known_addresses(learned or {}, ex), **identical_addresses(ex)}
@@ -1715,15 +1756,7 @@ def measure(map_path, funcs, ex=None, items_path=None, learned=None):
         ],
     )
     out["text"] = measure_text(groups, syms, funcs, ex, known)
-    lib_first = min(
-        (
-            a
-            for _n, a, sec, off, obj in syms
-            if obj.upper().startswith("LIBCMT:")
-            and group_of(groups, sec, off) == ".text"
-        ),
-        default=None,
-    )
+    lib_first = _crt_start(map_path, groups, syms)
     out["crt_start"] = dict(
         exe="0x%08X" % ex["crt"], ours="0x%08X" % lib_first if lib_first else None
     )
