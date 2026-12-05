@@ -1,3 +1,4 @@
+// FLAGS: /O1 /Ob1 /Oy /GS /EHsc /Gy- /GF /MT /GR
 #include <windows.h>
 
 // NVIDIA's NVAPI static library as the executable carries it: nvapi.dll is loaded on demand and every exported
@@ -9,9 +10,11 @@ struct NvapiState
     int noImplementationStatus;
 };
 
+typedef int(__cdecl *NvapiStubFn)();
+
 struct NvapiSlot
 {
-    void *function;
+    NvapiStubFn function;
     unsigned int id;
 };
 
@@ -39,7 +42,7 @@ int __cdecl NvAPI_Initialize()
         bool ok = false;
         if (query)
         {
-            int(__cdecl * initialize)() = (int(__cdecl *)())query(0x150E828);
+            NvapiStubFn initialize = (NvapiStubFn)query(0x150E828);
             if (initialize && initialize() >= 0)
                 ok = true;
         }
@@ -49,7 +52,7 @@ int __cdecl NvAPI_Initialize()
             g_nvapiState.noImplementationStatus = -3;
             for (NvapiSlot *slot = g_nvapiSlots; slot->id; ++slot)
             {
-                void *function = query(slot->id);
+                NvapiStubFn function = (NvapiStubFn)query(slot->id);
                 if (function)
                     slot->function = function;
             }
@@ -64,11 +67,23 @@ int __cdecl NvAPI_Initialize()
     return g_nvapiState.status;
 }
 
+// All 213 6-byte indirect jump stubs (`jmp dword ptr [g_nvapiSlots[n].function]`) in nvapi.lib's single .text section.
+#define NVAPI_STUB(n)                                                                                                  \
+    int __cdecl NvAPI_Stub_##n()                                                                                       \
+    {                                                                                                                  \
+        return g_nvapiSlots[n].function();                                                                             \
+    }
+
 // FUNCTION: 0x00A1E7A4
 int __cdecl FUN_00A1E7A4(int status, char *buf)
 {
     return ((int(__cdecl *)(int, char *))g_nvapiSlots[0].function)(status, buf);
 }
+
+NVAPI_STUB(1)
+NVAPI_STUB(2)
+NVAPI_STUB(3)
+NVAPI_STUB(4)
 
 // FUNCTION: 0x00A1E7C2
 int __cdecl FUN_00A1E7C2(void *buf, unsigned int *v)
@@ -82,6 +97,33 @@ int __cdecl FUN_00A1E7C8(void *buf, unsigned int *v)
     return ((int(__cdecl *)(void *, unsigned int *))g_nvapiSlots[6].function)(buf, v);
 }
 
+NVAPI_STUB(7)
+NVAPI_STUB(8)
+NVAPI_STUB(9)
+NVAPI_STUB(10)
+NVAPI_STUB(11)
+NVAPI_STUB(12)
+NVAPI_STUB(13)
+NVAPI_STUB(14)
+NVAPI_STUB(15)
+NVAPI_STUB(16)
+NVAPI_STUB(17)
+NVAPI_STUB(18)
+NVAPI_STUB(19)
+NVAPI_STUB(20)
+NVAPI_STUB(21)
+NVAPI_STUB(22)
+NVAPI_STUB(23)
+NVAPI_STUB(24)
+NVAPI_STUB(25)
+NVAPI_STUB(26)
+NVAPI_STUB(27)
+NVAPI_STUB(28)
+NVAPI_STUB(29)
+NVAPI_STUB(30)
+NVAPI_STUB(31)
+NVAPI_STUB(32)
+
 // FUNCTION: 0x00A1E86A
 int __cdecl FUN_00A1E86A(void *dev, void *s)
 {
@@ -94,14 +136,195 @@ int __cdecl FUN_00A1E870(void *dev, unsigned int id)
     return ((int(__cdecl *)(void *, unsigned int))g_nvapiSlots[34].function)(dev, id);
 }
 
+NVAPI_STUB(35)
+NVAPI_STUB(36)
+NVAPI_STUB(37)
+NVAPI_STUB(38)
+NVAPI_STUB(39)
+NVAPI_STUB(40)
+NVAPI_STUB(41)
+NVAPI_STUB(42)
+NVAPI_STUB(43)
+NVAPI_STUB(44)
+NVAPI_STUB(45)
+NVAPI_STUB(46)
+NVAPI_STUB(47)
+NVAPI_STUB(48)
+NVAPI_STUB(49)
+NVAPI_STUB(50)
+NVAPI_STUB(51)
+NVAPI_STUB(52)
+NVAPI_STUB(53)
+NVAPI_STUB(54)
+NVAPI_STUB(55)
+NVAPI_STUB(56)
+NVAPI_STUB(57)
+NVAPI_STUB(58)
+NVAPI_STUB(59)
+NVAPI_STUB(60)
+NVAPI_STUB(61)
+NVAPI_STUB(62)
+NVAPI_STUB(63)
+NVAPI_STUB(64)
+NVAPI_STUB(65)
+NVAPI_STUB(66)
+NVAPI_STUB(67)
+NVAPI_STUB(68)
+NVAPI_STUB(69)
+
 // FUNCTION: 0x00A1E948
 int __cdecl FUN_00A1E948(void *dev, int *a, int *b, int *c)
 {
     return ((int(__cdecl *)(void *, int *, int *, int *))g_nvapiSlots[70].function)(dev, a, b, c);
 }
 
+NVAPI_STUB(71)
+NVAPI_STUB(72)
+NVAPI_STUB(73)
+NVAPI_STUB(74)
+NVAPI_STUB(75)
+NVAPI_STUB(76)
+NVAPI_STUB(77)
+NVAPI_STUB(78)
+NVAPI_STUB(79)
+NVAPI_STUB(80)
+NVAPI_STUB(81)
+NVAPI_STUB(82)
+NVAPI_STUB(83)
+NVAPI_STUB(84)
+NVAPI_STUB(85)
+NVAPI_STUB(86)
+NVAPI_STUB(87)
+NVAPI_STUB(88)
+NVAPI_STUB(89)
+NVAPI_STUB(90)
+NVAPI_STUB(91)
+NVAPI_STUB(92)
+NVAPI_STUB(93)
+NVAPI_STUB(94)
+NVAPI_STUB(95)
+NVAPI_STUB(96)
+NVAPI_STUB(97)
+NVAPI_STUB(98)
+NVAPI_STUB(99)
+NVAPI_STUB(100)
+NVAPI_STUB(101)
+NVAPI_STUB(102)
+NVAPI_STUB(103)
+NVAPI_STUB(104)
+NVAPI_STUB(105)
+NVAPI_STUB(106)
+NVAPI_STUB(107)
+NVAPI_STUB(108)
+NVAPI_STUB(109)
+NVAPI_STUB(110)
+NVAPI_STUB(111)
+NVAPI_STUB(112)
+NVAPI_STUB(113)
+NVAPI_STUB(114)
+NVAPI_STUB(115)
+NVAPI_STUB(116)
+NVAPI_STUB(117)
+NVAPI_STUB(118)
+NVAPI_STUB(119)
+NVAPI_STUB(120)
+NVAPI_STUB(121)
+NVAPI_STUB(122)
+NVAPI_STUB(123)
+NVAPI_STUB(124)
+NVAPI_STUB(125)
+NVAPI_STUB(126)
+NVAPI_STUB(127)
+NVAPI_STUB(128)
+NVAPI_STUB(129)
+NVAPI_STUB(130)
+NVAPI_STUB(131)
+NVAPI_STUB(132)
+NVAPI_STUB(133)
+NVAPI_STUB(134)
+NVAPI_STUB(135)
+NVAPI_STUB(136)
+NVAPI_STUB(137)
+NVAPI_STUB(138)
+NVAPI_STUB(139)
+NVAPI_STUB(140)
+NVAPI_STUB(141)
+NVAPI_STUB(142)
+NVAPI_STUB(143)
+NVAPI_STUB(144)
+NVAPI_STUB(145)
+NVAPI_STUB(146)
+NVAPI_STUB(147)
+NVAPI_STUB(148)
+NVAPI_STUB(149)
+NVAPI_STUB(150)
+NVAPI_STUB(151)
+NVAPI_STUB(152)
+NVAPI_STUB(153)
+NVAPI_STUB(154)
+NVAPI_STUB(155)
+NVAPI_STUB(156)
+NVAPI_STUB(157)
+NVAPI_STUB(158)
+NVAPI_STUB(159)
+NVAPI_STUB(160)
+NVAPI_STUB(161)
+NVAPI_STUB(162)
+NVAPI_STUB(163)
+NVAPI_STUB(164)
+NVAPI_STUB(165)
+NVAPI_STUB(166)
+NVAPI_STUB(167)
+NVAPI_STUB(168)
+NVAPI_STUB(169)
+NVAPI_STUB(170)
+NVAPI_STUB(171)
+NVAPI_STUB(172)
+NVAPI_STUB(173)
+NVAPI_STUB(174)
+NVAPI_STUB(175)
+NVAPI_STUB(176)
+NVAPI_STUB(177)
+NVAPI_STUB(178)
+NVAPI_STUB(179)
+NVAPI_STUB(180)
+NVAPI_STUB(181)
+NVAPI_STUB(182)
+NVAPI_STUB(183)
+NVAPI_STUB(184)
+NVAPI_STUB(185)
+NVAPI_STUB(186)
+NVAPI_STUB(187)
+NVAPI_STUB(188)
+NVAPI_STUB(189)
+NVAPI_STUB(190)
+NVAPI_STUB(191)
+NVAPI_STUB(192)
+NVAPI_STUB(193)
+NVAPI_STUB(194)
+NVAPI_STUB(195)
+NVAPI_STUB(196)
+NVAPI_STUB(197)
+NVAPI_STUB(198)
+NVAPI_STUB(199)
+NVAPI_STUB(200)
+NVAPI_STUB(201)
+NVAPI_STUB(202)
+NVAPI_STUB(203)
+NVAPI_STUB(204)
+NVAPI_STUB(205)
+NVAPI_STUB(206)
+NVAPI_STUB(207)
+NVAPI_STUB(208)
+NVAPI_STUB(209)
+NVAPI_STUB(210)
+NVAPI_STUB(211)
+NVAPI_STUB(212)
+
+#undef NVAPI_STUB
+
 // Every slot starts at the no-implementation stub; the ids are the library's interface ids, the table ends at id 0.
-#define S ((void *)NvAPI_NoImplementationStub)
+#define S NvAPI_NoImplementationStub
 NvapiState g_nvapiState = {0, 0, -4};
 NvapiSlot g_nvapiSlots[214] = {
     {S, 0x6C2D048C}, {S, 0x01053FA5}, {S, 0xF951A4D1}, {S, 0x9ABDD40D}, {S, 0x20DE9260}, {S, 0xE5AC921F},

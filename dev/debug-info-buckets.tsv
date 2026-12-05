@@ -1,0 +1,30 @@
+# BioWare VC8 debug-info build buckets for DAOrigins.exe (GOG 1.05).
+#
+# Empirically proven with VC8 cl.exe + link.exe (/DEBUG /OPT:REF /OPT:ICF):
+# BioWare compiled Bucket B projects WITH debug info (/Zi or /Z7) and Bucket A
+# projects WITHOUT debug info. Under /DEBUG /OPT:ICF, VC8 folds non-EH functions
+# and .text$x __ehhandler$ stubs across both buckets while keeping EH-bearing
+# functions (std::vector::_Xlen, std::map::erase, std::list::_Incsize,
+# ~MessageFactoryEntry vs ~BindingTextEntry, IntegerToECString vs AssignInt,
+# CreateFxActor vs FxActor::CreateObject, etc.) separate across the two buckets.
+#
+# We use /Z7 (embedded CodeView .debug$S/.debug$T in each .obj) instead of /Zi
+# so parallel builds (--jobs 18) have zero .pdb lock contention and full
+# build/objcache compatibility.
+#
+# Rules (read by tools/daocheck.py and tools/link/build_objs.py):
+#   - `range` rows define contiguous main-.text VA intervals [start_va, end_va)
+#     belonging to Bucket B (/Z7). Everything outside these intervals is Bucket A
+#     (no debug info).
+#   - `file` rows override the bucket for a specific repo-relative .cpp path.
+#   - Otherwise a TU is classified by majority of its main-.text
+#     (0x00401000..0x00A6E9A0) `// FUNCTION: 0x...` addresses, with ties broken
+#     by the lowest main-.text VA.
+kind	bucket	start_or_path	end_va	flags	evidence
+range	B	0x00401000	0x004B8AE0	/Z7	Main/Engine/Online/Renderer/Messages (28 vec::_Xlen B, ~MessageFactoryEntry 0x00474FD0, PRCGUIShared 0x004B2980)
+range	B	0x004F2510	0x005B5E70	/Z7	Graphics/Renderer/Models/GUI-Engine (33 vec::_Xlen B, map::erase 0x004F3870, PrintToLogWindowMessage 0x00518460)
+range	B	0x005C5A60	0x005C81D0	/Z7	SmartData/TokenManager (vec::_Xlen B 0x005C67A0, IntegerToECString 0x005C7350)
+range	B	0x0080E280	0x0089B990	/Z7	Animation/Physics/FacialAnim (22 vec::_Xlen B, vec::_Xlen 0x00871E20, CreateFxActor 0x0084C7F0)
+range	B	0x00A1ECB0	0x00A29E50	/Z7	Late Renderer/GraphicsDriver (ScaleformRenderer/ThreadedGraphicsDriver)
+range	B	0x00A358F0	0x00A57F70	/Z7	Late Pathfinding/CResGFF/CNetLayerInternal/CSpeedTreeWind (8 vec::_Xlen B)
+file	A	src/Rendering/MaterialPass.cpp	-	-	Uses #pragma hdrstop (/Yu + /Z7 emits LNK2011 PCH type-table reference to discarded _pch.obj)

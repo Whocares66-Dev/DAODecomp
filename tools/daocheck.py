@@ -928,13 +928,98 @@ def compiler_environment(workdir, repo=None):
     return env
 
 
+DEBUG_BUCKETS_PATH = daodb.REPO / "dev" / "debug-info-buckets.tsv"
+_DEBUG_BUCKETS_CACHE = {}
+_MAIN_TEXT_LO = 0x00401000
+_MAIN_TEXT_HI = 0x00A6E9A0
+_DEBUG_FLAG_RX = re.compile(r"(?:^|\s)/Z[7iId](?:\s|$)")
+
+
+def _load_debug_info_buckets():
+    """Load BioWare's 2-bucket (/Z7 vs no-/Z7) rules from dev/debug-info-buckets.tsv."""
+    cached = _DEBUG_BUCKETS_CACHE.get("data")
+    if cached is not None:
+        return cached
+    ranges, files = [], {}
+    if DEBUG_BUCKETS_PATH.is_file():
+        for raw in DEBUG_BUCKETS_PATH.read_text(
+            encoding="utf-8", errors="replace"
+        ).splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split("\t")
+            if len(parts) < 5 or parts[0] == "kind":
+                continue
+            kind, bucket, col2, col3, fl = parts[:5]
+            fl = "" if fl in ("", "-") else fl.strip()
+            if kind == "range":
+                ranges.append((int(col2, 16), int(col3, 16), bucket.strip(), fl))
+            elif kind == "file":
+                files[col2.replace("\\", "/").strip()] = (bucket.strip(), fl)
+    data = (ranges, files)
+    _DEBUG_BUCKETS_CACHE["data"] = data
+    return data
+
+
+def debug_info_bucket(src, text=None):
+    """Return (bucket, extra_flags) for a translation unit from dev/debug-info-buckets.tsv.
+
+    Bucket B ('/Z7') matches BioWare projects compiled with debug info; Bucket A ('')
+    matches projects compiled without debug info.
+    """
+    ranges, files = _load_debug_info_buckets()
+    if not ranges and not files:
+        return "A", ""
+    p = Path(src).resolve()
+    try:
+        rel = p.relative_to(daodb.REPO.resolve()).as_posix()
+    except ValueError:
+        rel = None
+    if rel and rel in files:
+        return files[rel]
+    if text is None:
+        text = p.read_text(encoding="utf-8", errors="replace")
+    # /Yu + /Z7 emits a PCH type-table reference to the discarded _pch.obj (LNK2011).
+    if HDRSTOP.search(text):
+        return "A", ""
+    addrs = sorted(
+        {
+            int(m.group(1), 16)
+            for m in ANNOT.finditer(text)
+            if _MAIN_TEXT_LO <= int(m.group(1), 16) < _MAIN_TEXT_HI
+        }
+    )
+    if not addrs:
+        return "A", ""
+
+    def range_hit(va):
+        for lo, hi, bucket, fl in ranges:
+            if lo <= va < hi:
+                return bucket, fl
+        return "A", ""
+
+    b_hits = [(va, fl) for va in addrs for b, fl in (range_hit(va),) if b == "B"]
+    n_b = len(b_hits)
+    n_a = len(addrs) - n_b
+    if n_b > n_a or (n_b == n_a and n_b > 0 and range_hit(addrs[0])[0] == "B"):
+        return "B", b_hits[0][1] or "/Z7"
+    return "A", ""
+
+
 def source_flags(src):
+    p = Path(src)
+    text = p.read_text(encoding="utf-8", errors="replace")
     match = re.search(
         r"^\s*//\s*FLAGS:\s*(/[^\r\n]+?)\s*$",
-        src.read_text(encoding="utf-8", errors="replace"),
+        text,
         re.M,
     )
-    return match[1] if match else DEFAULT_FLAGS
+    flags = match[1] if match else DEFAULT_FLAGS
+    _bucket, dbg = debug_info_bucket(p, text)
+    if dbg and not _DEBUG_FLAG_RX.search(flags):
+        flags = flags + " " + dbg
+    return flags
 
 
 def main(*, record_attempt=False):
@@ -977,18 +1062,12 @@ def main(*, record_attempt=False):
 
 def _run_check(args, src, pe, work, *, record_attempt=False):
     flags = args.flags
-    # a file may carry its own flags (`// FLAGS: /O1 ...`): some of the game's libraries were built otherwise (the C
-    # runtime, libjpeg, parts of the STL and Scaleform optimise for size: tools/flagsearch.py, 2026-11-21)
+    # a file may carry its own flags (`// FLAGS: /O1 ...`) and/or belong to BioWare's /Z7 debug-info bucket
+    # (dev/debug-info-buckets.tsv): source_flags() combines both consistently for CLI and build_objs.py
     if flags == DEFAULT_FLAGS:
-        fm = re.search(
-            r"^\s*//\s*FLAGS:\s*(/[^\r\n]+?)\s*$",
-            src.read_text(encoding="utf-8", errors="replace"),
-            re.M,
-        )
-        if fm:
-            flags = fm.group(1)
-            if not args.json:
-                print("  (flags from the file: %s)" % flags)
+        flags = source_flags(src)
+        if flags != DEFAULT_FLAGS and not args.json:
+            print("  (flags from the file: %s)" % flags)
     code, out, obj, asm = compile_unit(src, flags.split(), work)
     if code != 0:
         print("COMPILE ERROR\n" + out)
