@@ -3,6 +3,7 @@ extern int g_lcdInitialized;
 struct LcdFunctions;
 extern LcdFunctions *g_lcdFunctions;
 extern int FUN_00908ED7();
+#pragma optimize("s", on)
 // Initializes the LCD interface when available.
 // From src/ThirdParty_LogitechLCD/0x00908F6F_FUN_00908F6F.cpp
 // FUNCTION: 0x00908F6F
@@ -26,7 +27,6 @@ struct LcdTable
     void *slot0;
     unsigned long(__stdcall *deInit)();
 };
-#pragma optimize("s", on)
 // Shuts the LCD interface down when initialized: calls the library's slot 1,
 // unloads it and clears the initialized flag.
 // FUNCTION: 0x00908F9E
@@ -39,3 +39,4 @@ unsigned long __stdcall lgLcdDeInit()
     g_lcdInitialized = 0;
     return result;
 }
+#pragma optimize("", on)
