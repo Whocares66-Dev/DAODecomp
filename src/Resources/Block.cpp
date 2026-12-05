@@ -62,27 +62,6 @@ bool dao_emit_Block_comdats(Gff4::Block *b, unsigned int offset, const unsigned 
     return b->FindChild(offset, child);
 }
 
-// FUNCTION: 0x005FE3E0
-void Gff4::Block::WriteVector4AlignedAt(unsigned int offset, __m128 *source)
-{
-    *(__m128 *)((unsigned char *)this->data + offset) = *source;
-}
-
-// FUNCTION: 0x005FEA20
-void *Gff4::Block::ReadVector3Checked(void *out, unsigned int offset, TypeWord typeWord)
-{
-    if (offset + 0x10 <= this->size)
-    {
-        CopyVector3(out, this, offset);
-        return out;
-    }
-    float *f = (float *)out;
-    f[0] = 0.0f;
-    f[1] = 0.0f;
-    f[2] = 0.0f;
-    return out;
-}
-
 // FUNCTION: 0x0062A040
 void Gff4::Block::WriteByte(unsigned int offset, unsigned char *value)
 {

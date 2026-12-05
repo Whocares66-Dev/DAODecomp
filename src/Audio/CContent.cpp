@@ -42,6 +42,13 @@ void EclipsePrivate::CContent::GetOcclusion(float *direct, float *reverb)
     *reverb = this->reverbOcclusion;
 }
 
+// FUNCTION: 0x005BDE60
+void EclipsePrivate::CContent::SetOcclusion(float directOcclusion, float reverbOcclusion)
+{
+    this->directOcclusion = directOcclusion;
+    this->reverbOcclusion = reverbOcclusion;
+}
+
 // From src/Audio/0x005BDE80_EclipsePrivate_CContent_GetPanLevel.cpp
 // FUNCTION: 0x005BDE80
 void EclipsePrivate::CContent::GetPanLevel(float *panLevel)
@@ -267,13 +274,6 @@ bool EclipsePrivate::CContent::GetProperty(ECBase::ECString *, void *)
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void EclipsePrivate::CContent::GetCategoryName(ECBase::ECString &) const
 {
-}
-
-// the exe folds this trivial body with Stub::SetFloatPair_0x10 (0x005BDE60)
-void EclipsePrivate::CContent::SetOcclusion(float directOcclusion, float reverbOcclusion)
-{
-    this->directOcclusion = directOcclusion;
-    this->reverbOcclusion = reverbOcclusion;
 }
 
 // the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)

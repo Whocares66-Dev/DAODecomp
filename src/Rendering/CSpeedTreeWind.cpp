@@ -45,7 +45,7 @@ typedef ECBase::ECDynArray<GraphicsStructures::CSpeedTreeWind::WindInstance *> W
 extern const unsigned int DAT_00AF046C;
 void *operator new(unsigned);
 void operator delete(void *) throw();
-// FUNCTION: 0x005BDE60
+// Folded with EclipsePrivate::CContent::SetOcclusion (0x005BDE60).
 void GraphicsStructures::CSpeedTreeWind::SetFloatPair_0x10(float a, float b)
 {
     gustStrengthMin = a;

@@ -165,17 +165,3 @@ bool LocString::operator!=(const LocString &other) const
 {
     return !(*this == other);
 }
-
-// FUNCTION: 0x005D40D0
-inline __declspec(noinline) LocString::LocString(const LocString &other)
-    : resolved(other.resolved), stringId(other.stringId), text(other.text)
-{
-    tlkFlag = other.tlkFlag;
-    hasText = other.hasText;
-    isLiteral = other.isLiteral;
-}
-
-LocString *dao_emit_LocString_copy(void *mem, const LocString &other)
-{
-    return ::new (mem) LocString(other);
-}

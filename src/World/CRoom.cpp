@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x005D2100..0x005D3EB0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "IntLimits.h"
 #include "CRoom.h"
 #include "Math/Vector3f.h"
@@ -33,6 +36,10 @@
 #include <string.h>
 #include <xmmintrin.h>
 #include "ECBase/ECDynArrayOps.h"
+#include "FreeLODMemoryTask.h"
+#include "Quaternion.h"
+#include "ResRef.h"
+#include <math.h>
 
 bool CRoom::EnsurePoolId(int index)
 {
@@ -119,43 +126,35 @@ static __forceinline void ResetDarkness(Math::SineFade &fade)
     fade.current = 1.0f;
 }
 
-// FUNCTION: 0x005D1FA0
-void CRoom::SetModelHandle(unsigned int index, Graphics::IBaseObject *value)
+inline FreeLODMemoryTask::FreeLODMemoryTask(unsigned int a, unsigned int b) : Multithreading::Task(7)
 {
-    modelHandles[index] = value;
+    poolA = reinterpret_cast<void *>(b);
+    poolB = reinterpret_cast<void *>(a);
 }
-
-namespace EC
-{
-// FUNCTION: 0x005D1FF0
-void __cdecl GetRoomResourceSizes(int mode, void *resourceName, bool, int *outSize, int *outGpuSize)
-{
-    ECBase::ECString *name = static_cast<ECBase::ECString *>(resourceName);
-    int &size = *outSize;
-    int &gpuSize = *outGpuSize;
-    size = 0;
-    gpuSize = 0;
-    ECResMan::ResMan *manager = ECResMan::Manager();
-    unsigned int dot = name->find_last_of(L".", ECBase::ECString::npos);
-    ECBase::ECString gpuName = name->Left(dot) + L".gpu.rim";
-    if (mode == 0)
-    {
-        size = manager->GetRimSize(name, true);
-        gpuSize += manager->GetRimSize(&gpuName, true);
-    }
-    else if (mode == 1)
-    {
-        size = manager->GetRimSize(name, mode);
-        gpuSize += manager->GetRimSize(&gpuName, true);
-    }
-}
-} // namespace EC
 
 // FUNCTION: 0x005D2100
 void CRoom::SetFadeEnabled(bool lit)
 {
     fadeEnabled = lit;
     appliedDarkness = -1.0f;
+}
+
+// From src/World/0x005D2120_EC_ModelPlacementArray_Data.cpp
+// FUNCTION: 0x005D2120
+void *EC::ModelPlacementArray::Data()
+{
+    if (count == 0)
+    {
+        return 0;
+    }
+    return base;
+}
+
+// From src/World/0x005D2130_RoomLoadingTask_RoomLoadingTask.cpp
+// FUNCTION: 0x005D2130
+RoomLoadingTask::RoomLoadingTask(CRoom *room) : Multithreading::Task(1)
+{
+    this->roomField = room;
 }
 
 // FUNCTION: 0x005D2150
@@ -199,6 +198,16 @@ void CRoom::SetSeen(int seen, int immediate)
 {
     seenState = seen;
     StartDarknessFade(seen, immediate);
+}
+
+// FUNCTION: 0x005D2230
+void IRoomLayout::QueueFreeLevelMemory(int level)
+{
+    unsigned int b = poolIds[level];
+    unsigned int a = poolIds[level + 2];
+    Multithreading::ThreadManager::Get()->QueueTask(new FreeLODMemoryTask(a, b), 0);
+    poolIds[level] = -1;
+    poolIds[level + 2] = -1;
 }
 
 // FUNCTION: 0x005D22E0
@@ -329,6 +338,7 @@ void CRoom::DeleteObjectTasks()
 
 void ProfileLoadTag(int);
 
+// NONMATCHING: 345 bytes differ; VC8 C2 sees same-TU ModelPlacementArray::Data (0x005D2120) preserves ecx and skips saving eax in esi (-2 bytes)
 // FUNCTION: 0x005D2B80
 void CRoom::QueueObjectTasks()
 {
@@ -364,6 +374,18 @@ void CRoom::QueueObjectTasks()
         objectsPending = 1;
     else
         loadState = 1;
+}
+
+// From src/World/0x005D2D30_RoomLoadingTask_Execute.cpp
+// FUNCTION: 0x005D2D30
+int RoomLoadingTask::Execute(float arg1)
+{
+    this->roomField->QueueObjectTasks();
+    this->roomField->loadingInBackground = 0;
+    typedef void(__thiscall * DelFn)(void *, int);
+    DelFn del = (DelFn)(*(void ***)this)[0];
+    del(this, 1);
+    return 3;
 }
 
 // FUNCTION: 0x005D2D60
@@ -585,6 +607,18 @@ CRoom::~CRoom()
     QueueFreeLevelMemory(0);
 }
 
+// FUNCTION: 0x005D33B0
+int IRoomLayout::GetState()
+{
+    return requestedState;
+}
+
+// FUNCTION: 0x005D33C0
+bool IRoomLayout::IsLoadPending()
+{
+    return loadState == 0;
+}
+
 // FUNCTION: 0x005D33D0
 int CRoom::GetIndex()
 {
@@ -609,6 +643,7 @@ int CRoom::GetModelPlacementCount()
     return modelPlacements.count;
 }
 
+// NONMATCHING: 210 bytes differ; VC8 C2 sees same-TU ModelPlacementArray::Data (0x005D2120) preserves ecx and skips saving eax in esi (-2 bytes)
 // FUNCTION: 0x005D3430
 void CRoom::CountModelUses(void *counts)
 {
@@ -648,6 +683,26 @@ void CRoom::CountModelUses(void *counts)
     }
 }
 
+// From src/World/0x005D3560_EC_ModelPlacementArray_SetSize.cpp
+// FUNCTION: 0x005D3560
+void EC::ModelPlacementArray::SetSize(unsigned int count)
+{
+    if (count == 0)
+    {
+        if (base != 0)
+        {
+            delete[] base;
+            base = 0;
+            unk8 = 0;
+        }
+    }
+    else if (count > (unsigned int)unk8)
+    {
+        SetCapacity(count);
+    }
+    unk4 = count;
+}
+
 // FUNCTION: 0x005D35C0
 CRoom::CRoom(int index, int roomNumber)
     : pendingEvent(0, 0), objectTasks(0), rimName(), unk314(0), unk318(1.0f), index(index), pendingObjects(0),
@@ -668,19 +723,13 @@ CRoom::CRoom(int index, int roomNumber)
     rimName = "";
 }
 
-// FUNCTION: 0x00A285D0
-bool CRoom::SeesRoom(CRoom *otherRoom)
-{
-    if (otherRoom != 0)
-        return masks.Intersects(&otherRoom->masks.vis[0]);
-    return false;
-}
-
 extern const unsigned int DAT_00AF046C;
 
 // The exe calls these out of line.
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);                 // 0x0063D330
-template __declspec(noinline) void std::vector<int>::resize(size_type);                          // 0x005AE960
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type); // 0x0063D330
+
+template __declspec(noinline) void std::vector<int>::resize(size_type); // 0x005AE960
+
 template __declspec(noinline) void std::vector<GraphicsStructures::Object *>::resize(size_type); // 0x005AE960
 
 namespace Gff4
@@ -693,6 +742,7 @@ inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const
     dst[2] = src[2];
     return dst;
 }
+
 } // namespace Gff4
 
 inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *outVector3, const void *valueRef,

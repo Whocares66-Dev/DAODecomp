@@ -44,11 +44,3 @@ void *__cdecl ECMemory::AllocateSwapped(int poolId, unsigned int size)
     void *p = ECMemory::Allocate(size, poolId);
     return p;
 }
-
-// FUNCTION: 0x00A28600
-bool __cdecl ECMemory::AllocateSubPools(int a, int b, void *idA, void *idB, void *extra)
-{
-    *(int *)idA = -1;
-    *(int *)idB = -1;
-    return true;
-}

@@ -1462,6 +1462,18 @@ int ScriptCommand::ISPRC(int, int)
     return 0;
 }
 
+// FUNCTION: 0x00652370
+void CCModule::SetSharedCharAreaName(ECBase::ECString name)
+{
+    sharedCharAreaName = name;
+}
+
+// FUNCTION: 0x006523D0
+void CCModule::SetSharedChar2DAName(ECBase::ECString name)
+{
+    partyPicker = name;
+}
+
 // From src/Scripting/0x00653650_ScriptCommand_PRINTRESOURCE.cpp
 // FUNCTION: 0x00653650
 int ScriptCommand::PRINTRESOURCE(int, int)

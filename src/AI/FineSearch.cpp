@@ -1,10 +1,31 @@
-#include "Pathfinding/FineSearch.h"
-#include <vector>
+// The original translation unit of the object 0x00A53640..0x00A55820 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Pathfinding/NodeWordTable.h"
+#include "Pathfinding/FineSearch.h"
 #include "Pathfinding/FineSearchBase.h"
+#include "Pathfinding/SearchEnvironment.h"
+#include "Pathfinding/Grid.h"
+#include "EC/ITimer.h"
+#include <vector>
 #include <memory>
 #include <string.h>
-#include <Pathfinding/SearchEnvironment.h>
+#include <stddef.h>
+#include <xmmintrin.h>
+
+namespace
+{
+typedef Pathfinding::NodeWordTable StdLayoutClass0;
+
+typedef char StdOffset0_words[offsetof(StdLayoutClass0, words) == 0x0 ? 1 : -1];
+
+typedef char StdOffset0_blocks[offsetof(StdLayoutClass0, blocks) == 0xC ? 1 : -1];
+
+typedef char StdOffset0_gridWidthWords[offsetof(StdLayoutClass0, gridWidthWords) == 0x1C ? 1 : -1];
+
+typedef char StdOffset0_unk20[offsetof(StdLayoutClass0, unk20) == 0x20 ? 1 : -1];
+
+} // namespace
 
 using namespace Pathfinding;
 
@@ -79,6 +100,107 @@ struct NodeRef
     }
 };
 
+namespace Pathfinding
+{
+// Preserve the checked iterator and volatile increment emitted by the original.
+template <class T> struct VectorAccess : std::vector<T>
+{
+
+    struct iterator : std::_Iterator_base
+    {
+        T *position;
+        iterator() : position(0)
+        {
+        }
+        iterator(T *p, const std::_Container_base *owner)
+        {
+            if (!(owner && ((const VectorAccess *)owner)->_Myfirst <= p && p <= ((const VectorAccess *)owner)->_Mylast))
+                _invalid_parameter_noinfo();
+            _Mycont = owner;
+            position = p;
+        }
+        T &operator*() const
+        {
+            if (!_Mycont)
+                _invalid_parameter_noinfo();
+            if (!(position < ((const VectorAccess *)_Mycont)->_Mylast))
+                _invalid_parameter_noinfo();
+            return *position;
+        }
+        iterator &operator++()
+        {
+            if (!_Mycont)
+                _invalid_parameter_noinfo();
+            if (!(position < ((const VectorAccess *)_Mycont)->_Mylast))
+                _invalid_parameter_noinfo();
+            ++static_cast<T *volatile &>(position);
+            return *this;
+        }
+        bool operator==(const iterator &other) const
+        {
+            if (!(_Mycont && _Mycont == other._Mycont))
+                _invalid_parameter_noinfo();
+            return position == other.position;
+        }
+        bool operator!=(const iterator &other) const
+        {
+            return !(*this == other);
+        }
+    };
+    iterator begin()
+    {
+        return iterator(this->_Myfirst, (const std::_Container_base *)this);
+    }
+    iterator finish()
+    {
+        return iterator(this->_Mylast, (const std::_Container_base *)this);
+    }
+};
+
+} // namespace Pathfinding
+
+__forceinline unsigned clampCost(float cost)
+{
+    unsigned value = (unsigned)(cost * 2.0);
+    if (value >= 4096)
+        value = 4095;
+    return value & 8191;
+}
+
+__forceinline unsigned pack(float g, float h)
+{
+    unsigned gq = clampCost(g);
+    unsigned hq = clampCost(h);
+    return ((hq | 0xfffe8000u) << 13) | (gq & 8191);
+}
+
+// From src/AI/0x00A53640_Pathfinding_NodeWordTable_SetGridWidth.cpp
+// FUNCTION: 0x00A53640
+void Pathfinding::NodeWordTable::SetGridWidth(int width)
+{
+    gridWidthWords = (unsigned int)(width + 0xf) >> 4;
+}
+
+// From src/AI/0x00A53650_Pathfinding_NodeWordTable_BlockIndex.cpp
+// FUNCTION: 0x00A53650
+int Pathfinding::NodeWordTable::BlockIndex(unsigned int node)
+{
+    return (int)(((node >> 4) & 0xfff) * gridWidthWords + (node >> 0x14));
+}
+
+// From src/AI/0x00A53670_Pathfinding_NodeWordTable_CellInBlock.cpp
+// FUNCTION: 0x00A53670
+int Pathfinding::NodeWordTable::CellInBlock(unsigned int node)
+{
+    return (int)(((node >> 0x10) & 0xf) + (node & 0xf) * 0x10);
+}
+
+// FUNCTION: 0x00A53690
+unsigned int Pathfinding::FineSearch::HeapSize()
+{
+    return heapCount;
+}
+
 // From src/AI/0x00A536A0_Pathfinding_FineSearch_NodeF.cpp
 // FUNCTION: 0x00A536A0
 float FineSearch::NodeF()
@@ -113,6 +235,165 @@ __declspec(noinline) bool FineSearch::IsWorse::operator()(const unsigned int &a,
         }
     }
     return false;
+}
+
+// FUNCTION: 0x00A53850
+int Pathfinding::FineSearch::HeapFront()
+{
+    return heap[0];
+}
+
+// From src/AI/0x00A53F90_Pathfinding_NodeWordTable_NodeWordTable.cpp
+// FUNCTION: 0x00A53F90
+Pathfinding::NodeWordTable::NodeWordTable()
+{
+    gridWidthWords = 0;
+    unk20 = 0;
+}
+
+// From src/AI/0x00A540F0_Pathfinding_NodeWordTable_NodeWordTable.cpp
+// FUNCTION: 0x00A540F0
+Pathfinding::NodeWordTable::~NodeWordTable()
+{
+    blocks.resize(0);
+}
+
+// From src/AI/0x00A541C0_Pathfinding_NodeWordTable_Clear.cpp
+// FUNCTION: 0x00A541C0
+void Pathfinding::NodeWordTable::Clear()
+{
+    words.clear();
+    blocks.resize(blocks.size() < 10 ? blocks.size() : 10, std::vector<NodeWord>());
+    unsigned int n = blocks.size();
+    while (n > 0)
+    {
+        unsigned int len = blocks[n - 1].size();
+        memset(&blocks[n - 1][0], 0, len * 4);
+        --n;
+    }
+    unk20 = 0;
+}
+
+// From src/AI/0x00A54320_Pathfinding_NodeWordTable_ReadNodeWord.cpp
+// FUNCTION: 0x00A54320
+void Pathfinding::NodeWordTable::ReadNodeWord(unsigned int node, unsigned int *out)
+{
+    unsigned int key = BlockIndex(node);
+    std::map<unsigned int, int>::iterator it = words.find(key);
+    if (it != words.end())
+    {
+        std::vector<NodeWord> &b = blocks[it->second];
+        *out = b[CellInBlock(node)].bits;
+        return;
+    }
+    if (unk20 < blocks.size())
+    {
+        unsigned int orig = node;
+        node = BlockIndex(orig);
+        words[node] = unk20;
+        std::vector<NodeWord> &b = blocks[unk20];
+        *out = b[CellInBlock(orig)].bits;
+        ++unk20;
+        return;
+    }
+    ++unk20;
+    key = BlockIndex(node);
+    words[key] = blocks.size();
+    blocks.resize(blocks.size() + 1);
+    std::vector<NodeWord> &newBlock = blocks[blocks.size() - 1];
+    NodeWord zero;
+    memset(&zero, 0, sizeof zero);
+    newBlock.resize(0x100, zero);
+    std::vector<NodeWord> &b = blocks[blocks.size() - 1];
+    *out = b[CellInBlock(node)].bits;
+}
+
+// From src/AI/0x00A54590_Pathfinding_NodeWordTable_NodeWordRef.cpp
+// FUNCTION: 0x00A54590
+unsigned int &Pathfinding::NodeWordTable::NodeWordRef(unsigned int node)
+{
+    unsigned int key = BlockIndex(node);
+    std::map<unsigned int, int>::iterator it = words.find(key);
+    if (it != words.end())
+    {
+        std::vector<NodeWord> &b = blocks[it->second];
+        return b[CellInBlock(node)].bits;
+    }
+    if (unk20 < blocks.size())
+    {
+        unsigned int orig = node;
+        unsigned int u = ++unk20;
+        node = BlockIndex(orig);
+        words[node] = u - 1;
+        std::vector<NodeWord> &b = blocks[unk20 - 1];
+        return b[CellInBlock(orig)].bits;
+    }
+    ++unk20;
+    key = BlockIndex(node);
+    words[key] = blocks.size();
+    blocks.resize(blocks.size() + 1);
+    std::vector<NodeWord> &newBlock = blocks[blocks.size() - 1];
+    NodeWord zero;
+    memset(&zero, 0, sizeof zero);
+    newBlock.resize(0x100, zero);
+    std::vector<NodeWord> &b = blocks[blocks.size() - 1];
+    return b[CellInBlock(node)].bits;
+}
+
+// From src/AI/0x00A547F0_Pathfinding_NodeWordTable_WriteNodeWord.cpp
+// FUNCTION: 0x00A547F0
+void Pathfinding::NodeWordTable::WriteNodeWord(unsigned node, unsigned *value)
+{
+    unsigned v;
+    std::map<unsigned, int>::iterator it = words.find(BlockIndex(node));
+    if (it != words.end())
+    {
+        v = *value;
+        blocks[it->second][CellInBlock(node)].bits = v;
+        return;
+    }
+    if (unk20 < blocks.size())
+    {
+        ++unk20;
+        words[BlockIndex(node)] = unk20 - 1;
+        unsigned v = *value;
+        blocks[unk20 - 1][CellInBlock(node)].bits = v;
+        return;
+    }
+    ++unk20;
+    {
+        unsigned key = BlockIndex(node);
+        words[key] = blocks.size();
+    }
+    unsigned n = blocks.size();
+    blocks.resize(n + 1);
+    std::vector<NodeWord> &newBlock = blocks[blocks.size() - 1];
+    NodeWord zero;
+    memset(&zero, 0, sizeof zero);
+    newBlock.resize(256, zero);
+    v = *value;
+    blocks[blocks.size() - 1][CellInBlock(node)].bits = v;
+}
+
+// FUNCTION: 0x00A54A60
+Pathfinding::FineSearchBase::FineSearchBase()
+{
+    pops = 0;
+    heapCount = 0;
+}
+
+// FUNCTION: 0x00A54AB0
+Pathfinding::FineSearchBase::~FineSearchBase()
+{
+}
+
+// FUNCTION: 0x00A54AE0
+void Pathfinding::FineSearchBase::Clear()
+{
+    NodeWordTable::Clear();
+    heap.erase(heap.begin(), heap.end());
+    this->pops = 0;
+    this->heapCount = 0;
 }
 
 // FUNCTION: 0x00A54B30
@@ -247,6 +528,49 @@ void Pathfinding::FineSearch::SiftUpNode(unsigned node)
     }
 }
 
+// FUNCTION: 0x00A552E0
+void Pathfinding::FineSearch::PushOpenNode(unsigned parent, unsigned node, SearchEnvironment *cost, unsigned goal)
+{
+    unsigned n = node;
+    FineSearch *self = this;
+    unsigned *parentW = &self->NodeWordRef(parent);
+    unsigned *w = &self->NodeWordRef(n);
+    float h = cost->Cost(n, goal, goal);
+    unsigned code = ((((n >> 16) - (parent >> 16)) * 3 - (parent & 0xffff)) + 4 + n) << 26;
+    *w = (*w & 0xc3ffffff) | (code & 0x3c000000);
+    float turn;
+    unsigned pc = ((*parentW >> 26) & 0xf);
+    unsigned nc = ((*w >> 26) & 0xf);
+    unsigned bend = nc;
+    if (pc == nc)
+        bend = 0;
+    else if (!pc)
+        bend = pc;
+    turn = bend == 0 ? 0.0f : 1.0f;
+    unsigned gp = *parentW & 0x1fff;
+    float gh = (float)gp * 0.5f;
+    float c = cost->Cost(parent, n, goal);
+    float g = c + gh + turn;
+    unsigned gq = (unsigned)(g * 2.0f);
+    if (gq >= 0x1000)
+    {
+        gq = 0xfff;
+    }
+    *w = (*w & 0xffffe000) | (gq & 0x1fff);
+    unsigned hq = (unsigned)(h * 2.0f);
+    if (hq >= 0x1000)
+    {
+        hq = 0xfff;
+    }
+    *w = ((hq & 0x1fff) | 0xfffe0000) << 13 | (*w & 0xfc001fff);
+    self->HeapPush(n, w);
+    if (h < self->keptH)
+    {
+        self->keptNode = n;
+        self->keptH = h;
+    }
+}
+
 // FUNCTION: 0x00A55480
 void Pathfinding::FineSearch::RelaxOpenNode(unsigned p1, unsigned p2, SearchEnvironment *env, unsigned p4)
 {
@@ -269,8 +593,67 @@ void Pathfinding::FineSearch::RelaxOpenNode(unsigned p1, unsigned p2, SearchEnvi
     }
 }
 
-// folded in the exe with Stub::GetDword_0x34 (0x00A53690)
-unsigned int Pathfinding::FineSearch::HeapSize()
+// NONMATCHING: 366 bytes differ; VC8 swaps ebx/edi between environment and start/current in the merged FineSearch TU, preventing tail-merge at found: (639 vs 609 bytes)
+// FUNCTION: 0x00A555B0
+bool FineSearch::Search(SearchEnvironment *environment, unsigned start, unsigned goal, std::vector<unsigned> *outPath,
+                        EC::ITimer *timer, float timeLimit, int width)
 {
-    return heapCount;
+    typedef double(__thiscall * TimerUpdate)(EC::ITimer *, float);
+    ((TimerUpdate)(*(void ***)timer)[1])(timer, 0.0f);
+    bool keepGoing = true;
+    Clear();
+    SetGridWidth(width);
+    unsigned g = goal;
+    unsigned st = start;
+    keptNode = st;
+    float h = environment->Cost(st, g, g);
+    keptH = h;
+    width = pack(0.0f, h);
+    expansions = 0;
+    ((VectorAccess<unsigned> *)outPath)->resize(0, 0);
+    HeapPush(st, (unsigned *)&width);
+
+    unsigned current;
+    while (keepGoing)
+    {
+        current = HeapFront();
+        width = current;
+        HeapPop();
+        ++expansions;
+        if (current == goal)
+            goto found;
+        ((VectorAccess<unsigned> *)&successors)->resize(0, 0);
+        environment->GetSuccessors(current, &successors);
+        VectorAccess<unsigned>::iterator it;
+        for (it = ((VectorAccess<unsigned> *)&successors)->begin();
+             it != ((VectorAccess<unsigned> *)&successors)->finish(); ++it)
+        {
+            unsigned node = *it;
+            int state = NodeState(node);
+            switch (state)
+            {
+            case 0:
+                RelaxOpenNode(width, node, environment, goal);
+                break;
+            case 2:
+                PushOpenNode(width, node, environment, goal);
+                break;
+            }
+            if (timer->SinceUpdate() > timeLimit)
+            {
+                keepGoing = false;
+                break;
+            }
+        }
+        if (HeapSize() <= 0)
+            break;
+    }
+    keepGoing = false;
+    BuildPath(environment, keptNode, outPath);
+    goto cleanup;
+found:
+    BuildPath(environment, current, outPath);
+cleanup:
+    Clear();
+    return keepGoing;
 }

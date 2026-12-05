@@ -566,6 +566,13 @@ ECBase::ECString *CCParty::GetDogNameString()
     return &dogName;
 }
 
+// From src/World/0x0062EE20_CCModule_GetPartyPicker.cpp
+// FUNCTION: 0x0062EE20
+ECBase::ECString CCModule::GetPartyPicker()
+{
+    return partyPicker;
+}
+
 // Inline linkage keeps VC8 from propagating the callee's register usage into
 // RegisterClass.
 // FUNCTION: 0x0062EF80

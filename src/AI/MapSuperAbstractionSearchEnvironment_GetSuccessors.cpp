@@ -3,38 +3,10 @@
 
 #define PATHFINDING_MAP_ABSTRACTION_SEARCH_ENVIRONMENT_IMPLEMENTATION
 #include "Pathfinding/MapAbstraction.h"
+#include "Pathfinding/MapAbstractionSearchEnvironment.h"
+#include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"
+#include "Pathfinding/World.h"
 #include <deque>
-
-namespace Pathfinding
-{
-struct Block3
-{
-    int *first;
-    int *last;
-    int *end;
-    void Tidy()
-    {
-        if (first != 0)
-        {
-            ::operator delete(first);
-        }
-        first = 0;
-        last = 0;
-        end = 0;
-    }
-};
-
-struct BlockList
-{
-    int *first;
-    int *last;
-    unsigned size() const
-    {
-        return first == 0 ? 0 : (unsigned)(last - first);
-    }
-};
-
-} // namespace Pathfinding
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -42,138 +14,6 @@ using namespace Pathfinding;
 
 namespace Pathfinding
 {
-struct Binding
-{
-    unsigned int a;
-    int b;
-    unsigned char c;
-    unsigned char pad[3];
-};
-
-struct BindingVec
-{
-    Binding *first;
-    Binding *last;
-    Binding *end;
-
-    unsigned int size() const
-    {
-        return first == 0 ? 0 : (unsigned int)(last - first);
-    }
-    bool empty() const
-    {
-        return size() == 0;
-    }
-    Binding &operator[](unsigned int i)
-    {
-        if (first == 0 || !(i < size()))
-        {
-            _invalid_parameter_noinfo();
-        }
-        return first[i];
-    }
-    void pop_back()
-    {
-        if (first != 0 && size() != 0)
-        {
-            last = last - 1;
-        }
-    }
-};
-
-struct SuperPlace
-{
-    unsigned int block;
-    int entrance;
-    unsigned char place;
-    unsigned char pad[3];
-};
-
-struct SuperPlaceVec
-{
-    SuperPlace *first;
-    SuperPlace *last;
-    SuperPlace *end;
-
-    unsigned int size() const
-    {
-        return first == 0 ? 0 : (unsigned int)(last - first);
-    }
-    bool empty() const
-    {
-        return size() == 0;
-    }
-    SuperPlace &operator[](unsigned int i)
-    {
-        if (first == 0 || !(i < size()))
-        {
-            _invalid_parameter_noinfo();
-        }
-        return first[i];
-    }
-    void pop_back()
-    {
-        if (first != 0 && size() != 0)
-        {
-            last = last - 1;
-        }
-    }
-};
-
-struct ListRef
-{
-    union {
-        unsigned int *ptr;
-        unsigned int count;
-    };
-    int index;
-    int pad[2];
-};
-
-} // namespace Pathfinding
-
-struct UintVec
-{
-    unsigned int *first;
-    unsigned int *last;
-    __forceinline unsigned int &operator[](unsigned int i)
-    {
-        if (!(i < (first == 0 ? 0u : (unsigned int)(last - first))))
-        {
-            _invalid_parameter_noinfo();
-        }
-        return *(first + i);
-    }
-};
-
-__forceinline unsigned int checkedBytes(unsigned char *first, unsigned char *last)
-{
-    return first == 0 ? 0 : (unsigned int)(last - first);
-}
-
-__forceinline int checkedCount(Pathfinding::Block *first, Pathfinding::Block *last)
-{
-    return first == 0 ? 0 : int(last - first);
-}
-
-__forceinline short addBlock(int block, int delta)
-{
-    return (short)(block + delta);
-}
-
-#include "Pathfinding/MapAbstractionSearchEnvironment.h"
-#include "Pathfinding/World.h"
-#include "Location.h"
-
-namespace std
-{
-template __declspec(noinline) unsigned int vector<unsigned int>::size() const;
-
-}
-
-namespace Pathfinding
-{
-// Preserve the checked inline operations while size() remains an external call.
 struct RouteVectorAccess : std::vector<unsigned int>
 {
     bool Empty() const
@@ -197,63 +37,6 @@ struct RouteVectorAccess : std::vector<unsigned int>
 
 } // namespace Pathfinding
 
-template <class T> struct AllocationGuard
-{
-    T *ptr;
-    __forceinline AllocationGuard(T *p) : ptr(p)
-    {
-    }
-    __forceinline ~AllocationGuard() throw()
-    {
-        if (ptr)
-            ::operator delete(ptr);
-    }
-    __forceinline void release()
-    {
-        ptr = 0;
-    }
-};
-
-namespace Pathfinding
-{
-struct AreaGrid
-{
-    char pad0[0x20];
-    int width, height;
-    char pad1[8];
-    float cellSize, clearance;
-};
-
-} // namespace Pathfinding
-
-double __cdecl ceil(double x);
-
-extern "C" int _ftol2_sse();
-
-__declspec(align(16)) struct Float4
-{
-    float x, y, z, w;
-};
-
-struct StampVec4
-{
-    float x, y, z, w;
-    StampVec4(float a, float b, float c, float d) : x(a), y(b), z(c), w(d)
-    {
-    }
-};
-
-namespace Geometry
-{
-bool __cdecl PointInTriangle(void *p, void *a, void *b, void *c);
-
-}
-
-__declspec(align(16)) struct AlignedVec4Rec
-{
-    float x, y, z, w;
-};
-
 // From src/AI/0x00A45CD0_Pathfinding_MapAbstraction_HasSecondLevel.cpp
 // FUNCTION: 0x00A45CD0
 int Pathfinding::MapAbstraction::HasSecondLevel()
@@ -269,6 +52,23 @@ int Pathfinding::MapAbstraction::HasSecondLevel()
         size = (int)(((int *)Storage(blocks).last) - first);
     }
     return (size != blockRows * blockColumns) ? 1 : 0;
+}
+
+// From
+// src/AI/0x00A45D10_Pathfinding_MapSuperAbstractionSearchEnvironment_GetSuccessors.cpp
+// FUNCTION: 0x00A45D10
+void Pathfinding::MapSuperAbstractionSearchEnvironment::GetSuccessors(unsigned int node, void *outNodes)
+{
+    std::vector<SuperPair> nbrs;
+    ((MapAbstraction *)field_0x8)->SuperNeighbours(node >> 16, node & 0xffff, &nbrs);
+    std::vector<unsigned int> *out = (std::vector<unsigned int> *)outNodes;
+    for (unsigned int i = 0; i < nbrs.size(); i++)
+    {
+        const SuperPair &v = nbrs[i];
+        unsigned int l = nbrs[i].lo;
+        node = ((unsigned int)v.hi << 16) | l;
+        out->push_back(node);
+    }
 }
 
 // From

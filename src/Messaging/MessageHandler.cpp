@@ -32,12 +32,6 @@ namespace Messages
 {
 namespace Private
 {
-// FUNCTION: 0x0067BC60
-bool MessageHandler::Handle_CCAreaReceiver(void *receiver, void *message)
-{
-    char *r = receiver ? (char *)receiver - 0xd4 : 0;
-    return (((Target *)(r + adjust))->*handlerFn)(message);
-}
 } // namespace Private
 } // namespace Messages
 

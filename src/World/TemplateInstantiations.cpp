@@ -23,13 +23,6 @@ class GameObject
     virtual unsigned int GetId();
 };
 
-// From src/World/0x0067FBF0_CCArea_RemoveFromMobileObjectList.cpp
-// FUNCTION: 0x0067FBF0
-void CCArea::RemoveFromMobileObjectList(unsigned int id)
-{
-    reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&creatures)->RemoveValue(id);
-}
-
 // From src/World/0x00686080_Map_Map.cpp
 // FUNCTION: 0x00686080 WStringMap<float>::WStringMap
 template <> inline __declspec(noinline) WStringMap<float>::WStringMap(float value)

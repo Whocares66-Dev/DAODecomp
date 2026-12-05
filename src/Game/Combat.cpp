@@ -22,51 +22,6 @@ static __forceinline Math::Vector4f *MakeSideVector(Math::Vector4f &dir, Math::V
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-// From src/Game/0x0067C750_Combat_LineOfSight.cpp
-// FUNCTION: 0x0067C750
-bool Combat::LineOfSight(CCObject *source, CCObject *target, unsigned int ignoreId, const Math::Vector4f *from)
-{
-    CCArea *area = source->GetArea();
-    if (area)
-    {
-        Math::Vector4f dir, p;
-        if (from)
-        {
-            p.v = from->v;
-        }
-        else
-        {
-            p.v = source->position.v;
-            CCCreature *creature = source->GetCreature();
-            if (creature)
-            {
-                dir.v = _mm_sub_ps(target->position.v, source->position.v);
-                Math::Vector4f n;
-                Vector3::Normalized(&n, MakeSideVector(dir, n));
-                CCCombatData *data = creature->combatData;
-                float off = data->RangedSightOffset(&creature->equipment);
-                dir.x = n.x * off;
-                dir.y = n.y * off;
-                dir.z = off * n.z;
-                p.v = _mm_add_ps(dir.v, p.v);
-            }
-        }
-
-        if (target->GetCreature())
-        {
-            return area->LineOfSightRaised(&p.x, &target->position.x, ignoreId, source->GetHeight(1),
-                                           target->GetHeight(1), 0x24);
-        }
-        CCPlaceable *placeable = target->AsPlaceable();
-        unsigned int flags = 4;
-        if (placeable && placeable->HasLosMask())
-            flags = 0x24;
-        return area->LineOfSightRaised(&p.x, &target->GetStrikePoint(&dir, (int)&p)->x, ignoreId, source->GetHeight(1),
-                                       0.0f, flags);
-    }
-    return false;
-}
-
 // From src/Game/0x0069F530_Combat_MergeAttackResults.cpp
 // FUNCTION: 0x0069F530
 int Combat::MergeAttackResults(int a, int b)

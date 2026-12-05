@@ -59,6 +59,33 @@
 #include "GdaTables.h"
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
+#include "Gff4/Template.h"
+#include "Gff4/Block.h"
+#include "Gff4/File.h"
+#include "Quaternion.h"
+#include "Map.h"
+#include "ECMemory/Pools.h"
+#include "dao_vc8_intrin.h"
+#include <string.h>
+#include <stdlib.h>
+#include <wchar.h>
+#include "Gff4/TemplateView.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/RootedFile.h"
+#include "Math/Vector4f.h"
+#include "Math/Vector3.h"
+#include "Elem8.h"
+#include <vector>
+#include "Gff4/ListReader.h"
+#include "ECResMan.h"
+#include "ECResMan/ResMan.h"
+#include "CClientOptions.h"
+#include "RimLoadedMessage.h"
+#include "Messages/DataStream.h"
+#include "Graphics/ISceneInstance.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "TexManager/TextureManager.h"
 
 template <>
 inline __declspec(noinline) void ECBase::ECDynArray<EventListenerEntry *>::InsertAt(EventListenerEntry *const &value,
@@ -169,9 +196,66 @@ struct ModuleIdInfo
     unsigned version;
 };
 
-#include "Gff4/Template.h"
-#include "RimLoadedMessage.h"
-#include "Messages/DataStream.h"
+namespace
+{
+enum FieldTypeCode
+{
+    kFieldTypeUint8 = 0,
+    kFieldTypeSint8 = 1,
+    kFieldTypeUint16 = 2,
+    kFieldTypeSint16 = 3,
+    kFieldTypeUint32 = 4,
+    kFieldTypeSint32 = 5,
+    kFieldTypeUint64 = 6,
+    kFieldTypeSint64 = 7,
+    kFieldTypeFloat32 = 8,
+    kFieldTypeFloat64 = 9,
+    kFieldTypeVector3f = 10,
+    kFieldTypeVector4f = 12,
+    kFieldTypeQuaternionf = 13,
+    kFieldTypeString = 14,
+    kFieldTypeColor4f = 15,
+    kFieldTypeMatrix4x4f = 16,
+    kFieldTypeTlkString = 17
+};
+
+} // namespace
+
+namespace Gff4
+{
+void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
+unsigned int __cdecl DefineWorldMapStruct(RootedFile *file);
+unsigned int __cdecl DefineMapLocationStruct(RootedFile *file);
+unsigned int __cdecl DefineModuleStruct(RootedFile *file);
+} // namespace Gff4
+
+static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
+{
+    return field->offset;
+}
+
+static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
+{
+    t.AddField(id, Gff4::FieldType(value));
+}
+
+extern CRules *g_rules;
+extern Eclipse::IGraphicsInternal *g_graphics;
+extern std::vector<ECBase::ECString> g_resourceSourceSkipNames;
+extern CClientOptions *g_ClientOptions;
+
+static __forceinline void CopyOrientation(Quaternion &out, const Quaternion &orientation)
+{
+    out.x = orientation.x;
+    out.y = orientation.y;
+    out.z = orientation.z;
+    out.w = orientation.w;
+}
+
+static __forceinline void AddNamedSource(const ECBase::ECString &name, unsigned flag, int priority, void *skip, int p6)
+{
+    ECResMan::Manager()->AddSource(&name, flag, priority, skip, 0, p6, 0);
+}
 
 // From src/World/0x005FE140_CCModule_DropAreaList.cpp
 // FUNCTION: 0x005FE140
@@ -223,6 +307,25 @@ void CCModule::GetDebugString(void *out)
     *(ECBase::ECString *)out = ((ECBase::ECString *)out)->operator+(L" ResRef:") + name;
 }
 
+// From src/Resources/0x005FE2E0_CResIFO_CResIFO.cpp
+// FUNCTION: 0x005FE2E0
+CResIFO::CResIFO(ResRef *arg) : CResGFF(0x7de, L"IFO ", arg)
+{
+    strncpy((char *)this + 0x58, "IFO ", 4);
+}
+
+extern const unsigned int DAT_00AF0F9C;
+
+extern const unsigned int DAT_00B0577C;
+
+bool dao_emit_Block_comdats(Gff4::Block *b, unsigned int offset, const unsigned int *v, Gff4::Block **child);
+
+// FUNCTION: 0x005FE3E0
+void Gff4::Block::WriteVector4AlignedAt(unsigned int offset, __m128 *source)
+{
+    *(__m128 *)((unsigned char *)this->data + offset) = *source;
+}
+
 // From src/World/0x005FE460_CCModule_RestoreStateOnAreas.cpp
 // FUNCTION: 0x005FE460
 void CCModule::RestoreStateOnAreas()
@@ -250,6 +353,60 @@ CCArea *CCModule::CurrentArea()
     }
     return area;
 }
+
+// From src/Resources/0x005FE630_Gff4_BlockRef_SetVector3.cpp
+// FUNCTION: 0x005FE630
+void Gff4::BlockRef::SetVector3(unsigned int label, void *value)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(label));
+    if (field != 0)
+    {
+        unsigned int t = field->typeWord;
+        bool neg = ((t >> 31) & 1) != 0;
+        if (neg)
+            return;
+        bool f29 = ((t >> 29) & 1) != 0;
+        if (f29)
+            return;
+        bool f30 = ((t >> 30) & 1) != 0;
+        if (f30)
+            return;
+        if ((t & 0xffff) != 10)
+            return;
+        block->WriteVector4AlignedAt(GetFieldOffset(field) + blockOffset, (__m128 *)value);
+    }
+}
+
+float *dao_emit_Gff4_CopyFloatVector3(float *dst, const void *base, int offset);
+
+namespace Gff4
+{
+unsigned short ReadUInt16At(unsigned char *base, int offset);
+
+}
+
+namespace GraphicsStructures
+{
+void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset);
+
+}
+
+namespace Gff4
+{
+// FUNCTION: 0x005FE6A0
+void *CopyVector3(void *out, void *file, unsigned int offset)
+{
+    float *src = (float *)(static_cast<char *>(static_cast<Block *>(file)->data) + offset);
+    float *dst = (float *)out;
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    return out;
+}
+
+} // namespace Gff4
 
 // From src/World/0x005FE800_CCModule_Update.cpp
 // FUNCTION: 0x005FE800
@@ -314,6 +471,55 @@ int CCModule::OnGameLoaded()
     return 0;
 }
 
+// NONMATCHING: 37 bytes differ; VC8 C2 sees same-TU Gff4::CopyVector3 (0x005FE6A0) preserves edx and omits push/pop esi (-2 bytes)
+// FUNCTION: 0x005FEA20
+void *Gff4::Block::ReadVector3Checked(void *out, unsigned int offset, TypeWord typeWord)
+{
+    if (offset + 0x10 <= this->size)
+    {
+        CopyVector3(out, this, offset);
+        return out;
+    }
+    float *f = (float *)out;
+    f[0] = 0.0f;
+    f[1] = 0.0f;
+    f[2] = 0.0f;
+    return out;
+}
+
+struct BlockChildMap : Map<unsigned int, Gff4::Block *>
+{
+    __declspec(noinline) void BeginInto(Iterator &first) const;
+
+    __declspec(noinline) Iterator Erase(Iterator &current)
+    {
+        Iterator next;
+        if (current.valid)
+        {
+            current.valid = false;
+            next.it = entries.erase(current.it);
+            if (next.it != entries.end())
+                next.valid = true;
+        }
+        return next;
+    }
+};
+
+template <class I> static __forceinline void AssignBlockMapIterator(I &dst, const I &src)
+{
+    dst.it = src.it;
+    dst.valid = src.valid;
+}
+
+// From src/Core/0x005FEAD0_ECBase_ECDynArray_GetCount.cpp
+// FUNCTION: 0x005FEAD0
+unsigned CSAreaList::GetEntryCount()
+{
+    return entries.InlineSize();
+}
+
+void dao_emit_ECDynArray_Elem8_ctor(ECBase::ECDynArray<Elem8> *p, unsigned int count);
+
 // From src/World/0x005FEB00_CCModule_RunEventScripts.cpp
 // FUNCTION: 0x005FEB00
 void CCModule::RunEventScripts(void *event)
@@ -345,10 +551,6 @@ void CCModule::RunEventScripts(void *event)
         delete (CScriptEvent *)event;
     }
 }
-
-#pragma inline_depth()
-
-extern CRules *g_rules;
 
 namespace
 {
@@ -602,6 +804,27 @@ void CCModule::ReleaseResources()
     }
 }
 
+// From src/Resources/0x005FF7A0_Gff4_BlockRef_ReadVector3ById.cpp
+// FUNCTION: 0x005FF7A0
+void *Gff4::BlockRef::ReadVector3ById(void *out, unsigned int label, void *defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(label));
+    if (field != 0)
+    {
+        block->ReadVector3Checked(out, blockOffset + GetFieldOffset(field),
+                                  reinterpret_cast<const TypeWord &>(field->typeWord));
+        return out;
+    }
+    float *o = (float *)out;
+    float *d = (float *)defaultValue;
+    o[0] = d[0];
+    o[1] = d[1];
+    o[2] = d[2];
+    return out;
+}
+
 // From src/World/0x005FF850_CCModule_EventHandler.cpp
 // FUNCTION: 0x005FF850
 void CCModule::EventHandler(int type, int a2, void **p, int a4, int a5)
@@ -838,6 +1061,17 @@ void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, int typeId, std::vec
     }
 }
 
+// FUNCTION: 0x00601BA0 ECBase::ECDynArray<Gff4::ListReader>::ECDynArray
+// the default element is all zero words
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Gff4::ListReader> &v, unsigned int n)
+{
+    Gff4::ListReader zero(0, 0, 0, 0);
+    v.resize(n, zero);
+}
+} // namespace ECBase
+
 // FUNCTION: 0x00601D00
 void CCModule::RegisterEventListener(unsigned int listener, int eventType)
 {
@@ -1030,6 +1264,68 @@ bool CCModule::ForScript_LinkAreaMiniMaps(const ECBase::ECString &a, const ECBas
     return true;
 }
 
+// From src/Resources/0x00602B70_ECResMan_ReloadModelInstances.cpp
+// FUNCTION: 0x00602B70
+unsigned char __stdcall ECResMan::ReloadModelInstances(void *resource)
+{
+    struct Locals
+    {
+        int pad[3];
+        Quaternion orientation;
+        ECBase::ECDynArray<GraphicsStructures::Object *> ids;
+        void *key;
+        __forceinline Locals(void *p) : ids((key = p, 0))
+        {
+        }
+    } ctx(resource);
+    if (!GraphicsStructures::GraphicsStructuresManager::Get()->FindObjectsByModelName(resource, &ctx.ids))
+    {
+        return 0;
+    }
+    Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
+    int count = ctx.ids.RawFirst() == 0 ? 0 : (ctx.ids.RawLast() - ctx.ids.RawFirst());
+    Quaternion &col = ctx.orientation;
+    col.x = 0.0f;
+    col.y = 0.0f;
+    col.z = 0.0f;
+    col.w = 1.0f;
+    Math::Vector4f pos;
+    pos.w = 1.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    ECBase::ECString name;
+    for (int i = 0; i < count; ++i)
+    {
+        Graphics::IBaseObject *obj;
+        GraphicsStructures::Object **entry;
+        GraphicsStructures::Object **first = ctx.ids.RawFirst();
+        unsigned size = first ? ctx.ids.RawLast() - first : 0;
+        if ((unsigned)i < size)
+            entry = first + i;
+        else
+            entry = &ECBase::ECDynArray<GraphicsStructures::Object *>::s_default;
+        obj = reinterpret_cast<Graphics::IBaseObject *>(*entry);
+        pos = obj->GetPlace();
+        CopyOrientation(col, obj->GetOrientation());
+        name = *static_cast<const ECBase::ECString *>(obj->slot02());
+        if (scene)
+            scene->RemoveObject(obj, false);
+        GraphicsStructures::GraphicsStructuresManager::Get()->UnregisterObject(obj);
+        delete obj;
+        Graphics::IBaseObject *n = static_cast<Graphics::IBaseObject *>(
+            GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectFromArgs(ctx.key, &name, -1, -1, 0,
+                                                                                       &g_emptyString, &g_emptyString));
+        if (n)
+        {
+            n->SetPlace(&pos);
+            n->SetOrientation(&col);
+            scene->AddObject(n, true);
+        }
+    }
+    return 1;
+}
+
 // Keep the VC8 map copy constructor out of line at 0x006017D0.
 #pragma inline_depth(1)
 
@@ -1043,6 +1339,36 @@ __forceinline WStringMap<int>::WStringMap(const WStringMap &other)
 CCModule::AreaListEntry::AreaListEntry(const AreaListEntry &other) : WStringMap<int>(other)
 {
 }
+
+#pragma inline_depth()
+
+// FUNCTION: 0x00602EF0
+unsigned int __cdecl Gff4::DefineModuleStruct(RootedFile *file)
+{
+    Template t(0x55444f4d);
+    CGameObject::DefineObjectIdField(&t, file);
+    AddFieldInline(t, Gff4::FieldId::SavegameCampaignResource, kFieldTypeString);
+    AddFieldInline(t, Gff4::FieldId::CampaignCIFEntryAreaList, kFieldTypeString);
+    AddFieldInline(t, Gff4::FieldId::CampaignCIFEntryArea, kFieldTypeString);
+    AddFieldInline(t, Gff4::FieldId::CampaignCIFEntryPosition, kFieldTypeVector3f);
+    AddFieldInline(t, Gff4::FieldId::CampaignCIFEntryOrientation, kFieldTypeVector3f);
+    AddFieldInline(t, Gff4::FieldId::SavegameCreatureTimeBeforeDecay, kFieldTypeSint32);
+    ScriptVariableTable::DefineSaveStruct(&t, file);
+    GroupHostility::Save(&t, file);
+    AddFieldInline(t, Gff4::FieldId::SavegameJournal, Journal::DefineSaveStruct(file) | 0x40000000);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmap, DefineWorldMapStruct(file) | 0x40000000);
+    AddFieldInline(t, Gff4::FieldId::SavegamePlotActions, ArmyControl::SaveSchema(file) | 0x40000000);
+    CAmbientDialogManager::DefineSaveStruct(&t, file);
+    return file->AddTemplate(&t);
+}
+
+namespace Gff4
+{
+unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder);
+
+unsigned int __cdecl DefineMapLocationStruct(RootedFile *schemaBuilder);
+
+} // namespace Gff4
 
 // From src/World/0x00603090_CCModule_OpenCampaignCif.cpp
 // FUNCTION: 0x00603090
@@ -1059,6 +1385,83 @@ void CCModule::OpenCampaignCif(const ECBase::ECString &name)
         res = Resources::FindNoWait(local2c, DAT_00AF0468);
     }
     PreloadCifResources((void *)&name);
+}
+
+// This call site passes the module in ECX. The shared implementation uses only
+// the stack argument.
+typedef unsigned char(__thiscall *ReloadModelFn)(CCModule *, void *);
+
+// FUNCTION: 0x006031C0
+void __cdecl ECResMan::ReloadChangedResources(bool flag)
+{
+    ECBase::ECDynArray<ECBase::ECString> names(0);
+    names.push_back(L"PATCH:");
+    names.push_back(L"ADDINS:");
+    names.push_back(L"BUILD_ADDINS:");
+    reinterpret_cast<AddInsManager *>(EclipseGame::Get())->LoadAddInsXml(flag);
+    if (flag && EclipseGame::Get())
+    {
+        OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
+        online->RefreshEntitlements();
+    }
+    ECBase::ECDynArray<ECBase::ECString> *changed =
+        static_cast<ECBase::ECDynArray<ECBase::ECString> *>(Manager()->RescanDirectorySources(&names));
+    if (changed)
+    {
+        bool reloadTextures = false;
+        ECBase::ECString name;
+        ECBase::ECString ext;
+        const unsigned int count = changed->InlineSize();
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            name = (*changed)[i];
+            unsigned int pos = name.find(L'.', 0);
+            if (pos != ECBase::ECString::npos)
+            {
+                ext = name.CheckedSubstring(pos + 1, 3);
+                if (ext == L"msh" || ext == L"mmh" || ext == L"phy" || ext == "skl")
+                {
+                    name = name.Left(pos);
+                    if (g_clientExoApp && g_clientExoApp->GetModule())
+                    {
+                        ReloadModelFn reload = reinterpret_cast<ReloadModelFn>(&ECResMan::ReloadModelInstances);
+                        reload(g_clientExoApp->GetModule(), &name);
+                    }
+                }
+                else if (ext == L"dds" || ext == L"xds" || ext == L"tga")
+                {
+                    reloadTextures = true;
+                }
+                else
+                {
+                    (void)(ext == L"gda");
+                }
+            }
+        }
+        delete changed;
+        if (reloadTextures == true)
+        {
+            TexManager::TextureManager *tm = TexManager::TextureManager::Get();
+            tm->ReloadTextures(false);
+        }
+        if (g_rules)
+        {
+            g_rules->gdaStore->LoadEnvironmentTables();
+            g_rules->gdaStore->Load();
+        }
+        if (EclipseGame::Get() && EclipseGame::Get()->GetOnlineFeatures()->offerMgr)
+        {
+            EclipseGame::Get()->GetOnlineFeatures()->offerMgr->ReloadOffers();
+        }
+        if (g_clientExoApp && g_clientExoApp->GetModule())
+        {
+            if (CSAreaList *area = g_clientExoApp->GetModule()->areaList)
+            {
+                area->CollectPRCScripts();
+                area->RunPRCScripts();
+            }
+        }
+    }
 }
 
 namespace SpellRimSlots
@@ -1562,44 +1965,8 @@ int CCModule::Load()
     return 0;
 }
 
-// From src/World/0x0062EE20_CCModule_GetPartyPicker.cpp
-// FUNCTION: 0x0062EE20
-ECBase::ECString CCModule::GetPartyPicker()
-{
-    return partyPicker;
-}
-
-// FUNCTION: 0x00652370
-void CCModule::SetSharedCharAreaName(ECBase::ECString name)
-{
-    sharedCharAreaName = name;
-}
-
-// FUNCTION: 0x006523D0
-void CCModule::SetSharedChar2DAName(ECBase::ECString name)
-{
-    partyPicker = name;
-}
-
-// From src/World/0x006825E0_CCModule_GetLinkAreaMiniMaps.cpp
-// FUNCTION: 0x006825E0
-ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > CCModule::GetLinkAreaMiniMaps()
-{
-    return linkedMiniMaps;
-}
-
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 int CGameObject::AsArea()
-{
-    return 0;
-}
-
-CCAreaOfEffectObject *CGameObject::AsAreaOfEffectObject()
-{
-    return 0;
-}
-
-void *CGameObject::AsEffectsHolder()
 {
     return 0;
 }
@@ -1619,52 +1986,12 @@ MapObject *CGameObject::AsMapObject()
     return 0;
 }
 
-int CCModule::AsModule()
-{
-    return (int)this;
-}
-
-CCObject *CGameObject::AsObject()
-{
-    return 0;
-}
-
-CCPlaceable *CGameObject::AsPlaceable()
-{
-    return 0;
-}
-
 int CGameObject::AsProjectile()
 {
     return 0;
 }
 
-CCSoundObject *CGameObject::AsSoundObject()
-{
-    return 0;
-}
-
-CCSoundObjectPannable *CGameObject::AsSoundObjectPannable()
-{
-    return 0;
-}
-
-Store *CGameObject::AsStore()
-{
-    return 0;
-}
-
-CCTrigger *CGameObject::AsTrigger()
-{
-    return 0;
-}
-
 int CGameObject::AsVisualEffect()
-{
-    return 0;
-}
-
-CCWayPoint *CGameObject::AsWayPoint()
 {
     return 0;
 }
@@ -1707,4 +2034,54 @@ void CGameObject::vf6C()
 
 void CGameObject::vf70(wchar_t const *)
 {
+}
+
+CCPlaceable *CGameObject::AsPlaceable()
+{
+    return 0;
+}
+
+int CCModule::AsModule()
+{
+    return (int)this;
+}
+
+CCObject *CGameObject::AsObject()
+{
+    return 0;
+}
+
+CCAreaOfEffectObject *CGameObject::AsAreaOfEffectObject()
+{
+    return 0;
+}
+
+void *CGameObject::AsEffectsHolder()
+{
+    return 0;
+}
+
+CCSoundObject *CGameObject::AsSoundObject()
+{
+    return 0;
+}
+
+CCSoundObjectPannable *CGameObject::AsSoundObjectPannable()
+{
+    return 0;
+}
+
+Store *CGameObject::AsStore()
+{
+    return 0;
+}
+
+CCTrigger *CGameObject::AsTrigger()
+{
+    return 0;
+}
+
+CCWayPoint *CGameObject::AsWayPoint()
+{
+    return 0;
 }

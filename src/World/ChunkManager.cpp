@@ -183,6 +183,35 @@ template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator
 
 void ProfileLoadTag(int);
 
+#include <stdlib.h>
+#include <string.h>
+#include "MessageRegistry.h"
+#include "ConversationData.h"
+#include "AmbientDialogEntry.h"
+#include "CAmbientDialogManager.h"
+#include <xmmintrin.h>
+#include "Quaternion.h"
+#include "Stage.h"
+#include "Resources.h"
+#include "ResourceHandle.h"
+#include "ECBase/ECDynArray.h"
+#include "CutscenePlayer.h"
+
+extern int g_chunkTeleportLoading;
+
+// From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
+// Candidate for 0x00A3C030 CutsceneShake_FillRandom.
+
+int __cdecl rand();
+
+typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
+
+static __forceinline void Accumulate(float *dest, double value)
+{
+    value += *dest;
+    *dest = static_cast<float>(value);
+}
+
 // FUNCTION: 0x005C8210
 EC::CExteriorChunk *EC::ChunkManager::NewExteriorChunk(int id, int cellIndex, const ECBase::ECString &name)
 {
@@ -564,6 +593,11 @@ void *IAreaLayout::FindRoomById(int id)
     }
     return 0;
 }
+
+// The fixed array's destructor (a jump to Core::PointerArray::Free); the linker folds every instantiation's copy into
+// this one.
+// FUNCTION: 0x005C8CA0 FixedArray<IRoomLayout *>::~FixedArray
+template FixedArray<IRoomLayout *>::~FixedArray();
 
 // From src/World/0x005C8CE0_EC_RoomBounds_RoomBounds.cpp
 // FUNCTION: 0x005C8CE0 EC::RoomBounds::RoomBounds

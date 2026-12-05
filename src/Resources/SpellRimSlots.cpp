@@ -8,6 +8,10 @@
 #include "ECBase/ECDynArray.h"
 #include "WStringMap.h"
 #include "Graphics/IBaseObject.h"
+#include "CCArea.h"
+#include "CClientExoApp.h"
+#include "EC/ChunkManager.h"
+#include "IRoomLayout.h"
 
 #undef Yield
 
@@ -142,3 +146,47 @@ void __cdecl ReleaseAll()
 }
 
 } // namespace SpellRimSlots
+
+// FUNCTION: 0x00707020
+void CCArea::RestorePreviousActive()
+{
+    sceneActive = 0;
+    CCArea *prev = *reinterpret_cast<CCArea **>(reinterpret_cast<char *>(this) + 0x6E8);
+    if (prev != 0)
+    {
+        prev->SetSceneActive(true);
+    }
+}
+
+// FUNCTION: 0x00707040
+void CCArea::ActivateSavingPrevious()
+{
+    *reinterpret_cast<CCArea **>(reinterpret_cast<char *>(this) + 0x6E8) = g_clientExoApp->GetControlledCreatureArea();
+    SetSceneActive(true);
+    Math::Vector4f p;
+    p.x = 0.0f;
+    p.y = 0.0f;
+    p.z = 0.0f;
+    sceneActive = 1;
+    void *object = (void *)RoomAt(&p);
+    SetFocusObject(object);
+    EC::ChunkManager *cm = chunkManager_658;
+    if (cm != 0)
+    {
+        int index = 0;
+        unsigned int count = cm->GetRoomCount();
+        if ((int)count > 0)
+        {
+            do
+            {
+                IRoomLayout *room = cm->GetRoomAtIndex(index);
+                if (room != 0)
+                {
+                    room->SetSeen(1, 0);
+                }
+                index = index + 1;
+                count = cm->GetRoomCount();
+            } while (index < (int)count);
+        }
+    }
+}

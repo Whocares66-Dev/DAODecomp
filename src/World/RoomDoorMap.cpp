@@ -11,10 +11,6 @@ __forceinline DoorMap::Map(const DoorMap &source)
 {
 }
 
-// FUNCTION: 0x0068C120
-RoomDoorMap::RoomDoorMap(const RoomDoorMap &source) : Base(source)
-{
-}
 #pragma inline_depth()
 
 // FUNCTION: 0x0067FC80 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::TryFind

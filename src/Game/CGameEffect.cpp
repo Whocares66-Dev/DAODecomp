@@ -50,12 +50,6 @@ void ScriptCommand::Prepare(CGameEffect *self, int type, float f, unsigned int c
     self->abilityId = ability;
 }
 
-// FUNCTION: 0x00A53690
-int CGameEffect::GetAnimation()
-{
-    return animation;
-}
-
 // FUNCTION: 0x00A650C0
 void CGameEffect::ReadEffectRow()
 {
@@ -335,3 +329,9 @@ unsigned int __cdecl CGameEffect::DefineSaveStruct(void *templateSet)
 }
 
 int CGameEffect::s_nextEffectId = 1;
+
+// Folded with Pathfinding::FineSearch::HeapSize (0x00A53690).
+int CGameEffect::GetAnimation()
+{
+    return animation;
+}
