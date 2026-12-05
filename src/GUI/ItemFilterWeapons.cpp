@@ -27,7 +27,7 @@ inline ItemFilterBuybackSellback::ItemFilterBuybackSellback()
 // FUNCTION: 0x0080E010
 bool ItemFilterWeapons::Accept(void *item)
 {
-    unsigned int slots = ((CItem *)((char *)item + 0x440))->GetEquippableSlots();
+    unsigned int slots = static_cast<CCItem *>(item)->GetEquippableSlots();
     return (slots & 0x10005) != 0;
 }
 
@@ -40,7 +40,7 @@ ItemFilterWeapons *MakeItemFilterWeapons()
 // FUNCTION: 0x0080E030
 bool ItemFilterArmour::Accept(void *item)
 {
-    CItem *p = (CItem *)((char *)item + 0x440);
+    CCItem *p = static_cast<CCItem *>(item);
     return (p->GetEquippableSlots() & 0xc80f0) != 0 || p->GetEquippableSlots() == 2;
 }
 
@@ -53,7 +53,7 @@ ItemFilterArmour *MakeItemFilterArmour()
 // FUNCTION: 0x0080E070
 bool ItemFilterAccessories::Accept(void *item)
 {
-    unsigned int slots = ((CItem *)((char *)item + 0x440))->GetEquippableSlots();
+    unsigned int slots = static_cast<CCItem *>(item)->GetEquippableSlots();
     return (slots & 0x1e00) != 0;
 }
 
@@ -66,15 +66,14 @@ ItemFilterAccessories *CreateItemFilterAccessories()
 // FUNCTION: 0x0080E090
 bool ItemFilter::IsCraftingItem(void *item)
 {
-    ECBase::ECString *tag = reinterpret_cast<ECBase::ECString *>(reinterpret_cast<char *>(item) + 0xb8);
-    return tag->Find(L"_im_cft", 0) == 3;
+    return static_cast<CCItem *>(item)->tagText.Find(L"_im_cft", 0) == 3;
 }
 
 // From src/GUI/0x0080E0C0_ItemFilterOther_Accept.cpp
 // FUNCTION: 0x0080E0C0
 bool ItemFilterOther::Accept(void *item)
 {
-    unsigned int slots = ((CItem *)((char *)item + 0x440))->GetEquippableSlots();
+    unsigned int slots = static_cast<CCItem *>(item)->GetEquippableSlots();
     return (slots & 0xd9ef7) == 0 && !IsCraftingItem(item);
 }
 

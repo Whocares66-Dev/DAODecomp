@@ -2,6 +2,8 @@
 // (tools/tu_restore.py).
 
 #include "GUI/ScaleformManager.h"
+#include "GUI/ScaleformMemoryAllocator.h"
+#include "GUI/ScaleformDebugMemoryAllocator.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "GMemory.h"
 #include "Input.h"
@@ -11,9 +13,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace GUI
 {
-class ScaleformMemoryAllocator;
 extern ScaleformMemoryAllocator g_scaleformAllocator;
-class ScaleformDebugMemoryAllocator;
 extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 } // namespace GUI
 
@@ -45,8 +45,8 @@ namespace GUI
 // FUNCTION: 0x005108E0
 void __cdecl InstallScaleformAllocators()
 {
-    GMemory::SetAllocator(reinterpret_cast<GAllocator *>(&g_scaleformAllocator));
-    GMemory::SetSystemAllocator(reinterpret_cast<GAllocator *>(&g_scaleformAllocator));
-    GMemory::SetDebugAllocator(reinterpret_cast<GDebugAllocator *>(&g_scaleformDebugAllocator));
+    GMemory::SetAllocator(&g_scaleformAllocator);
+    GMemory::SetSystemAllocator(&g_scaleformAllocator);
+    GMemory::SetDebugAllocator(&g_scaleformDebugAllocator);
 }
 } // namespace GUI

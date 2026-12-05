@@ -148,7 +148,7 @@ int FilteredGroupedItemView::GetEntryCount()
 
 static __forceinline void CallBaseNoOp(void *self, void *arg)
 {
-    reinterpret_cast<Messages::Observer *>(self)->Messages::Observer::OnNotifierDestroyed(arg);
+    static_cast<Messages::Observer *>(self)->Messages::Observer::OnNotifierDestroyed(arg);
 }
 
 // FUNCTION: 0x007F89E0

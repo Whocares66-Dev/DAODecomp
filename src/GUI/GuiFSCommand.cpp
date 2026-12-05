@@ -593,8 +593,7 @@ void GuiFSCommand::GetNumMembers(GuiMovie *movie, const char *name)
 void GuiFSCommand::SetTimeScale(GuiMovie *movie, const char *text)
 {
     ECBase::ECString str(text);
-    ECBase::ECString *s = reinterpret_cast<ECBase::ECString *>(&str);
-    movie->SetTimeScale(s->WideToFloat());
+    movie->SetTimeScale(str.WideToFloat());
 }
 
 // FUNCTION: 0x0051BF70
@@ -1233,14 +1232,12 @@ void ReplaceDesignerTags(ECBase::ECString *param_1)
 {
     ECBase::ECString *s = param_1;
     GdaStore *store = g_rules->gdaStore;
-    C2DASource *table = reinterpret_cast<C2DASource *>(store->FindTable(0x8f));
+    C2DASource *table = store->FindTable(0x8f);
     if (table != 0)
     {
         ECBase::ECString a;
         ECBase::ECString b;
-        // The game returns a signed row count from slot 0x14.
-        typedef int(__thiscall * RowCount)(C2DASource *);
-        int count = (*reinterpret_cast<RowCount **>(table))[0x14 / sizeof(RowCount)](table);
+        int count = table->vf14();
         for (int i = 0; i < count; ++i)
         {
             table->GetStringByIndices(i, 1, &a);

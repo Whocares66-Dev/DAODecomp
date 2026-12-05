@@ -34,8 +34,7 @@ template <> inline ExamineHandler::MemberFunctionMessageHandler()
                                           ? 1
                                           : -1];
     Callback callback = &GUI::GUIItemExamine::HandleMessage_ShowItemExamineMessage;
-    memcpy(reinterpret_cast<char *>(static_cast<HandlerBase *>(this)) + offsetof(HandlerBase, handlerFn), &callback,
-           sizeof(callback));
+    memcpy(&handlerFn, &callback, sizeof(callback));
 }
 
 namespace GUI

@@ -1586,7 +1586,7 @@ void GUI::GUIPaperdoll::ClearPlayerCharMorph()
 namespace GUI
 {
 // FUNCTION: 0x007FEF20
-bool HasSavedPlayerMorph()
+bool __fastcall HasSavedPlayerMorph(GUIPaperdoll *)
 {
     Gff4::BlockRef player = g_clientExoApp->saveGame->GetPlayerCharCharStruct();
     if (!player.block)
@@ -1984,14 +1984,14 @@ GUI::CharGenMorphConfig::~CharGenMorphConfig()
 // GUI::CharGenMorphConfig::HandleElement 0x00800B20). Non-address-taken
 // internal linkage enables VC8's intra-TU parameter-homing optimization.
 // FUNCTION: 0x007FFD70
-static int __cdecl LookupKeyword(const GUI::CharGenMorphConfig::KeywordEntry *entries, int count, const wchar_t *key)
+static const wchar_t *__cdecl LookupKeyword(const wchar_t **atts, int count, const wchar_t *key)
 {
     for (int i = 0; i < count; ++i)
     {
-        const wchar_t *name = entries[i].keyword;
+        const wchar_t *name = atts[i * 2];
         if (name && CompareElementName(key, name) == 0)
         {
-            return entries[i].value;
+            return atts[i * 2 + 1];
         }
     }
 
@@ -2233,8 +2233,7 @@ void GUI::CharGenMorphConfig::HandleElement(const wchar_t *name, const wchar_t *
 
     if (*ptrs0.rbegin() == 7)
     {
-        const wchar_t *nameAttr =
-            (const wchar_t *)LookupKeyword(reinterpret_cast<const KeywordEntry *>(atts), count, L"name");
+        const wchar_t *nameAttr = LookupKeyword(atts, count, L"name");
         if (nameAttr != 0)
         {
             switch (*(ptrs0.rbegin() + 1))
@@ -2251,8 +2250,7 @@ void GUI::CharGenMorphConfig::HandleElement(const wchar_t *name, const wchar_t *
                     PushStr(beards[*(ptrs0.rbegin() + 1)], nameAttr);
                     break;
                 case 9: {
-                    const wchar_t *cutAttr =
-                        (const wchar_t *)LookupKeyword(reinterpret_cast<const KeywordEntry *>(atts), count, L"cut");
+                    const wchar_t *cutAttr = LookupKeyword(atts, count, L"cut");
                     ECBase::ECString cutStr(cutAttr);
                     if (cutStr.size() == 0)
                     {
@@ -3526,14 +3524,8 @@ void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float
         int index = FindMorphTarget(name);
         if (index < 0)
         {
-            struct ScopedModelWeight
-            {
-                Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> handle;
-                float weight;
-                __forceinline ScopedModelWeight() : handle(0), weight(0.0f)
-                {
-                }
-            } mw;
+            HeadPreset::ModelWeight mw;
+            mw.weight = 0.0f;
             mw.handle = GetGraphicsStructures()->FindObjectBlueprint((void *)&name);
             if (!mw.handle.target)
             {
@@ -3543,7 +3535,7 @@ void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float
             }
             HeadPreset *data = morphRecipe;
             index = (int)data->weights.InlineSize();
-            data->weights.push_back(*reinterpret_cast<const HeadPreset::ModelWeight *>(&mw));
+            data->weights.push_back(mw);
         }
         HeadPreset::ModelWeight *p = static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At((unsigned)index));
         if (add)
@@ -3867,11 +3859,15 @@ done:
     recipe->names = src->names;
     recipe->names2 = src->names2;
     recipe->weights = src->weights;
-    reinterpret_cast<MorphMatParamList &>(recipe->values) = reinterpret_cast<const MorphMatParamList &>(src->values);
-    reinterpret_cast<MorphMatVecParamList &>(recipe->materials) =
-        reinterpret_cast<const MorphMatVecParamList &>(src->materials);
-    reinterpret_cast<MorphTextureParamList &>(recipe->textures) =
-        reinterpret_cast<const MorphTextureParamList &>(src->textures);
+    static_cast<MorphMatParamList &>(static_cast<std::vector<HeadPreset::MaterialValue> &>(recipe->values)) =
+        static_cast<const MorphMatParamList &>(
+            static_cast<const std::vector<HeadPreset::MaterialValue> &>(src->values));
+    static_cast<MorphMatVecParamList &>(static_cast<std::vector<HeadPreset::MaterialVector> &>(recipe->materials)) =
+        static_cast<const MorphMatVecParamList &>(
+            static_cast<const std::vector<HeadPreset::MaterialVector> &>(src->materials));
+    static_cast<MorphTextureParamList &>(static_cast<std::vector<HeadPreset::Texture> &>(recipe->textures)) =
+        static_cast<const MorphTextureParamList &>(
+            static_cast<const std::vector<HeadPreset::Texture> &>(src->textures));
 }
 
 // FUNCTION: 0x00809D50
@@ -4107,8 +4103,7 @@ void GUI::GUIPaperdoll::LoadHeadPresetByName(const ECBase::ECString *key)
     {
         unsigned size = (unsigned)name.Size();
         void *data = name.Data();
-        unsigned viewStorage[2];
-        Gff4::ImageView &view = *reinterpret_cast<Gff4::ImageView *>(viewStorage);
+        Gff4::ImageView view;
         view.data = data;
         view.size = size;
         if (data != 0 && size > 0x1c && *(int *)data == 0x20464647 && ((int *)data)[1] == 0x302e3456)
@@ -4356,206 +4351,6 @@ void GUI::GUIPaperdoll::BuildSliderEntries(std::vector<SliderEntry> *sliders)
 inline Resources::~Resources()
 {
     Release();
-}
-
-namespace
-{
-__forceinline Gff4::Field *FindField(Gff4::StructReader &reader, unsigned int id)
-{
-    Gff4::TemplateView view;
-    return reader.GetTemplateView(&view)->FindFieldById(id);
-}
-
-__forceinline unsigned int ReadDwordById(Gff4::StructReader &reader, unsigned int id, const unsigned int &fallback)
-{
-    Gff4::Field *field = FindField(reader, id);
-    return reader.ReadDword(field, const_cast<unsigned int *>(&fallback));
-}
-
-__forceinline unsigned char ReadByteById(Gff4::StructReader &reader, unsigned int id, const unsigned char &fallback)
-{
-    Gff4::Field *field = FindField(reader, id);
-    return reader.ReadByte(field, const_cast<unsigned char *>(&fallback));
-}
-
-__forceinline Gff4::ListReader ReadListById(Gff4::StructReader &reader, unsigned id)
-{
-    Gff4::Field *field = FindField(reader, id);
-    if (field)
-    {
-        int fieldOffset = field->offset;
-        int offset = *reinterpret_cast<const int *>(reader.dataPtr + fieldOffset);
-        if (offset != -1)
-        {
-            unsigned type = static_cast<unsigned short>(field->typeWord);
-            Gff4::ImageHeader *image = reader.image;
-            unsigned size = reader.imageSize;
-            unsigned base = reinterpret_cast<unsigned>(image);
-            unsigned address = base + image->dataBase + offset;
-            return Gff4::ListReader(address, base, size, type);
-        }
-    }
-    return Gff4::ListReader(0, 0, 0, ~0u);
-}
-
-template <class T> T ReadValueAt(void *data, unsigned int offset);
-
-template <> __forceinline int ReadValueAt<int>(void *data, unsigned int offset)
-{
-    return static_cast<int>(Gff4::ReadDwordAt(data, offset));
-}
-
-template <> __forceinline float ReadValueAt<float>(void *data, unsigned int offset)
-{
-    return Gff4::ReadFloat(data, offset);
-}
-
-// Adds each value of a list of scalars to the attribute's array, once.
-template <class T, class A> __forceinline void ReadUniqueValues(Gff4::StructReader &reader, unsigned int id, A &attr)
-{
-    Gff4::StructReader::ListPointer list;
-    reader.MakeListReader(&list, FindField(reader, id));
-    if (reader.dataPtr != 0)
-    {
-        const char *data = list.data;
-        unsigned int offset = list.offset;
-        unsigned int count = data && offset != ~0u ? *reinterpret_cast<const unsigned int *>(data + offset) : 0;
-        ECBase::ECDynArray<SmartData::Attribute<T> > *values = attr.GetValueAddress();
-        for (unsigned i = 0; i < count; ++i)
-        {
-            SmartData::Attribute<T> value(ReadValueAt<T>(list.data, offset + (i + 1) * sizeof(T)));
-            if (values->IndexOf(value) != -1)
-                continue;
-            values->push_back(value);
-        }
-        attr.NotifyObservers();
-    }
-}
-
-} // namespace
-
-namespace GUI
-{
-void __fastcall WriteHeroStatsXml(GUIPaperdoll *paperdoll);
-
-}
-
-// Keeping the matched FlatFile/FlatRef inline-header bodies visible lets VC8
-// prove stack-local string/scalar pointers passed by address do not escape.
-inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
-{
-    wchar_t *s = *static_cast<wchar_t **>(name);
-    if (s == 0 || *s == L'\0')
-    {
-        return -1;
-    }
-    ECBase::ECString key(s);
-    unsigned int result;
-    if (strings.Contains(key))
-    {
-        unsigned int *v = &strings.GetOrDefault(key);
-        return *v;
-    }
-    wchar_t *data = *static_cast<wchar_t **>(name);
-    unsigned int r = AppendData(2, 2, data, true, wcslen(data) + 1);
-    unsigned int value = r;
-    refs.insert(RefMap::value_type(r, 0xE));
-    strings.Insert(key, value);
-    result = r;
-    return result;
-}
-
-inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(void *field, const unsigned int *v)
-{
-    if (field)
-    {
-        unsigned int *p = static_cast<unsigned int *>(GetFieldPtr(field));
-        *p = *v;
-    }
-}
-
-inline __declspec(noinline) void Gff4::FlatRef::SetByteField(void *fieldRef, const unsigned char *value)
-{
-    if (fieldRef != 0)
-    {
-        unsigned char *p = static_cast<unsigned char *>(GetFieldPtr(fieldRef));
-        *p = *value;
-    }
-}
-
-static __forceinline void Add(Gff4::Template &record, unsigned id, const unsigned &type)
-{
-    record.AddField(id, Gff4::FieldType(type));
-}
-
-static __forceinline void SetString(Gff4::FlatRef &ref, unsigned id, const ECBase::ECString &text)
-{
-    ref.SetStringField(id, const_cast<ECBase::ECString *>(&text));
-}
-
-static __forceinline void WriteString(Gff4::FlatRef &ref, unsigned id, const ECBase::ECString &text)
-{
-    Gff4::Field *field = FindField(ref, id);
-    const wchar_t *chars = text.c_str();
-    if (field)
-        ref.SetOffsetField(field, ref.file->AddString(&chars));
-}
-
-static __forceinline void SetOffset(Gff4::FlatRef &ref, unsigned id, unsigned offset)
-{
-    ref.SetOffsetField(FindField(ref, id), offset);
-}
-
-static __forceinline void SetDword(Gff4::FlatRef &ref, unsigned id, const unsigned &value)
-{
-    ref.SetDwordField(FindField(ref, id), &value);
-}
-
-static __forceinline void ListElement(Gff4::FlatFile &file, unsigned offset, unsigned index, Gff4::FlatRef &storage,
-                                      Gff4::FlatRef &out)
-{
-    Gff4::FlatListRef *list = static_cast<Gff4::FlatListRef *>(file.GetOffsetFirstRefAt(&storage, offset));
-    Gff4::TemplateView view;
-    unsigned stride = list->file->GetTemplateView(&view, list->index)->GetStructSize();
-    out.Set(list->file, list->index, list->offset + 4 + stride * index);
-}
-
-static __forceinline void SetVector(Gff4::FlatRef &ref, unsigned id, const Math::VectorUA4f *source)
-{
-    Math::Vector4f value;
-    if (!source)
-        memset(&value, 0, sizeof(value));
-    else
-        memcpy(&value, source, sizeof(value));
-    ref.SetVector4Field(reinterpret_cast<Gff4::FieldRef *>(FindField(ref, id)), &value.x);
-}
-
-typedef Map<unsigned, int> AbilityMap;
-
-static __forceinline AbilityMap::Iterator BeginAttributes(const AbilityMap &map)
-{
-    AbilityMap::Iterator first((AbilityMap::Iterator::UninitTag()));
-    if (map.entries.size() == 0)
-        first.valid = false;
-    else
-    {
-        first.it = const_cast<AbilityMap::Tree &>(map.entries).begin();
-        first.valid = true;
-    }
-    return first;
-}
-
-static __forceinline bool TryGetAttributeElement(Gff4::FlatFile &file, unsigned offset,
-                                                 const std::map<unsigned, int> &entries, unsigned index,
-                                                 Gff4::FlatRef &element)
-{
-    if (index >= entries.size())
-        return false;
-    Gff4::FlatListRef listStorage;
-    Gff4::TemplateView strideView;
-    static_cast<Gff4::FlatListRef *>(file.GetOffsetFirstRefAt(&listStorage, offset))
-        ->GetElement(element, index, strideView);
-    return true;
 }
 
 Multithreading::SynchSafePointer<GraphicsStructures::Morph> GUI::GUIPaperdoll::s_pendingHeadMorph(0);

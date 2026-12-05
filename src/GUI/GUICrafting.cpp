@@ -306,8 +306,8 @@ GUI::Recipe::~Recipe()
 // FUNCTION: 0x007273C0
 void GUI::Recipe::AddIngredient(void *name, void *count)
 {
-    count = new Ingredient(*static_cast<const ECBase::ECString *>(name), reinterpret_cast<int>(count));
-    list.GetValueAddress()->push_back(reinterpret_cast<Ingredient *const &>(count));
+    Ingredient *ingredient = new Ingredient(*static_cast<const ECBase::ECString *>(name), reinterpret_cast<int>(count));
+    list.GetValueAddress()->push_back(ingredient);
 }
 
 // FUNCTION: 0x00727470

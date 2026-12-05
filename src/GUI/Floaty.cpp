@@ -280,10 +280,9 @@ void Floaty::Update(float dt)
     Vector3 local40;
     local40.x = 0.0f;
     local40.y = 0.0f;
-    typedef Graphics::ISceneInstance *(__thiscall * GF)(void *);
     bool onScreen = false;
     bool bVar3 = false;
-    Graphics::ISceneInstance *obj2 = ((GF)(*(void ***)g_graphics)[0x24 / 4])(g_graphics);
+    Graphics::ISceneInstance *obj2 = g_graphics->GetCurrentScene();
     Graphics::ICamera *piVar4 = static_cast<Graphics::ICamera *>(obj2->GetCamera());
     if (piVar4 != 0)
     {

@@ -107,16 +107,16 @@ void __cdecl SoftwareResample(void *dst, int dstWidth, int dstHeight, int dstPit
     switch (bytesPerPixel)
     {
     case 1:
-        ResampleImage(reinterpret_cast<unsigned char *>(dst), dstWidth, dstHeight, dstPitch,
-                      reinterpret_cast<const unsigned char *>(src), srcWidth, srcHeight, srcPitch, 3);
+        ResampleImage(static_cast<unsigned char *>(dst), dstWidth, dstHeight, dstPitch,
+                      static_cast<const unsigned char *>(src), srcWidth, srcHeight, srcPitch, 3);
         return;
     case 3:
-        ResampleImage(reinterpret_cast<unsigned char *>(dst), dstWidth, dstHeight, dstPitch,
-                      reinterpret_cast<const unsigned char *>(src), srcWidth, srcHeight, srcPitch, 2);
+        ResampleImage(static_cast<unsigned char *>(dst), dstWidth, dstHeight, dstPitch,
+                      static_cast<const unsigned char *>(src), srcWidth, srcHeight, srcPitch, 2);
         return;
     case 4:
-        ResampleImage(reinterpret_cast<unsigned char *>(dst), dstWidth, dstHeight, dstPitch,
-                      reinterpret_cast<const unsigned char *>(src), srcWidth, srcHeight, srcPitch, 1);
+        ResampleImage(static_cast<unsigned char *>(dst), dstWidth, dstHeight, dstPitch,
+                      static_cast<const unsigned char *>(src), srcWidth, srcHeight, srcPitch, 1);
         return;
     }
 }
