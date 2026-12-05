@@ -825,8 +825,9 @@ GWaitable *GSemaphore::CreateWaitableIncrement(SInt count)
     return new GSemaphoreWaitableIncrement(this, count);
 }
 
-// The compiler's array destructor helper, emitted for the vector deleting
-// destructor of GDefaultAcquireInterface.
+// The compiler's array destructor helper and the vector deleting destructor of
+// GDefaultAcquireInterface (compiled without /EHsc, 93B -> 96B aligned).
 // FUNCTION: 0x00416DA0 `vector destructor iterator'
+// FUNCTION: 0x00416DE0 GDefaultAcquireInterface::`vector deleting destructor'
 
 // FUNCTION: 0x00933B10 std::garray_base<GWaitable::HandlerStruct,std::garray<GWaitable::HandlerStruct> >::reserve
