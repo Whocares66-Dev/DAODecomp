@@ -28,7 +28,7 @@ int __cdecl ParseIndexList(const wchar_t *text, int indexType, void *out);
 
 namespace D3DDriver
 {
-unsigned int __cdecl GetVertexElementTypeSize(int type);
+unsigned int __cdecl VertexElementSizeOf(int type);
 }
 
 bool GraphicsStructures::StreamDataXMLBuilder::s_fullPrecisionPositions;
@@ -326,7 +326,7 @@ void GraphicsStructures::StreamDataXMLBuilder::Finish()
     {
         if (HasSemantic())
         {
-            stride = (int)D3DDriver::GetVertexElementTypeSize(GetDataType());
+            stride = (int)D3DDriver::VertexElementSizeOf(GetDataType());
             SetStride((int)stride);
             count = GetElementCount();
             SetVertexData(new unsigned char[count * stride]);

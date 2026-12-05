@@ -771,7 +771,6 @@ static __forceinline float ReadFloatId(Gff4::StructReader &reader, unsigned int 
     return reader.ReadFloatById(id, &value);
 }
 
-// NONMATCHING: 4 bytes differ; declaration-count tie: two independent stack loads (eax/ebx) at +0x672 scheduled in the other order
 // FUNCTION: 0x005D1290
 bool IAreaLayout::Load(void *name, int arg2)
 {
@@ -795,10 +794,7 @@ bool IAreaLayout::Load(void *name, int arg2)
     chunks->ReadLightSubsets(&reader);
 
     s10 = reader.ReadWStringById(0xbd1, ECBase::ECString());
-    {
-        Math::PointUA4f def(0.0f, 0.0f, 0.0f, 0.0f);
-        reader.ReadVector4ById(&sunlightColor, 0xc50, &def);
-    }
+    sunlightColor = reader.ReadVector4ById(0xc50, Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f));
     {
         Math::Vector4f direction;
         reader.ReadFloatVector3(&direction, reader.GetTemplateView().FindFieldById(0xc4e),
@@ -807,8 +803,7 @@ bool IAreaLayout::Load(void *name, int arg2)
     }
     if (reader.GetTemplateView().FindFieldById(0xc4d))
     {
-        Math::PointUA4f def(0.0f, 0.0f, 0.0f, 0.0f);
-        reader.ReadVector4ById(&sunlightCharacterColor, 0xc4d, &def);
+        sunlightCharacterColor = reader.ReadVector4ById(0xc4d, Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f));
     }
     else
         sunlightCharacterColor = sunlightColor;
