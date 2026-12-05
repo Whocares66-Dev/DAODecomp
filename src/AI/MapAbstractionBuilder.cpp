@@ -866,9 +866,7 @@ void MapAbstractionBuilder::BuildSuperLevelFromComponents(std::vector<Block> *ta
     std::vector<unsigned int> entrances;
     std::vector<int> counts;
     unsigned int maxIndex = 0;
-    // The constructor's shared declaration uses a pointer-sized record for the
-    // encoded block table.
-    MapAbstraction abstraction(gridPtr, blockSide, reinterpret_cast<const std::vector<void *> &>(*table), *bytes);
+    MapAbstraction abstraction(gridPtr, blockSide, *table, *bytes);
     union {
         unsigned int packed;
         struct
@@ -930,5 +928,5 @@ MapAbstraction *MapAbstractionBuilder::Build()
     std::vector<unsigned char> bytes;
     EncodeFirstLevel(&blockTable, &bytes);
     BuildSuperLevelFromComponents(&blockTable, &bytes);
-    return new MapAbstraction(gridPtr, blockSide, reinterpret_cast<const std::vector<void *> &>(blockTable), bytes);
+    return new MapAbstraction(gridPtr, blockSide, blockTable, bytes);
 }

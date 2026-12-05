@@ -20,6 +20,11 @@
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
 
+// SafePointer::operator= (0x00462A10) and Reset (0x00462920) were defined earlier in this TU
+// (0x00461EB0..0x004655A0), so VC8 proved they do not alias local _Val in std::_Push_heap (0x00462AD0).
+template <> __declspec(noalias) LightPointer &LightPointer::operator=(const LightPointer &other);
+template <> __declspec(noalias) void LightPointer::Reset();
+
 namespace Renderer
 {
 template <class T> static __forceinline T &AtOrEmpty(std::vector<T> &v, unsigned index)
@@ -544,7 +549,7 @@ bool __cdecl Renderer::LightList::ScoreGreater(const void *a, const void *b)
     const ObjectNodeLightReference *first = static_cast<LightPointer *>(const_cast<void *>(a))->Get();
     double score = first->node->score;
     const ObjectNodeLightReference *second = static_cast<LightPointer *>(const_cast<void *>(b))->Get();
-    if (second->node->score < score)
+    if (score > second->node->score)
         return true;
     return false;
 }
@@ -998,7 +1003,7 @@ void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStora
                     int d = p[3].fadeState;            // HACK(0x00463E40): dead block
                     int e = p[4].fadeState;            // HACK(0x00463E40): dead block
                     if (b == (int)mask)                // HACK(0x00463E40): dead block
-                        p[5].fadeState = a;            // HACK(0x00463E40): dead block
+                        p[5].fadeState = a / b;        // HACK(0x00463E40): dead block
                     p[0].fadeState = b;                // HACK(0x00463E40): dead block
                     p[1].fadeState = c;                // HACK(0x00463E40): dead block
                     p[2].fadeState = d;                // HACK(0x00463E40): dead block

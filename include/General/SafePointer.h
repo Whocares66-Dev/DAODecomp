@@ -39,7 +39,10 @@ template <class T> class SafePointer
     SafePointer &operator=(T *p);
     void Reset();
     void MakeWeak();
-    T *Get(); // 0x004621C0: mov eax,[ecx]; ret (folded, Stub::GetDword_0x0)
+    __declspec(noinline) T *Get() // 0x004621C0: mov eax,[ecx]; ret (folded, Stub::GetDword_0x0)
+    {
+        return target;
+    }
 };
 
 } // namespace General

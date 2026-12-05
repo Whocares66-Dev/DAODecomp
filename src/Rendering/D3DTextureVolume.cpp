@@ -376,18 +376,6 @@ void D3DDriver::D3DTextureVolume::OnDeviceLost(int unused)
     d3dTexture = 0;
 }
 
-// From src/Rendering/0x00875300_D3DDriver_ScratchTextureKey_operator.cpp
-// FUNCTION: 0x00875300
-bool ScratchTextureKey::operator<(const ScratchTextureKey &o) const
-{
-    return width < o.width || (width == o.width && height < o.height) ||
-           (width == o.width && height == o.height && format < o.format);
-}
-
-// FUNCTION: 0x00875690 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::find
-template __declspec(noinline) std::map<ScratchTextureKey, IDirect3DTexture9 *>::iterator std::map<
-    ScratchTextureKey, IDirect3DTexture9 *>::_Mybase::find(const ScratchTextureKey &);
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void D3DDriver::D3DTextureVolume::OnDeviceReset(IDirect3DDevice9 *)
 {
