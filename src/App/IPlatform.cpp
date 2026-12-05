@@ -1,7 +1,6 @@
-// The original translation unit of the object 0x00413310..0x00413870 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00413660..0x00413870 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "Eclipse/UpdateTask.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Multithreading/ThreadManager.h"
 #include "EclipseGame.h"
@@ -16,6 +15,17 @@
 #include <windows.h>
 #include "ECPrivate/MemoryManager.h"
 #include "Multithreading/ScopedLock.h"
+#include "ECMemory/PoolScope.h"
+#include "IntLimits.h"
+#include "Eclipse/IPlatform.h"
+#include <xlocale>
+#include "ECBase/ECString.h"
+#include <stdarg.h>
+#include <stdio.h>
+#include <sstream>
+#include <vector>
+#pragma hdrstop
+#pragma intrinsic(wcslen)
 
 extern ECPrivate::MemoryManager *g_memoryManager;
 
@@ -24,8 +34,9 @@ extern int g_ecMemoryInitialized;
 namespace ECMemory
 {
 extern bool s_poolFallbackEnabled;
+void PopPoolId(unsigned int id);
 
-}
+} // namespace ECMemory
 
 namespace
 {
@@ -39,77 +50,7 @@ extern __declspec(thread) PoolTls g_poolTls;
 
 } // namespace
 
-#include "ECMemory/PoolScope.h"
-#include "IntLimits.h"
-
-namespace ECMemory
-{
-void PopPoolId(unsigned int id);
-
-}
-
-extern ECPrivate::MemoryManager *g_memoryManager;
-
-namespace ECMemory
-{
-extern bool s_poolFallbackEnabled;
-
-}
-
-namespace
-{
-class PoolIdGuard
-{
-  public:
-    explicit PoolIdGuard(unsigned int id) : poolId(id)
-    {
-        ECMemory::PushPoolId(id);
-    }
-    ~PoolIdGuard()
-    {
-        ECMemory::PopPoolId(poolId);
-    }
-
-  private:
-    unsigned int poolId;
-};
-
-} // namespace
-
-#include "Eclipse/IPlatform.h"
-
 Eclipse::IPlatform *g_platform;
-
-#include <xlocale>
-#include "ECBase/ECString.h"
-#include <stdarg.h>
-#include <stdio.h>
-#include <sstream>
-#include <vector>
-#pragma intrinsic(wcslen)
-
-// From src/App/0x00413310_Eclipse_UpdateTask_Execute.cpp
-// FUNCTION: 0x00413310
-int Eclipse::UpdateTask::Execute(float step)
-{
-    if (reinterpret_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->IsShuttingDown())
-    {
-        return 4;
-    }
-    int result;
-    if (this->flag18 == 1)
-    {
-        result = 4;
-        delete this;
-    }
-    else
-    {
-        result = 2;
-        bool updated = EclipseGame::Get()->Update();
-        this->flag18 = updated ? 0 : 1;
-    }
-    return result;
-}
 
 // From src/App/0x0040AFE0_EclipseGame_CreateScenes.cpp
 // Candidate for 0x0040AFE0 EclipseGame::CreateScenes. Check: python
@@ -219,6 +160,26 @@ inline __declspec(noinline) ECMemory::PoolScope::~PoolScope()
 {
     ECMemory::PopPoolId(this->poolId);
 }
+
+namespace
+{
+class PoolIdGuard
+{
+  public:
+    explicit PoolIdGuard(unsigned int id) : poolId(id)
+    {
+        ECMemory::PushPoolId(id);
+    }
+    ~PoolIdGuard()
+    {
+        ECMemory::PopPoolId(poolId);
+    }
+
+  private:
+    unsigned int poolId;
+};
+
+} // namespace
 
 // VC8 keeps the allocation result in the original register when the pool stack
 // helpers are in a separate unit.

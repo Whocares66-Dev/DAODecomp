@@ -12,6 +12,7 @@
 #include <math.h>
 #include <ostream>
 #include <xmmintrin.h>
+#pragma hdrstop
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))

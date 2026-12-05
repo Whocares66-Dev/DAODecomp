@@ -32,6 +32,7 @@
 #include <algorithm>
 #include <utility>
 #include <new>
+#pragma hdrstop
 
 // The console name map erases its tree nodes out of line.
 typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;

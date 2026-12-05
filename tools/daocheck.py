@@ -134,6 +134,15 @@ def compile_unit(src, flags, workdir):
     hm = HDRSTOP.search(text)
     pch_args = []
     if hm:
+        # /Yc /Z7 + /Yu /Z7 embeds a PCH type-table reference (-INCLUDE:___@@_PchSym_... and
+        # LF_PRECOMP) to the discarded _pch.obj -> LNK2011 at link time. Switching to /Zi with
+        # a per-workdir temp PDB keeps identical associative .debug$S sections inside unit.obj
+        # (preserving Bucket B /OPT:ICF EH folding) with zero PchSym references and zero LNK2011.
+        use_zi = any(f in ("/Z7", "/Zi") for f in flags)
+        if use_zi:
+            flags = [f for f in flags if f not in ("/Z7", "/Zi") and not f.startswith("/Fd")]
+            flags = flags + ["/Zi", "/Fd" + str(workdir / "unit.pdb")]
+        yl_args = [] if use_zi else ["/Yl-"]
         pch, pch_stub, pch_obj = (
             workdir / "unit.pch",
             workdir / "_pch_stub.cpp",
@@ -145,7 +154,9 @@ def compile_unit(src, flags, workdir):
                 cl,
                 "/nologo",
                 "/c",
-                "/Yl-",
+            ]
+            + yl_args
+            + [
                 "/Yc",
                 "/Fp" + str(pch),
                 "/Fo" + str(pch_obj),
@@ -171,7 +182,7 @@ def compile_unit(src, flags, workdir):
                 if line.strip() and line.strip() != pch_stub.name
             )
             return pr.returncode, out, obj, asm
-        pch_args = ["/Yl-", "/Yu", "/Fp" + str(pch)]
+        pch_args = yl_args + ["/Yu", "/Fp" + str(pch)]
     cmd = (
         [cl, "/nologo", "/c"]
         + pch_args
@@ -980,9 +991,6 @@ def debug_info_bucket(src, text=None):
         return files[rel]
     if text is None:
         text = p.read_text(encoding="utf-8", errors="replace")
-    # /Yu + /Z7 emits a PCH type-table reference to the discarded _pch.obj (LNK2011).
-    if HDRSTOP.search(text):
-        return "A", ""
     addrs = sorted(
         {
             int(m.group(1), 16)

@@ -16,6 +16,12 @@
 #include "IniFile.h"
 #include "Core/ListQueue.h"
 #include "ECBase/ECDynArray.h"
+#include <xlocale>
+#include "ECBase/ECString.h"
+#include <sstream>
+#include <vector>
+#pragma hdrstop
+#pragma intrinsic(wcslen)
 
 bool IsLogSuppressed();
 
@@ -35,12 +41,6 @@ inline IniFile::~IniFile()
 {
     Clear();
 }
-
-#include <xlocale>
-#include "ECBase/ECString.h"
-#include <sstream>
-#include <vector>
-#pragma intrinsic(wcslen)
 
 // FUNCTION: 0x004BF0B0
 ECBase::ECString ECLog::GetChannelName(unsigned int id)
