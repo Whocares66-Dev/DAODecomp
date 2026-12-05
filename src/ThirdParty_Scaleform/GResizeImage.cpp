@@ -105,10 +105,13 @@ void __stdcall ResampleImage(UByte *dst, int dstWidth, int dstHeight, int dstPit
     }
 }
 
+namespace GResizeImage_Internal
+{
+
 // From src/ThirdParty_Scaleform/0x009E1020_FUN_009E1020.cpp
 // FUNCTION: 0x009E1020
-static void FUN_009E1020(unsigned char *out, const unsigned char *topLeft, const unsigned char *topRight,
-                         const unsigned char *bottomLeft, const unsigned char *bottomRight, int x, int y)
+void FUN_009E1020(unsigned char *out, const unsigned char *topLeft, const unsigned char *topRight,
+                  const unsigned char *bottomLeft, const unsigned char *bottomRight, int x, int y)
 {
     const int roundingBias = 1 << 15;
     int rgb[4] = {roundingBias, roundingBias, roundingBias, roundingBias};
@@ -145,8 +148,8 @@ static void FUN_009E1020(unsigned char *out, const unsigned char *topLeft, const
 
 // From src/ThirdParty_Scaleform/0x009E1130_FUN_009E1130.cpp
 // FUNCTION: 0x009E1130
-static void FUN_009E1130(unsigned char *out, const unsigned char *topLeft, const unsigned char *topRight,
-                         const unsigned char *bottomLeft, const unsigned char *bottomRight, int x, int y)
+void FUN_009E1130(unsigned char *out, const unsigned char *topLeft, const unsigned char *topRight,
+                  const unsigned char *bottomLeft, const unsigned char *bottomRight, int x, int y)
 {
     const int roundingBias = 1 << 15;
     int rgb[3] = {roundingBias, roundingBias, roundingBias};
@@ -181,8 +184,8 @@ static void FUN_009E1130(unsigned char *out, const unsigned char *topLeft, const
 
 // From src/ThirdParty_Scaleform/0x009E1200_FUN_009E1200.cpp
 // FUNCTION: 0x009E1200
-static void FUN_009E1200(unsigned char *out, const unsigned char *a, const unsigned char *b, const unsigned char *c,
-                         const unsigned char *d, int x, int y)
+void FUN_009E1200(unsigned char *out, const unsigned char *a, const unsigned char *b, const unsigned char *c,
+                  const unsigned char *d, int x, int y)
 {
     int v[3] = {32768, 32768, 32768};
     int weight = (256 - x) * (256 - y);
@@ -209,13 +212,15 @@ static void FUN_009E1200(unsigned char *out, const unsigned char *a, const unsig
 
 // From src/ThirdParty_Scaleform/0x009E12E0_FUN_009E12E0.cpp
 // FUNCTION: 0x009E12E0
-static void FUN_009E12E0(unsigned char *out, const unsigned char *p2, const unsigned char *p3, const unsigned char *p4,
-                         const unsigned char *p5, int a6, int a7)
+void FUN_009E12E0(unsigned char *out, const unsigned char *p2, const unsigned char *p3, const unsigned char *p4,
+                  const unsigned char *p5, int a6, int a7)
 {
     *out = (char)((*p3 * (0x100 - a7) * a6 + *p4 * (0x100 - a6) * a7 + *p2 * (0x100 - a7) * (0x100 - a6) + 0x8000 +
                    *p5 * a6 * a7) >>
                   0x10);
 }
+
+} // namespace GResizeImage_Internal
 
 // FUNCTION: 0x009E1350 GImageResizeFilter2x2
 template void GImageResizeFilter2x2<GImageFilterBilinearFunc>(UByte *, int, int, int, int, const UByte *, int, int, int,
@@ -225,6 +230,7 @@ template void GImageResizeFilter2x2<GImageFilterBilinearFunc>(UByte *, int, int,
 void FUN_009E15D0(UByte *dst, int dstWidth, int dstHeight, int dstPitch, const UByte *src, int srcWidth, int srcHeight,
                   int srcPitch, unsigned type)
 {
+    using namespace GResizeImage_Internal;
     if (dstWidth > 0 && dstHeight > 0 && srcWidth > 0 && srcHeight > 0)
     {
         switch (type)

@@ -13,7 +13,10 @@
 
 #include <ctype.h>
 
-static void GAS_CheckForListenersMemLeak(GASObject *object);
+namespace GASValue_Internal
+{
+void GAS_CheckForListenersMemLeak(GASObject *object);
+}
 #include <stdlib.h>
 #include <string.h>
 
@@ -279,8 +282,10 @@ GASObjectInterface *GASValue::ToObjectInterface(const GASEnvironment *environmen
     return ToObject(environment);
 }
 
+namespace GASValue_Internal
+{
 // FUNCTION: 0x00983280
-static void GAS_CheckForListenersMemLeak(GASObject *objectValueArg)
+void GAS_CheckForListenersMemLeak(GASObject *objectValueArg)
 {
     if (objectValueArg->RefCount == 2 && objectValueArg->IsListenerSet)
     {
@@ -311,6 +316,8 @@ static void GAS_CheckForListenersMemLeak(GASObject *objectValueArg)
         }
     }
 }
+} // namespace GASValue_Internal
+using GASValue_Internal::GAS_CheckForListenersMemLeak;
 
 // FUNCTION: 0x00983360
 void GASValue::DropRefs()
