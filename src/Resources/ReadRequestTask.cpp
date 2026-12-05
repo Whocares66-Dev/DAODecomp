@@ -9,6 +9,7 @@
 #include "Resource.h"
 #include "ECFileAccess/FileAccess.h"
 #include "Multithreading/ScopedLock.h"
+#pragma hdrstop
 
 ECResMan::TaskPool ECResMan::ReadRequestTask::s_taskPool(4);
 

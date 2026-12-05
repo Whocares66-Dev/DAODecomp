@@ -68,10 +68,3 @@ AddInRecord::AddInRecord(const AddInRecord &source)
       w240(source.w240), w25c(source.w25c), w278(source.w278), v294(source.v294)
 {
 }
-
-// FUNCTION: 0x005ECA90
-bool AddInRecord::UidEqualsNoCase(void *other)
-{
-    return ((ECBase::ECString *)&w1c)->ToLowerAscii() ==
-           ((ECBase::ECString *)&((AddInRecord *)other)->w1c)->ToLowerAscii();
-}

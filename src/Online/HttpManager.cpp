@@ -4,6 +4,7 @@
 #include "Online/HttpRequest.h"
 #include "OnlineFeatures.h"
 #include "DirtySDK/ProtoHttp.h"
+#pragma hdrstop
 
 void OnlineDebugOutput(int, const char *);
 

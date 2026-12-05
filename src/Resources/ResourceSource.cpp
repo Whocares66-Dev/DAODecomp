@@ -1,8 +1,9 @@
-// The original translation unit of the object 0x004E6580..0x004E6EE0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x004E6550..0x004E6EE0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "ECResMan/ResourceSource.h"
 #include "ECResMan/NameList.h"
+#pragma hdrstop
 
 template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
 
@@ -36,6 +37,16 @@ typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x6C ? 1 : -1]
 } // namespace
 
 #include <algorithm>
+
+// FUNCTION: 0x004E6550
+bool ECResMan::ResourceSource::ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b, unsigned int c)
+{
+    if (resource != 0)
+    {
+        return resource->ReplaceBuffer(a, b, (void *)c);
+    }
+    return false;
+}
 
 // From src/Resources/0x004E6580_ECResMan_ResourceSource_Lock.cpp
 // FUNCTION: 0x004E6580

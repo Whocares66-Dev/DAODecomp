@@ -1,6 +1,7 @@
 #include <new>
 #include "XML_Document_Node.h"
 #include <stddef.h>
+#pragma hdrstop
 
 void _invalid_parameter_noinfo();
 

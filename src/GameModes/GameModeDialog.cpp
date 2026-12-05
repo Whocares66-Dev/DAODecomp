@@ -149,6 +149,7 @@ bool IsLogSuppressed();
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
 #include "Physics/PhysicsScene.h"
+#pragma hdrstop
 #pragma intrinsic(_ReadBarrier)
 
 void *__cdecl GetControlledCreature();

@@ -5,6 +5,7 @@
 #include "Gff4/Field.h"
 #include "Gff4/FlatFile.h"
 #include "Gff4/FlatRef.h"
+#pragma hdrstop
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 

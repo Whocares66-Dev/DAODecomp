@@ -3,6 +3,7 @@
 
 #include "ECFileAccess/FileAccess.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 class EngineServices;
 

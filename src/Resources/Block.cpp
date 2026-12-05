@@ -10,6 +10,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <wchar.h>
+#pragma hdrstop
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 namespace
@@ -50,8 +51,6 @@ unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 } // namespace Gff4
 
 template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
-// FUNCTION: 0x004DB9D0 Map<unsigned int,Gff4::Block *>::Insert
-template __declspec(noinline) bool Map<unsigned int, Gff4::Block *>::Insert(const unsigned int &, Gff4::Block *const &);
 
 extern const unsigned int DAT_00AF0F9C;
 extern const unsigned int DAT_00B0577C;

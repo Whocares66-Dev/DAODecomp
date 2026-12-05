@@ -12,6 +12,7 @@
 #include "LockerUploadRequest.h"
 #include "LocString.h"
 #include "OnlineFeatures.h"
+#pragma hdrstop
 
 #pragma intrinsic(memcmp)
 

@@ -80,6 +80,7 @@ bool IsLogSuppressed();
 #include <algorithm>
 #include <stdlib.h>
 #include <string.h>
+#pragma hdrstop
 
 extern AddInsManager g_addInsManager;
 

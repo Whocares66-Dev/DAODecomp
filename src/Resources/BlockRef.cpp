@@ -10,6 +10,7 @@
 #include "Quaternion.h"
 #include <string.h>
 #include <xmmintrin.h>
+#pragma hdrstop
 
 static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
 {
@@ -197,6 +198,3 @@ float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float &defaultValue)
     }
     return defaultValue;
 }
-
-// FUNCTION: 0x0069FB10 std::vector<TintBlock>::size
-template std::vector<TintBlock>::size_type std::vector<TintBlock>::size() const;

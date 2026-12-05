@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x005ECB30..0x005FB800 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x005ECA90..0x005FB800 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "AddInsManager.h"
@@ -34,6 +34,7 @@ bool IsLogSuppressed();
 #include <utility>
 #include "LocString.h"
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 typedef SaveGame::AddInNames AddInPair;
 
@@ -136,6 +137,13 @@ using ECBase::ECString;
 static __forceinline void AssignXmlText(ECString &field, const ECString &text)
 {
     field = text;
+}
+
+// FUNCTION: 0x005ECA90
+bool AddInRecord::UidEqualsNoCase(void *other)
+{
+    return ((ECBase::ECString *)&w1c)->ToLowerAscii() ==
+           ((ECBase::ECString *)&((AddInRecord *)other)->w1c)->ToLowerAscii();
 }
 
 // FUNCTION: 0x005ECB30

@@ -16,6 +16,7 @@
 #include "SmartData/InternalStorage.h"
 #include "SmartData/NamedMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
+#pragma hdrstop
 
 namespace SmartData
 {

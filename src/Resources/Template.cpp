@@ -1,4 +1,6 @@
 #include "Gff4/Template.h"
+#include "Gff4/Block.h"
+#include "Map.h"
 
 template <class T> struct VectorLayout
 {
@@ -10,6 +12,9 @@ template <class T> struct VectorLayout
 
 // FUNCTION: 0x004DA850 ECBase::ECDynArray<Gff4::Field>::operator==
 template bool ECBase::ECDynArray<Gff4::Field>::operator==(const ECBase::ECDynArray<Gff4::Field> &);
+
+// FUNCTION: 0x004DB9D0 Map<unsigned int,Gff4::Block *>::Insert
+template __declspec(noinline) bool Map<unsigned int, Gff4::Block *>::Insert(const unsigned int &, Gff4::Block *const &);
 
 // FUNCTION: 0x004DBA00 ECBase::ECDynArray<Gff4::Field>::operator=
 template ECBase::ECDynArray<Gff4::Field> &ECBase::ECDynArray<Gff4::Field>::operator=(

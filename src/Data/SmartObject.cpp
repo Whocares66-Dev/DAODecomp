@@ -41,6 +41,7 @@
 #include <string.h>
 #include <vector>
 #include <windows.h>
+#pragma hdrstop
 
 Messages::ClassInfo SmartData::SmartObject::s_classInfo = {-1, 0};
 

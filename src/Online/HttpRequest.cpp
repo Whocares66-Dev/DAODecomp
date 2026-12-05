@@ -44,11 +44,6 @@ __forceinline bool HasToken(OnlineFeatures *online)
 
 } // namespace
 
-// FUNCTION: 0x004847A0
-XMLParser2::XMLAttributes::~XMLAttributes()
-{
-}
-
 // FUNCTION: 0x004B1CB0
 void Online::HttpRequest::BuildHeaders(ECBase::ECString &out)
 {

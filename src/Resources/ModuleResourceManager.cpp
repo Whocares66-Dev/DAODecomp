@@ -23,6 +23,7 @@
 #include "OfferManager.h"
 #include "SoundManager.h"
 #include "GUI/ScaleformManager.h"
+#pragma hdrstop
 
 class RIMTree;
 

@@ -30,6 +30,7 @@ typedef char StdOffset0_childTrees[offsetof(StdLayoutClass0, childTrees) == 0x50
 #include "Gff4/Field.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/ImageView.h"
+#pragma hdrstop
 
 static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {

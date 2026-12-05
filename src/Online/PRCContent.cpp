@@ -4,6 +4,7 @@
 #include "PRCContent.h"
 #include "PRCInstalledContent.h"
 #include "AddInRecord.h"
+#pragma hdrstop
 
 // Next unique content identifier (PRCContent::s_nextId in the executable).
 int PRCContent::s_nextId;

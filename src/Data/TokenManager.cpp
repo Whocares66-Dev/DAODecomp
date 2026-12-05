@@ -10,6 +10,7 @@
 #include "SmartData/IAttribute.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 ECBase::ECString SmartData::TokenManager::s_name(L"TokenManager");
 

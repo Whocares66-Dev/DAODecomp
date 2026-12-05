@@ -16,6 +16,7 @@ extern "C"
 #include "XMLParser2/ExpatApi.h"
 #include "XMLParser2/XMLAttributes.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
+#pragma hdrstop
 
 extern "C"
 {

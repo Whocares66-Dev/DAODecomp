@@ -1,21 +1,12 @@
 #include "ECFileAccess/PNGFileAccess.h"
 #include <string.h>
+#pragma hdrstop
 
 extern const unsigned char DAT_00AF0460;
 extern const unsigned char DAT_00AF0461;
 extern const unsigned char DAT_00AF0462;
 extern const unsigned char s_pngSignature[8];
 extern const unsigned char s_pngScreenshotTagChunk[0x36];
-
-// FUNCTION: 0x00720750
-inline __declspec(noinline) ECFileAccess::PNGFileAccess::~PNGFileAccess()
-{
-}
-
-void dao_emit_PNGFileAccess_dtor(ECFileAccess::PNGFileAccess *p)
-{
-    p->ECFileAccess::PNGFileAccess::~PNGFileAccess();
-}
 
 // FUNCTION: 0x00A39560
 void ECFileAccess::PNGFileAccess::BuildCrcTable()

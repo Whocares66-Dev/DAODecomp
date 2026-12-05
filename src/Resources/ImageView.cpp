@@ -21,6 +21,7 @@ typedef std::wstring WideString;
 #include "StringTable.h"
 #include <wchar.h>
 #include "VC8StringOperations.h"
+#pragma hdrstop
 
 namespace Gff4
 {

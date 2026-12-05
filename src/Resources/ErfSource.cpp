@@ -16,14 +16,13 @@ extern const unsigned int DAT_00AF0458;
 #include <string.h>
 #include "ECResMan/ResMan.h"
 #include "ECResMan/TypeList.h"
+#pragma hdrstop
 
 extern const int DAT_00AF0464;
 
 extern const unsigned char DAT_00AF0460;
 
 template __declspec(noinline) bool std::vector<Resource>::empty() const;
-
-// FUNCTION: 0x004CDA60 std::vector<Resource>::resize
 
 static __forceinline unsigned int GetLength(const Resource *r)
 {

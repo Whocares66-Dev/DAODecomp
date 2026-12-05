@@ -5,6 +5,7 @@ void __cdecl _invalid_parameter_noinfo();
 #include "CCObject.h"
 
 #include "CClientExoApp.h"
+#pragma hdrstop
 
 namespace SmartData
 {

@@ -4,11 +4,6 @@
 #include "FindAbilityChainsMessage.h"
 #include "MapWithDescriptor.h"
 #include "ECBase/ECString.h"
-
-Messages::ClassInfo FindAbilityChainsMessage::s_classInfo = {-1, 0};
-
-unsigned int FindAbilityChainsMessage::GetType::s_guard;
-
 #include "Messages/DataStream.h"
 #include "AreaTransitionMessage.h"
 #include "VC8StringOperations.h"
@@ -42,6 +37,11 @@ unsigned int FindAbilityChainsMessage::GetType::s_guard;
 #include "ShowPartyPickerMessage.h"
 #include "GameModeController.h"
 #include "GUI/DragonAgeGUISystem.h"
+#pragma hdrstop
+
+Messages::ClassInfo FindAbilityChainsMessage::s_classInfo = {-1, 0};
+
+unsigned int FindAbilityChainsMessage::GetType::s_guard;
 
 Messages::ClassInfo GameModeGUI::s_classInfo = {-1, 0};
 

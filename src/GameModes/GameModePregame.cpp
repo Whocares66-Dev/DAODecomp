@@ -34,6 +34,7 @@
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECHashParams.h"
+#pragma hdrstop
 
 namespace SmartData
 {

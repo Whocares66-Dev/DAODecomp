@@ -56,6 +56,7 @@ bool IsLogSuppressed();
 #include "GUI/DragonAgeGUISystem.h"
 #include <tinyxml.h>
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace ECResMan
