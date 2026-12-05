@@ -24,6 +24,32 @@ template __forceinline MorphParameterArray::~ECDynArray();
 template <> __forceinline MorphParameterTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
+template <> inline void stdext::_Hash<MorphParameterTraits>::_Copy(const _Myt &_Right)
+{
+    _Vec.resize(_Right._Vec.size(), end());
+    _Mask = _Right._Mask;
+    _Maxidx = _Right._Maxidx;
+    _List.clear();
+
+    try
+    {
+        _List.insert(end(), _Right._List.begin(), _Right._List.end());
+    }
+    catch (...)
+    {
+        _List.clear();
+        std::fill(_Vec.begin(), _Vec.end(), end());
+        throw;
+    }
+
+    iterator _Whereto = begin();
+    const_iterator _Wherefrom = _Right.begin();
+    for (size_type _Bucket = 0; _Bucket < _Vec.size();)
+        if (_Right._Vec[_Bucket] == _Wherefrom)
+            _Vec[_Bucket] = _Whereto, ++_Bucket;
+        else
+            ++_Whereto, ++_Wherefrom;
+}
 
 // FUNCTION: 0x0056C4D0 stdext::_Hash<ECBase::ECDynArray<Math::VectorUA4f>>::_Hash
 // FUNCTION: 0x0056DE00

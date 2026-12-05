@@ -51,24 +51,22 @@ float g_cutoffFade = 1.0f;
 inline Math::CollisionObject &Math::CollisionObject::operator=(const CollisionObject &source)
 {
     const CollisionObject *src = &source;
-    __m128 *m = static_cast<__m128 *>(static_cast<void *>(matrices));
-    const __m128 *sm = static_cast<const __m128 *>(static_cast<const void *>(src->matrices));
-    m[0] = sm[0];
-    m[1] = sm[1];
-    m[2] = sm[2];
-    m[3] = sm[3];
-    m[4] = sm[4];
-    m[5] = sm[5];
-    m[6] = sm[6];
-    m[7] = sm[7];
-    m[8] = sm[8];
-    m[9] = sm[9];
-    m[10] = sm[10];
-    m[11] = sm[11];
-    m[12] = sm[12];
-    m[13] = sm[13];
-    m[14] = sm[14];
-    m[15] = sm[15];
+    rows[0] = src->rows[0];
+    rows[1] = src->rows[1];
+    rows[2] = src->rows[2];
+    rows[3] = src->rows[3];
+    rows[4] = src->rows[4];
+    rows[5] = src->rows[5];
+    rows[6] = src->rows[6];
+    rows[7] = src->rows[7];
+    rows[8] = src->rows[8];
+    rows[9] = src->rows[9];
+    rows[10] = src->rows[10];
+    rows[11] = src->rows[11];
+    rows[12] = src->rows[12];
+    rows[13] = src->rows[13];
+    rows[14] = src->rows[14];
+    rows[15] = src->rows[15];
     return *this;
 }
 

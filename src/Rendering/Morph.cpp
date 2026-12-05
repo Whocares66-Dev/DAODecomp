@@ -291,6 +291,34 @@ typedef stdext::_Hmap_traits<ECBase::ECString, GraphicsStructures::Morph::Target
 template <> __forceinline TargetNodeTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
+// The engine's string-keyed hash traits carry no comparator state, so _Copy
+// omits `this->comp = _Right.comp` (449 bytes, catch at +0x159, 0x0056A470 / EH 0x00BA9530).
+template <> inline void stdext::_Hash<TargetNodeTraits>::_Copy(const _Myt &_Right)
+{
+    _Vec.resize(_Right._Vec.size(), end());
+    _Mask = _Right._Mask;
+    _Maxidx = _Right._Maxidx;
+    _List.clear();
+
+    try
+    {
+        _List.insert(end(), _Right._List.begin(), _Right._List.end());
+    }
+    catch (...)
+    {
+        _List.clear();
+        std::fill(_Vec.begin(), _Vec.end(), end());
+        throw;
+    }
+
+    iterator _Whereto = begin();
+    const_iterator _Wherefrom = _Right.begin();
+    for (size_type _Bucket = 0; _Bucket < _Vec.size();)
+        if (_Right._Vec[_Bucket] == _Wherefrom)
+            _Vec[_Bucket] = _Whereto, ++_Bucket;
+        else
+            ++_Whereto, ++_Wherefrom;
+}
 
 template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::Find(const K &key)
 {
@@ -332,6 +360,32 @@ typedef stdext::_Hmap_traits<ECBase::ECString, ParameterMap, NodeParameterTable:
 
 template <> __forceinline ParameterTraits::_Hmap_traits(const key_compare &) : comp()
 {
+}
+template <> inline void stdext::_Hash<ParameterTraits>::_Copy(const _Myt &_Right)
+{
+    _Vec.resize(_Right._Vec.size(), end());
+    _Mask = _Right._Mask;
+    _Maxidx = _Right._Maxidx;
+    _List.clear();
+
+    try
+    {
+        _List.insert(end(), _Right._List.begin(), _Right._List.end());
+    }
+    catch (...)
+    {
+        _List.clear();
+        std::fill(_Vec.begin(), _Vec.end(), end());
+        throw;
+    }
+
+    iterator _Whereto = begin();
+    const_iterator _Wherefrom = _Right.begin();
+    for (size_type _Bucket = 0; _Bucket < _Vec.size();)
+        if (_Right._Vec[_Bucket] == _Wherefrom)
+            _Vec[_Bucket] = _Whereto, ++_Bucket;
+        else
+            ++_Whereto, ++_Wherefrom;
 }
 template <> __forceinline NodeParameterTraits::_Hmap_traits(const key_compare &) : comp()
 {
@@ -1586,6 +1640,32 @@ typedef stdext::_Hmap_traits<ECBase::ECString, std::vector<Math::Float4>, InnerM
     InnerMorphTraits;
 template <> __forceinline InnerMorphTraits::_Hmap_traits(const key_compare &) : comp()
 {
+}
+template <> inline void stdext::_Hash<InnerMorphTraits>::_Copy(const _Myt &_Right)
+{
+    _Vec.resize(_Right._Vec.size(), end());
+    _Mask = _Right._Mask;
+    _Maxidx = _Right._Maxidx;
+    _List.clear();
+
+    try
+    {
+        _List.insert(end(), _Right._List.begin(), _Right._List.end());
+    }
+    catch (...)
+    {
+        _List.clear();
+        std::fill(_Vec.begin(), _Vec.end(), end());
+        throw;
+    }
+
+    iterator _Whereto = begin();
+    const_iterator _Wherefrom = _Right.begin();
+    for (size_type _Bucket = 0; _Bucket < _Vec.size();)
+        if (_Right._Vec[_Bucket] == _Wherefrom)
+            _Vec[_Bucket] = _Whereto, ++_Bucket;
+        else
+            ++_Whereto, ++_Wherefrom;
 }
 
 typedef OuterMorphMap::Map OuterMorphTable;
