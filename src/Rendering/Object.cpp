@@ -28,6 +28,7 @@
 #include "Math/AABB.h"
 #include "Math/Sphere.h"
 #include "Math/Vector3.h"
+#include "Animation/ModelAnimation.h"
 #include "Animation/ModelAnimationTree.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
@@ -287,7 +288,7 @@ __forceinline void GetExportFootprint(ExportValue &value, unsigned *system, unsi
 
 } // namespace GraphicsStructures
 
-template <> void std::vector<unsigned __int64>::resize(size_type newSize);
+template __declspec(noinline) void std::vector<Animation::TrackCursor>::resize(size_type newSize);
 
 template __declspec(noinline) void std::vector<int>::resize(size_type newSize);
 
@@ -3343,20 +3344,14 @@ void GraphicsStructures::Object::ResetClipKeyCursors(void *clipEntry)
     if (uVar2 != 0xffff)
     {
         int iVar5 = exportValues.InlineSize();
-        unsigned __int64 *begin;
-        unsigned __int64 *rangeEnd;
+        Animation::TrackCursor *begin;
+        Animation::TrackCursor *rangeEnd;
         clipKeyCursors.GetRange(&begin, &rangeEnd);
-        struct ClipKeyCursor
-        {
-            unsigned int low;
-            unsigned short cursor;
-            unsigned short high;
-        };
-        ClipKeyCursor *p = reinterpret_cast<ClipKeyCursor *>(begin) + uVar2;
-        ClipKeyCursor *end = p + iVar5;
+        Animation::TrackCursor *p = begin + uVar2;
+        Animation::TrackCursor *end = p + iVar5;
         for (; p < end; ++p)
         {
-            p->cursor = 0;
+            p->key = 0;
         }
     }
 }
@@ -3592,7 +3587,7 @@ void *GraphicsStructures::Object::GetAnimationNodeClipName(void *treeName, void 
 static __forceinline void UpdateExportController(GraphicsStructures::ExportValue &value, Animation::BlendNode *nodes,
                                                  unsigned int nodeCount, Animation::ClipContribution *overrides,
                                                  unsigned int overrideCount, Animation::ClipContribution *additives,
-                                                 unsigned int additiveCount, unsigned __int64 *tracks,
+                                                 unsigned int additiveCount, Animation::TrackCursor *tracks,
                                                  unsigned int trackCount, int trackStride,
                                                  const Math::Vector4f &animationScale, unsigned int trackBase)
 {
@@ -3882,17 +3877,7 @@ void GraphicsStructures::Object::CollectUserParamNames(ECBase::ECDynArray<ECBase
     }
 }
 
-// FUNCTION: 0x0054C880 std::vector<unsigned __int64>::resize
-template <> inline __declspec(noinline) void std::vector<unsigned __int64>::resize(size_type newSize)
-{
-    // value-initialised as the stock resize(n) wrote it: only the low word is set
-    union {
-        unsigned __int64 full;
-        unsigned low;
-    } value;
-    value.low = 0;
-    resize(newSize, value.full);
-}
+// FUNCTION: 0x0054C880 std::vector<Animation::TrackCursor>::resize
 
 // FUNCTION: 0x0054C920 std::vector<GraphicsStructures::ExportValue>::resize
 

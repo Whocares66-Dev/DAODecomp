@@ -2,6 +2,12 @@
 // (tools/tu_restore.py).
 
 #include "GraphicsStructures/ObjectNodeClothBlueprint.h"
+#include <vector>
+namespace GraphicsStructures
+{
+class ClothAttachment;
+}
+template <> std::vector<GraphicsStructures::ClothAttachment>::~vector();
 #include "GraphicsStructures/ClothDescription.h"
 #include "GraphicsStructures/MeshChunk.h"
 #include "GraphicsStructures/ObjectNodeCloth.h"

@@ -1745,8 +1745,8 @@ static __forceinline ECInput::RawInputWin32 *GetKeyboard()
     return static_cast<ECInput::RawInputWin32 *>(devices->GetRawInputDevice());
 }
 
-static __forceinline unsigned short &CharacterAt(ECBase::ECDynArray<unsigned short> &characters, unsigned index,
-                                                 unsigned short &fallback)
+static __forceinline ECInput::TypedCharacter &CharacterAt(ECBase::ECDynArray<ECInput::TypedCharacter> &characters,
+                                                          unsigned index, ECInput::TypedCharacter &fallback)
 {
     if (index < characters.InlineSize())
         return characters.ElementAt(index);
@@ -1762,16 +1762,16 @@ void GUI::ScaleformManager::SendKeysAndText()
     if (!movie)
         return;
 
-    static unsigned short s_defaultChar = 0;
-    ECBase::ECDynArray<unsigned short> characters(GetKeyboard()->GetTypedCharacters());
+    static ECInput::TypedCharacter s_defaultChar = {0};
+    ECBase::ECDynArray<ECInput::TypedCharacter> characters(GetKeyboard()->GetTypedCharacters());
     for (unsigned i = 0; i < characters.size(); ++i)
     {
-        if (!CharacterAt(characters, i, s_defaultChar))
+        if (!CharacterAt(characters, i, s_defaultChar).value)
             continue;
         if (!keyboardFilter.empty() &&
-            keyboardFilter.find(CharacterAt(characters, i, s_defaultChar), 0) != ECBase::ECString::npos)
+            keyboardFilter.find(CharacterAt(characters, i, s_defaultChar).value, 0) != ECBase::ECString::npos)
             continue;
-        GFxCharEvent event(CharacterAt(characters, i, s_defaultChar));
+        GFxCharEvent event(CharacterAt(characters, i, s_defaultChar).value);
         movie->GetMovieView()->HandleEvent(event);
     }
 

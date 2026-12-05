@@ -9,6 +9,14 @@
 
 namespace ECInput
 {
+// 2-byte character wrapper queued from Win32 WM_CHAR messages for
+// ScaleformManager::SendKeysAndText (non-scalar for VC8 _Ptr_cat, so
+// std::vector<TypedCharacter> selects _Nonscalar_ptr_iterator_tag helpers).
+struct TypedCharacter
+{
+    wchar_t value;
+};
+
 // 16-byte POD key event queued from Win32 WM_KEYDOWN/WM_KEYUP messages for
 // ScaleformManager::SendKeysAndText (distinct from ECInput::Event, which has a
 // default constructor and its own s_default at 0x00C3B304).
@@ -66,10 +74,10 @@ class RawInputWin32 : public IRawInput
     bool IsKeyDown(unsigned int *word);
     void IsKeyDownWithModifiers(unsigned int *word, Input::StateAnswer *answer);
     void QueryMouseState(unsigned int *word, void *out);
-    void AddTypedCharacter(unsigned short character);
+    void AddTypedCharacter(TypedCharacter character);
     void QueueEvent(WindowKeyEvent event);
     // SendKeysAndText copies these buffers through the folded member-address getters.
-    __declspec(noinline) const ECBase::ECDynArray<unsigned short> &GetTypedCharacters() const // 0x0053CBD0
+    __declspec(noinline) const ECBase::ECDynArray<TypedCharacter> &GetTypedCharacters() const // 0x0053CBD0
     {
         return typedCharacters;
     }
@@ -103,7 +111,7 @@ class RawInputWin32 : public IRawInput
     bool keyboardOk;
     unsigned char keyboardState[0x100];
     char pad13D[3];
-    ECBase::ECDynArray<unsigned short> typedCharacters; // +0x140
+    ECBase::ECDynArray<TypedCharacter> typedCharacters; // +0x140
     ECBase::ECDynArray<WindowKeyEvent> windowKeyEvents; // +0x150
     Map<unsigned int, unsigned int> lastPressTime;      // +0x160
     int previousMouseModifiers;

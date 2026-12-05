@@ -846,8 +846,11 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             }
         }
         else if ((short)wp)
+        {
+            ECInput::TypedCharacter ch = {(wchar_t)wp};
             static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
-                ->AddTypedCharacter((unsigned short)wp);
+                ->AddTypedCharacter(ch);
+        }
         result = DefWindowProcW(hwnd, msg, wp, lp);
         goto done;
     }
