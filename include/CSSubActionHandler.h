@@ -30,19 +30,9 @@ class CSSubActionHandler : public CSubActionController
 {
   public:
     typedef int (CSSubActionHandler::*ActionHandler)(SubAction *, CCObject *);
-    struct ProgressType
+    enum ProgressType
     {
-        unsigned int value;
-        ProgressType() : value(0)
-        {
-        }
-        ProgressType(unsigned int v) : value(v)
-        {
-        }
-        bool operator==(const ProgressType &other) const
-        {
-            return value == other.value;
-        }
+        ProgressType_None = 0
     };
 
     CSSubActionHandler();                                   // 0x007AB830

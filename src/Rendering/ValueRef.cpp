@@ -1059,7 +1059,11 @@ struct FrameBufferEffectLayerLess
 {
     bool operator()(const ::Renderer::FrameBufferEffect *a, const ::Renderer::FrameBufferEffect *b) const
     {
-        return a->layer <= b->layer;
+        if (a->layer <= b->layer)
+        {
+            return true;
+        }
+        return false;
     }
 };
 

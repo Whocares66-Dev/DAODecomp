@@ -418,10 +418,11 @@ struct MoveUpdateSnap
 
 static __forceinline void InitializeCombatProgress(CSSubActionHandler *self, ColumnId value)
 {
-    int idx = self->progressTypes.IndexOf(value);
+    CSSubActionHandler::ProgressType type = static_cast<CSSubActionHandler::ProgressType>(value);
+    int idx = self->progressTypes.IndexOf(type);
     if (idx == -1)
     {
-        self->progressTypes.push_back(value);
+        self->progressTypes.push_back(type);
     }
 
     CombatColumns thirdColumns(0);
