@@ -41,6 +41,21 @@ inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, 
 }
 
 template <>
+__declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Get() const throw()
+{
+    return value;
+}
+
+// Folded with 0x00613AB0 in DAOrigins.exe (133B).
+template <> ECBase::ECString SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    unsigned int value = Get();
+    FormatUIntToWString(&value, &result);
+    return result;
+}
+
+template <>
 __declspec(noinline) inline AbilityInstance *SmartData::Attribute<AbilityInstance *,
                                                                   SmartData::PointerMemberLookup>::Get() const throw()
 {

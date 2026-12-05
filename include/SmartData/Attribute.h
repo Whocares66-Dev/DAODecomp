@@ -671,6 +671,7 @@ void *Attribute<T, L, S, N>::CreateMemberIterator()
 template <class T, template <class> class L, template <class> class S, class N>
 Messages::Observable *Attribute<T, L, S, N>::GetObservable()
 {
+    __assume(this != 0);
     return static_cast<Messages::Observable *>(this);
 }
 
@@ -837,7 +838,7 @@ bool Attribute<ECBase::ECDynArray<E>, L, S, N>::SetFromAttribute(void *other)
 template <class E, template <class> class L, template <class> class S, class N>
 int Attribute<ECBase::ECDynArray<E>, L, S, N>::GetMemberCount()
 {
-    return L<T>::GetMemberCountPolicy(GetValueAddress());
+    return L<T>::GetMemberCountPolicy(this->StoragePtr());
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
@@ -849,6 +850,7 @@ void *Attribute<ECBase::ECDynArray<E>, L, S, N>::CreateMemberIterator()
 template <class E, template <class> class L, template <class> class S, class N>
 Messages::Observable *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetObservable()
 {
+    __assume(this != 0);
     return static_cast<Messages::Observable *>(this);
 }
 
@@ -1027,6 +1029,7 @@ void *Attribute<ECBase::ECString, L, S, N>::CreateMemberIterator()
 template <template <class> class L, template <class> class S, class N>
 Messages::Observable *Attribute<ECBase::ECString, L, S, N>::GetObservable()
 {
+    __assume(this != 0);
     return static_cast<Messages::Observable *>(this);
 }
 
@@ -1072,6 +1075,8 @@ template <>
 unsigned int Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberId(void *);
 template <>
 void *Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberName(unsigned int);
+template <>
+ECBase::ECString Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetText();
 template <> int Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberCount();
 template <>
 void *Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::CreateMemberIterator();
