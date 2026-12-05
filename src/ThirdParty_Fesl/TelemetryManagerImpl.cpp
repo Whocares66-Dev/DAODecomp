@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include <windows.h>
 #include "DirtySDK/TelemApi.h"
+#include "Fesl/FeslDateTime.h"
 #include "Fesl/TelemetryManagerImpl.h"
 #include "Fesl/FrameworkParameters.h"
 #include "Fesl/TitleParametersImpl.h"
@@ -23,6 +24,30 @@ const char *FUN_0041E700();
 
 namespace Fesl
 {
+
+// Unregisters both interfaces and destroys the telemetry API instance.
+// FUNCTION: 0x0041E4B0
+TelemetryManagerImpl::~TelemetryManagerImpl()
+{
+    IdleListener *listener = this;
+    ServiceHubImpl *hub = DAT_00C1D9E4;
+    int i = 0;
+    do
+    {
+        if (hub->listeners[i] == listener)
+        {
+            hub->listeners[i] = 0;
+            break;
+        }
+        ++i;
+    } while (i < 16);
+    DAT_00C1DA20->RemoveStateListener(this);
+    DirtySDK::TelemApiDestroy(telemetry);
+}
+
+// FUNCTION: 0x004236A0 Fesl::TelemetryManagerImpl::`scalar deleting destructor'
+// FUNCTION: 0x0041D440 Fesl::IdleListener::`scalar deleting destructor'
+// FUNCTION: 0x0041CC70 Fesl::ConnectionLifecycleListener::`scalar deleting destructor'
 
 // Updates the telemetry client from the idle-listener subobject.
 // FUNCTION: 0x0041E520

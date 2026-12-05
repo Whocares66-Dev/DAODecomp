@@ -57,3 +57,61 @@ template <> GroupMap::mapped_type &GroupMap::operator[](const key_type &key)
         pos = insert(pos, value_type(key, mapped_type()));
     return pos->second;
 }
+
+typedef eastl::vector_map<eastl::string, eastl::string> AttributeMap;
+typedef AttributeMap::base_type AttributeVector;
+typedef AttributeVector::value_type Attribute;
+
+typedef eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry> EntryMap;
+typedef EntryMap::base_type EntryVector;
+typedef EntryVector::value_type EntryPair;
+typedef EntryVector::iterator EntryIterator;
+
+template <>
+AttributeVector::iterator eastl::lower_bound(AttributeVector::iterator, AttributeVector::iterator,
+                                             const eastl::string &, AttributeMap::value_compare);
+template <> void AttributeVector::DoInsertValue(AttributeVector::iterator, const Attribute &);
+template <> void EntryVector::DoDestroyValues(EntryVector::pointer, EntryVector::pointer);
+template <> template <> EntryPair *EntryVector::DoRealloc(EntryVector::size_type, EntryPair *, EntryPair *);
+template <>
+template <>
+EntryPair *eastl::copy_impl<false, std::random_access_iterator_tag>::do_copy(EntryPair *, EntryPair *, EntryPair *);
+template <>
+eastl::generic_iterator<EntryPair *, void> eastl::uninitialized_copy_impl(eastl::generic_iterator<EntryPair *, void>,
+                                                                          eastl::generic_iterator<EntryPair *, void>,
+                                                                          eastl::generic_iterator<EntryPair *, void>,
+                                                                          eastl::false_type);
+template <>
+EntryIterator eastl::lower_bound(EntryIterator, EntryIterator, const eastl::string &, EntryMap::value_compare);
+template <> EntryIterator EntryVector::insert(EntryIterator, const EntryPair &);
+
+// FUNCTION: 0x0043B260 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::insert
+template AttributeVector::iterator AttributeVector::insert(AttributeVector::iterator, const Attribute &);
+
+// FUNCTION: 0x0043BFD0
+template <> AttributeMap::insert_return_type AttributeMap::insert(const value_type &value)
+{
+    iterator last;
+    iterator node;
+    {
+        AttributeMap *__restrict range = this;
+        last = range->end();
+        node = eastl::lower_bound(range->begin(), last, value.first, mValueCompare);
+    }
+    if (node != last && !mValueCompare(value, *node))
+        return insert_return_type(node, false);
+    return insert_return_type(base_type::insert(node, value), true);
+}
+
+// FUNCTION: 0x0043FD80 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::operator=
+template EntryVector &EntryVector::operator=(const EntryVector &);
+
+// FUNCTION: 0x004408B0
+template <> eastl::pair<EntryIterator, bool> EntryMap::insert(const EntryPair &value)
+{
+    const EntryIterator last = mpEnd;
+    const EntryIterator it = eastl::lower_bound(mpBegin, last, value.first, mValueCompare);
+    if (it != last && !mValueCompare(value.first, *it))
+        return eastl::pair<EntryIterator, bool>(it, false);
+    return eastl::pair<EntryIterator, bool>(base_type::insert(it, value), true);
+}

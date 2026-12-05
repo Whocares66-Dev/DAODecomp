@@ -6,6 +6,7 @@
 #include "Fesl/FrameworkParameters.h"
 #include "Fesl/LegacyCommand.h"
 #include "Fesl/MemCheckRequest.h"
+#include "Fesl/SessionSettings.h"
 #include "Fesl/TitleParametersImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "ServiceHubImpl.h"
@@ -227,4 +228,68 @@ void Fesl::SystemService::HandleMemCheck(TxnPacket *response)
 TransactorImpl *Fesl::SystemService::vf00()
 {
     return GetHub()->feslTransactor;
+}
+
+struct FeslHandler;
+void __cdecl FUN_0042C2B0(void *arg, FeslHandler *object);
+void __cdecl FUN_0042C2C0(void *value, void *userData);
+
+// The platform name Hello reports for the hub's title.
+static __forceinline const char *ClientPlatform(::ServiceHubImpl *hub)
+{
+    const char *platform;
+    switch (static_cast<const Fesl::TitleInfoImpl *>(
+                static_cast<const Fesl::TitleParametersImpl *>(hub->GetTitleParameters())->GetTitleInfo())
+                ->platformOverride)
+    {
+    case 0:
+        platform = "PC";
+        break;
+    case 1:
+        platform = "XBOX360";
+        break;
+    case 2:
+        platform = "PS3";
+        break;
+    default:
+        platform = "PC";
+    }
+    return platform;
+}
+
+// FUNCTION: 0x0042E9D0
+void Fesl::SystemService::OnStateChange(int state, TransactorImpl *, int *)
+{
+    if (state == 3)
+    {
+        char buffer[256];
+        TxnPacket request(buffer, 256);
+        ::ServiceHubImpl *hub = GetHub();
+        unk10 = false;
+        unk11 = false;
+        TitleInfoImpl *title = static_cast<TitleInfoImpl *>(DAT_00C1DA08->GetTitleInfo());
+        const char *clientString = static_cast<ServerInfoImpl *>(DAT_00C1DA08->GetServerInfo())->GetClientString();
+        const char *clientType = static_cast<ServerInfoImpl *>(DAT_00C1DA08->GetServerInfo())->GetUnk30();
+        const char *locale = DAT_00C1DA20->GetSessionSettings()->locale;
+        const char *platform = ClientPlatform(hub);
+        Hello(&request, clientString, title->GetSKU(), locale, title->GetClientVersion(), "4.3.7.1.1", platform,
+              clientType);
+        vf00()->SendRaw(&request, FUN_0042C2B0, this, 10000);
+    }
+}
+
+static __forceinline void RegisterSystemCommand(TransactorImpl *p, const Fesl::LegacyCommand *cmd,
+                                                void(__cdecl *cb)(void *, void *), void *ctx)
+{
+    p->RegisterCommandHandler(cmd, cb, ctx);
+}
+
+// FUNCTION: 0x0042EB10
+void Fesl::SystemService::RegisterHandlers()
+{
+    TransactorImpl *p = vf00();
+    p->stateNotifier->AddListener(this, 0);
+    RegisterSystemCommand(p, &g_fsysCmdPing, FUN_00427480, this);
+    RegisterSystemCommand(p, &g_fsysCmdGoodbye, FUN_00427490, this);
+    RegisterSystemCommand(p, &g_fsysCmdMemCheck, FUN_0042C2C0, this);
 }

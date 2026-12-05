@@ -99,6 +99,7 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     void FUN_0043B6F0();                                    // 0x0043B6F0
     void RebuildGroupList();                                // 0x0043FB30
     void FUN_0043B390();                                    // 0x0043B390
+    void FUN_0043B9A0(TxnPacket *response, int unused);     // 0x0043B9A0
     void FUN_0043D390(TxnPacket *, AchievementGrantList *); // 0x0043D390
     void FUN_0043DA00(TxnPacket *response, int unused);     // 0x0043DA00
 
