@@ -58,7 +58,7 @@ struct ProtoUpnpRef
     int extPort;                  // +0x6F4
     int intPort;                  // +0x6F8
     int leaseDuration;            // +0x6FC
-    ProtoUpnpCmd *cmdPtr;         // +0x700
+    const ProtoUpnpCmd *cmdPtr;   // +0x700
     unsigned char idle;           // +0x704
     unsigned char enabled;        // +0x705
     unsigned char hasMapping;     // +0x706
@@ -97,16 +97,17 @@ namespace DirtySDK
 {
 // The command scripts ProtoUpnpControl's 'macr' selects: 'dscg' (discover), 'addp' (add the port mapping) and 'test'
 // (everything, with the host and external-port checks).
-ProtoUpnpCmd g_protoUpnpDescCmds[] = {{'disc', 0, 0, 0}, {'desc', 0, 0, 0}, {'gadr', 0, 0, 0}, {0, 0, 0, 0}};
+extern const ProtoUpnpCmd g_protoUpnpDescCmds[] = {
+    {'disc', 0, 0, 0}, {'desc', 0, 0, 0}, {'gadr', 0, 0, 0}, {0, 0, 0, 0}};
 
-ProtoUpnpCmd g_protoUpnpCtrlCmds[] = {{'gprt', 0, 0, 0}, {'aprt', 0, 0, 0}, {0, 0, 0, 0}};
+extern const ProtoUpnpCmd g_protoUpnpCtrlCmds[] = {{'gprt', 0, 0, 0}, {'aprt', 0, 0, 0}, {0, 0, 0, 0}};
 
-ProtoUpnpCmd g_protoUpnpRootCmds[] = {{'disc', 0, 0, 0},    {'desc', 0, 0, 0}, {'sdsc', 0, 0, 0}, {'gadr', 0, 0, 0},
-                                      {'gprt', 0, 0, 0},    {'aprt', 0, 0, 0}, {'dprt', 0, 0, 0}, {'host', 0, 0, 0},
-                                      {'aprt', 0, 0, 0},    {'gprt', 0, 0, 0}, {'dprt', 0, 0, 0}, {'host', -1, 0, 0},
-                                      {'extp', 0, 0, 0},    {'aprt', 0, 0, 0}, {'gprt', 0, 0, 0}, {'dprt', 0, 0, 0},
-                                      {'extp', 3000, 0, 0}, {'aprt', 0, 0, 0}, {'gprt', 0, 0, 0}, {'dprt', 0, 0, 0},
-                                      {0, 0, 0, 0}};
+extern const ProtoUpnpCmd g_protoUpnpRootCmds[] = {
+    {'disc', 0, 0, 0}, {'desc', 0, 0, 0},    {'sdsc', 0, 0, 0}, {'gadr', 0, 0, 0}, {'gprt', 0, 0, 0},
+    {'aprt', 0, 0, 0}, {'dprt', 0, 0, 0},    {'host', 0, 0, 0}, {'aprt', 0, 0, 0}, {'gprt', 0, 0, 0},
+    {'dprt', 0, 0, 0}, {'host', -1, 0, 0},   {'extp', 0, 0, 0}, {'aprt', 0, 0, 0}, {'gprt', 0, 0, 0},
+    {'dprt', 0, 0, 0}, {'extp', 3000, 0, 0}, {'aprt', 0, 0, 0}, {'gprt', 0, 0, 0}, {'dprt', 0, 0, 0},
+    {0, 0, 0, 0}};
 } // namespace DirtySDK
 
 namespace DirtySDK
@@ -669,7 +670,7 @@ void __cdecl ProtoUpnpUpdate(ProtoUpnpRef *ref)
 
     if (ref->reqState == 0 && ref->cmdPtr != 0)
     {
-        ProtoUpnpCmd *cmd = ++ref->cmdPtr;
+        const ProtoUpnpCmd *cmd = ++ref->cmdPtr;
         int sel = cmd->cmd;
         if (sel != 0)
         {

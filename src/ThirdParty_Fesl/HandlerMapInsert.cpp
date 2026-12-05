@@ -8,7 +8,7 @@
 
 unsigned int *LowerBoundU32(unsigned int *first, unsigned int *last, const unsigned int &val);
 
-unsigned int DAT_00AE12A0[257] = {
+extern const unsigned int DAT_00AE12A0[257] = {
     2u,          3u,          5u,          7u,          11u,         13u,         17u,         19u,         23u,
     29u,         31u,         37u,         41u,         43u,         47u,         53u,         59u,         61u,
     67u,         71u,         73u,         79u,         83u,         89u,         97u,         103u,        109u,
@@ -74,7 +74,9 @@ void Fesl::HandlerMap::GrowthPolicy::CalculateBucketCount(Result *result, unsign
         if (needed > (float)count)
         {
             needed = eastl::max_alt<float>(needed, (float)count * self[1]);
-            unsigned int selected = *LowerBoundU32(DAT_00AE12A0, DAT_00AE12A0 + 256, (unsigned int)needed);
+            unsigned int selected =
+                *LowerBoundU32(const_cast<unsigned int *>(DAT_00AE12A0), const_cast<unsigned int *>(DAT_00AE12A0 + 256),
+                               (unsigned int)needed);
             *(unsigned int *)(self + 2) = (unsigned int)(float)ceil((float)selected * self[0]);
             out->count = selected;
             out->changed = true;
