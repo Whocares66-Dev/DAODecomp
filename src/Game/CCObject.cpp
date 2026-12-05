@@ -1767,6 +1767,34 @@ void CCObject::RemoveFromArea()
     }
 }
 
+// Folded with FixedArray<unsigned int>::Resize (0x007CB2F0).
+template <> inline __declspec(noinline) void FixedArray<AttackRecord *>::Resize(unsigned int count)
+{
+    if (count > 0)
+    {
+        AttackRecord **dst = new AttackRecord *[count]();
+        unsigned int n = this->count;
+        if (count < this->count)
+            n = count;
+        unsigned int i = 0;
+        if (n > 0)
+        {
+            do
+            {
+                dst[i] = Data()[i];
+                ++i;
+            } while (i < n);
+        }
+        ::operator delete(data);
+        data = dst;
+        this->count = count;
+    }
+    else
+    {
+        Free();
+    }
+}
+
 // From src/Game/0x006970C0_AttackRecordList_AttackRecordList.cpp
 // FUNCTION: 0x006970C0
 AttackRecordList::AttackRecordList() : hands(0)
