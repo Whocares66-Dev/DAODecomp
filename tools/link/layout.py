@@ -47,6 +47,7 @@ import linklib as L  # noqa: E402
 daodb = L.daodb
 TU_MAP = L.ROOT / "build" / "tu" / "map.json"
 IMAGE_SCN_LNK_COMDAT = 0x1000
+IMAGE_SYM_CLASS_WEAK_EXTERNAL = 105
 RUN_MIN = 16  # a run of one displacement this long counts as placed relative to its neighbours
 ORDER_NAME_MAX = 2047  # link.exe 8.0 crashes (LNK1000 in IMAGE::BuildImage) on an /ORDER name longer than this
 
@@ -245,6 +246,7 @@ def text_comdats(path, graph=None, ext_defs=None):
         return raw.rstrip(b"\0").decode("latin-1")
 
     seen, out, syms, defs, sec_sel = set(), {}, {}, {}, {}
+    weak_raw = {}
     sym_name_cache = {}
     strong, pick_any = set(), set()
     want_defs = ext_defs is not None
@@ -254,6 +256,11 @@ def text_comdats(path, graph=None, ext_defs=None):
         raw = data[off : off + 8]
         value, sec, _typ, storage, aux = struct.unpack_from("<IhHBB", data, off + 8)
         syms[i] = (raw, value, sec, storage)
+        if storage == IMAGE_SYM_CLASS_WEAK_EXTERNAL and aux:
+            nm = symname(raw)
+            sym_name_cache[i] = nm
+            (tag_idx,) = struct.unpack_from("<I", data, off + 18)
+            weak_raw.setdefault(nm, tag_idx)
         if 0 < sec <= nsec:
             fl = flags[sec - 1]
             if storage == 3 and aux and value == 0 and sec not in sec_sel:
@@ -285,6 +292,21 @@ def text_comdats(path, graph=None, ext_defs=None):
                     out[sec] = (nm, storage == 2)
         i += 1 + aux
 
+    weak_map = {}
+    for wnm, tag_idx in weak_raw.items():
+        tsym = syms.get(tag_idx)
+        if tsym is None:
+            continue
+        traw, tval, tsec, tstor = tsym
+        if tstor in (2, IMAGE_SYM_CLASS_WEAK_EXTERNAL):
+            tnm = sym_name_cache.get(tag_idx)
+            if tnm is None:
+                tnm = symname(traw)
+                sym_name_cache[tag_idx] = tnm
+            weak_map[wnm] = ("n", tnm)
+        elif 0 < tsec <= nsec:
+            weak_map[wnm] = ("s", tsec, tval)
+
     sec_cache = {}
 
     def section(s):
@@ -298,7 +320,7 @@ def text_comdats(path, graph=None, ext_defs=None):
         for r in range(nrel):
             va, si, ty = struct.unpack_from("<IIH", data, relptr + r * 10)
             raw, value, sec, storage = syms.get(si, (b"", 0, 0, 0))
-            if storage == 2:
+            if storage in (2, IMAGE_SYM_CLASS_WEAK_EXTERNAL):
                 nm = sym_name_cache.get(si)
                 if nm is None:
                     nm = symname(raw)
@@ -372,7 +394,7 @@ def text_comdats(path, graph=None, ext_defs=None):
                     tuple(t for _v, _y, t in rels),
                 )
             )
-        graph.update(defs=defs, nodes=nodes)
+        graph.update(defs=defs, nodes=nodes, weak=weak_map)
     if want_defs:
         ext_defs["strong"] = strong
         ext_defs["any"] = pick_any
@@ -441,9 +463,11 @@ def coff_ext_defs(path):
 def fold_classes(graphs):
     """name -> fold class of every external name an object defines: what /OPT:ICF makes one (read-only COMDAT
     sections of the same size, characteristics, bytes and relocations whose targets fold alike, to a fixed point;
-    a name stands for its first definition in link order; static targets are their sections, so two functions with
-    exception handling fold when their handlers and tables do)."""
+    a name stands for its first definition in link order; weak externals without a strong definition resolve to
+    their COFF TagIndex default target; static targets are their sections, so two functions with exception handling
+    fold when their handlers and tables do)."""
     gid, first = {}, {}
+    weak_all = []
     for rank, g in enumerate(graphs):
         for s, *_ in g.get("nodes", ()):
             gid[(rank, s)] = len(gid)
@@ -451,6 +475,25 @@ def fold_classes(graphs):
             s, val = sv if isinstance(sv, tuple) else (sv, 0)
             if (rank, s) in gid:
                 first.setdefault(n, (gid[(rank, s)], val))
+        for wnm, tgt in g.get("weak", {}).items():
+            weak_all.append((rank, wnm, tgt))
+    # Resolve COFF weak externals (e.g. ??_E -> ??_G) to their default target unless a
+    # regular external definition exists somewhere in the link.
+    for _ in range(4):
+        changed = False
+        for rank, wnm, tgt in weak_all:
+            if wnm in first:
+                continue
+            if tgt[0] == "n":
+                if tgt[1] in first:
+                    first[wnm] = first[tgt[1]]
+                    changed = True
+            elif tgt[0] == "s":
+                if (rank, tgt[1]) in gid:
+                    first[wnm] = (gid[(rank, tgt[1])], tgt[2])
+                    changed = True
+        if not changed:
+            break
     n_nodes = len(gid)
     cls = [0] * n_nodes
     tg = [None] * n_nodes
@@ -518,7 +561,63 @@ def fold_classes(graphs):
             else:
                 cls[members[0]] = cid
         active = next_active
-    return {n: cls[i] for n, (i, _val) in first.items()}
+    return {n: cls[i] if val == 0 else (cls[i], val) for n, (i, val) in first.items()}
+
+
+def _weak_aliases(graphs):
+    """Map unresolved COFF weak external names (e.g. ??_E... with no regular definition) to their
+    resolved external target symbol name (e.g. ??_G...)."""
+    real_defs = {n for g in graphs for n in g.get("defs", ())}
+    raw = {}
+    for g in graphs:
+        for wnm, tgt in g.get("weak", {}).items():
+            if wnm not in real_defs and tgt[0] == "n":
+                raw.setdefault(wnm, tgt[1])
+    out = {}
+    for wnm, tgt in raw.items():
+        cur = tgt
+        for _ in range(4):
+            nxt = raw.get(cur)
+            if nxt is None or nxt == cur:
+                break
+            cur = nxt
+        out[wnm] = cur
+    return out
+
+
+def _propagate_weak(known, weak_alias, new=None):
+    """Propagate proven exe addresses bidirectionally across unresolved weak-external aliases."""
+    if not weak_alias:
+        return 0
+    added = 0
+    for wnm, tgt in weak_alias.items():
+        if wnm in known and tgt not in known:
+            known[tgt] = known[wnm]
+            if new is not None:
+                new[tgt] = known[wnm]
+            added += 1
+        elif tgt in known and wnm not in known:
+            known[wnm] = known[tgt]
+            if new is not None:
+                new[wnm] = known[tgt]
+            added += 1
+    return added
+
+
+def _known_data_addresses():
+    """name -> exe address for uniquely placed external data items (vftables, strings, globals,
+    float constants, RTTI, throw info) from build/link/data/items.json, when present."""
+    items_path = L.LINK / "data" / "items.json"
+    if not items_path.is_file():
+        return {}
+    items = json.loads(items_path.read_text(encoding="utf-8"))
+    by_name = collections.defaultdict(set)
+    for it in items:
+        addr_s = it.get("address")
+        nm = it.get("name")
+        if addr_s and nm and it.get("external") and it.get("status") == "identical":
+            by_name[nm].add(int(addr_s, 16) + int(it.get("value", 0)))
+    return {n: next(iter(v)) for n, v in by_name.items() if len(v) == 1}
 
 
 @functools.lru_cache(maxsize=1)
@@ -616,6 +715,9 @@ def known_by_name(lists, known, cls, ex, skip=(), held=None):
     Returns {name: address}."""
     t0, text = _exe_text_bytes()
     taken = {a for a in known.values()}
+    at_cls = collections.defaultdict(set)
+    for n, a in known.items():
+        at_cls[cls.get(n, n)].add(a)
     bodies = {}
     for rank, comdats in enumerate(lists):
         if rank in skip:
@@ -646,18 +748,22 @@ def known_by_name(lists, known, cls, ex, skip=(), held=None):
             ):
                 continue
             tg = _targets(body, rels, a, t0, text)
-            if tg is not None and all(known.get(t, d) == d for t, d in tg):
+            if tg is not None and all(
+                d == known[t] or d in at_cls[cls.get(t, t)] for t, d in tg if t in known
+            ):
                 good.append(a)
         if len(good) == 1:
             out[name] = good[0]
     return out
 
 
-def known_by_bytes(lists, known, cls, ex, skip=(), held=None):
+def known_by_bytes(lists, known, cls, ex, skip=(), held=None, known_data=None):
     """Proven addresses for COMDATs no name or caller places: /OPT:ICF leaves one copy of any code, so a COMDAT whose
-    every reference has a proven address and whose bytes, references included, equal exactly one exe function (padding
-    after it only) is that function (a list node's destructor, add ecx,0Ch; jmp ~ECString, that only funclets and
-    atexit destructors call). Returns {name: address}."""
+    references have proven addresses (in .text or uniquely placed external data in items.json) and whose bytes,
+    references included, equal exactly one exe function (padding after it only) is that function. Also matches
+    functions (>= 16B) whose every rel32 (.text) call/jump is proven and whose bytes + all proven .text/data
+    references match a single globally unique (untaken) exe function (e.g. functions with EH handler relocations).
+    Returns {name: address}."""
     t0, text = _exe_text_bytes()
     starts = [a for a in ex["fns"] if a < ex["text_x"]]
     nxt = dict(zip(starts, starts[1:] + [ex["text_x"]], strict=False))
@@ -668,7 +774,19 @@ def known_by_bytes(lists, known, cls, ex, skip=(), held=None):
         for n in lens:
             index[n][text[o : o + n]].append(a)
     taken = set(known.values())
-    out, seen = {}, set()
+    known_data = known_data or {}
+    at_cls = collections.defaultdict(set)
+    for n, a in known.items():
+        at_cls[cls.get(n, n)].add(a)
+
+    def _ref_ok(t, d):
+        if t in known:
+            return d == known[t] or d in at_cls[cls.get(t, t)]
+        if t in known_data:
+            return d == known_data[t]
+        return True
+
+    out, partial, seen = {}, {}, set()
     for rank, comdats in enumerate(lists):
         if rank in skip:
             continue
@@ -681,8 +799,21 @@ def known_by_bytes(lists, known, cls, ex, skip=(), held=None):
                 or size < 4
             ):
                 continue
-            if any(not isinstance(t, str) or t not in known for _v, _y, t in rels):
-                continue  # a reference we cannot check: the bytes alone do not tell (another copy may do)
+            all_known = all(
+                isinstance(t, str) and (t in known or t in known_data)
+                for _v, _y, t in rels
+            )
+            all_rel32_known = (
+                not all_known
+                and size >= 16
+                and all(
+                    isinstance(t, str) and t in known
+                    for _v, ty, t in rels
+                    if ty == 0x14
+                )
+            )
+            if not all_known and not all_rel32_known:
+                continue  # a .text reference we cannot check: the bytes alone do not tell
             seen.add(name)
             first = min([va for va, *_ in rels] + [size])
             n = next((n for n in lens if n <= first), None)
@@ -691,23 +822,31 @@ def known_by_bytes(lists, known, cls, ex, skip=(), held=None):
             good = []
             for a in index[n].get(body[:n], ()):
                 if (
-                    a in taken
+                    (all_known and a in taken)
                     or nxt[a] - a < size
                     or text[a - t0 + size : nxt[a] - t0].strip(b"\xcc\x90")
                 ):
                     continue
                 tg = _targets(body, rels, a, t0, text)
-                if tg is not None and all(known[t] == d for t, d in tg):
+                if tg is not None and all(_ref_ok(t, d) for t, d in tg):
                     good.append(a)
                     if len(good) > 1:
                         break
             c = cls.get(name, name)
             if len(good) == 1 and (held or {}).get(good[0], c) == c:
-                out[name] = good[0]
+                if all_known:
+                    out[name] = good[0]
+                elif good[0] not in taken:
+                    partial[name] = good[0]
+    if partial:
+        by_addr = collections.defaultdict(set)
+        for n, a in partial.items():
+            by_addr[a].add(cls.get(n, n))
+        out.update({n: a for n, a in partial.items() if len(by_addr[a]) == 1})
     return out
 
 
-def known_from_code(lists, known, cls, ex, held=None):
+def known_from_code(lists, known, cls, ex, held=None, weak_alias=None):
     """More proven addresses, from code that is not annotated: a COMDAT of ours whose exe address is known (its name,
     or a COMDAT it folds with) and whose bytes equal the exe's there outside its relocations proves the targets of its
     calls and jumps (rel32) and its absolute references into .text: ~string at its address proves _Tidy, which only
@@ -716,6 +855,7 @@ def known_from_code(lists, known, cls, ex, held=None):
     t0, text = _exe_text_bytes()
     known = dict(known)
     new = {}
+    _propagate_weak(known, weak_alias, new)
     for _ in range(16):
         at = dict(known)
         for n, c in cls.items():
@@ -743,6 +883,7 @@ def known_from_code(lists, known, cls, ex, held=None):
             if k > sum(v for _, v in rest):
                 known[n] = new[n] = a
                 added += 1
+        added += _propagate_weak(known, weak_alias, new)
         if not added:
             break
     return new
@@ -1046,39 +1187,12 @@ def pure_order_file(
                 stats["other external, after an annotated function of its object"] += 1
 
     cls = fold_classes(graphs)
+    weak_alias = _weak_aliases(graphs)
     del graphs, results
 
-    # Merge any real link.exe /OPT:ICF fold groups observed in an existing DAOrigins.map so
-    # that COMDATs link.exe actually folds together (e.g. adjustor thunks or ??_E/??_G pairs)
-    # are always listed together at the lowest proven address in their fold group.
-    prev_map = path.with_name("DAOrigins.map")
-    if prev_map.is_file():
-        _g, _syms = read_map(prev_map)
-        by_va = collections.defaultdict(list)
-        for _n, _a, _sec, _off, _obj in _syms:
-            if _sec == 1 and _n in kept:
-                by_va[_a].append(_n)
-        parent = {}
-
-        def _find(x):
-            while parent.get(x, x) != x:
-                parent[x] = parent.get(parent[x], parent[x])
-                x = parent[x]
-            return x
-
-        for grp in by_va.values():
-            if len(grp) > 1:
-                c0 = _find(cls.get(grp[0], grp[0]))
-                for _n in grp[1:]:
-                    ci = _find(cls.get(_n, _n))
-                    if ci != c0:
-                        parent[ci] = c0
-        if parent:
-            for _n in list(cls):
-                cls[_n] = _find(cls[_n])
-            for _n in kept:
-                if _n not in cls and _n in parent:
-                    cls[_n] = _find(_n)
+    # Propagate proven addresses across unresolved COFF weak-external aliases (e.g. ??_E -> ??_G
+    # from data_compare's inferred_names.json or vftable references).
+    _propagate_weak(known, weak_alias)
 
     ann_set = set(annotated_by_sym)
     refuted = refute(lists, known, cls) - set(trusted) - ann_set
@@ -1110,19 +1224,22 @@ def pure_order_file(
     )
     stats["other external, at the address of its name whose bytes are ours"] = len(named)
     known.update(named)
-    more = known_from_code(lists, known, cls, ex, held=ann_at)
+    _propagate_weak(known, weak_alias)
+    more = known_from_code(lists, known, cls, ex, held=ann_at, weak_alias=weak_alias)
     stats[
         "other external, at an address proven by matching code that is not annotated"
     ] = len(more)
     known.update(more)
+    known_data = _known_data_addresses()
     same = known_by_bytes(
-        lists, known, cls, ex, skip=member_ranks, held=ann_at
+        lists, known, cls, ex, skip=member_ranks, held=ann_at, known_data=known_data
     )
     stats["other external, at the one exe function with its bytes and references"] = len(
         same
     )
     known.update(same)
-    more = known_from_code(lists, known, cls, ex, held=ann_at)
+    _propagate_weak(known, weak_alias)
+    more = known_from_code(lists, known, cls, ex, held=ann_at, weak_alias=weak_alias)
     stats[
         "other external, at an address proven by matching code that is not annotated"
     ] += len(more)
@@ -1138,10 +1255,38 @@ def pure_order_file(
         if row[3] not in ann_set:
             row[0] = known.get(row[3], fallback[row[3]])
 
+    t0_exe, text_exe = _exe_text_bytes()
+    comdat_bytes = {}
+    for rank, comdats in enumerate(lists):
+        for name, external, (_s, _al, _dg, rels), body in comdats:
+            if external and name in kept and kept[name] == rank:
+                comdat_bytes[name] = (body, rels)
+
+    def _bytes_match(sym, addr):
+        b_info = comdat_bytes.get(sym)
+        return bool(
+            b_info and _targets(b_info[0], b_info[1], addr, t0_exe, text_exe) is not None
+        )
+
+    # A fold class places its single surviving COMDAT at its lowest verified exe address
+    # (annotated, or proven with matching exe bytes — matching link.exe placing an ICF-folded
+    # COMDAT at its first occurrence, while preventing an unverified learned binding from
+    # dragging an annotated function away).
     lead = {}
     for row in rows:
-        c = cls.get(row[3], row[3])
-        k = (0 if row[3] in ann_set else 1 if row[3] in known else 2, row[:3])
+        sym = row[3]
+        c = cls.get(sym, sym)
+        if sym in ann_set or (
+            sym in known
+            and ann_at.get(int(row[0]), c) == c
+            and _bytes_match(sym, int(row[0]))
+        ):
+            tier = 0
+        elif sym in known:
+            tier = 1
+        else:
+            tier = 2
+        k = (tier, row[:3])
         if c not in lead or k < lead[c]:
             lead[c] = k
     for row in rows:
@@ -1156,13 +1301,6 @@ def pure_order_file(
     # template instance bound by a caller to the exe's primary instance), placing both inserts
     # extra bytes right in the middle of .text. Keep the single best fold class at each address
     # (annotated > identical > bytes-match-exe > earliest object) and move losing classes to far.
-    t0_exe, text_exe = _exe_text_bytes()
-    comdat_bytes = {}
-    for rank, comdats in enumerate(lists):
-        for name, external, (_s, _al, _dg, rels), body in comdats:
-            if external and name in kept and kept[name] == rank:
-                comdat_bytes[name] = (body, rels)
-
     by_addr_cls = collections.defaultdict(dict)
     for row in rows:
         sym = row[3]
@@ -1173,12 +1311,7 @@ def pure_order_file(
         addr = int(row[0])
         is_ann = 0 if sym in ann_set else 1
         is_ident = 0 if sym in identical and identical[sym] == addr else 1
-        b_info = comdat_bytes.get(sym)
-        is_bytes = (
-            0
-            if (b_info and _targets(b_info[0], b_info[1], addr, t0_exe, text_exe) is not None)
-            else 1
-        )
+        is_bytes = 0 if _bytes_match(sym, addr) else 1
         score = (is_ann, is_ident, is_bytes, row[1], row[2])
         if c not in by_addr_cls[addr] or score < by_addr_cls[addr][c]:
             by_addr_cls[addr][c] = score
