@@ -20,14 +20,5 @@ struct RoomDoorKey
 };
 typedef char RoomDoorKey_size[sizeof(RoomDoorKey) == 0x8 ? 1 : -1];
 
-class RoomDoorMap : public Map<RoomDoorKey, ECBase::ECDynArray<unsigned int> >
-{
-  public:
-    typedef Map<RoomDoorKey, ECBase::ECDynArray<unsigned int> > Base;
-    __forceinline RoomDoorMap()
-    {
-    }
-    explicit RoomDoorMap(ECBase::ECDynArray<unsigned int> ids); // 0x006889D0 (folded Map constructor)
-    RoomDoorMap(const RoomDoorMap &source);                     // 0x0068C120
-};
+typedef Map<RoomDoorKey, ECBase::ECDynArray<unsigned int> > RoomDoorMap;
 typedef char RoomDoorMap_size[sizeof(RoomDoorMap) == 0x24 ? 1 : -1];

@@ -1297,17 +1297,6 @@ typedef ECBase::ECDynArray<unsigned int> RoomIds;
 
 typedef Map<RoomDoorKey, RoomIds> DoorMap;
 
-// The underlying std::map copy is out of line at 0x0068A750.
-#pragma inline_depth(0)
-
-template <>
-__forceinline DoorMap::Map(const DoorMap &source)
-    : entries(source.entries), key(source.key), defaultValue(source.defaultValue)
-{
-}
-
-#pragma inline_depth()
-
 #include "ConversationData.h"
 #include "Conversation.h"
 #include "GameModeDialog.h"
@@ -4153,11 +4142,9 @@ NamedHashMap::NamedHashMap(AreaIdList *value) : Base(value)
 
 typedef RoomDoorMap::Tree::_Mybase RoomDoorTree;
 
-// Folded with 0x006889D0 (annotated in src/Core/Map.cpp).
-RoomDoorMap::RoomDoorMap(AreaIdList ids)
-{
-    defaultValue = ids;
-}
+// Out-of-line in src/Core/Map.cpp (0x006889D0); explicit instantiation here keeps
+// CCArea::CCArea calling it out of line with the exact Map EH table.
+template __declspec(noinline) RoomDoorMap::Map(AreaIdList);
 
 template <class T>
 static __forceinline void WriteObjectList(Gff4::BlockRef &field, ECBase::ECDynArray<T *> &objects,
@@ -6732,10 +6719,15 @@ int CCArea::AddObject(unsigned int id, int flag)
     return 1;
 }
 
-// FUNCTION: 0x0068C120
-RoomDoorMap::RoomDoorMap(const RoomDoorMap &source) : Base(source)
+// The underlying std::map copy is out of line at 0x0068A750.
+#pragma inline_depth(0)
+// FUNCTION: 0x0068C120 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::Map
+template <>
+__declspec(noinline) RoomDoorMap::Map(const RoomDoorMap &source)
+    : entries(source.entries), key(source.key), defaultValue(source.defaultValue)
 {
 }
+#pragma inline_depth()
 
 // FUNCTION: 0x0068C190
 void CCArea::RegisterDoorBetweenRooms(unsigned int doorId, unsigned int roomA, unsigned int roomB)

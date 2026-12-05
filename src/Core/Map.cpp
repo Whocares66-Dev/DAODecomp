@@ -143,7 +143,7 @@ template <> inline RoomDoorIds::~ECDynArray()
 }
 
 #include "RoomDoorMap.h"
-typedef RoomDoorMap::Base RoomDoorMapStorage;
+typedef RoomDoorMap RoomDoorMapStorage;
 typedef RoomDoorMapStorage::Tree::_Mybase RoomDoorTree;
 
 // The room-door map leaves the default key untouched.

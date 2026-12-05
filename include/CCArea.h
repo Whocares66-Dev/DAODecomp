@@ -512,7 +512,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // and reads the found node's value at +0x14 (an 8-byte, 4-aligned key) as an
     // id array (ECDynArray<unsigned int>::s_default for an index past its end);
     // 0x24 bytes up to chunkManager_658
-    typedef RoomDoorMap::Base DoorMap;
+    typedef RoomDoorMap DoorMap;
     RoomDoorMap doorsBetweenRooms;                    // +0x634, copy constructor 0x0068C120
     EC::ChunkManager *chunkManager_658;               // +0x658
     EffectList *effectList;                           // +0x65C
