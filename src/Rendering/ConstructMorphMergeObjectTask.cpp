@@ -561,12 +561,6 @@ extern float g_triangulateInfinity;
 
 // From src/Rendering/0x00574EF0_Renderer_LightStatePool_ReleaseAll.cpp
 
-template <> std::vector<MeshLightmapRecord>::~vector();
-
-template <> __forceinline ECBase::ECDynArray<MeshLightmapRecord>::~ECDynArray()
-{
-}
-
 // From
 // src/Rendering/0x00576FA0_GraphicsStructures_ConstructMergeObjectTask_ConstructMergeObjectTask.cpp
 // FUNCTION: 0x00576FA0

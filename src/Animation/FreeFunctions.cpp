@@ -11,11 +11,6 @@
 #include <vector>
 #include <algorithm>
 
-namespace Animation
-{
-void __stdcall AddScaledVector3(void *dest, void *vec, float scale);
-} // namespace Animation
-
 // FUNCTION: 0x00466F10
 template <> void *ECBase::ECDynArray<Graphics::IRenderableNode *>::GetAt(unsigned int index)
 {
@@ -35,8 +30,11 @@ void *EmitVectorUA4fGetAt(ECBase::ECDynArray<Math::VectorUA4f> *arr, unsigned in
     return arr->GetAt(index);
 }
 
-// Member-function wrapper used by Animation_unit_02.cpp (folded in the exe with 0x008110F0).
+// Identical 60B body to ::Animation::AddScaledVector3 (0x008110F0) so /OPT:ICF folds them together.
 void Animation::Animation::AddScaledVector3(void *dest, void *vec, float scale)
 {
-    ::Animation::AddScaledVector3(dest, vec, scale);
+    const Math::Vector4f &source = *static_cast<const Math::Vector4f *>(vec);
+    Math::Vector4f scaled(source.x * scale, source.y * scale, source.z * scale);
+    Math::Vector4f *destination = static_cast<Math::Vector4f *>(dest);
+    destination->v = _mm_add_ps(destination->v, scaled.v);
 }

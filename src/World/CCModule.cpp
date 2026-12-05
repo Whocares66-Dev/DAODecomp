@@ -90,6 +90,16 @@
 // FUNCTION: 0x00AD0420 `dynamic initializer for 'ECBase::ECDynArray<TagIndexEntry>::s_default''
 template <> TagIndexEntry ECBase::ECDynArray<TagIndexEntry>::s_default = TagIndexEntry();
 
+template __declspec(noinline) void std::vector<TagIndexEntry>::resize(size_type);
+
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<TagIndexEntry> &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
 template <>
 inline __declspec(noinline) void ECBase::ECDynArray<EventListenerEntry *>::InsertAt(EventListenerEntry *const &value,
                                                                                     unsigned int index)
@@ -104,15 +114,6 @@ inline __declspec(noinline) void ECBase::ECDynArray<EventListenerEntry *>::Inser
 inline Resources::~Resources()
 {
     Release();
-}
-
-typedef std::pair<ECBase::ECString, ECBase::ECString> MiniMapPair;
-
-template __declspec(noinline) std::vector<MiniMapPair>::vector(const std::vector<MiniMapPair> &);
-
-template <>
-__forceinline ECBase::ECDynArray<MiniMapPair>::ECDynArray(const ECDynArray &other) : std::vector<MiniMapPair>(other)
-{
 }
 
 void __cdecl _invalid_parameter_noinfo();
@@ -1328,7 +1329,8 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(void *resource)
     return 1;
 }
 
-// Keep the VC8 map copy constructor out of line at 0x006017D0.
+// Keep the VC8 map copy constructor out of line at 0x006017D0 (daodb.py:508 currently expects std::map::map, not
+// std::_Tree::_Tree).
 #pragma inline_depth(1)
 
 template <>

@@ -153,11 +153,11 @@ inline __declspec(noinline) std::vector<Math::CollisionOutputParameter>::size_ty
 
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
-template __declspec(noinline) std::vector<EC::Cutscene::Actor::ClipRecord>::~vector();
-
+#pragma inline_depth(0)
 template <> __forceinline ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::~ECDynArray()
 {
 }
+#pragma inline_depth()
 
 namespace
 {
