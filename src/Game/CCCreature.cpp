@@ -320,13 +320,13 @@ template __declspec(noinline) std::list<void *>::size_type std::list<void *>::si
 
 extern CClientExoApp *g_clientExoApp;
 
-extern const float DAT_00B0F284;
+extern const float DAT_00B0F284; // 0.35f: min party-member personal-space radius stored in CreatePhysicsController
 
-extern const double DAT_00B0FED8;
+extern const double DAT_00B0FED8; // 0.35 (double): min party-member personal-space radius comparison threshold
 
-extern const float DAT_00B0F280;
+extern const float DAT_00B0F280; // 1.426f: min party-member controller height stored in CreatePhysicsController
 
-extern const double DAT_00B0FEE0;
+extern const double DAT_00B0FEE0; // 1.426 (double): min party-member controller height comparison threshold
 
 int __cdecl rand();
 
@@ -371,9 +371,9 @@ bool AttachWeaponPart(AnimBaseWield *param_1, CAppearance *param_2, unsigned cha
 
 extern CTlkTable *g_tlkTable;
 
-extern const bool DAT_00AF1111;
+extern const bool DAT_00AF1111; // true (1): female gender argument for CTlkTable::SetGender
 
-extern const bool DAT_00AF1110;
+extern const bool DAT_00AF1110; // false (0): male gender argument for CTlkTable::SetGender
 
 extern CClientOptions *g_ClientOptions;
 
@@ -723,7 +723,7 @@ template __declspec(noinline) void std::vector<unsigned int>::push_back(const un
 
 template <> __declspec(noalias) SmartData::Attribute<int>::Attribute(const int &) throw();
 
-extern const unsigned char DAT_00B593FC;
+extern const unsigned char DAT_00B593FC; // 6: creature game object type ID
 
 void __cdecl ApplyFacialHairColor(void *creature, void *model, void *name, void *block);
 void __cdecl ApplyTattooTintParameters(AnimBase *model, const ECString *part, TintBlock *tintBlock);
@@ -1639,14 +1639,16 @@ void CCCreature::RefreshInputEffectGroups()
 }
 
 // From src/Game/0x0069F330_ClampReach60.cpp
-extern const float DAT_00ADEF18;
+extern const float DAT_00ADEF18; // 60.0f: ranged attack reach cap
 
+// Caps a ranged attack's reach at 60.0f. Defined as a __thiscall member even
+// though it never reads `this`, matching the exe callers that load ecx.
 // FUNCTION: 0x0069F330
 float CCCreature::ClampReach60(float value)
 {
     double d;
     if (!(value < 60.0))
-        d = DAT_00ADEF18;
+        d = DAT_00ADEF18; // 60.0f
     else
         d = value;
     return (float)d;
@@ -3856,7 +3858,7 @@ bool CCCreature::CanCorpseDecay()
 {
     if (!decayDelaySet)
     {
-        if ((!canDiePermanently || creaturePoolRef) && !combatantType &&
+        if ((!noPermanentDeath || creaturePoolRef) && !combatantType &&
             (!g_clientExoApp->GetParty() ||
              !g_clientExoApp->GetParty()->IsInPartyPool(
                  ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
@@ -4251,10 +4253,10 @@ void CCCreature::CreatePhysicsController(float a, float b)
     float radius = appearance->radius;
     if (IsActivePartyMember())
     {
-        if (height < DAT_00B0FEE0)
-            height = DAT_00B0F280;
-        if (radius < DAT_00B0FED8)
-            radius = DAT_00B0F284;
+        if (height < DAT_00B0FEE0) // 1.426
+            height = DAT_00B0F280; // 1.426f
+        if (radius < DAT_00B0FED8) // 0.35
+            radius = DAT_00B0F284; // 0.35f
     }
     float body = (float)(radius * 0.6000000238418579);
     float slope = (float)cos(1.0471967458724976) + 1e-06f;
@@ -5004,10 +5006,10 @@ void CCCreature::SetGender(int gender)
         return;
     if (appearance->gender == 2)
     {
-        g_tlkTable->SetGender(DAT_00AF1111);
+        g_tlkTable->SetGender(DAT_00AF1111); // 1 (female)
         return;
     }
-    g_tlkTable->SetGender(DAT_00AF1110);
+    g_tlkTable->SetGender(DAT_00AF1110); // 0 (male)
 }
 
 // FUNCTION: 0x006A6940
@@ -7713,58 +7715,61 @@ void CCCreature::UpdateCanLevelUp()
 // FUNCTION: 0x006ACBC0
 bool CCCreature::CanLevelUp()
 {
-    struct
+    // Local struct/unions pin VC8's stack-slot reuse between the unspent-points
+    // floats (properties 0x22..0x24, 0x26) and the specialization-table ints so
+    // the 0x34-byte frame and EH handler match the exe byte-for-byte.
+    struct LevelUpScratch
     {
         char pad0[3];
-        bool result;
+        bool hasUnlockableSpec;
         union {
-            float value;
-            int rowVal;
-        } property;
+            float statValue;
+            int specClassRow;
+        } slotA;
         char pad1[3];
-        bool flag;
+        bool hasUnspentPoints;
         union {
-            float points;
-            int abilityId;
-        } total;
-        SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *attr;
-    } state;
-    state.result = false;
-    SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *attr = &stats;
-    state.attr = attr;
-    state.property.value = ReadStatValue(attr, 0x22);
-    state.total.points = ReadStatValue(attr, 0x23);
-    state.total.points = state.total.points + state.property.value;
-    state.property.value = ReadStatValue(attr, 0x24);
-    state.flag = true;
-    state.total.points = (volatile float &)state.property.value + state.total.points;
-    if (!(state.total.points > 0.0f))
-        state.flag = false;
-    state.property.value = ReadStatValue(attr, 0x26);
-    if (state.property.value > 0.0f)
+            float unspentPoints;
+            int specAbilityId;
+        } slotB;
+        SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *statsAttr;
+    } scratch;
+    scratch.hasUnlockableSpec = false;
+    SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *statsAttr = &stats;
+    scratch.statsAttr = statsAttr;
+    scratch.slotA.statValue = ReadStatValue(statsAttr, 0x22);
+    scratch.slotB.unspentPoints = ReadStatValue(statsAttr, 0x23);
+    scratch.slotB.unspentPoints = scratch.slotB.unspentPoints + scratch.slotA.statValue;
+    scratch.slotA.statValue = ReadStatValue(statsAttr, 0x24);
+    scratch.hasUnspentPoints = true;
+    scratch.slotB.unspentPoints = (volatile float &)scratch.slotA.statValue + scratch.slotB.unspentPoints;
+    if (!(scratch.slotB.unspentPoints > 0.0f))
+        scratch.hasUnspentPoints = false;
+    scratch.slotA.statValue = ReadStatValue(statsAttr, 0x26);
+    if (scratch.slotA.statValue > 0.0f)
     {
         C2DASource *__restrict table = g_rules->gdaStore->FindTable(3);
         if (table != 0)
         {
-            int cls = attr->Get()->GetClass();
+            int cls = statsAttr->Get()->GetClass();
             int rows = table->vf14();
             for (int i = 0; i < rows; ++i)
             {
-                state.property.rowVal = 0;
-                bool ok = table->GetIntByRowIndex(i, 0x37760e31, &state.property.rowVal);
-                if (ok && state.property.rowVal != 0 && state.property.rowVal == cls)
+                scratch.slotA.specClassRow = 0;
+                bool ok = table->GetIntByRowIndex(i, 0x37760e31, &scratch.slotA.specClassRow);
+                if (ok && scratch.slotA.specClassRow != 0 && scratch.slotA.specClassRow == cls)
                 {
                     ECBase::ECString name;
-                    if (table->GetIntByRowIndex(i, 0x4d8c23ab, &state.total.abilityId))
+                    if (table->GetIntByRowIndex(i, 0x4d8c23ab, &scratch.slotB.specAbilityId))
                     {
-                        CCCreatureStats *s = state.attr->Get();
-                        if (!s->HasAbility((unsigned int)state.total.abilityId, 0))
+                        CCCreatureStats *s = scratch.statsAttr->Get();
+                        if (!s->HasAbility((unsigned int)scratch.slotB.specAbilityId, 0))
                         {
                             if (table->GetStringByRowIndex(i, 0x1e6721d3, &name))
                             {
                                 if (EclipseGame::Get()->GetOnlineFeatures()->HasAchievementByName(name))
                                 {
-                                    state.result = true;
+                                    scratch.hasUnlockableSpec = true;
                                 }
                             }
                         }
@@ -7773,16 +7778,16 @@ bool CCCreature::CanLevelUp()
             }
         }
     }
-    bool bVar2;
-    if (!state.flag && !state.result)
+    bool canLevel;
+    if (!scratch.hasUnspentPoints && !scratch.hasUnlockableSpec)
     {
-        bVar2 = false;
+        canLevel = false;
     }
     else
     {
-        bVar2 = true;
+        canLevel = true;
     }
-    return bVar2;
+    return canLevel;
 }
 
 // From src/Game/0x006ACEB0_CCCreature_MeetsItemRequirement.cpp
@@ -9469,7 +9474,7 @@ void CCCreature::SaveToStruct(void *saveBlock)
         WriteByte(block, Gff4::FieldId::SavegameCreaturePoolAvailable, creaturePoolRef.GetAvailable());
     if (block.HasField(Gff4::FieldId::SavegameCreatureNoPermDeath))
     {
-        unsigned char value = canDiePermanently;
+        unsigned char value = noPermanentDeath;
         block.SetUInt8(Gff4::FieldId::SavegameCreatureNoPermDeath, &value);
     }
     {
@@ -9751,7 +9756,7 @@ void CCCreature::InitMembers()
     combatantType = 0;
     unkC10 = 0;
     unkC14 = 0;
-    canDiePermanently = 0;
+    noPermanentDeath = 0;
     if (g_clientExoApp)
     {
         Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
@@ -13541,7 +13546,7 @@ int CCCreature::LoadFromStruct(void *saveStruct)
         if (block->HasField(0x4060) && !block->IsFieldUnset(0x4060))
         {
             unsigned def = 0;
-            canDiePermanently = block->GetUInt8(0x4060, (unsigned char *)&def);
+            noPermanentDeath = block->GetUInt8(0x4060, (unsigned char *)&def);
         }
         if (block->HasField(0x4061) && !block->IsFieldUnset(0x4061))
         {
@@ -13984,8 +13989,8 @@ int CCCreature::ReadFields(CResGFF *gff, unsigned int *structHandle, unsigned in
             }
         }
     }
-    int oldNoPerm = canDiePermanently;
-    canDiePermanently = gff->ReadFieldBYTE(structHandle, "NoPermDeath", &success, (unsigned char)oldNoPerm);
+    int oldNoPerm = noPermanentDeath;
+    noPermanentDeath = gff->ReadFieldBYTE(structHandle, "NoPermDeath", &success, (unsigned char)oldNoPerm);
     unsigned char ct = static_cast<unsigned char>(charType);
     SetIsPlayerCharacter(gff->ReadFieldBYTE(structHandle, "CharType", &success, ct));
     unsigned char selectable = static_cast<unsigned char>(interactive);

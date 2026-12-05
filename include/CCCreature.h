@@ -329,10 +329,10 @@ class CCCreature : public CCObject, public ItemPossessor
     bool CanPerformPlaceableAction(CCPlaceable *placeable); // 0x006A8860
     void CheckRoamDistance();                               // 0x006A2D30
     void ChooseAmbientIdle();                               // 0x006A26D0
-    float ClampReach60(float value);                        // 0x0069F330
-    static void ClearHandItemStealth(void *item);           // 0x006BC340
-    void ClearRootMotionFlags();                            // 0x006A3CD0
-    bool ControllerOverlaps(void *position);                // 0x006B1600
+    float ClampReach60(float value);              // 0x0069F330 (caps ranged reach at 60.0f; member never reads this)
+    static void ClearHandItemStealth(void *item); // 0x006BC340
+    void ClearRootMotionFlags();                  // 0x006A3CD0
+    bool ControllerOverlaps(void *position);      // 0x006B1600
     static void __cdecl CopyNeckTintToBody(CAppearance *appearance, AnimBase *anim,
                                            TintBlock *tintBlock); // 0x006B7400
     static ECBase::ECString s_tintMaskColoursParamName;           // 0x00C3549C
@@ -832,7 +832,7 @@ class CCCreature : public CCObject, public ItemPossessor
     ECBase::ECDynArray<void *> unkBC0; // +0xBC0 (built by 0x005D27A0 in 0x006BA890)
     int treasureCategory;              // +0xBD0
     int combatantType;                 // +0xBD4
-    int canDiePermanently;             // +0xBD8
+    int noPermanentDeath;              // +0xBD8 (NoPermDeath: 0 = can die permanently, non-zero = no permanent death)
     int playerId;                      // +0xBDC
     SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> equipment; // +0xBE0
     SmartData::Attribute<Inventory *, SmartData::IndexedPointerMemberLookup> inventory; // +0xBF0
@@ -1018,7 +1018,7 @@ typedef char CCCreature_triggerSet_at_0xBA8[offsetof(CCCreature, triggerSet) == 
 typedef char CCCreature_unkBC0_at_0xBC0[offsetof(CCCreature, unkBC0) == 0xBC0 ? 1 : -1];
 typedef char CCCreature_treasureCategory_at_0xBD0[offsetof(CCCreature, treasureCategory) == 0xBD0 ? 1 : -1];
 typedef char CCCreature_combatantType_at_0xBD4[offsetof(CCCreature, combatantType) == 0xBD4 ? 1 : -1];
-typedef char CCCreature_canDiePermanently_at_0xBD8[offsetof(CCCreature, canDiePermanently) == 0xBD8 ? 1 : -1];
+typedef char CCCreature_noPermanentDeath_at_0xBD8[offsetof(CCCreature, noPermanentDeath) == 0xBD8 ? 1 : -1];
 typedef char CCCreature_playerId_at_0xBDC[offsetof(CCCreature, playerId) == 0xBDC ? 1 : -1];
 typedef char CCCreature_equipment_at_0xBE0[offsetof(CCCreature, equipment) == 0xBE0 ? 1 : -1];
 typedef char CCCreature_inventory_at_0xBF0[offsetof(CCCreature, inventory) == 0xBF0 ? 1 : -1];

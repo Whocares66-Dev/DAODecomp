@@ -75,7 +75,7 @@ class CCModule : public CGameObject, public CResIFO
     ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > GetLinkAreaMiniMaps(); // 0x006825E0
     int GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType,
                          unsigned skip); // 0x005FF580
-    void GetObjectsInAreaByTag(ECBase::ECString *tag, int typeId,
+    void GetObjectsInAreaByTag(ECBase::ECString *tag, CCArea *area,
                                std::vector<unsigned int> *out);     // 0x00601860
     ECBase::ECString GetPartyPicker();                              // 0x0062EE20
     int GetWaypointIdByTag(void *tag);                              // 0x005FF890

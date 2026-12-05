@@ -69,6 +69,8 @@ int CScriptLocation::Equals(const CScriptLocation *other) const
 }
 
 // From src/Scripting/0x007ABD00_CScriptLocation_CScriptLocation.cpp
+// Exe quirk: only initializes area to OBJECT_INVALID (-1); position and
+// orientation are intentionally left uninitialized.
 // FUNCTION: 0x007ABD00
 CScriptLocation::CScriptLocation()
 {

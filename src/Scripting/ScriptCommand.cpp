@@ -82,7 +82,10 @@ template <class T> static __forceinline ScriptVariableTable *GetVariables(T *obj
 
 namespace
 {
-// Handler IDs from the CVirtualMachineCommands dispatch table.
+// Handler IDs from the server CVirtualMachineCommands dispatch table. This is
+// a distinct ID space from the client-side CClientVirtualMachineCommands table
+// in ClientScriptCommand.cpp / CClientVirtualMachineCommands.cpp (e.g. server
+// kGetArea = 0xdf / kGetAttackTarget = 0x20a vs client 0x86 / 0x70).
 enum ServerCommandId
 {
     kGetArea = 0xdf,
@@ -281,13 +284,13 @@ template <> FixedArray<float>::~FixedArray() throw();
 
 template __declspec(noinline) void std::vector<int>::push_back(const int &value);
 
-extern const int DAT_00B5940C;
+extern const int DAT_00B5940C; // -1 (0xFFFFFFFF): OBJECT_INVALID
 
-extern const unsigned char DAT_00B593FC;
+extern const unsigned char DAT_00B593FC; // 6: creature object type ID
 
-extern const unsigned char DAT_00B59400;
+extern const unsigned char DAT_00B59400; // 10 (0xA): placeable object type ID
 
-extern const unsigned char DAT_00B59403;
+extern const unsigned char DAT_00B59403; // 5: store object type ID
 
 extern const int g_invalidTeamId;
 
@@ -324,7 +327,7 @@ inline __declspec(noinline) Money **SmartData::Attribute<Money *, SmartData::Poi
     return &value;
 }
 
-extern const bool DAT_00B59409;
+extern const bool DAT_00B59409; // false (0): CGameObjectArray::GetGameObject success return code
 
 extern int g_timeBeforeDecay;
 
@@ -4370,6 +4373,9 @@ int ScriptCommand::OPENSTORE(int, int)
 }
 
 // From src/Scripting/0x0065A980_ScriptCommand_STOREGETMONEY_STORESETMONEY.cpp
+// Exe quirk: registered for both COMMAND_STOREGETMONEY (0x1c0) and
+// COMMAND_STORESETMONEY (0x1c1), so STORESETMONEY never pops a value to set
+// and instead reads Store::money.
 // FUNCTION: 0x0065A980
 int ScriptCommand::STOREGETMONEY_STORESETMONEY(int, int)
 {
@@ -4451,6 +4457,9 @@ int ScriptCommand::STORESETMARKUP(int, int)
 
 // From
 // src/Scripting/0x0065AB50_ScriptCommand_STOREGETMARKUP_STOREGETMARKDOWN.cpp
+// Exe quirk: registered for both COMMAND_STOREGETMARKUP (0x1c4) and
+// COMMAND_STOREGETMARKDOWN (0x139), and reads Store::maxBuyPrice (+0x478)
+// rather than markUp (+0x454) or markDown (+0x464).
 // FUNCTION: 0x0065AB50
 int ScriptCommand::STOREGETMARKUP_STOREGETMARKDOWN(int, int)
 {
@@ -5206,6 +5215,8 @@ int ScriptCommand::GETCOMMANDBYINDEX(int, int)
 }
 
 // From src/Scripting/0x0065C040_ScriptCommand_REMOVECOMMANDBYINDEX.cpp
+// Exe quirk: returns StackOverflow (-638) instead of StackUnderflow (-639)
+// when popping the command index fails.
 // FUNCTION: 0x0065C040
 int ScriptCommand::REMOVECOMMANDBYINDEX(int, int)
 {
@@ -5389,7 +5400,7 @@ int ScriptCommand::EFFECT(int, int)
     int obj;
     CGameObjectArray *arr = g_clientExoApp->objectArray;
     bool ok = arr->GetGameObject(selfId, &obj);
-    if (ok == DAT_00B59409 && obj != 0)
+    if (ok == DAT_00B59409 && obj != 0) // DAT_00B59409 = 0 (success)
         CGameEffect::SetCreatorFromObjectId(effect, selfId);
     if (g_pVirtualMachine->StackPushEngineStructure(3, effect) == 0)
         return Scripting::VMError::StackOverflow;
@@ -6849,6 +6860,8 @@ int ScriptCommand::GETCREATURETREASURECATEGORY(int, int)
 }
 
 // From src/Scripting/0x0065F490_ScriptCommand_SETCLASSRANK.cpp
+// Exe quirk: returns StackOverflow (-638) on failed stack pops instead of
+// StackUnderflow (-639).
 // FUNCTION: 0x0065F490
 int ScriptCommand::SETCLASSRANK(int, int)
 {
@@ -6868,6 +6881,8 @@ int ScriptCommand::SETCLASSRANK(int, int)
 }
 
 // From src/Scripting/0x0065F510_ScriptCommand_GETCLASSRANK.cpp
+// Exe quirk: swapped VM error codes — returns StackOverflow (-638) on failed
+// pops and StackUnderflow (-639) on a failed push.
 // FUNCTION: 0x0065F510
 int ScriptCommand::GETCLASSRANK(int, int)
 {
@@ -7171,7 +7186,7 @@ int ScriptCommand::GETPLOTNAME(int, int)
 // FUNCTION: 0x006604D0
 int ScriptCommand::GETCURRENTEFFECT(int, int)
 {
-    unsigned int b = 0;
+    CGameEffect *b = 0;
     CScriptEvent *ev = 0;
     CGameObject *o = g_clientExoApp->GetGameObjectById(selfId);
     if (o == 0)
@@ -7209,7 +7224,7 @@ int ScriptCommand::GETCURRENTEFFECT(int, int)
             b = ev->GetIntegerAt(0);
     }
 done:
-    int r = g_pVirtualMachine->StackPushEngineStructure(3, (void *)b);
+    int r = g_pVirtualMachine->StackPushEngineStructure(3, b);
     return r ? 0 : Scripting::VMError::StackOverflow;
 }
 
@@ -7252,7 +7267,7 @@ int ScriptCommand::SETISCURRENTEFFECTVALID(int, int)
     }
     if (ev != 0 && (ev->type == 0x21 || ev->type == 0x22))
     {
-        CGameEffect *e = (CGameEffect *)ev->GetIntegerAt(0);
+        CGameEffect *e = ev->GetIntegerAt(0);
         if (e != 0)
             e->SetInvalidWord(flag == 0);
     }
@@ -8201,7 +8216,7 @@ int ScriptCommand::EFFECTDAMAGE(int, int)
     effect->SetInteger(2, c);
     CGameObjectArray *objects = g_clientExoApp->objectArray;
     bool found = objects->GetGameObject(selfId, &obj);
-    if ((found == DAT_00B59409) && obj != 0)
+    if ((found == DAT_00B59409) && obj != 0) // DAT_00B59409 = 0 (success)
         CGameEffect::SetCreatorFromObjectId(effect, selfId);
     if (g_pVirtualMachine->StackPushEngineStructure(3, (void *)(int)effect) == 0)
         return Scripting::VMError::StackOverflow;
@@ -8238,7 +8253,7 @@ int ScriptCommand::EFFECTIMPACT(int, int)
     effect->SetInteger(2, i2);
     CGameObjectArray *objects = g_clientExoApp->objectArray;
     bool bVar = objects->GetGameObject(selfId, &found);
-    if (bVar == DAT_00B59409 && found != 0)
+    if (bVar == DAT_00B59409 && found != 0) // DAT_00B59409 = 0 (success)
         CGameEffect::SetCreatorFromObjectId(effect, selfId);
     if (!g_pVirtualMachine->StackPushEngineStructure(3, (void *)(int)effect))
         return Scripting::VMError::StackOverflow;
@@ -8292,7 +8307,7 @@ int ScriptCommand::EffectModifyProperty(int kind, int unused)
     }
 
     CGameObjectArray *arr = g_clientExoApp->objectArray;
-    if (arr->GetGameObject(selfId, &obj) == DAT_00B59409 && obj != 0)
+    if (arr->GetGameObject(selfId, &obj) == DAT_00B59409 && obj != 0) // DAT_00B59409 = 0 (success)
         CGameEffect::SetCreatorFromObjectId(e, selfId);
 
     if (g_pVirtualMachine->StackPushEngineStructure(3, (void *)(int)e) == 0)
@@ -8864,7 +8879,7 @@ int ScriptCommand::GETCANDIEPERMANENTLY(int, int)
     CCCreature *c = g_clientExoApp->GetCreatureById(id);
     if (c != 0)
     {
-        value = (c->canDiePermanently == 0);
+        value = (c->noPermanentDeath == 0);
         if (value == 1)
         {
             CCPlayer *p = g_clientExoApp->player;
@@ -10931,7 +10946,7 @@ int ScriptCommand::CREATEOBJECT(int, int argc)
             {
                 c->ResetPooledCreature();
                 if (c4 != 0)
-                    c->canDiePermanently = c4;
+                    c->noPermanentDeath = c4;
             }
             result = obj->CGameObject_data.Get();
         }
@@ -11114,9 +11129,9 @@ int ScriptCommand::GETITEMINEQUIPSLOT(int, int argc)
             return VMError::StackUnderflow;
     }
     CGameObjectArray *objects = g_clientExoApp->objectArray;
-    int result = DAT_00B5940C;
+    int result = DAT_00B5940C; // OBJECT_INVALID (-1)
     bool ok = objects->GetGameObject(v.objId, (int *)&v.gameObj);
-    if (ok != DAT_00B59409)
+    if (ok != DAT_00B59409) // DAT_00B59409 = 0 (success)
         goto end;
     {
         CCCreature *body = v.gameObj->GetCreature();
@@ -11357,6 +11372,8 @@ int ScriptCommand::GetWeaponCombatStat(int which, int)
     case 0x2bd: {
         if (g_pVirtualMachine->StackPopInteger(&local_10) == 0)
             return Scripting::VMError::StackUnderflow;
+        // Exe quirk: looks up 0xffffffff (OBJECT_INVALID), so target is always
+        // null and the command always returns the initial -0.1f.
         CCCreature *target = g_clientExoApp->GetCreatureById(0xffffffff);
         if (self != 0 && target != 0)
             local_c = self->GetHandWeaponStrengthModifier(local_10);
@@ -11875,7 +11892,7 @@ int ScriptCommand::ApplyOrRemoveEffectModifyProperty(int flag, int)
         CGameObject *obj = 0;
         CGameObjectArray *objs = g_clientExoApp->objectArray;
         bool ok = objs->GetGameObject(selfId, reinterpret_cast<int *>(&obj));
-        if (ok == DAT_00B59409 && obj != 0)
+        if (ok == DAT_00B59409 && obj != 0) // DAT_00B59409 = 0 (success)
         {
             CCCreature *o = obj->GetCreature();
             if (o != 0)
@@ -13089,13 +13106,9 @@ int ScriptCommand::ISMODALABILITYACTIVE(int, int)
     CCCreature *creature = g_clientExoApp->GetCreatureById(obj);
     if (creature != 0)
     {
-        SmartData::Attribute<void *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification> *a =
-            (SmartData::Attribute<void *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                  SmartData::ObserverNotification> *)((char *)creature + 0x7c4);
-        char *p = (char *)a->Get();
-        unsigned int f = flags;
-        bool b = ((ECBase::ECDynArray<unsigned int> *)(p + 0xf8))->VectorContains(f);
+        CCCreatureStats *s = creature->stats.Get();
+        int ability = flags;
+        bool b = s->activeModalAbilities.VectorContains(ability);
         value = (b == true);
     }
     int pushed = g_pVirtualMachine->StackPushInteger(value);
@@ -14706,12 +14719,12 @@ int ScriptCommand::FilterOrGetObjectsInShape(int command, int argc)
     CScriptLocation *loc = 0;
     if (!g_pVirtualMachine->StackPopEngineStructure(1, (void **)&loc))
         return Scripting::VMError::StackUnderflow;
-    float radius = 65505.0f, angle, length;
-    if (!g_pVirtualMachine->StackPopFloat(&length))
+    float unusedParamC = 65505.0f, reach, coneAngleOrRadius;
+    if (!g_pVirtualMachine->StackPopFloat(&coneAngleOrRadius))
         return Scripting::VMError::StackUnderflow;
-    if (!g_pVirtualMachine->StackPopFloat(&angle))
+    if (!g_pVirtualMachine->StackPopFloat(&reach))
         return Scripting::VMError::StackUnderflow;
-    if (!g_pVirtualMachine->StackPopFloat(&radius))
+    if (!g_pVirtualMachine->StackPopFloat(&unusedParamC))
         return Scripting::VMError::StackUnderflow;
     int alive = 0;
     if ((command == 0x2a1 && argc > 6) || (command == 0xc5 && argc > 7))
@@ -14752,7 +14765,8 @@ int ScriptCommand::FilterOrGetObjectsInShape(int command, int argc)
                         p.x = loc->position.x;
                         p.y = loc->position.y;
                         p.z = loc->position.z;
-                        keep = Geometry::InCone2D(&obj->position, obj->PersonalSpace(), &p, &d, length, angle);
+                        keep =
+                            Geometry::InCone2D(&obj->position, obj->PersonalSpace(), &p, &d, coneAngleOrRadius, reach);
                         break;
                     }
                     case ScriptConst::SHAPE_SPHERE: {
@@ -14760,7 +14774,8 @@ int ScriptCommand::FilterOrGetObjectsInShape(int command, int argc)
                         p.x = loc->position.x;
                         p.y = loc->position.y;
                         p.z = loc->position.z;
-                        keep = (char)Geometry::WithinRadius2D(&obj->position, obj->PersonalSpace(), &p, length);
+                        keep =
+                            (char)Geometry::WithinRadius2D(&obj->position, obj->PersonalSpace(), &p, coneAngleOrRadius);
                         break;
                     }
                     }
@@ -15234,7 +15249,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
     CGameObject *obj = g_clientExoApp->GetGameObjectById(object);
     if (obj)
     {
-        if (obj->objectType == DAT_00B593FC)
+        if (obj->objectType == DAT_00B593FC) // 6 (creature)
         {
             CCCreature *creature = obj->GetCreature();
             if (creature && creature->equipment.Get())
@@ -15319,7 +15334,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                 }
             }
         }
-        else if (obj->objectType == DAT_00B59400)
+        else if (obj->objectType == DAT_00B59400) // 10 (placeable)
         {
             CCPlaceable *placeable = obj->AsPlaceable();
             if (placeable && placeable->inventory.Get())
@@ -15341,7 +15356,7 @@ int ScriptCommand::GETITEMSININVENTORY(int commandId, int argumentCount)
                 }
             }
         }
-        else if (obj->objectType == DAT_00B59403)
+        else if (obj->objectType == DAT_00B59403) // 5 (store)
         {
             Store *placeable = obj->AsStore();
             if (placeable && placeable->inventory.Get())
@@ -15426,7 +15441,7 @@ int ScriptCommand::GetObjectsInAreaOrAOE(int id, int argc)
             if (tag.empty())
                 objectVector = &area->objectIds;
             else
-                g_clientExoApp->GetModule()->GetObjectsInAreaByTag(&tag, (int)area, &objects);
+                g_clientExoApp->GetModule()->GetObjectsInAreaByTag(&tag, area, &objects);
         }
     }
     else
@@ -15647,7 +15662,7 @@ int ScriptCommand::CREATEITEMONOBJECT(int, int argc)
     args[3] = 1;
     if (argc >= 6 && g_pVirtualMachine->StackPopInteger(&args[3]) == 0)
         return Scripting::VMError::StackUnderflow;
-    result = DAT_00B5940C;
+    result = DAT_00B5940C; // OBJECT_INVALID (-1)
     if (selfValid == 1 && args[0] > 0)
     {
         ItemPossessor *p = g_clientExoApp->GetItemPossessorById(args[2]);

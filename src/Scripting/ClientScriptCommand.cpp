@@ -89,7 +89,10 @@ namespace VMError = Scripting::VMError;
 
 namespace
 {
-// Handler IDs from the CClientVirtualMachineCommands dispatch table.
+// Handler IDs from the CClientVirtualMachineCommands (client-side) dispatch
+// table. This is a distinct ID space from the server CVirtualMachineCommands
+// table in ScriptCommand.cpp (e.g. client kGetArea = 0x86 / kGetAttackTarget =
+// 0x70 vs server 0xdf / 0x20a).
 enum ClientCommandId
 {
     kGetPosition = 0x0e,
@@ -3385,7 +3388,7 @@ int ClientScriptCommand::GETOBJECTSINAREA(int commandId, int argumentCount)
             if (tag.empty())
                 target = &area->objectIds;
             else
-                g_clientExoApp->GetModule()->GetObjectsInAreaByTag(&tag, (int)area, &objects);
+                g_clientExoApp->GetModule()->GetObjectsInAreaByTag(&tag, area, &objects);
         }
     }
     else
