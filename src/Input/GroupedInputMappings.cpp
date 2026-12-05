@@ -1104,27 +1104,6 @@ bool Eclipse::GroupedInputMappings::HandleMessage_DisableKeyRemappingMessage(voi
     return true;
 }
 
-namespace
-{
-template <class Method> struct HandlerPointer
-{
-    Method function;
-    int adjustment;
-};
-
-template <class Method> __forceinline void SetHandler(Messages::Private::MessageHandler &handler, Method method)
-{
-    typedef bool (Messages::Private::Target::*TargetMethod)(void *);
-    union {
-        Method source;
-        HandlerPointer<TargetMethod> target;
-    } pointer;
-    pointer.source = method;
-    *reinterpret_cast<HandlerPointer<TargetMethod> *>(&handler.handlerFn) = pointer.target;
-}
-
-} // namespace
-
 typedef Messages::Private::MemberFunctionMessageHandler<Eclipse::GroupedInputMappings, EnableKeyRemappingMessage,
                                                         &Eclipse::GroupedInputMappings::HandleMessage>
     EnableHandler;
@@ -1139,17 +1118,27 @@ typedef Messages::Private::MemberFunctionMessageHandler<Eclipse::GroupedInputMap
 
 template <> inline EnableHandler::MemberFunctionMessageHandler()
 {
-    SetHandler(*this, &Eclipse::GroupedInputMappings::HandleMessage_EnableKeyRemappingMessage);
+    SetHandlerFn(&Eclipse::GroupedInputMappings::HandleMessage_EnableKeyRemappingMessage);
 }
 
 template <> inline DisableHandler::MemberFunctionMessageHandler()
 {
-    SetHandler(*this, &Eclipse::GroupedInputMappings::HandleMessage_DisableKeyRemappingMessage);
+    SetHandlerFn(&Eclipse::GroupedInputMappings::HandleMessage_DisableKeyRemappingMessage);
 }
 
 template <> inline RawHandler::MemberFunctionMessageHandler()
 {
-    SetHandler(*this, &Eclipse::GroupedInputMappings::HandleRawInput);
+    SetHandlerFn(&Eclipse::GroupedInputMappings::HandleRawInput);
+}
+
+static __forceinline MessageRegistry *AsRegistry(Eclipse::GroupedInputMappings *self)
+{
+    return reinterpret_cast<MessageRegistry *>(self);
+}
+
+static __forceinline Eclipse::GroupedInputMappings *RegistrySelf()
+{
+    return reinterpret_cast<Eclipse::GroupedInputMappings *>(MessageRegistry::Get());
 }
 
 // FUNCTION: 0x008948F0
@@ -1166,8 +1155,7 @@ void Eclipse::GroupedInputMappings::RegisterHandler_EnableKeyRemappingMessage()
         }
         EnableKeyRemappingMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &EnableKeyRemappingMessage::s_classInfo,
-                                                        handler);
+    AsRegistry(this)->Register(StaticClassInfo(), &EnableKeyRemappingMessage::s_classInfo, handler);
 }
 
 // FUNCTION: 0x00894970
@@ -1184,8 +1172,7 @@ void Eclipse::GroupedInputMappings::RegisterHandler_DisableKeyRemappingMessage()
         }
         DisableKeyRemappingMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &DisableKeyRemappingMessage::s_classInfo,
-                                                        handler);
+    AsRegistry(this)->Register(StaticClassInfo(), &DisableKeyRemappingMessage::s_classInfo, handler);
 }
 
 // From src/Input/0x008949F0_Eclipse_GroupedInputMappings_GroupedInputMappings.cpp
@@ -1230,9 +1217,10 @@ void Eclipse::GroupedInputMappings::AddInputMapping(const ECBase::ECString &name
 {
     int a = 0;
     int b;
-    a = Input::Get()->AppendBinding(reinterpret_cast<const InputWord *>(&a), reinterpret_cast<const int *>(&input));
+    const int *inPtr = reinterpret_cast<const int *>(&input);
+    a = Input::Get()->AppendBinding(reinterpret_cast<const InputWord *>(&a), inPtr);
     b = 0;
-    b = Input::Get()->AppendBinding(reinterpret_cast<const InputWord *>(&b), reinterpret_cast<const int *>(&input));
+    b = Input::Get()->AppendBinding(reinterpret_cast<const InputWord *>(&b), inPtr);
     GetAction(name)->AddInputBindingEntries(&a, &b);
 }
 
@@ -1307,7 +1295,7 @@ void Eclipse::GroupedInputMappings::RegisterHandler_RawInputMessage()
         }
         RawInputMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &RawInputMessage::s_classInfo, handler);
+    AsRegistry(this)->Register(StaticClassInfo(), &RawInputMessage::s_classInfo, handler);
 }
 
 // FUNCTION: 0x008951B0
@@ -1320,12 +1308,9 @@ Eclipse::GroupedInputMappings::GroupedInputMappings(const GroupedInputMappings &
 // FUNCTION: 0x00895270
 void Eclipse::GroupedInputMappings::RegisterMessageHandlers()
 {
-    GroupedInputMappings *self = reinterpret_cast<GroupedInputMappings *>(MessageRegistry::Get());
-    self->RegisterHandler_RawInputMessage();
-    self = reinterpret_cast<GroupedInputMappings *>(MessageRegistry::Get());
-    self->RegisterHandler_EnableKeyRemappingMessage();
-    self = reinterpret_cast<GroupedInputMappings *>(MessageRegistry::Get());
-    self->RegisterHandler_DisableKeyRemappingMessage();
+    RegistrySelf()->RegisterHandler_RawInputMessage();
+    RegistrySelf()->RegisterHandler_EnableKeyRemappingMessage();
+    RegistrySelf()->RegisterHandler_DisableKeyRemappingMessage();
 }
 
 // FUNCTION: 0x008952A0

@@ -497,7 +497,7 @@ ECBase::ECString ScriptVariableKey::GetName() const
     int m = this->mode;
     void *t = this->table;
     void *p = FUN_004C08D0(t != 0 ? t : &ScriptVariableNames::s_instance, m);
-    const ECBase::ECString &src = reinterpret_cast<ScriptVariableNames::Entry *>(p)->GetName();
+    const ECBase::ECString &src = static_cast<ScriptVariableNames::Entry *>(p)->GetName();
     return ECBase::ECString(src);
 }
 
@@ -710,7 +710,7 @@ float ScriptVariableTable::ForScript_GetLocalFloat(const ScriptVariableKey *key)
     ScriptVariable *var = FindVariable(const_cast<ScriptVariableKey *>(key), 2);
     if (var != 0)
     {
-        result = *reinterpret_cast<float *>(&var->value);
+        result = var->floatValue;
         return result;
     }
     IsLogSuppressed();
@@ -734,7 +734,7 @@ int ScriptVariableTable::ForScript_GetLocalObject(const ScriptVariableKey *key)
     int result = DAT_00B5940C;
     ScriptVariable *var = FindVariable(const_cast<ScriptVariableKey *>(key), 4);
     if (var != 0)
-        return reinterpret_cast<int>(var->value);
+        return var->intValue;
     IsLogSuppressed();
     return result;
 }
@@ -769,7 +769,7 @@ unsigned int ScriptVariableTable::ForScript_GetLocalPlayer(const ScriptVariableK
     unsigned int result = 0;
     ScriptVariable *var = FindVariable(const_cast<ScriptVariableKey *>(key), 6);
     if (var != 0)
-        result = reinterpret_cast<unsigned int>(var->value);
+        result = var->uintValue;
     return result;
 }
 
@@ -911,7 +911,7 @@ void ScriptVariableTable::ForScript_SetLocalInt(const ScriptVariableKey *key, in
     ScriptVariable *var = FindOrCreateVariable(const_cast<ScriptVariableKey *>(key), 1, create);
     if (var != 0)
     {
-        var->value = reinterpret_cast<void *>(value);
+        var->intValue = value;
         if (flag)
             var->flag = 1;
     }
@@ -960,7 +960,7 @@ void ScriptVariableTable::ForScript_SetLocalObject(const ScriptVariableKey *key,
     ScriptVariable *var = FindOrCreateVariable(const_cast<ScriptVariableKey *>(key), 4, create);
     if (var != 0)
     {
-        var->value = reinterpret_cast<void *>(value);
+        var->intValue = value;
         if (flag)
             var->flag = 1;
     }
@@ -1000,8 +1000,8 @@ void ScriptVariableTable::ForScript_SetLocalLocation(const ScriptVariableKey *ke
         }
         else
         {
-            *reinterpret_cast<__m128 *>(&cur->position) = *reinterpret_cast<const __m128 *>(&value->position);
-            *reinterpret_cast<__m128 *>(&cur->orientation) = *reinterpret_cast<const __m128 *>(&value->orientation);
+            cur->position = value->position;
+            cur->orientation = value->orientation;
             cur->area = value->area;
         }
         if (flag)
@@ -1016,7 +1016,7 @@ void ScriptVariableTable::ForScript_SetLocalPlayer(const ScriptVariableKey *key,
     ScriptVariable *var = FindOrCreateVariable(const_cast<ScriptVariableKey *>(key), 6, create);
     if (var != 0)
     {
-        var->value = reinterpret_cast<void *>(value);
+        var->uintValue = value;
         if (flag)
             var->flag = 1;
     }

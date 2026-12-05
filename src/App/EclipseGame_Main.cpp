@@ -308,11 +308,11 @@ class ResourceStringTemporary
   public:
     __forceinline ResourceStringTemporary(const wchar_t *const &text)
     {
-        reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(text);
+        operator&()->ECBase::ECString::ECString(text);
     }
     __forceinline ~ResourceStringTemporary()
     {
-        reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::~ECString();
+        operator&()->ECBase::ECString::~ECString();
     }
     __forceinline ECBase::ECString *operator&()
     {
@@ -1960,8 +1960,9 @@ void EclipseGame::SetUpFileAliases()
                                                         ECBase::ECString &, ECBase::ECDynArray<ECBase::ECString> &,
                                                         ECBase::ECString &);
 
-    ECBase::ECString installedCode = reinterpret_cast<Language *>(this)->ReadInstalledCode();
-    ECBase::ECString localeName = reinterpret_cast<Language *>(this)->CodeToLocaleName(installedCode);
+    Language *language = reinterpret_cast<Language *>(this);
+    ECBase::ECString installedCode = language->ReadInstalledCode();
+    ECBase::ECString localeName = language->CodeToLocaleName(installedCode);
 
     bool bothEmpty = false;
     if (*g_ClientOptions->attr118.GetValueAddress() == L"" && *g_ClientOptions->attr140.GetValueAddress() == L"")
@@ -2095,7 +2096,7 @@ int Eclipse::InitializeTask::Execute(float dt)
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc69, 0x16,
                        L"Initialize - Initialization Complete");
         Multithreading::Task *task = new Eclipse::UpdateTask();
-        reinterpret_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->QueueTask(task, 0);
+        Multithreading::ThreadManager::Get()->QueueTask(task, 0);
         EclipseGame *game = EclipseGame::Get();
         game->platform->ShowMainWindow();
         EclipseGame::Get()->isInitialized = 1;
@@ -2106,7 +2107,7 @@ int Eclipse::InitializeTask::Execute(float dt)
         if (!IsLogSuppressed() && EngineServices::Get())
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc75, 0,
                        L"Failed to Initialize Eclipse");
-        reinterpret_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->RequestShutdown();
+        Multithreading::ThreadManager::Get()->RequestShutdown();
         result = 5;
     }
     delete (Multithreading::Task *)this;

@@ -651,19 +651,15 @@ void GameModeFlyCam::Update(float dt)
         {
             move.y = move.y - dt * 15.0 * speed;
         }
-        AlignedVector pos;
-        pos.xyz.x = 0.0f;
-        pos.xyz.y = 0.0f;
-        pos.xyz.z = 0.0f;
-        if (Vector3::NotEquals(&move, &pos.xyz))
+        Math::Vector4f pos(0.0f, 0.0f, 0.0f);
+        if (Vector3::NotEquals(&move, reinterpret_cast<const Vector3 *>(&pos)))
         {
             CameraRig *rig = cameraRig;
             const Quaternion *__restrict orientation = &rig->orientation;
-            AlignedVector rot;
-            const Vector3 *rotated = Quaternion::RotateVector(&rot.xyz, orientation, &move);
-            *reinterpret_cast<__m128 *>(&pos) =
-                _mm_add_ps(rig->finalPosition.v, *reinterpret_cast<const __m128 *>(rotated));
-            cameraRig->SetPosition(reinterpret_cast<Math::Vector4f *>(&pos), 0.0f, 0);
+            Math::Vector4f rot;
+            const Math::Vector4f *rotated = Quaternion::RotateVector(&rot, orientation, &move);
+            pos.v = _mm_add_ps(rig->finalPosition.v, rotated->v);
+            cameraRig->SetPosition(&pos, 0.0f, 0);
         }
         UpdateMouseLook();
         UpdateAnalogInput(dt);
@@ -1810,6 +1806,16 @@ static __forceinline bool PanOffsetFits(CameraControllerExplore *controller, CCO
            controller->PanClearsLevel(&offset);
 }
 
+template <class T> static __forceinline const Math::Vector3 *AsPlanePoint(const T *p)
+{
+    return reinterpret_cast<const Math::Vector3 *>(p);
+}
+
+static __forceinline Math::Vector3 *AsPlanePointMut(Math::Vector4f *p)
+{
+    return reinterpret_cast<Math::Vector3 *>(p);
+}
+
 // FUNCTION: 0x007703F0
 void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *target, PartyMembers *party)
 {
@@ -1860,14 +1866,11 @@ void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *tar
             camera->UnprojectScreenPoint(panDragAnchor.x, panDragAnchor.y, &anchorNear, &anchorFar);
             Math::Vector4f mouseHit(0.0f, 0.0f, 0.0f);
             Math::Vector4f anchorHit(0.0f, 0.0f, 0.0f);
-            Math::Plane ground(reinterpret_cast<const Math::Vector3 *>(&focus),
-                               reinterpret_cast<const Math::Vector3 *>((Vector3 *)&Vector3f::UnitZ()));
-            ground.IntersectSegment(reinterpret_cast<const Math::Vector3 *>(&mouseNear),
-                                    reinterpret_cast<const Math::Vector3 *>(&mouseFar),
-                                    reinterpret_cast<Math::Vector3 *>(&mouseHit), false);
-            ground.IntersectSegment(reinterpret_cast<const Math::Vector3 *>(&anchorNear),
-                                    reinterpret_cast<const Math::Vector3 *>(&anchorFar),
-                                    reinterpret_cast<Math::Vector3 *>(&anchorHit), false);
+            Math::Plane ground(AsPlanePoint(&focus), AsPlanePoint(&Vector3f::UnitZ()));
+            ground.IntersectSegment(AsPlanePoint(&mouseNear), AsPlanePoint(&mouseFar), AsPlanePointMut(&mouseHit),
+                                    false);
+            ground.IntersectSegment(AsPlanePoint(&anchorNear), AsPlanePoint(&anchorFar), AsPlanePointMut(&anchorHit),
+                                    false);
             drag.v = _mm_sub_ps(anchorHit.v, mouseHit.v);
         }
     }
@@ -2244,15 +2247,15 @@ void CameraControllerExplore::UpdateFocus(float dt)
     AxisVector3 cameraAxis;
     GetCameraYAxis(*rig, cameraAxis);
     {
-        Math::Vector4f crossInput;
+        AlignedVector crossInput;
         const Vector3f &unitZ = Vector3f::UnitZ();
         const AxisVector3 &axis = cameraAxis;
         Vector3 cross(unitZ.y * axis.z - unitZ.z * axis.y, axis.x * unitZ.z - unitZ.x * axis.z,
                       unitZ.x * axis.y - unitZ.y * axis.x);
-        crossInput.x = cross.x;
-        crossInput.y = cross.y;
-        crossInput.z = cross.z;
-        Vector3::Normalized(reinterpret_cast<Vector3 *>(&offset), reinterpret_cast<const Vector3 *>(&crossInput));
+        crossInput.xyz.x = cross.x;
+        crossInput.xyz.y = cross.y;
+        crossInput.xyz.z = cross.z;
+        Vector3::Normalized(reinterpret_cast<Vector3 *>(&offset), &crossInput.xyz);
     }
     Vector3f flat;
     flat.x = offset.x;
