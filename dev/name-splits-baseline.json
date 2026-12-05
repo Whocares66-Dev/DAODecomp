@@ -1,16 +1,13 @@
 {
- "count": 102,
+ "count": 99,
  "by_kind": {
-  "code": 94,
-  "code: several names": 94,
-  "code: undefined name": 2,
+  "code": 91,
+  "code: several names": 91,
   "const data": 8,
   "const data: several names": 8
  },
  "unproven_refs": 0,
- "unproven_by_how": {
-  "proven": 2
- },
+ "unproven_by_how": {},
  "type_mismatches": 0,
  "type_mismatches_by_kind": {},
  "exceptions": 1

@@ -1,9 +1,9 @@
 {
- "fake overload": 2,
- "placeholder": 0,
- "class copy": 0,
- "Fesl stand-in": 0,
- "unmarked warning hack": 0,
- "fnptr cast": 82,
- "reinterpret_cast": 2889
+  "fake overload": 0,
+  "placeholder": 0,
+  "class copy": 0,
+  "Fesl stand-in": 0,
+  "unmarked warning hack": 0,
+  "fnptr cast": 50,
+  "reinterpret_cast": 2544
 }
