@@ -70,6 +70,9 @@ Eclipse::DAThreadManager::~DAThreadManager()
 {
 }
 
+// FUNCTION: 0x00401040 std::bad_alloc::bad_alloc
+template Multithreading::Thread **std::_Allocate<Multithreading::Thread *>(size_t, Multithreading::Thread **);
+
 // From src/Core/0x004010C0_Multithreading_ThreadManager_Create.cpp
 // FUNCTION: 0x004010C0
 Multithreading::ThreadManager *Multithreading::ThreadManager::Create()
