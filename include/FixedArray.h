@@ -67,7 +67,7 @@ template <class T> FixedArray<T>::FixedArray(unsigned int count)
 template <class T> void FixedArray<T>::Copy(const FixedArray &source, unsigned int count)
 {
     this->count = count;
-    if (count == 0)
+    if (count <= 0)
         return;
     data = new T[count]();
     for (unsigned int i = 0; i < this->count; ++i)

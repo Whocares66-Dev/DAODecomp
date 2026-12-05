@@ -15,10 +15,6 @@ template __declspec(noinline) BlendTree::_Nodeptr BlendTree::_Buynode();
 template __declspec(noinline) std::pair<BlendTree::iterator, bool> BlendTree::insert(const BlendTree::value_type &);
 template __declspec(noinline) BlendTree::iterator BlendTree::find(const BlendTree::key_type &);
 
-AnimTbi::BlendCurves::~BlendCurves()
-{
-}
-
 // Clip names come from different resources, so compare the text of each name.
 // FUNCTION: 0x00A68FF0
 bool AnimTbi::BlendKey::operator<(const BlendKey &other) const

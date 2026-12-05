@@ -63,7 +63,13 @@ void GFxVertexInterface_XY16i::SetXY(GFxVertexType *vertexArg, Float xArg, Float
     pVar->y = (SInt16)yArg;
 }
 
-// FUNCTION: 0x009E3290 GFxVertexInterface_XY16i::GetXY
+// FUNCTION: 0x009E3290
+void GFxVertexInterface_XY16iCF32::GetXY(GFxVertexType *vertexArg, Float *pxArg, Float *pyArg)
+{
+    Vertex *pVar = (Vertex *)vertexArg;
+    *pxArg = (Float)pVar->x;
+    *pyArg = (Float)pVar->y;
+}
 
 // FUNCTION: 0x009E32C0
 void GFxVertexInterface_XY32f::InitVertex(GFxVertexType *vertexArg, Float xArg, Float yArg, UInt32 colorArg)
@@ -109,7 +115,12 @@ void GFxVertexInterface_XY16iCF32::InitVertex(GFxVertexType *vertexArg, Float xA
     pVar->Factor = 0;
 }
 
-// FUNCTION: 0x009E3380 GFxVertexInterface_XY16iC32::SetColor
+// FUNCTION: 0x009E3380
+void GFxVertexInterface_XY16iCF32::SetColor(GFxVertexType *vertexArg, UInt32 colorArg)
+{
+    Vertex *pVar = (Vertex *)vertexArg;
+    pVar->Color = colorArg;
+}
 
 // FUNCTION: 0x009E3390
 void GFxVertexInterface_XY16iCF32::SetFactor(GFxVertexType *vertexArg, UInt32 factorArg)

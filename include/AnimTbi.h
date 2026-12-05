@@ -33,7 +33,9 @@ class AnimTbi
         __forceinline BlendCurves() : defaultCurve(0)
         {
         }
-        ~BlendCurves();                                         // 0x00A69420
+        ~BlendCurves()
+        {
+        }
         void *&FindValueAddress(const BlendMap::key_type &key); // 0x00A692A0
     };
     AnimTbi(const ECBase::ECString &n);                    // 0x00A69460

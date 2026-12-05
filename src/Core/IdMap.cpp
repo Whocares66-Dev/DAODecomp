@@ -11,10 +11,12 @@ template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::Stri
 #include "ECBase/ECString.h"
 
 // The constructors instantiate different string allocator types.
-// FUNCTION: 0x00506BD0
-template <> IdMap<ECBase::ECString>::IdMap(ECBase::ECString value) : unk28(0), defaultValue(value)
+template <class T> IdMap<T>::IdMap(T value) : unk28(0), defaultValue(value)
 {
 }
+
+// FUNCTION: 0x00506BD0 IdMap<ECBase::ECString>::IdMap
+template IdMap<ECBase::ECString>::IdMap(ECBase::ECString);
 
 // FUNCTION: 0x005CB2D0
 template <> IdMap<ECBase::PoolString>::IdMap(ECBase::PoolString value) : unk28(0), defaultValue(value)
