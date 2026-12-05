@@ -604,12 +604,13 @@ CreatureAbilities::CreatureAbilities()
 }
 
 // From src/Game/0x0062E680_CreatureAbilities_RebuildMovieQuickSlots.cpp
-// the slot vector's size() is a call (0x005DE880); keep operator= (0x0062C190)
-// instantiated in Data/Attribute.cpp where size() stays inline.
-extern template std::vector<CreatureAbilities::QuickslotAttribute> &std::vector<
-    CreatureAbilities::QuickslotAttribute>::operator=(const std::vector<CreatureAbilities::QuickslotAttribute> &);
-template __declspec(noinline) std::vector<CreatureAbilities::QuickslotAttribute>::size_type std::vector<
-    CreatureAbilities::QuickslotAttribute>::size() const;
+// the slot vector's size() is an out-of-line call (0x005DE880) here without poisoning vector COMDATs.
+static __forceinline std::vector<CreatureAbilities::QuickslotAttribute>::size_type QuickslotVectorSize(
+    const CreatureAbilities::QuickslotArray *v)
+{
+    __pragma(inline_depth(0)) std::vector<CreatureAbilities::QuickslotAttribute>::size_type n = v->size();
+    __pragma(inline_depth(255)) return n;
+}
 
 // FUNCTION: 0x0062E680
 void CreatureAbilities::RebuildMovieQuickSlots()
@@ -619,7 +620,7 @@ void CreatureAbilities::RebuildMovieQuickSlots()
         QuickslotArray *slots = quickSlots.GetValueAddress();
         QuickbarMap *bar = &quickbars[activeQuickbar];
         unsigned int idx = 0;
-        if (slots->size() > idx)
+        if (QuickslotVectorSize(slots) > idx)
         {
             do
             {
@@ -644,7 +645,7 @@ void CreatureAbilities::RebuildMovieQuickSlots()
                 }
                 (*slots)[idx].Set(value);
                 idx = idx + 1;
-            } while (idx < slots->size());
+            } while (idx < QuickslotVectorSize(slots));
         }
         quickslotsDirty = false;
     }

@@ -108,12 +108,14 @@ template <> inline ECBase::ECDynArray<PartyMemberApproval *>::~ECDynArray()
 {
 }
 
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
+{
+    __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
+    __pragma(inline_depth(255)) return n;
+}
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 template __declspec(noinline) bool std::vector<CCCreature *>::empty() const;
-
-template __declspec(noinline) std::vector<CCCreature *>::size_type std::vector<CCCreature *>::size() const;
 
 // Keep the call out of line and let VC8 see that push_back does not modify the ID.
 template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
@@ -851,7 +853,7 @@ void CCParty::UpdateMemberGuiStats()
         ids = &activePartyIds;
     bool sentMoneyUpdate = false;
     unsigned int i = 0;
-    if (ids->size() > 0)
+    if (CallVectorSize(ids) > 0)
     {
         do
         {
@@ -903,7 +905,7 @@ void CCParty::UpdateMemberGuiStats()
                 }
             }
             ++i;
-        } while (i < (unsigned int)ids->size());
+        } while (i < (unsigned int)CallVectorSize(ids));
     }
 }
 
@@ -1728,7 +1730,7 @@ void __stdcall CCParty::RebuildSelectionIds(
     ids.ClearStorage(false);
     unsigned int i = 0;
     ECBase::ECDynArray<CCCreature *> *src = objects.GetValueAddress();
-    if (objects.GetValueAddress()->size() > 0)
+    if (CallVectorSize(objects.GetValueAddress()) > 0)
     {
         do
         {
@@ -1739,7 +1741,7 @@ void __stdcall CCParty::RebuildSelectionIds(
                 ids.push_back(id);
             }
             ++i;
-        } while (i < src->size());
+        } while (i < CallVectorSize(src));
     }
 }
 
@@ -1824,7 +1826,7 @@ bool CCParty::SetSelection(ECBase::ECDynArray<unsigned int> *ids, bool clearFirs
     if (cnt == 0)
         return false;
     unsigned int i;
-    for (i = 0; i < ids->size(); i++)
+    for (i = 0; i < CallVectorSize(ids); i++)
     {
         if (g_clientExoApp->GetCreatureById((*ids)[i]) == 0)
             return false;
@@ -1835,7 +1837,7 @@ bool CCParty::SetSelection(ECBase::ECDynArray<unsigned int> *ids, bool clearFirs
         selectedCreatures.GetValueAddress()->Clear(false);
     }
     i = 0;
-    if (i < ids->size())
+    if (i < CallVectorSize(ids))
     {
         ECBase::ECDynArray<unsigned int> &sel = selectedIds;
         ECBase::ECDynArray<CCCreature *> *av = selectedCreatures.GetValueAddress();
@@ -1847,7 +1849,7 @@ bool CCParty::SetSelection(ECBase::ECDynArray<unsigned int> *ids, bool clearFirs
             ECBase::ECDynArray<CCCreature *> *selected = av;
             AppendUnique<CCCreature *>(selected, creature);
             i++;
-        } while (i < ids->size());
+        } while (i < CallVectorSize(ids));
     }
     selectedCreatures.NotifyObservers();
     return true;
