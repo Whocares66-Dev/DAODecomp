@@ -71,6 +71,13 @@ inline DirtyFlaggable::~DirtyFlaggable()
     s_registry.RemoveValue(p);
 }
 
+// From src/Core/0x0069F780_StringHandlePair_StringHandlePair.cpp
+// FUNCTION: 0x0069F780
+StringHandlePair::~StringHandlePair()
+{
+    res.Release();
+}
+
 // From
 // src/Core/0x0069F990_StringHandlePair_StringHandlePair_conststd_wstring_constvoid.cpp
 // FUNCTION: 0x0069F990

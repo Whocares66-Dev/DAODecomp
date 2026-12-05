@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x004EDE20..0x004EE610 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x004EDDE0..0x004EE610 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "Math/Vector3.h"
@@ -28,6 +28,16 @@ struct __declspec(align(16)) QuatCrossVec
 {
     float x, y, z, w;
 };
+
+// FUNCTION: 0x004EDDE0
+int __cdecl Math::IsWithinTolerance(float a, float b, float tol)
+{
+    if (!(tol + a < b) && a - tol <= b)
+    {
+        return 1;
+    }
+    return 0;
+}
 
 // FUNCTION: 0x004EDE20 Vector3::UnitY
 extern __declspec(selectany) Vector3 *(*const g_vector3UnitYEntry)() = &Vector3::UnitY;

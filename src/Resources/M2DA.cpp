@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x004EBB70..0x004ECDD0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x004EBB60..0x004ECDD0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "C2DASource.h"
@@ -86,6 +86,15 @@ static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
 }
 
 extern const unsigned int DAT_00AF046C;
+
+// From src/Resources/0x004EBB60_M2DA_ClearCounts.cpp
+// FUNCTION: 0x004EBB60
+void M2DA::ClearCounts()
+{
+    columnCount = 0;
+    rowCount = 0;
+    isLoaded = 0;
+}
 
 // From src/Resources/0x004EBB70_C2DASource_GetStringByRowIndex.cpp
 // FUNCTION: 0x004EBB70
