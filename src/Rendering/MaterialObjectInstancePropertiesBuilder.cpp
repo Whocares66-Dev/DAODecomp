@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
 
 #include "Graphics/MaterialObject.h"

@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "Physics/PhysicsObject.h"
 #include "GraphicsStructures/SpeedTreeInstance.h"
 #include "SpeedTree.h"
@@ -10,7 +11,6 @@
 #include "Graphics/IRenderableNode.h"
 #include "CSpeedWind.h"
 #include "Eclipse/IGraphicsInternal.h"
-#pragma hdrstop
 
 extern float g_treeLodDistances;
 

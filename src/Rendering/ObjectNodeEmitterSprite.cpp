@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeEmitterSprite.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
@@ -31,7 +32,6 @@
 #include "Math/PointUA4f.h"
 #include "Graphics/Batch.h"
 #include "Graphics/IRenderableNode.h"
-#pragma hdrstop
 
 // no header yet for the D3DDriver free functions (0x00869F20)
 

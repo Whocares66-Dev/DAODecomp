@@ -18,17 +18,7 @@ typedef eastl::list<Fesl::AchievementHistoryEntry> HistoryList;
 typedef HistoryList::iterator HistoryIterator;
 typedef bool(__cdecl *HistoryOrder)(Fesl::AchievementHistoryEntry, Fesl::AchievementHistoryEntry);
 
-struct InlineAwardHistoryRecord
-{
-    Fesl::AchievementService::Owner owner;
-    Fesl::FeslDateTime date;
-    int count;
-    char name[32], group[32];
-};
 typedef eastl::list<Fesl::AwardHistoryRecord> RecordList;
-typedef RecordList::iterator RecordIterator;
-typedef bool(__cdecl *RecordOrder)(Fesl::AwardHistoryRecord, Fesl::AwardHistoryRecord);
-typedef bool(__cdecl *InlineRecordOrder)(InlineAwardHistoryRecord, Fesl::AwardHistoryRecord);
 
 typedef eastl::list<Fesl::AchievementGrant> AwardList;
 typedef AwardList::const_iterator AwardConstIterator;
@@ -44,32 +34,6 @@ eastl::pair<ErrorTree::iterator, bool> ErrorTree::DoInsertValue(const ErrorTree:
 
 // FUNCTION: 0x00437E70 eastl::insertion_sort
 template void eastl::insertion_sort(HistoryIterator, HistoryIterator, HistoryOrder);
-
-// FUNCTION: 0x00437F20 eastl::insertion_sort
-template <> void eastl::insertion_sort(RecordIterator first, RecordIterator last, RecordOrder compare)
-{
-    typedef eastl::ListNode<Fesl::AwardHistoryRecord> RecordListNode;
-    RecordListNode *firstNode = static_cast<RecordListNode *>(first.mpNode);
-    RecordListNode *lastNode = static_cast<RecordListNode *>(last.mpNode);
-    if (firstNode != lastNode)
-    {
-        for (RecordListNode *i = static_cast<RecordListNode *>(firstNode->mpNext); i != lastNode;
-             i = static_cast<RecordListNode *>(i->mpNext))
-        {
-            Fesl::AwardHistoryRecord temp(i->mValue);
-            RecordListNode *p = i;
-            RecordListNode *prev = static_cast<RecordListNode *>(i->mpPrev);
-            while (p != firstNode && reinterpret_cast<InlineRecordOrder>(compare)(
-                                         *reinterpret_cast<InlineAwardHistoryRecord *>(&temp), prev->mValue))
-            {
-                p->mValue = prev->mValue;
-                p = static_cast<RecordListNode *>(p->mpPrev);
-                prev = static_cast<RecordListNode *>(prev->mpPrev);
-            }
-            p->mValue = temp;
-        }
-    }
-}
 
 // FUNCTION: 0x00438140 eastl::rbtree<Fesl::AchievementGrant *>::rbtree
 template ErrorTree::rbtree(const ErrorTree::allocator_type &);

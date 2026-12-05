@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0084C600..0x0084E750 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include <limits>
 #include "MapWithDescriptor.h"
 #include "LocString.h"
 #include "FacialAnimation/FacialAnimationManager.h"
@@ -923,3 +924,14 @@ MapWithDescriptor DAT_00c3bb5c((LocString())); // unit not proven: placed by tu_
 // FUNCTION: 0x00AD8BE0 `FacialAnimation::FacialAnimationManager::Get'::`2'::`dynamic atexit destructor for 's_instance''
 
 MapWithDescriptor DAT_00c3bb94((LocString())); // unit not proven: placed by tu_map object range
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c39ee4 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c39ee8 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD3B00 `dynamic initializer for 'DAT_00c39ee4''
+// FUNCTION: 0x00AD3B10 `dynamic initializer for 'DAT_00c39ee8''

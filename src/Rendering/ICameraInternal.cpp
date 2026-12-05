@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004655A0..0x00465F20 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Renderer/ICameraInternal.h"
 #include "Math/Vector3f.h"
 #include <vector>
@@ -8,7 +9,6 @@
 #include "Renderer/SubmissionQueueProgram.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Math/Vector3.h"
-#pragma hdrstop
 
 int g_lastProjectedScreenX;
 

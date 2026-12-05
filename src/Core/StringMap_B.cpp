@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "StringMap.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECHashMap.h"
@@ -62,11 +63,6 @@ template <> inline void stdext::_Hash<MorphParameterTraits>::_Copy(const _Myt &_
 template __declspec(noinline) stdext::_Hash<UIntStringMapTraits>::_Hash(const UIntStringMap::Map::key_compare &,
                                                                         const UIntStringMap::Map::allocator_type &);
 
-typedef StringMap<int, ECBase::ECString>::Map IntKeyMap;
-
-// FUNCTION: 0x00519FD0 stdext::_Hash<>::erase
-template __declspec(noinline) IntKeyMap::size_type IntKeyMap::_Mybase::erase(const ECBase::ECString &);
-
 // The library's hash_map::erase(key) (0x00519FD0) and operator[] (0x0056AF20) for the engine's
 // string-keyed maps: out of line, one instance per map type, defined here where the string hash is.
 
@@ -94,6 +90,7 @@ typedef StringMap<void *, ECBase::ECString>::Map PointerKeyMap;
 template const GraphicsStructures::Morph::NodeInfo &GraphicsStructures::Morph::NodeMap::GetValueOrDefault(
     const GraphicsStructures::Morph::NodeMap::ConstCursor &) const;
 
+// FUNCTION: 0x00519FD0 stdext::_Hash<>::erase
 template __declspec(noinline) BlueprintKeyMap::size_type BlueprintKeyMap::_Mybase::erase(const ECBase::ECString &);
 
 template __declspec(noinline) AnimSetKeyMap::size_type AnimSetKeyMap::_Mybase::erase(const ECBase::ECString &);

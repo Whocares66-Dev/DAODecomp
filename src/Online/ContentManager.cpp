@@ -1,7 +1,9 @@
 // The original translation unit of the object 0x004AA820..0x004B1CB0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/OnlinePCH.h"
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
+#include <limits>
 #include "EclipseGame.h"
 #include "ContentManager.h"
 #include "OnlineFeatures.h"
@@ -20,7 +22,6 @@
 #include "PopupData.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "SmartData/TokenManager.h"
-#pragma hdrstop
 
 Messages::ClassInfo ContentManager::s_classInfo = {-1, 0};
 
@@ -1592,3 +1593,14 @@ ECBase::ECString OnlineFeatures::GetSku()
 {
     return str6C74;
 }
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c2b3f0 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c2b3e8 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00ACEB90 `dynamic initializer for 'DAT_00c2b3f0''
+// FUNCTION: 0x00ACEBA0 `dynamic initializer for 'DAT_00c2b3e8''

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00559D60..0x0055BFA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #define centerX this->center.x
 #define centerY this->center.y
 #define centerZ this->center.z
@@ -68,7 +69,6 @@
 #include "GraphicsStructures/MeshBuilderGFF.h"
 #include "GraphicsStructures/MeshBuilderXML2.h"
 #include "Resources.h"
-#pragma hdrstop
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

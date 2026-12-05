@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0055DAE0..0x0055F1E0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "IRoomLayout.h"
 #include "Math/Vector3f.h"
 #include "Graphics/GraphicsDriver.h"
@@ -14,7 +15,6 @@
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/Morph.h"
-#pragma hdrstop
 
 template <>
 __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::push_back(

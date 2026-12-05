@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00456230..0x0045C6C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #define FBICopyBackbufferToTarget(target) FBICopyBackbufferToTarget(target) throw()
 #define FBICopyTargetToTarget(...) FBICopyTargetToTarget(__VA_ARGS__) throw()
 // From src/Rendering/0x00458EB0_SetGraphicsDetailLevel.cpp
@@ -146,7 +147,6 @@
 #include "Renderer/FBIBindBackBuffer.h"
 #include "Renderer/FBIBindTarget.h"
 #include "GraphicsStructures/ObjectNode.h"
-#pragma hdrstop
 
 namespace Gff4
 {

@@ -1,5 +1,7 @@
 // Bucket B ECDynArray instantiations for Renderer/Physics (0x0081EEB0..0x0086B9A0).
 
+#include "PCH/CorePCH.h"
+
 #ifndef WIN32
 #define WIN32
 #endif
@@ -8,7 +10,6 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECDynArrayOps.h"
 #include "Renderer/FrameBufferFilter.h"
-#pragma hdrstop
 
 namespace Physics
 {

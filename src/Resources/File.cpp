@@ -304,9 +304,9 @@ int dao_emit_TypeWord_IsGenericReference(const Gff4::TypeWord *tw)
 
 // From src/Resources/0x004D9680_Gff4_Field_LabelLess.cpp
 // FUNCTION: 0x004D9680
-bool __cdecl Gff4::Field::LabelLess(void *a, void *b)
+bool __cdecl Gff4::Field::LabelLess(const Field &a, const Field &b)
 {
-    return *(unsigned int *)a < *(unsigned int *)b;
+    return a.label < b.label;
 }
 
 // FUNCTION: 0x004D96A0

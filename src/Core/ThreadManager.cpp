@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004BBD40..0x004BE890 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include "Multithreading/ThreadManager.h"
 #include "Multithreading/Task.h"
 #include "Eclipse/DAThreadManager.h"
@@ -9,7 +10,6 @@
 #undef Yield
 #include "Multithreading/TaskDeque.h"
 #include <algorithm>
-#pragma hdrstop
 
 inline Multithreading::TaskQueueVector::TaskQueueVector(unsigned int count) : ECBase::ECDynArray<TaskQueue *>(count)
 {

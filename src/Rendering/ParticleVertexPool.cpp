@@ -1,5 +1,6 @@
 // The original translation unit of the object 0x0054FEE0..0x00553F40 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
+#include "PCH/GraphicsPCH.h"
 #define NOMINMAX
 
 #include "GraphicsStructures/ParticleVertexPool.h"

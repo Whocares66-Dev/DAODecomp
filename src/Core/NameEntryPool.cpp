@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004E77E0..0x004E7EF0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include "ScriptVariableKey.h"
 #include "ScriptVariableNames.h"
 #include <stddef.h>
@@ -11,7 +12,6 @@
 #include <new>
 #include "Multithreading/ScopedLock.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 extern ECBase::ECString g_emptyString;
 

@@ -4,6 +4,7 @@
 #include "lgLcdBitmap160x43x1.h"
 #include "lgLcdDeviceDescExW.h"
 #include <string.h>
+#pragma hdrstop
 
 // The constructor writes the last DWORD at +0xcc. CEzLcd embeds the output
 // at +0x214 and its next member at +0x2e4.

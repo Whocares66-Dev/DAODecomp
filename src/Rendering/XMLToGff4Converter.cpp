@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00597B20..0x005AC3D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -43,7 +44,6 @@
 #include "Math/Vector3f.h"
 #include "WideStringStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 ECBase::ECString g_emptyString;

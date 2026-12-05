@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00572A60..0x00572C40 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Multithreading/Event.h"
 #include "GraphicsStructures/ConstructMergeObjectTask.h"

@@ -14,7 +14,6 @@
 #include "LocString.h"
 #include "WStringMap.h"
 #include "ECBase/ECString.h"
-#include "CCTriggerAudioVolume.h"
 #include <stddef.h>
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
@@ -847,25 +846,6 @@ ECBase::ECString InputWord::ToIniText() const
     unsigned int *word = StripModifiers(&local50);
     text.append(InputNames::Get()->NameOf(word));
     return text;
-}
-
-// FUNCTION: 0x00A11120
-int CCTriggerAudioVolume::GetTriggerKind()
-{
-    return 4;
-}
-
-// FUNCTION: 0x00A12A40
-__declspec(noinline) InputWord *InputWord::CopyDword(const unsigned int *src)
-{
-    value = *src;
-    return this;
-}
-
-// Folded with Stub::CopyDword (0x00A12A40) — used by InputRegisterActions.cpp.
-__declspec(noinline) InputWord::InputWord(const unsigned int &encoded)
-{
-    value = encoded;
 }
 
 // FUNCTION: 0x00AD40D0 `dynamic initializer for 'g_shiftPrefixText''

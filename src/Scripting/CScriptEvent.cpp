@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0069BAA0..0x0069D200 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ScriptingPCH.h"
 #include "CScriptEvent.h"
 #include "CDataArrays.h"
 #include "CGameEffect.h"
@@ -16,7 +17,6 @@
 #include <string>
 #include <string.h>
 #include <vector>
-#pragma hdrstop
 
 static __forceinline void AddFieldInline(Gff4::Template *t, unsigned int id, unsigned int v)
 {

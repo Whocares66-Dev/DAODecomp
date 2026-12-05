@@ -1,13 +1,13 @@
 // The original translation unit of the object 0x0053CC50..0x0053D4E0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include "CRoom.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include <string.h>
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
 #include "GraphicsStructures/ObjectNodeAmbientLight.h"
-#pragma hdrstop
 
 namespace Math
 {

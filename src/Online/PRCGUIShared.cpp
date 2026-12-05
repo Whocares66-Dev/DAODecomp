@@ -1,6 +1,8 @@
 // The original translation unit of the object 0x004B2890..0x004B50F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/OnlinePCH.h"
+#include <limits>
 #include "PRCGUIShared.h"
 #include "AddInsManager.h"
 #include "BuyDownloadMessage.h"
@@ -31,7 +33,6 @@
 #include "SmartData/TokenManager.h"
 #include "UpdateGameMessage.h"
 #include "Messages/DataStream.h"
-#pragma hdrstop
 
 Messages::ClassInfo PRCGUIShared::s_classInfo = {-1, 0};
 
@@ -828,3 +829,14 @@ PRCGUIShared::PRCGUIShared()
     }
     flag58 = 0;
 }
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c2b570 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c2b568 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00ACEBB0 `dynamic initializer for 'DAT_00c2b570''
+// FUNCTION: 0x00ACEBC0 `dynamic initializer for 'DAT_00c2b568''

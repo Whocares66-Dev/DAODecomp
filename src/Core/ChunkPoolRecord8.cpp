@@ -1,5 +1,5 @@
+#include "PCH/CorePCH.h"
 #include "ChunkPool.h"
-#pragma hdrstop
 
 template <> std::vector<void *>::~vector() throw();
 

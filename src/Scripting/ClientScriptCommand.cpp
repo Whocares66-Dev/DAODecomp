@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x006D3C30..0x006DBDA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ScriptingPCH.h"
 #include "ClientScriptCommand.h"
 #include "MapWithDescriptor.h"
 #include <string>
@@ -81,7 +82,6 @@
 #include "MessageRegistry.h"
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
-#pragma hdrstop
 
 extern "C" unsigned long __stdcall GetTickCount();
 

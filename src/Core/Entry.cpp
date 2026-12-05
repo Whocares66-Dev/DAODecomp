@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "ScriptVariableNames/Entry.h"
 
 // From src/Core/0x004E7740_ScriptVariableNames_Entry_NameEquals_wcharptr.cpp

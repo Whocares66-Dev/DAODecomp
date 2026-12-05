@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 #ifndef WIN32
@@ -14,7 +15,6 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "GraphicsStructures/Dependency.h"
 #include "Math/VectorUA4f.h"
-#pragma hdrstop
 
 template __declspec(noinline) GraphicsStructures::ObjectNodeEmitter **ECBase::ECDynArray<
     GraphicsStructures::ObjectNodeEmitter *>::Begin();

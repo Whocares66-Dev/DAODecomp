@@ -8,7 +8,6 @@ namespace Fesl
 {
 
 // Clears the cached state.
-// FUNCTION: 0x0042A090 Fesl::UserInfoImpl::`scalar deleting destructor'
 // FUNCTION: 0x0041E270 Fesl::UserInfo::`scalar deleting destructor'
 // FUNCTION: 0x00420B10
 void UserInfoImpl::SetSessionId(int first, int second)
@@ -99,6 +98,8 @@ void UserInfoImpl::SetNameAndId(const char *source, int first, int second)
         pair[1] = second;
     }
 }
+
+// FUNCTION: 0x0042A090 Fesl::UserInfoImpl::`scalar deleting destructor'
 
 const char *UserInfoImpl::GetUnk04() const
 {

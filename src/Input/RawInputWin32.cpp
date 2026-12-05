@@ -85,13 +85,6 @@ __forceinline Eclipse::IPlatform *GameWindow(const EclipseGame *game)
 #include "InputMapper.h"
 #include "Messages/Message.h"
 
-// FUNCTION: 0x00413840
-void ECInput::RawInputWin32::SetPendingEvent(Event event)
-{
-    pendingEvent = event;
-    pendingEventSet = true;
-}
-
 // FUNCTION: 0x0087DD90 ECInput::IRawInput::~IRawInput
 
 // FUNCTION: 0x0087DDC0

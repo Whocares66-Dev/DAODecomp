@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005B2F80..0x005B3260 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeCrustBlueprint.h"
 #include "GraphicsStructures/ObjectNodeCrust.h"
 #include "GraphicsStructures/CrustHookMap.h"
@@ -9,7 +10,6 @@
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/Dependency.h"
 #include "Math/Matrix4x4f.h"
-#pragma hdrstop
 
 class AttachDependency
 {

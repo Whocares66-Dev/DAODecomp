@@ -1,6 +1,8 @@
 // The original translation unit of the object 0x00413870..0x00416D60 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AppPCH.h"
+#include <limits>
 #include "Eclipse/SplashScreen.h"
 #include "Eclipse/PlatformWin32.h"
 #include <string.h>
@@ -34,7 +36,6 @@
 #include <vector>
 #include <wchar.h>
 #include <process.h>
-#pragma hdrstop
 #pragma intrinsic(wcslen)
 
 namespace ECMemory
@@ -1203,3 +1204,14 @@ int __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdL
     }
     return -1;
 }
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c1d3d8 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c1d3d0 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00ACE380 `dynamic initializer for 'DAT_00c1d3d8''
+// FUNCTION: 0x00ACE390 `dynamic initializer for 'DAT_00c1d3d0''

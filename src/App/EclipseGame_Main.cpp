@@ -72,7 +72,7 @@ bool g_splashScreenActive = true;
 
 EclipseGame *g_eclipseGame;
 
-double DAT_00c1d0a8 = HUGE_VAL;
+double DAT_00c1d0a8 = std::numeric_limits<double>::infinity();
 
 MapWithDescriptor DAT_00c1d0b0((LocString()));
 
@@ -304,27 +304,6 @@ typedef char StdOffset0_resource[offsetof(StdLayoutClass0, resource) == 0x0 ? 1 
 
 } // namespace
 
-// Literal temporaries use integer storage to preserve VC8's original /GS
-// classification.
-class ResourceStringTemporary
-{
-    int storage[7];
-
-  public:
-    __forceinline ResourceStringTemporary(const wchar_t *const &text)
-    {
-        operator&()->ECBase::ECString::ECString(text);
-    }
-    __forceinline ~ResourceStringTemporary()
-    {
-        operator&()->ECBase::ECString::~ECString();
-    }
-    __forceinline ECBase::ECString *operator&()
-    {
-        return reinterpret_cast<ECBase::ECString *>(storage);
-    }
-};
-
 using ECBase::ECString;
 
 #include "Eclipse/UpdateTask.h"
@@ -372,23 +351,6 @@ __forceinline ECBase::ECString LookupText(int id)
     g_tlkTable->GetString(id, static_cast<ECBase::ECString *>(&tmp), 0);
     return tmp;
 }
-
-struct ReportString
-{
-    int storage[sizeof(ECBase::ECString) / sizeof(int)];
-    __forceinline ECBase::ECString &value()
-    {
-        return *(ECBase::ECString *)storage;
-    }
-    __forceinline ReportString(const char *text)
-    {
-        value().ECString::ECString(text);
-    }
-    __forceinline ~ReportString()
-    {
-        value().~ECString();
-    }
-};
 
 #include "Messages/MessageObserver.h"
 #include "SmartData/SmartObject.h"
@@ -633,6 +595,16 @@ bool EclipseGame::ShutdownGame()
     return true;
 }
 
+static __forceinline void LoadCoreRimByRef(const ECBase::ECString &name)
+{
+    ECResMan::Manager()->LoadRim(const_cast<ECBase::ECString *>(&name), true, 0, 0, 0x186a4, -1, -1);
+}
+
+static __forceinline int GetCoreRimLoadStateByRef(const ECBase::ECString &name)
+{
+    return ECResMan::Manager()->GetRimLoadState(const_cast<ECBase::ECString *>(&name));
+}
+
 // FUNCTION: 0x00402100
 void EclipseGame::LoadCoreRimFiles()
 {
@@ -642,10 +614,7 @@ void EclipseGame::LoadCoreRimFiles()
         do
         {
             ProfileLoadTag(Resources::s_coreRimTags[i]);
-            {
-                ResourceStringTemporary name(Resources::s_coreRimNames[i]);
-                ECResMan::Manager()->LoadRim(&name, true, 0, 0, 0x186a4, -1, -1);
-            }
+            LoadCoreRimByRef(Resources::s_coreRimNames[i]);
             ProfileLoadTag(Resources::s_coreRimTags[i]);
             i++;
         } while (i < Resources::s_coreRimCount);
@@ -662,10 +631,7 @@ bool Resources::AreCoreRimFilesLoaded()
     for (i = 0; i < s_coreRimCount; i++)
     {
         const wchar_t *nm = s_coreRimNames[i];
-        {
-            ResourceStringTemporary name(nm);
-            state = ECResMan::Manager()->GetRimLoadState(&name);
-        }
+        state = GetCoreRimLoadStateByRef(nm);
         if (state == 1)
         {
             result = false;
@@ -2270,3 +2236,6 @@ quit:
     exitRequested = 1;
     return false;
 }
+
+// FUNCTION: 0x00ACE0E0 `dynamic initializer for 'EclipseGame::s_infinity''
+// FUNCTION: 0x00ACE0F0 `dynamic initializer for 'DAT_00c1d0a8''

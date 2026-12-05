@@ -269,7 +269,8 @@ void eastl::RBTreeErase(FeslTreeNode *node, FeslTreeNode *tree)
     }
     else
     {
-        reinterpret_cast<FeslTreeNode *volatile &>(node->mpNodeLeft)->mpNodeParent = removed;
+        FeslTreeNode *volatile &left = node->mpNodeLeft;
+        left->mpNodeParent = removed;
         removed->mpNodeLeft = node->mpNodeLeft;
         if (removed == node->mpNodeRight)
         {

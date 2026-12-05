@@ -1,13 +1,13 @@
 // The original translation unit of the object 0x005553D0..0x005557F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/Mesh.h"
 #include "Graphics/GraphicsDriver.h"
 #include "GraphicsStructures/MeshChunk.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 // FUNCTION: 0x00555280
 void GraphicsStructures::Mesh::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)

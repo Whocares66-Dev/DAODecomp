@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
+#include "PCH/GraphicsPCH.h"
 #include "D3DDriver/D3DSaveSurfaceTask.h"
 #include "ECFileAccess/FileAccess.h"
 #include "ECFileAccess/PNGFileAccess.h"

@@ -1,3 +1,4 @@
+#include "PCH/AppPCH.h"
 #include "UpdateSplashScreenTask.h"
 #include "Multithreading/ThreadManager.h"
 

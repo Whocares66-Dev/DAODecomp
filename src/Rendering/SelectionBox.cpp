@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/GraphicsDriver.h"
@@ -11,7 +12,6 @@
 #include "ECBase/ECDynArray.h"
 #include <vector>
 #include "GraphicsStructures/VertexElemEntry.h"
-#pragma hdrstop
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 

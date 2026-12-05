@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A20680..0x00A21F10 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include <limits>
 #include "Renderer/ScaleformRenderer.h"
 #include "Renderer/GTextureD3D9Impl.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
@@ -711,3 +712,14 @@ bool Renderer::ScaleformRenderer::OnDeviceReset()
 void Renderer::ScaleformRenderer::ReleaseResources()
 {
 }
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c4bdfc = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c4be00 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD4730 `dynamic initializer for 'DAT_00c4bdfc''
+// FUNCTION: 0x00AD4740 `dynamic initializer for 'DAT_00c4be00''

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0046D450..0x0046E290 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Multithreading/TaskGroup.h"
 #include "GraphicsStructures/EmitterUpdateTask.h"
 #include "GraphicsStructures/Object.h"
@@ -18,7 +19,6 @@
 #include "Physics/IPhysicsScene.h"
 #include "Physics/PhysicsActor.h"
 #include "Physics/PhysicsParticleActor.h"
-#pragma hdrstop
 
 namespace GraphicsStructures
 {

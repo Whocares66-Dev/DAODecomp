@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004D2660..0x004D2A60 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include "WideStringStream.h"
 
 // The original CpuFeatures translation unit, restored from the exe's layout:

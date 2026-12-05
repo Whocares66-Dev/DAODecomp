@@ -1,3 +1,4 @@
+#include "PCH/AppPCH.h"
 #include "CameraRig.h"
 #include "AbilityChains.h"
 #include "Animation/AnimationManager.h"
@@ -101,7 +102,6 @@
 #include <stdlib.h>
 #include "GraphicsDriver.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 Messages::ClassInfo CClientExoApp::s_classInfo = {-1, 0};
 
@@ -2513,5 +2513,13 @@ void LoadExternalSaveMessage::vf28(int)
 }
 
 SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> CClientExoApp::s_objectsRoot;
+
+extern const unsigned char DAT_00B588D6;
+
+#pragma bss_seg(push, ".bss$cea")
+static int DAT_00c327f0 = DAT_00B588D6;
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD01C0 `dynamic initializer for 'DAT_00c327f0''
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

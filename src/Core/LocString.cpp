@@ -1,3 +1,5 @@
+#include "PCH/CorePCH.h"
+
 #define LOCSTRING_COPY_CTOR
 #define LOCSTRING_DTOR
 #define LOCSTRING_ASSIGN

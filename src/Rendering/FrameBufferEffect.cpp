@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0045ED90..0x00461990 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #define FBICopyBackbufferToTarget(target) FBICopyBackbufferToTarget(target) throw()
 #define FBICopyTargetToTarget(...) FBICopyTargetToTarget(__VA_ARGS__) throw()
 #define FBIAssignFloat32ToResource(resource, value) FBIAssignFloat32ToResource(resource, value) throw()

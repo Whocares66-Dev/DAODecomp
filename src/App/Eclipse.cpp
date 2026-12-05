@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0052BD90..0x0052BE40 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AppPCH.h"
 #include "Eclipse/PlatformWin32.h"
 #include <string.h>
 #include "CClientOptions.h"
@@ -24,7 +25,6 @@
 #include "OnlineFeatures.h"
 #include "CommitOptionsMessage.h"
 #include "MessageRegistry.h"
-#pragma hdrstop
 
 extern CClientOptions *g_ClientOptions;
 

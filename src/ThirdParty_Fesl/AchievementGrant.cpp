@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/AchievementManagerListener.h"
 #include "Fesl/AchievementService.h"
@@ -52,8 +52,6 @@ template <> HistoryEntryList &HistoryEntryList::operator=(const HistoryEntryList
 template <> AwardHistoryRecordList &AwardHistoryRecordList::operator=(const AwardHistoryRecordList &);
 
 template <> void eastl::insertion_sort(HistoryEntryList::iterator, HistoryEntryList::iterator, HistoryOrder);
-
-template <> void eastl::insertion_sort(AwardHistoryRecordList::iterator, AwardHistoryRecordList::iterator, RecordOrder);
 
 template <> void eastl::insertion_sort(GrantList::iterator, GrantList::iterator, GrantOrder);
 
@@ -152,24 +150,6 @@ static __forceinline void NotifyHistoryResult(void *self, unsigned status)
     notify->callbacks.Notify2(
         (Fesl::ListenerList::Callback2)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf0C), (int)self, code);
 }
-
-struct HistoryLinks
-{
-    HistoryLinks *next;
-    HistoryLinks *prev;
-};
-
-struct FeslHistoryNode
-{
-    HistoryLinks links;
-    Fesl::AchievementHistoryEntry value;
-};
-
-struct RawHistoryList
-{
-    HistoryLinks head;
-    Fesl::ContainerAllocator allocator;
-};
 
 template <class T> static __forceinline void CopyEntryCount(int &out, T *entry)
 {
@@ -356,6 +336,8 @@ bool __cdecl Fesl::FUN_00437BD0(AwardHistoryRecord a, AwardHistoryRecord b)
     return DAT_00BF1E10(&a, &b) < 0;
 }
 
+// FUNCTION: 0x00437F20 eastl::insertion_sort
+
 // FUNCTION: 0x00438300
 Fesl::AchievementAward *Fesl::AchievementAwardList::FindOwned(const char *name, __int64 id)
 {
@@ -430,19 +412,10 @@ void Fesl::AchievementGrant::FUN_00439050(Fesl::TxnPacket *owner, int unused)
         Fesl::AchievementHistoryPacket record;
         if (flag.ReadNextHistory(&record))
         {
-            RawHistoryList *list = reinterpret_cast<RawHistoryList *>(&history.values);
-            Fesl::ContainerAllocator *allocator = &list->allocator;
             do
             {
                 Fesl::AchievementHistoryEntry entry(&record);
-                FeslHistoryNode *node = static_cast<FeslHistoryNode *>(allocator->Allocate(sizeof(FeslHistoryNode), 0));
-                if (&node->value)
-                    new (&node->value) Fesl::AchievementHistoryEntry(entry);
-
-                node->links.next = &list->head;
-                node->links.prev = list->head.prev;
-                list->head.prev->next = &node->links;
-                list->head.prev = &node->links;
+                history.values.push_back(entry);
             } while (flag.ReadNextHistory(&record));
         }
 

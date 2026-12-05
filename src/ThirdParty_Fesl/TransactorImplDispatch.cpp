@@ -109,7 +109,8 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
         printf("no FESL allocator defined\n");
     unsigned capacity = msg->capacity;
     char *text = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(capacity, 0));
-    capacity = *reinterpret_cast<volatile unsigned *>(&msg->capacity);
+    volatile unsigned &capRef = msg->capacity;
+    capacity = capRef;
     const char *field = msg->Find("data");
     if (field)
         DirtySDK::TagFieldGetString(field, text, capacity, "");

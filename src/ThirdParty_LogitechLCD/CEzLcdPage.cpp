@@ -3,6 +3,7 @@
 #include "CLCDBitmap.h"
 #include "CLCDStreamingText.h"
 #include "CLCDText.h"
+#pragma hdrstop
 
 // FUNCTION: 0x00898360
 CLCDBase *CEzLcdPage::GetObjectW(int handle)

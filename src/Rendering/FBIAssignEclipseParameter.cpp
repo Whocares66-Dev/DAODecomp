@@ -1,10 +1,10 @@
 // The original translation unit of the object 0x0045D4E0..0x0045D6F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Renderer/FBIAssignEclipseParameter.h"
 #include "Renderer/FrameBufferFilter.h"
 #include "Renderer/FBIAssignVector4fFromResource.h"
-#pragma hdrstop
 
 // From
 // src/Rendering/0x0045D4E0_Renderer_FBIAssignEclipseParameter_FBIAssignEclipseParameter.cpp

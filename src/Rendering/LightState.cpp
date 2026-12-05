@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0046A430..0x0046C4F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Renderer/LightSlot.h"
 #include "Renderer/LightState.h"
 
@@ -19,7 +20,6 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
-#pragma hdrstop
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

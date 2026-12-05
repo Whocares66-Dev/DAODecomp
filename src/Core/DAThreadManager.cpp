@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00401000..0x00401BD0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include "Eclipse/DAThreadManager.h"
 #include "Multithreading/Thread.h"
 #include "ECBase/ECDynArray.h"
@@ -11,7 +12,6 @@
 #include "Multithreading/Task.h"
 #include "Multithreading/TaskQueue.h"
 #undef Yield
-#pragma hdrstop
 
 bool IsLogSuppressed();
 

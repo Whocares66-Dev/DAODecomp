@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "ECBase/ECDynArray.h"
 #include "SmartData/Attribute.h"
 #include "TlkString.h"

@@ -1,6 +1,10 @@
 #include <intrin.h>
 extern int g_lcdInitialized;
-struct LcdFunctions;
+struct LcdFunctions
+{
+    int (*init)();
+    unsigned long(__stdcall *deInit)();
+};
 extern LcdFunctions *g_lcdFunctions;
 extern int FUN_00908ED7();
 #pragma optimize("s", on)
@@ -15,18 +19,13 @@ int FUN_00908F6F()
     {
         g_lcdInitialized = 1;
         _ReadWriteBarrier();
-        int (*f)() = *reinterpret_cast<int (*volatile *)()>(g_lcdFunctions);
+        int (*f)() = static_cast<volatile LcdFunctions *>(g_lcdFunctions)->init;
         return f();
     }
     return 0x6ba;
 }
 
 extern int FUN_00908EB5();
-struct LcdTable
-{
-    void *slot0;
-    unsigned long(__stdcall *deInit)();
-};
 // Shuts the LCD interface down when initialized: calls the library's slot 1,
 // unloads it and clears the initialized flag.
 // FUNCTION: 0x00908F9E
@@ -34,7 +33,7 @@ unsigned long __stdcall lgLcdDeInit()
 {
     if (!g_lcdInitialized)
         return 0;
-    unsigned long result = ((LcdTable *)g_lcdFunctions)->deInit();
+    unsigned long result = g_lcdFunctions->deInit();
     FUN_00908EB5();
     g_lcdInitialized = 0;
     return result;

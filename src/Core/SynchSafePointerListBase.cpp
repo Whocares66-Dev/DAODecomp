@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "ECBase/ECDynArray.h"

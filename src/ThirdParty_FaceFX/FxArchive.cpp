@@ -5,6 +5,7 @@
 #include "OC3Ent/Face/FxMasterBoneList.h"
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
+#pragma hdrstop
 
 namespace OC3Ent
 {

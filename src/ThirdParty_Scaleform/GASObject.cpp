@@ -4,39 +4,13 @@
 #include "gfx/GFxAction.h"
 #include "gfx/GFxCharacter.h"
 
-// FUNCTION: 0x00920440 GASObject::Set__proto__
-
-// FUNCTION: 0x00920690 GASObject::DoesImplement
-
 extern const GASValue UnsetValue(GASValue::UNSET);
 
 typedef GASObject::WatchpointHash::container WatchpointHashContainer;
 
 typedef GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor> WatchpointHashNode;
 
-// From src/ThirdParty_Scaleform/0x00924F90_FUN_00924F90.cpp
-// FUNCTION: 0x00924F90 std::ghash_set::clear
-template void GASObject::MemberHash::container::clear();
-
 template <> void WatchpointHashNode::operator=(const WatchpointHashNode::node_ref &source);
-
-// FUNCTION: 0x009252B0 std::ghashset_entry<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor> >::clear
-
-// From src/ThirdParty_Scaleform/0x00926390_FUN_00926390.cpp
-// FUNCTION: 0x00926390 std::ghash_set::clear
-template void GASObject::WatchpointHash::container::clear();
-
-// FUNCTION: 0x00938E40 GASStringHash<GASMember>::find_CaseCheck
-
-// FUNCTION: 0x00984160 std::ghash_set<GASMember>::find_index_core<GASString::RawCompareKey>
-template ptrdiff_t GASStringHash<GASMember>::container::find_index_core<GASString::RawCompareKey>(
-    const GASString::RawCompareKey &, size_t) const;
-
-// FUNCTION: 0x00984D40 std::ghash<GASMember>::get_alt<GASString::RawCompareKey>
-template bool GTL::ghash<GASString, GASMember, GASStringHashFunctor,
-                         GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>,
-                         GTL::ghashset_entry<GASString, GASStringHashFunctor> >::
-    get_alt<GASString::RawCompareKey>(const GASString::RawCompareKey &, GASMember *) const;
 
 // FUNCTION: 0x0099ADD0
 GASFunctionRef GASObjectInterface::ToFunction()
@@ -578,10 +552,4 @@ bool GASObject::Watch(GASStringContext *psc, const GASString &prop, const GASFun
         pWatchpoints = new WatchpointHash();
     pWatchpoints->set_CaseCheck(prop, wp, psc->IsCaseSensitive());
     return true;
-}
-
-// FUNCTION: 0x009C7860
-bool GASObject::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val)
-{
-    return GetMemberRaw(penv->GetSC(), name, val);
 }

@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHa /Gy /GF /MT /GR
 #include "CEzLcd.h"
 #include <stddef.h>
+#pragma hdrstop
 
 void __cdecl _invalid_parameter_noinfo();
 

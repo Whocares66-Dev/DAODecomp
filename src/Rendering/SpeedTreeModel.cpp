@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0052C070..0x0052CD60 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/SpeedTreeModel.h"
 #include "GraphicsStructures/LeafLod.h"
 #include "GraphicsStructures/VertexElement.h"
@@ -22,7 +23,6 @@
 #include "SpeedTree.h"
 #include <d3d9.h>
 #include <math.h>
-#pragma hdrstop
 
 namespace Math
 {

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0053E280..0x0053E380 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include <GraphicsStructures/EmitterParameters.h>
 
 void *__cdecl memset(void *dst, int value, unsigned int count);

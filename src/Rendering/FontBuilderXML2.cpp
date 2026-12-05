@@ -1,5 +1,6 @@
 // The original translation unit of the object 0x0055D280..0x0055D770 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
+#include "PCH/GraphicsPCH.h"
 #define NOMINMAX
 #include "GraphicsStructures/FontBuilderXML2.h"
 #include "XMLParser2/XMLBuilderBase.h"
@@ -16,7 +17,6 @@
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/Morph.h"
-#pragma hdrstop
 
 namespace std
 {

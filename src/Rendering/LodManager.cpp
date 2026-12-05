@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00616F50..0x006191A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "CCCombatData.h"
 #include "CCParty.h"
 #include "LodManager.h"
@@ -18,7 +19,6 @@
 #include "Math/Vector4f.h"
 #include "GameModeController.h"
 #include <math.h>
-#pragma hdrstop
 #pragma intrinsic(sqrt)
 
 static __forceinline float StoreCost(volatile float *out, float value)

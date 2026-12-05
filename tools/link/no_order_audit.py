@@ -1,0 +1,1591 @@
+"""Stage 2 No-/ORDER address-parity diagnostic tool.
+
+Reuses precompiled plain `.obj` files (default `build/link/plain/objs` or `--objs DIR`)
+and pre-extracted library member `.obj` files (`build/pure-exe/libobjs`, read-only) to run
+fast VC8 `link.exe` links WITHOUT `/ORDER` across multiple `.obj` link-order strategies
+(`lowest_va`, `median_va`, `primary_cluster_start`, `layout_smart`, `smart_non_stray`).
+
+Outputs a JSON report (`build/no-order-audit/summary.json`) and a concise console summary:
+  - Strategy comparison (exact VAs, contiguous exact-VA prefix from 0x00401000, in_order,
+    runs, in_runs_of_16_or_more, first divergence)
+  - Breakdown across the 8 major `.text` regions (+ `.text$x/.text$yc/.text$yd`) for both
+    annotated C++ functions and placed library COMDATs
+  - What-if exact-VA unlock counts (lockstep runs ready to snap to 0 drift once upstream
+    shift hits 0, per region and globally)
+  - Top 30 misplaced `.obj` files (`our_obj_va_order != gog_obj_va_order`) with root cause
+    classification (stray annotation, multi-TU span, missing `#pragma hdrstop` + leading
+    COMDATs, internal function order breaks)
+  - Top 30 No-/ORDER shift-step jumps at `.obj` boundaries, sorted by `abs(delta)` and by VA
+
+usage:
+  python tools/link/no_order_audit.py [--objs DIR] [--libobjs DIR] [--out DIR]
+      [--strategies lowest_va,median_va,layout_smart,smart_non_stray] [--top 30]
+"""
+
+import argparse
+import bisect
+import collections
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import layout  # noqa: E402
+import libmembers as LM  # noqa: E402
+import linklib as L  # noqa: E402
+import measure_link as M  # noqa: E402
+import pure_link as PL  # noqa: E402
+
+DEFAULT_OUT = L.ROOT / "build" / "no-order-audit"
+ALL_STRATEGIES = (
+    "lowest_va",
+    "median_va",
+    "primary_cluster_start",
+    "layout_smart",
+    "smart_non_stray",
+)
+HDRSTOP_RX = re.compile(r"^[ \t]*#[ \t]*pragma[ \t]+hdrstop\b", re.M)
+FUNC_RX = re.compile(r"^[ \t]*//[ \t]*FUNCTION:[ \t]*0x([0-9A-Fa-f]+)\b", re.M)
+TEMPLATE_FILE_RX = re.compile(
+    r"(?:^|/)(?:ThirdParty_STL/|.*TemplateInstantiations\.cpp$|ContainerLinkDefs[^/]*\.cpp$|"
+    r"ECDynArrayInstantiations\.cpp$|AchievementListTemplates\.cpp$|"
+    r"PoolStringFind\.cpp$|ClothVectors\.cpp$|WStringVector\.cpp$|"
+    r"EffectMatcherVectorStl\.cpp$|MapNoteList\.cpp$)",
+    re.I,
+)
+CLUSTER_GAP = 0x8000
+TIGHT_GAP = 0x2000
+
+REGIONS = [
+    (0x00401000, 0x00416D60, "Main/Core/App"),
+    (0x00416D60, 0x00451780, "Early Scaleform + Fesl + DirtySDK"),
+    (0x00451780, 0x005B5E70, "Renderer/Online/Resources/GUI-Engine"),
+    (0x005B5E70, 0x0080E280, "Game/World/GUI/Scripting"),
+    (0x0080E280, 0x00897440, "Anim/Physics/D3D/Input + zlib/expat"),
+    (0x00897440, 0x00909000, "LogitechLCD + NxuStream2 + libcpmt + libcmt"),
+    (0x00909000, 0x00A1D000, "Scaleform + libjpeg"),
+    (0x00A1D000, 0x00A6E9A0, "Late engine / Pathfinding / NVAPI"),
+    (0x00A6E9A0, 0x00B00000, ".text$x / .text$yc / .text$yd"),
+]
+
+
+def region_name_for(va):
+    for lo, hi, name in REGIONS:
+        if lo <= va < hi:
+            return name
+    return "Other"
+
+
+def region_index_for(va):
+    for idx, (lo, hi, _name) in enumerate(REGIONS):
+        if lo <= va < hi:
+            return idx
+    return len(REGIONS)
+
+
+# ---------------------------------------------------------------------------- clustering & order keys
+def split_clusters(sorted_addrs, gap=CLUSTER_GAP):
+    """Split sorted addresses into contiguous clusters separated by > gap bytes."""
+    if not sorted_addrs:
+        return []
+    clusters = [[sorted_addrs[0]]]
+    for a in sorted_addrs[1:]:
+        if a - clusters[-1][-1] > gap:
+            clusters.append([a])
+        else:
+            clusters[-1].append(a)
+    return clusters
+
+
+def primary_cluster(sorted_addrs, gap=CLUSTER_GAP):
+    """Largest contiguous VA cluster (ties broken by lowest start VA)."""
+    clusters = split_clusters(sorted_addrs, gap=gap)
+    if not clusters:
+        return []
+    return max(clusters, key=lambda c: (len(c), -c[0]))
+
+
+def smart_non_stray_key(sorted_addrs, gap=TIGHT_GAP):
+    """Anchor at the median VA (immune to <50% strays on either side) and walk backwards
+    across contiguous <= gap steps to recover the TU's true non-stray start VA."""
+    if not sorted_addrs:
+        return None
+    idx = len(sorted_addrs) // 2
+    while idx > 0 and (sorted_addrs[idx] - sorted_addrs[idx - 1]) <= gap:
+        idx -= 1
+    return sorted_addrs[idx]
+
+
+def compute_strategy_keys(strategy, srcs, funcs, ex):
+    """Compute {src: key_va_or_None} for a given .obj link-order strategy."""
+    if strategy == "layout_smart":
+        return layout.smart_object_keys(srcs, funcs, ex)
+
+    by_main = collections.defaultdict(list)
+    by_other = {}
+    for src, addr, _sym, _r in funcs:
+        if addr < ex["text_x"]:
+            by_main[src].append(addr)
+        else:
+            if src not in by_other or addr < by_other[src]:
+                by_other[src] = addr
+
+    keys = {}
+    for s in srcs:
+        addrs = sorted(set(by_main.get(s, ())))
+        if not addrs:
+            keys[s] = by_other.get(s)
+            continue
+        if strategy == "lowest_va":
+            keys[s] = addrs[0]
+        elif strategy == "median_va":
+            keys[s] = addrs[len(addrs) // 2]
+        elif strategy == "primary_cluster_start":
+            keys[s] = primary_cluster(addrs)[0]
+        elif strategy == "smart_non_stray":
+            keys[s] = smart_non_stray_key(addrs)
+        else:
+            raise ValueError(f"unknown strategy: {strategy}")
+    return keys
+
+
+def build_object_order(strategy, srcs, funcs, ex, lib_rows, obj_by_src, extra_objs):
+    """Return (ordered_tokens, ordered_paths, keys_dict) for the given strategy."""
+    keys = compute_strategy_keys(strategy, srcs, funcs, ex)
+    main_objs = [
+        s
+        for _, s in sorted(
+            (k, s) for s, k in keys.items() if k is not None and k < ex["text_x"]
+        )
+    ]
+    rest_objs = [
+        s
+        for _, s in sorted(
+            (k, s) for s, k in keys.items() if k is not None and k >= ex["text_x"]
+        )
+    ]
+    none_objs = sorted(s for s, k in keys.items() if k is None)
+
+    mkeys = {r["path"]: r["key"] for r in lib_rows}
+    if lib_rows:
+        merged = []
+        rows_sorted = sorted(lib_rows, key=lambda r: (r["key"], r["path"]))
+        for s in main_objs:
+            while rows_sorted and rows_sorted[0]["key"] <= keys[s]:
+                merged.append(rows_sorted.pop(0)["path"])
+            merged.append(s)
+        order = merged + [r["path"] for r in rows_sorted] + rest_objs + none_objs
+    else:
+        order = main_objs + rest_objs + none_objs
+
+    ordered_paths = [
+        Path(s) if s in mkeys else obj_by_src[s] for s in order
+    ] + list(extra_objs)
+    return order, ordered_paths, keys
+
+
+# ---------------------------------------------------------------------------- read-only libobjs loader
+def detect_paths(objs_arg, libobjs_arg, manifest_arg, tu_map_arg=None):
+    objs_dir = Path(objs_arg).resolve()
+    if not objs_dir.is_dir():
+        raise SystemExit(f"no_order_audit: --objs directory does not exist: {objs_dir}")
+    # Accept either build/link/plain or build/link/plain/objs
+    if (objs_dir / "objs").is_dir() and (objs_dir / "manifest.json").is_file():
+        objs_dir = objs_dir / "objs"
+
+    if manifest_arg:
+        manifest_path = Path(manifest_arg).resolve()
+    else:
+        cand = objs_dir.parent / "manifest.json"
+        manifest_path = cand if cand.is_file() else (L.LINK / "plain" / "manifest.json")
+    if not manifest_path.is_file():
+        raise SystemExit(f"no_order_audit: manifest.json not found at {manifest_path}")
+
+    libobjs_dir = None
+    if libobjs_arg:
+        libobjs_dir = Path(libobjs_arg).resolve()
+    else:
+        cands = []
+        if len(objs_dir.parents) >= 3:
+            cands.append(objs_dir.parents[2] / "pure-exe" / "libobjs")
+        cands.append(L.ROOT / "build" / "pure-exe" / "libobjs")
+        for c in cands:
+            if (c / "placement.json").is_file():
+                libobjs_dir = c
+                break
+
+    tu_map_path = None
+    if tu_map_arg:
+        tu_map_path = Path(tu_map_arg).resolve()
+    else:
+        tcands = []
+        if len(objs_dir.parents) >= 3:
+            tcands.append(objs_dir.parents[2] / "tu" / "map.json")
+        tcands.append(L.ROOT / "build" / "tu" / "map.json")
+        for c in tcands:
+            if c.is_file():
+                tu_map_path = c
+                break
+
+    src_roots = []
+    if len(objs_dir.parents) >= 4:
+        alt_root = objs_dir.parents[3]
+        if alt_root.is_dir() and alt_root != L.ROOT:
+            src_roots.append(alt_root)
+    src_roots.append(L.ROOT)
+
+    return objs_dir, libobjs_dir, manifest_path, tu_map_path, src_roots
+
+
+def load_tu_map_index(tu_map_path):
+    """Map main-.text GOG function VA -> tu_map object index (for engine objects)."""
+    if tu_map_path is None or not tu_map_path.is_file():
+        return {}, 0
+    data = json.loads(tu_map_path.read_text(encoding="utf-8"))
+    va_to_tu = {}
+    engine_count = 0
+    for idx, obj in enumerate(data.get("objects", ())):
+        if not obj.get("engine"):
+            continue
+        engine_count += 1
+        for fn in obj.get("functions", ()):
+            addr_s = fn.get("address")
+            if addr_s:
+                va_to_tu[int(addr_s, 16)] = (idx, fn.get("kind", "key"))
+    return va_to_tu, engine_count
+
+
+def load_lib_members(ex, libobjs_dir, tp_libs, out_dir, objs, jobs):
+    """Load pre-extracted library member objects read-only from placement.json (or extract to out_dir),
+    and filter LNK2005 collisions identically to pure_link.py."""
+    raw_rows = None
+    if libobjs_dir is not None and (libobjs_dir / "placement.json").is_file():
+        data = json.loads((libobjs_dir / "placement.json").read_text(encoding="utf-8"))
+        resolved = []
+        missing = 0
+        for r in data:
+            p = Path(r["path"])
+            if not p.is_file():
+                alt = libobjs_dir / r.get("lib", "") / p.name
+                if alt.is_file():
+                    p = alt
+                else:
+                    missing += 1
+                    continue
+            row = dict(r)
+            row["path"] = str(p)
+            resolved.append(row)
+        if resolved and missing == 0:
+            raw_rows = resolved
+
+    if raw_rows is None:
+        raw_rows = LM.place(ex, out_dir, PL._member_libs(tp_libs))
+
+    our_strong, our_any = set(), set()
+    with ProcessPoolExecutor(jobs) as pool:
+        for st, pa in pool.map(layout.coff_ext_defs, objs, chunksize=32):
+            our_strong |= st
+            our_any |= pa
+        raw_paths = [Path(r["path"]) for r in raw_rows]
+        m_ext = list(pool.map(layout.coff_ext_defs, raw_paths, chunksize=16))
+
+    our_all = our_strong | our_any
+    all_member_any = set()
+    member_defs = []
+    for r, (st, pa) in zip(raw_rows, m_ext, strict=True):
+        member_defs.append((r, st, pa))
+        all_member_any |= pa
+
+    seen_strong = set(our_strong)
+    seen_all = set(our_all)
+    lib_rows = []
+    for r, st, pa in member_defs:
+        if (st & seen_all) or (st & all_member_any) or (pa & seen_strong):
+            continue
+        seen_strong |= st
+        seen_all |= st | pa
+        lib_rows.append(r)
+
+    return lib_rows, our_all
+
+
+# ---------------------------------------------------------------------------- fast No-/ORDER link
+def run_no_order_link(
+    strat_dir, ordered_paths, libs, facts, include_syms, use_debug=False
+):
+    """Run VC8 link.exe WITHOUT /ORDER into strat_dir; returns (exe_path, map_path, elapsed_s)."""
+    strat_dir.mkdir(parents=True, exist_ok=True)
+    exe_path = strat_dir / "DAOrigins.exe"
+    map_path = strat_dir / "DAOrigins.map"
+    pdb_path = strat_dir / "DAOrigins.pdb"
+    rsp_path = strat_dir / "link.rsp"
+    log_path = strat_dir / "link.log"
+
+    def_flags = []
+    export_name = facts.get("export_name")
+    if export_name and export_name.lower() != exe_path.name.lower():
+        def_path = strat_dir / "module.def"
+        def_path.write_text(f'NAME "{export_name}"\n', encoding="ascii")
+        def_flags = ["/DEF:" + str(def_path), "/IGNORE:4070"]
+
+    flags = [
+        "/NOLOGO",
+        "/SUBSYSTEM:%s,%s" % (facts["subsystem"], facts["subsystem_version"]),
+        "/MACHINE:X86",
+        "/STACK:%d,%d" % facts["stack"],
+        "/HEAP:%d,%d" % facts["heap"],
+        "/ENTRY:WinMainCRTStartup",
+        "/NODEFAULTLIB:libc",
+        "/NODEFAULTLIB:msvcrt",
+        "/OPT:REF",
+        "/OPT:ICF",
+        "/LARGEADDRESSAWARE",
+        "/FIXED:NO",
+        "/INCREMENTAL:NO",
+        "/INCLUDE:__load_config_used",
+        "/OUT:" + str(exe_path),
+        "/MAP:" + str(map_path),
+    ]
+    if use_debug:
+        flags.extend(["/DEBUG", "/PDB:" + str(pdb_path)])
+    flags.extend(def_flags)
+    for sym in include_syms:
+        flags.append("/INCLUDE:" + sym)
+    flags.extend("/LIBPATH:" + str(d) for d in L.lib_dirs())
+
+    rsp_lines = flags + [str(o) for o in ordered_paths] + [str(lib) for lib in libs]
+    rsp_path.write_text(
+        "\n".join(f'"{x}"' if " " in x else x for x in rsp_lines) + "\n",
+        encoding="utf-8",
+    )
+
+    t0 = time.time()
+    env = L.link_env(strat_dir)
+    link_exe = L.MSVC / "VC" / "Bin" / "link.exe"
+    proc = subprocess.run(
+        [str(link_exe), f"@{rsp_path}"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    dt = time.time() - t0
+    log_text = proc.stdout + ("\n" + proc.stderr if proc.stderr else "")
+    log_path.write_text(log_text, encoding="utf-8")
+    if proc.returncode != 0:
+        tail = "\n".join(log_text.splitlines()[:40])
+        raise SystemExit(
+            f"no_order_audit: link.exe FAILED (exit {proc.returncode}) in {strat_dir}:\n{tail}"
+        )
+    return exe_path, map_path, dt
+
+
+# ---------------------------------------------------------------------------- LIS & analysis helpers
+def lis_indices(seq):
+    """Return indices of one Longest Increasing Subsequence of seq."""
+    if not seq:
+        return []
+    tails_val = []
+    tails_idx = []
+    prev = [-1] * len(seq)
+    for i, x in enumerate(seq):
+        pos = bisect.bisect_left(tails_val, x)
+        if pos > 0:
+            prev[i] = tails_idx[pos - 1]
+        if pos == len(tails_val):
+            tails_val.append(x)
+            tails_idx.append(i)
+        else:
+            tails_val[pos] = x
+            tails_idx[pos] = i
+    res = []
+    cur = tails_idx[-1]
+    while cur != -1:
+        res.append(cur)
+        cur = prev[cur]
+    res.reverse()
+    return res
+
+
+def summarize_pairs(pairs):
+    """Given [(gog_va, our_va)] sorted by gog_va, compute exact, in_order, runs, lockstep unlocks."""
+    if not pairs:
+        return dict(
+            linked=0,
+            exact=0,
+            in_order=0,
+            runs=0,
+            in_runs_ge16=0,
+            in_runs_ge4=0,
+            in_runs_ge2=0,
+            modal_shift=None,
+            modal_shift_count=0,
+            longest_run=None,
+            top_runs=[],
+        )
+    exact = sum(1 for e, o in pairs if e == o)
+    runs = layout.runs_of(pairs)
+    in_runs_ge16 = sum(n for _, n, _ in runs if n >= 16)
+    in_runs_ge4 = sum(n for _, n, _ in runs if n >= 4)
+    in_runs_ge2 = sum(n for _, n, _ in runs if n >= 2)
+    by_ours = [e for e, _o in sorted(pairs, key=lambda x: (x[1], x[0]))]
+    in_order = layout.lis_length(by_ours)
+    shift_counts = collections.Counter(o - e for e, o in pairs)
+    modal_shift, modal_count = shift_counts.most_common(1)[0]
+    top_runs = sorted(runs, key=lambda r: (-r[1], r[0]))[:5]
+    return dict(
+        linked=len(pairs),
+        exact=exact,
+        in_order=in_order,
+        runs=len(runs),
+        in_runs_ge16=in_runs_ge16,
+        in_runs_ge4=in_runs_ge4,
+        in_runs_ge2=in_runs_ge2,
+        modal_shift=modal_shift,
+        modal_shift_count=modal_count,
+        longest_run=(
+            dict(first="0x%08X" % top_runs[0][0], count=top_runs[0][1], shift=top_runs[0][2])
+            if top_runs
+            else None
+        ),
+        top_runs=[
+            dict(first="0x%08X" % e, count=n, shift=d) for e, n, d in top_runs
+        ],
+    )
+
+
+def inspect_source(src_rel, src_roots, cache):
+    """Return (has_hdrstop, src_oob) for a .cpp source file."""
+    if src_rel in cache:
+        return cache[src_rel]
+    for root in src_roots:
+        p = root / src_rel
+        if p.is_file():
+            txt = p.read_bytes().decode("utf-8", "replace")
+            has = bool(HDRSTOP_RX.search(txt))
+            addrs = [int(m.group(1), 16) for m in FUNC_RX.finditer(txt)]
+            src_oob = len(addrs) - layout.lis_length(addrs) if addrs else 0
+            cache[src_rel] = (has, src_oob)
+            return has, src_oob
+    cache[src_rel] = (None, 0)
+    return None, 0
+
+
+def analyze_leading_comdats(text_syms, src_to_ann_vas, obj_order_srcs):
+    """From sorted .map .text symbols [(va, name, group, obj_base)], find leading non-annotated
+    COMDATs (count and bytes) emitted before each plain .obj's first annotated function."""
+    # Group consecutive .map entries belonging to the same obj_base in main .text
+    main_syms = [s for s in text_syms if s[2] == ".text"]
+    our_addrs = sorted({s[0] for s in main_syms})
+    addr_size = {}
+    for i, a in enumerate(our_addrs):
+        addr_size[a] = (our_addrs[i + 1] - a) if i + 1 < len(our_addrs) else 0
+
+    # Build map from (obj_base_lower) -> list of contiguous VA blocks in main .text
+    blocks_by_base = collections.defaultdict(list)
+    cur_base = None
+    cur_block = []
+    for va, name, grp, obj in main_syms:
+        b = obj.lower()
+        if b != cur_base:
+            if cur_block:
+                blocks_by_base[cur_base].append(cur_block)
+            cur_base = b
+            cur_block = [(va, name)]
+        else:
+            cur_block.append((va, name))
+    if cur_block:
+        blocks_by_base[cur_base].append(cur_block)
+
+    result = {}
+    for src in obj_order_srcs:
+        ann_vas = src_to_ann_vas.get(src)
+        if not ann_vas:
+            result[src] = (0, 0)
+            continue
+        first_ann_va = min(ann_vas)
+        base = (Path(src).name + ".obj").lower()
+        leading_n = 0
+        leading_b = 0
+        for blk in blocks_by_base.get(base, ()):
+            vas_in_blk = {va for va, _ in blk}
+            if first_ann_va in vas_in_blk:
+                seen_va = set()
+                for va, _name in blk:
+                    if va >= first_ann_va:
+                        break
+                    if va not in seen_va:
+                        seen_va.add(va)
+                        leading_n += 1
+                        leading_b += addr_size.get(va, 0)
+                break
+        result[src] = (leading_n, leading_b)
+    return result
+
+
+def analyze_map(
+    strategy,
+    map_path,
+    funcs,
+    ex,
+    lib_rows,
+    order_tokens,
+    src_roots,
+    hdrstop_cache,
+    all_srcs,
+    tu_map_index,
+    top_n=30,
+):
+    """Full No-/ORDER audit of a single linked DAOrigins.map."""
+    groups, syms = layout.read_map(map_path)
+    text_syms = []
+    sym_to_va = {}
+    va_to_obj = {}
+    for name, addr, sec, off, obj in syms:
+        g = layout.group_of(groups, sec, off)
+        if g == ".text" or (g or "").startswith(".text"):
+            text_syms.append((addr, name, g, obj))
+            sym_to_va.setdefault(name, addr)
+            if g == ".text":
+                va_to_obj.setdefault(addr, obj)
+    text_syms.sort()
+
+    # Map annotated functions
+    src_of = {}
+    sym_of = {}
+    for src, addr, sym, _r in funcs:
+        src_of.setdefault(addr, src)
+        sym_of.setdefault(addr, sym)
+
+    ours_ann = {}
+    for src, addr, sym, _r in funcs:
+        if sym in sym_to_va:
+            ours_ann.setdefault(addr, sym_to_va[sym])
+
+    annotated_addrs = sorted(src_of)
+    linked_ann = [(a, ours_ann[a]) for a in annotated_addrs if a in ours_ann]
+    main_ann = [(a, o) for a, o in linked_ann if a < ex["text_x"]]
+
+    # Map placed library COMDATs (non-overlapping with annotated_addrs)
+    ann_set = set(src_of)
+    lib_gog_to_info = {}
+    for r in lib_rows:
+        tag = f"lib:{r.get('lib', '?')}/{Path(r['path']).name}"
+        for sym, gog_va in (r.get("comdats") or {}).items():
+            if gog_va in ann_set or gog_va >= ex["text_x"]:
+                continue
+            if sym in sym_to_va and gog_va not in lib_gog_to_info:
+                lib_gog_to_info[gog_va] = (sym_to_va[sym], tag, sym)
+    linked_lib = sorted((a, info[0]) for a, info in lib_gog_to_info.items())
+
+    # Combined main-.text pairs (annotated + placed lib COMDATs)
+    combined_main = sorted(main_ann + linked_lib)
+    owner_of = dict(src_of)
+    for a, (_o, tag, _sym) in lib_gog_to_info.items():
+        owner_of[a] = tag
+
+    # Global summaries
+    global_ann = summarize_pairs(linked_ann)
+    global_ann["annotated"] = len(annotated_addrs)
+    global_main_ann = summarize_pairs(main_ann)
+    global_main_ann["annotated_main"] = sum(1 for a in annotated_addrs if a < ex["text_x"])
+    global_lib = summarize_pairs(linked_lib)
+    global_combined_main = summarize_pairs(combined_main)
+
+    # First divergence & contiguous exact-VA prefix from 0x00401000
+    exact_addrs = [a for a, o in linked_ann if a == o]
+    first_div = next(((a, o) for a, o in linked_ann if a != o), None)
+    prev_ok = max((a for a in exact_addrs if not first_div or a < first_div[0]), default=None)
+    ann_prefix_count = sum(1 for a in exact_addrs if not first_div or a < first_div[0])
+
+    # All-function contiguous exact-VA prefix from 0x00401000 (including unannotated COMDATs)
+    our_main_vas = sorted({va for va, _n, g, _o in text_syms if g == ".text"})
+    ann_by_our_va = collections.defaultdict(set)
+    for a, o in linked_ann:
+        ann_by_our_va[o].add(a)
+    all_prefix_count = 0
+    all_prefix_end = None
+    all_prefix_div = None
+    gog_main_fns = [a for a in ex["fns"] if a < ex["text_x"]]
+    for i, gva in enumerate(gog_main_fns):
+        if i >= len(our_main_vas) or our_main_vas[i] != gva:
+            all_prefix_div = gva
+            break
+        # Verify annotated identity matches (no misplaced annotated function at this VA)
+        if gva in ours_ann and ours_ann[gva] != gva:
+            all_prefix_div = gva
+            break
+        if any(a != gva for a in ann_by_our_va.get(gva, ())):
+            all_prefix_div = gva
+            break
+        all_prefix_count += 1
+        all_prefix_end = gva
+    if all_prefix_count > 0:
+        all_prefix_bytes = (
+            (all_prefix_div - gog_main_fns[0])
+            if all_prefix_div is not None
+            else (ex["text_x"] - gog_main_fns[0])
+        )
+    else:
+        all_prefix_bytes = 0
+    exact_prefix_info = dict(
+        annotated_count=ann_prefix_count,
+        annotated_end="0x%08X" % prev_ok if prev_ok else None,
+        all_fns_count=all_prefix_count,
+        all_fns_end="0x%08X" % all_prefix_end if all_prefix_end else None,
+        bytes=all_prefix_bytes,
+        first_all_divergence="0x%08X" % all_prefix_div if all_prefix_div else None,
+        exact_total=len(exact_addrs),
+        exact_accidental=len(exact_addrs) - ann_prefix_count,
+        combined_exact_total=global_combined_main["exact"],
+    )
+
+    first_div_info = None
+    if first_div:
+        fa, fo = first_div
+        first_div_info = dict(
+            gog_va="0x%08X" % fa,
+            our_va="0x%08X" % fo,
+            shift=fo - fa,
+            file=src_of[fa],
+            name=ex["names"].get(fa, ""),
+            previous_exact="0x%08X" % prev_ok if prev_ok else None,
+            previous_file=src_of.get(prev_ok) if prev_ok else None,
+        )
+
+    # 8-region breakdown (+ .text$x/.text$yc/.text$yd)
+    region_rows = []
+    for lo, hi, rname in REGIONS:
+        gog_total = sum(1 for a in ex["fns"] if lo <= a < hi)
+        ann_total = sum(1 for a in annotated_addrs if lo <= a < hi)
+        r_ann = [(a, o) for a, o in linked_ann if lo <= a < hi]
+        r_lib = [(a, o) for a, o in linked_lib if lo <= a < hi]
+        r_comb = sorted(r_ann + r_lib)
+        s_ann = summarize_pairs(r_ann)
+        s_lib = summarize_pairs(r_lib)
+        s_comb = summarize_pairs(r_comb)
+
+        # Monotonic backbone entry/exit shift in this region (median of up to 5 boundary
+        # backbone functions so a single ICF-folded endpoint does not skew regional shift)
+        bb_idx = lis_indices([o for _a, o in r_comb]) if r_comb else []
+        if bb_idx:
+            k = min(5, len(bb_idx))
+            head_shifts = sorted(r_comb[i][1] - r_comb[i][0] for i in bb_idx[:k])
+            tail_shifts = sorted(r_comb[i][1] - r_comb[i][0] for i in bb_idx[-k:])
+            entry_shift = head_shifts[len(head_shifts) // 2]
+            exit_shift = tail_shifts[len(tail_shifts) // 2]
+            net_delta = exit_shift - entry_shift
+        else:
+            entry_shift = exit_shift = net_delta = None
+
+        # Annotate top runs with owner
+        top_comb_runs = []
+        for tr in s_comb["top_runs"][:3]:
+            fva = int(tr["first"], 16)
+            top_comb_runs.append(
+                dict(
+                    first=tr["first"],
+                    count=tr["count"],
+                    shift=tr["shift"],
+                    owner=owner_of.get(fva, "?"),
+                )
+            )
+
+        region_rows.append(
+            dict(
+                range=f"0x{lo:08X}..0x{hi:08X}",
+                name=rname,
+                gog_total_fns=gog_total,
+                annotated=ann_total,
+                linked=s_ann["linked"],
+                exact=s_ann["exact"],
+                in_order=s_ann["in_order"],
+                runs=s_ann["runs"],
+                in_runs_ge16=s_ann["in_runs_ge16"],
+                in_runs_ge4=s_ann["in_runs_ge4"],
+                modal_shift=s_ann["modal_shift"],
+                modal_shift_unlock=s_ann["modal_shift_count"],
+                lib_linked=s_lib["linked"],
+                lib_exact=s_lib["exact"],
+                lib_in_runs_ge16=s_lib["in_runs_ge16"],
+                combined_linked=s_comb["linked"],
+                combined_exact=s_comb["exact"],
+                combined_in_order=s_comb["in_order"],
+                combined_runs=s_comb["runs"],
+                combined_in_runs_ge16=s_comb["in_runs_ge16"],
+                combined_in_runs_ge4=s_comb["in_runs_ge4"],
+                combined_modal_shift=s_comb["modal_shift"],
+                combined_modal_shift_unlock=s_comb["modal_shift_count"],
+                entry_shift=entry_shift,
+                exit_shift=exit_shift,
+                net_shift_delta=net_delta,
+                top_runs=top_comb_runs,
+            )
+        )
+
+    # Top global lockstep runs (combined main .text)
+    all_comb_runs = layout.runs_of(combined_main)
+    top_global_runs = []
+    for e, n, d in sorted(all_comb_runs, key=lambda r: (-r[1], r[0]))[:25]:
+        top_global_runs.append(
+            dict(
+                first="0x%08X" % e,
+                count=n,
+                shift=d,
+                region=region_name_for(e),
+                owner=owner_of.get(e, "?"),
+            )
+        )
+
+    # Per-object misplacement analysis (main .text plain .objs)
+    per_src_pairs = collections.defaultdict(list)
+    for a, o in main_ann:
+        per_src_pairs[src_of[a]].append((a, o))
+
+    src_to_our_vas = {s: {o for _a, o in ps} for s, ps in per_src_pairs.items()}
+    plain_srcs_in_order = [s for s in order_tokens if s in per_src_pairs]
+    leading_map = analyze_leading_comdats(text_syms, src_to_our_vas, plain_srcs_in_order)
+
+    obj_records = []
+    for src, ps in per_src_pairs.items():
+        ps.sort()
+        gog_vas = [a for a, _o in ps]
+        our_vas = [o for _a, o in ps]
+        clusters = split_clusters(gog_vas)
+        pclust = max(clusters, key=lambda c: (len(c), -c[0]))
+        gog_primary = smart_non_stray_key(gog_vas)
+        gog_min = gog_vas[0]
+        gog_max = gog_vas[-1]
+        gog_med = gog_vas[len(gog_vas) // 2]
+
+        # ICF-safe actual placement VA of this .obj's body in our linked .map:
+        # primary cluster of our_vas (gap 0x4000) ignores single ICF-folded aliases
+        # or COMDATs won by an earlier .obj.
+        our_sorted = sorted(our_vas)
+        our_body_clust = primary_cluster(our_sorted, gap=0x4000)
+        our_body_va = our_body_clust[0]
+        our_body_lo = our_body_clust[0] - 0x40000
+        our_body_hi = our_body_clust[-1] + 0x40000
+        our_min = our_sorted[0]
+        our_max = our_sorted[-1]
+
+        # Split internal order breaks into:
+        #   - icf_or_comdat_displaced: functions landing far outside this .obj's body
+        #   - coff_wave_oob: functions inside this .obj's body emitted out of GOG order
+        #     (VC8 c2.dll bottom-up call-graph waves or source-order inversions)
+        in_body_ps = [(a, o) for a, o in ps if our_body_lo <= o <= our_body_hi]
+        icf_or_comdat_displaced = len(ps) - len(in_body_ps)
+        in_body_lis = layout.lis_length(
+            [a for a, _o in sorted(in_body_ps, key=lambda x: (x[1], x[0]))]
+        )
+        coff_wave_oob = len(in_body_ps) - in_body_lis
+        in_file_lis = layout.lis_length([a for a, _o in sorted(ps, key=lambda x: (x[1], x[0]))])
+        in_file_oob = len(ps) - in_file_lis
+        non_primary_fns = len(ps) - len(pclust)
+
+        # Leading COMDATs, #pragma hdrstop, and source-file annotation order check
+        has_hdrstop, src_oob = inspect_source(src, src_roots, hdrstop_cache)
+        lead_n, lead_b = leading_map.get(src, (0, 0))
+
+        # Template/STL fraction for centralized-template classification
+        tmpl_fns = sum(
+            1
+            for a in gog_vas
+            if (
+                "?$" in (sym_of.get(a) or "")
+                or "<" in (ex["names"].get(a) or "")
+                or ex["bucket"].get(a, "").startswith(("ThirdParty:STL", "ThirdParty:ATL"))
+            )
+        )
+        tmpl_frac = tmpl_fns / len(gog_vas) if gog_vas else 0.0
+
+        # Distinct tu_map engine objects spanned by keyed functions in this file
+        tu_ids_keyed = collections.Counter()
+        tu_ids_all = collections.Counter()
+        for a in gog_vas:
+            entry = tu_map_index.get(a)
+            if entry is not None:
+                tu_id, kind = entry
+                tu_ids_all[tu_id] += 1
+                if kind == "key":
+                    tu_ids_keyed[tu_id] += 1
+        primary_tu_id = tu_ids_keyed.most_common(1)[0][0] if tu_ids_keyed else (
+            tu_ids_all.most_common(1)[0][0] if tu_ids_all else None
+        )
+        sig_tu_ids = [tid for tid, cnt in tu_ids_keyed.items() if cnt >= 2]
+
+        # Root cause classification
+        reasons = []
+        is_centralized_template = bool(TEMPLATE_FILE_RX.search(src)) or (
+            tmpl_frac >= 0.70 and (len(clusters) >= 2 or (gog_max - gog_min) > 0x10000)
+        )
+        is_stray = (
+            not is_centralized_template
+            and len(clusters) >= 2
+            and len(clusters[0]) <= 2
+            and (gog_primary - gog_min > CLUSTER_GAP)
+        )
+        sig_clusters = [c for c in clusters if len(c) >= 3]
+        is_multi_tu = not is_centralized_template and (
+            len(sig_clusters) >= 2
+            or (len(clusters) >= 2 and not is_stray and (gog_max - gog_min > 0x10000))
+            or len(sig_tu_ids) >= 2
+        )
+        if is_centralized_template:
+            reasons.append(
+                f"centralized_template({tmpl_fns}/{len(ps)} tmpl, span=0x{gog_max - gog_min:X})"
+            )
+        if is_stray:
+            reasons.append(f"stray_annotation({len(clusters[0])} early fn @ 0x{gog_min:08X})")
+        if is_multi_tu:
+            reasons.append(
+                f"multi_tu_span({len(clusters)} clusters, {max(len(sig_tu_ids), len(sig_clusters))} TUs, span=0x{gog_max - gog_min:X})"
+            )
+        if has_hdrstop is False and lead_n > 0:
+            reasons.append(f"missing_hdrstop({lead_n} leading COMDATs, {lead_b}B)")
+        elif has_hdrstop is False:
+            reasons.append("missing_hdrstop")
+        elif lead_n > 0:
+            reasons.append(f"leading_comdats({lead_n}, {lead_b}B)")
+        if src_oob > 0:
+            reasons.append(f"src_order_oob({src_oob})")
+        if coff_wave_oob > 0:
+            reasons.append(f"vc8_callgraph_wave({coff_wave_oob}/{len(in_body_ps)} OOB)")
+        if icf_or_comdat_displaced > 0:
+            reasons.append(f"icf_or_comdat_won({icf_or_comdat_displaced}/{len(ps)})")
+        if not reasons:
+            reasons.append("upstream_or_neighbor_shift")
+
+        obj_records.append(
+            dict(
+                src=src,
+                region=region_name_for(gog_primary),
+                linked_fns=len(ps),
+                tmpl_fns=tmpl_fns,
+                clusters=len(clusters),
+                non_primary_fns=non_primary_fns,
+                in_file_oob=in_file_oob,
+                coff_wave_oob=coff_wave_oob,
+                icf_or_comdat_displaced=icf_or_comdat_displaced,
+                src_oob=src_oob,
+                gog_min=gog_min,
+                gog_primary=gog_primary,
+                gog_median=gog_med,
+                gog_max=gog_max,
+                our_min=our_min,
+                our_primary=our_body_va,
+                our_max=our_max,
+                has_hdrstop=has_hdrstop,
+                leading_comdats=lead_n,
+                leading_bytes=lead_b,
+                is_centralized_template=is_centralized_template,
+                is_stray=is_stray,
+                is_multi_tu=is_multi_tu,
+                primary_tu_id=primary_tu_id,
+                sig_tu_count=len(sig_tu_ids),
+                reasons=reasons,
+            )
+        )
+
+    # Mutually exclusive TU classification across ALL compiled plain .cpp units
+    tu_owners = collections.defaultdict(list)
+    for r in obj_records:
+        if r["primary_tu_id"] is not None and not r["is_centralized_template"]:
+            tu_owners[r["primary_tu_id"]].append(r["src"])
+    shared_tu_ids = {tid for tid, owners in tu_owners.items() if len(owners) >= 2}
+
+    tu_buckets = collections.defaultdict(list)
+    for r in obj_records:
+        if r["is_centralized_template"]:
+            kind = "centralized_template"
+        elif r["is_multi_tu"]:
+            kind = "merged_multi_tu"
+        elif r["is_stray"]:
+            kind = "stray_contaminated"
+        elif r["primary_tu_id"] is not None and r["primary_tu_id"] in shared_tu_ids:
+            kind = "split_fragment"
+        else:
+            kind = "clean_1to1"
+        r["tu_kind"] = kind
+        tu_buckets[kind].append(r)
+
+    non_main_srcs = sorted(s for s in all_srcs if s not in per_src_pairs)
+    clean_1to1_in_order = sum(
+        1 for r in tu_buckets["clean_1to1"] if r["coff_wave_oob"] == 0 and r["src_oob"] == 0
+    )
+    clean_1to1_with_hdrstop = sum(
+        1 for r in tu_buckets["clean_1to1"] if r["has_hdrstop"] is True
+    )
+    tu_classification = dict(
+        total_compiled_tus=len(all_srcs),
+        tu_map_available=bool(tu_map_index),
+        counts={
+            "clean_1to1": len(tu_buckets["clean_1to1"]),
+            "clean_1to1_in_order": clean_1to1_in_order,
+            "clean_1to1_with_hdrstop": clean_1to1_with_hdrstop,
+            "split_fragment": len(tu_buckets["split_fragment"]),
+            "stray_contaminated": len(tu_buckets["stray_contaminated"]),
+            "merged_multi_tu": len(tu_buckets["merged_multi_tu"]),
+            "centralized_template": len(tu_buckets["centralized_template"]),
+            "non_main_text_only": len(non_main_srcs),
+        },
+        linked_main_fns={
+            k: sum(r["linked_fns"] for r in tu_buckets[k])
+            for k in (
+                "clean_1to1",
+                "split_fragment",
+                "stray_contaminated",
+                "merged_multi_tu",
+                "centralized_template",
+            )
+        },
+        top_centralized_templates=[
+            dict(
+                src=r["src"],
+                linked_fns=r["linked_fns"],
+                tmpl_fns=r["tmpl_fns"],
+                clusters=r["clusters"],
+                span="0x%X" % (r["gog_max"] - r["gog_min"]),
+                gog_span=f"0x{r['gog_min']:08X}..0x{r['gog_max']:08X}",
+            )
+            for r in sorted(
+                tu_buckets["centralized_template"],
+                key=lambda x: (-x["linked_fns"], -(x["gog_max"] - x["gog_min"])),
+            )[:25]
+        ],
+        top_merged_multi_tu=[
+            dict(
+                src=r["src"],
+                linked_fns=r["linked_fns"],
+                clusters=r["clusters"],
+                sig_tu_count=r["sig_tu_count"],
+                non_primary_fns=r["non_primary_fns"],
+                span="0x%X" % (r["gog_max"] - r["gog_min"]),
+                gog_span=f"0x{r['gog_min']:08X}..0x{r['gog_max']:08X}",
+            )
+            for r in sorted(
+                tu_buckets["merged_multi_tu"],
+                key=lambda x: (-x["non_primary_fns"], -x["linked_fns"]),
+            )[:25]
+        ],
+    )
+
+    rec_by_src = {r["src"]: r for r in obj_records}
+    rec_by_objbase = collections.defaultdict(list)
+    for r in obj_records:
+        rec_by_objbase[(Path(r["src"]).name + ".obj").lower()].append(r)
+
+    # Assign gog_obj_va_order (by gog_primary) vs our_obj_va_order (by ICF-safe our_primary body VA)
+    for rank, rec in enumerate(sorted(obj_records, key=lambda r: (r["gog_primary"], r["src"]))):
+        rec["gog_rank"] = rank
+    for rank, rec in enumerate(sorted(obj_records, key=lambda r: (r["our_primary"], r["src"]))):
+        rec["our_rank"] = rank
+    for rec in obj_records:
+        rec["rank_diff"] = rec["our_rank"] - rec["gog_rank"]
+        rec["abs_rank_diff"] = abs(rec["rank_diff"])
+        rec["va_diff"] = rec["our_primary"] - rec["gog_primary"]
+        rec["abs_va_diff"] = abs(rec["va_diff"])
+
+    def _fmt_obj(r):
+        return dict(
+            src=r["src"],
+            region=r["region"],
+            linked_fns=r["linked_fns"],
+            gog_rank=r["gog_rank"],
+            our_rank=r["our_rank"],
+            rank_diff=r["rank_diff"],
+            gog_primary="0x%08X" % r["gog_primary"],
+            our_body_va="0x%08X" % r["our_primary"],
+            gog_span=f"0x{r['gog_min']:08X}..0x{r['gog_max']:08X}",
+            clusters=r["clusters"],
+            non_primary_fns=r["non_primary_fns"],
+            in_file_oob=r["in_file_oob"],
+            coff_wave_oob=r["coff_wave_oob"],
+            icf_or_comdat_displaced=r["icf_or_comdat_displaced"],
+            src_oob=r["src_oob"],
+            has_hdrstop=r["has_hdrstop"],
+            leading_comdats=r["leading_comdats"],
+            leading_bytes=r["leading_bytes"],
+            tu_kind=r["tu_kind"],
+            reasons=r["reasons"],
+        )
+
+    misplaced_objs = [r for r in obj_records if r["our_rank"] != r["gog_rank"]]
+    top_misplaced_by_rank = [
+        _fmt_obj(r)
+        for r in sorted(
+            misplaced_objs,
+            key=lambda r: (-r["abs_rank_diff"], -r["linked_fns"], r["gog_primary"]),
+        )[:top_n]
+    ]
+    top_misplaced_by_impact = [
+        _fmt_obj(r)
+        for r in sorted(
+            obj_records,
+            key=lambda r: (
+                -(r["non_primary_fns"] + r["in_file_oob"]),
+                -r["abs_rank_diff"],
+                -r["leading_bytes"],
+                r["gog_primary"],
+            ),
+        )[:top_n]
+    ]
+    hdrstop_missing_objs = [
+        r for r in obj_records if r["has_hdrstop"] is False and r["leading_bytes"] > 0
+    ]
+    top_missing_hdrstop = [
+        _fmt_obj(r)
+        for r in sorted(
+            hdrstop_missing_objs, key=lambda r: (-r["leading_bytes"], -r["leading_comdats"])
+        )[:top_n]
+    ]
+
+    # Top 30 No-/ORDER shift-step jumps on the monotonic LIS backbone (combined main .text)
+    bb_indices = lis_indices([o for _a, o in combined_main])
+    backbone = [combined_main[i] for i in bb_indices]
+    # Also build quick index of main .text symbols for identifying intervening .objs
+    main_text_vas = [va for va, _n, g, _o in text_syms if g == ".text"]
+    main_text_objs = [obj for _va, _n, g, obj in text_syms if g == ".text"]
+
+    shift_jumps = []
+    for (fa, fo), (ga, go) in zip(backbone, backbone[1:], strict=False):
+        prev_shift = fo - fa
+        cur_shift = go - ga
+        delta = cur_shift - prev_shift
+        if delta == 0:
+            continue
+        # Intervening .objs in our .map between fo and go
+        lo_i = bisect.bisect_right(main_text_vas, fo)
+        hi_i = bisect.bisect_left(main_text_vas, go)
+        inter_objs = collections.Counter(main_text_objs[lo_i:hi_i])
+        top_inter = [f"{k}({v})" for k, v in inter_objs.most_common(4)]
+        # Count GOG functions in (fa, ga)
+        g_lo = bisect.bisect_right(ex["fns"], fa)
+        g_hi = bisect.bisect_left(ex["fns"], ga)
+        gog_between = g_hi - g_lo
+        gog_between_buckets = collections.Counter(
+            ex["bucket"].get(x, "unknown") for x in ex["fns"][g_lo:g_hi]
+        )
+        prev_own = owner_of.get(fa, va_to_obj.get(fo, "?"))
+        cur_own = owner_of.get(ga, va_to_obj.get(go, "?"))
+        prev_rec = rec_by_src.get(prev_own)
+        cur_rec = rec_by_src.get(cur_own)
+        inter_recs = [
+            r
+            for k, _v in inter_objs.most_common(4)
+            for r in rec_by_objbase.get(k.lower(), ())
+        ]
+        # Classify primary shift-step cause
+        top_bkt = gog_between_buckets.most_common(1)[0][0] if gog_between_buckets else ""
+        if (
+            (prev_rec and prev_rec["tu_kind"] == "centralized_template")
+            or (cur_rec and cur_rec["tu_kind"] == "centralized_template")
+            or any(r["tu_kind"] == "centralized_template" for r in inter_recs)
+        ):
+            cause = "centralized_template_file"
+        elif (
+            prev_own.startswith("lib:")
+            or cur_own.startswith("lib:")
+            or any(":" in k for k, _ in inter_objs.most_common(3))
+            or top_bkt.startswith("ThirdParty:")
+        ):
+            cause = "library_boundary_or_thirdparty"
+        elif (
+            (prev_rec and prev_rec["tu_kind"] == "merged_multi_tu")
+            or (cur_rec and cur_rec["tu_kind"] == "merged_multi_tu")
+            or any(r["tu_kind"] == "merged_multi_tu" for r in inter_recs)
+        ):
+            cause = "merged_multi_tu_obj"
+        elif (
+            (cur_rec and cur_rec["leading_bytes"] > 0 and cur_rec["has_hdrstop"] is False)
+            or (prev_rec and prev_rec["leading_bytes"] > 0 and prev_rec["has_hdrstop"] is False)
+        ):
+            cause = "missing_hdrstop_leading_comdats"
+        elif prev_own == cur_own and cur_rec and (cur_rec["coff_wave_oob"] > 0 or cur_rec["src_oob"] > 0):
+            cause = "internal_order_or_vc8_wave"
+        elif any(r["abs_rank_diff"] > 0 for r in inter_recs):
+            cause = "misplaced_intervening_obj"
+        elif cur_rec and cur_rec["leading_bytes"] > 0:
+            cause = "leading_comdats"
+        else:
+            cause = "comdat_or_size_delta"
+
+        shift_jumps.append(
+            dict(
+                prev_gog="0x%08X" % fa,
+                cur_gog="0x%08X" % ga,
+                prev_our="0x%08X" % fo,
+                cur_our="0x%08X" % go,
+                prev_shift=prev_shift,
+                cur_shift=cur_shift,
+                delta=delta,
+                abs_delta=abs(delta),
+                prev_owner=prev_own,
+                cur_owner=cur_own,
+                region=region_name_for(ga),
+                cause=cause,
+                gog_fns_between=gog_between,
+                gog_top_buckets=dict(gog_between_buckets.most_common(3)),
+                our_intervening_objs=top_inter,
+                same_owner=(prev_own == cur_own),
+            )
+        )
+
+    top_jumps_by_abs = sorted(shift_jumps, key=lambda j: (-j["abs_delta"], j["cur_gog"]))[
+        :top_n
+    ]
+    top_jumps_by_va = sorted(top_jumps_by_abs, key=lambda j: int(j["cur_gog"], 16))
+    first_jumps_by_va = [
+        j for j in sorted(shift_jumps, key=lambda j: int(j["cur_gog"], 16)) if j["abs_delta"] >= 16
+    ][:top_n]
+
+    # Summary stats of root causes across all plain .objs
+    cause_summary = dict(
+        total_plain_objs=len(obj_records),
+        misplaced_rank_objs=len(misplaced_objs),
+        stray_annotation_objs=sum(1 for r in obj_records if r["is_stray"]),
+        multi_tu_span_objs=sum(1 for r in obj_records if r["is_multi_tu"]),
+        multi_tu_non_primary_fns=sum(r["non_primary_fns"] for r in obj_records),
+        in_file_oob_fns=sum(r["in_file_oob"] for r in obj_records),
+        coff_wave_oob_fns=sum(r["coff_wave_oob"] for r in obj_records),
+        icf_or_comdat_displaced_fns=sum(r["icf_or_comdat_displaced"] for r in obj_records),
+        src_order_oob_fns=sum(r["src_oob"] for r in obj_records),
+        missing_hdrstop_objs=sum(1 for r in obj_records if r["has_hdrstop"] is False),
+        missing_hdrstop_with_leading_comdats=len(hdrstop_missing_objs),
+        missing_hdrstop_leading_comdats_total=sum(
+            r["leading_comdats"] for r in hdrstop_missing_objs
+        ),
+        missing_hdrstop_leading_bytes_total=sum(
+            r["leading_bytes"] for r in hdrstop_missing_objs
+        ),
+        total_leading_comdats=sum(r["leading_comdats"] for r in obj_records),
+        total_leading_bytes=sum(r["leading_bytes"] for r in obj_records),
+    )
+
+    return dict(
+        strategy=strategy,
+        map=str(map_path),
+        global_annotated=global_ann,
+        global_main_annotated=global_main_ann,
+        global_lib_comdats=global_lib,
+        global_combined_main=global_combined_main,
+        exact_prefix_end="0x%08X" % prev_ok if prev_ok else None,
+        exact_prefix=exact_prefix_info,
+        first_divergence=first_div_info,
+        tu_classification=tu_classification,
+        regions=region_rows,
+        what_if_unlock=dict(
+            annotated_exact_now=global_ann["exact"],
+            annotated_in_runs_ge16=global_ann["in_runs_ge16"],
+            annotated_in_runs_ge4=global_ann["in_runs_ge4"],
+            annotated_sum_region_modal=sum(r["modal_shift_unlock"] for r in region_rows),
+            combined_exact_now=global_combined_main["exact"],
+            combined_in_runs_ge16=global_combined_main["in_runs_ge16"],
+            combined_in_runs_ge4=global_combined_main["in_runs_ge4"],
+            combined_sum_region_modal=sum(
+                r["combined_modal_shift_unlock"] for r in region_rows[:8]
+            ),
+            top_25_lockstep_runs=top_global_runs,
+        ),
+        cause_summary=cause_summary,
+        top_misplaced_by_rank=top_misplaced_by_rank,
+        top_misplaced_by_impact=top_misplaced_by_impact,
+        top_missing_hdrstop=top_missing_hdrstop,
+        shift_jumps_total=len(shift_jumps),
+        top_shift_jumps_by_abs=top_jumps_by_abs,
+        top_shift_jumps_by_va=top_jumps_by_va,
+        first_shift_jumps_by_va=first_jumps_by_va,
+    )
+
+
+# ---------------------------------------------------------------------------- console formatting
+def print_report(results, primary_strat, top_n):
+    print("\n" + "=" * 110)
+    print("STAGE 2 NO-/ORDER ADDRESS PARITY AUDIT — STRATEGY COMPARISON (ZERO /ORDER)")
+    print("=" * 110)
+    hdr = (
+        f"{'Strategy':<17} {'LinkS':>6} | {'AnnLink':>7} {'Exact':>6} {'InOrder':>8} "
+        f"{'Runs':>5} {'Runs>=16':>8} | {'CombEx':>6} {'Comb>=16':>8} | {'PrefAnn':>7} {'PrefAll':>7} {'PrefBytes':>9}"
+    )
+    print(hdr)
+    print("-" * len(hdr))
+    for s, res in results.items():
+        ga = res["global_annotated"]
+        gc = res["global_combined_main"]
+        ep = res["exact_prefix"]
+        mark = "*" if s == primary_strat else " "
+        print(
+            f"{mark}{s:<16} {res['link_seconds']:>5.1f}s | "
+            f"{ga['linked']:>7d} {ga['exact']:>6d} {ga['in_order']:>8d} "
+            f"{ga['runs']:>5d} {ga['in_runs_ge16']:>8d} | "
+            f"{gc['exact']:>6d} {gc['in_runs_ge16']:>8d} | "
+            f"{ep['annotated_count']:>7d} {ep['all_fns_count']:>7d} {ep['bytes']:>8d}B"
+        )
+
+    rep = results[primary_strat]
+    ep = rep["exact_prefix"]
+    fd = rep["first_divergence"]
+    print(
+        f"\nPrimary strategy [{primary_strat}] exact-VA prefix from 0x00401000: "
+        f"all_fns={ep['all_fns_count']} (through {ep['all_fns_end'] or '-'}, {ep['bytes']} B, "
+        f"first_div={ep['first_all_divergence'] or '-'}) | "
+        f"annotated={ep['annotated_count']} (through {ep['annotated_end'] or '-'}, "
+        f"total_exact={ep['exact_total']}, accidental={ep['exact_accidental']}, "
+        f"combined_exact={ep['combined_exact_total']})"
+    )
+    if fd:
+        print(
+            f"First annotated divergence: "
+            f"{fd['gog_va']} -> {fd['our_va']} (shift {fd['shift']:+d}B) "
+            f"in {fd['file']} ({fd['name'][:60]})"
+        )
+
+    tc = rep["tu_classification"]
+    tcc = tc["counts"]
+    tcf = tc["linked_main_fns"]
+    print(
+        f"\nTU classification ({tc['total_compiled_tus']} compiled plain TUs, "
+        f"tu_map={'yes' if tc['tu_map_available'] else 'no'}):\n"
+        f"  clean_1to1={tcc['clean_1to1']} ({tcf['clean_1to1']} fns; "
+        f"in_order={tcc['clean_1to1_in_order']}, hdrstop={tcc['clean_1to1_with_hdrstop']}), "
+        f"split_fragment={tcc['split_fragment']} ({tcf['split_fragment']} fns), "
+        f"stray_contaminated={tcc['stray_contaminated']} ({tcf['stray_contaminated']} fns),\n"
+        f"  merged_multi_tu={tcc['merged_multi_tu']} ({tcf['merged_multi_tu']} fns), "
+        f"centralized_template={tcc['centralized_template']} ({tcf['centralized_template']} fns), "
+        f"non_main_text_only={tcc['non_main_text_only']}"
+    )
+
+    print("\n" + "=" * 110)
+    print(f"REGIONAL BREAKDOWN & WHAT-IF EXACT-VA UNLOCK ({primary_strat}, NO /ORDER)")
+    print("=" * 110)
+    rhdr = (
+        f"{'Region':<42} {'GOG':>5} {'Ann':>5} {'Ex':>4} {'InOrd':>5} {'Runs':>4} "
+        f"{'R>=16':>5} {'Lib':>4} {'CR>=16':>6} {'ModUnl':>6} {'NetShift':>10}"
+    )
+    print(rhdr)
+    print("-" * len(rhdr))
+    for r in rep["regions"]:
+        ns = f"{r['net_shift_delta']:+d}B" if r["net_shift_delta"] is not None else "-"
+        print(
+            f"{r['name'][:42]:<42} {r['gog_total_fns']:>5d} {r['linked']:>5d} "
+            f"{r['exact']:>4d} {r['in_order']:>5d} {r['runs']:>4d} "
+            f"{r['in_runs_ge16']:>5d} {r['lib_linked']:>4d} {r['combined_in_runs_ge16']:>6d} "
+            f"{r['combined_modal_shift_unlock']:>6d} {ns:>10}"
+        )
+
+    wi = rep["what_if_unlock"]
+    cs = rep["cause_summary"]
+    print(
+        f"\nWhat-if lockstep unlock ({primary_strat}): "
+        f"Annotated exact={wi['annotated_exact_now']}, runs>=16={wi['annotated_in_runs_ge16']}, "
+        f"runs>=4={wi['annotated_in_runs_ge4']}, sum(region modal)={wi['annotated_sum_region_modal']} | "
+        f"Combined(+lib) exact={wi['combined_exact_now']}, runs>=16={wi['combined_in_runs_ge16']}, "
+        f"runs>=4={wi['combined_in_runs_ge4']}, sum(region modal)={wi['combined_sum_region_modal']}"
+    )
+    print(
+        f"Root-cause totals ({cs['total_plain_objs']} plain objs): "
+        f"misplaced_rank={cs['misplaced_rank_objs']}, stray={cs['stray_annotation_objs']}, "
+        f"multi_tu={cs['multi_tu_span_objs']} ({cs['multi_tu_non_primary_fns']} non-primary fns), "
+        f"in_file_oob={cs['in_file_oob_fns']} [vc8_wave={cs['coff_wave_oob_fns']}, "
+        f"icf/comdat={cs['icf_or_comdat_displaced_fns']}, src_oob={cs['src_order_oob_fns']}], "
+        f"missing_hdrstop={cs['missing_hdrstop_objs']} "
+        f"({cs['missing_hdrstop_with_leading_comdats']} emit {cs['missing_hdrstop_leading_comdats_total']} "
+        f"leading COMDATs = {cs['missing_hdrstop_leading_bytes_total']:,} B)"
+    )
+
+    print("\n" + "=" * 110)
+    print(f"TOP {top_n} MISPLACED .OBJ FILES BY RANK DISPLACEMENT ({primary_strat})")
+    print("=" * 110)
+    for i, m in enumerate(rep["top_misplaced_by_rank"], 1):
+        print(
+            f"{i:2d}. {m['src']:<46} rank {m['gog_rank']:4d}->{m['our_rank']:4d} ({m['rank_diff']:+5d}) "
+            f"fns={m['linked_fns']:3d} cl={m['clusters']} | {', '.join(m['reasons'])}"
+        )
+
+    print("\n" + "=" * 110)
+    print(f"TOP {top_n} MULTI-TU / OUT-OF-ORDER IMPACT .OBJ FILES ({primary_strat})")
+    print("=" * 110)
+    for i, m in enumerate(rep["top_misplaced_by_impact"], 1):
+        print(
+            f"{i:2d}. {m['src']:<46} nonPrim={m['non_primary_fns']:3d} oob={m['in_file_oob']:3d} "
+            f"fns={m['linked_fns']:3d} cl={m['clusters']} lead={m['leading_comdats']:2d}({m['leading_bytes']:5d}B) | "
+            f"{', '.join(m['reasons'])}"
+        )
+
+    print("\n" + "=" * 110)
+    print(f"TOP {top_n} NO-/ORDER SHIFT-STEP JUMPS BY |DELTA| ({primary_strat})")
+    print("=" * 110)
+    for i, j in enumerate(rep["top_shift_jumps_by_abs"], 1):
+        print(
+            f"{i:2d}. {j['prev_gog']}->{j['cur_gog']} delta={j['delta']:+9d}B "
+            f"({j['prev_shift']:+9d}->{j['cur_shift']:+9d}) [{j['cause']}] | "
+            f"{j['prev_owner']} -> {j['cur_owner']} | inter={','.join(j['our_intervening_objs'][:2])}"
+        )
+
+    print("\n" + "=" * 110)
+    print(f"SAME TOP {top_n} SHIFT-STEP JUMPS SORTED BY GOG VA ({primary_strat})")
+    print("=" * 110)
+    for i, j in enumerate(rep["top_shift_jumps_by_va"], 1):
+        print(
+            f"{i:2d}. {j['prev_gog']}->{j['cur_gog']} delta={j['delta']:+9d}B "
+            f"({j['prev_shift']:+9d}->{j['cur_shift']:+9d}) | [{j['region'][:24]}] "
+            f"{j['prev_owner']} -> {j['cur_owner']}"
+        )
+
+
+def main():
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument(
+        "--objs",
+        type=Path,
+        default=L.ROOT / "build" / "link" / "plain" / "objs",
+        help="directory of precompiled plain .obj files (read-only)",
+    )
+    ap.add_argument(
+        "--libobjs",
+        type=Path,
+        default=None,
+        help="directory of pre-extracted library member .obj files with placement.json (read-only)",
+    )
+    ap.add_argument(
+        "--manifest",
+        type=Path,
+        default=None,
+        help="path to plain manifest.json (default: auto-detected next to --objs)",
+    )
+    ap.add_argument(
+        "--tu-map",
+        type=Path,
+        default=None,
+        help="path to tu_map.py build/tu/map.json (default: auto-detected)",
+    )
+    ap.add_argument(
+        "--out",
+        type=Path,
+        default=DEFAULT_OUT,
+        help="output directory for temporary links and JSON report (default: build/no-order-audit)",
+    )
+    ap.add_argument(
+        "--strategies",
+        default=",".join(ALL_STRATEGIES),
+        help="comma-separated .obj link-order strategies to compare",
+    )
+    ap.add_argument(
+        "--primary",
+        default=None,
+        help="strategy for detailed console tables (default: best exact/in_order)",
+    )
+    ap.add_argument(
+        "--no-members",
+        action="store_true",
+        help="do not interleave pre-extracted library member .objs",
+    )
+    ap.add_argument(
+        "--no-include",
+        action="store_true",
+        help="omit /INCLUDE:<sym> flags for annotated functions",
+    )
+    ap.add_argument(
+        "--no-debug",
+        action="store_true",
+        help="omit /DEBUG (faster, but VC8 over-folds ~500 functions vs GOG's /DEBUG link)",
+    )
+    ap.add_argument(
+        "--jobs",
+        type=int,
+        default=12,
+        help="parallel workers for COFF symbol scan",
+    )
+    ap.add_argument(
+        "--top",
+        type=int,
+        default=30,
+        help="number of top misplaced .objs and shift-step jumps to report",
+    )
+    args = ap.parse_args()
+
+    strategies = [s.strip() for s in args.strategies.split(",") if s.strip()]
+    for s in strategies:
+        if s not in ALL_STRATEGIES:
+            raise SystemExit(
+                f"no_order_audit: unknown strategy '{s}' (choices: {', '.join(ALL_STRATEGIES)})"
+            )
+
+    t_start = time.time()
+    out_dir = args.out.resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    if PL.PSDK.is_dir() and PL.PSDK not in L.PRIORITY_LIB_DIRS:
+        L.PRIORITY_LIB_DIRS.append(PL.PSDK)
+
+    objs_dir, libobjs_dir, manifest_path, tu_map_path, src_roots = detect_paths(
+        args.objs, args.libobjs, args.manifest, args.tu_map
+    )
+    tu_map_index, tu_engine_count = load_tu_map_index(tu_map_path)
+    print(
+        f"[no-order-audit] objs={objs_dir}\n"
+        f"                 manifest={manifest_path}\n"
+        f"                 libobjs={libobjs_dir or '(extracting to out_dir)'}\n"
+        f"                 tu_map={tu_map_path or '(none)'} ({tu_engine_count} engine TUs)\n"
+        f"                 out={out_dir}",
+        flush=True,
+    )
+
+    plain_objs = sorted(objs_dir.rglob("*.obj"))
+    if not plain_objs:
+        raise SystemExit(f"no_order_audit: no .obj files found under {objs_dir}")
+    obj_by_src = {
+        o.relative_to(objs_dir).with_suffix("").as_posix(): o for o in plain_objs
+    }
+
+    plain = json.loads(manifest_path.read_text(encoding="utf-8"))
+    srcs = sorted(s for s, r in plain.items() if r.get("ok") and s in obj_by_src)
+    src_set = set(srcs)
+    extra_objs = [o for s, o in sorted(obj_by_src.items()) if s not in src_set]
+    funcs = [f for f in M.annotated_functions(plain) if f[0] in src_set]
+    del plain
+
+    ex = layout.exe_text()
+    facts = PL.exe_facts()
+    tp_dir = L.third_party_dir()
+    tp_libs = [tp_dir / name for name in L.THIRD_PARTY_LIBS]
+    libs = PL.collect_libraries(tp_libs)
+
+    if args.no_members:
+        lib_rows = []
+        our_strong, our_any = set(), set()
+        with ProcessPoolExecutor(args.jobs) as pool:
+            for st, pa in pool.map(layout.coff_ext_defs, plain_objs, chunksize=32):
+                our_strong |= st
+                our_any |= pa
+        our_all = our_strong | our_any
+    else:
+        lib_rows, our_all = load_lib_members(
+            ex, libobjs_dir, tp_libs, out_dir, plain_objs, args.jobs
+        )
+
+    include_syms = []
+    if not args.no_include:
+        ann_syms = {
+            sym
+            for _src, addr, sym, _r in funcs
+            if sym and addr < ex["text_x"] and sym in our_all and len(sym) <= layout.ORDER_NAME_MAX
+        }
+        include_syms = sorted(ann_syms)
+
+    print(
+        f"[no-order-audit] {len(srcs)} plain objs (+{len(extra_objs)} extra), "
+        f"{len(lib_rows)} lib members, {len(funcs)} annotated funcs, "
+        f"{len(include_syms)} /INCLUDE roots, {len(libs)} libs",
+        flush=True,
+    )
+
+    hdrstop_cache = {}
+    results = {}
+    for strat in strategies:
+        order_tokens, ordered_paths, _keys = build_object_order(
+            strat, srcs, funcs, ex, lib_rows, obj_by_src, extra_objs
+        )
+        strat_dir = out_dir / strat
+        print(f"[no-order-audit] linking strategy '{strat}' (NO /ORDER)...", flush=True)
+        _exe_path, map_path, dt = run_no_order_link(
+            strat_dir,
+            ordered_paths,
+            libs,
+            facts,
+            include_syms,
+            use_debug=not args.no_debug,
+        )
+        (strat_dir / "link-order.txt").write_text(
+            "\n".join(order_tokens) + "\n", encoding="utf-8"
+        )
+        rep = analyze_map(
+            strat,
+            map_path,
+            funcs,
+            ex,
+            lib_rows,
+            order_tokens,
+            src_roots,
+            hdrstop_cache,
+            srcs,
+            tu_map_index,
+            top_n=args.top,
+        )
+        rep["link_seconds"] = round(dt, 2)
+        (strat_dir / "report.json").write_text(
+            json.dumps(rep, indent=1), encoding="utf-8"
+        )
+        results[strat] = rep
+        ga = rep["global_annotated"]
+        gc = rep["global_combined_main"]
+        print(
+            f"  -> {strat}: {dt:.1f}s | ann exact={ga['exact']}/{ga['linked']}, "
+            f"in_order={ga['in_order']}, runs={ga['runs']}, runs>=16={ga['in_runs_ge16']} | "
+            f"comb runs>=16={gc['in_runs_ge16']}",
+            flush=True,
+        )
+
+    if args.primary:
+        if args.primary not in results:
+            raise SystemExit(
+                f"no_order_audit: --primary '{args.primary}' not in strategies {strategies}"
+            )
+        primary_strat = args.primary
+    else:
+        primary_strat = max(
+            strategies,
+            key=lambda s: (
+                results[s]["global_annotated"]["exact"],
+                results[s]["global_annotated"]["in_order"],
+                results[s]["global_annotated"]["in_runs_ge16"],
+            ),
+        )
+
+    summary = dict(
+        objs_dir=str(objs_dir),
+        libobjs_dir=str(libobjs_dir) if libobjs_dir else None,
+        manifest=str(manifest_path),
+        use_members=not args.no_members,
+        use_include=not args.no_include,
+        use_debug=not args.no_debug,
+        primary_strategy=primary_strat,
+        elapsed_seconds=round(time.time() - t_start, 2),
+        strategy_comparison={
+            s: dict(
+                link_seconds=r["link_seconds"],
+                annotated=r["global_annotated"],
+                main_annotated=r["global_main_annotated"],
+                lib_comdats=r["global_lib_comdats"],
+                combined_main=r["global_combined_main"],
+                exact_prefix_end=r["exact_prefix_end"],
+                exact_prefix=r["exact_prefix"],
+                first_divergence=r["first_divergence"],
+                cause_summary=r["cause_summary"],
+            )
+            for s, r in results.items()
+        },
+        tu_classification=results[primary_strat]["tu_classification"],
+        primary_report=results[primary_strat],
+    )
+    summary_path = out_dir / "summary.json"
+    summary_path.write_text(json.dumps(summary, indent=1), encoding="utf-8")
+
+    print_report(results, primary_strat, args.top)
+    print(
+        f"\n[no-order-audit] DONE in {time.time() - t_start:.1f}s -> {summary_path}",
+        flush=True,
+    )
+
+
+if __name__ == "__main__":
+    os.chdir(L.ROOT)
+    main()

@@ -1,3 +1,5 @@
+#include "PCH/CorePCH.h"
+
 void __cdecl operator delete(void *) throw();
 #include "RandomGenerator.h"
 

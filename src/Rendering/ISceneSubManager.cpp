@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "Graphics/ISceneSubManager.h"
 #include "Animation/AnimSceneManagerDefault.h"
 #include "Graphics/ISceneInstance.h"

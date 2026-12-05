@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "Math/Vector3f.h"
 #include "FixedArray.h"
 #include "Pathfinding/AreaGridMap.h"

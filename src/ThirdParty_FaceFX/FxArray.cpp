@@ -1,3 +1,4 @@
+#include "PCH/FaceFXPCH.h"
 #include "OC3Ent/Face/FxFaceGraph.h"
 #include "OC3Ent/Face/FxFaceGraphNode.h"
 #include "OC3Ent/Face/FxArray.h"
@@ -650,7 +651,7 @@ template <> void FxArray<FxAnim::NamedValue>::Reserve(unsigned n)
 {
     if (n > capacity)
     {
-        FxArray temp(n);
+        FxArrayStorage<FxAnim::NamedValue> temp(n);
         while (temp.count < count)
         {
             const FxAnim::NamedValue *source = data + temp.count;
@@ -670,7 +671,7 @@ template <> void FxArray<FxAnim::NamedValue>::PushBack(const FxAnim::NamedValue 
     if (count >= capacity)
     {
         unsigned newCapacity = capacity == 0 ? 1 : capacity * 2;
-        FxArray temp(newCapacity);
+        FxArrayStorage<FxAnim::NamedValue> temp(newCapacity);
         while (temp.count < count)
         {
             const FxAnim::NamedValue *source = data + temp.count;

@@ -1,10 +1,11 @@
 // The original translation unit of the object 0x004A98E0..0x004A9DE0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/OnlinePCH.h"
+#include <limits>
 #include "PRCContent.h"
 #include "PRCInstalledContent.h"
 #include "AddInRecord.h"
-#pragma hdrstop
 
 // Next unique content identifier (PRCContent::s_nextId in the executable).
 int PRCContent::s_nextId;
@@ -44,3 +45,14 @@ SmartData::SmartObject *SmartData::SmartObject::Clone()
 PRCContent::~PRCContent()
 {
 }
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c2b2ec = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c2b2f0 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00ACEB10 `dynamic initializer for 'DAT_00c2b2ec''
+// FUNCTION: 0x00ACEB20 `dynamic initializer for 'DAT_00c2b2f0''

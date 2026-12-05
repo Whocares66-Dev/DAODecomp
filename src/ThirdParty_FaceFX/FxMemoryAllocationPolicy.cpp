@@ -1,3 +1,4 @@
+#include "PCH/FaceFXPCH.h"
 #include "OC3Ent/Face/FxMemoryAllocationPolicy.h"
 #include "OC3Ent/Face/FxUnknown_00A084E0.h"
 #include "OC3Ent/Face/FxObject.h"

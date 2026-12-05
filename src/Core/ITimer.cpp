@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "EC/ITimer.h"
 
 namespace Clock
