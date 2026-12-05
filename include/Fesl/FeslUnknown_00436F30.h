@@ -4,6 +4,8 @@
 #include "Fesl/FeslUnknown_004384C0.h"
 #include <EASTL/list.h>
 #include "Fesl/AchievementService.h"
+#include "Fesl/FeslUnknown_00429F00.h"
+#include "ServiceHubImpl.h"
 namespace Fesl
 {
 class TxnPacket;
@@ -11,7 +13,11 @@ class AchievementDefinitionEntry;
 class AchievementGrant : public AchievementGrantBase
 {
   public:
-    virtual ~AchievementGrant();        // 0x00438FB0
+    virtual ~AchievementGrant() // 0x00438FB0
+    {
+        if (Transactions())
+            Transactions()->CancelByOwner(this);
+    }
     virtual const char *GetName() const // folded to 0x00A11390
     {
         return name;
@@ -54,6 +60,13 @@ class AchievementGrant : public AchievementGrantBase
     AchievementService::Owner owner;
     FeslDateTime date;
     AchievementHistoryList history;
+
+  private:
+    static inline TransactionCanceller *Transactions()
+    {
+        AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
+        return service ? service->vf00() : 0;
+    }
 };
 typedef char AwardDateOffset[offsetof(AchievementGrant, date) == 0x58 ? 1 : -1];
 } // namespace Fesl

@@ -17,21 +17,6 @@ void AwardList::DoInsert<AwardList::const_iterator>(eastl::ListNodeBase *, Award
                                                     AwardList::const_iterator, eastl::false_type);
 template <> AwardList &AwardList::operator=(const AwardList &);
 
-namespace Fesl
-{
-static __forceinline TransactionCanceller *Transactions()
-{
-    AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    return service ? service->vf00() : 0;
-}
-
-__forceinline AchievementGrant::~AchievementGrant()
-{
-    if (Transactions())
-        Transactions()->CancelByOwner(this);
-}
-} // namespace Fesl
-
 typedef bool(__cdecl *GroupOrder)(Fesl::AchievementGroup, Fesl::AchievementGroup);
 
 // From src/ThirdParty_Fesl/0x0043CB30_FUN_0043CB30.cpp

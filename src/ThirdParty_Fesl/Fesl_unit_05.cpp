@@ -5,21 +5,6 @@
 #include "Fesl/FeslUnknown_00436F30.h"
 #include <EASTL/sort.h>
 
-namespace Fesl
-{
-static __forceinline TransactionCanceller *Transactions()
-{
-    AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    return service ? service->vf00() : 0;
-}
-
-__forceinline AchievementGrant::~AchievementGrant()
-{
-    if (Transactions())
-        Transactions()->CancelByOwner(this);
-}
-} // namespace Fesl
-
 typedef eastl::list<Fesl::AchievementHistoryEntry> HistoryList;
 template <>
 template <>

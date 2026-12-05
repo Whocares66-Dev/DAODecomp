@@ -102,7 +102,6 @@ template <> __forceinline FxArray<FxCompiledFaceGraphNode>::FxArray(unsigned int
 }
 
 void ConstructAtFxBone(FxBone *);
-template <> inline FxArray<FxAnimGroup>::~FxArray();
 
 FxArchive &FUN_00A11620(FxArchive &, FxFaceGraphNode *&);
 
@@ -288,11 +287,7 @@ template <> FxArchive &FxArray<FxAnimGroup>::Serialize(FxArchive &arc)
     return arc;
 }
 
-// FUNCTION: 0x00A0A5F0
-template <> FxArray<FxAnimGroup>::~FxArray()
-{
-    Clear();
-}
+// FUNCTION: 0x00A0A5F0 OC3Ent::Face::FxArray<OC3Ent::Face::FxAnimGroup>::~FxArray
 
 // FUNCTION: 0x00A0BE50
 template <> void FxArray<FxChannelNodeState>::Reserve(unsigned int newCapacity)
@@ -456,10 +451,7 @@ template <> FxArchive &FxArray<FxAnim::NamedValue>::Serialize(FxArchive &archive
     return archive;
 }
 
-// FUNCTION: 0x00A0D010
-template <> inline FxArray<FxAnim::NamedValue>::~FxArray()
-{
-}
+// FUNCTION: 0x00A0D010 OC3Ent::Face::FxArray<OC3Ent::Face::FxAnimBoneWeight>::~FxArray
 
 // FUNCTION: 0x00A0D6C0
 template <> FxArray<FxAnim>::FxArray(const FxArray &other) : FxArrayStorage<FxAnim>(&other)
@@ -526,10 +518,6 @@ template <> FxArchive &FxArray<FxAnim>::Serialize(FxArchive &arc)
         pending.count = oldCount;
     }
     return arc;
-}
-
-template <> inline FxArray<FxAnim>::~FxArray()
-{
 }
 
 // FUNCTION: 0x00A0E430
@@ -1168,7 +1156,7 @@ void FxCompiledHashBucket::PushBack(const FxCompiledHashEntry &entry)
 }
 
 // Folded with FxArray<FxUnknown_00A09060::Entry>::PushBack at 0x00A15D40.
-template <> void FxArray<FxFaceGraphNodeHashEntry>::PushBack(const FxFaceGraphNodeHashEntry &entry)
+template <> __declspec(noalias) void FxArray<FxFaceGraphNodeHashEntry>::PushBack(const FxFaceGraphNodeHashEntry &entry)
 {
     PushBackHashEntry(*reinterpret_cast<FxArray<FxUnknown_00A09060::Entry> *>(this),
                       *reinterpret_cast<const FxUnknown_00A09060::Entry *>(&entry));

@@ -11,22 +11,7 @@
 #include "Fesl/FeslUnknown_0043C330.h"
 #include "Fesl/ConnectionManagerImpl.h"
 int FUN_0041E7B0(int type, int key, const char *text);
-namespace Fesl
-{
-static __forceinline TransactionCanceller *Transactions()
-{
-    AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    return service ? service->vf00() : 0;
-}
-__forceinline AchievementAward::~AchievementAward()
-{
-    if (Transactions())
-        Transactions()->CancelByOwner(this);
-}
-__forceinline AwardHistoryList::~AwardHistoryList()
-{
-}
-} // namespace Fesl
+
 typedef Fesl::AchievementAward Award;
 typedef eastl::list<Award>::iterator AwardIterator;
 typedef bool(__cdecl *AwardOrder)(Award, Award);

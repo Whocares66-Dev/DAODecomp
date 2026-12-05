@@ -74,8 +74,14 @@ template <class T> class FxArray : public FxArrayStorage<T>
   public:
     static void DestroyRange(T *first, T *last);
     static void DestroyRange16(T *first, T *last);
+    enum DefaultConstruct
+    {
+        defaultConstruct
+    };
     // Inlined: FxActor::FxActor 0x00A0AF20 zeroes +0x606C..+0x6074.
-    FxArray()
+    // The default-argument constructor also gives VC8's 11-byte void default
+    // constructor closure (0x00A09440) used by __ehvec_ctor for bucket arrays.
+    explicit FxArray(DefaultConstruct = defaultConstruct)
     {
         data = 0;
         capacity = 0;

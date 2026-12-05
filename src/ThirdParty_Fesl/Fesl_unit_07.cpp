@@ -12,23 +12,11 @@ template <> void eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::DoCl
 
 namespace Fesl
 {
-static __forceinline TransactionCanceller *Transactions()
-{
-    AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-    return service ? service->vf00() : 0;
-}
-
 __forceinline AchievementGrant::AchievementGrant()
 {
     key[0] = 0;
     name[0] = 0;
     count = 0;
-}
-
-__forceinline AchievementGrant::~AchievementGrant()
-{
-    if (Transactions())
-        Transactions()->CancelByOwner(this);
 }
 
 template <class EntryMap, class AwardList>

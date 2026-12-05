@@ -33,5 +33,10 @@ class FxAnimGroup : public FxNamedObject
     // old archive's array into the default group.
     static FxName Default;
 };
+
+template <> inline FxArray<FxAnimGroup>::~FxArray()
+{
+    Clear();
+}
 } // namespace Face
 } // namespace OC3Ent

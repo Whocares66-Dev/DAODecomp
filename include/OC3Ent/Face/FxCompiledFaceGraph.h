@@ -171,7 +171,9 @@ struct FxCompiledHashBucket
     unsigned int capacity;
     unsigned int count;
 
-    FxCompiledHashBucket();                                              // 0x00A09440
+    explicit FxCompiledHashBucket(unsigned int = 0) : data(0), capacity(0), count(0) // closure 0x00A09440
+    {
+    }
     ~FxCompiledHashBucket();                                             // 0x00A09450
     __declspec(noalias) void PushBack(const FxCompiledHashEntry &entry); // 0x00A15D40
 };

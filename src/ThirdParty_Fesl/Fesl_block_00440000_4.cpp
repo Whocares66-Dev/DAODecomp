@@ -30,12 +30,6 @@ template <> void eastl::string::RangeInitialize(const char *pBegin, const char *
 
 namespace Fesl
 {
-__forceinline AttributedRecord::~AttributedRecord()
-{
-}
-__forceinline AchievementDefinitionEntry::~AchievementDefinitionEntry()
-{
-}
 __forceinline AchievementGroupEntry::AchievementGroupEntry(const AchievementGroupEntry &other) : AttributedRecord(other)
 {
     indexed = other.indexed;

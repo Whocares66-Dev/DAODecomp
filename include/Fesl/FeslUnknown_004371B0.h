@@ -2,6 +2,8 @@
 #include "Fesl/Collection.h"
 #include "Fesl/AchievementService.h"
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_00429F00.h"
+#include "ServiceHubImpl.h"
 #include <stddef.h>
 
 namespace Fesl
@@ -22,7 +24,9 @@ struct AwardHistoryRecord
 class AwardHistoryList : public Collection<AwardHistoryRecord>
 {
   public:
-    virtual ~AwardHistoryList();               // 0x00439280
+    virtual ~AwardHistoryList() // 0x00439280
+    {
+    }
     virtual unsigned Count() const;            // 0x0043FB10
     virtual AwardHistoryRecord *At(int index); // 0x00438D40
     virtual void Sort(Compare compare);        // 0x004383E0
@@ -56,7 +60,11 @@ class AchievementAwardBase
 class AchievementAward : public AchievementAwardBase
 {
   public:
-    virtual ~AchievementAward(); // 0x004392B0
+    virtual ~AchievementAward() // 0x004392B0
+    {
+        if (Transactions())
+            Transactions()->CancelByOwner(this);
+    }
     AchievementAward();
     void SetIndex(int i); // 0x0043A470
     // Compiler-generated copy constructor is at 0x00439480.
@@ -87,6 +95,13 @@ class AchievementAward : public AchievementAwardBase
     AchievementService::Owner owner;
     int index;
     AwardHistoryList history;
+
+  private:
+    static __forceinline TransactionCanceller *Transactions()
+    {
+        AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
+        return service ? service->vf00() : 0;
+    }
 };
 typedef char AwardIndex[offsetof(AchievementAward, index) == 0x78 ? 1 : -1];
 typedef char AwardSize[sizeof(AchievementAward) == 0x90 ? 1 : -1];

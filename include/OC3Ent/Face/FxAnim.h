@@ -115,6 +115,14 @@ template <> __forceinline FxArray<FxAnim>::FxArray(unsigned int length) : FxArra
 {
 }
 
+template <> inline FxArray<FxAnimBoneWeight>::~FxArray()
+{
+}
+
+template <> inline FxArray<FxAnim>::~FxArray()
+{
+}
+
 } // namespace Face
 } // namespace OC3Ent
 
