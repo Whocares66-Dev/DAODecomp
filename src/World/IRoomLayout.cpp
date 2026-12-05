@@ -21,10 +21,11 @@
 
 float *IRoomLayout::GetLayoutBoundsCenter(float *out)
 {
-    out[0] = layoutBoundsCenter.x;
-    out[1] = layoutBoundsCenter.y;
-    out[2] = layoutBoundsCenter.z;
-    return out;
+    float *__restrict dst = out;
+    dst[0] = layoutBoundsCenter.x;
+    dst[1] = layoutBoundsCenter.y;
+    dst[2] = layoutBoundsCenter.z;
+    return dst;
 }
 
 #include "IntLimits.h"

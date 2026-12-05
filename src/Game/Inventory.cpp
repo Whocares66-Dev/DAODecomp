@@ -28,7 +28,10 @@
 
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {
-    this->reserve(this->size() + other->size());
+    size_t extra = 0;
+    size_t current = this->size();
+    extra = other->size();
+    this->reserve(current + extra);
     this->insert(this->end(), other->begin(), other->end());
 }
 

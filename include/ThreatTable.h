@@ -26,18 +26,22 @@ class ThreatTable
     float ForScript_GetThreatValueByIndex(unsigned int index);       // 0x00740D10
     float ForScript_GetThreatValueByObjectID(unsigned int objectId); // 0x00740FA0
     void ForScript_UpdateThreatTable(unsigned int objectId,
-                                     float value);          // 0x00741D80
-    ThreatEntry *GetEntry(unsigned int index);              // 0x00740AF0
-    ThreatEntry *GetLastEntry();                            // 0x00741730
-    void RemoveAt(unsigned int index);                      // 0x00741840
-    void Resize(int n);                                     // 0x00670BA0
-    void Sort(const EntryLess &comparer);                   // 0x00741A60
+                                     float value); // 0x00741D80
+    ThreatEntry *GetEntry(unsigned int index);     // 0x00740AF0
+    ThreatEntry *GetLastEntry();                   // 0x00741730
+    void RemoveAt(unsigned int index);             // 0x00741840
+    void Resize(int n);                            // 0x00670BA0
+    void Sort(const EntryLess &comparer);          // 0x00741A60
+    struct EntryArray : public std::vector<ThreatEntry>
+    {
+        EntryArray(unsigned int count = 0); // 0x00741CF0
+    };
+
     ThreatTable();                                          // 0x00741D70
-    ThreatTable(unsigned int count);                        // 0x00741CF0
     void UpdateAndSort(float amount, const Vec4 *position); // 0x00741AC0
     ~ThreatTable();                                         // 0x00741EC0
 
-    std::vector<ThreatEntry> entries;     // +0x0
+    EntryArray entries;                   // +0x0
     static ThreatEntry s_outOfRangeEntry; // 0x00C0CA74
 };
 typedef char ThreatTable_off_entries[offsetof(ThreatTable, entries) == 0x0 ? 1 : -1];

@@ -17,7 +17,7 @@ ThreatEntry ThreatTable::s_outOfRangeEntry = {-1, 0.0f, 0.0f};
 
 static __forceinline float TotalThreat(const ThreatEntry &entry)
 {
-    return (float)((double)entry.proximity + (double)entry.threat);
+    return entry.threat + entry.proximity;
 }
 
 inline bool ThreatTable::EntryLess::operator()(const ThreatEntry &left, const ThreatEntry &right) const
@@ -188,13 +188,13 @@ void ThreatTable::UpdateAndSort(float amount, const Vec4 *position)
 }
 
 // FUNCTION: 0x00741CF0
-ThreatTable::ThreatTable(unsigned int count)
+__declspec(noinline) ThreatTable::EntryArray::EntryArray(unsigned int count)
 {
     if (count > 0)
-        entries.resize(count, MakeDefaultThreatEntry());
+        resize(count, MakeDefaultThreatEntry());
 }
 
-ThreatTable::ThreatTable()
+ThreatTable::ThreatTable() : entries(0)
 {
 }
 

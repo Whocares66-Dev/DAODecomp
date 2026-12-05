@@ -34,8 +34,7 @@ template <> inline __declspec(noinline) void std::vector<AbilityChains *>::push_
         insert(end(), value);
     }
 }
-template __declspec(noinline) __declspec(noalias) std::pair<std::list<Ability *>::iterator, bool>::pair();
-extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
+template __declspec(noinline) std::pair<std::list<Ability *>::iterator, bool>::pair();
 
 template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
 {
