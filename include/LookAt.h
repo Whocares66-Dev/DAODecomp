@@ -14,6 +14,7 @@
 // LookAt::PartConfig can be named. Every offset: structs.csv rows for LookAt,
 // each with its exe witness.
 #include <new>
+#include <string.h>
 #include "PartLookAtController.h"
 #include "Quaternion.h"
 #include "Math/Vector4f.h"
@@ -38,6 +39,10 @@ class LookAt
     class PartConfig
     {
       public:
+        PartConfig()
+        {
+            memset(this, 0, sizeof(*this));
+        }
         void Load(C2DASource *gdaTable, unsigned int rowId); // 0x007F5C40
         int centreRow;                                       // +0x0
         int upRow;                                           // +0x4
