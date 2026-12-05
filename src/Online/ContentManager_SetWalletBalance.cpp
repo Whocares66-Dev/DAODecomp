@@ -13,7 +13,9 @@ bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x00
 namespace SmartData
 {
 typedef Attribute<ECBase::ECString> ECStringAttribute;
-bool operator==(const ECStringAttribute &a, const ECStringAttribute &b);
+template <>
+bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(const ECStringAttribute &a,
+                                                                                          const ECStringAttribute &b);
 } // namespace SmartData
 
 // FUNCTION: 0x004A9550
@@ -40,7 +42,10 @@ bool GUI::GUIContentManager::OpenRedeemCodePage()
 }
 
 // FUNCTION: 0x004A98A0
-bool SmartData::operator==(const ECStringAttribute &a, const ECStringAttribute &b)
+template <>
+bool SmartData::operator==
+    <ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>(
+        const ECStringAttribute &a, const ECStringAttribute &b)
 {
     return const_cast<ECStringAttribute &>(a).GetValueAddress()->operator==(
         *const_cast<ECStringAttribute &>(b).GetValueAddress());

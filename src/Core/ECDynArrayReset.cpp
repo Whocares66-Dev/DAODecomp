@@ -18,6 +18,11 @@ template <> __forceinline BoolAttributeArray::~ECDynArray()
 }
 
 typedef ECBase::ECDynArray<SmartData::Attribute<short> > ShortAttributeArray;
+template <>
+inline __declspec(noinline) short SmartData::Attribute<short, SmartData::NoMemberLookup>::Get() const throw()
+{
+    return this->value;
+}
 template <> __forceinline ShortAttributeArray::~ECDynArray()
 {
 }

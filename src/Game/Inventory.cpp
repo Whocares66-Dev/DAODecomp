@@ -68,8 +68,6 @@ inline __declspec(noinline) Money **SmartData::Attribute<Money *, SmartData::Poi
     return &GetRef();
 }
 
-template __declspec(noinline) std::vector<void *>::vector(size_type);
-
 static __forceinline bool IsPartyInventory(unsigned int owner)
 {
     CCParty *party = g_clientExoApp->GetParty();
@@ -334,7 +332,7 @@ ItemMove Inventory::RemoveByTag(const ECBase::ECString &tag, int count)
 // FUNCTION: 0x00740530
 void *Inventory::CreateIterator()
 {
-    std::vector<void *> items(0);
+    ECBase::ECDynArray<void *> items(0);
     backpack.Get()->AppendItemsTo(&items);
     plotItems.Get()->AppendItemsTo(&items);
     return new ListItemIteratorImpl(&items);

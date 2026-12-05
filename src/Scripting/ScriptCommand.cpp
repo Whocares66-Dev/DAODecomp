@@ -15476,8 +15476,13 @@ void EffectMatcherVector::PushBackMatcher(void *testFunction, int value, bool fl
 }
 
 // Folded in the exe with ECBase::ECDynArray<EffectMatcher>::ECDynArray(unsigned int) (0x00670B20).
-EffectMatcherVector::EffectMatcherVector(unsigned int count) : ECBase::ECDynArray<EffectMatcher>(count)
+EffectMatcherVector::EffectMatcherVector(unsigned int count)
+    : ECBase::ECDynArray<EffectMatcher>(static_cast<const EffectMatcher *>(0), 0)
 {
+    if (count > 0)
+    {
+        this->resize(count, EffectMatcher());
+    }
 }
 
 // Folded in the exe with EffectFilter::EffectFilter (0x006741E0).

@@ -1,4 +1,5 @@
 #pragma once
+#define DAO_ECLIST_DEFINED
 #include <algorithm>
 #include <list>
 #include <utility>
@@ -65,7 +66,7 @@ template <class T> class ECList : public std::list<T>
 
 // Keep the primary destructor out of line in callers that use the list
 // directly.
-template <class T> __declspec(noinline) ECList<T>::~ECList()
+template <class T> inline ECList<T>::~ECList()
 {
 }
 

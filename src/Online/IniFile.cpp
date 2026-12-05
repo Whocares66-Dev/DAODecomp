@@ -1,3 +1,10 @@
+#include "ECBase/ECList.h"
+#include "ECBase/ECString.h"
+
+template <> inline __declspec(noinline) ECBase::ECList<ECBase::ECString>::~ECList()
+{
+}
+
 #include "IniFile.h"
 #include <windows.h>
 

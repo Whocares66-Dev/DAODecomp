@@ -1,4 +1,5 @@
 #pragma once
+#define DAO_ECLIST_DIRECTORY_ENTRY_SPECIALIZED
 #include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
 

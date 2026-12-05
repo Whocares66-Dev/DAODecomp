@@ -40,6 +40,14 @@ template <class T> void SynchSafePointer<T>::Release()
     target = 0;
 }
 
+template <class T> SynchSafePointer<T>::~SynchSafePointer()
+{
+    T *t = target;
+    if (t != 0)
+        t->RemoveHolder((unsigned int)this, weak);
+    target = 0;
+}
+
 template <class T> void SynchSafePointer<T>::MakeWeak()
 {
     if (!weak)

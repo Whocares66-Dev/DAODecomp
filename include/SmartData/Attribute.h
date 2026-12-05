@@ -891,7 +891,7 @@ Attribute<ECBase::ECString, L, S, N>::Attribute(const Attribute &other) : S<ECBa
 template <template <class> class L, template <class> class S, class N>
 bool __cdecl Attribute<ECBase::ECString, L, S, N>::operator==(const Attribute & other)
 {
-    return *this->StoragePtr() == *other.StoragePtr();
+    return this->GetValueAddress()->operator==(*const_cast<Attribute &>(other).GetValueAddress());
 }
 
 template <template <class> class L, template <class> class S, class N>

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <vector>
+#include "ECBase/ECDynArray.h"
 
 class CResGFF;
 
@@ -11,5 +11,5 @@ class EventListener
     int ReadFromGff3(CResGFF *resGff, unsigned int *structRef);
 
     int eventType;
-    std::vector<int> objects;
+    ECBase::ECDynArray<int> objects;
 };

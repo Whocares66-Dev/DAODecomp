@@ -90,8 +90,6 @@
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](
     unsigned int); // out of line in the exe (0x0062F560)
 
-template __declspec(noinline) std::vector<unsigned int>::vector(size_type);
-
 template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &value);
 
 int __cdecl RandomSymmetric(int n);
@@ -202,21 +200,31 @@ struct __declspec(align(16)) ZeroVec4
     }
 };
 
+template <>
+inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
+                                                                                const int &_Val)
+{
+    size_type _Off = size() == 0 ? 0 : _Where - begin();
+    const int saved = _Val;
+    insert(_Where, (size_type)1, saved);
+    return (begin() + _Off);
+}
+
 typedef unsigned int ColumnId;
 
-typedef std::vector<unsigned int> CombatColumns;
+typedef ECBase::ECDynArray<int> CombatColumns;
 
 class ColumnInsertion : public CombatColumns
 {
   public:
-    static __forceinline void Append(CombatColumns &columns, const ColumnId &value)
+    static __forceinline void Append(CombatColumns &columns, const int &value)
     {
         ColumnInsertion &c = static_cast<ColumnInsertion &>(columns);
         unsigned int size = c._Myfirst ? (unsigned int)(c._Mylast - c._Myfirst) : 0u;
         unsigned int capacity = c._Myfirst ? (unsigned int)(c._Myend - c._Myfirst) : 0u;
         if (size < capacity)
         {
-            ColumnId *next = c._Mylast;
+            int *next = c._Mylast;
             *next++ = value;
             c._Mylast = next;
         }
@@ -248,10 +256,10 @@ static __forceinline void InitializeCombatProgress(CSSubActionHandler *self, Col
     CombatColumns thirdColumns(0);
     CombatColumns firstColumns(0);
     CombatColumns secondColumns(0);
-    value = 0xe4d64bce;
-    ColumnInsertion::Append(secondColumns, value);
-    value = 0x1de44006;
-    ColumnInsertion::Append(firstColumns, value);
+    int col = (int)0xe4d64bce;
+    ColumnInsertion::Append(secondColumns, col);
+    col = (int)0x1de44006;
+    ColumnInsertion::Append(firstColumns, col);
     self->combatAnimPicker.Load(0x68, &firstColumns, &secondColumns, &thirdColumns);
 }
 
@@ -577,16 +585,6 @@ template <class T> __forceinline void DeleteAndClear(T *&ptr)
         delete ptr;
         ptr = 0;
     }
-}
-
-template <>
-inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
-                                                                                const int &_Val)
-{
-    size_type _Off = size() == 0 ? 0 : _Where - begin();
-    const int saved = _Val;
-    insert(_Where, (size_type)1, saved);
-    return (begin() + _Off);
 }
 
 __forceinline int MaxInt(int a, int b)
@@ -3738,9 +3736,9 @@ int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
                 }
                 if (swing != 0)
                 {
-                    std::vector<int> v1(0);
-                    std::vector<int> v2(0);
-                    std::vector<int> v3(0);
+                    ECBase::ECDynArray<int> v1(0);
+                    ECBase::ECDynArray<int> v2(0);
+                    ECBase::ECDynArray<int> v3(0);
                     v2.push_back(swing);
                     v1.push_back(wield);
                     unsigned int animationId = combatAnimPicker.PickAnimation(&v1, &v2, &v3, attackerId);

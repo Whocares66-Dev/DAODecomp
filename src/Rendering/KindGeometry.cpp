@@ -8,7 +8,7 @@ GraphicsStructures::SpeedTreeModel::KindGeometry::~KindGeometry()
 {
     if (vertexElements != 0)
     {
-        operator delete(vertexElements);
+        ::operator delete(vertexElements);
     }
     unsigned int n = indices.count;
     int *arr = (int *)indices.GetData();

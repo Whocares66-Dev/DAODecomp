@@ -360,8 +360,6 @@ namespace Animation
 
 int g_meshChunkTemplate;
 
-template __declspec(noinline) std::vector<void *>::vector(size_type count);
-
 template __declspec(noinline) std::vector<void *>::~vector();
 
 int g_meshVertexDeclaratorTemplate;
