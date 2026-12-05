@@ -7,10 +7,11 @@ class CCObject;
 class AreaObjectsIterator : public TargetIterator
 {
   public:
-    AreaObjectsIterator(unsigned int referenceId, void *filter);
+    typedef int(__cdecl *CandidateFilter)(void *);
+    AreaObjectsIterator(unsigned int referenceId, CandidateFilter filter);
     virtual ~AreaObjectsIterator();
-    virtual bool IsCandidate(CCObject *object);
+    virtual unsigned char IsCandidate(CCObject *object);
     virtual void CollectCandidates(void *outObjects);
     static bool __cdecl LessByScreenX(void *a, void *b);
-    bool (*filter)(void *);
+    CandidateFilter filter;
 };

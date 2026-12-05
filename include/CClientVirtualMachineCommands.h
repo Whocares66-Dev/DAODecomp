@@ -5,9 +5,10 @@
 
 #include "CVirtualMachineCmdImplementer.h"
 
-class CClientVirtualMachineCommands : public CVirtualMachineCmdImplementer
+class __single_inheritance CClientVirtualMachineCommands : public CVirtualMachineCmdImplementer
 {
   public:
+    typedef int (CClientVirtualMachineCommands::*CommandHandler)(int, int);
     CClientVirtualMachineCommands();
     virtual ~CClientVirtualMachineCommands();
     virtual void InitializeCommands();
@@ -42,8 +43,8 @@ class CClientVirtualMachineCommands : public CVirtualMachineCmdImplementer
     virtual void vf64();
     void LogScriptOutput(void *message, int logChannel);
     static int __stdcall PopCreaturePropertyValue(void *out);
-    static int __stdcall AddCommand(int a, int paramCount);
-    void **commandTable;
+    int AddCommand(int a, int paramCount);
+    CommandHandler *commandTable;
     int waitUntilTimeout;
     int waitUntilDone;
 };

@@ -98,7 +98,7 @@ Math::Vector4f Geometry::ProjectOnLine(const Math::Vector4f *a, const Math::Vect
 
 // FUNCTION: 0x004EE730
 int Geometry::SegmentSphereIntersections(const Math::Vector4f *center, float radius, const Math::Vector4f *start,
-                                         const Math::Vector4f *end, Math::Vector4f *out1, Math::Vector4f *out2)
+                                         const Math::Vector4f *end, Math::Vector4f *out1, Math::Vector4f *out2, int)
 {
     Math::Vector4f direction(_mm_sub_ps(_mm_load_ps(&end->x), start->v));
     Math::Vector4f offset;

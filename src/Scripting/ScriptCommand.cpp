@@ -9982,9 +9982,6 @@ int ScriptCommand::SHOWASALLYONMAP(int, int)
 
 // From src/Scripting/0x00666650_ScriptCommand_GETFOLLOWERWOULDBELOCATION.cpp
 
-// The formation lookup returns its success flag in AL.
-typedef bool (CCParty::*FormationLookup)(int, Math::Vector4f *);
-
 // FUNCTION: 0x00666650
 int ScriptCommand::GETFOLLOWERWOULDBELOCATION(int, int)
 {
@@ -9993,9 +9990,7 @@ int ScriptCommand::GETFOLLOWERWOULDBELOCATION(int, int)
         return Scripting::VMError::StackUnderflow;
 
     Math::Vector4f position(0.0f, 0.0f, 0.0f);
-    bool found =
-        (g_clientExoApp->GetParty()->*reinterpret_cast<FormationLookup>(
-                                          &CCParty::GetFollowerFormationPositionForControlled))(followerId, &position);
+    bool found = g_clientExoApp->GetParty()->GetFollowerFormationPositionForControlled(followerId, &position.x);
     CScriptLocation *location = new CScriptLocation;
     if (found)
     {
@@ -15546,6 +15541,10 @@ int ScriptCommand::GETABILITYLIST(int, int)
     delete param;
     return 0;
 }
+
+// Explicit specialization defined in src/Core/ECDynArrayInstantiations.cpp (where std::vector<void *>::~vector is
+// inlined, matching 0x006352C0 byte-for-byte).
+template <> void ECBase::ECDynArray<void *>::DeleteAll(bool);
 
 // From src/Scripting/0x00673280_ScriptCommand_COMMANDMOVETOMULTILOCATIONS.cpp
 // FUNCTION: 0x00673280 ScriptCommand::COMMANDMOVETOMULTILOCATIONS

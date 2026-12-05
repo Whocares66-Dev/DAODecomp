@@ -61,6 +61,9 @@ class PhysicsNxActorVariableSet_Unknown16;
 struct FilterOps
 {
     int op0, op1, op2;
+    FilterOps() : op0(0), op1(0), op2(0)
+    {
+    }
     ~FilterOps()
     {
     }
