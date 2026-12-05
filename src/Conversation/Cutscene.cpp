@@ -154,9 +154,11 @@ inline __declspec(noinline) std::vector<Math::CollisionOutputParameter>::size_ty
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 #pragma inline_depth(0)
+
 template <> __forceinline ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::~ECDynArray()
 {
 }
+
 #pragma inline_depth()
 
 namespace
@@ -325,7 +327,6 @@ static __forceinline void SetModelPlaceImpl(Math::Vector4f *arg, EC::Cutscene::A
 }
 
 } // namespace
-
 extern const double g_secondsPerAnimationFrame;
 
 template __declspec(noinline) void std::list<EC::Cutscene::Actor *>::push_back(EC::Cutscene::Actor *const &);
@@ -381,9 +382,7 @@ union Slot {
 };
 
 } // namespace Cutscene
-
 } // namespace EC
-
 typedef EC::Cutscene::Actor::ClipRecord ClipRecord;
 
 namespace EC
@@ -392,15 +391,14 @@ namespace Cutscene
 {
 template <class T> int __fastcall VectorIndexOf(std::vector<T> *records, void *, const T &value);
 
-}
-
+} // namespace Cutscene
 } // namespace EC
 
 namespace Graphics
 {
 void SetFogOverride(const void *fog_or_null);
 
-}
+} // namespace Graphics
 
 namespace Gff4
 {
@@ -411,7 +409,6 @@ class TemplateRef
 };
 
 } // namespace Gff4
-
 #include "SoundEventInstance.h"
 #include "WStringArray.h"
 
@@ -456,8 +453,7 @@ namespace ECResMan
 {
 ResMan *Manager();
 
-}
-
+} // namespace ECResMan
 struct WStrBuf
 {
     int pad[7];
@@ -486,7 +482,6 @@ typedef char StdOffset0_field_0x64[offsetof(StdLayoutClass2, field_0x64) == 0x64
 typedef char StdOffset0_loc68[offsetof(StdLayoutClass2, loc68) == 0x68 ? 1 : -1];
 
 } // namespace
-
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/ValueRef.h"
@@ -501,15 +496,13 @@ __declspec(noinline) void *ReadStringPtrAt(void *base, int offset);
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 
 } // namespace Gff4
-
 #include "DoubleArray.h"
 
 namespace ECMemory
 {
 void __cdecl Free(void *p);
 
-}
-
+} // namespace ECMemory
 #include "Core/PointerArray.h"
 
 typedef std::vector<float *> NoiseVector;
@@ -603,7 +596,6 @@ static __forceinline StructReader StructById(const StructReader &source, unsigne
 }
 
 } // namespace Gff4
-
 typedef float *(EC::Cutscene::Actor::*GetStageOriOutFn)(float *);
 
 typedef void *(Gff4::StructReader::*ReadStructOutFn)(void *, unsigned int);
@@ -728,10 +720,8 @@ namespace Cutscene
 char __cdecl ReadAreaTagAndLodPosition(void *resourceName, ECBase::ECString *outAreaTag,
                                        Math::Vector4f *outLodPosition);
 
-}
-
+} // namespace Cutscene
 } // namespace EC
-
 __forceinline double TimeValue(const volatile float &x)
 {
     double t = x;
@@ -819,7 +809,6 @@ typedef char StdOffset0_list0[offsetof(StdLayoutClass3, list0) == 0x0 ? 1 : -1];
 typedef char StdOffset0_d[offsetof(StdLayoutClass3, d) == 0xC ? 1 : -1];
 
 } // namespace
-
 template __declspec(noinline) void CurveVector::resize(size_type);
 
 typedef EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue ParameterValue;
@@ -912,7 +901,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::Collisi
 }
 
 } // namespace ECBase
-
 // From src/Conversation/0x007CCD70_EC_Cutscene_Actor_ClipRecord_ClipRecord.cpp
 // FUNCTION: 0x007CCD70
 EC::Cutscene::Actor::ClipRecord::ClipRecord(const ECBase::ECString &n, const ECBase::ECString &clipName, float start,
@@ -1257,6 +1245,31 @@ extern unsigned int g_randomState;
 double __cdecl GetDoubleAtOffset(char *base, int offset)
 {
     return *(double *)(base + offset);
+}
+
+template <> void FixedArray<double>::Resize(unsigned int n);
+
+namespace EC
+{
+namespace Cutscene
+{
+class Actor;
+
+} // namespace Cutscene
+} // namespace EC
+// FUNCTION: 0x007CD930 std::_Find<EC::Cutscene::Actor::ClipRecord *,EC::Cutscene::Actor::ClipRecord>
+template <>
+inline EC::Cutscene::Actor::ClipRecord *std::_Find(EC::Cutscene::Actor::ClipRecord *first,
+                                                   EC::Cutscene::Actor::ClipRecord *last,
+                                                   const EC::Cutscene::Actor::ClipRecord &val)
+{
+    for (; first != last; ++first)
+    {
+        if (first->name == val.name && first->desc == val.desc && first->f38 == val.f38 && first->f3c == val.f3c &&
+            first->i40 == val.i40)
+            break;
+    }
+    return first;
 }
 
 // FUNCTION: 0x007CDC40
@@ -1943,10 +1956,6 @@ LAB_007ceab1: {
     }
 }
 }
-
-// The executable calls the VC8 string copy constructor out of line.
-#pragma inline_depth(0)
-#pragma inline_depth()
 
 // From src/Resources/0x007CEC90_Gff4_StructReader_ReadDouble.cpp
 // FUNCTION: 0x007CEC90
@@ -2891,9 +2900,7 @@ void Actor::ActionLinkToActor::Unlink()
 }
 
 } // namespace Cutscene
-
 } // namespace EC
-
 // From
 // src/Conversation/0x007D11E0_EC_Cutscene_Actor_ActionMakeActiveCamera_Update.cpp
 // FUNCTION: 0x007D11E0
@@ -3188,6 +3195,18 @@ char Stage::GetPlacePose(void *tag, float *position, float *orientation)
     return 0;
 }
 
+static __forceinline float CameraFloat(Gff4::StructReader &camera, unsigned id, const float &fallback)
+{
+    Gff4::Field *field = camera.GetTemplateView().FindFieldById(id);
+    return camera.ReadFloat(field, const_cast<float *>(&fallback));
+}
+
+static __forceinline unsigned char CameraByte(Gff4::StructReader &camera, unsigned id, const unsigned char &fallback)
+{
+    Gff4::Field *field = camera.GetTemplateView().FindFieldById(id);
+    return camera.ReadByte(field, const_cast<unsigned char *>(&fallback));
+}
+
 // FUNCTION: 0x007D1E10
 ECBase::ECString Stage::GetPlaceDefaultCamera(const ECBase::ECString &placeTag)
 {
@@ -3204,17 +3223,28 @@ ECBase::ECString Stage::GetPlaceDefaultCamera(const ECBase::ECString &placeTag)
     return ECBase::ECString(L"");
 }
 
-static __forceinline float CameraFloat(Gff4::StructReader &camera, unsigned id, const float &fallback)
-{
-    Gff4::Field *field = camera.GetTemplateView().FindFieldById(id);
-    return camera.ReadFloat(field, const_cast<float *>(&fallback));
-}
+// From src/Conversation/0x00A3C530_CutsceneShake_MakeNoise.cpp
+void CutsceneShake_FillRandom(float *, int);
 
-static __forceinline unsigned char CameraByte(Gff4::StructReader &camera, unsigned id, const unsigned char &fallback)
+void CutsceneShake_GaussianSmooth(int, int, float *, float *);
+
+void CutsceneShake_MakeOctaveNoise(unsigned int, float, bool, float, int, float, float *, int);
+
+__declspec(align(16)) struct BoundsVec4
 {
-    Gff4::Field *field = camera.GetTemplateView().FindFieldById(id);
-    return camera.ReadByte(field, const_cast<unsigned char *>(&fallback));
-}
+    float x, y, z, w;
+};
+
+struct BoundsVec4u
+{
+    float x, y, z, w;
+    __forceinline BoundsVec4u()
+    {
+    }
+    __forceinline BoundsVec4u(float a, float b, float c) : x(a), y(b), z(c)
+    {
+    }
+};
 
 // FUNCTION: 0x007D1EA0
 bool Stage::GetCameraPose(const ECBase::ECString &tag, Math::Vector4f &position, Quaternion &orientation, float &fov,
@@ -3251,28 +3281,61 @@ bool Stage::GetCameraPose(const ECBase::ECString &tag, Math::Vector4f &position,
     return false;
 }
 
-// From src/Conversation/0x00A3C530_CutsceneShake_MakeNoise.cpp
-void CutsceneShake_FillRandom(float *, int);
+extern float g_shadowRangeOverrideSq;
 
-void CutsceneShake_GaussianSmooth(int, int, float *, float *);
+class CCArea;
 
-void CutsceneShake_MakeOctaveNoise(unsigned int, float, bool, float, int, float, float *, int);
+class Conversation;
 
-__declspec(align(16)) struct BoundsVec4
+namespace Gff4
 {
-    float x, y, z, w;
+class StructReader;
+
+} // namespace Gff4
+
+namespace Graphics
+{
+class ISceneInstance;
+
+} // namespace Graphics
+
+namespace EC
+{
+namespace Cutscene
+{
+class Curve;
+
+} // namespace Cutscene
+} // namespace EC
+// Initialize the position components without changing the homogeneous
+// component.
+__forceinline float InitializePosition(Math::Vector4f &position)
+{
+    position.x = 0;
+    position.y = 0;
+    position.z = 0;
+    return 0;
+}
+
+static __forceinline void ClearActions(Gff4::ListPtr &actions)
+{
+    actions.list = 0;
+    actions.block = 0;
+    actions.imageSize = 0;
+}
+
+struct GffImageSpan
+{
+    unsigned int *data;
+    unsigned int size;
 };
 
-struct BoundsVec4u
+__forceinline bool ValidImage(const GffImageSpan &image)
 {
-    float x, y, z, w;
-    __forceinline BoundsVec4u()
-    {
-    }
-    __forceinline BoundsVec4u(float a, float b, float c) : x(a), y(b), z(c)
-    {
-    }
-};
+    return image.data && image.size > 0x1c && image.data[0] == 0x20464647 && image.data[1] == 0x302e3456;
+}
+
+typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
 
 // FUNCTION: 0x007D2170
 char Stage::GetBounds(float *stagePosition, const Quaternion *stageOrientation, float *outMin, float *outMax)
@@ -3337,66 +3400,6 @@ char Stage::GetBounds(float *stagePosition, const Quaternion *stageOrientation, 
     outMax[2] = outMax[2] + 1.0f;
     return 1;
 }
-
-extern float g_shadowRangeOverrideSq;
-
-class CCArea;
-
-class Conversation;
-
-namespace Gff4
-{
-class StructReader;
-
-}
-
-namespace Graphics
-{
-class ISceneInstance;
-
-}
-
-namespace EC
-{
-namespace Cutscene
-{
-class Actor;
-
-class Curve;
-
-} // namespace Cutscene
-
-} // namespace EC
-
-// Initialize the position components without changing the homogeneous
-// component.
-__forceinline float InitializePosition(Math::Vector4f &position)
-{
-    position.x = 0;
-    position.y = 0;
-    position.z = 0;
-    return 0;
-}
-
-static __forceinline void ClearActions(Gff4::ListPtr &actions)
-{
-    actions.list = 0;
-    actions.block = 0;
-    actions.imageSize = 0;
-}
-
-struct GffImageSpan
-{
-    unsigned int *data;
-    unsigned int size;
-};
-
-__forceinline bool ValidImage(const GffImageSpan &image)
-{
-    return image.data && image.size > 0x1c && image.data[0] == 0x20464647 && image.data[1] == 0x302e3456;
-}
-
-typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
 
 // From src/Conversation/0x007D2350_EC_Cutscene_Curve_Curve.cpp
 // FUNCTION: 0x007D2350
@@ -3912,9 +3915,7 @@ void Actor::ActionLinkToActor::Reset()
 }
 
 } // namespace Cutscene
-
 } // namespace EC
-
 // FUNCTION: 0x007D3600
 void *EC::Cutscene::Actor::GetStagePlacePosition(void *out, void *placeTag)
 {
@@ -3931,21 +3932,6 @@ void *EC::Cutscene::Actor::GetStagePlacePosition(void *out, void *placeTag)
 // From src/Conversation/0x007D3830_EC_Cutscene_VectorContains.cpp
 // FUNCTION: 0x007D3830 ECBase::ECDynArray<float>::VectorContains
 template bool ECBase::ECDynArray<float>::VectorContains(const float &);
-
-// FUNCTION: 0x007CD930 std::_Find<EC::Cutscene::Actor::ClipRecord *,EC::Cutscene::Actor::ClipRecord>
-template <>
-inline EC::Cutscene::Actor::ClipRecord *std::_Find(EC::Cutscene::Actor::ClipRecord *first,
-                                                   EC::Cutscene::Actor::ClipRecord *last,
-                                                   const EC::Cutscene::Actor::ClipRecord &val)
-{
-    for (; first != last; ++first)
-    {
-        if (first->name == val.name && first->desc == val.desc && first->f38 == val.f38 && first->f3c == val.f3c &&
-            first->i40 == val.i40)
-            break;
-    }
-    return first;
-}
 
 // From src/Conversation/0x007D3910_EC_Cutscene_VectorIndexOf.cpp
 // FUNCTION: 0x007D3910
@@ -4156,9 +4142,7 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
 }
 
 } // namespace Cutscene
-
 } // namespace EC
-
 // FUNCTION: 0x007D4220
 void EC::Cutscene::Actor::SetVisible(bool visible)
 {
@@ -4292,9 +4276,7 @@ void Actor::ActionChangeVisibility::Reset()
 }
 
 } // namespace Cutscene
-
 } // namespace EC
-
 // From
 // src/Conversation/0x007D4500_EC_Cutscene_Actor_ActionFrameBufferEffect_Update.cpp
 // FUNCTION: 0x007D4500
@@ -4542,9 +4524,7 @@ void Actor::ActionLinkToActor::CollectDependencies(void *actorList)
 }
 
 } // namespace Cutscene
-
 } // namespace EC
-
 // From
 // src/Conversation/0x007D7640_EC_Cutscene_Actor_FollowerAniHackEntry_FollowerAniHackEntry.cpp
 // FUNCTION: 0x007D7640
@@ -5101,12 +5081,12 @@ EC::Cutscene::Actor::ActionPlayAnimation::~ActionPlayAnimation()
     Actor *a = actor;
     a->RemoveAnimation(&a->player->blendtreeName, &name28);
 }
-#pragma inline_depth()
 
 namespace EC
 {
 namespace Cutscene
 {
+#pragma inline_depth()
 // FUNCTION: 0x007D9660
 Actor::ActionLinkToActor::~ActionLinkToActor()
 {
@@ -5114,9 +5094,7 @@ Actor::ActionLinkToActor::~ActionLinkToActor()
 }
 
 } // namespace Cutscene
-
 } // namespace EC
-
 // FUNCTION: 0x007D96D0
 EC::Cutscene::Actor::ActionFrameBufferEffect::~ActionFrameBufferEffect()
 {

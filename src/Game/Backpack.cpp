@@ -39,18 +39,18 @@ void Backpack::SaveEmpty(void *saveStruct)
     ItemLocation::SaveEmptyItemList(saveStruct, 0x3f52);
 }
 
-// From src/Game/0x0080D1B0_Backpack_Backpack.cpp
-// FUNCTION: 0x0080D1B0
-Backpack::~Backpack()
-{
-}
-
-// From src/Game/0x0080D220_Backpack_Backpack.cpp
-
 // FUNCTION: 0x0080D1A0
 void Backpack::OnItemAdded(void *)
 {
     dirty = true;
+}
+
+// From src/Game/0x0080D220_Backpack_Backpack.cpp
+
+// From src/Game/0x0080D1B0_Backpack_Backpack.cpp
+// FUNCTION: 0x0080D1B0
+Backpack::~Backpack()
+{
 }
 
 // FUNCTION: 0x0080D220

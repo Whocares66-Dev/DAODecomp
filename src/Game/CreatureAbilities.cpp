@@ -24,9 +24,11 @@ using ECBase::ECString;
 extern ECString g_emptyString;
 
 extern CRules *g_rules;
+
 extern const unsigned int g_quickbarFieldIds[5] = {16308, 16313, 16314, 16315, 16316};
 
 typedef Map<int, QuickslotEntry *> QuickbarMap;
+
 typedef ECBase::ECDynArray<AbilityInstance *> AbilityInstanceList;
 
 // Specialized in src/Core/ECDynArray.cpp (0x0062D2A0, default element {0, -1}).
@@ -35,8 +37,8 @@ template <> ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count);
 namespace Destroyer
 {
 void __fastcall AddAbilityInstance(std::list<DestroyerHelperBase *> *helpers, void *, AbilityInstance *instance);
-}
 
+} // namespace Destroyer
 static __forceinline C2DASource *FindTableByName(GdaStore *store, const ECString &name)
 {
     return store->FindTableByName(const_cast<ECString *>(&name));
@@ -316,6 +318,42 @@ void CreatureAbilities::SetInstanceError(int abilityId, int errorStrRef, ECStrin
     }
 }
 
+template <>
+void __fastcall CreatureAbilities::DeleteAndClearMap<int, QuickslotEntry *>(std::map<int, QuickslotEntry *> &entries);
+
+typedef QuickbarMap::Tree::_Mybase QuickbarTree;
+
+template <> __declspec(noinline) void QuickbarTree::const_iterator::_Inc()
+{
+    _SCL_SECURE_VALIDATE(this->_Mycont != NULL);
+    if (_Isnil(_Ptr))
+    {
+        _SCL_SECURE_OUT_OF_RANGE;
+    }
+    else if (!_Isnil(_Right(_Ptr)))
+        _Ptr = _Min(_Right(_Ptr));
+    else
+    {
+        _Nodeptr p;
+        while (!_Isnil(p = _Parent(_Ptr)) && _Ptr == _Right(p))
+            _Ptr = p;
+        _Ptr = p;
+    }
+}
+
+// FUNCTION: 0x0062B020
+template <>
+void __fastcall CreatureAbilities::DeleteAndClearMap<int, QuickslotEntry *>(std::map<int, QuickslotEntry *> &entries)
+{
+    for (std::map<int, QuickslotEntry *>::iterator it = entries.begin(); it != entries.end(); ++it)
+    {
+        delete it->second;
+    }
+    entries.clear();
+}
+
+static __declspec(noinline) void __fastcall EraseQuickslot(QuickbarMap *bar, void *, const int &key);
+
 // FUNCTION: 0x0062B1E0
 void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
 {
@@ -384,7 +422,48 @@ void CreatureAbilities::SaveQuickbars(Gff4::BlockRef *saveStruct)
         SaveQuickbarString(*saveStruct, 0x3fd4, GetModuleOverrideListWithCurrent());
 }
 
-static __declspec(noinline) void __fastcall EraseQuickslot(QuickbarMap *bar, void *, const int &key);
+namespace
+{
+// 0x0062BCA0 (unnamed): delete the cursor's entry, erase it, invalidate the cursor
+struct QuickbarSlots : QuickbarMap
+{
+    void Release(Iterator &cursor);
+};
+
+} // namespace
+// FUNCTION: 0x0062BFA0
+void CreatureAbilities::RemoveQuickslotsFor(int abilityId, ECString *itemTag)
+{
+    QuickbarMap &bar = quickbars[activeQuickbar];
+    QuickbarMap::Iterator cursor((QuickbarMap::Iterator::UninitTag()));
+    QuickslotArray *table = quickSlots.GetValueAddress();
+    if (!bar.entries.empty())
+    {
+        cursor.it = bar.entries.begin();
+        cursor.valid = true;
+        do
+        {
+            QuickslotEntry *entry = bar.Value(cursor);
+            if (entry && entry->abilityId == abilityId && (!itemTag || *itemTag == entry->name))
+            {
+                (*table)[bar.Key(cursor)].Set(0);
+                static_cast<QuickbarSlots &>(bar).Release(cursor);
+                if (bar.entries.empty())
+                    return;
+                cursor.it = bar.entries.begin();
+                cursor.valid = true;
+            }
+            else
+            {
+                if (!cursor.valid)
+                    return;
+                ++cursor.it;
+                if (cursor.it == bar.entries.end())
+                    return;
+            }
+        } while (cursor.valid);
+    }
+}
 
 // FUNCTION: 0x0062C0F0
 void CreatureAbilities::ClearQuickslot(unsigned int slot)
@@ -402,6 +481,32 @@ void CreatureAbilities::ClearQuickslot(unsigned int slot)
     eraseSlot(bar, reinterpret_cast<const int &>(slot));
 }
 
+static __declspec(noinline) void __fastcall EraseQuickslot(QuickbarMap *bar, void *, const int &key)
+{
+    QuickbarMap::Tree::iterator it;
+    it = bar->entries.find(key);
+    if (it != bar->entries.end())
+    {
+        delete it->second;
+        bar->entries.erase(it);
+    }
+}
+
+// From src/Game/0x0062BFA0_CreatureAbilities_RemoveQuickslotsFor.cpp
+
+namespace
+{
+void QuickbarSlots::Release(Iterator &cursor)
+{
+    if (cursor.valid)
+    {
+        delete cursor.it->second;
+        entries.erase(cursor.it);
+        cursor.valid = false;
+    }
+}
+
+} // namespace
 // FUNCTION: 0x0062C3D0
 void CreatureAbilities::LoadQuickbars(Gff4::BlockRef *saveStruct)
 {
@@ -514,73 +619,6 @@ void CreatureAbilities::RemoveAbility(int abilityId, int type, void *tag)
     }
 }
 
-static __declspec(noinline) void __fastcall EraseQuickslot(QuickbarMap *bar, void *, const int &key)
-{
-    QuickbarMap::Tree::iterator it;
-    it = bar->entries.find(key);
-    if (it != bar->entries.end())
-    {
-        delete it->second;
-        bar->entries.erase(it);
-    }
-}
-
-// From src/Game/0x0062BFA0_CreatureAbilities_RemoveQuickslotsFor.cpp
-namespace
-{
-// 0x0062BCA0 (unnamed): delete the cursor's entry, erase it, invalidate the cursor
-struct QuickbarSlots : QuickbarMap
-{
-    void Release(Iterator &cursor);
-};
-void QuickbarSlots::Release(Iterator &cursor)
-{
-    if (cursor.valid)
-    {
-        delete cursor.it->second;
-        entries.erase(cursor.it);
-        cursor.valid = false;
-    }
-}
-} // namespace
-
-// FUNCTION: 0x0062BFA0
-void CreatureAbilities::RemoveQuickslotsFor(int abilityId, ECString *itemTag)
-{
-    QuickbarMap &bar = quickbars[activeQuickbar];
-    QuickbarMap::Iterator cursor((QuickbarMap::Iterator::UninitTag()));
-    QuickslotArray *table = quickSlots.GetValueAddress();
-    if (!bar.entries.empty())
-    {
-        cursor.it = bar.entries.begin();
-        cursor.valid = true;
-        do
-        {
-            QuickslotEntry *entry = bar.Value(cursor);
-            if (entry && entry->abilityId == abilityId && (!itemTag || *itemTag == entry->name))
-            {
-                (*table)[bar.Key(cursor)].Set(0);
-                static_cast<QuickbarSlots &>(bar).Release(cursor);
-                if (bar.entries.empty())
-                    return;
-                cursor.it = bar.entries.begin();
-                cursor.valid = true;
-            }
-            else
-            {
-                if (!cursor.valid)
-                    return;
-                ++cursor.it;
-                if (cursor.it == bar.entries.end())
-                    return;
-            }
-        } while (cursor.valid);
-    }
-}
-
-template <>
-void __fastcall CreatureAbilities::DeleteAndClearMap<int, QuickslotEntry *>(std::map<int, QuickslotEntry *> &entries);
-
 // FUNCTION: 0x0062D380
 CreatureAbilities::~CreatureAbilities()
 {
@@ -595,18 +633,6 @@ CreatureAbilities::~CreatureAbilities()
         DeleteAndClearMap(quickbars[i].entries);
 }
 
-// FUNCTION: 0x0062E460
-CreatureAbilities::CreatureAbilities()
-    : quickbarLocked(false), quickSlots(QuickslotArray(0)), quickslotsDirty(true), autoLevelUp(0),
-      spells(AbilityInstanceList(0)), talents(AbilityInstanceList(0)), skills(AbilityInstanceList(0)),
-      itemAbilities(AbilityInstanceList(0)), talentChains(ECBase::ECDynArray<AbilityGUIInfo *>(0)),
-      spellChains(ECBase::ECDynArray<AbilityGUIInfo *>(0)), skillChains(ECBase::ECDynArray<AbilityGUIInfo *>(0)),
-      lastQueuedAbilities(0), activeQuickbar(0)
-{
-    quickSlots.GetValueAddress()->Resize(0x32);
-    quickSlots.NotifyObservers();
-}
-
 // From src/Game/0x0062E680_CreatureAbilities_RebuildMovieQuickSlots.cpp
 // the slot vector's size() is an out-of-line call (0x005DE880) here without poisoning vector COMDATs.
 static __forceinline std::vector<CreatureAbilities::QuickslotAttribute>::size_type QuickslotVectorSize(
@@ -614,119 +640,6 @@ static __forceinline std::vector<CreatureAbilities::QuickslotAttribute>::size_ty
 {
     __pragma(inline_depth(0)) std::vector<CreatureAbilities::QuickslotAttribute>::size_type n = v->size();
     __pragma(inline_depth(255)) return n;
-}
-
-// FUNCTION: 0x0062E680
-void CreatureAbilities::RebuildMovieQuickSlots()
-{
-    if (quickslotsDirty)
-    {
-        QuickslotArray *slots = quickSlots.GetValueAddress();
-        QuickbarMap *bar = &quickbars[activeQuickbar];
-        unsigned int idx = 0;
-        if (QuickslotVectorSize(slots) > idx)
-        {
-            do
-            {
-                AbilityInstance *value = 0;
-                int key = (int)idx;
-                QuickbarMap::Tree::iterator it;
-                it = bar->entries.find(key);
-                QuickbarMap *fallback = bar;
-                QuickbarMap::Tree::iterator end = fallback->entries.end();
-                QuickslotEntry *e = *(it != end ? &it->second : &fallback->defaultValue);
-                if (e != 0 && e->abilityId != 0)
-                {
-                    value = FindInstance(e->abilityId, &e->name);
-                    if (value == 0)
-                    {
-                        if (e->resRef.IsNotEmpty())
-                        {
-                            value = reinterpret_cast<AbilityChains *>(this)->CreateAbilityInstance(
-                                e->abilityId, 0, e->name, reinterpret_cast<ResRef *>(&e->resRef));
-                        }
-                    }
-                }
-                (*slots)[idx].Set(value);
-                idx = idx + 1;
-            } while (idx < QuickslotVectorSize(slots));
-        }
-        quickslotsDirty = false;
-    }
-}
-
-static __forceinline Elem8 &QueuedEntry(QueuedAbilityList &entries, unsigned int index)
-{
-    return index < entries.InlineSize() ? entries.CheckedAt(index) : AbilityChains::s_outOfRangeEntry;
-}
-
-static __forceinline ECBase::ECString *QueuedItemTag(unsigned int itemId)
-{
-    ECBase::ECString *tag = 0;
-    if (itemId != -1)
-    {
-        CCItem *item = g_clientExoApp->GetItemById(itemId);
-        if (item)
-            tag = &item->tagText;
-    }
-    return tag;
-}
-
-// FUNCTION: 0x004E7DE0 ECBase::ECDynArray<std::pair<unsigned int,unsigned int>>::operator=
-// FUNCTION: 0x0062E7D0
-void CreatureAbilities::RefreshReadyFlags(QueuedAbilityList *list)
-{
-    for (unsigned int i = 0; i < list->size(); ++i)
-    {
-        int id = QueuedEntry(*list, i).first;
-        AbilityInstance *ability = FindInstance(id, QueuedItemTag(QueuedEntry(*list, i).second));
-        if (ability)
-        {
-            float time = ability->cooldownEntry ? ability->cooldownEntry->timeLeft.Get() : 0.0f;
-            ability->pendingActivation.Set(time == 0.0f && ability->status.Get() == 0 && ability->isError.Get() == 0 &&
-                                           ability->isWarning.Get() == 0);
-        }
-    }
-    QueuedAbilityList removed = AbilityChains::CollectEntriesNotIn(list, &lastQueuedAbilities);
-    for (unsigned int j = 0; j < removed.InlineSize(); ++j)
-    {
-        int id = QueuedEntry(removed, j).first;
-        AbilityInstance *ability = FindInstance(id, QueuedItemTag(QueuedEntry(removed, j).second));
-        if (ability)
-            ability->pendingActivation.Set(0);
-    }
-    lastQueuedAbilities = *list;
-}
-
-typedef QuickbarMap::Tree::_Mybase QuickbarTree;
-template __declspec(noinline) void QuickbarTree::_Erase(_Nodeptr);
-template <> __declspec(noinline) void QuickbarTree::const_iterator::_Inc()
-{
-    _SCL_SECURE_VALIDATE(this->_Mycont != NULL);
-    if (_Isnil(_Ptr))
-    {
-        _SCL_SECURE_OUT_OF_RANGE;
-    }
-    else if (!_Isnil(_Right(_Ptr)))
-        _Ptr = _Min(_Right(_Ptr));
-    else
-    {
-        _Nodeptr p;
-        while (!_Isnil(p = _Parent(_Ptr)) && _Ptr == _Right(p))
-            _Ptr = p;
-        _Ptr = p;
-    }
-}
-
-// FUNCTION: 0x0062B020
-template <>
-void __fastcall CreatureAbilities::DeleteAndClearMap<int, QuickslotEntry *>(std::map<int, QuickslotEntry *> &entries)
-{
-    for (std::map<int, QuickslotEntry *>::iterator it = entries.begin(); it != entries.end(); ++it)
-    {
-        delete it->second;
-    }
-    entries.clear();
 }
 
 template <> inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress()
@@ -770,4 +683,100 @@ void CreatureAbilities::AddOrUpdateInstance(int abilityId, int type, unsigned in
         instance->sourceItemName.Set(*itemName->GetText());
     }
     instance->SetCooldownEntry(static_cast<CooldownEntry *>(cooldown));
+}
+
+static __forceinline Elem8 &QueuedEntry(QueuedAbilityList &entries, unsigned int index)
+{
+    return index < entries.InlineSize() ? entries.CheckedAt(index) : AbilityChains::s_outOfRangeEntry;
+}
+
+static __forceinline ECBase::ECString *QueuedItemTag(unsigned int itemId)
+{
+    ECBase::ECString *tag = 0;
+    if (itemId != -1)
+    {
+        CCItem *item = g_clientExoApp->GetItemById(itemId);
+        if (item)
+            tag = &item->tagText;
+    }
+    return tag;
+}
+
+// FUNCTION: 0x0062E460
+CreatureAbilities::CreatureAbilities()
+    : quickbarLocked(false), quickSlots(QuickslotArray(0)), quickslotsDirty(true), autoLevelUp(0),
+      spells(AbilityInstanceList(0)), talents(AbilityInstanceList(0)), skills(AbilityInstanceList(0)),
+      itemAbilities(AbilityInstanceList(0)), talentChains(ECBase::ECDynArray<AbilityGUIInfo *>(0)),
+      spellChains(ECBase::ECDynArray<AbilityGUIInfo *>(0)), skillChains(ECBase::ECDynArray<AbilityGUIInfo *>(0)),
+      lastQueuedAbilities(0), activeQuickbar(0)
+{
+    quickSlots.GetValueAddress()->Resize(0x32);
+    quickSlots.NotifyObservers();
+}
+
+template __declspec(noinline) void QuickbarTree::_Erase(_Nodeptr);
+
+// FUNCTION: 0x0062E680
+void CreatureAbilities::RebuildMovieQuickSlots()
+{
+    if (quickslotsDirty)
+    {
+        QuickslotArray *slots = quickSlots.GetValueAddress();
+        QuickbarMap *bar = &quickbars[activeQuickbar];
+        unsigned int idx = 0;
+        if (QuickslotVectorSize(slots) > idx)
+        {
+            do
+            {
+                AbilityInstance *value = 0;
+                int key = (int)idx;
+                QuickbarMap::Tree::iterator it;
+                it = bar->entries.find(key);
+                QuickbarMap *fallback = bar;
+                QuickbarMap::Tree::iterator end = fallback->entries.end();
+                QuickslotEntry *e = *(it != end ? &it->second : &fallback->defaultValue);
+                if (e != 0 && e->abilityId != 0)
+                {
+                    value = FindInstance(e->abilityId, &e->name);
+                    if (value == 0)
+                    {
+                        if (e->resRef.IsNotEmpty())
+                        {
+                            value = reinterpret_cast<AbilityChains *>(this)->CreateAbilityInstance(
+                                e->abilityId, 0, e->name, reinterpret_cast<ResRef *>(&e->resRef));
+                        }
+                    }
+                }
+                (*slots)[idx].Set(value);
+                idx = idx + 1;
+            } while (idx < QuickslotVectorSize(slots));
+        }
+        quickslotsDirty = false;
+    }
+}
+
+// FUNCTION: 0x004E7DE0 ECBase::ECDynArray<std::pair<unsigned int,unsigned int>>::operator=
+// FUNCTION: 0x0062E7D0
+void CreatureAbilities::RefreshReadyFlags(QueuedAbilityList *list)
+{
+    for (unsigned int i = 0; i < list->size(); ++i)
+    {
+        int id = QueuedEntry(*list, i).first;
+        AbilityInstance *ability = FindInstance(id, QueuedItemTag(QueuedEntry(*list, i).second));
+        if (ability)
+        {
+            float time = ability->cooldownEntry ? ability->cooldownEntry->timeLeft.Get() : 0.0f;
+            ability->pendingActivation.Set(time == 0.0f && ability->status.Get() == 0 && ability->isError.Get() == 0 &&
+                                           ability->isWarning.Get() == 0);
+        }
+    }
+    QueuedAbilityList removed = AbilityChains::CollectEntriesNotIn(list, &lastQueuedAbilities);
+    for (unsigned int j = 0; j < removed.InlineSize(); ++j)
+    {
+        int id = QueuedEntry(removed, j).first;
+        AbilityInstance *ability = FindInstance(id, QueuedItemTag(QueuedEntry(removed, j).second));
+        if (ability)
+            ability->pendingActivation.Set(0);
+    }
+    lastQueuedAbilities = *list;
 }

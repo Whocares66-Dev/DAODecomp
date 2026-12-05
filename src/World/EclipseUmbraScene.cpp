@@ -28,7 +28,6 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include <intrin.h>
 #include "Graphics/ISceneInstance.h"
-
 #pragma intrinsic(_ReadWriteBarrier)
 
 typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;
@@ -84,7 +83,7 @@ namespace SpeedTree
 {
 void SetCameraAndLodFactor(Graphics::ICamera *camera);
 
-}
+} // namespace SpeedTree
 
 namespace Renderer
 {
@@ -114,6 +113,9 @@ static __forceinline void SetRenderableFlags(Graphics::IRenderableNode *node, un
         node->SyncUmbraProperties(oldFlags);
     }
 }
+
+// The local class's destructor, out of line: a jump into the imported Umbra::Commander::~Commander.
+// FUNCTION: 0x004662A0 NullCommander::~NullCommander
 
 // FUNCTION: 0x00466820
 void EclipseUmbraScene::ClearObjectVisibleFlag(Graphics::IBaseObject *object)
@@ -155,9 +157,6 @@ void EclipseUmbraScene::BuildSceneDatabase()
     camera->setParameters(graphics->vf40(), g_graphics->GetFrequency(), 3, 1.0f, 1.0f);
     camera->resolveVisibility(&commander, 1, 0.0f);
 }
-
-// The local class's destructor, out of line: a jump into the imported Umbra::Commander::~Commander.
-// FUNCTION: 0x004662A0 NullCommander::~NullCommander
 
 // FUNCTION: 0x00466930
 bool EclipseUmbraScene::ApplyCutoffToMesh(GraphicsStructures::ObjectNodeMesh *meshNode)
@@ -463,7 +462,6 @@ EclipseUmbraScene::~EclipseUmbraScene()
 }
 
 } // namespace Renderer
-
 extern "C" unsigned long __stdcall GetTickCount();
 
 extern float g_emitterLodDistance0[3];
@@ -942,4 +940,5 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
         }
     }
 }
+
 } // namespace Renderer

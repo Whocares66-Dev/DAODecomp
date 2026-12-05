@@ -424,7 +424,7 @@ namespace Data
 {
 float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset);
 
-}
+} // namespace Data
 
 namespace Gff4
 {
@@ -437,7 +437,6 @@ void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
 unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 
 } // namespace Gff4
-
 template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
 
 #include "Animation/KeyTrack.h"
@@ -458,17 +457,14 @@ __forceinline float InverseRoot(float value)
 }
 
 } // namespace
-
-namespace Animation
-{
-} // namespace Animation
-
 #include "ECBase/ECDynArrayOps.h"
 #include "SaveGame.h"
 #include "Resources.h"
 
 using ECBase::ECDynArray;
+
 using ECBase::ECString;
+
 using SmartData::Attribute;
 
 static __forceinline void RegisterConversationLines(SmartData::SmartObject *object, const ECBase::ECString &name,
@@ -488,7 +484,6 @@ void StringToUint16(const ECBase::ECString &text, unsigned short *value);
 void Uint16ToString(unsigned short *value, ECBase::ECString *outString);
 
 } // namespace Convert
-
 #include "TutorialControl.h"
 #include "Store.h"
 #include "IGUISystem.h"
@@ -1576,14 +1571,15 @@ extern __declspec(selectany) void (ECBase::ECDynArray<Attribute<TlkString> >::*c
     unsigned int) = &ECBase::ECDynArray<Attribute<TlkString> >::Resize;
 
 // FUNCTION: 0x006F1660 ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray
+
 namespace ECBase
 {
 template <> __forceinline void ECDynArrayResizeDefault(std::vector<Attribute<TlkString> > &v, unsigned int n)
 {
     static_cast<ECDynArray<Attribute<TlkString> > &>(v).Resize(n);
 }
-} // namespace ECBase
 
+} // namespace ECBase
 // FUNCTION: 0x006F1CF0
 void Journal::AddEntry(const ECBase::ECString &resRef, const LocString &name, const LocString &description,
                        const ECBase::ECString &parentPlot, const ECBase::ECString &areaTag,
@@ -2517,6 +2513,16 @@ void Journal::RemovePlotDestination(ECBase::ECString *tag, ECBase::ECString *plo
     RebuildPlotDestinations();
 }
 
+// FUNCTION: 0x006F5C90
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned short, SmartData::NoMemberLookup>::GetText()
+{
+    ECBase::ECString text;
+    unsigned short value = Get();
+    Convert::Uint16ToString(&value, &text);
+    return text;
+}
+
 // FUNCTION: 0x006F5D20
 void Journal::RegisterHandler_SetActiveQuestMessage()
 {
@@ -2532,16 +2538,6 @@ void Journal::RegisterHandler_SetActiveQuestMessage()
         SetActiveQuestMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     AsRegistry(this)->Register(StaticClassInfo(), &SetActiveQuestMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x006F5C90
-template <>
-inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned short, SmartData::NoMemberLookup>::GetText()
-{
-    ECBase::ECString text;
-    unsigned short value = Get();
-    Convert::Uint16ToString(&value, &text);
-    return text;
 }
 
 void EmitAttributeUint16GetText(SmartData::Attribute<unsigned short, SmartData::NoMemberLookup> *a)

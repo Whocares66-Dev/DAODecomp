@@ -136,7 +136,6 @@
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
-
 #pragma intrinsic(_WriteBarrier)
 
 namespace EC
@@ -145,10 +144,8 @@ namespace Cutscene
 {
 template <class T> T *__fastcall VectorBackOrDefault(std::vector<T> *times);
 
-}
-
+} // namespace Cutscene
 } // namespace EC
-
 template __declspec(noinline) bool std::vector<float>::empty() const;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -313,7 +310,6 @@ static __forceinline bool IsPartyLeader(CCObject *object)
 }
 
 } // namespace
-
 extern const double g_secondsPerAnimationFrame;
 
 template __declspec(noinline) void std::list<EC::Cutscene::Actor *>::push_back(EC::Cutscene::Actor *const &);
@@ -324,10 +320,8 @@ namespace Cutscene
 {
 template <class T> int __fastcall VectorContains(std::vector<T> *records, void *, const T *value);
 
-}
-
+} // namespace Cutscene
 } // namespace EC
-
 template <>
 __forceinline EC::Cutscene::Actor::Action *&ECBase::ECDynArray<EC::Cutscene::Actor::Action *>::operator[](unsigned i)
 {
@@ -392,6 +386,17 @@ void *CutscenePlayer::AddActor(void *gff4Struct)
 }
 
 extern float g_shadowRangeOverrideSq;
+
+// FUNCTION: 0x007E0DD0
+template <> FollowerMap::WStringMap(FollowerEntry value)
+{
+    defaultValue = value;
+}
+
+// FUNCTION: 0x007E0E90
+template <> FollowerMap::~WStringMap()
+{
+}
 
 // NONMATCHING: 2 bytes differ; canonical return-by-value Quaternion::FromYawPitchRoll swaps its temporary stack slot (-80) with results.rotated (-64)
 // FUNCTION: 0x007E10A0
@@ -678,17 +683,6 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
     state = 0;
 }
 
-// FUNCTION: 0x007E0DD0
-template <> FollowerMap::WStringMap(FollowerEntry value)
-{
-    defaultValue = value;
-}
-
-// FUNCTION: 0x007E0E90
-template <> FollowerMap::~WStringMap()
-{
-}
-
 static FollowerMap s_followerAniHackEntries((FollowerEntry()));
 
 template __declspec(noinline) FollowerEntry &FollowerMap::Map::operator[](const ECBase::ECString &);
@@ -807,13 +801,13 @@ namespace Gff4
 {
 class StructReader;
 
-}
+} // namespace Gff4
 
 namespace Graphics
 {
 class ISceneInstance;
 
-}
+} // namespace Graphics
 
 namespace EC
 {
@@ -824,9 +818,7 @@ class Actor;
 class Curve;
 
 } // namespace Cutscene
-
 } // namespace EC
-
 // Initialize the position components without changing the homogeneous
 // component.
 __forceinline float InitializePosition(Math::Vector4f &position)

@@ -113,7 +113,6 @@ static __forceinline bool TrySetModuleName(GuiMovie *movie)
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
 #include "ECBase/ECDynArrayOps.h"
-
 #ifdef GetClassInfo
 #undef GetClassInfo
 #endif
@@ -239,7 +238,6 @@ __forceinline void PushBackInt(ECBase::ECDynArray<int> &v, const int &val)
 }
 
 } // namespace
-
 typedef Messages::Private::MemberFunctionMessageHandler<CCItem, RepairItemMessage, &CCItem::HandleMessage>
     RepairItemHandler;
 
@@ -285,6 +283,39 @@ __forceinline CResRef MakeResRef(const ECBase::ECString *name)
 __forceinline CCItem *CreateItemFromTemplate(const CResRef &rr, const ECBase::ECString &empty)
 {
     return CCItem::CreateFromTemplate((void *)&rr, (void *)&empty);
+}
+
+// The folded icon accessor at 0x00403C70 stays out of line, but VC8 needs
+// its body here to reproduce the caller's stack-slot allocation.
+template <> inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress()
+{
+    return &value;
+}
+
+// FUNCTION: 0x00524E30
+GuiExternal::SendMessageResult GuiExternal::BuildSendMessage(const GFxValue *args, unsigned int count)
+{
+    if (args != 0 && count > 0)
+    {
+        ECBase::ECString whole(args->GetString());
+        unsigned int dot = (unsigned int)whole.find_last_of(L".", 0xffffffff);
+        ECBase::ECString head = whole.CheckedSubstring(0, dot);
+        ECBase::ECString tail = whole.CheckedSubstring(dot + 1, 0xffffffff);
+        SmartData::IAttribute *token = SmartData::TokenManager::Get()->Find(head, 0);
+        if (token != 0)
+        {
+            Messages::MessageReceiver *receiver = (Messages::MessageReceiver *)token->GetOwner();
+            if (receiver != 0)
+            {
+                Messages::Message *message = Messages::FromGFxValues(tail, (void *)(args + 1), count - 1);
+                if (message != 0)
+                {
+                    return SendMessageResult(receiver, message);
+                }
+            }
+        }
+    }
+    return SendMessageResult(0, 0);
 }
 
 // FUNCTION: 0x00713F00
@@ -339,18 +370,23 @@ void GuiExternal::GetGender(GuiMovie *movie, const GFxValue *args, unsigned int 
     }
 }
 
-// FUNCTION: 0x007141A0
-LocString CCItem::GetDescription()
-{
-    return *description.GetValueAddress();
-}
-
 // 0x007A83C0 CCItem::AddReservationIfAbsent left standalone: genuine
 // TU-boundary COMDAT mismatch (in its original TU at 0x007A8xxx,
 // std::vector<unsigned int>::push_back folded to 0x006F1340, whereas in
 // CCItem.cpp's TU std::vector<unsigned int>::push_back is 0x0049D170).
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
+// FUNCTION: 0x007141A0
+LocString CCItem::GetDescription()
+{
+    return *description.GetValueAddress();
+}
+
+static __forceinline AbilityInstance *ResolveAbilityInstance(const SmartData::TokenPath &path)
+{
+    return static_cast<AbilityInstance *>(SmartData::TokenManager::Get()->ResolvePath(path, 0));
+}
 
 // FUNCTION: 0x007141F0
 void GuiExternal::GetItemAttributes(GuiMovie *movie, const GFxValue *args)
@@ -379,44 +415,6 @@ void GuiExternal::GetItemAttributes(GuiMovie *movie, const GFxValue *args)
         movie->GetMovieView()->SetVariableArray(GFxMovie::SA_Value, "_root.ReturnedItemAttributes", 0, values, 17,
                                                 GFxMovie::SV_Sticky);
     }
-}
-
-// The folded icon accessor at 0x00403C70 stays out of line, but VC8 needs
-// its body here to reproduce the caller's stack-slot allocation.
-template <> inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress()
-{
-    return &value;
-}
-
-static __forceinline AbilityInstance *ResolveAbilityInstance(const SmartData::TokenPath &path)
-{
-    return static_cast<AbilityInstance *>(SmartData::TokenManager::Get()->ResolvePath(path, 0));
-}
-
-// FUNCTION: 0x00524E30
-GuiExternal::SendMessageResult GuiExternal::BuildSendMessage(const GFxValue *args, unsigned int count)
-{
-    if (args != 0 && count > 0)
-    {
-        ECBase::ECString whole(args->GetString());
-        unsigned int dot = (unsigned int)whole.find_last_of(L".", 0xffffffff);
-        ECBase::ECString head = whole.CheckedSubstring(0, dot);
-        ECBase::ECString tail = whole.CheckedSubstring(dot + 1, 0xffffffff);
-        SmartData::IAttribute *token = SmartData::TokenManager::Get()->Find(head, 0);
-        if (token != 0)
-        {
-            Messages::MessageReceiver *receiver = (Messages::MessageReceiver *)token->GetOwner();
-            if (receiver != 0)
-            {
-                Messages::Message *message = Messages::FromGFxValues(tail, (void *)(args + 1), count - 1);
-                if (message != 0)
-                {
-                    return SendMessageResult(receiver, message);
-                }
-            }
-        }
-    }
-    return SendMessageResult(0, 0);
 }
 
 // FUNCTION: 0x00714570
