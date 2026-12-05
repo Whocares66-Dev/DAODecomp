@@ -75,6 +75,10 @@ template <> inline __declspec(noinline) unsigned short Attribute<unsigned short,
 {
     return this->value;
 }
+template <> ECBase::ECString Attribute<short, NoMemberLookup>::GetText();
+template <> ECBase::ECString Attribute<unsigned char, NoMemberLookup>::GetText();
+template <> ECBase::ECString Attribute<AbilityInstance *, PointerMemberLookup>::GetText();
+template <> ECBase::ECString Attribute<GUI::DragData *, PointerMemberLookup>::GetText();
 } // namespace SmartData
 
 typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > AttributeMembers;

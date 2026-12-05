@@ -57,6 +57,17 @@ unsigned int SetActiveQuestMessage::GetType::s_guard;
 #include "Map.h"
 #include "Gff4/BlockRef.h"
 
+template <>
+inline __declspec(noinline) SmartData::Attribute<TlkString, SmartData::NoMemberLookup> &SmartData::Attribute<
+    TlkString, SmartData::NoMemberLookup>::operator=(const Attribute &other)
+{
+    const TlkString *value = &other ? &other.value : 0;
+    value->CopyTo(&this->value);
+    const ObserverNotification *notification = &other ? &other : 0;
+    observers = notification->observers;
+    return *this;
+}
+
 Messages::ClassInfo Journal::s_classInfo = {-1, 0};
 
 extern "C" void _ReadBarrier(void);

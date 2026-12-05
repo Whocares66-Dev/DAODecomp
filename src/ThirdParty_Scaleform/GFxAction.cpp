@@ -1325,6 +1325,11 @@ GASObject *GASMovieClipCtorFunction::CreateNewObject(GASEnvironment *penv) const
     return new GASMovieClipObject(penv);
 }
 
+template <>
+template <>
+void GASStringHash<GASFunctionRef>::container::add<GTL::ghash_node<GASString, GASFunctionRef, GASStringHashFunctor> >(
+    const GTL::ghash_node<GASString, GASFunctionRef, GASStringHashFunctor> &, size_t);
+
 bool GASGlobalContext::RegisterClass(GASStringContext *scArg, const GASString &classNameArg,
                                      const GASFunctionRef &ctorFunctionArg)
 {
