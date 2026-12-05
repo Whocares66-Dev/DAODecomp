@@ -1616,17 +1616,11 @@ template <> inline std::basic_string<wchar_t>::~basic_string()
     _Tidy(true);
 }
 
-namespace String
-{
-// FUNCTION: 0x00458520
-void __cdecl FromFloat(float *value, ECBase::ECString *textOut)
-{
-    std::wstringstream ss;
-    ss << *value;
-    textOut->Assign(ss.str().c_str());
-}
+#include "SmartData/AttributeFormatters.h"
 
-} // namespace String
+// FUNCTION: 0x00458520 String::FromFloat
+extern __declspec(selectany) void(__cdecl *const g_emit_String_FromFloat)(float *,
+                                                                          ECBase::ECString *) = &String::FromFloat;
 
 void EmitAttributeFloatGetText(SmartData::Attribute<float, SmartData::NoMemberLookup> *a);
 

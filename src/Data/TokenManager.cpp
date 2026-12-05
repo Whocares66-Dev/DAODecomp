@@ -49,6 +49,7 @@ typedef SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberL
 typedef SmartData::Attribute<TokenRoots, SmartData::NamedMemberLookup> RootAttribute;
 
 #include <sstream>
+#include "SmartData/AttributeFormatters.h"
 #include "AbilityInstance.h"
 #include "SmartData/TokenStringNotifier.h"
 #include "Messages/Message.h"
@@ -182,7 +183,7 @@ void SmartData::TokenManager::SetObject(unsigned int hash, SmartObject *object)
     if (present)
     {
         Attribute<SmartObject *, PointerMemberLookup> *root =
-            (Attribute<SmartObject *, PointerMemberLookup> *)*tokens.GetValueAddress()->Find(hash);
+            (Attribute<SmartObject *, PointerMemberLookup> *)*tokens.GetValueAddressForChange()->Find(hash);
         root->Set(object);
         return;
     }
@@ -208,7 +209,11 @@ void SmartData::TokenManager::SetPlaceholderObject(unsigned int key)
     SetObject(key, &placeholder);
 }
 
-// NONMATCHING: 86 bytes differ; VC8 keeps object in ebp and folds &roots->_List to edi instead of keeping roots in ebp
+inline __declspec(noinline) TokenRoots *RootAttribute::GetValueAddress()
+{
+    return &this->value;
+}
+
 // FUNCTION: 0x005C6550
 unsigned int SmartData::TokenManager::FindKeyOfObject(void *object)
 {
@@ -218,7 +223,7 @@ unsigned int SmartData::TokenManager::FindKeyOfObject(void *object)
     {
         if (static_cast<ObjectAttribute *>(roots->GetValue(pos))->Get() == object)
             return roots->GetKey(pos);
-        roots->Next(pos);
+        tokens.GetValueAddress()->Next(pos);
     }
     return 0xffffffffu;
 }
@@ -350,13 +355,9 @@ ECBase::ECString SmartData::TokenManager::ReplaceTokens(const ECBase::ECString &
 }
 
 // From src/Data/0x005C7350_IntegerToECString.cpp
-// FUNCTION: 0x005C7350
-void IntegerToECString(int value, ECBase::ECString *out)
-{
-    std::wstringstream stream;
-    stream << (unsigned __int64)(__int64)value;
-    out->Assign(stream.str().c_str());
-}
+// FUNCTION: 0x005C7350 IntegerToECString
+extern
+    __declspec(selectany) void(__cdecl *const g_emit_IntegerToECString)(int, ECBase::ECString *) = &IntegerToECString;
 
 void EmitFreeFunctionAttrGetTexts(void *p);
 

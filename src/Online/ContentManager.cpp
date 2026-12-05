@@ -226,6 +226,7 @@ void __cdecl ReloadChangedResources(bool flag);
 #include "DateTimeLocalization.h"
 #include <stddef.h>
 #include "SmartData/Attribute.h"
+#include "SmartData/AttributeFormatters.h"
 
 unsigned int __cdecl Crc32Wide(const void *data, int length);
 
@@ -1517,32 +1518,9 @@ void ParseUIntFromWString(const ECBase::ECString &text, unsigned int *value)
 }
 
 // From src/Data/0x004B1A90_FormatUIntToWString.cpp
-typedef std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > WStringStream;
-
-struct IntToTextFrame
-{
-    int ssStorage[0x15];
-    int iosStorage[13];
-    __forceinline IntToTextFrame()
-    {
-        ((WStringStream *)ssStorage)
-            ->std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_stringstream(
-                (std::ios_base::openmode)3);
-    }
-    __forceinline ~IntToTextFrame()
-    {
-        ((WStringStream *)ssStorage)->WStringStream::~basic_stringstream();
-        ((std::ios_base *)iosStorage)->std::ios_base::~ios_base();
-    }
-};
-
-// FUNCTION: 0x004B1A90
-void FormatUIntToWString(unsigned int *value, ECBase::ECString *out)
-{
-    IntToTextFrame f;
-    ((std::basic_ostream<wchar_t, std::char_traits<wchar_t> > *)&f.ssStorage[2])->operator<<((long)*value);
-    out->Assign(((WStringStream *)f.ssStorage)->str().c_str());
-}
+// FUNCTION: 0x004B1A90 FormatUIntToWString
+extern __declspec(selectany) void(__cdecl *const g_emit_FormatUIntToWString)(unsigned int *,
+                                                                             ECBase::ECString *) = &FormatUIntToWString;
 
 void EmitFreeFunctionAttrGetTexts(void *p);
 

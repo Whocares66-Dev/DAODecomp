@@ -82,6 +82,11 @@ template <> inline ListDefault::pair() : first(), second(ECBase::ECString())
 {
 }
 
+template <> __declspec(noinline) inline bool SmartData::Attribute<bool, SmartData::NoMemberLookup>::Get() const throw()
+{
+    return value;
+}
+
 extern CClientExoApp *g_clientExoApp;
 
 extern CClientOptions *g_ClientOptions;
@@ -5980,7 +5985,6 @@ void __cdecl FormatBoolToWString(bool *value, void *out)
     static_cast<ECBase::ECString *>(out)->Assign(stream.str().c_str());
 }
 
-// NONMATCHING: 5 bytes differ; mov esi,[esp+0x28] and mov edi,ecx swapped at +0x25 in merged OnlineFeatures TU (same 133 bytes)
 // FUNCTION: 0x00489CB0
 template <>
 inline __declspec(noinline) ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText()
