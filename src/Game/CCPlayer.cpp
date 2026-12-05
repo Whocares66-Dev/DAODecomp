@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0069D200..0x0069E280 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "ECBase/ECDynArray.h"
 #include "CCPlayer.h"
 #include "AIMaster.h"
@@ -19,7 +20,6 @@
 #include "CResRef.h"
 #include "ResRef.h"
 #include "SaveGame.h"
-#pragma hdrstop
 
 // Defined in src/Data/Attribute.cpp; keeps VC8 from CSE-ing the two
 // nameAttribute.GetValueAddress() calls in LoadFromSavegame.

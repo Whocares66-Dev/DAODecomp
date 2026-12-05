@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0074BB10..0x00759FA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #define NOMINMAX
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
@@ -166,7 +167,6 @@
 #include "ItemTemplate.h"
 #include "MapWithDescriptor.h"
 #include <limits>
-#pragma hdrstop
 
 // its element access is out of line (0x0074BF90, TemplateInstantiations.cpp)
 template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const;

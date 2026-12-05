@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "Backpack.h"
 #include "DirtyFlaggable.h"
 #include "ECBase/ECDynArray.h"

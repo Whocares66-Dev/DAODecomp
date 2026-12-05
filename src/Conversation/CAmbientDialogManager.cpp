@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x006FE4A0..0x006FFB00 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "CAmbientDialogManager.h"
 #include "AmbientDialogEntry.h"
 #include "Conversation.h"
@@ -42,7 +43,6 @@
 #include "LocString.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
-#pragma hdrstop
 
 extern CClientOptions *g_ClientOptions;
 

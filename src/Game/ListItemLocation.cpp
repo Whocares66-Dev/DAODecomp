@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007CA4D0..0x007CACE0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "ListItemLocation.h"
 #include <vector>
 #include "ListItemIteratorImpl.h"
@@ -13,7 +14,6 @@
 #include "Gff4/Template.h"
 #include "ItemLocationKey.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 extern unsigned int g_inventoryFlags;
 

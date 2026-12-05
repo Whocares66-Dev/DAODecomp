@@ -1,12 +1,12 @@
 // The original translation unit of the object 0x007F4DA0..0x007F53C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "SlotItemLocation.h"
 #include "CCItem.h"
 #include "Math/Vector3.h"
 #include "SlotItemIteratorImpl.h"
 #include "dao_vc8_intrin.h"
-#pragma hdrstop
 
 typedef Map<unsigned int, CCItem *> SlotMap;
 

@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include <Gff4/BlockRef.h>
 #include <ECBase/ECDynArray.h>
 #include <CCParty.h>

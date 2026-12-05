@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0068CC00..0x00692DF0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #define LOCSTRING_ASSIGN
 
 bool IsLogSuppressed();
@@ -149,7 +150,6 @@ bool IsLogSuppressed();
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECHashParams.h"
 #include "Physics/PhysicsScene.h"
-#pragma hdrstop
 #pragma intrinsic(_ReadBarrier)
 
 void *__cdecl GetControlledCreature();

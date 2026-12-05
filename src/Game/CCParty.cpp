@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "CCParty.h"
 #include "MapWithDescriptor.h"
 #include "SmartData/Attribute.h"
@@ -78,7 +79,6 @@
 #include "SmartData/ObjectIDArrayMemberLookup.h"
 #include "CCreatureAttribute.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 Messages::ClassInfo CCParty::s_classInfo = {-1, 0};
 

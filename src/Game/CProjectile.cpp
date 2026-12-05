@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007E67F0..0x007E96B0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "Graphics/IRenderableNode.h"
 #include "AttackRecordList.h"
 #include "AttackRecord.h"
@@ -30,7 +31,6 @@
 #include <new>
 #include <stdlib.h>
 #include <xmmintrin.h>
-#pragma hdrstop
 
 extern const float DAT_00B23A50;
 

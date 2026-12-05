@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007199D0..0x0071F620 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #define NOMINMAX
 
 #include "ECBase/ECDynArray.h"
@@ -60,7 +61,6 @@
 #include "CVirtualMachine.h"
 #include "ClientScriptCommand.h"
 #include <algorithm>
-#pragma hdrstop
 
 namespace ECBase
 {

@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "GameModeFixed.h"
 #include "MapWithDescriptor.h"
 #include "GameMode.h"
@@ -16,7 +17,6 @@
 #include "SmartData/InternalStorage.h"
 #include "SmartData/NamedMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
-#pragma hdrstop
 
 namespace SmartData
 {

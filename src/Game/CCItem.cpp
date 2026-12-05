@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "dao_vc8_intrin.h"
 #include <windows.h>
 #include <new>
@@ -58,7 +59,6 @@
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 Messages::ClassInfo CCItem::s_classInfo = {-1, 0};
 

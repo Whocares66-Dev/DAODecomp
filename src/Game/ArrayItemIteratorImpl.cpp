@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00764200..0x00764550 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "CCItem.h"
 #include "ArrayItemIteratorImpl.h"
 #include "ItemIteratorImpl.h"
@@ -14,7 +15,6 @@
 #include "Math/VectorUA4f.h"
 #include <dao_x87.h>
 #include <xmmintrin.h>
-#pragma hdrstop
 
 namespace
 {

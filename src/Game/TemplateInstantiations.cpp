@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include <windows.h>
 #include "CreatureProperty.h"
 #include "CreatureProperties.h"

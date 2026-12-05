@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00642BA0..0x00648B10 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "ECBase/ECDynArray.h"
 #include "SaveGame.h"
 #include "Gff4/BlockRef.h"
@@ -91,7 +92,6 @@
 #ifdef CreateMetaFile
 #undef CreateMetaFile
 #endif
-#pragma hdrstop
 
 template <> inline __declspec(noinline) std::vector<unsigned>::size_type std::vector<unsigned>::size() const
 {

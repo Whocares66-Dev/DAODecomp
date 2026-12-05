@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "CGameEffect.h"
 #include "ScriptCommand.h"
 #include "CClientExoApp.h"
@@ -16,7 +17,6 @@
 
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
-#pragma hdrstop
 
 extern CRules *g_rules;
 bool IsLogSuppressed();

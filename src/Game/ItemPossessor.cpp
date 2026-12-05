@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "CScriptEvent.h"
 #include "ItemPossessor.h"
 #include "ItemMove.h"
@@ -5,7 +6,6 @@
 #include "CClientExoApp.h"
 #include "AIMaster.h"
 #include <new>
-#pragma hdrstop
 
 extern unsigned int g_inventoryFlags;
 

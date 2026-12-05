@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "GameModeDead.h"
 #include "GameMode.h"
 #include "AIMaster.h"
@@ -20,7 +21,6 @@
 #include "NoWinClassMacros.h"
 #include "OnlineFeatures.h"
 #include "SaveLoadProxy.h"
-#pragma hdrstop
 
 extern CClientExoApp *g_clientExoApp;
 

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0075BC40..0x0075CB30 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "Plots.h"
 #include "CRules.h"
 #include "CCCreature.h"
@@ -14,7 +15,6 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
 #include <new>
-#pragma hdrstop
 
 extern CRules *g_rules;
 

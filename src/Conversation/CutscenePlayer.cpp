@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007E0D20..0x007E45E0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "Renderer/LightManagerDefault.h"
 #include "SmartData/Attribute.h"
 #include "CProjectileManager.h"
@@ -136,7 +137,6 @@
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
-#pragma hdrstop
 #pragma intrinsic(_WriteBarrier)
 
 namespace EC

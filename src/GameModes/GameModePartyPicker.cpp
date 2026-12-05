@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00765360..0x0076D190 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "GameModePartyPicker.h"
 #include "MapWithDescriptor.h"
 #include "AnimBase.h"

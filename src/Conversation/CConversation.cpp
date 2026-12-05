@@ -4,6 +4,7 @@
 // CConversation.cpp (named by the exe's .\CConversation.cpp log string): the original translation unit of the object
 // 0x007EED30..0x007F2FF0 (tools/tu_map.py), functions in exe order (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "Gff4/Block.h"
 #include "Gff4/ListPtr.h"
 #include "VC8StringOperations.h"
@@ -67,7 +68,6 @@
 #include "ResourceHandle.h"
 #include "EclipseGame.h"
 #include "Quaternion.h"
-#pragma hdrstop
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 

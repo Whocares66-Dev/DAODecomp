@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0073F5C0..0x00740AF0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "Inventory.h"
 #include "ItemLocation.h"
 #include "SmartData/Attribute.h"
@@ -25,7 +26,6 @@
 #include "Gff4/Template.h"
 #include "Gff4/FieldIds.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {

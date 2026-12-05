@@ -3,10 +3,10 @@
 
 // From
 // src/Conversation/0x007CE9A0_EC_Cutscene_Actor_ActionAnimateFace_Update.cpp
+#include "PCH/GamePCH.h"
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #include "Bezier.h"
 #include <math.h>
-#pragma hdrstop
 
 static __forceinline float CubicCoordinate(const float points[4][2], unsigned int coordinate, float s)
 {

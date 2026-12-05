@@ -1,5 +1,6 @@
 // Constants the exe keeps in .rdata and loads from memory (defined here, away from their users, so the compiler does
 // not fold them).
+#include "PCH/GamePCH.h"
 #include "CCCreature.h"
 #include "CCParty.h"
 extern const float DAT_00ADEF18 = 60.0f;

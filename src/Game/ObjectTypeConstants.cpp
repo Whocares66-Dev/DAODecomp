@@ -1,4 +1,5 @@
 // Game object type ids the exe compares against from memory.
+#include "PCH/GamePCH.h"
 extern const unsigned char DAT_00B593FB = 4;
 extern const unsigned char DAT_00B593FD = 7;
 extern const unsigned char DAT_00B593FE = 8;

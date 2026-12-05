@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x006A4450..0x007C3950 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "WeaponSetRecord.h"
 #include "CombatTreeSetRecord.h"
 #include "CCCombatData.h"
@@ -43,7 +44,6 @@
 #include "CCParty.h"
 #include "CVirtualMachine.h"
 #include "ClientScriptCommand.h"
-#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern const int DAT_00B5940C;

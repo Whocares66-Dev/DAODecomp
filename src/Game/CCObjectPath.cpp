@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "CCObject.h"
 #include "CCCreature.h"
 #include "CClientExoApp.h"

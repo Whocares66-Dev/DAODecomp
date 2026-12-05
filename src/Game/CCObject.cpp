@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00694CD0..0x0069BAA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 
@@ -110,7 +111,6 @@
 #include "SaveSchema.h"
 #include "Gff4/RootedFile.h"
 #include "ListItemLocation.h"
-#pragma hdrstop
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

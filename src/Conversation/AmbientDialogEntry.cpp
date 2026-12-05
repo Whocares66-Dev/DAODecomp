@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "AmbientDialogEntry.h"
 
 // From src/Conversation/0x006FE200_AmbientDialogEntry_AmbientDialogEntry.cpp

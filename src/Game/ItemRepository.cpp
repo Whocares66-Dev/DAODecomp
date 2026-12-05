@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "ItemRepository.h"
 #include "ItemLocation.h"
 #include "ListItemLocation.h"
@@ -8,7 +9,6 @@
 #include "ItemIteratorImpl.h"
 #include <vector>
 #include "DirtyFlaggableInline.h"
-#pragma hdrstop
 
 template <> void ECBase::ECDynArray<void *>::RemoveValue(void *const &value) throw();
 

@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "GameModeFlyCam.h"
 #include "MapWithDescriptor.h"
 #include "GameMode.h"
@@ -17,7 +18,6 @@
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 #include "NoWinClassMacros.h"
-#pragma hdrstop
 
 extern const double DAT_00B1D690;
 

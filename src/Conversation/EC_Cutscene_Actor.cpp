@@ -1,3 +1,4 @@
+#include "PCH/GamePCH.h"
 #include "EC/Cutscene/Actor.h"
 #include "EC/Cutscene/Actor/ActionAnimateFace.h"
 #include "EC/Cutscene/Actor/ActionAutoAdjustHeight.h"

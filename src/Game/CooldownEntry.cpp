@@ -2,6 +2,7 @@
 // DAOrigins.exe inlines CooldownEntry::~CooldownEntry inside CooldownManager::DestroyEntries
 // (0x0071C0C0) while calling 0x0071A280 out of line in CooldownManager::~CooldownManager,
 // Remove, and Tick.
+#include "PCH/GamePCH.h"
 #include "CooldownEntry.h"
 #include "CooldownManager.h"
 

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00795930..0x007970D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GamePCH.h"
 #include "CreatureProperty.h"
 #include "DerivedFunctionality.h"
 #include "CreaturePropertySimple.h"
