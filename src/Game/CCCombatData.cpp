@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x007C33D0..0x007C3950 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x006A4450..0x007C3950 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "WeaponSetRecord.h"
@@ -55,6 +55,15 @@ template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CSc
     unsigned int);
 
 template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type);
+
+// From src/Game/0x006A4450_CombatTreeSetRecord_CombatTreeSetRecord.cpp
+// FUNCTION: 0x006A4450
+CombatTreeSetRecord::CombatTreeSetRecord()
+{
+    weaponSet = CCCombatData::s_weaponSetNone.styleId;
+    name = CCCombatData::s_weaponSetNone.nameA;
+    desc = CCCombatData::s_weaponSetNone.nameB;
+}
 
 // FUNCTION: 0x007C33D0
 void CCCombatData::SetWeaponsDrawn(unsigned char drawn, int which)

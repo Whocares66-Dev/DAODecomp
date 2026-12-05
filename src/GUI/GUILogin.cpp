@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x0061AC20..0x0061FBA0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00619340..0x0061FBA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "GUI/GUILogin.h"
@@ -89,6 +89,54 @@ template <>
 inline __declspec(noinline) SmartData::Attribute<int>::Attribute(const int &initialValue) throw()
     : InternalStorage<int>(initialValue)
 {
+}
+
+Messages::ClassInfo GUI::GUILogin::s_classInfo = {-1, 0};
+
+// FUNCTION: 0x00619340
+void GUI::GUILogin::SetEmail(ECBase::ECString email)
+{
+    s110.Set(email);
+}
+
+// FUNCTION: 0x006193B0
+bool GUI::GUILogin::HandleMessage_BeginAccountCreationFlowMessage(void *message)
+{
+    EclipseGame::Get()->GetOnlineFeatures()->BeginAccountCreationFlow();
+    return true;
+}
+
+// FUNCTION: 0x006193D0
+bool GUI::GUILogin::HandleMessage_UpdateLanguageSelectionMessage(void *message)
+{
+    i1f0.Set(static_cast< ::UpdateLanguageSelectionMessage *>(message)->languageIndex);
+    b288.Set(true);
+    return true;
+}
+
+// FUNCTION: 0x00619410
+bool GUI::GUILogin::HandleMessage_SetForwardingIdMessage(void *message)
+{
+    s2e0.Set(static_cast< ::SetForwardingIdMessage *>(message)->name);
+    return true;
+}
+
+// FUNCTION: 0x00619430
+void GUI::GUILogin::ResetTOSText()
+{
+    LocString text(0x5ff2a);
+    s230.Set(*text.GetText());
+    b278.Set(false);
+}
+
+// FUNCTION: 0x006194E0
+void GUI::GUILogin::ResetAccountCreationChoices()
+{
+    i188.Set(0);
+    i198.Set(0);
+    i1a8.Set(0);
+    i1e0.Set(0);
+    i1f0.Set(0);
 }
 
 // FUNCTION: 0x0061AC20

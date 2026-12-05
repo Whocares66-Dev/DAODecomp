@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x007AD9B0..0x007B1650 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x007ACCA0..0x007B1650 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #define DAO_GFF4_GETSTRINGBYID_NOALIAS
@@ -205,6 +205,208 @@ struct EmptyString : ECBase::ECString
 __forceinline void AddSaveField(Gff4::Template &local, unsigned int id, unsigned int value)
 {
     local.AddField(id, Gff4::FieldType(value));
+}
+
+// From src/AI/0x007ACCA0_PartyTacticEntry_PartyTacticEntry.cpp
+// FUNCTION: 0x007ACCA0
+PartyTacticEntry::~PartyTacticEntry()
+{
+}
+
+// FUNCTION: 0x007ACDF0
+void PartyTacticEntry::RefreshItem(bool flag)
+{
+    if (command.Get() == 7)
+    {
+        SmartData::Attribute<unsigned int> *cmdItem = &commandItem;
+        if (cmdItem->Get() != (unsigned int)-1)
+        {
+            CCItem *item = g_clientExoApp->GetItemById(cmdItem->Get());
+            if (item != 0)
+            {
+                itemResRef = item->wsA;
+                itemTag = item->tagText;
+                ECBase::ECString *text = item->nameAttribute.GetValueAddress()->GetText();
+                itemName.Set(*text);
+                itemIcon.Set(item->iconName);
+                commandParam.Set(item->abilityId.Get());
+            }
+            else
+            {
+                cmdItem->Set((unsigned int)-1);
+            }
+        }
+        else if (flag)
+        {
+            ECBase::ECString description;
+            int abilityId;
+            ItemTemplate::ReadDisplay(itemResRef, itemName.GetValueAddress(), itemIcon.GetValueAddress(), &description,
+                                      &abilityId);
+        }
+    }
+    else
+    {
+        commandItem.Set((unsigned int)-1);
+        itemName.Set(L"");
+        itemIcon.Set(L"");
+        itemResRef.Assign(L"");
+        itemTag.Assign(L"");
+    }
+}
+
+// FUNCTION: 0x007AD070
+void PartyTactics::RefreshAllItems(bool flag)
+{
+    ECBase::ECDynArray<PartyTacticEntry *> *list = tacticsList.GetValueAddress();
+    unsigned int i = 0;
+    if (list->size() > 0)
+    {
+        do
+        {
+            PartyTacticEntry **pp = &(*list)[i];
+            (*pp)->RefreshItem(flag);
+            ++i;
+        } while (i < list->size());
+    }
+}
+
+// FUNCTION: 0x007AD0D0
+PartyTactics *PartyTactics::Of(unsigned int id)
+{
+    PartyTactics *result = 0;
+    CCCreature *creature = g_clientExoApp->GetCreatureById(id);
+    if (creature)
+        result = creature->tactics.Get();
+    return result;
+}
+
+// FUNCTION: 0x007AD100
+bool PartyTactics::HandleMessage_DirtyPresetMessage(void *message)
+{
+    *dirty.GetValueAddress() = true;
+    dirty.NotifyObservers();
+    return true;
+}
+
+// FUNCTION: 0x007AD120
+bool PartyTactics::HandleMessage_SetBehaviourMessage(void *message)
+{
+    int *msg = (int *)message;
+    CCCreature *creature = g_clientExoApp->GetCreatureById(ownerId);
+    if (creature != 0)
+    {
+        creature->stats.Get()->SetBase(0x12, (float)msg[1], 1);
+        creature->stats.Get()->RefreshCreatureAttributes();
+    }
+    return true;
+}
+
+// FUNCTION: 0x007AD170
+bool PartyTactics::HandleMessage_RefreshTacticsDataMessage(void *message)
+{
+    const RefreshTacticsDataMessage *refresh = static_cast<const RefreshTacticsDataMessage *>(message);
+    RefreshAllItems(refresh->readItemTemplateFallback != 0);
+    return true;
+}
+
+// FUNCTION: 0x007AD190
+void PartyTactics::RegisterHandler_DirtyPresetMessage()
+{
+    DirtyPresetMessageHandler *h = new DirtyPresetMessageHandler;
+    if ((DirtyPresetMessage::GetType::s_guard & 1) == 0)
+    {
+        DirtyPresetMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        DirtyPresetMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &DirtyPresetMessage::s_classInfo, h);
+}
+
+// FUNCTION: 0x007AD210
+void PartyTactics::RegisterHandler_SetBehaviourMessage()
+{
+    SetBehaviourMessageHandler *h = new SetBehaviourMessageHandler;
+    if ((SetBehaviourMessage::GetType::s_guard & 1) == 0)
+    {
+        SetBehaviourMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        SetBehaviourMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    ((MessageRegistry *)this)->Register(PartyTactics::StaticClassInfo(), &SetBehaviourMessage::s_classInfo, h);
+}
+
+// FUNCTION: 0x007AD290
+void PartyTactics::RegisterHandler_RefreshTacticsDataMessage()
+{
+    RefreshTacticsDataMessageHandler *h = new RefreshTacticsDataMessageHandler;
+    if ((RefreshTacticsDataMessage::GetType::s_guard & 1) == 0)
+    {
+        RefreshTacticsDataMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        RefreshTacticsDataMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &RefreshTacticsDataMessage::s_classInfo, h);
+}
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
+// From src/AI/0x007AD310_PartyTacticEntry_PartyTacticEntry.cpp
+// FUNCTION: 0x007AD310
+PartyTacticEntry::PartyTacticEntry()
+    : SmartData::SmartObject(), enabled(false), target(0), targetId(0u), condition(0), conditionId(0u), command(0),
+      commandParam(0), commandItem(0xffffffffu), itemName(ECBase::ECString()), itemIcon(ECBase::ECString())
+{
+    AddNamedMember(L"Enabled", &enabled);
+    AddNamedMember(L"Target", &target);
+    AddNamedMember(L"TargetID", &targetId);
+    AddNamedMember(L"Condition", &condition);
+    AddNamedMember(L"ConditionID", &conditionId);
+    AddNamedMember(L"Command", &command);
+    AddNamedMember(L"CommandParam", &commandParam);
+    AddNamedMember(L"CommandItem", &commandItem);
+    AddNamedMember(L"ItemName", &itemName);
+    AddNamedMember(L"ItemIcon", &itemIcon);
+    enabled.Set(true);
+}
+
+// From src/AI/0x007AD880_PartyTacticEntry_WriteToSave.cpp
+// FUNCTION: 0x007AD880
+void PartyTacticEntry::WriteToSave(void *saveStruct)
+{
+    Gff4::BlockRef *blk = (Gff4::BlockRef *)saveStruct;
+    if (*(int *)saveStruct == 0)
+        return;
+    *(unsigned char *)&saveStruct = enabled.Get();
+    blk->SetUInt8(0x41b9, &saveStruct);
+    *(unsigned char *)&saveStruct = (unsigned char)target.Get();
+    blk->SetUInt8(0x41ba, &saveStruct);
+    saveStruct = (void *)(unsigned short)condition.Get();
+    blk->SetUInt16(0x41bb, (unsigned short *)&saveStruct);
+    saveStruct = (void *)command.Get();
+    blk->SetInt32(0x41bc, &saveStruct);
+    saveStruct = (void *)commandParam.Get();
+    blk->SetInt32(0x41bd, &saveStruct);
+    if (blk->HasField(0x41c5))
+    {
+        blk->SetStringById(0x41c5, &itemTag);
+        blk->SetStringById(0x41c6, &itemResRef);
+    }
+    saveStruct = (void *)targetId.Get();
+    blk->SetUInt32(0x41b2, &saveStruct);
+    saveStruct = (void *)conditionId.Get();
+    blk->SetUInt32(0x41b3, &saveStruct);
 }
 
 // The original override leaves EAX unspecified on fallthrough.

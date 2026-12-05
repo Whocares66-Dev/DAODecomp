@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00724980..0x00725B30 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00724610..0x00725B30 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "GUI/GUIPurchaseConfirm.h"
@@ -36,6 +36,11 @@ Messages::ClassInfo GUI::GUIFloatyLayer::s_classInfo = {-1, 0};
 #include "GUI/GUITooltips.h"
 
 template <> __declspec(noalias) SmartData::Attribute<float>::Attribute(const float &) throw();
+
+// FUNCTION: 0x00724610
+GUI::GUIPurchaseConfirm::~GUIPurchaseConfirm()
+{
+}
 
 // FUNCTION: 0x00724980
 Messages::ClassInfo *GUI::GUIPurchaseConfirm::GetClassInfo()
