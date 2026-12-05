@@ -6,14 +6,6 @@
 #include "D3DDriver/ShaderConstantTable.h"
 #include <string.h>
 
-// This translation unit's VC8 destructor releases heap storage without
-// resetting the string's inline buffer or size fields.
-template <> __forceinline ECBase::PoolCharString::~basic_string()
-{
-    if (_Myres >= _BUF_SIZE)
-        _Alval.deallocate(_Bx._Ptr, _Myres + 1);
-}
-
 // FUNCTION: 0x0087A080
 unsigned int D3DDriver::ShaderConstantTable::GetRegisterCount(int a1, unsigned int a2, int a3, unsigned int a4)
 {
@@ -101,6 +93,30 @@ bool D3DDriver::ShaderConstantTable::ReadMembers(ID3DXConstantTable *table, cons
 
 template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::resize(size_type);
 
+namespace
+{
+// Preserves the original ReadConstants stack cleanup without the STL destructor
+// reset stores, while keeping D3DDriver::ShaderConstant::~ShaderConstant()
+// (38B) ODR-consistent with D3DPixelShader.cpp and D3DVertexShader.cpp.
+struct ScopedShaderConstant
+{
+    unsigned char storage[sizeof(D3DDriver::ShaderConstant)];
+    __forceinline D3DDriver::ShaderConstant &value()
+    {
+        return *reinterpret_cast<D3DDriver::ShaderConstant *>(storage);
+    }
+    __forceinline ScopedShaderConstant()
+    {
+        new (storage) D3DDriver::ShaderConstant();
+    }
+    __forceinline ~ScopedShaderConstant()
+    {
+        if (value().name.capacity() >= 16)
+            ::operator delete(const_cast<char *>(value().name.c_str()));
+    }
+};
+} // namespace
+
 // FUNCTION: 0x0087B280
 void D3DDriver::ShaderConstantTable::ReadConstants(ID3DXConstantTable *table, ECBase::ECDynArray<ShaderConstant> *out)
 {
@@ -119,7 +135,8 @@ void D3DDriver::ShaderConstantTable::ReadConstants(ID3DXConstantTable *table, EC
         table->GetConstantDesc(handle, &desc, &work.count);
         if (desc.RegisterSet != D3DXRS_SAMPLER)
         {
-            ShaderConstant constant;
+            ScopedShaderConstant holder;
+            ShaderConstant &constant = holder.value();
             constant.registerIndex = desc.RegisterIndex;
             constant.registerCount = desc.RegisterCount;
             constant.name.assign(desc.Name, strlen(desc.Name));

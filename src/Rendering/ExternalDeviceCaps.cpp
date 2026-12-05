@@ -1,4 +1,4 @@
-#include "Graphics/ExternalDeviceCaps.h"
+#include "Graphics/GraphicsDriverManager.h"
 
 // From
 // src/Rendering/0x00867830_Graphics_ExternalDeviceCaps_ExternalDeviceCaps.cpp

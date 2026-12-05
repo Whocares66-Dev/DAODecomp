@@ -471,10 +471,6 @@ void __cdecl FormatDate(unsigned long long time, ECBase::ECString &outString);
 
 }
 
-typedef ECBase::ECHashMap<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > AttributeMap;
-
-template __forceinline AttributeMap::~ECHashMap();
-
 #include "ECFileAccess/ImageTextInfo.h"
 
 namespace Online
@@ -4818,11 +4814,6 @@ AddInRecord::~AddInRecord()
 {
 }
 
-// FUNCTION: 0x004847A0
-XMLParser2::XMLAttributes::~XMLAttributes()
-{
-}
-
 // FUNCTION: 0x00484970 std::vector<OnlineRec84>::resize
 template __declspec(noinline) void std::vector<OnlineRec84>::resize(unsigned int);
 
@@ -5975,8 +5966,12 @@ void __cdecl ParseBoolFromWString(void *text, bool *out)
     stream >> *out;
 }
 
+template <> inline std::basic_string<wchar_t>::~basic_string()
+{
+    _Tidy(true);
+}
+
 // From src/Data/0x00489CB0_SmartData_Attribute_GetText.cpp
-// NONMATCHING: 73 bytes differ; temporary std::wstring destructor called out-of-line instead of inlined in merged OnlineFeatures TU
 // FUNCTION: 0x00489460
 void __cdecl FormatBoolToWString(bool *value, void *out)
 {
@@ -6918,7 +6913,6 @@ Messages::ClassInfo *OnlineFeatures::GetClassInfo()
     return StaticClassInfo();
 }
 
-// NONMATCHING: 16 bytes differ; VC8 C2 omits redundant mov ecx,esi at +0x0d because StaticClassInfo (0x00474500) in same TU preserves ecx
 // FUNCTION: 0x0048D4B0
 __declspec(noinline) void OnlineFeatures::RegisterClass()
 {
@@ -6930,7 +6924,12 @@ __declspec(noinline) void OnlineFeatures::RegisterClass()
 }
 
 // FUNCTION: 0x00474500
-DAO_IMPLEMENT_CLASS_INFO(OnlineFeatures, SmartData::SmartObject::StaticClassInfo())
+// Inline linkage keeps VC8 from propagating the callee's register usage into
+// RegisterClass 0x0048D4B0.
+inline __declspec(noinline) Messages::ClassInfo *OnlineFeatures::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+}
 
 // FUNCTION: 0x0048D590 std::vector<OnlineRec84>::clear
 template void std::vector<OnlineRec84>::clear();

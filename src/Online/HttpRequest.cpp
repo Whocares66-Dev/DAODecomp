@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004B1CB0..0x004B24A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#define DAO_FORCEINLINE_NAMEVALUEMAP_DTOR
 #include "Online/HttpRequest.h"
 #include "XMLParser2/XMLAttributes.h"
 #include <windows.h>
@@ -42,6 +43,11 @@ __forceinline bool HasToken(OnlineFeatures *online)
 }
 
 } // namespace
+
+// FUNCTION: 0x004847A0
+XMLParser2::XMLAttributes::~XMLAttributes()
+{
+}
 
 // FUNCTION: 0x004B1CB0
 void Online::HttpRequest::BuildHeaders(ECBase::ECString &out)
