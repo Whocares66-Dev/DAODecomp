@@ -4,6 +4,7 @@
 #include <vector>
 #include "GUI/ScaleformTokenObserver.h"
 #include <stddef.h>
+#pragma hdrstop
 
 namespace
 {

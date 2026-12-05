@@ -38,6 +38,7 @@
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "SmartData/TokenManager.h"
+#pragma hdrstop
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {

@@ -14,6 +14,7 @@
 #include "SmartData/NoMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
 #include "SmartData/TokenManager.h"
+#pragma hdrstop
 
 Messages::ClassInfo GUI::GUIAchievementUnlocked::s_classInfo = {-1, 0};
 

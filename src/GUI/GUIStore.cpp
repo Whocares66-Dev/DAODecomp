@@ -36,6 +36,10 @@
 #include "SmartData/TokenStringReplacer.h"
 #include "ECBase/ECDynArray.h"
 
+// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
+template <>
+ECBase::ECString SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetText();
+
 // From src/GUI/0x005108E0_GUI_InstallScaleformAllocators.cpp
 // Candidate for 0x005108E0 GUI::InstallScaleformAllocators. Check: python
 // tools/daocheck.py <this file>

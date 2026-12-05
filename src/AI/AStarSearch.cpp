@@ -6,6 +6,7 @@
 #include "Pathfinding/MapAbstraction.h"
 #include "ECBase/ECDynArray.h"
 #include "Pathfinding/MapAbstractionBuilder.h"
+#pragma hdrstop
 
 typedef ECBase::ECHashMap<unsigned, Pathfinding::AStarSearch::Node> AStarNodeMap;
 

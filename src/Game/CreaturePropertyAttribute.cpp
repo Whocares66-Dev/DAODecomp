@@ -9,6 +9,7 @@
 #include "CreaturePropertyDerived.h"
 #include "ECBase/ECString.h"
 #include <stddef.h>
+#pragma hdrstop
 
 extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 

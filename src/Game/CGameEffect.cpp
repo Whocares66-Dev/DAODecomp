@@ -16,6 +16,7 @@
 
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
+#pragma hdrstop
 
 extern CRules *g_rules;
 bool IsLogSuppressed();

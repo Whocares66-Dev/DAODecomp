@@ -28,6 +28,7 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include <intrin.h>
 #include "Graphics/ISceneInstance.h"
+#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;

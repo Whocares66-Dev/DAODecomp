@@ -11,6 +11,7 @@
 #include "Core/Vector.h"
 #include "MapNoteList.h"
 #include "Gff4/BlockRef.h"
+#pragma hdrstop
 
 extern CRules *g_rules;
 

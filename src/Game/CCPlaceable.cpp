@@ -166,9 +166,13 @@
 #include "ItemTemplate.h"
 #include "MapWithDescriptor.h"
 #include <limits>
+#pragma hdrstop
 
 // its element access is out of line (0x0074BF90, TemplateInstantiations.cpp)
 template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const;
+
+// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
+template <> ECBase::ECString SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetText();
 
 Messages::ClassInfo CCPlaceable::s_classInfo = {-1, 0};
 

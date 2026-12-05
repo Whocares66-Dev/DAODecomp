@@ -28,6 +28,7 @@
 #include "CResGFF.h"
 #include "CExoGFF.h"
 #include "Gff4/Template.h"
+#pragma hdrstop
 
 __forceinline float Abs(float v)
 {

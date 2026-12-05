@@ -10,6 +10,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include <string.h>
 #include "GUI/GUILoading.h"
+#pragma hdrstop
 
 namespace
 {

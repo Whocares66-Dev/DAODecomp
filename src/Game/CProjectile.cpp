@@ -30,6 +30,7 @@
 #include <new>
 #include <stdlib.h>
 #include <xmmintrin.h>
+#pragma hdrstop
 
 extern const float DAT_00B23A50;
 

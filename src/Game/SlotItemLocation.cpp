@@ -6,6 +6,7 @@
 #include "Math/Vector3.h"
 #include "SlotItemIteratorImpl.h"
 #include "dao_vc8_intrin.h"
+#pragma hdrstop
 
 typedef Map<unsigned int, CCItem *> SlotMap;
 

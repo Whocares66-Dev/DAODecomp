@@ -16,6 +16,7 @@
 #include "FixedArray.h"
 #include "Core/Vector.h"
 #include "CCArea.h"
+#pragma hdrstop
 
 namespace
 {

@@ -12,6 +12,7 @@
 #include <string.h>
 #include <stddef.h>
 #include <xmmintrin.h>
+#pragma hdrstop
 
 namespace
 {

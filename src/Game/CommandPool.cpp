@@ -4,6 +4,7 @@
 #include "CSCommandHandler.h"
 #include "Core/ListQueue.h"
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
 
 extern CClientExoApp *g_clientExoApp;

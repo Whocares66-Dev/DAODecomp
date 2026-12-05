@@ -86,6 +86,7 @@
 #include "Core/Vector.h"
 #include "CCArea.h"
 #include "EC/ModelPlacementOverrides.h"
+#pragma hdrstop
 
 namespace ECMemory
 {

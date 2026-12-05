@@ -14,6 +14,7 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
 #include <new>
+#pragma hdrstop
 
 extern CRules *g_rules;
 

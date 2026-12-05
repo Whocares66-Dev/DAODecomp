@@ -19,6 +19,7 @@
 #include "Game/ScriptConstants.h"
 #include "Math/Vector4f.h"
 #include "ObjectTimer.h"
+#pragma hdrstop
 
 static __forceinline int MaxInt(int a, int b)
 {

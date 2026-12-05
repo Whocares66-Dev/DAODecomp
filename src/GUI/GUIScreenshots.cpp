@@ -21,6 +21,7 @@
 #include "PopupData.h"
 #include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
+#pragma hdrstop
 
 namespace SmartData
 {

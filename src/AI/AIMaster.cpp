@@ -19,6 +19,7 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
+#pragma hdrstop
 
 class CVirtualMachineScript;
 

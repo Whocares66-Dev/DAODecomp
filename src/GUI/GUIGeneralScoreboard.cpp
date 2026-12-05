@@ -5,6 +5,7 @@
 #include "GUI/ChampionshipScoreboardEntry.h"
 #include "SmartData/TokenManager.h"
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 Messages::ClassInfo GUI::GUIChampionshipScoreboard::s_classInfo = {-1, 0};
 

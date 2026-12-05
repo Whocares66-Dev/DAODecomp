@@ -16,6 +16,7 @@
 #include "OnlineFeatures.h"
 #include "SmartData/TokenManager.h"
 #include <string.h>
+#pragma hdrstop
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {

@@ -110,6 +110,7 @@
 #include "SaveSchema.h"
 #include "Gff4/RootedFile.h"
 #include "ListItemLocation.h"
+#pragma hdrstop
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

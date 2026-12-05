@@ -21,6 +21,7 @@
 #include "EclipseGame.h"
 #include "Destroyer/DestroyerHelper.h"
 #include "CooldownEntry.h"
+#pragma hdrstop
 
 using ECBase::ECString;
 

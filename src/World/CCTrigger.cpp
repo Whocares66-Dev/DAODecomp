@@ -48,6 +48,7 @@
 #include "Quaternion.h"
 #include "AnimBase.h"
 #include <string.h>
+#pragma hdrstop
 
 __forceinline float Abs(float v)
 {

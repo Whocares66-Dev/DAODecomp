@@ -14,6 +14,7 @@
 #include "MovementPath.h"
 #include "SubAction.h"
 #include "Command.h"
+#pragma hdrstop
 
 int g_debugPartyFollowFormation;
 

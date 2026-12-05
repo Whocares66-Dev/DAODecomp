@@ -5,6 +5,7 @@
 #include "Pathfinding/PathBase.h"
 #include "Pathfinding/PathFollower.h"
 #include <stddef.h>
+#pragma hdrstop
 
 static __forceinline int PointCount(ECBase::ECDynArray<Vector3> &a)
 {

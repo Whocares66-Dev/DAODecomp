@@ -4,6 +4,11 @@
 #include "Ability.h"
 #include "AbilityGUIInfo.h"
 #include "Journal.h"
+#pragma hdrstop
+
+// Defined in src/Game/CCCreatureTextHelpers.cpp (0x006BFB00) and src/Data/FreeFunctions.cpp (0x004A1CA0).
+template <> ECBase::ECString SmartData::Attribute<Ability *, SmartData::PointerMemberLookup>::GetText();
+template <> ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText();
 
 namespace
 {

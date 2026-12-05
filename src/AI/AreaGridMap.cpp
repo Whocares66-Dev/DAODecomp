@@ -15,6 +15,7 @@
 #include <string>
 #include <intrin.h>
 #include <xmmintrin.h>
+#pragma hdrstop
 
 extern const double DAT_00AE7FF0;
 

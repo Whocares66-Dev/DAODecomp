@@ -19,6 +19,7 @@
 #include "CCCreature.h"
 #include "CAppearance.h"
 #include "CRules.h"
+#pragma hdrstop
 
 extern ECBase::ECString g_emptyString;
 

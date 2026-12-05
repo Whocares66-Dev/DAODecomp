@@ -1,5 +1,6 @@
 #include "D3DDriver/D3DUmbraRenderer.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#pragma hdrstop
 
 template __declspec(noinline) void std::vector<D3DDriver::D3DUmbraRenderer::DebugLine>::push_back(
     const D3DDriver::D3DUmbraRenderer::DebugLine &);

@@ -88,6 +88,11 @@
 #include "CCAreaOfEffectObject.h"
 #include "CResGFF.h"
 #include "SEffectsHolder.h"
+#pragma hdrstop
+
+// Defined in src/Game/CCCreatureTextHelpers.cpp (0x006BFB00) and src/Data/FreeFunctions.cpp (0x004A1CA0).
+template <> ECBase::ECString SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup>::GetText();
+template <> ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText();
 #include "VisualEffectParams.h"
 #include "Math/VectorUA4f.h"
 #include "Game/ScriptConstants.h"

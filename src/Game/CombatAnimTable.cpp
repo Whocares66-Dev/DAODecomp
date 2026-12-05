@@ -8,6 +8,7 @@
 #include "C2DASource.h"
 #include "CRules.h"
 #include "GdaStore.h"
+#pragma hdrstop
 
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {

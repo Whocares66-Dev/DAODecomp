@@ -11,6 +11,7 @@
 #include "SmartData/TokenManager.h"
 #include <stddef.h>
 #include <string.h>
+#pragma hdrstop
 
 Messages::ClassInfo GUI::GUIItemExamine::s_classInfo = {-1, 0};
 

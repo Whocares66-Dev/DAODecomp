@@ -96,6 +96,7 @@
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include <stdio.h>
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 extern const float DAT_00B24D94;
 

@@ -5,6 +5,7 @@
 #include "CClientExoApp.h"
 #include "AIMaster.h"
 #include <new>
+#pragma hdrstop
 
 extern unsigned int g_inventoryFlags;
 

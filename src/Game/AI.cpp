@@ -14,6 +14,7 @@
 #include "Gff4/BlockRef.h"
 #include "EffectsHolder.h"
 #include <intrin.h>
+#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 #include "EffectList.h"
 #include "CGameEffect.h"

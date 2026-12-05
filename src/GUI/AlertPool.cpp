@@ -11,6 +11,7 @@
 #include "Journal.h"
 #include "LocString.h"
 #include <intrin.h>
+#pragma hdrstop
 
 extern CRules *g_rules;
 

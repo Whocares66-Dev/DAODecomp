@@ -4,6 +4,7 @@
 #include "CItem.h"
 #include "CRules.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 extern CRules *g_rules;
 
