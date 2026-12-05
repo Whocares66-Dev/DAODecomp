@@ -1329,9 +1329,7 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(void *resource)
     return 1;
 }
 
-// Keep the VC8 map copy constructor out of line at 0x006017D0 (daodb.py:508 currently expects std::map::map, not
-// std::_Tree::_Tree).
-#pragma inline_depth(1)
+#pragma inline_depth()
 
 template <>
 __forceinline WStringMap<int>::WStringMap(const WStringMap &other)
@@ -1343,8 +1341,6 @@ __forceinline WStringMap<int>::WStringMap(const WStringMap &other)
 CCModule::AreaListEntry::AreaListEntry(const AreaListEntry &other) : WStringMap<int>(other)
 {
 }
-
-#pragma inline_depth()
 
 // FUNCTION: 0x00602EF0
 unsigned int __cdecl Gff4::DefineModuleStruct(RootedFile *file)

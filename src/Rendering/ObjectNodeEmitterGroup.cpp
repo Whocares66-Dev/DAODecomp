@@ -109,15 +109,20 @@ static __forceinline GraphicsStructures::ObjectNodeEmitter **FirstEmitter(
     return 0;
 }
 
+template <>
+inline __declspec(noinline) GraphicsStructures::ObjectNodeEmitter **ECBase::ECDynArray<
+    GraphicsStructures::ObjectNodeEmitter *>::End()
+{
+    if (!this->empty())
+        return &this->back() + 1;
+    return 0;
+}
+
 // FUNCTION: 0x0053D790
 void GraphicsStructures::ObjectNodeEmitterGroup::SetEmitterCutoffOpacity(float opacity)
 {
-    typedef std::vector<ObjectNodeEmitter *> EmitterVector;
-    typedef ObjectNodeEmitter **(EmitterVector::*RawEnd)();
     ECBase::ECDynArray<ObjectNodeEmitter *> &list = emitters;
-    ObjectNodeEmitter **end =
-        (list.*
-         reinterpret_cast<RawEnd>(static_cast<EmitterVector::iterator (EmitterVector::*)()>(&EmitterVector::end)))();
+    ObjectNodeEmitter **end = list.End();
     ObjectNodeEmitter **emitter = FirstEmitter(list);
     for (; emitter != end; ++emitter)
         (*emitter)->opacity = opacity;
