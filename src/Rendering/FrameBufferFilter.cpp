@@ -136,25 +136,7 @@ void *Renderer::FrameBufferFilter::FindSemantic(wchar_t *name)
     {
         if (name != 0)
         {
-            // Integer-backed storage preserves the original EH-only cookie while
-            // constructing and destroying a real, correctly aligned ECString.
-            struct SemanticName
-            {
-                int storage[sizeof(ECBase::ECString) / sizeof(int)];
-                __forceinline SemanticName(const wchar_t *text)
-                {
-                    ((ECBase::ECString *)storage)->ECBase::ECString::ECString(text);
-                }
-                __forceinline ECBase::ECString *get()
-                {
-                    return (ECBase::ECString *)storage;
-                }
-                __forceinline ~SemanticName()
-                {
-                    ((ECBase::ECString *)storage)->~ECString();
-                }
-            } s(name);
-            return material->FindSemantic(*s.get());
+            return material->FindSemantic(name);
         }
         return material->GetSemantic();
     }

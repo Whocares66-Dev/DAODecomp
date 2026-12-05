@@ -785,14 +785,7 @@ void VfxManager::Remove(unsigned int id, bool flag)
 // FUNCTION: 0x0079EB00
 void VfxManager::DispatchAnimationEvents()
 {
-    struct EventBuffer
-    {
-        ECBase::ECDynArray<AnimationEvent *> events;
-        __forceinline EventBuffer() : events(0)
-        {
-        }
-    } buffer;
-    ECBase::ECDynArray<AnimationEvent *> &events = buffer.events;
+    ECBase::ECDynArray<AnimationEvent *> events(0);
     unsigned int n = list44.InlineSize();
     if (n != 0)
     {

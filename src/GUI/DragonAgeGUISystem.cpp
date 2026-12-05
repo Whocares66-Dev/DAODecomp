@@ -539,25 +539,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToJournalPRCTabMessag
 // FUNCTION: 0x00606A70
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToItemMessage &message)
 {
-    struct InventoryName
-    {
-        int storage[sizeof(ECBase::ECString) / sizeof(int)];
-        __forceinline InventoryName()
-        {
-            ((ECBase::ECString *)storage)->ECBase::ECString::ECString(L"Inventory");
-        }
-        __forceinline ~InventoryName()
-        {
-            ((ECBase::ECString *)storage)->ECBase::ECString::~ECString();
-        }
-        __forceinline operator const ECBase::ECString &() const
-        {
-            return *(const ECBase::ECString *)storage;
-        }
-    } name;
-    {
-        Messages::Send(&SetFullScreenGUIMessage(name), static_cast<Messages::MessageReceiver *>(this));
-    }
+    Messages::Send(&SetFullScreenGUIMessage(L"Inventory"), static_cast<Messages::MessageReceiver *>(this));
     return true;
 }
 

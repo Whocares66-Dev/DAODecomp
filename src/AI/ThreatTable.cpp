@@ -9,10 +9,7 @@
 extern const double DAT_00ADE210;
 
 template __declspec(noinline) void std::vector<ThreatEntry>::resize(size_type, ThreatEntry);
-template <> __declspec(noinline) std::vector<ThreatEntry>::~vector()
-{
-    _Tidy();
-}
+template __declspec(noinline) void std::vector<ThreatEntry>::_Tidy();
 
 ThreatEntry ThreatTable::s_outOfRangeEntry = {-1, 0.0f, 0.0f};
 

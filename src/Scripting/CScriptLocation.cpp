@@ -33,20 +33,6 @@
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 
-namespace
-{
-// An expression temporary avoids VC8 treating a named string as a GS buffer.
-// Inline the derived constructor so SetValue uses the temporary address rather
-// than the base constructor return value, as in the original call sequence.
-struct EmptyString : ECBase::ECString
-{
-    __forceinline EmptyString() : ECBase::ECString(L"")
-    {
-    }
-};
-
-} // namespace
-
 __forceinline void AddSaveField(Gff4::Template &local, unsigned int id, unsigned int value)
 {
     local.AddField(id, Gff4::FieldType(value));
@@ -119,6 +105,11 @@ CScriptLocation::~CScriptLocation()
 {
 }
 
+static __forceinline void SetStringAttribute(SmartData::Attribute<ECBase::ECString> &attr, const ECBase::ECString &val)
+{
+    attr.Set(val);
+}
+
 // From src/AI/0x007ABEC0_PartyTacticEntry_Reset.cpp
 // FUNCTION: 0x007ABEC0
 void PartyTacticEntry::Reset()
@@ -129,8 +120,8 @@ void PartyTacticEntry::Reset()
     command.Set(0);
     commandParam.Set(0);
     commandItem.Set(-1);
-    itemName.Set(EmptyString());
-    itemIcon.Set(EmptyString());
+    SetStringAttribute(itemName, L"");
+    SetStringAttribute(itemIcon, L"");
     itemResRef.Assign(L"");
     itemTag.Assign(L"");
 }

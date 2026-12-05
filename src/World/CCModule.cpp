@@ -169,26 +169,6 @@ struct SmallImage
     }
 };
 
-struct TagStringStorage
-{
-    unsigned char bytes[sizeof(ECBase::ECString)];
-    TagStringStorage(ECBase::ECString *tag);
-    __forceinline ~TagStringStorage()
-    {
-        ((ECBase::ECString *)bytes)->~ECString();
-    }
-};
-
-inline void *operator new(size_t, TagStringStorage &storage) throw()
-{
-    return storage.bytes;
-}
-
-__forceinline TagStringStorage::TagStringStorage(ECBase::ECString *tag)
-{
-    new (*this) ECBase::ECString(tag->Left(0x40));
-}
-
 struct __declspec(align(16)) Align16
 {
     float x, y, z, w;
@@ -774,8 +754,7 @@ int CCModule::ForScript_GetObjectByTag(ECBase::ECString *tag, int offset)
 // FUNCTION: 0x005FF580
 int CCModule::GetObjectIdByTag(ECBase::ECString *tag, unsigned objectType, unsigned skip)
 {
-    TagStringStorage storage(tag);
-    ECBase::ECString &s = *(ECBase::ECString *)storage.bytes;
+    ECBase::ECString s = tag->Left(0x40);
     CGameObjectArray *objects = 0;
     const wchar_t *p = s.c_str();
     unsigned index = FindTagIndex(p);

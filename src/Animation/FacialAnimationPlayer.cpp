@@ -574,6 +574,12 @@ template <> inline ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::Po
 {
 }
 
+#pragma inline_depth(0)
+template <> inline ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer::PoseEntry>::~ECDynArray()
+{
+}
+#pragma inline_depth()
+
 // FUNCTION: 0x008507C0
 FacialAnimation::FacialAnimationPlayer::PoseVector::PoseVector(unsigned int count)
 {
@@ -626,12 +632,14 @@ int *FacialAnimation::FacialAnimationPlayer::GetString_BC()
     return (int *)(&poseRootName);
 }
 
+#pragma inline_depth(1)
 // FUNCTION: 0x00850AF0
 FacialAnimation::FacialAnimationPlayer::~FacialAnimationPlayer()
 {
     delete actorInstance;
     poses.Clear(false);
 }
+#pragma inline_depth()
 
 static __forceinline bool EqualNames(FxName &name, const FxName &other)
 {

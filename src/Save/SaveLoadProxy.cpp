@@ -553,27 +553,6 @@ void SaveLoadProxy::ChooseHero()
     }
 }
 
-struct ECStringStorage
-{
-    int storage[sizeof(ECBase::ECString) / sizeof(int)];
-    __forceinline ECStringStorage()
-    {
-        value().ECBase::ECString::ECString();
-    }
-    __forceinline ECStringStorage(const wchar_t *text)
-    {
-        value().ECBase::ECString::ECString(text);
-    }
-    __forceinline ~ECStringStorage()
-    {
-        value().~ECString();
-    }
-    __forceinline ECBase::ECString &value()
-    {
-        return *reinterpret_cast<ECBase::ECString *>(storage);
-    }
-};
-
 // From src/Save/0x006CC040_SaveLoadProxy_ReadMetaTimePlayed.cpp
 // FUNCTION: 0x006CC040
 void SaveLoadProxy::ReadMetaTimePlayed(Gff4::StructReader reader, void *dest)
@@ -1213,21 +1192,19 @@ __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
     return ECFileAccess::Aliases::Get()->Find(name);
 }
 
+static __forceinline void SetStringAttribute(SmartData::Attribute<ECBase::ECString> *attr, const ECBase::ECString &val)
+{
+    attr->Set(val);
+}
+
 // From src/Save/0x006D0720_SaveLoadProxy_ResetForPregame.cpp
 // FUNCTION: 0x006D0720
 void SaveLoadProxy::ResetForPregame()
 {
     SmartData::Attribute<ECBase::ECString> *selected;
     RefreshHeroes(false);
-    {
-        ECStringStorage empty(L"");
-        selected = &currentHero;
-        selected->Set(empty.value());
-    }
-    {
-        ECStringStorage empty(L"");
-        currentHeroDir.Set(empty.value());
-    }
+    SetStringAttribute(selected = &currentHero, L"");
+    SetStringAttribute(&currentHeroDir, L"");
 
     ECBase::ECDynArray<HeroInfo *> *heroes = heroList.GetValueAddress();
     if (DynArrayGetCount(GetDynArrayBounds(*heroes)))

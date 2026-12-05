@@ -71,9 +71,6 @@ template <> inline __declspec(noinline) Vector3 &Array<Vector3>::operator[](unsi
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Math/PointUA4f.h"
 
-// 0x0046C760, instantiated in Object.cpp.
-extern template __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy();
-
 namespace Physics
 {
 unsigned char __cdecl GetShapeAllowEmitterSpawn(NxShape *shape);

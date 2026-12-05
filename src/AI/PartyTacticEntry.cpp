@@ -191,19 +191,6 @@ unsigned int PartyTactics::TargetTypeToAbilityTargetBit(unsigned int targetType)
     return result;
 }
 
-namespace
-{
-// An expression temporary avoids VC8 treating a named string as a GS buffer.
-// Inline the derived constructor so SetValue uses the temporary address rather
-// than the base constructor return value, as in the original call sequence.
-struct EmptyString : ECBase::ECString
-{
-    __forceinline EmptyString() : ECBase::ECString(L"")
-    {
-    }
-};
-
-} // namespace
 __forceinline void AddSaveField(Gff4::Template &local, unsigned int id, unsigned int value)
 {
     local.AddField(id, Gff4::FieldType(value));

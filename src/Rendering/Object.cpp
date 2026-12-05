@@ -3547,27 +3547,12 @@ namespace
 {
 typedef Multithreading::SynchSafePointer<Animation::AnimationTree> AnimationTreeHandle;
 
-// GetTreeHandle constructs the handle in caller-provided return storage.
-class AnimationTreeResult
+// ModelAnimationTree::GetTreeHandle (vtable slot 2, 0x00814FD0) returns the handle by value.
+struct TreeHandleAccessor
 {
-  public:
-    __forceinline explicit AnimationTreeResult(Animation::ModelAnimationTree *tree)
-    {
-        tree->GetTreeHandle(storage);
-    }
-
-    __forceinline ~AnimationTreeResult()
-    {
-        Handle().~AnimationTreeHandle();
-    }
-
-    __forceinline AnimationTreeHandle &Handle()
-    {
-        return *reinterpret_cast<AnimationTreeHandle *>(storage);
-    }
-
-  private:
-    void *storage[sizeof(AnimationTreeHandle) / sizeof(void *)];
+    virtual ~TreeHandleAccessor() = 0;
+    virtual void Slot1() = 0;
+    virtual AnimationTreeHandle GetTreeHandle() = 0;
 };
 
 } // namespace
@@ -3579,8 +3564,7 @@ void *GraphicsStructures::Object::GetAnimationNodeClipName(void *treeName, void 
     Animation::ModelAnimationTree *tree = FindAnimationTree(*static_cast<const ECBase::ECString *>(treeName));
     if (tree != 0)
     {
-        AnimationTreeResult returned(tree);
-        AnimationTreeHandle &handle = returned.Handle();
+        AnimationTreeHandle handle = reinterpret_cast<TreeHandleAccessor *>(tree)->GetTreeHandle();
         const wchar_t *nameKey = static_cast<const ECBase::ECString *>(nodeName)->c_str();
         int index = handle.Get()->FindEntryIndex(nameKey);
         if (index != -1)

@@ -141,26 +141,6 @@ struct SmallImage
     }
 };
 
-struct TagStringStorage
-{
-    unsigned char bytes[sizeof(ECBase::ECString)];
-    TagStringStorage(ECBase::ECString *tag);
-    __forceinline ~TagStringStorage()
-    {
-        ((ECBase::ECString *)bytes)->~ECString();
-    }
-};
-
-inline void *operator new(size_t, TagStringStorage &storage) throw()
-{
-    return storage.bytes;
-}
-
-__forceinline TagStringStorage::TagStringStorage(ECBase::ECString *tag)
-{
-    new (*this) ECBase::ECString(tag->Left(0x40));
-}
-
 struct __declspec(align(16)) Align16
 {
     float x, y, z, w;
