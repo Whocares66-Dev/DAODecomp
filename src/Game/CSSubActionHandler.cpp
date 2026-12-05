@@ -1,3 +1,9 @@
+// The original translation unit of the object 0x007A1AE0..0x007ABCB0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#define DAO_ANIMBASE_CLASS_DECLARED
+#define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
+#define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 #include "dao_vc8_intrin.h"
 #include <windows.h>
 #include <math.h>
@@ -7,11 +13,9 @@
 #include <new>
 #include <vector>
 #include <xutility>
-
 #ifdef GetObject
 #undef GetObject
 #endif
-
 #include "CCModule.h"
 #include "CAppearance.h"
 #include "EclipseGame.h"
@@ -69,7 +73,6 @@
 #include "Angle.h"
 #include "NameRegistry.h"
 #include "AnimBase.h"
-#define DAO_ANIMBASE_CLASS_DECLARED
 #include "AnimBase/ClipEventsEntry.h"
 #undef DAO_ANIMBASE_CLASS_DECLARED
 #include "Pathfinding/World.h"
@@ -82,28 +85,24 @@
 #include "Game/ScriptConstants.h"
 #include "AppearanceCache.h"
 #include "Geometry.h"
-
-#ifdef GetObject
-#undef GetObject
-#endif
-
 #pragma intrinsic(_ReadWriteBarrier)
 
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](
     unsigned int); // out of line in the exe (0x0062F560)
+
 template __declspec(noinline) std::vector<unsigned int>::vector(size_type);
+
 template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &value);
 
 int __cdecl RandomSymmetric(int n);
+
 unsigned int __cdecl RandomBelow(unsigned int param_1);
+
 int __fastcall ControlledCreatureId(CCParty *party);
 
 extern CRules *g_rules;
-extern const float DAT_00B21168;
 
-inline CSubActionController::~CSubActionController()
-{
-}
+extern const float DAT_00B21168;
 
 // Local stack-frame and vector layout helpers (not game classes)
 struct __declspec(align(16)) JumpVectors
@@ -204,6 +203,7 @@ struct __declspec(align(16)) ZeroVec4
 };
 
 typedef unsigned int ColumnId;
+
 typedef std::vector<unsigned int> CombatColumns;
 
 class ColumnInsertion : public CombatColumns
@@ -253,19 +253,6 @@ static __forceinline void InitializeCombatProgress(CSSubActionHandler *self, Col
     value = 0x1de44006;
     ColumnInsertion::Append(firstColumns, value);
     self->combatAnimPicker.Load(0x68, &firstColumns, &secondColumns, &thirdColumns);
-}
-
-// Same original TU (0x007A1AE0, currently annotated in src/Game/SubAction.cpp):
-// InteractWithObject and ExecuteEffect rely on VC8 seeing that RemainingMs preserves EDX,
-// which VC8 only tracks for non-inline functions in the same TU.
-// FUNCTION: 0x007A1AE0
-__declspec(noinline) int SubAction::RemainingMs(SubAction *self)
-{
-    if (self != 0 && self->durationMs > 0)
-    {
-        return self->durationMs - self->elapsedMs;
-    }
-    return 0;
 }
 
 static __forceinline Abilities *AsAbilities(CCCreature *creature)
@@ -379,6 +366,325 @@ static __forceinline float MagnitudeSwingVec4(const SwingVec4 &v)
 static __forceinline float AngleBetweenSwingVec4(const Vector3 *a, const SwingVec4 &b)
 {
     return Vector3::AngleBetween(a, (const Vector3 *)&b);
+}
+
+#include <cmath>
+#include "MovementAnimController.h"
+#include "Quaternion.h"
+#include "Math/Float4.h"
+
+extern const double g_minTurnAngleDegrees;
+
+namespace Angle
+{
+float Wrap(float angle, float lo, float hi);
+
+}
+
+static __forceinline void SetVector3(Vector3 &v, float a, float b, float c)
+{
+    v.x = a;
+    v.y = b;
+    v.z = c;
+}
+
+static __forceinline Pathfinding::World *GetWorld(MovementPath *path)
+{
+    return path->world;
+}
+
+static __forceinline float DotPairUpdateSpeed(const Math::Vector4f *a, const Math::Vector4f *b)
+{
+    float x = b->x;
+    return a->y * b->y + x * a->x + a->z * b->z;
+}
+
+static __forceinline float DotPairFacing(const Math::Vector4f *a, const Math::Vector4f *b)
+{
+    return a->y * b->y + a->x * b->x + a->z * b->z;
+}
+
+static inline double MinD(double a, double b)
+{
+    return a > b ? b : a;
+}
+
+static inline double MaxD(double a, double b)
+{
+    return a < b ? b : a;
+}
+
+#include "Graphics/IRenderableNode.h"
+#include "Graphics/IBaseObject.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Math/VectorUA4f.h"
+#include "AnimBaseWield.h"
+#include "EffectGUIInfo.h"
+#include "Ability.h"
+#include "EC/ChunkManager.h"
+#include "AnimModelLods.h"
+#include "TintBlock.h"
+
+class CCParty;
+
+#include "CResGFF.h"
+#include "CResRef.h"
+#include "AnimationEvent.h"
+#include "CCAreaOfEffectObject.h"
+#include "Gff4/BlockRef.h"
+#include "CGameObject.h"
+#include "CRoom.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/Template.h"
+#include "CurrentActionQueue.h"
+#include "CSCommandHandler.h"
+#include "ClientAIMaster.h"
+#include "VisualEffectParams.h"
+#include "ResRef.h"
+#include "GameModeDialogData.h"
+#include "LodManager.h"
+#include "AnimationRequest.h"
+#include "CVirtualMachine.h"
+#include "LocString.h"
+#include "Animation/AnimationManager.h"
+#include "VfxManager.h"
+#include "GraphicsStructures/Object.h"
+#include "CAmbientDialogManager.h"
+#include "FloatyLayer.h"
+#include "ObjectMap.h"
+#include "CGameObjectArray.h"
+#include "EventListener.h"
+#include "CClientOptions.h"
+#include "CProjectile.h"
+#include "ItemRepository.h"
+#include "Journal.h"
+#include "SpellRimSlots.h"
+#include "Input.h"
+#include "LookAt.h"
+#include "Graphics/IAnimatable.h"
+#include <stdlib.h>
+#include "CameraControllerExplore.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/ICamera.h"
+#include "Math/Plane.h"
+#include <float.h>
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern CClientOptions *g_ClientOptions;
+
+extern const unsigned char DAT_00B59407;
+
+extern unsigned char g_objectGlowEnabled;
+
+#include "World.h"
+#include "WideStringStream.h"
+#include "GameModeLoadingState.h"
+#include "Gff4/Field.h"
+#include "Gff4/FieldIds.h"
+#include "AnimEvent.h"
+#include "CommandParameterBlock.h"
+
+template __declspec(noinline)
+WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
+
+namespace
+{
+class ScopedVisualEffectParams : public VisualEffectParams
+{
+  public:
+    ScopedVisualEffectParams()
+    {
+        f0 = 0;
+        owner = -1;
+        scale = 1.0f;
+        tint = 0;
+    }
+    ~ScopedVisualEffectParams()
+    {
+        ReleaseTint();
+    }
+};
+
+} // namespace
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+namespace Lod
+{
+unsigned char __cdecl IsModelLevelAtMost2(void *object);
+
+}
+
+extern LodManager g_lodManager;
+
+typedef ECBase::ECList<Command *>::Cursor CommandCursor;
+
+namespace std
+{
+template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
+
+template __declspec(noinline) void list<unsigned int>::pop_front();
+
+} // namespace std
+
+class Commands
+{
+  public:
+    int Start(void *a, void *b); // 0x0064A500
+    void End(int a);             // 0x0064A510
+};
+
+bool IsLogSuppressed();
+
+namespace std
+{
+template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
+
+template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const &);
+
+} // namespace std
+
+void *operator new(unsigned int size);
+
+void operator delete(void *p);
+
+extern CClientExoApp *g_clientExoApp;
+
+extern CVirtualMachine *g_pVirtualMachine;
+
+extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
+
+extern ECBase::ECString g_emptyString;
+
+template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
+
+template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
+
+template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
+
+template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
+
+static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
+                                                  const ECBase::ECList<Command *>::Cursor *__restrict position)
+{
+    if (position->second)
+    {
+        return *position->first;
+    }
+    return queue.defaultValue;
+}
+
+template <class T> __forceinline void DeleteAndClear(T *&ptr)
+{
+    if (ptr)
+    {
+        delete ptr;
+        ptr = 0;
+    }
+}
+
+template <>
+inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
+                                                                                const int &_Val)
+{
+    size_type _Off = size() == 0 ? 0 : _Where - begin();
+    const int saved = _Val;
+    insert(_Where, (size_type)1, saved);
+    return (begin() + _Off);
+}
+
+__forceinline int MaxInt(int a, int b)
+{
+    return a < b ? b : a;
+}
+
+template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
+
+typedef std::map<unsigned int, std::pair<unsigned int, unsigned int> > CombatPickMap;
+
+// out of line in the exe: the tree's erase(first, last) 0x007A7EC0
+template __declspec(noinline) CombatPickMap::_Mybase::iterator CombatPickMap::_Mybase::erase(
+    CombatPickMap::_Mybase::iterator first, CombatPickMap::_Mybase::iterator last);
+
+// Same original TU (0x007A1AE0):
+// InteractWithObject and ExecuteEffect rely on VC8 seeing that RemainingMs preserves EDX,
+// which VC8 only tracks for non-inline functions in the same TU.
+// FUNCTION: 0x007A1AE0
+__declspec(noinline) int SubAction::RemainingMs(SubAction *self)
+{
+    if (self != 0 && self->durationMs > 0)
+    {
+        return self->durationMs - self->elapsedMs;
+    }
+    return 0;
+}
+
+// From src/Game/0x007A1B00_CCObject_AddMoveToLocationSubAction.cpp
+// FUNCTION: 0x007A1B00
+int CCObject::AddMoveToLocationSubAction(void *object, void *position, unsigned char flag, float value, int a, int b)
+{
+    if (object != 0)
+    {
+        CDataArrays *p = new CDataArrays();
+        p->SetFlag(1, *(int *)&flag);
+        p->SetFloat(0, value);
+        p->SetVector(0, (Math::Vector4f *)position);
+        ((CCObject *)object)->AddSubAction(0xe, p, b, 0, 0);
+        return 1;
+    }
+    return 0;
+}
+
+// From src/Game/0x007A1BD0_CCObject_AddApproachRangedSubAction.cpp
+// FUNCTION: 0x007A1BD0
+int CCObject::AddApproachRangedSubAction(void *owner, unsigned int targetId, int flag1, float f0, float f1, int unused,
+                                         int front)
+{
+    CCObject *self = static_cast<CGameObject *>(owner)->GetCreature();
+    if (self != 0)
+    {
+        CDataArrays *arr = new CDataArrays();
+        arr->SetFlag(1, flag1);
+        arr->SetFloat(0, f0);
+        arr->SetFloat(1, f1);
+        arr->SetObject(0, targetId);
+        self->AddSubAction(0xf, arr, front, 0, 0);
+        return 1;
+    }
+    return 0;
+}
+
+// From src/Game/0x007A1CC0_CCObject_AddWaitSubAction.cpp
+// FUNCTION: 0x007A1CC0
+int CCObject::AddWaitSubAction(void *owner, int delayMs, int front)
+{
+    if (owner != 0)
+    {
+        CDataArrays *arr = new CDataArrays();
+        arr->SetInteger(0, delayMs);
+        ((CCObject *)owner)->AddSubAction(0x24, arr, front, 0, 0);
+        return 1;
+    }
+    return 0;
+}
+
+// From src/Game/0x007A1D70_CCObject_AddSubAction41.cpp
+// FUNCTION: 0x007A1D70
+int CCObject::AddSubAction41(CCObject *owner, unsigned int targetId, float distance, int value, int front)
+{
+    if (owner != 0)
+    {
+        CDataArrays *p = new CDataArrays();
+        p->SetObject(0, targetId);
+        p->SetFloat(0, distance);
+        p->SetInteger(0, value);
+        owner->AddSubAction(0x29, p, front, 0, 0);
+        return 1;
+    }
+    return 0;
 }
 
 // FUNCTION: 0x007A1E40
@@ -556,6 +862,38 @@ void CSSubActionHandler::ClampRangeFloats(CDataArrays *data)
     }
 }
 
+// From src/Game/0x007A2300_CSubActionController_CSubActionController.cpp
+// FUNCTION: 0x007A2300
+inline CSubActionController::~CSubActionController()
+{
+}
+
+// FUNCTION: 0x007A23A0
+inline __declspec(noinline) int MovementController::HasAlternatePath()
+{
+    if (alternateInUse && alternatePath != 0)
+    {
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x007A23C0
+void MovementController::SetDesiredDirection(void *vector)
+{
+    Math::Float4 tmp;
+    __m128 *p = (__m128 *)Vector3::Normalized((Vector3 *)&tmp, (const Vector3 *)vector);
+    _mm_store_ps((float *)&movementDirection, *p);
+}
+
+// FUNCTION: 0x007A23F0
+inline AnimationPlacement::AnimationPlacement() : hasTargetYaw(false), hasTargetPosition(false), pos(0.0f, 0.0f, 0.0f)
+{
+    unk28 = false;
+    targetYaw = 0.0f;
+    rootMotionDurationFraction = 1.0f;
+}
+
 // FUNCTION: 0x007A2410
 int CSSubActionHandler::AimWait(SubAction *subAction, CCObject *owner)
 {
@@ -663,6 +1001,116 @@ int CSSubActionHandler::Unequip(SubAction *subAction, CCObject *owner)
     }
     unsigned char c = creature->Unequip(item).success;
     return (c != 0) * 2 - 1;
+}
+
+// From src/Game/0x007A26E0_CSSubActionHandler_DrawOrSheathe.cpp
+
+enum WeaponAnimation
+{
+    Draw = 100,
+    Sheathe = 101,
+    DrawOverlay = 108,
+    SheatheOverlay = 109,
+    DrawFallback = 110,
+    SheatheFallback = 111,
+    CombatDraw = 177,
+    CombatSheathe = 178
+};
+
+// FUNCTION: 0x007A26E0
+int CSSubActionHandler::DrawOrSheathe(SubAction *subAction, CCObject *owner)
+{
+    CCCreature *creature = owner->GetCreature();
+    if (creature)
+    {
+        bool skipInCombat = subAction->data->GetFlag(0) == 1;
+        if (skipInCombat && creature->IsInCombat() == true)
+            return 1;
+
+        int requestedAnimation;
+        switch (subAction->data->GetInteger(0))
+        {
+        case 0:
+            requestedAnimation = Sheathe;
+            break;
+        case 1:
+            requestedAnimation = Draw;
+            break;
+        default:
+            requestedAnimation = creature->combatData->WeaponsDrawn() ? Sheathe : Draw;
+        }
+
+        unsigned char drawn = creature->combatData->WeaponsDrawn();
+        bool drawing;
+        if (creature->GetAnimation()->GetWeightById(DrawOverlay, 0) > 0.0f)
+            drawing = true;
+        else
+            static_cast<volatile bool &>(drawing) = false;
+        bool sheathing = creature->GetAnimation()->GetWeightById(SheatheOverlay, 0) > 0.0f;
+
+        if (requestedAnimation == Draw)
+        {
+            if (drawn || drawing)
+                return 1;
+        }
+        else if (requestedAnimation == Sheathe)
+        {
+            if (!drawn || sheathing)
+                return 1;
+        }
+        else
+        {
+            return 1;
+        }
+
+        int animation = requestedAnimation;
+        CDataArrays *data = 0;
+        const int &combatState = creature->combatData->combatState;
+        if (combatState)
+        {
+            if (requestedAnimation == Draw)
+                animation = CombatDraw;
+            else if (requestedAnimation == Sheathe)
+                animation = CombatSheathe;
+        }
+
+        if (creature->HasAnimation(animation))
+        {
+            data = new CDataArrays;
+            data->SetInteger(0, animation);
+            data->SetFlag(3, 1);
+            creature->AddSubAction(0x25, data, 1, 1, 0);
+
+            data = new CDataArrays;
+            data->SetFlag(0, 1);
+            owner->AddSubAction(5, data, 0, 1, 0);
+        }
+        else
+        {
+            CCCombatData *combatData = creature->combatData;
+            bool draw = !drawn;
+            combatData->SetWeaponsDrawn(draw, 0);
+
+            int fallback = 0;
+            if (animation == Draw)
+                fallback = DrawFallback;
+            else if (animation == Sheathe)
+                fallback = SheatheFallback;
+
+            if (creature->HasAnimation(fallback))
+            {
+                data = new CDataArrays;
+                data->SetInteger(0, fallback);
+                data->SetFlag(3, 1);
+                creature->AddSubAction(0x25, data, 1, 1, 0);
+            }
+            else
+            {
+                creature->SetCombatTrees(draw);
+            }
+        }
+    }
+    return 1;
 }
 
 // FUNCTION: 0x007A2990
@@ -885,6 +1333,28 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
     return -1;
 }
 
+// From src/Game/0x007A3090_SubActions_WithinBand.cpp
+
+// FUNCTION: 0x007A3090
+unsigned char SubActions::WithinBand(const Math::Vector4f *a, const Math::Vector4f *b, float p3, float p4)
+{
+    Math::Vector4f d;
+    _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&b->x), _mm_load_ps(&a->x)));
+    float zero = 0.0f;
+    float sum = d.y * d.y + d.x * d.x + zero * zero;
+    volatile float t = (float)sqrt((double)sum);
+    float s = t;
+    double band = 0.05000000074505806;
+    double lo = p4 - band;
+    if (lo < 0.0)
+    {
+        lo = 0.0;
+    }
+    int ok = (lo <= s) ? 1 : 0;
+    int res = (s <= p3 + band) ? 1 : 0;
+    return res & ok;
+}
+
 // FUNCTION: 0x007A3130
 void CSSubActionHandler::StoreProgress(SubActionProgress *progress, SubAction *subAction, int result)
 {
@@ -1004,6 +1474,18 @@ void __cdecl CSSubActionHandler::ApplyAnimationPlacement(CCCreature *creature, i
         t = 0x65;
     }
     creature->SetRootMotionEndTime(t);
+}
+
+// FUNCTION: 0x007A3400
+void MovementController::SetMoveTarget(int targetId, bool flag)
+{
+    if (targetId != -1)
+    {
+        SetVector3(moveTargetPoint, 0.0f, 0.0f, 0.0f);
+        moveTargetId = targetId;
+        aimAtStrikePoint = flag;
+        hasMoveTarget = true;
+    }
 }
 
 // FUNCTION: 0x007A3440
@@ -2120,6 +2602,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
     creature->PlaceObstacle();
     return result;
 }
+
 #undef AWAY_MIN
 
 // FUNCTION: 0x007A59C0
@@ -2315,6 +2798,118 @@ int CSSubActionHandler::PlayClipOnce(void *subAction, void *creature, int value,
         result = -3;
     }
     return result;
+}
+
+// FUNCTION: 0x007A5FC0
+int CCObject::AddPlayAnimationSubAction(CCObject *self, int animationId, int front, int flag3, int flag5, int value,
+                                        int *clipRequest)
+{
+    if (animationId != 0)
+    {
+        CDataArrays *arr = new CDataArrays();
+        if (clipRequest != 0)
+        {
+            __declspec(align(16)) AnimationPlacement blk;
+            CSSubActionHandler::ComputeClipPlacement(self, clipRequest, &blk);
+            arr->SetFloat(1, blk.rootMotionDurationFraction);
+            arr->SetFlag(2, blk.hasTargetYaw);
+            arr->SetFloat(2, blk.targetYaw);
+            arr->SetFlag(1, blk.hasTargetPosition);
+            arr->SetVector(1, reinterpret_cast<Math::Vector4f *>(&blk.pos));
+            arr->SetObject(0, *clipRequest);
+        }
+        arr->SetFlag(3, flag3);
+        arr->SetFlag(5, flag5);
+        if (value >= 0)
+        {
+            arr->SetFlag(5, 1);
+            arr->SetInteger(6, value);
+        }
+        arr->SetInteger(0, animationId);
+        self->AddSubAction(0x25, arr, front, 0, 0);
+        return 1;
+    }
+    return 0;
+}
+
+SubActionProgress *CCObject::GetOrCreateSubActionProgress()
+{
+    return 0;
+}
+
+bool CCObject::InMeleeReach(CCCreature *, Math::Vector4f *)
+{
+    return true;
+}
+
+short CCObject::GetAction(unsigned int)
+{
+    return 0;
+}
+
+void CCObject::SetCurrentHealth(int, int)
+{
+}
+
+// FUNCTION: 0x007A6150
+int CSSubActionHandler::AttackPrepare(SubAction *subAction, CCObject *owner)
+{
+    CCCreature *creature = owner->GetCreature();
+    if (!creature)
+        return -1;
+
+    unsigned int id = subAction->data->GetObject(0);
+    CCObject *target = g_clientExoApp->GetObjectById(id);
+    if (!target || target->ForScript_IsDead())
+        return -7;
+
+    SetWeaponState(creature, 1, 0);
+    CDataArrays *data = subAction->data;
+    if (data->GetInteger(1) == 1)
+    {
+        CDataArrays *prepare = new CDataArrays;
+        prepare->SetObject(0, id);
+        creature->AddSubAction(0x27, prepare, 0, 0, 0);
+        CDataArrays *attack = new CDataArrays;
+        attack->SetObject(0, id);
+        attack->SetInteger(2, subAction->data->GetInteger(2));
+        creature->AddSubAction(2, attack, 0, 0, 0);
+        return 1;
+    }
+
+    bool turnAttack = false;
+    if (creature->GetAppearanceHasTurnAttacks())
+    {
+        struct
+        {
+            Math::Vector4f strike;
+            Math::Vector4f offset;
+            Math::Vector4f direction;
+        } vectors;
+        target->GetStrikePoint(&vectors.strike, reinterpret_cast<int>(&creature->position));
+        vectors.offset.v = _mm_sub_ps(vectors.strike.v, creature->position.v);
+        Vector3::Normalized(&vectors.direction, &vectors.offset);
+        float angle = Vector3::AngleBetweenUnitDegrees(&creature->orientation, &vectors.direction);
+        float delta = static_cast<float>(angle - 90.0);
+        volatile float magnitude = static_cast<float>(fabs(static_cast<double>(delta)));
+        turnAttack = magnitude <= 45.0f;
+    }
+    if (!turnAttack)
+    {
+        CDataArrays *prepare = new CDataArrays;
+        prepare->SetObject(0, id);
+        creature->AddSubAction(0x27, prepare, 0, 0, 0);
+        CDataArrays *attack = new CDataArrays;
+        attack->SetObject(0, id);
+        attack->SetInteger(2, subAction->data->GetInteger(2));
+        creature->AddSubAction(1, attack, 0, 1, 0);
+        return 1;
+    }
+
+    CDataArrays *turn = new CDataArrays;
+    turn->SetObject(0, id);
+    creature->AddSubAction(0x0d, turn, 0, 1, 0);
+    return 1;
 }
 
 // FUNCTION: 0x007A6490
@@ -3010,6 +3605,120 @@ int CSSubActionHandler::UseObject(SubAction *subAction, CCObject *owner)
     return 1;
 }
 
+// From src/Game/0x007A83C0_CCItem_AddReservationIfAbsent.cpp
+// FUNCTION: 0x007A83C0
+void CCItem::AddReservationIfAbsent(unsigned int id)
+{
+    if (reservations.IndexOf(id) == -1)
+        // the exe pushes through the folded pointer-element push_back (0x006F1340, as CCObject::AddAttachedObject
+        // does); this unit's own std::vector<unsigned int>::push_back is 0x007A8330
+        reinterpret_cast<std::vector<void *> *>(&reservations)->push_back(reinterpret_cast<void *const &>(id));
+}
+
+static __forceinline CDataArrays *ActionData(SubAction *subAction)
+{
+    return subAction->data;
+}
+
+static __forceinline void SetPendingItem(CCCreature *creature, CScriptEvent *event, int ability, int itemId)
+{
+    AsAbilities(creature)->SetItemObjectForAbility(event, ability, itemId, 2);
+}
+
+// FUNCTION: 0x007A83F0
+int CSSubActionHandler::UseAbilityPending(SubAction *subAction, CCObject *owner)
+{
+    CCCreature *creature = owner->GetCreature();
+    if (creature == 0)
+    {
+        return -3;
+    }
+
+    int command = ActionData(subAction)->GetInteger(0);
+    int ability = ActionData(subAction)->GetInteger(1);
+    Math::Vector4f *position = ActionData(subAction)->GetVector(0);
+    Math::Vector4f targetPosition;
+    targetPosition.x = position->x;
+    targetPosition.y = position->y;
+    targetPosition.z = position->z;
+    int targetId = ActionData(subAction)->GetObject(0);
+    int itemId = ActionData(subAction)->GetObject(1);
+
+    CScriptEvent *created = new CScriptEvent();
+    CScriptEvent *event = created;
+    unsigned int ownerId = owner->CGameObject_data.Get();
+    created->creator = ownerId;
+    event->type = ScriptConst::EVENT_TYPE_COMMAND_PENDING;
+    event->SetInteger(0, command);
+    event->SetInteger(1, ability);
+    event->SetVector(0, &targetPosition);
+    event->SetObject(0, ownerId);
+    event->SetObject(1, targetId);
+    SetPendingItem(creature, event, ability, itemId);
+    creature->RunEventScript(event);
+
+    int result = creature->commandResult;
+    CCCreatureStats *stats = creature->stats.Get();
+    if (stats != 0)
+    {
+        stats->SetAbilityGuiAttribute(ability, 0);
+        if (GetAbilityType(ability, 0) == 4)
+        {
+            CCItem *item = g_clientExoApp->GetItemById(itemId);
+            if (item != 0)
+            {
+                unsigned int itemOwner = item->ownerId;
+                if (itemOwner != creature->CGameObject_data.Get())
+                {
+                    CCParty *party = g_clientExoApp->GetParty();
+                    if (itemOwner != party->CGameObject_data.Get() || !creature->IsActivePartyMember())
+                    {
+                        return -1;
+                    }
+                }
+                int stackSize = item->stackSize.Get();
+                if (item->GetReservationCount() >= stackSize)
+                {
+                    if (!item->HasReservation(creature->CGameObject_data.Get()))
+                    {
+                        return -1;
+                    }
+                }
+                item->AddReservationIfAbsent(creature->CGameObject_data.Get());
+            }
+        }
+    }
+
+    if (result == 1)
+    {
+        int flags = 0;
+        g_rules->GetInt(1, ability, 0xd97c90c5, &flags);
+        CDataArrays *preparation = new CDataArrays(*ActionData(subAction));
+        preparation->SetFlag(0, 0);
+        creature->AddSubAction(7, preparation, 0, 1, 0);
+        CDataArrays *useAbility = new CDataArrays(*ActionData(subAction));
+        useAbility->SetFlag(0, 0);
+        useAbility->SetFlag(1, (~flags) & 1);
+        creature->AddSubAction(8, useAbility, 0, 1, 0);
+        SubActionProgress *progress = owner->GetOrCreateSubActionProgress();
+        if (progress != 0)
+        {
+            progress->subActionType = 0;
+            reinterpret_cast<ClampedUnitFloat *>(progress)->SetValue(0.0f);
+            progress->interrupted = 0;
+        }
+        if (flags & 1)
+        {
+            CCObject *target = g_clientExoApp->GetObjectById(targetId);
+            QueueAimFireIfSeen(creature, target, &targetPosition.x);
+        }
+        FormPackage::AcquireForAbility(ability);
+        return 1;
+    }
+
+    return -1;
+}
+
 // FUNCTION: 0x007A87C0
 int CSSubActionHandler::Swing(SubAction *sa, CCObject *command)
 {
@@ -3259,6 +3968,266 @@ void __cdecl CSSubActionHandler::CreaturesInTheWayInCombat(CCCreature *creature,
     }
 }
 
+static __forceinline bool HasCombatState(const int &state)
+{
+    return state != 0;
+}
+
+static __forceinline const ObjectTimer &Timer(const CCCreature &creature)
+{
+    return *creature.objectTimer;
+}
+
+static __forceinline void UpdateApproach(CCCreature *creature, CDataArrays *data, Math::Vector4f &goal,
+                                         unsigned &target)
+{
+    MovementController &controller = creature->movementController;
+    bool combatApproach = data->GetFlag(2) != 0;
+    target = -1;
+    if (!combatApproach && creature->IsWithinCombatApproachRange(&target, &goal, false))
+        controller.SetMoveTarget(target, true);
+    else
+        controller.ClearMoveTarget();
+}
+
+static __forceinline void UpdateIfHidden(MovementController &controller, MoveUpdateFrame &frame, CCCreature *creature)
+{
+    if (!controller.visible)
+    {
+        controller.Update(reinterpret_cast<MovementUpdate *>(&frame));
+        creature->SetPosition(&frame.position, false);
+        creature->SetOrientation(&frame.facing.v);
+    }
+}
+
+static __forceinline int GetMoveTargetId(const MovementController &controller)
+{
+    return controller.moveTargetId;
+}
+
+static __forceinline void StartMoving(MovementController &controller, CCCreature *creature, CDataArrays *data,
+                                      MovementPath *path)
+{
+    controller.driven = false;
+    bool run = false;
+    bool walking = data->GetFlag(1) != 0;
+    if ((walking || HasCombatState(creature->combatData->combatState)) && !controller.suppressRun &&
+        path->IsLongPath(2.0f))
+        run = true;
+    controller.SetMoving(run);
+}
+
+// FUNCTION: 0x007A9130
+int CSSubActionHandler::MoveUpdate(CCCreature *__restrict creature, CDataArrays *__restrict data, float radius,
+                                   int flags)
+{
+    static bool s_reactToBlockersInCombat = true;
+    static const double s_stalledMoveDistanceSquared = 0.00039999998989515007;
+    MovementPath *path = creature->Movement();
+    CCArea *area = creature->Area();
+    if (!path || !area)
+        return FilterMoveResult(creature, -3);
+    if (path->inTheWayState == 4)
+        return FilterMoveResult(creature, 0);
+    bool moving = data->GetFlag(0) != 0;
+    bool repath = data->GetFlag(3) != 0;
+    bool failed = data->GetFlag(4) != 0;
+    struct MovementVectors
+    {
+        __declspec(align(16)) Math::Vector4f goal, previous, delta, direction;
+    } vectors;
+    unsigned approachTarget;
+    Math::Vector4f *v = data->GetVector(1);
+    vectors.goal.x = v->x;
+    vectors.goal.y = v->y;
+    vectors.goal.z = v->z;
+    v = data->GetVector(4);
+    vectors.direction.x = v->x;
+    vectors.direction.y = v->y;
+    vectors.direction.z = v->z;
+    Math::Vector4f *dir = 0;
+    if (flags & 8)
+        dir = &vectors.direction;
+    if (path->inTheWayState == 2)
+        repath = true;
+    if (repath || !moving || failed)
+    {
+        bool held = false;
+        if (repath)
+        {
+            if (path->inTheWayState != 2)
+            {
+                data->SetInteger(1, 0);
+                data->SetFlag(8, 1);
+            }
+            if (moving)
+            {
+                path->HoldAtWaypoint();
+                held = true;
+            }
+            path->Free();
+            path->Reset();
+            creature->StopMovement(!moving);
+            if (s_reactToBlockersInCombat)
+            {
+                path->inTheWayState = 3;
+                path->inTheWayTimerMs = 200;
+            }
+        }
+        else
+            path->Cancel();
+        int target = data->GetObject(0);
+        path->parameters->moverId = creature->CGameObject_data.Get();
+        if (target != -1)
+            path->targetId = target;
+        path->stopRadius = radius;
+        int result = reinterpret_cast<CCObject *>(area)->RequestPath(creature, &vectors.goal, dir);
+        data->SetFlag(3, 0);
+        if (result == 5 || result == 8)
+        {
+            creature->StopMovement(true);
+            return FilterMoveResult(creature, -4);
+        }
+        if (result != 1)
+            data->SetFlag(4, 1);
+        else
+            data->SetFlag(4, 0);
+        if (result != 1)
+        {
+            if (result == 6)
+            {
+                path->HoldAtWaypoint();
+                creature->StopMovement(false);
+                return FilterMoveResult(creature, -9);
+            }
+            if (result == 4)
+            {
+                if (moving && held)
+                    path->FinishDirectPath();
+                data->SetFlag(0, 1);
+                data->SetVector(2, &creature->position);
+                data->SetInteger(0, 0);
+                return FilterMoveResult(creature, 0);
+            }
+        }
+        if (!path->NextWaypoint() || !creature->movementController.IsMoving())
+        {
+            StartMoving(creature->movementController, creature, data, path);
+        }
+    }
+    if (flags & 2)
+    {
+        data->SetFlag(0, 1);
+        int result = 0;
+        UpdateApproach(creature, data, vectors.goal, approachTarget);
+        __declspec(align(16)) MoveUpdateFrame frame;
+        frame.dtMs = Timer(*creature).deltaMilliseconds;
+        CCArea *frameArea = creature->GetArea();
+        CClientExoApp *app = g_clientExoApp;
+        frame.area = frameArea;
+        frame.position.v = creature->position.v;
+        frame.facing.v = creature->orientation.v;
+        frame.targetObject = app->GetObjectById(GetMoveTargetId(creature->movementController));
+        UpdateIfHidden(creature->movementController, frame, creature);
+        v = data->GetVector(2);
+        vectors.previous.x = v->x;
+        vectors.previous.y = v->y;
+        vectors.previous.z = v->z;
+        int waypoint = path->NextWaypoint();
+        data->SetVector(2, &frame.position);
+        data->SetInteger(0, waypoint);
+        Math::Vector4f *point = static_cast<Math::Vector4f *>(path->GetWaypoint(&vectors.delta, waypoint));
+        vectors.delta.v = _mm_sub_ps(point->v, creature->position.v);
+        if (creature->IsInCombat())
+        {
+            if (s_reactToBlockersInCombat)
+                CreaturesInTheWayInCombat(creature, &vectors.delta);
+        }
+        else
+        {
+            ECBase::ECDynArray<CCCreature *> list(0);
+            int r = HandleCreaturesInTheWay(data, creature, &vectors.delta, &list);
+            if (r == 1)
+                ReactToCreatureInTheWay(creature, &list);
+            else if (r == 2)
+                return FilterMoveResult(creature, 1);
+        }
+        KeepWalkerOutOfConversation(creature, &creature->orientation.x);
+        float band = data->GetFloat(2);
+        unsigned char within = (unsigned char)SubActions::WithinBand(&frame.position, &vectors.goal, band, 0.0f);
+        int checkSight = data->GetFlag(7);
+        if (within && checkSight)
+        {
+            CCObject *object = g_clientExoApp->GetObjectById(data->GetObject(0));
+            int sight;
+            if (object)
+            {
+                int objectId = object->CGameObject_data.Get();
+                sight = Combat::LineOfSight(creature, object, objectId, 0);
+            }
+            else
+                sight = Combat::LineOfSightToPoint(creature, &data->GetVector(0)->x, -1);
+            if (!sight)
+            {
+                if ((band -= 1.0) >
+                    CCObject::PersonalSpaces(reinterpret_cast<int *>(creature), reinterpret_cast<int *>(object)))
+                {
+                    data->SetFloat(2, band);
+                    within = false;
+                }
+                else
+                    result = -6;
+            }
+        }
+        if (!(flags & 4))
+        {
+            if (result)
+                creature->StopMovement(true);
+            return FilterMoveResult(creature, result);
+        }
+        {
+            if (within)
+            {
+                result = 1;
+            }
+            else
+            {
+                int standing = data->GetFlag(8);
+                __declspec(align(16)) Math::Vector4f pos;
+                pos.x = creature->position.x;
+                pos.y = creature->position.y;
+                pos.z = creature->position.z;
+                if (Math::Vector4f::DistanceSquaredXY(&pos.x, &vectors.previous.x) < s_stalledMoveDistanceSquared)
+                {
+                    if (standing == 1 && creature->aiLevel > 1)
+                    {
+                        int dt = creature->objectTimer->deltaMilliseconds;
+                        if (dt < 300)
+                        {
+                            int elapsed = data->GetInteger(1) + dt;
+                            data->SetInteger(1, elapsed);
+                            int multiplier = 1;
+                            if (!creature->combatData->combatState || !creature->modelOnScreen)
+                                multiplier = 2;
+                            if (elapsed > multiplier * s_standingLimitMs)
+                                result = -4;
+                        }
+                    }
+                }
+                else
+                {
+                    data->SetFlag(8, 1);
+                    data->SetInteger(1, 0);
+                }
+            }
+        }
+        if (result)
+            creature->StopMovement(true);
+        return FilterMoveResult(creature, result);
+    }
+    return FilterMoveResult(creature, 0);
+}
+
 // FUNCTION: 0x007A99B0
 int CSSubActionHandler::MoveToLocation(SubAction *subAction, CCObject *owner)
 {
@@ -3334,6 +4303,7 @@ static __forceinline void ClearAlternate(MovementController &mc)
 }
 
 extern const float DAT_00AE7538;
+
 extern const double DAT_00B03BE8;
 
 // FUNCTION: 0x007A9BD0
@@ -3707,6 +4677,16 @@ int CSSubActionHandler::ApproachMelee(SubAction *action, CCObject *owner)
         return 0;
     }
     return result;
+}
+
+// FUNCTION: 0x007AAA50
+CombatAnimPicker::CombatAnimPicker() : lastPickByAttacker(std::pair<unsigned int, unsigned int>())
+{
+}
+
+// FUNCTION: 0x007AAAD0
+CombatAnimPicker::~CombatAnimPicker()
+{
 }
 
 // FUNCTION: 0x007AAB60
@@ -4092,555 +5072,10 @@ void CSSubActionHandler::Initialize()
     InitializeCombatProgress(this, 7u);
 }
 
-// From src/Game/0x007A26E0_CSSubActionHandler_DrawOrSheathe.cpp
-
-enum WeaponAnimation
-{
-    Draw = 100,
-    Sheathe = 101,
-    DrawOverlay = 108,
-    SheatheOverlay = 109,
-    DrawFallback = 110,
-    SheatheFallback = 111,
-    CombatDraw = 177,
-    CombatSheathe = 178
-};
-
-// FUNCTION: 0x007A26E0
-int CSSubActionHandler::DrawOrSheathe(SubAction *subAction, CCObject *owner)
-{
-    CCCreature *creature = owner->GetCreature();
-    if (creature)
-    {
-        bool skipInCombat = subAction->data->GetFlag(0) == 1;
-        if (skipInCombat && creature->IsInCombat() == true)
-            return 1;
-
-        int requestedAnimation;
-        switch (subAction->data->GetInteger(0))
-        {
-        case 0:
-            requestedAnimation = Sheathe;
-            break;
-        case 1:
-            requestedAnimation = Draw;
-            break;
-        default:
-            requestedAnimation = creature->combatData->WeaponsDrawn() ? Sheathe : Draw;
-        }
-
-        unsigned char drawn = creature->combatData->WeaponsDrawn();
-        bool drawing;
-        if (creature->GetAnimation()->GetWeightById(DrawOverlay, 0) > 0.0f)
-            drawing = true;
-        else
-            static_cast<volatile bool &>(drawing) = false;
-        bool sheathing = creature->GetAnimation()->GetWeightById(SheatheOverlay, 0) > 0.0f;
-
-        if (requestedAnimation == Draw)
-        {
-            if (drawn || drawing)
-                return 1;
-        }
-        else if (requestedAnimation == Sheathe)
-        {
-            if (!drawn || sheathing)
-                return 1;
-        }
-        else
-        {
-            return 1;
-        }
-
-        int animation = requestedAnimation;
-        CDataArrays *data = 0;
-        const int &combatState = creature->combatData->combatState;
-        if (combatState)
-        {
-            if (requestedAnimation == Draw)
-                animation = CombatDraw;
-            else if (requestedAnimation == Sheathe)
-                animation = CombatSheathe;
-        }
-
-        if (creature->HasAnimation(animation))
-        {
-            data = new CDataArrays;
-            data->SetInteger(0, animation);
-            data->SetFlag(3, 1);
-            creature->AddSubAction(0x25, data, 1, 1, 0);
-
-            data = new CDataArrays;
-            data->SetFlag(0, 1);
-            owner->AddSubAction(5, data, 0, 1, 0);
-        }
-        else
-        {
-            CCCombatData *combatData = creature->combatData;
-            bool draw = !drawn;
-            combatData->SetWeaponsDrawn(draw, 0);
-
-            int fallback = 0;
-            if (animation == Draw)
-                fallback = DrawFallback;
-            else if (animation == Sheathe)
-                fallback = SheatheFallback;
-
-            if (creature->HasAnimation(fallback))
-            {
-                data = new CDataArrays;
-                data->SetInteger(0, fallback);
-                data->SetFlag(3, 1);
-                creature->AddSubAction(0x25, data, 1, 1, 0);
-            }
-            else
-            {
-                creature->SetCombatTrees(draw);
-            }
-        }
-    }
-    return 1;
-}
-
-// From src/Game/0x007A83C0_CCItem_AddReservationIfAbsent.cpp
-// FUNCTION: 0x007A83C0
-void CCItem::AddReservationIfAbsent(unsigned int id)
-{
-    if (reservations.IndexOf(id) == -1)
-        // the exe pushes through the folded pointer-element push_back (0x006F1340, as CCObject::AddAttachedObject
-        // does); this unit's own std::vector<unsigned int>::push_back is 0x007A8330
-        reinterpret_cast<std::vector<void *> *>(&reservations)->push_back(reinterpret_cast<void *const &>(id));
-}
-
-// FUNCTION: 0x007A6150
-int CSSubActionHandler::AttackPrepare(SubAction *subAction, CCObject *owner)
-{
-    CCCreature *creature = owner->GetCreature();
-    if (!creature)
-        return -1;
-
-    unsigned int id = subAction->data->GetObject(0);
-    CCObject *target = g_clientExoApp->GetObjectById(id);
-    if (!target || target->ForScript_IsDead())
-        return -7;
-
-    SetWeaponState(creature, 1, 0);
-    CDataArrays *data = subAction->data;
-    if (data->GetInteger(1) == 1)
-    {
-        CDataArrays *prepare = new CDataArrays;
-        prepare->SetObject(0, id);
-        creature->AddSubAction(0x27, prepare, 0, 0, 0);
-        CDataArrays *attack = new CDataArrays;
-        attack->SetObject(0, id);
-        attack->SetInteger(2, subAction->data->GetInteger(2));
-        creature->AddSubAction(2, attack, 0, 0, 0);
-        return 1;
-    }
-
-    bool turnAttack = false;
-    if (creature->GetAppearanceHasTurnAttacks())
-    {
-        struct
-        {
-            Math::Vector4f strike;
-            Math::Vector4f offset;
-            Math::Vector4f direction;
-        } vectors;
-        target->GetStrikePoint(&vectors.strike, reinterpret_cast<int>(&creature->position));
-        vectors.offset.v = _mm_sub_ps(vectors.strike.v, creature->position.v);
-        Vector3::Normalized(&vectors.direction, &vectors.offset);
-        float angle = Vector3::AngleBetweenUnitDegrees(&creature->orientation, &vectors.direction);
-        float delta = static_cast<float>(angle - 90.0);
-        volatile float magnitude = static_cast<float>(fabs(static_cast<double>(delta)));
-        turnAttack = magnitude <= 45.0f;
-    }
-    if (!turnAttack)
-    {
-        CDataArrays *prepare = new CDataArrays;
-        prepare->SetObject(0, id);
-        creature->AddSubAction(0x27, prepare, 0, 0, 0);
-        CDataArrays *attack = new CDataArrays;
-        attack->SetObject(0, id);
-        attack->SetInteger(2, subAction->data->GetInteger(2));
-        creature->AddSubAction(1, attack, 0, 1, 0);
-        return 1;
-    }
-
-    CDataArrays *turn = new CDataArrays;
-    turn->SetObject(0, id);
-    creature->AddSubAction(0x0d, turn, 0, 1, 0);
-    return 1;
-}
-
-static __forceinline bool HasCombatState(const int &state)
-{
-    return state != 0;
-}
-
-static __forceinline const ObjectTimer &Timer(const CCCreature &creature)
-{
-    return *creature.objectTimer;
-}
-
-static __forceinline void UpdateApproach(CCCreature *creature, CDataArrays *data, Math::Vector4f &goal,
-                                         unsigned &target)
-{
-    MovementController &controller = creature->movementController;
-    bool combatApproach = data->GetFlag(2) != 0;
-    target = -1;
-    if (!combatApproach && creature->IsWithinCombatApproachRange(&target, &goal, false))
-        controller.SetMoveTarget(target, true);
-    else
-        controller.ClearMoveTarget();
-}
-
-static __forceinline void UpdateIfHidden(MovementController &controller, MoveUpdateFrame &frame, CCCreature *creature)
-{
-    if (!controller.visible)
-    {
-        controller.Update(reinterpret_cast<MovementUpdate *>(&frame));
-        creature->SetPosition(&frame.position, false);
-        creature->SetOrientation(&frame.facing.v);
-    }
-}
-
-static __forceinline int GetMoveTargetId(const MovementController &controller)
-{
-    return controller.moveTargetId;
-}
-
-static __forceinline void StartMoving(MovementController &controller, CCCreature *creature, CDataArrays *data,
-                                      MovementPath *path)
-{
-    controller.driven = false;
-    bool run = false;
-    bool walking = data->GetFlag(1) != 0;
-    if ((walking || HasCombatState(creature->combatData->combatState)) && !controller.suppressRun &&
-        path->IsLongPath(2.0f))
-        run = true;
-    controller.SetMoving(run);
-}
-
-// FUNCTION: 0x007A9130
-int CSSubActionHandler::MoveUpdate(CCCreature *__restrict creature, CDataArrays *__restrict data, float radius,
-                                   int flags)
-{
-    static bool s_reactToBlockersInCombat = true;
-    static const double s_stalledMoveDistanceSquared = 0.00039999998989515007;
-    MovementPath *path = creature->Movement();
-    CCArea *area = creature->Area();
-    if (!path || !area)
-        return FilterMoveResult(creature, -3);
-    if (path->inTheWayState == 4)
-        return FilterMoveResult(creature, 0);
-    bool moving = data->GetFlag(0) != 0;
-    bool repath = data->GetFlag(3) != 0;
-    bool failed = data->GetFlag(4) != 0;
-    struct MovementVectors
-    {
-        __declspec(align(16)) Math::Vector4f goal, previous, delta, direction;
-    } vectors;
-    unsigned approachTarget;
-    Math::Vector4f *v = data->GetVector(1);
-    vectors.goal.x = v->x;
-    vectors.goal.y = v->y;
-    vectors.goal.z = v->z;
-    v = data->GetVector(4);
-    vectors.direction.x = v->x;
-    vectors.direction.y = v->y;
-    vectors.direction.z = v->z;
-    Math::Vector4f *dir = 0;
-    if (flags & 8)
-        dir = &vectors.direction;
-    if (path->inTheWayState == 2)
-        repath = true;
-    if (repath || !moving || failed)
-    {
-        bool held = false;
-        if (repath)
-        {
-            if (path->inTheWayState != 2)
-            {
-                data->SetInteger(1, 0);
-                data->SetFlag(8, 1);
-            }
-            if (moving)
-            {
-                path->HoldAtWaypoint();
-                held = true;
-            }
-            path->Free();
-            path->Reset();
-            creature->StopMovement(!moving);
-            if (s_reactToBlockersInCombat)
-            {
-                path->inTheWayState = 3;
-                path->inTheWayTimerMs = 200;
-            }
-        }
-        else
-            path->Cancel();
-        int target = data->GetObject(0);
-        path->parameters->moverId = creature->CGameObject_data.Get();
-        if (target != -1)
-            path->targetId = target;
-        path->stopRadius = radius;
-        int result = reinterpret_cast<CCObject *>(area)->RequestPath(creature, &vectors.goal, dir);
-        data->SetFlag(3, 0);
-        if (result == 5 || result == 8)
-        {
-            creature->StopMovement(true);
-            return FilterMoveResult(creature, -4);
-        }
-        if (result != 1)
-            data->SetFlag(4, 1);
-        else
-            data->SetFlag(4, 0);
-        if (result != 1)
-        {
-            if (result == 6)
-            {
-                path->HoldAtWaypoint();
-                creature->StopMovement(false);
-                return FilterMoveResult(creature, -9);
-            }
-            if (result == 4)
-            {
-                if (moving && held)
-                    path->FinishDirectPath();
-                data->SetFlag(0, 1);
-                data->SetVector(2, &creature->position);
-                data->SetInteger(0, 0);
-                return FilterMoveResult(creature, 0);
-            }
-        }
-        if (!path->NextWaypoint() || !creature->movementController.IsMoving())
-        {
-            StartMoving(creature->movementController, creature, data, path);
-        }
-    }
-    if (flags & 2)
-    {
-        data->SetFlag(0, 1);
-        int result = 0;
-        UpdateApproach(creature, data, vectors.goal, approachTarget);
-        __declspec(align(16)) MoveUpdateFrame frame;
-        frame.dtMs = Timer(*creature).deltaMilliseconds;
-        CCArea *frameArea = creature->GetArea();
-        CClientExoApp *app = g_clientExoApp;
-        frame.area = frameArea;
-        frame.position.v = creature->position.v;
-        frame.facing.v = creature->orientation.v;
-        frame.targetObject = app->GetObjectById(GetMoveTargetId(creature->movementController));
-        UpdateIfHidden(creature->movementController, frame, creature);
-        v = data->GetVector(2);
-        vectors.previous.x = v->x;
-        vectors.previous.y = v->y;
-        vectors.previous.z = v->z;
-        int waypoint = path->NextWaypoint();
-        data->SetVector(2, &frame.position);
-        data->SetInteger(0, waypoint);
-        Math::Vector4f *point = static_cast<Math::Vector4f *>(path->GetWaypoint(&vectors.delta, waypoint));
-        vectors.delta.v = _mm_sub_ps(point->v, creature->position.v);
-        if (creature->IsInCombat())
-        {
-            if (s_reactToBlockersInCombat)
-                CreaturesInTheWayInCombat(creature, &vectors.delta);
-        }
-        else
-        {
-            ECBase::ECDynArray<CCCreature *> list(0);
-            int r = HandleCreaturesInTheWay(data, creature, &vectors.delta, &list);
-            if (r == 1)
-                ReactToCreatureInTheWay(creature, &list);
-            else if (r == 2)
-                return FilterMoveResult(creature, 1);
-        }
-        KeepWalkerOutOfConversation(creature, &creature->orientation.x);
-        float band = data->GetFloat(2);
-        unsigned char within = (unsigned char)SubActions::WithinBand(&frame.position, &vectors.goal, band, 0.0f);
-        int checkSight = data->GetFlag(7);
-        if (within && checkSight)
-        {
-            CCObject *object = g_clientExoApp->GetObjectById(data->GetObject(0));
-            int sight;
-            if (object)
-            {
-                int objectId = object->CGameObject_data.Get();
-                sight = Combat::LineOfSight(creature, object, objectId, 0);
-            }
-            else
-                sight = Combat::LineOfSightToPoint(creature, &data->GetVector(0)->x, -1);
-            if (!sight)
-            {
-                if ((band -= 1.0) >
-                    CCObject::PersonalSpaces(reinterpret_cast<int *>(creature), reinterpret_cast<int *>(object)))
-                {
-                    data->SetFloat(2, band);
-                    within = false;
-                }
-                else
-                    result = -6;
-            }
-        }
-        if (!(flags & 4))
-        {
-            if (result)
-                creature->StopMovement(true);
-            return FilterMoveResult(creature, result);
-        }
-        {
-            if (within)
-            {
-                result = 1;
-            }
-            else
-            {
-                int standing = data->GetFlag(8);
-                __declspec(align(16)) Math::Vector4f pos;
-                pos.x = creature->position.x;
-                pos.y = creature->position.y;
-                pos.z = creature->position.z;
-                if (Math::Vector4f::DistanceSquaredXY(&pos.x, &vectors.previous.x) < s_stalledMoveDistanceSquared)
-                {
-                    if (standing == 1 && creature->aiLevel > 1)
-                    {
-                        int dt = creature->objectTimer->deltaMilliseconds;
-                        if (dt < 300)
-                        {
-                            int elapsed = data->GetInteger(1) + dt;
-                            data->SetInteger(1, elapsed);
-                            int multiplier = 1;
-                            if (!creature->combatData->combatState || !creature->modelOnScreen)
-                                multiplier = 2;
-                            if (elapsed > multiplier * s_standingLimitMs)
-                                result = -4;
-                        }
-                    }
-                }
-                else
-                {
-                    data->SetFlag(8, 1);
-                    data->SetInteger(1, 0);
-                }
-            }
-        }
-        if (result)
-            creature->StopMovement(true);
-        return FilterMoveResult(creature, result);
-    }
-    return FilterMoveResult(creature, 0);
-}
-
-static __forceinline CDataArrays *ActionData(SubAction *subAction)
-{
-    return subAction->data;
-}
-
-int __cdecl GetAbilityType(unsigned int ability, int hint);
-
-static __forceinline void SetPendingItem(CCCreature *creature, CScriptEvent *event, int ability, int itemId)
-{
-    AsAbilities(creature)->SetItemObjectForAbility(event, ability, itemId, 2);
-}
-
-// FUNCTION: 0x007A83F0
-int CSSubActionHandler::UseAbilityPending(SubAction *subAction, CCObject *owner)
-{
-    CCCreature *creature = owner->GetCreature();
-    if (creature == 0)
-    {
-        return -3;
-    }
-
-    int command = ActionData(subAction)->GetInteger(0);
-    int ability = ActionData(subAction)->GetInteger(1);
-    Math::Vector4f *position = ActionData(subAction)->GetVector(0);
-    Math::Vector4f targetPosition;
-    targetPosition.x = position->x;
-    targetPosition.y = position->y;
-    targetPosition.z = position->z;
-    int targetId = ActionData(subAction)->GetObject(0);
-    int itemId = ActionData(subAction)->GetObject(1);
-
-    CScriptEvent *created = new CScriptEvent();
-    CScriptEvent *event = created;
-    unsigned int ownerId = owner->CGameObject_data.Get();
-    created->creator = ownerId;
-    event->type = ScriptConst::EVENT_TYPE_COMMAND_PENDING;
-    event->SetInteger(0, command);
-    event->SetInteger(1, ability);
-    event->SetVector(0, &targetPosition);
-    event->SetObject(0, ownerId);
-    event->SetObject(1, targetId);
-    SetPendingItem(creature, event, ability, itemId);
-    creature->RunEventScript(event);
-
-    int result = creature->commandResult;
-    CCCreatureStats *stats = creature->stats.Get();
-    if (stats != 0)
-    {
-        stats->SetAbilityGuiAttribute(ability, 0);
-        if (GetAbilityType(ability, 0) == 4)
-        {
-            CCItem *item = g_clientExoApp->GetItemById(itemId);
-            if (item != 0)
-            {
-                unsigned int itemOwner = item->ownerId;
-                if (itemOwner != creature->CGameObject_data.Get())
-                {
-                    CCParty *party = g_clientExoApp->GetParty();
-                    if (itemOwner != party->CGameObject_data.Get() || !creature->IsActivePartyMember())
-                    {
-                        return -1;
-                    }
-                }
-                int stackSize = item->stackSize.Get();
-                if (item->GetReservationCount() >= stackSize)
-                {
-                    if (!item->HasReservation(creature->CGameObject_data.Get()))
-                    {
-                        return -1;
-                    }
-                }
-                item->AddReservationIfAbsent(creature->CGameObject_data.Get());
-            }
-        }
-    }
-
-    if (result == 1)
-    {
-        int flags = 0;
-        g_rules->GetInt(1, ability, 0xd97c90c5, &flags);
-        CDataArrays *preparation = new CDataArrays(*ActionData(subAction));
-        preparation->SetFlag(0, 0);
-        creature->AddSubAction(7, preparation, 0, 1, 0);
-        CDataArrays *useAbility = new CDataArrays(*ActionData(subAction));
-        useAbility->SetFlag(0, 0);
-        useAbility->SetFlag(1, (~flags) & 1);
-        creature->AddSubAction(8, useAbility, 0, 1, 0);
-        SubActionProgress *progress = owner->GetOrCreateSubActionProgress();
-        if (progress != 0)
-        {
-            progress->subActionType = 0;
-            reinterpret_cast<ClampedUnitFloat *>(progress)->SetValue(0.0f);
-            progress->interrupted = 0;
-        }
-        if (flags & 1)
-        {
-            CCObject *target = g_clientExoApp->GetObjectById(targetId);
-            QueueAimFireIfSeen(creature, target, &targetPosition.x);
-        }
-        FormPackage::AcquireForAbility(ability);
-        return 1;
-    }
-
-    return -1;
-}
-
 float CSSubActionHandler::s_blockerProbeStepMax = 0.25f;
+
 float CSSubActionHandler::s_flyMaxDistance = 30.0f;
+
 int CSSubActionHandler::s_standingLimitMs = 1000;
 
 int CSSubActionHandler::HandleAction1D(SubAction *, CCObject *)

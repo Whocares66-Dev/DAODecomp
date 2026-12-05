@@ -1,6 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
-#include "VC8StringOperations.h"
+#include "ECBase/ECString.h"
 class MarkCodexAsReadMessage : public Messages::GameMessage
 {
   public:
@@ -16,7 +16,7 @@ class MarkCodexAsReadMessage : public Messages::GameMessage
     virtual void vf20(int, int, int, int);
     virtual void vf24(int, int);
     virtual void vf28(int);
-    std::wstring name;
+    ECBase::ECString name;
     static void *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType

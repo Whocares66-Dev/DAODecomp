@@ -1,53 +1,13 @@
-// The original translation unit of the object 0x00795BA0..0x007970D0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00795930..0x007970D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "CreatureProperties.h"
-#include <intrin.h>
-#include "CRules.h"
-#include "ECBase/ECString.h"
-#include "Gff4/BlockRef.h"
-#include "Gff4/Field.h"
 #include "CreatureProperty.h"
-// Save schema templates destroy the field array inline and call the vector
-// cleanup out of line.
-
-#include "CreaturePropertyDepletable.h"
-#include "Gff4/RootedFile.h"
-#include "Gff4/FieldIds.h"
-#include "ECBase/ECDynArrayOps.h"
-
-namespace ECBase
-{
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
-{
-    v.resize(n);
-}
-
-} // namespace ECBase
-
-#pragma intrinsic(_ReadWriteBarrier)
-
-extern CRules *g_rules;
-
-extern const double DAT_00ADE210;
-
-static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
-{
-    saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
-}
-
-// The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
-// 0x00642E20), dereferenced.
-static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
-                                                  unsigned int index)
-{
-    return *static_cast<CreatureProperty **>(properties.At(index));
-}
-
 #include "DerivedFunctionality.h"
 #include "CreaturePropertySimple.h"
 #include "CreaturePropertyAttribute.h"
+#include "CreaturePropertyDepletable.h"
 #include "CreaturePropertyDerived.h"
+#include "ECBase/ECString.h"
 #include <stddef.h>
 
 extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
@@ -103,6 +63,160 @@ typedef char StdOffset0_maximum[offsetof(StdLayoutClass0, maximum) == 0x34 ? 1 :
 typedef char StdOffset0_maximumAsCleared[offsetof(StdLayoutClass0, maximumAsCleared) == 0x38 ? 1 : -1];
 
 } // namespace
+
+#include <new>
+#include "CreatureProperties.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/Template.h"
+
+// Storage stays with the caller if construction throws. VC8 otherwise emits
+// an unwind handler for the standard placement delete.
+
+namespace
+{
+enum InPlace
+{
+    inPlace
+};
+
+} // namespace
+
+__forceinline void *operator new(size_t, void *storage, InPlace) throw()
+{
+    return storage;
+}
+
+namespace Math
+{
+float __cdecl Clamp(float value, float maximum, float minimum);
+
+}
+
+#include <intrin.h>
+#include "CRules.h"
+#include "Gff4/Field.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/FieldIds.h"
+#include "ECBase/ECDynArrayOps.h"
+
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+{
+    v.resize(n);
+}
+
+} // namespace ECBase
+
+#pragma intrinsic(_ReadWriteBarrier)
+
+extern CRules *g_rules;
+
+extern const double DAT_00ADE210;
+
+static __forceinline void AddSaveField(Gff4::Template *saveTemplate, unsigned int id)
+{
+    saveTemplate->AddField(id, Gff4::FieldType(0xa000ffff));
+}
+
+// The out-of-line element accessor (ECDynArray<CreatureProperty*>::At
+// 0x00642E20), dereferenced.
+static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreatureProperty *> &properties,
+                                                  unsigned int index)
+{
+    return *static_cast<CreatureProperty **>(properties.At(index));
+}
+
+// From src/Game/0x00795930_CreatureProperty_CreatureProperty.cpp
+// FUNCTION: 0x00795930 CreatureProperty::~CreatureProperty
+
+// From src/Game/0x00795940_CreatureProperty_GetCurrent.cpp
+// FUNCTION: 0x00795940
+float CreatureProperty::GetCurrent()
+{
+    return (-1.0f);
+}
+
+float CreatureProperty::GetBase()
+{
+    return 0.0f;
+}
+
+// the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)
+float CreatureProperty::GetModifier()
+{
+    return 0.0f;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CreatureProperty::AddModifier(float)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CreatureProperty::SetModifier(float)
+{
+}
+
+// From src/Game/0x00795990_CreaturePropertyAttribute_Clone.cpp
+// FUNCTION: 0x00795990
+void *CreaturePropertyAttribute::Clone(void *owner)
+{
+    return new CreaturePropertyAttribute(this, owner);
+}
+
+// FUNCTION: 0x00795A10
+float CreaturePropertySimple::GetBase()
+{
+    return base;
+}
+
+// From src/Game/0x00795A20_CreaturePropertyAttribute_GetModifier.cpp
+// FUNCTION: 0x00795A20
+float CreaturePropertyAttribute::GetModifier()
+{
+    return unk54;
+}
+
+// From src/Game/0x00795A30_CreaturePropertyAttribute_AddModifier.cpp
+// FUNCTION: 0x00795A30
+void CreaturePropertyAttribute::AddModifier(float value)
+{
+    modifier = value + modifier;
+}
+
+// From src/Game/0x00795A40_CreaturePropertyAttribute_SetModifier.cpp
+// FUNCTION: 0x00795A40
+void CreaturePropertyAttribute::SetModifier(float value)
+{
+    modifier = value;
+}
+
+// From src/Game/0x00795A50_CreaturePropertyAttribute_GetSaveStructType.cpp
+// FUNCTION: 0x00795A50
+int CreaturePropertyAttribute::GetSaveStructType()
+{
+    return s_saveTemplate;
+}
+
+// From src/Game/0x00795A60_CreaturePropertyDerived_CreaturePropertyDerived.cpp
+// FUNCTION: 0x00795A60
+CreaturePropertyDerived::CreaturePropertyDerived(void *container, int engineLink)
+    : CreatureProperty(), DerivedFunctionality(container, engineLink)
+{
+}
+
+// the exe folds this trivial body with Stub::ReturnMinusOne (0x004E13D0)
+int CreaturePropertyDerived::GetSaveStructType()
+{
+    return -1;
+}
+
+// the exe folds this trivial body with Stub::ReturnFour (0x00A11120)
+int CreaturePropertyDerived::vf00()
+{
+    return 4;
+}
 
 // FUNCTION: 0x00795BA0
 void CreatureProperties::RegenerateAll(int elapsed)
@@ -634,5 +748,3 @@ unsigned int CreatureProperties::s_defaultPropertyCount;
 ECBase::ECDynArray<CreatureProperty *> CreatureProperties::s_defaultProperties(0);
 
 ECBase::ECDynArray<CreatureProperty *> CreatureProperties::s_partyProperties(0);
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

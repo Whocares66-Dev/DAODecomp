@@ -1,6 +1,10 @@
 // The original translation unit of the object 0x0079F110..0x007A1AE0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#define DAO_ANIMBASE_CLASS_DECLARED
+#define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
+#define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
+
 #include "CCVisualEffect.h"
 #include "EffectsManager.h"
 #include "CClientExoApp.h"
@@ -235,6 +239,397 @@ static __forceinline void AddSaveField(Gff4::Template &schema, unsigned int id, 
 {
     schema.AddField(id, value);
 }
+
+#include <math.h>
+#include <xmmintrin.h>
+#include <dao_x87.h>
+#include <new>
+#include <vector>
+#include <xutility>
+#ifdef GetObject
+#undef GetObject
+#endif
+#include "CCModule.h"
+#include "CAppearance.h"
+#include "CSSubActionHandler.h"
+#include "CSubActionController.h"
+#include "SubAction.h"
+#include "SubActionPool.h"
+#include "SubActionProgress.h"
+#include "SubActions.h"
+#include "Abilities.h"
+#include "ClampedUnitFloat.h"
+#include "FormPackage.h"
+#include "CCCreature.h"
+#include "CCCreatureStats.h"
+#include "CCCombatData.h"
+#include "StringPairEntry.h"
+#include "WeaponSetRecord.h"
+#include "CCPlaceable.h"
+#include "CCItem.h"
+#include "CCPlayer.h"
+#include "CSAreaList.h"
+#include "Combat.h"
+#include "CombatAnimPicker.h"
+#include "CombatAnimTable.h"
+#include "Command.h"
+#include "MovementPath.h"
+#include "MovementParameters.h"
+#include "MovementController.h"
+#include "MoveUpdateFrame.h"
+#include "ArrivalPoint.h"
+#include "GameModeLoadingData.h"
+#include "GameMode.h"
+#include "GameModeDialog.h"
+#include "ItemMove.h"
+#include "ItemPossessor.h"
+#include "AnimationPlacement.h"
+#include "DeathblowParams.h"
+#include "Angle.h"
+#include "NameRegistry.h"
+#include "AnimBase/ClipEventsEntry.h"
+#undef DAO_ANIMBASE_CLASS_DECLARED
+#include "Pathfinding/World.h"
+#include "Math/Vector3.h"
+#include "Math/Vector4f.h"
+#include "Math/Vector3f.h"
+#include "ECBase/ECString.h"
+#include "SmartData/Attribute.h"
+#include "AppearanceCache.h"
+#include "Geometry.h"
+
+template __declspec(noinline)
+CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int); // out of line in the exe (0x0062F560)
+
+template __declspec(noinline) std::vector<unsigned int>::vector(size_type);
+
+template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &value);
+
+int __cdecl RandomSymmetric(int n);
+
+unsigned int __cdecl RandomBelow(unsigned int param_1);
+
+int __fastcall ControlledCreatureId(CCParty *party);
+
+extern const float DAT_00B21168;
+
+inline CSubActionController::~CSubActionController()
+{
+}
+
+// Local stack-frame and vector layout helpers (not game classes)
+struct __declspec(align(16)) JumpVectors
+{
+    Math::Vector4f facing, pos, outPos, d;
+    Math::Vector4f scaleDefault, normalPlaceable, scaleCreature, nearest;
+    Math::Vector4f normalCreature, normalDefault;
+};
+
+struct __declspec(align(16)) AlignedVec4
+{
+    float x, y, z, w;
+};
+
+struct PlainVec3
+{
+    float x, y, z;
+};
+
+struct __declspec(align(16)) JumpLocals
+{
+    PlainVec3 out;
+    int padding[4];
+    int flag;
+    AlignedVec4 a0, a1, d;
+};
+
+struct EffectBuf
+{
+    int pad[9];
+    float f24;
+    unsigned char b28;
+};
+
+__declspec(align(16)) struct ClipPlacement
+{
+    unsigned char b00;
+    unsigned char b01;
+    unsigned short pad02;
+    int i04;
+    int i08;
+    int i0c;
+    float f10;
+    float f14;
+    float f18;
+    int i1c;
+    float f20;
+    float f24;
+    unsigned char b28;
+};
+
+struct ClipArgs
+{
+    int partner;          // 0x00
+    unsigned char holder; // 0x04
+    unsigned char p5, p6, p7;
+    int tableId;         // 0x08
+    int rowId;           // 0x0c
+    unsigned char zeroB; // 0x10
+    unsigned char p11, p12, p13;
+    float f2;                                 // 0x14
+    float f0;                                 // 0x18
+    int pad1C;                                // 0x1c
+    __declspec(align(16)) Math::Vector4f vec; // 0x20
+    unsigned char b1;                         // 0x30
+    unsigned char b2;                         // 0x31
+    unsigned char p32, p33;
+    int reserved34; // 0x34
+    float zf;       // 0x38
+};
+
+struct __declspec(align(16)) FlyLocation
+{
+    Math::Vector4f pos, dir;
+    int area;
+    __forceinline void Set(const Math::Vector4f &p, const Math::Vector4f &d, int a)
+    {
+        *(__m128 *)&pos = *(__m128 *)&p;
+        *(__m128 *)&dir = *(__m128 *)&d;
+        area = a;
+    }
+};
+
+struct __declspec(align(16)) BandState
+{
+    float outerRange;
+    float innerRange;
+    CCCreature *creature;
+    CSSubActionHandler *self;
+};
+
+struct __declspec(align(16)) ZeroVec4
+{
+    float x, y, z, w;
+    ZeroVec4() : x(0), y(0), z(0)
+    {
+    }
+};
+
+typedef unsigned int ColumnId;
+
+typedef std::vector<unsigned int> CombatColumns;
+
+class ColumnInsertion : public CombatColumns
+{
+  public:
+    static __forceinline void Append(CombatColumns &columns, const ColumnId &value)
+    {
+        ColumnInsertion &c = static_cast<ColumnInsertion &>(columns);
+        unsigned int size = c._Myfirst ? (unsigned int)(c._Mylast - c._Myfirst) : 0u;
+        unsigned int capacity = c._Myfirst ? (unsigned int)(c._Myend - c._Myfirst) : 0u;
+        if (size < capacity)
+        {
+            ColumnId *next = c._Mylast;
+            *next++ = value;
+            c._Mylast = next;
+        }
+        else
+        {
+            c.insert(c.end(), value);
+        }
+    }
+};
+
+struct MoveUpdateSnap
+{
+    Math::Vector4f position;
+    Math::Vector4f orientation;
+    Math::Vector4f velocity;
+    int delta;
+    CCArea *area;
+    CCObject *target;
+};
+
+static __forceinline void InitializeCombatProgress(CSSubActionHandler *self, ColumnId value)
+{
+    int idx = self->progressTypes.IndexOf(value);
+    if (idx == -1)
+    {
+        self->progressTypes.push_back(value);
+    }
+
+    CombatColumns thirdColumns(0);
+    CombatColumns firstColumns(0);
+    CombatColumns secondColumns(0);
+    value = 0xe4d64bce;
+    ColumnInsertion::Append(secondColumns, value);
+    value = 0x1de44006;
+    ColumnInsertion::Append(firstColumns, value);
+    self->combatAnimPicker.Load(0x68, &firstColumns, &secondColumns, &thirdColumns);
+}
+
+#include "CResRef.h"
+#include "AnimationEvent.h"
+#include "AnimModelLods.h"
+#include "Graphics/IBaseObject.h"
+#include "CRoom.h"
+#include "Gff4/StructReader.h"
+#include "Quaternion.h"
+#include "CurrentActionQueue.h"
+#include "ClientAIMaster.h"
+#include "ResRef.h"
+#include "GameModeDialogData.h"
+#include "LodManager.h"
+#include "AnimationRequest.h"
+#include "CVirtualMachine.h"
+#include "LocString.h"
+#include "Animation/AnimationManager.h"
+#include "GraphicsStructures/Object.h"
+#include "CAmbientDialogManager.h"
+#include "FloatyLayer.h"
+#include "ObjectMap.h"
+#include "CGameObjectArray.h"
+#include "EventListener.h"
+#include "CProjectile.h"
+#include "ItemRepository.h"
+#include "Journal.h"
+#include "SpellRimSlots.h"
+#include "Input.h"
+#include "LookAt.h"
+#include "Graphics/IAnimatable.h"
+#include <stdlib.h>
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/ICamera.h"
+#include "Math/Plane.h"
+#include <float.h>
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern const unsigned char DAT_00B59407;
+
+extern unsigned char g_objectGlowEnabled;
+
+#include "World.h"
+#include "WideStringStream.h"
+#include "GameModeLoadingState.h"
+#include "Gff4/Field.h"
+#include "AnimEvent.h"
+#include "CommandParameterBlock.h"
+
+template __declspec(noinline)
+WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
+
+namespace
+{
+class ScopedVisualEffectParams : public VisualEffectParams
+{
+  public:
+    ScopedVisualEffectParams()
+    {
+        f0 = 0;
+        owner = -1;
+        scale = 1.0f;
+        tint = 0;
+    }
+    ~ScopedVisualEffectParams()
+    {
+        ReleaseTint();
+    }
+};
+
+} // namespace
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+namespace Lod
+{
+unsigned char __cdecl IsModelLevelAtMost2(void *object);
+
+}
+
+extern LodManager g_lodManager;
+
+typedef ECBase::ECList<Command *>::Cursor CommandCursor;
+
+namespace std
+{
+template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
+
+template __declspec(noinline) void list<unsigned int>::pop_front();
+
+} // namespace std
+
+class Commands
+{
+  public:
+    int Start(void *a, void *b); // 0x0064A500
+    void End(int a);             // 0x0064A510
+};
+
+namespace std
+{
+template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
+
+template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const &);
+
+} // namespace std
+
+void *operator new(unsigned int size);
+
+void operator delete(void *p);
+
+extern CClientExoApp *g_clientExoApp;
+
+extern CVirtualMachine *g_pVirtualMachine;
+
+extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
+
+extern ECBase::ECString g_emptyString;
+
+template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
+
+template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
+
+template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
+
+template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
+
+static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
+                                                  const ECBase::ECList<Command *>::Cursor *__restrict position)
+{
+    if (position->second)
+    {
+        return *position->first;
+    }
+    return queue.defaultValue;
+}
+
+template <class T> __forceinline void DeleteAndClear(T *&ptr)
+{
+    if (ptr)
+    {
+        delete ptr;
+        ptr = 0;
+    }
+}
+
+template <>
+inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
+                                                                                const int &_Val)
+{
+    size_type _Off = size() == 0 ? 0 : _Where - begin();
+    const int saved = _Val;
+    insert(_Where, (size_type)1, saved);
+    return (begin() + _Off);
+}
+
+__forceinline int MaxInt(int a, int b)
+{
+    return a < b ? b : a;
+}
+
+template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
 // From src/Game/0x0079F110_EffectsManager_MarkStaticsInitialized.cpp
 // FUNCTION: 0x0079F110

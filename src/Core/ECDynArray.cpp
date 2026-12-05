@@ -784,14 +784,6 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Attribute<TlkStr
 extern __declspec(selectany) void (ECBase::ECDynArray<Attribute<TlkString> >::*const g_emit_AttrTlkString_Resize)(
     unsigned int) = &ECBase::ECDynArray<Attribute<TlkString> >::Resize;
 
-// FUNCTION: 0x006F1660 ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray
-namespace ECBase
-{
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<Attribute<TlkString> > &v, unsigned int n)
-{
-    static_cast<ECDynArray<Attribute<TlkString> > &>(v).Resize(n);
-}
-} // namespace ECBase
 template ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray(unsigned int);
 
 // FUNCTION: 0x006FC420 ECBase::ECDynArray<ArmyInfo* >::operator[]

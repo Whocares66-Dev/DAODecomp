@@ -54,13 +54,6 @@ void *CharGenStartAppearanceSceneMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00735E10_CharGenStartAppearanceSceneMessage_Create.cpp
-// FUNCTION: 0x00735E10
-void *CharGenStartAppearanceSceneMessage::Create(void)
-{
-    return new CharGenStartAppearanceSceneMessage();
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CharGenStartAppearanceSceneMessage::vf28(int)
 {

@@ -1,6 +1,6 @@
 #pragma once
 #include "Messages/GameMessage.h"
-#include "VC8StringOperations.h"
+#include "ECBase/ECString.h"
 class SetActiveQuestMessage : public Messages::GameMessage
 {
   public:
@@ -22,5 +22,5 @@ class SetActiveQuestMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     static void *Create();
-    std::wstring name;
+    ECBase::ECString name;
 };

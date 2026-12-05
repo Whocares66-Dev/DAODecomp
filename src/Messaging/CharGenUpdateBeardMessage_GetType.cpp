@@ -26,6 +26,12 @@ void *CharGenUpdateBeardMessage::GetType()
     return &s_classInfo;
 }
 
+// FUNCTION: 0x007344A0
+CharGenUpdateBeardMessage::CharGenUpdateBeardMessage()
+{
+    beardValue = 0;
+}
+
 // From src/Messaging/0x007344C0_CharGenUpdateBeardMessage_InitType.cpp
 // FUNCTION: 0x007344C0
 void CharGenUpdateBeardMessage::InitType()

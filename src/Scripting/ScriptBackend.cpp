@@ -82,13 +82,6 @@ ECBase::ECString &ECBase::ECString::ToLowerAscii(ECString &out) const
     return out;
 }
 
-// FUNCTION: 0x00652730
-void GUI::GUILoading::ForScript_SetLoadHint(LocString *hint)
-{
-    hint->CopyTo(GUILoading_data.GetValueAddress());
-    GUILoading_data.NotifyObservers();
-}
-
 // FUNCTION: 0x0069CF90
 void CScriptEvent::ForScript_SetEventResource(unsigned int index, ECBase::ECString *value)
 {

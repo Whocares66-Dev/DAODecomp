@@ -66,12 +66,6 @@ void __cdecl Animation::InitializeLookAtThresholds(void)
     g_lookDistanceLimitsSquared[3] = b * b;
 }
 
-// FUNCTION: 0x006EEB10
-void __fastcall Vector_RemoveValue(std::vector<ECBase::ECString> *self, int, const ECBase::ECString *value)
-{
-    self->erase(std::remove(self->begin(), self->end(), *value), self->end());
-}
-
 // FUNCTION: 0x008110F0
 void __stdcall Animation::AddScaledVector3(void *dest, void *vec, float scale)
 {

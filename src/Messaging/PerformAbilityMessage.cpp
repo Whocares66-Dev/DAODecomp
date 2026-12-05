@@ -776,13 +776,12 @@ void *ImportHeroMessage::Create()
     return new ImportHeroMessage();
 }
 
-// FUNCTION: 0x007344A0
-inline CharGenUpdateBeardMessage::CharGenUpdateBeardMessage()
+// From src/Messaging/0x007780C0_CharGenUpdateBeardMessage_Create.cpp
+__forceinline CharGenUpdateBeardMessage::CharGenUpdateBeardMessage()
 {
     beardValue = 0;
 }
 
-// From src/Messaging/0x007780C0_CharGenUpdateBeardMessage_Create.cpp
 // FUNCTION: 0x007780C0
 void *CharGenUpdateBeardMessage::Create()
 {

@@ -346,8 +346,6 @@ void CCModule::RunEventScripts(void *event)
     }
 }
 
-#pragma inline_depth()
-
 extern CRules *g_rules;
 
 namespace
@@ -838,6 +836,8 @@ void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, int typeId, std::vec
     }
 }
 
+#pragma inline_depth()
+
 // FUNCTION: 0x00601D00
 void CCModule::RegisterEventListener(unsigned int listener, int eventType)
 {
@@ -1043,6 +1043,8 @@ __forceinline WStringMap<int>::WStringMap(const WStringMap &other)
 CCModule::AreaListEntry::AreaListEntry(const AreaListEntry &other) : WStringMap<int>(other)
 {
 }
+
+#pragma inline_depth()
 
 // From src/World/0x00603090_CCModule_OpenCampaignCif.cpp
 // FUNCTION: 0x00603090
@@ -1569,18 +1571,6 @@ ECBase::ECString CCModule::GetPartyPicker()
     return partyPicker;
 }
 
-// FUNCTION: 0x00652370
-void CCModule::SetSharedCharAreaName(ECBase::ECString name)
-{
-    sharedCharAreaName = name;
-}
-
-// FUNCTION: 0x006523D0
-void CCModule::SetSharedChar2DAName(ECBase::ECString name)
-{
-    partyPicker = name;
-}
-
 // From src/World/0x006825E0_CCModule_GetLinkAreaMiniMaps.cpp
 // FUNCTION: 0x006825E0
 ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > CCModule::GetLinkAreaMiniMaps()
@@ -1594,17 +1584,7 @@ int CGameObject::AsArea()
     return 0;
 }
 
-CCAreaOfEffectObject *CGameObject::AsAreaOfEffectObject()
-{
-    return 0;
-}
-
 void *CGameObject::AsEffectsHolder()
-{
-    return 0;
-}
-
-int CGameObject::AsItem()
 {
     return 0;
 }
@@ -1615,21 +1595,6 @@ MapLocation *CGameObject::AsMapLocation()
 }
 
 MapObject *CGameObject::AsMapObject()
-{
-    return 0;
-}
-
-int CCModule::AsModule()
-{
-    return (int)this;
-}
-
-CCObject *CGameObject::AsObject()
-{
-    return 0;
-}
-
-CCPlaceable *CGameObject::AsPlaceable()
 {
     return 0;
 }
@@ -1654,17 +1619,7 @@ Store *CGameObject::AsStore()
     return 0;
 }
 
-CCTrigger *CGameObject::AsTrigger()
-{
-    return 0;
-}
-
 int CGameObject::AsVisualEffect()
-{
-    return 0;
-}
-
-CCWayPoint *CGameObject::AsWayPoint()
 {
     return 0;
 }

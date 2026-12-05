@@ -8,7 +8,7 @@ unsigned int CharGenSelectGenderMessage::GetType::s_guard;
 // From
 // src/Messaging/0x007347F0_CharGenSelectGenderMessage_CharGenSelectGenderMessage.cpp
 // FUNCTION: 0x007347F0
-inline CharGenSelectGenderMessage::CharGenSelectGenderMessage()
+CharGenSelectGenderMessage::CharGenSelectGenderMessage()
 {
     creatureId = 0;
     previousGenderId = 0;
@@ -60,13 +60,6 @@ void *CharGenSelectGenderMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenSelectGenderMessage");
     return &s_name;
-}
-
-// From src/Messaging/0x00735B90_CharGenSelectGenderMessage_Create.cpp
-// FUNCTION: 0x00735B90
-void *CharGenSelectGenderMessage::Create()
-{
-    return new CharGenSelectGenderMessage();
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)

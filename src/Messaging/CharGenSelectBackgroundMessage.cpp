@@ -8,7 +8,7 @@ unsigned int CharGenSelectBackgroundMessage::GetType::s_guard;
 // From
 // src/Messaging/0x00734C90_CharGenSelectBackgroundMessage_CharGenSelectBackgroundMessage.cpp
 // FUNCTION: 0x00734C90
-inline CharGenSelectBackgroundMessage::CharGenSelectBackgroundMessage()
+CharGenSelectBackgroundMessage::CharGenSelectBackgroundMessage()
 {
     creatureId = 0;
     previousBackgroundId = 0;
@@ -60,14 +60,6 @@ void *CharGenSelectBackgroundMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenSelectBackgroundMessage");
     return &s_name;
-}
-
-// From src/Messaging/0x00735D90_CharGenSelectBackgroundMessage_Create.cpp
-// FUNCTION: 0x00735D90
-void *CharGenSelectBackgroundMessage::Create()
-{
-    CharGenSelectBackgroundMessage *p = new CharGenSelectBackgroundMessage();
-    return p;
 }
 
 // FUNCTION: 0x00734D50

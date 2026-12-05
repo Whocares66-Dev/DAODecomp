@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0075AD40..0x0075BC40 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/IBaseObject.h"
 #include "CClientExoApp.h"
@@ -25,9 +28,280 @@
 
 class CCParty;
 
+#include "Journal.h"
+#include <algorithm>
+#include <new>
+#include <string.h>
+#include <vector>
+#include "LocString.h"
+#include "TlkString.h"
+#include "JournalEntry.h"
+#include "PlotGroup.h"
+#include "CodexGroup.h"
+#include "CodexEntry.h"
+#include "ChanterBoard.h"
+#include "ChanterEntry.h"
+#include "PlotTip.h"
+#include "ConversationRecord.h"
+#include "ConversationLine.h"
+#include "PlotDestinationMap.h"
+#include "PlotManager.h"
+#include "CCParty.h"
+#include "CCPlayer.h"
+#include "CCModule.h"
+#include "CClientOptions.h"
+#include "CRules.h"
+#include "C2DASource.h"
+#include "AIMaster.h"
+#include "CScriptEvent.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "OfferManager.h"
+#include "Notifications.h"
+#include "Gff4/Template.h"
+#include "Gff4/RootedFile.h"
+#include "SmartData/TokenManager.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "MessageRegistry.h"
+#include "Messages/Private/MessageHandler.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "AcceptChantersQuestMessage.h"
+#include "ClearChanterBoardMessage.h"
+#include "MarkAllCodexAsReadMessage.h"
+#include "MarkCodexAsReadMessage.h"
+#include "SetActiveQuestMessage.h"
+#include "Map.h"
+#include "Gff4/BlockRef.h"
+
+extern "C" void _ReadBarrier(void);
+
+extern "C" void _ReadWriteBarrier(void);
+
+#pragma intrinsic(_ReadBarrier)
+#pragma intrinsic(_ReadWriteBarrier)
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+extern CClientExoApp *g_clientExoApp;
+
+extern CClientOptions *g_ClientOptions;
+
+extern CRules *g_rules;
+
+extern ECBase::ECString g_emptyString;
+
+// Out-of-line STL/container instantiations present in DAOrigins.exe.
+// Keep these GetValueAddress bodies unseen here (emitted by src/Data/Attribute.cpp) so VC8 does not CSE calls.
+template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
+
+template <>
+ECBase::ECDynArray<JournalEntry *> *SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,
+                                                         SmartData::IndexedPointerMemberLookup>::GetValueAddress();
+
+template <>
+ECBase::ECDynArray<ConversationRecord *> *SmartData::Attribute<
+    ECBase::ECDynArray<ConversationRecord *>, SmartData::IndexedPointerMemberLookup>::GetValueAddress();
+
+template __declspec(noinline) std::vector<CodexGroup *>::size_type std::vector<CodexGroup *>::size() const;
+
+template __declspec(noinline) std::vector<CodexEntry *>::size_type std::vector<CodexEntry *>::size() const;
+
+template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
+{
+    return this->value;
+}
+
+template <>
+inline __declspec(noinline) ECBase::ECDynArray<CodexEntry *> *SmartData::Attribute<
+    ECBase::ECDynArray<CodexEntry *> >::GetValueAddress()
+{
+    return &this->value;
+}
+
+struct CodexEntryNameLess
+{
+    char unused;
+    CodexEntryNameLess() : unused(0)
+    {
+    }
+    bool operator()(CodexEntry *const &a, CodexEntry *const &b) const;
+};
+
+__forceinline bool CodexEntryNameLess::operator()(CodexEntry *const &a, CodexEntry *const &b) const
+{
+    const ECBase::ECString &y = *b->resRef.GetValueAddress();
+    const ECBase::ECString &x = *a->resRef.GetValueAddress();
+    return x < y;
+}
+
+template __declspec(noinline) void std::_Sort<CodexEntry **, int, CodexEntryNameLess>(CodexEntry **, CodexEntry **, int,
+                                                                                      CodexEntryNameLess);
+
+inline Messages::Private::MessageHandler::MessageHandler()
+{
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<Journal, AcceptChantersQuestMessage, &Journal::HandleMessage>
+    AcceptChantersQuestHandler;
+
+template <> inline AcceptChantersQuestHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&Journal::HandleMessage_AcceptChantersQuestMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<Journal, MarkAllCodexAsReadMessage, &Journal::HandleMessage>
+    MarkAllCodexAsReadHandler;
+
+template <> inline MarkAllCodexAsReadHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&Journal::HandleMessage_MarkAllCodexAsReadMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<Journal, MarkCodexAsReadMessage, &Journal::HandleMessage>
+    MarkCodexAsReadHandler;
+
+template <> inline MarkCodexAsReadHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&Journal::HandleMessage_MarkCodexAsReadMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<Journal, ClearChanterBoardMessage, &Journal::HandleMessage>
+    ClearChanterBoardHandler;
+
+template <> inline ClearChanterBoardHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&Journal::HandleMessage_ClearChanterBoardMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<Journal, SetActiveQuestMessage, &Journal::HandleMessage>
+    SetActiveQuestHandler;
+
+template <> inline SetActiveQuestHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&Journal::HandleMessage_SetActiveQuestMessage);
+}
+
+static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int v)
+{
+    t.AddField(id, Gff4::FieldType(v));
+}
+
+static __forceinline void RegisterTokenObject(const ECBase::ECString &name, Journal *object)
+{
+    SmartData::TokenManager *t = SmartData::TokenManager::Get();
+    unsigned int key = Crc32Wide(name.c_str(), (int)name.size());
+    t->SetObject(key, object);
+    static_cast<SmartData::IAttribute *>(&t->tokens)->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+}
+
+static __forceinline void RegisterNamedMember(Journal *self, const ECBase::ECString &name, SmartData::IAttribute *attr)
+{
+    unsigned int h = Crc32Wide(name.c_str(), (int)name.size());
+    static_cast<SmartData::IAttribute *>(self)->AddMember(h, attr);
+    static_cast<SmartData::IAttribute *>(self)->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
+}
+
+static __forceinline void ClearTokenObject(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
+    unsigned int hash =
+        static_cast<SmartData::IAttribute *>(&tm->tokens)->GetMemberId(const_cast<ECBase::ECString *>(&name));
+    tm->ClearObject(hash);
+}
+
+static __forceinline void AppendConversationLine(ECBase::ECDynArray<ConversationRecord *> *arr, ConversationLine *line)
+{
+    ConversationRecord **p;
+    unsigned int m;
+    if (arr->RawFirst() == 0 || (m = static_cast<unsigned int>(arr->RawLast() - arr->RawFirst())) == 0)
+    {
+        p = &ECBase::ECDynArray<ConversationRecord *>::s_default;
+    }
+    else
+    {
+        if (m <= 0)
+        {
+            _invalid_parameter_noinfo();
+        }
+        p = arr->RawFirst();
+    }
+    ECBase::ECDynArray<ConversationLine *> *vec = (*p)->attr.GetValueAddress();
+    vec->push_back(line);
+}
+
+template <class Attr> static __forceinline void AppendCodexEntry(Attr &attr, CodexEntry *entry)
+{
+    CodexEntry *saved = entry;
+    ECBase::ECDynArray<CodexEntry *> *array = attr.GetValueAddress();
+    if (array->InlineSize() < array->capacity())
+    {
+        CodexEntry **dest = array->RawLast();
+        *dest = saved;
+        array->RawLastRef() = dest + 1;
+    }
+    else
+    {
+        array->insert(array->end(), entry);
+    }
+    attr.NotifyObservers();
+}
+
+static __forceinline ECBase::ECDynArray<ConversationRecord *> *InsertConversationRecord(Journal *self,
+                                                                                        ConversationRecord *r)
+{
+    ECBase::ECDynArray<ConversationRecord *> *a = self->conversations.GetValueAddress();
+    a->InsertAt(r, 0);
+    return a;
+}
+
+template <class T> struct ArrayBounds
+{
+    T *first;
+    T *last;
+    __forceinline ArrayBounds(const ArrayBounds &other) : first(other.first)
+    {
+        if (first)
+            last = other.last;
+    }
+};
+
+// From src/Game/0x0064A500_Commands_Start.cpp
+class CommandTarget
+{
+  public:
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual int Slot2(void *a, void *b);
+    virtual void Slot3(int a);
+};
+
+class Commands
+{
+  public:
+    char pad0[0x6c];
+    CommandTarget *target;
+
+    int Start(void *a, void *b);
+    void End(int a);
+};
+
+// FUNCTION: 0x0064A500
+int Commands::Start(void *a, void *b)
+{
+    return target->Slot2(a, b);
+}
+
+// From src/Game/0x0064A510_Commands_End.cpp
+// FUNCTION: 0x0064A510
+void Commands::End(int a)
+{
+    target->Slot3(a);
+}
+
 // From src/Game/0x0069F330_ClampReach60.cpp
 // FUNCTION: 0x0069F330
 extern const float DAT_00ADEF18;
+
 float CCCreature::ClampReach60(float value)
 {
     double d;
@@ -113,9 +387,6 @@ bool __cdecl LoadWeaponAndApplyTint(void *animBase, void *a2, void *tint, int sl
     return r;
 }
 
-// From src/Game/0x006AD2A0_FindInListByAttribute0x58.cpp
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
 // FUNCTION: 0x006AD2A0
 EffectGUIInfo *__cdecl FindInListByAttribute0x58(int id, ECBase::ECDynArray<EffectGUIInfo *> *list)
 {
@@ -141,37 +412,10 @@ int RandomSymmetric(int n)
     return r % (n * 2) - n;
 }
 
-// From src/Game/0x0064A500_Commands_Start.cpp
-class CommandTarget
+// From src/Game/0x0075AA50_Ability_Ability.cpp
+// FUNCTION: 0x0075AA50
+Ability::~Ability()
 {
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual int Slot2(void *a, void *b);
-    virtual void Slot3(int a);
-};
-
-class Commands
-{
-  public:
-    char pad0[0x6c];
-    CommandTarget *target;
-
-    int Start(void *a, void *b);
-    void End(int a);
-};
-
-// FUNCTION: 0x0064A500
-int Commands::Start(void *a, void *b)
-{
-    return target->Slot2(a, b);
-}
-
-// From src/Game/0x0064A510_Commands_End.cpp
-// FUNCTION: 0x0064A510
-void Commands::End(int a)
-{
-    target->Slot3(a);
 }
 
 // From src/Game/0x0075AD40_Ability_Ability.cpp
@@ -217,30 +461,8 @@ Ability::Ability()
     AddNamedMember(L"Rank", &m1F8);
 }
 
-// From src/Game/0x007A3090_SubActions_WithinBand.cpp
-
-// FUNCTION: 0x007A3090
-unsigned char SubActions::WithinBand(const Math::Vector4f *a, const Math::Vector4f *b, float p3, float p4)
+// FUNCTION: 0x0075BC10
+ECBase::ECString Journal::GetStoryPlotResRef()
 {
-    Math::Vector4f d;
-    _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&b->x), _mm_load_ps(&a->x)));
-    float zero = 0.0f;
-    float sum = d.y * d.y + d.x * d.x + zero * zero;
-    volatile float t = (float)sqrt((double)sum);
-    float s = t;
-    double band = 0.05000000074505806;
-    double lo = p4 - band;
-    if (lo < 0.0)
-    {
-        lo = 0.0;
-    }
-    int ok = (lo <= s) ? 1 : 0;
-    int res = (s <= p3 + band) ? 1 : 0;
-    return res & ok;
-}
-
-// From src/Game/0x0075AA50_Ability_Ability.cpp
-// FUNCTION: 0x0075AA50
-Ability::~Ability()
-{
+    return storyPlot;
 }

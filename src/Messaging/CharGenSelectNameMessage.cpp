@@ -51,13 +51,6 @@ void *CharGenSelectNameMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00735F00_CharGenSelectNameMessage_Create.cpp
-// FUNCTION: 0x00735F00
-void *CharGenSelectNameMessage::Create()
-{
-    return new CharGenSelectNameMessage();
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CharGenSelectNameMessage::vf28(int)
 {

@@ -143,19 +143,6 @@ int Gff4::FlatFile::CreateStringList(unsigned int count, const ECBase::ECString 
     return offset;
 }
 
-// From src/Resources/0x007BAE90_Gff4_FlatFile_WriteUIntList.cpp
-// FUNCTION: 0x007BAE90
-unsigned int Gff4::FlatFile::WriteUIntList(unsigned int count, void *data)
-{
-    if (count == 0)
-    {
-        return (unsigned int)-1;
-    }
-    unsigned int r = AppendData(4, 4, data, true, count);
-    refs.insert(RefMap::value_type(r, 0x80000005));
-    return r;
-}
-
 // FUNCTION: 0x00A2A630
 bool Gff4::FlatFile::FieldAlignmentGreater(const Field &a, const Field &b)
 {

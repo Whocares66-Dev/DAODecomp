@@ -827,7 +827,7 @@ void VfxManager::Update(float dt, bool forceWhilePaused)
 
 // FUNCTION: 0x0079EF50
 void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object *fromObject, GraphicsStructures::Object *toObject,
-                                          int ownerId, ECBase::ECDynArray<unsigned int> *idFilter)
+                                          int ownerId, ECBase::ECDynArray<int> *idFilter)
 {
     ECBase::ECDynArray<CCVisualEffect *> effects(0);
     CollectEffectsOfObject(fromObject->slot15(), &effects);
@@ -839,8 +839,7 @@ void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object *fromObject
         {
             return;
         }
-        if (idFilter == 0 || (ownerId = (*effects.GetOrDefault(index))->row,
-                              idFilter->VectorContains(reinterpret_cast<const unsigned int &>(ownerId))))
+        if (idFilter == 0 || (ownerId = (*effects.GetOrDefault(index))->row, idFilter->VectorContains(ownerId)))
         {
             if (EffectCrustBound(*effects.GetOrDefault(index)) == 1)
             {

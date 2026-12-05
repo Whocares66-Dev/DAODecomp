@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0074BB10..0x00759FA0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #define NOMINMAX
 #include "dao_vc8_intrin.h"
 #include <windows.h>
@@ -6,7 +9,6 @@
 #include <xmmintrin.h>
 #include <new>
 #include <string.h>
-
 #ifdef GetClassInfo
 #undef GetClassInfo
 #endif
@@ -16,7 +18,6 @@
 #ifdef GetObject
 #undef GetObject
 #endif
-
 #include "CCPlaceable.h"
 #include "CCObject.h"
 #include "CGameObject.h"
@@ -76,8 +77,10 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "FixedArray.h"
+
 // its element access is out of line (0x0074BF90, TemplateInstantiations.cpp)
 template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const;
+
 #include "Gff4/BlockRef.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
@@ -105,47 +108,63 @@ inline Resources::~Resources()
 {
     Release();
 }
+
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
 extern CRules *g_rules;
+
 extern CClientExoApp *g_clientExoApp;
+
 extern LodManager g_lodManager;
+
 extern unsigned int g_inventoryFlags;
+
 extern const unsigned int DAT_00AF046C;
+
 extern const float DAT_00B0F268;
+
 extern const unsigned char DAT_00B59400;
+
 int s_defaultWalkPatchSlot;
 
 namespace ECBase
 {
 ECString operator+(const wchar_t *lhs, const ECString &rhs);
+
 }
 
 namespace Geometry
 {
 bool PointInPolygon2D(float *point, void *polygon);
+
 }
 
 namespace Messages
 {
 bool Send(Message *msg, void *receiver);
+
 }
 
 namespace SaveSchema
 {
 void __cdecl AddObjectEventScriptField(void *builder, void *registry);
+
 void __cdecl AddCommandListAndActionQueueFields(Gff4::Template *builder, void *arg);
+
 void __cdecl AddObjectNameField(void *builder, void *registry);
+
 } // namespace SaveSchema
 
 // Out-of-line STL/engine specializations present in the game binary.
 template __declspec(noinline) bool std::vector<void *>::empty() const;
+
 template <> inline __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value)
 {
     _Insert(end(), value);
 }
+
 template <>
 inline __declspec(noinline) ItemRepository **SmartData::Attribute<
     ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetValueAddress()
@@ -155,7 +174,6 @@ inline __declspec(noinline) ItemRepository **SmartData::Attribute<
 
 namespace
 {
-
 struct TagRec
 {
     int pad0[5];
@@ -250,15 +268,18 @@ __forceinline void Decrement(int &n)
 {
     n += -1;
 }
+
 __forceinline int Last(int n)
 {
     Decrement(n);
     return n;
 }
+
 __forceinline int LastAgain(int n)
 {
     return Last(n);
 }
+
 __forceinline int LastThird(int n)
 {
     return LastAgain(n);
@@ -424,6 +445,8 @@ template <> inline InventoryClosedHandler::MemberFunctionMessageHandler()
     SetHandlerFn(static_cast<bool (CCPlaceable::*)(const InventoryClosedMessage &)>(&CCPlaceable::HandleMessage));
 }
 
+#include "Store.h"
+
 // FUNCTION: 0x0067A670
 int CCPlaceable::BlocksSight()
 {
@@ -488,6 +511,7 @@ bool CCPlaceable::CanGlow()
 }
 
 #pragma inline_depth(0)
+
 // FUNCTION: 0x0074BD00
 void CCPlaceable::SetGlow(int param_1)
 {
@@ -516,6 +540,7 @@ void CCPlaceable::SetGlow(int param_1)
         }
     }
 }
+
 #pragma inline_depth()
 
 // FUNCTION: 0x0074BD70
@@ -591,12 +616,10 @@ int CCPlaceable::LoadTemplate(ResRef *resref, bool flag, void *tag)
     return 1;
 }
 
-#pragma inline_depth(0)
 static __forceinline unsigned int ImpactMaterialCrc(ECBase::ECString &material)
 {
     return ((ECBase::ECString *)&material.Trim(L" \t"))->ToLowerAscii().Crc32();
 }
-#pragma inline_depth()
 
 // FUNCTION: 0x0074C110
 void CCPlaceable::PlayImpactSound(int weaponMaterial, int eventId)
@@ -1112,6 +1135,7 @@ struct RotationFrame
     {
     }
 };
+
 } // namespace
 #pragma inline_depth()
 
@@ -1174,6 +1198,161 @@ bool CCPlaceable::Covers(float *point)
     return false;
 }
 
+extern const double DAT_00B1BD60; // 2.5, used for the comparison
+
+extern const float DAT_00B03B08; // 2.5f, stored when clamped
+
+using Math::Vector4f;
+
+static __forceinline __m128 TranslatePatchCenter(const Vector4f &pos, const Vector4f *rotated)
+{
+    __m128 left = _mm_load_ps(&pos.x);
+    __m128 right = rotated->v;
+    return _mm_add_ps(left, right);
+}
+
+// FUNCTION: 0x0074DFB0
+int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float radius, Vector4f *first, Vector4f *second,
+                                 float *squaredRadius)
+{
+    Vector4f pos, center, scaled;
+    Vector4f lowerLeft, upperRight;
+    Vector4f direction;
+    struct
+    {
+        Vector4f lowerRight, upperLeft;
+    } otherCorners;
+    Vector4f temp;
+    Vector4f forward;
+    if (state >= walkPatches.count)
+        return 0;
+    Pathfinding::AreaGridEntry *patch = static_cast<Pathfinding::AreaGridEntry *>(*walkPatches.At(state));
+    if (!patch)
+        return 0;
+    Pathfinding::Grid *grid = patch->grid;
+    if (!grid)
+        return 0;
+
+    pos.x = position.x;
+    pos.y = position.y;
+    pos.z = position.z;
+    forward.x = orientation.x;
+    forward.y = orientation.y;
+    forward.z = orientation.z;
+    Quaternion q = Quaternion::FromTo(Vector3::UnitY(), reinterpret_cast<const Vector3 *>(&forward));
+
+    // Extend the grid corner positions by half a unit to reach the patch boundary.
+    grid->CellPosition(&lowerLeft.x, 0, 0, false, 0);
+    lowerLeft.x -= 0.5;
+    lowerLeft.y -= 0.5;
+    grid->CellPosition(&otherCorners.upperLeft.x, grid->rows - 1, 0, false, 0);
+    otherCorners.upperLeft.x -= 0.5;
+    otherCorners.upperLeft.y += 0.5;
+    grid->CellPosition(&upperRight.x, grid->rows - 1, grid->columns - 1, false, 0);
+    upperRight.x += 0.5;
+    upperRight.y += 0.5;
+    grid->CellPosition(&otherCorners.lowerRight.x, 0, grid->columns - 1, false, 0);
+    otherCorners.lowerRight.x += 0.5;
+    otherCorners.lowerRight.y -= 0.5;
+
+    center.v = _mm_sub_ps(upperRight.v, lowerLeft.v);
+    center.DivideInPlace(2.0f);
+    center.v = _mm_add_ps(center.v, lowerLeft.v);
+
+    Vector4f *rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&center));
+    center.v = TranslatePatchCenter(pos, rotated);
+    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&lowerLeft));
+    lowerLeft.v = _mm_add_ps(rotated->v, pos.v);
+    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&otherCorners.upperLeft));
+    otherCorners.upperLeft.v = _mm_add_ps(rotated->v, pos.v);
+    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&upperRight));
+    upperRight.v = _mm_add_ps(rotated->v, pos.v);
+    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&otherCorners.lowerRight));
+    otherCorners.lowerRight.v = _mm_add_ps(rotated->v, pos.v);
+
+    bool hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &lowerLeft.x, &otherCorners.upperLeft.x, &out->x);
+    if (!hit)
+        hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &otherCorners.upperLeft.x, &upperRight.x, &out->x);
+    if (!hit)
+        hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &upperRight.x, &otherCorners.lowerRight.x, &out->x);
+    if (!hit)
+        hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &otherCorners.lowerRight.x, &lowerLeft.x, &out->x);
+
+    center.z = input->z;
+    out->z = input->z;
+    const float major = static_cast<float>(grid->rows > grid->columns ? grid->rows : grid->columns) * grid->cellSize;
+    const float minor = static_cast<float>(grid->rows < grid->columns ? grid->rows : grid->columns) * grid->cellSize;
+    *squaredRadius = major * major * 0.25 + minor * minor * 0.25;
+
+    int result;
+    if (hit)
+    {
+        result = 1;
+
+        temp.v = _mm_sub_ps(out->v, center.v);
+        Vector3::Normalized(&direction, &temp);
+        float extra = 0.0f;
+        if (baseType == 1)
+        {
+            if (!HasLosMask())
+            {
+                float clamp = static_cast<float>(major * 3.0 * 0.25);
+                if (clamp > DAT_00B1BD60)
+                    extra = DAT_00B03B08;
+                else
+                    extra = clamp;
+            }
+            else
+                extra = 0.25f;
+        }
+        float clearance = extra + radius + GetInteractionRadius();
+
+        scaled.x = direction.x * clearance;
+        scaled.y = direction.y * clearance;
+        scaled.z = direction.z * clearance;
+        out->v = _mm_add_ps(out->v, scaled.v);
+        float dist = Math::Vector4f::DistanceSquared(out, &center);
+        if (Math::Vector4f::DistanceSquared(input, &center) < dist)
+        {
+            out->v = input->v;
+            result = -1;
+        }
+        else
+        {
+            float dot = Vector3::Dot3(&forward.x, &direction.x);
+            direction.x = forward.x;
+            direction.y = forward.y;
+            direction.z = forward.z;
+            if (dot < 0.0f)
+            {
+                scaled.x = direction.x * -1.0;
+                scaled.y = direction.y * -1.0;
+                scaled.z = direction.z * -1.0;
+                direction.v = scaled.v;
+                dot = dot * -1.0;
+            }
+            double offset = dot + 0.5 + radius;
+            const Vector4f *scaledResult = static_cast<const Vector4f *>(
+                Vector3::Scale3(&temp, &direction.x, static_cast<float>(GetInteractionRadius() + offset)));
+            first->v = _mm_add_ps(scaledResult->v, center.v);
+            scaledResult = static_cast<const Vector4f *>(
+                Vector3::Scale3(&temp, &direction.x, static_cast<float>(-(GetInteractionRadius() + offset))));
+            second->v = _mm_add_ps(scaledResult->v, center.v);
+        }
+    }
+    else
+    {
+        result = 0;
+        float dist = Math::Vector4f::DistanceSquared(&center, input);
+        if (Math::Vector4f::DistanceSquared(&center, &lowerLeft) > dist)
+        {
+            out->v = input->v;
+            result = -1;
+        }
+    }
+    return result;
+}
+
 // FUNCTION: 0x0074E5E0
 void CCPlaceable::StampTrapPatch()
 {
@@ -1209,6 +1388,38 @@ void CCPlaceable::UnstampTrapPatch()
                                                                       &orientation, patch, 1);
             }
         }
+    }
+}
+
+// Folded with CCCreature::SetPlotDestination (0x0069F1E0).
+void CCPlaceable::SetPlotDestination(bool value)
+{
+    if (isPlotDestination != value)
+    {
+        isPlotDestination = value;
+        UpdatePlotMarker();
+    }
+}
+
+// FUNCTION: 0x0074E6A0
+void CCPlaceable::SetPlotGiver(bool flag)
+{
+    if (flag != isPlotGiver)
+    {
+        isPlotGiver = flag;
+        Journal *journal = g_clientExoApp->GetJournal();
+        if (journal != 0)
+        {
+            unsigned int id = CGameObject_data.Get();
+            if (flag)
+            {
+                journal->AddPlotGiver(id);
+                UpdatePlotMarker();
+                return;
+            }
+            journal->RemovePlotGiver(id);
+        }
+        UpdatePlotMarker();
     }
 }
 
@@ -1479,6 +1690,182 @@ unsigned int CCPlaceable::LoadFromAreaInstance(CResGFF *gff, unsigned int *struc
 done:
     if (result)
         FinishLoad(param4);
+    return result;
+}
+
+namespace
+{
+struct PatchUseResult
+{
+    float distanceSquared;
+    int status;
+};
+
+static __forceinline PatchUseResult QueryPatchSpot(CCPlaceable *placeable, const Math::Vector4f *target,
+                                                   Math::Vector4f *out, float radius, Math::Vector4f *first,
+                                                   Math::Vector4f *second)
+{
+    float distanceSquared = 0.0f;
+    const int status = placeable->GetPatchUseSpot(target, out, radius, first, second, &distanceSquared);
+    PatchUseResult result = {distanceSquared, status};
+    return result;
+}
+
+static __forceinline bool CheckSpotSightAtGridHeight(CCPlaceable *placeable, CCObject *attacker, CCArea *area,
+                                                     Math::Vector4f *spot)
+{
+    spot->z = area->GetGridHeightAt(spot);
+    unsigned int ignoreId = placeable->CGameObject_data.Get();
+    return Combat::LineOfSight(attacker, placeable, ignoreId, spot);
+}
+
+} // namespace
+
+// FUNCTION: 0x0074F240
+unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float radius, bool claim,
+                                         int skipPrimarySpots)
+{
+    static float s_useSpotExtraRadius = 5.0f;
+    CCArea *area = Area();
+    CCObject *attacker = g_clientExoApp->GetObjectById(attackerId);
+    if (area == 0 || attacker == 0)
+        return false;
+
+    Math::Vector4f spot;
+    spot.x = attacker->position.x;
+    spot.y = attacker->position.y;
+    spot.z = attacker->position.z;
+    Math::Vector4f firstAlternate(0.0f, 0.0f, 0.0f);
+    Math::Vector4f secondAlternate(0.0f, 0.0f, 0.0f);
+    const PatchUseResult query = QueryPatchSpot(this, &spot, out, radius, &firstAlternate, &secondAlternate);
+    const int patchResult = query.status;
+    float distanceSquared = query.distanceSquared;
+    if (patchResult == 0)
+    {
+        if (lootableObjectId != 0xffffffff)
+            radius = GetBodyBagPersonalSpace(0) + 0.5 + s_useSpotExtraRadius + radius;
+        else
+            radius = radius * 4.0;
+        spot.z = position.z;
+        if (Math::Vector4f::DistanceSquared(&spot, &position) > static_cast<double>(radius) * radius)
+        {
+            Math::Vector4f diff(_mm_sub_ps(spot.v, position.v));
+            Vector3::Normalized(&spot, &diff);
+            diff.x = radius * spot.x;
+            diff.y = radius * spot.y;
+            diff.z = radius * spot.z;
+            out->v = _mm_add_ps(diff.v, position.v);
+        }
+        else
+        {
+            out->v = spot.v;
+        }
+    }
+
+    if (patchResult != -1 && attacker->GetCreature() != 0)
+    {
+        bool found = false;
+        MovementPath *movement = attacker->GetCreature()->Movement();
+        bool checkSight = baseType == 1;
+        unsigned int areaId = attacker->areaId;
+        if (skipPrimarySpots == 0)
+        {
+            found = movement->IsFree(out, areaId, 0, 0);
+            if (found && checkSight)
+            {
+                found = CheckSpotSightAtGridHeight(this, attacker, area, out);
+            }
+        }
+        if (!found && patchResult == 1)
+        {
+            spot.x = firstAlternate.x;
+            spot.y = firstAlternate.y;
+            spot.z = firstAlternate.z;
+            if (skipPrimarySpots == 0)
+            {
+                found = movement->IsFree(&spot, areaId, 0, 0);
+                if (found && checkSight)
+                {
+                    found = CheckSpotSightAtGridHeight(this, attacker, area, &spot);
+                }
+            }
+            if (!found)
+            {
+                spot.v = secondAlternate.v;
+                found = movement->IsFree(&spot, areaId, 0, 0);
+                if (found && checkSight)
+                {
+                    found = CheckSpotSightAtGridHeight(this, attacker, area, &spot);
+                }
+            }
+            if (found)
+                out->v = spot.v;
+        }
+        if (found)
+        {
+            float searchRadius;
+            if (!checkSight)
+                searchRadius = 3.0f;
+            else
+                searchRadius = 1.5f;
+            bool success = area->GetSafeLocation(out, searchRadius, attacker->GetCreature()->Movement(), 0, out, true,
+                                                 0, 0.0f) != 0;
+            if (success)
+                return success;
+        }
+        const float distance = static_cast<float>(sqrt(static_cast<double>(distanceSquared)));
+        const float minimumDistance = 1.0 > distance ? 1.0f : distance;
+        float fallbackRadius = minimumDistance + 0.5 + radius + GetInteractionRadius();
+        return area->GetSafeLocation(&position, fallbackRadius, attacker->GetCreature()->Movement(), 0, out, false, 0,
+                                     0.0f) != 0;
+    }
+    return true;
+}
+
+static __forceinline Math::Vector4f *PlaceablePointAt(ECBase::ECDynArray<Math::Vector4f *> &points, unsigned index)
+{
+    const void *slot;
+    if (index < points.InlineSize())
+        slot = &points.CheckedAt(index);
+    else
+        slot = &ECBase::ECDynArray<Math::Vector4f *>::s_default;
+    Math::Vector4f *vertex;
+    memcpy(&vertex, slot, sizeof vertex);
+    return vertex;
+}
+
+// FUNCTION: 0x0074F650
+void *CCPlaceable::GetNearestPointInList(void *out, void *query)
+{
+    Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
+    result->x = 0.0f;
+    result->y = 0.0f;
+    result->z = 0.0f;
+    int count = positionList.size();
+    if (count == 0)
+    {
+        result->v = position.v;
+        return result;
+    }
+    float bestDistance = FLT_MAX;
+    unsigned bestIndex = 0;
+    for (int i = 0; i < count; ++i)
+    {
+        Math::Vector4f *vertex = PlaceablePointAt(positionList, i);
+        __m128 vertexValue = vertex->v;
+        Math::Vector4f delta;
+        delta.v = _mm_sub_ps(static_cast<Math::Vector4f *>(query)->v, vertexValue);
+        float squared = delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
+        volatile float root = static_cast<float>(sqrt(static_cast<double>(squared)));
+        float distance = root;
+        if (distance < bestDistance)
+        {
+            bestIndex = i;
+            bestDistance = distance;
+        }
+    }
+    const Math::Vector4f &nearest = *PlaceablePointAt(positionList, bestIndex);
+    result->v = nearest.v;
     return result;
 }
 
@@ -1910,6 +2297,20 @@ Messages::ClassInfo *CCPlaceable::GetClassInfo()
     return StaticClassInfo();
 }
 
+// FUNCTION: 0x00750EC0
+void *Store::GetItemContainer()
+{
+    return static_cast<ItemPossessor *>(this);
+}
+
+void Store::RestoreState()
+{
+}
+
+void Store::Update()
+{
+}
+
 // FUNCTION: 0x00750ED0
 bool CCPlaceable::IsPickable()
 {
@@ -2084,6 +2485,7 @@ struct SaveTemplate : Gff4::Template
         Gff4::Template::AddField(id, Gff4::FieldType(word));
     }
 };
+
 } // namespace
 
 // FUNCTION: 0x00751C30
@@ -2355,364 +2757,3 @@ void CCPlaceable::FinishLoad(unsigned int param_1)
     }
     vf64();
 }
-
-static __forceinline Math::Vector4f *PlaceablePointAt(ECBase::ECDynArray<Math::Vector4f *> &points, unsigned index)
-{
-    const void *slot;
-    if (index < points.InlineSize())
-        slot = &points.CheckedAt(index);
-    else
-        slot = &ECBase::ECDynArray<Math::Vector4f *>::s_default;
-    Math::Vector4f *vertex;
-    memcpy(&vertex, slot, sizeof vertex);
-    return vertex;
-}
-
-// FUNCTION: 0x0074F650
-void *CCPlaceable::GetNearestPointInList(void *out, void *query)
-{
-    Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
-    result->x = 0.0f;
-    result->y = 0.0f;
-    result->z = 0.0f;
-    int count = positionList.size();
-    if (count == 0)
-    {
-        result->v = position.v;
-        return result;
-    }
-    float bestDistance = FLT_MAX;
-    unsigned bestIndex = 0;
-    for (int i = 0; i < count; ++i)
-    {
-        Math::Vector4f *vertex = PlaceablePointAt(positionList, i);
-        __m128 vertexValue = vertex->v;
-        Math::Vector4f delta;
-        delta.v = _mm_sub_ps(static_cast<Math::Vector4f *>(query)->v, vertexValue);
-        float squared = delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
-        volatile float root = static_cast<float>(sqrt(static_cast<double>(squared)));
-        float distance = root;
-        if (distance < bestDistance)
-        {
-            bestIndex = i;
-            bestDistance = distance;
-        }
-    }
-    const Math::Vector4f &nearest = *PlaceablePointAt(positionList, bestIndex);
-    result->v = nearest.v;
-    return result;
-}
-
-namespace
-{
-struct PatchUseResult
-{
-    float distanceSquared;
-    int status;
-};
-static __forceinline PatchUseResult QueryPatchSpot(CCPlaceable *placeable, const Math::Vector4f *target,
-                                                   Math::Vector4f *out, float radius, Math::Vector4f *first,
-                                                   Math::Vector4f *second)
-{
-    float distanceSquared = 0.0f;
-    const int status = placeable->GetPatchUseSpot(target, out, radius, first, second, &distanceSquared);
-    PatchUseResult result = {distanceSquared, status};
-    return result;
-}
-
-static __forceinline bool CheckSpotSightAtGridHeight(CCPlaceable *placeable, CCObject *attacker, CCArea *area,
-                                                     Math::Vector4f *spot)
-{
-    spot->z = area->GetGridHeightAt(spot);
-    unsigned int ignoreId = placeable->CGameObject_data.Get();
-    return Combat::LineOfSight(attacker, placeable, ignoreId, spot);
-}
-
-} // namespace
-
-// FUNCTION: 0x0074F240
-unsigned char CCPlaceable::MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float radius, bool claim,
-                                         int skipPrimarySpots)
-{
-    static float s_useSpotExtraRadius = 5.0f;
-    CCArea *area = Area();
-    CCObject *attacker = g_clientExoApp->GetObjectById(attackerId);
-    if (area == 0 || attacker == 0)
-        return false;
-
-    Math::Vector4f spot;
-    spot.x = attacker->position.x;
-    spot.y = attacker->position.y;
-    spot.z = attacker->position.z;
-    Math::Vector4f firstAlternate(0.0f, 0.0f, 0.0f);
-    Math::Vector4f secondAlternate(0.0f, 0.0f, 0.0f);
-    const PatchUseResult query = QueryPatchSpot(this, &spot, out, radius, &firstAlternate, &secondAlternate);
-    const int patchResult = query.status;
-    float distanceSquared = query.distanceSquared;
-    if (patchResult == 0)
-    {
-        if (lootableObjectId != 0xffffffff)
-            radius = GetBodyBagPersonalSpace(0) + 0.5 + s_useSpotExtraRadius + radius;
-        else
-            radius = radius * 4.0;
-        spot.z = position.z;
-        if (Math::Vector4f::DistanceSquared(&spot, &position) > static_cast<double>(radius) * radius)
-        {
-            Math::Vector4f diff(_mm_sub_ps(spot.v, position.v));
-            Vector3::Normalized(&spot, &diff);
-            diff.x = radius * spot.x;
-            diff.y = radius * spot.y;
-            diff.z = radius * spot.z;
-            out->v = _mm_add_ps(diff.v, position.v);
-        }
-        else
-        {
-            out->v = spot.v;
-        }
-    }
-
-    if (patchResult != -1 && attacker->GetCreature() != 0)
-    {
-        bool found = false;
-        MovementPath *movement = attacker->GetCreature()->Movement();
-        bool checkSight = baseType == 1;
-        unsigned int areaId = attacker->areaId;
-        if (skipPrimarySpots == 0)
-        {
-            found = movement->IsFree(out, areaId, 0, 0);
-            if (found && checkSight)
-            {
-                found = CheckSpotSightAtGridHeight(this, attacker, area, out);
-            }
-        }
-        if (!found && patchResult == 1)
-        {
-            spot.x = firstAlternate.x;
-            spot.y = firstAlternate.y;
-            spot.z = firstAlternate.z;
-            if (skipPrimarySpots == 0)
-            {
-                found = movement->IsFree(&spot, areaId, 0, 0);
-                if (found && checkSight)
-                {
-                    found = CheckSpotSightAtGridHeight(this, attacker, area, &spot);
-                }
-            }
-            if (!found)
-            {
-                spot.v = secondAlternate.v;
-                found = movement->IsFree(&spot, areaId, 0, 0);
-                if (found && checkSight)
-                {
-                    found = CheckSpotSightAtGridHeight(this, attacker, area, &spot);
-                }
-            }
-            if (found)
-                out->v = spot.v;
-        }
-        if (found)
-        {
-            float searchRadius;
-            if (!checkSight)
-                searchRadius = 3.0f;
-            else
-                searchRadius = 1.5f;
-            bool success = area->GetSafeLocation(out, searchRadius, attacker->GetCreature()->Movement(), 0, out, true,
-                                                 0, 0.0f) != 0;
-            if (success)
-                return success;
-        }
-        const float distance = static_cast<float>(sqrt(static_cast<double>(distanceSquared)));
-        const float minimumDistance = 1.0 > distance ? 1.0f : distance;
-        float fallbackRadius = minimumDistance + 0.5 + radius + GetInteractionRadius();
-        return area->GetSafeLocation(&position, fallbackRadius, attacker->GetCreature()->Movement(), 0, out, false, 0,
-                                     0.0f) != 0;
-    }
-    return true;
-}
-
-extern const double DAT_00B1BD60; // 2.5, used for the comparison
-extern const float DAT_00B03B08;  // 2.5f, stored when clamped
-using Math::Vector4f;
-static __forceinline __m128 TranslatePatchCenter(const Vector4f &pos, const Vector4f *rotated)
-{
-    __m128 left = _mm_load_ps(&pos.x);
-    __m128 right = rotated->v;
-    return _mm_add_ps(left, right);
-}
-
-// FUNCTION: 0x0074DFB0
-int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float radius, Vector4f *first, Vector4f *second,
-                                 float *squaredRadius)
-{
-    Vector4f pos, center, scaled;
-    Vector4f lowerLeft, upperRight;
-    Vector4f direction;
-    struct
-    {
-        Vector4f lowerRight, upperLeft;
-    } otherCorners;
-    Vector4f temp;
-    Vector4f forward;
-    if (state >= walkPatches.count)
-        return 0;
-    Pathfinding::AreaGridEntry *patch = static_cast<Pathfinding::AreaGridEntry *>(*walkPatches.At(state));
-    if (!patch)
-        return 0;
-    Pathfinding::Grid *grid = patch->grid;
-    if (!grid)
-        return 0;
-
-    pos.x = position.x;
-    pos.y = position.y;
-    pos.z = position.z;
-    forward.x = orientation.x;
-    forward.y = orientation.y;
-    forward.z = orientation.z;
-    Quaternion q = Quaternion::FromTo(Vector3::UnitY(), reinterpret_cast<const Vector3 *>(&forward));
-
-    // Extend the grid corner positions by half a unit to reach the patch boundary.
-    grid->CellPosition(&lowerLeft.x, 0, 0, false, 0);
-    lowerLeft.x -= 0.5;
-    lowerLeft.y -= 0.5;
-    grid->CellPosition(&otherCorners.upperLeft.x, grid->rows - 1, 0, false, 0);
-    otherCorners.upperLeft.x -= 0.5;
-    otherCorners.upperLeft.y += 0.5;
-    grid->CellPosition(&upperRight.x, grid->rows - 1, grid->columns - 1, false, 0);
-    upperRight.x += 0.5;
-    upperRight.y += 0.5;
-    grid->CellPosition(&otherCorners.lowerRight.x, 0, grid->columns - 1, false, 0);
-    otherCorners.lowerRight.x += 0.5;
-    otherCorners.lowerRight.y -= 0.5;
-
-    center.v = _mm_sub_ps(upperRight.v, lowerLeft.v);
-    center.DivideInPlace(2.0f);
-    center.v = _mm_add_ps(center.v, lowerLeft.v);
-
-    Vector4f *rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&center));
-    center.v = TranslatePatchCenter(pos, rotated);
-    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&lowerLeft));
-    lowerLeft.v = _mm_add_ps(rotated->v, pos.v);
-    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&otherCorners.upperLeft));
-    otherCorners.upperLeft.v = _mm_add_ps(rotated->v, pos.v);
-    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&upperRight));
-    upperRight.v = _mm_add_ps(rotated->v, pos.v);
-    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&otherCorners.lowerRight));
-    otherCorners.lowerRight.v = _mm_add_ps(rotated->v, pos.v);
-
-    bool hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &lowerLeft.x, &otherCorners.upperLeft.x, &out->x);
-    if (!hit)
-        hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &otherCorners.upperLeft.x, &upperRight.x, &out->x);
-    if (!hit)
-        hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &upperRight.x, &otherCorners.lowerRight.x, &out->x);
-    if (!hit)
-        hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &otherCorners.lowerRight.x, &lowerLeft.x, &out->x);
-
-    center.z = input->z;
-    out->z = input->z;
-    const float major = static_cast<float>(grid->rows > grid->columns ? grid->rows : grid->columns) * grid->cellSize;
-    const float minor = static_cast<float>(grid->rows < grid->columns ? grid->rows : grid->columns) * grid->cellSize;
-    *squaredRadius = major * major * 0.25 + minor * minor * 0.25;
-
-    int result;
-    if (hit)
-    {
-        result = 1;
-
-        temp.v = _mm_sub_ps(out->v, center.v);
-        Vector3::Normalized(&direction, &temp);
-        float extra = 0.0f;
-        if (baseType == 1)
-        {
-            if (!HasLosMask())
-            {
-                float clamp = static_cast<float>(major * 3.0 * 0.25);
-                if (clamp > DAT_00B1BD60)
-                    extra = DAT_00B03B08;
-                else
-                    extra = clamp;
-            }
-            else
-                extra = 0.25f;
-        }
-        float clearance = extra + radius + GetInteractionRadius();
-
-        scaled.x = direction.x * clearance;
-        scaled.y = direction.y * clearance;
-        scaled.z = direction.z * clearance;
-        out->v = _mm_add_ps(out->v, scaled.v);
-        float dist = Math::Vector4f::DistanceSquared(out, &center);
-        if (Math::Vector4f::DistanceSquared(input, &center) < dist)
-        {
-            out->v = input->v;
-            result = -1;
-        }
-        else
-        {
-            float dot = Vector3::Dot3(&forward.x, &direction.x);
-            direction.x = forward.x;
-            direction.y = forward.y;
-            direction.z = forward.z;
-            if (dot < 0.0f)
-            {
-                scaled.x = direction.x * -1.0;
-                scaled.y = direction.y * -1.0;
-                scaled.z = direction.z * -1.0;
-                direction.v = scaled.v;
-                dot = dot * -1.0;
-            }
-            double offset = dot + 0.5 + radius;
-            const Vector4f *scaledResult = static_cast<const Vector4f *>(
-                Vector3::Scale3(&temp, &direction.x, static_cast<float>(GetInteractionRadius() + offset)));
-            first->v = _mm_add_ps(scaledResult->v, center.v);
-            scaledResult = static_cast<const Vector4f *>(
-                Vector3::Scale3(&temp, &direction.x, static_cast<float>(-(GetInteractionRadius() + offset))));
-            second->v = _mm_add_ps(scaledResult->v, center.v);
-        }
-    }
-    else
-    {
-        result = 0;
-        float dist = Math::Vector4f::DistanceSquared(&center, input);
-        if (Math::Vector4f::DistanceSquared(&center, &lowerLeft) > dist)
-        {
-            out->v = input->v;
-            result = -1;
-        }
-    }
-    return result;
-}
-
-// Folded with CCCreature::SetPlotDestination (0x0069F1E0).
-void CCPlaceable::SetPlotDestination(bool value)
-{
-    if (isPlotDestination != value)
-    {
-        isPlotDestination = value;
-        UpdatePlotMarker();
-    }
-}
-
-// FUNCTION: 0x0074E6A0
-void CCPlaceable::SetPlotGiver(bool flag)
-{
-    if (flag != isPlotGiver)
-    {
-        isPlotGiver = flag;
-        Journal *journal = g_clientExoApp->GetJournal();
-        if (journal != 0)
-        {
-            unsigned int id = CGameObject_data.Get();
-            if (flag)
-            {
-                journal->AddPlotGiver(id);
-                UpdatePlotMarker();
-                return;
-            }
-            journal->RemovePlotGiver(id);
-        }
-        UpdatePlotMarker();
-    }
-}
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

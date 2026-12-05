@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x007EB340..0x007EDB60 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // Store: a merchant (CCObject + ItemPossessor), 0x007EB340..0x007ED830.
 #include "CResGFF.h"
 #include "Messages/MessageFactoryRegistry.h"
@@ -49,10 +52,12 @@
 Messages::ClassInfo Store::s_classInfo = {-1, 0};
 
 extern CClientExoApp *g_clientExoApp;
+
 extern unsigned int g_inventoryFlags;
 
 // Out-of-line VC8 template code the exe calls.
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
+
 template <>
 inline __declspec(noinline) ItemRepository **SmartData::Attribute<
     ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetValueAddress()
@@ -64,26 +69,29 @@ template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsign
 {
     return this->value;
 }
+
 template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
 {
     return this->value;
 }
+
 template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
 {
     return this->value;
 }
+
 template <>
 inline __declspec(noinline) Money **SmartData::Attribute<Money *, SmartData::PointerMemberLookup>::GetValueAddress()
 {
     return &this->value;
 }
+
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
 namespace
 {
-
 // The template's name, converted at a stack address for the copy assignment.
 struct TemplateName
 {
@@ -187,9 +195,12 @@ __forceinline void Append(ECBase::ECDynArray<unsigned int> &vec, const unsigned 
 } // namespace
 
 typedef Messages::Private::MemberFunctionMessageHandler<Store, BuyItemMessage, &Store::HandleMessage> BuyItemHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<Store, SellItemMessage, &Store::HandleMessage> SellItemHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<Store, OpenStoreMessage, &Store::HandleMessage>
     OpenStoreHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<Store, CloseStoreMessage, &Store::HandleMessage>
     CloseStoreHandler;
 
@@ -214,6 +225,7 @@ template <> inline CloseStoreHandler::MemberFunctionMessageHandler()
 }
 
 template __declspec(noinline) std::vector<CCItem *>::iterator std::vector<CCItem *>::insert(iterator, CCItem *const &);
+
 __forceinline void AppendItem(ECBase::ECDynArray<CCItem *> &vec, CCItem *const &value)
 {
     unsigned int size = vec.RawFirst() == 0 ? 0 : vec.RawLast() - vec.RawFirst();
@@ -235,17 +247,34 @@ __forceinline void AppendItem(ECBase::ECDynArray<CCItem *> &vec, CCItem *const &
         vec.insert(it, value);
     }
 }
-// FUNCTION: 0x00750EC0
-void *Store::GetItemContainer()
+
+#include "SaveSchema.h"
+#include "CCCreatureStats.h"
+#include "Command.h"
+#include "CurrentActionQueue.h"
+#include "Equipment.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
+#include "ListItemLocation.h"
+#include "PartyTactics.h"
+#include "SaveGame.h"
+
+static __forceinline void AddField(Gff4::Template *builder, unsigned int id, unsigned int value)
 {
-    return static_cast<ItemPossessor *>(this);
+    builder->AddField(id, Gff4::FieldType(value));
 }
 
-// FUNCTION: 0x007EB340
-DAO_IMPLEMENT_CLASS_INFO(Store, SmartData::SmartObject::StaticClassInfo())
+#include "TutorialControl.h"
+#include "Journal.h"
+#undef RegisterClass
 
-// FUNCTION: 0x007EB3A0
-int Store::LoadTemplate(void *resref, bool skipItems, int unused)
+// Keep the original register result for these side-effect-only overrides.
+
+// FUNCTION: 0x007EB340
+inline DAO_IMPLEMENT_CLASS_INFO(Store, SmartData::SmartObject::StaticClassInfo())
+
+    // FUNCTION: 0x007EB3A0
+    int Store::LoadTemplate(void *resref, bool skipItems, int unused)
 {
     CExoGFF *gff = new CExoGFF(resref, 0x803);
     if (gff->loaded == 0)
@@ -651,6 +680,24 @@ Store::Store(const Store &source)
 {
 }
 
+// From src/Save/0x007EC600_SaveSchema_MakeSTO1Template.cpp
+// FUNCTION: 0x007EC600
+unsigned int __cdecl SaveSchema::MakeSTO1Template(void *schema)
+{
+    Gff4::Template tmpl(0x314f5453);
+    CCObject::SaveSchema_IdTagPosition(&tmpl, (int)schema);
+    CCObject::SaveSchema_TemplateResRef(&tmpl, (int)schema);
+    AddObjectEventScriptField(&tmpl, schema);
+    AddField(&tmpl, 0x3f16, 5);
+    AddField(&tmpl, 0x3f17, 5);
+    AddField(&tmpl, 0x3f18, 5);
+    AddField(&tmpl, 0x3f19, 5);
+    AddField(&tmpl, 0x3f1a, 0x80000004);
+    AddField(&tmpl, 0x3f1b, 0x80000004);
+    ListItemLocation::AddSaveFieldsToSchema(&tmpl, (unsigned int)schema, 0x3f1c);
+    return ((Gff4::RootedFile *)schema)->AddTemplate(&tmpl);
+}
+
 // FUNCTION: 0x007EC740
 bool Store::HandleMessage_SellItemMessage(const ::SellItemMessage &message)
 {
@@ -945,14 +992,18 @@ void Store::RegisterMessageHandlers()
     self->RegisterHandler_CloseStoreMessage();
 }
 
-// Note: 0x007ED810 Store::RegisterClass stays standalone in
-// src/Game/0x007ED810_Store_RegisterClass.cpp: with StaticClassInfo defined in
-// this unit VC8 knows it keeps ecx and drops the original's `mov ecx, esi`
-// before SmartObject::RegisterClass (as CCPlaceable::RegisterClass).
+// FUNCTION: 0x007ED810
+void Store::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        SmartData::SmartObject::RegisterClass();
+        Store::RegisterMessageHandlers();
+    }
+}
 
 extern const unsigned char DAT_00B59403;
 
-// NONMATCHING: 694 bytes differ; VC8 declaration-count tie in register allocation: constants -1 and 0 kept in ebp (exe) vs pushed as immediates / xor ebp,ebp (ours), 7 bytes larger
 // FUNCTION: 0x007ED830
 Store::Store()
     : CCObject(DAT_00B59403, -1), inventory(static_cast<ItemRepository *>(0)), markUp(100), markDown(100), money(-1),
@@ -978,14 +1029,6 @@ Store::Store()
 Store *Store::AsStore()
 {
     return this;
-}
-
-void Store::RestoreState()
-{
-}
-
-void Store::Update()
-{
 }
 
 int Store::vf1C0(int, int)

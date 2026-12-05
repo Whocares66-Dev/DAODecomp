@@ -51,13 +51,6 @@ void *CharGenSelectSpecializationMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00735D10_CharGenSelectSpecializationMessage_Create.cpp
-// FUNCTION: 0x00735D10
-void *CharGenSelectSpecializationMessage::Create()
-{
-    return new CharGenSelectSpecializationMessage();
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CharGenSelectSpecializationMessage::vf28(int)
 {

@@ -218,16 +218,6 @@ unsigned short Gff4::Block::ReadUInt16(void *file, int offset)
     return *(unsigned short *)((unsigned char *)block->data + offset);
 }
 
-// FUNCTION: 0x006EB700
-unsigned short Gff4::Block::ReadUInt16Checked(unsigned int offset, TypeWord typeWord)
-{
-    if (offset + 2 <= this->size)
-    {
-        return ReadUInt16(this, offset);
-    }
-    return 0;
-}
-
 struct BlockChildMap : Map<unsigned int, Gff4::Block *>
 {
     __declspec(noinline) void BeginInto(Iterator &first) const;

@@ -1,10 +1,20 @@
+// The original translation unit of the object 0x006EAD00..0x006F87A0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "SetActiveQuestMessage.h"
+#include "Messages/DataStream.h"
+#include "ECBase/ECString.h"
+
+Messages::ClassInfo SetActiveQuestMessage::s_classInfo = {-1, 0};
+
+unsigned int SetActiveQuestMessage::GetType::s_guard;
+
 #include "Journal.h"
 #include <algorithm>
 #include <new>
 #include <string.h>
 #include <vector>
 #include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
 #include "LocString.h"
 #include "TlkString.h"
 #include "JournalEntry.h"
@@ -44,38 +54,49 @@
 #include "ClearChanterBoardMessage.h"
 #include "MarkAllCodexAsReadMessage.h"
 #include "MarkCodexAsReadMessage.h"
-#include "SetActiveQuestMessage.h"
 #include "Map.h"
 #include "Gff4/BlockRef.h"
 
 Messages::ClassInfo Journal::s_classInfo = {-1, 0};
 
 extern "C" void _ReadBarrier(void);
+
 extern "C" void _ReadWriteBarrier(void);
+
 #pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
+
 extern CClientExoApp *g_clientExoApp;
+
 extern CClientOptions *g_ClientOptions;
+
 extern CRules *g_rules;
+
 extern ECBase::ECString g_emptyString;
 
 // Out-of-line STL/container instantiations present in DAOrigins.exe.
 // Keep these GetValueAddress bodies unseen here (emitted by src/Data/Attribute.cpp) so VC8 does not CSE calls.
 template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
+
 template <>
 ECBase::ECDynArray<JournalEntry *> *SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,
                                                          SmartData::IndexedPointerMemberLookup>::GetValueAddress();
+
 template <>
 ECBase::ECDynArray<ConversationRecord *> *SmartData::Attribute<
     ECBase::ECDynArray<ConversationRecord *>, SmartData::IndexedPointerMemberLookup>::GetValueAddress();
+
 template __declspec(noinline) std::vector<CodexGroup *>::size_type std::vector<CodexGroup *>::size() const;
+
 template __declspec(noinline) std::vector<CodexEntry *>::size_type std::vector<CodexEntry *>::size() const;
+
 template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
 {
     return this->value;
 }
+
 template <>
 inline __declspec(noinline) ECBase::ECDynArray<CodexEntry *> *SmartData::Attribute<
     ECBase::ECDynArray<CodexEntry *> >::GetValueAddress()
@@ -91,12 +112,14 @@ struct CodexEntryNameLess
     }
     bool operator()(CodexEntry *const &a, CodexEntry *const &b) const;
 };
+
 __forceinline bool CodexEntryNameLess::operator()(CodexEntry *const &a, CodexEntry *const &b) const
 {
     const ECBase::ECString &y = *b->resRef.GetValueAddress();
     const ECBase::ECString &x = *a->resRef.GetValueAddress();
     return x < y;
 }
+
 template __declspec(noinline) void std::_Sort<CodexEntry **, int, CodexEntryNameLess>(CodexEntry **, CodexEntry **, int,
                                                                                       CodexEntryNameLess);
 
@@ -271,17 +294,285 @@ static __forceinline unsigned ObjectIdOf(CCObject *object)
     return object->CGameObject_data.Get();
 }
 
-// FUNCTION: 0x0064DBA0
-void Journal::SetStoryPlot(ECBase::ECString w0)
+#include "TintBlock.h"
+#include "Gff4/Block.h"
+#include "Gff4/Field.h"
+#include "Gff4/File.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/TypeWord.h"
+#include "Quaternion.h"
+#include <xmmintrin.h>
+
+static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
 {
-    storyPlot.operator=(w0);
+    return field->offset;
+}
+
+static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
+{
+    return field->offset;
+}
+
+static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)
+{
+    Gff4::File *file = ref->block->file;
+    return file->GetTemplateViewRef(out, ref->offset)->FindFieldById(id);
+}
+
+static __forceinline unsigned int AddOffset(unsigned int a, unsigned int b)
+{
+    return a + b;
+}
+
+static __forceinline Gff4::File *PrepareListLayout(Gff4::Block *block, unsigned int &size, unsigned int &padding,
+                                                   unsigned int &alignment)
+{
+    Gff4::File *file = block->file;
+    alignment = padding = size = 0;
+    return file;
+}
+
+static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *block, unsigned int offset,
+                                           unsigned int type)
+{
+    result->blockOffset = offset;
+    result->block = block;
+    result->offset = type;
+}
+
+void dao_emit_BlockRef_comdats(Gff4::BlockRef *r, unsigned int id, void *v);
+
+static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, Gff4::Block *child)
+{
+    selected = child;
+    return Gff4::TypeWord(4);
+}
+
+#include "Messages/Observer.h"
+#undef GetClassInfo
+#undef RegisterClass
+#include "SmartData/IAttribute.h"
+#include "Messages/MessageObserver.h"
+#include "Messages/MessageReceiver.h"
+#include "Messages/Observable.h"
+#include "ECBase/ECHashMap.h"
+#include "ECBase/ECHashParams.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/InternalStorage.h"
+#include "SmartData/NamedMemberLookup.h"
+#include "SmartData/NoMemberLookup.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/SmartObject.h"
+
+extern unsigned short g_plotGroupLastId;
+
+class PlotMemberName
+{
+    unsigned int storage[sizeof(ECBase::ECString) / sizeof(unsigned int)];
+    PlotMemberName(const PlotMemberName &);
+    PlotMemberName &operator=(const PlotMemberName &);
+
+  public:
+    __forceinline ECBase::ECString &get()
+    {
+        return *reinterpret_cast<ECBase::ECString *>(storage);
+    }
+    __forceinline PlotMemberName(const wchar_t *text)
+    {
+        get().ECBase::ECString::ECString(text);
+    }
+    __forceinline ~PlotMemberName()
+    {
+        get().~ECString();
+    }
+};
+
+#include "Gff4/StructReader.h"
+#include "CBWCBlowFish/Block.h"
+#include "Data/StructAccessor.h"
+#include "ECMemory/Pools.h"
+#include "dao_vc8_intrin.h"
+#include <stdlib.h>
+#include <wchar.h>
+
+// GFF4 primitive field type codes (low 16 bits of a type word).
+
+namespace
+{
+enum FieldTypeCode
+{
+    kFieldTypeUint8 = 0,
+    kFieldTypeSint8 = 1,
+    kFieldTypeUint16 = 2,
+    kFieldTypeSint16 = 3,
+    kFieldTypeUint32 = 4,
+    kFieldTypeSint32 = 5,
+    kFieldTypeUint64 = 6,
+    kFieldTypeSint64 = 7,
+    kFieldTypeFloat32 = 8,
+    kFieldTypeFloat64 = 9,
+    kFieldTypeVector3f = 10,
+    kFieldTypeVector4f = 12,
+    kFieldTypeQuaternionf = 13,
+    kFieldTypeString = 14,
+    kFieldTypeColor4f = 15,
+    kFieldTypeMatrix4x4f = 16,
+    kFieldTypeTlkString = 17
+};
+
+} // namespace
+
+namespace Data
+{
+float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset);
+
+}
+
+namespace Gff4
+{
+ECBase::ECString __cdecl ReadChildString(void *block, unsigned int offset);
+
+void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
+
+void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
+
+unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
+
+} // namespace Gff4
+
+template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
+
+#include "Animation/KeyTrack.h"
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include <math.h>
+#include "Graphics/IRenderableNode.h"
+
+extern float g_lookDistanceLimitsSquared[4];
+
+namespace
+{
+__forceinline float InverseRoot(float value)
+{
+    float result;
+    _mm_store_ss(&result, _mm_rsqrt_ss(_mm_load_ss(&value)));
+    return result;
+}
+
+} // namespace
+
+namespace Animation
+{
+} // namespace Animation
+
+#include "ECBase/ECDynArrayOps.h"
+#include "SaveGame.h"
+#include "Resources.h"
+
+using ECBase::ECDynArray;
+using ECBase::ECString;
+using SmartData::Attribute;
+
+static __forceinline void RegisterConversationLines(SmartData::SmartObject *object, const ECBase::ECString &name,
+                                                    SmartData::IAttribute *member)
+{
+    unsigned key = Crc32Wide(name.c_str(), name.size());
+    object->AddMember(key, member);
+    object->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+}
+
+#include <sstream>
+
+namespace Convert
+{
+void StringToUint16(const ECBase::ECString &text, unsigned short *value);
+
+void Uint16ToString(unsigned short *value, ECBase::ECString *outString);
+
+} // namespace Convert
+
+#include "TutorialControl.h"
+#include "Store.h"
+#include "IGUISystem.h"
+#include "GUI/GUILoading.h"
+
+unsigned short g_plotGroupLastId = 65535;
+
+template <> inline __declspec(noinline) unsigned short SmartData::Attribute<unsigned short>::Get() const throw()
+{
+    return this->value;
+}
+
+template <class T> static __forceinline const T &NullDefault(void *const &slot)
+{
+    return *reinterpret_cast<const T *>(&slot);
+}
+
+// From src/Messaging/0x006EAD00_SetActiveQuestMessage_SetActiveQuestMessage.cpp
+// FUNCTION: 0x006EAD00
+SetActiveQuestMessage::SetActiveQuestMessage()
+{
+}
+
+// From src/Messaging/0x006EAD60_SetActiveQuestMessage_GetType.cpp
+// FUNCTION: 0x006EAD60
+void *SetActiveQuestMessage::GetType()
+{
+    if ((SetActiveQuestMessage::GetType::s_guard & 1) == 0)
+    {
+        SetActiveQuestMessage::GetType::s_guard = SetActiveQuestMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x006EADA0_SetActiveQuestMessage_InitType.cpp
+// FUNCTION: 0x006EADA0
+void SetActiveQuestMessage::InitType()
+{
+    if ((SetActiveQuestMessage::GetType::s_guard & 1) == 0)
+    {
+        SetActiveQuestMessage::GetType::s_guard = SetActiveQuestMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x006EAE00_SetActiveQuestMessage_GetName.cpp
+// FUNCTION: 0x006EAE00
+void *SetActiveQuestMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SetActiveQuestMessage");
+    return &s_name;
+}
+
+// From
+// src/Messaging/0x006EAE70_SetActiveQuestMessage_SetActiveQuestMessage_constSetActiveQuestMessage.cpp
+// FUNCTION: 0x006EAE70
+SetActiveQuestMessage::SetActiveQuestMessage(const SetActiveQuestMessage &other)
+    : Messages::GameMessage(other), name(other.name)
+{
 }
 
 // FUNCTION: 0x006EAEE0
-DAO_IMPLEMENT_CLASS_INFO(Journal, SmartData::SmartObject::StaticClassInfo())
+inline DAO_IMPLEMENT_CLASS_INFO(Journal, SmartData::SmartObject::StaticClassInfo())
 
-// FUNCTION: 0x006EAF40
-void Journal::SetStoryText(LocString *tlkString)
+    // FUNCTION: 0x006EAF40
+    void Journal::SetStoryText(LocString *tlkString)
 {
     storyText.resolved = tlkString->resolved;
     storyText.stringId = tlkString->stringId;
@@ -289,6 +580,76 @@ void Journal::SetStoryText(LocString *tlkString)
     storyText.tlkFlag = tlkString->tlkFlag;
     storyText.hasText = tlkString->hasText;
     storyText.isLiteral = tlkString->isLiteral;
+}
+
+// From src/Resources/0x006EB250_Gff4_BlockRef_SetUInt16.cpp
+// FUNCTION: 0x006EB250
+void Gff4::BlockRef::SetUInt16(unsigned int label, unsigned short *value)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(label));
+    if (field != 0)
+    {
+        unsigned int t = field->typeWord;
+        bool neg = ((t >> 31) & 1) != 0;
+        if (neg)
+            return;
+        bool f29 = ((t >> 29) & 1) != 0;
+        if (f29)
+            return;
+        bool f30 = ((t >> 30) & 1) != 0;
+        if (f30)
+            return;
+        if ((t & 0xffff) != 2)
+            return;
+        block->WriteUInt16(GetFieldOffset(field) + blockOffset, value);
+    }
+}
+
+// From src/Messaging/0x006EB320_SetActiveQuestMessage_Create.cpp
+// FUNCTION: 0x006EB320
+void *SetActiveQuestMessage::Create()
+{
+    return new SetActiveQuestMessage();
+}
+
+// From src/Messaging/0x006EB450_SetActiveQuestMessage_Clone.cpp
+// FUNCTION: 0x006EB450
+void *SetActiveQuestMessage::Clone()
+{
+    return new SetActiveQuestMessage(*this);
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void SetActiveQuestMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void SetActiveQuestMessage::vf0C()
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void SetActiveQuestMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void SetActiveQuestMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void SetActiveQuestMessage::vf20(int, int, int, int)
+{
+}
+
+// Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
+void SetActiveQuestMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
 }
 
 // FUNCTION: 0x006EB4C0
@@ -313,6 +674,57 @@ unsigned int Journal::GetPlotDestinationObjectId(unsigned int index)
 {
     ECBase::ECDynArray<PlotTip *> *list = plotDestinations.GetValueAddress();
     return (*list)[index]->object.Get();
+}
+
+// From src/Game/0x006EB5C0_PlotGroup_AssignIdIfUnset.cpp
+// FUNCTION: 0x006EB5C0
+void PlotGroup::AssignIdIfUnset()
+{
+    if (priority.Get() == 0xffff)
+    {
+        g_plotGroupLastId = g_plotGroupLastId + 1;
+        priority.Set(g_plotGroupLastId);
+    }
+}
+
+// From src/Conversation/0x006EB600_ConversationLine_ConversationLine.cpp
+// FUNCTION: 0x006EB600
+ConversationLine::~ConversationLine()
+{
+}
+
+// FUNCTION: 0x006EB700
+unsigned short Gff4::Block::ReadUInt16Checked(unsigned int offset, TypeWord typeWord)
+{
+    if (offset + 2 <= this->size)
+    {
+        return ReadUInt16(this, offset);
+    }
+    return 0;
+}
+
+struct BlockChildMap : Map<unsigned int, Gff4::Block *>
+{
+    __declspec(noinline) void BeginInto(Iterator &first) const;
+
+    __declspec(noinline) Iterator Erase(Iterator &current)
+    {
+        Iterator next;
+        if (current.valid)
+        {
+            current.valid = false;
+            next.it = entries.erase(current.it);
+            if (next.it != entries.end())
+                next.valid = true;
+        }
+        return next;
+    }
+};
+
+template <class I> static __forceinline void AssignBlockMapIterator(I &dst, const I &src)
+{
+    dst.it = src.it;
+    dst.valid = src.valid;
 }
 
 // FUNCTION: 0x006EB850
@@ -487,6 +899,226 @@ ECBase::ECString *Journal::GetPlotGroup(const ECBase::ECString *quest)
             return &g_emptyString;
         }
     }
+}
+
+// FUNCTION: 0x006EBD60
+JournalEntry::JournalEntry()
+    : resRef(ECBase::ECString()), title(LocString()), description(LocString()), parentPlot(ECBase::ECString()),
+      areaTag(ECBase::ECString()), completed(false), name(L""), updated(false), offerId(ECBase::ECString())
+{
+    AddNamedMember(L"ResRef", &resRef);
+    AddNamedMember(L"Name", &this->title);
+    AddNamedMember(L"Description", &description);
+    AddNamedMember(L"ParentPlot", &parentPlot);
+    AddNamedMember(L"AreaTag", &areaTag);
+    AddNamedMember(L"Completed", &completed);
+    AddNamedMember(L"PlotGroup", &name);
+    AddNamedMember(L"Updated", &updated);
+    AddNamedMember(L"OfferId", &offerId);
+}
+
+// FUNCTION: 0x006EC320 JournalEntry::~JournalEntry
+void EmitJournalEntryDestructor(JournalEntry *object)
+{
+    object->JournalEntry::~JournalEntry();
+}
+
+// From src/Game/0x006EC420_PlotGroup_PlotGroup.cpp
+// FUNCTION: 0x006EC420
+PlotGroup::PlotGroup(void *resRefIn, void *nameIn)
+    : resRef(*(const ECBase::ECString *)resRefIn), name(*(const TlkString *)nameIn),
+      expandedInCurrentQuests((*(bool *)&resRefIn = true, *(bool *)&resRefIn)),
+      expandedInCompletedQuests((*(bool *)&resRefIn = true, *(bool *)&resRefIn)),
+      priority((resRefIn = (void *)0xffff, *(unsigned short *)&resRefIn))
+{
+    {
+        PlotMemberName temporary(L"ResRef");
+        ECBase::ECString &s = temporary.get();
+        unsigned int &key = *(unsigned int *)&resRefIn;
+        // Crc32Wide has a legacy void* declaration; it only reads the text.
+        key = Crc32Wide(const_cast<wchar_t *>(s.c_str()), s.size());
+        static_cast<SmartData::Attribute<
+            ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+            SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *>(this)
+            ->AddMember(key, &resRef);
+        static_cast<SmartData::Attribute<
+            ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+            SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *>(this)
+            ->SetMemberName(&s, key);
+    }
+    {
+        PlotMemberName temporary(L"Name");
+        ECBase::ECString &s = temporary.get();
+        unsigned int key = Crc32Wide(const_cast<wchar_t *>(s.c_str()), s.size());
+        static_cast<SmartData::Attribute<
+            ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+            SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *>(this)
+            ->AddMember(key, &name);
+        static_cast<SmartData::Attribute<
+            ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+            SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *>(this)
+            ->SetMemberName(&s, key);
+    }
+    {
+        PlotMemberName temporary(L"ExpandedInCurrentQuests");
+        ECBase::ECString &s = temporary.get();
+        unsigned int key = Crc32Wide(const_cast<wchar_t *>(s.c_str()), s.size());
+        static_cast<SmartData::Attribute<
+            ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+            SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *>(this)
+            ->AddMember(key, &expandedInCurrentQuests);
+        static_cast<SmartData::Attribute<
+            ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+            SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *>(this)
+            ->SetMemberName(&s, key);
+    }
+    {
+        PlotMemberName temporary(L"ExpandedInCompletedQuests");
+        ECBase::ECString &s = temporary.get();
+        unsigned int key = Crc32Wide(const_cast<wchar_t *>(s.c_str()), s.size());
+        static_cast<SmartData::Attribute<
+            ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+            SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *>(this)
+            ->AddMember(key, &expandedInCompletedQuests);
+        static_cast<SmartData::Attribute<
+            ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+            SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *>(this)
+            ->SetMemberName(&s, key);
+    }
+    {
+        PlotMemberName temporary(L"Priority");
+        ECBase::ECString &s = temporary.get();
+        unsigned int key = Crc32Wide(const_cast<wchar_t *>(s.c_str()), s.size());
+        static_cast<SmartData::Attribute<
+            ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+            SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *>(this)
+            ->AddMember(key, &priority);
+        static_cast<SmartData::Attribute<
+            ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+            SmartData::NamedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> *>(this)
+            ->SetMemberName(&s, key);
+    }
+}
+
+// From src/Game/0x006EC710_PlotGroup_PlotGroup.cpp
+// FUNCTION: 0x006EC710 PlotGroup::~PlotGroup
+void EmitPlotGroupDestructor(PlotGroup *object)
+{
+    object->PlotGroup::~PlotGroup();
+}
+
+// FUNCTION: 0x006EC7D0
+void *CodexGroup::FindEntry(void *resRef)
+{
+    CodexEntry *result = 0;
+    ECBase::ECDynArray<CodexEntry *> *list = codexList.GetValueAddress();
+    unsigned int i = 0;
+    if (list->size() > 0)
+    {
+        do
+        {
+            if (*(*list)[i]->resRef.GetValueAddress() == *static_cast<const ECBase::ECString *>(resRef))
+            {
+                result = (*list)[i];
+                break;
+            }
+            ++i;
+        } while (i < list->size());
+    }
+    return result;
+}
+
+// FUNCTION: 0x006EC880
+void CodexGroup::RefreshUpdated()
+{
+    bool any = false;
+    ECBase::ECDynArray<CodexEntry *> *list = codexList.GetValueAddress();
+    unsigned int i = 0;
+    if (list->size() > 0)
+    {
+        do
+        {
+            if ((*list)[i]->updated.Get())
+            {
+                any = true;
+            }
+            ++i;
+        } while (i < list->size());
+    }
+    *updated.GetValueAddress() = any;
+    updated.NotifyObservers();
+}
+
+// FUNCTION: 0x006EC900
+void CodexGroup::ClearUpdated()
+{
+    ECBase::ECDynArray<CodexEntry *> *list = codexList.GetValueAddress();
+    unsigned int i = 0;
+    if (list->size() > 0)
+    {
+        do
+        {
+            *(*list)[i]->updated.GetValueAddress() = false;
+            CodexEntry *entry = (*list)[i];
+            entry->updated.NotifyObservers();
+            ++i;
+        } while (i < list->size());
+    }
+    *updated.GetValueAddress() = false;
+    updated.NotifyObservers();
+}
+
+// FUNCTION: 0x006EC9B0
+PlotTip::PlotTip(void *tip, unsigned int objectId, bool active)
+    : object(objectId), tooltip(*static_cast<const ECBase::ECString *>(tip)), activeQuest(active)
+{
+    AddNamedMember(L"Object", &object);
+    AddNamedMember(L"Tooltip", &tooltip);
+    AddNamedMember(L"ActiveQuest", &activeQuest);
+}
+
+// FUNCTION: 0x006ECBA0 PlotTip::~PlotTip
+void EmitPlotTipDestructor(PlotTip *object)
+{
+    object->PlotTip::~PlotTip();
+}
+
+// FUNCTION: 0x006ECC40
+ChanterEntry::ChanterEntry()
+    : name(LocString()), journalText(LocString()), accepted(false), plotRef(ECBase::ECString()),
+      field_FC(ECBase::ECString())
+{
+    AddNamedMember(L"PlotName", &name);
+    AddNamedMember(L"JournalText", &journalText);
+    AddNamedMember(L"PlotResRef", &plotRef);
+    AddNamedMember(L"Accepted", &accepted);
+    acceptFlag = 0;
+}
+
+// FUNCTION: 0x006ECF20 ChanterEntry::~ChanterEntry
+void EmitChanterEntryDestructor(ChanterEntry *object)
+{
+    object->ChanterEntry::~ChanterEntry();
+}
+
+// From src/Conversation/0x006ECFE0_ConversationLine_ConversationLine.cpp
+// FUNCTION: 0x006ECFE0
+ConversationLine::ConversationLine(unsigned int speaker_name_strref, unsigned int line_strref)
+    : attr58(speaker_name_strref), attr68(line_strref), attr78(*(bool *)&speaker_name_strref = false)
+{
+    AddNamedMember(L"Speaker", &attr58);
+    AddNamedMember(L"Line", &attr68);
+    AddNamedMember(L"Player", &attr78);
+}
+
+// From src/Conversation/0x006ED1C0_ConversationLine_ConversationLine.cpp
+// FUNCTION: 0x006ED1C0
+ConversationLine::ConversationLine(unsigned int line_strref)
+    : SmartData::SmartObject(), attr58(0u), attr68(line_strref), attr78(*(bool *)&line_strref = true)
+{
+    AddNamedMember(L"Speaker", &attr58);
+    AddNamedMember(L"Line", &attr68);
+    AddNamedMember(L"Player", &attr78);
 }
 
 // FUNCTION: 0x006ED380
@@ -845,7 +1477,8 @@ bool Journal::HandleMessage_MarkCodexAsReadMessage(const MarkCodexAsReadMessage 
     {
         if ((*v)[i] != 0)
         {
-            CodexEntry *r = static_cast<CodexEntry *>((*v)[i]->FindEntry(const_cast<std::wstring *>(&message.name)));
+            CodexEntry *r =
+                static_cast<CodexEntry *>((*v)[i]->FindEntry(const_cast<ECBase::ECString *>(&message.name)));
             if (r != 0)
             {
                 *r->updated.GetValueAddress() = false;
@@ -856,6 +1489,12 @@ bool Journal::HandleMessage_MarkCodexAsReadMessage(const MarkCodexAsReadMessage 
     }
     RefreshCodexUpdated();
     return true;
+}
+
+// FUNCTION: 0x006EEB10
+void __fastcall Vector_RemoveValue(std::vector<ECBase::ECString> *self, int, const ECBase::ECString *value)
+{
+    self->erase(std::remove(self->begin(), self->end(), *value), self->end());
 }
 
 // FUNCTION: 0x006EF340
@@ -929,6 +1568,40 @@ PlotGroup *Journal::FindGroup(const ECBase::ECString &name)
     return 0;
 }
 
+extern __declspec(selectany) void (ECBase::ECDynArray<Attribute<TlkString> >::*const g_emit_AttrTlkString_Resize)(
+    unsigned int) = &ECBase::ECDynArray<Attribute<TlkString> >::Resize;
+
+// FUNCTION: 0x006F1660 ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Attribute<TlkString> > &v, unsigned int n)
+{
+    static_cast<ECDynArray<Attribute<TlkString> > &>(v).Resize(n);
+}
+} // namespace ECBase
+
+// Raw pointer elements stored as unsigned int (Eclipse::IGraphicsInternal::FlushDeferredDeletes, 0x00843090).
+template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned int>::DeleteAll(bool release)
+{
+    const size_t count = this->InlineSize();
+    for (size_t i = 0; i < count; ++i)
+    {
+        ::operator delete((void *)this->CheckedAt(i));
+    }
+    if (release)
+    {
+        this->clear();
+        std::vector<unsigned int>().swap(*this);
+    }
+    else
+    {
+        this->resize(0, 0);
+    }
+}
+
+extern __declspec(selectany) void (ECBase::ECDynArray<unsigned int>::*const g_emit_UInt_DeleteAll)(bool) =
+    &ECBase::ECDynArray<unsigned int>::DeleteAll;
+
 // FUNCTION: 0x006F1CF0
 void Journal::AddEntry(const ECBase::ECString &resRef, const LocString &name, const LocString &description,
                        const ECBase::ECString &parentPlot, const ECBase::ECString &areaTag,
@@ -942,6 +1615,35 @@ void Journal::AddEntry(const ECBase::ECString &resRef, const LocString &name, co
     entry->areaTag.Set(areaTag);
     entry->offerId.Set(offerId);
     orphans.push_back(entry);
+}
+
+static __forceinline PlotGroup *AppendPlotGroup(
+    SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>, SmartData::IndexedPointerMemberLookup> &attr,
+    PlotGroup *value)
+{
+    ECBase::ECDynArray<PlotGroup *> *arr = attr.GetValueAddress();
+    if (arr->IndexOf(value) == -1)
+    {
+        arr->push_back(value);
+        attr.NotifyObservers();
+        return value;
+    }
+    attr.NotifyObservers();
+    return value;
+}
+
+// FUNCTION: 0x006F1DF0
+PlotGroup *Journal::AddPlotGroup(const ECBase::ECString &groupName, const LocString &groupData)
+{
+    PlotGroup *found = FindGroup(groupName);
+    if (found == 0)
+    {
+        PlotGroup *created =
+            new PlotGroup(const_cast<ECBase::ECString *>(&groupName), const_cast<LocString *>(&groupData));
+        return AppendPlotGroup(plotGroups, created ? created : found);
+    }
+    found->name.Set(groupData);
+    return found;
 }
 
 // FUNCTION: 0x006F1EE0
@@ -1116,6 +1818,111 @@ void Journal::AddPlayerConversationLine(unsigned int line_strref)
         }
         AppendConversationLine(arr, new ConversationLine(line_strref));
     }
+}
+
+// From src/Game/0x006F2810_CodexEntry_CodexEntry.cpp
+// FUNCTION: 0x006F2810
+CodexEntry::CodexEntry(const ECBase::ECString &rr, const TlkString &nm)
+    : resRef(rr), name(nm), index(0), locked(true), updated(false),
+      descriptions(ECBase::ECDynArray<SmartData::Attribute<TlkString> >(0))
+{
+    AddNamedMember(L"ResRef", &resRef);
+    AddNamedMember(L"Name", &name);
+    AddNamedMember(L"Locked", &locked);
+    AddNamedMember(L"Updated", &updated);
+    AddNamedMember(L"Index", &index);
+    AddNamedMember(L"Descriptions", &descriptions);
+}
+
+// From src/Game/0x006F2B80_CodexEntry_CodexEntry.cpp
+// FUNCTION: 0x006F2B80 CodexEntry::~CodexEntry
+void EmitCodexEntryDestructor(CodexEntry *object)
+{
+    object->CodexEntry::~CodexEntry();
+}
+
+// FUNCTION: 0x006F2C50
+void CodexEntry::SetDescription(unsigned int index, const TlkString &text, bool markUpdated)
+{
+    ECBase::ECDynArray<SmartData::Attribute<TlkString> > *array = descriptions.GetValueAddress();
+    if (array->InlineSize() <= index)
+    {
+        array->Resize(index + 1);
+    }
+    text.CopyTo((*array)[index].GetValueAddress());
+    *locked.GetValueAddress() = false;
+    if (markUpdated)
+    {
+        *updated.GetValueAddress() = true;
+    }
+}
+
+// FUNCTION: 0x006F2D20
+CodexGroup::CodexGroup(const LocString &nameValue, int id)
+    : name(nameValue), updated(false), codexList(ECBase::ECDynArray<CodexEntry *>(0)), codexGroup(id)
+{
+    AddNamedMember(L"Name", &name);
+    AddNamedMember(L"Updated", &updated);
+    AddNamedMember(L"CodexList", &codexList);
+    AddNamedMember(L"CodexGroup", &codexGroup);
+}
+
+// FUNCTION: 0x006F2FB0
+CodexGroup::~CodexGroup()
+{
+    codexList.GetValueAddress()->DestroyAll(0);
+}
+
+// FUNCTION: 0x006F3070
+ChanterBoard::ChanterBoard()
+    : chanterEntries(ECBase::ECDynArray<ChanterEntry *>(0)), header(LocString()), texture(ECBase::ECString())
+{
+    AddNamedMember(L"ChanterEntries", &chanterEntries);
+    AddNamedMember(L"Header", &header);
+    AddNamedMember(L"Texture", &texture);
+}
+
+// FUNCTION: 0x006F32D0 ChanterBoard::~ChanterBoard
+void EmitChanterBoardDestructor(ChanterBoard *object)
+{
+    object->ChanterBoard::~ChanterBoard();
+}
+
+// FUNCTION: 0x006F3370
+void ChanterBoard::AddEntry(void *plotRef, int visibleFlag, int acceptedFlag, bool accepted)
+{
+    ECBase::ECString guid;
+    PlotManager *pm = g_clientExoApp->GetParty()->plotManager;
+    if (pm != 0)
+    {
+        if (pm->GetPlotGuidByResRef(plotRef, &guid))
+        {
+            if (pm->GetPlotFlag(&guid, visibleFlag, 0, -1))
+            {
+                ChanterEntry *entry = new ChanterEntry();
+                entry->name.Set(pm->GetPlotName(&guid));
+                entry->journalText.Set(pm->GetFlagJournalText(&guid, visibleFlag));
+                entry->plotRef.Set(*static_cast<const ECBase::ECString *>(plotRef));
+                entry->accepted.Set(accepted);
+                entry->acceptFlag = acceptedFlag;
+                ECBase::ECDynArray<ChanterEntry *> *entries = chanterEntries.GetValueAddress();
+                entries->push_back(entry);
+                chanterEntries.NotifyObservers();
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x006F3530
+ConversationRecord::ConversationRecord() : attr(ECBase::ECDynArray<ConversationLine *>(0))
+{
+    RegisterConversationLines(this, L"ConversationLines", &attr);
+}
+
+// FUNCTION: 0x006F3650
+ConversationRecord::~ConversationRecord()
+{
+    attr.GetValueAddress()->DestroyAll(0);
 }
 
 // FUNCTION: 0x006F3BC0
@@ -1429,6 +2236,26 @@ void Journal::BeginConversationRecord()
     }
 }
 
+// From src/Core/0x006F4D90_Convert_StringToUint16.cpp
+// FUNCTION: 0x006F4D90
+void Convert::StringToUint16(const ECBase::ECString &text, unsigned short *value)
+{
+    std::wstringstream stream;
+    text.WriteTo(stream);
+    stream >> *value;
+}
+
+// From src/Core/0x006F4E40_Convert_Uint16ToString.cpp
+// FUNCTION: 0x006F4E40
+void Convert::Uint16ToString(unsigned short *value, ECBase::ECString *outString)
+{
+    std::wstringstream ss;
+    ss << *value;
+    outString->Assign(ss.str().c_str());
+}
+
+void EmitAttributeUint16GetText(SmartData::Attribute<unsigned short, SmartData::NoMemberLookup> *a);
+
 // FUNCTION: 0x006F4F30
 void Journal::RegisterHandler_ClearChanterBoardMessage()
 {
@@ -1461,6 +2288,81 @@ bool Journal::HandleMessage_SetActiveQuestMessage(const SetActiveQuestMessage &m
     ECBase::ECString local(*reinterpret_cast<const ECBase::ECString *>(&message.name));
     SetActivePlot(&local);
     return true;
+}
+
+static __forceinline unsigned int JournalEntryCount(const ECBase::ECDynArray<JournalEntry *> &entries)
+{
+    JournalEntry **first = entries.RawFirst();
+    const ECBase::ECDynArray<JournalEntry *> *range = 0;
+    if (first)
+    {
+        range = &entries;
+    }
+    return first ? static_cast<unsigned int>(range->RawLast() - first) : 0;
+}
+
+// FUNCTION: 0x006F5040
+void Journal::UpdateEntry(const ECBase::ECString &resRef, const LocString &name, const LocString &description,
+                          const ECBase::ECString &parentPlot, const ECBase::ECString &areaTag,
+                          const ECBase::ECString &offerId, const ECBase::ECString &areaName, const bool &completed,
+                          const bool &updated)
+{
+    LocString &key = const_cast<LocString &>(name);
+    if (FindEntryIndexByName(key, completedPlots) != -1)
+        return;
+
+    unsigned int index = FindEntryIndexByName(key, plotList);
+    if (index != static_cast<unsigned int>(-1))
+    {
+        JournalEntry *entry = (*plotList.GetValueAddress())[index];
+        entry->description.Set(description);
+        entry->updated.Set(true);
+    }
+    else
+    {
+        JournalEntry *entry = new JournalEntry();
+        entry->resRef.Set(resRef);
+        entry->title.Set(name);
+        entry->description.Set(description);
+        entry->areaTag.Set(areaTag);
+        entry->name.Set(areaName);
+        entry->completed.Set(completed);
+        entry->updated.Set(updated);
+        entry->offerId.Set(offerId);
+        if (!parentPlot.empty())
+        {
+            if (IsInPlotGroups(const_cast<ECBase::ECString *>(&parentPlot)))
+            {
+                entry->name.Set(parentPlot);
+                FindGroup(*entry->name.GetValueAddress())->AssignIdIfUnset();
+            }
+            else
+            {
+                entry->parentPlot.Set(parentPlot);
+            }
+        }
+        ECBase::ECDynArray<JournalEntry *> *plots = plotList.GetValueAddress();
+        plots->push_back(entry);
+        if (!activePlot.Get())
+            SetActivePlot(const_cast<ECBase::ECString *>(&resRef));
+
+        for (unsigned int i = 0; i < JournalEntryCount(orphans); ++i)
+        {
+            JournalEntry *orphan = orphans[i];
+            JournalEntry *removal = orphan;
+            ECBase::ECString *parent = orphan->parentPlot.GetValueAddress();
+            if (parent->EqualsNoCase(resRef))
+            {
+                UpdateEntry(*orphan->resRef.GetValueAddress(), *orphan->title.GetValueAddress(),
+                            *orphan->description.GetValueAddress(), *parent, *orphan->areaTag.GetValueAddress(),
+                            *orphan->offerId.GetValueAddress(), L"", false, true);
+                orphans.RemoveValue(removal);
+                delete orphan;
+                --i;
+            }
+        }
+    }
+    plotList.NotifyObservers();
 }
 
 static __forceinline void AppendEntry(
@@ -1650,6 +2552,21 @@ void Journal::RegisterHandler_SetActiveQuestMessage()
     AsRegistry(this)->Register(StaticClassInfo(), &SetActiveQuestMessage::s_classInfo, h);
 }
 
+// FUNCTION: 0x006F5C90
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned short, SmartData::NoMemberLookup>::GetText()
+{
+    ECBase::ECString text;
+    unsigned short value = Get();
+    Convert::Uint16ToString(&value, &text);
+    return text;
+}
+
+void EmitAttributeUint16GetText(SmartData::Attribute<unsigned short, SmartData::NoMemberLookup> *a)
+{
+    a->SmartData::Attribute<unsigned short, SmartData::NoMemberLookup>::GetText();
+}
+
 // FUNCTION: 0x006F5DA0
 void Journal::CompletePlotGroup(const ECBase::ECString &groupName, bool postEvent)
 {
@@ -1696,12 +2613,22 @@ void Journal::RegisterMessageHandlers()
     self->RegisterHandler_MarkAllCodexAsReadMessage();
 }
 
-// Journal::RegisterClass (0x006F6110) remains standalone in
-// src/Game/0x006F6110_Journal_RegisterClass.cpp: defining it in this TU after
-// Journal::StaticClassInfo (0x006EAEE0) lets VC8 omit `mov ecx, esi` before
-// SmartObject::RegisterClass via intra-TU register preservation, and its void
-// tail-call to RegisterMessageHandlers conflicts with MessageReceiver's int
-// RegisterClass() declaration.
+// From src/Game/0x006F6090_PlotDestinationMap_Insert.cpp
+// FUNCTION: 0x006F6090
+bool PlotDestinationMap::Insert(const Key &tag, const Value &plots)
+{
+    return map.insert(Map::value_type(tag, plots)).second;
+}
+
+// FUNCTION: 0x006F6110
+void Journal::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        SmartData::SmartObject::RegisterClass();
+        Journal::RegisterMessageHandlers();
+    }
+}
 
 // FUNCTION: 0x006F6130
 void Journal::AddPlotDestination(ECBase::ECString *tag, ECBase::ECString *plotGuid, bool refresh)
@@ -1726,6 +2653,19 @@ void Journal::AddPlotDestination(ECBase::ECString *tag, ECBase::ECString *plotGu
         if (refresh)
             RebuildPlotDestinations();
     }
+}
+
+// From src/Game/0x006F6210_PlotDestinationMap_PlotDestinationMap.cpp
+// FUNCTION: 0x006F6210
+PlotDestinationMap::PlotDestinationMap(Value v0) : defaultValue(0)
+{
+    defaultValue = v0;
+}
+
+// From src/Game/0x006F62C0_PlotDestinationMap_PlotDestinationMap.cpp
+// FUNCTION: 0x006F62C0
+PlotDestinationMap::~PlotDestinationMap()
+{
 }
 
 // FUNCTION: 0x006F6350
@@ -1793,6 +2733,303 @@ Journal::~Journal()
     conversations.GetValueAddress()->DestroyAll(0);
 }
 
+// FUNCTION: 0x006F7290
+void Journal::ReadFromSave(Gff4::BlockRef *save)
+{
+    if (save->block == 0)
+    {
+        return;
+    }
+
+    if (save->HasField(0x408d))
+    {
+        Gff4::BlockRef groupList;
+        save->GetStructListField(&groupList, 0x408d);
+        if (groupList.block != 0)
+        {
+            unsigned int count = groupList.GetListCount();
+            g_plotGroupLastId = 0xFFFF;
+            Gff4::BlockRef elem;
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                Gff4::BlockRef tmp;
+                const Gff4::BlockRef *__restrict source =
+                    static_cast<const Gff4::BlockRef *>(groupList.GetStructListElement(&tmp, i));
+                elem = *source;
+                if (elem.block != 0)
+                {
+                    void *const groupNameDefault = 0;
+                    ECBase::ECString name = elem.GetStringById(0x408e, NullDefault<ECBase::ECString>(groupNameDefault));
+                    PlotGroup *group = AddPlotGroup(name, LocString());
+                    if (group != 0)
+                    {
+                        short priorityDefault = 0;
+                        group->priority.Set(elem.GetUInt16(0x4091, &priorityDefault));
+                        unsigned char currentExpandedDefault = 0;
+                        group->expandedInCurrentQuests.Set(elem.GetUInt8(0x408f, &currentExpandedDefault) != 0);
+                        unsigned char completedExpandedDefault = 0;
+                        group->expandedInCompletedQuests.Set(elem.GetUInt8(0x4090, &completedExpandedDefault) != 0);
+                        if (g_plotGroupLastId == 0xFFFF ||
+                            (group->priority.Get() != 0xFFFF && group->priority.Get() > g_plotGroupLastId))
+                        {
+                            g_plotGroupLastId = group->priority.Get();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Gff4::BlockRef activeList;
+    save->GetStructListField(&activeList, 0x4079);
+    if (activeList.block != 0)
+    {
+        Gff4::BlockRef elem;
+        elem.block = 0;
+        elem.blockOffset = 0;
+        elem.offset = 0;
+        unsigned int count = activeList.GetListCount();
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            Gff4::BlockRef tmp;
+            elem = *static_cast<Gff4::BlockRef *>(activeList.GetStructListElement(&tmp, i));
+            if (elem.block != 0)
+            {
+                void *const resRefDefault = 0;
+                ECBase::ECString resRef = elem.GetStringById(0x407e, NullDefault<ECBase::ECString>(resRefDefault));
+                void *nameDefault = 0;
+                LocString name = elem.GetTlkString(0x407b, NullDefault<LocString>(nameDefault));
+                void *descriptionDefault = 0;
+                LocString description = elem.GetTlkString(0x407c, NullDefault<LocString>(descriptionDefault));
+                void *const parentPlotDefault = 0;
+                ECBase::ECString parentPlot =
+                    elem.GetStringById(0x407d, NullDefault<ECBase::ECString>(parentPlotDefault));
+                void *const areaTagDefault = 0;
+                ECBase::ECString areaTag = elem.GetStringById(0x4080, NullDefault<ECBase::ECString>(areaTagDefault));
+                ECBase::ECString offerId("");
+                if (!elem.IsFieldUnset(0x409d))
+                {
+                    void *const offerIdDefault = 0;
+                    offerId = elem.GetStringById(0x409d, NullDefault<ECBase::ECString>(offerIdDefault));
+                }
+                bool completed = false;
+                if (elem.HasField(0x408b))
+                {
+                    completed = false;
+                    completed = elem.GetUInt8(0x408b, reinterpret_cast<unsigned char *>(&completed)) != 0;
+                }
+                ECBase::ECString areaName("");
+                if (elem.HasField(0x408c))
+                {
+                    areaName = elem.GetStringById(0x408c, L"");
+                }
+                bool updated = false;
+                if (elem.HasField(0x409c))
+                {
+                    updated = false;
+                    updated = elem.GetUInt8(0x409c, reinterpret_cast<unsigned char *>(&updated)) != 0;
+                }
+                UpdateEntry(resRef, name, description, parentPlot, areaTag, offerId, areaName, completed, updated);
+            }
+        }
+    }
+
+    Gff4::BlockRef completedList;
+    save->GetStructListField(&completedList, 0x407a);
+    if (completedList.block != 0)
+    {
+        Gff4::BlockRef elem;
+        elem.block = 0;
+        elem.blockOffset = 0;
+        elem.offset = 0;
+        unsigned int count = completedList.GetListCount();
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            Gff4::BlockRef tmp;
+            elem = *static_cast<Gff4::BlockRef *>(completedList.GetStructListElement(&tmp, i));
+            if (elem.block != 0)
+            {
+                void *const resRefDefault = 0;
+                ECBase::ECString resRef = elem.GetStringById(0x407e, NullDefault<ECBase::ECString>(resRefDefault));
+                void *nameDefault = 0;
+                LocString name = elem.GetTlkString(0x407b, NullDefault<LocString>(nameDefault));
+                void *descriptionDefault = 0;
+                LocString description = elem.GetTlkString(0x407c, NullDefault<LocString>(descriptionDefault));
+                void *const parentPlotDefault = 0;
+                ECBase::ECString parentPlot =
+                    elem.GetStringById(0x407d, NullDefault<ECBase::ECString>(parentPlotDefault));
+                void *const areaTagDefault = 0;
+                ECBase::ECString areaTag = elem.GetStringById(0x4080, NullDefault<ECBase::ECString>(areaTagDefault));
+                ECBase::ECString offerId("");
+                if (!elem.IsFieldUnset(0x409d))
+                {
+                    void *const offerIdDefault = 0;
+                    offerId = elem.GetStringById(0x409d, NullDefault<ECBase::ECString>(offerIdDefault));
+                }
+                bool completed = false;
+                if (elem.HasField(0x408b))
+                {
+                    completed = false;
+                    completed = elem.GetUInt8(0x408b, reinterpret_cast<unsigned char *>(&completed)) != 0;
+                }
+                ECBase::ECString areaName("");
+                if (elem.HasField(0x408c))
+                {
+                    areaName = elem.GetStringById(0x408c, L"");
+                }
+                bool updated = true;
+                UpdateEntry(resRef, name, description, parentPlot, areaTag, offerId, areaName, completed, updated);
+                CompletePlot(resRef, false);
+            }
+        }
+    }
+
+    if (save->HasField(0x408a))
+    {
+        Gff4::BlockRef orphanList;
+        save->GetStructListField(&orphanList, 0x408a);
+        if (orphanList.block != 0)
+        {
+            Gff4::BlockRef elem;
+            elem.block = 0;
+            elem.blockOffset = 0;
+            elem.offset = 0;
+            unsigned int count = orphanList.GetListCount();
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                Gff4::BlockRef tmp;
+                elem = *static_cast<Gff4::BlockRef *>(orphanList.GetStructListElement(&tmp, i));
+                if (elem.block != 0)
+                {
+                    void *const resRefDefault = 0;
+                    ECBase::ECString resRef = elem.GetStringById(0x407e, NullDefault<ECBase::ECString>(resRefDefault));
+                    void *nameDefault = 0;
+                    LocString name = elem.GetTlkString(0x407b, NullDefault<LocString>(nameDefault));
+                    void *descriptionDefault = 0;
+                    LocString description = elem.GetTlkString(0x407c, NullDefault<LocString>(descriptionDefault));
+                    void *const parentPlotDefault = 0;
+                    ECBase::ECString parentPlot =
+                        elem.GetStringById(0x407d, NullDefault<ECBase::ECString>(parentPlotDefault));
+                    void *const areaTagDefault = 0;
+                    ECBase::ECString areaTag =
+                        elem.GetStringById(0x4080, NullDefault<ECBase::ECString>(areaTagDefault));
+                    ECBase::ECString offerId("");
+                    if (!elem.IsFieldUnset(0x409d))
+                    {
+                        void *const offerIdDefault = 0;
+                        offerId = elem.GetStringById(0x409d, NullDefault<ECBase::ECString>(offerIdDefault));
+                    }
+                    AddEntry(resRef, name, description, parentPlot, areaTag, offerId);
+                }
+            }
+        }
+    }
+
+    Gff4::BlockRef destList;
+    save->GetStructListField(&destList, 0x4081);
+    if (destList.block != 0)
+    {
+        unsigned int count = destList.GetListCount();
+        Gff4::BlockRef elem;
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            Gff4::BlockRef tmp;
+            const Gff4::BlockRef *__restrict source =
+                static_cast<const Gff4::BlockRef *>(destList.GetStructListElement(&tmp, i));
+            elem = *source;
+            if (elem.block != 0)
+            {
+                void *const tagDefault = 0;
+                ECBase::ECString tag = elem.GetStringById(0x4082, NullDefault<ECBase::ECString>(tagDefault));
+                Gff4::BlockRef guids;
+                elem.GetStructFieldRef(&guids, 0x4083);
+                unsigned int guidCount = guids.GetListCount();
+                for (unsigned int j = 0; j < guidCount; ++j)
+                {
+                    ECBase::ECString guid = guids.GetListElementString(j);
+                    AddPlotDestination(&tag, &guid, false);
+                }
+            }
+        }
+    }
+
+    if (save->HasField(0x4084))
+    {
+        Gff4::BlockRef convList;
+        save->GetStructListField(&convList, 0x4084);
+        if (convList.block != 0)
+        {
+            Gff4::BlockRef elem;
+            elem.block = 0;
+            elem.blockOffset = 0;
+            elem.offset = 0;
+            unsigned int count = convList.GetListCount();
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                Gff4::BlockRef tmp;
+                elem = *static_cast<Gff4::BlockRef *>(convList.GetStructListElement(&tmp, count - i - 1));
+                if (elem.block != 0)
+                {
+                    Gff4::BlockRef lines;
+                    elem.GetStructListField(&lines, 0x4085);
+                    if (lines.block != 0)
+                    {
+                        unsigned int lineCount = lines.GetListCount();
+                        if (lineCount > 0)
+                        {
+                            BeginConversationRecord();
+                            Gff4::BlockRef lineElem;
+                            for (unsigned int j = 0; j < lineCount; ++j)
+                            {
+                                Gff4::BlockRef tmp2;
+                                const Gff4::BlockRef *__restrict source =
+                                    static_cast<const Gff4::BlockRef *>(lines.GetStructListElement(&tmp2, j));
+                                lineElem = *source;
+                                if (lineElem.block != 0)
+                                {
+                                    unsigned int lineStrRefDefault = 0;
+                                    unsigned int lineStrRef = lineElem.GetRawDword(0x4087, &lineStrRefDefault);
+                                    unsigned int playerDefault = 0;
+                                    bool isPlayer = lineElem.GetUInt8(
+                                                        0x4088, reinterpret_cast<unsigned char *>(&playerDefault)) != 0;
+                                    if (isPlayer)
+                                    {
+                                        AddPlayerConversationLine(lineStrRef);
+                                    }
+                                    else
+                                    {
+                                        unsigned int speakerDefault = 0;
+                                        unsigned int speaker = lineElem.GetRawDword(0x4086, &speakerDefault);
+                                        AddConversationLine(speaker, lineStrRef);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    save->GetTlkString(0x407f, LocString()).CopyTo(&storyText);
+    ECBase::ECString activePlotName = save->GetStringById(0x407e, L"");
+    SetActivePlot(&activePlotName);
+    GUI::GUILoading *loading = static_cast<GUI::GUILoading *>(g_clientExoApp->guiSystem->Scene(0xe));
+    if (loading != 0)
+    {
+        storyText.CopyTo(loading->GUILoading_data.GetValueAddress());
+        loading->GUILoading_data.NotifyObservers();
+    }
+}
+
+// From
+// src/Game/0x006F82B0_PlotDestinationMap_PlotDestinationMap_constPlotDestinationMap.cpp
+// FUNCTION: 0x006F82B0
+PlotDestinationMap::PlotDestinationMap(const PlotDestinationMap &source)
+    : map(source.map), defaultKey(source.defaultKey), defaultValue(source.defaultValue)
+{
+}
+
 // FUNCTION: 0x006F8320
 Journal::Journal(const Journal &source)
     : SmartData::SmartObject(source), plotList(source.plotList), completedPlots(source.completedPlots),
@@ -1808,114 +3045,4 @@ Journal::Journal(const Journal &source)
 SmartData::SmartObject *Journal::Clone()
 {
     return new Journal(*this);
-}
-
-// FUNCTION: 0x0075BC10
-ECBase::ECString Journal::GetStoryPlotResRef()
-{
-    return storyPlot;
-}
-
-static __forceinline unsigned int JournalEntryCount(const ECBase::ECDynArray<JournalEntry *> &entries)
-{
-    JournalEntry **first = entries.RawFirst();
-    const ECBase::ECDynArray<JournalEntry *> *range = 0;
-    if (first)
-    {
-        range = &entries;
-    }
-    return first ? static_cast<unsigned int>(range->RawLast() - first) : 0;
-}
-
-// FUNCTION: 0x006F5040
-void Journal::UpdateEntry(const ECBase::ECString &resRef, const LocString &name, const LocString &description,
-                          const ECBase::ECString &parentPlot, const ECBase::ECString &areaTag,
-                          const ECBase::ECString &offerId, const ECBase::ECString &areaName, const bool &completed,
-                          const bool &updated)
-{
-    LocString &key = const_cast<LocString &>(name);
-    if (FindEntryIndexByName(key, completedPlots) != -1)
-        return;
-
-    unsigned int index = FindEntryIndexByName(key, plotList);
-    if (index != static_cast<unsigned int>(-1))
-    {
-        JournalEntry *entry = (*plotList.GetValueAddress())[index];
-        entry->description.Set(description);
-        entry->updated.Set(true);
-    }
-    else
-    {
-        JournalEntry *entry = new JournalEntry();
-        entry->resRef.Set(resRef);
-        entry->title.Set(name);
-        entry->description.Set(description);
-        entry->areaTag.Set(areaTag);
-        entry->name.Set(areaName);
-        entry->completed.Set(completed);
-        entry->updated.Set(updated);
-        entry->offerId.Set(offerId);
-        if (!parentPlot.empty())
-        {
-            if (IsInPlotGroups(const_cast<ECBase::ECString *>(&parentPlot)))
-            {
-                entry->name.Set(parentPlot);
-                FindGroup(*entry->name.GetValueAddress())->AssignIdIfUnset();
-            }
-            else
-            {
-                entry->parentPlot.Set(parentPlot);
-            }
-        }
-        ECBase::ECDynArray<JournalEntry *> *plots = plotList.GetValueAddress();
-        plots->push_back(entry);
-        if (!activePlot.Get())
-            SetActivePlot(const_cast<ECBase::ECString *>(&resRef));
-
-        for (unsigned int i = 0; i < JournalEntryCount(orphans); ++i)
-        {
-            JournalEntry *orphan = orphans[i];
-            JournalEntry *removal = orphan;
-            ECBase::ECString *parent = orphan->parentPlot.GetValueAddress();
-            if (parent->EqualsNoCase(resRef))
-            {
-                UpdateEntry(*orphan->resRef.GetValueAddress(), *orphan->title.GetValueAddress(),
-                            *orphan->description.GetValueAddress(), *parent, *orphan->areaTag.GetValueAddress(),
-                            *orphan->offerId.GetValueAddress(), L"", false, true);
-                orphans.RemoveValue(removal);
-                delete orphan;
-                --i;
-            }
-        }
-    }
-    plotList.NotifyObservers();
-}
-
-static __forceinline PlotGroup *AppendPlotGroup(
-    SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>, SmartData::IndexedPointerMemberLookup> &attr,
-    PlotGroup *value)
-{
-    ECBase::ECDynArray<PlotGroup *> *arr = attr.GetValueAddress();
-    if (arr->IndexOf(value) == -1)
-    {
-        arr->push_back(value);
-        attr.NotifyObservers();
-        return value;
-    }
-    attr.NotifyObservers();
-    return value;
-}
-
-// FUNCTION: 0x006F1DF0
-PlotGroup *Journal::AddPlotGroup(const ECBase::ECString &groupName, const LocString &groupData)
-{
-    PlotGroup *found = FindGroup(groupName);
-    if (found == 0)
-    {
-        PlotGroup *created =
-            new PlotGroup(const_cast<ECBase::ECString *>(&groupName), const_cast<LocString *>(&groupData));
-        return AppendPlotGroup(plotGroups, created ? created : found);
-    }
-    found->name.Set(groupData);
-    return found;
 }

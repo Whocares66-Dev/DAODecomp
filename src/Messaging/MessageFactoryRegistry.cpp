@@ -297,17 +297,6 @@ template void MessageFactoryRegistry::RegisterText<SetAddInSeenMessage>(const EC
 // FUNCTION: 0x004B4D00 MessageFactoryRegistry::RegisterText<UpdateGameMessage>
 template void MessageFactoryRegistry::RegisterText<UpdateGameMessage>(const ECBase::ECString &name);
 
-// FUNCTION: 0x004D22B0
-Messages::Message *MessageFactoryRegistry::CreateByHash(unsigned int hash)
-{
-    MessageFactoryEntries::iterator it = entries.find(hash);
-    if (it != entries.end())
-    {
-        return it->second.create();
-    }
-    return 0;
-}
-
 // From src/Messaging/0x00525EF0_MessageFactoryRegistry_RegisterText.cpp
 // FUNCTION: 0x00525EF0 MessageFactoryRegistry::RegisterText<GUI::PrintToConsoleMessage>
 template void MessageFactoryRegistry::RegisterText<GUI::PrintToConsoleMessage>(const ECBase::ECString &name);
