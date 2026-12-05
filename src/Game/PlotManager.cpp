@@ -217,6 +217,8 @@ void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
     }
 }
 
+// FUNCTION: 0x0075D0D0 stdext::_Hash<PlotEntry>::_Hash
+
 // FUNCTION: 0x0075D7F0
 unsigned int PlotManager::BuildSaveTemplate(void *registry)
 {
@@ -247,7 +249,6 @@ __forceinline StringMap<PlotEntry, ECBase::ECString>::StringMap(PlotEntry value)
     defaultValue = value;
 }
 
-// FUNCTION: 0x0075D0D0 stdext::_Hash<PlotEntry>::_Hash
 // FUNCTION: 0x0075DA30
 template <>
 DefaultHashMap<ECBase::ECString, PlotEntry>::DefaultHashMap(PlotEntry value)

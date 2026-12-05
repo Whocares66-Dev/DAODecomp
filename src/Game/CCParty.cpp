@@ -476,42 +476,6 @@ ECBase::ECDynArray<unsigned int> CCParty::VectorUniqueDifference<unsigned int>(
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 
-extern const unsigned int g_quickbarFieldIds[5];
-
-static __forceinline void AddCPS1FieldInline(Gff4::Template &t, unsigned int fieldId, unsigned int typeWord)
-{
-    t.AddField(fieldId, Gff4::FieldType(typeWord));
-}
-
-// FUNCTION: 0x0062D550
-void CCCreatureStats::DefineCPS1Schema(Gff4::Template *templateDef, Gff4::RootedFile *file)
-{
-    SaveSchema_Fields(templateDef, file);
-    Gff4::Template local(0x31535143);
-    AddCPS1FieldInline(local, 0x3fb7, 4);
-    AddCPS1FieldInline(local, 0x3fb8, 0xe);
-    AddCPS1FieldInline(local, 0x3fbf, 0xe);
-    AddCPS1FieldInline(local, 0x3fcb, 1);
-    unsigned int ref = file->AddTemplate(&local) | 0xc0000000;
-    for (unsigned int i = 0; i < 5; ++i)
-    {
-        AddCPS1FieldInline(*templateDef, g_quickbarFieldIds[i], ref);
-    }
-    AddCPS1FieldInline(*templateDef, 0x3fbd, 4);
-    AddCPS1FieldInline(*templateDef, 0x3fbe, 1);
-    AddCPS1FieldInline(*templateDef, 0x3fc9, 1);
-    AddCPS1FieldInline(*templateDef, 0x3fd3, 0xe);
-    AddCPS1FieldInline(*templateDef, 0x3fd4, 0xe);
-}
-
-// FUNCTION: 0x0062D6D0
-unsigned int CCCreatureStats::BuildCPS1Template(void *file)
-{
-    Gff4::Template t(0x31535043);
-    CCCreatureStats::DefineCPS1Schema(&t, (Gff4::RootedFile *)file);
-    return ((Gff4::RootedFile *)file)->AddTemplate(&t);
-}
-
 // Keep the constructor visible to Add so VC8 can discard its allocation cleanup.
 // FUNCTION: 0x0062EA80
 inline __declspec(noinline) PartyMemberRecord::PartyMemberRecord(unsigned int ownerId)
@@ -3634,18 +3598,16 @@ CCParty::~CCParty()
     ClearPartyPickerList();
 }
 
-// FUNCTION: 0x00AD0810 `dynamic initializer for 'DAT_00c342dc''
-// FUNCTION: 0x00AD6BB0 `dynamic atexit destructor for 'DAT_00c342dc''
 MapWithDescriptor DAT_00c342dc((LocString()));
-
-// FUNCTION: 0x00AD0840 `dynamic initializer for 'DAT_00c34314''
-// FUNCTION: 0x00AD6BC0 `dynamic atexit destructor for 'DAT_00c34314''
 MapWithDescriptor DAT_00c34314((LocString()));
-
-// FUNCTION: 0x00AD0870 `dynamic initializer for 'DAT_00c3434c''
-// FUNCTION: 0x00AD6BD0 `dynamic atexit destructor for 'DAT_00c3434c''
 MapWithDescriptor DAT_00c3434c((LocString()));
-
-// FUNCTION: 0x00AD08A0 `dynamic initializer for 'DAT_00c34384''
-// FUNCTION: 0x00AD6BE0 `dynamic atexit destructor for 'DAT_00c34384''
 MapWithDescriptor DAT_00c34384((LocString()));
+
+// FUNCTION: 0x00AD0810 `dynamic initializer for 'DAT_00c342dc''
+// FUNCTION: 0x00AD0840 `dynamic initializer for 'DAT_00c34314''
+// FUNCTION: 0x00AD0870 `dynamic initializer for 'DAT_00c3434c''
+// FUNCTION: 0x00AD08A0 `dynamic initializer for 'DAT_00c34384''
+// FUNCTION: 0x00AD6BB0 `dynamic atexit destructor for 'DAT_00c342dc''
+// FUNCTION: 0x00AD6BC0 `dynamic atexit destructor for 'DAT_00c34314''
+// FUNCTION: 0x00AD6BD0 `dynamic atexit destructor for 'DAT_00c3434c''
+// FUNCTION: 0x00AD6BE0 `dynamic atexit destructor for 'DAT_00c34384''

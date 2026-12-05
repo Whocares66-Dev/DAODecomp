@@ -282,38 +282,6 @@
 typedef unsigned long DWORD;
 extern "C" unsigned long __stdcall GetTickCount();
 
-// Same-unit static helper (0x006AB2A0): VC8 passes dst in esi and tintBlock on
-// the stack.
-// FUNCTION: 0x006AB2A0 CopyTintBlockToTintMaskColors
-static __declspec(noinline) void CopyTintBlockToTintMaskColors(ECBase::ECDynArray<Math::VectorUA4f> *dst,
-                                                               TintBlock *tintBlock)
-{
-    if (dst->RawFirst() != 0)
-    {
-        unsigned int n = dst->InlineSize();
-        if (n > 0)
-        {
-            float w = tintBlock->Colour(0).w;
-            dst->GetOrDefault(0)->w = w;
-        }
-        if (n > 1)
-        {
-            float w = tintBlock->Colour(1).w;
-            dst->GetOrDefault(1)->w = w;
-        }
-        if (n > 8)
-        {
-            Math::VectorUA4f &target = *dst->GetOrDefault(8);
-            target.Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(2));
-        }
-        if (n > 9)
-        {
-            Math::VectorUA4f &target = *dst->GetOrDefault(9);
-            target.Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(6));
-        }
-    }
-}
-
 template __declspec(noinline) void std::vector<int>::push_back(const int &);
 
 template __declspec(noinline) std::list<void *>::size_type std::list<void *>::size() const;
@@ -1461,6 +1429,9 @@ void *HideAbilityHeaderMessage::GetType()
     }
     return &s_classInfo;
 }
+
+// Compiler-emitted COMDAT destructor instantiated by CreatePhysicsController.
+// FUNCTION: 0x0069EDB0 Physics::SCtrlDesc::~SCtrlDesc
 
 // From src/Game/0x0069EDC0_CCCreature_DestroyPhysicsController.cpp
 // FUNCTION: 0x0069EDC0
@@ -4285,76 +4256,6 @@ Math::Vector4f *CCCreature::GetStrikePoint(Math::Vector4f *out, int from)
     return out;
 }
 
-// Compiler-emitted COMDAT destructor instantiated by CreatePhysicsController below.
-// FUNCTION: 0x0069EDB0 Physics::SCtrlDesc::~SCtrlDesc
-
-// FUNCTION: 0x006B1ED0
-void CCCreature::CreatePhysicsController(float a, float b)
-{
-    if (!IsActive())
-        return;
-    ScriptVariableTable *sv = &scriptVariables;
-    bool dead = IsDead() && GetDecayBehaviour() != 2;
-    bool simulated = HasSimulateDeath(false);
-    if (GetLocalIntByMode(sv, 11) != 0 || dead || simulated)
-        return;
-    if (!GetArea() || !static_cast<CGameObject *>(GetArea())->AsArea())
-        return;
-    DestroyPhysicsController();
-    if (ghost != 0)
-        return;
-    float height = GetControllerHeight();
-    float radius = appearance->radius;
-    if (IsActivePartyMember())
-    {
-        if (height < DAT_00B0FEE0) // 1.426
-            height = DAT_00B0F280; // 1.426f
-        if (radius < DAT_00B0FED8) // 0.35
-            radius = DAT_00B0F284; // 0.35f
-    }
-    float body = (float)(radius * 0.6000000238418579);
-    float slope = (float)cos(1.0471967458724976) + 1e-06f;
-    radius = body < 0.1f ? 0.1f : body;
-    controllerRadius = radius;
-    double minHeight = radius + 0.1f;
-    double h = height - body * 2.0 - 0.20000000298023224;
-    if (h < minHeight)
-        h = minHeight;
-    float capsuleHeight = (float)h;
-    controllerHeight = capsuleHeight;
-    controllerCenterY = (float)(capsuleHeight * 0.5 + body + 0.1f);
-    Physics::SCtrlCapsuleDesc desc;
-    desc.position.v = position.v;
-    desc.upAxis = 2;
-    desc.slope = slope;
-    desc.skin = 0.1f;
-    desc.step = 0.5f;
-    desc.radius = 1e-06f;
-    desc.height = 1e-06f;
-    desc.position.z += controllerCenterY;
-    CCArea *area = (CCArea *)static_cast<CGameObject *>(GetArea())->AsArea();
-    Graphics::ISceneInstance *instance = area->scene;
-    Physics::IPhysicsScene *scene = static_cast<Physics::IPhysicsScene *>(instance->GetPhysicsScene(0));
-    physicsController = static_cast<Physics::PhysicsControllerCapsule *>(scene->CreateController(&desc));
-    physicsController->SetTrigger(1);
-    physicsController->SetActorUserData(this);
-    physicsController->SetActorGroup(4);
-    physicsController->SetShapesGroup(4);
-    physicsController->SetGroupsMask(0x10);
-    RefreshControllerInteraction();
-    if (g_clientExoApp == 0 || g_clientExoApp->GetGameModeController()->currentMode == 9)
-    {
-        Math::Float4 p;
-        p.x = position.x;
-        p.y = position.y;
-        p.z = position.z + controllerCenterY;
-        physicsController->SetPosition(&p.x);
-    }
-    else
-        SnapToGround(true);
-    UpdateControllerExtents();
-}
-
 // From src/Game/0x006A51C0_CCCreature_GetSyncTreeName.cpp
 // FUNCTION: 0x006A51C0
 bool CCCreature::GetSyncTreeName(ECBase::ECString *outName)
@@ -7110,6 +7011,38 @@ void __cdecl ApplyTattooTintParameters(AnimBase *model, const ECBase::ECString *
 // Compile the helper in the two call contexts used by CopyNeckTintToBody.
 void EmitCopyTintBlockToTintMaskColors(Graphics::IRenderableNode **nodes, unsigned int count, TintBlock *tintBlock);
 
+// Same-unit static helper (0x006AB2A0): VC8 passes dst in esi and tintBlock on
+// the stack.
+// FUNCTION: 0x006AB2A0 CopyTintBlockToTintMaskColors
+static __declspec(noinline) void CopyTintBlockToTintMaskColors(ECBase::ECDynArray<Math::VectorUA4f> *dst,
+                                                               TintBlock *tintBlock)
+{
+    if (dst->RawFirst() != 0)
+    {
+        unsigned int n = dst->InlineSize();
+        if (n > 0)
+        {
+            float w = tintBlock->Colour(0).w;
+            dst->GetOrDefault(0)->w = w;
+        }
+        if (n > 1)
+        {
+            float w = tintBlock->Colour(1).w;
+            dst->GetOrDefault(1)->w = w;
+        }
+        if (n > 8)
+        {
+            Math::VectorUA4f &target = *dst->GetOrDefault(8);
+            target.Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(2));
+        }
+        if (n > 9)
+        {
+            Math::VectorUA4f &target = *dst->GetOrDefault(9);
+            target.Math::VectorUA4f::VectorUA4f(&tintBlock->Colour(6));
+        }
+    }
+}
+
 // From src/Game/0x006AB380_CCCreature_HandleMessage_SwitchWeaponSetMessage.cpp
 // FUNCTION: 0x006AB380
 bool CCCreature::HandleMessage_SwitchWeaponSetMessage(void *message)
@@ -8747,6 +8680,21 @@ bool CCCreature::CanEquipItemInSlot(CCItem *item, int slot, unsigned char *reaso
     return false;
 }
 
+// FUNCTION: 0x006AF790
+template <> inline __declspec(noinline) ChunkPool<ChunkRecord8>::~ChunkPool()
+{
+    ReleaseAll();
+    unsigned int i = 0;
+    if (chunks.size() > 0)
+    {
+        do
+        {
+            ::operator delete(chunks[i]);
+            ++i;
+        } while (i < chunks.size());
+    }
+}
+
 // FUNCTION: 0x006AFA40
 unsigned char CCCreature::RaiseProjectileLaunched(void *eventRecord)
 {
@@ -8897,6 +8845,8 @@ void CCCreature::RegisterHandler_ShowAbilityHeaderMessage()
 CCCreature::SoundSetData::~SoundSetData()
 {
 }
+
+// FUNCTION: 0x006B0FB0 stdext::_Hash::_Hash
 
 // From src/Game/0x006B11D0_CCCreature_UpdateControllerExtents.cpp
 // FUNCTION: 0x006B11D0
@@ -9248,6 +9198,73 @@ bool __cdecl SetModelGoreThreshold(AnimBaseWield *model, float goreLevel)
         }
     }
     return true;
+}
+
+// FUNCTION: 0x006B1ED0
+void CCCreature::CreatePhysicsController(float a, float b)
+{
+    if (!IsActive())
+        return;
+    ScriptVariableTable *sv = &scriptVariables;
+    bool dead = IsDead() && GetDecayBehaviour() != 2;
+    bool simulated = HasSimulateDeath(false);
+    if (GetLocalIntByMode(sv, 11) != 0 || dead || simulated)
+        return;
+    if (!GetArea() || !static_cast<CGameObject *>(GetArea())->AsArea())
+        return;
+    DestroyPhysicsController();
+    if (ghost != 0)
+        return;
+    float height = GetControllerHeight();
+    float radius = appearance->radius;
+    if (IsActivePartyMember())
+    {
+        if (height < DAT_00B0FEE0) // 1.426
+            height = DAT_00B0F280; // 1.426f
+        if (radius < DAT_00B0FED8) // 0.35
+            radius = DAT_00B0F284; // 0.35f
+    }
+    float body = (float)(radius * 0.6000000238418579);
+    float slope = (float)cos(1.0471967458724976) + 1e-06f;
+    radius = body < 0.1f ? 0.1f : body;
+    controllerRadius = radius;
+    double minHeight = radius + 0.1f;
+    double h = height - body * 2.0 - 0.20000000298023224;
+    if (h < minHeight)
+        h = minHeight;
+    float capsuleHeight = (float)h;
+    controllerHeight = capsuleHeight;
+    controllerCenterY = (float)(capsuleHeight * 0.5 + body + 0.1f);
+    Physics::SCtrlCapsuleDesc desc;
+    desc.position.v = position.v;
+    desc.upAxis = 2;
+    desc.slope = slope;
+    desc.skin = 0.1f;
+    desc.step = 0.5f;
+    desc.radius = 1e-06f;
+    desc.height = 1e-06f;
+    desc.position.z += controllerCenterY;
+    CCArea *area = (CCArea *)static_cast<CGameObject *>(GetArea())->AsArea();
+    Graphics::ISceneInstance *instance = area->scene;
+    Physics::IPhysicsScene *scene = static_cast<Physics::IPhysicsScene *>(instance->GetPhysicsScene(0));
+    physicsController = static_cast<Physics::PhysicsControllerCapsule *>(scene->CreateController(&desc));
+    physicsController->SetTrigger(1);
+    physicsController->SetActorUserData(this);
+    physicsController->SetActorGroup(4);
+    physicsController->SetShapesGroup(4);
+    physicsController->SetGroupsMask(0x10);
+    RefreshControllerInteraction();
+    if (g_clientExoApp == 0 || g_clientExoApp->GetGameModeController()->currentMode == 9)
+    {
+        Math::Float4 p;
+        p.x = position.x;
+        p.y = position.y;
+        p.z = position.z + controllerCenterY;
+        physicsController->SetPosition(&p.x);
+    }
+    else
+        SnapToGround(true);
+    UpdateControllerExtents();
 }
 
 // From src/Game/0x006B2220_CCCreature_SyncPositionFromController.cpp
@@ -9755,6 +9772,8 @@ void CCCreature::SEffectsHolder_OnRevive()
     CreatePhysicsController(-1.0f, -1.0f);
     UpdateAILevel();
 }
+
+// FUNCTION: 0x006B36D0 stdext::_Hash<ECString,Resources>::insert
 
 // From src/Game/0x006B4070_CCCreature_InitMembers.cpp
 // FUNCTION: 0x006B4070
@@ -14667,21 +14686,6 @@ void CCCreature::SetPlotGiver(bool flag)
     }
 }
 
-// FUNCTION: 0x006AF790
-template <> inline __declspec(noinline) ChunkPool<ChunkRecord8>::~ChunkPool()
-{
-    ReleaseAll();
-    unsigned int i = 0;
-    if (chunks.size() > 0)
-    {
-        do
-        {
-            ::operator delete(chunks[i]);
-            ++i;
-        } while (i < chunks.size());
-    }
-}
-
 // Keep these VC8 calls out of line, as in the sound set's hash table constructor.
 typedef CCCreature::SoundSetMap SoundSetMap;
 
@@ -14692,12 +14696,10 @@ typedef SoundSetMap::_Mybase::_Myvec SoundSetBucketVector;
 template __declspec(noinline) void SoundSetBucketVector::_Construct_n(SoundSetBucketVector::size_type count,
                                                                       const SoundSetBucketVector::value_type &value);
 
-// FUNCTION: 0x006B0FB0 stdext::_Hash::_Hash
 template __declspec(noinline) stdext::_Hash<
     stdext::_Hmap_traits<ECBase::ECString, Resources, CCCreature::SoundSetCompare, SoundSetMap::allocator_type,
                          false> >::_Hash(const SoundSetMap::key_compare &, const SoundSetMap::allocator_type &);
 
-// FUNCTION: 0x006B36D0 stdext::_Hash<ECString,Resources>::insert
 template __declspec(noinline) std::pair<CCCreature::SoundSetMap::iterator, bool> CCCreature::SoundSetMap::_Mybase::
     insert(const CCCreature::SoundSetMap::value_type &);
 

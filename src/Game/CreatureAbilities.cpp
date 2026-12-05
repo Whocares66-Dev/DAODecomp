@@ -10,6 +10,9 @@
 #include "CRules.h"
 #include "GdaStore.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
+#include "ItemTemplate.h"
 #include "QuickslotEntry.h"
 #include "Ability.h"
 #include "GuiAbilityRecords.h"
@@ -58,6 +61,8 @@ static __forceinline const wchar_t &characterOrTerminator(const ECString &text, 
 
 int GetAbilityType(unsigned int abilityId, int flag);
 
+// FUNCTION: 0x004E7DE0 ECBase::ECDynArray<std::pair<unsigned int,unsigned int>>::operator=
+
 // FUNCTION: 0x00629F90
 SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>, SmartData::IndexedPointerMemberLookup> *CreatureAbilities::
     GetInstanceList(unsigned int abilityType)
@@ -83,6 +88,51 @@ QuickslotEntry::QuickslotEntry() : abilityId(0)
     resRef.FromCString("");
     errorReason = -1;
     flag68 = true;
+}
+
+template <> inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress()
+{
+    return &this->value;
+}
+
+static __forceinline std::vector<AbilityInstance *>::size_type AbilityInstanceVectorSize(
+    const ECBase::ECDynArray<AbilityInstance *> *v)
+{
+    __pragma(inline_depth(0)) std::vector<AbilityInstance *>::size_type n = v->size();
+    __pragma(inline_depth(255)) return n;
+}
+
+// FUNCTION: 0x0062A1B0
+void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, ResRef *itemTemplate)
+{
+    int abilityId;
+    ECBase::ECString description;
+    ItemTemplate::ReadDisplay(*reinterpret_cast<const CResRef *>(itemTemplate),
+                              instance->sourceItemName.GetValueAddress(), instance->itemIcon.GetValueAddress(),
+                              &description, &abilityId);
+}
+
+// FUNCTION: 0x0062A300
+AbilityInstance *AbilityInstance::FindInList(int abilityId, ECBase::ECDynArray<AbilityInstance *> *instanceList,
+                                             ECBase::ECString *itemTag)
+{
+    unsigned int i = 0;
+    if (AbilityInstanceVectorSize(instanceList) > 0)
+    {
+        do
+        {
+            AbilityInstance *instance = (*instanceList)[i];
+            if (instance != 0 && instance->abilityTemplate.Get() != 0 &&
+                instance->abilityTemplate.Get()->abilityId.Get() == abilityId &&
+                (itemTag == 0 || itemTag->size() == 0 ||
+                 itemTag->EqualsNoCase(*instance->sourceItemTag.GetValueAddress())))
+            {
+                return instance;
+            }
+            ++i;
+        } while (i < AbilityInstanceVectorSize(instanceList));
+    }
+    return 0;
 }
 
 // From src/Game/0x0062A3B0_CreatureAbilities_GetModuleListWithCurrent.cpp
@@ -633,6 +683,40 @@ CreatureAbilities::~CreatureAbilities()
         DeleteAndClearMap(quickbars[i].entries);
 }
 
+static __forceinline void AddCPS1FieldInline(Gff4::Template &t, unsigned int fieldId, unsigned int typeWord)
+{
+    t.AddField(fieldId, Gff4::FieldType(typeWord));
+}
+
+// FUNCTION: 0x0062D550
+void CCCreatureStats::DefineCPS1Schema(Gff4::Template *templateDef, Gff4::RootedFile *file)
+{
+    SaveSchema_Fields(templateDef, file);
+    Gff4::Template local(0x31535143);
+    AddCPS1FieldInline(local, 0x3fb7, 4);
+    AddCPS1FieldInline(local, 0x3fb8, 0xe);
+    AddCPS1FieldInline(local, 0x3fbf, 0xe);
+    AddCPS1FieldInline(local, 0x3fcb, 1);
+    unsigned int ref = file->AddTemplate(&local) | 0xc0000000;
+    for (unsigned int i = 0; i < 5; ++i)
+    {
+        AddCPS1FieldInline(*templateDef, g_quickbarFieldIds[i], ref);
+    }
+    AddCPS1FieldInline(*templateDef, 0x3fbd, 4);
+    AddCPS1FieldInline(*templateDef, 0x3fbe, 1);
+    AddCPS1FieldInline(*templateDef, 0x3fc9, 1);
+    AddCPS1FieldInline(*templateDef, 0x3fd3, 0xe);
+    AddCPS1FieldInline(*templateDef, 0x3fd4, 0xe);
+}
+
+// FUNCTION: 0x0062D6D0
+unsigned int CCCreatureStats::BuildCPS1Template(void *file)
+{
+    Gff4::Template t(0x31535043);
+    CCCreatureStats::DefineCPS1Schema(&t, (Gff4::RootedFile *)file);
+    return ((Gff4::RootedFile *)file)->AddTemplate(&t);
+}
+
 // From src/Game/0x0062E680_CreatureAbilities_RebuildMovieQuickSlots.cpp
 // the slot vector's size() is an out-of-line call (0x005DE880) here without poisoning vector COMDATs.
 static __forceinline std::vector<CreatureAbilities::QuickslotAttribute>::size_type QuickslotVectorSize(
@@ -640,11 +724,6 @@ static __forceinline std::vector<CreatureAbilities::QuickslotAttribute>::size_ty
 {
     __pragma(inline_depth(0)) std::vector<CreatureAbilities::QuickslotAttribute>::size_type n = v->size();
     __pragma(inline_depth(255)) return n;
-}
-
-template <> inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress()
-{
-    return &this->value;
 }
 
 // FUNCTION: 0x0062D760
@@ -755,7 +834,6 @@ void CreatureAbilities::RebuildMovieQuickSlots()
     }
 }
 
-// FUNCTION: 0x004E7DE0 ECBase::ECDynArray<std::pair<unsigned int,unsigned int>>::operator=
 // FUNCTION: 0x0062E7D0
 void CreatureAbilities::RefreshReadyFlags(QueuedAbilityList *list)
 {

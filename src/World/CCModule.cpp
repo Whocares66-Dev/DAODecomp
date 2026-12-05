@@ -87,7 +87,6 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "TexManager/TextureManager.h"
 
-// FUNCTION: 0x00AD0420 `dynamic initializer for 'ECBase::ECDynArray<TagIndexEntry>::s_default''
 template <> TagIndexEntry ECBase::ECDynArray<TagIndexEntry>::s_default = TagIndexEntry();
 template <> WStringMap<int> ECBase::ECDynArray<WStringMap<int> >::s_default(0);
 
@@ -2088,3 +2087,5 @@ CCWayPoint *CGameObject::AsWayPoint()
 {
     return 0;
 }
+
+// FUNCTION: 0x00AD0420 `dynamic initializer for 'ECBase::ECDynArray<TagIndexEntry>::s_default''

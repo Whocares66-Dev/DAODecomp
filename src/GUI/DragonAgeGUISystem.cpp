@@ -3914,15 +3914,16 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToForumsMessage &)
     return false;
 }
 
-// FUNCTION: 0x00AD04A0 `dynamic initializer for 'DAT_00c33848''
-// FUNCTION: 0x00AD67D0 `dynamic atexit destructor for 'DAT_00c33848''
 MapWithDescriptor DAT_00c33848((LocString()));
-// FUNCTION: 0x00AD04D0 `dynamic initializer for 'DAT_00c33880''
-// FUNCTION: 0x00AD67E0 `dynamic atexit destructor for 'DAT_00c33880''
 MapWithDescriptor DAT_00c33880((LocString()));
-// FUNCTION: 0x00AD0500 `dynamic initializer for 'DAT_00c338b8''
-// FUNCTION: 0x00AD67F0 `dynamic atexit destructor for 'DAT_00c338b8''
 MapWithDescriptor DAT_00c338b8((LocString()));
-// FUNCTION: 0x00AD0530 `dynamic initializer for 'DAT_00c338f0''
-// FUNCTION: 0x00AD6800 `dynamic atexit destructor for 'DAT_00c338f0''
 MapWithDescriptor DAT_00c338f0((LocString()));
+
+// FUNCTION: 0x00AD04A0 `dynamic initializer for 'DAT_00c33848''
+// FUNCTION: 0x00AD04D0 `dynamic initializer for 'DAT_00c33880''
+// FUNCTION: 0x00AD0500 `dynamic initializer for 'DAT_00c338b8''
+// FUNCTION: 0x00AD0530 `dynamic initializer for 'DAT_00c338f0''
+// FUNCTION: 0x00AD67D0 `dynamic atexit destructor for 'DAT_00c33848''
+// FUNCTION: 0x00AD67E0 `dynamic atexit destructor for 'DAT_00c33880''
+// FUNCTION: 0x00AD67F0 `dynamic atexit destructor for 'DAT_00c338b8''
+// FUNCTION: 0x00AD6800 `dynamic atexit destructor for 'DAT_00c338f0''

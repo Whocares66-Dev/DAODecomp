@@ -1349,6 +1349,8 @@ struct __declspec(align(16)) QuatCrossVec
     float x, y, z, w;
 };
 
+// FUNCTION: 0x005CFC70 ECBase::ECDynArray<Math::CollisionOutputParameter>::operator[]
+
 // FUNCTION: 0x0067A050
 int CCArea::UpdateTimerAndEffects()
 {
@@ -6214,7 +6216,6 @@ inline __declspec(noinline) ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray(
 
 typedef StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString> PoolStringMap;
 
-// FUNCTION: 0x005CFC70 ECBase::ECDynArray<Math::CollisionOutputParameter>::operator[]
 // FUNCTION: 0x0068A4E0 ECBase::ECDynArray<PooledVfx>::ECDynArray
 // FUNCTION: 0x0068A540 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<unsigned int> *> >::_Hash
 template <> __forceinline PoolStringMap::StringMap(const Map &source) : map(source)
@@ -6244,6 +6245,9 @@ static __forceinline void ClearAreaToken(const ECBase::ECString &name)
     SmartData::TokenManager *manager = SmartData::TokenManager::Get();
     manager->ClearObject(manager->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
+
+// The underlying std::_Tree copy is out of line at 0x0068A750.
+// FUNCTION: 0x0068A750 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Tree
 
 // FUNCTION: 0x0068A7E0
 CCArea::~CCArea()
@@ -6740,8 +6744,6 @@ int CCArea::AddObject(unsigned int id, int flag)
     return 1;
 }
 
-// The underlying std::_Tree copy is out of line at 0x0068A750.
-// FUNCTION: 0x0068A750 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Tree
 // FUNCTION: 0x0068C120 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::Map
 template <>
 __declspec(noinline) RoomDoorMap::Map(const RoomDoorMap &source)
@@ -6781,7 +6783,6 @@ CCArea *CCArea::Clone()
 
 // FUNCTION: 0x0068CAC0 CCArea::Clone
 
-// FUNCTION: 0x00AD0EB0 `dynamic initializer for 'CCArea::s_emptyPooledVfx''
 PooledVfx CCArea::s_emptyPooledVfx = PooledVfx();
 
 // Folded SEffectsHolder overrides (0x00689B20 SEffectsHolder::RunEventScript, 0x00695360 CCObject::RemoveVfx).
@@ -6833,15 +6834,17 @@ void Quaternion::Normalize()
     w = scale * w;
 }
 
-// FUNCTION: 0x00AD0DB0 `dynamic initializer for 'DAT_00c34bd8''
-// FUNCTION: 0x00AD6E90 `dynamic atexit destructor for 'DAT_00c34bd8''
 MapWithDescriptor DAT_00c34bd8((LocString()));
-// FUNCTION: 0x00AD0DE0 `dynamic initializer for 'DAT_00c34c10''
-// FUNCTION: 0x00AD6EA0 `dynamic atexit destructor for 'DAT_00c34c10''
 MapWithDescriptor DAT_00c34c10((LocString()));
-// FUNCTION: 0x00AD0E10 `dynamic initializer for 'DAT_00c34c48''
-// FUNCTION: 0x00AD6EB0 `dynamic atexit destructor for 'DAT_00c34c48''
 MapWithDescriptor DAT_00c34c48((LocString()));
-// FUNCTION: 0x00AD0E40 `dynamic initializer for 'DAT_00c34c80''
-// FUNCTION: 0x00AD6EC0 `dynamic atexit destructor for 'DAT_00c34c80''
 MapWithDescriptor DAT_00c34c80((LocString()));
+
+// FUNCTION: 0x00AD0DB0 `dynamic initializer for 'DAT_00c34bd8''
+// FUNCTION: 0x00AD0DE0 `dynamic initializer for 'DAT_00c34c10''
+// FUNCTION: 0x00AD0E10 `dynamic initializer for 'DAT_00c34c48''
+// FUNCTION: 0x00AD0E40 `dynamic initializer for 'DAT_00c34c80''
+// FUNCTION: 0x00AD0EB0 `dynamic initializer for 'CCArea::s_emptyPooledVfx''
+// FUNCTION: 0x00AD6E90 `dynamic atexit destructor for 'DAT_00c34bd8''
+// FUNCTION: 0x00AD6EA0 `dynamic atexit destructor for 'DAT_00c34c10''
+// FUNCTION: 0x00AD6EB0 `dynamic atexit destructor for 'DAT_00c34c48''
+// FUNCTION: 0x00AD6EC0 `dynamic atexit destructor for 'DAT_00c34c80''

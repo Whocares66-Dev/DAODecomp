@@ -1907,15 +1907,16 @@ GuiCommands::GuiCommands()
     RegisterExternalInterface(L"AbilityExists", (ExternalInterfaceFn)GuiExternal::AbilityExists);
 }
 
-// FUNCTION: 0x00ACF3B0 `dynamic initializer for 'DAT_00c314a4''
-// FUNCTION: 0x00AD5C50 `dynamic atexit destructor for 'DAT_00c314a4''
 MapWithDescriptor DAT_00c314a4((LocString()));
-// FUNCTION: 0x00ACF3E0 `dynamic initializer for 'DAT_00c314dc''
-// FUNCTION: 0x00AD5C60 `dynamic atexit destructor for 'DAT_00c314dc''
 MapWithDescriptor DAT_00c314dc((LocString()));
-// FUNCTION: 0x00ACF410 `dynamic initializer for 'DAT_00c31514''
-// FUNCTION: 0x00AD5C70 `dynamic atexit destructor for 'DAT_00c31514''
 MapWithDescriptor DAT_00c31514((LocString()));
-// FUNCTION: 0x00ACF440 `dynamic initializer for 'DAT_00c3154c''
-// FUNCTION: 0x00AD5C80 `dynamic atexit destructor for 'DAT_00c3154c''
 MapWithDescriptor DAT_00c3154c((LocString()));
+
+// FUNCTION: 0x00ACF3B0 `dynamic initializer for 'DAT_00c314a4''
+// FUNCTION: 0x00ACF3E0 `dynamic initializer for 'DAT_00c314dc''
+// FUNCTION: 0x00ACF410 `dynamic initializer for 'DAT_00c31514''
+// FUNCTION: 0x00ACF440 `dynamic initializer for 'DAT_00c3154c''
+// FUNCTION: 0x00AD5C50 `dynamic atexit destructor for 'DAT_00c314a4''
+// FUNCTION: 0x00AD5C60 `dynamic atexit destructor for 'DAT_00c314dc''
+// FUNCTION: 0x00AD5C70 `dynamic atexit destructor for 'DAT_00c31514''
+// FUNCTION: 0x00AD5C80 `dynamic atexit destructor for 'DAT_00c3154c''

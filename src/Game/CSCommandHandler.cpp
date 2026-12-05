@@ -547,8 +547,6 @@ float SubAction::GetProgress()
     return result;
 }
 
-// 0x00742CE0 is the compiler-emitted COMDAT base destructor instantiated in this TU.
-// FUNCTION: 0x00742CE0 CCommandController::~CCommandController
 // FUNCTION: 0x00742190
 int CSCommandHandler::End(void *object, void *command, int result, int extra)
 {
@@ -781,6 +779,9 @@ int CSCommandHandler::FlyStart(Command *command, CCObject *object)
     }
     return 0;
 }
+
+// 0x00742CE0 is the compiler-emitted COMDAT base destructor instantiated in this TU.
+// FUNCTION: 0x00742CE0 CCommandController::~CCommandController
 
 // FUNCTION: 0x00742D10
 bool __stdcall EffectMatcher::VfxIs(CGameEffect *effect, int value)
@@ -1954,6 +1955,31 @@ int CSCommandHandler::UseObjectStart(Command *command, CCObject *object)
     return 0;
 }
 
+// From src/Game/0x00745A90_CommandPool_ReleaseAll.cpp
+// FUNCTION: 0x00745A90
+template <> void ChunkPool<Command>::ReleaseAll()
+{
+    unsigned int i = 0;
+    if (usedCount > 0)
+    {
+        do
+        {
+            Command **ref;
+            if (i < records.Count())
+            {
+                ref = records.RawFirst() + i;
+            }
+            else
+            {
+                ref = &ECBase::ECDynArray<Command *>::s_default;
+            }
+            Release(ref);
+            ++i;
+        } while (i < usedCount);
+    }
+    usedCount = 0;
+}
+
 // FUNCTION: 0x00745AE0
 CurrentActionQueue::CurrentActionQueue() : subActions(0)
 {
@@ -1989,6 +2015,26 @@ void CurrentActionQueue::ReleaseSubActions()
         {
             clearedWhileRunning = 1;
         }
+    }
+}
+
+// ~ChunkPool<Command> reads the blocks' count through the unsigned vector's size
+// 0x0067D390 (one body for every element type).
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
+// From src/Game/0x00745BA0_CommandPool_CommandPool.cpp
+// FUNCTION: 0x00745BA0
+template <> ChunkPool<Command>::~ChunkPool()
+{
+    ReleaseAll();
+    unsigned int i = 0;
+    if (((std::vector<unsigned int> *)this)->size() > 0)
+    {
+        do
+        {
+            ::operator delete(chunks[i]);
+            ++i;
+        } while (i < ((std::vector<unsigned int> *)this)->size());
     }
 }
 
@@ -2243,6 +2289,17 @@ applyDeathblow:
         }
     }
     return result;
+}
+
+// From src/Game/0x00746490_CommandPool_CommandPool.cpp
+// FUNCTION: 0x00746490
+template <>
+ChunkPool<Command>::ChunkPool(unsigned int initialBlocks) : chunks(0), records(0), usedCount(0), mutex(false, 0)
+{
+    if (initialBlocks > 0)
+    {
+        Grow(initialBlocks);
+    }
 }
 
 // From src/Game/0x00746520_Command_BuildSaveTemplate.cpp

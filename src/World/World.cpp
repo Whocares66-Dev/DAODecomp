@@ -462,17 +462,17 @@ int World::Raycast(RaycastHit *results, int maxHits, Math::Vector4f *from, Math:
     return count;
 }
 
-// FUNCTION: 0x00AD6CF0 `World::Raycast'::`7'::`dynamic atexit destructor for 'g_raycastResults''
+MapWithDescriptor DAT_00c347c4((LocString()));
+MapWithDescriptor DAT_00c347fc((LocString()));
+MapWithDescriptor DAT_00c34834((LocString()));
+MapWithDescriptor DAT_00c3486c((LocString()));
 
 // FUNCTION: 0x00AD0B50 `dynamic initializer for 'DAT_00c347c4''
-// FUNCTION: 0x00AD6D00 `dynamic atexit destructor for 'DAT_00c347c4''
-MapWithDescriptor DAT_00c347c4((LocString()));
 // FUNCTION: 0x00AD0B80 `dynamic initializer for 'DAT_00c347fc''
-// FUNCTION: 0x00AD6D10 `dynamic atexit destructor for 'DAT_00c347fc''
-MapWithDescriptor DAT_00c347fc((LocString()));
 // FUNCTION: 0x00AD0BB0 `dynamic initializer for 'DAT_00c34834''
-// FUNCTION: 0x00AD6D20 `dynamic atexit destructor for 'DAT_00c34834''
-MapWithDescriptor DAT_00c34834((LocString()));
 // FUNCTION: 0x00AD0BE0 `dynamic initializer for 'DAT_00c3486c''
+// FUNCTION: 0x00AD6CF0 `World::Raycast'::`7'::`dynamic atexit destructor for 'g_raycastResults''
+// FUNCTION: 0x00AD6D00 `dynamic atexit destructor for 'DAT_00c347c4''
+// FUNCTION: 0x00AD6D10 `dynamic atexit destructor for 'DAT_00c347fc''
+// FUNCTION: 0x00AD6D20 `dynamic atexit destructor for 'DAT_00c34834''
 // FUNCTION: 0x00AD6D30 `dynamic atexit destructor for 'DAT_00c3486c''
-MapWithDescriptor DAT_00c3486c((LocString()));

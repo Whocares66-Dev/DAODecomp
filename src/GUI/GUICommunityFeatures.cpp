@@ -943,6 +943,8 @@ void GUI::GUICommunityFeatures::RegisterHandler_FilterScreenshotListMessage()
     AsRegistry(this)->Register(&s_classInfo, &FilterScreenshotListMessage::s_classInfo, h);
 }
 
+// FUNCTION: 0x00624CD0 ECBase::ECList<ECFileAccess::DirectoryEntry>::`default constructor closure'
+
 // From src/GUI/0x00624E00_GUI_GUICommunityFeatures_GUICommunityFeatures.cpp
 // FUNCTION: 0x00624E00
 GUI::GUICommunityFeatures::~GUICommunityFeatures()
@@ -1136,7 +1138,6 @@ __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0),
 {
 }
 
-// FUNCTION: 0x00624CD0 ECBase::ECList<ECFileAccess::DirectoryEntry>::`default constructor closure'
 // FUNCTION: 0x00625830
 void GUI::GUICommunityFeatures::RefreshData()
 {
