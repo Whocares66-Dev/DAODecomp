@@ -129,8 +129,10 @@ inline bool GFxFontCacheManagerImpl::resolveTextureGlyph(GFxBatchPackageData::Gl
 // FUNCTION: 0x00972590 GFxTextLineBuffer::GlyphEntry::GetAdvance
 
 // FUNCTION: 0x00972E30 GFxGlyphRasterCache::VerifyGlyphAndSendBack
-extern bool (GFxGlyphRasterCache::*const EmitVerifyGlyphAndSendBack)(const GFxGlyphParam &, GFxGlyphNode *) =
-    &GFxGlyphRasterCache::VerifyGlyphAndSendBack;
+bool (GFxGlyphRasterCache::*EmitVerifyGlyphAndSendBack())(const GFxGlyphParam &, GFxGlyphNode *)
+{
+    return &GFxGlyphRasterCache::VerifyGlyphAndSendBack;
+}
 
 // From src/ThirdParty_Scaleform/0x00972E80_FUN_00972E80.cpp
 // FUNCTION: 0x00972E80
@@ -302,7 +304,9 @@ void GFxFontCacheManagerImpl::InitTextures(GRenderer *renArg)
 // Force out-of-line emission of inline
 // GFxTextLineBuffer::GlyphEntry::GetAdvance (previously triggered by
 // fillBatchPackage).
-static SInt (GFxTextLineBuffer::GlyphEntry::*volatile s_forceEmitGetAdvance)() const =
-    &GFxTextLineBuffer::GlyphEntry::GetAdvance;
+SInt (GFxTextLineBuffer::GlyphEntry::*EmitGetAdvance())() const
+{
+    return &GFxTextLineBuffer::GlyphEntry::GetAdvance;
+}
 
 // FUNCTION: 0x009759F0 GFxFontCacheManagerImpl::RemoveAll

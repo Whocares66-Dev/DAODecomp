@@ -615,12 +615,6 @@ Float GFxFontData::GetKerningAdjustment(UInt lastCodeArg, UInt codeArg) const
     return 0;
 }
 
-static GFxFontResourceCreator static_inst;
-GFxResourceData GFxFontData::CreateFontResourceData()
-{
-    return GFxResourceData(&static_inst, this);
-}
-
 // The constructors emit the class's vftable here, with its inline GetKey and
 // the compiler's deleting destructor.
 // FUNCTION: 0x0095EA00 GFxFontResource::GetKey

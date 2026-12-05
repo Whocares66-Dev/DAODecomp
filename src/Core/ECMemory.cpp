@@ -21,7 +21,7 @@ int g_ecMemoryInitialized = -1;
 
 namespace ECMemory
 {
-bool s_poolFallbackEnabled;
+bool s_poolFallbackEnabled = true;
 
 }
 

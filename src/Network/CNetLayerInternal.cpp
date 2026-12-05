@@ -138,7 +138,7 @@ typedef char StdOffset0_openUdpFlag[offsetof(StdLayoutClass0, openUdpFlag) == 0x
 #include "CNetLayer.h"
 #include "dao_x87.h"
 
-int g_udpNetworkHandle = 1;
+int g_udpNetworkHandle = 0;
 
 #include "INetLayer.h"
 
