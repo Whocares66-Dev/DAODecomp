@@ -26,27 +26,6 @@ typedef char StdOffset0_resource[offsetof(StdLayoutClass0, resource) == 0x0 ? 1 
 
 } // namespace
 
-// Literal temporaries use integer storage to preserve VC8's original /GS
-// classification.
-class ResourceStringTemporary
-{
-    int storage[7];
-
-  public:
-    __forceinline ResourceStringTemporary(const wchar_t *const &text)
-    {
-        reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(text);
-    }
-    __forceinline ~ResourceStringTemporary()
-    {
-        reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::~ECString();
-    }
-    __forceinline ECBase::ECString *operator&()
-    {
-        return reinterpret_cast<ECBase::ECString *>(storage);
-    }
-};
-
 extern WorldDatabase *g_worldDatabase;
 
 typedef stdext::_Hmap_traits<unsigned int, EC::WDObject *, ECBase::ECHashParams<unsigned int>,
@@ -117,8 +96,7 @@ bool Resources::SourceIsRim()
         ECResMan::ResourceSource *w = resource->source;
         if (w != 0)
         {
-            ResourceStringTemporary name(L".rim");
-            bool r = w->name.EndsWithNoCase(*reinterpret_cast<const ECBase::ECString *>(&name), 4);
+            bool r = w->name.EndsWithNoCase(L".rim", 4);
             return r;
         }
     }

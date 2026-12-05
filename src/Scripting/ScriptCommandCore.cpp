@@ -1112,23 +1112,6 @@ __forceinline ECBase::ECString LookupText(int id)
     return tmp;
 }
 
-struct ReportString
-{
-    int storage[sizeof(ECBase::ECString) / sizeof(int)];
-    __forceinline ECBase::ECString &value()
-    {
-        return *(ECBase::ECString *)storage;
-    }
-    __forceinline ReportString(const char *text)
-    {
-        value().ECString::ECString(text);
-    }
-    __forceinline ~ReportString()
-    {
-        value().~ECString();
-    }
-};
-
 extern "C" unsigned long __stdcall GetTickCount();
 
 #pragma intrinsic(_ReadWriteBarrier)

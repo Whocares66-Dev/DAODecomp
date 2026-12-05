@@ -306,23 +306,6 @@ __forceinline ECBase::ECString LookupText(int id)
     return tmp;
 }
 
-struct ReportString
-{
-    int storage[sizeof(ECBase::ECString) / sizeof(int)];
-    __forceinline ECBase::ECString &value()
-    {
-        return *(ECBase::ECString *)storage;
-    }
-    __forceinline ReportString(const char *text)
-    {
-        value().ECString::ECString(text);
-    }
-    __forceinline ~ReportString()
-    {
-        value().~ECString();
-    }
-};
-
 // From
 // src/Scripting/0x006D2790_CClientVirtualMachineCommands_ExecuteCommand.cpp
 // FUNCTION: 0x006D2790
