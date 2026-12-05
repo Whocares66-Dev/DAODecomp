@@ -1,5 +1,7 @@
-// The original translation unit of the object 0x00401F30..0x00412E20 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of the object 0x00401F30..0x00413660, functions in exe order (tools/tu_restore.py).
+// tools/tu_map.py ends it at 0x00412E20, but operator<<(long) 0x00410F90 and operator>>(int &) 0x004110F0 sit inside
+// it, and their first callers in the exe are IntToText 0x00413220 and TextToInt 0x00413170 (the next ones are at
+// 0x004EAC33 and 0x0073B0A0): COMDATs are emitted with the first object that uses them.
 
 #include <limits>
 #include "EclipseGame.h"
@@ -44,6 +46,7 @@
 #include "SoundManager.h"
 #include "IGUISystem.h"
 #include <string>
+#include <sstream>
 #include <list>
 #include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
@@ -60,6 +63,7 @@ bool IsLogSuppressed();
 #include "LocString.h"
 #include "MapWithDescriptor.h"
 #include "ECBase/ECDynArray.h"
+#include "HashMapUIntToString.h"
 #include <math.h>
 #include "ECResMan.h"
 
@@ -274,6 +278,11 @@ void SetGraphicsDetailLevel(int level);
 void __cdecl SetTextureQuality(int level);
 
 template <> inline __declspec(noinline) bool SmartData::Attribute<bool, SmartData::NoMemberLookup>::Get() const throw()
+{
+    return value;
+}
+
+template <> inline __declspec(noinline) int SmartData::Attribute<int, SmartData::NoMemberLookup>::Get() const throw()
 {
     return value;
 }
@@ -2144,6 +2153,12 @@ MapWithDescriptor::~MapWithDescriptor()
 {
 }
 
+// FUNCTION: 0x00412E20
+unsigned char HashMapUIntToString::TryInsert(unsigned int *key, const ECBase::ECString &text)
+{
+    return insert(value_type(*key, text)).second;
+}
+
 // FUNCTION: 0x00412EB0
 bool EclipseGame::Update()
 {
@@ -2235,6 +2250,60 @@ skip:
 quit:
     exitRequested = 1;
     return false;
+}
+
+// String::TextToInt, String::IntToText and Attribute<int>'s text sit in this object after
+// EclipseGame::Update (the wstringstream members they call, 0x00405E10..0x00412D80, are
+// emitted with this object's code). GetText's register allocation needs IntToText's body
+// in the same unit.
+namespace String
+{
+// FUNCTION: 0x00413170
+void __cdecl TextToInt(const ECBase::ECString &text, int *value)
+{
+    std::wstringstream stream;
+    text.WriteTo(stream);
+    stream >> *value;
+}
+
+// FUNCTION: 0x00413220
+void __cdecl IntToText(int *value, ECBase::ECString *out)
+{
+    std::wstringstream stream(std::ios_base::in | std::ios_base::out);
+    stream.operator<<(static_cast<long>(*value));
+    out->Assign(stream.str().c_str());
+}
+} // namespace String
+
+// FUNCTION: 0x00413310
+int Eclipse::UpdateTask::Execute(float step)
+{
+    if (reinterpret_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->IsShuttingDown())
+    {
+        return 4;
+    }
+    int result;
+    if (this->flag18 == 1)
+    {
+        result = 4;
+        delete this;
+    }
+    else
+    {
+        result = 2;
+        bool updated = EclipseGame::Get()->Update();
+        this->flag18 = updated ? 0 : 1;
+    }
+    return result;
+}
+
+// FUNCTION: 0x00413430
+template <> ECBase::ECString SmartData::Attribute<int, SmartData::NoMemberLookup>::GetText()
+{
+    ECBase::ECString text;
+    int value = Get();
+    String::IntToText(&value, &text);
+    return text;
 }
 
 // FUNCTION: 0x00ACE0E0 `dynamic initializer for 'EclipseGame::s_infinity''

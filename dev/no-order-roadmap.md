@@ -308,3 +308,46 @@ python tools/link/no_order_audit.py `
     --strategies smart_non_stray `
     --out build/no-order-audit
 ```
+
+---
+
+## 9. Progress: leading COMDATs are split objects, not missing `hdrstop` (w21, 2026-12-05)
+
+`#pragma hdrstop` / PCH does not change which COMDATs a unit emits (`AttributeIntText.cpp` emitted the same ones after
+its DataPCH migration). A unit's leading COMDATs are the templates it is the first in link order to use; they are
+wrong only where the exe puts them in another object. Cause and fix, measured with `no_order_audit.py --strategies
+smart_non_stray` on the same plain build:
+
+- `0x00413170` cliff: `String::TextToInt`/`IntToText` (0x00413170/0x00413220) are the only callers of
+  `operator>>(int &)` 0x004110F0 and `operator<<(long)` 0x00410F90 below 0x004EAC33/0x0073B0A0, and those sit inside
+  the `EclipseGame` object, before `EclipseGame::Update` 0x00412EB0 (also the `num_put`/`num_get` members and the
+  wstringstream constructor 0x00412D80). So the two functions, `Attribute<int>::GetText` 0x00413430,
+  `UpdateTask::Execute` 0x00413310 and `HashMapUIntToString::TryInsert` 0x00412E20 belong to that object
+  (`tu_map.py` cut it at 0x00412E20 by key). Moved into `src/App/EclipseGame_Main.cpp`; `AttributeIntText.cpp`,
+  `UpdateTask.cpp`, `HashMapUIntToString.cpp` deleted. GetText needs `Attribute<int>::Get` as the file's
+  `inline __declspec(noinline)` specialization (as for `<bool>`); its dummy caller is gone (a non-inline
+  specialization is always emitted). The object now emits the wstringstream COMDATs right after
+  `ProcessCommandIni`, where the exe has `~basic_stringstream` 0x00405E10.
+- `SliderRangeMap.cpp` (0x006F8960, 0x006F89F0) sits between `DebugOptions::GetSliderRange` and `DebugOptions::DebugOptions`:
+  merged into `src/Tools/DebugOptions.cpp`; 0x006F87A0..0x006F9CE0 now move in lockstep.
+- `RenderableSortInstantiations.cpp`: the two `ECDynArray::Sort` instances (0x0045C5E0, 0x0045C650) have one caller,
+  `EclipseUmbraCommander::FlushQueries` 0x0045C7C0, whose file already instantiates them; now named annotations there,
+  holding file deleted.
+
+| Metric (smart_non_stray) | before | after |
+|---|---:|---:|
+| leading COMDATs (all objs) | 216 / 39,376 B | 166 / 14,128 B |
+| shift jump at 0x00413170 | +35,152 B | +7,696 B (VC8 emits `Update`/`Execute` before the stream COMDATs; the exe after) |
+| exact VAs / in_order / runs>=16 | 11 / 17,024 / 3,723 | 12 / 17,030 / 3,809 |
+| misplaced_rank objs | 1,554 | 1,487 |
+
+What remains: most of the remaining 14,128 B are COMDATs the exe also has right before the unit (CD3DEnumeration's
+`vector<unsigned int>` members, InputMapper's map/`_Fill`, HeadPreset's vector, ModelPlacement's vector). The
+EclipseGame object's other tail members (`ECHashMap::Insert` 0x00413100, the `Attribute<ECHashMap, NamedMemberLookup>`
+members 0x00413370..0x00413630, `Attribute<int>::SetFromText`/`GetTextInto`) still sit in template holding files
+(Core/Data `TemplateInstantiations.cpp`, `Attribute.cpp`, `AttributeMemberLookup.cpp`); `ValueRef.cpp`'s
+0x0045B0F0..0x0045C190 are interleaved with the sort helpers and are probably `EclipseUmbraCommander`'s object too.
+
+Checks: daocheck 81/81 (`EclipseGame_Main.cpp`), 6/6 (`DebugOptions.cpp`), 6/6 (`EclipseUmbraCommander.cpp`); measuring
+link 25,221 identical / 16 equivalent / 9 differs and name_splits 3, the same 9 functions and 3 splits as the base
+(x87 functions in Quaternion, CProjectile, Store, Floaty, JointPrototype, Object, ObjectNodeEmitter, XMLToGff4Converter).
