@@ -8,7 +8,7 @@ unsigned int CharGenSelectClassMessage::GetType::s_guard;
 // From
 // src/Messaging/0x00734A50_CharGenSelectClassMessage_CharGenSelectClassMessage.cpp
 // FUNCTION: 0x00734A50
-inline CharGenSelectClassMessage::CharGenSelectClassMessage()
+CharGenSelectClassMessage::CharGenSelectClassMessage()
     : creatureId(0), previousClassId(0), classId(0), rebuildPaperdoll(0)
 {
 }
@@ -57,13 +57,6 @@ void *CharGenSelectClassMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenSelectClassMessage");
     return &s_name;
-}
-
-// From src/Messaging/0x00735C90_CharGenSelectClassMessage_Create.cpp
-// FUNCTION: 0x00735C90
-void *CharGenSelectClassMessage::Create()
-{
-    return new CharGenSelectClassMessage();
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)

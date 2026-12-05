@@ -83,14 +83,6 @@ CharGenSelectAppearanceAndSoundSetMessage::CharGenSelectAppearanceAndSoundSetMes
 {
 }
 
-// From
-// src/Messaging/0x00735E90_CharGenSelectAppearanceAndSoundSetMessage_Create.cpp
-// FUNCTION: 0x00735E90
-void *CharGenSelectAppearanceAndSoundSetMessage::Create()
-{
-    return new CharGenSelectAppearanceAndSoundSetMessage();
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CharGenSelectAppearanceAndSoundSetMessage::vf28(int)
 {

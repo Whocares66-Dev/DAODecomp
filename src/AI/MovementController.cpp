@@ -62,36 +62,6 @@ int MovementController::GetPathPointCount()
     return ((int)w->RawLast() - (int)w->RawFirst()) / 12;
 }
 
-// FUNCTION: 0x007A23A0
-int MovementController::HasAlternatePath()
-{
-    if (alternateInUse && alternatePath != 0)
-    {
-        return 1;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x007A23C0
-void MovementController::SetDesiredDirection(void *vector)
-{
-    Math::Float4 tmp;
-    __m128 *p = (__m128 *)Vector3::Normalized((Vector3 *)&tmp, (const Vector3 *)vector);
-    _mm_store_ps((float *)&movementDirection, *p);
-}
-
-// FUNCTION: 0x007A3400
-void MovementController::SetMoveTarget(int targetId, bool flag)
-{
-    if (targetId != -1)
-    {
-        SetVector3(moveTargetPoint, 0.0f, 0.0f, 0.0f);
-        moveTargetId = targetId;
-        aimAtStrikePoint = flag;
-        hasMoveTarget = true;
-    }
-}
-
 // FUNCTION: 0x00A62FD0
 void *MovementController::GetWaypoint(void *out, int index)
 {

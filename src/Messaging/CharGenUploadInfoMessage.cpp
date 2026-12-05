@@ -50,13 +50,6 @@ void *CharGenUploadInfoMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00735F80_CharGenUploadInfoMessage_Create.cpp
-// FUNCTION: 0x00735F80
-Messages::Message *CharGenUploadInfoMessage::Create()
-{
-    return new CharGenUploadInfoMessage();
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CharGenUploadInfoMessage::vf28(int)
 {

@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x007F8410..0x007FBC10 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "FilteredGroupedItemView.h"
 #include "CCItem.h"
 #include "CClientExoApp.h"
@@ -20,69 +23,21 @@
 #include "ECBase/ECDynArrayOps.h"
 
 template <> bool ECBase::ECDynArray<SmartData::Attribute<int> >::Contains(const SmartData::Attribute<int> &);
+
 extern CClientOptions *g_ClientOptions;
 
 typedef FilteredGroupedItemView::Entry ItemViewEntry;
+
 typedef Map<int, ItemFilter *>::Tree FilterEntries;
+
 typedef FilterEntries::_Mybase FilterTree;
 
 template __declspec(noinline) void FilterTree::clear();
+
 template __declspec(noinline) FilterTree::iterator FilterTree::erase(FilterTree::iterator, FilterTree::iterator);
 
-// FUNCTION: 0x007F8E70 std::vector<FilteredGroupedItemView::Entry>::_Destroy
-template void std::vector<ItemViewEntry>::_Destroy(pointer, pointer);
-
-// FUNCTION: 0x007F8EA0 std::vector<FilteredGroupedItemView::Entry>::_Tidy
-template void std::vector<ItemViewEntry>::_Tidy();
-
-// FUNCTION: 0x007F9430 std::vector<FilteredGroupedItemView::Entry>::~vector
-template std::vector<ItemViewEntry>::~vector();
-
-// FUNCTION: 0x007F9910 std::vector<FilteredGroupedItemView::Entry>::erase
-template std::vector<ItemViewEntry>::iterator std::vector<ItemViewEntry>::erase(iterator, iterator);
-
-// FUNCTION: 0x007F9FD0 std::vector<FilteredGroupedItemView::Entry>::clear
-template void std::vector<ItemViewEntry>::clear();
-
-// FUNCTION: 0x007FA010 std::vector<FilteredGroupedItemView::Entry>::_Ufill
-template ItemViewEntry *std::vector<ItemViewEntry>::_Ufill(pointer, size_type, const ItemViewEntry &);
-
-// FUNCTION: 0x007FA110 std::vector<FilteredGroupedItemView::Entry>::reserve
-template void std::vector<ItemViewEntry>::reserve(size_type);
-
-// FUNCTION: 0x007FA250 std::vector<FilteredGroupedItemView::Entry>::_Buy
-template bool std::vector<ItemViewEntry>::_Buy(size_type);
-
-// FUNCTION: 0x007FA2A0 std::vector<FilteredGroupedItemView::Entry>::_Insert_n
-template void std::vector<ItemViewEntry>::_Insert_n(iterator, size_type, const ItemViewEntry &);
-
-// FUNCTION: 0x007FA680 std::vector<FilteredGroupedItemView::Entry>::operator=
-template std::vector<ItemViewEntry> &std::vector<ItemViewEntry>::operator=(const std::vector<ItemViewEntry> &);
-
-// FUNCTION: 0x007FA810 std::vector<FilteredGroupedItemView::Entry>::resize
-template void std::vector<ItemViewEntry>::resize(size_type, ItemViewEntry);
-
-// FUNCTION: 0x007FA930 std::vector<FilteredGroupedItemView::Entry>::insert
-template std::vector<ItemViewEntry>::iterator std::vector<ItemViewEntry>::insert(iterator, const ItemViewEntry &);
-
-// FUNCTION: 0x007FAB30 std::vector<FilteredGroupedItemView::Entry>::push_back
-template void std::vector<ItemViewEntry>::push_back(const ItemViewEntry &);
-
-// FUNCTION: 0x007FAD30 ECBase::ECDynArray<FilteredGroupedItemView::Entry>::ECDynArray
-template ECBase::ECDynArray<ItemViewEntry>::ECDynArray(unsigned int);
-
-// FUNCTION: 0x007FB3A0 ECBase::ECDynArray<FilteredGroupedItemView::Entry>::ECDynArray
-template ECBase::ECDynArray<ItemViewEntry>::ECDynArray(const ECBase::ECDynArray<ItemViewEntry> &);
-
-// FUNCTION: 0x007FA640
-template <> void ECBase::ECDynArray<FilteredGroupedItemView::Entry>::ReserveIfAboveSize(unsigned int count)
-{
-    if (count > size())
-        reserve(count);
-}
-
-// FUNCTION: 0x007FADB0 ECBase::ECDynArray<FilteredGroupedItemView::Entry>::Clear
-template void ECBase::ECDynArray<FilteredGroupedItemView::Entry>::Clear(bool);
+#include "IGUISystem.h"
+#include "GUI/GUIScene.h"
 
 Messages::ClassInfo FilteredGroupedItemView::s_classInfo = {-1, 0};
 
@@ -97,6 +52,7 @@ static __forceinline void RegisterEntryMember(FilteredGroupedItemView::MemberTab
 inline ItemFilterBuybackSellback::ItemFilterBuybackSellback()
 {
 }
+
 inline ItemFilterCrafting::ItemFilterCrafting()
 {
 }
@@ -223,14 +179,93 @@ bool FilteredGroupedItemView::EntryNameLess::operator()(const Entry &a, const En
     return result;
 }
 
-// FUNCTION: 0x007FB140
-DAO_IMPLEMENT_CLASS_INFO(FilteredGroupedItemView, SmartData::SmartObject::StaticClassInfo())
+// FUNCTION: 0x007F8E70 std::vector<FilteredGroupedItemView::Entry>::_Destroy
+template void std::vector<ItemViewEntry>::_Destroy(pointer, pointer);
 
-// FUNCTION: 0x007FB1A0
-Messages::ClassInfo *FilteredGroupedItemView::GetClassInfo()
+// FUNCTION: 0x007F8EA0 std::vector<FilteredGroupedItemView::Entry>::_Tidy
+template void std::vector<ItemViewEntry>::_Tidy();
+
+// FUNCTION: 0x007F9430 std::vector<FilteredGroupedItemView::Entry>::~vector
+template std::vector<ItemViewEntry>::~vector();
+
+// FUNCTION: 0x007F9910 std::vector<FilteredGroupedItemView::Entry>::erase
+template std::vector<ItemViewEntry>::iterator std::vector<ItemViewEntry>::erase(iterator, iterator);
+
+// FUNCTION: 0x007F9FD0 std::vector<FilteredGroupedItemView::Entry>::clear
+template void std::vector<ItemViewEntry>::clear();
+
+// FUNCTION: 0x007FA010 std::vector<FilteredGroupedItemView::Entry>::_Ufill
+template ItemViewEntry *std::vector<ItemViewEntry>::_Ufill(pointer, size_type, const ItemViewEntry &);
+
+// FUNCTION: 0x007FA110 std::vector<FilteredGroupedItemView::Entry>::reserve
+template void std::vector<ItemViewEntry>::reserve(size_type);
+
+// FUNCTION: 0x007FA250 std::vector<FilteredGroupedItemView::Entry>::_Buy
+template bool std::vector<ItemViewEntry>::_Buy(size_type);
+
+// FUNCTION: 0x007FA2A0 std::vector<FilteredGroupedItemView::Entry>::_Insert_n
+template void std::vector<ItemViewEntry>::_Insert_n(iterator, size_type, const ItemViewEntry &);
+
+// FUNCTION: 0x007FA640
+template <> void ECBase::ECDynArray<FilteredGroupedItemView::Entry>::ReserveIfAboveSize(unsigned int count)
+{
+    if (count > size())
+        reserve(count);
+}
+
+// FUNCTION: 0x007FA680 std::vector<FilteredGroupedItemView::Entry>::operator=
+template std::vector<ItemViewEntry> &std::vector<ItemViewEntry>::operator=(const std::vector<ItemViewEntry> &);
+
+// FUNCTION: 0x007FA810 std::vector<FilteredGroupedItemView::Entry>::resize
+template void std::vector<ItemViewEntry>::resize(size_type, ItemViewEntry);
+
+// FUNCTION: 0x007FA930 std::vector<FilteredGroupedItemView::Entry>::insert
+template std::vector<ItemViewEntry>::iterator std::vector<ItemViewEntry>::insert(iterator, const ItemViewEntry &);
+
+// FUNCTION: 0x007FAB30 std::vector<FilteredGroupedItemView::Entry>::push_back
+template void std::vector<ItemViewEntry>::push_back(const ItemViewEntry &);
+
+// FUNCTION: 0x007FAD30 ECBase::ECDynArray<FilteredGroupedItemView::Entry>::ECDynArray
+template ECBase::ECDynArray<ItemViewEntry>::ECDynArray(unsigned int);
+
+// FUNCTION: 0x007FADB0 ECBase::ECDynArray<FilteredGroupedItemView::Entry>::Clear
+template void ECBase::ECDynArray<FilteredGroupedItemView::Entry>::Clear(bool);
+
+// FUNCTION: 0x007FAEB0
+FilteredGroupedItemView::FilteredGroupedItemView(void *itemSource)
+    : itemSource(static_cast<ItemLocation *>(itemSource)), activeFilter(0), entries(0), creatureId(0xffffffff)
+{
+    filters.entries.insert(FilterEntries::value_type(0, new ItemFilterAll()));
+    filters.entries.insert(FilterEntries::value_type(1, new ItemFilterWeapons()));
+    filters.entries.insert(FilterEntries::value_type(2, new ItemFilterArmour()));
+    filters.entries.insert(FilterEntries::value_type(3, new ItemFilterAccessories()));
+    filters.entries.insert(FilterEntries::value_type(4, new ItemFilterOther()));
+    filters.entries.insert(FilterEntries::value_type(6, new ItemFilterPlot()));
+    filters.entries.insert(FilterEntries::value_type(7, new ItemFilterBuybackSellback()));
+    filters.entries.insert(FilterEntries::value_type(5, new ItemFilterCrafting()));
+}
+
+// FUNCTION: 0x007FB140
+inline DAO_IMPLEMENT_CLASS_INFO(FilteredGroupedItemView, SmartData::SmartObject::StaticClassInfo())
+
+    // FUNCTION: 0x007FB1A0
+    Messages::ClassInfo *FilteredGroupedItemView::GetClassInfo()
 {
     return StaticClassInfo();
 }
+
+// FUNCTION: 0x007FB1B0
+void FilteredGroupedItemView::RegisterClass()
+{
+    Messages::ClassInfo *info = StaticClassInfo();
+    if (info->id == -1)
+    {
+        SmartData::SmartObject::RegisterClass();
+    }
+}
+
+// FUNCTION: 0x007FB3A0 ECBase::ECDynArray<FilteredGroupedItemView::Entry>::ECDynArray
+template ECBase::ECDynArray<ItemViewEntry>::ECDynArray(const ECBase::ECDynArray<ItemViewEntry> &);
 
 // FUNCTION: 0x007FB400
 FilteredGroupedItemView::FilteredGroupedItemView(const FilteredGroupedItemView &other)
@@ -353,20 +388,6 @@ void FilteredGroupedItemView::SetCreatureId(unsigned int creatureId)
 {
     this->creatureId = creatureId;
     Refresh(itemSource);
-}
-
-// FUNCTION: 0x007FAEB0
-FilteredGroupedItemView::FilteredGroupedItemView(void *itemSource)
-    : itemSource(static_cast<ItemLocation *>(itemSource)), activeFilter(0), entries(0), creatureId(0xffffffff)
-{
-    filters.entries.insert(FilterEntries::value_type(0, new ItemFilterAll()));
-    filters.entries.insert(FilterEntries::value_type(1, new ItemFilterWeapons()));
-    filters.entries.insert(FilterEntries::value_type(2, new ItemFilterArmour()));
-    filters.entries.insert(FilterEntries::value_type(3, new ItemFilterAccessories()));
-    filters.entries.insert(FilterEntries::value_type(4, new ItemFilterOther()));
-    filters.entries.insert(FilterEntries::value_type(6, new ItemFilterPlot()));
-    filters.entries.insert(FilterEntries::value_type(7, new ItemFilterBuybackSellback()));
-    filters.entries.insert(FilterEntries::value_type(5, new ItemFilterCrafting()));
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

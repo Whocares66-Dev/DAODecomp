@@ -52,13 +52,6 @@ void *CharGenSaveInfoMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00735FE0_CharGenSaveInfoMessage_Create.cpp
-// FUNCTION: 0x00735FE0
-Messages::Message *CharGenSaveInfoMessage::Create()
-{
-    return new CharGenSaveInfoMessage();
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CharGenSaveInfoMessage::vf28(int)
 {

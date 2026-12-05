@@ -65,7 +65,7 @@ class VfxManager
     void Update(float dt, bool forceWhilePaused); // 0x0079EE20
     void DuplicateAttachedEffects(GraphicsStructures::Object *fromObject, GraphicsStructures::Object *toObject,
                                   int ownerId,
-                                  ECBase::ECDynArray<unsigned int> *idFilter); // 0x0079EF50
+                                  ECBase::ECDynArray<int> *idFilter); // 0x0079EF50
 
     ChunkPool<CCVisualEffect> pool;                // +0x00
     ECBase::ECDynArray<CCVisualEffect *> list44;   // +0x44: the live effects

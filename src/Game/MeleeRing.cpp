@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x007CACE0..0x007CCD70 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "MeleeRing.h"
 #include "MeleeRings.h"
 #include "CClientExoApp.h"
@@ -6,6 +9,7 @@
 #include "Pathfinding/World.h"
 #include <algorithm>
 #include <utility>
+
 // The 16-byte aligned 3-vector the ring code keeps its locals in (the fourth
 // float is never written)
 struct __declspec(align(16)) AVector3
@@ -18,22 +22,64 @@ struct __declspec(align(16)) AVector3
         return r;
     }
 };
+
 namespace std
 {
 template <> void list<unsigned int>::push_back(const unsigned int &);
-} // namespace std
+
+}
+
 namespace Angle
 {
 float Wrap(float, float, float);
+
 }
 
 extern CClientExoApp *g_clientExoApp;
+
 namespace Geometry
 {
 bool __cdecl SegmentMeetsCircle(const Math::Vector4f *, const Math::Vector4f *, const Math::Vector4f *, float);
+
 bool __cdecl PointInTriangle(Math::Vector4f *, Math::Vector4f *, Math::Vector4f *, Math::Vector4f *);
+
 int __cdecl WithinRadius2D(const Math::Vector4f *, float, const Math::Vector4f *, float);
+
 } // namespace Geometry
+
+#include "Core/PointerArray.h"
+#include "IRoomLayout.h"
+#include "PtrVector.h"
+#include <vector>
+
+void dao_emit_PointerArray_Free(Core::PointerArray *p);
+
+extern "C" void _invalid_parameter_noinfo();
+
+__forceinline float Distance(Math::Vector4f *point, const Math::Vector4f &position)
+{
+    __declspec(align(16)) Math::Vector4f p;
+    p.x = position.x;
+    p.y = position.y;
+    p.z = position.z;
+    __declspec(align(16)) Math::Vector4f d;
+    *(__m128 *)&d = _mm_sub_ps(*(__m128 *)point, *(__m128 *)&p);
+    float q = (d.x * d.x + d.y * d.y) + d.z * d.z;
+    return sqrtf(q);
+}
+
+void __cdecl _invalid_parameter_noinfo();
+
+void operator delete(void *) throw();
+
+void *operator new(size_t);
+
+namespace std
+{
+template __declspec(noinline) void vector<unsigned int>::resize(size_type); // 0x0063D330
+
+}
+
 // From src/Game/0x007CACE0_MeleeRing_ClampRadius.cpp
 // FUNCTION: 0x007CACE0
 void MeleeRing::ClampRadius()
@@ -65,6 +111,28 @@ float __stdcall MeleeRing::ArcLength(float start, float end)
     if (end < start)
         d = (360.0 - start) + end;
     return d;
+}
+
+// From src/Core/0x007CAD90_Core_PointerArray_DeleteAllRaw.cpp
+// FUNCTION: 0x007CAD90
+void Core::PointerArray::DeleteAllRaw()
+{
+    for (unsigned i = 0; i < (unsigned)count; ++i)
+    {
+        ::operator delete(((void **)data)[i]);
+        ((void **)data)[i] = 0;
+    }
+}
+
+// FUNCTION: 0x007CADD0
+template <> inline __declspec(noinline) FixedArray<std::pair<unsigned int, float> >::FixedArray(unsigned int count)
+{
+    data = 0;
+    this->count = count;
+    if (count > 0)
+    {
+        data = reinterpret_cast<std::pair<unsigned int, float> *>(new unsigned __int64[count]());
+    }
 }
 
 // From src/Game/0x007CAE30_MeleeRing_FloorToPlace.cpp
@@ -130,6 +198,19 @@ unsigned int MeleeRing::PlaceOfPoint(void *point)
     float angle = Vector3::SignedAngleBetween(&n, Vector3::UnitY());
     WrapAngle(&angle);
     return FloorToPlace(angle);
+}
+
+// From src/Game/0x007CAFF0_MeleeRing_WrapPlaceIndex.cpp
+// FUNCTION: 0x007CAFF0
+unsigned int MeleeRing::WrapPlaceIndex(int index)
+{
+    _ReadWriteBarrier();
+    unsigned int count = places.count;
+    if (index < 0)
+        return index + count;
+    if (index > (int)(count - 1))
+        index = index % (int)count;
+    return index;
 }
 
 // From src/Game/0x007CB010_MeleeRing_RunFree.cpp
@@ -279,6 +360,47 @@ void MeleeRing::MarkDisabledArc(float facing)
                 pp = ((Place **)places.data) + w;
             (*pp)->disabled = true;
         }
+    }
+}
+
+// the same 8-byte-element body (folded at 0x007CADD0)
+template <> FixedArray<double>::FixedArray(unsigned int count)
+{
+    data = 0;
+    this->count = count;
+    if (count > 0)
+    {
+        data = new double[count]();
+    }
+}
+
+// From src/Game/0x007CB370_FixedArray_Resize.cpp
+// FUNCTION: 0x007CB370
+template <> inline __declspec(noinline) void FixedArray<std::pair<unsigned int, float> >::Resize(unsigned int count)
+{
+    if (count > 0)
+    {
+        std::pair<unsigned int, float> *dst =
+            reinterpret_cast<std::pair<unsigned int, float> *>(new unsigned __int64[count]());
+        unsigned int n = this->count;
+        if (count < this->count)
+            n = count;
+        unsigned int i = 0;
+        if (n > 0)
+        {
+            do
+            {
+                dst[i] = Data()[i];
+                ++i;
+            } while (i < n);
+        }
+        ::operator delete(data);
+        data = dst;
+        this->count = count;
+    }
+    else
+    {
+        Free();
     }
 }
 
@@ -547,6 +669,7 @@ __forceinline Math::Vector4f MakeVector4f(__m128 v)
     r.v = v;
     return r;
 }
+
 // FUNCTION: 0x007CBA90
 bool MeleeRing::StandPoint(Math::Vector4f *out, unsigned int index, unsigned int areaId, float dist, float den,
                            float space, bool nearOK)
@@ -626,10 +749,82 @@ void MeleeRing::ClearBody(unsigned int id)
     ClearBodyMargin(id);
 }
 
+// From src/Game/0x007CBC50_MeleeRings_ClearBody.cpp
+// FUNCTION: 0x007CBC50
+void MeleeRings::ClearBody(unsigned int id)
+{
+    for (unsigned int i = 0; i < rings.size(); ++i)
+    {
+        Slot(i)->ClearBody(id);
+    }
+}
+
+void dao_emit_FixedArray_pair_comdats(void *mem, unsigned int count)
+{
+    FixedArray<std::pair<unsigned int, float> > *p = ::new (mem) FixedArray<std::pair<unsigned int, float> >(count);
+    p->Resize(count);
+}
+
+unsigned int MeleeRing::s_claimMarginPlaces = 1;
+
+float MeleeRing::s_standPointMinStep = 0.01f;
+
+// folded in the exe with Stub::SetFloatPair_0x1C (0x00586420)
+__declspec(noinline) void MeleeRing::SetDisabledArc(float start, float end)
+{
+    disabledStart = start;
+    disabledEnd = end;
+}
+
+static __forceinline float RingDistance(Math::Vector4f *point, const Math::Vector4f &position)
+{
+    __declspec(align(16)) Math::Vector4f p;
+    p.x = position.x;
+    p.y = position.y;
+    p.z = position.z;
+    __declspec(align(16)) Math::Vector4f d;
+    *(__m128 *)&d = _mm_sub_ps(*(__m128 *)point, *(__m128 *)&p);
+    float q = (d.x * d.x + d.y * d.y) + d.z * d.z;
+    return sqrtf(q);
+}
+
+struct LodLess
+{
+    bool operator()(const std::pair<unsigned int, float> &a, const std::pair<unsigned int, float> &b) const
+    {
+        return a.second < b.second;
+    }
+};
+
+__declspec(noinline) inline void Core::PointerArray::Free() throw()
+{
+    ::operator delete(data);
+    data = 0;
+    count = 0;
+}
+
+// From src/Game/0x007CBCA0_MeleeRings_BuildEdgeDistanceKeys.cpp
+// FUNCTION: 0x007CBCA0
+void MeleeRings::BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned, float> > *keys, Math::Vector4f *point)
+{
+    keys->Resize(rings.InlineSize());
+    unsigned count = keys->count;
+    for (unsigned i = 0; i < count; ++i)
+    {
+        (i >= count ? s_emptyEdgeKey : keys->Data()[i]).first = i;
+        float dist = RingDistance(point, Slot(i)->centre);
+        float radius = Slot(i)->radius;
+        (i >= keys->count ? s_emptyEdgeKey : keys->Data()[i]).second = dist - radius;
+        count = keys->count;
+    }
+}
+
 // From src/Game/0x007CBDD0_MeleeRing_Clear.cpp
+
 namespace std
 {
 template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
+
 }
 
 // FUNCTION: 0x007CBDD0
@@ -695,6 +890,36 @@ void MeleeRing::ReleaseClaim(unsigned int id)
     }
     ClearClaimMargin(want);
     claimants.ListRemoveValue(&id);
+}
+
+// From src/Game/0x007CC060_MeleeRings_ReleaseClaim.cpp
+// FUNCTION: 0x007CC060
+void MeleeRings::ReleaseClaim(unsigned int id)
+{
+    for (unsigned int i = 0; i < rings.size(); ++i)
+    {
+        Slot(i)->ReleaseClaim(id);
+    }
+}
+
+// FUNCTION: 0x007CC1A0
+MeleeRing *MeleeRings::NearestUsableRing(unsigned int *param_1)
+{
+    unsigned int i = 0;
+    FixedArray<std::pair<unsigned int, float> > keys(i);
+    BuildEdgeDistanceKeys(&keys, (Math::Vector4f *)param_1);
+    std::sort(keys.Data(), keys.Data() + keys.Size(), LodLess());
+    for (; i < keys.Size(); ++i)
+    {
+        std::pair<unsigned int, float> *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
+        MeleeRing *ring = Slot(e->first);
+        typedef float(__thiscall * ArcLengthCall)(MeleeRing *, float, float);
+        if (!(((ArcLengthCall)&MeleeRing::ArcLength)(ring, ring->disabledStart, ring->disabledEnd) >= 360.0f))
+        {
+            return ring;
+        }
+    }
+    return 0;
 }
 
 // From src/Game/0x007CC2B0_MeleeRing_Claim.cpp
@@ -787,6 +1012,40 @@ void MeleeRing::GetBodiesInArc(ECBase::ECDynArray<unsigned int> *out, float star
     }
 }
 
+// From src/Game/0x007CC5B0_MeleeRings_ClaimNearest.cpp
+// FUNCTION: 0x007CC5B0
+unsigned char MeleeRings::ClaimNearest(void *out, unsigned int attackerId, void *area, void *position, float space,
+                                       float offset, unsigned char claim)
+{
+    if (claim != 0)
+    {
+        ReleaseClaim(attackerId);
+    }
+    unsigned int i = 0;
+    FixedArray<std::pair<unsigned int, float> > keys(i);
+    BuildEdgeDistanceKeys(&keys, (Math::Vector4f *)position);
+    std::sort(keys.Data(), keys.Data() + keys.Size(), LodLess());
+    for (; i < keys.Size(); ++i)
+    {
+        std::pair<unsigned int, float> *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
+        MeleeRing *ring = Slot(e->first);
+        if (ring->Claim((Math::Vector4f *)out, attackerId, (unsigned int)area, (const Math::Vector4f *)position, space,
+                        offset, *(bool *)&claim))
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// From src/Game/0x007CC6E0_MeleeRings_GetBodiesInArc.cpp
+// FUNCTION: 0x007CC6E0
+void MeleeRings::GetBodiesInArc(void *out, float start, float end, unsigned ringIndex)
+{
+    if (rings.InlineSize() > ringIndex)
+        Slot(ringIndex)->GetBodiesInArc((ECBase::ECDynArray<unsigned int> *)out, start, end);
+}
+
 // From src/Game/0x007CC730_MeleeRing_PlacesCoveredBy.cpp
 // FUNCTION: 0x007CC730
 void MeleeRing::PlacesCoveredBy(ECBase::ECDynArray<int> *out, Math::Vector4f *point, float radius)
@@ -871,172 +1130,72 @@ void MeleeRing::MarkPerceivedBody(unsigned int id, const Math::Vector4f &positio
     markPlaces(id, p, q, radius, dist);
 }
 
-// From src/Game/0x007CAFF0_MeleeRing_WrapPlaceIndex.cpp
-// FUNCTION: 0x007CAFF0
-unsigned int MeleeRing::WrapPlaceIndex(int index)
+// From src/Game/0x007CCAE0_MeleeRings_Clear.cpp
+// FUNCTION: 0x007CCAE0
+void MeleeRings::Clear(bool freeStorage)
 {
-    _ReadWriteBarrier();
-    unsigned int count = places.count;
-    if (index < 0)
-        return index + count;
-    if (index > (int)(count - 1))
-        index = index % (int)count;
-    return index;
-}
-
-// FUNCTION: 0x007CADD0
-template <> inline __declspec(noinline) FixedArray<std::pair<unsigned int, float> >::FixedArray(unsigned int count)
-{
-    data = 0;
-    this->count = count;
-    if (count > 0)
+    unsigned int count = rings.InlineSize();
+    for (unsigned int i = 0; i < count; ++i)
     {
-        data = reinterpret_cast<std::pair<unsigned int, float> *>(new unsigned __int64[count]());
-    }
-}
-
-// the same 8-byte-element body (folded at 0x007CADD0)
-template <> FixedArray<double>::FixedArray(unsigned int count)
-{
-    data = 0;
-    this->count = count;
-    if (count > 0)
-    {
-        data = new double[count]();
-    }
-}
-
-// From src/Game/0x007CB370_FixedArray_Resize.cpp
-// FUNCTION: 0x007CB370
-template <> inline __declspec(noinline) void FixedArray<std::pair<unsigned int, float> >::Resize(unsigned int count)
-{
-    if (count > 0)
-    {
-        std::pair<unsigned int, float> *dst =
-            reinterpret_cast<std::pair<unsigned int, float> *>(new unsigned __int64[count]());
-        unsigned int n = this->count;
-        if (count < this->count)
-            n = count;
-        unsigned int i = 0;
-        if (n > 0)
+        MeleeRing *ring = rings.CheckedAt(i);
+        if (ring != 0)
         {
-            do
-            {
-                dst[i] = Data()[i];
-                ++i;
-            } while (i < n);
+            ring->~MeleeRing();
+            operator delete(ring);
         }
-        ::operator delete(data);
-        data = dst;
-        this->count = count;
+    }
+    if (freeStorage)
+    {
+        rings.clear();
+        std::vector<MeleeRing *>().swap(rings);
     }
     else
     {
-        Free();
+        rings.resize(0, 0);
     }
 }
 
-void dao_emit_FixedArray_pair_comdats(void *mem, unsigned int count)
+// From src/Game/0x007CCC00_MeleeRings_MeleeRings.cpp
+// FUNCTION: 0x007CCC00
+MeleeRings::MeleeRings() : rings(0)
 {
-    FixedArray<std::pair<unsigned int, float> > *p = ::new (mem) FixedArray<std::pair<unsigned int, float> >(count);
-    p->Resize(count);
 }
 
-unsigned int MeleeRing::s_claimMarginPlaces = 1;
-float MeleeRing::s_standPointMinStep = 0.01f;
-
-// folded in the exe with Stub::SetFloatPair_0x1C (0x00586420)
-__declspec(noinline) void MeleeRing::SetDisabledArc(float start, float end)
+// From src/Game/0x007CCC10_MeleeRings_DestroyRings.cpp
+// FUNCTION: 0x007CCC10
+void MeleeRings::DestroyRings()
 {
-    disabledStart = start;
-    disabledEnd = end;
+    Clear(true);
 }
 
-static __forceinline float RingDistance(Math::Vector4f *point, const Math::Vector4f &position)
+// FUNCTION: 0x007CCC20
+void MeleeRings::Destroy()
 {
-    __declspec(align(16)) Math::Vector4f p;
-    p.x = position.x;
-    p.y = position.y;
-    p.z = position.z;
-    __declspec(align(16)) Math::Vector4f d;
-    *(__m128 *)&d = _mm_sub_ps(*(__m128 *)point, *(__m128 *)&p);
-    float q = (d.x * d.x + d.y * d.y) + d.z * d.z;
-    return sqrtf(q);
+    DestroyRings();
 }
 
-struct LodLess
+// From src/Game/0x007CCC30_MeleeRings_At.cpp
+// FUNCTION: 0x007CCC30
+MeleeRing *MeleeRings::At(unsigned int index)
 {
-    bool operator()(const std::pair<unsigned int, float> &a, const std::pair<unsigned int, float> &b) const
+    unsigned int count = rings.InlineSize();
+    if (index >= count)
     {
-        return a.second < b.second;
+        int extra = (int)(index - count) + 1;
+        reinterpret_cast<std::vector<unsigned int> &>(rings).resize(extra + count); // one folded 4-byte-element body
     }
-};
-
-__declspec(noinline) inline void Core::PointerArray::Free() throw()
-{
-    ::operator delete(data);
-    data = 0;
-    count = 0;
+    for (unsigned int i = count; i < reinterpret_cast<std::vector<unsigned int> &>(rings).size(); ++i)
+    {
+        Slot(i) = new MeleeRing();
+    }
+    return Slot(index);
 }
 
-// From src/Game/0x007CBCA0_MeleeRings_BuildEdgeDistanceKeys.cpp
-// FUNCTION: 0x007CBCA0
-void MeleeRings::BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned, float> > *keys, Math::Vector4f *point)
+// From src/Game/0x007CCD20_MeleeRings_MeleeRings.cpp
+// FUNCTION: 0x007CCD20
+MeleeRings::~MeleeRings()
 {
-    keys->Resize(rings.InlineSize());
-    unsigned count = keys->count;
-    for (unsigned i = 0; i < count; ++i)
-    {
-        (i >= count ? s_emptyEdgeKey : keys->Data()[i]).first = i;
-        float dist = RingDistance(point, Slot(i)->centre);
-        float radius = Slot(i)->radius;
-        (i >= keys->count ? s_emptyEdgeKey : keys->Data()[i]).second = dist - radius;
-        count = keys->count;
-    }
+    DestroyRings();
 }
 
-// FUNCTION: 0x007CC1A0
-MeleeRing *MeleeRings::NearestUsableRing(unsigned int *param_1)
-{
-    unsigned int i = 0;
-    FixedArray<std::pair<unsigned int, float> > keys(i);
-    BuildEdgeDistanceKeys(&keys, (Math::Vector4f *)param_1);
-    std::sort(keys.Data(), keys.Data() + keys.Size(), LodLess());
-    for (; i < keys.Size(); ++i)
-    {
-        std::pair<unsigned int, float> *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
-        MeleeRing *ring = Slot(e->first);
-        typedef float(__thiscall * ArcLengthCall)(MeleeRing *, float, float);
-        if (!(((ArcLengthCall)&MeleeRing::ArcLength)(ring, ring->disabledStart, ring->disabledEnd) >= 360.0f))
-        {
-            return ring;
-        }
-    }
-    return 0;
-}
-
-// From src/Game/0x007CC5B0_MeleeRings_ClaimNearest.cpp
-// FUNCTION: 0x007CC5B0
-unsigned char MeleeRings::ClaimNearest(void *out, unsigned int attackerId, void *area, void *position, float space,
-                                       float offset, unsigned char claim)
-{
-    if (claim != 0)
-    {
-        ReleaseClaim(attackerId);
-    }
-    unsigned int i = 0;
-    FixedArray<std::pair<unsigned int, float> > keys(i);
-    BuildEdgeDistanceKeys(&keys, (Math::Vector4f *)position);
-    std::sort(keys.Data(), keys.Data() + keys.Size(), LodLess());
-    for (; i < keys.Size(); ++i)
-    {
-        std::pair<unsigned int, float> *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
-        MeleeRing *ring = Slot(e->first);
-        if (ring->Claim((Math::Vector4f *)out, attackerId, (unsigned int)area, (const Math::Vector4f *)position, space,
-                        offset, *(bool *)&claim))
-        {
-            return 1;
-        }
-    }
-    return 0;
-}
+std::pair<unsigned, float> MeleeRings::s_emptyEdgeKey;

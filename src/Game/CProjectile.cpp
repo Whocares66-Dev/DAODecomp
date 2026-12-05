@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x007E67F0..0x007E96B0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Graphics/IRenderableNode.h"
 #include "AttackRecordList.h"
 #include "AttackRecord.h"
@@ -27,10 +30,10 @@
 #include <new>
 #include <stdlib.h>
 #include <xmmintrin.h>
+
 extern const float DAT_00B23A50;
 
 template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::resize(size_type newSize);
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 namespace
 {
@@ -47,6 +50,7 @@ class ScopedVisualEffectParams : public VisualEffectParams
         ReleaseTint();
     }
 };
+
 } // namespace
 
 struct __declspec(align(16)) Vector4Scratch
@@ -63,6 +67,7 @@ __forceinline Math::Vector4f SubtractVec4(const Math::Vector4f &a, const Math::V
     *(__m128 *)&result = _mm_sub_ps(*(__m128 *)&a, *(__m128 *)&b);
     return result;
 }
+
 __forceinline void AssignRotation(Quaternion &out, const Quaternion &q)
 {
     out.x = q.x;
@@ -70,6 +75,7 @@ __forceinline void AssignRotation(Quaternion &out, const Quaternion &q)
     out.z = q.z;
     out.w = q.w;
 }
+
 __forceinline void AssignOffset(Math::Vector4f &out, const Vector3 &p)
 {
     *(Vector3 *)&out = p;
@@ -128,11 +134,37 @@ static __forceinline float Length(const Vector4f &vector, Vector4f &components)
 namespace Math
 {
 float __cdecl HomogeneousLength(float *v);
+
 }
 
 extern const double DAT_00AE7118;
+
 Vector3f CProjectile::s_gravity(0.0f, 0.0f, -9.81f); // 0x00C11840
+
 ProjectileCache g_projectileCache;
+
+#include "World.h"
+#include "Math/Vector3f.h"
+
+extern ProjectileCache g_projectileCache;
+
+template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
+
+static __forceinline const float *RayEnd(Math::Vector4f &end, const Math::Vector4f &offset, const Math::Vector4f &to)
+{
+    end.v = _mm_add_ps(offset.v, to.v);
+    return &end.x;
+}
+
+static __forceinline const float *Coordinates(const Vector3f &v)
+{
+    return &v.x;
+}
+
+static __forceinline Vector3f ScaleDirection(const Vector3f &v, float width)
+{
+    return Vector3f(v.x * width, v.y * width, v.z * width);
+}
 
 // From src/Game/0x007E67F0_CProjectile_PlaySurfaceHitSound.cpp
 // FUNCTION: 0x007E67F0
@@ -177,6 +209,31 @@ bool CProjectile::SetModelRotation(void *rotation)
 AttackRecord *CProjectile::GetAttackRecord()
 {
     return (AttackRecord *)(records.Get(0));
+}
+
+// FUNCTION: 0x007E68B0
+CastRecord *CProjectile::GetCastRecord()
+{
+    return records.GetCastRecord();
+}
+
+// From src/Game/0x007E68C0_ProjectileCache_ProjectileEntry_Load.cpp
+// FUNCTION: 0x007E68C0
+void ProjectileCache::ProjectileEntry::Load()
+{
+    C2DASource *t = g_rules->gdaStore->FindTable(4);
+    if (t != 0)
+    {
+        t->GetStringByRowId(key, 0xfd8403d5, &modelName);
+        t->GetFloatByRowId(key, 0xfd480c46, &acceleration);
+        t->GetFloatByRowId(key, 0xdb26d384, &minSpeed);
+        t->GetFloatByRowId(key, 0xfd919690, &topSpeed);
+        t->GetFloatByRowId(key, 0x796e13b, &impactTimeout);
+        t->GetBoolByRowId(key, 0x73e07c85, (unsigned char *)&staticCollisions);
+        t->GetBoolByRowId(key, 0x97ca5911, (unsigned char *)&dynamicCollisions);
+        t->GetBoolByRowId(key, 0xa2166177, (unsigned char *)&simulation);
+        t->GetBoolByRowId(key, 0x7217a33b, (unsigned char *)&alphaFade);
+    }
 }
 
 // From src/Game/0x007E69B0_CProjectile_AddModelToArea.cpp
@@ -245,6 +302,7 @@ Math::Vector4f CProjectile::ComputeStuckPosition(const Math::Vector4f &hitPoint)
 
 #pragma float_control(push)
 #pragma float_control(precise, off)
+
 // From src/Game/0x007E6B40_CProjectile_BeginCessation.cpp
 // FUNCTION: 0x007E6B40
 void CProjectile::BeginCessation()
@@ -267,6 +325,7 @@ void CProjectile::BeginCessation()
     }
     state = 4;
 }
+
 #pragma float_control(pop)
 
 // From src/Game/0x007E6C60_CProjectile_UpdateImpactTimer.cpp
@@ -508,16 +567,9 @@ void CProjectile::QueueAbilityCastImpact(CGameObject *receiver, ECBase::ECDynArr
     }
     else
     {
-        unsigned int i = 0;
-        if (hitObjects->size() > 0)
+        for (unsigned int i = 0; i < hitObjects->size(); ++i)
         {
-            unsigned int count;
-            do
-            {
-                ev->SetObject(i + 2, (*hitObjects)[i]);
-                i = i + 1;
-                count = hitObjects->size();
-            } while (i < count);
+            ev->SetObject(i + 2, (*hitObjects)[i]);
         }
     }
     ev->ownScript = L"ability_core";
@@ -926,6 +978,7 @@ CProjectile::CProjectile()
 }
 
 #pragma inline_depth(1)
+
 // From src/Game/0x007E8600_CProjectile_CProjectile.cpp
 // FUNCTION: 0x007E8600
 CProjectile::~CProjectile()
@@ -945,6 +998,7 @@ CProjectile::~CProjectile()
     onHitEvents.DeleteAllVirtual(0);
     ReleaseModelAndEffects();
 }
+
 #pragma inline_depth()
 
 // From src/Game/0x007E8700_CProjectile_Start.cpp
@@ -1051,6 +1105,107 @@ void CProjectile::RaiseImpact(ECBase::ECDynArray<unsigned int> *hitIds)
     }
 }
 
+// From src/Game/0x007E8AB0_ProjectileCache_ProjectileEntry_ProjectileEntry.cpp
+// FUNCTION: 0x007E8AB0
+ProjectileCache::ProjectileEntry::ProjectileEntry()
+{
+    acceleration = 0.0f;
+    staticCollisions = false;
+    minSpeed = 0.0f;
+    dynamicCollisions = false;
+    topSpeed = 0.0f;
+    simulation = false;
+    impactTimeout = 0.0f;
+    alphaFade = false;
+}
+
+// From src/Game/0x007E8B30_ProjectileCache_CreateEntry.cpp
+// FUNCTION: 0x007E8B30
+ProjectileCache::ProjectileEntry *ProjectileCache::CreateEntry()
+{
+    return new ProjectileEntry();
+}
+
+ProjectileCache *CreateProjectileCacheForVerification()
+{
+    return new ProjectileCache;
+}
+
+class __declspec(novtable) ProjectileCache::ProjectileEntry;
+
+// From src/Game/0x007E8BA0_ProjectileCache_ProjectileEntry_ProjectileEntry.cpp
+// FUNCTION: 0x007E8BA0
+ProjectileCache::ProjectileEntry::~ProjectileEntry()
+{
+}
+
+// FUNCTION: 0x007E8C10
+bool CProjectile::SweepCollision(Math::Vector4f *outHitPoint, unsigned int *outHitObject, Math::Vector4f *from,
+                                 Math::Vector4f *to)
+{
+    int row = projectileRow;
+    if (static_cast<ProjectileCache::ProjectileEntry *>(g_projectileCache.GetEntry(row))->staticCollisions &&
+        !IsInsideCasterSpace())
+    {
+        World::HitResult hit;
+        World *staticWorld = g_clientExoApp->world;
+        if (staticWorld->RaycastClosest(&hit, &from->x, &to->x, 0x1024) == true)
+        {
+            outHitPoint->v = _mm_load_ps(&hit.positionX);
+            if (hit.type == 1)
+            {
+                PlaySurfaceHitSound(&hit);
+                return true;
+            }
+            if (hit.type == 2 && hit.id != targetId && hit.id != casterId)
+            {
+                *outHitObject = hit.id;
+                return true;
+            }
+        }
+    }
+
+    row = projectileRow;
+    if (static_cast<ProjectileCache::ProjectileEntry *>(g_projectileCache.GetEntry(row))->dynamicCollisions)
+    {
+        struct RayHits
+        {
+            ECBase::ECDynArray<unsigned int> ids;
+            Math::Vector4f end;
+        } query;
+        ECBase::ECDynArray<unsigned int> &ids = query.ids;
+        World *centerWorld = g_clientExoApp->world;
+        centerWorld->RaycastObjectIds(&ids, &from->x, &to->x, 0x20002);
+        if (modelWidth > 0.1f)
+        {
+            const Vector3f dir = Vector3::Normalized(Vector3f(to->v) - Vector3f(from->v));
+            const Vector3f &(*const unitZ)() = &Vector3f::UnitZ;
+            const Vector3f &up = unitZ();
+            const Vector3f side = Vector3::Normalized(
+                Vector3f(up.z * dir.y - up.y * dir.z, up.x * dir.z - up.z * dir.x, up.y * dir.x - up.x * dir.y));
+            g_clientExoApp->world->RaycastObjectIds(
+                &ids, Coordinates(Vector3f(from->v) + ScaleDirection(side, modelWidth)),
+                RayEnd(query.end, Math::Vector4f(ScaleDirection(side, modelWidth).simd), *to), 0x20002);
+            g_clientExoApp->world->RaycastObjectIds(
+                &ids, Coordinates(Vector3f(from->v) + ScaleDirection(-side, modelWidth)),
+                RayEnd(query.end, Math::Vector4f(ScaleDirection(-side, modelWidth).simd), *to), 0x20002);
+        }
+
+        for (unsigned int i = 0; i < reportedObjects.InlineSize(); ++i)
+            ids.RemoveValue(reportedObjects[i]);
+        const unsigned int &target = targetId;
+        ids.RemoveValue(target);
+        const unsigned int &caster = casterId;
+        ids.RemoveValue(caster);
+        const bool found = !ids.empty();
+        if (found)
+            RaiseImpact(&ids);
+        for (unsigned int j = 0; j < ids.InlineSize(); ++j)
+            reportedObjects.push_back(ids[j]);
+    }
+    return false;
+}
+
 // From src/Game/0x007E90B0_CProjectile_Arrive.cpp
 // FUNCTION: 0x007E90B0
 void CProjectile::Arrive(void *position)
@@ -1083,19 +1238,24 @@ void CProjectile::Arrive(void *position)
 }
 
 typedef ProjectileCache::ProjectileEntry Row;
+
 static __forceinline Row *Lookup(unsigned key)
 {
     return static_cast<Row *>(g_projectileCache.GetEntry(key));
 }
+
 typedef __declspec(align(16)) Math::Vector4f Vector;
+
 static __forceinline __m128 Packed(const Math::Vector4f &v)
 {
     return _mm_load_ps(&v.x);
 }
+
 static __forceinline void Store(Math::Vector4f &out, __m128 v)
 {
     _mm_store_ps(&out.x, v);
 }
+
 static __forceinline float RemainingW(__m128 d0, const Math::Vector4f &p)
 {
     Vector d;
@@ -1278,12 +1438,6 @@ void CProjectile::Update(float param_1)
         UpdateCessation(param_1);
         return;
     }
-}
-
-// FUNCTION: 0x007E68B0
-CastRecord *CProjectile::GetCastRecord()
-{
-    return records.GetCastRecord();
 }
 
 int CProjectile::vf1C0(int, int)

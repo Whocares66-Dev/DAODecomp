@@ -219,14 +219,6 @@ __forceinline int MaxInt(int a, int b)
 
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
-// From src/Game/0x00651A90_CCObject_SetEventScript.cpp
-// FUNCTION: 0x00651A90
-void CCObject::SetEventScript(void *name)
-{
-    eventScriptName = *(ECBase::ECString *)name;
-    eventScriptSet = 1;
-}
-
 // From src/Game/0x00694CD0_CCObject_SetId.cpp
 // FUNCTION: 0x00694CD0
 void CCObject::SetId(int id)
@@ -3809,71 +3801,6 @@ void *CCObject::AsEffectsHolder()
     return static_cast<SEffectsHolder *>(this);
 }
 
-// From src/Game/0x007A1B00_CCObject_AddMoveToLocationSubAction.cpp
-// FUNCTION: 0x007A1B00
-int CCObject::AddMoveToLocationSubAction(void *object, void *position, unsigned char flag, float value, int a, int b)
-{
-    if (object != 0)
-    {
-        CDataArrays *p = new CDataArrays();
-        p->SetFlag(1, *(int *)&flag);
-        p->SetFloat(0, value);
-        p->SetVector(0, (Math::Vector4f *)position);
-        ((CCObject *)object)->AddSubAction(0xe, p, b, 0, 0);
-        return 1;
-    }
-    return 0;
-}
-
-// From src/Game/0x007A1BD0_CCObject_AddApproachRangedSubAction.cpp
-// FUNCTION: 0x007A1BD0
-int CCObject::AddApproachRangedSubAction(void *owner, unsigned int targetId, int flag1, float f0, float f1, int unused,
-                                         int front)
-{
-    CCObject *self = static_cast<CGameObject *>(owner)->GetCreature();
-    if (self != 0)
-    {
-        CDataArrays *arr = new CDataArrays();
-        arr->SetFlag(1, flag1);
-        arr->SetFloat(0, f0);
-        arr->SetFloat(1, f1);
-        arr->SetObject(0, targetId);
-        self->AddSubAction(0xf, arr, front, 0, 0);
-        return 1;
-    }
-    return 0;
-}
-
-// From src/Game/0x007A1CC0_CCObject_AddWaitSubAction.cpp
-// FUNCTION: 0x007A1CC0
-int CCObject::AddWaitSubAction(void *owner, int delayMs, int front)
-{
-    if (owner != 0)
-    {
-        CDataArrays *arr = new CDataArrays();
-        arr->SetInteger(0, delayMs);
-        ((CCObject *)owner)->AddSubAction(0x24, arr, front, 0, 0);
-        return 1;
-    }
-    return 0;
-}
-
-// From src/Game/0x007A1D70_CCObject_AddSubAction41.cpp
-// FUNCTION: 0x007A1D70
-int CCObject::AddSubAction41(CCObject *owner, unsigned int targetId, float distance, int value, int front)
-{
-    if (owner != 0)
-    {
-        CDataArrays *p = new CDataArrays();
-        p->SetObject(0, targetId);
-        p->SetFloat(0, distance);
-        p->SetInteger(0, value);
-        owner->AddSubAction(0x29, p, front, 0, 0);
-        return 1;
-    }
-    return 0;
-}
-
 // The animation subaction builder inlines the placement constructor.
 __forceinline AnimationPlacement::AnimationPlacement() : pos(0.0f, 0.0f, 0.0f)
 {
@@ -3882,38 +3809,6 @@ __forceinline AnimationPlacement::AnimationPlacement() : pos(0.0f, 0.0f, 0.0f)
     rootMotionDurationFraction = 1.0f;
     hasTargetPosition = false;
     unk28 = false;
-}
-
-// FUNCTION: 0x007A5FC0
-int CCObject::AddPlayAnimationSubAction(CCObject *self, int animationId, int front, int flag3, int flag5, int value,
-                                        int *clipRequest)
-{
-    if (animationId != 0)
-    {
-        CDataArrays *arr = new CDataArrays();
-        if (clipRequest != 0)
-        {
-            __declspec(align(16)) AnimationPlacement blk;
-            CSSubActionHandler::ComputeClipPlacement(self, clipRequest, &blk);
-            arr->SetFloat(1, blk.rootMotionDurationFraction);
-            arr->SetFlag(2, blk.hasTargetYaw);
-            arr->SetFloat(2, blk.targetYaw);
-            arr->SetFlag(1, blk.hasTargetPosition);
-            arr->SetVector(1, reinterpret_cast<Math::Vector4f *>(&blk.pos));
-            arr->SetObject(0, *clipRequest);
-        }
-        arr->SetFlag(3, flag3);
-        arr->SetFlag(5, flag5);
-        if (value >= 0)
-        {
-            arr->SetFlag(5, 1);
-            arr->SetInteger(6, value);
-        }
-        arr->SetInteger(0, animationId);
-        self->AddSubAction(0x25, arr, front, 0, 0);
-        return 1;
-    }
-    return 0;
 }
 
 // From src/Game/0x006984F0_CCObject_GetProjectileQueue.cpp
@@ -4081,24 +3976,9 @@ bool CCObject::ShouldShowInteractiveEffect()
     return false;
 }
 
-SubActionProgress *CCObject::GetOrCreateSubActionProgress()
-{
-    return 0;
-}
-
 float CCObject::PersonalSpace()
 {
     return 0.0f;
-}
-
-bool CCObject::InMeleeReach(CCCreature *, Math::Vector4f *)
-{
-    return true;
-}
-
-short CCObject::GetAction(unsigned int)
-{
-    return 0;
 }
 
 void CCObject::ConsumeAmmunition()
@@ -4118,10 +3998,6 @@ void CCObject::OnCommandStarted(int)
 }
 
 void CCObject::PlayImpactSound(int, int)
-{
-}
-
-void CCObject::SetCurrentHealth(int, int)
 {
 }
 

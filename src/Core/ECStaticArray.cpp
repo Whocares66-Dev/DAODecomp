@@ -3,10 +3,6 @@
 #include "Pathfinding/AreaGridMap.h"
 #include "ECMemory/ECMemory.h"
 
-// FUNCTION: 0x00652550 FixedArray<float>::At
-extern __declspec(selectany) float *(FixedArray<float>::*const g_floatArrayAt)(unsigned int) const =
-    &FixedArray<float>::At;
-
 // FUNCTION: 0x0074BF00
 template <> FixedArray<Math::Vector4f>::FixedArray(unsigned int size)
 {

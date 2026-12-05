@@ -8,7 +8,7 @@ unsigned int CharGenSelectRaceMessage::GetType::s_guard;
 // From
 // src/Messaging/0x00734920_CharGenSelectRaceMessage_CharGenSelectRaceMessage.cpp
 // FUNCTION: 0x00734920
-inline CharGenSelectRaceMessage::CharGenSelectRaceMessage()
+CharGenSelectRaceMessage::CharGenSelectRaceMessage()
 {
     creatureId = 0;
     previousRaceId = 0;
@@ -60,13 +60,6 @@ void *CharGenSelectRaceMessage::GetName()
 {
     static ECBase::ECString s_name(L"CharGenSelectRaceMessage");
     return &s_name;
-}
-
-// From src/Messaging/0x00735C10_CharGenSelectRaceMessage_Create.cpp
-// FUNCTION: 0x00735C10
-void *CharGenSelectRaceMessage::Create()
-{
-    return new CharGenSelectRaceMessage();
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)

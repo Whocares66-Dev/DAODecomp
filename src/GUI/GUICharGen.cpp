@@ -1,4 +1,3 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHs /Gy /GF /MT /GR
 #include "GUI/GUICharGen.h"
 #include "GUI/GUIPaperdoll.h"
 #include "GUI/AppearanceSlider.h"
@@ -225,30 +224,6 @@ typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGen
 template <> inline CharGenStartAppearanceHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage);
-}
-
-// From
-// src/GUI/0x00734390_GUI_GUICharGen_HandleMessage_CharGenUploadInfoMessage.cpp
-// FUNCTION: 0x00734390
-bool GUI::GUICharGen::HandleMessage_CharGenUploadInfoMessage(void *msg)
-{
-    if (paperdoll110 != 0)
-    {
-        paperdoll110->UpdateCharacterPortrait();
-        Online::UploadCharacterInfo(false);
-        return true;
-    }
-    return false;
-}
-
-// From src/GUI/0x007343C0_GUI_GUICharGen_UpdatePaperdoll.cpp
-// FUNCTION: 0x007343C0
-void GUI::GUICharGen::UpdatePaperdoll(float dt)
-{
-    if (paperdoll110 != 0)
-    {
-        paperdoll110->Update(dt);
-    }
 }
 
 // FUNCTION: 0x00734560

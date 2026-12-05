@@ -55,13 +55,6 @@ MapLocationConnection::~MapLocationConnection()
 {
 }
 
-// FUNCTION: 0x00652600
-void MapLocation::SetLocName(void *update)
-{
-    static_cast<const LocString *>(update)->CopyTo(name.GetValueAddress());
-    name.NotifyObservers();
-}
-
 // FUNCTION: 0x007F6A80
 void MapLocation::RegisterObject(int ownerMapId)
 {

@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00733BF0..0x00734360 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00733BF0..0x007343E0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "GUI/GUICharGenBase.h"
@@ -70,7 +70,7 @@ namespace GUI
 // The inherited declaration returns int, but this override leaves EAX
 // unspecified.
 
-} // namespace GUI
+}
 
 Messages::ClassInfo GUI::GUILevelUp::s_classInfo = {-1, 0};
 
@@ -104,6 +104,31 @@ static __forceinline void LinkGameMessage(unsigned int &guard, Messages::ClassIn
         }
         info.parent = &Messages::GameMessage::s_classInfo;
     }
+}
+
+#include "GUI/IPaperdollLister.h"
+
+namespace Online
+{
+void __cdecl UploadCharacterInfo(bool silent);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, ImportHeroMessage,
+                                                        &GUI::GUICharGen::HandleMessage>
+    ImportHeroHandler;
+
+template <> inline ImportHeroHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_ImportHeroMessage);
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenStartAppearanceSceneMessage,
+                                                        &GUI::GUICharGen::HandleMessage>
+    CharGenStartAppearanceHandler;
+
+template <> inline CharGenStartAppearanceHandler::MemberFunctionMessageHandler()
+{
+    SetHandlerFn(&GUI::GUICharGen::HandleMessage_CharGenStartAppearanceSceneMessage);
 }
 
 namespace GUI
@@ -185,16 +210,8 @@ SmartData::SmartObject *GUICharGenBase::Clone()
     return new GUICharGenBase(*this);
 }
 
-} // namespace GUI
-
-namespace GUI
-{
 void __fastcall WriteHeroStatsXml(GUIPaperdoll *paperdoll);
 
-}
-
-namespace GUI
-{
 // FUNCTION: 0x00734080
 SmartData::SmartObject *GUILevelUp::Clone()
 {
@@ -228,4 +245,40 @@ GUILevelUp::GUILevelUp() : GUICharGenBase(L"LevelUp", 8)
     SmartData::TokenManager::Get()->RegisterToken(L"GUILevelUp", this);
     MessageFactoryRegistry::Get()->RegisterText<CharGenSelectLevelupClassMessage>(L"CharGenSelectLevelupClassMessage");
 }
+
 } // namespace GUI
+
+// From src/GUI/0x00734360_GUI_IPaperdollLister_IPaperdollLister.cpp
+// FUNCTION: 0x00734360
+inline __declspec(noinline) GUI::IPaperdollLister::~IPaperdollLister()
+{
+}
+
+void dao_emit_IPaperdollLister_dtor(GUI::IPaperdollLister *p)
+{
+    p->GUI::IPaperdollLister::~IPaperdollLister();
+}
+
+// From
+// src/GUI/0x00734390_GUI_GUICharGen_HandleMessage_CharGenUploadInfoMessage.cpp
+// FUNCTION: 0x00734390
+bool GUI::GUICharGen::HandleMessage_CharGenUploadInfoMessage(void *msg)
+{
+    if (paperdoll110 != 0)
+    {
+        paperdoll110->UpdateCharacterPortrait();
+        Online::UploadCharacterInfo(false);
+        return true;
+    }
+    return false;
+}
+
+// From src/GUI/0x007343C0_GUI_GUICharGen_UpdatePaperdoll.cpp
+// FUNCTION: 0x007343C0
+void GUI::GUICharGen::UpdatePaperdoll(float dt)
+{
+    if (paperdoll110 != 0)
+    {
+        paperdoll110->Update(dt);
+    }
+}

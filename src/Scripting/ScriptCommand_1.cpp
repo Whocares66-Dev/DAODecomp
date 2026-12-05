@@ -4,20 +4,99 @@
 #define LOCSTRING_ASSIGN
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
+#define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
+#define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
+#include "AutoLevelUpMessage.h"
+#include "Messages/DataStream.h"
+#include "ECBase/ECString.h"
+#include <new>
 
-#include "CScriptLocation.h"
-#include "CResGFF.h"
-#include "GUI/GUITournamentScoreboard.h"
-#include "GUI/TournamentScoreboardEntry.h"
+Messages::ClassInfo AutoLevelUpMessage::s_classInfo = {-1, 0};
+
+int AutoLevelUpMessage::GetType::s_guard;
+
+#include "OpenStoreMessage.h"
+
+Messages::ClassInfo OpenStoreMessage::s_classInfo = {-1, 0};
+
+unsigned int OpenStoreMessage::GetType::s_guard;
+
+#include "CVirtualMachineCommands.h"
 #include "ScriptCommand.h"
 #include "EngineServices.h"
+#include "CVirtualMachineCmdImplementer.h"
+#include "CScriptEvent.h"
+#include "CScriptLocation.h"
+#include "Command.h"
+#include "CResGFF.h"
+#include "CGameEffect.h"
+#include <CNetLayer.h>
+#include <string.h>
+#include "CClientExoApp.h"
+#include "EclipseGame.h"
+#include "CommandPool.h"
+#include "CSCommandHandler.h"
+#include "CTlkTable.h"
+#include "AIMaster.h"
+#include "CGameObject.h"
+#include "CCObject.h"
+
+void operator delete(void *p) throw();
+
+class CNetLayer;
+
+extern CClientExoApp *g_clientExoApp;
+
+#include "VMCommandHandler.h"
+#include "ECBase/ECDynArray.h"
+#include "CCArea.h"
+#include "CCModule.h"
+#include "CDataArrays.h"
+#include "LocString.h"
+
+extern CTlkTable *g_tlkTable;
+
+extern const bool DAT_00AF1110;
+
+static __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
+{
+    table->tlkFlag = DAT_00AF1110;
+    table->GetString(id, out, 0);
+}
+
+__forceinline ECBase::ECString LookupText(int id)
+{
+    ECBase::ECString tmp;
+    g_tlkTable->tlkFlag = DAT_00AF1110;
+    g_tlkTable->GetString(id, static_cast<ECBase::ECString *>(&tmp), 0);
+    return tmp;
+}
+
+struct ReportString
+{
+    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    __forceinline ECBase::ECString &value()
+    {
+        return *(ECBase::ECString *)storage;
+    }
+    __forceinline ReportString(const char *text)
+    {
+        value().ECString::ECString(text);
+    }
+    __forceinline ~ReportString()
+    {
+        value().~ECString();
+    }
+};
+
+#include "GUI/GUITournamentScoreboard.h"
+#include "GUI/TournamentScoreboardEntry.h"
 #include <string>
 #include "CVirtualMachine.h"
 #include <windows.h>
 
 extern "C" unsigned long __stdcall GetTickCount();
 
-#include "ECBase/ECString.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include "RandomGenerator.h"
 #include <stdlib.h>
@@ -26,8 +105,6 @@ extern "C" unsigned long __stdcall GetTickCount();
 #include "Math/Vector3.h"
 #include <dao_x87.h>
 #pragma inline_depth(1)
-#include <LocString.h>
-#include "CDataArrays.h"
 #undef GetObject
 #include "CAmbientDialogManager.h"
 #include "SoundManager.h"
@@ -39,9 +116,7 @@ extern "C" unsigned long __stdcall GetTickCount();
     void *FindResource(void *name)
 #include "Renderer/FrameBufferEffects.h"
 #undef Refresh
-#include "EclipseGame.h"
 #include "OnlineFeatures.h"
-#include "CClientExoApp.h"
 #include "EC/WorldTimer.h"
 #include "C2DASource.h"
 #include "CRules.h"
@@ -49,23 +124,17 @@ extern "C" unsigned long __stdcall GetTickCount();
     LoadEnvironmentTables();                                                                                           \
     void *FindTableByName(void *name)
 #undef LoadEnvironmentTables
-#include "CTlkTable.h"
 #include "SmartData/Attribute.h"
-#include "CCModule.h"
 #include "CCItem.h"
 #pragma inline_depth(8)
 #include "AttachRuneToItemMessage.h"
-#include "CCObject.h"
 #include "CCCreature.h"
 #include "CCCombatData.h"
-#include "CGameObject.h"
-#include "CCArea.h"
 #include "EffectsHolder.h"
 #include "RootMotion.h"
 #include "AnimBase.h"
 #include "ScriptVariableTable.h"
 #include "ScriptVariableKey.h"
-#include "AIMaster.h"
 #include "CClientOptions.h"
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
@@ -131,13 +200,9 @@ void ForScript_PreloadCharGen();
 
 Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 
-extern CClientExoApp *g_clientExoApp;
-
 extern CRules *g_rules;
 
 extern CTlkTable *g_tlkTable;
-
-extern const bool DAT_00AF1110;
 
 extern const bool DAT_00AF1111;
 
@@ -162,18 +227,19 @@ struct __declspec(align(16)) Vec3
 
 extern const float g_lineOfSightEyeHeight;
 
-#include "Command.h"
-#include "CommandPool.h"
-#include "CSCommandHandler.h"
+#include "ShowPartyPickerMessage.h"
+
+Messages::ClassInfo ShowPartyPickerMessage::s_classInfo = {-1, 0};
+
+unsigned int ShowPartyPickerMessage::GetType::s_guard;
+
 #include "DetachRuneFromItemMessage.h"
-#include <new>
 #include "ItemMove.h"
 #include "GameModeDialogData.h"
 #include "CCParty.h"
 #include "ResRef.h"
 #include "Math/Vector4f.h"
 #include "Console/Console.h"
-#include "CScriptEvent.h"
 #include "CResRef.h"
 #include "GameModeController.h"
 #include "PlotManager.h"
@@ -182,7 +248,6 @@ extern const float g_lineOfSightEyeHeight;
 #include "Journal.h"
 #include "MapLocation.h"
 #include "SaveGame.h"
-#include "CGameEffect.h"
 #include "ThreatTable.h"
 #include "Store.h"
 #include "CAppearance.h"
@@ -244,15 +309,12 @@ extern const float g_lineOfSightEyeHeight;
 #include "CProjectile.h"
 #include "GUI/InvokeCallbackMessage.h"
 #include "DisplayFloatyMessage.h"
-#include "ShowPartyPickerMessage.h"
 #include "ShowCraftingGUIMessage.h"
 #include "GUI/GoToJournalPRCTabMessage.h"
 #include "CameraControllerExplore.h"
 #include "ModuleResourceManager.h"
-#include "ECBase/ECDynArray.h"
 #include "General/Token.h"
 #include "SmartData/TokenManager.h"
-#include "AutoLevelUpMessage.h"
 #include "GameModeCharGen.h"
 #include "GUI/GUICharGen.h"
 #include "GUI/GUILevelUp.h"
@@ -264,7 +326,6 @@ extern const float g_lineOfSightEyeHeight;
 #include "GUI/ShowContainerGUIMessage.h"
 #include "SEffectsHolder.h"
 #include "GdaTables.h"
-#include "OpenStoreMessage.h"
 #include "GameModeMovie.h"
 #include "ArrivalPoint.h"
 #include "GUI/GUIChampionshipScoreboard.h"
@@ -355,11 +416,6 @@ class InventoryFlagsGuard
 // The inline message lifetime in this command tears down the Message base
 // directly.
 class CraftingMessageScope;
-
-inline void *operator new(size_t, CraftingMessageScope *storage) throw()
-{
-    return storage;
-}
 
 class CraftingMessageScope
 {
@@ -476,11 +532,6 @@ static __forceinline float ReadManaOrStaminaTotal(CreatureProperties &properties
     return 0.0f;
 }
 
-static __forceinline unsigned int FirstObjectId(ECBase::ECDynArray<unsigned int> &objects) throw()
-{
-    return *static_cast<unsigned int *>(objects.At(0));
-}
-
 extern ECBase::ECString g_emptyString;
 
 namespace ECResMan
@@ -557,6 +608,354 @@ struct RawScriptVariableKey
     }
 };
 
+extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
+
+#include "TakeScreenshotMessage.h"
+#include "VC8StringOperations.h"
+
+#include "AnimationEvent.h"
+#include "AnimModelLods.h"
+#include "Graphics/IBaseObject.h"
+#include "CRoom.h"
+#include "Gff4/StructReader.h"
+#include "Quaternion.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/Template.h"
+#include "CurrentActionQueue.h"
+#include "CSSubActionHandler.h"
+#include "SubAction.h"
+#include "ClientAIMaster.h"
+#include "VisualEffectParams.h"
+#include "ObjectTimer.h"
+#include "LodManager.h"
+#include "AnimationRequest.h"
+#include "Animation/AnimationManager.h"
+#include "VfxManager.h"
+#include "GraphicsStructures/Object.h"
+#include "ObjectMap.h"
+#include "EventListener.h"
+#include "SubActionPool.h"
+#include "AnimationPlacement.h"
+#include "ItemRepository.h"
+#include "SpellRimSlots.h"
+#include "Input.h"
+#include "LookAt.h"
+#include "Graphics/IAnimatable.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/ICamera.h"
+#include "Math/Plane.h"
+#include "Math/Vector3f.h"
+#include <float.h>
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern const unsigned char DAT_00B59407;
+
+extern unsigned char g_objectGlowEnabled;
+
+#include "World.h"
+#include "WideStringStream.h"
+#include "GameModeLoadingState.h"
+#include "AnimEvent.h"
+#include "CommandParameterBlock.h"
+
+template __declspec(noinline)
+WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
+
+namespace
+{
+class ScopedVisualEffectParams : public VisualEffectParams
+{
+  public:
+    ScopedVisualEffectParams()
+    {
+        f0 = 0;
+        owner = -1;
+        scale = 1.0f;
+        tint = 0;
+    }
+    ~ScopedVisualEffectParams()
+    {
+        ReleaseTint();
+    }
+};
+
+} // namespace
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+namespace Lod
+{
+unsigned char __cdecl IsModelLevelAtMost2(void *object);
+
+}
+
+extern LodManager g_lodManager;
+
+typedef ECBase::ECList<Command *>::Cursor CommandCursor;
+
+namespace std
+{
+template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
+
+template __declspec(noinline) void list<unsigned int>::pop_front();
+
+} // namespace std
+
+class Commands
+{
+  public:
+    int Start(void *a, void *b); // 0x0064A500
+    void End(int a);             // 0x0064A510
+};
+
+bool IsLogSuppressed();
+
+namespace std
+{
+template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
+
+template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const &);
+
+} // namespace std
+
+void *operator new(unsigned int size);
+
+void operator delete(void *p);
+
+extern CVirtualMachine *g_pVirtualMachine;
+
+extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
+
+template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
+
+template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
+
+template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
+
+template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
+
+static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
+                                                  const ECBase::ECList<Command *>::Cursor *__restrict position)
+{
+    if (position->second)
+    {
+        return *position->first;
+    }
+    return queue.defaultValue;
+}
+
+template <class T> __forceinline void DeleteAndClear(T *&ptr)
+{
+    if (ptr)
+    {
+        delete ptr;
+        ptr = 0;
+    }
+}
+
+template <>
+inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
+                                                                                const int &_Val)
+{
+    size_type _Off = size() == 0 ? 0 : _Where - begin();
+    const int saved = _Val;
+    insert(_Where, (size_type)1, saved);
+    return (begin() + _Off);
+}
+
+__forceinline int MaxInt(int a, int b)
+{
+    return a < b ? b : a;
+}
+
+template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
+
+#include "EquipSlotKey.h"
+#include "CSAreaList.h"
+#include "CResIFO.h"
+#include "SharedCharacterStage.h"
+#include "Resources.h"
+#include "ScriptCache.h"
+#include "Core/Vector.h"
+#include "Gff4/ImageView.h"
+#include "GameModeLoading.h"
+#include "GameModeLoadingData.h"
+#include "OfferManager.h"
+#include "WorldDatabase.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
+
+template <>
+inline __declspec(noinline) void ECBase::ECDynArray<EventListenerEntry *>::InsertAt(EventListenerEntry *const &value,
+                                                                                    unsigned int index)
+{
+    if (index < this->size())
+        this->insert(this->begin() + index, value);
+    else
+        this->push_back(value);
+}
+
+// The exe inlines the release (PreloadCifResources 0x00602780).
+inline Resources::~Resources()
+{
+    Release();
+}
+
+typedef std::pair<ECBase::ECString, ECBase::ECString> MiniMapPair;
+
+template __declspec(noinline) std::vector<MiniMapPair>::vector(const std::vector<MiniMapPair> &);
+
+template <>
+__forceinline ECBase::ECDynArray<MiniMapPair>::ECDynArray(const ECDynArray &other) : std::vector<MiniMapPair>(other)
+{
+}
+
+void __cdecl _invalid_parameter_noinfo();
+
+extern const unsigned char DAT_00B593FA;
+
+extern const unsigned char DAT_00B59402;
+
+extern const unsigned int DAT_00AF0468;
+
+template <class T> static __forceinline T &DynArrayGetNoCheck(ECBase::ECDynArray<T> &arr, unsigned int i)
+{
+    if (i < arr.InlineSize())
+    {
+        _ReadWriteBarrier();
+        return *(T *)(i * sizeof(T) + (char *)arr.RawFirstRef());
+    }
+    return ECBase::ECDynArray<T>::s_default;
+}
+
+template <class T> static __forceinline bool DynArrayIsValid(const ECBase::ECDynArray<T> &arr, unsigned int i)
+{
+    return arr.RawFirst() != 0 && i < arr.InlineSize();
+}
+
+template <class T> static __forceinline unsigned VolatileDynSize(volatile ECBase::ECDynArray<T> *arr)
+{
+    ECBase::ECDynArray<T> *nc = const_cast<ECBase::ECDynArray<T> *>(arr);
+    T *p = *static_cast<T *volatile *>(&nc->RawFirstRef());
+    return p ? (unsigned)(*static_cast<T *volatile *>(&nc->RawLastRef()) - p) : 0;
+}
+
+template <class T> static __forceinline T &VolatileDynAt(volatile ECBase::ECDynArray<T> *arr, unsigned index)
+{
+    if (index < VolatileDynSize(arr))
+        return const_cast<ECBase::ECDynArray<T> *>(arr)->RawFirst()[index];
+    return ECBase::ECDynArray<T>::s_default;
+}
+
+struct SmallImage
+{
+    unsigned char *data;
+    unsigned size;
+    SmallImage(void *d, unsigned s) : data((unsigned char *)d), size(s)
+    {
+    }
+};
+
+#include "RimLoadedMessage.h"
+#include "Pathfinding/AreaGridMap.h"
+#include "ClientScriptCommand.h"
+
+Messages::ClassInfo GUI::InvokeCallbackMessage::s_classInfo = {-1, 0};
+
+unsigned int GUI::InvokeCallbackMessage::GetType::s_guard;
+
+// From src/Messaging/0x0064DC30_AutoLevelUpMessage_AutoLevelUpMessage.cpp
+// FUNCTION: 0x0064DC30
+inline __declspec(noinline) AutoLevelUpMessage::AutoLevelUpMessage(int value)
+{
+    this->value = value;
+}
+
+AutoLevelUpMessage *dao_emit_AutoLevelUpMessage_ctor(void *mem, int value)
+{
+    return ::new (mem) AutoLevelUpMessage(value);
+}
+
+// From src/Messaging/0x0064DC50_AutoLevelUpMessage_GetType.cpp
+// FUNCTION: 0x0064DC50
+void *AutoLevelUpMessage::GetType()
+{
+    if ((AutoLevelUpMessage::GetType::s_guard & 1) == 0)
+    {
+        AutoLevelUpMessage::GetType::s_guard = AutoLevelUpMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0064DC90_AutoLevelUpMessage_InitType.cpp
+// FUNCTION: 0x0064DC90
+void AutoLevelUpMessage::InitType()
+{
+    if ((AutoLevelUpMessage::GetType::s_guard & 1) == 0)
+    {
+        AutoLevelUpMessage::GetType::s_guard = AutoLevelUpMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x0064DCF0_OpenStoreMessage_GetType.cpp
+// FUNCTION: 0x0064DCF0
+void *OpenStoreMessage::GetType()
+{
+    if ((OpenStoreMessage::GetType::s_guard & 1) == 0)
+    {
+        OpenStoreMessage::GetType::s_guard = OpenStoreMessage::GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0064DD20_OpenStoreMessage_InitType.cpp
+// FUNCTION: 0x0064DD20
+void OpenStoreMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Scripting/0x0064DD40_CVirtualMachineCommands_Register.cpp
+// FUNCTION: 0x0064DD40
+void CVirtualMachineCommands::Register(int index, void *handler, const char *name)
+{
+    commandTable[index] = handler;
+}
+
+// From src/Scripting/0x0064DD60_CVirtualMachineCommands_ExecuteCommand.cpp
+// FUNCTION: 0x0064DD60
+int CVirtualMachineCommands::ExecuteCommand(int index, int arg)
+{
+    if (index < 0x35f && commandTable[index] != 0)
+    {
+        return ((int(__thiscall *)(void *, int, int))commandTable[index])(this, index, arg);
+    }
+    return -0x282;
+}
+
 // From src/Scripting/0x0064DD90_CScriptLocation_CScriptLocation_copy.cpp
 // FUNCTION: 0x0064DD90
 CScriptLocation &CScriptLocation::operator=(const CScriptLocation &src)
@@ -570,6 +969,77 @@ CScriptLocation &CScriptLocation::operator=(const CScriptLocation &src)
     area = src.area;
     return *this;
 }
+
+// FUNCTION: 0x0064DDD0
+ECBase::ECString CVirtualMachineCommands::GetGameDefinedStructureName(int type)
+{
+    if (type == 0)
+    {
+        return "event";
+    }
+    if (type == 1)
+    {
+        return "location";
+    }
+    if (type == 2)
+    {
+        return "command";
+    }
+    if (type == 3)
+    {
+        return "effect";
+    }
+    if (type == 4)
+    {
+        return "itemproperty";
+    }
+    if (type == 5)
+    {
+        return "player";
+    }
+    return "";
+}
+
+// From src/Messaging/0x0064DEA0_ShowPartyPickerMessage_GetType.cpp
+// FUNCTION: 0x0064DEA0
+void *ShowPartyPickerMessage::GetType()
+{
+    if ((ShowPartyPickerMessage::GetType::s_guard & 1) == 0)
+    {
+        ShowPartyPickerMessage::GetType::s_guard = ShowPartyPickerMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0064DEE0_ShowPartyPickerMessage_InitType.cpp
+// FUNCTION: 0x0064DEE0
+void ShowPartyPickerMessage::InitType()
+{
+    if ((ShowPartyPickerMessage::GetType::s_guard & 1) == 0)
+    {
+        ShowPartyPickerMessage::GetType::s_guard = ShowPartyPickerMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// The implicit destructor (a jump to Message's); the linker folds every message class's copy into this one.
+// FUNCTION: 0x0064DF40 ShowPartyPickerMessage::~ShowPartyPickerMessage
 
 // From src/Scripting/0x0064DF50_ScriptCommand_PRINTINTEGER.cpp
 // FUNCTION: 0x0064DF50
@@ -1183,6 +1653,80 @@ int ScriptCommand::StringToInt(int, int)
     return 0;
 }
 
+// From
+// src/Messaging/0x0064F5D0_DisplayFloatyMessage_DisplayFloatyMessage_FromArgs.cpp
+// FUNCTION: 0x0064F5D0
+DisplayFloatyMessage::DisplayFloatyMessage(int object, const ECBase::ECString &t, int style, int colour, float duration)
+    : objectId(object), text(t)
+{
+    this->style = style;
+    this->colour = colour;
+    this->duration = duration;
+}
+
+// From src/Messaging/0x0064F650_DisplayFloatyMessage_GetType.cpp
+// FUNCTION: 0x0064F650
+void *DisplayFloatyMessage::GetType()
+{
+    if ((DisplayFloatyMessage::GetType::s_guard & 1) == 0)
+    {
+        DisplayFloatyMessage::GetType::s_guard = DisplayFloatyMessage::GetType::s_guard | 1;
+        {
+            if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+            {
+                Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+                Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+            }
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0064F690_DisplayFloatyMessage_InitType.cpp
+// FUNCTION: 0x0064F690
+void DisplayFloatyMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x0064F6F0_DisplayFloatyMessage_Read.cpp
+// FUNCTION: 0x0064F6F0
+void DisplayFloatyMessage::Read(void *stream)
+{
+    Messages::DataStream *s = static_cast<Messages::DataStream *>(stream);
+    s->ReadUInt32(&this->objectId);
+    s->ReadString(&this->text);
+    s->ReadUInt32(&this->style);
+    s->ReadUInt32(&this->colour);
+    s->ReadFloat(&this->duration);
+}
+
+// From
+// src/Messaging/0x0064F740_DisplayFloatyMessage_DisplayFloatyMessage_constDisplayFloatyMessage.cpp
+// FUNCTION: 0x0064F740
+DisplayFloatyMessage::DisplayFloatyMessage(const DisplayFloatyMessage &other)
+    : Messages::GameMessage(other), objectId(other.objectId), text(other.text)
+{
+    style = other.style;
+    colour = other.colour;
+    duration = other.duration;
+}
+
 // From src/Scripting/0x0064F7C0_ScriptCommand_STRINGTOFLOAT.cpp
 // FUNCTION: 0x0064F7C0
 int ScriptCommand::STRINGTOFLOAT(int, int)
@@ -1208,6 +1752,34 @@ int ScriptCommand::OBJECTTOSTRING(int, int)
     if (g_pVirtualMachine->StackPushString(&s) == 0)
         return VMError::StackOverflow;
     return 0;
+}
+
+class __declspec(novtable) DisplayFloatyMessage;
+
+// From src/Messaging/0x0064F970_DisplayFloatyMessage_DisplayFloatyMessage.cpp
+// FUNCTION: 0x0064F970
+DisplayFloatyMessage::~DisplayFloatyMessage()
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void DisplayFloatyMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void DisplayFloatyMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void DisplayFloatyMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void DisplayFloatyMessage::vf20(int, int, int, int)
+{
 }
 
 // From src/Scripting/0x0064F9D0_ScriptCommand_VECTORTOSTRING.cpp
@@ -1358,7 +1930,8 @@ int ScriptCommand::STRINGLEFT(int, int)
     return 0;
 }
 
-// The script command calls this pool-string overload out of line.
+// Temporarily co-located with its sole caller (0x006502B0) until DAOAddressLibrary
+// renames 0x004C25D0 from std::basic_string::insert to ECBase::ECString::Insert.
 // FUNCTION: 0x004C25D0
 __declspec(noinline) void ECBase::ECString::Insert(const ECString &value, unsigned position)
 {
@@ -1600,6 +2173,120 @@ int ScriptCommand::SETEVENTSTRING(int, int)
         delete arr;
     return 0;
 }
+
+// From src/Messaging/0x00650CE0_TakeScreenshotMessage_TakeScreenshotMessage.cpp
+// FUNCTION: 0x00650CE0
+TakeScreenshotMessage::TakeScreenshotMessage() : Messages::GameMessage(), hideInterface(false)
+{
+}
+
+// From src/Messaging/0x00650D60_TakeScreenshotMessage_GetType.cpp
+// FUNCTION: 0x00650D60
+void *TakeScreenshotMessage::GetType()
+{
+    if ((TakeScreenshotMessage::GetType::s_guard & 1) == 0)
+    {
+        TakeScreenshotMessage::GetType::s_guard = TakeScreenshotMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00650DA0_TakeScreenshotMessage_InitType.cpp
+// FUNCTION: 0x00650DA0
+void TakeScreenshotMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00650E00_TakeScreenshotMessage_Read.cpp
+// FUNCTION: 0x00650E00
+void TakeScreenshotMessage::Read(void *stream)
+{
+    ((Messages::DataStream *)stream)->ReadBool(&this->hideInterface);
+    ((Messages::DataStream *)stream)->ReadString(&this->title);
+    ((Messages::DataStream *)stream)->ReadString(&this->description);
+    ((Messages::DataStream *)stream)->ReadString(&this->screenshotType);
+    ((Messages::DataStream *)stream)->ReadString(&this->storyEventIdText);
+}
+
+// From
+// src/Messaging/0x00650E50_TakeScreenshotMessage_TakeScreenshotMessage_constTakeScreenshotMessage.cpp
+// FUNCTION: 0x00650E50
+TakeScreenshotMessage::TakeScreenshotMessage(const TakeScreenshotMessage &other)
+    : Messages::GameMessage(other), hideInterface(other.hideInterface), title(other.title),
+      description(other.description), screenshotType(other.screenshotType), storyEventIdText(other.storyEventIdText)
+{
+}
+
+// The original destructor omits the derived vftable store.
+class __declspec(novtable) TakeScreenshotMessage;
+
+// From src/Messaging/0x00650EF0_TakeScreenshotMessage_TakeScreenshotMessage.cpp
+// FUNCTION: 0x00650EF0
+TakeScreenshotMessage::~TakeScreenshotMessage()
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void TakeScreenshotMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void TakeScreenshotMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void TakeScreenshotMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void TakeScreenshotMessage::vf20(int, int, int, int)
+{
+}
+
+// From src/Core/0x00650F70_General_Token_GetValue.cpp
+// FUNCTION: 0x00650F70
+// The token is the manager: GetObject 0x005C6230 is TokenManager's, called with
+// this; the key's id comes from the member table at +4 (slot 6, GetMemberId).
+unsigned int SmartData::TokenManager::GetObjectByName(unsigned int key)
+{
+    SmartData::IAttribute *tokensAttr = &tokens;
+    return (unsigned int)GetObject(tokensAttr->GetMemberId((void *)key));
+}
+
+// Force emission of the inline destructor for the per-file byte verifier.
+// Disabling inlining here also emits the scalar deleting destructor/vftable.
+#pragma inline_depth(0)
+
+void dao_emit_Token_destructor(General::Token *token)
+{
+    token->General::Token::~Token();
+}
+
+#pragma inline_depth()
 
 // From src/Scripting/0x00650F90_ScriptCommand_GETAREAFROMLOCATION.cpp
 // FUNCTION: 0x00650F90
@@ -1872,6 +2559,44 @@ int ScriptCommand::SHOWTUTORIAL(int, int)
     return (r != 0) ? 0 : VMError::StackUnderflow;
 }
 
+// FUNCTION: 0x006517B0
+bool __stdcall EffectMatcher::IdIs(CGameEffect *effect, int value)
+{
+    return effect->id == value;
+}
+
+// FUNCTION: 0x006517D0
+bool __stdcall EffectMatcher::CreatorIs(CGameEffect *effect, int value)
+{
+    return effect->creatorId == value;
+}
+
+// FUNCTION: 0x006517F0
+bool __stdcall EffectMatcher::AbilityIs(CGameEffect *effect, int value)
+{
+    return effect->abilityId == value;
+}
+
+// FUNCTION: 0x00651810
+bool __stdcall EffectMatcher::TypeIs(CGameEffect *effect, int value)
+{
+    return effect->effectType == value;
+}
+
+// FUNCTION: 0x00651830
+bool __stdcall EffectMatcher::IgnoreDeathIs(CGameEffect *effect, int value)
+{
+    return effect->GetIgnoreDeath() == value;
+}
+
+// FUNCTION: 0x00651850
+int __stdcall EffectMatcher::AbilityIsInjury(CGameEffect *effect, int)
+{
+    if (effect->abilityId > 500000 && effect->abilityId < 500100)
+        return 1;
+    return 0;
+}
+
 // From src/Scripting/0x00651880_ScriptCommand_FB_SETEFFECTRESOURCE.cpp
 // FUNCTION: 0x00651880
 int ScriptCommand::FB_SETEFFECTRESOURCE(int, int)
@@ -1917,6 +2642,14 @@ int ScriptCommand::FB_SETEFFECTENABLED(int, int)
             fx->SetEnabled(enabled != 0);
     }
     return 0;
+}
+
+// From src/Game/0x00651A90_CCObject_SetEventScript.cpp
+// FUNCTION: 0x00651A90
+void CCObject::SetEventScript(void *name)
+{
+    eventScriptName = *(ECBase::ECString *)name;
+    eventScriptSet = 1;
 }
 
 // From src/Scripting/0x00651AB0_ScriptCommand_GETPLATFORM.cpp
@@ -1974,18 +2707,6 @@ int ScriptCommand::UnlockAchievement(int id, int)
             EclipseGame::Get()->GetOnlineFeatures()->UnlockAchievementByIndex(index);
     }
     return 0;
-}
-
-// FUNCTION: 0x00652370
-void CCModule::SetSharedCharAreaName(ECBase::ECString name)
-{
-    sharedCharAreaName = name;
-}
-
-// FUNCTION: 0x006523D0
-void CCModule::SetSharedChar2DAName(ECBase::ECString name)
-{
-    partyPicker = name;
 }
 
 // From src/Scripting/0x00651CF0_ScriptCommand_GetHasAchievement.cpp
@@ -2120,4 +2841,567 @@ int ScriptCommand::ISPRC(int, int)
     if (g_pVirtualMachine->StackPushInteger(0) == 0)
         return VMError::StackOverflow;
     return 0;
+}
+
+// From src/Game/0x00652340_EquipSlotKey_EquipSlotKey.cpp
+// FUNCTION: 0x00652340
+EquipSlotKey::EquipSlotKey(int *pair)
+{
+    index = 0;
+    group = 0;
+    slot = pair[0];
+    weaponSet = pair[1];
+    unk10 = -1;
+    unk14 = -1;
+}
+
+// FUNCTION: 0x00652370
+void CCModule::SetSharedCharAreaName(ECBase::ECString name)
+{
+    sharedCharAreaName = name;
+}
+
+// FUNCTION: 0x006523D0
+void CCModule::SetSharedChar2DAName(ECBase::ECString name)
+{
+    partyPicker = name;
+}
+
+CCAreaOfEffectObject *CGameObject::AsAreaOfEffectObject()
+{
+    return 0;
+}
+
+int CGameObject::AsItem()
+{
+    return 0;
+}
+
+int CCModule::AsModule()
+{
+    return (int)this;
+}
+
+CCObject *CGameObject::AsObject()
+{
+    return 0;
+}
+
+CCPlaceable *CGameObject::AsPlaceable()
+{
+    return 0;
+}
+
+CCTrigger *CGameObject::AsTrigger()
+{
+    return 0;
+}
+
+CCWayPoint *CGameObject::AsWayPoint()
+{
+    return 0;
+}
+
+// FUNCTION: 0x00652550 FixedArray<float>::At
+extern __declspec(selectany) float *(FixedArray<float>::*const g_floatArrayAt)(unsigned int) const =
+    &FixedArray<float>::At;
+
+// From src/GUI/0x00652570_GUI_InvokeCallbackMessage_InvokeCallbackMessage.cpp
+// FUNCTION: 0x00652570
+GUI::InvokeCallbackMessage::InvokeCallbackMessage(const ECBase::ECString &movie, const ECBase::ECString &function,
+                                                  const ECBase::ECString &argument)
+    : Messages::GameMessage(), movieName(movie), functionName(function), argument(argument)
+{
+}
+
+// The original destructor omits the derived vftable store.
+
+namespace GUI
+{
+class __declspec(novtable) InvokeCallbackMessage;
+
+}
+
+// FUNCTION: 0x00652600
+void MapLocation::SetLocName(void *update)
+{
+    static_cast<const LocString *>(update)->CopyTo(name.GetValueAddress());
+    name.NotifyObservers();
+}
+
+// From src/Messaging/0x00652650_AutoLevelUpMessage_Clone.cpp
+// FUNCTION: 0x00652650
+void *AutoLevelUpMessage::Clone()
+{
+    return new AutoLevelUpMessage(*this);
+}
+
+// From src/Messaging/0x006526C0_AutoLevelUpMessage_GetName.cpp
+// FUNCTION: 0x006526C0
+void *AutoLevelUpMessage::GetName()
+{
+    static ECBase::ECString s_name(L"AutoLevelUpMessage");
+    return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void AutoLevelUpMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void AutoLevelUpMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void AutoLevelUpMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void AutoLevelUpMessage::vf20(int, int, int, int)
+{
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void AutoLevelUpMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&value);
+}
+
+// FUNCTION: 0x00652730
+void GUI::GUILoading::ForScript_SetLoadHint(LocString *hint)
+{
+    hint->CopyTo(GUILoading_data.GetValueAddress());
+    GUILoading_data.NotifyObservers();
+}
+
+// From src/Messaging/0x00652780_OpenStoreMessage_Clone.cpp
+// FUNCTION: 0x00652780
+void *OpenStoreMessage::Clone()
+{
+    return new OpenStoreMessage(*this);
+}
+
+// From src/Messaging/0x006527F0_OpenStoreMessage_GetName.cpp
+// FUNCTION: 0x006527F0
+void *OpenStoreMessage::GetName()
+{
+    static ECBase::ECString s_name(L"OpenStoreMessage");
+    return &s_name;
+}
+
+// From
+// src/Scripting/0x00652860_CVirtualMachineCommands_CVirtualMachineCommands.cpp
+// FUNCTION: 0x00652860
+CVirtualMachineCommands::~CVirtualMachineCommands() throw()
+{
+    if (commandTable != 0)
+    {
+        operator delete(commandTable);
+        commandTable = 0;
+    }
+}
+
+// FUNCTION: 0x00652890
+void CVirtualMachineCommands::ReportError(void *scriptName, int error)
+{
+    ECBase::ECString unused;
+    ECBase::ECString name;
+    CCObject *obj = g_clientExoApp->GetObjectById(selfId);
+    if (obj != 0)
+    {
+        name = obj->tagText;
+    }
+}
+
+// From
+// src/Scripting/0x00652940_CVirtualMachineCommands_SaveGameDefinedStructure.cpp
+// FUNCTION: 0x00652940
+int CVirtualMachineCommands::SaveGameDefinedStructure(int type, void *structure, void *gff, void *gffStruct)
+{
+    int kind = type;
+    int buf[3];
+    ((CResGFF *)gff)->AddStructField(&type, gffStruct, "GameDefinedStrct", kind);
+    if (kind == 0)
+    {
+        return ((CScriptEvent *)structure)->WriteToResGFF(gff, (unsigned int)&type);
+    }
+    if (kind == 1)
+    {
+        return ((CScriptLocation *)structure)->WriteToGff(gff, &type);
+    }
+    if (kind == 2)
+    {
+        buf[0] = 0;
+        buf[1] = 0;
+        buf[2] = 0;
+        return ((Command *)structure)->Write((CResGFF *)gff, &type, *(Gff4::BlockRef *)buf);
+    }
+    if (kind == 3)
+    {
+        buf[0] = 0;
+        buf[1] = 0;
+        buf[2] = 0;
+        ((CGameEffect *)structure)->WriteToSave(gff, (unsigned int)&type, buf);
+        return kind - 2;
+    }
+    if (kind == 4)
+    {
+        buf[0] = 0;
+        buf[1] = 0;
+        buf[2] = 0;
+        ((CGameEffect *)structure)->WriteToSave(gff, (unsigned int)&type, buf);
+        return kind - 3;
+    }
+    if (kind == 5)
+    {
+        ((CResGFF *)gff)->WriteFieldDWORD(gffStruct, (unsigned int)structure, "PlayerID");
+        return kind - 4;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00652A60
+int CVirtualMachineCommands::LoadGameDefinedStructure(int type, void **out, void *reader, int fieldId)
+{
+    Gff4::BlockRef b;
+    int parent = (volatile int &)fieldId;
+    CResGFF *gff = (CResGFF *)(void *volatile &)reader;
+    gff->GetStruct(&fieldId, (unsigned int *)parent, "GameDefinedStrct");
+    if (type == 0)
+    {
+        CScriptEvent *p = new CScriptEvent();
+        *out = p;
+        return p->ReadFromResGFF(gff, (unsigned int)&fieldId);
+    }
+    if (type == 1)
+    {
+        CScriptLocation *p = new CScriptLocation();
+        *out = p;
+        return p->ReadFromGff(gff, (unsigned int)&fieldId);
+    }
+    if (type == 2)
+    {
+        CSCommandHandler *handler = g_clientExoApp->aiMaster->commandHandler;
+        reader = 0;
+        if (handler != 0)
+        {
+            Command *c = handler->NewCommand();
+            *out = c;
+            b.block = 0;
+            b.blockOffset = 0;
+            b.offset = 0;
+            reader = (void *)c->Read(gff, (int)&fieldId, b);
+        }
+        return (int)reader;
+    }
+    else if (type == 3)
+    {
+        CGameEffect *p = new CGameEffect(0);
+        *out = p;
+        b.block = 0;
+        b.blockOffset = 0;
+        b.offset = 0;
+        p->ReadFromSave(gff, (unsigned int)&fieldId, &b);
+        return 1;
+    }
+    else if (type == 4)
+    {
+        CGameEffect *p = new CGameEffect(0);
+        *out = p;
+        Gff4::BlockRef b;
+        b.block = 0;
+        b.blockOffset = 0;
+        b.offset = 0;
+        p->ReadFromSave(gff, (unsigned int)&fieldId, &b);
+        return 1;
+    }
+    else if (type == 5)
+    {
+        *out = (void *)gff->ReadFieldDWORD((void *)parent, "PlayerID", (int *)&reader, 0);
+        return 1;
+    }
+    return 0;
+}
+
+// From
+// src/Scripting/0x00652CF0_CVirtualMachineCommands_CompareGameDefinedStructure.cpp
+// FUNCTION: 0x00652CF0
+int CVirtualMachineCommands::CompareGameDefinedStructure(int type, void *a, void *b)
+{
+    if (a != 0 && b != 0)
+    {
+        if (type == 0)
+        {
+            return ((CScriptEvent *)a)->Equals(b);
+        }
+        if (type == 1)
+        {
+            return (unsigned char)((CScriptLocation *)a)->Equals((const CScriptLocation *)b);
+        }
+        if (type == 2)
+        {
+            return ((Command *)a)->operator==(*(const Command *)b);
+        }
+        if (type == 3)
+        {
+            return ((CGameEffect *)a)->id == ((CGameEffect *)b)->id;
+        }
+        if (type == 4)
+        {
+            return ((CGameEffect *)a)->id == ((CGameEffect *)b)->id;
+        }
+        if (type == 5)
+        {
+            return a == b;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00652D60
+void *CVirtualMachineCommands::CreateGameDefinedStructure(int type)
+{
+    if (type == 0)
+    {
+        return new CScriptEvent();
+    }
+    if (type == 1)
+    {
+        return new CScriptLocation();
+    }
+    if (type == 2)
+    {
+        void *result = 0;
+        CSCommandHandler *handler = g_clientExoApp->aiMaster->commandHandler;
+        if (handler != 0)
+        {
+            result = handler->NewCommand();
+        }
+        return result;
+    }
+    if (type == 3)
+    {
+        return new CGameEffect(0);
+    }
+    if (type == 4)
+    {
+        return new CGameEffect(0);
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00652EA0
+void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status, void **outLabel, void **outValue)
+{
+    CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
+    ECBase::ECString *fourth;
+    ECBase::ECString *third;
+    ECBase::ECString *second = 0;
+    ECBase::ECString *first;
+    if (obj == 0)
+    {
+        *status = 0;
+        return;
+    }
+    first = new ECBase::ECString;
+    second = new ECBase::ECString;
+    third = new ECBase::ECString;
+    fourth = new ECBase::ECString;
+    ECBase::ECString s1;
+    GetText(g_tlkTable, 0x3c6, &s1);
+    *first = s1;
+    ECBase::ECString s2;
+    GetText(g_tlkTable, 0x1bd3, &s2);
+    *third = s2;
+    if (obj->AsModule())
+    {
+        ECBase::ECString t;
+        GetText(g_tlkTable, 0xbe9, &t);
+        *second = t;
+        *status = 1;
+        *outLabel = first;
+        *outValue = second;
+        delete third;
+        delete fourth;
+    }
+    else if (obj->AsArea())
+    {
+        ECBase::ECString t;
+        GetText(g_tlkTable, 0x1ccd, &t);
+        *second = t;
+        *status = 1;
+        *outLabel = first;
+        *outValue = second;
+        delete third;
+        delete fourth;
+    }
+    else if (obj->AsObject() != 0)
+    {
+        *fourth = obj->AsObject()->tagText;
+        *status = 2;
+        if (obj->GetCreature())
+        {
+            ECBase::ECString t;
+            GetText(g_tlkTable, 0x1c49, &t);
+            *second = t;
+        }
+        else if (obj->AsItem())
+        {
+            ECBase::ECString t;
+            GetText(g_tlkTable, 0x19ba, &t);
+            *second = t;
+        }
+        else if (obj->AsWayPoint())
+        {
+            ECBase::ECString t;
+            GetText(g_tlkTable, 0x19bc, &t);
+            *second = t;
+        }
+        else if (obj->AsTrigger())
+        {
+            ECBase::ECString t;
+            GetText(g_tlkTable, 0x1bff, &t);
+            *second = t;
+        }
+        else if (obj->AsPlaceable())
+        {
+            ECBase::ECString t;
+            GetText(g_tlkTable, 0xbea, &t);
+            *second = t;
+        }
+        else if (obj->AsAreaOfEffectObject())
+        {
+            ECBase::ECString t;
+            GetText(g_tlkTable, 0xbeb, &t);
+            *second = t;
+        }
+        else
+        {
+            ECBase::ECString t;
+            GetText(g_tlkTable, 0xbec, &t);
+            *second = t;
+        }
+        outLabel[0] = first;
+        outValue[0] = second;
+        outLabel[1] = third;
+        outValue[1] = fourth;
+    }
+    else
+    {
+        ECBase::ECString t;
+        GetText(g_tlkTable, 0xbec, &t);
+        *second = t;
+        *status = 1;
+        *outLabel = first;
+        *outValue = second;
+        delete third;
+        delete fourth;
+    }
+}
+
+// From src/Messaging/0x006533D0_ShowPartyPickerMessage_Clone.cpp
+// FUNCTION: 0x006533D0
+void *ShowPartyPickerMessage::Clone()
+{
+    return new ShowPartyPickerMessage(*this);
+}
+
+// Temporarily co-located with its sole caller (0x00653440) until DAOAddressLibrary
+// renames 0x004027F0 from ScriptDebugger::LaunchDebugServer to EclipseGame::LaunchDebugServer.
+// FUNCTION: 0x004027F0
+__declspec(noinline) bool EclipseGame::LaunchDebugServer()
+{
+    ECBase::ECString args;
+    ECBase::ECString path(L"utils/DebugServer.exe");
+    static_cast<EngineServices *>(EngineServices::Get())->LaunchProcess(path, args, false);
+    return true;
+}
+
+// FUNCTION: 0x00653440
+int CVirtualMachineCommands::ConnectDebugger()
+{
+    ECBase::ECString host("127.0.0.1");
+    int result = g_clientExoApp->netLayer->ConnectTcpSocket(0, &host, 0x1402);
+    EclipseGame *game = EclipseGame::Get();
+    if (result != 0)
+    {
+        game->InitDebugHooks();
+    }
+    else if (game->LaunchDebugServer())
+    {
+        result = g_clientExoApp->netLayer->ConnectTcpSocket(result, &host, 0x1402);
+        if (result != 0)
+            EclipseGame::Get()->InitDebugHooks();
+    }
+    return result;
+}
+
+// From src/Messaging/0x00653520_ShowPartyPickerMessage_GetName.cpp
+// FUNCTION: 0x00653520
+void *ShowPartyPickerMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ShowPartyPickerMessage");
+    return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void ShowPartyPickerMessage::Read(void *)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void ShowPartyPickerMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void ShowPartyPickerMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void ShowPartyPickerMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void ShowPartyPickerMessage::vf20(int, int, int, int)
+{
+}
+
+// From src/Scripting/0x00653590_CVirtualMachineCommands_DisconnectDebugger.cpp
+// FUNCTION: 0x00653590
+void CVirtualMachineCommands::DisconnectDebugger()
+{
+    g_clientExoApp->netLayer->CloseTcpSocket(0);
+    EclipseGame::Get()->InitDebugHooks();
+}
+
+// From src/Scripting/0x006535C0_CVirtualMachineCommands_SendToDebugger.cpp
+// FUNCTION: 0x006535C0
+void CVirtualMachineCommands::SendToDebugger(void *buffer, int length)
+{
+    g_clientExoApp->netLayer->SendTcpSocket(0, buffer, length);
+}
+
+// From src/Scripting/0x006535F0_CVirtualMachineCommands_ReceiveFromDebugger.cpp
+// FUNCTION: 0x006535F0
+int CVirtualMachineCommands::ReceiveFromDebugger(void *buffer, void *length)
+{
+    int local = 0;
+    CNetLayer *net = g_clientExoApp->netLayer;
+    int result = net->ReceiveTcpSocket(&local, buffer, length);
+    if (result != 0 && result != 1)
+    {
+        *(int *)length = 4;
+        **(char **)buffer = 0x44;
+        (*(char **)buffer)[1] = 0x30;
+        (*(char **)buffer)[2] = 0x58;
+        (*(char **)buffer)[3] = 0x65;
+        result = 1;
+    }
+    return result;
 }

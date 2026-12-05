@@ -35,12 +35,6 @@ void *EmitVectorUA4fGetAt(ECBase::ECDynArray<Math::VectorUA4f> *arr, unsigned in
     return arr->GetAt(index);
 }
 
-// FUNCTION: 0x006EEB10
-void __fastcall Vector_RemoveValue(std::vector<ECBase::ECString> *self, int, const ECBase::ECString *value)
-{
-    self->erase(std::remove(self->begin(), self->end(), *value), self->end());
-}
-
 // Member-function wrapper used by Animation_unit_02.cpp (folded in the exe with 0x008110F0).
 void Animation::Animation::AddScaledVector3(void *dest, void *vec, float scale)
 {

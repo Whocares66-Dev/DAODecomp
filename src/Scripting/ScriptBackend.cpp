@@ -54,13 +54,6 @@ template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CSc
     unsigned int);
 template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type);
 
-// FUNCTION: 0x00652730
-void GUI::GUILoading::ForScript_SetLoadHint(LocString *hint)
-{
-    hint->CopyTo(GUILoading_data.GetValueAddress());
-    GUILoading_data.NotifyObservers();
-}
-
 // FUNCTION: 0x0069F440
 void CCCreature::ForScript_InitHeartbeat(float interval)
 {

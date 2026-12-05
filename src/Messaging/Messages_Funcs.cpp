@@ -27,45 +27,7 @@ extern StringMap<unsigned int, ECBase::ECString> g_messageIdsByName;
 // From src/Messaging/0x004D1FC0_Messages_EnsureMessageSuffix.cpp
 namespace Messages
 {
-// FUNCTION: 0x004D1FC0
-ECBase::ECString EnsureMessageSuffix(const ECBase::ECString &name)
-{
-    ECBase::ECString result(name);
-    if (result.Right(7) != L"Message")
-    {
-        result.append(L"Message");
-    }
-    return result;
-}
 } // namespace Messages
-
-// From src/Messaging/0x004D20C0_Messages_Send.cpp
-// FUNCTION: 0x004D20C0
-bool Messages::Send(Message *message, MessageReceiver *receiver)
-{
-    if (receiver != 0)
-        return MessageRegistry::Get()->Dispatch(receiver, message);
-    return false;
-}
-
-// FUNCTION: 0x004D2320
-Messages::Message *Messages::FromText(const ECBase::ECString &text)
-{
-    InputStringDataStream stream;
-    stream.SetText(text);
-    ECBase::ECString name;
-    DataStream *input = &stream;
-    input->ReadString(&name);
-    name = EnsureMessageSuffix(name);
-    MessageFactoryRegistry *factory = MessageFactoryRegistry::Get();
-    unsigned int hash = Crc32Wide(name.c_str(), name.size());
-    Message *result = factory->CreateByHash(hash);
-    if (result != 0)
-    {
-        result->Read(&stream);
-    }
-    return result;
-}
 
 // From src/Messaging/0x004EDC90_Messages_StreamReadInt2.cpp
 namespace Messages
@@ -116,13 +78,6 @@ namespace Messages
 {
 void Post(void *message, void *receiver);
 } // namespace Messages
-
-// FUNCTION: 0x004D20E0
-void Messages::Post(void *message, void *receiver)
-{
-    PostedMessage m(static_cast<MessageReceiver *>(receiver), static_cast<Message *>(message));
-    MessageRegistry::Get()->Post(m);
-}
 
 // From src/Messaging/0x00524BE0_Messages_FromCallbackText.cpp
 namespace Messages
