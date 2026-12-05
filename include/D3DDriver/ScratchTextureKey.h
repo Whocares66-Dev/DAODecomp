@@ -5,7 +5,7 @@ namespace D3DDriver
 class ScratchTextureKey
 {
   public:
-    int operator<(const ScratchTextureKey &o) const;
+    bool operator<(const ScratchTextureKey &o) const;
     int width;  // +0x0
     int height; // +0x4
     int format; // +0x8

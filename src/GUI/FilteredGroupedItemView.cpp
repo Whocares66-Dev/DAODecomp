@@ -28,7 +28,7 @@ extern CClientOptions *g_ClientOptions;
 
 typedef FilteredGroupedItemView::Entry ItemViewEntry;
 
-typedef Map<int, ItemFilter *>::Tree FilterEntries;
+typedef Map<unsigned int, ItemFilter *>::Tree FilterEntries;
 
 typedef FilterEntries::_Mybase FilterTree;
 
@@ -378,7 +378,7 @@ void FilteredGroupedItemView::SetFilter(ItemFilter *filter)
 }
 
 // FUNCTION: 0x007FBBD0
-void FilteredGroupedItemView::SetFilterByKey(int key)
+void FilteredGroupedItemView::SetFilterByKey(unsigned int key)
 {
     SetFilter(filters.entries[key]);
 }

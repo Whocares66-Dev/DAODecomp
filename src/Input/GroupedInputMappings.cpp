@@ -141,6 +141,9 @@ ECBase::ECHashMap<int, Input::BindingList>::ECHashMap(Input::BindingList value)
 {
 }
 
+// Instantiated in src/Input/InputBinding.cpp after InputBinding::InputBinding (0x00891090).
+template <> ECBase::ECDynArray<Input::Binding>::ECDynArray(unsigned int);
+
 // FUNCTION: 0x00891BC0
 Input::Input() : bindings(0), map(BindingList(0))
 {

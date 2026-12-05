@@ -679,7 +679,7 @@ void CCParty::SendInventoryFullTelemetry(bool *added)
         return;
     }
     int count2 = loc->maxItems.Get();
-    int n = loc->ItemLocation::GetItemCount();
+    int n = loc->CountItems();
     if (n < count2)
     {
         return;

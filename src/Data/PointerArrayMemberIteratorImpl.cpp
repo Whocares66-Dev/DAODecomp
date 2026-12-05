@@ -469,7 +469,7 @@ void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Appearan
 // FUNCTION: 0x0073F8F0
 template <> bool SmartData::PointerArrayMemberIteratorImpl<Equipment>::IsValid()
 {
-    return index >= 0 && index < location->ItemLocation::GetItemCount();
+    return index >= 0 && index < location->CountItems();
 }
 
 // From
@@ -532,7 +532,7 @@ namespace SmartData
 {
 template <> bool PointerArrayMemberIteratorImpl<Backpack>::IsValid()
 {
-    return index >= 0 && index < location->ItemLocation::GetItemCount();
+    return index >= 0 && index < location->CountItems();
 }
 template <> void *PointerArrayMemberIteratorImpl<Backpack>::GetValue()
 {
@@ -709,7 +709,7 @@ template <> bool PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> >
 }
 template <> bool PointerArrayMemberIteratorImpl<Inventory>::IsValid()
 {
-    return index >= 0 && index < location->ItemLocation::GetItemCount();
+    return index >= 0 && index < location->CountItems();
 }
 template <> void *PointerArrayMemberIteratorImpl<Inventory>::GetValue()
 {
@@ -717,7 +717,7 @@ template <> void *PointerArrayMemberIteratorImpl<Inventory>::GetValue()
 }
 template <> bool PointerArrayMemberIteratorImpl<ItemRepository>::IsValid()
 {
-    return index >= 0 && index < location->ItemLocation::GetItemCount();
+    return index >= 0 && index < location->CountItems();
 }
 template <> void *PointerArrayMemberIteratorImpl<ItemRepository>::GetValue()
 {
@@ -725,7 +725,7 @@ template <> void *PointerArrayMemberIteratorImpl<ItemRepository>::GetValue()
 }
 template <> bool PointerArrayMemberIteratorImpl<PlotItems>::IsValid()
 {
-    return index >= 0 && index < location->ItemLocation::GetItemCount();
+    return index >= 0 && index < location->CountItems();
 }
 template <> void *PointerArrayMemberIteratorImpl<PlotItems>::GetValue()
 {
