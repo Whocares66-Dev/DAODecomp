@@ -24,6 +24,7 @@
 #include "OnlineFeatures.h"
 #include "CommitOptionsMessage.h"
 #include "MessageRegistry.h"
+#pragma hdrstop
 
 extern CClientOptions *g_ClientOptions;
 

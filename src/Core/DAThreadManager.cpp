@@ -7,17 +7,17 @@
 #include "ECLog.h"
 #include "EngineServices.h"
 #include "Graphics.h"
+#include "Multithreading/ThreadManager.h"
+#include "Multithreading/Task.h"
+#include "Multithreading/TaskQueue.h"
+#undef Yield
+#pragma hdrstop
 
 bool IsLogSuppressed();
 
 unsigned int g_renderThreadId;
 
 extern unsigned int g_streamingThreadId;
-
-#include "Multithreading/ThreadManager.h"
-#include "Multithreading/Task.h"
-#include "Multithreading/TaskQueue.h"
-#undef Yield
 
 inline Multithreading::TaskQueueVector::TaskQueueVector(unsigned int count) : ECBase::ECDynArray<TaskQueue *>(count)
 {

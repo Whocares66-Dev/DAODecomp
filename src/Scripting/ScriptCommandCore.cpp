@@ -806,6 +806,26 @@ Messages::ClassInfo GUI::InvokeCallbackMessage::s_classInfo = {-1, 0};
 
 unsigned int GUI::InvokeCallbackMessage::GetType::s_guard;
 
+// Temporarily co-located with its sole caller (0x00653440) until DAOAddressLibrary
+// renames 0x004027F0 from ScriptDebugger::LaunchDebugServer to EclipseGame::LaunchDebugServer.
+// FUNCTION: 0x004027F0
+__declspec(noinline) bool EclipseGame::LaunchDebugServer()
+{
+    ECBase::ECString args;
+    ECBase::ECString path(L"utils/DebugServer.exe");
+    static_cast<EngineServices *>(EngineServices::Get())->LaunchProcess(path, args, false);
+    return true;
+}
+
+// Temporarily co-located with its sole caller (0x006502B0) until DAOAddressLibrary
+// renames 0x004C25D0 from std::basic_string::insert to ECBase::ECString::Insert.
+// FUNCTION: 0x004C25D0
+__declspec(noinline) void ECBase::ECString::Insert(const ECString &value, unsigned position)
+{
+    if (position <= size())
+        insert(position, value, 0, npos);
+}
+
 // From src/Messaging/0x0064DC30_AutoLevelUpMessage_AutoLevelUpMessage.cpp
 // FUNCTION: 0x0064DC30
 inline __declspec(noinline) AutoLevelUpMessage::AutoLevelUpMessage(int value)
@@ -1869,15 +1889,6 @@ int ScriptCommand::STRINGLEFT(int, int)
     if (!g_pVirtualMachine->StackPushString(&r))
         return VMError::StackOverflow;
     return 0;
-}
-
-// Temporarily co-located with its sole caller (0x006502B0) until DAOAddressLibrary
-// renames 0x004C25D0 from std::basic_string::insert to ECBase::ECString::Insert.
-// FUNCTION: 0x004C25D0
-__declspec(noinline) void ECBase::ECString::Insert(const ECString &value, unsigned position)
-{
-    if (position <= size())
-        insert(position, value, 0, npos);
 }
 
 // FUNCTION: 0x006502B0
@@ -3213,17 +3224,6 @@ void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status,
 void *ShowPartyPickerMessage::Clone()
 {
     return new ShowPartyPickerMessage(*this);
-}
-
-// Temporarily co-located with its sole caller (0x00653440) until DAOAddressLibrary
-// renames 0x004027F0 from ScriptDebugger::LaunchDebugServer to EclipseGame::LaunchDebugServer.
-// FUNCTION: 0x004027F0
-__declspec(noinline) bool EclipseGame::LaunchDebugServer()
-{
-    ECBase::ECString args;
-    ECBase::ECString path(L"utils/DebugServer.exe");
-    static_cast<EngineServices *>(EngineServices::Get())->LaunchProcess(path, args, false);
-    return true;
 }
 
 // FUNCTION: 0x00653440
