@@ -25,35 +25,6 @@ class PhysicsActor;
 class PhysicsCloth;
 class ShapePrototype;
 } // namespace Physics
-namespace PhysicsObjectStorage
-{
-template <class T> class vector;
-template <> class vector<Physics::ShapePrototype *>
-{
-  public:
-    Physics::ShapePrototype **first;
-    Physics::ShapePrototype **last;
-    Physics::ShapePrototype **end;
-    __forceinline unsigned size() const
-    {
-        if (first == 0)
-            return 0;
-        return last - first;
-    }
-    __forceinline Physics::ShapePrototype *&at(unsigned i) const
-    {
-        if (!(i < size()))
-            _invalid_parameter_noinfo();
-        return first[i];
-    }
-    __forceinline Physics::ShapePrototype *&operator[](unsigned i) const
-    {
-        if (i < size())
-            return at(i);
-        return ECBase::ECDynArray<Physics::ShapePrototype *>::s_default;
-    }
-};
-} // namespace PhysicsObjectStorage
 class Quaternion; // Quaternion.h (pointers only here)
 namespace ECBase
 {
@@ -63,213 +34,6 @@ class ECString;
 #include "Physics/IPhysicsObject.h"
 #include "Physics/RigidBodyPrototype.h"
 #include "Physics/PhysicsActor.h"
-namespace PhysicsObjectStorage
-{
-// the physics object's actor and cloth arrays: ECBase::ECDynArray, with the
-// checked walks PhysicsObject.cpp's functions inline (the exe's code; a derived
-// class reads the vector's protected words)
-template <class T> class vector : public ECBase::ECDynArray<T>
-{
-  public:
-    vector(unsigned);
-    typedef std::_Vector_iterator<T, std::allocator<T> > iterator;
-    __forceinline iterator begin()
-    {
-        return iterator(this->_Myfirst, this);
-    }
-    __forceinline iterator end()
-    {
-        return iterator(this->_Mylast, this);
-    }
-    __forceinline T &front()
-    {
-        return *begin();
-    }
-    __forceinline T &back()
-    {
-        return *(end() - 1);
-    }
-    __forceinline unsigned size() const
-    {
-        return this->_Myfirst == 0 ? 0 : this->_Mylast - this->_Myfirst;
-    }
-    __forceinline T &at(unsigned i)
-    {
-        if (!(i < size()))
-            _invalid_parameter_noinfo();
-        return *(this->_Myfirst + i);
-    }
-    __forceinline T &operator[](unsigned i)
-    {
-        if (i < size())
-            return at(i);
-        return ECBase::ECDynArray<T>::s_default;
-    }
-    __forceinline T *GetAt(unsigned i)
-    {
-        return i < size() ? &at(i) : &ECBase::ECDynArray<T>::s_default;
-    }
-    T *GetData()
-    {
-        return size() ? &front() : 0;
-    }
-    T *GetEnd()
-    {
-        return size() ? &back() + 1 : 0;
-    }
-    struct Iter
-    {
-        vector *owner;
-        T *ptr;
-        __forceinline Iter(vector *v, T *p) : owner(v), ptr(p)
-        {
-        }
-        __forceinline Iter &operator-=(int n)
-        {
-            if (ptr - n > owner->_Mylast || ptr - n < owner->_Myfirst)
-                _invalid_parameter_noinfo();
-            ptr -= n;
-            return *this;
-        }
-        __forceinline Iter operator-(int n) const
-        {
-            Iter t = *this;
-            t -= n;
-            return t;
-        }
-        __forceinline T &operator*()
-        {
-            if (ptr >= owner->_Mylast)
-                _invalid_parameter_noinfo();
-            return *ptr;
-        }
-    };
-    struct RangeIterator
-    {
-        vector *owner;
-        T *ptr;
-        __forceinline RangeIterator(T *p, vector *a) : owner(a), ptr(p)
-        {
-            if (!(a && a->_Myfirst <= p && p <= a->_Mylast))
-                _invalid_parameter_noinfo();
-        }
-        __forceinline RangeIterator &operator+=(int n)
-        {
-            if (!owner)
-                _invalid_parameter_noinfo();
-            if (!(ptr + n <= owner->_Mylast && ptr + n >= owner->_Myfirst))
-                _invalid_parameter_noinfo();
-            ptr += n;
-            return *this;
-        }
-        __forceinline RangeIterator &operator-=(int n)
-        {
-            return *this += -n;
-        }
-        __forceinline RangeIterator operator-(int n) const
-        {
-            RangeIterator tmp = *this;
-            return tmp -= n;
-        }
-        __forceinline T &operator*() const
-        {
-            if (!owner)
-                _invalid_parameter_noinfo();
-            if (!(ptr < owner->_Mylast))
-                _invalid_parameter_noinfo();
-            return *ptr;
-        }
-    };
-    __forceinline T *firstPtr()
-    {
-        if (size())
-            return &*RangeIterator(this->_Myfirst, this);
-        return 0;
-    }
-    __forceinline T *endPtr()
-    {
-        return size() ? &*(RangeIterator(this->_Mylast, this) - 1) + 1 : 0;
-    }
-    __forceinline T *positionBegin()
-    {
-        T *p = this->_Myfirst;
-        if (p != 0)
-        {
-            if (size() != 0)
-            {
-                if (p > this->_Mylast)
-                    _invalid_parameter_noinfo();
-                if (p >= this->_Mylast)
-                    _invalid_parameter_noinfo();
-                return p;
-            }
-        }
-        return 0;
-    }
-    __forceinline T *positionEnd()
-    {
-        T *f = this->_Myfirst;
-        if (f != 0)
-        {
-            T *l = this->_Mylast;
-            if (size() != 0)
-            {
-                if (f > l)
-                    _invalid_parameter_noinfo();
-                struct
-                {
-                    T *volatile a;
-                    T *volatile b;
-                } sv;
-                T *old = l;
-                sv.b = old;
-                if (old - 1 > this->_Mylast || old - 1 < this->_Myfirst)
-                    _invalid_parameter_noinfo();
-                T *p = l - 1;
-                if (p >= this->_Mylast)
-                    _invalid_parameter_noinfo();
-                return p + 1;
-            }
-        }
-        return 0;
-    }
-    T *orientationBegin()
-    {
-        T *f = this->_Myfirst;
-        if ((f == 0 ? 0 : (int)(this->_Mylast - f)) != 0)
-        {
-            if (f > this->_Mylast)
-                _invalid_parameter_noinfo();
-            if (f >= this->_Mylast)
-                _invalid_parameter_noinfo();
-            return f;
-        }
-        return 0;
-    }
-    T *orientationEnd(T *volatile &saved)
-    {
-        T *f = this->_Myfirst;
-        if ((f == 0 ? 0 : (int)(this->_Mylast - f)) != 0)
-        {
-            T *l = this->_Mylast;
-            if (f > l)
-                _invalid_parameter_noinfo();
-            saved = l;
-            if (l - 1 > this->_Mylast || l - 1 < this->_Myfirst)
-                _invalid_parameter_noinfo();
-            T *p = l - 1;
-            if (p >= this->_Mylast)
-                _invalid_parameter_noinfo();
-            return p + 1;
-        }
-        return 0;
-    }
-};
-
-template <class T> vector<T>::vector(unsigned count) : ECBase::ECDynArray<T>(count)
-{
-}
-} // namespace PhysicsObjectStorage
 
 namespace Physics
 {
@@ -286,7 +50,6 @@ class ClothDesc
     char pad0[0x68];
     int meshRef;
 };
-typedef PhysicsObjectStorage::vector<PhysicsActor *> PhysicsActorVec;
 } // namespace Physics
 namespace Physics
 {
@@ -331,8 +94,8 @@ class PhysicsObject : public Physics::IPhysicsObject
     virtual void *FindActorBySimulatableNodeName(void *arg);                         // new slot 28, matched, 0x0082B950
     PhysicsObject(PhysicsScene *scene, void *owner);
     ShapeRef FindShapeByName(void *name);
-    PhysicsObjectStorage::vector<PhysicsActor *> actors;
-    PhysicsObjectStorage::vector<PhysicsCloth *> cloths;
+    ECBase::ECDynArray<PhysicsActor *> actors;
+    ECBase::ECDynArray<PhysicsCloth *> cloths;
     ISimulatable *owner;
     int unk2C;
 };

@@ -240,7 +240,7 @@ void Physics::PhysicsCloth::AttachToShapes()
             Elem *e = &GetElement(ev, i);
             if (e->type == 1)
             {
-                PhysicsObjectStorage::vector<PhysicsActor *> *actors = &self->physicsObject->actors;
+                ECBase::ECDynArray<PhysicsActor *> *actors = &self->physicsObject->actors;
                 std::vector<PhysicsActor *> *vec = actors;
                 unsigned j = 0;
                 unsigned n = vec->size();
