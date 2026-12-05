@@ -9,6 +9,22 @@ template <>
 __declspec(noalias) SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Attribute(
     CCCreature *const &) throw();
 
+template <>
+inline __declspec(noinline) CCCreature *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Get() const
+    throw()
+{
+    return this->value;
+}
+
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<CCCreature *,
+                                                                  SmartData::PointerMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    ECBase::ECString::AssignInt((int)Get(), &result);
+    return result;
+}
+
 // FUNCTION: 0x00630B80
 PartyPickerEntry::PartyPickerEntry()
     : id(0), tag(ECBase::ECString()), wantState(0), name(LocString()), creature((CCCreature *)0)
