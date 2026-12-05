@@ -317,10 +317,10 @@ void LoadGameMessage::InitType()
 namespace Console
 {
 // FUNCTION: 0x00616A90
-void *__cdecl Command_RefreshModuleResources()
+const wchar_t *__cdecl Command_RefreshModuleResources(const wchar_t *)
 {
     ECResMan::ReloadChangedResources(false);
-    return (void *)L"Module Resources Refreshed";
+    return L"Module Resources Refreshed";
 }
 
 } // namespace Console
@@ -388,11 +388,11 @@ CombatTreeSetRecord CCCombatData::GetCombatTreeSetRecord()
 namespace Console
 {
 // FUNCTION: 0x00616C70
-unsigned short *__cdecl AddRecipe(unsigned short *args)
+const wchar_t *__cdecl AddRecipe(const wchar_t *args)
 {
     static ECBase::ECString s_result;
     ((ECBase::ECString &)s_result).Assign(L"AddRecipe [recipe ID]");
-    ECBase::ECString line((const wchar_t *)args);
+    ECBase::ECString line(args);
     int recipe = ((ECBase::ECString *)&line)->WideToLongSigned();
     if (line != (const wchar_t *)0)
     {
@@ -403,8 +403,7 @@ unsigned short *__cdecl AddRecipe(unsigned short *args)
             ECBase::ECString::Format(&s_result, L"Added recipe %d", recipe);
         }
     }
-    unsigned short *r = (unsigned short *)s_result.c_str();
-    return r;
+    return s_result.c_str();
 }
 
 } // namespace Console
@@ -420,7 +419,11 @@ static ECBase::ECDynArray<void *> s_consoleCommandNodes(0);
 
 static ECBase::ECDynArray<ECBase::ECString> s_consoleCommandNames(0);
 
-// Startup-constructed console mutex (0x00C39CD4; init 0x00AD3930, atexit 0x00AD8AE0).
-#pragma bss_seg(push, ".bss$cm")
+#pragma bss_seg(pop)
 
-static Multithreading::Mutex s_consoleMutex(1, 0);
+// FUNCTION: 0x00AD0600 `dynamic initializer for 's_registerRefreshModuleResources''
+static Console::TemplateFunctionRegistrar s_registerRefreshModuleResources(Console::Command_RefreshModuleResources,
+                                                                           L"RefreshModuleResources");
+
+// FUNCTION: 0x00AD0670 `dynamic initializer for 's_registerAddRecipe''
+static Console::TemplateFunctionRegistrar s_registerAddRecipe(Console::AddRecipe, L"AddRecipe");

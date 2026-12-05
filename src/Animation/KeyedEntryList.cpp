@@ -102,4 +102,6 @@ void KeyedEntryList::Replace(unsigned key, void *object, unsigned extra)
     }
 }
 
+// FUNCTION: 0x00AD18C0 `dynamic initializer for 'KeyedEntryList::s_entries''
+// FUNCTION: 0x00AD7430 `dynamic atexit destructor for 'KeyedEntryList::s_entries''
 KeyedEntryList KeyedEntryList::s_entries;

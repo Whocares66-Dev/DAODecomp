@@ -147,8 +147,6 @@ float s_splitBlendReach = 20.0f;
 
 Math::Vector4f s_lightDirection(0.0f, 0.0f, -1.0f, 0.0f);
 
-Math::Matrix4x4f s_lightViewMatrix = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
-
 // The 0x90 bytes the shadow shaders read (Graphics::ProvideBufferParameter usage 0x19): the near and far partitions'
 // texture matrices (the far one's last element holds the near slice's depth span) and the near partition's end plane.
 struct ShaderBuffer
@@ -316,6 +314,9 @@ extern int s_mapSize;
 int s_mapFormat = 9;
 
 extern PartitionDescription *s_partitionDescriptions;
+
+// FUNCTION: 0x00ACE4D0 Renderer::ShadowMaps::`dynamic initializer for 's_lightViewMatrix''
+Math::Matrix4x4f s_lightViewMatrix(static_cast<const float *>(Math::Matrix4x4f::GetIdentity()));
 
 } // namespace ShadowMaps
 

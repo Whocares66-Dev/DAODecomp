@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "GameModeMovie.h"
+#include "MapWithDescriptor.h"
 #include "CClientExoApp.h"
 #include "CClientOptions.h"
 #include "ECResMan/ResMan.h"
@@ -341,3 +342,16 @@ void GameModeMovie::UpdateCursorShape(float dt)
 {
     GameMode::UpdateIdleCursor(dt);
 }
+
+// FUNCTION: 0x00AD1700 `dynamic initializer for 'DAT_00c35950''
+// FUNCTION: 0x00AD7280 `dynamic atexit destructor for 'DAT_00c35950''
+MapWithDescriptor DAT_00c35950((LocString()));
+// FUNCTION: 0x00AD1730 `dynamic initializer for 'DAT_00c35988''
+// FUNCTION: 0x00AD7290 `dynamic atexit destructor for 'DAT_00c35988''
+MapWithDescriptor DAT_00c35988((LocString()));
+// FUNCTION: 0x00AD1760 `dynamic initializer for 'DAT_00c359c0''
+// FUNCTION: 0x00AD72A0 `dynamic atexit destructor for 'DAT_00c359c0''
+MapWithDescriptor DAT_00c359c0((LocString()));
+// FUNCTION: 0x00AD1790 `dynamic initializer for 'DAT_00c359f8''
+// FUNCTION: 0x00AD72B0 `dynamic atexit destructor for 'DAT_00c359f8''
+MapWithDescriptor DAT_00c359f8((LocString()));

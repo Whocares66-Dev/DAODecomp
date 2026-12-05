@@ -28,6 +28,9 @@ class RenderContext
     void *GetCameraPosition();
     void SetViewMatrix(void *matrix);
     RenderContext();
+    ~RenderContext()
+    {
+    }
     __m128 projection[4];   // +0x0
     __m128 objectMatrix[4]; // +0x40
     __m128 partMatrix[4];   // +0x80

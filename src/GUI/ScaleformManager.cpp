@@ -1,4 +1,5 @@
 #include "GUI/ScaleformManager.h"
+#include "MapWithDescriptor.h"
 #include "GuiMovie.h"
 #include "GuiMovieSet.h"
 #include "GuiCommands.h"
@@ -1806,3 +1807,16 @@ void EclipseGFxLog::LogMessageVarg(LogMessageType, const char *, va_list)
 void EclipseGFxUserEventHandler::HandleEvent(GFxMovieView *, const GFxEvent &)
 {
 }
+
+// FUNCTION: 0x00ACF2B0 `dynamic initializer for 'DAT_00c3126c''
+// FUNCTION: 0x00AD5BA0 `dynamic atexit destructor for 'DAT_00c3126c''
+MapWithDescriptor DAT_00c3126c((LocString()));
+// FUNCTION: 0x00ACF2E0 `dynamic initializer for 'DAT_00c312a4''
+// FUNCTION: 0x00AD5BB0 `dynamic atexit destructor for 'DAT_00c312a4''
+MapWithDescriptor DAT_00c312a4((LocString()));
+// FUNCTION: 0x00ACF310 `dynamic initializer for 'DAT_00c312dc''
+// FUNCTION: 0x00AD5BC0 `dynamic atexit destructor for 'DAT_00c312dc''
+MapWithDescriptor DAT_00c312dc((LocString()));
+// FUNCTION: 0x00ACF340 `dynamic initializer for 'DAT_00c31314''
+// FUNCTION: 0x00AD5BD0 `dynamic atexit destructor for 'DAT_00c31314''
+MapWithDescriptor DAT_00c31314((LocString()));

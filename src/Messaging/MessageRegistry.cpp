@@ -199,6 +199,8 @@ void MessageRegistry::Register(Messages::ClassInfo *receiverClass, Messages::Cla
 
 RegistryHandler *MessageRegistry::s_defaultSlot;
 
+// FUNCTION: 0x00ACED30 `dynamic initializer for 'MessageRegistry::s_defaultRow''
+// FUNCTION: 0x00AD5850 `dynamic atexit destructor for 'MessageRegistry::s_defaultRow''
 MessageRegistry::Row MessageRegistry::s_defaultRow;
 
 template <> inline __declspec(noinline) std::vector<RegistryHandler *>::vector(size_type _Count) : _Mybase()

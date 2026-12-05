@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "FindAbilityChainsMessage.h"
+#include "MapWithDescriptor.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo FindAbilityChainsMessage::s_classInfo = {-1, 0};
@@ -1167,3 +1168,28 @@ int GetAbilityType(unsigned int ability, int hint)
     }
     return value;
 }
+
+// FUNCTION: 0x00AD1E30 `dynamic initializer for 'DAT_00c362c8''
+// FUNCTION: 0x00AD7630 `dynamic atexit destructor for 'DAT_00c362c8''
+MapWithDescriptor DAT_00c362c8((LocString()));
+// FUNCTION: 0x00AD1E60 `dynamic initializer for 'DAT_00c36300''
+// FUNCTION: 0x00AD7640 `dynamic atexit destructor for 'DAT_00c36300''
+MapWithDescriptor DAT_00c36300((LocString()));
+// FUNCTION: 0x00AD1E90 `dynamic initializer for 'DAT_00c36338''
+// FUNCTION: 0x00AD7650 `dynamic atexit destructor for 'DAT_00c36338''
+MapWithDescriptor DAT_00c36338((LocString()));
+// FUNCTION: 0x00AD1EC0 `dynamic initializer for 'DAT_00c36370''
+// FUNCTION: 0x00AD7660 `dynamic atexit destructor for 'DAT_00c36370''
+MapWithDescriptor DAT_00c36370((LocString()));
+// FUNCTION: 0x00AD1EF0 `dynamic initializer for 'DAT_00c363b0''
+// FUNCTION: 0x00AD7680 `dynamic atexit destructor for 'DAT_00c363b0''
+MapWithDescriptor DAT_00c363b0((LocString()));
+// FUNCTION: 0x00AD1F20 `dynamic initializer for 'DAT_00c363e8''
+// FUNCTION: 0x00AD7690 `dynamic atexit destructor for 'DAT_00c363e8''
+MapWithDescriptor DAT_00c363e8((LocString()));
+// FUNCTION: 0x00AD1F50 `dynamic initializer for 'DAT_00c36420''
+// FUNCTION: 0x00AD76A0 `dynamic atexit destructor for 'DAT_00c36420''
+MapWithDescriptor DAT_00c36420((LocString()));
+// FUNCTION: 0x00AD1F80 `dynamic initializer for 'DAT_00c36458''
+// FUNCTION: 0x00AD76B0 `dynamic atexit destructor for 'DAT_00c36458''
+MapWithDescriptor DAT_00c36458((LocString()));

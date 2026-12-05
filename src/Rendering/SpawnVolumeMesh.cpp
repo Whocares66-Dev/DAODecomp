@@ -8,6 +8,11 @@
 
 extern unsigned g_randomState;
 
+// FUNCTION: 0x00ACE770 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default''
+template <>
+GraphicsStructures::TriangleIndices16 ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default =
+    GraphicsStructures::TriangleIndices16();
+
 static __forceinline Vector3f Scale(const Math::Vector4f *v, const float &s)
 {
     Vector3f r;
