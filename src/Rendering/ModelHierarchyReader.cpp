@@ -627,7 +627,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeTranslation(Gff4::StructR
     def.w = 1.0f;
     Gff4::StructReader *r = reader;
     r->ReadFloatVector4(
-        &out, ((Gff4::TemplateView *)r->GetTemplateView(&buf))->FindFieldById(Gff4::FieldId::MMHTranslation), &def);
+        &out, ((Gff4::TemplateView *)r->GetTemplateView(&buf))->FindFieldById(Gff4::FieldId::MMHTranslation), &def.x);
     def.x = out.x;
     def.y = out.y;
     def.z = out.z;
@@ -3338,7 +3338,7 @@ GraphicsStructures::ObjectBlueprint *GraphicsStructures::ModelHierarchyReader::R
     if (field)
     {
         Math::Vector4f white(1.0f, 1.0f, 1.0f, 1.0f), tint;
-        object->remoteMaterialTint = *static_cast<Math::Vector4f *>(reader->ReadFloatVector4(&tint, field, &white));
+        object->remoteMaterialTint = *static_cast<Math::Vector4f *>(reader->ReadFloatVector4(&tint, field, &white.x));
         object->remoteMaterialDecal = reader->ReadWStringById(Gff4::FieldId::MMHRemoteMaterialDecalName, g_emptyString);
         object->remoteMaterialFresnelFalloff =
             ReadFloat_595E90(reader, Gff4::FieldId::MMHRemoteMaterialFresnelFalloff, 1.0f);

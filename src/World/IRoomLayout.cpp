@@ -418,7 +418,7 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
                                       &static_cast<const Vector3f &>(Vector3f()).x);
                 p->position = *(__m128 *)positionResult;
 
-                float *r = (float *)elem.ReadFloatVector4ById(rotationResult, 5, &rotationDefault.x);
+                float *r = (float *)elem.ReadFloatVector4ById(rotationResult, 5, &rotationDefault);
                 p->orientation.x = r[0];
                 p->orientation.y = r[1];
                 p->orientation.z = r[2];

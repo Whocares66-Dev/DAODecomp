@@ -3015,7 +3015,7 @@ int ClientScriptCommand::ISPERCEIVING(int commandId, int argumentCount)
     CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
     if (creature != 0)
     {
-        int k = key;
+        unsigned long k = key;
         value = creature->perceivedIds.Contains(&k);
     }
     return g_VirtualMachine->StackPushInteger(value) != 0 ? 0 : VMError::StackOverflow;

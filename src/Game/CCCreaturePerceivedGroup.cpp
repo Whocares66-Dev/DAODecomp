@@ -16,13 +16,13 @@ template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsign
 // call to its constructor (0x005389F0), while IsPerceivingHostiles 0x006AC230
 // there expands the same constructor; one unit cannot do both (an explicit
 // specialization after the implicit use is error C2908).
-template __declspec(noinline) std::pair<std::multiset<int>::const_iterator, bool>::pair();
+template __declspec(noinline) std::pair<std::multiset<unsigned long>::const_iterator, bool>::pair();
 
 // FUNCTION: 0x006B8470
 void CCCreature::QueuePerceivedOfGroup(unsigned int group)
 {
     {
-        DefaultSet<int>::Iterator it;
+        DefaultSet<unsigned long>::Iterator it;
         int id = perceivedIds.Begin(it);
         while (it.second)
         {
@@ -41,7 +41,7 @@ void CCCreature::QueuePerceivedOfGroup(unsigned int group)
     }
 }
 
-static __forceinline bool PerceivedSetContains(DefaultSet<int> &seen, const int &id)
+static __forceinline bool PerceivedSetContains(DefaultSet<unsigned long> &seen, const unsigned long &id)
 {
     return seen.Contains(&id);
 }
@@ -55,7 +55,7 @@ void CCCreature::OnGroupChanged(unsigned int oldGroup, unsigned int newGroup)
     bool hostile = g_clientExoApp->groupHostility->ForScript_GetGroupHostility(party->joinGroupId, myGroup) == 1;
     isHostile.Set(hostile);
 
-    DefaultSet<int>::Iterator iterator;
+    DefaultSet<unsigned long>::Iterator iterator;
     unsigned int id = perceivedIds.Begin(iterator);
     GroupHostility *hostility = g_clientExoApp->groupHostility;
     while (iterator.second)
@@ -83,7 +83,8 @@ void CCCreature::OnGroupChanged(unsigned int oldGroup, unsigned int newGroup)
         for (unsigned int i = 0; i < creatures.size(); ++i)
         {
             CCCreature *observer = g_clientExoApp->GetCreatureById(creatures[i]);
-            if (observer != 0 && PerceivedSetContains(observer->perceivedIds, static_cast<int>(CGameObject_data.Get())))
+            if (observer != 0 &&
+                PerceivedSetContains(observer->perceivedIds, static_cast<unsigned long>(CGameObject_data.Get())))
             {
                 unsigned int group = observer->groupId;
                 int oldHostility = hostility->ForScript_GetGroupHostility(group, oldGroup);

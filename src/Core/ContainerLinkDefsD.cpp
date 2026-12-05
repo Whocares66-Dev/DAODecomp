@@ -154,15 +154,19 @@ template DefaultSet<Physics::PhysicsActor *>::~DefaultSet();
 
 // FUNCTION: 0x006CF410 DefaultSet<int>::DefaultSet
 template DefaultSet<int>::DefaultSet(int);
+template DefaultSet<unsigned long>::DefaultSet(unsigned long);
 
 // FUNCTION: 0x006CF4A0 DefaultSet<int>::~DefaultSet
 template DefaultSet<int>::~DefaultSet();
+template DefaultSet<unsigned long>::~DefaultSet();
 
 // FUNCTION: 0x006B10B0 DefaultSet<int>::operator=
 template DefaultSet<int> &DefaultSet<int>::operator=(const DefaultSet<int> &);
+template DefaultSet<unsigned long> &DefaultSet<unsigned long>::operator=(const DefaultSet<unsigned long> &);
 
 // FUNCTION: 0x008704D0 DefaultSet<unsigned int>::Contains
 template bool DefaultSet<unsigned int>::Contains(const unsigned int *);
+template bool DefaultSet<unsigned long>::Contains(const unsigned long *);
 
 // FUNCTION: 0x00870780 DefaultSet<unsigned int>::Insert
 template void DefaultSet<unsigned int>::Insert(const unsigned int *);

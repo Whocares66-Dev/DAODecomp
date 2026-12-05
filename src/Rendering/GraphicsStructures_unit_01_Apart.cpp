@@ -38,7 +38,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeBoundingBox(
     def.z = 0.0f;
     def.w = 1.0f;
     Math::Vector4f val;
-    sr->ReadFloatVector4(&val, ((Gff4::TemplateView *)sr->GetTemplateView(&view))->FindFieldById(0x17a6), &def);
+    sr->ReadFloatVector4(&val, ((Gff4::TemplateView *)sr->GetTemplateView(&view))->FindFieldById(0x17a6), &def.x);
     ObjectBlueprint *bp = blueprint.Get();
     if (&bp->boxMin != &val)
     {
@@ -57,7 +57,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeBoundingBox(
     def.y = 0.0f;
     def.z = 0.0f;
     def.w = 1.0f;
-    sr->ReadFloatVector4(&val, ((Gff4::TemplateView *)sr->GetTemplateView(&view))->FindFieldById(0x17a7), &def);
+    sr->ReadFloatVector4(&val, ((Gff4::TemplateView *)sr->GetTemplateView(&view))->FindFieldById(0x17a7), &def.x);
     if (&bp->boxMax != &val)
     {
         unsigned *__restrict d = (unsigned *)(&bp->boxMax);

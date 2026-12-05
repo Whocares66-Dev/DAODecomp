@@ -994,7 +994,7 @@ void EC::CExteriorChunk::ReadRmlHeader(Gff4::StructReader *reader, ChunkManager 
         defA.y = -unitZW->y;
         defA.z = -unitZW->z;
         defA.w = unitZW->w;
-        reader->ReadFloatVector4(&tmp, reader->GetTemplateView(&scratch[3])->FindFieldById(0xc23), &defA);
+        reader->ReadFloatVector4(&tmp, reader->GetTemplateView(&scratch[3])->FindFieldById(0xc23), &defA.x);
         dynShadowDirection = tmp;
     }
     else

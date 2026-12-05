@@ -392,7 +392,7 @@ template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::p
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
 template __declspec(noinline) void std::_Tree<
-    std::_Tset_traits<int, std::less<int>, std::allocator<int>, true> >::clear();
+    std::_Tset_traits<unsigned long, std::less<unsigned long>, std::allocator<unsigned long>, true> >::clear();
 
 // The input mode names are the caller's temporaries (no /GS buffer cookie, as
 // the original): inline helpers taking them by const reference (AGENTS.md's
@@ -7455,7 +7455,7 @@ bool CCCreature::PushAside(CCCreature *other, Vector3 *dir)
 bool CCCreature::IsPerceivingHostiles()
 {
     bool found = false;
-    DefaultSet<int>::Iterator it;
+    DefaultSet<unsigned long>::Iterator it;
     int otherId = perceivedIds.Begin(it);
     while (it.second)
     {
@@ -7564,7 +7564,7 @@ void CCCreature::RefreshMeleeRing(unsigned int index)
         unsigned count = places.Size();
         struct PerceivedBody
         {
-            DefaultSet<int>::Iterator it;
+            DefaultSet<unsigned long>::Iterator it;
             Vector4f position;
         };
         struct RingEndpoints
@@ -9561,7 +9561,7 @@ void CCCreature::AddPerceived(CCCreature *other, bool flag)
 {
     if (!flag)
     {
-        int id = other->CGameObject_data.Get();
+        unsigned long id = other->CGameObject_data.Get();
         perceivedIds.Insert(&id);
     }
     SendPerceptionAppear(other, 0, 0);
@@ -9580,7 +9580,7 @@ int CCCreature::TriggerPerception(unsigned int targetId, bool partyMember, CCAre
     if (targetId != CGameObject_data.Get())
     {
         unsigned int id = targetId;
-        if (!perceivedIds.Contains(reinterpret_cast<const int *>(&targetId)))
+        if (!perceivedIds.Contains(reinterpret_cast<const unsigned long *>(&targetId)))
         {
             if (CanPerceive(id, reinterpret_cast<int>(area), room, const_cast<float *>(&position.x)))
             {
@@ -9602,7 +9602,7 @@ int CCCreature::TriggerPerception(unsigned int targetId, bool partyMember, CCAre
 ECBase::ECDynArray<unsigned int> CCCreature::ForScript_GetPerceivedCreatureList(int mode)
 {
     ECBase::ECDynArray<unsigned int> result;
-    DefaultSet<int>::Iterator it;
+    DefaultSet<unsigned long>::Iterator it;
     unsigned int id = perceivedIds.Begin(it);
     while (it.second)
     {
@@ -9767,7 +9767,7 @@ void CCCreature::InitMembers()
     unkC5C = 255;
     loading = 0;
     {
-        DefaultSet<int> empty(-1);
+        DefaultSet<unsigned long> empty(0xFFFFFFFFUL);
         perceivedIds = empty;
     }
     SetCombatState(0);
@@ -9931,7 +9931,7 @@ void CCCreature::ApplyAnimationTree(int kind, ECBase::ECString *name, bool flag)
             }
             if (flag)
             {
-                static_cast<ECResMan::TypeList *>(&temporaryAnimationTrees)->AddUnique(name);
+                temporaryAnimationTrees.FindOrAppend(*name);
             }
         }
         else if (kind == 2)
@@ -11217,7 +11217,7 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
     for (unsigned i = 0; i < count; ++i)
     {
         CCCreature *other = query.entries[i].creature;
-        int otherId = other->CGameObject_data.Get();
+        unsigned long otherId = other->CGameObject_data.Get();
         bool tracked, visible;
         volatile bool &sightTest = visible;
         volatile bool &trackingTest = tracked;
@@ -11280,11 +11280,14 @@ void CCCreature::FindPerceptionNewcomers(CCArea *area, CRoom *room, bool, unsign
     }
 }
 
-template <> inline __declspec(noinline) std::pair<std::multiset<int>::iterator, bool>::pair() : first(), second()
+template <>
+inline __declspec(noinline) std::pair<std::multiset<unsigned long>::iterator, bool>::pair() : first(), second()
 {
 }
 
-template <> inline __declspec(noinline) DefaultSet<int>::MutableIterator DefaultSet<int>::Erase(MutableIterator &it)
+template <>
+inline __declspec(noinline) DefaultSet<unsigned long>::MutableIterator DefaultSet<unsigned long>::Erase(
+    MutableIterator &it)
 {
     MutableIterator next;
     if (it.second)
@@ -11304,8 +11307,8 @@ static __forceinline int CheckStillPerceived(CCCreature *self, unsigned int id, 
     return self->IsStillPerceived(id, 1, partyMember, area, room, &pos, stealthed);
 }
 
-static __forceinline void SetPerceivedIterator(DefaultSet<int>::MutableIterator &it,
-                                               const DefaultSet<int>::MutableIterator &next)
+static __forceinline void SetPerceivedIterator(DefaultSet<unsigned long>::MutableIterator &it,
+                                               const DefaultSet<unsigned long>::MutableIterator &next)
 {
     it.first = next.first;
     it.second = next.second;
@@ -11357,7 +11360,7 @@ void CCCreature::UpdatePerception()
     }
     pendingHostilityChanged.Clear(false);
 
-    DefaultSet<int>::MutableIterator it;
+    DefaultSet<unsigned long>::MutableIterator it;
     unsigned int id = perceivedIds.Begin(it);
     AIMaster *aiMaster = g_clientExoApp->aiMaster;
     int eventEnabled = IsEventEnabled(ScriptConst::EVENT_TYPE_PERCEPTION_DISAPPEAR);
@@ -11403,7 +11406,7 @@ void CCCreature::UpdatePerception()
                 }
             }
             SetPerceivedIterator(it, perceivedIds.Erase(it));
-            const int &nextId = it.second ? *it.first : *perceivedIds.defaultValue;
+            const unsigned long &nextId = it.second ? *it.first : *perceivedIds.defaultValue;
             id = nextId;
             g_clientExoApp->GetParty();
         }

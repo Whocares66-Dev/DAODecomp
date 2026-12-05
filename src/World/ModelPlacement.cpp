@@ -101,7 +101,7 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
     defaults.w = 1.0f;
     *(__m128 *)&rec->transform = *(__m128 *)&v80;
 
-    const Math::VectorUA4f *q = (const Math::VectorUA4f *)rd->ReadFloatVector4ById(&Math::VectorUA4f(), 5, &defaults.x);
+    const Math::VectorUA4f *q = (const Math::VectorUA4f *)rd->ReadFloatVector4ById(&Math::VectorUA4f(), 5, &defaults);
     float *d = &rec->transform.orientationX;
     d[0] = q->x;
     d[1] = q->y;

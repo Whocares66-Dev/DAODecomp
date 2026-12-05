@@ -3575,7 +3575,7 @@ unsigned int CCArea::ObjectPassesSearchFilter(CCObject *candidate, unsigned int 
                 result = candidate->ForScript_IsDead() == 0;
             if (result && perceived)
             {
-                int key = (int)candidate->CGameObject_data.Get();
+                unsigned long key = candidate->CGameObject_data.Get();
                 CCCreature *c = source->GetCreature();
                 result = c->perceivedIds.Contains(&key) ? 1 : 0;
             }

@@ -356,7 +356,7 @@ void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader *reader)
         work.storage.defaults.z = 0.0f;
         work.storage.defaults.w = 1.0f;
         reader->ReadFloatVector4(&work.out, reader->GetTemplateView(&work.view)->FindFieldById(0xd31),
-                                 &work.storage.defaults);
+                                 &work.storage.defaults.x);
         v90 = work.out;
     }
 }

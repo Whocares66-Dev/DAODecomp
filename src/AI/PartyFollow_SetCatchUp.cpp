@@ -221,7 +221,7 @@ bool PartyFollow::LeaderPerceives(CCCreature *leader, CCCreature *follower)
 {
     if (leader != 0 && follower != 0)
     {
-        int key = follower->CGameObject_data.Get();
+        unsigned long key = follower->CGameObject_data.Get();
         if (!leader->perceivedIds.Contains(&key))
             return false;
     }

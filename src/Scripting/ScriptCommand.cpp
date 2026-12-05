@@ -13160,8 +13160,8 @@ int ScriptCommand::IsPerceivingOrInAOE(int param_1, int)
         bool r;
         if (param_1 == 0xaa)
         {
-            unsigned int k = targetId;
-            r = c->perceivedIds.Contains((const int *)&k);
+            unsigned long k = targetId;
+            r = c->perceivedIds.Contains(&k);
         }
         else
         {
