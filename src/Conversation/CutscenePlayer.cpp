@@ -290,8 +290,6 @@ inline __declspec(noinline) std::vector<Math::CollisionOutputParameter>::size_ty
     return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst);
 }
 
-template __declspec(noinline) std::vector<unsigned int>::vector(std::vector<unsigned int>::size_type);
-
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 template __declspec(noinline) std::vector<EC::Cutscene::Actor::ClipRecord>::~vector();
@@ -947,6 +945,8 @@ typedef Core::ListQueue<unsigned int> ActorDependencyList;
 typedef Map<unsigned int, ActorDependencyList> ActorDependencyMap;
 
 typedef ActorDependencyMap::Tree::_Mybase ActorDependencyTree;
+
+template __declspec(noinline) ActorDependencyList &ActorDependencyList::operator=(const ActorDependencyList &);
 
 template __declspec(noinline) ActorDependencyMap::Map(ActorDependencyList);
 

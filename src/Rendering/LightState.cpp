@@ -123,6 +123,13 @@ typedef char StdOffset0_useOwnerBounds[offsetof(StdLayoutClass0, useOwnerBounds)
 #include "Renderer/LightList.h"
 #include <vector>
 
+template <>
+inline __declspec(noinline) Renderer::ObjectNodeLightReference *General::SafePointer<
+    Renderer::ObjectNodeLightReference>::Get()
+{
+    return target;
+}
+
 namespace Renderer
 {
 struct LightSlotLess

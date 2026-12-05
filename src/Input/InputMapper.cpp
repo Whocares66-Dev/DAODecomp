@@ -29,6 +29,9 @@ template __declspec(noinline) void std::vector<InputMapper::Entry>::push_back(co
 
 template <> ECBase::ECDynArray<InputMapper::Entry>::ECDynArray(unsigned int);
 
+template __declspec(noinline) InputMapper::MappingList &InputMapper::MappingList::operator=(
+    const InputMapper::MappingList &);
+
 template __declspec(noinline) Map<InputMapper::KeyWord, InputMapper::MappingList>::Map(InputMapper::MappingList);
 
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<unsigned int>::iterator, bool>::pair();
