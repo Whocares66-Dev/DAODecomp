@@ -1,5 +1,5 @@
 #pragma once
-#include "Elem8.h"
+#include "QueuedAbility.h"
 // CreatureAbilities: a creature's abilities, quickbars and chains (0x1B4 bytes,
 // constructor 0x0062E460). sizeof 0x1B4 (structs.csv / matched files), 0
 // virtual slots own, 0 overrides.
@@ -15,7 +15,7 @@
 class AbilityGUIInfo;
 class AbilityInstance;
 class CCCreature;
-typedef ECBase::ECDynArray<Elem8> QueuedAbilityList;
+typedef ECBase::ECDynArray<QueuedAbility> QueuedAbilityList;
 class QuickslotEntry;
 namespace ECBase
 {

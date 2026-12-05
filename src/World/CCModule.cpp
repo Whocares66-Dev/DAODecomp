@@ -75,7 +75,6 @@
 #include "Gff4/RootedFile.h"
 #include "Math/Vector4f.h"
 #include "Math/Vector3.h"
-#include "Elem8.h"
 #include <vector>
 #include "Gff4/ListReader.h"
 #include "ECResMan.h"
@@ -501,8 +500,6 @@ unsigned CSAreaList::GetEntryCount()
 {
     return entries.InlineSize();
 }
-
-void dao_emit_ECDynArray_Elem8_ctor(ECBase::ECDynArray<Elem8> *p, unsigned int count);
 
 // From src/World/0x005FEB00_CCModule_RunEventScripts.cpp
 // FUNCTION: 0x005FEB00

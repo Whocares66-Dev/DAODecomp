@@ -30,8 +30,6 @@ AbilityTreeNode AbilityChains::s_spellRoot;
 
 AbilityTreeNode AbilityChains::s_talentRoot;
 
-Elem8 AbilityChains::s_outOfRangeEntry(0, 0xFFFFFFFF); // static data: VC8 folds the constructor
-
 template <> inline __declspec(noinline) void std::vector<AbilityChains *>::push_back(AbilityChains *const &value)
 {
     if (size() < capacity())
@@ -343,14 +341,7 @@ void AbilityChains::Build()
     }
 }
 
-typedef ECBase::ECDynArray<Elem8> ChainEntries;
-
-template <> bool ChainEntries::Contains(const Elem8 &);
-
-static __forceinline Elem8 &ChainEntryAt(ChainEntries &entries, unsigned int index)
-{
-    return index < entries.InlineSize() ? entries.CheckedAt(index) : AbilityChains::s_outOfRangeEntry;
-}
+typedef ECBase::ECDynArray<QueuedAbility> ChainEntries;
 
 // FUNCTION: 0x0062E2C0
 ChainEntries AbilityChains::CollectEntriesNotIn(ChainEntries *list, ChainEntries *previous)
@@ -361,9 +352,9 @@ ChainEntries AbilityChains::CollectEntriesNotIn(ChainEntries *list, ChainEntries
         result.Reserve(previous->InlineSize());
         for (unsigned int i = 0; i < previous->size(); ++i)
         {
-            if (!list->Contains(ChainEntryAt(*previous, i)))
+            if (!list->Contains((*previous)[i]))
             {
-                Elem8 &entry = ChainEntryAt(*previous, i);
+                QueuedAbility &entry = (*previous)[i];
                 if (result.IndexOf(entry) == -1)
                     result.push_back(entry);
             }
@@ -372,7 +363,7 @@ ChainEntries AbilityChains::CollectEntriesNotIn(ChainEntries *list, ChainEntries
     return result;
 }
 
-template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &);
+template __declspec(noinline) void std::vector<QueuedAbility>::push_back(const QueuedAbility &);
 
 // FUNCTION: 0x0062E9C0
 void AbilityChains::Find(CCCreatureStats *stats, int kind, int mask)
