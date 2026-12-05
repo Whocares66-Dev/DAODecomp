@@ -206,28 +206,6 @@ class MovementAnimController
     bool OnAnimEvent(AnimEvent *event);
 };
 
-// A string local backed by words: the exe has no /GS cookie in the functions
-// that build these, which the inline wchar_t buffer of the real ECString would
-// add.
-class WordString
-{
-    int storage[sizeof(ECBase::ECString) / sizeof(int)];
-
-  public:
-    __forceinline WordString(const wchar_t *text)
-    {
-        ((ECBase::ECString *)storage)->ECBase::ECString::ECString(text);
-    }
-    __forceinline ~WordString()
-    {
-        ((ECBase::ECString *)storage)->ECBase::ECString::~ECString();
-    }
-    __forceinline ECBase::ECString *operator&()
-    {
-        return (ECBase::ECString *)storage;
-    }
-};
-
 // Preserve the inline character buffer's /GS classification at event-handler
 // call sites. The shared string declaration otherwise uses opaque words for its
 // small buffer.

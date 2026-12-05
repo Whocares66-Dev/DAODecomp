@@ -33,6 +33,19 @@ __forceinline unsigned int SelectDirectionalStart(MovementAnimController *self, 
     return (running ? 0x57 : 0x59);
 }
 
+static __forceinline void SetBlankAnimation(MovementAnimController *self, int animId, float blend,
+                                            const ECBase::ECString &name, const ECBase::ECString &treeName)
+{
+    self->data.animBase->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, (void *)&name, (void *)&treeName, true);
+}
+
+static __forceinline void SetBlankAnimation(MovementAnimController *self, int animId, const ECBase::ECString &name,
+                                            const ECBase::ECString &treeName)
+{
+    self->data.animBase->SetCurrentAnimation(animId, 1.0f, self->data.blend, 0.0f, (void *)&name, (void *)&treeName,
+                                             true);
+}
+
 __forceinline bool TestFlag(unsigned flags, unsigned bit)
 {
     return ((flags >> bit) & 1) ? true : false;
@@ -425,11 +438,7 @@ void MovementAnimController::PlayTransition(unsigned int param_1, float param_2)
         fVar5 = pAVar4->GetWeightById(animId_00, 0);
         if (fVar5 > 0.999999f)
         {
-            {
-                WordString wStack_60(L"");
-                WordString wStack_7c(L"");
-                data.animBase->SetCurrentAnimation(0, 1.0f, 2.5f, 0.0f, &wStack_7c, &wStack_60, true);
-            }
+            SetBlankAnimation(this, 0, 2.5f, L"", L"");
             curve = data.animBase->FindBlendCurve(animId_00, param_1, 0, 0);
             if (curve != 0)
             {
@@ -480,11 +489,7 @@ void MovementAnimController::PlayTransition(unsigned int param_1, float param_2)
                     ActivateTree();
                     data.animBase->SetWeightById(animId_00, 0.0f, data.blend, 0);
                     data.animBase->SetRootWeightById(animId_00, 0.0f, data.blend);
-                    {
-                        WordString wStack_7c(L"");
-                        WordString wStack_60(L"");
-                        data.animBase->SetCurrentAnimation(0, 1.0f, 2.5f, 0.0f, &wStack_60, &wStack_7c, true);
-                    }
+                    SetBlankAnimation(this, 0, 2.5f, L"", L"");
                     goto LAB_end;
                 }
             }
@@ -505,11 +510,7 @@ void MovementAnimController::PlayTransition(unsigned int param_1, float param_2)
     LAB_6b9:
         data.animBase->SetWeightById(animId_00, 0.0f, data.blend, 0);
         data.animBase->SetRootWeightById(animId_00, 0.0f, data.blend);
-        {
-            WordString wStack_28(L"");
-            WordString wStack_44(L"");
-            data.animBase->SetCurrentAnimation(0, 1.0f, 2.5f, 0.0f, &wStack_44, &wStack_28, true);
-        }
+        SetBlankAnimation(this, 0, 2.5f, L"", L"");
         ActivateTree();
         data.animBase->SetWeight(&s_paramMotion, 0.0f, data.blend, 0);
         data.animBase->SetWeight(&s_paramTransition, 1.0f, data.blend, 0);
@@ -561,11 +562,7 @@ void MovementAnimController::OnEnterMotionMode(int oldMode, unsigned int offset)
     unsigned int animId = data.animBase->nextAnimId;
     data.animBase->SetWeightById(animId, 0.0f, data.blend, 0);
     data.animBase->SetRootWeightById(animId, 0.0f, data.blend);
-    {
-        WordString local_28(L"");
-        WordString local_44(L"");
-        data.animBase->SetCurrentAnimation(0, 1.0f, 2.5f, 0.0f, &local_44, &local_28, true);
-    }
+    SetBlankAnimation(this, 0, 2.5f, L"", L"");
     ActivateTree();
     data.animBase->SetWeight(&s_paramMotion, 1.0f, data.blend, 0);
     data.animBase->SetWeight(&s_paramTransition, 0.0f, data.blend, 0);
@@ -662,11 +659,7 @@ void MovementAnimController::EnterIdle()
     }
     if (data.animBase->currentAnimId == 0)
     {
-        {
-            WordString s1(L"");
-            WordString s2(L"");
-            data.animBase->SetCurrentAnimation(1, 1.0f, data.blend, 0.0f, &s2, &s1, true);
-        }
+        SetBlankAnimation(this, 1, L"", L"");
         data.animBase->nextAnimId = 1;
     }
     data.animBase->SetWeight(currentTreeName, 0.0f, data.blend, 0);

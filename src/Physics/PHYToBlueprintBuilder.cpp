@@ -16,31 +16,6 @@
 #include "Physics/SphereShapePrototype.h"
 #pragma hdrstop
 
-__forceinline void *operator new(size_t, int *storage)
-{
-    return storage;
-}
-
-// Integer storage preserves the original compiler's stack-protection choice.
-class PHYStringTemporary
-{
-    int storage[sizeof(ECBase::ECString) / sizeof(int)];
-
-  public:
-    __forceinline PHYStringTemporary(const wchar_t *text)
-    {
-        new (storage) ECBase::ECString(text);
-    }
-    __forceinline ~PHYStringTemporary()
-    {
-        reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::~ECString();
-    }
-    __forceinline operator const ECBase::ECString &() const
-    {
-        return *reinterpret_cast<const ECBase::ECString *>(storage);
-    }
-};
-
 class JointDeleteView
 {
   public:
@@ -821,9 +796,8 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeName(void *wideName)
 {
     if (shape != 0)
     {
-        PHYStringTemporary s((const wchar_t *)wideName);
-        Physics::ShapePrototype *target = shape;
-        target->name8 = s;
+        Physics::ShapePrototype *target;
+        (target = shape)->name8 = (const wchar_t *)wideName;
     }
 }
 
@@ -939,6 +913,13 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapeCollisionMask(unsigned i
         shape->collisionMask = maskBits0;
 }
 
+static __forceinline void SetMaterialName(GraphicsStructures::PHYToBlueprintBuilder *self, const ECBase::ECString &name)
+{
+    Physics::ShapePrototype *target = self->shape;
+    target->name74 = name;
+    target->b71 = true;
+}
+
 // From
 // src/Physics/0x005AF8C0_GraphicsStructures_PHYToBlueprintBuilder_SetShapePhysicsMaterialName.cpp
 // FUNCTION: 0x005AF8C0
@@ -946,10 +927,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetShapePhysicsMaterialName(void
 {
     if (shape != 0)
     {
-        PHYStringTemporary local((const wchar_t *)wideName);
-        Physics::ShapePrototype *target = shape;
-        target->name74 = local;
-        target->b71 = true;
+        SetMaterialName(this, (const wchar_t *)wideName);
     }
 }
 

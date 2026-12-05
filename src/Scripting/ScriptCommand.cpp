@@ -721,23 +721,6 @@ __forceinline ECBase::ECString LookupText(int id)
     return tmp;
 }
 
-struct ReportString
-{
-    int storage[sizeof(ECBase::ECString) / sizeof(int)];
-    __forceinline ECBase::ECString &value()
-    {
-        return *(ECBase::ECString *)storage;
-    }
-    __forceinline ReportString(const char *text)
-    {
-        value().ECString::ECString(text);
-    }
-    __forceinline ~ReportString()
-    {
-        value().~ECString();
-    }
-};
-
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // The script ABI consumes the integer result of slot zero (vf00 in the header).
@@ -2164,18 +2147,15 @@ int ScriptCommand::GETLOCALFLOAT(int, int)
 // FUNCTION: 0x00656420
 int ScriptCommand::SETLOCALFLOAT(int, int)
 {
-    struct Locals
-    {
-        __declspec(align(4)) unsigned char key[sizeof(ScriptVariableKey)];
-        ECBase::ECString name;
-    } locals;
+    ECBase::ECString name;
+    unsigned int key[2];
     int objectId;
     float value;
     if (g_pVirtualMachine->StackPopObject(&objectId) == 0)
     {
         return VMError::StackUnderflow;
     }
-    if (g_pVirtualMachine->StackPopString(&locals.name) == 0)
+    if (g_pVirtualMachine->StackPopString(&name) == 0)
     {
         return VMError::StackUnderflow;
     }
@@ -2205,9 +2185,9 @@ int ScriptCommand::SETLOCALFLOAT(int, int)
         }
         if (backend != 0)
         {
-            reinterpret_cast<ScriptVariableKey *>(locals.key)
-                ->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &locals.name, 1);
-            backend->ForScript_SetLocalFloat((const ScriptVariableKey *)&locals.key, value, 0, true);
+            reinterpret_cast<ScriptVariableKey *>(key)->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(),
+                                                                                  &name, 1);
+            backend->ForScript_SetLocalFloat((const ScriptVariableKey *)&key, value, 0, true);
         }
     }
     return 0;
@@ -2355,12 +2335,8 @@ int ScriptCommand::GETLOCALOBJECT(int, int)
 // FUNCTION: 0x00656A50
 int ScriptCommand::SETLOCALOBJECT(int, int)
 {
-    struct
-    {
-        wchar_t keyStorage[4];
-        ECBase::ECString name;
-    } locals;
-    ECBase::ECString &name = locals.name;
+    ECBase::ECString name;
+    unsigned int keyStorage[2];
     int id;
     int value;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
@@ -2395,7 +2371,7 @@ int ScriptCommand::SETLOCALOBJECT(int, int)
         }
         if (backend != 0)
         {
-            ScriptVariableKey &key = *(ScriptVariableKey *)locals.keyStorage;
+            ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
             key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalObject(&key, value, 0, true);
         }
@@ -2699,13 +2675,9 @@ int ScriptCommand::SETLOCALEVENT(int, int)
 int ScriptCommand::GETLOCALCOMMAND(int, int)
 {
     int obj;
-    struct
-    {
-        wchar_t keyStorage[4];
-        ECBase::ECString name;
-    } locals;
-    ScriptVariableKey &key = *(ScriptVariableKey *)locals.keyStorage;
-    ECBase::ECString &name = locals.name;
+    ECBase::ECString name;
+    unsigned int keyStorage[2];
+    ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
     ScriptVariableTable *sb = 0;
     Command *b = 0;
     if (g_pVirtualMachine->StackPopObject(&obj) == 0)
@@ -14619,15 +14591,16 @@ extern const int s_phaseBudgetsMicroseconds[5];
 
 }
 
+static __forceinline bool DiffersFrom(ECBase::ECString *a, const ECBase::ECString &b)
+{
+    return a->operator!=(const_cast<ECBase::ECString *>(&b));
+}
+
 // FUNCTION: 0x00670940
 void CVirtualMachineCommands::ReportMessage(void *text)
 {
     AIMaster *master = g_clientExoApp->aiMaster;
-    bool differs;
-    {
-        ReportString empty("");
-        differs = ((ECBase::ECString *)text)->operator!=(&empty.value());
-    }
+    bool differs = DiffersFrom((ECBase::ECString *)text, "");
     if (differs)
     {
         master->AppendCommaText(*(ECBase::ECString *)text);
