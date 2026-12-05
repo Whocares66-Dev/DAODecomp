@@ -164,6 +164,8 @@
 #include "Messages/Private/MessageHandler.h"
 #include "ECFileAccess/Aliases.h"
 #include "ItemTemplate.h"
+#include "MapWithDescriptor.h"
+#include <limits>
 
 // its element access is out of line (0x0074BF90, TemplateInstantiations.cpp)
 template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const;
@@ -5895,3 +5897,59 @@ void CCItem::RegisterClass()
         CCItem::RegisterMessageHandlers();
     }
 }
+
+// FUNCTION: 0x00AD2230 `dynamic initializer for 'DAT_00c36eb8''
+// FUNCTION: 0x00AD7A40 `dynamic atexit destructor for 'DAT_00c36eb8''
+MapWithDescriptor DAT_00c36eb8((LocString()));
+// FUNCTION: 0x00AD2260 `dynamic initializer for 'DAT_00c36ef0''
+// FUNCTION: 0x00AD7A50 `dynamic atexit destructor for 'DAT_00c36ef0''
+MapWithDescriptor DAT_00c36ef0((LocString()));
+// FUNCTION: 0x00AD2290 `dynamic initializer for 'DAT_00c36f28''
+// FUNCTION: 0x00AD7A60 `dynamic atexit destructor for 'DAT_00c36f28''
+MapWithDescriptor DAT_00c36f28((LocString()));
+// FUNCTION: 0x00AD22C0 `dynamic initializer for 'DAT_00c36f60''
+// FUNCTION: 0x00AD7A70 `dynamic atexit destructor for 'DAT_00c36f60''
+MapWithDescriptor DAT_00c36f60((LocString()));
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c36fb0 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c36fa8 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD22F0 `dynamic initializer for 'DAT_00c36fb0''
+// FUNCTION: 0x00AD2300 `dynamic initializer for 'DAT_00c36fa8''
+
+#pragma bss_seg(push, ".bss$ieq")
+static ECBase::ECString DAT_00c37040[7] = {L"<chest>",          L"GlovesM1", L"BootsM1", L"<main_weapon>",
+                                           L"<offhand_weapon>", L"HelmetM1", L"CloakM1"};
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$ich")
+static ECBase::ECString DAT_00c36fd0[3] = {L"ArmorM1", L"RobeM1", "ClothesM1"};
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$ihd")
+static ECBase::ECString DAT_00c37108[6] = {L"FaceM1", L"EyesM1", L"HairM1", L"BeardM1", L"NeckM1", L"LashesM1"};
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$ipd")
+static ECBase::ECString DAT_00c37024(L"paperdoll");
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$ipl")
+static ECBase::ECString DAT_00c36fb4(L"player");
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD2310 `dynamic initializer for 'DAT_00c37040''
+// FUNCTION: 0x00AD7A80 `dynamic atexit destructor for 'DAT_00c37040''
+// FUNCTION: 0x00AD23E0 `dynamic initializer for 'DAT_00c36fd0''
+// FUNCTION: 0x00AD7AA0 `dynamic atexit destructor for 'DAT_00c36fd0''
+// FUNCTION: 0x00AD2460 `dynamic initializer for 'DAT_00c37108''
+// FUNCTION: 0x00AD7AC0 `dynamic atexit destructor for 'DAT_00c37108''
+// FUNCTION: 0x00AD2520 `dynamic initializer for 'DAT_00c37024''
+// FUNCTION: 0x00AD7AE0 `dynamic atexit destructor for 'DAT_00c37024''
+// FUNCTION: 0x00AD2540 `dynamic initializer for 'DAT_00c36fb4''
+// FUNCTION: 0x00AD7AF0 `dynamic atexit destructor for 'DAT_00c36fb4''
