@@ -3,9 +3,6 @@
 
 // These string operations are called out of line in the executable.
 
-template __declspec(noinline) std::basic_string<wchar_t, std::char_traits<wchar_t>,
-                                                std::allocator<wchar_t> >::basic_string(const std::wstring &);
-template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::~basic_string();
 template __declspec(noinline) std::
     basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
         const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &);
@@ -15,7 +12,7 @@ template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::Stri
 
 // The constructors instantiate different string allocator types.
 // FUNCTION: 0x00506BD0
-template <> IdMap<std::wstring>::IdMap(std::wstring value) : unk28(0), defaultValue(value)
+template <> IdMap<ECBase::ECString>::IdMap(ECBase::ECString value) : unk28(0), defaultValue(value)
 {
 }
 
