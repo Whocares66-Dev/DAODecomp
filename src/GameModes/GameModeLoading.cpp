@@ -97,13 +97,13 @@ namespace
 enum LoadKind
 {
     LoadAborted = 0,
-    LoadIdle = 1,
+    LoadIdle = 1, // also set on a failed ReadArrivalPoint
     LoadFromSave = 2,
     LoadWriteSave = 3,
     LoadAreaListSwap = 4,
     LoadLightAreaTransition = 5,
     LoadFinishArea = 6,
-    LoadResolveArrival = 7,
+    LoadResolveArrival = 7, // area transition requested
     LoadNewGame = 8,
 };
 
@@ -618,6 +618,7 @@ void GameModeLoading::SwitchToArrivalArea()
                         IRoomLayout *room = cm->GetRoomAtIndex(0);
                         if (room != 0)
                         {
+                            // Reuses zneg's 16-byte stack slot as the output buffer (matching original layout).
                             float *p = room->GetLayoutBoundsCenter(&zneg.x);
                             *(__m128 *)&arrPos = *(__m128 *)p;
                         }
@@ -1207,6 +1208,7 @@ bool GameModeLoading::ReadArrivalPoint(ArrivalPoint *ap)
                     {
                         __declspec(align(16)) Vector3 down(0.0f, 0.0f, -1.0f);
                         bool isDown = Vector3::Equals(reinterpret_cast<const Vector3 *>(&ap->facing), &down);
+                        // Reuses v's stack temporary for both position and facing (matching original layout).
                         Pathfinding::Vector4f v;
                         v.x = 0.0f;
                         v.y = 0.0f;
@@ -1994,7 +1996,7 @@ void GameModeLoading::UpdateAreaListSwap()
         loadingState->SetListSwapStep(ListSwapReadAreaList);
         break;
     case ListSwapReadAreaList:
-        g_clientExoApp->GetModule()->CreateAreaList((ResRef *)&arrivalPoint);
+        g_clientExoApp->GetModule()->CreateAreaList(&arrivalPoint.areaResRef);
         if (!GetModuleAreaList(g_clientExoApp->GetModule())->ReadAreas((void *)1))
         {
             g_clientExoApp->GetModule()->DropAreaList();

@@ -18,6 +18,13 @@ class CutscenePlayer;
 class Conversation
 {
   public:
+    enum DialogueLineResult
+    {
+        DialogueFailed = -1,
+        DialoguePassed,
+        DialogueShown
+    };
+
     class Participant
     {
       public:
@@ -89,10 +96,10 @@ class Conversation
     void OnMissingSpeaker(int line);                             // 0x00455850 (folded Stub::NoOp_4)
     void MarkParticipantForRemoval(unsigned int objectId);       // 0x007F0770
     unsigned char Open(unsigned int ownerId, unsigned int otherId,
-                       void *dlgName); // 0x007EF310
-    bool OfferReplies(int line);       // 0x007F1A40
-    bool PlayLine(int line);           // 0x007F1EF0
-    bool PlayStartLine();              // 0x007F2370
+                       ECBase::ECString *dlgName); // 0x007EF310
+    bool OfferReplies(int line);                   // 0x007F1A40
+    bool PlayLine(int line);                       // 0x007F1EF0
+    bool PlayStartLine();                          // 0x007F2370
     bool PlotConditionHolds(ECBase::ECString *plotGuid, int flag,
                             bool expected);                        // 0x007EF090
     bool ReleaseAllParticipants(bool onlyMarked);                  // 0x007F0870

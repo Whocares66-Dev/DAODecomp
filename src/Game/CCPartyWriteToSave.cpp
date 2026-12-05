@@ -12,6 +12,7 @@
 #include <PartyMemberApproval.h>
 #include <Gff4/Block.h>
 #include <Gff4/Field.h>
+#include <Gff4/FieldIds.h>
 #include <Gff4/File.h>
 #include <Gff4/TemplateView.h>
 #include <string.h>
@@ -73,7 +74,7 @@ void CCParty::WriteToSave()
         return;
     CGameObject::SaveToStruct(&root);
     Gff4::BlockRef memberList;
-    root.GetStructListField(&memberList, 0x3f4c);
+    root.GetStructListField(&memberList, Gff4::FieldId::SavegamePartyPoolMembers);
     memberList.ResizeList(0);
     {
         unsigned hero = g_clientExoApp->GetParty()->GetHero();
@@ -118,7 +119,7 @@ void CCParty::WriteToSave()
     }
     {
         unsigned leaderId = leader.Get();
-        root.SetUInt32(0x3f96, &leaderId);
+        root.SetUInt32(Gff4::FieldId::SavegamePartyLeader, &leaderId);
     }
     {
         unsigned controlledId;
@@ -126,15 +127,15 @@ void CCParty::WriteToSave()
             controlledId = -1;
         else
             controlledId = g_clientExoApp->GetControlledCreatureId();
-        root.SetUInt32(0x3f8e, &controlledId);
+        root.SetUInt32(Gff4::FieldId::SavegameSelectedCharacter, &controlledId);
     }
-    Gff4::BlockRef plot = root.GetStructField(0x4010);
+    Gff4::BlockRef plot = root.GetStructField(Gff4::FieldId::SavegamePlotManager);
     if (plot.block && plotManager)
         plotManager->WriteToSave(&plot);
     if (inventory)
         inventory->Save(&root);
     Gff4::BlockRef seen;
-    root.GetStructFieldRef(&seen, 0x4077);
+    root.GetStructFieldRef(&seen, Gff4::FieldId::SavegamePartySeenLines);
     if (seen.block)
     {
         unsigned n = seenLines.InlineSize();
@@ -144,44 +145,44 @@ void CCParty::WriteToSave()
             seen.SetListElementDword(i, reinterpret_cast<int *>(&seenLines[i]));
         }
     }
-    if (root.HasField(0x3fa3))
+    if (root.HasField(Gff4::FieldId::SavegamePartyAutoLevelDefault))
     {
         unsigned char value = autoLevelDefault.Get();
-        root.SetUInt8(0x3fa3, &value);
+        root.SetUInt8(Gff4::FieldId::SavegamePartyAutoLevelDefault, &value);
     }
-    if (root.HasField(0x3fa4))
+    if (root.HasField(Gff4::FieldId::SavegamePartyQuickbarLocked))
     {
         unsigned char value = quickbarLocked.Get();
-        root.SetUInt8(0x3fa4, &value);
+        root.SetUInt8(Gff4::FieldId::SavegamePartyQuickbarLocked, &value);
     }
-    if (root.HasField(0x3fa5))
+    if (root.HasField(Gff4::FieldId::SavegamePartyHoldPositions))
     {
         unsigned char value = holdPositions.Get();
-        root.SetUInt8(0x3fa5, &value);
+        root.SetUInt8(Gff4::FieldId::SavegamePartyHoldPositions, &value);
     }
-    if (root.HasField(0x3fa6))
+    if (root.HasField(Gff4::FieldId::SavegamePartyRunInDriveMode))
     {
         unsigned char value = runWalk;
-        root.SetUInt8(0x3fa6, &value);
+        root.SetUInt8(Gff4::FieldId::SavegamePartyRunInDriveMode, &value);
     }
-    if (root.HasField(0x3fb6))
+    if (root.HasField(Gff4::FieldId::SavegameQbarExpansionValue))
     {
         float value = quickbarExpandValue.Get();
-        root.SetFloat(0x3fb6, &value);
+        root.SetFloat(Gff4::FieldId::SavegameQbarExpansionValue, &value);
     }
     {
         unsigned value = partyPickerGuiStatus.Get();
-        root.SetUInt32(0x3f92, &value);
+        root.SetUInt32(Gff4::FieldId::SavegamePartyPickerGUIStatus, &value);
     }
     {
         unsigned char value = inventory->backpack.Get()->GetSortMode();
-        root.SetUInt8(0x3fab, &value);
+        root.SetUInt8(Gff4::FieldId::SavegamePartyBackpackSort, &value);
     }
 
-    if (root.HasField(0x3f93))
+    if (root.HasField(Gff4::FieldId::SavegamePartyApprovalList))
     {
         Gff4::BlockRef approvals;
-        root.GetStructListField(&approvals, 0x3f93);
+        root.GetStructListField(&approvals, Gff4::FieldId::SavegamePartyApprovalList);
         ECBase::ECDynArray<PartyMemberApproval *> entries(*approval.GetValueAddress());
         unsigned n = entries.InlineSize();
         approvals.ResizeList(n);
@@ -191,18 +192,18 @@ void CCParty::WriteToSave()
             Gff4::BlockRef result;
             entry = *static_cast<Gff4::BlockRef *>(approvals.GetStructListElement(&result, i));
             unsigned objectId = entries[i]->objectId.Get();
-            entry.SetUInt32(0x3f94, &objectId);
+            entry.SetUInt32(Gff4::FieldId::SavegamePartyApprovalID, &objectId);
             int value = entries[i]->approval.Get();
-            entry.SetInt32(0x3f95, &value);
-            if (entry.HasField(0x3fa9))
-                entry.SetTlkString(0x3fa9, entries[i]->desc.GetValueAddress());
+            entry.SetInt32(Gff4::FieldId::SavegamePartyApprovalLevel, &value);
+            if (entry.HasField(Gff4::FieldId::SavegamePartyApprovalDesc))
+                entry.SetTlkString(Gff4::FieldId::SavegamePartyApprovalDesc, entries[i]->desc.GetValueAddress());
         }
     }
 
-    if (root.HasField(0x3fa0))
+    if (root.HasField(Gff4::FieldId::SavegamePartyItemStorageList))
     {
         Gff4::BlockRef items;
-        root.GetStructListField(&items, 0x3fa0);
+        root.GetStructListField(&items, Gff4::FieldId::SavegamePartyItemStorageList);
         Map<unsigned, PartyStoredItem> *stored = &storedItems;
         items.ResizeList(stored->entries.size());
         Map<unsigned, PartyStoredItem>::Iterator cursor;
@@ -220,16 +221,16 @@ void CCParty::WriteToSave()
             items.GetStructListElement(&entry, index);
             const PartyStoredItem &item = storedItems.Value(cursor);
             const unsigned &key = storedItems.Key(cursor);
-            entry.SetUInt32(0x3f9c, const_cast<unsigned *>(&key));
-            entry.SetUInt32(0x3f9d, const_cast<unsigned *>(&item.ownerId));
-            entry.SetUInt32(0x3f9e, const_cast<unsigned *>(&item.slot));
-            entry.SetUInt32(0x3f9f, const_cast<int *>(&item.weaponSet));
+            entry.SetUInt32(Gff4::FieldId::SavegamePartyItemStorageItem, const_cast<unsigned *>(&key));
+            entry.SetUInt32(Gff4::FieldId::SavegamePartyItemStorageOwner, const_cast<unsigned *>(&item.ownerId));
+            entry.SetUInt32(Gff4::FieldId::SavegamePartyItemStorageSlot, const_cast<unsigned *>(&item.slot));
+            entry.SetUInt32(Gff4::FieldId::SavegamePartyItemStorageWeaponset, const_cast<int *>(&item.weaponSet));
             stored->Next(cursor);
             ++index;
         }
     }
 
-    if (root.HasField(0x3fa2))
+    if (root.HasField(Gff4::FieldId::SavegamePartyNewItemList))
     {
         ECBase::ECDynArray<unsigned int> ids(0);
         {
@@ -257,14 +258,14 @@ void CCParty::WriteToSave()
             }
         }
         Gff4::BlockRef acquiredItems;
-        root.GetStructListField(&acquiredItems, 0x3fa2);
+        root.GetStructListField(&acquiredItems, Gff4::FieldId::SavegamePartyNewItemList);
         unsigned acquiredCount = ids.InlineSize();
         acquiredItems.ResizeList(acquiredCount);
         for (unsigned i = 0; i < acquiredCount; ++i)
         {
             Gff4::BlockRef element;
             acquiredItems.GetStructListElement(&element, i);
-            element.SetUInt32(0x3fa1, &ids[i]);
+            element.SetUInt32(Gff4::FieldId::SavegamePartyNewItemID, &ids[i]);
         }
     }
 }

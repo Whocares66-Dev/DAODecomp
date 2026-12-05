@@ -11,6 +11,7 @@
 #include "Backpack.h"
 #include "LocString.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
 
 extern CClientExoApp *g_clientExoApp;
 extern unsigned int g_inventoryFlags;
@@ -41,7 +42,7 @@ void CCParty::Load()
         entry.blockOffset = 0;
         entry.offset = 0;
         Gff4::BlockRef creatures;
-        root.GetStructListField(&creatures, 0x3f4c);
+        root.GetStructListField(&creatures, Gff4::FieldId::SavegamePartyPoolMembers);
         if (creatures.block)
         {
             unsigned int count = creatures.GetListCount();
@@ -52,7 +53,7 @@ void CCParty::Load()
                 if (entry.block)
                 {
                     unsigned int noId = 0xffffffff;
-                    unsigned int id = entry.GetRawDword(0x17, &noId);
+                    unsigned int id = entry.GetRawDword(Gff4::FieldId::ObjectID, &noId);
                     if (!g_clientExoApp->GetCreatureById(id))
                     {
                         CCCreature *creature = new CCCreature(id, 0, 1);
@@ -70,14 +71,14 @@ void CCParty::Load()
 
         {
             unsigned int current = leader.Get();
-            SetLeader(root.GetRawDword(0x3f96, &current));
+            SetLeader(root.GetRawDword(Gff4::FieldId::SavegamePartyLeader, &current));
         }
         {
             unsigned int noId = 0xffffffff;
-            controlledIdAcrossLoad = root.GetRawDword(0x3f8e, &noId);
+            controlledIdAcrossLoad = root.GetRawDword(Gff4::FieldId::SavegameSelectedCharacter, &noId);
         }
 
-        Gff4::BlockRef plot = root.GetStructField(0x4010);
+        Gff4::BlockRef plot = root.GetStructField(Gff4::FieldId::SavegamePlotManager);
         if (plot.block)
         {
             EnsurePlotManager();
@@ -92,7 +93,7 @@ void CCParty::Load()
         }
 
         Gff4::BlockRef seen;
-        root.GetStructFieldRef(&seen, 0x4077);
+        root.GetStructFieldRef(&seen, Gff4::FieldId::SavegamePartySeenLines);
         if (seen.block)
         {
             unsigned int count = seen.GetListCount();
@@ -105,48 +106,51 @@ void CCParty::Load()
         }
 
         unsigned char flag;
-        if (root.HasField(0x3fa3))
+        if (root.HasField(Gff4::FieldId::SavegamePartyAutoLevelDefault))
         {
             flag = 0;
-            autoLevelDefault.Set(root.GetUInt8(0x3fa3, &flag) == 1);
+            autoLevelDefault.Set(root.GetUInt8(Gff4::FieldId::SavegamePartyAutoLevelDefault, &flag) == 1);
         }
-        if (root.HasField(0x3fa4))
+        if (root.HasField(Gff4::FieldId::SavegamePartyQuickbarLocked))
         {
             flag = 0;
-            quickbarLocked.Set(root.GetUInt8(0x3fa4, &flag) == 1);
+            quickbarLocked.Set(root.GetUInt8(Gff4::FieldId::SavegamePartyQuickbarLocked, &flag) == 1);
         }
-        if (root.HasField(0x3fa5))
+        if (root.HasField(Gff4::FieldId::SavegamePartyHoldPositions))
         {
             flag = 0;
-            holdPositions.Set(root.GetUInt8(0x3fa5, &flag) == 1);
+            holdPositions.Set(root.GetUInt8(Gff4::FieldId::SavegamePartyHoldPositions, &flag) == 1);
         }
-        if (root.HasField(0x3fa6) && !root.IsFieldUnset(0x3fa6))
+        if (root.HasField(Gff4::FieldId::SavegamePartyRunInDriveMode) &&
+            !root.IsFieldUnset(Gff4::FieldId::SavegamePartyRunInDriveMode))
         {
             flag = 0;
-            runWalk = root.GetUInt8(0x3fa6, &flag) == 1;
+            runWalk = root.GetUInt8(Gff4::FieldId::SavegamePartyRunInDriveMode, &flag) == 1;
         }
-        if (root.HasField(0x3fb6) && !root.IsFieldUnset(0x3fb6))
+        if (root.HasField(Gff4::FieldId::SavegameQbarExpansionValue) &&
+            !root.IsFieldUnset(Gff4::FieldId::SavegameQbarExpansionValue))
         {
             float expand = 0.0f;
-            quickbarExpandValue.Set(root.GetFloat(0x3fb6, expand));
+            quickbarExpandValue.Set(root.GetFloat(Gff4::FieldId::SavegameQbarExpansionValue, expand));
         }
         {
             unsigned int status = 2;
-            partyPickerGuiStatus.Set(root.GetRawDword(0x3f92, &status));
+            partyPickerGuiStatus.Set(root.GetRawDword(Gff4::FieldId::SavegamePartyPickerGUIStatus, &status));
         }
 
-        if (!root.IsFieldUnset(0x3fab))
+        if (!root.IsFieldUnset(Gff4::FieldId::SavegamePartyBackpackSort))
         {
             unsigned int noSort = 0;
-            unsigned char sort = root.GetUInt8(0x3fab, reinterpret_cast<unsigned char *>(&noSort));
+            unsigned char sort =
+                root.GetUInt8(Gff4::FieldId::SavegamePartyBackpackSort, reinterpret_cast<unsigned char *>(&noSort));
             Backpack *backpack = *inventory->backpack.GetValueAddress();
             backpack->sortMode.Set(sort);
         }
 
-        if (root.HasField(0x3f93))
+        if (root.HasField(Gff4::FieldId::SavegamePartyApprovalList))
         {
             Gff4::BlockRef list;
-            root.GetStructListField(&list, 0x3f93);
+            root.GetStructListField(&list, Gff4::FieldId::SavegamePartyApprovalList);
             if (list.block)
             {
                 Gff4::BlockRef approvalEntry;
@@ -164,12 +168,16 @@ void CCParty::Load()
                         Gff4::BlockRef element;
                         approvalEntry = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&element, i));
                         LocString description;
-                        int follower = approvalEntry.GetRawDword(0x3f94, &noFollower);
-                        int approvalValue = approvalEntry.GetRawDword(0x3f95, &noApproval);
-                        if (approvalEntry.HasField(0x3fa9) && !approvalEntry.IsFieldUnset(0x3fa9))
+                        int follower = approvalEntry.GetRawDword(Gff4::FieldId::SavegamePartyApprovalID, &noFollower);
+                        int approvalValue =
+                            approvalEntry.GetRawDword(Gff4::FieldId::SavegamePartyApprovalLevel, &noApproval);
+                        if (approvalEntry.HasField(Gff4::FieldId::SavegamePartyApprovalDesc) &&
+                            !approvalEntry.IsFieldUnset(Gff4::FieldId::SavegamePartyApprovalDesc))
                         {
                             unsigned int noText = 0;
-                            approvalEntry.GetTlkString(0x3fa9, *reinterpret_cast<const LocString *>(&noText))
+                            approvalEntry
+                                .GetTlkString(Gff4::FieldId::SavegamePartyApprovalDesc,
+                                              *reinterpret_cast<const LocString *>(&noText))
                                 .CopyTo(&description);
                         }
                         SetApprovalEnabled(follower, true);
@@ -180,10 +188,10 @@ void CCParty::Load()
             }
         }
 
-        if (root.HasField(0x3fa0))
+        if (root.HasField(Gff4::FieldId::SavegamePartyItemStorageList))
         {
             Gff4::BlockRef list;
-            root.GetStructListField(&list, 0x3fa0);
+            root.GetStructListField(&list, Gff4::FieldId::SavegamePartyItemStorageList);
             unsigned int count = list.GetListCount();
             unsigned int i = 0;
             if (i < count)
@@ -196,10 +204,10 @@ void CCParty::Load()
                 {
                     Gff4::BlockRef element;
                     list.GetStructListElement(&element, i);
-                    unsigned int key = element.GetRawDword(0x3f9c, &noKey);
-                    unsigned int ownerId = element.GetRawDword(0x3f9d, &noOwner);
-                    unsigned int slot = element.GetRawDword(0x3f9e, &noSlot);
-                    int weaponSet = element.GetRawDword(0x3f9f, &noWeaponSet);
+                    unsigned int key = element.GetRawDword(Gff4::FieldId::SavegamePartyItemStorageItem, &noKey);
+                    unsigned int ownerId = element.GetRawDword(Gff4::FieldId::SavegamePartyItemStorageOwner, &noOwner);
+                    unsigned int slot = element.GetRawDword(Gff4::FieldId::SavegamePartyItemStorageSlot, &noSlot);
+                    int weaponSet = element.GetRawDword(Gff4::FieldId::SavegamePartyItemStorageWeaponset, &noWeaponSet);
                     PartyStoredItem item;
                     item.ownerId = ownerId;
                     item.slot = slot;
@@ -209,10 +217,10 @@ void CCParty::Load()
             }
         }
 
-        if (root.HasField(0x3fa2))
+        if (root.HasField(Gff4::FieldId::SavegamePartyNewItemList))
         {
             Gff4::BlockRef list;
-            root.GetStructListField(&list, 0x3fa2);
+            root.GetStructListField(&list, Gff4::FieldId::SavegamePartyNewItemList);
             unsigned int count = list.GetListCount();
             unsigned int i = 0;
             if (i < count)
@@ -222,7 +230,7 @@ void CCParty::Load()
                 {
                     Gff4::BlockRef element;
                     list.GetStructListElement(&element, i);
-                    unsigned int id = element.GetRawDword(0x3fa1, &noItem);
+                    unsigned int id = element.GetRawDword(Gff4::FieldId::SavegamePartyNewItemID, &noItem);
                     if (g_clientExoApp)
                     {
                         CCItem *item = g_clientExoApp->GetItemById(id);

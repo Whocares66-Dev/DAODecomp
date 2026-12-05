@@ -381,14 +381,14 @@ int ConversationFile::EndScriptParameter()
 
 // From src/Conversation/0x007EF310_Conversation_Open.cpp
 // FUNCTION: 0x007EF310
-unsigned char Conversation::Open(unsigned int ownerId, unsigned int otherId, void *dlgName)
+unsigned char Conversation::Open(unsigned int ownerId, unsigned int otherId, ECBase::ECString *dlgName)
 {
-    if (static_cast<ECBase::ECString *>(dlgName)->empty())
+    if (dlgName->empty())
         return false;
     this->ownerId = ownerId;
     passedLineCount = 0;
     this->otherId = otherId;
-    name = *static_cast<ECBase::ECString *>(dlgName);
+    name = *dlgName;
     if (name.Find(L".dlg", 0) < 0)
         name.append(L".dlg");
     resourceHandle = Resources::Find(name, DAT_00AF046C);
@@ -1807,15 +1807,8 @@ static __forceinline GameModeDialog *GetDialogMode(GameModeController *controlle
     return static_cast<GameModeDialog *>(controller->modes[ScriptConst::GM_DIALOG]);
 }
 
-enum DialogueLineResult
-{
-    DialogueFailed = -1,
-    DialoguePassed,
-    DialogueShown
-};
-
-static __forceinline DialogueLineResult PresentDialogueLine(Conversation &dialog, int line, unsigned speaker,
-                                                            LocString &text)
+static __forceinline Conversation::DialogueLineResult PresentDialogueLine(Conversation &dialog, int line,
+                                                                          unsigned speaker, LocString &text)
 {
     if (!dialog.ambient && g_clientExoApp->player)
     {
@@ -1824,13 +1817,13 @@ static __forceinline DialogueLineResult PresentDialogueLine(Conversation &dialog
         if (!data.IsLineSkip(line) && (text.GetText()->size() || data.LineHasCut(line)))
         {
             if (!dialog.BeginOnce())
-                return DialogueFailed;
+                return Conversation::DialogueFailed;
             GetDialogMode(g_clientExoApp->GetGameModeController())->ShowLine(speaker, line);
-            return DialogueShown;
+            return Conversation::DialogueShown;
         }
-        return DialoguePassed;
+        return Conversation::DialoguePassed;
     }
-    return DialogueFailed;
+    return Conversation::DialogueFailed;
 }
 
 // FUNCTION: 0x007F1EF0

@@ -179,7 +179,7 @@ CCParty *CCPlayer::CreateParty(unsigned int arg)
 // FUNCTION: 0x0069D2B0
 void CCPlayer::ResetPlayTime()
 {
-    unk88 = 0;
+    secondsPlayed = 0;
     EclipseGame *game = EclipseGame::Get();
     playTime = static_cast<int>(game->timerB4->GetTotalSeconds());
 }
@@ -216,8 +216,8 @@ int CCPlayer::ForScript_GetPlayTime()
     int now = static_cast<int>(timer->GetTotalSeconds());
     int delta = now - playTime;
     playTime = now;
-    unk88 += delta;
-    return unk88;
+    secondsPlayed += delta;
+    return secondsPlayed;
 }
 
 // FUNCTION: 0x0069D380
@@ -252,15 +252,15 @@ void CCPlayer::WriteToSave()
             {
                 hero->SaveToStruct(&creatureRecord);
             }
-            if (playerRecord.HasField(0x3fa7))
+            if (playerRecord.HasField(Gff4::FieldId::SavegamePlayerMapZoom))
             {
                 fieldValue.f = attrFloat64.Get();
-                playerRecord.SetFloat(0x3fa7, &fieldValue.f);
+                playerRecord.SetFloat(Gff4::FieldId::SavegamePlayerMapZoom, &fieldValue.f);
                 unsigned char legendVisible = attrBool74.Get();
-                playerRecord.SetUInt8(0x3fa8, &legendVisible);
+                playerRecord.SetUInt8(Gff4::FieldId::SavegamePlayerMapLegend, &legendVisible);
             }
             fieldValue.i = this->ForScript_GetPlayTime();
-            playerRecord.SetInt32(0x3faa, &fieldValue.i);
+            playerRecord.SetInt32(Gff4::FieldId::SavegamePlayerTimePlayed, &fieldValue.i);
         }
     }
 }
@@ -307,7 +307,7 @@ void CCPlayer::SetControlled(void *creature)
 CCPlayer::CCPlayer(void *arg) : party(0), controlledId(-1), playerId(0), attrFloat64(1.0f), attrBool74(false)
 {
     playTime = 0;
-    unk88 = 0;
+    secondsPlayed = 0;
     AddNamedMember(L"MapZoom", &attrFloat64);
     AddNamedMember(L"LegendVisible", &attrBool74);
 }
@@ -428,25 +428,25 @@ int CCPlayer::LoadFromSavegame(int arg)
             if (rec.block != zero)
             {
                 unsigned int tmp = heroId;
-                heroId = rec.GetRawDword(0x17, &tmp);
+                heroId = rec.GetRawDword(Gff4::FieldId::ObjectID, &tmp);
             }
-            if (root.HasField(0x3fa7))
+            if (root.HasField(Gff4::FieldId::SavegamePlayerMapZoom))
             {
                 SmartData::Attribute<float> *fa = &attrFloat64;
                 float def = fa->Get();
-                fa->Set(root.GetFloat(0x3fa7, def));
+                fa->Set(root.GetFloat(Gff4::FieldId::SavegamePlayerMapZoom, def));
                 SmartData::Attribute<bool> *ba = &attrBool74;
                 unsigned char def8 = ba->Get();
-                ba->Set(root.GetUInt8(0x3fa8, &def8) != 0);
+                ba->Set(root.GetUInt8(Gff4::FieldId::SavegamePlayerMapLegend, &def8) != 0);
             }
-            if (!root.IsFieldUnset(0x3faa))
+            if (!root.IsFieldUnset(Gff4::FieldId::SavegamePlayerTimePlayed))
             {
                 unsigned int z = zero;
-                unk88 = root.GetRawDword(0x3faa, &z);
+                secondsPlayed = root.GetRawDword(Gff4::FieldId::SavegamePlayerTimePlayed, &z);
             }
             else
             {
-                unk88 = zero;
+                secondsPlayed = zero;
             }
             EclipseGame *game = EclipseGame::Get();
             playTime = static_cast<int>(game->timerB4->GetTotalSeconds());

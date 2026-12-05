@@ -132,20 +132,20 @@ class GameModeDialog : public GameMode
     int npcLine;                                                                     // +0x2C0
     float lineTimer;                                                                 // +0x2C4
     bool revertAnim;                                                                 // +0x2C8
-    bool skipped;                                                                    // +0x2C9
-    char unk2CA;                                                                     // +0x2CA
-    char unk2CB;                                                                     // +0x2CB
-    Renderer::FrameBufferEffect *depthOfFieldEffect;                                 // +0x2CC
-    Math::Vector4f boundsMin;                                                        // +0x2D0 structs.csv
-    Math::Vector4f boundsMax;                                                        // +0x2E0 structs.csv
-    ECBase::ECDynArray<unsigned int> keptCreatures;                                  // +0x2F0
-    Multithreading::SynchSafePointer<Animation::AnimationTree> syncPtr;              // +0x300
-    bool leaving;                                                                    // +0x308
-    bool lineSkippedOnce;                                                            // +0x309
-    char unk30A;                                                                     // +0x30A
-    char unk30B;                                                                     // +0x30B
-    unsigned int skippedCount;                                                       // +0x30C
-    unsigned int watchedCount;                                                       // +0x310
+    bool cancelFade; // +0x2C9 (StopVoice cancel-fade arg; lineSkippedOnce is the skipped flag)
+    char unk2CA;     // +0x2CA
+    char unk2CB;     // +0x2CB
+    Renderer::FrameBufferEffect *depthOfFieldEffect;                    // +0x2CC
+    Math::Vector4f boundsMin;                                           // +0x2D0 structs.csv
+    Math::Vector4f boundsMax;                                           // +0x2E0 structs.csv
+    ECBase::ECDynArray<unsigned int> keptCreatures;                     // +0x2F0
+    Multithreading::SynchSafePointer<Animation::AnimationTree> syncPtr; // +0x300
+    bool leaving;                                                       // +0x308
+    bool lineSkippedOnce;                                               // +0x309
+    char unk30A;                                                        // +0x30A
+    char unk30B;                                                        // +0x30B
+    unsigned int skippedCount;                                          // +0x30C
+    unsigned int watchedCount;                                          // +0x310
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
@@ -199,7 +199,7 @@ typedef char GameModeDialog_off_unk2BF[offsetof(GameModeDialog, unk2BF) == 0x2BF
 typedef char GameModeDialog_off_npcLine[offsetof(GameModeDialog, npcLine) == 0x2C0 ? 1 : -1];
 typedef char GameModeDialog_off_lineTimer[offsetof(GameModeDialog, lineTimer) == 0x2C4 ? 1 : -1];
 typedef char GameModeDialog_off_revertAnim[offsetof(GameModeDialog, revertAnim) == 0x2C8 ? 1 : -1];
-typedef char GameModeDialog_off_skipped[offsetof(GameModeDialog, skipped) == 0x2C9 ? 1 : -1];
+typedef char GameModeDialog_off_cancelFade[offsetof(GameModeDialog, cancelFade) == 0x2C9 ? 1 : -1];
 typedef char GameModeDialog_off_unk2CA[offsetof(GameModeDialog, unk2CA) == 0x2CA ? 1 : -1];
 typedef char GameModeDialog_off_unk2CB[offsetof(GameModeDialog, unk2CB) == 0x2CB ? 1 : -1];
 typedef char GameModeDialog_off_depthOfFieldEffect[offsetof(GameModeDialog, depthOfFieldEffect) == 0x2CC ? 1 : -1];

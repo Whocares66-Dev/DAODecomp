@@ -1820,6 +1820,8 @@ bool SaveLoadProxy::HandleMessage(const LoadGameMessage &message)
         }
         int type = message.saveKind;
         int value = message.slot;
+        // Faithful to the original binary: QuickSave with slot != -1 jumps into the second
+        // `else if (type == QuickSave)` branch (whose condition is otherwise unreachable).
         if (type == QuickSave)
         {
             if (value == -1)
