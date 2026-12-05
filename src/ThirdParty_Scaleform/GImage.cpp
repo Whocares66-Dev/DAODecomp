@@ -415,7 +415,7 @@ static bool GImage_ParseDDSHeader(GImageBase *imageArg, const UByte *bufArg, con
 }
 
 // FUNCTION: 0x00419920
-static UByte GFx_CalcShiftByMask(UInt32 maskArg)
+UByte GFASTCALL GFx_CalcShiftByMask(UInt32 maskArg)
 {
     UInt shiftsVar = 0;
 
@@ -498,7 +498,7 @@ UByte *GImageBase::GetMipLevelData(UInt levelArg, UInt *widthArg, UInt *heightAr
 }
 
 // FUNCTION: 0x00419AD0
-static bool PostProcessUDDSData(GImage *imageArg, const GImage_DDSFormatDescr &ddsFmtArg)
+bool PostProcessUDDSData(GImage *imageArg, const GImage_DDSFormatDescr &ddsFmtArg)
 {
     if (!imageArg->IsDataCompressed() &&
         (imageArg->Format == GImage::Image_ARGB_8888 || imageArg->Format == GImage::Image_RGB_888))
