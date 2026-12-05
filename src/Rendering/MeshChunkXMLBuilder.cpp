@@ -1322,7 +1322,7 @@ bool GraphicsStructures::StreamDataXMLBuilder::IsSignaled()
 // FUNCTION: 0x005810F0
 GraphicsStructures::MeshXMLBuilder::MeshXMLBuilder(
     const Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &modelPointer, Gff4::FlatRef flatRef)
-    : XMLBuilder((builderKind = 1, *this)), model(modelPointer), flatRef40(flatRef)
+    : XMLBuilder(1), model(modelPointer), flatRef40(flatRef)
 {
 }
 
