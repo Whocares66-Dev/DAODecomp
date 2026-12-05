@@ -29,6 +29,20 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 #include "gfx/GFxFunction.h"
 #include "gfx/GFxObjectProto.h"
 
+template <>
+inline __declspec(noinline) void GTL::ghash_set<GFxSharedStateImpl::StatePtr,
+                                                GFxSharedStateImpl::StatePtrHashOp>::check_expand()
+{
+    if (pTable == NULL)
+    {
+        set_raw_capacity(GFC_HASH_MIN_SIZE);
+    }
+    else if (pTable->EntryCount * 5 > (pTable->SizeMask + 1) * 4)
+    {
+        set_raw_capacity((pTable->SizeMask + 1) * 2);
+    }
+}
+
 #pragma inline_depth(0)
 void SetMouseCursorCount(GFxMovieRoot &root, UInt count)
 {

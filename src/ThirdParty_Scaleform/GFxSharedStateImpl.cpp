@@ -16,6 +16,19 @@ template void GTL::ghash_set<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::S
     size_t);
 
 // FUNCTION: 0x00915360 std::ghash_set::check_expand
+template <>
+inline __declspec(noinline) void GTL::ghash_set<GFxSharedStateImpl::StatePtr,
+                                                GFxSharedStateImpl::StatePtrHashOp>::check_expand()
+{
+    if (pTable == NULL)
+    {
+        set_raw_capacity(GFC_HASH_MIN_SIZE);
+    }
+    else if (pTable->EntryCount * 5 > (pTable->SizeMask + 1) * 4)
+    {
+        set_raw_capacity((pTable->SizeMask + 1) * 2);
+    }
+}
 
 // FUNCTION: 0x009153A0 GFxSharedStateImpl::GFxSharedStateImpl
 // FUNCTION: 0x00915420 [thunk]:GFxSharedStateImpl::`vector deleting destructor'

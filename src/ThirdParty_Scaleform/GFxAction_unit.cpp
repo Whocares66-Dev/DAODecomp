@@ -1116,7 +1116,6 @@ void GAS_ShowStatusWindow(const GASFnCall &fnArg)
 void FUN_009CC4C0(const GASFnCall &);
 
 // Creates the global object, its built-ins, the initial prototypes and packages.
-// NONMATCHING: 46 bytes differ; KEY1/KEY2 refcount constants swap between edi and the immediate (c2 symbol-index tie, dev/linking.md)
 // FUNCTION: 0x0093BF20
 GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
 {
@@ -3850,12 +3849,18 @@ const GASValue *GASEnvironment::FindLocal(const GASString &varnameArg) const
     {
         GPtr<GASLocalFrame> localFrameVar = GetTopLocalFrame();
         if (!localFrameVar)
-            return false;
+            return 0;
         do
         {
             const GASValue *trVar = localFrameVar->Variables.get_CaseCheck(varnameArg, IsCaseSensitive());
             if (trVar)
                 return trVar;
+            int version = (int)GetVersion();
+            if (version >= 5 &&
+                GetBuiltin(GASBuiltin_arguments).CompareBuiltIn_CaseCheck(varnameArg, IsCaseSensitive()))
+                break;
+            if (version >= 6 && GetBuiltin(GASBuiltin_super).CompareBuiltIn_CaseCheck(varnameArg, IsCaseSensitive()))
+                break;
             localFrameVar = localFrameVar->PrevFrame;
         } while (localFrameVar);
     }

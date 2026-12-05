@@ -14,6 +14,19 @@ inline __declspec(noinline) void GTL::garray_base<
     new (Buffer + index) GFxStyledText::ParagraphPtrWrapper(paragraph);
 }
 
+template <>
+inline __declspec(noinline) void GTL::garray_base<
+    GRangeData<GPtr<GFxTextFormat> >,
+    GTL::garray<GRangeData<GPtr<GFxTextFormat> > > >::insert(UPInt index, const GRangeData<GPtr<GFxTextFormat> > &val)
+{
+    resize(Size_ + 1);
+    if (index < Size_ - 1)
+    {
+        memmove(Buffer + index + 1, Buffer + index, sizeof(GRangeData<GPtr<GFxTextFormat> >) * (Size_ - 1 - index));
+    }
+    GTL::gconstruct<GRangeData<GPtr<GFxTextFormat> > >(Buffer + index, val);
+}
+
 // FUNCTION: 0x0098B530
 GFxTextParagraph *GFxTextAllocator::AllocateParagraph()
 {
