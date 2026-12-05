@@ -90,7 +90,7 @@ extern ECBase::ECString g_emptyString;
 template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
 {
     __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
-    __pragma(inline_depth(255)) return n;
+    __pragma(inline_depth()) return n;
 }
 
 template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()

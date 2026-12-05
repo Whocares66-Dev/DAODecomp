@@ -56,5 +56,3 @@ GASTextFieldObject::~GASTextFieldObject()
 {
     delete pIMECompositionStringStyles;
 }
-
-#pragma inline_depth(0)

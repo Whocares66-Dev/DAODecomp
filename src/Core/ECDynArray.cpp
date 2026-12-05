@@ -1128,7 +1128,7 @@ template <> inline __declspec(noinline) void *ECBase::ECDynArray<ECBase::ECStrin
 {
     if (index < size())
         return &ElementAt(index);
-    return &s_default2;
+    return &s_default;
 }
 extern __declspec(selectany) void *(ECBase::ECDynArray<ECBase::ECString *>::*const g_emit_ECStringPtr_At)(
     unsigned int) = &ECBase::ECDynArray<ECBase::ECString *>::At;

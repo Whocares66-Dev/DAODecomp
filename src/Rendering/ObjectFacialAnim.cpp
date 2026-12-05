@@ -11,22 +11,6 @@ inline __declspec(noinline) void std::list<GraphicsStructures::ObjectNode *>::pu
     _Insert(end(), _Val);
 }
 
-template <> __forceinline void std::list<GraphicsStructures::ObjectNode *>::_Tidy()
-{
-    clear();
-    this->_Alnod.deallocate(this->_Myhead, 1);
-    this->_Myhead = 0;
-}
-
-template <> __forceinline std::list<GraphicsStructures::ObjectNode *>::~list()
-{
-    _Tidy();
-}
-
-template <> __forceinline ECBase::ECList<GraphicsStructures::ObjectNode *>::~ECList()
-{
-}
-
 #pragma inline_depth(0)
 static __forceinline void ClearObjectNodeQueue(Core::ListQueue<GraphicsStructures::ObjectNode *> &q)
 {

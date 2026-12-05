@@ -25,22 +25,6 @@ template __declspec(noinline) void list<GraphicsStructures::Object *>::push_back
 
 } // namespace std
 
-template <> __forceinline void std::list<GraphicsStructures::Object *>::_Tidy()
-{
-    clear();
-    this->_Alnod.deallocate(this->_Myhead, 1);
-    this->_Myhead = 0;
-}
-
-template <> __forceinline std::list<GraphicsStructures::Object *>::~list()
-{
-    _Tidy();
-}
-
-template <> __forceinline ECBase::ECList<GraphicsStructures::Object *>::~ECList()
-{
-}
-
 #pragma inline_depth(0)
 static __forceinline void ClearObjectList(ECBase::ECList<GraphicsStructures::Object *> &list)
 {
