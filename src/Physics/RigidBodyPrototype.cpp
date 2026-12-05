@@ -45,8 +45,6 @@ class ConvexShapeData
 
 } // namespace Physics
 
-template __declspec(noinline) void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
-
 // From src/Physics/0x0081B930_Physics_BoxShapePrototype_Clone.cpp
 // FUNCTION: 0x0081B930
 Physics::BoxShapePrototype *Physics::BoxShapePrototype::Clone()

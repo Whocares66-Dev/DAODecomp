@@ -75,10 +75,6 @@ NxMat34 __cdecl ToNxMat34(const float *);
 
 } // namespace Physics
 
-template __declspec(noinline) void std::vector<NxShape *>::push_back(NxShape *const &value);
-
-template __declspec(noinline) void std::vector<NxShape *>::resize(size_type count);
-
 namespace Physics
 {
 NxShapeDesc *__fastcall MakeTriggerBoxShapeDesc(NxShape *const &shape, float margin);
@@ -151,6 +147,12 @@ Physics::ISimulatable *Physics::PhysicsActor::GetOwnerSimulatable()
         return node->GetOwnerSimulatable();
     }
     return 0;
+}
+
+// FUNCTION: 0x0081CE50
+bool Physics::PhysicsActor::IsDynamic()
+{
+    return unk40 == 0;
 }
 
 float RandomUnitFloat();
