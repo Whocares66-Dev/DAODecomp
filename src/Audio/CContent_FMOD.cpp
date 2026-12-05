@@ -4,6 +4,7 @@
 #ifndef WIN32
 #define WIN32
 #endif
+#include <limits>
 #include "dao_vc8_intrin.h"
 #include <windows.h>
 #include <fmod.hpp>
@@ -3908,3 +3909,14 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, 
     s_initThreadId = GetCurrentThreadId();
     return true;
 }
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c32560 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c32548 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00ACFF60 `dynamic initializer for 'DAT_00c32560''
+// FUNCTION: 0x00ACFF70 `dynamic initializer for 'DAT_00c32548''

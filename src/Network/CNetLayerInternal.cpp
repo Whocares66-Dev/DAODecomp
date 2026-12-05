@@ -140,7 +140,7 @@ typedef char StdOffset0_openUdpFlag[offsetof(StdLayoutClass0, openUdpFlag) == 0x
 
 } // namespace
 
-int g_udpNetworkHandle = 0;
+extern int g_udpNetworkHandle;
 
 struct hostent;
 

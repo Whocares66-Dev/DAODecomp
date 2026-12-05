@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0087B970..0x0087D9E0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include <limits>
 #include "InputMapper.h"
 #include "MapWithDescriptor.h"
 #include "InputWord.h"
@@ -245,6 +246,16 @@ void InputMapper::Dispatch()
     }
 }
 
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c3b430 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c3b348 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD3DB0 `dynamic initializer for 'DAT_00c3b430''
+// FUNCTION: 0x00AD3DC0 `dynamic initializer for 'DAT_00c3b348''
 // FUNCTION: 0x00AD3F20 `dynamic initializer for 'DAT_00c3b4dc''
 // FUNCTION: 0x00AD8DA0 `dynamic atexit destructor for 'DAT_00c3b4dc''
 MapWithDescriptor DAT_00c3b4dc((LocString()));

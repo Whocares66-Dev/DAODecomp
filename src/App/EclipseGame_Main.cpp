@@ -72,7 +72,7 @@ bool g_splashScreenActive = true;
 
 EclipseGame *g_eclipseGame;
 
-double DAT_00c1d0a8 = HUGE_VAL;
+double DAT_00c1d0a8 = std::numeric_limits<double>::infinity();
 
 MapWithDescriptor DAT_00c1d0b0((LocString()));
 
@@ -2270,3 +2270,6 @@ quit:
     exitRequested = 1;
     return false;
 }
+
+// FUNCTION: 0x00ACE0E0 `dynamic initializer for 'EclipseGame::s_infinity''
+// FUNCTION: 0x00ACE0F0 `dynamic initializer for 'DAT_00c1d0a8''
