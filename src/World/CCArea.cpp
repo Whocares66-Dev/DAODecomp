@@ -6411,6 +6411,9 @@ int CCArea::RemoveObject(unsigned int param)
 
 typedef std::pair<ECBase::ECString, ECBase::ECString> MinimapLink;
 
+// Out-of-line explicit specialization emitted at 0x005B7170 in src/Core/Core.cpp.
+template <> void *ECBase::ECDynArray<MinimapLink>::At(unsigned int n);
+
 // The original 0x00587F20 body is visible to this caller.
 inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *out,
                                                                                  const void *fieldRef,
@@ -6465,7 +6468,6 @@ static __forceinline SaveGame *CurrentSave()
     return save;
 }
 
-// NONMATCHING: 2891 bytes differ; VC8 alias analysis sees same-TU CCModule::GetLinkAreaMiniMaps (0x006825E0) does not escape links and hoists links.InlineSize() across the minimap loop (-111 bytes)
 // FUNCTION: 0x0068B1B0
 int CCArea::Load()
 {
@@ -6776,7 +6778,12 @@ void CCArea::RunEventScript(int eventId)
 
 void CCArea::RemoveVfx(int handle, int immediate)
 {
-    VfxManager::Get()->Remove(handle, immediate != 0);
+    union {
+        int i;
+        bool flag;
+    } v;
+    v.i = immediate;
+    VfxManager::Get()->Remove(handle, v.flag);
 }
 
 // FUNCTION: 0x0068CAE0

@@ -607,13 +607,6 @@ template __declspec(noinline) void list<unsigned int>::pop_front();
 
 } // namespace std
 
-class Commands
-{
-  public:
-    int Start(void *a, void *b); // 0x0064A500
-    void End(int a);             // 0x0064A510
-};
-
 bool IsLogSuppressed();
 
 namespace std
@@ -2921,12 +2914,22 @@ void CCPlaceable::RemoveFromArea()
 
 bool CCObject::IsPickable()
 {
-    return interactive != 0;
+    union {
+        unsigned char raw;
+        bool flag;
+    } v;
+    v.raw = interactive;
+    return v.flag;
 }
 
 bool CCObject::IsUsableNow()
 {
-    return interactive != 0;
+    union {
+        unsigned char raw;
+        bool flag;
+    } v;
+    v.raw = interactive;
+    return v.flag;
 }
 
 bool CCObject::InMeleeReach(CCCreature *, Math::Vector4f *)
