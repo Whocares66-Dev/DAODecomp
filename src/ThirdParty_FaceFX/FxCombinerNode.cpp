@@ -1,6 +1,7 @@
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxCombinerNode.h"
+#pragma hdrstop
 
 namespace OC3Ent
 {

@@ -11,6 +11,7 @@
 #include "DirtySDK/Crypt.h"
 #include <string.h>
 #include <stdlib.h>
+#pragma hdrstop
 
 namespace DirtySDK
 {

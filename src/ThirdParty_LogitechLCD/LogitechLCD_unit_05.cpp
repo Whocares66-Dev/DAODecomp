@@ -6,6 +6,7 @@
 #include <windows.h>
 #include "CLCDCollection.h"
 #include <string>
+#pragma hdrstop
 
 // Initializes an LCD page and clears its current and previous button states.
 // From src/ThirdParty_LogitechLCD/0x00898220_FUN_00898220.cpp

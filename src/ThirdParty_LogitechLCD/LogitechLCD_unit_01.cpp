@@ -1,6 +1,7 @@
 #include <windows.h>
 #include "CEzLcd.h"
 #include "CLCDStreamingText.h"
+#pragma hdrstop
 
 // Updates the embedded object and returns its status as an HRESULT.
 // From src/ThirdParty_LogitechLCD/0x008974F0_FUN_008974F0.cpp

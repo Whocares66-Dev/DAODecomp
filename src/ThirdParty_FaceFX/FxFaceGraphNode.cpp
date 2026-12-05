@@ -3,6 +3,7 @@
 #include "OC3Ent/Face/FxFaceGraphNode.h"
 #include <intrin.h>
 #include <new>
+#pragma hdrstop
 
 namespace OC3Ent
 {

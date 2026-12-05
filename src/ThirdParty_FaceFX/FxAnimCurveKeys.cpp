@@ -1,6 +1,7 @@
 #include <intrin.h>
 #include <new>
 #include "OC3Ent/Face/FxAnimCurve.h"
+#pragma hdrstop
 
 namespace OC3Ent
 {

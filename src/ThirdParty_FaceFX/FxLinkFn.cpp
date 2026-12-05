@@ -13,6 +13,7 @@
 #include "OC3Ent/Face/FxConstantLinkFn.h"
 #include "OC3Ent/Face/FxCorrectiveLinkFn.h"
 #include "OC3Ent/Face/FxClampedLinearLinkFn.h"
+#pragma hdrstop
 
 namespace OC3Ent
 {
