@@ -32,14 +32,6 @@ Messages::MessageReceiver::~MessageReceiver()
     MessageRegistry::Get()->RemovePostedForReceiver(this);
 }
 
-// From
-// src/Messaging/0x00692DF0_Messages_MessageReceiver_CallInitMessageReceiver.cpp
-// FUNCTION: 0x00692DF0
-void Messages::MessageReceiver::CallInitMessageReceiver()
-{
-    RegisterClass();
-}
-
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Messages::MessageReceiver::RegisterClass()
 {

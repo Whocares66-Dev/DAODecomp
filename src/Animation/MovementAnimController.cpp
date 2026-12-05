@@ -845,12 +845,8 @@ void MovementAnimController::SetInput(const MovementInput *in)
     data.remainingDistance = in->remainingDistance;
 }
 
-// FUNCTION: 0x00AD5130 `dynamic initializer for 'MovementAnimController::s_runAnimIds''
-// FUNCTION: 0x00AD9620 `dynamic atexit destructor for 'MovementAnimController::s_runAnimIds''
 ECBase::ECDynArray<MovementAnimController::MovementAnimId> MovementAnimController::s_runAnimIds(s_runAnimIdList, 5);
 
-// FUNCTION: 0x00AD5150 `dynamic initializer for 'MovementAnimController::s_walkAnimIds''
-// FUNCTION: 0x00AD9630 `dynamic atexit destructor for 'MovementAnimController::s_walkAnimIds''
 ECBase::ECDynArray<MovementAnimController::MovementAnimId> MovementAnimController::s_walkAnimIds(s_walkAnimIdList, 8);
 
 // From src/Animation/0x00A6B2B0_MovementAnimController_LoadAppearance.cpp
@@ -1498,3 +1494,8 @@ template __declspec(noinline) ECBase::ECDynArray<MovementAnimController::Movemen
     const MovementAnimController::MovementAnimId *, unsigned int);
 
 char MovementAnimController::s_startStopEnabled = 1;
+
+// FUNCTION: 0x00AD5130 `dynamic initializer for 'MovementAnimController::s_runAnimIds''
+// FUNCTION: 0x00AD5150 `dynamic initializer for 'MovementAnimController::s_walkAnimIds''
+// FUNCTION: 0x00AD9620 `dynamic atexit destructor for 'MovementAnimController::s_runAnimIds''
+// FUNCTION: 0x00AD9630 `dynamic atexit destructor for 'MovementAnimController::s_walkAnimIds''

@@ -90,6 +90,8 @@ void Pathfinding::AStarSearch::BuildPath(const Quad *goal, std::vector<unsigned>
     }
 }
 
+// FUNCTION: 0x00A52620 stdext::_Hash<Pathfinding::AStarSearch::Node>::_Hash
+
 // FUNCTION: 0x00A52BD0
 void Pathfinding::AStarSearch::HeapSiftUp(unsigned short index)
 {
@@ -164,7 +166,6 @@ void Pathfinding::AStarSearch::HeapSiftDown(unsigned short index)
     }
 }
 
-// FUNCTION: 0x00A52620 stdext::_Hash<Pathfinding::AStarSearch::Node>::_Hash
 // FUNCTION: 0x00A53020
 Pathfinding::AStarSearch::AStarSearch() : nodes(0, CopyAStarNode(DefaultAStarNode()))
 {

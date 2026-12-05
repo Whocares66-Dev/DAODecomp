@@ -1,0 +1,52 @@
+#include "UserTogglePauseMessage.h"
+#include "ShutDownToStartMenuMessage.h"
+#include "GameModeRequest.h"
+
+// From src/Messaging/0x0063FE90_UserTogglePauseMessage_GetType.cpp
+// FUNCTION: 0x0063FE90
+void *UserTogglePauseMessage::GetType()
+{
+    if ((UserTogglePauseMessage::GetType::s_guard & 1) == 0)
+    {
+        UserTogglePauseMessage::GetType::s_guard = UserTogglePauseMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0063FED0_ShutDownToStartMenuMessage_GetType.cpp
+// FUNCTION: 0x0063FED0
+void *ShutDownToStartMenuMessage::GetType()
+{
+    if ((ShutDownToStartMenuMessage::GetType::s_guard & 1) == 0)
+    {
+        ShutDownToStartMenuMessage::GetType::s_guard = ShutDownToStartMenuMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/GameModes/0x0063FF10_GameModeRequest_FreeData.cpp
+// FUNCTION: 0x0063FF10
+void GameModeRequest::FreeData()
+{
+    if (data)
+    {
+        data->FreeContents();
+        if (data)
+        {
+            delete data;
+            data = 0;
+        }
+    }
+}

@@ -4,23 +4,6 @@
 Messages::ClassInfo PopGUIScreenMessage::s_classInfo = {-1, 0};
 unsigned int PopGUIScreenMessage::GetType::s_guard;
 
-// From src/Messaging/0x00606000_PopGUIScreenMessage_GetType.cpp
-// FUNCTION: 0x00606000
-void *PopGUIScreenMessage::GetType()
-{
-    if ((PopGUIScreenMessage::GetType::s_guard & 1) == 0)
-    {
-        PopGUIScreenMessage::GetType::s_guard = PopGUIScreenMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
-}
-
 // From src/Messaging/0x00772F50_PopGUIScreenMessage_InitType.cpp
 // FUNCTION: 0x00772F50
 void PopGUIScreenMessage::InitType()

@@ -15,8 +15,8 @@ template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get()
     return this->value;
 }
 
-// FUNCTION: 0x00765C80 std::_Find<SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup>*>
 // FUNCTION: 0x0073FD60 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup>>::Contains
+// FUNCTION: 0x00765C80 std::_Find<SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup>*>
 template bool ECBase::ECDynArray<AbilityAttribute>::Contains(const AbilityAttribute &);
 
 // FUNCTION: 0x00768B80 ECBase::ECDynArray<SmartData::Attribute<unsigned int>>::IndexOf
