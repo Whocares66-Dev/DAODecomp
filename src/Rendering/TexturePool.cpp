@@ -58,6 +58,18 @@ extern bool g_texturePoolEnabled;
 #include "TexManager/PendingLoads.h"
 #include "ChunkPool.h"
 #include "TexManager/TextureLoadTask.h"
+#include "SmartData/Attribute.h"
+#include "TexManager/TextureManager.h"
+#include "ECBase/ECStringHashParams.h"
+#include "Multithreading/ThreadManager.h"
+
+namespace Multithreading
+{
+void Yield();
+}
+
+template __declspec(noinline) TexManager::TextureLoadTask *&stdext::hash_map<
+    ECBase::ECString, TexManager::TextureLoadTask *>::operator[](const ECBase::ECString &);
 #include "TexManager/TextureLoadTaskPool.h"
 #include "ECBase/ECDynArrayOps.h"
 #include <new>
@@ -624,4 +636,79 @@ template <> ChunkPool<TexManager::TextureLoadTask>::ChunkPool(unsigned int initi
     {
         Grow(initialCount);
     }
+}
+
+// FUNCTION: 0x0084A840
+TexManager::TextureLoadTask::TextureLoadTask() : Multithreading::Task(5), texture(0), done(false)
+{
+}
+
+// FUNCTION: 0x0084A8C0
+TexManager::TextureLoadTask::~TextureLoadTask()
+{
+}
+
+// FUNCTION: 0x0084A930
+int TexManager::TextureLoadTask::Execute(float unused)
+{
+    if (res.State() == 1)
+    {
+        return 2;
+    }
+    if (res.State() == 2)
+    {
+        TexManager::TextureManager *tm = TexManager::TextureManager::Get();
+        Multithreading::SynchSafePointer<Graphics::Texture> local = tm->LoadTextureResource(name, &res, 0, flag);
+        if (local.target != 0)
+        {
+            local.Get()->ownsNative = false;
+            texture.Get()->LockMutex();
+            int v = ((SmartData::Attribute<int> *)local.Get())->Get();
+            texture.Get()->SetNativeTexture(reinterpret_cast<Graphics::TextureInternal *>(v));
+            texture.Get()->ownsNative = true;
+            texture.Get()->UnlockMutex();
+        }
+    }
+    done = true;
+    return 3;
+}
+
+// FUNCTION: 0x0084AA60
+TexManager::PendingLoads::PendingLoads() : StringMap<TextureLoadTask *, ECBase::ECString>(0), pool(0x400)
+{
+}
+
+// FUNCTION: 0x0084AAC0
+TexManager::PendingLoads::~PendingLoads()
+{
+    Cursor cursor = First();
+    while (cursor.second)
+    {
+        TextureLoadTask *task = GetValue(cursor);
+        pool.Release(&task);
+        Next(cursor);
+    }
+    map.clear();
+}
+
+// FUNCTION: 0x0084ABB0
+void TexManager::PendingLoads::WaitAndClear()
+{
+    Cursor cursor = First();
+    while (cursor.second)
+    {
+        TextureLoadTask *task = GetValue(cursor);
+        TextureLoadTask *__restrict rt = task;
+        TextureLoadTask *p = task;
+        if (!rt->done)
+        {
+            do
+            {
+                Multithreading::Yield();
+            } while (!task->done);
+        }
+        pool.Release(&p);
+        Next(cursor);
+    }
+    map.clear();
 }

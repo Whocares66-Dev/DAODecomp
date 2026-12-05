@@ -60,6 +60,28 @@ int Renderer::SQProgramBuilderXML2::SplitInstructions(wchar_t *text)
     return count;
 }
 
+// FUNCTION: 0x00472580
+#pragma intrinsic(wcslen)
+bool __stdcall Renderer::StripHashComment(wchar_t *text)
+{
+    if (text != 0)
+    {
+        if (wcslen(text) != 0)
+        {
+            wchar_t *hash = wcschr(text, L'#');
+            if (hash != 0)
+            {
+                text[hash - text] = 0;
+                bool r = wcslen(text) != 0;
+                return r;
+            }
+            return true;
+        }
+    }
+    return false;
+}
+#pragma function(wcslen)
+
 // From
 // src/Rendering/0x004725F0_Renderer_SQProgramBuilderXML2_ParseRenderMode.cpp
 // FUNCTION: 0x004725F0

@@ -362,6 +362,12 @@ __forceinline void CopyRows(float *d, const void *s)
     o[3] = p[3];
 }
 
+// FUNCTION: 0x0058C230
+GraphicsStructures::ModelNodeRecord::ModelNodeRecord(const GraphicsStructures::ModelNodeRecord &other)
+    : nodeKind(other.nodeKind), nodeFlags(other.nodeFlags), name(other.name), nodeIndex(other.nodeIndex), vec(other.vec)
+{
+}
+
 // FUNCTION: 0x0058C320
 void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset)
 {
@@ -556,6 +562,12 @@ void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset);
 
 // out of line in the exe (0x0058E340)
 template __declspec(noinline) void std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned int count);
+
+// FUNCTION: 0x0058C5C0
+int GraphicsStructures::ObjectNodeCrustBlueprint::GetHookID()
+{
+    return hookId;
+}
 
 // out of line in the exe (0x0058E290)
 template __declspec(noinline) void std::vector<GraphicsStructures::TriangleIndices16>::resize(unsigned int count);
@@ -774,6 +786,31 @@ static __forceinline void CrossEdges(Math::Vector4f &faceOrVertexNormal, const M
 
 } // namespace GraphicsStructures
 
+// FUNCTION: 0x0058D0A0
+bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructReader *volatile reader,
+                                                                 AgeMapKey *element)
+{
+    Gff4::StructReader *self = reader;
+    float def0 = 0.0f;
+    Math::Float4 vec;
+    Math::Float4 buf;
+    void *f1 = ((Gff4::TemplateView *)self->GetTemplateView(&vec.x))->FindFieldById(0x1798);
+    element->percentLifeElapsed = self->ReadFloat(f1, &def0);
+    *(float *)&reader = 0.0f;
+    void *f2 = ((Gff4::TemplateView *)self->GetTemplateView(&vec.x))->FindFieldById(0x1799);
+    element->scaleX = self->ReadFloat(f2, (float *)&reader);
+    *(float *)&reader = 0.0f;
+    void *f3 = ((Gff4::TemplateView *)self->GetTemplateView(&vec.x))->FindFieldById(0x179a);
+    element->scaleY = self->ReadFloat(f3, (float *)&reader);
+    vec.x = 0.0f;
+    vec.y = 0.0f;
+    vec.z = 0.0f;
+    vec.w = 0.0f;
+    Math::Float4 *p = (Math::Float4 *)self->ReadVector4ById(&buf, 0x179b, &vec);
+    memcpy((void *)&element->color, p, sizeof(*p));
+    return true;
+}
+
 template __declspec(noinline) void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int count);
 
 // FUNCTION: 0x0058D1E0 ECBase::ECDynArray<GraphicsStructures::ModelExport>::Back
@@ -875,6 +912,11 @@ void __fastcall AssignUIntVectorFromArray(std::vector<unsigned int> *vec, void *
 }
 } // namespace GraphicsStructures
 
+// FUNCTION: 0x0058E460
+GraphicsStructures::ClothDescription::ClothDescription() : attachments((SetDefaults(), 0)), clothMeshStream(0)
+{
+}
+
 // FUNCTION: 0x0058E5D0
 bool GraphicsStructures::ModelHierarchyReader::ReadLightProbeEnvMapNode(Gff4::StructReader *structReader,
                                                                         ObjectNodeLightProbeBlueprint *blueprint)
@@ -921,6 +963,49 @@ bool GraphicsStructures::ModelHierarchyReader::ReadLightProbeIrradianceNode(Gff4
         ECBase::ECString path =
             structReader->ReadWStringById(Gff4::FieldId::MMHLightprobeIrradianceRes, ECBase::ECString());
         blueprint->LoadIrradianceFile(path);
+    }
+    if (v->InlineSize() != 0)
+        v->RawLastRef() = v->RawLast() - 1;
+    return true;
+}
+
+// FUNCTION: 0x0058E8F0
+bool GraphicsStructures::ModelHierarchyReader::ReadEmitterAttachments(Gff4::StructReader *reader,
+                                                                      ObjectNodeEmitterBlueprint *node)
+{
+    ECBase::ECDynArray<unsigned int> *v;
+    {
+        unsigned int tag = 0x1b;
+        (v = &fieldIds)->push_back(tag);
+    }
+    Gff4::ListPtr list;
+    reader->GetListPtrById(&list, 0x1b57);
+
+    const unsigned int *data = list.list;
+    unsigned int count = data ? *data : 0;
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        const unsigned int *p = data + 2 + i * 2;
+        unsigned int type = p[-1];
+        unsigned int offset = p[0];
+        _ReadBarrier();
+        Gff4::GenericRef ref;
+        ref.block = list.block;
+        ref.typeIndex = static_cast<unsigned short>(type);
+        ref.imageSize = list.imageSize;
+        ref.a = offset;
+        Gff4::StructReader entry;
+        ref.GetStructReader(reinterpret_cast<unsigned int *>(&entry));
+        Gff4::TemplateView label;
+        if (entry.GetTemplateView(&label)->GetLabel() == 'tame')
+        {
+            EmitterPhysicsBindRule attachment;
+            attachment.type = ReadEntryDword(&entry, 0x1866, 0);
+            attachment.name = entry.ReadWStringById(0x1867, ECBase::ECString());
+            attachment.spawnOnSurface = ReadEntryByte(&entry, 0x18c6, 0) != 0;
+            attachment.useNormalForVelocity = ReadEntryByte(&entry, 0x18c7, 0) != 0;
+            node->physicsBindRules.push_back(attachment);
+        }
     }
     if (v->InlineSize() != 0)
         v->RawLastRef() = v->RawLast() - 1;
@@ -2487,6 +2572,217 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     }
     fieldIds.pop_back();
     return node;
+}
+
+// FUNCTION: 0x00592C60
+GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterBlueprint(
+    Gff4::StructReader *structReader)
+{
+    ECBase::ECDynArray<unsigned> *path;
+    {
+        unsigned tag = 8;
+        path = &fieldIds;
+        path->push_back(tag);
+    }
+
+    ObjectNodeEmitterBlueprint *bp = new ObjectNodeEmitterBlueprint();
+    if (bp == 0)
+    {
+        return 0;
+    }
+
+    bp->name = structReader->ReadWStringById(0x1770, ECBase::ECString());
+    bp->materialName = structReader->ReadWStringById(0x1771, ECBase::ECString());
+    bp->wsB = structReader->ReadWStringById(0x1772, ECBase::ECString());
+
+    bp->birthrate = ReadSpawnFloat(structReader, 0x177b, 0.0f);
+    bp->birthrateRange = ReadSpawnFloat(structReader, 0x177c, 0.0f);
+    bp->life = ReadSpawnFloat(structReader, 0x177d, 0.0f);
+    bp->lifeRange = ReadSpawnFloat(structReader, 0x177e, 0.0f);
+    bp->scaleRange = ReadSpawnFloat(structReader, 0x177f, 0.0f);
+    bp->initialSpeed = ReadSpawnFloat(structReader, 0x1780, 0.0f);
+    bp->initialSpeedRange = ReadSpawnFloat(structReader, 0x1781, 0.0f);
+    bp->acceleration = ReadSpawnFloat(structReader, 0x1782, 0.0f);
+    bp->gravityMultiplier = ReadSpawnFloat(structReader, 0x178f, 0.0f);
+    bp->initialRollBase = ReadSpawnFloat(structReader, 0x189b, 0.0f);
+    bp->initialRollRange = ReadSpawnFloat(structReader, 0x189c, 0.0f);
+    bp->initialRotationSpeed = ReadSpawnFloat(structReader, 0x1783, 0.0f);
+    bp->initialRotationSpeedRange = ReadSpawnFloat(structReader, 0x1784, 0.0f);
+    bp->rotationalAcceleration = ReadSpawnFloat(structReader, 0x1785, 0.0f);
+
+    bp->worldAxisAcceleration = ReadSpawnVector(structReader, 0x1896, Math::Vector4f(0.0f, 0.0f, 0.0f)).v;
+    bp->invMovementSpreadUpdateDelay = ReadSpawnFloat(structReader, 0x1786, 0.0f);
+    const double radiansPerDegree = 0.017453279346227646;
+    bp->spawnSpreadX = (float)(ReadSpawnFloat(structReader, 0x1787, 0.0f) * radiansPerDegree);
+    bp->spawnSpreadY = (float)(ReadSpawnFloat(structReader, 0x1788, 0.0f) * radiansPerDegree);
+    bp->movementSpreadX = (float)(ReadSpawnFloat(structReader, 0x1789, 0.0f) * radiansPerDegree);
+    bp->movementSpreadY = (float)(ReadSpawnFloat(structReader, 0x178a, 0.0f) * radiansPerDegree);
+
+    bp->wsC = structReader->ReadWStringById(0x1828, ECBase::ECString());
+    bp->targetAttraction = ReadSpawnFloat(structReader, 0x1829, 0.0f);
+    bp->targetRadius = ReadSpawnFloat(structReader, 0x182a, 0.0f);
+
+    {
+        Math::Vector4f def4;
+        def4.x = 1.0f;
+        def4.y = 1.0f;
+        def4.z = 1.0f;
+        def4.w = 1.0f;
+        Math::Float4 out4;
+        const void *color = structReader->ReadVector4ById(&out4, 0x1887, &def4);
+        memcpy(&bp->ageMapColorMultiplier, color, sizeof(out4));
+    }
+
+    bp->ageMapScaleXMultiplier = ReadSpawnFloat(structReader, 0x1888, 1.0f);
+    bp->ageMapScaleYMultiplier = ReadSpawnFloat(structReader, 0x1889, 1.0f);
+
+    bp->b130_2 = ReadSpawnByte(structReader, 0x178c, 0) != 0;
+    bp->b130_3 = ReadSpawnByte(structReader, 0x178e, 0) != 0;
+    bp->b130_4 = ReadSpawnByte(structReader, 0x1790, 0) != 0;
+    bp->b130_5 = ReadSpawnByte(structReader, 0x1791, 0) != 0;
+    bp->b131_1 = ReadSpawnByte(structReader, 0x1792, 0) != 0;
+    bp->b131_2 = ReadSpawnByte(structReader, 0x1793, 0) != 0;
+    bp->b131_3 = ReadSpawnByte(structReader, 0x1794, 0) != 0;
+    bp->b131_7 = ReadSpawnByte(structReader, 0x182b, 0) != 0;
+    bp->b132_0 = ReadSpawnByte(structReader, 0x182c, 0) != 0;
+    bp->b130_0 = ReadSpawnByte(structReader, 0x185f, 0) != 0;
+    bp->b130_1 = ReadSpawnByte(structReader, 0x1863, 0) != 0;
+    bp->b131_5 = ReadSpawnByte(structReader, 0x189a, 0) != 0;
+
+    bp->orientationMode = ReadEmitterDword(structReader, 0x1795, 0);
+    bp->alignmentMode = ReadEmitterDword(structReader, 0x1796, 0);
+    bp->i174 = ReadSpawnByte(structReader, 0x185a, 0);
+
+    bp->f2A4 = ReadSpawnFloat(structReader, 0x188a, 0.0f);
+    bp->f2A8 = ReadSpawnFloat(structReader, 0x188b, 0.0f);
+    bp->ribbonCycleLength = ReadEmitterDword(structReader, 0x18a4, 1);
+    bp->f2B4 = ReadSpawnByte(structReader, 0x18a5, 0) != 0;
+    bp->i2B8 = ReadSpawnByte(structReader, 0x18b3, 0);
+
+    bp->defaultNormal = ReadSpawnVector(structReader, 0x189e, Math::Vector4f(0.0f, 0.0f, 0.0f)).v;
+    bp->defaultTangent = ReadSpawnVector(structReader, 0x189f, Math::Vector4f(0.0f, 0.0f, 0.0f)).v;
+
+    ECBase::ECString meshName = structReader->ReadWStringById(0x188c, ECBase::ECString());
+    bp->meshParticleModel = 0;
+    if (meshName.size() != 0)
+    {
+        GraphicsStructuresManager *mgr = GraphicsStructuresManager::Get();
+        bp->meshParticleModel = CreateParticleModel(mgr, meshName, L"ChunkyParticle_" + meshName);
+    }
+
+    bp->flip.flag0 = ReadSpawnByte(structReader, 0x182d, 0);
+    bp->flip.framesPerSecond = ReadSpawnFloat(structReader, 0x1824, 0.0f);
+    bp->flip.flag1 = ReadSpawnByte(structReader, 0x1825, 0);
+    bp->flip.flag2 = ReadSpawnByte(structReader, 0x1826, 0);
+    bp->flip.flag3 = ReadSpawnByte(structReader, 0x1827, 0) != 0;
+
+    if (bp->wsC.size() != 0)
+    {
+        bp->b131_6 = 1;
+    }
+
+    bp->wsD = structReader->ReadWStringById(0x18b5, ECBase::ECString());
+    bp->splat.spawnOnContact = ReadSpawnByte(structReader, 0x18b1, 0) != 0;
+    bp->b2BC = ReadSpawnByte(structReader, 0x18c4, 0) != 0;
+
+    ObjectNodeBlueprint *child = 0;
+    Gff4::ListPtr list;
+    structReader->GetListPtrById(&list, 6999);
+    unsigned int count = list.Count();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        const unsigned *offsetWord = list.list + 2 + 2 * i;
+        Gff4::StructReader childReader;
+        {
+            Gff4::GenericRef ref;
+            unsigned type = offsetWord[-1];
+            unsigned offset = *offsetWord;
+            _ReadBarrier();
+            ref.block = list.block;
+            ref.typeIndex = static_cast<unsigned short>(type);
+            ref.imageSize = list.imageSize;
+            ref.a = offset;
+            ref.GetStructReader(reinterpret_cast<unsigned *>(&childReader));
+        }
+        unsigned label = childReader.GetTemplateView().GetLabel();
+        switch (label)
+        {
+        case 0x72747461: // attr
+            goto checkChild;
+        case 0x616c7073: // spla
+            ReadEmitterSplatParams(&childReader, bp);
+            break;
+        case 0x61746f72: // rota
+            ReadNodeRotation(&childReader, bp);
+            break;
+        case 0x65646f6e: // node
+            child = ReadBoneBlueprint(&childReader);
+            break;
+        case 0x676d656e: // nemg
+            child = ReadEmitterGroupBlueprint(&childReader);
+            break;
+        case 0x67746d65: // emtg
+            child = ReadEmitterTargetBlueprint(&childReader);
+            break;
+        case 0x6868736d: // mshh
+            child = ReadMeshBlueprint(&childReader);
+            break;
+        case 0x6c727477: // wtrl
+            child = ReadWeapontrailBlueprint(&childReader);
+            break;
+        case 0x6c737274: // trsl
+            ReadNodeTranslation(&childReader, bp);
+            break;
+        case 0x6e72746e: // ntrn
+            child = ReadTerrainBlueprint(&childReader);
+            break;
+        case 0x70616d61: // amap
+            ReadNodeAgeMaps(&childReader, bp, &bp->ageMap);
+            break;
+        case 0x70616e73: // snap
+            child = ReadSnaptoPointBlueprint(&childReader);
+            break;
+        case 0x70727375: // usrp
+            child = ReadUsePointBlueprint(&childReader);
+            break;
+        case 0x72706c6e: // nlpr
+            child = ReadLightProbeBlueprint(&childReader);
+            break;
+        case 0x73616d65: // emas
+            ReadEmitterAttachments(&childReader, bp);
+            break;
+        case 0x746c616e: // nalt
+            child = ReadAmbientLightBlueprint(&childReader);
+            break;
+        case 0x746c636e: // nclt
+            child = ReadClothBlueprint(&childReader);
+            break;
+        case 0x746c706e: // nplt
+            child = ReadPointLightBlueprint(&childReader);
+            break;
+        case 0x746d656e: // nemt
+            child = ReadEmitterBlueprint(&childReader);
+            break;
+        case 0x74727078: // xprt
+            ReadExport(&childReader, bp);
+            break;
+        case 0x74737263: // crst
+            child = ReadCrustBlueprint(&childReader);
+            break;
+        case 0x766e7073: // spnv
+            ReadSpawnVolume(&childReader, bp);
+            break;
+        }
+    checkChild:
+        if (child != 0)
+        {
+            bp->children.push_back(child);
+            child = 0;
+        }
+    }
+
+    path->pop_back();
+    return bp;
 }
 
 // FUNCTION: 0x00593F20

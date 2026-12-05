@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x0053AF50..0x0053BA00 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0053AF00..0x0053BA00 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "GraphicsStructures/VertexElement.h"
@@ -22,6 +22,32 @@ unsigned int __cdecl GetVertexStride(VertexElement *);
 VertexElement *__cdecl GroupVertexElementsByStream(VertexElement *, unsigned int);
 
 } // namespace GraphicsStructures
+
+// FUNCTION: 0x0053AF00
+GraphicsStructures::VertexElement::VertexElement()
+{
+    stream = 0;
+    offset = 0;
+    type = -1;
+    usage = -1;
+    usageIndex = 0;
+    method = 0;
+}
+
+// FUNCTION: 0x0053AF20
+GraphicsStructures::VertexElement &GraphicsStructures::VertexElement::operator=(const VertexElement &source)
+{
+    if (this != &source)
+    {
+        stream = source.stream;
+        offset = source.offset;
+        type = source.type;
+        usage = source.usage;
+        usageIndex = source.usageIndex;
+        method = source.method;
+    }
+    return *this;
+}
 
 // FUNCTION: 0x0053AF50
 bool __cdecl GraphicsStructures::GetVertexElementMasks(void *declaration, unsigned int *usageMask,

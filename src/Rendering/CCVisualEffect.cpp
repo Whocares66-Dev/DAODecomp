@@ -25,7 +25,7 @@ VisualEffectCache g_visualEffectCache;
 #include "ECBase/ECDynArray.h"
 bool IsLogSuppressed();
 
-extern ECBase::ECString g_emptyWString;
+ECBase::ECString g_emptyWString;
 
 namespace
 {
@@ -718,4 +718,16 @@ VisualEffectCache::VisualEffectEntry::VisualEffectEntry()
     fixedOrientation = 0;
     cessationSoundVolume = 0.0f;
     cessationSoundPitch = 0.0f;
+}
+
+// FUNCTION: 0x007EAE20
+VisualEffectCache::VisualEffectEntry *VisualEffectCache::CreateEntry()
+{
+    return new VisualEffectEntry();
+}
+
+// FUNCTION: 0x007EAE90 VisualEffectCache::VisualEffectEntry::~VisualEffectEntry
+void EmitVisualEffectEntryDtor(VisualEffectCache::VisualEffectEntry *p)
+{
+    p->VisualEffectEntry::~VisualEffectEntry();
 }

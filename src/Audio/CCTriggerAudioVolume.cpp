@@ -192,3 +192,15 @@ void *Gff4::BlockRef::GetListElementVector3(float *out, unsigned int index)
     out[2] = 0.0f;
     return out;
 }
+
+// FUNCTION: 0x0079B550
+CCTriggerAudioVolume::CCTriggerAudioVolume() : boundingRadius(0.0f), sounds(0)
+{
+    unk534 = 4.0f;
+}
+
+// FUNCTION: 0x0079B5F0
+int CCTriggerAudioVolume::GetDataClass()
+{
+    return s_dataClass;
+}
