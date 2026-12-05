@@ -25,6 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import linklib as L  # noqa: E402
+import pch_build  # noqa: E402
 
 OUT = L.ROOT / "build" / "pure-exe"
 OBJS_DIR = L.ROOT / "build" / "link" / "plain" / "objs"
@@ -103,7 +104,11 @@ def _tu_sort_key(obj_path):
 
 
 def collect_objects(sort_by_source=False):
-    objs = sorted(OBJS_DIR.rglob("*.obj"))
+    objs = [
+        o
+        for o in sorted(OBJS_DIR.rglob("*.obj"))
+        if not pch_build.is_pch_obj_rel(o.relative_to(OBJS_DIR).as_posix(), root=L.ROOT)
+    ]
     if not objs:
         raise SystemExit(
             f"pure_link: no objects found under {OBJS_DIR} "
@@ -112,6 +117,16 @@ def collect_objects(sort_by_source=False):
     if sort_by_source:
         objs.sort(key=_tu_sort_key)
     return objs
+
+
+def collect_pch_objects():
+    """Return active `<Name>PCH.obj` objects built by `tools/pch_build.py` (from `build/link/plain/pch_manifest.json`)."""
+    try:
+        return pch_build.collect_pch_objects(
+            L.LINK / "plain" / "pch_manifest.json", root=L.ROOT, require_exists=True
+        )
+    except (FileNotFoundError, RuntimeError) as exc:
+        raise SystemExit(f"pure_link: {exc}") from exc
 
 
 def collect_libraries(tp_libs=None):
@@ -515,6 +530,8 @@ def main():
     objs, layout_flags, layout_info = _plan_pure_layout(
         objs, tp_libs, out_dir, order_mode, not args.no_members, args.jobs
     )
+    pch_objs = collect_pch_objects()
+    all_objs = list(objs) + pch_objs
 
     def_flags = []
     export_name = facts.get("export_name")
@@ -549,7 +566,7 @@ def main():
     )
     flags.extend("/LIBPATH:" + str(d) for d in L.lib_dirs())
 
-    rsp_lines = flags + [str(o) for o in objs] + [str(lib) for lib in libs]
+    rsp_lines = flags + [str(o) for o in all_objs] + [str(lib) for lib in libs]
     rsp_path.write_text(
         "\n".join(f'"{x}"' if " " in x else x for x in rsp_lines) + "\n",
         encoding="utf-8",
@@ -557,9 +574,10 @@ def main():
 
     env = L.link_env(out_dir)
     link_exe = L.MSVC / "VC" / "Bin" / "link.exe"
+    pch_note = f", pch_objs={len(pch_objs)}" if pch_objs else ""
     print(
-        f"[pure-link] linking {len(objs)} objects (mode={layout_info.get('mode')}, "
-        f"lib_members={layout_info.get('library_members', 0)}) + {len(libs)} libraries "
+        f"[pure-link] linking {len(all_objs)} objects (mode={layout_info.get('mode')}, "
+        f"lib_members={layout_info.get('library_members', 0)}{pch_note}) + {len(libs)} libraries "
         f"(zero /FORCE, zero /ALTERNATENAME, zero COFF rewrites)...",
         flush=True,
     )
