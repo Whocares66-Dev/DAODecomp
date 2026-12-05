@@ -476,19 +476,18 @@ void Pathfinding::MapAbstraction::RestoreSuperEntrancePlaces()
 
 // From src/AI/0x00A4A540_Pathfinding_MapAbstraction_MapAbstraction.cpp
 // FUNCTION: 0x00A4A540
-Pathfinding::MapAbstraction::MapAbstraction(Grid *g, int sectorSize, const std::vector<void *> &sectors,
+Pathfinding::MapAbstraction::MapAbstraction(Grid *g, int sectorSize, const std::vector<Block> &sectors,
                                             const std::vector<unsigned char> &mem)
     : blockSize(sectorSize), grid((Grid *)g)
 {
     blockColumns = (((Grid *)g)->columns - 1 + sectorSize) / sectorSize;
     blockRows = (((Grid *)g)->rows - 1 + sectorSize) / sectorSize;
-    ((std::vector<void *> &)blocks).operator=(sectors);
-    memory.operator=(mem);
+    blocks = sectors;
+    memory = mem;
     wrapIndex = 0x7fffffff;
     for (unsigned i = 1; i < blocks.size(); ++i)
     {
-        void **current = &((std::vector<void *> &)blocks)[i];
-        if ((unsigned short)(unsigned)*current < (unsigned short)(unsigned)((std::vector<void *> &)blocks)[i - 1])
+        if (blocks[i].offset < blocks[i - 1].offset)
         {
             wrapIndex = i;
             break;

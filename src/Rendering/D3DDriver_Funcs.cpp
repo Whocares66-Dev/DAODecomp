@@ -218,6 +218,14 @@ bool D3DDriver::NvapiStatusIsError(int status)
     return true;
 }
 
+// From src/Rendering/0x00875300_D3DDriver_ScratchTextureKey_operator.cpp
+// FUNCTION: 0x00875300
+bool D3DDriver::ScratchTextureKey::operator<(const ScratchTextureKey &o) const
+{
+    return width < o.width || (width == o.width && height < o.height) ||
+           (width == o.width && height == o.height && format < o.format);
+}
+
 // From src/Rendering/0x00875700_D3DDriver_ClearScratchTextureCache.cpp
 // Candidate for 0x00875700 D3DDriver::ClearScratchTextureCache.
 
@@ -266,9 +274,9 @@ extern ScratchTextureMap g_scratchTextureCache; // 0x00C3A1A0
 IDirect3DTexture9 *GetScratchTexture(int width, int height, int format, IDirect3DDevice9 *device);
 } // namespace D3DDriver
 
-// Out of line in the exe: find 0x00875690 (defined in D3DTextureVolume.cpp), operator[] 0x00876050.
-template <>
-D3DDriver::ScratchTextureMap::iterator D3DDriver::ScratchTextureMap::_Mybase::find(
+// Out of line in the exe: find 0x00875690, operator[] 0x00876050.
+// FUNCTION: 0x00875690 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::find
+template __declspec(noinline) D3DDriver::ScratchTextureMap::iterator D3DDriver::ScratchTextureMap::_Mybase::find(
     const D3DDriver::ScratchTextureKey &key);
 template __declspec(noinline) IDirect3DTexture9 *&D3DDriver::ScratchTextureMap::operator[](
     const D3DDriver::ScratchTextureKey &key);
