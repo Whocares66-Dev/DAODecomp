@@ -141,6 +141,9 @@ extern const unsigned char DAT_00AF0460;
 // FUNCTION: 0x00479760 ATL::CW2AEX<128>::CW2AEX
 template __declspec(noinline) ATL::CW2AEX<128>::CW2AEX(const wchar_t *);
 
+template __declspec(noinline) LockerUploadRequest *stdext::unchecked_copy<LockerUploadRequest *, LockerUploadRequest *>(
+    LockerUploadRequest *, LockerUploadRequest *, LockerUploadRequest *);
+
 class IC
 {
   public:

@@ -32,20 +32,12 @@ void *Vector3::Scale3(void *out, const float *v, float s)
 
 Math::Vector4f __cdecl Vector3::Scale3(const float *v, float s)
 {
-    Math::Vector4f r;
-    r.x = v[0] * s;
-    r.y = v[1] * s;
-    r.z = v[2] * s;
-    return r;
+    return Math::Vector4f(v[0] * s, v[1] * s, v[2] * s);
 }
 
 Math::Vector4f __cdecl Vector3::Scale3(const Vector3f &v, float s)
 {
-    Math::Vector4f r;
-    r.x = v.x * s;
-    r.y = v.y * s;
-    r.z = v.z * s;
-    return r;
+    return Math::Vector4f(v.x * s, v.y * s, v.z * s);
 }
 
 class WideStringStream;

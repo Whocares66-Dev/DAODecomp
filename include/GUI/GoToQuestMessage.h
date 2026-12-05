@@ -13,9 +13,6 @@ class GoToQuestMessage : public Messages::Message
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual ~GoToQuestMessage()
-    {
-    }
     virtual void Read(void *ar);
     static void *Create();
     static Messages::ClassInfo s_classInfo;

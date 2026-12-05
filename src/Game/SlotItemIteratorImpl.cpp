@@ -5,7 +5,3 @@
 SlotItemIteratorImpl::SlotItemIteratorImpl(void *map) : MapItemIteratorImpl(map)
 {
 }
-
-SlotItemIteratorImpl::~SlotItemIteratorImpl()
-{
-}

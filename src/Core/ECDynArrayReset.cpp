@@ -27,6 +27,17 @@ template <> __forceinline TlkAttributeArray::~ECDynArray()
 {
 }
 
+namespace SmartData
+{
+// Defined out of line in src/Data/Attribute.cpp (0x006ED4B0, 100 bytes).
+template <> Attribute<TlkString> &Attribute<TlkString>::operator=(const Attribute &);
+} // namespace SmartData
+
+template __declspec(noinline) SmartData::Attribute<TlkString> *stdext::unchecked_copy<
+    SmartData::Attribute<TlkString> *, SmartData::Attribute<TlkString> *>(SmartData::Attribute<TlkString> *,
+                                                                          SmartData::Attribute<TlkString> *,
+                                                                          SmartData::Attribute<TlkString> *);
+
 typedef ECBase::ECDynArray<SmartData::Attribute<unsigned int> > UnsignedAttributeArray;
 template <> __forceinline UnsignedAttributeArray::~ECDynArray()
 {

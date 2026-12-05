@@ -110,13 +110,30 @@ AnimTbi *AnimTbi::Acquire(const ECBase::ECString &name)
     return tbi;
 }
 
+struct AnimTbiCache : public WStringMap<AnimTbi *>
+{
+    __declspec(noinline) void EraseAndDelete(const ECBase::ECString &key);
+};
+
+// FUNCTION: 0x00A69820
+void AnimTbiCache::EraseAndDelete(const ECBase::ECString &key)
+{
+    Map::iterator found;
+    found = map.find(key);
+    if (found != map.end())
+    {
+        delete found->second;
+        map.erase(found);
+    }
+}
+
 // FUNCTION: 0x00A698A0
 void AnimTbi::Release()
 {
     refCount = refCount - 1;
     if (refCount == 0)
     {
-        s_cache.map.erase(name);
+        static_cast<AnimTbiCache &>(s_cache).EraseAndDelete(name);
     }
 }
 
