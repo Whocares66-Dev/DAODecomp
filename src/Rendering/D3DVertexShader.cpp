@@ -13,14 +13,14 @@ inline D3DDriver::ShaderParameter::~ShaderParameter()
 {
 }
 
-template __declspec(noinline) std::vector<D3DDriver::ShaderConstant>::~vector();
+template __declspec(noinline) void std::vector<D3DDriver::ShaderConstant>::_Tidy();
 
 template __declspec(noinline) void std::_Destroy_range<D3DDriver::ShaderParameter,
                                                        std::allocator<D3DDriver::ShaderParameter> >(
     D3DDriver::ShaderParameter *, D3DDriver::ShaderParameter *, std::allocator<D3DDriver::ShaderParameter> &,
     std::_Nonscalar_ptr_iterator_tag);
 
-template __declspec(noinline) std::vector<D3DDriver::ShaderParameter>::~vector();
+template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::_Tidy();
 
 #include "D3DDriver/D3DTextureMixIn.h"
 
@@ -261,7 +261,7 @@ void D3DDriver::D3DVertexShader::GetMemoryFootprint(void *tally)
     {
         unsigned int local = 0;
         shader->GetFunction(0, &local);
-        reinterpret_cast<Graphics::MemoryFootprintTally *>(tally)->Add(reinterpret_cast<unsigned int>(shader), local);
+        static_cast<Graphics::MemoryFootprintTally *>(tally)->Add(reinterpret_cast<unsigned int>(shader), local);
     }
 }
 

@@ -139,7 +139,7 @@ bool PRCGUIShared::HandleMessage_InstallContentMessage(const InstallContentMessa
                     OnlineFeatures *of = game->GetOnlineFeatures();
                     if (&of->dadm != 0)
                     {
-                        of->dadm.RestartToInstall();
+                        of->dadm.ApplyPendingInstall();
                     }
                 }
             }
