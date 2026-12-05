@@ -777,6 +777,10 @@ Physics::PointOnLineJointPrototype::PointOnLineJointPrototype()
 // file.
 // FUNCTION: 0x005AF350 Physics::PointOnLineJointPrototype::`scalar deleting destructor'
 
+inline Physics::PrismaticJointPrototype::~PrismaticJointPrototype()
+{
+}
+
 // FUNCTION: 0x005AF380
 Physics::PrismaticJointPrototype::PrismaticJointPrototype() : JointPrototype()
 {

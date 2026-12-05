@@ -360,8 +360,6 @@ template void ECBase::ECDynArray<void *>::RemoveValue(void *const &);
 
 extern ECBase::ECString DAT_00c303a4;
 
-template __declspec(noinline) void Map<unsigned int, void *>::Tree::_Mybase::clear();
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 // FUNCTION: 0x004F2810
@@ -1098,10 +1096,11 @@ void Graphics::MaterialObjectInstance::SetMaterialObject(void *objectHandle)
 void Graphics::MaterialObjectInstance::ClearParameters()
 {
     textureParameters.clear();
-    vector4Providers.entries.clear();
+    __pragma(inline_depth(0)) vector4Providers.entries.clear();
     vector4ArrayProviders.entries.clear();
     floatProviders.entries.clear();
     matrixProviders.entries.clear();
+    __pragma(inline_depth(255))
 }
 
 // FUNCTION: 0x004F4AC0

@@ -666,11 +666,13 @@ NameRegistry::~NameRegistry()
 
 // From src/Network/0x00A32B20_INetLayer_INetLayer.cpp
 // FUNCTION: 0x00A32B20
-inline __declspec(noinline) INetLayer::~INetLayer()
+inline INetLayer::~INetLayer()
 {
 }
 
+#pragma inline_depth(0)
 void dao_emit_INetLayer_dtor(INetLayer *p)
 {
     p->INetLayer::~INetLayer();
 }
+#pragma inline_depth()

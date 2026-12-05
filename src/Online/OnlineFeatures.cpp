@@ -87,6 +87,11 @@ template <> __declspec(noinline) inline bool SmartData::Attribute<bool, SmartDat
     return value;
 }
 
+template <> inline short SmartData::Attribute<short, SmartData::NoMemberLookup>::Get() const throw()
+{
+    return value;
+}
+
 extern CClientExoApp *g_clientExoApp;
 
 extern CClientOptions *g_ClientOptions;

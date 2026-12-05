@@ -1108,18 +1108,6 @@ GUI::GUICharGen::GUICharGen(const GUICharGen &other)
 }
 
 typedef GUI::GUIPaperdoll::SliderEntry AppearanceSliderEntry;
-// Keep the VC8 resize implementation's inlined count with size() out of line for the slider search.
-template <>
-inline __declspec(noinline) void std::vector<AppearanceSliderEntry>::resize(size_type count,
-                                                                            AppearanceSliderEntry value)
-{
-    if ((_Myfirst == 0 ? 0 : _Mylast - _Myfirst) < count)
-        _Insert_n(end(), count - (_Myfirst == 0 ? 0 : _Mylast - _Myfirst), value);
-    else if (count < (_Myfirst == 0 ? 0 : _Mylast - _Myfirst))
-        erase(begin() + count, end());
-}
-
-template <> std::vector<AppearanceSliderEntry>::size_type std::vector<AppearanceSliderEntry>::size() const;
 template __declspec(noinline) std::vector<GUI::AppearanceSlider<float> *>::iterator std::vector<
     GUI::AppearanceSlider<float> *>::insert(iterator, GUI::AppearanceSlider<float> *const &);
 
@@ -1197,7 +1185,9 @@ void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group, void *sliderD
     unsigned i = 0;
     ECBase::ECDynArray<AppearanceSliderEntry> *defs =
         static_cast<ECBase::ECDynArray<AppearanceSliderEntry> *>(sliderDefs);
-    if (i < defs->size())
+    unsigned count;
+    __pragma(inline_depth(0)) count = defs->size();
+    __pragma(inline_depth(255)) if (i < count)
     {
         unsigned offset = 0;
         do
@@ -1242,15 +1232,10 @@ void GUI::GUICharGen::AddAppearanceSlider(int sliderId, int group, void *sliderD
             }
             ++i;
             ++offset;
-        } while (i < defs->size());
+            __pragma(inline_depth(0)) count = defs->size();
+            __pragma(inline_depth(255))
+        } while (i < count);
     }
-}
-
-template <>
-inline __declspec(noinline) std::vector<AppearanceSliderEntry>::size_type std::vector<AppearanceSliderEntry>::size()
-    const
-{
-    return _Myfirst == 0 ? 0 : _Mylast - _Myfirst;
 }
 
 // FUNCTION: 0x00739D20

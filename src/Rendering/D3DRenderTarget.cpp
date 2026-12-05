@@ -407,11 +407,13 @@ void D3DDriver::D3DRenderTarget::SaveToFile(const wchar_t *path, int format, Gra
 
 // From src/World/0x00877270_Renderer_IUmbraRenderer_IUmbraRenderer.cpp
 // FUNCTION: 0x00877270
-inline __declspec(noinline) Renderer::IUmbraRenderer::~IUmbraRenderer()
+inline Renderer::IUmbraRenderer::~IUmbraRenderer()
 {
 }
 
+#pragma inline_depth(0)
 void dao_emit_IUmbraRenderer_dtor(Renderer::IUmbraRenderer *p)
 {
     p->Renderer::IUmbraRenderer::~IUmbraRenderer();
 }
+#pragma inline_depth()

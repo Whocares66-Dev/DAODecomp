@@ -2508,10 +2508,6 @@ typedef std::pair<ECBase::ECString, ECBase::ECString> ProjectPair;
 
 typedef ECBase::ECDynArray<ProjectPair> ProjectList;
 
-template __forceinline ProjectPair::pair(const ECBase::ECString &, const ECBase::ECString &);
-
-template __forceinline ProjectPair::~pair();
-
 static __forceinline const ECBase::ECString &PathCopySource(const ECBase::ECString &name)
 {
     return name;
@@ -2590,11 +2586,14 @@ bool SoundManager::SyncProjects()
         table->GetBoolByRowIndex(row, precacheColumn, &precache);
         if (LoadProject(&name, precache))
         {
-            ECBase::ECString path(PathCopySource(name + L".fev"));
-            ECResMan::Manager()->ResolveFilePath(&path);
-            tableProjects.push_back(ProjectPair(name, path));
-            GetMemoryStats(&next, 0);
-            current = next;
+            do
+            {
+                ECBase::ECString path(PathCopySource(name + L".fev"));
+                ECResMan::Manager()->ResolveFilePath(&path);
+                tableProjects.push_back(ProjectPair(name, path));
+                GetMemoryStats(&next, 0);
+                current = next;
+            } while (false);
         }
     }
     return true;

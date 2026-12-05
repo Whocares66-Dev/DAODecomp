@@ -273,6 +273,11 @@ void SetGraphicsDetailLevel(int level);
 
 void __cdecl SetTextureQuality(int level);
 
+template <> inline __declspec(noinline) bool SmartData::Attribute<bool, SmartData::NoMemberLookup>::Get() const throw()
+{
+    return value;
+}
+
 static __forceinline bool GetGraphicsOption(SmartData::Attribute<bool> &option)
 {
     return option.Get();
