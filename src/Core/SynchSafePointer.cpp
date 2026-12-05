@@ -55,6 +55,12 @@ SynchSafePointer<Graphics::MaterialShader> &SynchSafePointer<Graphics::MaterialS
 #include "Multithreading/SynchSafePointerBodies.h"
 
 // Targets with the vbptr at +4 use the Remove and const AddHolder entry points.
+// CopyFrom (0x004F71A0) and Release (0x00538F30) for Morph are specialized in TemplateInstantiations.cpp.
+template <>
+void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(
+    const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &other);
+template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release();
+
 // FUNCTION: 0x00458420 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::operator=
 template <>
 Multithreading::SynchSafePointer<GraphicsStructures::Morph> &Multithreading::SynchSafePointer<

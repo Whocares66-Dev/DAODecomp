@@ -39,6 +39,31 @@ inline __declspec(noinline) MessageFactoryEntry::~MessageFactoryEntry()
     }
 }
 
+// Separate entry type for BindingTextRegistry (0x00606F30 destructor, 0x006114F0 operator[],
+// 0x00610180 insert) with identical layout to MessageFactoryEntry.
+class BindingTextEntry
+{
+  public:
+    MessageCreator create;
+    ECBase::ECString name;
+    Message *prototype;
+    BindingTextEntry() : create(0), prototype(0)
+    {
+    }
+    BindingTextEntry(MessageCreator c, const ECBase::ECString &n) : create(c), name(n), prototype(0)
+    {
+    }
+    ~BindingTextEntry(); // 0x00606F30
+};
+
+inline __declspec(noinline) BindingTextEntry::~BindingTextEntry()
+{
+    if (prototype != 0)
+    {
+        delete prototype;
+    }
+}
+
 // The message headers do not agree yet on Create's return type (void* in most,
 // Message* or the class itself in others); the cast takes any of them and
 // generates no code.
@@ -49,6 +74,7 @@ template <class T> inline MessageCreator CreatorOf()
 } // namespace Messages
 
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> MessageFactoryEntries;
+typedef stdext::hash_map<unsigned int, Messages::BindingTextEntry> BindingTextEntries;
 
 class MessageFactoryRegistry
 {
@@ -91,5 +117,6 @@ template <class T> void MessageFactoryRegistry::RegisterText(const ECBase::ECStr
 
 template <class T> void Messages::BindingTextRegistry::RegisterBindingText(const ECBase::ECString &name)
 {
-    entries[Crc32Wide((void *)name.c_str(), (int)name.length())] = MessageFactoryEntry(CreatorOf<T>(), name);
+    reinterpret_cast<BindingTextEntries &>(entries)[Crc32Wide((void *)name.c_str(), (int)name.length())] =
+        BindingTextEntry(CreatorOf<T>(), name);
 }

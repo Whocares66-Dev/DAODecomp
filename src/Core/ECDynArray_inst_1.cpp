@@ -209,7 +209,14 @@ template void *ECBase::ECDynArray<LockerDownloadRequest>::At(unsigned int n);
 template void ECBase::ECDynArray<LockerUploadRequest>::RemoveAt(unsigned int);
 
 // FUNCTION: 0x00498440 ECBase::ECDynArray<Offer>::At
-template void *ECBase::ECDynArray<Offer>::At(unsigned int);
+template <> inline __declspec(noinline) const void *ECBase::ECDynArray<Offer>::At(unsigned int n) const
+{
+    if (n < this->size())
+        return &std::vector<Offer>::operator[](n);
+    return &s_default;
+}
+extern __declspec(selectany) const void *(ECBase::ECDynArray<Offer>::*const g_emit_Offer_ConstAt)(unsigned int) const =
+    &ECBase::ECDynArray<Offer>::At;
 
 // From src/Core/0x0049BC70_ECBase_ECDynArray_RemoveAt.cpp
 // FUNCTION: 0x0049BC70

@@ -15,23 +15,6 @@ namespace ECResMan
 class ResourceSource;
 }
 
-// These queue destructors fold with the list destructor (0x005744E0).
-template <> __forceinline ECBase::ECList<Command *>::~ECList()
-{
-}
-template <> __forceinline ECBase::ECList<ECResMan::ResourceSource *>::~ECList()
-{
-}
-template <> __forceinline ECBase::ECList<TwoDimArrayCache::Entry *>::~ECList()
-{
-}
-template <> __forceinline ECBase::ECList<unsigned int>::~ECList()
-{
-}
-template <> __forceinline ECBase::ECList<void *>::~ECList()
-{
-}
-
 template Core::ListQueue<Command *>::~ListQueue();
 template Core::ListQueue<ECResMan::ResourceSource *>::~ListQueue();
 template Core::ListQueue<TwoDimArrayCache::Entry *>::~ListQueue();
