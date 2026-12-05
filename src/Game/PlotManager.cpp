@@ -232,10 +232,11 @@ unsigned int PlotManager::BuildSaveTemplate(void *registry)
     return ((Gff4::RootedFile *)registry)->AddTemplate(&t2);
 }
 
-template <>
-__declspec(noinline) stdext::hash_map<ECBase::ECString, PlotEntry>::hash_map(const key_compare &compare,
-                                                                             const allocator_type &allocator)
-    : _Mybase(compare, allocator)
+typedef stdext::hash_map<ECBase::ECString, PlotEntry> PlotEntryTable;
+typedef stdext::_Hmap_traits<ECBase::ECString, PlotEntry, PlotEntryTable::key_compare, PlotEntryTable::allocator_type,
+                             false>
+    PlotEntryTraits;
+template <> __forceinline PlotEntryTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
@@ -246,6 +247,7 @@ __forceinline StringMap<PlotEntry, ECBase::ECString>::StringMap(PlotEntry value)
     defaultValue = value;
 }
 
+// FUNCTION: 0x0075D0D0 stdext::_Hash<PlotEntry>::_Hash
 // FUNCTION: 0x0075DA30
 template <>
 DefaultHashMap<ECBase::ECString, PlotEntry>::DefaultHashMap(PlotEntry value)

@@ -10,7 +10,7 @@
 #include "Messages/ClassInfo.h"
 #include "Math/SineFade.h"
 #include "GameModeRequest.h"
-#include <vector>
+#include "ECBase/ECDynArray.h"
 #include <stddef.h>
 class CameraControllerExplore;
 class CameraRig;
@@ -109,25 +109,25 @@ class GameModeController : public SmartData::SmartObject
     void Update(float dt);             // 0x00641F90
     void PreUpdate();                  // 0x005BDCF0 (folded no-op)
 
-    GameMode **modes;                               // +0x58
-    CameraRig *cameraRig;                           // +0x5C
-    CameraControllerExplore *cameraController;      // +0x60
-    SmartData::Attribute<int> currentModeAttribute; // +0x64 structs.csv
-    GameMode *currentModeObject;                    // +0x74
-    int currentMode;                                // +0x78 structs.csv
-    int requestedFromMode;                          // +0x7C structs.csv
-    int requestForce;                               // +0x80 structs.csv
-    int clearedAtSwitch;                            // +0x84
-    int previousMode;                               // +0x88 structs.csv
-    GameModeRequest baseRequest;                    // +0x8C
-    std::vector<GameModeRequest> requestQueue;      // +0x9C
-    void *field_0xAC;                               // +0xAC: one byte the constructor allocates and the
-                                                    // destructor frees
-    Math::SineFade roofFade;                        // +0xB0
-    float roofFadeValueCopy;                        // +0xD0
-    bool roofFadeFlag;                              // +0xD4 structs.csv; a bool: CCArea::Update 0x0068AF30
-                                                    // passes it to SetCutoff without conversion
-    char pad_00D5[0x3];                             // +0xD5 to the end, nothing proves a field
+    GameMode **modes;                                 // +0x58
+    CameraRig *cameraRig;                             // +0x5C
+    CameraControllerExplore *cameraController;        // +0x60
+    SmartData::Attribute<int> currentModeAttribute;   // +0x64 structs.csv
+    GameMode *currentModeObject;                      // +0x74
+    int currentMode;                                  // +0x78 structs.csv
+    int requestedFromMode;                            // +0x7C structs.csv
+    int requestForce;                                 // +0x80 structs.csv
+    int clearedAtSwitch;                              // +0x84
+    int previousMode;                                 // +0x88 structs.csv
+    GameModeRequest baseRequest;                      // +0x8C
+    ECBase::ECDynArray<GameModeRequest> requestQueue; // +0x9C
+    void *field_0xAC;                                 // +0xAC: one byte the constructor allocates and the
+                                                      // destructor frees
+    Math::SineFade roofFade;                          // +0xB0
+    float roofFadeValueCopy;                          // +0xD0
+    bool roofFadeFlag;                                // +0xD4 structs.csv; a bool: CCArea::Update 0x0068AF30
+                                                      // passes it to SetCutoff without conversion
+    char pad_00D5[0x3];                               // +0xD5 to the end, nothing proves a field
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the

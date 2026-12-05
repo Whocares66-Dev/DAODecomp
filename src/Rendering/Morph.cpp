@@ -315,9 +315,19 @@ typedef StringMap<ParameterMap, ECBase::ECString> NodeParameters;
 
 typedef ParameterMap::Map ParameterTable;
 typedef NodeParameters::Map NodeParameterTable;
+typedef stdext::_Hmap_traits<ECBase::ECString, ParameterArray, ParameterTable::key_compare,
+                             ParameterTable::allocator_type, false>
+    ParameterTraits;
+typedef stdext::_Hmap_traits<ECBase::ECString, ParameterMap, NodeParameterTable::key_compare,
+                             NodeParameterTable::allocator_type, false>
+    NodeParameterTraits;
 
-template __declspec(noinline) ParameterTable::hash_map(const key_compare &, const allocator_type &);
-template __declspec(noinline) NodeParameterTable::hash_map(const key_compare &, const allocator_type &);
+template <> __forceinline ParameterTraits::_Hmap_traits(const key_compare &) : comp()
+{
+}
+template <> __forceinline NodeParameterTraits::_Hmap_traits(const key_compare &) : comp()
+{
+}
 
 template <>
 inline ParameterMap::StringMap(ParameterArray value)
@@ -716,9 +726,14 @@ unsigned int Gff4::FlatFile::SetRootTemplate(void *tmpl)
 }
 
 typedef StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Map MorphNodeTable;
+typedef stdext::_Hmap_traits<ECBase::ECString, GraphicsStructures::Morph::NodeInfo, MorphNodeTable::key_compare,
+                             MorphNodeTable::allocator_type, false>
+    MorphNodeTraits;
+template <> __forceinline MorphNodeTraits::_Hmap_traits(const key_compare &) : comp()
+{
+}
 
-template __declspec(noinline) MorphNodeTable::hash_map(const key_compare &traits, const allocator_type &alloc);
-
+// FUNCTION: 0x0056A3F0 stdext::_Hash<GraphicsStructures::Morph::NodeInfo>::_Hash
 // FUNCTION: 0x0056B040
 template <>
 StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::StringMap(GraphicsStructures::Morph::NodeInfo value)

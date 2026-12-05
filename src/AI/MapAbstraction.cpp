@@ -171,8 +171,6 @@ typedef AStarNodeMap::Base::_Mybase AStarHash;
 
 typedef AStarNodeMap::Base AStarNodeTable;
 
-template __declspec(noinline) AStarNodeTable::hash_map(const key_compare &, const allocator_type &);
-
 template <>
 __forceinline AStarNodeMap::ECHashMap(const unsigned &key, const Pathfinding::AStarSearch::Node &value)
     : Base(Base::key_compare(), Base::allocator_type()), defaultKey(key), defaultValue(value)
