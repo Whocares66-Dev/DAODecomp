@@ -452,10 +452,11 @@ bool InputNames::HasName(const ECBase::ECString &name)
 // FUNCTION: 0x00882010
 void InputNames::Register(const unsigned int *word, const ECBase::ECString &name)
 {
-    if (byWord.Entries().find(*word) == byWord.Entries().end())
+    const Word &key = *reinterpret_cast<const Word *>(word);
+    if (byWord.entries.find(key) == byWord.entries.end())
     {
     }
-    byWord.Entries()[*word] = name;
+    byWord.entries[key] = name;
     byName.map[name].value = *word;
 }
 
@@ -463,11 +464,12 @@ void InputNames::Register(const unsigned int *word, const ECBase::ECString &name
 // FUNCTION: 0x00882070
 ECBase::ECString InputNames::NameOf(const unsigned int *word)
 {
-    if (byWord.Entries().find(*word) == byWord.Entries().end())
+    const Word &key = *reinterpret_cast<const Word *>(word);
+    if (byWord.entries.find(key) == byWord.entries.end())
     {
         return ECBase::ECString(L"---<ERROR - Unregistered value >---");
     }
-    ECBase::ECString &name = byWord.Entries()[*word];
+    ECBase::ECString &name = byWord.entries[key];
     return name;
 }
 
@@ -484,7 +486,7 @@ unsigned int *InputNames::WordOf(unsigned int *out, const ECBase::ECString &name
 }
 
 // FUNCTION: 0x00882160
-InputNames::NameByWord::NameByWord(ECBase::ECString text)
+template <> InputNames::TextTable<InputNames::Word>::TextTable(ECBase::ECString text)
 {
     this->text = text;
 }
