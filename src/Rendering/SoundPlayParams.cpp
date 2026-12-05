@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "SoundPlayParams.h"
 
 // From src/Rendering/0x0069F5C0_SoundPlayParams_SoundPlayParams.cpp

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00874A60..0x00875700 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DTextureCubeMap.h"
 #include "D3DDriver/D3DStateCache.h"
@@ -10,7 +11,6 @@
 #include "M2DA.h"
 #include "Gff4/StructReader.h"
 #include "D3DDriver/ScratchTextureKey.h"
-#pragma hdrstop
 
 typedef int(__stdcall *CreateCubeTextureFn)(IDirect3DDevice9 *self, unsigned edgeLength, unsigned levels,
                                             unsigned usage, unsigned format, unsigned pool,

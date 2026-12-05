@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004914C0..0x00497360 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/OnlinePCH.h"
 #include <limits>
 #include "LockerUploadRequest.h"
 #include "LockerDownloadRequest.h"
@@ -30,7 +31,6 @@ void OnlineDebugOutput(int, const char *);
 #include "ECFileAccess/ImageTextInfo.h"
 #include "Multithreading/ScopedLock.h"
 #include "LocString.h"
-#pragma hdrstop
 
 namespace DirtySDK
 {

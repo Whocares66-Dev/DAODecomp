@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00702490..0x00706270 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ScriptingPCH.h"
 #include "ScriptVariableTable.h"
 #include "Command.h"
 #include "CGameEffect.h"
@@ -73,7 +74,6 @@
 #include "CCParty.h"
 #include "CVirtualMachine.h"
 #include "ClientScriptCommand.h"
-#pragma hdrstop
 
 #pragma intrinsic(_ReadWriteBarrier)
 

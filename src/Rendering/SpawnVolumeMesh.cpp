@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "Math/Vector3f.h"
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include "Math/Vector4f.h"
@@ -5,7 +6,6 @@
 #include <vector>
 #include "GraphicsStructures/Array.h"
 #include "GraphicsStructures/TriangleIndices16.h"
-#pragma hdrstop
 
 extern unsigned g_randomState;
 

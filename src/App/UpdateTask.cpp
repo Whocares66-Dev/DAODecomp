@@ -1,7 +1,7 @@
+#include "PCH/AppPCH.h"
 #include "Eclipse/UpdateTask.h"
 #include "Multithreading/ThreadManager.h"
 #include "EclipseGame.h"
-#pragma hdrstop
 
 // From src/App/0x00413310_Eclipse_UpdateTask_Execute.cpp
 // FUNCTION: 0x00413310

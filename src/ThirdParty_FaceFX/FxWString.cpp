@@ -1,3 +1,4 @@
+#include "PCH/FaceFXPCH.h"
 #include "OC3Ent/Face/FxObject.h"
 #include "OC3Ent/Face/FxWString.h"
 #include <string.h>

@@ -4,6 +4,7 @@
 // The original translation unit of the object 0x00A5C7F0..0x00A62590 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include <limits>
 #include "Graphics/ISceneInstance.h"
 #include "Math/Vector3f.h"
 #include "AnimBase.h"
@@ -2834,3 +2835,9 @@ void AnimBase::SetWeaponTrailsEnabled(bool)
 // FUNCTION: 0x00AD93D0 `dynamic atexit destructor for 's_animBaseEquipmentNodeNames''
 // FUNCTION: 0x00AD93F0 `dynamic atexit destructor for 's_chestNodeNames''
 // FUNCTION: 0x00AD9410 `dynamic atexit destructor for 's_animBaseHeadNodeNames''
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c4c154 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD48E0 `dynamic initializer for 'DAT_00c4c154''

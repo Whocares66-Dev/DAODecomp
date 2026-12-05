@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "dao_vc8_intrin.h"
 #include <xmmintrin.h>
 #include <math.h>

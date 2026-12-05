@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/Array.h"
 #include "ECMemory/ECMemory.h"
 #include "GraphicsStructures/MeshParticle.h"
@@ -9,7 +10,6 @@
 #include "Math/Vector3f.h"
 #include <string.h>
 #include <xmmintrin.h>
-#pragma hdrstop
 
 void __cdecl operator delete(void *) throw();
 

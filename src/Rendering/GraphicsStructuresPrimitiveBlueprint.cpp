@@ -2,6 +2,7 @@
 // instantiates its vector before the unit's other templates; included later,
 // the extra temporaries shift this function's scheduling (two instructions
 // swap)
+#include "PCH/GraphicsPCH.h"
 #include "Multithreading/SynchSafePointerListBase.h"
 #include "Graphics/GraphicsDriver.h"
 #include "dao_vc8_intrin.h"

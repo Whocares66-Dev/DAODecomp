@@ -1,13 +1,13 @@
 // The original translation unit of the object 0x0057E3E0..0x0057E7D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/MeshChunk.h"
 #include "GraphicsStructures/MeshBuilderGFF.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
-#pragma hdrstop
 
 // From
 // src/Rendering/0x0057E3E0_GraphicsStructures_MeshChunk_GetVertexDataSize.cpp

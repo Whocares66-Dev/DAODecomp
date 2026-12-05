@@ -1,3 +1,4 @@
+#include "PCH/AppPCH.h"
 #include "ScreenFade.h"
 #include "Renderer/FrameBufferEffect.h"
 #include "Renderer/FBFloat32Resource.h"

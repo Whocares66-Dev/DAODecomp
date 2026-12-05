@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00537C60..0x0053A7A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #define NOMINMAX
 #include "AtmosphereSky.h"
 #include "ECBase/ECString.h"
@@ -12,7 +13,6 @@
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsWorld.h"
 #include "Physics/PhysicsManager.h"
-#pragma hdrstop
 
 // out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the
 // list clear)

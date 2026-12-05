@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MaterialSemantic.h"
 

@@ -20,11 +20,8 @@
 #include "gfx/GFxRenderConfig.h"
 #include "GFxPreprocessParams.h"
 
-// The same empty loader handles End, Protect and ExporterInfo.
-// FUNCTION: 0x00738C90
-void GSTDCALL GFx_NullLoader(GFxLoadProcess *, const GFxTagInfo &)
-{
-}
+// The same empty loader handles End, Protect and ExporterInfo (defined in GFxTagNullLoader.cpp).
+extern void GSTDCALL GFx_NullLoader(GFxLoadProcess *, const GFxTagInfo &);
 
 #pragma inline_depth(0)
 void EmitRemoveObject2ExecuteState(GFxRemoveObject2 *tag, GFxSprite *sprite)

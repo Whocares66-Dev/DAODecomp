@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004B2890..0x004B50F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/OnlinePCH.h"
 #include <limits>
 #include "PRCGUIShared.h"
 #include "AddInsManager.h"
@@ -32,7 +33,6 @@
 #include "SmartData/TokenManager.h"
 #include "UpdateGameMessage.h"
 #include "Messages/DataStream.h"
-#pragma hdrstop
 
 Messages::ClassInfo PRCGUIShared::s_classInfo = {-1, 0};
 

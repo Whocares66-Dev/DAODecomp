@@ -1,4 +1,5 @@
 // The original translation unit for Console::ConsoleString (0x008449A0..0x00844BE0).
+#include "PCH/AppPCH.h"
 #define NOMINMAX
 
 #include "Console/ConsoleString.h"

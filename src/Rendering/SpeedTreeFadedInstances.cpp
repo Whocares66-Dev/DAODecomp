@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "SpeedTree/DrawFadedInstances.h"
 #include "SpeedTree.h"
 #include "SpeedTree/FartherFromPoint.h"

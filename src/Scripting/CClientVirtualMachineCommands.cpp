@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x006D2790..0x006D3C30 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ScriptingPCH.h"
 #include "ClientAIMaster.h"
 #include "CClientExoApp.h"
 #include "AIMaster.h"
@@ -25,7 +26,6 @@
 #include "CGameEffect.h"
 #include "Clock.h"
 #include "CTlkTable.h"
-#pragma hdrstop
 
 extern CTlkTable *g_tlkTable;
 

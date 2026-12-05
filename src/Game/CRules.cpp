@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A2CB60..0x00A2CE80 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include <limits>
 #include "CRules.h"
 
 extern CRules *g_rules;
@@ -148,3 +149,9 @@ void CRules::Reload()
 {
     Load();
 }
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c4be08 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD4760 `dynamic initializer for 'DAT_00c4be08''
