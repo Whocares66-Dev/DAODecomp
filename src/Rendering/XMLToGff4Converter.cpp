@@ -46,6 +46,7 @@
 #pragma intrinsic(_ReadWriteBarrier)
 
 ECBase::ECString g_emptyString;
+
 float g_jointLimitInfinity = std::numeric_limits<float>::infinity();
 
 namespace Math
@@ -57,7 +58,6 @@ float __cdecl BoxVolume(float *extents);
 float __cdecl CapsuleVolume(float length, float radius);
 
 } // namespace Math
-
 // WStringMap<Gff4::FlatRef>::WStringMap (0x0059D3B0) is specialized in src/Rendering/WStringMap.cpp.
 template <> WStringMap<Gff4::FlatRef>::WStringMap(Gff4::FlatRef);
 
@@ -68,7 +68,6 @@ namespace GraphicsStructures
 template <class T> T *__fastcall VectorFrontOrNull(ECBase::ECDynArray<T> *v);
 
 } // namespace GraphicsStructures
-
 template __declspec(noinline) std::vector<long>::~vector();
 
 static __forceinline void SetFloat_g7(Gff4::FlatRef *out, unsigned int id, const float *v)
@@ -166,8 +165,7 @@ namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
 
-}
-
+} // namespace GraphicsStructures
 // ---- from g5.cpp
 
 struct AgeMapColor_598010
@@ -190,7 +188,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 }
 
 } // namespace ECBase
-
 // The XML drive tuple stores the drive type followed by spring, damping, and force limit.
 typedef std::pair<unsigned int, Vector3> JointDrive;
 
@@ -240,7 +237,6 @@ static __forceinline void InitializeField(Field &field, unsigned int id, unsigne
 }
 
 } // namespace Gff4
-
 static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
 {
     memset(&field, 0, sizeof(field));
@@ -263,7 +259,6 @@ static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templat
 }
 
 } // namespace Gff4
-
 int dao_emit_FlatFile_AddString(Gff4::FlatFile *f, void *name);
 
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
@@ -300,7 +295,6 @@ static __forceinline void StoreVector(Gff4::FlatRef &ref, unsigned int id, const
 }
 
 } // namespace GraphicsStructures
-
 #pragma intrinsic(_ReadBarrier, _WriteBarrier, _ReadWriteBarrier)
 
 static __forceinline unsigned char *ModelDataBegin(std::vector<unsigned char> &data)
@@ -337,6 +331,13 @@ typedef GraphicsStructures::DependencyList::DependencyMap DependencyMap;
 
 template __declspec(noinline) DependencyMap::Iterator DependencyMap::Base::_Mybase::lower_bound(
     const wchar_t *const &key);
+
+template <> GraphicsStructures::Array<Math::Vector4f>::~Array() throw();
+
+// FUNCTION: 0x0057A550
+GraphicsStructures::XMLToGff4Converter::~XMLToGff4Converter()
+{
+}
 
 // FUNCTION: 0x00597B20
 Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookClothMesh(MeshChunk *,
@@ -399,6 +400,20 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLAgeMap(XML_Document_Node *xm
                                                         ->WideToLong()));
 }
 
+struct NameLiteral_5982A0 : ECBase::ECString
+{
+    NameLiteral_5982A0(const wchar_t *s) : ECBase::ECString(s)
+    {
+    }
+};
+
+struct SpawnVolumeVectors_5982A0
+{
+    __declspec(align(16)) float axis[4];
+    __declspec(align(16)) float maxc[4];
+    __declspec(align(16)) float minc[4];
+};
+
 // FUNCTION: 0x00598010
 void GraphicsStructures::XMLToGff4Converter::ReadXMLAgeMapElement(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
@@ -425,20 +440,6 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLAgeMapElement(XML_Document_N
     }
     flatRef->SetDword4Field(flatRef->GetTemplateView().FindFieldById(0x179b), (unsigned int *)copy.v);
 }
-
-struct NameLiteral_5982A0 : ECBase::ECString
-{
-    NameLiteral_5982A0(const wchar_t *s) : ECBase::ECString(s)
-    {
-    }
-};
-
-struct SpawnVolumeVectors_5982A0
-{
-    __declspec(align(16)) float axis[4];
-    __declspec(align(16)) float maxc[4];
-    __declspec(align(16)) float minc[4];
-};
 
 // FUNCTION: 0x005982A0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLSpawnVolume(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
@@ -551,17 +552,6 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLVertexMasses(XML_Document_No
     }
 }
 
-// FUNCTION: 0x00598BD0
-void GraphicsStructures::XMLToGff4Converter::ReadXMLVertexFlags(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
-{
-    ECBase::ECString text;
-    text = xmlNode->GetText().Trim(L" \t\n");
-    if (text.length() > 0)
-    {
-        ParseIntListText(text, &clothIndices);
-    }
-}
-
 static __forceinline void SetCollisionFloat(Gff4::FlatRef *ref, unsigned int fieldId, const float &value)
 {
     ref->SetFloatField(ref->GetTemplateView().FindFieldById(fieldId), &value);
@@ -578,6 +568,17 @@ __declspec(noinline) inline void Gff4::FlatRef::SetFloatField(void *field, const
     {
         float *p = (float *)GetFieldPtr(field);
         *p = *v;
+    }
+}
+
+// FUNCTION: 0x00598BD0
+void GraphicsStructures::XMLToGff4Converter::ReadXMLVertexFlags(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
+{
+    ECBase::ECString text;
+    text = xmlNode->GetText().Trim(L" \t\n");
+    if (text.length() > 0)
+    {
+        ParseIntListText(text, &clothIndices);
     }
 }
 
@@ -665,6 +666,16 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointDistance(XML_Document_N
     flatRef->SetDwordField(flatRef->GetTemplateView().FindFieldById(0x17e1), &flags);
 }
 
+namespace GraphicsStructures
+{
+// nodeStack holds this enum in DAOrigins.exe (its ECDynArray::s_default is 0x00C3239C, distinct from
+// ECDynArray<unsigned int>::s_default 0x00C313C0).
+enum XMLNodeType
+{
+    XMLNodeType_None = 0
+};
+
+} // namespace GraphicsStructures
 // FUNCTION: 0x005996E0
 Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(void *vertexList, void *indexList,
                                                                                 bool convex, int heightFieldAxis,
@@ -707,16 +718,6 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(
     }
     return stream;
 }
-
-namespace GraphicsStructures
-{
-// nodeStack holds this enum in DAOrigins.exe (its ECDynArray::s_default is 0x00C3239C, distinct from
-// ECDynArray<unsigned int>::s_default 0x00C313C0).
-enum XMLNodeType
-{
-    XMLNodeType_None = 0
-};
-} // namespace GraphicsStructures
 
 // FUNCTION: 0x00599DB0 ECBase::ECDynArray<enum GraphicsStructures::XMLNodeType>::Back
 // FUNCTION: 0x00599E80
@@ -952,6 +953,53 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
     SetDwordRefById(ref, 0x1816, static_cast<unsigned int>(d6Flags));
 }
 
+// The original unit sees this body (noinline, still called out of line); it
+// changes how the callers' stack slots are shared.
+__declspec(noinline) inline void Gff4::FlatRef::SetByteField(void *field, const unsigned char *value)
+{
+    if (field)
+        *(unsigned char *)GetFieldPtr(field) = *value;
+}
+
+static __forceinline void SetDwordVal(Gff4::FlatRef *out, unsigned int id, const unsigned int *v)
+{
+    out->SetDwordField(out->GetTemplateView().FindFieldById(id), v);
+}
+
+static __forceinline void SetByteVal(Gff4::FlatRef *out, unsigned int id, const unsigned char *v)
+{
+    out->SetByteField(out->GetTemplateView().FindFieldById(id), v);
+}
+
+static __forceinline void SetDwordById(Gff4::FlatRef *out, unsigned int id, unsigned int value)
+{
+    out->SetDwordField(out->GetTemplateView().FindFieldById(id), &value);
+}
+
+static __forceinline void SetFloatVal(Gff4::FlatRef *out, unsigned int id, const float *v)
+{
+    out->SetFloatField(out->GetTemplateView().FindFieldById(id), v);
+}
+
+static __forceinline void SetVector4Val(Gff4::FlatRef *out, unsigned int id, const float *v)
+{
+    out->SetVector4Field(out->GetTemplateView().FindFieldById(id), v);
+}
+
+// x, y and z only, as Vector3f's copy constructor.
+static __forceinline void CopyXYZ(Math::Vector4f &out, const Vector3f &in)
+{
+    out.x = in.x;
+    out.y = in.y;
+    out.z = in.z;
+}
+
+static __forceinline void SetBoolById(Gff4::FlatRef *out, unsigned int id, bool value)
+{
+    unsigned char byte = value;
+    out->SetByteField(out->GetTemplateView().FindFieldById(id), &byte);
+}
+
 // FUNCTION: 0x0059BB60
 void GraphicsStructures::XMLToGff4Converter::ReadXMLJointPulley(XML_Document_Node *node, Gff4::FlatRef *ref)
 {
@@ -1006,53 +1054,6 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointPulley(XML_Document_Nod
         ref->SetByteField(ref->GetTemplateView().FindFieldById(0x17e9), &motorOn);
         ref->SetDwordField(ref->GetTemplateView().FindFieldById(0x17ea), &flags);
     }
-}
-
-// The original unit sees this body (noinline, still called out of line); it
-// changes how the callers' stack slots are shared.
-__declspec(noinline) inline void Gff4::FlatRef::SetByteField(void *field, const unsigned char *value)
-{
-    if (field)
-        *(unsigned char *)GetFieldPtr(field) = *value;
-}
-
-static __forceinline void SetDwordVal(Gff4::FlatRef *out, unsigned int id, const unsigned int *v)
-{
-    out->SetDwordField(out->GetTemplateView().FindFieldById(id), v);
-}
-
-static __forceinline void SetByteVal(Gff4::FlatRef *out, unsigned int id, const unsigned char *v)
-{
-    out->SetByteField(out->GetTemplateView().FindFieldById(id), v);
-}
-
-static __forceinline void SetDwordById(Gff4::FlatRef *out, unsigned int id, unsigned int value)
-{
-    out->SetDwordField(out->GetTemplateView().FindFieldById(id), &value);
-}
-
-static __forceinline void SetFloatVal(Gff4::FlatRef *out, unsigned int id, const float *v)
-{
-    out->SetFloatField(out->GetTemplateView().FindFieldById(id), v);
-}
-
-static __forceinline void SetVector4Val(Gff4::FlatRef *out, unsigned int id, const float *v)
-{
-    out->SetVector4Field(out->GetTemplateView().FindFieldById(id), v);
-}
-
-// x, y and z only, as Vector3f's copy constructor.
-static __forceinline void CopyXYZ(Math::Vector4f &out, const Vector3f &in)
-{
-    out.x = in.x;
-    out.y = in.y;
-    out.z = in.z;
-}
-
-static __forceinline void SetBoolById(Gff4::FlatRef *out, unsigned int id, bool value)
-{
-    unsigned char byte = value;
-    out->SetByteField(out->GetTemplateView().FindFieldById(id), &byte);
 }
 
 // FUNCTION: 0x0059C110
@@ -1276,25 +1277,10 @@ int Gff4::FlatFile::AppendUShortArray(unsigned int count, const void *src)
     return r;
 }
 
-// From src/Resources/0x0059D500_Gff4_FlatFile_AppendVector4Array.cpp
-// FUNCTION: 0x0059D500
-int Gff4::FlatFile::AppendVector4Array(unsigned int count, const void *src)
-{
-    if (count == 0)
-    {
-        return -1;
-    }
-    int r = AppendData(0x10, 0x10, src, true, count);
-    refs.insert(RefMap::value_type(r, 0x8000000a));
-    return r;
-}
-
 // The spawn-volume stream calls these ECDynArray accessors out of line.
 template __declspec(noinline) float *ECBase::ECDynArray<float>::Begin();
 
 template __declspec(noinline) float *ECBase::ECDynArray<float>::End();
-
-template <> GraphicsStructures::Array<Math::Vector4f>::~Array() throw();
 
 static __forceinline Gff4::Field *FindSpawnField(Gff4::FlatRef *ref, unsigned int id)
 {
@@ -1306,6 +1292,19 @@ static __forceinline unsigned int AppendSpawnVectors(Gff4::FlatFile *file,
                                                      GraphicsStructures::Array<Math::Vector4f> &vectors)
 {
     return file->AppendVector4Array(vectors.size, &vectors[0]);
+}
+
+// From src/Resources/0x0059D500_Gff4_FlatFile_AppendVector4Array.cpp
+// FUNCTION: 0x0059D500
+int Gff4::FlatFile::AppendVector4Array(unsigned int count, const void *src)
+{
+    if (count == 0)
+    {
+        return -1;
+    }
+    int r = AppendData(0x10, 0x10, src, true, count);
+    refs.insert(RefMap::value_type(r, 0x8000000a));
+    return r;
 }
 
 // FUNCTION: 0x0059D560
@@ -1414,6 +1413,27 @@ void GraphicsStructures::XMLToGff4Converter::ReadPHYMeshShape(XML_Document_Node 
     f9d = false;
 }
 
+namespace
+{
+struct StringListRegistration
+{
+    typedef Gff4::FlatFile::RefMap RefMap;
+    RefMap::value_type entry;
+    RefMap::Cursor result;
+
+    __forceinline StringListRegistration(RefMap &refs, unsigned int offset)
+        : entry(offset, 0x8000000e), result(refs.insert(entry))
+    {
+    }
+};
+
+typedef char StringListRegistrationStorageCheck[sizeof(StringListRegistration) >= sizeof(Gff4::FlatRef) &&
+                                                        __alignof(StringListRegistration) >= __alignof(Gff4::FlatRef) &&
+                                                        __has_trivial_destructor(StringListRegistration)
+                                                    ? 1
+                                                    : -1];
+
+} // namespace
 // FUNCTION: 0x0059DBB0
 void GraphicsStructures::XMLToGff4Converter::StorePHYMeshShapeCookedData(XML_Document_Node *xmlNode,
                                                                          Gff4::FlatRef *flatRef)
@@ -1436,27 +1456,9 @@ void GraphicsStructures::XMLToGff4Converter::StorePHYMeshShapeCookedData(XML_Doc
     f9d = false;
 }
 
-namespace
-{
-struct StringListRegistration
-{
-    typedef Gff4::FlatFile::RefMap RefMap;
-    RefMap::value_type entry;
-    RefMap::Cursor result;
-
-    __forceinline StringListRegistration(RefMap &refs, unsigned int offset)
-        : entry(offset, 0x8000000e), result(refs.insert(entry))
-    {
-    }
-};
-
-typedef char StringListRegistrationStorageCheck[sizeof(StringListRegistration) >= sizeof(Gff4::FlatRef) &&
-                                                        __alignof(StringListRegistration) >= __alignof(Gff4::FlatRef) &&
-                                                        __has_trivial_destructor(StringListRegistration)
-                                                    ? 1
-                                                    : -1];
-
-} // namespace
+// Keep the StreamData vector's push_back out of line as in the executable.
+template __declspec(noinline) void std::vector<GraphicsStructures::StreamData *>::push_back(
+    GraphicsStructures::StreamData *const &);
 
 // FUNCTION: 0x0059DCD0
 int Gff4::FlatFile::CreateStringList(unsigned int count, const ECBase::ECString *strings)
@@ -1476,10 +1478,6 @@ int Gff4::FlatFile::CreateStringList(unsigned int count, const ECBase::ECString 
     }
     return offset;
 }
-
-// Keep the StreamData vector's push_back out of line as in the executable.
-template __declspec(noinline) void std::vector<GraphicsStructures::StreamData *>::push_back(
-    GraphicsStructures::StreamData *const &);
 
 // FUNCTION: 0x0059DD60
 void GraphicsStructures::XMLToGff4Converter::ReadXMLData(void *node, void *out)
@@ -1753,6 +1751,22 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLIrradianceMap(XML_Document_N
     out->SetFloat16Field((unsigned int)out->GetTemplateView().FindFieldById(0x18c2), mtx);
 }
 
+static __forceinline void SetByteById_g8(Gff4::FlatRef *out, unsigned int id, unsigned char value)
+{
+    out->SetByteField(out->GetTemplateView().FindFieldById(id), &value);
+}
+
+// The attribute name and default are by-reference temporaries of a derived string.
+struct NodeText_g8 : ECBase::ECString
+{
+    __forceinline NodeText_g8(const wchar_t *s) : ECBase::ECString(s)
+    {
+    }
+    __forceinline NodeText_g8(const char *s) : ECBase::ECString(s)
+    {
+    }
+};
+
 // FUNCTION: 0x0059FD70
 void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitter(XML_Document_Node *node, Gff4::FlatRef *out)
 {
@@ -1882,22 +1896,6 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeEmitter(XML_Document_Nod
     out->SetStringField(0x18b5, &node->GetAttribute(L"UserParamName", g_emptyString));
     SetByteVal(out, 0x18c4, &(b = node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0));
 }
-
-static __forceinline void SetByteById_g8(Gff4::FlatRef *out, unsigned int id, unsigned char value)
-{
-    out->SetByteField(out->GetTemplateView().FindFieldById(id), &value);
-}
-
-// The attribute name and default are by-reference temporaries of a derived string.
-struct NodeText_g8 : ECBase::ECString
-{
-    __forceinline NodeText_g8(const wchar_t *s) : ECBase::ECString(s)
-    {
-    }
-    __forceinline NodeText_g8(const char *s) : ECBase::ECString(s)
-    {
-    }
-};
 
 // FUNCTION: 0x005A1960
 void GraphicsStructures::XMLToGff4Converter::ReadXMLSplatParticle(XML_Document_Node *node, Gff4::FlatRef *out)
@@ -2058,12 +2056,6 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeCrustHierarchy(XML_Docum
     SetByteById_g8(flatRef, 0x185b, (unsigned char)xmlNode->GetAttribute(L"HookID", g_emptyString).WideToLong());
 }
 
-// FUNCTION: 0x005A2830
-void GraphicsStructures::XMLToGff4Converter::ReadXMLNamedNode(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
-{
-    flatRef->SetStringField(6000, &xmlNode->GetAttribute(L"Name", g_emptyString));
-}
-
 static __forceinline void WriteClothFloat(Gff4::FlatRef *out, unsigned int field, const float &value)
 {
     out->SetFloatField(out->GetTemplateView().FindFieldById(field), &value);
@@ -2113,6 +2105,12 @@ static __forceinline void WriteClothSettings(GraphicsStructures::XMLToGff4Conver
     out->SetVector4Field(out->GetTemplateView().FindFieldById(0x183f), &externalAcceleration.x);
     WriteClothFloat(out, 0x1840, wakeUpCounter);
     WriteClothFloat(out, 0x1841, sleepLinearVelocity);
+}
+
+// FUNCTION: 0x005A2830
+void GraphicsStructures::XMLToGff4Converter::ReadXMLNamedNode(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
+{
+    flatRef->SetStringField(6000, &xmlNode->GetAttribute(L"Name", g_emptyString));
 }
 
 // FUNCTION: 0x005A28B0
@@ -2305,7 +2303,6 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
 }
 
 } // namespace GraphicsStructures
-
 // FUNCTION: 0x005A4770
 void GraphicsStructures::XMLToGff4Converter::ReadXMLClothAttachment(XML_Document_Node *node, Gff4::FlatRef *out)
 {
@@ -2422,6 +2419,13 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLShape(XML_Document_Node *nod
     }
     }
     SetFloatVal(ref, 0x1860, volume);
+}
+
+static __forceinline Gff4::FlatRef EmptyExportRef()
+{
+    Gff4::FlatRef ref;
+    ref.file = 0;
+    return ref;
 }
 
 // FUNCTION: 0x005A5620
@@ -2583,13 +2587,6 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJoint(XML_Document_Node *nod
     }
 }
 
-static __forceinline Gff4::FlatRef EmptyExportRef()
-{
-    Gff4::FlatRef ref;
-    ref.file = 0;
-    return ref;
-}
-
 // FUNCTION: 0x005A60D0
 GraphicsStructures::XMLToGff4Converter::XMLToGff4Converter(const char *xml, int size)
     : root(0), f9c(false), f9d(false), unkA0(0), fA4(false), v0a8(0), meshChunk(0), shapeVolume(0.0f), nodeStack(0),
@@ -2604,6 +2601,12 @@ GraphicsStructures::XMLToGff4Converter::XMLToGff4Converter(const char *xml, int 
         XML_Document_Node *child = node->children[0];
         *root = child;
     }
+}
+
+static __forceinline bool HasChildDescendant(const std::vector<XML_Document_Node *>::const_iterator &child,
+                                             const ECBase::ECString &name)
+{
+    return (*child)->HasDescendant(&name);
 }
 
 // FUNCTION: 0x005A62B0
@@ -2873,12 +2876,6 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLModelNodes(XML_Document_Node
         ReadXMLNodeEmitterGroup(node, ref);
     }
     PopNodeType();
-}
-
-static __forceinline bool HasChildDescendant(const std::vector<XML_Document_Node *>::const_iterator &child,
-                                             const ECBase::ECString &name)
-{
-    return (*child)->HasDescendant(&name);
 }
 
 // FUNCTION: 0x005A7090
@@ -3706,9 +3703,4 @@ DependencyEntry GraphicsStructures::DependencyList::FindNoCase(const ECBase::ECS
     if (result.second)
         return result.first->second;
     return DependencyEntry();
-}
-
-// FUNCTION: 0x0057A550
-GraphicsStructures::XMLToGff4Converter::~XMLToGff4Converter()
-{
 }

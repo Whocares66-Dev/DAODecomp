@@ -95,7 +95,6 @@ template __declspec(noinline) EntryPtr &list<EntryPtr>::front(); // 0x00697BF0
 template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &value); // 0x00698C30
 
 } // namespace std
-
 // FUNCTION: 0x004DF4F0
 bool GdaStore::GetRowId(int row, int *value)
 {
@@ -200,6 +199,36 @@ ECResMan::NameList::~NameList()
 {
 }
 
+// 0x004DFE00 is std::list<ECBase::ECString>::push_front (52 bytes; DAOAddressLibrary mislabels it push_back).
+// FUNCTION: 0x004DFE00 std::list<ECBase::ECString>::push_front
+
+// FUNCTION: 0x004DFEC0
+template <> inline __declspec(noinline) void std::list<ECBase::ECString>::merge(std::list<ECBase::ECString> &_Right)
+{
+    if (&_Right != this)
+    {
+        iterator _First1 = begin(), _Last1 = end();
+        iterator _First2 = _Right.begin(), _Last2 = _Right.end();
+        while (_First1 != _Last1 && _First2 != _Last2)
+        {
+            if (static_cast<const ECBase::PoolString &>(*_First2) < static_cast<const ECBase::PoolString &>(*_First1))
+            {
+                iterator _Mid2 = _First2;
+                _Splice(_First1, _Right, _First2, ++_Mid2, 1);
+                _First2 = _Mid2;
+            }
+            else
+            {
+                ++_First1;
+            }
+        }
+        if (_First2 != _Last2)
+        {
+            _Splice(_Last1, _Right, _First2, _Last2, _Right._Mysize);
+        }
+    }
+}
+
 namespace stdext
 {
 // FUNCTION: 0x004E0050 stdext::_Hash<ECHashParams,int>::insert
@@ -207,7 +236,6 @@ template __declspec(noinline) std::pair<EntryHash::iterator, bool> EntryHash::in
     const EntryHash::value_type &value);
 
 } // namespace stdext
-
 // FUNCTION: 0x004E0590
 C2DASource *GdaStore::FindTableByName(ECBase::ECString *name)
 {
@@ -248,37 +276,6 @@ namespace stdext
 template __declspec(noinline) EntryHash::size_type EntryHash::erase(const int &key);
 
 } // namespace stdext
-
-// 0x004DFE00 is std::list<ECBase::ECString>::push_front (52 bytes; DAOAddressLibrary mislabels it push_back).
-// FUNCTION: 0x004DFE00 std::list<ECBase::ECString>::push_front
-
-// FUNCTION: 0x004DFEC0
-template <> inline __declspec(noinline) void std::list<ECBase::ECString>::merge(std::list<ECBase::ECString> &_Right)
-{
-    if (&_Right != this)
-    {
-        iterator _First1 = begin(), _Last1 = end();
-        iterator _First2 = _Right.begin(), _Last2 = _Right.end();
-        while (_First1 != _Last1 && _First2 != _Last2)
-        {
-            if (static_cast<const ECBase::PoolString &>(*_First2) < static_cast<const ECBase::PoolString &>(*_First1))
-            {
-                iterator _Mid2 = _First2;
-                _Splice(_First1, _Right, _First2, ++_Mid2, 1);
-                _First2 = _Mid2;
-            }
-            else
-            {
-                ++_First1;
-            }
-        }
-        if (_First2 != _Last2)
-        {
-            _Splice(_Last1, _Right, _First2, _Last2, _Right._Mysize);
-        }
-    }
-}
-
 // FUNCTION: 0x004E0820 std::list<ECBase::ECString>::sort
 
 // FUNCTION: 0x004E0A90

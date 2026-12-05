@@ -1,5 +1,4 @@
 #include "GraphicsStructures/ObjectNodeEmitterSpriteLinked.h"
-
 #include "Graphics/MaterialObjectInstance.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/SpriteParticle.h"
@@ -24,13 +23,47 @@
 
 namespace GraphicsStructures
 {
+template <>
+ObjectNodeEmitterSpriteLinked<SpriteParticle>::ObjectNodeEmitterSpriteLinked(Object *owner,
+                                                                             ObjectNodeBlueprint *blueprint);
 
-// FUNCTION: 0x005846E0
-template <> ObjectNodeEmitterSpriteLinked<SpriteParticle>::~ObjectNodeEmitterSpriteLinked()
+template <>
+ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::ObjectNodeEmitterSpriteLinked(Object *owner,
+                                                                                    ObjectNodeBlueprint *blueprint);
+
+template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UpdateParticles(void *context, float dt);
+
+template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::RemoveOldestParticle(unsigned int index);
+
+template <>
+void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(void *position, void *direction,
+                                                                         void *updateContext, bool directionGiven);
+
+template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::Clear();
+
+template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UnregisterPhysics(void *physicsWorld);
+
+template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UpdateParticles(void *context, float dt);
+
+template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::RemoveOldestParticle(unsigned int index);
+
+template <>
+void ObjectNodeEmitterSpriteLinked<SpriteParticle>::SpawnParticle(void *position, void *direction, void *updateContext,
+                                                                  bool directionGiven);
+
+template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::Clear();
+
+template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::UnregisterPhysics(void *physicsWorld);
+
+template <> ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::~ObjectNodeEmitterSpriteLinked();
+
+template <> ObjectNodeEmitterSpriteLinked<SpriteParticle>::~ObjectNodeEmitterSpriteLinked();
+
+} // namespace GraphicsStructures
+// FUNCTION: 0x0053F380 GraphicsStructures::SpriteParticle::GetPercentLifeElapsed
+
+namespace GraphicsStructures
 {
-    ReleaseDrawBatch();
-}
-
 template <class T> unsigned int ObjectNodeEmitterSpriteLinked<T>::GetParticleCount()
 {
     unsigned int tail = unk524;
@@ -73,6 +106,27 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::GetMemoryFootprint(int
     *otherBytes += other;
 }
 
+} // namespace GraphicsStructures
+// FUNCTION: 0x00550650 GraphicsStructures::ParticleVertexStandard::SetParticleVertexStandard
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x005846E0
+template <> ObjectNodeEmitterSpriteLinked<SpriteParticle>::~ObjectNodeEmitterSpriteLinked()
+{
+    ReleaseDrawBatch();
+}
+
+} // namespace GraphicsStructures
+// The members both particle types share: one body each, and one copy in the exe.
+// FUNCTION: 0x00584760 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetParticleCount
+
+// FUNCTION: 0x00584790 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Render
+
+// FUNCTION: 0x00584860 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetMemoryFootprint
+
+namespace GraphicsStructures
+{
 // FUNCTION: 0x005848A0
 template <> ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::~ObjectNodeEmitterSpriteLinked()
 {
@@ -244,6 +298,13 @@ template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::Clear()
     unk524 = 0;
 }
 
+} // namespace GraphicsStructures
+unsigned int GraphicsStructures::ParticleRandomSeedRibbon;
+
+extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
+
+namespace GraphicsStructures
+{
 // FUNCTION: 0x00584E10
 template <>
 void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(void *position, void *direction,
@@ -281,150 +342,6 @@ void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::SpawnParticle(void *p
     }
 }
 
-// FUNCTION: 0x00584F80
-template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::RemoveOldestParticle(unsigned int index)
-{
-    particles[index].ReleasePhysicsActor();
-    unk520 = NextRingIndex(unk520);
-}
-
-// FUNCTION: 0x00584FC0
-template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UpdateParticles(void *context, float dt)
-{
-    unsigned int idx = unk520;
-    if (idx != unk524)
-    {
-        do
-        {
-            PhysicsSpriteParticle *p = &particles[idx];
-            float zero = 0.0f;
-            if (p->age >= zero)
-            {
-                p->age = dt + p->age;
-            }
-            bool dead = p->age < zero;
-            if (!dead)
-            {
-                dead = 1.0f <= p->inverseLife * p->age;
-            }
-            if (dead)
-            {
-                unsigned int index = unk520;
-                RemoveOldestParticle(index);
-                while (index != idx)
-                {
-                    index = NextRingIndex(index);
-                    RemoveOldestParticle(index);
-                }
-            }
-            else
-            {
-                p->UpdateFromPhysics(context, &params, dt);
-            }
-            idx = NextRingIndex(idx);
-        } while (idx != unk524);
-    }
-    unsigned int i = unk520;
-    if (i != unk524)
-    {
-        do
-        {
-            particles[i].UpdateOrientation(context, &params, dt);
-            i = NextRingIndex(i);
-        } while (i != unk524);
-    }
-}
-
-// FUNCTION: 0x00585830
-template <>
-ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::ObjectNodeEmitterSpriteLinked(Object *owner,
-                                                                                    ObjectNodeBlueprint *blueprint)
-    : ObjectNodeEmitterSprite<PhysicsSpriteParticle>(owner, blueprint)
-{
-    unk52C = 0.0f;
-    unk520 = 0;
-    unk524 = 0;
-    unk528 = 0xffffffff;
-    ObjectNodeEmitterBlueprint *obj = static_cast<ObjectNodeEmitterBlueprint *>(blueprint->GetEmitterBlueprint());
-    if (obj != 0)
-    {
-        float v;
-        if (obj->flip.flag3 != 0)
-        {
-            ParticleRandomSeedRibbon = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
-            v = (float)(int)((ParticleRandomSeedRibbon >> 0x10) & 0x7fff) * 3.0518509447574615e-05;
-        }
-        else
-        {
-            v = 0.0f;
-        }
-        unk52C = v;
-    }
-    particles.SetSize(0x101);
-}
-
-// FUNCTION: 0x00586090
-template <>
-ObjectNodeEmitterSpriteLinked<SpriteParticle>::ObjectNodeEmitterSpriteLinked(Object *owner,
-                                                                             ObjectNodeBlueprint *blueprint)
-    : ObjectNodeEmitterSprite<SpriteParticle>(owner, blueprint)
-{
-    unk52C = 0.0f;
-    unk520 = 0;
-    unk524 = 0;
-    unk528 = 0xffffffff;
-    ObjectNodeEmitterBlueprint *obj = static_cast<ObjectNodeEmitterBlueprint *>(blueprint->GetEmitterBlueprint());
-    if (obj != 0)
-    {
-        float v;
-        if (obj->flip.flag3 != 0)
-        {
-            ParticleRandomSeedRibbon = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
-            v = (float)(int)((ParticleRandomSeedRibbon >> 0x10) & 0x7fff) * 3.0518509447574615e-05;
-        }
-        else
-        {
-            v = 0.0f;
-        }
-        unk52C = v;
-    }
-    particles.SetSize(0x101);
-}
-
-} // namespace GraphicsStructures
-
-unsigned int GraphicsStructures::ParticleRandomSeedRibbon;
-
-extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
-
-// the particle pool's indexed batch: the arguments are evaluated before the
-// call's constant pushes (the exe keeps the zero in a register for them)
-static __forceinline Graphics::Batch *CreateParticleBatch(Graphics::GraphicsDriver *device, void *indexBuffer,
-                                                          void *streams, void *declaration)
-{
-    return device->CreateIndexedBatch(indexBuffer, streams, 0x600, 0, 0, 0, 0, declaration, 0x400, 0, 1);
-}
-
-// FUNCTION: 0x005861A0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::CreateDrawBatch
-template <class T> bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::CreateDrawBatch(void *declaration)
-{
-    this->ReleaseDrawBatch();
-    int stride = this->GetVertexStride();
-    D3DDriver::VertexStreamBinding elem;
-    elem.stream = reinterpret_cast<D3DDriver::D3DVertexStreamDriver *>(g_particleStandardVertexPool->vertexBuffer);
-    elem.number = 0;
-    elem.offset = 0;
-    elem.stride = stride;
-    ECBase::ECDynArray<D3DDriver::VertexStreamBinding> batch(0);
-    batch.push_back(elem);
-    Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    this->drawBatch = CreateParticleBatch(device, reinterpret_cast<void *>(g_particleStandardVertexPool->indexBuffer),
-                                          &batch, declaration);
-    return true;
-}
-
-namespace GraphicsStructures
-{
 static __forceinline unsigned PackLinkedColor(const Math::Float4 &color)
 {
     unsigned alpha = DAO_FloatToInt(color.w);
@@ -606,21 +523,152 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
         }
     }
 }
+
+// FUNCTION: 0x00584F80
+template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::RemoveOldestParticle(unsigned int index)
+{
+    particles[index].ReleasePhysicsActor();
+    unk520 = NextRingIndex(unk520);
+}
+
+// FUNCTION: 0x00584FC0
+template <> void ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::UpdateParticles(void *context, float dt)
+{
+    unsigned int idx = unk520;
+    if (idx != unk524)
+    {
+        do
+        {
+            PhysicsSpriteParticle *p = &particles[idx];
+            float zero = 0.0f;
+            if (p->age >= zero)
+            {
+                p->age = dt + p->age;
+            }
+            bool dead = p->age < zero;
+            if (!dead)
+            {
+                dead = 1.0f <= p->inverseLife * p->age;
+            }
+            if (dead)
+            {
+                unsigned int index = unk520;
+                RemoveOldestParticle(index);
+                while (index != idx)
+                {
+                    index = NextRingIndex(index);
+                    RemoveOldestParticle(index);
+                }
+            }
+            else
+            {
+                p->UpdateFromPhysics(context, &params, dt);
+            }
+            idx = NextRingIndex(idx);
+        } while (idx != unk524);
+    }
+    unsigned int i = unk520;
+    if (i != unk524)
+    {
+        do
+        {
+            particles[i].UpdateOrientation(context, &params, dt);
+            i = NextRingIndex(i);
+        } while (i != unk524);
+    }
+}
+
 } // namespace GraphicsStructures
-
-// FUNCTION: 0x0053F380 GraphicsStructures::SpriteParticle::GetPercentLifeElapsed
-
-// FUNCTION: 0x00550650 GraphicsStructures::ParticleVertexStandard::SetParticleVertexStandard
-
 // NONMATCHING: 141 bytes differ; exact size (1869 B) and frame (sub esp 0x178); slots 0x20/0x24 swapped, commutative addps order, and current index spill before vertices[2] instead of loop latch
 // FUNCTION: 0x005850E0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Fill
 
+namespace GraphicsStructures
+{
+// FUNCTION: 0x00585830
+template <>
+ObjectNodeEmitterSpriteLinked<PhysicsSpriteParticle>::ObjectNodeEmitterSpriteLinked(Object *owner,
+                                                                                    ObjectNodeBlueprint *blueprint)
+    : ObjectNodeEmitterSprite<PhysicsSpriteParticle>(owner, blueprint)
+{
+    unk52C = 0.0f;
+    unk520 = 0;
+    unk524 = 0;
+    unk528 = 0xffffffff;
+    ObjectNodeEmitterBlueprint *obj = static_cast<ObjectNodeEmitterBlueprint *>(blueprint->GetEmitterBlueprint());
+    if (obj != 0)
+    {
+        float v;
+        if (obj->flip.flag3 != 0)
+        {
+            ParticleRandomSeedRibbon = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
+            v = (float)(int)((ParticleRandomSeedRibbon >> 0x10) & 0x7fff) * 3.0518509447574615e-05;
+        }
+        else
+        {
+            v = 0.0f;
+        }
+        unk52C = v;
+    }
+    particles.SetSize(0x101);
+}
+
+} // namespace GraphicsStructures
 // NONMATCHING: 141 bytes differ; same template body as 0x005850E0 (exact size 1869 B, same 3 minor scheduling/slot differences)
 // FUNCTION: 0x00585940 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::Fill
 
-// The members both particle types share: one body each, and one copy in the exe.
-// FUNCTION: 0x00584760 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetParticleCount
+namespace GraphicsStructures
+{
+// FUNCTION: 0x00586090
+template <>
+ObjectNodeEmitterSpriteLinked<SpriteParticle>::ObjectNodeEmitterSpriteLinked(Object *owner,
+                                                                             ObjectNodeBlueprint *blueprint)
+    : ObjectNodeEmitterSprite<SpriteParticle>(owner, blueprint)
+{
+    unk52C = 0.0f;
+    unk520 = 0;
+    unk524 = 0;
+    unk528 = 0xffffffff;
+    ObjectNodeEmitterBlueprint *obj = static_cast<ObjectNodeEmitterBlueprint *>(blueprint->GetEmitterBlueprint());
+    if (obj != 0)
+    {
+        float v;
+        if (obj->flip.flag3 != 0)
+        {
+            ParticleRandomSeedRibbon = ParticleRandomSeedRibbon * 0x343fd + 0x269ec3;
+            v = (float)(int)((ParticleRandomSeedRibbon >> 0x10) & 0x7fff) * 3.0518509447574615e-05;
+        }
+        else
+        {
+            v = 0.0f;
+        }
+        unk52C = v;
+    }
+    particles.SetSize(0x101);
+}
 
-// FUNCTION: 0x00584790 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Render
+} // namespace GraphicsStructures
+// the particle pool's indexed batch: the arguments are evaluated before the
+// call's constant pushes (the exe keeps the zero in a register for them)
+static __forceinline Graphics::Batch *CreateParticleBatch(Graphics::GraphicsDriver *device, void *indexBuffer,
+                                                          void *streams, void *declaration)
+{
+    return device->CreateIndexedBatch(indexBuffer, streams, 0x600, 0, 0, 0, 0, declaration, 0x400, 0, 1);
+}
 
-// FUNCTION: 0x00584860 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetMemoryFootprint
+// FUNCTION: 0x005861A0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::CreateDrawBatch
+template <class T> bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::CreateDrawBatch(void *declaration)
+{
+    this->ReleaseDrawBatch();
+    int stride = this->GetVertexStride();
+    D3DDriver::VertexStreamBinding elem;
+    elem.stream = reinterpret_cast<D3DDriver::D3DVertexStreamDriver *>(g_particleStandardVertexPool->vertexBuffer);
+    elem.number = 0;
+    elem.offset = 0;
+    elem.stride = stride;
+    ECBase::ECDynArray<D3DDriver::VertexStreamBinding> batch(0);
+    batch.push_back(elem);
+    Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    this->drawBatch = CreateParticleBatch(device, reinterpret_cast<void *>(g_particleStandardVertexPool->indexBuffer),
+                                          &batch, declaration);
+    return true;
+}

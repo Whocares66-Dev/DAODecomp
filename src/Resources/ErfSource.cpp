@@ -4,6 +4,7 @@
 #include "dao_vc8_intrin.h"
 
 extern const unsigned int DAT_00AF0444;
+
 extern const unsigned int DAT_00AF0458;
 
 #include "ECResMan/ErfSource.h"
@@ -17,24 +18,28 @@ extern const unsigned int DAT_00AF0458;
 #include "ECResMan/TypeList.h"
 
 extern const int DAT_00AF0464;
+
 extern const unsigned char DAT_00AF0460;
+
 template __declspec(noinline) bool std::vector<Resource>::empty() const;
 
-// FUNCTION: 0x004D0A90 ECBase::ECDynArray<Resource>::operator[]
-template __declspec(noinline) Resource &ECBase::ECDynArray<Resource>::operator[](unsigned int i);
+// FUNCTION: 0x004CDA60 std::vector<Resource>::resize
 
 static __forceinline unsigned int GetLength(const Resource *r)
 {
     return r->length;
 }
+
 static __forceinline unsigned int GetFileSize(const Resource *r)
 {
     return r->fileSize;
 }
+
 static __forceinline void SetLength(Resource *r, unsigned int n)
 {
     r->length = n;
 }
+
 static __forceinline void SetFileSize(Resource *r, unsigned int n)
 {
     r->fileSize = n;
@@ -231,6 +236,9 @@ bool ECResMan::ErfSource::SetKeyFromPassword(void *password)
     return result;
 }
 
+// FUNCTION: 0x004D0A90 ECBase::ECDynArray<Resource>::operator[]
+template __declspec(noinline) Resource &ECBase::ECDynArray<Resource>::operator[](unsigned int i);
+
 // FUNCTION: 0x004D0BB0
 ECResMan::ErfSource::~ErfSource()
 {
@@ -327,6 +335,114 @@ void ECResMan::ErfSource::Close()
             return;
     }
     resources.Clear(false);
+}
+
+struct ErfRow20
+{
+    wchar_t name[32];
+    unsigned int offset;
+    unsigned int storedSize;
+};
+
+struct ErfRow22
+{
+    wchar_t name[32];
+    unsigned int offset;
+    unsigned int storedSize;
+    unsigned int unpackedSize;
+};
+
+static __forceinline bool TryInsert(ECResMan::ResourceMap &map, ECBase::ECString *key, Resource *value)
+{
+    return map.insert(ECResMan::ResourceMap::value_type(key, value)).second == 1;
+}
+
+static __forceinline void WriteOffset(Resource *resource, unsigned int value)
+{
+    resource->offset = value;
+}
+
+static __forceinline void WriteLength(Resource *resource, unsigned int value)
+{
+    resource->length = value;
+}
+
+static __forceinline void WriteFileSize(Resource *resource, unsigned int value)
+{
+    resource->fileSize = value;
+}
+
+// FUNCTION: 0x004D1040
+bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *entries)
+{
+    bool ok = false;
+    ResMan *manager = Manager();
+    switch (unk8C)
+    {
+    case 0: {
+        ErfRow20 *rows = new ErfRow20[count];
+        if (rows)
+        {
+            if (file->Read(rows, count * sizeof(ErfRow20), 1) == count * sizeof(ErfRow20))
+            {
+                ok = true;
+                resources.resize(count);
+                unsigned int written = 0;
+                const ErfRow20 *cursor = rows;
+                for (unsigned int i = 0; i < count; ++i, ++cursor)
+                {
+                    ECBase::ECString name = ECBase::ECString(cursor->name, 32).ToLowerAscii();
+                    resources.GetOrDefault(i)->SetName(&name);
+                    WriteOffset(resources.GetOrDefault(i), cursor->offset);
+                    WriteLength(resources.GetOrDefault(i), cursor->storedSize);
+                    WriteFileSize(resources.GetOrDefault(i), cursor->storedSize);
+                    resources.GetOrDefault(i)->source = this;
+                    if (TryInsert(map, &resources.GetOrDefault(i)->name, resources.GetOrDefault(i)))
+                    {
+                        if (entries != 0)
+                            entries[written++] = resources[i].name;
+                        manager->NotifyResourceChanged(&resources.GetOrDefault(i)->name);
+                        reinterpret_cast<TypeList &>(list).AddUnique(&name.Right(3).ToLowerAscii());
+                    }
+                }
+            }
+            delete[] rows;
+        }
+        break;
+    }
+    case 1: {
+        ErfRow22 *rows = new ErfRow22[count];
+        if (rows)
+        {
+            if (file->Read(rows, count * sizeof(ErfRow22), 1) == count * sizeof(ErfRow22))
+            {
+                ok = true;
+                resources.resize(count);
+                unsigned int written = 0;
+                const ErfRow22 *cursor = rows;
+                for (unsigned int i = 0; i < count; ++i, ++cursor)
+                {
+                    ECBase::ECString name = ECBase::ECString(cursor->name, 32).ToLowerAscii();
+                    resources.GetOrDefault(i)->SetName(&name);
+                    WriteOffset(resources.GetOrDefault(i), cursor->offset);
+                    WriteLength(resources.GetOrDefault(i), cursor->unpackedSize);
+                    WriteFileSize(resources.GetOrDefault(i), cursor->storedSize);
+                    resources.GetOrDefault(i)->source = this;
+                    if (TryInsert(map, &resources.GetOrDefault(i)->name, resources.GetOrDefault(i)))
+                    {
+                        if (entries != 0)
+                            entries[written++] = resources[i].name;
+                        manager->NotifyResourceChanged(&resources.GetOrDefault(i)->name);
+                        reinterpret_cast<TypeList &>(list).AddUnique(&name.Right(3).ToLowerAscii());
+                    }
+                }
+            }
+            delete[] rows;
+        }
+        break;
+    }
+    }
+    return ok;
 }
 
 // FUNCTION: 0x004D16B0
@@ -459,113 +575,3 @@ void *__stdcall ECResMan::ErfSource::Create(void *a, void *b, void *c, void *d, 
 {
     return new ECResMan::ErfSource(a, (unsigned int)b, (unsigned int)e);
 }
-
-struct ErfRow20
-{
-    wchar_t name[32];
-    unsigned int offset;
-    unsigned int storedSize;
-};
-
-struct ErfRow22
-{
-    wchar_t name[32];
-    unsigned int offset;
-    unsigned int storedSize;
-    unsigned int unpackedSize;
-};
-
-static __forceinline bool TryInsert(ECResMan::ResourceMap &map, ECBase::ECString *key, Resource *value)
-{
-    return map.insert(ECResMan::ResourceMap::value_type(key, value)).second == 1;
-}
-
-static __forceinline void WriteOffset(Resource *resource, unsigned int value)
-{
-    resource->offset = value;
-}
-
-static __forceinline void WriteLength(Resource *resource, unsigned int value)
-{
-    resource->length = value;
-}
-
-static __forceinline void WriteFileSize(Resource *resource, unsigned int value)
-{
-    resource->fileSize = value;
-}
-
-// FUNCTION: 0x004D1040
-bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *entries)
-{
-    bool ok = false;
-    ResMan *manager = Manager();
-    switch (unk8C)
-    {
-    case 0: {
-        ErfRow20 *rows = new ErfRow20[count];
-        if (rows)
-        {
-            if (file->Read(rows, count * sizeof(ErfRow20), 1) == count * sizeof(ErfRow20))
-            {
-                ok = true;
-                resources.resize(count);
-                unsigned int written = 0;
-                const ErfRow20 *cursor = rows;
-                for (unsigned int i = 0; i < count; ++i, ++cursor)
-                {
-                    ECBase::ECString name = ECBase::ECString(cursor->name, 32).ToLowerAscii();
-                    resources.GetOrDefault(i)->SetName(&name);
-                    WriteOffset(resources.GetOrDefault(i), cursor->offset);
-                    WriteLength(resources.GetOrDefault(i), cursor->storedSize);
-                    WriteFileSize(resources.GetOrDefault(i), cursor->storedSize);
-                    resources.GetOrDefault(i)->source = this;
-                    if (TryInsert(map, &resources.GetOrDefault(i)->name, resources.GetOrDefault(i)))
-                    {
-                        if (entries != 0)
-                            entries[written++] = resources[i].name;
-                        manager->NotifyResourceChanged(&resources.GetOrDefault(i)->name);
-                        reinterpret_cast<TypeList &>(list).AddUnique(&name.Right(3).ToLowerAscii());
-                    }
-                }
-            }
-            delete[] rows;
-        }
-        break;
-    }
-    case 1: {
-        ErfRow22 *rows = new ErfRow22[count];
-        if (rows)
-        {
-            if (file->Read(rows, count * sizeof(ErfRow22), 1) == count * sizeof(ErfRow22))
-            {
-                ok = true;
-                resources.resize(count);
-                unsigned int written = 0;
-                const ErfRow22 *cursor = rows;
-                for (unsigned int i = 0; i < count; ++i, ++cursor)
-                {
-                    ECBase::ECString name = ECBase::ECString(cursor->name, 32).ToLowerAscii();
-                    resources.GetOrDefault(i)->SetName(&name);
-                    WriteOffset(resources.GetOrDefault(i), cursor->offset);
-                    WriteLength(resources.GetOrDefault(i), cursor->unpackedSize);
-                    WriteFileSize(resources.GetOrDefault(i), cursor->storedSize);
-                    resources.GetOrDefault(i)->source = this;
-                    if (TryInsert(map, &resources.GetOrDefault(i)->name, resources.GetOrDefault(i)))
-                    {
-                        if (entries != 0)
-                            entries[written++] = resources[i].name;
-                        manager->NotifyResourceChanged(&resources.GetOrDefault(i)->name);
-                        reinterpret_cast<TypeList &>(list).AddUnique(&name.Right(3).ToLowerAscii());
-                    }
-                }
-            }
-            delete[] rows;
-        }
-        break;
-    }
-    }
-    return ok;
-}
-
-// FUNCTION: 0x004CDA60 std::vector<Resource>::resize

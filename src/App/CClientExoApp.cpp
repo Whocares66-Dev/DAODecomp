@@ -111,18 +111,24 @@ Messages::ClassInfo CClientExoApp::s_classInfo = {-1, 0};
 namespace Animation
 {
 void InitializeLookAtThresholds(); // 0x006C9E80
-}
+
+} // namespace Animation
 unsigned int g_randomSeed; // 0x00C327E8: the srand seed Initialize keeps
 
 extern CClientOptions *g_ClientOptions;
+
 class CCParty;
+
 class WorldMap;
+
 class Journal;
+
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
 class CCModule;
 
 extern CClientExoApp *g_clientExoApp;
+
 // the exe calls the import thunk 0x0041E870 directly (no dllimport)
 extern "C" unsigned long __stdcall GetTickCount();
 
@@ -143,6 +149,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 typedef Messages::Private::MemberFunctionMessageHandler< ::CClientExoApp, LoadModuleSkipUnauthorizedMessage,
                                                          &::CClientExoApp::HandleMessage>
     SkipUnauthorizedHandler;
+
 inline SkipUnauthorizedHandler *ConstructSkipUnauthorizedHandler(
     void *storage, bool (CClientExoApp::*fn)(const LoadModuleSkipUnauthorizedMessage &))
 {
@@ -152,47 +159,72 @@ inline SkipUnauthorizedHandler *ConstructSkipUnauthorizedHandler(
 }
 
 extern const unsigned char DAT_00B593FA;
+
 extern const unsigned char DAT_00B593FB;
+
 extern const unsigned char DAT_00B593FC;
+
 extern const unsigned char DAT_00B593FD;
+
 extern const unsigned char DAT_00B593FE;
+
 extern const unsigned char DAT_00B593FF;
+
 extern const unsigned char DAT_00B59400;
+
 extern const unsigned char DAT_00B59401;
+
 extern const unsigned char DAT_00B59404;
+
 extern const unsigned char DAT_00B59406;
+
 extern const unsigned char DAT_00B59408;
+
 extern const bool DAT_00B59409;
+
 extern const int DAT_00B5940C;
+
 extern const unsigned int DAT_00AF0444;
+
 extern const unsigned int DAT_00AF0458;
+
 extern int g_udpNetworkHandle;
+
 extern ECBase::ECString g_emptyString;
+
 extern Eclipse::IGraphicsInternal *g_graphics;
+
 extern CTlkTable *g_tlkTable;
+
 extern CRules *g_rules;
+
 __forceinline ECBase::ECString &StrF0(EclipseGame *g)
 {
     return g->strF0;
 }
+
 __forceinline void RemoveTokenRoot(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     tm->RemoveRoot(tm->tokens.GetMemberId((void *)&name));
 }
+
 __forceinline void ClearTokenObject(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tm = SmartData::TokenManager::Get();
     tm->ClearObject(tm->tokens.GetMemberId((void *)&name));
 }
+
 __forceinline void UnloadTlkFile(const ECBase::ECString &name)
 {
     g_tlkTable->UnloadFile(name);
 }
+
 __forceinline void ReplaceAllStr(ECBase::ECString &target, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     target.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
+
 __forceinline void ReleaseRimStr(const ECBase::ECString &name)
 {
     ECResMan::Manager()->ReleaseRim(name);
@@ -210,6 +242,7 @@ struct ListenerFrame
 typedef Messages::Private::MemberFunctionMessageHandler< ::CClientExoApp, GUIDialogResultMessage,
                                                          &::CClientExoApp::HandleMessage>
     DialogHandler;
+
 inline DialogHandler *ConstructHandler(void *storage, bool (CClientExoApp::*fn)(const GUIDialogResultMessage &))
 {
     DialogHandler *h = new (storage) DialogHandler();
@@ -237,6 +270,126 @@ void CClientExoApp::DestroyInstance()
     {
         delete g_clientExoApp;
         g_clientExoApp = 0;
+    }
+}
+
+template <>
+inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
+    : first(), second()
+{
+}
+
+typedef ECBase::ECList<ECFileAccess::DirectoryEntry> AppDirectoryList;
+
+template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *AppDirectoryList::front(Cursor *cursor)
+{
+    if (empty())
+    {
+        cursor->second = false;
+        return &defaultValue;
+    }
+    cursor->first = begin();
+    cursor->second = true;
+    return &*cursor->first;
+}
+
+template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *AppDirectoryList::GetNext(Cursor *cursor)
+{
+    if (cursor->second)
+    {
+        ++cursor->first;
+        if (cursor->first == end())
+        {
+            cursor->second = false;
+        }
+        else
+        {
+            return &*cursor->first;
+        }
+    }
+    return &defaultValue;
+}
+
+// FUNCTION: 0x005D44F0
+bool CClientExoApp::InitializeGUISounds()
+{
+    return guiSystem->vf18();
+}
+
+// FUNCTION: 0x005D4500
+void CClientExoApp::DestroyGUISystem()
+{
+    if (guiSystem != 0)
+    {
+        guiSystem->Shutdown();
+        if (guiSystem != 0)
+        {
+            delete guiSystem;
+        }
+        guiSystem = 0;
+    }
+}
+
+// FUNCTION: 0x005D4540
+int CClientExoApp::DeliverFrame(int, void *, unsigned int, int)
+{
+    return 1;
+}
+
+// FUNCTION: 0x005D4550
+ECBase::ECString CClientExoApp::BuildModulePath(const ECBase::ECString &name, unsigned char forWrite)
+{
+    ECBase::ECString result;
+    AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
+    if (mgr->IsModuleAddInEnabled(name) == true)
+    {
+        bool a, b, flag;
+        mgr->FindAddInFolder(name, &a, &b, &flag);
+        if (flag)
+            result = (L"BUILD_ADDINS:" + name) + L"\\" + L"Module";
+        else
+            result = (L"ADDINS:" + name) + L"\\" + L"Module";
+    }
+    else
+    {
+        if (forWrite)
+            result = (L"WRITE_MODULES:" + name);
+        else
+            result = (L"MODULES:" + name);
+    }
+    return result;
+}
+
+// FUNCTION: 0x005D4740
+ECBase::ECString __stdcall Resources::BuildPackagePath(const ECBase::ECString &name)
+{
+    return L"PACKAGES:" + name;
+}
+
+// FUNCTION: 0x005D4770
+void CClientExoApp::NewSaveGame()
+{
+    SaveGame *old = saveGame;
+    if (old != 0)
+    {
+        old->~SaveGame();
+        ::operator delete(old);
+        saveGame = 0;
+    }
+    SaveGame *sg = new SaveGame();
+    saveGame = sg;
+    sg->CreateFile();
+}
+
+// FUNCTION: 0x005D4810
+void CClientExoApp::DeleteSaveGame()
+{
+    SaveGame *sg = saveGame;
+    if (sg != 0)
+    {
+        sg->~SaveGame();
+        ::operator delete(sg);
+        saveGame = 0;
     }
 }
 
@@ -290,6 +443,31 @@ Math::Vector4f CClientExoApp::GetCameraPosition()
         return Math::Vector4f(cam->finalPosition.x, cam->finalPosition.y, cam->finalPosition.z);
     }
     return Math::Vector4f(0.0f, 0.0f, 0.0f);
+}
+
+// FUNCTION: 0x005D5080
+int CClientExoApp::LoadModuleResources(const ECBase::ECString & /*moduleName*/)
+{
+    if (this->graphicsDriver == 0)
+    {
+        this->InitGraphicsDriver();
+        this->graphicsDriver = new GraphicsDriver();
+    }
+    if (this->projectileManager == 0)
+    {
+        this->projectileManager = new CProjectileManager();
+    }
+    if (this->groupHostility == 0)
+    {
+        this->groupHostility = new GroupHostility();
+    }
+    ModuleResourceManager *manager = this->moduleResourceManager;
+    ECBase::ECString moduleName(manager->loadedModuleName);
+    ReplaceModuleText(moduleName, L" ", L"");
+    g_tlkTable->LoadTables(moduleName);
+    LoadModuleRim(L"moduleglobal.rim", -1);
+    LoadModuleRim(L"extradesignerscripts.rim", -1);
+    return 1;
 }
 
 // From src/App/0x005D5290_CClientExoApp_UnloadModuleResources.cpp
@@ -713,6 +891,27 @@ unsigned int CClientExoApp::GetControlledCreatureAreaId()
     return r;
 }
 
+// From src/App/0x005D5CF0_CClientExoApp_BuildModuleFolder.cpp
+// FUNCTION: 0x005D5CF0
+ECBase::ECString CClientExoApp::BuildModuleFolder(const ECBase::ECString &alias, int module)
+{
+    ECBase::ECString result;
+    ModuleResourceManager *m = moduleResourceManager;
+    if (m != 0)
+    {
+        result = BuildModulePath(m->loadedModuleName, module);
+        if (alias != L"")
+        {
+            result.append(ECFileAccess::Aliases::Get()->Find(alias));
+        }
+        else
+        {
+            result.append(L"\\");
+        }
+    }
+    return result;
+}
+
 // From src/App/0x005D5E70_CClientExoApp_GetGameMode.cpp
 // FUNCTION: 0x005D5E70
 int CClientExoApp::GetGameMode()
@@ -783,6 +982,13 @@ void CClientExoApp::SendLoadExternalSave(void *path)
     msg.name = *static_cast<const ECBase::ECString *>(path);
     SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
     Messages::Send(&msg, proxy);
+}
+
+// The frame timer's step, read through an inline accessor (the timer pointer
+// is loaded into ecx before the vftable).
+static __forceinline float FrameDeltaSeconds(EclipseGame *game)
+{
+    return game->timerB4->GetDeltaSeconds();
 }
 
 // From src/App/0x005D6610_CClientExoApp_UpdateSoundListener.cpp
@@ -1206,13 +1412,6 @@ void CClientExoApp::ShutdownGame()
     }
 }
 
-// The frame timer's step, read through an inline accessor (the timer pointer
-// is loaded into ecx before the vftable).
-static __forceinline float FrameDeltaSeconds(EclipseGame *game)
-{
-    return game->timerB4->GetDeltaSeconds();
-}
-
 // FUNCTION: 0x005D7560
 bool CClientExoApp::FrameUpdate()
 {
@@ -1270,6 +1469,121 @@ bool CClientExoApp::FrameUpdate()
     Physics::PhysicsManager::Get()->SetDebugRenderOrigin(&origin.v);
     reinterpret_cast<SmartData::TokenStringObserver *>(SmartData::TokenManager::Get())->UpdateAll(dt);
     return false;
+}
+
+static __forceinline void LoadSelectedSlot(ECBase::ECString &slot, unsigned first, unsigned last)
+{
+    g_clientExoApp->LoadGameFromSlot(&slot, first, last);
+}
+
+extern const unsigned int DAT_00AF0444;
+
+extern const unsigned int DAT_00AF0458;
+
+// FUNCTION: 0x005D7840
+ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, ECBase::ECString name)
+{
+    ModuleInfo *result = 0;
+    ECBase::ECString filename(name);
+    filename.RemoveInvalidCharacters(true, false, false);
+    filename.append(L".cif");
+
+    ECFileAccess::FileAccess *file =
+        new ECFileAccess::FileAccess(path + L"\\" + name + L"\\" + filename, DAT_00AF0444, DAT_00AF0458, 2);
+    if (!file || file->handle == INVALID_HANDLE_VALUE)
+    {
+        filename.Assign(L"campaign.cif");
+        delete file;
+        file = new ECFileAccess::FileAccess(path + L"\\" + name + L"\\" + filename, DAT_00AF0444, DAT_00AF0458, 2);
+    }
+
+    if (file != 0)
+    {
+        if (file->handle != INVALID_HANDLE_VALUE)
+        {
+            unsigned int size = file->Size();
+            void *data = ::operator new(size);
+            if (file->Read(data, 1, size) == size)
+            {
+                Gff4::ImageView image(data, size);
+                if (image.IsValid())
+                {
+                    ECBase::ECString language(*g_ClientOptions->attr118.GetValueAddress());
+                    language = language.ToUpperAscii();
+                    unsigned int titleId = 0;
+                    unsigned int descId = 0;
+                    if (language == L"EN-US")
+                    {
+                        titleId = 0x42d2;
+                        descId = 0x42db;
+                    }
+                    else if (language == L"FR-FR")
+                    {
+                        titleId = 0x42d3;
+                        descId = 0x42dc;
+                    }
+                    else if (language == L"DE-DE")
+                    {
+                        titleId = 0x42d4;
+                        descId = 0x42dd;
+                    }
+                    else if (language == L"PL-PL")
+                    {
+                        titleId = 0x42d5;
+                        descId = 0x42de;
+                    }
+                    else if (language == L"RU-RU")
+                    {
+                        titleId = 0x42d6;
+                        descId = 0x42df;
+                    }
+                    else if (language == L"IT-IT")
+                    {
+                        titleId = 0x42d7;
+                        descId = 0x42e0;
+                    }
+                    else if (language == L"ES-ES")
+                    {
+                        titleId = 0x42d8;
+                        descId = 0x42e1;
+                    }
+                    else if (language == L"HU-HU")
+                    {
+                        titleId = 0x42d9;
+                        descId = 0x42e2;
+                    }
+                    else if (language == L"CS-CZ")
+                    {
+                        titleId = 0x42da;
+                        descId = 0x42e3;
+                    }
+
+                    ECBase::ECString display;
+                    ECBase::ECString description;
+                    if (titleId != 0)
+                    {
+                        Gff4::StructReader root;
+                        display = static_cast<Gff4::StructReader *>(image.GetRootStructReader(&root))
+                                      ->ReadWStringById(titleId, ECBase::ECString());
+                    }
+                    if (descId != 0)
+                    {
+                        Gff4::StructReader root;
+                        description = static_cast<Gff4::StructReader *>(image.GetRootStructReader(&root))
+                                          ->ReadWStringById(descId, ECBase::ECString());
+                    }
+                    if (display.empty())
+                    {
+                        display = name;
+                    }
+                    result = new ModuleInfo(name, display, description);
+                }
+            }
+            ::operator delete(data);
+        }
+        delete file;
+    }
+    return result;
 }
 
 // From src/App/0x005D7FC0_CClientExoApp_BeginSave.cpp
@@ -1330,6 +1644,30 @@ void CClientExoApp::ResetTimeScale()
 {
     timeScaleHolds.Clear(0);
     SetTimeScale(1.0f, 0.0f, -1);
+}
+
+bool IsLogSuppressed();
+
+void ProfileLoadTag(int);
+
+static __forceinline void LogInitializeStep(int line, const wchar_t *message)
+{
+    if (!IsLogSuppressed() && EngineServices::Get())
+        ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\cexoapp.cpp", line, 0x16, message);
+}
+
+static __forceinline void RegisterTokenRoot(const ECBase::ECString &name, void *root)
+{
+    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
+    unsigned int hash = Crc32Wide(name.c_str(), name.size());
+    tm->SetRoot(hash, root);
+    tm->tokens.SetMemberName((void *)&name, hash);
+}
+
+// CVirtualMachine's constructor takes its three extensions by address.
+static __forceinline ECBase::ECString *Extension(const ECBase::ECString &extension)
+{
+    return const_cast<ECBase::ECString *>(&extension);
 }
 
 // From src/App/0x005D9340_CClientExoApp_CClientExoApp.cpp
@@ -1660,11 +1998,6 @@ bool CClientExoApp::LoadGameFromFile(ECBase::ECString *path)
     return false;
 }
 
-static __forceinline void LoadSelectedSlot(ECBase::ECString &slot, unsigned first, unsigned last)
-{
-    g_clientExoApp->LoadGameFromSlot(&slot, first, last);
-}
-
 // FUNCTION: 0x005DAA30
 bool CClientExoApp::HandleMessage_GUIDialogResultMessage(const GUIDialogResultMessage &message)
 {
@@ -1811,75 +2144,6 @@ void CClientExoApp::RegisterHandler_LoadModuleSkipUnauthorizedMessage()
     reg->Register(StaticClassInfo(), &LoadModuleSkipUnauthorizedMessage::s_classInfo, h);
 }
 
-bool IsLogSuppressed();
-void ProfileLoadTag(int);
-
-static __forceinline void LogInitializeStep(int line, const wchar_t *message)
-{
-    if (!IsLogSuppressed() && EngineServices::Get())
-        ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\cexoapp.cpp", line, 0x16, message);
-}
-
-static __forceinline void RegisterTokenRoot(const ECBase::ECString &name, void *root)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned int hash = Crc32Wide(name.c_str(), name.size());
-    tm->SetRoot(hash, root);
-    tm->tokens.SetMemberName((void *)&name, hash);
-}
-
-// CVirtualMachine's constructor takes its three extensions by address.
-static __forceinline ECBase::ECString *Extension(const ECBase::ECString &extension)
-{
-    return const_cast<ECBase::ECString *>(&extension);
-}
-
-// FUNCTION: 0x005D5080
-int CClientExoApp::LoadModuleResources(const ECBase::ECString & /*moduleName*/)
-{
-    if (this->graphicsDriver == 0)
-    {
-        this->InitGraphicsDriver();
-        this->graphicsDriver = new GraphicsDriver();
-    }
-    if (this->projectileManager == 0)
-    {
-        this->projectileManager = new CProjectileManager();
-    }
-    if (this->groupHostility == 0)
-    {
-        this->groupHostility = new GroupHostility();
-    }
-    ModuleResourceManager *manager = this->moduleResourceManager;
-    ECBase::ECString moduleName(manager->loadedModuleName);
-    ReplaceModuleText(moduleName, L" ", L"");
-    g_tlkTable->LoadTables(moduleName);
-    LoadModuleRim(L"moduleglobal.rim", -1);
-    LoadModuleRim(L"extradesignerscripts.rim", -1);
-    return 1;
-}
-
-// From src/App/0x005D5CF0_CClientExoApp_BuildModuleFolder.cpp
-// FUNCTION: 0x005D5CF0
-ECBase::ECString CClientExoApp::BuildModuleFolder(const ECBase::ECString &alias, int module)
-{
-    ECBase::ECString result;
-    ModuleResourceManager *m = moduleResourceManager;
-    if (m != 0)
-    {
-        result = BuildModulePath(m->loadedModuleName, module);
-        if (alias != L"")
-        {
-            result.append(ECFileAccess::Aliases::Get()->Find(alias));
-        }
-        else
-        {
-            result.append(L"\\");
-        }
-    }
-    return result;
-}
-
 // FUNCTION: 0x005DB7F0
 bool CClientExoApp::Initialize()
 {
@@ -1963,6 +2227,31 @@ bool CClientExoApp::Initialize()
     return true;
 }
 
+namespace ECFileAccess
+{
+bool __cdecl FindAllFiles(const ECBase::ECString *path, AppDirectoryList *files, bool sort);
+
+} // namespace ECFileAccess
+__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
+{
+}
+
+static __forceinline ECFileAccess::DirectoryEntry &CurrentDirEntry(AppDirectoryList &files,
+                                                                   const AppDirectoryList::Cursor &cursor)
+{
+    return cursor.second ? *cursor.first : files.defaultValue;
+}
+
+static __forceinline AddInRecord &GetAddInRecord(std::vector<AddInRecord> &records, unsigned int index)
+{
+    return index < records.size() ? records[index] : ECBase::ECDynArray<AddInRecord>::s_default;
+}
+
+static __forceinline void AppendModule(ECBase::ECDynArray<ModuleInfo *> *modules, ModuleInfo *module)
+{
+    modules->push_back(module);
+}
+
 // From src/App/0x005DC190_CClientExoApp_Clone.cpp
 // FUNCTION: 0x005DC190
 SmartData::SmartObject *CClientExoApp::Clone()
@@ -2031,6 +2320,79 @@ void *CClientExoApp::CreateInstance()
         g_clientExoApp = new CClientExoApp();
     }
     return g_clientExoApp;
+}
+
+// FUNCTION: 0x005DCCA0 ECBase::ECDynArray<AddInRecord>::ECDynArray
+template ECBase::ECDynArray<AddInRecord>::ECDynArray(const ECDynArray &);
+
+// FUNCTION: 0x005DCD00
+void CClientExoApp::RefreshModuleInfoList(void *moduleInfoList)
+{
+    ECBase::ECDynArray<ModuleInfo *> *modules = static_cast<ECBase::ECDynArray<ModuleInfo *> *>(moduleInfoList);
+    modules->DeleteAll(false);
+    ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(L"MODULES:");
+    AppDirectoryList files((ECFileAccess::DirectoryEntry()));
+    if (ECFileAccess::FindAllFiles(&path, &files, false))
+    {
+        AppDirectoryList::Cursor cursor;
+        files.front(&cursor);
+        while (cursor.second)
+        {
+            if (!CurrentDirEntry(files, cursor).name.EqualsNoCase(L"single player"))
+            {
+                ModuleInfo *module = LoadModuleInfoFromCif(path, CurrentDirEntry(files, cursor).name);
+                if (module)
+                    modules->push_back(module);
+            }
+            files.GetNext(&cursor);
+        }
+    }
+
+    path = ECFileAccess::Aliases::Get()->Path(L"WRITE_MODULES:");
+    if (ECFileAccess::FindAllFiles(&path, &files, false))
+    {
+        AppDirectoryList::Cursor cursor;
+        files.front(&cursor);
+        while (cursor.second)
+        {
+            if (!cursor.second)
+                return;
+            {
+                ECBase::ECString name = cursor.first->name;
+                if (!name.EqualsNoCase(L"single player"))
+                {
+                    bool found = false;
+                    const unsigned count = modules->size();
+                    for (unsigned i = 0; i < count; ++i)
+                    {
+                        if ((*modules)[i]->name.GetValueAddress()->EqualsNoCase(name))
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found)
+                    {
+                        ModuleInfo *module = LoadModuleInfoFromCif(path, name);
+                        if (module)
+                            modules->push_back(module);
+                    }
+                }
+                files.GetNext(&cursor);
+            }
+        }
+    }
+
+    ECBase::ECDynArray<AddInRecord> records(*EclipseGame::Get()->GetAddInManager());
+    const int count = records.size();
+    for (int i = 0; i < count; ++i)
+    {
+        if (GetAddInRecord(records, i).enabled && GetAddInRecord(records, i).addInType == 2 &&
+            (GetAddInRecord(records, i).b15f || !GetAddInRecord(records, i).b15e))
+        {
+            AppendModule(modules, new ModuleInfo(GetAddInRecord(records, i).w1c, GetAddInRecord(records, i).w38, L""));
+        }
+    }
 }
 
 // From src/App/0x005DD310_CClientExoApp_ReturnToStartMenu.cpp
@@ -2121,331 +2483,6 @@ void CClientExoApp::PlayStartupMoviesOrReturnToStartMenu()
         }
     }
     ReturnToStartMenu(0);
-}
-
-extern const unsigned int DAT_00AF0444;
-extern const unsigned int DAT_00AF0458;
-
-// FUNCTION: 0x005D7840
-ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, ECBase::ECString name)
-{
-    ModuleInfo *result = 0;
-    ECBase::ECString filename(name);
-    filename.RemoveInvalidCharacters(true, false, false);
-    filename.append(L".cif");
-
-    ECFileAccess::FileAccess *file =
-        new ECFileAccess::FileAccess(path + L"\\" + name + L"\\" + filename, DAT_00AF0444, DAT_00AF0458, 2);
-    if (!file || file->handle == INVALID_HANDLE_VALUE)
-    {
-        filename.Assign(L"campaign.cif");
-        delete file;
-        file = new ECFileAccess::FileAccess(path + L"\\" + name + L"\\" + filename, DAT_00AF0444, DAT_00AF0458, 2);
-    }
-
-    if (file != 0)
-    {
-        if (file->handle != INVALID_HANDLE_VALUE)
-        {
-            unsigned int size = file->Size();
-            void *data = ::operator new(size);
-            if (file->Read(data, 1, size) == size)
-            {
-                Gff4::ImageView image(data, size);
-                if (image.IsValid())
-                {
-                    ECBase::ECString language(*g_ClientOptions->attr118.GetValueAddress());
-                    language = language.ToUpperAscii();
-                    unsigned int titleId = 0;
-                    unsigned int descId = 0;
-                    if (language == L"EN-US")
-                    {
-                        titleId = 0x42d2;
-                        descId = 0x42db;
-                    }
-                    else if (language == L"FR-FR")
-                    {
-                        titleId = 0x42d3;
-                        descId = 0x42dc;
-                    }
-                    else if (language == L"DE-DE")
-                    {
-                        titleId = 0x42d4;
-                        descId = 0x42dd;
-                    }
-                    else if (language == L"PL-PL")
-                    {
-                        titleId = 0x42d5;
-                        descId = 0x42de;
-                    }
-                    else if (language == L"RU-RU")
-                    {
-                        titleId = 0x42d6;
-                        descId = 0x42df;
-                    }
-                    else if (language == L"IT-IT")
-                    {
-                        titleId = 0x42d7;
-                        descId = 0x42e0;
-                    }
-                    else if (language == L"ES-ES")
-                    {
-                        titleId = 0x42d8;
-                        descId = 0x42e1;
-                    }
-                    else if (language == L"HU-HU")
-                    {
-                        titleId = 0x42d9;
-                        descId = 0x42e2;
-                    }
-                    else if (language == L"CS-CZ")
-                    {
-                        titleId = 0x42da;
-                        descId = 0x42e3;
-                    }
-
-                    ECBase::ECString display;
-                    ECBase::ECString description;
-                    if (titleId != 0)
-                    {
-                        Gff4::StructReader root;
-                        display = static_cast<Gff4::StructReader *>(image.GetRootStructReader(&root))
-                                      ->ReadWStringById(titleId, ECBase::ECString());
-                    }
-                    if (descId != 0)
-                    {
-                        Gff4::StructReader root;
-                        description = static_cast<Gff4::StructReader *>(image.GetRootStructReader(&root))
-                                          ->ReadWStringById(descId, ECBase::ECString());
-                    }
-                    if (display.empty())
-                    {
-                        display = name;
-                    }
-                    result = new ModuleInfo(name, display, description);
-                }
-            }
-            ::operator delete(data);
-        }
-        delete file;
-    }
-    return result;
-}
-
-typedef ECBase::ECList<ECFileAccess::DirectoryEntry> AppDirectoryList;
-
-namespace ECFileAccess
-{
-bool __cdecl FindAllFiles(const ECBase::ECString *path, AppDirectoryList *files, bool sort);
-}
-
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
-{
-}
-
-template <>
-inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
-    : first(), second()
-{
-}
-template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *AppDirectoryList::front(Cursor *cursor)
-{
-    if (empty())
-    {
-        cursor->second = false;
-        return &defaultValue;
-    }
-    cursor->first = begin();
-    cursor->second = true;
-    return &*cursor->first;
-}
-template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *AppDirectoryList::GetNext(Cursor *cursor)
-{
-    if (cursor->second)
-    {
-        ++cursor->first;
-        if (cursor->first == end())
-        {
-            cursor->second = false;
-        }
-        else
-        {
-            return &*cursor->first;
-        }
-    }
-    return &defaultValue;
-}
-
-static __forceinline ECFileAccess::DirectoryEntry &CurrentDirEntry(AppDirectoryList &files,
-                                                                   const AppDirectoryList::Cursor &cursor)
-{
-    return cursor.second ? *cursor.first : files.defaultValue;
-}
-
-static __forceinline AddInRecord &GetAddInRecord(std::vector<AddInRecord> &records, unsigned int index)
-{
-    return index < records.size() ? records[index] : ECBase::ECDynArray<AddInRecord>::s_default;
-}
-
-static __forceinline void AppendModule(ECBase::ECDynArray<ModuleInfo *> *modules, ModuleInfo *module)
-{
-    modules->push_back(module);
-}
-
-// FUNCTION: 0x005DCCA0 ECBase::ECDynArray<AddInRecord>::ECDynArray
-template ECBase::ECDynArray<AddInRecord>::ECDynArray(const ECDynArray &);
-
-// FUNCTION: 0x005D44F0
-bool CClientExoApp::InitializeGUISounds()
-{
-    return guiSystem->vf18();
-}
-
-// FUNCTION: 0x005D4500
-void CClientExoApp::DestroyGUISystem()
-{
-    if (guiSystem != 0)
-    {
-        guiSystem->Shutdown();
-        if (guiSystem != 0)
-        {
-            delete guiSystem;
-        }
-        guiSystem = 0;
-    }
-}
-
-// FUNCTION: 0x005D4540
-int CClientExoApp::DeliverFrame(int, void *, unsigned int, int)
-{
-    return 1;
-}
-
-// FUNCTION: 0x005D4550
-ECBase::ECString CClientExoApp::BuildModulePath(const ECBase::ECString &name, unsigned char forWrite)
-{
-    ECBase::ECString result;
-    AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
-    if (mgr->IsModuleAddInEnabled(name) == true)
-    {
-        bool a, b, flag;
-        mgr->FindAddInFolder(name, &a, &b, &flag);
-        if (flag)
-            result = (L"BUILD_ADDINS:" + name) + L"\\" + L"Module";
-        else
-            result = (L"ADDINS:" + name) + L"\\" + L"Module";
-    }
-    else
-    {
-        if (forWrite)
-            result = (L"WRITE_MODULES:" + name);
-        else
-            result = (L"MODULES:" + name);
-    }
-    return result;
-}
-
-// FUNCTION: 0x005D4740
-ECBase::ECString __stdcall Resources::BuildPackagePath(const ECBase::ECString &name)
-{
-    return L"PACKAGES:" + name;
-}
-
-// FUNCTION: 0x005D4770
-void CClientExoApp::NewSaveGame()
-{
-    SaveGame *old = saveGame;
-    if (old != 0)
-    {
-        old->~SaveGame();
-        ::operator delete(old);
-        saveGame = 0;
-    }
-    SaveGame *sg = new SaveGame();
-    saveGame = sg;
-    sg->CreateFile();
-}
-
-// FUNCTION: 0x005D4810
-void CClientExoApp::DeleteSaveGame()
-{
-    SaveGame *sg = saveGame;
-    if (sg != 0)
-    {
-        sg->~SaveGame();
-        ::operator delete(sg);
-        saveGame = 0;
-    }
-}
-
-// FUNCTION: 0x005DCD00
-void CClientExoApp::RefreshModuleInfoList(void *moduleInfoList)
-{
-    ECBase::ECDynArray<ModuleInfo *> *modules = static_cast<ECBase::ECDynArray<ModuleInfo *> *>(moduleInfoList);
-    modules->DeleteAll(false);
-    ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(L"MODULES:");
-    AppDirectoryList files((ECFileAccess::DirectoryEntry()));
-    if (ECFileAccess::FindAllFiles(&path, &files, false))
-    {
-        AppDirectoryList::Cursor cursor;
-        files.front(&cursor);
-        while (cursor.second)
-        {
-            if (!CurrentDirEntry(files, cursor).name.EqualsNoCase(L"single player"))
-            {
-                ModuleInfo *module = LoadModuleInfoFromCif(path, CurrentDirEntry(files, cursor).name);
-                if (module)
-                    modules->push_back(module);
-            }
-            files.GetNext(&cursor);
-        }
-    }
-
-    path = ECFileAccess::Aliases::Get()->Path(L"WRITE_MODULES:");
-    if (ECFileAccess::FindAllFiles(&path, &files, false))
-    {
-        AppDirectoryList::Cursor cursor;
-        files.front(&cursor);
-        while (cursor.second)
-        {
-            if (!cursor.second)
-                return;
-            {
-                ECBase::ECString name = cursor.first->name;
-                if (!name.EqualsNoCase(L"single player"))
-                {
-                    bool found = false;
-                    const unsigned count = modules->size();
-                    for (unsigned i = 0; i < count; ++i)
-                    {
-                        if ((*modules)[i]->name.GetValueAddress()->EqualsNoCase(name))
-                        {
-                            found = true;
-                            break;
-                        }
-                    }
-                    if (!found)
-                    {
-                        ModuleInfo *module = LoadModuleInfoFromCif(path, name);
-                        if (module)
-                            modules->push_back(module);
-                    }
-                }
-                files.GetNext(&cursor);
-            }
-        }
-    }
-
-    ECBase::ECDynArray<AddInRecord> records(*EclipseGame::Get()->GetAddInManager());
-    const int count = records.size();
-    for (int i = 0; i < count; ++i)
-    {
-        if (GetAddInRecord(records, i).enabled && GetAddInRecord(records, i).addInType == 2 &&
-            (GetAddInRecord(records, i).b15f || !GetAddInRecord(records, i).b15e))
-        {
-            AppendModule(modules, new ModuleInfo(GetAddInRecord(records, i).w1c, GetAddInRecord(records, i).w38, L""));
-        }
-    }
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.

@@ -142,7 +142,6 @@ static __forceinline unsigned int ReadUInt32At(const char *base, unsigned int of
 }
 
 } // namespace GraphicsStructures
-
 using namespace GraphicsStructures;
 
 #pragma intrinsic(_WriteBarrier, _ReadBarrier)
@@ -199,23 +198,20 @@ struct StructBuf
 ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 
 } // namespace Gff4
-
 typedef std::wstring WideString;
 
 namespace Gff4
 {
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 
-}
-
+} // namespace Gff4
 template __declspec(noinline) unsigned int std::vector<GraphicsStructures::AgeMapKey>::size() const;
 
 namespace ECMemory
 {
 unsigned int GetCurrentPoolId();
 
-}
-
+} // namespace ECMemory
 // The legacy signature uses an opaque global type. The implementation uses the engine class.
 class ObjectNode;
 
@@ -223,8 +219,7 @@ namespace GraphicsStructures
 {
 bool __stdcall ReadNodeBoundingBox(Gff4::StructReader *reader, Multithreading::SynchSafePointer< ::ObjectNode> nodePtr);
 
-}
-
+} // namespace GraphicsStructures
 __forceinline void GraphicsStructures::ClothDescription::SetDefaults()
 {
     unk00 = 0.0f;
@@ -389,7 +384,6 @@ void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset)
 }
 
 } // namespace GraphicsStructures
-
 // FUNCTION: 0x0058C460
 GraphicsStructures::ObjectNodeTerrainBlueprint::ObjectNodeTerrainBlueprint()
 {
@@ -400,72 +394,10 @@ GraphicsStructures::ObjectNodeTerrainBlueprint::~ObjectNodeTerrainBlueprint()
 {
 }
 
-// FUNCTION: 0x0058C590 GraphicsStructures::SpawnVolume::~SpawnVolume
-// FUNCTION: 0x00590740
-bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolume(Gff4::StructReader *reader,
-                                                               ObjectNodeEmitterBlueprint *emitter)
+// FUNCTION: 0x0058C5C0
+int GraphicsStructures::ObjectNodeCrustBlueprint::GetHookID()
 {
-    ECBase::ECDynArray<NodeType> *path;
-    {
-        NodeType tag = kNodeSpawnVolume;
-        path = &fieldIds;
-        path->push_back(tag);
-    }
-    emitter->b130_6 = true;
-    emitter->b130_7 = ReadSpawnByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeOptionsSpawnWithinVolume, 0) != 0;
-    emitter->b131_0 = ReadSpawnByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeOptionsInvertSpawnVolumeNorms, 0) != 0;
-    emitter->b131_4 = ReadSpawnByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeOptionsNormalsAsDirection, 1) != 0;
-    float radius = ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeSpawnVolumeRadius, 1.0f);
-    float height = ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeSpawnVolumeCylinderLength, 1.0f);
-    Math::Vector4f axis, minimum, maximum;
-    axis = ReadSpawnVector(reader, Gff4::FieldId::MMHNodeSpawnVolumeCylinderAxis, Math::Vector4f(0.0f, 0.0f, 0.0f));
-    minimum = ReadSpawnVector(reader, Gff4::FieldId::MMHNodeSpawnVolumeBoxMin, Math::Vector4f(0.0f, 0.0f, 0.0f));
-    maximum = ReadSpawnVector(reader, Gff4::FieldId::MMHNodeSpawnVolumeBoxMax, Math::Vector4f(0.0f, 0.0f, 0.0f));
-    unsigned char kind = ReadSpawnByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeType, 0);
-    SpawnVolumeMesh *mesh = 0;
-    SpawnVolume *volume;
-    switch (kind)
-    {
-    case 1:
-        volume = new SpawnVolumeSphere(radius);
-        break;
-    case 2:
-        volume = new SpawnVolumeCylinder(radius, height, axis.x, axis.y, axis.z);
-        break;
-    case 3:
-        volume = new SpawnVolumeBox(minimum.x, minimum.y, minimum.z, maximum.x, maximum.y, maximum.z);
-        break;
-    default:
-        mesh = new SpawnVolumeMesh;
-        volume = mesh;
-        break;
-    }
-    emitter->spawnVolume = volume;
-
-    Gff4::ListPtr list;
-    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
-    unsigned count = list.list ? *list.list : 0;
-    _ReadBarrier();
-    if (count > 0)
-    {
-        Block *block = list.block;
-        unsigned imageSize = list.imageSize;
-        const unsigned *element = list.list + 1;
-        unsigned remaining = count;
-        do
-        {
-            int dataOffset = static_cast<int>(element[1]);
-            _ReadBarrier();
-            Gff4::StructReader child;
-            ChildRef(block, imageSize, dataOffset, static_cast<unsigned short>(element[0]))
-                .GetStructReader(StructReaderWords(child));
-            if (child.GetTemplateView().GetLabel() == 'atad' && mesh)
-                ReadSpawnVolumeMeshData(&child, mesh);
-            element += 2;
-        } while (--remaining);
-    }
-    path->pop_back();
-    return true;
+    return hookId;
 }
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
@@ -520,7 +452,6 @@ int __fastcall DefineSaveprofileAddinTokenStruct(void *context, void *, RootedFi
 int __fastcall DefineSaveprofileOfferStruct(void *context, void *, RootedFile *file);
 
 } // namespace Gff4
-
 static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
 {
     t.AddField(id, Gff4::FieldType(value));
@@ -538,7 +469,6 @@ namespace
 // value.
 
 }
-
 unsigned int GetPrimitiveSize(unsigned int type);
 
 unsigned int ReadDwordAt(void *base, unsigned int offset);
@@ -559,16 +489,9 @@ namespace GraphicsStructures
 {
 void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset);
 
-}
-
+} // namespace GraphicsStructures
 // out of line in the exe (0x0058E340)
 template __declspec(noinline) void std::vector<GraphicsStructures::AgeMapKey>::resize(unsigned int count);
-
-// FUNCTION: 0x0058C5C0
-int GraphicsStructures::ObjectNodeCrustBlueprint::GetHookID()
-{
-    return hookId;
-}
 
 namespace Gff4
 {
@@ -598,11 +521,8 @@ void *CopyVector4At(void *out, unsigned char *base, int offset)
     dst[2] = z;
     return out;
 }
+
 } // namespace Gff4
-
-// out of line in the exe (0x0058E290)
-template __declspec(noinline) void std::vector<GraphicsStructures::TriangleIndices16>::resize(unsigned int count);
-
 // FUNCTION: 0x0058C850
 bool GraphicsStructures::ModelHierarchyReader::VisitMeshNode(void *meshNode)
 {
@@ -626,6 +546,9 @@ bool GraphicsStructures::ModelHierarchyReader::VisitMeshNode(void *meshNode)
     }
     return true;
 }
+
+// out of line in the exe (0x0058E290)
+template __declspec(noinline) void std::vector<GraphicsStructures::TriangleIndices16>::resize(unsigned int count);
 
 // FUNCTION: 0x0058C940
 bool GraphicsStructures::ModelHierarchyReader::VisitLightProbeNode(ObjectNodeLightProbeBlueprint *probeNode)
@@ -671,29 +594,8 @@ void *__cdecl ReadVector4At(void *out, unsigned char *base, int offset)
     CopyVector4At(out, base, offset);
     return out;
 }
+
 } // namespace Gff4
-
-// The executable calls the VC8 string copy constructor out of line.
-#pragma inline_depth(0)
-#pragma inline_depth()
-
-// From src/Resources/0x00A2A430_Gff4_SwapPrimitiveArray.cpp
-void __cdecl FUN_004E9AD0(short *data, int count);
-
-void __cdecl FUN_004E9A90(int *data, int count);
-
-void __cdecl FUN_004E9A50(long long *data, int count);
-
-void __cdecl FUN_004E9A90(float *data, int count);
-
-void __cdecl FUN_004E9A50(double *data, int count);
-
-namespace Gff4
-{
-void __cdecl SwapMatrix4x4fArray(void *data, int count);
-
-}
-
 // FUNCTION: 0x0058CB40
 bool GraphicsStructures::ModelHierarchyReader::ReadNodeTranslation(Gff4::StructReader *reader,
                                                                    ObjectNodeBlueprint *node)
@@ -717,6 +619,22 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeTranslation(Gff4::StructR
     return true;
 }
 
+// From src/Resources/0x00A2A430_Gff4_SwapPrimitiveArray.cpp
+void __cdecl FUN_004E9AD0(short *data, int count);
+
+void __cdecl FUN_004E9A90(int *data, int count);
+
+void __cdecl FUN_004E9A50(long long *data, int count);
+
+void __cdecl FUN_004E9A90(float *data, int count);
+
+void __cdecl FUN_004E9A50(double *data, int count);
+
+namespace Gff4
+{
+void __cdecl SwapMatrix4x4fArray(void *data, int count);
+
+} // namespace Gff4
 // FUNCTION: 0x0058CBD0
 bool GraphicsStructures::ModelHierarchyReader::VisitNodeChildren(ObjectNodeBlueprint *volatile node)
 {
@@ -819,8 +737,7 @@ namespace GraphicsStructures
 {
 bool __stdcall ReadAgeMapElement(Gff4::StructReader *volatile reader, AgeMapKey *element);
 
-}
-
+} // namespace GraphicsStructures
 template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &value)
 {
     std::vector<unsigned int>::iterator it = std::find(this->begin(), this->end(), value);
@@ -843,25 +760,6 @@ template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::Fi
     return result;
 }
 
-inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v)
-{
-    float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
-    if (lenSq <= 0.000001f)
-    {
-        Vector3 *u = ((Vector3 *)&Vector3f::UnitX());
-        out->x = u->x;
-        out->y = u->y;
-        out->z = u->z;
-        return out;
-    }
-    float len = (float)sqrt((double)lenSq);
-    float r = 1.0f / len;
-    out->x = v->x * r;
-    out->y = v->y * r;
-    out->z = v->z * r;
-    return out;
-}
-
 namespace GraphicsStructures
 {
 template <> Array<Math::Vector4f>::~Array() throw();
@@ -871,19 +769,7 @@ template <> inline __declspec(noinline) Math::Vector4f &Array<Math::Vector4f>::o
     return data[index];
 }
 
-static __forceinline void CrossEdges(Math::Vector4f &faceOrVertexNormal, const Math::Vector4f &edgeCB,
-                                     const Math::Vector4f &edgeAB)
-{
-    const float &qy = edgeCB.y, &pz = edgeAB.z;
-    const float &qz = edgeCB.z, &py = edgeAB.y;
-    const float &px = edgeAB.x, &qx = edgeCB.x;
-    faceOrVertexNormal.x = qy * pz - qz * py;
-    faceOrVertexNormal.y = qz * px - qx * pz;
-    faceOrVertexNormal.z = qx * py - qy * px;
-}
-
 } // namespace GraphicsStructures
-
 // FUNCTION: 0x0058D0A0
 bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructReader *volatile reader,
                                                                  AgeMapKey *element)
@@ -909,14 +795,47 @@ bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructRea
     return true;
 }
 
-template __declspec(noinline) void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int count);
+inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v)
+{
+    float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
+    if (lenSq <= 0.000001f)
+    {
+        Vector3 *u = ((Vector3 *)&Vector3f::UnitX());
+        out->x = u->x;
+        out->y = u->y;
+        out->z = u->z;
+        return out;
+    }
+    float len = (float)sqrt((double)lenSq);
+    float r = 1.0f / len;
+    out->x = v->x * r;
+    out->y = v->y * r;
+    out->z = v->z * r;
+    return out;
+}
 
+namespace GraphicsStructures
+{
+static __forceinline void CrossEdges(Math::Vector4f &faceOrVertexNormal, const Math::Vector4f &edgeCB,
+                                     const Math::Vector4f &edgeAB)
+{
+    const float &qy = edgeCB.y, &pz = edgeAB.z;
+    const float &qz = edgeCB.z, &py = edgeAB.y;
+    const float &px = edgeAB.x, &qx = edgeCB.x;
+    faceOrVertexNormal.x = qy * pz - qz * py;
+    faceOrVertexNormal.y = qz * px - qx * pz;
+    faceOrVertexNormal.z = qx * py - qy * px;
+}
+
+} // namespace GraphicsStructures
 // FUNCTION: 0x0058D1E0 ECBase::ECDynArray<GraphicsStructures::ModelExport>::Back
 template <>
 __declspec(noinline) GraphicsStructures::ModelExport &ECBase::ECDynArray<GraphicsStructures::ModelExport>::Back()
 {
     return this->Count() ? this->back() : s_default;
 }
+
+template __declspec(noinline) void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int count);
 
 // FUNCTION: 0x0058D2F0
 bool GraphicsStructures::ModelHierarchyReader::ReadNodeBoundingBox(
@@ -967,6 +886,18 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeBoundingBox(
 }
 
 #pragma auto_inline(on)
+// FUNCTION: 0x0058E2B0
+namespace GraphicsStructures
+{
+void __fastcall AssignUIntVectorFromArray(std::vector<unsigned int> *vec, void *, unsigned int *array,
+                                          unsigned int count)
+{
+    if (array != 0)
+    {
+        vec->assign(array, array + count);
+    }
+}
+} // namespace GraphicsStructures
 
 namespace Renderer
 {
@@ -989,26 +920,11 @@ extern int s_mapFormat;
 extern PartitionDescription *s_partitionDescriptions;
 
 } // namespace ShadowMaps
-
 } // namespace Renderer
-
 static __forceinline ECBase::ECString *EffectName(const ECBase::ECString &name)
 {
     return const_cast<ECBase::ECString *>(&name);
 }
-
-// FUNCTION: 0x0058E2B0
-namespace GraphicsStructures
-{
-void __fastcall AssignUIntVectorFromArray(std::vector<unsigned int> *vec, void *, unsigned int *array,
-                                          unsigned int count)
-{
-    if (array != 0)
-    {
-        vec->assign(array, array + count);
-    }
-}
-} // namespace GraphicsStructures
 
 // FUNCTION: 0x0058E460
 GraphicsStructures::ClothDescription::ClothDescription() : attachments((SetDefaults(), 0)), clothMeshStream(0)
@@ -1175,22 +1091,6 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReade
     return true;
 }
 
-// Inline in the original: ReadClothMeshGroup (0x0058ECE0) destroys its bounds
-// without a call.
-// Same-unit bodies: ReadClothMeshGroup's register use needs them visible here
-// (out of line at 0x004E4300 and 0x00A485A0).
-inline __declspec(noinline) unsigned int Gff4::StructReader::ReadDword(void *field, unsigned int *value)
-{
-    if (field)
-    {
-        unsigned int buf[2];
-        ImageHeader *header = reinterpret_cast<ImageHeader *>(*GetQword_0x0(buf));
-        char *data = reinterpret_cast<char *>(header) + header->dataBase;
-        return ReadDwordAt(data, static_cast<Field *>(field)->offset + static_cast<unsigned int>(dataPtr - data));
-    }
-    return *value;
-}
-
 inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *out, void *valueRef)
 {
     Field *field = static_cast<Field *>(valueRef);
@@ -1312,6 +1212,22 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothMeshGroup(Gff4::StructRe
     if (path->InlineSize() != 0)
         path->RawLastRef() = path->RawLast() - 1;
     return true;
+}
+
+// Inline in the original: ReadClothMeshGroup (0x0058ECE0) destroys its bounds
+// without a call.
+// Same-unit bodies: ReadClothMeshGroup's register use needs them visible here
+// (out of line at 0x004E4300 and 0x00A485A0).
+inline __declspec(noinline) unsigned int Gff4::StructReader::ReadDword(void *field, unsigned int *value)
+{
+    if (field)
+    {
+        unsigned int buf[2];
+        ImageHeader *header = reinterpret_cast<ImageHeader *>(*GetQword_0x0(buf));
+        char *data = reinterpret_cast<char *>(header) + header->dataBase;
+        return ReadDwordAt(data, static_cast<Field *>(field)->offset + static_cast<unsigned int>(dataPtr - data));
+    }
+    return *value;
 }
 
 static __forceinline unsigned int ReadAttachmentDword_58F3E0(Gff4::StructReader *reader, unsigned int id,
@@ -1808,6 +1724,76 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
     return true;
 }
 
+#pragma auto_inline(on)
+// FUNCTION: 0x0058C590 GraphicsStructures::SpawnVolume::~SpawnVolume
+// FUNCTION: 0x00590740
+bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolume(Gff4::StructReader *reader,
+                                                               ObjectNodeEmitterBlueprint *emitter)
+{
+    ECBase::ECDynArray<NodeType> *path;
+    {
+        NodeType tag = kNodeSpawnVolume;
+        path = &fieldIds;
+        path->push_back(tag);
+    }
+    emitter->b130_6 = true;
+    emitter->b130_7 = ReadSpawnByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeOptionsSpawnWithinVolume, 0) != 0;
+    emitter->b131_0 = ReadSpawnByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeOptionsInvertSpawnVolumeNorms, 0) != 0;
+    emitter->b131_4 = ReadSpawnByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeOptionsNormalsAsDirection, 1) != 0;
+    float radius = ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeSpawnVolumeRadius, 1.0f);
+    float height = ReadSpawnFloat(reader, Gff4::FieldId::MMHNodeSpawnVolumeCylinderLength, 1.0f);
+    Math::Vector4f axis, minimum, maximum;
+    axis = ReadSpawnVector(reader, Gff4::FieldId::MMHNodeSpawnVolumeCylinderAxis, Math::Vector4f(0.0f, 0.0f, 0.0f));
+    minimum = ReadSpawnVector(reader, Gff4::FieldId::MMHNodeSpawnVolumeBoxMin, Math::Vector4f(0.0f, 0.0f, 0.0f));
+    maximum = ReadSpawnVector(reader, Gff4::FieldId::MMHNodeSpawnVolumeBoxMax, Math::Vector4f(0.0f, 0.0f, 0.0f));
+    unsigned char kind = ReadSpawnByte(reader, Gff4::FieldId::MMHNodeSpawnVolumeType, 0);
+    SpawnVolumeMesh *mesh = 0;
+    SpawnVolume *volume;
+    switch (kind)
+    {
+    case 1:
+        volume = new SpawnVolumeSphere(radius);
+        break;
+    case 2:
+        volume = new SpawnVolumeCylinder(radius, height, axis.x, axis.y, axis.z);
+        break;
+    case 3:
+        volume = new SpawnVolumeBox(minimum.x, minimum.y, minimum.z, maximum.x, maximum.y, maximum.z);
+        break;
+    default:
+        mesh = new SpawnVolumeMesh;
+        volume = mesh;
+        break;
+    }
+    emitter->spawnVolume = volume;
+
+    Gff4::ListPtr list;
+    reader->GetListPtrById(&list, Gff4::FieldId::MMHChildren);
+    unsigned count = list.list ? *list.list : 0;
+    _ReadBarrier();
+    if (count > 0)
+    {
+        Block *block = list.block;
+        unsigned imageSize = list.imageSize;
+        const unsigned *element = list.list + 1;
+        unsigned remaining = count;
+        do
+        {
+            int dataOffset = static_cast<int>(element[1]);
+            _ReadBarrier();
+            Gff4::StructReader child;
+            ChildRef(block, imageSize, dataOffset, static_cast<unsigned short>(element[0]))
+                .GetStructReader(StructReaderWords(child));
+            if (child.GetTemplateView().GetLabel() == 'atad' && mesh)
+                ReadSpawnVolumeMeshData(&child, mesh);
+            element += 2;
+        } while (--remaining);
+    }
+    path->pop_back();
+    return true;
+}
+
+#pragma auto_inline(on)
 // FUNCTION: 0x00590B90
 bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachmentList(Gff4::StructReader *reader,
                                                                        ObjectNodeClothBlueprint *cloth)
@@ -3949,3 +3935,5 @@ bool GraphicsStructures::ModelHierarchyReader::LoadModelHierarchy(void *id)
         result = ReadGff4(resource.Data(), resource.Size());
     return result;
 }
+
+#pragma auto_inline(on)

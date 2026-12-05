@@ -77,28 +77,26 @@ namespace GraphicsStructures
 {
 extern unsigned short s_frameStamp; // 0x00BF8510 (a word: UpdateBonePalette 0x0055B180 reads it with movzx)
 
-}
-
+} // namespace GraphicsStructures
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
 namespace GraphicsStructures
 {
 using namespace Graphics;
 
-}
+} // namespace GraphicsStructures
 
 namespace ECMemory
 {
 void __cdecl Free(void *memory);
 
-}
+} // namespace ECMemory
 
 namespace D3DDriver
 {
 unsigned int __cdecl GetVertexElementTypeSize(int type);
 
-}
-
+} // namespace D3DDriver
 typedef std::pair<unsigned int, unsigned int> RangePair;
 
 typedef ECBase::ECDynArray<RangePair> RangeVec;
@@ -113,8 +111,7 @@ namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
-}
-
+} // namespace GraphicsStructures
 // 0x005C91F0: ECDynArray<T>::Begin (null when empty, else the first element),
 // out of line and folded across element types; UpdateBonePalette calls it.
 template <> inline __declspec(noinline) unsigned int *ECBase::ECDynArray<unsigned int>::Begin()
@@ -132,17 +129,11 @@ inline __declspec(noinline) Graphics::IAnimatableNode **ECBase::ECDynArray<Graph
     return 0;
 }
 
-// From src/Core/0x00559FF0_Math_Sphere_Sphere.cpp
-// FUNCTION: 0x00451C70 Math::Sphere::~Sphere
-// FUNCTION: 0x00451C80 Math::Sphere::`scalar deleting destructor'
-// FUNCTION: 0x00559FF0
-inline Math::Sphere::Sphere(const void *center, const void *radius) : center()
+// FUNCTION: 0x0055A020 GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh
+// FUNCTION: 0x00559D60
+void GraphicsStructures::ObjectNodeMesh::OverrideTextures(void *name)
 {
-    const float *c = (const float *)center;
-    centerX = c[0];
-    centerY = c[1];
-    centerZ = c[2];
-    this->radius = *(const float *)radius;
+    materialInstance->ApplyLightmapTexture((const wchar_t *)(name));
 }
 
 static __forceinline float GetRadius(const Math::Sphere &sphere)
@@ -153,13 +144,6 @@ static __forceinline float GetRadius(const Math::Sphere &sphere)
 static __forceinline const float *RadiusAddress(const float &radius)
 {
     return &radius;
-}
-
-// FUNCTION: 0x0055A020 GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh
-// FUNCTION: 0x00559D60
-void GraphicsStructures::ObjectNodeMesh::OverrideTextures(void *name)
-{
-    materialInstance->ApplyLightmapTexture((const wchar_t *)(name));
 }
 
 // From
@@ -303,6 +287,18 @@ void *ObjectNodeVFXMesh::GetExportValue(int type, unsigned char *found)
 }
 
 } // namespace GraphicsStructures
+// From src/Core/0x00559FF0_Math_Sphere_Sphere.cpp
+// FUNCTION: 0x00451C70 Math::Sphere::~Sphere
+// FUNCTION: 0x00451C80 Math::Sphere::`scalar deleting destructor'
+// FUNCTION: 0x00559FF0
+inline Math::Sphere::Sphere(const void *center, const void *radius) : center()
+{
+    const float *c = (const float *)center;
+    centerX = c[0];
+    centerY = c[1];
+    centerZ = c[2];
+    this->radius = *(const float *)radius;
+}
 
 // From
 // src/Rendering/0x0055A050_GraphicsStructures_ObjectNodeMesh_CreateMaterialInstance.cpp
@@ -645,7 +641,6 @@ void ObjectNodeVFXMesh::RenderPasses(void *context, void *pass, void *index)
 }
 
 } // namespace GraphicsStructures
-
 // FUNCTION: 0x0055AB10
 void GraphicsStructures::ObjectNodeMesh::ApplyTextureVariant()
 {
@@ -834,7 +829,6 @@ bool ObjectNodeMesh::GetTextureDefaultName(void *name, void *out)
 }
 
 } // namespace GraphicsStructures
-
 // FUNCTION: 0x0055B180
 void GraphicsStructures::ObjectNodeMesh::UpdateBonePalette()
 {
@@ -918,8 +912,7 @@ namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(void *elements);
 
-}
-
+} // namespace GraphicsStructures
 // FUNCTION: 0x0055B420
 Graphics::IRenderableNode *GraphicsStructures::ObjectNodeCloth::vf2C()
 {
@@ -973,7 +966,6 @@ static __forceinline Graphics::Batch *BuildMeshBatch(Graphics::GraphicsDriver *d
 }
 
 } // namespace GraphicsStructures
-
 __forceinline Resources::~Resources()
 {
     Release();
@@ -988,7 +980,6 @@ IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
-
 static __forceinline Graphics::Batch *BuildBatch(Graphics::GraphicsDriver *driver,
                                                  ECBase::ECDynArray<Renderer::VertexStreamEntry> &streams,
                                                  unsigned vertices, unsigned primitiveType, unsigned startIndex,
@@ -1107,7 +1098,6 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
 }
 
 } // namespace GraphicsStructures
-
 // From
 // src/Rendering/0x0055BA50_GraphicsStructures_ObjectNodeMesh_LockVertexBuffer.cpp
 // FUNCTION: 0x0055B860
@@ -1280,7 +1270,6 @@ void *GraphicsStructures::ObjectNodeMesh::GetName()
 }
 
 } // namespace GraphicsStructures
-
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
 bool GraphicsStructures::ObjectNodeMesh::slot0F()
 {
@@ -1304,4 +1293,5 @@ void EmitSphereVoidPtrCtor(const void *center, const void *radius)
 {
     Math::Sphere s(center, radius);
 }
+
 #pragma inline_depth()

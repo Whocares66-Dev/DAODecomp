@@ -7,6 +7,7 @@
 #include "Gff4/FlatRef.h"
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
+
 namespace
 {
 enum FieldTypeCode
@@ -29,13 +30,14 @@ enum FieldTypeCode
     kFieldTypeMatrix4x4f = 16,
     kFieldTypeTlkString = 17
 };
+
 } // namespace
 
 namespace Gff4
 {
 void __cdecl SwapMatrix4x4fArray(void *data, int count);
-} // namespace Gff4
 
+} // namespace Gff4
 void __cdecl _invalid_parameter_noinfo();
 
 #include <wchar.h>
@@ -55,7 +57,6 @@ static __forceinline void InitializeField(Field &field, unsigned int id, unsigne
 }
 
 } // namespace Gff4
-
 static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
 {
     memset(&field, 0, sizeof(field));
@@ -78,7 +79,6 @@ static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templat
 }
 
 } // namespace Gff4
-
 int dao_emit_FlatFile_AddString(Gff4::FlatFile *f, void *name);
 
 #include <vector>
@@ -121,7 +121,6 @@ inline unsigned int *DataAt(const Gff4::ImageView &image, unsigned int offset)
 }
 
 } // namespace
-
 // FUNCTION: 0x00A2A3F0
 void *Gff4::FlatRef::Set(FlatFile *file, unsigned int index, unsigned int offset)
 {
@@ -194,7 +193,6 @@ void __cdecl SwapPrimitiveArray(unsigned int type, void *data, int count)
 }
 
 } // namespace Gff4
-
 // FUNCTION: 0x00A2A5B0
 void Gff4::Field::SwapEndian()
 {
@@ -493,6 +491,9 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
     visited[offset] = true;
 }
 
+// FUNCTION: 0x00A2B430 std::vector<unsigned int>::_Construct_n
+template void std::vector<unsigned int>::_Construct_n(size_type, const unsigned int &);
+
 // FUNCTION: 0x00A2B720
 Gff4::Template Gff4::File::MakeSortedStruct(Template def)
 {
@@ -536,9 +537,6 @@ unsigned int Gff4::FlatFile::AppendData(unsigned int elementSize, unsigned int e
     return offset;
 }
 
-// FUNCTION: 0x00A2B430 std::vector<unsigned int>::_Construct_n
-template void std::vector<unsigned int>::_Construct_n(size_type, const unsigned int &);
-
 // FUNCTION: 0x00A2B900
 void Gff4::SwapImageEndian(void *image, unsigned int size)
 {
@@ -567,6 +565,9 @@ void Gff4::SwapImageEndian(void *image, unsigned int size)
     Endian::SwapUInt32(&header->words[5]);
     Endian::SwapUInt32(&header->dataBase);
 }
+
+// FUNCTION: 0x00A2BA50 ECBase::ECDynArray<unsigned char>::Clear
+template void ECBase::ECDynArray<unsigned char>::Clear(bool);
 
 // FUNCTION: 0x00A2BB00
 Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)
@@ -670,9 +671,6 @@ int Gff4::FlatFile::AddCountedBlock(int count, const void *data)
     refs.insert(RefMap::value_type(r, 0xa000ffff));
     return r;
 }
-
-// FUNCTION: 0x00A2BA50 ECBase::ECDynArray<unsigned char>::Clear
-template void ECBase::ECDynArray<unsigned char>::Clear(bool);
 
 // FUNCTION: 0x00A2BF50
 void Gff4::FlatFile::BuildImage(unsigned int platform, unsigned char **outData, int *outSize)

@@ -5,24 +5,60 @@
 
 void __cdecl _invalid_parameter_noinfo();
 
-// FUNCTION: 0x0086E8E0 std::vector<D3DDriver::D3DStateChange>::resize
-template __declspec(noinline) void std::vector<D3DDriver::D3DStateChange>::resize(size_type);
+// This element type's copy of the folded body at 0x0087EA20.
+template <> __declspec(noinline) void ECBase::ECDynArray<D3DDriver::D3DStateChange>::ReserveIfAboveSize(unsigned int n)
+{
+    if (n > this->InlineSize())
+    {
+        this->reserve(n);
+    }
+}
+
+// FUNCTION: 0x0086E490
+void D3DDriver::D3DDeviceStateBlock::Reset()
+{
+    shader = 0;
+    memset(vertexBool, 0, sizeof(vertexBool));
+    memset(vertexFloat, 0, sizeof(vertexFloat));
+    memset(vertexInt, 0, sizeof(vertexInt));
+    pixel = 0;
+    memset(pixelBool, 0, sizeof(pixelBool));
+    memset(pixelFloat, 0, sizeof(pixelFloat));
+    memset(pixelInt, 0, sizeof(pixelInt));
+    memset(rs, 0, sizeof(rs));
+    memset(tex, 0, sizeof(tex));
+    memset(tss, 0, sizeof(tss));
+    memset(ss, 0, sizeof(ss));
+    decl = 0;
+    memset(freq, 0, sizeof(freq));
+    indices = 0;
+}
 
 namespace
 {
 typedef D3DDriver::D3DStateCache StdLayoutClass0;
-typedef char StdOffset0_unk0[offsetof(StdLayoutClass0, device) == 0x0 ? 1 : -1];
-typedef char StdOffset0_first[offsetof(StdLayoutClass0, first) == 0x4 ? 1 : -1];
-typedef char StdOffset0_second[offsetof(StdLayoutClass0, second) == 0x30DC ? 1 : -1];
-typedef char StdOffset0_stateChanges[offsetof(StdLayoutClass0, stateChanges) == 0x61B4 ? 1 : -1];
-typedef char StdOffset0_stamps[offsetof(StdLayoutClass0, stamps) == 0x61C4 ? 1 : -1];
-typedef char StdOffset0_counter719c[offsetof(StdLayoutClass0, counter719c) == 0x719C ? 1 : -1];
-typedef char StdOffset0_pad_71A0[offsetof(StdLayoutClass0, pad_71A0) == 0x71A0 ? 1 : -1];
-typedef char StdOffset0_textureStageCount[offsetof(StdLayoutClass0, textureStageCount) == 0x71A4 ? 1 : -1];
-typedef char StdOffset0_samplerCount[offsetof(StdLayoutClass0, samplerCount) == 0x71A8 ? 1 : -1];
-typedef char StdOffset0_streamCount[offsetof(StdLayoutClass0, streamCount) == 0x71AC ? 1 : -1];
-} // namespace
 
+typedef char StdOffset0_unk0[offsetof(StdLayoutClass0, device) == 0x0 ? 1 : -1];
+
+typedef char StdOffset0_first[offsetof(StdLayoutClass0, first) == 0x4 ? 1 : -1];
+
+typedef char StdOffset0_second[offsetof(StdLayoutClass0, second) == 0x30DC ? 1 : -1];
+
+typedef char StdOffset0_stateChanges[offsetof(StdLayoutClass0, stateChanges) == 0x61B4 ? 1 : -1];
+
+typedef char StdOffset0_stamps[offsetof(StdLayoutClass0, stamps) == 0x61C4 ? 1 : -1];
+
+typedef char StdOffset0_counter719c[offsetof(StdLayoutClass0, counter719c) == 0x719C ? 1 : -1];
+
+typedef char StdOffset0_pad_71A0[offsetof(StdLayoutClass0, pad_71A0) == 0x71A0 ? 1 : -1];
+
+typedef char StdOffset0_textureStageCount[offsetof(StdLayoutClass0, textureStageCount) == 0x71A4 ? 1 : -1];
+
+typedef char StdOffset0_samplerCount[offsetof(StdLayoutClass0, samplerCount) == 0x71A8 ? 1 : -1];
+
+typedef char StdOffset0_streamCount[offsetof(StdLayoutClass0, streamCount) == 0x71AC ? 1 : -1];
+
+} // namespace
 // FUNCTION: 0x0086E580
 void D3DDriver::D3DStateStamps::Reset()
 {
@@ -109,34 +145,8 @@ void D3DDriver::D3DStateCache::SetPixelShaderConstantI(unsigned int start_regist
     device->SetPixelShaderConstantI(start_register, static_cast<const int *>(data), count);
 }
 
-// This element type's copy of the folded body at 0x0087EA20.
-template <> __declspec(noinline) void ECBase::ECDynArray<D3DDriver::D3DStateChange>::ReserveIfAboveSize(unsigned int n)
-{
-    if (n > this->InlineSize())
-    {
-        this->reserve(n);
-    }
-}
-
-// FUNCTION: 0x0086E490
-void D3DDriver::D3DDeviceStateBlock::Reset()
-{
-    shader = 0;
-    memset(vertexBool, 0, sizeof(vertexBool));
-    memset(vertexFloat, 0, sizeof(vertexFloat));
-    memset(vertexInt, 0, sizeof(vertexInt));
-    pixel = 0;
-    memset(pixelBool, 0, sizeof(pixelBool));
-    memset(pixelFloat, 0, sizeof(pixelFloat));
-    memset(pixelInt, 0, sizeof(pixelInt));
-    memset(rs, 0, sizeof(rs));
-    memset(tex, 0, sizeof(tex));
-    memset(tss, 0, sizeof(tss));
-    memset(ss, 0, sizeof(ss));
-    decl = 0;
-    memset(freq, 0, sizeof(freq));
-    indices = 0;
-}
+// FUNCTION: 0x0086E8E0 std::vector<D3DDriver::D3DStateChange>::resize
+template __declspec(noinline) void std::vector<D3DDriver::D3DStateChange>::resize(size_type);
 
 // From src/Rendering/0x0086E920_D3DDriver_D3DStateCache_D3DStateCache.cpp
 // FUNCTION: 0x0086E920

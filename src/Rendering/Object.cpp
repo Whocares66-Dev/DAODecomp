@@ -122,12 +122,87 @@ __forceinline void CopyRotation(float *dest, const Math::Float4 &src)
 }
 
 } // namespace
-
-// FUNCTION: 0x00542C30 Graphics::IAnimatable::~IAnimatable
-// FUNCTION: 0x00542C60 Graphics::IRenderable::~IRenderable
-// FUNCTION: 0x00542C90 FacialAnimation::IFaceAnimatable::~IFaceAnimatable
-// FUNCTION: 0x00543400 GraphicsStructures::IObjectNodeFunctor::~IObjectNodeFunctor
 // FUNCTION: 0x0046C760 std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy
+
+namespace Animation
+{
+class ModelAnimationTree;
+
+} // namespace Animation
+template <>
+inline __declspec(noinline) void ECBase::ECDynArray<Animation::ModelAnimationTree *>::GetRange(
+    Animation::ModelAnimationTree ***first, Animation::ModelAnimationTree ***last)
+{
+    if (this->InlineSize() != 0)
+    {
+        *first = &*this->begin();
+        *last = &*(this->end() - 1) + 1;
+    }
+    else
+    {
+        *first = 0;
+        *last = 0;
+    }
+}
+
+using namespace GraphicsStructures;
+
+template <> __forceinline void std::list<GraphicsStructures::ObjectNode *>::_Tidy()
+{
+    clear();
+    this->_Alnod.deallocate(this->_Myhead, 1);
+    this->_Myhead = 0;
+}
+
+template <> __forceinline std::list<GraphicsStructures::ObjectNode *>::~list()
+{
+    _Tidy();
+}
+
+template <> __forceinline ECBase::ECList<GraphicsStructures::ObjectNode *>::~ECList()
+{
+}
+
+template <> inline __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::resize(size_type _Newsize)
+{
+    resize(_Newsize, 0);
+}
+
+// FUNCTION: 0x00542660
+void GraphicsStructures::Object::FindMaterialInstanceFromRoot(void *argument)
+{
+    FindMaterialInstanceByNodeName(rootNode, *static_cast<const ECBase::ECString *>(argument));
+}
+
+// From src/Rendering/0x00542680_GraphicsStructures_Object_SetAnimationScale.cpp
+// FUNCTION: 0x00542680
+void GraphicsStructures::Object::SetAnimationScale(float scale)
+{
+    animationScale.x = scale;
+    animationScale.y = scale;
+    animationScale.z = scale;
+}
+
+// From src/Rendering/0x005426A0_GraphicsStructures_Object_FindNodeByName.cpp
+// FUNCTION: 0x005426A0
+GraphicsStructures::ObjectNode *GraphicsStructures::Object::FindNodeByName(const ECBase::ECString *name)
+{
+    if (rootNode != 0)
+        return rootNode->FindDescendant(name);
+    return 0;
+}
+
+// From
+// src/Rendering/0x005426C0_GraphicsStructures_Object_FindSimulatableNodeByName.cpp
+// FUNCTION: 0x005426C0
+Physics::ISimulatableNode *GraphicsStructures::Object::FindSimulatableNodeByName(const ECBase::ECString *name)
+{
+    if (rootNode != 0)
+    {
+        return static_cast<Physics::ISimulatableNode *>(rootNode->FindSimulatableNodeByName(name));
+    }
+    return 0;
+}
 
 // The callees take the name by address; the exe passes a temporary bound to a
 // reference, whose address is taken again at the call (lea), not the
@@ -143,8 +218,7 @@ namespace GraphicsStructures
 {
 class TriggerSubObject;
 
-}
-
+} // namespace GraphicsStructures
 extern ECBase::ECString g_emptyString;
 
 static __forceinline void Homog(const float *v, float *out)
@@ -160,8 +234,7 @@ namespace Geometry
 int __cdecl SegmentIntersectsPolygon(const Math::Vector4f *verts, int count, const Math::Vector4f *a,
                                      const Math::Vector4f *b, Math::Vector4f *outPoint, Math::Vector4f *outNormal);
 
-}
-
+} // namespace Geometry
 ECBase::ECString g_headBaseNodeName(L"headBase");
 
 ECBase::ECString g_mouthBaseNodeName(L"mouthBase");
@@ -172,8 +245,7 @@ namespace Math
 {
 float __cdecl FastSqrt(float);
 
-}
-
+} // namespace Math
 __forceinline float LengthSquared(Math::Matrix4x4f::Row v)
 {
     return v.y * v.y + v.x * v.x + v.z * v.z;
@@ -197,8 +269,7 @@ namespace GraphicsStructures
 void *CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
                          bool flagA, bool flagB, float lifetime);
 
-}
-
+} // namespace GraphicsStructures
 // Storage stays with the caller if construction throws. VC8 otherwise emits
 // an unwind handler for the standard placement delete.
 
@@ -210,7 +281,6 @@ enum InPlace
 };
 
 } // namespace
-
 __forceinline void *operator new(size_t, void *storage, InPlace) throw()
 {
     return storage;
@@ -223,7 +293,6 @@ void SetPrimitiveColor(const void *colour);
 void SetPrimitiveMaterialFlags(bool wireframe, bool flagB);
 
 } // namespace GraphicsStructures
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 template <class T> __forceinline T *NodeData(const ECBase::ECDynArray<T> *nodes)
@@ -245,16 +314,14 @@ namespace Geometry
 bool ClipSegmentToAABB(const Math::Vector4f *, const Math::Vector4f *, const Math::Vector4f *, const Math::Vector4f *,
                        Math::Vector4f *, Math::Vector4f *);
 
-}
-
+} // namespace Geometry
 extern "C" void *memcpy(void *dst, const void *src, unsigned int count);
 
 namespace GraphicsStructures
 {
 typedef ECBase::ECDynArray<ObjectNodeCrust *> CrustNodes;
 
-}
-
+} // namespace GraphicsStructures
 extern "C" void _ReadBarrier();
 
 extern "C" void _WriteBarrier();
@@ -287,7 +354,6 @@ __forceinline void GetExportFootprint(ExportValue &value, unsigned *system, unsi
 }
 
 } // namespace GraphicsStructures
-
 template __declspec(noinline) void std::vector<Animation::TrackCursor>::resize(size_type newSize);
 
 template __declspec(noinline) void std::vector<int>::resize(size_type newSize);
@@ -303,35 +369,12 @@ static __forceinline bool HasAnimationTree(GraphicsStructures::Object *object, c
     return object->FindAnimationTree(name) != 0;
 }
 
-namespace Animation
-{
-class ModelAnimationTree;
-
-}
-
 namespace GraphicsStructures
 {
 class ILight;
 
-}
-
+} // namespace GraphicsStructures
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
-
-template <>
-inline __declspec(noinline) void ECBase::ECDynArray<Animation::ModelAnimationTree *>::GetRange(
-    Animation::ModelAnimationTree ***first, Animation::ModelAnimationTree ***last)
-{
-    if (this->InlineSize() != 0)
-    {
-        *first = &*this->begin();
-        *last = &*(this->end() - 1) + 1;
-    }
-    else
-    {
-        *first = 0;
-        *last = 0;
-    }
-}
 
 // This instantiation also has callers that use the out-of-line vector::size().
 static __forceinline Animation::ModelAnimationTree **AnimationTreeAt(
@@ -357,7 +400,7 @@ namespace std
 template __declspec(noinline) void list<GraphicsStructures::ObjectNode *>::push_back(
     GraphicsStructures::ObjectNode *const &value);
 
-}
+} // namespace std
 
 namespace
 {
@@ -377,38 +420,18 @@ template <class T> __forceinline T *ChildrenEnd(ECBase::ECDynArray<T> &children)
 }
 
 } // namespace
-
-using namespace GraphicsStructures;
-
-template <> __forceinline void std::list<GraphicsStructures::ObjectNode *>::_Tidy()
-{
-    clear();
-    this->_Alnod.deallocate(this->_Myhead, 1);
-    this->_Myhead = 0;
-}
-
-template <> __forceinline std::list<GraphicsStructures::ObjectNode *>::~list()
-{
-    _Tidy();
-}
-
-template <> __forceinline ECBase::ECList<GraphicsStructures::ObjectNode *>::~ECList()
-{
-}
-
 #pragma inline_depth(0)
 static __forceinline void ClearObjectNodeQueue(Core::ListQueue<GraphicsStructures::ObjectNode *> &q)
 {
     q.clear();
 }
-#pragma inline_depth()
 
 namespace Graphics
 {
+#pragma inline_depth()
 class ISceneInstance;
 
-}
-
+} // namespace Graphics
 static __forceinline Graphics::IRenderableNode **NodePtrAt(ECBase::ECDynArray<Graphics::IRenderableNode *> &nodes,
                                                            unsigned int i)
 {
@@ -427,11 +450,6 @@ __forceinline Graphics::IRenderableNode *&NodeAt(ECBase::ECDynArray<Graphics::IR
 template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty()
     const; // out of line (0x00543F80)
 
-template <> inline __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::resize(size_type _Newsize)
-{
-    resize(_Newsize, 0);
-}
-
 static __forceinline void CopyRenderableNodeFlags(Graphics::IRenderableNode *dst, const Graphics::IRenderableNode *src)
 {
     unsigned old = dst->flags;
@@ -447,7 +465,7 @@ namespace std
 {
 template __declspec(noinline) void vector<Animation::ModelAnimationTree *>::resize(size_type);
 
-}
+} // namespace std
 
 namespace
 {
@@ -466,7 +484,6 @@ struct ObjectUmbraProxy
 };
 
 } // namespace
-
 __forceinline bool IsTarget(const GraphicsStructures::ExportValue &value, const void *target)
 {
     if (value.valueType > 3)
@@ -510,42 +527,6 @@ static __forceinline GraphicsStructures::GraphicsStructuresManager *Identity(
 }
 
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
-
-// FUNCTION: 0x00542660
-void GraphicsStructures::Object::FindMaterialInstanceFromRoot(void *argument)
-{
-    FindMaterialInstanceByNodeName(rootNode, *static_cast<const ECBase::ECString *>(argument));
-}
-
-// From src/Rendering/0x00542680_GraphicsStructures_Object_SetAnimationScale.cpp
-// FUNCTION: 0x00542680
-void GraphicsStructures::Object::SetAnimationScale(float scale)
-{
-    animationScale.x = scale;
-    animationScale.y = scale;
-    animationScale.z = scale;
-}
-
-// From src/Rendering/0x005426A0_GraphicsStructures_Object_FindNodeByName.cpp
-// FUNCTION: 0x005426A0
-GraphicsStructures::ObjectNode *GraphicsStructures::Object::FindNodeByName(const ECBase::ECString *name)
-{
-    if (rootNode != 0)
-        return rootNode->FindDescendant(name);
-    return 0;
-}
-
-// From
-// src/Rendering/0x005426C0_GraphicsStructures_Object_FindSimulatableNodeByName.cpp
-// FUNCTION: 0x005426C0
-Physics::ISimulatableNode *GraphicsStructures::Object::FindSimulatableNodeByName(const ECBase::ECString *name)
-{
-    if (rootNode != 0)
-    {
-        return static_cast<Physics::ISimulatableNode *>(rootNode->FindSimulatableNodeByName(name));
-    }
-    return 0;
-}
 
 // From
 // src/Rendering/0x00542700_GraphicsStructures_Object_EnsureTransformsUpdated.cpp
@@ -803,6 +784,12 @@ void GraphicsStructures::Object::SetLightState(void *lightState)
     this->lightState = lightState;
 }
 
+// FUNCTION: 0x00542C30 Graphics::IAnimatable::~IAnimatable
+
+// FUNCTION: 0x00542C60 Graphics::IRenderable::~IRenderable
+
+// FUNCTION: 0x00542C90 FacialAnimation::IFaceAnimatable::~IFaceAnimatable
+
 // From src/Rendering/0x00542DD0_GraphicsStructures_ObjectAttachDependency_ObjectAttachDependency.cpp
 // FUNCTION: 0x00542DD0
 GraphicsStructures::ObjectAttachDependency::ObjectAttachDependency(Object *childObject)
@@ -935,6 +922,8 @@ void GraphicsStructures::Object::GetWorldBoundingBoxCorners(Math::Vector4f *c0, 
     v.w = 1.0f;
     *c6 = *(Math::Vector4f *)Math::Matrix4x4f::MultiplyVector4(&tmp2.x, (float *)&mat, (float *)&v);
 }
+
+// FUNCTION: 0x00543400 GraphicsStructures::IObjectNodeFunctor::~IObjectNodeFunctor
 
 // From
 // src/Rendering/0x00543410_GraphicsStructures_Object_ResetHeadBaseNodeToRest.cpp
@@ -3566,7 +3555,6 @@ class AnimationTreeResult
 };
 
 } // namespace
-
 // From src/Rendering/0x00549D80_GraphicsStructures_Object_GetAnimationNodeClipName.cpp
 // FUNCTION: 0x00549D80
 void *GraphicsStructures::Object::GetAnimationNodeClipName(void *treeName, void *nodeName)
@@ -3951,8 +3939,7 @@ namespace GraphicsStructures
 {
 void SetColor(Graphics::IBaseObject *object, void *color);
 
-}
-
+} // namespace GraphicsStructures
 // The world translation is the matrix's last column; the orientation comes
 // from the matrix scaled by the object's uniform scale.
 static __forceinline void ReadPlacement(GraphicsStructures::ObjectNodeMesh *mesh, GraphicsStructures::Object *owner,
@@ -4296,8 +4283,8 @@ static __forceinline unsigned int OutOfLineVectorSize(const std::vector<Animatio
 {
     return v.size();
 }
-#pragma inline_depth()
 
+#pragma inline_depth()
 // From src/Rendering/0x0054E180_GraphicsStructures_Object_TakeOverFrom.cpp
 // FUNCTION: 0x0054E180
 void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, bool copyMaterials)

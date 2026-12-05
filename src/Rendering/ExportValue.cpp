@@ -23,6 +23,14 @@ template <> __forceinline ECBase::ECDynArray<GraphicsStructures::ObjectNodeBluep
 {
 }
 
+// From src/Rendering/0x005657D0_GraphicsStructures_ExportValue_ExportValue.cpp
+// FUNCTION: 0x005657D0
+inline __declspec(noinline) void GraphicsStructures::ExportValue::Set(float *source)
+{
+    target = source;
+    value = *source;
+}
+
 // From src/Rendering/0x00565A00_GraphicsStructures_ExportValue_ExportValue.cpp
 // FUNCTION: 0x00565A00
 void GraphicsStructures::ExportValue::InitScalar2(float *source, wchar_t *name)
@@ -31,28 +39,6 @@ void GraphicsStructures::ExportValue::InitScalar2(float *source, wchar_t *name)
     unk18 = -1;
     unk1C = -1;
     this->name = name;
-    value = *source;
-}
-
-// From src/Rendering/0x00565E90_GraphicsStructures_ExportValue_Init.cpp
-// FUNCTION: 0x00565E90
-void GraphicsStructures::ExportValue::Init2(float *source, wchar_t *name)
-{
-    Init(const_cast<const float *>(source));
-    unk18 = -1;
-    unk1C = -1;
-    this->name = name;
-    x = source[0];
-    y = source[1];
-    z = source[2];
-    w = source[3];
-}
-
-// From src/Rendering/0x005657D0_GraphicsStructures_ExportValue_ExportValue.cpp
-// FUNCTION: 0x005657D0
-inline __declspec(noinline) void GraphicsStructures::ExportValue::Set(float *source)
-{
-    target = source;
     value = *source;
 }
 
@@ -138,6 +124,20 @@ void GraphicsStructures::ExportValue::Init2(void *source, wchar_t *name)
     unk1C = -1;
     this->name = name;
     row = *(const __m128 *)source;
+}
+
+// From src/Rendering/0x00565E90_GraphicsStructures_ExportValue_Init.cpp
+// FUNCTION: 0x00565E90
+void GraphicsStructures::ExportValue::Init2(float *source, wchar_t *name)
+{
+    Init(const_cast<const float *>(source));
+    unk18 = -1;
+    unk1C = -1;
+    this->name = name;
+    x = source[0];
+    y = source[1];
+    z = source[2];
+    w = source[3];
 }
 
 // From src/Rendering/0x00565ED0_GraphicsStructures_ExportValue_ExportValue.cpp

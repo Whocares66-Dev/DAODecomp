@@ -85,13 +85,13 @@ struct ShaderBuffer;
 extern ShaderBuffer s_shaderBuffer;
 
 } // namespace ShadowMaps
-
 } // namespace Renderer
 
 namespace GraphicsStructures
 {
 class SpeedTreeInstance;
-}
+
+} // namespace GraphicsStructures
 
 namespace SpeedTree
 {
@@ -101,7 +101,6 @@ void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instan
 void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned int *outSize);
 
 } // namespace SpeedTree
-
 extern unsigned char g_depthPassColorWrite;
 
 namespace Renderer
@@ -113,7 +112,6 @@ void *__cdecl GetNearPartition();
 void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
-
 void *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
@@ -123,106 +121,16 @@ void *__cdecl GetColorCurveTextureRef();
 namespace std
 {
 template __declspec(noinline) void vector<Math::Float4>::resize(size_type count);
+
 template __declspec(noinline) void vector<Graphics::MaterialSamplerState>::resize(size_type count);
 
 } // namespace std
-
-// FUNCTION: 0x004FB520
-template <>
-inline __declspec(noinline) ECBase::ECDynArray<Graphics::MaterialSamplerState>::ECDynArray(unsigned int count)
-{
-    if (count > 0)
-    {
-        this->resize(count);
-    }
-}
-
-extern bool g_forceSimplePixelShader;
-
-extern bool g_materialGlobalFlag;
-
-namespace Multithreading
-{
-unsigned int GetCurrentThreadId();
-
-}
-
-extern unsigned int g_graphicsThreadId;
-
-extern bool g_multiProcessorMode;
-
-extern __m128 g_fogOverrideColor;
-
-extern float g_fogOverrideIntensity;
-
-extern float g_fogOverrideCap;
-
-extern float g_fogOverrideZenith;
-
-__forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
-{
-    if (i <= name.GetLength())
-        return name.textref()[i];
-    return 0;
-}
+template <> ECBase::ECDynArray<Graphics::MaterialSamplerState>::ECDynArray(unsigned int count);
 
 struct __declspec(align(16)) MatrixStorage
 {
     Math::Float4 row0, row1, row2, row3;
 };
-
-__forceinline float *ConstAt0(std::vector<Math::Float4> &v)
-{
-    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
-    if (a.RawFirst() == 0 || a.RawLast() - a.RawFirst() == 0)
-        return (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
-    if (!((unsigned int)(a.RawLast() - a.RawFirst()) > 0u))
-        _invalid_parameter_noinfo();
-    return (float *)a.RawFirst();
-}
-
-__forceinline float *ConstAt1(std::vector<Math::Float4> &v)
-{
-    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
-    unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
-    return n > 1 ? (float *)(a.RawFirst() + 1) : (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
-}
-
-__forceinline Math::Float4 *Data(std::vector<Math::Float4> &v)
-{
-    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
-    unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
-    if (n)
-    {
-        Math::Float4 *ptr = a.RawFirst();
-        if (ptr > a.RawLast())
-            _invalid_parameter_noinfo();
-        if (ptr >= a.RawLast())
-            _invalid_parameter_noinfo();
-        return ptr;
-    }
-    else
-    {
-        return 0;
-    }
-}
-
-typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
-
-extern const unsigned int DAT_00AF046C;
-
-typedef Map<unsigned int, Multithreading::SynchSafePointer<int> > TextureMap;
-
-// TextureParameterMap has the same tree, default key and default handle as this
-// Map instantiation.
-
-namespace XMLParser2
-{
-IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
-
-void __cdecl DestroyXMLParser(IXMLParser *parser);
-
-} // namespace XMLParser2
 
 // From src/Rendering/0x004F85D0_Graphics_ProvideMatrixParameter.cpp
 // FUNCTION: 0x004F85D0
@@ -333,6 +241,79 @@ bool __cdecl Graphics::ProvideMatrixParameter(int usageId, void *renderContext, 
     return true;
 }
 
+extern bool g_forceSimplePixelShader;
+
+extern bool g_materialGlobalFlag;
+
+namespace Multithreading
+{
+unsigned int GetCurrentThreadId();
+
+} // namespace Multithreading
+extern unsigned int g_graphicsThreadId;
+
+extern bool g_multiProcessorMode;
+
+extern __m128 g_fogOverrideColor;
+
+extern float g_fogOverrideIntensity;
+
+extern float g_fogOverrideCap;
+
+extern float g_fogOverrideZenith;
+
+__forceinline float *ConstAt0(std::vector<Math::Float4> &v)
+{
+    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
+    if (a.RawFirst() == 0 || a.RawLast() - a.RawFirst() == 0)
+        return (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
+    if (!((unsigned int)(a.RawLast() - a.RawFirst()) > 0u))
+        _invalid_parameter_noinfo();
+    return (float *)a.RawFirst();
+}
+
+__forceinline float *ConstAt1(std::vector<Math::Float4> &v)
+{
+    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
+    unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
+    return n > 1 ? (float *)(a.RawFirst() + 1) : (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
+}
+
+__forceinline Math::Float4 *Data(std::vector<Math::Float4> &v)
+{
+    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
+    unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
+    if (n)
+    {
+        Math::Float4 *ptr = a.RawFirst();
+        if (ptr > a.RawLast())
+            _invalid_parameter_noinfo();
+        if (ptr >= a.RawLast())
+            _invalid_parameter_noinfo();
+        return ptr;
+    }
+    else
+    {
+        return 0;
+    }
+}
+
+typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
+
+extern const unsigned int DAT_00AF046C;
+
+typedef Map<unsigned int, Multithreading::SynchSafePointer<int> > TextureMap;
+
+// TextureParameterMap has the same tree, default key and default handle as this
+// Map instantiation.
+
+namespace XMLParser2
+{
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
+
+void __cdecl DestroyXMLParser(IXMLParser *parser);
+
+} // namespace XMLParser2
 // From src/Rendering/0x004F88C0_Graphics_ProvideFloatParameter.cpp
 // FUNCTION: 0x004F88C0
 bool __cdecl Graphics::ProvideFloatParameter(int usageId, void *renderContext, void *parameter, int arg4)
@@ -800,92 +781,6 @@ enum DeviceStateId
     DS_BLENDOPALPHA = 50,
 };
 
-// Device state value tokens returned by Graphics::ParseDeviceStateValue.
-enum DeviceStateValueId
-{
-    ZBUFFERENABLE_FALSE = 0,
-    ZBUFFERENABLE_TRUE = 1,
-    ZBUFFER_USEW = 2,
-    FILL_POINT = 3,
-    FILL_WIREFRAME = 4,
-    FILL_SOLID = 5,
-    SHADE_FLAT = 6,
-    SHADE_GOURAUD = 7,
-    BLEND_ZERO = 8,
-    BLEND_ONE = 9,
-    BLEND_SRCCOLOR = 10,
-    BLEND_INVSRCCOLOR = 11,
-    BLEND_SRCALPHA = 12,
-    BLEND_INVSRCALPHA = 13,
-    BLEND_DESTALPHA = 14,
-    BLEND_INVDESTALPHA = 15,
-    BLEND_DESTCOLOR = 16,
-    BLEND_INVDESTCOLOR = 17,
-    BLEND_SRCALPHASAT = 18,
-    BLEND_BLENDFACTOR = 21,
-    BLEND_INVBLENDFACTOR = 22,
-    CULL_NONE = 23,
-    CULL_CW = 24,
-    CULL_CCW = 25,
-    CMP_NEVER = 26,
-    CMP_LESS = 27,
-    CMP_EQUAL = 28,
-    CMP_LESSEQUAL = 29,
-    CMP_GREATER = 30,
-    CMP_NOTEQUAL = 31,
-    CMP_GREATEREQUAL = 32,
-    CMP_ALWAYS = 33,
-    FOG_NONE = 34,
-    FOG_EXP = 35,
-    FOG_EXP2 = 36,
-    FOG_LINEAR = 37,
-    STENCILOP_KEEP = 38,
-    STENCILOP_ZERO = 39,
-    STENCILOP_REPLACE = 40,
-    STENCILOP_INCRSAT = 41,
-    STENCILOP_DECRSAT = 42,
-    STENCILOP_INVERT = 43,
-    STENCILOP_INCR = 44,
-    STENCILOP_DECR = 45,
-    BLENDOP_ADD = 46,
-    BLENDOP_SUBTRACT = 47,
-    BLENDOP_REVSUBTRACT = 48,
-    BLENDOP_MIN = 49,
-    BLENDOP_MAX = 50,
-};
-
-// Sampler state ids returned by Graphics::ParseSamplerStateName.
-enum SamplerStateId
-{
-    SAMP_ADDRESSU = 0,
-    SAMP_ADDRESSV = 1,
-    SAMP_ADDRESSW = 2,
-    SAMP_MAGFILTER = 3,
-    SAMP_MINFILTER = 4,
-    SAMP_MIPFILTER = 5,
-    SAMP_MIPMAPLODBIAS = 6,
-    SAMP_MAXMIPLEVEL = 7,
-    SAMP_SRGBTEXTURE = 9,
-    SAMP_ELEMENTINDEX = 10,
-    SAMP_BORDERCOLOR = 11,
-};
-
-// Sampler state value tokens returned by Graphics::ParseSamplerStateValue.
-enum SamplerStateValueId
-{
-    TEXADD_WRAP = 0,
-    TEXADD_MIRROR = 1,
-    TEXADD_CLAMP = 2,
-    TEXADD_BORDER = 3,
-    TEXADD_MIRRORONCE = 4,
-    TEXFILT_NONE = 5,
-    TEXFILT_POINT = 6,
-    TEXFILT_LINEAR = 7,
-    TEXFILT_ANISOTROPIC = 8,
-    TEXFILT_PYRAMIDALQUAD = 9,
-    TEXFILT_GAUSSIANQUAD = 10,
-};
-
 // From src/Rendering/0x004F93B0_Graphics_ParseDeviceStateName.cpp
 // FUNCTION: 0x004F93B0
 int Graphics::MaterialState::ParseDeviceStateName(const ECBase::ECString &nameRef)
@@ -993,6 +888,92 @@ int Graphics::MaterialState::ParseDeviceStateName(const ECBase::ECString &nameRe
         return DS_DESTBLENDALPHA;
     return (*name == L"DS_BLENDOPALPHA") ? DS_BLENDOPALPHA : -1;
 }
+
+// Device state value tokens returned by Graphics::ParseDeviceStateValue.
+enum DeviceStateValueId
+{
+    ZBUFFERENABLE_FALSE = 0,
+    ZBUFFERENABLE_TRUE = 1,
+    ZBUFFER_USEW = 2,
+    FILL_POINT = 3,
+    FILL_WIREFRAME = 4,
+    FILL_SOLID = 5,
+    SHADE_FLAT = 6,
+    SHADE_GOURAUD = 7,
+    BLEND_ZERO = 8,
+    BLEND_ONE = 9,
+    BLEND_SRCCOLOR = 10,
+    BLEND_INVSRCCOLOR = 11,
+    BLEND_SRCALPHA = 12,
+    BLEND_INVSRCALPHA = 13,
+    BLEND_DESTALPHA = 14,
+    BLEND_INVDESTALPHA = 15,
+    BLEND_DESTCOLOR = 16,
+    BLEND_INVDESTCOLOR = 17,
+    BLEND_SRCALPHASAT = 18,
+    BLEND_BLENDFACTOR = 21,
+    BLEND_INVBLENDFACTOR = 22,
+    CULL_NONE = 23,
+    CULL_CW = 24,
+    CULL_CCW = 25,
+    CMP_NEVER = 26,
+    CMP_LESS = 27,
+    CMP_EQUAL = 28,
+    CMP_LESSEQUAL = 29,
+    CMP_GREATER = 30,
+    CMP_NOTEQUAL = 31,
+    CMP_GREATEREQUAL = 32,
+    CMP_ALWAYS = 33,
+    FOG_NONE = 34,
+    FOG_EXP = 35,
+    FOG_EXP2 = 36,
+    FOG_LINEAR = 37,
+    STENCILOP_KEEP = 38,
+    STENCILOP_ZERO = 39,
+    STENCILOP_REPLACE = 40,
+    STENCILOP_INCRSAT = 41,
+    STENCILOP_DECRSAT = 42,
+    STENCILOP_INVERT = 43,
+    STENCILOP_INCR = 44,
+    STENCILOP_DECR = 45,
+    BLENDOP_ADD = 46,
+    BLENDOP_SUBTRACT = 47,
+    BLENDOP_REVSUBTRACT = 48,
+    BLENDOP_MIN = 49,
+    BLENDOP_MAX = 50,
+};
+
+// Sampler state ids returned by Graphics::ParseSamplerStateName.
+enum SamplerStateId
+{
+    SAMP_ADDRESSU = 0,
+    SAMP_ADDRESSV = 1,
+    SAMP_ADDRESSW = 2,
+    SAMP_MAGFILTER = 3,
+    SAMP_MINFILTER = 4,
+    SAMP_MIPFILTER = 5,
+    SAMP_MIPMAPLODBIAS = 6,
+    SAMP_MAXMIPLEVEL = 7,
+    SAMP_SRGBTEXTURE = 9,
+    SAMP_ELEMENTINDEX = 10,
+    SAMP_BORDERCOLOR = 11,
+};
+
+// Sampler state value tokens returned by Graphics::ParseSamplerStateValue.
+enum SamplerStateValueId
+{
+    TEXADD_WRAP = 0,
+    TEXADD_MIRROR = 1,
+    TEXADD_CLAMP = 2,
+    TEXADD_BORDER = 3,
+    TEXADD_MIRRORONCE = 4,
+    TEXFILT_NONE = 5,
+    TEXFILT_POINT = 6,
+    TEXFILT_LINEAR = 7,
+    TEXFILT_ANISOTROPIC = 8,
+    TEXFILT_PYRAMIDALQUAD = 9,
+    TEXFILT_GAUSSIANQUAD = 10,
+};
 
 // From src/Rendering/0x004F98B0_Graphics_ParseDeviceStateValue.cpp
 // FUNCTION: 0x004F98B0
@@ -1290,11 +1271,6 @@ Graphics::MaterialStateEntry &Graphics::MaterialStateEntry::operator=(const Mate
     return *this;
 }
 
-ECBase::ECString *Graphics::MaterialState::GetName()
-{
-    return &name;
-}
-
 // From
 // src/Core/0x004FA3D0_Multithreading_SynchSafePointerListBase_SynchSafePointerListBase.cpp
 // FUNCTION: 0x004FA3D0
@@ -1386,6 +1362,28 @@ bool Graphics::MaterialState::SetMaterialObject(void *safePointer)
     static MaterialStateManager *s_stateManager = MaterialStateManager::Get();
     s_stateManager->SetState(&self);
     return true;
+}
+
+// FUNCTION: 0x004FB520
+template <>
+inline __declspec(noinline) ECBase::ECDynArray<Graphics::MaterialSamplerState>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count);
+    }
+}
+
+ECBase::ECString *Graphics::MaterialState::GetName()
+{
+    return &name;
+}
+
+__forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
+{
+    if (i <= name.GetLength())
+        return name.textref()[i];
+    return 0;
 }
 
 // From src/Rendering/0x004FB6B0_Graphics_MaterialState_MaterialState.cpp
