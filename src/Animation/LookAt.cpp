@@ -341,7 +341,7 @@ bool LookAt::GetModelEyePlacement(LookAt *cfg, void *model, Quaternion *outPos, 
                     Quaternion conjugate;
                     const Quaternion *up = Quaternion::Multiply(&product, *orientation.Conjugate(&conjugate), rotation);
                     reinterpret_cast<Math::VectorUA4f *>(outUp)->Math::VectorUA4f::VectorUA4f(
-                        *reinterpret_cast<const Math::VectorUA4f *>(up));
+                        *reinterpret_cast<const Math::Vector4f *>(up));
                 }
                 return true;
             }

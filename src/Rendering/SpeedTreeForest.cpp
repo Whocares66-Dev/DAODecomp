@@ -1626,7 +1626,7 @@ void SpeedTreeModel::SetInstanceConstants(void *instance)
     local.y = src->position.y;
     local.z = src->position.z;
     local.w = 1.0f;
-    ((Math::VectorUA4f *)treePos)->Math::VectorUA4f::VectorUA4f(*(const Math::VectorUA4f *)&local);
+    ((Math::VectorUA4f *)treePos)->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&local);
     treePos[3] = src->yaw;
     *(__m128 *)m0cc0 = src->renderTransform[0];
     *(__m128 *)m0cd0 = src->renderTransform[1];

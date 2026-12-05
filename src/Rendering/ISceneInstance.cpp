@@ -1135,19 +1135,19 @@ void Graphics::ISceneInstance::UpdateSky()
     Math::Vector4f *fog = (Math::Vector4f *)fogParameters.GetData();
     Math::Vector4f *sky = (Math::Vector4f *)skyParameters.GetData();
     Math::Vector4f *cloud = (Math::Vector4f *)cloudParameters.GetData();
-    ((Math::VectorUA4f *)(sky + 0))->Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f *)&atmosphere->v90);
-    ((Math::VectorUA4f *)(sky + 1))->Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f *)&atmosphere->va0);
-    ((Math::VectorUA4f *)(sky + 2))->Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f *)&atmosphere->vb0);
-    ((Math::VectorUA4f *)(sky + 3))->Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f *)&atmosphere->vc0);
-    ((Math::VectorUA4f *)(sky + 4))->Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f *)&atmosphere->v110);
+    ((Math::VectorUA4f *)(sky + 0))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v90);
+    ((Math::VectorUA4f *)(sky + 1))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->va0);
+    ((Math::VectorUA4f *)(sky + 2))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vb0);
+    ((Math::VectorUA4f *)(sky + 3))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vc0);
+    ((Math::VectorUA4f *)(sky + 4))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v110);
     *(SkyMatrix *)(sky + 5) = *(SkyMatrix *)&atmosphere->v120;
-    ((Math::VectorUA4f *)(cloud + 0))->Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f *)&atmosphere->vd0);
-    ((Math::VectorUA4f *)(cloud + 1))->Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f *)&atmosphere->ve0);
-    ((Math::VectorUA4f *)(cloud + 2))->Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f *)&atmosphere->v160);
+    ((Math::VectorUA4f *)(cloud + 0))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vd0);
+    ((Math::VectorUA4f *)(cloud + 1))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->ve0);
+    ((Math::VectorUA4f *)(cloud + 2))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v160);
     waterFogParameters = atmosphere->v110.z;
     unk28 = atmosphere->v110.w;
-    ((Math::VectorUA4f *)(fog + 0))->Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f *)&atmosphere->vf0);
-    ((Math::VectorUA4f *)(fog + 1))->Math::VectorUA4f::VectorUA4f(*(Math::VectorUA4f *)&atmosphere->v100);
+    ((Math::VectorUA4f *)(fog + 0))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->vf0);
+    ((Math::VectorUA4f *)(fog + 1))->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&atmosphere->v100);
 }
 
 // FUNCTION: 0x005395B0
