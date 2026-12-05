@@ -26,20 +26,39 @@ class InputMapper
     class KeyWord
     {
       public:
+        struct StateWord
+        {
+            __forceinline StateWord() : value(0)
+            {
+            }
+            __forceinline StateWord(unsigned int v) : value(v)
+            {
+            }
+            __forceinline StateWord &operator=(unsigned int v)
+            {
+                value = v;
+                return *this;
+            }
+            __forceinline operator unsigned int &()
+            {
+                return value;
+            }
+            __forceinline operator unsigned int() const
+            {
+                return value;
+            }
+            unsigned int value;
+        };
         KeyWord() : word(0), state(0)
         {
         }
         KeyWord(const unsigned int *first, const unsigned int *second);
-        KeyWord StripModifiers();                       // 0x008807B0
-        int operator<(const unsigned int *other) const; // 0x00880BE0
-        __forceinline bool operator<(const KeyWord &other) const
-        {
-            return static_cast<unsigned char>(operator<(&other.word)) != 0;
-        }
+        KeyWord StripModifiers();                   // 0x008807B0
+        bool operator<(const KeyWord &other) const; // 0x00880BE0
         int operator==(const unsigned int *other) const;
         bool operator!=(const unsigned int *other);
-        unsigned int word;  // +0x0
-        unsigned int state; // +0x4
+        unsigned int word; // +0x0
+        StateWord state;   // +0x4
     };
     // One mapping: the key word and state it answers to, its message text, and
     // whether modifiers are ignored. 0x28 bytes (constructor 0x0087B630). The

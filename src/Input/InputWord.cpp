@@ -46,14 +46,24 @@ Map<int, LocString> g_axisTexts((LocString()));
 
 Map<int, LocString> g_triggerTexts((LocString()));
 
+// FUNCTION: 0x00AD40D0 `dynamic initializer for 'g_shiftPrefixText''
+// FUNCTION: 0x00AD8DF0 `dynamic atexit destructor for 'g_shiftPrefixText''
 LocString g_shiftPrefixText;
 
+// FUNCTION: 0x00AD40F0 `dynamic initializer for 'g_ctrlPrefixText''
+// FUNCTION: 0x00AD8E00 `dynamic atexit destructor for 'g_ctrlPrefixText''
 LocString g_ctrlPrefixText;
 
+// FUNCTION: 0x00AD4110 `dynamic initializer for 'g_altPrefixText''
+// FUNCTION: 0x00AD8E10 `dynamic atexit destructor for 'g_altPrefixText''
 LocString g_altPrefixText;
 
+// FUNCTION: 0x00AD4130 `dynamic initializer for 'g_unknownKeyText''
+// FUNCTION: 0x00AD8E20 `dynamic atexit destructor for 'g_unknownKeyText''
 LocString g_unknownKeyText;
 
+// FUNCTION: 0x00AD4150 `dynamic initializer for 'InputMapper::s_keyCodesByName''
+// FUNCTION: 0x00AD8E70 `dynamic atexit destructor for 'InputMapper::s_keyCodesByName''
 WStringMap<unsigned int> InputMapper::s_keyCodesByName(0);
 
 // From src/Input/0x00880570_InputWord_MakeKeyboard.cpp
@@ -160,10 +170,8 @@ unsigned int InputWord::GetState() const
 
 // From src/Input/0x00880790_InputMapper_KeyWord_KeyWord.cpp
 // FUNCTION: 0x00880790
-InputMapper::KeyWord::KeyWord(const unsigned int *first, const unsigned int *second)
+InputMapper::KeyWord::KeyWord(const unsigned int *first, const unsigned int *second) : word(*first), state(*second)
 {
-    word = *first;
-    state = *second;
 }
 
 // From src/Input/0x008807B0_InputMapper_KeyWord_StripModifiers.cpp
@@ -171,7 +179,7 @@ InputMapper::KeyWord::KeyWord(const unsigned int *first, const unsigned int *sec
 InputMapper::KeyWord InputMapper::KeyWord::StripModifiers()
 {
     unsigned int tmp;
-    return InputMapper::KeyWord(((InputWord *)this)->StripModifiers(&tmp), &state);
+    return InputMapper::KeyWord(((InputWord *)this)->StripModifiers(&tmp), &state.value);
 }
 
 // From src/Input/0x00880C40_InputWord_Validated.cpp
@@ -320,13 +328,13 @@ InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const unsigned *keyWord, co
 
 // From src/Input/0x00880BE0_InputMapper_KeyWord_operator.cpp
 // FUNCTION: 0x00880BE0
-int InputMapper::KeyWord::operator<(const unsigned int *other) const
+bool InputMapper::KeyWord::operator<(const KeyWord &other) const
 {
-    if (word == other[0])
+    if (word == other.word)
     {
-        return state < other[1];
+        return state < other.state;
     }
-    return word < other[0];
+    return word < other.word;
 }
 
 // From src/Input/0x00880C00_InputMapper_KeyWord_operator.cpp
