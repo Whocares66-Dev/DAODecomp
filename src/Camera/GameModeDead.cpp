@@ -20,6 +20,7 @@
 #include "NoWinClassMacros.h"
 #include "OnlineFeatures.h"
 #include "SaveLoadProxy.h"
+#pragma hdrstop
 
 extern CClientExoApp *g_clientExoApp;
 

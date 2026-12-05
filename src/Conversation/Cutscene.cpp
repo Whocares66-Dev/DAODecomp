@@ -6,6 +6,7 @@
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #include "Bezier.h"
 #include <math.h>
+#pragma hdrstop
 
 static __forceinline float CubicCoordinate(const float points[4][2], unsigned int coordinate, float s)
 {

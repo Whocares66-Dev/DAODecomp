@@ -3,6 +3,7 @@
 
 #include "CloseStoreMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo CloseStoreMessage::s_classInfo = {-1, 0};
 

@@ -1,6 +1,7 @@
 #include "RequestTargetMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
+#pragma hdrstop
 
 Messages::ClassInfo RequestTargetMessage::s_classInfo = {-1, 0};
 unsigned int RequestTargetMessage::GetType::s_guard;

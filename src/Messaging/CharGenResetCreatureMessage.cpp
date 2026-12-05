@@ -21,6 +21,7 @@
 #include "CharGenSelectNameMessage.h"
 #include "CharGenUploadInfoMessage.h"
 #include "CharGenSaveInfoMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo CharGenResetCreatureMessage::s_classInfo = {-1, 0};
 unsigned int CharGenResetCreatureMessage::GetType::s_guard;

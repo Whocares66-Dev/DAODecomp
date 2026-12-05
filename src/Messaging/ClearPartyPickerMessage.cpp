@@ -1,5 +1,6 @@
 #include "ClearPartyPickerMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo ClearPartyPickerMessage::s_classInfo = {-1, 0};
 unsigned int ClearPartyPickerMessage::GetType::s_guard;

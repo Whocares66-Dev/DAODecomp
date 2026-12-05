@@ -1,5 +1,6 @@
 #include "CharGenGoBackMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo CharGenGoBackMessage::s_classInfo = {-1, 0};
 unsigned int CharGenGoBackMessage::GetType::s_guard;

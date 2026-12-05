@@ -23,6 +23,7 @@
 #include "ECBase/ECDynArray.h"
 #include "CutscenePlayer.h"
 #include "Map.h"
+#pragma hdrstop
 
 // The cache's list storage is torn down by the pooled list's destructor
 // (0x00A2CDA0), as in AIMaster's destructor.

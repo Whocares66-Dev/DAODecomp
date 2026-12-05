@@ -1,5 +1,6 @@
 #include "Messages/MessageObserver.h"
 #include "SmartData/SmartObject.h"
+#pragma hdrstop
 
 Messages::ClassInfo Messages::MessageObserver::s_classInfo = {-1, 0};
 
@@ -26,7 +27,7 @@ Messages::MessageObserver::~MessageObserver()
 // FUNCTION: 0x004C5150
 void Messages::MessageObserver::OnNotify(void *message)
 {
-    Send(reinterpret_cast<Message *>(message), reinterpret_cast<MessageReceiver *>(this));
+    Send(static_cast<Message *>(message), static_cast<MessageReceiver *>(this));
 }
 
 // From src/Messaging/0x004C5170_Messages_MessageObserver_GetClassInfo.cpp

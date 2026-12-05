@@ -1,5 +1,6 @@
 #include "Messages/GFxValueDataStream.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 namespace ECBase
 {
@@ -23,7 +24,7 @@ void Messages::GFxValueDataStream::ReadString(void *out)
     unsigned int i = this->index;
     if (i < this->count)
     {
-        reinterpret_cast<ECBase::ECString *>(out)->Assign(this->entries[i].str);
+        static_cast<ECBase::ECString *>(out)->Assign(this->entries[i].str);
         this->index = this->index + 1;
     }
 }
@@ -152,7 +153,7 @@ void Messages::GFxValueDataStream::ReadLine(void *out)
     unsigned int i = this->index;
     if (i < this->count)
     {
-        reinterpret_cast<ECBase::ECString *>(out)->Assign(this->entries[i].str);
+        static_cast<ECBase::ECString *>(out)->Assign(this->entries[i].str);
         this->index = this->index + 1;
     }
 }

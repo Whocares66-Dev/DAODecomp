@@ -25,6 +25,7 @@
 #include "CGameEffect.h"
 #include "Clock.h"
 #include "CTlkTable.h"
+#pragma hdrstop
 
 extern CTlkTable *g_tlkTable;
 

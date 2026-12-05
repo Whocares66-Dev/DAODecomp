@@ -65,20 +65,20 @@ __declspec(noinline) void ScriptVariableKey::Init(void *tableArg, wchar_t *name,
 
     key->table = (ScriptVariableNames *)tableArg;
     unsigned bucket = Crc32Wide(name, length);
-    NameTable *inst = reinterpret_cast<NameTable *>(key->table);
+    NameTable *inst = key->table;
     if (!inst)
-        inst = reinterpret_cast<NameTable *>(&ScriptVariableNames::s_instance);
+        inst = &ScriptVariableNames::s_instance;
     bucket &= 0xfff;
 
     NameEntry *e = inst->buckets[bucket];
     while (e)
     {
-        if (reinterpret_cast<ScriptVariableNames::Entry *>(e)->NameEquals_wcharptr((unsigned short *)name) != false)
+        if (e->NameEquals_wcharptr((unsigned short *)name) != false)
         {
             key->mode = e->id;
             if (modeArg == 2)
             {
-                ::ECBase::ECString *str = reinterpret_cast< ::ECBase::ECString *>(&e->name);
+                ::ECBase::ECString *str = &e->name;
                 str->Assign(name);
                 e->nameCRC = StringCRC(str, str->size());
             }
@@ -96,8 +96,7 @@ __declspec(noinline) void ScriptVariableKey::Init(void *tableArg, wchar_t *name,
     modeArg = 0;
     inst->entries.push_back(*(NameEntry **)&modeArg);
     key->mode = inst->entries.size() - 1;
-    e = reinterpret_cast<NameEntry *>(ScriptVariableNames::CreateEntry(
-        key->table, name, key->mode, reinterpret_cast<ScriptVariableNames::Entry *>(inst->buckets[bucket])));
+    e = ScriptVariableNames::CreateEntry(key->table, name, key->mode, inst->buckets[bucket]);
     inst->buckets[bucket] = e;
     inst->entries[key->mode] = e;
 }

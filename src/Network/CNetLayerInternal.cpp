@@ -8,6 +8,16 @@
 #include "Multithreading/ThreadManager.h"
 #include "CNetLayerInternal.h"
 #include <stddef.h>
+#include "EC/ITimer.h"
+#include "Multithreading/Task.h"
+#include "EngineServices.h"
+#include "RandomGenerator.h"
+#include "CClientExoApp.h"
+#include "CNetLayer.h"
+#include "dao_x87.h"
+#include "INetLayer.h"
+#include "CNetLayerPlayerInfo.h"
+#pragma hdrstop
 
 struct EndpointRecord
 {
@@ -130,24 +140,13 @@ typedef char StdOffset0_openUdpFlag[offsetof(StdLayoutClass0, openUdpFlag) == 0x
 
 } // namespace
 
-#include "EC/ITimer.h"
-#include "Multithreading/Task.h"
-#include "EngineServices.h"
-#include "RandomGenerator.h"
-#include "CClientExoApp.h"
-#include "CNetLayer.h"
-#include "dao_x87.h"
-
 int g_udpNetworkHandle = 0;
-
-#include "INetLayer.h"
 
 struct hostent;
 
 extern "C" __declspec(dllimport) hostent *__stdcall gethostbyname(const char *name);
 
 // All seven members call the engine pool string constructor/destructor.
-#include "CNetLayerPlayerInfo.h"
 
 // From src/Network/0x00A40740_CNetLayerInternal_CNetLayerInternal.cpp
 // FUNCTION: 0x00A40740

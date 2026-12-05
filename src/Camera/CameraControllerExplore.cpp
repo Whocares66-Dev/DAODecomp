@@ -51,6 +51,7 @@
 #include <dao_x87.h>
 #include "Camera/VectorEase.h"
 #include <Math/SineEase.h>
+#pragma hdrstop
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

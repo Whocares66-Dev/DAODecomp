@@ -1,5 +1,6 @@
 #include "HideCraftingGUIMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo HideCraftingGUIMessage::s_classInfo = {-1, 0};
 unsigned int HideCraftingGUIMessage::GetType::s_guard;

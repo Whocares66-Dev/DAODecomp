@@ -1,5 +1,6 @@
 #include "ResumeGameMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo ResumeGameMessage::s_classInfo = {-1, 0};
 unsigned int ResumeGameMessage::GetType::s_guard;

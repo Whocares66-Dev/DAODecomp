@@ -1,6 +1,7 @@
 #include "ShowAbilityHeaderMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
+#pragma hdrstop
 
 Messages::ClassInfo ShowAbilityHeaderMessage::s_classInfo = {-1, 0};
 unsigned int ShowAbilityHeaderMessage::GetType::s_guard;

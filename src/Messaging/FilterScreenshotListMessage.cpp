@@ -1,6 +1,7 @@
 #include "FilterScreenshotListMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo FilterScreenshotListMessage::s_classInfo = {-1, 0};
 unsigned int FilterScreenshotListMessage::GetType::s_guard;

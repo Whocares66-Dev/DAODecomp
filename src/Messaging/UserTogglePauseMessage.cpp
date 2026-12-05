@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 #include "RefreshCreditEntriesMessage.h"
 #include "ShowCreditsMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo UserTogglePauseMessage::s_classInfo = {-1, 0};
 

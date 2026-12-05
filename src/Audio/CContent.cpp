@@ -15,6 +15,7 @@
 #include "EclipsePrivate/CContentRenderer_FMOD.h"
 #include "Settings.h"
 #include "EclipsePrivate/CContent.h"
+#pragma hdrstop
 
 FMOD::System *g_fmodSystem;
 

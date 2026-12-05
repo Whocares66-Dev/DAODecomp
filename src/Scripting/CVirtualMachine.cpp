@@ -2,24 +2,36 @@
 // (tools/tu_restore.py).
 
 #define DAO_ADOPT_AREA_LOAD_TYPES
+
 #include "CVirtualMachineScript.h"
-
-void operator delete(void *p) throw();
-
 #include "CVirtualMachineStack.h"
 #include "CVirtualMachine.h"
 #include "ScriptArray.h"
 #include "CVirtualMachineCmdImplementer.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+#include "VC8VectorAccess.h"
+#include "Scripting/VMOpcodes.h"
+#include "ECBase/ECDynArrayOps.h"
+#include <string>
+#include "Resources.h"
+#include "ScriptStackValue.h"
+#include <windows.h>
+#include "ScriptCache.h"
+#include "ScriptDebugger.h"
+#include "ResumeRecord.h"
+#include "Math/Vector3.h"
+#include "Math/Vector4f.h"
+#include <xmmintrin.h>
+#pragma hdrstop
+
+void operator delete(void *p) throw();
 
 class CVirtualMachine;
 
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
 void __cdecl Free(void *p);
-
-#include "VC8VectorAccess.h"
 
 namespace std
 {
@@ -141,19 +153,6 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
     }
     return 1;
 }
-
-#include "Scripting/VMOpcodes.h"
-#include "ECBase/ECDynArrayOps.h"
-#include <string>
-#include "Resources.h"
-#include "ScriptStackValue.h"
-#include <windows.h>
-#include "ScriptCache.h"
-#include "ScriptDebugger.h"
-#include "ResumeRecord.h"
-#include "Math/Vector3.h"
-#include "Math/Vector4f.h"
-#include <xmmintrin.h>
 
 struct WStringBox
 {

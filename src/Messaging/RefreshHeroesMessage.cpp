@@ -7,6 +7,7 @@
 #include "RefreshHeroesForImportMessage.h"
 
 #include "SelectHeroMessage.h"
+#pragma hdrstop
 
 // From src/Messaging/0x00773330_RefreshHeroesMessage_InitType.cpp
 // FUNCTION: 0x00773330

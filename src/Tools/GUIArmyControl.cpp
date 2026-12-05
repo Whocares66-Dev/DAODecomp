@@ -1,4 +1,5 @@
 #include "GUI/GUIArmyControl.h"
+#pragma hdrstop
 
 Messages::ClassInfo GUI::GUIArmyControl::s_classInfo = {-1, 0};
 

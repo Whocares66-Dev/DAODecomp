@@ -11,6 +11,7 @@
 #include "SetBehaviourMessage.h"
 
 #include "RefreshTacticsDataMessage.h"
+#pragma hdrstop
 
 extern "C" int __cdecl atexit(void(__cdecl *func)(void));
 

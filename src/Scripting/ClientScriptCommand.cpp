@@ -81,6 +81,7 @@
 #include "MessageRegistry.h"
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
+#pragma hdrstop
 
 extern "C" unsigned long __stdcall GetTickCount();
 

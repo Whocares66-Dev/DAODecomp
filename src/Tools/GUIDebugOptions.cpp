@@ -13,6 +13,7 @@
 #include "TestMessage.h"
 #include "ECBase/ECString.h"
 #include "SmartData/Attribute.h"
+#pragma hdrstop
 
 extern CClientOptions *g_ClientOptions;
 

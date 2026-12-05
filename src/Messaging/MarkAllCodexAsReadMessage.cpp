@@ -1,5 +1,6 @@
 #include "MarkAllCodexAsReadMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo MarkAllCodexAsReadMessage::s_classInfo = {-1, 0};
 unsigned int MarkAllCodexAsReadMessage::GetType::s_guard;

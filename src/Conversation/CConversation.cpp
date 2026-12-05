@@ -8,9 +8,6 @@
 #include "Gff4/ListPtr.h"
 #include "VC8StringOperations.h"
 #include "ECBase/ECDynArray.h"
-
-template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
-
 #include "Conversation.h"
 #include "ConversationFile.h"
 #include "Gff4/TemplateView.h"
@@ -58,6 +55,21 @@ template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
+#include "ConversationLine.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SmartData/Attribute.h"
+#include "SmartData/SmartObject.h"
+#include "Messages/Observer.h"
+#include "Messages/MessageReceiver.h"
+#include "Messages/MessageObserver.h"
+#include "CutscenePlayer.h"
+#include "ResourceHandle.h"
+#include "EclipseGame.h"
+#include "Quaternion.h"
+#pragma hdrstop
+
+template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
 extern const unsigned int DAT_00AF046C;
 
@@ -159,19 +171,6 @@ static __forceinline Gff4::StructReader *ReadConversationLine(ConversationFile *
 {
     return static_cast<Gff4::StructReader *>(AsConversationView(AsImageView(file))->GetLine(out, line));
 }
-
-#include "ConversationLine.h"
-#include "ECBase/ECHashParams.h"
-#include "ECBase/ECHashMap.h"
-#include "SmartData/Attribute.h"
-#include "SmartData/SmartObject.h"
-#include "Messages/Observer.h"
-#include "Messages/MessageReceiver.h"
-#include "Messages/MessageObserver.h"
-#include "CutscenePlayer.h"
-#include "ResourceHandle.h"
-#include "EclipseGame.h"
-#include "Quaternion.h"
 
 static __forceinline void FormatLineId(unsigned int id, ECBase::ECString &name)
 {

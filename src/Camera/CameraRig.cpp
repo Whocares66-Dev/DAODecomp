@@ -20,6 +20,7 @@
 #include "World.h"
 #include <math.h>
 #include <xmmintrin.h>
+#pragma hdrstop
 
 namespace ECBase
 {

@@ -1,5 +1,6 @@
 #include "CancelAbilityTargetingMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo CancelAbilityTargetingMessage::s_classInfo = {-1, 0};
 unsigned int CancelAbilityTargetingMessage::GetType::s_guard;

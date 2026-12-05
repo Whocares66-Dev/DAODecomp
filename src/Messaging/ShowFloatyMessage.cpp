@@ -5,6 +5,7 @@
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 #include "HideFloatyMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo ShowFloatyMessage::s_classInfo = {-1, 0};
 

@@ -4,6 +4,7 @@
 #include "LeftThumbstickMessage.h"
 #include "ECBase/ECString.h"
 #include "RightThumbstickMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo LeftThumbstickMessage::s_classInfo = {-1, 0};
 

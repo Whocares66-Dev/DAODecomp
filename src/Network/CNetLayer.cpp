@@ -19,6 +19,7 @@
 #include "INetLayer.h"
 #include "ZStream.h"
 #include "VC8StringOperations.h"
+#pragma hdrstop
 
 extern const unsigned int DAT_00B58DF4;
 

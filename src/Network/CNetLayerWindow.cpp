@@ -8,6 +8,7 @@
 #include "ZStream.h"
 #include <list>
 #include <string.h>
+#pragma hdrstop
 
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk 0x0041E870, not dllimport
 

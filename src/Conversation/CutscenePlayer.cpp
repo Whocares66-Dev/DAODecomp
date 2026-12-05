@@ -136,6 +136,7 @@
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
+#pragma hdrstop
 #pragma intrinsic(_WriteBarrier)
 
 namespace EC

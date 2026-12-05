@@ -5,6 +5,7 @@
 #include "ECBase/ECString.h"
 #include "CameraZoomOutMessage.h"
 #include "PerformAbilityOnTargetUnderCursorMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo CameraZoomInMessage::s_classInfo = {-1, 0};
 

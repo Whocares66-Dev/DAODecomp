@@ -16,6 +16,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECMemory/Pools.h"
 #include <memory>
+#pragma hdrstop
 
 typedef Map<int, ECBase::ECDynArray<int> *>::Tree OwnedVectorTree;
 typedef Map<int, int>::Tree IntTree;

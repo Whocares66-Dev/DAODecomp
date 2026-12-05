@@ -5,6 +5,7 @@
 #include "ECBase/ECString.h"
 
 #include "CancelPurchaseMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo ConfirmPurchaseMessage::s_classInfo = {-1, 0};
 

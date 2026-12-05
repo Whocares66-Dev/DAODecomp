@@ -11,6 +11,7 @@
 #include <wchar.h>
 #include <windows.h>
 #include <xstring>
+#pragma hdrstop
 
 #pragma intrinsic(_ReadWriteBarrier)
 

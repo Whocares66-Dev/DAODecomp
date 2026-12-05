@@ -1,6 +1,7 @@
 #include "ConsumeTutorialMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
+#pragma hdrstop
 
 Messages::ClassInfo ConsumeTutorialMessage::s_classInfo = {-1, 0};
 unsigned int ConsumeTutorialMessage::GetType::s_guard;

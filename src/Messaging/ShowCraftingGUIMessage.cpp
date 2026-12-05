@@ -5,6 +5,7 @@
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 #include "HideCraftingGUIMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo ShowCraftingGUIMessage::s_classInfo = {-1, 0};
 

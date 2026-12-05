@@ -16,6 +16,7 @@
 #include <string>
 #include <string.h>
 #include <vector>
+#pragma hdrstop
 
 static __forceinline void AddFieldInline(Gff4::Template *t, unsigned int id, unsigned int v)
 {

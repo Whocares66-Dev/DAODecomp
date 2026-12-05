@@ -1,5 +1,6 @@
 #include "DeleteSelectedScreenshotsMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo DeleteSelectedScreenshotsMessage::s_classInfo = {-1, 0};
 unsigned int DeleteSelectedScreenshotsMessage::GetType::s_guard;

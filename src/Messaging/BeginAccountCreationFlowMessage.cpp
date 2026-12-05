@@ -1,5 +1,6 @@
 #include "BeginAccountCreationFlowMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo BeginAccountCreationFlowMessage::s_classInfo = {-1, 0};
 unsigned int BeginAccountCreationFlowMessage::GetType::s_guard;

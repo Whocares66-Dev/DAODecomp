@@ -1,6 +1,7 @@
 #include "GUI/GUIPartyPicker.h"
 #include "CCParty.h"
 #include "CClientExoApp.h"
+#pragma hdrstop
 
 namespace GUI
 {

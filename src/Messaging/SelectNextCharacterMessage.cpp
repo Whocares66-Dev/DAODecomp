@@ -1,5 +1,6 @@
 #include "SelectNextCharacterMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo SelectNextCharacterMessage::s_classInfo = {-1, 0};
 unsigned int SelectNextCharacterMessage::GetType::s_guard;

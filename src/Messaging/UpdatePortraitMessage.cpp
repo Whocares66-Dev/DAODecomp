@@ -1,5 +1,6 @@
 #include "UpdatePortraitMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo UpdatePortraitMessage::s_classInfo = {-1, 0};
 unsigned int UpdatePortraitMessage::GetType::s_guard;

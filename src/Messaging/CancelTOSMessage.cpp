@@ -1,5 +1,6 @@
 #include "CancelTOSMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo CancelTOSMessage::s_classInfo = {-1, 0};
 unsigned int CancelTOSMessage::GetType::s_guard;

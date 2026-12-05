@@ -1,6 +1,7 @@
 #include "SetBehaviourMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo SetBehaviourMessage::s_classInfo = {-1, 0};
 unsigned int SetBehaviourMessage::GetType::s_guard;

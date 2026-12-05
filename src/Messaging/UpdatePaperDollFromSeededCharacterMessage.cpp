@@ -1,6 +1,7 @@
 #include "UpdatePaperDollFromSeededCharacterMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo UpdatePaperDollFromSeededCharacterMessage::s_classInfo = {-1, 0};
 unsigned int UpdatePaperDollFromSeededCharacterMessage::GetType::s_guard;

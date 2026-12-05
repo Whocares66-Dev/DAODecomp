@@ -40,6 +40,7 @@
 #include "ECLog.h"
 #include "EngineServices.h"
 #include "Settings.h"
+#pragma hdrstop
 
 extern FMOD::System *g_fmodSystem;
 

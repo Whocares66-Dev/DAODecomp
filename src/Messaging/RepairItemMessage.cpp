@@ -1,5 +1,6 @@
 #include "RepairItemMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo RepairItemMessage::s_classInfo = {-1, 0};
 unsigned int RepairItemMessage::GetType::s_guard;

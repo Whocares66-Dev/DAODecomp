@@ -4,19 +4,16 @@
 #include "AddInEnableMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
+#include "AddInDisableMessage.h"
+#include "AddInDetailsMessage.h"
+#include "AddInStatusMessage.h"
+#include "GoToRedeemCodeMessage.h"
+#include "GUIPRCDialogResultMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo AddInEnableMessage::s_classInfo = {-1, 0};
 
 unsigned int AddInEnableMessage::GetType::s_guard;
-
-#include "AddInDisableMessage.h"
-
-#include "AddInDetailsMessage.h"
-#include "AddInStatusMessage.h"
-
-#include "GoToRedeemCodeMessage.h"
-
-#include "GUIPRCDialogResultMessage.h"
 
 // From src/Messaging/0x00722B10_AddInEnableMessage_Create.cpp
 // FUNCTION: 0x00722B10

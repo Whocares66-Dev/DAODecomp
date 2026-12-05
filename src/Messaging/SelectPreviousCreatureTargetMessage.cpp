@@ -1,5 +1,6 @@
 #include "SelectPreviousCreatureTargetMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo SelectPreviousCreatureTargetMessage::s_classInfo = {-1, 0};
 unsigned int SelectPreviousCreatureTargetMessage::GetType::s_guard;

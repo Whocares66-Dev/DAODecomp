@@ -1,5 +1,6 @@
 #include "GUICursorLeftButtonUpMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo GUICursorLeftButtonUpMessage::s_classInfo = {-1, 0};
 unsigned int GUICursorLeftButtonUpMessage::GetType::s_guard;

@@ -17,6 +17,7 @@
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 #include "NoWinClassMacros.h"
+#pragma hdrstop
 
 extern const double DAT_00B1D690;
 

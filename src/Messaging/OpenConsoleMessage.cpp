@@ -3,11 +3,6 @@
 
 #include "OpenConsoleMessage.h"
 #include "ECBase/ECString.h"
-
-Messages::ClassInfo OpenConsoleMessage::s_classInfo = {-1, 0};
-
-unsigned int OpenConsoleMessage::GetType::s_guard;
-
 #include "SetCameraPresetMessage.h"
 #include "OnMinimapScaleChangedMessage.h"
 #include "Messages/ClassInfo.h"
@@ -273,6 +268,11 @@ unsigned int OpenConsoleMessage::GetType::s_guard;
 #include "SmartData/TokenManager.h"
 #include "SmartData/IAttribute.h"
 #include <deque>
+#pragma hdrstop
+
+Messages::ClassInfo OpenConsoleMessage::s_classInfo = {-1, 0};
+
+unsigned int OpenConsoleMessage::GetType::s_guard;
 
 // Preserve the calls made by the executable's VC8 hash_map subscript.
 template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(

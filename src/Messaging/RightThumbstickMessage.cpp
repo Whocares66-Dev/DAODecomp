@@ -1,5 +1,6 @@
 #include "RightThumbstickMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo RightThumbstickMessage::s_classInfo = {-1, 0};
 unsigned int RightThumbstickMessage::GetType::s_guard;

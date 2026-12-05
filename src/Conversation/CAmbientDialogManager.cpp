@@ -42,6 +42,7 @@
 #include "LocString.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
+#pragma hdrstop
 
 extern CClientOptions *g_ClientOptions;
 

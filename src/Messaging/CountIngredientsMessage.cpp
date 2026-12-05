@@ -6,6 +6,7 @@
 
 #include "CraftItemMessage.h"
 #include "Messages/DataStream.h"
+#pragma hdrstop
 
 Messages::ClassInfo CountIngredientsMessage::s_classInfo = {-1, 0};
 

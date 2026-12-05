@@ -1,5 +1,6 @@
 #include "LoadModuleSkipUnauthorizedMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo LoadModuleSkipUnauthorizedMessage::s_classInfo = {-1, 0};
 unsigned int LoadModuleSkipUnauthorizedMessage::GetType::s_guard;

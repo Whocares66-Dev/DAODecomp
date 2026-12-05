@@ -1,5 +1,6 @@
 #include "TeleportPlayerMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo TeleportPlayerMessage::s_classInfo = {-1, 0};
 unsigned int TeleportPlayerMessage::GetType::s_guard;

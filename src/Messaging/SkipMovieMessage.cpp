@@ -4,6 +4,7 @@
 #include "SkipMovieMessage.h"
 #include "ECBase/ECString.h"
 #include "ShutDownToStartMenuMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo SkipMovieMessage::s_classInfo = {-1, 0};
 

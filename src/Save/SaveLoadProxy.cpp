@@ -63,6 +63,7 @@
 #include "Gff4/FieldIds.h"
 #include "Game/ScriptConstants.h"
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 Messages::ClassInfo SaveLoadProxy::s_classInfo = {-1, 0};
 

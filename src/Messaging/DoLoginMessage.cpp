@@ -3,39 +3,28 @@
 
 #include "DoLoginMessage.h"
 #include "ECBase/ECString.h"
+#include "DoLogoutMessage.h"
+#include "DoCancelLoginMessage.h"
+#include "ErrorResultMessage.h"
+#include "VC8StringOperations.h"
+#include "BeginAccountCreationFlowMessage.h"
+#include "UpdateCountrySelectionMessage.h"
+#include "Messages/DataStream.h"
+#include "UpdateLanguageSelectionMessage.h"
+#include "DoCreateAccountMessage.h"
+#include "CancelAccountCreationMessage.h"
+#include "ViewTOSMessage.h"
+#include "CancelTOSMessage.h"
+#include "AcceptTOSMessage.h"
+#include "HandleOptionChangesMessage.h"
+#include "SetForwardingIdMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo DoLoginMessage::s_classInfo = {-1, 0};
 
 unsigned int DoLoginMessage::GetType::s_guard;
 
-#include "DoLogoutMessage.h"
-
-#include "DoCancelLoginMessage.h"
-
-#include "ErrorResultMessage.h"
-#include "VC8StringOperations.h"
-#include "BeginAccountCreationFlowMessage.h"
-
-#include "UpdateCountrySelectionMessage.h"
-#include "Messages/DataStream.h"
-
 void FUN_00AD6940();
-
-#include "UpdateLanguageSelectionMessage.h"
-
-#include "DoCreateAccountMessage.h"
-
-#include "CancelAccountCreationMessage.h"
-
-#include "ViewTOSMessage.h"
-
-#include "CancelTOSMessage.h"
-
-#include "AcceptTOSMessage.h"
-
-#include "HandleOptionChangesMessage.h"
-
-#include "SetForwardingIdMessage.h"
 
 // From src/Messaging/0x00619550_DoLoginMessage_Create.cpp
 // FUNCTION: 0x00619550

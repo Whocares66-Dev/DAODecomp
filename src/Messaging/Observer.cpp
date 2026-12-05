@@ -8,6 +8,7 @@
 #include "Graphics.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 

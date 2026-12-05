@@ -1,6 +1,7 @@
 #include "PerformAbilityOnPlayerMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo PerformAbilityOnPlayerMessage::s_classInfo = {-1, 0};
 unsigned int PerformAbilityOnPlayerMessage::GetType::s_guard;

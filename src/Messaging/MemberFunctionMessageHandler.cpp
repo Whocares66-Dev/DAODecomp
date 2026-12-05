@@ -45,6 +45,7 @@
 #include "OnlineFeatures.h"
 #include "TutorialControl.h"
 #include "Journal.h"
+#pragma hdrstop
 
 // Specialized in src/Data/AttributeFloatText.cpp (0x005E6110) and src/Data/FreeFunctions.cpp (0x004B1BF0).
 template <>

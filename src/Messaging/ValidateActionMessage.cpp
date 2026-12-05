@@ -1,6 +1,7 @@
 #include "ValidateActionMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo ValidateActionMessage::s_classInfo = {-1, 0};
 unsigned int ValidateActionMessage::GetType::s_guard;

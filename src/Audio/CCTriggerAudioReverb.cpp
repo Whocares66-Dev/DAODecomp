@@ -9,6 +9,7 @@
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 #include <list>
+#pragma hdrstop
 
 // The executable calls these out of line.
 template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();
