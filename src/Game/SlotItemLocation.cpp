@@ -29,9 +29,16 @@ static __forceinline const unsigned int &CurrentSlot(const SlotSearch &current, 
     return current.valid ? current.it->first : owner->slots.key;
 }
 
-template __declspec(noinline) void SlotTree::clear();
+template __declspec(noinline) void SlotTree::_Erase(SlotTree::_Nodeptr);
 
 template __declspec(noinline) SlotTree::iterator SlotTree::erase(SlotTree::iterator, SlotTree::iterator);
+
+template <> void Map<unsigned int, CCItem *>::DeleteValues()
+{
+    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+        delete it->second;
+    entries.clear();
+}
 
 // From src/Game/0x007F4DA0_SlotItemIteratorImpl_SlotItemIteratorImpl.cpp
 // FUNCTION: 0x007F4DA0
@@ -251,7 +258,7 @@ SlotItemLocation::SlotItemLocation(void *owner, unsigned int invalidSlot) : Item
 // FUNCTION: 0x007F5320
 SlotItemLocation::~SlotItemLocation()
 {
-    slots.entries.clear();
+    slots.DeleteValues();
 }
 
 bool SlotItemLocation::CanRemove(CCItem *)

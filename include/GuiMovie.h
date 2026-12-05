@@ -27,6 +27,10 @@
 
 class GFxMovieView;
 class GFxValue;
+namespace GUI
+{
+class ScaleformTokenObserver;
+}
 
 class GuiMovie
 {
@@ -136,9 +140,9 @@ class GuiMovie
     // (0x0051A0F8: mov [edi+0x10],ebx): Map<unsigned int,?>, whose FindValue
     // 0x0051F4F0 and operator[] 0x0051FD90 AddTokenObserver and
     // RemoveTokenObserverByID call on +0x84.
-    Map<unsigned int, void *> observersById; // +0x84
-    int nextObserverId;                      // +0x98: 0x7FFFFFFF at 0x0051A109; decremented in
-                                             // AddTokenObserver (0x0051A414)
+    Map<unsigned int, GUI::ScaleformTokenObserver *> observersById; // +0x84
+    int nextObserverId;                                             // +0x98: 0x7FFFFFFF at 0x0051A109; decremented in
+                                                                    // AddTokenObserver (0x0051A414)
     // +0x9C, 8 bytes: constructor 0x00534A70
     // (SynchSafePointer<?>::SynchSafePointer, push 0) at 0x0051A113; released by
     // 0x00538F30 in the destructor; operator=(const SynchSafePointer&) 0x004F4710

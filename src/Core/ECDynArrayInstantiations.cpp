@@ -1086,17 +1086,26 @@ void Graphics::MaterialObjectInstance::SetMaterialObject(void *objectHandle)
     semantic = (MaterialSemantic *)materialObject.Get()->GetSemantic();
 }
 
+typedef Map<unsigned int, void *>::Tree ProviderMapTree;
+template __declspec(noinline) void ProviderMapTree::_Mybase::_Erase(ProviderMapTree::_Nodeptr);
+
+template <> void Map<unsigned int, void *>::DeleteValues()
+{
+    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+        delete static_cast<Graphics::MaterialObjectInstance::IParameterValueProvider<float> *>(it->second);
+    entries.clear();
+}
+
 // From
 // src/Rendering/0x004F4A60_Graphics_MaterialObjectInstance_ClearParameters.cpp
 // FUNCTION: 0x004F4A60
 void Graphics::MaterialObjectInstance::ClearParameters()
 {
     textureParameters.clear();
-    __pragma(inline_depth(0)) vector4Providers.entries.clear();
-    vector4ArrayProviders.entries.clear();
-    floatProviders.entries.clear();
-    matrixProviders.entries.clear();
-    __pragma(inline_depth(255))
+    vector4Providers.DeleteValues();
+    vector4ArrayProviders.DeleteValues();
+    floatProviders.DeleteValues();
+    matrixProviders.DeleteValues();
 }
 
 // FUNCTION: 0x004F4AC0

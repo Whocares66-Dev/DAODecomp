@@ -339,8 +339,8 @@ unsigned int GuiMovie::AddTokenObserverWithID(unsigned int id, ECBase::ECString 
     }
     else
     {
-        void **p = &observersById.FindValue(id);
-        GUI::ScaleformTokenObserver *o = (GUI::ScaleformTokenObserver *)*p;
+        GUI::ScaleformTokenObserver **p = &observersById.FindValue(id);
+        GUI::ScaleformTokenObserver *o = *p;
         if (o != 0)
         {
             o->text = *tp;
@@ -424,7 +424,7 @@ void GuiMovie::RemoveTokenObserver(ECBase::ECString *label)
 // FUNCTION: 0x0051ABC0
 void GuiMovie::RemoveTokenObserverByID(unsigned int id)
 {
-    GUI::ScaleformTokenObserver *observer = (GUI::ScaleformTokenObserver *)observersById.FindValue(id);
+    GUI::ScaleformTokenObserver *observer = observersById.FindValue(id);
     if (observer != 0)
     {
         observersByLabel.map.erase(observer->other80);

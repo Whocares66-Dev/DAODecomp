@@ -595,6 +595,12 @@ def names_agree(symbol, address):
     ]:
         return True  # 0x0046C440: derived LightStateOwner (0x220B) ctor calling base LightState::LightState (0x0046B920, 0x210B)
     if (
+        address == 0x007F93A0
+        and got == ["Map", "DeleteValues"]
+        and want == ["_Tree", "clear"]
+    ):
+        return True  # 0x007F93A0 (ID 21464): 143B Map::DeleteValues() calling virtual slot-0 dtor before _Erase (misnamed std::map<?,?>::clear in read-only DAOAddressLibrary)
+    if (
         want[-1] == got[-1]
         and any(
             w == "signature" and "__thiscall" in v
