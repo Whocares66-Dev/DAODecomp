@@ -7,18 +7,6 @@
 #include <windows.h>
 #include <list>
 
-// From src/ThirdParty_LogitechLCD/0x00899990_FUN_00899990.cpp
-// FUNCTION: 0x00899990
-CLCDCollection::~CLCDCollection()
-{
-}
-
-// From src/ThirdParty_LogitechLCD/0x00899CA0_FUN_00899CA0.cpp
-// FUNCTION: 0x00899CA0 CLCDCollection::CLCDCollection
-CLCDCollection::CLCDCollection()
-{
-}
-
 // Creates and configures a text object and adds it to the collection.
 // FUNCTION: 0x00897E10
 CLCDBase *CLCDCollection::AddText(int kind, int size, unsigned align, int width, int lines)
@@ -107,6 +95,18 @@ CLCDBase *CLCDCollection::AddText(int kind, int size, unsigned align, int width,
     }
     AddObject(text);
     return text;
+}
+
+// From src/ThirdParty_LogitechLCD/0x00899990_FUN_00899990.cpp
+// FUNCTION: 0x00899990
+CLCDCollection::~CLCDCollection()
+{
+}
+
+// From src/ThirdParty_LogitechLCD/0x00899CA0_FUN_00899CA0.cpp
+// FUNCTION: 0x00899CA0 CLCDCollection::CLCDCollection
+CLCDCollection::CLCDCollection()
+{
 }
 
 // FUNCTION: 0x00899DD0

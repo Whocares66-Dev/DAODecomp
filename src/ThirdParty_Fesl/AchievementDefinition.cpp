@@ -15,32 +15,50 @@
 #include <string.h>
 
 typedef eastl::vector_map<eastl::string, eastl::string> AttributeMap;
+
 typedef AttributeMap::base_type AttributeVector;
+
 typedef AttributeVector::value_type AttributePair;
+
 typedef eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry> DefinitionMap;
+
 typedef DefinitionMap::base_type EntryVector;
+
 typedef EntryVector::value_type EntryPair;
+
 typedef Fesl::GroupMap::base_type GroupVector;
+
 typedef GroupVector::value_type GroupPair;
 
 template <> void eastl::string::RangeInitialize(const char *, const char *);
+
 template <> eastl::string &eastl::string::assign(const char *, const char *);
+
 template <> bool eastl::operator<(const eastl::string &, const eastl::string &);
+
 template <>
 AttributeMap::iterator eastl::lower_bound(AttributeMap::iterator, AttributeMap::iterator, const eastl::string &,
                                           AttributeMap::value_compare);
+
 template <>
 DefinitionMap::iterator eastl::lower_bound(DefinitionMap::iterator, DefinitionMap::iterator, const eastl::string &,
                                            DefinitionMap::value_compare);
+
 template <> AttributeMap::insert_return_type AttributeMap::insert(const AttributePair &);
+
 template <> void AttributeVector::reserve(AttributeVector::size_type);
+
 template <>
 template <>
 void AttributeVector::DoAssignFromIterator<const AttributeVector::value_type *>(
     const AttributeVector::value_type *, const AttributeVector::value_type *, EASTL_ITC_NS::random_access_iterator_tag);
+
 template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
+
 template <> void EntryVector::DoDestroyValues(EntryVector::pointer, EntryVector::pointer);
+
 template <> EntryVector &EntryVector::operator=(const EntryVector &);
+
 template <>
 template <>
 EntryPair *eastl::copy_impl<false, std::random_access_iterator_tag>::do_copy(EntryPair *, EntryPair *, EntryPair *);
@@ -96,19 +114,6 @@ struct GroupPairCopy : GroupPair
     GroupPairCopy(const GroupPairCopy &other);
     GroupPairCopy &operator=(const GroupPairCopy &other);
 };
-
-// FUNCTION: 0x00440910
-GroupPairCopy::GroupPairCopy(const GroupPairCopy &other) : GroupPair(other.first, other.second)
-{
-}
-
-// FUNCTION: 0x00440950
-GroupPairCopy &GroupPairCopy::operator=(const GroupPairCopy &other)
-{
-    first = other.first;
-    second = other.second;
-    return *this;
-}
 
 // FUNCTION: 0x00437540
 void Fesl::AchievementDefinition::SetName(const char *source)
@@ -205,12 +210,6 @@ void FeslRecord::FUN_0043A510()
     key.~basic_string();
 }
 
-__forceinline Fesl::AttributedRecord::AttributedRecord()
-{
-    *name = 0;
-    displayName = 0;
-}
-
 // FUNCTION: 0x0043A570
 inline __declspec(noinline) Fesl::AchievementDefinitionEntry::AchievementDefinitionEntry()
 {
@@ -221,16 +220,17 @@ inline __declspec(noinline) Fesl::AchievementDefinitionEntry::AchievementDefinit
     binary = false;
 }
 
-void EmitAchievementDefinitionEntryCtor(void *p)
-{
-    new (p) Fesl::AchievementDefinitionEntry();
-}
-
 // FUNCTION: 0x0043B2C0
 void __stdcall FUN_0043B2C0(FeslRecord *first, FeslRecord *last)
 {
     for (; first < last; ++first)
         first->~FeslRecord();
+}
+
+__forceinline Fesl::AttributedRecord::AttributedRecord()
+{
+    *name = 0;
+    displayName = 0;
 }
 
 // FUNCTION: 0x0043C100
@@ -239,6 +239,11 @@ Fesl::AttributedRecord::AttributedRecord(const AttributedRecord &other) : displa
     attributes.reserve(other.attributes.size());
     attributes.assign(other.attributes.begin(), other.attributes.end());
     strcpy(name, other.name);
+}
+
+void EmitAchievementDefinitionEntryCtor(void *p)
+{
+    new (p) Fesl::AchievementDefinitionEntry();
 }
 
 // FUNCTION: 0x0043C190
@@ -313,4 +318,17 @@ void Fesl::AchievementGroupEntry::PruneInactiveEntries()
         else
             ++p;
     }
+}
+
+// FUNCTION: 0x00440910
+GroupPairCopy::GroupPairCopy(const GroupPairCopy &other) : GroupPair(other.first, other.second)
+{
+}
+
+// FUNCTION: 0x00440950
+GroupPairCopy &GroupPairCopy::operator=(const GroupPairCopy &other)
+{
+    first = other.first;
+    second = other.second;
+    return *this;
 }

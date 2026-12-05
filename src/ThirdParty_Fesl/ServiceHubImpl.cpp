@@ -5,7 +5,6 @@
 #include "Fesl/FrameworkParameters.h"
 #include "Fesl/TitleParametersImpl.h"
 #include "ServiceHubImpl.h"
-
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/DebugImpl.h"
 #include "Fesl/FeslUnknown_0042A320.h"
@@ -247,10 +246,47 @@ void ServiceHubImpl::ConnectFesl()
                                 LookupCallback(this, &method, sizeof(method)));
 }
 
+bool DAT_00C1D9FE;
+
+// Runs the service hub and network idle processing.
+// FUNCTION: 0x0042EBD0
+void FUN_0042EBD0()
+{
+    ServiceHubImpl *hub = DAT_00C1D9E4;
+    DAT_00C1D9FE = true;
+    if (DAT_00C1DA20)
+        DAT_00C1DA20->Tick();
+    else
+    {
+        if (!hub)
+        {
+            DAT_00C1D9FE = false;
+            return;
+        }
+        if (!(static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters())->GetOptions() & 2))
+            DirtySDK::NetConnIdle();
+    }
+    if (hub)
+        hub->Idle();
+    DAT_00C1D9FE = false;
+}
+
 // FUNCTION: 0x0042F920
 Fesl::TitleParametersImpl *ServiceHubImpl::GetTitleParameters()
 {
     return DAT_00C1DA08;
+}
+
+typedef ServiceHubImpl::Registrations::fixed_allocator_type RegistrationPool;
+
+template <> RegistrationPool::fixed_node_pool(void *pNodeBuffer);
+
+template <> RegistrationPool::fixed_node_pool(const RegistrationPool &x);
+
+// FUNCTION: 0x0042F930
+void *ServiceHubImpl::GetService0()
+{
+    return services[0];
 }
 
 // FUNCTION: 0x0042F940
@@ -307,44 +343,39 @@ void *ServiceHubImpl::GetManager5()
     return managers[5];
 }
 
+__forceinline Fesl::ContainerAllocator::ContainerAllocator(const ContainerAllocator &other)
+{
+}
+
 // FUNCTION: 0x0042FA10
 void *ServiceHubImpl::GetManager8()
 {
     return managers[8];
 }
 
-bool DAT_00C1D9FE;
+extern Fesl::TheaterTransactionTransport DAT_00BF1DE0;
 
-// Runs the service hub and network idle processing.
-// FUNCTION: 0x0042EBD0
-void FUN_0042EBD0()
+Fesl::AriesConnection *FUN_00426D60(int size); // 0x00426D60
+
+Fesl::TheaterService *FUN_004297C0(ServiceHubImpl *hub); // 0x004297C0
+
+// FUNCTION: 0x0042FA20
+void *ServiceHubImpl::GetManager6()
 {
-    ServiceHubImpl *hub = DAT_00C1D9E4;
-    DAT_00C1D9FE = true;
-    if (DAT_00C1DA20)
-        DAT_00C1DA20->Tick();
-    else
-    {
-        if (!hub)
-        {
-            DAT_00C1D9FE = false;
-            return;
-        }
-        if (!(static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters())->GetOptions() & 2))
-            DirtySDK::NetConnIdle();
-    }
-    if (hub)
-        hub->Idle();
-    DAT_00C1D9FE = false;
+    return managers[6];
 }
 
-__forceinline Fesl::ContainerAllocator::ContainerAllocator(const ContainerAllocator &other)
-{
-}
+#pragma pointers_to_members(full_generality, multiple_inheritance)
 
-typedef ServiceHubImpl::Registrations::fixed_allocator_type RegistrationPool;
-template <> RegistrationPool::fixed_node_pool(void *pNodeBuffer);
-template <> RegistrationPool::fixed_node_pool(const RegistrationPool &x);
+typedef void (ServiceHubImpl::*TheaterLookupCallback)(int, void *);
+
+static __forceinline void MakeTheaterLookupCallbacks(Fesl::HostResolver::Callbacks &callbacks, ServiceHubImpl *receiver,
+                                                     const void *member, unsigned size)
+{
+    callbacks.payload.context = receiver;
+    callbacks.callback = reinterpret_cast<Fesl::HostResolver::Callback>(&Fesl::FUN_00431FA0);
+    memcpy(callbacks.payload.bytes, member, size);
+}
 
 // FUNCTION: 0x0042FE80
 ServiceHubImpl::ServiceHubImpl()
@@ -361,10 +392,6 @@ ServiceHubImpl::ServiceHubImpl()
     lastIdleTick = 0;
     reserved760 = 0;
 }
-
-extern Fesl::TheaterTransactionTransport DAT_00BF1DE0;
-Fesl::AriesConnection *FUN_00426D60(int size);           // 0x00426D60
-Fesl::TheaterService *FUN_004297C0(ServiceHubImpl *hub); // 0x004297C0
 
 // FUNCTION: 0x00430100
 void ServiceHubImpl::FUN_00430100()
@@ -401,16 +428,21 @@ void ServiceHubImpl::FUN_00430100()
     services[18] = FUN_004297C0(this);
 }
 
-#pragma pointers_to_members(full_generality, multiple_inheritance)
-typedef void (ServiceHubImpl::*TheaterLookupCallback)(int, void *);
+typedef ServiceHubImpl::Registrations RegistrationMap;
 
-static __forceinline void MakeTheaterLookupCallbacks(Fesl::HostResolver::Callbacks &callbacks, ServiceHubImpl *receiver,
-                                                     const void *member, unsigned size)
-{
-    callbacks.payload.context = receiver;
-    callbacks.callback = reinterpret_cast<Fesl::HostResolver::Callback>(&Fesl::FUN_00431FA0);
-    memcpy(callbacks.payload.bytes, member, size);
-}
+typedef RegistrationMap::iterator RegistrationIterator;
+
+template __forceinline RegistrationIterator::rbtree_iterator(const node_type *pNode);
+
+template __forceinline RegistrationIterator::rbtree_iterator(const iterator &x);
+
+template __forceinline RegistrationIterator &RegistrationIterator::operator++();
+
+template __forceinline RegistrationIterator::pointer RegistrationIterator::operator->() const;
+
+typedef RegistrationMap::base_type::base_type RegistrationTree;
+
+template __forceinline RegistrationIterator RegistrationTree::find(const int &);
 
 // Starts the theater lookup at the configured host and port, or through the
 // lookup manager's fallback with the session locale.
@@ -461,27 +493,6 @@ ServiceHubImpl *FUN_00430B10()
             DAT_00C1D9E4 = 0;
     }
     return DAT_00C1D9E4;
-}
-
-typedef ServiceHubImpl::Registrations RegistrationMap;
-typedef RegistrationMap::iterator RegistrationIterator;
-template __forceinline RegistrationIterator::rbtree_iterator(const node_type *pNode);
-template __forceinline RegistrationIterator::rbtree_iterator(const iterator &x);
-template __forceinline RegistrationIterator &RegistrationIterator::operator++();
-template __forceinline RegistrationIterator::pointer RegistrationIterator::operator->() const;
-typedef RegistrationMap::base_type::base_type RegistrationTree;
-template __forceinline RegistrationIterator RegistrationTree::find(const int &);
-
-// FUNCTION: 0x0042F930
-void *ServiceHubImpl::GetService0()
-{
-    return services[0];
-}
-
-// FUNCTION: 0x0042FA20
-void *ServiceHubImpl::GetManager6()
-{
-    return managers[6];
 }
 
 // Collect the matching keys before erasing their registrations from the tree.

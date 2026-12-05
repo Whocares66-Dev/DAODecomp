@@ -58,15 +58,16 @@ void CLCDStreamingText::SetScrollDelay(int delayMs)
     scrollDelayMs = delayMs;
 }
 
-// FUNCTION: 0x0089A700
-void CLCDStreamingText::SetText(const wchar_t *text)
+// FUNCTION: 0x0089A230
+void CLCDStreamingText::RemoveAllText()
 {
-    if (text && wcscmp(this->text.c_str(), text) != 0)
+    std::list<CLCDBase *>::iterator i = m_Objects.begin();
+    while (i != m_Objects.end())
     {
-        this->text.assign(text, wcslen(text));
-        needsTextBoxRecalc = 1;
-        ResetUpdate();
+        delete *i;
+        ++i;
     }
+    m_Objects.erase(m_Objects.begin(), m_Objects.end());
 }
 
 void CLCDStreamingText::SetScrollSpeed(int speed)
@@ -79,16 +80,15 @@ void CLCDStreamingText::SetScrollStep(int step)
     scrollStepPixels = step;
 }
 
-// FUNCTION: 0x0089A230
-void CLCDStreamingText::RemoveAllText()
+// FUNCTION: 0x0089A700
+void CLCDStreamingText::SetText(const wchar_t *text)
 {
-    std::list<CLCDBase *>::iterator i = m_Objects.begin();
-    while (i != m_Objects.end())
+    if (text && wcscmp(this->text.c_str(), text) != 0)
     {
-        delete *i;
-        ++i;
+        this->text.assign(text, wcslen(text));
+        needsTextBoxRecalc = 1;
+        ResetUpdate();
     }
-    m_Objects.erase(m_Objects.begin(), m_Objects.end());
 }
 
 // Appends a text box showing text, laid out like the stream, and returns its index.

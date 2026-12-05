@@ -10,18 +10,20 @@
 #include "Fesl/AchievementManagerListener.h"
 #include "Fesl/FeslUnknown_0043C330.h"
 #include "Fesl/ConnectionManagerImpl.h"
+
 int FUN_0041E7B0(int type, int key, const char *text);
 
 typedef Fesl::AchievementAward Award;
-typedef eastl::list<Award>::iterator AwardIterator;
-typedef bool(__cdecl *AwardOrder)(Award, Award);
 
-// Sorts an award-list range using the supplied comparator.
-// FUNCTION: 0x0043A770 eastl::insertion_sort
-template void eastl::insertion_sort(AwardIterator, AwardIterator, AwardOrder);
+typedef eastl::list<Award>::iterator AwardIterator;
+
+typedef bool(__cdecl *AwardOrder)(Award, Award);
 
 namespace Fesl
 {
+// Applies a pending achievement response and notifies listeners.
+// FUNCTION: 0x00437190 Fesl::AchievementAwardBase::`scalar deleting destructor'
+
 static __forceinline AchievementManagerImpl *GetAchievementManager()
 {
     return static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
@@ -37,6 +39,13 @@ static __forceinline void Notify(void (AchievementManagerListener::*callback)(Ac
 static __forceinline bool IsOnline()
 {
     return FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4);
+}
+
+// Empties the history.
+// FUNCTION: 0x00439330
+void AchievementAward::vf34()
+{
+    history.values.clear();
 }
 
 // The number of award definitions in the award's group, -1 while offline.
@@ -90,6 +99,18 @@ bool AchievementAward::vf14(const char *key, char *out, unsigned size)
     return false;
 }
 
+// One attribute of the group (folded with FeslUnknown_00437050::vf10, 0x0043A200).
+bool AchievementAward::vf1C(const char *key, char *out, unsigned size)
+{
+    if (IsOnline())
+    {
+        AchievementGroupEntry *group = GetAchievementManager()->FindGroup(name);
+        if (group)
+            return group->GetAttribute(key, out, size);
+    }
+    return false;
+}
+
 // One attribute of the given definition.
 // FUNCTION: 0x0043A400
 bool AchievementAward::vf18(int i, const char *key, char *out, unsigned size)
@@ -104,28 +125,13 @@ bool AchievementAward::vf18(int i, const char *key, char *out, unsigned size)
     return false;
 }
 
-// One attribute of the group (folded with FeslUnknown_00437050::vf10, 0x0043A200).
-bool AchievementAward::vf1C(const char *key, char *out, unsigned size)
+} // namespace Fesl
+// Sorts an award-list range using the supplied comparator.
+// FUNCTION: 0x0043A770 eastl::insertion_sort
+template void eastl::insertion_sort(AwardIterator, AwardIterator, AwardOrder);
+
+namespace Fesl
 {
-    if (IsOnline())
-    {
-        AchievementGroupEntry *group = GetAchievementManager()->FindGroup(name);
-        if (group)
-            return group->GetAttribute(key, out, size);
-    }
-    return false;
-}
-
-// Empties the history.
-// FUNCTION: 0x00439330
-void AchievementAward::vf34()
-{
-    history.values.clear();
-}
-
-// Applies a pending achievement response and notifies listeners.
-// FUNCTION: 0x00437190 Fesl::AchievementAwardBase::`scalar deleting destructor'
-
 // FUNCTION: 0x0043E500
 void AchievementAward::FUN_0043E500(TxnPacket *input, int)
 {
@@ -219,10 +225,13 @@ const char *AchievementAward::GetName() const
 {
     return name;
 }
-} // namespace Fesl
 
+} // namespace Fesl
 // Folded fixed_map<AchievementAward*, int, 50> helpers (0x00439420, 0x00438600).
 typedef Fesl::AwardResultMapImpl<Fesl::AchievementAward>::Map IndexedAwardErrorMap;
+
 typedef IndexedAwardErrorMap::base_type::base_type IndexedAwardErrorTree;
+
 template IndexedAwardErrorMap::fixed_map();
+
 template void IndexedAwardErrorTree::DoNukeSubtree(IndexedAwardErrorTree::node_type *);

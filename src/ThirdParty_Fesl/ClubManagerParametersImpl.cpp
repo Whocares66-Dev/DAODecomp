@@ -8,24 +8,7 @@
 
 namespace Fesl
 {
-
 // FUNCTION: 0x0041CC10 Fesl::ClubManagerParameters::`scalar deleting destructor'
-
-// FUNCTION: 0x0041F050
-unsigned ClubManagerParametersImpl::GetClubMemberAttributeCount() const
-{
-    return clubMemberAttributeCount;
-}
-
-int ClubManagerParametersImpl::GetMaxMyClubCount() const
-{
-    return maxMyClubCount;
-}
-
-void ClubManagerParametersImpl::SetMaxMyClubCount(int count)
-{
-    maxMyClubCount = count;
-}
 
 // FUNCTION: 0x0041ED50
 void ClubManagerParametersImpl::SetClubAttributes(const char **strings, unsigned count)
@@ -61,6 +44,16 @@ void ClubManagerParametersImpl::SetClubAttributes(const char **strings, unsigned
     else
         clubAttributes = 0;
     clubAttributeCount = count;
+}
+
+int ClubManagerParametersImpl::GetMaxMyClubCount() const
+{
+    return maxMyClubCount;
+}
+
+void ClubManagerParametersImpl::SetMaxMyClubCount(int count)
+{
+    maxMyClubCount = count;
 }
 
 // FUNCTION: 0x0041EE30
@@ -132,6 +125,12 @@ ClubManagerParametersImpl::~ClubManagerParametersImpl() throw()
         DAT_00C1D9E0->vf08_Free(clubMemberAttributes, 0);
         clubMemberAttributes = 0;
     }
+}
+
+// FUNCTION: 0x0041F050
+unsigned ClubManagerParametersImpl::GetClubMemberAttributeCount() const
+{
+    return clubMemberAttributeCount;
 }
 
 // FUNCTION: 0x004240C0 Fesl::ClubManagerParametersImpl::`scalar deleting destructor'

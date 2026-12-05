@@ -23,7 +23,7 @@ namespace ECMemory
 {
 bool s_poolFallbackEnabled = true;
 
-}
+} // namespace ECMemory
 
 namespace
 {
@@ -43,6 +43,7 @@ struct PoolTls
 };
 
 __declspec(thread) PoolTls g_poolTls;
+
 // DAOrigins.exe's .tls template is 141 bytes (0x00C4E000..0x00C4E08D, section vsize 142):
 // __tls_start at +0x00, g_poolTls at +0x08..+0x8B, and one unreferenced 1-byte thread-local
 // bool at +0x8C before __tls_end at +0x8D (external linkage keeps it in .tls$ when Ship builds
@@ -50,14 +51,15 @@ __declspec(thread) PoolTls g_poolTls;
 __declspec(thread) bool g_poolTlsFlag;
 
 } // namespace
-
 extern ECPrivate::MemoryManager *g_memoryManager;
 
 namespace ECMemory
 {
 extern bool s_poolFallbackEnabled;
 
-}
+} // namespace ECMemory
+// BlockPool's implicit destructor (a jump into ~Pool), emitted out of line for the memory manager's unwind.
+// FUNCTION: 0x004B8AE0 ECPrivate::BlockPool::~BlockPool
 
 // FUNCTION: 0x004B8AF0
 unsigned int __cdecl ECMemory::GetCurrentPoolId()
@@ -144,7 +146,6 @@ void LogPrintf(const wchar_t *fmt, ...)
 }
 
 } // namespace ECPrivate
-
 // From src/Core/0x004B8D00_ECPrivate_MemoryManager_MemoryManager.cpp
 // FUNCTION: 0x004B8D00
 ECPrivate::MemoryManager::MemoryManager() : mutex(true, 0)
@@ -307,21 +308,6 @@ unsigned int __cdecl ECMemory::GetBlockSize(void *ptr)
     return size;
 }
 
-// FUNCTION: 0x004B9100
-ECPrivate::Pool *ECPrivate::MemoryManager::FindPoolById(int id)
-{
-    unsigned int i = 0;
-    while (poolSlots[i] == 0 || poolSlots[i]->id != id)
-    {
-        i = i + 1;
-        if (i >= 4)
-        {
-            return 0;
-        }
-    }
-    return poolSlots[i];
-}
-
 // From src/Core/0x004BA9D0_ECPrivate_Pool_Reallocate.cpp
 
 namespace ECMemory
@@ -351,6 +337,20 @@ enum
 };
 
 } // namespace
+// FUNCTION: 0x004B9100
+ECPrivate::Pool *ECPrivate::MemoryManager::FindPoolById(int id)
+{
+    unsigned int i = 0;
+    while (poolSlots[i] == 0 || poolSlots[i]->id != id)
+    {
+        i = i + 1;
+        if (i >= 4)
+        {
+            return 0;
+        }
+    }
+    return poolSlots[i];
+}
 
 // FUNCTION: 0x004B9140
 bool __cdecl ECMemory::Statistics(int *a, int *b, int *c, int poolId)
@@ -457,6 +457,3 @@ void *__cdecl ECMemory::Reallocate(void *ptr, unsigned int size)
     }
     return result;
 }
-
-// BlockPool's implicit destructor (a jump into ~Pool), emitted out of line for the memory manager's unwind.
-// FUNCTION: 0x004B8AE0 ECPrivate::BlockPool::~BlockPool

@@ -20,7 +20,6 @@ namespace OC3Ent
 {
 namespace Face
 {
-
 union VersionSlot {
     unsigned int raw;
     unsigned short value;
@@ -37,8 +36,11 @@ template <class T> static __forceinline void ConstructInline(T *destination, con
 }
 
 void CopyConstructMasterBoneEntry(FxMasterBoneListEntry *, const FxMasterBoneListEntry *);
+
 void FUN_00A1AA50(FxCompiledFaceGraphLink *destination, const FxCompiledFaceGraphLink *source);
+
 void FUN_00A1AAB0(FxCompiledFaceGraphLink *);
+
 FxArchive &FUN_00A1A880(FxArchive &, FxCompiledFaceGraphLink &);
 
 template <class T> static __forceinline T *AllocateArrayStorage(unsigned int length)
@@ -83,12 +85,15 @@ void ConstructAtFxAnim(FxAnim *animation);
 void ConstructAtFxAnimGroup(FxAnimGroup *);
 
 void FUN_00A192E0(FxArchive &archive, FxMasterBoneListEntry &entry);
+
 void FUN_00A193F0(FxMasterBoneListEntry *entry);
+
 void ConstructAtFxAnimCurve(FxAnimCurve *);
 
 void FUN_00A1B970(FxCompiledFaceGraphNode *, const FxCompiledFaceGraphNode &);
 
 void FUN_00A1B9C0(FxCompiledFaceGraphNode *);
+
 FxArchive &FUN_00A1B870(FxArchive &, FxCompiledFaceGraphNode &);
 
 template <> __forceinline FxArray<FxCompiledFaceGraphNode>::FxArray(unsigned int length)
@@ -199,19 +204,7 @@ FxArrayStorage<FxAnim>::~FxArrayStorage()
     ClearAnimArray(*this);
 }
 
-// FUNCTION: 0x00A1A7D0
-template <>
-FxArray<FxFaceGraphNodeUserProperty>::FxArray(const FxArray &other)
-    : FxArrayStorage<FxFaceGraphNodeUserProperty>(&other)
-{
-    while (count < other.count)
-    {
-        const FxFaceGraphNodeUserProperty *source = other.data + count;
-        FxFaceGraphNodeUserProperty *destination = data + count;
-        ::new (destination) FxFaceGraphNodeUserProperty(*source);
-        ++count;
-    }
-}
+template <> FxArray<FxFaceGraphNodeUserProperty>::FxArray(const FxArray &other);
 
 // FUNCTION: 0x00A0A120
 template <> void FxArray<FxAnimGroup>::Remove(unsigned int index)
@@ -1073,8 +1066,6 @@ template <> void FxArray<FxFaceGraphNodeGroup>::Reserve(unsigned length)
     }
 }
 
-void ConstructInternedNameEntry(FxUnknown_00A09060::Entry *storage, const FxUnknown_00A09060::Entry *source);
-
 template <> __forceinline FxArray<FxUnknown_00A09060::Entry>::FxArray(unsigned length)
 {
     if (length == 0)
@@ -1093,6 +1084,8 @@ template <> __forceinline FxArray<FxUnknown_00A09060::Entry>::~FxArray()
     count = 0;
     capacity = 0;
 }
+
+void ConstructInternedNameEntry(FxUnknown_00A09060::Entry *storage, const FxUnknown_00A09060::Entry *source);
 
 static __forceinline void PushBackHashEntry(FxArray<FxUnknown_00A09060::Entry> &array,
                                             const FxUnknown_00A09060::Entry &entry)
@@ -1125,48 +1118,6 @@ static __forceinline void PushBackHashEntry(FxArray<FxUnknown_00A09060::Entry> &
 template <> void FxArray<FxUnknown_00A09060::Entry>::PushBack(const FxUnknown_00A09060::Entry &entry)
 {
     PushBackHashEntry(*this, entry);
-}
-
-template <class Entry> struct HashEntryBuffer
-{
-    Entry *data;
-    unsigned capacity;
-    unsigned count;
-
-    explicit __forceinline HashEntryBuffer(unsigned length)
-        : data(length == 0 ? 0 : static_cast<Entry *>(FxAlloc(length * sizeof(Entry)))), capacity(length), count(0)
-    {
-    }
-    __forceinline ~HashEntryBuffer()
-    {
-        for (unsigned i = 0; i < count; ++i)
-            data[i].~Entry();
-        FxFree(data, capacity * sizeof(Entry));
-    }
-};
-
-template <class Entry, class Bucket> static __forceinline void PushBackTypedHashEntry(Bucket &array, const Entry &entry)
-{
-    if (array.count >= array.capacity)
-    {
-        unsigned length = array.capacity == 0 ? 1 : array.capacity * 2;
-        HashEntryBuffer<Entry> replacement(length);
-        while (replacement.count < array.count)
-        {
-            new (replacement.data + replacement.count) Entry(array.data[replacement.count]);
-            ++replacement.count;
-        }
-        new (replacement.data + replacement.count) Entry(entry);
-        ++replacement.count;
-        FxSwap(array.data, replacement.data);
-        FxSwap(array.capacity, replacement.capacity);
-        FxSwap(array.count, replacement.count);
-    }
-    else
-    {
-        new (array.data + array.count) Entry(entry);
-        ++array.count;
-    }
 }
 
 // Folded with FxArray<FxUnknown_00A09060::Entry>::PushBack at 0x00A15D40.
@@ -1252,6 +1203,48 @@ template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)
         count = length;
     }
     return *ar;
+}
+
+template <class Entry> struct HashEntryBuffer
+{
+    Entry *data;
+    unsigned capacity;
+    unsigned count;
+
+    explicit __forceinline HashEntryBuffer(unsigned length)
+        : data(length == 0 ? 0 : static_cast<Entry *>(FxAlloc(length * sizeof(Entry)))), capacity(length), count(0)
+    {
+    }
+    __forceinline ~HashEntryBuffer()
+    {
+        for (unsigned i = 0; i < count; ++i)
+            data[i].~Entry();
+        FxFree(data, capacity * sizeof(Entry));
+    }
+};
+
+template <class Entry, class Bucket> static __forceinline void PushBackTypedHashEntry(Bucket &array, const Entry &entry)
+{
+    if (array.count >= array.capacity)
+    {
+        unsigned length = array.capacity == 0 ? 1 : array.capacity * 2;
+        HashEntryBuffer<Entry> replacement(length);
+        while (replacement.count < array.count)
+        {
+            new (replacement.data + replacement.count) Entry(array.data[replacement.count]);
+            ++replacement.count;
+        }
+        new (replacement.data + replacement.count) Entry(entry);
+        ++replacement.count;
+        FxSwap(array.data, replacement.data);
+        FxSwap(array.capacity, replacement.capacity);
+        FxSwap(array.count, replacement.count);
+    }
+    else
+    {
+        new (array.data + array.count) Entry(entry);
+        ++array.count;
+    }
 }
 
 // FUNCTION: 0x00A194B0
@@ -1347,6 +1340,20 @@ template <> FxArchive &FxArray<FxMasterBoneListEntry>::Serialize(FxArchive &arch
         replacement.count = ReplaceArrayValue(count, length);
     }
     return archive;
+}
+
+// FUNCTION: 0x00A1A7D0
+template <>
+FxArray<FxFaceGraphNodeUserProperty>::FxArray(const FxArray &other)
+    : FxArrayStorage<FxFaceGraphNodeUserProperty>(&other)
+{
+    while (count < other.count)
+    {
+        const FxFaceGraphNodeUserProperty *source = other.data + count;
+        FxFaceGraphNodeUserProperty *destination = data + count;
+        ::new (destination) FxFaceGraphNodeUserProperty(*source);
+        ++count;
+    }
 }
 
 // FUNCTION: 0x00A1AB10
@@ -1469,6 +1476,7 @@ template <> FxArray<FxCompiledFaceGraphNode>::~FxArray()
     count = 0;
     capacity = 0;
 }
+
 // FUNCTION: 0x00A1BA70
 template <> void FxArray<FxCompiledFaceGraphNode>::Reserve(unsigned n)
 {

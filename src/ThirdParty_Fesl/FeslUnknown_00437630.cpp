@@ -23,7 +23,9 @@
 #include "Fesl/FeslUnknown_0041E270.h"
 #include "Fesl/FeslUnknown_00437050.h"
 #include "Fesl/FeslUnknown_00426370.h"
+
 extern const char *DAT_00BF1E14;
+
 extern const char *DAT_00BF1088;
 
 template <> void eastl::string::RangeInitialize(const char *, const char *);
@@ -42,8 +44,11 @@ __forceinline eastl::basic_string<char, eastl::allocator>::basic_string(const ch
 }
 
 typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
+
 template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
+
 typedef eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry> DefinitionPair;
+
 template <>
 template <>
 DefinitionPair *eastl::copy_impl<false, std::random_access_iterator_tag>::do_copy(DefinitionPair *, DefinitionPair *,
@@ -52,13 +57,19 @@ DefinitionPair *eastl::copy_impl<false, std::random_access_iterator_tag>::do_cop
 template <> void eastl::ListBase<Fesl::AchievementAward, eastl::allocator>::DoClear();
 
 typedef Fesl::AwardResultMapImpl<Fesl::AchievementGrant> AwardResults;
+
 typedef AwardResults::Map ErrorMap;
+
 typedef ErrorMap::base_type ErrorMapBase;
+
 typedef ErrorMapBase::base_type ErrorTree;
 
 template <> ErrorTree::rbtree(const allocator_type &);
+
 template <> ErrorMap::fixed_map();
+
 template <> int &ErrorMapBase::operator[](Fesl::AchievementGrant *const &);
+
 template <> void ErrorTree::DoNukeSubtree(ErrorTree::node_type *);
 
 int FUN_0041E7B0(int type, int key, const char *text);
@@ -70,9 +81,13 @@ template <> inline ErrorMap::fixed_map() : base_type(fixed_allocator_type(mBuffe
 template <> void eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::DoClear();
 
 typedef Fesl::AwardResultMapImpl<Fesl::AchievementAward> IndexedAwardResults;
+
 typedef IndexedAwardResults::Map IndexedAwardErrorMap;
+
 typedef IndexedAwardErrorMap::base_type::base_type IndexedAwardErrorTree;
+
 template <> IndexedAwardErrorMap::fixed_map();
+
 template <> void IndexedAwardErrorTree::DoNukeSubtree(IndexedAwardErrorTree::node_type *);
 
 namespace Fesl
@@ -87,6 +102,7 @@ __forceinline AttributedRecord::AttributedRecord()
     *name = 0;
     displayName = 0;
 }
+
 __forceinline AchievementDefinitionEntry::AchievementDefinitionEntry()
 {
     *key = 0;
@@ -103,6 +119,7 @@ __forceinline AchievementAward::AchievementAward()
     text44[0] = 0;
     index = -1;
 }
+
 static __forceinline void SetAwardIndex(AchievementAward &award, int i)
 {
     AchievementGroupEntry *group = GetAchievementManager()->FindGroup(award.name);
@@ -110,6 +127,114 @@ static __forceinline void SetAwardIndex(AchievementAward &award, int i)
         award.index = i;
 }
 
+} // namespace Fesl
+// The award types instantiated above emit the base deleting destructor.
+// FUNCTION: 0x00436F10 Fesl::AchievementGrantBase::`scalar deleting destructor'
+
+namespace Fesl
+{
+// Asks the achievement service for this group's awards of the local user while connected.
+// FUNCTION: 0x00437050
+void AchievementGroup::vf14()
+{
+    if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
+    {
+        char buffer[256];
+        TxnPacket request(buffer, sizeof(buffer));
+        const char *group = name;
+        AchievementService::Owner owner;
+        owner.id = static_cast<UserInfo *>(static_cast<UserManager *>(DAT_00C1D9E4->GetManager5())->GetCurrentUser())
+                       ->GetUnk88();
+        owner.type = 1;
+        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
+            ->EvalAchievementsByGroup(&request, &owner, &group, 1);
+        AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
+        service->vf00()->Send(&request);
+    }
+}
+
+} // namespace Fesl
+// FUNCTION: 0x004384C0 eastl::ListBase<Fesl::AchievementHistoryEntry, eastl::allocator>::DoClear
+template void eastl::ListBase<Fesl::AchievementHistoryEntry, eastl::allocator>::DoClear();
+
+namespace Fesl
+{
+static __forceinline AchievementDefinitionEntry *FindAward(AchievementManagerImpl &manager, const char *name,
+                                                           const char *group)
+{
+    AchievementGroupEntry *entries = manager.FindGroup(group);
+    if (!entries)
+        return 0;
+    return entries->FindEntry(name);
+}
+
+} // namespace Fesl
+// The award history and attribute record tables (inlined above) emit their deleting destructors here too.
+// FUNCTION: 0x00438F80 Fesl::AchievementHistoryList::`scalar deleting destructor'
+
+namespace Fesl
+{
+static __forceinline AchievementDefinitionEntry *FindDefinition(GroupMap &groups, const char *key)
+{
+    GroupMap::iterator it = groups.begin();
+    GroupMap::iterator end = groups.end();
+    for (; it != end; ++it)
+    {
+        AchievementDefinitionEntry *found = it->second.FindEntry(key);
+        if (found)
+            return found;
+    }
+    return 0;
+}
+
+__forceinline AchievementGrant::AchievementGrant()
+{
+    key[0] = 0;
+    name[0] = 0;
+    count = 0;
+}
+
+static __forceinline void CopyName(char *out, const char *name)
+{
+    if (!name)
+        out[0] = 0;
+    else
+        strncpy(out, name, 32);
+}
+
+} // namespace Fesl
+// FUNCTION: 0x00439480 Fesl::AchievementAward::AchievementAward
+
+namespace Fesl
+{
+// The number of award definitions in this group.
+// FUNCTION: 0x0043A1C0
+int AchievementGroup::vf08()
+{
+    AchievementGroupEntry *group = GetAchievementManager()->FindGroup(name);
+    if (group)
+        return group->entries.size();
+    return 0;
+}
+
+// Looks up one attribute of this group's definition while connected.
+// FUNCTION: 0x0043A200
+bool AchievementGroup::vf10(char *key, char *out, unsigned size)
+{
+    if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
+    {
+        AchievementGroupEntry *group = GetAchievementManager()->FindGroup(name);
+        if (group)
+            return group->GetAttribute(key, out, size);
+    }
+    return false;
+}
+
+} // namespace Fesl
+// FUNCTION: 0x0043A4C0 Fesl::AttributedRecord::`scalar deleting destructor'
+
+namespace Fesl
+{
 // Updates owned awards from an achievement response.
 // FUNCTION: 0x0043AF50
 void AchievementManagerImpl::FUN_0043AF50(TxnPacket *response, int)
@@ -191,6 +316,34 @@ void AchievementManagerImpl::FUN_0043B6F0()
     }
 }
 
+} // namespace Fesl
+// FUNCTION: 0x0043C0A0 Fesl::AchievementGrantList::`scalar deleting destructor'
+
+namespace Fesl
+{
+// The dispatcher stores the x86 virtual member thunk as a single function pointer.
+template <class Method> static __forceinline ListenerList::Callback3 ListenerCallback(Method method)
+{
+    typedef char SingleWordMethod[sizeof(Method) == sizeof(ListenerList::Callback3) ? 1 : -1];
+    ListenerList::Callback3 dispatch;
+    memcpy(&dispatch, &method, sizeof(dispatch));
+    return dispatch;
+}
+
+} // namespace Fesl
+// FUNCTION: 0x0043C0D0 Fesl::AchievementAwardList::`scalar deleting destructor'
+
+// The group definition record: an empty attribute map and name, an empty entry map.
+// FUNCTION: 0x0043C330
+Fesl::AchievementGroupEntry::AchievementGroupEntry()
+{
+    indexed = 0;
+}
+
+// FUNCTION: 0x0043CEF0 Fesl::AchievementGroupEntry::`scalar deleting destructor'
+
+namespace Fesl
+{
 // Applies the count and date from an achievement response.
 // FUNCTION: 0x0043D0E0
 void AchievementManagerImpl::FUN_0043D0E0(TxnPacket *response, int)
@@ -234,15 +387,6 @@ void AchievementManagerImpl::FUN_0043D0E0(TxnPacket *response, int)
         int code = response->GetStatus();
         error = GetAchievementManager()->TranslateError(code);
     }
-}
-
-static __forceinline AchievementDefinitionEntry *FindAward(AchievementManagerImpl &manager, const char *name,
-                                                           const char *group)
-{
-    AchievementGroupEntry *entries = manager.FindGroup(group);
-    if (!entries)
-        return 0;
-    return entries->FindEntry(name);
 }
 
 // Processes achievement results and notifies the registered callbacks.
@@ -304,219 +448,6 @@ void AchievementManagerImpl::FUN_0043D390(TxnPacket *response, AchievementGrantL
 
     list->~AchievementGrantList();
     Allocator::GetInstance()->vf08_Free(list, 2);
-}
-
-static __forceinline AchievementDefinitionEntry *FindDefinition(GroupMap &groups, const char *key)
-{
-    GroupMap::iterator it = groups.begin();
-    GroupMap::iterator end = groups.end();
-    for (; it != end; ++it)
-    {
-        AchievementDefinitionEntry *found = it->second.FindEntry(key);
-        if (found)
-            return found;
-    }
-    return 0;
-}
-
-__forceinline AchievementGrant::AchievementGrant()
-{
-    key[0] = 0;
-    name[0] = 0;
-    count = 0;
-}
-
-static __forceinline void CopyName(char *out, const char *name)
-{
-    if (!name)
-        out[0] = 0;
-    else
-        strncpy(out, name, 32);
-}
-
-// Asks the achievement service for this group's awards of the local user while connected.
-// FUNCTION: 0x00437050
-void AchievementGroup::vf14()
-{
-    if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
-    {
-        char buffer[256];
-        TxnPacket request(buffer, sizeof(buffer));
-        const char *group = name;
-        AchievementService::Owner owner;
-        owner.id = static_cast<UserInfo *>(static_cast<UserManager *>(DAT_00C1D9E4->GetManager5())->GetCurrentUser())
-                       ->GetUnk88();
-        owner.type = 1;
-        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
-            ->EvalAchievementsByGroup(&request, &owner, &group, 1);
-        AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-        service->vf00()->Send(&request);
-    }
-}
-
-// The number of award definitions in this group.
-// FUNCTION: 0x0043A1C0
-int AchievementGroup::vf08()
-{
-    AchievementGroupEntry *group = GetAchievementManager()->FindGroup(name);
-    if (group)
-        return group->entries.size();
-    return 0;
-}
-
-// Looks up one attribute of this group's definition while connected.
-// FUNCTION: 0x0043A200
-bool AchievementGroup::vf10(char *key, char *out, unsigned size)
-{
-    if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
-    {
-        AchievementGroupEntry *group = GetAchievementManager()->FindGroup(name);
-        if (group)
-            return group->GetAttribute(key, out, size);
-    }
-    return false;
-}
-
-// Collects local achievement records and reports or submits the request.
-// FUNCTION: 0x0043E900
-void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owner, const char **names, unsigned count)
-{
-    AchievementGrantList *list =
-        static_cast<AchievementGrantList *>(Allocator::GetInstance()->vf07_Allocate(sizeof(AchievementGrantList), 2));
-    if (list)
-        new (list) AchievementGrantList;
-    for (unsigned i = 0; i < count; ++i)
-    {
-        AchievementGrant item;
-        AchievementDefinitionEntry *entry = FindDefinition(groups, names[i]);
-        if (entry)
-        {
-            CopyName(item.name, entry->key);
-            CopyName(item.key, entry->name);
-            if (owner)
-                item.owner = *owner;
-            list->values.push_back(item);
-        }
-    }
-    AwardResults results;
-    for (int i = 0; i < static_cast<int>(list->Count()); ++i)
-    {
-        AchievementGrant *selected = list->At(i);
-        AchievementDefinitionEntry copy(*FindDefinition(groups, selected->GetName()));
-        if (copy.binary)
-        {
-            if (!copy.count)
-            {
-                ServiceHubImpl *hub = DAT_00C1D9E4;
-                copy.count = 1;
-                static_cast<AchievementManagerImpl *>(hub->GetManager0())->UpsertEntry(copy);
-            }
-            else
-            {
-                AchievementGrant *key = selected;
-                results.errors[key] = -712;
-            }
-        }
-    }
-    bool offline = true;
-    if (FUN_0041E260())
-        offline = FUN_0041E260()->GetConnectionState() != 5 && FUN_0041E260()->GetConnectionState() != 4;
-    if (offline)
-    {
-        FUN_0041E7B0('ACHI', 'EVNG', 0);
-        GetAchievementManager()->lastStatus = 0;
-        typedef void (AchievementManagerListener::*Notify)(AchievementGrantList *, int, AwardResults *);
-        Notify notify = &AchievementManagerListener::OnAchievementListReceived;
-        ++callbacks.dispatchDepth;
-        void **end = callbacks.entries.last;
-        for (void **it = callbacks.entries.first; it != end; ++it)
-            if (*it)
-                (static_cast<AchievementManagerListener *>(*it)->*notify)(list, 0, &results);
-        if (callbacks.extraEntry)
-            (static_cast<AchievementManagerListener *>(callbacks.extraEntry)->*notify)(list, 0, &results);
-        --callbacks.dispatchDepth;
-        list->~AchievementGrantList();
-        Allocator::GetInstance()->vf08_Free(list, 2);
-        return;
-    }
-    else
-    {
-        TxnPacket request;
-        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
-            ->SetAchievements(&request, owner, names, count, &client);
-        typedef void (AchievementManagerImpl::*Completion)(TxnPacket *, AchievementGrantList *);
-        Completion method = &AchievementManagerImpl::FUN_0043D390;
-        AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-        TransactorImpl *dispatcher = service->vf00();
-        dispatcher->SendWithCallback(&request, MemberCallback(this, method), list, 10000);
-    }
-}
-
-// Rebuilds the group's award list from its definitions (one award per definition; online, owned by the current
-// user) and returns it.
-// FUNCTION: 0x00440B50
-void *AchievementGroup::vf0C()
-{
-    awards.values.clear();
-    AchievementGroupEntry definitions;
-    AchievementGroupEntry *group = GetAchievementManager()->FindGroup(name);
-    if (group)
-        definitions = *group;
-    for (eastl::vector_map<eastl::string, AchievementDefinitionEntry>::iterator it = definitions.entries.begin();
-         it != definitions.entries.end();)
-    {
-        AchievementGrant award;
-        CopyName(award.key, it->second.name);
-        CopyName(award.name, it->second.key);
-        award.count = it->second.count;
-        if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
-            award.owner = AchievementService::Owner(
-                static_cast<UserInfo *>(static_cast<UserManager *>(DAT_00C1D9E4->GetManager5())->GetCurrentUser())
-                    ->GetUnk88());
-        if (&it->second.date)
-            award.date = it->second.date;
-        awards.values.push_back(award);
-        ++it;
-    }
-    return &awards;
-}
-
-// Initializes the offline award IDs from the title configuration.
-// FUNCTION: 0x00441F80
-void AchievementManagerImpl::vf04()
-{
-    TitleParametersImpl *title = DAT_00C1DA08;
-    const AchievementManagerParameters *params =
-        static_cast<const AchievementManagerParameters *>(title->GetAchievementManagerParameters());
-    const AchievementManagerParameters::OfflineAwardId *ids = params->GetOfflineAwardIds();
-    unsigned count = params->GetOfflineAwardIdCount();
-    strcpy(client.GetText(), DAT_00BF1088);
-    if (!FUN_004419B0(ids, count))
-        state = 2;
-}
-
-// Advances a successful request or records its mapped error code.
-// FUNCTION: 0x00442090
-void AchievementManagerImpl::FUN_00442090(TxnPacket *response, int)
-{
-    if (!response->HasError())
-    {
-        FUN_00441FE0();
-        return;
-    }
-    state = 5;
-    int status = response->GetStatus();
-    AchievementManagerImpl *manager = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-    error = manager->TranslateError(status);
-}
-
-// The dispatcher stores the x86 virtual member thunk as a single function pointer.
-template <class Method> static __forceinline ListenerList::Callback3 ListenerCallback(Method method)
-{
-    typedef char SingleWordMethod[sizeof(Method) == sizeof(ListenerList::Callback3) ? 1 : -1];
-    ListenerList::Callback3 dispatch;
-    memcpy(&dispatch, &method, sizeof(dispatch));
-    return dispatch;
 }
 
 // Collects matching achievement records and dispatches a revoke request.
@@ -667,6 +598,110 @@ void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
     }
 }
 
+// Collects local achievement records and reports or submits the request.
+// FUNCTION: 0x0043E900
+void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owner, const char **names, unsigned count)
+{
+    AchievementGrantList *list =
+        static_cast<AchievementGrantList *>(Allocator::GetInstance()->vf07_Allocate(sizeof(AchievementGrantList), 2));
+    if (list)
+        new (list) AchievementGrantList;
+    for (unsigned i = 0; i < count; ++i)
+    {
+        AchievementGrant item;
+        AchievementDefinitionEntry *entry = FindDefinition(groups, names[i]);
+        if (entry)
+        {
+            CopyName(item.name, entry->key);
+            CopyName(item.key, entry->name);
+            if (owner)
+                item.owner = *owner;
+            list->values.push_back(item);
+        }
+    }
+    AwardResults results;
+    for (int i = 0; i < static_cast<int>(list->Count()); ++i)
+    {
+        AchievementGrant *selected = list->At(i);
+        AchievementDefinitionEntry copy(*FindDefinition(groups, selected->GetName()));
+        if (copy.binary)
+        {
+            if (!copy.count)
+            {
+                ServiceHubImpl *hub = DAT_00C1D9E4;
+                copy.count = 1;
+                static_cast<AchievementManagerImpl *>(hub->GetManager0())->UpsertEntry(copy);
+            }
+            else
+            {
+                AchievementGrant *key = selected;
+                results.errors[key] = -712;
+            }
+        }
+    }
+    bool offline = true;
+    if (FUN_0041E260())
+        offline = FUN_0041E260()->GetConnectionState() != 5 && FUN_0041E260()->GetConnectionState() != 4;
+    if (offline)
+    {
+        FUN_0041E7B0('ACHI', 'EVNG', 0);
+        GetAchievementManager()->lastStatus = 0;
+        typedef void (AchievementManagerListener::*Notify)(AchievementGrantList *, int, AwardResults *);
+        Notify notify = &AchievementManagerListener::OnAchievementListReceived;
+        ++callbacks.dispatchDepth;
+        void **end = callbacks.entries.last;
+        for (void **it = callbacks.entries.first; it != end; ++it)
+            if (*it)
+                (static_cast<AchievementManagerListener *>(*it)->*notify)(list, 0, &results);
+        if (callbacks.extraEntry)
+            (static_cast<AchievementManagerListener *>(callbacks.extraEntry)->*notify)(list, 0, &results);
+        --callbacks.dispatchDepth;
+        list->~AchievementGrantList();
+        Allocator::GetInstance()->vf08_Free(list, 2);
+        return;
+    }
+    else
+    {
+        TxnPacket request;
+        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
+            ->SetAchievements(&request, owner, names, count, &client);
+        typedef void (AchievementManagerImpl::*Completion)(TxnPacket *, AchievementGrantList *);
+        Completion method = &AchievementManagerImpl::FUN_0043D390;
+        AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
+        TransactorImpl *dispatcher = service->vf00();
+        dispatcher->SendWithCallback(&request, MemberCallback(this, method), list, 10000);
+    }
+}
+
+// Rebuilds the group's award list from its definitions (one award per definition; online, owned by the current
+// user) and returns it.
+// FUNCTION: 0x00440B50
+void *AchievementGroup::vf0C()
+{
+    awards.values.clear();
+    AchievementGroupEntry definitions;
+    AchievementGroupEntry *group = GetAchievementManager()->FindGroup(name);
+    if (group)
+        definitions = *group;
+    for (eastl::vector_map<eastl::string, AchievementDefinitionEntry>::iterator it = definitions.entries.begin();
+         it != definitions.entries.end();)
+    {
+        AchievementGrant award;
+        CopyName(award.key, it->second.name);
+        CopyName(award.name, it->second.key);
+        award.count = it->second.count;
+        if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
+            award.owner = AchievementService::Owner(
+                static_cast<UserInfo *>(static_cast<UserManager *>(DAT_00C1D9E4->GetManager5())->GetCurrentUser())
+                    ->GetUnk88());
+        if (&it->second.date)
+            award.date = it->second.date;
+        awards.values.push_back(award);
+        ++it;
+    }
+    return &awards;
+}
+
 // Reconciles the returned achievement definitions and requests their counts.
 // FUNCTION: 0x00441450
 void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
@@ -747,28 +782,41 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
         error = manager->TranslateError(code);
     }
 }
+
+// Initializes the offline award IDs from the title configuration.
+// FUNCTION: 0x00441F80
+void AchievementManagerImpl::vf04()
+{
+    TitleParametersImpl *title = DAT_00C1DA08;
+    const AchievementManagerParameters *params =
+        static_cast<const AchievementManagerParameters *>(title->GetAchievementManagerParameters());
+    const AchievementManagerParameters::OfflineAwardId *ids = params->GetOfflineAwardIds();
+    unsigned count = params->GetOfflineAwardIdCount();
+    strcpy(client.GetText(), DAT_00BF1088);
+    if (!FUN_004419B0(ids, count))
+        state = 2;
+}
+
 } // namespace Fesl
-
-// The award types instantiated above emit the base deleting destructor.
-// FUNCTION: 0x00436F10 Fesl::AchievementGrantBase::`scalar deleting destructor'
-
-// The award history and attribute record tables (inlined above) emit their deleting destructors here too.
-// FUNCTION: 0x00438F80 Fesl::AchievementHistoryList::`scalar deleting destructor'
-// FUNCTION: 0x0043A4C0 Fesl::AttributedRecord::`scalar deleting destructor'
-// FUNCTION: 0x0043C0A0 Fesl::AchievementGrantList::`scalar deleting destructor'
-// FUNCTION: 0x0043CEF0 Fesl::AchievementGroupEntry::`scalar deleting destructor'
-// FUNCTION: 0x0043C0D0 Fesl::AchievementAwardList::`scalar deleting destructor'
-// FUNCTION: 0x00439480 Fesl::AchievementAward::AchievementAward
-
-// FUNCTION: 0x004384C0 eastl::ListBase<Fesl::AchievementHistoryEntry, eastl::allocator>::DoClear
-template void eastl::ListBase<Fesl::AchievementHistoryEntry, eastl::allocator>::DoClear();
-
 const char *DAT_00BF1E14 = "display_name";
+
 const char *DAT_00BF1088 = "gclient";
 
-// The group definition record: an empty attribute map and name, an empty entry map.
-// FUNCTION: 0x0043C330
-Fesl::AchievementGroupEntry::AchievementGroupEntry()
+namespace Fesl
 {
-    indexed = 0;
+// Advances a successful request or records its mapped error code.
+// FUNCTION: 0x00442090
+void AchievementManagerImpl::FUN_00442090(TxnPacket *response, int)
+{
+    if (!response->HasError())
+    {
+        FUN_00441FE0();
+        return;
+    }
+    state = 5;
+    int status = response->GetStatus();
+    AchievementManagerImpl *manager = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+    error = manager->TranslateError(status);
 }
+
+} // namespace Fesl

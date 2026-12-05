@@ -33,6 +33,14 @@ template <> void FixedArray<float>::Resize(unsigned int count)
     }
 }
 
+template <> void FixedArray<unsigned int>::Resize(unsigned int count);
+
+// FUNCTION: 0x00750FD0 FixedArray<void *>::Copy
+template void FixedArray<void *>::Copy(const FixedArray &source, unsigned int count);
+
+// FUNCTION: 0x00751040 FixedArray<void *>::FixedArray
+template FixedArray<void *>::FixedArray(const FixedArray &other);
+
 // FUNCTION: 0x007CB2F0
 template <> void FixedArray<unsigned int>::Resize(unsigned int count)
 {
@@ -60,9 +68,3 @@ template <> void FixedArray<unsigned int>::Resize(unsigned int count)
         Free();
     }
 }
-
-// FUNCTION: 0x00750FD0 FixedArray<void *>::Copy
-template void FixedArray<void *>::Copy(const FixedArray &source, unsigned int count);
-
-// FUNCTION: 0x00751040 FixedArray<void *>::FixedArray
-template FixedArray<void *>::FixedArray(const FixedArray &other);

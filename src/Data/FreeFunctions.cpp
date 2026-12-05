@@ -11,16 +11,7 @@ __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, Smar
     return value;
 }
 
-// From src/Data/0x004B1BF0_SmartData_Attribute_GetText.cpp
-// FUNCTION: 0x004B1BF0
-template <>
-inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText()
-{
-    ECBase::ECString text;
-    unsigned int value = Get();
-    FormatUIntToWString(&value, &text);
-    return text;
-}
+template <> ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText();
 
 template <>
 __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::Get() const
@@ -29,16 +20,7 @@ __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, Expl
     return value;
 }
 
-// From src/Data/0x00613AB0_SmartData_Attribute_GetText.cpp
-// FUNCTION: 0x00613AB0
-template <>
-inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    unsigned int value = Get();
-    FormatUIntToWString(&value, &result);
-    return result;
-}
+template <> ECBase::ECString SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::GetText();
 
 template <>
 __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Get() const throw()
@@ -70,6 +52,28 @@ inline __declspec(noinline) ECBase::ECString SmartData::Attribute<AbilityInstanc
 {
     ECBase::ECString result;
     IntegerToECString(reinterpret_cast<int>(Get()), &result);
+    return result;
+}
+
+// From src/Data/0x004B1BF0_SmartData_Attribute_GetText.cpp
+// FUNCTION: 0x004B1BF0
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText()
+{
+    ECBase::ECString text;
+    unsigned int value = Get();
+    FormatUIntToWString(&value, &text);
+    return text;
+}
+
+// From src/Data/0x00613AB0_SmartData_Attribute_GetText.cpp
+// FUNCTION: 0x00613AB0
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    unsigned int value = Get();
+    FormatUIntToWString(&value, &result);
     return result;
 }
 

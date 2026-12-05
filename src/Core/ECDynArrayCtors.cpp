@@ -27,8 +27,29 @@ template ECDynArray<Resource>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x004F3B40 ECBase::ECDynArray<Graphics::DeviceStatePair>::ECDynArray
 template ECDynArray<Graphics::DeviceStatePair>::ECDynArray(unsigned int);
+
 // the same body, folded
 template ECDynArray<TexManager::PoolEntry>::ECDynArray(unsigned int);
+
+template ECDynArray<Gff4::ListReader>::ECDynArray(unsigned int);
+
+// the same 12-byte body, folded
+template ECDynArray<EC::Cutscene::Actor::ActionFrameBufferEffect::Key>::ECDynArray(unsigned int);
+
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<D3DDriver::ShaderMember> &v, unsigned int n)
+{
+    v.resize(n);
+}
+
+} // namespace ECBase
+template ECDynArray<D3DDriver::ShaderMember>::ECDynArray(unsigned int);
+
+template ECDynArray<Eclipse::GroupedInputMappings::Mapping>::ECDynArray(unsigned int);
+
+// FUNCTION: 0x004F7F00 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear
+template void ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear(bool);
 
 // FUNCTION: 0x0058E2D0 ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::ECDynArray
 template ECDynArray<GraphicsStructures::ClothAttachment>::ECDynArray(unsigned int);
@@ -39,12 +60,8 @@ template ECDynArray<SmartData::TokenPath>::ECDynArray(unsigned int);
 // FUNCTION: 0x005E7D10 ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::ECDynArray
 template ECDynArray<ECDynArray<ECString> >::ECDynArray(unsigned int);
 
-template ECDynArray<Gff4::ListReader>::ECDynArray(unsigned int);
-
 // FUNCTION: 0x006827E0 ECBase::ECDynArray<PooledVfx>::ECDynArray
 template ECDynArray<PooledVfx>::ECDynArray(unsigned int);
-// the same 12-byte body, folded
-template ECDynArray<EC::Cutscene::Actor::ActionFrameBufferEffect::Key>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x007D6E40 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::ECDynArray
 template ECDynArray<EC::Cutscene::Actor::ClipRecord>::ECDynArray(unsigned int);
@@ -52,24 +69,11 @@ template ECDynArray<EC::Cutscene::Actor::ClipRecord>::ECDynArray(unsigned int);
 // FUNCTION: 0x007D7940 ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::ECDynArray
 template ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::ECDynArray(unsigned int);
 
-// FUNCTION: 0x00872870 ECBase::ECDynArray<D3DDriver::ShaderMember>::ECDynArray
-template __declspec(noinline) void std::vector<D3DDriver::ShaderMember>::resize(size_type);
-namespace ECBase
-{
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<D3DDriver::ShaderMember> &v, unsigned int n)
-{
-    v.resize(n);
-}
-} // namespace ECBase
-template ECDynArray<D3DDriver::ShaderMember>::ECDynArray(unsigned int);
-
-template ECDynArray<Eclipse::GroupedInputMappings::Mapping>::ECDynArray(unsigned int);
-
-// FUNCTION: 0x004F7F00 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear
-template void ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear(bool);
-
 // FUNCTION: 0x007D79C0 ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::Clear
 template void ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::Clear(bool);
+
+// FUNCTION: 0x00872870 ECBase::ECDynArray<D3DDriver::ShaderMember>::ECDynArray
+template __declspec(noinline) void std::vector<D3DDriver::ShaderMember>::resize(size_type);
 
 // FUNCTION: 0x00A48130 ECBase::ECDynArray<Vector3>::Clear
 template void ECDynArray<Vector3>::Clear(bool);

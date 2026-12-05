@@ -26,44 +26,66 @@
 #include <string.h>
 
 typedef eastl::list<Fesl::AchievementHistoryEntry> HistoryEntryList;
+
 typedef eastl::list<Fesl::AwardHistoryRecord> AwardHistoryRecordList;
+
 typedef eastl::list<Fesl::AchievementGrant> GrantList;
+
 typedef eastl::list<Fesl::AchievementAward> AwardList;
+
 typedef eastl::list<Fesl::AchievementGroup> GroupList;
 
 typedef bool(__cdecl *HistoryOrder)(Fesl::AchievementHistoryEntry, Fesl::AchievementHistoryEntry);
+
 typedef bool(__cdecl *RecordOrder)(Fesl::AwardHistoryRecord, Fesl::AwardHistoryRecord);
+
 typedef bool(__cdecl *GrantOrder)(Fesl::AchievementGrant, Fesl::AchievementGrant);
+
 typedef bool(__cdecl *GroupOrder)(Fesl::AchievementGroup, Fesl::AchievementGroup);
 
 template <> void eastl::ListBase<Fesl::AchievementHistoryEntry, eastl::allocator>::DoClear();
+
 template <> void eastl::ListBase<Fesl::AwardHistoryRecord, eastl::allocator>::DoClear();
+
 template <> HistoryEntryList &HistoryEntryList::operator=(const HistoryEntryList &);
+
 template <> AwardHistoryRecordList &AwardHistoryRecordList::operator=(const AwardHistoryRecordList &);
+
 template <> void eastl::insertion_sort(HistoryEntryList::iterator, HistoryEntryList::iterator, HistoryOrder);
+
 template <> void eastl::insertion_sort(AwardHistoryRecordList::iterator, AwardHistoryRecordList::iterator, RecordOrder);
+
 template <> void eastl::insertion_sort(GrantList::iterator, GrantList::iterator, GrantOrder);
+
 template <> void eastl::insertion_sort(GroupList::iterator, GroupList::iterator, GroupOrder);
 
 int FUN_004372D0(const Fesl::AchievementGrant *, const Fesl::AchievementGrant *);
+
 int FUN_004373A0(const Fesl::AchievementAward *, const Fesl::AchievementAward *);
+
 int FUN_00437500(const Fesl::AchievementHistoryEntry *, const Fesl::AchievementHistoryEntry *);
 
 namespace Fesl
 {
 bool __cdecl FUN_00437BB0(AchievementHistoryEntry a, AchievementHistoryEntry b);
+
 bool __cdecl FUN_00437BD0(AwardHistoryRecord a, AwardHistoryRecord b);
+
 bool __cdecl FUN_004395A0(AchievementGrant a, AchievementGrant b);
+
 bool __cdecl FUN_004395E0(AchievementAward a, AchievementAward b);
 
 AchievementGrantList::Compare PTR_FUN_00BF1E00 = ::FUN_004372D0;
-int(__cdecl *PTR_FUN_00BF1E0C)(const AchievementHistoryEntry *, const AchievementHistoryEntry *) = ::FUN_00437500;
-AwardHistoryList::Compare DAT_00BF1E10 = reinterpret_cast<AwardHistoryList::Compare>(::FUN_00437500);
-} // namespace Fesl
 
+int(__cdecl *PTR_FUN_00BF1E0C)(const AchievementHistoryEntry *, const AchievementHistoryEntry *) = ::FUN_00437500;
+
+AwardHistoryList::Compare DAT_00BF1E10 = reinterpret_cast<AwardHistoryList::Compare>(::FUN_00437500);
+
+} // namespace Fesl
 extern int(__cdecl *DAT_00BF1E08)(const Fesl::AchievementAward *, const Fesl::AchievementAward *);
 
 Fesl::AchievementGroupList::Compare DAT_00BF1E04 = reinterpret_cast<Fesl::AchievementGroupList::Compare>(FUN_004373A0);
+
 bool FUN_0043CD40(Fesl::AchievementGroup, Fesl::AchievementGroup) throw();
 
 static __forceinline bool IsUserId(__int64 id, const Fesl::UserInfo *user)
@@ -91,6 +113,7 @@ struct AwardOwnerFields
 {
     int a, b, c, d;
 };
+
 struct AwardRecordSource
 {
     int a, b, c, d;
@@ -135,11 +158,13 @@ struct HistoryLinks
     HistoryLinks *next;
     HistoryLinks *prev;
 };
+
 struct FeslHistoryNode
 {
     HistoryLinks links;
     Fesl::AchievementHistoryEntry value;
 };
+
 struct RawHistoryList
 {
     HistoryLinks head;
@@ -159,15 +184,18 @@ static __forceinline TransactorImpl *Transactions()
 }
 
 typedef void (Fesl::AchievementGrant::*AwardCompletion)(Fesl::TxnPacket *, int);
+
 static __forceinline Fesl::MemberCallback AwardCallback(Fesl::AchievementGrant *award, AwardCompletion method)
 {
     Fesl::MemberCallback callback;
     callback.Init(::FUN_00437B40, award, &method, sizeof(method));
     return callback;
 }
+
 typedef bool (ErrorQueue::*QueueCallback)(int code, Fesl::MemberCallback callback, unsigned context);
 
 typedef void (Fesl::AchievementGroup::*GroupCompletion)(Fesl::TxnPacket *, int);
+
 static __forceinline Fesl::MemberCallback GroupCallback(Fesl::AchievementGroup *group, GroupCompletion method)
 {
     Fesl::MemberCallback callback;
@@ -386,9 +414,6 @@ void FeslObjectImpl::FUN_00438C30(Fesl::TxnPacket *owner, int unused)
 }
 
 // FUNCTION: 0x00438FB0 Fesl::AchievementGrant::~AchievementGrant
-// FUNCTION: 0x00439620 Fesl::AchievementGrant::`scalar deleting destructor'
-// FUNCTION: 0x004392B0 Fesl::AchievementAward::~AchievementAward
-// FUNCTION: 0x00439930 Fesl::AchievementAward::`scalar deleting destructor'
 
 // FUNCTION: 0x00439030
 void Fesl::AchievementGrant::vf2C()
@@ -440,6 +465,8 @@ void Fesl::AchievementGrant::FUN_00439050(Fesl::TxnPacket *owner, int unused)
     }
 }
 
+// FUNCTION: 0x004392B0 Fesl::AchievementAward::~AchievementAward
+
 // FUNCTION: 0x00439350
 void Fesl::AchievementAward::vf2C(AchievementService::DateRange *range)
 {
@@ -465,6 +492,8 @@ bool __cdecl Fesl::FUN_004395E0(AchievementAward a, AchievementAward b)
 {
     return DAT_00BF1E08(&a, &b) < 0;
 }
+
+// FUNCTION: 0x00439620 Fesl::AchievementGrant::`scalar deleting destructor'
 
 // FUNCTION: 0x00439640
 void Fesl::AchievementGrant::vf24(AchievementService::DateRange *range)
@@ -527,6 +556,8 @@ void Fesl::AchievementGroup::vf18(AchievementService::DateRange *range)
     TransactorImpl *dispatcher = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00();
     dispatcher->SendWithCallback(&request, GroupCallback(this, &AchievementGroup::FUN_00439160), 0, 10000);
 }
+
+// FUNCTION: 0x00439930 Fesl::AchievementAward::`scalar deleting destructor'
 
 // FUNCTION: 0x00439E70
 Fesl::AchievementGrant &Fesl::AchievementGrant::operator=(const AchievementGrant &other)

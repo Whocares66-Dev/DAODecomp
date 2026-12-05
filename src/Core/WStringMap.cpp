@@ -5,11 +5,14 @@
 namespace EclipsePrivate
 {
 struct CategoryData;
-}
+
+} // namespace EclipsePrivate
 struct CategoryDuckingEvent;
+
 class SoundEventInstance;
 
 typedef WStringMap<ECBase::ECString *> OwnedStringMap;
+
 typedef OwnedStringMap::Map::_Mybase OwnedStringTree;
 
 // The library's std::map<std::wstring,unsigned int>::insert:
@@ -36,6 +39,16 @@ void dao_emit_WStringMap_void_ptr(WStringMap<void *> *p, const ECBase::ECString 
     p->Insert(key, value);
 }
 
+template <> void OwnedStringMap::ClearAndDeleteValues();
+
+template <class T> T &WStringMap<T>::GetFoundValue(const FindResult &result)
+{
+    return result.found ? result.it->second : defaultValue;
+}
+
+// FUNCTION: 0x005B78D0 WStringMap<ECBase::ECString>::GetFoundValue
+template ECBase::ECString &WStringMap<ECBase::ECString>::GetFoundValue(const FindResult &result);
+
 // FUNCTION: 0x005C3FC0
 template <> void OwnedStringMap::ClearAndDeleteValues()
 {
@@ -46,16 +59,12 @@ template <> void OwnedStringMap::ClearAndDeleteValues()
     map.clear();
 }
 
-template <class T> T &WStringMap<T>::GetFoundValue(const FindResult &result)
-{
-    return result.found ? result.it->second : defaultValue;
-}
-
-// FUNCTION: 0x005B78D0 WStringMap<ECBase::ECString>::GetFoundValue
-template ECBase::ECString &WStringMap<ECBase::ECString>::GetFoundValue(const FindResult &result);
 template EclipsePrivate::CategoryData *&WStringMap<EclipsePrivate::CategoryData *>::GetFoundValue(
     const FindResult &result);
+
 template CategoryDuckingEvent *&WStringMap<CategoryDuckingEvent *>::GetFoundValue(const FindResult &result);
+
 template AnimBase::TreeClipCache *&WStringMap<AnimBase::TreeClipCache *>::GetFoundValue(const FindResult &result);
+
 template ECBase::ECDynArray<SoundEventInstance *>
     *&WStringMap<ECBase::ECDynArray<SoundEventInstance *> *>::GetFoundValue(const FindResult &result);

@@ -52,17 +52,26 @@
 #include "Fesl/FeslUnknown_0042A320.h"
 
 extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
+
 Fesl::HandlerKey DAT_00BF17C8 = {"", 0, 0};
+
 Fesl::HandlerKey DAT_00BF172C = {"", 0, 0};
+
 Fesl::HandlerKey DAT_00BF1738 = {"", 0, 0};
+
 Fesl::HandlerKey DAT_00BF1744 = {"", 0, 0};
 
 using Fesl::TxnPacket;
+
 typedef TransactorImpl::Transactions::base_type TransactionVector;
+
 typedef eastl::VectorBase<Fesl::PendingTransaction, TransactorImpl::Transactions::fixed_allocator_type>
     TransactionVectorBase;
+
 template <> void TransactionVector::DoDestroyValues(value_type *first, value_type *last);
+
 template <> Fesl::PendingTransaction *TransactionVectorBase::DoAllocate(size_type n);
+
 template <> void TransactionVectorBase::DoFree(Fesl::PendingTransaction *p, size_type n);
 
 __forceinline Fesl::IntrusiveList::IntrusiveList() : count(0), head(0), tail(0)
@@ -86,6 +95,7 @@ static __forceinline void ClearPendingTransaction(Fesl::PendingTransaction *p)
     p->statusCallback.Clear();
     p->debugError = 0;
 }
+
 int FUN_0042F420(TxnPacket *packet, const char *direction, Fesl::AriesConnection *transport);
 
 __forceinline Fesl::TxnPacket::TxnPacket()
@@ -118,8 +128,8 @@ __forceinline bool Fesl::TxnPacket::HasChunks() const
 namespace Fesl
 {
 extern HandlerKey g_chunkCmdGetNextChunk;
-} // namespace Fesl
 
+} // namespace Fesl
 // From src/ThirdParty_Fesl/0x00420820_FUN_00420820.cpp
 // FUNCTION: 0x00420820
 void TransactorImpl::OnConnected()
@@ -200,7 +210,6 @@ void TransactorImpl::FUN_004209F0(Fesl::PendingTransaction *transaction, unsigne
 
 // ~TransactorImpl inlines the interface destructor, so its vftable and scalar deleting destructor come from here.
 // FUNCTION: 0x00423180 Fesl::Transactor::`scalar deleting destructor'
-// FUNCTION: 0x0042FB40 TransactorImpl::`scalar deleting destructor'
 
 // FUNCTION: 0x00424A80
 TransactorImpl::Slot *TransactorImpl::FUN_00424A80(const char *name)
@@ -415,21 +424,6 @@ typedef eastl::generic_iterator<Fesl::PendingTransaction *, void> TransactionIte
 template TransactionIterator eastl::uninitialized_copy_impl<TransactionIterator, TransactionIterator>(
     TransactionIterator, TransactionIterator, TransactionIterator, eastl::false_type);
 
-inline void *Fesl::IntrusiveList::Append(unsigned bytes)
-{
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    Node *node = static_cast<Node *>(DAT_00C1D9E0->vf07_Allocate(bytes + sizeof(Node), 0));
-    node->next = 0;
-    if (!tail)
-        head = node;
-    else
-        tail->next = node;
-    ++count;
-    tail = node;
-    return node + 1;
-}
-
 // Splits a base64 payload into queued packets of the configured fragment size.
 // FUNCTION: 0x00429C00
 int TransactorImpl::FUN_00429C00(TxnPacket *input)
@@ -486,29 +480,19 @@ int TransactorImpl::FUN_00429C00(TxnPacket *input)
     return 0;
 }
 
-static __forceinline bool Valid(const FeslCallback &cb)
+inline void *Fesl::IntrusiveList::Append(unsigned bytes)
 {
-    return cb.prefix.dispatchThunk || cb.prefix.callbackFunction;
-}
-
-static __forceinline void Dispatch(FeslCallback cb, TxnPacket *data, const void *bytes, unsigned size)
-{
-    Fesl::MemberCallback mcb;
-    memcpy(&mcb, &cb, sizeof(mcb));
-    if (mcb.statusDispatch)
-        mcb.statusDispatch(&mcb, data, bytes, size);
-    else if (mcb.storage.statusPlain)
-        mcb.storage.statusPlain(data, bytes, size);
-}
-
-static __forceinline void Dispatch(FeslCallback cb, TxnPacket *data, int arg)
-{
-    Fesl::MemberCallback mcb;
-    memcpy(&mcb, &cb, sizeof(mcb));
-    if (mcb.packetDispatch)
-        mcb.packetDispatch(&mcb, data, arg);
-    else if (mcb.storage.packetPlain)
-        mcb.storage.packetPlain(data, arg);
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    Node *node = static_cast<Node *>(DAT_00C1D9E0->vf07_Allocate(bytes + sizeof(Node), 0));
+    node->next = 0;
+    if (!tail)
+        head = node;
+    else
+        tail->next = node;
+    ++count;
+    tail = node;
+    return node + 1;
 }
 
 // Handles a request timeout and dispatches its callback if present.
@@ -540,6 +524,31 @@ void TransactorImpl::FUN_00429F00(Fesl::PendingTransaction *transaction, int sta
         DAT_00C1D9E8->Printf(0, "TID %i --- ignored timeout\n", transaction->id);
         FUN_00425060(transaction);
     }
+}
+
+static __forceinline bool Valid(const FeslCallback &cb)
+{
+    return cb.prefix.dispatchThunk || cb.prefix.callbackFunction;
+}
+
+static __forceinline void Dispatch(FeslCallback cb, TxnPacket *data, const void *bytes, unsigned size)
+{
+    Fesl::MemberCallback mcb;
+    memcpy(&mcb, &cb, sizeof(mcb));
+    if (mcb.statusDispatch)
+        mcb.statusDispatch(&mcb, data, bytes, size);
+    else if (mcb.storage.statusPlain)
+        mcb.storage.statusPlain(data, bytes, size);
+}
+
+static __forceinline void Dispatch(FeslCallback cb, TxnPacket *data, int arg)
+{
+    Fesl::MemberCallback mcb;
+    memcpy(&mcb, &cb, sizeof(mcb));
+    if (mcb.packetDispatch)
+        mcb.packetDispatch(&mcb, data, arg);
+    else if (mcb.storage.packetPlain)
+        mcb.storage.packetPlain(data, arg);
 }
 
 // FUNCTION: 0x0042A320
@@ -578,6 +587,12 @@ static __forceinline Fesl::PendingTransaction *FindPendingTransaction(Transactor
     return 0;
 }
 
+// FUNCTION: 0x0042E340
+void TransactorImpl::FUN_0042E340(int value)
+{
+    FUN_00429F00(FindPendingTransaction(this, value), -0x68);
+}
+
 template <class T> __forceinline const T &maxval(const T &a, const T &b)
 {
     return a < b ? b : a;
@@ -587,12 +602,6 @@ static __forceinline char *copyRange(const char *first, const char *last, char *
 {
     memmove(out, first, last - first);
     return out + (last - first);
-}
-
-// FUNCTION: 0x0042E340
-void TransactorImpl::FUN_0042E340(int value)
-{
-    FUN_00429F00(FindPendingTransaction(this, value), -0x68);
 }
 
 // FUNCTION: 0x0042E390
@@ -611,16 +620,6 @@ void TransactorImpl::CancelByOwner(const void *owner)
             }
         }
     }
-}
-
-// Deletes the notifier, clears the list, and destroys the transaction array.
-// From src/ThirdParty_Fesl/0x0042EFF0_FUN_0042EFF0.cpp
-// FUNCTION: 0x0042EFF0
-TransactorImpl::~TransactorImpl()
-{
-    delete stateNotifier;
-    stateNotifier = 0;
-    list.Clear();
 }
 
 struct Wrapper
@@ -684,8 +683,15 @@ template void TransactionVector::reserve(TransactionVector::size_type count);
 // FUNCTION: 0x0042EE30 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::DoInsertValue
 template void TransactionVector::DoInsertValue(iterator position, const value_type &value);
 
-// FUNCTION: 0x0042F740 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::push_back
-template void TransactionVector::push_back();
+// Deletes the notifier, clears the list, and destroys the transaction array.
+// From src/ThirdParty_Fesl/0x0042EFF0_FUN_0042EFF0.cpp
+// FUNCTION: 0x0042EFF0
+TransactorImpl::~TransactorImpl()
+{
+    delete stateNotifier;
+    stateNotifier = 0;
+    list.Clear();
+}
 
 struct Buffers
 {
@@ -851,6 +857,9 @@ void TransactorImpl::Idle(int now)
     }
 }
 
+// FUNCTION: 0x0042F740 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::push_back
+template void TransactionVector::push_back();
+
 // Initializes the transactor's 32 handler slots and fills its transaction array to the configured count.
 // FUNCTION: 0x0042FA30
 TransactorImpl::TransactorImpl(ServiceHubImpl *hub)
@@ -880,6 +889,8 @@ TransactorImpl::TransactorImpl(ServiceHubImpl *hub)
     stateNotifier = Fesl::FUN_00423620();
     dispatchDepth = 0;
 }
+
+// FUNCTION: 0x0042FB40 TransactorImpl::`scalar deleting destructor'
 
 // FUNCTION: 0x0042FB90
 int TransactorImpl::FUN_0042FB90(Fesl::TxnPacket *obj, const char *arg)

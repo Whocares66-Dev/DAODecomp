@@ -1,7 +1,6 @@
 #include "CCameraFixedPolicy.h"
 #include "EC/ChunkViewer.h"
 #include "EC/IndoorStreamPolicy.h"
-
 #include <math.h>
 
 // From src/Camera/0x005CB860_CCameraFixedPolicy_Decide.cpp
@@ -44,7 +43,9 @@ void CCameraFixedPolicy::Decide(Layout *param1, EC::ChunkViewer *param2, Chunk *
     *out = p[count - 1].value;
 }
 
-// From src/Camera/0x005CB9B0_CCameraFixedPolicy_CCameraFixedPolicy.cpp
+// FUNCTION: 0x005CB950 ECBase::ECDynArray<CCameraFixedPolicy::Threshold>::ECDynArray
+template ECBase::ECDynArray<CCameraFixedPolicy::Threshold>::ECDynArray(unsigned int);
+
 #pragma inline_depth(0)
 // FUNCTION: 0x005CB9B0
 CCameraFixedPolicy::CCameraFixedPolicy() : ILayoutPolicy(2), thresholds(0)
@@ -61,6 +62,3 @@ void CCameraFixedPolicy::AddThreshold(int value, float distance)
     t.value = value;
     thresholds.push_back(t);
 }
-
-// FUNCTION: 0x005CB950 ECBase::ECDynArray<CCameraFixedPolicy::Threshold>::ECDynArray
-template ECBase::ECDynArray<CCameraFixedPolicy::Threshold>::ECDynArray(unsigned int);
