@@ -70,7 +70,8 @@ struct RoomModelUseCompare : stdext::hash_compare<RoomModelUse>
 
     bool operator()(const RoomModelUse &left, const RoomModelUse &right) const
     {
-        return (*this)(left) < (*this)(right);
+        return const_cast<ECBase::ECString &>(left.name).LowerCaseCrc32() <
+               const_cast<ECBase::ECString &>(right.name).LowerCaseCrc32();
     }
 };
 

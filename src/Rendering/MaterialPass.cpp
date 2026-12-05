@@ -42,6 +42,23 @@ Graphics::MaterialParameterBlock::Range ECBase::ECDynArray<Graphics::MaterialPar
 // FUNCTION: 0x00ACF250 `dynamic initializer for 'ECBase::ECDynArray<Graphics::ParamRange>::s_default''
 template <> Graphics::ParamRange ECBase::ECDynArray<Graphics::ParamRange>::s_default = Graphics::ParamRange();
 
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Graphics::ParamRange> &v, unsigned int n)
+{
+    Graphics::ParamRange filler;
+    v.resize(n, filler);
+}
+
+template <>
+__forceinline void ECDynArrayResize(std::vector<Graphics::MaterialParameterBlock::Range> &v, unsigned int n,
+                                    const void *)
+{
+    Graphics::MaterialParameterBlock::Range filler;
+    v.resize(n, filler);
+}
+} // namespace ECBase
+
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {
     this->reserve(this->size() + other->size());

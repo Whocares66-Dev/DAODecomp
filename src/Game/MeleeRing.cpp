@@ -789,6 +789,15 @@ static __forceinline float RingDistance(Math::Vector4f *point, const Math::Vecto
     return sqrtf(q);
 }
 
+template <>
+__forceinline void std::swap<unsigned int, float>(std::pair<unsigned int, float> &left,
+                                                  std::pair<unsigned int, float> &right)
+{
+    std::pair<unsigned int, float> tmp = left;
+    left = right;
+    right = tmp;
+}
+
 struct LodLess
 {
     bool operator()(const std::pair<unsigned int, float> &a, const std::pair<unsigned int, float> &b) const

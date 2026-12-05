@@ -159,6 +159,26 @@ template <> __forceinline ECBase::ECDynArray<SaveLoadProxy::SaveEntry>::~ECDynAr
 {
 }
 
+// 0x006CB5D0 (86 bytes): copies SaveEntry fields without the alignment padding at +0x24/+0x4C,
+// keeping the random-access _Copy_opt wrapper (0x006CB980, 88 bytes) from inlining it.
+template <>
+inline __declspec(noinline) SaveLoadProxy::SaveEntry
+    *__cdecl std::_Copy_opt<SaveLoadProxy::SaveEntry *, SaveLoadProxy::SaveEntry *, std::forward_iterator_tag>(
+        SaveLoadProxy::SaveEntry *_First, SaveLoadProxy::SaveEntry *_Last, SaveLoadProxy::SaveEntry *_Dest,
+        std::forward_iterator_tag, std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag)
+{
+    for (; _First != _Last; ++_Dest, ++_First)
+    {
+        _Dest->first = _First->first;
+        _Dest->slot = _First->slot;
+        _Dest->kind = _First->kind;
+        _Dest->timestampLow = _First->timestampLow;
+        _Dest->timestampHigh = _First->timestampHigh;
+        _Dest->second = _First->second;
+    }
+    return _Dest;
+}
+
 // FUNCTION: 0x006CB330
 unsigned char SaveLoadProxy::KeyFrameTimer(float dt)
 {

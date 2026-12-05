@@ -199,13 +199,23 @@ template __declspec(noinline) void std::vector<bool>::pop_back();
 template __declspec(noinline) std::vector<bool>::reference std::vector<bool>::back();
 template __declspec(noinline) bool std::_Vb_const_iterator<std::vector<bool> >::operator*() const;
 template __declspec(noinline) void std::vector<NxGroupsMask>::push_back(const NxGroupsMask &value);
-template __declspec(noinline) NxGroupsMask &std::vector<NxGroupsMask>::back();
+// 0x00823A00 (89 bytes): DAOAddressLibrary names this std::vector<NxGroupsMask>::back;
+// its body is ECDynArray<NxGroupsMask>::Back (returns s_default when empty).
+template <> inline __declspec(noinline) NxGroupsMask &std::vector<NxGroupsMask>::back()
+{
+    return this->size() ? *(this->end() - 1) : ECBase::ECDynArray<NxGroupsMask>::s_default;
+}
 template <>
 __forceinline void std::_Destroy_range<Physics::FilterOps, std::allocator<Physics::FilterOps> >(
     Physics::FilterOps *, Physics::FilterOps *, std::allocator<Physics::FilterOps> &, std::_Nonscalar_ptr_iterator_tag)
 {
 }
-template __declspec(noinline) Physics::FilterOps &std::vector<Physics::FilterOps>::back();
+// 0x00823A60 (105 bytes): DAOAddressLibrary names this std::vector<?>::back;
+// its body is ECDynArray<FilterOps>::Back (returns s_default when empty).
+template <> inline __declspec(noinline) Physics::FilterOps &std::vector<Physics::FilterOps>::back()
+{
+    return this->size() ? *(this->end() - 1) : ECBase::ECDynArray<Physics::FilterOps>::s_default;
+}
 template __declspec(noinline) void std::vector<Physics::FilterOps>::push_back(const Physics::FilterOps &value);
 template <> __declspec(nothrow) void std::vector<Physics::Contact>::_Tidy();
 template <> inline ECBase::ECDynArray<Physics::Contact>::~ECDynArray()
