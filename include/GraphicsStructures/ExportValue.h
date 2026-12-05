@@ -53,6 +53,9 @@ class ExportValue
     ExportValue() : valueType(4)
     {
     }
+    ~ExportValue()
+    {
+    }
     ExportValue(void *source);
     void Init2(void *source, wchar_t *name);
     ExportValue(int *source);

@@ -622,6 +622,12 @@ def names_agree(symbol, address):
     ):
         return True  # 0x005DCCA0 (ID 10643): 86B ECBase::ECDynArray<AddInRecord>::ECDynArray(const&) wrapping 391B 0x005DCA90 std::vector<AddInRecord>::operator= (annotated in CClientExoApp.cpp; misnamed std::vector in read-only DAOAddressLibrary)
     if (
+        address == 0x00681EF0
+        and got == ["ECDynArray", "ECDynArray"]
+        and want == ["vector", "vector"]
+    ):
+        return True  # 0x00681EF0: 86B ECBase::ECDynArray<std::pair<ECString,ECString>>::ECDynArray(const&) wrapping 0x00681780 std::vector<...>::operator= (called by CCModule::GetLinkAreaMiniMaps 0x006825E0; misnamed std::vector in read-only DAOAddressLibrary)
+    if (
         want[-1] == got[-1]
         and any(
             w == "signature" and "__thiscall" in v
