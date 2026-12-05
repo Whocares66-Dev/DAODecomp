@@ -764,7 +764,7 @@ Messages::Message *Messages::FromBindingText(const ECBase::ECString &text)
     DataStream *input = &stream;
     input->ReadString(&name);
     name = EnsureMessageSuffix(name);
-    MessageFactoryRegistry *factory = GetBindingTextRegistry();
+    BindingTextRegistry *factory = GetBindingTextRegistry();
     const wchar_t *content = name.c_str();
     unsigned int hash = Crc32Wide(content, name.size());
     Message *result = factory->CreateByHash(hash);
