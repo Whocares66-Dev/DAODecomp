@@ -317,8 +317,6 @@ class ILight;
 
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
 
-template __declspec(noinline) unsigned std::vector<Animation::ModelAnimationTree *>::size() const;
-
 template <>
 inline __declspec(noinline) void ECBase::ECDynArray<Animation::ModelAnimationTree *>::GetRange(
     Animation::ModelAnimationTree ***first, Animation::ModelAnimationTree ***last)
@@ -4288,6 +4286,13 @@ void GraphicsStructures::Object::UnbindEmittersFromPhysics(void *effectInterface
     }
 }
 
+#pragma inline_depth(0)
+static __forceinline unsigned int OutOfLineVectorSize(const std::vector<Animation::ModelAnimationTree *> &v)
+{
+    return v.size();
+}
+#pragma inline_depth()
+
 // From src/Rendering/0x0054E180_GraphicsStructures_Object_TakeOverFrom.cpp
 // FUNCTION: 0x0054E180
 void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, bool copyMaterials)
@@ -4321,7 +4326,7 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
 
     animationTrees.DeleteAll(false);
     animationTrees.resize(source->animationTrees.InlineSize());
-    for (unsigned int i = 0; i < source->animationTrees.size(); ++i)
+    for (unsigned int i = 0; i < OutOfLineVectorSize(source->animationTrees); ++i)
     {
         Animation::ModelAnimationTree *tree = source->animationTrees[i];
         tree->ClearClipIds();

@@ -25,10 +25,27 @@ template __declspec(noinline) C2DASource *&TableMap::Tree::operator[](const unsi
 
 template __declspec(noinline) IndexedTableTree::iterator IndexedTableTree::_Mybase::erase(iterator, iterator);
 
-// VC8 inlined the first erase level when clearing the indexed tables.
-template __forceinline void IndexedTableTree::_Mybase::_Erase(_Nodeptr);
-
-template __forceinline void IndexedTableTree::_Mybase::clear();
+// VC8 inlined one level of _Erase inside GdaStore::DeleteIndexedTables while keeping _Tree::erase(first, last)
+// at 201B (calling _Erase out of line).
+struct IndexedTableTreeAccess : IndexedTableTree
+{
+    __forceinline void ClearOneLevel()
+    {
+        _Nodeptr root = _Root();
+        for (_Nodeptr next = root; !_Isnil(next); root = next)
+        {
+            _Nodeptr right = _Right(next);
+            __pragma(inline_depth(0)) _Erase(right);
+            __pragma(inline_depth(255)) next = _Left(next);
+            this->_Alnod.destroy(root);
+            this->_Alnod.deallocate(root, 1);
+        }
+        _Root() = _Myhead;
+        _Mysize = 0;
+        _Lmost() = _Myhead;
+        _Rmost() = _Myhead;
+    }
+};
 
 template <> inline __declspec(noinline) ECBase::ECString *ECBase::ECList<ECBase::ECString>::GetFirst(Cursor *position)
 {
@@ -156,7 +173,7 @@ void GdaStore::DeleteIndexedTables()
             ++i;
         } while (i < tableSlotCount);
     }
-    nameMap.entries.clear();
+    static_cast<IndexedTableTreeAccess &>(nameMap.entries).ClearOneLevel();
 }
 
 // FUNCTION: 0x004DFA60

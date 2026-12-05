@@ -784,7 +784,8 @@ template <class T> typename ECBase::ECList<T>::Cursor ECBase::ECList<T>::Insert(
     else
     {
         this->push_back(value);
-        inserted.first = --this->end();
+        inserted.first = this->end();
+        --inserted.first;
     }
     inserted.second = true;
     return inserted;
