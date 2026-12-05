@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005D1FF0..0x005D2100 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/WorldPCH.h"
 #include "ECBase/ECString.h"
 #include "ECResMan/ResMan.h"
 

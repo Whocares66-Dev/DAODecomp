@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005D3F80..0x005D4110 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/WorldPCH.h"
 #define LOCSTRING_COPY_CTOR
 #include "EC/IndoorStreamPolicy.h"
 #include "CClientExoApp.h"

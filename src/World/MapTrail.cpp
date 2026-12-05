@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0080D410..0x0080E010 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/WorldPCH.h"
 #include "MapTrail.h"
 #include "Gff4/StructReader.h"
 

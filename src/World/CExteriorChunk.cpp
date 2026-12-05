@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 // Keep this expression at x87 precision until the result is passed to SetLod.
+#include "PCH/WorldPCH.h"
 #define SPEEDTREE_LOD_MAX(value, low) ((value) > (low) ? (value) : (low))
 #define SPEEDTREE_LOD_MIN(value, high) ((value) < (high) ? (value) : (high))
 #include "EC/CExteriorChunk.h"

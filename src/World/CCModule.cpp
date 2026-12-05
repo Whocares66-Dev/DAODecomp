@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005FE140..0x006058C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/WorldPCH.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "CCModule.h"
@@ -86,7 +87,6 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "TexManager/TextureManager.h"
-#pragma hdrstop
 
 template <> TagIndexEntry ECBase::ECDynArray<TagIndexEntry>::s_default = TagIndexEntry();
 template <> WStringMap<int> ECBase::ECDynArray<WStringMap<int> >::s_default(0);

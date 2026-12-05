@@ -1,3 +1,4 @@
+#include "PCH/WorldPCH.h"
 #include "ECBase/ECString.h"
 #include "CSAreaList.h"
 #include "CCArea.h"

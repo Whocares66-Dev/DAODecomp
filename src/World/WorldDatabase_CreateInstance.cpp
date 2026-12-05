@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004C52E0..0x004C5390 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/WorldPCH.h"
 #include "WorldDatabase.h"
 #include "EC/GameObjectProxy.h"
 

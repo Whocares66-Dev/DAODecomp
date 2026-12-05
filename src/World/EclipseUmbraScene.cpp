@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00466820..0x00468250 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Renderer/EclipseUmbraScene.h"
 #include "Renderer/EclipseUmbraCommander.h"
 #include "Renderer/ICameraInternal.h"
@@ -28,7 +29,6 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include <intrin.h>
 #include "Graphics/ISceneInstance.h"
-#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;

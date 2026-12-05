@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 // Load uses the executable's out-of-line LocString assignment.
+#include "PCH/WorldPCH.h"
 #define LOCSTRING_ASSIGN
 #include "CCWayPoint.h"
 #undef LOCSTRING_ASSIGN
@@ -11,7 +12,6 @@
 #include "Core/Vector.h"
 #include "MapNoteList.h"
 #include "Gff4/BlockRef.h"
-#pragma hdrstop
 
 extern CRules *g_rules;
 

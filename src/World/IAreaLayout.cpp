@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005CF920..0x005D1FA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/WorldPCH.h"
 #include "IAreaLayout.h"
 #include "EC/ChunkManager.h"
 #include "Gff4/ImageView.h"
@@ -55,7 +56,6 @@
 #include "ECBase/ECDynArray.h"
 #include "CutscenePlayer.h"
 #include "Map.h"
-#pragma hdrstop
 
 static inline void CopyCollisionPoint3(Math::CollisionOutputParameter::Point3 &dst,
                                        const Math::CollisionOutputParameter::Point3 &src)

@@ -1,3 +1,4 @@
+#include "PCH/WorldPCH.h"
 #include "ILayoutPolicy.h"
 #include "CFixedPolicy.h"
 #include "CCameraFixedPolicy.h"

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007C56E0..0x007C9580 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/WorldPCH.h"
 #include "MapTravelPoint.h"
 #include "Gff4/BlockRef.h"
 #include <string.h>
@@ -40,7 +41,6 @@
 #include "StringTable.h"
 #include "ECBase/ECString.h"
 #include "Gff4/FieldIds.h"
-#pragma hdrstop
 
 // Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
 template <> ECBase::ECString SmartData::Attribute<MapLocation *, SmartData::PointerMemberLookup>::GetText();

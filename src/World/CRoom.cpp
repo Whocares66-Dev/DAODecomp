@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005D2100..0x005D3EB0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/WorldPCH.h"
 #include "IntLimits.h"
 #include "CRoom.h"
 #include "Math/Vector3f.h"
@@ -40,7 +41,6 @@
 #include "Quaternion.h"
 #include "ResRef.h"
 #include <math.h>
-#pragma hdrstop
 
 bool CRoom::EnsurePoolId(int index)
 {

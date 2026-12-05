@@ -1,3 +1,4 @@
+#include "PCH/WorldPCH.h"
 #include "CFixedPolicy.h"
 
 // From src/World/0x005CB850_CFixedPolicy_Decide.cpp

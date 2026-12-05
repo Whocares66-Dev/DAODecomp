@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004D5530..0x004D68D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/WorldPCH.h"
 #include "Resources.h"
 #include "EclipseGame.h"
 #include "CClientExoApp.h"
@@ -16,7 +17,6 @@
 #include "FixedArray.h"
 #include "Core/Vector.h"
 #include "CCArea.h"
-#pragma hdrstop
 
 namespace
 {
