@@ -75,52 +75,6 @@ float *Vector3::FromAngle(float *out, float angle)
     return out;
 }
 
-// FUNCTION: 0x0057BDF0
-void __cdecl Vector3::NormalizedPair(const Vector3 &a, const Vector3 &b, float *outA, float *outB)
-{
-    const float lengthSqA = a.Dot(a);
-    const float lengthSqB = b.Dot(b);
-    float *const normalA = outA;
-    float *const normalB = outB;
-    __m128 v;
-    v.m128_f32[0] = lengthSqA;
-    v.m128_f32[1] = lengthSqB;
-    v.m128_f32[2] = 1.0f;
-    v.m128_f32[3] = 1.0f;
-    __m128 w;
-    _mm_store_ps(w.m128_f32, _mm_rsqrt_ps(_mm_load_ps(v.m128_f32)));
-
-    const float invLengthA = w.m128_f32[0];
-    v.m128_f32[0] = invLengthA * a.x;
-    v.m128_f32[1] = invLengthA * a.y;
-    v.m128_f32[2] = invLengthA * a.z;
-    _mm_store_ps(normalA, v);
-
-    const float invLengthB = w.m128_f32[1];
-    v.m128_f32[0] = b.x * invLengthB;
-    v.m128_f32[1] = b.y * invLengthB;
-    v.m128_f32[2] = b.z * invLengthB;
-    _mm_store_ps(normalB, v);
-}
-
-// From src/Core/0x0057BEC0_Vector3_Normalized.cpp
-// FUNCTION: 0x0057BEC0
-Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 &in)
-{
-    float len2 = in.x * in.x + in.y * in.y + in.z * in.z;
-    float r;
-    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&len2)));
-    float ty = in.y * r;
-    float tz = in.z * r;
-    out->x = in.x * r;
-    out->y = ty;
-    out->z = tz;
-    return out;
-}
-
-// FUNCTION: 0x0057C4F0 Vector3f::UnitZ
-extern __declspec(selectany) const Vector3f &(*const g_vector3UnitZEntry)() = &Vector3f::UnitZ;
-
 // FUNCTION: 0x0062EA50
 bool Vector3::IsZeroXYZ() const
 {

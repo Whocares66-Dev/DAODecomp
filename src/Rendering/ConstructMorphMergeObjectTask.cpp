@@ -1,9 +1,20 @@
-// The original translation unit of the object 0x00578340..0x0057B820 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00576FA0..0x0057B820 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #ifndef WIN32
 #define WIN32
 #endif
+
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "Multithreading/Event.h"
+#include "GraphicsStructures/ConstructMergeObjectTask.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "Multithreading/Mutex.h"
+
+void __cdecl PushPoolId(unsigned int id);
+
+void __cdecl PopPoolId(unsigned int id) throw();
+
 #include "IntLimits.h"
 #include "ECBase/ECDynArray.h"
 
@@ -13,12 +24,10 @@ template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
 {
 }
 
-#include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Graphics/IBaseObject.h"
 #include "GraphicsStructures/IObjectNodeMesh.h"
 #include <fstream>
 #include <intrin.h>
-#include <limits>
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/Array.h"
 #include "GraphicsStructures/Mesh.h"
@@ -32,7 +41,6 @@ template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include "XMLParser2/IXMLParser.h"
 #include "GraphicsStructures/ObjectParams.h"
-#include "GraphicsStructures/ConstructMergeObjectTask.h"
 #include "GraphicsStructures/ConstructObjectTask.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/ISceneInstance.h"
@@ -40,10 +48,8 @@ template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
 #include "Math/Point4f.h"
 #include "ChunkPool.h"
 #include "Renderer/LightState.h"
-#include <new>
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/ThreadManager.h"
-#include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "ECBase/ECString.h"
 #include "Resources.h"
@@ -61,6 +67,56 @@ void __cdecl PushPoolId(unsigned int id);
 void __cdecl PopPoolId(unsigned int id) throw();
 
 } // namespace ECMemory
+
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+
+template <> GraphicsStructures::Array<Math::Point4f>::~Array() throw();
+
+template <> GraphicsStructures::Array<Math::Vector4f>::~Array() throw();
+
+namespace GraphicsStructures
+{
+void *CreatePolygonPrimitive(void *points, unsigned int count, void *corners, unsigned int cornerCount, int a, int b);
+
+void TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array<Math::Vector4f> *points,
+                        Array<Math::Vector4f> *out);
+
+void *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int segments);
+
+void __cdecl ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant);
+
+void *__cdecl CreateBoxDeviceMesh(void *corner0, void *corner1);
+
+} // namespace GraphicsStructures
+
+inline Resources::~Resources()
+{
+    Release();
+}
+
+extern ECBase::ECString g_emptyString;
+
+extern ECBase::ECString g_mmhExtension;
+
+extern ECBase::ECString g_xmlExtension;
+
+extern const unsigned int DAT_00AF046C;
+
+extern unsigned char g_vfxModelLoadInProgress;
+
+namespace XMLParser2
+{
+IXMLParser *CreateXMLParser(void *buffer, unsigned int length);
+
+void DestroyXMLParser(IXMLParser *parser);
+
+} // namespace XMLParser2
+
+#include "GraphicsStructures/LoadMorph.h"
+#include "Geometry.h"
+
+#include <limits>
+#include <new>
 
 namespace
 {
@@ -82,12 +138,6 @@ class ScopedPoolId
 
 } // namespace
 
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
-
-template <> GraphicsStructures::Array<Math::Point4f>::~Array() throw();
-
-template <> GraphicsStructures::Array<Math::Vector4f>::~Array() throw();
-
 struct Vector3f;
 
 namespace GraphicsStructures
@@ -97,55 +147,27 @@ Graphics::IBaseObject *__cdecl CreatePolygonPrimitive(const Vector3f *lines, uns
                                                       const Math::Vector4f *triangleColor,
                                                       const Math::Vector4f *lineColor);
 
-void TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array<Math::Vector4f> *points,
-                        Array<Math::Vector4f> *out);
-
-void *CreateSphereDeviceMesh(const Math::Vector4f *centre, float radius, int segments);
-
-void __cdecl ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant);
-
-void *__cdecl CreateBoxDeviceMesh(void *corner0, void *corner1);
-
-} // namespace GraphicsStructures
-
-inline Resources::~Resources()
-{
-    Release();
 }
-
-extern ECBase::ECString g_emptyString;
 
 ECBase::ECString g_mmhExtension(L".mmh");
 
 // Built at startup (0x00ACFA20).
 #pragma bss_seg(push, ".bss$msh")
+
 static ECBase::ECString s_mshExtension(L".msh");
+
 #pragma bss_seg(pop)
 
 ECBase::ECString g_xmlExtension(L".xml");
 
 // Built at startup (0x00ACFA60).
 #pragma bss_seg(push, ".bss$phy")
+
 static ECBase::ECString s_phyExtension(L".phy");
+
 #pragma bss_seg(pop)
 
-extern const unsigned int DAT_00AF046C;
-
-extern unsigned char g_vfxModelLoadInProgress;
-
-namespace XMLParser2
-{
-IXMLParser *CreateXMLParser(void *buffer, unsigned int length);
-
-void DestroyXMLParser(IXMLParser *parser);
-
-} // namespace XMLParser2
-
-#include "GraphicsStructures/LoadMorph.h"
-
 GraphicsStructures::GraphicsStructuresManager *GraphicsStructures::GraphicsStructuresManager::s_instance;
-
-#include "Geometry.h"
 
 float g_triangulateInfinity = std::numeric_limits<float>::infinity();
 
@@ -197,7 +219,6 @@ template __declspec(noinline) void std::list<GraphicsStructures::ObjectNodeBluep
     GraphicsStructures::ObjectNodeBlueprint *const &value);
 
 #include "GraphicsStructures/ConstructMorphMergeObjectTask.h"
-#include "Multithreading/Mutex.h"
 
 template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
 {
@@ -498,13 +519,9 @@ typedef ECBase::ECString (Gff4::StructReader::*StringReader_58FAC0)(unsigned int
 // header.
 typedef ECBase::ECString (Gff4::StructReader::*StringValueReader)(unsigned int, const ECBase::ECString &);
 
-template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &val);
-
 #include "Graphics/MaterialObjectInstance.h"
 #include "GraphicsStructures/ObjectNodeTerrain.h"
-#include "Multithreading/Event.h"
 #include "ECMemory/Pools.h"
-
 #include "dao_vc8_intrin.h"
 #include <NxPhysics.h>
 #include <NxConvexShapeDesc.h>
@@ -524,12 +541,7 @@ template __declspec(noinline) void std::vector<unsigned int>::push_back(const un
 #include "GraphicsStructures/MorphBuilderXML.h"
 #include "ECResMan.h"
 
-extern ECBase::ECString g_emptyString;
-
 extern float g_jointLimitInfinity;
-
-// These vector members are called out of line in the executable.
-template __declspec(noinline) unsigned int &std::vector<unsigned int>::back();
 
 static __forceinline void AddTemplateField(Gff4::Template &t, unsigned int id, unsigned int type)
 {
@@ -541,6 +553,291 @@ static __forceinline ECBase::ECString &GetAttr(XML_Document_Node *n, const ECBas
 {
     return n->GetAttribute(name, const_cast<ECBase::ECString &>(def));
 }
+
+#include "GraphicsStructures/ConstructLightmapForExistingModelTask.h"
+
+extern float g_triangulateInfinity;
+
+// From src/Rendering/0x00574EF0_Renderer_LightStatePool_ReleaseAll.cpp
+
+template <> std::vector<MeshLightmapRecord>::~vector();
+
+template <> __forceinline ECBase::ECDynArray<MeshLightmapRecord>::~ECDynArray()
+{
+}
+
+// From
+// src/Rendering/0x00576FA0_GraphicsStructures_ConstructMergeObjectTask_ConstructMergeObjectTask.cpp
+// FUNCTION: 0x00576FA0
+GraphicsStructures::ConstructMergeObjectTask::ConstructMergeObjectTask(
+    void *event, const ECBase::ECDynArray<ECBase::ECString> &partNames, const ECBase::ECString &nameArg, int limit,
+    int pool, int w0, int w1, int w2)
+    : GraphicsStructures::ConstructTask(), completionEvent(static_cast<Multithreading::Event *>(event)),
+      mergePartNames(0), name(nameArg)
+{
+    unk40 = w0;
+    unk44 = w1;
+    groupsMask = w2;
+    unk4C = limit;
+    memoryPoolId = pool;
+    mergePartNames = new ECBase::ECDynArray<ECBase::ECString>(partNames);
+}
+
+// From
+// src/Rendering/0x00577070_GraphicsStructures_ConstructMergeObjectTask_Reset.cpp
+// FUNCTION: 0x00577070
+void GraphicsStructures::ConstructMergeObjectTask::Reset(void *event,
+                                                         const ECBase::ECDynArray<ECBase::ECString> &partNames,
+                                                         const ECBase::ECString &nameArg, int limit, int pool, int w0,
+                                                         int w1, int w2)
+{
+    completionEvent = static_cast<Multithreading::Event *>(event);
+    if (mergePartNames != 0)
+    {
+        delete static_cast<std::vector<ECBase::ECString> *>(mergePartNames);
+        mergePartNames = 0;
+    }
+    mergePartNames = new ECBase::ECDynArray<ECBase::ECString>(partNames);
+    name = nameArg;
+    unk4C = limit;
+    memoryPoolId = pool;
+    unk40 = w0;
+    unk44 = w1;
+    groupsMask = w2;
+}
+
+// FUNCTION: 0x00577140
+GraphicsStructures::DependencyList::~DependencyList()
+{
+}
+
+// FUNCTION: 0x005771B0
+void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void *a, const ECBase::ECString &name, int c,
+                                                                       int d, int e)
+{
+    if (Multithreading::GetCurrentThreadId() != g_graphicsThreadId)
+    {
+        static Multithreading::Event s_doneEvent(0, 0);
+        static ConstructMergeObjectTask s_task;
+        s_doneEvent.Reset();
+        s_task.Reset(&s_doneEvent, *(const ECBase::ECDynArray<ECBase::ECString> *)a, name, GetMaxInt(),
+                     ECMemory::GetCurrentPoolId(), c, d, e);
+        Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task *)&s_task, 0);
+        s_doneEvent.Wait(0xffffffff);
+        return (void *)s_task.constructedObject;
+    }
+    return this->CreateMergeObjectDirect(a, (void *)&name, GetMaxInt(), ECMemory::GetCurrentPoolId(), c, d, e);
+}
+
+// From
+// src/Rendering/0x005774A0_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
+// FUNCTION: 0x005774A0
+GraphicsStructures::ConstructObjectTask::ConstructObjectTask(void *event, void *params, int word, int pool)
+    : ConstructTask(), unk1C(event), unk20(*(const ObjectParams *)params)
+{
+    unkAC = word;
+    unkB0 = pool;
+}
+
+// From
+// src/Rendering/0x00577520_GraphicsStructures_ConstructObjectTask_Reset.cpp
+// FUNCTION: 0x00577520
+void GraphicsStructures::ConstructObjectTask::Reset(void *event, void *params, int word, int pool)
+{
+    unk1C = event;
+    unkAC = word;
+    unkB0 = pool;
+    unk20.operator=(*(const ObjectParams *)params);
+}
+
+// From
+// src/Rendering/0x00577550_GraphicsStructures_ConstructLightmapForExistingModelTask_ConstructLightmapForExi.cpp
+// FUNCTION: 0x00577550
+GraphicsStructures::ConstructLightmapForExistingModelTask::ConstructLightmapForExistingModelTask(void *existingObject,
+                                                                                                 void *event,
+                                                                                                 void *params, int word,
+                                                                                                 int pool)
+    : GraphicsStructures::ConstructObjectTask(existingObject, event, word, pool)
+{
+    this->params = params;
+}
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x005775C0
+void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *__restrict indices,
+                                Array<Math::Vector4f> *__restrict points, Array<Math::Vector4f> *__restrict out)
+{
+    std::vector<unsigned>::size_type (std::vector<unsigned>::*getSize)() const = &std::vector<unsigned>::size;
+    // Clip the leftmost ear, splitting the polygon if another vertex projects inside it.
+    while ((indices->*getSize)() > 2)
+    {
+        unsigned int earPosition = -1;
+        float minX = g_triangulateInfinity;
+        for (unsigned int i = 0; i < indices->size(); ++i)
+        {
+            unsigned int index = (*indices)[i];
+            if ((*points)[index].x < minX)
+            {
+                minX = (*points)[index].x;
+                earPosition = i;
+            }
+        }
+
+        // Keep the independent wraparound size queries emitted by VC8.
+        unsigned int before = ((indices->*getSize)() + earPosition - 1) % (indices->*getSize)();
+        unsigned int after = ((indices->*getSize)() + earPosition + 1) % (indices->*getSize)();
+        unsigned int firstVertex = (*indices)[before];
+        unsigned int currentVertex = (*indices)[earPosition];
+        unsigned int lastVertex = (*indices)[after];
+
+        Array<Math::Vector4f> triangle(0);
+        triangle.PushBack((*points)[firstVertex]);
+        triangle.PushBack((*points)[currentVertex]);
+        triangle.PushBack((*points)[lastVertex]);
+
+        float minZ = g_triangulateInfinity;
+        float maxZ = -g_triangulateInfinity;
+        const Array<Math::Vector4f> &corners = triangle;
+        for (unsigned int j = 0; j < corners.size; ++j)
+        {
+            if (minZ > corners[j].z)
+                minZ = corners[j].z - 10.0;
+            if (maxZ < corners[j].z)
+                maxZ = corners[j].z + 10.0;
+        }
+
+        minX = g_triangulateInfinity;
+        int interiorPosition = -1;
+        for (unsigned int k = 0; k < indices->size(); ++k)
+        {
+            unsigned int index = (*indices)[k];
+            if (index != firstVertex && index != currentVertex && index != lastVertex)
+            {
+                Math::Vector4f upper, lower, normal;
+                Math::Vector4f *point = &(*points)[index];
+                upper.x = point->x;
+                upper.y = point->y;
+                upper.z = point->z;
+                point = &(*points)[index];
+                lower.x = point->x;
+                lower.y = point->y;
+                upper.z = maxZ;
+                lower.z = minZ;
+                normal.x = 0;
+                normal.y = 0;
+                normal.z = 0;
+                // The lower endpoint also receives the intersection point.
+                if (Geometry::SegmentIntersectsPolygon(&triangle[0], 3, &upper, &lower, &lower, &normal) &&
+                    upper.x < minX)
+                {
+                    minX = upper.x;
+                    interiorPosition = k;
+                }
+            }
+        }
+
+        int splitVertex = -1;
+        if (interiorPosition >= 0)
+        {
+            firstVertex = (*indices)[interiorPosition];
+
+            if (earPosition == indices->size() - 1)
+            {
+                const unsigned replacement = firstVertex;
+                indices->push_back(replacement);
+            }
+            else
+            {
+                const unsigned replacement = firstVertex;
+                indices->InsertAt(replacement, earPosition + 1);
+                splitVertex = firstVertex;
+            }
+        }
+        else
+        {
+            indices->RemoveAt(earPosition);
+        }
+        out->PushBack((*points)[firstVertex]);
+        out->PushBack((*points)[currentVertex]);
+        out->PushBack((*points)[lastVertex]);
+
+        if (splitVertex >= 0)
+        {
+            for (unsigned int i = 0; i < indices->size(); ++i)
+            {
+                if ((*indices)[i] == static_cast<unsigned int>(splitVertex))
+                {
+                    ECBase::ECDynArray<unsigned int> subpolygon(0);
+                    unsigned int cutPosition = i + 1;
+                    unsigned int vertex;
+                    do
+                    {
+                        vertex = (*indices)[cutPosition];
+                        subpolygon.push_back(vertex);
+                        indices->RemoveAt(cutPosition);
+                    } while (vertex != static_cast<unsigned int>(splitVertex));
+                    TriangulatePolygon(&subpolygon, points, out);
+                    break;
+                }
+            }
+        }
+    }
+}
+
+} // namespace GraphicsStructures
+
+// FUNCTION: 0x00577B70
+void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(void *modelName, void *dir, void *name)
+{
+    Array<Math::Point4f> a0(0);
+    Array<Math::Point4f> a1(0);
+    Array<Math::Point4f> a2(0);
+    Array<Math::Point4f> a3(0);
+    Array<Array<Math::Point4f> > a4(0);
+    ECBase::ECDynArray<unsigned int> indices(0);
+    Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    dev->LoadMeshFromXFile(reinterpret_cast<int>(modelName), reinterpret_cast<int>(&a0), reinterpret_cast<int>(&a1),
+                           reinterpret_cast<int>(&a2), reinterpret_cast<int>(&a3), reinterpret_cast<int>(&a4),
+                           reinterpret_cast<int>(&indices));
+    void *stream =
+        OpenMeshXml(*static_cast<const ECBase::ECString *>(dir), *static_cast<const ECBase::ECString *>(name));
+    WriteMeshGroupXml(stream, name, &a0, &a1, &a2, &a3, &a4, &indices);
+    CloseMeshXml(stream);
+}
+
+// FUNCTION: 0x00578170
+GraphicsStructures::ObjectParams::ObjectParams() : objectId(-1), detailParam(-1), groupsMask(0), meshes(0)
+{
+}
+
+// From
+// src/Rendering/0x00578200_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
+// FUNCTION: 0x00578200
+GraphicsStructures::ConstructObjectTask::ConstructObjectTask()
+{
+}
+
+// From
+// src/Rendering/0x00578260_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
+// FUNCTION: 0x00578260
+GraphicsStructures::ConstructObjectTask::ConstructObjectTask(void *event, void *name, void *name2, int a, int b, int c,
+                                                             void *name3, void *variant, int word, int pool)
+    : ConstructTask(), unk1C(event)
+{
+    unkAC = a;
+    unkB0 = b;
+    unk20.name = *(ECBase::ECString *)name;
+    unk20.name2 = *(ECBase::ECString *)name2;
+    unk20.objectId = c;
+    unk20.detailParam = (int)name3;
+    unk20.groupsMask = (int)variant;
+    unk20.word = *(ECBase::ECString *)word;
+    unk20.pool = *(ECBase::ECString *)pool;
+    unk20.meshes.Clear(false);
+}
+
+template __declspec(noinline) unsigned int &std::vector<unsigned int>::back();
 
 // FUNCTION: 0x00578340
 void *GraphicsStructures::GraphicsStructuresManager::CreateObject(void *objectParams)
@@ -899,11 +1196,6 @@ GraphicsStructures::DependencyList::DependencyList()
 {
 }
 
-// FUNCTION: 0x00577140
-GraphicsStructures::DependencyList::~DependencyList()
-{
-}
-
 // FUNCTION: 0x00579710
 GraphicsStructures::GraphicsStructuresManager::~GraphicsStructuresManager()
 {
@@ -1160,8 +1452,6 @@ void Emit_FindIndexRange16(const unsigned short *indices, unsigned int count, un
 template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty() const;
 
 extern ECBase::ECString DAT_00C31D8C;
-
-extern ECBase::ECString g_xmlExtension;
 
 static __forceinline bool MorphParseSucceeded(bool value)
 {

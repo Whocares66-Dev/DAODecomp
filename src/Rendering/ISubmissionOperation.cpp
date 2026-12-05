@@ -87,37 +87,6 @@ bool IsEnabled();
 
 template __declspec(noinline) bool std::vector<void *>::empty() const;
 
-inline __declspec(noinline) bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
-{
-    ECBase::ECDynArray<void *> *v = static_cast<ECBase::ECDynArray<void *> *>(&objects);
-    if (!v->empty())
-    {
-        void **p;
-        int n = 0;
-        if (v->RawFirst() == 0 || (n = ((int)v->RawLast() - (int)v->RawFirst()) >> 2) == 0)
-        {
-            p = (void **)&ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
-        }
-        else
-        {
-            if (!((unsigned int)n > 0u))
-            {
-                _invalid_parameter_noinfo();
-            }
-            p = v->RawFirst();
-        }
-        Graphics::IRenderableNode *o = static_cast<Graphics::IRenderableNode *>(*p);
-        void *m = o->GetMaterialInstance();
-        if (m != 0)
-        {
-            void *r = static_cast<SmartData::Attribute<void *> *>(m)->Get();
-            *out = r;
-            return r != 0;
-        }
-    }
-    return false;
-}
-
 template <class T> static __forceinline T *VecBegin(ECBase::ECDynArray<T> &v)
 {
     if (!v.empty())
@@ -161,6 +130,23 @@ static __forceinline void CopyMatrix(__m128 (&dst)[4], const float *src)
     dst[3] = rows[3];
 }
 
+#include "Renderer/SSFBEffectsEnabled.h"
+
+bool g_frameEffectsEnabled;
+
+namespace Graphics
+{
+__forceinline bool AdvanceShaderInstance(MaterialObjectInstance *&p)
+{
+    MaterialObjectInstance *n = p->inst44;
+    if (!n)
+        return false;
+    p = n;
+    return true;
+}
+
+} // namespace Graphics
+
 // From
 // src/Rendering/0x0046F0E0_Renderer_ISubmissionOperation_ISubmissionOperation.cpp
 // FUNCTION: 0x0046F0E0
@@ -173,6 +159,21 @@ Renderer::ISubmissionOperation::ISubmissionOperation(void *arg)
 // From
 // src/Rendering/0x0046F100_Renderer_ISubmissionOperation_ISubmissionOperation.cpp
 // FUNCTION: 0x0046F100 Renderer::ISubmissionOperation::~ISubmissionOperation
+
+// From src/Rendering/0x0046F110_Renderer_SubmissionClass_SetCondition.cpp
+// FUNCTION: 0x0046F110
+void Renderer::SubmissionClass::SetCondition(SubmissionCondition *cond)
+{
+    if (condition != 0)
+    {
+        condition->Release(1);
+    }
+    condition = cond;
+    cond->owner = this;
+}
+
+extern __declspec(selectany) bool (Renderer::SubmissionClass::*const g_emit_SubmissionClass_GetFirstObjectMaterial)(
+    void **) = &Renderer::SubmissionClass::GetFirstObjectMaterial;
 
 // From
 // src/Rendering/0x0046F130_Renderer_SOSemanticOverride_SOSemanticOverride.cpp
@@ -412,6 +413,93 @@ void Renderer::SOSMResetInvisibles::ExecuteOnObject(void *object)
 bool Renderer::SSShadowsEnabled::IsEnabled()
 {
     return ::Renderer::ShadowMaps::IsEnabled();
+}
+
+// From src/Rendering/0x0046F670_Renderer_SSFBEffectsEnabled_IsEnabled.cpp
+// FUNCTION: 0x0046F670
+bool Renderer::SSFBEffectsEnabled::IsEnabled()
+{
+    return g_frameEffectsEnabled;
+}
+
+// From src/Rendering/0x0046F680_Renderer_ISubmissionSwitch_Create.cpp
+// FUNCTION: 0x0046F680
+void *Renderer::ISubmissionSwitch::Create(int type)
+{
+    ISubmissionSwitch *result = 0;
+    switch (type)
+    {
+    case 0:
+        result = new SSShadowsEnabled();
+        break;
+    case 1:
+        result = new SSFBEffectsEnabled();
+        break;
+    }
+    return result;
+}
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+bool Renderer::ISubmissionSwitch::IsEnabled()
+{
+    return true;
+}
+
+Renderer::SSFBEffectsEnabled *CreateSSFBEffectsEnabledForVtable()
+{
+    return new Renderer::SSFBEffectsEnabled;
+}
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+int Renderer::SSFBEffectsEnabled::vf08()
+{
+    return 1;
+}
+
+// FUNCTION: 0x0046F6D0
+void *Graphics::MaterialObjectInstance::ResolveShader()
+{
+    MaterialObjectInstance *p = this;
+    while (AdvanceShaderInstance(p))
+    {
+    }
+    if (p->semanticOverride.first)
+        return (void *)p->semanticOverride.first->GetTechnique();
+    return (void *)p->semantic->GetTechnique();
+}
+
+// From
+// src/Rendering/0x0046F700_Renderer_SubmissionClass_GetFirstObjectMaterial.cpp
+// FUNCTION: 0x0046F700
+inline __declspec(noinline) bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
+{
+    ECBase::ECDynArray<void *> *v = static_cast<ECBase::ECDynArray<void *> *>(&objects);
+    if (!v->empty())
+    {
+        void **p;
+        int n = 0;
+        if (v->RawFirst() == 0 || (n = ((int)v->RawLast() - (int)v->RawFirst()) >> 2) == 0)
+        {
+            p = (void **)&ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
+        }
+        else
+        {
+            if (!((unsigned int)n > 0u))
+            {
+                _invalid_parameter_noinfo();
+            }
+            p = v->RawFirst();
+        }
+        Graphics::IRenderableNode *o = (Graphics::IRenderableNode *)*p;
+        void *m = o->GetMaterialInstance();
+        if (m != 0)
+        {
+            void *r = ((SmartData::Attribute<void *> *)m)->Get();
+            *out = r;
+            return r != 0;
+        }
+    }
+    return false;
 }
 
 Renderer::SSShadowsEnabled *CreateSSShadowsEnabledForVerification()
@@ -1142,6 +1230,7 @@ void Renderer::SubmissionStage::SetRenderMode(int mode)
 {
     renderMode = mode;
 }
+
 Vector3 Renderer::SODistanceSort::s_eyePosition;
 
 // the exe folds this trivial body with Stub::ReturnTwo (0x004CCAE0)

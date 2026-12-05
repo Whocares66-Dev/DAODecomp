@@ -359,6 +359,150 @@ extern unsigned char g_depthPassColorWrite;
 
 extern bool g_shadowPartitionActive;
 
+#include "Angle.h"
+#include "dao_x87.h"
+#include "Math/SineFade.h"
+
+// From src/Core/0x004CB490_Math_ReciprocalNR.cpp
+
+namespace Math
+{
+float __cdecl ReciprocalNR(float x);
+
+int __cdecl IsWithinTolerance(float a, float b, float tol);
+
+} // namespace Math
+
+namespace
+{
+enum InPlace
+{
+    inPlace
+};
+
+} // namespace
+
+__forceinline void *operator new(size_t, void *storage, InPlace) throw()
+{
+    return storage;
+}
+
+float g_debugSpeedTreeWorldTime;
+
+#include "Physics/ISimulatable.h"
+
+void operator delete(void *) throw();
+
+__forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
+{
+    d->row[0] = s->row[0];
+    d->row[1] = s->row[1];
+    d->row[2] = s->row[2];
+    d->row[3] = s->row[3];
+}
+
+struct Vec3T
+{
+    float x, y, z;
+    int w;
+    Vec3T(float a, float b, float c) : x(a), y(b), z(c)
+    {
+    }
+    float *p()
+    {
+        return &x;
+    }
+};
+
+class Axis3
+{
+  public:
+    float x, y, z, w;
+    Axis3(float a, float b, float c) : x(a), y(b), z(c)
+    {
+    }
+    __forceinline operator const float *() const
+    {
+        return &x;
+    }
+};
+
+class __declspec(align(16)) AlignedQuaternion : public Quaternion
+{
+};
+
+using namespace SpeedTree;
+
+#include "CInstancePhysicsNode.h"
+#include <fmod.hpp>
+#include <fmod_event.hpp>
+#include "EclipsePrivate/CContentRenderer_FMOD.h"
+#include "EclipsePrivate/CContentBank_FMOD.h"
+#include "EclipsePrivate/CContent_FMOD.h"
+#include "EclipsePrivate/CMusicThemeContent_FMOD.h"
+#include "EclipsePrivate/CategoryData.h"
+#include "EclipsePrivate/ReverbChannelGroup.h"
+#include "FMODFileHandle.h"
+#include "ECMemory/Pools.h"
+#include "ECResMan/ResMan.h"
+#include "ECFileAccess/Aliases.h"
+#include "ECFileAccess/FileAccess.h"
+
+extern FMOD::System *g_fmodSystem;
+
+extern FMOD::EventSystem *g_fmodEventSystem;
+
+extern unsigned char g_fmodUp;
+
+extern const unsigned char DAT_00AF0460;
+
+extern const unsigned int DAT_00AF0444;
+
+extern const unsigned int DAT_00AF0458;
+
+void *__cdecl GetReverbChannelGroup(unsigned int index);
+
+void __cdecl ReleaseAudioCategoryTable();
+
+bool __cdecl SetReverbChannelGroupPreset(int index, const ECBase::ECString &name, float unused, float time);
+
+namespace EclipsePrivate
+{
+extern ECBase::ECDynArray<ReverbChannelGroup *> g_reverbChannelGroups;
+
+extern ReverbChannelGroup *g_nullReverbChannelGroup;
+
+static __forceinline ReverbChannelGroup *&ReverbGroupAt(unsigned index)
+{
+    if (index < g_reverbChannelGroups.InlineSize())
+    {
+        return g_reverbChannelGroups.CheckedAt(index);
+    }
+    return g_nullReverbChannelGroup;
+}
+
+static __forceinline void ApplyCategory(CategoryData *cat, const float *gain, const float *volume, const float *pitch)
+{
+    if (gain && cat->duckVolume > *gain)
+        cat->duckVolume = *gain;
+    if (volume)
+        cat->pitch = *volume;
+    if (pitch && (float)fabs(cat->duckPitch) < (float)fabs(*pitch))
+        cat->duckPitch = *pitch;
+}
+
+} // namespace EclipsePrivate
+
+static __forceinline bool ShouldAppendNewline(ECBase::ECString *outText, unsigned lines)
+{
+    return outText->length() / 100 > lines;
+}
+
+static __forceinline bool FmodSucceeded(int result)
+{
+    return result == FMOD_OK;
+}
+
 // From src/Rendering/0x0052CD60_GraphicsStructures_SpeedTreeInstance_SetLod.cpp
 // FUNCTION: 0x0052CD60
 void GraphicsStructures::SpeedTreeInstance::SetLod(float lod)
@@ -491,6 +635,279 @@ void GraphicsStructures::SpeedTreeInstance::ReleasePhysics()
     }
 }
 
+namespace GraphicsStructures
+{
+// FUNCTION: 0x0052CFD0
+unsigned char SpeedTreeForest::GetWorldBoundingSphere(Math::Sphere *sphere)
+{
+    sphere->operator=(this->bounds);
+    return true;
+}
+
+} // namespace GraphicsStructures
+
+namespace SpeedTree
+{
+extern Math::VectorUA4f CameraAngles; // 0x00C31708
+
+}
+
+namespace GraphicsStructures
+{
+unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
+
+}
+
+namespace Math
+{
+float __cdecl SineEaseLookup(float t);
+
+}
+
+static __forceinline float Rsqrt(float x)
+{
+    float r;
+    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
+    r = r * ((3.0 - r * r * x) * 0.5);
+    return r;
+}
+
+// FUNCTION: 0x0052CFF0
+float __cdecl Math::FastSqrt(float x)
+{
+    float zero = 0.0f;
+    float result = (x <= zero) ? 0.0f : x * Rsqrt(x);
+    return result;
+}
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x0052D500 Graphics::IWindWorld::~IWindWorld
+// FUNCTION: 0x0052D060
+void *SpeedTreeWorld::GetWindByFraction(void *position, float fraction)
+{
+    if (windWorld != 0)
+    {
+        unsigned n = windWorld->GetParam();
+        if (n > 0)
+        {
+            double d = fraction - 0.00001f;
+            float f = (float)n;
+            unsigned t = (unsigned)(f * d);
+            return windWorld->GetWindInstance(t);
+        }
+    }
+    return 0;
+}
+
+} // namespace GraphicsStructures
+
+namespace Math
+{
+float __cdecl FastSqrtNoRefine(float x);
+
+float __stdcall Lerp(float a, float b, float t);
+
+float __stdcall InverseLerp(float a, float b, float c);
+
+float __cdecl Clamp(float value, float maximum, float minimum);
+
+} // namespace Math
+
+#define MAXM(a, b) (((a) > (b)) ? (a) : (b))
+#define MINM(a, b) (((a) < (b)) ? (a) : (b))
+
+namespace Math
+{
+float SphereVolume(float radius);
+
+float __cdecl BoxVolume(float *extents);
+
+float __cdecl SphereVolume(float radius);
+
+float __cdecl CapsuleVolume(float length, float radius);
+
+} // namespace Math
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x0052D0E0
+void SpeedTreeWorld::WindProxy::UpdateWind()
+{
+    wind = world->GetWindByFraction(&position[0], fraction);
+}
+
+} // namespace GraphicsStructures
+
+// From
+// src/Rendering/0x0052D100_GraphicsStructures_SpeedTreeModel_LodMeshArray_GetAt.cpp
+// FUNCTION: 0x0052D100
+void *GraphicsStructures::SpeedTreeModel::LodMeshArray::GetAt(unsigned int index)
+{
+    if (index >= count)
+    {
+        return &s_default;
+    }
+    return (void *)((char *)data + index * 4);
+}
+
+void *GraphicsStructures::SpeedTreeModel::LodMeshArray::s_default;
+
+// From src/Physics/0x0052D120_Physics_ISimulatable_ISimulatable.cpp
+// FUNCTION: 0x0052D120 Physics::ISimulatable::~ISimulatable
+
+// From src/Physics/0x0052D130_Physics_ISimulatable_scalardeletingdestructor.cpp
+// FUNCTION: 0x0052D130
+Physics::ISimulatable *Physics::ISimulatable::DeletingDestructor(unsigned char flags)
+{
+    this->ISimulatable::~ISimulatable();
+    if (flags & 1)
+    {
+        operator delete(this);
+    }
+    return this;
+}
+
+// From src/Physics/0x0052D160_Physics_ShapePrototype_ShapePrototype.cpp
+// FUNCTION: 0x0052D160
+Physics::ShapePrototype::ShapePrototype(int kind, const Vec4f &position, const Vec4f &rotation)
+    : kind(kind), v30(position), v40(rotation), b70(true), b71(false)
+{
+    volume = 0.0f;
+    collisionMask = ~0u;
+    collisionGroup = 0;
+    allowEmitterSpawn = true;
+}
+
+// From src/Physics/0x0052D250_Physics_ShapePrototype_ShapePrototype.cpp
+// FUNCTION: 0x0052D250
+Physics::ShapePrototype::~ShapePrototype()
+{
+}
+
+// From src/Physics/0x0052D2E0_Physics_BoxShapePrototype_BoxShapePrototype.cpp
+// FUNCTION: 0x0052D2E0
+Physics::BoxShapePrototype::BoxShapePrototype(float *src)
+    : Physics::ShapePrototype(2, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Vec4f(0.0f, 0.0f, 0.0f, 1.0f))
+{
+    unkE0 = src[0];
+    unkE4 = src[1];
+    unkE8 = src[2];
+}
+
+// From
+// src/Physics/0x0052D380_Physics_CapsuleShapePrototype_CapsuleShapePrototype.cpp
+// FUNCTION: 0x0052D380
+Physics::CapsuleShapePrototype::CapsuleShapePrototype(float radius, float height)
+    : ShapePrototype(3, Vec4f(0.0f, 0.0f, height * 0.5 + radius, 1.0f),
+                     *reinterpret_cast<const Vec4f *>(
+                         AlignedQuaternion().FromAxisAngle(Axis3(1.0f, 0.0f, 0.0f), s_capsuleAxisRotation)))
+{
+    this->radius = radius;
+    this->height = height;
+}
+
+// From
+// src/Physics/0x0052D430_Physics_SphereShapePrototype_SphereShapePrototype.cpp
+// FUNCTION: 0x0052D430
+Physics::SphereShapePrototype::SphereShapePrototype(float r)
+    : Physics::ShapePrototype(1, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Vec4f(0.0f, 0.0f, 0.0f, 1.0f))
+{
+    this->radius = r;
+}
+
+// From src/Physics/0x0052D490_Physics_BoxShapePrototype_GetMemoryFootprint.cpp
+// FUNCTION: 0x0052D490
+void Physics::BoxShapePrototype::GetMemoryFootprint(int *size, int *extra)
+{
+    *size = 0xf0;
+    *extra = 0;
+}
+
+// From
+// src/Physics/0x0052D4B0_Physics_SphereShapePrototype_scalardeletingdestructor.cpp
+// FUNCTION: 0x0052D4B0
+Physics::SphereShapePrototype *Physics::SphereShapePrototype::ScalarDelete(unsigned int flags)
+{
+    this->SphereShapePrototype::~SphereShapePrototype();
+    if (flags & 1)
+        ::operator delete(this);
+    return this;
+}
+
+// From src/Rendering/0x0052D530_SpeedTree_FartherFromPoint_operator.cpp
+// FUNCTION: 0x0052D530
+bool FartherFromPoint::operator()(const GraphicsStructures::SpeedTreeInstance *a,
+                                  const GraphicsStructures::SpeedTreeInstance *b)
+{
+    Math::Vector4f point(x, y, z);
+    Math::Vector4f deltaA;
+    deltaA.v = _mm_sub_ps(a->position.v, point.v);
+    Math::Vector4f deltaB;
+    deltaB.v = _mm_sub_ps(b->position.v, point.v);
+    float ay = deltaA.y;
+    float ax = deltaA.x;
+    float az = deltaA.z;
+    float by = deltaB.y;
+    float bx = deltaB.x;
+    float bz = deltaB.z;
+    float distanceB = by * by + bx * bx + bz * bz;
+    float distanceA = ay * ay + ax * ax + az * az;
+    return distanceA > distanceB;
+}
+
+// From src/Physics/0x0052D5E0_CInstancePhysicsNode_CInstancePhysicsNode.cpp
+// FUNCTION: 0x0052D5E0
+CInstancePhysicsNode::CInstancePhysicsNode(Physics::ISimulatable *owner, const Math::Vector3f &p, const void *q)
+    : unk4(0), owner(owner)
+{
+    __declspec(align(16)) Math::Vector3f v;
+    v.x = p.x;
+    v.y = p.y;
+    v.z = p.z;
+    Math::Matrix4x4f::FromQuaternionTranslation(&worldRows[0], q, &v);
+}
+
+// From src/Physics/0x0052D670_CInstancePhysicsNode_GetWorldMatrix.cpp
+// FUNCTION: 0x0052D670
+void CInstancePhysicsNode::GetWorldMatrix(void *outMatrix)
+{
+    __m128 *out = (__m128 *)outMatrix;
+    out[0] = worldRows[0];
+    out[1] = worldRows[1];
+    out[2] = worldRows[2];
+    out[3] = worldRows[3];
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CInstancePhysicsNode::MarkPhysicsMoved()
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CInstancePhysicsNode::Update()
+{
+}
+
+// folded in the exe with the shared mov eax,[ecx+4] getter (0x00A222A0)
+Physics::PhysicsActor *CInstancePhysicsNode::GetPhysicsActor()
+{
+    return unk4;
+}
+
+// the exe folds this trivial body with Stub::GetDword_0x50 (0x00875220)
+Physics::ISimulatable *CInstancePhysicsNode::GetOwnerSimulatable()
+{
+    return owner;
+}
+
+// The linker folded this callback into an identical body (0x0052D6C0).
+// FUNCTION: 0x0052D6C0
+void *F_CALLBACK FMODMemoryAllocCallback(unsigned int size, FMOD_MEMORY_TYPE type)
+{
+    return ::operator new(size);
+}
+
 // the exe folds this trivial body with Stub::ReturnZero_4 (0x009BD510)
 unsigned int GraphicsStructures::SpeedTreeInstance::GetPhysicsDescriptionNames(void *)
 {
@@ -545,23 +962,6 @@ void EmitSpeedTreeInstanceGetKindLod(GraphicsStructures::SpeedTreeInstance *inst
                                      int slot)
 {
     inst->GetKindLod(kind, level, alpha, slot);
-}
-
-// Storage stays with the caller if construction throws. VC8 otherwise emits
-// an unwind handler for the standard placement delete.
-
-namespace
-{
-enum InPlace
-{
-    inPlace
-};
-
-} // namespace
-
-__forceinline void *operator new(size_t, void *storage, InPlace) throw()
-{
-    return storage;
 }
 
 extern float g_debugSpeedTreeWorldTime;
@@ -1680,12 +2080,6 @@ void SpeedTreeModel::SetFrondMaterialMaps(void *mapBank)
 }
 
 } // namespace GraphicsStructures
-
-namespace SpeedTree
-{
-extern Math::VectorUA4f CameraAngles;
-
-}
 
 namespace
 {
@@ -3275,8 +3669,6 @@ void SpeedTreeModel::WriteVertices(void *destBuffer, const CSpeedTreeRT::SGeomet
     }
 }
 
-unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
-
 static __forceinline void *ParameterName(const ECBase::ECString &name)
 {
     return const_cast<ECBase::ECString *>(&name);
@@ -3829,9 +4221,6 @@ void SpeedTreeForest::UpdateGroupLods(ModelGroup *batch)
         } while (i < count);
     }
 }
-
-#undef SPEEDTREE_LOD_MIN
-#undef SPEEDTREE_LOD_MAX
 
 // FUNCTION: 0x00536200
 bool SpeedTreeForest::Cull(Renderer::ICuller *culler)

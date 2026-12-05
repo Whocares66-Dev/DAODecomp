@@ -1,6 +1,10 @@
 // The original translation unit of the object 0x005C8210..0x005CA610 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#define FBICopyBackbufferToTarget(target) FBICopyBackbufferToTarget(target) throw()
+#define FBICopyTargetToTarget(...) FBICopyTargetToTarget(__VA_ARGS__) throw()
+#define FBIAssignFloat32ToResource(resource, value) FBIAssignFloat32ToResource(resource, value) throw()
+
 #include "Math/CollisionOutputParameter.h"
 #include "EC/ChunkManager.h"
 #include "GameModeLoadingState.h"
@@ -182,6 +186,139 @@ template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator
 // which the original's unit did not)
 
 void ProfileLoadTag(int);
+
+#include "VC8StringOperations.h"
+#include "Renderer/FBRenderTargetResource.h"
+
+// The first derived field is at +0x2C in the resource constructors.
+typedef char FrameBufferResourceSize[sizeof(Renderer::FrameBufferResource) == 0x2C ? 1 : -1];
+
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "MaterialObjectRef.h"
+#include "Renderer/FBEclipseResource.h"
+#include "Graphics/RenderTarget.h"
+#include <windows.h>
+#include <sstream>
+#include "Graphics/Texture.h"
+#include "Graphics/TextureInternal.h"
+#include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DViewport.h"
+#include "Math/PointUA4f.h"
+#include "WideStringStream.h"
+#include <xutility>
+#include "Renderer/FrameBufferInstruction.h"
+#include "Renderer/FBICopyBackbufferToTarget.h"
+#include "Renderer/FBTextureResource.h"
+#include "TexManager/TextureManager.h"
+#include "Renderer/Renderer.h"
+#include "Renderer/FrameBufferEffects.h"
+#include <stdlib.h>
+#include <ctype.h>
+#include "ECBase/ECString.h"
+#include "Renderer/FBIAssignEclipseParameter.h"
+#include "Renderer/FBIAssignVector4fFromResource.h"
+#include "Renderer/FBIAssignFloat32.h"
+#include "Renderer/IFBGenericSurfaceResource.h"
+#include "Renderer/FBEffectRequest.h"
+#include "Renderer/FBIBindBackBuffer.h"
+#include "Renderer/FBIBindTarget.h"
+#include "Renderer/FBIAssignFloat32ToResource.h"
+#undef FBIAssignFloat32ToResource
+#include "Renderer/FBIAssignFloat32FromResource.h"
+
+int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
+
+extern "C" double __cdecl _wtof(const wchar_t *s);
+
+int __cdecl swscanf(const wchar_t *buffer, const wchar_t *format, ...);
+
+namespace Renderer
+{
+extern float g_effectDeltaTime;
+
+struct DumpQuad
+{
+    int a, b, c, d;
+};
+
+class DumpDevice
+{
+  public:
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Slot4();
+    virtual void Slot5(void *buf, int two, DumpQuad q, int zero);
+};
+
+} // namespace Renderer
+
+extern void _invalid_parameter_noinfo();
+
+// The original passes the left operand in ECX and the return buffer on the stack.
+// A VC8 single-inheritance member pointer expresses that convention.
+template <class T> struct LinkedStringOperation
+{
+    typedef std::wstring(__cdecl *Function)(const std::wstring &, T);
+    typedef std::wstring (std::wstring::*Member)(T) const;
+
+    static __forceinline Member Bind(Function operation)
+    {
+        union {
+            Function function;
+            Member member;
+        } entry;
+        entry.function = operation;
+        return entry.member;
+    }
+};
+
+namespace Renderer
+{
+void *__cdecl GetSharedTarget(void *name);
+
+}
+
+__forceinline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
+{
+    return s->viewport;
+}
+
+#undef FindResource
+
+extern "C" void _ReadWriteBarrier();
+
+#pragma intrinsic(_ReadWriteBarrier)
+#undef FBICopyBackbufferToTarget
+#include "Renderer/FBICopyTargetToTarget.h"
+#undef FBICopyTargetToTarget
+#include "Renderer/FBBackbufferResource.h"
+
+namespace Renderer
+{
+void *__cdecl GetPreallocatedResource(int);
+
+static __forceinline FrameBufferResource *ResolveTarget(FrameBufferResource *r)
+{
+    switch (r->kind)
+    {
+    case 0:
+        return r;
+    case 1: {
+        register int index = ((FBBackbufferResource *)r)->sizeClass;
+        return (FrameBufferResource *)GetPreallocatedResource(index);
+    }
+    default:
+        return 0;
+    }
+}
+
+bool __cdecl FBParseCopy(FrameBufferFilter *, FrameBufferEffect *);
+
+} // namespace Renderer
 
 // FUNCTION: 0x005C8210
 EC::CExteriorChunk *EC::ChunkManager::NewExteriorChunk(int id, int cellIndex, const ECBase::ECString &name)
@@ -695,6 +832,12 @@ bool EC::ChunkManager::HasPendingRooms()
     bool result = !field4D0.empty();
     mutex4B0.Unlock();
     return result;
+}
+
+// FUNCTION: 0x005C91F0
+template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull()
+{
+    return Begin();
 }
 
 namespace Renderer

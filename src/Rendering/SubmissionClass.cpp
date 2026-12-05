@@ -52,17 +52,5 @@ bool Renderer::SubmissionClass::HasIncludes()
     return r;
 }
 
-// From src/Rendering/0x0046F110_Renderer_SubmissionClass_SetCondition.cpp
-// FUNCTION: 0x0046F110
-void Renderer::SubmissionClass::SetCondition(SubmissionCondition *cond)
-{
-    if (condition != 0)
-    {
-        condition->Release(1);
-    }
-    condition = cond;
-    cond->owner = this;
-}
-
 extern __declspec(selectany) bool (Renderer::SubmissionClass::*const g_emit_SubmissionClass_GetFirstObjectMaterial)(
     void **) = &Renderer::SubmissionClass::GetFirstObjectMaterial;

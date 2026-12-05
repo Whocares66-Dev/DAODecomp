@@ -50,19 +50,6 @@ int dao_emit_FlatFile_AddString(Gff4::FlatFile *f, void *name)
     return f->AddString(name);
 }
 
-// From src/Resources/0x00580260_Gff4_FlatFile_AppendByteArray.cpp
-// FUNCTION: 0x00580260
-unsigned int Gff4::FlatFile::AppendByteArray(unsigned int count, const void *src)
-{
-    if (count == 0)
-    {
-        return (unsigned int)-1;
-    }
-    unsigned int r = AppendData(1, 1, src, true, count);
-    refs.insert(RefMap::value_type(r, 0x80000000));
-    return r;
-}
-
 // From src/Resources/0x0059D440_Gff4_FlatFile_AppendUIntArray.cpp
 // FUNCTION: 0x0059D440
 int Gff4::FlatFile::AppendUIntArray(unsigned int count, unsigned int *data)

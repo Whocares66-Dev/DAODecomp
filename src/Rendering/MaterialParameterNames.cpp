@@ -1,4 +1,8 @@
+// The original translation unit of the object 0x005067A0..0x00506E40 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Graphics/MaterialParameterNames.h"
+#include "Graphics/MaterialTechnique.h"
 #include "Multithreading/ScopedLock.h"
 
 typedef StringMap<unsigned int, ECBase::ECString>::Map ParameterIdHash;
@@ -25,6 +29,21 @@ inline __declspec(noinline) StringMap<unsigned int, ECBase::ECString>::Cursor St
     return result;
 }
 
+// The 12-byte result holds a checked hash iterator and a separate validity flag.
+// FUNCTION: 0x00506730
+template <> IdMap<ECBase::ECString>::Cursor IdMap<ECBase::ECString>::Find(const unsigned int &id)
+{
+    Cursor result;
+    ParameterNameHash::iterator entry;
+    entry = map.find(id);
+    if (entry != map.end())
+    {
+        result.second = true;
+        result.first = entry;
+    }
+    return result;
+}
+
 // FUNCTION: 0x005067A0
 unsigned int Graphics::MaterialParameterNames::FindId(void *name)
 {
@@ -34,6 +53,24 @@ unsigned int Graphics::MaterialParameterNames::FindId(void *name)
     if (result.second)
         return result.first->second;
     return 0xffffffff;
+}
+
+// Compatibility for callers that still pass the name as void*.
+unsigned int Graphics::MaterialParameterNames::GetOrAddId(void *name)
+{
+    return GetOrAddId(*static_cast<const ECBase::ECString *>(name));
+}
+
+// FUNCTION: 0x00506870
+void *Graphics::MaterialParameterNames::GetName(unsigned int id)
+{
+    Multithreading::ScopedLock lock(&s_mutex, false);
+    lock.Lock(-1);
+    IdMap<ECBase::ECString>::Cursor found = ids.Find(id);
+    if (found.second)
+        return &found.first->second;
+    static ECBase::ECString s_emptyName;
+    return &s_emptyName;
 }
 
 // FUNCTION: 0x00506A00
@@ -68,39 +105,18 @@ unsigned int Graphics::MaterialParameterNames::GetOrAddId(const ECBase::ECString
     return result;
 }
 
-// Compatibility for callers that still pass the name as void*.
-unsigned int Graphics::MaterialParameterNames::GetOrAddId(void *name)
-{
-    return GetOrAddId(*static_cast<const ECBase::ECString *>(name));
-}
-
-// The 12-byte result holds a checked hash iterator and a separate validity flag.
-// FUNCTION: 0x00506730
-template <> IdMap<ECBase::ECString>::Cursor IdMap<ECBase::ECString>::Find(const unsigned int &id)
-{
-    Cursor result;
-    ParameterNameHash::iterator entry;
-    entry = map.find(id);
-    if (entry != map.end())
-    {
-        result.second = true;
-        result.first = entry;
-    }
-    return result;
-}
-
-// FUNCTION: 0x00506870
-void *Graphics::MaterialParameterNames::GetName(unsigned int id)
-{
-    Multithreading::ScopedLock lock(&s_mutex, false);
-    lock.Lock(-1);
-    IdMap<ECBase::ECString>::Cursor found = ids.Find(id);
-    if (found.second)
-        return &found.first->second;
-    static ECBase::ECString s_emptyName;
-    return &s_emptyName;
-}
-
 unsigned int Graphics::MaterialParameterNames::s_nextId;
 
 Multithreading::Mutex Graphics::MaterialParameterNames::s_mutex(1, 0);
+
+// FUNCTION: 0x00506E30
+bool Graphics::MaterialTechnique::IsValid()
+{
+    return isValid;
+}
+
+// folded in the exe with Stub::GetAddress_0x4 (0x006EF100)
+std::wstring *Graphics::MaterialTechnique::GetName()
+{
+    return &name;
+}

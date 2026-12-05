@@ -1,9 +1,19 @@
+// The original translation unit of the object 0x0057E3E0..0x0057E7D0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GraphicsStructures/MeshChunk.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 #include <math.h>
+#include "LocString.h"
+#include "Gff4/ValueRef.h"
+#include <string>
+#include <intrin.h>
+#include <xmmintrin.h>
+
+typedef std::wstring WideString;
 
 // From
 // src/Rendering/0x0057E3E0_GraphicsStructures_MeshChunk_GetVertexDataSize.cpp
@@ -49,6 +59,7 @@ GraphicsStructures::MeshChunk::~MeshChunk()
     else
         reinterpret_cast<MeshData32 *>(&vertexElements)->~MeshData32();
 }
+
 // From src/Rendering/0x0057E590_GraphicsStructures_MeshChunk_SetBounds.cpp
 // FUNCTION: 0x0057E590
 void GraphicsStructures::MeshChunk::SetBounds(const void *sphere, const void *aabb)
@@ -88,6 +99,17 @@ void GraphicsStructures::MeshChunk::GetBounds(void *outSphere, void *outBox)
     destination->center.v = box->center.v;
 }
 
+// From src/Resources/0x0057E6A0_Gff4_StructReader_ReadStructById.cpp
+// FUNCTION: 0x0057E6A0
+Gff4::StructReader Gff4::StructReader::ReadStructById(unsigned int id)
+{
+    struct B
+    {
+        int a, b, c, d;
+    } buf;
+    return GetStructField(GetTemplateView(&buf)->FindFieldById(id));
+}
+
 // VC8 uses these bodies when assigning registers and stack slots in ReadMeshChunk.
 // FUNCTION: 0x0057E6E0
 void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, float *defaultValue)
@@ -111,7 +133,78 @@ void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, float *defaul
     return out;
 }
 
-// FUNCTION: 0x004E4300
+extern __declspec(selectany) unsigned (Gff4::StructReader::*const g_emit_StructReader_ReadDword)(void *, unsigned *) =
+    &Gff4::StructReader::ReadDword;
+
+namespace GraphicsStructures
+{
+bool __stdcall ReadMeshChunk(Gff4::StructReader reader, MeshChunk *chunk);
+
+}
+
+namespace
+{
+using namespace Gff4;
+
+__forceinline unsigned ReadUInt(StructReader &r, unsigned id, const unsigned &def = 0)
+{
+    Field *f = r.GetTemplateView().FindFieldById(id);
+    return r.ReadDword(f, const_cast<unsigned *>(&def));
+}
+
+__forceinline const wchar_t *ReadName(StructReader &r, unsigned id, const wchar_t *const &def = 0)
+{
+    Field *f = r.GetTemplateView().FindFieldById(id);
+    return static_cast<const wchar_t *>(r.ReadStringPtr(f, const_cast<const wchar_t **>(&def)));
+}
+
+// Convert a copy of the homogeneous vector to a point.
+__forceinline Math::Vector4f AsPoint(const Math::Vector4f &v)
+{
+    Math::Vector4f p(v);
+    p.NormalizeW();
+    return p;
+}
+
+__forceinline Math::Vector4f ReadVector(StructReader &r, unsigned id, const Math::Vector4f &def)
+{
+    Math::Vector4f out;
+    r.ReadFloatVector4(&out, r.GetTemplateView().FindFieldById(id), const_cast<float *>(&def.x));
+    return out;
+}
+
+} // namespace
+
+// From src/Resources/0x0057E750_Gff4_StructReader_GetListReaderById.cpp
+// FUNCTION: 0x0057E750
+inline __declspec(noinline) void *Gff4::StructReader::GetListReaderById(void *out, unsigned int id)
+{
+    struct B
+    {
+        int a, b, c, d;
+    } buf;
+    Field *f = GetTemplateView(&buf)->FindFieldById(id);
+    MakeListReader(out, f);
+    return out;
+}
+
+extern __declspec(selectany) void *(Gff4::StructReader::*const g_emit_StructReader_GetListReaderById)(
+    void *, unsigned int) = &Gff4::StructReader::GetListReaderById;
+
+// From src/Resources/0x0057E790_Gff4_StructReader_ReadFloatVector4ById.cpp
+// FUNCTION: 0x0057E790
+void *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue)
+{
+    struct B
+    {
+        int a, b, c, d;
+    } buf;
+    ReadFloatVector4(out, GetTemplateView(&buf)->FindFieldById(id), defaultValue);
+    return out;
+}
+
+// Unannotated COMDAT body (owned by src/Resources/StructReaderDword.cpp at 0x004E4300)
+// so VC8 keeps ReadMeshChunk's exact frame size (1753 B) and 0 ref problems.
 inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(void *field, unsigned *value)
 {
     if (field)
@@ -125,43 +218,6 @@ inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(void *field, 
     }
     return *value;
 }
-
-extern __declspec(selectany) unsigned (Gff4::StructReader::*const g_emit_StructReader_ReadDword)(void *, unsigned *) =
-    &Gff4::StructReader::ReadDword;
-
-namespace GraphicsStructures
-{
-bool __stdcall ReadMeshChunk(Gff4::StructReader reader, MeshChunk *chunk);
-}
-
-namespace
-{
-using namespace Gff4;
-
-__forceinline unsigned ReadUInt(StructReader &r, unsigned id, const unsigned &def = 0)
-{
-    Field *f = r.GetTemplateView().FindFieldById(id);
-    return r.ReadDword(f, const_cast<unsigned *>(&def));
-}
-__forceinline const wchar_t *ReadName(StructReader &r, unsigned id, const wchar_t *const &def = 0)
-{
-    Field *f = r.GetTemplateView().FindFieldById(id);
-    return static_cast<const wchar_t *>(r.ReadStringPtr(f, const_cast<const wchar_t **>(&def)));
-}
-// Convert a copy of the homogeneous vector to a point.
-__forceinline Math::Vector4f AsPoint(const Math::Vector4f &v)
-{
-    Math::Vector4f p(v);
-    p.NormalizeW();
-    return p;
-}
-__forceinline Math::Vector4f ReadVector(StructReader &r, unsigned id, const Math::Vector4f &def)
-{
-    Math::Vector4f out;
-    r.ReadFloatVector4(&out, r.GetTemplateView().FindFieldById(id), const_cast<float *>(&def.x));
-    return out;
-}
-} // namespace
 
 // NONMATCHING: 119 bytes differ; three 16-byte stack slots ([esp+0x14]/[esp+0x24]/[esp+0x44]) permute after moving Math::Vector4f::NormalizeW to its real TU (src/Core/VectorMath.cpp)
 // FUNCTION: 0x0057E7D0

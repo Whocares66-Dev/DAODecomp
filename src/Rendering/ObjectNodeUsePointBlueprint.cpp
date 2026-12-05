@@ -72,25 +72,6 @@ void GraphicsStructures::ObjectNodeSnaptoPointBlueprint::GetMemoryFootprint(int 
     other += baseOther;
 }
 
-// From src/Rendering/0x005657D0_GraphicsStructures_ExportValue_ExportValue.cpp
-// FUNCTION: 0x005657D0
-void GraphicsStructures::ExportValue::Set(float *source)
-{
-    target = source;
-    value = *source;
-}
-
-// From src/Rendering/0x00565A50_GraphicsStructures_ExportValue_ExportValue.cpp
-// FUNCTION: 0x00565A50
-void GraphicsStructures::ExportValue::Init(const float *source)
-{
-    target = (float *)source;
-    x = source[0];
-    y = source[1];
-    z = source[2];
-    w = source[3];
-}
-
 // Folded in the exe with GraphicsStructures::ExportValue::Init(void *) (0x00565A30).
 GraphicsStructures::ExportValue::ExportValue(void *source)
 {

@@ -8,13 +8,6 @@
 
 namespace String
 {
-// FUNCTION: 0x00458520
-void __cdecl FromFloat(float *value, ECBase::ECString *textOut)
-{
-    std::wstringstream ss;
-    ss << *value;
-    textOut->Assign(ss.str().c_str());
-}
 } // namespace String
 
 template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
@@ -22,8 +15,10 @@ template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get()
     return this->value;
 }
 
+// NONMATCHING: 5 bytes differ; VC8 swaps mov edi,ecx and mov esi,[esp+0x28] at +0x25 after String::FromFloat moved to its TU
 // FUNCTION: 0x005E6110
-template <> inline __declspec(noinline) ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLookup>::GetText()
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLookup>::GetText()
 {
     ECBase::ECString text;
     float value = Get();
