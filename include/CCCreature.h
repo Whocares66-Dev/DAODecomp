@@ -251,8 +251,8 @@ class CCCreature : public CCObject, public ItemPossessor
         std::vector<GraphicsStructures::Object *> *outVector); // slot 111, 0x006B7330 (CCObject's 0x0069A920 pushes
                                                                // into it with std::vector<GraphicsStructures::Object
                                                                // *>::push_back 0x0049D170)
-    virtual void SetTag(void *tag); // new slot 112, 0x006A2170 (ret 4: passes its
-                                    // argument on to CCObject::SetTag 0x00696590)
+    virtual void SetTag(void *tag);                            // new slot 112, 0x006A2170 (ret 4: passes its
+                                                               // argument on to CCObject::SetTag 0x00696590)
     virtual CCCreature *vf1C4()
     {
         return this;
@@ -839,7 +839,7 @@ class CCCreature : public CCObject, public ItemPossessor
     SmartData::Attribute<PartyTactics *, SmartData::PointerMemberLookup> tactics;       // +0xC00
     int unkC10;                                                                         // +0xC10
     int unkC14;                                                                         // +0xC14
-    DefaultSet<int> perceivedIds;                                                       // +0xC18
+    DefaultSet<unsigned long> perceivedIds;                                             // +0xC18
     // ECDynArray: built by ECDynArray<?>::ECDynArray(unsigned) 0x00519A40 in the
     // copy constructor (0x006BAF40); ForScript_ClearPerceptionList 0x006B8D20
     // empties it with ECDynArray::ClearStorage

@@ -12,8 +12,9 @@ LocString ReadFromStruct(Gff4::Block *reader, unsigned int offset)
     const unsigned int pos = offset;
     unsigned int id = *reinterpret_cast<const unsigned int *>(data + pos);
     result.stringId = id;
-    Gff4::Block *child = 0;
-    if (reader->FindChild(pos + 4, &child))
+    const Gff4::Block *constReader = reader;
+    const Gff4::Block *child = 0;
+    if (constReader->FindChild(pos + 4, &child))
     {
         const char *childData = static_cast<const char *>(child->data);
         const wchar_t *text = reinterpret_cast<const wchar_t *>(childData + sizeof(id));

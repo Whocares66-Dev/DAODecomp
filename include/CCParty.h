@@ -283,7 +283,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
         {
         }
         int survivalLevel;
-        DefaultSet<int> survivalSet;
+        DefaultSet<unsigned long> survivalSet;
         int survivalTotal;
         float survivalRangeScaled;
         struct

@@ -124,7 +124,7 @@ template __declspec(noinline) unsigned int &std::map<unsigned int, unsigned int>
 bool GUI::ScaleformAtlas::LoadAtlasFile(const ECBase::ECString &xmlName)
 {
     ScaleformAtlasReader reader(const_cast<ECBase::ECString *>(&xmlName), this, &textureNames);
-    bool result = reader.Parse();
+    bool result = reader.ParseAtlas();
     return result;
 }
 

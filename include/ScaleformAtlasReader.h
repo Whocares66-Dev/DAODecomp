@@ -23,6 +23,12 @@ class ScaleformAtlasReader : public XMLParser2::SimpleXMLBuilder
     virtual void StartElement(const ECBase::ECString &elementName,
                               XMLParser2::XMLAttributes &attributes); // 0x00526E80
 
+    // LoadAtlasFile calls this folded wrapper for virtual slot 1 (Parse, 0x00852060).
+    __declspec(noinline) bool ParseAtlas() // 0x00442940
+    {
+        return Parse();
+    }
+
     ScaleformAtlasMap *atlasTable;                      // +0x44
     ECBase::ECDynArray<ECBase::ECString> *textureNames; // +0x48
 };

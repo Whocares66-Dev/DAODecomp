@@ -1654,7 +1654,7 @@ void CCParty::UpdateHostileIndicators(float dt)
         }
     }
     {
-        DefaultSet<int>::Iterator cursor;
+        DefaultSet<unsigned long>::Iterator cursor;
         cursor.second = false;
         unsigned int value = (unsigned int)survival.survivalSet.Begin(cursor);
         unsigned int id = value;
@@ -3058,7 +3058,7 @@ void CCParty::RegisterClass()
 extern CRules *g_rules;
 
 template __declspec(noinline) void std::_Tree<
-    std::_Tset_traits<int, std::less<int>, std::allocator<int>, true> >::clear();
+    std::_Tset_traits<unsigned long, std::less<unsigned long>, std::allocator<unsigned long>, true> >::clear();
 
 // FUNCTION: 0x00631F30
 void CCParty::UpdateSurvival()
