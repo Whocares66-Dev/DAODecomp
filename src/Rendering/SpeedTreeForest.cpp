@@ -836,9 +836,11 @@ Physics::SphereShapePrototype *Physics::SphereShapePrototype::ScalarDelete(unsig
 }
 
 // From src/Rendering/0x0052D530_SpeedTree_FartherFromPoint_operator.cpp
+// inline so VC8 emits a COMDAT and does not assume EDX preservation across
+// FartherFromPoint::operator() in std::_Sort's helpers (0x00531A30, 0x00532540, 0x00532710).
 // FUNCTION: 0x0052D530
-bool FartherFromPoint::operator()(const GraphicsStructures::SpeedTreeInstance *a,
-                                  const GraphicsStructures::SpeedTreeInstance *b)
+inline bool FartherFromPoint::operator()(const GraphicsStructures::SpeedTreeInstance *a,
+                                         const GraphicsStructures::SpeedTreeInstance *b)
 {
     Math::Vector4f point(x, y, z);
     Math::Vector4f deltaA;

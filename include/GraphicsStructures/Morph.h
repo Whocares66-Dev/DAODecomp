@@ -115,9 +115,6 @@ class Morph : public virtual Multithreading::SynchSafePointerList<Morph>
     struct TargetNode
     {
         ObjectNodeBlueprint *node;
-        TargetNode(ObjectNodeBlueprint *node = 0) : node(node)
-        {
-        }
     };
     typedef StringMap<TargetNode, ECBase::ECString> TargetNodeMap;
     typedef std::pair<Multithreading::SynchSafePointer<ObjectBlueprint>, TargetNodeMap> TargetEntry;
