@@ -234,7 +234,7 @@ void CCParty::WriteToSave()
     {
         ECBase::ECDynArray<unsigned int> ids(0);
         {
-            unsigned n = inventory->backpack.Get()->ItemLocation::GetItemCount();
+            unsigned n = inventory->backpack.Get()->CountItems();
             for (unsigned i = 0; i < n; ++i)
             {
                 CCItem *item = inventory->backpack.Get()->GetItemByIndex(i);
@@ -246,7 +246,7 @@ void CCParty::WriteToSave()
             }
         }
         {
-            unsigned n = inventory->plotItems.Get()->ItemLocation::GetItemCount();
+            unsigned n = inventory->plotItems.Get()->CountItems();
             for (unsigned i = 0; i < n; ++i)
             {
                 CCItem *item = inventory->plotItems.Get()->GetItemByIndex(i);

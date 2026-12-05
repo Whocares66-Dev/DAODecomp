@@ -51,9 +51,8 @@ class Attribute<TlkString, L, S, N> : public IAttribute, public L<TlkString>, pu
 };
 
 template <template <class> class L, template <class> class S, class N>
-Attribute<TlkString, L, S, N>::Attribute(const LocString &val)
+Attribute<TlkString, L, S, N>::Attribute(const LocString &val) : S<TlkString>(static_cast<const TlkString &>(val))
 {
-    static_cast<LocString &>(this->value) = val;
 }
 
 template <template <class> class L, template <class> class S, class N>
