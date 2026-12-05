@@ -514,18 +514,6 @@ static ECBase::ECString s_animBaseHeadNodeNames[6] = {L"FaceM1",  L"EyesM1", L"H
                                                       L"BeardM1", L"NeckM1", L"LashesM1"};
 
 #pragma bss_seg(pop)
-// FUNCTION: 0x00AD48F0 `dynamic initializer for 's_animBaseEquipmentNodeNames''
-
-// FUNCTION: 0x00AD93D0 `dynamic atexit destructor for 's_animBaseEquipmentNodeNames''
-
-// FUNCTION: 0x00AD49C0 `dynamic initializer for 's_chestNodeNames''
-
-// FUNCTION: 0x00AD93F0 `dynamic atexit destructor for 's_chestNodeNames''
-
-// FUNCTION: 0x00AD4A40 `dynamic initializer for 's_animBaseHeadNodeNames''
-
-// FUNCTION: 0x00AD9410 `dynamic atexit destructor for 's_animBaseHeadNodeNames''
-
 // From src/Animation/0x00A5D070_AnimBase_AddModelByName.cpp
 // Built at startup (0x00AD4B20, 0x00AD4B40).
 static ECBase::ECString s_m1Suffix(L"M1");
@@ -2838,3 +2826,10 @@ WStringMap<AnimBase::TreeClipCache *> AnimBase::s_treesByName(0);
 void AnimBase::SetWeaponTrailsEnabled(bool)
 {
 }
+
+// FUNCTION: 0x00AD48F0 `dynamic initializer for 's_animBaseEquipmentNodeNames''
+// FUNCTION: 0x00AD49C0 `dynamic initializer for 's_chestNodeNames''
+// FUNCTION: 0x00AD4A40 `dynamic initializer for 's_animBaseHeadNodeNames''
+// FUNCTION: 0x00AD93D0 `dynamic atexit destructor for 's_animBaseEquipmentNodeNames''
+// FUNCTION: 0x00AD93F0 `dynamic atexit destructor for 's_chestNodeNames''
+// FUNCTION: 0x00AD9410 `dynamic atexit destructor for 's_animBaseHeadNodeNames''

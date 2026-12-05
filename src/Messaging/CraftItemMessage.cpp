@@ -42,11 +42,3 @@ void *CraftItemMessage::GetName()
     static ECBase::ECString s_name(L"CraftItemMessage");
     return &s_name;
 }
-
-// FUNCTION: 0x007735F0
-void CraftItemMessage::Read(void *stream)
-{
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
-    input->ReadInt32(&recipeId);
-    input->ReadUInt32(&objectId);
-}

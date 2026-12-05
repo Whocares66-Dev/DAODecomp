@@ -72,13 +72,6 @@ void *SetFullScreenGUIMessage::GetName()
     return &s_name;
 }
 
-// From
-// src/Messaging/0x00772BC0_SetFullScreenGUIMessage_SetFullScreenGUIMessage.cpp
-// FUNCTION: 0x00772BC0
-SetFullScreenGUIMessage::SetFullScreenGUIMessage()
-{
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void SetFullScreenGUIMessage::vf28(int)
 {

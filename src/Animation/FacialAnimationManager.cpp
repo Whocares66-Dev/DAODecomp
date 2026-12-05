@@ -343,6 +343,8 @@ void FacialAnimation::FacialAnimationManager::GetMemoryFootprint(int *bytes, int
     }
 }
 
+// FUNCTION: 0x0084CF30 stdext::_Hash<FacialAnimation::FacialAnimationBlueprint>::erase
+
 // FUNCTION: 0x0084D060
 bool FacialAnimation::FacialAnimationManager::DestroyPlayer(void *player)
 {
@@ -359,7 +361,6 @@ bool FacialAnimation::FacialAnimationManager::DestroyPlayer(void *player)
 
 // From
 // src/Animation/0x0084D120_FacialAnimation_FacialAnimationManager_EraseBlueprint.cpp
-// FUNCTION: 0x0084CF30 stdext::_Hash<FacialAnimation::FacialAnimationBlueprint>::erase
 // FUNCTION: 0x0084D120
 // The exe calls this with the blueprint map (+0x60) in ecx (UnloadBlueprint
 // 0x0084D1A0), so the body works on the map.
