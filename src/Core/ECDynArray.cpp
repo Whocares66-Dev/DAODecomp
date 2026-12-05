@@ -32,6 +32,7 @@
 #include "GUI/HeadPreset.h"
 #include "HttpManager.h"
 #include "LockerDownloadRequest.h"
+#include "LodManager.h"
 #include "MapLocationConnection.h"
 #include "MapTrailPoint.h"
 #include "Math/CollisionOutputParameter.h"
@@ -127,7 +128,6 @@ typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> Bl
 typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer;
 typedef Multithreading::SynchSafePointer<GraphicsStructures::Mesh> MeshPointer;
 typedef std::pair<int, int> Resolution;
-typedef std::pair<unsigned int, float> LodBand;
 typedef std::pair<unsigned int, unsigned int> IdPair;
 typedef VfxManager::KeptEffect VisualEffectEntry;
 typedef std::pair<ECString, ECString> StringPair;
@@ -143,7 +143,6 @@ template <>
 std::vector<Attribute<TlkString> > &std::vector<Attribute<TlkString> >::operator=(
     const std::vector<Attribute<TlkString> > &other);
 template <> std::vector<PrereqItem> &std::vector<PrereqItem>::operator=(const std::vector<PrereqItem> &other);
-template <> std::pair<unsigned int, float>::pair();
 template <> void std::vector<Resources>::resize(size_type, Resources);
 template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
 template <> std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator first, iterator last);
@@ -540,8 +539,8 @@ extern __declspec(selectany) unsigned int &(ECDynArray<unsigned int>::*const g_c
 // FUNCTION: 0x00616D90 ECBase::ECDynArray<ECString >::RemoveAt
 template void ECBase::ECDynArray<ECString>::RemoveAt(unsigned int);
 
-// FUNCTION: 0x00618800 ECBase::ECDynArray<std::pair<unsigned int,float> >::Clear
-template void ECBase::ECDynArray<LodBand>::Clear(bool);
+// FUNCTION: 0x00618800 ECBase::ECDynArray<LodManager::DistanceEntry>::Clear
+template void ECBase::ECDynArray<LodManager::DistanceEntry>::Clear(bool);
 
 // FUNCTION: 0x00621FC0 ECBase::ECDynArray<GUI::GUIScreenshotInfo* >::At
 template void *ECBase::ECDynArray<GUI::GUIScreenshotInfo *>::At(unsigned int);
@@ -788,8 +787,18 @@ template ECBase::ECDynArray<Attribute<TlkString> > &ECBase::ECDynArray<Attribute
 
 namespace SmartData
 {
-// Defined out of line in src/Data/Attribute.cpp (0x006ED4B0, 100 bytes).
-template <> Attribute<TlkString> &Attribute<TlkString>::operator=(const Attribute &);
+// Defined out of line in src/Data/Attribute.cpp (0x006EB390, 152 bytes).
+template <> Attribute<TlkString>::Attribute(const Attribute &);
+// Memberwise assignment (0x006ED4B0); visible inline here so _Copy_opt (0x006ED520)
+// inlines it and unchecked_copy (0x006EF3C0) / vector::erase (0x006EFF60) match the exe.
+template <> inline Attribute<TlkString> &Attribute<TlkString>::operator=(const Attribute &other)
+{
+    const TlkString *value = &other ? &other.value : 0;
+    value->CopyTo(&this->value);
+    const ObserverNotification *notification = &other ? &other : 0;
+    observers = notification->observers;
+    return *this;
+}
 } // namespace SmartData
 
 // FUNCTION: 0x006F12C0
@@ -1080,8 +1089,8 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<RIMTree *>::Dele
 extern __declspec(selectany) void (ECBase::ECDynArray<RIMTree *>::*const g_emit_RIMTreePtr_DeleteAll)(bool) =
     &ECBase::ECDynArray<RIMTree *>::DeleteAll;
 
-// FUNCTION: 0x00617B30 ECBase::ECDynArray<std::pair<unsigned int,float>>::RemoveRange
-template void ECBase::ECDynArray<std::pair<unsigned int, float> >::RemoveRange(unsigned int, unsigned int);
+// FUNCTION: 0x00617B30 ECBase::ECDynArray<LodManager::DistanceEntry>::RemoveRange
+template void ECBase::ECDynArray<LodManager::DistanceEntry>::RemoveRange(unsigned int, unsigned int);
 
 // FUNCTION: 0x00A479A0 ECBase::ECDynArray<Vector3>::RemoveRange
 template void ECBase::ECDynArray<Vector3>::RemoveRange(unsigned int, unsigned int);

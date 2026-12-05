@@ -378,13 +378,30 @@ template <class T> __forceinline T *ChildrenEnd(ECBase::ECDynArray<T> &children)
 
 } // namespace
 
-namespace std
-{
-template __declspec(noinline) void list<GraphicsStructures::ObjectNode *>::clear();
+using namespace GraphicsStructures;
 
+template <> __forceinline void std::list<GraphicsStructures::ObjectNode *>::_Tidy()
+{
+    clear();
+    this->_Alnod.deallocate(this->_Myhead, 1);
+    this->_Myhead = 0;
 }
 
-using namespace GraphicsStructures;
+template <> __forceinline std::list<GraphicsStructures::ObjectNode *>::~list()
+{
+    _Tidy();
+}
+
+template <> __forceinline ECBase::ECList<GraphicsStructures::ObjectNode *>::~ECList()
+{
+}
+
+#pragma inline_depth(0)
+static __forceinline void ClearObjectNodeQueue(Core::ListQueue<GraphicsStructures::ObjectNode *> &q)
+{
+    q.clear();
+}
+#pragma inline_depth()
 
 namespace Graphics
 {
@@ -409,18 +426,6 @@ __forceinline Graphics::IRenderableNode *&NodeAt(ECBase::ECDynArray<Graphics::IR
 
 template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty()
     const; // out of line (0x00543F80)
-
-template <> inline __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::_Tidy()
-{
-    if (_Myfirst != 0)
-    {
-        _Destroy(_Myfirst, _Mylast);
-        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-    }
-    _Myfirst = 0;
-    _Mylast = 0;
-    _Myend = 0;
-}
 
 template <> inline __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::resize(size_type _Newsize)
 {
@@ -4593,7 +4598,7 @@ bool Object::AddMorphTargets(const ECBase::ECString *name, void *preset)
     }
     if (head)
     {
-        queue.clear();
+        ClearObjectNodeQueue(queue);
         for (ObjectNode **i = head->children.Begin(); i != head->children.End(); ++i)
             queue.push_back(*i);
         while ((node = queue.PopFront()) != 0)

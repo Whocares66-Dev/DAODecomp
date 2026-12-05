@@ -14,8 +14,8 @@ struct RoomDoorKey
 
     __forceinline bool operator<(const RoomDoorKey &other) const
     {
-        return lowerRoomId < other.lowerRoomId ||
-               (!(other.lowerRoomId < lowerRoomId) && higherRoomId < other.higherRoomId);
+        return higherRoomId < other.higherRoomId ||
+               (higherRoomId == other.higherRoomId && lowerRoomId < other.lowerRoomId);
     }
 };
 typedef char RoomDoorKey_size[sizeof(RoomDoorKey) == 0x8 ? 1 : -1];
