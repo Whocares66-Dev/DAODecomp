@@ -20,6 +20,7 @@
 #include "Math/Float4.h"
 #include "Math/PointUA4f.h"
 #include "Math/SineFade.h"
+#include "Math/Math.h"
 
 namespace
 {
@@ -47,12 +48,6 @@ struct __declspec(align(16)) QuatCrossVec
 };
 
 // From src/Core/0x004CB640_Quaternion_Multiply.cpp
-
-namespace Math
-{
-float __cdecl ReciprocalNR(float x);
-
-}
 
 extern const wchar_t DAT_00af0c94[];
 
@@ -126,49 +121,6 @@ float __cdecl Math::ReciprocalNR(float x)
     r = (float)((2.0 - r * x) * r);
     return r;
 }
-
-namespace Math
-{
-int __cdecl IsWithinTolerance(float a, float b, float tol);
-
-float __cdecl SineEaseLookup(float t);
-
-float __cdecl FastSqrt(float x);
-
-} // namespace Math
-
-namespace Math
-{
-float __cdecl FastSqrtNoRefine(float x);
-
-}
-
-namespace Math
-{
-float __stdcall Lerp(float a, float b, float t);
-
-float __stdcall InverseLerp(float a, float b, float c);
-
-float __cdecl Clamp(float value, float maximum, float minimum);
-
-} // namespace Math
-
-#define MAXM(a, b) (((a) > (b)) ? (a) : (b))
-#define MINM(a, b) (((a) < (b)) ? (a) : (b))
-
-namespace Math
-{
-unsigned short *__cdecl FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
-
-float SphereVolume(float radius);
-
-float __cdecl BoxVolume(float *extents);
-
-float __cdecl SphereVolume(float radius);
-
-float __cdecl CapsuleVolume(float length, float radius);
-
-} // namespace Math
 
 // From src/Core/0x004CB4D0_Vector3_FromHomogeneous.cpp
 // FUNCTION: 0x004CB4D0

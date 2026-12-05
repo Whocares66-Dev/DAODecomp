@@ -316,6 +316,8 @@ float __cdecl Vector3::AngleBetweenRadians(const void *a, const void *b)
     typedef Vector3 (*NormalizeByValue)(const Vector3 &);
     typedef Vector3 *(*NormalizeInto)(Vector3 *, const Vector3 &);
     NormalizeInto normalize = reinterpret_cast<NormalizeInto>(static_cast<NormalizeByValue>(&Normalized));
+    // Relies on right-to-left argument evaluation so normalize(&normalizedB, vb) reads vb before normalize(&vb, va)
+    // reuses vb's storage for exact bytes.
     return AngleBetweenUnit(normalize(&vb, va), normalize(&normalizedB, vb));
 }
 

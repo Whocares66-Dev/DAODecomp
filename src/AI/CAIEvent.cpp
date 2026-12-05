@@ -3,20 +3,9 @@
 
 #include "CScriptEvent.h"
 #include "CAIEvent.h"
+#include "Gff4/FieldIds.h"
 #include "Gff4/Template.h"
-#include "Angle.h"
-#include <xmmintrin.h>
-#include <math.h>
-#include "dao_x87.h"
-#include "Math/SineFade.h"
-
-// From src/Core/0x004CB490_Math_ReciprocalNR.cpp
-
-namespace Math
-{
-float __cdecl ReciprocalNR(float x);
-
-}
+#include "Math/Math.h"
 
 // From src/AI/0x0079BDA0_CAIEvent_CAIEvent.cpp
 // FUNCTION: 0x0079BDA0
@@ -63,15 +52,15 @@ unsigned int CAIEvent::GetSaveStructType()
 void CAIEvent::WriteBaseToSave(Gff4::BlockRef *saveStruct)
 {
     int v = dueDay;
-    saveStruct->SetUInt32(0x40f7, &v);
+    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventDay, &v);
     void *p = (void *)dueMilliseconds;
-    saveStruct->SetUInt32(0x40f8, &p);
+    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventTime, &p);
     p = (void *)callerId;
-    saveStruct->SetUInt32(0x40f9, &p);
+    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventCallerID, &p);
     p = (void *)targetId;
-    saveStruct->SetUInt32(0x40fa, &p);
+    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventTargetID, &p);
     p = (void *)kind;
-    saveStruct->SetUInt32(0x40fb, &p);
+    saveStruct->SetUInt32(Gff4::FieldId::SavegameEventID, &p);
 }
 
 // From src/AI/0x0079BED0_CAIEvent_WriteToSaveWithData.cpp
@@ -81,7 +70,8 @@ void CAIEvent::WriteToSaveWithData(void *saveStruct)
     WriteBaseToSave(static_cast<Gff4::BlockRef *>(saveStruct));
     if (data != 0)
     {
-        Gff4::BlockRef local = static_cast<Gff4::BlockRef *>(saveStruct)->GetStructField(0x410a);
+        Gff4::BlockRef local =
+            static_cast<Gff4::BlockRef *>(saveStruct)->GetStructField(Gff4::FieldId::SavegameEventScript);
         static_cast<CScriptEvent *>(data)->WriteToSave(&local);
     }
 }
@@ -116,13 +106,13 @@ void CAIEvent::WriteToSave(void *saveStruct)
 int CAIEvent::ReadBaseFromSave(Gff4::BlockRef *saveStruct)
 {
     unsigned int a = dueDay;
-    dueDay = saveStruct->GetRawDword(0x40f7, &a);
+    dueDay = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventDay, &a);
     unsigned int b = dueMilliseconds;
-    dueMilliseconds = saveStruct->GetRawDword(0x40f8, &b);
-    callerId = saveStruct->GetRawDword(0x40f9, &callerId);
-    targetId = saveStruct->GetRawDword(0x40fa, &targetId);
+    dueMilliseconds = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventTime, &b);
+    callerId = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventCallerID, &callerId);
+    targetId = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventTargetID, &targetId);
     b = kind;
-    kind = saveStruct->GetRawDword(0x40fb, &b);
+    kind = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventID, &b);
     data = 0;
     return true;
 }
@@ -135,7 +125,7 @@ int CAIEvent::ReadFromSaveWithData(Gff4::BlockRef *saveStruct)
     CScriptEvent *ev = new CScriptEvent();
     if (ev != 0)
     {
-        Gff4::BlockRef buf = saveStruct->GetStructField(0x410a);
+        Gff4::BlockRef buf = saveStruct->GetStructField(Gff4::FieldId::SavegameEventScript);
         ok = ok & ev->ReadFromSave(&buf);
     }
     void *result = ev;
@@ -154,7 +144,7 @@ int CAIEvent::ReadFromSave(Gff4::BlockRef *saveStruct)
 {
     int result = 0;
     unsigned int local = 0;
-    int type = saveStruct->GetRawDword(0x40fb, &local);
+    int type = saveStruct->GetRawDword(Gff4::FieldId::SavegameEventID, &local);
     switch (type)
     {
     case 6:
@@ -181,11 +171,11 @@ int CAIEvent::ReadFromSave(Gff4::BlockRef *saveStruct)
 void CAIEvent::DefineSaveStruct(void *templ, void *registry)
 {
     Gff4::Template *t = static_cast<Gff4::Template *>(templ);
-    t->AddField(0x40f7, Gff4::FieldType(4));
-    t->AddField(0x40f8, Gff4::FieldType(4));
-    t->AddField(0x40f9, Gff4::FieldType(4));
-    t->AddField(0x40fa, Gff4::FieldType(4));
-    t->AddField(0x40fb, Gff4::FieldType(4));
+    t->AddField(Gff4::FieldId::SavegameEventDay, Gff4::FieldType(4));
+    t->AddField(Gff4::FieldId::SavegameEventTime, Gff4::FieldType(4));
+    t->AddField(Gff4::FieldId::SavegameEventCallerID, Gff4::FieldType(4));
+    t->AddField(Gff4::FieldId::SavegameEventTargetID, Gff4::FieldType(4));
+    t->AddField(Gff4::FieldId::SavegameEventID, Gff4::FieldType(4));
 }
 
 // From src/AI/0x0079C1B0_CAIEvent_DefineScriptEventSaveStruct.cpp
@@ -194,7 +184,7 @@ void __cdecl CAIEvent::DefineScriptEventSaveStruct(void *templ, void *registry)
 {
     DefineSaveStruct(templ, registry);
     static_cast<Gff4::Template *>(templ)->AddField(
-        0x410a, Gff4::FieldType(CScriptEvent::DefineSaveStruct(registry) | 0x40000000));
+        Gff4::FieldId::SavegameEventScript, Gff4::FieldType(CScriptEvent::DefineSaveStruct(registry) | 0x40000000));
 }
 
 // From src/AI/0x0079C1F0_CAIEvent_RegisterSaveStructs.cpp
@@ -213,36 +203,6 @@ unsigned int CAIEvent::s_saveTemplateBase;
 
 unsigned int CAIEvent::s_saveTemplateScript;
 
-namespace Math
-{
-int __cdecl IsWithinTolerance(float a, float b, float tol);
-
-}
-
-namespace Math
-{
-float __cdecl SineEaseLookup(float t);
-
-float __cdecl FastSqrt(float x);
-
-} // namespace Math
-
-namespace Math
-{
-float __cdecl FastSqrtNoRefine(float x);
-
-}
-
-namespace Math
-{
-float __stdcall Lerp(float a, float b, float t);
-
-float __stdcall InverseLerp(float a, float b, float c);
-
-float __cdecl Clamp(float value, float maximum, float minimum);
-
-} // namespace Math
-
 #define MAXM(a, b) (((a) > (b)) ? (a) : (b))
 #define MINM(a, b) (((a) < (b)) ? (a) : (b))
 
@@ -251,16 +211,3 @@ float __cdecl Math::Clamp(float value, float maximum, float minimum)
 {
     return MINM(MAXM(value, minimum), maximum);
 }
-
-namespace Math
-{
-unsigned short *__cdecl FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
-
-float SphereVolume(float radius);
-
-float __cdecl BoxVolume(float *extents);
-
-float __cdecl SphereVolume(float radius);
-
-float __cdecl CapsuleVolume(float length, float radius);
-} // namespace Math

@@ -12,18 +12,11 @@
 #include "Angle.h"
 #include "Quaternion.h"
 #include "Math/SineFade.h"
+#include "Math/Math.h"
 
 __forceinline void Multiply(volatile float &out, const volatile float &a, float b)
 {
     out = a * b;
-}
-
-// From src/Core/0x004CB490_Math_ReciprocalNR.cpp
-
-namespace Math
-{
-float __cdecl ReciprocalNR(float x);
-
 }
 
 __forceinline void *operator new(unsigned int, Math::Vector4f *storage)
@@ -67,14 +60,6 @@ Vector3 *__cdecl Vector3::NormalizedOrXAxis(Vector3 *out, const Vector3 *in)
     }
     return out;
 }
-
-namespace Math
-{
-int __cdecl IsWithinTolerance(float a, float b, float tol);
-
-float __cdecl SineEaseLookup(float t);
-
-} // namespace Math
 
 // FUNCTION: 0x004EDF40
 float __cdecl Math::SineEaseLookup(float t)
@@ -1093,45 +1078,6 @@ float __cdecl Math::SineEaseLookup(float t)
     }
     return s_sineEaseTable[i];
 }
-
-namespace Math
-{
-float __cdecl FastSqrt(float x);
-
-}
-
-namespace Math
-{
-float __cdecl FastSqrtNoRefine(float x);
-
-}
-
-namespace Math
-{
-float __stdcall Lerp(float a, float b, float t);
-
-float __stdcall InverseLerp(float a, float b, float c);
-
-float __cdecl Clamp(float value, float maximum, float minimum);
-
-} // namespace Math
-
-#define MAXM(a, b) (((a) > (b)) ? (a) : (b))
-#define MINM(a, b) (((a) < (b)) ? (a) : (b))
-
-namespace Math
-{
-unsigned short *__cdecl FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
-
-float SphereVolume(float radius);
-
-float __cdecl BoxVolume(float *extents);
-
-float __cdecl SphereVolume(float radius);
-
-float __cdecl CapsuleVolume(float length, float radius);
-
-} // namespace Math
 
 // From src/Core/0x004EDF80_Quaternion_FromTo.cpp
 // FUNCTION: 0x004EDF80
