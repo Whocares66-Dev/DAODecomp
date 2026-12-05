@@ -27,7 +27,7 @@ Ability *GuiAbilityRecords::Find(unsigned int row)
         int guiType, useType;
         float upkeepCost;
         int showInCharGen;
-        bool guiFlag;
+        unsigned char guiFlag;
 
         int prerequisiteLevel, nameStrRef, prerequisiteValue, descriptionStrRef, column07342EA2, tooltipStrRef;
         float cost;
@@ -54,7 +54,7 @@ Ability *GuiAbilityRecords::Find(unsigned int row)
     fields.descriptionStrRef = -1;
     fields.tooltipStrRef = -1;
     fields.showInCharGen = -1;
-    fields.guiFlag = false;
+    fields.guiFlag = 0;
     fields.conditions = -1;
     fields.column07342EA2 = -1;
 
@@ -78,7 +78,7 @@ Ability *GuiAbilityRecords::Find(unsigned int row)
             g_rules->GetFloat(1, id, 0x17f393ba, &fields.cooldown) &&
             g_rules->GetFloat(1, id, 0xf03d763e, &fields.cost) &&
             g_rules->GetFloat(1, id, 0x277e5e68, &fields.upkeepCost) &&
-            g_rules->GetBool(0x6f, fields.guiType, 0x9c01305e, reinterpret_cast<unsigned char *>(&fields.guiFlag)) &&
+            g_rules->GetBool(0x6f, fields.guiType, 0x9c01305e, &fields.guiFlag) &&
             g_rules->GetInt(1, id, 0x3273f70d, &fields.nameStrRef) &&
             g_rules->GetInt(1, id, 0x50a903b6, &fields.descriptionStrRef) &&
             g_rules->GetInt(1, id, 0xca603b31, &fields.tooltipStrRef))
@@ -98,7 +98,9 @@ Ability *GuiAbilityRecords::Find(unsigned int row)
             ability->m128.Set(fields.cost);
             ability->m138.Set(fields.upkeepCost);
             ability->m088.Set(fields.showInCharGen);
-            ability->m098.Set(fields.guiFlag);
+            bool guiFlag;
+            memcpy(&guiFlag, &fields.guiFlag, sizeof(guiFlag));
+            ability->m098.Set(guiFlag);
             ability->m078.Set(fields.useType);
             switch ((unsigned)fields.useType - 1)
             {

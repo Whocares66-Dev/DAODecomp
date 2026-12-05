@@ -885,7 +885,8 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ShowInventoryGUIMessage
 // FUNCTION: 0x0060C670
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ShowContainerGUIMessage &message)
 {
-    bool v8 = *reinterpret_cast<const bool *>(&message.canAddItems);
+    bool v8;
+    memcpy(&v8, &message.canAddItems, sizeof(v8));
     int v4 = (int)message.container;
     InventoryMessage msg(v4, v8);
     return HandleMessage(msg.message);
@@ -2276,7 +2277,9 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::StopDraggingMessage &me
     if (m)
     {
         GFxValue arg;
-        arg.SetBoolean(*reinterpret_cast<const bool *>(&message.cancelled));
+        bool cancelled;
+        memcpy(&cancelled, &message.cancelled, sizeof(cancelled));
+        arg.SetBoolean(cancelled);
         m->Invoke("Behaviour.DragAndDropable.StopExternalDrag", 0, &arg, 1);
     }
     {

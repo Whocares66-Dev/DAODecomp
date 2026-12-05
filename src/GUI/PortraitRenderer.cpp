@@ -230,34 +230,37 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
     }
 
     {
+        struct __declspec(align(16)) AlignedVector3 : Vector3
+        {
+            float pad;
+            __forceinline AlignedVector3()
+            {
+            }
+            __forceinline AlignedVector3(float x_, float y_, float z_) : Vector3(x_, y_, z_)
+            {
+            }
+        };
         float sine, cosine;
         Vector3f position;
         position.x = 0.0;
         position.z = 0.0;
         position.y = static_cast<float>((s_cameraDistanceBias + distance) * 30.0 / s_fovDegrees + 0.0);
         {
-            AxisVector3 rotated;
-            position.simd = _mm_load_ps(&Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated),
-                                                                  &Quaternion::FromYawPitchRoll(0.0f, pitch, 0.0f),
-                                                                  reinterpret_cast<Vector3 *>(&position))
-                                             ->x);
+            AlignedVector3 rotated;
+            position.simd =
+                _mm_load_ps(&Quaternion::RotateVector(&rotated, &Quaternion::FromYawPitchRoll(0.0f, pitch, 0.0f),
+                                                      reinterpret_cast<Vector3 *>(&position))
+                                 ->x);
         }
-        Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(
-                                                        &Math::Vector4f(-position.x, -position.y, -position.z))),
-                                                    -pitch, 0.0f);
+        Quaternion q = Quaternion::FromYawPitchRoll(
+            Vector3::ToAngle(AlignedVector3(-position.x, -position.y, -position.z)), -pitch, 0.0f);
         {
-            AxisVector3 axis, unit;
-            position = Scaled(*Vector3::Normalized(reinterpret_cast<Vector3 *>(&unit),
-                                                   q.GetXAxis(reinterpret_cast<Vector3 *>(&axis))),
-                              horizontalOffset) +
-                       position;
+            AlignedVector3 axis, unit;
+            position = Scaled(*Vector3::Normalized(&unit, q.GetXAxis(&axis)), horizontalOffset) + position;
         }
         {
-            AxisVector3 axis, unit;
-            position = Scaled(*Vector3::Normalized(reinterpret_cast<Vector3 *>(&unit),
-                                                   q.GetZAxis(reinterpret_cast<Vector3 *>(&axis))),
-                              verticalOffset) +
-                       position;
+            AlignedVector3 axis, unit;
+            position = Scaled(*Vector3::Normalized(&unit, q.GetZAxis(&axis)), verticalOffset) + position;
         }
         {
             Quaternion product;

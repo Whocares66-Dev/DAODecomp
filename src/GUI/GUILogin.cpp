@@ -741,9 +741,9 @@ bool GUI::GUILogin::HandleLoginState(int status)
             s0c0.Set(*LocString(0x5b689).GetText());
             sE8.Set(*LocString(0x5b68c).GetText());
             i298.Set(0);
-            unsigned int scene = 0x27;
+            int scene = 0x27;
             OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-            reinterpret_cast<std::vector<unsigned int> &>(features->vec11C).push_back(scene);
+            features->vec11C.push_back(scene);
         }
         flag308 = false;
         flag309 = false;
@@ -823,14 +823,14 @@ bool GUI::GUILogin::HandleLoginState(int status)
 bool GUI::GUILogin::HandleMessage_CancelAccountCreationMessage(void *message)
 {
     GUI::DragonAgeGUISystem *gui = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
-    unsigned int id;
+    int id;
     if (EclipseGame::Get() != 0 && gui != 0)
     {
         gui->HideAndUnstack(0x33);
         EclipseGame::Get()->GetOnlineFeatures()->LogoutByPlayer();
         id = 0x27;
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-        reinterpret_cast<std::vector<unsigned int> &>(features->vec11C).push_back(id);
+        features->vec11C.push_back(id);
         flag308 = false;
         flag309 = false;
         b258.Set(false);
@@ -848,9 +848,9 @@ bool GUI::GUILogin::HandleMessage_ViewTOSMessage(void *message)
     IGUISystem *gui = g_clientExoApp->guiSystem;
     if (EclipseGame::Get() != 0 && gui != 0)
     {
-        unsigned int id = 0x35;
+        int id = 0x35;
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-        reinterpret_cast<std::vector<unsigned int> &>(features->vec11C).push_back(id);
+        features->vec11C.push_back(id);
     }
     return true;
 }
@@ -867,9 +867,9 @@ bool GUI::GUILogin::HandleMessage_CancelTOSMessage(void *message)
         if (!flag308)
         {
             EclipseGame::Get()->GetOnlineFeatures()->LogoutByPlayer();
-            unsigned int id = 0x27;
+            int id = 0x27;
             OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-            reinterpret_cast<std::vector<unsigned int> &>(features->vec11C).push_back(id);
+            features->vec11C.push_back(id);
         }
         return true;
     }

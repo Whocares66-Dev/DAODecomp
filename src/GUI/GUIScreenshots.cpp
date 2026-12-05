@@ -182,7 +182,7 @@ void GUI::GUIScreenshots::SaveChangedDescriptions()
         {
             ECFileAccess::PNGFileAccess png(basePath + *(*fileList)[i].GetValueAddress(), DAT_00AF0448, DAT_00AF0458,
                                             2);
-            if (png.handle != reinterpret_cast<void *>(-1) && png.descriptionWritten == 1)
+            if (png.handle != INVALID_HANDLE_VALUE && png.descriptionWritten == 1)
             {
                 png.WriteTextChunk(L"Description", *(*listB.GetValueAddress())[i].GetValueAddress());
             }

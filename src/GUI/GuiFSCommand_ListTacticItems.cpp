@@ -460,7 +460,9 @@ void GuiFSCommand::HasAchievement(GuiMovie *movie, const char *name)
     s.ReadFrom(ss.stream);
     GFxValue ret;
     unsigned char has = EclipseGame::Get()->GetOnlineFeatures()->HasAchievementByName(s);
-    ret.SetBoolean(reinterpret_cast<bool &>(has));
+    bool flag;
+    memcpy(&flag, &has, sizeof(flag));
+    ret.SetBoolean(flag);
     movie->SetFSCommandReturnValue(ret);
 }
 

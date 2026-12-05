@@ -609,8 +609,6 @@ bool Renderer::ScaleformRenderer::LoadShaders()
                                                    L"scaleform_cxformmul.psh", L"scaleform_text.psh",
                                                    L"scaleform_textcolor.psh", L"scaleform_textcolormult.psh"};
 
-    typedef void *(__thiscall * GetShaderParamFn)(Graphics::GraphicsDriver *, void *, ECBase::PoolCharString *);
-
     bool flag = true;
     Graphics::MaterialShaderManager *mgr;
     ECBase::ECString name;
@@ -626,18 +624,13 @@ bool Renderer::ScaleformRenderer::LoadShaders()
             flag = false;
             break;
         }
-        Graphics::MaterialVertexShader *vs = reinterpret_cast<Graphics::MaterialVertexShader *>(vslot->handle.Get());
+        Graphics::MaterialVertexShader *vs = static_cast<Graphics::MaterialVertexShader *>(vslot->handle.Get());
         vslot->shader = vs->GetDeviceShader();
-        vslot->texgenX[0] =
-            (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("texgenx0", 8));
-        vslot->texgenY[0] =
-            (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("texgeny0", 8));
-        vslot->texgenX[1] =
-            (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("texgenx1", 8));
-        vslot->texgenY[1] =
-            (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("texgeny1", 8));
-        vslot->primaryParam =
-            (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("mvp", 3));
+        vslot->texgenX[0] = driver->vfunction70(vslot->shader, ECBase::PoolCharString("texgenx0", 8));
+        vslot->texgenY[0] = driver->vfunction70(vslot->shader, ECBase::PoolCharString("texgeny0", 8));
+        vslot->texgenX[1] = driver->vfunction70(vslot->shader, ECBase::PoolCharString("texgenx1", 8));
+        vslot->texgenY[1] = driver->vfunction70(vslot->shader, ECBase::PoolCharString("texgeny1", 8));
+        vslot->primaryParam = driver->vfunction70(vslot->shader, ECBase::PoolCharString("mvp", 3));
         p += 1;
         vslot += 1;
     } while ((int)p < (int)(s_vertexShaderNames + 5));
@@ -653,16 +646,12 @@ bool Renderer::ScaleformRenderer::LoadShaders()
             flag = false;
             break;
         }
-        Graphics::MaterialPixelShader *ps = reinterpret_cast<Graphics::MaterialPixelShader *>(pslot->handle.Get());
+        Graphics::MaterialPixelShader *ps = static_cast<Graphics::MaterialPixelShader *>(pslot->handle.Get());
         pslot->shader = ps->GetDeviceShader();
-        pslot->primaryParam =
-            (int)(*(GetShaderParamFn **)driver)[70](driver, pslot->shader, &ECBase::PoolCharString("cmul", 4));
-        pslot->colorAddParam =
-            (int)(*(GetShaderParamFn **)driver)[70](driver, pslot->shader, &ECBase::PoolCharString("cadd", 4));
-        pslot->texture0 = (int)(*(GetShaderParamFn **)driver)[70](driver, pslot->shader,
-                                                                  &ECBase::PoolCharString("cAtlasOffsetScale0", 0x12));
-        pslot->texture1 = (int)(*(GetShaderParamFn **)driver)[70](driver, pslot->shader,
-                                                                  &ECBase::PoolCharString("cAtlasOffsetScale1", 0x12));
+        pslot->primaryParam = driver->vfunction70(pslot->shader, ECBase::PoolCharString("cmul", 4));
+        pslot->colorAddParam = driver->vfunction70(pslot->shader, ECBase::PoolCharString("cadd", 4));
+        pslot->texture0 = driver->vfunction70(pslot->shader, ECBase::PoolCharString("cAtlasOffsetScale0", 0x12));
+        pslot->texture1 = driver->vfunction70(pslot->shader, ECBase::PoolCharString("cAtlasOffsetScale1", 0x12));
         p += 1;
         pslot += 1;
     } while ((int)p < (int)(s_pixelShaderNames + 6));
