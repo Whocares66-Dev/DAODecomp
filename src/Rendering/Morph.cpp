@@ -397,12 +397,6 @@ inline ParameterMap::StringMap(ParameterArray value)
 {
 }
 
-template <>
-inline NodeParameters::StringMap(ParameterMap value)
-    : map(Map::key_compare(), Map::allocator_type()), defaultValue(value)
-{
-}
-
 typedef GraphicsStructures::Morph::NodeMap::Map MorphNodes;
 
 template <> MorphNodes::mapped_type &MorphNodes::operator[](const ECBase::ECString &);
@@ -875,7 +869,8 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::Morph::FindBlueprin
             return inner.GetValueOrDefault(reinterpret_cast<const TargetNodeMap::ConstCursor &>(innerCur)).node;
         }
         ObjectNodeBlueprint *node = bh.Get()->FindNodeByName(name);
-        inner.Insert(name, node);
+        TargetNode entry = {node};
+        inner.Insert(name, entry);
         return node;
     }
     return bh.Get()->FindNodeByName(name);
@@ -1631,62 +1626,17 @@ void GraphicsStructures::Morph::AddTargets(const void *preset)
     }
 }
 
-typedef StringMap<std::vector<Math::Float4>, ECBase::ECString> InnerMorphMap;
-typedef StringMap<InnerMorphMap, ECBase::ECString> OuterMorphMap;
-
-typedef InnerMorphMap::Map InnerMorphTable;
-typedef stdext::_Hmap_traits<ECBase::ECString, std::vector<Math::Float4>, InnerMorphTable::key_compare,
-                             InnerMorphTable::allocator_type, false>
-    InnerMorphTraits;
-template <> __forceinline InnerMorphTraits::_Hmap_traits(const key_compare &) : comp()
-{
-}
-template <> inline void stdext::_Hash<InnerMorphTraits>::_Copy(const _Myt &_Right)
-{
-    _Vec.resize(_Right._Vec.size(), end());
-    _Mask = _Right._Mask;
-    _Maxidx = _Right._Maxidx;
-    _List.clear();
-
-    try
-    {
-        _List.insert(end(), _Right._List.begin(), _Right._List.end());
-    }
-    catch (...)
-    {
-        _List.clear();
-        std::fill(_Vec.begin(), _Vec.end(), end());
-        throw;
-    }
-
-    iterator _Whereto = begin();
-    const_iterator _Wherefrom = _Right.begin();
-    for (size_type _Bucket = 0; _Bucket < _Vec.size();)
-        if (_Right._Vec[_Bucket] == _Wherefrom)
-            _Vec[_Bucket] = _Whereto, ++_Bucket;
-        else
-            ++_Whereto, ++_Wherefrom;
-}
-
-typedef OuterMorphMap::Map OuterMorphTable;
-typedef stdext::_Hmap_traits<ECBase::ECString, InnerMorphMap, OuterMorphTable::key_compare,
-                             OuterMorphTable::allocator_type, false>
-    OuterMorphTraits;
-template <> __forceinline OuterMorphTraits::_Hmap_traits(const key_compare &) : comp()
-{
-}
-
-// FUNCTION: 0x00570080 stdext::_Hash<StringMap,Float4>::_Hash
+// FUNCTION: 0x00570080 stdext::_Hash<StringMap,ECDynArray<VectorUA4f>>::_Hash
 // FUNCTION: 0x005703C0
 template <>
-OuterMorphMap::StringMap(InnerMorphMap value)
-    : map(OuterMorphMap::Map::key_compare(), OuterMorphMap::Map::allocator_type()), defaultValue(value)
+NodeParameters::StringMap(ParameterMap value)
+    : map(NodeParameters::Map::key_compare(), NodeParameters::Map::allocator_type()), defaultValue(value)
 {
 }
 
 // From src/Rendering/0x00570450_StringMap_StringMap.cpp
 // FUNCTION: 0x00570450
-template <> OuterMorphMap::~StringMap()
+template <> NodeParameters::~StringMap()
 {
 }
 

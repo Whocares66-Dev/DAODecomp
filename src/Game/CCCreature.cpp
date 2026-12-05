@@ -318,6 +318,14 @@ template __declspec(noinline) void std::vector<int>::push_back(const int &);
 
 template __declspec(noinline) std::list<void *>::size_type std::list<void *>::size() const;
 
+// The exe's 0x00631890 (followerStates key test): `!empty() && find != end`.
+template <>
+inline __declspec(noinline) ECBase::ECHashMap<unsigned int, FollowerInfo>::size_type ECBase::ECHashMap<
+    unsigned int, FollowerInfo>::_Mybase::count(const unsigned int &key) const
+{
+    return !empty() && const_cast<_Hash *>(this)->find(key) != end();
+}
+
 extern CClientExoApp *g_clientExoApp;
 
 extern const float DAT_00B0F284; // 0.35f: min party-member personal-space radius stored in CreatePhysicsController
