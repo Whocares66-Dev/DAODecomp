@@ -77,7 +77,7 @@ void *operator new(size_t);
 
 namespace std
 {
-template __declspec(noinline) void vector<unsigned int>::resize(size_type); // 0x0063D330
+template __declspec(noinline) void vector<MeleeRing *>::resize(size_type); // 0x0063D330
 
 }
 
@@ -791,7 +791,7 @@ static __forceinline float RingDistance(Math::Vector4f *point, const Math::Vecto
 
 struct LodLess
 {
-    bool operator()(const LodManager::DistanceEntry &a, const LodManager::DistanceEntry &b) const
+    bool operator()(const std::pair<unsigned int, float> &a, const std::pair<unsigned int, float> &b) const
     {
         return a.second < b.second;
     }
@@ -909,8 +909,7 @@ MeleeRing *MeleeRings::NearestUsableRing(unsigned int *param_1)
     unsigned int i = 0;
     FixedArray<std::pair<unsigned int, float> > keys(i);
     BuildEdgeDistanceKeys(&keys, (Math::Vector4f *)param_1);
-    std::sort(reinterpret_cast<LodManager::DistanceEntry *>(keys.Data()),
-              reinterpret_cast<LodManager::DistanceEntry *>(keys.Data() + keys.Size()), LodLess());
+    std::sort(keys.Data(), keys.Data() + keys.Size(), LodLess());
     for (; i < keys.Size(); ++i)
     {
         std::pair<unsigned int, float> *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
@@ -1026,8 +1025,7 @@ unsigned char MeleeRings::ClaimNearest(void *out, unsigned int attackerId, void 
     unsigned int i = 0;
     FixedArray<std::pair<unsigned int, float> > keys(i);
     BuildEdgeDistanceKeys(&keys, (Math::Vector4f *)position);
-    std::sort(reinterpret_cast<LodManager::DistanceEntry *>(keys.Data()),
-              reinterpret_cast<LodManager::DistanceEntry *>(keys.Data() + keys.Size()), LodLess());
+    std::sort(keys.Data(), keys.Data() + keys.Size(), LodLess());
     for (; i < keys.Size(); ++i)
     {
         std::pair<unsigned int, float> *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
@@ -1185,9 +1183,9 @@ MeleeRing *MeleeRings::At(unsigned int index)
     if (index >= count)
     {
         int extra = (int)(index - count) + 1;
-        reinterpret_cast<std::vector<unsigned int> &>(rings).resize(extra + count); // one folded 4-byte-element body
+        rings.resize(extra + count);
     }
-    for (unsigned int i = count; i < reinterpret_cast<std::vector<unsigned int> &>(rings).size(); ++i)
+    for (unsigned int i = count; i < rings.size(); ++i)
     {
         Slot(i) = new MeleeRing();
     }

@@ -315,7 +315,9 @@ bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void 
 {
     struct
     {
-        Vec4 b, a, q, c;
+        Vec4 b, a;
+        Vector4f q;
+        Vec4 c;
     } v;
     Vector4f p;
     p.x = ((float *)from)[0];
@@ -339,10 +341,7 @@ bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void 
     p.x = v.a.x * invA;
     p.y = v.a.y * invA;
     p.z = v.a.z * invA;
-    bool ok = Geometry::ClipSegmentToAABB(
-        reinterpret_cast<const Math::Vector4f *>(&p.x), reinterpret_cast<const Math::Vector4f *>(&v.q.x),
-        reinterpret_cast<const Math::Vector4f *>(&min.x), reinterpret_cast<const Math::Vector4f *>(&max.x),
-        reinterpret_cast<Math::Vector4f *>(hit), 0);
+    bool ok = Geometry::ClipSegmentToAABB(&p, &v.q, &min, &max, static_cast<Math::Vector4f *>(hit), 0);
     if (ok)
     {
         v.q.x = ((float *)hit)[0];

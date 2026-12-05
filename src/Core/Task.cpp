@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00401C70..0x00401CD0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00401C70..0x004C4E40 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #define LOCSTRING_COPY_CTOR
@@ -7,6 +7,7 @@
 #include "Multithreading/Task.h"
 #include "Multithreading/TaskQueue.h"
 #include "ECMemory/Pools.h"
+#include "IntLimits.h"
 #include "LocString.h"
 #include "Messages/IObservable.h"
 
@@ -40,3 +41,16 @@ template <class T> void DestroyInPlace(T *object)
 template void DestroyInPlace(Messages::IObservable *);
 } // namespace
 #pragma inline_depth()
+
+// FUNCTION: 0x004C4E10
+unsigned int Multithreading::TaskKeyOf::operator()(const Task *task) const
+{
+    return task->queuePriority;
+}
+
+// FUNCTION: 0x004C4E20
+Multithreading::Task *Multithreading::Task::RemoveFromQueue(void *owner)
+{
+    static_cast<TaskQueue *>(owner)->queues.PopFront();
+    return this;
+}

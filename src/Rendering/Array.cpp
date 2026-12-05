@@ -52,7 +52,7 @@ template <> void Array<Vector3f>::SetCapacity(unsigned int n)
     data = new Vector3f[n];
     for (unsigned int i = 0; i < size; ++i)
     {
-        reinterpret_cast<__m128 &>(data[i]) = reinterpret_cast<const __m128 &>(old[i]);
+        data[i].simd = old[i].simd;
     }
     if (old != 0)
     {
@@ -302,7 +302,7 @@ template <> void Array<Vector3f>::PushBack(const Vector3f &value)
     }
     Vector3f *slot = data + size;
     ++size;
-    reinterpret_cast<__m128 &>(*slot) = reinterpret_cast<const __m128 &>(value);
+    slot->simd = value.simd;
 }
 
 // FUNCTION: 0x005728C0
@@ -535,7 +535,7 @@ template <> inline __declspec(noinline) void GraphicsStructures::Array<Math::Vec
     data = reinterpret_cast<Math::Vector4f *>(new Vector3f[n]);
     for (unsigned int i = 0; i < size; ++i)
     {
-        reinterpret_cast<__m128 &>(data[i]) = reinterpret_cast<const __m128 &>(old[i]);
+        data[i].v = old[i].v;
     }
     if (old != 0)
     {

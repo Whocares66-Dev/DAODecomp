@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00798DB0..0x0079A450 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00798DB0..0x0079B860 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "CCTriggerAreaTransition.h"
@@ -46,6 +46,7 @@
 #include "Gff4/TemplateView.h"
 #include "LocString.h"
 #include "Quaternion.h"
+#include "AnimBase.h"
 #include <string.h>
 
 __forceinline float Abs(float v)
@@ -700,6 +701,85 @@ int CCTrigger::Load(void *gff, void *gffStruct, int mode)
     return result;
 }
 
+// FUNCTION: 0x0079ACF0
+void CCTrigger::RemoveFromArea()
+{
+    CCArea *area = this->Area();
+    if (area != 0)
+    {
+        unsigned int id = CGameObject_data.Get();
+        area->triggerAndAreaOfEffectIds.RemoveValue(id);
+        id = CGameObject_data.Get();
+        if (area->trapIds.VectorContains(id) == true)
+        {
+            id = CGameObject_data.Get();
+            area->trapIds.RemoveValue(id);
+        }
+    }
+    CCObject::RemoveFromArea();
+}
+
+// From src/Audio/0x0079AD70_CCTriggerAudioVolume_RemoveFromArea.cpp
+// FUNCTION: 0x0079AD70
+void CCTriggerAudioVolume::RemoveFromArea()
+{
+    CCTrigger::RemoveFromArea();
+    unsigned int n = sounds.Size();
+    for (unsigned int i = 0; i < n; ++i)
+    {
+        unsigned int *p;
+        if (i >= sounds.Size())
+        {
+            p = &FixedArray<unsigned int>::s_default;
+        }
+        else
+        {
+            p = &sounds.Data()[i];
+        }
+        CCSoundObject *obj = g_clientExoApp->GetSoundObjectById(*p);
+        obj->RemoveFromArea();
+    }
+}
+
+// FUNCTION: 0x0079ADD0
+CCTrigger::~CCTrigger()
+{
+    g_clientExoApp->aiMaster->ClearAILevel(this);
+    CCModule *m = g_clientExoApp->GetModule();
+    if (m != 0)
+    {
+        m->RemoveNamedSlot(&this->tagText, CGameObject_data.Get());
+    }
+    if (this->GetArea() != 0)
+    {
+        this->RemoveFromArea();
+    }
+    CCObject::ReleaseAnimation();
+    if (this->points != 0)
+    {
+        ::operator delete(this->points);
+        this->points = 0;
+    }
+    if (this->outlineIndices != 0)
+    {
+        ::operator delete(this->outlineIndices);
+        this->outlineIndices = 0;
+    }
+    g_clientExoApp->aiMaster->ClearAILevel(this);
+}
+
+// FUNCTION: 0x0079AF20
+int CCTrigger::GetDataClass()
+{
+    return s_saveTemplate;
+}
+
+// FUNCTION: 0x0079AF30
+CCObject *CCObject::AsObject()
+{
+    return this;
+}
+
 // FUNCTION: 0x0079B6B0
 void CCTrigger::SetLocation(CCArea *area, void *position, int flag)
 {
@@ -752,5 +832,15 @@ void CCTriggerAudioVolume::SetLocation(CCArea *area, void *position, int flag)
             so->AddToArea(area);
             ++i;
         } while (i < count);
+    }
+}
+
+// ICF-folded with CCItem::ReleaseAnimation (0x00752B80)
+void CCObject::ReleaseAnimation()
+{
+    AnimBase *anim = (AnimBase *)GetAnimation();
+    if (anim != 0)
+    {
+        anim->Unload();
     }
 }

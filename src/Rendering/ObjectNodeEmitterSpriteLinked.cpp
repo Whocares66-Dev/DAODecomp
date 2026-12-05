@@ -464,6 +464,16 @@ static __forceinline __m128 ScaleAxis(const __m128 &axis, float scale)
     return (reinterpret_cast<const Vector3f &>(axis).ScaledDirection(scale)).simd;
 }
 
+static __forceinline Math::Float4 MakeTexCoord(float u, float v, float w, float a)
+{
+    Math::Float4 t;
+    t.x = u;
+    t.y = v;
+    t.z = w;
+    t.w = a;
+    return t;
+}
+
 // The ribbon: one quad between each particle and the next, widened along the mean of their second axes.
 template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
 {
@@ -547,15 +557,11 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                         flipVec.z = unk52C;
                         Math::Vector4f corner;
                         corner.v = F32vec4(previousPosition.v) + F32vec4(up.v);
-                        vertices[0].SetParticleVertexStandard(
-                            AsVector3(corner),
-                            reinterpret_cast<const Math::Float4 &>(Math::Vector4f(1.0f, startV, flipVec.z, 1.0f)),
-                            packed);
+                        vertices[0].SetParticleVertexStandard(AsVector3(corner),
+                                                              MakeTexCoord(1.0f, startV, flipVec.z, 1.0f), packed);
                         corner.v = F32vec4(previousPosition.v) - F32vec4(up.v);
-                        vertices[1].SetParticleVertexStandard(
-                            AsVector3(corner),
-                            reinterpret_cast<const Math::Float4 &>(Math::Vector4f(0.0f, startV, flipVec.z, 1.0f)),
-                            packed);
+                        vertices[1].SetParticleVertexStandard(AsVector3(corner),
+                                                              MakeTexCoord(0.0f, startV, flipVec.z, 1.0f), packed);
                         unsigned int nextIndex = NextRingIndex(current);
                         if (nextIndex != unk524)
                         {
@@ -583,15 +589,11 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                             current = nextIndex;
                         }
                         corner.v = F32vec4(currentPosition.simd) - F32vec4(up.v);
-                        vertices[2].SetParticleVertexStandard(
-                            AsVector3(corner),
-                            reinterpret_cast<const Math::Float4 &>(Math::Vector4f(0.0f, previousV, flipVec.z, 1.0f)),
-                            packed);
+                        vertices[2].SetParticleVertexStandard(AsVector3(corner),
+                                                              MakeTexCoord(0.0f, previousV, flipVec.z, 1.0f), packed);
                         corner.v = F32vec4(currentPosition.simd) + F32vec4(up.v);
-                        vertices[3].SetParticleVertexStandard(
-                            AsVector3(corner),
-                            reinterpret_cast<const Math::Float4 &>(Math::Vector4f(1.0f, previousV, flipVec.z, 1.0f)),
-                            packed);
+                        vertices[3].SetParticleVertexStandard(AsVector3(corner),
+                                                              MakeTexCoord(1.0f, previousV, flipVec.z, 1.0f), packed);
                         segment = nextSegment % divisor;
                         vertices += 4;
                         previousPosition.v = currentPosition.simd;
