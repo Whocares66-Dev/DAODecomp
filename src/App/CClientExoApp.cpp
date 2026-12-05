@@ -101,6 +101,7 @@
 #include <stdlib.h>
 #include "GraphicsDriver.h"
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 Messages::ClassInfo CClientExoApp::s_classInfo = {-1, 0};
 

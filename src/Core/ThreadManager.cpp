@@ -7,6 +7,9 @@
 #include "Multithreading/Thread.h"
 #include "Multithreading/TaskQueue.h"
 #undef Yield
+#include "Multithreading/TaskDeque.h"
+#include <algorithm>
+#pragma hdrstop
 
 inline Multithreading::TaskQueueVector::TaskQueueVector(unsigned int count) : ECBase::ECDynArray<TaskQueue *>(count)
 {
@@ -42,9 +45,6 @@ inline Multithreading::TaskQueue *&Multithreading::TaskQueueVector::FirstOrDefau
         return ElementAt(0);
     return ECBase::ECDynArray<TaskQueue *>::s_default;
 }
-
-#include "Multithreading/TaskDeque.h"
-#include <algorithm>
 
 // From src/Core/0x004BBD40_Multithreading_GetCurrentThreadId.cpp
 namespace Multithreading

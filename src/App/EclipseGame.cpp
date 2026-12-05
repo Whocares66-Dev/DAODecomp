@@ -1,6 +1,6 @@
 #include "EclipseGame.h"
 #include "Multithreading/ScopedLock.h"
-#include "gfx/GThreads.h"
+#pragma hdrstop
 
 // FUNCTION: 0x00401BD0
 void EclipseGame::RequestExit(int exitCode)
@@ -9,10 +9,4 @@ void EclipseGame::RequestExit(int exitCode)
     lock.Lock(-1);
     exitCodeField = exitCode;
     exitRequested = 1;
-}
-
-// FUNCTION: 0x0054F810
-bool EclipseGame::IsConsoleEnabled()
-{
-    return f270;
 }

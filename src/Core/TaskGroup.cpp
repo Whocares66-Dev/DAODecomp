@@ -3,6 +3,7 @@
 #undef Yield
 #include "Multithreading/ThreadManager.h"
 #include "Multithreading/TaskQueue.h"
+#pragma hdrstop
 
 namespace Multithreading
 {
