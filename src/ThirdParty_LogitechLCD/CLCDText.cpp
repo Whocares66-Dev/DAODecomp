@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <string.h>
 #include <wchar.h>
+#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern "C" void _ReadWriteBarrier();

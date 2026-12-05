@@ -7,6 +7,7 @@
 #include "DirtySDK/Util.h"
 #include <string.h>
 #include <stddef.h>
+#pragma hdrstop
 
 namespace DirtySDK
 {

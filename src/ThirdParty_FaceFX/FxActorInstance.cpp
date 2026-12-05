@@ -5,6 +5,7 @@
 #include "OC3Ent/Face/FxAnim.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxCompiledFaceGraph.h"
+#pragma hdrstop
 
 namespace OC3Ent
 {

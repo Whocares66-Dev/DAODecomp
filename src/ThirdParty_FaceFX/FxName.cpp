@@ -8,6 +8,7 @@
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 #include <new>
 #include <string.h>
+#pragma hdrstop
 
 namespace OC3Ent
 {

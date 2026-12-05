@@ -2,6 +2,7 @@
 #include <new>
 #include "OC3Ent/Face/FxAnimSet.h"
 #include "OC3Ent/Face/FxArchive.h"
+#pragma hdrstop
 
 namespace OC3Ent
 {

@@ -1,4 +1,5 @@
 #include "OC3Ent/Face/FxArchiveStoreMemoryNoCopy.h"
+#pragma hdrstop
 
 namespace OC3Ent
 {

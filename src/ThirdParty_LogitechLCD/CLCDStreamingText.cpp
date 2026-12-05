@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
+#pragma hdrstop
 
 // Recreates the font with a replacement face name.
 // FUNCTION: 0x00899E40
