@@ -27,7 +27,7 @@ int __cdecl NvAPI_NoImplementationStub()
     return g_nvapiState.noImplementationStatus;
 }
 
-// NONMATCHING: 134 bytes differ; the exe routine is hand-written assembly (pushad/popad around the body, esi/ebp for the module and the query function, no stack frame)
+// NONMATCHING: 121 bytes differ; exact size (154 B), the exe routine is hand-written assembly (pushad/popad around the body, esi/ebp for the module and the query function, no stack frame)
 // FUNCTION: 0x00A1E70A
 int __cdecl NvAPI_Initialize()
 {
@@ -39,31 +39,25 @@ int __cdecl NvAPI_Initialize()
     {
         typedef void *(__cdecl * QueryInterface)(unsigned int id);
         QueryInterface query = (QueryInterface)GetProcAddress(module, "nvapi_QueryInterface");
-        bool ok = false;
         if (query)
         {
             NvapiStubFn initialize = (NvapiStubFn)query(0x150E828);
             if (initialize && initialize() >= 0)
-                ok = true;
-        }
-        if (ok)
-        {
-            g_nvapiState.status = 0;
-            g_nvapiState.noImplementationStatus = -3;
-            for (NvapiSlot *slot = g_nvapiSlots; slot->id; ++slot)
             {
-                NvapiStubFn function = (NvapiStubFn)query(slot->id);
-                if (function)
-                    slot->function = function;
+                g_nvapiState.status = 0;
+                g_nvapiState.noImplementationStatus = -3;
+                for (NvapiSlot *slot = g_nvapiSlots; slot->id; ++slot)
+                {
+                    NvapiStubFn function = (NvapiStubFn)query(slot->id);
+                    if (function)
+                        slot->function = function;
+                }
+                g_nvapiState.initialized = 1;
+                return g_nvapiState.status;
             }
         }
-        else
-        {
-            g_nvapiState.status = -1;
-        }
+        g_nvapiState.status = -1;
     }
-    if (g_nvapiState.status == 0)
-        g_nvapiState.initialized = 1;
     return g_nvapiState.status;
 }
 
