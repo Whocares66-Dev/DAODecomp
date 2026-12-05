@@ -23,6 +23,12 @@ class StreamData;
 class MeshChunk;
 class VertexElement;
 class XMLToGff4Converter;
+// nodeStack holds this enum in DAOrigins.exe (its ECDynArray::s_default is 0x00C3239C, distinct from
+// ECDynArray<unsigned int>::s_default 0x00C313C0).
+enum XMLNodeType
+{
+    XMLNodeType_None = 0
+};
 int __stdcall ParseNodeType(const ECBase::ECString &name);  // 0x00597530
 int __cdecl GetExportValueId(ECBase::ECString *name);       // 0x0055D770
 int __cdecl ParseVertexSemantic(ECBase::ECString *name);    // 0x005B3AF0
@@ -147,84 +153,83 @@ class XMLToGff4Converter
     void ParseFloatText(const ECBase::ECString &text, float *out);                             // 0x005B45E0
     void ParseFloatListText(const ECBase::ECString &text, void *floatVector);                  // 0x005B4680
 
-    XML_Document_Node **root;                   // +0x0
-    char pad_0004[0x4];                         // +0x4 nothing proves a field here
-    ECBase::ECString s08;                       // +0x8
-    ECBase::ECString s24;                       // +0x24
-    ECBase::ECString s40;                       // +0x40
-    std::vector<unsigned int> v05c;             // +0x5C (storage freed at +0x60 in ~XMLToGff4Converter 0x0057A550)
-    std::vector<unsigned int> v06c;             // +0x6C (storage freed at +0x70 in ~XMLToGff4Converter 0x0057A550)
-    std::vector<unsigned int> clothPoints;      // +0x7C (cleared in ReadXMLNodeCloth 0x005A28B0)
-    std::vector<unsigned int> clothIndices;     // +0x8C (cleared in ReadXMLNodeCloth 0x005A28B0)
-    bool f9c;                                   // +0x9C structs.csv
-    bool f9d;                                   // +0x9D structs.csv
-    char pad_009E[0x2];                         // +0x9E nothing proves a field here
-    int unkA0;                                  // +0xA0 (zeroed in the constructor 0x005A60D0)
-    bool fA4;                                   // +0xA4 structs.csv
-    char pad_00A5[0x3];                         // +0xA5 nothing proves a field here
-    ECBase::ECDynArray<StreamData *> v0a8;      // +0xA8
-    MeshChunk *meshChunk;                       // +0xB8
-    float shapeVolume;                          // +0xBC
-    ECBase::ECDynArray<unsigned int> nodeStack; // +0xC0 (constructed by ECDynArray<unsigned int>(0)
-                                                // 0x0086CEA0)
-    unsigned int boneIndexCount;                // +0xD0 (zeroed in the constructor 0x005A60D0)
-    WStringMap<Gff4::FlatRef> l0d4;             // +0xD4 (constructed with a null FlatRef default in 0x005A60D0)
-    Gff4::FlatFile f108;                        // +0x108
-    Gff4::FlatFile f1b4;                        // +0x1B4
-    int tmplNode;                               // +0x260
-    int tmplMesh;                               // +0x264
-    int tmplPointLight;                         // +0x268
-    int tmplAmbientLight;                       // +0x26C
-    int tmplLightProbe;                         // +0x270
-    int tmplIrradiance;                         // +0x274
-    int tmplReflection;                         // +0x278
-    int tmplEmitter;                            // +0x27C
-    int tmplAgeMap;                             // +0x280
-    int tmplAgeMapElement;                      // +0x284
-    int tmplSplat;                              // +0x288
-    int tmplSpawnVolume;                        // +0x28C
-    int tmplEmitterAttachmentList;              // +0x290
-    int tmplEmitterAttachment;                  // +0x294
-    int tmplTerrain;                            // +0x298
-    int unk29C;                                 // +0x29C
-    int tmplCloth;                              // +0x2A0
-    int tmplCrust;                              // +0x2A4
-    int tmplMeshGroup;                          // +0x2A8
-    int tmplVertexDecl;                         // +0x2AC
-    int tmplClothAttachmentList;                // +0x2B0
-    int tmplClothAttachment;                    // +0x2B4
-    char pad_02B8[0x8];                         // +0x2B8
-    int tmplTranslation;                        // +0x2C0
-    int tmplRotation;                           // +0x2C4
-    int tmplScale;                              // +0x2C8
-    int tmplAttribute;                          // +0x2CC
-    int tmplExport;                             // +0x2D0
-    int tmplBoundingBox;                        // +0x2D4
-    int tmplBounds;                             // +0x2D8
-    int tmplData;                               // +0x2DC
-    int tmplUserProp;                           // +0x2E0
-    int tmplSnap;                               // +0x2E4
-    int tmplEmitterTarget;                      // +0x2E8
-    int tmplWeaponTrail;                        // +0x2EC
-    int tmplEmitterGroup;                       // +0x2F0
-    int tmplPhyCollisionObject;                 // +0x2F4 (DefinePHYTemplates 0x005AA420)
-    int tmplPhyShape;                           // +0x2F8
-    int tmplPhyBox;                             // +0x2FC
-    int tmplPhyCapsule;                         // +0x300
-    int tmplPhySphere;                          // +0x304
-    int tmplPhyMesh;                            // +0x308
-    int tmplPhyConvex;                          // +0x30C
-    int tmplPhyJoint;                           // +0x310
-    int tmplPhyCylinder;                        // +0x314
-    int tmplPhyJointD6;                         // +0x318
-    int tmplPhyDistance;                        // +0x31C
-    int tmplPhyFixed;                           // +0x320
-    int tmplPhyPrismatic;                       // +0x324 (jpip)
-    int tmplPhy328;                             // +0x328 (indexed by ReadXMLJoint 0x005A5620)
-    int tmplPhyPrismaticSpring;                 // +0x32C (jprs)
-    int tmplPhyPulley;                          // +0x330 (jply)
-    int tmplPhyRevolute;                        // +0x334 (jrev)
-    int tmplPhySpherical;                       // +0x338 (jsph)
+    XML_Document_Node **root;                  // +0x0
+    char pad_0004[0x4];                        // +0x4 nothing proves a field here
+    ECBase::ECString s08;                      // +0x8
+    ECBase::ECString s24;                      // +0x24
+    ECBase::ECString s40;                      // +0x40
+    std::vector<unsigned int> v05c;            // +0x5C (storage freed at +0x60 in ~XMLToGff4Converter 0x0057A550)
+    std::vector<unsigned int> v06c;            // +0x6C (storage freed at +0x70 in ~XMLToGff4Converter 0x0057A550)
+    std::vector<unsigned int> clothPoints;     // +0x7C (cleared in ReadXMLNodeCloth 0x005A28B0)
+    std::vector<unsigned int> clothIndices;    // +0x8C (cleared in ReadXMLNodeCloth 0x005A28B0)
+    bool f9c;                                  // +0x9C structs.csv
+    bool f9d;                                  // +0x9D structs.csv
+    char pad_009E[0x2];                        // +0x9E nothing proves a field here
+    int unkA0;                                 // +0xA0 (zeroed in the constructor 0x005A60D0)
+    bool fA4;                                  // +0xA4 structs.csv
+    char pad_00A5[0x3];                        // +0xA5 nothing proves a field here
+    ECBase::ECDynArray<StreamData *> v0a8;     // +0xA8
+    MeshChunk *meshChunk;                      // +0xB8
+    float shapeVolume;                         // +0xBC
+    ECBase::ECDynArray<XMLNodeType> nodeStack; // +0xC0 (ECDynArray<XMLNodeType>(0), ICF-folded to 0x0086CEA0)
+    unsigned int boneIndexCount;               // +0xD0 (zeroed in the constructor 0x005A60D0)
+    WStringMap<Gff4::FlatRef> l0d4;            // +0xD4 (constructed with a null FlatRef default in 0x005A60D0)
+    Gff4::FlatFile f108;                       // +0x108
+    Gff4::FlatFile f1b4;                       // +0x1B4
+    int tmplNode;                              // +0x260
+    int tmplMesh;                              // +0x264
+    int tmplPointLight;                        // +0x268
+    int tmplAmbientLight;                      // +0x26C
+    int tmplLightProbe;                        // +0x270
+    int tmplIrradiance;                        // +0x274
+    int tmplReflection;                        // +0x278
+    int tmplEmitter;                           // +0x27C
+    int tmplAgeMap;                            // +0x280
+    int tmplAgeMapElement;                     // +0x284
+    int tmplSplat;                             // +0x288
+    int tmplSpawnVolume;                       // +0x28C
+    int tmplEmitterAttachmentList;             // +0x290
+    int tmplEmitterAttachment;                 // +0x294
+    int tmplTerrain;                           // +0x298
+    int unk29C;                                // +0x29C
+    int tmplCloth;                             // +0x2A0
+    int tmplCrust;                             // +0x2A4
+    int tmplMeshGroup;                         // +0x2A8
+    int tmplVertexDecl;                        // +0x2AC
+    int tmplClothAttachmentList;               // +0x2B0
+    int tmplClothAttachment;                   // +0x2B4
+    char pad_02B8[0x8];                        // +0x2B8
+    int tmplTranslation;                       // +0x2C0
+    int tmplRotation;                          // +0x2C4
+    int tmplScale;                             // +0x2C8
+    int tmplAttribute;                         // +0x2CC
+    int tmplExport;                            // +0x2D0
+    int tmplBoundingBox;                       // +0x2D4
+    int tmplBounds;                            // +0x2D8
+    int tmplData;                              // +0x2DC
+    int tmplUserProp;                          // +0x2E0
+    int tmplSnap;                              // +0x2E4
+    int tmplEmitterTarget;                     // +0x2E8
+    int tmplWeaponTrail;                       // +0x2EC
+    int tmplEmitterGroup;                      // +0x2F0
+    int tmplPhyCollisionObject;                // +0x2F4 (DefinePHYTemplates 0x005AA420)
+    int tmplPhyShape;                          // +0x2F8
+    int tmplPhyBox;                            // +0x2FC
+    int tmplPhyCapsule;                        // +0x300
+    int tmplPhySphere;                         // +0x304
+    int tmplPhyMesh;                           // +0x308
+    int tmplPhyConvex;                         // +0x30C
+    int tmplPhyJoint;                          // +0x310
+    int tmplPhyCylinder;                       // +0x314
+    int tmplPhyJointD6;                        // +0x318
+    int tmplPhyDistance;                       // +0x31C
+    int tmplPhyFixed;                          // +0x320
+    int tmplPhyPrismatic;                      // +0x324 (jpip)
+    int tmplPhy328;                            // +0x328 (indexed by ReadXMLJoint 0x005A5620)
+    int tmplPhyPrismaticSpring;                // +0x32C (jprs)
+    int tmplPhyPulley;                         // +0x330 (jply)
+    int tmplPhyRevolute;                       // +0x334 (jrev)
+    int tmplPhySpherical;                      // +0x338 (jsph)
 };
 } // namespace GraphicsStructures
 typedef char
