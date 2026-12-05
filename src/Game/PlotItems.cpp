@@ -8,6 +8,7 @@
 #include "Gff4/FieldIds.h"
 #include <vector>
 #include "DirtyFlaggableInline.h"
+#pragma hdrstop
 
 template <> void ECBase::ECDynArray<void *>::RemoveValue(void *const &value) throw();
 

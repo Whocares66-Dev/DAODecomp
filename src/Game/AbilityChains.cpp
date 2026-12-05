@@ -12,6 +12,7 @@
 #include "GuiAbilityRecords.h"
 #include "ResRef.h"
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 

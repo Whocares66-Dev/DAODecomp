@@ -43,6 +43,7 @@
 #include "CCParty.h"
 #include "CVirtualMachine.h"
 #include "ClientScriptCommand.h"
+#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern const int DAT_00B5940C;

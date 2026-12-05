@@ -19,6 +19,7 @@
 #include "GUI/GoToForgotPasswordMessage.h"
 #include "GUI/ShowDialogBoxMessage.h"
 #include "GUI/ShowItemSplitDialogMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo GUI::ShowContainerGUIMessage::s_classInfo = {-1, 0};
 

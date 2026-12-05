@@ -7,6 +7,7 @@
 #include "CResGFF.h"
 #include "EffectMatcherVector.h"
 #include "Gff4/BlockRef.h"
+#pragma hdrstop
 
 __forceinline const ECBase::ECDynArray<CGameEffect *> &EffectList::GetEffects()
 {

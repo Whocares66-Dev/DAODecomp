@@ -60,6 +60,7 @@
 #include "CVirtualMachine.h"
 #include "ClientScriptCommand.h"
 #include <algorithm>
+#pragma hdrstop
 
 namespace ECBase
 {

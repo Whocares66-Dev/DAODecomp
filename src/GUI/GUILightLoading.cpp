@@ -13,6 +13,7 @@
 #include "SmartData/TokenManager.h"
 #include <string.h>
 #include "GUI/GUILoading.h"
+#pragma hdrstop
 
 Messages::ClassInfo GUI::GUIFadeToBlackLoading::s_classInfo = {-1, 0};
 

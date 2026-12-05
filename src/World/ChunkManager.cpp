@@ -66,6 +66,7 @@
 #include "EC/RoomBounds.h"
 #include <new>
 #include "EC/RoomBoundsMap.h"
+#pragma hdrstop
 
 extern const double DAT_00AFFF78;
 

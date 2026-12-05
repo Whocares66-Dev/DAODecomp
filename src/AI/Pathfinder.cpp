@@ -10,6 +10,7 @@
 
 #include "Pathfinding/MapAbstraction.h"
 #include "Pathfinding/MapSearchEnvironment.h"
+#pragma hdrstop
 
 namespace
 {

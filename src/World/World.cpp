@@ -21,6 +21,7 @@
 #include <new>
 #include <xmmintrin.h>
 #include "ECBase/ECDynArray.h"
+#pragma hdrstop
 
 namespace ECBase
 {

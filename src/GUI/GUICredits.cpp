@@ -9,6 +9,7 @@
 #include "CClientOptions.h"
 #include "Resources.h"
 #include <string>
+#pragma hdrstop
 
 Messages::ClassInfo GUI::GUICredits::s_classInfo = {-1, 0};
 

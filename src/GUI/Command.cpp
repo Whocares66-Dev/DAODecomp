@@ -98,6 +98,7 @@
 #include "Gff4/FlatListRef.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include <stdio.h>
+#pragma hdrstop
 
 extern LodManager g_lodManager;
 

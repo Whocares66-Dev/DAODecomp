@@ -13,6 +13,7 @@
 #include "Gff4/Template.h"
 #include "Gff4/RootedFile.h"
 #include "dao_vc8_intrin.h"
+#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern CRules *g_rules;

@@ -19,6 +19,7 @@
 #ifdef GetObject
 #undef GetObject
 #endif
+#pragma hdrstop
 
 using ECBase::ECDynArray;
 

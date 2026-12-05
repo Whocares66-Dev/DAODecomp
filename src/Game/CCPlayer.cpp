@@ -19,6 +19,7 @@
 #include "CResRef.h"
 #include "ResRef.h"
 #include "SaveGame.h"
+#pragma hdrstop
 
 // Defined in src/Data/Attribute.cpp; keeps VC8 from CSE-ing the two
 // nameAttribute.GetValueAddress() calls in LoadFromSavegame.

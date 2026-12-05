@@ -10,6 +10,7 @@
 #include "Math/Float4.h"
 #include <math.h>
 #include <xmmintrin.h>
+#pragma hdrstop
 
 extern CRules *g_rules;
 

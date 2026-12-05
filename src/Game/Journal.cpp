@@ -60,6 +60,10 @@ unsigned int SetActiveQuestMessage::GetType::s_guard;
 // Defined out of line in src/Data/Attribute.cpp (0x006EB390, 152 bytes).
 template <> SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::Attribute(const Attribute &);
 
+// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
+template <> ECBase::ECString SmartData::Attribute<ChanterBoard *, SmartData::PointerMemberLookup>::GetText();
+template <> ECBase::ECString SmartData::Attribute<JournalEntry *, SmartData::PointerMemberLookup>::GetText();
+
 template <>
 inline __declspec(noinline) SmartData::Attribute<TlkString, SmartData::NoMemberLookup> &SmartData::Attribute<
     TlkString, SmartData::NoMemberLookup>::operator=(const Attribute &other)

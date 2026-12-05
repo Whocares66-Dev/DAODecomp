@@ -35,6 +35,7 @@
 #include "CRules.h"
 #include "AnimBase.h"
 #include "Game/ScriptConstants.h"
+#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace

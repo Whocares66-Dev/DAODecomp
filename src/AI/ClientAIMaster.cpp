@@ -17,6 +17,7 @@
 #include "Animation/AnimationManager.h"
 #include "ECBase/ECString.h"
 #include "ECStack.h"
+#pragma hdrstop
 
 extern CVirtualMachine *g_VirtualMachine;
 

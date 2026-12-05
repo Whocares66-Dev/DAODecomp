@@ -40,6 +40,10 @@
 #include "StringTable.h"
 #include "ECBase/ECString.h"
 #include "Gff4/FieldIds.h"
+#pragma hdrstop
+
+// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
+template <> ECBase::ECString SmartData::Attribute<MapLocation *, SmartData::PointerMemberLookup>::GetText();
 
 namespace
 {

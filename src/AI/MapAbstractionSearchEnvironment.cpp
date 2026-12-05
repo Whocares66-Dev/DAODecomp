@@ -8,6 +8,7 @@
 #include "Pathfinding/World.h"
 #include "Location.h"
 #include "Geometry.h"
+#pragma hdrstop
 
 namespace std
 {

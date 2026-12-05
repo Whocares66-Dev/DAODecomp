@@ -27,6 +27,7 @@
 #include "ECBase/ECDynArray.h"
 #include "GUI/GUILogin.h"
 #include "IGUISystem.h"
+#pragma hdrstop
 
 namespace Messages
 {

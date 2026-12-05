@@ -29,6 +29,7 @@
 #include "Math/Vector4f.h"
 #include <intrin.h>
 #include <math.h>
+#pragma hdrstop
 
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 

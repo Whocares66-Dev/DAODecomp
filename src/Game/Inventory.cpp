@@ -25,6 +25,7 @@
 #include "Gff4/Template.h"
 #include "Gff4/FieldIds.h"
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {
@@ -43,6 +44,11 @@ extern CRules *g_rules;
 
 // out of line in the exe
 template <> __declspec(noalias) RecipeAttr::Attribute(const int &value) throw();
+
+// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
+template <> ECBase::ECString SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup>::GetText();
+template <> ECBase::ECString SmartData::Attribute<Money *, SmartData::PointerMemberLookup>::GetText();
+template <> ECBase::ECString SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup>::GetText();
 
 template <>
 inline __declspec(noinline) RecipeArray *SmartData::Attribute<RecipeArray,

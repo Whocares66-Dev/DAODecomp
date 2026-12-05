@@ -65,6 +65,9 @@ template <> inline __declspec(noinline) FilteredGroupedItemView **ItemViewAttrib
     return &value;
 }
 
+// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
+template <> ECBase::ECString ItemViewAttribute::GetText();
+
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return value;

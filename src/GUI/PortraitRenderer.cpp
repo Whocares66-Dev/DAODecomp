@@ -29,6 +29,7 @@
 #include "Graphics/IBaseObject.h"
 #include "Graphics/RenderTarget.h"
 #include <dao_x87.h>
+#pragma hdrstop
 
 extern CRules *g_rules;
 

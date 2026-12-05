@@ -21,6 +21,7 @@
 #include "Renderer/ShadowMaps.h"
 #include "Umbra/Matrix4x4.h"
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 extern unsigned int g_multisampleRequest;
 

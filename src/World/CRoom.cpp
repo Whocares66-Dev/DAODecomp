@@ -40,6 +40,7 @@
 #include "Quaternion.h"
 #include "ResRef.h"
 #include <math.h>
+#pragma hdrstop
 
 bool CRoom::EnsurePoolId(int index)
 {

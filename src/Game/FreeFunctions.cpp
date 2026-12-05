@@ -25,6 +25,7 @@
 #include "TintBlock.h"
 #include <xmmintrin.h>
 #include <math.h>
+#pragma hdrstop
 
 class CCParty;
 

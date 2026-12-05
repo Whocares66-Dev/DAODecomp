@@ -19,6 +19,7 @@
 #include "GraphicsStructures/Object.h"
 #include "ECBase/ECDynArray.h"
 #include <limits>
+#pragma hdrstop
 
 namespace ECBase
 {

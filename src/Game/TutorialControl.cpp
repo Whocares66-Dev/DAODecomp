@@ -23,6 +23,7 @@
 #include "SmartData/TokenManager.h"
 #include "Tutorial.h"
 #include "SmartData/IAttribute.h"
+#pragma hdrstop
 
 Messages::ClassInfo TutorialControl::s_classInfo = {-1, 0};
 

@@ -51,6 +51,7 @@
 #include "SmartData/CustomPolicyHelpers/MemberSetterFunctor.h"
 #include "TlkString.h"
 #include <intrin.h>
+#pragma hdrstop
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 

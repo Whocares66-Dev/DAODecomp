@@ -41,6 +41,7 @@
 #include <map>
 #include <vector>
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 Messages::ClassInfo GUI::GUICommunityFeatures::s_classInfo = {-1, 0};
 
@@ -82,6 +83,11 @@ inline Messages::Private::MessageHandler::MessageHandler()
 }
 
 extern template class std::map<ECBase::ECString, ECBase::ECString>;
+
+// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
+template <>
+ECBase::ECString SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,
+                                      SmartData::PointerMemberLookup>::GetText();
 
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 

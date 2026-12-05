@@ -14,6 +14,7 @@
 #include "Math/VectorUA4f.h"
 #include <dao_x87.h>
 #include <xmmintrin.h>
+#pragma hdrstop
 
 namespace
 {

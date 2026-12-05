@@ -85,6 +85,7 @@
 #include "Game/ScriptConstants.h"
 #include "AppearanceCache.h"
 #include "Geometry.h"
+#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](

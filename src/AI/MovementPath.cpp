@@ -1,4 +1,5 @@
 #include "MovementPath.h"
+#pragma hdrstop
 
 namespace GameModes
 {

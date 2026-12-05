@@ -31,6 +31,7 @@
 #include "SaveGame.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
+#pragma hdrstop
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {

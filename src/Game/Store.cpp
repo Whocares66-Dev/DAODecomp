@@ -5,6 +5,7 @@
 #include "CResGFF.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "dao_vc8_intrin.h"
+#pragma hdrstop
 #pragma intrinsic(_WriteBarrier)
 #include <new>
 #include "Store.h"
@@ -67,6 +68,9 @@ inline __declspec(noinline) Money **SmartData::Attribute<Money *, SmartData::Poi
 {
     return &this->value;
 }
+
+// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
+template <> ECBase::ECString SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetText();
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {

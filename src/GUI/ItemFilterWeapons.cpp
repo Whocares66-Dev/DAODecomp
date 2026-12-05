@@ -11,6 +11,7 @@
 #include "ItemFilterPlot.h"
 #include "CCObject.h"
 #include "ItemFilterCrafting.h"
+#pragma hdrstop
 
 inline ItemFilterCrafting::ItemFilterCrafting()
 {

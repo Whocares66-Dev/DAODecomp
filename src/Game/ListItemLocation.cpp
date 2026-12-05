@@ -13,6 +13,7 @@
 #include "Gff4/Template.h"
 #include "ItemLocationKey.h"
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 extern unsigned int g_inventoryFlags;
 

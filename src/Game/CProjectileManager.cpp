@@ -12,6 +12,7 @@
 #include "Multithreading/ThreadManager.h"
 #include <stdlib.h>
 #include <stddef.h>
+#pragma hdrstop
 
 namespace Multithreading
 {

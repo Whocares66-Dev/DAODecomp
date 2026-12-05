@@ -55,6 +55,7 @@
 #include "ECBase/ECDynArray.h"
 #include "CutscenePlayer.h"
 #include "Map.h"
+#pragma hdrstop
 
 static inline void CopyCollisionPoint3(Math::CollisionOutputParameter::Point3 &dst,
                                        const Math::CollisionOutputParameter::Point3 &src)

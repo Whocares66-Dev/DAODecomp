@@ -23,6 +23,7 @@
 #include "EquipmentItemIteratorImpl.h"
 #include "Inventory.h"
 #include "DirtyFlaggableInline.h"
+#pragma hdrstop
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

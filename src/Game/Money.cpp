@@ -10,6 +10,7 @@
 #include "DirtyFlaggableInline.h"
 #include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
+#pragma hdrstop
 
 template <> void ECBase::ECDynArray<void *>::RemoveValue(void *const &value) throw();
 

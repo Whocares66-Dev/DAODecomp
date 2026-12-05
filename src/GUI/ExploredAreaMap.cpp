@@ -13,6 +13,7 @@
 #include "MapNoteList.h"
 #include "CCWayPoint.h"
 #include "ECBase/ECDynArray.h"
+#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern Eclipse::IGraphicsInternal *g_graphics;

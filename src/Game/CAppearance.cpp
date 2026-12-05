@@ -5,6 +5,7 @@
 #include "GraphicsStructures/Morph.h"
 #include "TintBlock.h"
 #include "CAppearance.h"
+#pragma hdrstop
 
 template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Get();
 

@@ -15,6 +15,7 @@
 #include "ECBase/ECString.h"
 #include "Multithreading/SynchSafePointer.h"
 #include <windows.h>
+#pragma hdrstop
 
 extern LodManager g_lodManager;
 
@@ -133,6 +134,9 @@ __forceinline void SetPlaceXYZVal(Graphics::IBaseObject *m, const Math::Vector4f
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include <stdio.h>
 #include "ECBase/ECDynArrayOps.h"
+
+// Defined in src/Game/CCCreatureTextHelpers.cpp (folds with 0x006BFB00).
+template <> ECBase::ECString SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::GetText();
 
 extern const float DAT_00B24D94;
 

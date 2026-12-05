@@ -8,6 +8,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECStringHashParams.h"
 #include <hash_map>
+#pragma hdrstop
 
 // The atlas table is a stdext::hash_map<ECString, Range5>; its insert is out of line
 // (0x00526830).
