@@ -361,7 +361,11 @@ TutorialControl::~TutorialControl()
     InputModes::Get()->Pop(L"TrainingTutorialMode");
 }
 
-template __declspec(noinline) std::vector<Tutorial *>::size_type std::vector<Tutorial *>::size() const;
+static __forceinline std::vector<Tutorial *>::size_type TutorialVectorSize(const ECBase::ECDynArray<Tutorial *> *v)
+{
+    __pragma(inline_depth(0)) std::vector<Tutorial *>::size_type n = v->size();
+    __pragma(inline_depth(255)) return n;
+}
 
 static __forceinline Tutorial *&TutorialElement(Tutorial **&first, unsigned int index)
 {
@@ -382,7 +386,7 @@ static __forceinline Tutorial *&TutorialAt(ECBase::ECDynArray<Tutorial *> &tutor
 __forceinline void TutorialControl::InsertTutorial(Tutorial *tutorial, ECBase::ECString &resRef, unsigned int index)
 {
     ECBase::ECDynArray<Tutorial *> *tutorials = attr58.GetValueAddress();
-    if (tutorials->size() > 0)
+    if (TutorialVectorSize(tutorials) > 0)
     {
         do
         {
@@ -392,7 +396,7 @@ __forceinline void TutorialControl::InsertTutorial(Tutorial *tutorial, ECBase::E
                 return;
             }
             ++index;
-        } while (index < tutorials->size());
+        } while (index < TutorialVectorSize(tutorials));
     }
     tutorials->push_back(tutorial);
 }

@@ -76,21 +76,11 @@ extern CRules *g_rules;
 
 extern ECBase::ECString g_emptyString;
 
-// Out-of-line STL/container instantiations present in DAOrigins.exe.
-// Keep these GetValueAddress bodies unseen here (emitted by src/Data/Attribute.cpp) so VC8 does not CSE calls.
-template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
-
-template <>
-ECBase::ECDynArray<JournalEntry *> *SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,
-                                                         SmartData::IndexedPointerMemberLookup>::GetValueAddress();
-
-template <>
-ECBase::ECDynArray<ConversationRecord *> *SmartData::Attribute<
-    ECBase::ECDynArray<ConversationRecord *>, SmartData::IndexedPointerMemberLookup>::GetValueAddress();
-
-template __declspec(noinline) std::vector<CodexGroup *>::size_type std::vector<CodexGroup *>::size() const;
-
-template __declspec(noinline) std::vector<CodexEntry *>::size_type std::vector<CodexEntry *>::size() const;
+template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
+{
+    __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
+    __pragma(inline_depth(255)) return n;
+}
 
 template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
 {
@@ -119,9 +109,6 @@ __forceinline bool CodexEntryNameLess::operator()(CodexEntry *const &a, CodexEnt
     const ECBase::ECString &x = *a->resRef.GetValueAddress();
     return x < y;
 }
-
-template __declspec(noinline) void std::_Sort<CodexEntry **, int, CodexEntryNameLess>(CodexEntry **, CodexEntry **, int,
-                                                                                      CodexEntryNameLess);
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -235,7 +222,7 @@ template <class Attr> static __forceinline void AppendCodexEntry(Attr &attr, Cod
 static __forceinline ECBase::ECDynArray<ConversationRecord *> *InsertConversationRecord(Journal *self,
                                                                                         ConversationRecord *r)
 {
-    ECBase::ECDynArray<ConversationRecord *> *a = self->conversations.GetValueAddress();
+    ECBase::ECDynArray<ConversationRecord *> *a = self->conversations.GetValueAddressForChange();
     a->InsertAt(r, 0);
     return a;
 }
@@ -873,7 +860,7 @@ ECBase::ECString *Journal::GetPlotGroup(const ECBase::ECString *quest)
         int idx = FindEntryIndexByResRef(*quest, plots);
         if (idx != -1)
         {
-            ECBase::ECDynArray<JournalEntry *> *arr = plotList.GetValueAddress();
+            ECBase::ECDynArray<JournalEntry *> *arr = plotList.GetValueAddressForChange();
             e = (*arr)[idx];
         }
         else
@@ -883,12 +870,12 @@ ECBase::ECString *Journal::GetPlotGroup(const ECBase::ECString *quest)
             {
                 return &g_emptyString;
             }
-            ECBase::ECDynArray<JournalEntry *> *arr = completedPlots.GetValueAddress();
+            ECBase::ECDynArray<JournalEntry *> *arr = completedPlots.GetValueAddressForChange();
             e = (*arr)[idx];
         }
         if (e)
         {
-            if (e->name.GetValueAddress()->length() != 0 || e->parentPlot.GetValueAddress()->length() == 0)
+            if (e->name.GetValueAddress()->length() != 0 || e->parentPlot.Get()->length() == 0)
             {
                 return e->name.GetValueAddress();
             }
@@ -1013,7 +1000,7 @@ void *CodexGroup::FindEntry(void *resRef)
     CodexEntry *result = 0;
     ECBase::ECDynArray<CodexEntry *> *list = codexList.GetValueAddress();
     unsigned int i = 0;
-    if (list->size() > 0)
+    if (CallVectorSize(list) > 0)
     {
         do
         {
@@ -1023,7 +1010,7 @@ void *CodexGroup::FindEntry(void *resRef)
                 break;
             }
             ++i;
-        } while (i < list->size());
+        } while (i < CallVectorSize(list));
     }
     return result;
 }
@@ -1034,7 +1021,7 @@ void CodexGroup::RefreshUpdated()
     bool any = false;
     ECBase::ECDynArray<CodexEntry *> *list = codexList.GetValueAddress();
     unsigned int i = 0;
-    if (list->size() > 0)
+    if (CallVectorSize(list) > 0)
     {
         do
         {
@@ -1043,7 +1030,7 @@ void CodexGroup::RefreshUpdated()
                 any = true;
             }
             ++i;
-        } while (i < list->size());
+        } while (i < CallVectorSize(list));
     }
     *updated.GetValueAddress() = any;
     updated.NotifyObservers();
@@ -1054,7 +1041,7 @@ void CodexGroup::ClearUpdated()
 {
     ECBase::ECDynArray<CodexEntry *> *list = codexList.GetValueAddress();
     unsigned int i = 0;
-    if (list->size() > 0)
+    if (CallVectorSize(list) > 0)
     {
         do
         {
@@ -1062,7 +1049,7 @@ void CodexGroup::ClearUpdated()
             CodexEntry *entry = (*list)[i];
             entry->updated.NotifyObservers();
             ++i;
-        } while (i < list->size());
+        } while (i < CallVectorSize(list));
     }
     *updated.GetValueAddress() = false;
     updated.NotifyObservers();
@@ -1144,7 +1131,7 @@ bool Journal::HandleMessage_MarkAllCodexAsReadMessage(const MarkAllCodexAsReadMe
     (void)message;
     ECBase::ECDynArray<CodexGroup *> *v = codexGroups.GetValueAddress();
     unsigned int i = 0;
-    if (v->size() > 0)
+    if (CallVectorSize(v) > 0)
     {
         do
         {
@@ -1153,7 +1140,7 @@ bool Journal::HandleMessage_MarkAllCodexAsReadMessage(const MarkAllCodexAsReadMe
                 (*v)[i]->ClearUpdated();
             }
             i = i + 1;
-        } while (i < v->size());
+        } while (i < CallVectorSize(v));
     }
     *codexUpdated.GetValueAddress() = false;
     codexUpdated.NotifyObservers();
@@ -1166,7 +1153,7 @@ void Journal::RefreshCodexUpdated()
     bool flag = false;
     ECBase::ECDynArray<CodexGroup *> *groups = codexGroups.GetValueAddress();
     unsigned int i = 0;
-    unsigned int count = (unsigned int)groups->size();
+    unsigned int count = (unsigned int)CallVectorSize(groups);
     if (count > 0)
     {
         do
@@ -1178,7 +1165,7 @@ void Journal::RefreshCodexUpdated()
                 flag = true;
             }
             i = i + 1;
-            count = (unsigned int)groups->size();
+            count = (unsigned int)CallVectorSize(groups);
         } while (i < count);
     }
     *codexUpdated.GetValueAddress() = flag;
@@ -2463,7 +2450,7 @@ void Journal::SortCodexEntries()
     int index = 1;
     ECBase::ECDynArray<CodexGroup *> *groups = codexGroups.GetValueAddress();
     unsigned int g = 0;
-    if (groups->size() > 0U)
+    if (CallVectorSize(groups) > 0U)
     {
         do
         {
@@ -2490,7 +2477,7 @@ void Journal::SortCodexEntries()
                 }
                 std::_Sort(first, last, (int)(last - first), pred);
                 unsigned int i = 0;
-                if (ents->size() > 0U)
+                if (CallVectorSize(ents) > 0U)
                 {
                     do
                     {
@@ -2498,11 +2485,11 @@ void Journal::SortCodexEntries()
                         (*ep)->index.Set(index);
                         index = index + 1;
                         i = i + 1;
-                    } while (i < ents->size());
+                    } while (i < CallVectorSize(ents));
                 }
             }
             g = g + 1;
-        } while (g < groups->size());
+        } while (g < CallVectorSize(groups));
     }
 }
 
