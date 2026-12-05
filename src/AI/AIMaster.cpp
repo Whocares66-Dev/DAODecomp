@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0064A500..0x0064B570 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AIPCH.h"
 #include "AIMaster.h"
 #include "AIMaster/LevelList.h"
 #include "AIEventList.h"
@@ -19,7 +20,6 @@
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
-#pragma hdrstop
 
 class CVirtualMachineScript;
 

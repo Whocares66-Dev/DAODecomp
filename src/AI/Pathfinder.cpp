@@ -1,3 +1,4 @@
+#include "PCH/AIPCH.h"
 #include "Pathfinding/Pathfinder.h"
 
 #include <math.h>
@@ -10,7 +11,6 @@
 
 #include "Pathfinding/MapAbstraction.h"
 #include "Pathfinding/MapSearchEnvironment.h"
-#pragma hdrstop
 
 namespace
 {

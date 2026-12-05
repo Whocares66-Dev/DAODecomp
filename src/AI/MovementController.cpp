@@ -1,3 +1,4 @@
+#include "PCH/AIPCH.h"
 #include <cmath>
 #include "Math/Vector3f.h"
 #include "MovementController.h"
@@ -10,7 +11,6 @@
 #include "Math/Float4.h"
 #include <math.h>
 #include <xmmintrin.h>
-#pragma hdrstop
 
 extern CRules *g_rules;
 

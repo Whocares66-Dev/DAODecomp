@@ -1,5 +1,5 @@
+#include "PCH/AIPCH.h"
 #include "MovementPath.h"
-#pragma hdrstop
 
 namespace GameModes
 {

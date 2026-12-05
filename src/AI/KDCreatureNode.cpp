@@ -1,6 +1,6 @@
+#include "PCH/AIPCH.h"
 #include "CCCreature.h"
 #include "KDCreatureNode.h"
-#pragma hdrstop
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
 int KDCreatureNode::vf04()

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A455A0..0x00A457E0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AIPCH.h"
 #define PATHFINDING_SEARCH_ENVIRONMENT_IMPLEMENTATION
 #include <limits>
 #include "Pathfinding/Grid.h"

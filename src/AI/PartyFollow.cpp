@@ -1,3 +1,4 @@
+#include "PCH/AIPCH.h"
 #include "PartyFollow.h"
 #include <math.h>
 #include <xmmintrin.h>
@@ -14,7 +15,6 @@
 #include "MovementPath.h"
 #include "SubAction.h"
 #include "Command.h"
-#pragma hdrstop
 
 int g_debugPartyFollowFormation;
 

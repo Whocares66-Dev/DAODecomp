@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A49C70..0x00A4BAA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AIPCH.h"
 #include "Pathfinding/MapAbstraction.h"
 #include <deque>
 

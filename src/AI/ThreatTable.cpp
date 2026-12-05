@@ -1,10 +1,10 @@
+#include "PCH/AIPCH.h"
 #include "ThreatTable.h"
 #include "CCCreature.h"
 #include "CClientExoApp.h"
 #include "ThreatEntry.h"
 #include <algorithm>
 #include <math.h>
-#pragma hdrstop
 
 extern const double DAT_00ADE210;
 

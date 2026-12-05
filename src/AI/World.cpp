@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A454D0..0x00A455A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AIPCH.h"
 #include <limits>
 #include "Pathfinding/World.h"
 #include "Location.h"

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A461A0..0x00A474A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AIPCH.h"
 #define PATHFINDING_MAP_ABSTRACTION_SEARCH_ENVIRONMENT_IMPLEMENTATION
 #include "Pathfinding/MapSearchEnvironment.h"
 #include <vector>
@@ -8,7 +9,6 @@
 #include "Pathfinding/World.h"
 #include "Location.h"
 #include "Geometry.h"
-#pragma hdrstop
 
 namespace std
 {

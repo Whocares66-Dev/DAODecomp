@@ -1,12 +1,12 @@
 // The original translation unit of the object 0x00A52350..0x00A532E0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AIPCH.h"
 #include "Pathfinding/AbstractSearch.h"
 #include <string.h>
 #include "Pathfinding/MapAbstraction.h"
 #include "ECBase/ECDynArray.h"
 #include "Pathfinding/MapAbstractionBuilder.h"
-#pragma hdrstop
 
 typedef ECBase::ECHashMap<unsigned, Pathfinding::AStarSearch::Node> AStarNodeMap;
 

@@ -1,12 +1,12 @@
 // The original translation unit of the object 0x0079BDA0..0x0079C330 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AIPCH.h"
 #include "CScriptEvent.h"
 #include "CAIEvent.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/Template.h"
 #include "Math/Math.h"
-#pragma hdrstop
 
 // From src/AI/0x0079BDA0_CAIEvent_CAIEvent.cpp
 // FUNCTION: 0x0079BDA0

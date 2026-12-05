@@ -1,3 +1,4 @@
+#include "PCH/AIPCH.h"
 #include "Pathfinding/AbstractSearch.h"
 
 // The hash map members AStarSearch.cpp calls out of line (declared there without a body).
