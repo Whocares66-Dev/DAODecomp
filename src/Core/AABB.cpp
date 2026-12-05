@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004D2A60..0x004D3360 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include "Math/AABB.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector3.h"

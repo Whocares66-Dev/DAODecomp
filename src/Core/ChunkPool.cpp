@@ -1,7 +1,7 @@
+#include "PCH/CorePCH.h"
 #include "ChunkPool.h"
 #include "CameraRigBehaviour.h"
 #include "dao_vc8_intrin.h"
-#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 template <> std::vector<void *>::~vector() throw();

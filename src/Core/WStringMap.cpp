@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "WStringMap.h"
 #include "AnimBase.h"
 #include "ECBase/ECDynArray.h"

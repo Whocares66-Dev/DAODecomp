@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include <xlocale>
 #include "ECBase/ECString.h"
 #include <windows.h>

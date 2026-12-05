@@ -1,9 +1,9 @@
+#include "PCH/CorePCH.h"
 #include "Multithreading/TaskGroup.h"
 #include <windows.h>
 #undef Yield
 #include "Multithreading/ThreadManager.h"
 #include "Multithreading/TaskQueue.h"
-#pragma hdrstop
 
 namespace Multithreading
 {

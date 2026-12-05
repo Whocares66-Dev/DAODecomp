@@ -1,8 +1,8 @@
+#include "PCH/CorePCH.h"
 #include "ECBase/ECDynArray.h"
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "Multithreading/SynchSafePointer.h"
-#pragma hdrstop
 
 typedef Multithreading::SynchSafePointer<GraphicsStructures::Morph> MorphPointer;
 typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintPointer;

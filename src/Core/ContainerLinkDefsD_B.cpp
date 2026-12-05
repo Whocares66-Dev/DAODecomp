@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "WStringMap.h"
 #include "DefaultSet.h"
 #include "Multithreading/SynchSafePointer.h"
