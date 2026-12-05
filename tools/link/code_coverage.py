@@ -68,7 +68,7 @@ THIRD = {
 
 def _plain(name):
     return (
-        re.sub(r"\x08(?:struct|class|const)\s+", "", re.sub(r"\s+", "", name or ""))
+        re.sub(r"\s+", "", re.sub(r"\b(?:struct|class|const)\s+", "", name or ""))
         .replace("std::", "")
         .replace("ECBase::", "")
     )

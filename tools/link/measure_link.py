@@ -44,7 +44,6 @@ BASE_FLAGS = [
     "/FORCE:UNRESOLVED",
     "/NODEFAULTLIB:libc",
     "/NODEFAULTLIB:msvcrt",
-    "/NODEFAULTLIB:lgLcd.lib",
     "/IGNORE:4088",
 ]
 
@@ -203,19 +202,12 @@ def duplicate_exports(syms, annotated):
     return skip
 
 
-def library_gaps(
-    log, all_def, libsyms, own_addr, linked_defs, members=(), everything=False
-):
-    """Supply only actual unresolved archive-member references. Prefer measured definitions at the same address.
-    members: file names of library members linked as objects of their own (the final link's libobjs).
-    everything: every unresolved reference counts (the final link: an object of ours can name a definition that
-    rewrite() renamed too, e.g. a vftable emitted in another unit than the method)."""
+def library_gaps(log, all_def, libsyms, own_addr, linked_defs):
+    """Supply only actual unresolved archive-member references. Prefer measured definitions at the same address."""
     lines = [
         line
         for line in log.splitlines()
-        if everything
-        or re.match(r"^.*\.lib\([^)]+\)\s*:", line, re.I)
-        or line.split(" : ", 1)[0] in members
+        if re.match(r"^.*\.lib\([^)]+\)\s*:", line, re.I)
     ]
     _, unresolved, _ = L.link_summary("\n".join(lines))
     missing = {n for n in unresolved - libsyms if not n.startswith("__imp_")}
@@ -340,19 +332,9 @@ def exe_sections():
     return lambda addr: next((name for name, lo, hi in spans if lo <= addr < hi), "?")
 
 
-def prepare(
-    a, outdir, only_exports=None, exe_vftables=True, libraries=None, own_names=False
-):
-    """The part of the plain link that both the measuring and the final link share: the objects with symbols renamed
-    by address (outdir/objs2), the gap object, the libraries. only_exports: when given, an /EXPORT directive for a
-    name outside it is dropped from every object (the final link: the exe's export table). exe_vftables False: our
-    vftables stay ours (the final link; the measuring link points them at the exe's tables). libraries: (libs,
-    syslibs) to link instead of linklib.libraries() (the custom exe: import libraries only, so a reference to a C
-    runtime or third-party library name is bound to its exe address like any other). own_names: a reference to a name
-    one of our objects defines keeps that name and so reaches our own body (an annotated function or bound global:
-    its own address); only names no object of ours defines are bound to the exe addresses matched code proves (the
-    custom exe: two of our functions the checker binds to one address, such as two instances of one template whose
-    node layouts differ, stay two functions). Returns a dict."""
+def prepare(a, outdir):
+    """Prepare the measuring link inputs: plain objects with symbols renamed by exe address
+    (outdir/objs2), the gap object, and the libraries. Returns a context dict."""
     t0 = time.time()
     outdir.mkdir(parents=True, exist_ok=True)
     plain = load_manifest("plain")
@@ -370,7 +352,7 @@ def prepare(
     at_addr = {}
     for _src, addr, sym, _r in funcs:
         at_addr.setdefault(addr, sym)
-    libs, syslibs, missing = libraries + ([],) if libraries else L.libraries()
+    libs, syslibs, missing = L.libraries()
     libsyms = L.library_symbols(libs, syslibs)
     print(
         "[plain] %d objects, %d annotated functions; %d libraries + %d system (missing: %s); %d library symbols"
@@ -395,11 +377,7 @@ def prepare(
         for r in plain[s].get("results") or []:
             b.update(r.get("learned") or {})
         learned[s] = b
-    vft, vkinds = (
-        L.vftable_map({n for n in all_def if n.startswith("??_7")})
-        if exe_vftables
-        else ({}, {})
-    )
+    vft, vkinds = L.vftable_map({n for n in all_def if n.startswith("??_7")})
     # a reference to one of our own annotated functions by its name: that function's address (its definition is
     # renamed to __dao_<address>, so the name alone would no longer resolve)
     sym_addrs = {}
@@ -430,19 +408,7 @@ def prepare(
             s
         ] = {}  # how each reference was bound (name_splits: proven or not)
         for r in obj.refs:
-            if not exe_vftables and r.startswith("??_7"):
-                continue
-            if own_names and r in own_addr:
-                addr, how_ = (
-                    own_addr[r],
-                    "a global of ours"
-                    if r in data_addrs
-                    else "an annotated function of ours",
-                )
-            elif own_names and r in all_def and r not in sym_addrs:
-                bind_how["kept: a name our objects define"] += 1
-                continue
-            elif r in mine:
+            if r in mine:
                 addr, how_ = mine[r], "proven by the object's matched code"
             elif r in own_addr:
                 addr, how_ = (
@@ -470,11 +436,9 @@ def prepare(
             binds[r] = addr
             bind_how[how_] += 1
         for n in obj.defined:
-            if exe_vftables and n.startswith("??_7") and mine.get(n):
+            if n.startswith("??_7") and mine.get(n):
                 binds[n] = mine[n]
-        skip = set(skip_exports.get(s, ())) | {
-            e for e in obj.exports if only_exports is not None and e not in only_exports
-        }
+        skip = set(skip_exports.get(s, ()))
         jobs.append(
             (
                 str(p),
@@ -488,11 +452,6 @@ def prepare(
                 drop_comdats & obj.defined,
             )
         )
-    # every original name each address was bound from (a gap's own definitions, see own_gap_definitions)
-    bound_names = {}
-    for job in jobs:
-        for r, addr in job[2].items():
-            bound_names.setdefault(int(addr, 16), set()).add(r)
     stats, defined_dao, referenced_dao = Counter(), set(), set()
     with ProcessPoolExecutor(a.jobs) as ex:
         for d, r, st in ex.map(_rewrite_job, jobs, chunksize=32):
@@ -532,7 +491,6 @@ def prepare(
         gap_names=gap_names,
         kinds=kinds,
         gap_path=gap_path,
-        bound_names=bound_names,
         objects=objects,
         alt=alt,
         stats=stats,
@@ -545,21 +503,6 @@ def prepare(
         objdir=objdir,
         bind_sources=sources,
     )
-
-
-def own_gap_definitions(ctx):
-    """The gaps (__dao_<address> referenced, no annotated definition) that an object of ours defines under the original
-    name a reference was bound from: {gap symbol: that name}. The final link resolves such a gap to our own definition
-    (/ALTERNATENAME) instead of an absolute symbol at the exe's address, so our image calls our own code. When several
-    names were bound to one address (an ICF fold in the exe), the first by name is taken."""
-    out = {}
-    for g, addr in ctx["gaps"].items():
-        names = sorted(
-            n for n in ctx["bound_names"].get(addr, ()) if n in ctx["all_def"]
-        )
-        if names:
-            out[g] = names[0]
-    return out
 
 
 def link_with_gaps(ctx, flags, libs, syslibs, name="measure"):
@@ -579,15 +522,12 @@ def link_with_gaps(ctx, flags, libs, syslibs, name="measure"):
         for sym, addr in defs.items()
         if sym in ctx["syms"][s].defined
     }
-    members = {Path(p).name for p in objects if "libobjs" in Path(p).parts}
     absolute, alternates = library_gaps(
         log,
         ctx["all_def"],
         ctx["libsyms"],
         ctx["own_addr"],
         linked_defs,
-        members,
-        everything=ctx.get("alias_renamed", False),
     )
     if absolute or alternates:
         if absolute:

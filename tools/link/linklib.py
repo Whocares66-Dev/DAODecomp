@@ -6,6 +6,7 @@ import_libs); used by tools/link/measure_link.py.
 """
 
 import ctypes
+import functools
 import hashlib
 import json
 import os
@@ -226,13 +227,19 @@ def write_archive(path, members):
     Path(path).write_bytes(out)
 
 
+@functools.lru_cache(maxsize=1)
 def import_dlls():
     """The exe's imported DLLs in its import-descriptor order: [(dll, [imports])] (pefile Import objects)."""
     import pefile
 
     pe = pefile.PE(str(daodb.EXE), fast_load=True)
-    pe.parse_data_directories([pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"]])
-    return [(e.dll.decode(), e.imports) for e in pe.DIRECTORY_ENTRY_IMPORT]
+    try:
+        pe.parse_data_directories(
+            [pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"]]
+        )
+        return [(e.dll.decode(), list(e.imports)) for e in pe.DIRECTORY_ENTRY_IMPORT]
+    finally:
+        pe.close()
 
 
 def is_c_stdcall(n):
@@ -417,48 +424,6 @@ def object_symbols(path):
         for m in EXPORT.finditer(sec["data"].decode("latin-1"))
     }
     return ObjectSymbols(defined, refs - defined, data, exports)
-
-
-def code_definitions(path):
-    """(strong, shared): the external functions a plain object defines. Strong: code in a non-COMDAT section, or in a
-    COMDAT whose selection is NODUPLICATES (an out-of-line function under /Gy). Shared: the rest (inline functions,
-    selection ANY). A strong definition beside any other definition of the name collides: LNK2005 per file."""
-    data = Path(path).read_bytes()
-    machine, nsec, _, symptr, nsym, opt, _ = struct.unpack_from("<HHIIIHH", data, 0)
-    if machine != 0x14C or not symptr:
-        return set(), set()
-    flags = [
-        struct.unpack_from("<I", data, 20 + opt + k * 40 + 36)[0] for k in range(nsec)
-    ]
-    strptr = symptr + nsym * 18
-    selection, externals = {}, []
-    i = 0
-    while i < nsym:
-        off = symptr + i * 18
-        raw = data[off : off + 8]
-        value, sec, typ, storage, aux = struct.unpack_from("<IhHBB", data, off + 8)
-        if (
-            storage == 3
-            and aux
-            and value == 0
-            and 0 < sec <= nsec
-            and flags[sec - 1] & 0x1000
-        ):
-            selection.setdefault(
-                sec, data[off + 18 + 14]
-            )  # the section definition's aux record: COMDAT selection
-        elif storage == 2 and 0 < sec <= nsec and flags[sec - 1] & 0x20:
-            if raw[:4] == b"\0\0\0\0":
-                (o,) = struct.unpack_from("<I", raw, 4)
-                name = data[strptr + o :].split(b"\0", 1)[0].decode("latin-1")
-            else:
-                name = raw.rstrip(b"\0").decode("latin-1")
-            externals.append((name, sec))
-        i += 1 + aux
-    strong = {
-        n for n, s in externals if not flags[s - 1] & 0x1000 or selection.get(s) == 1
-    }
-    return strong, {n for n, _ in externals} - strong
 
 
 def member_strong_defs(body):
