@@ -305,10 +305,7 @@ void __cdecl FormatUIntToWString(unsigned int *value, ECBase::ECString *out);
 void __cdecl ParseBoolFromWString(void *text, bool *out);
 void __cdecl FormatBoolToWString(bool *value, void *out);
 void __cdecl IntegerToECString(int value, ECBase::ECString *out);
-namespace GUI
-{
-class DragData;
-}
+class AbilityInstance;
 namespace String
 {
 void __cdecl TextToInt(const ECBase::ECString &text, int *value);
@@ -324,15 +321,20 @@ void Uint16ToString(unsigned short *value, ECBase::ECString *outString);
 
 namespace SmartData
 {
+class SmartObject;
 template <class T> void __cdecl StringToValue(const ECBase::ECString &text, T *value);
 template <class T> void ValueToString(T *value, ECBase::ECString *out);
 template <class T> inline void ValueToString(T **value, ECBase::ECString *out)
 {
+    ECBase::ECString::AssignInt(reinterpret_cast<int>(*value), out);
+}
+inline void ValueToString(AbilityInstance **value, ECBase::ECString *out)
+{
     IntegerToECString(reinterpret_cast<int>(*value), out);
 }
-inline void ValueToString(GUI::DragData **value, ECBase::ECString *out)
+inline void ValueToString(SmartObject **value, ECBase::ECString *out)
 {
-    ECBase::ECString::AssignInt((int)(*value), out);
+    IntegerToECString(reinterpret_cast<int>(*value), out);
 }
 void ConvertBoolFromString(void *string, unsigned char *out);
 void ConvertBoolToString(const unsigned char *value, ECBase::ECString *outString);
