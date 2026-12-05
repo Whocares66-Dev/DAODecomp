@@ -69,6 +69,67 @@
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECDynArrayOps.h"
 #include <string.h>
+#include "OutTrack.h"
+#include "Animation/ModelAnimationNode.h"
+#include "Math/Float4.h"
+#include "Math/PointUA4f.h"
+#include <stdlib.h>
+
+typedef Animation::Animation AnimationController;
+
+namespace
+{
+__forceinline void ScaleXYZ(Math::Vector4f &result, const Math::Vector4f &value, float scalar)
+{
+    result.x = value.x * scalar;
+    result.y = value.y * scalar;
+    result.z = value.z * scalar;
+}
+
+struct SampleWork
+{
+    Math::Float4 b;
+    Math::Float4 a;
+    Math::Float4 tmp;
+};
+
+__forceinline void CopyRotation(Math::Float4 &dest, const float *src)
+{
+    dest.x = src[0];
+    dest.y = src[1];
+    dest.z = src[2];
+    dest.w = src[3];
+}
+
+__forceinline void CopyRotation(float *dest, const float *src)
+{
+    dest[0] = src[0];
+    dest[1] = src[1];
+    dest[2] = src[2];
+    dest[3] = src[3];
+}
+
+__forceinline void CopyRotation(float *dest, const Math::Float4 &src)
+{
+    dest[0] = src.x;
+    dest[1] = src.y;
+    dest[2] = src.z;
+    dest[3] = src.w;
+}
+
+__forceinline Math::Vector4f *AsVec4(Math::Float4 *v)
+{
+    return reinterpret_cast<Math::Vector4f *>(v);
+}
+
+__forceinline Math::Vector4f *ScaleFloat4(const Math::Vector4f *v, Math::Float4 *out, const float &s)
+{
+    typedef Math::Vector4f *(Math::Vector4f::*ScaleVector)(Math::Vector4f *, float) const;
+    const ScaleVector scaled = reinterpret_cast<ScaleVector>(&Math::Vector4f::Scaled);
+    return (v->*scaled)(AsVec4(out), s);
+}
+
+} // namespace
 
 // FUNCTION: 0x00542C30 Graphics::IAnimatable::~IAnimatable
 // FUNCTION: 0x00542C60 Graphics::IRenderable::~IRenderable
@@ -1278,6 +1339,68 @@ unsigned int GraphicsStructures::Object::vf20()
 }
 
 // FUNCTION: 0x00543F80 std::vector<GraphicsStructures::LightmapRecord>::empty
+
+// FUNCTION: 0x00544700
+void AnimationController::BlendTreeRotation(void *output, void *entries, unsigned int count, void *tracks,
+                                            unsigned int base)
+{
+    Math::Float4 sample;
+    Math::Float4 accum;
+    float total;
+    Math::Float4 &out = *static_cast<Math::Float4 *>(output);
+    CopyRotation(out, neutral);
+    accum.x = 0.0f;
+    accum.y = 0.0f;
+    accum.z = 0.0f;
+    accum.w = 1.0f;
+    sample.x = 0.0f;
+    sample.y = 0.0f;
+    sample.z = 0.0f;
+    sample.w = 1.0f;
+    *static_cast<volatile float *>(&total) = 0.0f;
+    ::Animation::BlendNode *nodes = static_cast< ::Animation::BlendNode *>(entries);
+    {
+        ::Animation::BlendNode *node = nodes;
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            if (node->childCount == 0)
+            {
+                OutTrack *track = &static_cast<OutTrack *>(tracks)[node->track + base];
+                if (track->keys != 0)
+                {
+                    Math::Float4 buffer;
+                    const Math::Float4 *rotation = static_cast<const Math::Float4 *>(
+                        track->keys->SampleRotation(&buffer, node->time, &track->cache, node->sample));
+                    CopyRotation(node->rotation, *rotation);
+                }
+                else
+                {
+                    CopyRotation(node->rotation, neutral);
+                }
+            }
+            else
+            {
+                ::Animation::BlendNode *first = &nodes[node->firstChild];
+                CopyRotation(accum, first->rotation);
+                total = first->weight;
+                unsigned int j = 1;
+                if (1 < static_cast<unsigned int>(node->childCount))
+                {
+                    do
+                    {
+                        CopyRotation(sample, nodes[node->firstChild + j].rotation);
+                        AccumulateWeightedRotation(&accum, &sample, &total, nodes[node->firstChild + j].weight);
+                        ++j;
+                    } while (j < static_cast<unsigned int>(node->childCount));
+                }
+                CopyRotation(node->rotation, accum);
+            }
+            ++node;
+        }
+    }
+    if (count > 0)
+        CopyRotation(out, nodes[count - 1].rotation);
+}
 
 // From src/Rendering/0x005452C0_GraphicsStructures_Object_ApplyTintColor.cpp
 // FUNCTION: 0x005452C0

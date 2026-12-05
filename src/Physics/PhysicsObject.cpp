@@ -1,6 +1,24 @@
 // The original translation unit of the object 0x00838E80..0x0083A0A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "Physics/TriggerEventObjImp.h"
+#ifndef WIN32
+#define WIN32
+#endif
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
+#include <NxPhysics.h>
+#pragma pop_macro("max")
+#pragma pop_macro("min")
+
+namespace Physics
+{
+NxVec3 __cdecl ToNxVec3(const float *src);
+
+}
+
 #include "Physics/PhysicsObject.h"
 #include "Physics/ISimulatable.h"
 #include "Physics/ISimulatableNode.h"
@@ -92,36 +110,24 @@ template <class T> inline T *VecEnd(PhysicsObjectStorage::vector<T> &v)
 } // namespace Physics
 
 #include "Physics/PhysicsTrigger.h"
-#include "Physics/TriggerEventObjImp.h"
-#ifndef WIN32
-#define WIN32
-#endif
-#pragma push_macro("min")
-#pragma push_macro("max")
-#undef min
-#undef max
-#include <NxPhysics.h>
-#pragma pop_macro("max")
-#pragma pop_macro("min")
 #include "Physics/PhysicsTriggerReport.h"
 
 void __cdecl operator delete(void *) throw();
 
-// From src/Physics/0x0082B8D0_Physics_PhysicsObject_PhysicsObject.cpp
-// FUNCTION: 0x0082B8D0
-Physics::PhysicsObject::PhysicsObject(PhysicsScene *scene, void *owner)
-    : IPhysicsObject(), actors((this->scene = scene, 0)), cloths(0), owner(static_cast<ISimulatable *>(owner))
+// From src/Physics/0x00838E80_Physics_TriggerEventObjImp_GetActorUserData.cpp
+// FUNCTION: 0x00838E80
+void *Physics::TriggerEventObjImp::GetActorUserData()
 {
-    unk2C = 0;
+    if (actor != 0)
+    {
+        return actor->userData;
+    }
+    return 0;
 }
 
-// From
-// src/Physics/0x0082B950_Physics_PhysicsObject_FindActorBySimulatableNodeName.cpp
-// FUNCTION: 0x0082B950
-void *Physics::PhysicsObject::FindActorBySimulatableNodeName(void *arg)
+Physics::TriggerEventObjImp *CreateTriggerEventObjImpForVerification()
 {
-    ISimulatableNode *found = owner->FindSimulatableNodeByName(static_cast<const ECBase::ECString *>(arg));
-    return static_cast<void *>(found->GetPhysicsActor());
+    return new Physics::TriggerEventObjImp;
 }
 
 // From

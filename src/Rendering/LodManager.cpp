@@ -37,8 +37,20 @@ LodEntry::LodEntry() : id(~0u), count(0), weight(0.0f), cost(0.0f)
 {
 }
 
+// FUNCTION: 0x00616F80
+inline __declspec(noinline) void LodBand::Reset()
+{
+    fC = 0.0f;
+    objectCount = 0;
+}
+
 // FUNCTION: 0x00616F90
 LodManager::DistanceEntry::DistanceEntry() : first(~0u), second(0.0f)
+{
+}
+
+// FUNCTION: 0x00616FA0
+LodManager::DistanceEntry::DistanceEntry(unsigned int id, float distance) : first(id), second(distance)
 {
 }
 

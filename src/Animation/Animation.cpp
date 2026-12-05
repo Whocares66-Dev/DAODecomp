@@ -1,3 +1,8 @@
+// The original translation unit of the object 0x00810E30..0x00811BD0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "Animation/KeyTrack.h"
 #include "Animation/BlendNode.h"
 #include "OutTrack.h"
@@ -64,6 +69,53 @@ __forceinline Math::Vector4f *ScaleFloat4(const Math::Vector4f *v, Math::Float4 
 
 } // namespace
 
+#include "Math/Vector4f.h"
+#include <xmmintrin.h>
+#include <math.h>
+#include "CRules.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "Graphics/IRenderableNode.h"
+#include <vector>
+#include <algorithm>
+
+extern float g_lookDistanceLimitsSquared[4];
+
+namespace
+{
+__forceinline float InverseRoot(float value)
+{
+    float result;
+    _mm_store_ss(&result, _mm_rsqrt_ss(_mm_load_ss(&value)));
+    return result;
+}
+
+} // namespace
+
+namespace Animation
+{
+extern const int g_rotationOrder[4][4] = {{0, 1, 2, 3}, {1, 0, 2, 3}, {1, 2, 0, 3}, {1, 2, 3}};
+
+void InitializeLookAtThresholds();
+
+void __stdcall AddScaledVector3(void *dest, void *vec, float scale);
+
+void DecodeRotation32(unsigned int, float *);
+
+void DecodeRotation48(unsigned short *, float *);
+
+void DecodeRotation64(unsigned __int64, float *);
+
+void __cdecl DecodeRotation32(unsigned int packed, float *out);
+
+void __cdecl DecodeRotation48(unsigned short *packed, float *out);
+
+void __cdecl DecodeRotation64(unsigned __int64 packed, float *out);
+
+typedef Animation::KeyTrack KeyTrack;
+
+} // namespace Animation
+
 // FUNCTION: 0x00810E30
 void AnimationController::AccumulateWeightedFloat(float *accum, float *value, float *totalWeight, float weight)
 {
@@ -84,6 +136,41 @@ float *AnimationController::GetNeutralFloat()
 {
     static float s_value;
     return &s_value;
+}
+
+// From src/Core/0x00810EA0_Math_VectorUA4f_Add.cpp
+// FUNCTION: 0x00810EA0
+inline __declspec(noinline) void *Math::VectorUA4f::Add(void *out, void *other)
+{
+    float *o = (float *)out;
+    float *b = (float *)other;
+    o[0] = b[0] + x;
+    o[1] = b[1] + y;
+    o[2] = b[2] + z;
+    o[3] = b[3] + w;
+    return out;
+}
+
+// FUNCTION: 0x00810ED0
+Math::Vector4f *Math::Vector4f::DividedByScalar(Vector4f *out, float divisor) const
+{
+    float inv = 1.0f / divisor;
+    float *o = &out->x;
+    o[0] = x * inv;
+    o[1] = y * inv;
+    o[2] = z * inv;
+    o[3] = w * inv;
+    return out;
+}
+
+// FUNCTION: 0x00810F10
+Math::Vector4f *__cdecl Math::Vector4f::Scaled_cdecl(Vector4f *out, float scalar, const Vector4f *v)
+{
+    out->x = v->x * scalar;
+    out->y = v->y * scalar;
+    out->z = v->z * scalar;
+    out->w = scalar * v->w;
+    return out;
 }
 
 // FUNCTION: 0x00810F40
@@ -140,6 +227,21 @@ void AnimationController::AccumulateWeightedVector3(void *accum, void *sample, f
     Math::Vector4f u;
     ScaleXYZ(u, t3, r);
     *(__m128 *)a = *(__m128 *)&u;
+}
+
+// FUNCTION: 0x008110F0
+void __stdcall Animation::AddScaledVector3(void *dest, void *vec, float scale)
+{
+    struct ScaledVector
+    {
+        __declspec(align(16)) float components[4];
+    } scaled;
+    const float *source = static_cast<const float *>(vec);
+    float *destination = static_cast<float *>(dest);
+    scaled.components[0] = scale * source[0];
+    scaled.components[1] = source[1] * scale;
+    scaled.components[2] = scale * source[2];
+    _mm_store_ps(destination, _mm_add_ps(_mm_load_ps(destination), _mm_load_ps(scaled.components)));
 }
 
 // FUNCTION: 0x00811130
@@ -219,6 +321,199 @@ float AnimationController::SampleFloatTrack(unsigned int time, unsigned short *c
     return (1.0f - x) * t + local * x;
 }
 
+// FUNCTION: 0x00811370
+void __cdecl Animation::DecodeRotation32(unsigned int packed, float *out)
+{
+    static unsigned int s_guard;
+    static float s_max;
+    static float s_scale;
+    static float s_center;
+    static const float s_componentRange = 1023.0f;
+
+    unsigned int g = s_guard;
+    if ((g & 1) == 0)
+    {
+        s_max = s_componentRange;
+        g = g | 1;
+        s_guard = g;
+    }
+    if ((g & 2) == 0)
+    {
+        g = g | 2;
+        s_guard = g;
+        s_scale = (float)(2.0 / (sqrt(2.0) * s_max));
+    }
+    if ((g & 4) == 0)
+    {
+        s_guard = g | 4;
+        s_center = (float)(s_max * 0.5);
+    }
+
+    unsigned int idx = packed & 3;
+    float l[4];
+    l[1] = s_scale * ((float)(packed >> 22) - s_center);
+    l[2] = ((float)((packed >> 12) & 0x3ff) - s_center) * s_scale;
+    l[3] = ((float)((packed >> 2) & 0x3ff) - s_center) * s_scale;
+    float v = 1.0f - (l[2] * l[2] + l[1] * l[1] + l[3] * l[3]);
+    l[0] = v <= 0.0f ? 0.0f : v * InverseRoot(v);
+
+    out[0] = l[::Animation::g_rotationOrder[idx][0]];
+    out[1] = l[::Animation::g_rotationOrder[idx][1]];
+    out[2] = l[::Animation::g_rotationOrder[idx][2]];
+    out[3] = l[::Animation::g_rotationOrder[idx][3]];
+}
+
+// FUNCTION: 0x00811500
+void Animation::DecodeRotation48(unsigned short *packed, float *out)
+{
+    static unsigned s_guard;
+    static float s_scale;
+    static float s_center;
+    static const float s_componentCenter = 32767.5f;
+
+    unsigned short *src = packed;
+    float *dst = out;
+    unsigned flags = s_guard;
+    if ((flags & 1) == 0)
+    {
+        flags |= 1;
+        s_guard = flags;
+        s_scale = (float)(2.0 / (sqrt(2.0) * 65535.0));
+    }
+    if ((flags & 2) == 0)
+    {
+        flags |= 2;
+        s_center = s_componentCenter;
+        s_guard = flags;
+    }
+
+    Math::Vector4f q;
+    int p1 = src[1];
+    int p0 = src[0];
+    int idx = ((p0 & 1) << 1) | (p1 & 1);
+    q.y = s_scale * ((float)(p0 & 0xfffe) - s_center);
+    q.z = ((float)(p1 & 0xfffe) - s_center) * s_scale;
+    q.w = src[2];
+    q.w = (q.w - s_center) * s_scale;
+    float x = 1.0f - ((q.y * q.y + q.z * q.z) + q.w * q.w);
+    q.x = x <= 0.0f ? 0.0f : x * InverseRoot(x);
+
+    float *c = &q.x;
+    dst[0] = c[g_rotationOrder[idx][0]];
+    dst[1] = c[g_rotationOrder[idx][1]];
+    dst[2] = c[g_rotationOrder[idx][2]];
+    dst[3] = c[g_rotationOrder[idx][3]];
+}
+
+// FUNCTION: 0x00811660
+void Animation::DecodeRotation64(unsigned __int64 q, float *out)
+{
+    static unsigned int s_guard;
+    static float s_max20;
+    static float s_max21;
+    static float s_scale20;
+    static float s_center20;
+    static float s_scale21;
+    static float s_center21;
+    float component[4];
+
+    if (!(s_guard & 1))
+    {
+        s_guard |= 1;
+        s_max20 = 1048575.0f;
+    }
+    if (!(s_guard & 2))
+    {
+        s_guard |= 2;
+        s_max21 = 2097151.0f;
+    }
+    if (!(s_guard & 4))
+    {
+        s_guard |= 4;
+        s_scale20 = (float)(2.0 / (sqrt(2.0) * s_max20));
+    }
+    if (!(s_guard & 8))
+    {
+        s_guard |= 8;
+        s_center20 = (float)(s_max20 * 0.5);
+    }
+    if (!(s_guard & 0x10))
+    {
+        s_guard |= 0x10;
+        s_scale21 = (float)(2.0 / (sqrt(2.0) * s_max21));
+    }
+    if (!(s_guard & 0x20))
+    {
+        s_guard |= 0x20;
+        s_center21 = (float)(s_max21 * 0.5);
+    }
+
+    unsigned index = (unsigned)(q & 3);
+    component[1] = (float)(s_scale21 * ((double)(q >> 43) - s_center21));
+    component[2] = (float)(((double)((q >> 22) & 0x1fffff) - s_center21) * s_scale21);
+    component[3] = (float)(((double)((q >> 2) & 0xfffff) - s_center20) * s_scale20);
+    float t = 1.0f - (component[1] * component[1] + component[2] * component[2] + component[3] * component[3]);
+    component[0] = t <= 0.0f ? 0.0f : t * InverseRoot(t);
+
+    float *res = out;
+    res[0] = component[g_rotationOrder[index][0]];
+    res[1] = component[g_rotationOrder[index][1]];
+    res[2] = component[g_rotationOrder[index][2]];
+    res[3] = component[g_rotationOrder[index][3]];
+}
+
+// From src/Animation/0x008118D0_Animation_ModelAnimationNode_SampleRotation.cpp
+// FUNCTION: 0x008118D0
+void *Animation::ModelAnimationNode::SampleRotation(void *out, unsigned short time, unsigned short *cache,
+                                                    const void *entry)
+{
+    float local_38;
+    float local_34[8];
+    unsigned char keys[2][8];
+
+    local_34[0] = 0.0f;
+    local_34[1] = 0.0f;
+    local_34[2] = 0.0f;
+    local_34[3] = 1.0f;
+    local_34[7] = 1.0f;
+    local_34[4] = 0.0f;
+    local_34[5] = 0.0f;
+    local_34[6] = 0.0f;
+    if (keyType == 0x12)
+    {
+        ((KeyTrack *)this)->FindKeyPair(local_34, local_34 + 4, &local_38, time, cache);
+    }
+    else if (keyType == 10)
+    {
+        ((KeyTrack *)this)->FindKeyPair(keys[0], keys[1], &local_38, time, cache);
+        ::Animation::DecodeRotation64(*reinterpret_cast<const unsigned __int64 *>(keys[0]), local_34);
+        ::Animation::DecodeRotation64(*reinterpret_cast<const unsigned __int64 *>(keys[1]), local_34 + 4);
+    }
+    else if (keyType == 8)
+    {
+        ((KeyTrack *)this)->FindKeyPair(keys[0], keys[1], &local_38, time, cache);
+        ::Animation::DecodeRotation48((unsigned short *)keys[0], local_34);
+        ::Animation::DecodeRotation48((unsigned short *)keys[1], local_34 + 4);
+    }
+    else if (keyType == 6)
+    {
+        ((KeyTrack *)this)->FindKeyPair(keys[1], keys[0], &local_38, time, cache);
+        ::Animation::DecodeRotation32(*(unsigned int *)keys[1], local_34);
+        ::Animation::DecodeRotation32(*(unsigned int *)keys[0], local_34 + 4);
+    }
+    else
+    {
+        ((float *)out)[0] = local_34[0];
+        ((float *)out)[1] = local_34[1];
+        ((float *)out)[2] = local_34[2];
+        ((float *)out)[3] = local_34[3];
+        return out;
+    }
+    Quaternion::Slerp(static_cast<Quaternion *>(out), reinterpret_cast<Quaternion *>(local_34),
+                      reinterpret_cast<Quaternion *>(local_34 + 4), local_38);
+    return out;
+}
+
 // From src/Animation/0x00811A60_Animation_SampleVector3Track.cpp
 // FUNCTION: 0x00811A60
 void *AnimationController::SampleVector3Track(void *out, unsigned int time, unsigned short *cache, void *entry)
@@ -271,66 +566,4 @@ void *AnimationController::SampleVector4Track(void *out, unsigned int time, unsi
     void *other = ScaleFloat4(AsVec4(&w.b), &w.tmp, *(float *)&cache);
     reinterpret_cast<Math::VectorUA4f *>(ScaleFloat4(AsVec4(&w.a), &w.b, 1.0f - *(float *)&cache))->Add(out, other);
     return out;
-}
-
-// FUNCTION: 0x00544700
-void AnimationController::BlendTreeRotation(void *output, void *entries, unsigned int count, void *tracks,
-                                            unsigned int base)
-{
-    Math::Float4 sample;
-    Math::Float4 accum;
-    float total;
-    Math::Float4 &out = *static_cast<Math::Float4 *>(output);
-    CopyRotation(out, neutral);
-    accum.x = 0.0f;
-    accum.y = 0.0f;
-    accum.z = 0.0f;
-    accum.w = 1.0f;
-    sample.x = 0.0f;
-    sample.y = 0.0f;
-    sample.z = 0.0f;
-    sample.w = 1.0f;
-    *static_cast<volatile float *>(&total) = 0.0f;
-    ::Animation::BlendNode *nodes = static_cast< ::Animation::BlendNode *>(entries);
-    {
-        ::Animation::BlendNode *node = nodes;
-        for (unsigned int i = 0; i < count; ++i)
-        {
-            if (node->childCount == 0)
-            {
-                OutTrack *track = &static_cast<OutTrack *>(tracks)[node->track + base];
-                if (track->keys != 0)
-                {
-                    Math::Float4 buffer;
-                    const Math::Float4 *rotation = static_cast<const Math::Float4 *>(
-                        track->keys->SampleRotation(&buffer, node->time, &track->cache, node->sample));
-                    CopyRotation(node->rotation, *rotation);
-                }
-                else
-                {
-                    CopyRotation(node->rotation, neutral);
-                }
-            }
-            else
-            {
-                ::Animation::BlendNode *first = &nodes[node->firstChild];
-                CopyRotation(accum, first->rotation);
-                total = first->weight;
-                unsigned int j = 1;
-                if (1 < static_cast<unsigned int>(node->childCount))
-                {
-                    do
-                    {
-                        CopyRotation(sample, nodes[node->firstChild + j].rotation);
-                        AccumulateWeightedRotation(&accum, &sample, &total, nodes[node->firstChild + j].weight);
-                        ++j;
-                    } while (j < static_cast<unsigned int>(node->childCount));
-                }
-                CopyRotation(node->rotation, accum);
-            }
-            ++node;
-        }
-    }
-    if (count > 0)
-        CopyRotation(out, nodes[count - 1].rotation);
 }

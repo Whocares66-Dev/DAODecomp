@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <string>
+#include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Math/VectorUA4f.h"
@@ -104,7 +105,7 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
     // 0x58-byte zeroed s_default 0x00C13888) and the same object's
     // constructor/Resize/Clear PoseVector::*, so PoseVector derives from it (the
     // constructor 0x008509A0 calls PoseVector 0x008507C0 on +0x14).
-    class BoneArray : public std::vector<PoseEntry>
+    class BoneArray : public ECBase::ECDynArray<PoseEntry>
     {
       public:
         PoseEntry *At(unsigned int index); // 0x0084E960

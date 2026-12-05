@@ -18,6 +18,12 @@
 #include "PartLookAtController.h"
 
 extern CRules *g_rules;
+float g_lookDistanceLimitsSquared[4];
+
+namespace Animation
+{
+void __cdecl InitializeLookAtThresholds(void);
+}
 
 static __forceinline void SetPartTurnSpeedMultiplier(PartLookAtController &part, float multiplier)
 {
@@ -39,6 +45,17 @@ static __forceinline SEffectsHolder *GetEffectsHolder(CCCreature *creature)
     return creature;
 }
 
+// From src/Animation/0x006C9E40_LookAt_AimInfo_AimInfo.cpp
+// FUNCTION: 0x006C9E40
+inline LookAt::AimInfo::~AimInfo()
+{
+    if (buffer != 0)
+    {
+        ::operator delete(buffer);
+        buffer = 0;
+    }
+}
+
 // From src/Animation/0x006C9E60_LookAt_Disable.cpp
 // FUNCTION: 0x006C9E60
 void LookAt::Disable()
@@ -48,6 +65,19 @@ void LookAt::Disable()
         state = 2;
         dirty = 1;
     }
+}
+
+// FUNCTION: 0x006C9E80
+void __cdecl Animation::InitializeLookAtThresholds(void)
+{
+    g_lookDistanceLimitsSquared[0] = 65505.0f;
+    g_lookDistanceLimitsSquared[1] = 65505.0f;
+    g_lookDistanceLimitsSquared[2] = 65505.0f;
+    g_lookDistanceLimitsSquared[3] = 65505.0f;
+    float a = CRules::GetGlobalFloat(9, 0x3fc13de1, 0.0f);
+    g_lookDistanceLimitsSquared[2] = a * a;
+    float b = CRules::GetGlobalFloat(10, 0x3fc13de1, 0.0f);
+    g_lookDistanceLimitsSquared[3] = b * b;
 }
 
 // From src/Animation/0x006C9EF0_LookAt_StartPartClips.cpp
@@ -658,15 +688,6 @@ unsigned char __cdecl IsModelLevelAtMost2OrNull(CCObject *object);
 unsigned int RandomBelow(unsigned int limit);
 float RandomUnitFloat();
 extern float g_lookDistanceLimitsSquared[4];
-
-inline LookAt::AimInfo::~AimInfo()
-{
-    if (buffer != 0)
-    {
-        ::operator delete(buffer);
-        buffer = 0;
-    }
-}
 
 // SAMEUNIT 0x0045B080: Math::Vector4f::DistanceSquared's body, visible here as a COMDAT.
 inline __declspec(noinline) float Math::Vector4f::DistanceSquared(const Vector4f *a, const Vector4f *b)

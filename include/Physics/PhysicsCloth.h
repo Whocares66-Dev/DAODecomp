@@ -11,8 +11,9 @@ class PhysicsScene;
 #pragma include_alias(                                                                                                 \
     "NxMat34.h",                                                                                                       \
     "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
-#pragma include_alias(<NxMat34.h>, <C : / toolchains / physx281 / PFiles / NVIDIA Corporation / NVIDIA PhysX SDK /     \
-                                    v2.8.1 / SDKs / Foundation / include / NxMat34.h>)
+// clang-format off
+#pragma include_alias(<NxMat34.h>, <C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h>)
+// clang-format on
 #pragma push_macro("min")
 #pragma push_macro("max")
 #undef min

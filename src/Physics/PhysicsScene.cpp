@@ -35,6 +35,7 @@
 #include "Physics/PhysicsControllerBox.h"
 #include "Physics/SCtrlCapsuleDesc.h"
 #include "Physics/PhysicsControllerHitReport.h"
+#include "Physics/ISimulatable.h"
 #include "Physics/ISimulatableNode.h"
 #include "Physics/MaterialPrototype.h"
 #include "Physics/PhysicsObject.h"
@@ -226,6 +227,13 @@ bool Physics::PhysicsScene::Lock(bool wait)
 template <> unsigned int Physics::PhysicsScene::PhysicsEntityReport<NxShape *>::GetObjectId(NxShape *shape)
 {
     return Physics::GetActorObjectId(&shape->getActor());
+}
+
+// FUNCTION: 0x00820FE0
+template <>
+unsigned int Physics::PhysicsScene::PhysicsEntityReport<NxSweepQueryHit>::GetObjectId(NxSweepQueryHit entity)
+{
+    return Physics::GetActorObjectId(&entity.hitShape->getActor());
 }
 
 // Folded with Stub::ReturnZero_4 (0x009BD510).
@@ -1516,6 +1524,20 @@ bool Physics::PhysicsScene::SaveStaticPhysics(Pathfinding::Grid *grid, void **ou
         }
     }
     return true;
+}
+
+// FUNCTION: 0x0082B8D0
+Physics::PhysicsObject::PhysicsObject(PhysicsScene *scene, void *owner)
+    : IPhysicsObject(), actors((this->scene = scene, 0)), cloths(0), owner(static_cast<ISimulatable *>(owner))
+{
+    unk2C = 0;
+}
+
+// FUNCTION: 0x0082B950
+void *Physics::PhysicsObject::FindActorBySimulatableNodeName(void *arg)
+{
+    ISimulatableNode *found = owner->FindSimulatableNodeByName(static_cast<const ECBase::ECString *>(arg));
+    return static_cast<void *>(found->GetPhysicsActor());
 }
 
 // FUNCTION: 0x0082B990
