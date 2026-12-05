@@ -528,7 +528,7 @@ template <> Array<Math::PointUA4f>::Array(unsigned int n)
 
 } // namespace GraphicsStructures
 
-template <> inline __declspec(noinline) void GraphicsStructures::Array<Math::Vector4f>::SetCapacity(unsigned int n)
+template <> void GraphicsStructures::Array<Math::Vector4f>::SetCapacity(unsigned int n)
 {
     Math::Vector4f *old = data;
     capacity = n;

@@ -163,6 +163,7 @@ template <> void Array<Math::PointUA4f>::SetCapacity(unsigned int n);
 
 template <> Array<Math::Vector4f>::Array(unsigned int initialCapacity);
 template <> Array<Math::Vector4f>::~Array();
+template <> void Array<Math::Vector4f>::SetCapacity(unsigned int n);
 template <> Math::Vector4f &Array<Math::Vector4f>::operator[](unsigned int index);
 
 template <> Array<Array<Math::Vector4f> >::~Array();

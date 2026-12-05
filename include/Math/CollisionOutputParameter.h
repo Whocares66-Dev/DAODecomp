@@ -59,12 +59,8 @@ class CollisionOutputParameter
     CollisionOutputParameter(const CollisionOutputParameter &src)
     {
         writtenFields = src.writtenFields;
-        pointX = src.pointX;
-        pointY = src.pointY;
-        pointZ = src.pointZ;
-        normalX = src.normalX;
-        normalY = src.normalY;
-        normalZ = src.normalZ;
+        point.CopyFrom(src.point);
+        normal.CopyFrom(src.normal);
         collisionMask = src.collisionMask;
         ownerSimulatable = src.ownerSimulatable;
         objectId = src.objectId;
