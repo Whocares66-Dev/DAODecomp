@@ -148,6 +148,9 @@ Recipe, mirroring the original exe's headers:
 - Flags: `/OPT:REF /OPT:ICF /LARGEADDRESSAWARE /FIXED:NO /INCREMENTAL:NO /DEBUG /PDB:DAOrigins.pdb /OUT:DAOrigins.exe`,
   Windows subsystem 4.00, stack and heap 1 MB / 4 KB, `/ENTRY:WinMainCRTStartup`, `/INCLUDE:__load_config_used`,
   `/NODEFAULTLIB:libc`, `/NODEFAULTLIB:msvcrt`.
+  Plain `/OPT:ICF` folds to a fixed point; `/OPT:ICF=1`, `=2`, `=3` and `=10` give a byte-identical `.text`. What decides
+  a fold beyond the bytes is which copy link.exe keeps (the first definer in link order) and its debug bucket
+  (`dev/order-icf-audit.md`, "ICF iterations"; `dev/icf-kept-copy-buckets.tsv`).
 - Export module name: because the output is named `DAOrigins.exe` while the original PE export directory records
   `DragonAge.exe`, `pure_link.py` writes a 1-line `module.def` (`NAME "DragonAge.exe"`) and passes `/DEF:` + `/IGNORE:4070`.
 - Libraries in the exe's import-descriptor order (`linklib.final_library_order`): winmm, netapi32, version, kernel32,
