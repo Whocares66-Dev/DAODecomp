@@ -66,9 +66,11 @@ __forceinline Vector3 *AsVector3(float *p)
 
 } // namespace
 
+// Note: `this` (ECX) at runtime is a 4-float formation row (e.g. s_walkFormation[slot]), not a PartyFollow instance.
 // FUNCTION: 0x00A38A40
 Math::Vector4f PartyFollow::SlotOffsetLocation(const Math::Vector4f &leaderPos, const Math::Vector4f &leaderDir)
 {
+    const float *offset = slotLength;
     Math::Vector4f result;
     Math::Vector4f *out = &result;
     out->x = leaderPos.x;
@@ -78,7 +80,7 @@ Math::Vector4f PartyFollow::SlotOffsetLocation(const Math::Vector4f &leaderPos, 
     Math::Vector4f nrm;
     Vector3 *__restrict n;
     {
-        Math::Vector4f tmp(slotLength[0], slotLength[1], slotLength[2]);
+        Math::Vector4f tmp(offset[0], offset[1], offset[2]);
         n = Vector3::Normalized((Vector3 *)&nrm, reinterpret_cast<const Vector3 *>(&tmp));
     }
     Quaternion::RotateVector(
@@ -86,9 +88,9 @@ Math::Vector4f PartyFollow::SlotOffsetLocation(const Math::Vector4f &leaderPos, 
         &Quaternion::FromYawPitchRoll(Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(&leaderDir)), 0.0f, 0.0f), n);
     {
         Math::Vector4f buf;
-        buf.x = slotLength[0];
-        buf.y = slotLength[1];
-        buf.z = slotLength[2];
+        buf.x = offset[0];
+        buf.y = offset[1];
+        buf.z = offset[2];
         float sum = buf.x * buf.x + buf.y * buf.y + buf.z * buf.z;
         float len = (float)sqrt(sum);
         __m128 o = out->v;

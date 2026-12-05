@@ -181,6 +181,8 @@ ECString *CDataArrays::GetString(unsigned int index)
     return &s_emptyString;
 }
 
+// Exe quirk: for every array field (flags..quaternions), when both pointers are
+// non-null with unequal lengths the exe skips the loop and falls through as equal.
 // FUNCTION: 0x00A5A3A0
 int CDataArrays::Equals(const CDataArrays *other)
 {
@@ -255,6 +257,7 @@ int CDataArrays::Equals(const CDataArrays *other)
         {
             for (unsigned int i = 0; i < ArraySize(strings); ++i)
             {
+                // ECString::operator!=(ECString *) (0x004C0E50) takes its RHS by pointer.
                 if (*static_cast<ECString *>(other->strings->At(i)) != static_cast<ECString *>(strings->At(i)))
                     return false;
             }

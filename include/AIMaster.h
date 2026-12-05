@@ -17,7 +17,7 @@ class CCObject;
 class EffectsManager;
 class CSCommandHandler;
 class CSSubActionHandler;
-class AIEvent;
+class CAIEvent;
 namespace Gff4
 {
 class BlockRef;
@@ -51,13 +51,15 @@ class AIMaster
     int AddEventLater(int day, int time, int param_3, int param_4, int param_5,
                       void *param_6); // 0x0064A740
     int AddEventDeltaTime(int days, int ms, int a3, int a4, int a5,
-                          void *a6);            // 0x0064ACE0
-    int EventPending(int param_1, int param_2); // 0x0064A850
-    void *PopEvent();                           // 0x0064A8A0
-    void ProcessEvent(AIEvent **ev);            // 0x0064A8C0
-    void WriteEventQueue(void *saveRef);        // 0x0064A9D0
-    int Load(Gff4::BlockRef *save);             // 0x0064AAD0
-    void ClearEvents();                         // 0x0064AC80
+                          void *a6);                                    // 0x0064ACE0
+    int EventPending(int param_1, int param_2);                         // 0x0064A850
+    void *PopEvent();                                                   // 0x0064A8A0
+    int StartCommand(void *object, void *command);                      // 0x0064A500
+    int EndCommand(void *object, void *command, int result, int extra); // 0x0064A510
+    void ProcessEvent(CAIEvent **ev);                                   // 0x0064A8C0
+    void WriteEventQueue(void *saveRef);                                // 0x0064A9D0
+    int Load(Gff4::BlockRef *save);                                     // 0x0064AAD0
+    void ClearEvents();                                                 // 0x0064AC80
     int DeliverNow(ObjectId callerId, ObjectId targetId, int kind,
                    void *data); // 0x0064AD80
     void UpdateState(int param_1, int param_2,

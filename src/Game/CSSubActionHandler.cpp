@@ -260,6 +260,8 @@ static __forceinline Abilities *AsAbilities(CCCreature *creature)
     return reinterpret_cast<Abilities *>(creature);
 }
 
+// RemainingMs (0x007A1AE0) is a CSSubActionHandler __thiscall in the exe (taking
+// `this` in ECX and `action` on the stack), but is declared on SubAction per DAOAddressLibrary.
 static __forceinline int CallRemainingMs(CSSubActionHandler *self, SubAction *action)
 {
     return reinterpret_cast<SubAction *>(self)->RemainingMs(action);
@@ -527,13 +529,6 @@ template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::
 template __declspec(noinline) void list<unsigned int>::pop_front();
 
 } // namespace std
-
-class Commands
-{
-  public:
-    int Start(void *a, void *b); // 0x0064A500
-    void End(int a);             // 0x0064A510
-};
 
 bool IsLogSuppressed();
 
@@ -1219,20 +1214,22 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
         _mm_store_ps(&work.x, _mm_sub_ps(_mm_load_ps(&creature->position.x), _mm_load_ps(&vectors.goal.x)));
         float zero = 0;
         float distance = (float)sqrt((work.x * work.x + work.y * work.y) + zero * zero);
+        // VC8 shares one stack slot between the DAO_SinCos cosine pointer and AnimationLength result,
+        // and reuses `turnAngle` for the initial cosine output before storing SignedAngleBetween.
         union {
             float *cosOut;
             int length;
         } calculation;
         float sine;
-        float cosine;
+        float turnAngle;
         float radians = (float)(-angle * 0.017453279346227646);
-        calculation.cosOut = &cosine;
+        calculation.cosOut = &turnAngle;
         DAO_SinCos(radians, &sine, calculation.cosOut);
         work.x = sine;
-        work.y = cosine;
+        work.y = turnAngle;
         work.z = 0;
-        cosine = Vector3::SignedAngleBetween(&work, &creature->orientation);
-        if (distance < 0.000001f && fabs(cosine) < 0.000001f)
+        turnAngle = Vector3::SignedAngleBetween(&work, &creature->orientation);
+        if (distance < 0.000001f && fabs(turnAngle) < 0.000001f)
             return 1;
         if (distance > s_flyMaxDistance)
             return -4;
@@ -1256,9 +1253,9 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
             anim = 0xfb;
             if (distance < creature->PersonalSpace())
             {
-                if (cosine > 0)
+                if (turnAngle > 0)
                 {
-                    if (cosine < s_flySmallTurnMaxDegrees)
+                    if (turnAngle < s_flySmallTurnMaxDegrees)
                     {
                         if (creature->HasAnimation(0x171))
                         {
@@ -1266,7 +1263,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
                             angle = (float)(angle + 30.0);
                         }
                     }
-                    else if (cosine >= s_flySmallTurnMaxDegrees && cosine <= s_flyMediumTurnMaxDegrees)
+                    else if (turnAngle >= s_flySmallTurnMaxDegrees && turnAngle <= s_flyMediumTurnMaxDegrees)
                     {
                         if (creature->HasAnimation(0x120))
                         {
@@ -1274,7 +1271,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
                             angle = (float)(angle + 90.0);
                         }
                     }
-                    else if (cosine > s_flyMediumTurnMaxDegrees && creature->HasAnimation(0x16f))
+                    else if (turnAngle > s_flyMediumTurnMaxDegrees && creature->HasAnimation(0x16f))
                     {
                         anim = 0x16f;
                         angle = (float)(angle + 180.0);
@@ -1282,7 +1279,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
                 }
                 else
                 {
-                    if (cosine > -s_flySmallTurnMaxDegrees)
+                    if (turnAngle > -s_flySmallTurnMaxDegrees)
                     {
                         if (creature->HasAnimation(0x172))
                         {
@@ -1290,7 +1287,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
                             angle = (float)(angle - 30.0);
                         }
                     }
-                    else if (cosine <= -s_flySmallTurnMaxDegrees && cosine >= -s_flyMediumTurnMaxDegrees)
+                    else if (turnAngle <= -s_flySmallTurnMaxDegrees && turnAngle >= -s_flyMediumTurnMaxDegrees)
                     {
                         if (creature->HasAnimation(0x121))
                         {
@@ -1298,7 +1295,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
                             angle = (float)(angle - 90.0);
                         }
                     }
-                    else if (cosine < -s_flyMediumTurnMaxDegrees && creature->HasAnimation(0x170))
+                    else if (turnAngle < -s_flyMediumTurnMaxDegrees && creature->HasAnimation(0x170))
                     {
                         anim = 0x170;
                         angle = (float)(angle - 180.0);
@@ -4693,7 +4690,7 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
     int result = 0;
     if (owner->effectList)
     {
-        CGameEffect *effect = owner->effectList->GetDword_0x0();
+        CGameEffect *effect = owner->effectList->GetTopAnimationEffect();
         bool active = false;
         int priority = data->GetInteger(2);
         if (effect)

@@ -202,16 +202,20 @@ unsigned int Pathfinding::FineSearch::HeapSize()
 }
 
 // From src/AI/0x00A536A0_Pathfinding_FineSearch_NodeF.cpp
+// Evaluates f = g/2 + h/2 on a packed node word (ECX = const unsigned int *).
 // FUNCTION: 0x00A536A0
-float FineSearch::NodeF()
+namespace Pathfinding
 {
-    unsigned v = *(unsigned *)this;
+__declspec(noinline) float __fastcall PackedNodeF(const unsigned int *packed)
+{
+    unsigned v = *packed;
     unsigned hi = (v >> 13) & 0x1fff;
     unsigned lo = v & 0x1fff;
     float a = (float)hi * 0.5;
     float b = (float)lo * 0.5;
     return a + b;
 }
+} // namespace Pathfinding
 
 // From src/AI/0x00A53700_Pathfinding_FineSearch_HeapNodeWorse.cpp
 // FUNCTION: 0x00A53700
@@ -225,8 +229,8 @@ __declspec(noinline) bool FineSearch::IsWorse::operator()(const unsigned int &a,
     float fVar3 = hb + fVar2;
     if (fVar5 > fVar3 + 0.0010000000474974513)
         return true;
-    fVar5 = ((FineSearch *)&a)->NodeF();
-    fVar3 = ((FineSearch *)&b)->NodeF();
+    fVar5 = PackedNodeF(&a);
+    fVar3 = PackedNodeF(&b);
     if (!(fVar5 + 9.999999974752427e-07 < fVar3))
     {
         if (fVar5 - 9.999999974752427e-07 <= fVar3)

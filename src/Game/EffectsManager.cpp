@@ -124,38 +124,6 @@ class MatcherPattern : public EffectMatcherVector
     }
 };
 
-class EffectTarget
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5C();
-    virtual void vf60();
-    virtual int GetTargetState();
-    virtual bool vf68();
-};
-
 class AbilityMatchers : public EffectMatcherVector
 {
   public:
@@ -560,13 +528,6 @@ template __declspec(noinline) void list<unsigned int>::pop_front();
 
 } // namespace std
 
-class Commands
-{
-  public:
-    int Start(void *a, void *b); // 0x0064A500
-    void End(int a);             // 0x0064A510
-};
-
 namespace std
 {
 template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
@@ -665,6 +626,44 @@ EffectsManager::~EffectsManager()
     }
 }
 
+namespace
+{
+// Temporary bridge for SEffectsHolder slot 26 (IsNotDeathblowing): in the exe slot 26 returns
+// bool so TryStartEffectAnimation tail-jumps directly (`jmp edx`). Remove once SEffectsHolder.h:46,
+// CCObject.h:83, CCObject.cpp:661, and CCArea.cpp:6153 change IsNotDeathblowing() to return bool.
+class IsNotDeathblowingBridge
+{
+  public:
+    virtual void slot00();
+    virtual void slot01();
+    virtual void slot02();
+    virtual void slot03();
+    virtual void slot04();
+    virtual void slot05();
+    virtual void slot06();
+    virtual void slot07();
+    virtual void slot08();
+    virtual void slot09();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void slot18();
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual void slot23();
+    virtual void slot24();
+    virtual int GetModelLodLevel();
+    virtual bool IsNotDeathblowing();
+};
+} // namespace
+
 // From src/Game/0x0079F180_EffectsHolder_TryStartEffectAnimation.cpp
 // FUNCTION: 0x0079F180
 bool EffectsHolder::TryStartEffectAnimation(EffectsHolder *holder, CGameEffect *effect)
@@ -673,11 +672,11 @@ bool EffectsHolder::TryStartEffectAnimation(EffectsHolder *holder, CGameEffect *
     EffectList *s = holder->vf04();
     if (s)
     {
-        CGameEffect *top = s->GetDword_0x0();
+        CGameEffect *top = s->GetTopAnimationEffect();
         if (!top || top->GetAnimationPriority() <= effect->GetAnimationPriority())
         {
             if (effect->IsSync())
-                result = ((EffectTarget *)holder)->vf68();
+                result = ((IsNotDeathblowingBridge *)holder)->IsNotDeathblowing();
         }
     }
     return result;
@@ -725,7 +724,7 @@ unsigned int EffectsHolder::GetTopEffectAnimation()
     EffectList *p = vf04();
     if (p != 0)
     {
-        CGameEffect *q = p->GetDword_0x0();
+        CGameEffect *q = p->GetTopAnimationEffect();
         if (q != 0)
         {
             r = q->GetAnimation();
@@ -742,7 +741,7 @@ int EffectsHolder::GetTopEffectAnimationPriority()
     EffectList *p = this->vf04();
     if (p)
     {
-        CGameEffect *e = p->GetDword_0x0();
+        CGameEffect *e = p->GetTopAnimationEffect();
         if (e)
         {
             prio = e->GetAnimationPriority();
@@ -864,7 +863,7 @@ void *EffectsManager::Get()
 // FUNCTION: 0x0079F4A0
 bool SEffectsHolder::HasTopDeathEffect(bool requireFlag3)
 {
-    CGameEffect *e = vf04()->GetDword_0x0();
+    CGameEffect *e = vf04()->GetTopAnimationEffect();
     bool result = false;
     if (e != 0)
     {
@@ -1795,7 +1794,8 @@ int EffectsManager::ApplyEffect(SEffectsHolder *holder, CGameEffect *effect)
         int ability = effect->abilityId;
         EffectList *list = holder->GetEffectList();
         CGameEffect *top;
-        if (list && (top = list->GetDword_0x0()) && top->GetAnimationPriority() >= effect->GetAnimationPriority())
+        if (list && (top = list->GetTopAnimationEffect()) &&
+            top->GetAnimationPriority() >= effect->GetAnimationPriority())
         {
             effect->SetInvalidWord(1);
             unsigned creatorId = effect->creatorId;
