@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0055FFE0..0x00562250 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
@@ -22,7 +23,6 @@
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include <vector>
 #include "GraphicsStructures/EmitterSplatParameters.h"
-#pragma hdrstop
 
 extern const int DAT_00AF7EA0;
 

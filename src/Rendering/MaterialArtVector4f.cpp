@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialArtVector4f.h"
 
 // `lea eax,[ecx+0x14]; ret`: a tiny body the linker folded far from the art

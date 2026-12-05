@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00503140..0x00503950 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include <limits>
 #include "Graphics/Material.h"
 #include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialTechnique.h"
@@ -250,3 +251,14 @@ bool Graphics::Material::IsValid()
 {
     return isValid;
 }
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c310fc = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c31100 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00ACF1D0 `dynamic initializer for 'DAT_00c310fc''
+// FUNCTION: 0x00ACF1E0 `dynamic initializer for 'DAT_00c31100''

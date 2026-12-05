@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "Renderer/GDynamicVertexStream.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/VertexElement.h"
@@ -8,7 +9,6 @@
 #include "Graphics.h"
 #include "Graphics/Batch.h"
 #include "Graphics/GraphicsDriver.h"
-#pragma hdrstop
 
 __forceinline int Limit(int count, int limit)
 {

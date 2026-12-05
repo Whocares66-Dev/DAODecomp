@@ -65,24 +65,13 @@
 #include "gfx/GASMovieClipCtorFunction.h"
 #include "gfx/GASDoAction.h"
 
-// The Button and Sound constructor objects both use the same empty native callback.
-// FUNCTION: 0x005BDCF0
-void EmptyNativeConstructor(const GASFnCall &)
-{
-}
+// The Button and Sound constructor objects both use the same empty native callback (defined in GFxActionEmptyCtor.cpp).
+extern void EmptyNativeConstructor(const GASFnCall &);
 
 template <>
 template <>
 void GASStringHash<GASFunctionRef>::container::add<GTL::ghash_node<GASString, GASFunctionRef, GASStringHashFunctor> >(
     const GTL::ghash_node<GASString, GASFunctionRef, GASStringHashFunctor> &, size_t);
-
-// FUNCTION: 0x00910170 GFxLoadProcess::GetStream
-
-// FUNCTION: 0x0091F910 GASString::~GASString
-
-// FUNCTION: 0x00922D40 std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::operator=
-
-// FUNCTION: 0x00928250 std::ghash_set<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_hashf,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_althashf,std::ghashset_entry<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >,std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_hashf> >::add<std::ghash_node<enum GASBuiltinType,GPtr<GASObject>,std::gfixed_size_hash<enum GASBuiltinType> >::node_ref>
 
 // FUNCTION: 0x0092F9F0 GASValue::TypesMatch
 
@@ -4953,24 +4942,3 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
     if (verboseAction)
         log.LogAction("\n");
 }
-
-// FUNCTION: 0x0096B440 GASPagedStack<GASValue,32>::GASPagedStack<GASValue,32>
-
-// FUNCTION: 0x0096C750
-GASEnvironment::GASEnvironment()
-    : Target(0), IsInvalidTarget(false), pASLogger(NULL), Exception(GASValue::UNSET), ExecDepth(0), InFinally(0)
-{
-}
-
-// FUNCTION: 0x0096C7F0
-inline __declspec(noinline) GASEnvironment::~GASEnvironment()
-{
-}
-
-// LocallyDeclaredFuncs is a ghash<GASFunctionObject *, int> (its setter 0x009387C0 writes three-word entries);
-// the pointer set with cached hashes that 0x00972830 searches is instantiated here.
-// FUNCTION: 0x00972830 std::ghash_set<GASFunctionObject>::find_index_core
-template ptrdiff_t GTL::ghash_set<GASFunctionObject *>::find_index_core<GASFunctionObject *>(GASFunctionObject *const &,
-                                                                                             size_t) const;
-
-// FUNCTION: 0x00982910 GASValue::IsPrimitive

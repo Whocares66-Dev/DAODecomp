@@ -1,3 +1,4 @@
+#include "PCH/OnlinePCH.h"
 #include "PRCDownloadingContent.h"
 
 static __forceinline void RegisterDownloadMember(PRCDownloadingContent *content, ECBase::ECString name,

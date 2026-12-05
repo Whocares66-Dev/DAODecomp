@@ -1,3 +1,4 @@
+#include "PCH/FaceFXPCH.h"
 #include <intrin.h>
 // FaceFX array reserve specializations. Growing an array copies the elements
 // into new storage, then destroys the old elements and releases their block.

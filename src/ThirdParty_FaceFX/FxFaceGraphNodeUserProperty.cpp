@@ -1,8 +1,8 @@
+#include "PCH/FaceFXPCH.h"
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxFaceGraphNodeUserProperty.h"
 #include <new>
-#pragma hdrstop
 
 void ConstructAtFxString(OC3Ent::Face::FxString *storage, const OC3Ent::Face::FxString &source);
 

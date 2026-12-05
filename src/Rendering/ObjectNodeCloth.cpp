@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00563500..0x005657D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -43,7 +44,6 @@
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
-#pragma hdrstop
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

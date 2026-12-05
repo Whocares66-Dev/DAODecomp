@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004B1CB0..0x004B24A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/OnlinePCH.h"
 #define DAO_FORCEINLINE_NAMEVALUEMAP_DTOR
 #include "Online/HttpRequest.h"
 #include "XMLParser2/XMLAttributes.h"

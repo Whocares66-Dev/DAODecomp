@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A55C80..0x00A57F70 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "FixedArray.h"
 template <> FixedArray<unsigned>::~FixedArray() throw();
 

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00461990..0x00461B30 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Multithreading/Mutex.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Renderer/SubmissionQueueNULL.h"
@@ -47,7 +48,6 @@
 #include "Renderer/FrameBufferEffects.h"
 #include <windows.h>
 #include <Renderer/FBEffectRequest.h>
-#pragma hdrstop
 #undef FindResource
 
 namespace SpeedTree

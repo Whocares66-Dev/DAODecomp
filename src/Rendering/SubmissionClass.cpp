@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #define protected public
 #include "Renderer/SubmissionClass.h"
 #include "ECBase/ECDynArray.h"

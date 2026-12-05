@@ -1,5 +1,6 @@
 // The original translation unit of the object 0x00840B00..0x00844ED0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
+#include "PCH/AppPCH.h"
 #define NOMINMAX
 #include "Console/Console.h"
 #include "Console/ConsoleString.h"
@@ -33,7 +34,6 @@
 #include <utility>
 #include <new>
 #include <limits>
-#pragma hdrstop
 
 // The console name map erases its tree nodes out of line.
 typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;

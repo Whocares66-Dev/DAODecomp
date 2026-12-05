@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00576060..0x00576B60 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ModelHierarchyReader.h"
 #include "Math/Vector4f.h"
 #include "Math/Float4.h"
@@ -62,7 +63,6 @@
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "GraphicsStructures/ObjectParams.h"
 #include "GraphicsStructures/ConstructMergeObjectTask.h"
-#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace GraphicsStructures

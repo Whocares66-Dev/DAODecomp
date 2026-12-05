@@ -1,3 +1,4 @@
+#include "PCH/FaceFXPCH.h"
 #include "OC3Ent/Face/FxActor.h"
 #include "OC3Ent/Face/FxList.h"
 

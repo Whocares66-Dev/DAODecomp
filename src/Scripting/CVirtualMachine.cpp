@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A2CE80..0x00A32240 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ScriptingPCH.h"
 #define DAO_ADOPT_AREA_LOAD_TYPES
 
 #include "CVirtualMachineScript.h"
@@ -23,7 +24,6 @@
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
-#pragma hdrstop
 
 void operator delete(void *p) throw();
 

@@ -1,13 +1,13 @@
 // The original translation unit of the object 0x0045D8C0..0x0045DD80 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Renderer/FBIDumpRenderTarget.h"
 #include "VC8StringOperations.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Renderer/IFBGenericSurfaceResource.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include <stddef.h>
-#pragma hdrstop
 
 namespace Renderer
 {

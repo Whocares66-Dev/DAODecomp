@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x008711C0..0x008740D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "D3DDriver/ShaderParameter.h"
 #include <string.h>
 #pragma function(memcpy)

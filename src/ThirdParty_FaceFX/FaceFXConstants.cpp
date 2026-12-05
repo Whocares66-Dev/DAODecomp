@@ -1,5 +1,6 @@
 // Constants the exe keeps in .rdata and loads from memory (defined here, away from their users, so the compiler does
 // not fold them).
+#include "PCH/FaceFXPCH.h"
 #include "OC3Ent/Face/FxCompiledFaceGraph.h"
 #include "OC3Ent/Face/FxCombinerNode.h"
 #include "OC3Ent/Face/FxCurrentTimeNode.h"
