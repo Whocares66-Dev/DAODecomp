@@ -11,6 +11,9 @@ namespace Fesl
 class UserInfo;
 class UserKey;
 
+// Depth-1 inlining keeps ~UserManager inline while leaving ~ManagerBase (0x0041E4A0) out of line
+// in UserManager's scalar deleting destructor (0x00442550) and UserManagerImpl::~UserManagerImpl (0x00443210).
+#pragma inline_depth(1)
 class UserManager : public ManagerBase
 {
   public:
@@ -39,6 +42,7 @@ class UserManager : public ManagerBase
     virtual void vf48(int a, int b, int c) = 0;                                          // slot 18
     virtual void FUN_00443350(const unsigned char **packets, unsigned count) = 0;        // slot 19
 };
+#pragma inline_depth()
 
 typedef char Fesl__FeslUnknown_00442550_size[sizeof(UserManager) == 4 ? 1 : -1];
 

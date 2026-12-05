@@ -14,11 +14,11 @@ class SessionSettings
     // 0x004322F0 with mode 2, no flags and no names, inlined by the session constructor 0x00435070.
     explicit __forceinline SessionSettings(const char *localeCode) : mode(2), flags(0)
     {
-        names.text[0] = 0;
-        names.shortText[0] = 0;
-        // HACK(0x00435070): volatile stores keep the locale address computed after the two flags.
-        *(volatile bool *)&enabled = false; // HACK(0x00435070)
-        *(volatile bool *)&flag449 = false; // HACK(0x00435070)
+        SessionNames *n = &names;
+        n->text[0] = 0;
+        n->shortText[0] = 0;
+        enabled = false;
+        flag449 = false;
         locale[0] = 0;
         if (!localeCode)
             locale[0] = 0;

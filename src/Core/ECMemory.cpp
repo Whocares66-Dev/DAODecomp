@@ -43,6 +43,11 @@ struct PoolTls
 };
 
 __declspec(thread) PoolTls g_poolTls;
+// DAOrigins.exe's .tls template is 141 bytes (0x00C4E000..0x00C4E08D, section vsize 142):
+// __tls_start at +0x00, g_poolTls at +0x08..+0x8B, and one unreferenced 1-byte thread-local
+// bool at +0x8C before __tls_end at +0x8D (external linkage keeps it in .tls$ when Ship builds
+// strip debug/diagnostic references).
+__declspec(thread) bool g_poolTlsFlag;
 
 } // namespace
 
