@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "HideAllFloatiesMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo HideAllFloatiesMessage::s_classInfo = {-1, 0};
 unsigned int HideAllFloatiesMessage::GetType::s_guard;

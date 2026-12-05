@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/HideContainerGUIMessage.h"
 #include "ECBase/ECString.h"
 

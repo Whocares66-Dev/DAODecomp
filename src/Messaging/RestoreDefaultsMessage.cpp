@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "RestoreDefaultsMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo RestoreDefaultsMessage::s_classInfo = {-1, 0};
 unsigned int RestoreDefaultsMessage::GetType::s_guard;

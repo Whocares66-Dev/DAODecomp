@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00772E90..0x00772F50 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "HideGUIScreenMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"

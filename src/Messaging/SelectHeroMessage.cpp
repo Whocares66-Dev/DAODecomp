@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "SelectHeroMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 // From src/Messaging/0x0077C480_SelectHeroMessage_Clone.cpp
 // FUNCTION: 0x0077C480

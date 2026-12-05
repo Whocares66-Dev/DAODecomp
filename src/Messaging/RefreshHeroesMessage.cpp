@@ -1,13 +1,13 @@
 // The original translation unit of the object 0x00773330..0x00773450 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "RefreshHeroesMessage.h"
 #include "ECBase/ECString.h"
 
 #include "RefreshHeroesForImportMessage.h"
 
 #include "SelectHeroMessage.h"
-#pragma hdrstop
 
 // From src/Messaging/0x00773330_RefreshHeroesMessage_InitType.cpp
 // FUNCTION: 0x00773330

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00510F40..0x00510FD0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/ScaleformDebugMemoryAllocator.h"
 #include "GuiMovie.h"
 #include "GUI/ScaleformTokenObserver.h"

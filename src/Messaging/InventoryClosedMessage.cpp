@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "InventoryClosedMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo InventoryClosedMessage::s_classInfo = {-1, 0};
 unsigned int InventoryClosedMessage::GetType::s_guard;

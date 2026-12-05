@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "LoadPresetMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
-#pragma hdrstop
 
 Messages::ClassInfo LoadPresetMessage::s_classInfo = {-1, 0};
 unsigned int LoadPresetMessage::GetType::s_guard;

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00619340..0x0061FBA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/GUILogin.h"
 #include "GUI/DialogBoxClosedMessage.h"
 #include "CClientExoApp.h"
@@ -62,7 +63,6 @@
 #include "Messages/MessageFactoryRegistry.h"
 #undef GetClassInfo
 #undef RegisterClass
-#pragma hdrstop
 
 template __declspec(noinline) void std::basic_string<wchar_t, std::char_traits<wchar_t>,
                                                      ECMemory::StringAllocator<wchar_t> >::resize(size_type count);

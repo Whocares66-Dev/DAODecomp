@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GuiMovie.h"
 #include "ECBase/ECStringHashParams.h"
 #include "GUI/ScaleformTokenObserver.h"

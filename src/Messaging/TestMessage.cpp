@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "TestMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo TestMessage::s_classInfo = {-1, 0};
 unsigned int TestMessage::GetType::s_guard;

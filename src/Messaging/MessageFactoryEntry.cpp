@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "Messages/MessageFactoryRegistry.h"
 
 // Instantiate destruction so this object emits the shared destructor.

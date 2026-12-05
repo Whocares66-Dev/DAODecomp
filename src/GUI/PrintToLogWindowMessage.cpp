@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 #include "GUI/PrintToLogWindowMessage.h"

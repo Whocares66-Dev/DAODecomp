@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00525440..0x005265E0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/SetCursorMessage.h"
 
 #include "Messages/DataStream.h"
@@ -19,7 +20,6 @@
 #include "CCCreature.h"
 #include "CAppearance.h"
 #include "CRules.h"
-#pragma hdrstop
 
 extern ECBase::ECString g_emptyString;
 

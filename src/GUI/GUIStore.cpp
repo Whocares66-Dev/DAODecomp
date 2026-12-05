@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00729570..0x0072A2C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "CClientExoApp.h"
 #include "ECBase/ECString.h"

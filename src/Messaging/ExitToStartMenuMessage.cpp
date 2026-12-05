@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "ExitToStartMenuMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo ExitToStartMenuMessage::s_classInfo = {-1, 0};
 unsigned int ExitToStartMenuMessage::GetType::s_guard;

@@ -1,11 +1,11 @@
 // The original translation unit of the object 0x00774C40..0x0077E6C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "CameraZoomInMessage.h"
 #include "ECBase/ECString.h"
 #include "CameraZoomOutMessage.h"
 #include "PerformAbilityOnTargetUnderCursorMessage.h"
-#pragma hdrstop
 
 Messages::ClassInfo CameraZoomInMessage::s_classInfo = {-1, 0};
 

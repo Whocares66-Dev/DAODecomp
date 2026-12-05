@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "PartyPickerEntry.h"
 
 // PartyPickerEntry declares no destructor: the compiler-generated one (no

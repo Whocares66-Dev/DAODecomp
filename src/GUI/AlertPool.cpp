@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00627D50..0x00629F90 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "Notifications.h"
 #include "Alert.h"
 #include "Ability.h"
@@ -11,7 +12,6 @@
 #include "Journal.h"
 #include "LocString.h"
 #include <intrin.h>
-#pragma hdrstop
 
 extern CRules *g_rules;
 

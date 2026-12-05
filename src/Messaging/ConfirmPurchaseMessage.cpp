@@ -1,11 +1,11 @@
 // The original translation unit of the object 0x00724630..0x00724850 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "ConfirmPurchaseMessage.h"
 #include "ECBase/ECString.h"
 
 #include "CancelPurchaseMessage.h"
-#pragma hdrstop
 
 Messages::ClassInfo ConfirmPurchaseMessage::s_classInfo = {-1, 0};
 

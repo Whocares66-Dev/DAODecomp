@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x006073C0..0x0064DC30 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/ShowContainerGUIMessage.h"
 #include "ECBase/ECString.h"
 #include "GUI/HideContainerGUIMessage.h"
@@ -19,7 +20,6 @@
 #include "GUI/GoToForgotPasswordMessage.h"
 #include "GUI/ShowDialogBoxMessage.h"
 #include "GUI/ShowItemSplitDialogMessage.h"
-#pragma hdrstop
 
 Messages::ClassInfo GUI::ShowContainerGUIMessage::s_classInfo = {-1, 0};
 

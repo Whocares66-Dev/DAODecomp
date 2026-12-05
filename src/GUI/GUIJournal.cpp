@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00707460..0x00709080 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/GUIAchievementUnlocked.h"
 #include "SmartData/IAttribute.h"
 #include "ECBase/ECString.h"
@@ -14,7 +15,6 @@
 #include "SmartData/NoMemberLookup.h"
 #include "SmartData/ObserverNotification.h"
 #include "SmartData/TokenManager.h"
-#pragma hdrstop
 
 Messages::ClassInfo GUI::GUIAchievementUnlocked::s_classInfo = {-1, 0};
 

@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/GoToForgotPasswordMessage.h"
 #include "ECBase/ECString.h"
 

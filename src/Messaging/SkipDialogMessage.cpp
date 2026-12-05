@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "SkipDialogMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo SkipDialogMessage::s_classInfo = {-1, 0};
 unsigned int SkipDialogMessage::GetType::s_guard;

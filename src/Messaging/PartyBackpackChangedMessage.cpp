@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "PartyBackpackChangedMessage.h"
 #include "ECBase/ECString.h"
 

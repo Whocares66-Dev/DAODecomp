@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "ShowItemExamineMessage.h"
 #include "ECBase/ECString.h"
 

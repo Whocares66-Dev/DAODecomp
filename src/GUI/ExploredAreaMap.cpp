@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007C9580..0x007C9F50 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "ExploredAreaMap.h"
 #include "CCObject.h"
 #include "CClientExoApp.h"
@@ -13,7 +14,6 @@
 #include "MapNoteList.h"
 #include "CCWayPoint.h"
 #include "ECBase/ECDynArray.h"
-#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern Eclipse::IGraphicsInternal *g_graphics;

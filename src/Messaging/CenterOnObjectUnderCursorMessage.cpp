@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "CenterOnObjectUnderCursorMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo CenterOnObjectUnderCursorMessage::s_classInfo = {-1, 0};
 unsigned int CenterOnObjectUnderCursorMessage::GetType::s_guard;

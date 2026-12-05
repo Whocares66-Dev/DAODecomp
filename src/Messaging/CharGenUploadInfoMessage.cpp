@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "CharGenUploadInfoMessage.h"
 #include "ECBase/ECString.h"
 

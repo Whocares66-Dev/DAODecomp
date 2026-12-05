@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x006209D0..0x00621060 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "RetrieveAchievementListMessage.h"
 #include "ECBase/ECString.h"
 
@@ -18,7 +19,6 @@
 #include "GUICanDeleteSSMessage.h"
 #include "FilterScreenshotListMessage.h"
 #include "LoadScreenshotInfoMessage.h"
-#pragma hdrstop
 
 class Archive
 {

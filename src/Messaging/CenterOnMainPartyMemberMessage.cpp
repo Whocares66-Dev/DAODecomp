@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "CenterOnMainPartyMemberMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo CenterOnMainPartyMemberMessage::s_classInfo = {-1, 0};
 unsigned int CenterOnMainPartyMemberMessage::GetType::s_guard;

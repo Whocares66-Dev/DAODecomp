@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "SetSaveLoadModeMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo SetSaveLoadModeMessage::s_classInfo = {-1, 0};
 unsigned int SetSaveLoadModeMessage::GetType::s_guard;

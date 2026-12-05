@@ -1,10 +1,10 @@
 // The original translation unit of the object 0x00775E90..0x0077FF60 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "SubmitPartyChangesMessage.h"
 #include "ECBase/ECString.h"
 #include "ClearPartyPickerMessage.h"
-#pragma hdrstop
 
 Messages::ClassInfo SubmitPartyChangesMessage::s_classInfo = {-1, 0};
 

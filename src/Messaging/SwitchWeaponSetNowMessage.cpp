@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "SwitchWeaponSetNowMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo SwitchWeaponSetNowMessage::s_classInfo = {-1, 0};
 unsigned int SwitchWeaponSetNowMessage::GetType::s_guard;

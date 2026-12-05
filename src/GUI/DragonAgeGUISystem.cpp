@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x006065B0..0x006169F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "MapWithDescriptor.h"
 #include "GUI/GUISystem.h"

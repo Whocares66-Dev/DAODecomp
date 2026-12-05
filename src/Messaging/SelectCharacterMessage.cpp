@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "SelectCharacterMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo SelectCharacterMessage::s_classInfo = {-1, 0};
 unsigned int SelectCharacterMessage::GetType::s_guard;

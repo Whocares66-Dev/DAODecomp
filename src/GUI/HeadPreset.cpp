@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/HeadPreset.h"
 
 template __declspec(noinline) std::vector<GUI::HeadPreset::Texture>::~vector();

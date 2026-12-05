@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007288E0..0x00728BC0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/GUILightLoading.h"
 
 // From src/GUI/0x00728170_GUI_GUILightLoading_GUILightLoading.cpp
@@ -13,7 +14,6 @@
 #include "SmartData/TokenManager.h"
 #include <string.h>
 #include "GUI/GUILoading.h"
-#pragma hdrstop
 
 Messages::ClassInfo GUI::GUIFadeToBlackLoading::s_classInfo = {-1, 0};
 

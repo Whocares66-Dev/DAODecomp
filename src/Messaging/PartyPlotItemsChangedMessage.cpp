@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "PartyPlotItemsChangedMessage.h"
 #include "ECBase/ECString.h"
 

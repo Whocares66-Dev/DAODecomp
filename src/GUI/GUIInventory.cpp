@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007310F0..0x00733930 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "OnlineFeatures.h"
 #include "GUI/GUIInventory.h"
 #include "GUI/GUIScene.h"

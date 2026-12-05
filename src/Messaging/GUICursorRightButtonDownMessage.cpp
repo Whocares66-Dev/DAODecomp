@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "GUICursorRightButtonDownMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo GUICursorRightButtonDownMessage::s_classInfo = {-1, 0};
 unsigned int GUICursorRightButtonDownMessage::GetType::s_guard;

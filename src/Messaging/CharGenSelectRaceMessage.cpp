@@ -1,8 +1,8 @@
+#include "PCH/GUIPCH.h"
 #include "CharGenSelectRaceMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
 #include <new>
-#pragma hdrstop
 
 Messages::ClassInfo CharGenSelectRaceMessage::s_classInfo = {-1, 0};
 unsigned int CharGenSelectRaceMessage::GetType::s_guard;

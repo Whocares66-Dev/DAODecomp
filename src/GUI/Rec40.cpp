@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007B19F0..0x007B1E10 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "Rec40.h"
 #include <string>
 #include "Rec4C.h"

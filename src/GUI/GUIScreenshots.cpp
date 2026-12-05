@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00720790..0x007228A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/GUIScreenshots.h"
 #include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/PNGFileAccess.h"
@@ -21,7 +22,6 @@
 #include "PopupData.h"
 #include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
-#pragma hdrstop
 
 namespace SmartData
 {

@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "SelectResponseMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo SelectResponseMessage::s_classInfo = {-1, 0};
 unsigned int SelectResponseMessage::GetType::s_guard;

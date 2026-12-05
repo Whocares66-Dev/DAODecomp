@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "SelectNoneAllScreenshotsMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo SelectNoneAllScreenshotsMessage::s_classInfo = {-1, 0};
 unsigned int SelectNoneAllScreenshotsMessage::GetType::s_guard;

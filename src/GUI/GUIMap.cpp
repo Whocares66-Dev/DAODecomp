@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0072DFD0..0x007301A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/GUIMainMenu.h"
 #include "CClientExoApp.h"
 #include "CCModule.h"

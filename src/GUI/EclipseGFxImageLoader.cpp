@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "EclipseGFxImageLoader.h"
 #include "GUI/ScaleformManager.h"
 

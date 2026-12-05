@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "SetFullScreenGUIMessage.h"
 #include "Messages/DataStream.h"
 

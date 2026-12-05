@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/GUIPaperdoll.h"
 #include "GUI/HeadPreset.h"
 

@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "ShowAllFloatiesMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo ShowAllFloatiesMessage::s_classInfo = {-1, 0};
 int ShowAllFloatiesMessage::GetType::s_guard;

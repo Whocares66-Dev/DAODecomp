@@ -1,13 +1,13 @@
 // The original translation unit of the object 0x00720820..0x00720A70 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "DeleteScreenshotsMessage.h"
 #include "ECBase/ECString.h"
 
 #include "UploadScreenshotsMessage.h"
 
 #include "SelectNoneAllScreenshotsMessage.h"
-#pragma hdrstop
 
 Messages::ClassInfo DeleteScreenshotsMessage::s_classInfo = {-1, 0};
 

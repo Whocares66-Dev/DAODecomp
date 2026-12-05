@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00722AA0..0x007243C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/GUIContentManager.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/DialogBoxClosedMessage.h"
@@ -27,7 +28,6 @@
 #include "ECBase/ECDynArray.h"
 #include "GUI/GUILogin.h"
 #include "IGUISystem.h"
-#pragma hdrstop
 
 namespace Messages
 {

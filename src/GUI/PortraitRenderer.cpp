@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007F3120..0x007F4A50 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "Renderer/Renderer.h"
 #include "PortraitRenderer.h"
 #include "AIMaster.h"
@@ -29,7 +30,6 @@
 #include "Graphics/IBaseObject.h"
 #include "Graphics/RenderTarget.h"
 #include <dao_x87.h>
-#pragma hdrstop
 
 extern CRules *g_rules;
 

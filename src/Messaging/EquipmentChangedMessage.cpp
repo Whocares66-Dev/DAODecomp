@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "EquipmentChangedMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo EquipmentChangedMessage::s_classInfo = {-1, 0};
 unsigned int EquipmentChangedMessage::GetType::s_guard;

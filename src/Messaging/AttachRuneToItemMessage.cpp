@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "AttachRuneToItemMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
-#pragma hdrstop
 
 Messages::ClassInfo AttachRuneToItemMessage::s_classInfo = {-1, 0};
 unsigned int AttachRuneToItemMessage::GetType::s_guard;

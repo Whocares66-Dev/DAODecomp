@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "RimLoadedMessage.h"
 #include "RimUnloadedMessage.h"
 

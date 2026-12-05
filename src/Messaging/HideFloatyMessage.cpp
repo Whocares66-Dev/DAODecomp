@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "HideFloatyMessage.h"
 #include "ECBase/ECString.h"
 

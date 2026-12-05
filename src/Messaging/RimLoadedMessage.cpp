@@ -1,9 +1,9 @@
+#include "PCH/GUIPCH.h"
 #include "RimLoadedMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 #include <new>
 #include "RimUnloadedMessage.h"
-#pragma hdrstop
 
 Messages::ClassInfo RimLoadedMessage::s_classInfo = {-1, 0};
 

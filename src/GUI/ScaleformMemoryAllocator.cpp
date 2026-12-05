@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/ScaleformMemoryAllocator.h"
 
 namespace ECMemory

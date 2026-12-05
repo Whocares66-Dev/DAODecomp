@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "SavePresetMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo SavePresetMessage::s_classInfo = {-1, 0};
 unsigned int SavePresetMessage::GetType::s_guard;

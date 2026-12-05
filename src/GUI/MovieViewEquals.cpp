@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/MovieViewEquals.h"
 #include "GuiMovie.h"
 #include "GFxMovieView.h"

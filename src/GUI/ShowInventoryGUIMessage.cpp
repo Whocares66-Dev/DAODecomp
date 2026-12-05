@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/ShowInventoryGUIMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"

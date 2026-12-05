@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/GUICharacterRecord.h"
 #include "GUI/GUIScene.h"
 #include "GUI/GUIPaperdoll.h"

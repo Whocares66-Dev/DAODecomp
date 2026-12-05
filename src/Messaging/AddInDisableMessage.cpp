@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "AddInDisableMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo AddInDisableMessage::s_classInfo = {-1, 0};
 unsigned int AddInDisableMessage::GetType::s_guard;

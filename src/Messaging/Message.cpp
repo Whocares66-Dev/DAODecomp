@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004D1FC0..0x004D2480 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "Messages/Message.h"
 #include "ECBase/ECString.h"
 #include "MessageRegistry.h"
@@ -8,7 +9,6 @@
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/PostedMessage.h"
 #include <hash_map>
-#pragma hdrstop
 
 // Preserve the calls made by the executable's VC8 hash_map subscript.
 template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(

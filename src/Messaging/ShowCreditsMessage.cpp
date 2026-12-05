@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "ShowCreditsMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo ShowCreditsMessage::s_classInfo = {-1, 0};
 unsigned int ShowCreditsMessage::GetType::s_guard;

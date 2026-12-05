@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "ToggleHoldPartyMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo ToggleHoldPartyMessage::s_classInfo = {-1, 0};
 unsigned int ToggleHoldPartyMessage::GetType::s_guard;

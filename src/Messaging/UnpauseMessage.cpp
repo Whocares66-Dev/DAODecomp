@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "UnpauseMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo UnpauseMessage::s_classInfo = {-1, 0};
 unsigned int UnpauseMessage::GetType::s_guard;

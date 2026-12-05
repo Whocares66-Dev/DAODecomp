@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/ScaleformManager.h"
 #include "MapWithDescriptor.h"
 #include "GuiMovie.h"

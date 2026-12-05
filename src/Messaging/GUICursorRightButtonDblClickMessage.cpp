@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "GUICursorRightButtonDblClickMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo GUICursorRightButtonDblClickMessage::s_classInfo = {-1, 0};
 unsigned int GUICursorRightButtonDblClickMessage::GetType::s_guard;

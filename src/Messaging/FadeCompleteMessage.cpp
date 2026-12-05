@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007281D0..0x00728710 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/GUICustomLoading.h"
 #include "SmartData/TokenManager.h"
 #include "FadeCompleteMessage.h"
@@ -12,7 +13,6 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include <string.h>
 #include "GUI/GUILoading.h"
-#pragma hdrstop
 
 Messages::ClassInfo FadeCompleteMessage::s_classInfo = {-1, 0};
 

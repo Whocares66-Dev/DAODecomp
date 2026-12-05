@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include <limits>
 #include "GUI/GUIManager.h"
 #include "Eclipse/IGraphicsInternal.h"
@@ -6,7 +7,6 @@
 #include "C2DASource.h"
 #include "SoundManager.h"
 #include "NoWinClassMacros.h"
-#pragma hdrstop
 
 Messages::ClassInfo GUI::GUIManager::s_classInfo = {-1, 0};
 

@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "RetrieveScreenshotListMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo RetrieveScreenshotListMessage::s_classInfo = {-1, 0};
 unsigned int RetrieveScreenshotListMessage::GetType::s_guard;

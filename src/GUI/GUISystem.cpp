@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GUI/GUISystem.h"
 #include "EclipseGame.h"
 #include "GUI/GUIScene.h"

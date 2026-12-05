@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "Messages/MessageObserver.h"
 #include "SmartData/SmartObject.h"
-#pragma hdrstop
 
 Messages::ClassInfo Messages::MessageObserver::s_classInfo = {-1, 0};
 

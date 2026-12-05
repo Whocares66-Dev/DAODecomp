@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "CharGenSelectNameMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"

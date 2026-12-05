@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "OpenTechnicalHelpMessage.h"
 #include "ECBase/ECString.h"
 

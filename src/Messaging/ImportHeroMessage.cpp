@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "ImportHeroMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
-#pragma hdrstop
 
 Messages::ClassInfo ImportHeroMessage::s_classInfo = {-1, 0};
 unsigned int ImportHeroMessage::GetType::s_guard;

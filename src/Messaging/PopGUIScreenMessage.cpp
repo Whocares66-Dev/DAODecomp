@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "PopGUIScreenMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo PopGUIScreenMessage::s_classInfo = {-1, 0};
 unsigned int PopGUIScreenMessage::GetType::s_guard;

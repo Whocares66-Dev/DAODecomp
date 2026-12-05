@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "LoadScreenshotInfoMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo LoadScreenshotInfoMessage::s_classInfo = {-1, 0};
 unsigned int LoadScreenshotInfoMessage::GetType::s_guard;

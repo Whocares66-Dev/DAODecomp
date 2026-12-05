@@ -1,11 +1,11 @@
 // The original translation unit of the object 0x00606040..0x0060A920 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "ShowCraftingGUIMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 #include "HideCraftingGUIMessage.h"
-#pragma hdrstop
 
 Messages::ClassInfo ShowCraftingGUIMessage::s_classInfo = {-1, 0};
 

@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "ContainerChangedMessage.h"
 #include "ECBase/ECString.h"
 

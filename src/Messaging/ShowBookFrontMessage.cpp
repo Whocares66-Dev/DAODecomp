@@ -1,6 +1,6 @@
+#include "PCH/GUIPCH.h"
 #include "ShowBookFrontMessage.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo ShowBookFrontMessage::s_classInfo = {-1, 0};
 unsigned int ShowBookFrontMessage::GetType::s_guard;

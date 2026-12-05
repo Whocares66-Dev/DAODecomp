@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00620900..0x00627D50 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GUIPCH.h"
 #include "GUI/GUICommunityFeatures.h"
 #include "GUI/GUIScreenshotInfo.h"
 #include "GUI/DragonAgeGUISystem.h"
@@ -41,7 +42,6 @@
 #include <map>
 #include <vector>
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 Messages::ClassInfo GUI::GUICommunityFeatures::s_classInfo = {-1, 0};
 

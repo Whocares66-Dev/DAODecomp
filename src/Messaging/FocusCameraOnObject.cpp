@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "FocusCameraOnObject.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
-#pragma hdrstop
 
 Messages::ClassInfo FocusCameraOnObject::s_classInfo = {-1, 0};
 unsigned int FocusCameraOnObject::GetType::s_guard;

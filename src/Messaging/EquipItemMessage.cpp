@@ -1,7 +1,7 @@
+#include "PCH/GUIPCH.h"
 #include "EquipItemMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
-#pragma hdrstop
 
 Messages::ClassInfo EquipItemMessage::s_classInfo = {-1, 0};
 unsigned int EquipItemMessage::GetType::s_guard;

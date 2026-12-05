@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "GoToRedeemCodeMessage.h"
 #include "ECBase/ECString.h"
 

@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "SetFullScreenGUIMessage.h"
 #include "CraftItemMessage.h"
 #include "BuyItemMessage.h"

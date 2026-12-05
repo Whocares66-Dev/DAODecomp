@@ -1,3 +1,4 @@
+#include "PCH/GUIPCH.h"
 #include "FloatyLayer.h"
 #include "CClientExoApp.h"
 #include "Eclipse/IGraphicsInternal.h"

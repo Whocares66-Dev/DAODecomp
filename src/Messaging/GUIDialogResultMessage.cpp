@@ -1,9 +1,9 @@
+#include "PCH/GUIPCH.h"
 #include "GUIDialogResultMessage.h"
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 #include "Messages/DataStream.h"
 #include "LoadModuleSkipUnauthorizedMessage.h"
-#pragma hdrstop
 
 Messages::ClassInfo GUIDialogResultMessage::s_classInfo = {-1, 0};
 unsigned int GUIDialogResultMessage::GetType::s_guard;
