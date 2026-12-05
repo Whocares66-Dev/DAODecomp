@@ -115,8 +115,6 @@ static __forceinline void SetAimLoopDuration(CCCombatData *d, int duration)
 #include <math.h>
 #include <xmmintrin.h>
 
-extern const double g_minTurnAngleDegrees;
-
 namespace Angle
 {
 float Wrap(float angle, float lo, float hi);

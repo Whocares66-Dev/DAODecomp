@@ -12,7 +12,6 @@
 #include <xmmintrin.h>
 
 extern CRules *g_rules;
-extern const double g_minTurnAngleDegrees;
 
 namespace Angle
 {
@@ -421,7 +420,7 @@ void MovementController::SetDesiredFacing(float *dir)
         *(__m128 *)&desiredFacing = *(__m128 *)Vector3::Normalized((Vector3 *)&n, (const Vector3 *)&v);
         float dot = DotPairFacing(&facing, &facing);
         if (dot <= 1e-6f ||
-            Vector3::AngleBetween((const Vector3 *)&desiredFacing, (const Vector3 *)&facing) > g_minTurnAngleDegrees)
+            Vector3::AngleBetween((const Vector3 *)&desiredFacing, (const Vector3 *)&facing) > (double)0.999999f)
         {
             if (state == 0 && (!visible || animationController->data.animBase->rootMotion.clip == 0))
             {
@@ -879,7 +878,7 @@ bool MovementController::Update(MovementUpdate *p)
     {
         bool turning =
             !((const Vector3 *)&desiredFacing)->IsZeroXYZ() &&
-            !(Vector3::AngleBetween((Vector3 *)&p->direction, (Vector3 *)&desiredFacing) < g_minTurnAngleDegrees);
+            !(Vector3::AngleBetween((Vector3 *)&p->direction, (Vector3 *)&desiredFacing) < (double)0.999999f);
         if (!turning)
         {
             if (!visible || animationController->data.animBase == 0 ||

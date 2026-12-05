@@ -373,8 +373,6 @@ static __forceinline float AngleBetweenSwingVec4(const Vector3 *a, const SwingVe
 #include "Quaternion.h"
 #include "Math/Float4.h"
 
-extern const double g_minTurnAngleDegrees;
-
 namespace Angle
 {
 float Wrap(float angle, float lo, float hi);

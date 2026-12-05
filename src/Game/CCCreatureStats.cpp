@@ -138,18 +138,6 @@ static __forceinline void RegisterNamedMember(SmartData::IAttribute &table, cons
     table.SetMemberName((void *)&name, crc);
 }
 
-static CreatureProperty *const s_nullProp = 0;
-
-static __forceinline CreatureProperty *const *PropPtrConst(ECBase::ECDynArray<CreatureProperty *> &props,
-                                                           unsigned int index)
-{
-    if (index < props.InlineSize())
-    {
-        return &props.CheckedAt(index);
-    }
-    return &s_nullProp;
-}
-
 static __forceinline CreatureProperty *const *PropPtr(ECBase::ECDynArray<CreatureProperty *> &props, unsigned int index)
 {
     if (index < props.InlineSize())
@@ -161,25 +149,31 @@ static __forceinline CreatureProperty *const *PropPtr(ECBase::ECDynArray<Creatur
 
 static __forceinline float LookupPropBase(CreatureProperties &props, unsigned int index)
 {
-    CreatureProperty *const *e = PropPtrConst(props, index);
-    if (*e != 0)
+    if (index < props.InlineSize())
     {
-        return (*props.GetProperty(index))->GetBase();
+        CreatureProperty *const *e = &props.CheckedAt(index);
+        _ReadWriteBarrier();
+        if (*e != 0)
+        {
+            return (*props.GetProperty(index))->GetBase();
+        }
     }
     return 0.0f;
 }
 
 static __forceinline void StorePropBase(CreatureProperties &props, unsigned int index, float value)
 {
-    CreatureProperty *const *e = PropPtrConst(props, index);
-    if (*e != 0)
+    if (index < props.InlineSize())
     {
-        (*props.GetProperty(index))->SetBase(value);
+        CreatureProperty *const *e = &props.CheckedAt(index);
+        _ReadWriteBarrier();
+        if (*e != 0)
+        {
+            (*props.GetProperty(index))->SetBase(value);
+            return;
+        }
     }
-    else
-    {
-        props.dirty = true;
-    }
+    props.dirty = true;
 }
 
 static __forceinline void MapFirst(const Map<int, QuickslotEntry *> &bar, Map<int, QuickslotEntry *>::Iterator &cursor)
