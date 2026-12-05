@@ -21,8 +21,6 @@ class GuiMovieSet
     // found with std::find_if (0x00511810) and GUI::MovieViewEquals; the flag is
     // set when there is one
     std::pair<iterator, bool> Find(GPtr<GFxMovieView> view);
-    void *Advance(void *iterator); // 0x00528380
-    ~GuiMovieSet();                // 0x0052A7B0
 
     Set movies; // +0x00: std::set<GuiMovie*, LayerLess> (0x0C bytes)
     void *unkC; // +0x0C: default value pointer
