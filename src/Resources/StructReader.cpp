@@ -26,33 +26,6 @@ Gff4::TemplateView Gff4::StructReader::GetTemplateView()
     return view;
 }
 
-// From src/Resources/0x00587F20_Gff4_StructReader_ReadFloatVector3.cpp
-// FUNCTION: 0x00587F20
-inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *outVector3, const void *valueRef,
-                                                                       const float *defaultValue)
-{
-    if (valueRef != 0)
-    {
-        unsigned int local[2];
-        int *p = (int *)GetQword_0x0(local);
-        int q = *p;
-        int base = q + *(int *)(q + 0x18);
-        int *ref = (int *)valueRef;
-        int offset = (int)dataPtr + ref[2] - base;
-        CopyFloatVector3((float *)outVector3, (const void *)base, offset);
-        return outVector3;
-    }
-    ((float *)outVector3)[0] = defaultValue[0];
-    ((float *)outVector3)[1] = defaultValue[1];
-    ((float *)outVector3)[2] = defaultValue[2];
-    return outVector3;
-}
-
-void dao_emit_StructReader_comdats(Gff4::StructReader *r, void *out, const void *vref, const float *def)
-{
-    r->ReadFloatVector3(out, vref, def);
-}
-
 // Folded with 0x00880550 (copies the first two dwords into out).
 unsigned int *Gff4::StructReader::GetQword_0x0(unsigned int *out)
 {

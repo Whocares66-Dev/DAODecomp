@@ -60,18 +60,3 @@ void GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndElement(con
         builder.EndElement((unsigned short *)name);
     }
 }
-
-// From
-// src/Rendering/0x00587E30_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_MaterialObjectInstanc.cpp
-// FUNCTION: 0x00587E30
-GraphicsStructures::MaterialObjectInstancePropertiesBuilder::~MaterialObjectInstancePropertiesBuilder()
-{
-}
-
-// FUNCTION: 0x005B4D80
-bool GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndChildElement(const wchar_t *, void *,
-                                                                                  bool *handled)
-{
-    *handled = false;
-    return true;
-}

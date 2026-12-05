@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00616F50..0x006191A0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CCCombatData.h"
 #include "CCParty.h"
 #include "LodManager.h"
@@ -33,12 +36,13 @@ extern float g_creatureShowDistance;
 
 extern "C" unsigned long __stdcall GetTickCount();
 
-LodEntry::LodEntry() : id(~0u), count(0), weight(0.0f), cost(0.0f)
+// FUNCTION: 0x00616F50
+inline ILodRecycler::~ILodRecycler()
 {
 }
 
 // FUNCTION: 0x00616F80
-inline __declspec(noinline) void LodBand::Reset()
+void LodBand::Reset()
 {
     fC = 0.0f;
     objectCount = 0;
@@ -54,14 +58,14 @@ LodManager::DistanceEntry::DistanceEntry(unsigned int id, float distance) : firs
 {
 }
 
+LodEntry::LodEntry() : id(~0u), count(0), weight(0.0f), cost(0.0f)
+{
+}
+
 // FUNCTION: 0x00616FE0
 bool LodEntry::IsIdSet() const
 {
     return id != ~0u;
-}
-
-inline ILodRecycler::~ILodRecycler()
-{
 }
 
 // FUNCTION: 0x00616FF0
@@ -500,6 +504,7 @@ static __forceinline void RefreshBandWeights(LodBand &band, LodManager *manager)
     }
 }
 
+// NONMATCHING: 4 bytes differ; VC8 swaps adjacent independent loads mov esi,[esp+0x1c] and mov edi,[esp+0x18] at +0x50
 // FUNCTION: 0x00618DC0
 void LodManager::RebuildBands()
 {

@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00A21F10..0x00A23F50 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Renderer/ThreadedGraphicsDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "ECBase/ECString.h"
@@ -6,13 +9,15 @@
 #include "Renderer/GraphicsCommandRing.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/Batch.h"
+#include "Graphics/GraphicsDriver.h"
+#include "CSCommandHandler.h"
 #include <string.h>
 #pragma function(memcpy)
-#include "Graphics/GraphicsDriver.h"
 
 namespace Multithreading
 {
 unsigned int GetCurrentThreadId();
+
 }
 
 Eclipse::IGraphicsInternal *g_graphics;
@@ -86,6 +91,12 @@ Graphics::Batch * ::Renderer::ThreadedGraphicsDriver::CreateBatchWithPrimitive(v
                                                                                void *a6, int a7)
 {
     return wrappedDriver->CreateBatchWithPrimitive(a1, a2, a3, a4, a5, a6, a7);
+}
+
+// FUNCTION: 0x00A21F90
+int CSCommandHandler::AppearStart(Command *, CCObject *)
+{
+    return 0;
 }
 
 // From

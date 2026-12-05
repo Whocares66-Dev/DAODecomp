@@ -139,26 +139,6 @@ extern Math::Vector4f g_treeColorLevelTint;
 #include "GameModeLoadingState.h"
 
 // From
-// src/Rendering/0x00867FB0_D3DDriver_D3DGraphicsCapabilitiesDriver_D3DGraphicsCapabilitiesDriver.cpp
-// The base destructor, emitted here as the out-of-line copy the constructor's and destructor's unwind
-// funclets jump to.
-// FUNCTION: 0x00867F80 Graphics::GraphicsCapabilitiesDriver::~GraphicsCapabilitiesDriver
-
-// FUNCTION: 0x00867FB0
-D3DDriver::D3DGraphicsCapabilitiesDriver::D3DGraphicsCapabilitiesDriver(D3DGraphicsDriver *driver)
-    : D3DResetable(driver)
-{
-    capsInitialized = 0;
-}
-
-// From
-// src/Rendering/0x00868060_D3DDriver_D3DGraphicsCapabilitiesDriver_D3DGraphicsCapabilitiesDriver.cpp
-// FUNCTION: 0x00868060
-D3DDriver::D3DGraphicsCapabilitiesDriver::~D3DGraphicsCapabilitiesDriver()
-{
-}
-
-// From
 // src/Rendering/0x0086E070_D3DDriver_D3DGraphicsCapabilitiesDriver_OnDeviceReset.cpp
 // FUNCTION: 0x0086E070
 void D3DDriver::D3DGraphicsCapabilitiesDriver::OnDeviceReset(IDirect3DDevice9 *target)
@@ -284,11 +264,6 @@ done:
 bool D3DDriver::D3DGraphicsCapabilitiesDriver::vf04()
 {
     return true;
-}
-
-// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void D3DDriver::D3DGraphicsCapabilitiesDriver::OnDeviceLost(int)
-{
 }
 
 // folded in the exe with Stub::GetDword_0xC0 (0x0086E0F0)

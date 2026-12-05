@@ -1,115 +1,62 @@
+// The original translation unit of the object 0x005B3E30..0x005B4F70 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "dao_vc8_intrin.h"
+#include <intrin.h>
+#pragma intrinsic(_ReadWriteBarrier)
 #include "GraphicsStructures/XMLToGff4Converter.h"
+#include "GraphicsStructures/StreamData.h"
+#include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
 #include "XML_Document_Node.h"
-#include "Gff4/FlatRef.h"
-#include "Gff4/TemplateView.h"
 #include "WideStringStream.h"
+#include "ECBase/ECString.h"
 #include <istream>
+#include <utility>
+#include <vector>
 
-// FUNCTION: 0x00596AA0
-int GraphicsStructures::XMLToGff4Converter::ParseEmitterType(void *name)
+namespace ECBase
 {
-    return ((ECBase::ECString *)name)->EqualsNoCase(L"Explosion") != 0;
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
+extern ECBase::ECString g_emptyString;
+
+// The engine's wide-stream byte extractor reads an int and stores its low byte.
+std::wistream &__cdecl FUN_004D29F0(std::wistream &stream, unsigned char &value);
+
+// From src/Rendering/0x005B3E30_GraphicsStructures_ReadByteFromStream.cpp
+// FUNCTION: 0x005B3E30
+void *GraphicsStructures::XMLToGff4Converter::ReadByteFromStream(std::wistream &stream, unsigned char &out)
+{
+    return &FUN_004D29F0(stream, out);
 }
 
-// FUNCTION: 0x00596AC0
-unsigned char GraphicsStructures::XMLToGff4Converter::ParseFlipbookType(void *name)
+// From src/Rendering/0x005B3FC0_GraphicsStructures_StreamData_StreamData.cpp
+// FUNCTION: 0x005B3FC0
+GraphicsStructures::StreamData::StreamData()
+    : kind(0), semantic(-1), elementType(-1), indexType(-1), count(0), primitiveType(0), instance(0), looping(0),
+      frequency(1)
 {
-    ECBase::ECString *s = (ECBase::ECString *)name;
-    unsigned char r = 0;
-    if (s->EqualsNoCase(L"ContactSheet"))
-    {
-        r = 1;
-    }
-    else if (s->EqualsNoCase(L"Volume"))
-    {
-        r = 2;
-    }
-    return r;
 }
 
-// FUNCTION: 0x00596B00
-int GraphicsStructures::XMLToGff4Converter::ParseOrientationBehavior(void *name)
+// FUNCTION: 0x005B4060
+void GraphicsStructures::XMLToGff4Converter::ReadVector3FromStream(void *streamPtr, float *out)
 {
-    ECBase::ECString *s = (ECBase::ECString *)name;
-    if (s->EqualsNoCase(L"None"))
-        return 0;
-    if (s->EqualsNoCase(L"BillboardToEmitterZ"))
-        return 1;
-    if (s->EqualsNoCase(L"BillboardToWorldZ"))
-        return 2;
-    if (s->EqualsNoCase(L"AlignedToParticleDirection"))
-        return 3;
-    return s->EqualsNoCase(L"AlignedToWorldZ") ? 4 : 0;
-}
-
-// FUNCTION: 0x00596B80
-int GraphicsStructures::XMLToGff4Converter::ParseParticleInheritance(void *name)
-{
-    ECBase::ECString *s = (ECBase::ECString *)name;
-    if (s->EqualsNoCase(L"None"))
-        return 0;
-    if (s->EqualsNoCase(L"InheritFromEmitter"))
-        return 1;
-    if (s->EqualsNoCase(L"InheritFromParent"))
-        return 2;
-    if (s->EqualsNoCase(L"InheritFromObjectBase"))
-        return 3;
-    if (s->EqualsNoCase(L"InheritFromParentToolsetHack"))
-        return 4;
-    return s->EqualsNoCase(L"InheritFromObjectBaseToolsetHack") ? 5 : 0;
-}
-
-// FUNCTION: 0x00596C20
-int GraphicsStructures::XMLToGff4Converter::ParseCollisionObjectType(const ECBase::ECString &staticValue,
-                                                                     const ECBase::ECString &kinematicValue)
-{
-    ECBase::ECString *s = &const_cast<ECBase::ECString &>(staticValue);
-    if (s->EqualsNoCase(L"true") != 0)
+    WideStringStream *stream = static_cast<WideStringStream *>(streamPtr);
+    int i = 0;
+    float *v = out;
+    do
     {
-        return 2;
-    }
-    ECBase::ECString *k = &const_cast<ECBase::ECString &>(kinematicValue);
-    char r = k->EqualsNoCase(L"true");
-    return (r != 0) ? 1 : 0;
-}
-
-// FUNCTION: 0x00596E40
-int GraphicsStructures::XMLToGff4Converter::ParseCollisionGroup(const ECBase::ECString &groupName)
-{
-    ECBase::ECString &name = const_cast<ECBase::ECString &>(groupName);
-    bool b;
-    {
-        b = name.EqualsNoCase("None");
-    }
-    if (b)
-    {
-        return 0;
-    }
-    {
-        b = name.EqualsNoCase("Particles");
-    }
-    if (b)
-    {
-        return 1;
-    }
-    {
-        b = name.EqualsNoCase("Cloth");
-    }
-    if (b)
-    {
-        return 2;
-    }
-    {
-        b = name.EqualsNoCase("Creatures");
-    }
-    if (b)
-    {
-        return 3;
-    }
-    {
-        b = name.EqualsNoCase("Controllers");
-    }
-    return b ? 4 : 0;
+        if (stream->AtEnd())
+            break;
+        stream->stream >> *v;
+        i = i + 1;
+        v = v + 1;
+    } while (i < 3);
+    out[3] = 0.0f;
 }
 
 // FUNCTION: 0x005B40A0
@@ -130,10 +77,82 @@ void GraphicsStructures::XMLToGff4Converter::ReadVector4FromStream(void *input, 
     } while (i < 4);
 }
 
+// FUNCTION: 0x005B40E0
+void GraphicsStructures::XMLToGff4Converter::ReadMatrix4FromStream(WideStringStream *stream, float *out)
+{
+    float *p = out;
+    int i = 0;
+    do
+    {
+        if (stream->AtEnd())
+        {
+            return;
+        }
+        stream->stream >> *p;
+        ++i;
+        ++p;
+    } while (i < 0x10);
+}
+
+// FUNCTION: 0x005B4120
+void GraphicsStructures::XMLToGff4Converter::ReadIntAndVector3FromStream(void *streamPtr, void *out)
+{
+    std::wistream *stream = static_cast<std::wistream *>(streamPtr);
+    float *f = (float *)out;
+    *stream >> *(unsigned int *)out;
+    *stream >> f[1];
+    *stream >> f[2];
+    *stream >> f[3];
+}
+
+// FUNCTION: 0x005B4160
+void GraphicsStructures::XMLToGff4Converter::ReadIntListFromStream(WideStringStream *stream, void *listPtr)
+{
+    std::vector<unsigned int> *v = static_cast<std::vector<unsigned int> *>(listPtr);
+    unsigned int value;
+    while (!stream->AtEnd())
+    {
+        stream->stream >> value;
+        v->push_back(value);
+    }
+}
+
+// FUNCTION: 0x005B4200
+void GraphicsStructures::XMLToGff4Converter::ReadFloatListFromStream(WideStringStream *stream, void *listPtr)
+{
+    std::vector<float> *v = static_cast<std::vector<float> *>(listPtr);
+    float value;
+    while (!stream->AtEnd())
+    {
+        stream->stream >> value;
+        v->push_back(value);
+    }
+}
+
+// FUNCTION: 0x005B42A0
+void GraphicsStructures::XMLToGff4Converter::ReadUShortListFromStream(WideStringStream *stream, void *listPtr)
+{
+    std::vector<unsigned short> *v = static_cast<std::vector<unsigned short> *>(listPtr);
+    unsigned short value;
+    while (!stream->AtEnd())
+    {
+        stream->stream >> value;
+        v->push_back(value);
+    }
+}
+
 // FUNCTION: 0x005B4340
 void GraphicsStructures::XMLToGff4Converter::ReadFloatFromStream(std::wistream *stream, float *out)
 {
     *stream >> *out;
+}
+
+// FUNCTION: 0x005B4360
+void GraphicsStructures::XMLToGff4Converter::ParseVector3Text(const ECBase::ECString &text, float *out)
+{
+    WideStringStream ss;
+    ss.ResetWideStringStream(text);
+    ReadVector3FromStream(&ss, out);
 }
 
 // FUNCTION: 0x005B4400
@@ -144,12 +163,12 @@ void GraphicsStructures::XMLToGff4Converter::ParseVector4Text(const ECBase::ECSt
     ReadVector4FromStream(&ss, out);
 }
 
-// FUNCTION: 0x005B4360
-void GraphicsStructures::XMLToGff4Converter::ParseVector3Text(const ECBase::ECString &text, float *out)
+// FUNCTION: 0x005B44A0
+void GraphicsStructures::XMLToGff4Converter::ParseMatrix4Text(const ECBase::ECString &text, float *out)
 {
-    WideStringStream ss;
-    ss.ResetWideStringStream(text);
-    ReadVector3FromStream(&ss, out);
+    WideStringStream stream;
+    stream.ResetWideStringStream(text);
+    ReadMatrix4FromStream(&stream, out);
 }
 
 // FUNCTION: 0x005B4540
@@ -184,30 +203,28 @@ void GraphicsStructures::XMLToGff4Converter::ParseIntAndVector3Text(const ECBase
     ReadIntAndVector3FromStream(&ss, out);
 }
 
+// FUNCTION: 0x005B47C0
+void GraphicsStructures::XMLToGff4Converter::ReadFloatsFromStream(void *streamPtr, int count, float *out)
+{
+    std::wistream *stream = static_cast<std::wistream *>(streamPtr);
+    int n = count;
+    if (n > 0)
+    {
+        float *p = out;
+        do
+        {
+            *stream >> *p;
+            p += 1;
+        } while (--n != 0);
+    }
+}
+
 // FUNCTION: 0x005B47F0
 void GraphicsStructures::XMLToGff4Converter::ParseFloatsText(const ECBase::ECString &text, int count, float *out)
 {
     WideStringStream ss;
     ss.ResetWideStringStream(text);
     ReadFloatsFromStream(&ss, count, out);
-}
-
-// The engine's wide-stream byte extractor reads an int and stores its low byte.
-std::wistream &__cdecl FUN_004D29F0(std::wistream &stream, unsigned char &value);
-
-// From src/Rendering/0x005B3E30_GraphicsStructures_ReadByteFromStream.cpp
-// FUNCTION: 0x005B3E30
-void *GraphicsStructures::XMLToGff4Converter::ReadByteFromStream(std::wistream &stream, unsigned char &out)
-{
-    return &FUN_004D29F0(stream, out);
-}
-
-// FUNCTION: 0x005B44A0
-void GraphicsStructures::XMLToGff4Converter::ParseMatrix4Text(const ECBase::ECString &text, float *out)
-{
-    WideStringStream stream;
-    stream.ResetWideStringStream(text);
-    ReadMatrix4FromStream(&stream, out);
 }
 
 extern ECBase::ECString g_emptyString;
@@ -231,15 +248,79 @@ __declspec(noinline) inline void Gff4::FlatRef::SetDwordField(void *field, const
     }
 }
 
-// FUNCTION: 0x00598CB0
-void GraphicsStructures::XMLToGff4Converter::ReadXMLCollisionObject(XML_Document_Node *node, Gff4::FlatRef *ref)
+// FUNCTION: 0x005B48A0
+GraphicsStructures::StreamData *GraphicsStructures::XMLToGff4Converter::ReadXMLStreamData(void *xmlNode)
 {
-    ECBase::ECString densityText;
-    densityText = node->GetAttribute(L"Density", g_emptyString);
-    SetCollisionFloat(ref, 0x17a8, densityText.empty() ? 10.0f : densityText.WideToFloat());
+    struct ReadContext
+    {
+        __forceinline ReadContext(XML_Document_Node *source, XMLToGff4Converter *owner) : node(source), reader(owner)
+        {
+        }
+        XML_Document_Node *node;
+        XMLToGff4Converter *reader;
+    } context(static_cast<XML_Document_Node *>(xmlNode), this);
+    _ReadWriteBarrier();
+    StreamData *data = new StreamData();
+    if (data == 0)
+        return 0;
+    ECBase::ECString attributeValue;
+    if (context.node->GetAttribute(L"Semantic", g_emptyString).EqualsNoCase(L"Indices"))
+    {
+        data->kind = 1;
+        data->indexType = ParseIndexType(&context.node->GetAttribute(L"IndexType", g_emptyString));
+        data->count = context.node->GetAttribute(L"IndexCount", g_emptyString).WideToLongSigned();
+        attributeValue = context.node->GetAttribute(L"PrimitiveType", g_emptyString);
+        if (attributeValue.length() > 0)
+            data->primitiveType = ParsePrimitiveType(&attributeValue);
+        WideStringStream stream;
+        stream.ResetWideStringStream(context.node->GetText());
+        switch (data->indexType)
+        {
+        case 0:
+            context.reader->ReadUShortListFromStream(&stream, &data->indices);
+            break;
+        case 1:
+            context.reader->ReadIntListFromStream(&stream, &data->vec30);
+            break;
+        default:
+            delete data;
+            data = 0;
+            break;
+        }
+    }
+    else
+    {
+        data->kind = 2;
+        data->semantic = ParseVertexSemantic(&context.node->GetAttribute(L"Semantic", g_emptyString));
+        data->elementType = ParseVertexElementType(&context.node->GetAttribute(L"Type", g_emptyString));
+        data->count = context.node->GetAttribute(L"ElementCount", g_emptyString).WideToLongSigned();
+        if (context.node->GetAttribute(L"Looping", g_emptyString).WideToLongSigned() != 0)
+            data->looping = 1;
+        if (context.node->GetAttribute(L"Instance", g_emptyString).WideToLongSigned() != 0)
+            data->instance = 1;
+        attributeValue = context.node->GetAttribute(L"Frequency", g_emptyString);
+        if (attributeValue.length() > 0)
+            data->frequency = attributeValue.WideToLongSigned();
+        WideStringStream stream;
+        stream.ResetWideStringStream(context.node->GetText());
+        if ((unsigned)data->elementType <= 3)
+        {
+            context.reader->ReadFloatListFromStream(&stream, &data->points);
+        }
+        else
+        {
+            delete data;
+            data = 0;
+        }
+    }
+    data->name50 = context.node->GetText();
+    return data;
+}
 
-    SetCollisionDword(ref, 0x17a9,
-                      ParseCollisionObjectType(node->GetAttribute(L"Static", g_emptyString),
-                                               node->GetAttribute(L"Kinematic", g_emptyString)));
-    SetCollisionDword(ref, 0x1865, ParseCollisionGroup(node->GetAttribute(L"CollisionGroup", g_emptyString)));
+// FUNCTION: 0x005B4D80
+bool GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndChildElement(const wchar_t *, void *,
+                                                                                  bool *handled)
+{
+    *handled = false;
+    return true;
 }
