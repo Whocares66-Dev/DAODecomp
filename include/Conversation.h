@@ -45,55 +45,55 @@ class Conversation
     void *FindParticipant(int participantId);                      // 0x007EF400
     int FirstAvailable(unsigned int count, unsigned int *lines);   // 0x007F1100
     int FirstAvailableReply(unsigned int count,
-                            unsigned int *lines);           // 0x007F11F0
-    int FirstAvailableStart();                              // 0x007F14D0
-    void *GetLine(void *out, unsigned int index);           // 0x0068D840
-    int GetLineActionPlotFlag(unsigned int line);           // 0x007EFA00
-    void *GetLineActionPlotGuid(unsigned int line);         // 0x007EF970
-    unsigned char GetLineActionPlotTest(unsigned int line); // 0x007EFA90
-    void *GetLineActionScript(unsigned int line);           // 0x007EFB10
-    int GetLineActionScriptParameter(unsigned int line);    // 0x007EFBA0
-    unsigned int GetLineActiveCount(unsigned int line);     // 0x007EFE90
-    void *GetLineActiveKeyTag(unsigned int line,
-                              unsigned int index); // 0x007EFEF0
+                            unsigned int *lines);            // 0x007F11F0
+    int FirstAvailableStart();                               // 0x007F14D0
+    void *GetLine(void *out, unsigned int index);            // 0x0068D840
+    int GetLineActionPlotFlag(unsigned int line);            // 0x007EFA00
+    const wchar_t *GetLineActionPlotGuid(unsigned int line); // 0x007EF970
+    unsigned char GetLineActionPlotTest(unsigned int line);  // 0x007EFA90
+    const wchar_t *GetLineActionScript(unsigned int line);   // 0x007EFB10
+    int GetLineActionScriptParameter(unsigned int line);     // 0x007EFBA0
+    unsigned int GetLineActiveCount(unsigned int line);      // 0x007EFE90
+    const wchar_t *GetLineActiveKeyTag(unsigned int line,
+                                       unsigned int index); // 0x007EFEF0
     int GetLineActiveValueTag(unsigned int line,
-                              unsigned int index);          // 0x007EFF80
-    void *GetLineConditionScript(unsigned int line);        // 0x007EF850
-    int GetLineConditionScriptParameter(unsigned int line); // 0x007EF8E0
-    int GetLineCount();                                     // 0x007F0010
-    void GetLineCut(void *out, unsigned int line);          // 0x007EFCC0
-    void *GetLineCutResRef(unsigned int line);              // 0x007EFD80
-    int GetLineIcon(int lineIndex);                         // 0x007F0120
-    LocString GetLineLocString(unsigned int line);          // 0x007F00F0
-    ECBase::ECString GetResRef();                           // 0x0068CAE0
-    void *GetLineSlideShowTexture(int lineIndex);           // 0x007F01C0
-    void *GetLineSpeakerTag(int lineIndex);                 // 0x007F03D0
-    bool GetLineStageAtCurrentLocation(unsigned int line);  // 0x007EFE40
-    void *GetLineStageName(int lineIndex);                  // 0x007F0170
-    LocString GetLineText(unsigned int line);               // 0x007EF520
-    unsigned int GetStartingListCount();                    // 0x007EF4C0
-    void *GetVOBank();                                      // 0x0068CFD0
-    int HasConvHeader();                                    // 0x007EF150
-    bool HasParticipant(unsigned int objectId);             // 0x007F0930
-    bool IsLineAmbient(unsigned int line);                  // 0x007EF660
-    bool IsLineAvailable(unsigned int line);                // 0x007F0D30
-    bool IsLineNoVOIngame(unsigned int lineIndex);          // 0x0068D8A0
-    bool IsLineSkip(int line);                              // 0x007EFC70
-    bool LeaveDialogueMode(bool endConversation);           // 0x007EED70
-    bool LineHasCut(int line);                              // 0x007EFC30
-    unsigned int LineListener(unsigned int index);          // 0x007F02F0
-    unsigned int LineSpeaker(unsigned int lineIndex);       // 0x007F0210
-    CutscenePlayer *MakeLineCutscene(int lineId);           // 0x007F0960
-    void MarkLineSeenInGame(int line);                      // 0x007F1700
-    void MarkLineUsedThisConversation(int line);            // 0x007F1640
-    void OnMissingSpeaker(int line);                        // 0x00455850 (folded Stub::NoOp_4)
-    void MarkParticipantForRemoval(unsigned int objectId);  // 0x007F0770
+                              unsigned int index);               // 0x007EFF80
+    const wchar_t *GetLineConditionScript(unsigned int line);    // 0x007EF850
+    int GetLineConditionScriptParameter(unsigned int line);      // 0x007EF8E0
+    int GetLineCount();                                          // 0x007F0010
+    void GetLineCut(Gff4::StructReader *out, unsigned int line); // 0x007EFCC0
+    void *GetLineCutResRef(unsigned int line);                   // 0x007EFD80
+    int GetLineIcon(int lineIndex);                              // 0x007F0120
+    LocString GetLineLocString(unsigned int line);               // 0x007F00F0
+    ECBase::ECString GetResRef();                                // 0x0068CAE0
+    const wchar_t *GetLineSlideShowTexture(int lineIndex);       // 0x007F01C0
+    const wchar_t *GetLineSpeakerTag(int lineIndex);             // 0x007F03D0
+    bool GetLineStageAtCurrentLocation(unsigned int line);       // 0x007EFE40
+    const wchar_t *GetLineStageName(int lineIndex);              // 0x007F0170
+    LocString GetLineText(unsigned int line);                    // 0x007EF520
+    unsigned int GetStartingListCount();                         // 0x007EF4C0
+    void *GetVOBank();                                           // 0x0068CFD0
+    int HasConvHeader();                                         // 0x007EF150
+    bool HasParticipant(unsigned int objectId);                  // 0x007F0930
+    bool IsLineAmbient(unsigned int line);                       // 0x007EF660
+    bool IsLineAvailable(unsigned int line);                     // 0x007F0D30
+    bool IsLineNoVOIngame(unsigned int lineIndex);               // 0x0068D8A0
+    bool IsLineSkip(int line);                                   // 0x007EFC70
+    bool LeaveDialogueMode(bool endConversation);                // 0x007EED70
+    bool LineHasCut(int line);                                   // 0x007EFC30
+    unsigned int LineListener(unsigned int index);               // 0x007F02F0
+    unsigned int LineSpeaker(unsigned int lineIndex);            // 0x007F0210
+    CutscenePlayer *MakeLineCutscene(int lineId);                // 0x007F0960
+    void MarkLineSeenInGame(int line);                           // 0x007F1700
+    void MarkLineUsedThisConversation(int line);                 // 0x007F1640
+    void OnMissingSpeaker(int line);                             // 0x00455850 (folded Stub::NoOp_4)
+    void MarkParticipantForRemoval(unsigned int objectId);       // 0x007F0770
     unsigned char Open(unsigned int ownerId, unsigned int otherId,
                        void *dlgName); // 0x007EF310
     bool OfferReplies(int line);       // 0x007F1A40
     bool PlayLine(int line);           // 0x007F1EF0
     bool PlayStartLine();              // 0x007F2370
-    bool PlotConditionHolds(void *plotGuid, int flag,
+    bool PlotConditionHolds(ECBase::ECString *plotGuid, int flag,
                             bool expected);                        // 0x007EF090
     bool ReleaseAllParticipants(bool onlyMarked);                  // 0x007F0870
     static void __cdecl ReleaseObjectFromScene(CCObject *param_1); // 0x007F2800

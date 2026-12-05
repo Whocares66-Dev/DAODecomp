@@ -335,8 +335,7 @@ void SyncAlign::AdjustRootMotion(float dt, Math::Vector4f *pos, Quaternion *inpu
 
     if (!rec->useNodes)
     {
-        // unk130 (SyncAlign.h, outside group 0) is read here as a Vector3; its
-        // declared type is not settled yet.
+        // Partner's orientation (Math::Vector4f) read as a 3D forward vector.
         const Vector3 &forward = *(const Vector3 *)&rec->partner->orientation;
         work.x = forward.x;
         work.y = forward.y;

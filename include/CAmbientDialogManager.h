@@ -21,7 +21,7 @@ class Template;
 class CAmbientDialogManager
 {
   public:
-    bool PlayLine(void *entry);                   // 0x006FE4A0
+    bool PlayLine(AmbientDialogEntry *entry);     // 0x006FE4A0
     void ResetEntryTimers();                      // 0x006FE8A0
     void WriteToSave(Gff4::BlockRef *saveStruct); // 0x006FE900
     static int DefineSaveStruct(Gff4::Template *saveTemplate,

@@ -969,6 +969,9 @@ float __cdecl Bezier::DerivativeAt(const float points[4][2], float t)
            points[2][1] * (s * 6.0 - s * 9.0 * s) + points[3][1] * (3.0 * s * s);
 }
 
+// Original-exe bug: the value != 0 branch writes `flags &= 1` (clearing bits 1..7 and keeping bit 0,
+// which is never set) instead of `flags |= 1`, even though AreResourcesLoaded tests `flags & 1` for
+// blocking Resources::WaitLoaded and MakeLineCutscene calls SetBlockingLoad(1).
 // FUNCTION: 0x007CD010
 void CutscenePlayer::SetBlockingLoad(unsigned char value)
 {
@@ -1881,7 +1884,7 @@ void EC::Cutscene::Actor::ActionAnimateFace::Stop()
     {
         p->StopAnimation(1, 1);
     }
-    field_0x60 = 0;
+    field_0x60 = 0; // pendingStart
 }
 
 // From
@@ -1914,6 +1917,8 @@ void EC::Cutscene::Actor::ActionAnimateFace::Update(float dt, float tLocal)
     }
     else
     {
+        // field_0x60 is pendingStart: set when PlayAnimation succeeds, cleared once IsPlaying() becomes true (or on
+        // Stop).
         if (field_0x60 != 0)
             goto LAB_007ceab1;
         if (wsA.size() != 0 && wsB.size() != 0)
@@ -1925,7 +1930,7 @@ void EC::Cutscene::Actor::ActionAnimateFace::Update(float dt, float tLocal)
                 EC::Cutscene::FacialAnimationPlayer *pl = actor->GetFacialAnimationPlayer();
                 if (pl != 0 && pl->PlayAnimation(&wsA, &wsB, 0, field_0x64, false))
                 {
-                    field_0x60 = 1;
+                    field_0x60 = 1; // pendingStart
                 }
             }
         }
@@ -1936,7 +1941,7 @@ LAB_007ceab1: {
     EC::Cutscene::FacialAnimationPlayer *pl = actor->GetFacialAnimationPlayer();
     if (pl != 0 && pl->IsPlaying())
     {
-        field_0x60 = 0;
+        field_0x60 = 0; // pendingStart
     }
 }
 }
@@ -5926,11 +5931,11 @@ EC::Cutscene::Actor::ActionJumpToCamera::ActionJumpToCamera(void *reader, void *
     *(unsigned char *)&actor = 0;
     fld = ((Gff4::TemplateView *)r->GetTemplateView(&buf))->FindFieldById(0x15c2);
     unsigned char b = r->ReadByte(fld, (unsigned char *)&actor);
-    flag44 = b != 0;
+    flag44 = b != 0; // isDefaultStageCamera
     *(unsigned char *)&actor = 0;
     fld = ((Gff4::TemplateView *)r->GetTemplateView(&buf))->FindFieldById(0x15c3);
     b = r->ReadByte(fld, (unsigned char *)&actor);
-    flag45 = b != 0;
+    flag45 = b != 0; // isHenchmanStageCamera
     fov = 60.0f;
     flag46 = 0;
 }
@@ -6595,6 +6600,8 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
         {
             __declspec(align(16)) Vector3 toTarget;
             _mm_store_ps(&toTarget.x, _mm_sub_ps(targetWorld, _mm_load_ps(&position.x)));
+            // flag44 = isDefaultStageCamera, flag45 = isHenchmanStageCamera; in the original exe both
+            // branches of each `if` compute the same expression.
             float ratio;
             if (flag45)
                 ratio = static_cast<float>(sourceHeight / 1.75);
@@ -6824,6 +6831,7 @@ static __forceinline void InitStageCamera(EC::Cutscene::Actor::ActionJumpToCamer
         return;
     }
 
+    // flag45 = isHenchmanStageCamera, flag44 = isDefaultStageCamera
     if (self->flag45)
     {
         EC::Cutscene::Actor *henchman = player->henchmanActor;

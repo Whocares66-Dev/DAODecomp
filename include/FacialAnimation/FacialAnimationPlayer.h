@@ -134,7 +134,7 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
     virtual bool CancelFadeOut();
     virtual bool IsPlaying();
     virtual float GetAnimDuration();
-    virtual bool SeekAnimation(void *, void *, double, int);
+    virtual bool SeekAnimation(void *animName, void *groupName, double time, int level);
     virtual int *GetString_BC();
     OC3Ent::Face::FxActorInstance *actorInstance;
     FacialAnimationBlueprint *blueprint;

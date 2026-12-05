@@ -745,34 +745,34 @@ found:
 }
 
 // FUNCTION: 0x00850BB0
-bool FacialAnimation::FacialAnimationPlayer::SeekAnimation(void *groupArg, void *animArg, double time, int level)
+bool FacialAnimation::FacialAnimationPlayer::SeekAnimation(void *animArg, void *groupArg, double time, int level)
 {
-    const ECBase::ECString &group = *static_cast<const ECBase::ECString *>(groupArg);
     const ECBase::ECString &anim = *static_cast<const ECBase::ECString *>(animArg);
+    const ECBase::ECString &group = *static_cast<const ECBase::ECString *>(groupArg);
     StopAnimation(true, true);
-    if (group.empty() || anim.empty())
+    if (anim.empty() || group.empty())
         return false;
     soundInstance = 0;
     fadingOut = false;
     looping = false;
     playLevel = level;
-    animationGroupName = anim;
-    animationName = group;
+    animationGroupName = group;
+    animationName = anim;
     if (!actorInstance)
         return false;
-    FxName groupName(group.ToNarrow().c_str());
     FxName animName(anim.ToNarrow().c_str());
+    FxName groupName(group.ToNarrow().c_str());
     float position = static_cast<float>(time);
     if (actorInstance->actor)
     {
-        FxAnim *track = FindAnim(actorInstance->actor, animName, groupName);
+        FxAnim *track = FindAnim(actorInstance->actor, groupName, animName);
         if (track)
         {
             volatile float offset = track->startTime;
             position += offset;
         }
     }
-    actorInstance->PlayAnimAt(animName, groupName, position);
+    actorInstance->PlayAnimAt(groupName, animName, position);
     actorInstance->vf10();
     ApplyPose(0.0, 0.0f, false, false);
     actorInstance->vf14();
