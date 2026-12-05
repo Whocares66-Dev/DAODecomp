@@ -1129,15 +1129,16 @@ void Gff4::Block::WriteUInt16(unsigned int offset, unsigned short *value)
     *(unsigned short *)((unsigned char *)this->data + offset) = *value;
 }
 
-// FUNCTION: 0x00AD17C0 `dynamic initializer for 'DAT_00c35a34''
-// FUNCTION: 0x00AD72C0 `dynamic atexit destructor for 'DAT_00c35a34''
 MapWithDescriptor DAT_00c35a34((LocString()));
-// FUNCTION: 0x00AD17F0 `dynamic initializer for 'DAT_00c35a6c''
-// FUNCTION: 0x00AD72D0 `dynamic atexit destructor for 'DAT_00c35a6c''
 MapWithDescriptor DAT_00c35a6c((LocString()));
-// FUNCTION: 0x00AD1820 `dynamic initializer for 'DAT_00c35aa4''
-// FUNCTION: 0x00AD72E0 `dynamic atexit destructor for 'DAT_00c35aa4''
 MapWithDescriptor DAT_00c35aa4((LocString()));
-// FUNCTION: 0x00AD1850 `dynamic initializer for 'DAT_00c35adc''
-// FUNCTION: 0x00AD72F0 `dynamic atexit destructor for 'DAT_00c35adc''
 MapWithDescriptor DAT_00c35adc((LocString()));
+
+// FUNCTION: 0x00AD17C0 `dynamic initializer for 'DAT_00c35a34''
+// FUNCTION: 0x00AD17F0 `dynamic initializer for 'DAT_00c35a6c''
+// FUNCTION: 0x00AD1820 `dynamic initializer for 'DAT_00c35aa4''
+// FUNCTION: 0x00AD1850 `dynamic initializer for 'DAT_00c35adc''
+// FUNCTION: 0x00AD72C0 `dynamic atexit destructor for 'DAT_00c35a34''
+// FUNCTION: 0x00AD72D0 `dynamic atexit destructor for 'DAT_00c35a6c''
+// FUNCTION: 0x00AD72E0 `dynamic atexit destructor for 'DAT_00c35aa4''
+// FUNCTION: 0x00AD72F0 `dynamic atexit destructor for 'DAT_00c35adc''

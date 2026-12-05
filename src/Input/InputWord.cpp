@@ -47,24 +47,14 @@ Map<int, LocString> g_axisTexts((LocString()));
 
 Map<int, LocString> g_triggerTexts((LocString()));
 
-// FUNCTION: 0x00AD40D0 `dynamic initializer for 'g_shiftPrefixText''
-// FUNCTION: 0x00AD8DF0 `dynamic atexit destructor for 'g_shiftPrefixText''
 LocString g_shiftPrefixText;
 
-// FUNCTION: 0x00AD40F0 `dynamic initializer for 'g_ctrlPrefixText''
-// FUNCTION: 0x00AD8E00 `dynamic atexit destructor for 'g_ctrlPrefixText''
 LocString g_ctrlPrefixText;
 
-// FUNCTION: 0x00AD4110 `dynamic initializer for 'g_altPrefixText''
-// FUNCTION: 0x00AD8E10 `dynamic atexit destructor for 'g_altPrefixText''
 LocString g_altPrefixText;
 
-// FUNCTION: 0x00AD4130 `dynamic initializer for 'g_unknownKeyText''
-// FUNCTION: 0x00AD8E20 `dynamic atexit destructor for 'g_unknownKeyText''
 LocString g_unknownKeyText;
 
-// FUNCTION: 0x00AD4150 `dynamic initializer for 'InputMapper::s_keyCodesByName''
-// FUNCTION: 0x00AD8E70 `dynamic atexit destructor for 'InputMapper::s_keyCodesByName''
 WStringMap<unsigned int> InputMapper::s_keyCodesByName(0);
 
 // From src/Input/0x00880570_InputWord_MakeKeyboard.cpp
@@ -877,3 +867,15 @@ __declspec(noinline) InputWord::InputWord(const unsigned int &encoded)
 {
     value = encoded;
 }
+
+// FUNCTION: 0x00AD40D0 `dynamic initializer for 'g_shiftPrefixText''
+// FUNCTION: 0x00AD40F0 `dynamic initializer for 'g_ctrlPrefixText''
+// FUNCTION: 0x00AD4110 `dynamic initializer for 'g_altPrefixText''
+// FUNCTION: 0x00AD4130 `dynamic initializer for 'g_unknownKeyText''
+// FUNCTION: 0x00AD4150 `dynamic initializer for 'InputMapper::s_keyCodesByName''
+// FUNCTION: 0x00AD8DF0 `dynamic atexit destructor for 'g_shiftPrefixText''
+// FUNCTION: 0x00AD8E00 `dynamic atexit destructor for 'g_ctrlPrefixText''
+// FUNCTION: 0x00AD8E10 `dynamic atexit destructor for 'g_altPrefixText''
+// FUNCTION: 0x00AD8E20 `dynamic atexit destructor for 'g_unknownKeyText''
+// FUNCTION: 0x00AD8E70 `dynamic atexit destructor for 'InputMapper::s_keyCodesByName''
+// FUNCTION: 0x00AD8E80 `InputNames::Get'::`2'::`dynamic atexit destructor for 's_instance''
