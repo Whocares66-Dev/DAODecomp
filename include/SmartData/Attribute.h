@@ -505,7 +505,7 @@ template <> struct ValueTraits<bool>
 {
     static double ToNumber(bool v)
     {
-        return static_cast<double>(v);
+        return v ? 1.0 : 0.0;
     }
     static void FromText(void *text, bool *v)
     {
@@ -514,6 +514,91 @@ template <> struct ValueTraits<bool>
     static void ToText(bool *v, ECBase::ECString *out)
     {
         FormatBoolToWString(v, out);
+    }
+};
+
+template <template <class> class L, class T> struct LookupQuery
+{
+    template <class Attr> static bool HasMember(Attr *a, unsigned int id)
+    {
+        return L<T>::HasMemberPolicy(a->GetValueAddress(), id);
+    }
+    template <class Attr> static unsigned int GetMemberId(Attr *a, void *name)
+    {
+        return L<T>::GetMemberIdPolicy(a->StoragePtr(), name);
+    }
+    template <class Attr> static void *GetMemberName(Attr *a, unsigned int id)
+    {
+        return a->GetMemberNamePolicy(a->GetValueAddress(), id);
+    }
+};
+
+template <class T> struct LookupQuery<NoMemberLookup, T>
+{
+    template <class Attr> static bool HasMember(Attr *, unsigned int)
+    {
+        return false;
+    }
+    template <class Attr> static unsigned int GetMemberId(Attr *, void *)
+    {
+        return 0;
+    }
+    template <class Attr> static void *GetMemberName(Attr *, unsigned int)
+    {
+        return &g_emptyString;
+    }
+};
+
+template <class T> struct LookupQuery<PointerMemberLookup, T *>
+{
+    template <class Attr> static bool HasMember(Attr *a, unsigned int id)
+    {
+        T *obj = a->Get();
+        if (obj != 0)
+        {
+            return static_cast<IAttribute *>(obj)->HasMember(id);
+        }
+        return false;
+    }
+    template <class Attr> static unsigned int GetMemberId(Attr *a, void *name)
+    {
+        T *obj = a->Get();
+        if (obj != 0)
+        {
+            return static_cast<IAttribute *>(obj)->GetMemberId(name);
+        }
+        return 0;
+    }
+    template <class Attr> static void *GetMemberName(Attr *a, unsigned int id)
+    {
+        T *obj = a->Get();
+        if (obj != 0)
+        {
+            return static_cast<IAttribute *>(obj)->GetMemberName(id);
+        }
+        return &g_emptyString;
+    }
+};
+
+template <class T> struct LookupQuery<IndexedPointerMemberLookup, T *>
+{
+    template <class Attr> static bool HasMember(Attr *a, unsigned int index)
+    {
+        T *obj = a->Get();
+        const int found =
+            obj != 0 ? static_cast<int>(index < static_cast<unsigned int>(IndexedPointerObjectTraits<T>::Count(obj)))
+                     : 0;
+        bool result;
+        *(char *)&result = static_cast<char>(found);
+        return result;
+    }
+    template <class Attr> static unsigned int GetMemberId(Attr *a, void *name)
+    {
+        return IndexedPointerMemberLookup<T *>::GetMemberIdPolicy(a->StoragePtr(), name);
+    }
+    template <class Attr> static void *GetMemberName(Attr *a, unsigned int id)
+    {
+        return a->IndexedPointerMemberLookup<T *>::GetMemberName(a->Get(), id);
     }
 };
 } // namespace Detail
@@ -525,13 +610,14 @@ Attribute<T, L, S, N>::Attribute(const T &val) throw() : S<T>(val)
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
-Attribute<T, L, S, N>::Attribute(const Attribute &other) throw() : S<T>(other)
+Attribute<T, L, S, N>::Attribute(const Attribute &other) throw() : S<T>(other.value)
 {
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
 T Attribute<T, L, S, N>::Get() const throw()
 {
+    __assume(this != 0);
     return Detail::StorageAccess<S, T>::GetVal(static_cast<const S<T> *>(this));
 }
 
@@ -561,7 +647,7 @@ template <class T, template <class> class L, template <class> class S, class N> 
 template <class T, template <class> class L, template <class> class S, class N>
 bool Attribute<T, L, S, N>::HasMember(unsigned int id)
 {
-    return L<T>::HasMemberPolicy(GetValueAddress(), id);
+    return Detail::LookupQuery<L, T>::HasMember(this, id);
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
@@ -587,13 +673,13 @@ void Attribute<T, L, S, N>::SetMemberName(void *name, unsigned int id)
 template <class T, template <class> class L, template <class> class S, class N>
 unsigned int Attribute<T, L, S, N>::GetMemberId(void *name)
 {
-    return L<T>::GetMemberIdPolicy(GetValueAddress(), name);
+    return Detail::LookupQuery<L, T>::GetMemberId(this, name);
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
 void *Attribute<T, L, S, N>::GetMemberName(unsigned int id)
 {
-    return this->GetMemberNamePolicy(GetValueAddress(), id);
+    return Detail::LookupQuery<L, T>::GetMemberName(this, id);
 }
 
 template <class T, template <class> class L, template <class> class S, class N> bool Attribute<T, L, S, N>::vf20()
@@ -659,13 +745,13 @@ bool Attribute<T, L, S, N>::SetFromAttribute(void *other)
 template <class T, template <class> class L, template <class> class S, class N>
 int Attribute<T, L, S, N>::GetMemberCount()
 {
-    return L<T>::GetMemberCountPolicy(GetValueAddress());
+    return L<T>::GetMemberCountPolicy(this->StoragePtr());
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
 void *Attribute<T, L, S, N>::CreateMemberIterator()
 {
-    return L<T>::CreateMemberIteratorPolicy(GetValueAddress());
+    return L<T>::CreateMemberIteratorPolicy(this->StoragePtr());
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
@@ -677,7 +763,7 @@ Messages::Observable *Attribute<T, L, S, N>::GetObservable()
 
 template <class T, template <class> class L, template <class> class S, class N> void *Attribute<T, L, S, N>::GetOwner()
 {
-    return L<T>::GetOwnerPolicy(GetValueAddress());
+    return L<T>::GetOwnerPolicy(this->StoragePtr());
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
@@ -688,6 +774,7 @@ void Attribute<T, L, S, N>::RefreshData()
 template <class T, template <class> class L, template <class> class S, class N>
 Attribute<T, L, S, N> *Attribute<T, L, S, N>::Set(typename AttributeArg<T>::Type newValue)
 {
+    __assume(this != 0);
     if (Detail::StorageAccess<S, T>::SetVal(static_cast<S<T> *>(this), newValue))
     {
         ObserverNotification::TailCallNotifyObservers(this);
@@ -707,7 +794,7 @@ Attribute<ECBase::ECDynArray<E>, L, S, N>::Attribute(const T &val) : S<T>(val)
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
-Attribute<ECBase::ECDynArray<E>, L, S, N>::Attribute(const Attribute &other) : S<T>(other)
+Attribute<ECBase::ECDynArray<E>, L, S, N>::Attribute(const Attribute &other) : S<T>(other.value)
 {
 }
 
@@ -844,7 +931,7 @@ int Attribute<ECBase::ECDynArray<E>, L, S, N>::GetMemberCount()
 template <class E, template <class> class L, template <class> class S, class N>
 void *Attribute<ECBase::ECDynArray<E>, L, S, N>::CreateMemberIterator()
 {
-    return L<T>::CreateMemberIteratorPolicy(GetValueAddress());
+    return L<T>::CreateMemberIteratorPolicy(this->StoragePtr());
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
@@ -857,7 +944,7 @@ Messages::Observable *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetObservable()
 template <class E, template <class> class L, template <class> class S, class N>
 void *Attribute<ECBase::ECDynArray<E>, L, S, N>::GetOwner()
 {
-    return L<T>::GetOwnerPolicy(GetValueAddress());
+    return L<T>::GetOwnerPolicy(this->StoragePtr());
 }
 
 template <class E, template <class> class L, template <class> class S, class N>
@@ -884,7 +971,7 @@ Attribute<ECBase::ECString, L, S, N>::Attribute(const ECBase::ECString &val) : S
 }
 
 template <template <class> class L, template <class> class S, class N>
-Attribute<ECBase::ECString, L, S, N>::Attribute(const Attribute &other) : S<ECBase::ECString>(other)
+Attribute<ECBase::ECString, L, S, N>::Attribute(const Attribute &other) : S<ECBase::ECString>(other.value)
 {
 }
 
@@ -909,7 +996,7 @@ ECBase::ECString *Attribute<ECBase::ECString, L, S, N>::Get() const
 template <template <class> class L, template <class> class S, class N>
 void *Attribute<ECBase::ECString, L, S, N>::FindMember(unsigned int id)
 {
-    return L<ECBase::ECString>::FindMemberPolicy(GetValueAddress(), id);
+    return L<ECBase::ECString>::FindMemberPolicy(this->StoragePtr(), id);
 }
 
 template <template <class> class L, template <class> class S, class N>
@@ -920,39 +1007,39 @@ Attribute<ECBase::ECString, L, S, N>::~Attribute()
 template <template <class> class L, template <class> class S, class N>
 bool Attribute<ECBase::ECString, L, S, N>::HasMember(unsigned int id)
 {
-    return L<ECBase::ECString>::HasMemberPolicy(GetValueAddress(), id);
+    return Detail::LookupQuery<L, ECBase::ECString>::HasMember(this, id);
 }
 
 template <template <class> class L, template <class> class S, class N>
 void Attribute<ECBase::ECString, L, S, N>::AddMember(unsigned int id, void *member)
 {
-    L<ECBase::ECString>::AddMemberPolicy(GetValueAddress(), id, member);
+    L<ECBase::ECString>::AddMemberPolicy(this->StoragePtr(), id, member);
     NotifyObservers();
 }
 
 template <template <class> class L, template <class> class S, class N>
 void Attribute<ECBase::ECString, L, S, N>::RemoveMember(unsigned int id)
 {
-    L<ECBase::ECString>::RemoveMemberPolicy(GetValueAddress(), id);
+    L<ECBase::ECString>::RemoveMemberPolicy(this->StoragePtr(), id);
     NotifyObservers();
 }
 
 template <template <class> class L, template <class> class S, class N>
 void Attribute<ECBase::ECString, L, S, N>::SetMemberName(void *name, unsigned int id)
 {
-    L<ECBase::ECString>::SetMemberNamePolicy(GetValueAddress(), name, id);
+    L<ECBase::ECString>::SetMemberNamePolicy(this->StoragePtr(), name, id);
 }
 
 template <template <class> class L, template <class> class S, class N>
 unsigned int Attribute<ECBase::ECString, L, S, N>::GetMemberId(void *name)
 {
-    return L<ECBase::ECString>::GetMemberIdPolicy(GetValueAddress(), name);
+    return Detail::LookupQuery<L, ECBase::ECString>::GetMemberId(this, name);
 }
 
 template <template <class> class L, template <class> class S, class N>
 void *Attribute<ECBase::ECString, L, S, N>::GetMemberName(unsigned int id)
 {
-    return this->GetMemberNamePolicy(GetValueAddress(), id);
+    return Detail::LookupQuery<L, ECBase::ECString>::GetMemberName(this, id);
 }
 
 template <template <class> class L, template <class> class S, class N> bool Attribute<ECBase::ECString, L, S, N>::vf20()
@@ -1017,13 +1104,13 @@ bool Attribute<ECBase::ECString, L, S, N>::SetFromAttribute(void *other)
 template <template <class> class L, template <class> class S, class N>
 int Attribute<ECBase::ECString, L, S, N>::GetMemberCount()
 {
-    return L<ECBase::ECString>::GetMemberCountPolicy(GetValueAddress());
+    return L<ECBase::ECString>::GetMemberCountPolicy(this->StoragePtr());
 }
 
 template <template <class> class L, template <class> class S, class N>
 void *Attribute<ECBase::ECString, L, S, N>::CreateMemberIterator()
 {
-    return L<ECBase::ECString>::CreateMemberIteratorPolicy(GetValueAddress());
+    return L<ECBase::ECString>::CreateMemberIteratorPolicy(this->StoragePtr());
 }
 
 template <template <class> class L, template <class> class S, class N>
@@ -1036,7 +1123,7 @@ Messages::Observable *Attribute<ECBase::ECString, L, S, N>::GetObservable()
 template <template <class> class L, template <class> class S, class N>
 void *Attribute<ECBase::ECString, L, S, N>::GetOwner()
 {
-    return L<ECBase::ECString>::GetOwnerPolicy(GetValueAddress());
+    return L<ECBase::ECString>::GetOwnerPolicy(this->StoragePtr());
 }
 
 template <template <class> class L, template <class> class S, class N>
@@ -1057,6 +1144,8 @@ Attribute<ECBase::ECString, L, S, N> *Attribute<ECBase::ECString, L, S, N>::Set(
 }
 
 // Explicit specialization declarations for builtin-type custom policies defined in src/Data/.
+template <>
+__declspec(noinline) short Attribute<short, NoMemberLookup, InternalStorage, ObserverNotification>::Get() const throw();
 template <> int *Attribute<float, NoMemberLookup, InternalStorage, ObserverNotification>::GetTypeTag();
 
 template <>

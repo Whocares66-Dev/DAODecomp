@@ -11,6 +11,9 @@ extern NullAttribute g_nullAttribute;
 template <class T> class PointerArrayMemberIteratorImpl : public MemberIteratorImpl
 {
   public:
+    PointerArrayMemberIteratorImpl()
+    {
+    }
     virtual void MoveNext()
     {
         ++index;
@@ -91,13 +94,16 @@ template <class A> class IndexedPointerMemberLookup
     }
     static void *CreateMemberIteratorPolicy(A *array)
     {
-        PointerArrayMemberIteratorImpl<A> *it = new PointerArrayMemberIteratorImpl<A>();
+        typedef PointerArrayMemberIteratorImpl<A> Impl;
+        Impl *it = static_cast<Impl *>(::operator new(sizeof(Impl)));
         if (it != 0)
         {
+            it->Impl::PointerArrayMemberIteratorImpl();
             it->view = array;
             it->index = 0;
+            return it;
         }
-        return it;
+        return 0;
     }
     static void *GetOwnerPolicy(A *)
     {
@@ -164,13 +170,20 @@ template <class A> class IndexedPointerMemberLookup<A *>
     }
     static void *CreateMemberIteratorPolicy(A **p)
     {
-        PointerArrayMemberIteratorImpl<A> *it = new PointerArrayMemberIteratorImpl<A>();
-        if (it != 0)
+        A *obj = *p;
+        if (obj != 0)
         {
-            it->view = *p;
-            it->index = 0;
+            typedef PointerArrayMemberIteratorImpl<A> Impl;
+            Impl *it = static_cast<Impl *>(::operator new(sizeof(Impl)));
+            if (it != 0)
+            {
+                it->Impl::PointerArrayMemberIteratorImpl();
+                it->view = obj;
+                it->index = 0;
+                return it;
+            }
         }
-        return it;
+        return 0;
     }
     static void *GetOwnerPolicy(A **)
     {
