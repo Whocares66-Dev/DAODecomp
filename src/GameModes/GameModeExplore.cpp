@@ -155,6 +155,7 @@
 #include "World/HitResult.h"
 #include "ClampedUnitFloat.h"
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 template <class T, template <class> class Lookup>
 static __forceinline void SetPopupAttribute(SmartData::Attribute<T, Lookup> &attribute,

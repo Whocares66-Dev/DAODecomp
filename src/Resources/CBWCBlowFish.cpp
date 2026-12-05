@@ -6,6 +6,7 @@
 #include "dao_vc8_intrin.h"
 #include <stdlib.h>
 #include <string.h>
+#pragma hdrstop
 
 // The byte conversion preserves ECX for the out-of-line round function.
 __declspec(noinline) unsigned char CBWCBlowFish::FUN_004E2060(unsigned int word)

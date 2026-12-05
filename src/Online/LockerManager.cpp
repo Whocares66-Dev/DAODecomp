@@ -29,6 +29,7 @@ void OnlineDebugOutput(int, const char *);
 #include "ECFileAccess/ImageTextInfo.h"
 #include "Multithreading/ScopedLock.h"
 #include "LocString.h"
+#pragma hdrstop
 
 namespace DirtySDK
 {
@@ -372,6 +373,9 @@ void LockerManager::ShowTransferProgress(void *transfer, int unused, unsigned ch
         }
     }
 }
+
+// FUNCTION: 0x00491A90 std::vector<LockerUploadRequest>::size
+template std::vector<LockerUploadRequest>::size_type std::vector<LockerUploadRequest>::size() const;
 
 #pragma strict_gs_check(push, on)
 

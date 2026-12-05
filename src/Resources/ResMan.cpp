@@ -13,6 +13,7 @@
 #include "Multithreading/ThreadManager.h"
 #include "Resource.h"
 #include "dao_vc8_intrin.h"
+#pragma hdrstop
 
 namespace ECBase
 {

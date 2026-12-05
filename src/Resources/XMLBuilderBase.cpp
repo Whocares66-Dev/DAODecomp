@@ -4,6 +4,7 @@
 #include "WideStringStream.h"
 
 #include "XMLParser2/ExpatApi.h"
+#pragma hdrstop
 
 // FUNCTION: 0x00472490
 void __cdecl XMLParser2::XMLBuilderBase::CharacterDataCallback(void *userData, const wchar_t *text, int count)

@@ -31,6 +31,7 @@
 #include "SmartData/TokenManager.h"
 #include "UpdateGameMessage.h"
 #include "Messages/DataStream.h"
+#pragma hdrstop
 
 Messages::ClassInfo PRCGUIShared::s_classInfo = {-1, 0};
 

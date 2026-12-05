@@ -3,6 +3,7 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/Field.h"
+#pragma hdrstop
 
 static __forceinline void SetList(Gff4::ListReader &list, unsigned int firstOffset, unsigned int secondOffset,
                                   const Gff4::ImageHeader *image, unsigned int size, unsigned int type)

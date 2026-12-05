@@ -10,6 +10,7 @@
 #include "Gff4/StructReader.h"
 #include "ECResMan/ResMan.h"
 #include "Resource.h"
+#pragma hdrstop
 
 extern const int DAT_00AF0464;
 

@@ -75,6 +75,7 @@ void OnlineDebugOutput(int, const char *);
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
 #include "IniFile.h"
+#pragma hdrstop
 
 // The section owns a list whose fallback is passed to its constructor by value.
 template <> inline ListDefault::pair() : first(), second(ECBase::ECString())

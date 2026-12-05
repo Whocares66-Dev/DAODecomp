@@ -3,6 +3,7 @@
 
 #include "ECResMan/ResMan.h"
 #include <stddef.h>
+#pragma hdrstop
 
 namespace ECMemory
 {

@@ -1,4 +1,5 @@
 #include "SmartData/NullAttribute.h"
+#pragma hdrstop
 
 extern ECBase::ECString g_emptyString;
 

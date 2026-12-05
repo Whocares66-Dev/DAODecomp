@@ -3,6 +3,7 @@
 
 #include "C2DASource.h"
 #include "M2DA.h"
+#pragma hdrstop
 
 template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 

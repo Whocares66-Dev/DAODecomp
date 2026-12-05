@@ -5,14 +5,6 @@
 
 std::wistream &__cdecl FUN_004D29F0(std::wistream &stream, unsigned char &value);
 
-// From src/Data/0x0062BA50_SmartData_Attribute_operator.cpp
-typedef SmartData::Attribute<class AbilityInstance *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification>
-    AbilityAttr;
-
-// FUNCTION: 0x0062BA50 SmartData::operator==<AbilityInstance *,SmartData::PointerMemberLookup>
-template bool SmartData::operator==(const AbilityAttr &, const AbilityAttr &);
-
 namespace SmartData
 {
 

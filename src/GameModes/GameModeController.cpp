@@ -76,6 +76,7 @@
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ICamera.h"
 #include "Renderer/ShaderParameter.h"
+#pragma hdrstop
 
 bool IsLogSuppressed();
 

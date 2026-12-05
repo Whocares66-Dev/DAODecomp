@@ -36,6 +36,7 @@
 #include "LockerUploadRequest.h"
 #include "OnlineFeatures.h"
 #include "PopupData.h"
+#pragma hdrstop
 
 namespace CharGen
 {

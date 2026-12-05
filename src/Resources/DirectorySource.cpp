@@ -13,6 +13,7 @@
 #include "ECResMan/ResMan.h"
 #include "ECResMan/TypeList.h"
 #include <intrin.h>
+#pragma hdrstop
 
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 

@@ -9,6 +9,7 @@
 #include "G2DA.h"
 #include "M2DA.h"
 #include <algorithm>
+#pragma hdrstop
 
 extern ECBase::ECString g_emptyString;
 

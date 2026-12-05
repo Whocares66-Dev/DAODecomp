@@ -21,36 +21,3 @@ LockerDownloadRequest::LockerDownloadRequest()
 LockerDownloadRequest::~LockerDownloadRequest()
 {
 }
-
-// From src/Online/0x004914C0_LockerManager_AcquireLockerUrl.cpp
-
-void OnlineDebugOutput(int, const char *);
-
-class IC
-{
-  public:
-    virtual void vf00();
-    virtual void vf04(Fesl::TxnPacket *a, Fesl::TxnPacket *b, int c);
-};
-
-class IB
-{
-  public:
-    virtual IC *vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C(Fesl::TxnPacket *d);
-};
-
-ServiceHubImpl *FUN_0041E250();
-
-// FUNCTION: 0x00491A90 std::vector<LockerUploadRequest>::size
-template std::vector<LockerUploadRequest>::size_type std::vector<LockerUploadRequest>::size() const;

@@ -14,6 +14,7 @@
 #include "EC/ChunkManager.h"
 #include "IRoomLayout.h"
 #include "Math/Vector4f.h"
+#pragma hdrstop
 
 extern CClientExoApp *g_clientExoApp;
 

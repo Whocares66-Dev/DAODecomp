@@ -29,6 +29,7 @@
 #include "EngineServices.h"
 #include "ECLog.h"
 #include "ECFileAccess/Aliases.h"
+#pragma hdrstop
 
 void operator delete(void *p) throw();
 

@@ -43,6 +43,7 @@
 #include "Renderer/FrameBufferEffects.h"
 #include "ECLog.h"
 #include "EngineServices.h"
+#pragma hdrstop
 
 Messages::ClassInfo GameModeMovie::s_classInfo = {-1, 0};
 

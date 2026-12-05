@@ -4,6 +4,7 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/FieldIds.h"
 #include <wchar.h>
+#pragma hdrstop
 
 extern const unsigned int DAT_00AF046C;
 

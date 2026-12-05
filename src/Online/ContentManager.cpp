@@ -20,6 +20,7 @@
 #include "PopupData.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "SmartData/TokenManager.h"
+#pragma hdrstop
 
 Messages::ClassInfo ContentManager::s_classInfo = {-1, 0};
 
