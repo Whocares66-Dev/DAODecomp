@@ -1,3 +1,4 @@
+#include "PCH/AIPCH.h"
 #include "ClientAIMaster.h"
 #include "CVirtualMachine.h"
 #include <list>
@@ -17,7 +18,6 @@
 #include "Animation/AnimationManager.h"
 #include "ECBase/ECString.h"
 #include "ECStack.h"
-#pragma hdrstop
 
 extern CVirtualMachine *g_VirtualMachine;
 

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A48570..0x00A48E30 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AIPCH.h"
 #include "Pathfinding/AreaGridMap.h"
 #include "Pathfinding/Grid.h"
 #include "Pathfinding/MapAbstraction.h"
@@ -15,7 +16,6 @@
 #include <string>
 #include <intrin.h>
 #include <xmmintrin.h>
-#pragma hdrstop
 
 extern const double DAT_00AE7FF0;
 

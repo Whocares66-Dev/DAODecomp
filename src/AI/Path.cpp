@@ -1,11 +1,11 @@
 // The original translation unit of the object 0x00A474A0..0x00A48570 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AIPCH.h"
 #include "Pathfinding/Path.h"
 #include "Pathfinding/PathBase.h"
 #include "Pathfinding/PathFollower.h"
 #include <stddef.h>
-#pragma hdrstop
 
 static __forceinline int PointCount(ECBase::ECDynArray<Vector3> &a)
 {

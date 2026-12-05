@@ -4,6 +4,7 @@
 // The original translation unit of the object 0x00A48E30..0x00A49C70 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AIPCH.h"
 #include "Pathfinding/AreaGridMap.h"
 #include "Pathfinding/Grid.h"
 #include <intrin.h>
@@ -19,7 +20,6 @@
 #include "GraphicsStructures/Object.h"
 #include "ECBase/ECDynArray.h"
 #include <limits>
-#pragma hdrstop
 
 namespace ECBase
 {

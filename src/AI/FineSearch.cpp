@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A53640..0x00A55820 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AIPCH.h"
 #include "Pathfinding/NodeWordTable.h"
 #include "Pathfinding/FineSearch.h"
 #include "Pathfinding/FineSearchBase.h"
@@ -12,7 +13,6 @@
 #include <string.h>
 #include <stddef.h>
 #include <xmmintrin.h>
-#pragma hdrstop
 
 namespace
 {

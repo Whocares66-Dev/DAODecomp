@@ -1,3 +1,4 @@
+#include "PCH/AIPCH.h"
 #include "Pathfinding/AbstractSearch.h"
 namespace Pathfinding
 {
