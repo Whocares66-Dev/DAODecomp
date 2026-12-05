@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00461F40..0x004655A0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00461EB0..0x004655A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 // Scene headers supply their own VC8 container layouts.
@@ -6,74 +6,58 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MATH_POINTUA4F_ORIGIN_OUT_OF_LINE // HACK(0x004625D0)
-#include "Renderer/ObjectNodeLightReference.h"
-extern template
-    __declspec(noinline) std::vector<General::SafePointer<Renderer::ObjectNodeLightReference> *>::vector(size_type);
-#include "Renderer/LightManagerDefault.h"
-#undef DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
-#include "GraphicsStructures/ObjectNodePointLight.h"
-#include "Math/Sphere.h"
-#include "Math/Vector3f.h"
-#include "Math/PointUA4f.h"
-#include "Math/Vector4f.h"
-#include "Math/Float4.h"
-#include <xmmintrin.h>
-#include <math.h>
-#include "Math/Point4f.h"
-#include "Math/VectorUA4f.h"
+#include "Quaternion.h"
 #include "Renderer/LightList.h"
 #include "Renderer/LightGroup.h"
 #include "Renderer/LightSlot.h"
+#include "Renderer/ObjectNodeLightReference.h"
 #include "Renderer/Renderer.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNodeLight.h"
+#include "GraphicsStructures/ObjectNodePointLight.h"
 #include "FixedArray.h"
-#include "Multithreading/Mutex.h"
-#include "Graphics/GraphicsDriver.h"
-#include "Renderer/SubmissionQueueNULL.h"
-#include "Renderer/IUmbraRenderer.h"
-#include "Renderer/EclipseUmbraServices.h"
-#include "Renderer/EclipseToolsetUmbraServices.h"
-#include "Umbra/Library.h"
-#include "Graphics/RenderTarget.h"
-#include "Graphics/Texture.h"
-#include "General/SafePointer.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECString.h"
-#include "VC8StringOperations.h"
-#include "Renderer/FBVector4fResource.h"
-#include "Renderer/FBFloat32Resource.h"
-#include "Renderer/FBBackbufferResource.h"
-#include "Renderer/FBEclipseResource.h"
-#include "Renderer/FBTextureResource.h"
-#include "Renderer/FBRenderTargetResource.h"
-#include "Console/Console.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "Graphics/MaterialObjectManager.h"
-#include "GraphicsStructures/Font.h"
-#include "Renderer/MoviePlayerInternal.h"
-#include "TexManager/TextureManager.h"
-#include "EclipseGame.h"
-#include "Renderer/ICameraInternal.h"
-#include "Renderer/RenderContext.h"
-#include "SpeedTree.h"
-#include "Renderer/ShaderParameter.h"
-#include "Graphics/MaterialManager.h"
-#include "Physics/DebugLineBatch.h"
-#include "Physics/PhysicsManager.h"
-#include "CClientOptions.h"
-#include "Graphics/GraphicsCapabilitiesDriver.h"
-#include "Gff4/StructReader.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/ValueRef.h"
-#include "Renderer/FrameBufferEffect.h"
-#include "Renderer/FrameBufferEffects.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include <vector>
-#include "Quaternion.h"
-#include <windows.h>
-#include <Renderer/FBEffectRequest.h>
+#include "Renderer/LightManagerDefault.h"
+#include "Math/Vector3f.h"
+
+typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
+
+namespace Renderer
+{
+template <class T> static __forceinline T &AtOrEmpty(std::vector<T> &v, unsigned index)
+{
+    if (index < v.size())
+    {
+        return v[index];
+    }
+    return ECBase::ECDynArray<T>::s_default;
+}
+
+typedef General::SafePointer<ObjectNodeLightReference> LightRef;
+
+inline bool LightList::LightBefore::operator()(LightRef &left, LightRef &right) const
+{
+    return LightList::LightBefore(left.Get()->node, right.Get()->node);
+}
+
+} // namespace Renderer
+
+static inline bool ContainsLightId(const FixedArray<int> &subset, int id)
+{
+    unsigned total = subset.count;
+    const int *ids = subset.Data();
+    for (unsigned i = 0; i < total; ++i)
+    {
+        int candidate = ids[i];
+        if (candidate == id)
+            return true;
+        if (candidate > id)
+            return false;
+    }
+    return false;
+}
+
+#undef DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
+#include "Math/Sphere.h"
 
 extern int g_graphicsDetailLevel;
 
@@ -111,9 +95,10 @@ namespace Vector4f
 {
 namespace UnitW
 {
-// Inline copies of Math::Vector4f::UnitW's guarded (0, 0, 0, 1) (0x00C1EEF0, guard 0x00C1EF00).
-Math::Float4 s_vector;
-unsigned s_guard;
+extern Math::Float4 s_vector;
+
+extern unsigned s_guard;
+
 } // namespace UnitW
 
 } // namespace Vector4f
@@ -160,13 +145,6 @@ __declspec(align(16)) struct Aligned4f
     float v[4];
 };
 
-// FUNCTION: 0x00461F10
-void Renderer::LightList::SetLimits(int count, bool (*score)(const void *, const void *))
-{
-    unk0[1] = count;
-    unk0[0] = (int)score;
-}
-
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 typedef ECBase::ECDynArray<GraphicsStructures::ILight *> LightVector;
@@ -185,6 +163,113 @@ __forceinline int LightDomain(GraphicsStructures::ILight *p)
     return ((LightFn *)(*(void ***)p))[5](p);
 }
 
+extern template
+    __declspec(noinline) std::vector<General::SafePointer<Renderer::ObjectNodeLightReference> *>::vector(size_type);
+
+#include "Math/PointUA4f.h"
+#include "Math/Vector4f.h"
+#include "Math/Float4.h"
+#include <xmmintrin.h>
+#include <math.h>
+#include "Math/Point4f.h"
+#include "Math/VectorUA4f.h"
+#include "Multithreading/Mutex.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Renderer/SubmissionQueueNULL.h"
+#include "Renderer/IUmbraRenderer.h"
+#include "Renderer/EclipseUmbraServices.h"
+#include "Renderer/EclipseToolsetUmbraServices.h"
+#include "Umbra/Library.h"
+#include "Graphics/RenderTarget.h"
+#include "Graphics/Texture.h"
+#include "General/SafePointer.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "VC8StringOperations.h"
+#include "Renderer/FBVector4fResource.h"
+#include "Renderer/FBFloat32Resource.h"
+#include "Renderer/FBBackbufferResource.h"
+#include "Renderer/FBEclipseResource.h"
+#include "Renderer/FBTextureResource.h"
+#include "Renderer/FBRenderTargetResource.h"
+#include "Console/Console.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "GraphicsStructures/Font.h"
+#include "Renderer/MoviePlayerInternal.h"
+#include "TexManager/TextureManager.h"
+#include "EclipseGame.h"
+#include "Renderer/ICameraInternal.h"
+#include "Renderer/RenderContext.h"
+#include "SpeedTree.h"
+#include "Renderer/ShaderParameter.h"
+#include "Graphics/MaterialManager.h"
+#include "Physics/DebugLineBatch.h"
+#include "Physics/PhysicsManager.h"
+#include "CClientOptions.h"
+#include "Graphics/GraphicsCapabilitiesDriver.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/ValueRef.h"
+#include "Renderer/FrameBufferEffect.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include <vector>
+#include <windows.h>
+#include <Renderer/FBEffectRequest.h>
+
+namespace Math
+{
+namespace
+{
+namespace Vector4f
+{
+namespace UnitW
+{
+// Inline copies of Math::Vector4f::UnitW's guarded (0, 0, 0, 1) (0x00C1EEF0, guard 0x00C1EF00).
+Math::Float4 s_vector;
+
+unsigned s_guard;
+
+} // namespace UnitW
+
+} // namespace Vector4f
+
+} // namespace
+
+} // namespace Math
+
+// FUNCTION: 0x00461EB0
+bool __cdecl Renderer::LightList::LightBefore(const void *a, const void *b)
+{
+    const GraphicsStructures::ObjectNodeLight *pa = static_cast<const GraphicsStructures::ObjectNodeLight *>(a);
+    const GraphicsStructures::ObjectNodeLight *pb = static_cast<const GraphicsStructures::ObjectNodeLight *>(b);
+    if (pa->priority == 1 && pb->priority == 0)
+        return true;
+    if (pa->priority != 0 || pb->priority != 1)
+    {
+        if (pa->version < pb->version)
+            return true;
+        if (pa->version <= pb->version && pa->score > pb->score)
+            return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x00461F10
+void Renderer::LightList::SetLimits(int count, bool (*score)(const void *, const void *))
+{
+    unk0[1] = count;
+    unk0[0] = (int)score;
+}
+
+// FUNCTION: 0x00461F20
+int Renderer::LightList::AdvanceGroupFades(LightGroup &group, bool atOnce)
+{
+    return group.AdvanceFades(atOnce);
+}
+
 namespace
 {
 class StaticVectorUA4f : public Math::VectorUA4f
@@ -199,43 +284,6 @@ class StaticVectorUA4f : public Math::VectorUA4f
 };
 
 } // namespace
-
-typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
-
-namespace Renderer
-{
-template <class T> static __forceinline T &AtOrEmpty(std::vector<T> &v, unsigned index)
-{
-    if (index < v.size())
-    {
-        return v[index];
-    }
-    return ECBase::ECDynArray<T>::s_default;
-}
-
-typedef General::SafePointer<ObjectNodeLightReference> LightRef;
-
-inline bool LightList::LightBefore::operator()(LightRef &left, LightRef &right) const
-{
-    return LightList::LightBefore(left.Get()->node, right.Get()->node);
-}
-
-} // namespace Renderer
-
-static inline bool ContainsLightId(const FixedArray<int> &subset, int id)
-{
-    unsigned total = subset.count;
-    const int *ids = subset.Data();
-    for (unsigned i = 0; i < total; ++i)
-    {
-        int candidate = ids[i];
-        if (candidate == id)
-            return true;
-        if (candidate > id)
-            return false;
-    }
-    return false;
-}
 
 #undef FindResource
 
@@ -344,10 +392,6 @@ void ShutdownUmbra();
 
 typedef General::SafePointer<ObjectNodeLightReference> LightReference;
 
-} // namespace Renderer
-
-namespace Renderer
-{
 struct LightSlotLess
 {
     bool operator()(LightSlot *left, LightSlot *right) const
@@ -412,6 +456,13 @@ void Renderer::LightManagerDefault::NextFrame()
 // FUNCTION: 0x00461FA0 Math::Vector4f::operator=
 extern __declspec(selectany) Math::Vector4f &(Math::Vector4f::*const g_vector4fAssignment)(const Math::Vector4f &) =
     &Math::Vector4f::operator=;
+
+extern __declspec(selectany) float(__cdecl *const g_emit_Vector4f_Distance)(
+    const Math::Vector4f &, const Math::Vector4f &) = &Math::Vector4f::Distance;
+
+// The header's inline UnitW, emitted here out of line.
+// FUNCTION: 0x00461FD0 Math::Vector4f::UnitW
+extern __declspec(selectany) const Math::Vector4f *(__cdecl *const g_vector4fUnitW)() = &Math::Vector4f::UnitW;
 
 // From src/Core/0x00462010_Math_Vector4f_ScaledXYZ.cpp
 // FUNCTION: 0x00462010
@@ -831,6 +882,8 @@ Renderer::LightList::~LightList()
 Renderer::LightManagerDefault::~LightManagerDefault()
 {
 }
+
+// FUNCTION: 0x00463DB0 std::vector<General::SafePointer<Renderer::ObjectNodeLightReference>>::push_back
 
 // FUNCTION: 0x00463E40
 void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStorage, bool layoutChanged,
@@ -1462,8 +1515,6 @@ void Renderer::LightManagerDefault::ChooseLightsOf(LightSourceObject *volatile o
         ChooseForMoving((Graphics::IRenderableNode **)&obj, &sunDirection, &sunColorFigures, false);
     }
 }
-
-// FUNCTION: 0x00463DB0 std::vector<General::SafePointer<Renderer::ObjectNodeLightReference>>::push_back
 
 // the exe folds this body with Graphics::ISceneSubManager::OnObjectEvent (0x00810D30)
 void Renderer::LightManagerDefault::OnObjectEvent(void *object, int kind)

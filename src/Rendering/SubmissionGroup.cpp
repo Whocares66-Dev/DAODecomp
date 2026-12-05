@@ -1,3 +1,8 @@
+// The original translation unit of the object 0x0046E9F0..0x0046F080 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "Renderer/ADAttributeAffinity.h"
+#include "Graphics/IRenderableNode.h"
 #include "Renderer/SubmissionGroup.h"
 #include "Renderer/SQObject.h"
 #include "IRoomLayout.h"
@@ -5,20 +10,48 @@
 // These dependencies are private to the group's implementation. Publishing
 // them conflicts with the queue program's matched string and array
 // declarations.
+
 namespace std
 {
 template <> basic_string<wchar_t>::~basic_string();
-} // namespace std
+
+}
+
 __forceinline int Renderer::SubmissionGroup::SizeOf() const
 {
     return _Myfirst == 0 ? 0 : ((char *)_Mylast - (char *)_Myfirst) >> 2;
 }
+
 int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
+
 static __forceinline Renderer::ExclusionDirective **Data(std::vector<Renderer::ExclusionDirective *> &v)
 {
     if (v.size() != 0)
         return &*v.begin();
     return 0;
+}
+
+// From src/Rendering/0x0046E9F0_Renderer_ADAttributeAffinity_Matches.cpp
+// FUNCTION: 0x0046E9F0
+bool Renderer::ADAttributeAffinity::Matches(void *node)
+{
+    return (attributeMask & ((Graphics::IRenderableNode *)node)->flags) ? true : false;
+}
+
+Renderer::ADAttributeAffinity *CreateADAttributeAffinityForVerification()
+{
+    return new Renderer::ADAttributeAffinity;
+}
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+int Renderer::ADAttributeAffinity::GetKind()
+{
+    return 2;
+}
+
+int Renderer::IAffinityDirective::GetKind()
+{
+    return 10;
 }
 
 // FUNCTION: 0x0046EA00
@@ -125,64 +158,6 @@ bool Renderer::SubmissionGroup::HasIncludes()
     return false;
 }
 
-// FUNCTION: 0x0046ED30
-void Renderer::SubmissionGroup::DeleteAll()
-{
-    DeleteClasses(true);
-    ((ECBase::ECDynArray<void *> *)&unk10)->DeleteAll(true);
-}
-
-// FUNCTION: 0x0046ED50
-void Renderer::SubmissionGroup::MergeExclusion(ExclusionDirective *directive)
-{
-    int key = directive->GetId();
-    size_t n = unk10.size();
-    ExclusionDirective **p = Data(unk10);
-    for (size_t i = 0; i < n; ++i)
-    {
-        if (p[i]->GetId() == key)
-        {
-            p[i]->f0C(directive);
-            directive->f00(1);
-            return;
-        }
-    }
-    unk10.push_back(directive);
-}
-
-// FUNCTION: 0x0046EE50
-Renderer::SubmissionStage *Renderer::SubmissionGroup::AddClass()
-{
-    SubmissionStage *s = new SubmissionStage();
-    this->push_back(s);
-    return s;
-}
-
-#pragma inline_depth(0)
-// FUNCTION: 0x0046EED0
-Renderer::SubmissionGroup::~SubmissionGroup()
-{
-    DeleteAll();
-}
-
-#pragma inline_depth(255)
-// FUNCTION: 0x0046F040
-void Renderer::SubmissionGroup::AddExclusion(ExclusionDirective *directive)
-{
-    ExclusionDirective *copy = directive;
-    if (copy != 0)
-    {
-        _ReadWriteBarrier();
-        ExclusionDirective *d = copy;
-        if (d->IsMergeable())
-        {
-            MergeExclusion(d);
-            return;
-        }
-        unk10.push_back(directive);
-    }
-}
-
 template <> inline void std::vector<void *>::_Tidy() throw()
 {
     if (_Myfirst != 0)
@@ -217,6 +192,49 @@ void Renderer::SubmissionGroup::DeleteClasses(bool freeStorage)
     }
 }
 
+// FUNCTION: 0x0046ED30
+void Renderer::SubmissionGroup::DeleteAll()
+{
+    DeleteClasses(true);
+    ((ECBase::ECDynArray<void *> *)&unk10)->DeleteAll(true);
+}
+
+// FUNCTION: 0x0046ED50
+void Renderer::SubmissionGroup::MergeExclusion(ExclusionDirective *directive)
+{
+    int key = directive->GetId();
+    size_t n = unk10.size();
+    ExclusionDirective **p = Data(unk10);
+    for (size_t i = 0; i < n; ++i)
+    {
+        if (p[i]->GetId() == key)
+        {
+            p[i]->f0C(directive);
+            directive->f00(1);
+            return;
+        }
+    }
+    unk10.push_back(directive);
+}
+
+// FUNCTION: 0x0046EE50
+Renderer::SubmissionStage *Renderer::SubmissionGroup::AddClass()
+{
+    SubmissionStage *s = new SubmissionStage();
+    this->push_back(s);
+    return s;
+}
+
+#pragma inline_depth(0)
+
+// FUNCTION: 0x0046EED0
+Renderer::SubmissionGroup::~SubmissionGroup()
+{
+    DeleteAll();
+}
+
+#pragma inline_depth(255)
+
 // From src/Rendering/0x0046EF40_Renderer_SubmissionGroup_Classify.cpp
 // FUNCTION: 0x0046EF40
 bool Renderer::SubmissionGroup::Classify(void *node)
@@ -248,4 +266,21 @@ bool Renderer::SubmissionGroup::Classify(void *node)
         }
     }
     return false;
+}
+
+// FUNCTION: 0x0046F040
+void Renderer::SubmissionGroup::AddExclusion(ExclusionDirective *directive)
+{
+    ExclusionDirective *copy = directive;
+    if (copy != 0)
+    {
+        _ReadWriteBarrier();
+        ExclusionDirective *d = copy;
+        if (d->IsMergeable())
+        {
+            MergeExclusion(d);
+            return;
+        }
+        unk10.push_back(directive);
+    }
 }

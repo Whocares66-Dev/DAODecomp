@@ -288,5 +288,3 @@ bool AnimationTreeBuilder::WriteGff(void **outData, unsigned int *outSize, unsig
 }
 
 } // namespace Animation
-
-// FUNCTION: 0x0057F970 XMLParser2::IBuilder::~IBuilder

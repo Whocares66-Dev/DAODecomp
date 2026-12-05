@@ -1,6 +1,8 @@
+// The original translation unit of the object 0x00527280..0x0052BD90 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "IntLimits.h"
 #include "Eclipse/IGraphicsInternal.h"
-
 #include "CClientExoApp.h"
 #include "Console/Console.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
@@ -29,7 +31,9 @@
 #include "Renderer/ShaderParameter.h"
 #include "Renderer/ShadowMaps.h"
 #include "Renderer/SubmissionQueueNULL.h"
+
 bool IsLogSuppressed();
+
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
 #include "ResourceHandle.h"
@@ -45,59 +49,91 @@ bool IsLogSuppressed();
 void __cdecl FUN_00542970(bool value); // 0x00542970, the setter for the graphics option at 0x00BF7B74
 
 unsigned char g_gameRenderingEnabled;
+
 extern ECBase::ECString g_emptyString;
+
 unsigned int g_streamingThreadId = 0xffffffff;
+
 Graphics::MaterialPass *g_lastAppliedMaterialPass;
+
 extern const double g_aspectRatioSixteenByNine = 1.7777778f;
+
 GUI::ScaleformManager *g_scaleformManager;
+
 extern bool g_multiProcessorMode;
+
 bool g_fullscreen;
 
 namespace Multithreading
 {
 unsigned int GetCurrentThreadId();
+
 }
 
 namespace Renderer
 {
 void *__cdecl GetViewState();
+
 void __cdecl SelectDepthPath();
+
 void __cdecl BindMainRenderTarget(unsigned char flag);
+
 void __cdecl SetRenderTarget(void *, unsigned int);
+
 void ShutdownUmbra();
+
 void ReleaseDriverManagerObject();
+
 void SetLowEndHardwareMode(bool enabled);
+
 void AutoDetectVideoSettings();
+
 void InitUmbra(bool toolset);
+
 Renderer *CreateRenderer(Graphics::GraphicsDriver *, void *, void *, int, int, int, int, int, int, int, bool);
+
 Renderer *CreateOverlayRenderer(Renderer *);
+
 } // namespace Renderer
 
 namespace Graphics
 {
 void SetForceSimplePixelShader(bool value);
+
 void __cdecl SelectRenderThreadDriver(bool threaded);
+
 } // namespace Graphics
 
 namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements);
+
 void AdvanceFrameStamp();
+
 void ShutdownPrimitives();
+
 void CreateParticleVertexPools();
+
 void DestroyParticleVertexPools();
+
 void InitializePrimitives(Graphics::GraphicsDriver *driver, int font, int segments);
+
 void __cdecl ResetParticleVertexPools();
+
 void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vector4f *size, bool physics, int ownerId,
                                  bool flagA, bool flagB, float lifetime);
+
 Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, std::vector<float> *points,
                                                            ECBase::ECDynArray<unsigned int> *colours, bool physics);
+
 } // namespace GraphicsStructures
 
 namespace TexManager
 {
 void EnableAsyncLoading();
+
 void EnableTexturePool();
+
 } // namespace TexManager
 
 static __forceinline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,
@@ -137,6 +173,367 @@ static __forceinline Graphics::IBaseObject **ObjectEnd(ECBase::ECDynArray<Graphi
     return ObjectCount(objects) ? &*(objects.end() - 1) + 1 : 0;
 }
 
+#include "Graphics/GraphicsDriver.h"
+#include "IGUISystem.h"
+#include "GRenderer.h"
+#ifdef Yield
+#undef Yield
+#endif
+
+namespace Multithreading
+{
+void Yield();
+
+void __cdecl Sleep(unsigned int ms);
+
+} // namespace Multithreading
+
+#undef Yield
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+#include "dao_vc8_intrin.h"
+#include "Graphics/MaterialStateEntry.h"
+#include <windows.h>
+#include "ECBase/ECString.h"
+#include <vector>
+#include "Math/Matrix4x4f.h"
+#include "Math/Float4.h"
+#include "Renderer/RenderContext.h"
+#include "Renderer/FBFloat32Resource.h"
+#include "Graphics.h"
+#include "Graphics/IAnimatable.h"
+#include "Graphics/IRenderable.h"
+#include "Graphics/IRenderableNode.h"
+#include "Renderer/LightState.h"
+#include "Graphics/MaterialParam.h"
+#include "GraphicsStructures/ObjectNodeMesh.h"
+#include "Renderer/FBRenderTargetResource.h"
+#include "Renderer/ShadowMaps/Partition.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "GraphicsStructures/Object.h"
+#include "ECBase/ECDynArray.h"
+
+extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
+
+extern "C" void *__cdecl memcpy(void *dst, const void *src, size_t count);
+
+extern "C" wchar_t *__cdecl wcstok(wchar_t *string, const wchar_t *delimiters);
+
+void __cdecl _invalid_parameter_noinfo();
+
+extern float g_sceneFocalPlane;
+
+struct ColorValue
+{
+    float x, y, z, w;
+};
+
+namespace Renderer
+{
+namespace ShadowMaps
+{
+void *__cdecl GetCurrentPartition();
+
+struct ShaderBuffer;
+
+extern ShaderBuffer s_shaderBuffer;
+
+} // namespace ShadowMaps
+
+} // namespace Renderer
+
+namespace GraphicsStructures
+{
+class SpeedTreeInstance;
+
+}
+
+namespace SpeedTree
+{
+void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
+                                   unsigned int *outSize);
+
+void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned int *outSize);
+
+} // namespace SpeedTree
+
+extern unsigned char g_depthPassColorWrite;
+
+namespace Renderer
+{
+namespace ShadowMaps
+{
+void *__cdecl GetNearPartition();
+
+void *__cdecl GetFarPartition();
+
+} // namespace ShadowMaps
+
+void *__cdecl GetPreallocatedResource(int index);
+
+void *__cdecl GetColorCurveTextureRef();
+
+} // namespace Renderer
+
+namespace std
+{
+template __declspec(noinline) void vector<Math::Float4>::resize(size_type count);
+
+}
+
+__forceinline float *ConstAt0(std::vector<Math::Float4> &v)
+{
+    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
+    if (a.RawFirst() == 0 || a.RawLast() - a.RawFirst() == 0)
+        return (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
+    if (!((unsigned int)(a.RawLast() - a.RawFirst()) > 0u))
+        _invalid_parameter_noinfo();
+    return (float *)a.RawFirst();
+}
+
+__forceinline float *ConstAt1(std::vector<Math::Float4> &v)
+{
+    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
+    unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
+    return n > 1 ? (float *)(a.RawFirst() + 1) : (float *)&ECBase::ECDynArray<Math::VectorUA4f>::s_default;
+}
+
+__forceinline Math::Float4 *Data(std::vector<Math::Float4> &v)
+{
+    ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
+    unsigned n = a.RawFirst() == 0 ? 0 : a.RawLast() - a.RawFirst();
+    if (n)
+    {
+        Math::Float4 *ptr = a.RawFirst();
+        if (ptr > a.RawLast())
+            _invalid_parameter_noinfo();
+        if (ptr >= a.RawLast())
+            _invalid_parameter_noinfo();
+        return ptr;
+    }
+    else
+    {
+        return 0;
+    }
+}
+
+extern bool g_forceSimplePixelShader;
+
+extern bool g_materialGlobalFlag;
+
+extern unsigned int g_graphicsThreadId;
+
+extern bool g_multiProcessorMode;
+
+extern __m128 g_fogOverrideColor;
+
+extern float g_fogOverrideIntensity;
+
+extern float g_fogOverrideCap;
+
+extern float g_fogOverrideZenith;
+
+__forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
+{
+    if (i <= name.GetLength())
+        return name.textref()[i];
+    return 0;
+}
+
+struct __declspec(align(16)) MatrixStorage
+{
+    Math::Float4 row0, row1, row2, row3;
+};
+
+// Out of line in the exe for this element (0x004F8DC0), defined after
+// ProvideVector4Parameter, its caller.
+template <> void *ECBase::ECDynArray<Graphics::IAnimatableNode *>::At(unsigned int n);
+
+// Device state ids returned by Graphics::ParseDeviceStateName.
+enum DeviceStateId
+{
+    DS_ZENABLE = 0,
+    DS_FILLMODE = 1,
+    DS_SHADEMODE = 2,
+    DS_ZWRITEENABLE = 3,
+    DS_ALPHATESTENABLE = 4,
+    DS_SRCBLEND = 5,
+    DS_DESTBLEND = 6,
+    DS_CULLMODE = 7,
+    DS_ZFUNC = 8,
+    DS_ALPHAREF = 9,
+    DS_ALPHAFUNC = 10,
+    DS_ALPHABLENDENABLE = 11,
+    DS_FOGENABLE = 12,
+    DS_FOGCOLOR = 13,
+    DS_FOGTABLEMODE = 14,
+    DS_FOGSTART = 15,
+    DS_FOGEND = 16,
+    DS_FOGDENSITY = 17,
+    DS_RANGEFOGENABLE = 18,
+    DS_STENCILENABLE = 19,
+    DS_STENCILFAIL = 20,
+    DS_STENCILZFAIL = 21,
+    DS_STENCILPASS = 22,
+    DS_STENCILFUNC = 23,
+    DS_STENCILREF = 24,
+    DS_STENCILMASK = 25,
+    DS_STENCILWRITEMASK = 26,
+    DS_CLIPPING = 27,
+    DS_FOGVERTEXMODE = 28,
+    DS_CLIPPLANEENABLE = 29,
+    DS_MULTISAMPLEANTIALIAS = 30,
+    DS_MULTISAMPLEMASK = 31,
+    DS_COLORWRITEMASK = 32,
+    DS_BLENDOP = 33,
+    DS_SCISSORTESTENABLE = 34,
+    DS_SLOPESCALEDEPTHBIAS = 35,
+    DS_TWOSIDEDSTENCILMODE = 36,
+    DS_CCW_STENCILFAIL = 37,
+    DS_CCW_STENCILZFAIL = 38,
+    DS_CCW_STENCILPASS = 39,
+    DS_CCW_STENCILFUNC = 40,
+    DS_COLORWRITEMASK1 = 41,
+    DS_COLORWRITEMASK2 = 42,
+    DS_COLORWRITEMASK3 = 43,
+    DS_BLENDFACTOR = 44,
+    DS_SRGBWRITEENABLE = 45,
+    DS_DEPTHBIAS = 46,
+    DS_SEPARATEALPHABLENDENABLE = 47,
+    DS_SRCBLENDALPHA = 48,
+    DS_DESTBLENDALPHA = 49,
+    DS_BLENDOPALPHA = 50,
+};
+
+// Device state value tokens returned by Graphics::ParseDeviceStateValue.
+enum DeviceStateValueId
+{
+    ZBUFFERENABLE_FALSE = 0,
+    ZBUFFERENABLE_TRUE = 1,
+    ZBUFFER_USEW = 2,
+    FILL_POINT = 3,
+    FILL_WIREFRAME = 4,
+    FILL_SOLID = 5,
+    SHADE_FLAT = 6,
+    SHADE_GOURAUD = 7,
+    BLEND_ZERO = 8,
+    BLEND_ONE = 9,
+    BLEND_SRCCOLOR = 10,
+    BLEND_INVSRCCOLOR = 11,
+    BLEND_SRCALPHA = 12,
+    BLEND_INVSRCALPHA = 13,
+    BLEND_DESTALPHA = 14,
+    BLEND_INVDESTALPHA = 15,
+    BLEND_DESTCOLOR = 16,
+    BLEND_INVDESTCOLOR = 17,
+    BLEND_SRCALPHASAT = 18,
+    BLEND_BLENDFACTOR = 21,
+    BLEND_INVBLENDFACTOR = 22,
+    CULL_NONE = 23,
+    CULL_CW = 24,
+    CULL_CCW = 25,
+    CMP_NEVER = 26,
+    CMP_LESS = 27,
+    CMP_EQUAL = 28,
+    CMP_LESSEQUAL = 29,
+    CMP_GREATER = 30,
+    CMP_NOTEQUAL = 31,
+    CMP_GREATEREQUAL = 32,
+    CMP_ALWAYS = 33,
+    FOG_NONE = 34,
+    FOG_EXP = 35,
+    FOG_EXP2 = 36,
+    FOG_LINEAR = 37,
+    STENCILOP_KEEP = 38,
+    STENCILOP_ZERO = 39,
+    STENCILOP_REPLACE = 40,
+    STENCILOP_INCRSAT = 41,
+    STENCILOP_DECRSAT = 42,
+    STENCILOP_INVERT = 43,
+    STENCILOP_INCR = 44,
+    STENCILOP_DECR = 45,
+    BLENDOP_ADD = 46,
+    BLENDOP_SUBTRACT = 47,
+    BLENDOP_REVSUBTRACT = 48,
+    BLENDOP_MIN = 49,
+    BLENDOP_MAX = 50,
+};
+
+// Sampler state ids returned by Graphics::ParseSamplerStateName.
+enum SamplerStateId
+{
+    SAMP_ADDRESSU = 0,
+    SAMP_ADDRESSV = 1,
+    SAMP_ADDRESSW = 2,
+    SAMP_MAGFILTER = 3,
+    SAMP_MINFILTER = 4,
+    SAMP_MIPFILTER = 5,
+    SAMP_MIPMAPLODBIAS = 6,
+    SAMP_MAXMIPLEVEL = 7,
+    SAMP_SRGBTEXTURE = 9,
+    SAMP_ELEMENTINDEX = 10,
+    SAMP_BORDERCOLOR = 11,
+};
+
+// Sampler state value tokens returned by Graphics::ParseSamplerStateValue.
+enum SamplerStateValueId
+{
+    TEXADD_WRAP = 0,
+    TEXADD_MIRROR = 1,
+    TEXADD_CLAMP = 2,
+    TEXADD_BORDER = 3,
+    TEXADD_MIRRORONCE = 4,
+    TEXFILT_NONE = 5,
+    TEXFILT_POINT = 6,
+    TEXFILT_LINEAR = 7,
+    TEXFILT_ANISOTROPIC = 8,
+    TEXFILT_PYRAMIDALQUAD = 9,
+    TEXFILT_GAUSSIANQUAD = 10,
+};
+
+#include "GuiMovie.h"
+#include "GuiMovieSet.h"
+#include "DefaultSet.h"
+#include "Eclipse/GuiMovieSet.h"
+#include "GUI/MovieViewEquals.h"
+#include <algorithm>
+#include <map>
+#include <string>
+
+// Out of line in the exe: the result pairs' constructor (0x005389F0). The
+// searches are std::find_if out of line by themselves (0x00511810 over the GUI's
+// movies, 0x00528890 over the renderer's movie entries; their loops std::_Find_if
+// 0x00511640 and 0x005283E0).
+template __declspec(noinline) std::pair<GuiMovieSet::iterator, bool>::pair();
+
+typedef std::multimap<std::wstring, void *>::_Mybase DAO_WStringMultimapTree;
+
+struct GuiMovieAdvanceIterator
+{
+    DAO_WStringMultimapTree::const_iterator position;
+    unsigned char valid;
+};
+
+struct GuiMovieTreeAccess : GuiMovieSet::Set::_Mybase
+{
+    typedef _Nodeptr NodePointer;
+};
+
+template __declspec(noinline) void GuiMovieSet::Set::_Mybase::_Erase(GuiMovieTreeAccess::NodePointer);
+
+#include "Resources.h"
+
+// The set keeps the movies ordered by layer (the tree compares +0x04).
+inline bool operator<(const GuiMovieEntry &left, const GuiMovieEntry &right)
+{
+    return left.layer < right.layer;
+}
+
+typedef Eclipse::GuiMovieSet::Set::_Mybase GuiMovieTree;
+
+#include "GuiMovieEntry.h"
+
 // FUNCTION: 0x005272A0 Eclipse::IGraphics::~IGraphics
 // FUNCTION: 0x005272F0
 void Eclipse::IGraphicsInternal::ApplySceneLightQuality(Graphics::ISceneInstance *scene)
@@ -144,6 +541,17 @@ void Eclipse::IGraphicsInternal::ApplySceneLightQuality(Graphics::ISceneInstance
     void *manager = scene->GetManager(1);
     if (manager != 0)
         ((Renderer::LightManagerDefault *)manager)->ApplyQuality();
+}
+
+// From
+// src/GUI/0x005272D0_Eclipse_UpdateAndRenderLoadingGUITask_WaitUntilFinished.cpp
+// FUNCTION: 0x005272D0
+void Eclipse::UpdateAndRenderLoadingGUITask::WaitUntilFinished()
+{
+    while (!unk18)
+    {
+        Multithreading::Yield();
+    }
 }
 
 // FUNCTION: 0x00527310
@@ -375,6 +783,81 @@ void Eclipse::IGraphicsInternal::SetLoadingScreenRendering(bool on)
             }
         }
     }
+}
+
+// From src/Rendering/0x005278B0_Graphics_GetDirectDriver.cpp
+// FUNCTION: 0x005278B0
+Graphics::GraphicsDriver *Graphics::GetDirectDriver(void)
+{
+    return g_graphics->directDriver;
+}
+
+// From src/Rendering/0x005278C0_Graphics_GetCurrentDriver.cpp
+// FUNCTION: 0x005278C0
+Graphics::GraphicsDriver *__cdecl Graphics::GetCurrentDriver()
+{
+    unsigned int tid = Multithreading::GetCurrentThreadId();
+    if (tid == g_graphicsThreadId)
+        return g_graphics->renderThreadDriver;
+    return g_graphics->directDriver;
+}
+
+// From src/Rendering/0x005278F0_Graphics_GetSubmitDriver.cpp
+// FUNCTION: 0x005278F0
+Graphics::GraphicsDriver *Graphics::GetSubmitDriver()
+{
+    return g_graphics->submitDriver;
+}
+
+// From src/Rendering/0x00527900_Graphics_SetMultiProcessorMode.cpp
+// FUNCTION: 0x00527900
+void Graphics::SetMultiProcessorMode(bool multiProcessor)
+{
+    bool m = multiProcessor;
+    Eclipse::IGraphicsInternal *g = g_graphics;
+    g_multiProcessorMode = m;
+    if (m)
+    {
+        g->submitDriver = g->threadedDriver;
+        return;
+    }
+    g->submitDriver = g->directDriver;
+}
+
+// From src/Rendering/0x00527930_Graphics_SelectRenderThreadDriver.cpp
+// FUNCTION: 0x00527930
+void __cdecl Graphics::SelectRenderThreadDriver(bool threaded)
+{
+    Eclipse::IGraphicsInternal *g = g_graphics;
+    if (threaded && g_multiProcessorMode)
+    {
+        g->renderThreadDriver = g->threadedDriver;
+        return;
+    }
+    g->renderThreadDriver = g->directDriver;
+}
+
+namespace Graphics
+{
+class IRenderable;
+
+bool __cdecl CompareRenderablesByZDescending(IRenderable *a, IRenderable *b);
+
+} // namespace Graphics
+
+// FUNCTION: 0x005279D0
+Renderer::ShaderParameter::ShaderParameter(ECBase::ECString n, int a7, int a8, Vec4I c, int a13, bool a14, int a15)
+    : name(n)
+{
+    crop.x = c.x;
+    crop.y = c.y;
+    crop.width = c.z;
+    crop.height = c.w;
+    imageFormat = a7;
+    captureMode = a8;
+    imageInfo = reinterpret_cast<ECFileAccess::ImageTextInfo *>(a13);
+    saveAsynchronously = a14;
+    unk3C = a15;
 }
 
 // FUNCTION: 0x00527A70
@@ -661,6 +1144,11 @@ void Eclipse::IGraphicsInternal::DrawMixGui(const void *arg)
     renderThreadDriver->SetTexture(0, 0);
 }
 
+// FUNCTION: 0x00528100
+GuiMovieRef::GuiMovieRef(GPtr<GFxMovieView> view) : movie(view)
+{
+}
+
 // FUNCTION: 0x00528170
 void *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void *names, void *a2, int a3, int a4, int a5)
 {
@@ -685,6 +1173,51 @@ void *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void *names, void *a2
         result = mgr->CreateMergeObject(names, *(const ECBase::ECString *)a2, a3, a4, a5);
     }
     return result;
+}
+
+// From src/GUI/0x00528380_GuiMovieSet_Advance.cpp
+// FUNCTION: 0x00528380
+void *GuiMovieSet::Advance(void *iterator)
+{
+    GuiMovieAdvanceIterator *state = (GuiMovieAdvanceIterator *)iterator;
+    DAO_WStringMultimapTree::const_iterator *it = &state->position;
+    if (state->valid != 0)
+    {
+        it->_Inc();
+        void *head = reinterpret_cast<void **>(this)[1];
+        if (it->_Mycont == 0 || it->_Mycont != (std::_Container_base *)this)
+            _invalid_parameter_noinfo();
+        if ((void *)it->_Mynode() == head)
+        {
+            state->valid = 0;
+        }
+        else
+        {
+            if (it->_Mycont == 0)
+                _invalid_parameter_noinfo();
+            if (it->_Mynode() == reinterpret_cast<void *const *>(it->_Mycont)[1])
+                _invalid_parameter_noinfo();
+            return (char *)it->_Mynode() + 0xc;
+        }
+    }
+    return unkC;
+}
+
+inline Eclipse::GuiMovieSet::SameMovie::SameMovie(const GPtr<GFxMovieView> &movie) : movie(movie)
+{
+}
+
+// From src/GUI/0x00528A30_GuiMovieSet_Find.cpp
+// FUNCTION: 0x00528890 std::find_if<std::_Tree::iterator,Eclipse::GuiMovieSet::SameMovie>
+// FUNCTION: 0x005283E0 std::_Find_if<std::_Tree::iterator,Eclipse::GuiMovieSet::SameMovie>
+// FUNCTION: 0x00528A30
+Eclipse::GuiMovieSet::Iterator Eclipse::GuiMovieSet::Find(GPtr<GFxMovieView> movie)
+{
+    Iterator found;
+    found.first = std::find_if(set.begin(), set.end(), SameMovie(movie));
+    if (found.first != set.end())
+        found.second = true;
+    return found;
 }
 
 // FUNCTION: 0x00528450
@@ -736,6 +1269,172 @@ void Eclipse::IGraphicsInternal::SaveScreenshots()
     }
 }
 
+static __forceinline bool IsCurrentMovie(const DefaultSet<GuiMovieEntry>::Iterator &it)
+{
+    bool valid = static_cast<const volatile bool &>(it.second);
+    _ReadWriteBarrier();
+    return valid;
+}
+
+static __forceinline bool BeginGuiMovies(DefaultSet<GuiMovieEntry> &movies, DefaultSet<GuiMovieEntry>::Iterator &it)
+{
+    movies.Begin(it);
+    return IsCurrentMovie(it);
+}
+
+static __forceinline bool AdvanceGuiMovies(Eclipse::GuiMovieSet &movies, DefaultSet<GuiMovieEntry>::Iterator &it)
+{
+    movies.Advance(it);
+    return IsCurrentMovie(it);
+}
+
+static __forceinline const GuiMovieEntry &CurrentGuiMovie(const DefaultSet<GuiMovieEntry> &movies,
+                                                          const DefaultSet<GuiMovieEntry>::Iterator &it, bool valid)
+{
+    return valid ? *it.first : *movies.defaultValue;
+}
+
+// NONMATCHING: 272 bytes differ; calls std::pair<const_iterator,bool>::pair out of line instead of inlining its 3 zero stores (350 vs 353 bytes), dropping xor ebx,ebx zero reuse
+// FUNCTION: 0x00528640
+void Eclipse::IGraphicsInternal::DisplayMovies()
+{
+    static unsigned char s_suppressMovies;
+    if (fieldF0 != 0 && hideInterface == 0 && s_suppressMovies == 0)
+    {
+        _ReadWriteBarrier();
+        fieldF0->renderingToScreen = false;
+        fieldF0->BeginFrame();
+        DefaultSet<GuiMovieEntry>::Iterator it;
+        for (bool valid = BeginGuiMovies(guiMovies, it); valid; valid = AdvanceGuiMovies(guiMovies, it))
+        {
+            const GuiMovieEntry &entry = CurrentGuiMovie(guiMovies, it, valid);
+            if (entry.safePtr.IsValid() && entry.first->GetVisible() &&
+                (entry.first->GetDirtyFlag(true) || entry.dirty))
+            {
+                Multithreading::SynchSafePointer<int> &ptr =
+                    const_cast<Multithreading::SynchSafePointer<int> &>(entry.safePtr);
+                SmartData::Attribute<Graphics::TextureInternal *> *attribute =
+                    reinterpret_cast<SmartData::Attribute<Graphics::TextureInternal *> *>(ptr.Get());
+                Graphics::RenderTarget *target =
+                    static_cast<Graphics::RenderTarget *>(attribute->Get()->GetNativeTexture());
+                Renderer::SetRenderTarget(target, 0);
+                renderThreadDriver->SetClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+                renderThreadDriver->SetClearStencil(0);
+                renderThreadDriver->Clear(5);
+                entry.first->Display();
+                target->vf18();
+                target->MarkUnbound();
+            }
+        }
+    }
+}
+
+const GuiMovieEntry &DefaultSet<GuiMovieEntry>::Begin(Iterator &it)
+{
+    if (set.empty())
+    {
+        it.second = false;
+        return *defaultValue;
+    }
+    it.first = set.begin();
+    it.second = true;
+    return *it.first;
+}
+
+// The iterator update stays visible to the rendering loops in this unit.
+const GuiMovieEntry &Eclipse::GuiMovieSet::Advance(Iterator &it)
+{
+    if (it.second)
+    {
+        ++it.first;
+        if (it.first == set.end())
+            it.second = false;
+        else
+            return *it.first;
+    }
+    return *defaultValue;
+}
+
+__forceinline void Eclipse::IGraphicsInternal::DrawGuiMovie(const GuiMovieEntry &entry)
+{
+    if (entry.first->GetVisible())
+    {
+        if (entry.safePtr.IsValid())
+            DrawMixGui(&entry.safePtr);
+        else
+            entry.first->Display();
+    }
+}
+
+// NONMATCHING: 168 bytes differ; calls std::pair<const_iterator,bool>::pair out of line instead of inlining its 3 zero stores (214 vs 217 bytes), dropping xor ebx,ebx zero reuse
+// FUNCTION: 0x005287B0
+bool Eclipse::IGraphicsInternal::DrawGuiMovies()
+{
+    if (hideInterface)
+        return true;
+    if (fieldF0 == 0)
+        return true;
+
+    Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
+    driver->SetClearStencil(0);
+    driver->Clear(4);
+    Renderer::ScaleformRenderer *scaleform = fieldF0;
+    scaleform->renderingToScreen = true;
+    DefaultSet<GuiMovieEntry>::Iterator it;
+    for (bool valid = BeginGuiMovies(guiMovies, it); valid; valid = AdvanceGuiMovies(guiMovies, it))
+        DrawGuiMovie(CurrentGuiMovie(guiMovies, it, valid));
+    return true;
+}
+
+template __declspec(noinline) std::pair<Eclipse::GuiMovieSet::Set::const_iterator, bool>::pair();
+
+// From src/GUI/0x00528940_Eclipse_UpdateAndRenderLoadingGUITask_Execute.cpp
+// FUNCTION: 0x00528940
+int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
+{
+    Multithreading::Sleep(0x42);
+    if (g_graphics->GetByte_0x16C())
+    {
+        if (g_clientExoApp != 0)
+        {
+            IGUISystem *gs = g_clientExoApp->guiSystem;
+            if (gs != 0)
+                gs->Update(0.06599999964237213f, 0.06599999964237213f, 1);
+        }
+        Eclipse::IGraphicsInternal *gfx = g_graphics;
+        Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+        Graphics::GraphicsDriver *s = drv->GetWrappedDriver();
+        s->Clear(1);
+        s->BeginScene();
+        if (gfx->GetScaleformRenderer() != 0)
+        {
+            ((GRenderer *)gfx->GetScaleformRenderer())->BeginFrame();
+        }
+        gfx->DrawGuiMovies();
+        s->EndScene();
+        if (s->Present())
+        {
+            if (g_graphics->GetByte_0x16C())
+            {
+                return 2;
+            }
+        }
+    }
+    unk18 = true;
+    return 3;
+}
+
+Eclipse::UpdateAndRenderLoadingGUITask *CreateUpdateAndRenderLoadingGUITaskForVerification()
+{
+    return new Eclipse::UpdateAndRenderLoadingGUITask;
+}
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+int Eclipse::UpdateAndRenderLoadingGUITask::GetStageCount()
+{
+    return 1;
+}
+
 // FUNCTION: 0x00528B00
 bool Eclipse::IGraphicsInternal::DestroyRegisteredObjects()
 {
@@ -747,6 +1446,116 @@ bool Eclipse::IGraphicsInternal::DestroyRegisteredObjects()
         ++it;
     }
     return true;
+}
+
+unsigned char g_offscreenPassDisableFlag;
+
+unsigned char g_finalScenePass;
+
+// FUNCTION: 0x00528BB0
+void Eclipse::IGraphicsInternal::EndFrame(bool present)
+{
+    static int s_scenesRendered;
+    unsigned char fbFlagSaved;
+    bool frameEffectsSaved;
+    unsigned char dat1ead4Saved;
+    bool shadowsWere;
+    bool scenesFlag;
+    unsigned int i;
+    Graphics::ISceneInstance *scene;
+
+    frameEffectsSaved = g_frameEffectsEnabled;
+    shadowsWere = Renderer::ShadowMaps::IsEnabled();
+    fbFlagSaved = (g_currentFrameBufferEffects != 0) ? g_currentFrameBufferEffects->enabled : 0;
+    dat1ead4Saved = g_offscreenPassDisableFlag;
+    Renderer::ShadowMaps::SetEnabled(0);
+    g_frameEffectsEnabled = false;
+    if (g_currentFrameBufferEffects != 0)
+        g_currentFrameBufferEffects->enabled = 0;
+    g_offscreenPassDisableFlag = 0;
+    scenesFlag = f_115;
+    f_115 = false;
+    renderThreadDriver->BeginScene();
+    TexManager::TextureManager::Get()->NoOp();
+
+    for (i = 0; i < offscreenScenes.size(); ++i)
+    {
+        scene = offscreenScenes[i];
+        if (scenesFlag)
+            scene->drawOnce = 1;
+        if (scene->IsActive())
+        {
+            ++s_scenesRendered;
+            g_finalScenePass = 0;
+            RenderScene(offscreenScenes[i]);
+        }
+    }
+
+    Renderer::ShadowMaps::SetEnabled(shadowsWere);
+    g_frameEffectsEnabled = frameEffectsSaved;
+    if (g_currentFrameBufferEffects != 0)
+        g_currentFrameBufferEffects->enabled = fbFlagSaved;
+    g_offscreenPassDisableFlag = dat1ead4Saved;
+    Renderer::ShadowMaps::Update(
+        scene58, static_cast<Renderer::ICameraInternal *>(Renderer::ResolveCamera(scene58->GetCamera())));
+    if (gameRenderingFlag == 0)
+        renderer->Clear();
+    renderer->BeginRender(scene58->GetCamera());
+    if (s_worldVisible)
+    {
+        if (gameRenderingFlag != 0)
+            g_finalScenePass = 1;
+        RenderScene(scene58);
+    }
+    bool screenshotSaved = false;
+    if (gameRenderingFlag != 0)
+    {
+        if (g_GUISystem->guiVisible != 0)
+            DrawVignette();
+        if (screenshotName.size() != 0)
+        {
+            if (renderer != 0)
+            {
+                renderer->QueueScreenshot(Renderer::ShaderParameter(screenshotName, f148, f14C,
+                                                                    Renderer::ShaderParameter::Vec4I(), f150, 1, 4));
+                SaveScreenshots();
+                screenshotSaved = true;
+                hideInterface = 0;
+            }
+            screenshotName = g_emptyString;
+            f148 = 0;
+            f14C = 0;
+            f150 = 0;
+        }
+        DisplayMovies();
+        if (renderer->GetSwapChain() != 0)
+            renderThreadDriver->BindSwapSurface(renderer->GetSwapChain());
+        DrawGuiMovies();
+    }
+    DrawOverlaySceneAndConsole();
+    renderer->EndRender(scene58->GetCamera());
+    {
+        IGameRenderOperation **vbeg;
+        IGameRenderOperation **vend;
+        vecRange.GetRange(&vbeg, &vend);
+        IGameRenderOperation **q = vbeg;
+        IGameRenderOperation **end = vend;
+        for (; q < end; q++)
+        {
+            if ((*q)->pending)
+                (*q)->Execute();
+        }
+    }
+    renderThreadDriver->EndScene();
+    if (!screenshotSaved)
+        SaveScreenshots();
+    if (present)
+        renderer->PresentSurface();
+}
+
+// FUNCTION: 0x00528F30
+inline GuiMovieEntry::~GuiMovieEntry()
+{
 }
 
 // FUNCTION: 0x00528FA0
@@ -923,6 +1732,16 @@ void Eclipse::IGraphicsInternal::BuildVignetteMesh()
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
     streams.push_back(stream);
     vignetteMesh = directDriver->CreateIndexedBatch(indexStream, &streams, 12, 0, 0, 0, 0, elements, 8, 0, 0);
+}
+
+// FUNCTION: 0x00529B10
+void Eclipse::IGraphicsInternal::RemoveGuiMovie(GPtr<GFxMovieView> movie)
+{
+    if (Multithreading::GetCurrentThreadId() == g_graphicsThreadId && movie.GetPtr() != 0)
+    {
+        DefaultSet<GuiMovieEntry>::Iterator it = guiMovies.Find(GuiMovieRef(movie).movie);
+        guiMovies.Erase(it);
+    }
 }
 
 // FUNCTION: 0x00529C00
@@ -1133,6 +1952,23 @@ after:
     }
 }
 
+// FUNCTION: 0x0052A310
+inline GuiMovieEntry::GuiMovieEntry() : layer(-1), safePtr(0)
+{
+}
+
+// FUNCTION: 0x0052A370
+GuiMovieEntry::GuiMovieEntry(GPtr<GFxMovieView> movie, int id, const Multithreading::SynchSafePointer<int> &reference)
+    : first(movie), layer(id), safePtr(reference)
+{
+}
+
+// FUNCTION: 0x0052A400
+GuiMovieEntry::GuiMovieEntry(const GuiMovieEntry &other)
+    : first(other.first), layer(other.layer), safePtr(other.safePtr)
+{
+}
+
 // FUNCTION: 0x0052A470
 void Eclipse::IGraphicsInternal::UpdateFrame(bool stepWorld)
 {
@@ -1228,6 +2064,12 @@ void Eclipse::IGraphicsInternal::RenderFrame(bool present)
         EndFrame(present);
     }
     Graphics::SelectRenderThreadDriver(false);
+}
+
+// From src/GUI/0x0052A7B0_GuiMovieSet_GuiMovieSet.cpp
+// FUNCTION: 0x0052A7B0
+GuiMovieSet::~GuiMovieSet()
+{
 }
 
 // FUNCTION: 0x0052AC20
@@ -1335,235 +2177,6 @@ Eclipse::IGraphicsInternal::~IGraphicsInternal()
     FlushDeferredDeletes();
 }
 
-unsigned char g_offscreenPassDisableFlag;
-unsigned char g_finalScenePass;
-
-// FUNCTION: 0x00528BB0
-void Eclipse::IGraphicsInternal::EndFrame(bool present)
-{
-    static int s_scenesRendered;
-    unsigned char fbFlagSaved;
-    bool frameEffectsSaved;
-    unsigned char dat1ead4Saved;
-    bool shadowsWere;
-    bool scenesFlag;
-    unsigned int i;
-    Graphics::ISceneInstance *scene;
-
-    frameEffectsSaved = g_frameEffectsEnabled;
-    shadowsWere = Renderer::ShadowMaps::IsEnabled();
-    fbFlagSaved = (g_currentFrameBufferEffects != 0) ? g_currentFrameBufferEffects->enabled : 0;
-    dat1ead4Saved = g_offscreenPassDisableFlag;
-    Renderer::ShadowMaps::SetEnabled(0);
-    g_frameEffectsEnabled = false;
-    if (g_currentFrameBufferEffects != 0)
-        g_currentFrameBufferEffects->enabled = 0;
-    g_offscreenPassDisableFlag = 0;
-    scenesFlag = f_115;
-    f_115 = false;
-    renderThreadDriver->BeginScene();
-    TexManager::TextureManager::Get()->NoOp();
-
-    for (i = 0; i < offscreenScenes.size(); ++i)
-    {
-        scene = offscreenScenes[i];
-        if (scenesFlag)
-            scene->drawOnce = 1;
-        if (scene->IsActive())
-        {
-            ++s_scenesRendered;
-            g_finalScenePass = 0;
-            RenderScene(offscreenScenes[i]);
-        }
-    }
-
-    Renderer::ShadowMaps::SetEnabled(shadowsWere);
-    g_frameEffectsEnabled = frameEffectsSaved;
-    if (g_currentFrameBufferEffects != 0)
-        g_currentFrameBufferEffects->enabled = fbFlagSaved;
-    g_offscreenPassDisableFlag = dat1ead4Saved;
-    Renderer::ShadowMaps::Update(
-        scene58, static_cast<Renderer::ICameraInternal *>(Renderer::ResolveCamera(scene58->GetCamera())));
-    if (gameRenderingFlag == 0)
-        renderer->Clear();
-    renderer->BeginRender(scene58->GetCamera());
-    if (s_worldVisible)
-    {
-        if (gameRenderingFlag != 0)
-            g_finalScenePass = 1;
-        RenderScene(scene58);
-    }
-    bool screenshotSaved = false;
-    if (gameRenderingFlag != 0)
-    {
-        if (g_GUISystem->guiVisible != 0)
-            DrawVignette();
-        if (screenshotName.size() != 0)
-        {
-            if (renderer != 0)
-            {
-                renderer->QueueScreenshot(Renderer::ShaderParameter(screenshotName, f148, f14C,
-                                                                    Renderer::ShaderParameter::Vec4I(), f150, 1, 4));
-                SaveScreenshots();
-                screenshotSaved = true;
-                hideInterface = 0;
-            }
-            screenshotName = g_emptyString;
-            f148 = 0;
-            f14C = 0;
-            f150 = 0;
-        }
-        DisplayMovies();
-        if (renderer->GetSwapChain() != 0)
-            renderThreadDriver->BindSwapSurface(renderer->GetSwapChain());
-        DrawGuiMovies();
-    }
-    DrawOverlaySceneAndConsole();
-    renderer->EndRender(scene58->GetCamera());
-    {
-        IGameRenderOperation **vbeg;
-        IGameRenderOperation **vend;
-        vecRange.GetRange(&vbeg, &vend);
-        IGameRenderOperation **q = vbeg;
-        IGameRenderOperation **end = vend;
-        for (; q < end; q++)
-        {
-            if ((*q)->pending)
-                (*q)->Execute();
-        }
-    }
-    renderThreadDriver->EndScene();
-    if (!screenshotSaved)
-        SaveScreenshots();
-    if (present)
-        renderer->PresentSurface();
-}
-
-static __forceinline bool IsCurrentMovie(const DefaultSet<GuiMovieEntry>::Iterator &it)
-{
-    bool valid = static_cast<const volatile bool &>(it.second);
-    _ReadWriteBarrier();
-    return valid;
-}
-
-const GuiMovieEntry &DefaultSet<GuiMovieEntry>::Begin(Iterator &it)
-{
-    if (set.empty())
-    {
-        it.second = false;
-        return *defaultValue;
-    }
-    it.first = set.begin();
-    it.second = true;
-    return *it.first;
-}
-
-static __forceinline bool BeginGuiMovies(DefaultSet<GuiMovieEntry> &movies, DefaultSet<GuiMovieEntry>::Iterator &it)
-{
-    movies.Begin(it);
-    return IsCurrentMovie(it);
-}
-
-// The iterator update stays visible to the rendering loops in this unit.
-const GuiMovieEntry &Eclipse::GuiMovieSet::Advance(Iterator &it)
-{
-    if (it.second)
-    {
-        ++it.first;
-        if (it.first == set.end())
-            it.second = false;
-        else
-            return *it.first;
-    }
-    return *defaultValue;
-}
-
-static __forceinline bool AdvanceGuiMovies(Eclipse::GuiMovieSet &movies, DefaultSet<GuiMovieEntry>::Iterator &it)
-{
-    movies.Advance(it);
-    return IsCurrentMovie(it);
-}
-
-static __forceinline const GuiMovieEntry &CurrentGuiMovie(const DefaultSet<GuiMovieEntry> &movies,
-                                                          const DefaultSet<GuiMovieEntry>::Iterator &it, bool valid)
-{
-    return valid ? *it.first : *movies.defaultValue;
-}
-
-__forceinline void Eclipse::IGraphicsInternal::DrawGuiMovie(const GuiMovieEntry &entry)
-{
-    if (entry.first->GetVisible())
-    {
-        if (entry.safePtr.IsValid())
-            DrawMixGui(&entry.safePtr);
-        else
-            entry.first->Display();
-    }
-}
-
-// FUNCTION: 0x005287B0
-bool Eclipse::IGraphicsInternal::DrawGuiMovies()
-{
-    if (hideInterface)
-        return true;
-    if (fieldF0 == 0)
-        return true;
-
-    Graphics::GraphicsDriver *driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
-    driver->SetClearStencil(0);
-    driver->Clear(4);
-    Renderer::ScaleformRenderer *scaleform = fieldF0;
-    scaleform->renderingToScreen = true;
-    DefaultSet<GuiMovieEntry>::Iterator it;
-    for (bool valid = BeginGuiMovies(guiMovies, it); valid; valid = AdvanceGuiMovies(guiMovies, it))
-        DrawGuiMovie(CurrentGuiMovie(guiMovies, it, valid));
-    return true;
-}
-
-// FUNCTION: 0x00528640
-void Eclipse::IGraphicsInternal::DisplayMovies()
-{
-    static unsigned char s_suppressMovies;
-    if (fieldF0 != 0 && hideInterface == 0 && s_suppressMovies == 0)
-    {
-        _ReadWriteBarrier();
-        fieldF0->renderingToScreen = false;
-        fieldF0->BeginFrame();
-        DefaultSet<GuiMovieEntry>::Iterator it;
-        for (bool valid = BeginGuiMovies(guiMovies, it); valid; valid = AdvanceGuiMovies(guiMovies, it))
-        {
-            const GuiMovieEntry &entry = CurrentGuiMovie(guiMovies, it, valid);
-            if (entry.safePtr.IsValid() && entry.first->GetVisible() &&
-                (entry.first->GetDirtyFlag(true) || entry.dirty))
-            {
-                Multithreading::SynchSafePointer<int> &ptr =
-                    const_cast<Multithreading::SynchSafePointer<int> &>(entry.safePtr);
-                SmartData::Attribute<Graphics::TextureInternal *> *attribute =
-                    reinterpret_cast<SmartData::Attribute<Graphics::TextureInternal *> *>(ptr.Get());
-                Graphics::RenderTarget *target =
-                    static_cast<Graphics::RenderTarget *>(attribute->Get()->GetNativeTexture());
-                Renderer::SetRenderTarget(target, 0);
-                renderThreadDriver->SetClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-                renderThreadDriver->SetClearStencil(0);
-                renderThreadDriver->Clear(5);
-                entry.first->Display();
-                target->vf18();
-                target->MarkUnbound();
-            }
-        }
-    }
-}
-
-// FUNCTION: 0x00529B10
-void Eclipse::IGraphicsInternal::RemoveGuiMovie(GPtr<GFxMovieView> movie)
-{
-    if (Multithreading::GetCurrentThreadId() == g_graphicsThreadId && movie.GetPtr() != 0)
-    {
-        DefaultSet<GuiMovieEntry>::Iterator it = guiMovies.Find(GuiMovieRef(movie).movie);
-        guiMovies.Erase(it);
-    }
-}
-
 bool Eclipse::IGraphicsInternal::s_worldVisible = true;
 
 int Eclipse::IGraphicsInternal::vf40()
@@ -1593,4 +2206,103 @@ void Eclipse::IGraphicsInternal::SetIgnoreVoicePosition(unsigned char flag)
 void Eclipse::IGraphicsInternal::vf30(void *object)
 {
     delete static_cast<Graphics::ICamera *>(object);
+}
+
+// FUNCTION: 0x0052B300 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::insert
+template __declspec(noinline) std::pair<GuiMovieTree::iterator, bool> GuiMovieTree::insert(const GuiMovieEntry &);
+// FUNCTION: 0x005290E0 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::erase
+template __declspec(noinline) GuiMovieTree::iterator GuiMovieTree::erase(GuiMovieTree::iterator);
+template __declspec(noinline) std::vector<GuiMovieEntry>::~vector();
+// FUNCTION: 0x0052BB30 ECBase::ECDynArray<GuiMovieEntry>::ECDynArray
+template ECBase::ECDynArray<GuiMovieEntry>::ECDynArray(unsigned int);
+
+template <> __forceinline ECBase::ECDynArray<GuiMovieEntry>::~ECDynArray()
+{
+}
+
+// Erases the element the iterator points at; the result is the next element (valid unless it is the end).
+// FUNCTION: 0x005293D0
+DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Erase(Iterator &it)
+{
+    Iterator result;
+    if (it.second)
+    {
+        it.second = false;
+        result.first = set.Set::_Mybase::erase((Set::_Mybase::iterator &)it.first);
+        if (result.first != set.end())
+            result.second = true;
+    }
+    return result;
+}
+
+// FUNCTION: 0x0052B440
+void DefaultSet<GuiMovieEntry>::Insert(const GuiMovieEntry &entry)
+{
+    set.insert(entry);
+}
+
+GuiMovieEntry Eclipse::IGraphicsInternal::s_nullMixGuiMovie;
+
+// FUNCTION: 0x0052B490
+void Eclipse::IGraphicsInternal::AddGuiMovie(GPtr<GFxMovieView> view, int layer,
+                                             const Multithreading::SynchSafePointer<int> &renderTarget)
+{
+    if (view.GetPtr() == 0)
+        return;
+    if (Multithreading::GetCurrentThreadId() == g_graphicsThreadId)
+    {
+        bool found;
+        // Release the temporary movie reference before testing the lookup result.
+        {
+            Eclipse::GuiMovieSet::Iterator result = guiMovies.Find(GuiMovieRef(view).movie);
+            found = result.second;
+        }
+        if (!found)
+            guiMovies.Insert(GuiMovieEntry(view, layer, renderTarget));
+    }
+}
+
+static __forceinline GuiMovieEntry &MixGuiMovieAt(ECBase::ECDynArray<GuiMovieEntry> &movies, unsigned int index)
+{
+    return movies.RawFirst() && index < movies.size() ? movies.ElementAt(index)
+                                                      : Eclipse::IGraphicsInternal::s_nullMixGuiMovie;
+}
+
+// FUNCTION: 0x0052BBA0
+void Eclipse::IGraphicsInternal::MarkMixGuiMoviesDirty()
+{
+    DefaultSet<GuiMovieEntry>::Iterator it;
+    ECBase::ECDynArray<GuiMovieEntry> movies(0);
+    DefaultSet<GuiMovieEntry> *set = &guiMovies;
+    set->Begin(it);
+    while (it.second)
+    {
+        const GuiMovieEntry *entry;
+        if (it.second)
+        {
+            // Validate the checked iterator's owner before reading its position.
+            typedef Eclipse::GuiMovieSet::Set MovieSet;
+            const MovieSet::_Mybase *owner = static_cast<const MovieSet::_Mybase *>(it.first._Mycont);
+            _ReadWriteBarrier();
+            if (owner == 0)
+                _invalid_parameter_noinfo();
+            __assume(owner != 0);
+            const MovieSet::const_iterator position(it.first._Mynode(), owner);
+            _ReadWriteBarrier();
+            entry = &*position;
+        }
+        else
+            entry = guiMovies.defaultValue;
+        if (entry->safePtr.target)
+        {
+            set->Erase(it);
+            movies.push_back(GuiMovieEntry(*entry));
+            MixGuiMovieAt(movies, movies.size() - 1).dirty = true;
+        }
+        guiMovies.Advance(it);
+    }
+
+    unsigned int count = movies.size();
+    for (unsigned int i = 0; i < count; ++i)
+        set->Insert(MixGuiMovieAt(movies, i));
 }

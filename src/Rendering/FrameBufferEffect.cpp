@@ -1,9 +1,54 @@
-// The original translation unit of the object 0x0045F1C0..0x00461990 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0045ED90..0x00461990 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #define FBICopyBackbufferToTarget(target) FBICopyBackbufferToTarget(target) throw()
 #define FBICopyTargetToTarget(...) FBICopyTargetToTarget(__VA_ARGS__) throw()
+#define FBIAssignFloat32ToResource(resource, value) FBIAssignFloat32ToResource(resource, value) throw()
 #include "VC8StringOperations.h"
+#include "Renderer/FBFloat32Resource.h"
+#include "Renderer/FBIAssignFloat32FromResource.h"
+#include "Renderer/FrameBufferFilter.h"
+
+int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
+
+extern "C" double __cdecl _wtof(const wchar_t *s);
+
+int __cdecl swscanf(const wchar_t *buffer, const wchar_t *format, ...);
+
+namespace Renderer
+{
+extern float g_effectDeltaTime;
+
+}
+
+#include "Renderer/FBVector4fResource.h"
+#include "Math/VectorUA4f.h"
+
+inline void *operator new(unsigned, int *p)
+{
+    return p;
+}
+
+#include "Renderer/FBEclipseResource.h"
+#include <math.h>
+#include <map>
+#include "Graphics/GraphicsDriver.h"
+#include "Graphics.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "WStringMap.h"
+#include "Multithreading/SynchSafePointer.h"
+
+namespace Renderer
+{
+extern WStringMap<Multithreading::SynchSafePointer<int> > s_sharedTargets;
+
+}
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern float g_sceneFocalPlane;
+
+#include "FloatRamp.h"
 #include "Renderer/FrameBufferResource.h"
 #include "Renderer/FBRenderTargetResource.h"
 
@@ -11,10 +56,8 @@
 typedef char FrameBufferResourceSize[sizeof(Renderer::FrameBufferResource) == 0x2C ? 1 : -1];
 
 #include "Renderer/FrameBufferEffect.h"
-#include "Renderer/FrameBufferFilter.h"
 #include "Renderer/FBIDumpRenderTarget.h"
 #include "Renderer/FBEffectBuilderXML2.h"
-#include "Renderer/FBFloat32Resource.h"
 #include "Renderer/FBIRunSemantic.h"
 #include "Renderer/FrameBufferStage.h"
 #include "Renderer/SubmissionQueueProgram.h"
@@ -22,13 +65,11 @@ typedef char FrameBufferResourceSize[sizeof(Renderer::FrameBufferResource) == 0x
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "MaterialObjectRef.h"
-#include "Renderer/FBEclipseResource.h"
 #include "Graphics/RenderTarget.h"
 #include <windows.h>
 #include <sstream>
 #include "Graphics/Texture.h"
 #include "Graphics/TextureInternal.h"
-#include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DViewport.h"
 #include "Math/PointUA4f.h"
@@ -71,22 +112,8 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBuffer
 
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 
-#define FBIAssignFloat32ToResource(resource, value) FBIAssignFloat32ToResource(resource, value) throw()
 #include "Renderer/FBIAssignFloat32ToResource.h"
 #undef FBIAssignFloat32ToResource
-#include "Renderer/FBIAssignFloat32FromResource.h"
-
-int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
-
-extern "C" double __cdecl _wtof(const wchar_t *s);
-
-int __cdecl swscanf(const wchar_t *buffer, const wchar_t *format, ...);
-
-namespace Renderer
-{
-extern float g_effectDeltaTime;
-
-}
 
 extern ECBase::ECString g_emptyString;
 
@@ -134,7 +161,7 @@ namespace Renderer
 {
 void *__cdecl GetSharedTarget(void *name);
 
-} // namespace Renderer
+}
 
 __forceinline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
 {
@@ -173,6 +200,172 @@ static __forceinline FrameBufferResource *ResolveTarget(FrameBufferResource *r)
 bool __cdecl FBParseCopy(FrameBufferFilter *, FrameBufferEffect *);
 
 } // namespace Renderer
+
+// From src/Rendering/0x0045ED90_Renderer_FBFloat32Resource_SetValue.cpp
+// FUNCTION: 0x0045ED90
+void Renderer::FBFloat32Resource::SetValue(float v)
+{
+    value = v;
+    ramp.Stop();
+    dirty = true;
+}
+
+// From src/Rendering/0x0045EDB0_Renderer_FBFloat32Resource_GetValue.cpp
+// FUNCTION: 0x0045EDB0
+float Renderer::FBFloat32Resource::GetValue()
+{
+    if (ramp.active)
+        return ramp.current;
+    return value;
+}
+
+// From src/Rendering/0x0045EDC0_Renderer_FBFloat32Resource_BlendFrom.cpp
+// FUNCTION: 0x0045EDC0
+void Renderer::FBFloat32Resource::BlendFrom(FrameBufferResource *other, float duration)
+{
+    if (other != 0 && other->kind == 3)
+    {
+        float from = static_cast<FBFloat32Resource *>(other)->GetValue();
+        float d = value - from;
+        if (fabs(d) > 0.000001f)
+            ramp.Begin(&from, &value, duration);
+    }
+}
+
+// From src/Rendering/0x0045EE20_Renderer_FBVector4fResource_SetAttribute.cpp
+// FUNCTION: 0x0045EE20
+void Renderer::FBVector4fResource::SetAttribute(const wchar_t *name, const wchar_t *value)
+{
+    if (_wcsicmp(name, L"value") == 0)
+    {
+        int r = swscanf(value, L"%f %f %f %f", &vecRaw[0], &vecRaw[1], &vecRaw[2], &vecRaw[3]);
+        dirty = r == 4;
+        return;
+    }
+    if (_wcsicmp(name, L"expose") == 0)
+    {
+        if (_wcsicmp(value, L"true") == 0)
+        {
+            exposed = 1;
+            exposeMode = 0;
+            return;
+        }
+        exposed = 0;
+        return;
+    }
+    if (_wcsicmp(name, L"animatable") == 0)
+    {
+        animatable = _wcsicmp(value, L"true") == 0;
+    }
+}
+
+// From src/Rendering/0x0045EEE0_Renderer_FBEclipseResource_OnEvent.cpp
+// FUNCTION: 0x0045EEE0
+void Renderer::FBEclipseResource::OnEvent(int event)
+{
+    if (held)
+    {
+        return;
+    }
+    if (event == 2)
+    {
+        int e = engineValue;
+        if (e == 0)
+        {
+            DisplaySettings r;
+            Graphics::GraphicsDriver *d = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+            r = d->GetDisplaySettings();
+            value = (float)(unsigned)r.width;
+            return;
+        }
+        if (e == 1)
+        {
+            DisplaySettings r;
+            Graphics::GraphicsDriver *d = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+            r = d->GetDisplaySettings();
+            value = (float)(unsigned)r.height;
+            return;
+        }
+        if (e == 2)
+        {
+            value = g_graphics->frameSeconds + value;
+            return;
+        }
+        if (e == 3)
+        {
+            value = g_sceneFocalPlane;
+            return;
+        }
+        return;
+    }
+    if (event == 0)
+    {
+        if (engineValue == 2)
+        {
+            value = 0.0f;
+        }
+        int e = engineValue;
+        if (e == 0)
+        {
+            DisplaySettings r;
+            Graphics::GraphicsDriver *d = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+            r = d->GetDisplaySettings();
+            value = (float)(unsigned)r.width;
+            return;
+        }
+        if (e == 1)
+        {
+            DisplaySettings r;
+            Graphics::GraphicsDriver *d = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
+            r = d->GetDisplaySettings();
+            value = (float)(unsigned)r.height;
+            return;
+        }
+        return;
+    }
+    if (event == 4)
+    {
+        if (engineValue == 2)
+        {
+            value = 0.0f;
+        }
+    }
+}
+
+// From src/Rendering/0x0045F080_FloatRamp_Advance.cpp
+// FUNCTION: 0x0045F080
+void FloatRamp::Advance(float dt)
+{
+    float zero = 0.0f;
+    if (duration > zero && elapsed < duration)
+    {
+        dt = elapsed + dt;
+        elapsed = dt;
+        if (duration < elapsed)
+        {
+            elapsed = duration;
+        }
+        dt = elapsed / duration;
+        t = dt;
+        if (dt >= 1.0f)
+        {
+            t = 1.0f;
+            active = 0;
+            current = (to - from) * t + from;
+            return;
+        }
+        current = (to - from) * t + from;
+    }
+}
+
+// From
+// src/Rendering/0x0045F180_Renderer_FBFloat32Resource_FBFloat32Resource.cpp
+// FUNCTION: 0x0045F180
+Renderer::FBFloat32Resource::FBFloat32Resource(const ECBase::ECString &name)
+    : FrameBufferResource(name, 3), value(0.0f), rangeMin(0.0f), rangeMax(0.0f)
+{
+    dirty = false;
+}
 
 // From src/Rendering/0x0045F1C0_Renderer_FrameBufferResource_IsValid.cpp
 // FUNCTION: 0x0045F1C0
@@ -224,6 +417,39 @@ void Renderer::FBIAssignFloat32ToResource::Execute()
     {
         float v = this->value;
         this->target->SetValue(v);
+    }
+}
+
+// From
+// src/Rendering/0x0045F3A0_Renderer_FBIAssignFloat32FromResource_FBIAssignFloat32FromResource.cpp
+// FUNCTION: 0x0045F3A0
+Renderer::FBIAssignFloat32FromResource::FBIAssignFloat32FromResource(void *resource, void *filter, const wchar_t *param)
+    : FrameBufferInstruction(1)
+{
+    if (filter != 0 && resource != 0 && param != 0)
+    {
+        ECBase::ECString name(param);
+        field10 = (FBFloat32Resource *)resource;
+        field0C = ((FrameBufferFilter *)filter)->GetFloatParameter(&name);
+        if (field0C == 0)
+        {
+            field0C = ((FrameBufferFilter *)filter)->SetFloatParameter(&name, field10->GetValue());
+        }
+        if (field0C != 0)
+        {
+            field4 = 1;
+        }
+    }
+}
+
+// From
+// src/Rendering/0x0045F490_Renderer_FBIAssignFloat32FromResource_Execute.cpp
+// FUNCTION: 0x0045F490
+void Renderer::FBIAssignFloat32FromResource::Execute()
+{
+    if (field4 != 0)
+    {
+        *field0C = field10->GetValue();
     }
 }
 
@@ -553,12 +779,6 @@ template <> void WStringMap<Renderer::FrameBufferResource *>::ClearAndDeleteValu
     map.clear();
 }
 
-// FUNCTION: 0x005C91F0
-template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull()
-{
-    return Begin();
-}
-
 // FUNCTION: 0x004600B0
 void Renderer::FrameBufferEffect::Run(int event)
 {
@@ -883,6 +1103,7 @@ bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect 
 }
 
 #pragma strict_gs_check(off)
+
 // Isolate legacy dependency declarations supplied by the consolidated headers.
 
 template <> __declspec(noalias) int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &);
@@ -1269,7 +1490,6 @@ Renderer::FBTextureResource::FBTextureResource(const ECBase::ECString &name) : F
     text = name;
 }
 
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 namespace Renderer
 {
 // FUNCTION: 0x004618F0

@@ -72,53 +72,6 @@ template <> void DefaultSet<GuiMovie *>::Insert(GuiMovie *const *record)
     reinterpret_cast<GuiMovieSet::Set *>(&set)->insert(*record);
 }
 
-// From src/GUI/0x00528380_GuiMovieSet_Advance.cpp
-// FUNCTION: 0x00528380
-void *GuiMovieSet::Advance(void *iterator)
-{
-    GuiMovieAdvanceIterator *state = (GuiMovieAdvanceIterator *)iterator;
-    DAO_WStringMultimapTree::const_iterator *it = &state->position;
-    if (state->valid != 0)
-    {
-        it->_Inc();
-        void *head = reinterpret_cast<void **>(this)[1];
-        if (it->_Mycont == 0 || it->_Mycont != (std::_Container_base *)this)
-            _invalid_parameter_noinfo();
-        if ((void *)it->_Mynode() == head)
-        {
-            state->valid = 0;
-        }
-        else
-        {
-            if (it->_Mycont == 0)
-                _invalid_parameter_noinfo();
-            if (it->_Mynode() == reinterpret_cast<void *const *>(it->_Mycont)[1])
-                _invalid_parameter_noinfo();
-            return (char *)it->_Mynode() + 0xc;
-        }
-    }
-    return unkC;
-}
-
 inline Eclipse::GuiMovieSet::SameMovie::SameMovie(const GPtr<GFxMovieView> &movie) : movie(movie)
-{
-}
-
-// From src/GUI/0x00528A30_GuiMovieSet_Find.cpp
-// FUNCTION: 0x00528890 std::find_if<std::_Tree::iterator,Eclipse::GuiMovieSet::SameMovie>
-// FUNCTION: 0x005283E0 std::_Find_if<std::_Tree::iterator,Eclipse::GuiMovieSet::SameMovie>
-// FUNCTION: 0x00528A30
-Eclipse::GuiMovieSet::Iterator Eclipse::GuiMovieSet::Find(GPtr<GFxMovieView> movie)
-{
-    Iterator found;
-    found.first = std::find_if(set.begin(), set.end(), SameMovie(movie));
-    if (found.first != set.end())
-        found.second = true;
-    return found;
-}
-
-// From src/GUI/0x0052A7B0_GuiMovieSet_GuiMovieSet.cpp
-// FUNCTION: 0x0052A7B0
-GuiMovieSet::~GuiMovieSet()
 {
 }

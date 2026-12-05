@@ -152,10 +152,9 @@
 
 namespace Gff4
 {
-
 ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 
-} // namespace Gff4
+}
 
 // The first derived field is at +0x2C in the resource constructors.
 typedef char FrameBufferResourceSize[sizeof(Renderer::FrameBufferResource) == 0x2C ? 1 : -1];
@@ -501,14 +500,7 @@ ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset);
 
 } // namespace Gff4
 
-namespace Renderer
-{
-
-}
-
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern float g_sceneFocalPlane;
 
 extern "C" void _ReadWriteBarrier();
 
@@ -547,14 +539,9 @@ namespace Renderer
 {
 void *__cdecl GetSharedTarget(void *name);
 
-} // namespace Renderer
+}
 
 void RemoveAutoClearTarget(void *target);
-
-namespace Core
-{
-
-} // namespace Core
 
 __forceinline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
 {
@@ -1328,6 +1315,7 @@ void Renderer::ProcessFBEffectRequests()
 namespace Renderer
 {
 class FrameBufferEffect;
+
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 
 } // namespace Renderer
@@ -1418,8 +1406,6 @@ void Renderer::CreateFullScreenQuad()
 }
 
 extern CClientOptions *g_ClientOptions;
-
-extern bool g_lowEndHardwareMode;
 
 void SetGraphicsDetailLevel(int level);
 
@@ -1532,10 +1518,9 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(void *gffStruct)
 
 namespace Renderer
 {
-
 void __cdecl LoadFBEffectFileByName(void *fileName);
 
-} // namespace Renderer
+}
 
 // FUNCTION: 0x00458190
 void __cdecl Renderer::LoadFBEffectFileByName(void *fileName)
@@ -1626,6 +1611,21 @@ void __cdecl String::ToFloat(const ECBase::ECString &text, float *value)
     text.WriteTo(stream);
     stream >> *value;
 }
+
+namespace String
+{
+// NONMATCHING: 73 bytes differ; calls std::basic_string<wchar_t>::~basic_string out of line instead of inlining _Tidy (216 vs 242 bytes)
+// FUNCTION: 0x00458520
+void __cdecl FromFloat(float *value, ECBase::ECString *textOut)
+{
+    std::wstringstream ss;
+    ss << *value;
+    textOut->Assign(ss.str().c_str());
+}
+
+} // namespace String
+
+void EmitAttributeFloatGetText(SmartData::Attribute<float, SmartData::NoMemberLookup> *a);
 
 // From
 // src/Rendering/0x00458620_Renderer_FBRenderTargetResource_FBRenderTargetResource.cpp
@@ -1744,7 +1744,9 @@ namespace Renderer
 // The frame buffer's token object (0x00C1E8D8, 0x58 bytes): built at startup by the initializer table
 // (0x00ACE550 calls SmartData::SmartObject's constructor on it), so this unit's object, not a function-local static
 SmartData::SmartObject s_smartObject;
+
 } // namespace Renderer
+
 typedef char Renderer__s_smartObject_size[sizeof(SmartData::SmartObject) == 0x58 ? 1 : -1];
 
 // FUNCTION: 0x00458B10
@@ -1834,6 +1836,7 @@ Renderer::FrameBufferEffects g_screenFrameBufferEffects(3);
 ECBase::ECDynArray<void *> g_autoClearResources(0);
 
 Multithreading::SynchSafePointer<void> Renderer::g_areaColorCurveTexture(0);
+
 Multithreading::SynchSafePointer<void> Renderer::g_defaultColorCurveTexture(0);
 
 namespace Renderer
@@ -1930,13 +1933,9 @@ namespace GraphicsStructures
 {
 extern unsigned int ClothWindRandomSeed;
 
-}
-
-namespace GraphicsStructures
-{
 void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags);
 
-}
+} // namespace GraphicsStructures
 
 namespace Renderer
 {
@@ -2946,6 +2945,7 @@ void __cdecl Renderer::SetDepthPassColorWrite(unsigned char enable)
 namespace Renderer
 {
 bool __stdcall StripHashComment(wchar_t *text);
+
 }
 
 // folded in the exe with Stub::NoOp_4 (0x00455850)

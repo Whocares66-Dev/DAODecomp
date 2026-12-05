@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0053C380..0x0053C850 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/Font.h"
 #include "Graphics/GraphicsDriver.h"
@@ -15,14 +18,14 @@ extern const unsigned int DAT_00AF046C;
 namespace XMLParser2
 {
 void __cdecl DestroyXMLParser(XMLParser2::IXMLParser *parser);
-}
 
-namespace XMLParser2
-{
 IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
-}
+
+} // namespace XMLParser2
 
 ECBase::ECString s_defaultFontFace(L"Arial");
+
+#include "Graphics/IFont.h"
 
 // From
 // src/Rendering/0x0053C380_GraphicsStructures_Font_CreateMaterialInstance.cpp
@@ -119,6 +122,7 @@ struct FontBuilderStorage
         ((GraphicsStructures::FontBuilderXML2 *)storage)->GraphicsStructures::FontBuilderXML2::~FontBuilderXML2();
     }
 };
+
 // From src/Rendering/0x0053C5B0_GraphicsStructures_Font_LoadDefinition.cpp
 // FUNCTION: 0x0053C5B0
 void GraphicsStructures::Font::LoadDefinition()
@@ -177,5 +181,15 @@ GraphicsStructures::Font::Font(void *device, int sizeA_, int sizeB_)
 }
 
 ECBase::ECString GraphicsStructures::Font::s_defaultMaterialName(L"Arial12.mao");
+
 ECBase::ECString GraphicsStructures::Font::s_defaultDefinitionName(L"Arial12.fnt");
+
 ECBase::ECString GraphicsStructures::Font::s_defaultSemanticName(L"Default");
+
+#pragma inline_depth(0)
+// FUNCTION: 0x0053C420 Graphics::IFont::~IFont
+void dao_emit_IFont_dtor(Graphics::IFont *p)
+{
+    p->Graphics::IFont::~IFont();
+}
+#pragma inline_depth(255)

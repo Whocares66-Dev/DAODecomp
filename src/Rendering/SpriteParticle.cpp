@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0057BD40..0x0057CB20 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GraphicsStructures/SpriteParticle.h"
 #include "GraphicsStructures/EmitterParameters.h"
 #include "GraphicsStructures/EmitterUpdateTask.h"
@@ -8,14 +11,19 @@
 namespace Math
 {
 float FastSqrtNoRefine(float);
+
 }
 
 extern const double g_randomScale15;
+
 extern const double g_particleGravity;
+
 extern const float DAT_00AFA650;
+
 namespace GraphicsStructures
 {
 unsigned int ParticleRandomSeedSpread;
+
 }
 
 static __forceinline const Vector3 &Negate(Math::Vector4f &out, const Vector3 &v)
@@ -29,6 +37,11 @@ static __forceinline const Vector3 &Negate(Math::Vector4f &out, const Vector3 &v
 static __forceinline Vector3 &AsVector3(__m128 &v)
 {
     return reinterpret_cast<Vector3 &>(v);
+}
+
+static __forceinline const Vector3 &AsVector3(const __m128 &v)
+{
+    return reinterpret_cast<const Vector3 &>(v);
 }
 
 static __forceinline const Vector3f &AsVector3f(const Math::Vector4f &v)
@@ -55,6 +68,24 @@ static __forceinline float FastRcp(const float &x)
     float r;
     _mm_store_ss(&r, _mm_rcp_ss(_mm_load_ss(&x)));
     return r;
+}
+
+#include "Math/Vector3.h"
+#include <math.h>
+#include <ostream>
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include <dao_x87.h>
+#include <xmmintrin.h>
+
+static __forceinline float Len2(Vector3 v)
+{
+    return v.y * v.y + v.x * v.x + v.z * v.z;
+}
+
+__forceinline void Multiply(volatile float &out, const volatile float &a, float b)
+{
+    out = a * b;
 }
 
 // FUNCTION: 0x0057BD40
@@ -101,6 +132,49 @@ void GraphicsStructures::SpriteParticle::GetAxisB(Vector3f &out)
 void GraphicsStructures::SpriteParticle::GetNormal(Vector3f &out)
 {
     out.simd = normal;
+}
+
+// FUNCTION: 0x0057BDF0
+void __cdecl Vector3::NormalizedPair(const Vector3 &a, const Vector3 &b, float *outA, float *outB)
+{
+    const float lengthSqA = a.Dot(a);
+    const float lengthSqB = b.Dot(b);
+    float *const normalA = outA;
+    float *const normalB = outB;
+    __m128 v;
+    v.m128_f32[0] = lengthSqA;
+    v.m128_f32[1] = lengthSqB;
+    v.m128_f32[2] = 1.0f;
+    v.m128_f32[3] = 1.0f;
+    __m128 w;
+    _mm_store_ps(w.m128_f32, _mm_rsqrt_ps(_mm_load_ps(v.m128_f32)));
+
+    const float invLengthA = w.m128_f32[0];
+    v.m128_f32[0] = invLengthA * a.x;
+    v.m128_f32[1] = invLengthA * a.y;
+    v.m128_f32[2] = invLengthA * a.z;
+    _mm_store_ps(normalA, v);
+
+    const float invLengthB = w.m128_f32[1];
+    v.m128_f32[0] = b.x * invLengthB;
+    v.m128_f32[1] = b.y * invLengthB;
+    v.m128_f32[2] = b.z * invLengthB;
+    _mm_store_ps(normalB, v);
+}
+
+// From src/Core/0x0057BEC0_Vector3_Normalized.cpp
+// FUNCTION: 0x0057BEC0
+Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 &in)
+{
+    float len2 = in.x * in.x + in.y * in.y + in.z * in.z;
+    float r;
+    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&len2)));
+    float ty = in.y * r;
+    float tz = in.z * r;
+    out->x = in.x * r;
+    out->y = ty;
+    out->z = tz;
+    return out;
 }
 
 // FUNCTION: 0x0057BF30
@@ -287,8 +361,12 @@ void GraphicsStructures::SpriteParticle::ApplyMovementSpread(void *parameters, v
     }
 }
 
+// FUNCTION: 0x0057C4F0 Vector3f::UnitZ
+extern __declspec(selectany) const Vector3f &(*const g_vector3UnitZEntry)() = &Vector3f::UnitZ;
+
 // Preserve the out-of-line axis vector accessors used by InitOrientation.
 #pragma inline_depth(0)
+
 // FUNCTION: 0x0057C520
 void GraphicsStructures::SpriteParticle::InitOrientation(void *a0, void *parameters, float base, float range,
                                                          void *frame)
@@ -371,12 +449,8 @@ done:
         axisB = *(__m128 *)p2;
     }
 }
-#pragma inline_depth()
 
-static __forceinline const Vector3 &AsVector3(const __m128 &v)
-{
-    return reinterpret_cast<const Vector3 &>(v);
-}
+#pragma inline_depth()
 
 static __forceinline Vector3 *VectorOutput(Math::Vector4f &v)
 {
@@ -428,6 +502,7 @@ static __forceinline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &
     return true;
 }
 
+// NONMATCHING: 151 bytes differ; VC8 swaps ebx/edi between params and updateContext (and rotates scratch regs) after Vector3::Normalized/NormalizedPair moved into this TU
 // FUNCTION: 0x0057C7B0
 void GraphicsStructures::SpriteParticle::UpdateOrientation(void *updateContext, void *params, float dt)
 {

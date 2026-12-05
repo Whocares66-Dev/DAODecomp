@@ -333,58 +333,6 @@ bool Graphics::GetMaterialGlobalFlag()
     return g_materialGlobalFlag;
 }
 
-// From src/Rendering/0x005278B0_Graphics_GetDirectDriver.cpp
-// FUNCTION: 0x005278B0
-Graphics::GraphicsDriver *Graphics::GetDirectDriver(void)
-{
-    return g_graphics->directDriver;
-}
-
-// From src/Rendering/0x005278C0_Graphics_GetCurrentDriver.cpp
-// FUNCTION: 0x005278C0
-Graphics::GraphicsDriver *__cdecl Graphics::GetCurrentDriver()
-{
-    unsigned int tid = Multithreading::GetCurrentThreadId();
-    if (tid == g_graphicsThreadId)
-        return g_graphics->renderThreadDriver;
-    return g_graphics->directDriver;
-}
-
-// From src/Rendering/0x005278F0_Graphics_GetSubmitDriver.cpp
-// FUNCTION: 0x005278F0
-Graphics::GraphicsDriver *Graphics::GetSubmitDriver()
-{
-    return g_graphics->submitDriver;
-}
-
-// From src/Rendering/0x00527900_Graphics_SetMultiProcessorMode.cpp
-// FUNCTION: 0x00527900
-void Graphics::SetMultiProcessorMode(bool multiProcessor)
-{
-    bool m = multiProcessor;
-    Eclipse::IGraphicsInternal *g = g_graphics;
-    g_multiProcessorMode = m;
-    if (m)
-    {
-        g->submitDriver = g->threadedDriver;
-        return;
-    }
-    g->submitDriver = g->directDriver;
-}
-
-// From src/Rendering/0x00527930_Graphics_SelectRenderThreadDriver.cpp
-// FUNCTION: 0x00527930
-void __cdecl Graphics::SelectRenderThreadDriver(bool threaded)
-{
-    Eclipse::IGraphicsInternal *g = g_graphics;
-    if (threaded && g_multiProcessorMode)
-    {
-        g->renderThreadDriver = g->threadedDriver;
-        return;
-    }
-    g->renderThreadDriver = g->directDriver;
-}
-
 namespace Graphics
 {
 class IRenderable;
