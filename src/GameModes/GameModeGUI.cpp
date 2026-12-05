@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00717C00..0x007199D0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00717BA0..0x007199D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "FindAbilityChainsMessage.h"
@@ -254,6 +254,12 @@ template <> inline CharGenFindAbilityChainsHandler::MemberFunctionMessageHandler
 #include "CRules.h"
 
 extern CRules *g_rules;
+
+// FUNCTION: 0x00717BA0
+void GameModeGUI::SetFinished()
+{
+    closeSceneCompletely.Set(true);
+}
 
 // From src/Messaging/0x00717C00_FindAbilityChainsMessage_GetType.cpp
 // FUNCTION: 0x00717C00

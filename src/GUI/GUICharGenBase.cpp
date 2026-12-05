@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x007FCA90..0x007FDB40 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x007FC540..0x007FDB40 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "GUI/GUICharGenBase.h"
@@ -126,6 +126,15 @@ static __forceinline void ClearCreature(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tokens = SmartData::TokenManager::Get();
     tokens->ClearObject(tokens->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+}
+
+Messages::ClassInfo GUI::GUICharGenBase::s_classInfo = {-1, 0};
+
+// FUNCTION: 0x007FC540
+bool GUI::GUICharGenBase::HandleMessage(const ResetMessage &)
+{
+    g_clientExoApp->NewSaveGame();
+    return true;
 }
 
 // FUNCTION: 0x007FCA90

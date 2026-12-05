@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x0063FF40..0x00642BA0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0063FE70..0x00642BA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
@@ -306,6 +306,13 @@ static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &qu
         return *position->first;
     }
     return queue.defaultValue;
+}
+
+// From src/GameModes/0x0063FE70_GameModeController_HandleMessage_RawInputMessage.cpp
+// FUNCTION: 0x0063FE70
+void GameModeController::HandleMessage_RawInputMessage(void *msg)
+{
+    Messages::Send(static_cast<Messages::Message *>(msg), Eclipse::GroupedInputMappings::Get());
 }
 
 // Keep the COMDAT out of line so callers use the executable's register

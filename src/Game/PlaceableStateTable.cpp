@@ -1,4 +1,5 @@
 #include "PlaceableStateTable.h"
+#include "PlaceableStateTable/Row.h"
 #include <stddef.h>
 #include "G2DA.h"
 
@@ -10,6 +11,23 @@ typedef char StdOffset0_useCount[offsetof(StdLayoutClass0, useCount) == 0x1C ? 1
 typedef char StdOffset0_stateCount[offsetof(StdLayoutClass0, stateCount) == 0x20 ? 1 : -1];
 typedef char StdOffset0_rows[offsetof(StdLayoutClass0, rows) == 0x24 ? 1 : -1];
 } // namespace
+
+// From src/Game/0x00A3B9F0_PlaceableStateTable_Row_Row.cpp
+// FUNCTION: 0x00A3B9F0
+PlaceableStateTable::Row::Row()
+{
+    animations = 0;
+    blockVis = 0;
+    unsigned short *q = &result0;
+    int n = 2;
+    do
+    {
+        q[-1] = 0;
+        q[0] = 0xffff;
+        q[1] = 0xffff;
+        q += 3;
+    } while (--n != 0);
+}
 
 // From src/Game/0x00A3BA20_PlaceableStateTable_PlaceableStateTable.cpp
 // FUNCTION: 0x00A3BA20

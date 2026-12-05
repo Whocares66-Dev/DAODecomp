@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x007F4DC0..0x007F53C0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x007F4DA0..0x007F53C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "SlotItemLocation.h"
@@ -32,6 +32,12 @@ static __forceinline const unsigned int &CurrentSlot(const SlotSearch &current, 
 template __declspec(noinline) void SlotTree::clear();
 
 template __declspec(noinline) SlotTree::iterator SlotTree::erase(SlotTree::iterator, SlotTree::iterator);
+
+// From src/Game/0x007F4DA0_SlotItemIteratorImpl_SlotItemIteratorImpl.cpp
+// FUNCTION: 0x007F4DA0
+SlotItemIteratorImpl::SlotItemIteratorImpl(void *map) : MapItemIteratorImpl(map)
+{
+}
 
 // FUNCTION: 0x007F4DC0
 bool SlotItemLocation::SameKey(const ItemLocationKey &current, const ItemLocationKey &requested) const

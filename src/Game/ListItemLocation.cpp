@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x007CA4F0..0x007CACE0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x007CA4D0..0x007CACE0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "ListItemLocation.h"
@@ -29,6 +29,12 @@ class FlagGuard
         g_inventoryFlags = saved;
     }
 };
+
+// From src/Game/0x007CA4D0_ListItemIteratorImpl_ListItemIteratorImpl.cpp
+// FUNCTION: 0x007CA4D0
+ListItemIteratorImpl::ListItemIteratorImpl(void *itemVector) : ArrayItemIteratorImpl(itemVector)
+{
+}
 
 // FUNCTION: 0x007CA4F0
 void ListItemLocation::SetMaxInventorySize(int maxSize)
