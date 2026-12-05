@@ -2,31 +2,15 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxArray.h"
 
-namespace
-{
-// A constructed placement argument preserves the registry initialization unwind
-// frame.
-struct ClassRegistryPlacement
-{
-    ClassRegistryPlacement()
-    {
-    }
-};
-} // namespace
-
-__forceinline void *operator new(size_t, void *storage, ClassRegistryPlacement)
-{
-    return storage;
-}
-// The matching delete the unwind calls if construction throws: empty (folded into the shared no-op 0x005BDCF0).
-inline void operator delete(void *, void *, ClassRegistryPlacement)
-{
-}
-
 namespace OC3Ent
 {
 namespace Face
 {
+
+template <class T> static __forceinline void FxConstruct(T *where)
+{
+    new (where) T(0u);
+}
 
 static __forceinline void DestroyClassArray(FxArray<FxClass *> *array)
 {
@@ -116,7 +100,7 @@ void FUN_00A0DD00()
     if (!g_fxClassRegistry)
     {
         g_fxClassRegistry = static_cast<FxArray<FxClass *> *>(FxAlloc(sizeof(*g_fxClassRegistry)));
-        new (g_fxClassRegistry, ClassRegistryPlacement()) FxArray<FxClass *>(0);
+        FxConstruct(g_fxClassRegistry);
         g_fxClassRegistry->Reserve(64);
     }
 }

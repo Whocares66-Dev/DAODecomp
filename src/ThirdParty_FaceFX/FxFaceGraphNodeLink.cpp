@@ -102,7 +102,8 @@ void FxFaceGraphNodeLink::Serialize(FxArchive &arc)
 }
 
 // FUNCTION: 0x00A13100
-FxFaceGraphNodeLink::FxFaceGraphNodeLink() : nameA(FxName::NullName), node(0), nameB(FxName::NullName), linkFnType(-1)
+FxFaceGraphNodeLink::FxFaceGraphNodeLink()
+    : nameA(FxName::NullName), node(0), nameB(FxName::NullName), linkFnType(-1), list(0u)
 {
 }
 

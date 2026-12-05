@@ -181,7 +181,9 @@ GASMouseCtorFunction::GASMouseCtorFunction(GASStringContext *sc, GFxMovieRoot *r
     SetCursorTypeFunc = GASValue(&GASMouseCtorFunction::SetCursorType).ToFunction(0);
 }
 
+// FUNCTION: 0x009BF4E0 GFxASMouseListener::`scalar deleting destructor'
 // FUNCTION: 0x009C0290 GASMouseCtorFunction::IsEmpty
+// FUNCTION: 0x009C02A0 GASMouseCtorFunction::~GASMouseCtorFunction
 
 // Dispatches mouse listener callbacks (onMouseMove, onMouseDown, onMouseUp,
 // onMouseWheel).

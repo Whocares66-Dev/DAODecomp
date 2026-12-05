@@ -178,16 +178,9 @@ template <> void FxArray<FxFaceGraphNodeGroup>::Clear()
 }
 
 // FUNCTION: 0x00A16150
-FxFaceGraph::FxFaceGraph()
+FxFaceGraph::FxFaceGraph() : nodes(0u), entries(0u)
 {
     hash = 0;
-    try
-    {
-    }
-    catch (...)
-    {
-        throw;
-    }
 }
 
 // FUNCTION: 0x00A161B0

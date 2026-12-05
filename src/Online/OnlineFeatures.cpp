@@ -115,6 +115,7 @@ ServiceHubImpl *FUN_0041E250();
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/TextList.h"
 #include "Fesl/FeslStatService.h"
+#include "ATL/CAtlException.h"
 #include "ATL/CW2AEX.h"
 #include "Fesl/ServiceRegistrar.h"
 #include "Fesl/SessionSettings.h"
@@ -1142,7 +1143,7 @@ namespace ATL
 // FUNCTION: 0x00474560
 __declspec(noreturn) void __cdecl AtlThrowImpl(int hr)
 {
-    throw hr;
+    throw CAtlException(hr);
 }
 
 __declspec(noreturn) void __cdecl AtlThrowImpl(int hr);

@@ -14,26 +14,15 @@
 #include "OC3Ent/Face/FxCorrectiveLinkFn.h"
 #include "OC3Ent/Face/FxClampedLinearLinkFn.h"
 
-// Keep the placement argument alive through allocation and construction.
-struct LinkRegistryPlacement
-{
-    LinkRegistryPlacement()
-    {
-    }
-};
-__forceinline void *operator new(size_t, void *storage, LinkRegistryPlacement)
-{
-    return storage;
-}
-// The matching delete the unwind calls if construction throws: empty (folded into the shared no-op 0x005BDCF0).
-inline void operator delete(void *, void *, LinkRegistryPlacement)
-{
-}
-
 namespace OC3Ent
 {
 namespace Face
 {
+
+template <class T> static __forceinline void FxConstruct(T *where)
+{
+    new (where) T(0u);
+}
 
 static FxObject *ReturnNullObject()
 {
@@ -211,7 +200,7 @@ float FxLinkFn::vf1C(unsigned int index)
 }
 
 // FUNCTION: 0x00A11950
-FxLinkFn::FxLinkFn() : unk20(0)
+FxLinkFn::FxLinkFn() : params(0u), unk20(0)
 {
 }
 
@@ -225,7 +214,7 @@ void FUN_00A12450()
         if (!g_fxLinkFnClass)
             g_fxLinkFnClass = CreateFxLinkFnClass();
         g_fxLinkFnRegistry = static_cast<FxLinkFnArray *>(FxAlloc(sizeof(FxLinkFnArray)));
-        new (g_fxLinkFnRegistry, LinkRegistryPlacement()) FxArray<FxLinkFn *>(0u);
+        FxConstruct(g_fxLinkFnRegistry);
         g_fxLinkFnRegistry->Reserve(12);
 
         if (!g_fxNullLinkFnClass)

@@ -6,31 +6,15 @@
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 
-namespace
-{
-// A constructed placement argument preserves the registry initialization unwind
-// frame.
-struct ArchivePlacement
-{
-    ArchivePlacement()
-    {
-    }
-};
-} // namespace
-
-__forceinline void *operator new(size_t, void *storage, ArchivePlacement)
-{
-    return storage;
-}
-// The matching delete the unwind calls if construction throws: empty (folded into the shared no-op 0x005BDCF0).
-inline void operator delete(void *, void *, ArchivePlacement)
-{
-}
-
 namespace OC3Ent
 {
 namespace Face
 {
+
+template <class T> static __forceinline void FxConstruct(T *where)
+{
+    new (where) T(0u);
+}
 
 unsigned int FUN_00A09F70();
 unsigned int FUN_00A09F80();
@@ -563,7 +547,7 @@ void FUN_00A0E830()
     if (!g_fxArchiveRegistry)
     {
         g_fxArchiveRegistry = static_cast<FxArray<FxArchive *> *>(FxAlloc(sizeof(*g_fxArchiveRegistry)));
-        new (g_fxArchiveRegistry, ArchivePlacement()) FxArray<FxArchive *>(0);
+        FxConstruct(g_fxArchiveRegistry);
     }
 }
 

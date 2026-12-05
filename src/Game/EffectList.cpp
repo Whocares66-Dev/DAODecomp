@@ -9,13 +9,12 @@
 
 __forceinline const ECBase::ECDynArray<CGameEffect *> &EffectList::GetEffects()
 {
-    return *reinterpret_cast<const ECBase::ECDynArray<CGameEffect *> *>(effects);
+    return effects;
 }
 
-// the array at +4, as the header keeps it as bytes
 static __forceinline ECBase::ECDynArray<CGameEffect *> &EffectArray(EffectList *list)
 {
-    return *reinterpret_cast<ECBase::ECDynArray<CGameEffect *> *>(list->effects);
+    return list->effects;
 }
 
 #include "EffectsHolder.h"
@@ -158,34 +157,14 @@ void EffectList::RemoveEffect(void **effect)
 }
 
 // FUNCTION: 0x00A64880
-EffectList::EffectList() : topAnimationEffect(0)
+EffectList::EffectList() : topAnimationEffect(0), effects(0)
 {
-    typedef ECBase::ECDynArray<CGameEffect *> Effects;
-    EffectArray(this).Effects::ECDynArray(0);
 }
-
-namespace
-{
-// The array lives in EffectList's storage and must be destroyed if effect
-// deletion unwinds.
-struct EffectArrayCleanup
-{
-    EffectList *list;
-
-    __forceinline ~EffectArrayCleanup()
-    {
-        typedef ECBase::ECDynArray<CGameEffect *> Array;
-        EffectArray(list).~Array();
-    }
-};
-
-} // namespace
 
 // FUNCTION: 0x00A648A0
 EffectList::~EffectList()
 {
-    EffectArrayCleanup cleanup = {this};
-    EffectArray(this).DeleteAllVirtual(0);
+    effects.DeleteAllVirtual(0);
 }
 
 // FUNCTION: 0x00A64900
