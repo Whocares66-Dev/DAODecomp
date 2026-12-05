@@ -32,7 +32,7 @@ typedef Map<unsigned int, ItemFilter *>::Tree FilterEntries;
 
 typedef FilterEntries::_Mybase FilterTree;
 
-template __declspec(noinline) void FilterTree::clear();
+template __declspec(noinline) void FilterTree::_Erase(FilterTree::_Nodeptr);
 
 template __declspec(noinline) FilterTree::iterator FilterTree::erase(FilterTree::iterator, FilterTree::iterator);
 
@@ -185,6 +185,14 @@ template void std::vector<ItemViewEntry>::_Destroy(pointer, pointer);
 // FUNCTION: 0x007F8EA0 std::vector<FilteredGroupedItemView::Entry>::_Tidy
 template void std::vector<ItemViewEntry>::_Tidy();
 
+// FUNCTION: 0x007F93A0
+template <> void Map<unsigned int, ItemFilter *>::DeleteValues()
+{
+    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+        delete it->second;
+    entries.clear();
+}
+
 // FUNCTION: 0x007F9430 std::vector<FilteredGroupedItemView::Entry>::~vector
 template std::vector<ItemViewEntry>::~vector();
 
@@ -277,7 +285,7 @@ FilteredGroupedItemView::FilteredGroupedItemView(const FilteredGroupedItemView &
 // FUNCTION: 0x007FB4B0
 FilteredGroupedItemView::~FilteredGroupedItemView()
 {
-    filters.entries.clear();
+    filters.DeleteValues();
 }
 
 static __forceinline bool IsKnownRecipe(CCItem *item)

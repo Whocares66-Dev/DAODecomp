@@ -117,14 +117,14 @@ template <> RefHandle &HandleMap::GetOrDefault(const unsigned int &key)
 }
 
 #include "GUI/ScaleformTokenObserver.h"
-typedef Map<unsigned int, void *>::Tree ObserverMap;
+typedef Map<unsigned int, GUI::ScaleformTokenObserver *>::Tree ObserverMap;
 template __declspec(noinline) void ObserverMap::_Mybase::_Erase(_Nodeptr);
 
 // FUNCTION: 0x00519230
-template <> void Map<unsigned int, void *>::DeleteValues()
+template <> void Map<unsigned int, GUI::ScaleformTokenObserver *>::DeleteValues()
 {
     for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
-        delete static_cast<GUI::ScaleformTokenObserver *>(it->second);
+        delete it->second;
     entries.clear();
 }
 

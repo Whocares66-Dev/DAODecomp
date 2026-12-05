@@ -39,8 +39,15 @@ typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;
 
 typedef ConsoleNameMap::_Mybase ConsoleNameTree;
 
-// The int-keyed maps clear out of line (0x007F93A0).
-template __declspec(noinline) void Map<int, void *>::Tree::_Mybase::clear();
+// The int-keyed line maps delete their ConsoleString* values and clear (0x007F93A0).
+template __declspec(noinline) void Map<int, void *>::Tree::_Mybase::_Erase(Map<int, void *>::Tree::_Nodeptr);
+
+template <> void Map<int, void *>::DeleteValues()
+{
+    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+        delete static_cast<Console::ConsoleString *>(it->second);
+    entries.clear();
+}
 
 extern "C" void _ReadWriteBarrier();
 
@@ -989,8 +996,8 @@ void Console::Console::vfunction14(int value)
 Console::Console::~Console()
 {
     nameMap.ClearAndDeleteValues();
-    treeA.entries.clear();
-    treeB.entries.clear();
+    treeA.DeleteValues();
+    treeB.DeleteValues();
     messages.DeleteAll(false);
     messagePositions.DeleteAll(false);
     if (timer != 0)
