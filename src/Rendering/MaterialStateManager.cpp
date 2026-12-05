@@ -16,6 +16,10 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 static const ECBase::ECString s_fileExtension(L".xml");
 
+// FUNCTION: 0x00ACF120 `dynamic initializer for 'ECBase::ECDynArray<Graphics::DeviceStatePair>::s_default''
+template <>
+Graphics::DeviceStatePair ECBase::ECDynArray<Graphics::DeviceStatePair>::s_default = Graphics::DeviceStatePair();
+
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 // From src/Rendering/0x004FBB30_Graphics_MaterialStateManager_BeginState.cpp
