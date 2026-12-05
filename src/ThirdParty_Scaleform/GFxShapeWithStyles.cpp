@@ -1,6 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxShapeWithStyles.h"
 #include "dao_vc8_intrin.h"
+#include "gfx/GFxRenderConfig.h"
+#include "gfx/GFxMesh.h"
+#include "gfx/GFxLoadProcess.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 // FUNCTION: 0x0094C470
@@ -96,3 +99,71 @@ GFxShapeWithStyles::~GFxShapeWithStyles()
 }
 
 // FUNCTION: 0x0094D280 GFxShapeWithStyles::`scalar deleting destructor'
+
+// FUNCTION: 0x0094A830
+void GFxShapeWithStyles::PreTessellate(Float scale, const GFxRenderConfig &config, Float maxStroke)
+{
+    bool useEdgeAA;
+    UInt key;
+    struct
+    {
+        Float tolerance;
+        UInt fillStylesNum;
+        Float temp;
+    } locals;
+    if (config.IsUsingEdgeAA() && (config.IsEdgeAATextured() || !HasTexturedFill()))
+    {
+        useEdgeAA = true;
+        locals.temp = (Float)(scale * 0.8410000205039978);
+        locals.temp = locals.temp * locals.temp;
+        key = (*(UInt *)&locals.temp >> 23) & 255;
+    }
+    else
+    {
+        useEdgeAA = false;
+        locals.temp = scale;
+        key = (*(UInt *)&locals.temp >> 24) & 127;
+    }
+    locals.temp = (Float)(20.0 / scale);
+    PreTessellatedScaleKey = key;
+    locals.tolerance = (Float)(locals.temp * 0.75 * config.GetMaxCurvePixelError());
+    GFxMeshSet *mesh = new GFxMeshSet(locals.temp, locals.tolerance, !useEdgeAA, false);
+    GCompoundShape cs;
+    cs.SetCurveTolerance(locals.tolerance);
+    cs.SetNonZeroFill((Flags2C & 8) != 0);
+    if (Flags2C & Flags_ValidBounds)
+        mesh->SetShapeBounds(Bound, maxStroke);
+
+    GFxPathData::PathsIterator reader(this);
+
+    locals.fillStylesNum = 0;
+    const GFxFillStyle *pfillStyles = vf10_00944580(&locals.fillStylesNum);
+    UInt end = reader.Count;
+    while (reader.CurIndex < end)
+    {
+        if (reader.IsNewShape())
+        {
+            locals.temp = (Float)(locals.tolerance * 0.25);
+            cs.RemoveShortSegments(locals.temp);
+            mesh->AddTessellatedShape(cs, pfillStyles, locals.fillStylesNum, NULL, config);
+            cs.RemoveAll();
+            if (reader.CurIndex >= end)
+                break;
+            if (reader.IsNewShape())
+                ++reader.CurPathsPtr;
+            else
+                reader.SkipComplex();
+            ++reader.CurIndex;
+            reader.CheckPage();
+        }
+        else
+        {
+            reader.AddForTessellation(&cs);
+        }
+        end = reader.Count;
+    }
+    locals.temp = (Float)(locals.tolerance * 0.25);
+    cs.RemoveShortSegments(locals.temp);
+    mesh->AddTessellatedShape(cs, pfillStyles, locals.fillStylesNum, NULL, config);
+    CachedMeshes[PreTessellatedScaleKey] = mesh;
+}

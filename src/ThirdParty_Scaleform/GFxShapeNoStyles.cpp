@@ -6,6 +6,10 @@
 #include "gfx/GFxVirtualPathIterator.h"
 #include "gfx/GMath2D.h"
 #include <string.h>
+#include "gfx/GCompoundShape.h"
+#include "gfx/GFxCharacter.h"
+#include "gfx/GFxMesh.h"
+#include "gfx/GFxScale9Grid.h"
 
 extern const float g_gfxDefaultCurveError;
 
@@ -221,4 +225,123 @@ void GFxShapeNoStyles::MakeCompoundShape(GCompoundShape *cs, Float tolerance) co
 UInt GFxShapeNoStyles::vf17() const
 {
     return 1;
+}
+
+// FUNCTION: 0x0094A640
+void GFxShapeNoStyles::FUN_0094A640(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g,
+                                    Float margin) const
+{
+    GCompoundShape cs;
+    cs.SetCurveTolerance(tolerance);
+    cs.SetNonZeroFill((Flags2C & 8) != 0);
+    if (Flags2C & Flags_ValidBounds)
+        mesh->SetShapeBounds(Bound, margin);
+    if (s9g)
+    {
+        s9g->Compute();
+        if (Flags2C & Flags_ValidBounds)
+            mesh->SetShapeBounds(s9g->AdjustBounds(Bound), margin);
+    }
+    GFxPathData::PathsIterator reader(this);
+    UInt end = reader.Count;
+    while (reader.CurIndex < end)
+    {
+        if (reader.IsNewShape())
+        {
+            const_cast<GFxShapeNoStyles *>(this)->TessellateImpl(mesh, &cs, ctx, s9g);
+            cs.RemoveAll();
+            if (reader.CurIndex >= end)
+                break;
+            if (reader.IsNewShape())
+                ++reader.CurPathsPtr;
+            else
+                reader.SkipComplex();
+            ++reader.CurIndex;
+            reader.CheckPage();
+        }
+        else
+        {
+            reader.AddForTessellation(&cs);
+        }
+        end = reader.Count;
+    }
+    const_cast<GFxShapeNoStyles *>(this)->TessellateImpl(mesh, &cs, ctx, s9g);
+    if (s9g && s9g->ImgAdjustments.size())
+    {
+        s9g->ComputeImgAdjustMatrices();
+        mesh->SetImgAdjustMatrices(s9g->ImgAdjustments);
+    }
+}
+
+// FUNCTION: 0x0094A7D0
+void GFxShapeNoStyles::MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const
+{
+    cs->RemoveAll();
+    cs->SetCurveTolerance(tolerance);
+    cs->SetNonZeroFill((Flags2C & 8) != 0);
+    GFxPathData::PathsIterator it(this);
+    while (!it.IsFinished())
+        it.AddForTessellation(cs);
+}
+
+// FUNCTION: 0x0094C720
+bool GFxShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
+{
+    struct CharAccess : public GFxCharacter
+    {
+        __forceinline bool GetCachedHit() const
+        {
+            union {
+                UInt8 raw;
+                struct
+                {
+                    UInt8 a : 3;
+                    UInt8 cached : 1;
+                } bits;
+            } u;
+            u.raw = Flags;
+            return u.bits.cached;
+        }
+        __forceinline void SaveCache(Float x, Float y, bool hit)
+        {
+            SetPointTestCache(x, y, hit);
+        }
+        __forceinline bool CheckCache(const GPointF &pt) const
+        {
+            return (char)CheckPointTestCache(pt.x, pt.y) != 0;
+        }
+    };
+    GFxScale9GridInfo *s9g = NULL;
+    if (pinst && pinst->DoesScale9GridExist())
+    {
+        s9g = pinst->GetScale9GridInfo(1.0f);
+        if (s9g)
+            s9g->Compute();
+    }
+    GRectF r = Bound;
+    if (!(Flags2C & Flags_ValidBounds))
+        ComputeBound(&r);
+    if (s9g)
+        r = s9g->AdjustBounds(r);
+    if (!r.Contains(pt))
+    {
+        if (s9g)
+            s9g->Release();
+        return false;
+    }
+    if (!testShape)
+    {
+        if (s9g)
+            s9g->Release();
+        return true;
+    }
+    if (pinst && !s9g && static_cast<const CharAccess *>(pinst)->CheckCache(pt))
+        return static_cast<const CharAccess *>(pinst)->GetCachedHit();
+    GFxPathData::PathsIterator it(this);
+    bool result = PointTestLocalImpl(it, s9g, pt.x, pt.y);
+    if (pinst)
+        const_cast<CharAccess *>(static_cast<const CharAccess *>(pinst))->SaveCache(pt.x, pt.y, result);
+    if (s9g)
+        s9g->Release();
+    return result;
 }

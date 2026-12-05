@@ -5,6 +5,10 @@
 #include "gfx/GFxStandardMemberTable.h"
 #include "gfx/GFxSprite.h"
 #include <math.h>
+#include "gfx/GFxMovieDef.h"
+#include "gfx/GFxASString.h"
+#include "gfx/GMemory.h"
+#include "gfx/GFxEvent.h"
 const char *g_gfxBlendModeNames[15] = {"normal",  "normal", "layer",      "multiply", "screen",
                                        "lighten", "darken", "difference", "add",      "subtract",
                                        "invert",  "alpha",  "erase",      "overlay",  "hardlight"};
@@ -1058,3 +1062,437 @@ Record g_gfxStandardMemberTable[] = {{"_x", 0, true},
                                      {"shadowOutline", 103, false},
                                      {"$version", 104, false},
                                      {0, -1, false}};
+
+extern const char *g_gfxBlendModeNames[15];
+
+// Retrieves a standard ActionScript character property, including paths and
+// local mouse coordinates.
+// From src/ThirdParty_Scaleform/0x0097D1E0_FUN_0097D1E0.cpp
+// FUNCTION: 0x0097D1E0
+bool GFxASCharacter::GetStandardMember(StandardMember member, GASValue *val, bool opcodeFlag) const
+{
+    if (opcodeFlag && (member < M_x || member > M_ymouse))
+    {
+        GetASEnvironment()->LogScriptError("Invalid GetProperty query, property number %d\n", member);
+        return false;
+    }
+    if (member == M_InvalidMember || member > M_useHandCursor || !(GetStandardMemberBitMask() & (1u << member)))
+        return false;
+
+    switch (member)
+    {
+    case M_x: {
+        GeomDataType geomData;
+        val->SetNumber(TwipsToPixels(Double(GetGeomData(geomData).X)));
+        return true;
+    }
+    case M_y: {
+        GeomDataType geomData;
+        val->SetNumber(TwipsToPixels(Double(GetGeomData(geomData).Y)));
+        return true;
+    }
+    case M_xscale: {
+        GeomDataType geomData;
+        val->SetNumber(GetGeomData(geomData).XScale);
+        return true;
+    }
+    case M_yscale: {
+        GeomDataType geomData;
+        val->SetNumber(GetGeomData(geomData).YScale);
+        return true;
+    }
+    case M_width: {
+        GRectF bounds = GetBounds(Matrix_1);
+        val->SetNumber(TwipsToPixels(floor(Double(Float(bounds.Right - bounds.Left)))));
+        return true;
+    }
+    case M_height: {
+        GRectF bounds = GetBounds(Matrix_1);
+        val->SetNumber(TwipsToPixels(floor(Double(Float(bounds.Bottom - bounds.Top)))));
+        return true;
+    }
+    case M_rotation: {
+        GeomDataType geomData;
+        val->SetNumber(GetGeomData(geomData).Rotation);
+        return true;
+    }
+    case M_alpha:
+        val->SetNumber(ColorTransform.M_[3][0] * 100.0);
+        return true;
+    case M_visible:
+        val->SetBool(GetVisible());
+        return true;
+    case M_blendMode:
+        val->SetString(GetASEnvironment()->CreateString(g_gfxBlendModeNames[GetBlendMode()]));
+        return true;
+    case M_name:
+        val->SetString(GetName());
+        return true;
+    case M_enabled:
+        val->SetBool(GetEnabled());
+        return true;
+    case M_trackAsMenu:
+        val->SetBool(GetTrackAsMenu());
+        return true;
+    case M_target: {
+        GFxString path;
+        GPtr<GFxASCharacter> root = GetASRootMovie();
+        const GFxASCharacter *p = this;
+        do
+        {
+            if (p == root)
+                break;
+            path.Insert(p->GetName().ToCStr(), 0);
+            path.Insert("/", 0);
+            p = p->pParent;
+        } while (p);
+        val->SetString(GetASEnvironment()->CreateString(path));
+        return true;
+    }
+    case M_parent:
+        if (pParent)
+        {
+            val->SetAsCharacter(pParent);
+        }
+        else
+        {
+            val->SetUndefined();
+        }
+        return true;
+    case M_droptarget: {
+        val->SetUndefined();
+        GFxMovieRoot *movie = GetASEnvironment()->GetMovieRoot();
+        GPointF mousePos = movie->GetMouseState(0)->GetLastPosition();
+        GFxASCharacter *p = movie->GetTopMostEntity(mousePos, true, this);
+        GFxString path;
+        GPtr<GFxASCharacter> root = GetASRootMovie();
+        for (; p && p != root; p = p->pParent)
+        {
+            path.Insert(p->GetName().ToCStr(), 0);
+            path.Insert("/", 0);
+        }
+        val->SetString(GetASEnvironment()->CreateString(path));
+        return true;
+    }
+    case M_url: {
+        GFxString urlStr(GetResourceMovieDef()->GetFileURL());
+        GFxString escaped;
+        for (UPInt i = 0, n = urlStr.GetSize(); i < n; ++i)
+        {
+            if (urlStr[i] == '\\')
+                urlStr[i] = '/';
+        }
+        GASGlobalContext::EscapePath(urlStr.ToCStr(), urlStr.GetSize(), &escaped);
+        val->SetString(GetASEnvironment()->CreateString(escaped));
+        return true;
+    }
+    case M_highquality:
+        val->SetBool(true);
+        return true;
+    case M_quality:
+        val->SetString(GetASEnvironment()->CreateString("HIGH"));
+        return true;
+    case M_focusrect:
+        if (IsFocusRectFlagDefined())
+            val->SetBool(IsFocusRectFlagTrue());
+        else
+            val->SetNull();
+        return true;
+    case M_soundbuftime:
+        val->SetNumber(0.0);
+        return true;
+    case M_xmouse: {
+        GPointF mousePos = GetMovieRoot()->GetMouseState(0)->GetLastPosition();
+        GPointF localPos;
+        Matrix m = GetWorldMatrix();
+        m.TransformByInverse(&localPos, mousePos);
+        val->SetNumber(TwipsToPixels(floor(Double(localPos.x) + 0.5)));
+        return true;
+    }
+    case M_ymouse: {
+        GPointF mousePos = GetMovieRoot()->GetMouseState(0)->GetLastPosition();
+        GPointF localPos;
+        Matrix m = GetWorldMatrix();
+        m.TransformByInverse(&localPos, mousePos);
+        val->SetNumber(TwipsToPixels(floor(Double(localPos.y) + 0.5)));
+        return true;
+    }
+    case M_tabEnabled:
+        if (IsTabEnabledFlagDefined())
+            val->SetBool(IsTabEnabledFlagTrue());
+        else
+            val->SetUndefined();
+        return true;
+    case M_tabIndex:
+        val->SetNumber(TabIndex);
+        return true;
+    case M_useHandCursor:
+        if (IsUseHandCursorFlagDefined())
+            val->SetBool(IsUseHandCursorFlagTrue());
+        else
+            return false;
+        return true;
+    default:
+        return false;
+    }
+}
+
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+
+struct GFxKeyMapEntry
+{
+    UInt Next;
+    UInt Flags;
+    UInt Value;
+    SInt16 Extra;
+    SInt16 Pad;
+    int Pad2[4];
+};
+
+struct GFxKeyMapHeader
+{
+    int Count;
+    UInt Mask;
+    GFxKeyMapEntry Entries[1];
+};
+
+struct GFxKeyMapKey
+{
+    UInt Flags;
+    UInt Reserved;
+    UInt Extra;
+};
+
+struct GFxKeyMapTable
+{
+    GFxKeyMapHeader *Header;
+    UInt Find(GFxKeyMapKey **key, UInt index);
+};
+
+// Looks up a key in a bucket chain, comparing its tagged value and optional short payload.
+// From src/ThirdParty_Scaleform/0x0097D960_FUN_0097D960.cpp
+// FUNCTION: 0x0097D960
+UInt GFxKeyMapTable::Find(GFxKeyMapKey **key, UInt index)
+{
+    UInt result = index;
+    GFxKeyMapHeader *data = Header;
+    GFxKeyMapEntry *entry = data->Entries + index;
+    if (entry->Next != 0xfffffffe)
+    {
+        UInt mask = data->Mask;
+        UInt value = entry->Value;
+        if ((entry->Flags & 0x20000) != 0)
+            value ^= (int)entry->Extra;
+        if ((value & mask) == index)
+        {
+            for (;;)
+            {
+                value = entry->Value;
+                if ((entry->Flags & 0x20000) != 0)
+                    value ^= (int)entry->Extra;
+                _ReadWriteBarrier();
+                if ((value & mask) == index && entry->Flags == (*key)->Flags &&
+                    ((entry->Flags & 0x20000) == 0 || entry->Extra == (SInt16)(*key)->Extra))
+                    return result;
+                result = entry->Next;
+                if (result == 0xffffffff)
+                    break;
+                entry = data->Entries + result;
+            }
+        }
+    }
+    return (UInt)-1;
+}
+
+// From src/ThirdParty_Scaleform/0x0097EAA0_FUN_0097EAA0.cpp
+// FUNCTION: 0x0097EAA0 GASStringHash<char>::get_CaseCheck
+bool (GASStringHash<SByte>::*EmitGASStringHashGetCaseCheck)(const GASString &, SByte *,
+                                                            bool) const = &GASStringHash<SByte>::get_CaseCheck;
+
+// Looks up the event's handlers and invokes each one with the character as its receiver.
+// From src/ThirdParty_Scaleform/0x0097E030_FUN_0097E030.cpp
+// FUNCTION: 0x0097E030
+bool GFxASCharacter::InvokeEventHandler(GASEnvironment *penv, const GFxEventId &id)
+{
+    UInt32 keyBuf[sizeof(GFxEventId) / sizeof(UInt32)];
+    GFxEventId &key = *reinterpret_cast<GFxEventId *>(keyBuf);
+    UInt32 type = id.Id;
+    if (type == GFxEventId::Event_KeyDown || type == GFxEventId::Event_KeyUp)
+    {
+        key.Id = type;
+        key.WcharCode = 0;
+        key.KeyCode = GFxKey::VoidSymbol;
+        key.AsciiCode = 0;
+        key.MouseIndex = 0xFF;
+        key.RollOverCnt = 0;
+        key.SpecialKeysState.States = 0;
+    }
+    else
+    {
+        key = id;
+    }
+
+    EventsArray *pevents = EventHandlers.get(key);
+    if (pevents)
+    {
+        UPInt n = pevents->size();
+        for (UPInt i = 0; i < n; ++i)
+        {
+            GASValue &fn = (*pevents)[i];
+            GAS_Invoke(fn, 0, this, penv, 0, penv->GetTopIndex() + 1, 0);
+        }
+        return true;
+    }
+    return false;
+}
+
+// From src/ThirdParty_Scaleform/0x0097E340_FUN_0097E340.cpp
+// FUNCTION: 0x0097E340
+bool GFxASCharacter::ExecuteEvent(const GFxEventId &id)
+{
+    GPtr<GFxASCharacter> self = this;
+    GASEnvironment *penv = GetASEnvironment();
+    GPtr<GFxASCharacter> target = penv->GetTarget();
+
+    if (id.Id == GFxEventId::Event_KeyDown || id.Id == GFxEventId::Event_KeyUp)
+    {
+        GFxMovieRoot *proot = penv->GetMovieRoot();
+        if (proot)
+            proot->pKeyboardState->UpdateListeners(id.KeyCode, id.AsciiCode, id.WcharCode);
+    }
+
+    int result = 0;
+    GASValue val;
+    if (HasEventHandler(id) && !id.RollOverCnt)
+    {
+        InvokeEventHandler(penv, id);
+        result = 1;
+    }
+
+    GASString funcName = id.GetFunctionName(penv->GetSC());
+    if (funcName.GetSize() > 0 && GetMemberRaw(penv->GetSC(), funcName, &val) && !val.IsNull())
+    {
+        if (penv->CheckExtensions())
+        {
+            UInt nargs = 0;
+            bool ok = true;
+            if (id.RollOverCnt)
+            {
+                GASFunctionRef fn = val.ToFunction(penv);
+                if (!fn.IsNull() && fn->GetNumArgs() < 2)
+                    ok = false;
+            }
+            if (ok)
+            {
+                ++result;
+                if (penv->IsVerboseAction())
+                    penv->LogAction("\n!!! ExecuteEvent started '%s' = %p\n", funcName.ToCStr(),
+                                    val.ToFunction(penv).GetObjectPtr());
+                if (id.Id == GFxEventId::Event_RollOver || id.Id == GFxEventId::Event_RollOut ||
+                    id.Id == GFxEventId::Event_DragOver || id.Id == GFxEventId::Event_DragOut)
+                {
+                    penv->Push(GASValue(int(id.RollOverCnt)));
+                    nargs = 1;
+                }
+                if (SInt8(id.MouseIndex) >= 0 || nargs > 0)
+                {
+                    penv->Push(GASValue(int(SInt8(id.MouseIndex))));
+                    ++nargs;
+                }
+                GAS_Invoke(val, 0, this, penv, nargs, penv->GetTopIndex(), funcName.ToCStr());
+                if (nargs > 0)
+                    penv->Drop(nargs);
+                if (penv->IsVerboseAction())
+                    penv->LogAction("!!! ExecuteEvent finished '%s' = %p\n\n", funcName.ToCStr(),
+                                    val.ToFunction(penv).GetObjectPtr());
+            }
+        }
+        else if (!id.RollOverCnt)
+        {
+            ++result;
+            if (penv->IsVerboseAction())
+                penv->LogAction("\n!!! ExecuteEvent started '%s' = %p\n", funcName.ToCStr(),
+                                val.ToFunction(penv).GetObjectPtr());
+            GAS_Invoke0(val, 0, this, penv);
+            if (penv->IsVerboseAction())
+                penv->LogAction("!!! ExecuteEvent finished '%s' = %p\n\n", funcName.ToCStr(),
+                                val.ToFunction(penv).GetObjectPtr());
+        }
+    }
+    return result != 0;
+}
+
+// From src/ThirdParty_Scaleform/0x0097ED80_FUN_0097ED80.cpp
+// FUNCTION: 0x0097ED80
+GFxASCharacter *GFxASCharacter::CloneDisplayObject(const GASString &newname, SInt depth,
+                                                   const GASObjectInterface *psource)
+{
+    GFxSprite *parent = GetParent()->ToSprite();
+    if (parent && (UInt)depth <= 0x7EFFFFFD)
+    {
+        GTL::garray<GFxSwfEvent *> emptyEvents;
+        GFxCharPosInfo pos(Id, depth, true, GetCxform(), true, GetMatrix(), GetRatio(), GetClipDepth(),
+                           GRenderer::Blend_None);
+        return parent->AddDisplayObject(pos, newname, emptyEvents, psource, true, GFC_MAX_UINT, false, 0, this)
+            ->ToASCharacter();
+    }
+    return 0;
+}
+
+// Copies state and transfers the referenced object from the source.
+// From src/ThirdParty_Scaleform/0x0097FA40_FUN_0097FA40.cpp
+// FUNCTION: 0x0097FA40
+void GFxASCharacter::CopyPhysicalProperties(GFxASCharacter *poldChar)
+{
+    SetDepth(poldChar->GetDepth());
+    SetCxform(poldChar->GetCxform());
+    SetMatrix(poldChar->GetMatrix());
+    EventHandlers = poldChar->EventHandlers;
+    if (poldChar->pGeomData)
+        SetGeomData(*poldChar->pGeomData);
+    pNameHandle = poldChar->pNameHandle;
+    poldChar->pNameHandle = 0;
+    if (pNameHandle)
+        pNameHandle->pCharacter = this;
+}
+
+// From src/ThirdParty_Scaleform/0x0097EE60_FUN_0097EE60.cpp
+// FUNCTION: 0x0097EE60
+bool GFxASCharacter::DeleteMember(GASStringContext *psc, const GASString &name)
+{
+    if (IsStandardMember(name))
+    {
+        StandardMember member = GetStandardMemberConstant(name);
+        if (member != M_InvalidMember && member <= M_SharedPropertyEnd && ((1 << member) & GetStandardMemberBitMask()))
+        {
+            if (member == M_useHandCursor)
+            {
+                UndefineUseHandCursorFlag();
+                return true;
+            }
+            return false;
+        }
+    }
+    GASObject *object = GetASObject();
+    if (object)
+    {
+        GPtr<GASObject> keepAlive(object);
+        if (static_cast<GASObjectInterface *>(object)->DeleteMember(psc, name))
+            return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x0097B5A0
+void GFxASCharacter::RemoveDisplayObject()
+{
+    if (pParent)
+    {
+        GFxSprite *target = pParent->ToSprite();
+        if (target)
+            target->RemoveDisplayObject(GetDepth(), GetId());
+    }
+}
+
+// Transforms a point and searches the character's parent chain.

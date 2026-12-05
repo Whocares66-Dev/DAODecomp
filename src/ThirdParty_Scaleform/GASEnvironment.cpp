@@ -1079,3 +1079,155 @@ void GASEnvironment::CallPush(const GASFunctionObject *funcObjArg)
 {
     CallStack.Push(GPtr<GASFunctionObject>(const_cast<GASFunctionObject *>(funcObjArg)));
 }
+
+// From src/ThirdParty_Scaleform/0x00934BF0_FUN_00934BF0.cpp
+// FUNCTION: 0x00934BF0 std::garray<GASWithStackEntry>::resize_impl
+template void GTL::garray<GASWithStackEntry>::resize_impl(UPInt);
+
+// From src/ThirdParty_Scaleform/0x00934DA0_GArrayDataBase_Resize.cpp
+// FUNCTION: 0x00934DA0 std::garray<int>::resize_impl
+template void GTL::garray<int>::resize_impl(UPInt);
+
+// From src/ThirdParty_Scaleform/0x009362A0_FUN_009362A0.cpp
+// FUNCTION: 0x009362A0 std::garray_base<unsigned int,std::garray<unsigned int> >::garray_base
+template GTL::garray_base<unsigned int, GTL::garray<unsigned int> >::garray_base(
+    const GTL::garray_base<unsigned int, GTL::garray<unsigned int> > &);
+
+// From src/ThirdParty_Scaleform/0x00935C50_FUN_00935C50.cpp
+// FUNCTION: 0x00935C50 std::ghash_set::find_index_core
+template ptrdiff_t GASStringHash<GASLazyClassFactory>::container::find_index_core<GASString>(const GASString &,
+                                                                                             size_t) const;
+
+// Resolves and invokes a named method.
+// From src/ThirdParty_Scaleform/0x0093DC70_FUN_0093DC70.cpp
+// FUNCTION: 0x0093DC70
+inline __declspec(noinline) bool GAS_InvokeParsed(const char *methodName, GASValue *result, GASObjectInterface *pthis,
+                                                  GASEnvironment *penv, const char *methodArgFmt, va_list args)
+{
+    if (!methodName || *methodName == '\0')
+        return false;
+
+    GFxASCharacter *newTarget = 0;
+    GASValue method, owner;
+    if (!penv->GetVariable(penv->CreateString(methodName), &method, NULL, &newTarget, &owner))
+    {
+        penv->LogScriptError("Error: Can't find method '%s' to invoke.\n", methodName);
+        return false;
+    }
+
+    GASFunctionRef func = method.ToFunction(penv);
+    if (func == NULL)
+    {
+        penv->LogScriptError("Error: Invoked method '%s' is not a function\n", methodName);
+        return false;
+    }
+
+    if (owner.IsCharacter() || owner.IsObject())
+        pthis = owner.ToObjectInterface(penv);
+    else if (newTarget)
+        pthis = static_cast<GASObjectInterface *>(newTarget);
+
+    return GAS_InvokeParsed(method, result, pthis, penv, methodArgFmt, args, methodName);
+}
+
+// From src/ThirdParty_Scaleform/0x0093DDF0_FUN_0093DDF0.cpp
+// FUNCTION: 0x0093DDF0
+inline __declspec(noinline) bool GAS_Invoke(const char *methodName, GASValue *result, GASObjectInterface *pthis,
+                                            GASEnvironment *penv, int numArgs, int firstArgBottomIndex)
+{
+    if (!methodName || *methodName == '\0')
+        return false;
+
+    GFxASCharacter *newTarget = 0;
+    GASValue method, owner;
+    if (!penv->GetVariable(penv->CreateString(methodName), &method, NULL, &newTarget, &owner))
+    {
+        penv->LogScriptError("Error: Can't find method '%s' to invoke.\n", methodName);
+        return false;
+    }
+
+    GASFunctionRef func = method.ToFunction(penv);
+    if (func == NULL)
+    {
+        penv->LogScriptError("Error: Invoked method '%s' is not a function\n", methodName);
+        return false;
+    }
+
+    if (owner.IsCharacter() || owner.IsObject())
+        pthis = owner.ToObjectInterface(penv);
+    else if (newTarget)
+        pthis = static_cast<GASObjectInterface *>(newTarget);
+
+    return GAS_Invoke(method, result, pthis, penv, numArgs, firstArgBottomIndex, methodName);
+}
+
+extern bool (*const EmitGAS_InvokeParsed)(const char *, GASValue *, GASObjectInterface *, GASEnvironment *,
+                                          const char *, va_list) = &GAS_InvokeParsed;
+extern bool (*const EmitGAS_Invoke)(const char *, GASValue *, GASObjectInterface *, GASEnvironment *, int,
+                                    int) = &GAS_Invoke;
+
+// From src/ThirdParty_Scaleform/0x00936C90_FUN_00936C90.cpp
+// FUNCTION: 0x00936C90
+void GASEnvironment::PushTryBlock(const GASUnknown_00934B50 &block)
+{
+    unkB4.push_back(block);
+}
+
+// Looks up a stack value and constructs the corresponding object value.
+// From src/ThirdParty_Scaleform/0x0093CC80_FUN_0093CC80.cpp
+// FUNCTION: 0x0093CC80
+GASValue GASEnvironment::PrimitiveToTempObject(int index)
+{
+    GASValue &v = Top(index);
+    GASBuiltinType type;
+    UInt8 vt = v.GetType();
+    switch (vt)
+    {
+    case GASValue::BOOLEAN:
+        type = GASBuiltin_Boolean;
+        break;
+    case GASValue::STRING:
+        type = GASBuiltin_String;
+        break;
+    default:
+        switch (vt)
+        {
+        case GASValue::NUMBER:
+            type = GASBuiltin_Number;
+            break;
+        default:
+            if (vt == GASValue::INTEGER)
+            {
+                type = GASBuiltin_Number;
+                break;
+            }
+            return GASValue();
+        }
+        break;
+    }
+    GPtr<GASObject> obj = *OperatorNew(GetGC()->pGlobal, GetBuiltin(type), 1, GetTopIndex() - index);
+    return GASValue(obj);
+}
+
+// From src/ThirdParty_Scaleform/0x00980FA0_FUN_00980FA0.cpp
+// FUNCTION: 0x00980FA0 GASEnvironment::CallTop
+extern GASValue (GASEnvironment::*const EmitEnvCallTop)(int) const = &GASEnvironment::CallTop;
+
+// Looks up a cached object and creates it if needed.
+// From src/ThirdParty_Scaleform/0x00939590_FUN_00939590.cpp
+// FUNCTION: 0x00939590
+GASObject *GASGlobalContext::ResolveFunctionName(const GASString &className) const
+{
+    GASLazyClassFactory *pfactory = FindLazyClassFactory(className);
+    if (pfactory)
+    {
+        if (!pfactory->pOwner)
+        {
+            GASFunctionRef ctor = pfactory->pCreateFunc(const_cast<GASGlobalContext *>(this));
+            pfactory = FindLazyClassFactory(className);
+            pfactory->pOwner = ctor.GetObjectPtr();
+        }
+        return pfactory->pOwner;
+    }
+    return 0;
+}

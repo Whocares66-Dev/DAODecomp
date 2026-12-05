@@ -27,6 +27,10 @@
 #include "gfx/GFxBitmapData.h"
 #include "gfx/GFxArray.h"
 #include "gfx/GFxIMEManager.h"
+#include "gfx/GASStyleSheetProto.h"
+#include "gfx/Text/GFxStyledText.h"
+#include "gfx/Text/GFxStyleSheet.h"
+#include <string.h>
 
 // FUNCTION: 0x009230A0
 void GFxEditTextCharacterDef::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg)
@@ -516,3 +520,370 @@ UInt EmitGFxEditTextCharacterDef_GetResourceTypeCode(const GFxEditTextCharacterD
 
 // FUNCTION: 0x0091FB70 GFxTextIMEStyle::SetElement
 // FUNCTION: 0x0091FE90 GFxTextIMEStyle::operator=
+
+// From src/ThirdParty_Scaleform/0x009256D0_FUN_009256D0.cpp
+// FUNCTION: 0x009256D0
+void GFxEditTextCharacter::GetInitialFormats(GFxTextFormat *ptextFmt, GFxTextParagraphFormat *pparaFmt)
+{
+    ptextFmt->InitByDefaultValues();
+    pparaFmt->InitByDefaultValues();
+
+    if (pDef->FontId.GetIdIndex() != 0)
+    {
+        GFxResourceBindData rbd = pBinding->GetResourceData(pDef->pFont);
+        if (!rbd.pResource)
+        {
+            GPtr<GFxLog> plog = GetLog();
+            if (plog)
+            {
+                plog->LogError("Error: Resource for font id = %d is not found in text field id = %d, def text = '%s'\n",
+                               pDef->FontId.GetIdIndex(), GetId().GetIdIndex(), pDef->DefaultText.ToCStr());
+            }
+        }
+        else if (rbd.pResource->GetResourceType() != GFxResource::RT_Font)
+        {
+            GPtr<GFxLog> plog = GetLog();
+            if (plog)
+            {
+                plog->LogError("Error: Font id = %d is referring to non-font resource in text field id = %d, "
+                               "def text = '%s'\n",
+                               pDef->FontId.GetIdIndex(), GetId().GetIdIndex(), pDef->DefaultText.ToCStr());
+            }
+        }
+        else
+        {
+            GFxFontResource *pfont = static_cast<GFxFontResource *>(rbd.pResource.GetPtr());
+            if (pfont)
+            {
+                ptextFmt->SetFontName(pfont->GetName());
+                if (!pDef->IsHtml())
+                {
+                    ptextFmt->SetBold(pfont->IsBold());
+                    ptextFmt->SetItalic(pfont->IsItalic());
+                    if (!pDef->DoesUseDeviceFont() && ((unsigned char)(~(pfont->GetFont()->GetFontFlags() >> 6)) & 1))
+                    {
+                        GPtr<GFxFontHandle> pfontHandle = *new GFxFontHandle(0, pfont);
+                        ptextFmt->SetFontHandle(pfontHandle);
+                    }
+                }
+            }
+        }
+    }
+
+    ptextFmt->SetFontSizeInTwips((UInt)pDef->TextHeight);
+    ptextFmt->SetColor(pDef->Color);
+
+    GFxTextParagraphFormat defaultParaFmt;
+    switch (pDef->Alignment)
+    {
+    case GFxEditTextCharacterDef::ALIGN_LEFT:
+        pparaFmt->SetAlignment(GFxTextParagraphFormat::Align_Left);
+        break;
+    case GFxEditTextCharacterDef::ALIGN_RIGHT:
+        pparaFmt->SetAlignment(GFxTextParagraphFormat::Align_Right);
+        break;
+    case GFxEditTextCharacterDef::ALIGN_CENTER:
+        pparaFmt->SetAlignment(GFxTextParagraphFormat::Align_Center);
+        break;
+    case GFxEditTextCharacterDef::ALIGN_JUSTIFY:
+        pparaFmt->SetAlignment(GFxTextParagraphFormat::Align_Justify);
+        break;
+    }
+
+    if (pDef->HasLayout())
+    {
+        pparaFmt->SetLeftMargin((UInt)TwipsToPixels(pDef->LeftMargin));
+        pparaFmt->SetRightMargin((UInt)TwipsToPixels(pDef->RightMargin));
+        pparaFmt->SetIndent((SInt)TwipsToPixels(pDef->Indent));
+        pparaFmt->SetLeading((SInt)TwipsToPixels(pDef->Leading));
+    }
+}
+
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
+
+namespace
+{
+struct LinkMouseSlot
+{
+    UPInt Index;
+    bool Hover, Active;
+    UInt8 Reserved[2];
+};
+
+__forceinline LinkMouseSlot *MouseSlots(GFxEditTextCharacter::CSSHolder *css)
+{
+    return reinterpret_cast<LinkMouseSlot *>(&css->UrlZones + 1);
+}
+
+__forceinline UInt32 &ZoneActive(GFxEditTextCharacter::CSSHolder::UrlZone &zone)
+{
+    return reinterpret_cast<UInt32 *>(&zone.SavedFmt + 1)[0];
+}
+
+__forceinline UInt32 &ZoneHover(GFxEditTextCharacter::CSSHolder::UrlZone &zone)
+{
+    return reinterpret_cast<UInt32 *>(&zone.SavedFmt + 1)[1];
+}
+
+#pragma inline_depth(0)
+__forceinline bool FindUrlRange(GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> *ranges, UPInt count,
+                                const GRange *pair, UPInt &i)
+{
+    do
+    {
+        if (ranges->Intersects(*pair))
+            return true;
+        ++i;
+        ++ranges;
+    } while (i < count);
+    return false;
+}
+#pragma inline_depth()
+} // namespace
+
+// From src/ThirdParty_Scaleform/0x00925E10_FUN_00925E10.cpp
+// FUNCTION: 0x00925E10
+void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const GRange *pair) throw()
+{
+    CSSHolder *s = pCSS.pObject;
+    if (!s || !s->pASStyleSheet)
+        return;
+
+    const char *style = 0;
+    GRangeData<CSSHolder::UrlZone> *range;
+    switch (action)
+    {
+    case 0: {
+        unsigned slot = index;
+        if (MouseSlots(s)[slot].Index > 0)
+        {
+            if (MouseSlots(s)[slot].Active)
+                return;
+            MouseSlots(s)[slot].Active = true;
+            range = &pCSS->UrlZones.Ranges[MouseSlots(pCSS.pObject)[slot].Index - 1];
+            if (ZoneActive(range->GetData()) > 0)
+            {
+                _ReadWriteBarrier();
+                ++ZoneActive(range->GetData());
+                return;
+            }
+        }
+        else
+        {
+            UPInt count = s->UrlZones.Ranges.size();
+            UPInt i = 0;
+            if (i >= count)
+                return;
+            if (!FindUrlRange(&s->UrlZones.Ranges[0], count, pair, i))
+                return;
+            GRangeData<CSSHolder::UrlZone> *base = &pCSS->UrlZones.Ranges[0];
+            range = base + i;
+            MouseSlots(pCSS.pObject)[slot].Index = ++i;
+            MouseSlots(pCSS.pObject)[slot].Active = true;
+        }
+
+        if (!range)
+            return;
+        if (ZoneActive(range->GetData())++)
+            return;
+        style = "a:active";
+        break;
+    }
+    case 1: {
+        if (MouseSlots(s)[index].Index <= 0 || !MouseSlots(s)[index].Active)
+            return;
+        MouseSlots(pCSS.pObject)[index].Active = false;
+        {
+            UPInt i = MouseSlots(pCSS.pObject)[index].Index - 1;
+            if (!MouseSlots(pCSS.pObject)[index].Hover)
+                MouseSlots(pCSS.pObject)[index].Index = 0;
+            range = &pCSS->UrlZones.Ranges[i];
+        }
+
+        if (ZoneActive(range->GetData()) > 0)
+        {
+            _ReadWriteBarrier();
+            --ZoneActive(range->GetData());
+            _ReadWriteBarrier();
+            if (ZoneActive(range->GetData()) != 0)
+                return;
+            if (ZoneHover(range->GetData()) > 0)
+                style = "a:hover";
+        }
+        break;
+    }
+    case 2: {
+        unsigned slot = index;
+        if (MouseSlots(s)[slot].Index > 0)
+        {
+            if (MouseSlots(s)[slot].Hover)
+                return;
+            MouseSlots(s)[slot].Hover = true;
+            range = &pCSS->UrlZones.Ranges[MouseSlots(pCSS.pObject)[slot].Index - 1];
+            if (ZoneHover(range->GetData()) > 0)
+            {
+                _ReadWriteBarrier();
+                ++ZoneHover(range->GetData());
+                return;
+            }
+        }
+        else
+        {
+            UPInt count = s->UrlZones.Ranges.size();
+            UPInt i = 0;
+            if (i >= count)
+                return;
+            if (!FindUrlRange(&s->UrlZones.Ranges[0], count, pair, i))
+                return;
+            GRangeData<CSSHolder::UrlZone> *base = &pCSS->UrlZones.Ranges[0];
+            range = base + i;
+            MouseSlots(pCSS.pObject)[slot].Index = ++i;
+            MouseSlots(pCSS.pObject)[slot].Hover = true;
+        }
+
+        if (!range || ZoneActive(range->GetData()))
+            return;
+        if (ZoneHover(range->GetData())++)
+            return;
+        style = "a:hover";
+        break;
+    }
+    case 3: {
+        if (MouseSlots(s)[index].Index <= 0 || !MouseSlots(s)[index].Hover)
+            return;
+        MouseSlots(pCSS.pObject)[index].Hover = false;
+        range = &pCSS->UrlZones.Ranges[MouseSlots(pCSS.pObject)[index].Index - 1];
+        if (!MouseSlots(pCSS.pObject)[index].Active)
+            MouseSlots(pCSS.pObject)[index].Index = 0;
+
+        if (ZoneHover(range->GetData()) > 0)
+        {
+            _ReadWriteBarrier();
+            --ZoneHover(range->GetData());
+            _ReadWriteBarrier();
+            if (ZoneHover(range->GetData()) != 0)
+                return;
+            if (ZoneActive(range->GetData()) > 0)
+                style = "a:active";
+        }
+        break;
+    }
+    default:
+        return;
+    }
+
+    if (range->GetData().SavedFmt)
+    {
+        UPInt start = range->Index, end = start + range->Length;
+        GFxTextDocView *document = pDocument;
+        document->GetStyledText()->Remove(start, end >= start ? end - start : 0);
+        const GFxStyledText *oldText = reinterpret_cast<const GFxStyledText *>(range->GetData().SavedFmt.GetPtr());
+        document = pDocument;
+        document->GetStyledText()->InsertStyledText(*oldText, start, GFC_MAX_UPINT);
+    }
+
+    if (style)
+    {
+        const GFxTextStyle *selected =
+            pCSS->pASStyleSheet->GetTextStyleManager()->GetStyle(GFxTextStyleKey::CSS_Tag, style);
+        if (selected)
+        {
+            const GFxTextStyle *anchor =
+                pCSS->pASStyleSheet->GetTextStyleManager()->GetStyle(GFxTextStyleKey::CSS_Tag, "a");
+            const GFxTextStyle *link =
+                pCSS->pASStyleSheet->GetTextStyleManager()->GetStyle(GFxTextStyleKey::CSS_Tag, "a:link");
+            GFxTextFormat format;
+            if (anchor)
+                format = format.Merge(anchor->TextFormat);
+            if (link)
+                format = format.Merge(link->TextFormat);
+            format = format.Merge(selected->TextFormat);
+            pDocument->SetTextFormat(format, range->Index, range->Index + range->Length);
+        }
+    }
+}
+
+template __declspec(noinline) void GTL::garray_base<
+    GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>,
+    GTL::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> > >::
+    insert(UPInt, const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);
+
+// From src/ThirdParty_Scaleform/0x00927110_FUN_00927110.cpp
+// FUNCTION: 0x00927110 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::InsertAfter
+template void GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::InsertAfter(
+    const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);
+
+template <>
+void GTL::garray_base<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>,
+                      GTL::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> > >::
+    insert(UPInt, const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);
+
+// FUNCTION: 0x009270F0 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::InsertBefore
+template void GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::InsertBefore(
+    const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);
+
+// From src/ThirdParty_Scaleform/0x009287F0_FUN_009287F0.cpp
+// FUNCTION: 0x009287F0
+void GFxEditTextCharacter::FUN_009287F0()
+{
+    if (pCSS)
+    {
+        memset(&pCSS->UrlZones + 1, 0, 0x20);
+        pCSS->UrlZones.RemoveAll();
+        GFxStyledText *ptext;
+        static_cast<GFxStyledText *volatile &>(ptext) = pDocument->GetStyledText();
+        GFxString curUrl;
+        UInt count = ptext->GetParagraphsCount();
+        SPInt start = 0;
+        UPInt length = 0;
+        UInt32 zoneStorage[sizeof(CSSHolder::UrlZone) / sizeof(UInt32)];
+        for (UInt i = 0; i < count; ++i)
+        {
+            const GFxTextParagraph *ppara = ptext->GetParagraph(i);
+            GFxTextParagraph::FormatRunIterator it = ppara->GetIterator();
+            for (; !it.IsFinished(); ++it)
+            {
+                SPInt pos = it->Index + ppara->GetStartIndex();
+                if (it->pFormat->IsUrlSet())
+                {
+                    if (!curUrl.IsEmpty())
+                    {
+                        if (strcmp(curUrl.ToCStr(), it->pFormat->GetUrl().ToCStr()) != 0)
+                        {
+                            zoneStorage[1] = 0;
+                            zoneStorage[2] = 0;
+                            GFxStyledText *copied = pDocument->GetStyledText()->CopyStyledText(start, start + length);
+                            zoneStorage[0] = reinterpret_cast<UInt32>(copied);
+                            pCSS->UrlZones.InsertRange(start, length,
+                                                       *reinterpret_cast<CSSHolder::UrlZone *>(zoneStorage));
+                            curUrl.Clear();
+                            if (copied)
+                                copied->Release();
+                        }
+                        else
+                        {
+                            length += it->Length;
+                        }
+                    }
+                    if (curUrl.IsEmpty())
+                    {
+                        start = pos;
+                        length = it->Length;
+                        curUrl = it->pFormat->GetUrl();
+                    }
+                }
+            }
+        }
+        if (!curUrl.IsEmpty())
+        {
+            zoneStorage[1] = 0;
+            zoneStorage[2] = 0;
+            GFxStyledText *copied = pDocument->GetStyledText()->CopyStyledText(start, start + length);
+            zoneStorage[0] = reinterpret_cast<UInt32>(copied);
+            pCSS->UrlZones.InsertRange(start, length, *reinterpret_cast<CSSHolder::UrlZone *>(zoneStorage));
+            if (copied)
+                copied->Release();
+        }
+    }
+}

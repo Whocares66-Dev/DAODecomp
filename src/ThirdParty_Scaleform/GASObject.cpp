@@ -561,3 +561,16 @@ template GASObject::WatchpointHash::iterator GASObject::WatchpointHash::find_Cas
 
 // FUNCTION: 0x0099DAC0 GASStringHash<GASObject::Watchpoint>::set_CaseCheck
 template void GASObject::WatchpointHash::set_CaseCheck(const GASString &, const GASObject::Watchpoint &, bool);
+
+// FUNCTION: 0x0099DC90
+bool GASObject::Watch(GASStringContext *psc, const GASString &prop, const GASFunctionRef &callback,
+                      const GASValue &userData)
+{
+    Watchpoint wp;
+    wp.Callback = callback;
+    wp.UserData = userData;
+    if (!pWatchpoints)
+        pWatchpoints = new WatchpointHash();
+    pWatchpoints->set_CaseCheck(prop, wp, psc->IsCaseSensitive());
+    return true;
+}
