@@ -871,7 +871,7 @@ static GFxASCharacter *GFx_CharacterGetTarget(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00965670
-static void GFx_SpritePlay(const GASFnCall &fnArg)
+void GFx_SpritePlay(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -880,7 +880,7 @@ static void GFx_SpritePlay(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00965690
-static void GFx_SpriteStop(const GASFnCall &fnArg)
+void GFx_SpriteStop(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -889,7 +889,7 @@ static void GFx_SpriteStop(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x009656B0
-static void GFx_SpritePrevFrame(const GASFnCall &fnArg)
+void GFx_SpritePrevFrame(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -902,7 +902,7 @@ static void GFx_SpritePrevFrame(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x009656F0
-static void GFx_SpriteGetBytesLoaded(const GASFnCall &fnArg)
+void GFx_SpriteGetBytesLoaded(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -967,7 +967,7 @@ void GFxSprite::SpriteSwapDepths(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00965840
-static void GFx_SpriteGetSWFVersion(const GASFnCall &fnArg)
+void GFx_SpriteGetSWFVersion(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -977,7 +977,7 @@ static void GFx_SpriteGetSWFVersion(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00965880
-static void GFx_SpriteStopDrag(const GASFnCall &fnArg)
+void GFx_SpriteStopDrag(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -987,7 +987,7 @@ static void GFx_SpriteStopDrag(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x009658B0
-static void GFx_SpriteLoadMovie(const GASFnCall &fnArg)
+void GFx_SpriteLoadMovie(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -1012,7 +1012,7 @@ static void GFx_SpriteLoadMovie(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x009659C0
-static void GFx_SpriteUnloadMovie(const GASFnCall &fnArg)
+void GFx_SpriteUnloadMovie(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -1022,7 +1022,7 @@ static void GFx_SpriteUnloadMovie(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x009659F0
-static void GFx_SpriteLoadVariables(const GASFnCall &fnArg)
+void GFx_SpriteLoadVariables(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -1224,7 +1224,7 @@ void GFxSprite::PropagateMouseEvent(const GFxEventId &idArg)
 // FUNCTION: 0x00966080 GFxSprite::PropagateKeyEvent
 
 // FUNCTION: 0x009660E0
-static void GFx_InitializeClassInstance(const GASFnCall &fnArg)
+void GFx_InitializeClassInstance(const GASFnCall &fnArg)
 {
     GPtr<GFxSprite> scriptChVar = fnArg.ThisPtr->ToSprite();
     GASSERT(scriptChVar);
@@ -1354,7 +1354,7 @@ void GFxSprite::PropagateScale9GridExists()
 }
 
 // FUNCTION: 0x009666F0
-static void GFx_SpriteNextFrame(const GASFnCall &fnArg)
+void GFx_SpriteNextFrame(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -1368,7 +1368,7 @@ static void GFx_SpriteNextFrame(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00966740
-static void GFx_SpriteGetBytesTotal(const GASFnCall &fnArg)
+void GFx_SpriteGetBytesTotal(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -1377,7 +1377,7 @@ static void GFx_SpriteGetBytesTotal(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00966780
-static void GFx_SpriteDuplicateMovieClip(const GASFnCall &fnArg)
+void GFx_SpriteDuplicateMovieClip(const GASFnCall &fnArg)
 {
     fnArg.Result->SetUndefined();
     GPtr<GFxSprite> spriteVar = GFx_SpriteGetTarget(fnArg);
@@ -1395,7 +1395,7 @@ static void GFx_SpriteDuplicateMovieClip(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00966890
-static void GFx_SpriteSetMask(const GASFnCall &fnArg)
+void GFx_SpriteSetMask(const GASFnCall &fnArg)
 {
     fnArg.Result->SetUndefined();
 
@@ -1425,7 +1425,7 @@ static void GFx_SpriteSetMask(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00966900
-static void GFx_SpriteGetNextHighestDepth(const GASFnCall &fnArg)
+void GFx_SpriteGetNextHighestDepth(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -1436,7 +1436,7 @@ static void GFx_SpriteGetNextHighestDepth(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00966950
-static void GFx_SpriteGetInstanceAtDepth(const GASFnCall &fnArg)
+void GFx_SpriteGetInstanceAtDepth(const GASFnCall &fnArg)
 {
     fnArg.Result->SetUndefined();
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
@@ -1533,7 +1533,7 @@ SPInt GFxSprite::GetHitAreaIndex() const
 template void GTL::garray_base<GPtr<GFxSprite>, GTL::garray<GPtr<GFxSprite> > >::remove(UPInt);
 
 // FUNCTION: 0x00966C60
-static void GFx_SpriteClear(const GASFnCall &fnArg)
+void GFx_SpriteClear(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -1542,7 +1542,7 @@ static void GFx_SpriteClear(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00966C80
-static void GFx_SpriteLineTo(const GASFnCall &fnArg)
+void GFx_SpriteLineTo(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -1557,7 +1557,7 @@ static void GFx_SpriteLineTo(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00966CF0
-static void GFx_SpriteCurveTo(const GASFnCall &fnArg)
+void GFx_SpriteCurveTo(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -1803,7 +1803,7 @@ bool GFxSprite::GotoLabeledFrame(const char *labelArg, SInt offsetArg)
 }
 
 // FUNCTION: 0x009676C0
-static void GFx_InitObjectMembers(const GASFnCall &fnArg)
+void GFx_InitObjectMembers(const GASFnCall &fnArg)
 {
     GASSERT(fnArg.Env);
     GASSERT(fnArg.NArgs == 1);
@@ -2132,7 +2132,7 @@ UInt GFxSprite::GetCursorType() const
 }
 
 // FUNCTION: 0x00968320
-static void GFx_SpriteGotoAndPlay(const GASFnCall &fnArg)
+void GFx_SpriteGotoAndPlay(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -2162,7 +2162,7 @@ static void GFx_SpriteGotoAndPlay(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00968430
-static void GFx_SpriteGotoAndStop(const GASFnCall &fnArg)
+void GFx_SpriteGotoAndStop(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -2192,7 +2192,7 @@ static void GFx_SpriteGotoAndStop(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00968540
-static void GFx_SpriteRemoveMovieClip(const GASFnCall &fnArg)
+void GFx_SpriteRemoveMovieClip(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -2208,7 +2208,7 @@ static void GFx_SpriteRemoveMovieClip(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00968580
-static void GFx_SpriteGetBounds(const GASFnCall &fnArg)
+void GFx_SpriteGetBounds(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -2243,7 +2243,7 @@ static void GFx_SpriteGetBounds(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00968830
-static void GFx_SpriteLocalToGlobal(const GASFnCall &fnArg)
+void GFx_SpriteLocalToGlobal(const GASFnCall &fnArg)
 {
     fnArg.Result->SetUndefined();
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
@@ -2269,7 +2269,7 @@ static void GFx_SpriteLocalToGlobal(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00968A40
-static void GFx_SpriteGlobalToLocal(const GASFnCall &fnArg)
+void GFx_SpriteGlobalToLocal(const GASFnCall &fnArg)
 {
     fnArg.Result->SetUndefined();
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
@@ -2295,7 +2295,7 @@ static void GFx_SpriteGlobalToLocal(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00968C50
-static void GFx_SpriteHitTest(const GASFnCall &fnArg)
+void GFx_SpriteHitTest(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -2458,7 +2458,7 @@ void GFxSprite::MoveTo(Float xArg, Float yArg)
 }
 
 // FUNCTION: 0x009692A0
-static void GFx_SpriteBeginFill(const GASFnCall &fnArg)
+void GFx_SpriteBeginFill(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -2634,7 +2634,7 @@ static void GFx_SpriteCreateGradient(const GASFnCall &fnArg, GFxFillStyle *fillS
 }
 
 // FUNCTION: 0x00969C00
-static void GFx_SpriteBeginGradientFill(const GASFnCall &fnArg)
+void GFx_SpriteBeginGradientFill(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -2646,7 +2646,7 @@ static void GFx_SpriteBeginGradientFill(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00969C30
-static void GFx_SpriteLineGradientStyle(const GASFnCall &fnArg)
+void GFx_SpriteLineGradientStyle(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -2658,7 +2658,7 @@ static void GFx_SpriteLineGradientStyle(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00969C60
-static void GFx_SpriteBeginBitmapFill(const GASFnCall &fnArg)
+void GFx_SpriteBeginBitmapFill(const GASFnCall &fnArg)
 {
 
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
@@ -2722,7 +2722,7 @@ static void GFx_SpriteBeginBitmapFill(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00969DD0
-static void GFx_SpriteEndFill(const GASFnCall &fnArg)
+void GFx_SpriteEndFill(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -2731,7 +2731,7 @@ static void GFx_SpriteEndFill(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00969DF0
-static void GFx_SpriteLineStyle(const GASFnCall &fnArg)
+void GFx_SpriteLineStyle(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -2811,7 +2811,7 @@ static void GFx_SpriteLineStyle(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x0096A160
-static void GFx_SpriteMoveTo(const GASFnCall &fnArg)
+void GFx_SpriteMoveTo(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -2989,7 +2989,7 @@ void GFxSprite::AdvanceFrame(bool nextFrameArg, Float framePosArg)
 }
 
 // FUNCTION: 0x0096AD00
-static void GFx_SpriteStartDrag(const GASFnCall &fnArg)
+void GFx_SpriteStartDrag(const GASFnCall &fnArg)
 {
     GFxSprite *spriteVar = GFx_SpriteGetTarget(fnArg);
     if (spriteVar == NULL)
@@ -3233,7 +3233,7 @@ bool GFxSprite::PointTestLocal(const GPointF &ptArg, UInt8 hitTestMaskArg) const
 }
 
 // FUNCTION: 0x0096BEE0
-static void GFx_FindClassAndInitializeClassInstance(const GASFnCall &fnArg)
+void GFx_FindClassAndInitializeClassInstance(const GASFnCall &fnArg)
 {
     GASGlobalContext *context = fnArg.Env->GetGC();
     GASFunctionRef constructor;
@@ -3582,7 +3582,7 @@ GFxCharacter *GFxSprite::AddDisplayObject(const GFxCharPosInfo &osArg, const GAS
 }
 
 // FUNCTION: 0x0096E210
-static void GFx_SpriteAttachMovie(const GASFnCall &fnArg)
+void GFx_SpriteAttachMovie(const GASFnCall &fnArg)
 {
     fnArg.Result->SetUndefined();
     GPtr<GFxSprite> spriteVar = GFx_SpriteGetTarget(fnArg);
@@ -3635,7 +3635,7 @@ static void GFx_SpriteAttachMovie(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x0096E500
-static void GFx_SpriteAttachBitmap(const GASFnCall &fnArg)
+void GFx_SpriteAttachBitmap(const GASFnCall &fnArg)
 {
     fnArg.Result->SetUndefined();
     GPtr<GFxSprite> spriteVar = GFx_SpriteGetTarget(fnArg);
@@ -3700,7 +3700,7 @@ static void GFx_SpriteAttachBitmap(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x0096E820
-static void GFx_SpriteCreateEmptyMovieClip(const GASFnCall &fnArg)
+void GFx_SpriteCreateEmptyMovieClip(const GASFnCall &fnArg)
 {
     fnArg.Result->SetUndefined();
     GPtr<GFxSprite> spriteVar = GFx_SpriteGetTarget(fnArg);
@@ -3724,7 +3724,7 @@ static void GFx_SpriteCreateEmptyMovieClip(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x0096E980
-static void GFx_SpriteCreateTextField(const GASFnCall &fnArg)
+void GFx_SpriteCreateTextField(const GASFnCall &fnArg)
 {
     fnArg.Result->SetUndefined();
     GPtr<GFxSprite> spriteVar = GFx_SpriteGetTarget(fnArg);
@@ -3828,3 +3828,4 @@ void GASMovieClipProto::GlobalCtor(const GASFnCall &fnArg)
 // FUNCTION: 0x0096B3E0 std::ghash<GFxString,unsigned int,GFxString::NoCaseHashFunctor,std::ghash_node<GFxString,unsigned int,GFxString::NoCaseHashFunctor>,std::ghashset_cached_entry<GFxString,GFxString::NoCaseHashFunctor> >::get
 
 // FUNCTION: 0x0093BD70 GASMovieClipObject::`scalar deleting destructor'
+// FUNCTION: 0x0096CDF0 [thunk]:GFxSprite::GetObjectType`adjustor{108}'
