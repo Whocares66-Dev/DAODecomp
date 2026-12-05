@@ -42,6 +42,10 @@ static ECBase::ECString s_missingMaterialTag(L"Missing");
 
 template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(size_type newSize);
 template __declspec(noinline) std::vector<Graphics::MaterialTextureDeclaration>::~vector();
+// Defined out of line in src/Core/ECDynArrayCopyHelpers.cpp (0x00500C20, 259B); keeping the
+// declaration here prevents MaterialObject.cpp from emitting a 230B COMDAT poisoned by the
+// noinline ~vector() above.
+template <> void ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::Clear(bool release);
 template __declspec(noinline) Map<unsigned int, Math::Float4> &Map<unsigned int, Math::Float4>::operator=(
     const Map<unsigned int, Math::Float4> &);
 

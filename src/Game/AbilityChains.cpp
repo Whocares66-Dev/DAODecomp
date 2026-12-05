@@ -16,6 +16,8 @@
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 extern CRules *g_rules;
 DeletingMap<unsigned int, Ability *> g_guiAbilityRecords;
+typedef DeletingMap<unsigned int, Ability *>::Tree::_Mybase AbilityMapTree;
+template __declspec(noinline) void AbilityMapTree::_Erase(_Nodeptr);
 AbilityTreeNode AbilityChains::s_skillRoot;
 AbilityTreeNode AbilityChains::s_spellRoot;
 AbilityTreeNode AbilityChains::s_talentRoot;

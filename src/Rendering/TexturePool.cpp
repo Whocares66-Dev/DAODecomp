@@ -328,6 +328,15 @@ void TexManager::TexturePool::ReleaseTexture(void *ptr)
     }
 }
 
+// FUNCTION: 0x008488A0
+template <> inline __declspec(noinline) void ECBase::ECDynArray<TexManager::TexturePool::Spec>::Reserve(unsigned int n)
+{
+    if (n > this->InlineSize())
+    {
+        this->reserve(n);
+    }
+}
+
 // FUNCTION: 0x008488E0 ECBase::ECDynArray<TexManager::TexturePool::Spec>::ECDynArray
 // the default element is all zero words
 namespace ECBase
@@ -499,6 +508,6 @@ TexManager::TexturePool::TexturePool() : specs(0), unk10(0), shapes(PoolEntries(
     unk64 = 0;
     pooledBytes = 0;
     freeCount = 0;
-    specs.reserve(0x20);
+    specs.Reserve(0x20);
     Initialize(L"");
 }

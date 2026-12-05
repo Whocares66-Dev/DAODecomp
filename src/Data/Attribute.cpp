@@ -82,19 +82,6 @@ typedef SmartData::Attribute<float> FloatAttribute;
 typedef SmartData::Attribute<ECBase::ECDynArray<UnsignedAttribute>, SmartData::IndexedMemberLookup>
     UnsignedAttributeArray;
 typedef SmartData::Attribute<ECBase::ECDynArray<FloatAttribute>, SmartData::IndexedMemberLookup> FloatAttributeArray;
-template __declspec(noinline) std::vector<FloatAttribute>::vector(const vector &);
-
-template <>
-__forceinline ECBase::ECDynArray<UnsignedAttribute>::ECDynArray(const ECDynArray &other)
-    : std::vector<UnsignedAttribute>(other)
-{
-}
-
-template <>
-__forceinline ECBase::ECDynArray<FloatAttribute>::ECDynArray(const ECDynArray &other)
-    : std::vector<FloatAttribute>(other)
-{
-}
 
 template <> __forceinline ECBase::ECDynArray<UnsignedAttribute>::~ECDynArray()
 {
@@ -204,6 +191,18 @@ static __forceinline void *MakeIterator(void *view)
     if (result)
         result->index = 0;
     return result;
+}
+
+// FUNCTION: 0x0076A870
+template <> inline __declspec(noinline) ECBase::ECDynArray<UnsignedAttribute>::ECDynArray(const ECDynArray &other)
+{
+    ECDynArrayCopyAssign(*this, other);
+}
+
+// FUNCTION: 0x007B6EC0
+template <> inline __declspec(noinline) ECBase::ECDynArray<FloatAttribute>::ECDynArray(const ECDynArray &other)
+{
+    ECDynArrayCopyAssign(*this, other);
 }
 
 // FUNCTION: 0x00401D80 SmartData::IAttribute::~IAttribute

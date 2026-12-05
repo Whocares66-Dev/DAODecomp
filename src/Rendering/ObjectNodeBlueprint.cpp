@@ -318,6 +318,16 @@ float *GraphicsStructures::ObjectNodeBlueprint::GetRestRotation()
     return &rotation.x;
 }
 
+// FUNCTION: 0x00571DA0
+template <>
+inline __declspec(noinline) void ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::Reserve(unsigned int n)
+{
+    if (n > this->size())
+    {
+        this->reserve(n);
+    }
+}
+
 // FUNCTION: 0x00571E20
 void GraphicsStructures::ObjectNodeBlueprint::AddExportBinding(Object *owner, void *source, void *destination,
                                                                unsigned char size)
@@ -327,7 +337,7 @@ void GraphicsStructures::ObjectNodeBlueprint::AddExportBinding(Object *owner, vo
     unsigned count = copies.size();
     _ReadWriteBarrier();
     if (count == copies.capacity())
-        copies.reserve(count + 4);
+        copies.Reserve(count + 4);
     copies.resize(count + 1);
     ExportCopy &copy = copies[count];
     copy.size = size;
