@@ -2,6 +2,12 @@
 #include "Fesl/FeslUnknown_00442940.h"
 #include <string.h>
 
+// FUNCTION: 0x00442940
+void Fesl::CallbackPoolNode::ReleaseValue()
+{
+    GetValue();
+}
+
 // FUNCTION: 0x00442DA0
 void Fesl::CallbackPoolNode::SetValue(const void *input)
 {
@@ -17,10 +23,4 @@ void Fesl::CallbackPoolNode::SetValue(const void *input)
     }
     if (input)
         memcpy(destination, input, sizeof(value));
-}
-
-// FUNCTION: 0x00442940
-void Fesl::CallbackPoolNode::ReleaseValue()
-{
-    GetValue();
 }

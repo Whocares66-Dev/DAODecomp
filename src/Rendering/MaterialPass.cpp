@@ -1195,6 +1195,12 @@ static __forceinline void AssignShader(Multithreading::SynchSafePointer<T> &dst,
     reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialShader> &>(dst) = src;
 }
 
+// FUNCTION: 0x00439320
+ECBase::ECDynArray<Graphics::MaterialArtParameter *> *Graphics::MaterialPass::GetArtParameters()
+{
+    return &artParameters;
+}
+
 // FUNCTION: 0x00505ED0
 void Graphics::MaterialPass::Rebind()
 {
@@ -1394,12 +1400,6 @@ done:
     block->UploadConstantRanges(device);
     device->DrawBatch(static_cast<Graphics::Batch *>(batch), instanceCount, 0xffffffff, 0, 0);
     return true;
-}
-
-// FUNCTION: 0x00439320
-ECBase::ECDynArray<Graphics::MaterialArtParameter *> *Graphics::MaterialPass::GetArtParameters()
-{
-    return &artParameters;
 }
 
 // folded in the exe with Stub::ReturnTrue (0x004137C0)

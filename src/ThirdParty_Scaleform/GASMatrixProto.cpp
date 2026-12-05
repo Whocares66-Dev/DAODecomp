@@ -266,13 +266,6 @@ void GASMatrixProto::Clone(const GASFnCall &fn)
 extern const GASNameFunction g_gasMatrixFunctionTable[];
 
 // FUNCTION: 0x009C6350 GASPrototype<GASMatrixObject,GASEnvironment>::GASPrototype
-// FUNCTION: 0x009C6530
-GASMatrixProto::GASMatrixProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)
-    : GASPrototype<GASMatrixObject>(psc, prototype, constructor)
-{
-    InitFunctionMembers(psc, g_gasMatrixFunctionTable, prototype);
-}
-
 // FUNCTION: 0x009C61F0
 void GASMatrixProto::GlobalCtor(const GASFnCall &fn)
 {
@@ -305,6 +298,13 @@ void GASMatrixProto::GlobalCtor(const GASFnCall &fn)
             }
         }
     }
+}
+
+// FUNCTION: 0x009C6530
+GASMatrixProto::GASMatrixProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASMatrixObject>(psc, prototype, constructor)
+{
+    InitFunctionMembers(psc, g_gasMatrixFunctionTable, prototype);
 }
 
 // FUNCTION: 0x009C6450 GASPrototype<GASMatrixObject,GASEnvironment>::~GASPrototype

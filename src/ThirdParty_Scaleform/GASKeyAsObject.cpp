@@ -120,38 +120,6 @@ GASKeyAsObject::GASKeyAsObject(GFxKeyboardState *keyboard)
 
 // FUNCTION: 0x00939FD0 GASKeyAsObject::~GASKeyAsObject
 
-// FUNCTION: 0x0093BD90
-bool GASKeyAsObject::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val)
-{
-    if (penv && name == penv->GetBuiltin(GASBuiltin__listeners))
-    {
-        GPtr<GASArrayObject> arrayObj = *static_cast<GASArrayObject *>(
-            penv->OperatorNew(penv->GetGC()->pGlobal, penv->GetBuiltin(GASBuiltin_Array)));
-        if (arrayObj)
-        {
-            for (UPInt i = 0, n = Listeners.size(); i < n; ++i)
-            {
-                GPtr<GRefCountBaseImpl> listenerRef = ListenerWeakRefs[i];
-                if (listenerRef)
-                {
-                    GASObjectInterface *listener = Listeners[i];
-                    GASValue listenerVal;
-                    if (!listener->IsASCharacter())
-                    {
-                        GASObject *pobj = static_cast<GASObject *>(listener);
-                        listenerVal.SetAsObject(pobj);
-                    }
-                    else
-                        listenerVal.SetAsCharacter(listener->ToASCharacter());
-                    arrayObj->PushBack(listenerVal);
-                }
-            }
-        }
-        val->SetAsObject(arrayObj);
-    }
-    return GASObject::GetMember(penv, name, val);
-}
-
 // FUNCTION: 0x0093A060
 GASObject *GASKeyAsObject::CreateGlobalObject(GASStringContext *scArg, GFxMovieRoot *rootArg)
 {
@@ -190,6 +158,38 @@ GASObject *GASKeyAsObject::CreateGlobalObject(GASStringContext *scArg, GFxMovieR
     keyboardVar->AddListener(keyObjVar->GetDelegateListener());
 
     return keyObjVar;
+}
+
+// FUNCTION: 0x0093BD90
+bool GASKeyAsObject::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val)
+{
+    if (penv && name == penv->GetBuiltin(GASBuiltin__listeners))
+    {
+        GPtr<GASArrayObject> arrayObj = *static_cast<GASArrayObject *>(
+            penv->OperatorNew(penv->GetGC()->pGlobal, penv->GetBuiltin(GASBuiltin_Array)));
+        if (arrayObj)
+        {
+            for (UPInt i = 0, n = Listeners.size(); i < n; ++i)
+            {
+                GPtr<GRefCountBaseImpl> listenerRef = ListenerWeakRefs[i];
+                if (listenerRef)
+                {
+                    GASObjectInterface *listener = Listeners[i];
+                    GASValue listenerVal;
+                    if (!listener->IsASCharacter())
+                    {
+                        GASObject *pobj = static_cast<GASObject *>(listener);
+                        listenerVal.SetAsObject(pobj);
+                    }
+                    else
+                        listenerVal.SetAsCharacter(listener->ToASCharacter());
+                    arrayObj->PushBack(listenerVal);
+                }
+            }
+        }
+        val->SetAsObject(arrayObj);
+    }
+    return GASObject::GetMember(penv, name, val);
 }
 
 // FUNCTION: 0x00935740 std::garray_base<GWeakPtr<GRefCountBaseImpl>,std::garray<GWeakPtr<GRefCountBaseImpl> > >::operator=

@@ -302,82 +302,6 @@ __forceinline AccountInfo::~AccountInfo()
 {
 }
 
-// From src/ThirdParty_Fesl/0x00436140_FUN_00436140.cpp
-// FUNCTION: 0x00436140
-void Fesl::ConnectionState12::vf44(const NameRequest *source)
-{
-    if (recordTransaction == 0)
-    {
-        return FUN_00435730(source);
-    }
-}
-
-// From src/ThirdParty_Fesl/0x00436150_FUN_00436150.cpp
-// FUNCTION: 0x00436150
-void Fesl::ConnectionState12::vf40(const char *text)
-{
-    FUN_00435840(text);
-}
-
-// From src/ThirdParty_Fesl/0x00436370_FUN_00436370.cpp
-// FUNCTION: 0x00436370
-void Fesl::ConnectionState9::vf4C()
-{
-    FUN_004362D0();
-}
-
-// From src/ThirdParty_Fesl/0x00436400_FUN_00436400.cpp
-// FUNCTION: 0x00436400
-void Fesl::ConnectionState11::vf34(int account, int flag)
-{
-    FUN_00436020(reinterpret_cast<const AccountInfo *>(account), flag);
-}
-
-// FUNCTION: 0x00436800
-void ConnectionState9::OnActivate(const void *value)
-{
-    ConnectionSession *session = static_cast<ConnectionStateMachine *>(dispatcher)->session;
-    *session->account = AccountInfo();
-    FUN_004362D0();
-}
-
-// From src/ThirdParty_Fesl/0x00435610_FUN_00435610.cpp
-// FUNCTION: 0x00435610
-void Fesl::ConnectionState10::vf4C()
-{
-    FUN_00435560(record.countryCode);
-}
-
-// FUNCTION: 0x00435DE0
-void ConnectionState7::OnActivate(const void *value)
-{
-    ConnectionStateMachine *machine = static_cast<ConnectionStateMachine *>(dispatcher);
-    pendingRequestId = 0;
-    SessionSettings *settings = &machine->session->settings;
-    if (!machine->authBypassed)
-    {
-        if (settings->names.text[0])
-        {
-            FUN_00435360(0, 0, settings->names.text, 1, machine->tosVersion[0] ? machine->tosVersion : 0);
-            return;
-        }
-        if (settings->mode == 0 || settings->mode == 1)
-        {
-            FUN_00433F20(-220);
-            return;
-        }
-    }
-    const LoginCredentials *login = static_cast<const LoginCredentials *>(value);
-    if (!login)
-    {
-        machine->GetListeners()->Notify(&ConnectionListener::OnConnected);
-        return;
-    }
-    login = login->type == 2 ? login : 0;
-    FUN_00435360(login->text04, login->text84, login->textA4, login->encrypted,
-                 machine->tosVersion[0] ? machine->tosVersion : 0);
-}
-
 // From src/ThirdParty_Fesl/0x00431D30_FUN_00431D30.cpp
 // Calls the global interface, then sends values 7 and 0 to the interface at
 // offset 4.
@@ -533,6 +457,51 @@ void ConnectionState9::vf28(const char *countryCode)
     dispatcher->EnterState(10, &record);
 }
 
+// From src/ThirdParty_Fesl/0x00432D80_FUN_00432D80.cpp
+// Copies a type-0 activation or clears the record.
+// FUNCTION: 0x00432D80
+void ConnectionState18::OnActivate(const void *value)
+{
+    const Activation *p = static_cast<const Activation *>(value);
+    if (p)
+    {
+        const Activation *src = (const Activation *)(~((p->type != 0) ? ~0u : 0u) & (unsigned)p);
+        activation = *src;
+    }
+    else
+    {
+        Activation temp;
+        activation = temp;
+    }
+    active = 1;
+}
+
+// Creates the connection states and registers each with the dispatcher under its key.
+// FUNCTION: 0x00432E20
+void DefaultConnectionManager::RegisterStates()
+{
+    StateMachine *machine = dispatcher;
+    machine->RegisterHandler(0, new ConnectionState0(machine));
+    machine->RegisterHandler(1, new ConnectionState1(machine));
+    machine->RegisterHandler(2, new ConnectionState2(machine));
+    machine->RegisterHandler(3, new ConnectionState3(machine));
+    machine->RegisterHandler(4, new ConnectionState4(machine));
+    machine->RegisterHandler(6, new ConnectionState6(machine));
+    machine->RegisterHandler(5, new ConnectionState5(machine));
+    machine->RegisterHandler(7, new ConnectionState7(machine));
+    machine->RegisterHandler(8, new ConnectionState8(machine));
+    machine->RegisterHandler(9, new ConnectionState9(machine));
+    machine->RegisterHandler(10, new ConnectionState10(machine));
+    machine->RegisterHandler(11, new ConnectionState11(machine));
+    machine->RegisterHandler(12, new ConnectionState12(machine));
+    machine->RegisterHandler(13, new ConnectionState13(machine));
+    machine->RegisterHandler(14, new ConnectionState14(machine));
+    machine->RegisterHandler(15, new ConnectionState15(machine));
+    machine->RegisterHandler(17, new ConnectionState17(machine));
+    machine->RegisterHandler(16, new ConnectionState16(machine));
+    machine->RegisterHandler(18, new ConnectionState18(machine));
+}
+
 // From src/ThirdParty_Fesl/0x00433580_FUN_00433580.cpp
 // FUNCTION: 0x00433580
 void ConnectionState15::OnActivate(const void *arg)
@@ -600,49 +569,80 @@ void ConnectionState18::vf0C()
     }
 }
 
-// From src/ThirdParty_Fesl/0x00432D80_FUN_00432D80.cpp
-// Copies a type-0 activation or clears the record.
-// FUNCTION: 0x00432D80
-void ConnectionState18::OnActivate(const void *value)
+// From src/ThirdParty_Fesl/0x00435610_FUN_00435610.cpp
+// FUNCTION: 0x00435610
+void Fesl::ConnectionState10::vf4C()
 {
-    const Activation *p = static_cast<const Activation *>(value);
-    if (p)
-    {
-        const Activation *src = (const Activation *)(~((p->type != 0) ? ~0u : 0u) & (unsigned)p);
-        activation = *src;
-    }
-    else
-    {
-        Activation temp;
-        activation = temp;
-    }
-    active = 1;
+    FUN_00435560(record.countryCode);
 }
 
-// Creates the connection states and registers each with the dispatcher under its key.
-// FUNCTION: 0x00432E20
-void DefaultConnectionManager::RegisterStates()
+// FUNCTION: 0x00435DE0
+void ConnectionState7::OnActivate(const void *value)
 {
-    StateMachine *machine = dispatcher;
-    machine->RegisterHandler(0, new ConnectionState0(machine));
-    machine->RegisterHandler(1, new ConnectionState1(machine));
-    machine->RegisterHandler(2, new ConnectionState2(machine));
-    machine->RegisterHandler(3, new ConnectionState3(machine));
-    machine->RegisterHandler(4, new ConnectionState4(machine));
-    machine->RegisterHandler(6, new ConnectionState6(machine));
-    machine->RegisterHandler(5, new ConnectionState5(machine));
-    machine->RegisterHandler(7, new ConnectionState7(machine));
-    machine->RegisterHandler(8, new ConnectionState8(machine));
-    machine->RegisterHandler(9, new ConnectionState9(machine));
-    machine->RegisterHandler(10, new ConnectionState10(machine));
-    machine->RegisterHandler(11, new ConnectionState11(machine));
-    machine->RegisterHandler(12, new ConnectionState12(machine));
-    machine->RegisterHandler(13, new ConnectionState13(machine));
-    machine->RegisterHandler(14, new ConnectionState14(machine));
-    machine->RegisterHandler(15, new ConnectionState15(machine));
-    machine->RegisterHandler(17, new ConnectionState17(machine));
-    machine->RegisterHandler(16, new ConnectionState16(machine));
-    machine->RegisterHandler(18, new ConnectionState18(machine));
+    ConnectionStateMachine *machine = static_cast<ConnectionStateMachine *>(dispatcher);
+    pendingRequestId = 0;
+    SessionSettings *settings = &machine->session->settings;
+    if (!machine->authBypassed)
+    {
+        if (settings->names.text[0])
+        {
+            FUN_00435360(0, 0, settings->names.text, 1, machine->tosVersion[0] ? machine->tosVersion : 0);
+            return;
+        }
+        if (settings->mode == 0 || settings->mode == 1)
+        {
+            FUN_00433F20(-220);
+            return;
+        }
+    }
+    const LoginCredentials *login = static_cast<const LoginCredentials *>(value);
+    if (!login)
+    {
+        machine->GetListeners()->Notify(&ConnectionListener::OnConnected);
+        return;
+    }
+    login = login->type == 2 ? login : 0;
+    FUN_00435360(login->text04, login->text84, login->textA4, login->encrypted,
+                 machine->tosVersion[0] ? machine->tosVersion : 0);
+}
+
+// From src/ThirdParty_Fesl/0x00436140_FUN_00436140.cpp
+// FUNCTION: 0x00436140
+void Fesl::ConnectionState12::vf44(const NameRequest *source)
+{
+    if (recordTransaction == 0)
+    {
+        return FUN_00435730(source);
+    }
+}
+
+// From src/ThirdParty_Fesl/0x00436150_FUN_00436150.cpp
+// FUNCTION: 0x00436150
+void Fesl::ConnectionState12::vf40(const char *text)
+{
+    FUN_00435840(text);
+}
+
+// From src/ThirdParty_Fesl/0x00436370_FUN_00436370.cpp
+// FUNCTION: 0x00436370
+void Fesl::ConnectionState9::vf4C()
+{
+    FUN_004362D0();
+}
+
+// From src/ThirdParty_Fesl/0x00436400_FUN_00436400.cpp
+// FUNCTION: 0x00436400
+void Fesl::ConnectionState11::vf34(int account, int flag)
+{
+    FUN_00436020(reinterpret_cast<const AccountInfo *>(account), flag);
+}
+
+// FUNCTION: 0x00436800
+void ConnectionState9::OnActivate(const void *value)
+{
+    ConnectionSession *session = static_cast<ConnectionStateMachine *>(dispatcher)->session;
+    *session->account = AccountInfo();
+    FUN_004362D0();
 }
 
 // Constructing the states emits their scalar deleting destructors here (the 0x10-byte states share 0x004322C0,

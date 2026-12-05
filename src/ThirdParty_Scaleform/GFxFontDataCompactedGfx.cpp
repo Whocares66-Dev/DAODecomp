@@ -74,12 +74,6 @@ static GRectF *ScaleGlyphBounds(const GFxFontDataCompactedGfx *font, UInt glyphI
     return prect;
 }
 
-// FUNCTION: 0x00961B70
-GRectF &GFxFontDataCompactedGfx::GetGlyphBounds(UInt glyphIndex, GRectF *prect) const
-{
-    return *ScaleGlyphBounds(this, glyphIndex, prect);
-}
-
 // FUNCTION: 0x0095E7C0
 bool GFxFontDataCompactedGfx::HasVectorOrRasterGlyphs() const
 {
@@ -90,6 +84,12 @@ bool GFxFontDataCompactedGfx::HasVectorOrRasterGlyphs() const
 int GFxFontDataCompactedGfx::GetGlyphIndex(UInt16 code)
 {
     return CompactedFont.GetGlyphIndex(code);
+}
+
+// FUNCTION: 0x00961B70
+GRectF &GFxFontDataCompactedGfx::GetGlyphBounds(UInt glyphIndex, GRectF *prect) const
+{
+    return *ScaleGlyphBounds(this, glyphIndex, prect);
 }
 
 GFxTextureGlyphData *GFxFontDataCompactedGfx::GetTextureGlyphData() const

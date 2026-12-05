@@ -31,12 +31,6 @@ NxVec3 __cdecl ToNxVec3(const float *src);
 
 // From src/Physics/0x00838DE0_Physics_PhysicsTrigger_PhysicsTrigger.cpp
 // FUNCTION: 0x00838CC0 Physics::IPhysicsTrigger::~IPhysicsTrigger
-// FUNCTION: 0x00838DE0
-Physics::PhysicsTrigger::PhysicsTrigger(int p)
-{
-    unk4 = p;
-}
-
 // From src/Physics/0x00838CF0_Physics_TriggerEventObjImp_ReadShape.cpp
 // FUNCTION: 0x00838CF0
 void Physics::TriggerEventObjImp::ReadShape()
@@ -55,6 +49,12 @@ void Physics::TriggerEventObjImp::ReadShape()
     }
     groupsMaskBits0 = shape->getGroupsMask().bits0;
     globalPosition = FromNxVec3(shape->getActor().getGlobalPosition());
+}
+
+// FUNCTION: 0x00838DE0
+Physics::PhysicsTrigger::PhysicsTrigger(int p)
+{
+    unk4 = p;
 }
 
 Physics::TriggerEventObjImp *CreateTriggerEventObjImpForVerification();

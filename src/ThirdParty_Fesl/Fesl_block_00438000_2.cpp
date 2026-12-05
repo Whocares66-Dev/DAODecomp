@@ -11,9 +11,8 @@
 #include <EASTL/string.h>
 #include <EASTL/vector.h>
 #include <EASTL/vector_map.h>
+#include <iosfwd>
 #include <string.h>
-
-#pragma function(memcmp)
 
 typedef eastl::list<Fesl::AchievementHistoryEntry>::iterator HistoryIterator;
 typedef bool(__cdecl *HistoryOrder)(Fesl::AchievementHistoryEntry, Fesl::AchievementHistoryEntry);
@@ -74,7 +73,7 @@ GroupIterator eastl::lower_bound(GroupIterator first, GroupIterator last, const 
             GroupIterator middle = first + half;
             const char *name = middle->first.begin();
             int nameLength = middle->first.end() - name;
-            int result = memcmp(name, key, eastl::min_alt(nameLength, keyLength));
+            int result = std::char_traits<char>::compare(name, key, eastl::min_alt(nameLength, keyLength));
             if (result == 0)
             {
                 if (nameLength < keyLength)

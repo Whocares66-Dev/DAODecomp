@@ -60,6 +60,24 @@ void GCompoundShape::PerceiveBounds(GCoordType *x1, GCoordType *y1, GCoordType *
     }
 }
 
+// FUNCTION: 0x009D5940
+void GCompoundShape::ScaleAndTranslate(GCoordType kx, GCoordType ky, GCoordType dx, GCoordType dy)
+{
+    unsigned i = 0;
+    if (i < Vertices.size())
+    {
+        do
+        {
+            GPointType &point = Vertices[i];
+            float x = point.x * kx;
+            point.x = x + dx;
+            float y = point.y * ky;
+            point.y = y + dy;
+            ++i;
+        } while (i < Vertices.size());
+    }
+}
+
 // Starts a new path at the current vertex count and widens the style index range.
 // FUNCTION: 0x009D5FB0
 void GCompoundShape::BeginPath(int lStyle, int rStyle, int lineStyle)
@@ -79,24 +97,6 @@ void GCompoundShape::BeginPath(int lStyle, int rStyle, int lineStyle)
             MinStyle = rStyle;
         if (rStyle > MaxStyle)
             MaxStyle = rStyle;
-    }
-}
-
-// FUNCTION: 0x009D5940
-void GCompoundShape::ScaleAndTranslate(GCoordType kx, GCoordType ky, GCoordType dx, GCoordType dy)
-{
-    unsigned i = 0;
-    if (i < Vertices.size())
-    {
-        do
-        {
-            GPointType &point = Vertices[i];
-            float x = point.x * kx;
-            point.x = x + dx;
-            float y = point.y * ky;
-            point.y = y + dy;
-            ++i;
-        } while (i < Vertices.size());
     }
 }
 

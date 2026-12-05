@@ -6,6 +6,22 @@
 #include <string.h>
 #include <wchar.h>
 
+// Recreates the font with a replacement face name.
+// FUNCTION: 0x00899E40
+void CLCDStreamingText::SetFontFaceName(const wchar_t *name)
+{
+    if (name)
+    {
+        LOGFONTW lf;
+        memset(&lf, 0, sizeof(lf));
+        GetObjectW(m_hFont, sizeof(lf), &lf);
+        DeleteObject(m_hFont);
+        m_hFont = 0;
+        wcsncpy_s(lf.lfFaceName, 32, name, 32);
+        m_hFont = CreateFontIndirectW(&lf);
+    }
+}
+
 // FUNCTION: 0x00899ED0
 void CLCDStreamingText::SetFontPointSize(int nSize)
 {
@@ -30,33 +46,6 @@ void CLCDStreamingText::SetFontWeight(int nWeight)
     m_hFont = CreateFontIndirectW(&lf);
 }
 
-// FUNCTION: 0x0089A700
-void CLCDStreamingText::SetText(const wchar_t *text)
-{
-    if (text && wcscmp(this->text.c_str(), text) != 0)
-    {
-        this->text.assign(text, wcslen(text));
-        needsTextBoxRecalc = 1;
-        ResetUpdate();
-    }
-}
-
-// Recreates the font with a replacement face name.
-// FUNCTION: 0x00899E40
-void CLCDStreamingText::SetFontFaceName(const wchar_t *name)
-{
-    if (name)
-    {
-        LOGFONTW lf;
-        memset(&lf, 0, sizeof(lf));
-        GetObjectW(m_hFont, sizeof(lf), &lf);
-        DeleteObject(m_hFont);
-        m_hFont = 0;
-        wcsncpy_s(lf.lfFaceName, 32, name, 32);
-        m_hFont = CreateFontIndirectW(&lf);
-    }
-}
-
 // FUNCTION: 0x00899FE0
 void CLCDStreamingText::SetTextAlignment(int alignment)
 {
@@ -69,6 +58,17 @@ void CLCDStreamingText::SetScrollDelay(int delayMs)
     scrollDelayMs = delayMs;
 }
 
+// FUNCTION: 0x0089A700
+void CLCDStreamingText::SetText(const wchar_t *text)
+{
+    if (text && wcscmp(this->text.c_str(), text) != 0)
+    {
+        this->text.assign(text, wcslen(text));
+        needsTextBoxRecalc = 1;
+        ResetUpdate();
+    }
+}
+
 void CLCDStreamingText::SetScrollSpeed(int speed)
 {
     scrollPixelsPerSecond = speed;
@@ -77,6 +77,18 @@ void CLCDStreamingText::SetScrollSpeed(int speed)
 void CLCDStreamingText::SetScrollStep(int step)
 {
     scrollStepPixels = step;
+}
+
+// FUNCTION: 0x0089A230
+void CLCDStreamingText::RemoveAllText()
+{
+    std::list<CLCDBase *>::iterator i = m_Objects.begin();
+    while (i != m_Objects.end())
+    {
+        delete *i;
+        ++i;
+    }
+    m_Objects.erase(m_Objects.begin(), m_Objects.end());
 }
 
 // Appends a text box showing text, laid out like the stream, and returns its index.
@@ -98,18 +110,6 @@ int CLCDStreamingText::AddText(const wchar_t *text)
     if (!firstTextBox)
         firstTextBox = box;
     return (int)m_Objects.size() - 1;
-}
-
-// FUNCTION: 0x0089A230
-void CLCDStreamingText::RemoveAllText()
-{
-    std::list<CLCDBase *>::iterator i = m_Objects.begin();
-    while (i != m_Objects.end())
-    {
-        delete *i;
-        ++i;
-    }
-    m_Objects.erase(m_Objects.begin(), m_Objects.end());
 }
 
 HRESULT CLCDStreamingText::Initialize()

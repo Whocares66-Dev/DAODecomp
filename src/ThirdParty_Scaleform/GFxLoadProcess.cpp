@@ -56,15 +56,6 @@ bool GFxLoadStates::SubmitBackgroundTask(GFxLoaderTask *ptask)
 // FUNCTION: 0x009101C0 GFxLoadProcess::ReadU32
 extern UInt32 (GFxLoadProcess::*const ReadSwfUInt32)() = &GFxLoadProcess::ReadU32;
 
-// FUNCTION: 0x0091DE30
-bool GFxLoadProcess::BeginSWFLoading(GFile *pfile)
-{
-    if (!ProcessInfo.Initialize(pfile, GetLog(), pLoadStates->GetZlibSupport(), pLoadStates->pParseControl, true))
-        return false;
-    pLoadData->BeginSWFLoading(ProcessInfo.Header);
-    return true;
-}
-
 // FUNCTION: 0x0091DA40
 void GFxLoadProcess::ReadRgbaTag(GColor *color, GFxTagType tagType)
 {
@@ -72,6 +63,15 @@ void GFxLoadProcess::ReadRgbaTag(GColor *color, GFxTagType tagType)
         GetStream()->ReadRgb(color);
     else
         GetStream()->ReadRgba(color);
+}
+
+// FUNCTION: 0x0091DE30
+bool GFxLoadProcess::BeginSWFLoading(GFile *pfile)
+{
+    if (!ProcessInfo.Initialize(pfile, GetLog(), pLoadStates->GetZlibSupport(), pLoadStates->pParseControl, true))
+        return false;
+    pLoadData->BeginSWFLoading(ProcessInfo.Header);
+    return true;
 }
 
 // FUNCTION: 0x0091E7B0

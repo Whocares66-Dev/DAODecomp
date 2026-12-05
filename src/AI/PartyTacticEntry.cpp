@@ -580,6 +580,21 @@ static __forceinline const unsigned &PartyPoolMemberAt(const ECBase::ECDynArray<
     return first[index];
 }
 
+// FUNCTION: 0x007AC000
+unsigned int PartyTactics::TargetTypeToAbilityTargetBit(unsigned int targetType)
+{
+    unsigned int result = 2;
+    if (targetType == 1)
+    {
+        return 1;
+    }
+    if (targetType == 3)
+    {
+        result = 4;
+    }
+    return result;
+}
+
 // FUNCTION: 0x007AEB50
 bool PartyTactics::ListConditions(int conditionBase, int target, std::vector<unsigned int> *ids,
                                   std::vector<unsigned int> *objects)
@@ -651,21 +666,6 @@ bool PartyTactics::ListConditions(int conditionBase, int target, std::vector<uns
                 }
                 ++row;
             } while (row < values.count);
-    }
-    return result;
-}
-
-// FUNCTION: 0x007AC000
-unsigned int PartyTactics::TargetTypeToAbilityTargetBit(unsigned int targetType)
-{
-    unsigned int result = 2;
-    if (targetType == 1)
-    {
-        return 1;
-    }
-    if (targetType == 3)
-    {
-        result = 4;
     }
     return result;
 }

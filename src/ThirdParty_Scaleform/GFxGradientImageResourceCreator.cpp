@@ -15,9 +15,3 @@ bool GFxGradientImageResourceCreator::CreateResource(DataHandle param1, GFxResou
     param2->pResource = *result;
     return result != 0;
 }
-
-// Materialize the class metadata for the consolidation check.
-namespace
-{
-GFxGradientImageResourceCreator gradientImageResourceCreator;
-}

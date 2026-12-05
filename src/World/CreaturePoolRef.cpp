@@ -1,5 +1,15 @@
 #include "CreaturePoolRef.h"
 
+// FUNCTION: 0x0069E280
+ECBase::ECString CreaturePoolRef::GetName()
+{
+    ECBase::ECString result;
+
+    if (ptr)
+        result = ptr->nameMember;
+    return result;
+}
+
 // FUNCTION: 0x0069E300
 void CreaturePoolRef::SetAvailable(bool available)
 {
@@ -27,14 +37,4 @@ void CreaturePoolRef::Ensure(const ECBase::ECString &name)
     {
         ptr = new CreaturePool(name);
     }
-}
-
-// FUNCTION: 0x0069E280
-ECBase::ECString CreaturePoolRef::GetName()
-{
-    ECBase::ECString result;
-
-    if (ptr)
-        result = ptr->nameMember;
-    return result;
 }

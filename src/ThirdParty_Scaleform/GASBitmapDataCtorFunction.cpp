@@ -14,17 +14,6 @@ GASBitmapDataCtorFunction::GASBitmapDataCtorFunction(GASStringContext *context) 
     }
 }
 
-// FUNCTION: 0x009A5DC0
-GASFunctionRef GASBitmapDataCtorFunction::Register(GASGlobalContext *gc)
-{
-    GASStringContext sc(gc, 8);
-    GASFunctionRef ctor(*new GASBitmapDataCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASBitmapDataProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
-    gc->SetPrototype(GASBuiltin_BitmapData, proto);
-    gc->FlashDisplayPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_BitmapData), GASValue(ctor));
-    return ctor;
-}
-
 // BitmapData.loadBitmap(linkageId): null, or the bitmap the linkage id names.
 // FUNCTION: 0x009A5D40
 void GASBitmapDataCtorFunction::LoadBitmap(const GASFnCall &fn)
@@ -37,6 +26,17 @@ void GASBitmapDataCtorFunction::LoadBitmap(const GASFnCall &fn)
         if (bitmap)
             fn.Result->SetAsObject(bitmap);
     }
+}
+
+// FUNCTION: 0x009A5DC0
+GASFunctionRef GASBitmapDataCtorFunction::Register(GASGlobalContext *gc)
+{
+    GASStringContext sc(gc, 8);
+    GASFunctionRef ctor(*new GASBitmapDataCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASBitmapDataProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    gc->SetPrototype(GASBuiltin_BitmapData, proto);
+    gc->FlashDisplayPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_BitmapData), GASValue(ctor));
+    return ctor;
 }
 
 const GASNameFunction GASBitmapDataCtorFunction::StaticFunctionTable[] = {

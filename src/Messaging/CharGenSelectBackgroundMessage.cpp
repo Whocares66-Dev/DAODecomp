@@ -62,14 +62,6 @@ void CharGenSelectBackgroundMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00734DA0_CharGenSelectBackgroundMessage_GetName.cpp
-// FUNCTION: 0x00734DA0
-void *CharGenSelectBackgroundMessage::GetName()
-{
-    static ECBase::ECString s_name(L"CharGenSelectBackgroundMessage");
-    return &s_name;
-}
-
 // FUNCTION: 0x00734D50
 void CharGenSelectBackgroundMessage::Read(void *stream)
 {
@@ -78,6 +70,14 @@ void CharGenSelectBackgroundMessage::Read(void *stream)
     input->ReadUInt32(&previousBackgroundId);
     input->ReadUInt32(&backgroundId);
     input->ReadUInt32(&rebuildPaperdoll);
+}
+
+// From src/Messaging/0x00734DA0_CharGenSelectBackgroundMessage_GetName.cpp
+// FUNCTION: 0x00734DA0
+void *CharGenSelectBackgroundMessage::GetName()
+{
+    static ECBase::ECString s_name(L"CharGenSelectBackgroundMessage");
+    return &s_name;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)

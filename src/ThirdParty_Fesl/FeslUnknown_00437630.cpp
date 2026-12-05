@@ -334,33 +334,24 @@ static __forceinline void CopyName(char *out, const char *name)
         strncpy(out, name, 32);
 }
 
-// Rebuilds the group's award list from its definitions (one award per definition; online, owned by the current
-// user) and returns it.
-// FUNCTION: 0x00440B50
-void *AchievementGroup::vf0C()
+// Asks the achievement service for this group's awards of the local user while connected.
+// FUNCTION: 0x00437050
+void AchievementGroup::vf14()
 {
-    awards.values.clear();
-    AchievementGroupEntry definitions;
-    AchievementGroupEntry *group = GetAchievementManager()->FindGroup(name);
-    if (group)
-        definitions = *group;
-    for (eastl::vector_map<eastl::string, AchievementDefinitionEntry>::iterator it = definitions.entries.begin();
-         it != definitions.entries.end();)
+    if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
     {
-        AchievementGrant award;
-        CopyName(award.key, it->second.name);
-        CopyName(award.name, it->second.key);
-        award.count = it->second.count;
-        if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
-            award.owner = AchievementService::Owner(
-                static_cast<UserInfo *>(static_cast<UserManager *>(DAT_00C1D9E4->GetManager5())->GetCurrentUser())
-                    ->GetUnk88());
-        if (&it->second.date)
-            award.date = it->second.date;
-        awards.values.push_back(award);
-        ++it;
+        char buffer[256];
+        TxnPacket request(buffer, sizeof(buffer));
+        const char *group = name;
+        AchievementService::Owner owner;
+        owner.id = static_cast<UserInfo *>(static_cast<UserManager *>(DAT_00C1D9E4->GetManager5())->GetCurrentUser())
+                       ->GetUnk88();
+        owner.type = 1;
+        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
+            ->EvalAchievementsByGroup(&request, &owner, &group, 1);
+        AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
+        service->vf00()->Send(&request);
     }
-    return &awards;
 }
 
 // The number of award definitions in this group.
@@ -384,26 +375,6 @@ bool AchievementGroup::vf10(char *key, char *out, unsigned size)
             return group->GetAttribute(key, out, size);
     }
     return false;
-}
-
-// Asks the achievement service for this group's awards of the local user while connected.
-// FUNCTION: 0x00437050
-void AchievementGroup::vf14()
-{
-    if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
-    {
-        char buffer[256];
-        TxnPacket request(buffer, sizeof(buffer));
-        const char *group = name;
-        AchievementService::Owner owner;
-        owner.id = static_cast<UserInfo *>(static_cast<UserManager *>(DAT_00C1D9E4->GetManager5())->GetCurrentUser())
-                       ->GetUnk88();
-        owner.type = 1;
-        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
-            ->EvalAchievementsByGroup(&request, &owner, &group, 1);
-        AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-        service->vf00()->Send(&request);
-    }
 }
 
 // Collects local achievement records and reports or submits the request.
@@ -479,6 +450,35 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
         TransactorImpl *dispatcher = service->vf00();
         dispatcher->SendWithCallback(&request, MemberCallback(this, method), list, 10000);
     }
+}
+
+// Rebuilds the group's award list from its definitions (one award per definition; online, owned by the current
+// user) and returns it.
+// FUNCTION: 0x00440B50
+void *AchievementGroup::vf0C()
+{
+    awards.values.clear();
+    AchievementGroupEntry definitions;
+    AchievementGroupEntry *group = GetAchievementManager()->FindGroup(name);
+    if (group)
+        definitions = *group;
+    for (eastl::vector_map<eastl::string, AchievementDefinitionEntry>::iterator it = definitions.entries.begin();
+         it != definitions.entries.end();)
+    {
+        AchievementGrant award;
+        CopyName(award.key, it->second.name);
+        CopyName(award.name, it->second.key);
+        award.count = it->second.count;
+        if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
+            award.owner = AchievementService::Owner(
+                static_cast<UserInfo *>(static_cast<UserManager *>(DAT_00C1D9E4->GetManager5())->GetCurrentUser())
+                    ->GetUnk88());
+        if (&it->second.date)
+            award.date = it->second.date;
+        awards.values.push_back(award);
+        ++it;
+    }
+    return &awards;
 }
 
 // Initializes the offline award IDs from the title configuration.

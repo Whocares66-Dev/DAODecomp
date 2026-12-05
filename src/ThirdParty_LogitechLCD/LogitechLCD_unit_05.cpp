@@ -62,6 +62,13 @@ template LCD_OBJECT_LIST::_Nodeptr LCD_OBJECT_LIST::_Buynode(_Nodeptr, _Nodeptr,
 // Destructor of CLCDStreamingText: removes its texts, releases the font, then
 // the strings and base.
 
+// From src/ThirdParty_LogitechLCD/0x0089A000_FUN_0089A000.cpp
+// FUNCTION: 0x0089A000
+void CLCDStreamingText::OnUpdate(DWORD tickCount)
+{
+    elapsedUpdateMs = tickCount - lastUpdateTick;
+}
+
 // From src/ThirdParty_LogitechLCD/0x0089A440_FUN_0089A440.cpp
 // FUNCTION: 0x0089A440
 CLCDStreamingText::~CLCDStreamingText()
@@ -86,11 +93,4 @@ CLCDStreamingText::CLCDStreamingText()
     gapText.assign(L"   ", 3);
     m_hFont = 0;
     textAlignment = 0;
-}
-
-// From src/ThirdParty_LogitechLCD/0x0089A000_FUN_0089A000.cpp
-// FUNCTION: 0x0089A000
-void CLCDStreamingText::OnUpdate(DWORD tickCount)
-{
-    elapsedUpdateMs = tickCount - lastUpdateTick;
 }

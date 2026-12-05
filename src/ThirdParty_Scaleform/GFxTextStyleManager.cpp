@@ -698,6 +698,12 @@ void GFxTextStyleManager::ClearStyle(GFxTextStyleKey::KeyType type, const char *
 
 template <> bool GFxTextStyleManager::ParseCSSImpl<wchar_t>(const wchar_t *buffer, UPInt len);
 
+// FUNCTION: 0x009A90C0
+GFxTextStyleKey::GFxTextStyleKey(GFxTextStyleKey::KeyType type, GFxString name) : Type(type), Value(name)
+{
+    HashValue = GFxString::BernsteinHashFunction(name.ToCStr(), name.GetSize(), 0x1505) + Type;
+}
+
 // FUNCTION: 0x009AC050
 bool GFxTextStyleManager::ParseCSS(const char *buffer, UPInt len)
 {
@@ -709,12 +715,6 @@ bool GFxTextStyleManager::ParseCSS(const char *buffer, UPInt len)
 bool GFxTextStyleManager::ParseCSS(const wchar_t *buffer, UPInt len)
 {
     return ParseCSSImpl(buffer, len);
-}
-
-// FUNCTION: 0x009A90C0
-GFxTextStyleKey::GFxTextStyleKey(GFxTextStyleKey::KeyType type, GFxString name) : Type(type), Value(name)
-{
-    HashValue = GFxString::BernsteinHashFunction(name.ToCStr(), name.GetSize(), 0x1505) + Type;
 }
 
 // FUNCTION: 0x009A9330

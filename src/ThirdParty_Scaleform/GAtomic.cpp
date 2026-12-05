@@ -12,6 +12,13 @@ void ForceEmit_GLock_Locker_Dtor(GLock *lock)
 
 // FUNCTION: 0x00416D60 GLock::Locker::~Locker
 
+// FUNCTION: 0x0041A840
+GLock::~GLock()
+{
+    if (hSemaphore)
+        CloseHandle(hSemaphore);
+}
+
 // FUNCTION: 0x0041A8E0
 GLock::GLock(UInt spinCount)
 {
@@ -20,32 +27,6 @@ GLock::GLock(UInt spinCount)
     WaiterCount.Value = 0;
     hSemaphore = 0;
     SetSpinMax(spinCount);
-}
-
-// FUNCTION: 0x0041A840
-GLock::~GLock()
-{
-    if (hSemaphore)
-        CloseHandle(hSemaphore);
-}
-
-// FUNCTION: 0x0041A980
-void GLock::Lock()
-{
-    DWORD threadId = GetCurrentThreadId();
-    if (threadId != LockedThreadId.Value)
-    {
-        if (LockedThreadId.Value != 0 || !PerfLockImmediate(threadId))
-            PerfLock(threadId);
-    }
-    RecursiveLockCount++;
-}
-
-// FUNCTION: 0x0041A9C0
-void GLock::Unlock()
-{
-    if (--RecursiveLockCount == 0)
-        PerfUnlock();
 }
 
 // Releases ownership. The semaphore release of a waiting thread sits inside an
@@ -74,6 +55,25 @@ void GLock::PerfLock(DWORD threadId)
         WaiterPlus();
     } while (!PerfLockImmediate(threadId));
     WaiterMinus();
+}
+
+// FUNCTION: 0x0041A980
+void GLock::Lock()
+{
+    DWORD threadId = GetCurrentThreadId();
+    if (threadId != LockedThreadId.Value)
+    {
+        if (LockedThreadId.Value != 0 || !PerfLockImmediate(threadId))
+            PerfLock(threadId);
+    }
+    RecursiveLockCount++;
+}
+
+// FUNCTION: 0x0041A9C0
+void GLock::Unlock()
+{
+    if (--RecursiveLockCount == 0)
+        PerfUnlock();
 }
 
 // The processor count, read once: spinning only pays on more than one.

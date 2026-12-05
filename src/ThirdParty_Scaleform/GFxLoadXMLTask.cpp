@@ -16,6 +16,14 @@ GFxLoadXMLTask::GFxLoadXMLTask(GFxLoadStates *pls, const GFxString &level0Path, 
 // FUNCTION: 0x0094F9B0 GFxLoadXMLTask::~GFxLoadXMLTask
 // FUNCTION: 0x0094FA20 GFxLoadXMLTask::`scalar deleting destructor'
 
+// FUNCTION: 0x0094FA40
+bool GFxLoadXMLTask::IsDone() const
+{
+    UInt32 done = Done;
+    _ReadWriteBarrier();
+    return done == 1;
+}
+
 // FUNCTION: 0x00952420
 void GFxLoadXMLTask::Execute()
 {
@@ -24,12 +32,4 @@ void GFxLoadXMLTask::Execute()
     pLoadStates->BuildURL(&fileName, loc);
     static_cast<GFxXMLFileLoader *>(pXMLLoader.GetPtr())->Load(fileName.ToCStr(), pLoadStates->GetFileOpener());
     InterlockedExchange((volatile LONG *)&Done, 1);
-}
-
-// FUNCTION: 0x0094FA40
-bool GFxLoadXMLTask::IsDone() const
-{
-    UInt32 done = Done;
-    _ReadWriteBarrier();
-    return done == 1;
 }

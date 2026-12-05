@@ -21,12 +21,6 @@ const char *GASNumberObject::GetTextValue(GASEnvironment *) const
 
 // FUNCTION: 0x009B3230 GASNumberObject::~GASNumberObject
 
-// FUNCTION: 0x009B32A0
-GASNumberObject::GASNumberObject(GASEnvironment *env) : GASObject(), Value(0)
-{
-    CommonInit(env);
-}
-
 // FUNCTION: 0x009B2FA0
 void GASNumberObject::CommonInit(GASEnvironment *penv)
 {
@@ -37,4 +31,10 @@ void GASNumberObject::CommonInit(GASEnvironment *penv)
 const char *GASNumberObject::ToString(GFxString &destStr, int radix) const
 {
     return GASNumberUtil::ToString(Value, destStr, radix);
+}
+
+// FUNCTION: 0x009B32A0
+GASNumberObject::GASNumberObject(GASEnvironment *env) : GASObject(), Value(0)
+{
+    CommonInit(env);
 }

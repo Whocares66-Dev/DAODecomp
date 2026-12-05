@@ -59,6 +59,45 @@ bool GFxTextParagraphFormat::TabStopsEqual(const UInt *other) const
     return memcmp(stops + 1, other + 1, stops[0] * sizeof(UInt)) == 0;
 }
 
+// FUNCTION: 0x009A0650
+void GFxTextParagraphFormat::InitByDefaultValues()
+{
+    Align = Align_Left;
+    BlockIndent = 0;
+    Bullet = false;
+    Indent = 0;
+    Leading = 0;
+    LeftMargin = 0;
+    RightMargin = 0;
+    PresentMask = (UInt16)((PresentMask & ~(PresentMask_BlockIndent | PresentMask_Indent | PresentMask_Leading |
+                                            PresentMask_LeftMargin | PresentMask_RightMargin | PresentMask_Bullet)) |
+                           PresentMask_Alignment);
+    FreeTabStops();
+    PresentMask &= ~PresentMask_TabStops;
+}
+
+// FUNCTION: 0x009A0690
+void GFxTextParagraphFormat::AllocTabStops(UInt num)
+{
+    FreeTabStops();
+    pTabStops = (UInt *)GALLOC((num + 1) * sizeof(UInt));
+    pTabStops[0] = num;
+}
+
+// FUNCTION: 0x009A06C0
+void GFxTextParagraphFormat::CopyTabStops(const UInt *psrcTabStops)
+{
+    if (psrcTabStops)
+    {
+        UInt count = psrcTabStops[0];
+        if (!pTabStops || pTabStops[0] != count)
+            AllocTabStops(count);
+        memcpy(pTabStops + 1, psrcTabStops + 1, count * sizeof(UInt));
+        return;
+    }
+    FreeTabStops();
+}
+
 // FUNCTION: 0x009A0710
 GFxTextParagraphFormat &GFxTextParagraphFormat::operator=(const GFxTextParagraphFormat &other)
 {
@@ -73,6 +112,41 @@ GFxTextParagraphFormat &GFxTextParagraphFormat::operator=(const GFxTextParagraph
     PresentMask = other.PresentMask;
     CopyTabStops(other.pTabStops);
     return *this;
+}
+
+// FUNCTION: 0x009A0770
+size_t GFxTextParagraphFormat::HashFunctor::operator()(const GFxTextParagraphFormat &fmt) const
+{
+    size_t h = 0;
+    if (fmt.IsTabStopsSet() && fmt.pTabStops)
+        h ^= GTL::gfixed_size_hash<UInt>::sdbm_hash(fmt.pTabStops, (fmt.pTabStops[0] + 1) * sizeof(UInt));
+    if (fmt.IsBlockIndentSet())
+        h ^= fmt.BlockIndent;
+    if (fmt.IsIndentSet())
+        h ^= (size_t)fmt.Indent << 8;
+    if (fmt.IsLeadingSet())
+        h ^= (size_t)fmt.Leading << 12;
+    if (fmt.IsLeftMarginSet())
+        h ^= (size_t)fmt.LeftMargin << 16;
+    if (fmt.IsRightMarginSet())
+        h ^= (size_t)fmt.RightMargin << 18;
+    size_t bits = ((((size_t)fmt.PresentMask << 8) | (size_t)fmt.GetAlignment()) << 1) | (size_t)fmt.IsBullet();
+    return bits ^ ((size_t)fmt.Display << 10) ^ h;
+}
+
+// FUNCTION: 0x009A0890
+void GFxTextParagraphFormat::SetTabStops(const UInt *psrcTabStops)
+{
+    if (psrcTabStops && psrcTabStops[0] > 0)
+    {
+        CopyTabStops(psrcTabStops);
+        PresentMask |= PresentMask_TabStops;
+    }
+    else
+    {
+        FreeTabStops();
+        PresentMask &= ~PresentMask_TabStops;
+    }
 }
 
 // FUNCTION: 0x009A08C0
@@ -123,78 +197,4 @@ GFxTextParagraphFormat GFxTextParagraphFormat::Intersection(const GFxTextParagra
     if (IsDisplaySet() && other.IsDisplaySet() && GetDisplay() == other.GetDisplay())
         result.SetDisplay(other.GetDisplay());
     return result;
-}
-
-// FUNCTION: 0x009A0650
-void GFxTextParagraphFormat::InitByDefaultValues()
-{
-    Align = Align_Left;
-    BlockIndent = 0;
-    Bullet = false;
-    Indent = 0;
-    Leading = 0;
-    LeftMargin = 0;
-    RightMargin = 0;
-    PresentMask = (UInt16)((PresentMask & ~(PresentMask_BlockIndent | PresentMask_Indent | PresentMask_Leading |
-                                            PresentMask_LeftMargin | PresentMask_RightMargin | PresentMask_Bullet)) |
-                           PresentMask_Alignment);
-    FreeTabStops();
-    PresentMask &= ~PresentMask_TabStops;
-}
-
-// FUNCTION: 0x009A0690
-void GFxTextParagraphFormat::AllocTabStops(UInt num)
-{
-    FreeTabStops();
-    pTabStops = (UInt *)GALLOC((num + 1) * sizeof(UInt));
-    pTabStops[0] = num;
-}
-
-// FUNCTION: 0x009A06C0
-void GFxTextParagraphFormat::CopyTabStops(const UInt *psrcTabStops)
-{
-    if (psrcTabStops)
-    {
-        UInt count = psrcTabStops[0];
-        if (!pTabStops || pTabStops[0] != count)
-            AllocTabStops(count);
-        memcpy(pTabStops + 1, psrcTabStops + 1, count * sizeof(UInt));
-        return;
-    }
-    FreeTabStops();
-}
-
-// FUNCTION: 0x009A0770
-size_t GFxTextParagraphFormat::HashFunctor::operator()(const GFxTextParagraphFormat &fmt) const
-{
-    size_t h = 0;
-    if (fmt.IsTabStopsSet() && fmt.pTabStops)
-        h ^= GTL::gfixed_size_hash<UInt>::sdbm_hash(fmt.pTabStops, (fmt.pTabStops[0] + 1) * sizeof(UInt));
-    if (fmt.IsBlockIndentSet())
-        h ^= fmt.BlockIndent;
-    if (fmt.IsIndentSet())
-        h ^= (size_t)fmt.Indent << 8;
-    if (fmt.IsLeadingSet())
-        h ^= (size_t)fmt.Leading << 12;
-    if (fmt.IsLeftMarginSet())
-        h ^= (size_t)fmt.LeftMargin << 16;
-    if (fmt.IsRightMarginSet())
-        h ^= (size_t)fmt.RightMargin << 18;
-    size_t bits = ((((size_t)fmt.PresentMask << 8) | (size_t)fmt.GetAlignment()) << 1) | (size_t)fmt.IsBullet();
-    return bits ^ ((size_t)fmt.Display << 10) ^ h;
-}
-
-// FUNCTION: 0x009A0890
-void GFxTextParagraphFormat::SetTabStops(const UInt *psrcTabStops)
-{
-    if (psrcTabStops && psrcTabStops[0] > 0)
-    {
-        CopyTabStops(psrcTabStops);
-        PresentMask |= PresentMask_TabStops;
-    }
-    else
-    {
-        FreeTabStops();
-        PresentMask &= ~PresentMask_TabStops;
-    }
 }

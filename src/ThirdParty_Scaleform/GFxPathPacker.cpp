@@ -26,17 +26,6 @@ static __forceinline UByte GFx_BitCountSInt(SInt x, SInt y)
     return GBitsUtil::BitCount32(SignedCoordinateBits(x) | SignedCoordinateBits(y));
 }
 
-// FUNCTION: 0x00946840
-void GFxPathPacker::SetMoveTo(SInt xArg, SInt yArg, UInt numBitsArg)
-{
-    Ax = Ex = xArg;
-    Ay = Ey = yArg;
-    if (numBitsArg > EdgesNumBits)
-        EdgesNumBits = (UByte)numBitsArg;
-    else if (numBitsArg == 0)
-        EdgesNumBits = GTL::gmax(GFx_BitCountSInt(xArg, yArg), EdgesNumBits);
-}
-
 // FUNCTION: 0x0093D7E0
 bool GASEnvironment::GetVariable(const GASString &varname, GASValue *presult,
                                  const GTL::garray<GASWithStackEntry> *pwithStack, GFxASCharacter **ppnewTarget,
@@ -100,6 +89,17 @@ bool GASEnvironment::GetVariable(const GASString &varname, GASValue *presult,
         env->Drop1();
     }
     return result;
+}
+
+// FUNCTION: 0x00946840
+void GFxPathPacker::SetMoveTo(SInt xArg, SInt yArg, UInt numBitsArg)
+{
+    Ax = Ex = xArg;
+    Ay = Ey = yArg;
+    if (numBitsArg > EdgesNumBits)
+        EdgesNumBits = (UByte)numBitsArg;
+    else if (numBitsArg == 0)
+        EdgesNumBits = GTL::gmax(GFx_BitCountSInt(xArg, yArg), EdgesNumBits);
 }
 
 inline __declspec(noinline) void GFxPathData::PathsIterator::GetStyles(UInt *fill0Arg, UInt *fill1Arg,

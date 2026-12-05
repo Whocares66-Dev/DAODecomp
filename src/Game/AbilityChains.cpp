@@ -181,6 +181,16 @@ static __forceinline bool CanWalkAbility(Ability *ability, CCCreatureStats *stat
     return true;
 }
 
+// FUNCTION: 0x0062DA80
+void AbilityChains::Clear()
+{
+    g_guiAbilityRecords.DeleteAll();
+    s_skillRoot.DestroyChildren();
+    s_spellRoot.DestroyChildren();
+    s_talentRoot.DestroyChildren();
+    s_built = 0;
+}
+
 // FUNCTION: 0x0062DCD0
 void AbilityChains::Walk(CCCreatureStats *stats, AbilityChainList *chain, int *out, int depth, unsigned int mask)
 {
@@ -232,16 +242,6 @@ void AbilityChains::Walk(CCCreatureStats *stats, AbilityChainList *chain, int *o
         static_cast<AbilityChains *>(children[i])->Walk(stats, chain, out, nextDepth, mask);
         s_justClosed = true;
     }
-}
-
-// FUNCTION: 0x0062DA80
-void AbilityChains::Clear()
-{
-    g_guiAbilityRecords.DeleteAll();
-    s_skillRoot.DestroyChildren();
-    s_spellRoot.DestroyChildren();
-    s_talentRoot.DestroyChildren();
-    s_built = 0;
 }
 
 // FUNCTION: 0x0062E050

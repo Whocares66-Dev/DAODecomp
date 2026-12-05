@@ -23,12 +23,6 @@
 
 #define GFC_MEMORY_TRACKSIZES
 
-// FUNCTION: 0x0041B2F0
-GStandardBlockAllocator::GStandardBlockAllocator()
-{
-    GMemUtil::Set(&Stats, 0, sizeof(GAllocatorStats));
-}
-
 // FUNCTION: 0x0041AA50
 void GStandardBlockAllocator::Free(void *memArg)
 {
@@ -546,6 +540,7 @@ void *GStandardAllocator::Alloc(UPInt sizeArg)
     GFC_DEBUG_WARNING1(retVar == 0, "GStandardAllocator::Alloc a block of size: %u has not been allocated", sizeArg);
     return retVar;
 }
+
 // FUNCTION: 0x0041B180
 void *GStandardAllocator::AllocAligned(UPInt sizeArg, UPInt alignArg, UPInt extraArg)
 {
@@ -561,37 +556,18 @@ void *GStandardAllocator::AllocAligned(UPInt sizeArg, UPInt alignArg, UPInt extr
     return retVar;
 }
 
+// FUNCTION: 0x0041B2F0
+GStandardBlockAllocator::GStandardBlockAllocator()
+{
+    GMemUtil::Set(&Stats, 0, sizeof(GAllocatorStats));
+}
+
 class GDebugAllocator;
 
 GAllocList *GFC_pAllocList = 0;
 static GAllocator *GFC_pBaseAllocator = 0;
 
 CheckedStaticLock AllocListLock;
-
-// FUNCTION: 0x0041B3A0
-GAllocList::AllocInfo *GAllocList::AllocInfoNode()
-{
-    if (!pFree)
-    {
-        GAllocator *infoAllocatorVar = GMemory::GetBlockAllocator();
-        AllocInfoBlock *blockVar = (GAllocList::AllocInfoBlock *)infoAllocatorVar->Alloc(sizeof(AllocInfoBlock));
-        if (!blockVar)
-        {
-
-            return 0;
-        }
-
-        blockVar->pPrev = pBlocks;
-        pBlocks = blockVar;
-
-        for (UInt iVar = 0; iVar < BlockInfoCount; iVar++)
-            FreeInfoNode(&pBlocks->Info[iVar]);
-    }
-
-    AllocInfo *nodeVar = pFree;
-    pFree = (AllocInfo *)pFree->pNext;
-    return nodeVar;
-}
 
 // FUNCTION: 0x0041B1B0
 void GAllocList::FreeInfoNode(GAllocList::AllocInfo *nodeArg)
@@ -641,6 +617,31 @@ void GAllocList::FreeList()
 
     infoAllocatorVar->Free(list);
     GFC_pAllocList = 0;
+}
+
+// FUNCTION: 0x0041B3A0
+GAllocList::AllocInfo *GAllocList::AllocInfoNode()
+{
+    if (!pFree)
+    {
+        GAllocator *infoAllocatorVar = GMemory::GetBlockAllocator();
+        AllocInfoBlock *blockVar = (GAllocList::AllocInfoBlock *)infoAllocatorVar->Alloc(sizeof(AllocInfoBlock));
+        if (!blockVar)
+        {
+
+            return 0;
+        }
+
+        blockVar->pPrev = pBlocks;
+        pBlocks = blockVar;
+
+        for (UInt iVar = 0; iVar < BlockInfoCount; iVar++)
+            FreeInfoNode(&pBlocks->Info[iVar]);
+    }
+
+    AllocInfo *nodeVar = pFree;
+    pFree = (AllocInfo *)pFree->pNext;
+    return nodeVar;
 }
 
 bool GAllocList::VerifyCanarys(UByte *offsetArg, AllocInfo *infoArg)
@@ -701,6 +702,25 @@ bool GAllocList::VerifyCanarys(UByte *offsetArg, AllocInfo *infoArg)
     return 1;
 }
 
+// FUNCTION: 0x0041B280
+void GAllocList::RemoveBlock(UByte *oldMemArg, int blocktypeArg)
+{
+    GAllocList::AllocInfo *infoVar = *(GAllocList::AllocInfo **)(oldMemArg);
+
+    if (!blocktypeArg || !infoVar)
+        return;
+
+    GASSERT(infoVar->pBlock == oldMemArg);
+
+    GASSERT(VerifyCanarys(oldMemArg, infoVar));
+
+    infoVar->RemoveNode();
+    FreeInfoNode(infoVar);
+
+    if (Allocations.IsEmpty())
+        FreeList();
+}
+
 // FUNCTION: 0x0041B400
 void GAllocList::AddBlock(UByte *newArg, UPInt sizeArg, int blocktypeArg, const char *filenameArg, int lineArg,
                           const char *classnameArg)
@@ -734,25 +754,6 @@ void GAllocList::AddBlock(UByte *newArg, UPInt sizeArg, int blocktypeArg, const 
     *((AllocInfo **)newArg) = infoVar;
 
     infoVar->AddToList(&Allocations);
-}
-
-// FUNCTION: 0x0041B280
-void GAllocList::RemoveBlock(UByte *oldMemArg, int blocktypeArg)
-{
-    GAllocList::AllocInfo *infoVar = *(GAllocList::AllocInfo **)(oldMemArg);
-
-    if (!blocktypeArg || !infoVar)
-        return;
-
-    GASSERT(infoVar->pBlock == oldMemArg);
-
-    GASSERT(VerifyCanarys(oldMemArg, infoVar));
-
-    infoVar->RemoveNode();
-    FreeInfoNode(infoVar);
-
-    if (Allocations.IsEmpty())
-        FreeList();
 }
 
 // FUNCTION: 0x0041B560

@@ -252,39 +252,21 @@ static GFxTextIMEStyle::Category GFx_StringToIMEStyleCategory(const GASString &c
     return catVar;
 }
 
-// FUNCTION: 0x00924E20
-void GASTextFieldProto::SetIMECompositionStringStyle(const GASFnCall &fnArg)
+// FUNCTION: 0x0091FFB0
+void GFxTextClipboard::ReleaseStyledText()
 {
-    if (fnArg.ThisPtr)
+    if (pStyledText)
     {
-        GPtr<GASTextFieldObject> asTextObjVar;
-        if (fnArg.ThisPtr->GetObjectType() == Object_TextField)
-        {
-            GFxEditTextCharacter *thisVar = static_cast<GFxEditTextCharacter *>(fnArg.ThisPtr);
-            asTextObjVar = thisVar->ASTextFieldObj;
-        }
-        else if (fnArg.ThisPtr->GetObjectType() == Object_TextFieldASObject)
-        {
-            asTextObjVar = static_cast<GASTextFieldObject *>(fnArg.ThisPtr);
-        }
-        if (asTextObjVar)
-        {
-            if (fnArg.NArgs >= 1)
-            {
-                GASString categoryStrVar(fnArg.Arg(0).ToString(fnArg.Env));
-                GFxTextIMEStyle::Category catVar = GFx_StringToIMEStyleCategory(categoryStrVar);
-                if (catVar >= GFxTextIMEStyle::SC_MaxNum)
-                    return;
-
-                GFxTextIMEStyle *imeStylesVar = asTextObjVar->GetIMECompositionStringStyles();
-                GFxTextIMEStyle imeStylesPtrVar;
-                if (imeStylesVar)
-                    imeStylesPtrVar = *imeStylesVar;
-                imeStylesPtrVar.SetElement(catVar, ParseStyle(fnArg, 1, imeStylesPtrVar.GetElement(catVar)));
-                asTextObjVar->SetIMECompositionStringStyles(imeStylesPtrVar);
-            }
-        }
+        pStyledText->Release();
+        pStyledText = NULL;
     }
+}
+
+// FUNCTION: 0x0091FFD0
+void GFxTextClipboard::SetPlainText(const wchar_t *textArg, UPInt lenArg)
+{
+    PlainText.SetString(textArg, lenArg);
+    OnTextStore(PlainText.ToWStr(), PlainText.GetLength());
 }
 
 // FUNCTION: 0x009241D0
@@ -319,21 +301,39 @@ void GASTextFieldProto::GetIMECompositionStringStyle(const GASFnCall &fnArg)
     }
 }
 
-// FUNCTION: 0x0091FFB0
-void GFxTextClipboard::ReleaseStyledText()
+// FUNCTION: 0x00924E20
+void GASTextFieldProto::SetIMECompositionStringStyle(const GASFnCall &fnArg)
 {
-    if (pStyledText)
+    if (fnArg.ThisPtr)
     {
-        pStyledText->Release();
-        pStyledText = NULL;
-    }
-}
+        GPtr<GASTextFieldObject> asTextObjVar;
+        if (fnArg.ThisPtr->GetObjectType() == Object_TextField)
+        {
+            GFxEditTextCharacter *thisVar = static_cast<GFxEditTextCharacter *>(fnArg.ThisPtr);
+            asTextObjVar = thisVar->ASTextFieldObj;
+        }
+        else if (fnArg.ThisPtr->GetObjectType() == Object_TextFieldASObject)
+        {
+            asTextObjVar = static_cast<GASTextFieldObject *>(fnArg.ThisPtr);
+        }
+        if (asTextObjVar)
+        {
+            if (fnArg.NArgs >= 1)
+            {
+                GASString categoryStrVar(fnArg.Arg(0).ToString(fnArg.Env));
+                GFxTextIMEStyle::Category catVar = GFx_StringToIMEStyleCategory(categoryStrVar);
+                if (catVar >= GFxTextIMEStyle::SC_MaxNum)
+                    return;
 
-// FUNCTION: 0x0091FFD0
-void GFxTextClipboard::SetPlainText(const wchar_t *textArg, UPInt lenArg)
-{
-    PlainText.SetString(textArg, lenArg);
-    OnTextStore(PlainText.ToWStr(), PlainText.GetLength());
+                GFxTextIMEStyle *imeStylesVar = asTextObjVar->GetIMECompositionStringStyles();
+                GFxTextIMEStyle imeStylesPtrVar;
+                if (imeStylesVar)
+                    imeStylesPtrVar = *imeStylesVar;
+                imeStylesPtrVar.SetElement(catVar, ParseStyle(fnArg, 1, imeStylesPtrVar.GetElement(catVar)));
+                asTextObjVar->SetIMECompositionStringStyles(imeStylesPtrVar);
+            }
+        }
+    }
 }
 
 void GFxTextClipboard::SetText(const GFxString &strArg)
@@ -405,13 +405,6 @@ template __declspec(noinline) void GTL::garray_base<
     GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKeyMap::KeyMapEntry> >::insert(UPInt,
                                                                                   const GFxTextKeyMap::KeyMapEntry &);
 
-// FUNCTION: 0x00926AF0
-void GFxTextKeyMap::AddKeyEntry(const KeyMapEntry &keyMapEntryArg)
-{
-    UPInt iVar = GTL::find_lower_bound(Map, keyMapEntryArg, KeyMapEntryComparator());
-    Map.insert(iVar, keyMapEntryArg);
-}
-
 // FUNCTION: 0x009228F0
 const GFxTextKeyMap::KeyMapEntry *GFxTextKeyMap::FindFirstEntry(UInt keyCodeArg) const
 {
@@ -444,6 +437,13 @@ const GFxTextKeyMap::KeyMapEntry *GFxTextKeyMap::Find(UInt keyCodeArg, const GFx
         pVar = FindNextEntry(pVar);
     }
     return NULL;
+}
+
+// FUNCTION: 0x00926AF0
+void GFxTextKeyMap::AddKeyEntry(const KeyMapEntry &keyMapEntryArg)
+{
+    UPInt iVar = GTL::find_lower_bound(Map, keyMapEntryArg, KeyMapEntryComparator());
+    Map.insert(iVar, keyMapEntryArg);
 }
 
 // FUNCTION: 0x00926B20

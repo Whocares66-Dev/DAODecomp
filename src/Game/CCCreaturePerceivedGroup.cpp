@@ -18,29 +18,6 @@ template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsign
 // specialization after the implicit use is error C2908).
 template __declspec(noinline) std::pair<std::multiset<unsigned long>::const_iterator, bool>::pair();
 
-// FUNCTION: 0x006B8470
-void CCCreature::QueuePerceivedOfGroup(unsigned int group)
-{
-    {
-        DefaultSet<unsigned long>::Iterator it;
-        int id = perceivedIds.Begin(it);
-        while (it.second)
-        {
-            CCCreature *c = g_clientExoApp->GetCreatureById(id);
-            if (c != 0 && c->groupId == group)
-            {
-                pendingHostilityChanged.push_back(c->CGameObject_data.Get());
-            }
-            id = perceivedIds.Next(it);
-        }
-    }
-    if (GetParty()->joinGroupId == group)
-    {
-        bool hostile = g_clientExoApp->groupHostility->IsCreatureHostileToGroup(group, this) == 1;
-        isHostile.Set(hostile);
-    }
-}
-
 static __forceinline bool PerceivedSetContains(DefaultSet<unsigned long> &seen, const unsigned long &id)
 {
     return seen.Contains(&id);
@@ -97,5 +74,28 @@ void CCCreature::OnGroupChanged(unsigned int oldGroup, unsigned int newGroup)
                 }
             }
         }
+    }
+}
+
+// FUNCTION: 0x006B8470
+void CCCreature::QueuePerceivedOfGroup(unsigned int group)
+{
+    {
+        DefaultSet<unsigned long>::Iterator it;
+        int id = perceivedIds.Begin(it);
+        while (it.second)
+        {
+            CCCreature *c = g_clientExoApp->GetCreatureById(id);
+            if (c != 0 && c->groupId == group)
+            {
+                pendingHostilityChanged.push_back(c->CGameObject_data.Get());
+            }
+            id = perceivedIds.Next(it);
+        }
+    }
+    if (GetParty()->joinGroupId == group)
+    {
+        bool hostile = g_clientExoApp->groupHostility->IsCreatureHostileToGroup(group, this) == 1;
+        isHostile.Set(hostile);
     }
 }

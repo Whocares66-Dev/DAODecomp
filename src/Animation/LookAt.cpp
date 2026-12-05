@@ -390,6 +390,42 @@ LookAt::LookAt(CCCreature *creature)
     InitState();
 }
 
+// FUNCTION: 0x006CA800
+LookAt::LookAt(AnimBase *model)
+    : owner(0), model(model), eyesController(GetPartConfig(0), model), headController(GetPartConfig(1), model),
+      bodyController(GetPartConfig(2), model)
+{
+    float zero = 0.0f;
+    float one = 1.0f;
+    eyePosition.x = zero;
+    eyePosition.y = zero;
+    eyePosition.z = zero;
+    eyeOrientation.x = zero;
+    eyeOrientation.y = zero;
+    eyeOrientation.z = zero;
+    ((volatile float &)eyeOrientation.w) = one;
+    ((volatile float &)eyeRotation.w) = one;
+    eyeRotation.x = zero;
+    eyeRotation.y = zero;
+    eyeRotation.z = zero;
+    eyeOffsetRotation.x = zero;
+    eyeOffsetRotation.y = zero;
+    eyeOffsetRotation.z = zero;
+    ((volatile float &)eyeOffsetRotation.w) = one;
+    targetPosition.x = zero;
+    targetPosition.y = zero;
+    targetPosition.z = zero;
+    neutralOffset.x = zero;
+    neutralOffset.y = zero;
+    neutralOffset.z = zero;
+    ((volatile float &)neutralOffset.w) = one;
+    ((volatile float &)targetRotation.w) = one;
+    targetRotation.x = zero;
+    targetRotation.y = zero;
+    targetRotation.z = zero;
+    InitState();
+}
+
 // FUNCTION: 0x006CA950
 void LookAt::SetTargetSlot(int objectId, int slot)
 {
@@ -643,42 +679,6 @@ LookAt::PartConfig *__cdecl LookAt::GetPartConfig(int row)
 {
     EnsureConfigsLoaded();
     return &s_partConfigs[0] + row;
-}
-
-// FUNCTION: 0x006CA800
-LookAt::LookAt(AnimBase *model)
-    : owner(0), model(model), eyesController(GetPartConfig(0), model), headController(GetPartConfig(1), model),
-      bodyController(GetPartConfig(2), model)
-{
-    float zero = 0.0f;
-    float one = 1.0f;
-    eyePosition.x = zero;
-    eyePosition.y = zero;
-    eyePosition.z = zero;
-    eyeOrientation.x = zero;
-    eyeOrientation.y = zero;
-    eyeOrientation.z = zero;
-    ((volatile float &)eyeOrientation.w) = one;
-    ((volatile float &)eyeRotation.w) = one;
-    eyeRotation.x = zero;
-    eyeRotation.y = zero;
-    eyeRotation.z = zero;
-    eyeOffsetRotation.x = zero;
-    eyeOffsetRotation.y = zero;
-    eyeOffsetRotation.z = zero;
-    ((volatile float &)eyeOffsetRotation.w) = one;
-    targetPosition.x = zero;
-    targetPosition.y = zero;
-    targetPosition.z = zero;
-    neutralOffset.x = zero;
-    neutralOffset.y = zero;
-    neutralOffset.z = zero;
-    ((volatile float &)neutralOffset.w) = one;
-    ((volatile float &)targetRotation.w) = one;
-    targetRotation.x = zero;
-    targetRotation.y = zero;
-    targetRotation.z = zero;
-    InitState();
 }
 
 namespace Lod

@@ -1,16 +1,16 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHa /Gy /GF /MT /GR
 #include "CLCDBase.h"
 
-// FUNCTION: 0x00423EF0
-void CLCDBase::Show(BOOL bShow)
-{
-    m_bVisible = bShow;
-}
-
 // FUNCTION: 0x0041F060
 BOOL CLCDBase::IsVisible()
 {
     return m_bVisible;
+}
+
+// FUNCTION: 0x00423EF0
+void CLCDBase::Show(BOOL bShow)
+{
+    m_bVisible = bShow;
 }
 
 // FUNCTION: 0x004F25A0

@@ -303,47 +303,12 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
     return node;
 }
 
-// FUNCTION: 0x0057D7D0
-ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint() : vfxColor(0.0f, 0.0f, 0.0f, 0.0f)
-{
-    Math::Float4 tint;
-    tint.x = 1.0f;
-    tint.y = 1.0f;
-    tint.z = 1.0f;
-    tint.w = 1.0f;
-    boundingShape = 0;
-    vertexCount = 0;
-    castRuntimeShadow = 0;
-    castBakedShadow = 0;
-    receiveRuntimeShadow = 0;
-    receiveBakedShadow = 0;
-    cutAway = 0;
-    punchThrough = 0;
-    meshIndex = 0;
-    isVFXMesh = 0;
-    // Copy the tint as four ordered 32-bit stores.
-    const unsigned int *source = reinterpret_cast<const unsigned int *>(&tint);
-    volatile unsigned int *destination = reinterpret_cast<volatile unsigned int *>(&vfxColor);
-    destination[0] = source[0];
-    destination[1] = source[1];
-    destination[2] = source[2];
-    destination[3] = source[3];
-    useVariationTint = 0;
-    defaultHidden = 0;
-}
-
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
 VertexElement *GroupVertexElementsByStream(VertexElement *, unsigned);
 unsigned GetVertexStride(VertexElement *);
-} // namespace GraphicsStructures
 
 // FUNCTION: 0x0057D430
-void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeMesh *node,
-                                                                     Graphics::RenderStream *indexBuffer,
-                                                                     Graphics::RenderStream *vertexBuffer)
+void ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeMesh *node, Graphics::RenderStream *indexBuffer,
+                                                 Graphics::RenderStream *vertexBuffer)
 {
     Renderer::VertexStreamEntry e;
     ECBase::ECDynArray<Renderer::VertexStreamEntry> list(0);
@@ -434,6 +399,37 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorphVertices(ObjectNodeM
     }
     ::operator delete(param3);
 }
+
+// FUNCTION: 0x0057D7D0
+ObjectNodeMeshBlueprint::ObjectNodeMeshBlueprint() : vfxColor(0.0f, 0.0f, 0.0f, 0.0f)
+{
+    Math::Float4 tint;
+    tint.x = 1.0f;
+    tint.y = 1.0f;
+    tint.z = 1.0f;
+    tint.w = 1.0f;
+    boundingShape = 0;
+    vertexCount = 0;
+    castRuntimeShadow = 0;
+    castBakedShadow = 0;
+    receiveRuntimeShadow = 0;
+    receiveBakedShadow = 0;
+    cutAway = 0;
+    punchThrough = 0;
+    meshIndex = 0;
+    isVFXMesh = 0;
+    // Copy the tint as four ordered 32-bit stores.
+    const unsigned int *source = reinterpret_cast<const unsigned int *>(&tint);
+    volatile unsigned int *destination = reinterpret_cast<volatile unsigned int *>(&vfxColor);
+    destination[0] = source[0];
+    destination[1] = source[1];
+    destination[2] = source[2];
+    destination[3] = source[3];
+    useVariationTint = 0;
+    defaultHidden = 0;
+}
+
+} // namespace GraphicsStructures
 
 #pragma function(memcpy)
 template <>

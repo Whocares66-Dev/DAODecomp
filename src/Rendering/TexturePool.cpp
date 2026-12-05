@@ -116,12 +116,6 @@ extern ECBase::ECString g_imageExtensionPng;
 
 extern ECBase::ECString g_imageExtensionJpg;
 
-// Built at startup (0x00AD3AA0; atexit destructor 0x00AD8BB0), right before TexManager::g_texturePoolEnabled.
-#pragma bss_seg(push, ".bss$tm0")
-
-static Multithreading::SynchSafePointer<Graphics::Texture> s_defaultTextureHandle(0);
-
-#pragma bss_seg(pop)
 #include "ECBase/ECDynArray.h"
 #include "Graphics/DeviceStatePair.h"
 #include "GFxMovieView.h"

@@ -184,31 +184,6 @@ GASPrototype<GASTextFormatObject> *Emit_GASTextFormatObject(GASStringContext *ps
 
 // FUNCTION: 0x009A2C30 GASTextFormatObject::GetObjectType
 
-// FUNCTION: 0x009A2710
-void GASTextFormatObject::SetTextFormat(GASStringContext *psc, const GFxTextFormat &textFmt)
-{
-    TextFormat = textFmt;
-    GASValue nullValue(GASValue::NULLTYPE);
-
-    SetConstMemberRaw(psc, "bold", textFmt.IsBoldSet() ? GASValue(textFmt.IsBold()) : nullValue);
-    SetConstMemberRaw(psc, "italic", textFmt.IsItalicSet() ? GASValue(textFmt.IsItalic()) : nullValue);
-    SetConstMemberRaw(psc, "underline", textFmt.IsUnderlineSet() ? GASValue(textFmt.IsUnderline()) : nullValue);
-    SetConstMemberRaw(psc, "size", textFmt.IsFontSizeSet() ? GASValue(textFmt.GetFontSize()) : nullValue);
-    SetConstMemberRaw(psc, "font",
-                      textFmt.IsFontListSet() ? GASValue(psc->CreateString(textFmt.GetFontList())) : nullValue);
-    SetConstMemberRaw(psc, "color",
-                      textFmt.IsColorSet() ? GASValue(GASNumber(textFmt.GetColor32() & 0xFFFFFFu)) : nullValue);
-    SetConstMemberRaw(psc, "letterSpacing",
-                      textFmt.IsLetterSpacingSet() ? GASValue(textFmt.GetLetterSpacing()) : nullValue);
-    SetConstMemberRaw(psc, "kerning", textFmt.IsKerningSet() ? GASValue(textFmt.IsKerning()) : nullValue);
-    SetConstMemberRaw(psc, "url", textFmt.IsUrlSet() ? GASValue(psc->CreateString(textFmt.GetUrl())) : nullValue);
-    if (psc->pContext->CheckExtensions())
-    {
-        SetConstMemberRaw(psc, "alpha",
-                          textFmt.IsColorSet() ? GASValue(GASNumber(textFmt.GetAlpha()) * 100.0 / 255.0) : nullValue);
-    }
-}
-
 // FUNCTION: 0x009A1CB0
 void GASTextFormatObject::SetParagraphFormat(GASStringContext *psc, const GFxTextParagraphFormat &paraFmt)
 {
@@ -255,6 +230,31 @@ void GASTextFormatObject::SetParagraphFormat(GASStringContext *psc, const GFxTex
     }
     else
         SetConstMemberRaw(psc, "tabStops", nullValue);
+}
+
+// FUNCTION: 0x009A2710
+void GASTextFormatObject::SetTextFormat(GASStringContext *psc, const GFxTextFormat &textFmt)
+{
+    TextFormat = textFmt;
+    GASValue nullValue(GASValue::NULLTYPE);
+
+    SetConstMemberRaw(psc, "bold", textFmt.IsBoldSet() ? GASValue(textFmt.IsBold()) : nullValue);
+    SetConstMemberRaw(psc, "italic", textFmt.IsItalicSet() ? GASValue(textFmt.IsItalic()) : nullValue);
+    SetConstMemberRaw(psc, "underline", textFmt.IsUnderlineSet() ? GASValue(textFmt.IsUnderline()) : nullValue);
+    SetConstMemberRaw(psc, "size", textFmt.IsFontSizeSet() ? GASValue(textFmt.GetFontSize()) : nullValue);
+    SetConstMemberRaw(psc, "font",
+                      textFmt.IsFontListSet() ? GASValue(psc->CreateString(textFmt.GetFontList())) : nullValue);
+    SetConstMemberRaw(psc, "color",
+                      textFmt.IsColorSet() ? GASValue(GASNumber(textFmt.GetColor32() & 0xFFFFFFu)) : nullValue);
+    SetConstMemberRaw(psc, "letterSpacing",
+                      textFmt.IsLetterSpacingSet() ? GASValue(textFmt.GetLetterSpacing()) : nullValue);
+    SetConstMemberRaw(psc, "kerning", textFmt.IsKerningSet() ? GASValue(textFmt.IsKerning()) : nullValue);
+    SetConstMemberRaw(psc, "url", textFmt.IsUrlSet() ? GASValue(psc->CreateString(textFmt.GetUrl())) : nullValue);
+    if (psc->pContext->CheckExtensions())
+    {
+        SetConstMemberRaw(psc, "alpha",
+                          textFmt.IsColorSet() ? GASValue(GASNumber(textFmt.GetAlpha()) * 100.0 / 255.0) : nullValue);
+    }
 }
 
 // FUNCTION: 0x009A1480 GASPrototype<GASTextFormatObject,GASEnvironment>::SetConstructor
@@ -305,6 +305,13 @@ GASTextFormatObject::GASTextFormatObject(GASEnvironment *penv)
 template GASPrototype<GASTextFormatObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
                                                                          const GASFunctionRef &);
 
+// FUNCTION: 0x009A3F00
+GASTextFormatProto::GASTextFormatProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASTextFormatObject>(psc, pprototype, constructor)
+{
+    InitFunctionMembers(psc, FunctionTable, pprototype);
+}
+
 // FUNCTION: 0x009A3FA0
 GASFunctionRef GASTextFormatCtorFunction::Register(GASGlobalContext *gc)
 {
@@ -314,13 +321,6 @@ GASFunctionRef GASTextFormatCtorFunction::Register(GASGlobalContext *gc)
     gc->SetPrototype(GASBuiltin_TextFormat, proto);
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_TextFormat), GASValue(ctor));
     return ctor;
-}
-
-// FUNCTION: 0x009A3F00
-GASTextFormatProto::GASTextFormatProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor)
-    : GASPrototype<GASTextFormatObject>(psc, pprototype, constructor)
-{
-    InitFunctionMembers(psc, FunctionTable, pprototype);
 }
 // FUNCTION: 0x009A1440 GASStringContext::CreateString
 

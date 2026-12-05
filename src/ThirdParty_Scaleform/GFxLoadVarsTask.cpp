@@ -13,6 +13,19 @@ GFxLoadVarsTask::GFxLoadVarsTask(GFxLoadStates *pls, const GFxString &level0Path
 // FUNCTION: 0x0094DFB0 GFxLoadVarsTask::~GFxLoadVarsTask
 // FUNCTION: 0x0094F7A0 GFxLoadVarsTask::`scalar deleting destructor'
 
+// FUNCTION: 0x0094F7C0
+bool GFxLoadVarsTask::GetData(GFxString *data, SInt *fileLen, bool *succeeded) const
+{
+    // One read of the flag Execute sets from the loading thread.
+    UInt32 done = Done;
+    if (done != 1)
+        return false;
+    *data = Data;
+    *fileLen = FileLen;
+    *succeeded = Succeeded;
+    return true;
+}
+
 // FUNCTION: 0x00952330
 void GFxLoadVarsTask::Execute()
 {
@@ -25,17 +38,4 @@ void GFxLoadVarsTask::Execute()
     else
         Succeeded = true;
     InterlockedExchange((volatile LONG *)&Done, 1);
-}
-
-// FUNCTION: 0x0094F7C0
-bool GFxLoadVarsTask::GetData(GFxString *data, SInt *fileLen, bool *succeeded) const
-{
-    // One read of the flag Execute sets from the loading thread.
-    UInt32 done = Done;
-    if (done != 1)
-        return false;
-    *data = Data;
-    *fileLen = FileLen;
-    *succeeded = Succeeded;
-    return true;
 }

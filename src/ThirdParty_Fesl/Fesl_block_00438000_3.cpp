@@ -11,9 +11,8 @@
 #include <EASTL/sort.h>
 #include <EASTL/string.h>
 #include <EASTL/vector_map.h>
+#include <iosfwd>
 #include <string.h>
-
-#pragma function(memcmp)
 
 typedef eastl::list<Fesl::AwardHistoryRecord>::iterator RecordIterator;
 typedef bool(__cdecl *RecordOrder)(Fesl::AwardHistoryRecord, Fesl::AwardHistoryRecord);
@@ -69,7 +68,7 @@ AttributeIterator eastl::lower_bound(AttributeIterator first, AttributeIterator 
             AttributeIterator middle = first + half;
             const char *name = middle->first.begin();
             int nameLength = middle->first.end() - name;
-            int result = memcmp(name, key, eastl::min_alt(nameLength, keyLength));
+            int result = std::char_traits<char>::compare(name, key, eastl::min_alt(nameLength, keyLength));
             if (result == 0)
             {
                 if (nameLength < keyLength)

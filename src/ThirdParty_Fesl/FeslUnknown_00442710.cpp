@@ -129,17 +129,6 @@ UserManagerImpl::UserManagerImpl(ServiceHubImpl *)
     unkB8 = 0;
 }
 
-// Clears both pools before their destructors run.
-// FUNCTION: 0x00443210
-UserManagerImpl::~UserManagerImpl()
-{
-    UserCallbackList *__restrict callbackPool = &callbacks;
-    callbackPool->Clear();
-    UserRecordList *__restrict entryPool = &entries;
-    entryPool->Clear();
-    unk30 = 0;
-}
-
 // FUNCTION: 0x004431A0
 void *UserManagerImpl::GetCurrentUser()
 {
@@ -168,6 +157,17 @@ char *UserManagerImpl::FUN_004431F0()
 __int64 UserManagerImpl::vf30()
 {
     return unkB8;
+}
+
+// Clears both pools before their destructors run.
+// FUNCTION: 0x00443210
+UserManagerImpl::~UserManagerImpl()
+{
+    UserCallbackList *__restrict callbackPool = &callbacks;
+    callbackPool->Clear();
+    UserRecordList *__restrict entryPool = &entries;
+    entryPool->Clear();
+    unk30 = 0;
 }
 
 } // namespace Fesl

@@ -169,6 +169,20 @@ void Gff4::BlockRef::SetTlkString(unsigned int fieldId, void *value)
     }
 }
 
+// From src/Resources/0x00630880_Gff4_BlockRef_GetTlkString.cpp
+// FUNCTION: 0x00630880
+LocString Gff4::BlockRef::GetTlkString(unsigned int id, const LocString &defaultValue)
+{
+    Gff4::TemplateView view;
+    block->file->GetTemplateViewRef(&view, offset);
+    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(id));
+    if (field != 0)
+    {
+        return block->ReadTlkStringAt(blockOffset + GetFieldOffset(field), TypeWord(field->typeWord));
+    }
+    return defaultValue;
+}
+
 // From src/Resources/0x006315C0_Gff4_BlockRef_GetFloat.cpp
 // FUNCTION: 0x006315C0
 float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float &defaultValue)
@@ -180,20 +194,6 @@ float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float &defaultValue)
     {
         return block->ReadFloatAt(blockOffset + GetFieldOffset(field),
                                   reinterpret_cast<const TypeWord &>(field->typeWord));
-    }
-    return defaultValue;
-}
-
-// From src/Resources/0x00630880_Gff4_BlockRef_GetTlkString.cpp
-// FUNCTION: 0x00630880
-LocString Gff4::BlockRef::GetTlkString(unsigned int id, const LocString &defaultValue)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(id));
-    if (field != 0)
-    {
-        return block->ReadTlkStringAt(blockOffset + GetFieldOffset(field), TypeWord(field->typeWord));
     }
     return defaultValue;
 }

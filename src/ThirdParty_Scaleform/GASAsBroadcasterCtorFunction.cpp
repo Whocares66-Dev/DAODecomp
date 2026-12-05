@@ -1,6 +1,19 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxAsBroadcaster.h"
 
+// FUNCTION: 0x009A46A0
+void GASAsBroadcasterProto::GlobalCtor(const GASFnCall &fn)
+{
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_AsBroadcaster &&
+        !fn.ThisPtr->IsBuiltinPrototype())
+    {
+        GPtr<GASAsBroadcaster> ab = static_cast<GASAsBroadcaster *>(fn.ThisPtr);
+        fn.Result->SetAsObject(ab);
+    }
+    else
+        fn.Result->SetNull();
+}
+
 // FUNCTION: 0x009A4840
 GASAsBroadcasterCtorFunction::GASAsBroadcasterCtorFunction(GASStringContext *context)
     : GASCFunctionObject(GASAsBroadcasterProto::GlobalCtor)
@@ -12,6 +25,18 @@ GASAsBroadcasterCtorFunction::GASAsBroadcasterCtorFunction(GASStringContext *con
         const GASPropFlags flags(GASPropFlags::PropFlag_ReadOnly | GASPropFlags::PropFlag_DontDelete |
                                  GASPropFlags::PropFlag_DontEnum);
         object->SetConstMemberRaw(saved, StaticFunctionTable[i].Name, GASValue(StaticFunctionTable[i].Function), flags);
+    }
+}
+
+// AsBroadcaster.initialize(obj)
+// FUNCTION: 0x009A4A20
+void GASAsBroadcasterCtorFunction::Initialize(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1)
+    {
+        GASObjectInterface *pobj = fn.Arg(0).ToObjectInterface(fn.Env);
+        fn.Result->SetUndefined();
+        GASAsBroadcaster::Initialize(fn.Env->GetSC(), pobj);
     }
 }
 
@@ -30,31 +55,6 @@ GASFunctionRef GASAsBroadcasterCtorFunction::Register(GASGlobalContext *gc)
     gc->SetPrototype(GASBuiltin_AsBroadcaster, proto);
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_AsBroadcaster), GASValue(ctor));
     return ctor;
-}
-
-// FUNCTION: 0x009A46A0
-void GASAsBroadcasterProto::GlobalCtor(const GASFnCall &fn)
-{
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_AsBroadcaster &&
-        !fn.ThisPtr->IsBuiltinPrototype())
-    {
-        GPtr<GASAsBroadcaster> ab = static_cast<GASAsBroadcaster *>(fn.ThisPtr);
-        fn.Result->SetAsObject(ab);
-    }
-    else
-        fn.Result->SetNull();
-}
-
-// AsBroadcaster.initialize(obj)
-// FUNCTION: 0x009A4A20
-void GASAsBroadcasterCtorFunction::Initialize(const GASFnCall &fn)
-{
-    if (fn.NArgs >= 1)
-    {
-        GASObjectInterface *pobj = fn.Arg(0).ToObjectInterface(fn.Env);
-        fn.Result->SetUndefined();
-        GASAsBroadcaster::Initialize(fn.Env->GetSC(), pobj);
-    }
 }
 
 const GASNameFunction GASAsBroadcasterCtorFunction::StaticFunctionTable[] = {

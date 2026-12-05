@@ -245,19 +245,6 @@ void GFxFontCompactor::MoveTo(SInt16 x, SInt16 y)
 
 // FUNCTION: 0x009D83D0 std::ghash_set<unsigned short>::find_index<unsigned short>
 
-// FUNCTION: 0x009DA170
-void GFxFontCompactor::AddKerningPair(UInt char1, UInt char2, int adjustment)
-{
-    if (GlyphCodes.get(UInt16(char1)) && GlyphCodes.get(UInt16(char2)))
-    {
-        KerningPairType kp;
-        kp.Char1 = UInt16(char1);
-        kp.Char2 = UInt16(char2);
-        kp.Adjustment = adjustment;
-        KerningTable.add(kp);
-    }
-}
-
 // FUNCTION: 0x009D9F10
 void GFxFontCompactor::LineTo(SInt16 x, SInt16 y)
 {
@@ -298,6 +285,19 @@ void GFxFontCompactor::QuadTo(SInt16 cx, SInt16 cy, SInt16 ax, SInt16 ay)
     t.y = ay;
     TmpVertices.add(t);
     TmpContours.last().DataSize += 2;
+}
+
+// FUNCTION: 0x009DA170
+void GFxFontCompactor::AddKerningPair(UInt char1, UInt char2, int adjustment)
+{
+    if (GlyphCodes.get(UInt16(char1)) && GlyphCodes.get(UInt16(char2)))
+    {
+        KerningPairType kp;
+        kp.Char1 = UInt16(char1);
+        kp.Char2 = UInt16(char2);
+        kp.Adjustment = adjustment;
+        KerningTable.add(kp);
+    }
 }
 
 // The contour and glyph key hashes have the same layout; the linker keeps

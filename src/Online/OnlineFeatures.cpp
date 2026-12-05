@@ -4858,6 +4858,15 @@ ECFileAccess::ImageTextInfo::~ImageTextInfo()
 {
 }
 
+// FUNCTION: 0x00485690 ECBase::ECDynArray<OnlineRec84>::ECDynArray
+template <> inline __declspec(noinline) ECBase::ECDynArray<OnlineRec84>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count);
+    }
+}
+
 // The container members the original kept out of line (their callers call them).
 // FUNCTION: 0x00485770 std::vector<OnlineFeatures::Achievement>::resize
 template __declspec(noinline) void std::vector<OnlineFeatures::Achievement>::resize(unsigned int);

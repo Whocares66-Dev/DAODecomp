@@ -13,6 +13,12 @@ class NativeTexture : public TextureInternal
 };
 } // namespace Graphics
 
+// FUNCTION: 0x00423ED0
+void Graphics::Texture::SetNativeTexture(TextureInternal *tex)
+{
+    nativeTexture = static_cast<NativeTexture *>(tex);
+}
+
 // From src/Rendering/0x0053BF50_Graphics_Texture_GetType.cpp
 // FUNCTION: 0x0053BF50
 int Graphics::Texture::GetType()
@@ -44,6 +50,12 @@ void Graphics::Texture::BindToStage(int stage, void *driver)
 void Graphics::Texture::LockMutex()
 {
     mutex14.Lock(-1);
+}
+
+// FUNCTION: 0x0053BFC0
+void Graphics::Texture::UnlockMutex()
+{
+    mutex14.Unlock();
 }
 
 // From src/Rendering/0x0053BFD0_Graphics_Texture_GetMemoryFootprint.cpp
@@ -79,12 +91,6 @@ bool Graphics::Texture::Lock(void *a, void *b, void *c, void *d)
         return false;
     return nativeTexture->LockTopLevel(static_cast<int *>(a), static_cast<int *>(b), static_cast<int *>(c),
                                        static_cast<void **>(d));
-}
-
-// FUNCTION: 0x0053BFC0
-void Graphics::Texture::UnlockMutex()
-{
-    mutex14.Unlock();
 }
 
 // From src/Rendering/0x0053C060_Graphics_Texture_Unlock.cpp
@@ -124,12 +130,6 @@ Graphics::Texture::Texture() : Multithreading::SynchSafePointerList<Graphics::Te
 Graphics::Texture::~Texture()
 {
     ReleaseNative();
-}
-
-// FUNCTION: 0x00423ED0
-void Graphics::Texture::SetNativeTexture(TextureInternal *tex)
-{
-    nativeTexture = static_cast<NativeTexture *>(tex);
 }
 
 void Graphics::Texture::SetOverrideTexture(void *tex)

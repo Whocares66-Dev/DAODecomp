@@ -422,13 +422,6 @@ GASExecuteTag::~GASExecuteTag()
 
 #endif
 
-// FUNCTION: 0x00918700
-void GFxInitImportActions::Execute(GFxSprite *mArg)
-{
-
-    ExecuteInContext(mArg, mArg->GetResourceMovieDef(), 0);
-}
-
 // FUNCTION: 0x00917F50
 void GFxInitImportActions::ExecuteInContext(GFxSprite *mArg, GFxMovieDefImpl *bindDefArg, bool recursiveCheckArg)
 {
@@ -442,6 +435,13 @@ void GFxInitImportActions::ExecuteInContext(GFxSprite *mArg, GFxMovieDefImpl *bi
 
         mArg->ExecuteImportedInitActions(sourceImportMovieVar);
     }
+}
+
+// FUNCTION: 0x00918700
+void GFxInitImportActions::Execute(GFxSprite *mArg)
+{
+
+    ExecuteInContext(mArg, mArg->GetResourceMovieDef(), 0);
 }
 
 // FUNCTION: 0x009176E0 GFxMovieDataDef::GetResourceTypeCode

@@ -74,6 +74,15 @@ __declspec(noinline) void DebugOptions::SaveToDragonAgeIni()
 {
 }
 
+// From src/Tools/0x006F87A0_DebugOptions_GetSliderRange.cpp
+// FUNCTION: 0x006F87A0
+float *DebugOptions::GetSliderRange(void *name)
+{
+    // the slider ranges have WStringMap's shape (map, name, default at +0x28)
+    return reinterpret_cast<float *>(&reinterpret_cast<WStringMap<Range> &>(sliderRanges)
+                                          .GetOrDefault(*static_cast<const ECBase::ECString *>(name)));
+}
+
 // FUNCTION: 0x006F9F60
 void DebugOptions::LoadFromDragonAgeIni()
 {
@@ -95,15 +104,6 @@ void DebugOptions::LoadFromDragonAgeIni()
             static_cast<SmartData::IAttribute *>(it2.GetValue())->SetFromText(&value);
         }
     }
-}
-
-// From src/Tools/0x006F87A0_DebugOptions_GetSliderRange.cpp
-// FUNCTION: 0x006F87A0
-float *DebugOptions::GetSliderRange(void *name)
-{
-    // the slider ranges have WStringMap's shape (map, name, default at +0x28)
-    return reinterpret_cast<float *>(&reinterpret_cast<WStringMap<Range> &>(sliderRanges)
-                                          .GetOrDefault(*static_cast<const ECBase::ECString *>(name)));
 }
 
 ECBase::ECString DebugOptions::s_iniSectionName("DebugOptions");

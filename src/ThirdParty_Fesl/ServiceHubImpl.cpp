@@ -220,6 +220,18 @@ template __forceinline RegistrationIterator::pointer RegistrationIterator::opera
 typedef RegistrationMap::base_type::base_type RegistrationTree;
 template __forceinline RegistrationIterator RegistrationTree::find(const int &);
 
+// FUNCTION: 0x0042F930
+void *ServiceHubImpl::GetService0()
+{
+    return services[0];
+}
+
+// FUNCTION: 0x0042FA20
+void *ServiceHubImpl::GetManager6()
+{
+    return managers[6];
+}
+
 // Collect the matching keys before erasing their registrations from the tree.
 // FUNCTION: 0x00430B70
 void ServiceHubImpl::RemoveRegistrations(int value)
@@ -232,12 +244,6 @@ void ServiceHubImpl::RemoveRegistrations(int value)
     }
     for (int *key = keys.Begin(); key != keys.End(); ++key)
         registrations.erase(*key);
-}
-
-// FUNCTION: 0x0042FA20
-void *ServiceHubImpl::GetManager6()
-{
-    return managers[6];
 }
 
 // FUNCTION: 0x005CF910
@@ -256,12 +262,6 @@ void *ServiceHubImpl::GetService16()
 void *ServiceHubImpl::GetService13()
 {
     return services[13];
-}
-
-// FUNCTION: 0x0042F930
-void *ServiceHubImpl::GetService0()
-{
-    return services[0];
 }
 
 // FUNCTION: 0x00866CA0

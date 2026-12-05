@@ -81,13 +81,6 @@ NxJointDriveDesc ToNxJointDriveDesc(const void *value);
 
 int ToNxD6JointMotion(int *motion);
 
-// Startup-constructed empty string preceding Physics::s_infinity (0x00C39AB4; init 0x00AD3810, atexit 0x00AD8A70).
-#pragma bss_seg(push, ".bss$jp")
-
-static ECBase::ECString s_physicsDefaultName;
-
-#pragma bss_seg(pop)
-
 static const float s_infinity = std::numeric_limits<float>::infinity();
 
 // Called after the drive members and position have been constructed, before

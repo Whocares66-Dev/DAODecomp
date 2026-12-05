@@ -171,6 +171,22 @@ void GFxTextCompositionString::SetText(const char *strArg, UPInt ncharsArg)
     GASSERT(0);
 }
 
+// Empties every highlighter the composition string has used.
+// FUNCTION: 0x00998C80
+void GFxTextCompositionString::ClearHighlighting()
+{
+    HasHighlightingFlag = false;
+    GFxTextHighlighter *highlighter = pEditorKit->GetDocument()->CreateHighlighterManager();
+    for (UInt i = 0; i < HighlightIdsUsed; ++i)
+    {
+        GFxTextHighlightDesc *desc = highlighter->GetHighlighterPtr(HighlightIds[i]);
+        desc->StartPos = 0;
+        desc->Length = 0;
+        pEditorKit->GetDocument()->UpdateHighlight(*desc);
+    }
+    HighlightIdsUsed = 0;
+}
+
 // Takes the next free highlighter for a clause of the composition string.
 // FUNCTION: 0x009997B0
 void GFxTextCompositionString::HighlightText(UPInt pos, UPInt len, GFxTextIMEStyle::Category styleCategory)
@@ -191,22 +207,6 @@ void GFxTextCompositionString::HighlightText(UPInt pos, UPInt len, GFxTextIMESty
             pEditorKit->ScrollToPosition(GetPosition() + pos, false, pEditorKit->IsWideCursor());
         }
     }
-}
-
-// Empties every highlighter the composition string has used.
-// FUNCTION: 0x00998C80
-void GFxTextCompositionString::ClearHighlighting()
-{
-    HasHighlightingFlag = false;
-    GFxTextHighlighter *highlighter = pEditorKit->GetDocument()->CreateHighlighterManager();
-    for (UInt i = 0; i < HighlightIdsUsed; ++i)
-    {
-        GFxTextHighlightDesc *desc = highlighter->GetHighlighterPtr(HighlightIds[i]);
-        desc->StartPos = 0;
-        desc->Length = 0;
-        pEditorKit->GetDocument()->UpdateHighlight(*desc);
-    }
-    HighlightIdsUsed = 0;
 }
 
 void GFxTextCompositionString::SetStyle(GFxTextIMEStyle::Category styleCategoryArg)

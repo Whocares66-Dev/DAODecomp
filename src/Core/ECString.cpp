@@ -22,86 +22,6 @@ __declspec(noinline) inline ECBase::ECString::~ECString()
 {
 }
 
-// FUNCTION: 0x004C0E80
-bool ECBase::ECString::operator!=(const wchar_t *text) const
-{
-    if (!text)
-        text = s_emptyChars;
-    return compare(0, _Mysize, text, wcslen(text)) != 0;
-}
-
-// FUNCTION: 0x004C0F70
-ECBase::ECString::size_type ECBase::ECString::find(const ECString &value, size_type offset) const
-{
-    if (offset > _Mysize)
-        return (size_type)-1;
-    size_type n = value._Mysize;
-    return BaseString::find(value.c_str(), offset, n);
-}
-
-// FUNCTION: 0x004C1000
-ECBase::ECString::size_type ECBase::ECString::find(wchar_t ch, size_type offset) const
-{
-    if (offset > _Mysize)
-        return (size_type)-1;
-    return BaseString::find(ch, offset);
-}
-
-// FUNCTION: 0x004C1030
-unsigned ECBase::ECString::rfind(const wchar_t *text)
-{
-    if (!text)
-        text = s_emptyChars;
-    return BaseString::rfind(text, (size_type)-1, wcslen(text));
-}
-
-// FUNCTION: 0x004C1070
-unsigned ECBase::ECString::rfind(wchar_t ch)
-{
-    return BaseString::rfind(ch, (size_type)-1);
-}
-
-// FUNCTION: 0x004C1240
-bool ECBase::ECString::operator>(const ECString &other) const
-{
-    unsigned n = _Mysize;
-    const wchar_t *s = c_str();
-    return other.compare(0, other._Mysize, s, n) < 0;
-}
-
-// FUNCTION: 0x004C2510
-__declspec(noinline) ECBase::ECString::ECString(const ECString &other) : BaseString(other)
-{
-}
-
-// FUNCTION: 0x004C38E0
-ECBase::ECString &ECBase::ECString::ToUpperAscii(ECString &out) const
-{
-    out.resize(size());
-    for (size_type i = 0; i < size(); ++i)
-    {
-        wchar_t c = (*this)[i];
-        if (static_cast<unsigned short>(c - L'a') <= L'z' - L'a')
-            c -= L'a' - L'A';
-        out[i] = c;
-    }
-    return out;
-}
-
-// FUNCTION: 0x004C3A50
-ECBase::ECString &ECBase::ECString::ToLowerAscii(ECString &out) const
-{
-    out.resize(size());
-    for (size_type i = 0; i < size(); ++i)
-    {
-        wchar_t c = (*this)[i];
-        if (static_cast<unsigned short>(c - L'A') <= L'Z' - L'A')
-            c += L'a' - L'A';
-        out[i] = c;
-    }
-    return out;
-}
-
 // From src/Core/0x004C0950_ECBase_ECString_WideToLongSigned.cpp
 // FUNCTION: 0x004C0950
 long ECBase::ECString::WideToLongSigned() const
@@ -232,6 +152,86 @@ bool ECBase::ECString::operator!=(ECString *other)
     unsigned n = other->_Mysize;
     const wchar_t *s = other->c_str();
     return compare(0, _Mysize, s, n) != 0;
+}
+
+// FUNCTION: 0x004C0E80
+bool ECBase::ECString::operator!=(const wchar_t *text) const
+{
+    if (!text)
+        text = s_emptyChars;
+    return compare(0, _Mysize, text, wcslen(text)) != 0;
+}
+
+// FUNCTION: 0x004C0F70
+ECBase::ECString::size_type ECBase::ECString::find(const ECString &value, size_type offset) const
+{
+    if (offset > _Mysize)
+        return (size_type)-1;
+    size_type n = value._Mysize;
+    return BaseString::find(value.c_str(), offset, n);
+}
+
+// FUNCTION: 0x004C1000
+ECBase::ECString::size_type ECBase::ECString::find(wchar_t ch, size_type offset) const
+{
+    if (offset > _Mysize)
+        return (size_type)-1;
+    return BaseString::find(ch, offset);
+}
+
+// FUNCTION: 0x004C1030
+unsigned ECBase::ECString::rfind(const wchar_t *text)
+{
+    if (!text)
+        text = s_emptyChars;
+    return BaseString::rfind(text, (size_type)-1, wcslen(text));
+}
+
+// FUNCTION: 0x004C1070
+unsigned ECBase::ECString::rfind(wchar_t ch)
+{
+    return BaseString::rfind(ch, (size_type)-1);
+}
+
+// FUNCTION: 0x004C1240
+bool ECBase::ECString::operator>(const ECString &other) const
+{
+    unsigned n = _Mysize;
+    const wchar_t *s = c_str();
+    return other.compare(0, other._Mysize, s, n) < 0;
+}
+
+// FUNCTION: 0x004C2510
+__declspec(noinline) ECBase::ECString::ECString(const ECString &other) : BaseString(other)
+{
+}
+
+// FUNCTION: 0x004C38E0
+ECBase::ECString &ECBase::ECString::ToUpperAscii(ECString &out) const
+{
+    out.resize(size());
+    for (size_type i = 0; i < size(); ++i)
+    {
+        wchar_t c = (*this)[i];
+        if (static_cast<unsigned short>(c - L'a') <= L'z' - L'a')
+            c -= L'a' - L'A';
+        out[i] = c;
+    }
+    return out;
+}
+
+// FUNCTION: 0x004C3A50
+ECBase::ECString &ECBase::ECString::ToLowerAscii(ECString &out) const
+{
+    out.resize(size());
+    for (size_type i = 0; i < size(); ++i)
+    {
+        wchar_t c = (*this)[i];
+        if (static_cast<unsigned short>(c - L'A') <= L'Z' - L'A')
+            c += L'a' - L'A';
+        out[i] = c;
+    }
+    return out;
 }
 
 #pragma inline_depth(0)
@@ -518,6 +518,14 @@ int ECBase::ECString::ReplaceFirst(ECString *from, ECString *to, int start)
 }
 #pragma inline_depth(8)
 
+// The replacement at 0x004C2F70 reads the replacement text through its
+// terminator.
+// FUNCTION: 0x004C2F70
+ECBase::PoolString &ECBase::ECString::replace(size_type offset, size_type count, const ECString &value)
+{
+    return BaseString::replace(offset, count, value.c_str());
+}
+
 // From src/Core/0x004C3000_ECBase_ECString_ReplaceAll.cpp
 // FUNCTION: 0x004C3000
 void ECBase::ECString::ReplaceAll(ECString *from, ECString *to)
@@ -595,14 +603,6 @@ ECBase::ECString ECBase::ECString::CheckedSubstring(unsigned offset, unsigned co
         result.assign(BaseString::substr(offset, count), 0, BaseString::npos);
     }
     return result;
-}
-
-// The replacement at 0x004C2F70 reads the replacement text through its
-// terminator.
-// FUNCTION: 0x004C2F70
-ECBase::PoolString &ECBase::ECString::replace(size_type offset, size_type count, const ECString &value)
-{
-    return BaseString::replace(offset, count, value.c_str());
 }
 
 // From src/Core/0x004C3310_ECBase_ECString_Trim.cpp
@@ -701,27 +701,6 @@ ECBase::ECString &ECBase::ECString::append(unsigned long value)
     return append(text);
 }
 
-// FUNCTION: 0x004C3BC0
-ECBase::ECString ECBase::ECString::ToIdentifier() const
-{
-    ECString result;
-    wchar_t buffer[64];
-    int count = 0;
-    unsigned n = size();
-    for (unsigned i = 0; i < n; ++i)
-    {
-        if (iswalnum((*this)[i]) || (*this)[i] == L'_')
-        {
-            buffer[count++] = (*this)[i];
-            if (count > 62)
-                break;
-        }
-    }
-    buffer[count] = 0;
-    result.Assign(buffer);
-    return result;
-}
-
 // FUNCTION: 0x004C3800
 ECBase::ECString ECBase::ECString::ToUpperAscii() const
 {
@@ -767,6 +746,27 @@ ECBase::PoolCharString ECBase::ECString::ToNarrow() const
     const wchar_t *p = c_str();
     for (int i = 0; i < n; ++i)
         result[i] = (char)p[i];
+    return result;
+}
+
+// FUNCTION: 0x004C3BC0
+ECBase::ECString ECBase::ECString::ToIdentifier() const
+{
+    ECString result;
+    wchar_t buffer[64];
+    int count = 0;
+    unsigned n = size();
+    for (unsigned i = 0; i < n; ++i)
+    {
+        if (iswalnum((*this)[i]) || (*this)[i] == L'_')
+        {
+            buffer[count++] = (*this)[i];
+            if (count > 62)
+                break;
+        }
+    }
+    buffer[count] = 0;
+    result.Assign(buffer);
     return result;
 }
 

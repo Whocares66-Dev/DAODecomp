@@ -1834,6 +1834,52 @@ static __forceinline ECBase::ECString *Extension(const ECBase::ECString &extensi
     return const_cast<ECBase::ECString *>(&extension);
 }
 
+// FUNCTION: 0x005D5080
+int CClientExoApp::LoadModuleResources(const ECBase::ECString & /*moduleName*/)
+{
+    if (this->graphicsDriver == 0)
+    {
+        this->InitGraphicsDriver();
+        this->graphicsDriver = new GraphicsDriver();
+    }
+    if (this->projectileManager == 0)
+    {
+        this->projectileManager = new CProjectileManager();
+    }
+    if (this->groupHostility == 0)
+    {
+        this->groupHostility = new GroupHostility();
+    }
+    ModuleResourceManager *manager = this->moduleResourceManager;
+    ECBase::ECString moduleName(manager->loadedModuleName);
+    ReplaceModuleText(moduleName, L" ", L"");
+    g_tlkTable->LoadTables(moduleName);
+    LoadModuleRim(L"moduleglobal.rim", -1);
+    LoadModuleRim(L"extradesignerscripts.rim", -1);
+    return 1;
+}
+
+// From src/App/0x005D5CF0_CClientExoApp_BuildModuleFolder.cpp
+// FUNCTION: 0x005D5CF0
+ECBase::ECString CClientExoApp::BuildModuleFolder(const ECBase::ECString &alias, int module)
+{
+    ECBase::ECString result;
+    ModuleResourceManager *m = moduleResourceManager;
+    if (m != 0)
+    {
+        result = BuildModulePath(m->loadedModuleName, module);
+        if (alias != L"")
+        {
+            result.append(ECFileAccess::Aliases::Get()->Find(alias));
+        }
+        else
+        {
+            result.append(L"\\");
+        }
+    }
+    return result;
+}
+
 // FUNCTION: 0x005DB7F0
 bool CClientExoApp::Initialize()
 {
@@ -2077,52 +2123,6 @@ void CClientExoApp::PlayStartupMoviesOrReturnToStartMenu()
     ReturnToStartMenu(0);
 }
 
-// FUNCTION: 0x005D5080
-int CClientExoApp::LoadModuleResources(const ECBase::ECString & /*moduleName*/)
-{
-    if (this->graphicsDriver == 0)
-    {
-        this->InitGraphicsDriver();
-        this->graphicsDriver = new GraphicsDriver();
-    }
-    if (this->projectileManager == 0)
-    {
-        this->projectileManager = new CProjectileManager();
-    }
-    if (this->groupHostility == 0)
-    {
-        this->groupHostility = new GroupHostility();
-    }
-    ModuleResourceManager *manager = this->moduleResourceManager;
-    ECBase::ECString moduleName(manager->loadedModuleName);
-    ReplaceModuleText(moduleName, L" ", L"");
-    g_tlkTable->LoadTables(moduleName);
-    LoadModuleRim(L"moduleglobal.rim", -1);
-    LoadModuleRim(L"extradesignerscripts.rim", -1);
-    return 1;
-}
-
-// From src/App/0x005D5CF0_CClientExoApp_BuildModuleFolder.cpp
-// FUNCTION: 0x005D5CF0
-ECBase::ECString CClientExoApp::BuildModuleFolder(const ECBase::ECString &alias, int module)
-{
-    ECBase::ECString result;
-    ModuleResourceManager *m = moduleResourceManager;
-    if (m != 0)
-    {
-        result = BuildModulePath(m->loadedModuleName, module);
-        if (alias != L"")
-        {
-            result.append(ECFileAccess::Aliases::Get()->Find(alias));
-        }
-        else
-        {
-            result.append(L"\\");
-        }
-    }
-    return result;
-}
-
 extern const unsigned int DAT_00AF0444;
 extern const unsigned int DAT_00AF0458;
 
@@ -2296,76 +2296,6 @@ static __forceinline void AppendModule(ECBase::ECDynArray<ModuleInfo *> *modules
 // FUNCTION: 0x005DCCA0 ECBase::ECDynArray<AddInRecord>::ECDynArray
 template ECBase::ECDynArray<AddInRecord>::ECDynArray(const ECDynArray &);
 
-// FUNCTION: 0x005DCD00
-void CClientExoApp::RefreshModuleInfoList(void *moduleInfoList)
-{
-    ECBase::ECDynArray<ModuleInfo *> *modules = static_cast<ECBase::ECDynArray<ModuleInfo *> *>(moduleInfoList);
-    modules->DeleteAll(false);
-    ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(L"MODULES:");
-    AppDirectoryList files((ECFileAccess::DirectoryEntry()));
-    if (ECFileAccess::FindAllFiles(&path, &files, false))
-    {
-        AppDirectoryList::Cursor cursor;
-        files.front(&cursor);
-        while (cursor.second)
-        {
-            if (!CurrentDirEntry(files, cursor).name.EqualsNoCase(L"single player"))
-            {
-                ModuleInfo *module = LoadModuleInfoFromCif(path, CurrentDirEntry(files, cursor).name);
-                if (module)
-                    modules->push_back(module);
-            }
-            files.GetNext(&cursor);
-        }
-    }
-
-    path = ECFileAccess::Aliases::Get()->Path(L"WRITE_MODULES:");
-    if (ECFileAccess::FindAllFiles(&path, &files, false))
-    {
-        AppDirectoryList::Cursor cursor;
-        files.front(&cursor);
-        while (cursor.second)
-        {
-            if (!cursor.second)
-                return;
-            {
-                ECBase::ECString name = cursor.first->name;
-                if (!name.EqualsNoCase(L"single player"))
-                {
-                    bool found = false;
-                    const unsigned count = modules->size();
-                    for (unsigned i = 0; i < count; ++i)
-                    {
-                        if ((*modules)[i]->name.GetValueAddress()->EqualsNoCase(name))
-                        {
-                            found = true;
-                            break;
-                        }
-                    }
-                    if (!found)
-                    {
-                        ModuleInfo *module = LoadModuleInfoFromCif(path, name);
-                        if (module)
-                            modules->push_back(module);
-                    }
-                }
-                files.GetNext(&cursor);
-            }
-        }
-    }
-
-    ECBase::ECDynArray<AddInRecord> records(*EclipseGame::Get()->GetAddInManager());
-    const int count = records.size();
-    for (int i = 0; i < count; ++i)
-    {
-        if (GetAddInRecord(records, i).enabled && GetAddInRecord(records, i).addInType == 2 &&
-            (GetAddInRecord(records, i).b15f || !GetAddInRecord(records, i).b15e))
-        {
-            AppendModule(modules, new ModuleInfo(GetAddInRecord(records, i).w1c, GetAddInRecord(records, i).w38, L""));
-        }
-    }
-}
-
 // FUNCTION: 0x005D44F0
 bool CClientExoApp::InitializeGUISounds()
 {
@@ -2446,6 +2376,76 @@ void CClientExoApp::DeleteSaveGame()
         sg->~SaveGame();
         ::operator delete(sg);
         saveGame = 0;
+    }
+}
+
+// FUNCTION: 0x005DCD00
+void CClientExoApp::RefreshModuleInfoList(void *moduleInfoList)
+{
+    ECBase::ECDynArray<ModuleInfo *> *modules = static_cast<ECBase::ECDynArray<ModuleInfo *> *>(moduleInfoList);
+    modules->DeleteAll(false);
+    ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(L"MODULES:");
+    AppDirectoryList files((ECFileAccess::DirectoryEntry()));
+    if (ECFileAccess::FindAllFiles(&path, &files, false))
+    {
+        AppDirectoryList::Cursor cursor;
+        files.front(&cursor);
+        while (cursor.second)
+        {
+            if (!CurrentDirEntry(files, cursor).name.EqualsNoCase(L"single player"))
+            {
+                ModuleInfo *module = LoadModuleInfoFromCif(path, CurrentDirEntry(files, cursor).name);
+                if (module)
+                    modules->push_back(module);
+            }
+            files.GetNext(&cursor);
+        }
+    }
+
+    path = ECFileAccess::Aliases::Get()->Path(L"WRITE_MODULES:");
+    if (ECFileAccess::FindAllFiles(&path, &files, false))
+    {
+        AppDirectoryList::Cursor cursor;
+        files.front(&cursor);
+        while (cursor.second)
+        {
+            if (!cursor.second)
+                return;
+            {
+                ECBase::ECString name = cursor.first->name;
+                if (!name.EqualsNoCase(L"single player"))
+                {
+                    bool found = false;
+                    const unsigned count = modules->size();
+                    for (unsigned i = 0; i < count; ++i)
+                    {
+                        if ((*modules)[i]->name.GetValueAddress()->EqualsNoCase(name))
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found)
+                    {
+                        ModuleInfo *module = LoadModuleInfoFromCif(path, name);
+                        if (module)
+                            modules->push_back(module);
+                    }
+                }
+                files.GetNext(&cursor);
+            }
+        }
+    }
+
+    ECBase::ECDynArray<AddInRecord> records(*EclipseGame::Get()->GetAddInManager());
+    const int count = records.size();
+    for (int i = 0; i < count; ++i)
+    {
+        if (GetAddInRecord(records, i).enabled && GetAddInRecord(records, i).addInType == 2 &&
+            (GetAddInRecord(records, i).b15f || !GetAddInRecord(records, i).b15e))
+        {
+            AppendModule(modules, new ModuleInfo(GetAddInRecord(records, i).w1c, GetAddInRecord(records, i).w38, L""));
+        }
     }
 }
 

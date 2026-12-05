@@ -1,10 +1,5 @@
 #include "PRCDownloadingContent.h"
 
-// FUNCTION: 0x004AA6E0
-PRCDownloadingContent::~PRCDownloadingContent()
-{
-}
-
 static __forceinline void RegisterDownloadMember(PRCDownloadingContent *content, ECBase::ECString name,
                                                  SmartData::IAttribute *field)
 {
@@ -54,4 +49,9 @@ PRCDownloadingContent::PRCDownloadingContent(ECBase::ECString *contentId, int st
     a218.GetValueAddress()->Assign(L"File Size Here");
     a218.NotifyObservers();
     offerInfoLoaded = 0;
+}
+
+// FUNCTION: 0x004AA6E0
+PRCDownloadingContent::~PRCDownloadingContent()
+{
 }

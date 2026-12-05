@@ -220,35 +220,6 @@ GASPrototype<GASObject>::GASPrototype(GASStringContext *psc, GASObject *pprototy
 {
 }
 
-// FUNCTION: 0x0099DD30
-GASObjectProto::GASObjectProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
-    : GASPrototype<GASObject>(sc, prototype, constructor)
-{
-    InitFunctionMembers(sc, g_gasObjectFunctionTable, prototype);
-}
-
-// FUNCTION: 0x0099DD80
-GASObjectProto::GASObjectProto(GASStringContext *sc, GASObject *prototype) : GASPrototype<GASObject>(sc, prototype)
-{
-    InitFunctionMembers(sc, g_gasObjectFunctionTable, prototype);
-}
-
-// FUNCTION: 0x0099DDC0
-GASObjectProto::GASObjectProto(GASStringContext *sc, const GASFunctionRef &constructor)
-    : GASPrototype<GASObject>(sc, constructor)
-{
-    InitFunctionMembers(sc, g_gasObjectFunctionTable);
-}
-
-// FUNCTION: 0x009828C0
-GASFunctionProto::GASFunctionProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor,
-                                   bool initFuncs)
-    : GASPrototype<GASObject>(psc, prototype, constructor)
-{
-    if (initFuncs)
-        InitFunctionMembers(psc, g_gasFunctionProtoFunctionTable, prototype);
-}
-
 // FUNCTION: 0x00981220
 void GASFunctionProto::Call(const GASFnCall &fn)
 {
@@ -281,6 +252,35 @@ void GASFunctionProto::Call(const GASFnCall &fn)
         func->Invoke(GASFnCall(&result, pthis, fn.Env, nArgs, fn.Env->GetTopIndex() - 4), NULL);
     }
     *fn.Result = result;
+}
+
+// FUNCTION: 0x009828C0
+GASFunctionProto::GASFunctionProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor,
+                                   bool initFuncs)
+    : GASPrototype<GASObject>(psc, prototype, constructor)
+{
+    if (initFuncs)
+        InitFunctionMembers(psc, g_gasFunctionProtoFunctionTable, prototype);
+}
+
+// FUNCTION: 0x0099DD30
+GASObjectProto::GASObjectProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASObject>(sc, prototype, constructor)
+{
+    InitFunctionMembers(sc, g_gasObjectFunctionTable, prototype);
+}
+
+// FUNCTION: 0x0099DD80
+GASObjectProto::GASObjectProto(GASStringContext *sc, GASObject *prototype) : GASPrototype<GASObject>(sc, prototype)
+{
+    InitFunctionMembers(sc, g_gasObjectFunctionTable, prototype);
+}
+
+// FUNCTION: 0x0099DDC0
+GASObjectProto::GASObjectProto(GASStringContext *sc, const GASFunctionRef &constructor)
+    : GASPrototype<GASObject>(sc, constructor)
+{
+    InitFunctionMembers(sc, g_gasObjectFunctionTable);
 }
 
 // FUNCTION: 0x009827C0 GASPrototype<GASObject,GASEnvironment>::~GASPrototype

@@ -49,17 +49,6 @@ LeanController::LeanController() : direction(0.0f, 0.0f, 0.0f)
     hasDirection = 0;
 }
 
-// From src/Animation/0x00A6E200_LeanController_Reset.cpp
-// FUNCTION: 0x00A6E200
-void LeanController::Reset()
-{
-    __declspec(align(16)) Math::Vector4f v(0.0f, 0.0f, 0.0f);
-    _mm_store_ps((float *)&direction, *(__m128 *)&v);
-    lean = 0.0f;
-    decayStep = 0.0f;
-    hasDirection = 0;
-}
-
 #define LEAN_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define LEAN_MAX(a, b) ((a) > (b) ? (a) : (b))
 static __forceinline float ClampLean(float value, float minimum, float maximum)
@@ -151,3 +140,14 @@ float LeanController::Update(unsigned int dtMs, void *headingData)
 
 #undef LEAN_MIN
 #undef LEAN_MAX
+
+// From src/Animation/0x00A6E200_LeanController_Reset.cpp
+// FUNCTION: 0x00A6E200
+void LeanController::Reset()
+{
+    __declspec(align(16)) Math::Vector4f v(0.0f, 0.0f, 0.0f);
+    _mm_store_ps((float *)&direction, *(__m128 *)&v);
+    lean = 0.0f;
+    decayStep = 0.0f;
+    hasDirection = 0;
+}

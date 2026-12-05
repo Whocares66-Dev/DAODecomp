@@ -16,18 +16,6 @@ CLCDBase *CEzLcdPage::GetObjectW(int handle)
     return 0;
 }
 
-// FUNCTION: 0x00898520
-int CEzLcdPage::SetVisible(int handle, int visible)
-{
-    CLCDBase *object = GetObjectW(handle);
-    if (object)
-    {
-        object->Show(visible);
-        return 0;
-    }
-    return 0x80004005;
-}
-
 // Sets the text of a page object when its type supports text.
 // FUNCTION: 0x008983D0
 int CEzLcdPage::FUN_008983D0(int id, const wchar_t *text, int reset)
@@ -77,6 +65,18 @@ int CEzLcdPage::SetOrigin(int id, int x, int y)
         MessageBoxW(0, L"ERROR: text or progress bar object is out of bounds", L"Logitech LCD", 0x30);
     object->SetOrigin(x, y);
     return 0;
+}
+
+// FUNCTION: 0x00898520
+int CEzLcdPage::SetVisible(int handle, int visible)
+{
+    CLCDBase *object = GetObjectW(handle);
+    if (object)
+    {
+        object->Show(visible);
+        return 0;
+    }
+    return 0x80004005;
 }
 
 void CEzLcdPage::OnLCDButtonDown(int button)
