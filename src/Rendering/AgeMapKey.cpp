@@ -1225,7 +1225,7 @@ bool GraphicsStructures::ObjectNodeEmitter::BindToPhysicsShapes(void *actor, boo
         unsigned int count = physActor->shapes.size();
         for (unsigned int i = 0; i < count; ++i)
         {
-            NxShape *shape = physActor->shapes[i];
+            NxShape *shape = physActor->shapes[i].ptr;
             if (shape != 0 && Physics::GetShapeAllowEmitterSpawn(shape))
             {
                 unsigned int bindingIndex = shapes.size();

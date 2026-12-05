@@ -26,7 +26,18 @@ class ShapePrototype;
 struct JointPrototype;
 class LinkedObjectPrototype;
 class Joint;
-struct ShapeRef;
+struct ShapeRef
+{
+    NxShape *ptr;
+    ShapeRef() : ptr(0)
+    {
+    }
+    ECBase::ECString &GetShapeName(ECBase::ECString *out); // 0x0081CC30
+    NxShape *Get() const
+    {
+        return ptr;
+    }
+};
 class PhysicsObject;
 class PhysicsScene;
 class ISimulatable;
@@ -129,8 +140,8 @@ class PhysicsActor : public IPhysicsActor
     // (0). +0x4C: AddShapesOf 0x0081FD90 appends an NxActor's getShapes();
     // CreateTriggerShapes 0x00820120 builds a trigger shape from each and appends
     // it to +0x5C, after releasing the old ones through NxActor::releaseShape
-    ECBase::ECDynArray<NxShape *> shapes;        // +0x4C
-    ECBase::ECDynArray<NxShape *> triggerShapes; // +0x5C
+    ECBase::ECDynArray<ShapeRef> shapes;        // +0x4C
+    ECBase::ECDynArray<ShapeRef> triggerShapes; // +0x5C
     // the destructor 0x0081F100 hands each to NxPhysicsSDK::releaseConvexMesh /
     // releaseTriangleMesh; MakeTriangleMeshShapeDesc 0x0081F910 appends the mesh
     // it creates

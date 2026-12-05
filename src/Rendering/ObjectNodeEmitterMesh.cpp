@@ -270,10 +270,10 @@ extern const double g_particleSubstepDivisor;
 extern const float g_particleSubstepSeconds;
 
 // The actor's first shape, or 0 when it has none.
-static __forceinline NxShape **FirstShape(Physics::PhysicsActor *actor)
+static __forceinline Physics::ShapeRef *FirstShape(Physics::PhysicsActor *actor)
 {
     unsigned int count = actor->shapes.InlineSize();
-    return count != 0 ? (0 < count ? actor->shapes.RawFirst() : &ECBase::ECDynArray<NxShape *>::s_default) : 0;
+    return count != 0 ? (0 < count ? actor->shapes.RawFirst() : &ECBase::ECDynArray<Physics::ShapeRef>::s_default) : 0;
 }
 
 // NONMATCHING: 440 bytes differ; exact size (1875 B); register colouring swaps this/particle (esi/edi) and scratch slots, plus FirstShape jump-threading
@@ -381,10 +381,10 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                     Physics::PhysicsActor *actor = static_cast<Physics::PhysicsActor *>(it->actor);
                     if (actor == 0)
                         continue;
-                    NxShape **shape = FirstShape(actor);
+                    Physics::ShapeRef *shape = FirstShape(actor);
                     if (shape == 0)
                         continue;
-                    float volume = Physics::GetShapeVolume(*shape);
+                    float volume = Physics::GetShapeVolume(shape->ptr);
                     float accumulated = (float)spawnCount * (volume / f4d4) + it->spawnAccumulator;
                     it->spawnAccumulator = accumulated;
                     if (accumulated > 1.0f)
@@ -394,12 +394,12 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                         for (unsigned int k = 0; k < n; ++k)
                         {
                             if (it->spawnOnSurface)
-                                actor->GetRandomPointAndNormalInShape(*shape, &spawnPosition, &spawnDirection);
+                                actor->GetRandomPointAndNormalInShape(shape->ptr, &spawnPosition, &spawnDirection);
                             else
                             {
                                 Math::Vector4f point;
-                                spawnPosition =
-                                    *reinterpret_cast<const Vector3f *>(actor->GetRandomPointInShape(&point.x, *shape));
+                                spawnPosition = *reinterpret_cast<const Vector3f *>(
+                                    actor->GetRandomPointInShape(&point.x, shape->ptr));
                             }
                             SpawnParticle(&spawnPosition, &spawnDirection, &context, it->useNormalForVelocity);
                         }

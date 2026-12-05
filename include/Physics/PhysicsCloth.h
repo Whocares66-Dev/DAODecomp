@@ -53,18 +53,6 @@ class SimulatableNode
     virtual void vf0c();
     virtual void release();
 };
-struct ShapeRef
-{
-    NxShape *ptr;
-    ShapeRef() : ptr(0)
-    {
-    }
-    ECBase::ECString &GetShapeName(ECBase::ECString *out); // 0x0081CC30
-    NxShape *Get() const
-    {
-        return ptr;
-    }
-};
 class PhysicsObject;
 class PhysicsCloth : public IPhysicsCloth
 {
