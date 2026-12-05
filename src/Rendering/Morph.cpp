@@ -284,6 +284,14 @@ typedef GraphicsStructures::Morph::TargetEntry TargetEntry;
 
 typedef GraphicsStructures::Morph::TargetMap TargetMap;
 
+typedef StringMap<GraphicsStructures::Morph::TargetNode, ECBase::ECString>::Map TargetNodeTable;
+typedef stdext::_Hmap_traits<ECBase::ECString, GraphicsStructures::Morph::TargetNode, TargetNodeTable::key_compare,
+                             TargetNodeTable::allocator_type, false>
+    TargetNodeTraits;
+template <> __forceinline TargetNodeTraits::_Hmap_traits(const key_compare &) : comp()
+{
+}
+
 template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::Find(const K &key)
 {
     Cursor r;
@@ -1571,6 +1579,14 @@ void GraphicsStructures::Morph::AddTargets(const void *preset)
 
 typedef StringMap<std::vector<Math::Float4>, ECBase::ECString> InnerMorphMap;
 typedef StringMap<InnerMorphMap, ECBase::ECString> OuterMorphMap;
+
+typedef InnerMorphMap::Map InnerMorphTable;
+typedef stdext::_Hmap_traits<ECBase::ECString, std::vector<Math::Float4>, InnerMorphTable::key_compare,
+                             InnerMorphTable::allocator_type, false>
+    InnerMorphTraits;
+template <> __forceinline InnerMorphTraits::_Hmap_traits(const key_compare &) : comp()
+{
+}
 
 typedef OuterMorphMap::Map OuterMorphTable;
 typedef stdext::_Hmap_traits<ECBase::ECString, InnerMorphMap, OuterMorphTable::key_compare,

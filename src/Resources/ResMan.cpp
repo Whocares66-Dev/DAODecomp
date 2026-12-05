@@ -127,9 +127,14 @@ template <> __forceinline RimTableTraits::_Hmap_traits(const key_compare &) : co
 {
 }
 
-// FUNCTION: 0x004C7000 stdext::_Hash::_Hash
-template __declspec(noinline) stdext::_Hash<RimTableTraits>::_Hash(const RimTable::key_compare &,
-                                                                   const RimTable::allocator_type &);
+typedef StringMap<Core::ListQueue<ECResMan::ResourceSource *> *, ECBase::ECString>::Map SourceQueueTable;
+typedef stdext::_Hmap_traits<ECBase::ECString, Core::ListQueue<ECResMan::ResourceSource *> *,
+                             SourceQueueTable::key_compare, SourceQueueTable::allocator_type, false>
+    SourceQueueTraits;
+
+template <> __forceinline SourceQueueTraits::_Hmap_traits(const key_compare &) : comp()
+{
+}
 
 template <>
 __forceinline StringMap<ECResMan::RimEntry, ECBase::ECString>::StringMap(ECResMan::RimEntry fallback)
@@ -655,6 +660,7 @@ ECBase::ECDynArray<ECBase::ECString> *ECResMan::ResMan::RescanDirectorySources(
     return result;
 }
 
+// FUNCTION: 0x004C7000 stdext::_Hash<ECResMan::RimEntry>::_Hash
 // FUNCTION: 0x004C77F0
 ECResMan::RimMap::RimMap(RimEntry fallback) : StringMap<RimEntry, ECBase::ECString>(fallback)
 {
