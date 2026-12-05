@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x007C3490..0x007C3950 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x007C33D0..0x007C3950 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "WeaponSetRecord.h"
@@ -55,6 +55,33 @@ template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CSc
     unsigned int);
 
 template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type);
+
+// FUNCTION: 0x007C33D0
+void CCCombatData::SetWeaponsDrawn(unsigned char drawn, int which)
+{
+    switch (which)
+    {
+    case 0:
+        mainHandDrawn = drawn;
+        offHandDrawn = drawn;
+        break;
+    case 1:
+        mainHandDrawn = drawn;
+        break;
+    case 2:
+        offHandDrawn = drawn;
+        break;
+    }
+}
+
+// From src/Game/0x007C3410_WeaponSetRecord_WeaponSetRecord.cpp
+// FUNCTION: 0x007C3410
+WeaponSetRecord::WeaponSetRecord(int id, const ECBase::ECString &tree, const ECBase::ECString &overlay)
+{
+    styleId = id;
+    nameA = tree;
+    nameB = overlay;
+}
 
 // FUNCTION: 0x007C3490
 void CCCombatData::ClearTargetIfGone()

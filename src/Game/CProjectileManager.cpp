@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x006797D0..0x0067A050 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00679670..0x0067A050 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -66,6 +66,31 @@ __forceinline void Multiply(volatile float &out, const volatile float &a, float 
 }
 
 #include "Math/Float4.h"
+
+// From src/Game/0x00679670_CProjectile_New.cpp
+// FUNCTION: 0x00679670
+CProjectile *CProjectileManager::NewProjectile()
+{
+    return new CProjectile();
+}
+
+// From src/Game/ProjectileLoadTask.cpp
+// FUNCTION: 0x006796F0
+ProjectileLoadTask::ProjectileLoadTask(CProjectile *projectile, CCArea *area) : Multithreading::Task(5)
+{
+    this->projectile = projectile;
+    this->area = area;
+}
+
+// FUNCTION: 0x00679720
+int ProjectileLoadTask::Execute(float dt)
+{
+    this->projectile->LoadModel();
+    ProjectileInitTask *init = new ProjectileInitTask(this->projectile, this->area);
+    Multithreading::ThreadManager::Get()->QueueTask(init, 0);
+    delete this;
+    return 3;
+}
 
 // From src/Game/0x006797D0_CProjectileManager_PickTargetHook.cpp
 // FUNCTION: 0x006797D0

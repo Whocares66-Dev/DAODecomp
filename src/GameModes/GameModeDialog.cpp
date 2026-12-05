@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x0068CC30..0x00692DF0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0068CC00..0x00692DF0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #define LOCSTRING_ASSIGN
@@ -325,6 +325,31 @@ static __forceinline void ActivateCutsceneInputMode(const ECBase::ECString &name
 {
     int slot = 0;
     InputModes::Get()->Activate(&slot, name);
+}
+
+// From src/GameModes/0x0068CC00_GameModeDialogData_FreeContents.cpp
+// FUNCTION: 0x0068CC00
+void GameModeDialogData::FreeContents()
+{
+    Conversation *c = this->conversation;
+    if (c != 0)
+    {
+        c->~Conversation();
+        ::operator delete(c);
+        this->conversation = 0;
+    }
+}
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+int GameModeData::vf0C()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
+int GameModeDialogData::vf0C()
+{
+    return reinterpret_cast<int>(this);
 }
 
 // FUNCTION: 0x0068CC30

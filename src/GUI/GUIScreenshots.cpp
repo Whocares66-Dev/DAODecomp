@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00720CD0..0x007228A0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00720790..0x007228A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "GUI/GUIScreenshots.h"
@@ -163,9 +163,24 @@ typedef ECBase::ECDynArray<
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >
     BoolArray;
 
+Messages::ClassInfo GUI::GUIScreenshots::s_classInfo = {-1, 0};
+
+static __forceinline void AddScreenshotSource(const ECBase::ECString &name)
+{
+    ECResMan::Manager()->AddSource(&name, false, 0x186a5, 0, 0, 0, 0);
+}
+
 static __forceinline void ReleaseScreenshotSource(const ECBase::ECString &name)
 {
     ECResMan::Manager()->ReleaseSource(name);
+}
+
+// FUNCTION: 0x00720790
+void GUI::GUIScreenshots::OnShow()
+{
+    AddScreenshotSource(L"SCREENSHOTS:");
+    RefreshData();
+    GUIScene::OnShow();
 }
 
 // FUNCTION: 0x00720CD0

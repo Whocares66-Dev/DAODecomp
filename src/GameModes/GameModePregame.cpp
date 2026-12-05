@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x0064CAF0..0x0064DBA0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0064CA30..0x0064DBA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "GameMode.h"
@@ -198,6 +198,21 @@ typedef Messages::Private::MemberFunctionMessageHandler<GameModePregame, Refresh
 template <> inline RefreshCreditsHandler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModePregame::HandleMessage_RefreshCreditEntriesMessage);
+}
+
+// FUNCTION: 0x0064CA30
+bool GameModePregame::AcceptData(void *data)
+{
+    GameModeData *source = static_cast<GameModeData *>(data);
+    GameModePregameData *request = reinterpret_cast<GameModePregameData *>(source->vf18());
+    if (request == 0)
+    {
+        source->FreeContents();
+        return false;
+    }
+    popup = request->popup;
+    initialSceneId = request->initialSceneId;
+    return true;
 }
 
 // Inline linkage keeps VC8 from propagating the callee's register usage into
