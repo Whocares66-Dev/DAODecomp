@@ -4,111 +4,6 @@
 #include "gfx/GFxFontManager.h"
 #include "gfx/Text/GFxTextDocViewFormatter.h"
 
-Float (GFxTextDocView::*EmitTextDocViewGetBlurX())() const
-{
-    return &GFxTextDocView::GetBlurX;
-}
-
-Float (GFxTextDocView::*EmitTextDocViewGetBlurY())() const
-{
-    return &GFxTextDocView::GetBlurY;
-}
-
-Float (GFxTextDocView::*EmitTextDocViewGetBlurStrength())() const
-{
-    return &GFxTextDocView::GetBlurStrength;
-}
-
-Float (GFxTextDocView::*EmitTextDocViewGetShadowBlurX())() const
-{
-    return &GFxTextDocView::GetShadowBlurX;
-}
-
-Float (GFxTextDocView::*EmitTextDocViewGetShadowBlurY())() const
-{
-    return &GFxTextDocView::GetShadowBlurY;
-}
-
-Float (GFxTextDocView::*EmitTextDocViewGetShadowStrength())() const
-{
-    return &GFxTextDocView::GetShadowStrength;
-}
-
-void (GFxTextDocView::*EmitTextDocViewSetKnockOut())(bool)
-{
-    return &GFxTextDocView::SetKnockOut;
-}
-
-void (GFxTextDocView::*EmitTextDocViewSetHideObject())(bool)
-{
-    return &GFxTextDocView::SetHideObject;
-}
-
-void (GFxTextDocView::*EmitTextDocViewSetShadowQuality())(UInt)
-{
-    return &GFxTextDocView::SetShadowQuality;
-}
-
-void (GFxTextDocView::*EmitTextDocViewSetShadowAngle())(Float)
-{
-    return &GFxTextDocView::SetShadowAngle;
-}
-
-Float (GFxTextDocView::*EmitTextDocViewGetShadowAngle())() const
-{
-    return &GFxTextDocView::GetShadowAngle;
-}
-
-void (GFxTextDocView::*EmitTextDocViewSetShadowDistance())(Float)
-{
-    return &GFxTextDocView::SetShadowDistance;
-}
-
-Float (GFxTextDocView::*EmitTextDocViewGetShadowDistance())() const
-{
-    return &GFxTextDocView::GetShadowDistance;
-}
-
-void (GFxTextDocView::*EmitTextDocViewSetShadowColor())(UInt)
-{
-    return &GFxTextDocView::SetShadowColor;
-}
-
-void (GFxTextDocView::*EmitTextDocViewSetBlurX())(Float)
-{
-    return &GFxTextDocView::SetBlurX;
-}
-
-void (GFxTextDocView::*EmitTextDocViewSetBlurY())(Float)
-{
-    return &GFxTextDocView::SetBlurY;
-}
-
-void (GFxTextDocView::*EmitTextDocViewSetBlurStrength())(Float)
-{
-    return &GFxTextDocView::SetBlurStrength;
-}
-
-void (GFxTextDocView::*EmitTextDocViewSetShadowBlurX())(Float)
-{
-    return &GFxTextDocView::SetShadowBlurX;
-}
-
-void (GFxTextDocView::*EmitTextDocViewSetShadowBlurY())(Float)
-{
-    return &GFxTextDocView::SetShadowBlurY;
-}
-
-void (GFxTextDocView::*EmitTextDocViewSetShadowStrength())(Float)
-{
-    return &GFxTextDocView::SetShadowStrength;
-}
-
-void (GFxTextDocView::*EmitTextDocViewSetShadowAlpha())(Float)
-{
-    return &GFxTextDocView::SetShadowAlpha;
-}
-
 template __declspec(noinline) void GTL::garray_base<
     GFxTextDocView::ImageSubstitutor::Element,
     GTL::garray<GFxTextDocView::ImageSubstitutor::Element> >::insert(UPInt,
@@ -173,62 +68,6 @@ struct GFxTextDocViewVScrollAccessor : public GFxTextDocView
         LineBuffer.SetFirstVisibleLine(vscroll);
     }
 };
-
-// FUNCTION: 0x00920660 GFxTextDocView::RemoveText
-
-// FUNCTION: 0x0092A760 GFxTextDocView::GetBlurX
-
-// FUNCTION: 0x0092A780 GFxTextDocView::GetBlurY
-
-// FUNCTION: 0x0092A7A0 GFxTextDocView::GetBlurStrength
-
-// FUNCTION: 0x0092A7C0 GFxTextDocView::GetShadowBlurX
-
-// FUNCTION: 0x0092A7E0 GFxTextDocView::GetShadowBlurY
-
-// FUNCTION: 0x0092A800 GFxTextDocView::GetShadowStrength
-
-// FUNCTION: 0x0092A820 GFxTextDocView::SetKnockOut
-
-// FUNCTION: 0x0092A840 GFxTextDocView::SetHideObject
-
-// FUNCTION: 0x0092A860 GFxTextDocView::SetShadowQuality
-
-// FUNCTION: 0x0092A880 GFxTextDocView::SetShadowAngle
-
-// FUNCTION: 0x0092A8C0 GFxTextDocView::GetShadowAngle
-
-// FUNCTION: 0x0092A8E0 GFxTextDocView::SetShadowDistance
-
-// FUNCTION: 0x0092A910 GFxTextDocView::GetShadowDistance
-
-// FUNCTION: 0x0092A930 GFxTextDocView::GetShadowAlpha
-Float (GFxTextDocView::*EmitGetShadowAlpha())() const
-{
-    return &GFxTextDocView::GetShadowAlpha;
-}
-
-// FUNCTION: 0x0092A950 GFxTextDocView::SetVAlignment
-void (GFxTextDocView::*EmitTextDocViewSetVAlignment())(GFxTextDocView::ViewVAlignment)
-{
-    return &GFxTextDocView::SetVAlignment;
-}
-
-// FUNCTION: 0x0092AB30 GFxTextDocView::SetShadowColor
-
-// FUNCTION: 0x0092B560 GFxTextDocView::SetBlurX
-
-// FUNCTION: 0x0092B5B0 GFxTextDocView::SetBlurY
-
-// FUNCTION: 0x0092B600 GFxTextDocView::SetBlurStrength
-
-// FUNCTION: 0x0092B650 GFxTextDocView::SetShadowBlurX
-
-// FUNCTION: 0x0092B6A0 GFxTextDocView::SetShadowBlurY
-
-// FUNCTION: 0x0092B6F0 GFxTextDocView::SetShadowStrength
-
-// FUNCTION: 0x0092B740 GFxTextDocView::SetShadowAlpha
 
 // FUNCTION: 0x00979560 std::garray_base<GFxTextHighlightDesc,std::garray<GFxTextHighlightDesc> >::reserve
 
@@ -1003,7 +842,7 @@ UPInt GFxTextDocView::EditCommand(GFxTextDocView::CommandType cmdIdArg, const vo
     {
     case Cmd_InsertChar: {
         GASSERT(commandArg);
-        const InsertCharCommand &cmdVar = *reinterpret_cast<const InsertCharCommand *>(commandArg);
+        const InsertCharCommand &cmdVar = *static_cast<const InsertCharCommand *>(commandArg);
 
         if (!HasMaxLength() || GetLength() + 1 <= GetMaxLength())
             resVar = pDocument->InsertString(&cmdVar.CharCode, cmdVar.PosAt, 1);
@@ -1011,7 +850,7 @@ UPInt GFxTextDocView::EditCommand(GFxTextDocView::CommandType cmdIdArg, const vo
     }
     case Cmd_InsertPlainText: {
         GASSERT(commandArg);
-        const InsertPlainTextCommand &cmdVar = *reinterpret_cast<const InsertPlainTextCommand *>(commandArg);
+        const InsertPlainTextCommand &cmdVar = *static_cast<const InsertPlainTextCommand *>(commandArg);
         UPInt lenVar = cmdVar.Length;
         UPInt curLenVar = GetLength();
 
@@ -1022,7 +861,7 @@ UPInt GFxTextDocView::EditCommand(GFxTextDocView::CommandType cmdIdArg, const vo
     }
     case Cmd_InsertStyledText: {
         GASSERT(commandArg);
-        const InsertStyledTextCommand &cmdVar = *reinterpret_cast<const InsertStyledTextCommand *>(commandArg);
+        const InsertStyledTextCommand &cmdVar = *static_cast<const InsertStyledTextCommand *>(commandArg);
         GASSERT(cmdVar.pText);
 
         UPInt lenVar = GFC_MAX_UPINT;
@@ -1039,7 +878,7 @@ UPInt GFxTextDocView::EditCommand(GFxTextDocView::CommandType cmdIdArg, const vo
     }
     case Cmd_ReplaceTextByChar: {
         GASSERT(commandArg);
-        const ReplaceTextByCharCommand &cmdVar = *reinterpret_cast<const ReplaceTextByCharCommand *>(commandArg);
+        const ReplaceTextByCharCommand &cmdVar = *static_cast<const ReplaceTextByCharCommand *>(commandArg);
         UPInt stPosVar, endPosVar;
         if (cmdVar.BeginPos > cmdVar.EndPos)
         {
@@ -1068,8 +907,7 @@ UPInt GFxTextDocView::EditCommand(GFxTextDocView::CommandType cmdIdArg, const vo
     }
     case Cmd_ReplaceTextByPlainText: {
         GASSERT(commandArg);
-        const ReplaceTextByPlainTextCommand &cmdVar =
-            *reinterpret_cast<const ReplaceTextByPlainTextCommand *>(commandArg);
+        const ReplaceTextByPlainTextCommand &cmdVar = *static_cast<const ReplaceTextByPlainTextCommand *>(commandArg);
         UPInt stPosVar, endPosVar;
         if (cmdVar.BeginPos > cmdVar.EndPos)
         {
@@ -1095,8 +933,7 @@ UPInt GFxTextDocView::EditCommand(GFxTextDocView::CommandType cmdIdArg, const vo
     }
     case Cmd_ReplaceTextByStyledText: {
         GASSERT(commandArg);
-        const ReplaceTextByStyledTextCommand &cmdVar =
-            *reinterpret_cast<const ReplaceTextByStyledTextCommand *>(commandArg);
+        const ReplaceTextByStyledTextCommand &cmdVar = *static_cast<const ReplaceTextByStyledTextCommand *>(commandArg);
         UPInt stPosVar, endPosVar;
         if (cmdVar.BeginPos > cmdVar.EndPos)
         {
@@ -1123,7 +960,7 @@ UPInt GFxTextDocView::EditCommand(GFxTextDocView::CommandType cmdIdArg, const vo
     case Cmd_BackspaceChar: {
         GASSERT(commandArg);
         resVar = 1;
-        const DeleteCharCommand &cmdVar = *reinterpret_cast<const DeleteCharCommand *>(commandArg);
+        const DeleteCharCommand &cmdVar = *static_cast<const DeleteCharCommand *>(commandArg);
 
         UPInt indexInParaVar = 0;
         GFxStyledText::ParagraphsIterator araIterVar = pDocument->GetParagraphByIndex(cmdVar.PosAt, &indexInParaVar);
@@ -1163,14 +1000,14 @@ UPInt GFxTextDocView::EditCommand(GFxTextDocView::CommandType cmdIdArg, const vo
     }
     case Cmd_DeleteChar: {
         GASSERT(commandArg);
-        const DeleteCharCommand &cmdVar = *reinterpret_cast<const DeleteCharCommand *>(commandArg);
+        const DeleteCharCommand &cmdVar = *static_cast<const DeleteCharCommand *>(commandArg);
         RemoveText(cmdVar.PosAt, cmdVar.PosAt + 1);
         resVar = 1;
         break;
     }
     case Cmd_DeleteText: {
         GASSERT(commandArg);
-        const DeleteTextCommand &cmdVar = *reinterpret_cast<const DeleteTextCommand *>(commandArg);
+        const DeleteTextCommand &cmdVar = *static_cast<const DeleteTextCommand *>(commandArg);
         UPInt stPosVar, endPosVar;
         if (cmdVar.BeginPos > cmdVar.EndPos)
         {
