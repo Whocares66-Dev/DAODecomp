@@ -11,23 +11,6 @@
 #include "Math/Vector4f.h"
 #include "Rect.h"
 
-// From src/World/0x0065C7D0_IsObjectInArea.cpp
-// FUNCTION: 0x0065C7D0
-bool ScriptCommand::IsObjectInArea(unsigned int objectId, CCArea *area)
-{
-    CGameObject *obj = g_clientExoApp->GetGameObjectById(objectId);
-    bool result = false;
-    if (obj != 0)
-    {
-        CCObject *comp = obj->AsObject();
-        if (comp != 0)
-            result = comp->GetArea() == area;
-        else
-            result = reinterpret_cast<void *>(obj->AsArea()) == area;
-    }
-    return result;
-}
-
 // From src/World/0x007C4D20_IsObjectOnScreen.cpp
 class Projector
 {

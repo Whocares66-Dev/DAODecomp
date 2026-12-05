@@ -316,12 +316,6 @@ unsigned int CCCreatureStats::BuildCPS1Template(void *file)
     return ((Gff4::RootedFile *)file)->AddTemplate(&t);
 }
 
-// FUNCTION: 0x0066DD60
-bool CCCreatureStats::HasActiveModalAbility(unsigned int ability)
-{
-    return activeModalAbilities.VectorContains(*(int *)&ability);
-}
-
 // FUNCTION: 0x007199D0
 void *CCCreatureStats::GetAbilityVector(int abilityType)
 {

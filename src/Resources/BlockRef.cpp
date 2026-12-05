@@ -291,17 +291,6 @@ Quaternion Gff4::BlockRef::GetQuaternion(unsigned int fieldId, const Quaternion 
     return defaultValue;
 }
 
-// FUNCTION: 0x0069BE50
-void Gff4::BlockRef::SetListElementString(int index, void *str)
-{
-    Gff4::Block *child = 0;
-    if (block->FindChild(blockOffset, &child))
-    {
-        unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
-        child->SetString(size * index + 4, static_cast<std::wstring *>(str));
-    }
-}
-
 // From src/Resources/0x006A4860_Gff4_BlockRef_SetSint16.cpp
 // FUNCTION: 0x006A4860
 void Gff4::BlockRef::SetSint16(unsigned int fieldId, void *value)
@@ -367,11 +356,6 @@ void Gff4::BlockRef::SetUInt16(unsigned int label, unsigned short *value)
     }
 }
 
-static __forceinline unsigned int GetElementSize(unsigned int typeWord, Gff4::Block **block)
-{
-    return (*block)->file->GetTypeSizeFwd(Gff4::TypeWord(typeWord));
-}
-
 // From src/Resources/0x00630880_Gff4_BlockRef_GetTlkString.cpp
 // FUNCTION: 0x00630880
 LocString Gff4::BlockRef::GetTlkString(unsigned int id, const LocString &defaultValue)
@@ -384,20 +368,6 @@ LocString Gff4::BlockRef::GetTlkString(unsigned int id, const LocString &default
         return block->ReadTlkStringAt(blockOffset + GetFieldOffset(field), TypeWord(field->typeWord));
     }
     return defaultValue;
-}
-
-// From src/Resources/0x0069BDE0_Gff4_BlockRef_GetListElementString.cpp
-// FUNCTION: 0x0069BDE0
-ECBase::ECString Gff4::BlockRef::GetListElementString(int index)
-{
-    Gff4::Block *child = 0;
-    if (block->FindChild(blockOffset, &child))
-    {
-        unsigned int size = GetElementSize(offset, &block);
-        index = index * size + 4;
-        return child->ReadStringChecked(index, TypeWord(offset));
-    }
-    return ECBase::ECString();
 }
 
 // FUNCTION: 0x0069FB10 std::vector<TintBlock>::size

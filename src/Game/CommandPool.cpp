@@ -91,18 +91,6 @@ template <> Command *ChunkPool<Command>::Acquire()
     return result;
 }
 
-// From src/Game/0x00674A90_CommandPool_AllocateCommand.cpp
-// FUNCTION: 0x00674A90
-Command *CommandPool::AllocateCommand()
-{
-    Command *c = Acquire();
-    if (c != 0)
-    {
-        new (c) Command();
-    }
-    return c;
-}
-
 // From src/Game/0x00698420_CommandPool_ReleaseQueue.cpp
 // FUNCTION: 0x00698420
 void CommandPool::ReleaseQueue(void *listQueue)

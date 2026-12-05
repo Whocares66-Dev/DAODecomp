@@ -41,12 +41,6 @@ static __forceinline ThreatEntry *GetThreatEntryInline(std::vector<ThreatEntry> 
     return &ThreatTable::s_outOfRangeEntry;
 }
 
-// FUNCTION: 0x00670BA0
-void ThreatTable::Resize(int n)
-{
-    entries.resize(n, MakeDefaultThreatEntry());
-}
-
 // FUNCTION: 0x00740AF0
 ThreatEntry *ThreatTable::GetEntry(unsigned int index)
 {

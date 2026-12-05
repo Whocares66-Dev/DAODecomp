@@ -15,20 +15,6 @@ class NullAttribute;
 extern NullAttribute g_nullAttribute;
 } // namespace SmartData
 
-// From src/Data/0x004AA9F0_SmartData_IAttribute_FindMember.cpp
-// FUNCTION: 0x004AA9F0
-void *SmartData::IAttribute::FindMember(unsigned int token)
-{
-    return &SmartData::g_nullAttribute;
-}
-
-// From src/Data/0x004AB890_SmartData_IAttribute_AddMember.cpp
-// FUNCTION: 0x004AB890
-void SmartData::IAttribute::AddMember(unsigned int key, void *value)
-{
-    this->NotifyObservers();
-}
-
 // folded in the exe with 0x005C6280 (SmartData::Attribute<...>::IAttribute::GetTypeTag)
 int *SmartData::IAttribute::GetTypeTag()
 {

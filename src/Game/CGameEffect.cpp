@@ -31,25 +31,6 @@ void CGameEffect::SetInvalidWord(int param_1)
     invalid = param_1;
 }
 
-// FUNCTION: 0x0065C760
-void ScriptCommand::Prepare(CGameEffect *self, int type, float f, unsigned int creatorId, int ability)
-{
-    if (type > ScriptConst::EFFECT_DURATION_TYPE_INVALID &&
-        (type <= 4 || type == ScriptConst::EFFECT_DURATION_TYPE_DEATH))
-        self->durationType = (unsigned char)type;
-    else
-        self->durationType = ScriptConst::EFFECT_DURATION_TYPE_PERMANENT;
-    if (type == ScriptConst::EFFECT_DURATION_TYPE_TEMPORARY)
-    {
-        int r = (int)((double)f * 1000.0);
-        if (r == 0)
-            IsLogSuppressed();
-        self->duration = r;
-    }
-    CGameEffect::SetCreatorFromObjectId(self, (int)creatorId);
-    self->abilityId = ability;
-}
-
 // FUNCTION: 0x00A53690
 int CGameEffect::GetAnimation()
 {

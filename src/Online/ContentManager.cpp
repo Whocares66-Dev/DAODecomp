@@ -207,7 +207,6 @@ template <> inline ECBase::ECDynArray<OnlineFeatures::Achievement>::~ECDynArray(
 
 #include "DADM.h"
 #include "DADM/PacketBuffer.h"
-#include "StartDADMServiceTask.h"
 #include "Multithreading/ThreadManager.h"
 #include "VC8VectorAccess.h"
 #include <windows.h>
@@ -224,20 +223,107 @@ void __cdecl ReloadChangedResources(bool flag);
 
 }
 
-#define LOG(line, ...)                                                                                                 \
-    if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
-    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", line, 14, __VA_ARGS__)
+#include "DateTimeLocalization.h"
+#include <stddef.h>
+#include "SmartData/Attribute.h"
 
-inline StartDADMServiceTask::StartDADMServiceTask(DADM *service) : Multithreading::Task(4)
+unsigned int __cdecl Crc32Wide(const void *data, int length);
+
+typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *> AttrMap;
+
+typedef SmartData::Attribute<AttrMap, SmartData::NamedMemberLookup> NamedAttribute;
+
+namespace SmartData
 {
-    dadm = service;
-    started = 0;
+class NullAttribute;
+
+extern NullAttribute g_nullAttribute;
+
+} // namespace SmartData
+
+#include "GUI/GUIContentManager.h"
+#include "GUI/DialogBoxClosedMessage.h"
+
+namespace Messages
+{
+bool Send(void *message, void *receiver);
+
 }
 
-__forceinline DWORD ClampPort(DWORD x, DWORD lo, DWORD hi)
+inline Messages::Private::MessageHandler::MessageHandler()
 {
-    return (((x) > (lo) ? (x) : (lo)) < (hi) ? ((x) > (lo) ? (x) : (lo)) : (hi));
 }
+
+bool __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url); // 0x004796B0
+
+extern "C" void _ReadWriteBarrier();
+
+class PRCInstalledContent;
+
+typedef ECBase::ECDynArray<PRCInstalledContent *> ContentArray;
+
+static __forceinline PRCInstalledContent *&ContentAt(ContentArray *a, unsigned n)
+{
+    if (!(n < a->InlineSize()))
+        _invalid_parameter_noinfo();
+    PRCInstalledContent **slot = &a->RawFirstRef()[n];
+    _ReadWriteBarrier();
+    return *slot;
+}
+
+static __forceinline PRCInstalledContent *&ContentIndex(ContentArray *a, unsigned n)
+{
+    if (!(n < a->InlineSize()))
+        _invalid_parameter_noinfo();
+    if (n < a->InlineSize())
+        return ContentAt(a, n);
+    return ContentArray::s_default;
+}
+
+void __stdcall _CxxThrowException(void *pExceptionObject, void *pThrowInfo);
+
+extern char DAT_00B96CD4;
+
+#include "SmartData/IAttribute.h"
+#include "Messages/MessageObserver.h"
+#include "Messages/MessageReceiver.h"
+#include "ECBase/ECHashMap.h"
+#include "ECBase/ECHashParams.h"
+#include "PRCContent.h"
+#include "SmartData/InternalStorage.h"
+#include "SmartData/NamedMemberLookup.h"
+#include "SmartData/NoMemberLookup.h"
+#include "SmartData/ObserverNotification.h"
+#include "SmartData/SmartObject.h"
+
+static __forceinline void RegisterOfferMember(PRCOffer &offer, ECBase::ECString name, SmartData::IAttribute &field)
+{
+    offer.AddNamedMember(name, &field);
+}
+
+using ECBase::ECDynArray;
+
+using ECBase::ECString;
+
+static __forceinline bool HasRegionalOffer(DADM *dadm, const ECString &region, const ECString &content)
+{
+    OfferManager::OfferStringArg regionArg = {&region};
+    OfferManager::OfferStringArg contentArg = {&content};
+    return OfferManager::HasOffer(dadm, regionArg, contentArg);
+}
+
+template <> inline __declspec(noinline) unsigned ECBase::ECDynArray<AddInRecord>::GetCount()
+{
+    return size();
+}
+
+template <> inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress()
+{
+    return &this->value;
+}
+
+#include <sstream>
+#include "AbilityInstance.h"
 
 // From src/Online/0x004AA820_ContentManager_ShowPendingPopup.cpp
 // FUNCTION: 0x004AA820
@@ -259,6 +345,28 @@ void ContentManager::ShowPendingPopup()
         }
     }
 }
+
+// FUNCTION: 0x004AA890
+void __cdecl Online::ParseReleaseDate(ECBase::ECString &dateText)
+{
+    int day;
+    int month;
+    int year;
+    if (swscanf_s(dateText.c_str(), L"%d/%d/%d", &day, &month, &year) == 3)
+    {
+        tm t = {};
+        t.tm_mon = month - 1;
+        t.tm_mday = day;
+        t.tm_year = year - 1900;
+        __time64_t time = _mktime64(&t);
+        if (time >= 0)
+        {
+            DateTimeLocalization::FormatDate(time, &dateText);
+        }
+    }
+}
+
+wchar_t *AddInItem::s_trimChars = L"\t\n ";
 
 // From src/Online/0x004AA940_ContentManager_MarkOffersDirty.cpp
 // FUNCTION: 0x004AA940
@@ -285,6 +393,73 @@ void ContentManager::MarkStatusDirty()
     int *p = field_0x78.GetValueAddress();
     *p = *p + 1;
     field_0x78.NotifyObservers();
+}
+
+// From src/Data/0x004AA9F0_SmartData_IAttribute_FindMember.cpp
+// FUNCTION: 0x004AA9F0
+void *SmartData::IAttribute::FindMember(unsigned int token)
+{
+    return &SmartData::g_nullAttribute;
+}
+
+// FUNCTION: 0x004AAA40
+unsigned GUI::GUIContentManager::ContentIdAt(unsigned index)
+{
+    unsigned result = 0;
+    ContentArray *a = reinterpret_cast<ContentManager *>(this)->field_0x88.GetValueAddress();
+    if (index < a->InlineSize())
+    {
+        if (index < a->InlineSize())
+            result = (unsigned)ContentIndex(a, index);
+        else
+            result = (unsigned)ContentArray::s_default;
+    }
+    return result;
+}
+
+#pragma warning(disable : 4716)
+
+// FUNCTION: 0x004AAAB0
+void ContentManager::RefreshPurchaseOffer()
+{
+    if (EclipseGame::Get() != 0)
+    {
+        OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
+        OfferManager *manager = online->offerMgr;
+        if (manager != 0)
+        {
+            ECBase::ECDynArray<AddInItem> *items = manager->GetAddInItems();
+            if (items != 0)
+            {
+                unsigned int index = 0;
+                if (items->GetCount() > 0)
+                {
+                    ECBase::ECString *key = field_0xDC.GetValueAddress();
+
+                    do
+                    {
+                        if (!(*items)[index].w38.operator==(*key))
+                        {
+                            ++index;
+                            continue;
+                        }
+                        else
+                        {
+                            const ECBase::ECDynArray<AddInItem> *constItems = items;
+                            field_0x104.Set(static_cast<const AddInItem *>(constItems->At(index))->w00);
+                            field_0x12C.Set(static_cast<const AddInItem *>(constItems->At(index))->w118);
+                            field_0x154.Set(static_cast<const AddInItem *>(constItems->At(index))->w1c);
+                            return;
+                        }
+                    } while (index < items->GetCount());
+                }
+            }
+        }
+    }
+    field_0xDC.Set(L"");
+    field_0x104.Set(L"");
+    field_0x12C.Set(L"");
+    field_0x154.Set(L"");
 }
 
 // From src/Online/0x004AACF0_ContentManager_FindDownloadingContent.cpp
@@ -546,6 +721,24 @@ void ContentManager::RemoveDownloadingContent(void *contentId)
     MarkProgressDirty();
 }
 
+// From src/Data/0x004AB890_SmartData_IAttribute_AddMember.cpp
+// FUNCTION: 0x004AB890
+void SmartData::IAttribute::AddMember(unsigned int key, void *value)
+{
+    this->NotifyObservers();
+}
+
+// FUNCTION: 0x004AC0A0
+PRCInstalledContent::~PRCInstalledContent()
+{
+}
+
+// From src/Online/0x004AC250_PRCOffer_PRCOffer.cpp
+// FUNCTION: 0x004AC250
+PRCOffer::~PRCOffer()
+{
+}
+
 // From src/Online/0x004AC4F0_ContentManager_ClearDirtyFlags.cpp
 // FUNCTION: 0x004AC4F0
 void ContentManager::ClearDirtyFlags()
@@ -576,6 +769,173 @@ void ContentManager::ClearDirtyFlags()
         o->a68.Set(0);
     }
     field_0x88.NotifyObservers();
+}
+
+// FUNCTION: 0x004ACB90
+PRCInstalledContent::PRCInstalledContent(AddInRecord &record)
+    : aD0(ECBase::ECString()), microContentId(ECBase::ECString()), status(false), hadAuthenticationFailures(false),
+      requiresAuthorization(false), authorized(false), a160(ECBase::ECString()), a188(ECBase::ECString()),
+      a1B0(ECBase::ECString()), a1D8(ECBase::ECString()), a200(ECBase::ECString()), a228(ECBase::ECString()),
+      a250(ECBase::ECString()), a278(ECBase::ECDynArray<int>(0)), a294(ECBase::ECDynArray<ECBase::ECString>(0)),
+      a2B0(ECBase::ECDynArray<ECBase::ECString>(0)), a2CC(false)
+{
+    AddNamedMember(L"Name", &aD0);
+    AddNamedMember(L"MicroContentID", &aD0);
+    AddNamedMember(L"Status", &status);
+    AddNamedMember(L"HadAuthenticationFailures", &hadAuthenticationFailures);
+    AddNamedMember(L"RequiresAuthorization", &requiresAuthorization);
+    AddNamedMember(L"Authorized", &authorized);
+    AddNamedMember(L"ReleaseDate", &a160);
+    AddNamedMember(L"Version", &a188);
+    AddNamedMember(L"Publisher", &a1B0);
+    AddNamedMember(L"Rating", &a1D8);
+    AddNamedMember(L"RatingDescription", &a200);
+    AddNamedMember(L"Description", &a228);
+    AddNamedMember(L"Image", &a250);
+    AddNamedMember(L"PreRequisites", &a278);
+    AddNamedMember(L"PreRequisiteMicroContentIDs", &a294);
+    AddNamedMember(L"PreRequisiteTitles", &a2B0);
+    AddNamedMember(L"UpdateAvailable", &a2CC);
+
+    *aD0.GetValueAddress() = record.w38;
+    *microContentId.GetValueAddress() = record.w1c;
+    bool *flag = status.GetValueAddress();
+    *flag = record.enabled;
+    *a160.GetValueAddress() = record.we0;
+    *a188.GetValueAddress() = record.wfc;
+    *a1B0.GetValueAddress() = record.w134;
+    *a1D8.GetValueAddress() = record.w8c;
+    *a200.GetValueAddress() = record.wa8;
+    *a228.GetValueAddress() = record.w54;
+    *a250.GetValueAddress() = record.w70;
+    flag = a88.GetValueAddress();
+    *flag = record.b15c;
+    hadAuthenticationFailures.Set(record.b160);
+    flag = a98.GetValueAddress();
+    *flag = record.b177;
+    requiresAuthorization.Set(record.b15e);
+    authorized.Set(record.b15f);
+    aA8.Set(record.w118);
+    a78.Set(record.b174);
+    a2CC.Set(false);
+    for (unsigned int i = 0; i < record.v294.size(); ++i)
+    {
+        a278.GetValueAddress()->push_back(record.v294[i].productId);
+        a294.GetValueAddress()->push_back(record.v294[i].w00);
+        a2B0.GetValueAddress()->push_back(record.v294[i].w24);
+    }
+    aD0.NotifyObservers();
+    microContentId.NotifyObservers();
+    status.NotifyObservers();
+    a160.NotifyObservers();
+    a188.NotifyObservers();
+    a1B0.NotifyObservers();
+    a1D8.NotifyObservers();
+    a200.NotifyObservers();
+    a228.NotifyObservers();
+    a250.NotifyObservers();
+    a88.NotifyObservers();
+    a278.NotifyObservers();
+    a294.NotifyObservers();
+    a2B0.NotifyObservers();
+    a98.NotifyObservers();
+}
+
+// FUNCTION: 0x004AD8E0
+PRCOffer::PRCOffer(AddInItem *record)
+    : a0D0(ECBase::ECString()), a0F8(ECBase::ECString()), a120(ECBase::ECString()), a148(0), a158(ECBase::ECString()),
+      a180(ECBase::ECString()), a1A8(ECBase::ECString()), a1D0(ECBase::ECString()), a1F8(ECBase::ECString()),
+      a220(ECBase::ECString()), a248(0), a258(0), a268(ECBase::ECString()), a290(ECBase::ECDynArray<int>(0)),
+      a2AC(ECBase::ECDynArray<ECBase::ECString>(0)), a2C8(ECBase::ECDynArray<ECBase::ECString>(0)),
+      a2E4(ECBase::ECDynArray<int>(0)), a300(ECBase::ECDynArray<ECBase::ECString>(0)), a31C(false),
+      a32C(ECBase::ECString())
+{
+    RegisterOfferMember(*this, L"ID", a0D0);
+    RegisterOfferMember(*this, L"Title", a0F8);
+    RegisterOfferMember(*this, L"ReleaseDate", a120);
+    RegisterOfferMember(*this, L"Languages", a148);
+    RegisterOfferMember(*this, L"Version", a158);
+    RegisterOfferMember(*this, L"Publisher", a180);
+    RegisterOfferMember(*this, L"Rating", a1A8);
+    RegisterOfferMember(*this, L"RatingDescription", a1D0);
+    RegisterOfferMember(*this, L"Description", a1F8);
+    RegisterOfferMember(*this, L"Image", a220);
+    RegisterOfferMember(*this, L"Price", a248);
+    RegisterOfferMember(*this, L"PresentationFlags", a258);
+    RegisterOfferMember(*this, L"Comments", a268);
+    RegisterOfferMember(*this, L"PreRequisites", a290);
+    RegisterOfferMember(*this, L"PreRequisiteMicroContentIDs", a2AC);
+    RegisterOfferMember(*this, L"PreRequisiteTitles", a2C8);
+    // Register the two parallel ID arrays in one full expression.
+    RegisterOfferMember(*this, L"PRCIDs", a2E4), RegisterOfferMember(*this, L"PRCMicroContentIDs", a300);
+    RegisterOfferMember(*this, L"FileSize", a32C);
+
+    *a0D0.GetValueAddress() = record->w38;
+    *a0F8.GetValueAddress() = record->w00;
+    *a120.GetValueAddress() = record->wa8;
+    {
+        unsigned int *p = a148.GetValueAddress();
+        *p = record->itemFlags;
+    }
+    *a158.GetValueAddress() = record->w70;
+    *a180.GetValueAddress() = record->w168;
+    *a1A8.GetValueAddress() = record->wc4;
+    *a1D0.GetValueAddress() = record->we0;
+    *a1F8.GetValueAddress() = record->w1c;
+    *a220.GetValueAddress() = record->w118;
+    {
+        int *p = a248.GetValueAddress();
+        *p = record->price;
+    }
+    {
+        int *p = a258.GetValueAddress();
+        *p = record->presentationFlags;
+    }
+    {
+        bool *p = a88.GetValueAddress();
+        *p = record->isBioWare;
+    }
+    {
+        bool *p = a98.GetValueAddress();
+        *p = record->isGameVersionCompatible;
+    }
+    aA8.Set(record->w8c);
+    a78.Set(record->hasBeenSeen);
+    *a32C.GetValueAddress() = record->w184;
+
+    for (unsigned int i = 0; i < record->v1c0.size(); ++i)
+    {
+        a2E4.GetValueAddress()->push_back(record->v1c0[i].id);
+        a300.GetValueAddress()->push_back(record->v1c0[i].name);
+    }
+
+    for (unsigned int i = 0; i < record->v1b0.size(); ++i)
+    {
+        a290.GetValueAddress()->push_back(record->v1b0[i].productId);
+        a2AC.GetValueAddress()->push_back(record->v1b0[i].w00);
+        a2C8.GetValueAddress()->push_back(record->v1b0[i].w24);
+    }
+
+    a0F8.NotifyObservers();
+    a0D0.NotifyObservers();
+    a120.NotifyObservers();
+    a148.NotifyObservers();
+    a158.NotifyObservers();
+    a180.NotifyObservers();
+    a1A8.NotifyObservers();
+    a1D0.NotifyObservers();
+    a1F8.NotifyObservers();
+    a220.NotifyObservers();
+    a248.NotifyObservers();
+    a258.NotifyObservers();
+    a88.NotifyObservers();
+    a290.NotifyObservers();
+    a2AC.NotifyObservers();
+    a2C8.NotifyObservers();
+    a2E4.NotifyObservers();
+    a300.NotifyObservers();
+    a98.NotifyObservers();
+    a32C.NotifyObservers();
 }
 
 // From src/Online/0x004AE9B0_ContentManager_ContentManager.cpp
@@ -626,13 +986,26 @@ ContentManager::ContentManager()
 
 // From src/Online/0x004AF4B0_ContentManager_StaticClassInfo.cpp
 // FUNCTION: 0x004AF4B0
-DAO_IMPLEMENT_CLASS_INFO(ContentManager, SmartData::SmartObject::StaticClassInfo())
+// Inline linkage keeps VC8 from propagating the callee's register usage into
+// RegisterClass 0x004AF550.
+inline __declspec(noinline) Messages::ClassInfo *ContentManager::StaticClassInfo(){
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
 
 // From src/Online/0x004AF510_ContentManager_GetClassInfo.cpp
 // FUNCTION: 0x004AF510
 Messages::ClassInfo *ContentManager::GetClassInfo()
 {
     return StaticClassInfo();
+}
+
+// FUNCTION: 0x004AF550
+void ContentManager::RegisterClass()
+{
+    Messages::ClassInfo *info = StaticClassInfo();
+    if (info->id == -1)
+    {
+        SmartObject::RegisterClass();
+    }
 }
 
 // From
@@ -1004,35 +1377,177 @@ SmartData::SmartObject *ContentManager::Clone()
     return new ContentManager(*this);
 }
 
+// FUNCTION: 0x004B10A0
+int ContentManager::ValidatePurchase()
+{
+    ClearPurchaseList();
+    if (!EclipseGame::Get() || !EclipseGame::Get()->GetOnlineFeatures()->offerMgr)
+        return 7;
+    if (!EclipseGame::Get()->GetOnlineFeatures()->storeAvailable)
+        return 1;
+    if (field_0x18C.Get() != -3 && field_0x18C.Get() < 0)
+        return 6;
+    OfferManager *offerManager = EclipseGame::Get()->GetOnlineFeatures()->offerMgr;
+    ECDynArray<AddInItem> *items = offerManager->GetAddInItems();
+    if (!items || items->GetCount() <= 0u)
+        return 7;
+    AddInsManager *addIns = EclipseGame::Get()->GetAddInManager();
+    ECDynArray<int> productIds(0);
+    __declspec(align(8)) AddInItem item;
+    bool foundItem = false;
+    for (unsigned i = 0; i < items->GetCount(); ++i)
+    {
+        if (static_cast<AddInItem *>(items->At(i))->w38 == *field_0xDC.GetValueAddress())
+        {
+            item = *static_cast<AddInItem *>(items->At(i));
+            foundItem = true;
+            break;
+        }
+    }
+    if (!foundItem)
+        return 4;
+    ECDynArray<PRCItem> &contents = item.v1c0;
+    int contentCount = contents.InlineSize();
+    for (int i = 0; i < contentCount; ++i)
+    {
+        if (FindDownloadingContent(&contents[i].name) != -1)
+            return 8;
+    }
+    unsigned itemIndex;
+    bool missing = false;
+    bool unavailable = false;
+    bool allOwned = true;
+    for (itemIndex = 0; itemIndex < contents.InlineSize(); ++itemIndex)
+    {
+        if (EclipseGame::Get())
+        {
+            OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
+            DADM *downloadManager = &features->dadm;
+            if (downloadManager)
+            {
+                bool missingOffer;
+                {
+                    ECString region(L"dragonage_na");
+                    missingOffer = !HasRegionalOffer(downloadManager, region, contents[itemIndex].name);
+                }
+                if (missingOffer)
+                {
+                    allOwned = false;
+                    break;
+                }
+            }
+        }
+        for (unsigned j = 0; j < addIns->GetCount(); ++j)
+        {
+            if (contents[itemIndex].name.EqualsNoCase((*addIns)[j].w1c))
+            {
+                if (!(*addIns)[j].enabled)
+                    missing = true;
+                if (!(*addIns)[j].b175 || !(*addIns)[j].b176)
+                    unavailable = true;
+            }
+        }
+    }
+    if (allOwned)
+    {
+        if (missing)
+            return 9;
+        if (unavailable)
+            return 11;
+        return 5;
+    }
+    ECDynArray<PRCOffer *> &offers = *field_0xC0.GetValueAddress();
+    bool selected = false;
+    for (unsigned i = 0; i < offers.size(); ++i)
+    {
+        if (offers[i]->a0D0 == field_0xDC)
+        {
+            selected = true;
+            break;
+        }
+    }
+    if (!selected)
+        return 10;
+    productIds.push_back(contents[0].id);
+    int price = item.price;
+    ECDynArray<PrereqItem> &prerequisites = item.v1b0;
+    for (itemIndex = 0; itemIndex < prerequisites.InlineSize(); ++itemIndex)
+    {
+        bool installed = false;
+        for (unsigned j = 0; j < addIns->GetCount(); ++j)
+        {
+            if (prerequisites[itemIndex].w00 == (*addIns)[j].w1c)
+            {
+                installed = true;
+                break;
+            }
+        }
+        if (!installed && EclipseGame::Get())
+        {
+            OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
+            DADM *downloadManager = &features->dadm;
+            if (downloadManager && HasRegionalOffer(downloadManager, L"dragonage_na", prerequisites[itemIndex].w00))
+                installed = true;
+        }
+        if (!installed)
+            productIds.push_back(prerequisites[itemIndex].productId);
+    }
+    if (!productIds.empty())
+    {
+        ClearPurchaseList();
+        for (unsigned i = 0; i < productIds.size(); ++i)
+        {
+            int &id = productIds[i];
+            if (field_0x1F0.IndexOf(id) == -1)
+                field_0x1F0.push_back(id);
+        }
+        field_0x19C.Set(price);
+        return 0;
+    }
+    return 7;
+}
+
+// From src/Data/0x004B19E0_ParseUIntFromWString.cpp
+// FUNCTION: 0x004B19E0
+void ParseUIntFromWString(const ECBase::ECString &text, unsigned int *value)
+{
+    std::wstringstream stream;
+    text.WriteTo(stream);
+    stream >> *value;
+}
+
+// From src/Data/0x004B1A90_FormatUIntToWString.cpp
+typedef std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> > WStringStream;
+
+struct IntToTextFrame
+{
+    int ssStorage[0x15];
+    int iosStorage[13];
+    __forceinline IntToTextFrame()
+    {
+        ((WStringStream *)ssStorage)
+            ->std::basic_stringstream<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_stringstream(
+                (std::ios_base::openmode)3);
+    }
+    __forceinline ~IntToTextFrame()
+    {
+        ((WStringStream *)ssStorage)->WStringStream::~basic_stringstream();
+        ((std::ios_base *)iosStorage)->std::ios_base::~ios_base();
+    }
+};
+
+// FUNCTION: 0x004B1A90
+void FormatUIntToWString(unsigned int *value, ECBase::ECString *out)
+{
+    IntToTextFrame f;
+    ((std::basic_ostream<wchar_t, std::char_traits<wchar_t> > *)&f.ssStorage[2])->operator<<((long)*value);
+    out->Assign(((WStringStream *)f.ssStorage)->str().c_str());
+}
+
+void EmitFreeFunctionAttrGetTexts(void *p);
+
 // FUNCTION: 0x004B1C80
 ECBase::ECString OnlineFeatures::GetSku()
 {
     return str6C74;
-}
-
-// From src/Online/0x004B2CE0_ContentManager_ShowInstallContentPopup.cpp
-// FUNCTION: 0x004B2CE0
-bool PRCGUIShared::ShowInstallContentPopup()
-{
-    bool result = true;
-    if (flag58 == 0)
-    {
-        PopupData popup;
-        popup.first.SetStringId(0x6033e);
-        *(char *)&popup.showInputBox = 0;
-        popup.locs28[0].SetStringId(0x61511);
-        popup.slots[0].Assign(L"PRCGUIShared.InstallContent 1");
-        popup.locs28[1].SetStringId(0x61554);
-        popup.slots[1].Assign(L"PRCGUIShared.InstallContent 0");
-        if (g_clientExoApp != 0)
-        {
-            GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
-            if (gui != 0)
-            {
-                result = gui->ShowPopup(&popup);
-                flag58 = 1;
-            }
-        }
-    }
-    return result;
 }

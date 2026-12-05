@@ -1,8 +1,62 @@
+// The original translation unit of the object 0x00497360..0x004A49B0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Offer.h"
-#include "OfferManager.h"
-#include "IGUISystem.h"
+#include "ATL/CW2AEX.h"
+#include <string>
 #include "ECBase/ECString.h"
+#include <windows.h>
+#include <stdio.h>
+#include <time.h>
+#include "AddInItem.h"
+#include <tinyxml.h>
+#include "AddInItemPriorityLess.h"
+#include "DateTimeLocalization.h"
 #include "EclipseGame.h"
+#include "OfferManager.h"
+#include "dao_vc8_intrin.h"
+#include <stddef.h>
+#pragma intrinsic(_ReadWriteBarrier)
+
+namespace Online
+{
+void __cdecl ParseReleaseDate(ECBase::ECString &);
+
+}
+
+namespace
+{
+typedef AddInItem StdLayoutClass0;
+
+typedef char StdOffset0_w00[offsetof(StdLayoutClass0, w00) == 0x0 ? 1 : -1];
+
+typedef char StdOffset0_w1c[offsetof(StdLayoutClass0, w1c) == 0x1C ? 1 : -1];
+
+typedef char StdOffset0_w118[offsetof(StdLayoutClass0, w118) == 0x118 ? 1 : -1];
+
+typedef char StdOffset0_presentationFlags[offsetof(StdLayoutClass0, presentationFlags) == 0x134 ? 1 : -1];
+
+typedef char StdOffset0_value148[offsetof(StdLayoutClass0, value148) == 0x148 ? 1 : -1];
+
+typedef char StdOffset0_w14c[offsetof(StdLayoutClass0, w14c) == 0x14C ? 1 : -1];
+
+typedef char StdOffset0_itemFlags[offsetof(StdLayoutClass0, itemFlags) == 0x1A0 ? 1 : -1];
+
+typedef char StdOffset0_textureQuality[offsetof(StdLayoutClass0, textureQuality) == 0x1AC ? 1 : -1];
+
+typedef char StdOffset0_v1b0[offsetof(StdLayoutClass0, v1b0) == 0x1B0 ? 1 : -1];
+
+typedef char StdOffset0_v1c0[offsetof(StdLayoutClass0, v1c0) == 0x1C0 ? 1 : -1];
+
+typedef char StdSize0[sizeof(StdLayoutClass0) == 0x1D0 ? 1 : -1];
+
+typedef char StdSizePrereq[sizeof(PrereqItem) == 0x40 ? 1 : -1];
+
+typedef char StdSizePRC[sizeof(PRCItem) == 0x20 ? 1 : -1];
+
+} // namespace
+
+#include "IGUISystem.h"
 #include "CClientExoApp.h"
 #include "CCParty.h"
 #include "Notifications.h"
@@ -14,8 +68,8 @@
 #include "MD5.h"
 
 bool IsLogSuppressed();
+
 #include "CClientOptions.h"
-#include <tinyxml.h>
 #include "EngineServices.h"
 #include "ECLog.h"
 #include "HttpManager.h"
@@ -23,10 +77,7 @@ bool IsLogSuppressed();
 #include "CTlkTable.h"
 #include "ECFileAccess/Aliases.h"
 #include "OfferTag.h"
-#include "AddInItemPriorityLess.h"
-#include "DateTimeLocalization.h"
 #include <algorithm>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -35,12 +86,15 @@ template <> __forceinline ECBase::ECDynArray<OfferTag>::ECDynArray(unsigned int 
 }
 
 extern AddInsManager g_addInsManager;
+
 extern CClientOptions *g_ClientOptions;
+
 extern CTlkTable *g_tlkTable;
 
 // From src/Online/0x0049B310_OfferManager_Update.cpp
 
 extern "C" void _ReadBarrier();
+
 #pragma intrinsic(_ReadBarrier)
 
 __forceinline AddInItem &PickElem(ECBase::ECDynArray<AddInItem> *a, AddInItem *first, unsigned int i)
@@ -52,6 +106,7 @@ __forceinline AddInItem &PickElem(ECBase::ECDynArray<AddInItem> *a, AddInItem *f
     }
     return ECBase::ECDynArray<AddInItem>::s_default;
 }
+
 __forceinline AddInItem &PickValue(ECBase::ECDynArray<AddInItem> *a, AddInItem *first, unsigned int i)
 {
     if (i < (first == 0 ? 0 : (unsigned int)(a->RawLast() - first)))
@@ -85,6 +140,211 @@ static __forceinline wchar_t *ClampedCharAt(ECBase::ECString *s, unsigned int i)
     return const_cast<wchar_t *>(s->c_str()) + n;
 }
 
+// From src/Online/0x00497360_Offer_Offer.cpp
+// FUNCTION: 0x00497360
+Offer::Offer()
+{
+}
+
+// From src/Online/0x00497460_Offer_Offer.cpp
+// FUNCTION: 0x00497460
+Offer::~Offer()
+{
+}
+
+// FUNCTION: 0x00497560
+bool AddInItem::HasFlag(unsigned int mask) const
+{
+    if (presentationFlags & mask)
+        return true;
+    return false;
+}
+
+// FUNCTION: 0x00497570
+bool AddInItem::CheckGameVersion()
+{
+    isGameVersionCompatible = true;
+    EclipseGame *eg = EclipseGame::Get();
+    ECBase::ECString s = eg->platform->GetExecutableVersion();
+    int i = s.find(L'.', 0) + 1;
+    unsigned j = s.find(L'.', i);
+    s = s.Left(j);
+    double a = w8c.WideToFloat();
+    int ok = a <= (double)s.WideToFloat();
+    isGameVersionCompatible = isGameVersionCompatible & ok;
+    return isGameVersionCompatible;
+}
+
+// FUNCTION: 0x00497670
+bool OfferManager::AddOfferSource(const ECBase::ECString *a, const ECBase::ECString *b, int priority,
+                                  bool withSubfolders)
+{
+    bool result = false;
+    if (withSubfolders)
+    {
+        if (ECResMan::Manager()->AddSource(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), 1, priority, 0, 0, 0,
+                                           0) != 0)
+        {
+            result = true;
+        }
+        else if (ECResMan::Manager()->AddSource(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), 1, priority, 0,
+                                                0, 0, 0) != 0)
+        {
+            result = true;
+        }
+    }
+    else
+    {
+        if (ECResMan::Manager()->AddSource(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), 0, priority, 0, 0, 0,
+                                           0) != 0)
+        {
+            result = true;
+        }
+        else if (ECResMan::Manager()->AddSource(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), 0, priority, 0,
+                                                0, 0, 0) != 0)
+        {
+            result = true;
+        }
+    }
+    return result;
+}
+
+// FUNCTION: 0x00497A30
+bool OfferManager::ReleaseOfferSource(const ECBase::ECString &name)
+{
+    if (!ECResMan::Manager()->ReleaseSource(ECBase::ECString(L"OFFERS:") + name))
+    {
+        return false;
+    }
+    if (!ECResMan::Manager()->ReleaseSource(ECBase::ECString(L"BUILD_OFFERS:") + name))
+    {
+        return false;
+    }
+    _ReadWriteBarrier();
+    return true;
+}
+
+// FUNCTION: 0x00497B60
+ECBase::ECDynArray<Offer> *OfferManager::GetOfferList()
+{
+    return &offers;
+}
+
+// FUNCTION: 0x00497B70 std::vector<Offer>::size
+template std::vector<Offer>::size_type std::vector<Offer>::size() const;
+
+// From src/Online/0x00497B90_Offer_Offer_constOffer.cpp
+// FUNCTION: 0x00497B90
+Offer::Offer(const Offer &other)
+    : contentId(other.contentId), version(other.version), downloadUrl(other.downloadUrl), moduleId(other.moduleId),
+      key(other.key), image(other.image), title(other.title), rating(other.rating), publisher(other.publisher),
+      releaseDate(other.releaseDate), description(other.description), grantDate(other.grantDate), size(other.size),
+      gameVersion(other.gameVersion)
+{
+    isBioWare = other.isBioWare;
+    emailUsedForRequest = other.emailUsedForRequest;
+    flag172 = other.flag172;
+    isOlderThanADay = other.isOlderThanADay;
+}
+
+// From src/Online/0x00497DD0_Offer_operator.cpp
+// FUNCTION: 0x00497DD0
+Offer &Offer::operator=(const Offer &other)
+{
+    contentId = other.contentId;
+    version = other.version;
+    downloadUrl = other.downloadUrl;
+    moduleId = other.moduleId;
+    key = other.key;
+    image = other.image;
+    title = other.title;
+    rating = other.rating;
+    publisher = other.publisher;
+    releaseDate = other.releaseDate;
+    description = other.description;
+    grantDate = other.grantDate;
+    size = other.size;
+    gameVersion = other.gameVersion;
+    isBioWare = other.isBioWare;
+    emailUsedForRequest = other.emailUsedForRequest;
+    flag172 = other.flag172;
+    isOlderThanADay = other.isOlderThanADay;
+    return *this;
+}
+
+// FUNCTION: 0x00498130
+bool Offer::ParseDate(SYSTEMTIME *systemTime)
+{
+    if (!systemTime || !grantDate.length())
+    {
+        return false;
+    }
+
+    unsigned int pos = grantDate.find(L'-', 0);
+    systemTime->wYear = (WORD)grantDate.CheckedSubstring(0, pos).WideToLong();
+    unsigned start = pos + 1;
+    bool result = true;
+    result &= (systemTime->wYear != 0) & (pos != -1);
+    pos = grantDate.find(L'-', start);
+    ECBase::ECString month = grantDate.CheckedSubstring(start, pos - start);
+    if (month.find(L'0', 0) == 0)
+    {
+        month = month.Right(month.length() - 1);
+    }
+    systemTime->wMonth = (WORD)month.WideToLong();
+    start = pos + 1;
+    result &= (systemTime->wMonth != 0) & (pos != -1);
+    pos = grantDate.find(L'T', start);
+    ECBase::ECString day = grantDate.CheckedSubstring(start, pos - start);
+    if (day.find(L'0', 0) == 0)
+    {
+        day = day.Right(day.length() - 1);
+    }
+    systemTime->wDay = (WORD)day.WideToLong();
+    start = pos + 1;
+    result &= (systemTime->wDay != 0) & (pos != -1);
+    pos = grantDate.find(L':', start);
+    ECBase::ECString hour = grantDate.CheckedSubstring(start, pos - start);
+    if (hour.find(L'0', 0) == 0)
+    {
+        hour = hour.Right(hour.length() - 1);
+    }
+    systemTime->wHour = (WORD)hour.WideToLong();
+    result &= (systemTime->wHour != 0) & (pos != -1);
+    systemTime->wMinute = 0;
+    systemTime->wSecond = 0;
+    systemTime->wMilliseconds = 0;
+    systemTime->wDayOfWeek = 0;
+    return result;
+}
+
+// FUNCTION: 0x00498830
+void Offer::MarkStaleIfOlderThanADay()
+{
+    SYSTEMTIME now;
+    SYSTEMTIME date;
+    double nowVariant;
+    double dateVariant;
+    int r;
+
+    isOlderThanADay = 0;
+    GetSystemTime(&now);
+    if (ParseDate(&date))
+    {
+        SystemTimeToVariantTime(&now, &nowVariant);
+        SystemTimeToVariantTime(&date, &dateVariant);
+        if (nowVariant - dateVariant > 1.0)
+        {
+            r = 1;
+        }
+        else
+        {
+            r = 0;
+        }
+        isOlderThanADay = r;
+    }
+}
+
 // FUNCTION: 0x004988B0
 void OfferManager::DecodeObfuscatedString(ECBase::ECString *key, ECBase::ECString *s)
 {
@@ -111,6 +371,37 @@ void OfferManager::DecodeObfuscatedString(ECBase::ECString *key, ECBase::ECStrin
             s->resize((unsigned)s->size() >> 1);
         }
     }
+}
+
+// FUNCTION: 0x00498C10
+Offer::Offer(const ECBase::ECString &p1, const ECBase::ECString &p2, const ECBase::ECString &p3, ECBase::ECString *p4,
+             const ECBase::ECString &p5, const ECBase::ECString &p6, const ECBase::ECString &p7,
+             const ECBase::ECString &p8, const ECBase::ECString &p9, const ECBase::ECString &p10,
+             const ECBase::ECString &p11, const ECBase::ECString &p12, const ECBase::ECString &p13,
+             const ECBase::ECString &p14, unsigned char p15, unsigned char p16, unsigned char p17)
+    : contentId(p1), version(p2), downloadUrl(p3), key(p5), image(p6), title(p7), rating(p8), publisher(p9),
+      releaseDate(p10), description(p11), grantDate(p12), size(p13), gameVersion(p14)
+{
+    isBioWare = p15;
+    emailUsedForRequest = p16;
+    flag172 = p17;
+    isOlderThanADay = 0;
+    moduleId = p4->WideToLong();
+    MarkStaleIfOlderThanADay();
+}
+
+// FUNCTION: 0x00498D90
+bool AddInItem::IsComplete()
+{
+    _ReadWriteBarrier();
+    if (w38.size() != 0)
+    {
+        if (presentationFlags != -1 && offerType != -1 && priority != -1 && price != -1)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 // From src/Online/0x00498DC0_OfferManager_ApplyTextureQuality.cpp
@@ -469,6 +760,54 @@ ECBase::ECString OfferManager::GetOfferXmlText(TiXmlElement *xmlElement)
     return result;
 }
 
+// FUNCTION: 0x0049B5B0
+void OfferManager::HandleWalletResponse(ECBase::ECString *responseText)
+{
+    TiXmlDocument doc("WalletResponse");
+    doc.Parse(responseText->ToNarrow().c_str(), 0, TIXML_ENCODING_UNKNOWN);
+    TiXmlNode *node = doc.FirstChild("balance");
+    int value = -1;
+    if (node != 0 && node->ToElement() != 0 && node->ToElement()->GetText() != 0)
+    {
+        {
+            ECBase::ECString w(node->ToElement()->GetText());
+            value = w.WideToLongSigned();
+        }
+        if (value >= 0)
+        {
+            if (!IsLogSuppressed())
+            {
+                if (EngineServices::Get() != 0)
+                {
+                    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OfferManager.cpp", 0x6ea, 0x2e,
+                               L"Wallet balance received (%d).", value);
+                }
+            }
+            goto done;
+        }
+    }
+    if (!IsLogSuppressed())
+    {
+        if (EngineServices::Get() != 0)
+        {
+            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OfferManager.cpp", 0x728, 0x2e,
+                       L"Wallet balance error.");
+        }
+    }
+done:
+    if (g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0)
+    {
+        if (EclipseGame::Get() != 0)
+        {
+            OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
+            if (f->contentManager != 0)
+            {
+                f->contentManager->SetWalletBalance(value);
+            }
+        }
+    }
+}
+
 // FUNCTION: 0x0049B7B0
 bool OfferManager::GetDecodedOfferTextById(int offerId, ECBase::ECString *out)
 {
@@ -502,6 +841,147 @@ void OfferManager::ClearContentLists()
     while (u60.InlineSize() != 0)
     {
         u60.RemoveAt(0);
+    }
+}
+
+// FUNCTION: 0x0049B9F0 std::vector<OfferTag>::_Tidy
+
+// FUNCTION: 0x0049CDA0
+AddInItem &AddInItem::operator=(const AddInItem &other)
+{
+    const AddInItem *o = &other;
+    w00 = o->w00;
+    w1c = o->w1c;
+    w38 = o->w38;
+    w54 = o->w54;
+    w70 = o->w70;
+    w8c = o->w8c;
+    wa8 = o->wa8;
+    wc4 = o->wc4;
+    we0 = o->we0;
+    wfc = o->wfc;
+    w118 = o->w118;
+    presentationFlags = o->presentationFlags;
+    offerType = o->offerType;
+    priority = o->priority;
+    flag140 = o->flag140;
+    isBioWare = o->isBioWare;
+    price = o->price;
+    value148 = o->value148;
+    w14c = o->w14c;
+    w168 = o->w168;
+    w184 = o->w184;
+    itemFlags = o->itemFlags;
+    hasBeenSeen = o->hasBeenSeen;
+    coreMounted = o->coreMounted;
+    moduleMounted = o->moduleMounted;
+    offerSourceMounted = o->offerSourceMounted;
+    isGameVersionCompatible = o->isGameVersionCompatible;
+    textureQuality = o->textureQuality;
+    v1b0 = o->v1b0;
+    v1c0 = o->v1c0;
+    return *this;
+}
+
+// FUNCTION: 0x0049CFE0 AddInItemPriorityLess::operator()
+
+// FUNCTION: 0x0049D1E0 std::vector<Offer>::push_back
+
+// FUNCTION: 0x0049D290 std::vector<OfferTag>::push_back
+
+// FUNCTION: 0x0049D330
+AddInItem::AddInItem(const AddInItem &other)
+    : w00(other.w00), w1c(other.w1c), w38(other.w38), w54(other.w54), w70(other.w70), w8c(other.w8c), wa8(other.wa8),
+      wc4(other.wc4), we0(other.we0), wfc(other.wfc), w118(other.w118), presentationFlags(other.presentationFlags),
+      offerType(other.offerType), priority(other.priority), flag140(other.flag140), isBioWare(other.isBioWare),
+      price(other.price), value148(other.value148), w14c(other.w14c), w168(other.w168), w184(other.w184),
+      itemFlags(other.itemFlags), hasBeenSeen(other.hasBeenSeen), coreMounted(other.coreMounted),
+      moduleMounted(other.moduleMounted), offerSourceMounted(other.offerSourceMounted),
+      isGameVersionCompatible(other.isGameVersionCompatible), textureQuality(other.textureQuality), v1b0(other.v1b0),
+      v1c0(other.v1c0)
+{
+}
+
+// FUNCTION: 0x0049E130
+void AddInItem::ParsePRCItem(TiXmlAttribute *element)
+{
+    PRCItem item;
+    int flags = 0;
+    if (element)
+    {
+        do
+        {
+            const char *name = element->Name();
+            const char *text = element->Value();
+            if (!strcmp(name, "ProductID"))
+            {
+                item.id = atol(text);
+                flags |= 1;
+            }
+            else if (!strcmp(name, "microContentID"))
+            {
+                item.name = text;
+                flags |= 2;
+            }
+            element = element->Next();
+        } while (element);
+        if (flags == 3)
+        {
+            v1c0.push_back(item);
+            return;
+        }
+    }
+    {
+        ECBase::ECString msg;
+        ECBase::ECString::Format(&msg, L"Offers.xml : Invalid attribute data found in PRCItem");
+    }
+}
+
+// FUNCTION: 0x0049E290
+void AddInItem::ParsePrereqItem(TiXmlAttribute *element, TiXmlElement *context)
+{
+    PrereqItem info;
+    int state = 0;
+    if (element)
+    {
+        do
+        {
+            const char *name = element->Name();
+            const char *text = element->Value();
+            if (!strcmp(name, "ProductID"))
+            {
+                info.productId = atol(text);
+                state |= 1;
+            }
+            else if (!strcmp(name, "microContentID"))
+            {
+                info.w00 = text;
+                state |= 2;
+            }
+            else if (!strcmp(name, "Title"))
+            {
+                {
+                    ECBase::ECString title(text);
+                    info.w24 = title;
+                }
+                ECBase::ECString b = OfferManager::GetOfferXmlText(context);
+                if (b.size())
+                    info.w24 = b;
+                state |= 4;
+            }
+            else
+                state |= 0x10;
+            element = element->Next();
+        } while (element);
+        if (state == 7)
+        {
+            v1b0.push_back(info);
+            return;
+        }
+    }
+    {
+        ECBase::ECString msg;
+        ECBase::ECString::Format(&msg, L"Offers.xml : Invalid attribute data found in PrereqItem");
     }
 }
 
@@ -796,6 +1276,118 @@ void OfferManager::ClearOffers()
     offers.Clear(false);
 }
 
+#pragma inline_depth(0)
+
+bool dao_emit_AddInItemPriorityLess(AddInItemPriorityLess *pred, const AddInItem *lhs, const AddInItem *rhs);
+
+#pragma inline_depth()
+
+// FUNCTION: 0x004A0010
+bool AddInItem::ParseOfferFields(void *element)
+{
+    bool result = false;
+    if (element)
+    {
+        TiXmlElement *root = (TiXmlElement *)element;
+        w00 = OfferManager::GetOfferXmlText(root->FirstChildElement("Title")).Trim(s_trimChars);
+        w1c = OfferManager::GetOfferXmlText(root->FirstChildElement("Description")).Trim(s_trimChars);
+        wc4 = OfferManager::GetOfferXmlText(root->FirstChildElement("Rating")).Trim(s_trimChars);
+        we0 = OfferManager::GetOfferXmlText(root->FirstChildElement("RatingDescription")).Trim(s_trimChars);
+        wfc = OfferManager::GetOfferXmlText(root->FirstChildElement("URL")).Trim(s_trimChars);
+        w168 = OfferManager::GetOfferXmlText(root->FirstChildElement("Publisher")).Trim(s_trimChars);
+        w184 = OfferManager::GetOfferXmlText(root->FirstChildElement("Size")).Trim(s_trimChars);
+        DateTimeLocalization::FormatNumber(&w184, &w184, 2);
+        const TiXmlNode *node = root->FirstChild("Image");
+        if (node && node->ToElement())
+            w118 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
+        if (!w118.size())
+            w118.Assign(L"DefaultAddIn");
+        node = root->FirstChild("ReleaseDate");
+        if (node && node->ToElement())
+        {
+            wa8 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
+            Online::ParseReleaseDate(wa8);
+        }
+        node = root->FirstChild("Version");
+        if (node && node->ToElement())
+            w70 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
+        node = root->FirstChild("GameVersion");
+        if (node && node->ToElement())
+            w8c = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
+        node = root->FirstChild("Price");
+        if (node && node->ToElement())
+            price = ECBase::ECString(node->ToElement()->GetText()).WideToLongSigned();
+        node = root->FirstChild("Type");
+        if (node && node->ToElement())
+            offerType = ECBase::ECString(node->ToElement()->GetText()).WideToLongSigned();
+        TiXmlElement *list = root->FirstChildElement("PRCList");
+        if (list)
+            for (TiXmlElement *item = list->FirstChildElement("PRCItem"); item;
+                 item = item->NextSiblingElement("PRCItem"))
+            {
+                TiXmlAttribute *attr = item->FirstAttribute();
+                const char *value = item->Value();
+                if (value && !strcmp(value, "PRCItem"))
+                    ParsePRCItem(attr);
+            }
+        list = root->FirstChildElement("PrereqList");
+        if (list)
+            for (TiXmlElement *item = list->FirstChildElement("PrereqItem"); item;
+                 item = item->NextSiblingElement("PrereqItem"))
+            {
+                TiXmlAttribute *attr = item->FirstAttribute();
+                const char *value = item->Value();
+                if (value && !strcmp(value, "PrereqItem"))
+                    ParsePrereqItem(attr, item);
+            }
+        result = true;
+    }
+    return result;
+}
+
+// FUNCTION: 0x004A1080
+bool AddInItem::ParseXml(TiXmlElement *element)
+{
+    // Keep the null path explicit to reproduce VC8's register allocation.
+    if (element == 0)
+    {
+        element = 0;
+    }
+    else
+    {
+        w38 = ECBase::ECString(element->Attribute("UID")).Trim(s_trimChars);
+        w54 = ECBase::ECString(element->Attribute("ExtendedModuleUID")).Trim(s_trimChars);
+
+        if (w54.size() == 0)
+        {
+            w54 = ECBase::ECString(element->Attribute("ExtendedModuleName")).Trim(s_trimChars);
+            if (w54.size() == 0)
+            {
+                w54 = "single player";
+            }
+        }
+
+        ECBase::ECString pr(element->Attribute("Priority"));
+        if (pr.size() != 0)
+        {
+            priority = pr.WideToLongSigned();
+        }
+        pr = element->Attribute("Presentation");
+        if (pr.size() != 0)
+        {
+            presentationFlags = pr.WideToLongSigned();
+        }
+        pr = element->Attribute("BioWare");
+        if (pr.size() != 0)
+        {
+            isBioWare = pr.WideToLongSigned() != 0;
+        }
+    }
+    ParseOfferFields(element);
+    bool complete = IsComplete();
+    return complete;
+}
+
 // FUNCTION: 0x004A1380
 bool OfferManager::RequestWalletBalance()
 {
@@ -897,6 +1489,105 @@ bool OfferManager::RequestEntitlements()
     return false;
 }
 
+// FUNCTION: 0x004A18D0
+void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
+{
+    bool success = false;
+    unsigned int dialog = 0x615c8;
+    {
+        TiXmlDocument doc("PurchaseResponse");
+        doc.Parse(response->ToNarrow().c_str(), 0, TIXML_ENCODING_UNKNOWN);
+        TiXmlNode *err = doc.FirstChild("error");
+        if (err && err->ToElement())
+        {
+            const char *text = err->ToElement()->GetText();
+            if (text)
+            {
+                ECBase::ECString s(text);
+                s = s.Trim(L"\n\t ");
+                if (s.EqualsNoCase(L"0"))
+                {
+                    success = true;
+                    dialog = 0x615c7;
+                    if (!IsLogSuppressed())
+                    {
+                        if (EngineServices::Get() != 0)
+                        {
+                            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x769,
+                                       0x2e, L"Purchase successful.");
+                        }
+                    }
+                }
+                else
+                {
+                    if (!IsLogSuppressed())
+                    {
+                        if (EngineServices::Get() != 0)
+                        {
+                            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x76d,
+                                       0x2e, L"Purchase failed: %s.", s.c_str());
+                        }
+                    }
+                }
+            }
+            if (!success)
+            {
+                TiXmlElement *failure = err->FirstChildElement("failure");
+                if (failure)
+                {
+                    ECBase::ECString cause;
+                    cause = failure->Attribute("cause");
+                    if (cause.EqualsNoCase(L"INSUFFICIENT_BALANCE"))
+                    {
+                        dialog = 0x60ac8;
+                    }
+                }
+            }
+        }
+        else
+        {
+            if (!IsLogSuppressed())
+            {
+                if (EngineServices::Get() != 0)
+                {
+                    ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x782, 0x2e,
+                               L"Bad purchase response.");
+                }
+            }
+        }
+        if (g_clientExoApp && g_clientExoApp->guiSystem)
+        {
+            if (EclipseGame::Get() != 0)
+            {
+                ContentManager *cm = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
+                PRCGUIShared *dialogContext = EclipseGame::Get()->GetOnlineFeatures()->contentManager2;
+                if (cm && dialogContext)
+                {
+                    if (success)
+                    {
+                        cm->AddDownloadingContentForSelectedOffer();
+                        OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
+                        if (&f->dadm != 0)
+                        {
+                            f->dadm.RequestEntitlementRefresh();
+                        }
+                    }
+                    if (g_clientExoApp)
+                    {
+                        IGUISystem *g = g_clientExoApp->guiSystem;
+                        if (g)
+                        {
+                            g->CloseScene(0x3d);
+                        }
+                    }
+                    dialogContext->ShowDialogBoxOk(dialog);
+                }
+            }
+        }
+        RequestWalletBalance();
+    }
+}
+
 // FUNCTION: 0x004A1EB0
 void OfferManager::ProcessResponses(ECBase::ECDynArray<OnlineRec24> *r)
 {
@@ -943,6 +1634,8 @@ void OfferManager::ClearAddInItems()
         addIns0.RemoveAt(0);
     }
 }
+
+// FUNCTION: 0x004A28B0 std::vector<AddInItem>::push_back
 
 // FUNCTION: 0x004A2AE0
 OfferManager::~OfferManager()
@@ -1172,164 +1865,6 @@ OfferManager::OfferManager() : addIns0(0), addIns(0), addIns2(0), u30(0), u40(0)
     sourcesReleased = 0;
     unk9A = 0;
 }
-
-// FUNCTION: 0x004A18D0
-void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
-{
-    bool success = false;
-    unsigned int dialog = 0x615c8;
-    {
-        TiXmlDocument doc("PurchaseResponse");
-        doc.Parse(response->ToNarrow().c_str(), 0, TIXML_ENCODING_UNKNOWN);
-        TiXmlNode *err = doc.FirstChild("error");
-        if (err && err->ToElement())
-        {
-            const char *text = err->ToElement()->GetText();
-            if (text)
-            {
-                ECBase::ECString s(text);
-                s = s.Trim(L"\n\t ");
-                if (s.EqualsNoCase(L"0"))
-                {
-                    success = true;
-                    dialog = 0x615c7;
-                    if (!IsLogSuppressed())
-                    {
-                        if (EngineServices::Get() != 0)
-                        {
-                            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x769,
-                                       0x2e, L"Purchase successful.");
-                        }
-                    }
-                }
-                else
-                {
-                    if (!IsLogSuppressed())
-                    {
-                        if (EngineServices::Get() != 0)
-                        {
-                            ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x76d,
-                                       0x2e, L"Purchase failed: %s.", s.c_str());
-                        }
-                    }
-                }
-            }
-            if (!success)
-            {
-                TiXmlElement *failure = err->FirstChildElement("failure");
-                if (failure)
-                {
-                    ECBase::ECString cause;
-                    cause = failure->Attribute("cause");
-                    if (cause.EqualsNoCase(L"INSUFFICIENT_BALANCE"))
-                    {
-                        dialog = 0x60ac8;
-                    }
-                }
-            }
-        }
-        else
-        {
-            if (!IsLogSuppressed())
-            {
-                if (EngineServices::Get() != 0)
-                {
-                    ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x782, 0x2e,
-                               L"Bad purchase response.");
-                }
-            }
-        }
-        if (g_clientExoApp && g_clientExoApp->guiSystem)
-        {
-            if (EclipseGame::Get() != 0)
-            {
-                ContentManager *cm = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
-                PRCGUIShared *dialogContext = EclipseGame::Get()->GetOnlineFeatures()->contentManager2;
-                if (cm && dialogContext)
-                {
-                    if (success)
-                    {
-                        cm->AddDownloadingContentForSelectedOffer();
-                        OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
-                        if (&f->dadm != 0)
-                        {
-                            f->dadm.RequestEntitlementRefresh();
-                        }
-                    }
-                    if (g_clientExoApp)
-                    {
-                        IGUISystem *g = g_clientExoApp->guiSystem;
-                        if (g)
-                        {
-                            g->CloseScene(0x3d);
-                        }
-                    }
-                    dialogContext->ShowDialogBoxOk(dialog);
-                }
-            }
-        }
-        RequestWalletBalance();
-    }
-}
-
-// FUNCTION: 0x0049B5B0
-void OfferManager::HandleWalletResponse(ECBase::ECString *responseText)
-{
-    TiXmlDocument doc("WalletResponse");
-    doc.Parse(responseText->ToNarrow().c_str(), 0, TIXML_ENCODING_UNKNOWN);
-    TiXmlNode *node = doc.FirstChild("balance");
-    int value = -1;
-    if (node != 0 && node->ToElement() != 0 && node->ToElement()->GetText() != 0)
-    {
-        {
-            ECBase::ECString w(node->ToElement()->GetText());
-            value = w.WideToLongSigned();
-        }
-        if (value >= 0)
-        {
-            if (!IsLogSuppressed())
-            {
-                if (EngineServices::Get() != 0)
-                {
-                    ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OfferManager.cpp", 0x6ea, 0x2e,
-                               L"Wallet balance received (%d).", value);
-                }
-            }
-            goto done;
-        }
-    }
-    if (!IsLogSuppressed())
-    {
-        if (EngineServices::Get() != 0)
-        {
-            ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OfferManager.cpp", 0x728, 0x2e,
-                       L"Wallet balance error.");
-        }
-    }
-done:
-    if (g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0)
-    {
-        if (EclipseGame::Get() != 0)
-        {
-            OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
-            if (f->contentManager != 0)
-            {
-                f->contentManager->SetWalletBalance(value);
-            }
-        }
-    }
-}
-
-// FUNCTION: 0x0049B9F0 std::vector<OfferTag>::_Tidy
-
-// FUNCTION: 0x0049D1E0 std::vector<Offer>::push_back
-
-// FUNCTION: 0x0049D290 std::vector<OfferTag>::push_back
-
-// FUNCTION: 0x004A28B0 std::vector<AddInItem>::push_back
-
-// FUNCTION: 0x00497B70 std::vector<Offer>::size
-template std::vector<Offer>::size_type std::vector<Offer>::size() const;
 
 __declspec(noinline) ECBase::ECDynArray<unsigned int> *OfferManager::GetU30()
 {

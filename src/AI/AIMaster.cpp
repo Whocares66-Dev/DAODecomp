@@ -620,16 +620,6 @@ int AIMaster::DefineSaveStruct(void *gffSchema)
     return ((Gff4::RootedFile *)gffSchema)->AddTemplate(&local);
 }
 
-// From src/AI/0x006705F0_AIMaster_AppendCommaText.cpp
-// FUNCTION: 0x006705F0
-void AIMaster::AppendCommaText(const ECBase::ECString &text)
-{
-    if (recordScriptNames != 0)
-    {
-        scriptNames = (scriptNames + text) + L',';
-    }
-}
-
 // From src/AI/0x0064B750_AIMaster_RefreshPerceptionForGroupChange.cpp
 
 // the element access as the exe inlines it here: the null-start count test,

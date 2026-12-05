@@ -62,24 +62,6 @@ void MapLocation::SetLocName(void *update)
     name.NotifyObservers();
 }
 
-// FUNCTION: 0x0066DA00
-void MapLocation::SetStatus(int status, bool flag)
-{
-    if (!activatedOnce && state.Get() != 2 && status == 2)
-    {
-        activatedOnce = 1;
-        if (!flag)
-            recentlyActivated.Set(true);
-    }
-
-    SmartData::Attribute<int> *current = &state;
-    if (status != current->Get())
-    {
-        lastState = *current;
-        current->Set(status);
-    }
-}
-
 // FUNCTION: 0x007F6A80
 void MapLocation::RegisterObject(int ownerMapId)
 {

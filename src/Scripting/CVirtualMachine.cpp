@@ -1,24 +1,179 @@
+// The original translation unit of the object 0x00A2CE80..0x00A32240 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#define DAO_ADOPT_AREA_LOAD_TYPES
+#include "CVirtualMachineScript.h"
+
+void operator delete(void *p) throw();
+
+#include "CVirtualMachineStack.h"
 #include "CVirtualMachine.h"
+#include "ScriptArray.h"
 #include "CVirtualMachineCmdImplementer.h"
 #include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+
+class CVirtualMachine;
+
+void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
+
+void __cdecl Free(void *p);
+
+#include "VC8VectorAccess.h"
+
+namespace std
+{
+template __declspec(noinline) vector<int>::size_type vector<int>::size() const;
+
+template __declspec(noinline) void vector<int>::resize(size_type);
+
+template __declspec(noinline) vector<float>::size_type vector<float>::size() const;
+
+template __declspec(noinline) void vector<float>::resize(size_type);
+
+template __declspec(noinline) vector<unsigned int>::size_type vector<unsigned int>::size() const;
+
+template __declspec(noinline) void vector<unsigned int>::resize(size_type);
+
+template __declspec(noinline) vector<ECBase::PoolString *>::size_type vector<ECBase::PoolString *>::size() const;
+
+template __declspec(noinline) void vector<ECBase::PoolString *>::resize(size_type);
+
+template __declspec(noinline) vector<ECBase::ECString *>::size_type vector<ECBase::ECString *>::size() const;
+
+template __declspec(noinline) void vector<ECBase::ECString *>::resize(size_type);
+
+template __declspec(noinline) vector<void *>::size_type vector<void *>::size() const;
+
+template __declspec(noinline) void vector<void *>::resize(size_type);
+
+} // namespace std
+
+template <class T> static __forceinline size_t InlineVectorSize(const std::vector<T> *v)
+{
+    return (VC8VectorFirst(*v) == 0 ? 0 : VC8VectorLast(*v) - VC8VectorFirst(*v));
+}
+
+template <class T> __forceinline void GrowArrayForElement(std::vector<T> &array, unsigned int element)
+{
+    if (element >= array.size())
+    {
+        array.resize(element + 1);
+    }
+}
+
+__forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArray *array, int elementType,
+                                         const int *savedValues, CVirtualMachine *vm, int valueIndex,
+                                         unsigned int element)
+{
+    switch (elementType)
+    {
+    case 3: {
+        ScriptArray::IntArray *elements = array->GetIntVector();
+        if (elements != 0)
+        {
+            GrowArrayForElement(*elements, element);
+            *static_cast<int *>(elements->At(element)) = stack->values[valueIndex];
+        }
+        break;
+    }
+    case 4: {
+        ScriptArray::FloatArray *elements = array->GetFloatVector();
+        if (elements != 0)
+        {
+            GrowArrayForElement(*elements, element);
+            *static_cast<float *>(elements->At(element)) = reinterpret_cast<const float *>(stack->values)[valueIndex];
+        }
+        break;
+    }
+    case 6: {
+        ScriptArray::ObjectArray *elements = array->GetObjectVector();
+        if (elements != 0)
+        {
+            GrowArrayForElement(*elements, element);
+            *static_cast<unsigned int *>(elements->At(element)) = static_cast<unsigned int>(stack->values[valueIndex]);
+        }
+        break;
+    }
+    case 5: {
+        ScriptArray::StringArray *elements = array->GetStringVector();
+        if (elements != 0)
+        {
+            ECBase::PoolString *newValue =
+                new ECBase::PoolString(*reinterpret_cast<const ECBase::PoolString *>(stack->values[valueIndex]));
+            GrowArrayForElement(*elements, element);
+            if (*static_cast<ECBase::PoolString **>(elements->At(element)) != 0)
+            {
+                ECBase::PoolString *old = *static_cast<ECBase::PoolString **>(elements->At(element));
+                if (old != 0)
+                {
+                    old->ECBase::PoolString::~basic_string();
+                    ::operator delete(old);
+                }
+                *static_cast<ECBase::PoolString **>(elements->At(element)) = 0;
+            }
+            *static_cast<ECBase::PoolString **>(elements->At(element)) = newValue;
+        }
+        break;
+    }
+    case 0x60: {
+        ScriptArray::ResourceArray *elements = array->GetResourceVector();
+        if (elements != 0)
+        {
+            ECBase::ECString *newValue =
+                new ECBase::ECString(*reinterpret_cast<const ECBase::PoolString *>(stack->values[valueIndex]));
+            GrowArrayForElement(*elements, element);
+            if (*static_cast<ECBase::ECString **>(elements->At(element)) != 0)
+            {
+                ECBase::PoolString *old = *static_cast<ECBase::ECString **>(elements->At(element));
+                if (old != 0)
+                {
+                    old->ECBase::PoolString::~basic_string();
+                    ::operator delete(old);
+                }
+                *static_cast<ECBase::ECString **>(elements->At(element)) = 0;
+            }
+            *static_cast<ECBase::ECString **>(elements->At(element)) = newValue;
+        }
+        break;
+    }
+    case 0x10:
+    case 0x11:
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x15:
+    case 0x16:
+    case 0x17:
+    case 0x18:
+    case 0x19: {
+        ScriptArray::StructureArray *elements = array->GetStructureVector();
+        if (elements != 0)
+        {
+            CVirtualMachineCmdImplementer *implementer = vm->implementer;
+            void *copiedValue = implementer->CopyGameDefinedStructure(
+                elementType - 0x10, reinterpret_cast<void *>(savedValues[valueIndex]));
+            GrowArrayForElement(*elements, element);
+            *static_cast<void **>(elements->At(element)) = copiedValue;
+        }
+        break;
+    }
+    }
+    return 1;
+}
+
+#include "Scripting/VMOpcodes.h"
+#include "ECBase/ECDynArrayOps.h"
 #include <string>
-#include "ScriptArray.h"
-#include "CVirtualMachineStack.h"
-#include "CVirtualMachineScript.h"
 #include "Resources.h"
 #include "ScriptStackValue.h"
 #include <windows.h>
 #include "ScriptCache.h"
-#include "Scripting/VMOpcodes.h"
-
-class CVirtualMachine;
-
 #include "ScriptDebugger.h"
 #include "ResumeRecord.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
-
 #pragma comment(                                                                                                       \
     linker,                                                                                                            \
     "/alternatename:?FUN_00A2DB10@StackValueEntry@@QAEXHPAXPAVCVirtualMachineStack@@@Z=?Init@ScriptStackValue@@QAEXHPAXPAVCVirtualMachineStack@@@Z")
@@ -55,6 +210,163 @@ class CVirtualMachineStack;
 namespace Clock
 {
 unsigned __int64 Microseconds();
+
+}
+
+static volatile int g_sink;
+
+// the exe folds this trivial body with Stub::ZeroDwords_0_4_8 (0x0041CAF0)
+ScriptStackValue::ScriptStackValue()
+{
+    tag = 0;
+    value = 0;
+    owner = 0;
+}
+
+#undef DAO_ADOPT_AREA_LOAD_TYPES
+
+// The exe keeps push_back out of line for this instantiation (0x005ABD70).
+extern const unsigned int DAT_00AF0468;
+
+// From src/Scripting/0x00A2CE80_CVirtualMachineScript_CVirtualMachineScript.cpp
+// FUNCTION: 0x00A2CE80
+CVirtualMachineScript::CVirtualMachineScript()
+{
+
+    savedStack = 0;
+    savedSp = 0;
+    startAddress = 0;
+    savedReturnDepth = 0;
+    savedLevelBaseDepth = 0;
+    for (int i = 0; i < 128; ++i)
+        savedReturnAddresses[i] = -1;
+    scriptFlags = 0;
+    code = 0;
+    codeSize = 0;
+}
+
+// From src/Scripting/0x00A2CF10_CVirtualMachineScript_ParseHeader.cpp
+// FUNCTION: 0x00A2CF10
+bool CVirtualMachineScript::ParseHeader(void *resource)
+{
+    Resources *res = (Resources *)resource;
+    int size;
+    char *data;
+    data = (char *)res->Data();
+    size = res->Size();
+    int zero = 0;
+    if (data == (char *)zero || size < 0xd)
+        return false;
+    if (data[0] != 'N' || data[1] != 'C' || data[2] != 'S' || data[3] != ' ' || data[4] != 'V' || data[6] != '.')
+        return false;
+    int version = 0;
+    if (data[5] >= '1' && data[5] <= '9')
+        version = (data[5] - '0') * 10;
+    if (data[7] >= '1' && data[7] <= '9')
+        version += data[7] - '0';
+    if (version == 10 || data[8] == 'B')
+    {
+        savedStack = (CVirtualMachineStack *)zero;
+        savedSp = zero;
+        startAddress = 0xd;
+        scriptFlags = zero;
+        ((Resources *)&resourceHandle)->operator=(*res);
+        code = (unsigned char *)(data + 0xd);
+        codeSize = size + 0xd;
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x00A2CFF0
+CVirtualMachineStack::CVirtualMachineStack() throw()
+{
+    sp = 0;
+    bp = 0;
+    capacity = 0;
+    tags = 0;
+    values = 0;
+}
+
+// FUNCTION: 0x00A2D010
+int ScriptArray::ElementType(int type)
+{
+    int iVar1;
+
+    iVar1 = type - kInt;
+    switch (type)
+    {
+    case kInt:
+        return Scripting::ScriptType::Int;
+    case kFloat:
+        return Scripting::ScriptType::Float;
+    case kString:
+        return Scripting::ScriptType::String;
+    case kResource:
+        return Scripting::ScriptType::Resource;
+    case kObject:
+        return Scripting::ScriptType::Object;
+    default:
+        iVar1 = type;
+        break;
+    case kStructure + 0:
+    case kStructure + 1:
+    case kStructure + 2:
+    case kStructure + 3:
+    case kStructure + 4:
+    case kStructure + 5:
+    case kStructure + 6:
+    case kStructure + 7:
+    case kStructure + 8:
+    case kStructure + 9:
+        break;
+    }
+    return iVar1;
+}
+
+// From src/Scripting/0x00A2D090_CVirtualMachineStack_SetCellType.cpp
+// FUNCTION: 0x00A2D090
+void CVirtualMachineStack::SetCellType(int type, int index)
+{
+    this->tags[index] = type;
+    if (type == 5 || type == 0x60)
+        goto zc;
+    if ((unsigned)(type - 0x10) <= 9)
+        goto ze;
+    if (type >= 0x40 && type <= 0x59)
+        goto zc;
+    if (type == 0x44)
+        goto zc;
+    if (type == 3)
+        goto ze;
+    if (type == 4)
+    {
+        ((float *)this->values)[index] = 0.0f;
+        return;
+    }
+    if (type == 6)
+    {
+        this->values[index] = -1;
+    }
+    return;
+zc:
+    this->values[index] = 0;
+    return;
+ze:
+    this->values[index] = 0;
+}
+
+// From src/Scripting/0x00A2D110_CVirtualMachineStack_AddToInteger.cpp
+// FUNCTION: 0x00A2D110
+int CVirtualMachineStack::AddToInteger(int index, int delta)
+{
+    if (index >= 0 && this->owner != 0 && this->tags[index] == 3)
+    {
+        int *p = this->values;
+        this->values[index] += delta;
+        return (int)&p[index];
+    }
+    return index;
 }
 
 // FUNCTION: 0x00A2D140
@@ -127,6 +439,191 @@ void CVirtualMachine::SetCommandImplementer(CVirtualMachineCmdImplementer *imple
     {
         implementer->InitializeCommands();
     }
+}
+
+// FUNCTION: 0x00A2D260
+ScriptArray::ScriptArray(const ScriptArray &other)
+{
+    if (&other == 0)
+    {
+        type = kInt;
+        ints = 0;
+        return;
+    }
+    type = other.type;
+    switch (type)
+    {
+    case kInt:
+        if (other.ints != 0)
+            ints = new ScriptArrayRef<IntArray>(*other.ints);
+        else
+            ints = 0;
+        break;
+    case kFloat:
+        if (other.floats != 0)
+            floats = new ScriptArrayRef<FloatArray>(*other.floats);
+        else
+            floats = 0;
+        break;
+    case kObject:
+        if (other.objects != 0)
+            objects = new ScriptArrayRef<ObjectArray>(*other.objects);
+        else
+            objects = 0;
+        break;
+    case kString:
+        if (other.strings != 0)
+            strings = new ScriptArrayRef<StringArray>(*other.strings);
+        else
+            strings = 0;
+        break;
+    case kResource:
+        if (other.resources != 0)
+            resources = new ScriptArrayRef<ResourceArray>(*other.resources);
+        else
+            resources = 0;
+        break;
+    case kStructure + 0:
+    case kStructure + 1:
+    case kStructure + 2:
+    case kStructure + 3:
+    case kStructure + 4:
+    case kStructure + 5:
+    case kStructure + 6:
+    case kStructure + 7:
+    case kStructure + 8:
+    case kStructure + 9:
+        if (other.structures != 0)
+            structures = new ScriptArrayRef<StructureArray>(*other.structures);
+        else
+            structures = 0;
+        break;
+    }
+}
+
+// FUNCTION: 0x00A2D330
+ScriptArray::IntArray *ScriptArray::GetIntVector()
+{
+    if (type == kInt && ints != 0)
+        return ints->elements;
+    return 0;
+}
+
+// FUNCTION: 0x00A2D350
+ScriptArray::FloatArray *ScriptArray::GetFloatVector()
+{
+    if (type == kFloat && floats != 0)
+        return floats->elements;
+    return 0;
+}
+
+// FUNCTION: 0x00A2D370
+ScriptArray::StringArray *ScriptArray::GetStringVector()
+{
+    if (type == kString && strings != 0)
+        return strings->elements;
+    return 0;
+}
+
+// FUNCTION: 0x00A2D390
+ScriptArray::ResourceArray *ScriptArray::GetResourceVector()
+{
+    if (type == kResource && resources != 0)
+        return resources->elements;
+    return 0;
+}
+
+// FUNCTION: 0x00A2D3B0
+ScriptArray::ObjectArray *ScriptArray::GetObjectVector()
+{
+    if (type == kObject && objects != 0)
+        return objects->elements;
+    return 0;
+}
+
+// FUNCTION: 0x00A2D3D0
+ScriptArray::StructureArray *ScriptArray::GetStructureVector()
+{
+    if (structures != 0 &&
+        (type == kStructure + 0 || type == kStructure + 1 || type == kStructure + 2 || type == kStructure + 3 ||
+         type == kStructure + 4 || type == kStructure + 5 || type == kStructure + 6 || type == kStructure + 7 ||
+         type == kStructure + 8 || type == kStructure + 9))
+        return structures->elements;
+    return 0;
+}
+
+// From src/Scripting/0x00A2D420_CVirtualMachineStack_PushCell.cpp
+// FUNCTION: 0x00A2D420
+void CVirtualMachineStack::PushCell(int tag)
+{
+    if (this->sp == this->capacity)
+    {
+        this->capacity += 0x100;
+        int *dst = new int[this->capacity];
+        int *dst2 = new int[this->capacity];
+        if (this->sp != 0)
+        {
+            memcpy(dst, this->values, this->sp * 4);
+            memcpy(dst2, this->tags, this->sp * 4);
+        }
+        if (this->tags != 0)
+        {
+            ::operator delete(this->tags);
+        }
+        if (this->values != 0)
+        {
+            ::operator delete(this->values);
+        }
+        this->values = dst;
+        this->tags = dst2;
+    }
+    if (this->sp >= 0)
+    {
+        this->SetCellType(tag, this->sp);
+        this->sp++;
+    }
+}
+
+// From src/Scripting/0x00A2D4E0_CVirtualMachineStack_CopyValue.cpp
+// FUNCTION: 0x00A2D4E0
+void CVirtualMachineStack::CopyValue(int tag, void *source, void *destination)
+{
+    void *pvVar1;
+    if (tag == 5 || tag == 0x60)
+    {
+        *(ECBase::ECString **)destination = new ECBase::ECString(**(ECBase::ECString **)source);
+        return;
+    }
+    else if ((unsigned)(tag - 0x10) <= 9)
+    {
+        CVirtualMachineCmdImplementer *impl = this->owner->implementer;
+        pvVar1 = impl->CopyGameDefinedStructure(tag - 0x10, *(void **)source);
+    }
+    else
+    {
+        if ((tag >= 0x40 && tag <= 0x59) || tag == 0x44)
+        {
+            void *sa = new ScriptArray(*(*(ScriptArray **)source));
+            *(void **)destination = sa;
+            return;
+        }
+        void *v = *(void **)source;
+        *(void **)destination = v;
+        return;
+    }
+    *(void **)destination = pvVar1;
+}
+
+// From src/Scripting/0x00A2D610_CVirtualMachineStack_CopyCellValue.cpp
+// FUNCTION: 0x00A2D610
+void CVirtualMachineStack::CopyCellValue(int sourceIndex, int destIndex, void *sourceStack)
+{
+    if (sourceStack == 0)
+    {
+        sourceStack = this;
+    }
+    CVirtualMachineStack *src = (CVirtualMachineStack *)sourceStack;
+    CopyValue(src->tags[sourceIndex], src->values + sourceIndex, this->values + destIndex);
 }
 
 // From src/Scripting/0x00A2D650_CVirtualMachine_StackPushInteger.cpp
@@ -248,6 +745,45 @@ void CVirtualMachine::RunDebugSession(void *programCounter)
     delete dbg;
 }
 
+// From src/Scripting/0x00A2DB10_ScriptStackValue_ScriptStackValue.cpp
+// FUNCTION: 0x00A2DB10
+void ScriptStackValue::Init(int tag, void *source, CVirtualMachineStack *ownerStack)
+{
+    this->tag = tag;
+    this->owner = ownerStack;
+    ownerStack->CopyValue(tag, source, &this->value);
+}
+
+// FUNCTION: 0x00A2DB80
+int ScriptArray::Size()
+{
+    switch (type)
+    {
+    case kInt:
+        return InlineVectorSize(GetIntVector());
+    case kFloat:
+        return InlineVectorSize(GetFloatVector());
+    case kObject:
+        return InlineVectorSize(GetObjectVector());
+    case kString:
+        return InlineVectorSize(GetStringVector());
+    case kResource:
+        return InlineVectorSize(GetResourceVector());
+    case kStructure + 0:
+    case kStructure + 1:
+    case kStructure + 2:
+    case kStructure + 3:
+    case kStructure + 4:
+    case kStructure + 5:
+    case kStructure + 6:
+    case kStructure + 7:
+    case kStructure + 8:
+    case kStructure + 9:
+        return InlineVectorSize(GetStructureVector());
+    }
+    return 0;
+}
+
 // From src/Scripting/0x00A2DC10_CVirtualMachine_LoadScript.cpp
 // FUNCTION: 0x00A2DC10
 int CVirtualMachine::LoadScript(ECBase::ECString *scriptName)
@@ -331,6 +867,161 @@ int CVirtualMachine::PushScript(CVirtualMachineScript *scriptState)
     return 0;
 }
 
+// FUNCTION: 0x00A2E3E0
+ScriptArray::ScriptArray(const IntArray *source)
+{
+    type = kInt;
+    ints = new ScriptArrayRef<IntArray>(new IntArray(*source));
+}
+
+// FUNCTION: 0x00A2E490
+ScriptArray::ScriptArray(const ObjectArray *source)
+{
+    type = kObject;
+    objects = new ScriptArrayRef<ObjectArray>(new ObjectArray(*source));
+}
+
+// FUNCTION: 0x00A2E5B0
+ScriptArray::ScriptArray(const StringArray *source)
+{
+    type = kString;
+    strings = new ScriptArrayRef<StringArray>(new StringArray(*source));
+}
+
+// FUNCTION: 0x00A2E660
+ScriptArray::ScriptArray(int structureType, const StructureArray *source)
+{
+    type = structureType + kStructure;
+    structures = new ScriptArrayRef<StructureArray>(new StructureArray(*source));
+}
+
+// FUNCTION: 0x00A2E830
+ScriptArray::~ScriptArray()
+{
+    switch (type)
+    {
+    case kInt:
+        delete ints;
+        break;
+    case kFloat:
+        delete floats;
+        break;
+    case kString:
+        if (strings != 0)
+        {
+            if (*strings->refCount == 1)
+                strings->elements->DeleteAll(false);
+            delete strings;
+        }
+        break;
+    case kResource:
+        if (resources != 0)
+        {
+            if (*resources->refCount == 1)
+                resources->elements->DeleteAll(false);
+            delete resources;
+        }
+        break;
+    case kObject:
+        delete objects;
+        break;
+    case kStructure + 0:
+    case kStructure + 1:
+    case kStructure + 2:
+    case kStructure + 3:
+    case kStructure + 4:
+    case kStructure + 5:
+    case kStructure + 6:
+    case kStructure + 7:
+    case kStructure + 8:
+    case kStructure + 9:
+        delete structures;
+        break;
+    }
+}
+
+// FUNCTION: 0x00A2E920
+ScriptArray::ScriptArray(int arrayType)
+{
+    type = arrayType;
+    ints = 0;
+    switch (arrayType)
+    {
+    case kInt:
+        ints = new ScriptArrayRef<IntArray>(new IntArray());
+        break;
+    case kFloat:
+        floats = new ScriptArrayRef<FloatArray>(new FloatArray());
+        break;
+    case kObject:
+        objects = new ScriptArrayRef<ObjectArray>(new ObjectArray());
+        break;
+    case kString:
+        strings = new ScriptArrayRef<StringArray>(new StringArray());
+        break;
+    case kResource:
+        resources = new ScriptArrayRef<ResourceArray>(new ResourceArray());
+        break;
+    case kStructure + 0:
+    case kStructure + 1:
+    case kStructure + 2:
+    case kStructure + 3:
+    case kStructure + 4:
+    case kStructure + 5:
+    case kStructure + 6:
+    case kStructure + 7:
+    case kStructure + 8:
+    case kStructure + 9:
+        structures = new ScriptArrayRef<StructureArray>(new StructureArray());
+        break;
+    }
+}
+
+// FUNCTION: 0x00A2EC20
+int CVirtualMachineStack::WriteArrayElement(int valueIndex, int arrayIndex, unsigned int element, int unused)
+{
+    CVirtualMachine *vm;
+    if (valueIndex >= 0 && arrayIndex >= 0 && (vm = owner) != 0 && arrayIndex != sp)
+    {
+        if (element <= 0x400)
+        {
+            const int *savedValues = values;
+            ScriptArray *array = reinterpret_cast<ScriptArray *>(savedValues[arrayIndex]);
+            int valueType = tags[valueIndex];
+            int elementType = ScriptArray::ElementType(tags[arrayIndex]);
+            if (valueType == elementType)
+            {
+                return WriteTypedArrayElement(this, array, elementType, savedValues, vm, valueIndex, element);
+            }
+        }
+        else
+        {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+// FUNCTION: 0x00A2EFD0
+ScriptCache::ScriptCache(ECBase::ECString *path) : preloaded(0), extension()
+{
+    extension = *path;
+}
+
+// FUNCTION: 0x00A2F040
+void ScriptCache::Preload(ECBase::ECString *name)
+{
+    ECBase::ECString tmp;
+    const wchar_t *ext = extension.c_str();
+    const wchar_t *nm = name->c_str();
+    ECBase::ECString::Format(&tmp, L"%ls%ls", nm, ext);
+    Resources res = Resources::FindNoWait(tmp, DAT_00AF0468);
+    if (res.resource != 0)
+    {
+        preloaded.push_back(res);
+    }
+}
+
 // From src/Scripting/0x00A2F140_CVirtualMachine_StackPushNewArray.cpp
 // FUNCTION: 0x00A2F140
 int CVirtualMachine::StackPushNewArray(int arrayType)
@@ -340,6 +1031,109 @@ int CVirtualMachine::StackPushNewArray(int arrayType)
     ScriptArray *arr = new ScriptArray(arrayType);
     stack.values[idx - 1] = (int)arr;
     return 1;
+}
+
+// FUNCTION: 0x00A2F1D0
+void __stdcall ScriptArray::Delete(ScriptArray *array)
+{
+    delete array;
+}
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
+// FUNCTION: 0x00A2F1F0
+ScriptCache::~ScriptCache()
+{
+    preloaded.Clear();
+}
+
+// From src/Scripting/0x00A2F260_CVirtualMachineStack_FreeCellValue.cpp
+// FUNCTION: 0x00A2F260
+void CVirtualMachineStack::FreeCellValue(int type, void **cell)
+{
+    if (type == 5 || type == 0x60)
+    {
+        void *p = *cell;
+        if (p != 0)
+        {
+            delete (ECBase::ECString *)p;
+            *cell = 0;
+        }
+    }
+    else
+    {
+        if ((unsigned)(type - 0x10) <= 9)
+        {
+            if (*cell != 0)
+            {
+                CVirtualMachineCmdImplementer *impl = this->owner->implementer;
+                impl->DestroyGameDefinedStructure(type - 0x10, *cell);
+            }
+            *cell = 0;
+            return;
+        }
+        if ((type >= 0x40 && type <= 0x59) || type == 0x44)
+        {
+            if (*cell != 0)
+            {
+                ScriptArray::Delete((ScriptArray *)*cell);
+            }
+            *cell = 0;
+            return;
+        }
+    }
+}
+
+// From src/Scripting/0x00A2F300_CVirtualMachineStack_ClearCell.cpp
+// FUNCTION: 0x00A2F300
+void CVirtualMachineStack::ClearCell(int index)
+{
+    FreeCellValue(this->tags[index], (void **)(this->values + index));
+    this->tags[index] = 0;
+}
+
+// From src/Scripting/0x00A2F330_CVirtualMachineStack_Clear.cpp
+// FUNCTION: 0x00A2F330
+void CVirtualMachineStack::Clear()
+{
+    if (this->tags != 0 && this->values != 0)
+    {
+        int index = this->sp;
+        while (index = index - 1, index >= 0)
+        {
+            this->ClearCell(index);
+        }
+    }
+    this->bp = 0;
+    this->sp = 0;
+    this->capacity = 0;
+    if (this->tags != 0)
+    {
+        ::operator delete(this->tags);
+        this->tags = 0;
+    }
+    if (this->values != 0)
+    {
+        ::operator delete(this->values);
+        this->values = 0;
+    }
+}
+
+// From src/Scripting/0x00A2F390_CVirtualMachineStack_Truncate.cpp
+// FUNCTION: 0x00A2F390
+void CVirtualMachineStack::Truncate(int count)
+{
+    int top = this->sp;
+    if (count < top)
+    {
+        int i = top - 1;
+        while (i >= count)
+        {
+            ClearCell(i);
+            i = i - 1;
+        }
+        this->sp = count;
+    }
 }
 
 // From src/Scripting/0x00A2F3C0_CVirtualMachine_StackPopInteger.cpp
@@ -531,6 +1325,210 @@ int CVirtualMachine::StackPopCells(int count)
     return 0;
 }
 
+// From src/Scripting/0x00A2F7C0_ScriptStackValue_ScriptStackValue.cpp
+// FUNCTION: 0x00A2F7C0
+ScriptStackValue::~ScriptStackValue()
+{
+    if (owner != 0)
+    {
+        owner->FreeCellValue(tag, &value);
+    }
+}
+
+// The stack's destructor (a jump to Clear), emitted out of line.
+// FUNCTION: 0x00A2F7E0 CVirtualMachineStack::~CVirtualMachineStack
+
+// From src/Scripting/0x00A2F7F0_CVirtualMachineStack_CopyCell.cpp
+// FUNCTION: 0x00A2F7F0
+void CVirtualMachineStack::CopyCell(int sourceCell, int destinationCell)
+{
+    if (sourceCell >= 0 && destinationCell >= 0 && this->owner != 0)
+    {
+        if (destinationCell == this->sp)
+        {
+            this->PushCell(this->tags[sourceCell]);
+        }
+        this->ClearCell(destinationCell);
+        this->tags[destinationCell] = this->tags[sourceCell];
+        this->CopyCellValue(sourceCell, destinationCell, 0);
+    }
+}
+
+// From src/Scripting/0x00A2F840_CVirtualMachineStack_ReadArrayElement.cpp
+// FUNCTION: 0x00A2F840
+int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, unsigned int elementIndex,
+                                           int sizeInCells)
+{
+    if (arrayCell >= 0 && destinationCell >= 0 && owner != 0)
+    {
+        ScriptArray *arr = (ScriptArray *)values[arrayCell];
+        int elemType = ScriptArray::ElementType(tags[arrayCell]);
+        if (destinationCell == sp)
+            PushCell(elemType);
+        ClearCell(destinationCell);
+        SetCellType(elemType, destinationCell);
+        int destType = tags[destinationCell];
+        if (elementIndex <= 0x400)
+        {
+            if (elemType == destType)
+            {
+                switch (destType)
+                {
+                case 3: {
+                    ScriptArray::IntArray *v = arr->GetIntVector();
+                    if (v && elementIndex < v->size())
+                        values[destinationCell] = *(int *)v->At(elementIndex);
+                    break;
+                }
+                case 4: {
+                    ScriptArray::FloatArray *v = arr->GetFloatVector();
+                    if (v && elementIndex < v->size())
+                        ((float *)values)[destinationCell] = *(float *)v->At(elementIndex);
+                    break;
+                }
+                case 6: {
+                    ScriptArray::ObjectArray *v = arr->GetObjectVector();
+                    if (v && elementIndex < v->size())
+                        values[destinationCell] = *(unsigned int *)v->At(elementIndex);
+                    break;
+                }
+                case 5: {
+                    ScriptArray::StringArray *v = arr->GetStringVector();
+                    if (v && elementIndex < v->size())
+                    {
+                        ECBase::PoolString *s = new ECBase::PoolString(**(ECBase::PoolString **)v->At(elementIndex));
+                        ((ECBase::PoolString **)values)[destinationCell] = s;
+                        break;
+                    }
+                    ((ECBase::ECString **)values)[destinationCell] = new ECBase::ECString("");
+                    return 1;
+                }
+                case 0x60: {
+                    ScriptArray::ResourceArray *v = arr->GetResourceVector();
+                    if (v && elementIndex < v->size())
+                    {
+                        ((ECBase::PoolString **)values)[destinationCell] = new ECBase::ECString(
+                            static_cast<const ECBase::PoolString &>(**(ECBase::ECString **)v->At(elementIndex)));
+                        break;
+                    }
+                    ((ECBase::ECString **)values)[destinationCell] = new ECBase::ECString("");
+                    break;
+                }
+                case 0x10:
+                case 0x11:
+                case 0x12:
+                case 0x13:
+                case 0x14:
+                case 0x15:
+                case 0x16:
+                case 0x17:
+                case 0x18:
+                case 0x19: {
+                    ScriptArray::StructureArray *v = arr->GetStructureVector();
+                    if (v)
+                    {
+                        int val = 0;
+                        if (elementIndex < v->size())
+                        {
+                            CVirtualMachineCmdImplementer *impl = owner->implementer;
+                            typedef void *(__thiscall * CopyStructure)(CVirtualMachineCmdImplementer *, int, void *);
+                            CopyStructure *copy = *(CopyStructure **)impl + 8;
+                            val =
+                                (int)(*copy)(impl, destType - 0x10,
+                                             *(void **)((ScriptArray::StructureArray *volatile &)v)->At(elementIndex));
+                        }
+                        ((volatile int *)values)[destinationCell] = val;
+                    }
+                    break;
+                }
+                }
+            }
+        }
+        else
+            return 0;
+    }
+    return 1;
+}
+
+// From src/Scripting/0x00A2FB90_CVirtualMachineStack_SaveStack.cpp
+// FUNCTION: 0x00A2FB90
+void CVirtualMachineStack::SaveStack(CVirtualMachineStack *param_1, int param_2, int param_3)
+{
+    unsigned int uVar2;
+    int *piVar3;
+    int iVar1;
+
+    this->Clear();
+    param_2 = param_2 >> 2;
+    param_3 = param_3 >> 2;
+    this->tags = 0;
+    this->values = 0;
+    this->capacity = 0;
+    this->bp = 0;
+    this->sp = 0;
+    if (param_2 == 0 && param_3 == 0)
+    {
+        param_3 = param_1->bp;
+        param_2 = param_1->sp - param_3;
+    }
+    if (param_3 > 0x10000)
+    {
+        param_3 = 0x10000;
+    }
+    else if (param_3 < 0)
+    {
+        param_3 = 0;
+    }
+    iVar1 = param_1->bp;
+    if (iVar1 < param_3)
+    {
+        param_3 = iVar1;
+    }
+    if (param_2 > 0x10000)
+    {
+        param_2 = 0x10000;
+    }
+    else if (param_2 < 0)
+    {
+        param_2 = 0;
+    }
+    if (iVar1 < param_3)
+    {
+        param_3 = iVar1;
+    }
+    int total = param_2;
+    total += param_3;
+    if (total != 0)
+    {
+        int cap = total + 0x10;
+        this->tags = new int[cap];
+        this->values = new int[cap];
+        this->capacity = cap;
+        this->sp = total;
+        this->bp = param_3;
+        memcpy(this->tags + param_3, (void *)((int)param_1->tags + (param_1->sp - param_2) * 4), param_2 * 4);
+        memcpy(this->tags, (void *)((int)param_1->tags + (param_1->bp - param_3) * 4), param_3 * 4);
+        int index = 0;
+        if (0 < param_3)
+        {
+            do
+            {
+                this->CopyCellValue((param_1->bp - param_3) + index, index, param_1);
+                index = index + 1;
+            } while (index < param_3);
+        }
+        param_3 = 0;
+        if (0 < param_2)
+        {
+            do
+            {
+                this->CopyCellValue((param_1->sp - param_2) + param_3, this->bp + param_3, param_1);
+                param_3 = param_3 + 1;
+            } while (param_3 < param_2);
+        }
+    }
+}
+
 // From src/Scripting/0x00A2FD10_CVirtualMachine_StackPopCommand.cpp
 // FUNCTION: 0x00A2FD10
 int CVirtualMachine::StackPopCommand(CVirtualMachineScript **out)
@@ -551,6 +1549,35 @@ int CVirtualMachine::StackPopCommand(CVirtualMachineScript **out)
     for (int i = 0; i < 128; ++i)
         (*out)->savedReturnAddresses[i] = returnAddresses[i];
     return 1;
+}
+
+// From src/Scripting/0x00A2FE90_CVirtualMachineScript_Clear.cpp
+// FUNCTION: 0x00A2FE90
+void CVirtualMachineScript::Clear()
+{
+    CVirtualMachineStack *stack = savedStack;
+    if (stack != 0)
+    {
+        stack->Clear();
+        ::operator delete(stack);
+        savedStack = 0;
+    }
+    if (resourceHandle.resource != 0)
+    {
+        ((Resources *)&resourceHandle)->Release();
+    }
+    code = 0;
+    savedSp = 0;
+    scriptFlags = 0;
+    codeSize = 0;
+    startAddress = 0xd;
+}
+
+// From src/Scripting/0x00A2FEF0_CVirtualMachineScript_CVirtualMachineScript.cpp
+// FUNCTION: 0x00A2FEF0
+CVirtualMachineScript::~CVirtualMachineScript()
+{
+    Clear();
 }
 
 // From src/Scripting/0x00A2FF60_CVirtualMachine_CVirtualMachine.cpp
@@ -610,10 +1637,12 @@ void CVirtualMachine::DeleteScript(CVirtualMachineScript *script)
             << 8) +                                                                                                    \
            (((const char *)(p))[(o) + 3] & 0xff)))
 #define ReadBE16(p, o) ((short)(((unsigned short)(p)[o] << 8) ^ (unsigned short)(p)[(o) + 1]))
+
 template <> inline __declspec(noinline) void std::vector<char>::resize(size_type count)
 {
     resize(count, value_type());
 }
+
 template <> inline __declspec(noinline) void ECBase::ECDynArray<char>::ReserveIfAboveSize(unsigned int count)
 {
     if (count > this->size())
@@ -2021,9 +3050,6 @@ int CVirtualMachine::RunScriptSituation(void **savedScript, int a, int b)
     ::operator delete(savedScript);
     return 0;
 }
-
-// The stack's destructor (a jump to Clear), emitted out of line.
-// FUNCTION: 0x00A2F7E0 CVirtualMachineStack::~CVirtualMachineStack
 
 // folded in the exe with Stub::GetDword_0x0 (0x004621C0)
 ScriptVariableNames *CVirtualMachine::GetDword_0x0()

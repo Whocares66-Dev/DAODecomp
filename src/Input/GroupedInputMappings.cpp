@@ -53,6 +53,41 @@ inline IniFile::~IniFile()
     Clear();
 }
 
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "Messages/Private/MessageHandler.h"
+
+Eclipse::GroupedInputMappings *g_groupedInputMappings;
+
+inline Messages::Private::MessageHandler::MessageHandler()
+{
+}
+
+#include <string.h>
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "Graphics/DeviceStatePair.h"
+#include "TexManager/TexturePool.h"
+#include "GFxMovieView.h"
+#include "GuiMovieEntry.h"
+#include "GraphicsStructures/ClothAttachment.h"
+#include "SmartData/TokenPath.h"
+#include "Gff4/ListReader.h"
+#include "CCArea.h"
+#include "MapTrail.h"
+#include "EC/Cutscene/Actor.h"
+#include "D3DDriver/ShaderMember.h"
+#include "Math/Vector3.h"
+#include "Multithreading/SynchSafePointer.h"
+#include "Graphics/Material.h"
+#include "EC/Cutscene/Actor/ActionFrameBufferEffect.h"
+#include "Resource.h"
+
+// The array members the units that call them declare out of line (body-less `template<>` declarations) and the exe
+// emits as one COMDAT per element type. Explicit instantiations of the template's own bodies; where the exe's
+// default element differs from what the compiler builds for T() the body is written out.
+
+using namespace ECBase;
+
 // FUNCTION: 0x00891100
 int Input::IsKeyValidForBinding(int *index, unsigned int *word)
 {
@@ -242,6 +277,12 @@ int *Input::AxisPair(int *out, int *key)
     out[0] = 0;
     return out;
 }
+
+// FUNCTION: 0x00892790
+// Inline linkage keeps VC8 from propagating the callee's register usage into
+// RegisterClass 0x00895310.
+inline __declspec(noinline) Messages::ClassInfo *Eclipse::GroupedInputMappings::StaticClassInfo(){
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())}
 
 // FUNCTION: 0x008927F0
 ECBase::ECString Eclipse::GroupedInputMappings::GroupedInputs::GetName()
@@ -905,6 +946,29 @@ Eclipse::GroupedInputMappings::GroupedInputs::~GroupedInputs()
     RemoveNamedMember(attr, L"RemappingSecondary");
 }
 
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<D3DDriver::ShaderMember> &v, unsigned int n)
+{
+    v.resize(n);
+}
+
+} // namespace ECBase
+
+template ECDynArray<D3DDriver::ShaderMember>::ECDynArray(unsigned int);
+
+// FUNCTION: 0x008940D0 ECBase::ECDynArray<Eclipse::GroupedInputMappings::Mapping>::ECDynArray
+// the default element is left as the stack has it
+namespace ECBase
+{
+template <>
+__forceinline void ECDynArrayResizeDefault(std::vector<Eclipse::GroupedInputMappings::Mapping> &v, unsigned int n)
+{
+    Eclipse::GroupedInputMappings::Mapping element;
+    v.resize(n, element);
+}
+} // namespace ECBase
+
 // From src/Input/0x00894140_Eclipse_GroupedInputMappings_GroupedInputs_GroupedInputs.cpp
 // The member names reach the table as temporaries built from their literals.
 static __forceinline void RegisterNamedMember(SmartData::IAttribute *owner, void *member, ECBase::ECString name)
@@ -954,6 +1018,24 @@ void Eclipse::GroupedInputMappings::GroupedInputs::AddInputBindingEntries(int *i
     m.inputIndex = *index1;
     m.isMapper = false;
     secondKeyMappings.push_back(m);
+}
+
+// From src/Input/0x00894530_Eclipse_GroupedInputMappings_AddAction.cpp
+
+// FUNCTION: 0x00894530
+void Eclipse::GroupedInputMappings::AddAction(const ECBase::ECString &key, const LocString &desc, bool valid,
+                                              bool hidden)
+{
+    SmartData::IAttribute &members = attrMap;
+    ECBase::ECString *name = const_cast<ECBase::ECString *>(&key);
+    if (!static_cast<unsigned char>(members.HasMember(members.GetMemberId(name))))
+    {
+        actions.Add(new GroupedInputs(key, const_cast<LocString *>(&desc), valid, hidden));
+        SmartData::IAttribute *member = static_cast<SmartData::IAttribute *>(actions.Back());
+        unsigned int crc = Crc32Wide(name->c_str(), name->size());
+        members.AddMember(crc, member);
+        members.SetMemberName(name, crc);
+    }
 }
 
 // The lookup by id goes through the slot-0 vcall thunk (a pointer to the
@@ -1020,6 +1102,90 @@ bool Eclipse::GroupedInputMappings::HandleMessage_DisableKeyRemappingMessage(voi
     InputMapper::Get()->remapping = 0;
     name.Assign(L"");
     return true;
+}
+
+namespace
+{
+template <class Method> struct HandlerPointer
+{
+    Method function;
+    int adjustment;
+};
+
+template <class Method> __forceinline void SetHandler(Messages::Private::MessageHandler &handler, Method method)
+{
+    typedef bool (Messages::Private::Target::*TargetMethod)(void *);
+    union {
+        Method source;
+        HandlerPointer<TargetMethod> target;
+    } pointer;
+    pointer.source = method;
+    *reinterpret_cast<HandlerPointer<TargetMethod> *>(&handler.handlerFn) = pointer.target;
+}
+
+} // namespace
+
+typedef Messages::Private::MemberFunctionMessageHandler<Eclipse::GroupedInputMappings, EnableKeyRemappingMessage,
+                                                        &Eclipse::GroupedInputMappings::HandleMessage>
+    EnableHandler;
+
+typedef Messages::Private::MemberFunctionMessageHandler<Eclipse::GroupedInputMappings, DisableKeyRemappingMessage,
+                                                        &Eclipse::GroupedInputMappings::HandleMessage>
+    DisableHandler;
+
+typedef Messages::Private::MemberFunctionMessageHandler<Eclipse::GroupedInputMappings, RawInputMessage,
+                                                        &Eclipse::GroupedInputMappings::HandleMessage>
+    RawHandler;
+
+template <> inline EnableHandler::MemberFunctionMessageHandler()
+{
+    SetHandler(*this, &Eclipse::GroupedInputMappings::HandleMessage_EnableKeyRemappingMessage);
+}
+
+template <> inline DisableHandler::MemberFunctionMessageHandler()
+{
+    SetHandler(*this, &Eclipse::GroupedInputMappings::HandleMessage_DisableKeyRemappingMessage);
+}
+
+template <> inline RawHandler::MemberFunctionMessageHandler()
+{
+    SetHandler(*this, &Eclipse::GroupedInputMappings::HandleRawInput);
+}
+
+// FUNCTION: 0x008948F0
+void Eclipse::GroupedInputMappings::RegisterHandler_EnableKeyRemappingMessage()
+{
+    EnableHandler *handler = new EnableHandler();
+    if ((EnableKeyRemappingMessage::GetType::s_guard & 1) == 0)
+    {
+        EnableKeyRemappingMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        EnableKeyRemappingMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &EnableKeyRemappingMessage::s_classInfo,
+                                                        handler);
+}
+
+// FUNCTION: 0x00894970
+void Eclipse::GroupedInputMappings::RegisterHandler_DisableKeyRemappingMessage()
+{
+    DisableHandler *handler = new DisableHandler();
+    if ((DisableKeyRemappingMessage::GetType::s_guard & 1) == 0)
+    {
+        DisableKeyRemappingMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        DisableKeyRemappingMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &DisableKeyRemappingMessage::s_classInfo,
+                                                        handler);
 }
 
 // From src/Input/0x008949F0_Eclipse_GroupedInputMappings_GroupedInputMappings.cpp
@@ -1125,6 +1291,23 @@ bool Eclipse::GroupedInputMappings::HandleRawInput(unsigned int param)
         }
     }
     return true;
+}
+
+// FUNCTION: 0x00895090
+void Eclipse::GroupedInputMappings::RegisterHandler_RawInputMessage()
+{
+    RawHandler *handler = new RawHandler();
+    if ((RawInputMessage::GetType::s_guard & 1) == 0)
+    {
+        RawInputMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        RawInputMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &RawInputMessage::s_classInfo, handler);
 }
 
 // FUNCTION: 0x008951B0
@@ -1249,3 +1432,14 @@ void Eclipse::GroupedInputMappings::SaveToConfig(const ECBase::ECString &fileNam
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"
+
+// From src/Input/0x00895DC0_Eclipse_GroupedInputMappings_Get.cpp
+// FUNCTION: 0x00895DC0
+Eclipse::GroupedInputMappings *Eclipse::GroupedInputMappings::Get()
+{
+    if (g_groupedInputMappings == 0)
+    {
+        g_groupedInputMappings = new GroupedInputMappings();
+    }
+    return g_groupedInputMappings;
+}
