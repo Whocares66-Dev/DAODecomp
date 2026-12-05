@@ -1425,6 +1425,25 @@ def pure_order_file(
             row[0] = far
             stats["duplicate non-folding claimant at proven address, moved to end"] += 1
 
+    # /OPT:ICF folds a class whatever /ORDER lists, and keeps a member of its own choosing (not
+    # the first listed, not the first object); the folded body goes where that member is listed,
+    # or after every listed COMDAT when it is not listed (dev/order-icf-audit.md). So a fold class
+    # is listed whole or not at all: a class the rules above listed only in part (library-member
+    # rows keep their place while their non-member twins go to the end) is listed whole, at its
+    # listed lead.
+    listed_at = {}
+    for row in rows:
+        if row[0] != far:
+            c = cls.get(row[3], row[3])
+            if c not in listed_at or row[:3] < listed_at[c]:
+                listed_at[c] = row[:3]
+    for row in rows:
+        if row[0] == far:
+            c = cls.get(row[3], row[3])
+            if c in listed_at:
+                row[0:3] = listed_at[c]
+                stats["fold class listed in part: member listed with the rest"] += 1
+
     rows.sort()
     (path.parent / "order-proven.json").write_text(
         json.dumps(
