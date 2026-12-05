@@ -3,12 +3,6 @@
 // PartyPickerEntry declares no destructor: the compiler-generated one (no
 // vftable stores, as in the exe) is emitted here.
 
-// FUNCTION: 0x00630EA0 PartyPickerEntry::~PartyPickerEntry
-void EmitPartyPickerEntryDestructor(PartyPickerEntry *object)
-{
-    object->PartyPickerEntry::~PartyPickerEntry();
-}
-
 // From src/GUI/0x00630B80_PartyPickerEntry_PartyPickerEntry.cpp
 
 template <>
@@ -24,4 +18,10 @@ PartyPickerEntry::PartyPickerEntry()
     AddNamedMember(L"State", &wantState);
     AddNamedMember(L"Name", &name);
     AddNamedMember(L"Creature", &creature);
+}
+
+// FUNCTION: 0x00630EA0 PartyPickerEntry::~PartyPickerEntry
+void EmitPartyPickerEntryDestructor(PartyPickerEntry *object)
+{
+    object->PartyPickerEntry::~PartyPickerEntry();
 }

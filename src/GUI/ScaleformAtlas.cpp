@@ -19,20 +19,34 @@
 #include "EC/WorldTimer.h"
 
 typedef stdext::hash_map<ECBase::ECString, GUI::AtlasEntry> AtlasEntryTable;
+
 typedef stdext::_Hmap_traits<ECBase::ECString, GUI::AtlasEntry, AtlasEntryTable::key_compare,
                              AtlasEntryTable::allocator_type, false>
     AtlasEntryTraits;
+
 template <> __forceinline AtlasEntryTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
-// FUNCTION: 0x00523690 stdext::_Hash<GUI::AtlasEntry>::_Hash
-// FUNCTION: 0x00523710 StringMap<GUI::AtlasEntry,ECBase::ECString>::StringMap
-template <>
-StringMap<GUI::AtlasEntry, ECBase::ECString>::StringMap(GUI::AtlasEntry value)
-    : map(Map::key_compare(), Map::allocator_type())
+template <> StringMap<GUI::AtlasEntry, ECBase::ECString>::StringMap(GUI::AtlasEntry value);
+
+template <> inline __declspec(noinline) bool std::vector<unsigned int>::empty() const
 {
-    defaultValue = value;
+    return size() == 0;
+}
+
+template <> inline __declspec(noinline) bool std::vector<void *>::empty() const
+{
+    return size() == 0;
+}
+
+// From src/GUI/0x005234E0_GUI_ScaleformAtlas_LoadAtlasFile.cpp
+// FUNCTION: 0x005234E0
+bool GUI::ScaleformAtlas::LoadAtlasFile(const ECBase::ECString &xmlName)
+{
+    ScaleformAtlasReader reader(const_cast<ECBase::ECString *>(&xmlName), this, &textureNames);
+    bool result = reader.ParseAtlas();
+    return result;
 }
 
 namespace Math
@@ -42,7 +56,6 @@ float __stdcall Lerp(float a, float b, float t);
 float __stdcall InverseLerp(float a, float b, float c);
 
 } // namespace Math
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern GUI::ScaleformManager *g_scaleformManager;
@@ -99,37 +112,9 @@ typedef Map<unsigned int, Floaty *> FloatyMap;
 
 typedef FloatyMap::Tree FloatyTree;
 
-template <> inline __declspec(noinline) bool std::vector<unsigned int>::empty() const
-{
-    return size() == 0;
-}
-
-template <> inline __declspec(noinline) bool std::vector<void *>::empty() const
-{
-    return size() == 0;
-}
-
-template __declspec(noinline) void std::vector<void *>::push_back(void *const &_Val);
-
-template __declspec(noinline) void std::vector<float>::push_back(const float &_Val);
-
-template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &_Val);
-
-template __declspec(noinline) unsigned int &std::map<unsigned int, unsigned int>::operator[](
-    const unsigned int &_Keyval);
-
 // The map walk through an "at end" predicate (negated at every use), and the
 // array data through a negated "is empty" predicate: same bytes as the plain
 // tests, but the forms the original's register choices need.
-
-// From src/GUI/0x005234E0_GUI_ScaleformAtlas_LoadAtlasFile.cpp
-// FUNCTION: 0x005234E0
-bool GUI::ScaleformAtlas::LoadAtlasFile(const ECBase::ECString &xmlName)
-{
-    ScaleformAtlasReader reader(const_cast<ECBase::ECString *>(&xmlName), this, &textureNames);
-    bool result = reader.ParseAtlas();
-    return result;
-}
 
 // From src/GUI/0x00523570_GUI_ScaleformAtlas_GetTextureNames.cpp
 // FUNCTION: 0x00523570
@@ -160,6 +145,24 @@ GUI::AtlasInfo GUI::ScaleformAtlas::Find(const ECBase::ECString &name)
 GUI::ScaleformAtlas::~ScaleformAtlas()
 {
 }
+
+// FUNCTION: 0x00523690 stdext::_Hash<GUI::AtlasEntry>::_Hash
+// FUNCTION: 0x00523710 StringMap<GUI::AtlasEntry,ECBase::ECString>::StringMap
+template <>
+StringMap<GUI::AtlasEntry, ECBase::ECString>::StringMap(GUI::AtlasEntry value)
+    : map(Map::key_compare(), Map::allocator_type())
+{
+    defaultValue = value;
+}
+
+template __declspec(noinline) unsigned int &std::map<unsigned int, unsigned int>::operator[](
+    const unsigned int &_Keyval);
+
+template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &_Val);
+
+template __declspec(noinline) void std::vector<float>::push_back(const float &_Val);
+
+template __declspec(noinline) void std::vector<void *>::push_back(void *const &_Val);
 
 // From src/GUI/0x005237A0_GUI_ScaleformAtlas_ScaleformAtlas.cpp
 // FUNCTION: 0x005237A0

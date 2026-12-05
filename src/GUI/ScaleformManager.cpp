@@ -64,21 +64,28 @@
 #include "SmartData/TokenManager.h"
 #include "Input/DeviceStates.h"
 #include "ECInput/RawInputWin32.h"
+
 namespace GUI
 {
 class __single_inheritance ScaleformManager;
-}
+
+} // namespace GUI
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern Eclipse::IGraphicsInternal *g_graphics;
+
 extern CClientExoApp *g_clientExoApp;
+
 extern ECBase::ECString g_emptyString;
 
 using Messages::ClassInfo;
 
 ClassInfo StopMovieMessage::s_classInfo = {-1, 0};
+
 unsigned int StopMovieMessage::GetType::s_guard;
+
 Messages::ClassInfo PlayMovieMessage::s_classInfo = {-1, 0};
+
 unsigned int PlayMovieMessage::GetType::s_guard;
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -86,6 +93,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 }
 
 template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;
+
 // ICF-folded with 0x004F7F00 (ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear).
 template void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >::Clear(bool release);
 
@@ -93,6 +101,7 @@ template <>
 inline __declspec(noinline) std::pair<std::multiset<GuiMovie *>::const_iterator, bool>::pair() : first(), second()
 {
 }
+
 template <> __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair() : first(), second()
 {
 }
@@ -1103,6 +1112,75 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonUpMe
     registry->Register(StaticClassInfo(), &GUICursorMiddleButtonUpMessage::s_classInfo, h);
 }
 
+// FUNCTION: 0x005143E0
+template <> bool WStringMap<GPtr<GFxMovieDef> >::Insert(const ECBase::ECString &key, const GPtr<GFxMovieDef> &value)
+{
+    return map.insert(Map::value_type(key, value)).second;
+}
+
+// FUNCTION: 0x00514460
+template <> bool WStringMap<GPtr<GFxMovieView> >::Insert(const ECBase::ECString &key, const GPtr<GFxMovieView> &value)
+{
+    return map.insert(Map::value_type(key, value)).second;
+}
+
+// FUNCTION: 0x005146E0
+GPtr<GFxMovieDef> GUI::ScaleformManager::GetMovieDef(const ECBase::ECString &name)
+{
+    ECBase::ECString path(name);
+    if (path.Right(4) != L".swf" && path.Right(4) != L".gfx")
+        path.append(L".swf");
+    if (movieDefs.map.find(name) != movieDefs.map.end())
+        return movieDefs.GetOrDefault(name);
+    GPtr<GFxMovieDef> created(*loader.CreateMovie(path.ToNarrow().c_str(), 0));
+    movieDefs.Insert(name, created);
+    return created;
+}
+
+static __forceinline GFxMovieView &DisableInvisibleAdvance(const GPtr<GFxMovieView> &view)
+{
+    if (view->IsNoInvisibleAdvanceFlagSet())
+        return *view;
+    _ReadWriteBarrier();
+    view->SetNoInvisibleAdvanceFlag(true);
+    return *view;
+}
+
+// FUNCTION: 0x00514940
+GPtr<GFxMovieView> GUI::ScaleformManager::CreateMovieView(const ECBase::ECString &name)
+{
+    GPtr<GFxMovieView> result;
+    if (running)
+    {
+        TexManager::TextureManager *textures = TexManager::TextureManager::Get();
+        textures->GetTexturePool()->DestroyFreeTextures(INT_MAX);
+        if (movieViews.map.find(name) != movieViews.map.end())
+        {
+            result = movieViews.GetOrDefault(name);
+        }
+        else
+        {
+            GPtr<GFxMovieDef> definition = GetMovieDef(name);
+            if (definition.GetPtr() != 0)
+            {
+                EclipseGFxImageInitializationVisitor visitor;
+                definition->VisitResources(&visitor);
+                GFxMovieView *view = definition->CreateInstance(false);
+                result.Clear();
+                result.GetRawRef() = view;
+                if (view != 0)
+                {
+                    DisableInvisibleAdvance(result).SetBackgroundAlpha(0.0f);
+                    result->SetViewAlignment(GFxMovieView::Align_Center);
+                    ResizeView(result.GetPtr());
+                    movieViews.Insert(name, result);
+                }
+            }
+        }
+    }
+    return result;
+}
+
 // From src/GUI/0x00514AF0_GUI_ScaleformManager_PreloadMovieDef.cpp
 // FUNCTION: 0x00514AF0
 void GUI::ScaleformManager::PreloadMovieDef(const ECBase::ECString &name)
@@ -1147,6 +1225,71 @@ bool GUI::ScaleformManager::HandleMessage_PlayMovieMessage(const ::PlayMovieMess
 {
     OpenMovie(-1, message.movieName, -1, 0);
     return true;
+}
+
+static __forceinline ECInput::RawInputWin32 *GetKeyboard()
+{
+    Input::DeviceStates *devices = static_cast<Input::DeviceStates *>(Input::DeviceStates::Get());
+    return static_cast<ECInput::RawInputWin32 *>(devices->GetRawInputDevice());
+}
+
+static __forceinline ECInput::TypedCharacter &CharacterAt(ECBase::ECDynArray<ECInput::TypedCharacter> &characters,
+                                                          unsigned index, ECInput::TypedCharacter &fallback)
+{
+    if (index < characters.InlineSize())
+        return characters.ElementAt(index);
+    return fallback;
+}
+
+// FUNCTION: 0x00514C90
+void GUI::ScaleformManager::SendKeysAndText()
+{
+    if (hoveredMovies.empty())
+        return;
+    GuiMovie *movie = hoveredMovies.Back();
+    if (!movie)
+        return;
+
+    static ECInput::TypedCharacter s_defaultChar = {0};
+    ECBase::ECDynArray<ECInput::TypedCharacter> characters(GetKeyboard()->GetTypedCharacters());
+    for (unsigned i = 0; i < characters.size(); ++i)
+    {
+        if (!CharacterAt(characters, i, s_defaultChar).value)
+            continue;
+        if (!keyboardFilter.empty() &&
+            keyboardFilter.find(CharacterAt(characters, i, s_defaultChar).value, 0) != ECBase::ECString::npos)
+            continue;
+        GFxCharEvent event(CharacterAt(characters, i, s_defaultChar).value);
+        movie->GetMovieView()->HandleEvent(event);
+    }
+
+    ECBase::ECDynArray<ECInput::WindowKeyEvent> keys(GetKeyboard()->GetWindowKeyEvents());
+    for (unsigned i = 0; i < keys.size(); ++i)
+    {
+        GFxKey::Code code = static_cast<GFxKey::Code>(MapKeyCode(keys[i].keyCode));
+        if (code != GFxKey::VoidSymbol)
+        {
+            GFxKeyEvent event(keys[i].state == 0x20000 ? GFxEvent::KeyDown : GFxEvent::KeyUp, code);
+            event.SpecialKeysState.SetShiftPressed((keys[i].modifiers >> 20) & 1);
+            event.SpecialKeysState.SetCtrlPressed((keys[i].modifiers >> 21) & 1);
+            event.SpecialKeysState.SetAltPressed((keys[i].modifiers >> 22) & 1);
+            event.SpecialKeysState.SetCapsToggled(false);
+            event.SpecialKeysState.SetNumToggled(false);
+            event.SpecialKeysState.SetScrollToggled(false);
+            movie->GetMovieView()->HandleEvent(event);
+        }
+    }
+}
+
+// From src/GUI/0x00515560_GUI_ScaleformManager_MoviesUnderPoint.cpp
+static __forceinline int ReadPointX(const int *p)
+{
+    return p[0];
+}
+
+static __forceinline int ReadPointY(const int *p)
+{
+    return p[1];
 }
 
 // From
@@ -1274,16 +1417,6 @@ void GUI::ScaleformManager::RemoveUnshownMovies()
         }
         delete *unshown.GetOrDefault(i);
     }
-}
-
-// From src/GUI/0x00515560_GUI_ScaleformManager_MoviesUnderPoint.cpp
-static __forceinline int ReadPointX(const int *p)
-{
-    return p[0];
-}
-static __forceinline int ReadPointY(const int *p)
-{
-    return p[1];
 }
 
 // FUNCTION: 0x00515560
@@ -1574,6 +1707,22 @@ void GUI::ScaleformManager::Update(float param_1, float param_2, bool param_3)
     s_updatePending = 0;
 }
 
+extern GUI::ScaleformManager *g_scaleformManager;
+
+// FUNCTION: 0x00517790
+GUI::ScaleformManager::ScaleformManager()
+    : loader(*new GFxFileOpener, *new GFxZlibSupport, *new GFxJpegSupport), shuttingDown(false), running(true),
+      unk16(false), movieDefs(GPtr<GFxMovieDef>()), movieViews(GPtr<GFxMovieView>()), movies(0), hoveredMovies(0),
+      draggedMovies(0), pressedMovie(0), enableDebugMovie(true), platform(ECBase::ECString()), sharedAtlasTextures(0),
+      iconAtlasTextures(0)
+{
+    g_scaleformManager = this;
+    SmartData::TokenManager::Get()->RegisterToken(L"Scaleform", &smartObject);
+    smartObject.AddNamedMember(L"EnableDebugMovie", &enableDebugMovie);
+    smartObject.AddNamedMember(L"Platform", &platform);
+    platform.Set(L"PC");
+}
+
 // From src/GUI/0x00517BF0_GUI_ScaleformManager_GetClassInfo.cpp
 // FUNCTION: 0x00517BF0
 Messages::ClassInfo *GUI::ScaleformManager::GetClassInfo()
@@ -1589,6 +1738,24 @@ void GUI::ScaleformManager::RegisterClass()
     {
         GUI::ScaleformManager::RegisterMessageHandlers();
     }
+}
+
+// FUNCTION: 0x00517C50
+GUI::ScaleformManager::ScaleformManager(const ScaleformManager &other)
+    : loader(*new GFxFileOpener, *new GFxZlibSupport, *new GFxJpegSupport), movieDefs(GPtr<GFxMovieDef>()),
+      movieViews(GPtr<GFxMovieView>()), movies(0), hoveredMovies(0), draggedMovies(0), enableDebugMovie(false),
+      platform(ECBase::ECString()), sharedAtlasTextures(0), iconAtlasTextures(0)
+{
+}
+
+// FUNCTION: 0x00517ED0
+GUI::ScaleformManager::~ScaleformManager()
+{
+    shuttingDown = true;
+    StopAllMovies();
+    movieViews.map.clear();
+    movieDefs.map.clear();
+    sharedAtlasTextures.Clear(false);
 }
 
 // From src/GUI/0x00518060_GUI_ScaleformManager_PreloadSharedAtlases.cpp
@@ -1627,6 +1794,8 @@ void GUI::ScaleformManager::ClearTextureList1F4()
     iconAtlasTextures.Clear(false);
 }
 
+Messages::ClassInfo GUI::ScaleformManager::s_classInfo = {-1, 0};
+
 // From src/GUI/0x005182D0_GUI_ScaleformManager_Clone.cpp
 // FUNCTION: 0x005182D0
 Messages::MessageReceiver *GUI::ScaleformManager::Clone()
@@ -1634,170 +1803,10 @@ Messages::MessageReceiver *GUI::ScaleformManager::Clone()
     return new ScaleformManager(*this);
 }
 
-extern GUI::ScaleformManager *g_scaleformManager;
-
-// FUNCTION: 0x00517790
-GUI::ScaleformManager::ScaleformManager()
-    : loader(*new GFxFileOpener, *new GFxZlibSupport, *new GFxJpegSupport), shuttingDown(false), running(true),
-      unk16(false), movieDefs(GPtr<GFxMovieDef>()), movieViews(GPtr<GFxMovieView>()), movies(0), hoveredMovies(0),
-      draggedMovies(0), pressedMovie(0), enableDebugMovie(true), platform(ECBase::ECString()), sharedAtlasTextures(0),
-      iconAtlasTextures(0)
-{
-    g_scaleformManager = this;
-    SmartData::TokenManager::Get()->RegisterToken(L"Scaleform", &smartObject);
-    smartObject.AddNamedMember(L"EnableDebugMovie", &enableDebugMovie);
-    smartObject.AddNamedMember(L"Platform", &platform);
-    platform.Set(L"PC");
-}
-
-// FUNCTION: 0x00517C50
-GUI::ScaleformManager::ScaleformManager(const ScaleformManager &other)
-    : loader(*new GFxFileOpener, *new GFxZlibSupport, *new GFxJpegSupport), movieDefs(GPtr<GFxMovieDef>()),
-      movieViews(GPtr<GFxMovieView>()), movies(0), hoveredMovies(0), draggedMovies(0), enableDebugMovie(false),
-      platform(ECBase::ECString()), sharedAtlasTextures(0), iconAtlasTextures(0)
-{
-}
-
-// FUNCTION: 0x00517ED0
-GUI::ScaleformManager::~ScaleformManager()
-{
-    shuttingDown = true;
-    StopAllMovies();
-    movieViews.map.clear();
-    movieDefs.map.clear();
-    sharedAtlasTextures.Clear(false);
-}
-
-// FUNCTION: 0x005143E0
-template <> bool WStringMap<GPtr<GFxMovieDef> >::Insert(const ECBase::ECString &key, const GPtr<GFxMovieDef> &value)
-{
-    return map.insert(Map::value_type(key, value)).second;
-}
-
-// FUNCTION: 0x00514460
-template <> bool WStringMap<GPtr<GFxMovieView> >::Insert(const ECBase::ECString &key, const GPtr<GFxMovieView> &value)
-{
-    return map.insert(Map::value_type(key, value)).second;
-}
-
-// FUNCTION: 0x005146E0
-GPtr<GFxMovieDef> GUI::ScaleformManager::GetMovieDef(const ECBase::ECString &name)
-{
-    ECBase::ECString path(name);
-    if (path.Right(4) != L".swf" && path.Right(4) != L".gfx")
-        path.append(L".swf");
-    if (movieDefs.map.find(name) != movieDefs.map.end())
-        return movieDefs.GetOrDefault(name);
-    GPtr<GFxMovieDef> created(*loader.CreateMovie(path.ToNarrow().c_str(), 0));
-    movieDefs.Insert(name, created);
-    return created;
-}
-
-static __forceinline GFxMovieView &DisableInvisibleAdvance(const GPtr<GFxMovieView> &view)
-{
-    if (view->IsNoInvisibleAdvanceFlagSet())
-        return *view;
-    _ReadWriteBarrier();
-    view->SetNoInvisibleAdvanceFlag(true);
-    return *view;
-}
-
-// FUNCTION: 0x00514940
-GPtr<GFxMovieView> GUI::ScaleformManager::CreateMovieView(const ECBase::ECString &name)
-{
-    GPtr<GFxMovieView> result;
-    if (running)
-    {
-        TexManager::TextureManager *textures = TexManager::TextureManager::Get();
-        textures->GetTexturePool()->DestroyFreeTextures(INT_MAX);
-        if (movieViews.map.find(name) != movieViews.map.end())
-        {
-            result = movieViews.GetOrDefault(name);
-        }
-        else
-        {
-            GPtr<GFxMovieDef> definition = GetMovieDef(name);
-            if (definition.GetPtr() != 0)
-            {
-                EclipseGFxImageInitializationVisitor visitor;
-                definition->VisitResources(&visitor);
-                GFxMovieView *view = definition->CreateInstance(false);
-                result.Clear();
-                result.GetRawRef() = view;
-                if (view != 0)
-                {
-                    DisableInvisibleAdvance(result).SetBackgroundAlpha(0.0f);
-                    result->SetViewAlignment(GFxMovieView::Align_Center);
-                    ResizeView(result.GetPtr());
-                    movieViews.Insert(name, result);
-                }
-            }
-        }
-    }
-    return result;
-}
-
-Messages::ClassInfo GUI::ScaleformManager::s_classInfo = {-1, 0};
-
-static __forceinline ECInput::RawInputWin32 *GetKeyboard()
-{
-    Input::DeviceStates *devices = static_cast<Input::DeviceStates *>(Input::DeviceStates::Get());
-    return static_cast<ECInput::RawInputWin32 *>(devices->GetRawInputDevice());
-}
-
-static __forceinline ECInput::TypedCharacter &CharacterAt(ECBase::ECDynArray<ECInput::TypedCharacter> &characters,
-                                                          unsigned index, ECInput::TypedCharacter &fallback)
-{
-    if (index < characters.InlineSize())
-        return characters.ElementAt(index);
-    return fallback;
-}
-
-// FUNCTION: 0x00514C90
-void GUI::ScaleformManager::SendKeysAndText()
-{
-    if (hoveredMovies.empty())
-        return;
-    GuiMovie *movie = hoveredMovies.Back();
-    if (!movie)
-        return;
-
-    static ECInput::TypedCharacter s_defaultChar = {0};
-    ECBase::ECDynArray<ECInput::TypedCharacter> characters(GetKeyboard()->GetTypedCharacters());
-    for (unsigned i = 0; i < characters.size(); ++i)
-    {
-        if (!CharacterAt(characters, i, s_defaultChar).value)
-            continue;
-        if (!keyboardFilter.empty() &&
-            keyboardFilter.find(CharacterAt(characters, i, s_defaultChar).value, 0) != ECBase::ECString::npos)
-            continue;
-        GFxCharEvent event(CharacterAt(characters, i, s_defaultChar).value);
-        movie->GetMovieView()->HandleEvent(event);
-    }
-
-    ECBase::ECDynArray<ECInput::WindowKeyEvent> keys(GetKeyboard()->GetWindowKeyEvents());
-    for (unsigned i = 0; i < keys.size(); ++i)
-    {
-        GFxKey::Code code = static_cast<GFxKey::Code>(MapKeyCode(keys[i].keyCode));
-        if (code != GFxKey::VoidSymbol)
-        {
-            GFxKeyEvent event(keys[i].state == 0x20000 ? GFxEvent::KeyDown : GFxEvent::KeyUp, code);
-            event.SpecialKeysState.SetShiftPressed((keys[i].modifiers >> 20) & 1);
-            event.SpecialKeysState.SetCtrlPressed((keys[i].modifiers >> 21) & 1);
-            event.SpecialKeysState.SetAltPressed((keys[i].modifiers >> 22) & 1);
-            event.SpecialKeysState.SetCapsToggled(false);
-            event.SpecialKeysState.SetNumToggled(false);
-            event.SpecialKeysState.SetScrollToggled(false);
-            movie->GetMovieView()->HandleEvent(event);
-        }
-    }
-}
-
-// Startup-constructed debug movie name (0x00C3134C; init 0x00ACF370, atexit 0x00AD5B70).
 #pragma bss_seg(push, ".bss$dbg")
 static ECBase::ECString s_debugMovieName(L"Debug");
-#pragma bss_seg(pop)
 
+#pragma bss_seg(pop)
 // the exe folds this trivial body with Stub::NoOp_12 (0x0048D0A0)
 void EclipseGFxLog::LogMessageVarg(LogMessageType, const char *, va_list)
 {
@@ -1811,12 +1820,15 @@ void EclipseGFxUserEventHandler::HandleEvent(GFxMovieView *, const GFxEvent &)
 // FUNCTION: 0x00ACF2B0 `dynamic initializer for 'DAT_00c3126c''
 // FUNCTION: 0x00AD5BA0 `dynamic atexit destructor for 'DAT_00c3126c''
 MapWithDescriptor DAT_00c3126c((LocString()));
+
 // FUNCTION: 0x00ACF2E0 `dynamic initializer for 'DAT_00c312a4''
 // FUNCTION: 0x00AD5BB0 `dynamic atexit destructor for 'DAT_00c312a4''
 MapWithDescriptor DAT_00c312a4((LocString()));
+
 // FUNCTION: 0x00ACF310 `dynamic initializer for 'DAT_00c312dc''
 // FUNCTION: 0x00AD5BC0 `dynamic atexit destructor for 'DAT_00c312dc''
 MapWithDescriptor DAT_00c312dc((LocString()));
+
 // FUNCTION: 0x00ACF340 `dynamic initializer for 'DAT_00c31314''
 // FUNCTION: 0x00AD5BD0 `dynamic atexit destructor for 'DAT_00c31314''
 MapWithDescriptor DAT_00c31314((LocString()));

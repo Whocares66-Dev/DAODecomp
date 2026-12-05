@@ -15,6 +15,7 @@ void __cdecl _invalid_parameter_noinfo();
 // movies, 0x00528890 over the renderer's movie entries; their loops std::_Find_if
 // 0x00511640 and 0x005283E0).
 template __declspec(noinline) std::pair<GuiMovieSet::iterator, bool>::pair();
+
 template __declspec(noinline) std::pair<Eclipse::GuiMovieSet::Set::const_iterator, bool>::pair();
 
 typedef std::multimap<std::wstring, void *>::_Mybase DAO_WStringMultimapTree;
@@ -39,8 +40,9 @@ bool LayerLess::operator()(GuiMovie *a, GuiMovie *b) const
     return a->layer < b->layer;
 }
 
-// FUNCTION: 0x00511810 std::find_if<std::_Tree::iterator,GUI::MovieViewEquals>
 // FUNCTION: 0x00511640 std::_Find_if<std::_Tree::iterator,GUI::MovieViewEquals>
+
+// FUNCTION: 0x00511810 std::find_if<std::_Tree::iterator,GUI::MovieViewEquals>
 
 // From src/GUI/0x00512000_GuiMovieSet_DeleteAll.cpp
 // FUNCTION: 0x00512000

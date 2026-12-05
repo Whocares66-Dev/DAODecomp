@@ -6,10 +6,12 @@
 #include "DirtySDK/ProtoHttp.h"
 
 void OnlineDebugOutput(int, const char *);
+
 __forceinline void LOG(ECBase::ECString &s)
 {
     OnlineDebugOutput(0, s.ToNarrow().c_str());
 }
+
 // From src/Online/0x0048F720_HttpManager_Abort.cpp
 // FUNCTION: 0x0048F720
 void HttpManager::Abort()
@@ -31,6 +33,19 @@ void HttpManager::CreateSession()
         DirtySDK::ProtoHttpControl(proto, 0x74696d65, 0x61a8, 0, 0);
         DirtySDK::ProtoHttpControl(proto, 0x7370616d, httpVerbosity, 0, 0);
     }
+}
+
+template <> void ECBase::ECDynArray<Online::HttpRecord>::RemoveAt(unsigned int index);
+
+// This element type's element-or-default access: out of line in the exe, with
+// HttpManager's code (HttpManager.h declares the specialization). Defined after
+// Update, its caller, which calls it rather than inlining it.
+// FUNCTION: 0x0048F780
+template <> __declspec(noinline) Online::HttpRecord &ECBase::ECDynArray<Online::HttpRecord>::operator[](unsigned int n)
+{
+    if (n < this->size())
+        return CheckedAt(n);
+    return s_default;
 }
 
 // From src/Online/0x0048F7C0_HttpManager_GetResponseStatusCode.cpp
@@ -405,15 +420,4 @@ void HttpManager::Update()
         InitiateRequest(&queue[0]);
         queue.RemoveAt(0);
     }
-}
-
-// This element type's element-or-default access: out of line in the exe, with
-// HttpManager's code (HttpManager.h declares the specialization). Defined after
-// Update, its caller, which calls it rather than inlining it.
-// FUNCTION: 0x0048F780
-template <> __declspec(noinline) Online::HttpRecord &ECBase::ECDynArray<Online::HttpRecord>::operator[](unsigned int n)
-{
-    if (n < this->size())
-        return CheckedAt(n);
-    return s_default;
 }

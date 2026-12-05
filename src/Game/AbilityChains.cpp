@@ -14,13 +14,21 @@
 #include "ECBase/ECDynArrayOps.h"
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
+
 extern CRules *g_rules;
+
 DeletingMap<unsigned int, Ability *> g_guiAbilityRecords;
+
 typedef DeletingMap<unsigned int, Ability *>::Tree::_Mybase AbilityMapTree;
+
 template __declspec(noinline) void AbilityMapTree::_Erase(_Nodeptr);
+
 AbilityTreeNode AbilityChains::s_skillRoot;
+
 AbilityTreeNode AbilityChains::s_spellRoot;
+
 AbilityTreeNode AbilityChains::s_talentRoot;
+
 Elem8 AbilityChains::s_outOfRangeEntry(0, 0xFFFFFFFF); // static data: VC8 folds the constructor
 
 template <> inline __declspec(noinline) void std::vector<AbilityChains *>::push_back(AbilityChains *const &value)
@@ -34,6 +42,7 @@ template <> inline __declspec(noinline) void std::vector<AbilityChains *>::push_
         insert(end(), value);
     }
 }
+
 template __declspec(noinline) std::pair<std::list<Ability *>::iterator, bool>::pair();
 
 template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
@@ -108,6 +117,26 @@ __forceinline AbilityChains::AbilityChains(Ability *const &ability) : AbilityTre
 {
 }
 
+// FUNCTION: 0x0062DA80
+void AbilityChains::Clear()
+{
+    g_guiAbilityRecords.DeleteAll();
+    s_skillRoot.DestroyChildren();
+    s_spellRoot.DestroyChildren();
+    s_talentRoot.DestroyChildren();
+    s_built = 0;
+}
+
+static __forceinline Ability *&CurrentAbility(ECBase::ECList<Ability *> *list,
+                                              const ECBase::ECList<Ability *>::Cursor *__restrict cursor)
+{
+    if (cursor->second)
+    {
+        return *cursor->first;
+    }
+    return list->defaultValue;
+}
+
 // FUNCTION: 0x0062DAB0
 AbilityChains *AbilityChains::CreateNode(Ability *ability)
 {
@@ -120,14 +149,44 @@ AbilityChains *AbilityChains::CreateNode(Ability *ability)
     return result;
 }
 
-static __forceinline Ability *&CurrentAbility(ECBase::ECList<Ability *> *list,
-                                              const ECBase::ECList<Ability *>::Cursor *__restrict cursor)
+static __forceinline bool CanWalkAbility(Ability *ability, CCCreatureStats *stats, C2DASource *table, unsigned int mask)
 {
-    if (cursor->second)
+    if ((mask & ability->m088.Get()) == 0)
     {
-        return *cursor->first;
+        return false;
     }
-    return list->defaultValue;
+    if (ability->type.Get() == 12 && !stats->HasAbility(ability->abilityId.Get(), 0))
+    {
+        return false;
+    }
+    int value = 0;
+    if (table != 0)
+    {
+        if (table->GetIntByRowId(ability->type.Get(), 0xd97c90c5, &value) && (value & 1) &&
+            !stats->creature->ForScript_IsHumanoid())
+        {
+            return false;
+        }
+    }
+    int prerequisite = 0;
+    if (table != 0)
+    {
+        if (table->GetIntByRowId(ability->type.Get(), 0x9bedd4a7, &prerequisite) && prerequisite != 0 &&
+            !stats->HasAbility(prerequisite, 0))
+        {
+            return false;
+        }
+    }
+    unsigned char required = 0;
+    if (table != 0)
+    {
+        if (table->GetBoolByRowId(ability->type.Get(), 0x6ccfcddc, &required) && required != 0 &&
+            !stats->HasAbility(ability->abilityId.Get(), 0))
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 // FUNCTION: 0x0062DB40
@@ -173,56 +232,6 @@ void AbilityChains::AddNodeRecursive(ECBase::ECList<Ability *> *list, int depth)
             static_cast<AbilityChains *>(children[index])->AddNodeRecursive(list, depth);
         }
     }
-}
-
-static __forceinline bool CanWalkAbility(Ability *ability, CCCreatureStats *stats, C2DASource *table, unsigned int mask)
-{
-    if ((mask & ability->m088.Get()) == 0)
-    {
-        return false;
-    }
-    if (ability->type.Get() == 12 && !stats->HasAbility(ability->abilityId.Get(), 0))
-    {
-        return false;
-    }
-    int value = 0;
-    if (table != 0)
-    {
-        if (table->GetIntByRowId(ability->type.Get(), 0xd97c90c5, &value) && (value & 1) &&
-            !stats->creature->ForScript_IsHumanoid())
-        {
-            return false;
-        }
-    }
-    int prerequisite = 0;
-    if (table != 0)
-    {
-        if (table->GetIntByRowId(ability->type.Get(), 0x9bedd4a7, &prerequisite) && prerequisite != 0 &&
-            !stats->HasAbility(prerequisite, 0))
-        {
-            return false;
-        }
-    }
-    unsigned char required = 0;
-    if (table != 0)
-    {
-        if (table->GetBoolByRowId(ability->type.Get(), 0x6ccfcddc, &required) && required != 0 &&
-            !stats->HasAbility(ability->abilityId.Get(), 0))
-        {
-            return false;
-        }
-    }
-    return true;
-}
-
-// FUNCTION: 0x0062DA80
-void AbilityChains::Clear()
-{
-    g_guiAbilityRecords.DeleteAll();
-    s_skillRoot.DestroyChildren();
-    s_spellRoot.DestroyChildren();
-    s_talentRoot.DestroyChildren();
-    s_built = 0;
 }
 
 // FUNCTION: 0x0062DCD0
@@ -333,6 +342,37 @@ void AbilityChains::Build()
     }
 }
 
+typedef ECBase::ECDynArray<Elem8> ChainEntries;
+
+template <> bool ChainEntries::Contains(const Elem8 &);
+
+static __forceinline Elem8 &ChainEntryAt(ChainEntries &entries, unsigned int index)
+{
+    return index < entries.InlineSize() ? entries.CheckedAt(index) : AbilityChains::s_outOfRangeEntry;
+}
+
+// FUNCTION: 0x0062E2C0
+ChainEntries AbilityChains::CollectEntriesNotIn(ChainEntries *list, ChainEntries *previous)
+{
+    ChainEntries result(0);
+    if (!previous->IsEmpty())
+    {
+        result.Reserve(previous->InlineSize());
+        for (unsigned int i = 0; i < previous->size(); ++i)
+        {
+            if (!list->Contains(ChainEntryAt(*previous, i)))
+            {
+                Elem8 &entry = ChainEntryAt(*previous, i);
+                if (result.IndexOf(entry) == -1)
+                    result.push_back(entry);
+            }
+        }
+    }
+    return result;
+}
+
+template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &);
+
 // FUNCTION: 0x0062E9C0
 void AbilityChains::Find(CCCreatureStats *stats, int kind, int mask)
 {
@@ -365,35 +405,6 @@ void AbilityChains::Find(CCCreatureStats *stats, int kind, int mask)
     int index = 0;
     static_cast<AbilityChains *>(root)->Walk(stats, chain, &index, 0, mask);
     chain->NotifyObservers();
-}
-
-typedef ECBase::ECDynArray<Elem8> ChainEntries;
-template <> bool ChainEntries::Contains(const Elem8 &);
-template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &);
-
-static __forceinline Elem8 &ChainEntryAt(ChainEntries &entries, unsigned int index)
-{
-    return index < entries.InlineSize() ? entries.CheckedAt(index) : AbilityChains::s_outOfRangeEntry;
-}
-
-// FUNCTION: 0x0062E2C0
-ChainEntries AbilityChains::CollectEntriesNotIn(ChainEntries *list, ChainEntries *previous)
-{
-    ChainEntries result(0);
-    if (!previous->IsEmpty())
-    {
-        result.Reserve(previous->InlineSize());
-        for (unsigned int i = 0; i < previous->size(); ++i)
-        {
-            if (!list->Contains(ChainEntryAt(*previous, i)))
-            {
-                Elem8 &entry = ChainEntryAt(*previous, i);
-                if (result.IndexOf(entry) == -1)
-                    result.push_back(entry);
-            }
-        }
-    }
-    return result;
 }
 
 unsigned char AbilityChains::s_built;

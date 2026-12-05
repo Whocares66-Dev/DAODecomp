@@ -24,7 +24,6 @@ typedef char StdOffset0_size[offsetof(StdLayoutClass0, size) == 0x8 ? 1 : -1];
 typedef char StdOffset0_consumed[offsetof(StdLayoutClass0, consumed) == 0xC ? 1 : -1];
 
 } // namespace
-
 #include "DADM.h"
 #include "OnlineFeatures.h"
 #include "StartDADMServiceTask.h"
@@ -63,8 +62,7 @@ namespace ECResMan
 {
 void __cdecl ReloadChangedResources(bool flag);
 
-}
-
+} // namespace ECResMan
 #define LOG(line, ...)                                                                                                 \
     if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
     ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", line, 14, __VA_ARGS__)
@@ -137,6 +135,7 @@ static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECStr
 
 // out of line in the exe (0x004C3F90)
 template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+
 // Defined in src/Core/ECDynArray.cpp (0x00498490).
 template <> void *ECBase::ECDynArray<Offer>::At(unsigned int);
 
@@ -159,8 +158,7 @@ namespace ECResMan
 {
 class ErfSource;
 
-}
-
+} // namespace ECResMan
 #include "LockerManager.h"
 #include "LockerUploadRequest.h"
 #include "GUI/GUICommunityFeatures.h"
@@ -249,8 +247,7 @@ namespace DateTimeLocalization
 {
 void __cdecl FormatDate(unsigned __int64 time, void *outString);
 
-}
-
+} // namespace DateTimeLocalization
 template <> inline ECBase::ECDynArray<Online::DatedRecord>::~ECDynArray()
 {
 }
@@ -2274,6 +2271,22 @@ void DADM::Update()
     }
 }
 
+// FUNCTION: 0x004A9510
+void __fastcall OnlineFeatures::RequestWalletBalance(ContentManager *)
+{
+    if (EclipseGame::Get() != 0)
+    {
+        OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
+        if (f->offerMgr != 0)
+        {
+            EclipseGame::Get()->GetOnlineFeatures()->offerMgr->RequestWalletBalance();
+            return;
+        }
+    }
+}
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
 // Kept in DADM.cpp until DAOAddressLibrary renames 0x004B2DF0 from DADM::ShowDownloadFailedPopup
 // to PRCGUIShared::ShowDownloadFailedPopup (DADM::ProcessStatusMessage calls it on PRCGUIShared *).
 // FUNCTION: 0x004B2DF0
@@ -2293,22 +2306,6 @@ void PRCGUIShared::ShowDownloadFailedPopup()
         if (gui != 0)
         {
             gui->ShowPopup(&popup);
-        }
-    }
-}
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
-// FUNCTION: 0x004A9510
-void __fastcall OnlineFeatures::RequestWalletBalance(ContentManager *)
-{
-    if (EclipseGame::Get() != 0)
-    {
-        OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
-        if (f->offerMgr != 0)
-        {
-            EclipseGame::Get()->GetOnlineFeatures()->offerMgr->RequestWalletBalance();
-            return;
         }
     }
 }

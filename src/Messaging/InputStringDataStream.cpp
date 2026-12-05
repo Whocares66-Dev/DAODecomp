@@ -1,6 +1,7 @@
 #include <xlocale>
 #include "ECBase/ECString.h"
 #include "Messages/InputStringDataStream.h"
+
 extern template class std::basic_istream<wchar_t>;
 
 // 0x004D29F0: engine wide-stream byte extractor (reads an unsigned int and
@@ -11,10 +12,12 @@ std::wistream &__cdecl FUN_004D29F0(std::wistream &s, unsigned char &v);
 namespace Messages
 {
 void *StreamReadInt2(std::wistream *stream, int *value);
-void *StreamReadInt4(std::wistream *stream, int *values);
-void *StreamReadFloat4(std::wistream *stream, float *value);
-} // namespace Messages
 
+void *StreamReadInt4(std::wistream *stream, int *values);
+
+void *StreamReadFloat4(std::wistream *stream, float *value);
+
+} // namespace Messages
 extern unsigned int __security_cookie;
 
 void __fastcall __security_check_cookie(unsigned int cookie);
@@ -26,14 +29,15 @@ void __fastcall __security_check_cookie(unsigned int cookie);
 
 // From
 // src/Messaging/0x004EA3C0_Messages_InputStringDataStream_InputStringDataStream.cpp
+
 namespace Messages
 {
 // FUNCTION: 0x004EA3C0
 InputStringDataStream::~InputStringDataStream()
 {
 }
-} // namespace Messages
 
+} // namespace Messages
 // From src/Messaging/0x004EA430_Messages_InputStringDataStream_ReadUInt8.cpp
 // FUNCTION: 0x004EA430
 namespace Messages
@@ -75,6 +79,7 @@ void InputStringDataStream::ReadFloat4(void *out)
 } // namespace Messages
 
 // From src/Messaging/0x004EA4D0_Messages_InputStringDataStream_SetText.cpp
+
 namespace Messages
 {
 // FUNCTION: 0x004EA4D0
@@ -82,7 +87,9 @@ void InputStringDataStream::SetText(const ECBase::ECString &text)
 {
     InputStringDataStream_data.str(std::wstring(text.c_str()));
 }
+
 } // namespace Messages
+// FUNCTION: 0x004EA5A0 std::operator>><wchar_t,std::char_traits<wchar_t> >
 
 // From src/Messaging/0x004EA9E0_Messages_InputStringDataStream_ReadWChar.cpp
 // FUNCTION: 0x004EA9E0
@@ -193,8 +200,6 @@ void InputStringDataStream::ReadLine(void *out)
     dst->Assign(buf);
 }
 } // namespace Messages
-
-// FUNCTION: 0x004EA5A0 std::operator>><wchar_t,std::char_traits<wchar_t> >
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
 bool Messages::InputStringDataStream::vf04()
