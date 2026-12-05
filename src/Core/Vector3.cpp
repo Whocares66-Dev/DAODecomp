@@ -17,38 +17,7 @@ __forceinline void Multiply(volatile float &out, const volatile float &a, float 
     out = a * b;
 }
 
-// The inline accessor's COMDAT is emitted by NormalizedOrXAxis.
-// FUNCTION: 0x00451960 Vector3f::UnitX
-
-// From src/Core/0x00451990_Vector3_Magnitude.cpp
-// FUNCTION: 0x00451990
-inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)
-{
-    return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-}
-
 extern __declspec(selectany) float (*const g_vector3MagnitudeEntry)(const Vector3 &) = &Vector3::Magnitude;
-
-// FUNCTION: 0x00451A30
-Vector3 Vector3::Normalized(const Vector3 &v)
-{
-    Vector3 out;
-    float lenSq = v.x * v.x + v.y * v.y + v.z * v.z;
-    if (lenSq <= 0.000001f)
-    {
-        const Vector3f *u = &Vector3f::UnitX();
-        out.x = u->x;
-        out.y = u->y;
-        out.z = u->z;
-        return out;
-    }
-    float len = (float)sqrt((double)lenSq);
-    float r = 1.0f / len;
-    out.x = v.x * r;
-    out.y = v.y * r;
-    out.z = v.z * r;
-    return out;
-}
 
 // The scale of a three-float vector into a destination; the three overloads are one function in the exe (one
 // out-of-line body, 0x008D8B00, the library's own copy), here each declaration's own body.
@@ -77,15 +46,6 @@ Math::Vector4f __cdecl Vector3::Scale3(const Vector3f &v, float s)
     r.y = v.y * s;
     r.z = v.z * s;
     return r;
-}
-
-// FUNCTION: 0x00451AF0
-Vector3 *Vector3::Cross(Vector3 *out, const Vector3 *a, const Vector3 *b)
-{
-    out->x = a->y * b->z - a->z * b->y;
-    out->y = a->z * b->x - a->x * b->z;
-    out->z = b->y * a->x - b->x * a->y;
-    return out;
 }
 
 class WideStringStream;

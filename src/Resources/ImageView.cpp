@@ -1,5 +1,92 @@
+// The original translation unit of the object 0x004D52B0..0x004D5530 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "Gff4/StructReader.h"
+#include "LocString.h"
+#include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/ValueRef.h"
+#include <string>
+#include <intrin.h>
+#include <xmmintrin.h>
+
+typedef std::wstring WideString;
+
 #include "Gff4/TemplateView.h"
+#include "ECBase/ECString.h"
+#include "Gff4/Block.h"
+#include "Gff4/File.h"
+#include "Gff4/GenericRef.h"
+#include "StringTable.h"
+#include <wchar.h>
+#include "VC8StringOperations.h"
+
+namespace Gff4
+{
+struct StructBuf
+{
+    int a, b, c, d;
+};
+
+ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
+
+} // namespace Gff4
+
+// From src/Resources/0x004D52B0_Gff4_StructReader_GetFieldTypeWord.cpp
+// FUNCTION: 0x004D52B0
+unsigned int *Gff4::StructReader::GetFieldTypeWord(unsigned int *out, Field *field)
+{
+    unsigned int *o = out;
+    Field *f = field;
+    unsigned int v = f->typeWord;
+    unsigned int lo = v & 0xffff;
+    if (lo == 0xffff)
+    {
+        v = *(unsigned int *)(dataPtr + f->offset);
+    }
+    _ReadWriteBarrier();
+    *o = v;
+    return o;
+}
+
+// From src/Resources/0x004D52E0_Gff4_StructReader_GetFieldRawDword.cpp
+// FUNCTION: 0x004D52E0
+unsigned int Gff4::StructReader::GetFieldRawDword(Field *field)
+{
+    unsigned int idx = static_cast<unsigned short>(field->typeWord);
+    _ReadWriteBarrier();
+    if (idx == 0xffff)
+    {
+        return *(unsigned int *)(dataPtr + field->offset + 4);
+    }
+    return *(unsigned int *)(dataPtr + field->offset);
+}
+
+// From src/Resources/0x004D5310_Gff4_StructReader_GetStructField.cpp
+// FUNCTION: 0x004D5310
+Gff4::StructReader Gff4::StructReader::GetStructField(Field *field)
+{
+    StructReader res;
+    if (field == 0)
+    {
+        res.image = 0;
+        res.imageSize = 0;
+        res.dataPtr = 0;
+        return res;
+    }
+    res.image = image;
+    res.imageSize = imageSize;
+    res.typeIndex = static_cast<unsigned short>(field->typeWord);
+    res.dataPtr = dataPtr + field->offset;
+    if (res.dataPtr > (char *)res.image + res.imageSize || res.dataPtr <= (char *)res.image)
+    {
+        res.image = 0;
+        res.imageSize = 0;
+        res.dataPtr = 0;
+    }
+    return res;
+}
 
 // From src/Resources/0x004D5360_Gff4_ImageView_GetRootStructReader.cpp
 // FUNCTION: 0x004D5360
@@ -40,3 +127,90 @@ void *Gff4::ImageView::GetTemplateView(void *out, unsigned int index)
     ((TemplateView *)out)->Init(base, size, p, e);
     return out;
 }
+
+// FUNCTION: 0x004D53E0
+unsigned int *Gff4::GenericRef::GetStructReader(unsigned int *out)
+{
+    int size = a;
+    if (size != -1)
+    {
+        const FileHeader *header = (const FileHeader *)block;
+        unsigned int lo = imageSize;
+        out[2] = typeIndex;
+        unsigned int end = (unsigned int)(header->dataOffset + size);
+        out[1] = lo;
+        end += (unsigned int)header;
+        out[0] = (unsigned int)header;
+        out[3] = end;
+        lo += (unsigned int)header;
+        if ((end > lo) || (end <= (unsigned int)header))
+        {
+            volatile unsigned int *v = out;
+            v[3] = 0;
+            v[1] = 0;
+            v[0] = 0;
+        }
+    }
+    else
+    {
+        volatile unsigned int *v = out;
+        v[2] = 0;
+        v[3] = 0;
+        v[1] = 0;
+        v[0] = 0;
+    }
+    return out;
+}
+
+namespace Gff4
+{
+static __forceinline Block *NewWideStringBlock(File *file, unsigned int count, const wchar_t *text)
+{
+    return file->NewBlockFwd(14, count, const_cast<wchar_t *>(text));
+}
+
+} // namespace Gff4
+
+// From src/Resources/0x004D5440_Gff4_ListReader_GetElementTemplateView.cpp
+// FUNCTION: 0x004D5440
+Gff4::ImageView *Gff4::ListReader::GetElementTemplateView(void *out)
+{
+    Gff4::ImageView view;
+    view.data = reinterpret_cast<void *>(imageAddress);
+    view.size = imageSize;
+    view.GetTemplateView(out, elementType);
+    return (Gff4::ImageView *)out;
+}
+
+// From src/Resources/0x004D5470_Gff4_ListReader_GetStructElement.cpp
+// FUNCTION: 0x004D5470
+Gff4::StructReader Gff4::ListReader::GetStructElement(unsigned int index)
+{
+    StructBuf buf;
+    int size = ((TemplateView *)GetElementTemplateView(&buf))->GetStructSize();
+    return StructReader(imageSize, elementType, imageAddress, size * index + 4 + listAddress);
+}
+
+// From src/Resources/0x004D54D0_Gff4_StructReader_GetTemplateView.cpp
+// FUNCTION: 0x004D54D0
+Gff4::TemplateView *Gff4::StructReader::GetTemplateView(void *out)
+{
+    struct Q
+    {
+        int lo, hi;
+    } q;
+    ((ImageView *)GetQword_0x0((unsigned int *)&q))->GetTemplateView(out, typeIndex);
+    return (TemplateView *)out;
+}
+
+// From src/Resources/0x004D5500_Gff4_StructReader_HasField.cpp
+// FUNCTION: 0x004D5500
+bool Gff4::StructReader::HasField(unsigned int fieldId)
+{
+    Gff4::TemplateView buf;
+    Field *field = GetTemplateView(&buf)->FindFieldById(fieldId);
+    return field != 0;
+}
+
+void dao_emit_StructReader_comdats(Gff4::StructReader *r, void *out, unsigned int id, const void *vref,
+                                   const float *def);

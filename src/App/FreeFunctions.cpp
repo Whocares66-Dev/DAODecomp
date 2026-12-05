@@ -73,16 +73,6 @@ void EmitAppFreeFunctionsIndexOf(ECBase::ECDynArray<std::pair<int, int> > *arr, 
 // Candidate for 0x00840D40 Console::Console::GetLineHeight. Check: python
 // tools/daocheck.py <this file>
 
-// FUNCTION: 0x00840D40
-int Console::Console::GetLineHeight()
-{
-    if (font != 0)
-    {
-        return static_cast<GraphicsStructures::Font *>(font)->GetGlyphBatch()->GetLineHeight();
-    }
-    return 0;
-}
-
 __declspec(noinline) CGameObjectArray::CGameObjectArray()
 {
 }

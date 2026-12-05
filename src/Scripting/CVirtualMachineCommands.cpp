@@ -425,6 +425,15 @@ void CVirtualMachineCommands::DescribeObject(unsigned int objectId, int *status,
     }
 }
 
+// FUNCTION: 0x004027F0
+__declspec(noinline) bool EclipseGame::LaunchDebugServer()
+{
+    ECBase::ECString args;
+    ECBase::ECString path(L"utils/DebugServer.exe");
+    static_cast<EngineServices *>(EngineServices::Get())->LaunchProcess(path, args, false);
+    return true;
+}
+
 // FUNCTION: 0x00653440
 int CVirtualMachineCommands::ConnectDebugger()
 {
@@ -442,15 +451,6 @@ int CVirtualMachineCommands::ConnectDebugger()
             EclipseGame::Get()->InitDebugHooks();
     }
     return result;
-}
-
-// FUNCTION: 0x004027F0
-__declspec(noinline) bool EclipseGame::LaunchDebugServer()
-{
-    ECBase::ECString args;
-    ECBase::ECString path(L"utils/DebugServer.exe");
-    static_cast<EngineServices *>(EngineServices::Get())->LaunchProcess(path, args, false);
-    return true;
 }
 
 // From src/Scripting/0x00653590_CVirtualMachineCommands_DisconnectDebugger.cpp

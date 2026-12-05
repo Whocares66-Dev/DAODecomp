@@ -10,13 +10,6 @@ class MessageReceiver;
 bool Send(Message *message, MessageReceiver *receiver);
 } // namespace Messages
 
-// From src/Messaging/0x00402A90_Messages_MessageObserver_RegisterClass.cpp
-// FUNCTION: 0x00402A90
-void Messages::MessageObserver::RegisterClass()
-{
-    SmartData::MessageObserverClassInfo();
-}
-
 // From src/Messaging/0x004C5080_Messages_MessageObserver_MessageObserver.cpp
 // FUNCTION: 0x004C5080
 Messages::MessageObserver::MessageObserver()

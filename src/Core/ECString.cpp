@@ -74,6 +74,34 @@ __declspec(noinline) ECBase::ECString::ECString(const ECString &other) : BaseStr
 {
 }
 
+// FUNCTION: 0x004C38E0
+ECBase::ECString &ECBase::ECString::ToUpperAscii(ECString &out) const
+{
+    out.resize(size());
+    for (size_type i = 0; i < size(); ++i)
+    {
+        wchar_t c = (*this)[i];
+        if (static_cast<unsigned short>(c - L'a') <= L'z' - L'a')
+            c -= L'a' - L'A';
+        out[i] = c;
+    }
+    return out;
+}
+
+// FUNCTION: 0x004C3A50
+ECBase::ECString &ECBase::ECString::ToLowerAscii(ECString &out) const
+{
+    out.resize(size());
+    for (size_type i = 0; i < size(); ++i)
+    {
+        wchar_t c = (*this)[i];
+        if (static_cast<unsigned short>(c - L'A') <= L'Z' - L'A')
+            c += L'a' - L'A';
+        out[i] = c;
+    }
+    return out;
+}
+
 // From src/Core/0x004C0950_ECBase_ECString_WideToLongSigned.cpp
 // FUNCTION: 0x004C0950
 long ECBase::ECString::WideToLongSigned() const

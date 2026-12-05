@@ -1,4 +1,11 @@
+// The original translation unit of the object 0x004CEC00..0x004D03D0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ECResMan/DirectorySource.h"
+#include "ECResMan/ReadRequestTask.h"
+#include "Multithreading/ThreadManager.h"
+#include "Multithreading/Task.h"
+#include "Resource.h"
 #include "ECBase/ECListDirectoryEntry.h"
 #include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/DirectoryEntry.h"
@@ -16,16 +23,19 @@ inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSi
 namespace ECFileAccess
 {
 bool __cdecl FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *files, bool sort);
+
 }
 
 extern ECBase::ECString g_emptyString;
+
 extern const unsigned int DAT_00AF0444;
+
 extern const unsigned int DAT_00AF044C;
+
 extern const unsigned int DAT_00AF0458;
 
 namespace ECResMan
 {
-
 bool __cdecl IsValidResourceName(const ECBase::ECString &name, bool strictSingleDot);
 
 static __forceinline ECBase::ECString *const &NextKey(ResourceMap &map, ResourceMap::Cursor &pos)
@@ -46,6 +56,47 @@ static __forceinline bool FolderEndsWith(ECBase::ECString &folder, const ECBase:
     return folder.EndsWith(const_cast<ECBase::ECString *>(&suffix), 1);
 }
 
+} // namespace ECResMan
+
+#include "ECResMan/ResourceSource.h"
+
+// From src/Resources/0x004CEC00_ECResMan_DirectorySource_RequestRead.cpp
+// FUNCTION: 0x004CEC00
+bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int a, unsigned int b, bool wait)
+{
+    bool result = false;
+    const bool locked = Lock(false);
+    if (locked)
+    {
+        if (resource != 0)
+        {
+            ECBase::ECString path = folder + resource->name;
+            if (!closed && open)
+            {
+                Multithreading::Task *task = reinterpret_cast<Multithreading::Task *>(b);
+                task = static_cast<Multithreading::Task *>(
+                    ECResMan::ReadRequestTask::CreateForPath(&path, a, 0, reinterpret_cast<int>(task)));
+                Multithreading::Task *req = static_cast<Multithreading::Task *>(resource->GetReadRequest());
+                if (wait)
+                {
+                    task->statusTask = req;
+                    task->Execute(0.0f);
+                    result = true;
+                }
+                else
+                {
+                    Multithreading::ThreadManager::Get()->QueueTask(task, req);
+                    result = true;
+                }
+            }
+        }
+        Unlock();
+    }
+    return result;
+}
+
+namespace ECResMan
+{
 // FUNCTION: 0x004CED00
 bool DirectorySource::ListNames(NameList *out, ECBase::ECString *type, unsigned char loaded, unsigned int without)
 {
@@ -111,9 +162,43 @@ ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::DirectoryEntry>::Valu
     return defaultValue;
 }
 
+// From src/Resources/0x004CEF10_ECResMan_ResourceMap_Find.cpp
+// FUNCTION: 0x004CEF10
+Resource **ECResMan::ResourceMap::Find(ECBase::ECString *const &key)
+{
+    if (!empty())
+    {
+        iterator it = find(key);
+        if (it != end())
+        {
+            return &it->second;
+        }
+    }
+    return &defaultValue;
+}
+
+// From src/Resources/0x004CEF80_ECResMan_ResourceMap_Remove.cpp
+// FUNCTION: 0x004CEF80
+void ECResMan::ResourceMap::Remove(ECBase::ECString *const &key)
+{
+    if (!empty())
+    {
+        iterator it = find(key);
+        if (it != end())
+        {
+            Resource *p = it->second;
+            erase(it);
+            if (p)
+            {
+                p->~Resource();
+                ::operator delete(p);
+            }
+        }
+    }
+}
+
 namespace ECResMan
 {
-
 // FUNCTION: 0x004CF010
 void *DirectorySource::Find(void *name)
 {
@@ -392,6 +477,37 @@ bool DirectorySource::Empty(bool a, bool b)
     return result;
 }
 
+} // namespace ECResMan
+
+// FUNCTION: 0x004D0030
+inline __declspec(noinline) bool ECResMan::ResourceMap::Add(ECBase::ECString *const &key, Resource *const &value)
+{
+    Base::value_type entry(key, value);
+    return insert(entry).second;
+}
+
+bool dao_emit_ResourceMap_Add(ECResMan::ResourceMap *m, ECBase::ECString *const &key, Resource *const &value)
+{
+    return m->Add(key, value);
+}
+
+// FUNCTION: 0x004D0060
+unsigned int ECResMan::TypeList::AddUnique(ECBase::ECString *type)
+{
+    ECBase::ECDynArray<ResourceType> *items = reinterpret_cast<ECBase::ECDynArray<ResourceType> *>(this);
+    ResourceType *resourceType = static_cast<ResourceType *>(type);
+    unsigned int index = items->IndexOf(*resourceType);
+    if (index != static_cast<unsigned int>(-1))
+    {
+        return index;
+    }
+    unsigned int count = items->InlineSize();
+    items->push_back(*resourceType);
+    return count;
+}
+
+namespace ECResMan
+{
 // FUNCTION: 0x004D00C0
 DirectorySource *__stdcall DirectorySource::CreateLoose(const ECBase::ECString &name, int priority,
                                                         ECBase::ECDynArray<ECBase::ECString> *skip, unsigned char watch,
@@ -406,11 +522,6 @@ DirectorySource *__stdcall DirectorySource::CreateTree(const ECBase::ECString &n
                                                        int baseArg)
 {
     return new DirectorySource(name, 1, priority, skip, watch, baseArg);
-}
-
-inline __declspec(noinline) bool ResourceMap::Add(ECBase::ECString *const &key, Resource *const &val)
-{
-    return insert(value_type(key, val)).second;
 }
 
 // FUNCTION: 0x004D01E0

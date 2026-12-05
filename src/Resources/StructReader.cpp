@@ -14,73 +14,6 @@ namespace Gff4
 
 } // namespace Gff4
 
-// From src/Resources/0x004D52B0_Gff4_StructReader_GetFieldTypeWord.cpp
-// FUNCTION: 0x004D52B0
-unsigned int *Gff4::StructReader::GetFieldTypeWord(unsigned int *out, Field *field)
-{
-    unsigned int *o = out;
-    Field *f = field;
-    unsigned int v = f->typeWord;
-    unsigned int lo = v & 0xffff;
-    if (lo == 0xffff)
-    {
-        v = *(unsigned int *)(dataPtr + f->offset);
-    }
-    _ReadWriteBarrier();
-    *o = v;
-    return o;
-}
-
-// From src/Resources/0x004D52E0_Gff4_StructReader_GetFieldRawDword.cpp
-// FUNCTION: 0x004D52E0
-unsigned int Gff4::StructReader::GetFieldRawDword(Field *field)
-{
-    unsigned int idx = static_cast<unsigned short>(field->typeWord);
-    _ReadWriteBarrier();
-    if (idx == 0xffff)
-    {
-        return *(unsigned int *)(dataPtr + field->offset + 4);
-    }
-    return *(unsigned int *)(dataPtr + field->offset);
-}
-
-// From src/Resources/0x004D5310_Gff4_StructReader_GetStructField.cpp
-// FUNCTION: 0x004D5310
-Gff4::StructReader Gff4::StructReader::GetStructField(Field *field)
-{
-    StructReader res;
-    if (field == 0)
-    {
-        res.image = 0;
-        res.imageSize = 0;
-        res.dataPtr = 0;
-        return res;
-    }
-    res.image = image;
-    res.imageSize = imageSize;
-    res.typeIndex = static_cast<unsigned short>(field->typeWord);
-    res.dataPtr = dataPtr + field->offset;
-    if (res.dataPtr > (char *)res.image + res.imageSize || res.dataPtr <= (char *)res.image)
-    {
-        res.image = 0;
-        res.imageSize = 0;
-        res.dataPtr = 0;
-    }
-    return res;
-}
-
-// From src/Resources/0x004D54D0_Gff4_StructReader_GetTemplateView.cpp
-// FUNCTION: 0x004D54D0
-Gff4::TemplateView *Gff4::StructReader::GetTemplateView(void *out)
-{
-    struct Q
-    {
-        int lo, hi;
-    } q;
-    ((ImageView *)GetQword_0x0((unsigned int *)&q))->GetTemplateView(out, typeIndex);
-    return (TemplateView *)out;
-}
-
 // The by-value overload: the same code, folded with the one above by the linker (/OPT:ICF).
 Gff4::TemplateView Gff4::StructReader::GetTemplateView()
 {
@@ -91,15 +24,6 @@ Gff4::TemplateView Gff4::StructReader::GetTemplateView()
     TemplateView view;
     ((ImageView *)GetQword_0x0((unsigned int *)&q))->GetTemplateView(&view, typeIndex);
     return view;
-}
-
-// From src/Resources/0x004D5500_Gff4_StructReader_HasField.cpp
-// FUNCTION: 0x004D5500
-bool Gff4::StructReader::HasField(unsigned int fieldId)
-{
-    Gff4::TemplateView buf;
-    Field *field = GetTemplateView(&buf)->FindFieldById(fieldId);
-    return field != 0;
 }
 
 // From src/Resources/0x004E4430_Gff4_StructReader_ReadDwordById.cpp

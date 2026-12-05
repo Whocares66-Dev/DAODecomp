@@ -11,27 +11,6 @@ __declspec(align(16)) extern const float g_zeroMatrix4x4[16];
 
 // Take the address of the header's inline copy assignment to emit its COMDAT.
 typedef Math::Matrix4x4f &(Math::Matrix4x4f::*MatrixCopyAssignment)(const Math::Matrix4x4f &);
-// FUNCTION: 0x00451B30 Math::Matrix4x4f::operator=
-extern __declspec(selectany) const MatrixCopyAssignment g_matrix4x4fCopyAssignmentEntry = &Math::Matrix4x4f::operator=;
-
-// From src/Core/0x00451B60_Math_Matrix4x4f_Multiply.cpp
-// FUNCTION: 0x00451B60
-Math::Matrix4x4f *__cdecl Math::Matrix4x4f::Multiply(Matrix4x4f *out, Matrix4x4f *a, Matrix4x4f *b)
-{
-    int d = (int)out - (int)a;
-    const __m128 *pa = (const __m128 *)a;
-    const __m128 *pb = (const __m128 *)b;
-    for (int i = 0; i < 4; ++i)
-    {
-        __m128 *po = (__m128 *)((char *)out + ((char *)pa - (char *)a));
-        *po = _mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0x00), pb[0]);
-        *po = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0x55), pb[1]), *po);
-        *po = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0xaa), pb[2]), *po);
-        *po = _mm_add_ps(_mm_mul_ps(_mm_shuffle_ps(*pa, *pa, 0xff), pb[3]), *po);
-        pa = pa + 1;
-    }
-    return out;
-}
 
 // FUNCTION: 0x004D3360
 Math::Matrix4x4f &Math::Matrix4x4f::operator=(const float *src)

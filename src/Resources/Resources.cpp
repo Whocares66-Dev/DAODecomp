@@ -32,54 +32,6 @@ class ResourceStringTemporary
         return reinterpret_cast<ECBase::ECString *>(storage);
     }
 };
-// FUNCTION: 0x00402100
-void EclipseGame::LoadCoreRimFiles()
-{
-    unsigned i = 0;
-    if (Resources::s_coreRimCount > i)
-    {
-        do
-        {
-            ProfileLoadTag(Resources::s_coreRimTags[i]);
-            {
-                ResourceStringTemporary name(Resources::s_coreRimNames[i]);
-                ECResMan::Manager()->LoadRim(&name, true, 0, 0, 0x186a4, -1, -1);
-            }
-            ProfileLoadTag(Resources::s_coreRimTags[i]);
-            i++;
-        } while (i < Resources::s_coreRimCount);
-    }
-}
-
-// From src/Resources/0x004021C0_Resources_AreCoreRimFilesLoaded.cpp
-// FUNCTION: 0x004021C0
-bool Resources::AreCoreRimFilesLoaded()
-{
-    int state;
-    bool result = true;
-    unsigned i;
-    for (i = 0; i < s_coreRimCount; i++)
-    {
-        const wchar_t *nm = s_coreRimNames[i];
-        {
-            ResourceStringTemporary name(nm);
-            state = ECResMan::Manager()->GetRimLoadState(&name);
-        }
-        if (state == 1)
-        {
-            result = false;
-            break;
-        }
-    }
-    return result;
-}
-
-// From src/Resources/0x005D4740_Resources_BuildPackagePath.cpp
-// FUNCTION: 0x005D4740
-ECBase::ECString __stdcall Resources::BuildPackagePath(const ECBase::ECString &name)
-{
-    return L"PACKAGES:" + name;
-}
 
 // From src/Resources/0x005D5DD0_Resources_BuildPackageFolder.cpp
 // FUNCTION: 0x005D5DD0

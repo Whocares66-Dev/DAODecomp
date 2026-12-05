@@ -963,10 +963,3 @@ void *__cdecl Physics::FromNxMat34(void *outMatrix, void *nxMat34)
     dst[11] = src[11];
     return outMatrix;
 }
-
-// From src/Physics/0x00844970_Console_Print.cpp
-// FUNCTION: 0x00844970
-void Console::Print(const ECBase::ECString &text, int channel, float seconds)
-{
-    static_cast<Console *>(Console::Get())->PrintAt(const_cast<ECBase::ECString *>(&text), channel, 0, seconds);
-}

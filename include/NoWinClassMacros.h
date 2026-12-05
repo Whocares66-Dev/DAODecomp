@@ -19,3 +19,6 @@
 #ifdef PostMessage
 #undef PostMessage
 #endif
+#ifdef GetObject
+#undef GetObject
+#endif

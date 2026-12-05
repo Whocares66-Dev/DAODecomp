@@ -18,25 +18,3 @@ void Core::PointerArray::DeleteAllRaw()
         ((void **)data)[i] = 0;
     }
 }
-
-// FUNCTION: 0x00843090
-void PtrVector::DeleteAll(unsigned char release)
-{
-    std::vector<void *> &items = *reinterpret_cast<std::vector<void *> *>(this);
-    size_t count = items.size();
-    for (size_t i = 0; i < count; ++i)
-    {
-        void *item = items[i];
-        ::operator delete(item);
-    }
-    if (release)
-    {
-        items.clear();
-        std::vector<void *> empty;
-        empty.swap(items);
-    }
-    else
-    {
-        items.resize(0, 0);
-    }
-}

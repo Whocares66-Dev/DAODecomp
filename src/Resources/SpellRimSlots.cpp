@@ -83,18 +83,6 @@ void __cdecl SpellRimSlots::ReleaseById(unsigned int id)
     }
 }
 
-// From src/Resources/0x00707000_SpellRimSlots_OnScriptEvent.cpp
-// FUNCTION: 0x00707000
-void __cdecl SpellRimSlots::OnScriptEvent(void *event)
-{
-    CScriptEvent *scriptEvent = static_cast<CScriptEvent *>(event);
-    if (scriptEvent->type == 0x3f0)
-    {
-        unsigned int id = scriptEvent->GetInteger(0);
-        ReleaseById(id);
-    }
-}
-
 extern WStringMap<int> g_rimRefCounts;
 
 static __forceinline const ECBase::ECString &RimKey(const WStringMap<int> &m, const WStringMap<int>::Iterator &i)

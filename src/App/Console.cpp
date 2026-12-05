@@ -1,28 +1,49 @@
-#include "Console/Console.h"
-#include "CVirtualMachine.h"
-#include "CCPlayer.h"
-#include "CCModule.h"
-#include "ECResMan/ResMan.h"
+// The original translation unit of the object 0x00840B00..0x00844ED0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+#define NOMINMAX
 
-#include "Inventory.h"
-#include "CCParty.h"
+#include "Console/Console.h"
+#include "Console/ConsoleString.h"
+#include "Console/ConsoleFunc.h"
+#include "Console/TemplateConsoleFunc.h"
+#include "CVirtualMachine.h"
+#include "ECResMan/ResMan.h"
 #include "CClientExoApp.h"
 #include "GraphicsStructures/Font.h"
 #include "Multithreading/ScopedLock.h"
 #include "WideStringStream.h"
 #include "Resources.h"
-#include "Console/TemplateConsoleFunc.h"
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECDynArrayOps.h"
+#include "Core/ListQueue.h"
+#include "Core/PointerArray.h"
+#include "PtrVector.h"
+#include "Online/TextTable.h"
+#include "ECFileAccess/Aliases.h"
+#include "ECLog.h"
+#include "EngineServices.h"
+#include "Multithreading/Mutex.h"
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include <windows.h>
 #include <vector>
 #include <string>
-#include "ECBase/ECDynArrayOps.h"
+#include <map>
+#include <algorithm>
+#include <utility>
+#include <new>
 
 // The console name map erases its tree nodes out of line.
 typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;
+
 typedef ConsoleNameMap::_Mybase ConsoleNameTree;
+
 // The int-keyed maps clear out of line (0x007F93A0).
 template __declspec(noinline) void Map<int, void *>::Tree::_Mybase::clear();
 
 extern "C" void _ReadWriteBarrier();
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 static __forceinline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigned int i)
@@ -49,8 +70,11 @@ static __forceinline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsign
 }
 
 extern const int DAT_00B190A4;
-extern const wchar_t g_consoleLineBreak[];   // "["
+
+extern const wchar_t g_consoleLineBreak[]; // "["
+
 extern const wchar_t g_consolePromptDelim[]; // "]"
+
 extern CVirtualMachine *g_pVirtualMachine;
 
 static __forceinline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
@@ -62,15 +86,36 @@ static __forceinline void CallPrintAt(Console::Console *self, const ECBase::ECSt
 namespace ECResMan
 {
 void __cdecl ReloadChangedResources(bool flag);
+
 }
 
-namespace Console
-{
-} // namespace Console
+template __declspec(noinline) bool std::vector<Console::ConsoleString *>::empty() const;
 
-namespace Console
+static __forceinline void BeginConsoleLines(Map<int, void *> &lines, Map<int, void *>::Iterator &it)
 {
-} // namespace Console
+    if (lines.entries.size() == 0)
+    {
+        it.valid = false;
+    }
+    else
+    {
+        it.it = lines.entries.begin();
+        it.valid = true;
+    }
+}
+
+namespace Core
+{
+class QueueItem
+{
+  public:
+    virtual void Execute();
+};
+
+} // namespace Core
+
+// From src/App/0x00843F90_Console_Console_Console.cpp
+// FUNCTION: 0x00840B00 Console::IConsole::~IConsole
 
 // FUNCTION: 0x00840B30
 void Console::Console::ClearInput()
@@ -89,6 +134,25 @@ void Console::Console::EchoInput()
     }
 }
 
+// FUNCTION: 0x00840C20
+void Console::Console::GetLineScreenPosition(int *outX, int *outY, int mode, int index, float x)
+{
+    float left = x + 5.0;
+    float y = 0.0f;
+    switch (mode)
+    {
+    case 0:
+        y = (float)static_cast<GraphicsStructures::Font *>(font)->GetGlyphBatch()->GetLineHeight() * index;
+        break;
+    case 1:
+        y = (float)static_cast<GraphicsStructures::Font *>(font)->GetViewportHeight() -
+            (float)static_cast<GraphicsStructures::Font *>(font)->GetGlyphBatch()->GetLineHeight() * (index + 1);
+        break;
+    }
+    *outX = (unsigned)left;
+    *outY = (unsigned)y;
+}
+
 // From src/App/0x00840D20_Console_Console_SetField_0x7C.cpp
 // FUNCTION: 0x00840D20
 void Console::Console::SetField_0x7C(int value)
@@ -101,6 +165,38 @@ void Console::Console::SetField_0x7C(int value)
 void Console::Console::SetFont(void *font)
 {
     this->font = font;
+}
+
+void EmitAppFreeFunctionsIndexOf(ECBase::ECDynArray<std::pair<int, int> > *arr, const std::pair<int, int> &val);
+
+// FUNCTION: 0x00840D40
+int Console::Console::GetLineHeight()
+{
+    if (font != 0)
+    {
+        return static_cast<GraphicsStructures::Font *>(font)->GetGlyphBatch()->GetLineHeight();
+    }
+    return 0;
+}
+
+// folded in the exe with Core::ListQueue<?>::PopFront (0x005671E0)
+template <> inline __declspec(noinline) void *Core::ListQueue<void *>::PopFront() throw()
+{
+    if (!this->empty())
+    {
+        void *value = this->std::list<void *>::front();
+        this->erase(this->begin());
+        return value;
+    }
+    return defaultValue;
+}
+
+class Command;
+
+// folded in the exe with Stub::GetDword_0x8 (0x007B51E0)
+template <> __declspec(noinline) unsigned int Core::ListQueue<Command *>::GetSize() const
+{
+    return this->size();
 }
 
 // FUNCTION: 0x00840D60
@@ -339,6 +435,103 @@ const ECBase::ECString &Console::Console::ExpandNestedCommands(const ECBase::ECS
     return s_result;
 }
 
+// From src/App/0x00841B20_Console_Console_NavigateHistory.cpp
+// FUNCTION: 0x00841B20
+void Console::Console::NavigateHistory(bool previous)
+{
+    if (history.InlineSize() == 0 || unkEE == 1 || isOpen == 0)
+    {
+        _ReadWriteBarrier();
+        return;
+    }
+
+    if (previous == true)
+    {
+        --historyIndex;
+        if (historyIndex < 0)
+            historyIndex = 0;
+    }
+    else
+    {
+        ++historyIndex;
+        int index = historyIndex;
+        if (index >= (int)history.size())
+        {
+            historyIndex = history.size();
+            inputLine.Assign(L"");
+            _ReadWriteBarrier();
+            return;
+        }
+    }
+    inputLine = *static_cast<ECBase::ECString *>(history.At(historyIndex));
+}
+
+// From src/App/0x00841BF0_Console_Console_RemoveMessage.cpp
+// FUNCTION: 0x00841BF0
+void Console::Console::RemoveMessage(int id)
+{
+    for (unsigned int index = 0; index < messages.InlineSize(); ++index)
+    {
+        if (messages[index]->GetId() != id)
+            continue;
+        ::operator delete(messagePositions[index]);
+        ConsoleString *s = messages[index];
+        if (s != 0)
+            delete s;
+        messagePositions.RemoveAt(index);
+        messages.RemoveAt(index);
+    }
+}
+
+// FUNCTION: 0x00841CC0
+void Console::Console::DrawStrings()
+{
+    if (treeA.entries.size() == 0 && treeB.entries.size() == 0 && messages.empty() && isOpen == 0)
+    {
+        return;
+    }
+    static_cast<Graphics::IFont *>(font)->LockVertexBuffer();
+    int x;
+    int y;
+    {
+        Map<int, void *>::Iterator it;
+        for (BeginConsoleLines(treeA, it); it.valid; treeA.Next(it))
+        {
+            int index = treeA.Key(it);
+            ConsoleString *str = static_cast<ConsoleString *>(treeA.Value(it));
+            if (str != 0)
+            {
+                GetLineScreenPosition(&x, &y, 0, index, 2.0f);
+                static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y,
+                                                               reinterpret_cast<unsigned int>(str->GetColor()));
+            }
+        }
+        for (treeB.Begin(it); it.valid; treeB.Next(it))
+        {
+            int index = treeB.Key(it);
+            ConsoleString *str = static_cast<ConsoleString *>(treeB.Value(it));
+            if (str != 0)
+            {
+                GetLineScreenPosition(&x, &y, 1, index, 2.0f);
+                static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y,
+                                                               reinterpret_cast<unsigned int>(str->GetColor()));
+            }
+        }
+    }
+    for (unsigned int i = 0; i < messages.InlineSize(); ++i)
+    {
+        ConsoleString *str = messages[i];
+        if (str != 0)
+        {
+            x = messagePositions[i]->x;
+            y = messagePositions[i]->y;
+            static_cast<Graphics::IFont *>(font)->DrawText(str->GetText(), x, y,
+                                                           reinterpret_cast<unsigned int>(str->GetColor()));
+        }
+    }
+    static_cast<Graphics::IFont *>(font)->Flush(reinterpret_cast<void *>(unk7C));
+}
+
 // FUNCTION: 0x00841FD0
 template <> void WStringMap<Console::ConsoleFunc *>::ClearAndDeleteValues()
 {
@@ -455,6 +648,28 @@ bool Console::Console::AddFunction(ConsoleFunc *func, const ECBase::ECString &na
     return nameMap.Insert(key, func);
 }
 
+// FUNCTION: 0x00843090
+void PtrVector::DeleteAll(unsigned char release)
+{
+    std::vector<void *> &items = *reinterpret_cast<std::vector<void *> *>(this);
+    size_t count = items.size();
+    for (size_t i = 0; i < count; ++i)
+    {
+        void *item = items[i];
+        ::operator delete(item);
+    }
+    if (release)
+    {
+        items.clear();
+        std::vector<void *> empty;
+        empty.swap(items);
+    }
+    else
+    {
+        items.resize(0, 0);
+    }
+}
+
 // FUNCTION: 0x008431A0
 int Console::Console::PrintAt(ECBase::ECString *text, int row, int fromBottom, float seconds)
 {
@@ -518,6 +733,32 @@ int Console::Console::PrintAt(ECBase::ECString *text, int row, int fromBottom, f
         ++k;
     }
     return ConsoleLineCount(lines);
+}
+
+// A value parameter supplies the insertion slot; keep the result pointer across
+// vector calls.
+static __forceinline int StoreMessage(Console::Console *console, Console::ConsoleString *s, int x, int y,
+                                      float &seconds)
+{
+    Console::ConsoleString *saved = s;
+    Console::MessagePosition *p = new Console::MessagePosition(x, y);
+    *(unsigned int *)&seconds = (unsigned int)p;
+    Multithreading::ScopedLock lock(&console->mutex, false);
+    lock.Lock(-1);
+    reinterpret_cast<std::vector<unsigned int> *>(&console->messages)->push_back((unsigned int &)s);
+    reinterpret_cast<std::vector<unsigned int> *>(&console->messagePositions)->push_back((unsigned int &)seconds);
+    lock.Unlock();
+    return saved->GetId();
+}
+
+// From src/App/0x008434C0_Console_Console_AddMessage.cpp
+// FUNCTION: 0x008434C0
+int Console::Console::AddMessage(const ECBase::ECString &text, int x, int y, float seconds)
+{
+    if (text.empty())
+        return -1;
+    ConsoleString *s = new ConsoleString(text.c_str(), seconds);
+    return StoreMessage(this, s, x, y, seconds);
 }
 
 // Update calls both empty() instantiations out of line.
@@ -699,8 +940,33 @@ void Console::Console::SetOpen(unsigned char open)
     }
 }
 
-// From src/App/0x00843F90_Console_Console_Console.cpp
-// FUNCTION: 0x00840B00 Console::IConsole::~IConsole
+// From src/App/0x00843E70_Console_Console_BindKey.cpp
+// FUNCTION: 0x00843E70
+bool Console::Console::BindKey(unsigned short key, const ECBase::ECString &command)
+{
+    if (command.size() == 0)
+        return false;
+    if (KeyBindings()[key].size() != 0)
+        return false;
+    KeyBindings()[key] = command;
+    return true;
+}
+
+// From src/App/0x00843EC0_Console_Console_UnbindKey.cpp
+// FUNCTION: 0x00843EC0
+bool Console::Console::UnbindKey(unsigned short key)
+{
+    if (KeyBindings()[key].size() == 0)
+        return false;
+    KeyBindings()[key].Assign(L"");
+    return true;
+}
+
+// Destroys text at +0x10, then the entries tree.
+// FUNCTION: 0x00843F00
+Online::TextTable::~TextTable()
+{
+}
 
 // FUNCTION: 0x00843F90
 Console::Console::Console()
@@ -718,6 +984,13 @@ Console::Console::Console()
     printingQueuedLines = 0;
 }
 
+// From src/App/0x00844120_Console_Console_vfunction14.cpp
+// FUNCTION: 0x00844120
+void Console::Console::vfunction14(int value)
+{
+    this->modeFlag = value;
+}
+
 // FUNCTION: 0x00844130
 Console::Console::~Console()
 {
@@ -731,13 +1004,6 @@ Console::Console::~Console()
         delete timer;
         timer = 0;
     }
-}
-
-// From src/App/0x00844120_Console_Console_vfunction14.cpp
-// FUNCTION: 0x00844120
-void Console::Console::vfunction14(int value)
-{
-    this->modeFlag = value;
 }
 
 // FUNCTION: 0x008442B0
@@ -765,6 +1031,44 @@ void Console::Console::HandleCharacter(unsigned short ch)
     }
     }
     completionStarted = 0;
+}
+
+extern const unsigned short DAT_00AF02C0;
+
+// From src/App/0x00844420_Console_Console_OnCharacter.cpp
+// FUNCTION: 0x00844420
+void *Console::Console::OnCharacter(unsigned short ch)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    if (isOpen == 0)
+    {
+        if (ch == DAT_00AF02C0)
+        {
+            SetOpen(1);
+        }
+        else
+        {
+            ECBase::ECString binding(KeyBindings()[ch]);
+            {
+                ECBase::ECString cmd(binding.c_str());
+                s_result = ExecuteCommand(cmd, false);
+            }
+            {
+                ECBase::ECString out(s_result.c_str());
+                PrintAt(&out, 1, 0, s_lineDuration);
+            }
+            lock.Unlock();
+            return &s_result;
+        }
+    }
+    else
+    {
+        HandleCharacter(ch);
+    }
+    s_result.Assign(L"");
+    lock.Unlock();
+    return &s_result;
 }
 
 // From src/App/0x008445D0_Console_Console_Get.cpp
@@ -817,10 +1121,6 @@ const wchar_t *ExecuteFile(const wchar_t *args)
     return L"Couldn't load console file.";
 }
 
-} // namespace Console
-
-namespace Console
-{
 // FUNCTION: 0x00844920
 bool AddTemplateFunction(const wchar_t *(*func)(const wchar_t *), const ECBase::ECString &name)
 {
@@ -833,7 +1133,111 @@ bool AddTemplateFunction(const wchar_t *(*func)(const wchar_t *), const ECBase::
         delete command;
     return added;
 }
+
 } // namespace Console
+
+// From src/Physics/0x00844970_Console_Print.cpp
+// FUNCTION: 0x00844970
+void Console::Print(const ECBase::ECString &text, int channel, float seconds)
+{
+    static_cast<Console *>(Console::Get())->PrintAt(const_cast<ECBase::ECString *>(&text), channel, 0, seconds);
+}
+
+// FUNCTION: 0x008449A0
+void Console::ConsoleString::SetText(const wchar_t *text)
+{
+    str.Assign(text);
+}
+
+// From src/App/0x008449B0_Console_ConsoleString_ConsoleString.cpp
+// NONMATCHING: 53 bytes differ; VC8 folds const float s_lineFadeSeconds == 5.0f across fstp/fld (200 vs 206 bytes)
+// FUNCTION: 0x008449B0
+Console::ConsoleString::ConsoleString(const wchar_t *text, float timeToLive)
+{
+    *(float *)&color[0] = 0.0f;
+    *(float *)&color[1] = 0.0f;
+    *(float *)&color[2] = 0.0f;
+    *(float *)&color[3] = 0.0f;
+    SetText(text);
+    SetTimeToLive(timeToLive);
+    double fade = s_lineFadeSeconds;
+    int *d = color;
+    const int *sc = s_visibleColor.words;
+    d[0] = sc[0];
+    d[1] = sc[1];
+    d[2] = sc[2];
+    d[3] = sc[3];
+    fadeSeconds = (float)fade;
+    if (remainingSeconds < 5.0f)
+    {
+        fadeSeconds = remainingSeconds;
+    }
+    id = s_nextId;
+    s_nextId = s_nextId + 1;
+}
+
+// From src/App/0x00844A80_Console_ConsoleString_GetColor.cpp
+// FUNCTION: 0x00844A80
+int *Console::ConsoleString::GetColor()
+{
+    return color;
+}
+
+// From src/App/0x00844A90_Console_ConsoleString_ConsoleString.cpp
+// FUNCTION: 0x00844A90
+Console::ConsoleString::~ConsoleString()
+{
+}
+
+// From src/App/0x00844AA0_Console_ConsoleString_UpdateColor.cpp
+// FUNCTION: 0x00844AA0
+void Console::ConsoleString::UpdateColor()
+{
+    if (remainingSeconds >= 5.0f)
+    {
+        color[0] = s_visibleColor.words[0];
+        color[1] = s_visibleColor.words[1];
+        color[2] = s_visibleColor.words[2];
+        color[3] = s_visibleColor.words[3];
+        return;
+    }
+    float t = remainingSeconds / fadeSeconds;
+    if (t < 0.0f)
+    {
+        color[0] = s_fadedColor.words[0];
+        color[1] = s_fadedColor.words[1];
+        color[2] = s_fadedColor.words[2];
+        color[3] = s_fadedColor.words[3];
+        return;
+    }
+    if (t >= 1.0f)
+    {
+        t = 1.0f;
+    }
+    int scaledFaded[4];
+    int sum[4];
+    int scaledVisible[4];
+    int *r = (int *)((Math::VectorUA4f *)Math::Vector4f::Scaled_cdecl((Math::Vector4f *)scaledVisible, t,
+                                                                      (const Math::Vector4f *)&s_visibleColor))
+                 ->Add(sum, Math::Vector4f::Scaled_cdecl((Math::Vector4f *)scaledFaded, 1.0f - t,
+                                                         (const Math::Vector4f *)&s_fadedColor));
+    color[0] = r[0];
+    color[1] = r[1];
+    color[2] = r[2];
+    color[3] = r[3];
+}
+
+static Console::ConsoleColorValue s_defaultVisibleColor(255.0f, 255.0f, 255.0f, 255.0f);
+
+static Console::ConsoleColorValue s_defaultFadedColor(255.0f, 255.0f, 255.0f, 0.0f);
+
+const float Console::s_lineFadeSeconds = 5.0f;
+
+int Console::ConsoleString::s_nextId = 1;
+
+Console::ConsoleColor Console::ConsoleString::s_visibleColor(s_defaultVisibleColor);
+
+Console::ConsoleColor Console::ConsoleString::s_fadedColor(s_defaultFadedColor);
 
 // FUNCTION: 0x00844BC0
 bool Console::ConsoleString::Update(float dt)
@@ -853,7 +1257,6 @@ bool Console::ConsoleString::Update(float dt)
 
 namespace Console
 {
-
 // FUNCTION: 0x00844BF0
 template <> void *TemplateConsoleFunc<WideCommand>::ExecuteNoArguments()
 {
@@ -861,6 +1264,17 @@ template <> void *TemplateConsoleFunc<WideCommand>::ExecuteNoArguments()
     return &s_result;
 }
 
+} // namespace Console
+
+// From src/App/0x00844C10_Console_ConsoleFunc_ConsoleFunc.cpp
+// FUNCTION: 0x00844C10
+Console::ConsoleFunc::ConsoleFunc(const ECBase::ECString &name)
+{
+    unk4 = name;
+}
+
+namespace Console
+{
 // FUNCTION: 0x00844CB0
 template <>
 TemplateConsoleFunc<WideCommand>::TemplateConsoleFunc(const ECBase::ECString &name, WideCommand function, bool flag)
@@ -870,6 +1284,16 @@ TemplateConsoleFunc<WideCommand>::TemplateConsoleFunc(const ECBase::ECString &na
     this->function = function;
 }
 
+} // namespace Console
+
+// From src/App/0x00844CE0_Console_ConsoleFunc_ConsoleFunc.cpp
+// FUNCTION: 0x00844CE0
+Console::ConsoleFunc::~ConsoleFunc()
+{
+}
+
+namespace Console
+{
 // FUNCTION: 0x00844D10
 template <> void *TemplateConsoleFunc<WideCommand>::Create(const wchar_t *name, WideCommand function)
 {
@@ -896,113 +1320,7 @@ template <> void *TemplateConsoleFunc<WideCommand>::Execute(void *args)
     }
     return &s_result;
 }
-} // namespace Console
 
-// From src/App/0x00843E70_Console_Console_BindKey.cpp
-// FUNCTION: 0x00843E70
-bool Console::Console::BindKey(unsigned short key, const ECBase::ECString &command)
-{
-    if (command.size() == 0)
-        return false;
-    if (KeyBindings()[key].size() != 0)
-        return false;
-    KeyBindings()[key] = command;
-    return true;
-}
-
-// From src/App/0x00843EC0_Console_Console_UnbindKey.cpp
-// FUNCTION: 0x00843EC0
-bool Console::Console::UnbindKey(unsigned short key)
-{
-    if (KeyBindings()[key].size() == 0)
-        return false;
-    KeyBindings()[key].Assign(L"");
-    return true;
-}
-
-// From src/App/0x00841BF0_Console_Console_RemoveMessage.cpp
-// FUNCTION: 0x00841BF0
-void Console::Console::RemoveMessage(int id)
-{
-    for (unsigned int index = 0; index < messages.InlineSize(); ++index)
-    {
-        if (messages[index]->GetId() != id)
-            continue;
-        ::operator delete(messagePositions[index]);
-        ConsoleString *s = messages[index];
-        if (s != 0)
-            delete s;
-        messagePositions.RemoveAt(index);
-        messages.RemoveAt(index);
-    }
-}
-
-// A value parameter supplies the insertion slot; keep the result pointer across
-// vector calls.
-static __forceinline int StoreMessage(Console::Console *console, Console::ConsoleString *s, int x, int y,
-                                      float &seconds)
-{
-    Console::ConsoleString *saved = s;
-    Console::MessagePosition *p = new Console::MessagePosition(x, y);
-    *(unsigned int *)&seconds = (unsigned int)p;
-    Multithreading::ScopedLock lock(&console->mutex, false);
-    lock.Lock(-1);
-    reinterpret_cast<std::vector<unsigned int> *>(&console->messages)->push_back((unsigned int &)s);
-    reinterpret_cast<std::vector<unsigned int> *>(&console->messagePositions)->push_back((unsigned int &)seconds);
-    lock.Unlock();
-    return saved->GetId();
-}
-
-// From src/App/0x008434C0_Console_Console_AddMessage.cpp
-// FUNCTION: 0x008434C0
-int Console::Console::AddMessage(const ECBase::ECString &text, int x, int y, float seconds)
-{
-    if (text.empty())
-        return -1;
-    ConsoleString *s = new ConsoleString(text.c_str(), seconds);
-    return StoreMessage(this, s, x, y, seconds);
-}
-
-extern const unsigned short DAT_00AF02C0;
-
-// From src/App/0x00844420_Console_Console_OnCharacter.cpp
-// FUNCTION: 0x00844420
-void *Console::Console::OnCharacter(unsigned short ch)
-{
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    if (isOpen == 0)
-    {
-        if (ch == DAT_00AF02C0)
-        {
-            SetOpen(1);
-        }
-        else
-        {
-            ECBase::ECString binding(KeyBindings()[ch]);
-            {
-                ECBase::ECString cmd(binding.c_str());
-                s_result = ExecuteCommand(cmd, false);
-            }
-            {
-                ECBase::ECString out(s_result.c_str());
-                PrintAt(&out, 1, 0, s_lineDuration);
-            }
-            lock.Unlock();
-            return &s_result;
-        }
-    }
-    else
-    {
-        HandleCharacter(ch);
-    }
-    s_result.Assign(L"");
-    lock.Unlock();
-    return &s_result;
-}
-
-namespace Console
-{
 } // namespace Console
 
 float Console::Console::s_lineDuration = 10.0f;
@@ -1012,16 +1330,18 @@ ECBase::ECString Console::Console::s_result;
 // Startup-constructed arrays preceding RefreshModuleResources/AddRecipe (0x00C33A9C, 0x00C33AAC;
 // inits 0x00AD05C0, 0x00AD05E0, atexit 0x00AD6880, 0x00AD6890).
 #pragma bss_seg(push, ".bss$c0")
+
 static ECBase::ECDynArray<void *> s_consoleCommandNodes(0);
+
 #pragma bss_seg(pop)
 #pragma bss_seg(push, ".bss$c1")
+
 static ECBase::ECDynArray<ECBase::ECString> s_consoleCommandNames(0);
-#pragma bss_seg(pop)
 
 // Startup-constructed console mutex (0x00C39CD4; init 0x00AD3930, atexit 0x00AD8AE0).
 #pragma bss_seg(push, ".bss$cm")
+
 static Multithreading::Mutex s_consoleMutex(1, 0);
-#pragma bss_seg(pop)
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 

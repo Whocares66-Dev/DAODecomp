@@ -7,6 +7,14 @@
 
 namespace String
 {
+// FUNCTION: 0x00413170
+void __cdecl TextToInt(const ECBase::ECString &text, int *value)
+{
+    std::wstringstream stream;
+    text.WriteTo(stream);
+    stream >> *value;
+}
+
 // FUNCTION: 0x00413220
 void __cdecl IntToText(int *value, ECBase::ECString *out)
 {

@@ -1,6 +1,5 @@
 #include <sstream>
 #include "ECBase/ECString.h"
-#include <windows.h>
 #include "SmartData/Attribute.h"
 #include "AbilityInstance.h"
 
@@ -41,14 +40,7 @@ void FormatUIntToWString(unsigned int *value, ECBase::ECString *out)
     out->Assign(((WStringStream *)f.ssStorage)->str().c_str());
 }
 
-// From src/Data/0x005C7350_IntegerToECString.cpp
-// FUNCTION: 0x005C7350
-void IntegerToECString(int value, ECBase::ECString *out)
-{
-    std::wstringstream stream;
-    stream << (unsigned __int64)(__int64)value;
-    out->Assign(stream.str().c_str());
-}
+void IntegerToECString(int value, ECBase::ECString *out);
 
 template <>
 __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::Get() const
@@ -94,6 +86,7 @@ __declspec(noinline) inline AbilityInstance *SmartData::Attribute<AbilityInstanc
 }
 
 // From src/Data/0x004A1CA0_SmartData_Attribute_GetText.cpp
+// NONMATCHING: 5 bytes differ; VC8 swaps mov edi,ecx and mov esi,[esp+0x24] at +0x25 after IntegerToECString moves out
 // FUNCTION: 0x004A1CA0
 template <>
 inline __declspec(noinline) ECBase::ECString SmartData::Attribute<AbilityInstance *,

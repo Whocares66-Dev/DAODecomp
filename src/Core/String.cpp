@@ -1,19 +1,5 @@
 #include <ctype.h>
-#include <sstream>
 #include "String/String.h"
-
-static __forceinline unsigned int CrcOf(const ECBase::ECString &s)
-{
-    return Crc32Wide(s.c_str(), (int)s.size());
-}
-
-// FUNCTION: 0x00413170
-void __cdecl String::TextToInt(const ECBase::ECString &text, int *value)
-{
-    std::wstringstream stream;
-    text.WriteTo(stream);
-    stream >> *value;
-}
 
 // FUNCTION: 0x00851E00
 int __cdecl String::EqualsNoCase(const ECBase::PoolString *a, const ECBase::PoolString *b)

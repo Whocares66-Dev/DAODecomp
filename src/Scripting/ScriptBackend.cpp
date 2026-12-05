@@ -54,34 +54,6 @@ template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CSc
     unsigned int);
 template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type);
 
-// FUNCTION: 0x004C38E0
-ECBase::ECString &ECBase::ECString::ToUpperAscii(ECString &out) const
-{
-    out.resize(size());
-    for (size_type i = 0; i < size(); ++i)
-    {
-        wchar_t c = (*this)[i];
-        if (static_cast<unsigned short>(c - L'a') <= L'z' - L'a')
-            c -= L'a' - L'A';
-        out[i] = c;
-    }
-    return out;
-}
-
-// FUNCTION: 0x004C3A50
-ECBase::ECString &ECBase::ECString::ToLowerAscii(ECString &out) const
-{
-    out.resize(size());
-    for (size_type i = 0; i < size(); ++i)
-    {
-        wchar_t c = (*this)[i];
-        if (static_cast<unsigned short>(c - L'A') <= L'Z' - L'A')
-            c += L'a' - L'A';
-        out[i] = c;
-    }
-    return out;
-}
-
 // FUNCTION: 0x00652730
 void GUI::GUILoading::ForScript_SetLoadHint(LocString *hint)
 {

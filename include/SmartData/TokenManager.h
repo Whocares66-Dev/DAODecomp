@@ -19,6 +19,7 @@
 #include "ECBase/ECDynArray.h"
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenPath.h"
+#include "NoWinClassMacros.h"
 #include <vector>
 
 namespace SmartData

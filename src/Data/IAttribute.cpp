@@ -15,13 +15,6 @@ class NullAttribute;
 extern NullAttribute g_nullAttribute;
 } // namespace SmartData
 
-// From src/Data/0x00403500_SmartData_IAttribute_GetMemberName.cpp
-// FUNCTION: 0x00403500
-void *SmartData::IAttribute::GetMemberName(unsigned int key)
-{
-    return &g_emptyString;
-}
-
 // From src/Data/0x004AA9F0_SmartData_IAttribute_FindMember.cpp
 // FUNCTION: 0x004AA9F0
 void *SmartData::IAttribute::FindMember(unsigned int token)

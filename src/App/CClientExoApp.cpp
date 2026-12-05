@@ -240,64 +240,6 @@ void CClientExoApp::DestroyInstance()
     }
 }
 
-// From src/App/0x005D4500_CClientExoApp_DestroyGUISystem.cpp
-// FUNCTION: 0x005D4500
-void CClientExoApp::DestroyGUISystem()
-{
-    if (guiSystem != 0)
-    {
-        guiSystem->Shutdown();
-        if (guiSystem != 0)
-        {
-            delete guiSystem;
-        }
-        guiSystem = 0;
-    }
-}
-
-// FUNCTION: 0x005D4540
-int CClientExoApp::DeliverFrame(int, void *, unsigned int, int)
-{
-    return 1;
-}
-
-// From src/App/0x005D4770_CClientExoApp_NewSaveGame.cpp
-// FUNCTION: 0x005D4770
-void CClientExoApp::NewSaveGame()
-{
-    SaveGame *old = saveGame;
-    if (old != 0)
-    {
-        old->~SaveGame();
-        ::operator delete(old);
-        saveGame = 0;
-    }
-    SaveGame *sg = new SaveGame();
-    saveGame = sg;
-    sg->CreateFile();
-}
-
-// From src/App/0x005D4810_CClientExoApp_DeleteSaveGame.cpp
-// FUNCTION: 0x005D4810
-void CClientExoApp::DeleteSaveGame()
-{
-    SaveGame *sg = saveGame;
-    if (sg != 0)
-    {
-        sg->~SaveGame();
-        ::operator delete(sg);
-        saveGame = 0;
-    }
-}
-
-// Inline linkage keeps VC8 from propagating the callee's register usage into
-// RegisterClass.
-// FUNCTION: 0x005D4A50
-inline __declspec(noinline) Messages::ClassInfo *CClientExoApp::StaticClassInfo()
-{
-    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
-}
-
 // From src/App/0x005D4F20_CClientExoApp_SetGUISystem.cpp
 // FUNCTION: 0x005D4F20
 bool CClientExoApp::SetGUISystem(IGUISystem *sys)
@@ -2181,30 +2123,6 @@ ECBase::ECString CClientExoApp::BuildModuleFolder(const ECBase::ECString &alias,
     return result;
 }
 
-// FUNCTION: 0x005D4550
-ECBase::ECString CClientExoApp::BuildModulePath(const ECBase::ECString &name, unsigned char forWrite)
-{
-    ECBase::ECString result;
-    AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
-    if (mgr->IsModuleAddInEnabled(name) == true)
-    {
-        bool a, b, flag;
-        mgr->FindAddInFolder(name, &a, &b, &flag);
-        if (flag)
-            result = (L"BUILD_ADDINS:" + name) + L"\\" + L"Module";
-        else
-            result = (L"ADDINS:" + name) + L"\\" + L"Module";
-    }
-    else
-    {
-        if (forWrite)
-            result = (L"WRITE_MODULES:" + name);
-        else
-            result = (L"MODULES:" + name);
-    }
-    return result;
-}
-
 extern const unsigned int DAT_00AF0444;
 extern const unsigned int DAT_00AF0458;
 
@@ -2448,11 +2366,6 @@ void CClientExoApp::RefreshModuleInfoList(void *moduleInfoList)
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 void GameModeData::FreeContents()
 {
-}
-
-int GameModeData::vf18()
-{
-    return 0;
 }
 
 void LoadExternalSaveMessage::vf1C(int, int)

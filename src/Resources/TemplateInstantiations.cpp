@@ -35,17 +35,3 @@ template <class T> void AddInsManager::VectorClear(bool freeStorage)
 }
 
 template void AddInsManager::VectorClear<AddInXmlEntry>(bool);
-
-// From src/Resources/0x00A2AEE0_Gff4_FlatFile_GetOffsetFirstRefAt.cpp
-// FUNCTION: 0x00A2AEE0
-void *Gff4::FlatFile::GetOffsetFirstRefAt(void *__restrict out, unsigned int offset)
-{
-    unsigned int k = *(volatile unsigned int *)&offset;
-    offset = k;
-    unsigned int *p = refs.Find(offset);
-    unsigned int value = *(unsigned short *)p;
-    ((unsigned int *)out)[1] = k;
-    ((void **)out)[0] = this;
-    ((unsigned int *)out)[2] = value;
-    return out;
-}

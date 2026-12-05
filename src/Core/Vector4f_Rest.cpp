@@ -6,15 +6,6 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-// From src/Core/0x004519D0_Math_Vector4f_Distance.cpp
-// FUNCTION: 0x004519D0
-inline __declspec(noinline) float __cdecl Math::Vector4f::Distance(const Vector4f &a, const Vector4f &b)
-{
-    __m128 d = _mm_sub_ps(a.v, b.v);
-    float s = (d.m128_f32[1] * d.m128_f32[1] + d.m128_f32[0] * d.m128_f32[0]) + d.m128_f32[2] * d.m128_f32[2];
-    return sqrtf(s);
-}
-
 extern __declspec(selectany) float(__cdecl *const g_emit_Vector4f_Distance)(
     const Math::Vector4f &, const Math::Vector4f &) = &Math::Vector4f::Distance;
 
