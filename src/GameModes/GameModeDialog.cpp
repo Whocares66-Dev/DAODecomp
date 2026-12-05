@@ -436,7 +436,8 @@ void GameModeDialog::SetNPCLine(const ECBase::ECString &text, bool hasVO)
 
 // From src/GameModes/0x0068CEE0_GameModeDialogData_Create.cpp
 // FUNCTION: 0x0068CEE0
-void *GameModeDialogData::Create(unsigned int ownerId, unsigned int targetId, void *name, unsigned char force)
+void *GameModeDialogData::Create(unsigned int ownerId, unsigned int targetId, ECBase::ECString *name,
+                                 unsigned char force)
 {
     Conversation *c = new Conversation();
     if (c != 0)
@@ -496,10 +497,10 @@ bool GameModeDialog::HandleMessage_SelectResponseMessage(const ::SelectResponseM
 {
     if (finished || !(inputLockout <= 0.0f))
         return false;
-    bool take = offeredReplies.size() > (unsigned)message.responseIndex && !continueWaitsForClick &&
-                (*(int *)offeredReplies.At(message.responseIndex) == -1 ||
-                 ((int *)conversation->GetLineLocString(*(unsigned int *)offeredReplies.At(message.responseIndex))
-                      .GetText())[5] == 0);
+    bool take =
+        offeredReplies.size() > (unsigned)message.responseIndex && !continueWaitsForClick &&
+        (*(int *)offeredReplies.At(message.responseIndex) == -1 ||
+         conversation->GetLineLocString(*(unsigned int *)offeredReplies.At(message.responseIndex)).GetText()->empty());
     if (!take)
     {
         bool ok = QueueReply(message.responseIndex);
@@ -738,15 +739,6 @@ static __forceinline void ClearActions(Gff4::ListPtr &actions)
     actions.imageSize = 0;
 }
 
-// The line getters use the embedded GFF image as their receiver.
-
-enum DialogueLineResult
-{
-    DialogueFailed = -1,
-    DialoguePassed,
-    DialogueShown
-};
-
 // FUNCTION: 0x0068D8F0
 bool GameModeDialog::TakeReply(int index)
 {
@@ -760,7 +752,7 @@ bool GameModeDialog::TakeReply(int index)
             CCObject *speaker = gameObject->AsObject();
             if (speaker)
             {
-                static_cast<SEffectsHolder *>(speaker)->GetAnimation()->StopVoice(true, skipped);
+                static_cast<SEffectsHolder *>(speaker)->GetAnimation()->StopVoice(true, cancelFade);
                 if (revertAnim)
                     speaker->Play(1, 1.0f, -2.0f, 1);
             }
@@ -802,7 +794,7 @@ bool GameModeDialog::HandleMessage_SkipDialogMessage(const ::SkipDialogMessage &
 {
     if (finished || !(inputLockout <= 0.0f))
         return false;
-    skipped = true;
+    cancelFade = true;
     if (!lineSkippedOnce)
     {
         Conversation *conv = conversation;
@@ -829,7 +821,7 @@ bool GameModeDialog::HandleMessage_SkipDialogMessage(const ::SkipDialogMessage &
                             conversation->GetLineLocString(*static_cast<int *>(replies->At(0))).GetText()->size() == 0);
     if (take)
         return TakeReply(0);
-    skipped = false;
+    cancelFade = false;
     return false;
 }
 
@@ -997,7 +989,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
         {
             CCObject *previous = gameObject->AsObject();
             if (previous)
-                static_cast<SEffectsHolder *>(previous)->GetAnimation()->StopVoice(true, skipped);
+                static_cast<SEffectsHolder *>(previous)->GetAnimation()->StopVoice(true, cancelFade);
         }
     }
     LocString name;
@@ -1461,7 +1453,7 @@ void GameModeDialog::Enter()
     npcLine = 0;
     conversation = pendingConversation;
     pendingConversation = 0;
-    skipped = false;
+    cancelFade = false;
     GameMode::Enter();
     if (!conversation->PlayStartLine())
     {
@@ -1716,8 +1708,9 @@ GameModeDialog::GameModeDialog(int arg1, void *camera)
       continueWaitsForClick(false), deactivatedHostiles(0), conversation(0), pendingConversation(0), lineCutscene(0),
       lineHasCut(false), forced(false), cameraOrientation220(InitialPosition(cameraPosition210), 0, 0, 1),
       wasPaused(false), queuedReply(-1), finished(false), began(false), npcLine(0), lineTimer(0.0f), revertAnim(false),
-      skipped(false), depthOfFieldEffect(0), keptCreatures((InitialPosition(boundsMin), InitialPosition(boundsMax), 0)),
-      syncPtr(0), leaving(false), lineSkippedOnce(false), skippedCount(0), watchedCount(0)
+      cancelFade(false), depthOfFieldEffect(0),
+      keptCreatures((InitialPosition(boundsMin), InitialPosition(boundsMax), 0)), syncPtr(0), leaving(false),
+      lineSkippedOnce(false), skippedCount(0), watchedCount(0)
 {
     modeNumber = ScriptConst::GM_DIALOG;
     guiShown = false;
@@ -1729,7 +1722,11 @@ GameModeDialog::GameModeDialog(int arg1, void *camera)
 // FUNCTION: 0x006910D0
 void GameModeDialog::Leave(int arg)
 {
-    void *slot;
+    // Both blocks share one 4-byte stack temporary in the original binary.
+    union {
+        Renderer::FrameBufferEffect *effect;
+        int inputModeOut;
+    } slot;
     leaving = true;
     g_graphics->EndPillarbox();
     CutscenePlayer *p = lineCutscene;
@@ -1741,8 +1738,8 @@ void GameModeDialog::Leave(int arg)
     queuedReply = -1;
     if (depthOfFieldEffect != 0)
     {
-        slot = depthOfFieldEffect;
-        g_screenFrameBufferEffects.effects.RemoveValue((Renderer::FrameBufferEffect *const &)slot);
+        slot.effect = depthOfFieldEffect;
+        g_screenFrameBufferEffects.effects.RemoveValue(slot.effect);
     }
     conversationData.picture.Set("");
     if (g_clientExoApp != 0 && g_clientExoApp->GetParty() != 0)
@@ -1756,7 +1753,7 @@ void GameModeDialog::Leave(int arg)
     {
         began = false;
         ReactivateHostiles();
-        DeactivateDialogInputMode((int *)&slot, L"GameModeDialog");
+        DeactivateDialogInputMode(&slot.inputModeOut, L"GameModeDialog");
         cameraRig->ClearBehaviours();
         cameraRig->SetPosition(&savedCameraPosition, 0.0f, 0);
         cameraRig->SetOrientation(&savedCameraOrientation, 0.0f, 0);
@@ -1918,7 +1915,7 @@ GameModeDialog::GameModeDialog(const GameModeDialog &other)
       f230(other.f230), f234(other.f234), wasPaused(other.wasPaused), areaResRef(other.areaResRef),
       queuedReply(other.queuedReply), inputLockout(other.inputLockout), idMap25C(other.idMap25C),
       idMap28C(other.idMap28C), finished(other.finished), guiShown(other.guiShown), began(other.began),
-      npcLine(other.npcLine), lineTimer(other.lineTimer), revertAnim(other.revertAnim), skipped(other.skipped),
+      npcLine(other.npcLine), lineTimer(other.lineTimer), revertAnim(other.revertAnim), cancelFade(other.cancelFade),
       depthOfFieldEffect(other.depthOfFieldEffect),
       keptCreatures((CopyPosition(boundsMin, other.boundsMin, 0), CopyPosition(boundsMax, other.boundsMax, 0),
                      other.keptCreatures)),
@@ -2035,7 +2032,7 @@ void GameModeCutscene::SetSubtitle(const ECBase::ECString &text, bool hasVO)
 {
     if (hasVO)
     {
-        if (g_ClientOptions->attr78.Get() <= 0)
+        if (g_ClientOptions->attr78.Get() <= 0) // SubtitlesLevel option
         {
             subtitleText.Set(L"");
             return;

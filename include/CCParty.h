@@ -300,7 +300,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     ECBase::ECString firstName;         // +0x454
     ECBase::ECString lastName;          // +0x470
     ECBase::ECString dogName;           // +0x48C
-    unsigned char runWalk;              // +0x4A8
+    unsigned char runWalk;              // +0x4A8 (save field SavegamePartyRunInDriveMode, 16294)
     unsigned char inventoryFullFlag;    // +0x4A9
     unsigned char heroEquipmentChanged; // +0x4AA
     bool inventoryFullTelemetrySent;    // +0x4AB

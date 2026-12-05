@@ -11,7 +11,7 @@ class GameModeDialogData : public GameModeData
     GameModeDialogData(Conversation *c, unsigned char f) : force(f), conversation(c)
     {
     }
-    static void *Create(unsigned int ownerId, unsigned int targetId, void *name, unsigned char force);
+    static void *Create(unsigned int ownerId, unsigned int targetId, ECBase::ECString *name, unsigned char force);
     unsigned char force;
     Conversation *conversation;
 };

@@ -6,7 +6,7 @@ class Conversation;
 class AmbientDialogEntry
 {
   public:
-    AmbientDialogEntry(unsigned int owner, void *conversation, double time);
+    AmbientDialogEntry(unsigned int owner, Conversation *conversation, double time);
     ~AmbientDialogEntry();
     bool IsReady();
     int owner;                  // +0x0

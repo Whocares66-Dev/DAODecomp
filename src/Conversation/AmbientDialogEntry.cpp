@@ -2,9 +2,9 @@
 
 // From src/Conversation/0x006FE200_AmbientDialogEntry_AmbientDialogEntry.cpp
 // FUNCTION: 0x006FE200
-AmbientDialogEntry::AmbientDialogEntry(unsigned int owner, void *conversation, double time)
-    : owner(owner), speaker(0xffffffff), listener(0xffffffff), conversation((Conversation *)conversation), timer(0.0f),
-      startTime(time), floatyId(-1), revertAnim(false), line(-1), armed(false), projectLoaded(false)
+AmbientDialogEntry::AmbientDialogEntry(unsigned int owner, Conversation *conversation, double time)
+    : owner(owner), speaker(0xffffffff), listener(0xffffffff), conversation(conversation), timer(0.0f), startTime(time),
+      floatyId(-1), revertAnim(false), line(-1), armed(false), projectLoaded(false)
 {
 }
 

@@ -22,6 +22,7 @@
 #include "TlkString.h"
 #include "ECResMan/NameList.h"
 #include "Gff4/Field.h"
+#include "Gff4/FieldIds.h"
 #include "Gff4/ImageView.h"
 
 extern CClientOptions *g_ClientOptions;
@@ -38,7 +39,7 @@ static __forceinline const ECBase::ECString &PlotKey(PlotMap &map, PlotMap::Curs
 static __forceinline const wchar_t *ReadStringField3(Gff4::StructReader &reader, const wchar_t *&defaultValue)
 {
     Gff4::TemplateView view;
-    void *field = reader.GetTemplateView(&view)->FindFieldById(3);
+    void *field = reader.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::TemplateResRef);
     return static_cast<const wchar_t *>(reader.ReadStringPtr(field, &defaultValue));
 }
 
@@ -172,7 +173,7 @@ void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
     if (!plmr->block)
         return;
     Gff4::BlockRef list;
-    plmr->GetStructListField(&list, 0x4011);
+    plmr->GetStructListField(&list, Gff4::FieldId::SavegamePlotList);
     if (list.block)
     {
         list.ResizeList(plots.map.size());
@@ -194,21 +195,21 @@ void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
             ECBase::ECString name(PlotKey(plots, cursor));
             Gff4::BlockRef element;
             CopyBlockRef(element, *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&Gff4::BlockRef(), index)));
-            element.SetStringById(0x4012, &name);
-            element.SetUInt32(0x4013, &entry.a2);
-            element.SetUInt32(0x4014, &entry.a3);
-            element.SetUInt32(0x4015, &entry.a4);
-            element.SetUInt32(0x4016, &entry.a5);
+            element.SetStringById(Gff4::FieldId::SavegamePlotGuid, &name);
+            element.SetUInt32(Gff4::FieldId::SavegamePlotFlags1, &entry.a2);
+            element.SetUInt32(Gff4::FieldId::SavegamePlotFlags2, &entry.a3);
+            element.SetUInt32(Gff4::FieldId::SavegamePlotFlags3, &entry.a4);
+            element.SetUInt32(Gff4::FieldId::SavegamePlotFlags4, &entry.a5);
             ++index;
             plots.Next(cursor);
         }
     }
-    if (plmr->HasField(0x4089))
+    if (plmr->HasField(Gff4::FieldId::SavegameJournalUnreadCodexList))
     {
         ECBase::ECDynArray<ECBase::ECString> names(0);
         g_clientExoApp->GetJournal()->GetUnreadCodexEntryNames(names);
         Gff4::BlockRef field;
-        plmr->GetStructFieldRef(&field, 0x4089);
+        plmr->GetStructFieldRef(&field, Gff4::FieldId::SavegameJournalUnreadCodexList);
         unsigned int count = names.size();
         field.ResizeList(count);
         for (unsigned int i = 0; i < count; ++i)
@@ -221,13 +222,13 @@ unsigned int PlotManager::BuildSaveTemplate(void *registry)
 {
     Gff4::Template t2(0x524d4c50);
     Gff4::Template t1(0x4e454c50);
-    AddSaveField(t1, 0x4012, 0xe);
-    AddSaveField(t1, 0x4013, 4);
-    AddSaveField(t1, 0x4014, 4);
-    AddSaveField(t1, 0x4015, 4);
-    AddSaveField(t1, 0x4016, 4);
-    AddSaveField(t2, 0x4011, ((Gff4::RootedFile *)registry)->AddTemplate(&t1) | 0xc0000000);
-    AddSaveField(t2, 0x4089, 0x8000000e);
+    AddSaveField(t1, Gff4::FieldId::SavegamePlotGuid, 0xe);
+    AddSaveField(t1, Gff4::FieldId::SavegamePlotFlags1, 4);
+    AddSaveField(t1, Gff4::FieldId::SavegamePlotFlags2, 4);
+    AddSaveField(t1, Gff4::FieldId::SavegamePlotFlags3, 4);
+    AddSaveField(t1, Gff4::FieldId::SavegamePlotFlags4, 4);
+    AddSaveField(t2, Gff4::FieldId::SavegamePlotList, ((Gff4::RootedFile *)registry)->AddTemplate(&t1) | 0xc0000000);
+    AddSaveField(t2, Gff4::FieldId::SavegameJournalUnreadCodexList, 0x8000000e);
     return ((Gff4::RootedFile *)registry)->AddTemplate(&t2);
 }
 
@@ -304,7 +305,7 @@ static __forceinline unsigned int PlotCount(Plots &plots)
     __declspec(align(8)) Gff4::StructReader root;
     reinterpret_cast<Gff4::ImageView &>(plots).GetRootStructReader(&root);
     __declspec(align(8)) Gff4::TemplateView view;
-    Gff4::Field *field = root.GetTemplateView(&view)->FindFieldById(0x32d8);
+    Gff4::Field *field = root.GetTemplateView(&view)->FindFieldById(Gff4::FieldId::PlotPlots);
     if (!field)
         return 0;
     int offset;
@@ -368,33 +369,34 @@ bool PlotManager::LoadPlotResources()
         for (unsigned index = 0; index < PlotCount(image); ++index)
         {
             PlotEntry entry;
-            ECBase::ECString guid(PlotString(image, index, 0x32cf, (defaultValue = 0)));
+            ECBase::ECString guid(PlotString(image, index, Gff4::FieldId::PlotGuid, (defaultValue = 0)));
             if (plots.HasKey(guid))
             {
-                ECBase::ECString filename(PlotString(image, index, 3, (defaultValue = 0)));
+                ECBase::ECString filename(PlotString(image, index, Gff4::FieldId::TemplateResRef, (defaultValue = 0)));
                 filename.append(L".plo");
                 if (!filename.EqualsNoCase(name))
                     continue;
             }
+            // PlotEntry: a0 = resource index, a1 = plot index, a2..a5 = the four 32-bit flag words.
             entry.a0 = resourceIndex;
             entry.a1 = index;
-            entry.a2 = PlotWord(image, index, 0x32d3, defaultValue = 0);
-            entry.a3 = PlotWord(image, index, 0x32d4, defaultValue = 0);
-            entry.a4 = PlotWord(image, index, 0x32d5, defaultValue = 0);
-            entry.a5 = PlotWord(image, index, 0x32d6, defaultValue = 0);
+            entry.a2 = PlotWord(image, index, Gff4::FieldId::PlotFlags1, defaultValue = 0);
+            entry.a3 = PlotWord(image, index, Gff4::FieldId::PlotFlags2, defaultValue = 0);
+            entry.a4 = PlotWord(image, index, Gff4::FieldId::PlotFlags3, defaultValue = 0);
+            entry.a5 = PlotWord(image, index, Gff4::FieldId::PlotFlags4, defaultValue = 0);
             plots.map[guid] = entry;
-            unsigned type = PlotWord(image, index, 0x32de, defaultValue = 0);
+            unsigned type = PlotWord(image, index, Gff4::FieldId::PlotEntryType, defaultValue = 0);
             Plots *plotOps = AsPlots(this);
             if (plotOps->IsCodexType(type) && journal)
             {
-                ECBase::ECString entryName(PlotString(image, index, 3, (defaultValue = 0)));
+                ECBase::ECString entryName(PlotString(image, index, Gff4::FieldId::TemplateResRef, (defaultValue = 0)));
                 LocString text = image.GetPlotName(index);
                 journal->AddCodexEntry(type, entryName, static_cast<const TlkString &>(text));
             }
             if (plotOps->IsPlotGroupType(type) && journal)
             {
                 unsigned groupDefault;
-                ECBase::ECString groupName(PlotString(image, index, 3, (groupDefault = 0)));
+                ECBase::ECString groupName(PlotString(image, index, Gff4::FieldId::TemplateResRef, (groupDefault = 0)));
                 LocString text = image.GetPlotName(index);
                 journal->AddPlotGroup(groupName, text);
             }
@@ -415,12 +417,13 @@ static __forceinline unsigned int GetDwordOrZero(Gff4::BlockRef &item, unsigned 
     return item.GetRawDword(id, &zero);
 }
 
+// PlotEntry: a0 = resource index, a1 = plot index, a2..a5 = the four 32-bit flag words.
 static __forceinline void ReadPlotFlags(PlotEntry &entry, Gff4::BlockRef &item)
 {
-    entry.a2 = GetDwordOrZero(item, 0x4013);
-    entry.a3 = GetDwordOrZero(item, 0x4014);
-    entry.a4 = GetDwordOrZero(item, 0x4015);
-    entry.a5 = GetDwordOrZero(item, 0x4016);
+    entry.a2 = GetDwordOrZero(item, Gff4::FieldId::SavegamePlotFlags1);
+    entry.a3 = GetDwordOrZero(item, Gff4::FieldId::SavegamePlotFlags2);
+    entry.a4 = GetDwordOrZero(item, Gff4::FieldId::SavegamePlotFlags3);
+    entry.a5 = GetDwordOrZero(item, Gff4::FieldId::SavegamePlotFlags4);
 }
 
 // FUNCTION: 0x0075E300
@@ -431,7 +434,7 @@ void PlotManager::Load(void *saveStruct)
         return;
 
     Gff4::BlockRef list;
-    save->GetStructListField(&list, 0x4011);
+    save->GetStructListField(&list, Gff4::FieldId::SavegamePlotList);
     if (list.block)
     {
         unsigned int count = list.GetListCount();
@@ -443,7 +446,8 @@ void PlotManager::Load(void *saveStruct)
             if (item.block)
             {
                 void *const empty = 0;
-                ECBase::ECString key = item.GetStringById(0x4012, *reinterpret_cast<const ECBase::ECString *>(&empty));
+                ECBase::ECString key = item.GetStringById(Gff4::FieldId::SavegamePlotGuid,
+                                                          *reinterpret_cast<const ECBase::ECString *>(&empty));
                 if (!plots.map.empty() && plots.map.find(key) != plots.map.end())
                 {
                     ReadPlotFlags(*plots.FindOrDefault(key), item);
@@ -461,10 +465,10 @@ void PlotManager::Load(void *saveStruct)
     }
 
     ECBase::ECDynArray<ECBase::ECString> unread(0);
-    if (save->HasField(0x4089))
+    if (save->HasField(Gff4::FieldId::SavegameJournalUnreadCodexList))
     {
         Gff4::BlockRef names;
-        save->GetStructFieldRef(&names, 0x4089);
+        save->GetStructFieldRef(&names, Gff4::FieldId::SavegameJournalUnreadCodexList);
         unsigned int count = names.GetListCount();
         for (unsigned int i = 0; i < count; ++i)
         {
@@ -601,7 +605,7 @@ LocString PlotManager::GetRootPlotName(void *guid)
         Resources resource(resources[plot->a0]);
         Plots plots(resource.Data(), resource.Size());
         unsigned int plotIndex = static_cast<unsigned int>(plot->a1);
-        if (ReadPlotDword(plots.GetPlotStruct(plotIndex), 0x32de, 0) != 0xe)
+        if (ReadPlotDword(plots.GetPlotStruct(plotIndex), Gff4::FieldId::PlotEntryType, 0) != 0xe)
         {
             plots.GetPlotName(plot->a1).CopyTo(&name);
         }
@@ -635,10 +639,10 @@ ECBase::ECString PlotManager::GetRootPlotResRef(void *guid)
         Resources resource(resources[plot->a0]);
         Plots plots(resource.Data(), resource.Size());
         unsigned int plotIndex = static_cast<unsigned int>(plot->a1);
-        if (ReadPlotDword(plots.GetPlotStruct(plotIndex), 0x32de, 0) != 0xe)
+        if (ReadPlotDword(plots.GetPlotStruct(plotIndex), Gff4::FieldId::PlotEntryType, 0) != 0xe)
         {
             int index2 = plot->a1;
-            result.Assign(ReadPlotString(plots.GetPlotStruct(index2), 3, 0));
+            result.Assign(ReadPlotString(plots.GetPlotStruct(index2), Gff4::FieldId::TemplateResRef, 0));
         }
         ECBase::ECString parent = plots.GetParentPlot(plot->a1);
         plot = static_cast<PlotEntry *>(FindPlot(&parent));
@@ -893,13 +897,13 @@ static __forceinline const wchar_t *ReadPlotStringPlain(Gff4::StructReader &read
 inline unsigned int Plots::GetPlotEntryType(unsigned int plotIndex)
 {
     unsigned int defaultValue = 0;
-    return ReadPlotDwordPlain(GetPlotStruct(plotIndex), 13022, &defaultValue);
+    return ReadPlotDwordPlain(GetPlotStruct(plotIndex), Gff4::FieldId::PlotEntryType, &defaultValue);
 }
 
 inline const wchar_t *Plots::GetPlotGuid(unsigned int plotIndex)
 {
     const wchar_t *defaultValue = 0;
-    return ReadPlotStringPlain(GetPlotStruct(plotIndex), 13007, &defaultValue);
+    return ReadPlotStringPlain(GetPlotStruct(plotIndex), Gff4::FieldId::PlotGuid, &defaultValue);
 }
 
 static __forceinline void SetPlotFlagStr(PlotManager *self, const ECBase::ECString &guid, int flag, bool value,
