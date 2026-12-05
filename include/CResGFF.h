@@ -25,7 +25,6 @@ class CResGFF
 
     CResGFF(unsigned short resType, const ECBase::ECString &fileType,
             ResRef *name); // 0x00A37AB0
-    CResGFF(void *source); // 0x00689900
     virtual ~CResGFF();    // slot 0, 0x0067B900 (deleting), body 0x00A36130
 
     static const char *s_versionString; // 0x00C1CBB4: "V3.2", the version the constructor requires
@@ -51,10 +50,7 @@ class CResGFF
     int *listIndices;
     int listIndicesCapacity;
     int listIndicesWasted;
-    union {
-        unsigned int fileType58; // +0x58: the four-character file type, space padded
-        char fileTypeTag[4];     // the same bytes (the constructor 0x00A37AB0 compares them one by one)
-    };
+    char fileTypeTag[4]; // +0x58: the four-character file type, space padded
     int loaded;
     int dataInResource;
     int selfDemanded;
@@ -63,7 +59,6 @@ class CResGFF
     {
         return ref68;
     }
-    char padA9[3];
     Resources resourceAC; // +0xAC
     int replaceExistingFields;
 

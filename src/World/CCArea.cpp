@@ -220,15 +220,19 @@ template <> __forceinline ECBase::ECDynArray<GroundHit>::~ECDynArray()
 
 extern GroundHit g_collisionOutputParameter;
 
-template <> __forceinline GroundHit &ECBase::ECDynArray<GroundHit>::operator[](unsigned index)
+template <> inline __declspec(noinline) GroundHit &ECBase::ECDynArray<GroundHit>::operator[](unsigned index)
 {
     if (index < InlineSize())
         return CheckedAt(index);
     return g_collisionOutputParameter;
 }
 
-template __declspec(noinline) Math::CollisionOutputParameter &std::vector<Math::CollisionOutputParameter>::operator[](
-    unsigned);
+static __forceinline GroundHit &GroundHitAt(ECBase::ECDynArray<GroundHit> &hits, unsigned index)
+{
+    if (index < hits.InlineSize())
+        return hits.CheckedAt(index);
+    return g_collisionOutputParameter;
+}
 
 template __declspec(noinline) CCArea::CreaturePoolMap::Map::iterator CCArea::CreaturePoolMap::Map::_Mybase::lower_bound(
     const ECBase::ECString &key);
@@ -253,12 +257,10 @@ template <> __forceinline ECBase::ECDynArray<CCArea::StageEntry>::~ECDynArray()
 
 template __declspec(noinline) void std::vector<CCArea::StageEntry>::push_back(const CCArea::StageEntry &);
 
-template __declspec(noinline) std::vector<PooledVfx>::vector(const std::vector<PooledVfx> &);
-
 template <>
-__forceinline ECBase::ECDynArray<PooledVfx>::ECDynArray(const ECBase::ECDynArray<PooledVfx> &other)
-    : std::vector<PooledVfx>(other)
+inline __declspec(noinline) ECBase::ECDynArray<PooledVfx>::ECDynArray(const ECBase::ECDynArray<PooledVfx> &other)
 {
+    std::vector<PooledVfx>::operator=(other);
 }
 
 template __declspec(noinline) std::vector<CCArea::StageEntry> &std::vector<CCArea::StageEntry>::operator=(
@@ -1532,7 +1534,7 @@ Bits4 RoomMask::FromIndex(int index)
 // FUNCTION: 0x0067A4C0
 CResARE::CResARE(void *arg) : CResGFF(0x7dc, L"ARE ", (ResRef *)arg)
 {
-    strncpy((char *)&fileType58, "ARE ", 4);
+    strncpy(fileTypeTag, "ARE ", 4);
 }
 
 // The implicit destructor (a jump to CResGFF's); the linker folds the other CResGFF-derived classes' copies into this
@@ -4641,7 +4643,7 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
 
         if (info != 0)
         {
-            Math::CollisionOutputParameter *e = &hits.ElementAt(0);
+            Math::CollisionOutputParameter *e = &hits[0];
             tmp.x = e->pointX;
             tmp.y = e->pointY;
             tmp.z = e->pointZ;
@@ -4650,7 +4652,7 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
             info->pos.y = v->y;
             info->pos.z = v->z;
             *(volatile unsigned *)&info->flags |= 1;
-            e = &hits.ElementAt(0);
+            e = &hits[0];
             tmp.x = e->normalX;
             tmp.y = e->normalY;
             tmp.z = e->normalZ;
@@ -4659,9 +4661,9 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
             info->normal.y = v->y;
             info->normal.z = v->z;
             *(volatile unsigned *)&info->flags |= 2;
-            info->collisionMask = hits.ElementAt(0).collisionMask;
+            info->collisionMask = hits[0].collisionMask;
             info->flags |= 4;
-            Physics::ISimulatable *value = hits.ElementAt(0).ownerSimulatable;
+            Physics::ISimulatable *value = hits[0].ownerSimulatable;
             info->flags |= 8;
             info->ownerSimulatable = value;
             info->hitFlag = 1;
@@ -4735,10 +4737,10 @@ float CCArea::GroundHeight(void *position, void *found, void *outPoint)
                 {
                     do
                     {
-                        if (!HasCollisionBit(hits[i], 24))
+                        if (!HasCollisionBit(GroundHitAt(hits, i), 24))
                         {
                             float distance = pos.z;
-                            const GroundHit::Point3 &contact = hits[i].point;
+                            const GroundHit::Point3 &contact = GroundHitAt(hits, i).point;
                             Vector3 point;
                             point.x = contact.x;
                             point.y = contact.y;
@@ -4755,7 +4757,7 @@ float CCArea::GroundHeight(void *position, void *found, void *outPoint)
                     } while (i < hits.size());
                     if (best != ~0u)
                     {
-                        hit = hits[best];
+                        hit = GroundHitAt(hits, best);
                         success = true;
                     }
                 }
@@ -6105,26 +6107,8 @@ void *CCArea::AsEffectsHolder()
     return static_cast<SEffectsHolder *>(this);
 }
 
-// From src/Resources/0x00689900_CResGFF_CResGFF.cpp
-// FUNCTION: 0x00689900
-CResGFF::CResGFF(void *source)
-    : structGrowBy(((CResGFF *)source)->structGrowBy), fieldGrowBy(((CResGFF *)source)->fieldGrowBy),
-      labelGrowBy(((CResGFF *)source)->labelGrowBy), fieldDataGrowBy(((CResGFF *)source)->fieldDataGrowBy),
-      fieldIndicesGrowBy(((CResGFF *)source)->fieldIndicesGrowBy),
-      listIndicesGrowBy(((CResGFF *)source)->listIndicesGrowBy), header(((CResGFF *)source)->header),
-      structs(((CResGFF *)source)->structs), structCapacity(((CResGFF *)source)->structCapacity),
-      fields(((CResGFF *)source)->fields), fieldCapacity(((CResGFF *)source)->fieldCapacity),
-      labels(((CResGFF *)source)->labels), labelCapacity(((CResGFF *)source)->labelCapacity),
-      fieldData(((CResGFF *)source)->fieldData), fieldDataCapacity(((CResGFF *)source)->fieldDataCapacity),
-      fieldIndices(((CResGFF *)source)->fieldIndices), fieldIndicesCapacity(((CResGFF *)source)->fieldIndicesCapacity),
-      fieldIndicesWasted(((CResGFF *)source)->fieldIndicesWasted), listIndices(((CResGFF *)source)->listIndices),
-      listIndicesCapacity(((CResGFF *)source)->listIndicesCapacity),
-      listIndicesWasted(((CResGFF *)source)->listIndicesWasted), fileType58(((CResGFF *)source)->fileType58),
-      loaded(((CResGFF *)source)->loaded), dataInResource(((CResGFF *)source)->dataInResource),
-      selfDemanded(((CResGFF *)source)->selfDemanded), ref68(((CResGFF *)source)->ref68),
-      resourceAC(((CResGFF *)source)->resourceAC), replaceExistingFields(((CResGFF *)source)->replaceExistingFields)
-{
-}
+// Compiler-generated copy constructor (emitted via CCArea's copy constructor).
+// FUNCTION: 0x00689900 CResGFF::CResGFF
 
 // 0x00C1CBB4 (the address library: a constructor-local static of CResGFF::CResGFF)
 const char *CResGFF::s_versionString = "V3.2";
@@ -6205,7 +6189,9 @@ inline __declspec(noinline) ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray(
 
 typedef StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString> PoolStringMap;
 
-#pragma inline_depth(0)
+// FUNCTION: 0x005CFC70 ECBase::ECDynArray<Math::CollisionOutputParameter>::operator[]
+// FUNCTION: 0x0068A4E0 ECBase::ECDynArray<PooledVfx>::ECDynArray
+// FUNCTION: 0x0068A540 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECDynArray<unsigned int> *> >::_Hash
 template <> __forceinline PoolStringMap::StringMap(const Map &source) : map(source)
 {
 }
@@ -6214,8 +6200,6 @@ template <> __forceinline PoolStringMap::StringMap(const Map &source) : map(sour
 NamedHashMap::NamedHashMap(const NamedHashMap &source) : Base(source.map)
 {
 }
-
-#pragma inline_depth()
 
 // The expansion list uses the pooled-list owner cleanup.
 inline Container12::~Container12()
@@ -6731,15 +6715,14 @@ int CCArea::AddObject(unsigned int id, int flag)
     return 1;
 }
 
-// The underlying std::map copy is out of line at 0x0068A750.
-#pragma inline_depth(0)
+// The underlying std::_Tree copy is out of line at 0x0068A750.
+// FUNCTION: 0x0068A750 std::_Tree<std::_Tmap_traits<RoomDoorKey,ECBase::ECDynArray<unsigned int> > >::_Tree
 // FUNCTION: 0x0068C120 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::Map
 template <>
 __declspec(noinline) RoomDoorMap::Map(const RoomDoorMap &source)
     : entries(source.entries), key(source.key), defaultValue(source.defaultValue)
 {
 }
-#pragma inline_depth()
 
 // FUNCTION: 0x0068C190
 void CCArea::RegisterDoorBetweenRooms(unsigned int doorId, unsigned int roomA, unsigned int roomB)
