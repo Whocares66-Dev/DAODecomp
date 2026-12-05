@@ -55,21 +55,6 @@ bool GASEnvironment::IsVerboseActionErrors() const
     return !Target->GetMovieRoot()->SuppressActionErrors;
 }
 
-__forceinline void GFxActionLogger::LogScriptMessageVarg(LogMessageType type, const char *format, va_list args)
-{
-    if (UseSuffix)
-    {
-        char buffer[256];
-        strcpy_s(buffer, 256, format);
-        if (buffer[strlen(buffer) - 1] == '\n')
-            buffer[strlen(buffer) - 1] = 0;
-        gfc_sprintf(buffer, 256, "%s : %s\n", buffer, LogSuffix);
-        pLog->LogMessageVarg(type, buffer, args);
-    }
-    else
-        pLog->LogMessageVarg(type, format, args);
-}
-
 // FUNCTION: 0x00930D10
 GFxMovieRoot *GASEnvironment::GetMovieRoot() const
 {

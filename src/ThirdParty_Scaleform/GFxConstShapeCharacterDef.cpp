@@ -141,7 +141,7 @@ UInt32 GFxConstShapeCharacterDef::vf13_00948D10() const
 // FUNCTION: 0x0094A470
 void GFxConstShapeCharacterDef::vf11_0094A470(GRectF *out) const
 {
-    shape.GFxConstShapeNoStyles::ComputeBound(out);
+    shape.ComputeBoundImpl(out);
 }
 
 // FUNCTION: 0x0094D0D0

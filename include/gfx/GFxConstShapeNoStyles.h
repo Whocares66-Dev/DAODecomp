@@ -14,7 +14,6 @@ class GFxConstShapeNoStyles : public GFxShapeBase
     GFxConstShapeNoStyles() : pPaths(0)
     {
     }
-    virtual ~GFxConstShapeNoStyles(); // slot 0, 0x00949710 (shared with the base)
 
     virtual bool DefPointTestLocal(const GPointF &pt, bool testShape,
                                    const GFxCharacter *pinst) const; // slot 3, 0x0094CA80 (forwards to 0x0094C540)

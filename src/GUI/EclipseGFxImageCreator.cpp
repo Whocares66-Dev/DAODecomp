@@ -15,8 +15,3 @@ void *EclipseGFxImageCreator::CreateImage(GUI::ImageCreateInfo &createInfo)
         return GFxImageCreator::CreateImage(createInfo);
     }
 }
-
-EclipseGFxImageCreator *CreateEclipseGFxImageCreator()
-{
-    return new EclipseGFxImageCreator;
-}

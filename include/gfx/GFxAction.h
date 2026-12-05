@@ -69,7 +69,22 @@ class GFxActionLogger : public GFxLogBase<GFxActionLogger>
     {
         return VerboseActionErrors;
     }
-    void LogScriptMessageVarg(LogMessageType messageType, const char *pfmt, va_list argList);
+    GINLINE void LogScriptMessageVarg(LogMessageType messageType, const char *pfmt, va_list argList)
+    {
+        if (!pLog)
+            return;
+        if (UseSuffix)
+        {
+            char FmtBuffer[256];
+            gfc_strcpy(FmtBuffer, 256, pfmt);
+            if (FmtBuffer[strlen(FmtBuffer) - 1] == '\n')
+                FmtBuffer[strlen(FmtBuffer) - 1] = '\0';
+            gfc_sprintf(FmtBuffer, 256, "%s : %s\n", FmtBuffer, LogSuffix);
+            pLog->LogMessageVarg(messageType, FmtBuffer, argList);
+        }
+        else
+            pLog->LogMessageVarg(messageType, pfmt, argList);
+    }
     void LogScriptError(const char *pfmt, ...);
     void LogScriptWarning(const char *pfmt, ...);
     void LogScriptMessage(const char *pfmt, ...);

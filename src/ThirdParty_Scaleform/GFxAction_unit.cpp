@@ -108,24 +108,6 @@
 #pragma opt_usedef_mem_limit 250
 #endif
 
-// The exe's callers (0x0092FDD0, 0x0092FED0) test pLog first.
-GINLINE void GFxActionLogger::LogScriptMessageVarg(LogMessageType messageType, const char *pfmt, va_list argList)
-{
-    if (!pLog)
-        return;
-    if (UseSuffix)
-    {
-        char FmtBuffer[256];
-        gfc_strcpy(FmtBuffer, 256, pfmt);
-        if (FmtBuffer[strlen(FmtBuffer) - 1] == '\n')
-            FmtBuffer[strlen(FmtBuffer) - 1] = '\0';
-        gfc_sprintf(FmtBuffer, 256, "%s : %s\n", FmtBuffer, LogSuffix);
-        pLog->LogMessageVarg(messageType, FmtBuffer, argList);
-    }
-    else
-        pLog->LogMessageVarg(messageType, pfmt, argList);
-}
-
 // FUNCTION: 0x0092FDD0
 void GFxActionLogger::LogScriptError(const char *fmtArg, ...)
 {
@@ -2488,10 +2470,12 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                         pLog = plog;
                     }
 
+                    // FUNCTION: 0x00938260
                     virtual void Visit(const GASString &name, const GASValue &, UByte)
                     {
                         pEnv->Push(name);
-                        pLog->LogAction("---enumerate - Push: %s\n", name.ToCStr());
+                        if (pLog)
+                            pLog->LogAction("---enumerate - Push: %s\n", name.ToCStr());
                     }
                 };
 

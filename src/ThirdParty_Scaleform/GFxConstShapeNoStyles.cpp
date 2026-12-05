@@ -876,10 +876,6 @@ bool GFxShapeNoStyles::DefPointTestLocal(const GPointF &pt, bool testShape, cons
     return PointTestLocal(pt, testShape, pinst);
 }
 
-GFxConstShapeNoStyles::~GFxConstShapeNoStyles()
-{
-}
-
 // FUNCTION: 0x0094A1E0
 GFxShapeBase::PathsIterator *GFxConstShapeNoStyles::GetPathsIterator() const
 {

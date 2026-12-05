@@ -34,7 +34,3 @@ GFile *GFxFileOpener::OpenFileEx(const char *purl, GFxLog *plog)
         pfile->Release();
     return 0;
 }
-void GFxFileOpener_EmitRTTI()
-{
-    GFxFileOpener obj;
-}

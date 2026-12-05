@@ -143,7 +143,3 @@ done:
     ReleaseImage(image);
     return result;
 }
-GFxImageCreator *CreateGFxImageCreatorForVtable()
-{
-    return new GFxImageCreator;
-}

@@ -46,7 +46,7 @@ bool GFxFontMap::GetFontMapping(MapEntry *entryArg, const char *fontNameArg)
     MapEntry *foundVar;
     {
         GFxString nameVar(fontNameArg);
-        foundVar = pImpl->Fonts.get(nameVar);
+        foundVar = pImpl->Fonts.get_CaseInsensitive(nameVar);
     }
     if (foundVar)
     {
