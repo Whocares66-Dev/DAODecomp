@@ -332,3 +332,48 @@ bool Fesl::FeslTransactionTransport::vf28(const Fesl::TxnPacket *fields)
 }
 
 const char *PTR_s_localizedMessage_00bf1488 = "localizedMessage";
+
+namespace
+{
+// Unreferenced EA FESL service-domain, messaging ("xmsg"), and club-field static
+// pointer tables emitted by the original fesl.lib service constants TU
+// (GOG .data 0x00BF108C..0x00BF1384, .rdata 0x00AE0C9C..0x00AE0ECC).
+static const char *s_unusedFeslServiceDomains[] = {
+    "csr", "asso", "blob", "club", "fdbk", "httpget", "pnow", "pres", "fltr", "recp",
+};
+
+static const char *s_feslMessagingStrings[] = {
+    "inbox",
+    "outbox",
+    "application/octet-stream",
+    "text/plain",
+    "TYPE/C",
+    "TYPE/A",
+    "invite/friend",
+    "inviteResp/friend",
+    "invite/game",
+    "inviteResp/game",
+    "invite/club",
+    "inviteResp/club",
+    "invite/playgroup",
+    "inviteResp/playgroup",
+    "xmsg",
+    "standard",
+    "direct",
+    "all",
+    "all-recipients",
+    "on-logoff",
+};
+
+struct FeslClubFieldDesc
+{
+    const char *name;
+    int id;
+};
+
+static FeslClubFieldDesc s_feslClubFields[] = {
+    {"Club.ClubName", 0},
+    {"Club.ClubDesc", 1},
+    {"Club.ClubAttrib", 2},
+};
+} // namespace

@@ -1524,3 +1524,16 @@ void GraphicsStructures::PHYToXMLBuilder::SetRevoluteProjection(int, float, floa
 void GraphicsStructures::PHYToXMLBuilder::SetD6Drive(unsigned int, unsigned int, float, float, float)
 {
 }
+
+namespace
+{
+// Unreferenced file-scope XML attribute name pointers emitted in the original
+// PHYToXMLBuilder TU (GOG .data 0x00BF9394, 0x00BF9398, 0x00BF93D0, 0x00BF93E8,
+// 0x00BF93EC, 0x00BF93F4; restores L"GROUP_MASK_CONTROLLERS" at .rdata 0x00AFDD50).
+static const wchar_t *s_Density = L"Density";
+static const wchar_t *s_Volume = L"Volume";
+static const wchar_t *s_GROUP_MASK_NONE = L"GROUP_MASK_NONE";
+static const wchar_t *s_GROUP_MASK_CONTROLLERS = L"GROUP_MASK_CONTROLLERS";
+static const wchar_t *s_GROUP_MASK_EFFECTS = L"GROUP_MASK_EFFECTS";
+static const wchar_t *s_GROUP_MASK_WAYPOINTS = L"GROUP_MASK_WAYPOINTS";
+} // namespace
