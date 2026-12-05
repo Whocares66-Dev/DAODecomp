@@ -122,6 +122,8 @@ static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECStr
 
 // out of line in the exe (0x004C3F90)
 template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+// Defined in src/Core/ECDynArray.cpp (0x00498490).
+template <> void *ECBase::ECDynArray<Offer>::At(unsigned int);
 
 // the character's address, clamped to the terminator past the end
 // (std::wstring's checked element access)

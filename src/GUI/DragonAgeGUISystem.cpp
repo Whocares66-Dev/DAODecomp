@@ -244,6 +244,8 @@ template __declspec(noinline) void std::vector<float>::resize(unsigned int);
 
 // Defined as a pick-any COMDAT in src/Data/Attribute.cpp (folded at 0x00403C70).
 template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
+// Defined in src/Game/CCCreatureTextHelpers.cpp (0x006BFB00).
+template <> ECBase::ECString SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup>::GetText();
 
 namespace GUI
 {

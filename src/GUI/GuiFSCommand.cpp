@@ -1328,10 +1328,10 @@ void GuiCommands::DispatchExternalInterface(int value, char *name, int a3, int a
 // FUNCTION: 0x0051F6E0
 void GuiFSCommand::SetValueUnicode(int unused, const char *text)
 {
-    std::string s(text);
+    ECBase::PoolCharString s(text);
     unsigned sp = s.find(' ', 0);
-    std::string name = s.substr(0, sp);
-    std::string value = s.substr(sp + 1, 0xffffffff);
+    ECBase::PoolCharString name = s.substr(0, sp);
+    ECBase::PoolCharString value = s.substr(sp + 1, 0xffffffff);
     int len = GUTF8Util::GetLength(value.c_str(), -1);
     ECBase::ECString wv;
     wv.resize(len);

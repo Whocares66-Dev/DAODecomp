@@ -86,7 +86,7 @@ inline Messages::Private::MessageHandler::MessageHandler()
 }
 
 template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;
-// FUNCTION: 0x004F7F00 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >::Clear
+// ICF-folded with 0x004F7F00 (ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear).
 template void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >::Clear(bool release);
 
 template <>

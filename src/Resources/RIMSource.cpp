@@ -875,8 +875,7 @@ early:
     return status;
 }
 
-// Folded with the StringMap cursor advance in FacialAnimationManager.cpp.
-// FUNCTION: 0x0084CBF0
+// Folded with the StringMap cursor advance in FacialAnimationManager.cpp (0x0084CBF0).
 inline __declspec(noinline) void ECResMan::ResourceMap::Advance(Cursor &cursor)
 {
     Next(cursor);

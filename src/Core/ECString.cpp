@@ -449,10 +449,10 @@ void ECBase::ECString::AssignUtf8(const char *s)
 
 // From src/Core/0x004C2CC0_ECBase_ECString_ToUtf8.cpp
 // FUNCTION: 0x004C2CC0
-std::string ECBase::ECString::ToUtf8()
+ECBase::PoolCharString ECBase::ECString::ToUtf8()
 {
     int count = 0;
-    std::string tmp;
+    PoolCharString tmp;
     tmp.erase(0, 0xffffffffu);
     const wchar_t *s = c_str();
     if (s[0] != 0)
@@ -476,7 +476,7 @@ std::string ECBase::ECString::ToUtf8()
             }
         }
     }
-    return std::string(tmp.c_str());
+    return PoolCharString(tmp.c_str());
 }
 
 // From src/Core/0x004C2E50_ECBase_ECString_StartsWith.cpp
@@ -810,7 +810,7 @@ ECBase::ECString::ECString(const char *text) : BaseString(allocator_type())
 {
     if (text && *text)
     {
-        std::string value(text);
+        PoolCharString value(text);
         assign(value.begin(), value.end());
     }
 }
@@ -830,7 +830,7 @@ ECBase::ECString::ECString(const char *text, unsigned n) : BaseString(allocator_
                 break;
             }
         }
-        std::string value(text, count);
+        PoolCharString value(text, count);
         assign(value.begin(), value.end());
     }
 }
@@ -844,7 +844,7 @@ void ECBase::ECString::Assign(const char *s)
         erase();
         return;
     }
-    std::string tmp(s);
+    PoolCharString tmp(s);
     assign(tmp.begin(), tmp.end());
 }
 

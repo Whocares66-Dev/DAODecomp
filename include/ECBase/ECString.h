@@ -99,7 +99,7 @@ class ECString : public PoolString
     void Insert(const wchar_t *value, unsigned position);  // 0x004C25F0
     ECString *Assign(const wchar_t *value);                // 0x004C2AD0
     void AssignUtf8(const char *);                         // 0x004C2BF0
-    std::string ToUtf8();                                  // 0x004C2CC0
+    PoolCharString ToUtf8();                               // 0x004C2CC0
     // Each wide character's low byte, no code page, into a pool char string
     // returned by value.
     PoolCharString ToNarrow() const;                                    // 0x004C3AE0
