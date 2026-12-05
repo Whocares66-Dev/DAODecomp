@@ -218,7 +218,7 @@ void FUN_0042C2D0()
 
 bool Fesl::DebugImpl::HasOutputCallback() const
 {
-    return outputCallback != 0;
+    return outputCallback ? true : false;
 }
 
 unsigned char DAT_00BF1DE8 = 1;

@@ -26,5 +26,5 @@ class ObjectIDArrayIteratorImpl : public SmartData::MemberIteratorImpl
     {
     }
     ECBase::ECDynArray<unsigned int> *arr;
-    unsigned int index;
+    int index;
 };

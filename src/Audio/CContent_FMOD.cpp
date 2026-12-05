@@ -385,9 +385,9 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetCPUUsage(float *dsp, float *strea
 }
 
 // FUNCTION: 0x005BE780
-int EclipsePrivate::CContentRenderer_FMOD::GetMemoryStats(int *current, int *maximum)
+void EclipsePrivate::CContentRenderer_FMOD::GetMemoryStats(int *current, int *maximum)
 {
-    return FMOD_Memory_GetStats(current, maximum);
+    FMOD_Memory_GetStats(current, maximum);
 }
 
 // FUNCTION: 0x005BE790
@@ -3677,9 +3677,8 @@ EclipsePrivate::CMusicThemeContent_FMOD *EclipsePrivate::CContentRenderer::Creat
     return 0;
 }
 
-int EclipsePrivate::CContentRenderer::GetMemoryStats(int *, int *)
+void EclipsePrivate::CContentRenderer::GetMemoryStats(int *, int *)
 {
-    return 0;
 }
 
 bool EclipsePrivate::CContentRenderer::GetCPUUsage(float *, float *, float *, float *)
