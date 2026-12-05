@@ -61,29 +61,28 @@ class FeslNodePool
 void Fesl::HandlerMap::GrowthPolicy::CalculateBucketCount(Result *result, unsigned int count, unsigned int a,
                                                           unsigned int b)
 {
-    float *self = reinterpret_cast<float *>(this);
     Result *__restrict out = result;
     const unsigned int total = b + a;
-    if (total > *(unsigned int *)(self + 2))
+    if (total > threshold)
     {
         if (count == 1)
             count = 0;
 
-        float needed = (float)total / self[0];
+        float needed = (float)total / const_cast<float &>(loadFactor);
 
         if (needed > (float)count)
         {
-            needed = eastl::max_alt<float>(needed, (float)count * self[1]);
+            needed = eastl::max_alt<float>(needed, (float)count * const_cast<float &>(growthFactor));
             unsigned int selected =
                 *LowerBoundU32(const_cast<unsigned int *>(DAT_00AE12A0), const_cast<unsigned int *>(DAT_00AE12A0 + 256),
                                (unsigned int)needed);
-            *(unsigned int *)(self + 2) = (unsigned int)(float)ceil((float)selected * self[0]);
+            threshold = (unsigned int)(float)ceil((float)selected * const_cast<float &>(loadFactor));
             out->count = selected;
             out->changed = true;
             return;
         }
 
-        *(unsigned int *)(self + 2) = (unsigned int)(float)ceil((float)count * self[0]);
+        threshold = (unsigned int)(float)ceil((float)count * const_cast<float &>(loadFactor));
     }
     out->count = 0;
     out->changed = false;

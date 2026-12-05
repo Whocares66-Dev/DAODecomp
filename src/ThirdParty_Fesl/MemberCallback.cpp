@@ -13,10 +13,3 @@ void Fesl::MemberCallback::Invoke(TxnPacket *fields, int status)
     if (storage.plain)
         storage.plain(reinterpret_cast<int>(fields), status);
 }
-
-// Invokes the bound method with the transaction result.
-// FUNCTION: 0x00437B40
-void __cdecl FUN_00437B40(Fesl::MemberCallback *callback, int status, int value)
-{
-    callback->storage.method(callback->receiver, status, value);
-}
