@@ -43,9 +43,7 @@ NxMat34 __cdecl ToNxMat34(const float *);
 
 } // namespace Physics
 
-template __declspec(noinline) void std::vector<NxShape *>::push_back(NxShape *const &value);
-
-template __declspec(noinline) void std::vector<NxShape *>::resize(size_type count);
+template __declspec(noinline) void std::vector<Physics::ShapeRef>::resize(size_type count);
 
 namespace Physics
 {
@@ -562,14 +560,11 @@ Physics::ShapeRef Physics::PhysicsActor::FindShapeByName(void *name)
     ECBase::ECString s;
     if (wanted.size() > 0)
     {
-        for (NxShape **it = shapes.Begin(); it != shapes.End(); ++it)
+        for (ShapeRef *it = shapes.Begin(); it != shapes.End(); ++it)
         {
-            // the slot holds the shape pointer a ShapeRef wraps
-            if (reinterpret_cast<ShapeRef *>(it)->GetShapeName(&s) == wanted)
+            if (it->GetShapeName(&s) == wanted)
             {
-                ShapeRef found;
-                found.ptr = *it;
-                return found;
+                return *it;
             }
         }
     }
@@ -789,7 +784,8 @@ void Physics::PhysicsActor::AddShapesOf(NxActor *actor)
     NxShape *const *list = actor->getShapes();
     for (unsigned int i = 0; i < count; ++i)
     {
-        NxShape *shape = list[i];
+        ShapeRef shape;
+        shape.ptr = list[i];
         shapes.push_back(shape);
     }
 }
@@ -856,12 +852,12 @@ void Physics::PhysicsActor::GetJointsWithActor(PhysicsActor *actor, void *out)
 // FUNCTION: 0x00820120
 void Physics::PhysicsActor::CreateTriggerShapes(float margin)
 {
-    ECBase::ECDynArray<NxShape *> *sh = &triggerShapes;
+    ECBase::ECDynArray<ShapeRef> *sh = &triggerShapes;
     unsigned count = sh->InlineSize();
     for (unsigned i = 0; i < count; ++i)
     {
-        NxShape **slot = &(*sh)[i];
-        (*slot)->getActor().releaseShape(**slot);
+        ShapeRef *slot = &(*sh)[i];
+        slot->ptr->getActor().releaseShape(*slot->ptr);
     }
     sh->resize(0);
     unsigned count2 = shapes.size();
@@ -869,8 +865,8 @@ void Physics::PhysicsActor::CreateTriggerShapes(float margin)
     if (count2 > 0)
         do
         {
-            NxShape **slot = &shapes[i];
-            NxShapeDesc *desc = MakeTriggerBoxShapeDesc(*slot, margin);
+            ShapeRef *slot = &shapes[i];
+            NxShapeDesc *desc = MakeTriggerBoxShapeDesc(slot->ptr, margin);
             if (desc)
             {
                 char *name = (char *)::operator new(8);
@@ -879,13 +875,14 @@ void Physics::PhysicsActor::CreateTriggerShapes(float margin)
                     memcpy(name, "Trigger", 8);
                 desc->group = 3;
                 desc->mass = -1.0f;
-                desc->groupsMask = (*slot)->getGroupsMask();
+                desc->groupsMask = slot->ptr->getGroupsMask();
                 desc->shapeFlags |= 7;
-                NxShape *shape = (*slot)->getActor().createShape(*desc);
-                NxShape *storedShape = shape;
-                SetShapeVolume(shape, GetShapeVolume(*slot));
-                SetShapeOwner(shape, GetShapeOwner(*slot));
-                SetShapeAllowEmitterSpawn(shape, GetShapeAllowEmitterSpawn(*slot));
+                NxShape *shape = slot->ptr->getActor().createShape(*desc);
+                ShapeRef storedShape;
+                storedShape.ptr = shape;
+                SetShapeVolume(shape, GetShapeVolume(slot->ptr));
+                SetShapeOwner(shape, GetShapeOwner(slot->ptr));
+                SetShapeAllowEmitterSpawn(shape, GetShapeAllowEmitterSpawn(slot->ptr));
                 triggerShapes.push_back(storedShape);
                 delete desc;
             }

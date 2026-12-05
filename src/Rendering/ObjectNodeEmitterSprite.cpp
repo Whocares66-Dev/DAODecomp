@@ -617,7 +617,7 @@ extern const double g_particleSubstepDivisor;
 extern const float g_particleSubstepSeconds;
 
 // One of the actor's shapes at random, or 0 when it has none.
-static __forceinline NxShape **RandomShape(Physics::PhysicsActor *actor)
+static __forceinline Physics::ShapeRef *RandomShape(Physics::PhysicsActor *actor)
 {
     unsigned int count = actor->shapes.size();
     return count != 0 ? actor->shapes.GetOrDefault(abs(rand()) % count) : 0;
@@ -729,10 +729,10 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
                         Physics::PhysicsActor *actor = static_cast<Physics::PhysicsActor *>(it->actor);
                         if (actor == 0)
                             continue;
-                        NxShape **shape = RandomShape(actor);
+                        Physics::ShapeRef *shape = RandomShape(actor);
                         if (shape == 0)
                             continue;
-                        NxShape *nx = *shape;
+                        NxShape *nx = shape->ptr;
                         float volume = Physics::GetShapeVolume(nx);
                         float accumulated = (float)count * (volume / f4d4) + it->spawnAccumulator;
                         it->spawnAccumulator = accumulated;
@@ -744,11 +744,11 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
                             {
                                 if (it->spawnOnSurface)
                                 {
-                                    actor->GetRandomPointAndNormalInShape(*shape, &spawnPosition, &spawnDirection);
+                                    actor->GetRandomPointAndNormalInShape(shape->ptr, &spawnPosition, &spawnDirection);
                                 }
                                 else
                                 {
-                                    NxShape *target = *shape;
+                                    NxShape *target = shape->ptr;
                                     Math::Vector4f point;
                                     spawnPosition = AsVector3fRef(actor->GetRandomPointInShape(&point.x, target));
                                 }
@@ -893,10 +893,10 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                         Physics::PhysicsActor *actor = static_cast<Physics::PhysicsActor *>(it->actor);
                         if (actor == 0)
                             continue;
-                        NxShape **shape = RandomShape(actor);
+                        Physics::ShapeRef *shape = RandomShape(actor);
                         if (shape == 0)
                             continue;
-                        NxShape *nx = *shape;
+                        NxShape *nx = shape->ptr;
                         float volume = Physics::GetShapeVolume(nx);
                         float accumulated = (float)count * (volume / f4d4) + it->spawnAccumulator;
                         it->spawnAccumulator = accumulated;
@@ -908,11 +908,11 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                             {
                                 if (it->spawnOnSurface)
                                 {
-                                    actor->GetRandomPointAndNormalInShape(*shape, &spawnPosition, &spawnDirection);
+                                    actor->GetRandomPointAndNormalInShape(shape->ptr, &spawnPosition, &spawnDirection);
                                 }
                                 else
                                 {
-                                    NxShape *target = *shape;
+                                    NxShape *target = shape->ptr;
                                     Math::Vector4f point;
                                     spawnPosition = AsVector3fRef(actor->GetRandomPointInShape(&point.x, target));
                                 }

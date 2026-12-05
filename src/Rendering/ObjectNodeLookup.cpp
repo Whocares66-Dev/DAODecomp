@@ -23,8 +23,8 @@ template __declspec(noinline) GraphicsStructures::ObjectNode **ECBase::ECDynArra
     GraphicsStructures::ObjectNode *>::Begin();
 template __declspec(noinline) GraphicsStructures::ObjectNode **ECBase::ECDynArray<
     GraphicsStructures::ObjectNode *>::End();
-template __declspec(noinline) NxShape **ECBase::ECDynArray<NxShape *>::Begin();
-template __declspec(noinline) NxShape **ECBase::ECDynArray<NxShape *>::End();
+template __declspec(noinline) Physics::ShapeRef *ECBase::ECDynArray<Physics::ShapeRef>::Begin();
+template __declspec(noinline) Physics::ShapeRef *ECBase::ECDynArray<Physics::ShapeRef>::End();
 template __declspec(noinline) bool std::vector<GraphicsStructures::ObjectNodeEmitter *>::empty() const;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -302,9 +302,9 @@ int GraphicsStructures::Object::BindEmittersToPhysics(Graphics::IBaseObject *eff
                     Physics::PhysicsActor *actor = (*node)->physicsActor;
                     if (actor == 0)
                         continue;
-                    for (NxShape **shape = actor->shapes.Begin(); shape != actor->shapes.End(); ++shape)
+                    for (Physics::ShapeRef *shape = actor->shapes.Begin(); shape != actor->shapes.End(); ++shape)
                     {
-                        reinterpret_cast<Physics::ShapeRef *>(shape)->GetShapeName(&shapeName);
+                        shape->GetShapeName(&shapeName);
                         if (byShape && shapeName == rule->name)
                             bound |=
                                 emitter->BindToPhysicsShapes(actor, rule->spawnOnSurface, rule->useNormalForVelocity);
