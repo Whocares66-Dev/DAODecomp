@@ -4398,6 +4398,19 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
     SyncUmbraProxyVisibility();
 }
 
+// FUNCTION: 0x0054E7E0
+Animation::ModelAnimationTree::Entry::Entry(bool flag, float time) : Multithreading::SynchSafePointer<int>(0)
+{
+    alive = flag;
+    double t = time * 65535.0;
+    rate = (float)(t / GetClipLength());
+    previousTime = 0;
+    playhead = 0;
+    clipId = 0xffff;
+    eventIndex = -1;
+    notifyTime = -1.0f;
+}
+
 // From
 // src/Rendering/0x0054E880_GraphicsStructures_Object_AttachToPhysicsScene.cpp
 // FUNCTION: 0x0054E880

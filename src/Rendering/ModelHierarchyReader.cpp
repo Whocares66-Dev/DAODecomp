@@ -569,6 +569,36 @@ int GraphicsStructures::ObjectNodeCrustBlueprint::GetHookID()
     return hookId;
 }
 
+namespace Gff4
+{
+// FUNCTION: 0x0058C600
+inline __declspec(noinline) unsigned short ReadUInt16At(unsigned char *base, int offset)
+{
+    return *(unsigned short *)(base + offset);
+}
+
+// FUNCTION: 0x0058C660
+void *__cdecl ReadMatrix4At(void *out, unsigned char *base, int offset)
+{
+    GraphicsStructures::ReadMatrix4x4(out, base, offset);
+    return out;
+}
+
+// FUNCTION: 0x0058C680
+void *CopyVector4At(void *out, unsigned char *base, int offset)
+{
+    unsigned int *dst = static_cast<unsigned int *>(out);
+    const unsigned int *src = (const unsigned int *)(base + offset);
+    dst[0] = src[0];
+    dst[1] = src[1];
+    unsigned int z = src[2];
+    unsigned int w = src[3];
+    dst[3] = w;
+    dst[2] = z;
+    return out;
+}
+} // namespace Gff4
+
 // out of line in the exe (0x0058E290)
 template __declspec(noinline) void std::vector<GraphicsStructures::TriangleIndices16>::resize(unsigned int count);
 
@@ -604,6 +634,43 @@ bool GraphicsStructures::ModelHierarchyReader::VisitLightProbeNode(ObjectNodeLig
         probeNode->LoadEnvMap(probeNode->envMapName);
     return true;
 }
+
+// FUNCTION: 0x0058C970
+ECBase::ECString Gff4::ListReader::GetElement(unsigned int index)
+{
+    return Gff4::ReadWString(base, fieldBase + index * 4 + 4);
+}
+
+// FUNCTION: 0x0058C9D0
+void *Gff4::StructReader::ReadMatrix4(void *out, void *field, void *defaultValue)
+{
+    if (field != 0)
+    {
+        unsigned int local[2];
+        int *r = (int *)GetQword_0x0(local);
+        unsigned char *base = (unsigned char *)(*r + *(int *)(*r + 0x18));
+        int offset = ((Field *)field)->offset + (int)dataPtr - (int)base;
+        ReadMatrix4At(out, base, offset);
+        return out;
+    }
+    __m128 *d = (__m128 *)defaultValue;
+    __m128 *o = (__m128 *)out;
+    o[0] = d[0];
+    o[1] = d[1];
+    o[2] = d[2];
+    o[3] = d[3];
+    return out;
+}
+
+namespace Gff4
+{
+// FUNCTION: 0x0058CA80
+void *__cdecl ReadVector4At(void *out, unsigned char *base, int offset)
+{
+    CopyVector4At(out, base, offset);
+    return out;
+}
+} // namespace Gff4
 
 // The executable calls the VC8 string copy constructor out of line.
 #pragma inline_depth(0)
@@ -689,6 +756,25 @@ bool GraphicsStructures::ModelHierarchyReader::VisitNodeChildren(ObjectNodeBluep
     return true;
 }
 
+// FUNCTION: 0x0058CE20
+void *Gff4::StructReader::ReadVector4(void *out, void *field, void *defaultValue)
+{
+    unsigned int local[2];
+    if (field != 0)
+    {
+        unsigned int *r = GetQword_0x0(local);
+        unsigned char *obj = (unsigned char *)*r;
+        unsigned char *base = obj + *(int *)(obj + 0x18);
+        ReadVector4At(out, base, (int)((int)dataPtr + *(int *)((int)field + 8) - (int)base));
+        return out;
+    }
+    *(unsigned int *)out = *(unsigned int *)defaultValue;
+    *((unsigned int *)out + 1) = *((unsigned int *)defaultValue + 1);
+    *((unsigned int *)out + 2) = *((unsigned int *)defaultValue + 2);
+    *((unsigned int *)out + 3) = *((unsigned int *)defaultValue + 3);
+    return out;
+}
+
 // FUNCTION: 0x0058CF60
 bool GraphicsStructures::ModelHierarchyReader::ReadNodeRotation(Gff4::StructReader *reader, ObjectNodeBlueprint *node)
 {
@@ -715,6 +801,17 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeScale(Gff4::StructReader 
     s.z = f;
     node->scale.v = s.v;
     return true;
+}
+
+// FUNCTION: 0x0058D060
+void *Gff4::StructReader::ReadVector4ById(void *out, unsigned int fieldId, void *defaultValue)
+{
+    struct B
+    {
+        int a, b, c, d;
+    } buf;
+    ReadVector4(out, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
+    return out;
 }
 
 namespace GraphicsStructures

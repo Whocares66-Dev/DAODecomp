@@ -15,6 +15,13 @@
 #include "SmartData/TokenManager.h"
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/FBRenderTargetResource.h"
+#include "Renderer/FrameBufferEffect.h"
+#include "Renderer/Renderer.h"
+#include "Graphics/RenderTarget.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Multithreading/Mutex.h"
+#include "FixedArray.h"
+#include <string.h>
 
 typedef std::map<ECBase::ECString, Multithreading::SynchSafePointer<int> > SharedTargetMap;
 
@@ -54,6 +61,28 @@ namespace Renderer
 // FUNCTION: 0x00ACE530 Renderer::`dynamic initializer for 's_renderContext''
 // FUNCTION: 0x00AD5410 Renderer::`dynamic atexit destructor for 's_renderContext''
 RenderContext s_renderContext;
+} // namespace Renderer
+
+Multithreading::Mutex g_renderTargetMutex(1, 0);
+
+namespace Renderer
+{
+FixedArray<unsigned int> s_boundTargets(0); // 0x00C1E8D0: the target bound in each of the 5 slots
+
+void SetRenderTarget(void *view, unsigned int slot);
+
+// FUNCTION: 0x00456000
+void __cdecl BindMainRenderTarget(unsigned char flag)
+{
+    SetRenderTarget(g_mainRenderTarget, 0u);
+    if (flag != 0)
+    {
+        Graphics::IViewport *viewport = g_mainRenderTarget->viewport;
+        D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
+        Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
+        dev->ApplyViewport(viewport);
+    }
+}
 } // namespace Renderer
 
 // From src/Rendering/0x00456040_Renderer_FrameBufferEffects_DrawFilterQuad.cpp
@@ -98,6 +127,37 @@ void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, void *semanti
             }
         }
     }
+}
+
+namespace Renderer
+{
+// FUNCTION: 0x004560D0
+void *GetColorCurveTextureRef(void)
+{
+    void *p = &g_defaultColorCurveTexture;
+    if (g_areaColorCurveTexture.target != 0)
+    {
+        p = &g_areaColorCurveTexture;
+    }
+    return p;
+}
+} // namespace Renderer
+
+namespace Gff4
+{
+void *ReadStringPtrAt(void *base, int offset);
+}
+
+// FUNCTION: 0x00456140
+void *Gff4::ReadStringPtrAt(void *base, int offset)
+{
+    int v;
+    memcpy(&v, static_cast<const char *>(base) + offset, sizeof(v));
+    if (v != -1)
+    {
+        return static_cast<char *>(base) + v + 4;
+    }
+    return L"";
 }
 
 // From src/Rendering/0x00458B10_Renderer_FrameBufferEffects_Startup.cpp

@@ -45,6 +45,14 @@ static __forceinline ShaderPointer &ShaderAtOrDefault(ShaderArray &shaders, unsi
     return fallback;
 }
 
+extern bool g_forceSimplePixelShader;
+
+// FUNCTION: 0x004FD420
+void Graphics::SetForceSimplePixelShader(bool enable)
+{
+    g_forceSimplePixelShader = enable;
+}
+
 // FUNCTION: 0x004FD470
 void Graphics::MaterialShaderManager::GetMemoryFootprint(int *total, int *video)
 {

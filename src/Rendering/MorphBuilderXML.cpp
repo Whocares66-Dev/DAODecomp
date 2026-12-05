@@ -14,6 +14,7 @@
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 #include "GraphicsStructures/TransformBuilder.h"
+#include "GraphicsStructures/StreamDataXMLBuilder.h"
 #include <ctype.h>
 #include "WideStringStream.h"
 #include <stddef.h>
@@ -32,9 +33,12 @@ template <> __declspec(noinline) MorphNodeMap::size_type MorphNodeMap::_Mybase::
     return !empty() && const_cast<_Hash *>(this)->find(key) != end();
 }
 
-extern ECBase::ECString g_morphNameAttribute;
+ECBase::ECString g_morphNameAttribute(L"Name");
 
-extern ECBase::ECString g_morphBuilderMorExtension;
+ECBase::ECString g_morphBuilderMorExtension(L".mor");
+
+// out of line in the exe (0x004D29A0)
+template __declspec(noinline) std::wistream &std::wistream::get(wchar_t &ch);
 
 __forceinline void StoreVector(float *out, const float &x, const float &y, const float &z)
 {
@@ -62,6 +66,112 @@ typedef char StdOffset0_rot[offsetof(StdLayoutClass0, rot) == 0x70 ? 1 : -1];
 typedef char StdOffset0_vec[offsetof(StdLayoutClass0, vec) == 0x80 ? 1 : -1];
 
 } // namespace
+
+// FUNCTION: 0x005890F0
+void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name, void *attributeMap)
+{
+    if (_wcsicmp(name, L"Morph") == 0)
+    {
+        if (unk18 == 0)
+        {
+            unk18 = 1;
+            ReadAttributes(attributeMap);
+            return this;
+        }
+    }
+    else if (_wcsicmp(name, L"Part") == 0)
+    {
+        if (unk18 == 1)
+        {
+            XMLParser3000::XMLNodeBuilder *p = new MorphPartXMLBuilder();
+            p->ReadAttributes(attributeMap);
+            p->ReadAttributes(attributeMap);
+            return p;
+        }
+    }
+    else if (_wcsicmp(name, L"TintFile") == 0)
+    {
+        if (unk18 == 1)
+        {
+            XMLParser3000::XMLNodeBuilder *p = new MorphPartXMLBuilder();
+            p->ReadAttributes(attributeMap);
+            p->ReadAttributes(attributeMap);
+            return p;
+        }
+    }
+    else if (_wcsicmp(name, L"MeshHierarchy") == 0 && unk18 == 1)
+    {
+        MorphNodeXMLBuilder *p = new MorphNodeXMLBuilder(owner);
+        if (p == 0)
+        {
+            unk18 = 3;
+            delete morph;
+            morph = 0;
+        }
+        else
+        {
+            p->ReadAttributes(attributeMap);
+            return p;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: 0x005892C0
+void *GraphicsStructures::MorphNodeXMLBuilder::StartChildElement(const wchar_t *name, void *attributeMap)
+{
+    XMLParser3000::XMLNodeBuilder *obj = 0;
+    if (_wcsicmp(name, L"Data") == 0)
+    {
+        StreamDataXMLBuilder::SetFullPrecisionPositions(true);
+        StreamDataXMLBuilder *b = new StreamDataXMLBuilder(attributeMap);
+        if (b)
+            obj = b;
+        if (!obj)
+            return 0;
+        obj->ReadAttributes((stdext::hash_map<std::wstring, std::wstring> *)attributeMap);
+        return obj;
+    }
+    if (_wcsicmp(name, L"Translation") == 0)
+    {
+        obj = new TransformBuilder(false, false);
+        if (!obj)
+            return 0;
+        obj->ReadAttributes((stdext::hash_map<std::wstring, std::wstring> *)attributeMap);
+    }
+    else if (_wcsicmp(name, L"MaterialObjectParameters") == 0)
+    {
+        obj = new MaterialObjectInstancePropertiesBuilder(owner);
+        if (!obj)
+            return 0;
+        obj->ReadAttributes((stdext::hash_map<std::wstring, std::wstring> *)attributeMap);
+    }
+    return obj;
+}
+
+// FUNCTION: 0x00589440
+void GraphicsStructures::TransformBuilder::ParseFloatList()
+{
+    WideStringStream ss;
+    wchar_t ch;
+    float v;
+    const wchar_t *savedText = (const wchar_t *)XMLNodeBuilder_data.buffer;
+    ss.stream.clear();
+    ss.stream << savedText;
+    for (;;)
+    {
+        int d = iswdigit(ss.Peek());
+        while (!d && (wchar_t)ss.Peek() != L'.' && (wchar_t)ss.Peek() != L'-' && !ss.AtEnd())
+        {
+            ss.stream.get(ch);
+            d = iswdigit(ss.Peek());
+        }
+        if (ss.AtEnd() == 1)
+            break;
+        ss.stream >> v;
+        TransformBuilder_data.push_back(v);
+    }
+}
 
 namespace GraphicsStructures
 {
