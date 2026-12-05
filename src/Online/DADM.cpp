@@ -96,10 +96,6 @@ extern CClientExoApp *g_clientExoApp;
 #include <algorithm>
 #include <stdio.h>
 
-template <> __forceinline ECBase::ECDynArray<OfferTag>::ECDynArray(unsigned int count) : std::vector<OfferTag>(count)
-{
-}
-
 extern AddInsManager g_addInsManager;
 
 extern CClientOptions *g_ClientOptions;

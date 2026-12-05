@@ -105,16 +105,6 @@ template <> inline SavePresetMessageHandler::MemberFunctionMessageHandler()
 
 extern CRules *g_rules;
 
-template <> __forceinline ECBase::ECDynArray<TacticArray>::ECDynArray(unsigned count) : std::vector<TacticArray>(count)
-{
-}
-
-template <>
-__forceinline ECBase::ECDynArray<TacticArray>::ECDynArray(const ECBase::ECDynArray<TacticArray> &other)
-    : std::vector<TacticArray>(other)
-{
-}
-
 typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, DirtyPresetMessage, &PartyTactics::HandleMessage>
     DirtyPresetMessageHandler;
 

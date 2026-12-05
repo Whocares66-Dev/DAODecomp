@@ -164,36 +164,6 @@ __forceinline short addBlock(int block, int delta)
 #include <string.h>
 #include "ECBase/ECDynArray.h"
 #include "Pathfinding/MapAbstractionBuilder.h"
-
-typedef ECBase::ECHashMap<unsigned, Pathfinding::AStarSearch::Node> AStarNodeMap;
-
-typedef AStarNodeMap::Base::_Mybase AStarHash;
-
-typedef AStarNodeMap::Base AStarNodeTable;
-
-template <>
-__forceinline AStarNodeMap::ECHashMap(const unsigned &key, const Pathfinding::AStarSearch::Node &value)
-    : Base(Base::key_compare(), Base::allocator_type()), defaultKey(key), defaultValue(value)
-{
-}
-
-static __forceinline Pathfinding::AStarSearch::Node CopyAStarNode(const Pathfinding::AStarSearch::Node &value)
-{
-    Pathfinding::AStarSearch::Node copy;
-    memcpy(&copy, &value, sizeof(Pathfinding::Quad));
-    copy.heapIndex = value.heapIndex;
-    return copy;
-}
-
-// the default Node stores 0xFFFE in its word before the map's constructor (0x00A53020); the map's own
-// default value (operator[] 0x00A52B20) has a zero word
-static __forceinline Pathfinding::AStarSearch::Node DefaultAStarNode()
-{
-    Pathfinding::AStarSearch::Node node;
-    node.heapIndex = 0xfffe;
-    return node;
-}
-
 #include "Pathfinding/Pathfinder.h"
 #include <math.h>
 #include <algorithm>
