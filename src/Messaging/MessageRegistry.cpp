@@ -6,7 +6,6 @@
 #include "PartyBackpackChangedMessage.h"
 #include "MessageRegistry.h"
 
-template <> __declspec(nothrow) void std::vector<RegistryHandler *>::_Tidy();
 template <> void std::vector<RegistryHandler *>::resize(size_type);
 
 MessageRegistry *g_messageRegistry;
