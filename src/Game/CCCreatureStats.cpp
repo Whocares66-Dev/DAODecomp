@@ -1883,6 +1883,16 @@ CCCreatureStats::~CCCreatureStats()
 
 #pragma inline_depth()
 
+template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned int>::SwapRemoveAt(unsigned int index)
+{
+    if (RawFirst() && index < InlineSize())
+    {
+        unsigned int &last = *(end() - 1);
+        *(begin() + index) = last;
+        resize(InlineSize() - 1, 0);
+    }
+}
+
 // FUNCTION: 0x0071D920
 bool CCCreatureStats::GetAbilityList(AbilityList *out, unsigned int type, int onlyCooling)
 {

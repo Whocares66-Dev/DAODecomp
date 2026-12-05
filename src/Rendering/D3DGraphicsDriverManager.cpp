@@ -961,10 +961,10 @@ Graphics::ExternalDeviceCaps *D3DGraphicsDriverManager::BuildExternalDeviceCaps(
                 }
             }
         }
-        std::vector<D3DMULTISAMPLE_TYPE> ms(enumeration->adapterInfoList[bestAdapterIndex]
-                                                ->deviceInfoList[bestDeviceIndex]
-                                                ->combos[bestComboIndex]
-                                                ->multiSampleTypeList);
+        ECBase::ECDynArray<D3DMULTISAMPLE_TYPE> ms(enumeration->adapterInfoList[bestAdapterIndex]
+                                                       ->deviceInfoList[bestDeviceIndex]
+                                                       ->combos[bestComboIndex]
+                                                       ->multiSampleTypeList);
         for (unsigned i = 0; i < ms.size(); i++)
         {
             switch ((unsigned)SampleAt(ms, i))
@@ -987,6 +987,9 @@ Graphics::ExternalDeviceCaps *D3DGraphicsDriverManager::BuildExternalDeviceCaps(
     return c;
 }
 } // namespace D3DDriver
+
+// FUNCTION: 0x00867670 ECBase::ECDynArray<enum _D3DMULTISAMPLE_TYPE>::ECDynArray
+template ECBase::ECDynArray<D3DMULTISAMPLE_TYPE>::ECDynArray(const ECDynArray &);
 
 // FUNCTION: 0x00867740
 template <> void ECBase::ECDynArray<DisplayModeEntry>::Clear(bool release)

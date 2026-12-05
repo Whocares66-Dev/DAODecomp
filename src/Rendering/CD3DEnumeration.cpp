@@ -22,26 +22,33 @@ template __declspec(noinline) bool std::vector<D3DDeviceInfo *>::empty() const;
 
 // the display-mode order EnumerateAdapters sorts by (std::_Med3 0x0086BF10):
 // wider, then taller, then the higher format, then the higher refresh rate
-// first
+// first (3-way compare wrapped for std::sort, from DXUT's SortModesCallback)
 struct DisplayModeLess
 {
-    bool operator()(const D3DDISPLAYMODE &a, const D3DDISPLAYMODE &b) const
+    static __forceinline int Compare(const D3DDISPLAYMODE &a, const D3DDISPLAYMODE &b)
     {
         if (a.Width > b.Width)
-            return true;
+            return 1;
         if (a.Width < b.Width)
-            return false;
+            return -1;
         if (a.Height > b.Height)
-            return true;
+            return 1;
         if (a.Height < b.Height)
-            return false;
+            return -1;
         if (a.Format > b.Format)
-            return true;
+            return 1;
         if (a.Format < b.Format)
-            return false;
+            return -1;
         if (a.RefreshRate > b.RefreshRate)
-            return true;
-        return false;
+            return 1;
+        if (a.RefreshRate < b.RefreshRate)
+            return -1;
+        return 0;
+    }
+
+    __forceinline bool operator()(const D3DDISPLAYMODE &a, const D3DDISPLAYMODE &b) const
+    {
+        return Compare(a, b) > 0;
     }
 };
 
