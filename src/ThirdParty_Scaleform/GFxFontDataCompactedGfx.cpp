@@ -13,9 +13,21 @@ template <> inline Float GFxCompactedFont<GPodVector<UByte> >::GetAdvance(UInt g
     return Float(UInt(SInt16((high << 8) | low)));
 }
 
+// FUNCTION: 0x0095E7C0
+bool GFxFontDataCompactedGfx::HasVectorOrRasterGlyphs() const
+{
+    return CompactedFont.NumGlyphs != 0;
+}
+
 // FUNCTION: 0x00960150
 GFxFontDataCompactedGfx::~GFxFontDataCompactedGfx()
 {
+}
+
+// FUNCTION: 0x009601B0
+int GFxFontDataCompactedGfx::GetGlyphIndex(UInt16 code)
+{
+    return CompactedFont.GetGlyphIndex(code);
 }
 
 // FUNCTION: 0x009601C0
@@ -72,18 +84,6 @@ static GRectF *ScaleGlyphBounds(const GFxFontDataCompactedGfx *font, UInt glyphI
     prect->Right = (Float)(prect->Right * 1024.0 / nominal);
     prect->Bottom = (Float)(prect->Bottom * 1024.0 / nominal);
     return prect;
-}
-
-// FUNCTION: 0x0095E7C0
-bool GFxFontDataCompactedGfx::HasVectorOrRasterGlyphs() const
-{
-    return CompactedFont.NumGlyphs != 0;
-}
-
-// FUNCTION: 0x009601B0
-int GFxFontDataCompactedGfx::GetGlyphIndex(UInt16 code)
-{
-    return CompactedFont.GetGlyphIndex(code);
 }
 
 // FUNCTION: 0x00961B70

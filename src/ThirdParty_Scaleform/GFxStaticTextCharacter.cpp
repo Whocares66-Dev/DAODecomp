@@ -6,6 +6,13 @@
 #include "gfx/GFxPlayerImpl.h"
 #include <new>
 
+// FUNCTION: 0x009431C0 GFxTextLineBuffer::GlyphEntry::SetAdvance
+
+// Resizes an array of static text glyph entries and constructs newly added elements in place.
+// From src/ThirdParty_Scaleform/0x00943320_FUN_00943320.cpp
+// FUNCTION: 0x00943320 std::garray<GFxStaticTextRecord::GlyphEntry>::resize_impl
+template void GTL::garray<GFxStaticTextRecord::GlyphEntry>::resize_impl(UPInt);
+
 // FUNCTION: 0x00943490
 GFxStaticTextCharacter::GFxStaticTextCharacter(GFxStaticTextCharacterDef *pdef, GFxMovieDefImpl *pbindingDefImpl,
                                                GFxASCharacter *pparent, GFxResourceId id)
@@ -95,13 +102,6 @@ void GFxStaticTextCharacter::SetFilters(const GFxTextFilter &f)
 {
     Filter = f;
 }
-
-// FUNCTION: 0x009431C0 GFxTextLineBuffer::GlyphEntry::SetAdvance
-
-// Resizes an array of static text glyph entries and constructs newly added elements in place.
-// From src/ThirdParty_Scaleform/0x00943320_FUN_00943320.cpp
-// FUNCTION: 0x00943320 std::garray<GFxStaticTextRecord::GlyphEntry>::resize_impl
-template void GTL::garray<GFxStaticTextRecord::GlyphEntry>::resize_impl(UPInt);
 
 // Draws static text when its transformed bounds are visible or rendering is forced.
 // From src/ThirdParty_Scaleform/0x00943B80_FUN_00943B80.cpp

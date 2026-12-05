@@ -10,6 +10,24 @@
 #include "gfx/GFxLoadProcess.h"
 #include "gfx/GFxStream.h"
 
+// FUNCTION: 0x0095BA50
+void GFxMorphCharacterDef::Edge::AddForTessellation(GCompoundShape *pcompoundShape) const
+{
+    pcompoundShape->AddCurve(Cx, Cy, Ax, Ay);
+}
+
+// FUNCTION: 0x0095BAC0 GFxResourcePtr<GFxImageResource>::operator=
+
+// FUNCTION: 0x0095BB00
+void GFxMorphCharacterDef::Path::AddForTessellation(GCompoundShape *pcompoundShape) const
+{
+    // the shape's style indices are zero-based
+    pcompoundShape->BeginPath(Fill0 - 1, Fill1 - 1, Line - 1, Ax, Ay);
+    UInt count = (UInt)Edges.size();
+    for (UInt i = 0; i < count; i++)
+        Edges[i].AddForTessellation(pcompoundShape);
+}
+
 // FUNCTION: 0x0095BB60
 void GFxMorphCharacterDef::vf12_0094C4A0(int value, Float amount)
 {
@@ -343,6 +361,8 @@ void GFxMorphCharacterDef::ReadMorphFillStyle(GFxLoadProcess *load, GFxTagType t
     }
 }
 
+// FUNCTION: 0x0095CEE0 std::garray<GFxMorphCharacterDef::Edge>::resize_impl
+
 // Builds the mesh set's geometry from the morph's current paths.
 // FUNCTION: 0x0095CF80
 void GFxMorphCharacterDef::vf21_0095CF80(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &context,
@@ -377,6 +397,29 @@ void GFxMorphCharacterDef::vf21_0095CF80(GFxMeshSet *mesh, Float tolerance, GFxD
         mesh->SetImgAdjustMatrices(s9g->ImgAdjustments);
     }
 }
+
+// FUNCTION: 0x0095D130 std::garray_base<GFxMorphCharacterDef::Edge,std::garray<GFxMorphCharacterDef::Edge> >::operator=
+
+// FUNCTION: 0x0095D190
+void GFxMorphCharacterDef::Path::Reset(Float ax, Float ay, UInt fill0, UInt fill1, UInt line)
+{
+    Ax = ax;
+    Ay = ay;
+    Fill0 = fill0;
+    Fill1 = fill1;
+    Line = line;
+    Edges.resize(0);
+}
+
+// FUNCTION: 0x0095D1C0 std::garray_base<GFxFillStyle,std::garray<GFxFillStyle> >::push_back
+
+// FUNCTION: 0x0095D1F0
+GFxMorphCharacterDef::Path::Path() : NewShape(false)
+{
+    Reset(0, 0, 0, 0, 0);
+}
+
+// FUNCTION: 0x0095D220 std::garray<GFxMorphCharacterDef::Path>::resize_impl
 
 // Reads the two endpoint shapes and partitions their edges into corresponding morph paths.
 // FUNCTION: 0x0095D310
@@ -538,6 +581,13 @@ void GFxMorphCharacterDef::Read(GFxLoadProcess *load, const GFxTagInfo &tag, boo
     }
 }
 
+// FUNCTION: 0x0095DB60
+GFxMorphCharacterDef::GFxMorphCharacterDef() : LastRatio(-1.0f), pMesh(0)
+{
+    pShape1 = new GFxConstShapeNoStyles();
+    pShape2 = new GFxConstShapeNoStyles();
+}
+
 // FUNCTION: 0x0095DC60
 GRectF GFxMorphCharacterDef::GetRectBoundsLocal() const
 {
@@ -558,50 +608,4 @@ GFxMorphCharacterDef::~GFxMorphCharacterDef()
 
 GFxMorphCharacterDef::Edge::Edge() : Cx(0), Cy(0), Ax(0), Ay(0)
 {
-}
-
-// FUNCTION: 0x0095BAC0 GFxResourcePtr<GFxImageResource>::operator=
-// FUNCTION: 0x0095CEE0 std::garray<GFxMorphCharacterDef::Edge>::resize_impl
-// FUNCTION: 0x0095D130 std::garray_base<GFxMorphCharacterDef::Edge,std::garray<GFxMorphCharacterDef::Edge> >::operator=
-// FUNCTION: 0x0095D1C0 std::garray_base<GFxFillStyle,std::garray<GFxFillStyle> >::push_back
-// FUNCTION: 0x0095D220 std::garray<GFxMorphCharacterDef::Path>::resize_impl
-
-// FUNCTION: 0x0095BA50
-void GFxMorphCharacterDef::Edge::AddForTessellation(GCompoundShape *pcompoundShape) const
-{
-    pcompoundShape->AddCurve(Cx, Cy, Ax, Ay);
-}
-
-// FUNCTION: 0x0095BB00
-void GFxMorphCharacterDef::Path::AddForTessellation(GCompoundShape *pcompoundShape) const
-{
-    // the shape's style indices are zero-based
-    pcompoundShape->BeginPath(Fill0 - 1, Fill1 - 1, Line - 1, Ax, Ay);
-    UInt count = (UInt)Edges.size();
-    for (UInt i = 0; i < count; i++)
-        Edges[i].AddForTessellation(pcompoundShape);
-}
-
-// FUNCTION: 0x0095D190
-void GFxMorphCharacterDef::Path::Reset(Float ax, Float ay, UInt fill0, UInt fill1, UInt line)
-{
-    Ax = ax;
-    Ay = ay;
-    Fill0 = fill0;
-    Fill1 = fill1;
-    Line = line;
-    Edges.resize(0);
-}
-
-// FUNCTION: 0x0095D1F0
-GFxMorphCharacterDef::Path::Path() : NewShape(false)
-{
-    Reset(0, 0, 0, 0, 0);
-}
-
-// FUNCTION: 0x0095DB60
-GFxMorphCharacterDef::GFxMorphCharacterDef() : LastRatio(-1.0f), pMesh(0)
-{
-    pShape1 = new GFxConstShapeNoStyles();
-    pShape2 = new GFxConstShapeNoStyles();
 }

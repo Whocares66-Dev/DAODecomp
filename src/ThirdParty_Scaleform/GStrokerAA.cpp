@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GStrokerAA.h"
 
-// FUNCTION: 0x009EDB10 GStrokerAA::addTriangle
+// FUNCTION: 0x009ECBB0 GStrokerAA::JoinParamType::JoinParamType
 
 // FUNCTION: 0x009ECCD0
 bool GStrokerAA::MitersIntersect(GCoordType axArg, GCoordType ayArg, GCoordType bxArg, GCoordType byArg,
@@ -249,6 +249,12 @@ void GStrokerAA::calcJoinParam(const GStrokeVertexType &v1Arg, const GStrokeVert
     pArg.dSolidMiterL = pArg.dMiterThisL * wArg.solidCoeffL;
     pArg.dSolidMiterR = pArg.dMiterThisR * wArg.solidCoeffR;
 }
+
+// FUNCTION: 0x009EDA30 GPodBVector<GStrokerAA::TriangleType,6>::allocateBlock
+
+// FUNCTION: 0x009EDAA0 GStrokerAA::addVertex
+
+// FUNCTION: 0x009EDB10 GStrokerAA::addTriangle
 
 // FUNCTION: 0x009EDB60
 void GStrokerAA::calcButtCap(const GStrokeVertexType &v0Arg, const GStrokeVertexType &v1Arg, GCoordType lenArg,
@@ -1263,7 +1269,3 @@ void GStrokerAA::Tessellate(const GCompoundShape &srcShapeArg, int srcStyleArg)
         tessellate();
     }
 }
-
-// FUNCTION: 0x009ECBB0 GStrokerAA::JoinParamType::JoinParamType
-// FUNCTION: 0x009EDA30 GPodBVector<GStrokerAA::TriangleType,6>::allocateBlock
-// FUNCTION: 0x009EDAA0 GStrokerAA::addVertex

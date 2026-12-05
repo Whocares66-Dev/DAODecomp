@@ -8,13 +8,16 @@ template <class T> __forceinline T Min(T a, T b)
 {
     return a < b ? a : b;
 }
+
 template <class T> __forceinline T Max(T a, T b)
 {
     return a < b ? b : a;
 }
-} // namespace
 
+} // namespace
 // SetInverse needs this body in the same TU for VC8's register allocation.
+
+// FUNCTION: 0x00402AB0 GMatrix2D::Swap
 
 // From src/ThirdParty_Scaleform/0x009778F0_GMatrix2D_IsValid.cpp
 // FUNCTION: 0x009778F0
@@ -28,6 +31,11 @@ bool GMatrix2D::IsValid() const
            -3.4028234663852886e+38 <= M_[1][2] && M_[1][2] <= 3.4028234663852886e+38;
 }
 
+static __forceinline Float Lerp(Float a, Float b, Float t)
+{
+    return a + (b - a) * t;
+}
+
 // FUNCTION: 0x009779B0
 void GMatrix2D::SetIdentity()
 {
@@ -37,11 +45,6 @@ void GMatrix2D::SetIdentity()
     M_[1][0] = 0.0f;
     M_[1][2] = 0.0f;
     M_[1][1] = 1.0f;
-}
-
-static __forceinline Float Lerp(Float a, Float b, Float t)
-{
-    return a + (b - a) * t;
 }
 
 // FUNCTION: 0x009779D0
@@ -96,6 +99,7 @@ GEXPORT void GMatrix2D::SetInverse(const GMatrix2D &m)
     M_[0][2] = -(M_[0][0] * m.M_[0][2] + (*(volatile const float *)&M_[0][1]) * m.M_[1][2]);
     M_[1][2] = -(m.M_[1][2] * M_[1][1] + (*(volatile const float *)&M_[1][0]) * m.M_[0][2]);
 }
+
 // FUNCTION: 0x00977BD0
 bool GMatrix2D::DoesFlip() const
 {
@@ -266,7 +270,5 @@ void GMatrix2D::EncloseTransform(GRectF *out, const GRectF &rect) const
     out->Right = Max(bottomLeft.x, out->Right);
     out->Bottom = Max(bottomLeft.y, out->Bottom);
 }
-
-// FUNCTION: 0x00402AB0 GMatrix2D::Swap
 
 GMatrix2D GMatrix2D::Identity;

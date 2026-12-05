@@ -1,6 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GRasterizer.h"
 
+// FUNCTION: 0x009E1690 GRasterizer::cellXLess
+
 // FUNCTION: 0x009E16B0
 void GRasterizer::MoveTo(GCoordType xArg, GCoordType yArg)
 {
@@ -76,6 +78,8 @@ void GRasterizer::SweepScanline(unsigned scanlineArg, unsigned char *pRasterArg,
     }
 }
 
+// FUNCTION: 0x009E1900 GAlg::QuickSort<GArrayAdaptor<GRasterizer::Cell *>,bool (__cdecl*)(GRasterizer::Cell const *,GRasterizer::Cell const *)>
+
 // FUNCTION: 0x009E1B70
 GRasterizer::GRasterizer()
     : FillRule(FillNonZero), Gamma(1.0f), Cells(), SortedCells(), SortedYs(), CurrCell(), MinX(0x7FFFFFFF),
@@ -86,6 +90,8 @@ GRasterizer::GRasterizer()
     CurrCell.Cover = 0;
     CurrCell.Area = 0;
 }
+
+// FUNCTION: 0x009E1BE0 GPodVector<GRasterizer::SortedY>::allocate
 
 // FUNCTION: 0x009E1C30
 void GRasterizer::SetGamma(GCoordType gArg)
@@ -105,6 +111,8 @@ void GRasterizer::SetGamma(GCoordType gArg)
     }
     Gamma = gArg;
 }
+
+// FUNCTION: 0x009E1CF0 GPodBVector<GRasterizer::Cell,10>::add
 
 // FUNCTION: 0x009E1D40
 void GRasterizer::horLine(int eyArg, int x1Arg, int y1Arg, int x2Arg, int y2Arg)
@@ -452,8 +460,3 @@ void GRasterizer::AddShape(const GCompoundShape &shapeArg, GCoordType ratioArg, 
 {
     AddShapeScaled(shapeArg, ratioArg, ratioArg, 0, 0, activeStyleArg);
 }
-
-// FUNCTION: 0x009E1690 GRasterizer::cellXLess
-// FUNCTION: 0x009E1900 GAlg::QuickSort<GArrayAdaptor<GRasterizer::Cell *>,bool (__cdecl*)(GRasterizer::Cell const *,GRasterizer::Cell const *)>
-// FUNCTION: 0x009E1BE0 GPodVector<GRasterizer::SortedY>::allocate
-// FUNCTION: 0x009E1CF0 GPodBVector<GRasterizer::Cell,10>::add

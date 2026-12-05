@@ -5,25 +5,45 @@
 #include "gfx/Text/GFxTextDocViewFormatter.h"
 
 Float (GFxTextDocView::*EmitTextDocViewGetBlurX)() const = &GFxTextDocView::GetBlurX;
+
 Float (GFxTextDocView::*EmitTextDocViewGetBlurY)() const = &GFxTextDocView::GetBlurY;
+
 Float (GFxTextDocView::*EmitTextDocViewGetBlurStrength)() const = &GFxTextDocView::GetBlurStrength;
+
 Float (GFxTextDocView::*EmitTextDocViewGetShadowBlurX)() const = &GFxTextDocView::GetShadowBlurX;
+
 Float (GFxTextDocView::*EmitTextDocViewGetShadowBlurY)() const = &GFxTextDocView::GetShadowBlurY;
+
 Float (GFxTextDocView::*EmitTextDocViewGetShadowStrength)() const = &GFxTextDocView::GetShadowStrength;
+
 void (GFxTextDocView::*EmitTextDocViewSetKnockOut)(bool) = &GFxTextDocView::SetKnockOut;
+
 void (GFxTextDocView::*EmitTextDocViewSetHideObject)(bool) = &GFxTextDocView::SetHideObject;
+
 void (GFxTextDocView::*EmitTextDocViewSetShadowQuality)(UInt) = &GFxTextDocView::SetShadowQuality;
+
 void (GFxTextDocView::*EmitTextDocViewSetShadowAngle)(Float) = &GFxTextDocView::SetShadowAngle;
+
 Float (GFxTextDocView::*EmitTextDocViewGetShadowAngle)() const = &GFxTextDocView::GetShadowAngle;
+
 void (GFxTextDocView::*EmitTextDocViewSetShadowDistance)(Float) = &GFxTextDocView::SetShadowDistance;
+
 Float (GFxTextDocView::*EmitTextDocViewGetShadowDistance)() const = &GFxTextDocView::GetShadowDistance;
+
 void (GFxTextDocView::*EmitTextDocViewSetShadowColor)(UInt) = &GFxTextDocView::SetShadowColor;
+
 void (GFxTextDocView::*EmitTextDocViewSetBlurX)(Float) = &GFxTextDocView::SetBlurX;
+
 void (GFxTextDocView::*EmitTextDocViewSetBlurY)(Float) = &GFxTextDocView::SetBlurY;
+
 void (GFxTextDocView::*EmitTextDocViewSetBlurStrength)(Float) = &GFxTextDocView::SetBlurStrength;
+
 void (GFxTextDocView::*EmitTextDocViewSetShadowBlurX)(Float) = &GFxTextDocView::SetShadowBlurX;
+
 void (GFxTextDocView::*EmitTextDocViewSetShadowBlurY)(Float) = &GFxTextDocView::SetShadowBlurY;
+
 void (GFxTextDocView::*EmitTextDocViewSetShadowStrength)(Float) = &GFxTextDocView::SetShadowStrength;
+
 void (GFxTextDocView::*EmitTextDocViewSetShadowAlpha)(Float) = &GFxTextDocView::SetShadowAlpha;
 
 template __declspec(noinline) void GTL::garray_base<
@@ -36,9 +56,7 @@ template __declspec(noinline) void GTL::garray_base<
 #define GFX_BULLET_PARA_INDENT 20
 #define GFX_LINE_ALLOC_DELTA 100
 #define GFX_TEXT_JUSTIFY_CORRECTION 30
-
 #define GFX_MIN_LINE_HEIGHT_FOR_AUTOSIZE PixelsToTwips(6)
-
 #ifdef GFC_BUILD_DEBUG
 
 #endif
@@ -145,27 +163,6 @@ extern void (GFxTextDocView::*const EmitTextDocViewSetVAlignment)(GFxTextDocView
 // FUNCTION: 0x0092B740 GFxTextDocView::SetShadowAlpha
 
 // FUNCTION: 0x00979560 std::garray_base<GFxTextHighlightDesc,std::garray<GFxTextHighlightDesc> >::reserve
-// FUNCTION: 0x00990990 GFxTextLineBuffer::IsLineVisible
-// FUNCTION: 0x009909F0 GFxTextParagraphFormat::IsCenterAlignment
-// FUNCTION: 0x00990BD0 AlignTwipsToPixel<float>
-// FUNCTION: 0x00990BE0 RoundTwips<float>
-// FUNCTION: 0x00990C10 PixelsToTwips<unsigned short>
-// FUNCTION: 0x00990CD0 GFxTextDocView::SetDefaultShadow
-// FUNCTION: 0x00990D40 GFxTextEditorKit::HasCompositionString
-// FUNCTION: 0x00991160 GFxFontManager::FontSearchPathInfo::~FontSearchPathInfo
-// FUNCTION: 0x00991630 std::find_insertion_index_in_sorted_primitive_array<GFxImageSubstCmp::Comparator,std::garray<GFxTextDocView::ImageSubstitutor::Element>,GFxImageSubstCmp::Comparable>
-// FUNCTION: 0x009916E0 std::find_index_in_sorted_primitive_array<GFxImageSubstCmp::Comparator,std::garray<GFxTextDocView::ImageSubstitutor::Element>,GFxImageSubstCmp::Comparable>
-// FUNCTION: 0x00991A30 std::garray<GFxTextHighlightDesc>::resize_impl
-// FUNCTION: 0x00991AE0 std::find_insertion_index_in_sorted_array<GFxImageSubstCmp::Comparator,std::garray<GFxTextDocView::ImageSubstitutor::Element>,GFxImageSubstCmp::Comparable>
-// FUNCTION: 0x00991B00 std::find_index_in_sorted_array<GFxImageSubstCmp::Comparator,std::garray<GFxTextDocView::ImageSubstitutor::Element>,GFxImageSubstCmp::Comparable>
-// FUNCTION: 0x00991DA0 std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::operator=
-// FUNCTION: 0x00992280 GFxLineCursor::~GFxLineCursor
-// FUNCTION: 0x009922D0 GFxLineCursor::operator=
-// FUNCTION: 0x00993B80 GFxTextDocView::HighlightDesc::~HighlightDesc
-// FUNCTION: 0x00993D90 GFxLineCursor::operator*
-// FUNCTION: 0x00993F00 GFxParagraphFormatter::CheckWordWrap
-// FUNCTION: 0x00994650 std::ghash_set<std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >,std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_hashf,std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >,std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_hashf> >::set<std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_ref>
-// FUNCTION: 0x009966F0 GFxTextDocView::GetCharIndexAtPoint
 
 // Out-of-line copies of inline members this unit compiles:
 // FUNCTION: 0x00985180 std::garray_base<ParagraphPtrWrapper>::iterator::IsFinished
@@ -174,7 +171,11 @@ extern void (GFxTextDocView::*const EmitTextDocViewSetVAlignment)(GFxTextDocView
 
 // FUNCTION: 0x00990970 GFxTextLineBuffer::Line::GetHeight
 
+// FUNCTION: 0x00990990 GFxTextLineBuffer::IsLineVisible
+
 // FUNCTION: 0x009909D0 GFxTextParagraphFormat::IsRightAlignment
+
+// FUNCTION: 0x009909F0 GFxTextParagraphFormat::IsCenterAlignment
 
 // FUNCTION: 0x00990A10 GFxImageSubstCmp::Comparator::StrCompare
 
@@ -191,17 +192,135 @@ void GFxTextDocView::DocumentText::OnTextInserting(UPInt startPosArg, UPInt leng
     pDocument->OnDocumentChanged(ViewNotify_TextChange);
 }
 
+// FUNCTION: 0x00990AB0
+void GFxTextDocView::DocumentText::OnTextRemoving(UPInt startPosArg, UPInt lengthArg)
+{
+    GUNUSED2(startPosArg, lengthArg);
+    pDocument->OnDocumentChanged(ViewNotify_TextChange);
+}
+
+// FUNCTION: 0x00990AC0
+void GFxTextDocView::OnDocumentChanged(UInt notifyMaskArg)
+{
+    if (notifyMaskArg & GFxTextDocView::ViewNotify_SignificantMask)
+        SetCompleteReformatReq();
+    else
+        SetReformatReq();
+}
+
+// FUNCTION: 0x00990AE0 GFxLineCursor::Reset
+
+// FUNCTION: 0x00990B20
+void GFxTextDocView::PostDisplay(GFxDisplayContext &contextArg, const Matrix &matArg, const Cxform &cxArg,
+                                 bool focusedArg)
+{
+    GUNUSED4(contextArg, matArg, cxArg, focusedArg);
+    if (pHighlight)
+    {
+        pHighlight->HighlightManager.Validate();
+    }
+}
+
+// FUNCTION: 0x00990B30
+void GFxTextDocView::SetAutoSizeX()
+{
+    if (!IsAutoSizeX())
+    {
+        Flags |= Flags_AutoSizeX;
+        SetCompleteReformatReq();
+    }
+}
+
+// FUNCTION: 0x00990B50
+void GFxTextDocView::SetAutoSizeY()
+{
+    if (!IsAutoSizeY())
+    {
+        Flags |= Flags_AutoSizeY;
+        SetCompleteReformatReq();
+    }
+}
+
+// FUNCTION: 0x00990B70
+void GFxTextDocView::SetWordWrap()
+{
+    if (!IsWordWrap())
+    {
+        Flags |= Flags_WordWrap;
+        SetCompleteReformatReq();
+    }
+}
+
+// FUNCTION: 0x00990B90
+void GFxTextDocView::ClearWordWrap()
+{
+    if (IsWordWrap())
+    {
+        Flags &= (~Flags_WordWrap);
+        SetCompleteReformatReq();
+    }
+}
+
+// FUNCTION: 0x00990BB0
+void GFxTextDocView::UpdateHighlight(const GFxTextHighlightDesc &descArg)
+{
+    GUNUSED(descArg);
+    if (!pHighlight)
+        return;
+    pHighlight->Invalidate();
+}
+
+// FUNCTION: 0x00990BD0 AlignTwipsToPixel<float>
+
+// FUNCTION: 0x00990BE0 RoundTwips<float>
+
+// FUNCTION: 0x00990C10 PixelsToTwips<unsigned short>
+
+// FUNCTION: 0x00990C90 GFxTextLineBuffer::Iterator::InsertNewLine
+
+// FUNCTION: 0x00990CD0 GFxTextDocView::SetDefaultShadow
+
+// FUNCTION: 0x00990D40 GFxTextEditorKit::HasCompositionString
+
+// FUNCTION: 0x00990D60
+void GFxTextDocView::SetText(const char *utf8StringArg, UPInt stringSizeArg)
+{
+    pDocument->SetText(utf8StringArg, stringSizeArg);
+    OnDocumentChanged(ViewNotify_SignificantTextChange | ViewNotify_ScrollingParamsChange);
+}
+
+// FUNCTION: 0x00990D90
+void GFxTextDocView::SetText(const wchar_t *stringArg, UPInt lengthArg)
+{
+    pDocument->SetText(stringArg, lengthArg);
+    OnDocumentChanged(ViewNotify_SignificantTextChange | ViewNotify_ScrollingParamsChange);
+}
+
+// FUNCTION: 0x00990DC0
+void GFxTextDocView::SetTextFormat(const GFxTextFormat &fmtArg, UPInt startPosArg, UPInt endPosArg)
+{
+    RTFlags &= ~RTFlags_FontErrorDetected;
+    pDocument->SetTextFormat(fmtArg, startPosArg, endPosArg);
+    OnDocumentChanged(ViewNotify_FormatChange);
+}
+
+// FUNCTION: 0x00990DF0
+void GFxTextDocView::SetParagraphFormat(const GFxTextParagraphFormat &fmtArg, UPInt startPosArg, UPInt endPosArg)
+{
+    pDocument->SetParagraphFormat(fmtArg, startPosArg, endPosArg);
+    OnDocumentChanged(ViewNotify_FormatChange);
+}
+
 void GFxTextDocView::DocumentText::OnTextInserting(UPInt startPosArg, UPInt lengthArg, const char *textInsertingArg)
 {
     GUNUSED3(startPosArg, lengthArg, textInsertingArg);
     pDocument->OnDocumentChanged(ViewNotify_TextChange);
 }
 
-// FUNCTION: 0x00990AB0
-void GFxTextDocView::DocumentText::OnTextRemoving(UPInt startPosArg, UPInt lengthArg)
+// FUNCTION: 0x00990E20
+GFxString GFxTextDocView::GetText() const
 {
-    GUNUSED2(startPosArg, lengthArg);
-    pDocument->OnDocumentChanged(ViewNotify_TextChange);
+    return pDocument->GetText();
 }
 
 void GFxTextDocView::ParseHtml(const wchar_t *wStrArg, UPInt strLenArg, bool condenseWhiteArg,
@@ -340,114 +459,6 @@ bool GFxParagraphFormatter::CheckWordWrap()
     return false;
 }
 
-// FUNCTION: 0x00990AC0
-void GFxTextDocView::OnDocumentChanged(UInt notifyMaskArg)
-{
-    if (notifyMaskArg & GFxTextDocView::ViewNotify_SignificantMask)
-        SetCompleteReformatReq();
-    else
-        SetReformatReq();
-}
-
-// FUNCTION: 0x00990AE0 GFxLineCursor::Reset
-
-// FUNCTION: 0x00990B20
-void GFxTextDocView::PostDisplay(GFxDisplayContext &contextArg, const Matrix &matArg, const Cxform &cxArg,
-                                 bool focusedArg)
-{
-    GUNUSED4(contextArg, matArg, cxArg, focusedArg);
-    if (pHighlight)
-    {
-        pHighlight->HighlightManager.Validate();
-    }
-}
-
-// FUNCTION: 0x00990B30
-void GFxTextDocView::SetAutoSizeX()
-{
-    if (!IsAutoSizeX())
-    {
-        Flags |= Flags_AutoSizeX;
-        SetCompleteReformatReq();
-    }
-}
-
-// FUNCTION: 0x00990B50
-void GFxTextDocView::SetAutoSizeY()
-{
-    if (!IsAutoSizeY())
-    {
-        Flags |= Flags_AutoSizeY;
-        SetCompleteReformatReq();
-    }
-}
-
-// FUNCTION: 0x00990B70
-void GFxTextDocView::SetWordWrap()
-{
-    if (!IsWordWrap())
-    {
-        Flags |= Flags_WordWrap;
-        SetCompleteReformatReq();
-    }
-}
-
-// FUNCTION: 0x00990B90
-void GFxTextDocView::ClearWordWrap()
-{
-    if (IsWordWrap())
-    {
-        Flags &= (~Flags_WordWrap);
-        SetCompleteReformatReq();
-    }
-}
-
-// FUNCTION: 0x00990BB0
-void GFxTextDocView::UpdateHighlight(const GFxTextHighlightDesc &descArg)
-{
-    GUNUSED(descArg);
-    if (!pHighlight)
-        return;
-    pHighlight->Invalidate();
-}
-
-// FUNCTION: 0x00990C90 GFxTextLineBuffer::Iterator::InsertNewLine
-
-// FUNCTION: 0x00990D60
-void GFxTextDocView::SetText(const char *utf8StringArg, UPInt stringSizeArg)
-{
-    pDocument->SetText(utf8StringArg, stringSizeArg);
-    OnDocumentChanged(ViewNotify_SignificantTextChange | ViewNotify_ScrollingParamsChange);
-}
-
-// FUNCTION: 0x00990D90
-void GFxTextDocView::SetText(const wchar_t *stringArg, UPInt lengthArg)
-{
-    pDocument->SetText(stringArg, lengthArg);
-    OnDocumentChanged(ViewNotify_SignificantTextChange | ViewNotify_ScrollingParamsChange);
-}
-
-// FUNCTION: 0x00990DC0
-void GFxTextDocView::SetTextFormat(const GFxTextFormat &fmtArg, UPInt startPosArg, UPInt endPosArg)
-{
-    RTFlags &= ~RTFlags_FontErrorDetected;
-    pDocument->SetTextFormat(fmtArg, startPosArg, endPosArg);
-    OnDocumentChanged(ViewNotify_FormatChange);
-}
-
-// FUNCTION: 0x00990DF0
-void GFxTextDocView::SetParagraphFormat(const GFxTextParagraphFormat &fmtArg, UPInt startPosArg, UPInt endPosArg)
-{
-    pDocument->SetParagraphFormat(fmtArg, startPosArg, endPosArg);
-    OnDocumentChanged(ViewNotify_FormatChange);
-}
-
-// FUNCTION: 0x00990E20
-GFxString GFxTextDocView::GetText() const
-{
-    return pDocument->GetText();
-}
-
 // FUNCTION: 0x00990E40
 GFxString GFxTextDocView::GetHtml() const
 {
@@ -531,6 +542,8 @@ void GFxTextDocView::OnDocumentParagraphRemoving(const GFxTextParagraph &araArg)
     }
     SetReformatReq();
 }
+
+// FUNCTION: 0x00991160 GFxFontManager::FontSearchPathInfo::~FontSearchPathInfo
 
 // FUNCTION: 0x00991180 GFxLineCursor::operator+=
 
@@ -647,6 +660,10 @@ UPInt GFxTextDocView::TextPos2GlyphOffset(UPInt textPosArg)
     return textPosArg;
 }
 
+// FUNCTION: 0x00991630 std::find_insertion_index_in_sorted_primitive_array<GFxImageSubstCmp::Comparator,std::garray<GFxTextDocView::ImageSubstitutor::Element>,GFxImageSubstCmp::Comparable>
+
+// FUNCTION: 0x009916E0 std::find_index_in_sorted_primitive_array<GFxImageSubstCmp::Comparator,std::garray<GFxTextDocView::ImageSubstitutor::Element>,GFxImageSubstCmp::Comparable>
+
 // FUNCTION: 0x00991780
 bool GFxTextDocView::ContainsNonLeftAlignment() const
 {
@@ -742,6 +759,12 @@ UInt GFxTextDocView::GetMaxVScroll()
     return MaxVScroll;
 }
 
+// FUNCTION: 0x00991A30 std::garray<GFxTextHighlightDesc>::resize_impl
+
+// FUNCTION: 0x00991AE0 std::find_insertion_index_in_sorted_array<GFxImageSubstCmp::Comparator,std::garray<GFxTextDocView::ImageSubstitutor::Element>,GFxImageSubstCmp::Comparable>
+
+// FUNCTION: 0x00991B00 std::find_index_in_sorted_array<GFxImageSubstCmp::Comparator,std::garray<GFxTextDocView::ImageSubstitutor::Element>,GFxImageSubstCmp::Comparable>
+
 // FUNCTION: 0x00991B20 std::ghash_set::find_index_core
 template ptrdiff_t GFxTextDocView::FontCache::container::find_index_core<const GFxTextFormat *>(
     const GFxTextFormat *const &, size_t) const;
@@ -826,6 +849,8 @@ bool GFxTextDocView::SetBottomVScroll(UInt newBottomMostLineArg)
     return false;
 }
 
+// FUNCTION: 0x00991DA0 std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::operator=
+
 // FUNCTION: 0x00991DE0 std::ghash_set::find_index_core
 template ptrdiff_t GFxTextDocView::FontCache::container::find_index_core<
     GTL::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, GTL::gidentity_hash<const GFxTextFormat *> >::node_ref>(
@@ -877,6 +902,10 @@ void GFxTextDocView::SetViewRect(const GRectF &rectArg, UseType utArg)
 // FUNCTION: 0x00992100 GFxLineCursor::GFxLineCursor
 
 // FUNCTION: 0x009921C0 GFxLineCursor::GFxLineCursor
+
+// FUNCTION: 0x00992280 GFxLineCursor::~GFxLineCursor
+
+// FUNCTION: 0x009922D0 GFxLineCursor::operator=
 
 // From src/ThirdParty_Scaleform/0x00992460_FUN_00992460.cpp
 // FUNCTION: 0x00992460 std::garray_base<GFxTextDocView::ImageSubstitutor::Element,std::garray<GFxTextDocView::ImageSubstitutor::Element> >::insert
@@ -1485,6 +1514,15 @@ void GFxParagraphFormatter::InitParagraph(const GFxTextParagraph &aragraphArg)
 // FUNCTION: 0x00993AD0 std::ghash_set<std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> > >::clear
 template void GFxTextDocView::FontCache::container::clear();
 
+// FUNCTION: 0x00993B80 GFxTextDocView::HighlightDesc::~HighlightDesc
+
+// FUNCTION: 0x00993BF0 std::ghash_set::set_raw_capacity
+template void GFxTextDocView::FontCache::container::set_raw_capacity(size_t);
+
+// FUNCTION: 0x00993D90 GFxLineCursor::operator*
+
+// FUNCTION: 0x00993F00 GFxParagraphFormatter::CheckWordWrap
+
 // FUNCTION: 0x009940B0
 GFxTextHighlighter *GFxTextDocView::CreateHighlighterManager()
 {
@@ -1566,6 +1604,15 @@ GFxTextDocView::~GFxTextDocView()
     delete pHighlight;
 }
 
+// FUNCTION: 0x009944D0 std::ghash_set::add
+template void GFxTextDocView::FontCache::container::add<
+    GTL::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, GTL::gidentity_hash<const GFxTextFormat *> >::node_ref>(
+    const GTL::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>,
+                          GTL::gidentity_hash<const GFxTextFormat *> >::node_ref &,
+    size_t);
+
+// FUNCTION: 0x00994650 std::ghash_set<std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >,std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_hashf,std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >,std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_hashf> >::set<std::ghash_node<GFxTextFormat const *,GPtr<GFxFontHandle>,std::gidentity_hash<GFxTextFormat const *> >::node_ref>
+
 // FUNCTION: 0x009946C0
 GFxParagraphFormatter::GFxParagraphFormatter(GFxTextDocView *docArg, GFxLog *logArg)
     : pDocView(docArg), pParagraph(NULL), pParaFormat(NULL), pTempLine(NULL), FindFontInfo(&FontCache), pDynLine(NULL)
@@ -1641,6 +1688,73 @@ GFxFontHandle *GFxTextDocView::FindFont(FindFontInfo *pfontInfo)
 
     pfontInfo->pPrevFormat = pfontInfo->pCurrentFormat;
     return pfontInfo->pCurrentFont;
+}
+
+bool GFxTextDocView::SetVScrollOffset(UInt vscrollArg)
+{
+    bool rvVar = false;
+    UInt maxVScrollVar = GetMaxVScroll();
+    if (vscrollArg > maxVScrollVar)
+        vscrollArg = maxVScrollVar;
+    if (LineBuffer.GetFirstVisibleLineIndex() != vscrollArg)
+    {
+        LineBuffer.SetFirstVisibleLine(vscrollArg);
+        if (GetDocumentListener())
+        {
+            GetDocumentListener()->View_OnVScroll(*this, vscrollArg);
+        }
+        rvVar = true;
+    }
+    return rvVar;
+}
+
+UInt GFxTextDocView::GetMaxHScrollValue() const
+{
+    if (IsWordWrap())
+        return 0;
+    SInt editorDeltaVar = !IsReadOnly() ? GFX_EDIT_HSCROLL_DELTA : 0;
+    UInt vVar = UInt(GTL::gmax(0.f, ((TextWidth > 0) ? Float(TextWidth) : 0) - GetTextRect().Width() + editorDeltaVar));
+    return vVar;
+}
+
+UInt GFxTextDocView::GetMaxVScrollValue() const
+{
+    return MaxVScroll.Value;
+}
+
+UPInt GFxTextDocView::GetCharIndexAtPoint(Float xArg, Float yArg)
+{
+    ForceReformat();
+    xArg -= LineBuffer.Geom.VisibleRect.Left - ViewRect.Left;
+    yArg -= LineBuffer.Geom.VisibleRect.Top - ViewRect.Top;
+    GFxTextLineBuffer::Iterator itVar = LineBuffer.FindLineAtYOffset(yArg + LineBuffer.GetVScrollOffsetInTwips());
+    if (!itVar.IsFinished())
+    {
+        GFxTextLineBuffer::Line &lineVar = *itVar;
+
+        Float lineOffXVar = lineVar.GetOffsetX();
+        if (xArg >= lineOffXVar && xArg <= lineOffXVar + Float(lineVar.GetWidth()))
+        {
+            Float xoffInLineVar = xArg - lineOffXVar;
+            SInt xoffsetVar = 0;
+
+            GFxTextLineBuffer::GlyphIterator gitVar = lineVar.Begin();
+            UInt iVar = 0;
+            for (; !gitVar.IsFinished(); ++gitVar)
+            {
+                const GFxTextLineBuffer::GlyphEntry &geVar = gitVar.GetGlyph();
+                xoffsetVar += geVar.GetAdvance();
+
+                if (xoffsetVar > xoffInLineVar)
+                    break;
+
+                iVar += geVar.GetLength();
+            }
+
+            return lineVar.GetTextPos() + iVar;
+        }
+    }
+    return GFC_MAX_UPINT;
 }
 
 // FUNCTION: 0x00994BC0
@@ -1961,73 +2075,6 @@ void GFxParagraphFormatter::Format(const GFxTextParagraph &aragraphArg)
     }
     if (pTextBufForCustomFormat && pTextBufForCustomFormat != TextBufForCustomFormat)
         pDocView->GetAllocator()->FreeText(pTextBufForCustomFormat);
-}
-
-bool GFxTextDocView::SetVScrollOffset(UInt vscrollArg)
-{
-    bool rvVar = false;
-    UInt maxVScrollVar = GetMaxVScroll();
-    if (vscrollArg > maxVScrollVar)
-        vscrollArg = maxVScrollVar;
-    if (LineBuffer.GetFirstVisibleLineIndex() != vscrollArg)
-    {
-        LineBuffer.SetFirstVisibleLine(vscrollArg);
-        if (GetDocumentListener())
-        {
-            GetDocumentListener()->View_OnVScroll(*this, vscrollArg);
-        }
-        rvVar = true;
-    }
-    return rvVar;
-}
-
-UInt GFxTextDocView::GetMaxHScrollValue() const
-{
-    if (IsWordWrap())
-        return 0;
-    SInt editorDeltaVar = !IsReadOnly() ? GFX_EDIT_HSCROLL_DELTA : 0;
-    UInt vVar = UInt(GTL::gmax(0.f, ((TextWidth > 0) ? Float(TextWidth) : 0) - GetTextRect().Width() + editorDeltaVar));
-    return vVar;
-}
-
-UInt GFxTextDocView::GetMaxVScrollValue() const
-{
-    return MaxVScroll.Value;
-}
-
-UPInt GFxTextDocView::GetCharIndexAtPoint(Float xArg, Float yArg)
-{
-    ForceReformat();
-    xArg -= LineBuffer.Geom.VisibleRect.Left - ViewRect.Left;
-    yArg -= LineBuffer.Geom.VisibleRect.Top - ViewRect.Top;
-    GFxTextLineBuffer::Iterator itVar = LineBuffer.FindLineAtYOffset(yArg + LineBuffer.GetVScrollOffsetInTwips());
-    if (!itVar.IsFinished())
-    {
-        GFxTextLineBuffer::Line &lineVar = *itVar;
-
-        Float lineOffXVar = lineVar.GetOffsetX();
-        if (xArg >= lineOffXVar && xArg <= lineOffXVar + Float(lineVar.GetWidth()))
-        {
-            Float xoffInLineVar = xArg - lineOffXVar;
-            SInt xoffsetVar = 0;
-
-            GFxTextLineBuffer::GlyphIterator gitVar = lineVar.Begin();
-            UInt iVar = 0;
-            for (; !gitVar.IsFinished(); ++gitVar)
-            {
-                const GFxTextLineBuffer::GlyphEntry &geVar = gitVar.GetGlyph();
-                xoffsetVar += geVar.GetAdvance();
-
-                if (xoffsetVar > xoffInLineVar)
-                    break;
-
-                iVar += geVar.GetLength();
-            }
-
-            return lineVar.GetTextPos() + iVar;
-        }
-    }
-    return GFC_MAX_UPINT;
 }
 
 // FUNCTION: 0x00995980
@@ -2437,6 +2484,8 @@ const GRectF &GFxTextDocView::GetViewRect()
     return ViewRect;
 }
 
+// FUNCTION: 0x009966F0 GFxTextDocView::GetCharIndexAtPoint
+
 // FUNCTION: 0x009968A0
 UPInt GFxTextDocView::GetCursorPosInLine(UInt lineIndexArg, Float xArg)
 {
@@ -2744,6 +2793,50 @@ bool GFxTextDocView::GetExactCharBoundaries(GRectF *pCharRectArg, UPInt indexOfC
     return rvVar;
 }
 
+bool GFxTextDocView::AddHighlight(GFxTextHighlightDesc *descArg)
+{
+    if (!pHighlight)
+        pHighlight = new HighlightDesc;
+    return (pHighlight->HighlightManager.CreateNewHighlighter(descArg) != NULL);
+}
+
+bool GFxTextDocView::RemoveHighlight(int idArg)
+{
+    if (pHighlight)
+        return pHighlight->HighlightManager.FreeHighlighter(idArg);
+    return false;
+}
+
+UInt32 GFxTextDocView::GetSelectionBackgroundColor() const
+{
+    GFxTextHighlightDesc *descVar = GetSelectionHighlighterDesc();
+    if (descVar)
+        return descVar->Info.GetBackgroundColor().ToColor32();
+    return GFX_ACTIVE_SEL_BKCOLOR;
+}
+
+UInt32 GFxTextDocView::GetSelectionTextColor() const
+{
+    GFxTextHighlightDesc *descVar = GetSelectionHighlighterDesc();
+    if (descVar)
+        return descVar->Info.GetBackgroundColor().ToColor32();
+    return GFX_ACTIVE_SEL_TEXTCOLOR;
+}
+
+UPInt GFxTextDocView::TextPos2GlyphPos(UPInt textPosArg)
+{
+    if (pEditorKit)
+        return pEditorKit->TextPos2GlyphPos(textPosArg);
+    return textPosArg;
+}
+
+UPInt GFxTextDocView::GlyphPos2TextPos(UPInt glyphPosArg)
+{
+    if (pEditorKit)
+        return pEditorKit->GlyphPos2TextPos(glyphPosArg);
+    return glyphPosArg;
+}
+
 // FUNCTION: 0x009975E0
 UInt GFxTextDocView::GetBottomVScroll()
 {
@@ -2897,50 +2990,6 @@ void GFxTextDocView::HighlightDesc::DrawBackground(GFxTextDocView &documentArg, 
         BackgroundDrawing.Display(contextArg, matArg, cxArg, GRenderer::Blend_None, false);
 }
 
-bool GFxTextDocView::AddHighlight(GFxTextHighlightDesc *descArg)
-{
-    if (!pHighlight)
-        pHighlight = new HighlightDesc;
-    return (pHighlight->HighlightManager.CreateNewHighlighter(descArg) != NULL);
-}
-
-bool GFxTextDocView::RemoveHighlight(int idArg)
-{
-    if (pHighlight)
-        return pHighlight->HighlightManager.FreeHighlighter(idArg);
-    return false;
-}
-
-UInt32 GFxTextDocView::GetSelectionBackgroundColor() const
-{
-    GFxTextHighlightDesc *descVar = GetSelectionHighlighterDesc();
-    if (descVar)
-        return descVar->Info.GetBackgroundColor().ToColor32();
-    return GFX_ACTIVE_SEL_BKCOLOR;
-}
-
-UInt32 GFxTextDocView::GetSelectionTextColor() const
-{
-    GFxTextHighlightDesc *descVar = GetSelectionHighlighterDesc();
-    if (descVar)
-        return descVar->Info.GetBackgroundColor().ToColor32();
-    return GFX_ACTIVE_SEL_TEXTCOLOR;
-}
-
-UPInt GFxTextDocView::TextPos2GlyphPos(UPInt textPosArg)
-{
-    if (pEditorKit)
-        return pEditorKit->TextPos2GlyphPos(textPosArg);
-    return textPosArg;
-}
-
-UPInt GFxTextDocView::GlyphPos2TextPos(UPInt glyphPosArg)
-{
-    if (pEditorKit)
-        return pEditorKit->GlyphPos2TextPos(glyphPosArg);
-    return glyphPosArg;
-}
-
 // FUNCTION: 0x00998420
 void GFxTextDocView::Display(GFxDisplayContext &contextArg, const Matrix &matArg, const Cxform &cxArg,
                              bool nextFrameArg)
@@ -2994,13 +3043,3 @@ GFxTextDocView::GFxTextDocView(GFxTextAllocator *allocatorVar, GFxFontManager *f
     SetDefaultShadow();
     TextWidth = TextHeight = 0;
 }
-
-// FUNCTION: 0x00993BF0 std::ghash_set::set_raw_capacity
-template void GFxTextDocView::FontCache::container::set_raw_capacity(size_t);
-
-// FUNCTION: 0x009944D0 std::ghash_set::add
-template void GFxTextDocView::FontCache::container::add<
-    GTL::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>, GTL::gidentity_hash<const GFxTextFormat *> >::node_ref>(
-    const GTL::ghash_node<const GFxTextFormat *, GPtr<GFxFontHandle>,
-                          GTL::gidentity_hash<const GFxTextFormat *> >::node_ref &,
-    size_t);

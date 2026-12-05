@@ -4,6 +4,7 @@
 #include "gfx/GRefCount.h"
 
 // libjpeg's data source manager (jpeglib.h); include/ has no libjpeg header.
+
 extern "C"
 {
     struct jpeg_source_mgr
@@ -16,6 +17,7 @@ extern "C"
         unsigned char (*resync_to_restart)(void *cinfo, int desired);
         void (*term_source)(void *cinfo);
     };
+
     // libjpeg's data destination manager
     struct jpeg_destination_mgr
     {
@@ -25,17 +27,25 @@ extern "C"
         unsigned char (*empty_output_buffer)(void *cinfo);
         void (*term_destination)(void *cinfo);
     };
+
     void *jpeg_std_error(void *err);
+
     unsigned char jpeg_resync_to_restart(void *cinfo, int desired);
+
     void jpeg_CreateCompress(GJPEGCompressStruct *, int, size_t);
+
     void jpeg_set_defaults(GJPEGCompressStruct *);
+
     void jpeg_set_quality(GJPEGCompressStruct *, int quality, int force_baseline);
+
     void jpeg_start_compress(GJPEGCompressStruct *, int write_all_tables);
+
     unsigned jpeg_write_scanlines(GJPEGCompressStruct *, unsigned char **, unsigned);
+
     void jpeg_write_coefficients(GJPEGCompressStruct *, const void *coef_arrays);
+
     void jpeg_copy_critical_parameters(void *srcinfo, GJPEGCompressStruct *dstinfo);
 }
-
 enum
 {
     JPEG_BufferSize = 4096
@@ -69,8 +79,11 @@ struct GJPEGRwDest : public GNewOverrideBase
 };
 
 void error_exit(void *cinfo);
+
 int JpegReadHeader(GJPEGDecompressStruct *cinfo, GJPEGErrorMgr *jerr, int require_image);
+
 void setup_rw_source(GJPEGDecompressStruct *cinfo, GFile *pin);
+
 void setup_rw_dest(GJPEGCompressStruct *cinfo, GFile *pout);
 
 // FUNCTION: 0x0090A570
@@ -88,15 +101,21 @@ void init_destination(void *cinfo)
 }
 
 extern "C" int __cdecl _setjmp3(void *, int, ...);
+
 extern "C" void jpeg_destroy(GJPEGDecompressStruct *);
+
 extern "C" int jpeg_read_header(GJPEGDecompressStruct *, int);
+
 extern "C" int jpeg_start_decompress(GJPEGDecompressStruct *);
+
 extern "C" void jpeg_CreateDecompress(GJPEGDecompressStruct *, int, size_t);
+
 extern "C" int jpeg_finish_decompress(GJPEGDecompressStruct *);
+
 extern "C" unsigned jpeg_read_scanlines(GJPEGDecompressStruct *, unsigned char **, unsigned);
+
 extern "C" void *jpeg_read_coefficients(GJPEGDecompressStruct *);
 
-// Initialize the decompressor under libjpeg's error handler.
 #pragma optimize("y", off)
 // FUNCTION: 0x0090A5A0
 __declspec(noinline) int JpegCreateDecompress(GJPEGDecompressStruct *cinfo, GJPEGErrorMgr *jerr)
@@ -121,8 +140,8 @@ __declspec(noinline) int JpegReadHeader(GJPEGDecompressStruct *cinfo, GJPEGError
     jpeg_read_header(cinfo, require_image);
     return 1;
 }
-#pragma optimize("y", on)
 
+#pragma optimize("", on)
 // Called when jpeglib has a fatal error: keeps the message and returns to the setjmp point.
 // FUNCTION: 0x0090A640
 void error_exit(void *cinfo)
@@ -354,6 +373,18 @@ static void term_source(void *)
 {
 }
 
+// From src/ThirdParty_Scaleform/0x0090AB50_FUN_0090AB50.cpp
+// FUNCTION: 0x0090AB50
+GJPEGInput *GJPEGSystem_jpeglib::CreateSwfJpeg2HeaderOnly(const UByte *pbuffer, UPInt bufSize)
+{
+    GJPEGInputImpl_jpeglib *p = (GJPEGInputImpl_jpeglib *)GMemory::Alloc(0x310);
+    if (p)
+    {
+        return new (p) GJPEGInputImpl_jpeglib(0, pbuffer, bufSize);
+    }
+    return 0;
+}
+
 // FUNCTION: 0x0090AB80
 GJPEGRwSource::GJPEGRwSource(GFile *pin) throw()
 {
@@ -400,6 +431,32 @@ GJPEGInputImpl_jpeglib::GJPEGInputImpl_jpeglib(int, GFile *pin) throw()
         setup_rw_source(&CInfo, pin);
         JpegReadHeader(&CInfo, &JErr, 0);
     }
+}
+
+// From src/ThirdParty_Scaleform/0x0090AD00_FUN_0090AD00.cpp
+// FUNCTION: 0x0090AD00
+GJPEGInput *GJPEGSystem_jpeglib::CreateInput(GFile *file)
+{
+    if (file && (unsigned char)file->IsValid())
+    {
+        void *p = GMemory::Alloc(0x310);
+        if (p)
+            return new (p) GJPEGInputImpl_jpeglib(file);
+    }
+    return 0;
+}
+
+// From src/ThirdParty_Scaleform/0x0090AD40_FUN_0090AD40.cpp
+// FUNCTION: 0x0090AD40
+GJPEGInput *GJPEGSystem_jpeglib::CreateSwfJpeg2HeaderOnly(GFile *file)
+{
+    if (file && (unsigned char)file->IsValid())
+    {
+        void *p = GMemory::Alloc(0x310);
+        if (p)
+            return new (p) GJPEGInputImpl_jpeglib(0, file);
+    }
+    return 0;
 }
 
 // Writes what is left and frees the destination manager.
@@ -473,6 +530,17 @@ void GJPEGOutputImpl_jpeglib::WriteRawData(const void *prawData)
     jpeg_write_coefficients(&CInfo, prawData);
 }
 
+// Shared ICF stubs (0x004F9390).
+void *GJPEGInputImpl_jpeglib::GetCInfo()
+{
+    return &CInfo;
+}
+
+void *GJPEGOutputImpl_jpeglib::GetCInfo()
+{
+    return &CInfo;
+}
+
 // FUNCTION: 0x0090AFA0
 void GJPEGOutputImpl_jpeglib::CopyCriticalParams(void *pSrcDecompressInfo)
 {
@@ -488,55 +556,6 @@ GJPEGOutputImpl_jpeglib::GJPEGOutputImpl_jpeglib(GFile *pout) throw()
     CInfo.err = jpeg_std_error(&JErr);
     jpeg_CreateCompress(&CInfo, 62, sizeof(CInfo));
     setup_rw_dest(&CInfo, pout);
-}
-
-// Shared ICF stubs (0x004F9390).
-void *GJPEGInputImpl_jpeglib::GetCInfo()
-{
-    return &CInfo;
-}
-
-void *GJPEGOutputImpl_jpeglib::GetCInfo()
-{
-    return &CInfo;
-}
-
-// From src/ThirdParty_Scaleform/0x0090AB50_FUN_0090AB50.cpp
-// FUNCTION: 0x0090AB50
-GJPEGInput *GJPEGSystem_jpeglib::CreateSwfJpeg2HeaderOnly(const UByte *pbuffer, UPInt bufSize)
-{
-    GJPEGInputImpl_jpeglib *p = (GJPEGInputImpl_jpeglib *)GMemory::Alloc(0x310);
-    if (p)
-    {
-        return new (p) GJPEGInputImpl_jpeglib(0, pbuffer, bufSize);
-    }
-    return 0;
-}
-
-// From src/ThirdParty_Scaleform/0x0090AD00_FUN_0090AD00.cpp
-// FUNCTION: 0x0090AD00
-GJPEGInput *GJPEGSystem_jpeglib::CreateInput(GFile *file)
-{
-    if (file && (unsigned char)file->IsValid())
-    {
-        void *p = GMemory::Alloc(0x310);
-        if (p)
-            return new (p) GJPEGInputImpl_jpeglib(file);
-    }
-    return 0;
-}
-
-// From src/ThirdParty_Scaleform/0x0090AD40_FUN_0090AD40.cpp
-// FUNCTION: 0x0090AD40
-GJPEGInput *GJPEGSystem_jpeglib::CreateSwfJpeg2HeaderOnly(GFile *file)
-{
-    if (file && (unsigned char)file->IsValid())
-    {
-        void *p = GMemory::Alloc(0x310);
-        if (p)
-            return new (p) GJPEGInputImpl_jpeglib(0, file);
-    }
-    return 0;
 }
 
 // From src/ThirdParty_Scaleform/0x0090B040_FUN_0090B040.cpp

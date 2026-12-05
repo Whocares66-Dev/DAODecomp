@@ -1,26 +1,22 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GTypes.h"
-
 #ifdef GFC_OS_WIN32
 #include <windows.h>
 #endif
 #ifdef GFC_OS_XBOX360
 #include "PPCIntrinsics.h"
 #endif
-
 #if defined(GFC_OS_PS3) || defined(GFC_OS_DARWIN) || defined(GFC_OS_SYMBIAN) || defined(GFC_OS_WII) ||                 \
     defined(GFC_CC_RENESAS)
 #include <stdlib.h>
 #else
 #include <malloc.h>
 #endif
-
 #include "gfx/GStandardAllocator.h"
 #include "gfx/GMemory.h"
 #include "gfx/GFunctions.h"
 #include "gfx/GCheckedStaticLock.h"
 #include "gfx/GAllocList.h"
-
 #define GFC_MEMORY_TRACKSIZES
 
 // FUNCTION: 0x0041AA50
@@ -541,6 +537,12 @@ void *GStandardAllocator::Alloc(UPInt sizeArg)
     return retVar;
 }
 
+// FUNCTION: 0x0041B170
+void GStandardAllocator::Free(void *memArg)
+{
+    FreeImpl(memArg, false);
+}
+
 // FUNCTION: 0x0041B180
 void *GStandardAllocator::AllocAligned(UPInt sizeArg, UPInt alignArg, UPInt extraArg)
 {
@@ -556,18 +558,20 @@ void *GStandardAllocator::AllocAligned(UPInt sizeArg, UPInt alignArg, UPInt extr
     return retVar;
 }
 
-// FUNCTION: 0x0041B2F0
-GStandardBlockAllocator::GStandardBlockAllocator()
-{
-    GMemUtil::Set(&Stats, 0, sizeof(GAllocatorStats));
-}
-
 class GDebugAllocator;
 
 GAllocList *GFC_pAllocList = 0;
+
 static GAllocator *GFC_pBaseAllocator = 0;
 
 CheckedStaticLock AllocListLock;
+
+// From src/ThirdParty_Scaleform/0x0041B1A0_FUN_0041B1A0.cpp
+// FUNCTION: 0x0041B1A0
+void GStandardAllocator::FreeAligned(void *memArg)
+{
+    FreeImpl(memArg, true);
+}
 
 // FUNCTION: 0x0041B1B0
 void GAllocList::FreeInfoNode(GAllocList::AllocInfo *nodeArg)
@@ -617,31 +621,6 @@ void GAllocList::FreeList()
 
     infoAllocatorVar->Free(list);
     GFC_pAllocList = 0;
-}
-
-// FUNCTION: 0x0041B3A0
-GAllocList::AllocInfo *GAllocList::AllocInfoNode()
-{
-    if (!pFree)
-    {
-        GAllocator *infoAllocatorVar = GMemory::GetBlockAllocator();
-        AllocInfoBlock *blockVar = (GAllocList::AllocInfoBlock *)infoAllocatorVar->Alloc(sizeof(AllocInfoBlock));
-        if (!blockVar)
-        {
-
-            return 0;
-        }
-
-        blockVar->pPrev = pBlocks;
-        pBlocks = blockVar;
-
-        for (UInt iVar = 0; iVar < BlockInfoCount; iVar++)
-            FreeInfoNode(&pBlocks->Info[iVar]);
-    }
-
-    AllocInfo *nodeVar = pFree;
-    pFree = (AllocInfo *)pFree->pNext;
-    return nodeVar;
 }
 
 bool GAllocList::VerifyCanarys(UByte *offsetArg, AllocInfo *infoArg)
@@ -721,6 +700,93 @@ void GAllocList::RemoveBlock(UByte *oldMemArg, int blocktypeArg)
         FreeList();
 }
 
+// FUNCTION: 0x0041B2F0
+GStandardBlockAllocator::GStandardBlockAllocator()
+{
+    GMemUtil::Set(&Stats, 0, sizeof(GAllocatorStats));
+}
+
+// FUNCTION: 0x0041B310
+GStandardAllocator::GStandardAllocator() : Lock(400)
+{
+    memset(&Stats, 0, sizeof(Stats));
+    InitBlockTable();
+    pBlockAllocator = 0;
+    pSystemAllocator = 0;
+}
+
+// FUNCTION: 0x0041B360 GStandardAllocator::GetStats
+
+void GAllocList::DumpBlocks()
+{
+    if (Allocations.IsEmpty())
+        return;
+
+    UPInt leakedBytesVar = 0;
+    UPInt leakedAllocsVar = 0;
+
+    GFC_DEBUG_ERROR(1, "Memory leaks detected!");
+
+    AllocInfo *infoVar = (AllocInfo *)Allocations.pFirst;
+    while (infoVar != &Allocations)
+    {
+        void *blockVar = (void *)(((UByte *)infoVar->pBlock) + GAllocList::Alloc_HeadSize);
+        GUNUSED(blockVar);
+
+        if (infoVar->pClassname)
+        {
+            GFC_DEBUG_MESSAGE5(infoVar->pFilename, "%s(%d) : 0x%p, %d bytes, class '%s'", infoVar->pFilename,
+                               infoVar->Line, blockVar, infoVar->Size, infoVar->pClassname);
+            GFC_DEBUG_MESSAGE2(!infoVar->pFilename, "Memory leak in unknown file: 0x%08X, %d bytes", blockVar,
+                               infoVar->Size);
+        }
+        else
+        {
+            GFC_DEBUG_MESSAGE4(infoVar->pFilename, "%s(%d) : 0x%p, %d bytes", infoVar->pFilename, infoVar->Line,
+                               blockVar, infoVar->Size);
+            GFC_DEBUG_MESSAGE2(!infoVar->pFilename, "Memory leak in unknown file: 0x%08X, %d bytes", blockVar,
+                               infoVar->Size);
+        }
+        leakedBytesVar += infoVar->Size;
+        leakedAllocsVar++;
+        infoVar = (AllocInfo *)infoVar->pNext;
+    }
+
+    GFC_DEBUG_ERROR2(1, "Total memory leaked: %d bytes in %d allocations", leakedBytesVar, leakedAllocsVar);
+}
+
+#pragma inline_depth(0)
+const GAllocatorStats *EmitGStandardAllocator_GetStats(const GStandardAllocator &alloc)
+{
+    return alloc.GStandardAllocator::GetStats();
+}
+
+#pragma inline_depth()
+// FUNCTION: 0x0041B3A0
+GAllocList::AllocInfo *GAllocList::AllocInfoNode()
+{
+    if (!pFree)
+    {
+        GAllocator *infoAllocatorVar = GMemory::GetBlockAllocator();
+        AllocInfoBlock *blockVar = (GAllocList::AllocInfoBlock *)infoAllocatorVar->Alloc(sizeof(AllocInfoBlock));
+        if (!blockVar)
+        {
+
+            return 0;
+        }
+
+        blockVar->pPrev = pBlocks;
+        pBlocks = blockVar;
+
+        for (UInt iVar = 0; iVar < BlockInfoCount; iVar++)
+            FreeInfoNode(&pBlocks->Info[iVar]);
+    }
+
+    AllocInfo *nodeVar = pFree;
+    pFree = (AllocInfo *)pFree->pNext;
+    return nodeVar;
+}
+
 // FUNCTION: 0x0041B400
 void GAllocList::AddBlock(UByte *newArg, UPInt sizeArg, int blocktypeArg, const char *filenameArg, int lineArg,
                           const char *classnameArg)
@@ -796,73 +862,4 @@ void *GAllocList::Update(AllocInfo *infoArg, void *newMemArg, UPInt sizeArg, int
     AddCanaries(newVar, sizeArg);
 
     return newVar + Alloc_HeadSize;
-}
-
-void GAllocList::DumpBlocks()
-{
-    if (Allocations.IsEmpty())
-        return;
-
-    UPInt leakedBytesVar = 0;
-    UPInt leakedAllocsVar = 0;
-
-    GFC_DEBUG_ERROR(1, "Memory leaks detected!");
-
-    AllocInfo *infoVar = (AllocInfo *)Allocations.pFirst;
-    while (infoVar != &Allocations)
-    {
-        void *blockVar = (void *)(((UByte *)infoVar->pBlock) + GAllocList::Alloc_HeadSize);
-        GUNUSED(blockVar);
-
-        if (infoVar->pClassname)
-        {
-            GFC_DEBUG_MESSAGE5(infoVar->pFilename, "%s(%d) : 0x%p, %d bytes, class '%s'", infoVar->pFilename,
-                               infoVar->Line, blockVar, infoVar->Size, infoVar->pClassname);
-            GFC_DEBUG_MESSAGE2(!infoVar->pFilename, "Memory leak in unknown file: 0x%08X, %d bytes", blockVar,
-                               infoVar->Size);
-        }
-        else
-        {
-            GFC_DEBUG_MESSAGE4(infoVar->pFilename, "%s(%d) : 0x%p, %d bytes", infoVar->pFilename, infoVar->Line,
-                               blockVar, infoVar->Size);
-            GFC_DEBUG_MESSAGE2(!infoVar->pFilename, "Memory leak in unknown file: 0x%08X, %d bytes", blockVar,
-                               infoVar->Size);
-        }
-        leakedBytesVar += infoVar->Size;
-        leakedAllocsVar++;
-        infoVar = (AllocInfo *)infoVar->pNext;
-    }
-
-    GFC_DEBUG_ERROR2(1, "Total memory leaked: %d bytes in %d allocations", leakedBytesVar, leakedAllocsVar);
-}
-
-#pragma inline_depth(0)
-const GAllocatorStats *EmitGStandardAllocator_GetStats(const GStandardAllocator &alloc)
-{
-    return alloc.GStandardAllocator::GetStats();
-}
-#pragma inline_depth()
-
-// FUNCTION: 0x0041B360 GStandardAllocator::GetStats
-
-// FUNCTION: 0x0041B170
-void GStandardAllocator::Free(void *memArg)
-{
-    FreeImpl(memArg, false);
-}
-
-// From src/ThirdParty_Scaleform/0x0041B1A0_FUN_0041B1A0.cpp
-// FUNCTION: 0x0041B1A0
-void GStandardAllocator::FreeAligned(void *memArg)
-{
-    FreeImpl(memArg, true);
-}
-
-// FUNCTION: 0x0041B310
-GStandardAllocator::GStandardAllocator() : Lock(400)
-{
-    memset(&Stats, 0, sizeof(Stats));
-    InitBlockTable();
-    pBlockAllocator = 0;
-    pSystemAllocator = 0;
 }

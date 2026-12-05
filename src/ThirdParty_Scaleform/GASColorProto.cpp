@@ -3,6 +3,7 @@
 #include "gfx/GASColorCtorFunction.h"
 
 extern "C" void _ReadWriteBarrier();
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern const GASNameFunction g_gasColorFunctionTable[];
@@ -165,17 +166,20 @@ void GASColorProto::GlobalCtor(const GASFnCall &fn)
     fn.Result->SetAsObject(object);
 }
 
-// FUNCTION: 0x009BAB60
-GASColorProto::GASColorProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
-    : GASPrototype<GASColorObject>(sc, prototype, constructor)
-{
-    InitFunctionMembers(sc, g_gasColorFunctionTable, prototype);
-}
+// FUNCTION: 0x009BA8F0 GASPrototype<GASColorObject,GASEnvironment>::DoesImplement
+template bool GASPrototype<GASColorObject, GASEnvironment>::DoesImplement(GASEnvironment *, const GASObject *) const;
 
 // FUNCTION: 0x009BAB30 GASColorCtorFunction::CreateNewObject
 GASObject *GASColorCtorFunction::CreateNewObject(GASEnvironment *env) const
 {
     return new GASColorObject(env, 0);
+}
+
+// FUNCTION: 0x009BAB60
+GASColorProto::GASColorProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASColorObject>(sc, prototype, constructor)
+{
+    InitFunctionMembers(sc, g_gasColorFunctionTable, prototype);
 }
 
 // FUNCTION: 0x009BABA0 GASColorCtorFunction::Register
@@ -188,9 +192,6 @@ GASFunctionRef GASColorCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Color), GASValue(ctor));
     return ctor;
 }
-
-// FUNCTION: 0x009BA8F0 GASPrototype<GASColorObject,GASEnvironment>::DoesImplement
-template bool GASPrototype<GASColorObject, GASEnvironment>::DoesImplement(GASEnvironment *, const GASObject *) const;
 
 const GASNameFunction g_gasColorFunctionTable[] = {{"setTransform", &GASColorProto::setTransform},
                                                    {"getTransform", &GASColorProto::getTransform},

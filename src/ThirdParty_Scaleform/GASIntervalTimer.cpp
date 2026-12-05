@@ -24,6 +24,24 @@ Float GASIntervalTimer::GetNextInterval(Float now, Float frame) const
     return (int((now - InvokeTime) * 1000.f + step) / step) * step * 0.001f;
 }
 
+// FUNCTION: 0x009CBE00
+void GASIntervalTimer::ClearInterval(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1)
+    {
+        GFxMovieRoot *root = fn.Env->GetMovieRoot();
+        GASNumber value = fn.Arg(0).ToNumber(fn.Env);
+        if (!GASNumberUtil::IsNaN(value))
+            root->ClearIntervalTimer(static_cast<int>(value));
+    }
+}
+
+// FUNCTION: 0x009CBE70
+void GASIntervalTimer::ClearTimeout(const GASFnCall &fn)
+{
+    GASIntervalTimer::ClearInterval(fn);
+}
+
 // FUNCTION: 0x009CBE80 GASIntervalTimer::GASIntervalTimer
 GASIntervalTimer::GASIntervalTimer(const GASFunctionRef &function, GASStringContext *sc)
     : Function(function), MethodName(sc->GetBuiltin(GASBuiltin_empty_)), Interval(0), InvokeTime(0), Id(0),
@@ -41,24 +59,6 @@ GASIntervalTimer::GASIntervalTimer(GASObject *object, const GASString &methodNam
 GASIntervalTimer::GASIntervalTimer(GFxASCharacter *character, const GASString &methodName)
     : Character(character), MethodName(methodName), Interval(0), InvokeTime(0), Id(0), Active(true), Timeout(false)
 {
-}
-
-// FUNCTION: 0x009CBE00
-void GASIntervalTimer::ClearInterval(const GASFnCall &fn)
-{
-    if (fn.NArgs >= 1)
-    {
-        GFxMovieRoot *root = fn.Env->GetMovieRoot();
-        GASNumber value = fn.Arg(0).ToNumber(fn.Env);
-        if (!GASNumberUtil::IsNaN(value))
-            root->ClearIntervalTimer(static_cast<int>(value));
-    }
-}
-
-// FUNCTION: 0x009CBE70
-void GASIntervalTimer::ClearTimeout(const GASFnCall &fn)
-{
-    GASIntervalTimer::ClearInterval(fn);
 }
 
 // Invokes a scheduled ActionScript interval/timeout timer and updates its next

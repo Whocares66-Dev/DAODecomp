@@ -2,13 +2,16 @@
 #include "gfx/GCompoundShape.h"
 #include <math.h>
 
-// FUNCTION: 0x00947160 GCompoundShape::GCompoundShape
+// FUNCTION: 0x00947070 GPodBVector<GPointType,8>::allocateBlock
+
 #pragma inline_depth(0)
 GCompoundShape *ConstructEmptyCompoundShape(GCompoundShape *storage)
 {
     return ::new (storage) GCompoundShape;
 }
+
 #pragma inline_depth()
+// FUNCTION: 0x00947160 GCompoundShape::GCompoundShape
 
 // Stores the curve tolerance and the squared quarter of it used when flattening.
 // FUNCTION: 0x009D5810
@@ -76,6 +79,110 @@ void GCompoundShape::ScaleAndTranslate(GCoordType kx, GCoordType ky, GCoordType 
             ++i;
         } while (i < Vertices.size());
     }
+}
+
+// From src/ThirdParty_Scaleform/0x009D59B0_FUN_009D59B0.cpp
+// FUNCTION: 0x009D59B0
+void GCompoundShape::RemoveShortSegments(GCoordType maxLen)
+{
+    for (unsigned i = 0; i < Paths.size(); ++i)
+    {
+        SPath &path = Paths[i];
+        if (path.GetNumVertices() > 2)
+        {
+            unsigned start = path.StartVertex;
+            unsigned end = path.GetNumVertices() - 1;
+            GPointType prev = Vertices[start];
+            for (unsigned j = 1; j < end; ++j)
+            {
+                unsigned index = start + j;
+                GPointType &p = Vertices[index];
+                if (fabsf(p.x - prev.x) + fabsf(p.y - prev.y) >= maxLen)
+                    prev = p;
+                else
+                    p = prev;
+            }
+            unsigned index = start + end;
+            prev = Vertices[index];
+            index = start + end - 1;
+            GPointType &p = Vertices[index];
+            if (fabsf(p.x - prev.x) + fabsf(p.y - prev.y) < maxLen)
+                p = prev;
+        }
+    }
+}
+
+// From src/ThirdParty_Scaleform/0x009D5D20_FUN_009D5D20.cpp
+// FUNCTION: 0x009D5D20
+void GCompoundShape::ExpandPathBounds(const SPath &path, GCoordType *x1, GCoordType *y1, GCoordType *x2, GCoordType *y2)
+{
+    for (unsigned i = 0; i < path.GetNumVertices(); ++i)
+    {
+        const GPointType &pt = path.GetVertex(i);
+        if (pt.x < *x1)
+            *x1 = pt.x;
+        if (pt.y < *y1)
+            *y1 = pt.y;
+        if (pt.x > *x2)
+            *x2 = pt.x;
+        if (pt.y > *y2)
+            *y2 = pt.y;
+    }
+}
+
+// FUNCTION: 0x009D5DC0
+bool GCompoundShape::PointInShape(GCoordType x, GCoordType y, bool nonZero) const
+{
+    int styleCount = 0;
+    for (unsigned i = 0; i < Paths.size(); ++i)
+    {
+        const SPath &path = Paths[i];
+        int lStyle = path.GetLeftStyle();
+        int rStyle = path.GetRightStyle();
+        if (lStyle != rStyle && path.GetNumVertices() > 1)
+        {
+            for (unsigned j = 1; j < path.GetNumVertices(); ++j)
+            {
+                GPointType p1 = path.GetVertex(j - 1);
+                GPointType p2 = path.GetVertex(j);
+                if (p1.y != p2.y)
+                {
+                    int dir = 1;
+                    if (p2.y < p1.y)
+                    {
+                        p1 = path.GetVertex(j);
+                        p2 = path.GetVertex(j - 1);
+                        dir = -1;
+                    }
+                    if (y >= p1.y && y < p2.y)
+                    {
+                        double cross = x;
+                        cross -= p2.x;
+                        cross *= p2.y - p1.y;
+                        cross -= (p2.x - p1.x) * (y - p2.y);
+                        if ((float)cross > 0.0f)
+                        {
+                            if (nonZero)
+                            {
+                                if (lStyle >= 0)
+                                    styleCount += (lStyle + 1) * dir;
+                                if (rStyle >= 0)
+                                    styleCount -= (rStyle + 1) * dir;
+                            }
+                            else
+                            {
+                                if (lStyle >= 0)
+                                    styleCount ^= 1;
+                                if (rStyle >= 0)
+                                    styleCount ^= 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return styleCount != 0;
 }
 
 // Starts a new path at the current vertex count and widens the style index range.
@@ -158,110 +265,4 @@ void GCompoundShape::AddCurve(GCoordType cx, GCoordType cy, GCoordType ax, GCoor
         AddVertex(ax, ay);
     else
         flattenQuadraticCurve(p.x, p.y, cx, cy, ax, ay);
-}
-
-// FUNCTION: 0x00947070 GPodBVector<GPointType,8>::allocateBlock
-
-// FUNCTION: 0x009D5DC0
-bool GCompoundShape::PointInShape(GCoordType x, GCoordType y, bool nonZero) const
-{
-    int styleCount = 0;
-    for (unsigned i = 0; i < Paths.size(); ++i)
-    {
-        const SPath &path = Paths[i];
-        int lStyle = path.GetLeftStyle();
-        int rStyle = path.GetRightStyle();
-        if (lStyle != rStyle && path.GetNumVertices() > 1)
-        {
-            for (unsigned j = 1; j < path.GetNumVertices(); ++j)
-            {
-                GPointType p1 = path.GetVertex(j - 1);
-                GPointType p2 = path.GetVertex(j);
-                if (p1.y != p2.y)
-                {
-                    int dir = 1;
-                    if (p2.y < p1.y)
-                    {
-                        p1 = path.GetVertex(j);
-                        p2 = path.GetVertex(j - 1);
-                        dir = -1;
-                    }
-                    if (y >= p1.y && y < p2.y)
-                    {
-                        double cross = x;
-                        cross -= p2.x;
-                        cross *= p2.y - p1.y;
-                        cross -= (p2.x - p1.x) * (y - p2.y);
-                        if ((float)cross > 0.0f)
-                        {
-                            if (nonZero)
-                            {
-                                if (lStyle >= 0)
-                                    styleCount += (lStyle + 1) * dir;
-                                if (rStyle >= 0)
-                                    styleCount -= (rStyle + 1) * dir;
-                            }
-                            else
-                            {
-                                if (lStyle >= 0)
-                                    styleCount ^= 1;
-                                if (rStyle >= 0)
-                                    styleCount ^= 1;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    return styleCount != 0;
-}
-
-// From src/ThirdParty_Scaleform/0x009D59B0_FUN_009D59B0.cpp
-// FUNCTION: 0x009D59B0
-void GCompoundShape::RemoveShortSegments(GCoordType maxLen)
-{
-    for (unsigned i = 0; i < Paths.size(); ++i)
-    {
-        SPath &path = Paths[i];
-        if (path.GetNumVertices() > 2)
-        {
-            unsigned start = path.StartVertex;
-            unsigned end = path.GetNumVertices() - 1;
-            GPointType prev = Vertices[start];
-            for (unsigned j = 1; j < end; ++j)
-            {
-                unsigned index = start + j;
-                GPointType &p = Vertices[index];
-                if (fabsf(p.x - prev.x) + fabsf(p.y - prev.y) >= maxLen)
-                    prev = p;
-                else
-                    p = prev;
-            }
-            unsigned index = start + end;
-            prev = Vertices[index];
-            index = start + end - 1;
-            GPointType &p = Vertices[index];
-            if (fabsf(p.x - prev.x) + fabsf(p.y - prev.y) < maxLen)
-                p = prev;
-        }
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x009D5D20_FUN_009D5D20.cpp
-// FUNCTION: 0x009D5D20
-void GCompoundShape::ExpandPathBounds(const SPath &path, GCoordType *x1, GCoordType *y1, GCoordType *x2, GCoordType *y2)
-{
-    for (unsigned i = 0; i < path.GetNumVertices(); ++i)
-    {
-        const GPointType &pt = path.GetVertex(i);
-        if (pt.x < *x1)
-            *x1 = pt.x;
-        if (pt.y < *y1)
-            *y1 = pt.y;
-        if (pt.x > *x2)
-            *x2 = pt.x;
-        if (pt.y > *y2)
-            *y2 = pt.y;
-    }
 }

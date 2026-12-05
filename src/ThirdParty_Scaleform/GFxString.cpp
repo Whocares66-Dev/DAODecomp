@@ -6,7 +6,6 @@
 #include <wctype.h>
 #include "GFxString.h"
 #include "GStd.h"
-
 #define SINGLE_BYTE_FLAG (UPInt(1) << GFxString::Flag_LengthIsSizeShift)
 
 GFxString::DataDesc GFxString::NullData = {UPInt(1) << 31, 0, 1, {0}};
@@ -28,6 +27,8 @@ bool FUN_0090C600(GFxString *pathArg)
     }
     return (iVar >= 0);
 }
+
+// FUNCTION: 0x0090DA70 GFxString::GFxString
 
 // FUNCTION: 0x0090EE90
 static UPInt RoundUp(UPInt count)
@@ -737,14 +738,13 @@ void GFxString::Remove(UPInt charIndex, SPInt charCount)
     InternalRemove(charIndex, charCount);
 }
 
-// FUNCTION: 0x0090DA70 GFxString::GFxString
 #pragma inline_depth(0)
 GFxString GFxString_Copy(const GFxString &text)
 {
     return text;
 }
-#pragma inline_depth()
 
+#pragma inline_depth()
 // From src/ThirdParty_Scaleform/0x0091F8C0_GFxString_operator_equals.cpp
 // FUNCTION: 0x0091F8C0 GFxString::operator==
 bool (GFxString::*GFxString_EqualsText)(const char *) const = &GFxString::operator==;

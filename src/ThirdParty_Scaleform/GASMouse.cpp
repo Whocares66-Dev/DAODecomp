@@ -10,23 +10,28 @@ template <> inline __declspec(noinline) Double TwipsToPixels<Double>(Double x)
 {
     return Double((x) / Double(20.));
 }
+
 template <> inline GWeakPtr<GRefCountBaseImpl>::operator GPtr<GRefCountBaseImpl>()
 {
     CheckProxy();
     return GPtr<GRefCountBaseImpl>(pObject);
 }
+
 template <> inline __declspec(noinline) void GASEnvironment::Push<Double>(const Double &val)
 {
     Stack.Push(val);
 }
+
 template <> inline __declspec(noinline) void GASEnvironment::Push<int>(const int &val)
 {
     Stack.Push(val);
 }
+
 template <> inline __declspec(noinline) void GASEnvironment::Push<GASValue::type>(const GASValue::type &val)
 {
     Stack.Push(val);
 }
+
 template <> inline __declspec(noinline) void GASEnvironment::Push<GASString>(const GASString &val)
 {
     Stack.Push(val);
@@ -153,8 +158,6 @@ void GFx_GenerateMouseEvents(UInt mouseIndexArg, GFxMouseState *msArg)
 }
 
 // FUNCTION: 0x009BF4E0 GFxASMouseListener::`scalar deleting destructor'
-// FUNCTION: 0x009C0290 GASMouseCtorFunction::IsEmpty
-// FUNCTION: 0x009C02A0 GASMouseCtorFunction::~GASMouseCtorFunction
 
 // Sends the cursor shape for one mouse to the movie's user event handler.
 // FUNCTION: 0x009BF500
@@ -491,6 +494,10 @@ GASMouseCtorFunction::GASMouseCtorFunction(GASStringContext *sc, GFxMovieRoot *r
     }
     SetCursorTypeFunc = GASValue(&GASMouseCtorFunction::SetCursorType).ToFunction(0);
 }
+
+// FUNCTION: 0x009C0290 GASMouseCtorFunction::IsEmpty
+
+// FUNCTION: 0x009C02A0 GASMouseCtorFunction::~GASMouseCtorFunction
 
 // Dispatches mouse listener callbacks (onMouseMove, onMouseDown, onMouseUp,
 // onMouseWheel).

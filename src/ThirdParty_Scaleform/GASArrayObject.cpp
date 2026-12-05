@@ -6,20 +6,19 @@
 #include <stdlib.h>
 #include <ctype.h>
 
-// FUNCTION: 0x009B7E90
-template <> inline __declspec(noinline) void GASArrayObject::Sort<GASArraySortFunctor>(GASArraySortFunctor &sf)
+template <> void GASArrayObject::Sort<GASArraySortFunctor>(GASArraySortFunctor &sf);
+
+// FUNCTION: 0x009B5D70
+GASRecursionGuard::GASRecursionGuard(const GASArrayObject *pThis) : ThisPtr(pThis)
 {
-    if (Elements.size() > 0)
-    {
-        GArrayAdaptor<GASValue *> a(&Elements[0], (UInt)Elements.size());
-        GAlg::QuickSort(a, sf);
-    }
+    ThisPtr->CallProlog();
 }
 
 extern void (GASArrayObject::*const EmitGASArrayObject_SortFunctor)(GASArraySortFunctor &) =
     &GASArrayObject::Sort<GASArraySortFunctor>;
 
 extern const GASNameFunction g_gasArrayFunctionTable[];
+
 extern const GASNameNumber g_gasArraySortFlags[];
 
 static __forceinline GPtr<GASArrayObject> NewArray(GASEnvironment *env, const GASString &name)
@@ -36,12 +35,6 @@ GASArraySortOnFunctor::GASArraySortOnFunctor(GASObjectInterface *pThis, const GT
     {
         FunctorArray[i] = GASArraySortFunctor(pThis, flagsArray[i], GASFunctionRef(), env, log);
     }
-}
-
-// FUNCTION: 0x009B5D70
-GASRecursionGuard::GASRecursionGuard(const GASArrayObject *pThis) : ThisPtr(pThis)
-{
-    ThisPtr->CallProlog();
 }
 
 // FUNCTION: 0x009B5D80
@@ -96,6 +89,31 @@ void GASArrayObject::MakeDeepCopy()
         if (Elements[i])
             Elements[i] = new GASValue(*Elements[i]);
     }
+}
+
+template <> void GASArrayObject::Sort<GASArraySortOnFunctor>(GASArraySortOnFunctor &sf);
+
+// FUNCTION: 0x009B5F30
+const char *GASArrayObject::JoinToString(GASEnvironment *pEnv, const char *pDelimiter) const
+{
+    StringValue = "";
+    GASValue undefinedVal;
+    for (UPInt i = 0; i < Elements.size(); ++i)
+    {
+        if (i)
+            StringValue += pDelimiter;
+        if (Elements[i])
+        {
+            GASString s = Elements[i]->ToString(pEnv);
+            StringValue += s.ToCStr();
+        }
+        else
+        {
+            GASString s = undefinedVal.ToString(pEnv);
+            StringValue += s.ToCStr();
+        }
+    }
+    return StringValue.ToCStr();
 }
 
 // FUNCTION: 0x009B6000
@@ -284,24 +302,11 @@ const char *GASArrayObject::GetTextValue(GASEnvironment *pEnv) const
 }
 
 // FUNCTION: 0x009B6690 std::garray<GASArraySortFunctor>::resize_impl
-// FUNCTION: 0x009B6DE0 std::garray_base<GASString,std::garray_cc<GASString> >::push_back
 
 // Copying a GASArraySortOnFunctor (sortOn) copies its per-field comparators.
 // FUNCTION: 0x009B6780 std::garray_base<GASArraySortFunctor,std::garray<GASArraySortFunctor> >::operator=
 template void GTL::garray_base<GASArraySortFunctor, GTL::garray<GASArraySortFunctor> >::operator=(
     const GTL::garray_base<GASArraySortFunctor, GTL::garray<GASArraySortFunctor> > &);
-
-const GASNameFunction g_gasArrayFunctionTable[] = {
-    {"concat", &GASArrayProto::concat},     {"join", &GASArrayProto::join},
-    {"pop", &GASArrayProto::pop},           {"push", &GASArrayProto::push},
-    {"reverse", &GASArrayProto::reverse},   {"shift", &GASArrayProto::shift},
-    {"slice", &GASArrayProto::slice},       {"sort", &GASArrayProto::sort},
-    {"sortOn", &GASArrayProto::sortOn},     {"splice", &GASArrayProto::splice},
-    {"toString", &GASArrayProto::toString}, {"unshift", &GASArrayProto::unshift},
-    {"valueOf", &GASArrayProto::valueOf},   {0, 0}};
-
-const GASNameNumber g_gasArraySortFlags[] = {{"CASEINSENSITIVE", 1},    {"DESCENDING", 2}, {"NUMERIC", 16},
-                                             {"RETURNINDEXEDARRAY", 8}, {"UNIQUESORT", 4}, {0, 0}};
 
 // FUNCTION: 0x009B67F0
 void GASArrayObject::Resize(int newSize)
@@ -316,6 +321,18 @@ void GASArrayObject::Resize(int newSize)
     for (UPInt i = oldSize; i < (UPInt)newSize; ++i)
         Elements[i] = 0;
 }
+
+const GASNameFunction g_gasArrayFunctionTable[] = {
+    {"concat", &GASArrayProto::concat},     {"join", &GASArrayProto::join},
+    {"pop", &GASArrayProto::pop},           {"push", &GASArrayProto::push},
+    {"reverse", &GASArrayProto::reverse},   {"shift", &GASArrayProto::shift},
+    {"slice", &GASArrayProto::slice},       {"sort", &GASArrayProto::sort},
+    {"sortOn", &GASArrayProto::sortOn},     {"splice", &GASArrayProto::splice},
+    {"toString", &GASArrayProto::toString}, {"unshift", &GASArrayProto::unshift},
+    {"valueOf", &GASArrayProto::valueOf},   {0, 0}};
+
+const GASNameNumber g_gasArraySortFlags[] = {{"CASEINSENSITIVE", 1},    {"DESCENDING", 2}, {"NUMERIC", 16},
+                                             {"RETURNINDEXEDARRAY", 8}, {"UNIQUESORT", 4}, {0, 0}};
 
 // FUNCTION: 0x009B6870
 void GASArrayObject::ShallowCopyFrom(const GASArrayObject &ao)
@@ -468,6 +485,8 @@ bool GASArrayObject::SetMember(GASEnvironment *penv, const GASValue &name, const
     }
     return GASObject::SetMember(penv, name, val, flags);
 }
+
+// FUNCTION: 0x009B6DE0 std::garray_base<GASString,std::garray_cc<GASString> >::push_back
 
 // FUNCTION: 0x009B6E20
 void GASArrayObject::DetachAll()
@@ -752,11 +771,6 @@ int GASArraySortOnFunctor::Compare(const GASValue *a, const GASValue *b) const
     return 0;
 }
 
-inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &className, int nargs, int argsTopOff)
-{
-    return *OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
-}
-
 // FUNCTION: 0x009B79E0 GAlg::QuickSort<GArrayAdaptor<GASValue *>,GASArraySortFunctor>
 template void GAlg::QuickSort<GArrayAdaptor<GASValue *>, GASArraySortFunctor>(GArrayAdaptor<GASValue *> &,
                                                                               GASArraySortFunctor, int);
@@ -764,6 +778,21 @@ template void GAlg::QuickSort<GArrayAdaptor<GASValue *>, GASArraySortFunctor>(GA
 // FUNCTION: 0x009B7C30 GAlg::QuickSort<GArrayAdaptor<GASValue *>,GASArraySortOnFunctor>
 template void GAlg::QuickSort<GArrayAdaptor<GASValue *>, GASArraySortOnFunctor>(GArrayAdaptor<GASValue *> &,
                                                                                 GASArraySortOnFunctor, int);
+
+// FUNCTION: 0x009B7E90
+template <> inline __declspec(noinline) void GASArrayObject::Sort<GASArraySortFunctor>(GASArraySortFunctor &sf)
+{
+    if (Elements.size() > 0)
+    {
+        GArrayAdaptor<GASValue *> a(&Elements[0], (UInt)Elements.size());
+        GAlg::QuickSort(a, sf);
+    }
+}
+
+inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &className, int nargs, int argsTopOff)
+{
+    return *OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
+}
 
 // FUNCTION: 0x009B7EF0
 template <> void GASArrayObject::Sort<GASArraySortOnFunctor>(GASArraySortOnFunctor &sf)
@@ -1017,26 +1046,3 @@ GASFunctionRef GASArrayCtorFunction::Register(GASGlobalContext *pgc)
 
 // FUNCTION: 0x009C3800 GASPrototype<GASArrayObject,GASEnvironment>::SetConstructor
 template bool GASPrototype<GASArrayObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
-
-// FUNCTION: 0x009B5F30
-const char *GASArrayObject::JoinToString(GASEnvironment *pEnv, const char *pDelimiter) const
-{
-    StringValue = "";
-    GASValue undefinedVal;
-    for (UPInt i = 0; i < Elements.size(); ++i)
-    {
-        if (i)
-            StringValue += pDelimiter;
-        if (Elements[i])
-        {
-            GASString s = Elements[i]->ToString(pEnv);
-            StringValue += s.ToCStr();
-        }
-        else
-        {
-            GASString s = undefinedVal.ToString(pEnv);
-            StringValue += s.ToCStr();
-        }
-    }
-    return StringValue.ToCStr();
-}

@@ -1,6 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/Text/GFxTextEditorKit.h"
-
 #define GFX_CLAUSE_HIGHLIGHTING_INDEX (GFX_TOPMOST_HIGHLIGHTING_INDEX - 2)
 
 UPInt GFxTextEditorKit::GetCursorPos() const
@@ -112,7 +111,6 @@ UPInt GFxTextEditorKit::GlyphPos2TextPos(UPInt glyphPosArg)
 }
 
 #ifndef GFC_NO_IME_SUPPORT
-
 GFxTextCompositionString::GFxTextCompositionString(GFxTextEditorKit *peditorKit)
     : pEditorKit(peditorKit), pAllocator(pEditorKit->GetDocument()->GetAllocator()),
       String(peditorKit->GetDocument()->GetAllocator()), CursorPos(0), HasHighlightingFlag(false), HighlightIdsUsed(0)
@@ -152,93 +150,17 @@ GFxTextParagraph *GFxTextCompositionString::GetSourceParagraph()
     return NULL;
 }
 
-// FUNCTION: 0x00998DD0
-void GFxTextCompositionString::SetText(const wchar_t *wstrArg, UPInt ncharsArg)
-{
-    ClearHighlighting();
-    String.Clear();
-    String.SetText(GetAllocator(), wstrArg, ncharsArg);
-    String.SetTextFormat(GetAllocator(), *pDefaultFormat, 0, String.GetSize());
-    String.AppendTermNull(GetAllocator(), pDefaultFormat);
+#endif
+// FUNCTION: 0x00998690 GFxTextIMEStyle::Unite
 
-    String.CheckIntegrity();
-    Reformat();
-}
-
+#ifndef GFC_NO_IME_SUPPORT
 void GFxTextCompositionString::SetText(const char *strArg, UPInt ncharsArg)
 {
     GUNUSED2(strArg, ncharsArg);
     GASSERT(0);
 }
 
-// Empties every highlighter the composition string has used.
-// FUNCTION: 0x00998C80
-void GFxTextCompositionString::ClearHighlighting()
-{
-    HasHighlightingFlag = false;
-    GFxTextHighlighter *highlighter = pEditorKit->GetDocument()->CreateHighlighterManager();
-    for (UInt i = 0; i < HighlightIdsUsed; ++i)
-    {
-        GFxTextHighlightDesc *desc = highlighter->GetHighlighterPtr(HighlightIds[i]);
-        desc->StartPos = 0;
-        desc->Length = 0;
-        pEditorKit->GetDocument()->UpdateHighlight(*desc);
-    }
-    HighlightIdsUsed = 0;
-}
-
-// Takes the next free highlighter for a clause of the composition string.
-// FUNCTION: 0x009997B0
-void GFxTextCompositionString::HighlightText(UPInt pos, UPInt len, GFxTextIMEStyle::Category styleCategory)
-{
-    HasHighlightingFlag = true;
-    if (HighlightIdsUsed < sizeof(HighlightIds) / sizeof(HighlightIds[0]))
-    {
-        GFxTextHighlighter *highlighter = pEditorKit->GetDocument()->CreateHighlighterManager();
-        GFxTextHighlightDesc *desc = highlighter->GetHighlighterPtr(HighlightIds[HighlightIdsUsed++]);
-        desc->StartPos = GetPosition();
-        desc->Offset = pos;
-        desc->Length = len;
-        desc->Info = Styles.GetElement(styleCategory);
-        pEditorKit->GetDocument()->UpdateHighlight(*desc);
-        if (len > 0)
-        {
-            pEditorKit->ScrollToPosition(GetPosition() + pos + len, false, pEditorKit->IsWideCursor());
-            pEditorKit->ScrollToPosition(GetPosition() + pos, false, pEditorKit->IsWideCursor());
-        }
-    }
-}
-
-void GFxTextCompositionString::SetStyle(GFxTextIMEStyle::Category styleCategoryArg)
-{
-    GFxTextHighlighter *highlighterVar = pEditorKit->GetDocument()->CreateHighlighterManager();
-    GASSERT(highlighterVar);
-    GFxTextHighlightDesc *descVar = highlighterVar->GetHighlighterPtr(GFX_COMPOSSTR_HIGHLIGHTING_INDEX);
-    GASSERT(descVar);
-    descVar->Info = Styles.GetElement(styleCategoryArg);
-}
-
-void GFxTextCompositionString::UseStyles(const GFxTextIMEStyle &stylesArg)
-{
-    Styles.Unite(stylesArg);
-}
-
-void GFxTextCompositionString::SetNoHighlighting(bool vArg)
-{
-    HasHighlightingFlag = !vArg;
-
-    if (!HasHighlightingFlag)
-    {
-        GFxTextHighlighter *highlighterVar = pEditorKit->GetDocument()->CreateHighlighterManager();
-        GASSERT(highlighterVar);
-        GFxTextHighlightDesc *descVar = highlighterVar->GetHighlighterPtr(GFX_COMPOSSTR_HIGHLIGHTING_INDEX);
-        GASSERT(descVar);
-        descVar->StartPos = 0;
-        descVar->Length = 0;
-    }
-}
 #endif
-
 // FUNCTION: 0x00998740
 void GFxTextEditorKit::ResetBlink(bool stateArg, bool blockedArg)
 {
@@ -271,6 +193,37 @@ void GFxTextEditorKit::OnMouseUp(Float xArg, Float yArg, int buttonsArg)
     }
 }
 
+#ifndef GFC_NO_IME_SUPPORT
+void GFxTextCompositionString::SetStyle(GFxTextIMEStyle::Category styleCategoryArg)
+{
+    GFxTextHighlighter *highlighterVar = pEditorKit->GetDocument()->CreateHighlighterManager();
+    GASSERT(highlighterVar);
+    GFxTextHighlightDesc *descVar = highlighterVar->GetHighlighterPtr(GFX_COMPOSSTR_HIGHLIGHTING_INDEX);
+    GASSERT(descVar);
+    descVar->Info = Styles.GetElement(styleCategoryArg);
+}
+
+void GFxTextCompositionString::UseStyles(const GFxTextIMEStyle &stylesArg)
+{
+    Styles.Unite(stylesArg);
+}
+
+void GFxTextCompositionString::SetNoHighlighting(bool vArg)
+{
+    HasHighlightingFlag = !vArg;
+
+    if (!HasHighlightingFlag)
+    {
+        GFxTextHighlighter *highlighterVar = pEditorKit->GetDocument()->CreateHighlighterManager();
+        GASSERT(highlighterVar);
+        GFxTextHighlightDesc *descVar = highlighterVar->GetHighlighterPtr(GFX_COMPOSSTR_HIGHLIGHTING_INDEX);
+        GASSERT(descVar);
+        descVar->StartPos = 0;
+        descVar->Length = 0;
+    }
+}
+
+#endif
 // FUNCTION: 0x009987B0
 GFxTextEditorKit::~GFxTextEditorKit()
 {
@@ -432,6 +385,26 @@ UPInt GFxTextEditorKit::TextPos2GlyphOffset(UPInt textPosArg)
     return textPosArg;
 }
 
+#ifndef GFC_NO_IME_SUPPORT
+// Empties every highlighter the composition string has used.
+// FUNCTION: 0x00998C80
+void GFxTextCompositionString::ClearHighlighting()
+{
+    HasHighlightingFlag = false;
+    GFxTextHighlighter *highlighter = pEditorKit->GetDocument()->CreateHighlighterManager();
+    for (UInt i = 0; i < HighlightIdsUsed; ++i)
+    {
+        GFxTextHighlightDesc *desc = highlighter->GetHighlighterPtr(HighlightIds[i]);
+        desc->StartPos = 0;
+        desc->Length = 0;
+        pEditorKit->GetDocument()->UpdateHighlight(*desc);
+    }
+    HighlightIdsUsed = 0;
+}
+
+#endif
+// FUNCTION: 0x00998CF0 CachedValue<GRect<float> >::SetValue
+
 // FUNCTION: 0x00998D60 GFxTextCompositionString::GetSourceParagraph
 
 // FUNCTION: 0x00998DA0
@@ -445,6 +418,21 @@ void GFxTextCompositionString::Reformat()
     }
 }
 
+#ifndef GFC_NO_IME_SUPPORT
+// FUNCTION: 0x00998DD0
+void GFxTextCompositionString::SetText(const wchar_t *wstrArg, UPInt ncharsArg)
+{
+    ClearHighlighting();
+    String.Clear();
+    String.SetText(GetAllocator(), wstrArg, ncharsArg);
+    String.SetTextFormat(GetAllocator(), *pDefaultFormat, 0, String.GetSize());
+    String.AppendTermNull(GetAllocator(), pDefaultFormat);
+
+    String.CheckIntegrity();
+    Reformat();
+}
+
+#endif
 // FUNCTION: 0x00998E30
 void GFxTextCompositionString::SetPosition(UPInt osArg)
 {
@@ -671,6 +659,30 @@ void GFxTextCompositionString::SetCursorPosition(UPInt osArg)
     pEditorKit->ScrollToPosition(GetPosition() + CursorPos, false, pEditorKit->IsWideCursor());
 }
 
+#ifndef GFC_NO_IME_SUPPORT
+// Takes the next free highlighter for a clause of the composition string.
+// FUNCTION: 0x009997B0
+void GFxTextCompositionString::HighlightText(UPInt pos, UPInt len, GFxTextIMEStyle::Category styleCategory)
+{
+    HasHighlightingFlag = true;
+    if (HighlightIdsUsed < sizeof(HighlightIds) / sizeof(HighlightIds[0]))
+    {
+        GFxTextHighlighter *highlighter = pEditorKit->GetDocument()->CreateHighlighterManager();
+        GFxTextHighlightDesc *desc = highlighter->GetHighlighterPtr(HighlightIds[HighlightIdsUsed++]);
+        desc->StartPos = GetPosition();
+        desc->Offset = pos;
+        desc->Length = len;
+        desc->Info = Styles.GetElement(styleCategory);
+        pEditorKit->GetDocument()->UpdateHighlight(*desc);
+        if (len > 0)
+        {
+            pEditorKit->ScrollToPosition(GetPosition() + pos + len, false, pEditorKit->IsWideCursor());
+            pEditorKit->ScrollToPosition(GetPosition() + pos, false, pEditorKit->IsWideCursor());
+        }
+    }
+}
+
+#endif
 // FUNCTION: 0x00999880
 void GFxTextEditorKit::SetCursorPos(UPInt osArg, bool selectionAllowedArg)
 {
@@ -916,6 +928,8 @@ bool GFxTextEditorKit::OnChar(UInt32 wcharCodeArg)
 
     return rvVar;
 }
+
+// FUNCTION: 0x0099A040 GFxTextEditorKit::SetCursorPos
 
 // FUNCTION: 0x0099A060
 void GFxTextEditorKit::Advance(Float timerArg)
@@ -1438,7 +1452,4 @@ GFxTextCompositionString::~GFxTextCompositionString()
     String.FreeText(GetAllocator());
 }
 
-// FUNCTION: 0x00998690 GFxTextIMEStyle::Unite
-// FUNCTION: 0x00998CF0 CachedValue<GRect<float> >::SetValue
-// FUNCTION: 0x0099A040 GFxTextEditorKit::SetCursorPos
 // FUNCTION: 0x0099AD00 GFxTextEditorKit::CreateCompositionString

@@ -7,6 +7,10 @@
 #include "gfx/GFxButtonCharacter.h"
 #include "gfx/GFxMovieDef.h"
 
+// FUNCTION: 0x00910180 GFxLoadProcess::ReadU8
+
+// FUNCTION: 0x00910220 GFxLoadProcess::Tell
+
 // FUNCTION: 0x009106D0 GFxButtonCharacterDef::GetBoundsLocal
 
 // FUNCTION: 0x0096EC80
@@ -49,6 +53,8 @@ bool GFxButtonRecord::Read(GFxLoadProcess *load, GFxTagType tagType)
 }
 
 // FUNCTION: 0x0096EE80 std::garray_base<GFxButtonRecord>::reserve
+
+// FUNCTION: 0x0096F3B0 std::garray<GFxButtonRecord>::resize_impl
 
 // FUNCTION: 0x0096F470
 void GFxButtonCharacterDef::GFxSoundInfo::Read(GFxStream *stream)
@@ -119,9 +125,18 @@ void GFxButtonAction::Read(GFxStream *stream, GFxTagType tagType)
     (*actions)[count - 1] = action;
 }
 
+#pragma inline_depth(0)
+UInt ForceEmit_GFxButtonCharacterDef_GetResourceTypeCode(const GFxButtonCharacterDef *def)
+{
+    return def->GFxButtonCharacterDef::GetResourceTypeCode();
+}
+
+#pragma inline_depth()
 // FUNCTION: 0x0096F930 std::garray<GFxButtonAction>::resize_impl
 
 // FUNCTION: 0x0096FA10 GFxButtonCharacterDef::GFxButtonSoundDef::~GFxButtonSoundDef
+
+// FUNCTION: 0x0096FA80 GFxButtonCharacterDef::GFxButtonSoundDef::GFxButtonSoundDef
 
 // FUNCTION: 0x0096FAC0
 void GFxButtonCharacterDef::Read(GFxLoadProcess *p, GFxTagType tagType)
@@ -197,15 +212,6 @@ void GFxButtonCharacterDef::Read(GFxLoadProcess *p, GFxTagType tagType)
     }
 }
 
-// Emits GFxButtonCharacterDef::GetResourceTypeCode (returns
-// MakeTypeCode(RT_ButtonDef) = 0x8100, GFxResource slot 2).
-#pragma inline_depth(0)
-UInt ForceEmit_GFxButtonCharacterDef_GetResourceTypeCode(const GFxButtonCharacterDef *def)
-{
-    return def->GFxButtonCharacterDef::GetResourceTypeCode();
-}
-#pragma inline_depth()
-
 // FUNCTION: 0x00971E90
 GFxCharacter *GFxButtonCharacterDef::CreateCharacterInstance(GFxASCharacter *parent, GFxResourceId id,
                                                              GFxMovieDefImpl *binding)
@@ -228,10 +234,3 @@ GFxButtonCharacterDef::~GFxButtonCharacterDef()
 }
 
 // FUNCTION: 0x009724B0 GFxButtonCharacterDef::`scalar deleting destructor'
-
-// FUNCTION: 0x00910220 GFxLoadProcess::Tell
-
-// FUNCTION: 0x00910180 GFxLoadProcess::ReadU8
-
-// FUNCTION: 0x0096F3B0 std::garray<GFxButtonRecord>::resize_impl
-// FUNCTION: 0x0096FA80 GFxButtonCharacterDef::GFxButtonSoundDef::GFxButtonSoundDef

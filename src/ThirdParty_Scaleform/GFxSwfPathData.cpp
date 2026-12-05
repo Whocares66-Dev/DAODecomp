@@ -448,46 +448,7 @@ UInt GFxSwfPathData::EdgesIterator::CalcEdgesCount()
     return EdgeIndex;
 }
 
-// FUNCTION: 0x009475D0
-void GFxSwfPathData::PathsIterator::SkipComplex()
-{
-    EdgesIterator edges(*this);
-    while (!edges.IsFinished())
-    {
-        switch (Record)
-        {
-        case Rec_StraightEdge:
-            MoveX += Dx;
-            MoveY += Dy;
-            break;
-        case Rec_CurveEdge:
-            MoveX += Cx + Ax;
-            MoveY += Cy + Ay;
-            break;
-        }
-        ++edges.EdgeIndex;
-        ReadNext();
-    }
-}
-
-// FUNCTION: 0x00947650
-UInt GFxSwfPathData::PathsIterator::GetEdgesCount() const
-{
-    PathsIterator itVar(*this);
-    return EdgesIterator(itVar).CalcEdgesCount();
-}
-
-// FUNCTION: 0x00947680
-UInt GFxSwfPathData::EdgesIterator::GetEdgesCount() const
-{
-    PathsIterator paths(*pPathIter);
-    EdgesIterator edges(paths);
-    return edges.CalcEdgesCount();
-}
-
 extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
 
 static __forceinline unsigned ReadPathNibble(GFxStreamContext &stream, unsigned startBit)
 {
@@ -637,6 +598,45 @@ GFxSwfPathData::PathsIterator::PathsIterator(const GFxShapeBase *shape)
         PathsCount = 0;
         Record = Rec_EndOfShape;
     }
+}
+
+// FUNCTION: 0x009475D0
+void GFxSwfPathData::PathsIterator::SkipComplex()
+{
+    EdgesIterator edges(*this);
+    while (!edges.IsFinished())
+    {
+        switch (Record)
+        {
+        case Rec_StraightEdge:
+            MoveX += Dx;
+            MoveY += Dy;
+            break;
+        case Rec_CurveEdge:
+            MoveX += Cx + Ax;
+            MoveY += Cy + Ay;
+            break;
+        }
+        ++edges.EdgeIndex;
+        ReadNext();
+    }
+}
+
+// FUNCTION: 0x00947650
+UInt GFxSwfPathData::PathsIterator::GetEdgesCount() const
+{
+    PathsIterator itVar(*this);
+    return EdgesIterator(itVar).CalcEdgesCount();
+}
+
+#pragma intrinsic(_ReadWriteBarrier)
+
+// FUNCTION: 0x00947680
+UInt GFxSwfPathData::EdgesIterator::GetEdgesCount() const
+{
+    PathsIterator paths(*pPathIter);
+    EdgesIterator edges(paths);
+    return edges.CalcEdgesCount();
 }
 
 // FUNCTION: 0x0094A210

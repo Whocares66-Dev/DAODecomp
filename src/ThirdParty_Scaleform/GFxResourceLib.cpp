@@ -2,6 +2,8 @@
 #include "GFxResourceLib/ResourceSlot.h"
 #include "GFxResourceLib.h"
 
+// FUNCTION: 0x0090B3D0 std::ghash_set<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc,GFxResourceLib::GFxResourcePtrHashFunc,std::ghashset_entry<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc> >::clear
+
 // From src/ThirdParty_Scaleform/0x0090B620_FUN_0090B620.cpp
 // FUNCTION: 0x0090B620 std::ghash_set::add
 template void GTL::ghash_set<
@@ -94,5 +96,3 @@ GFxResourceLib::~GFxResourceLib()
         pWeakLib->Release();
     }
 }
-
-// FUNCTION: 0x0090B3D0 std::ghash_set<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc,GFxResourceLib::GFxResourcePtrHashFunc,std::ghashset_entry<GFxResource *,GFxResourceLib::GFxResourcePtrHashFunc> >::clear

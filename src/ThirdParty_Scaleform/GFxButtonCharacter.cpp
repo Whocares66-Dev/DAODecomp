@@ -29,6 +29,12 @@ GASObject *GFxButtonCharacter::GetASObject() const
     return pASButtonObj;
 }
 
+// FUNCTION: 0x0096EB80 GFxCharacter::SetMatrix
+
+// FUNCTION: 0x0096EBB0 GFxCharacter::SetCxform
+
+// FUNCTION: 0x0096EBD0 GFxASCharacter::SetTrackAsMenuFlag
+
 // FUNCTION: 0x0096EBF0
 void GFxButtonCharacter::SetScale9Grid(const GFxScale9Grid *grid)
 {
@@ -242,6 +248,26 @@ GFxASCharacter *GFxButtonCharacter::GetTopMostMouseEntity(const GPointF &point, 
     return 0;
 }
 
+// FUNCTION: 0x00970820
+bool GFxButtonCharacter::IsTabable() const
+{
+    if (!GetVisible())
+        return false;
+    if (!IsTabEnabledFlagDefined())
+    {
+        GASObject *pproto = pProto;
+        if (pproto)
+        {
+            GASValue val;
+            const GASEnvironment *penv = GetASEnvironment();
+            if (pproto->GetMemberRaw(penv->GetSC(), penv->CreateConstString("tabEnabled"), &val))
+                return val.ToBool(penv);
+        }
+        return true;
+    }
+    return IsTabEnabledFlagTrue();
+}
+
 // FUNCTION: 0x00970900
 void GFxButtonCharacter::SwitchState(GFxButtonRecord::MouseState prevState)
 {
@@ -332,6 +358,71 @@ bool GFxButtonCharacter::GetMember(GASEnvironment *penv, const GASString &name, 
         return true;
     }
     return false;
+}
+
+// Handles the button properties: scale9Grid and hitTestDisable.
+// FUNCTION: 0x00970A70
+bool GFxButtonCharacter::SetStandardMember(StandardMember member, const GASValue &val, bool opcode)
+{
+    if (GFxASCharacter::SetStandardMember(member, val, opcode))
+        return true;
+
+    switch (member)
+    {
+    case M_scale9Grid:
+        if (GetASEnvironment()->GetVersion() >= 8)
+        {
+            GASEnvironment *env = GetASEnvironment();
+            GASObject *obj = val.ToObject(env);
+            if (obj && obj->GetObjectType() == Object_Rectangle)
+            {
+                GASRectangleObject *rect = static_cast<GASRectangleObject *>(obj);
+                GASRect r;
+                rect->GetProperties(env, r);
+                GFxScale9Grid grid;
+                grid.x = PixelsToTwips(Float(r.Left));
+                grid.y = PixelsToTwips(Float(r.Top));
+                grid.w = PixelsToTwips(Float(r.Right - r.Left));
+                grid.h = PixelsToTwips(Float(r.Bottom - r.Top));
+                SetScale9Grid(&grid);
+            }
+            else
+            {
+                const bool changed = pScale9Grid != 0;
+                GFxScale9Grid::operator delete(pScale9Grid);
+                SetScale9GridExists(false);
+                pScale9Grid = 0;
+                GetMovieRoot()->SetDirtyFlag();
+                if (changed)
+                    PropagateScale9GridExists();
+            }
+            return true;
+        }
+        break;
+
+    case M_hitTestDisable:
+        if (GetASEnvironment()->CheckExtensions())
+        {
+            SetHitTestDisableFlag(val.ToBool(GetASEnvironment()));
+            return true;
+        }
+        break;
+    }
+    return false;
+}
+
+// Stores the flag and passes it to every record character.
+// FUNCTION: 0x00970C10
+void GFxButtonCharacter::SetStateChangeFlags(UInt8 flags)
+{
+    UInt count = RecordCharacter.size();
+    StateChangeFlags = flags;
+    for (UInt i = 0; i < count; i++)
+    {
+        GFxCharacter *child = RecordCharacter[i];
+        if (child)
+            child->SetStateChangeFlags(flags);
+    }
 }
 
 // FUNCTION: 0x00970C60
@@ -582,6 +673,13 @@ GFxButtonCharacter::~GFxButtonCharacter()
     delete pScale9Grid;
 }
 
+// Frees the chain of blocks linked through +0x9ec, starting at self[0], then
+// resets the four words. (Owner class unknown: the function takes its object in
+// ecx, so it is a __fastcall helper.)
+
+// Inserts a hashed entry, moving the displaced entry and fixing its chain when
+// the home slot is occupied.
+
 // From src/ThirdParty_Scaleform/0x00971A90_GFxButtonCharacter_OnButtonEvent.cpp
 // FUNCTION: 0x00971A90
 bool GFxButtonCharacter::OnButtonEvent(const GFxEventId &event)
@@ -681,100 +779,4 @@ bool GFxButtonCharacter::OnButtonEvent(const GFxEventId &event)
         }
     }
     return handled;
-}
-
-// FUNCTION: 0x0096EB80 GFxCharacter::SetMatrix
-// FUNCTION: 0x0096EBB0 GFxCharacter::SetCxform
-// FUNCTION: 0x0096EBD0 GFxASCharacter::SetTrackAsMenuFlag
-
-// FUNCTION: 0x00970820
-bool GFxButtonCharacter::IsTabable() const
-{
-    if (!GetVisible())
-        return false;
-    if (!IsTabEnabledFlagDefined())
-    {
-        GASObject *pproto = pProto;
-        if (pproto)
-        {
-            GASValue val;
-            const GASEnvironment *penv = GetASEnvironment();
-            if (pproto->GetMemberRaw(penv->GetSC(), penv->CreateConstString("tabEnabled"), &val))
-                return val.ToBool(penv);
-        }
-        return true;
-    }
-    return IsTabEnabledFlagTrue();
-}
-
-// Stores the flag and passes it to every record character.
-// FUNCTION: 0x00970C10
-void GFxButtonCharacter::SetStateChangeFlags(UInt8 flags)
-{
-    UInt count = RecordCharacter.size();
-    StateChangeFlags = flags;
-    for (UInt i = 0; i < count; i++)
-    {
-        GFxCharacter *child = RecordCharacter[i];
-        if (child)
-            child->SetStateChangeFlags(flags);
-    }
-}
-
-// Frees the chain of blocks linked through +0x9ec, starting at self[0], then
-// resets the four words. (Owner class unknown: the function takes its object in
-// ecx, so it is a __fastcall helper.)
-
-// Inserts a hashed entry, moving the displaced entry and fixing its chain when
-// the home slot is occupied.
-
-// Handles the button properties: scale9Grid and hitTestDisable.
-// FUNCTION: 0x00970A70
-bool GFxButtonCharacter::SetStandardMember(StandardMember member, const GASValue &val, bool opcode)
-{
-    if (GFxASCharacter::SetStandardMember(member, val, opcode))
-        return true;
-
-    switch (member)
-    {
-    case M_scale9Grid:
-        if (GetASEnvironment()->GetVersion() >= 8)
-        {
-            GASEnvironment *env = GetASEnvironment();
-            GASObject *obj = val.ToObject(env);
-            if (obj && obj->GetObjectType() == Object_Rectangle)
-            {
-                GASRectangleObject *rect = static_cast<GASRectangleObject *>(obj);
-                GASRect r;
-                rect->GetProperties(env, r);
-                GFxScale9Grid grid;
-                grid.x = PixelsToTwips(Float(r.Left));
-                grid.y = PixelsToTwips(Float(r.Top));
-                grid.w = PixelsToTwips(Float(r.Right - r.Left));
-                grid.h = PixelsToTwips(Float(r.Bottom - r.Top));
-                SetScale9Grid(&grid);
-            }
-            else
-            {
-                const bool changed = pScale9Grid != 0;
-                GFxScale9Grid::operator delete(pScale9Grid);
-                SetScale9GridExists(false);
-                pScale9Grid = 0;
-                GetMovieRoot()->SetDirtyFlag();
-                if (changed)
-                    PropagateScale9GridExists();
-            }
-            return true;
-        }
-        break;
-
-    case M_hitTestDisable:
-        if (GetASEnvironment()->CheckExtensions())
-        {
-            SetHitTestDisableFlag(val.ToBool(GetASEnvironment()));
-            return true;
-        }
-        break;
-    }
-    return false;
 }

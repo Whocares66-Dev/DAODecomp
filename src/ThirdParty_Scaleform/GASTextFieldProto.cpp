@@ -1,6 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GRenderer.h"
-
 #include "gfx/GFxText.h"
 #include "gfx/GFxAsBroadcaster.h"
 #include "gfx/GFxEditTextCharacter.h"
@@ -10,7 +9,6 @@
 #include "gfx/GFxTextFormat.h"
 #include "gfx/GUTF8Util.h"
 #include <new>
-
 #include "gfx/GFxArray.h"
 #include "gfx/GASTextFieldCtorFunction.h"
 #include "gfx/GFxBitmapData.h"
@@ -20,6 +18,7 @@
 class GASStyleSheetObject;
 
 extern GASNameFunction g_gasTextFieldCharacterFunctionTable[];
+
 extern const GASNameFunction g_gasTextFieldFunctionTable[];
 
 // Allocates storage and initializes the Scaleform reference-count markers.
@@ -37,6 +36,10 @@ static __forceinline void SetTextFieldDirty(GFxEditTextCharacter *field)
     if (root)
         root->SetDirtyFlag();
 }
+
+// FUNCTION: 0x00920270 GASObjectInterface::SetConstMemberRaw
+
+// FUNCTION: 0x009202F0 GASObjectInterface::SetConstMemberRaw
 
 // FUNCTION: 0x00920B20
 void GASTextFieldProto::setTextFormat(const GASFnCall &fn)
@@ -581,6 +584,8 @@ GFxTextHighlightInfo GASTextFieldProto::ParseStyle(const GASFnCall &fn, UInt par
     return hinfo;
 }
 
+// FUNCTION: 0x00922C50 GFxLogBase<GFxCharacter>::LogScriptWarning
+
 // FUNCTION: 0x009236B0
 void GASTextFieldProto::removeTextField(const GASFnCall &fn)
 {
@@ -595,6 +600,8 @@ void GASTextFieldProto::removeTextField(const GASFnCall &fn)
         field->RemoveDisplayObject();
     }
 }
+
+// FUNCTION: 0x00924580 std::garray<GWeakPtr<GASObject> >::resize_impl
 
 // FUNCTION: 0x00924AF0
 void GASTextFieldProto::getCharBoundaries(const GASFnCall &fn)
@@ -716,117 +723,6 @@ void GASTextFieldProto::setNewTextFormat(const GASFnCall &fn)
     }
 }
 
-// FUNCTION: 0x009296A0
-void GASTextFieldProto::setImageSubstitutions(const GASFnCall &fn)
-{
-    fn.Result->SetBool(false);
-    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
-    {
-        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
-        if (fn.NArgs >= 1)
-        {
-            if (fn.Arg(0).IsNull())
-            {
-                field->ClearIdImageDescAssoc();
-                field->pDocument->ClearImageSubstitutor();
-                field->pDocument->SetCompleteReformatReq();
-                return;
-            }
-            GASObject *object = fn.Arg(0).ToObject(fn.Env);
-            if (object)
-            {
-                if (object->GetObjectType() == GASObjectInterface::Object_Array)
-                {
-                    GASArrayObject *array = static_cast<GASArrayObject *>(object);
-                    int count = array->GetSize();
-                    for (int i = 0; i < count; ++i)
-                        field->ProceedImageSubstitution(fn, i, array->GetElementPtr(i));
-                }
-                else
-                    field->ProceedImageSubstitution(fn, 0, &fn.Arg(0));
-            }
-            else
-            {
-                field->LogScriptWarning("%s.setImageSubstitutions() failed: parameter should "
-                                        "be either 'null', object or array\n",
-                                        field->GetName().ToCStr());
-            }
-        }
-    }
-}
-
-// FUNCTION: 0x00929C80
-GASTextFieldProto::GASTextFieldProto(GASStringContext *context, GASObject *prototype, const GASFunctionRef &constructor)
-    : GASPrototype<GASTextFieldObject>(context, prototype, constructor)
-{
-    GASAsBroadcaster::InitializeProto(context, this);
-    InitFunctionMembers(context, g_gasTextFieldCharacterFunctionTable, prototype);
-    SetConstMemberRaw(context, "scroll", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
-    SetConstMemberRaw(context, "hscroll", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
-    SetConstMemberRaw(context, "maxscroll", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
-    SetConstMemberRaw(context, "maxhscroll", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
-
-    SetConstMemberRaw(context, "background", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
-    SetConstMemberRaw(context, "backgroundColor", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
-    SetConstMemberRaw(context, "border", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
-    SetConstMemberRaw(context, "borderColor", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
-    SetConstMemberRaw(context, "bottomScroll", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
-    SetConstMemberRaw(context, "mouseWheelEnabled", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
-
-    InitFunctionMembers(context, g_gasTextFieldFunctionTable, NULL);
-
-    SetIMECompositionStringStyles(GFxTextCompositionString::GetDefaultStyles());
-}
-
-// FUNCTION: 0x0096D130 GASPrototype<GASTextFieldObject,GASEnvironment>::GetMemberRaw
-// FUNCTION: 0x0096D2F0 GASPrototype<GASTextFieldObject,GASEnvironment>::DoesImplement
-
-// FUNCTION: 0x00920270 GASObjectInterface::SetConstMemberRaw
-// FUNCTION: 0x009202F0 GASObjectInterface::SetConstMemberRaw
-// FUNCTION: 0x00924580 std::garray<GWeakPtr<GASObject> >::resize_impl
-
-// FUNCTION: 0x00922C50 GFxLogBase<GFxCharacter>::LogScriptWarning
-
-// FUNCTION: 0x009287C0 GFxTextDocView::ClearImageSubstitutor
-
-// FUNCTION: 0x00929B40
-GASObject *GASTextFieldCtorFunction::CreateNewObject(GASEnvironment *penv) const
-{
-    return new GASTextFieldObject(penv);
-}
-
-const GASNameFunction g_gasTextFieldFunctionTable[] = {
-    {"appendText", &GASTextFieldProto::appendText},
-    {"appendHtml", &GASTextFieldProto::appendHtml},
-    {"copyToClipboard", &GASTextFieldProto::copyToClipboard},
-    {"cutToClipboard", &GASTextFieldProto::cutToClipboard},
-    {"getCharBoundaries", &GASTextFieldProto::getCharBoundaries},
-    {"getCharIndexAtPoint", &GASTextFieldProto::getCharIndexAtPoint},
-    {"getExactCharBoundaries", &GASTextFieldProto::getExactCharBoundaries},
-    {"getFirstCharInParagraph", &GASTextFieldProto::getFirstCharInParagraph},
-    {"getIMECompositionStringStyle", &GASTextFieldProto::GetIMECompositionStringStyle},
-    {"getLineIndexAtPoint", &GASTextFieldProto::getLineIndexAtPoint},
-    {"getLineIndexOfChar", &GASTextFieldProto::getLineIndexOfChar},
-    {"getLineOffset", &GASTextFieldProto::getLineOffset},
-    {"getLineMetrics", &GASTextFieldProto::getLineMetrics},
-    {"getLineText", &GASTextFieldProto::getLineText},
-    {"getLineLength", &GASTextFieldProto::getLineLength},
-    {"pasteFromClipboard", &GASTextFieldProto::pasteFromClipboard},
-    {"setIMECompositionStringStyle", &GASTextFieldProto::SetIMECompositionStringStyle},
-    {"setImageSubstitutions", &GASTextFieldProto::setImageSubstitutions},
-    {"updateImageSubstitution", &GASTextFieldProto::updateImageSubstitution},
-    {0, 0}};
-
-GASNameFunction g_gasTextFieldCharacterFunctionTable[] = {{"getDepth", &GFxASCharacter::CharacterGetDepth},
-                                                          {"getTextFormat", &GASTextFieldProto::getTextFormat},
-                                                          {"getNewTextFormat", &GASTextFieldProto::getNewTextFormat},
-                                                          {"setTextFormat", &GASTextFieldProto::setTextFormat},
-                                                          {"setNewTextFormat", &GASTextFieldProto::setNewTextFormat},
-                                                          {"replaceSel", &GASTextFieldProto::replaceSel},
-                                                          {"replaceText", &GASTextFieldProto::replaceText},
-                                                          {"removeTextField", &GASTextFieldProto::removeTextField},
-                                                          {0, 0}};
-
 // From src/ThirdParty_Scaleform/0x00928520_GASTextFieldProto_updateImageSubstitution.cpp
 // FUNCTION: 0x00928520
 void GASTextFieldProto::updateImageSubstitution(const GASFnCall &fn)
@@ -880,3 +776,109 @@ void GASTextFieldProto::updateImageSubstitution(const GASFnCall &fn)
         }
     }
 }
+
+// FUNCTION: 0x009287C0 GFxTextDocView::ClearImageSubstitutor
+
+// FUNCTION: 0x009296A0
+void GASTextFieldProto::setImageSubstitutions(const GASFnCall &fn)
+{
+    fn.Result->SetBool(false);
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextField)
+    {
+        GFxEditTextCharacter *field = static_cast<GFxEditTextCharacter *>(fn.ThisPtr);
+        if (fn.NArgs >= 1)
+        {
+            if (fn.Arg(0).IsNull())
+            {
+                field->ClearIdImageDescAssoc();
+                field->pDocument->ClearImageSubstitutor();
+                field->pDocument->SetCompleteReformatReq();
+                return;
+            }
+            GASObject *object = fn.Arg(0).ToObject(fn.Env);
+            if (object)
+            {
+                if (object->GetObjectType() == GASObjectInterface::Object_Array)
+                {
+                    GASArrayObject *array = static_cast<GASArrayObject *>(object);
+                    int count = array->GetSize();
+                    for (int i = 0; i < count; ++i)
+                        field->ProceedImageSubstitution(fn, i, array->GetElementPtr(i));
+                }
+                else
+                    field->ProceedImageSubstitution(fn, 0, &fn.Arg(0));
+            }
+            else
+            {
+                field->LogScriptWarning("%s.setImageSubstitutions() failed: parameter should "
+                                        "be either 'null', object or array\n",
+                                        field->GetName().ToCStr());
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x00929B40
+GASObject *GASTextFieldCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASTextFieldObject(penv);
+}
+
+// FUNCTION: 0x00929C80
+GASTextFieldProto::GASTextFieldProto(GASStringContext *context, GASObject *prototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASTextFieldObject>(context, prototype, constructor)
+{
+    GASAsBroadcaster::InitializeProto(context, this);
+    InitFunctionMembers(context, g_gasTextFieldCharacterFunctionTable, prototype);
+    SetConstMemberRaw(context, "scroll", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(context, "hscroll", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(context, "maxscroll", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(context, "maxhscroll", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
+
+    SetConstMemberRaw(context, "background", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(context, "backgroundColor", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(context, "border", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(context, "borderColor", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(context, "bottomScroll", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
+    SetConstMemberRaw(context, "mouseWheelEnabled", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
+
+    InitFunctionMembers(context, g_gasTextFieldFunctionTable, NULL);
+
+    SetIMECompositionStringStyles(GFxTextCompositionString::GetDefaultStyles());
+}
+
+// FUNCTION: 0x0096D130 GASPrototype<GASTextFieldObject,GASEnvironment>::GetMemberRaw
+
+const GASNameFunction g_gasTextFieldFunctionTable[] = {
+    {"appendText", &GASTextFieldProto::appendText},
+    {"appendHtml", &GASTextFieldProto::appendHtml},
+    {"copyToClipboard", &GASTextFieldProto::copyToClipboard},
+    {"cutToClipboard", &GASTextFieldProto::cutToClipboard},
+    {"getCharBoundaries", &GASTextFieldProto::getCharBoundaries},
+    {"getCharIndexAtPoint", &GASTextFieldProto::getCharIndexAtPoint},
+    {"getExactCharBoundaries", &GASTextFieldProto::getExactCharBoundaries},
+    {"getFirstCharInParagraph", &GASTextFieldProto::getFirstCharInParagraph},
+    {"getIMECompositionStringStyle", &GASTextFieldProto::GetIMECompositionStringStyle},
+    {"getLineIndexAtPoint", &GASTextFieldProto::getLineIndexAtPoint},
+    {"getLineIndexOfChar", &GASTextFieldProto::getLineIndexOfChar},
+    {"getLineOffset", &GASTextFieldProto::getLineOffset},
+    {"getLineMetrics", &GASTextFieldProto::getLineMetrics},
+    {"getLineText", &GASTextFieldProto::getLineText},
+    {"getLineLength", &GASTextFieldProto::getLineLength},
+    {"pasteFromClipboard", &GASTextFieldProto::pasteFromClipboard},
+    {"setIMECompositionStringStyle", &GASTextFieldProto::SetIMECompositionStringStyle},
+    {"setImageSubstitutions", &GASTextFieldProto::setImageSubstitutions},
+    {"updateImageSubstitution", &GASTextFieldProto::updateImageSubstitution},
+    {0, 0}};
+
+GASNameFunction g_gasTextFieldCharacterFunctionTable[] = {{"getDepth", &GFxASCharacter::CharacterGetDepth},
+                                                          {"getTextFormat", &GASTextFieldProto::getTextFormat},
+                                                          {"getNewTextFormat", &GASTextFieldProto::getNewTextFormat},
+                                                          {"setTextFormat", &GASTextFieldProto::setTextFormat},
+                                                          {"setNewTextFormat", &GASTextFieldProto::setNewTextFormat},
+                                                          {"replaceSel", &GASTextFieldProto::replaceSel},
+                                                          {"replaceText", &GASTextFieldProto::replaceText},
+                                                          {"removeTextField", &GASTextFieldProto::removeTextField},
+                                                          {0, 0}};
+
+// FUNCTION: 0x0096D2F0 GASPrototype<GASTextFieldObject,GASEnvironment>::DoesImplement

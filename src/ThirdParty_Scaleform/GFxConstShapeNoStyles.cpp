@@ -13,20 +13,8 @@
 #include "gfx/GFxScale9Grid.h"
 
 extern const double g_gfxDefaultScale;
-extern const float g_gfxDefaultCurveError;
 
-// FUNCTION: 0x00944840
-static UInt32 GFx_ComputeBernsteinHash(const void *bufArg, UInt sizeArg, UInt32 seedArg = 5381)
-{
-    const UByte *dataVar = (const UByte *)bufArg;
-    UInt32 hashVar = seedArg;
-    while (sizeArg)
-    {
-        sizeArg--;
-        hashVar = ((hashVar << 5) + hashVar) ^ (UInt)dataVar[sizeArg];
-    }
-    return hashVar;
-}
+extern const float g_gfxDefaultCurveError;
 
 // Evaluates a quadratic Bezier coordinate at t.
 // FUNCTION: 0x009445E0
@@ -70,6 +58,30 @@ bool FUN_00944630(float x1, float y1, float x2, float y2, float x3, float y3, fl
         t = (float(sqrt(float((y2 * y2 - (y3 - y) * y1) - y * 2.0 * y2 + y3 * y))) + y1 - y2) / determinant;
     }
     return FUN_009445E0(x1, x2, x3, t) < x;
+}
+
+// FUNCTION: 0x00944840
+static UInt32 GFx_ComputeBernsteinHash(const void *bufArg, UInt sizeArg, UInt32 seedArg = 5381)
+{
+    const UByte *dataVar = (const UByte *)bufArg;
+    UInt32 hashVar = seedArg;
+    while (sizeArg)
+    {
+        sizeArg--;
+        hashVar = ((hashVar << 5) + hashVar) ^ (UInt)dataVar[sizeArg];
+    }
+    return hashVar;
+}
+
+// FUNCTION: 0x009449D0
+static UByte *GFx_WriteUInt(UByte *pArg, UInt valueArg, UInt szArg)
+{
+    UByte *dpVar = pArg;
+    for (UInt iVar = 0, shiftVar = 0; iVar < szArg; ++iVar, shiftVar += 8)
+    {
+        *dpVar++ = UByte((valueArg >> shiftVar) & 0xFF);
+    }
+    return dpVar;
 }
 
 // Splits a quadratic Bezier into two three-point curves.
@@ -135,47 +147,6 @@ bool FUN_00945FE0(float x0, float y0, float x1, float y1, float x2, float y2, fl
     return crossFirst != crossSecond;
 }
 
-// FUNCTION: 0x00948B90
-bool GFxConstShapeNoStyles::vf08(const GFxShapeBase &other) const
-{
-    if (!other.vf17())
-    {
-        const UByte *a = pPaths;
-        UInt len = GFxSwfPathData::GetMemorySize(a);
-        const UByte *b = static_cast<const GFxConstShapeNoStyles &>(other).pPaths;
-        if (len != GFxSwfPathData::GetMemorySize(b))
-            return false;
-        if (memcmp(a, b, len) != 0)
-            return 0;
-        return 1;
-    }
-    return IsEqualGeometryImpl(&other);
-}
-
-// FUNCTION: 0x0094C300
-void GFxConstShapeNoStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
-                                 GFxScale9GridInfo *s9g) const
-{
-    FUN_0094A480(mesh, tolerance, ctx, s9g, g_gfxDefaultCurveError);
-}
-
-// FUNCTION: 0x0094C330
-void GFxConstShapeNoStyles::MakeCompoundShape(GCompoundShape *cs, Float tolerance) const
-{
-    MakeCompoundShapeImpl(cs, tolerance);
-}
-
-// The exe shares these two with other identical functions (0x004431A0, 0x004137B0).
-const UByte *GFxConstShapeNoStyles::vf16() const
-{
-    return pPaths;
-}
-
-UInt GFxConstShapeNoStyles::vf17() const
-{
-    return 0;
-}
-
 // FUNCTION: 0x009469F0
 UInt32 GFxConstShapeNoStyles::vf07() const
 {
@@ -188,6 +159,17 @@ UInt32 GFxConstShapeNoStyles::vf07() const
 void GFxConstShapeNoStyles::vf18(UInt *shapes, UInt *paths) const
 {
     GFxSwfPathData::GetShapeAndPathCounts(pPaths, shapes, paths);
+}
+
+// The exe shares these two with other identical functions (0x004431A0, 0x004137B0).
+const UByte *GFxConstShapeNoStyles::vf16() const
+{
+    return pPaths;
+}
+
+UInt GFxConstShapeNoStyles::vf17() const
+{
+    return 0;
 }
 
 // FUNCTION: 0x009478A0 std::garray<GFxFillStyle>::resize_impl
@@ -225,6 +207,23 @@ UInt32 GFxConstShapeNoStyles::ComputeGeometryHash() const
         pit.AdvanceBy(eit);
     }
     return hash;
+}
+
+// FUNCTION: 0x00948B90
+bool GFxConstShapeNoStyles::vf08(const GFxShapeBase &other) const
+{
+    if (!other.vf17())
+    {
+        const UByte *a = pPaths;
+        UInt len = GFxSwfPathData::GetMemorySize(a);
+        const UByte *b = static_cast<const GFxConstShapeNoStyles &>(other).pPaths;
+        if (len != GFxSwfPathData::GetMemorySize(b))
+            return false;
+        if (memcmp(a, b, len) != 0)
+            return 0;
+        return 1;
+    }
+    return IsEqualGeometryImpl(&other);
 }
 
 // FUNCTION: 0x009495E0
@@ -299,17 +298,6 @@ static int GFx_ReadFillStyles(GTL::garray<GFxFillStyle> *stylesArg, GFxLoadProce
                        fillStyleCountVar);
     }
     return offVar;
-}
-
-// FUNCTION: 0x009449D0
-static UByte *GFx_WriteUInt(UByte *pArg, UInt valueArg, UInt szArg)
-{
-    UByte *dpVar = pArg;
-    for (UInt iVar = 0, shiftVar = 0; iVar < szArg; ++iVar, shiftVar += 8)
-    {
-        *dpVar++ = UByte((valueArg >> shiftVar) & 0xFF);
-    }
-    return dpVar;
 }
 
 // FUNCTION: 0x00949740
@@ -857,6 +845,19 @@ bool GFxConstShapeNoStyles::PointTestLocalImpl(GFxSwfPathData::PathsIterator &it
     }
 
     return false;
+}
+
+// FUNCTION: 0x0094C300
+void GFxConstShapeNoStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
+                                 GFxScale9GridInfo *s9g) const
+{
+    FUN_0094A480(mesh, tolerance, ctx, s9g, g_gfxDefaultCurveError);
+}
+
+// FUNCTION: 0x0094C330
+void GFxConstShapeNoStyles::MakeCompoundShape(GCompoundShape *cs, Float tolerance) const
+{
+    MakeCompoundShapeImpl(cs, tolerance);
 }
 
 // Virtual slot 3 thunk of GFxConstShapeNoStyles forwarding to

@@ -8,6 +8,13 @@ GFxCharacterHandle::~GFxCharacterHandle()
 {
 }
 
+// Shared ICF stub (0x0097B350).
+// FUNCTION: 0x0097B350
+void GFxCharacterHandle::ReleaseCharacter()
+{
+    pCharacter = 0;
+}
+
 // FUNCTION: 0x0097B360
 GFxASCharacter *GFxCharacterHandle::ResolveCharacter(GFxMovieRoot *proot) const
 {
@@ -44,11 +51,4 @@ void GFxCharacterHandle::ChangeName(const GASString &name, GFxASCharacter *paren
     }
     path += Name.ToCStr();
     NamePath = name.GetManager()->CreateString(path);
-}
-
-// Shared ICF stub (0x0097B350).
-// FUNCTION: 0x0097B350
-void GFxCharacterHandle::ReleaseCharacter()
-{
-    pCharacter = 0;
 }

@@ -826,151 +826,6 @@ void GFxPathData::PathsIterator::SkipComplex()
     }
 }
 
-// FUNCTION: 0x0094A320
-void GFxPathData::PathsIterator::AddForTessellation(GCompoundShape *csArg)
-{
-    EdgesIterator itVar = GetEdgesIterator();
-
-    Float axVar, ayVar;
-    itVar.GetMoveXY(&axVar, &ayVar);
-    UInt fill0Var, fill1Var, lineVar;
-    GetStyles(&fill0Var, &fill1Var, &lineVar);
-    csArg->BeginPath(fill0Var - 1, fill1Var - 1, lineVar - 1, axVar, ayVar);
-
-    EdgesIterator::Edge edgeVar;
-    while (!itVar.IsFinished())
-    {
-        itVar.GetEdge(&edgeVar);
-        if (edgeVar.Curve)
-            csArg->AddCurve(edgeVar.Cx, edgeVar.Cy, edgeVar.Ax, edgeVar.Ay);
-        else
-            csArg->AddVertex(edgeVar.Ax, edgeVar.Ay);
-    }
-    AdvanceBy(itVar);
-}
-
-// FUNCTION: 0x0094C290
-void GFxPathPacker::LineToAbs(SInt xArg, SInt yArg)
-{
-    AddLineTo(xArg - Ex, yArg - Ey, 0);
-}
-
-// FUNCTION: 0x0094C2B0
-void GFxPathPacker::CurveToAbs(SInt cxArg, SInt cyArg, SInt axArg, SInt ayArg)
-{
-    AddCurve(cxArg - Ex, cyArg - Ey, axArg - cxArg, ayArg - cyArg, 0);
-}
-
-// FUNCTION: 0x0094C2E0
-void GFxPathPacker::ClosePath()
-{
-    if (Ex != Ax || Ey != Ay)
-    {
-        LineToAbs(Ax, Ay);
-    }
-}
-
-// FUNCTION: 0x0094CA60
-GFxPathPacker::GFxPathPacker()
-{
-    Reset();
-}
-
-// Initializes the resource and builds its rectangular outline.
-// From src/ThirdParty_Scaleform/0x0094CF30_FUN_0094CF30.cpp
-// FUNCTION: 0x0094CF30
-void GFxShapeWithStyles::SetToImage(GFxImageResource *pimageRes, bool smoothed)
-{
-    int width = (int)pimageRes->GetWidth();
-    int height = (int)pimageRes->GetHeight();
-
-    FillStyles.resize(1);
-    GMatrix2D matrix;
-    FillStyles[0].SetImageFill(smoothed ? GFxFill_ClippedSmoothImage : GFxFill_ClippedImage, pimageRes, matrix);
-
-    GRectF *r = &Bound;
-    Flags2C |= Flags_TexturedFill;
-    r->Left = 0.0f;
-    r->Top = 0.0f;
-    r->Right = Float(width * 20.0);
-    r->Bottom = Float(height * 20.0);
-    SetRectBoundsLocal(*r);
-    SetValidBoundsFlag(true);
-    MaxStrokeExtent = 0.0f;
-
-    StyleAllocator.SetDefaultPageSize(32);
-    Flags2C |= Flags_LocallyAllocated;
-
-    GFxPathPacker path;
-    path.SetFill0(0);
-    path.SetFill1(1);
-    path.SetLine(0);
-    path.SetMoveTo(0, 0);
-    int w = PixelsToTwips<int>(int(width));
-    path.AddLineTo(w, 0);
-    int h = PixelsToTwips<int>(int(height));
-    path.AddLineTo(0, h);
-    path.AddLineTo(-w, 0);
-    path.AddLineTo(0, -h);
-    path.Pack(&StyleAllocator, &Paths);
-}
-
-// From src/ThirdParty_Scaleform/0x0094A480_FUN_0094A480.cpp
-// FUNCTION: 0x0094A480
-void GFxConstShapeNoStyles::FUN_0094A480(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
-                                         GFxScale9GridInfo *s9g, Float margin) const
-{
-    GCompoundShape cs;
-    cs.SetCurveTolerance(tolerance);
-    cs.SetNonZeroFill((Flags2C & 8) != 0);
-
-    if (Flags2C & Flags_ValidBounds)
-        mesh->SetShapeBounds(Bound, margin);
-
-    if (s9g)
-    {
-        s9g->Compute();
-        if (Flags2C & Flags_ValidBounds)
-            mesh->SetShapeBounds(s9g->AdjustBounds(Bound), margin);
-    }
-
-    GFxSwfPathData::PathsIterator it = GetNativePathsIterator();
-    while (!it.IsFinished())
-    {
-        if (it.IsNewShape())
-        {
-            const_cast<GFxConstShapeNoStyles *>(this)->TessellateImpl(mesh, &cs, ctx, s9g);
-            cs.RemoveAll();
-            it.Skip();
-        }
-        else
-        {
-            it.AddForTessellation(&cs);
-        }
-    }
-    const_cast<GFxConstShapeNoStyles *>(this)->TessellateImpl(mesh, &cs, ctx, s9g);
-
-    if (s9g && s9g->ImgAdjustments.size())
-    {
-        s9g->ComputeImgAdjustMatrices();
-        mesh->SetImgAdjustMatrices(s9g->ImgAdjustments);
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x0094A5E0_FUN_0094A5E0.cpp
-// FUNCTION: 0x0094A5E0
-void GFxConstShapeNoStyles::MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const
-{
-    cs->RemoveAll();
-    cs->SetCurveTolerance(tolerance);
-    cs->SetNonZeroFill((Flags2C & 8) != 0);
-    GFxSwfPathData::PathsIterator it = GetNativePathsIterator();
-    while (!it.IsFinished())
-    {
-        it.AddForTessellation(cs);
-    }
-}
-
 // FUNCTION: 0x00947B00
 bool GFxConstShapeNoStyles::IsEqualGeometryImpl(const GFxShapeBase *other) const
 {
@@ -1029,25 +884,16 @@ bool GFxConstShapeNoStyles::IsEqualGeometryImpl(const GFxShapeBase *other) const
     return true;
 }
 
-inline __declspec(noinline) void GFxSwfPathData::EdgesIterator::GetMoveXY(Float *px, Float *py)
-{
-    *px = (Float)pPathIter->MoveX;
-    *py = (Float)pPathIter->MoveY;
-    if (pPathIter->PathFlags & 0x80)
-    {
-        *px *= pPathIter->Sfactor;
-        *py *= pPathIter->Sfactor;
-    }
-}
-
 static __forceinline Float MinF(Float a, Float b)
 {
     return a < b ? a : b;
 }
+
 static __forceinline Float MaxF(Float a, Float b)
 {
     return a > b ? a : b;
 }
+
 static __forceinline void IncludePoint(GRectF *bounds, Float x, Float y)
 {
     bounds->Left = MinF(bounds->Left, x);
@@ -1055,11 +901,13 @@ static __forceinline void IncludePoint(GRectF *bounds, Float x, Float y)
     bounds->Right = MaxF(bounds->Right, x);
     bounds->Bottom = MaxF(bounds->Bottom, y);
 }
+
 static __forceinline Float Extremum(Float start, Float control, Float end)
 {
     Float denominator = (Float)(2.0 * control - start - end);
     return denominator == 0.0f ? -1.0f : (control - start) / denominator;
 }
+
 static __forceinline Float Lerp(Float start, Float end, Float t)
 {
     return start + (end - start) * t;
@@ -1117,6 +965,106 @@ void GFxConstShapeNoStyles::ComputeBoundImpl(GRectF *out) const
             path.ReadNextEdge();
         else
             BoundPath(out, path);
+    }
+}
+
+// FUNCTION: 0x0094A320
+void GFxPathData::PathsIterator::AddForTessellation(GCompoundShape *csArg)
+{
+    EdgesIterator itVar = GetEdgesIterator();
+
+    Float axVar, ayVar;
+    itVar.GetMoveXY(&axVar, &ayVar);
+    UInt fill0Var, fill1Var, lineVar;
+    GetStyles(&fill0Var, &fill1Var, &lineVar);
+    csArg->BeginPath(fill0Var - 1, fill1Var - 1, lineVar - 1, axVar, ayVar);
+
+    EdgesIterator::Edge edgeVar;
+    while (!itVar.IsFinished())
+    {
+        itVar.GetEdge(&edgeVar);
+        if (edgeVar.Curve)
+            csArg->AddCurve(edgeVar.Cx, edgeVar.Cy, edgeVar.Ax, edgeVar.Ay);
+        else
+            csArg->AddVertex(edgeVar.Ax, edgeVar.Ay);
+    }
+    AdvanceBy(itVar);
+}
+
+// From src/ThirdParty_Scaleform/0x0094A480_FUN_0094A480.cpp
+// FUNCTION: 0x0094A480
+void GFxConstShapeNoStyles::FUN_0094A480(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
+                                         GFxScale9GridInfo *s9g, Float margin) const
+{
+    GCompoundShape cs;
+    cs.SetCurveTolerance(tolerance);
+    cs.SetNonZeroFill((Flags2C & 8) != 0);
+
+    if (Flags2C & Flags_ValidBounds)
+        mesh->SetShapeBounds(Bound, margin);
+
+    if (s9g)
+    {
+        s9g->Compute();
+        if (Flags2C & Flags_ValidBounds)
+            mesh->SetShapeBounds(s9g->AdjustBounds(Bound), margin);
+    }
+
+    GFxSwfPathData::PathsIterator it = GetNativePathsIterator();
+    while (!it.IsFinished())
+    {
+        if (it.IsNewShape())
+        {
+            const_cast<GFxConstShapeNoStyles *>(this)->TessellateImpl(mesh, &cs, ctx, s9g);
+            cs.RemoveAll();
+            it.Skip();
+        }
+        else
+        {
+            it.AddForTessellation(&cs);
+        }
+    }
+    const_cast<GFxConstShapeNoStyles *>(this)->TessellateImpl(mesh, &cs, ctx, s9g);
+
+    if (s9g && s9g->ImgAdjustments.size())
+    {
+        s9g->ComputeImgAdjustMatrices();
+        mesh->SetImgAdjustMatrices(s9g->ImgAdjustments);
+    }
+}
+
+// From src/ThirdParty_Scaleform/0x0094A5E0_FUN_0094A5E0.cpp
+// FUNCTION: 0x0094A5E0
+void GFxConstShapeNoStyles::MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const
+{
+    cs->RemoveAll();
+    cs->SetCurveTolerance(tolerance);
+    cs->SetNonZeroFill((Flags2C & 8) != 0);
+    GFxSwfPathData::PathsIterator it = GetNativePathsIterator();
+    while (!it.IsFinished())
+    {
+        it.AddForTessellation(cs);
+    }
+}
+
+// FUNCTION: 0x0094C290
+void GFxPathPacker::LineToAbs(SInt xArg, SInt yArg)
+{
+    AddLineTo(xArg - Ex, yArg - Ey, 0);
+}
+
+// FUNCTION: 0x0094C2B0
+void GFxPathPacker::CurveToAbs(SInt cxArg, SInt cyArg, SInt axArg, SInt ayArg)
+{
+    AddCurve(cxArg - Ex, cyArg - Ey, axArg - cxArg, ayArg - cyArg, 0);
+}
+
+// FUNCTION: 0x0094C2E0
+void GFxPathPacker::ClosePath()
+{
+    if (Ex != Ax || Ey != Ay)
+    {
+        LineToAbs(Ax, Ay);
     }
 }
 
@@ -1180,4 +1128,60 @@ bool GFxConstShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, co
     if (s9g)
         s9g->Release();
     return result;
+}
+
+inline __declspec(noinline) void GFxSwfPathData::EdgesIterator::GetMoveXY(Float *px, Float *py)
+{
+    *px = (Float)pPathIter->MoveX;
+    *py = (Float)pPathIter->MoveY;
+    if (pPathIter->PathFlags & 0x80)
+    {
+        *px *= pPathIter->Sfactor;
+        *py *= pPathIter->Sfactor;
+    }
+}
+
+// FUNCTION: 0x0094CA60
+GFxPathPacker::GFxPathPacker()
+{
+    Reset();
+}
+
+// Initializes the resource and builds its rectangular outline.
+// From src/ThirdParty_Scaleform/0x0094CF30_FUN_0094CF30.cpp
+// FUNCTION: 0x0094CF30
+void GFxShapeWithStyles::SetToImage(GFxImageResource *pimageRes, bool smoothed)
+{
+    int width = (int)pimageRes->GetWidth();
+    int height = (int)pimageRes->GetHeight();
+
+    FillStyles.resize(1);
+    GMatrix2D matrix;
+    FillStyles[0].SetImageFill(smoothed ? GFxFill_ClippedSmoothImage : GFxFill_ClippedImage, pimageRes, matrix);
+
+    GRectF *r = &Bound;
+    Flags2C |= Flags_TexturedFill;
+    r->Left = 0.0f;
+    r->Top = 0.0f;
+    r->Right = Float(width * 20.0);
+    r->Bottom = Float(height * 20.0);
+    SetRectBoundsLocal(*r);
+    SetValidBoundsFlag(true);
+    MaxStrokeExtent = 0.0f;
+
+    StyleAllocator.SetDefaultPageSize(32);
+    Flags2C |= Flags_LocallyAllocated;
+
+    GFxPathPacker path;
+    path.SetFill0(0);
+    path.SetFill1(1);
+    path.SetLine(0);
+    path.SetMoveTo(0, 0);
+    int w = PixelsToTwips<int>(int(width));
+    path.AddLineTo(w, 0);
+    int h = PixelsToTwips<int>(int(height));
+    path.AddLineTo(0, h);
+    path.AddLineTo(-w, 0);
+    path.AddLineTo(0, -h);
+    path.Pack(&StyleAllocator, &Paths);
 }

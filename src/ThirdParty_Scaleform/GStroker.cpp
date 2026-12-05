@@ -1,6 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GStroker.h"
 
+// FUNCTION: 0x009CC770 GStrokeVertexType::CalcDistance
+
 // FUNCTION: 0x009CC7E0
 void GStrokePath::ClosePath(bool forceClosingArg)
 {
@@ -380,5 +382,3 @@ void GStroker::generateEquidistant(const GCompoundShape &srcShapeArg, int srcSty
         generateEquidistant(dstShapeArg, bothSidesArg);
     }
 }
-
-// FUNCTION: 0x009CC770 GStrokeVertexType::CalcDistance

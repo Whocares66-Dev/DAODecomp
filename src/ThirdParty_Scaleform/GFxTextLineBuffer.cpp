@@ -31,16 +31,7 @@ const GFxTextLineBuffer::Line *GFxTextLineBuffer::GetLine(UInt lineIdxArg) const
     return lineVar;
 }
 
-// FUNCTION: 0x009B0260 GFx_CalcHeightRatio<GMatrix2D>
-template <class Matrix> static Float GFx_CalcHeightRatio(const Matrix &matrix)
-{
-    Matrix mat2(matrix);
-    mat2.M_[0][2] = 0;
-    mat2.M_[1][2] = 0;
-    GPointF p01 = mat2.Transform(GPointF(0, 1));
-    GPointF p10 = mat2.Transform(GPointF(1, 0));
-    return fabsf(GMath2D::CalcLinePointDistance(0, 0, p10.x, p10.y, p01.x, p01.y));
-}
+// FUNCTION: 0x00922FC0 GFxTextHighlightInfo::GetTextColor
 
 #if defined(GFC_BUILD_DEBUG) && (defined(DEBUG_LINE_WIDTHS) || defined(DEBUG_VIS_RECT))
 static void DrawRect(GRenderer *prenderer, const GRenderer::Matrix &mat, const GRectF &rect, GColor color)
@@ -130,7 +121,6 @@ void GFxTextLineBuffer::CheckIntegrity() const
 }
 #endif
 
-// FUNCTION: 0x00922FC0 GFxTextHighlightInfo::GetTextColor
 // FUNCTION: 0x00923000 GFxTextHighlightInfo::GetUnderlineColor
 
 // FUNCTION: 0x00972550 GFxTextLineBuffer::GlyphEntry::GetFontSize
@@ -157,10 +147,6 @@ void (GFxTextLineBuffer::Line::*EmitSetLineBaseline)(Float) = &GFxTextLineBuffer
 Float (GFxTextLineBuffer::Line::*EmitGetLineDescent)() const = &GFxTextLineBuffer::Line::GetDescent;
 
 // FUNCTION: 0x009AF220 GFxTextLineBuffer::LineYOffsetComparator::Compare
-// FUNCTION: 0x009AF3F0 std::find_lower_bound<GFxTextLineBuffer::LineIndexComparator,std::garray<GFxTextLineBuffer::Line *>,unsigned int>
-// FUNCTION: 0x009AF480 std::find_lower_bound<GFxTextLineBuffer::LineYOffsetComparator,std::garray<GFxTextLineBuffer::Line *>,float>
-// FUNCTION: 0x009AF820 std::find_nearest_index_in_sorted_array<GFxTextLineBuffer::LineIndexComparator,std::garray<GFxTextLineBuffer::Line *>,unsigned int>
-// FUNCTION: 0x009AF850 std::find_nearest_index_in_sorted_array<GFxTextLineBuffer::LineYOffsetComparator,std::garray<GFxTextLineBuffer::Line *>,float>
 
 // FUNCTION: 0x009AF2A0
 GFxTextLineBuffer::Line *GFxTextLineBuffer::TextLineAllocator::AllocLine(UInt sizeArg,
@@ -229,6 +215,10 @@ void GFxTextLineBuffer::SetFirstVisibleLine(UInt lineArg)
     Geom.FirstVisibleLinePos = lineArg;
     InvalidateCache();
 }
+
+// FUNCTION: 0x009AF3F0 std::find_lower_bound<GFxTextLineBuffer::LineIndexComparator,std::garray<GFxTextLineBuffer::Line *>,unsigned int>
+
+// FUNCTION: 0x009AF480 std::find_lower_bound<GFxTextLineBuffer::LineYOffsetComparator,std::garray<GFxTextLineBuffer::Line *>,float>
 
 // FUNCTION: 0x009AF4E0
 GFxTextLineBuffer::Line *GFxTextLineBuffer::GetLine(UInt lineIdxArg)
@@ -333,16 +323,11 @@ void GFx_RecalculateRectToFit16Bit(GRenderer::Matrix &matrixArg, const GRectF &s
     destRectArg->SetHeight(heightVar);
 }
 
+// FUNCTION: 0x009AF820 std::find_nearest_index_in_sorted_array<GFxTextLineBuffer::LineIndexComparator,std::garray<GFxTextLineBuffer::Line *>,unsigned int>
+
+// FUNCTION: 0x009AF850 std::find_nearest_index_in_sorted_array<GFxTextLineBuffer::LineYOffsetComparator,std::garray<GFxTextLineBuffer::Line *>,float>
+
 // FUNCTION: 0x009AF880 GFxLineBufferGeometry::GFxLineBufferGeometry
-
-#pragma inline_depth(0)
-
-void ConstructLineBufferGeometry(void *storage)
-{
-    ::new (storage) GFxLineBufferGeometry;
-}
-
-#pragma inline_depth()
 
 // FUNCTION: 0x009AF8E0
 bool GFxTextLineBuffer::DrawMask(GFxDisplayContext &contextArg, const GRenderer::Matrix &matArg, const GRectF &rectArg,
@@ -403,6 +388,13 @@ bool GFxTextLineBuffer::DrawMask(GFxDisplayContext &contextArg, const GRenderer:
     return true;
 }
 
+#pragma inline_depth(0)
+void ConstructLineBufferGeometry(void *storage)
+{
+    ::new (storage) GFxLineBufferGeometry;
+}
+
+#pragma inline_depth()
 // FUNCTION: 0x009AFA30
 void GFxTextLineBuffer::DrawUnderline(Float offxArg, Float offyArg, Float singleUnderlineHeightArg,
                                       Float singlePointWidthArg, const GRectF &hscrolledViewRectArg, SInt lineLengthArg,
@@ -524,6 +516,17 @@ GFxTextLineBuffer::Iterator GFxTextLineBuffer::FindLineAtYOffset(Float yoffArg)
         }
     }
     return Iterator();
+}
+
+// FUNCTION: 0x009B0260 GFx_CalcHeightRatio<GMatrix2D>
+template <class Matrix> static Float GFx_CalcHeightRatio(const Matrix &matrix)
+{
+    Matrix mat2(matrix);
+    mat2.M_[0][2] = 0;
+    mat2.M_[1][2] = 0;
+    GPointF p01 = mat2.Transform(GPointF(0, 1));
+    GPointF p10 = mat2.Transform(GPointF(1, 0));
+    return fabsf(GMath2D::CalcLinePointDistance(0, 0, p10.x, p10.y, p01.x, p01.y));
 }
 
 // FUNCTION: 0x009B03A0

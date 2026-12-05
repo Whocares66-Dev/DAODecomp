@@ -451,6 +451,49 @@ GFxFontDataCompactedGfx::GFxFontDataCompactedGfx() : CompactedFont(Container)
 {
 }
 
+template <> UInt GFxCompactedFont<GPodVector<UByte> >::AcquireFont(UInt startPos);
+
+// From src/ThirdParty_Scaleform/0x00961180_FUN_00961180.cpp
+// FUNCTION: 0x00961180
+template <> UInt GFxCompactedFont<GPodBVector<UByte, 12> >::AcquireFont(UInt startPos)
+{
+    if (Decoder.Data->size() < startPos + 15)
+        return 0;
+
+    UInt nameLen = 0;
+    while ((*Decoder.Data)[startPos + nameLen])
+        ++nameLen;
+    Name.allocate(nameLen + 1);
+    for (UInt i = 0; i < Name.size(); ++i)
+        Name[i] = (*Decoder.Data)[startPos + i];
+
+    UInt pos = startPos + Name.size();
+    Flags = Decoder.ReadUInt16fixlen(pos);
+    pos += 2;
+    NominalSize = Decoder.ReadUInt16fixlen(pos);
+    pos += 2;
+    Ascent = Float(Decoder.ReadSInt16fixlen(pos));
+    pos += 2;
+    Descent = Float(Decoder.ReadSInt16fixlen(pos));
+    pos += 2;
+    Leading = Float(Decoder.ReadSInt16fixlen(pos));
+    pos += 2;
+    UInt count = Decoder.ReadUInt32fixlen(pos);
+    NumGlyphs = count;
+    pos += 4;
+    pos += Decoder.ReadUInt32fixlen(pos) + 4;
+    GlyphTableOffset = pos;
+    pos += count * 8;
+    pos += Decoder.ReadUInt30(pos, &NumKerningPairs);
+    KerningTablePos = pos;
+    return pos + NumKerningPairs * 6 - startPos;
+}
+
+enum
+{
+    GFx_CompactedFontBufSize = 4096
+};
+
 // FUNCTION: 0x009613D0
 template <> UInt GFxCompactedFont<GPodVector<UByte> >::AcquireFont(UInt startPos)
 {
@@ -484,11 +527,6 @@ template <> UInt GFxCompactedFont<GPodVector<UByte> >::AcquireFont(UInt startPos
     KerningTablePos = pos;
     return pos + NumKerningPairs * 6 - startPos;
 }
-
-enum
-{
-    GFx_CompactedFontBufSize = 4096
-};
 
 // Reads size bytes of the stream into data through the buffer buf.
 static __forceinline void GFx_ReadCompactedFontData(GPodVector<UByte> &data, GFxStream *in, UInt size, UByte *buf)
@@ -531,42 +569,6 @@ void GFxFontDataCompactedGfx::Read(GFxLoadProcess *load, const GFxTagInfo &tag)
     Flags = CompactedFont.GetFontFlags();
     if (buf)
         GFREE(buf);
-}
-
-// From src/ThirdParty_Scaleform/0x00961180_FUN_00961180.cpp
-// FUNCTION: 0x00961180
-template <> UInt GFxCompactedFont<GPodBVector<UByte, 12> >::AcquireFont(UInt startPos)
-{
-    if (Decoder.Data->size() < startPos + 15)
-        return 0;
-
-    UInt nameLen = 0;
-    while ((*Decoder.Data)[startPos + nameLen])
-        ++nameLen;
-    Name.allocate(nameLen + 1);
-    for (UInt i = 0; i < Name.size(); ++i)
-        Name[i] = (*Decoder.Data)[startPos + i];
-
-    UInt pos = startPos + Name.size();
-    Flags = Decoder.ReadUInt16fixlen(pos);
-    pos += 2;
-    NominalSize = Decoder.ReadUInt16fixlen(pos);
-    pos += 2;
-    Ascent = Float(Decoder.ReadSInt16fixlen(pos));
-    pos += 2;
-    Descent = Float(Decoder.ReadSInt16fixlen(pos));
-    pos += 2;
-    Leading = Float(Decoder.ReadSInt16fixlen(pos));
-    pos += 2;
-    UInt count = Decoder.ReadUInt32fixlen(pos);
-    NumGlyphs = count;
-    pos += 4;
-    pos += Decoder.ReadUInt32fixlen(pos) + 4;
-    GlyphTableOffset = pos;
-    pos += count * 8;
-    pos += Decoder.ReadUInt30(pos, &NumKerningPairs);
-    KerningTablePos = pos;
-    return pos + NumKerningPairs * 6 - startPos;
 }
 
 // Executes the event associated with the supplied key.

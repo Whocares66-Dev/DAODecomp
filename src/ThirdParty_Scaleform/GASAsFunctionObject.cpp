@@ -11,6 +11,16 @@
 
 // From src/ThirdParty_Scaleform/0x009811A0_FUN_009811A0.cpp
 
+// From src/ThirdParty_Scaleform/0x00981120_FUN_00981120.cpp
+// FUNCTION: 0x00981120
+GFxASCharacter *GASAsFunctionObject::GetTargetCharacter() throw()
+{
+    GPtr<GFxMovieRoot> proot = pRoot;
+    if (proot)
+        return TargetHandle->ResolveCharacter(proot);
+    return 0;
+}
+
 // FUNCTION: 0x009811A0
 GASEnvironment *GASAsFunctionObject::GetEnvironment(const GASFnCall &fn, GPtr<GFxASCharacter> *ptargetCh) throw()
 {
@@ -24,11 +34,6 @@ GASEnvironment *GASAsFunctionObject::GetEnvironment(const GASFnCall &fn, GPtr<GF
         penv = fn.Env;
     return penv;
 }
-
-// Members release themselves: the argument specs, the with-stack, the action
-// buffer, the target handle and the root reference, in that order (implicitly
-// generated destructor, emitted via GASAsFunctionObject's vftable).
-// FUNCTION: 0x00981AE0 GASAsFunctionObject::~GASAsFunctionObject
 
 // From src/ThirdParty_Scaleform/0x00981970_FUN_00981970.cpp
 // FUNCTION: 0x00981970
@@ -53,15 +58,10 @@ GASObject *GASAsFunctionObject::CreateNewObject(GASEnvironment *penv) const thro
     return new GASObject(penv);
 }
 
-// From src/ThirdParty_Scaleform/0x00981120_FUN_00981120.cpp
-// FUNCTION: 0x00981120
-GFxASCharacter *GASAsFunctionObject::GetTargetCharacter() throw()
-{
-    GPtr<GFxMovieRoot> proot = pRoot;
-    if (proot)
-        return TargetHandle->ResolveCharacter(proot);
-    return 0;
-}
+// Members release themselves: the argument specs, the with-stack, the action
+// buffer, the target handle and the root reference, in that order (implicitly
+// generated destructor, emitted via GASAsFunctionObject's vftable).
+// FUNCTION: 0x00981AE0 GASAsFunctionObject::~GASAsFunctionObject
 
 static __forceinline int MinInt(int a, int b)
 {

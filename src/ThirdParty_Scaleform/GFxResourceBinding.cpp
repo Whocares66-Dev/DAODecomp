@@ -40,16 +40,6 @@ void GFxResourceBinding::Destroy()
     }
 }
 
-// FUNCTION: 0x0091DA20
-GFxResourceBinding::~GFxResourceBinding()
-{
-    Destroy();
-}
-
-// FUNCTION: 0x00922F10 GFxResourceBinding::GetResourceData
-extern GFxResourceBindData (GFxResourceBinding::*const EmitResourceData)(const GFxResourceHandle &) =
-    &GFxResourceBinding::GetResourceData;
-
 // From src/ThirdParty_Scaleform/0x0091D8C0_FUN_0091D8C0.cpp
 // FUNCTION: 0x0091D8C0
 void GFxResourceBinding::SetBindData(UInt index, const GFxResourceBindData &value)
@@ -90,6 +80,12 @@ void GFxResourceBinding::SetBindData(UInt index, const GFxResourceBindData &valu
     ResourceLock.Unlock();
 }
 
+// FUNCTION: 0x0091DA20
+GFxResourceBinding::~GFxResourceBinding()
+{
+    Destroy();
+}
+
 bool FUN_0090C600(GFxString *);
 
 // From src/ThirdParty_Scaleform/0x0091DCE0_FUN_0091DCE0.cpp
@@ -100,3 +96,7 @@ void GFxLoadStates::SetRelativePathForDataDef(GFxMovieDataDef *pdef)
     if (!FUN_0090C600(&RelativePath))
         RelativePath.Clear();
 }
+
+// FUNCTION: 0x00922F10 GFxResourceBinding::GetResourceData
+extern GFxResourceBindData (GFxResourceBinding::*const EmitResourceData)(const GFxResourceHandle &) =
+    &GFxResourceBinding::GetResourceData;

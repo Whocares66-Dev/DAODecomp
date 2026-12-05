@@ -9,6 +9,8 @@
 #include "gfx/GASStyleSheetProto.h"
 #include "GFxLoadCSSTask.h"
 
+// FUNCTION: 0x0094D2A0 GFxASCharacter::SetNoAdvanceLocalFlag
+
 // FUNCTION: 0x0094D3D0
 GFxLoadQueueEntryMT::GFxLoadQueueEntryMT(GFxLoadQueueEntry *pqueueEntry, GFxMovieRoot *pmovieRoot)
 {
@@ -18,13 +20,45 @@ GFxLoadQueueEntryMT::GFxLoadQueueEntryMT(GFxLoadQueueEntry *pqueueEntry, GFxMovi
     pQueueEntry = pqueueEntry;
 }
 
+// FUNCTION: 0x0094F790
+bool GFxLoadQueueEntryMT_LoadMovie::IsPreloadingFinished()
+{
+    return pPreloadTask->IsDone();
+}
+
+// FUNCTION: 0x0094F8B0
+bool GFxLoadQueueEntryMT_LoadXML::LoadFinished()
+{
+    if (!pQueueEntry->Canceled)
+    {
+        if (!static_cast<GFxLoadXMLTask *>(pTask.GetPtr())->IsDone())
+            return false;
+        GASEnvironment *penv = pMovieRoot->pLevel0Movie->GetASEnvironment();
+        static_cast<GFxXMLFileLoader *>(pQueueEntry->XMLHolder.Loader.GetPtr())
+            ->InitASXml(penv, pQueueEntry->XMLHolder.ASObj.ToObject(penv));
+    }
+    return true;
+}
+
+// FUNCTION: 0x0094FA50
+bool GFxLoadQueueEntryMT_LoadCSS::LoadFinished()
+{
+    if (!pQueueEntry->Canceled)
+    {
+        if (!static_cast<GFxLoadCSSTask *>(pTask.GetPtr())->IsDone())
+            return false;
+        GASEnvironment *penv = pMovieRoot->pLevel0Movie->GetASEnvironment();
+        static_cast<GFxASCSSFileLoader *>(pQueueEntry->CSSHolder.Loader.GetPtr())
+            ->Init(penv, pQueueEntry->CSSHolder.ASObj.ToObject(penv));
+    }
+    return true;
+}
+
 // FUNCTION: 0x00953A10
 GFxLoadQueueEntryMT::~GFxLoadQueueEntryMT()
 {
     delete pQueueEntry;
 }
-
-// FUNCTION: 0x009552A0 GFxLoadQueueEntryMT::`scalar deleting destructor'
 
 // FUNCTION: 0x00953A30
 GFxLoadQueueEntryMT_LoadMovie::GFxLoadQueueEntryMT_LoadMovie(GFxLoadQueueEntry *entry, GFxMovieRoot *root)
@@ -62,12 +96,76 @@ GFxLoadQueueEntryMT_LoadMovie::~GFxLoadQueueEntryMT_LoadMovie()
 {
 }
 
+// FUNCTION: 0x00953BF0
+GFxLoadQueueEntryMT_LoadVars::GFxLoadQueueEntryMT_LoadVars(GFxLoadQueueEntry *pqueueEntry, GFxMovieRoot *pmovieRoot)
+    : GFxLoadQueueEntryMT(pqueueEntry, pmovieRoot)
+{
+    pLoadStates = *new GFxLoadStates(pMovieRoot->pLevel0Def->pLoaderImpl, pMovieRoot->GetSharedImpl());
+    GFxString level0Path;
+    pMovieRoot->GetLevel0Path(&level0Path);
+    pTask = *new GFxLoadVarsTask(pLoadStates, level0Path, pqueueEntry->URL);
+    pMovieRoot->GetTaskManager()->AddTask(pTask);
+}
+
+// FUNCTION: 0x00953D20
+GFxLoadQueueEntryMT_LoadVars::~GFxLoadQueueEntryMT_LoadVars()
+{
+}
+
+// FUNCTION: 0x00953D60
+GFxLoadQueueEntryMT_LoadXML::GFxLoadQueueEntryMT_LoadXML(GFxLoadQueueEntry *pqueueEntry, GFxMovieRoot *pmovieRoot)
+    : GFxLoadQueueEntryMT(pqueueEntry, pmovieRoot)
+{
+    pLoadStates = *new GFxLoadStates(pMovieRoot->pLevel0Def->pLoaderImpl, pMovieRoot->GetSharedImpl());
+    GFxString level0Path;
+    pMovieRoot->GetLevel0Path(&level0Path);
+    pTask = *new GFxLoadXMLTask(pLoadStates, level0Path, pqueueEntry->URL, pqueueEntry->XMLHolder);
+    pMovieRoot->GetTaskManager()->AddTask(static_cast<GFxLoadXMLTask *>(pTask.GetPtr()));
+}
+
+// FUNCTION: 0x00953EB0
+GFxLoadQueueEntryMT_LoadXML::~GFxLoadQueueEntryMT_LoadXML()
+{
+}
+
+// FUNCTION: 0x00953EF0
+GFxLoadQueueEntryMT_LoadCSS::GFxLoadQueueEntryMT_LoadCSS(GFxLoadQueueEntry *pqueueEntry, GFxMovieRoot *pmovieRoot)
+    : GFxLoadQueueEntryMT(pqueueEntry, pmovieRoot)
+{
+    pLoadStates = *new GFxLoadStates(pMovieRoot->pLevel0Def->pLoaderImpl, pMovieRoot->GetSharedImpl());
+    GFxString level0Path;
+    pMovieRoot->GetLevel0Path(&level0Path);
+    pTask = *new GFxLoadCSSTask(pLoadStates, level0Path, pqueueEntry->URL, pqueueEntry->CSSHolder);
+    pMovieRoot->GetTaskManager()->AddTask(static_cast<GFxLoadCSSTask *>(pTask.GetPtr()));
+}
+
+// FUNCTION: 0x00954040
+GFxLoadQueueEntryMT_LoadCSS::~GFxLoadQueueEntryMT_LoadCSS()
+{
+}
+
+// FUNCTION: 0x009552A0 GFxLoadQueueEntryMT::`scalar deleting destructor'
+
 // FUNCTION: 0x009552C0 GFxLoadQueueEntryMT_LoadMovie::`scalar deleting destructor'
 
-// FUNCTION: 0x0094F790
-bool GFxLoadQueueEntryMT_LoadMovie::IsPreloadingFinished()
+// FUNCTION: 0x009552E0 GFxLoadQueueEntryMT_LoadVars::`scalar deleting destructor'
+
+// FUNCTION: 0x00955300 GFxLoadQueueEntryMT_LoadXML::`scalar deleting destructor'
+
+// FUNCTION: 0x00955320 GFxLoadQueueEntryMT_LoadCSS::`scalar deleting destructor'
+
+// FUNCTION: 0x00956590
+bool GFxLoadQueueEntryMT_LoadVars::LoadFinished()
 {
-    return pPreloadTask->IsDone();
+    GFxString data;
+    SInt fileLen;
+    bool succeeded;
+    if (!pTask->GetData(&data, &fileLen, &succeeded))
+        return false;
+    if (!succeeded && pQueueEntry->LoadVarsHolder.GetType() == GASValue::OBJECT)
+        pQueueEntry->LoadVarsHolder.DropRefs();
+    pMovieRoot->LoadVars(pQueueEntry, pLoadStates, data, fileLen);
+    return true;
 }
 
 // FUNCTION: 0x00958780
@@ -235,102 +333,4 @@ bool GFxLoadQueueEntryMT_LoadMovie::LoadFinished()
     }
 
     return false;
-}
-
-// FUNCTION: 0x0094D2A0 GFxASCharacter::SetNoAdvanceLocalFlag
-
-// FUNCTION: 0x0094F8B0
-bool GFxLoadQueueEntryMT_LoadXML::LoadFinished()
-{
-    if (!pQueueEntry->Canceled)
-    {
-        if (!static_cast<GFxLoadXMLTask *>(pTask.GetPtr())->IsDone())
-            return false;
-        GASEnvironment *penv = pMovieRoot->pLevel0Movie->GetASEnvironment();
-        static_cast<GFxXMLFileLoader *>(pQueueEntry->XMLHolder.Loader.GetPtr())
-            ->InitASXml(penv, pQueueEntry->XMLHolder.ASObj.ToObject(penv));
-    }
-    return true;
-}
-
-// FUNCTION: 0x00953D60
-GFxLoadQueueEntryMT_LoadXML::GFxLoadQueueEntryMT_LoadXML(GFxLoadQueueEntry *pqueueEntry, GFxMovieRoot *pmovieRoot)
-    : GFxLoadQueueEntryMT(pqueueEntry, pmovieRoot)
-{
-    pLoadStates = *new GFxLoadStates(pMovieRoot->pLevel0Def->pLoaderImpl, pMovieRoot->GetSharedImpl());
-    GFxString level0Path;
-    pMovieRoot->GetLevel0Path(&level0Path);
-    pTask = *new GFxLoadXMLTask(pLoadStates, level0Path, pqueueEntry->URL, pqueueEntry->XMLHolder);
-    pMovieRoot->GetTaskManager()->AddTask(static_cast<GFxLoadXMLTask *>(pTask.GetPtr()));
-}
-
-// FUNCTION: 0x00953EB0
-GFxLoadQueueEntryMT_LoadXML::~GFxLoadQueueEntryMT_LoadXML()
-{
-}
-
-// FUNCTION: 0x00955300 GFxLoadQueueEntryMT_LoadXML::`scalar deleting destructor'
-
-// FUNCTION: 0x0094FA50
-bool GFxLoadQueueEntryMT_LoadCSS::LoadFinished()
-{
-    if (!pQueueEntry->Canceled)
-    {
-        if (!static_cast<GFxLoadCSSTask *>(pTask.GetPtr())->IsDone())
-            return false;
-        GASEnvironment *penv = pMovieRoot->pLevel0Movie->GetASEnvironment();
-        static_cast<GFxASCSSFileLoader *>(pQueueEntry->CSSHolder.Loader.GetPtr())
-            ->Init(penv, pQueueEntry->CSSHolder.ASObj.ToObject(penv));
-    }
-    return true;
-}
-
-// FUNCTION: 0x00953EF0
-GFxLoadQueueEntryMT_LoadCSS::GFxLoadQueueEntryMT_LoadCSS(GFxLoadQueueEntry *pqueueEntry, GFxMovieRoot *pmovieRoot)
-    : GFxLoadQueueEntryMT(pqueueEntry, pmovieRoot)
-{
-    pLoadStates = *new GFxLoadStates(pMovieRoot->pLevel0Def->pLoaderImpl, pMovieRoot->GetSharedImpl());
-    GFxString level0Path;
-    pMovieRoot->GetLevel0Path(&level0Path);
-    pTask = *new GFxLoadCSSTask(pLoadStates, level0Path, pqueueEntry->URL, pqueueEntry->CSSHolder);
-    pMovieRoot->GetTaskManager()->AddTask(static_cast<GFxLoadCSSTask *>(pTask.GetPtr()));
-}
-
-// FUNCTION: 0x00954040
-GFxLoadQueueEntryMT_LoadCSS::~GFxLoadQueueEntryMT_LoadCSS()
-{
-}
-
-// FUNCTION: 0x00955320 GFxLoadQueueEntryMT_LoadCSS::`scalar deleting destructor'
-
-// FUNCTION: 0x00953BF0
-GFxLoadQueueEntryMT_LoadVars::GFxLoadQueueEntryMT_LoadVars(GFxLoadQueueEntry *pqueueEntry, GFxMovieRoot *pmovieRoot)
-    : GFxLoadQueueEntryMT(pqueueEntry, pmovieRoot)
-{
-    pLoadStates = *new GFxLoadStates(pMovieRoot->pLevel0Def->pLoaderImpl, pMovieRoot->GetSharedImpl());
-    GFxString level0Path;
-    pMovieRoot->GetLevel0Path(&level0Path);
-    pTask = *new GFxLoadVarsTask(pLoadStates, level0Path, pqueueEntry->URL);
-    pMovieRoot->GetTaskManager()->AddTask(pTask);
-}
-
-// FUNCTION: 0x00953D20
-GFxLoadQueueEntryMT_LoadVars::~GFxLoadQueueEntryMT_LoadVars()
-{
-}
-
-// FUNCTION: 0x009552E0 GFxLoadQueueEntryMT_LoadVars::`scalar deleting destructor'
-
-// FUNCTION: 0x00956590
-bool GFxLoadQueueEntryMT_LoadVars::LoadFinished()
-{
-    GFxString data;
-    SInt fileLen;
-    bool succeeded;
-    if (!pTask->GetData(&data, &fileLen, &succeeded))
-        return false;
-    if (!succeeded && pQueueEntry->LoadVarsHolder.GetType() == GASValue::OBJECT)
-        pQueueEntry->LoadVarsHolder.DropRefs();
-    pMovieRoot->LoadVars(pQueueEntry, pLoadStates, data, fileLen);
-    return true;
 }

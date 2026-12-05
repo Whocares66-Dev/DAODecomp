@@ -2,6 +2,18 @@
 #include "gfx/GFxFontCompactor.h"
 #include "gfx/GFxFontResource.h"
 
+// FUNCTION: 0x0042F950
+UInt GFxFontDataCompactedSwf::GetGlyphShapeCount() const
+{
+    return GlyphCount;
+}
+
+// FUNCTION: 0x0095DD90
+bool GFxFontDataCompactedSwf::HasVectorOrRasterGlyphs() const
+{
+    return GlyphCount != 0;
+}
+
 // FUNCTION: 0x00960060
 GFxFontDataCompactedSwf::~GFxFontDataCompactedSwf()
 {
@@ -77,18 +89,6 @@ static GRectF *ScaleGlyphBounds(const GFxFontDataCompactedSwf *font, UInt glyphI
     prect->Right = (Float)(prect->Right * 1024.0 / nominal);
     prect->Bottom = (Float)(prect->Bottom * 1024.0 / nominal);
     return prect;
-}
-
-// FUNCTION: 0x0042F950
-UInt GFxFontDataCompactedSwf::GetGlyphShapeCount() const
-{
-    return GlyphCount;
-}
-
-// FUNCTION: 0x0095DD90
-bool GFxFontDataCompactedSwf::HasVectorOrRasterGlyphs() const
-{
-    return GlyphCount != 0;
 }
 
 // FUNCTION: 0x009619F0

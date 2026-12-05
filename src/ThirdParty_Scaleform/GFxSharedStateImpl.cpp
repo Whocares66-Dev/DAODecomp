@@ -8,6 +8,15 @@
 
 // FUNCTION: 0x00914EF0 std::ghashset_cached_entry::clear
 
+template <> void GTL::ghash_set<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp>::check_expand();
+
+// From src/ThirdParty_Scaleform/0x00914F10_FUN_00914F10.cpp
+// FUNCTION: 0x00914F10 std::ghash_set::add
+void EmitGFxSharedStateImplAdd(GFxSharedStateImpl *state, GFxState::StateType st, GFxState *pstate)
+{
+    state->GFxSharedStateImpl::SetState(st, pstate);
+}
+
 // FUNCTION: 0x009151B0 std::ghash_set::clear
 template void GTL::ghash_set<GFxSharedStateImpl::StatePtr, GFxSharedStateImpl::StatePtrHashOp>::clear();
 
@@ -31,8 +40,11 @@ inline __declspec(noinline) void GTL::ghash_set<GFxSharedStateImpl::StatePtr,
 }
 
 // FUNCTION: 0x009153A0 GFxSharedStateImpl::GFxSharedStateImpl
+
 // FUNCTION: 0x00915420 [thunk]:GFxSharedStateImpl::`vector deleting destructor'
+
 // FUNCTION: 0x00915430 [thunk]:GFxSharedStateImpl::`vector deleting destructor'
+
 // FUNCTION: 0x00915440 std::ghash_set::find_index_core
 
 // FUNCTION: 0x009154A0 std::ghash_set::find_index_core
@@ -48,11 +60,4 @@ inline __declspec(noinline) void GTL::ghash_set<GFxSharedStateImpl::StatePtr,
 GFxSharedStateImpl *EmitGFxSharedStateImpl(void *where, GFxSharedStateImpl *delegate)
 {
     return ::new (where) GFxSharedStateImpl(delegate);
-}
-
-// From src/ThirdParty_Scaleform/0x00914F10_FUN_00914F10.cpp
-// FUNCTION: 0x00914F10 std::ghash_set::add
-void EmitGFxSharedStateImplAdd(GFxSharedStateImpl *state, GFxState::StateType st, GFxState *pstate)
-{
-    state->GFxSharedStateImpl::SetState(st, pstate);
 }

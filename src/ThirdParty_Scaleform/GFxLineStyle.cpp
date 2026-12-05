@@ -23,6 +23,8 @@ void GFxLineStyle::Apply(GRenderer *prenderer) const
     prenderer->LineStyleColor(Color);
 }
 
+// FUNCTION: 0x009CFA00 GFxLineStyle::`scalar deleting destructor'
+
 // FUNCTION: 0x009CFAF0
 void GFxLineStyle::Read(GFxLoadProcess *load, GFxTagType tagType)
 {
@@ -64,5 +66,3 @@ GFxLineStyle::GFxLineStyle(const GFxLineStyle &other)
     pComplexFill = 0;
     *this = other;
 }
-
-// FUNCTION: 0x009CFA00 GFxLineStyle::`scalar deleting destructor'

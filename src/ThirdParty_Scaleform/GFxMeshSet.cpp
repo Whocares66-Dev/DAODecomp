@@ -25,25 +25,136 @@
 #include <string.h>
 
 // FUNCTION: 0x00946FD0 std::garray_base<GMatrix2D,std::garray<GMatrix2D> >::reserve
-// FUNCTION: 0x009D0D60 std::garray_base<GFxCachedStroke,std::garray<GFxCachedStroke> >::reserve
-// FUNCTION: 0x009D0E80 GStrokerAA::GStrokerAA
-// FUNCTION: 0x009D0F00 GTessellator::GTessellator
-// FUNCTION: 0x009D11F0 GTessellator::~GTessellator
-// FUNCTION: 0x009D1820 std::garray<unsigned short>::resize_impl
-// FUNCTION: 0x009D1890 std::garray<GFxMeshSet::MeshSubShape>::resize_impl
-// FUNCTION: 0x009D38E0 std::garray<GFxMesh>::resize_impl
+
+// From src/ThirdParty_Scaleform/0x009D0750_FUN_009D0750.cpp
+// FUNCTION: 0x009D0750
+void GFxCachedStroke::BoundCheckPoint(GPointF *ppt, Float sx, Float sy)
+{
+    GUNUSED2(sx, sy);
+    if (fabs(ppt->x) > 32767.0)
+        ppt->x = ppt->x > 32767.0f ? 32767.0f : -32768.0f;
+    if (fabs(ppt->y) > 32767.0)
+        ppt->y = ppt->y > 32767.0f ? 32767.0f : -32768.0f;
+}
+
+// From src/ThirdParty_Scaleform/0x009D07F0_FUN_009D07F0.cpp
+// FUNCTION: 0x009D07F0
+void GFxMeshSet::SetScale9GridKey(const Float *key, GFxCharacter *inst)
+{
+    if (Scale9GridKey == 0)
+        Scale9GridKey = (Float *)GALLOC(sizeof(Float) * GFxScale9GridInfo::KeySize);
+    for (UInt i = 0; i < GFxScale9GridInfo::KeySize; ++i)
+        Scale9GridKey[i] = key[i];
+    pInstance = inst;
+}
+
+// From src/ThirdParty_Scaleform/0x009D0900_FUN_009D0900.cpp
+// FUNCTION: 0x009D0900
+bool GFxMeshSet::Scale9GridFits(const Float *key) const
+{
+    if (!Scale9GridKey)
+        return false;
+    return memcmp(Scale9GridKey, key, GFxScale9GridInfo::KeySize * sizeof(Float)) == 0;
+}
+
+extern const float DAT_00B55020;
+
+static __forceinline Float absval(Float x)
+{
+    return x >= 0.0f ? x : -x;
+}
+
+static __forceinline Float maxval(Float x, Float y)
+{
+    return x < y ? y : x;
+}
+
+// From src/ThirdParty_Scaleform/0x009D0B40_FUN_009D0B40.cpp
+// FUNCTION: 0x009D0B40
+void GFxMeshSet::SetShapeBounds(const GRectF &r, Float strokeExtent)
+{
+    Float a = absval(r.Bottom);
+    Float b = absval(r.Top);
+    Float c = maxval(a, b);
+    Float d = absval(r.Right);
+    Float e = absval(r.Left);
+    Float f = maxval(d, e);
+    Float z = maxval(c, f);
+    if (z < 0.01f)
+    {
+        (volatile Float &)ScaleMultiplier = 1.0f;
+        ScaleMultiplierInv = 1.0f / (volatile Float &)ScaleMultiplier;
+        return;
+    }
+    Float m = (Float)(strokeExtent + strokeExtent + 50.0 + 20.0);
+    m = (Float)(m < 2000.0 ? (double)DAT_00B55020 : (double)m);
+    z += m;
+    (volatile Float &)ScaleMultiplier = (Float)(32766.0 / z);
+    ScaleMultiplierInv = 1.0f / (volatile Float &)ScaleMultiplier;
+}
 
 // FUNCTION: 0x009D0C90 GPodBVector<GTessellator::TriangleType,10>::~GPodBVector
 
+// FUNCTION: 0x009D0D60 std::garray_base<GFxCachedStroke,std::garray<GFxCachedStroke> >::reserve
+
 // FUNCTION: 0x009D0DF0 std::garray_base<GFxTexture9Grid>::reserve
 template void GTL::garray_base<GFxTexture9Grid, GTL::garray<GFxTexture9Grid> >::reserve(UPInt);
+
+// FUNCTION: 0x009D0E80 GStrokerAA::GStrokerAA
+
+// FUNCTION: 0x009D0F00 GTessellator::GTessellator
+
+// FUNCTION: 0x009D11F0 GTessellator::~GTessellator
 
 // FUNCTION: 0x009D1350 GFxTexture9Grid::operator=
 static GFxTexture9Grid &(GFxTexture9Grid::*const EmitTexture9GridAssign)(const GFxTexture9Grid &) =
     &GFxTexture9Grid::operator=;
 
+// FUNCTION: 0x009D1820 std::garray<unsigned short>::resize_impl
+
+// FUNCTION: 0x009D1890 std::garray<GFxMeshSet::MeshSubShape>::resize_impl
+
 // FUNCTION: 0x009D1930 std::garray::resize_impl
 template void GTL::garray<GMatrix2D>::resize_impl(UPInt);
+
+// From src/ThirdParty_Scaleform/0x009D19D0_FUN_009D19D0.cpp
+// FUNCTION: 0x009D19D0 std::garray<GFxTexture9Grid>::resize_impl
+template void GTL::garray<GFxTexture9Grid>::resize_impl(size_t newSize);
+
+// From src/ThirdParty_Scaleform/0x009D1B50_FUN_009D1B50.cpp
+// FUNCTION: 0x009D1B50
+void GFxCachedStroke::AddShapePathVertices(const GCompoundShape &shape, UInt pathIndex, Float scaleMultiplier)
+{
+    const GCompoundShape::SPath &path = shape.GetPath(pathIndex);
+    UPInt baseIdx = Coords.size();
+    if (baseIdx == 0)
+        Style = path.GetLineStyle();
+    UInt numVerts = path.GetNumVertices();
+    UInt n = numVerts * 2;
+    Coords.resize(baseIdx + n);
+    for (UInt i = 0; i < numVerts; ++i)
+    {
+        Coords[baseIdx + i * 2] = (SInt16)(path.GetVertex(i).x * scaleMultiplier);
+        Coords[baseIdx + i * 2 + 1] = (SInt16)(path.GetVertex(i).y * scaleMultiplier);
+    }
+    CoordCounts.push_back(n);
+}
+
+// From src/ThirdParty_Scaleform/0x009D1C70_FUN_009D1C70.cpp
+// FUNCTION: 0x009D1C70
+GFxCachedStroke::GFxCachedStroke() : Vertices(GRenderer::Vertex_None, 0)
+{
+    CachedWidth = -4.0f;
+    pCachedMesh = 0;
+    CachedStrokeMatrixSx = 0.0f;
+    CachedScaleFlag = false;
+    EdgeAADisabled = false;
+    CachedStrokeMatrixSy = 0.0f;
+    UsedStrokerAA = false;
+    EdgeAA = false;
+    AllowCxformAddAlpha = false;
+    Style = -1;
+}
 
 // Builds or reuses the line mesh and draws it with the active stroke style.
 // FUNCTION: 0x009D1CD0
@@ -552,6 +663,8 @@ void GFxMeshSet::AddTexture9Grid(const GFxTexture9Grid &t9g)
     EdgeAA = !EdgeAADisabled;
 }
 
+// FUNCTION: 0x009D38E0 std::garray<GFxMesh>::resize_impl
+
 // FUNCTION: 0x009D3A40 std::garray<GFxCachedStroke>::resize_impl
 
 // FUNCTION: 0x009D3B10
@@ -791,109 +904,3 @@ GFxMeshSet::~GFxMeshSet()
 }
 
 // FUNCTION: 0x009D4280 GFxMeshSet::`scalar deleting destructor'
-
-// From src/ThirdParty_Scaleform/0x009D07F0_FUN_009D07F0.cpp
-// FUNCTION: 0x009D07F0
-void GFxMeshSet::SetScale9GridKey(const Float *key, GFxCharacter *inst)
-{
-    if (Scale9GridKey == 0)
-        Scale9GridKey = (Float *)GALLOC(sizeof(Float) * GFxScale9GridInfo::KeySize);
-    for (UInt i = 0; i < GFxScale9GridInfo::KeySize; ++i)
-        Scale9GridKey[i] = key[i];
-    pInstance = inst;
-}
-
-// From src/ThirdParty_Scaleform/0x009D19D0_FUN_009D19D0.cpp
-// FUNCTION: 0x009D19D0 std::garray<GFxTexture9Grid>::resize_impl
-template void GTL::garray<GFxTexture9Grid>::resize_impl(size_t newSize);
-
-// From src/ThirdParty_Scaleform/0x009D1C70_FUN_009D1C70.cpp
-// FUNCTION: 0x009D1C70
-GFxCachedStroke::GFxCachedStroke() : Vertices(GRenderer::Vertex_None, 0)
-{
-    CachedWidth = -4.0f;
-    pCachedMesh = 0;
-    CachedStrokeMatrixSx = 0.0f;
-    CachedScaleFlag = false;
-    EdgeAADisabled = false;
-    CachedStrokeMatrixSy = 0.0f;
-    UsedStrokerAA = false;
-    EdgeAA = false;
-    AllowCxformAddAlpha = false;
-    Style = -1;
-}
-
-extern const float DAT_00B55020;
-
-static __forceinline Float absval(Float x)
-{
-    return x >= 0.0f ? x : -x;
-}
-
-static __forceinline Float maxval(Float x, Float y)
-{
-    return x < y ? y : x;
-}
-
-// From src/ThirdParty_Scaleform/0x009D0750_FUN_009D0750.cpp
-// FUNCTION: 0x009D0750
-void GFxCachedStroke::BoundCheckPoint(GPointF *ppt, Float sx, Float sy)
-{
-    GUNUSED2(sx, sy);
-    if (fabs(ppt->x) > 32767.0)
-        ppt->x = ppt->x > 32767.0f ? 32767.0f : -32768.0f;
-    if (fabs(ppt->y) > 32767.0)
-        ppt->y = ppt->y > 32767.0f ? 32767.0f : -32768.0f;
-}
-
-// From src/ThirdParty_Scaleform/0x009D0900_FUN_009D0900.cpp
-// FUNCTION: 0x009D0900
-bool GFxMeshSet::Scale9GridFits(const Float *key) const
-{
-    if (!Scale9GridKey)
-        return false;
-    return memcmp(Scale9GridKey, key, GFxScale9GridInfo::KeySize * sizeof(Float)) == 0;
-}
-
-// From src/ThirdParty_Scaleform/0x009D0B40_FUN_009D0B40.cpp
-// FUNCTION: 0x009D0B40
-void GFxMeshSet::SetShapeBounds(const GRectF &r, Float strokeExtent)
-{
-    Float a = absval(r.Bottom);
-    Float b = absval(r.Top);
-    Float c = maxval(a, b);
-    Float d = absval(r.Right);
-    Float e = absval(r.Left);
-    Float f = maxval(d, e);
-    Float z = maxval(c, f);
-    if (z < 0.01f)
-    {
-        (volatile Float &)ScaleMultiplier = 1.0f;
-        ScaleMultiplierInv = 1.0f / (volatile Float &)ScaleMultiplier;
-        return;
-    }
-    Float m = (Float)(strokeExtent + strokeExtent + 50.0 + 20.0);
-    m = (Float)(m < 2000.0 ? (double)DAT_00B55020 : (double)m);
-    z += m;
-    (volatile Float &)ScaleMultiplier = (Float)(32766.0 / z);
-    ScaleMultiplierInv = 1.0f / (volatile Float &)ScaleMultiplier;
-}
-
-// From src/ThirdParty_Scaleform/0x009D1B50_FUN_009D1B50.cpp
-// FUNCTION: 0x009D1B50
-void GFxCachedStroke::AddShapePathVertices(const GCompoundShape &shape, UInt pathIndex, Float scaleMultiplier)
-{
-    const GCompoundShape::SPath &path = shape.GetPath(pathIndex);
-    UPInt baseIdx = Coords.size();
-    if (baseIdx == 0)
-        Style = path.GetLineStyle();
-    UInt numVerts = path.GetNumVertices();
-    UInt n = numVerts * 2;
-    Coords.resize(baseIdx + n);
-    for (UInt i = 0; i < numVerts; ++i)
-    {
-        Coords[baseIdx + i * 2] = (SInt16)(path.GetVertex(i).x * scaleMultiplier);
-        Coords[baseIdx + i * 2 + 1] = (SInt16)(path.GetVertex(i).y * scaleMultiplier);
-    }
-    CoordCounts.push_back(n);
-}

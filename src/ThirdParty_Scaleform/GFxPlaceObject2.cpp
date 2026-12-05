@@ -4,6 +4,30 @@
 #include "gfx/GFxAction.h"
 #include "gfx/GFxLoadProcess.h"
 
+// From src/ThirdParty_Scaleform/0x0094D950_FUN_0094D950.cpp
+// FUNCTION: 0x0094D950
+void GFxPlaceObject2::ExecuteWithPos(const GFxCharPosInfo &pos, GFxSprite *m, UInt createFrame)
+{
+    switch (PlaceType)
+    {
+    case Place_Add: {
+        GASEnvironment *penv = m->GetASEnvironment();
+        GASString name = !Name ? penv->GetBuiltin(GASBuiltin_empty_) : penv->CreateString(Name);
+        m->AddDisplayObject(pos, name, EventHandlers, 0, TagType != GFxTag_PlaceObject, createFrame, true);
+        break;
+    }
+    case Place_Move:
+        m->MoveDisplayObject(pos);
+        break;
+    case Place_Replace: {
+        GASEnvironment *penv = m->GetASEnvironment();
+        GASString name = !Name ? penv->GetBuiltin(GASBuiltin_empty_) : penv->CreateString(Name);
+        m->ReplaceDisplayObject(pos, name);
+        break;
+    }
+    }
+}
+
 // FUNCTION: 0x0094DAB0
 GASExecuteTag::DepthResId GFxPlaceObject2::GetPlaceObject2_DepthId() const
 {
@@ -56,6 +80,13 @@ void GFxPlaceObject2::ExecuteStateReverse(GFxSprite *m, int frame)
     }
 }
 
+// FUNCTION: 0x009536C0
+void GFxPlaceObject2::InitializeToAdd(const GFxCharPosInfo &posInfo)
+{
+    TagType = GFxTag_PlaceObject;
+    Pos = posInfo;
+}
+
 // FUNCTION: 0x00956200
 GFxPlaceObject2::GFxPlaceObject2()
 {
@@ -77,13 +108,6 @@ GFxPlaceObject2::~GFxPlaceObject2()
 }
 
 // FUNCTION: 0x009575C0 GFxPlaceObject2::`scalar deleting destructor'
-
-// FUNCTION: 0x009536C0
-void GFxPlaceObject2::InitializeToAdd(const GFxCharPosInfo &posInfo)
-{
-    TagType = GFxTag_PlaceObject;
-    Pos = posInfo;
-}
 
 // Reads a placement tag and its optional transform, filters, and event actions.
 // FUNCTION: 0x009575E0
@@ -251,30 +275,6 @@ void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion
         }
         else if (hasChar)
             PlaceType = Place_Add;
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x0094D950_FUN_0094D950.cpp
-// FUNCTION: 0x0094D950
-void GFxPlaceObject2::ExecuteWithPos(const GFxCharPosInfo &pos, GFxSprite *m, UInt createFrame)
-{
-    switch (PlaceType)
-    {
-    case Place_Add: {
-        GASEnvironment *penv = m->GetASEnvironment();
-        GASString name = !Name ? penv->GetBuiltin(GASBuiltin_empty_) : penv->CreateString(Name);
-        m->AddDisplayObject(pos, name, EventHandlers, 0, TagType != GFxTag_PlaceObject, createFrame, true);
-        break;
-    }
-    case Place_Move:
-        m->MoveDisplayObject(pos);
-        break;
-    case Place_Replace: {
-        GASEnvironment *penv = m->GetASEnvironment();
-        GASString name = !Name ? penv->GetBuiltin(GASBuiltin_empty_) : penv->CreateString(Name);
-        m->ReplaceDisplayObject(pos, name);
-        break;
-    }
     }
 }
 

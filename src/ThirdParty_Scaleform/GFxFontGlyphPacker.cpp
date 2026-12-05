@@ -14,6 +14,40 @@
 
 // FUNCTION: 0x00911BC0 GFxTextureGlyphData::GFxTextureGlyphData
 
+// FUNCTION: 0x009793E0
+void GFxFontGlyphPacker::rasterizeGlyph(GImage *texImage, GlyphInfo *gi)
+{
+    GFxShapeBase *pshape = gi->pFont->GetGlyphShape(gi->GlyphIndex, 0);
+    if (pshape)
+    {
+        Float scale = (Float)((1536.0 / PackTextureConfig.NominalSize) * 0.5);
+        pshape->MakeCompoundShape(&CompoundShape, scale);
+        Rasterizer.Reset();
+        Float factor = (Float)(PackTextureConfig.NominalSize / 1536.0);
+        Rasterizer.AddShape(CompoundShape, factor);
+        if (Rasterizer.SortCells())
+        {
+            UInt numScanlines = Rasterizer.GetMaxY() - Rasterizer.GetMinY() + 1;
+            int offset = PackTextureConfig.PadPixels;
+            int x = (int)(float)floor((double)gi->PixBounds.Left) + offset;
+            int y = (int)(float)floor((double)gi->PixBounds.Top) + offset;
+            for (UInt i = 0; i < numScanlines; ++i)
+            {
+                Rasterizer.SweepScanline(i, texImage->pData + (i + y) * texImage->Pitch + x);
+            }
+        }
+        pshape->Release();
+    }
+}
+
+// FUNCTION: 0x00979510
+Float GSTDCALL GFxFontPackParams::GetTextureGlyphMaxHeight(const GFxFontResource *f)
+{
+    GFxFontPackParams::TextureConfig conf;
+    f->GetTextureConfig(&conf);
+    return (Float)(conf.NominalSize * 0.6666666666666666);
+}
+
 // FUNCTION: 0x00979600 GFxFontGlyphPacker::GlyphInfo::GlyphInfo
 
 // FUNCTION: 0x00979670 GPodBVector<GRectPacker::RectType,8>::allocateBlock
@@ -24,8 +58,6 @@ template void GPodBVector<GRectPacker::RectType, 8>::allocateBlock(unsigned);
 template void GFxFontGlyphPacker::GlyphGeometryHashType::container::set_raw_capacity(size_t);
 
 // FUNCTION: 0x009798A0 std::ghash_set<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>,std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf,std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>::node_althashf,std::ghashset_entry<std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>,std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>::node_hashf> >::find_index_core<GFxFontGlyphPacker::GlyphGeometryKey>
-// FUNCTION: 0x0097A6B0 std::garray_base<GFxFontGlyphPacker::GlyphInfo,std::garray<GFxFontGlyphPacker::GlyphInfo> >::push_back
-// FUNCTION: 0x0097A850 std::ghash<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey,std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>,std::ghashset_cached_entry<GFxFontGlyphPacker::GlyphGeometryKey,GFxFontGlyphPacker::GlyphGeometryKey> >::get
 
 // FUNCTION: 0x00979930
 void GFxFontGlyphPacker::generateTextures(GTL::garray<GlyphInfo> *glyphs, UInt numTextures)
@@ -129,10 +161,18 @@ template void GFxFontGlyphPacker::GlyphGeometryHashType::container::add<
 // FUNCTION: 0x0097A0B0 GRectPacker::AddRect
 extern void (GRectPacker::*const EmitRectPackerAddRect)(unsigned, unsigned, unsigned) = &GRectPacker::AddRect;
 
-// From src/ThirdParty_Scaleform/0x0097A200_FUN_0097A200.cpp
-// FUNCTION: 0x0097A200
-GFxFontGlyphPacker::~GFxFontGlyphPacker()
+// From src/ThirdParty_Scaleform/0x0097A130_FUN_0097A130.cpp
+// FUNCTION: 0x0097A130
+GFxFontGlyphPacker::GFxFontGlyphPacker(GFxFontPackParams *params, GFxImageCreator *pimageCreator,
+                                       GFxRenderConfig *prenderConfig, GFxLog *plog, GFxResourceId *ptextureIdGen,
+                                       bool threadedLoading)
+    : pFontPackParams(params), pTextureIdGen(ptextureIdGen), pImageCreator(pimageCreator), pRenderConfig(prenderConfig),
+      pLog(plog), ThreadedLoading(threadedLoading)
 {
+    if (pFontPackParams)
+        pFontPackParams->GetTextureConfig(&PackTextureConfig);
+    Packer.SetWidth(PackTextureConfig.TextureWidth);
+    Packer.SetHeight(PackTextureConfig.TextureHeight);
 }
 
 #pragma inline_depth(0)
@@ -140,7 +180,13 @@ static __forceinline void AddPackerRect(GRectPacker &packer, unsigned w, unsigne
 {
     packer.AddRect(w, h, id);
 }
+
 #pragma inline_depth()
+// From src/ThirdParty_Scaleform/0x0097A200_FUN_0097A200.cpp
+// FUNCTION: 0x0097A200
+GFxFontGlyphPacker::~GFxFontGlyphPacker()
+{
+}
 
 // From src/ThirdParty_Scaleform/0x0097A2C0_FUN_0097A2C0.cpp
 // FUNCTION: 0x0097A2C0
@@ -208,11 +254,15 @@ UInt GFxFontGlyphPacker::packGlyphRects(GTL::garray<GlyphInfo> *glyphs)
     return texIdx;
 }
 
+// FUNCTION: 0x0097A6B0 std::garray_base<GFxFontGlyphPacker::GlyphInfo,std::garray<GFxFontGlyphPacker::GlyphInfo> >::push_back
+
 // FUNCTION: 0x0097A6E0 std::ghash_set::add<node_ref>
 template void GFxFontGlyphPacker::GlyphGeometryHashType::container::add<
     GTL::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, UInt, GFxFontGlyphPacker::GlyphGeometryKey>::node_ref>(
     const GTL::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey, UInt, GFxFontGlyphPacker::GlyphGeometryKey>::node_ref &,
     size_t);
+
+// FUNCTION: 0x0097A850 std::ghash<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey,std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>,std::ghashset_cached_entry<GFxFontGlyphPacker::GlyphGeometryKey,GFxFontGlyphPacker::GlyphGeometryKey> >::get
 
 // FUNCTION: 0x0097A8A0 std::ghash<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey,std::ghash_node<GFxFontGlyphPacker::GlyphGeometryKey,unsigned int,GFxFontGlyphPacker::GlyphGeometryKey>,std::ghashset_cached_entry<GFxFontGlyphPacker::GlyphGeometryKey,GFxFontGlyphPacker::GlyphGeometryKey> >::add
 
@@ -308,54 +358,6 @@ void GFx_GenerateFontBitmaps(GFxFontPackParams *params, const GTL::garray<GFxFon
         GFxFontGlyphPacker packer(params, pimageCreator, prenderConfig, plog, pidGenerator, threadedLoading);
         packer.Generate(fonts);
     }
-}
-
-// FUNCTION: 0x009793E0
-void GFxFontGlyphPacker::rasterizeGlyph(GImage *texImage, GlyphInfo *gi)
-{
-    GFxShapeBase *pshape = gi->pFont->GetGlyphShape(gi->GlyphIndex, 0);
-    if (pshape)
-    {
-        Float scale = (Float)((1536.0 / PackTextureConfig.NominalSize) * 0.5);
-        pshape->MakeCompoundShape(&CompoundShape, scale);
-        Rasterizer.Reset();
-        Float factor = (Float)(PackTextureConfig.NominalSize / 1536.0);
-        Rasterizer.AddShape(CompoundShape, factor);
-        if (Rasterizer.SortCells())
-        {
-            UInt numScanlines = Rasterizer.GetMaxY() - Rasterizer.GetMinY() + 1;
-            int offset = PackTextureConfig.PadPixels;
-            int x = (int)(float)floor((double)gi->PixBounds.Left) + offset;
-            int y = (int)(float)floor((double)gi->PixBounds.Top) + offset;
-            for (UInt i = 0; i < numScanlines; ++i)
-            {
-                Rasterizer.SweepScanline(i, texImage->pData + (i + y) * texImage->Pitch + x);
-            }
-        }
-        pshape->Release();
-    }
-}
-
-// FUNCTION: 0x00979510
-Float GSTDCALL GFxFontPackParams::GetTextureGlyphMaxHeight(const GFxFontResource *f)
-{
-    GFxFontPackParams::TextureConfig conf;
-    f->GetTextureConfig(&conf);
-    return (Float)(conf.NominalSize * 0.6666666666666666);
-}
-
-// From src/ThirdParty_Scaleform/0x0097A130_FUN_0097A130.cpp
-// FUNCTION: 0x0097A130
-GFxFontGlyphPacker::GFxFontGlyphPacker(GFxFontPackParams *params, GFxImageCreator *pimageCreator,
-                                       GFxRenderConfig *prenderConfig, GFxLog *plog, GFxResourceId *ptextureIdGen,
-                                       bool threadedLoading)
-    : pFontPackParams(params), pTextureIdGen(ptextureIdGen), pImageCreator(pimageCreator), pRenderConfig(prenderConfig),
-      pLog(plog), ThreadedLoading(threadedLoading)
-{
-    if (pFontPackParams)
-        pFontPackParams->GetTextureConfig(&PackTextureConfig);
-    Packer.SetWidth(PackTextureConfig.TextureWidth);
-    Packer.SetHeight(PackTextureConfig.TextureHeight);
 }
 
 // Adds a display object to the enclosing sprite and returns its associated object.

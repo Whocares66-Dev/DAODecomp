@@ -12,21 +12,31 @@
 #include "gfx/GImage.h"
 #include "gfx/GTLTypes.h"
 #include <string.h>
-
 #include "gfx/GFxButton.h"
 #include "gfx/GFxMorphCharacter.h"
 #include "gfx/GFxText.h"
 
 extern const char *const g_gfxTagLoaderNames[3];
 
-// Both executable tags share this inline virtual dispatcher.
-// FUNCTION: 0x009102C0 GFxRemoveObject2::ExecuteState
+// The same empty loader handles End, Protect and ExporterInfo.
+// FUNCTION: 0x00738C90
+void GSTDCALL GFx_NullLoader(GFxLoadProcess *, const GFxTagInfo &)
+{
+}
+
 #pragma inline_depth(0)
 void EmitRemoveObject2ExecuteState(GFxRemoveObject2 *tag, GFxSprite *sprite)
 {
     tag->GFxRemoveObject2::ExecuteState(sprite);
 }
+
 #pragma inline_depth()
+// FUNCTION: 0x009100F0 GFxButtonCharacterDef::SetScale9Grid
+
+// FUNCTION: 0x00910130 GFxSpriteDef::SetScale9Grid
+
+// Both executable tags share this inline virtual dispatcher.
+// FUNCTION: 0x009102C0 GFxRemoveObject2::ExecuteState
 
 // FUNCTION: 0x009102F0
 void GSTDCALL GFx_FrameLabelLoader(GFxLoadProcess *load, const GFxTagInfo &)
@@ -60,6 +70,8 @@ static GFxResourceHandle GFx_CreateImageFileResource(GFxLoadProcess *p, GFxResou
     }
     return hres;
 }
+
+// FUNCTION: 0x009105B0 GFxLogBase<GFxLoadProcess>::LogWarning
 
 // FUNCTION: 0x00910700
 void GSTDCALL GFx_JpegTablesLoader(GFxLoadProcess *load, const GFxTagInfo &tag)
@@ -229,6 +241,35 @@ void GSTDCALL GFx_ExportLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
     }
 }
 
+UInt16 g_swfTagToLoaderIndex[256] = {
+    0xFF00, 0xFF00, 0x7F80, 0x5500, 0x3FC0, 0x3300, 0x2A80, 0x246D, 0x1FE0, 0x1C55, 0x1980, 0x172E, 0x1540, 0x139D,
+    0x1236, 0x1100, 0x0FF0, 0x0F00, 0x0E2A, 0x0D6B, 0x0CC0, 0x0C24, 0x0B97, 0x0B16, 0x0AA0, 0x0A33, 0x09CE, 0x0971,
+    0x091B, 0x08CB, 0x0880, 0x0839, 0x07F8, 0x07BA, 0x0780, 0x0749, 0x0715, 0x06E4, 0x06B5, 0x0689, 0x0660, 0x0638,
+    0x0612, 0x05EE, 0x05CB, 0x05AA, 0x058B, 0x056C, 0x0550, 0x0534, 0x0519, 0x0500, 0x04E7, 0x04CF, 0x04B8, 0x04A2,
+    0x048D, 0x0479, 0x0465, 0x0452, 0x0440, 0x042E, 0x041C, 0x040C, 0x03FC, 0x03EC, 0x03DD, 0x03CE, 0x03C0, 0x03B2,
+    0x03A4, 0x0397, 0x038A, 0x037E, 0x0372, 0x0366, 0x035A, 0x034F, 0x0344, 0x033A, 0x0330, 0x0325, 0x031C, 0x0312,
+    0x0309, 0x0300, 0x02F7, 0x02EE, 0x02E5, 0x02DD, 0x02D5, 0x02CD, 0x02C5, 0x02BD, 0x02B6, 0x02AF, 0x02A8, 0x02A0,
+    0x029A, 0x0293, 0x028C, 0x0286, 0x0280, 0x0279, 0x0273, 0x026D, 0x0267, 0x0262, 0x025C, 0x0256, 0x0251, 0x024C,
+    0x0246, 0x0241, 0x023C, 0x0237, 0x0232, 0x022D, 0x0229, 0x0224, 0x0220, 0x021B, 0x0217, 0x0212, 0x020E, 0x020A,
+    0x0206, 0x0202, 0x01FE, 0x01FA, 0x01F6, 0x01F2, 0x01EE, 0x01EA, 0x01E7, 0x01E3, 0x01E0, 0x01DC, 0x01D9, 0x01D5,
+    0x01D2, 0x01CE, 0x01CB, 0x01C8, 0x01C5, 0x01C2, 0x01BF, 0x01BC, 0x01B9, 0x01B6, 0x01B3, 0x01B0, 0x01AD, 0x01AA,
+    0x01A7, 0x01A5, 0x01A2, 0x019F, 0x019D, 0x019A, 0x0198, 0x0195, 0x0192, 0x0190, 0x018E, 0x018B, 0x0189, 0x0186,
+    0x0184, 0x0182, 0x0180, 0x017D, 0x017B, 0x0179, 0x0177, 0x0175, 0x0172, 0x0170, 0x016E, 0x016C, 0x016A, 0x0168,
+    0x0166, 0x0164, 0x0162, 0x0160, 0x015E, 0x015D, 0x015B, 0x0159, 0x0157, 0x0155, 0x0154, 0x0152, 0x0150, 0x014E,
+    0x014D, 0x014B, 0x0149, 0x0148, 0x0146, 0x0144, 0x0143, 0x0141, 0x0140, 0x013E, 0x013C, 0x013B, 0x0139, 0x0138,
+    0x0136, 0x0135, 0x0133, 0x0132, 0x0131, 0x012F, 0x012E, 0x012C, 0x012B, 0x012A, 0x0128, 0x0127, 0x0126, 0x0124,
+    0x0123, 0x0122, 0x0120, 0x011F, 0x011E, 0x011D, 0x011B, 0x011A, 0x0119, 0x0118, 0x0116, 0x0115, 0x0114, 0x0113,
+    0x0112, 0x0111, 0x0110, 0x010E, 0x010D, 0x010C, 0x010B, 0x010A, 0x0109, 0x0108, 0x0107, 0x0106, 0x0105, 0x0104,
+    0x0103, 0x0102, 0x0101, 0x0100};
+
+static inline void UndoAlphaChannel(UByte *pixel, UByte alpha)
+{
+    UInt inv = g_swfTagToLoaderIndex[alpha];
+    pixel[0] = UByte((inv * ((pixel[0] <= alpha) ? pixel[0] : alpha)) >> 8);
+    pixel[1] = UByte((inv * ((pixel[1] <= alpha) ? pixel[1] : alpha)) >> 8);
+    pixel[2] = UByte((inv * ((pixel[2] <= alpha) ? pixel[2] : alpha)) >> 8);
+}
+
 // FUNCTION: 0x00910F50
 void GSTDCALL GFx_FileAttributesLoader(GFxLoadProcess *p, const GFxTagInfo &)
 {
@@ -304,34 +345,9 @@ void GSTDCALL GFx_DefineExternalGradientImageLoader(GFxLoadProcess *p, const GFx
         GFREE(pimageFileName);
 }
 
-UInt16 g_swfTagToLoaderIndex[256] = {
-    0xFF00, 0xFF00, 0x7F80, 0x5500, 0x3FC0, 0x3300, 0x2A80, 0x246D, 0x1FE0, 0x1C55, 0x1980, 0x172E, 0x1540, 0x139D,
-    0x1236, 0x1100, 0x0FF0, 0x0F00, 0x0E2A, 0x0D6B, 0x0CC0, 0x0C24, 0x0B97, 0x0B16, 0x0AA0, 0x0A33, 0x09CE, 0x0971,
-    0x091B, 0x08CB, 0x0880, 0x0839, 0x07F8, 0x07BA, 0x0780, 0x0749, 0x0715, 0x06E4, 0x06B5, 0x0689, 0x0660, 0x0638,
-    0x0612, 0x05EE, 0x05CB, 0x05AA, 0x058B, 0x056C, 0x0550, 0x0534, 0x0519, 0x0500, 0x04E7, 0x04CF, 0x04B8, 0x04A2,
-    0x048D, 0x0479, 0x0465, 0x0452, 0x0440, 0x042E, 0x041C, 0x040C, 0x03FC, 0x03EC, 0x03DD, 0x03CE, 0x03C0, 0x03B2,
-    0x03A4, 0x0397, 0x038A, 0x037E, 0x0372, 0x0366, 0x035A, 0x034F, 0x0344, 0x033A, 0x0330, 0x0325, 0x031C, 0x0312,
-    0x0309, 0x0300, 0x02F7, 0x02EE, 0x02E5, 0x02DD, 0x02D5, 0x02CD, 0x02C5, 0x02BD, 0x02B6, 0x02AF, 0x02A8, 0x02A0,
-    0x029A, 0x0293, 0x028C, 0x0286, 0x0280, 0x0279, 0x0273, 0x026D, 0x0267, 0x0262, 0x025C, 0x0256, 0x0251, 0x024C,
-    0x0246, 0x0241, 0x023C, 0x0237, 0x0232, 0x022D, 0x0229, 0x0224, 0x0220, 0x021B, 0x0217, 0x0212, 0x020E, 0x020A,
-    0x0206, 0x0202, 0x01FE, 0x01FA, 0x01F6, 0x01F2, 0x01EE, 0x01EA, 0x01E7, 0x01E3, 0x01E0, 0x01DC, 0x01D9, 0x01D5,
-    0x01D2, 0x01CE, 0x01CB, 0x01C8, 0x01C5, 0x01C2, 0x01BF, 0x01BC, 0x01B9, 0x01B6, 0x01B3, 0x01B0, 0x01AD, 0x01AA,
-    0x01A7, 0x01A5, 0x01A2, 0x019F, 0x019D, 0x019A, 0x0198, 0x0195, 0x0192, 0x0190, 0x018E, 0x018B, 0x0189, 0x0186,
-    0x0184, 0x0182, 0x0180, 0x017D, 0x017B, 0x0179, 0x0177, 0x0175, 0x0172, 0x0170, 0x016E, 0x016C, 0x016A, 0x0168,
-    0x0166, 0x0164, 0x0162, 0x0160, 0x015E, 0x015D, 0x015B, 0x0159, 0x0157, 0x0155, 0x0154, 0x0152, 0x0150, 0x014E,
-    0x014D, 0x014B, 0x0149, 0x0148, 0x0146, 0x0144, 0x0143, 0x0141, 0x0140, 0x013E, 0x013C, 0x013B, 0x0139, 0x0138,
-    0x0136, 0x0135, 0x0133, 0x0132, 0x0131, 0x012F, 0x012E, 0x012C, 0x012B, 0x012A, 0x0128, 0x0127, 0x0126, 0x0124,
-    0x0123, 0x0122, 0x0120, 0x011F, 0x011E, 0x011D, 0x011B, 0x011A, 0x0119, 0x0118, 0x0116, 0x0115, 0x0114, 0x0113,
-    0x0112, 0x0111, 0x0110, 0x010E, 0x010D, 0x010C, 0x010B, 0x010A, 0x0109, 0x0108, 0x0107, 0x0106, 0x0105, 0x0104,
-    0x0103, 0x0102, 0x0101, 0x0100};
+void GFx_UndoAlphaPremultiply(GImage *pimage);
 
-static inline void UndoAlphaChannel(UByte *pixel, UByte alpha)
-{
-    UInt inv = g_swfTagToLoaderIndex[alpha];
-    pixel[0] = UByte((inv * ((pixel[0] <= alpha) ? pixel[0] : alpha)) >> 8);
-    pixel[1] = UByte((inv * ((pixel[1] <= alpha) ? pixel[1] : alpha)) >> 8);
-    pixel[2] = UByte((inv * ((pixel[2] <= alpha) ? pixel[2] : alpha)) >> 8);
-}
+void GFx_UndoAlphaPremultiply(GImage *pimage);
 
 // FUNCTION: 0x009113C0
 void GSTDCALL GFx_DefineGradientMapLoader(GFxLoadProcess *load, const GFxTagInfo &)
@@ -451,14 +467,6 @@ void GFx_UndoAlphaPremultiply(GImage *pimage)
             }
         }
     }
-}
-
-void GFx_UndoAlphaPremultiply(GImage *pimage);
-
-// The same empty loader handles End, Protect and ExporterInfo.
-// FUNCTION: 0x00738C90
-void GSTDCALL GFx_NullLoader(GFxLoadProcess *, const GFxTagInfo &)
-{
 }
 
 // FUNCTION: 0x00911F80
@@ -674,6 +682,111 @@ void GSTDCALL GFx_DefineBitsLossless2Loader(GFxLoadProcess *p, const GFxTagInfo 
     p->AddImageResource(GFxResourceId(bitmapCharacterId), pimage);
 }
 
+void GSTDCALL GFx_DefineEditTextLoader(GFxLoadProcess *load, const GFxTagInfo &tag);
+
+void GSTDCALL GFx_CSMTextSettings(GFxLoadProcess *load, const GFxTagInfo &);
+
+// 0x00C16DB0. Null slots reach the caller's unhandled-tag path.
+GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd] = {
+    GFx_NullLoader,                // 0 End
+    0,                             // 1 EndFrame
+    GFx_DefineShapeLoader,         // 2 DefineShape
+    0,                             // 3
+    GFx_PlaceObject2Loader,        // 4 PlaceObject
+    GFx_RemoveObject2Loader,       // 5 RemoveObject
+    GFx_DefineBitsJpegLoader,      // 6 DefineBitsJpeg
+    GFx_ButtonCharacterLoader,     // 7 ButtonCharacter
+    GFx_JpegTablesLoader,          // 8 JpegTables
+    GFx_SetBackgroundColorLoader,  // 9 SetBackgroundColor
+    GFx_DefineFontLoader,          // 10 DefineFont
+    GFx_DefineTextLoader,          // 11 DefineText
+    GFx_DoActionLoader,            // 12 DoAction
+    GFx_DefineFontInfoLoader,      // 13 DefineFontInfo
+    0,                             // 14 DefineSound
+    0,                             // 15 StartSound
+    0,                             // 16
+    0,                             // 17 ButtonSound
+    0,                             // 18
+    0,                             // 19
+    GFx_DefineBitsLossless2Loader, // 20 DefineBitsLossless
+    GFx_DefineBitsJpeg2Loader,     // 21 DefineBitsJpeg2
+    GFx_DefineShapeLoader,         // 22 DefineShape2
+    0,                             // 23
+    GFx_NullLoader,                // 24 Protect
+    0,                             // 25
+    GFx_PlaceObject2Loader,        // 26 PlaceObject2
+    0,                             // 27
+    GFx_RemoveObject2Loader,       // 28 RemoveObject2
+    0,                             // 29
+    0,                             // 30
+    0,                             // 31
+    GFx_DefineShapeLoader,         // 32 DefineShape3
+    GFx_DefineTextLoader,          // 33 DefineText2
+    GFx_ButtonCharacterLoader,     // 34 ButtonCharacter2
+    GFx_DefineBitsJpeg3Loader,     // 35 DefineBitsJpeg3
+    GFx_DefineBitsLossless2Loader, // 36 DefineBitsLossless2
+    GFx_DefineEditTextLoader,      // 37 DefineEditText
+    0,                             // 38
+    GFx_SpriteLoader,              // 39 Sprite
+    0,                             // 40
+    0,                             // 41
+    0,                             // 42
+    GFx_FrameLabelLoader,          // 43 FrameLabel
+    0,                             // 44
+    0,                             // 45
+    GFx_DefineShapeMorphLoader,    // 46 DefineShapeMorph
+    0,                             // 47
+    GFx_DefineFontLoader,          // 48 DefineFont2
+    0,                             // 49
+    0,                             // 50
+    0,                             // 51
+    0,                             // 52
+    0,                             // 53
+    0,                             // 54
+    0,                             // 55
+    GFx_ExportLoader,              // 56 Export
+    GFx_ImportLoader,              // 57 Import
+    0,                             // 58
+    GFx_DoInitActionLoader,        // 59 DoInitAction
+    0,                             // 60
+    0,                             // 61
+    GFx_DefineFontInfoLoader,      // 62 DefineFontInfo2
+    0,                             // 63
+    0,                             // 64
+    0,                             // 65
+    0,                             // 66
+    0,                             // 67
+    0,                             // 68
+    GFx_FileAttributesLoader,      // 69 FileAttributes
+    GFx_PlaceObject2Loader,        // 70 PlaceObject3
+    GFx_ImportLoader,              // 71 Import2
+    0,                             // 72
+    0,                             // 73
+    GFx_CSMTextSettings,           // 74 CSMTextSettings
+    GFx_DefineFontLoader,          // 75 DefineFont3
+    0,                             // 76
+    GFx_MetadataLoader,            // 77 Metadata
+    GFx_Scale9GridLoader,          // 78 DefineScale9Grid
+    0,                             // 79
+    0,                             // 80
+    0,                             // 81
+    0,                             // 82
+    GFx_DefineShapeLoader,         // 83 DefineShape4
+    GFx_DefineShapeMorphLoader,    // 84 DefineShapeMorph2
+};
+
+void GSTDCALL GFx_FontTextureInfoLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo);
+
+// 0x00C16F04, indexed from GFxTag_GFX_TagTableBegin.
+GFx_TagLoaderFunction GFx_GFX_TagLoaderTable[] = {
+    GFx_NullLoader,                        // 1000 ExporterInfo
+    GFx_DefineExternalImageLoader,         // 1001 DefineExternalImage
+    GFx_FontTextureInfoLoader,             // 1002 FontTextureInfo
+    GFx_DefineExternalGradientImageLoader, // 1003 DefineExternalGradient
+    GFx_DefineGradientMapLoader,           // 1004 DefineGradientMap
+    GFx_DefineFontLoader,                  // 1005 DefineCompactedFont
+};
+
 // FUNCTION: 0x00912770
 void GSTDCALL GFx_FontTextureInfoLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
 {
@@ -805,107 +918,3 @@ void GSTDCALL GFx_DefineEditTextLoader(GFxLoadProcess *load, const GFxTagInfo &t
     if (definition)
         definition->Release();
 }
-
-// 0x00C16DB0. Null slots reach the caller's unhandled-tag path.
-GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd] = {
-    GFx_NullLoader,                // 0 End
-    0,                             // 1 EndFrame
-    GFx_DefineShapeLoader,         // 2 DefineShape
-    0,                             // 3
-    GFx_PlaceObject2Loader,        // 4 PlaceObject
-    GFx_RemoveObject2Loader,       // 5 RemoveObject
-    GFx_DefineBitsJpegLoader,      // 6 DefineBitsJpeg
-    GFx_ButtonCharacterLoader,     // 7 ButtonCharacter
-    GFx_JpegTablesLoader,          // 8 JpegTables
-    GFx_SetBackgroundColorLoader,  // 9 SetBackgroundColor
-    GFx_DefineFontLoader,          // 10 DefineFont
-    GFx_DefineTextLoader,          // 11 DefineText
-    GFx_DoActionLoader,            // 12 DoAction
-    GFx_DefineFontInfoLoader,      // 13 DefineFontInfo
-    0,                             // 14 DefineSound
-    0,                             // 15 StartSound
-    0,                             // 16
-    0,                             // 17 ButtonSound
-    0,                             // 18
-    0,                             // 19
-    GFx_DefineBitsLossless2Loader, // 20 DefineBitsLossless
-    GFx_DefineBitsJpeg2Loader,     // 21 DefineBitsJpeg2
-    GFx_DefineShapeLoader,         // 22 DefineShape2
-    0,                             // 23
-    GFx_NullLoader,                // 24 Protect
-    0,                             // 25
-    GFx_PlaceObject2Loader,        // 26 PlaceObject2
-    0,                             // 27
-    GFx_RemoveObject2Loader,       // 28 RemoveObject2
-    0,                             // 29
-    0,                             // 30
-    0,                             // 31
-    GFx_DefineShapeLoader,         // 32 DefineShape3
-    GFx_DefineTextLoader,          // 33 DefineText2
-    GFx_ButtonCharacterLoader,     // 34 ButtonCharacter2
-    GFx_DefineBitsJpeg3Loader,     // 35 DefineBitsJpeg3
-    GFx_DefineBitsLossless2Loader, // 36 DefineBitsLossless2
-    GFx_DefineEditTextLoader,      // 37 DefineEditText
-    0,                             // 38
-    GFx_SpriteLoader,              // 39 Sprite
-    0,                             // 40
-    0,                             // 41
-    0,                             // 42
-    GFx_FrameLabelLoader,          // 43 FrameLabel
-    0,                             // 44
-    0,                             // 45
-    GFx_DefineShapeMorphLoader,    // 46 DefineShapeMorph
-    0,                             // 47
-    GFx_DefineFontLoader,          // 48 DefineFont2
-    0,                             // 49
-    0,                             // 50
-    0,                             // 51
-    0,                             // 52
-    0,                             // 53
-    0,                             // 54
-    0,                             // 55
-    GFx_ExportLoader,              // 56 Export
-    GFx_ImportLoader,              // 57 Import
-    0,                             // 58
-    GFx_DoInitActionLoader,        // 59 DoInitAction
-    0,                             // 60
-    0,                             // 61
-    GFx_DefineFontInfoLoader,      // 62 DefineFontInfo2
-    0,                             // 63
-    0,                             // 64
-    0,                             // 65
-    0,                             // 66
-    0,                             // 67
-    0,                             // 68
-    GFx_FileAttributesLoader,      // 69 FileAttributes
-    GFx_PlaceObject2Loader,        // 70 PlaceObject3
-    GFx_ImportLoader,              // 71 Import2
-    0,                             // 72
-    0,                             // 73
-    GFx_CSMTextSettings,           // 74 CSMTextSettings
-    GFx_DefineFontLoader,          // 75 DefineFont3
-    0,                             // 76
-    GFx_MetadataLoader,            // 77 Metadata
-    GFx_Scale9GridLoader,          // 78 DefineScale9Grid
-    0,                             // 79
-    0,                             // 80
-    0,                             // 81
-    0,                             // 82
-    GFx_DefineShapeLoader,         // 83 DefineShape4
-    GFx_DefineShapeMorphLoader,    // 84 DefineShapeMorph2
-};
-
-// 0x00C16F04, indexed from GFxTag_GFX_TagTableBegin.
-GFx_TagLoaderFunction GFx_GFX_TagLoaderTable[] = {
-    GFx_NullLoader,                        // 1000 ExporterInfo
-    GFx_DefineExternalImageLoader,         // 1001 DefineExternalImage
-    GFx_FontTextureInfoLoader,             // 1002 FontTextureInfo
-    GFx_DefineExternalGradientImageLoader, // 1003 DefineExternalGradient
-    GFx_DefineGradientMapLoader,           // 1004 DefineGradientMap
-    GFx_DefineFontLoader,                  // 1005 DefineCompactedFont
-};
-
-// FUNCTION: 0x009105B0 GFxLogBase<GFxLoadProcess>::LogWarning
-
-// FUNCTION: 0x009100F0 GFxButtonCharacterDef::SetScale9Grid
-// FUNCTION: 0x00910130 GFxSpriteDef::SetScale9Grid

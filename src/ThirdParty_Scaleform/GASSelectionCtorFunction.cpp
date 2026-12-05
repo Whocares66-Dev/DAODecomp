@@ -7,85 +7,7 @@
 
 extern const GASNameFunction g_gasSelectionFunctionTable[];
 
-// FUNCTION: 0x009BE3E0 GASSelection::DoTransferFocus
-void GASSelection::DoTransferFocus(const GASFnCall &call)
-{
-    GFxMovieRoot *root = call.Env->GetMovieRoot();
-    GFxFocusMovedType fmt = GFxFocusMovedType(int(call.Arg(1).ToNumber(call.Env)));
-    root->TransferFocus(call.Arg(0).ToASCharacter(call.Env), fmt);
-}
-
-// FUNCTION: 0x009BE430
-void GASSelectionProto::GlobalCtor(const GASFnCall &fn)
-{
-    fn.Result->SetNull();
-}
-
-// FUNCTION: 0x009BE450
-GASSelectionCtorFunction::GASSelectionCtorFunction(GASStringContext *context)
-    : GASCFunctionObject(GASSelectionProto::GlobalCtor)
-{
-    GASStringContext *__restrict saved = context;
-    GASObjectInterface *__restrict object = this;
-    GASAsBroadcaster::Initialize(context, object);
-    for (int i = 0; StaticFunctionTable[i].Name; ++i)
-    {
-        const GASPropFlags flags(GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete |
-                                 GASPropFlags::PropFlag_ReadOnly);
-        object->SetConstMemberRaw(saved, StaticFunctionTable[i].Name, GASValue(StaticFunctionTable[i].Function), flags);
-    }
-}
-
-static __forceinline bool FindFocusPath(GASEnvironment *env, const GASString &path, GASValue *presult)
-{
-    GASEnvironment::GetVarParams params;
-    params.pVarName = &path;
-    params.pResult = presult;
-    params.pWithStack = 0;
-    params.ppLastTarget = 0;
-    params.pOwner = 0;
-    params.ExcludeFlags = 0;
-    return env->FindVariable(&params);
-}
-
-// FUNCTION: 0x009BE500
-void GASSelectionCtorFunction::SetFocus(const GASFnCall &fn)
-{
-    fn.Result->SetBool(false);
-    if (fn.NArgs < 1 || !fn.Env)
-        return;
-
-    GPtr<GFxASCharacter> newFocus;
-    if (fn.Arg(0).IsString())
-    {
-        GASValue val;
-        bool found = FindFocusPath(fn.Env, fn.Arg(0).ToString(fn.Env), &val);
-        if (found && val.IsCharacter())
-            newFocus = val.ToASCharacter(fn.Env);
-    }
-    else
-        newFocus = fn.Arg(0).ToASCharacter(fn.Env);
-    if (newFocus)
-    {
-        if (newFocus->IsFocusEnabled())
-        {
-            fn.Env->GetMovieRoot()->SetKeyboardFocusTo(newFocus);
-            fn.Result->SetBool(true);
-        }
-    }
-    else
-    {
-        fn.Env->GetMovieRoot()->SetKeyboardFocusTo(NULL);
-        fn.Result->SetBool(true);
-    }
-}
-
 #pragma inline_depth(1)
-static __forceinline GPtr<GFxASCharacter> SelectionFocus(GASEnvironment *env)
-{
-    return env->GetMovieRoot()->GetFocusedCharacter();
-}
-
 // FUNCTION: 0x009BE260
 bool GASSelectionCtorFunction::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
                                          const GASPropFlags &flags)
@@ -126,6 +48,88 @@ bool GASSelectionCtorFunction::SetMember(GASEnvironment *penv, const GASString &
     return GASObject::SetMember(penv, name, val, flags);
 }
 
+#pragma inline_depth()
+// FUNCTION: 0x009BE3E0 GASSelection::DoTransferFocus
+void GASSelection::DoTransferFocus(const GASFnCall &call)
+{
+    GFxMovieRoot *root = call.Env->GetMovieRoot();
+    GFxFocusMovedType fmt = GFxFocusMovedType(int(call.Arg(1).ToNumber(call.Env)));
+    root->TransferFocus(call.Arg(0).ToASCharacter(call.Env), fmt);
+}
+
+// FUNCTION: 0x009BE430
+void GASSelectionProto::GlobalCtor(const GASFnCall &fn)
+{
+    fn.Result->SetNull();
+}
+
+static __forceinline bool FindFocusPath(GASEnvironment *env, const GASString &path, GASValue *presult)
+{
+    GASEnvironment::GetVarParams params;
+    params.pVarName = &path;
+    params.pResult = presult;
+    params.pWithStack = 0;
+    params.ppLastTarget = 0;
+    params.pOwner = 0;
+    params.ExcludeFlags = 0;
+    return env->FindVariable(&params);
+}
+
+// FUNCTION: 0x009BE450
+GASSelectionCtorFunction::GASSelectionCtorFunction(GASStringContext *context)
+    : GASCFunctionObject(GASSelectionProto::GlobalCtor)
+{
+    GASStringContext *__restrict saved = context;
+    GASObjectInterface *__restrict object = this;
+    GASAsBroadcaster::Initialize(context, object);
+    for (int i = 0; StaticFunctionTable[i].Name; ++i)
+    {
+        const GASPropFlags flags(GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete |
+                                 GASPropFlags::PropFlag_ReadOnly);
+        object->SetConstMemberRaw(saved, StaticFunctionTable[i].Name, GASValue(StaticFunctionTable[i].Function), flags);
+    }
+}
+
+#pragma inline_depth(1)
+static __forceinline GPtr<GFxASCharacter> SelectionFocus(GASEnvironment *env)
+{
+    return env->GetMovieRoot()->GetFocusedCharacter();
+}
+
+#pragma inline_depth()
+// FUNCTION: 0x009BE500
+void GASSelectionCtorFunction::SetFocus(const GASFnCall &fn)
+{
+    fn.Result->SetBool(false);
+    if (fn.NArgs < 1 || !fn.Env)
+        return;
+
+    GPtr<GFxASCharacter> newFocus;
+    if (fn.Arg(0).IsString())
+    {
+        GASValue val;
+        bool found = FindFocusPath(fn.Env, fn.Arg(0).ToString(fn.Env), &val);
+        if (found && val.IsCharacter())
+            newFocus = val.ToASCharacter(fn.Env);
+    }
+    else
+        newFocus = fn.Arg(0).ToASCharacter(fn.Env);
+    if (newFocus)
+    {
+        if (newFocus->IsFocusEnabled())
+        {
+            fn.Env->GetMovieRoot()->SetKeyboardFocusTo(newFocus);
+            fn.Result->SetBool(true);
+        }
+    }
+    else
+    {
+        fn.Env->GetMovieRoot()->SetKeyboardFocusTo(NULL);
+        fn.Result->SetBool(true);
+    }
+}
+
+#pragma inline_depth(1)
 // FUNCTION: 0x009BE680
 void GASSelectionCtorFunction::GetFocus(const GASFnCall &fn)
 {
@@ -190,7 +194,6 @@ void GASSelectionCtorFunction::GetEndIndex(const GASFnCall &fn)
 }
 
 #pragma inline_depth()
-
 // FUNCTION: 0x009BE990 GASSelectionCtorFunction::CaptureFocus
 void GASSelectionCtorFunction::CaptureFocus(const GASFnCall &call)
 {

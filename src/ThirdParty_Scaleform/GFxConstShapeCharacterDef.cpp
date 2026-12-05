@@ -7,6 +7,24 @@
 #include "gfx/GFxRenderConfig.h"
 #include "GFxPreprocessParams.h"
 
+// FUNCTION: 0x00910940
+const UByte *GFxConstShapeCharacterDef::vf18_00910940() const
+{
+    return shape.vf16();
+}
+
+// Shared with GFxShapeCharacterDef's slot 2 (0x009106F0).
+UInt GFxConstShapeCharacterDef::GetResourceTypeCode() const
+{
+    return MakeTypeCode(RT_ShapeDef);
+}
+
+// Shared with GFxShapeCharacterDef's slot 9 (0x00910930).
+void GFxConstShapeCharacterDef::vf09_00910930(const GRectF *bounds)
+{
+    shape.vf02_00455850(bounds);
+}
+
 // FUNCTION: 0x009117E0
 void GSTDCALL GFx_DefineShapeLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
 {
@@ -34,34 +52,16 @@ void GSTDCALL GFx_DefineShapeLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo
         ch->Release();
 }
 
-// Shared with GFxShapeCharacterDef's slot 2 (0x009106F0).
-UInt GFxConstShapeCharacterDef::GetResourceTypeCode() const
+// FUNCTION: 0x00918370
+GRectF GFxConstShapeCharacterDef::GetBoundsLocal() const
 {
-    return MakeTypeCode(RT_ShapeDef);
+    return shape.Bound;
 }
 
-// Shared with GFxShapeCharacterDef's slot 9 (0x00910930).
-void GFxConstShapeCharacterDef::vf09_00910930(const GRectF *bounds)
+// FUNCTION: 0x00945EB0
+void *GFxConstShapeCharacterDef::vf17_00945EB0() const
 {
-    shape.vf02_00455850(bounds);
-}
-
-// FUNCTION: 0x00948D20
-bool GFxConstShapeCharacterDef::vf14_00948D20(const GFxConstShapeCharacterDef *other) const
-{
-    return shape.IsEqualGeometryImpl(const_cast<GFxConstShapeCharacterDef *>(other)->vf15_00818630());
-}
-
-// FUNCTION: 0x0094C4F0
-void GFxConstShapeCharacterDef::vf12_0094C4F0(GCompoundShape *cs, Float tolerance)
-{
-    shape.MakeCompoundShapeImpl(cs, tolerance);
-}
-
-// FUNCTION: 0x0094C510
-void GFxConstShapeCharacterDef::vf10_0094C510(Float masterScale, const GFxRenderConfig &config)
-{
-    shape.PreTessellate(masterScale, config, 100.0f);
+    return shape.GetPathsIterator();
 }
 
 // 0x0094D0C0 is folded with GFxShapeCharacterDef::Display (annotated there).
@@ -70,10 +70,10 @@ void GFxConstShapeCharacterDef::Display(GFxDisplayContext &context, GFxCharacter
     shape.Display(context, inst);
 }
 
-// FUNCTION: 0x00918370
-GRectF GFxConstShapeCharacterDef::GetBoundsLocal() const
+// FUNCTION: 0x00948D10
+UInt32 GFxConstShapeCharacterDef::vf13_00948D10() const
 {
-    return shape.Bound;
+    return shape.ComputeGeometryHash();
 }
 
 // Shared with GFxShapeCharacterDef's slot 6 (0x00918320).
@@ -108,16 +108,16 @@ const GFxConstShapeWithStyles *GFxConstShapeCharacterDef::vf16_00818630() const
     return &shape;
 }
 
-// FUNCTION: 0x00910940
-const UByte *GFxConstShapeCharacterDef::vf18_00910940() const
+// FUNCTION: 0x00948D20
+bool GFxConstShapeCharacterDef::vf14_00948D20(const GFxConstShapeCharacterDef *other) const
 {
-    return shape.vf16();
+    return shape.IsEqualGeometryImpl(const_cast<GFxConstShapeCharacterDef *>(other)->vf15_00818630());
 }
 
-// FUNCTION: 0x00945EB0
-void *GFxConstShapeCharacterDef::vf17_00945EB0() const
+// FUNCTION: 0x0094A470
+void GFxConstShapeCharacterDef::vf11_0094A470(GRectF *out) const
 {
-    return shape.GetPathsIterator();
+    shape.ComputeBoundImpl(out);
 }
 
 // Shared with GFxShapeCharacterDef's slot 19 (0x00910950).
@@ -132,16 +132,16 @@ void GFxConstShapeCharacterDef::vf20_00910960(UInt *a, UInt *b) const
     shape.vf18(a, b);
 }
 
-// FUNCTION: 0x00948D10
-UInt32 GFxConstShapeCharacterDef::vf13_00948D10() const
+// FUNCTION: 0x0094C4F0
+void GFxConstShapeCharacterDef::vf12_0094C4F0(GCompoundShape *cs, Float tolerance)
 {
-    return shape.ComputeGeometryHash();
+    shape.MakeCompoundShapeImpl(cs, tolerance);
 }
 
-// FUNCTION: 0x0094A470
-void GFxConstShapeCharacterDef::vf11_0094A470(GRectF *out) const
+// FUNCTION: 0x0094C510
+void GFxConstShapeCharacterDef::vf10_0094C510(Float masterScale, const GFxRenderConfig &config)
 {
-    shape.ComputeBoundImpl(out);
+    shape.PreTessellate(masterScale, config, 100.0f);
 }
 
 // FUNCTION: 0x0094D0D0
