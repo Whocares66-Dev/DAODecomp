@@ -149,6 +149,11 @@ template <> void std::vector<Resources>::resize(size_type, Resources);
 template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
 template <> std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator first, iterator last);
 template <> bool std::operator==(const std::vector<Attribute<ECString> > &, const std::vector<Attribute<ECString> > &);
+template <>
+inline __declspec(noinline) short SmartData::Attribute<short, SmartData::NoMemberLookup>::Get() const throw()
+{
+    return this->value;
+}
 
 // FUNCTION: 0x00401740 ECBase::ECDynArray<Multithreading::Thread* >::Back
 template Multithreading::Thread *&ECBase::ECDynArray<Multithreading::Thread *>::Back();

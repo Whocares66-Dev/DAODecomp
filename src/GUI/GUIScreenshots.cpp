@@ -22,6 +22,14 @@
 #include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
 
+namespace SmartData
+{
+template <>
+bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(
+    const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &a,
+    const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &b);
+} // namespace SmartData
+
 namespace ECBase
 {
 template <>

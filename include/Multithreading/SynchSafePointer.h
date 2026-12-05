@@ -34,10 +34,7 @@ template <class T> class SynchSafePointer
     // from the old target, registers a strong holder with the new one
     // (Object::ClearMorph 0x0054ECA0 clears morphRef through it)
     SynchSafePointer &operator=(T *object);
-    ~SynchSafePointer()
-    {
-        Release();
-    }
+    ~SynchSafePointer();
 };
 } // namespace Multithreading
 

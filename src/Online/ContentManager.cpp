@@ -324,12 +324,6 @@ template <> inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<E
 }
 
 template <>
-inline __declspec(noinline) bool __cdecl SmartData::Attribute<ECBase::ECString>::operator==(const Attribute & other)
-{
-    return GetValueAddress()->operator==(*const_cast<Attribute &>(other).GetValueAddress());
-}
-
-template <>
 __forceinline std::pair<const ECBase::ECString *, const ECBase::ECString *> __cdecl std::_Mismatch<
     const ECBase::ECString *, const ECBase::ECString *, std::forward_iterator_tag>(const ECBase::ECString *_First1,
                                                                                    const ECBase::ECString *_Last1,
@@ -348,7 +342,9 @@ __forceinline std::pair<const ECBase::ECString *, const ECBase::ECString *> __cd
 namespace SmartData
 {
 typedef Attribute<ECBase::ECString> ECStringAttribute;
-bool operator==(const ECStringAttribute &a, const ECStringAttribute &b);
+template <>
+bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(const ECStringAttribute &a,
+                                                                                          const ECStringAttribute &b);
 } // namespace SmartData
 
 // FUNCTION: 0x004A9550
@@ -375,7 +371,10 @@ bool GUI::GUIContentManager::OpenRedeemCodePage()
 }
 
 // FUNCTION: 0x004A98A0
-bool SmartData::operator==(const ECStringAttribute &a, const ECStringAttribute &b)
+template <>
+bool SmartData::operator==
+    <ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>(
+        const ECStringAttribute &a, const ECStringAttribute &b)
 {
     return const_cast<ECStringAttribute &>(a).GetValueAddress()->operator==(
         *const_cast<ECStringAttribute &>(b).GetValueAddress());

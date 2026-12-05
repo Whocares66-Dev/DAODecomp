@@ -64,7 +64,17 @@ template <class T> void ValueToString(T *value, ECBase::ECString *out);
 void ConvertBoolFromString(void *string, unsigned char *out);
 void ConvertBoolToString(const unsigned char *value, ECBase::ECString *outString);
 typedef Attribute<ECBase::ECString> ECStringAttribute;
-bool operator==(const ECStringAttribute &a, const ECStringAttribute &b);
+template <>
+bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(const ECStringAttribute &a,
+                                                                                          const ECStringAttribute &b);
+template <> inline __declspec(noinline) short Attribute<short, NoMemberLookup>::Get() const throw()
+{
+    return this->value;
+}
+template <> inline __declspec(noinline) unsigned short Attribute<unsigned short, NoMemberLookup>::Get() const throw()
+{
+    return this->value;
+}
 } // namespace SmartData
 
 typedef ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> > AttributeMembers;

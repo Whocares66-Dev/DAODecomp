@@ -34,6 +34,14 @@
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECHashParams.h"
+
+namespace SmartData
+{
+template <>
+bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(
+    const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &a,
+    const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &b);
+} // namespace SmartData
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECString.h"
 #include "EclipseGame.h"

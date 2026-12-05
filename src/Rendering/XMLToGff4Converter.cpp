@@ -69,8 +69,6 @@ template <class T> T *__fastcall VectorFrontOrNull(ECBase::ECDynArray<T> *v);
 
 } // namespace GraphicsStructures
 
-template __declspec(noinline) std::vector<long>::vector(unsigned int);
-
 template __declspec(noinline) std::vector<long>::~vector();
 
 static __forceinline void SetFloat_g7(Gff4::FlatRef *out, unsigned int id, const float *v)
@@ -1548,7 +1546,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeMesh(XML_Document_Node *
     if (!bones->empty())
     {
         wchar_t *cursor = const_cast<wchar_t *>(bones->c_str());
-        std::vector<long> values(0);
+        ECBase::ECDynArray<long> values(0);
         while (*cursor)
         {
             long v = wcstol(cursor, &cursor, 10);
