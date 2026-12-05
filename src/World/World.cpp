@@ -333,21 +333,31 @@ bool World::OverlapSphereNearest(HitResult *outPos, const void *center, float ra
     Physics::IPhysicsScene *scene = CurrentScene();
     if (scene)
     {
-        ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
+        struct SphereQuery
+        {
+            ECBase::ECDynArray<Math::CollisionOutputParameter> hits;
+            Math::Vector4f delta;
+            __forceinline SphereQuery() : hits(0)
+            {
+            }
+            __forceinline ~SphereQuery()
+            {
+            }
+        } query;
+        ECBase::ECDynArray<Math::CollisionOutputParameter> &hits = query.hits;
+        Math::Vector4f &delta = query.delta;
         if (scene->OverlapSphere(&hits, &centre->x, radius, mask, 0))
         {
             Math::CollisionOutputParameter *firstHit =
                 hits.InlineSize() != 0 ? &hits.CheckedAt(0) : &g_collisionOutputParameter;
             Vector3 tmp;
+            Math::Vector4f position, candidatePoint, normal;
             float bestDistance;
-            {
-                Math::Vector4f firstPos;
-                tmp.x = firstHit->pointX;
-                tmp.y = firstHit->pointY;
-                tmp.z = firstHit->pointZ;
-                reinterpret_cast<Vector3 *>(&firstPos)->CopyXYZ(&tmp);
-                bestDistance = Math::Vector4f::Distance(firstPos, *centre);
-            }
+            tmp.x = firstHit->pointX;
+            tmp.y = firstHit->pointY;
+            tmp.z = firstHit->pointZ;
+            reinterpret_cast<Vector3 *>(&delta)->CopyXYZ(&tmp);
+            bestDistance = Math::Vector4f::Distance(delta, *centre);
 
             unsigned int nearest = 0;
             unsigned int i = 1;
@@ -356,10 +366,8 @@ bool World::OverlapSphereNearest(HitResult *outPos, const void *center, float ra
             {
                 Math::CollisionOutputParameter *candidate =
                     i < hits.InlineSize() ? &hits.CheckedAt(i) : &g_collisionOutputParameter;
-                Math::Vector4f candidatePoint;
                 PositionXYZ(tmp, *candidate);
                 reinterpret_cast<Vector3 *>(&candidatePoint)->CopyXYZ(&tmp);
-                Math::Vector4f delta;
                 delta.v = _mm_sub_ps(candidatePoint.v, centre->v);
                 float distance = (float)sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
                 if (distance < bestDistance)
@@ -374,18 +382,16 @@ bool World::OverlapSphereNearest(HitResult *outPos, const void *center, float ra
                 !missingStorage && nearest < (unsigned int)(hits.RawLast() - hits.RawFirst())
                     ? hits.RawFirst() + nearest
                     : &g_collisionOutputParameter;
-            Math::Vector4f position;
             tmp.x = hit->pointX;
             tmp.y = hit->pointY;
             tmp.z = hit->pointZ;
             reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&tmp);
-            Math::Vector4f normal;
             tmp.x = hit->normalX;
             tmp.y = hit->normalY;
             tmp.z = hit->normalZ;
             reinterpret_cast<Vector3 *>(&normal)->CopyXYZ(&tmp);
-            Math::Vector4f offset(normal.x * radius, normal.y * radius, normal.z * radius);
-            *(__m128 *)outPos = _mm_add_ps(position.v, offset.v);
+            query.delta.Vector4f::Vector4f(normal.x * radius, normal.y * radius, normal.z * radius);
+            *(__m128 *)outPos = _mm_add_ps(position.v, query.delta.v);
             ClassifyHit(outPos, hit);
             outPos->isWalkable = (char)(~((unsigned int)hit->volatileCollisionMask >> 24) & 1);
             return true;

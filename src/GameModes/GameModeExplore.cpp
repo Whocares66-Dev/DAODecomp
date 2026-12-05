@@ -4997,7 +4997,16 @@ void GameModeExplore::UpdateSelectedTargetMarker()
     CCParty *party = g_clientExoApp->GetParty();
     if (party != 0)
     {
-        ECBase::ECDynArray<CCCreature *> sel(0);
+        struct SelBox
+        {
+            int pad;
+            ECBase::ECDynArray<CCCreature *> v;
+            __forceinline SelBox() : v(0)
+            {
+            }
+        };
+        SelBox box;
+        ECBase::ECDynArray<CCCreature *> &sel = box.v;
         party->GetSelectionFiltered(0x80, &sel);
         if (sel.InlineSize() != 0)
         {
