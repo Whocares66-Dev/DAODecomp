@@ -345,6 +345,42 @@ __forceinline std::pair<const ECBase::ECString *, const ECBase::ECString *> __cd
 #include <sstream>
 #include "AbilityInstance.h"
 
+namespace SmartData
+{
+typedef Attribute<ECBase::ECString> ECStringAttribute;
+bool operator==(const ECStringAttribute &a, const ECStringAttribute &b);
+} // namespace SmartData
+
+// FUNCTION: 0x004A9550
+void ContentManager::SetWalletBalance(int value)
+{
+    field_0x18C.Set(value);
+}
+
+// FUNCTION: 0x004A9570
+bool GUI::GUIContentManager::OpenRedeemCodePage()
+{
+    ECBase::ECString url(*LocString(0x5b996).GetText());
+    ECBase::ECString token(L"");
+    if (EclipseGame::Get())
+    {
+        token = EclipseGame::Get()->GetOnlineFeatures()->GetOnlineToken();
+    }
+    if (token.size() != 0)
+    {
+        url.append(ECBase::ECString(L"?token=") + token);
+    }
+    OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), url);
+    return true;
+}
+
+// FUNCTION: 0x004A98A0
+bool SmartData::operator==(const ECStringAttribute &a, const ECStringAttribute &b)
+{
+    return const_cast<ECStringAttribute &>(a).GetValueAddress()->operator==(
+        *const_cast<ECStringAttribute &>(b).GetValueAddress());
+}
+
 // From src/Online/0x004AA820_ContentManager_ShowPendingPopup.cpp
 // FUNCTION: 0x004AA820
 void ContentManager::ShowPendingPopup()
