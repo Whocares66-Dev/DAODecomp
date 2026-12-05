@@ -616,6 +616,8 @@ int CCAreaOfEffectObject::ReadFields(void *gff3Struct, void *resGff, void *gff4S
         local_75 = (unsigned char)this->placeAtOwnerPending;
         this->placeAtOwnerPending = g4->GetUInt8(0x40e3, &local_75);
         this->abilityId = g4->GetRawDword(0x416e, (unsigned int *)&this->abilityId);
+        // Exe quirk: default value pointer for flags (0x416f) is &this->abilityId (+0x4d4, lea ebx,[esi+0x4d4] at
+        // 0x007E5364).
         this->flags = g4->GetRawDword(0x416f, (unsigned int *)&this->abilityId);
         if (g4->HasField(0x4170))
         {

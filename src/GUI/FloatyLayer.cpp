@@ -171,10 +171,11 @@ static __forceinline void MNext(const FloatyMap &m, FloatyMap::Iterator &i)
 // FUNCTION: 0x0063BFA0
 float FloatyLayer::CalcDistanceScale(float distance)
 {
-    static float s_scaleNear = 1.0f;
-    static float s_depthNear = 5.0f;
-    static float s_scaleFar = 0.6666667f;
-    static float s_depthFar = 30.0f;
+    // Writable .data statics (0x00C00B18..0x00C00B24), referenced only by this function.
+    static float s_scaleNear = 1.0f;      // 0x00C00B18
+    static float s_depthNear = 5.0f;      // 0x00C00B1C
+    static float s_scaleFar = 0.6666667f; // 0x00C00B20
+    static float s_depthFar = 30.0f;      // 0x00C00B24
     float d = Math::InverseLerp(distance, s_depthNear, s_depthFar);
     if (d > 0.0f)
     {
@@ -198,10 +199,12 @@ float FloatyLayer::CalcDistanceScale(float distance)
 // FUNCTION: 0x0063C020
 float FloatyLayer::CalcNearScale(float distance)
 {
-    static float s_valueNear = 1.0f;
-    static float s_depthNear = 2.0f;
-    static float s_valueFar = 1.0f;
-    static float s_depthFar = 7.0f;
+    // Writable .data statics (0x00C00B28..0x00C00B34), referenced only by this function
+    // (both s_valueNear and s_valueFar are 1.0f in the exe).
+    static float s_valueNear = 1.0f; // 0x00C00B28
+    static float s_depthNear = 2.0f; // 0x00C00B2C
+    static float s_valueFar = 1.0f;  // 0x00C00B30
+    static float s_depthFar = 7.0f;  // 0x00C00B34
     float d = Math::InverseLerp(distance, s_depthNear, s_depthFar);
     if (d > 0.0f)
     {

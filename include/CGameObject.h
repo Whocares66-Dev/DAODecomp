@@ -82,6 +82,7 @@ class CGameObject
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         CGameObject_data;
+    // Alias pair for the same 1-byte object type field (+0x14).
     union {
         unsigned char objectType;
         unsigned char typeId;

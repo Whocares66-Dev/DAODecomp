@@ -150,6 +150,7 @@ void CCCombatData::SetWeaponSetRecord(const CombatTreeSetRecord &record)
         weaponStyle = 2;
         return;
     }
+    // Byte-accuracy branchless form of (id == s_weaponSetTW.styleId ? 3 : 0).
     weaponStyle = ((id != s_weaponSetTW.styleId) - 1) & 3;
 }
 

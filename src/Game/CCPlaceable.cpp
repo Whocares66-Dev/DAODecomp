@@ -1491,6 +1491,7 @@ bool CCPlaceable::HasLosMask()
     return false;
 }
 
+// Exe emits `xor al, al` on every return path (0x0074D392, 0x0074D3A7), so the return type really is bool.
 // FUNCTION: 0x0074D350
 bool CCPlaceable::SetCollisionBlocking(bool blocking)
 {

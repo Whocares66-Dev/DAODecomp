@@ -303,6 +303,8 @@ ItemMove Inventory::Remove(CCItem *item, int count)
         }
         else if (item->GetBaseItem() == 0x11)
         {
+            // Exe quirk: passes count directly to Money::Subtract(count) even when count == -1 ("remove all"), adding 1
+            // copper.
             (*money.GetValueAddress())->Subtract(count);
             result.item = item;
             result.success = 1;
