@@ -106,17 +106,6 @@ static __forceinline bool HasTreeSuffix(const ECBase::ECString &name, const wcha
     return name.EndsWithNoCase(suffix, 4);
 }
 
-namespace std
-{
-template __declspec(noinline) void _Tree<
-    _Tmap_traits<int, AnimClip *, less<int>, allocator<pair<const int, AnimClip *> >, false> >::clear();
-
-template __declspec(noinline) void _Tree<
-    _Tmap_traits<int, AnimBase::ClipEventsEntry *, less<int>, allocator<pair<const int, AnimBase::ClipEventsEntry *> >,
-                 false> >::clear();
-
-} // namespace std
-
 // From src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp
 // FUNCTION: 0x00A5C7F0
 void AnimBase::AddModelToScene(void *model)
@@ -977,6 +966,17 @@ void AnimBase::RemoveFromScene()
     sceneInstance = 0;
 }
 
+static __forceinline void CopyNormalizedVector4f(Math::Vector4f *__restrict out, const Math::Vector4f &src)
+{
+    Math::Vector4f v;
+    v.x = src.x;
+    v.y = src.y;
+    v.z = src.z;
+    v.w = src.w;
+    v.NormalizeW();
+    out->v = v.v;
+}
+
 // From src/Animation/0x00A5D9B0_AnimBase_GetPosition.cpp
 // FUNCTION: 0x00A5D9B0
 void *AnimBase::GetPosition(void *outPosition)
@@ -989,14 +989,7 @@ void *AnimBase::GetPosition(void *outPosition)
     out->z = zero;
     if (lods->currentModel)
     {
-        Math::Vector4f v;
-        const Math::Vector4f *p = &static_cast<const Math::Vector4f &>(lods->currentModel->GetPlace());
-        v.x = p->x;
-        v.y = p->y;
-        v.z = p->z;
-        v.w = p->w;
-        v.NormalizeW();
-        out->v = v.v;
+        CopyNormalizedVector4f(out, lods->currentModel->GetPlace());
     }
     return outPosition;
 }
@@ -1225,6 +1218,27 @@ int AnimBase::FindTreeIndex(const ECBase::ECString &name)
     }
     Multithreading::ScopedLock lock(&mutex, true);
     return treeNames.IndexOf(s);
+}
+
+template __declspec(noinline) void Map<int, AnimClip *>::Tree::_Mybase::_Erase(Map<int, AnimClip *>::Tree::_Nodeptr);
+
+// FUNCTION: 0x00A5E250
+template <> void Map<int, AnimClip *>::DeleteValues()
+{
+    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+        delete it->second;
+    entries.clear();
+}
+
+template __declspec(noinline) void Map<int, AnimBase::ClipEventsEntry *>::Tree::_Mybase::_Erase(
+    Map<int, AnimBase::ClipEventsEntry *>::Tree::_Nodeptr);
+
+// FUNCTION: 0x00A5E2F0
+template <> void Map<int, AnimBase::ClipEventsEntry *>::DeleteValues()
+{
+    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+        delete it->second;
+    entries.clear();
 }
 
 // From src/Animation/0x00A5E390_AnimBase_GetNodeById.cpp
@@ -2488,8 +2502,8 @@ AnimBase::TreeClipCache::TreeClipCache()
 // FUNCTION: 0x00A616B0
 AnimBase::TreeClipCache::~TreeClipCache()
 {
-    gadByRow.entries.clear();
-    eventsByRow.entries.clear();
+    gadByRow.DeleteValues();
+    eventsByRow.DeleteValues();
 }
 
 // From src/Animation/0x00A61770_AnimBase_Create.cpp
