@@ -1,4 +1,4 @@
-"""Library members at their exe positions (tools/link/layout.py, --order tu_map*).
+"""Library members at their exe positions (tools/link/pure_link.py, --order tu_map*).
 
 The exe's .text is the original link line's: engine objects with expat / zlib / EZ LCD code between them, then NXU,
 libcpmt and libcmt, then the middleware and the late engine library. A library searched at the end of our link line
@@ -12,7 +12,7 @@ member's symbols (C names without their underscores, C++ names undecorated). A m
 range of the exe (RANGES). The lowest matched address is the member's key; each matched COMDAT's own address goes to the
 /ORDER file (known). Members the exe does not have (or that we cannot place) stay in the library.
 
-Output: build/final/libobjs/<library>/<n>-<member>.obj (not committed), placement.json next to them.
+Output: <outdir>/libobjs/<library>/<n>-<member>.obj (not committed), placement.json next to them.
 """
 
 import collections
@@ -35,7 +35,7 @@ RANGES = {
     "expat": (0x00852000, 0x00870000),
     "zlib": (0x0083A000, 0x00852000),
     "libjpeg": (0x009F4000, 0x00A1D000),
-    "ezlcd": (0x008973E0, 0x0089B990),
+    "ezlcd": (0x008973E0, 0x0089B990),  # decompiled in src/ThirdParty_LogitechLCD; kept for code_coverage.py
     "tinyxml": (0x004B5000, 0x004C8000),
 }
 SCN_CODE = 0x20

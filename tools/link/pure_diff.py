@@ -117,20 +117,59 @@ def _func_bytes(secs, va, sorted_starts, max_len=0x10000):
     return raw[:end]
 
 
-def _disasm_summary(md, raw, va, secs):
-    """Disassemble a function; return (insns, calls, rdata_refs, total_bytes)."""
+def _compared_size(r):
+    """Exact byte extent verified by daocheck/measure_link for an annotated function."""
+    own = r.get("match") or (
+        r.get("byte_diffs") == 0
+        and not any(e.startswith("size") for e in r.get("errors") or [])
+    )
+    return r.get("size") if own else (r.get("original_size") or r.get("size"))
+
+
+def _normalize_tables(orig_raw, orig_va, pure_raw, pure_va):
+    """Mirror linklib._tables_pair: normalize 4-aligned inline switch jump-table entries
+    where BOTH orig and pure hold VAs inside their respective function ranges.
+    Returns (orig_norm, pure_norm, table_byte_offsets)."""
+    eb, ob = bytearray(orig_raw), bytearray(pure_raw)
+    n = min(len(eb), len(ob))
+    table_bytes = set()
+    for k in range((-orig_va) % 4, n - 3, 4):
+        (ev,) = struct.unpack_from("<I", eb, k)
+        (ov,) = struct.unpack_from("<I", ob, k)
+        if orig_va <= ev < orig_va + n and pure_va <= ov < pure_va + n:
+            struct.pack_into("<I", eb, k, ev - orig_va)
+            struct.pack_into("<I", ob, k, ov - pure_va)
+            table_bytes.update((k, k + 1, k + 2, k + 3))
+    return bytes(eb), bytes(ob), table_bytes
+
+
+def _jmp_thunk_target(secs, va, raw):
+    """If raw is a 5-byte unconditional rel32 JMP into .text, return its target VA."""
+    if len(raw) == 5 and raw[0] == 0xE9:
+        (disp,) = struct.unpack_from("<i", raw, 1)
+        tgt = (va + 5 + disp) & 0xFFFFFFFF
+        if _in_text(secs, tgt) and tgt != va:
+            return tgt
+    return None
+
+
+def _disasm_summary(md, raw, va, secs, table_bytes=()):
+    """Disassemble a function; return (insns, calls, rdata_refs)."""
     insns = []
     calls = []  # (idx, offset, mnemonic, target_va)
     rdata_refs = []  # (idx, offset, target_va)
     for idx, ins in enumerate(md.disasm(raw, va)):
         insns.append(ins)
+        off = ins.address - va
+        if off in table_bytes:
+            continue
         mn = ins.mnemonic
         op = ins.op_str
         if mn in ("call", "jmp") and op.startswith("0x"):
             try:
                 tgt = int(op, 16)
                 if _in_text(secs, tgt) and not (va <= tgt < va + len(raw)):
-                    calls.append((idx, ins.address - va, mn, tgt))
+                    calls.append((idx, off, mn, tgt))
             except ValueError:
                 pass
         else:
@@ -138,7 +177,7 @@ def _disasm_summary(md, raw, va, secs):
             for m in re.finditer(r"\b0x([0-9a-fA-F]{6,8})\b", op):
                 val = int(m.group(1), 16)
                 if _in_rdata(secs, val):
-                    rdata_refs.append((idx, ins.address - va, val))
+                    rdata_refs.append((idx, off, val))
     return insns, calls, rdata_refs
 
 
@@ -168,37 +207,47 @@ def _mask_op(ins, va, fn_len, secs):
     return (mn, masked)
 
 
-def _compare_pair(md, pure_raw, pure_va, pure_secs, orig_raw, orig_va, orig_secs):
-    """Compare two functions instruction-by-instruction.
-    Returns (status, pure_len, orig_len, diff_count, first_diff, paired_calls, paired_rdata).
-    """
-    p_ins, p_calls, p_rdata = _disasm_summary(md, pure_raw, pure_va, pure_secs)
-    o_ins, o_calls, o_rdata = _disasm_summary(md, orig_raw, orig_va, orig_secs)
+_BOUNDARY_BYTES = frozenset(
+    (0xCC, 0x90, 0x55, 0x56, 0x57, 0x53, 0x51, 0x6A, 0x68, 0x64, 0x83, 0x8B, 0xB8, 0xE9, 0xFF, 0x33, 0xA1)
+)
 
-    # Trim orig to matching length if orig_starts missed an internal boundary and pure ended cleanly
-    p_len = (p_ins[-1].address + p_ins[-1].size - pure_va) if p_ins else len(pure_raw)
-    o_len = (o_ins[-1].address + o_ins[-1].size - orig_va) if o_ins else len(orig_raw)
 
-    # Check exact prefix match when orig_raw extends past a missing daodb boundary
-    if len(p_ins) > 0 and len(o_ins) > len(p_ins):
-        p_norm = [_mask_op(i, pure_va, p_len, pure_secs) for i in p_ins]
-        o_norm_pref = [
-            _mask_op(i, orig_va, p_len, orig_secs) for i in o_ins[: len(p_ins)]
-        ]
-        if p_norm == o_norm_pref:
-            # Verify orig has int3/nop padding or next function right after p_len
-            if p_len <= len(orig_raw) and (
-                p_len == len(orig_raw)
-                or orig_raw[p_len]
-                in (0xCC, 0x90, 0x55, 0x56, 0x57, 0x53, 0x51, 0x83, 0x8B, 0x6A, 0xB8)
-            ):
-                o_ins = o_ins[: len(p_ins)]
-                o_len = p_len
-                o_calls = [c for c in o_calls if c[0] < len(p_ins)]
-                o_rdata = [r for r in o_rdata if r[0] < len(p_ins)]
+def _valid_orig_boundary(orig_secs, orig_va, fn_len, orig_starts_set, orig_raw_len, o_ins):
+    """True when orig_va + fn_len is a clean function end in orig .text."""
+    end_va = orig_va + fn_len
+    t_start, t_end, _ = orig_secs[".text"]
+    if end_va >= t_end or end_va in orig_starts_set:
+        return True
+    # When truncating a longer orig_raw, ensure no jump in o_ins targets the truncated tail.
+    if fn_len < orig_raw_len:
+        tail_end = orig_va + orig_raw_len
+        for ins in o_ins:
+            if ins.mnemonic.startswith("j") and ins.op_str.startswith("0x"):
+                try:
+                    tgt = int(ins.op_str, 16)
+                    if end_va <= tgt < tail_end:
+                        return False
+                except ValueError:
+                    pass
+    nxt = _read_va(orig_secs, end_va, 1)
+    return bool(nxt) and nxt[0] in _BOUNDARY_BYTES
 
-    p_norm = [_mask_op(i, pure_va, p_len, pure_secs) for i in p_ins]
-    o_norm = [_mask_op(i, orig_va, o_len, orig_secs) for i in o_ins]
+
+def _compare_equal_slices(md, pure_raw, pure_va, pure_secs, orig_raw, orig_va, orig_secs):
+    """Compare two equal-length function byte buffers after switch jump-table normalization."""
+    size = len(pure_raw)
+    o_norm_bytes, p_norm_bytes, table_bytes = _normalize_tables(
+        orig_raw, orig_va, pure_raw, pure_va
+    )
+    p_ins, p_calls, p_rdata = _disasm_summary(
+        md, p_norm_bytes, pure_va, pure_secs, table_bytes
+    )
+    o_ins, o_calls, o_rdata = _disasm_summary(
+        md, o_norm_bytes, orig_va, orig_secs, table_bytes
+    )
+
+    p_norm = [_mask_op(i, pure_va, size, pure_secs) for i in p_ins]
+    o_norm = [_mask_op(i, orig_va, size, orig_secs) for i in o_ins]
 
     n = min(len(p_norm), len(o_norm))
     diffs = 0
@@ -209,12 +258,122 @@ def _compare_pair(md, pure_raw, pure_va, pure_secs, orig_raw, orig_va, orig_secs
             if first_diff is None:
                 first_diff = f"insn#{i} (+0x{p_ins[i].address - pure_va:x}): ours={p_norm[i]} vs orig={o_norm[i]}"
     diffs += abs(len(p_norm) - len(o_norm))
-    if diffs == 0:
-        status = "identical"
-    else:
-        status = "differs"
+
+    # Also verify any undecoded tail bytes (e.g. trailing 1-3 bytes of a switch jump table).
+    p_dec = (p_ins[-1].address + p_ins[-1].size - pure_va) if p_ins else 0
+    o_dec = (o_ins[-1].address + o_ins[-1].size - orig_va) if o_ins else 0
+    if p_dec != o_dec or p_norm_bytes[p_dec:] != o_norm_bytes[o_dec:]:
+        diffs += 1
         if first_diff is None:
+            first_diff = f"tail bytes after +0x{min(p_dec, o_dec):x} differ (dec {p_dec}B vs {o_dec}B of {size}B)"
+
+    return diffs, first_diff, p_ins, o_ins, p_calls, o_calls, p_rdata, o_rdata
+
+
+def _compare_pair(
+    md,
+    pure_raw,
+    pure_va,
+    pure_secs,
+    orig_raw,
+    orig_va,
+    orig_secs,
+    orig_starts_set,
+    expected_size=None,
+):
+    """Compare two functions instruction-by-instruction, handling inline .text switch
+    jump tables and Ghidra SEH/switch extent splits cleanly.
+    Returns (status, pure_len, orig_len, diff_count, first_diff, paired_calls, paired_rdata, p_calls, o_calls).
+    """
+    # Annotated functions carry their verified byte extent from daocheck/measure_link.
+    if expected_size:
+        if len(pure_raw) > expected_size and all(
+            b in (0xCC, 0x90, 0x00) for b in pure_raw[expected_size:]
+        ):
+            pure_raw = pure_raw[:expected_size]
+        elif len(pure_raw) < expected_size:
+            # _func_bytes trims trailing 0xCC padding, which can strip a compiler-emitted
+            # trailing int3 after a noreturn call (e.g. _CxxThrowException); restore it if
+            # the bytes up to expected_size in pure .text are indeed 0xCC.
+            p_cand = _read_va(pure_secs, pure_va, expected_size)
+            if len(p_cand) == expected_size and all(
+                b == 0xCC for b in p_cand[len(pure_raw) :]
+            ):
+                pure_raw = p_cand
+        cand = _read_va(orig_secs, orig_va, expected_size)
+        if len(cand) == expected_size:
+            orig_raw = cand
+
+    p_len = len(pure_raw)
+    o_len = len(orig_raw)
+
+    # Fast path: equal lengths -> normalize inline switch tables and compare directly.
+    if p_len == o_len and p_len > 0:
+        diffs, first_diff, p_ins, o_ins, p_calls, o_calls, p_rdata, o_rdata = (
+            _compare_equal_slices(
+                md, pure_raw, pure_va, pure_secs, orig_raw, orig_va, orig_secs
+            )
+        )
+    elif expected_size is None and p_len > 0 and orig_va + p_len <= orig_secs[".text"][1]:
+        # Unannotated callee/vfslot whose Ghidra orig_starts either split early (SEH filter /
+        # trailing jump table) or missed a boundary after the function: test orig at pure's COFF extent.
+        orig_cand = _read_va(orig_secs, orig_va, p_len)
+        if len(orig_cand) == p_len:
+            c_diffs, c_first, p_ins, o_ins, p_calls, o_calls, p_rdata, o_rdata = (
+                _compare_equal_slices(
+                    md, pure_raw, pure_va, pure_secs, orig_cand, orig_va, orig_secs
+                )
+            )
+            if c_diffs == 0 and _valid_orig_boundary(
+                orig_secs, orig_va, p_len, orig_starts_set, o_len, o_ins
+            ):
+                diffs, first_diff, o_len = 0, None, p_len
+            else:
+                # Fall back to comparing full orig_raw for accurate diff diagnostics
+                p_ins, p_calls, p_rdata = _disasm_summary(md, pure_raw, pure_va, pure_secs)
+                o_ins, o_calls, o_rdata = _disasm_summary(md, orig_raw, orig_va, orig_secs)
+                p_norm = [_mask_op(i, pure_va, p_len, pure_secs) for i in p_ins]
+                o_norm = [_mask_op(i, orig_va, o_len, orig_secs) for i in o_ins]
+                n = min(len(p_norm), len(o_norm))
+                diffs, first_diff = 0, None
+                for i in range(n):
+                    if p_norm[i] != o_norm[i]:
+                        diffs += 1
+                        if first_diff is None:
+                            first_diff = f"insn#{i} (+0x{p_ins[i].address - pure_va:x}): ours={p_norm[i]} vs orig={o_norm[i]}"
+                diffs += abs(len(p_norm) - len(o_norm))
+                if diffs == 0 and p_len != o_len:
+                    diffs = 1
+                if first_diff is None and diffs:
+                    first_diff = f"len ours={len(p_norm)} insns ({p_len}B) vs orig={len(o_norm)} insns ({o_len}B)"
+        else:
+            diffs, first_diff, p_calls, o_calls, p_rdata, o_rdata = (
+                1,
+                f"len ours={p_len}B vs orig={o_len}B",
+                [],
+                [],
+                [],
+                [],
+            )
+    else:
+        p_ins, p_calls, p_rdata = _disasm_summary(md, pure_raw, pure_va, pure_secs)
+        o_ins, o_calls, o_rdata = _disasm_summary(md, orig_raw, orig_va, orig_secs)
+        p_norm = [_mask_op(i, pure_va, p_len, pure_secs) for i in p_ins]
+        o_norm = [_mask_op(i, orig_va, o_len, orig_secs) for i in o_ins]
+        n = min(len(p_norm), len(o_norm))
+        diffs, first_diff = 0, None
+        for i in range(n):
+            if p_norm[i] != o_norm[i]:
+                diffs += 1
+                if first_diff is None:
+                    first_diff = f"insn#{i} (+0x{p_ins[i].address - pure_va:x}): ours={p_norm[i]} vs orig={o_norm[i]}"
+        diffs += abs(len(p_norm) - len(o_norm))
+        if diffs == 0 and p_len != o_len:
+            diffs = 1
+        if first_diff is None and diffs:
             first_diff = f"len ours={len(p_norm)} insns ({p_len}B) vs orig={len(o_norm)} insns ({o_len}B)"
+
+    status = "identical" if diffs == 0 else "differs"
 
     # Pair calls & rdata refs only when functions are identical (100% trustworthy propagation)
     paired_calls = []
@@ -287,6 +446,7 @@ def main():
 
     syms_by_va, va_by_sym, obj_by_va, pure_starts, vftables_by_va = _parse_map(args.map)
     orig_starts, orig_tbl = _orig_func_bounds()
+    orig_starts_set = set(orig_starts)
     # Sorted .rdata symbol VAs for accurate vftable bounds (excluding RTTI COLs at vf-4)
     pure_rdata_syms = sorted(va for va in syms_by_va if _in_rdata(pure_secs, va))
     orig_rdata_syms = sorted(a for a in orig_tbl if _in_rdata(orig_secs, a))
@@ -297,6 +457,7 @@ def main():
     queue = deque()
     seen_pairs = {}  # (pure_va, orig_va) -> source
     annotated_orig = set()
+    annotated_meta = {}  # orig_va -> (src_file, expected_size)
     vftable_pairs = {}  # pure_vf_va -> orig_vf_va
     nonmatching = set()
 
@@ -313,25 +474,31 @@ def main():
     results_list = []
     if isinstance(manifest, dict):
         if "units" in manifest and isinstance(manifest["units"], dict):
-            for u in manifest["units"].values():
+            for uname, u in manifest["units"].items():
                 if isinstance(u, dict):
-                    results_list.extend(u.get("results", []))
+                    for r in u.get("results", []):
+                        results_list.append((uname, r))
         elif "results" in manifest:
-            results_list = manifest["results"]
+            for r in manifest["results"]:
+                results_list.append(("", r))
         else:
-            for v in manifest.values():
+            for uname, v in manifest.items():
                 if isinstance(v, dict) and "results" in v:
-                    results_list.extend(v["results"])
+                    for r in v["results"]:
+                        results_list.append((uname, r))
 
     seed_annotated = 0
     absent_annotated = []
-    for r in results_list:
+    for unit_src, r in results_list:
         addr_s = r.get("address")
         sym = r.get("symbol") or r.get("mangled")
         if not addr_s:
             continue
         orig_va = int(addr_s, 16) if isinstance(addr_s, str) else int(addr_s)
         annotated_orig.add(orig_va)
+        exp_sz = _compared_size(r)
+        if orig_va not in annotated_meta or (exp_sz and not annotated_meta[orig_va][1]):
+            annotated_meta[orig_va] = (unit_src, exp_sz)
         if sym and sym in va_by_sym:
             pure_va = va_by_sym[sym]
             key = (pure_va, orig_va)
@@ -404,12 +571,47 @@ def main():
 
     while queue:
         pure_va, orig_va, src = queue.popleft()
+        is_ann = src == "annotated"
+        is_vf = src.startswith("vftable:")
         pure_raw = _func_bytes(pure_secs, pure_va, pure_starts)
         orig_raw = _func_bytes(orig_secs, orig_va, orig_starts)
         if not pure_raw or not orig_raw:
             counts["unreadable"] += 1
             continue
 
+        # Follow transparent 5-byte rel32 JMP forwarder thunks on non-annotated pairs when
+        # only one side goes through a thunk (e.g. exe JMP thunk -> real function body).
+        if not is_ann:
+            unwrapped = False
+            for _ in range(2):
+                pt = _jmp_thunk_target(pure_secs, pure_va, pure_raw)
+                ot = _jmp_thunk_target(orig_secs, orig_va, orig_raw)
+                if (pt is None) == (ot is None):
+                    break
+                if ot is not None:
+                    orig_va = ot
+                    orig_raw = _func_bytes(orig_secs, orig_va, orig_starts)
+                else:
+                    pure_va = pt
+                    pure_raw = _func_bytes(pure_secs, pure_va, pure_starts)
+                unwrapped = True
+                if not pure_raw or not orig_raw:
+                    break
+            if not pure_raw or not orig_raw:
+                counts["unreadable"] += 1
+                continue
+            if unwrapped:
+                counts["thunk_unwrapped"] += 1
+                if (pure_va, orig_va) in seen_pairs:
+                    counts["identical_vfslot" if is_vf else "identical_callee"] += (
+                        1 if orig_va in pure_to_orig_identical.get(pure_va, ()) else 0
+                    )
+                    continue
+                seen_pairs[(pure_va, orig_va)] = src
+
+        ann_src, expected_size = (
+            annotated_meta.get(orig_va, ("", None)) if is_ann else ("", None)
+        )
         (
             status,
             p_len,
@@ -421,10 +623,16 @@ def main():
             all_p_calls,
             all_o_calls,
         ) = _compare_pair(
-            md, pure_raw, pure_va, pure_secs, orig_raw, orig_va, orig_secs
+            md,
+            pure_raw,
+            pure_va,
+            pure_secs,
+            orig_raw,
+            orig_va,
+            orig_secs,
+            orig_starts_set,
+            expected_size=expected_size,
         )
-        is_ann = src == "annotated"
-        is_vf = src.startswith("vftable:")
         is_nm = orig_va in nonmatching
 
         if status == "identical":
@@ -473,6 +681,10 @@ def main():
                 orig_callees=o_callee_names[:8],
             )
             if is_ann:
+                rec["annotated_file"] = ann_src
+                rec["comdat_other_tu"] = bool(
+                    ann_src and (Path(ann_src).name + ".obj") not in p_obj
+                )
                 counts["diff_annotated"] += 1
                 diffs_annotated.append(rec)
             elif is_vf:

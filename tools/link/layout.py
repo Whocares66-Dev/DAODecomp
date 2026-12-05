@@ -25,8 +25,8 @@ manifest says which of our files make each one).
   exe data     (exe_data_order) whether the exe's own data follows its object order: per data kind, the share of
                items whose first referring function's tu_map object rises with the item's address.
 
-Used by tools/link/final_link.py --order; on its own it re-measures an existing map:
-usage: python tools/link/layout.py [--map build/final/DragonAge.map] [--out build/final/layout.json] [--manifest]
+Used by tools/link/pure_link.py --order; on its own it re-measures an existing map:
+usage: python tools/link/layout.py [--map build/pure-exe/DAOrigins.map] [--out build/pure-exe/layout.json] [--manifest]
 """
 
 import argparse
@@ -37,19 +37,18 @@ import json
 import re
 import struct
 import sys
-import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import linklib as L  # noqa: E402
-import libmembers as LM  # noqa: E402
 
 daodb = L.daodb
 TU_MAP = L.ROOT / "build" / "tu" / "map.json"
 IMAGE_SCN_LNK_COMDAT = 0x1000
 RUN_MIN = 16  # a run of one displacement this long counts as placed relative to its neighbours
 ORDER_NAME_MAX = 2047  # link.exe 8.0 crashes (LNK1000 in IMAGE::BuildImage) on an /ORDER name longer than this
+_EXE_TEXT_CACHE = None
 
 
 # ---------------------------------------------------------------------------------------------------------------- exe
@@ -127,28 +126,6 @@ def exe_modules(ex, min_fns=8):
 
 
 # -------------------------------------------------------------------------------------------------------------- order
-def object_keys(srcs, funcs, ex):
-    """src -> sort key: its lowest annotated address in the exe's .text group (else its lowest annotated address
-    anywhere), None for an object without annotated functions."""
-    lo = {}
-    for src, addr, _sym, _r in funcs:
-        main = addr < ex["text_x"]
-        k = (0 if main else 1, addr)
-        if src not in lo or k < lo[src]:
-            lo[src] = k
-    return {s: (lo[s][1] if s in lo else None) for s in srcs}
-
-
-def object_order(srcs, funcs, ex):
-    keys = object_keys(srcs, funcs, ex)
-    main = sorted((k, s) for s, k in keys.items() if k is not None and k < ex["text_x"])
-    rest = sorted(
-        (k, s) for s, k in keys.items() if k is not None and k >= ex["text_x"]
-    )
-    none = sorted(s for s, k in keys.items() if k is None)
-    return [s for _, s in main] + [s for _, s in rest] + none, keys
-
-
 def smart_object_keys(srcs, funcs, ex):
     """src -> primary TU cluster start address in main .text (else lowest annotated address).
     Prevents a single misplaced early header-inline COMDAT (e.g. std::bad_alloc or an inline
@@ -364,118 +341,12 @@ def text_comdats(path, graph=None):
     return res
 
 
-def orderable_copy(path, dst, demote=()):
-    """A copy of an object whose static .text COMDATs (static functions) are external under unique names
-    (_daost_<crc of the path>_<symbol index>), so /ORDER can name them: link.exe rejects a static name (LNK4037) and
-    puts every unlisted COMDAT after all listed ones. Code and relocations are unchanged (they refer to symbols by
-    index). The external COMDATs named in demote are this object's copies that are not the exe's code while a later
-    object's is: the link keeps the first copy, so this one becomes a static (_daodrop_..., unreferenced) and the
-    object's references go to the name, defined by the later copy. Returns ({new name: old name}, demoted count);
-    nothing is written when there is nothing to change."""
-    data = bytearray(Path(path).read_bytes())
-    machine, nsec, _, symptr, nsym, opt, _ = struct.unpack_from("<HHIIIHH", data, 0)
-    if machine != 0x14C or not symptr:
-        return {}
-    names, flags = [], []
-    for k in range(nsec):
-        h = 20 + opt + k * 40
-        names.append(data[h : h + 8].rstrip(b"\0"))
-        flags.append(struct.unpack_from("<I", data, h + 36)[0])
-    strptr = symptr + nsym * 18
-    (size,) = struct.unpack_from("<I", data, strptr)
-    strtab = bytearray(data[strptr : strptr + size])
-    tag = zlib.crc32(str(path).encode())
-    seen, done, renames, retarget, added = set(), set(), {}, {}, bytearray()
-    i = 0
-    while i < nsym:  # the COMDAT symbol: as text_comdats finds it
-        off = symptr + i * 18
-        raw = bytes(data[off : off + 8])
-        value, sec, typ, storage, aux = struct.unpack_from("<IhHBB", data, off + 8)
-        if (
-            0 < sec <= nsec
-            and names[sec - 1] == b".text"
-            and flags[sec - 1] & IMAGE_SCN_LNK_COMDAT
-        ):
-            if (
-                storage == 3
-                and aux
-                and value == 0
-                and sec not in seen
-                and raw.rstrip(b"\0") == b".text"
-            ):
-                seen.add(sec)
-            elif sec in seen and sec not in done and storage in (2, 3):
-                done.add(sec)
-                if raw[:4] == b"\0\0\0\0":
-                    (o,) = struct.unpack_from("<I", raw, 4)
-                    old = strtab[o:].split(b"\0", 1)[0].decode("latin-1")
-                else:
-                    old = raw.rstrip(b"\0").decode("latin-1")
-                if storage == 3 or old in demote:
-                    new = ("_daost_%08x_%d" if storage == 3 else "_daodrop_%08x_%d") % (
-                        tag,
-                        i,
-                    )
-                    data[off : off + 8] = struct.pack("<II", 0, len(strtab))
-                    strtab += new.encode("latin-1") + b"\0"
-                if storage == 3:
-                    data[off + 16] = 2
-                    renames[new] = old
-                elif old in demote:
-                    # this copy becomes an unreferenced static (dropped by /OPT:REF); the object's references go to
-                    # a new undefined symbol of the name, which the copy with the exe's bytes defines
-                    data[off + 16] = 3
-                    retarget[i] = nsym + len(added) // 18
-                    added += data[off : off + 8] + struct.pack(
-                        "<IhHBB", 0, 0, typ, 2, 0
-                    )
-                    struct.pack_into("<II", added, len(added) - 18, 0, len(strtab))
-                    strtab += old.encode("latin-1") + b"\0"
-        i += 1 + aux
-    if retarget:
-        for k in range(nsec):
-            h = 20 + opt + k * 40
-            (rptr,) = struct.unpack_from("<I", data, h + 24)
-            (nrel,) = struct.unpack_from("<H", data, h + 32)
-            if (
-                flags[k] & 0x01000000
-            ):  # IMAGE_SCN_LNK_NRELOC_OVFL: the first entry holds the count
-                (nrel,) = struct.unpack_from("<I", data, rptr)
-            for r in range(nrel):
-                (si,) = struct.unpack_from("<I", data, rptr + r * 10 + 4)
-                if si in retarget:
-                    struct.pack_into("<I", data, rptr + r * 10 + 4, retarget[si])
-        struct.pack_into("<I", data, 12, nsym + len(added) // 18)
-    if renames or retarget:
-        struct.pack_into("<I", strtab, 0, len(strtab))
-        # what follows the string table (a .drectve linklib.rewrite moved there) moves with its growth
-        end, delta = strptr + size, len(added) + len(strtab) - size
-        for k in range(nsec):
-            for f in (20, 24, 28):  # pointers to raw data, relocations, line numbers
-                (v,) = struct.unpack_from("<I", data, 20 + opt + k * 40 + f)
-                if v >= end:
-                    struct.pack_into("<I", data, 20 + opt + k * 40 + f, v + delta)
-        Path(dst).parent.mkdir(parents=True, exist_ok=True)
-        Path(dst).write_bytes(
-            bytes(data[:strptr]) + bytes(added) + bytes(strtab) + bytes(data[end:])
-        )
-    return renames, len(retarget)
-
-
-def _comdats_job(args):
-    path, dst, demote = args
+def _comdats_job(path):
     try:
-        renames, k = orderable_copy(path, dst, demote) if dst else ({}, 0)
-        if renames or k:
-            path = dst
         g = {}
-        return text_comdats(path, g), g, (str(path) if renames or k else None), renames
+        return text_comdats(path, g), g
     except Exception:  # noqa: BLE001  (not a plain COFF object: nothing to order)
-        return [], {}, None, {}
-
-
-def _demote_job(args):
-    return orderable_copy(*args)[1]
+        return [], {}
 
 
 def fold_classes(graphs):
@@ -530,11 +401,20 @@ def fold_classes(graphs):
 
 
 def _exe_text_bytes():
-    import pefile
+    global _EXE_TEXT_CACHE
+    if _EXE_TEXT_CACHE is None:
+        import pefile
 
-    pe = pefile.PE(str(daodb.EXE), fast_load=True)
-    sec = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
-    return pe.OPTIONAL_HEADER.ImageBase + sec.VirtualAddress, sec.get_data()
+        pe = pefile.PE(str(daodb.EXE), fast_load=True)
+        try:
+            sec = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
+            _EXE_TEXT_CACHE = (
+                pe.OPTIONAL_HEADER.ImageBase + sec.VirtualAddress,
+                sec.get_data(),
+            )
+        finally:
+            pe.close()
+    return _EXE_TEXT_CACHE
 
 
 def _targets(body, rels, a, t0, text):
@@ -745,333 +625,31 @@ def known_from_code(lists, known, cls, ex, held=None):
     return new
 
 
-def order_file(
-    ordered,
-    objs2,
-    jobs,
-    path,
-    known=None,
-    members=None,
-    trusted=(),
-    identical=None,
-    copies=None,
-    demote=None,
-):
-    """Write the /ORDER file: every external .text COMDAT of our objects, sorted by (anchor, object rank, section
-    index); an annotated function's anchor is its exe address, a COMDAT whose exe address our matched code proves
-    (known, refute, known_from_code) anchors at that address, any other COMDAT goes after all of them (a library
-    member's: at its member's place, after the annotated function before it in its object). A COMDAT several objects
-    define is listed once, with the first object (the copy the link keeps). COMDATs /OPT:ICF folds into one function
-    (fold_classes) are listed together, at the lowest annotated address among them, else the lowest proven one: link.exe
-    keeps any one of them, not the first listed. identical (identical_addresses: our code equals the exe's there) wins
-    over a learned vote. Every proven name's kept copy (the first object's) is checked against the exe's bytes at its
-    address; the names whose kept copy differs while a later object's has the exe's bytes go to order-copies.json.
-    copies (a dict): objects with static functions are linked as orderable_copy's copies (path.parent/orderable), the
-    statics under their new names at their old names' proven addresses; filled with {object: the copy's path}.
-    demote (a dict, with copies): {object: names whose copy it gives up} applied before anything is read, and extended
-    with what kept_copies finds (those applied after the order is made: call again to compute it on them).
-    Returns counts."""
-    known = dict(known or {})
-    identical = identical or {}
-    stats0 = collections.Counter()
-    for n, a in identical.items():
-        stats0[
-            "identical code: proven by it alone"
-            if n not in known
-            else "identical code: agrees with the learned address"
-            if known[n] == a
-            else "identical code: replaces a learned address"
-        ] += 1
-        known[n] = a
-    from concurrent.futures import ProcessPoolExecutor
-
-    members = (
-        members or {}
-    )  # object path -> member key: a library member written as an object
-    paths = [Path(s) if s in members else objs2 / (s + ".obj") for s in ordered]
-    cdir = path.parent / "orderable"
-    dsts = [
-        (
-            cdir / ("%03d-%s" % (k, Path(s).name))
-            if s in members
-            else cdir / (s + ".obj")
-        )
-        if copies is not None
-        else None
-        for k, s in enumerate(ordered)
-    ]
-    with ProcessPoolExecutor(jobs) as ex:
-        results = list(
-            ex.map(
-                _comdats_job,
-                [
-                    (p_, d_, sorted((demote or {}).get(s_, ())))
-                    for p_, d_, s_ in zip(paths, dsts, ordered, strict=False)
-                ],
-                chunksize=32,
-            )
-        )
-    lists, graphs = [r[0] for r in results], [r[1] for r in results]
-    renamed = {}
-    for s, r in zip(ordered, results, strict=True):
-        if r[2]:
-            copies[s] = r[2]
-            renamed.update(r[3])
-    for new, old in renamed.items():
-        if old in known:
-            known[new] = known[old]
-    stats0["static functions made orderable (external, renamed)"] = len(renamed)
-    stats0["static functions made orderable: at a proven address"] = sum(
-        1 for n in renamed if n in known
-    )
-    rows, seen, stats, fallback, kept = [], set(), stats0, {}, {}
-    far = 1 << 40
-    for rank, comdats in enumerate(lists):
-        dao = [int(n[6:], 16) for n, *_ in comdats if n.startswith("__dao_")]
-        anchor = min(dao) if dao else members.get(ordered[rank], far)
-        for idx, (name, external, *_) in enumerate(comdats):
-            if name.startswith("__dao_"):
-                anchor = int(name[6:], 16)
-            if not external:
-                stats["static (cannot be ordered)"] += 1
-                continue
-            if name in seen:
-                stats["duplicate COMDAT (listed with its first object)"] += 1
-                continue
-            if len(name) > ORDER_NAME_MAX:
-                stats["name too long for /ORDER"] += 1
-                continue
-            seen.add(name)
-            kept[name] = rank
-            fallback[name] = anchor
-            if name in known:
-                rows.append([known[name], rank, idx, name])
-                stats["other external, at its proven exe address"] += 1
-                continue
-            rows.append([anchor, rank, idx, name])
-            stats[
-                "annotated"
-                if name.startswith("__dao_")
-                else "other external, after an annotated function of its object"
-            ] += 1
-    cls = fold_classes(graphs)
-    del graphs, results
-
-    # Merge any real link.exe /OPT:ICF fold groups observed in an existing DAOrigins.map so
-    # that COMDATs link.exe actually folds together (e.g. adjustor thunks or ??_E/??_G pairs)
-    # are always listed together at the lowest proven address in their fold group.
-    prev_map = path.with_name("DAOrigins.map")
-    if prev_map.is_file():
-        _g, _syms = read_map(prev_map)
-        by_va = collections.defaultdict(list)
-        for _n, _a, _sec, _off, _obj in _syms:
-            if _sec == 1 and _n in kept:
-                by_va[_a].append(_n)
-        parent = {}
-
-        def _find(x):
-            while parent.get(x, x) != x:
-                parent[x] = parent.get(parent[x], parent[x])
-                x = parent[x]
-            return x
-
-        for _va, grp in by_va.items():
-            if len(grp) > 1:
-                c0 = _find(cls.get(grp[0], grp[0]))
-                for _n in grp[1:]:
-                    ci = _find(cls.get(_n, _n))
-                    if ci != c0:
-                        parent[ci] = c0
-        if parent:
-            for _n in list(cls):
-                cls[_n] = _find(cls[_n])
-            for _n in kept:
-                if _n not in cls and _n in parent:
-                    cls[_n] = _find(_n)
-    # a proven address our own code contradicts: a copy whose bytes equal the exe's at the proven address but whose
-    # calls reach other addresses than their targets' proven ones is not the function there (ECString.cpp calls
-    # std::string's assign(const char *) where the exe calls the StringAllocator string's: its one vote put
-    # std::string's at the other's address); such a name is unproven, its place left to the code that proves one
-    refuted = refute(lists, known, cls) - set(
-        trusted
-    )  # library members placed by their bytes: their calls are the evidence
-    # and one an annotated function holds: a name proven at an annotated function's address that does not fold with
-    # it is another copy (CCObject.cpp's inline LocString::operator= next to IGUISystem.cpp's annotated one)
-    dao_at = {
-        int(n[6:], 16): cls.get(n, n)
-        for c in lists
-        for n, *_ in c
-        if n.startswith("__dao_")
-    }
-    refuted |= {
-        n
-        for n, a in known.items()
-        if a in dao_at and cls.get(n, n) != dao_at[a] and not n.startswith("__dao_")
-    }
-    for n in refuted:
-        known.pop(n, None)
-    stats[
-        "proven address refuted (by the code at it, or an annotated function holds it)"
-    ] = len(refuted & set(fallback))
-    ex = exe_text()
-    dao = {n: int(n[6:], 16) for c in lists for n, *_ in c if n.startswith("__dao_")}
-    # a proven address whose code is unlike every copy of ours: set aside while the rules below look for the exe
-    # function that has our bytes (by name, by the matching code that calls it); kept where none is found.
-    # (a file that declared a container with another element type proved that type's functions at the real type's
-    # copies: ModelPlacement's hash map, before its key was ECString)
-    aside = {
-        n: known.pop(n)
-        for n in unlike(
-            lists, known, skip={r for r, o in enumerate(ordered) if o in members}
-        )
-        - set(trusted)
-    }
-    named = known_by_name(
-        lists,
-        {**known, **dao},
-        cls,
-        ex,
-        skip={r for r, o in enumerate(ordered) if o in members},
-        held=dao_at,
-    )
-    stats["other external, at the address of its name whose bytes are ours"] = len(
-        named
-    )
-    known.update(named)
-    more = known_from_code(lists, {**known, **dao}, cls, ex, held=dao_at)
-    stats[
-        "other external, at an address proven by matching code that is not annotated"
-    ] = len(more)
-    known.update(more)
-    same = known_by_bytes(
-        lists,
-        {**known, **dao},
-        cls,
-        ex,
-        skip={r for r, o in enumerate(ordered) if o in members},
-        held=dao_at,
-    )
-    stats["other external, at the one exe function with its bytes and references"] = (
-        len(same)
-    )
-    known.update(same)
-    more = known_from_code(lists, {**known, **dao}, cls, ex, held=dao_at)
-    stats[
-        "other external, at an address proven by matching code that is not annotated"
-    ] += len(more)
-    known.update(more)
-    moved = {n for n in aside if n in known}
-    stats[
-        "proven address of code unlike ours, moved to the exe function with our code"
-    ] = len(moved & set(fallback))
-    for n, a in aside.items():
-        known.setdefault(n, a)
-    for row in rows:
-        if not row[3].startswith("__dao_"):
-            row[0] = known.get(row[3], fallback[row[3]])
-    lead = {}
-    for row in rows:
-        c = cls.get(row[3], row[3])
-        # an annotated function's own address first (the functions measured), then any other proven one
-        k = (0 if row[3].startswith("__dao_") else 1 if row[3] in known else 2, row[:3])
-        if c not in lead or k < lead[c]:
-            lead[c] = k
-    for row in rows:
-        c = cls.get(row[3], row[3])
-        if lead[c][1] != row[:3]:
-            if row[0] != lead[c][1][0]:
-                stats["folded with another COMDAT, moved to its place"] += 1
-            row[0:3] = lead[c][1][:2] + [
-                lead[c][1][2] + 0.5
-            ]  # right after the group's first
-    # a COMDAT nothing proves an address for (its group neither): after everything, not between proven functions.
-    # Most are code the exe does not have there (a template file's instances, inline functions our objects emit and
-    # the original's did not); in front of their object's annotated functions they would shift all that follows.
-    # A library member's keep their member's place.
-    for row in rows:
-        if (
-            lead[cls.get(row[3], row[3])][0] == 2
-            and ordered[int(row[1])] not in members
-        ):
-            row[0] = far
-            stats["unproven, after all proven ones"] += 1
-    rows.sort()
-    (path.parent / "order-proven.json").write_text(
-        json.dumps(
-            dict(
-                proven={
-                    n: "0x%08X" % a for n, a in sorted(known.items()) if n in fallback
-                },
-                refuted=sorted(refuted & set(fallback)),
-                unproven=sorted(r[3] for r in rows if r[0] == far),
-            ),
-            indent=0,
-        ),
-        encoding="utf-8",
-    )
-    got, more = kept_copies(
-        lists,
-        ordered,
-        kept,
-        {n: a for n, a in known.items() if n in fallback},
-        path.parent,
-    )
-    stats.update(got)
-    if copies is not None:
-        stats["copies given up for a later object's with the exe bytes"] = sum(
-            len(v) for v in demote.values()
-        )
-    if copies is not None and more:
-        for r, names in more.items():
-            demote.setdefault(ordered[r], set()).update(names)
-        jobs_ = [(paths[r], dsts[r], sorted(demote[ordered[r]])) for r in sorted(more)]
-        with ProcessPoolExecutor(jobs) as ex:
-            done = list(ex.map(_demote_job, jobs_, chunksize=4))
-        for r in sorted(more):
-            copies[ordered[r]] = str(dsts[r])
-        stats["copies given up after the order was made (not in its fold classes)"] = (
-            sum(done)
-        )
-    # link.exe adds the C prefix '_' to a name without '?': give C names without it
-    path.write_text(
-        "\n".join(n if n.startswith("?") else n[1:] for *_, n in rows) + "\n",
-        encoding="ascii",
-        errors="replace",
-    )
-    return dict(stats)
-
-
 def kept_copies(lists, ordered, kept, known, outdir):
-    """Is the copy the link keeps of a proven COMDAT (the first object's in link order) the exe's code at its proven
-    address (bytes equal, relocated fields masked)? When it is not and a later object's copy is, the name and the
-    objects go to outdir/order-copies.json, and the objects before the first such copy that define the name are to give
-    up theirs (orderable_copy's demote). Returns (counts, {rank: {names to demote}})."""
+    """Check whether the copy the link keeps of each proven COMDAT (the first object's in link
+    order) matches the exe's code at its proven address (bytes equal, relocated fields masked).
+    Any proven COMDAT whose kept copy differs while a later object's matches is recorded in
+    outdir/order-copies.json. Returns stats Counter."""
     t0, text = _exe_text_bytes()
     bad, stats = {}, collections.Counter()
     for name, rank in kept.items():
-        if name.startswith("__dao_") or name not in known:
+        if name not in known:
             continue
         c = next(c for c in lists[rank] if c[0] == name)
         if _targets(c[3], c[2][3], known[name], t0, text) is not None:
             stats["proven: the copy the link keeps has the exe bytes"] += 1
         else:
             bad[name] = []
-    defined = collections.defaultdict(list)
     for rank, comdats in enumerate(lists):
         for name, external, (_s, _al, _dg, rels), body in comdats:
-            if name in bad and external:
-                defined[name].append(rank)
-                if (
-                    rank != kept[name]
-                    and _targets(body, rels, known[name], t0, text) is not None
-                ):
-                    bad[name].append(rank)
+            if (
+                name in bad
+                and external
+                and rank != kept[name]
+                and _targets(body, rels, known[name], t0, text) is not None
+            ):
+                bad[name].append(rank)
     later = {n: [ordered[r] for r in v] for n, v in bad.items() if v}
-    demote = collections.defaultdict(set)
-    for n, v in bad.items():
-        for r in defined[n] if v else ():
-            if r < v[0]:
-                demote[r].add(n)
     stats["proven: the kept copy differs, a later object's has the exe bytes"] = len(
         later
     )
@@ -1091,86 +669,7 @@ def kept_copies(lists, ordered, kept, known, outdir):
         ),
         encoding="utf-8",
     )
-    return stats, demote
-
-
-def plan(ctx, mode, jobs, outdir, members=None):
-    """The object list (and extra flags) for an --order mode. Returns dict(objects, flags, order, info)."""
-    if mode == "none":
-        return dict(objects=ctx["objects"], flags=[], order=ctx["srcs"], info={})
-    ex = exe_text()
-    order, keys = object_order(ctx["srcs"], ctx["funcs"], ex)
-    lib_rows, known_lib = [], {}
-    if members:
-        lib_rows = LM.place(ex, outdir, members)
-        mkeys = {r["path"]: r["key"] for r in lib_rows}
-        for r in lib_rows:
-            known_lib.update(r["comdats"])
-        main = [s for s in order if keys[s] is not None and keys[s] < ex["text_x"]]
-        rest = order[len(main) :]
-        merged, rows = [], sorted(lib_rows, key=lambda r: r["key"])
-        for s in main:
-            while rows and rows[0]["key"] <= keys[s]:
-                merged.append(rows.pop(0)["path"])
-            merged.append(s)
-        order = merged + [r["path"] for r in rows] + rest
-    else:
-        mkeys = {}
-    objects = [
-        Path(s) if s in mkeys else ctx["objs2"] / (s + ".obj") for s in order
-    ] + [ctx["gap_path"]]
-    info = dict(
-        objects=len(order),
-        without_annotated=sum(1 for k in keys.values() if k is None),
-        after_text=sum(1 for k in keys.values() if k is not None and k >= ex["text_x"]),
-        library_members=len(lib_rows),
-    )
-    flags = []
-    if mode == "tu_map+comdat":
-        p = outdir / "order.txt"
-        # what our own code and data prove wins over a library member's copy of the same name: the link keeps the
-        # first object's COMDAT, an engine object's (the exe's first object has std::bad_alloc's, its C runtime too)
-        # twice when the first pass finds COMDAT copies to give up: the second computes the order (fold classes,
-        # proven addresses) on the objects as linked
-        demote, known0, ident = (
-            {},
-            {**known_lib, **known_addresses(ctx.get("learned", {}), ex)},
-            identical_addresses(ex),
-        )
-        for _ in range(2):
-            copies, before = {}, sum(len(v) for v in demote.values())
-            info["order_file"] = order_file(
-                order,
-                ctx["objs2"],
-                jobs,
-                p,
-                known0,
-                mkeys,
-                trusted=set(known_lib),
-                identical=ident,
-                copies=copies,
-                demote=demote,
-            )
-            if sum(len(v) for v in demote.values()) == before:
-                break
-        objects = [
-            Path(copies[s]) if s in copies else o
-            for s, o in zip(order, objects, strict=False)
-        ] + objects[len(order) :]
-        flags.append("/ORDER:@" + str(p))
-        flags.append(
-            "/IGNORE:4037"
-        )  # a name the order file lists that a dropped (unreferenced) COMDAT had
-    (outdir / "link-order.txt").write_text("\n".join(order) + "\n", encoding="utf-8")
-    if TU_MAP.exists():
-        man = manifest(ctx["srcs"], ctx["funcs"], ex)
-        (outdir / "link-order.json").write_text(
-            json.dumps(man, indent=1), encoding="utf-8"
-        )
-        info["manifest"] = man["stats"]
-    else:
-        info["manifest"] = "no %s: run python tools/tu_map.py" % TU_MAP
-    return dict(objects=objects, flags=flags, order=order, info=info)
+    return stats
 
 
 # ---------------------------------------------------------------------------------------------- link-order manifest
@@ -1352,6 +851,7 @@ def pure_order_file(
     members=None,
     trusted=(),
     identical=None,
+    ex=None,
 ):
     """Write a pure-MSVC /ORDER file directly from unmodified plain .obj files (zero COFF
     rewrites, zero __dao_ symbols). Uses real C++ mangled symbol names: annotated functions
@@ -1377,14 +877,8 @@ def pure_order_file(
 
     members = members or {}
     paths = [Path(s) if s in members else objs_dir / (s + ".obj") for s in ordered]
-    with ProcessPoolExecutor(jobs) as ex:
-        results = list(
-            ex.map(
-                _comdats_job,
-                [(p_, None, ()) for p_ in paths],
-                chunksize=32,
-            )
-        )
+    with ProcessPoolExecutor(jobs) as pool:
+        results = list(pool.map(_comdats_job, paths, chunksize=32))
     lists, graphs = [r[0] for r in results], [r[1] for r in results]
 
     rows, seen, stats, fallback, kept = [], set(), stats0, {}, {}
@@ -1475,7 +969,7 @@ def pure_order_file(
         "proven address refuted (by the code at it, or an annotated function holds it)"
     ] = len(refuted & set(fallback))
 
-    ex = exe_text()
+    ex = ex or exe_text()
     member_ranks = {r for r, o in enumerate(ordered) if o in members}
     aside = {
         n: known.pop(n)
@@ -1596,7 +1090,7 @@ def pure_order_file(
         ),
         encoding="utf-8",
     )
-    got, _demote = kept_copies(
+    got = kept_copies(
         lists,
         ordered,
         kept,
@@ -1964,8 +1458,12 @@ def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    ap.add_argument("--map", default=str(L.ROOT / "build" / "final" / "DragonAge.map"))
-    ap.add_argument("--out", default=str(L.ROOT / "build" / "final" / "layout.json"))
+    ap.add_argument(
+        "--map", default=str(L.ROOT / "build" / "pure-exe" / "DAOrigins.map")
+    )
+    ap.add_argument(
+        "--out", default=str(L.ROOT / "build" / "pure-exe" / "layout.json")
+    )
     ap.add_argument(
         "--manifest",
         action="store_true",
