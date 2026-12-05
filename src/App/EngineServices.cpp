@@ -11,13 +11,7 @@
 #include "Multithreading/Mutex.h"
 #include "BuildVersion.h"
 #include "RandomGenerator.h"
-
-EngineServices *g_services;
-
 #include "Clock.h"
-
-extern EngineServices *g_services;
-
 #include "ECFileAccess/FileAccess.h"
 #include "ECFileAccess/DirectoryEntry.h"
 #include "ECBase/ECString.h"
@@ -27,6 +21,34 @@ extern EngineServices *g_services;
 #undef RemoveDirectory
 #undef DeleteFile
 #undef CopyFile
+#include "Core/ListQueue.h"
+#include <algorithm>
+#include <utility>
+#include "Console/Console.h"
+#include "GraphicsStructures/Font.h"
+#include "CGameObjectArray.h"
+#include "World.h"
+#include "GraphicsDriver.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "CClientExoApp.h"
+#include "GameModeController.h"
+#include "SoundProjectMap.h"
+#include <xlocale>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sstream>
+#include <vector>
+#include "ECMemory/ECMemory.h"
+#include "ECMemory/Pools.h"
+#include "ScriptVariableNames.h"
+#include "ClampedUnitFloat.h"
+#include "Rect.h"
+#pragma hdrstop
+#pragma intrinsic(wcslen)
+
+EngineServices *g_services;
 
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
@@ -76,32 +98,6 @@ static __forceinline const wchar_t &LastPathCharacter(const ECBase::ECString &pa
     }
     return path.c_str()[length];
 }
-
-#include "Core/ListQueue.h"
-#include <algorithm>
-#include <utility>
-#include "Console/Console.h"
-#include "GraphicsStructures/Font.h"
-#include "CGameObjectArray.h"
-#include "World.h"
-#include "GraphicsDriver.h"
-#include "EclipseGame.h"
-#include "OnlineFeatures.h"
-#include "CClientExoApp.h"
-#include "GameModeController.h"
-#include "SoundProjectMap.h"
-#include <xlocale>
-#include <stdarg.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <sstream>
-#include <vector>
-#pragma intrinsic(wcslen)
-#include "ECMemory/ECMemory.h"
-#include "ECMemory/Pools.h"
-#include "ScriptVariableNames.h"
-#include "ClampedUnitFloat.h"
-#include "Rect.h"
 
 // FUNCTION: 0x004BFF10
 __declspec(noinline) void EngineServices::InitPerformanceFrequency()

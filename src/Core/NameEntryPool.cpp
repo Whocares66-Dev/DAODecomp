@@ -7,6 +7,11 @@
 #include "ECBase/ECString.h"
 #include <vector>
 #include "Math/VectorUA4f.h"
+#include "NameEntryPool.h"
+#include <new>
+#include "Multithreading/ScopedLock.h"
+#include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 extern ECBase::ECString g_emptyString;
 
@@ -32,11 +37,6 @@ __forceinline unsigned StringCRC(ECBase::ECString *str, int n)
 {
     return Crc32Wide(const_cast<wchar_t *>(str->c_str()), n);
 }
-
-#include "NameEntryPool.h"
-#include <new>
-#include "Multithreading/ScopedLock.h"
-#include "ECBase/ECDynArrayOps.h"
 
 // From src/Scripting/0x004E77E0_ScriptVariableKey_NameEquals_wstring.cpp
 // FUNCTION: 0x004E77E0

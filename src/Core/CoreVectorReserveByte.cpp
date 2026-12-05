@@ -1,0 +1,14 @@
+#include <vector>
+#include "Core/Vector.h"
+#pragma hdrstop
+
+// FUNCTION: 0x006807B0 Core::Vector::VectorReserveIfLarger<unsigned char>
+template <class T> void Core::Vector::VectorReserveIfLarger(unsigned int size)
+{
+    std::vector<T> &items = *reinterpret_cast<std::vector<T> *>(this);
+    if (size > items.size())
+    {
+        items.reserve(size);
+    }
+}
+template void Core::Vector::VectorReserveIfLarger<unsigned char>(unsigned int);

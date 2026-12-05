@@ -11,6 +11,7 @@
 #include <excpt.h>
 #include "CpuFeatures.h"
 #include "WideStringStream.h"
+#pragma hdrstop
 
 // FUNCTION: 0x004D2480
 bool CpuFeatures::DetectSSE()

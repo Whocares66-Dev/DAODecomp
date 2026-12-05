@@ -2,33 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "Eclipse/SplashScreen.h"
-
-namespace ECMemory
-{
-void __cdecl Free(void *p);
-
-}
-
-namespace Eclipse
-{
-extern HDC g_splashMemoryDC;
-
-extern HDC g_splashWindowDC;
-
-int g_splashWidth;
-
-int g_splashHeight;
-
-extern int g_splashWindowX;
-
-extern int g_splashWindowY;
-
-extern int *g_splashPixels;
-
-extern int *g_splashDibBits;
-
-} // namespace Eclipse
-
 #include "Eclipse/PlatformWin32.h"
 #include <string.h>
 #include "CClientOptions.h"
@@ -51,6 +24,24 @@ extern int *g_splashDibBits;
 #include "OnlineFeatures.h"
 #include "CommitOptionsMessage.h"
 #include "MessageRegistry.h"
+#include "ECBase/ECString.h"
+#include <xlocale>
+#include <windows.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sstream>
+#include <vector>
+#include <wchar.h>
+#include <process.h>
+#pragma hdrstop
+#pragma intrinsic(wcslen)
+
+namespace ECMemory
+{
+void __cdecl Free(void *p);
+
+}
 
 extern CClientOptions *g_ClientOptions;
 
@@ -74,9 +65,9 @@ HDC g_splashMemoryDC;
 
 HBITMAP g_splashDibSection;
 
-extern int g_splashWidth;
+int g_splashWidth;
 
-extern int g_splashHeight;
+int g_splashHeight;
 
 int g_splashWindowX;
 
@@ -89,22 +80,9 @@ static __forceinline Renderer::EclipseUmbraScene *GetUmbraScene(Graphics::IScene
     return scene->umbraScene;
 }
 
-#include "ECBase/ECString.h"
-
 Messages::ClassInfo CommitOptionsMessage::s_classInfo = {-1, 0};
 
 unsigned int CommitOptionsMessage::GetType::s_guard;
-
-#include <xlocale>
-#include <windows.h>
-#include <stdarg.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <sstream>
-#include <vector>
-#pragma intrinsic(wcslen)
-#include <wchar.h>
-#include <process.h>
 
 // From src/App/0x00413870_Eclipse_SplashScreen_Destroy.cpp
 // FUNCTION: 0x00413870
