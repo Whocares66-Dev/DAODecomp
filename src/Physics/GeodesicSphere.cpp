@@ -13,19 +13,6 @@
 #include <string.h>
 #include <xmmintrin.h>
 #include <vector>
-#include "Resources.h"
-#include "EclipseGame.h"
-#include "CClientExoApp.h"
-#include "ECResMan/ResourceSource.h"
-#include <stddef.h>
-
-namespace
-{
-typedef Resources StdLayoutClass0;
-
-typedef char StdOffset0_resource[offsetof(StdLayoutClass0, resource) == 0x0 ? 1 : -1];
-
-} // namespace
 
 // Literal temporaries use integer storage to preserve VC8's original /GS
 // classification.
@@ -169,18 +156,6 @@ GeodesicSphere::GeodesicSphere(int levels)
             dst->ClearStorage(false);
         }
     }
-}
-
-// From src/Resources/0x00A3D200_Resources_Resources.cpp
-// FUNCTION: 0x00A3D200
-inline __declspec(noinline) Resources::Resources()
-{
-    reinterpret_cast<ResourceSlot *>(this)->ResourceSlot::ResourceSlot();
-}
-
-Resources *dao_emit_Resources_ctor(void *mem)
-{
-    return ::new (mem) Resources();
 }
 
 // Folded with GraphicsStructures::Array<Vector3>::~Array (0x0053E370).
