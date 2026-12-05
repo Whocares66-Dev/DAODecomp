@@ -61,52 +61,6 @@ static __forceinline Gff4::TypeWord SelectListCountType(Gff4::Block *&selected, 
     return Gff4::TypeWord(4);
 }
 
-// From src/Resources/0x005FE630_Gff4_BlockRef_SetVector3.cpp
-// FUNCTION: 0x005FE630
-void Gff4::BlockRef::SetVector3(unsigned int label, void *value)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(label));
-    if (field != 0)
-    {
-        unsigned int t = field->typeWord;
-        bool neg = ((t >> 31) & 1) != 0;
-        if (neg)
-            return;
-        bool f29 = ((t >> 29) & 1) != 0;
-        if (f29)
-            return;
-        bool f30 = ((t >> 30) & 1) != 0;
-        if (f30)
-            return;
-        if ((t & 0xffff) != 10)
-            return;
-        block->WriteVector4AlignedAt(GetFieldOffset(field) + blockOffset, (__m128 *)value);
-    }
-}
-
-// From src/Resources/0x005FF7A0_Gff4_BlockRef_ReadVector3ById.cpp
-// FUNCTION: 0x005FF7A0
-void *Gff4::BlockRef::ReadVector3ById(void *out, unsigned int label, void *defaultValue)
-{
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(label));
-    if (field != 0)
-    {
-        block->ReadVector3Checked(out, blockOffset + GetFieldOffset(field),
-                                  reinterpret_cast<const TypeWord &>(field->typeWord));
-        return out;
-    }
-    float *o = (float *)out;
-    float *d = (float *)defaultValue;
-    o[0] = d[0];
-    o[1] = d[1];
-    o[2] = d[2];
-    return out;
-}
-
 // From src/Resources/0x0062A090_Gff4_BlockRef_SetInt8.cpp
 // FUNCTION: 0x0062A090
 void Gff4::BlockRef::SetInt8(unsigned int fieldId, char *value)
@@ -228,31 +182,6 @@ float Gff4::BlockRef::GetFloat(unsigned int fieldId, const float &defaultValue)
                                   reinterpret_cast<const TypeWord &>(field->typeWord));
     }
     return defaultValue;
-}
-
-// From src/Resources/0x0067BAD0_Gff4_BlockRef_SetListElementDword.cpp
-// FUNCTION: 0x0067BAD0
-void Gff4::BlockRef::SetListElementDword(int index, int *value)
-{
-    Gff4::Block *child = 0;
-    if (block->FindChild(blockOffset, &child))
-    {
-        unsigned int size = block->file->GetTypeSizeFwd(Gff4::TypeWord(offset));
-        child->WriteUint32(size * index + 4, (unsigned int *)value);
-    }
-}
-
-// From src/Resources/0x0067D330_Gff4_BlockRef_GetListElementDword.cpp
-// FUNCTION: 0x0067D330
-unsigned int Gff4::BlockRef::GetListElementDword(int n)
-{
-    Gff4::Block *child = 0;
-    if (block->FindChild(blockOffset, &child))
-    {
-        unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
-        return child->ReadUint32Checked(size * n + 4, TypeWord(offset));
-    }
-    return 0;
 }
 
 // From src/Resources/0x006968E0_Gff4_BlockRef_SetQuaternion.cpp

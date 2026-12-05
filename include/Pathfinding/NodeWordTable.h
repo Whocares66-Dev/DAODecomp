@@ -4,6 +4,11 @@
 
 namespace Pathfinding
 {
+struct NodeWord
+{
+    unsigned int bits;
+};
+
 class NodeWordTable
 {
   public:
@@ -19,7 +24,7 @@ class NodeWordTable
     void WriteNodeWord(unsigned int node, unsigned int *value);
 
     std::map<unsigned int, int> words;
-    std::vector<std::vector<unsigned int> > blocks;
+    std::vector<std::vector<NodeWord> > blocks;
     unsigned int gridWidthWords;
     int unk20;
 };

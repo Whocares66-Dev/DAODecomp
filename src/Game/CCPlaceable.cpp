@@ -424,14 +424,6 @@ template <> inline InventoryClosedHandler::MemberFunctionMessageHandler()
     SetHandlerFn(static_cast<bool (CCPlaceable::*)(const InventoryClosedMessage &)>(&CCPlaceable::HandleMessage));
 }
 
-// FUNCTION: 0x0067A670
-int CCPlaceable::BlocksSight()
-{
-    if (baseType != ScriptConst::PLACEABLE_TYPE_DOOR && baseType != 8)
-        return 0;
-    return 1;
-}
-
 // FUNCTION: 0x006A4500
 bool CCPlaceable::IsInventoryEmpty()
 {

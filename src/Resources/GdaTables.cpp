@@ -9,7 +9,19 @@
 #include "ECBase/ECString.h"
 #include "IdMap.h"
 #include "ECBase/ECHashMap.h"
+#include "ECBase/ECDynArray.h"
 #include "StringMap.h"
+
+typedef ECBase::ECDynArray<unsigned int> AreaIdList;
+typedef StringMap<AreaIdList *, ECBase::ECString> PoolStringMap;
+typedef PoolStringMap::Map::_Mybase PoolHash;
+typedef PoolHash::_Myvec PoolHashBuckets;
+template __declspec(noinline) void PoolHashBuckets::_Construct_n(size_type, const value_type &);
+typedef stdext::_Hmap_traits<ECBase::ECString, AreaIdList *, PoolHash::key_compare, PoolHash::allocator_type, false>
+    PoolHashTraits;
+template <> __forceinline PoolHashTraits::_Hmap_traits(const key_compare &)
+{
+}
 
 extern CRules *g_rules;
 
@@ -217,6 +229,9 @@ unsigned char GdaTables::HasAnimName(int animId)
 {
     return static_cast<unsigned char>(HasAnimNameKey(animId));
 }
+
+// FUNCTION: 0x005CADD0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString, ECBase::ECDynArray<unsigned int> *> >::_Hash
+template __declspec(noinline) PoolHash::_Hash(const key_compare &, const allocator_type &);
 
 // FUNCTION: 0x005CB4F0
 unsigned char GdaTables::LoadAnimNames()

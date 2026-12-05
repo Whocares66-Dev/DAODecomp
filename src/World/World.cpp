@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00648B10..0x00649990 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "World.h"
 #include "CCArea.h"
 #include "CCModule.h"
@@ -16,6 +19,7 @@
 #include <math.h>
 #include <new>
 #include <xmmintrin.h>
+#include "ECBase/ECDynArray.h"
 
 namespace ECBase
 {
@@ -23,6 +27,7 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::Collisi
 {
     v.resize(n);
 }
+
 } // namespace ECBase
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -52,8 +57,38 @@ static __forceinline float *ProjectablePosition(const Math::Vector4f &position)
 }
 
 template __declspec(noinline) bool std::vector<Math::CollisionOutputParameter>::empty() const;
+
 template <> __forceinline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArray()
 {
+}
+
+inline Math::CollisionOutputParameter::CollisionOutputParameter(void *)
+{
+    pointX = 0.0f;
+    pointY = 0.0f;
+    physicsActor = 0;
+    pointZ = 0.0f;
+    collisionMask = 0;
+    normalX = 0.0f;
+    ownerSimulatable = 0;
+    normalY = 0.0f;
+    objectId = -1;
+    i2C = 0;
+    normalZ = 1.0f;
+    const_cast<int &>(volatileWrittenFields) = 0;
+    roomId = -1;
+    soundMaterial = -1;
+    f30 = 0.0f;
+}
+
+extern Math::CollisionOutputParameter g_collisionOutputParameter;
+
+static __forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
+                                                           unsigned int index)
+{
+    if (index < hits.InlineSize())
+        return hits.CheckedAt(index);
+    return g_collisionOutputParameter;
 }
 
 // FUNCTION: 0x00648B10
@@ -190,53 +225,181 @@ void World::RaycastObjectIds(void *ids, const float *from, const float *to, unsi
     }
 }
 
-// FUNCTION: 0x007C4E20
-float __cdecl World::DistanceToCamera(CCObject *object, ...)
+// NONMATCHING: 13 bytes differ; VC8 C2 schedules mov [esp+0x60],ecx 3 instructions earlier (+0x32 vs +0x3b) when World::CurrentScene (0x00648B30) is in the same TU
+// FUNCTION: 0x006490B0
+bool World::SweepCapsuleNearest(HitResult *out, const void *from, const void *to, float radius, unsigned int mask,
+                                int mode)
 {
-    Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
-    Math::Vector4f position;
-    position.x = 0.0f;
-    position.y = 0.0f;
-    position.z = 0.0f;
-    camera->GetPosition(&position.x);
-    return sqrtf(DistanceSquared(object->position, position));
+    Physics::IPhysicsScene *scene = CurrentScene();
+    if (scene != 0)
+    {
+        ECBase::ECDynArray<Math::CollisionOutputParameter> hits(0);
+        if (scene->SweepCapsule(&hits, static_cast<const float *>(from), static_cast<const float *>(to), radius, mask,
+                                0))
+        {
+            const Math::Vector4f &origin = *static_cast<const Math::Vector4f *>(from);
+            unsigned int bestIndex = 0;
+            float bestDistance;
+            {
+                Math::CollisionOutputParameter &hit = HitAt(hits, 0);
+                Math::Vector4f position;
+                Vector3 xyz;
+                xyz.x = hit.pointX;
+                xyz.y = hit.pointY;
+                xyz.z = hit.pointZ;
+                reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&xyz);
+                bestDistance = Math::Vector4f::Distance(position, origin);
+            }
+            for (unsigned int i = 1; i < hits.InlineSize(); ++i)
+            {
+                Math::CollisionOutputParameter &hit = HitAt(hits, i);
+                Math::Vector4f position;
+                Vector3 xyz;
+                xyz.x = hit.pointX;
+                xyz.y = hit.pointY;
+                xyz.z = hit.pointZ;
+                reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&xyz);
+                Math::Vector4f delta;
+                delta.v = _mm_sub_ps(position.v, origin.v);
+                float dx = delta.x, dy = delta.y, dz = delta.z;
+                float distance = sqrtf(dy * dy + dx * dx + dz * dz);
+                if ((mode == 0 && distance < bestDistance) || (mode == 1 && distance > bestDistance))
+                {
+                    bestIndex = i;
+                    bestDistance = distance;
+                }
+            }
+            Math::CollisionOutputParameter &hit = HitAt(hits, bestIndex);
+            Math::Vector4f position;
+            Math::Vector4f normal;
+            {
+                Vector3 xyz;
+                xyz.x = hit.pointX;
+                xyz.y = hit.pointY;
+                xyz.z = hit.pointZ;
+                reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&xyz);
+            }
+            {
+                Vector3 xyz;
+                xyz.x = hit.normalX;
+                xyz.y = hit.normalY;
+                xyz.z = hit.normalZ;
+                reinterpret_cast<Vector3 *>(&normal)->CopyXYZ(&xyz);
+            }
+            if (position.x == position.x && normal.x == normal.x)
+            {
+                Math::Vector4f offset(normal.x * radius, normal.y * radius, normal.z * radius);
+                *reinterpret_cast<__m128 *>(out) = _mm_add_ps(position.v, offset.v);
+                ClassifyHit(out, &hit);
+                unsigned int flags = hit.collisionMask;
+                out->isWalkable = static_cast<char>(~(flags >> 24) & 1);
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
-// FUNCTION: 0x007C4EB0
-int __cdecl World::ObjectScreenX(CCObject *object)
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+__forceinline void PositionXYZ(Vector3 &out, const Math::CollisionOutputParameter &hit)
 {
-    int x = 0;
-    int y = 0;
-    char inFront = 0;
-    Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
-    camera->ProjectToScreenInt(
-        ProjectablePosition(Math::Vector4f(object->position.x, object->position.y, object->position.z, 1.0f)), &x, &y,
-        &inFront);
-    return x;
+    out.x = hit.volatilePointX;
+    out.y = hit.volatilePointY;
+    out.z = hit.volatilePointZ;
 }
 
-// FUNCTION: 0x00A288E0
-void IRoomLayout::ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlacement *placement)
+__forceinline unsigned int HitsSize(const ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
+                                    bool &missingStorage)
 {
-    Gff4::TemplateView view;
-    placement->objectParams.objectId = -1;
-    const wchar_t *fallback = 0;
-    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0xD2D);
-    placement->objectParams.name.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback)));
-    placement->transform.positionX = 0.0f;
-    placement->transform.positionY = 0.0f;
-    placement->transform.positionZ = 0.0f;
-    Math::VectorUA4f *orientation = new (&view) Math::VectorUA4f(true);
-    placement->transform.orientationX = orientation->x;
-    placement->transform.orientationY = orientation->y;
-    placement->transform.orientationZ = orientation->z;
-    fallback = 0;
-    placement->transform.orientationW = orientation->w;
-    field = reader->GetTemplateView(&view)->FindFieldById(0xD2E);
-    placement->objectParams.word.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback)));
-    placement->objectParams.pool.Assign(L"-1");
+    if (hits.RawFirst())
+    {
+        missingStorage = false;
+        return (unsigned int)(hits.RawLast() - hits.RawFirst());
+    }
+    missingStorage = true;
+    return 0;
+}
+
+__forceinline void Add(__m128 *out, const __m128 *__restrict position, const __m128 *__restrict offset)
+{
+    *out = _mm_add_ps(*position, *offset);
+}
+
+// From src/World/0x006493E0_World_OverlapSphereNearest.cpp
+// NONMATCHING: 10 bytes differ; VC8 C2 schedules mov [esp+0x5c],ecx 2 instructions earlier (+0x32 vs +0x38) when World::CurrentScene (0x00648B30) is in the same TU
+// FUNCTION: 0x006493E0
+bool World::OverlapSphereNearest(HitResult *outPos, const void *center, float radius, unsigned int mask)
+{
+    const Math::Vector4f *centre = (const Math::Vector4f *)center;
+    Physics::IPhysicsScene *scene = CurrentScene();
+    if (scene)
+    {
+        struct SphereQuery
+        {
+            ECBase::ECDynArray<Math::CollisionOutputParameter> hits;
+            Math::Vector4f delta;
+            __forceinline SphereQuery() : hits(0)
+            {
+            }
+            __forceinline ~SphereQuery()
+            {
+            }
+        } query;
+        ECBase::ECDynArray<Math::CollisionOutputParameter> &hits = query.hits;
+        Math::Vector4f &delta = query.delta;
+        if (scene->OverlapSphere(&hits, &centre->x, radius, mask, 0))
+        {
+            Math::CollisionOutputParameter *firstHit =
+                hits.InlineSize() != 0 ? &hits.CheckedAt(0) : &g_collisionOutputParameter;
+            Vector3 tmp;
+            Math::Vector4f position, candidatePoint, normal;
+            float bestDistance;
+            tmp.x = firstHit->pointX;
+            tmp.y = firstHit->pointY;
+            tmp.z = firstHit->pointZ;
+            reinterpret_cast<Vector3 *>(&delta)->CopyXYZ(&tmp);
+            bestDistance = Math::Vector4f::Distance(delta, *centre);
+
+            unsigned int nearest = 0;
+            unsigned int i = 1;
+            bool missingStorage;
+            while (i < HitsSize(hits, missingStorage))
+            {
+                Math::CollisionOutputParameter *candidate =
+                    i < hits.InlineSize() ? &hits.CheckedAt(i) : &g_collisionOutputParameter;
+                PositionXYZ(tmp, *candidate);
+                reinterpret_cast<Vector3 *>(&candidatePoint)->CopyXYZ(&tmp);
+                delta.v = _mm_sub_ps(candidatePoint.v, centre->v);
+                float distance = (float)sqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+                if (distance < bestDistance)
+                {
+                    nearest = i;
+                    bestDistance = distance;
+                }
+                ++i;
+            }
+
+            Math::CollisionOutputParameter *hit =
+                !missingStorage && nearest < (unsigned int)(hits.RawLast() - hits.RawFirst())
+                    ? hits.RawFirst() + nearest
+                    : &g_collisionOutputParameter;
+            tmp.x = hit->pointX;
+            tmp.y = hit->pointY;
+            tmp.z = hit->pointZ;
+            reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&tmp);
+            tmp.x = hit->normalX;
+            tmp.y = hit->normalY;
+            tmp.z = hit->normalZ;
+            reinterpret_cast<Vector3 *>(&normal)->CopyXYZ(&tmp);
+            query.delta.Vector4f::Vector4f(normal.x * radius, normal.y * radius, normal.z * radius);
+            *(__m128 *)outPos = _mm_add_ps(position.v, query.delta.v);
+            ClassifyHit(outPos, hit);
+            outPos->isWalkable = (char)(~((unsigned int)hit->volatileCollisionMask >> 24) & 1);
+            return true;
+        }
+    }
+    return false;
 }
 
 // FUNCTION: 0x006497A0

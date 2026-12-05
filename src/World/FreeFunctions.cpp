@@ -46,35 +46,3 @@ class Projector
 };
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-// FUNCTION: 0x007C4D20
-unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY)
-{
-    if (object != 0)
-    {
-        Math::Vector4f p;
-        p.x = object->position.x;
-        p.y = object->position.y;
-        p.z = object->position.z;
-        if (offset != 0)
-        {
-            __m128 a = *(__m128 *)&p;
-            __m128 b = *(const __m128 *)offset;
-            *(__m128 *)&p = _mm_add_ps(b, a);
-        }
-        int sx = 0;
-        int sy = 0;
-        bool ok = false;
-        Graphics::ISceneInstance *s = g_graphics->GetCurrentScene();
-        ((Projector *)(s->GetCamera()))->Project(p, &sx, &sy, &ok);
-        if (ok)
-        {
-            int pt[2];
-            pt[0] = sx;
-            pt[1] = sy;
-            Math::Vector4f r;
-            return ((Rect *)EclipseGame::Get()->GetClientRect(&r))->ContainsPointWithMargin(pt, marginX, marginY);
-        }
-    }
-    return 0;
-}

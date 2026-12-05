@@ -24,13 +24,6 @@ template <> GraphicsStructures::Array<GraphicsStructures::Array<Math::Vector4f> 
     }
 }
 
-// From src/Core/0x005FEAD0_ECBase_ECDynArray_GetCount.cpp
-// FUNCTION: 0x005FEAD0
-unsigned CSAreaList::GetEntryCount()
-{
-    return entries.InlineSize();
-}
-
 // From src/Core/0x0062D2A0_ECBase_ECDynArray_ECDynArray.cpp
 // FUNCTION: 0x0062D2A0
 // The (ability, item) entries of AbilityChains::CollectEntriesNotIn, CreatureAbilities' queued abilities and

@@ -1976,6 +1976,18 @@ int ScriptCommand::UnlockAchievement(int id, int)
     return 0;
 }
 
+// FUNCTION: 0x00652370
+void CCModule::SetSharedCharAreaName(ECBase::ECString name)
+{
+    sharedCharAreaName = name;
+}
+
+// FUNCTION: 0x006523D0
+void CCModule::SetSharedChar2DAName(ECBase::ECString name)
+{
+    partyPicker = name;
+}
+
 // From src/Scripting/0x00651CF0_ScriptCommand_GetHasAchievement.cpp
 // FUNCTION: 0x00651CF0
 int ScriptCommand::GetHasAchievement(int cmd, int argc)

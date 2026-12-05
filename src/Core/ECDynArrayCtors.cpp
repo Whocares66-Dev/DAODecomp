@@ -48,16 +48,6 @@ template ECDynArray<SmartData::TokenPath>::ECDynArray(unsigned int);
 // FUNCTION: 0x005E7D10 ECBase::ECDynArray<ECBase::ECDynArray<ECBase::ECString> >::ECDynArray
 template ECDynArray<ECDynArray<ECString> >::ECDynArray(unsigned int);
 
-// FUNCTION: 0x00601BA0 ECBase::ECDynArray<Gff4::ListReader>::ECDynArray
-// the default element is all zero words
-namespace ECBase
-{
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<Gff4::ListReader> &v, unsigned int n)
-{
-    Gff4::ListReader zero(0, 0, 0, 0);
-    v.resize(n, zero);
-}
-} // namespace ECBase
 template ECDynArray<Gff4::ListReader>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x006827E0 ECBase::ECDynArray<PooledVfx>::ECDynArray

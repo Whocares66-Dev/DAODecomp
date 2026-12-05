@@ -1,7 +1,12 @@
-#include "EC/IndoorStreamPolicy.h"
+// The original translation unit of the object 0x005D3F80..0x005D4110 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#define LOCSTRING_COPY_CTOR
+#include "EC/IndoorStreamPolicy.h"
 #include "CClientExoApp.h"
 #include "GameModeController.h"
+#include "LocString.h"
+#include <new>
 
 // From src/World/0x005D3FA0_EC_IndoorStreamPolicy_Decide.cpp
 // FUNCTION: 0x005D3FA0
@@ -56,4 +61,18 @@ void EC::IndoorStreamPolicy::Decide(Layout *a, ChunkViewer *b, Chunk *c, int *ou
 
 EC::IndoorStreamPolicy::~IndoorStreamPolicy()
 {
+}
+
+// FUNCTION: 0x005D40D0
+inline __declspec(noinline) LocString::LocString(const LocString &other)
+    : resolved(other.resolved), stringId(other.stringId), text(other.text)
+{
+    tlkFlag = other.tlkFlag;
+    hasText = other.hasText;
+    isLiteral = other.isLiteral;
+}
+
+LocString *dao_emit_LocString_copy(void *mem, const LocString &other)
+{
+    return ::new (mem) LocString(other);
 }

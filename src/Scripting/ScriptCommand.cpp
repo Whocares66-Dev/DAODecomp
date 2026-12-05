@@ -13669,6 +13669,12 @@ void *CCArea::GetTeam(int teamId, int teamType)
     return GetTeamMapForType(teamType)->FindValue(teamId);
 }
 
+// FUNCTION: 0x0066E3D0
+void *CCArea::GetTeam(int teamId, int teamType)
+{
+    return GetTeamMapForType(teamType)->FindValue(teamId);
+}
+
 // From src/Scripting/0x0066E3F0_ScriptCommand_SETLOCALCOMMAND.cpp
 // FUNCTION: 0x0066E3F0
 int ScriptCommand::SETLOCALCOMMAND(int, int)

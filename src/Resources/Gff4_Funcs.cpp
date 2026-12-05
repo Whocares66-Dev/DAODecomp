@@ -214,37 +214,7 @@ namespace Gff4
 
 namespace Gff4
 {
-// FUNCTION: 0x005FE6A0
-void *CopyVector3(void *out, void *file, unsigned int offset)
-{
-    float *src = (float *)(static_cast<char *>(static_cast<Block *>(file)->data) + offset);
-    float *dst = (float *)out;
-    dst[0] = src[0];
-    dst[1] = src[1];
-    dst[2] = src[2];
-    return out;
-}
 } // namespace Gff4
-
-// FUNCTION: 0x00602EF0
-unsigned int __cdecl Gff4::DefineModuleStruct(RootedFile *file)
-{
-    Template t(0x55444f4d);
-    CGameObject::DefineObjectIdField(&t, file);
-    AddFieldInline(t, Gff4::FieldId::SavegameCampaignResource, kFieldTypeString);
-    AddFieldInline(t, Gff4::FieldId::CampaignCIFEntryAreaList, kFieldTypeString);
-    AddFieldInline(t, Gff4::FieldId::CampaignCIFEntryArea, kFieldTypeString);
-    AddFieldInline(t, Gff4::FieldId::CampaignCIFEntryPosition, kFieldTypeVector3f);
-    AddFieldInline(t, Gff4::FieldId::CampaignCIFEntryOrientation, kFieldTypeVector3f);
-    AddFieldInline(t, Gff4::FieldId::SavegameCreatureTimeBeforeDecay, kFieldTypeSint32);
-    ScriptVariableTable::DefineSaveStruct(&t, file);
-    GroupHostility::Save(&t, file);
-    AddFieldInline(t, Gff4::FieldId::SavegameJournal, Journal::DefineSaveStruct(file) | 0x40000000);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmap, DefineWorldMapStruct(file) | 0x40000000);
-    AddFieldInline(t, Gff4::FieldId::SavegamePlotActions, ArmyControl::SaveSchema(file) | 0x40000000);
-    CAmbientDialogManager::DefineSaveStruct(&t, file);
-    return file->AddTemplate(&t);
-}
 
 namespace Gff4
 {

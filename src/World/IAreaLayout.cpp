@@ -175,35 +175,23 @@ static __forceinline void Accumulate(float *dest, double value)
     *dest = static_cast<float>(value);
 }
 
-// From src/World/0x005C81D0_IAreaLayout_UnloadRooms.cpp
-// FUNCTION: 0x005C81D0
-void IAreaLayout::UnloadRooms()
-{
-    int index = 0;
-    int count = (int)GetRoomCount();
-    if (count > 0)
-    {
-        do
-        {
-            IRoomLayout *room = GetRoomAtIndex(index);
-            if (room != 0)
-                room->Unload(this, 1);
-            index = index + 1;
-            count = (int)GetRoomCount();
-        } while (index < count);
-    }
-}
-
 // Slot 5: the exe shares this body with the other `return 0` functions (0x004137B0).
 void *IAreaLayout::GetLayoutChunk()
 {
     return 0;
 }
 
-// The fixed array's destructor (a jump to Core::PointerArray::Free); the linker folds every instantiation's copy into
-// this one.
-// FUNCTION: 0x005C8CA0 FixedArray<IRoomLayout *>::~FixedArray
-template FixedArray<IRoomLayout *>::~FixedArray();
+#include "EC/RoomBounds.h"
+#include <new>
+#pragma inline_depth(0)
+
+EC::RoomBounds *dao_emit_RoomBounds_ctor(void *mem)
+{
+    return ::new (mem) EC::RoomBounds();
+}
+
+#pragma inline_depth()
+#include "EC/RoomBoundsMap.h"
 
 // FUNCTION: 0x005CF920
 void *EC::ChunkManager::GetTreeController(int index)
@@ -295,6 +283,13 @@ void EC::ChunkManager::SetAtmosphere(void *src)
 void EC::ChunkManager::ResetAtmosphere()
 {
     SetAtmosphere(&this->areaAtmosphere);
+}
+
+// From src/World/0x005CFCB0_EC_RoomBounds_RoomBounds.cpp
+// FUNCTION: 0x005CFCB0
+EC::RoomBounds::RoomBounds(const float *min, const float *max, const wchar_t *n)
+    : minX(min[0]), minY(min[1]), minZ(min[2]), maxX(max[0]), maxY(max[1]), maxZ(max[2]), name(n)
+{
 }
 
 // FUNCTION: 0x005CFCF0 std::vector<Math::CollisionOutputParameter>::size
@@ -700,6 +695,14 @@ template <> inline __declspec(noinline) TeamMap *&Map<int, TeamMap *>::FindValue
     return f != entries.end() ? f->second : defaultValue;
 }
 
+// FUNCTION: 0x005D0B10
+EC::RoomBounds &EC::RoomBoundsMap::MapFindValue(const int &key)
+{
+    std::map<int, RoomBounds>::iterator found;
+    found = find(key);
+    return found != end() ? found->second : defaultValue;
+}
+
 void EmitConversationFreeFunctionsFindValue(Map<int, TeamMap *> *m, const int &key)
 {
     m->FindValue(key);
@@ -732,6 +735,12 @@ ECBase::ECString &EC::ChunkManager::GetRoomName(int roomId)
 int EC::ChunkManager::GetRoomIdOfCell(int key)
 {
     return roomIdOfCell.FindValue(key);
+}
+
+// FUNCTION: 0x005D1100
+bool EC::RoomBoundsMap::insert(const int &key, const RoomBounds &value)
+{
+    return std::map<int, RoomBounds>::insert(std::pair<const int, RoomBounds>(key, value)).second;
 }
 
 // The scalar fields read through the template: each read has its own zeroed default.

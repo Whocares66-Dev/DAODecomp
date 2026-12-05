@@ -87,6 +87,17 @@ bool MovementPath::IsGoalFarFromCameraFocus(void *movementPath)
     return false;
 }
 
+// From src/AI/0x00A62590_MovementParameters_MovementParameters.cpp
+// FUNCTION: 0x00A62590
+MovementParameters::~MovementParameters()
+{
+    if (stampRecord != 0)
+    {
+        ::operator delete(stampRecord);
+        stampRecord = 0;
+    }
+}
+
 // From src/AI/0x00A625B0_MovementPath_Free.cpp
 // FUNCTION: 0x00A625B0
 void MovementPath::Free()
@@ -228,6 +239,18 @@ void MovementPath::SetFound(bool found, int unused)
 void MovementPath::SetFailed(bool value, int unused)
 {
     failed = value;
+}
+
+// From src/AI/0x00A62830_MovementParameters_MovementParameters.cpp
+// FUNCTION: 0x00A62830
+MovementParameters::MovementParameters()
+    : moverId(-1), radius(0.0f), height(0.5f), modelLodLevel(-1), stampAreaId(-1), stampedRadius(0.0f)
+{
+    stamped = false;
+    stampRecord = 0;
+    stampRecordSize = 0;
+    ghost = false;
+    soft = false;
 }
 
 // FUNCTION: 0x00A62880

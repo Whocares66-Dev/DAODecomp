@@ -20,12 +20,6 @@ typedef Messages::Private::MemberFunctionMessageHandler<ConversationData, Select
                                                         &ConversationData::HandleMessage>
     SelectResponseHandler;
 
-// FUNCTION: 0x0068CAE0
-ECBase::ECString Conversation::GetResRef()
-{
-    return name;
-}
-
 // FUNCTION: 0x0068CBD0
 void ConversationData::SetTextAndHasVO(const ECBase::ECString &text, bool value)
 {

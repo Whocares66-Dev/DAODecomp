@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00A28550..0x00A29690 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "TreeInstanceArray.h"
 #include "TreeInstance.h"
 #include "IRoomLayout.h"
@@ -24,38 +27,196 @@ float *IRoomLayout::GetLayoutBoundsCenter(float *out)
     return out;
 }
 
-// FUNCTION: 0x00423E70
-void *IRoomLayout::GetName()
-{
-    return (void *)(&fogColor);
-}
-
 inline FreeLODMemoryTask::FreeLODMemoryTask(unsigned int a, unsigned int b) : Multithreading::Task(7)
 {
     poolA = reinterpret_cast<void *>(b);
     poolB = reinterpret_cast<void *>(a);
 }
 
-// FUNCTION: 0x005D2230
-void IRoomLayout::QueueFreeLevelMemory(int level)
+#include "IntLimits.h"
+#include "CRoom.h"
+#include "EC/ModelPlacementArray.h"
+#include "ECResMan/ResMan.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "RoomLoadingTask.h"
+#include "ECBase/ECString.h"
+#include "CClientExoApp.h"
+#include "Math/SineFade.h"
+#include "ECBase/ECDynArray.h"
+#include "EC/ChunkManager.h"
+#include "RoomMask.h"
+#include "EC/ModelPlacement.h"
+#include "Graphics/IBaseObject.h"
+#include "Graphics/ISceneInstance.h"
+#include "GraphicsStructures/ConstructObjectTask.h"
+#include <hash_map>
+#include "CResRef.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/Field.h"
+#include "Math/Vector3.h"
+#include "Math/Vector4f.h"
+#include "Resources.h"
+#include "ECBase/ECDynArrayOps.h"
+
+extern const float DAT_00AFFFAC;
+
+extern const float DAT_00B58750;
+
+extern CClientExoApp *g_clientExoApp;
+
+template __declspec(noinline) bool std::vector<GraphicsStructures::ConstructObjectTask *>::empty() const;
+
+struct RoomModelUse
 {
-    unsigned int b = poolIds[level];
-    unsigned int a = poolIds[level + 2];
-    Multithreading::ThreadManager::Get()->QueueTask(new FreeLODMemoryTask(a, b), 0);
-    poolIds[level] = -1;
-    poolIds[level + 2] = -1;
+    ECBase::ECString name;
+    unsigned int renderableNodes;
+    int primitives;
+};
+
+struct RoomModelUseCompare : stdext::hash_compare<RoomModelUse>
+{
+    size_t operator()(const RoomModelUse &key) const
+    {
+        return const_cast<ECBase::ECString &>(key.name).LowerCaseCrc32();
+    }
+
+    bool operator()(const RoomModelUse &left, const RoomModelUse &right) const
+    {
+        return (*this)(left) < (*this)(right);
+    }
+};
+
+typedef stdext::hash_map<RoomModelUse, int, RoomModelUseCompare> RoomModelCounts;
+
+static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBaseObject **scene)
+{
+    bool available = *room->pendingObjects.GetOrDefault(i) != 0;
+    if (available == true)
+    {
+        if (scene[i])
+            delete scene[i];
+        scene[i] = reinterpret_cast<Graphics::IBaseObject *>(*room->pendingObjects.GetOrDefault(i));
+        scene[i]->SetRoom(room);
+        scene[i]->SetFlagBits(0x8000);
+        *room->pendingObjects.GetOrDefault(i) = 0;
+    }
+    return available;
 }
 
-// FUNCTION: 0x005D33B0
-int IRoomLayout::GetState()
+// Keep indexed access inline when Unload calls vector::size out of line.
+static __forceinline GraphicsStructures::Object *&RoomObjectAt(
+    ECBase::ECDynArray<GraphicsStructures::Object *> &objects, unsigned int index)
 {
-    return requestedState;
+    if (objects.RawFirst() != 0 && index < objects.InlineSize())
+        return objects.CheckedAt(index);
+    return ECBase::ECDynArray<GraphicsStructures::Object *>::s_default;
 }
 
-// FUNCTION: 0x005D33C0
-bool IRoomLayout::IsLoadPending()
+static __forceinline Graphics::IBaseObject *RoomBaseObjectAt(ECBase::ECDynArray<GraphicsStructures::Object *> &objects,
+                                                             unsigned int index)
 {
-    return loadState == 0;
+    return reinterpret_cast<Graphics::IBaseObject *>(RoomObjectAt(objects, index));
+}
+
+static __forceinline EC::ModelPlacementArray *ModelPlacementsOf(CRoom *room)
+{
+    return reinterpret_cast<EC::ModelPlacementArray *>(room->GetModelPlacements());
+}
+
+static __forceinline unsigned int ListPointerCount(const Gff4::StructReader::ListPointer &list)
+{
+    return list.data && list.offset != ~0u ? *reinterpret_cast<const unsigned int *>(list.data + list.offset) : 0;
+}
+
+static __forceinline void ResetDarkness(Math::SineFade &fade)
+{
+    fade.from = 1.0f;
+    fade.to = 1.0f;
+    fade.active = false;
+    fade.duration = 0.0f;
+    fade.elapsed = 0.0f;
+    fade.current = 1.0f;
+}
+
+#include <stdlib.h>
+#include <windows.h>
+#include <new>
+#include "ECMemory/ECMemory.h"
+#include "ECPrivate/MemoryManager.h"
+#include "Multithreading/ScopedLock.h"
+
+extern ECPrivate::MemoryManager *g_memoryManager;
+
+extern int g_ecMemoryInitialized;
+
+namespace ECMemory
+{
+extern bool s_poolFallbackEnabled;
+
+}
+
+namespace
+{
+struct PoolTls
+{
+    unsigned int ids[32];
+    unsigned int count;
+};
+
+extern __declspec(thread) PoolTls g_poolTls;
+
+} // namespace
+
+#include "World.h"
+#include "CCArea.h"
+#include "CCModule.h"
+#include "CCObject.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Math/CollisionOutputParameter.h"
+#include "Physics/IPhysicsScene.h"
+#include "World/HitResult.h"
+
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+{
+    v.resize(n);
+}
+
+} // namespace ECBase
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+// Use the template-view storage for the unaligned orientation between field
+// reads.
+__forceinline void *operator new(size_t, Gff4::TemplateView *storage)
+{
+    return storage;
+}
+
+static __forceinline bool HasBit(unsigned int flags, unsigned int bit)
+{
+    return ((flags >> bit) & 1) ? true : false;
+}
+
+static __forceinline float DistanceSquared(const Math::Vector4f &point, const Math::Vector4f &camera)
+{
+    Math::Vector4f delta;
+    delta.v = _mm_sub_ps(point.v, camera.v);
+    return delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
+}
+
+static __forceinline float *ProjectablePosition(const Math::Vector4f &position)
+{
+    return const_cast<float *>(&position.x);
+}
+
+template __declspec(noinline) bool std::vector<Math::CollisionOutputParameter>::empty() const;
+
+template <> __forceinline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArray()
+{
 }
 
 // FUNCTION: 0x00A28550
@@ -72,6 +233,48 @@ ECBase::ECDynArray<GraphicsStructures::Object *> *IRoomLayout::GetSceneObjectVec
 {
     return (ECBase::ECDynArray<GraphicsStructures::Object *> *)(&sceneObjects);
 }
+
+// FUNCTION: 0x00A285D0
+bool CRoom::SeesRoom(CRoom *otherRoom)
+{
+    if (otherRoom != 0)
+        return masks.Intersects(&otherRoom->masks.vis[0]);
+    return false;
+}
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
+// FUNCTION: 0x00A28600
+bool __cdecl ECMemory::AllocateSubPools(int a, int b, void *idA, void *idB, void *extra)
+{
+    *(int *)idA = -1;
+    *(int *)idB = -1;
+    return true;
+}
+
+// From src/World/0x00A28620_TreeInstance_TreeInstance.cpp
+// FUNCTION: 0x00A28620
+inline TreeInstance::TreeInstance()
+{
+    positionX = 0.0f;
+    positionY = 0.0f;
+    positionZ = 0.0f;
+    rotationX = 0.0f;
+    rotationY = 0.0f;
+    rotationZ = 0.0f;
+    rotationW = 1.0f;
+    tintRed = 0.0f;
+    tintGreen = 0.0f;
+    tintBlue = 0.0f;
+    tintAlpha = 0.0f;
+}
+
+// The exe's empty destructor is the shared bare ret 0x005BDCF0 (annotated in GFxAction_unit.cpp).
+TreeInstance::~TreeInstance()
+{
+}
+
+TreeInstance TreeInstanceArray::s_default;
 
 // FUNCTION: 0x00A28650
 void IRoomLayout::SetBounds(const void *first, const void *second)
@@ -134,6 +337,31 @@ void *IRoomLayout::GetSceneObject(unsigned int index)
         result = sceneObjects[index];
     return (void *)(result);
 }
+
+// FUNCTION: 0x00A288E0
+void IRoomLayout::ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlacement *placement)
+{
+    Gff4::TemplateView view;
+    placement->objectParams.objectId = -1;
+    const wchar_t *fallback = 0;
+    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0xD2D);
+    placement->objectParams.name.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback)));
+    placement->transform.positionX = 0.0f;
+    placement->transform.positionY = 0.0f;
+    placement->transform.positionZ = 0.0f;
+    Math::VectorUA4f *orientation = new (&view) Math::VectorUA4f(true);
+    placement->transform.orientationX = orientation->x;
+    placement->transform.orientationY = orientation->y;
+    placement->transform.orientationZ = orientation->z;
+    fallback = 0;
+    placement->transform.orientationW = orientation->w;
+    field = reader->GetTemplateView(&view)->FindFieldById(0xD2E);
+    placement->objectParams.word.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback)));
+    placement->objectParams.pool.Assign(L"-1");
+}
+
+// The array's destructor (a jump to Clear), emitted out of line where the layout's destructor does not inline it.
+// FUNCTION: 0x00A289B0 TreeInstanceArray::~TreeInstanceArray
 
 template <class T> __forceinline void CopyRotation(T &d, const TreeInstance &s)
 {
@@ -392,9 +620,6 @@ IRoomLayout::IRoomLayout()
     poolIds[1] = -1;
     poolIds[3] = -1;
 }
-
-// The array's destructor (a jump to Clear), emitted out of line where the layout's destructor does not inline it.
-// FUNCTION: 0x00A289B0 TreeInstanceArray::~TreeInstanceArray
 
 // the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)
 float IRoomLayout::GetDarknessLevel()

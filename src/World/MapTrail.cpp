@@ -1,16 +1,47 @@
+// The original translation unit of the object 0x0080D410..0x0080E010 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "MapTrail.h"
 #include "Gff4/StructReader.h"
+
+#include "MapTrailPoint.h"
+#include "Gff4/TemplateView.h"
 
 // FUNCTION: 0x0080D410
 MapTrailPoint::MapTrailPoint()
 {
 }
 
+// From src/World/0x0080D420_MapTrailPoint_MapTrailPoint.cpp
+// FUNCTION: 0x0080D420
+MapTrailPoint::~MapTrailPoint()
+{
+}
+
+// From src/World/0x0080D540_MapTrailPoint_LoadFromResource.cpp
+// FUNCTION: 0x0080D540
+void MapTrailPoint::LoadFromResource(Gff4::StructReader *resourceStruct)
+{
+    Gff4::StructReader *reader = resourceStruct;
+    unsigned int local14 = 0;
+    Gff4::TemplateView buf;
+    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf))->FindFieldById(0x5dd2);
+    int v = reader->ReadDword((unsigned int *)field, &local14);
+    x = (float)v;
+
+    unsigned int local28 = 0;
+    field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf))->FindFieldById(0x5dd3);
+    v = reader->ReadDword((unsigned int *)field, &local28);
+    y = (float)v;
+}
+
 #pragma inline_depth(0)
+
 MapTrail &dao_emit_MapTrail_assign(MapTrail *dst, const MapTrail *src)
 {
     return *dst = *src;
 }
+
 #pragma inline_depth()
 
 // From src/World/0x0080D5D0_MapTrail_GetPoint.cpp

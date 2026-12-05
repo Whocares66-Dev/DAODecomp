@@ -61,7 +61,6 @@ extern const unsigned int DAT_00AF046C;
 
 void *operator new(unsigned);
 void operator delete(void *) throw();
-
 // Folded in the exe with 0x005BDE60 (EclipsePrivate::CContent::SetOcclusion / Stub::SetFloatPair_0x10).
 void GraphicsStructures::CSpeedTreeWind::SetFloatPair_0x10(float a, float b)
 {
