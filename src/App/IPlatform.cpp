@@ -64,6 +64,12 @@ void *__cdecl operator new(size_t size)
     return ECMemory::Allocate(size, -1);
 }
 
+// The exe folds operator new[] with operator new (0x00413660).
+void *__cdecl operator new[](size_t size)
+{
+    return ECMemory::Allocate(size, -1);
+}
+
 // The source's out-of-line entries into the pool-ID stack (the address library names them like the callees).
 // FUNCTION: 0x00413670 PoolIdTop
 unsigned int __cdecl PoolIdTop()
@@ -95,6 +101,12 @@ void *__cdecl ECMemory::ReallocateOrAllocate(void *ptr, unsigned int size)
 
 // FUNCTION: 0x004136C0
 void __cdecl operator delete(void *memory) throw()
+{
+    ECMemory::Free(memory);
+}
+
+// The exe folds operator delete[] with operator delete (0x004136C0).
+void __cdecl operator delete[](void *memory) throw()
 {
     ECMemory::Free(memory);
 }
