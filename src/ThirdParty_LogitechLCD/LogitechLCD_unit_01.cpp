@@ -1,6 +1,5 @@
 #include <windows.h>
 #include "CEzLcd.h"
-#include <new>
 #include "CLCDStreamingText.h"
 
 // Updates the embedded object and returns its status as an HRESULT.
@@ -95,15 +94,6 @@ int CEzLcdPage::SetText(int handle, int text)
 {
     return FUN_008983D0(handle, reinterpret_cast<const wchar_t *>(text), 0);
 }
-
-// Emit the exe's out-of-line std::bad_alloc::bad_alloc(const char *) COMDAT.
-#pragma inline_depth(0)
-// FUNCTION: 0x00401040 std::bad_alloc::bad_alloc
-void Emit_bad_alloc_ctor(const char *message)
-{
-    std::bad_alloc e(message);
-}
-#pragma inline_depth()
 
 // Candidate for 0x00899830 FUN_00899830.
 // From src/ThirdParty_LogitechLCD/0x00899830_FUN_00899830.cpp

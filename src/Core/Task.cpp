@@ -8,14 +8,6 @@
 #include "Multithreading/TaskQueue.h"
 #include "ECMemory/Pools.h"
 #include "LocString.h"
-#include "CClientOptions.h"
-#include "CTlkTable.h"
-
-extern CTlkTable *g_tlkTable;
-
-extern CClientOptions *g_ClientOptions;
-
-#pragma inline_depth(0)
 #include "Messages/IObservable.h"
 
 // From src/Core/0x00401C70_Multithreading_Task_RunInline.cpp
@@ -37,6 +29,7 @@ void dao_emit_LocString_dtor(LocString *p)
 
 // Emit the same inline destructor as an out-of-line function in its owning
 // unit.
+#pragma inline_depth(0)
 // FUNCTION: 0x00401CA0 Messages::IObservable::~IObservable
 namespace
 {
@@ -46,3 +39,4 @@ template <class T> void DestroyInPlace(T *object)
 }
 template void DestroyInPlace(Messages::IObservable *);
 } // namespace
+#pragma inline_depth()

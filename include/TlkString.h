@@ -86,8 +86,7 @@ void *Attribute<TlkString, L, S, N>::FindMember(unsigned int id)
     return L<TlkString>::FindMemberPolicy(GetValueAddress(), id);
 }
 
-template <template <class> class L, template <class> class S, class N>
-Attribute<TlkString, L, S, N>::~Attribute()
+template <template <class> class L, template <class> class S, class N> Attribute<TlkString, L, S, N>::~Attribute()
 {
 }
 
@@ -129,8 +128,7 @@ void *Attribute<TlkString, L, S, N>::GetMemberName(unsigned int id)
     return this->GetMemberNamePolicy(GetValueAddress(), id);
 }
 
-template <template <class> class L, template <class> class S, class N>
-bool Attribute<TlkString, L, S, N>::vf20()
+template <template <class> class L, template <class> class S, class N> bool Attribute<TlkString, L, S, N>::vf20()
 {
     return false;
 }
@@ -162,18 +160,16 @@ template <template <class> class L, template <class> class S, class N>
 ECBase::ECString Attribute<TlkString, L, S, N>::GetText()
 {
     ECBase::ECString result;
-    GetTextInto(&result);
+    result = *GetValueAddress()->GetText();
     return result;
 }
 
-template <template <class> class L, template <class> class S, class N>
-double Attribute<TlkString, L, S, N>::GetNumber()
+template <template <class> class L, template <class> class S, class N> double Attribute<TlkString, L, S, N>::GetNumber()
 {
     return 0.0;
 }
 
-template <template <class> class L, template <class> class S, class N>
-int *Attribute<TlkString, L, S, N>::GetTypeTag()
+template <template <class> class L, template <class> class S, class N> int *Attribute<TlkString, L, S, N>::GetTypeTag()
 {
     static int s_typeTag = 0;
     return &s_typeTag;
@@ -209,14 +205,12 @@ Messages::Observable *Attribute<TlkString, L, S, N>::GetObservable()
     return static_cast<Messages::Observable *>(this);
 }
 
-template <template <class> class L, template <class> class S, class N>
-void *Attribute<TlkString, L, S, N>::GetOwner()
+template <template <class> class L, template <class> class S, class N> void *Attribute<TlkString, L, S, N>::GetOwner()
 {
     return L<TlkString>::GetOwnerPolicy(GetValueAddress());
 }
 
-template <template <class> class L, template <class> class S, class N>
-void Attribute<TlkString, L, S, N>::RefreshData()
+template <template <class> class L, template <class> class S, class N> void Attribute<TlkString, L, S, N>::RefreshData()
 {
 }
 
