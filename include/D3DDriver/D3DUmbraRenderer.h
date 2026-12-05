@@ -44,40 +44,6 @@ struct Quad4i
 {
     int x, y, z, w;
 };
-struct DebugLine
-{
-    union {
-        Vec4 from;
-        struct
-        {
-            Vec3 from3;
-            int pad0;
-        };
-    };
-    union {
-        Vec4 to;
-        struct
-        {
-            Vec3 to3;
-            int pad1;
-        };
-    };
-    union {
-        struct
-        {
-            unsigned int c0, c1, c2, c3;
-        };
-        Vec3 color;
-        Quad4i c;
-    };
-    __forceinline DebugLine &operator=(const DebugLine &other)
-    {
-        ((Math::VectorUA4f *)&from)->Math::VectorUA4f::VectorUA4f(*(const Math::VectorUA4f *)&other.from);
-        ((Math::VectorUA4f *)&to)->Math::VectorUA4f::VectorUA4f(*(const Math::VectorUA4f *)&other.to);
-        c = other.c;
-        return *this;
-    }
-};
 struct LinePair
 {
     Vec3 a, b;
@@ -96,13 +62,18 @@ namespace D3DDriver
 class D3DUmbraRenderer : public Renderer::IUmbraRenderer
 {
   public:
-    struct DebugLine : D3DDriver::DebugLine
+    struct DebugLine
     {
-        __forceinline DebugLine &operator=(const DebugLine &other)
+        struct Color
         {
-            D3DDriver::DebugLine::operator=(other);
-            return *this;
-        }
+            float r, g, b, a;
+            Color() : r(0.0f), g(0.0f), b(0.0f), a(0.0f)
+            {
+            }
+        };
+        Math::VectorUA4f from;
+        Math::VectorUA4f to;
+        Color color;
     };
     D3DUmbraRenderer(void *device, void *driver);
     virtual ~D3DUmbraRenderer();

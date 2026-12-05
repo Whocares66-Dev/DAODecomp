@@ -167,7 +167,7 @@ bool SelectionBox::CreateGraphics()
                         e.z2 = 0;
                         eStorage.stride = GraphicsStructures::GetVertexStride(ptr);
                         e.vb = this->vertexBuffer;
-                        std::vector<VertexElemEntry> vec(0);
+                        ECBase::ECDynArray<VertexElemEntry> vec(0);
                         vec.push_back(e);
                         this->drawBatch = dev->CreateBatch(&vec, 5, 4, 0, ptr, 0);
                         if (this->drawBatch == 0)

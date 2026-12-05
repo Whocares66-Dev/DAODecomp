@@ -1,16 +1,15 @@
 #pragma once
 #include "MessageRegistry.h"
+#include "ECBase/ECDynArray.h"
 #include <vector>
 
 typedef Messages::Private::MessageHandler RegistryHandler;
 
-// The executable calls these VC8 vector operations out of line.
-template <> std::vector<RegistryHandler *>::vector(size_type);
-template <> __declspec(nothrow) void std::vector<RegistryHandler *>::_Tidy();
+// The executable calls this VC8 vector operation out of line.
 template <> void std::vector<RegistryHandler *>::resize(size_type);
 
-// Each stored row is a native VC8 vector. GetSlot receives that vector in ECX.
-typedef std::vector<RegistryHandler *> RegistrySlots;
+// Each stored row is an engine dynamic array of handler pointers. GetSlot receives that array in ECX.
+typedef ECBase::ECDynArray<RegistryHandler *> RegistrySlots;
 
 class MessageRegistry::Row : public RegistrySlots
 {
@@ -23,15 +22,15 @@ class MessageRegistry::Row : public RegistrySlots
     static RegistryHandler *&slotOrDefault(RegistrySlots &slots, unsigned int index)
     {
         if (index < slots.size())
-            return slots[index];
+            return static_cast<std::vector<RegistryHandler *> &>(slots)[index];
         return s_defaultSlot;
     }
 };
 
-class MessageRegistry::Rows : public std::vector<RegistrySlots>
+class MessageRegistry::Rows : public ECBase::ECDynArray<RegistrySlots>
 {
   public:
-    explicit Rows(unsigned count) : std::vector<RegistrySlots>(count)
+    explicit Rows(unsigned count) : ECBase::ECDynArray<RegistrySlots>(count)
     {
     }
     RegistrySlots *first() const
@@ -41,12 +40,12 @@ class MessageRegistry::Rows : public std::vector<RegistrySlots>
     RegistrySlots &rowOrDefault(unsigned index)
     {
         if (index < size())
-            return (*this)[index];
+            return static_cast<std::vector<RegistrySlots> &>(*this)[index];
         return s_defaultRow;
     }
 };
 
 inline MessageRegistry::Rows &MessageRegistry::rows()
 {
-    return static_cast<Rows &>(rowVector);
+    return reinterpret_cast<Rows &>(rowVector);
 }

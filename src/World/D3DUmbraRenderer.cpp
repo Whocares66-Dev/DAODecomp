@@ -219,10 +219,10 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
         ((IDirect3DDevice9 *)device)->SetFVF(2);
         for (unsigned int i = 0; i < debugLines.size(); ++i)
         {
-            D3DDriver::DebugLine *line = &debugLines[i];
+            DebugLine *line = &debugLines[i];
             LinePair v;
-            v.a = line->from3;
-            v.b = line->to3;
+            v.a = *(Vec3 *)&line->from;
+            v.b = *(Vec3 *)&line->to;
             D3DMATERIAL9 material;
             material.Diffuse.r = 0.0f;
             material.Diffuse.g = 0.0f;
@@ -236,9 +236,9 @@ void D3DDriver::D3DUmbraRenderer::FlushLines()
             material.Specular.g = 0.0f;
             material.Specular.b = 0.0f;
             material.Specular.a = 0.0f;
-            material.Emissive.r = *(float *)&line->color.x;
-            material.Emissive.g = *(float *)&line->color.y;
-            material.Emissive.b = *(float *)&line->color.z;
+            material.Emissive.r = line->color.r;
+            material.Emissive.g = line->color.g;
+            material.Emissive.b = line->color.b;
             material.Emissive.a = 1.0f;
             material.Power = 0.0f;
             ((IDirect3DDevice9 *)device)->SetMaterial(&material);
@@ -254,10 +254,6 @@ void D3DDriver::D3DUmbraRenderer::DrawLine(void *from, void *to, void *color)
 {
     Vec4 tmp;
     __declspec(align(16)) DebugLine line;
-    *(float *)&line.c0 = 0.0f;
-    *(float *)&line.c1 = 0.0f;
-    *(float *)&line.c2 = 0.0f;
-    *(float *)&line.c3 = 0.0f;
     tmp.x = ((float *)from)[0];
     tmp.y = ((float *)from)[1];
     tmp.z = ((float *)from)[2];
@@ -268,10 +264,7 @@ void D3DDriver::D3DUmbraRenderer::DrawLine(void *from, void *to, void *color)
     tmp.z = ((float *)to)[2];
     tmp.w = 1.0f;
     ((Math::VectorUA4f *)&line.to)->Math::VectorUA4f::VectorUA4f(*(const Math::Vector4f *)&tmp);
-    line.c0 = ((unsigned *)color)[0];
-    line.c1 = ((unsigned *)color)[1];
-    line.c2 = ((unsigned *)color)[2];
-    line.c3 = ((unsigned *)color)[3];
+    line.color = *(DebugLine::Color *)color;
     debugLines.push_back(line);
 }
 

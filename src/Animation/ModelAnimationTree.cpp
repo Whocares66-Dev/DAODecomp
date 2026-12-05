@@ -26,6 +26,7 @@
 using namespace Animation;
 
 template __declspec(noinline) void std::vector<Animation::BlendTreeNode>::push_back(const Animation::BlendTreeNode &);
+template __declspec(noinline) std::vector<Animation::ModelAnimationTree::Entry>::~vector();
 
 static __forceinline ECBase::ECDynArray<ModelAnimationTree::Entry> &TreeEntries(ModelAnimationTree *t)
 {
