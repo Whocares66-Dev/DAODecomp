@@ -12,6 +12,10 @@
 #include "CreatureProperties.h"
 #include "StringMap.h"
 
+#ifdef GetClassName
+#undef GetClassName // winuser.h macro: would rename CCCreatureStats::GetClassName to GetClassNameA/W
+#endif
+
 namespace Gff4
 {
 class Template;
@@ -75,9 +79,14 @@ class CCCreatureStats : public SmartData::SmartObject
     unsigned int GetAutoLevelUp();           // 0x0071A1F0
     int GetBackground();                     // 0x0071AFB0
     int GetClass();                          // 0x0071B010
-    int GetRacialType();                     // 0x00719EA0
-    ECBase::ECString GetStringAttr_0x7C();   // 0x00719F90
-    unsigned int GetWeaponStyleCondition();  // 0x0071A0C0
+    ECBase::ECString GetClassName();         // 0x00719F90
+    // Temporary alias for GameModePartyPicker.cpp:1693 (outside this branch's ownership).
+    __forceinline ECBase::ECString GetStringAttr_0x7C()
+    {
+        return GetClassName();
+    }
+    int GetRacialType();                    // 0x00719EA0
+    unsigned int GetWeaponStyleCondition(); // 0x0071A0C0
     void GuiAbilitiesAddIfNotOwner(unsigned int arg,
                                    void *creature);          // 0x00719B30
     void GuiAbilitiesRemoveIfOwner(int arg, void *creature); // 0x00719B50

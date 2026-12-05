@@ -80,6 +80,9 @@ template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 #ifdef GetObject
 #undef GetObject
 #endif
+#ifdef GetClassName
+#undef GetClassName
+#endif
 
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
@@ -568,7 +571,7 @@ void CCCreatureStats::SetRacialType(int race)
 }
 
 // FUNCTION: 0x00719F90
-ECBase::ECString CCCreatureStats::GetStringAttr_0x7C()
+ECBase::ECString CCCreatureStats::GetClassName()
 {
     return *((LocString *)className.GetValueAddress())->GetText();
 }

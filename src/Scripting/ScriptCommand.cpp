@@ -978,8 +978,8 @@ static __forceinline ThreatEntry MakeDefaultThreatEntry()
 {
     ThreatEntry entry;
     entry.id = -1;
-    entry.a = 0.0;
-    entry.b = 0.0;
+    entry.threat = 0.0;
+    entry.proximity = 0.0;
     return entry;
 }
 
@@ -2547,6 +2547,9 @@ int ScriptCommand::GETLOCALPLAYER(int, int)
         key->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
         result = backend->ForScript_GetLocalPlayer(key);
     }
+    // Exe quirk: pushes the player ID value cast to void *, whereas SETLOCALPLAYER pops an
+    // int * and dereferences *structure; consistent only because CopyGameDefinedStructure
+    // (0x00674AF0) returns source unchanged for type 5 (Player).
     if (g_pVirtualMachine->StackPushEngineStructure(5, (void *)result) == 0)
         return Scripting::VMError::StackOverflow;
     return 0;
@@ -2565,6 +2568,9 @@ int ScriptCommand::SETLOCALPLAYER(int, int)
         return -639;
     if (g_pVirtualMachine->StackPopString(&name) == 0)
         return -639;
+    // Exe quirk: mixes pointer and value with GETLOCALPLAYER (pops type 5 as int * and
+    // dereferences *structure, then deletes it); consistent only because
+    // CopyGameDefinedStructure (0x00674AF0) returns source verbatim for type 5 (Player).
     if (g_pVirtualMachine->StackPopEngineStructure(5, (void **)(int *)&structure) == 0)
         return -639;
     CGameObject *go = g_clientExoApp->GetGameObjectById(objectId);
