@@ -18,7 +18,8 @@ bindings and the measuring link's bindings for its references, and the annotated
                       are identical as the linker compares them (Bodies). Never two
                       declarations of one function (the same qualified name, different parameter or return types);
                     - pooled read-only constants (/GF string literals ??_C@, __real@, __xmm@, $SG, identical
-                      vbtables ??_8) and a function's exception tables (their function's address is checked);
+                      vbtables ??_8), read-only COMDAT constants our objects define identically under /OPT:ICF
+                      (e.g. non-RTTI vftables), and a function's exception tables (their function's address is checked);
                     - writable data (.data, .bss, .tls) is never legitimate under two names.
   undefined name    a name bound to the address that no object of ours and no library defines, while another name for
                     the same address is defined: in a real link the reference reaches the exe's copy, not ours.
@@ -63,6 +64,9 @@ EH = re.compile(
     r"_{0,2}(?:ehfuncinfo|unwindtable|tryblocktable|catchsym|ehhandler|unwindfunclet|catch)\$"
 )
 WRITABLE = (".data", ".tls", ".bss")
+IMAGE_SCN_LNK_COMDAT = 0x1000
+IMAGE_SCN_MEM_WRITE = 0x80000000
+IMAGE_SYM_CLASS_WEAK_EXTERNAL = 105
 
 
 def qualified(sym):
@@ -97,10 +101,12 @@ def collect(learned, binds, defined_annotated, external):
 
 
 class Bodies:
-    """Our definitions of code, compared as /OPT:ICF compares them: the same bytes, and relocations at the same places
-    reaching the same targets. Two targets agree when they are one name, a label at one offset in the function, the
-    function's own exception tables, or names bound to a common exe address (by the object's bindings or any object's);
-    two names not both bound agree when they differ only in template arguments (instances that fold in turn)."""
+    """Our definitions of code and read-only COMDAT data, compared as /OPT:ICF compares them: the same bytes, and
+    relocations at the same places reaching the same targets (resolving COFF weak externals to their default symbol
+    when no regular definition exists, and following transitive/cyclic COMDAT equivalence via icf_alike). For code,
+    two targets also agree when they are a label at one offset in the function, the function's own exception tables,
+    or names bound to a common exe address (by the object's bindings or any object's); two names not both bound agree
+    when they differ only in template arguments (instances that fold in turn)."""
 
     def __init__(self, objdir, defining, bindings, addresses):
         """defining: {name: [src defining it]}; bindings: {src: {name: '0x..'}} (every binding the object has);
@@ -111,7 +117,7 @@ class Bodies:
             bindings,
             addresses,
         )
-        self.coffs, self.memo = {}, {}
+        self.coffs, self.memo, self.comdat_memo = {}, {}, {}
 
     def coff(self, src):
         if src not in self.coffs:
@@ -122,6 +128,97 @@ class Bodies:
             except (OSError, ValueError):
                 self.coffs[src] = None
         return self.coffs[src]
+
+    def _resolve_weak(self, c, t):
+        """Follow COFF IMAGE_SYM_CLASS_WEAK_EXTERNAL (storage 105) to its TagIndex default symbol when no regular
+        definition of the weak name exists in our objects."""
+        seen = set()
+        while (
+            t["storage"] == IMAGE_SYM_CLASS_WEAK_EXTERNAL
+            and "weak_default" in t
+            and t["name"] not in self.defining
+            and t["index"] not in seen
+        ):
+            seen.add(t["index"])
+            wd = c.symbols.get(t["weak_default"])
+            if wd is None:
+                break
+            t = wd
+        return t
+
+    def comdat_body(self, name):
+        """((flags & 0x00F000E0, value), full_section_bytes, [(offset, type, target)]) for a defined read-only COMDAT
+        section, or None. Compares the whole section from offset 0 so RTTI vftables (value == 4, ??_R4 at offset 0)
+        never falsely fold."""
+        if name in self.comdat_memo:
+            return self.comdat_memo[name]
+        out = None
+        for src in self.defining.get(name, ())[:1]:
+            c = self.coff(src)
+            s = c and c.defined(name)
+            if not s:
+                continue
+            sec = c.sections[s["section"]]
+            fl = sec["flags"]
+            if not (fl & IMAGE_SCN_LNK_COMDAT) or (fl & IMAGE_SCN_MEM_WRITE):
+                continue
+            rel = []
+            for off, index, typ in sec["relocs"]:
+                t = self._resolve_weak(c, c.symbols[index])
+                if t["section"] == sec["index"] and t["storage"] in (3, 6):
+                    target = ("label", t["value"])
+                elif t["storage"] in (2, IMAGE_SYM_CLASS_WEAK_EXTERNAL):
+                    target = ("name", t["name"])
+                elif t["storage"] == 3 and t["section"] > 0:
+                    tsec = c.sections[t["section"]]
+                    tfl = tsec["flags"]
+                    if (
+                        (tfl & IMAGE_SCN_LNK_COMDAT)
+                        and not (tfl & IMAGE_SCN_MEM_WRITE)
+                        and not tsec["relocs"]
+                    ):
+                        target = ("rodata", tfl & 0x00F000E0, t["value"], tsec["data"])
+                    else:
+                        target = ("own", src, t["section"], t["value"])
+                else:
+                    target = ("own", src, t["index"])
+                rel.append((off, typ, target))
+            rel.sort(key=lambda r: (r[0], r[1]))
+            out = ((fl & 0x00F000E0, s["value"]), sec["data"], rel)
+        self.comdat_memo[name] = out
+        return out
+
+    def icf_alike(self, na, nb):
+        """True iff na and nb are defined read-only COMDATs that link.exe /OPT:ICF folds together (co-inductive
+        bisimulation over full COMDAT bytes and relocations, safe on cycles such as non-RTTI ??_7 <-> ??_G)."""
+        if na == nb:
+            return True
+        seen = set()
+        stack = [(na, nb)]
+        while stack:
+            x, y = stack.pop()
+            if x == y:
+                continue
+            pair = (x, y) if x < y else (y, x)
+            if pair in seen:
+                continue
+            seen.add(pair)
+            bx = self.comdat_body(x)
+            by = self.comdat_body(y)
+            if bx is None or by is None:
+                return False
+            if bx[0] != by[0] or bx[1] != by[1] or len(bx[2]) != len(by[2]):
+                return False
+            for (o1, t1, r1), (o2, t2, r2) in zip(bx[2], by[2], strict=True):
+                if o1 != o2 or t1 != t2:
+                    return False
+                if r1 == r2:
+                    continue
+                if r1[0] == "name" and r2[0] == "name":
+                    stack.append((r1[1], r2[1]))
+                else:
+                    return False
+        return True
 
     def body(self, name):
         """(bytes, [(offset, type, target)]) of the first object's definition, or None."""
@@ -146,7 +243,7 @@ class Bodies:
             for off, index, typ in sec["relocs"]:
                 if not lo <= off < hi:
                     continue
-                t = c.symbols[index]
+                t = self._resolve_weak(c, c.symbols[index])
                 n = t["name"]
                 if t["section"] == sec["index"] and t["storage"] in (3, 6):
                     target = ("label", t["value"] - lo)
@@ -180,7 +277,12 @@ class Bodies:
         if a is None or b is None or a[0] != b[0] or len(a[1]) != len(b[1]):
             return False
         return all(
-            o1 == o2 and t1 == t2 and self.agree(x, y)
+            o1 == o2
+            and t1 == t2
+            and (
+                self.agree(x, y)
+                or (x[0] == "name" and y[0] == "name" and self.icf_alike(x[1], y[1]))
+            )
             for (o1, t1, x), (o2, t2, y) in zip(a[1], b[1], strict=True)
         )
 
@@ -192,11 +294,27 @@ class Bodies:
             if b is None:
                 continue
             for c in classes:
-                if self.alike(c[0], b):
+                if self.icf_alike(c[1][0], n) or self.alike(c[0], b):
                     c[1].append(n)
                     break
             else:
                 classes.append((b, [n]))
+        best = max((c[1] for c in classes), key=len, default=[])
+        return [n for n in names if n not in best]
+
+    def icf_odd(self, names):
+        """The names not in the largest set of strictly /OPT:ICF-identical read-only COMDATs (or not a read-only
+        COMDAT)."""
+        classes = []
+        for n in names:
+            if self.comdat_body(n) is None:
+                continue
+            for c in classes:
+                if self.icf_alike(c[0], n):
+                    c[1].append(n)
+                    break
+            else:
+                classes.append((n, [n]))
         best = max((c[1] for c in classes), key=len, default=[])
         return [n for n in names if n not in best]
 
@@ -230,6 +348,8 @@ def code_fold(addr, names, bodies, defined=frozenset()):
         if not odd:
             return None
         if len(keys) > 1:
+            if bodies is not None and not bodies.icf_odd(sorted(names)):
+                return None
             return "not a folded name (folds.csv): %s" % ", ".join(sorted(odd))
     if (
         all(n in defined for n in names)
@@ -246,6 +366,16 @@ def code_fold(addr, names, bodies, defined=frozenset()):
             "%s %s" % (n, "differs" if bodies.body(n) else "not defined") for n in odd
         )
     )
+
+
+def const_fold(names, bodies):
+    """None when every name is a distinct qualified name defined as a read-only COMDAT that link.exe /OPT:ICF folds
+    identically (e.g. non-RTTI vftables), else 'several names for one constant'."""
+    if len({qualified(n) for n in names}) < len(names):
+        return "several names for one constant"
+    if bodies is not None and not bodies.icf_odd(sorted(names)):
+        return None
+    return "several names for one constant"
 
 
 def check(uses, defined, section_of, bodies=None):
@@ -277,7 +407,7 @@ def check(uses, defined, section_of, bodies=None):
             why = (
                 code_fold(addr, plain, bodies, defined)
                 if kind == "code"
-                else "several names for one constant"
+                else const_fold(plain, bodies)
             )
             if why:
                 problems.append(why)
