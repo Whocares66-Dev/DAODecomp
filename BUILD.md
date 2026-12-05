@@ -234,7 +234,7 @@ python tools/job_daocheck.py scratch/0x0058A550/candidate.cpp --full
 
 ### Whole-Program Plain Build & Measuring Link
 
-Build all ~2,900 translation units incrementally into COFF objects under `build/link/plain/objs/`, then link against KB971090 CRT, all 6 `third_party/built/*.lib` archives, Windows/DirectX/PhysX SDK `.lib`s, and exe-derived import libraries, and byte-compare every linked function against `DAOrigins.exe`:
+Build all translation units incrementally into COFF objects under `build/link/plain/objs/`, then link against KB971090 CRT, all `third_party/built/*.lib` archives, Windows/DirectX/PhysX SDK `.lib`s, and exe-derived import libraries, and byte-compare every linked function against `DAOrigins.exe`:
 
 ```powershell
 python tools/link/build_objs.py --set plain --jobs 18
@@ -254,6 +254,9 @@ A clean build passes with:
 ### Quality & Consistency Gates
 
 ```powershell
+# Run the full verification suite (build_objs, pure_link, measure_link, lint, name_splits, comdat_gate):
+python tools/link/gate_all.py --jobs 12
+
 # Format modified C++ files:
 & "C:\Program Files\LLVM\bin\clang-format.exe" -i --style=file <files...>
 
@@ -270,70 +273,17 @@ python C:\project\DAOAddressLibrary\tools\addrlib.py kept
 
 ---
 
-## 6. A Custom `DAOrigins.exe` (Built on Your Machine)
+## 6. Pure-Linked `DAOrigins.exe` (Built on Your Machine)
 
-`tools/custom_exe.py` turns the source into a working `DAOrigins.exe`: our compiled objects, plus whatever the source
-does not supply yet, taken from **your own** `DAOrigins.exe` (GOG `1.05.13263.0`, checked by its SHA-256) at build time.
-Everything it writes stays in the ignored `build/custom-exe/`; it contains parts of your exe and must never be committed
-or shared.
+`tools/link/pure_link.py` links all compiled objects directly with Visual C++ 2005's `link.exe` — **no `/FORCE`, no `/ALTERNATENAME`, no COFF rewrites, and no binary pieces stitched in from the original `.text`**. Only the DLC password bytes (`build/generated/keys.cpp`) and PE resources (`build/rsrc/DAOrigins.res`) are extracted locally from **your own** `DAOrigins.exe` (GOG `1.05.13263.0`) into the git-ignored `build/` folder, which must never be committed or shared.
 
 ```powershell
-python tools/custom_exe.py extract [--image <your DAOrigins.exe>] [--jobs 4]   # objects + measurements, ~10 min
-python tools/custom_exe.py build [--jobs 4]                                    # plan, link, audits, ~5 min
+python tools/link/build_objs.py --set plain --jobs 12
+python tools/link/pure_link.py
 ```
 
-- `extract` checks the image, then refreshes the measurements the build decides by: `build_objs.py --set plain`,
-  `measure_link.py plain`, `code_coverage.py`, `data_compare.py`. Run it again after any source, header or tool change
-  (`build` refuses measurements older than the objects).
-- `build` (`tools/link/exefill.py`, `tools/link/exe_audit.py`) decides fresh, every time, who supplies each exe range:
-  - **source**: an annotated function the measuring link finds identical or a registered NONMATCHING; a
-    compiler-produced function `code_coverage` pairs as identical (an EH funclet only with its function); a data
-    symbol `data_compare` places with the exe's bytes. References into such a range bind to our symbol;
-  - **library**: a function of the C runtime or a third-party library that `code_coverage` pairs as identical (its row
-    names the library member) comes from that member, linked as an object; so does one it calls different whose
-    bytes, relocated fields left out, are the exe's over the whole function (one running on into the next object, a
-    switch table the listing reads as code). A pair stands only when every constant its code names has the exe's bytes
-    at the address the exe's code holds there, every variable the place most pairs prove, every function of the
-    member the address its own piece takes (the comparison masks addresses, so functions of one shape, such as NXU's
-    enum-to-string switches, can pair with the wrong one); a function whose pair fails is paired again at the one
-    exe place that holds its bytes and passes the same test. The member's data and
-    its other functions stay the exe's, one copy (its initialisation order, heap, locale and TLS): their references
-    go to the exe's copies at the places the identical code proves; its communal variables and debug sections are
-    left out, its initializer slots emptied, and a section nothing live reaches keeps no relocations. A member stays
-    in the library when a name it defines is defined elsewhere with other bytes (`include/` declares TinyXML and the
-    EZ LCD classes otherwise than the libraries do), or it holds thread data or TLS callbacks;
-  - **exe**: every other range of `.text`, `.rdata`, `.data` and `.tls`, as relocatable pieces: pointers made symbolic
-    from the exe's base relocations, rel32 branches leaving a piece found by recursive disassembly, a label at every
-    referenced address; only pieces something live refers to are linked. Only import libraries are linked as
-    libraries: a library name our objects call is bound to the library member linked as above, else to the exe
-    address our matched code proves;
-  - **linker**: imports, IAT, exports, debug directory, relocations (link.exe, no `/FORCE`).
-  Our definitions whose bytes differ from the exe's (an annotated `differs`, a data symbol placed with other bytes, a
-  second definition of one variable) are redirected to the exe's; the TLS template and the C++ initializer table stay
-  the exe's (our thread variables and initializers are moved onto them). A library function the exe does not contain
-  at all (its callers there inlined the path to it) is linked alone from the toolchain library, its other definitions
-  made private. As the source grows the exe-filled part shrinks with no other change. A source piece overlapping an
-  exe piece, or a reference that cannot be bound, fails the build with a list.
-- Audits before anything is written: link (no unresolved, duplicate or absolute gaps: `final_link.gap_report`),
-  imports (same DLLs, order, functions), exports, exe-filled bytes and every pointer/rel32 in them, references (every
-  pointer and call target inside our identical code and data, which the per-function comparison masks, against the
-  exe's; reaching another import fails; two copies of one writable variable are listed), base relocations, TLS
-  template, resources, loader settings (headers, sections, entry point, load configuration).
-- Outputs: `DAOrigins.exe`, `DAOrigins.map`, `DAOrigins.pdb` (look a crash address up in the map), `coverage.json`
-  (bytes and functions from source vs from the exe per section, and the exe-filled ranges by owner: the to-do list),
-  `audit.json`, `build.json`.
+- **Outputs (`build/pure-exe/`):** `DAOrigins.exe`, `DAOrigins.map`, and `DAOrigins.pdb` (for full crash symbolization).
+- **Whole-binary parity check:** `python tools/link/pure_diff.py` transitively compares reachable functions, COMDATs, and vftable slots in `build/pure-exe/DAOrigins.exe` directly against `DAOrigins.exe`.
+- **Crash triage (dev only):** `python tools/exe_triage.py --exe <bin_ship>\DAOrigins.exe --map build/pure-exe/DAOrigins.map [--break SYMBOL[+off]] [--peek SYMBOL]` runs the exe under a lightweight debugger and symbolizes unhandled exceptions from the map.
 
-- Deliberate fallbacks are listed, never silent: `coverage.json` `fallbacks_to_exe` (our definitions not used, the
-  exe's object instead, by reason: bytes differ, a placeholder `DAT_` name, alignment, writability, a second definition)
-  and `fallbacks_library_members`; each is a source fix to make.
-- Crash triage (dev only): `python tools/exe_triage.py --exe <bin_ship>\DAOrigins_decomp.exe --map
-  build/custom-exe/DAOrigins.map [--break SYMBOL[+off]] [--peek SYMBOL] [--trace __imp__CreateFileW@28]` runs the exe
-  under a small debugger and symbolizes the unhandled exception, its registers and stack from the map.
-  `build --source-ranges lo-hi,...` limits what source supplies (the rest from the exe), for bisecting a fault.
-
-**Running it.** The build never writes into a game folder. Copy `DAOrigins.exe` over the one in the game's
-`bin_ship` folder (keep the original) and start it as usual. The game finds its data from its working directory: the
-game root is the working directory if it has a `modules` folder, else its parent (so `bin_ship` works); the user folder
-is `Documents\BioWare\Dragon Age\` (saves under `Characters\`, settings under `Settings\`); the registry key
-`HKLM\SOFTWARE\BioWare\Dragon Age` supplies the installed language code. The Steam and EA builds of 1.05 are different
-executables (a DRM wrapper, another link), but their data is the same version.
+**Running it.** The build never writes into a game folder. Copy `build/pure-exe/DAOrigins.exe` over the one in the game's `bin_ship` folder (keep a backup of the original) and start it as usual. The game finds its data from its working directory: the game root is the working directory if it has a `modules` folder, else its parent (so `bin_ship` works); the user folder is `Documents\BioWare\Dragon Age\` (saves under `Characters\`, settings under `Settings\`); the registry key `HKLM\SOFTWARE\BioWare\Dragon Age` supplies the installed language code. The Steam and EA builds of 1.05 are different executables (a DRM wrapper, another link), but their data is the same version.

@@ -30,9 +30,8 @@ Not every agent launched in this repository is decompiling a single function. Re
    - Never drop or duplicate an existing `// FUNCTION: 0x...` annotation (use `inline __declspec(noinline)` for COMDAT bodies/specializations shared across TUs so `LNK4006` duplicates stay at zero).
    - Format modified C++ files with Microsoft `clang-format` (`--style=file`).
    - Run `python tools/lint.py --strict` — must report **0 hard violations, 0 consolidated stand-ins, 0 header stand-ins**, and measuring link `name_splits`, `unproven_refs` and `type_mismatches` counts no higher than `dev/name-splits-baseline.json` (one exe address = one name across all objects; every reference proven and of the target's kind and argument size; `dev/linking.md` §1).
-   - Run `python tools/link/codegate.py --check` before merging: compiler-produced code (templates, deleting destructors, EH funclets, initializers) and the custom exe's redirected/exe-filled counts must not get worse than `dev/codegate-baseline.json` (`--update` raises the baseline; `dev/linking.md`).
+   - Run `python tools/link/gate_all.py` before merging: verifies object compilation (`build_objs`), pure MSVC link (`pure_link`), whole-program byte comparison (`measure_link`), `lint --strict`, `name_splits`, and `comdat_gate` against `dev/name-splits-baseline.json` and `dev/comdat-gate-baseline.json` (`--update` lowers a baseline after an improvement).
    - **One name per exe address:** never declare one function or global under a second name or type (a placeholder, a stand-in struct, a mistyped template argument): daocheck and the measuring link bind both to the same address and pass, but a real link makes two symbols. Nor bind a reference by name alone or declare it with other arguments than the exe's function takes. `tools/link/measure_link.py` reports them (`name_splits N, unproven_refs N, type_mismatches N`, `build/link/plain/name_splits.json`); the counts may only go down (`python tools/link/name_splits.py --check`, `--update` after a decrease).
-   - Run `python tools/link/layoutgate.py --check` before merging: class layouts (sizes, member offsets), every vftable slot of ours and the custom exe's initializer order must not have more errors than `dev/layoutgate-baseline.json` (lists in `build/exe/gate_*.tsv`; `dev/linking.md` section 5).
 4. **Parallel Safety & Git Hygiene:**
    - Worker agents operating in the shared workspace only edit `scratch/<ADDR>/` (test header changes via `scratch/<ADDR>/include/` + `tools/job_daocheck.py` and emit `scratch/<ADDR>/header_needed.patch`).
    - Multi-file consolidation/link-fix agents run in isolated git worktrees and export patches; the coordinator merges, verifies, commits, and pushes. Never `git add .` blindly — always stage explicit paths (`include/`, `src/`, `dev/`, etc.).
@@ -49,7 +48,7 @@ Not every agent launched in this repository is decompiling a single function. Re
 | Path | Purpose |
 |---|---|
 | `include/` | Canonical shared class headers (one definition per class) |
-| `src/<Subsystem>/<Class>.cpp` | Consolidated byte-matched translation units (~2,920 units, ~24,430+ matched functions) |
+| `src/<Subsystem>/<Class>.cpp` | Consolidated byte-matched translation units organized by subsystem |
 | `dev/DECOMP_AGENT.md` | Authoritative function-decompilation guide, compiler forensics, and Bag of Tricks |
 | `dev/compiler_tips.md` | Proven VC8 SP1 codegen patterns and idioms |
 | `tools/packet.py <0xADDR>` | Generate `scratch/<0xADDR>/packet.md` (disassembly, Ghidra decompile, callees, data, class skeleton) |

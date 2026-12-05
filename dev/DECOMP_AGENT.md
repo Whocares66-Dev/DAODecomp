@@ -56,7 +56,7 @@ Run every command from the repository root `C:\project\DAODecomp`. Read `AGENTS.
      2. Match all branches, loops, and calls in the exact same order.
      3. Fix the **first** differing offset (`first at +0x...`); ignore later `!` reference diffs until instructions align.
      4. Always build on your best version (`scratch/0x<ADDR>/best.cpp` is auto-saved on improvement). Revert regressions immediately.
-   - **Key VC8 Idioms (proven across 22,300+ matched functions)**:
+   - **Key VC8 Idioms (proven across the decompiled codebase)**:
      - **Strings**: Pass string literals directly to `const ECBase::ECString&` (`f(L"foo")`). When the original uses a literal in two places (e.g. hash + register), use a `__forceinline` helper taking `const ECBase::ECString&`. Keep a temporary's creation and its consumer in one full expression when the original destroys the temporary after the consuming call.
      - **Out-of-line library/template calls**: Use explicit specializations (`template<> void std::vector<T>::push_back(const T&);` or `template<> T& ECBase::ECDynArray<T>::operator[](unsigned int);`) instead of stand-in wrappers. If the caller ALSO relies on the optimizer seeing the body (not treating an out-param/iterator as escaped), use `template<> inline __declspec(noinline) ... { /* real body */ }`.
      - **Custom calling conventions / callee-register preservation**: VC8 does intra-TU custom calling conventions when a callee's body is defined earlier in the same `.cpp` file. Define the partner function above its caller in `candidate.cpp` (or test inside the class's consolidated `.cpp` TU, or file `SAMEUNIT: <partner_addr>` if the partner is already in another TU).
