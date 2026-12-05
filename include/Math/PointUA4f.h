@@ -51,11 +51,7 @@ class PointUA4f
     __forceinline ~PointUA4f()
     {
     }
-#ifdef MATH_POINTUA4F_ORIGIN_OUT_OF_LINE // HACK(0x004625D0): LightManagerDefault::GetSun calls 0x00456320 (dev/hack-matches.tsv)
-    static inline __declspec(noinline) PointUA4f &GetOrigin()
-#else
-    static __forceinline PointUA4f &GetOrigin()
-#endif
+    static inline PointUA4f &GetOrigin()
     {
         static PointUA4f s_vector;
         return s_vector;

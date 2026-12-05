@@ -237,23 +237,25 @@ void D3DDriver::D3DRenderTarget::CreateCubeFaceTarget(IDirect3DDevice9 *device)
     colorSurface = surface;
 }
 
-// NONMATCHING: 100 bytes differ; C++ COM folds [vptr+0x94/0x9c] instead of add edi, 0x94/0x9c and swaps ebx/edi (147 vs 151 bytes)
+static __forceinline IDirect3DDevice9 *GetD3DDevice(D3DDriver::D3DGraphicsDriver *driver)
+{
+    return driver->device;
+}
+
 // FUNCTION: 0x00876DE0
 void D3DDriver::D3DRenderTarget::BindAsRenderTarget(int index, bool colour, bool depth)
 {
     if (colour && (static_cast<unsigned char>(flags >> 2) & 1))
     {
-        IDirect3DDevice9 *dev = driver->device;
-        dev->SetRenderTarget(index, GetColorSurface());
+        GetD3DDevice(driver)->SetRenderTarget(index, GetColorSurface());
     }
     if (depth && (static_cast<unsigned char>(flags >> 1) & 1))
     {
-        IDirect3DDevice9 *dev = driver->device;
-        dev->SetDepthStencilSurface(GetDepthSurface());
+        GetD3DDevice(driver)->SetDepthStencilSurface(GetDepthSurface());
     }
     if (!(static_cast<unsigned char>(flags >> 1) & 1) && index == 0)
     {
-        driver->device->SetDepthStencilSurface(0);
+        GetD3DDevice(driver)->SetDepthStencilSurface(0);
     }
 }
 

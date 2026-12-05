@@ -731,19 +731,14 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
                             {
                                 if (it->spawnOnSurface)
                                 {
-                                    // HACK(0x005534C0): 0x0081D190 is a free __stdcall function called with the actor in ecx (dev/hack-matches.tsv)
-                                    reinterpret_cast<Physics::ShapePointAndNormalSampler>(
-                                        &Physics::GetRandomPointAndNormalInShape)(actor, *shape, &spawnPosition,
-                                                                                  &spawnDirection);
+                                    actor->GetRandomPointAndNormalInShape(*shape, &spawnPosition, &spawnDirection);
                                 }
                                 else
                                 {
                                     NxShape *target = *shape;
                                     Math::Vector4f point;
                                     spawnPosition = *reinterpret_cast<const Vector3f *>(
-                                        // HACK(0x005534C0): 0x0081CE60 is a free __stdcall function called with the actor in ecx (dev/hack-matches.tsv)
-                                        reinterpret_cast<Physics::ShapePointSampler>(&Physics::GetRandomPointInShape)(
-                                            actor, &point.x, target));
+                                        actor->GetRandomPointInShape(&point.x, target));
                                 }
                                 SpawnParticle(&spawnPosition, &spawnDirection, &context, it->useNormalForVelocity);
                             }
@@ -902,19 +897,14 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                             {
                                 if (it->spawnOnSurface)
                                 {
-                                    // HACK(0x00552CF0): 0x0081D190 is a free __stdcall function called with the actor in ecx (dev/hack-matches.tsv)
-                                    reinterpret_cast<Physics::ShapePointAndNormalSampler>(
-                                        &Physics::GetRandomPointAndNormalInShape)(actor, *shape, &spawnPosition,
-                                                                                  &spawnDirection);
+                                    actor->GetRandomPointAndNormalInShape(*shape, &spawnPosition, &spawnDirection);
                                 }
                                 else
                                 {
                                     NxShape *target = *shape;
                                     Math::Vector4f point;
                                     spawnPosition = *reinterpret_cast<const Vector3f *>(
-                                        // HACK(0x00552CF0): 0x0081CE60 is a free __stdcall function called with the actor in ecx (dev/hack-matches.tsv)
-                                        reinterpret_cast<Physics::ShapePointSampler>(&Physics::GetRandomPointInShape)(
-                                            actor, &point.x, target));
+                                        actor->GetRandomPointInShape(&point.x, target));
                                 }
                                 SpawnParticle(&spawnPosition, &spawnDirection, &context, it->useNormalForVelocity);
                             }

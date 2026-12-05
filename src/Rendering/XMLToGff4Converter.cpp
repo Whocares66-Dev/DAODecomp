@@ -574,11 +574,11 @@ static __forceinline void SetCollisionDword(Gff4::FlatRef *ref, unsigned int fie
     ref->SetDwordField(ref->GetTemplateView().FindFieldById(fieldId), &value);
 }
 
-__declspec(noinline) inline void Gff4::FlatRef::SetDwordField(void *field, const unsigned int *v)
+__declspec(noinline) inline void Gff4::FlatRef::SetFloatField(void *field, const float *v)
 {
     if (field)
     {
-        unsigned int *p = (unsigned int *)GetFieldPtr(field);
+        float *p = (float *)GetFieldPtr(field);
         *p = *v;
     }
 }
@@ -749,7 +749,6 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLBoundingBox(XML_Document_Nod
     flatRef->SetVector4Field((Gff4::FieldRef *)flatRef->GetTemplateView().FindFieldById(0x17a7), &lo.x);
 }
 
-// NONMATCHING: 4647 bytes differ; four 4-byte stack slots (0x4c/0x50/0xc4/0xc8) permute (5979 vs 5982 bytes, 1435/1435 identical instructions)
 // FUNCTION: 0x0059A400
 void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *xmlNode, Gff4::FlatRef *ref)
 {
@@ -1584,7 +1583,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeMesh(XML_Document_Node *
     out->SetByteField(out->GetTemplateView().FindFieldById(0x18be), (const unsigned char *)&value);
 }
 
-// NONMATCHING: 31 bytes differ; VC8 swaps edi and ebp roles (out vs indexAttr) over exact-size 573 bytes
+// NONMATCHING: 42 bytes differ; VC8 swaps edi and ebp roles (out vs indexAttr) and schedules idx=-1 before cmp over exact-size 573 bytes
 // FUNCTION: 0x0059EEC0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLNode(XML_Document_Node *node, Gff4::FlatRef *out, bool flag)
 {

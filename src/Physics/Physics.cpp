@@ -109,7 +109,7 @@ static __forceinline NxVec3 FromNxV(const NxVec3 &v)
 }
 
 // FUNCTION: 0x0081CE60
-float *__stdcall Physics::GetRandomPointInShape(float *out, NxShape *shape)
+float *Physics::PhysicsActor::GetRandomPointInShape(float *out, NxShape *shape)
 {
     if (!shape)
     {
@@ -204,7 +204,7 @@ static __forceinline Vector3f NegatedNormal(const Vector3f &axis)
 }
 
 // FUNCTION: 0x0081D190
-void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f *outPoint, Vector3f *outNormal)
+void Physics::PhysicsActor::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f *outPoint, Vector3f *outNormal)
 {
     if (!shape)
     {
@@ -214,11 +214,8 @@ void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f 
     if (shape->isBox())
     {
         NxBoxShape *box = shape->isBox();
-        Math::Vector4f center, extent;
-        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const NxVec3 &)>(&ToNxVec3)(
-            &center, box->getGlobalPosition());
-        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const NxVec3 &)>(&ToNxVec3)(
-            &extent, box->getDimensions());
+        AlignedNxVec3 center = {ToNxVec3(box->getGlobalPosition().get())};
+        AlignedNxVec3 extent = {ToNxVec3(box->getDimensions().get())};
         AlignedNxVec3 axisX = {FromNxV(box->getGlobalOrientation().getColumn(0))};
         AlignedNxVec3 axisY = {FromNxV(box->getGlobalOrientation().getColumn(1))};
         AlignedNxVec3 axisZ = {FromNxV(box->getGlobalOrientation().getColumn(2))};
@@ -228,39 +225,39 @@ void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f 
         switch (side % 6)
         {
         case 0:
-            outPoint->x = center.x - extent.x;
-            outPoint->y = extent.y * u + center.y;
-            outPoint->z = extent.z * v + center.z;
+            outPoint->x = center.v.x - extent.v.x;
+            outPoint->y = extent.v.y * u + center.v.y;
+            outPoint->z = extent.v.z * v + center.v.z;
             *outNormal = NegatedNormal(*(const Vector3f *)&axisX);
             return;
         case 1:
-            outPoint->x = extent.x + center.x;
-            outPoint->y = extent.y * u + center.y;
-            outPoint->z = extent.z * v + center.z;
+            outPoint->x = extent.v.x + center.v.x;
+            outPoint->y = extent.v.y * u + center.v.y;
+            outPoint->z = extent.v.z * v + center.v.z;
             *outNormal = Normal(*(const Vector3f *)&axisX);
             return;
         case 2:
-            outPoint->x = extent.x * u + center.x;
-            outPoint->y = center.y - extent.y;
-            outPoint->z = extent.z * v + center.z;
+            outPoint->x = extent.v.x * u + center.v.x;
+            outPoint->y = center.v.y - extent.v.y;
+            outPoint->z = extent.v.z * v + center.v.z;
             *outNormal = NegatedNormal(*(const Vector3f *)&axisY);
             return;
         case 3:
-            outPoint->x = extent.x * u + center.x;
-            outPoint->y = extent.y + center.y;
-            outPoint->z = extent.z * v + center.z;
+            outPoint->x = extent.v.x * u + center.v.x;
+            outPoint->y = extent.v.y + center.v.y;
+            outPoint->z = extent.v.z * v + center.v.z;
             *outNormal = Normal(*(const Vector3f *)&axisY);
             return;
         case 4:
-            outPoint->x = extent.x * u + center.x;
-            outPoint->y = extent.y * v + center.y;
-            outPoint->z = center.z - extent.z;
+            outPoint->x = extent.v.x * u + center.v.x;
+            outPoint->y = extent.v.y * v + center.v.y;
+            outPoint->z = center.v.z - extent.v.z;
             *outNormal = NegatedNormal(*(const Vector3f *)&axisZ);
             return;
         case 5:
-            outPoint->x = extent.x * u + center.x;
-            outPoint->y = extent.y * v + center.y;
-            outPoint->z = extent.z + center.z;
+            outPoint->x = extent.v.x * u + center.v.x;
+            outPoint->y = extent.v.y * v + center.v.y;
+            outPoint->z = extent.v.z + center.v.z;
             *outNormal = Normal(*(const Vector3f *)&axisZ);
             return;
         }
@@ -275,7 +272,7 @@ void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f 
         float segmentLength = Length(*(const Vector3f *)&p1 - *(const Vector3f *)&p0);
         float t = RandomUnit();
         float radius = RandomUnit() * capsule.radius;
-        Vector3f point = *static_cast<const Vector3f *>(GetGeodesicSphere()->GetRandomVertex()) * radius +
+        Vector3f point = Scaled(*static_cast<const Vector3f *>(GetGeodesicSphere()->GetRandomVertex()), radius) +
                          (*(const Vector3f *)&p0 * t + Scaled(*(const Vector3f *)&p1, 1.0f - t));
         Vector3f normal;
         if (segmentLength > 0.0f)
@@ -305,8 +302,9 @@ void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f 
         NxSphere sphere;
         shape->isSphere()->getWorldSphere(sphere);
         AlignedNxVec3 center = {FromNxV(sphere.center)};
+        float radius = sphere.radius;
         Vector3f point = *(const Vector3f *)&center +
-                         Scaled(*static_cast<const Vector3f *>(GetGeodesicSphere()->GetRandomVertex()), sphere.radius);
+                         (*static_cast<const Vector3f *>(GetGeodesicSphere()->GetRandomVertex()) * radius);
         *outPoint = point;
         *outNormal = Vector3::Normalized(point - *(const Vector3f *)&center);
     }

@@ -507,9 +507,7 @@ float *Physics::PhysicsActor::GetRandomPointInside(float *out)
     unsigned int seed = s_randomSeed * 0x343fd + 0x269ec3;
     s_randomSeed = seed;
     unsigned int shapeIndex = ((seed >> 16) & 0x7fff) % n;
-    // 0x0081CE60 is called with ecx = this, which it does not read
-    // HACK(0x0081E970): 0x0081CE60 is a free __stdcall function called with the actor in ecx (dev/hack-matches.tsv)
-    reinterpret_cast<ShapePointSampler>(&GetRandomPointInShape)(this, out, actor->getShapes()[shapeIndex]);
+    GetRandomPointInShape(out, actor->getShapes()[shapeIndex]);
     return out;
 }
 
