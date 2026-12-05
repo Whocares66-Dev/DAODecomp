@@ -9,6 +9,10 @@ class AchievementManagerListener;
 
 // Intermediate primary interface at 0x00AE55F0. Its 25 pure slots follow
 // the deleting destructor. The primary concrete table starts at 0x00AE57B0.
+// Depth-1 inlining keeps ~AchievementManager inline while leaving ~ManagerBase (0x0041E4A0) out of line
+// in AchievementManager's deleting destructor (0x00437600) and AchievementManagerImpl::~AchievementManagerImpl
+// (0x00440450).
+#pragma inline_depth(1)
 class AchievementManager : public ManagerBase
 {
   public:
@@ -41,4 +45,5 @@ class AchievementManager : public ManagerBase
     virtual void PrimarySlot60(const AchievementService::Owner *owner, const char **names, unsigned count) = 0;
     virtual void PrimarySlot64(const AchievementService::Owner *owner, const char **names, unsigned count) = 0;
 };
+#pragma inline_depth()
 } // namespace Fesl

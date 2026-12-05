@@ -137,17 +137,12 @@ void Fesl::CountryTable::vf10(const char *code, int destination)
     }
     if (index < GetCount())
     {
-        // HACK(0x00435C60): eastl's erase written out on the vector's pointers; the exe re-reads begin and end after
-        // the bounds check, which eastl::vector::erase does not.
-        Entries *v = entries;
-        if (v && (int)index < v->mpEnd - v->mpBegin && (int)index >= 0)
+        if (entries && (int)index < (int)entries->size() && (int)index >= 0)
         {
-            Entry **pos = (*(Entry * *volatile *)&v->mpBegin) + index; // HACK(0x00435C60)
-            Entry *value = *pos;
-            Entry **last = *(Entry * *volatile *)&v->mpEnd; // HACK(0x00435C60)
-            if (pos + 1 < last)
-                eastl::copy(pos + 1, last, pos);
-            --v->mpEnd; // HACK(0x00435C60)
+            Entries &v = *entries;
+            Entries::iterator it = v.begin() + index;
+            Entry *value = *it;
+            v.erase(it);
             Fesl::Allocator::GetInstance()->vf08_Free(value, 0);
         }
         if (entries)
