@@ -28,8 +28,6 @@
 #include "Fesl/TitleParametersImpl.h"
 #include "DirtySDK/NetConn.h"
 #include <new>
-
-Fesl::ConnectionManagerImpl *DAT_00C1DA20 = 0;
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -57,8 +55,397 @@ Fesl::ConnectionManagerImpl *DAT_00C1DA20 = 0;
 #include "Fesl/NameActivation.h"
 #include "Fesl/AccountInfo.h"
 #include <time.h>
+#include "Fesl/TxnService.h"
+#include "Fesl/Debug.h"
+
+Fesl::ConnectionManagerImpl *DAT_00C1DA20 = 0;
 __int64 FUN_00420D40();
 using namespace Fesl;
+
+extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
+
+extern Fesl::FeslTransactionTransport DAT_00BF1DDC;
+
+Fesl::HostResolverImpl *FUN_00428400(ServiceHubImpl *hub); // 0x00428400
+
+Fesl::AriesConnection *FUN_00426D60(int size); // 0x00426D60
+
+__forceinline Fesl::StateHandler::~StateHandler()
+{
+}
+
+Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub);                 // 0x0042B8B0
+Fesl::UserManagerImpl *FUN_00443550(ServiceHubImpl *hub);                // 0x00443550
+void FUN_0042EBD0();                                                     // 0x0042EBD0: idles the FESL services
+void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *direction); // 0x0042F070: logs a packet
+
+__forceinline Fesl::TxnPacket::TxnPacket()
+{
+    data = 0;
+    length = 0;
+    capacity = 0;
+    transactionId = 0;
+    status = 0;
+    flags = 0;
+    messageType = 0;
+    packetMode = 4;
+    encrypted = 0;
+    last = 0;
+    first = 0;
+    chunkCount = 0;
+    ownsChunks = false;
+}
+
+__forceinline Fesl::TxnPacket::~TxnPacket()
+{
+    Reset();
+}
+
+Fesl::HostResolverImpl *FUN_00428400(ServiceHubImpl *hub); // 0x00428400
+Fesl::AriesConnection *FUN_00426D60(int size);             // 0x00426D60
+
+// From src/ThirdParty_Fesl/0x00430000_FUN_00430000.cpp
+// FUNCTION: 0x00430000
+void ServiceHubImpl::InitializeTransport()
+{
+    if (hostResolver)
+        return;
+    hostResolver = FUN_00428400(this);
+    feslConnection = FUN_00426D60(static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters())
+                                      ->GetPacketFragmentationSize());
+    feslConnection->SetTimeout(0);
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    void *mem = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(0x36d0, 0) : malloc(0x36d0);
+    TransactorImpl *transactor = mem ? new (mem) TransactorImpl(this) : 0;
+    feslTransactor = transactor;
+    feslConnection->SetListener(transactor);
+    feslTransactor->transport = feslConnection;
+    feslTransactor->transactionTransport = &DAT_00BF1DDC;
+    AddListener(feslTransactor);
+}
+
+// From src/ThirdParty_Fesl/0x004303C0_FUN_004303C0.cpp
+// FUNCTION: 0x004303C0
+bool TransactorImpl::FUN_004303C0(TxnPacket *packet, int id)
+{
+    PendingTransaction *transaction;
+    if (id)
+        transaction = FUN_00425020(id);
+    else if (activeTransaction)
+        transaction = FUN_00425020(activeTransaction);
+    else
+    {
+        transaction = FUN_0042FC80();
+        if (transaction)
+            activeTransaction = transaction->id;
+    }
+    if (transaction)
+    {
+        if (FUN_00424CE0(packet, transaction))
+            FUN_00425060(transaction);
+        return true;
+    }
+    return false;
+}
+
+// From src/ThirdParty_Fesl/0x00430430_FUN_00430430.cpp
+// Starts a transaction and waits for its completion.
+// FUNCTION: 0x00430430
+void TransactorImpl::FUN_00430430(TxnPacket *request, TxnPacket *response, unsigned timeout)
+{
+    response->Clear();
+    if (request->GetStatusValue())
+    {
+        response->SetStatus(-103);
+        return;
+    }
+    int kind = request->GetUnk28();
+    if (kind != stateNotifier->GetValue())
+    {
+        response->SetStatus(-105);
+        return;
+    }
+    if (dispatchDepth)
+    {
+        response->SetStatus(-109);
+        return;
+    }
+    PendingTransaction *entry = FUN_0042FC80();
+    entry->response = response;
+    FUN_004209F0(entry, timeout);
+    transactionTransport->vf04(request, entry->id);
+    request->SetUnk24(entry->id);
+    response->SetUnk24(entry->id);
+    entry->state = 1;
+    request->SetFlags(transactionTransport->vf18(request, 1, 0));
+    NullLogger *log = FUN_00425C00();
+    entry->debugError = log->vf24(request, transactionTransport->vf14(DAT_00C1D9E4, request));
+    if (!entry->debugError)
+    {
+        if (FUN_0042FB90(request, "->B"))
+        {
+            response->SetStatus(-111);
+            return;
+        }
+    }
+    else
+        ++submittedTransactionCount;
+    CriticalSection &clock = DAT_00BF1DD4;
+    FUN_0042EBD0();
+    clock.Sleep(10);
+    while (DAT_00C1DA20->GetConnectionState())
+    {
+        if (entry->state == 2 || entry->state == 0)
+        {
+            FUN_00425060(entry);
+            return;
+        }
+        FUN_0042EBD0();
+        clock.Sleep(10);
+    }
+}
+
+// From src/ThirdParty_Fesl/0x00430720_FUN_00430720.cpp
+// FUNCTION: 0x00430720
+int TransactorImpl::Send(TxnPacket *request)
+{
+    if (request->GetStatusValue())
+        return -103;
+    int kind = request->GetUnk28();
+    if (kind != stateNotifier->GetValue())
+        return -105;
+    PendingTransaction *transaction = FUN_0042FC80();
+    CriticalSection &clock = DAT_00BF1DD4;
+    unsigned timeout = clock.GetTickCount() + 10000;
+    transaction->timeout = timeout;
+    if (!deadline || timeout < deadline)
+        deadline = timeout;
+    transaction->state = 1;
+    transactionTransport->vf04(request, transaction->id);
+    request->SetUnk24(transaction->id);
+    request->SetFlags(transactionTransport->vf18(request, 1, 0));
+    volatile int result = 0;
+    NullLogger *log = NullLogger::GetInstance();
+    transaction->debugError = log->vf24(request, transactionTransport->vf14(DAT_00C1D9E4, request));
+    if (!transaction->debugError)
+        return FUN_0042FB90(request, "->O");
+    ++submittedTransactionCount;
+    return result;
+}
+
+// From src/ThirdParty_Fesl/0x00430D70_FUN_00430D70.cpp
+// Processes an incoming FESL transaction and its payload.
+// FUNCTION: 0x00430D70
+void TransactorImpl::OnPacket(FeslAriesPacket *packet)
+{
+    const char *payload = packet->payload;
+    TxnPacket data;
+    data.Reset();
+    data.data = const_cast<char *>(payload);
+    data.chunkCount = 1;
+    data.capacity = packet->size;
+    data.flags = packet->subtype;
+    data.messageType = packet->type;
+    data.value.address = packet->fields.address;
+    data.value.port = packet->fields.port;
+    data.status = transactionTransport->vf0C(&data);
+    int key = transactionTransport->vf08(&data);
+    data.transactionId = key;
+    if (transactionTransport->vf20(&data))
+    {
+        if (!FUN_004303C0(&data, key))
+            FUN_0042F070(packet, "<-[bad]");
+    }
+    else if (key && !transactionTransport->vf1C(&data))
+    {
+        PendingTransaction *entry = FUN_00425020(key);
+        if (!entry)
+        {
+            FUN_0042F070(packet, "<-U");
+            if (!FUN_00424B90(&data))
+                DAT_00C1D9E8->Printf(0, "Error: Unknown inbound txn (tid %d not found).  Dropping txn...\n", key);
+        }
+        else if (entry->response)
+        {
+            FUN_0042F070(packet, "<-B");
+            entry->response->flags = data.flags;
+            entry->response->messageType = data.messageType;
+            entry->response->status = data.status;
+            TxnPacket *block = entry->response;
+            if (!block->chunkCount)
+                block->AppendData(packet->payload, packet->size);
+            else if (block->capacity < (unsigned)packet->size)
+            {
+                if (block->first)
+                    block->AppendData(packet->payload, packet->size);
+                else
+                    block->status = -100;
+            }
+            else
+            {
+                block->length = packet->size;
+                memcpy(entry->response->data, packet->payload, packet->size);
+            }
+            entry->state = 2;
+        }
+        else
+        {
+            FUN_0042F070(packet, entry->HasCallback() ? "<-N" : "<-O");
+            if (entry->HasCallback())
+            {
+                ++dispatchDepth;
+                entry->Invoke(&data);
+                --dispatchDepth;
+            }
+            else if (entry->HasStatusCallback())
+            {
+                ++dispatchDepth;
+                entry->InvokeStatusCallback(&data);
+                --dispatchDepth;
+            }
+            FUN_00425060(entry);
+        }
+    }
+    else
+    {
+        FUN_0042F070(packet, "<-A");
+        FUN_00424B90(&data);
+    }
+}
+
+// From src/ThirdParty_Fesl/0x00431160_FUN_00431160.cpp
+// FUNCTION: 0x00431160 Fesl::CountryTableInterface::`scalar deleting destructor'
+void EmitCountryListInterfaceDestructor(CountryTableInterface *list)
+{
+    list->CountryTableInterface::~CountryTableInterface();
+}
+
+// Emit the deleting destructor for the account-service interface vftable.
+// FUNCTION: 0x00431180 Fesl::TxnService::`scalar deleting destructor'
+void EmitAccountServiceDestructor(Fesl::TxnService *service)
+{
+    service->TxnService::~TxnService();
+}
+
+// From src/ThirdParty_Fesl/0x004311A0_FUN_004311A0.cpp
+// FUNCTION: 0x004311A0 Fesl::ConnectionManager::`scalar deleting destructor'
+void EmitConnectionInterfaceDestructor(ConnectionManager *connection)
+{
+    connection->ConnectionManager::~ConnectionManager();
+}
+
+__forceinline ConnectionState13::~ConnectionState13()
+{
+    if (record)
+    {
+        record->SetStrings(0, 0);
+        Allocator::GetInstance()->vf08_Free(record, 0);
+    }
+}
+
+// From src/ThirdParty_Fesl/0x004311F0_FUN_004311F0.cpp
+// FUNCTION: 0x004311F0
+LoginCredentials &LoginCredentials::operator=(const LoginCredentials &other)
+{
+    const char *src = other.text04;
+    char *dst = text04;
+    if (src == 0)
+        *dst = 0;
+    else
+        strncpy(dst, src, 0x80);
+    src = other.text84;
+    dst = text84;
+    if (src == 0)
+        *dst = 0;
+    else
+        strncpy(dst, src, 0x20);
+    src = other.textA4;
+    dst = textA4;
+    if (src == 0)
+        *dst = 0;
+    else
+        strncpy(dst, src, 0x400);
+    encrypted = other.encrypted;
+    return *this;
+}
+
+// From src/ThirdParty_Fesl/0x00431280_FUN_00431280.cpp
+// FUNCTION: 0x00431280
+LoginReply::LoginReply(TxnPacket *packet)
+{
+    reply = packet;
+    reply->GetString("lkey", lkey, 128);
+    userId = reply->GetNumber64("userId", 0);
+    if (!reply->GetString("encryptedLoginInfo", encryptedLoginInfo, 1024))
+        encryptedLoginInfo[0] = 0;
+    reply->GetString("nuid", nuid, 128);
+}
+
+// From src/ThirdParty_Fesl/0x00431300_FUN_00431300.cpp
+// Copies the first 0x400 bytes and then the trailing 0x40-byte region.
+// FUNCTION: 0x00431300
+SessionNames &SessionNames::operator=(const SessionNames &other)
+{
+    if (other.text == 0)
+    {
+        text[0] = 0;
+    }
+    else
+    {
+        strncpy(text, other.text, 0x400);
+    }
+
+    const char *tail = other.shortText;
+    char *destination = shortText;
+    if (tail == 0)
+    {
+        *destination = 0;
+        return *this;
+    }
+
+    strncpy(destination, tail, 0x40);
+    return *this;
+}
+
+// From src/ThirdParty_Fesl/0x00431710_FUN_00431710.cpp
+// Frees existing strings and copies up to four input strings.
+// FUNCTION: 0x00431710
+void NameRequest::SetStrings(const char **source, int count)
+{
+    NameRequest *self = this;
+    int i = 0;
+    int zero = i;
+    if (self->stringCount > i)
+    {
+        for (int j = i; j < self->stringCount; ++j)
+            Allocator::GetInstance()->vf08_Free(self->strings[j], zero);
+        Allocator::GetInstance()->vf08_Free(self->strings, 2);
+        self->strings = (char **)zero;
+        self->stringCount = zero;
+    }
+    if (count > i)
+    {
+        if (count > 4)
+            count = 4;
+        self->strings = (char **)Allocator::GetInstance()->vf07_Allocate(count * 4, zero);
+        for (; i < count; ++i)
+        {
+            const char *s = source[i];
+            char *p;
+            if (!s)
+                p = 0;
+            else
+            {
+                unsigned len = (unsigned)strlen(s);
+                p = (char *)Allocator::GetInstance()->vf07_Allocate(len + 1, 0);
+                strcpy(p, s);
+            }
+            self->strings[i] = p;
+        }
+        self->stringCount = count;
+    }
+}
 
 // From src/ThirdParty_Fesl/0x00431810_FUN_00431810.cpp
 // FUNCTION: 0x00431810
@@ -177,6 +564,39 @@ char *ConnectionManagerImpl::vf31()
             return settings->locale;
     }
     return 0;
+}
+
+// From src/ThirdParty_Fesl/0x00431BC0_FUN_00431BC0.cpp
+// Whether someone born on the given date is old enough for the country's
+// first age limit, by the server's local date.
+// FUNCTION: 0x00431BC0
+bool CountryTable::vf08(const char *code, int day, int month, int year)
+{
+    Entry *item = FindByCode(code);
+    if (!item)
+        return false;
+    int threshold = item->minimumAge;
+    FeslDateTime *date = FUN_0041E260()->GetLocalServerTime();
+    int years = date->year - year;
+    int months = date->month - month;
+    if (years < threshold)
+        return false;
+    return (years != threshold || (months >= 0 && (months != 0 || date->day - day >= 0))) ? true : false;
+}
+
+// From src/ThirdParty_Fesl/0x00431F40_FUN_00431F40.cpp
+// Shuts the network down unless the dispatcher was told to keep it.
+// FUNCTION: 0x00431F40
+void DefaultConnectionManager::vf37()
+{
+    if ((dispatcher->flags12C & 1) == 0)
+    {
+        int status = DirtySDK::NetConnStatus(0x6f70656e, 0, 0, 0);
+        if (status != 0)
+        {
+            DirtySDK::NetConnShutdown(0);
+        }
+    }
 }
 
 // From src/ThirdParty_Fesl/0x004323C0_FUN_004323C0.cpp
@@ -420,6 +840,25 @@ void ConnectionManagerImpl::vf06(const SessionSettings *settings)
     }
 }
 
+// From src/ThirdParty_Fesl/0x00433700_FUN_00433700.cpp
+// Wraps the receiver and member callback and forwards the request to virtual
+// slot 2.
+// FUNCTION: 0x00433700
+void TransactorImpl::SendRequest(TxnPacket *request, AchievementManagerImpl *receiver, DefinitionCallback method,
+                                 int flags, int timeout)
+{
+    MemberCallback callback;
+    callback.receiver = receiver;
+    memset(callback.storage.words, 0, sizeof(callback.storage.words));
+    unsigned words[4];
+    memcpy(words, &method, sizeof(method));
+    words[2] = callback.storage.words[2];
+    words[3] = callback.storage.words[3];
+    callback.dispatch = FUN_00431FA0;
+    memcpy(callback.storage.words, words, sizeof(words));
+    SendWithCallback(request, callback, (void *)flags, timeout);
+}
+
 // From src/ThirdParty_Fesl/0x00433970_FUN_00433970.cpp
 // FUNCTION: 0x00433970
 ConnectionManagerImpl::ConnectionManagerImpl(ConnectionStateMachine *owner) : dispatcher(owner)
@@ -446,6 +885,15 @@ Fesl::ConnectionManagerImpl::~ConnectionManagerImpl()
         dispatcher->overrideListeners = 0;
 }
 
+// From src/ThirdParty_Fesl/0x00433A80_FUN_00433A80.cpp
+// FUNCTION: 0x00433A80
+CountryTableInterface::Entry *CountryTable::GetAt(unsigned index)
+{
+    return (*entries)[index];
+}
+
+// FUNCTION: 0x00433DE0 Fesl::ConnectionManagerImpl::`scalar deleting destructor'
+
 // From src/ThirdParty_Fesl/0x00433E10_FUN_00433E10.cpp
 // Reports a category and message through the dispatcher with no error code.
 // FUNCTION: 0x00433E10
@@ -463,6 +911,46 @@ void ConnectionManagerImpl::ReportError(int error, int severity, int category, c
         dispatcher->ReportError(error, severity, category, message);
 }
 
+// From src/ThirdParty_Fesl/0x00433E40_FUN_00433E40.cpp
+// Returns the entry count, or 0 without a vector.
+// FUNCTION: 0x00433E40
+unsigned CountryTable::GetCount()
+{
+    Entries *a = entries;
+    if (a != 0)
+    {
+        return a->size();
+    }
+    return 0;
+}
+
+// From src/ThirdParty_Fesl/0x00433E60_FUN_00433E60.cpp
+// FUNCTION: 0x00433E60
+const char *TextList::GetAt(unsigned index)
+{
+    return (*strings)[index]->c_str();
+}
+
+// The same body as CountryTable::GetCount, folded with it at 0x00433E40.
+unsigned TextList::GetCount()
+{
+    Strings *a = strings;
+    if (a != 0)
+    {
+        return a->size();
+    }
+    return 0;
+}
+
+// From src/ThirdParty_Fesl/0x00433E80_FUN_00433E80.cpp
+// Frees the entries (0x00433800), restores the interface table 0x00AE4B64 and
+// frees the list with FESL::Free.
+// FUNCTION: 0x00433E80 Fesl::CountryTable::`scalar deleting destructor'
+CountryTable *Emit_00433E80()
+{
+    return new CountryTable;
+}
+
 // From src/ThirdParty_Fesl/0x00436290_FUN_00436290.cpp
 // FUNCTION: 0x00436290
 void Fesl::ConnectionManagerImpl::AddConnectionListener(ConnectionListener *listener)
@@ -478,5 +966,3 @@ void Fesl::ConnectionManagerImpl::AddStateListener(ConnectionLifecycleListener *
     if (listener != 0)
         stateListeners.Add(listener);
 }
-
-// FUNCTION: 0x00433DE0 Fesl::ConnectionManagerImpl::`scalar deleting destructor'

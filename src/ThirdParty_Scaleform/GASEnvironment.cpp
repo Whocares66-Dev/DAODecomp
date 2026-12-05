@@ -61,6 +61,13 @@ GFxMovieRoot *GASEnvironment::GetMovieRoot() const
     return Target->GetMovieRoot();
 }
 
+// FUNCTION: 0x009333B0
+GASObjectInterface *GASWithStackEntry::GetObjectInterface() const
+{
+    return IsObject ? (GASObjectInterface *)static_cast<GASObject *>(pObjectOrChar.GetPtr())
+                    : (GASObjectInterface *)static_cast<GFxASCharacter *>(pObjectOrChar.GetPtr());
+}
+
 // FUNCTION: 0x009333D0
 void GASEnvironment::LogScriptError(const char *format, ...) const
 {
@@ -89,6 +96,38 @@ void GASEnvironment::LogScriptWarning(const char *format, ...) const
     else if (GetLog())
         GetLog()->LogMessageVarg(Log_ScriptWarning, format, args);
     va_end(args);
+}
+
+// Resolves a variable path and copies the resulting value when available.
+// From src/ThirdParty_Scaleform/0x00933650_FUN_00933650.cpp
+// FUNCTION: 0x00933650
+bool GASEnvironment::GetVariable(const GetVarParams *pparams) const
+{
+    if (!pparams->pVarName->IsNotPath() && IsPath(*pparams->pVarName))
+    {
+        GASValue owner;
+        GetVarParams params;
+        params.pVarName = pparams->pVarName;
+        params.pResult = pparams->pResult;
+        params.pWithStack = pparams->pWithStack;
+        params.ppLastTarget = pparams->ppLastTarget;
+        params.pOwner = &owner;
+        params.ExcludeFlags = pparams->ExcludeFlags;
+        bool retVal = FindVariable(&params, false, 0);
+        if (owner.IsUndefined())
+        {
+            if (!(pparams->ExcludeFlags & NoLogOutput))
+                LogScriptError("Error: GetVariable failed: can't resolve the path \"%s\"\n",
+                               pparams->pVarName->ToCStr());
+            retVal = false;
+        }
+        else if (pparams->pOwner)
+        {
+            *pparams->pOwner = owner;
+        }
+        return retVal;
+    }
+    return GetVariableRaw(pparams);
 }
 
 // FUNCTION: 0x00933730
@@ -161,6 +200,9 @@ GASFunctionRef GASEnvironment::GetConstructor(GASBuiltinType classNameArg)
 
 // FUNCTION: 0x00933BA0 std::ghash_set<RecursionDescr>::clear
 
+// FUNCTION: 0x00935BE0 std::ghash_set<RecursionDescr>::find_index_core<void const *>
+// FUNCTION: 0x00935070 std::ghash_set<GASValue>::find_index_core<GASString>
+
 // FUNCTION: 0x00935650
 GFxASCharacter *GASEnvironment::FindTargetByValue(const GASValue &value)
 {
@@ -174,8 +216,28 @@ GFxASCharacter *GASEnvironment::FindTargetByValue(const GASValue &value)
 
 // FUNCTION: 0x009358D0 std::ghash_set<RecursionDescr>::find_index_core
 
-// FUNCTION: 0x00935BE0 std::ghash_set<RecursionDescr>::find_index_core<void const *>
-// FUNCTION: 0x00935070 std::ghash_set<GASValue>::find_index_core<GASString>
+// FUNCTION: 0x00935A90 std::ghash_set<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_althashf,std::ghashset_entry<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf> >::set_raw_capacity
+// FUNCTION: 0x00936DD0 std::garray<std::ghash_uncached<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> > >::resize_impl
+// FUNCTION: 0x00938840 std::ghash_set<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_althashf,std::ghashset_entry<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf> >::set<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_ref>
+
+// FUNCTION: 0x00936650 std::ghash_set<GASValue>::set_raw_capacity
+
+// FUNCTION: 0x00936EC0 GASEnvironment::Push<int>
+template void GASEnvironment::Push<int>(const int &);
+
+// FUNCTION: 0x00936EF0 GASEnvironment::Push<enum GASValue::type>
+template void GASEnvironment::Push<GASValue::type>(const GASValue::type &);
+
+// FUNCTION: 0x00936F20 GASEnvironment::Push<bool>
+template void GASEnvironment::Push<bool>(const bool &);
+
+// FUNCTION: 0x00936F50 GASEnvironment::Push<double>
+template void GASEnvironment::Push<double>(const double &);
+
+// FUNCTION: 0x00936F80 GASEnvironment::Push<GASString>
+template void GASEnvironment::Push<GASString>(const GASString &);
+
+// FUNCTION: 0x00937190 std::ghash_set<RecursionDescr>::add<node_ref>
 
 // FUNCTION: 0x009382C0
 bool GASEnvironment::GetMember(GASObjectInterface *pobj, const GASString &name, GASValue *pval)
@@ -219,32 +281,6 @@ bool GASEnvironment::GetMember(GASObjectInterface *pobj, const GASValue &name, G
         rv = true;
     }
     return rv;
-}
-
-// FUNCTION: 0x00936650 std::ghash_set<GASValue>::set_raw_capacity
-
-// FUNCTION: 0x00936EC0 GASEnvironment::Push<int>
-template void GASEnvironment::Push<int>(const int &);
-
-// FUNCTION: 0x00936EF0 GASEnvironment::Push<enum GASValue::type>
-template void GASEnvironment::Push<GASValue::type>(const GASValue::type &);
-
-// FUNCTION: 0x00936F20 GASEnvironment::Push<bool>
-template void GASEnvironment::Push<bool>(const bool &);
-
-// FUNCTION: 0x00936F50 GASEnvironment::Push<double>
-template void GASEnvironment::Push<double>(const double &);
-
-// FUNCTION: 0x00936F80 GASEnvironment::Push<GASString>
-template void GASEnvironment::Push<GASString>(const GASString &);
-
-// FUNCTION: 0x00937190 std::ghash_set<RecursionDescr>::add<node_ref>
-
-// FUNCTION: 0x009333B0
-GASObjectInterface *GASWithStackEntry::GetObjectInterface() const
-{
-    return IsObject ? (GASObjectInterface *)static_cast<GASObject *>(pObjectOrChar.GetPtr())
-                    : (GASObjectInterface *)static_cast<GFxASCharacter *>(pObjectOrChar.GetPtr());
 }
 
 // FUNCTION: 0x00938CB0
@@ -1043,7 +1079,3 @@ void GASEnvironment::CallPush(const GASFunctionObject *funcObjArg)
 {
     CallStack.Push(GPtr<GASFunctionObject>(const_cast<GASFunctionObject *>(funcObjArg)));
 }
-
-// FUNCTION: 0x00935A90 std::ghash_set<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_althashf,std::ghashset_entry<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf> >::set_raw_capacity
-// FUNCTION: 0x00936DD0 std::garray<std::ghash_uncached<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> > >::resize_impl
-// FUNCTION: 0x00938840 std::ghash_set<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_althashf,std::ghashset_entry<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >,std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_hashf> >::set<std::ghash_node<void const *,GASEnvironment::RecursionDescr,std::gidentity_hash<void const *> >::node_ref>

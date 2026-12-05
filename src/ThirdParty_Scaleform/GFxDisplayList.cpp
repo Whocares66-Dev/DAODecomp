@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x00000000..0xFFFFFFFF (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxDlist.h"
 #include "gfx/GFxLog.h"
@@ -8,6 +5,12 @@
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxAction.h"
 #include "gfx/GFxFilterDesc.h"
+#include "gfx/GFxCharacter.h"
+
+// The original translation unit of the object 0x00000000..0xFFFFFFFF (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 
 // FUNCTION: 0x0096A4B0 std::garray<GFxDisplayList::DisplayEntry>::resize_impl
 template void GTL::garray<GFxDisplayList::DisplayEntry>::resize_impl(size_t);
@@ -254,6 +257,21 @@ void GFxDisplayList::PropagateKeyEvent(const GFxEventId &idArg, int *keyMaskArg)
         cur->PropagateKeyEvent(idArg, keyMaskArg);
         if (pos + 1 >= DisplayObjectArray.size())
             break;
+    }
+}
+
+// From src/ThirdParty_Scaleform/0x009DB0C0_FUN_009DB0C0.cpp
+// FUNCTION: 0x009DB0C0
+void GFxDisplayList::VisitMembers(GASObjectInterface::MemberVisitor *pvisitor, UInt visitFlags) const
+{
+    GUNUSED(visitFlags);
+    for (UPInt i = 0; i < DisplayObjectArray.size(); ++i)
+    {
+        GFxCharacter *ch = DisplayObjectArray[i].pCharacter.GetPtr();
+        if (ch->IsASCharacter() && !ch->GetName().IsEmpty())
+        {
+            pvisitor->Visit(ch->GetName(), GASValue(ch->ToASCharacter()), 0);
+        }
     }
 }
 

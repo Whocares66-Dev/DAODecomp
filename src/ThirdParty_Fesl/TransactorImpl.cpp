@@ -48,10 +48,8 @@
 #include "Fesl/LoginActivation.h"
 #include "Fesl/ConnectionState10.h"
 #include "Fesl/MemberCallback.h"
-namespace Fesl
-{
-extern HandlerKey g_chunkCmdGetNextChunk;
-}
+#include "Fesl/FeslUnknown_0042A320.h"
+
 extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
 Fesl::HandlerKey DAT_00BF17C8 = {"", 0, 0};
 Fesl::HandlerKey DAT_00BF172C = {"", 0, 0};
@@ -113,6 +111,11 @@ __forceinline bool Fesl::TxnPacket::HasChunks() const
 {
     return first != 0 && first != last;
 }
+
+namespace Fesl
+{
+extern HandlerKey g_chunkCmdGetNextChunk;
+} // namespace Fesl
 
 // From src/ThirdParty_Fesl/0x00420820_FUN_00420820.cpp
 // FUNCTION: 0x00420820
@@ -191,6 +194,10 @@ void TransactorImpl::FUN_004209F0(Fesl::PendingTransaction *transaction, unsigne
     if (!deadline || transaction->timeout < deadline)
         deadline = transaction->timeout;
 }
+
+// ~TransactorImpl inlines the interface destructor, so its vftable and scalar deleting destructor come from here.
+// FUNCTION: 0x00423180 Fesl::Transactor::`scalar deleting destructor'
+// FUNCTION: 0x0042FB40 TransactorImpl::`scalar deleting destructor'
 
 // FUNCTION: 0x00424A80
 TransactorImpl::Slot *TransactorImpl::FUN_00424A80(const char *name)
@@ -532,6 +539,23 @@ void TransactorImpl::FUN_00429F00(Fesl::PendingTransaction *transaction, int sta
     }
 }
 
+// FUNCTION: 0x0042A320
+int *Fesl::IntVector::FUN_0042A320(int count)
+{
+    if (count != 0)
+    {
+        unsigned int size = count * sizeof(int);
+        if (DAT_00C1D9E0 == 0)
+        {
+            printf("no FESL allocator defined\n");
+        }
+        if (DAT_00C1D9E0 != 0)
+            return static_cast<int *>(DAT_00C1D9E0->vf07_Allocate(size, 0));
+        return static_cast<int *>(malloc(size));
+    }
+    return 0;
+}
+
 // FUNCTION: 0x0042E390
 void TransactorImpl::CancelByOwner(const void *owner)
 {
@@ -808,6 +832,52 @@ Fesl::PendingTransaction *TransactorImpl::FUN_0042FC80()
     return result;
 }
 
+// FUNCTION: 0x0042FD90
+void Fesl::IntVector::FUN_0042FD90(int *position, const int &value)
+{
+    if (last != end)
+    {
+        const int *source = &value;
+        if (&value >= position && &value < last)
+            source = &value + 1;
+        if (last)
+            *last = last[-1];
+
+        int *previous = last - 1;
+        int count = previous - position;
+        memmove(last - count, position, (char *)previous - (char *)position);
+        *position = *source;
+        ++last;
+    }
+    else
+    {
+        int capacity = last - first;
+        if (capacity)
+            capacity *= 2;
+        else
+            capacity = 1;
+
+        int *storage = FUN_0042A320(capacity);
+        int bytes = (char *)position - (char *)first;
+        int *dest = (int *)memmove(storage, first, bytes) + (bytes >> 2);
+        if (dest)
+            *dest = value;
+        bytes = (char *)last - (char *)position;
+        dest = (int *)memmove(dest + 1, position, bytes) + (bytes >> 2);
+
+        Deallocate(first, end - first);
+        last = dest;
+        first = storage;
+        end = storage + capacity;
+    }
+}
+
+void Fesl::IntVector::Deallocate(int *storage, int capacity)
+{
+    if (storage)
+        allocator.deallocate(storage, capacity * sizeof(int));
+}
+
 // From src/ThirdParty_Fesl/0x00430840_TransactorImpl_Nonblock.cpp
 // FUNCTION: 0x00430840
 void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallback *callback, const void *payload,
@@ -892,7 +962,3 @@ int TransactorImpl::SendResponse(Fesl::TxnPacket *request)
     ++submittedTransactionCount;
     return (int)request;
 }
-
-// ~TransactorImpl inlines the interface destructor, so its vftable and scalar deleting destructor come from here.
-// FUNCTION: 0x00423180 Fesl::Transactor::`scalar deleting destructor'
-// FUNCTION: 0x0042FB40 TransactorImpl::`scalar deleting destructor'

@@ -1,7 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxASString.h"
-
 #include "gfx/GFxLog.h"
+
+bool operator==(GASStringNode *node, const GASStringKey &key);
 
 // FUNCTION: 0x0097FCD0
 UInt32 GASString::HashFunction(const char *charArg, size_t lengthArg)
@@ -100,6 +101,11 @@ bool operator==(GASStringNode *nodeArg, const GASStringKey &strArg)
     return strncmp(nodeArg->pData, strArg.pStr, strArg.Length) == 0;
 }
 
+// FUNCTION: 0x0097FED0 std::ghash_set<GASStringKey>::find_index_core
+template ptrdiff_t GASStringNodeHash::base_class::find_index_core<GASStringKey>(const GASStringKey &, size_t) const;
+
+// FUNCTION: 0x0097FF40 GASStringManager::FreeStringNode
+
 // FUNCTION: 0x0097FF80
 void GASStringManager::SetLeakReportLog(GFxLog *logArg, const char *filenameArg)
 {
@@ -108,6 +114,16 @@ void GASStringManager::SetLeakReportLog(GFxLog *logArg, const char *filenameArg)
         filenameArg = "";
     FileName = filenameArg;
 }
+
+// From src/ThirdParty_Scaleform/0x0097FFD0_FUN_0097FFD0.cpp
+// FUNCTION: 0x0097FFD0 std::ghash_set::remove_alt
+template void GASStringNodeHash::base_class::remove_alt<GASStringNode *>(GASStringNode *const &);
+
+// FUNCTION: 0x00980080 std::ghash_set::add
+template void GASStringNodeHash::base_class::add<GASStringNode *>(GASStringNode *const &, size_t);
+
+// FUNCTION: 0x00980180 std::ghash_set<GASStringNode>::set_raw_capacity
+template void GASStringNodeHash::base_class::set_raw_capacity(size_t);
 
 // FUNCTION: 0x009802B0
 void GASStringNode::ReleaseNode()
@@ -178,6 +194,14 @@ GASStringNode *GASStringManager::CreateStringNode(const char *strArg)
     return CreateStringNode(strArg, strlen(strArg));
 }
 
+// FUNCTION: 0x009804E0
+GASStringNode *GASStringManager::CreateStringNode(const wchar_t *text)
+{
+    GFxString bytes;
+    bytes = text;
+    return CreateStringNode(bytes.ToCStr(), bytes.GetSize());
+}
+
 // FUNCTION: 0x00980540
 GASStringNode *GASStringManager::CreateStringNode(const char *str1Arg, size_t l1Arg, const char *str2Arg, size_t l2Arg)
 {
@@ -223,6 +247,38 @@ void GASString::operator=(const char *strArg)
     AssignNode(made);
 }
 
+// FUNCTION: 0x009808A0
+void GASStringNode::ResolveLowercase_Impl()
+{
+    GFxString lower = GFxString(pData).ToLower();
+    GASStringNode *node = pManager->CreateStringNode(lower.ToCStr());
+    if (node != pManager->GetEmptyStringNode())
+    {
+        pLower = node;
+        if (node != this)
+            node->AddRef();
+    }
+}
+
+// From src/ThirdParty_Scaleform/0x00980930_FUN_00980930.cpp
+// FUNCTION: 0x00980930
+GASStringManager::GASStringManager()
+{
+    pStringNodePages = 0;
+    pFreeStringNodes = 0;
+    pFreeTextBuffers = 0;
+    pTextBufferPages = 0;
+
+    EmptyStringNode.RefCount = 1;
+    EmptyStringNode.Size = 0;
+    EmptyStringNode.HashFlags = GASString::HashFunction("", 0) | GASString::Flag_ConstData | GASString::Flag_Builtin;
+    EmptyStringNode.pData = "";
+    EmptyStringNode.pManager = this;
+    EmptyStringNode.pLower = &EmptyStringNode;
+
+    StringSet.add(&EmptyStringNode);
+}
+
 // Frees the node and text pages; nodes still holding text are leaks: the
 // first sixteen are listed in the log with the total.
 // FUNCTION: 0x009809A0
@@ -264,5 +320,3 @@ GASStringManager::~GASStringManager()
         pLog->LogScriptError("Leaked string content: %s\n", leaked.ToCStr());
     }
 }
-
-// FUNCTION: 0x0097FF40 GASStringManager::FreeStringNode

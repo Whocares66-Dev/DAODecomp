@@ -1,6 +1,15 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxTextFormat.h"
 #include "gfx/GFxArray.h"
+#include "gfx/GFxCharacter.h"
+#include "gfx/GFxFontManager.h"
+#include "gfx/Text/GFxTextDocView.h"
+#include "gfx/GFxPlayerImpl.h"
+
+// FUNCTION: 0x009A1440 GASStringContext::CreateString
+
+// FUNCTION: 0x009A1480 GASPrototype<GASTextFormatObject,GASEnvironment>::SetConstructor
+template bool GASPrototype<GASTextFormatObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
 
 // FUNCTION: 0x009A14F0
 bool GASTextFormatObject::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
@@ -182,8 +191,6 @@ GASPrototype<GASTextFormatObject> *Emit_GASTextFormatObject(GASStringContext *ps
     return new GASPrototype<GASTextFormatObject>(psc, pprototype);
 }
 
-// FUNCTION: 0x009A2C30 GASTextFormatObject::GetObjectType
-
 // FUNCTION: 0x009A1CB0
 void GASTextFormatObject::SetParagraphFormat(GASStringContext *psc, const GFxTextParagraphFormat &paraFmt)
 {
@@ -232,6 +239,99 @@ void GASTextFormatObject::SetParagraphFormat(GASStringContext *psc, const GFxTex
         SetConstMemberRaw(psc, "tabStops", nullValue);
 }
 
+// Computes text field dimensions and font ascent and descent for the supplied
+// text format.
+// From src/ThirdParty_Scaleform/0x009A20C0_FUN_009A20C0.cpp
+// FUNCTION: 0x009A20C0
+void GASTextFormatProto::GetTextExtent(const GASFnCall &fn)
+{
+    fn.Result->SetUndefined();
+    if (!fn.NArgs)
+        return;
+    if (!fn.CheckThisPtr(GASObjectInterface::Object_TextFormat))
+    {
+        fn.ThisPtrError("TextFormat", 0, 0);
+        return;
+    }
+
+    GASTextFormatObject *format = static_cast<GASTextFormatObject *>(fn.ThisPtr);
+    GFxASCharacter *target = fn.Env->GetTarget();
+    if (!target)
+        return;
+    target->AddRef();
+
+    GASObject *result = new GASObject(fn.Env);
+    {
+        GASString text = fn.Arg(0).ToString(fn.Env);
+        GFxTextDocView *doc =
+            new GFxTextDocView(fn.Env->GetMovieRoot()->GetTextAllocator(), target->GetFontManager(), 0);
+        doc->GetStyledText()->SetNewLine0D();
+        doc->SetAutoSizeX();
+        doc->SetAutoSizeY();
+
+        {
+            if (fn.Env->GetVersion() >= 7 && fn.NArgs >= 2)
+            {
+                GASNumber width = fn.Arg(1).ToNumber(fn.Env);
+                doc->ClearAutoSizeX();
+                doc->SetWordWrap();
+                GRectF rect(0.0f, 0.0f, GSizeF(PixelsToTwips(static_cast<Float>(width)), 0.0f));
+                doc->SetViewRect(rect);
+            }
+            doc->SetMultiline();
+
+            GFxTextFormat textFormat;
+            GFxTextParagraphFormat paragraphFormat;
+            textFormat.InitByDefaultValues();
+            paragraphFormat.InitByDefaultValues();
+            textFormat = textFormat.Merge(format->TextFormat);
+            paragraphFormat = paragraphFormat.Merge(format->ParagraphFormat);
+            doc->SetDefaultTextFormat(textFormat);
+            doc->SetDefaultParagraphFormat(paragraphFormat);
+            doc->SetText(text.ToCStr());
+            doc->Format();
+
+            result->SetConstMemberRaw(fn.Env->GetSC(), "textFieldWidth", TwipsToPixels(doc->GetTextWidth() + 80.0));
+            result->SetConstMemberRaw(fn.Env->GetSC(), "textFieldHeight", TwipsToPixels(doc->GetTextHeight() + 80.0));
+            result->SetConstMemberRaw(fn.Env->GetSC(), "width",
+                                      TwipsToPixels(static_cast<double>(doc->GetTextWidth())));
+            result->SetConstMemberRaw(fn.Env->GetSC(), "height",
+                                      TwipsToPixels(static_cast<double>(doc->GetTextHeight())));
+
+            const bool italic = textFormat.IsItalic();
+            const bool bold = textFormat.IsBold();
+            const char *fontName = textFormat.GetFontName().ToCStr();
+            unsigned flags = (bold ? GFxFont::FF_Bold : 0) | (italic ? GFxFont::FF_Italic : 0) | GFxFont::FF_DeviceFont;
+            GFxFontHandle *font = doc->GetFontManager()->CreateFontHandle(fontName, flags, true, 0);
+            GASNumber ascent = 0.0;
+            GASNumber descent = 0.0;
+            if (font)
+            {
+                ascent = font->GetFont()->GetAscent();
+                descent = font->GetFont()->GetDescent();
+            }
+            if (ascent == 0.0)
+                ascent = 960.0;
+            if (descent == 0.0)
+                descent = 1024.0 - ascent;
+
+            const double size = PixelsToTwips(static_cast<double>(textFormat.GetFontSize())) * 0.0009765625;
+            unsigned descentPixels = static_cast<unsigned>(TwipsToPixels(size * descent));
+            unsigned ascentPixels = static_cast<unsigned>(TwipsToPixels(size * ascent));
+            result->SetConstMemberRaw(fn.Env->GetSC(), "ascent", static_cast<GASNumber>(ascentPixels));
+            result->SetConstMemberRaw(fn.Env->GetSC(), "descent", static_cast<GASNumber>(descentPixels));
+
+            fn.Result->SetAsObject(result);
+            if (font)
+                font->Release();
+        }
+        doc->Release();
+    }
+    if (result)
+        result->Release();
+    target->Release();
+}
+
 // FUNCTION: 0x009A2710
 void GASTextFormatObject::SetTextFormat(GASStringContext *psc, const GFxTextFormat &textFmt)
 {
@@ -257,17 +357,13 @@ void GASTextFormatObject::SetTextFormat(GASStringContext *psc, const GFxTextForm
     }
 }
 
-// FUNCTION: 0x009A1480 GASPrototype<GASTextFormatObject,GASEnvironment>::SetConstructor
-template bool GASPrototype<GASTextFormatObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
-
-// FUNCTION: 0x009A3E80 GASPrototype<GASTextFormatObject,GASEnvironment>::~GASPrototype
-template GASPrototype<GASTextFormatObject, GASEnvironment>::~GASPrototype();
-
 // FUNCTION: 0x009A2B70
 GASTextFormatObject::GASTextFormatObject(GASStringContext *psc, GASObject *pprototype)
 {
     Set__proto__(psc, pprototype);
 }
+
+// FUNCTION: 0x009A2C30 GASTextFormatObject::GetObjectType
 
 // FUNCTION: 0x009A2C50 GASTextFormatObject::~GASTextFormatObject
 
@@ -301,15 +397,108 @@ GASTextFormatObject::GASTextFormatObject(GASEnvironment *penv)
         SetConstMemberRaw(psc, "alpha", GASValue(GASValue::NULLTYPE), GASPropFlags::PropFlag_DontDelete);
 }
 
+// new TextFormat(font, size, color, bold, italic, underline, url, target, align,
+// leftMargin, rightMargin, indent, leading): each given argument sets its member.
+// FUNCTION: 0x009A3150
+void GASTextFormatCtorFunction::GlobalCtor(const GASFnCall &fn)
+{
+    GPtr<GASTextFormatObject> format;
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObjectInterface::Object_TextFormat &&
+        !fn.ThisPtr->IsBuiltinPrototype())
+        format = static_cast<GASTextFormatObject *>(fn.ThisPtr);
+    else
+        format = *new GASTextFormatObject(fn.Env);
+
+    if (fn.NArgs >= 1)
+    {
+        GASStringContext *psc = fn.Env->GetSC();
+        format->SetMember(fn.Env, psc->CreateConstString("font"), GASValue(fn.Arg(0).ToString(fn.Env)));
+        if (fn.NArgs >= 2)
+        {
+            format->SetMember(fn.Env, psc->CreateConstString("size"), GASValue(fn.Arg(1).ToNumber(fn.Env)));
+            if (fn.NArgs >= 3)
+            {
+                format->SetMember(fn.Env, psc->CreateConstString("color"), GASValue(fn.Arg(2).ToNumber(fn.Env)));
+                if (fn.NArgs >= 4)
+                {
+                    format->SetMember(fn.Env, psc->CreateConstString("bold"), GASValue(fn.Arg(3).ToBool(fn.Env)));
+                    if (fn.NArgs >= 5)
+                    {
+                        format->SetMember(fn.Env, psc->CreateConstString("italic"), GASValue(fn.Arg(4).ToBool(fn.Env)));
+                        if (fn.NArgs >= 6)
+                        {
+                            format->SetMember(fn.Env, psc->CreateConstString("underline"),
+                                              GASValue(fn.Arg(5).ToBool(fn.Env)));
+                            if (fn.NArgs >= 7)
+                            {
+                                format->SetMember(fn.Env, psc->CreateConstString("url"),
+                                                  GASValue(fn.Arg(6).ToString(fn.Env)));
+                                if (fn.NArgs >= 8)
+                                {
+                                    format->SetMember(fn.Env, psc->CreateConstString("target"),
+                                                      GASValue(fn.Arg(7).ToString(fn.Env)));
+                                    if (fn.NArgs >= 9)
+                                    {
+                                        format->SetMember(fn.Env, psc->CreateConstString("align"),
+                                                          GASValue(fn.Arg(8).ToString(fn.Env)));
+                                        if (fn.NArgs >= 10)
+                                        {
+                                            format->SetMember(fn.Env, psc->CreateConstString("leftMargin"),
+                                                              GASValue(fn.Arg(9).ToNumber(fn.Env)));
+                                            if (fn.NArgs >= 11)
+                                            {
+                                                format->SetMember(fn.Env, psc->CreateConstString("rightMargin"),
+                                                                  GASValue(fn.Arg(10).ToNumber(fn.Env)));
+                                                if (fn.NArgs >= 12)
+                                                {
+                                                    format->SetMember(fn.Env, psc->CreateConstString("indent"),
+                                                                      GASValue(fn.Arg(11).ToNumber(fn.Env)));
+                                                    if (fn.NArgs >= 13)
+                                                        format->SetMember(fn.Env, psc->CreateConstString("leading"),
+                                                                          GASValue(fn.Arg(12).ToNumber(fn.Env)));
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    fn.Result->SetAsObject(format);
+}
+
 // FUNCTION: 0x009A39E0 GASPrototype<GASTextFormatObject,GASEnvironment>::GASPrototype
 template GASPrototype<GASTextFormatObject, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
                                                                          const GASFunctionRef &);
+
+// FUNCTION: 0x009A3C80 GASPrototype<GASTextFormatObject,GASEnvironment>::DoesImplement
+
+const GASNameFunction GASTextFormatProto::FunctionTable[] = {{"getTextExtent", &GASTextFormatProto::GetTextExtent},
+                                                             {0, 0}};
+
+// FUNCTION: 0x009A3E80 GASPrototype<GASTextFormatObject,GASEnvironment>::~GASPrototype
+template GASPrototype<GASTextFormatObject, GASEnvironment>::~GASPrototype();
 
 // FUNCTION: 0x009A3F00
 GASTextFormatProto::GASTextFormatProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor)
     : GASPrototype<GASTextFormatObject>(psc, pprototype, constructor)
 {
     InitFunctionMembers(psc, FunctionTable, pprototype);
+}
+
+// FUNCTION: 0x009A3F50
+GASTextFormatCtorFunction::GASTextFormatCtorFunction(GASStringContext *) : GASCFunctionObject(GlobalCtor)
+{
+}
+
+// FUNCTION: 0x009A3F70
+GASObject *GASTextFormatCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASTextFormatObject(penv);
 }
 
 // FUNCTION: 0x009A3FA0
@@ -322,9 +511,3 @@ GASFunctionRef GASTextFormatCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_TextFormat), GASValue(ctor));
     return ctor;
 }
-// FUNCTION: 0x009A1440 GASStringContext::CreateString
-
-// FUNCTION: 0x009A3C80 GASPrototype<GASTextFormatObject,GASEnvironment>::DoesImplement
-
-const GASNameFunction GASTextFormatProto::FunctionTable[] = {{"getTextExtent", &GASTextFormatProto::GetTextExtent},
-                                                             {0, 0}};
