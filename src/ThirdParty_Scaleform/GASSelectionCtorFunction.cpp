@@ -3,6 +3,9 @@
 #include "gfx/GFxAsBroadcaster.h"
 #include "gfx/GFxEditTextCharacter.h"
 #include "gfx/GFxSprite.h"
+#include "gfx/GFxSoundObject.h"
+
+extern const GASNameFunction g_gasSelectionFunctionTable[];
 
 // FUNCTION: 0x009BE3E0 GASSelection::DoTransferFocus
 void GASSelection::DoTransferFocus(const GASFnCall &call)
@@ -352,6 +355,27 @@ void GASSelection::QueueSetFocus(GASEnvironment *penv, GFxASCharacter *pNewFocus
     pe->SetAction(penv->GetMovieRoot()->GetLevelMovie(0), DoTransferFocus, &params);
 }
 
+// FUNCTION: 0x009BF280 GASPrototype<GASSelection,GASEnvironment>::~GASPrototype
+template GASPrototype<GASSelection, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009BF310
+GASSelectionProto::GASSelectionProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASSelection>(sc, prototype, constructor)
+{
+    InitFunctionMembers(sc, g_gasSelectionFunctionTable, prototype);
+}
+
+// FUNCTION: 0x009BF360
+GASFunctionRef GASSelectionCtorFunction::Register(GASGlobalContext *pgc)
+{
+    GASStringContext sc(pgc, 8);
+    GASFunctionRef ctor(*new GASSelectionCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASSelectionProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    pgc->SetPrototype(GASBuiltin_Selection, proto);
+    pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Selection), GASValue(ctor));
+    return ctor;
+}
+
 const GASNameFunction GASSelectionCtorFunction::StaticFunctionTable[] = {
     {"getBeginIndex", &GASSelectionCtorFunction::GetBeginIndex},
     {"getCaretIndex", &GASSelectionCtorFunction::GetCaretIndex},
@@ -360,3 +384,10 @@ const GASNameFunction GASSelectionCtorFunction::StaticFunctionTable[] = {
     {"setFocus", &GASSelectionCtorFunction::SetFocus},
     {"setSelection", &GASSelectionCtorFunction::SetSelection},
     {0, 0}};
+
+const GASNameFunction g_gasSelectionFunctionTable[] = {
+    {"addListener", &GASSoundProto::GetTransform},    {"broadcastMessage", &GASSoundProto::GetTransform},
+    {"getBeginIndex", &GASSoundProto::GetTransform},  {"getCaretIndex", &GASSoundProto::GetTransform},
+    {"getEndIndex", &GASSoundProto::GetTransform},    {"getFocus", &GASSoundProto::GetTransform},
+    {"setFocus", &GASSoundProto::GetTransform},       {"setSelection", &GASSoundProto::GetTransform},
+    {"removeListener", &GASSoundProto::GetTransform}, {0, 0}};

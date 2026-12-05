@@ -57,7 +57,31 @@ Fesl::HandlerKey DAT_00BF1744 = {"", 0, 0};
 
 using Fesl::TxnPacket;
 typedef TransactorImpl::Transactions::base_type TransactionVector;
+template <> void TransactionVector::reserve(size_type n);
+template <> void TransactionVector::push_back();
 template <> void TransactionVector::DoDestroyValues(value_type *first, value_type *last);
+
+__forceinline Fesl::IntrusiveList::IntrusiveList() : count(0), head(0), tail(0)
+{
+}
+
+__forceinline Fesl::ContainerAllocator::ContainerAllocator(const ContainerAllocator &other)
+{
+}
+
+static __forceinline void ClearPendingTransaction(Fesl::PendingTransaction *p)
+{
+    p->state = 0;
+    p->id = 0;
+    p->response = 0;
+    p->context = 0;
+    p->timeout = 0;
+    p->block = 0;
+    p->payloadSize = 0;
+    p->callback.Clear();
+    p->statusCallback.Clear();
+    p->debugError = 0;
+}
 int FUN_0042F420(TxnPacket *packet, const char *direction, Fesl::AriesConnection *transport);
 
 __forceinline Fesl::TxnPacket::TxnPacket()
@@ -514,6 +538,74 @@ void TransactorImpl::Idle(int now)
         }
         DAT_00C1D9E8->Write("Queued packet missed from congestion, will try next idle.\n");
     }
+}
+
+// Initializes the transactor's 32 handler slots and fills its transaction array to the configured count.
+// FUNCTION: 0x0042FA30
+TransactorImpl::TransactorImpl(ServiceHubImpl *hub)
+{
+    owner = hub;
+    lastIdentifier = 0;
+    activeTransaction = 0;
+    slotCount = 0;
+    deadline = 0;
+    submittedTransactionCount = 0;
+    transport = 0;
+    transactionTransport = 0;
+
+    const Fesl::FrameworkParameters *parameters =
+        static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters());
+    unsigned count = parameters->GetMaxDefaultSimultaneousTxnCount();
+    transactions.reserve(count);
+    if (count > 0)
+    {
+        do
+        {
+            transactions.push_back();
+            --count;
+        } while (count);
+    }
+
+    stateNotifier = Fesl::FUN_00423620();
+    dispatchDepth = 0;
+}
+
+// Reuses or appends an outbound transaction slot and assigns it a new identifier.
+// FUNCTION: 0x0042FC80
+Fesl::PendingTransaction *TransactorImpl::FUN_0042FC80()
+{
+    Fesl::PendingTransaction *result = 0;
+    TransactorImpl::Transactions *v = &transactions;
+    unsigned n = v->mpEnd - v->mpBegin;
+    for (unsigned i = 0; i < n; ++i)
+    {
+        Fesl::PendingTransaction *p = &transactions.mpBegin[i];
+        if (!p->id)
+        {
+            ClearPendingTransaction(p);
+            result = p;
+            break;
+        }
+    }
+    if (!result)
+    {
+        v->push_back();
+        result = transactions.mpEnd - 1;
+        const Fesl::FrameworkParameters *params =
+            static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters());
+        Fesl::Debug *log = DAT_00C1D9E8;
+        unsigned count = v->mpEnd - v->mpBegin;
+        log->Printf(0x100,
+                    "Warning: You currently have %d simultaneous outbound transactions, "
+                    "but TitleParameters::GetDefaultMaxSimultaneousTransactionCount() is "
+                    "only %d.  "
+                    "You should bump up the count in TitleParameters.\n\n",
+                    count, params->GetMaxDefaultSimultaneousTxnCount());
+    }
+    unsigned identifier = ++lastIdentifier;
+    result->state = 0;
+    result->id = identifier;
+    return result;
 }
 
 // From src/ThirdParty_Fesl/0x00430840_TransactorImpl_Nonblock.cpp

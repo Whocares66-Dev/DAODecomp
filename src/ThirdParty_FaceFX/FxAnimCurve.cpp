@@ -1,4 +1,5 @@
 #include <intrin.h>
+#include <new>
 #include "OC3Ent/Face/FxAnimCurve.h"
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxClass.h"
@@ -8,7 +9,6 @@ namespace OC3Ent
 namespace Face
 {
 
-void FUN_00A16840(FxAnimCurve::Key *key);
 FxArchive &FUN_00A1C620(FxArchive &arc, float *values);
 
 template <class T> static __forceinline void SwapStorage(T *&left, T *&right)
@@ -31,6 +31,12 @@ FxClass *g_fxAnimCurveClass;
 // FUNCTION: 0x00A16800
 template <> FxArray<FxAnimCurve::Key>::FxArray(unsigned length) : FxArrayStorage<FxAnimCurve::Key>(length)
 {
+}
+
+// FUNCTION: 0x00A16840
+void FUN_00A16840(FxAnimCurve::Key *p)
+{
+    new (p) FxAnimCurve::Key;
 }
 
 // FUNCTION: 0x00A16BF0

@@ -74,17 +74,17 @@ FxClass *CreateFxLinkFnClass();
 
 template <> __declspec(noalias) void FxArray<FxLinkFn *>::PushBack(FxLinkFn *const &);
 
-extern FxClass *g_fxNullLinkFnClass;
-extern FxClass *g_fxLinearLinkFnClass;
-extern FxClass *g_fxQuadraticLinkFnClass;
-extern FxClass *g_fxCubicLinkFnClass;
-extern FxClass *g_fxSqrtLinkFnClass;
-extern FxClass *g_fxNegateLinkFnClass;
-extern FxClass *g_fxInverseLinkFnClass;
-extern FxClass *g_fxOneClampLinkFnClass;
-extern FxClass *g_fxConstantLinkFnClass;
-extern FxClass *g_fxCorrectiveLinkFnClass;
-extern FxClass *g_fxClampedLinearLinkFnClass;
+FxClass *g_fxNullLinkFnClass;
+FxClass *g_fxLinearLinkFnClass;
+FxClass *g_fxQuadraticLinkFnClass;
+FxClass *g_fxCubicLinkFnClass;
+FxClass *g_fxSqrtLinkFnClass;
+FxClass *g_fxNegateLinkFnClass;
+FxClass *g_fxInverseLinkFnClass;
+FxClass *g_fxOneClampLinkFnClass;
+FxClass *g_fxConstantLinkFnClass;
+FxClass *g_fxCorrectiveLinkFnClass;
+FxClass *g_fxClampedLinearLinkFnClass;
 
 FxClass *CreateFxLinkFnClass();
 FxClass *CreateFxNullLinkFnClass();
@@ -148,6 +148,92 @@ int GetLinkFunctionType(const FxName &name)
     return -1;
 }
 
+// FUNCTION: 0x00A10250
+FxClass *CreateFxNullLinkFnClass()
+{
+    return new FxClass("FxNullLinkFn", 0, g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxNullLinkFn), ReturnNullObject);
+}
+
+// FUNCTION: 0x00A102E0
+FxClass *CreateFxLinearLinkFnClass()
+{
+    return new FxClass("FxLinearLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxLinearLinkFn), ReturnNullObject);
+}
+
+// FUNCTION: 0x00A10370
+FxClass *CreateFxQuadraticLinkFnClass()
+{
+    return new FxClass("FxQuadraticLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxQuadraticLinkFn), ReturnNullObject);
+}
+
+// FUNCTION: 0x00A10400
+FxClass *CreateFxCubicLinkFnClass()
+{
+    return new FxClass("FxCubicLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxCubicLinkFn), ReturnNullObject);
+}
+
+// FUNCTION: 0x00A10490
+FxClass *CreateFxSqrtLinkFnClass()
+{
+    return new FxClass("FxSqrtLinkFn", 0, g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxSqrtLinkFn), ReturnNullObject);
+}
+
+// FUNCTION: 0x00A10520
+FxClass *CreateFxNegateLinkFnClass()
+{
+    return new FxClass("FxNegateLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxNegateLinkFn), ReturnNullObject);
+}
+
+// FUNCTION: 0x00A105B0
+FxClass *CreateFxInverseLinkFnClass()
+{
+    return new FxClass("FxInverseLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxInverseLinkFn), ReturnNullObject);
+}
+
+// FUNCTION: 0x00A10640
+FxClass *CreateFxOneClampLinkFnClass()
+{
+    return new FxClass("FxOneClampLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxOneClampLinkFn), ReturnNullObject);
+}
+
+// FUNCTION: 0x00A106D0
+FxClass *CreateFxConstantLinkFnClass()
+{
+    return new FxClass("FxConstantLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxConstantLinkFn), ReturnNullObject);
+}
+
+// FUNCTION: 0x00A10760
+FxClass *CreateFxCorrectiveLinkFnClass()
+{
+    return new FxClass("FxCorrectiveLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxCorrectiveLinkFn), ReturnNullObject);
+}
+
+// FUNCTION: 0x00A107F0
+FxClass *CreateFxClampedLinearLinkFnClass()
+{
+    return new FxClass("FxClampedLinearLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
+                       sizeof(FxClampedLinearLinkFn), ReturnNullObject);
+}
+
 // FUNCTION: 0x00A10CA0
 FxLinkFn::~FxLinkFn()
 {
@@ -171,22 +257,6 @@ void FxLinkFn::vf04()
     type->GetCurrentVersion();
 }
 
-// Slots 3 to 5: the exe shares these bodies with identical code (0x00455850 the one-argument no-op, 0x004F9390 the
-// address of +8, 0x0086A210 the dword at +0x1C).
-void FxLinkFn::Serialize(FxArchive &)
-{
-}
-
-const FxString &FxLinkFn::vf10() const
-{
-    return unk8;
-}
-
-unsigned int FxLinkFn::vf14()
-{
-    return params.Length();
-}
-
 // FUNCTION: 0x00A10D60
 FxString &FxLinkFn::vf18(unsigned int index)
 {
@@ -199,12 +269,444 @@ float FxLinkFn::vf1C(unsigned int index)
     return params.data[index].value;
 }
 
+// FUNCTION: 0x00A10D90
+FxNullLinkFn::~FxNullLinkFn()
+{
+}
+
+// FUNCTION: 0x00A10E10
+FxClass *FxNullLinkFn::vf00()
+{
+    FxClass *type = g_fxNullLinkFnClass;
+    if (!type)
+        g_fxNullLinkFnClass = type = CreateFxNullLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A10E30
+void FxNullLinkFn::vf04()
+{
+    FxClass *type = g_fxNullLinkFnClass;
+    if (!type)
+        g_fxNullLinkFnClass = type = CreateFxNullLinkFnClass();
+    type->GetCurrentVersion();
+}
+
+// FUNCTION: 0x00A10E50
+FxLinearLinkFn::~FxLinearLinkFn()
+{
+}
+
+// FUNCTION: 0x00A10ED0
+FxClass *FxLinearLinkFn::vf00()
+{
+    FxClass *type = g_fxLinearLinkFnClass;
+    if (!type)
+        g_fxLinearLinkFnClass = type = CreateFxLinearLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A10EF0
+void FxLinearLinkFn::vf04()
+{
+    FxClass *type = g_fxLinearLinkFnClass;
+    if (!type)
+        g_fxLinearLinkFnClass = type = CreateFxLinearLinkFnClass();
+    type->GetCurrentVersion();
+}
+
+// FUNCTION: 0x00A10F10
+FxQuadraticLinkFn::~FxQuadraticLinkFn()
+{
+}
+
+// FUNCTION: 0x00A10F90
+FxClass *FxQuadraticLinkFn::vf00()
+{
+    FxClass *type = g_fxQuadraticLinkFnClass;
+    if (!type)
+        g_fxQuadraticLinkFnClass = type = CreateFxQuadraticLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A10FB0
+void FxQuadraticLinkFn::vf04()
+{
+    FxClass *type = g_fxQuadraticLinkFnClass;
+    if (!type)
+        g_fxQuadraticLinkFnClass = type = CreateFxQuadraticLinkFnClass();
+    type->GetCurrentVersion();
+}
+
+// FUNCTION: 0x00A10FD0
+FxCubicLinkFn::~FxCubicLinkFn()
+{
+}
+
+// FUNCTION: 0x00A11050
+float FxNullLinkFn::vf1C(unsigned int index)
+{
+    return extraParams.data[index].value;
+}
+
+// FUNCTION: 0x00A11060
+FxClass *FxCubicLinkFn::vf00()
+{
+    FxClass *type = g_fxCubicLinkFnClass;
+    if (!type)
+        g_fxCubicLinkFnClass = type = CreateFxCubicLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A11080
+void FxCubicLinkFn::vf04()
+{
+    FxClass *type = g_fxCubicLinkFnClass;
+    if (!type)
+        g_fxCubicLinkFnClass = type = CreateFxCubicLinkFnClass();
+    type->GetCurrentVersion();
+}
+
+// FUNCTION: 0x00A110A0
+FxSqrtLinkFn::~FxSqrtLinkFn()
+{
+}
+
+// FUNCTION: 0x00A11130
+FxClass *FxSqrtLinkFn::vf00()
+{
+    FxClass *type = g_fxSqrtLinkFnClass;
+    if (!type)
+        g_fxSqrtLinkFnClass = type = CreateFxSqrtLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A11150
+void FxSqrtLinkFn::vf04()
+{
+    FxClass *type = g_fxSqrtLinkFnClass;
+    if (!type)
+        g_fxSqrtLinkFnClass = type = CreateFxSqrtLinkFnClass();
+    type->GetCurrentVersion();
+}
+
+// FUNCTION: 0x00A11170
+FxNegateLinkFn::~FxNegateLinkFn()
+{
+}
+
+// FUNCTION: 0x00A111F0
+FxString &FxNullLinkFn::vf18(unsigned int index)
+{
+    FxName *name = &extraParams.data[index].name;
+    FxString &string = name->GetAsString();
+    return string;
+}
+
+// FUNCTION: 0x00A11210
+FxClass *FxNegateLinkFn::vf00()
+{
+    FxClass *type = g_fxNegateLinkFnClass;
+    if (!type)
+        g_fxNegateLinkFnClass = type = CreateFxNegateLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A11230
+void FxNegateLinkFn::vf04()
+{
+    FxClass *type = g_fxNegateLinkFnClass;
+    if (!type)
+        g_fxNegateLinkFnClass = type = CreateFxNegateLinkFnClass();
+    type->GetCurrentVersion();
+}
+
+// FUNCTION: 0x00A11250
+FxInverseLinkFn::~FxInverseLinkFn()
+{
+}
+
+// FUNCTION: 0x00A112D0
+FxClass *FxInverseLinkFn::vf00()
+{
+    FxClass *type = g_fxInverseLinkFnClass;
+    if (!type)
+        g_fxInverseLinkFnClass = type = CreateFxInverseLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A112F0
+void FxInverseLinkFn::vf04()
+{
+    FxClass *type = g_fxInverseLinkFnClass;
+    if (!type)
+        g_fxInverseLinkFnClass = type = CreateFxInverseLinkFnClass();
+    type->GetCurrentVersion();
+}
+
+// FUNCTION: 0x00A11310
+FxOneClampLinkFn::~FxOneClampLinkFn()
+{
+}
+
+// FUNCTION: 0x00A11390
+const FxString &FxClampedLinearLinkFn::vf10() const
+{
+    return description;
+}
+
+// FUNCTION: 0x00A113A0
+FxClass *FxOneClampLinkFn::vf00()
+{
+    FxClass *type = g_fxOneClampLinkFnClass;
+    if (!type)
+        g_fxOneClampLinkFnClass = type = CreateFxOneClampLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A113C0
+void FxOneClampLinkFn::vf04()
+{
+    FxClass *type = g_fxOneClampLinkFnClass;
+    if (!type)
+        g_fxOneClampLinkFnClass = type = CreateFxOneClampLinkFnClass();
+    type->GetCurrentVersion();
+}
+
+// FUNCTION: 0x00A113E0
+FxConstantLinkFn::~FxConstantLinkFn()
+{
+}
+
+// FUNCTION: 0x00A11460
+FxClass *FxConstantLinkFn::vf00()
+{
+    FxClass *type = g_fxConstantLinkFnClass;
+    if (!type)
+        g_fxConstantLinkFnClass = type = CreateFxConstantLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A11480
+void FxConstantLinkFn::vf04()
+{
+    FxClass *type = g_fxConstantLinkFnClass;
+    if (!type)
+        g_fxConstantLinkFnClass = type = CreateFxConstantLinkFnClass();
+    type->GetCurrentVersion();
+}
+
+// FUNCTION: 0x00A114A0
+FxCorrectiveLinkFn::~FxCorrectiveLinkFn()
+{
+}
+
+// FUNCTION: 0x00A11520
+FxClass *FxCorrectiveLinkFn::vf00()
+{
+    FxClass *type = g_fxCorrectiveLinkFnClass;
+    if (!type)
+        g_fxCorrectiveLinkFnClass = type = CreateFxCorrectiveLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A11540
+void FxCorrectiveLinkFn::vf04()
+{
+    FxClass *type = g_fxCorrectiveLinkFnClass;
+    if (!type)
+        g_fxCorrectiveLinkFnClass = type = CreateFxCorrectiveLinkFnClass();
+    type->GetCurrentVersion();
+}
+
+// FUNCTION: 0x00A11560
+FxClampedLinearLinkFn::~FxClampedLinearLinkFn()
+{
+}
+
+// FUNCTION: 0x00A115E0
+FxClass *FxClampedLinearLinkFn::vf00()
+{
+    FxClass *type = g_fxClampedLinearLinkFnClass;
+    if (!type)
+        g_fxClampedLinearLinkFnClass = type = CreateFxClampedLinearLinkFnClass();
+    return type;
+}
+
+// FUNCTION: 0x00A11600
+void FxClampedLinearLinkFn::vf04()
+{
+    FxClass *type = g_fxClampedLinearLinkFnClass;
+    if (!type)
+        g_fxClampedLinearLinkFnClass = type = CreateFxClampedLinearLinkFnClass();
+    type->GetCurrentVersion();
+}
+
 // FUNCTION: 0x00A11950
 FxLinkFn::FxLinkFn() : params(0u), unk20(0)
 {
 }
 
 // FUNCTION: 0x00A119B0 OC3Ent::Face::FxLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A119D0
+FxNullLinkFn::FxNullLinkFn(const char *name) : description(" This link function type has been deprecated. ", -1)
+{
+    SetName(name);
+}
+
+// FUNCTION: 0x00A11A70 OC3Ent::Face::FxNullLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A11A90
+FxLinearLinkFn::FxLinearLinkFn() : description(" y = m * x + b ", -1)
+{
+    {
+        FxName linkName("linear");
+        SetName(linkName);
+    }
+    extraParams.Reserve(2);
+    {
+        Param param = {"m", 1.0f};
+        extraParams.PushBack(param);
+    }
+    {
+        Param param = {"b", 0.0f};
+        extraParams.PushBack(param);
+    }
+}
+
+// FUNCTION: 0x00A11BA0 OC3Ent::Face::FxLinearLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A11BC0
+FxQuadraticLinkFn::FxQuadraticLinkFn() : description(" y = a * x ^2 ", -1)
+{
+    {
+        FxName linkName("quadratic");
+        SetName(linkName);
+    }
+    {
+        Param param = {"a", 1.0f};
+        extraParams.PushBack(param);
+    }
+}
+
+// FUNCTION: 0x00A11C90 OC3Ent::Face::FxQuadraticLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A11CB0
+FxCubicLinkFn::FxCubicLinkFn() : description(" y = a * x ^3 ", -1)
+{
+    {
+        FxName linkName("cubic");
+        SetName(linkName);
+    }
+    {
+        Param param = {"a", 1.0f};
+        extraParams.PushBack(param);
+    }
+}
+
+// FUNCTION: 0x00A11D80 OC3Ent::Face::FxCubicLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A11DA0
+FxSqrtLinkFn::FxSqrtLinkFn() : description(" y = a * sqrt( x ) ", -1)
+{
+    {
+        FxName linkName("square root");
+        SetName(linkName);
+    }
+    {
+        Param param = {"a", 1.0f};
+        extraParams.PushBack(param);
+    }
+}
+
+// FUNCTION: 0x00A11E70 OC3Ent::Face::FxSqrtLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A11E90
+FxNegateLinkFn::FxNegateLinkFn() : description(" y = - x ", -1)
+{
+    FxName linkName("negate");
+    SetName(linkName);
+}
+
+// FUNCTION: 0x00A11F30 OC3Ent::Face::FxNegateLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A11F50
+FxInverseLinkFn::FxInverseLinkFn() : description(" y = 1 / x ", -1)
+{
+    FxName linkName("inverse");
+    SetName(linkName);
+}
+
+// FUNCTION: 0x00A11FF0 OC3Ent::Face::FxInverseLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A12010
+FxOneClampLinkFn::FxOneClampLinkFn() : description(" y = [1 if x <= 1] or [1 / x if x > 1) ", -1)
+{
+    FxName linkName("oneclamp");
+    SetName(linkName);
+}
+
+// FUNCTION: 0x00A120B0 OC3Ent::Face::FxOneClampLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A120D0
+FxConstantLinkFn::FxConstantLinkFn() : description(" y = c ", -1)
+{
+    {
+        FxName linkName("constant");
+        SetName(linkName);
+    }
+    {
+        Param param = {"c", 1.0f};
+        extraParams.PushBack(param);
+    }
+}
+
+// FUNCTION: 0x00A121A0 OC3Ent::Face::FxConstantLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A121C0
+FxCorrectiveLinkFn::FxCorrectiveLinkFn() : description(" x corrects for y ", -1)
+{
+    {
+        FxName linkName("corrective");
+        SetName(linkName);
+    }
+    {
+        Param param = {"Correction Factor", 1.0f};
+        extraParams.PushBack(param);
+    }
+    unk20 = 1;
+}
+
+// FUNCTION: 0x00A122A0 OC3Ent::Face::FxCorrectiveLinkFn::`scalar deleting destructor'
+
+// FUNCTION: 0x00A122C0
+FxClampedLinearLinkFn::FxClampedLinearLinkFn() : description(" y = m * x ", -1)
+{
+    {
+        FxName linkName("clamped linear");
+        SetName(linkName);
+    }
+    extraParams.Reserve(4);
+    {
+        Param param = {"m", 1.0f};
+        extraParams.PushBack(param);
+    }
+    {
+        Param param = {"clampx", 0.0f};
+        extraParams.PushBack(param);
+    }
+    {
+        Param param = {"clampy", 0.0f};
+        extraParams.PushBack(param);
+    }
+    {
+        Param param = {"clampdir", 1.0f};
+        extraParams.PushBack(param);
+    }
+}
+
+// FUNCTION: 0x00A12430 OC3Ent::Face::FxClampedLinearLinkFn::`scalar deleting destructor'
 
 // FUNCTION: 0x00A12450
 void FUN_00A12450()
@@ -270,9 +772,338 @@ void FUN_00A12960()
         }
         FxClearArray(*g_fxLinkFnRegistry);
         FxDestroy(g_fxLinkFnRegistry);
-        OC3Ent::Face::FxFree(g_fxLinkFnRegistry, sizeof(FxLinkFnArray));
+        FxFree(g_fxLinkFnRegistry, sizeof(FxLinkFnArray));
         g_fxLinkFnRegistry = 0;
     }
+}
+
+// Slots 3 to 5: the exe shares these bodies with identical code (0x00455850 the one-argument no-op, 0x004F9390 the
+// address of +8, 0x0086A210 the dword at +0x1C).
+void FxLinkFn::Serialize(FxArchive &)
+{
+}
+
+const FxString &FxLinkFn::vf10() const
+{
+    return unk8;
+}
+
+unsigned int FxLinkFn::vf14()
+{
+    return params.Length();
+}
+
+// Folded with FxClampedLinearLinkFn::vf10 at 0x00A11390.
+const FxString &FxNullLinkFn::vf10() const
+{
+    return description;
+}
+
+// Folded with Stub::GetDword_0x38 at 0x00870300.
+unsigned int FxNullLinkFn::vf14()
+{
+    return extraParams.count;
+}
+
+int FxNullLinkFn::vf20()
+{
+    return 0;
+}
+
+// Folded with FxClampedLinearLinkFn::vf10 at 0x00A11390.
+const FxString &FxLinearLinkFn::vf10() const
+{
+    return description;
+}
+
+// Folded with Stub::GetDword_0x38 at 0x00870300.
+unsigned int FxLinearLinkFn::vf14()
+{
+    return extraParams.count;
+}
+
+// Folded with FxNullLinkFn::vf18 at 0x00A111F0.
+FxString &FxLinearLinkFn::vf18(unsigned int index)
+{
+    FxName *name = &extraParams.data[index].name;
+    FxString &string = name->GetAsString();
+    return string;
+}
+
+// Folded with FxNullLinkFn::vf1C at 0x00A11050.
+float FxLinearLinkFn::vf1C(unsigned int index)
+{
+    return extraParams.data[index].value;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
+int FxLinearLinkFn::vf20()
+{
+    return 1;
+}
+
+// Folded with FxClampedLinearLinkFn::vf10 at 0x00A11390.
+const FxString &FxQuadraticLinkFn::vf10() const
+{
+    return description;
+}
+
+// Folded with Stub::GetDword_0x38 at 0x00870300.
+unsigned int FxQuadraticLinkFn::vf14()
+{
+    return extraParams.count;
+}
+
+// Folded with FxNullLinkFn::vf18 at 0x00A111F0.
+FxString &FxQuadraticLinkFn::vf18(unsigned int index)
+{
+    FxName *name = &extraParams.data[index].name;
+    FxString &string = name->GetAsString();
+    return string;
+}
+
+// Folded with FxNullLinkFn::vf1C at 0x00A11050.
+float FxQuadraticLinkFn::vf1C(unsigned int index)
+{
+    return extraParams.data[index].value;
+}
+
+// the exe folds this trivial body with Stub::ReturnTwo (0x004CCAE0)
+int FxQuadraticLinkFn::vf20()
+{
+    return 2;
+}
+
+// Folded with FxClampedLinearLinkFn::vf10 at 0x00A11390.
+const FxString &FxCubicLinkFn::vf10() const
+{
+    return description;
+}
+
+// Folded with Stub::GetDword_0x38 at 0x00870300.
+unsigned int FxCubicLinkFn::vf14()
+{
+    return extraParams.count;
+}
+
+// Folded with FxNullLinkFn::vf18 at 0x00A111F0.
+FxString &FxCubicLinkFn::vf18(unsigned int index)
+{
+    FxName *name = &extraParams.data[index].name;
+    FxString &string = name->GetAsString();
+    return string;
+}
+
+// Folded with FxNullLinkFn::vf1C at 0x00A11050.
+float FxCubicLinkFn::vf1C(unsigned int index)
+{
+    return extraParams.data[index].value;
+}
+
+int FxCubicLinkFn::vf20()
+{
+    return 3;
+}
+
+// Folded with FxClampedLinearLinkFn::vf10 at 0x00A11390.
+const FxString &FxSqrtLinkFn::vf10() const
+{
+    return description;
+}
+
+// Folded with Stub::GetDword_0x38 at 0x00870300.
+unsigned int FxSqrtLinkFn::vf14()
+{
+    return extraParams.count;
+}
+
+// Folded with FxNullLinkFn::vf18 at 0x00A111F0.
+FxString &FxSqrtLinkFn::vf18(unsigned int index)
+{
+    FxName *name = &extraParams.data[index].name;
+    FxString &string = name->GetAsString();
+    return string;
+}
+
+// Folded with FxNullLinkFn::vf1C at 0x00A11050.
+float FxSqrtLinkFn::vf1C(unsigned int index)
+{
+    return extraParams.data[index].value;
+}
+
+int FxSqrtLinkFn::vf20()
+{
+    return 4;
+}
+
+// Folded with FxClampedLinearLinkFn::vf10 at 0x00A11390.
+const FxString &FxNegateLinkFn::vf10() const
+{
+    return description;
+}
+
+// Folded with Stub::GetDword_0x38 at 0x00870300.
+unsigned int FxNegateLinkFn::vf14()
+{
+    return extraParams.count;
+}
+
+// Folded with FxNullLinkFn::vf18 at 0x00A111F0.
+FxString &FxNegateLinkFn::vf18(unsigned int index)
+{
+    FxName *name = &extraParams.data[index].name;
+    FxString &string = name->GetAsString();
+    return string;
+}
+
+// Folded with FxNullLinkFn::vf1C at 0x00A11050.
+float FxNegateLinkFn::vf1C(unsigned int index)
+{
+    return extraParams.data[index].value;
+}
+
+int FxNegateLinkFn::vf20()
+{
+    return 5;
+}
+
+// Folded with FxClampedLinearLinkFn::vf10 at 0x00A11390.
+const FxString &FxInverseLinkFn::vf10() const
+{
+    return description;
+}
+
+// Folded with Stub::GetDword_0x38 at 0x00870300.
+unsigned int FxInverseLinkFn::vf14()
+{
+    return extraParams.count;
+}
+
+// Folded with FxNullLinkFn::vf18 at 0x00A111F0.
+FxString &FxInverseLinkFn::vf18(unsigned int index)
+{
+    FxName *name = &extraParams.data[index].name;
+    FxString &string = name->GetAsString();
+    return string;
+}
+
+// Folded with FxNullLinkFn::vf1C at 0x00A11050.
+float FxInverseLinkFn::vf1C(unsigned int index)
+{
+    return extraParams.data[index].value;
+}
+
+int FxInverseLinkFn::vf20()
+{
+    return 6;
+}
+
+// Folded with FxClampedLinearLinkFn::vf10 at 0x00A11390.
+const FxString &FxOneClampLinkFn::vf10() const
+{
+    return description;
+}
+
+// Folded with Stub::GetDword_0x38 at 0x00870300.
+unsigned int FxOneClampLinkFn::vf14()
+{
+    return extraParams.count;
+}
+
+// Folded with FxNullLinkFn::vf18 at 0x00A111F0.
+FxString &FxOneClampLinkFn::vf18(unsigned int index)
+{
+    FxName *name = &extraParams.data[index].name;
+    FxString &string = name->GetAsString();
+    return string;
+}
+
+// Folded with FxNullLinkFn::vf1C at 0x00A11050.
+float FxOneClampLinkFn::vf1C(unsigned int index)
+{
+    return extraParams.data[index].value;
+}
+
+// Folded with FxClampedLinearLinkFn::vf10 at 0x00A11390.
+const FxString &FxConstantLinkFn::vf10() const
+{
+    return description;
+}
+
+// Folded with Stub::GetDword_0x38 at 0x00870300.
+unsigned int FxConstantLinkFn::vf14()
+{
+    return extraParams.count;
+}
+
+// Folded with FxNullLinkFn::vf18 at 0x00A111F0.
+FxString &FxConstantLinkFn::vf18(unsigned int index)
+{
+    FxName *name = &extraParams.data[index].name;
+    FxString &string = name->GetAsString();
+    return string;
+}
+
+// Folded with FxNullLinkFn::vf1C at 0x00A11050.
+float FxConstantLinkFn::vf1C(unsigned int index)
+{
+    return extraParams.data[index].value;
+}
+
+// Folded with FxClampedLinearLinkFn::vf10 at 0x00A11390.
+const FxString &FxCorrectiveLinkFn::vf10() const
+{
+    return description;
+}
+
+// Folded with Stub::GetDword_0x38 at 0x00870300.
+unsigned int FxCorrectiveLinkFn::vf14()
+{
+    return extraParams.count;
+}
+
+// Folded with FxNullLinkFn::vf18 at 0x00A111F0.
+FxString &FxCorrectiveLinkFn::vf18(unsigned int index)
+{
+    FxName *name = &extraParams.data[index].name;
+    FxString &string = name->GetAsString();
+    return string;
+}
+
+// Folded with FxNullLinkFn::vf1C at 0x00A11050.
+float FxCorrectiveLinkFn::vf1C(unsigned int index)
+{
+    return extraParams.data[index].value;
+}
+
+int FxCorrectiveLinkFn::vf20()
+{
+    return 9;
+}
+
+// Folded with Stub::GetDword_0x38 at 0x00870300.
+unsigned int FxClampedLinearLinkFn::vf14()
+{
+    return extraParams.count;
+}
+
+// Folded with FxNullLinkFn::vf18 at 0x00A111F0.
+FxString &FxClampedLinearLinkFn::vf18(unsigned int index)
+{
+    FxName *name = &extraParams.data[index].name;
+    FxString &string = name->GetAsString();
+    return string;
+}
+
+// Folded with FxNullLinkFn::vf1C at 0x00A11050.
+float FxClampedLinearLinkFn::vf1C(unsigned int index)
+{
+    return extraParams.data[index].value;
+}
+
+int FxClampedLinearLinkFn::vf20()
+{
+    return 10;
 }
 
 } // namespace Face
