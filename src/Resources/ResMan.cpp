@@ -741,6 +741,7 @@ bool ECResMan::ResMan::RegisterRim(ResourceSource *source, const ECBase::ECStrin
         if (cur.second == true)
         {
             const RimEntry &existing = cur.first->second;
+            // NOTE: ComesBefore (0x004E6660) is inverted and means "sorts after".
             if ((unsigned char)source->ComesBefore(existing.source) != 0 || existing.state == 2 || existing.state == 1)
             {
                 replace = false;
@@ -808,6 +809,7 @@ void ECResMan::ResMan::IndexSourceByType(ResourceSource *incoming)
                 {
                     if (current->name == source->name)
                         goto nextType;
+                    // ComesBefore (0x004E6660) means "sorts after": insert `source` before `current`.
                     if (static_cast<char>(current->ComesBefore(source)))
                     {
                         position.first = cursor.first;
@@ -914,6 +916,7 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
                             owner = self;
                             goto done;
                         }
+                        // ComesBefore (0x004E6660) means "sorts after": insert `source` before `cur`.
                         if ((char)cur->ComesBefore(source))
                         {
                             pr2.first = pr.first;

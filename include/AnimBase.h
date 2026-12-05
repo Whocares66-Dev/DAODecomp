@@ -48,7 +48,8 @@ class AnimBase
     void SwapTreesIfOutOfOrder(ECBase::ECString *a,
                                ECBase::ECString *b); // 0x00A5E090
     int FindTreeIndex(const ECBase::ECString &name); // 0x00A5E150
-    bool SetWeightById(unsigned int animId, float weight, float blendTime,
+    // blendRate: rate in weight units per second (passed to WeightTween::SetLinear), not a duration.
+    bool SetWeightById(unsigned int animId, float weight, float blendRate,
                        void *extra); // 0x00A5C840
     bool SetBlendCurveById(unsigned int animId, void *curve, bool fadeIn,
                            void *extra);                         // 0x00A5C8A0
@@ -169,10 +170,11 @@ class AnimBase
     virtual void SetModelFlags(unsigned int bits);
     virtual void ClearModelFlags(unsigned int bits);
     virtual void SetWeaponTrailsEnabled(bool enabled);
-    virtual bool PlayAnimationById(unsigned int animId, float speed, float startOffset, float weight, float blend,
+    // blendRate: rate in weight units per second (passed to WeightTween::SetLinear), not a duration.
+    virtual bool PlayAnimationById(unsigned int animId, float speed, float startOffset, float weight, float blendRate,
                                    void *treeName, bool startRootMotion);
     virtual bool PlayAnimationByName(void *name, void *treeName, float speed, float startOffset, float weight,
-                                     float blend);
+                                     float blendRate);
     virtual bool StopAnimationById(int id);
     virtual bool StopAnimation(const ECBase::ECString &clip, const ECBase::ECString *tree);
     virtual void StopAll();

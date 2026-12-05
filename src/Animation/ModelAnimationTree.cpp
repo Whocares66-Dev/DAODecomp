@@ -246,7 +246,7 @@ bool ModelAnimationTree::Seek(void *name, float seconds, bool fireEvents)
             if (fireEvents && e->alive && e->tween.currentWeight > 0.0f)
             {
                 e->FireEvents((void *)ModelObject(model)->slot15(), treeDefinition.Get()->GetNodeName(idx),
-                              (unsigned int)records[idx].eventFlags, 0.10000000149011612);
+                              (unsigned int)records[idx].playbackFlags, 0.10000000149011612);
                 e->SetPreviousTime(&seconds);
             }
             return true;
@@ -285,7 +285,7 @@ bool ModelAnimationTree::IsLooping(void *name, bool *looping)
     {
         found = true;
         AnimationTree *tree = treeDefinition.Get();
-        unsigned char v = ~static_cast<unsigned char>(tree->nodes[node].eventFlags);
+        unsigned char v = ~static_cast<unsigned char>(tree->nodes[node].playbackFlags);
         *(unsigned char *)looping = (unsigned char)(v & (unsigned char)found);
     }
     return found;
@@ -728,7 +728,7 @@ void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *n
             Entry &entry = CollectEntry(entries, i);
             if (!entry.alive)
                 continue;
-            if (entry.IsValid() && LoadedClip(entry).unitScale == 1)
+            if (entry.IsValid() && LoadedClip(entry).ignoreScale == 1)
             {
                 currentScale.x = currentScale.y = currentScale.z = 1.0f;
             }
@@ -752,7 +752,7 @@ void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *n
             unsigned first = 0;
             bool keepSingleChild = false;
             unsigned cursor = 0;
-            if (!node.count && entry.clipId != 0xffff)
+            if (!node.childCount && entry.clipId != 0xffff)
             {
                 pathWeight = entry.tween.currentWeight;
                 for (unsigned parent = node.parent; pathWeight > 0.0f && parent != ~0u; parent = nodes[parent].parent)
@@ -764,11 +764,11 @@ void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *n
                 for (; cursor < size; ++cursor)
                 {
                     unsigned index = activeNodeIndices[cursor];
-                    if (index >= node.firstChild && index < node.firstChild + node.count)
+                    if (index >= node.firstChild && index < node.firstChild + node.childCount)
                     {
                         first = cursor;
                         children = 1;
-                        while (++cursor < size && activeNodeIndices[cursor] < node.firstChild + node.count)
+                        while (++cursor < size && activeNodeIndices[cursor] < node.firstChild + node.childCount)
                             ++children;
                         break;
                     }

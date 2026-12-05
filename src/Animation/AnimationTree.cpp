@@ -260,7 +260,6 @@ void Animation::AnimationTree::GetMemoryFootprint(unsigned int *bytes, unsigned 
     }
 }
 
-// From src/Animation/0x00812830_Animation_AnimationTree_GetClipNames.cpp
 // FUNCTION: 0x00812320
 int Animation::AnimationTree::FindEntryIndex(const wchar_t *name)
 {
@@ -270,6 +269,7 @@ int Animation::AnimationTree::FindEntryIndex(const wchar_t *name)
     return -1;
 }
 
+// From src/Animation/0x00812830_Animation_AnimationTree_GetClipNames.cpp
 // FUNCTION: 0x00812830
 bool Animation::AnimationTree::GetClipNames(ECBase::ECDynArray<unsigned int> *outVector)
 {
@@ -443,7 +443,7 @@ void *Animation::AnimationTree::CreateInstance()
     {
         Animation::ModelAnimationTree::Entry &e = (*entries)[i];
         reinterpret_cast<Multithreading::SynchSafePointer<ModelAnimation> &>(e) = clips[i];
-        bool active = nodes[i].count > 0;
+        bool active = nodes[i].childCount > 0;
         e.alive = active;
         if (active)
         {

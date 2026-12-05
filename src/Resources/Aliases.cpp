@@ -105,9 +105,6 @@ static __forceinline const wchar_t &LastPathCharacter(const ECBase::ECString &pa
 #include "OnlineFeatures.h"
 #include "PopupData.h"
 
-// From src/GUI/0x004CA960_Crc32.cpp
-// Candidate for 0x004CA960 Crc32.
-
 extern const unsigned int g_crc32Table[256];
 
 extern CClientOptions *g_ClientOptions;

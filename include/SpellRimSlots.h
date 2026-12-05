@@ -1,8 +1,11 @@
 #pragma once
 // SpellRimSlots: free functions (no this, no vftable, no RTTI; all cdecl) that
-// keep the spell effect rim files loaded; signatures from the matched
-// definitions (src/*/0x00706360..0x00707000). ReleaseAll 0x00706C00 has no
-// matched definition yet (its arguments are not read).
+// manage RIM resource archives (e.g. FormPackage::s_slots — 9 slots mapping
+// ability id, template name, and RIM archive name — via ECResMan::IsRimRegistered
+// / GetRimLoadState), NOT rim lighting. Signatures from the matched definitions
+// in src/Resources/SpellRimSlots.cpp and SpellRimSlots_Lookup.cpp
+// (0x00706360..0x00707000; ReleaseAll at 0x00706C00 is also matched in
+// SpellRimSlots.cpp).
 namespace SpellRimSlots
 {
 void Refresh();                      // 0x00706360

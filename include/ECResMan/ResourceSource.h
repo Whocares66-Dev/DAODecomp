@@ -63,7 +63,12 @@ class ResourceSource
     void AddReference();            // 0x004E65B0
     void RemoveReference();         // 0x004E65D0
     int GetReferenceCount();        // 0x004E6600
-    int ComesBefore(void *other);   // 0x004E6660
+    // 0x004E6660 (DAOAddressLibrary name: ComesBefore — NOTE: inverted name!).
+    // Actually means SortsAfter: returns non-zero when this source has a higher
+    // priority number, higher sort rank, or lexicographically smaller name than
+    // `other`. Callers insert a new source before the first existing source for
+    // which this returns true.
+    int ComesBefore(void *other); // 0x004E6660
     bool ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b,
                               unsigned int c); // 0x004E6550
 

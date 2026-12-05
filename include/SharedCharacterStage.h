@@ -24,7 +24,10 @@ class SharedCharacterStage : public CCArea
     ECBase::ECDynArray<CCWayPoint *> GetObjectList(); // 0x0076AE60
     SharedCharacterStage(void *name);                 // 0x007072E0
 
-    char pad_06E8[0x4];                       // +0x6E8 nothing proves a field here
+    // +0x6E8: read/written by RestorePreviousActive (0x00707020) and
+    // ActivateSavingPrevious (0x00707040), currently declared on CCArea to match
+    // DAOAddressLibrary's class name.
+    CCArea *previousActiveArea;               // +0x6E8
     ECBase::ECDynArray<CCWayPoint *> objects; // +0x6EC
 };
 typedef char SharedCharacterStage_off_objects[offsetof(SharedCharacterStage, objects) == 0x6EC ? 1 : -1];

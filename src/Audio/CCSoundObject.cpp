@@ -96,6 +96,9 @@ void CCSoundObject::SetAddToAreaFlag(bool flag)
 }
 
 // From src/Audio/0x007C2090_CCSoundObject_SetActive.cpp
+// Overrides CCObject::SetActive(unsigned char) at vtable slot 80 (cannot be
+// renamed without breaking slot 80); semantically SetInWorld — writes `inWorld`
+// (+0x4A2) and creates/destroys `eventInstance`, leaving `active` (+0x4A0) alone.
 // FUNCTION: 0x007C2090
 void CCSoundObject::SetActive(unsigned char inWorld)
 {

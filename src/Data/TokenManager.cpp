@@ -176,6 +176,7 @@ void SmartData::TokenManager::SetObject(unsigned int hash, SmartObject *object)
     if (!roots->empty())
     {
         Roots::iterator last = roots->end();
+        // VC8 stdext::_Hash::lower_bound(hash) searches only `hash`'s bucket and returns end() when absent.
         Roots::iterator found = roots->lower_bound(hash);
         if (found != last)
             present = true;

@@ -131,6 +131,9 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                         Math::Vector4f *out, bool snap, int creatureCheck, float minRadius);
     int RemoveObject(unsigned int objectId); // 0x0068B050
 
+    // NOTE: 0x00707040 actually operates on a SharedCharacterStage* (writes
+    // SharedCharacterStage::previousActiveArea at +0x6E8); kept on CCArea to
+    // match DAOAddressLibrary.
     void ActivateSavingPrevious(); // 0x00707040
     unsigned char ActivateSoundByTag(const ECBase::ECString &tag,
                                      bool active); // 0x0067C230
@@ -303,9 +306,12 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     void RemoveFromStaticObjectList(unsigned int id);         // 0x0067FB70
     void RemoveObjectFromTeam(CGameObject *object, int team); // 0x00687A50
     void ResetCreatureTreePools();                            // 0x0067A260
-    void RestorePreviousActive();                             // 0x00707020
-    void ResumeAfterCutscene();                               // 0x0067CAD0
-    int RoomAt(void *point);                                  // 0x0067B3A0
+    // NOTE: 0x00707020 actually operates on a SharedCharacterStage* (reads
+    // SharedCharacterStage::previousActiveArea at +0x6E8); kept on CCArea to
+    // match DAOAddressLibrary.
+    void RestorePreviousActive(); // 0x00707020
+    void ResumeAfterCutscene();   // 0x0067CAD0
+    int RoomAt(void *point);      // 0x0067B3A0
     // 0x00687EC0: its first argument is a room (it calls slot 21,
     // IRoomLayout::CanSeeRoom, on it; RoomsSeen passes GetRoomById's result)
     bool RoomsConnectedForSight(IRoomLayout *room, unsigned int roomId);

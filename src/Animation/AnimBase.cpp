@@ -140,8 +140,9 @@ bool AnimBase::HasSceneInstance()
 }
 
 // From src/Animation/0x00A5C840_AnimBase_SetWeightById.cpp
+// blendRate is a rate in weight units per second (WeightTween::SetLinear), not a duration.
 // FUNCTION: 0x00A5C840
-bool AnimBase::SetWeightById(unsigned int animId, float weight, float blendTime, void *extra)
+bool AnimBase::SetWeightById(unsigned int animId, float weight, float blendRate, void *extra)
 {
     bool found = false;
     if (animId == 0)
@@ -151,7 +152,7 @@ bool AnimBase::SetWeightById(unsigned int animId, float weight, float blendTime,
     void *name = GdaTables::GetAnimName(animId, &found);
     if (found)
     {
-        found = SetWeight(name, weight, blendTime, extra);
+        found = SetWeight(name, weight, blendRate, extra);
     }
     return found;
 }
@@ -1291,8 +1292,9 @@ AnimBase::ClipEventsEntry *AnimBase::FindNodeByAnimationId(unsigned int animId)
 }
 
 // From src/Animation/0x00A5E670_AnimBase_PlayAnimationById.cpp
+// blendRate is a rate in weight units per second (WeightTween::SetLinear), not a duration.
 // FUNCTION: 0x00A5E670
-bool AnimBase::PlayAnimationById(unsigned int animId, float speed, float startOffset, float weight, float blend,
+bool AnimBase::PlayAnimationById(unsigned int animId, float speed, float startOffset, float weight, float blendRate,
                                  void *treeName, bool startRootMotion)
 {
     Quaternion orientation;
@@ -1304,7 +1306,7 @@ bool AnimBase::PlayAnimationById(unsigned int animId, float speed, float startOf
     void *name = GdaTables::GetAnimName(animId, &found);
     if (found)
     {
-        found = PlayAnimationByName(name, treeName, speed, startOffset, weight, blend);
+        found = PlayAnimationByName(name, treeName, speed, startOffset, weight, blendRate);
         if (startRootMotion && found)
         {
             AnimClip *node = GetNodeById(animId);

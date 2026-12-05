@@ -36,17 +36,19 @@ class AnimationTree : public Multithreading::SynchSafePointerList<AnimationTree>
 {
   public:
     // One node of the GFF list (0x1C bytes): name and clip-name offsets (-1 =
-    // none), then fields not yet read; the word at +0x14 is the node's play count
-    // (> 0 marks an entry active in CreateInstance).
+    // none), playbackFlags (bit 0 = NoLoop / plays once), startWeight (written
+    // by AnimationTreeBuilder, never read by engine), firstChild, childCount
+    // (GFF field 0xFBD; CreateInstance starts interior nodes with childCount > 0
+    // alive at weight 1), and parent (~0u at root).
     struct Node
     {
         int nameOffset;          // +0x00
         int clipOffset;          // +0x04
-        int eventFlags;          // +0x08 (the flags ModelAnimationTree::Seek 0x00813B00
-                                 // passes to Entry::FireEvents)
-        int pad0C;               // +0x0C
+        int playbackFlags;       // +0x08 (from XML NoLoop: bit 0 = plays once; IsLooping /
+                                 // RetireIfFinished / Advance / Seek->FireEvents)
+        int startWeight;         // +0x0C (written by AnimationTreeBuilder, never read by engine)
         unsigned int firstChild; // +0x10 (CollectActiveClips 0x00814DA0: first child node)
-        unsigned int count;      // +0x14
+        unsigned int childCount; // +0x14 (GFF field 0xFBD: number of child nodes; > 0 in CreateInstance)
         unsigned int parent;     // +0x18 (CollectActiveClips 0x00814C31: ~0u at the root)
     };
     // Node name -> node index: an ECHashMap keyed by the name string (its insert

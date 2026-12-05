@@ -90,6 +90,9 @@ int ECResMan::ResourceSource::GetReferenceCount()
 }
 
 // From src/Resources/0x004E6660_ECResMan_ResourceSource_ComesBefore.cpp
+// NOTE: Inverted DAOAddressLibrary name — semantically "SortsAfter": true when
+// this source sorts after `other` (higher priority number, higher sort rank, or
+// lexicographically smaller name).
 // FUNCTION: 0x004E6660
 int ECResMan::ResourceSource::ComesBefore(void *other)
 {

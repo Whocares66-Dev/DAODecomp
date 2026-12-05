@@ -53,7 +53,7 @@ class CTlkTable : public Messages::MessageObserver
     bool LoadTables(const ECBase::ECString &);
     static void __fastcall CreateGlobal(CClientExoApp *); // 0x005D64E0
     void SetGender(bool);
-    char tlkFlag;
+    char tlkFlag; // +0x1C: set by callers, never read in GetString lookup
     int reserved20;
     // +0x24: RemoveAt 0x004E4B10, InsertAt 0x004E56E0, s_default 0x00C2C0D0
     // (ECDynArray<TlkEntry>)

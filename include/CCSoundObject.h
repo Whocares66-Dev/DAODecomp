@@ -21,9 +21,15 @@ class CCSoundObject : public CCObject
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags); // slot 23, 0x007C21C0
     virtual void OnPositionChanged(void *position,
-                                   int flag);      // slot 31, 0x007C2010
-    virtual void OnOrientationChanged();           // slot 32, 0x007C2040
-    virtual void RemoveFromArea();                 // slot 63, 0x007C2710
+                                   int flag); // slot 31, 0x007C2010
+    virtual void OnOrientationChanged();      // slot 32, 0x007C2040
+    virtual void RemoveFromArea();            // slot 63, 0x007C2710
+    // Slot 80, 0x007C2090: virtual override of CCObject::SetActive(unsigned char)
+    // (must keep name SetActive to preserve vtable slot 80). Unlike CCObject::SetActive,
+    // this does NOT touch `active` (+0x4A0); semantically it is SetInWorld — it writes
+    // `inWorld` (+0x4A2) and creates/destroys `eventInstance` (called by
+    // CCArea::SetSoundsAndMusicActive). For the sound's active/playing toggle (+0x4A0),
+    // see the non-virtual overload SetActive(bool) below (0x007C2190).
     virtual void SetActive(unsigned char inWorld); // slot 80, 0x007C2090 (sets inWorld)
     virtual void RestoreState();                   // slot 86, folded Stub::NoOp 0x005BDCF0
     virtual CCSoundObject *AsSoundObject()         // CGameObject slot 16: Stub::ReturnThis 0x0079AF30

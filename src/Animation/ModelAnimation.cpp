@@ -444,7 +444,7 @@ void Animation::ModelAnimation::Load()
         clipLength = duration;
         isAdditive = ReadByteField(reader, Gff4::FieldId::AnimationIsAdditive, 0) != 0;
         isOverride = ReadByteField(reader, Gff4::FieldId::AnimationIsOverride, 0) != 0;
-        unitScale = ReadByteField(reader, Gff4::FieldId::AnimationIgnoreScale, 0) != 0;
+        ignoreScale = ReadByteField(reader, Gff4::FieldId::AnimationIgnoreScale, 0) != 0;
         overridePriority = ReadDwordField(reader, Gff4::FieldId::AnimationOverridePriority, 0);
         name.Assign(ReadStringField(reader, Gff4::FieldId::AnimationName, 0));
         Gff4::ListReader list;

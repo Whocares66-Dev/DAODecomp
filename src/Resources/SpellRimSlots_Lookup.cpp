@@ -4,6 +4,7 @@
 #include "SpellRimSlots.h"
 #include "CScriptEvent.h"
 #include "CCArea.h"
+#include "SharedCharacterStage.h"
 #include "CClientExoApp.h"
 #include "EC/ChunkManager.h"
 #include "IRoomLayout.h"
@@ -23,11 +24,14 @@ void __cdecl SpellRimSlots::OnScriptEvent(void *event)
     }
 }
 
+// NOTE: 0x00707020 and 0x00707040 are actually SharedCharacterStage methods
+// (accessing SharedCharacterStage::previousActiveArea at +0x6E8, past
+// sizeof(CCArea) == 0x6E8); kept on CCArea to match DAOAddressLibrary.
 // FUNCTION: 0x00707020
 void CCArea::RestorePreviousActive()
 {
     sceneActive = 0;
-    CCArea *prev = *reinterpret_cast<CCArea **>(reinterpret_cast<char *>(this) + 0x6E8);
+    CCArea *prev = static_cast<SharedCharacterStage *>(this)->previousActiveArea;
     if (prev != 0)
     {
         prev->SetSceneActive(true);
@@ -37,7 +41,7 @@ void CCArea::RestorePreviousActive()
 // FUNCTION: 0x00707040
 void CCArea::ActivateSavingPrevious()
 {
-    *reinterpret_cast<CCArea **>(reinterpret_cast<char *>(this) + 0x6E8) = g_clientExoApp->GetControlledCreatureArea();
+    static_cast<SharedCharacterStage *>(this)->previousActiveArea = g_clientExoApp->GetControlledCreatureArea();
     SetSceneActive(true);
     Math::Vector4f p;
     p.x = 0.0f;
