@@ -38,12 +38,12 @@ template <class T> class StringAllocator : public std::allocator<T>
     }
 };
 
-template <class T, class U> bool operator==(const StringAllocator<T> &, const StringAllocator<U> &)
+template <class T, class U> inline bool operator==(const StringAllocator<T> &, const StringAllocator<U> &)
 {
     return true;
 }
 
-template <class T, class U> bool operator!=(const StringAllocator<T> &, const StringAllocator<U> &)
+template <class T, class U> inline bool operator!=(const StringAllocator<T> &, const StringAllocator<U> &)
 {
     return false;
 }
