@@ -56,6 +56,7 @@ class ModelAnimationTree;
 class AnimationTask;
 struct BlendNode;
 struct ClipContribution;
+struct TrackCursor;
 class ProceduralController;
 } // namespace Animation
 
@@ -465,7 +466,7 @@ class Object : public Graphics::IAnimatable,
     Math::Vector4f boundsMax;                                           // +0x150
     ECBase::ECString textureVariant;                                    // +0x160
     ECBase::ECDynArray<Animation::ModelAnimationTree *> animationTrees; // +0x17C
-    ECBase::ECDynArray<unsigned __int64> clipKeyCursors;                // +0x18C (8-byte elements: resize 0x0054C880 in
+    ECBase::ECDynArray<Animation::TrackCursor> clipKeyCursors;          // +0x18C (8-byte elements: resize 0x0054C880 in
                                                                         // ClearAnimationArrays/TakeOverFrom)
     ECBase::ECDynArray<int> trackRowsInUse; // +0x19C (resize 0x005AE960, s_default 0x00C2A8D4)
     ECBase::ECDynArray<Animation::ProceduralController *>

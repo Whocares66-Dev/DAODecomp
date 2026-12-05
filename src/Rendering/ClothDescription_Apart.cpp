@@ -1,4 +1,10 @@
 
+#include <vector>
+namespace GraphicsStructures
+{
+class ClothAttachment;
+}
+template <> std::vector<GraphicsStructures::ClothAttachment>::~vector();
 #include "GraphicsStructures/ClothDescription.h"
 #include "Physics/MemoryStream.h"
 

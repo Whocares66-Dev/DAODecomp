@@ -10,7 +10,7 @@
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<ECInput::TypedCharacter> &v, unsigned int n)
 {
     v.resize(n);
 }
@@ -309,7 +309,8 @@ void ECInput::RawInputWin32::GetInputState(unsigned int *word, void *out)
 }
 
 // FUNCTION: 0x0087E9F0
-template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned short>::ReserveIfAboveSize(unsigned int n)
+template <>
+inline __declspec(noinline) void ECBase::ECDynArray<ECInput::TypedCharacter>::ReserveIfAboveSize(unsigned int n)
 {
     if (n > this->InlineSize())
     {
@@ -332,7 +333,7 @@ template __declspec(noinline) void std::vector<ECInput::Event>::push_back(const 
 template __declspec(noinline) void std::vector<ECInput::WindowKeyEvent>::push_back(const ECInput::WindowKeyEvent &);
 
 // FUNCTION: 0x0087EC60
-void ECInput::RawInputWin32::AddTypedCharacter(unsigned short character)
+void ECInput::RawInputWin32::AddTypedCharacter(TypedCharacter character)
 {
     typedCharacters.push_back(character);
 }
