@@ -105,20 +105,6 @@ GFxMovieRoot::DragState MakeEmptyDragState()
 extern void (GFxMovieRoot::*const EmitMovieRootSetDragState)(const GFxMovieRoot::DragState &) =
     &GFxMovieRoot::SetDragState;
 
-// Looks up a lazy class entry in GASGlobalContext (+0x278) by GASString (passed
-// by value).
-// From src/ThirdParty_Scaleform/0x00939010_FUN_00939010.cpp
-// FUNCTION: 0x00939010
-GASLazyClassFactory *GASGlobalContext::FindLazyClassFactory(GASString name) const
-{
-    GASStringHash<GASLazyClassFactory> *table =
-        reinterpret_cast<GASStringHash<GASLazyClassFactory> *>((char *)this + 0x278);
-    GASLazyClassFactory *entry = table->get_CaseCheck(name, true);
-    if (entry)
-        return entry;
-    return 0;
-}
-
 typedef GTL::ghash<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::container GFxEventHandlerSet;
 
 // The exe calls check_expand out of line here (0x0097F560, defined in GFxASCharacter.cpp).
@@ -4075,6 +4061,16 @@ void GFxMovieRoot::AddInvokeAlias(const GASString &alias, GFxCharacterHandle *pt
     pInvokeAliases->add(alias, info);
 }
 
+// The tags live in the loader's tag memory: they are destroyed, not freed.
+// FUNCTION: 0x0095BA00
+void GFxTimelineDef::Frame::DestroyTags()
+{
+    for (UInt i = 0; i < TagCount; i++)
+        pTagPtrList[i]->~GASExecuteTag();
+    pTagPtrList = 0;
+    TagCount = 0;
+}
+
 // FUNCTION: 0x00966FA0 GFxMovieRoot::IsKeyboardFocused
 
 // FUNCTION: 0x0097C0A0 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::StickyVarNode *,GASStringHashFunctor>::node_hashf> >::find_index_core<GASString>
@@ -4091,100 +4087,3 @@ extern void (GFxMovieRoot::*const EmitMovieRootGetDragState)(GFxMovieRoot::DragS
 // From src/ThirdParty_Scaleform/0x0097F170_FUN_0097F170.cpp
 // FUNCTION: 0x0097F170 std::ghash_set::add
 template void GFxEventHandlerSet::add<GFxEventHandlerNode>(const GFxEventHandlerNode &, size_t);
-
-// FUNCTION: 0x009D64C0
-UInt GFxMovieRoot::HandleKoreanIME(const GFxIMEEvent &imeEvent)
-{
-    if (!Imm32Dll.IsAvailable())
-    {
-        UInt32 errCode = Imm32Dll.GetErrorCode();
-        if (errCode)
-        {
-            GFxLog *plog = GetLog();
-            if (plog)
-                plog->LogError("Error: IMM32.DLL is not available, error code = 0x%X\n", errCode);
-            Imm32Dll.ResetErrorCode();
-        }
-        return HE_NotHandled;
-    }
-
-    if (imeEvent.IMEEvtType != GFxIMEEvent::IME_PreProcessKeyboard)
-    {
-        const GFxIMEWin32Event &winEvt = static_cast<const GFxIMEWin32Event &>(imeEvent);
-        HWND hWND = (HWND)winEvt.hWND;
-
-        if (((UInt)GetKeyboardLayout(0) & 0xFFFF) == 0x0412)
-        {
-            switch (winEvt.Message)
-            {
-            case WM_IME_ENDCOMPOSITION: {
-                GPtr<GFxASCharacter> pfocusedChar = GetFocusedCharacter();
-                if (pfocusedChar && pfocusedChar->GetObjectType() == GASObjectInterface::Object_TextField)
-                {
-                    GPtr<GFxEditTextCharacter> ptextField = static_cast<GFxEditTextCharacter *>(pfocusedChar.GetPtr());
-                    if (ptextField->IsIMEEnabled())
-                    {
-                        ptextField->SetWideCursor(false);
-                        ptextField->ClearCompositionString();
-                    }
-                }
-                return HE_NoDefaultAction;
-            }
-            case WM_IME_STARTCOMPOSITION: {
-                GPtr<GFxASCharacter> pfocusedChar = GetFocusedCharacter();
-                if (pfocusedChar && pfocusedChar->GetObjectType() == GASObjectInterface::Object_TextField)
-                {
-                    GPtr<GFxEditTextCharacter> ptextField = static_cast<GFxEditTextCharacter *>(pfocusedChar.GetPtr());
-                    if (ptextField->IsIMEEnabled())
-                    {
-                        ptextField->ReplaceText(L"", ptextField->GetBeginIndex(), ptextField->GetEndIndex());
-                        ptextField->CreateCompositionString();
-                    }
-                }
-                return HE_NoDefaultAction;
-            }
-            case WM_IME_COMPOSITION: {
-                GPtr<GFxASCharacter> pfocusedChar = GetFocusedCharacter();
-                if (pfocusedChar && pfocusedChar->GetObjectType() == GASObjectInterface::Object_TextField)
-                {
-                    GPtr<GFxEditTextCharacter> ptextField = static_cast<GFxEditTextCharacter *>(pfocusedChar.GetPtr());
-                    if (ptextField->IsIMEEnabled())
-                    {
-                        UPInt wp = winEvt.WParam;
-                        UPInt lp = winEvt.LParam;
-                        if (lp & GCS_RESULTSTR)
-                        {
-                            HIMC hIMC = Imm32Dll.ImmGetContext(hWND);
-                            DWORD dwSize = Imm32Dll.ImmGetCompositionStringW(hIMC, GCS_RESULTSTR, NULL, 0);
-                            wchar_t lpstr[20];
-                            LONG res = Imm32Dll.ImmGetCompositionStringW(hIMC, GCS_RESULTSTR, lpstr, dwSize);
-                            if (res != IMM_ERROR_NODATA && res != IMM_ERROR_GENERAL)
-                            {
-                                lpstr[dwSize / sizeof(wchar_t)] = 0;
-                                ptextField->SetWideCursor(false);
-                            }
-                            Imm32Dll.ImmReleaseContext(hWND, hIMC);
-                            ptextField->CommitCompositionString(lpstr);
-                        }
-                        if ((lp & CS_INSERTCHAR) && (lp & CS_NOMOVECARET))
-                        {
-                            wchar_t lpstr[2];
-                            lpstr[0] = (wchar_t)wp;
-                            lpstr[1] = 0;
-                            ptextField->SetWideCursor(true);
-                            UPInt caretPos = ptextField->GetCaretIndex();
-                            ptextField->SetCompositionStringPosition(caretPos);
-                            ptextField->SetCompositionStringText(lpstr, 1);
-                            ptextField->SetCursorInCompositionString(0);
-                        }
-                    }
-                }
-                return HE_NoDefaultAction;
-            }
-            case WM_IME_CHAR:
-                return HE_NoDefaultAction;
-            }
-        }
-    }
-    return HE_NotHandled;
-}

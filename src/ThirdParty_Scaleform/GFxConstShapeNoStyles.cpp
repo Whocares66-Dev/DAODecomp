@@ -11,10 +11,32 @@
 #include "gfx/GStroker.h"
 #include "gfx/GCompoundShape.h"
 #include "gfx/GFxScale9Grid.h"
+#include "gfx/GRenderer.h"
+#include <new>
 
 extern const double g_gfxDefaultScale;
 
 extern const float g_gfxDefaultCurveError;
+
+#pragma inline_depth(0)
+GRenderer::FillTexture *EmitGRenderer_FillTextureCtor(void *mem)
+{
+    return ::new (mem) GRenderer::FillTexture();
+}
+
+#pragma inline_depth()
+// FUNCTION: 0x00944410 GRenderer::FillTexture::FillTexture
+
+// From src/ThirdParty_Scaleform/0x00944420_FUN_00944420.cpp
+// FUNCTION: 0x00944420
+int __fastcall FUN_00944420(const char *value)
+{
+    if (*value != 'A' && *value != 'C')
+    {
+        return 0;
+    }
+    return 1;
+}
 
 // Evaluates a quadratic Bezier coordinate at t.
 // FUNCTION: 0x009445E0
@@ -226,6 +248,40 @@ bool GFxConstShapeNoStyles::vf08(const GFxShapeBase &other) const
     return IsEqualGeometryImpl(&other);
 }
 
+// From src/ThirdParty_Scaleform/0x009494E0_GFx_ReadFillStyles.cpp
+// FUNCTION: 0x009494E0
+static int GFx_ReadFillStyles(GTL::garray<GFxFillStyle> *stylesArg, GFxLoadProcess *pArg, GFxTagType tagTypeArg)
+{
+    UInt fillStyleCountVar = pArg->ReadU8();
+    if (tagTypeArg > GFxTag_DefineShape)
+    {
+        if (fillStyleCountVar == 0xFF)
+            fillStyleCountVar = pArg->ReadU16();
+    }
+    int offVar = pArg->Tell();
+
+    if (stylesArg)
+    {
+        pArg->LogParse("  GFx_ReadFillStyles: count = %d\n", fillStyleCountVar);
+
+        UInt baseIndexVar = (UInt)stylesArg->size();
+        if (fillStyleCountVar)
+            stylesArg->resize(baseIndexVar + fillStyleCountVar);
+        for (UInt iVar = 0; iVar < fillStyleCountVar; iVar++)
+        {
+            pArg->AlignStream();
+            (*stylesArg)[baseIndexVar + iVar].Read(pArg, tagTypeArg);
+        }
+    }
+    else if (fillStyleCountVar > 0)
+    {
+        pArg->LogError("Error: GFx_ReadFillStyles, trying to read %d fillstyles "
+                       "into no-style shape\n",
+                       fillStyleCountVar);
+    }
+    return offVar;
+}
+
 // FUNCTION: 0x009495E0
 static int GFx_ReadLineStyles(GTL::garray<GFxLineStyle> *stylesArg, GFxLoadProcess *pArg, GFxTagType tagTypeArg)
 {
@@ -266,38 +322,6 @@ static int GFx_ReadLineStyles(GTL::garray<GFxLineStyle> *stylesArg, GFxLoadProce
 void GFxConstShapeNoStyles::ComputeBound(GRectF *out) const
 {
     ComputeBoundImpl(out);
-}
-
-static int GFx_ReadFillStyles(GTL::garray<GFxFillStyle> *stylesArg, GFxLoadProcess *pArg, GFxTagType tagTypeArg)
-{
-    UInt fillStyleCountVar = pArg->ReadU8();
-    if (tagTypeArg > GFxTag_DefineShape)
-    {
-        if (fillStyleCountVar == 0xFF)
-            fillStyleCountVar = pArg->ReadU16();
-    }
-    int offVar = pArg->Tell();
-
-    if (stylesArg)
-    {
-        pArg->LogParse("  GFx_ReadFillStyles: count = %d\n", fillStyleCountVar);
-
-        UInt baseIndexVar = (UInt)stylesArg->size();
-        if (fillStyleCountVar)
-            stylesArg->resize(baseIndexVar + fillStyleCountVar);
-        for (UInt iVar = 0; iVar < fillStyleCountVar; iVar++)
-        {
-            pArg->AlignStream();
-            (*stylesArg)[baseIndexVar + iVar].Read(pArg, tagTypeArg);
-        }
-    }
-    else if (fillStyleCountVar > 0)
-    {
-        pArg->LogError("Error: GFx_ReadFillStyles, trying to read %d fillstyles "
-                       "into no-style shape\n",
-                       fillStyleCountVar);
-    }
-    return offVar;
 }
 
 // FUNCTION: 0x00949740

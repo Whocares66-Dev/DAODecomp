@@ -24,16 +24,6 @@ static __forceinline GFx_TagLoaderFunction FindSpriteTagLoader(UInt tag)
     return 0;
 }
 
-// The tags live in the loader's tag memory: they are destroyed, not freed.
-// FUNCTION: 0x0095BA00
-void GFxTimelineDef::Frame::DestroyTags()
-{
-    for (UInt i = 0; i < TagCount; i++)
-        pTagPtrList[i]->~GASExecuteTag();
-    pTagPtrList = 0;
-    TagCount = 0;
-}
-
 // FUNCTION: 0x0096AE60
 void GFxSpriteDef::Read(GFxLoadProcess *load, GFxResourceId characterId)
 {

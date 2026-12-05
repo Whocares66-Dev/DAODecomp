@@ -10,6 +10,7 @@
 #include "gfx/GFxFontManager.h"
 #include "gfx/GFxShape.h"
 #include "gfx/GFxShapeCharacterDef.h"
+#include "gfx/GFxConstShapeCharacterDef.h"
 
 typedef GTL::ghash_uncached<GFxResourceId, GFxResourceHandle, GFxResourceId::HashOp>::container MovieResourceSet;
 
@@ -369,6 +370,20 @@ GASExecuteTag::~GASExecuteTag()
 // FUNCTION: 0x00918270 GFxLoadProcess::ReportProgress
 
 // FUNCTION: 0x00918300 GFxMovieDataDef::`scalar deleting destructor'
+
+// FUNCTION: 0x00918320
+GRectF GFxShapeCharacterDef::GetRectBoundsLocal() const
+{
+    GRectF bounds;
+    shape.vf01_00948970(&bounds);
+    return bounds;
+}
+
+// FUNCTION: 0x00918370
+GRectF GFxConstShapeCharacterDef::GetBoundsLocal() const
+{
+    return shape.Bound;
+}
 
 // FUNCTION: 0x00918700
 void GFxInitImportActions::Execute(GFxSprite *mArg)

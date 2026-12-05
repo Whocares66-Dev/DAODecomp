@@ -61,6 +61,22 @@ GFxMovieRoot *GASEnvironment::GetMovieRoot() const
     return Target->GetMovieRoot();
 }
 
+// FUNCTION: 0x009317B0
+void GASObjectInterface::Set__constructor__(GASStringContext *context, const GASFunctionRef &constructor)
+{
+    SetMemberRaw(context, context->GetBuiltin(GASBuiltin___constructor__), GASValue(constructor),
+                 GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete);
+}
+
+// FUNCTION: 0x00931810
+GASFunctionRef GASObjectInterface::Get_constructor(GASStringContext *context)
+{
+    GASValue value;
+    if (GetMemberRaw(context, context->GetBuiltin(GASBuiltin_constructor), &value))
+        return value.ToFunction(0);
+    return 0;
+}
+
 // FUNCTION: 0x009333B0
 GASObjectInterface *GASWithStackEntry::GetObjectInterface() const
 {
@@ -457,6 +473,20 @@ void GASEnvironment::RecursionGuardEnd(RecursionType typeArg, const void *trArg)
     }
     else
         GASSERT(0);
+}
+
+// Looks up a lazy class entry in GASGlobalContext (+0x278) by GASString (passed
+// by value).
+// From src/ThirdParty_Scaleform/0x00939010_FUN_00939010.cpp
+// FUNCTION: 0x00939010
+GASLazyClassFactory *GASGlobalContext::FindLazyClassFactory(GASString name) const
+{
+    GASStringHash<GASLazyClassFactory> *table =
+        reinterpret_cast<GASStringHash<GASLazyClassFactory> *>((char *)this + 0x278);
+    GASLazyClassFactory *entry = table->get_CaseCheck(name, true);
+    if (entry)
+        return entry;
+    return 0;
 }
 
 // FUNCTION: 0x009391B0
@@ -1064,6 +1094,71 @@ bool GASEnvironment::GetVariableRaw(const GetVarParams *pparams) const
     return false;
 }
 
+// FUNCTION: 0x0093D7E0
+bool GASEnvironment::GetVariable(const GASString &varname, GASValue *presult,
+                                 const GTL::garray<GASWithStackEntry> *pwithStack, GFxASCharacter **ppnewTarget,
+                                 GASValue *powner, UInt excludeFlags) const
+{
+    bool result;
+    {
+        GetVarParams params;
+        params.pVarName = &varname;
+        params.pResult = presult;
+        params.pWithStack = pwithStack;
+        params.ppLastTarget = ppnewTarget;
+        params.pOwner = powner;
+        params.ExcludeFlags = excludeFlags;
+        result = GetVariable(&params);
+    }
+    if (result && presult->IsProperty())
+    {
+        GASObjectInterface *pthisObj = NULL;
+        GPtr<GFxASCharacter> pthisChar;
+        GASValue thisVal;
+        GetVarParams params;
+        params.pVarName = &GetBuiltin(GASBuiltin_this);
+        params.pResult = &thisVal;
+        params.pWithStack = pwithStack;
+        params.ppLastTarget = NULL;
+        params.pOwner = NULL;
+        params.ExcludeFlags = 0;
+        if (GetVariableRaw(&params))
+        {
+            pthisObj = thisVal.ToObject(this);
+            pthisChar = thisVal.ToASCharacter(this);
+        }
+        else
+            pthisChar = Target;
+        presult->GetPropertyValue(const_cast<GASEnvironment *>(this),
+                                  pthisChar ? static_cast<GASObjectInterface *>(pthisChar.GetPtr()) : pthisObj,
+                                  presult);
+    }
+    else if (presult->IsResolveHandler())
+    {
+        GASObjectInterface *pthisObj = NULL;
+        GPtr<GFxASCharacter> pthisChar;
+        GASValue thisVal;
+        if (GetVariable(GetBuiltin(GASBuiltin_this), &thisVal, pwithStack))
+        {
+            pthisObj = thisVal.ToObject(this);
+            pthisChar = thisVal.ToASCharacter(this);
+        }
+        else
+            pthisChar = Target;
+        GASFunctionRef resolveHandler = presult->ToResolveHandler();
+        GASEnvironment *env = const_cast<GASEnvironment *>(this);
+        env->Push(varname);
+        presult->SetUndefined();
+        {
+            GASFnCall fn(presult, pthisChar ? static_cast<GASObjectInterface *>(pthisChar.GetPtr()) : pthisObj, env, 1,
+                         env->GetTopIndex());
+            resolveHandler.Invoke(fn);
+        }
+        env->Drop1();
+    }
+    return result;
+}
+
 // Resolves and invokes a named method.
 // From src/ThirdParty_Scaleform/0x0093DC70_FUN_0093DC70.cpp
 // FUNCTION: 0x0093DC70
@@ -1215,21 +1310,3 @@ extern bool (*const EmitGAS_Invoke)(const char *, GASValue *, GASObjectInterface
                                     int) = &GAS_Invoke;
 
 // FUNCTION: 0x0096C8C0 GASEnvironment::`scalar deleting destructor'
-
-// From src/ThirdParty_Scaleform/0x00980FA0_FUN_00980FA0.cpp
-// FUNCTION: 0x00980FA0 GASEnvironment::CallTop
-extern GASValue (GASEnvironment::*const EmitEnvCallTop)(int) const = &GASEnvironment::CallTop;
-
-// From src/ThirdParty_Scaleform/0x00981490_FUN_00981490.cpp
-// FUNCTION: 0x00981490
-void GASEnvironment::AddFrameBarrier()
-{
-    LocalFrames.push_back(0);
-}
-
-// From src/ThirdParty_Scaleform/0x009814D0_FUN_009814D0.cpp
-// FUNCTION: 0x009814D0
-void GASEnvironment::CallPush(const GASFunctionObject *funcObjArg)
-{
-    CallStack.Push(GPtr<GASFunctionObject>(const_cast<GASFunctionObject *>(funcObjArg)));
-}
