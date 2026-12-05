@@ -122,16 +122,20 @@ static __forceinline PartyTacticEntry **ElementAt(void *list, unsigned int idx)
 
 template __declspec(noinline) void std::vector<TacticArray>::resize(unsigned int);
 
-template __declspec(noinline) std::vector<TacticArray>::vector(const std::vector<TacticArray> &);
-
-template <> __forceinline ECBase::ECDynArray<TacticArray>::ECDynArray(unsigned count) : std::vector<TacticArray>(count)
+// FUNCTION: 0x007B0F10
+template <>
+inline __declspec(noinline) ECBase::ECDynArray<TacticArray>::ECDynArray(const ECBase::ECDynArray<TacticArray> &other)
 {
+    ECDynArrayCopyAssign(*this, other);
 }
 
-template <>
-__forceinline ECBase::ECDynArray<TacticArray>::ECDynArray(const ECBase::ECDynArray<TacticArray> &other)
-    : std::vector<TacticArray>(other)
+// FUNCTION: 0x004D9100
+template <> inline __declspec(noinline) ECBase::ECDynArray<TacticArray>::ECDynArray(unsigned int count)
 {
+    if (count > 0)
+    {
+        ECDynArrayResizeDefault(*this, count);
+    }
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<PartyTactics, DirtyPresetMessage, &PartyTactics::HandleMessage>
