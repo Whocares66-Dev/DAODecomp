@@ -115,6 +115,34 @@ unsigned int CProjectileManager::PickTargetHook(int result)
     return *p->At(idx);
 }
 
+// Folded with FixedArray<unsigned int>::Resize (0x007CB2F0).
+template <> inline __declspec(noinline) void FixedArray<int>::Resize(unsigned int count)
+{
+    if (count > 0)
+    {
+        int *dst = new int[count]();
+        unsigned int n = this->count;
+        if (count < this->count)
+            n = count;
+        unsigned int i = 0;
+        if (n > 0)
+        {
+            do
+            {
+                dst[i] = Data()[i];
+                ++i;
+            } while (i < n);
+        }
+        ::operator delete(data);
+        data = dst;
+        this->count = count;
+    }
+    else
+    {
+        Free();
+    }
+}
+
 // From src/Game/0x00679840_CProjectileManager_InitTargetHookTables.cpp
 // FUNCTION: 0x00679840
 void CProjectileManager::InitTargetHookTables()

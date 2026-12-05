@@ -239,9 +239,9 @@ done:
     return result;
 }
 
-// FUNCTION: 0x00649CF0 ClientAIMaster::InsertListElementAfter<void *>
-template ECBase::ECList<void *>::Cursor ClientAIMaster::InsertListElementAfter<void *>(
-    void *const &, const ECBase::ECList<void *>::Cursor &);
+// FUNCTION: 0x00649CF0 ClientAIMaster::InsertListElementAfter<CAIEvent *>
+template ECBase::ECList<CAIEvent *>::Cursor ClientAIMaster::InsertListElementAfter<CAIEvent *>(
+    CAIEvent *const &, const ECBase::ECList<CAIEvent *>::Cursor &);
 
 // FUNCTION: 0x00649E40
 int ClientAIMaster::AddEventNow(int day, int time, int caller, int target, int kind, void *state)
