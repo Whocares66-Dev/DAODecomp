@@ -692,7 +692,7 @@ unsigned int CCCreatureStats::GetAutoLevelUp()
 // FUNCTION: 0x0071A210
 unsigned int CCCreatureAppearance::GetRestrictionGroup()
 {
-    void *entry = reinterpret_cast<TwoDimArrayCache *>(&g_appearanceCache)->GetEntry(restrictionKey);
+    void *entry = g_appearanceCache.GetEntry(restrictionKey);
     return static_cast<AppearanceCache::AppearanceEntry *>(entry)->i9C.v;
 }
 

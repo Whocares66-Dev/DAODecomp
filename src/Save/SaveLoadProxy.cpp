@@ -538,17 +538,14 @@ void HeroInfo::ReadMetaName(Gff4::StructReader reader, ECBase::ECString *dest)
 // FUNCTION: 0x006CC130
 void SaveLoadProxy::ReadMetaAreaName(Gff4::StructReader reader, void *dest)
 {
-    ECStringStorage def(L"");
-    *static_cast<ECBase::ECString *>(dest) = reader.ReadWStringById(Gff4::FieldId::SavegameMetaAreaName, def.value());
+    *static_cast<ECBase::ECString *>(dest) = reader.ReadWStringById(Gff4::FieldId::SavegameMetaAreaName, L"");
 }
 
 // From src/Save/0x006CC1D0_SaveLoadProxy_ReadMetaSaveName.cpp
 // FUNCTION: 0x006CC1D0
 void SaveLoadProxy::ReadMetaSaveName(Gff4::StructReader reader, void *dest)
 {
-    ECStringStorage defaultText(L"");
-    *static_cast<ECBase::ECString *>(dest) =
-        reader.ReadWStringById(Gff4::FieldId::SavegameMetaSaveName, defaultText.value());
+    *static_cast<ECBase::ECString *>(dest) = reader.ReadWStringById(Gff4::FieldId::SavegameMetaSaveName, L"");
 }
 
 // From src/Save/0x006CC270_SaveLoadProxy_ReadMetaStoryText.cpp
@@ -746,9 +743,9 @@ SaveFileInfo::SaveFileInfo(int slotValue, int saveTypeValue, unsigned int low, u
 // FUNCTION: 0x006CCF30
 HeroInfo::HeroInfo(ECBase::ECString name, unsigned __int64 time)
     : timestampLow(static_cast<unsigned int>(time)), timestampHigh(static_cast<int>(time >> 32)), m60(0),
-      m70(ECBase::ECString()), m98(name), mB4(reinterpret_cast<const TlkString &>(LocString())), mE8(0),
-      mF8(reinterpret_cast<const TlkString &>(LocString())), m12C(reinterpret_cast<const TlkString &>(LocString())),
-      m160(reinterpret_cast<const TlkString &>(LocString())), m194(ECBase::ECString()), m1BC(ECBase::ECString()),
+      m70(ECBase::ECString()), m98(name), mB4(static_cast<const TlkString &>(LocString())), mE8(0),
+      mF8(static_cast<const TlkString &>(LocString())), m12C(static_cast<const TlkString &>(LocString())),
+      m160(static_cast<const TlkString &>(LocString())), m194(ECBase::ECString()), m1BC(ECBase::ECString()),
       m1E4(ECBase::ECString()), m20C(ECBase::ECString())
 {
     AddNamedMember(L"Level", &m60);
@@ -919,24 +916,14 @@ void SaveLoadProxy::ClearSaves()
     saveFileList.NotifyObservers();
 }
 
-union SaveTimeFields {
-    unsigned __int64 value;
-    __int64 signedValue;
-    struct
-    {
-        unsigned int low;
-        int high;
-    };
-};
-
 // From src/Save/0x006CF550_SaveLoadProxy_AddSaveFileInfo.cpp
 // FUNCTION: 0x006CF550
 void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString &fileName, unsigned __int64 timeVal,
                                     Gff4::StructReader meta, const ECBase::ECString &screenshotPath)
 {
     SmartData::Attribute<int> &saveMode = mode;
-    const SaveTimeFields &time = reinterpret_cast<const SaveTimeFields &>(timeVal);
-    SaveFileInfo *info = new SaveFileInfo(number, kind, time.low, (unsigned int)time.high, screenshotPath);
+    SaveFileInfo *info = new SaveFileInfo(number, kind, static_cast<unsigned int>(timeVal),
+                                          static_cast<unsigned int>(timeVal >> 32), screenshotPath);
     SaveFileInfo *selected = info;
 
     ECBase::ECString prefix, separator;
@@ -987,13 +974,13 @@ void SaveLoadProxy::AddSaveFileInfo(int number, int kind, const ECBase::ECString
                                  prefix != &g_emptyString ? WideText(separator) : L"", WideText(fileName));
     }
 
-    DateTimeLocalization::FormatDateAndTime(time.value, selected->lastPlayed.GetValueAddress());
+    DateTimeLocalization::FormatDateAndTime(timeVal, selected->lastPlayed.GetValueAddress());
     ECBase::ECDynArray<SaveFileInfo *> &saves = *saveFileList.GetValueAddress();
     unsigned int count = saves.InlineSize();
     for (unsigned int i = 0; i < count; ++i)
     {
         SaveFileInfo *existing = saves[i];
-        if (time.signedValue > *reinterpret_cast<const __int64 *>(&existing->keyLow))
+        if (static_cast<__int64>(timeVal) > *reinterpret_cast<const __int64 *>(&existing->keyLow))
         {
             saves.InsertAt(info, i);
             return;

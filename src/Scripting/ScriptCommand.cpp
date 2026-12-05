@@ -550,11 +550,6 @@ static __forceinline Vector3 *AsVector3(Math::Vector4f *v)
     return reinterpret_cast<Vector3 *>(v);
 }
 
-static __forceinline const Vector3 *AsConstVector3(const Math::Vector4f *v)
-{
-    return reinterpret_cast<const Vector3 *>(v);
-}
-
 struct RawScriptVariableKey
 {
     unsigned storage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
@@ -641,31 +636,6 @@ extern CVirtualMachine *g_pVirtualMachine;
 
 extern const unsigned int DAT_00AF046C;
 
-// The verified declaration omits the existing default constructor entry point.
-#pragma warning(disable : 4483)
-
-extern "C" void __cdecl __identifier("??0ECString@ECBase@@QAE@XZ")(void *);
-
-typedef void(__thiscall *WideStringDefaultCtor)(void *);
-
-class LocalLocationName
-{
-  public:
-    __forceinline LocalLocationName()
-    {
-        reinterpret_cast<WideStringDefaultCtor>(&__identifier("??0ECString@ECBase@@QAE@XZ"))(storage);
-    }
-    __forceinline ~LocalLocationName()
-    {
-        get()->~ECString();
-    }
-    __forceinline ECBase::ECString *get()
-    {
-        return reinterpret_cast<ECBase::ECString *>(storage);
-    }
-    wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
-};
-
 struct CCommandRec
 {
     int unk0;
@@ -743,8 +713,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 // The script ABI consumes the integer result of slot zero (vf00 in the header).
 __forceinline int GetPropertyType(CreatureProperty *property)
 {
-    typedef int(__thiscall * PropertyTypeGetter)(CreatureProperty *);
-    return (**reinterpret_cast<PropertyTypeGetter **>(property))(property);
+    return property->vf00();
 }
 
 #include "FilteredGroupedItemView.h"
@@ -1417,10 +1386,7 @@ int ScriptCommand::GETM2DAROWS(int, int argc)
     }
     if (table != 0)
     {
-        // Slot 0x14 returns the row count in the game ABI.
-        typedef int(__thiscall * RowCount)(C2DASource *);
-        C2DASource *source = reinterpret_cast<C2DASource *>(table);
-        value = (*reinterpret_cast<RowCount **>(source))[5](source);
+        value = table->vf14();
     }
     if (g_pVirtualMachine->StackPushInteger(value) == 0)
         return VMError::StackOverflow;
@@ -1693,8 +1659,8 @@ int ScriptCommand::SETORIENTATION(int, int)
             {
                 if (p->AsObject() != 0)
                 {
-                    Vector3 *normalized = Vector3::Normalized(AsVector3(&tmp), AsConstVector3(&v));
-                    v.v = _mm_load_ps(&normalized->x);
+                    Math::Vector4f *normalized = Vector3::Normalized(&tmp, &v);
+                    v.v = normalized->v;
                     p->SetOrientation(&v.v);
                 }
             }
@@ -1834,8 +1800,8 @@ int ScriptCommand::SETFACINGPOSITION(int, int)
     if (co->AsObject() == 0)
         return 0;
     *(__m128 *)&diff = _mm_sub_ps(*(__m128 *)&pos, *(__m128 *)&co->position);
-    n = Vector3::Normalized(AsVector3(&tmp), AsConstVector3(&diff));
-    *(__m128 *)&diff = *(__m128 *)n;
+    Math::Vector4f *norm = Vector3::Normalized(&tmp, &diff);
+    diff.v = norm->v;
     SetFacing(co, AsVector3(&diff));
     return 0;
 }
@@ -1872,8 +1838,8 @@ int ScriptCommand::SETFACINGOBJECT(int, int argc)
             __m128 d = _mm_sub_ps(_mm_load_ps(&other->position.x), _mm_load_ps(&self->position.x));
             _mm_store_ps(&v.x, d);
             Math::Vector4f tmp;
-            Vector3 *n = Vector3::Normalized(AsVector3(&tmp), AsConstVector3(&v));
-            _mm_store_ps(&v.x, _mm_load_ps(&n->x));
+            Math::Vector4f *n = Vector3::Normalized(&tmp, &v);
+            v.v = n->v;
             if (flag == 0)
             {
                 tmp.x = -v.x;
@@ -1922,7 +1888,7 @@ int ScriptCommand::GETANGLEBETWEENOBJECTS(int, int)
         pair.dir.x = p1->orientation.x;
         pair.dir.y = p1->orientation.y;
         pair.dir.z = p1->orientation.z;
-        Vector3::Normalized(AsVector3(&pair.pa), AsConstVector3(&pair.pb));
+        Vector3::Normalized(&pair.pa, &pair.pb);
         angle = Vector3::SignedAngleBetween(&pair.dir, &pair.pa) + 180.0;
     }
     return g_pVirtualMachine->StackPushFloat(angle) ? 0 : Scripting::VMError::StackOverflow;
@@ -2499,7 +2465,7 @@ int ScriptCommand::GETLOCALLOCATION(int, int)
 // FUNCTION: 0x00656D60
 int ScriptCommand::SETLOCALLOCATION(int, int)
 {
-    LocalLocationName name;
+    ECBase::ECString name;
     unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
     ScriptVariableKey &key = *reinterpret_cast<ScriptVariableKey *>(keyStorage);
     int id;
@@ -2508,7 +2474,7 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
     {
         return -639;
     }
-    if (g_pVirtualMachine->StackPopString(name.get()) == 0)
+    if (g_pVirtualMachine->StackPopString(&name) == 0)
     {
         return -639;
     }
@@ -2541,7 +2507,7 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
 
         if (self != 0)
         {
-            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), name.get(), 1);
+            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             self->ForScript_SetLocalLocation(&key, (CScriptLocation *)loc, 0, true);
         }
     }
@@ -4876,7 +4842,7 @@ int ScriptCommand::GETFACINGFROMLOCATION(int, int)
     tmp.y = obj->orientation.y;
     tmp.z = obj->orientation.z;
     Math::Vector4f n;
-    Vector3::Normalized(reinterpret_cast<Vector3 *>(&n), reinterpret_cast<const Vector3 *>(&tmp));
+    Vector3::Normalized(&n, &tmp);
     n.y = n.y * -1.0;
     float angle = Vector3::ToAngle(reinterpret_cast<const Vector3 &>(n));
     if (g_pVirtualMachine->StackPushFloat(angle) == 0)
@@ -4949,8 +4915,7 @@ int ScriptCommand::SETLOCATIONORIENTATION(int, int)
     if (g_pVirtualMachine->StackPopVector(&v.x) == 0)
         return -639;
     Math::Vector4f n;
-    v.v = *reinterpret_cast<const __m128 *>(
-        Vector3::Normalized(reinterpret_cast<Vector3 *>(&n), reinterpret_cast<const Vector3 *>(&v)));
+    v.v = Vector3::Normalized(&n, &v)->v;
     obj->orientation.simd = v.v;
     if (g_pVirtualMachine->StackPushEngineStructure(1, obj) == 0)
         return -638;
@@ -9008,13 +8973,13 @@ int ScriptCommand::REQUESTTARGET(int, int argc)
     if (gm == ScriptConst::GM_EXPLORE)
     {
         GameModeController *controller = g_clientExoApp->gameModeController;
-        GameModeExplore *ex = reinterpret_cast<GameModeExplore *>(controller->modes[ScriptConst::GM_EXPLORE]);
+        GameModeExplore *ex = static_cast<GameModeExplore *>(controller->modes[ScriptConst::GM_EXPLORE]);
         ex->BeginScriptTargeting(a0, a1, a2, a3, selfId, a5, s);
     }
     else if (gm == ScriptConst::GM_COMBAT)
     {
         GameMode **modes = g_clientExoApp->gameModeController->modes;
-        GameModeExplore *ex = reinterpret_cast<GameModeExplore *>(modes[ScriptConst::GM_COMBAT]);
+        GameModeExplore *ex = static_cast<GameModeExplore *>(modes[ScriptConst::GM_COMBAT]);
         ex->BeginScriptTargeting(a0, a1, a2, a3, selfId, a5, s);
     }
     return 0;

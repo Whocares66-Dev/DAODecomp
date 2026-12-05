@@ -7485,11 +7485,15 @@ void CCCreature::CreateMeleeRings()
     float f10 = 0.0f;
     float f14 = 0.0f;
     float f18 = 0.0f;
-    unsigned char b19 = 0;
+    union {
+        unsigned char byte;
+        bool flag;
+    } b19;
+    b19.byte = 0;
     g_rules->GetFloat(2, appearanceType, 0x6b668b36, &f10);
     g_rules->GetFloat(2, appearanceType, 0x126d9f8a, &f14);
     g_rules->GetFloat(2, appearanceType, 0xed58b0c9, &f18);
-    g_rules->GetBool(2, appearanceType, 0x7acd13ee, &b19);
+    g_rules->GetBool(2, appearanceType, 0x7acd13ee, &b19.byte);
 
     lo = -s_meleeRingOffsetLimit;
     double old = f18;
@@ -7507,7 +7511,7 @@ void CCCreature::CreateMeleeRings()
     r->BuildPlaces();
     r->SetDisabledArc(f10, f14);
     r->offset = f18;
-    reinterpret_cast<unsigned char &>(r->updateAlways) = b19;
+    r->updateAlways = b19.flag;
 
     do
     {
@@ -7523,13 +7527,13 @@ void CCCreature::CreateMeleeRings()
             t->GetFloatByRowId(appearanceType, 0xae283c02, &fc);
             t->GetFloatByRowId(appearanceType, 0x6b668b36, &f10);
             t->GetFloatByRowId(appearanceType, 0x126d9f8a, &f14);
-            t->GetBoolByRowId(appearanceType, 0x7acd13ee, &b19);
+            t->GetBoolByRowId(appearanceType, 0x7acd13ee, &b19.byte);
             r = rings->At(i + 1);
             r->radius = fc + 1.2000000476837158;
             r->countIndex = 0;
             r->BuildPlaces();
             r->SetDisabledArc(f10, f14);
-            reinterpret_cast<unsigned char &>(r->updateAlways) = b19;
+            r->updateAlways = b19.flag;
             r->crustId = crust;
         }
         i = i + 1;
@@ -7922,7 +7926,7 @@ unsigned short Gff4::BlockRef::GetUInt16(int fieldId, short *defaultValue)
     if (field != 0)
     {
         return block->ReadUInt16Checked(blockOffset + GetFieldOffset(field),
-                                        reinterpret_cast<const TypeWord &>(field->typeWord));
+                                        Gff4::TypeWord(static_cast<int>(field->typeWord)));
     }
     return *defaultValue;
 }
@@ -8194,7 +8198,12 @@ void CCCreature::SteerDrive(float heading, float a, float b, unsigned int flag)
         arr->SetFlag(2, 1);
         return;
     }
-    QueueDriveCommand(heading, a, b, *reinterpret_cast<const bool *>(&flag));
+    union {
+        int i;
+        bool b;
+    } flagVal;
+    flagVal.i = flag;
+    QueueDriveCommand(heading, a, b, flagVal.b);
 }
 
 // From src/Game/0x006ADE40_CCCreature_TurnToAngle.cpp
@@ -8842,11 +8851,10 @@ void CCCreature::UpdateControllerExtents()
     bool changed;
     bool overlaps;
     Physics::PhysicsScene *scene;
-    typedef int(__thiscall * ControllerQuery)(Physics::PhysicsControllerCapsule *);
     __declspec(align(16)) Math::Vector4f tmp;
 
     if (((controllerRadius != -1.0f) || (controllerHeight != -1.0f)) && (physicsController != 0) &&
-        ((*reinterpret_cast<ControllerQuery **>(physicsController))[2](physicsController) == 0))
+        (physicsController->vf08() == 0))
     {
         pc = physicsController;
         initialRadius = pc->GetRadius();
@@ -8947,24 +8955,15 @@ void CCCreature::UpdateControllerExtents()
     }
 }
 
-// NONMATCHING: 9 bytes differ; VC8 swaps esi/edi between loop index and ClassRank* when SmartData::Attribute<unsigned int>::Get stays inline in CCCreature.cpp
 // FUNCTION: 0x006B1560
 int CCCreature::ForScript_GetClassRank(int classId)
 {
     ECBase::ECDynArray<ClassRank *> list(*classRanks.GetValueAddress());
-    ClassRank **first = static_cast<ClassRank **volatile &>(list.RawFirstRef());
-    unsigned int count;
-    if (!first)
-        count = 0;
-    else
-        count = (unsigned int)(list.RawLast() - first);
-    ClassRank *p;
+    unsigned int count = list.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        p = *(first && i < (unsigned int)(list.RawLast() - first)
-                  ? first + (i < (unsigned int)(list.RawLast() - first) ? i : 0)
-                  : &ECBase::ECDynArray<ClassRank *>::s_default);
-        if (p && p->classId.Get() == (unsigned int)classId)
+        ClassRank *p = list[i];
+        if (p != 0 && p->classId.Get() == (unsigned int)classId)
         {
             return (int)p->rank.Get();
         }
@@ -14503,8 +14502,14 @@ int CCCreature::RebuildAppearanceFromEquipment()
 // FUNCTION: 0x006C1E00
 int CCCreature::LoadAppearance(int a, int b, int c, int d)
 {
-    SetAppearance(reinterpret_cast<CAppearance *>(a), reinterpret_cast<const bool &>(b),
-                  reinterpret_cast<const bool &>(c), reinterpret_cast<const bool &>(d));
+    union {
+        int i;
+        bool flag;
+    } fb, fc, fd;
+    fb.i = b;
+    fc.i = c;
+    fd.i = d;
+    SetAppearance(reinterpret_cast<CAppearance *>(a), fb.flag, fc.flag, fd.flag);
     return 1;
 }
 

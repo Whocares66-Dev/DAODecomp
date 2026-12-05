@@ -546,11 +546,6 @@ static __forceinline float Range(float &t, const double &hi, const double &lo)
     return t;
 }
 
-struct Vec2f
-{
-    float x, y;
-};
-
 namespace Geometry
 {
 bool SegmentIntersection2D(const float *p0, const float *p1, const float *q0, const float *q1, float *out);
@@ -805,13 +800,6 @@ __forceinline ECBase::ECDynArray<unsigned int> *GetRuneArrayOpaque(
     return reinterpret_cast<RuneAttrOpaque *>(&attr)->GetValueAddress();
 }
 
-typedef SmartData::Attribute<int, SmartData::PointerMemberLookup> IntAttrOpaque;
-
-__forceinline int GetIntAttrOpaque(SmartData::Attribute<int> &attr)
-{
-    return reinterpret_cast<IntAttrOpaque *>(&attr)->Get();
-}
-
 __forceinline void PushBackInt(ECBase::ECDynArray<int> &v, const int &val)
 {
     if (v.InlineSize() < v.capacity())
@@ -865,12 +853,11 @@ __forceinline unsigned ReadDword(Gff4::BlockRef *source, unsigned id, unsigned i
     return source->GetRawDword(id, &storage);
 }
 
-__forceinline bool ReadByte(Gff4::BlockRef *source, unsigned id, unsigned initial, unsigned &storage)
+template <class U> __forceinline bool ReadByte(Gff4::BlockRef *source, unsigned id, unsigned initial, U &storage)
 {
-    storage = initial;
-    unsigned char *byte = reinterpret_cast<unsigned char *>(&storage);
-    *byte = source->GetUInt8(id, byte) != 0;
-    return *reinterpret_cast<bool *>(&storage);
+    storage.word = initial;
+    storage.byte = source->GetUInt8(id, &storage.byte) != 0;
+    return storage.flag;
 }
 
 __forceinline CResRef MakeResRef(const ECBase::ECString *name)
@@ -936,22 +923,17 @@ void CCPlaceable::ReleaseAnimationState()
 bool Geometry::SegmentIntersection2D(const float *p0f, const float *p1f, const float *q0f, const float *q1f,
                                      float *outf)
 {
-    const Vec2f *p0 = reinterpret_cast<const Vec2f *>(p0f);
-    const Vec2f *p1 = reinterpret_cast<const Vec2f *>(p1f);
-    const Vec2f *q0 = reinterpret_cast<const Vec2f *>(q0f);
-    const Vec2f *q1 = reinterpret_cast<const Vec2f *>(q1f);
-    Vec2f *out = reinterpret_cast<Vec2f *>(outf);
-    double qy = q1->y - q0->y;
-    double px = p1->x - p0->x;
-    double py = p1->y - p0->y;
-    double qx = q1->x - q0->x;
+    double qy = q1f[1] - q0f[1];
+    double px = p1f[0] - p0f[0];
+    double py = p1f[1] - p0f[1];
+    double qx = q1f[0] - q0f[0];
     float den = px * qy - qx * py;
     if (den == 0.0f)
     {
         return false;
     }
-    double dy = p0->y - q0->y;
-    double dx = p0->x - q0->x;
+    double dy = p0f[1] - q0f[1];
+    double dx = p0f[0] - q0f[0];
     float numT = dy * qx - dx * qy;
     float t = numT / den;
     float numU = dy * px - dx * py;
@@ -960,8 +942,8 @@ bool Geometry::SegmentIntersection2D(const float *p0f, const float *p1f, const f
     {
         return false;
     }
-    out->x = p0->x + t * px;
-    out->y = p0->y + t * (p1->y - p0->y);
+    outf[0] = p0f[0] + t * px;
+    outf[1] = p0f[1] + t * (p1f[1] - p0f[1]);
     return true;
 }
 
@@ -2938,12 +2920,12 @@ void CCPlaceable::RemoveFromArea()
 
 bool CCObject::IsPickable()
 {
-    return *reinterpret_cast<const bool *>(&interactive);
+    return interactive != 0;
 }
 
 bool CCObject::IsUsableNow()
 {
-    return *reinterpret_cast<const bool *>(&interactive);
+    return interactive != 0;
 }
 
 bool CCObject::InMeleeReach(CCCreature *, Math::Vector4f *)
@@ -5225,7 +5207,11 @@ int CCItem::LoadFromStruct(void *sourceArg)
     Gff4::BlockRef *source = (Gff4::BlockRef *)sourceArg;
     struct
     {
-        unsigned word;
+        union {
+            unsigned word;
+            unsigned char byte;
+            bool flag;
+        } low;
         unsigned short pad4; // Spacing between the two address-taken defaults in the frame.
         unsigned char pad6;
         unsigned char byte;
@@ -5284,10 +5270,10 @@ int CCItem::LoadFromStruct(void *sourceArg)
                 for (unsigned i = 0; i < lists.properties.GetListCount(); ++i)
                 {
                     unsigned property = lists.properties.GetListElementDword(i);
-                    defaults.word = lists.powers.GetListElementDword(i);
+                    defaults.low.word = lists.powers.GetListElementDword(i);
                     unsigned effect = lists.effects.GetListElementDword(i);
                     unsigned vfx = lists.vfx.GetListElementDword(i);
-                    AddProperty(property, defaults.word, effect, vfx);
+                    AddProperty(property, defaults.low.word, effect, vfx);
                 }
             }
         }
@@ -5303,34 +5289,34 @@ int CCItem::LoadFromStruct(void *sourceArg)
         {
             currentVfxPower = source->GetRawDword(Gff4::FieldId::SavegameItemCurrentVFXPropertyPower, &currentVfxPower);
         }
-        recipeId.Set(ReadDword(source, Gff4::FieldId::ItemCraftingRecipeID, recipeId.Get(), defaults.word));
+        recipeId.Set(ReadDword(source, Gff4::FieldId::ItemCraftingRecipeID, recipeId.Get(), defaults.low.word));
         if (source->HasField(Gff4::FieldId::ItemBaseCost))
         {
-            baseCost = ReadDword(source, Gff4::FieldId::ItemBaseCost, baseCost, defaults.word);
+            baseCost = ReadDword(source, Gff4::FieldId::ItemBaseCost, baseCost, defaults.low.word);
         }
-        cost.Set(ReadDword(source, Gff4::FieldId::ItemCost, cost.Get(), defaults.word));
+        cost.Set(ReadDword(source, Gff4::FieldId::ItemCost, cost.Get(), defaults.low.word));
 
         if (source->HasField(Gff4::FieldId::SavegameItemIrremovable))
         {
-            SetIrremovable(ReadByte(source, Gff4::FieldId::SavegameItemIrremovable, 0, defaults.word));
+            SetIrremovable(ReadByte(source, Gff4::FieldId::SavegameItemIrremovable, 0, defaults.low));
         }
         if (source->HasField(Gff4::FieldId::SavegameItemIndestructible))
         {
-            SetIndestructible(ReadByte(source, Gff4::FieldId::SavegameItemIndestructible, 0, defaults.word));
+            SetIndestructible(ReadByte(source, Gff4::FieldId::SavegameItemIndestructible, 0, defaults.low));
         }
         if (source->HasField(Gff4::FieldId::SavegameItemMaterialType))
         {
-            SetMaterialType(ReadDword(source, Gff4::FieldId::SavegameItemMaterialType, 0, defaults.word));
+            SetMaterialType(ReadDword(source, Gff4::FieldId::SavegameItemMaterialType, 0, defaults.low.word));
         }
         if (source->HasField(Gff4::FieldId::SavegameItemInfinite) &&
             !source->IsFieldUnset(Gff4::FieldId::SavegameItemInfinite))
         {
-            infiniteStock.Set(ReadByte(source, Gff4::FieldId::SavegameItemInfinite, 0, defaults.word));
+            infiniteStock.Set(ReadByte(source, Gff4::FieldId::SavegameItemInfinite, 0, defaults.low));
         }
         if (source->HasField(0x3f6d) && !source->IsFieldUnset(0x3f6d))
         {
-            defaults.word = 0;
-            heraldry = source->GetUInt8(0x3f6d, reinterpret_cast<unsigned char *>(&defaults.word));
+            defaults.low.word = 0;
+            heraldry = source->GetUInt8(0x3f6d, &defaults.low.byte);
         }
 
         Gff4::Field *field = (Gff4::Field *)source->GetField(Gff4::FieldId::ItemSubitemsResRefs);

@@ -927,10 +927,11 @@ void EffectsManager::ForEachMatchingEffect(SEffectsHolder *holder, EffectMatcher
     ECBase::ECDynArray<CGameEffect *> effects(list->GetEffects());
     for (unsigned i = 0; i < effects.size(); i++)
     {
-        CGameEffect *effect = effects[i];
-        if (effect != 0 && filter->MatchesAll(effect) && (this->*callback)(holder, effect) == 1)
+        void *effect = effects[i];
+        if (effect != 0 && filter->MatchesAll(static_cast<CGameEffect *>(effect)) &&
+            (this->*callback)(holder, static_cast<CGameEffect *>(effect)) == 1)
         {
-            list->RemoveEffect(reinterpret_cast<void **>(&effect));
+            list->RemoveEffect(&effect);
             changed = true;
         }
     }
@@ -1110,26 +1111,21 @@ void EffectsManager::FitDurationToVisual(SEffectsHolder *holder, CGameEffect *ef
 #undef DAO_MIN
 
 // From src/Game/0x0079FC10_EffectsManager_StartEffectVisual.cpp
-// NONMATCHING: 17 bytes differ; esi/edi register swap between holder and effect when CGameObject::GetVisualParams (0x0079F540) is visible in the same TU
 // FUNCTION: 0x0079FC10
 void EffectsManager::StartEffectVisual(SEffectsHolder *holder, CGameEffect *effect, int flag)
 {
-    CGameEffect *e = effect;
-    if (e->engineParams.GetInteger(2) > 0 && e->invalid == 0)
+    if (effect->engineParams.GetInteger(2) > 0 && effect->invalid == 0 &&
+        EffectsHolder::ShouldStartEffectVisual(effect, holder))
     {
-        if (EffectsHolder::ShouldStartEffectVisual(e, holder))
-        {
-            ScopedEffectVisualParams lp;
-            ((CGameObject *)holder)->GetVisualParams(e, &lp, (int *)&effect);
-            int out = (int)effect;
-            int h = e->vfxHandle;
-            int handle = holder->CreateVisual((int)&lp, h, out, flag, 0);
-            e->vfxHandle = handle;
-            SelectTopEffectVisual(holder, e, true);
-            return;
-        }
+        ScopedEffectVisualParams lp;
+        int out;
+        ((CGameObject *)holder)->GetVisualParams(effect, &lp, &out);
+        int h = effect->vfxHandle;
+        effect->vfxHandle = holder->CreateVisual((int)&lp, h, out, flag, 0);
+        SelectTopEffectVisual(holder, effect, true);
+        return;
     }
-    e->engineParams.SetInteger(2, 0);
+    effect->engineParams.SetInteger(2, 0);
 }
 
 // From src/Game/0x0079FD00_SEffectsHolder_StartHeldVisualEffect.cpp
