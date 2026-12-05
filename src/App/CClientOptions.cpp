@@ -1007,7 +1007,7 @@ void CClientOptions::BuildResolutionChoices()
     std::vector<Resolution> &choices = resolutions;
     std::sort(choices.begin(), choices.end(), CompareResolutions);
 
-    ECBase::ECDynArray<unsigned> *supported = caps->GetMultisampleTypes();
+    ECBase::ECDynArray<Graphics::MultisampleType> *supported = caps->GetMultisampleTypes();
     ECBase::ECDynArray<IntAttribute> *antialiasChoices = antialiasList.GetValueAddress();
     antialiasChoices->Clear(false);
     {
@@ -1016,7 +1016,7 @@ void CClientOptions::BuildResolutionChoices()
     }
     for (unsigned long level = 2; level <= 16; level *= 2)
     {
-        if (supported->VectorContains(level))
+        if (supported->VectorContains(static_cast<Graphics::MultisampleType>(level)))
         {
             IntAttribute samples(level);
             antialiasChoices->push_back(samples);

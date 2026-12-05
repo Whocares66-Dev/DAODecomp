@@ -87,8 +87,6 @@ template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 #undef GetClassName
 #endif
 
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
 // The array has no destructor work beyond the vector's out-of-line cleanup.
 
 template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &value);
@@ -1591,6 +1589,7 @@ void CCCreatureStats::TickCooldowns(float dt)
     cm->Tick(dt);
 }
 
+#pragma inline_depth(0)
 // FUNCTION: 0x0071CCD0
 void CCCreatureStats::EnsureCreatureAbilities()
 {
@@ -1621,6 +1620,7 @@ void CCCreatureStats::EnsureCreatureAbilities()
         properties.LoadHeroicDefinitions(creature->charType == 1);
     }
 }
+#pragma inline_depth()
 
 // FUNCTION: 0x0071CE60
 float CCCreatureStats::ForScript_GetRemainingCooldown(unsigned int a, unsigned int b)
