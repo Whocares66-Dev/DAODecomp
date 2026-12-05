@@ -10,7 +10,29 @@ inline __declspec(noinline) void std::list<GraphicsStructures::ObjectNode *>::pu
 {
     _Insert(end(), _Val);
 }
-template __declspec(noinline) void std::list<GraphicsStructures::ObjectNode *>::clear();
+
+template <> __forceinline void std::list<GraphicsStructures::ObjectNode *>::_Tidy()
+{
+    clear();
+    this->_Alnod.deallocate(this->_Myhead, 1);
+    this->_Myhead = 0;
+}
+
+template <> __forceinline std::list<GraphicsStructures::ObjectNode *>::~list()
+{
+    _Tidy();
+}
+
+template <> __forceinline ECBase::ECList<GraphicsStructures::ObjectNode *>::~ECList()
+{
+}
+
+#pragma inline_depth(0)
+static __forceinline void ClearObjectNodeQueue(Core::ListQueue<GraphicsStructures::ObjectNode *> &q)
+{
+    q.clear();
+}
+#pragma inline_depth()
 
 static __forceinline bool BindFacialBone(FacialAnimation::FacialAnimationPlayer *player,
                                          GraphicsStructures::ObjectNode *node, int level)
@@ -60,7 +82,7 @@ bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::Facia
     ObjectNode *mouth = 0;
     if (head)
     {
-        queue.clear();
+        ClearObjectNodeQueue(queue);
         queue.push_back(head);
         while ((node = queue.PopFront()) != 0)
         {
@@ -76,7 +98,7 @@ bool GraphicsStructures::Object::SetFacialAnimationPlayer(FacialAnimation::Facia
         }
         if (mouth)
         {
-            queue.clear();
+            ClearObjectNodeQueue(queue);
             queue.push_back(mouth);
             while ((node = queue.PopFront()) != 0)
             {

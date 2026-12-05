@@ -35,8 +35,6 @@ typedef MapAbstractionBuilder::EdgeRecord EdgeRecord;
 
 template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
 
-template __declspec(noinline) std::vector<unsigned int>::vector(unsigned int, const unsigned int &);
-
 template __declspec(noinline) void std::vector<int>::resize(unsigned);
 
 template __declspec(noinline) void std::vector<std::vector<int> >::resize(unsigned, std::vector<int>);

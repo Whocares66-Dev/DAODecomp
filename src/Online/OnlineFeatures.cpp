@@ -442,21 +442,8 @@ template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resi
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-template <> inline __declspec(noinline) void *ECBase::ECDynArray<AddInItem>::At(unsigned int index)
-{
-    AddInItem *result;
-    if (index < InlineSize())
-    {
-        if (!(index < InlineSize()))
-            _invalid_parameter_noinfo();
-        result = this->_Myfirst + index;
-    }
-    else
-    {
-        result = &s_default;
-    }
-    return result;
-}
+// Defined out of line in src/Core/ECDynArrayInstantiations.cpp (0x00478140).
+template <> void *ECBase::ECDynArray<AddInItem>::At(unsigned int);
 #include <stddef.h>
 #include "AddInRecord.h"
 #include "XMLParser2/XMLAttributes.h"

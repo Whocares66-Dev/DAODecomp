@@ -45,6 +45,8 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<SmartData::At
 
 namespace SmartData
 {
+// Defined out of line in src/Data/Attribute.cpp (0x006EB390, 152 bytes).
+template <> Attribute<TlkString>::Attribute(const Attribute &);
 // Defined out of line in src/Data/Attribute.cpp (0x006ED4B0, 100 bytes).
 template <> Attribute<TlkString> &Attribute<TlkString>::operator=(const Attribute &);
 } // namespace SmartData

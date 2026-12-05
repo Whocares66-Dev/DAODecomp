@@ -1147,6 +1147,9 @@ Attribute<ECBase::ECString, L, S, N> *Attribute<ECBase::ECString, L, S, N>::Set(
 template <>
 __declspec(noinline) short Attribute<short, NoMemberLookup, InternalStorage, ObserverNotification>::Get() const throw();
 template <> int *Attribute<float, NoMemberLookup, InternalStorage, ObserverNotification>::GetTypeTag();
+template <> ECBase::ECString Attribute<int, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();
+template <> ECBase::ECString Attribute<unsigned int, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();
+template <> ECBase::ECString Attribute<float, NoMemberLookup, InternalStorage, ObserverNotification>::GetText();
 
 template <>
 void *Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::FindMember(unsigned int);

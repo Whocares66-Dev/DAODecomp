@@ -23,9 +23,30 @@ template __declspec(noinline) void vector<Math::Float4>::resize(size_type count)
 template __declspec(noinline) void list<GraphicsStructures::Object *>::push_back(
     GraphicsStructures::Object *const &value);
 
-template __declspec(noinline) void list<GraphicsStructures::Object *>::clear();
-
 } // namespace std
+
+template <> __forceinline void std::list<GraphicsStructures::Object *>::_Tidy()
+{
+    clear();
+    this->_Alnod.deallocate(this->_Myhead, 1);
+    this->_Myhead = 0;
+}
+
+template <> __forceinline std::list<GraphicsStructures::Object *>::~list()
+{
+    _Tidy();
+}
+
+template <> __forceinline ECBase::ECList<GraphicsStructures::Object *>::~ECList()
+{
+}
+
+#pragma inline_depth(0)
+static __forceinline void ClearObjectList(ECBase::ECList<GraphicsStructures::Object *> &list)
+{
+    list.clear();
+}
+#pragma inline_depth()
 
 // The executable calls these iterator-pair constructors out of line.
 template __declspec(noinline) std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::pair();
@@ -894,7 +915,7 @@ void Graphics::ISceneInstance::DetachAllObjects()
             } while (obj != 0);
         }
     }
-    this->objects.clear();
+    ClearObjectList(this->objects);
 }
 
 // From src/Core/0x00538C90_Multithreading_SynchSafePointerListBase_Remove.cpp
