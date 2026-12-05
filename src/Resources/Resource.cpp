@@ -7,6 +7,7 @@
 #include "ECResMan/ResMan.h"
 #include "ECResMan/ResourceSource.h"
 #include "ECResMan/RIMSource.h"
+#include "WStringMap.h"
 #include <string.h>
 #undef Yield
 
@@ -426,3 +427,38 @@ int dao_emit_swprintf(wchar_t *buffer, const wchar_t *format)
 {
     return swprintf(buffer, format);
 }
+
+// FUNCTION: 0x004CC430 Resource::Resource
+template void std::_Construct<Resource, Resource>(Resource *, const Resource &);
+
+// FUNCTION: 0x004E6550
+bool ECResMan::ResourceSource::ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b, unsigned int c)
+{
+    if (resource != 0)
+    {
+        return resource->ReplaceBuffer(a, b, (void *)c);
+    }
+    return false;
+}
+
+// FUNCTION: 0x004E6F30
+void *Resource::FindProcessor(void *extension)
+{
+    return s_processors.GetOrDefault(*static_cast<const ECBase::ECString *>(extension));
+}
+
+// FUNCTION: 0x004E6FC0
+void Resource::RegisterProcessor(const void *extension, void *processor)
+{
+    const ECBase::ECString &key = *static_cast<const ECBase::ECString *>(extension);
+    if (s_processors.map.find(key) != s_processors.map.end())
+    {
+        s_processors.map.erase(key);
+    }
+    if (processor != 0)
+    {
+        s_processors.Insert(key, reinterpret_cast<ResourceProcessor *const &>(processor));
+    }
+}
+
+WStringMap<ResourceProcessor *> Resource::s_processors(0);
