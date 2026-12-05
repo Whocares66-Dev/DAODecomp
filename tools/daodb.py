@@ -504,9 +504,18 @@ def _norm(n):
     )
     # the address library names a container's inherited members by the container (std::map<K,V>::find), the symbol
     # by the base that defines them (std::_Tree<std::_Tmap_traits<K,V,...>>::find): one name for both (addr-lib-agent,
-    # 2026-11-19, issue #14). Likewise stdext::hash_map/hash_set over stdext::_Hash.
+    # 2026-11-19, issue #14). Likewise stdext::hash_map/hash_set over stdext::_Hash, and their constructors/destructors
+    # (std::map<...>::map / ~map -> std::_Tree::_Tree / ~_Tree, stdext::hash_map<...>::hash_map -> stdext::_Hash::_Hash).
     n = re.sub(r"\b(?:std::)?(?:multi)?(?:map|set)(?=<|::)", "std::_Tree", n)
     n = re.sub(r"\b(?:stdext::)?hash_(?:multi)?(?:map|set)(?=<|::)", "stdext::_Hash", n)
+    parts = strip_templates(n).split("::")
+    if len(parts) >= 2:
+        if parts[-2] == "_Tree" and re.match(r"^~?(?:multi)?(?:map|set)$", parts[-1]):
+            n = re.sub(r"::(~?)(?:multi)?(?:map|set)$", r"::\1_Tree", n)
+        elif parts[-2] == "_Hash" and re.match(
+            r"^~?hash_(?:multi)?(?:map|set)$", parts[-1]
+        ):
+            n = re.sub(r"::(~?)hash_(?:multi)?(?:map|set)$", r"::\1_Hash", n)
     return n
 
 
