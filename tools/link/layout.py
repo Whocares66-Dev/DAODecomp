@@ -246,6 +246,7 @@ def text_comdats(path, graph=None, ext_defs=None):
         return raw.rstrip(b"\0").decode("latin-1")
 
     seen, out, syms, defs, sec_sel = set(), {}, {}, {}, {}
+    assoc = collections.defaultdict(set)
     weak_raw = {}
     sym_name_cache = {}
     strong, pick_any = set(), set()
@@ -263,8 +264,14 @@ def text_comdats(path, graph=None, ext_defs=None):
             weak_raw.setdefault(nm, tag_idx)
         if 0 < sec <= nsec:
             fl = flags[sec - 1]
-            if storage == 3 and aux and value == 0 and sec not in sec_sel:
-                sec_sel[sec] = data[off + 18 + 14]
+            if storage == 3 and aux and value == 0:
+                sel = data[off + 18 + 14]
+                if sec not in sec_sel:
+                    sec_sel[sec] = sel
+                if sel == 5:  # IMAGE_COMDAT_SELECT_ASSOCIATIVE
+                    (parent,) = struct.unpack_from("<H", data, off + 18 + 12)
+                    if 0 < parent <= nsec:
+                        assoc[parent].add(names[sec - 1])
             if storage == 2 and (graph is not None or want_defs):
                 nm = symname(raw)
                 sym_name_cache[i] = nm
@@ -381,6 +388,10 @@ def text_comdats(path, graph=None, ext_defs=None):
                 nodes.append((s, False, None, ()))
                 continue
             size, body, rels = section(s)
+            an = assoc.get(s)
+            has_eh_debug = bool(
+                an and b".debug$S" in an and (b".text$x" in an or b".xdata$x" in an)
+            )
             nodes.append(
                 (
                     s,
@@ -390,6 +401,7 @@ def text_comdats(path, graph=None, ext_defs=None):
                         fl & 0x00F000E0,
                         hashlib.sha1(body).digest(),
                         tuple((va, ty) for va, ty, _t in rels),
+                        has_eh_debug,
                     ),
                     tuple(t for _v, _y, t in rels),
                 )

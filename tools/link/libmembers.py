@@ -30,8 +30,8 @@ from coff import Coff  # noqa: E402
 # the exe's range for each library (dev/layout.md, section 1); library stem -> (low, high)
 RANGES = {
     "libcmt": (0x008E0DCB, 0x00909000),
-    "libcpmt": (0x0089B990, 0x008E0DCB),
-    "nxustream2": (0x0089B990, 0x008E0DCB),
+    "libcpmt": (0x008DFD0C, 0x008E0DCB),
+    "nxustream2": (0x0089B990, 0x008DFD0C),
     "expat": (0x00852000, 0x00870000),
     "zlib": (0x0083A000, 0x00852000),
     "libjpeg": (0x009F4000, 0x00A1D000),
