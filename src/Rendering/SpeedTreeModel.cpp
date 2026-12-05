@@ -247,10 +247,6 @@ void SpeedTreeModel::BuildLeafVertexElements(unsigned int kind)
 
 } // namespace GraphicsStructures
 
-typedef std::map<int, int>::_Mybase IntMapTree;
-
-template __declspec(noinline) IntMapTree::size_type IntMapTree::count(const int &) const;
-
 // FUNCTION: 0x0052C4C0
 void GraphicsStructures::SpeedTreeModel::ReleaseGeometry(unsigned int kind)
 {

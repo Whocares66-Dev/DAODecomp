@@ -56,6 +56,40 @@
 #include "CutscenePlayer.h"
 #include "Map.h"
 
+static inline void CopyCollisionPoint3(Math::CollisionOutputParameter::Point3 &dst,
+                                       const Math::CollisionOutputParameter::Point3 &src)
+{
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.z = src.z;
+}
+
+// Matches std::_Copy_opt<Math::CollisionOutputParameter *> at 0x005CF9B0 (141B):
+// inlining Point3 assignment splits the induction variables at +0x10.
+template <>
+inline __declspec(noinline) Math::CollisionOutputParameter *__cdecl std::_Copy_opt<
+    Math::CollisionOutputParameter *, Math::CollisionOutputParameter *, std::forward_iterator_tag>(
+    Math::CollisionOutputParameter *_First, Math::CollisionOutputParameter *_Last,
+    Math::CollisionOutputParameter *_Dest, std::forward_iterator_tag, std::_Nonscalar_ptr_iterator_tag,
+    std::_Range_checked_iterator_tag)
+{
+    for (; _First != _Last; ++_Dest, ++_First)
+    {
+        _Dest->writtenFields = _First->writtenFields;
+        CopyCollisionPoint3(_Dest->point, _First->point);
+        CopyCollisionPoint3(_Dest->normal, _First->normal);
+        _Dest->collisionMask = _First->collisionMask;
+        _Dest->ownerSimulatable = _First->ownerSimulatable;
+        _Dest->objectId = _First->objectId;
+        _Dest->i2C = _First->i2C;
+        _Dest->f30 = _First->f30;
+        _Dest->roomId = _First->roomId;
+        _Dest->soundMaterial = _First->soundMaterial;
+        _Dest->physicsActor = _First->physicsActor;
+    }
+    return _Dest;
+}
+
 namespace ECBase
 {
 template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)

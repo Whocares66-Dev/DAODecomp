@@ -722,6 +722,26 @@ typedef std::vector<Block> EntryVec;
 
 } // namespace Pathfinding
 
+// Stock VC8 insert/push_back with size() expanded inline so marking size() noinline
+// below does not poison these COMDATs (insert 137B == 0x0086CB80, push_back 130B == 0x0086CC10).
+template <>
+inline __declspec(noinline) std::vector<Pathfinding::EdgeRef>::iterator std::vector<Pathfinding::EdgeRef>::insert(
+    iterator _Where, const Pathfinding::EdgeRef &_Val)
+{
+    size_type _Off = (_Myfirst == 0 ? (size_type)0 : (size_type)(_Mylast - _Myfirst)) == 0 ? 0 : _Where - begin();
+    _Insert_n(_Where, (size_type)1, _Val);
+    return (begin() + _Off);
+}
+
+template <>
+inline __declspec(noinline) void std::vector<Pathfinding::EdgeRef>::push_back(const Pathfinding::EdgeRef &_Val)
+{
+    if ((_Myfirst == 0 ? (size_type)0 : (size_type)(_Mylast - _Myfirst)) < capacity())
+        _Mylast = _Ufill(_Mylast, 1, _Val);
+    else
+        insert(end(), _Val);
+}
+
 template __declspec(noinline) unsigned int std::vector<Pathfinding::EdgeRef>::size() const;
 
 namespace Pathfinding

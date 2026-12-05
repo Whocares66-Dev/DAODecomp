@@ -36,12 +36,12 @@ class ScriptVariableNames
         unsigned short id;
         ECBase::ECDynArray<Member> members;
     };
-    // +0x4014: a vectors-by-id map (the destructor erases it with 0x004E9370) and
-    // the slot array at +0x4024 (0x004E8550); the constructor 0x004E9480 takes
+    // +0x4014: a slot-list map by id (the destructor erases it with 0x004E9370) and
+    // the default slot array at +0x4024 (0x004E8550); the constructor 0x004E9480 takes
     // the slot array by value.
     struct Group
     {
-        std::map<unsigned int, Math::VectorUA4f> vectors;
+        std::map<unsigned int, ECBase::ECDynArray<Slot> > vectors;
         int unk0C; // the exe's map is 0x10 bytes; this compiler's is 0xc
         ECBase::ECDynArray<Slot> slots;
         Group(ECBase::ECDynArray<Slot> initial); // 0x004E9480
