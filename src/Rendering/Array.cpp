@@ -528,6 +528,21 @@ template <> Array<Math::PointUA4f>::Array(unsigned int n)
 
 } // namespace GraphicsStructures
 
+template <> inline __declspec(noinline) void GraphicsStructures::Array<Math::Vector4f>::SetCapacity(unsigned int n)
+{
+    Math::Vector4f *old = data;
+    capacity = n;
+    data = reinterpret_cast<Math::Vector4f *>(new Vector3f[n]);
+    for (unsigned int i = 0; i < size; ++i)
+    {
+        reinterpret_cast<__m128 &>(data[i]) = reinterpret_cast<const __m128 &>(old[i]);
+    }
+    if (old != 0)
+    {
+        ::operator delete(old);
+    }
+}
+
 // FUNCTION: 0x0053F3D0
 template <> GraphicsStructures::Array<Math::Vector4f>::Array(unsigned int initialCapacity)
 {

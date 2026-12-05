@@ -710,7 +710,7 @@ template <> void ChunkPool<Renderer::LightState>::Release(Renderer::LightState *
         return;
     if (idx >= usedCount)
         return;
-    (*item)->~LightState();
+    (*item)->Teardown();
     --usedCount;
     Renderer::LightState **src = &records[usedCount];
     Renderer::LightState **dst = &records[idx];
