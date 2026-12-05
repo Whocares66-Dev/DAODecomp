@@ -794,17 +794,16 @@ Gff4::BlockRef SaveGame::GetPlayerCharCharStruct()
             Gff4::BlockRef r = root.GetStructField(Gff4::FieldId::SavegamePlayerchar);
             if (r.block != 0)
             {
-                Gff4::BlockRef ref;
-                r.GetReferenceField(&ref, Gff4::FieldId::SavegamePlayerCharChar);
+                Gff4::Handle ref = r.GetReferenceField(Gff4::FieldId::SavegamePlayerCharChar);
                 Gff4::BlockRef h;
                 if (ref.block != 0)
                 {
-                    if (ref.IsReferenceNull())
+                    if (reinterpret_cast<Gff4::BlockRef *>(&ref)->IsReferenceNull())
                     {
                         goto fail;
                     }
-                    Gff4::BlockRef tmp;
-                    h = *ref.ResolveReference(&tmp);
+                    h = *reinterpret_cast<const Gff4::BlockRef *>(
+                        &reinterpret_cast<Gff4::BlockRef *>(&ref)->ResolveReference());
                 }
                 else
                 {
@@ -2435,10 +2434,10 @@ void SaveGame::CreateFile()
                 Gff4::BlockRef structField = rootRef.GetStructField(Gff4::FieldId::SavegamePlayerchar);
                 if (structField.block != 0)
                 {
-                    Gff4::BlockRef reference;
-                    structField.GetReferenceField(&reference, Gff4::FieldId::SavegamePlayerCharChar);
-                    if (reference.block != 0)
+                    Gff4::Handle refField = structField.GetReferenceField(Gff4::FieldId::SavegamePlayerCharChar);
+                    if (refField.block != 0)
                     {
+                        Gff4::BlockRef &reference = *reinterpret_cast<Gff4::BlockRef *>(&refField);
                         if (reference.IsReferenceNull())
                         {
                             reference.AllocateReferenced();

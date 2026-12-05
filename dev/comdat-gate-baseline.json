@@ -1,6 +1,6 @@
 {
-  "annotated_def_collisions": 4,
-  "comdat_dtor_odr": 11,
-  "comdat_nontemplate_odr": 15,
-  "reverse_code_splits": 18
+  "annotated_def_collisions": 0,
+  "comdat_dtor_odr": 0,
+  "comdat_nontemplate_odr": 4,
+  "reverse_code_splits": 11
 }

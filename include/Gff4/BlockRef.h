@@ -115,23 +115,21 @@ class BlockRef
     BlockRef GetStructField(unsigned fieldId);                 // 0x004D9FC0
     BlockRef *GetStructField(BlockRef *out, unsigned fieldId); // 0x004D9FC0
     void *GetStructFieldRef(void *outBlockRef,
-                            unsigned int fieldId);                    // 0x00A5A8E0
-    BlockRef *GetStructListField(BlockRef *out, unsigned int id);     // 0x004DA040
-    RefOut GetGenericRefField(unsigned int fieldId);                  // 0x004DA0C0
-    BlockRef *GetGenericListField(BlockRef *out, unsigned int id);    // 0x004DA130
-    BlockRef *GetReferenceField(BlockRef *out, unsigned int fieldId); // 0x00643310
-    Handle GetReferenceField(unsigned int fieldId);                   // 0x00643310
-    unsigned int *ReadDword(unsigned int *out);                       // 0x004DB360
-    int *GetTypeWord(int *out);                                       // 0x00642E10
-    void NewStructBlock(unsigned int structType);                     // 0x004DD940
+                            unsigned int fieldId);                 // 0x00A5A8E0
+    BlockRef *GetStructListField(BlockRef *out, unsigned int id);  // 0x004DA040
+    RefOut GetGenericRefField(unsigned int fieldId);               // 0x004DA0C0
+    BlockRef *GetGenericListField(BlockRef *out, unsigned int id); // 0x004DA130
+    Handle GetReferenceField(unsigned int fieldId);                // 0x00643310
+    unsigned int *ReadDword(unsigned int *out);                    // 0x004DB360
+    int *GetTypeWord(int *out);                                    // 0x00642E10
+    void NewStructBlock(unsigned int structType);                  // 0x004DD940
 
     // references
-    Handle *ResolveStruct(Handle *out);        // 0x00642D10
-    BlockRef *ResolveReference(BlockRef *out); // 0x00643220
-    Handle ResolveReference();                 // 0x00643220
-    void AllocateReferenced();                 // 0x00642D90
-    bool IsReferenceNull();                    // 0x00642DC0
-    void SetReferenceNull();                   // 0x0069F9F0
+    Handle *ResolveStruct(Handle *out); // 0x00642D10
+    Handle ResolveReference();          // 0x00643220
+    void AllocateReferenced();          // 0x00642D90
+    bool IsReferenceNull();             // 0x00642DC0
+    void SetReferenceNull();            // 0x0069F9F0
 
     // lists
     unsigned int GetListCount();                                 // 0x004DB2A0
