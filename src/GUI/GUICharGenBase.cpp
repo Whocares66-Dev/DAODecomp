@@ -232,6 +232,7 @@ bool GUICharGenBase::HandleMessage(const CharGenAssignAbilityMessage &message)
         event->SetObject(0, message.creatureId);
         event->type = 0x33;
         event->SetInteger(0, message.abilityId);
+        // abilityType is the specialization flag (0 for a skill, talent, or spell).
         event->SetInteger(1, message.abilityType);
         g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, event);
         return true;

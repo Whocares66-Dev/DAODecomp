@@ -80,23 +80,23 @@ class GUIInventory : public GUI::GUIScene
     char pad_01F9[0x3];                  // +0x1F9 nothing proves a field here
     SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr1FC; // +0x1FC (copy constructor 0x007327C0; OnShow 0x00731280
-                 // Get/Set)
+        backpackView; // +0x1FC (copy constructor 0x007327C0; OnShow 0x00731280
+                      // Get/Set)
     SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr20C; // +0x20C
+        plotItems; // +0x20C
     SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr21C; // +0x21C
+        containerView; // +0x21C
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr22C; // +0x22C
+        isContainer; // +0x22C
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr23C; // +0x23C
+        containerHasPlotItems; // +0x23C
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr24C; // +0x24C
+        canAddItemsToContainer; // +0x24C
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
@@ -119,10 +119,12 @@ typedef char GUI__GUIInventory_off_n15C[offsetof(GUI::GUIInventory, n15C) == 0x1
 typedef char GUI__GUIInventory_off_n1A8[offsetof(GUI::GUIInventory, n1A8) == 0x1A8 ? 1 : -1];
 typedef char GUI__GUIInventory_off_activeFilterKey[offsetof(GUI::GUIInventory, activeFilterKey) == 0x1F4 ? 1 : -1];
 typedef char GUI__GUIInventory_off_heroSelected[offsetof(GUI::GUIInventory, heroSelected) == 0x1F8 ? 1 : -1];
-typedef char GUI__GUIInventory_off_attr1FC[offsetof(GUI::GUIInventory, attr1FC) == 0x1FC ? 1 : -1];
-typedef char GUI__GUIInventory_off_attr20C[offsetof(GUI::GUIInventory, attr20C) == 0x20C ? 1 : -1];
-typedef char GUI__GUIInventory_off_attr21C[offsetof(GUI::GUIInventory, attr21C) == 0x21C ? 1 : -1];
-typedef char GUI__GUIInventory_off_attr22C[offsetof(GUI::GUIInventory, attr22C) == 0x22C ? 1 : -1];
-typedef char GUI__GUIInventory_off_attr23C[offsetof(GUI::GUIInventory, attr23C) == 0x23C ? 1 : -1];
-typedef char GUI__GUIInventory_off_attr24C[offsetof(GUI::GUIInventory, attr24C) == 0x24C ? 1 : -1];
+typedef char GUI__GUIInventory_off_backpackView[offsetof(GUI::GUIInventory, backpackView) == 0x1FC ? 1 : -1];
+typedef char GUI__GUIInventory_off_plotItems[offsetof(GUI::GUIInventory, plotItems) == 0x20C ? 1 : -1];
+typedef char GUI__GUIInventory_off_containerView[offsetof(GUI::GUIInventory, containerView) == 0x21C ? 1 : -1];
+typedef char GUI__GUIInventory_off_isContainer[offsetof(GUI::GUIInventory, isContainer) == 0x22C ? 1 : -1];
+typedef char
+    GUI__GUIInventory_off_containerHasPlotItems[offsetof(GUI::GUIInventory, containerHasPlotItems) == 0x23C ? 1 : -1];
+typedef char
+    GUI__GUIInventory_off_canAddItemsToContainer[offsetof(GUI::GUIInventory, canAddItemsToContainer) == 0x24C ? 1 : -1];
 typedef char GUIInventory_size_check[sizeof(GUI::GUIInventory) == 0x25C ? 1 : -1];

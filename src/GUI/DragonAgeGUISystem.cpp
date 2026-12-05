@@ -357,7 +357,8 @@ static __forceinline bool ShowRequestedScene(GUI::DragonAgeGUISystem *gui, int s
                     CScriptEvent *event = new CScriptEvent;
                     event->type = ScriptConst::EVENT_TYPE_GUI_OPENED;
                     event->creator = moduleId;
-                    if (sceneId == ScriptConst::GUI_INVENTORY && static_cast<GUI::GUIInventory *>(scene)->attr22C.Get())
+                    if (sceneId == ScriptConst::GUI_INVENTORY &&
+                        static_cast<GUI::GUIInventory *>(scene)->isContainer.Get())
                         event->SetInteger(0, ScriptConst::GUI_CONTAINER_INVENTORY);
                     else
                         event->SetInteger(0, sceneId);
@@ -369,7 +370,7 @@ static __forceinline bool ShowRequestedScene(GUI::DragonAgeGUISystem *gui, int s
 
                 if (sceneId == ScriptConst::GUI_INVENTORY)
                 {
-                    if (!static_cast<GUI::GUIInventory *>(scene)->attr22C.Get())
+                    if (!static_cast<GUI::GUIInventory *>(scene)->isContainer.Get())
                         SendSceneTutorial(ScriptConst::EVENT_TYPE_TRAINING_GUI_INVENTORY_OPENED);
                 }
                 else if (sceneId == ScriptConst::GUI_LEVEL_UP)
@@ -868,12 +869,12 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ShowInventoryGUIMessage
             {
                 SmartData::TokenManager::Get()->RegisterToken(L"Container", obj);
             }
-            scene->attr22C.Set(true);
-            scene->attr24C.Set(message.canAddItemsToContainer);
+            scene->isContainer.Set(true);
+            scene->canAddItemsToContainer.Set(message.canAddItemsToContainer);
         }
         else
         {
-            scene->attr22C.Set(false);
+            scene->isContainer.Set(false);
         }
     }
     HandleMessage(SetFullScreenGUIMessage(L"Inventory"));
@@ -2682,6 +2683,9 @@ void GUI::DragonAgeGUISystem::CloseContextMenu()
     CloseScene(ScriptConst::GUI_CONTEXT_MENU);
 }
 
+// GUI_CONTAINER_INVENTORY (2) is never registered in the constructor, so both
+// ShowSceneId2 and CloseSceneId2 are always no-ops; 2 is only the int carried
+// by EVENT_TYPE_GUI_OPENED for the inventory's container view.
 // From src/GUI/0x006108E0_GUI_DragonAgeGUISystem_ShowSceneId2.cpp
 // FUNCTION: 0x006108E0
 void GUI::DragonAgeGUISystem::ShowSceneId2()
@@ -2689,6 +2693,7 @@ void GUI::DragonAgeGUISystem::ShowSceneId2()
     ShowScene(ScriptConst::GUI_CONTAINER_INVENTORY);
 }
 
+// See ShowSceneId2 above: GUI_CONTAINER_INVENTORY (2) is never registered, so this is a no-op.
 // From src/GUI/0x006108F0_GUI_DragonAgeGUISystem_CloseSceneId2.cpp
 // FUNCTION: 0x006108F0
 void GUI::DragonAgeGUISystem::CloseSceneId2()

@@ -79,9 +79,9 @@ inline __declspec(noinline) Messages::ClassInfo *TutorialControl::StaticClassInf
 // FUNCTION: 0x00692E60
 void TutorialControl::SetEnabled(bool enabled)
 {
-    if (enabled != attr74.Get())
+    if (enabled != this->enabled.Get())
     {
-        attr74.Set(enabled);
+        this->enabled.Set(enabled);
     }
 }
 
@@ -108,9 +108,9 @@ void TutorialControl::ForScript_SetTrainingMode(int mode)
     if (mode == i88)
         return;
 
-    attr8c.Set(0);
+    trainingStep.Set(0);
     i9c = 0;
-    ia0 = 0;
+    waitEventArg = 0;
     if (i88)
     {
         MarkAsSeen(g_ClientOptions, i88);
@@ -174,8 +174,8 @@ void TutorialControl::ForScript_SetTrainingMode(int mode)
 void TutorialControl::ForScript_BeginTrainingStep(int step, int eventType, int eventArg)
 {
     i9c = eventType;
-    ia0 = eventArg;
-    attr8c.Set(step);
+    waitEventArg = eventArg;
+    trainingStep.Set(step);
     GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (gui != 0)
     {
@@ -196,7 +196,7 @@ void TutorialControl::RefreshPopup()
 // FUNCTION: 0x00693290
 void TutorialControl::SendEvent(int type, CScriptEvent *ev)
 {
-    if (ev == 0 || reinterpret_cast<int>(ev) == ia0)
+    if (ev == 0 || reinterpret_cast<int>(ev) == waitEventArg)
     {
         if (i88 != 0 && i9c == type)
         {
@@ -265,8 +265,8 @@ static __forceinline Tutorial *&PendingTutorialAt(TutorialArray *tutorials, unsi
 bool TutorialControl::HandleMessage_ConsumeTutorialMessage(const ConsumeTutorialMessage &message)
 {
     TutorialControl *self = this;
-    SmartData::IAttribute *attr = &attr58;
-    TutorialArray *pending = attr58.GetValueAddress();
+    SmartData::IAttribute *attr = &pendingList;
+    TutorialArray *pending = pendingList.GetValueAddress();
     Tutorial *tutorial;
     do
     {
@@ -275,15 +275,15 @@ bool TutorialControl::HandleMessage_ConsumeTutorialMessage(const ConsumeTutorial
             break;
         }
         tutorial = PendingTutorialAt(pending, 0, pending->RawFirst());
-        attr58.GetValueAddressForChange()->RemoveAt(0);
+        pendingList.GetValueAddressForChange()->RemoveAt(0);
         attr->NotifyObservers();
         if (tutorial != 0)
         {
             delete tutorial;
         }
-        if (PendingTutorialCount(pending->RawFirstRef(), pending->RawLastRef()) == 0 && self->b84 != 0)
+        if (PendingTutorialCount(pending->RawFirstRef(), pending->RawLastRef()) == 0 && self->pausedByTutorial != 0)
         {
-            self->b84 = 0;
+            self->pausedByTutorial = 0;
             int mode = g_clientExoApp->GetGameMode();
             if (mode == 0 || mode == 1)
             {
@@ -321,11 +321,12 @@ void TutorialControl::RegisterMessageHandlers()
 
 // FUNCTION: 0x006939E0
 TutorialControl::TutorialControl()
-    : attr58(ECBase::ECDynArray<Tutorial *>(0)), attr74(false), b84(0), i88(0), attr8c(0), i9c(0), ia0(0)
+    : pendingList(ECBase::ECDynArray<Tutorial *>(0)), enabled(false), pausedByTutorial(0), i88(0), trainingStep(0),
+      i9c(0), waitEventArg(0)
 {
-    AddNamedMember(L"TutorialList", &attr58);
-    AddNamedMember(L"Enabled", &attr74);
-    AddNamedMember(L"TrainingStep", &attr8c);
+    AddNamedMember(L"TutorialList", &pendingList);
+    AddNamedMember(L"Enabled", &enabled);
+    AddNamedMember(L"TrainingStep", &trainingStep);
     SmartData::TokenManager::Get()->RegisterToken(L"Tutorials", this);
 }
 
@@ -347,16 +348,17 @@ void TutorialControl::RegisterClass()
 
 // FUNCTION: 0x00693D10
 TutorialControl::TutorialControl(const TutorialControl &other)
-    : SmartObject(other), attr58(other.attr58), attr74(other.attr74), b84(other.b84), i88(other.i88),
-      attr8c(other.attr8c), i9c(other.i9c), ia0(other.ia0)
+    : SmartObject(other), pendingList(other.pendingList), enabled(other.enabled),
+      pausedByTutorial(other.pausedByTutorial), i88(other.i88), trainingStep(other.trainingStep), i9c(other.i9c),
+      waitEventArg(other.waitEventArg)
 {
 }
 
 // FUNCTION: 0x00693DE0
 TutorialControl::~TutorialControl()
 {
-    attr58.GetValueAddress()->DestroyAll(0);
-    attr58.NotifyObservers();
+    pendingList.GetValueAddress()->DestroyAll(0);
+    pendingList.NotifyObservers();
     ClearTokenObject(L"Tutorials");
     InputModes::Get()->Pop(L"TrainingTutorialMode");
 }
@@ -385,7 +387,7 @@ static __forceinline Tutorial *&TutorialAt(ECBase::ECDynArray<Tutorial *> &tutor
 
 __forceinline void TutorialControl::InsertTutorial(Tutorial *tutorial, ECBase::ECString &resRef, unsigned int index)
 {
-    ECBase::ECDynArray<Tutorial *> *tutorials = attr58.GetValueAddress();
+    ECBase::ECDynArray<Tutorial *> *tutorials = pendingList.GetValueAddress();
     if (TutorialVectorSize(tutorials) > 0)
     {
         do
@@ -415,7 +417,7 @@ void TutorialControl::AddTutorial(ECBase::ECString guid, int flag)
         bool allowPausing = plotManager->GetPlotAllowPausing(&guid);
         ECBase::ECString resRef = plotManager->GetPlotResRef(&guid);
         InsertTutorial(new Tutorial(&name, &text, &resRef), resRef, index);
-        attr58.NotifyObservers();
+        pendingList.NotifyObservers();
         GUI::GUIScene *popup = g_clientExoApp->guiSystem->Scene(0x1e);
         if (popup && !popup->shown)
             popup->OnShow();
@@ -424,7 +426,7 @@ void TutorialControl::AddTutorial(ECBase::ECString guid, int flag)
             int mode = g_clientExoApp->GetGameMode();
             if (mode == 0 || mode == 1)
             {
-                b84 = 1;
+                pausedByTutorial = 1;
                 g_clientExoApp->SetPaused(true, false);
             }
         }
@@ -441,5 +443,5 @@ SmartData::SmartObject *TutorialControl::Clone()
 
 void TutorialControl::ClearPendingFlag()
 {
-    b84 = 0;
+    pausedByTutorial = 0;
 }

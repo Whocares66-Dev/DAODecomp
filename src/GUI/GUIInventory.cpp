@@ -250,20 +250,20 @@ void GUI::GUIInventory::OnShow()
         delete paperdoll;
         paperdoll = 0;
     }
-    if (!attr22C.Get())
+    if (!isContainer.Get())
     {
         paperdoll = new GUIPaperdoll(0x10e, 0x1cb);
         paperdoll->RegisterTokens();
         paperdoll->RefreshTokens();
         paperdoll->RegisterClass();
     }
-    if (attr1FC.Get() == 0)
+    if (backpackView.Get() == 0)
     {
         FilteredGroupedItemView *view = new FilteredGroupedItemView(GetBackpack(g_clientExoApp->GetParty()->inventory));
-        attr1FC.Set(view);
+        backpackView.Set(view);
         n0C4.Refresh();
     }
-    ItemViewAttribute *plotItemsView = &attr20C;
+    ItemViewAttribute *plotItemsView = &plotItems;
     if (plotItemsView->Get() == 0)
     {
         FilteredGroupedItemView *view =
@@ -271,10 +271,10 @@ void GUI::GUIInventory::OnShow()
         plotItemsView->Set(view);
         n110.Refresh();
     }
-    attr23C.Set(false);
-    if (attr22C.Get())
+    containerHasPlotItems.Set(false);
+    if (isContainer.Get())
     {
-        ItemViewAttribute *view = &attr21C;
+        ItemViewAttribute *view = &containerView;
         if (view->Get() == 0)
         {
             CCPlaceable *container = FindTokenPlaceable(L"Container");
@@ -287,7 +287,7 @@ void GUI::GUIInventory::OnShow()
                 view->Get()->SetFilterByKey(0);
                 int totalCount = view->Get()->GetEntryCount();
                 if (plotCount == totalCount)
-                    attr23C.Set(true);
+                    containerHasPlotItems.Set(true);
                 n15C.Refresh();
             }
         }
@@ -347,20 +347,20 @@ void GUI::GUIInventory::Close()
     }
     GUIScene::Close();
     n0C4.StopObservingAll();
-    FilteredGroupedItemView *o1 = attr1FC.Get();
+    FilteredGroupedItemView *o1 = backpackView.Get();
     if (o1 != 0)
         delete o1;
-    attr1FC.Set(0);
+    backpackView.Set(0);
     n110.StopObservingAll();
-    FilteredGroupedItemView *o2 = attr20C.Get();
+    FilteredGroupedItemView *o2 = plotItems.Get();
     if (o2 != 0)
         delete o2;
-    attr20C.Set(0);
+    plotItems.Set(0);
     n15C.StopObservingAll();
-    FilteredGroupedItemView *o3 = attr21C.Get();
+    FilteredGroupedItemView *o3 = containerView.Get();
     if (o3 != 0)
         delete o3;
-    attr21C.Set(0);
+    containerView.Set(0);
     n1A8.StopObservingAll();
 
     if (g_clientExoApp->GetParty() != 0)
@@ -390,7 +390,7 @@ void GUI::GUIInventory::Close()
             } while (i < party->activePartyIds.size());
         }
     }
-    attr22C.Set(false);
+    isContainer.Set(false);
     activeFilterKey = 0;
     ClearTokenObject(L"Container");
 }
@@ -398,10 +398,10 @@ void GUI::GUIInventory::Close()
 // FUNCTION: 0x00731920
 bool GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage(const ForceInventoryRefreshMessage &)
 {
-    if (attr1FC.Get() != 0)
+    if (backpackView.Get() != 0)
     {
-        (*attr1FC.GetValueAddress())->Refresh(0);
-        attr1FC.NotifyObservers();
+        (*backpackView.GetValueAddress())->Refresh(0);
+        backpackView.NotifyObservers();
     }
     return true;
 }
@@ -409,10 +409,10 @@ bool GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage(const ForceIn
 // FUNCTION: 0x00731960
 bool GUI::GUIInventory::HandleMessage_PartyPlotItemsChangedMessage(const PartyPlotItemsChangedMessage &)
 {
-    if (attr20C.Get() != 0)
+    if (plotItems.Get() != 0)
     {
-        (*attr20C.GetValueAddress())->Refresh(0);
-        attr20C.NotifyObservers();
+        (*plotItems.GetValueAddress())->Refresh(0);
+        plotItems.NotifyObservers();
     }
     return true;
 }
@@ -420,10 +420,10 @@ bool GUI::GUIInventory::HandleMessage_PartyPlotItemsChangedMessage(const PartyPl
 // FUNCTION: 0x007319A0
 bool GUI::GUIInventory::HandleMessage_ContainerChangedMessage(const ContainerChangedMessage &)
 {
-    if (attr21C.Get() != 0)
+    if (containerView.Get() != 0)
     {
-        (*attr21C.GetValueAddress())->Refresh(0);
-        attr21C.NotifyObservers();
+        (*containerView.GetValueAddress())->Refresh(0);
+        containerView.NotifyObservers();
     }
     return true;
 }
@@ -431,7 +431,7 @@ bool GUI::GUIInventory::HandleMessage_ContainerChangedMessage(const ContainerCha
 // FUNCTION: 0x007319E0
 bool GUI::GUIInventory::HandleMessage_SelectedGUICharacterChangedMessage(const SelectedGUICharacterChangedMessage &)
 {
-    ItemViewAttribute *view = &attr1FC;
+    ItemViewAttribute *view = &backpackView;
     if (view->Get() != 0)
     {
         DragonAgeGUISystem *system = static_cast<DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
@@ -462,10 +462,10 @@ bool GUI::GUIInventory::HandleMessage_SelectedGUICharacterChangedMessage(const S
 // FUNCTION: 0x00731B10
 bool GUI::GUIInventory::HandleMessage_SetItemListFilterMessage(const SetItemListFilterMessage &message)
 {
-    if (attr1FC.Get() != 0)
+    if (backpackView.Get() != 0)
     {
-        (*attr1FC.GetValueAddress())->SetFilterByKey(message.filterKey);
-        attr1FC.NotifyObservers();
+        (*backpackView.GetValueAddress())->SetFilterByKey(message.filterKey);
+        backpackView.NotifyObservers();
     }
     if (EclipseGame::Get() != 0 && activeFilterKey != message.filterKey)
         activeFilterKey = message.filterKey;
@@ -511,14 +511,14 @@ bool GUI::GUIInventory::HandleMessage_ClearNewlyAcquiredFlagMessage(const ClearN
 // FUNCTION: 0x00731D60
 bool GUI::GUIInventory::HandleMessage_SetBackpackSortMessage(const SetBackpackSortMessage &message)
 {
-    if (attr1FC.Get() != 0)
+    if (backpackView.Get() != 0)
     {
         CCParty *party = g_clientExoApp->GetParty();
         if (party != 0)
         {
             party->SetBackpackSort(message.sortMode);
-            (*attr1FC.GetValueAddress())->Refresh(0);
-            attr1FC.NotifyObservers();
+            (*backpackView.GetValueAddress())->Refresh(0);
+            backpackView.NotifyObservers();
         }
     }
     return true;
@@ -663,8 +663,9 @@ void GUI::GUIInventory::RegisterClass()
 GUI::GUIInventory::GUIInventory(const GUIInventory &other)
     : GUIScene(other), paperdoll(other.paperdoll), n0C4(other.n0C4), n110(other.n110), n15C(other.n15C),
       n1A8(other.n1A8), activeFilterKey(other.activeFilterKey), heroSelected(other.heroSelected),
-      attr1FC(other.attr1FC), attr20C(other.attr20C), attr21C(other.attr21C), attr22C(other.attr22C),
-      attr23C(other.attr23C), attr24C(other.attr24C)
+      backpackView(other.backpackView), plotItems(other.plotItems), containerView(other.containerView),
+      isContainer(other.isContainer), containerHasPlotItems(other.containerHasPlotItems),
+      canAddItemsToContainer(other.canAddItemsToContainer)
 {
 }
 
@@ -687,15 +688,16 @@ GUI::GUIInventory::GUIInventory()
       n110(TokenPathArg(L"Party.PlotItems"), new PartyPlotItemsChangedMessage, this),
       n15C(TokenPathArg(L"Container.Inventory"), new ContainerChangedMessage, this),
       n1A8(TokenPathArg(L"GUI.SelectedChar"), new SelectedGUICharacterChangedMessage, this), activeFilterKey(0),
-      attr1FC(0), attr20C(0), attr21C(0), attr22C(false), attr23C(false), attr24C(false)
+      backpackView(0), plotItems(0), containerView(0), isContainer(false), containerHasPlotItems(false),
+      canAddItemsToContainer(false)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUIInventory", this);
-    AddNamedMember(L"PartyBackpackView", &attr1FC);
-    AddNamedMember(L"PartyPlotItemsView", &attr20C);
-    AddNamedMember(L"ContainerView", &attr21C);
-    AddNamedMember(L"ShowContainer", &attr22C);
-    AddNamedMember(L"ContainerHasPlotItems", &attr23C);
-    AddNamedMember(L"CanAddItemsToContainer", &attr24C);
+    AddNamedMember(L"PartyBackpackView", &backpackView);
+    AddNamedMember(L"PartyPlotItemsView", &plotItems);
+    AddNamedMember(L"ContainerView", &containerView);
+    AddNamedMember(L"ShowContainer", &isContainer);
+    AddNamedMember(L"ContainerHasPlotItems", &containerHasPlotItems);
+    AddNamedMember(L"CanAddItemsToContainer", &canAddItemsToContainer);
     MessageFactoryRegistry::Get()->RegisterText<PartyBackpackChangedMessage>(L"PartyBackpackChangedMessage");
     MessageFactoryRegistry::Get()->RegisterText<PartyPlotItemsChangedMessage>(L"PartyPlotItemsChangedMessage");
     MessageFactoryRegistry::Get()->RegisterText<ContainerChangedMessage>(L"ContainerChangedMessage");

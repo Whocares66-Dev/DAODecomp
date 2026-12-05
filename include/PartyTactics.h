@@ -78,7 +78,7 @@ class PartyTactics : public SmartData::SmartObject
     static bool ListConditions(int conditionBase, int target, std::vector<unsigned int> *ids,
                                std::vector<unsigned int> *objects); // 0x007AEB50
     static bool __cdecl ListItems(int target,
-                                  std::vector<unsigned int> *out); // 0x007AF6C0
+                                  ECBase::ECDynArray<int> *out); // 0x007AF6C0
     static bool __cdecl ListModalAbilities(unsigned int creature,
                                            void *out); // 0x007AEF50
     static bool __cdecl ListTargets(unsigned int creature, std::vector<unsigned int> *ids,
