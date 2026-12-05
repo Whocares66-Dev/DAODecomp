@@ -3,6 +3,7 @@
 
 // ECResMan::RIMSource: a RIM archive read in one block by a background task
 // (0x004CC1B0..0x004CE970).
+#include "PCH/ResourcesPCH.h"
 #include "ECResMan.h"
 #include "ECResMan/RIMSource.h"
 #include "ECResMan/ReadRequest.h"
@@ -13,7 +14,6 @@
 #include "Compression.h"
 #include "TexManager.h"
 #include <limits>
-#pragma hdrstop
 
 void ProfileLoadTag(int);
 

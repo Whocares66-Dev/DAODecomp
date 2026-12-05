@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004C9E30..0x004CAA00 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 #include "ECFileAccess/Aliases.h"
 #include <memory>
 

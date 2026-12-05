@@ -1,9 +1,9 @@
 // The original translation unit of the object 0x0081B280..0x0081B930 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/PhysicsPCH.h"
 #include "Physics/MeshShapePrototype.h"
 #include "Physics/MemoryStream.h"
-#pragma hdrstop
 
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 

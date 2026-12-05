@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "ECResMan/ReadRequest.h"
 
 // From src/Resources/0x004C4DE0_ECResMan_ReadRequest_ReadRequest.cpp

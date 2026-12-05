@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "ECResMan.h"
 #include "ECBase/ECString.h"
 #include <windows.h>
@@ -24,7 +25,6 @@ extern ECBase::ECString g_emptyString;
 #include "CCModule.h"
 #include "CClientExoApp.h"
 #include "TexManager/TextureManager.h"
-#pragma hdrstop
 
 extern CRules *g_rules;
 

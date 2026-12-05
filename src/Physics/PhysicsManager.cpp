@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00818680..0x00819770 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/PhysicsPCH.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -32,7 +33,6 @@
 #include "GeodesicSphere.h"
 #include <math.h>
 #include <xmmintrin.h>
-#pragma hdrstop
 
 namespace Console
 {

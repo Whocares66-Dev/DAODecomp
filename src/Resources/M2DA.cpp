@@ -1,9 +1,9 @@
 // The original translation unit of the object 0x004EBB60..0x004ECDD0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 #include "C2DASource.h"
 #include "M2DA.h"
-#pragma hdrstop
 
 template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
 

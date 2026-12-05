@@ -1,5 +1,5 @@
+#include "PCH/PhysicsPCH.h"
 #include "GraphicsStructures/PhysicsNodeFunctor.h"
-#pragma hdrstop
 
 namespace GraphicsStructures
 {

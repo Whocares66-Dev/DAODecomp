@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004E9B20..0x004EA390 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 #include <limits>
 #include "IntLimits.h"
 #include "Multithreading/ThreadManager.h"
@@ -10,7 +11,6 @@
 #include "Resource.h"
 #include "ECFileAccess/FileAccess.h"
 #include "Multithreading/ScopedLock.h"
-#pragma hdrstop
 
 ECResMan::TaskPool ECResMan::ReadRequestTask::s_taskPool(4);
 

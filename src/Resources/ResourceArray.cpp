@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "ResourceArray.h"
 #include <new>
 

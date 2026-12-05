@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "ECFileAccess/DirectoryEntry.h"
 #include <new>
 

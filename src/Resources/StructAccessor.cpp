@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "Data/StructAccessor.h"
 #include "LocString.h"
 namespace Gff4

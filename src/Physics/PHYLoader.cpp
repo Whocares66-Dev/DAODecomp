@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00589C70..0x0058C080 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/PhysicsPCH.h"
 #include "GraphicsStructures/MorphBuilderXML.h"
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/MorphPartXMLBuilder.h"
@@ -13,7 +14,6 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
-#pragma hdrstop
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 

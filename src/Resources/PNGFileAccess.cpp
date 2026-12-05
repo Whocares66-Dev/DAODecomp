@@ -1,6 +1,6 @@
+#include "PCH/ResourcesPCH.h"
 #include "ECFileAccess/PNGFileAccess.h"
 #include <string.h>
-#pragma hdrstop
 
 extern const unsigned char DAT_00AF0460;
 extern const unsigned char DAT_00AF0461;

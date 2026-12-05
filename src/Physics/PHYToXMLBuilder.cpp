@@ -1,3 +1,4 @@
+#include "PCH/PhysicsPCH.h"
 #include "GraphicsStructures/PHYToXMLBuilder.h"
 #include "Physics/PhysicsManager.h"
 #ifndef WIN32
@@ -12,7 +13,6 @@
 #include <stddef.h>
 #include <msxml.h>
 #include "Multithreading/SynchSafePointer.h"
-#pragma hdrstop
 
 namespace GraphicsStructures
 {

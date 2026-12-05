@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0081DD10..0x00820E20 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/PhysicsPCH.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -30,7 +31,6 @@
 #include "Math/Vector4f.h"
 #include "GeodesicSphere.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 namespace Physics
 {

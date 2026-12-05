@@ -5,6 +5,7 @@
 // s_sphere). Its vertex array at +0x0 has a 16-byte stride (16-aligned
 // 3-vectors); +0x4 is the vertex count.
 
+#include "PCH/PhysicsPCH.h"
 #include "GeodesicSphere.h"
 #include "ECMemory/ECMemory.h"
 #include "ECBase/ECDynArray.h"
@@ -13,7 +14,6 @@
 #include <string.h>
 #include <xmmintrin.h>
 #include <vector>
-#pragma hdrstop
 
 // Literal temporaries use integer storage to preserve VC8's original /GS
 // classification.

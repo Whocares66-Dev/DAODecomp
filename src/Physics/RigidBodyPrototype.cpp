@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0081B930..0x0081C130 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/PhysicsPCH.h"
 #include "Physics/BoxShapePrototype.h"
 #include "Physics/CapsuleShapePrototype.h"
 #include "Quaternion.h"
@@ -13,7 +14,6 @@
 #include "Physics/ShapePrototype.h"
 #include "Physics/JointPrototype.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 struct Vec3T
 {

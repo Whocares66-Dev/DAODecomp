@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "Gff4/Template.h"
 #include "Gff4/Block.h"
 #include "Map.h"

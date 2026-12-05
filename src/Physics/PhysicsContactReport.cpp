@@ -1,10 +1,10 @@
+#include "PCH/PhysicsPCH.h"
 #include "Physics/PhysicsContactReport.h"
 #include <vector>
 #ifndef WIN32
 #define WIN32
 #endif
 #include <NxPhysics.h>
-#pragma hdrstop
 
 namespace Physics
 {

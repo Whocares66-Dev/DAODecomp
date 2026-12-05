@@ -3,6 +3,7 @@
 
 // Physics' free functions: the PhysX conversions and the actor / shape
 // user-record accessors, in ascending exe address order.
+#include "PCH/PhysicsPCH.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -41,7 +42,6 @@
 #include "Physics/PhysicsNxActorVariableSet.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/JointPrototype.h"
-#pragma hdrstop
 
 // The records are built in place without an unwind entry (no matching placement
 // delete): the exe's setters call the constructor on operator new's result with

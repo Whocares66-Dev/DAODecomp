@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "ECFileAccess/FileAccess.h"
 #include "ECFileAccess/DirectoryEntry.h"
 #include "ECBase/ECString.h"

@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "ModuleResourceManager.h"
 
 // FUNCTION: 0x005DB6E0

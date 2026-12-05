@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "CTlkTable.h"
 #include "EclipseGame.h"
 #include <LocString.h>

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005FB800..0x005FE060 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 #include "MapWithDescriptor.h"
 #include "LocString.h"
 #include "ModuleResourceManager.h"
@@ -23,7 +24,6 @@
 #include "OfferManager.h"
 #include "SoundManager.h"
 #include "GUI/ScaleformManager.h"
-#pragma hdrstop
 
 class RIMTree;
 

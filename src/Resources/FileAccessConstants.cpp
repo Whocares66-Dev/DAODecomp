@@ -1,4 +1,5 @@
 // File access modes and open dispositions (CreateFile style flags and result codes) loaded from memory by their users.
+#include "PCH/ResourcesPCH.h"
 extern const unsigned int DAT_00AF0444 = 0x80000000U;
 extern const unsigned int DAT_00AF0458 = 3U;
 extern const unsigned int DAT_00AF045C = 4U;

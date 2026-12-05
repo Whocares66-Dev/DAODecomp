@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "ResRef.h"
 #include "ECBase/ECString.h"
 

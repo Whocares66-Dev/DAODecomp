@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "ECBase/ECString.h"
 #include "AddInRecord.h"
 #include "EclipseGame.h"

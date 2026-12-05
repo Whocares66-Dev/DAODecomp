@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004BE890..0x004BF0B0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 #include "Resource.h"
 #include "ECMemory/ECMemory.h"
 #include "ECResMan/ReadRequest.h"
@@ -31,7 +32,6 @@ extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)
 #include <wchar.h>
-#pragma hdrstop
 
 // FUNCTION: 0x004BE890
 Resource::Resource()

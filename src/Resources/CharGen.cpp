@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007B1740..0x007B1970 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 #include "CharGen.h"
 #include "ECBase/ECString.h"
 #include "ECResMan/ResMan.h"
@@ -36,7 +37,6 @@
 #include "LockerUploadRequest.h"
 #include "OnlineFeatures.h"
 #include "PopupData.h"
-#pragma hdrstop
 
 namespace CharGen
 {

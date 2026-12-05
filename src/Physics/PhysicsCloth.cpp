@@ -1,3 +1,4 @@
+#include "PCH/PhysicsPCH.h"
 #include <vector>
 #include "Physics/PhysicsCloth.h"
 #include "Physics/PhysicsScene.h"
@@ -7,7 +8,6 @@
 #include "Math/Sphere.h"
 #include "Physics/MeshFootprint.h"
 #include "GraphicsStructures/ClothDescription.h"
-#pragma hdrstop
 namespace Physics
 {
 class __declspec(novtable) IPhysicsCloth;
