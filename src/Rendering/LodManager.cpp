@@ -479,37 +479,34 @@ struct LodLess
     }
 };
 
-// Empties the band's budget and re-weighs each of its objects by distance
-// (dropping the ones that are gone), inline in RebuildBands.
-static __forceinline void RefreshBandWeights(LodBand &band, LodManager *manager)
-{
-    band.Reset();
-    Map<unsigned int, LodEntry>::Iterator it((Map<unsigned int, LodEntry>::Iterator::UninitTag()));
-    if (band.entries.entries.size() == 0)
-        it.valid = false;
-    else
-    {
-        it.it = band.entries.entries.begin();
-        it.valid = true;
-    }
-    while (it.valid)
-    {
-        LodEntry &entry = const_cast<LodEntry &>(band.entries.Value(it));
-        band.entries.Next(it);
-        CCObject *obj = g_clientExoApp->GetObjectById(entry.id);
-        if (obj != 0)
-            entry.weight = manager->BandDistance(obj, false);
-        else
-            band.RemoveObject(entry.id, 0);
-    }
-}
-
-// NONMATCHING: 4 bytes differ; VC8 swaps adjacent independent loads mov esi,[esp+0x1c] and mov edi,[esp+0x18] at +0x50
 // FUNCTION: 0x00618DC0
 void LodManager::RebuildBands()
 {
     for (int b = 0; b < 4; ++b)
-        RefreshBandWeights(bands[b], this);
+    {
+        LodBand &band = bands[b];
+        band.Reset();
+        Map<unsigned int, LodEntry>::Iterator it;
+        if (band.entries.entries.size() == 0)
+        {
+            it.valid = false;
+        }
+        else
+        {
+            it.it = band.entries.entries.begin();
+            it.valid = true;
+        }
+        while (it.valid)
+        {
+            LodEntry &entry = const_cast<LodEntry &>(band.entries.Value(it));
+            band.entries.Next(it);
+            CCObject *obj = g_clientExoApp->GetObjectById(entry.id);
+            if (obj != 0)
+                entry.weight = BandDistance(obj, false);
+            else
+                band.RemoveObject(entry.id, 0);
+        }
+    }
     for (int i = 0; i < 3; ++i)
         lists[i].Clear(false);
     unsigned int count = tail.InlineSize();

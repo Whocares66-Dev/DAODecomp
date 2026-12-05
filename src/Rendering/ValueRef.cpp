@@ -85,7 +85,6 @@
 #include "FilteredGroupedItemView.h"
 #include "GUI/DragData.h"
 #include "GUI/GUICommunityFeatures.h"
-#include "GUI/GUIPaperdoll.h"
 #include "GUI/GUIScreenshotInfo.h"
 #include "GUI/HighlightInfo.h"
 #include "GUI/TournamentScoreboardEntry.h"
@@ -1612,9 +1611,13 @@ void __cdecl String::ToFloat(const ECBase::ECString &text, float *value)
     stream >> *value;
 }
 
+template <> inline std::basic_string<wchar_t>::~basic_string()
+{
+    _Tidy(true);
+}
+
 namespace String
 {
-// NONMATCHING: 73 bytes differ; calls std::basic_string<wchar_t>::~basic_string out of line instead of inlining _Tidy (216 vs 242 bytes)
 // FUNCTION: 0x00458520
 void __cdecl FromFloat(float *value, ECBase::ECString *textOut)
 {

@@ -5,7 +5,6 @@
 #define DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
-#define MATH_POINTUA4F_ORIGIN_OUT_OF_LINE // HACK(0x004625D0)
 #include "Quaternion.h"
 #include "Renderer/LightList.h"
 #include "Renderer/LightGroup.h"
