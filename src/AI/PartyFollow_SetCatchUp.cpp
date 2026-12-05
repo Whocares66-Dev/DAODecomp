@@ -107,6 +107,8 @@ void __cdecl PartyFollow::SlotLocation(unsigned int objectId, float *leaderPos, 
     Math::Vector4f &leaderPosV = *reinterpret_cast<Math::Vector4f *>(leaderPos);
     Math::Vector4f &leaderDirV = *reinterpret_cast<Math::Vector4f *>(leaderDir);
     Math::Vector4f *outV = reinterpret_cast<Math::Vector4f *>(out);
+    // SlotOffsetLocation (0x00A38A40) takes a formation offset row (float[4]) as ecx, not a
+    // PartyFollow instance; the cast reflects its address-library placement on PartyFollow.
     if (arrival == 0)
     {
         switch (g_debugPartyFollowFormation)
@@ -428,6 +430,8 @@ void PartyFollow::Update(void *partyObject)
                         {
                             unsigned int followerObjectId = followerId->Get();
                             int slot = party->GetFollowerSlot(followerObjectId, leaderId);
+                            // Exe quirk (0x00760DC0): ShouldMove is evaluated before `slot < 0xb`,
+                            // so slots >= 11 read slotLength[slot] out of bounds.
                             if (party->ForScript_GetFollowPartyLeader(followerId->Get()) &&
                                 !party->holdPositions.Get() && this->ShouldMove(follower, leader, slot) && slot < 0xb)
                             {

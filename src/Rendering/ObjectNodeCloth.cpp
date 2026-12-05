@@ -264,6 +264,7 @@ void GraphicsStructures::ObjectNodeCloth::UpdateWorldTransform(void *a, void *ma
         Math::Matrix4x4f result;
         simulationWorldMatrix.InverseRigid(&inverse.m00);
         copy = *world;
+        // Exe quirk (0x005637B0): computes the delta matrix `result` and never uses it.
         Math::Matrix4x4f::Multiply(&result, &copy, &inverse);
         simulationWorldMatrix = copy;
         physicsCloth->ClearStatic();

@@ -473,7 +473,7 @@ bool MovementPath::LookAheadApproach(void *start, void *target, float budget)
 
 // From src/AI/0x00A62E00_MovementPath_IsLongPath.cpp
 // FUNCTION: 0x00A62E00
-bool MovementPath::IsLongPath(float param_1)
+bool MovementPath::IsLongPath(float limit)
 {
     ECBase::ECDynArray<Vector3> *wp = &path->waypoints;
     Vector3 *first = wp->RawFirst();
@@ -488,7 +488,7 @@ bool MovementPath::IsLongPath(float param_1)
     }
     if (count >= 2)
     {
-        float r2 = param_1 * param_1;
+        float r2 = limit * limit;
         AlignedVec4 d;
         _mm_store_ps(&d.x, _mm_sub_ps(_mm_load_ps(&startPosition.x), _mm_load_ps(&goalPosition.x)));
         float zero = 0.0f;

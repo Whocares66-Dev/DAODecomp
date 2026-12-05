@@ -658,9 +658,11 @@ unsigned char CCObject::IsAnimationLooping(int animId)
 
 // From src/Game/0x006953C0_CCObject_IsNotDeathblowing.cpp
 // FUNCTION: 0x006953C0
-unsigned char CCObject::IsNotDeathblowing()
+bool CCObject::IsNotDeathblowing()
 {
-    return GetCurrentCommandType() != ScriptConst::COMMAND_TYPE_DEATHBLOW;
+    if (GetCurrentCommandType() == ScriptConst::COMMAND_TYPE_DEATHBLOW)
+        return false;
+    return true;
 }
 
 // From src/Game/0x006953D0_CCObject_GetInteractionRadius.cpp
@@ -1982,7 +1984,7 @@ void CCObject::QueueEffectAnimation(CGameEffect *effect)
     {
         return;
     }
-    CGameEffect *e = effectList->GetDword_0x0();
+    CGameEffect *e = effectList->GetTopAnimationEffect();
     bool bl;
     if (e != 0 && (bl = true, effect->durationType == ScriptConst::EFFECT_DURATION_TYPE_INSTANT) &&
         effect->GetAnimationPriority() >= e->GetAnimationPriority())
@@ -2036,7 +2038,7 @@ void CCObject::ResumeEffects()
     ReplayEffectAnimation(0);
     if (effectList != 0)
     {
-        CGameEffect *effect = effectList->GetDword_0x0();
+        CGameEffect *effect = effectList->GetTopAnimationEffect();
         if (effect != 0)
         {
             QueueExecuteEffect(effect);
@@ -2300,7 +2302,7 @@ void CCObject::SaveToStruct(void *p)
     }
     if (EffectsHolder::HasEffectListField(p))
     {
-        SEffectsHolder::WriteToSave(p);
+        SEffectsHolder::WriteToSave(out);
     }
     if (out->HasField(Gff4::FieldId::SavegameObjectActive))
     {
@@ -3682,8 +3684,11 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
         aiLevelLock = 1;
     }
     interactionRadius = gff->ReadFieldFLOAT(handle, "InteractRadius", &success, interactionRadius);
-    int effect[3] = {0, 0, 0};
-    static_cast<SEffectsHolder *>(this)->ReadFromSave(gff, handle, effect);
+    Gff4::BlockRef effect;
+    effect.block = 0;
+    effect.blockOffset = 0;
+    effect.offset = 0;
+    static_cast<SEffectsHolder *>(this)->ReadFromSave(gff, handle, &effect);
     scriptVariables.ReadFromGff3(gff, reinterpret_cast<unsigned int>(handle), 1, (flags & 1) != 1);
     reinterpret_cast<CResRef &>(resRef).CopyLowered(reinterpret_cast<const CResRef &>(
         gff->ReadFieldCResRef(handle, "Conversation", &success, reinterpret_cast<const CResRef &>(resRef))));

@@ -4234,10 +4234,10 @@ void CCItem::SaveToStruct(void *saveBlock)
         byte = infiniteStock.Get() != 0;
         block->SetUInt8(Gff4::FieldId::SavegameItemInfinite, &byte);
     }
-    if (block->HasField(0x3f6d))
+    if (block->HasField(Gff4::FieldId::SavegameItemHeraldry))
     {
         byte = heraldry;
-        block->SetUInt8(0x3f6d, &byte);
+        block->SetUInt8(Gff4::FieldId::SavegameItemHeraldry, &byte);
     }
 }
 
@@ -4886,7 +4886,7 @@ void __cdecl CCItem::SaveSchema(Gff4::Template *schema, void *arg2)
     AddSchemaField(schema, Gff4::FieldId::SavegameItemIndestructible, 0);
     AddSchemaField(schema, Gff4::FieldId::SavegameItemMaterialType, 5);
     AddSchemaField(schema, Gff4::FieldId::SavegameItemInfinite, 0);
-    AddSchemaField(schema, 0x3f6d, 0);
+    AddSchemaField(schema, Gff4::FieldId::SavegameItemHeraldry, 0);
 }
 
 // FUNCTION: 0x007572D0
@@ -5314,10 +5314,11 @@ int CCItem::LoadFromStruct(void *sourceArg)
         {
             infiniteStock.Set(ReadByte(source, Gff4::FieldId::SavegameItemInfinite, 0, defaults.low));
         }
-        if (source->HasField(0x3f6d) && !source->IsFieldUnset(0x3f6d))
+        if (source->HasField(Gff4::FieldId::SavegameItemHeraldry) &&
+            !source->IsFieldUnset(Gff4::FieldId::SavegameItemHeraldry))
         {
             defaults.low.word = 0;
-            heraldry = source->GetUInt8(0x3f6d, &defaults.low.byte);
+            heraldry = source->GetUInt8(Gff4::FieldId::SavegameItemHeraldry, &defaults.low.byte);
         }
 
         Gff4::Field *field = (Gff4::Field *)source->GetField(Gff4::FieldId::ItemSubitemsResRefs);

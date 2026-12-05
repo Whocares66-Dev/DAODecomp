@@ -37,7 +37,7 @@ class MovementPath
     void HoldAtWaypoint();
     void FinishDirectPath();
     bool LookAheadApproach(void *start, void *target, float budget);
-    bool IsLongPath(float param_1);
+    bool IsLongPath(float limit);
     void Clear();
     static __forceinline void ResetEnd(Vector4f &pos, Vector4f &dir, int &area)
     {

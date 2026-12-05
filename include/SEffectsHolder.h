@@ -41,11 +41,11 @@ class SEffectsHolder : public EffectsHolder
     virtual int GetModelLodLevel()
     {
         return -1;
-    }                                          /* new slot 25, not yet matched, named after
-                                    CCObject::GetModelLodLevel */
-    virtual unsigned char IsNotDeathblowing(); /* new slot 26, not yet matched, named after
-                                                  CCObject::IsNotDeathblowing */
-    virtual unsigned char IsActive();          /* new slot 27, matched, named after CCObject::IsActive */
+    } /* new slot 25, not yet matched, named after
+CCObject::GetModelLodLevel */
+    virtual bool IsNotDeathblowing(); /* new slot 26, matched in CCArea.cpp (0x005C5E80), named after
+                                         CCObject::IsNotDeathblowing */
+    virtual unsigned char IsActive(); /* new slot 27, matched, named after CCObject::IsActive */
     virtual void SEffectsHolder_OnSyncEffectApplied(
         CGameEffect *effect);                                      /* new slot 28, not yet matched, named after
                                                                       CCCreature::SEffectsHolder_OnSyncEffectApplied */
@@ -57,13 +57,13 @@ class SEffectsHolder : public EffectsHolder
                                                                       CCCreature::SEffectsHolder_OnRevive */
     virtual void SEffectsHolder_SetAbilityUpkeepCost(float value); /* new slot 32, not yet matched, named after
                                                                       CCCreature::SEffectsHolder_SetAbilityUpkeepCost */
-    virtual void ReadFromSave(void *a, void *b,
-                              void *c); // new slot 33, matched, 0x0079F220
+    virtual void ReadFromSave(CResGFF *resGff, unsigned int *parentStruct,
+                              Gff4::BlockRef *blockRef); // new slot 33, matched, 0x0079F220
     virtual ~SEffectsHolder()
     {
     }
 
-    void WriteToSave(void *saveStruct);
+    void WriteToSave(Gff4::BlockRef *saveStruct);
     SEffectsHolder();
     __forceinline SEffectsHolder(const SEffectsHolder &source)
     {

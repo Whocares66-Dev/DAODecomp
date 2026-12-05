@@ -39,10 +39,10 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 struct Elem
 {
     int type;
-    int arg;
+    int attachmentFlags; // bit 0 = two-way, bit 1 = tearable
     void *name;
     int pad[6];
-    int f24;
+    int vertexId;
     float vec[4];
 };
 
@@ -261,7 +261,7 @@ void Physics::PhysicsCloth::AttachToShapes()
                                 {
                                     NxShape *const *arr = actor->getShapes();
                                     NxShape *p1 = arr[k];
-                                    self->nxCloth->attachToShape(p1, e->arg);
+                                    self->nxCloth->attachToShape(p1, e->attachmentFlags);
                                     NxGroupsMask flags1 = p1->getGroupsMask();
                                     flags1.bits0 |= 0x800000;
                                     p1->setGroupsMask(flags1);
@@ -284,12 +284,12 @@ void Physics::PhysicsCloth::AttachToShapes()
                     return;
                 if (e->type == 2)
                 {
-                    self->nxCloth->attachToShape(shape.ptr, e->arg);
+                    self->nxCloth->attachToShape(shape.ptr, e->attachmentFlags);
                 }
                 else
                 {
-                    self->nxCloth->attachVertexToShape(e->f24, shape.ptr, *(NxVec3 *)ToNxVec3FromVector4(vecA, e->vec),
-                                                       e->arg);
+                    self->nxCloth->attachVertexToShape(
+                        e->vertexId, shape.ptr, *(NxVec3 *)ToNxVec3FromVector4(vecA, e->vec), e->attachmentFlags);
                 }
                 NxGroupsMask flags2 = shape.ptr->getGroupsMask();
                 flags2.bits0 |= 0x800000;
