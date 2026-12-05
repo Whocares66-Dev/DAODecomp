@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0069F5E0..0x0069F6A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AudioPCH.h"
 #include "SoundEmitter.h"
 #include "Math/Vector3f.h"
 #include "SoundEventInstance.h"
@@ -64,7 +65,6 @@
 #include "World.h"
 #include <math.h>
 #include <xmmintrin.h>
-#pragma hdrstop
 
 extern ECBase::ECString g_emptyString;
 

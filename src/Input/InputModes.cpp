@@ -3,6 +3,7 @@
 // restored in the exe's order. Template instantiations emitted here are marked
 // as such: their code comes from the templates, this file only instantiates
 // them.
+#include "PCH/CorePCH.h"
 #include <map>
 #include "InputModes.h"
 #include "InputModeGroup.h"

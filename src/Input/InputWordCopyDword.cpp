@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "InputWord.h"
 
 // FUNCTION: 0x00A12A40

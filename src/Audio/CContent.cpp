@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005BDCE0..0x005BDFD0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AudioPCH.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -16,7 +17,6 @@
 #include "EclipsePrivate/CContentRenderer_FMOD.h"
 #include "Settings.h"
 #include "EclipsePrivate/CContent.h"
-#pragma hdrstop
 
 FMOD::System *g_fmodSystem;
 

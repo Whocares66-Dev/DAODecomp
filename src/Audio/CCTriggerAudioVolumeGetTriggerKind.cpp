@@ -1,3 +1,4 @@
+#include "PCH/AudioPCH.h"
 #include "CCTriggerAudioVolume.h"
 
 // Folded with Stub::ReturnFour (0x00A11120).

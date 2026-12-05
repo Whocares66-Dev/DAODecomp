@@ -1,5 +1,6 @@
 // Input::DeviceStates' source file: the event list and the raw input devices
 // (DeviceStates.h).
+#include "PCH/CorePCH.h"
 #include <string.h>
 #include "Input/DeviceStates.h"
 #include "ECInput/RawInputWin32.h"

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005C5A60..0x005C5E20 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/DataPCH.h"
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenManager.h"
 #include "SmartData/Attribute.h"
@@ -41,7 +42,6 @@
 #include <string.h>
 #include <vector>
 #include <windows.h>
-#pragma hdrstop
 
 Messages::ClassInfo SmartData::SmartObject::s_classInfo = {-1, 0};
 

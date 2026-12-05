@@ -1,6 +1,7 @@
 // The original translation unit of CNetLayerWindow + CNetLayerIdQueue (0x00A417C0..0x00A42E60).
 // FLAGS: /O2 /Ob1 /Oy /GS /EHs /Gy /GF /MT /GR
 
+#include "PCH/CorePCH.h"
 #include "CNetLayerWindow.h"
 #include <windows.h>
 #include "CNetLayer.h"
@@ -8,7 +9,6 @@
 #include "ZStream.h"
 #include <list>
 #include <string.h>
-#pragma hdrstop
 
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk 0x0041E870, not dllimport
 

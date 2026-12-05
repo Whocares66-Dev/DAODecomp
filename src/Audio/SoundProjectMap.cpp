@@ -1,3 +1,4 @@
+#include "PCH/AudioPCH.h"
 #include "SoundProjectMap.h"
 #include "SoundManager.h"
 #include "EclipsePrivate/CContentBank.h"

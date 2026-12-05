@@ -1,6 +1,7 @@
 // The original translation unit of CNetLayerInternal + ReceiveUDPTask + AddressTranslationTask + CNetLayerPlayerInfo
 // (0x00A40740..0x00A417B0).
 
+#include "PCH/CorePCH.h"
 #include "ReceiveUDPTask.h"
 #include <winsock2.h>
 #include "AddressTranslationTask.h"
@@ -17,7 +18,6 @@
 #include "dao_x87.h"
 #include "INetLayer.h"
 #include "CNetLayerPlayerInfo.h"
-#pragma hdrstop
 
 struct EndpointRecord
 {

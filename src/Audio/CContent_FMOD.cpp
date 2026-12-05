@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005BE410..0x005C5A60 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AudioPCH.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -41,7 +42,6 @@
 #include "ECLog.h"
 #include "EngineServices.h"
 #include "Settings.h"
-#pragma hdrstop
 
 extern FMOD::System *g_fmodSystem;
 

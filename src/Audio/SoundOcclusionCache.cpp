@@ -1,3 +1,4 @@
+#include "PCH/AudioPCH.h"
 #include "SoundOcclusionCache.h"
 #include "CClientExoApp.h"
 #include "CCPlaceable.h"
@@ -9,7 +10,6 @@
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
 #include <math.h>
-#pragma hdrstop
 
 // FUNCTION: 0x00A2C560
 void SoundOcclusionCache::Invalidate()

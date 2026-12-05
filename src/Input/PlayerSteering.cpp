@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "PlayerSteering.h"
 #include "MapWithDescriptor.h"
 typedef unsigned long DWORD;

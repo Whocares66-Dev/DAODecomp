@@ -2,6 +2,7 @@
 // (0x00458520, 0x005E6110): GetText's register allocation needs FromFloat's
 // body in the same unit, while String::FromFloat needs std::wstring::~wstring
 // inlined (not declared out of line as in Attribute.cpp's include closure).
+#include "PCH/DataPCH.h"
 #include <sstream>
 #include "SmartData/Attribute.h"
 #include "SmartData/AttributeFormatters.h"

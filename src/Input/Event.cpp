@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0089B990..0x008CED90 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include "ECInput/Event.h"
 #include "InputMapper.h"
 #include "Messages/Message.h"

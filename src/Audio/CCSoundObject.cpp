@@ -1,3 +1,4 @@
+#include "PCH/AudioPCH.h"
 #define DAO_GFF4_GETSTRINGBYID_NOALIAS
 #include "SoundEventInstance.h"
 #include "CCSoundObject.h"
@@ -27,7 +28,6 @@
 #include "ECBase/ECString.h"
 #include "CResGFF.h"
 #include "CCModule.h"
-#pragma hdrstop
 
 extern const unsigned char DAT_00B59404;
 static ECBase::ECString s_globalAmbiencePrefix(L"global_amb_");

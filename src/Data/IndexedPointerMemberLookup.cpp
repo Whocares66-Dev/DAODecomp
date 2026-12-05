@@ -1,3 +1,4 @@
+#include "PCH/DataPCH.h"
 #include "GUI/GUIPaperdoll.h"
 #include "GUI/AppearanceSlider.h"
 #include "ECBase/ECDynArray.h"

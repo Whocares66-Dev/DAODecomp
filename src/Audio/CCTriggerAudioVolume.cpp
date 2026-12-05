@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0079B550..0x0079B6B0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AudioPCH.h"
 #include "CCTriggerAudioVolume.h"
 #include "CClientExoApp.h"
 

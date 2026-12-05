@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0087DD90..0x00880570 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include <new>
 #include "ECInput/RawInputWin32.h"
 #include "CClientOptions.h"

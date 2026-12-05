@@ -1,3 +1,4 @@
+#include "PCH/DataPCH.h"
 #include "SmartData/IndexedMemberLookup.h"
 
 #include "ECBase/ECDynArray.h"

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005BDFD0..0x005BE210 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AudioPCH.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -16,7 +17,6 @@
 #include "ECBase/ECDynArray.h"
 #include "ECMemory/Pools.h"
 #include <memory>
-#pragma hdrstop
 
 typedef Map<int, ECBase::ECDynArray<int> *>::Tree OwnedVectorTree;
 typedef Map<int, int>::Tree IntTree;

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005B5E70..0x005BDCE0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AudioPCH.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -44,7 +45,6 @@
 #include "EclipsePrivate/CMusicThemeContent_FMOD.h"
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #include <xmmintrin.h>
-#pragma hdrstop
 
 extern const float DAT_00AFEBB8;
 
