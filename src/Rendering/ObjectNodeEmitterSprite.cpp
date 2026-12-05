@@ -32,10 +32,10 @@
 #include "Graphics/Batch.h"
 #include "Graphics/IRenderableNode.h"
 
-// no header yet for the D3DDriver free functions (0x008699E0)
+// no header yet for the D3DDriver free functions (0x00869F20)
 namespace D3DDriver
 {
-unsigned int GetVertexElementTypeSize(int type);
+unsigned int VertexElementSizeOf(int type);
 }
 
 namespace GraphicsStructures
@@ -163,7 +163,7 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::GetVerte
             if (i == 0)
                 off = 0;
             else
-                off = D3DDriver::GetVertexElementTypeSize(e[i - 1].type) + e[i - 1].offset;
+                off = D3DDriver::VertexElementSizeOf(e[i - 1].type) + e[i - 1].offset;
             e[i].offset = off;
             ++i;
         } while (i < bound);

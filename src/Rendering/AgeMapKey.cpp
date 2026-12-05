@@ -143,7 +143,7 @@ template __declspec(noinline) std::vector<Renderer::VertexStream>::~vector();
 
 namespace D3DDriver
 {
-unsigned int GetVertexElementTypeSize(int);
+unsigned int VertexElementSizeOf(int);
 
 }
 
@@ -1177,13 +1177,13 @@ GraphicsStructures::SplatObject::SplatObject(int unused, unsigned int w, unsigne
     elems[1].usage = 5;
     elems[1].usageIndex = 0;
     elems[1].method = 0;
-    elems[1].offset = D3DDriver::GetVertexElementTypeSize(2);
+    elems[1].offset = D3DDriver::VertexElementSizeOf(2);
     elems[2].stream = 0;
     elems[2].type = 4;
     elems[2].usage = 10;
     elems[2].usageIndex = 0;
     elems[2].method = 0;
-    elems[2].offset = elems[1].offset + D3DDriver::GetVertexElementTypeSize(elems[1].type);
+    elems[2].offset = elems[1].offset + D3DDriver::VertexElementSizeOf(elems[1].type);
     elems[3].stream = -1;
     Graphics::GraphicsDriver *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     void *indices = reinterpret_cast<void *>(vertexPool->indexBuffer);

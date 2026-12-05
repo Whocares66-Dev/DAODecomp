@@ -1823,6 +1823,45 @@ bool Gff4::File::ReadBlockFromImage(const void *source, unsigned int limit, unsi
     return false;
 }
 
+// Defined before ReadValueFromImage so VC8 C2 visits the mutually recursive
+// ReadBlockFromImage <-> ReadValueFromImage SCC in the original order (matching
+// 0x004DD520 to 0 bytes). Call-graph post-order still emits RootedFile::Load
+// after RootedFile::Reset (0x004DF3E0).
+// From src/Resources/0x004DF3E0_Gff4_RootedFile_Load.cpp
+// FUNCTION: 0x004DF3E0
+bool Gff4::RootedFile::Load(const void *volatile image, unsigned int size)
+{
+    const void *data = image;
+    unsigned int viewStorage[2];
+    ImageView &view = *(ImageView *)viewStorage;
+    view.data = const_cast<void *>(data);
+    view.size = size;
+    if (!IsGff4(view))
+    {
+        return false;
+    }
+    else
+    {
+        Reset();
+        bool ok = ReadTemplates(data, size);
+        Block *out = 0;
+        if (ok)
+        {
+            unsigned int hdr = ((const unsigned int *)view.data)[6];
+            TemplateView tv;
+            view.GetTemplateView(&tv, 0);
+            unsigned int label = (unsigned int)tv.GetLabel();
+            ok = ReadBlockFromImage((const char *)data + hdr, size - hdr, 0, TypeWord(label | 0x40000000), &out);
+            if (ok)
+            {
+                rootBlock = out;
+            }
+        }
+        return ok;
+    }
+    return false;
+}
+
 namespace Gff4
 {
 static __forceinline int IsGenericRefWord(const TypeWord &type)
@@ -1873,7 +1912,6 @@ static __forceinline bool ReadChildBlock(File *self, const void *image, const un
 
 } // namespace Gff4
 
-// NONMATCHING: 8 bytes differ; push edx and mov dword ptr [ecx], 0xe/edi swapped at both ReadBlockFromImage call sites when RootedFile::Load is in the same TU
 // FUNCTION: 0x004DD520
 bool Gff4::File::ReadValueFromImage(const void *image, unsigned size, Block *block, unsigned base, TypeWord typeWord)
 {
@@ -2308,41 +2346,6 @@ void Gff4::RootedFile::Reset()
         ::operator delete(b);
     }
     rootBlock = 0;
-}
-
-// From src/Resources/0x004DF3E0_Gff4_RootedFile_Load.cpp
-// FUNCTION: 0x004DF3E0
-bool Gff4::RootedFile::Load(const void *volatile image, unsigned int size)
-{
-    const void *data = image;
-    unsigned int viewStorage[2];
-    ImageView &view = *(ImageView *)viewStorage;
-    view.data = const_cast<void *>(data);
-    view.size = size;
-    if (!IsGff4(view))
-    {
-        return false;
-    }
-    else
-    {
-        Reset();
-        bool ok = ReadTemplates(data, size);
-        Block *out = 0;
-        if (ok)
-        {
-            unsigned int hdr = ((const unsigned int *)view.data)[6];
-            TemplateView tv;
-            view.GetTemplateView(&tv, 0);
-            unsigned int label = (unsigned int)tv.GetLabel();
-            ok = ReadBlockFromImage((const char *)data + hdr, size - hdr, 0, TypeWord(label | 0x40000000), &out);
-            if (ok)
-            {
-                rootBlock = out;
-            }
-        }
-        return ok;
-    }
-    return false;
 }
 
 // From src/Resources/0x004DF490_Gff4_RootedFile_RootedFile.cpp
