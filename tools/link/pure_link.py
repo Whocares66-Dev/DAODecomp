@@ -19,6 +19,7 @@ import struct
 import subprocess
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -33,18 +34,23 @@ FUNC_RX = re.compile(r"^[ \t]*//[ \t]*FUNCTION:[ \t]*0x([0-9A-Fa-f]+)\b", re.M)
 
 
 def exe_facts():
-    """The exe's own PE header values the link flags mirror (subsystem, stack, heap)."""
+    """The exe's own PE header values the link flags mirror (subsystem, stack, heap, export name)."""
     import pefile
 
     pe = pefile.PE(str(L.daodb.EXE))
     try:
         o = pe.OPTIONAL_HEADER
+        exp = getattr(pe, "DIRECTORY_ENTRY_EXPORT", None)
+        export_name = (
+            pe.get_string_at_rva(exp.struct.Name).decode("ascii") if exp else None
+        )
         return dict(
             subsystem={2: "WINDOWS", 3: "CONSOLE"}[o.Subsystem],
             subsystem_version="%d.%02d"
             % (o.MajorSubsystemVersion, o.MinorSubsystemVersion),
             stack=(o.SizeOfStackReserve, o.SizeOfStackCommit),
             heap=(o.SizeOfHeapReserve, o.SizeOfHeapCommit),
+            export_name=export_name,
         )
     finally:
         pe.close()
@@ -90,14 +96,15 @@ def _tu_sort_key(obj_path):
     return (lowest, rel.as_posix().lower())
 
 
-def collect_objects():
+def collect_objects(sort_by_source=False):
     objs = sorted(OBJS_DIR.rglob("*.obj"))
     if not objs:
         raise SystemExit(
             f"pure_link: no objects found under {OBJS_DIR} "
             "(run `python tools/link/build_objs.py --set plain --jobs 18` first)"
         )
-    objs.sort(key=_tu_sort_key)
+    if sort_by_source:
+        objs.sort(key=_tu_sort_key)
     return objs
 
 
@@ -117,11 +124,13 @@ def audit_image(exe_path, map_path):
 
     pe = pefile.PE(str(exe_path))
     try:
+        base = pe.OPTIONAL_HEADER.ImageBase
         text_sec = next(
             (s for s in pe.sections if s.Name.rstrip(b"\0") == b".text"), None
         )
         if text_sec is None:
             raise SystemExit("pure_link audit FAIL: missing .text section")
+        text_va = base + text_sec.VirtualAddress
         text_bytes = text_sec.get_data()
         call_plus5 = text_bytes.count(b"\xe8\x00\x00\x00\x00")
         has_rsrc = hasattr(pe, "DIRECTORY_ENTRY_RESOURCE")
@@ -142,7 +151,7 @@ def audit_image(exe_path, map_path):
             else 0
         )
         has_tls = hasattr(pe, "DIRECTORY_ENTRY_TLS")
-        entry_va = pe.OPTIONAL_HEADER.ImageBase + pe.OPTIONAL_HEADER.AddressOfEntryPoint
+        entry_va = base + pe.OPTIONAL_HEADER.AddressOfEntryPoint
     finally:
         pe.close()
 
@@ -152,14 +161,23 @@ def audit_image(exe_path, map_path):
         raise SystemExit(
             f"pure_link audit FAIL: found {len(dao_syms)} __dao_ symbols in map!"
         )
-    cycles = _find_recursion_cycles(exe_path, map_text)
+    syms_by_va = {}
+    for line in map_text.splitlines():
+        m = re.match(
+            r"^\s+0001:[0-9a-fA-F]{8}\s+(\S+)\s+([0-9a-fA-F]{8})\s+f\s+", line
+        )
+        if m:
+            syms_by_va.setdefault(int(m.group(2), 16), []).append(m.group(1))
+    vas = sorted(syms_by_va)
+
+    cycles = _find_recursion_cycles(text_va, text_bytes, syms_by_va, vas)
     if cycles:
         lines = [
             f"pure_link audit FAIL: {len(cycles)} unconditional recursion cycle(s) in .text:"
         ]
         lines.extend("  " + " -> ".join(cyc) for cyc in cycles[:10])
         raise SystemExit("\n".join(lines))
-    bad_dtors = _find_poisoned_dynarray_dtors(exe_path, map_text)
+    bad_dtors = _find_poisoned_dynarray_dtors(text_va, text_bytes, syms_by_va, vas)
     if bad_dtors:
         lines = [
             f"pure_link audit FAIL: {len(bad_dtors)} non-owning ECDynArray destructor(s) call DeleteAll/DestroyAll:"
@@ -180,30 +198,13 @@ def audit_image(exe_path, map_path):
     )
 
 
-def _find_poisoned_dynarray_dtors(exe_path, map_text):
+def _find_poisoned_dynarray_dtors(text_va, data, syms_by_va, vas):
     """Fail if any non-owning ECDynArray<T>::~ECDynArray() calls DeleteAll/DestroyAll."""
     import capstone
-    import pefile
 
     # ActivePartyList (0x00770FA0) is the only owning pointer-array specialization
     # intentionally annotated on ECDynArray<ActivePartyMember *>::~ECDynArray.
     allowed = ("ActivePartyMember",)
-    pe = pefile.PE(str(exe_path))
-    try:
-        base = pe.OPTIONAL_HEADER.ImageBase
-        text = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
-        data = text.get_data()
-        text_va = base + text.VirtualAddress
-    finally:
-        pe.close()
-
-    syms_by_va = {}
-    for line in map_text.splitlines():
-        m = re.match(r"^\s+0001:[0-9a-fA-F]{8}\s+(\S+)\s+([0-9a-fA-F]{8})\s+f\s+", line)
-        if m:
-            syms_by_va.setdefault(int(m.group(2), 16), []).append(m.group(1))
-
-    vas = sorted(syms_by_va)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     bad = []
     for idx, va in enumerate(vas):
@@ -231,28 +232,11 @@ def _find_poisoned_dynarray_dtors(exe_path, map_text):
     return bad
 
 
-def _find_recursion_cycles(exe_path, map_text):
+def _find_recursion_cycles(text_va, data, syms_by_va, vas):
     """Detect any unconditional self-recursion or small mutual-recursion cycles in .text
     (e.g. a broken template wrapper calling operator= which calls back into the wrapper)."""
     import capstone
-    import pefile
 
-    pe = pefile.PE(str(exe_path))
-    try:
-        base = pe.OPTIONAL_HEADER.ImageBase
-        text = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
-        data = text.get_data()
-        text_va = base + text.VirtualAddress
-    finally:
-        pe.close()
-
-    syms_by_va = {}
-    for line in map_text.splitlines():
-        m = re.match(r"^\s+0001:[0-9a-fA-F]{8}\s+(\S+)\s+([0-9a-fA-F]{8})\s+f\s+", line)
-        if m:
-            syms_by_va.setdefault(int(m.group(2), 16), []).append(m.group(1))
-
-    vas = sorted(syms_by_va)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     direct_edge = {}
     for idx, va in enumerate(vas):
@@ -381,10 +365,11 @@ def _plan_pure_layout(objs, tp_libs, out_dir, order_mode, use_members, jobs):
 
     lib_rows, known_lib, mkeys = [], {}, {}
     our_strong, our_any = set(), set()
-    for o in objs:
-        st, pa = _coff_ext_defs(o)
-        our_strong |= st
-        our_any |= pa
+    if use_members or order_mode == "tu_map+comdat":
+        with ProcessPoolExecutor(jobs) as pool:
+            for st, pa in pool.map(_coff_ext_defs, objs, chunksize=32):
+                our_strong |= st
+                our_any |= pa
     our_all = our_strong | our_any
     if use_members:
         # Filter candidate library members so we never force-pull a member that LNK2005-collides
@@ -392,8 +377,11 @@ def _plan_pure_layout(objs, tp_libs, out_dir, order_mode, use_members, jobs):
         raw_rows = LM.place(ex, out_dir, _member_libs(tp_libs))
         member_defs = []
         all_member_any = set()
-        for r in raw_rows:
-            st, pa = _coff_ext_defs(r["path"])
+        with ProcessPoolExecutor(jobs) as pool:
+            m_ext = list(
+                pool.map(_coff_ext_defs, [r["path"] for r in raw_rows], chunksize=16)
+            )
+        for r, (st, pa) in zip(raw_rows, m_ext, strict=True):
             member_defs.append((r, st, pa))
             all_member_any |= pa
 
@@ -453,6 +441,7 @@ def _plan_pure_layout(objs, tp_libs, out_dir, order_mode, use_members, jobs):
             members=mkeys,
             trusted=set(known_lib),
             identical=ident,
+            ex=ex,
         )
         extra_flags.append("/ORDER:@" + str(order_path))
         extra_flags.append("/IGNORE:4037")
@@ -515,43 +504,52 @@ def main():
         L.PRIORITY_LIB_DIRS.append(PSDK)
 
     facts = exe_facts()
-    objs = collect_objects()
+    has_manifest = (L.LINK / "plain" / "manifest.json").is_file()
+    order_mode = args.order
+    if order_mode == "auto":
+        order_mode = "tu_map+comdat" if has_manifest else "tu_map"
+
+    objs = collect_objects(sort_by_source=(order_mode != "none" and not has_manifest))
     tp_dir = L.third_party_dir()
     tp_libs = [tp_dir / name for name in L.THIRD_PARTY_LIBS]
     libs = collect_libraries()
 
-    order_mode = args.order
-    if order_mode == "auto":
-        order_mode = (
-            "tu_map+comdat"
-            if (L.LINK / "plain" / "manifest.json").is_file()
-            else "tu_map"
-        )
     objs, layout_flags, layout_info = _plan_pure_layout(
         objs, tp_libs, out_dir, order_mode, not args.no_members, args.jobs
     )
 
-    flags = [
-        "/NOLOGO",
-        "/SUBSYSTEM:%s,%s" % (facts["subsystem"], facts["subsystem_version"]),
-        "/MACHINE:X86",
-        "/STACK:%d,%d" % facts["stack"],
-        "/HEAP:%d,%d" % facts["heap"],
-        "/ENTRY:WinMainCRTStartup",
-        "/NODEFAULTLIB:libc",
-        "/NODEFAULTLIB:msvcrt",
-        "/NODEFAULTLIB:lgLcd.lib",
-        "/OPT:REF",
-        "/OPT:ICF",
-        "/LARGEADDRESSAWARE",
-        "/FIXED:NO",
-        "/INCREMENTAL:NO",
-        "/DEBUG",
-        "/PDB:" + str(pdb_path),
-        "/INCLUDE:__load_config_used",
-        "/OUT:" + str(exe_path),
-        "/MAP:" + str(map_path),
-    ] + layout_flags
+    def_flags = []
+    export_name = facts.get("export_name")
+    if export_name and export_name.lower() != exe_path.name.lower():
+        def_path = out_dir / "module.def"
+        def_path.write_text(f'NAME "{export_name}"\n', encoding="ascii")
+        def_flags = ["/DEF:" + str(def_path), "/IGNORE:4070"]
+
+    flags = (
+        [
+            "/NOLOGO",
+            "/SUBSYSTEM:%s,%s" % (facts["subsystem"], facts["subsystem_version"]),
+            "/MACHINE:X86",
+            "/STACK:%d,%d" % facts["stack"],
+            "/HEAP:%d,%d" % facts["heap"],
+            "/ENTRY:WinMainCRTStartup",
+            "/NODEFAULTLIB:libc",
+            "/NODEFAULTLIB:msvcrt",
+            "/NODEFAULTLIB:lgLcd.lib",
+            "/OPT:REF",
+            "/OPT:ICF",
+            "/LARGEADDRESSAWARE",
+            "/FIXED:NO",
+            "/INCREMENTAL:NO",
+            "/DEBUG",
+            "/PDB:" + str(pdb_path),
+            "/INCLUDE:__load_config_used",
+            "/OUT:" + str(exe_path),
+            "/MAP:" + str(map_path),
+        ]
+        + def_flags
+        + layout_flags
+    )
     flags.extend("/LIBPATH:" + str(d) for d in L.lib_dirs())
 
     rsp_lines = flags + [str(o) for o in objs] + [str(lib) for lib in libs]
