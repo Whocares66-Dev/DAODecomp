@@ -28,6 +28,7 @@ import linklib as L  # noqa: E402
 from coff import Coff  # noqa: E402
 
 # the exe's range for each library (dev/layout.md, section 1); library stem -> (low, high)
+# kept as single (low, high) tuples for tools/link/code_coverage.py compatibility
 RANGES = {
     "libcmt": (0x008E0DCB, 0x00909000),
     "libcpmt": (0x008DFD0C, 0x008E0DCB),
@@ -36,18 +37,43 @@ RANGES = {
     "zlib": (0x0083A000, 0x00852000),
     "libjpeg": (0x009F4000, 0x00A1D000),
     "ezlcd": (0x008973E0, 0x0089B990),  # decompiled in src/ThirdParty_LogitechLCD; kept for code_coverage.py
-    "tinyxml": (0x004B5000, 0x004C8000),
+    "tinyxml": (0x004B5000, 0x004B8AE0),
+}
+# late post-middleware pass at the end of .text (0x00A6E230..0x00A6E990)
+EXTRA_RANGES = {
+    "zlib": [(0x00A6E230, 0x00A6E25C)],
+    "libcmt": [(0x00A6E25C, 0x00A6E990)],
 }
 SCN_CODE = 0x20
 SCN_COMDAT = 0x1000
 
 
 def _norm(n):
-    return re.sub(r"@\d+$", "", n).lstrip("_")
+    return re.sub(r"@\d+$", "", n).lstrip("_@")
 
 
 def _stem(lib):
     return Path(lib).stem.split("-")[0].lower()
+
+
+def _ranges(stem):
+    return [RANGES[stem]] + EXTRA_RANGES.get(stem, [])
+
+
+def _in_ranges(stem, a):
+    return any(lo <= a < hi for lo, hi in _ranges(stem))
+
+
+def _non_reloc_probes(mlen, masked, roffs):
+    """Return up to two (offset, byte) probes outside all 4-byte relocation slots."""
+    rel = set()
+    for r in roffs:
+        for j in range(r, min(r + 4, mlen)):
+            rel.add(j)
+    probes = [(i, masked[i]) for i in range(mlen) if i not in rel]
+    if len(probes) >= 2:
+        return probes[0], probes[-1]
+    return (probes[0] if probes else None), None
 
 
 def _exe_code():
@@ -70,10 +96,45 @@ def _section_masked(c, sec):
 
 def _name_index():
     by = collections.defaultdict(list)
+    db_name_at = {}
     for a, r in L.daodb.table().items():
         if r["kind"] == "function" and r["name"]:
-            by[_norm(r["name"])].append(a)
-    return by
+            nm = _norm(r["name"])
+            by[nm].append(a)
+            db_name_at[a] = nm
+    return by, db_name_at
+
+
+def _match_section(code, base, cands, masked, roffs, early_reloc):
+    """Return all candidate exe addresses whose masked bytes equal `masked`."""
+    mlen = len(masked)
+    code_len = len(code)
+    p0 = p1 = None
+    if early_reloc:
+        p0, p1 = _non_reloc_probes(mlen, masked, roffs)
+        if p0 is None:
+            return []
+    hits = []
+    for a in cands:
+        o = a - base
+        if o + mlen > code_len:
+            continue
+        if p0 is not None:
+            if code[o + p0[0]] != p0[1]:
+                continue
+            if p1 is not None and code[o + p1[0]] != p1[1]:
+                continue
+        if not roffs:
+            if code[o : o + mlen] == masked:
+                hits.append(a)
+        else:
+            cand = bytearray(code[o : o + mlen])
+            for r in roffs:
+                if r + 4 <= mlen:
+                    cand[r : r + 4] = b"\0\0\0\0"
+            if bytes(cand) == masked:
+                hits.append(a)
+    return hits
 
 
 def place(ex, outdir, libs):
@@ -86,7 +147,10 @@ def place(ex, outdir, libs):
         o = a - base
         if o + 3 <= len(code):
             index[code[o : o + 3]].append(a)
-    names = _name_index()
+    starts_by_stem = {
+        stem: [a for a in starts if _in_ranges(stem, a)] for stem in RANGES
+    }
+    names, db_name_at = _name_index()
     names.setdefault("WinMainCRTStartup", []).append(entry_va)
     rows = []
     for lib in libs:
@@ -96,9 +160,9 @@ def place(ex, outdir, libs):
             and stem not in os.environ["DAO_MEMBER_LIBS"].split(",")
         ):
             continue
-        lo, hi = RANGES[stem]
         d = Path(outdir) / "libobjs" / stem
         d.mkdir(parents=True, exist_ok=True)
+        lib_candidates = []
         for n, (mname, body, syms) in enumerate(L.read_archive(lib)):
             path = d / (
                 "%03d-%s.obj"
@@ -115,39 +179,65 @@ def place(ex, outdir, libs):
                 c = Coff(path)
             except Exception:  # noqa: BLE001
                 continue
+            has_crt_init = any(
+                sec["name"].startswith(".CRT$X") for sec in c.sections[1:]
+            )
             found, comdats = [], {}
             for sec in c.sections[1:]:
                 if not sec["flags"] & SCN_CODE or len(sec["data"]) < 4:
                     continue
                 masked, roffs = _section_masked(c, sec)
-                if any(o < 3 for o in roffs):
+                early_reloc = any(o < 3 for o in roffs)
+                if early_reloc:
+                    cands = starts_by_stem[stem]
+                else:
+                    cands = [
+                        a for a in index.get(masked[:3], ()) if _in_ranges(stem, a)
+                    ]
+                if not cands:
                     continue
-                got = None
-                for a in index.get(masked[:3], ()):
-                    if not lo <= a < hi:
-                        continue
-                    o = a - base
-                    cand = bytearray(code[o : o + len(masked)])
-                    for r in roffs:
-                        cand[r : r + 4] = b"\0\0\0\0"
-                    if bytes(cand) == masked:
-                        got = a
+                hits = _match_section(code, base, cands, masked, roffs, early_reloc)
+                if not hits:
+                    continue
+                ext_sym = ""
+                for s in c.section_symbols(sec["index"]):
+                    if s["storage"] == 2:
+                        ext_sym = s["name"]
                         break
+                ext_nm = (
+                    _norm(L.undecorate(ext_sym, 0x1000) if ext_sym.startswith("?") else ext_sym)
+                    if ext_sym
+                    else ""
+                )
+                name_hits = [a for a in hits if ext_nm and a in names.get(ext_nm, ())]
+                got = None
+                if len(name_hits) == 1:
+                    got = name_hits[0]
+                elif len(hits) == 1:
+                    a = hits[0]
+                    db_nm = db_name_at.get(a, "")
+                    if not (early_reloc and ext_nm and db_nm and ext_nm != db_nm):
+                        got = a
+                elif not early_reloc:
+                    non_conflict = [
+                        a
+                        for a in hits
+                        if not (ext_nm and db_name_at.get(a) and db_name_at[a] != ext_nm)
+                    ]
+                    got = non_conflict[0] if non_conflict else hits[0]
                 if got is not None:
                     found.append(got)
-                    for s in c.section_symbols(sec["index"]):
-                        if s["storage"] == 2 and sec["flags"] & SCN_COMDAT:
-                            comdats[s["name"]] = got
-                            break
+                    if ext_sym and sec["flags"] & SCN_COMDAT:
+                        comdats[ext_sym] = got
             named = []
             for sy in syms:
                 nm = _norm(L.undecorate(sy, 0x1000) if sy.startswith("?") else sy)
-                hits = [a for a in names.get(nm, ()) if lo <= a < hi]
+                hits = [a for a in names.get(nm, ()) if _in_ranges(stem, a)]
                 named += hits
                 if sy == "_WinMainCRTStartup" and hits:
                     comdats[sy] = hits[0]
             if found or named:
-                rows.append(
+                lib_candidates.append(
                     dict(
                         path=str(path),
                         key=min(named or found),
@@ -156,8 +246,30 @@ def place(ex, outdir, libs):
                         comdats=comdats,
                         by_name=bool(named),
                         bytes_at=min(found) if found else None,
+                        _found=set(found),
+                        _named=set(named),
+                        _has_crt_init=has_crt_init,
                     )
                 )
+        # Drop by_name=False members whose matched addresses are all already claimed by by_name=True members
+        # (prevents phantom pulls via shared COMDAT/masked helpers like cerr.obj, wexecve.obj, NXU_GraphicsMesh.obj),
+        # and never force-link an unnamed member carrying .CRT$X* dynamic initializers.
+        claimed = set()
+        for r in lib_candidates:
+            if r["by_name"]:
+                claimed |= r["_found"] | r["_named"]
+        for r in lib_candidates:
+            if r["by_name"]:
+                rows.append(r)
+            else:
+                if r["_has_crt_init"]:
+                    continue
+                unclaimed = r["_found"] - claimed
+                if not unclaimed:
+                    continue
+                r["key"] = min(unclaimed)
+                r["bytes_at"] = r["key"]
+                rows.append(r)
     # identical code in several members (the C runtime's entry variants, tiny stubs) matches one exe address; the exe
     # has one copy (ICF): keep the members whose symbol names the address table gives there, else the first member
     groups = collections.defaultdict(list)
@@ -167,6 +279,10 @@ def place(ex, outdir, libs):
     for g in groups.values():
         named = [r for r in g if r["by_name"]]
         keep += named or g[:1]
+    for r in keep:
+        r.pop("_found", None)
+        r.pop("_named", None)
+        r.pop("_has_crt_init", None)
     rows = keep
     if os.environ.get("DAO_MEMBER_RANGE"):
         a, b = (int(x, 16) for x in os.environ["DAO_MEMBER_RANGE"].split("-"))
