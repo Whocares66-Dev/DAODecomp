@@ -3296,7 +3296,7 @@ World::RaycastHit *GameModeExplore::PickUnderCursor()
 // FUNCTION: 0x0070EE10
 bool GameModeExplore::HandleMessage_SelectNextCreatureTargetMessage(void *message)
 {
-    AreaObjectsIterator it(g_selectedTarget, (void *)IsCreatureTargetCandidate);
+    AreaObjectsIterator it(g_selectedTarget, IsCreatureTargetCandidate);
     int target = it.StepSortedTarget(1);
     SelectTarget(target);
     return true;
@@ -3305,7 +3305,7 @@ bool GameModeExplore::HandleMessage_SelectNextCreatureTargetMessage(void *messag
 // FUNCTION: 0x0070EE90
 bool GameModeExplore::HandleMessage_SelectPreviousCreatureTargetMessage(void *message)
 {
-    AreaObjectsIterator it(g_selectedTarget, (void *)IsCreatureTargetCandidate);
+    AreaObjectsIterator it(g_selectedTarget, IsCreatureTargetCandidate);
     int id = it.StepSortedTarget(-1);
     SelectTarget(id);
     return true;
@@ -3566,7 +3566,7 @@ done:
 bool GameModeExplore::HandleMessage_SelectNextHostileTargetMessage(const ::SelectNextHostileTargetMessage &messageRef)
 {
     void *message = (void *)&messageRef;
-    AreaObjectsIterator it(g_selectedTarget, (void *)IsHostileTargetCandidate);
+    AreaObjectsIterator it(g_selectedTarget, IsHostileTargetCandidate);
     int t = ((TargetIterator *)&it)->StepSortedTarget(1);
     SelectTarget(t);
     return true;
@@ -3577,7 +3577,7 @@ bool GameModeExplore::HandleMessage_SelectPreviousHostileTargetMessage(
     const ::SelectPreviousHostileTargetMessage &messageRef)
 {
     void *message = (void *)&messageRef;
-    AreaObjectsIterator it(g_selectedTarget, (void *)IsHostileTargetCandidate);
+    AreaObjectsIterator it(g_selectedTarget, IsHostileTargetCandidate);
     int target = it.StepSortedTarget(-1);
     SelectTarget(target);
     return true;
@@ -3586,7 +3586,7 @@ bool GameModeExplore::HandleMessage_SelectPreviousHostileTargetMessage(
 // FUNCTION: 0x0070F500
 bool GameModeExplore::HandleMessage_SelectNextUsableObjectMessage(void *message)
 {
-    AreaObjectsIterator it(g_selectedTarget, (void *)IsUsableObjectCandidate);
+    AreaObjectsIterator it(g_selectedTarget, IsUsableObjectCandidate);
     int target = it.StepSortedTarget(1);
     SelectTarget(target);
     return true;
@@ -3595,7 +3595,7 @@ bool GameModeExplore::HandleMessage_SelectNextUsableObjectMessage(void *message)
 // FUNCTION: 0x0070F580
 bool GameModeExplore::HandleMessage_SelectPreviousUsableObjectMessage(void *message)
 {
-    AreaObjectsIterator it(g_selectedTarget, (void *)&GameModeExplore::IsUsableObjectCandidate);
+    AreaObjectsIterator it(g_selectedTarget, &GameModeExplore::IsUsableObjectCandidate);
     int id = ((TargetIterator *)&it)->StepSortedTarget(-1);
     SelectTarget(id);
     return true;

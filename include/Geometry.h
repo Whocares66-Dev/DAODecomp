@@ -30,8 +30,8 @@ bool ClipSegmentToAABB(const Math::Vector4f *from, const Math::Vector4f *to, con
 Math::Vector4f ProjectOnLine(const Math::Vector4f *a, const Math::Vector4f *b,
                              const Math::Vector4f *p); // 0x004EE610
 int SegmentSphereIntersections(const Math::Vector4f *center, float radius, const Math::Vector4f *start,
-                               const Math::Vector4f *end, Math::Vector4f *out1,
-                               Math::Vector4f *out2); // 0x004EE730
+                               const Math::Vector4f *end, Math::Vector4f *out1, Math::Vector4f *out2,
+                               int flag); // 0x004EE730
 int SegmentIntersectsPolygon(const Math::Vector4f *verts, int count, const Math::Vector4f *a, const Math::Vector4f *b,
                              Math::Vector4f *outPoint,
                              Math::Vector4f *outNormal); // 0x004EE9B0

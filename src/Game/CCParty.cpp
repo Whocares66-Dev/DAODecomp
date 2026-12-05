@@ -1587,7 +1587,7 @@ unsigned char CCParty::ForScript_GetFollowPartyLeader(unsigned int key)
 }
 
 // FUNCTION: 0x00632BB0
-void CCParty::GetFollowerFormationPositionForControlled(float *a, unsigned int b)
+bool CCParty::GetFollowerFormationPositionForControlled(unsigned int followerId, float *outPosition)
 {
     int id;
     if (g_clientExoApp == 0)
@@ -1598,7 +1598,7 @@ void CCParty::GetFollowerFormationPositionForControlled(float *a, unsigned int b
     {
         id = g_clientExoApp->GetControlledCreatureId();
     }
-    this->GetFollowerWouldBeLocation((unsigned int)a, (unsigned int)id, (float *)b);
+    return this->GetFollowerWouldBeLocation(followerId, (unsigned int)id, outPosition);
 }
 
 // FUNCTION: 0x00633E10

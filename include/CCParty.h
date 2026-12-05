@@ -132,9 +132,9 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     CCArea *GetControlledArea();            // 0x0062FD10
     ECBase::ECString *GetDogNameString();   // 0x0062ED50
     ECBase::ECString *GetFirstNameString(); // 0x0062ECA0
-    void GetFollowerFormationPositionForControlled(float *a,
-                                                   unsigned int b); // 0x00632BB0
-    int GetFollowerSlot(unsigned int a, unsigned int b);            // 0x00631D90
+    bool GetFollowerFormationPositionForControlled(unsigned int followerId,
+                                                   float *outPosition); // 0x00632BB0
+    int GetFollowerSlot(unsigned int a, unsigned int b);                // 0x00631D90
     bool GetFollowerWouldBeLocation(unsigned int a, unsigned int b,
                                     float *out); // 0x00632640
     ECBase::ECString GetFullNameString();        // 0x0062ECC0

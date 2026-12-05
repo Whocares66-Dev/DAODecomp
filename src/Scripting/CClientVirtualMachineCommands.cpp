@@ -330,7 +330,7 @@ int CClientVirtualMachineCommands::ExecuteCommand(int commandId, int parameterCo
     if (commandId < 0xac && commandTable[commandId] != 0)
     {
         Clock::Microseconds();
-        return ((int(__thiscall *)(void *, int, int))commandTable[commandId])(this, commandId, parameterCount);
+        return (this->*commandTable[commandId])(commandId, parameterCount);
     }
     return -0x282;
 }

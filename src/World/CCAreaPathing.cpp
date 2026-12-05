@@ -728,16 +728,6 @@ void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filte
     }
 }
 
-static __forceinline int SegmentSphereIntersections7(const Math::Vector4f *center, float radius,
-                                                     const Math::Vector4f *start, const Math::Vector4f *end,
-                                                     Math::Vector4f *out1, Math::Vector4f *out2, int flag)
-{
-    typedef int(__cdecl * SegSphere7Fn)(const Math::Vector4f *, float, const Math::Vector4f *, const Math::Vector4f *,
-                                        Math::Vector4f *, Math::Vector4f *, int);
-    return reinterpret_cast<SegSphere7Fn>(&Geometry::SegmentSphereIntersections)(center, radius, start, end, out1, out2,
-                                                                                 flag);
-}
-
 static __forceinline Math::Vector4f FromSimd(__m128 v)
 {
     Math::Vector4f r;
@@ -800,7 +790,8 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
             if (Dot(delta, dir) >= 0.0f)
             {
                 Math::Vector4f a(0.0f, 0.0f, 0.0f), b(0.0f, 0.0f, 0.0f);
-                int count = SegmentSphereIntersections7(center, otherRadius, &creature->position, &end, &a, &b, 0);
+                int count =
+                    Geometry::SegmentSphereIntersections(center, otherRadius, &creature->position, &end, &a, &b, 0);
                 if (radius > static_cast<double>(0.2f))
                 {
                     if (count > 0)
@@ -809,13 +800,13 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
                     {
                         Math::Vector4f leftEnd, rightEnd, leftStart, rightStart;
                     } edges;
-                    if (SegmentSphereIntersections7(center, otherRadius,
-                                                    SetEndpoint(edges.leftStart, Add(creature->position, side)),
-                                                    SetEndpoint(edges.leftEnd, Add(side, end)), &a, &b, 0) > 0)
+                    if (Geometry::SegmentSphereIntersections(
+                            center, otherRadius, SetEndpoint(edges.leftStart, Add(creature->position, side)),
+                            SetEndpoint(edges.leftEnd, Add(side, end)), &a, &b, 0) > 0)
                         continue;
-                    count = SegmentSphereIntersections7(center, otherRadius,
-                                                        SetEndpoint(edges.rightStart, Sub(creature->position, side)),
-                                                        SetEndpoint(edges.rightEnd, Sub(end, side)), &a, &b, 0);
+                    count = Geometry::SegmentSphereIntersections(
+                        center, otherRadius, SetEndpoint(edges.rightStart, Sub(creature->position, side)),
+                        SetEndpoint(edges.rightEnd, Sub(end, side)), &a, &b, 0);
                 }
                 if (count > 0)
                     continue;

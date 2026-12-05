@@ -354,6 +354,9 @@ template void __cdecl ECBase::ECDynArray<unsigned int>::Reset(int, void *);
 // FUNCTION: 0x004E9640 ECBase::ECDynArray<void*>::RemoveValue
 template void ECBase::ECDynArray<void *>::RemoveValue(void *const &);
 
+// Folded identically with 0x006352C0 (std::vector<void *>::~vector is inlined here).
+template void ECBase::ECDynArray<void *>::DeleteAll(bool);
+
 extern ECBase::ECString DAT_00c303a4;
 
 extern Eclipse::IGraphicsInternal *g_graphics;

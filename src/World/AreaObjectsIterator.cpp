@@ -103,8 +103,8 @@ TargetIterator::~TargetIterator()
 
 // From src/World/0x007C4C60_AreaObjectsIterator_AreaObjectsIterator.cpp
 // FUNCTION: 0x007C4C60
-AreaObjectsIterator::AreaObjectsIterator(unsigned int referenceId, void *filter)
-    : TargetIterator((void *)referenceId), filter((bool (*)(void *))filter)
+AreaObjectsIterator::AreaObjectsIterator(unsigned int referenceId, CandidateFilter filter)
+    : TargetIterator((void *)referenceId), filter(filter)
 {
 }
 
@@ -116,9 +116,9 @@ AreaObjectsIterator::~AreaObjectsIterator()
 
 // From src/World/0x007C4C90_AreaObjectsIterator_IsCandidate.cpp
 // FUNCTION: 0x007C4C90
-bool AreaObjectsIterator::IsCandidate(CCObject *object)
+unsigned char AreaObjectsIterator::IsCandidate(CCObject *object)
 {
-    return filter(object);
+    return static_cast<unsigned char>(filter(object));
 }
 
 // From src/World/0x007C4D20_IsObjectOnScreen.cpp
