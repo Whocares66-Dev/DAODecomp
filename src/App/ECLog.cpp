@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004BF0B0..0x004BFF10 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AppPCH.h"
 #include "ECLog.h"
 #include "Multithreading/Mutex.h"
 #include "ECFileAccess/FileAccess.h"
@@ -20,7 +21,6 @@
 #include "ECBase/ECString.h"
 #include <sstream>
 #include <vector>
-#pragma hdrstop
 #pragma intrinsic(wcslen)
 
 bool IsLogSuppressed();

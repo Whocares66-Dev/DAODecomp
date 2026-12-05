@@ -1,3 +1,4 @@
+#include "PCH/AppPCH.h"
 #include "CameraRig.h"
 #include "AbilityChains.h"
 #include "Animation/AnimationManager.h"
@@ -101,7 +102,6 @@
 #include <stdlib.h>
 #include "GraphicsDriver.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 Messages::ClassInfo CClientExoApp::s_classInfo = {-1, 0};
 

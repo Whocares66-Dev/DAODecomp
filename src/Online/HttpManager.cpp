@@ -1,3 +1,4 @@
+#include "PCH/OnlinePCH.h"
 #include <limits>
 #include "HttpManager.h"
 #include "ECBase/ECString.h"
@@ -5,7 +6,6 @@
 #include "Online/HttpRequest.h"
 #include "OnlineFeatures.h"
 #include "DirtySDK/ProtoHttp.h"
-#pragma hdrstop
 
 void OnlineDebugOutput(int, const char *);
 

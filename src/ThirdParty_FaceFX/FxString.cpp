@@ -1,3 +1,4 @@
+#include "PCH/FaceFXPCH.h"
 #include <iosfwd>
 #include <new>
 #include "OC3Ent/Face/FxArrayBaseCopy.h"

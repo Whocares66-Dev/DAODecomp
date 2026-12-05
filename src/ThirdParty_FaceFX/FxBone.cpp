@@ -1,10 +1,10 @@
+#include "PCH/FaceFXPCH.h"
 #include <intrin.h>
 #include <new>
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxBone.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxMasterBoneListEntry.h"
-#pragma hdrstop
 
 namespace OC3Ent
 {

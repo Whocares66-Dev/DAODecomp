@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00413660..0x00413870 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AppPCH.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Multithreading/ThreadManager.h"
 #include "EclipseGame.h"
@@ -24,7 +25,6 @@
 #include <stdio.h>
 #include <sstream>
 #include <vector>
-#pragma hdrstop
 #pragma intrinsic(wcslen)
 
 extern ECPrivate::MemoryManager *g_memoryManager;

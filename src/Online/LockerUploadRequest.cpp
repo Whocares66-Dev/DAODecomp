@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004911E0..0x00491300 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/OnlinePCH.h"
 void __cdecl operator delete(void *) throw();
 
 #include "LockerUploadRequest.h"

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00413870..0x00416D60 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AppPCH.h"
 #include <limits>
 #include "Eclipse/SplashScreen.h"
 #include "Eclipse/PlatformWin32.h"
@@ -35,7 +36,6 @@
 #include <vector>
 #include <wchar.h>
 #include <process.h>
-#pragma hdrstop
 #pragma intrinsic(wcslen)
 
 namespace ECMemory
