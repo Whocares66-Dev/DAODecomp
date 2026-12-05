@@ -223,6 +223,13 @@ template <>
 SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
                      SmartData::ObserverNotification>::Attribute(const ECBase::ECString &value) throw();
 
+// Specialized in src/Data/Attribute.cpp (0x00696730).
+template <>
+SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
+                     SmartData::ObserverNotification> *
+SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
+                     SmartData::ObserverNotification>::Set(const ECBase::ECString &value);
+
 static __forceinline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
 {
     v.x = x;
