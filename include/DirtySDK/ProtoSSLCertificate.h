@@ -47,6 +47,6 @@ struct CertKey
     unsigned char exponent[4];
 };
 
-extern CertKey g_sslTrustedCertificates[5];
+extern const CertKey g_sslTrustedCertificates[5];
 
 } // namespace DirtySDK

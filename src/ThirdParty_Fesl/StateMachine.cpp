@@ -2,7 +2,7 @@
 #include "Fesl/StateMachine.h"
 #include "Fesl/ConnectionStateHandler.h"
 
-extern float DAT_00AE1998;
+extern const float DAT_00AE1998;
 extern Fesl::FeslHandlerNode *DAT_00BF149C;
 
 // Restores the base table and empties the handler map (the scalar deleting destructor expands it inline).
@@ -58,5 +58,5 @@ void Fesl::StateMachine::RegisterHandler(unsigned key, StateHandler *handler)
     handler->key = key;
 }
 
-float DAT_00AE1998 = 2.0f;
+extern const float DAT_00AE1998 = 2.0f;
 Fesl::FeslHandlerNode *DAT_00BF149C;
