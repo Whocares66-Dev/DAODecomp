@@ -398,7 +398,17 @@ D3DDriver::D3DPixelShader::D3DPixelShader(const ECBase::ECString &file, const EC
     D3DXCompileShaderFromFileW(file.c_str(), 0, 0, entryPoint.c_str(), shaderProfile.c_str(), 1, &compiledCode, &errors,
                                &table);
     if (errors)
+    {
+        // Release builds strip the shader-error log branch, leaving two dead
+        // unwind states (11: prev=8, 12: prev=11, action=0) in 0x00BDE5A4.
+        if (0)
+        {
+            std::string errMsg;
+            std::string errDetail;
+            errMsg += errDetail;
+        }
         errors->Release();
+    }
     ParameterTable(parameters)->ReadParameters(table);
     table->Release();
     dev->CreatePixelShader(static_cast<const DWORD *>(compiledCode->GetBufferPointer()), &d3dResource);

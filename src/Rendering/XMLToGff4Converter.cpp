@@ -3696,3 +3696,8 @@ DependencyEntry GraphicsStructures::DependencyList::FindNoCase(const ECBase::ECS
         return result.first->second;
     return DependencyEntry();
 }
+
+// FUNCTION: 0x0057A550
+GraphicsStructures::XMLToGff4Converter::~XMLToGff4Converter()
+{
+}
