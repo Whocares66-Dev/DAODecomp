@@ -43,6 +43,44 @@ int Fesl::TagFieldReader::vf04(void *output)
     return archive->stream->error;
 }
 
+// FUNCTION: 0x0041D080
+int Fesl::TagFieldReader::vf08(void *input)
+{
+    TagArchive *in = static_cast<TagArchive *>(input);
+    unsigned short count = 0;
+    in->ReadUInt16(&count);
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    AllocatorImpl *allocator = DAT_00C1D9E0;
+    char *key = static_cast<char *>(allocator->vf07_Allocate(FUN_0041D1C0(), 2));
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    allocator = DAT_00C1D9E0;
+    char *value = static_cast<char *>(allocator->vf07_Allocate(vf1C(), 2));
+    for (unsigned short i = 0; i < count; ++i)
+    {
+        in->ReadString(key, FUN_0041D1C0());
+        in->ReadString(value, vf1C());
+        FUN_0041D1D0(key, value);
+    }
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    DAT_00C1D9E0->vf08_Free(key, 2);
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    DAT_00C1D9E0->vf08_Free(value, 2);
+    return in->stream->error;
+}
+
+// Emit the shared inline destructor for independent byte verification.
+// FUNCTION: 0x0041D1B0 Fesl::Serializable::~Serializable
+#pragma inline_depth(0)
+void DestroyFeslUnknown_0041D1B0(Fesl::Serializable *object)
+{
+    object->Fesl::Serializable::~Serializable();
+}
+#pragma inline_depth()
+
 // FUNCTION: 0x0041D1C0
 unsigned TagFieldReader::FUN_0041D1C0() const
 {

@@ -1,22 +1,14 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/Debug.h"
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
+#include "Fesl/NextChunkReader.h"
+#include "DirtySDK/TagField.h"
+#include "Fesl/AchievementGroupDefinition.h"
+#include "Fesl/FeslUnknown_00421FB0.h"
+#include "Fesl/FeslUnknown_004221B0.h"
+#include "Fesl/FeslUnknown_00426370.h"
+#include "Fesl/TagFieldReader.h"
+#include "Fesl/TxnPacket.h"
 #include <stdio.h>
 #include <string.h>
-#include "TransactorImpl.h"
-#include "Fesl/DebugImpl.h"
-#include "Fesl/TxnPacket.h"
-#include "Fesl/NextChunkReader.h"
-#include "Fesl/MemCheckRequest.h"
-#include "Fesl/GameRecord.h"
-#include "Fesl/ConnectionStateNotifier.h"
-#include "Fesl/FeslUnknown_00426370.h"
-#include "DirtySDK/TagField.h"
-#include <EASTL/fixed_vector.h>
-#include "Fesl/ContainerAllocator.h"
-#include "Fesl/TagFieldReader.h"
-#include "Fesl/AchievementGroupDefinition.h"
-#include "Fesl/FeslUnknown_004221B0.h"
-#include "Fesl/FeslUnknown_004422B0.h"
 
 static __forceinline int FieldNumber(const char *field, int fallback)
 {
@@ -27,10 +19,6 @@ static __forceinline void FieldString(const char *field, char *out, int size)
 {
     DirtySDK::TagFieldGetString(field, out, size, "");
 }
-
-typedef eastl::VectorBase<
-    int, eastl::fixed_vector_allocator<sizeof(int), 32, sizeof(int), 0, true, Fesl::ContainerAllocator> >
-    FeslIntVectorBase;
 
 static __forceinline bool ReadHistoryText(Fesl::TxnPacket *owner, const char *key, char *dest)
 {
@@ -56,7 +44,22 @@ static __forceinline bool ReadDefinitionString(Fesl::TxnPacket *owner, const cha
     return false;
 }
 
-// From src/ThirdParty_Fesl/0x00421FF0_FUN_00421FF0.cpp
+__forceinline Fesl::TagFieldReader::~TagFieldReader()
+{
+}
+
+static __forceinline bool ReadGroupString(Fesl::TxnPacket *owner, const char *key, char *out)
+{
+    const char *field = owner->Find(key);
+    if (field)
+    {
+        DirtySDK::TagFieldGetString(field, out, 32, "");
+        return true;
+    }
+    out[0] = 0;
+    return false;
+}
+
 // Reads the next achievement definition and advances the index.
 // FUNCTION: 0x00421FF0
 bool Fesl::NextChunkReader::ReadNextAchievementDef(AchievementDefPacket *out)
@@ -78,39 +81,6 @@ bool Fesl::NextChunkReader::ReadNextAchievementDef(AchievementDefPacket *out)
     return true;
 }
 
-struct MemcheckText32
-{
-    int v[8];
-};
-
-__forceinline bool ReadMemcheckString(const char *p, MemcheckText32 &value)
-{
-    if (p)
-    {
-        FieldString(p, (char *)&value, 32);
-        return true;
-    }
-    ((char *)&value)[0] = 0;
-    return false;
-}
-
-__forceinline Fesl::TagFieldReader::~TagFieldReader()
-{
-}
-
-static __forceinline bool ReadGroupString(Fesl::TxnPacket *owner, const char *key, char *out)
-{
-    const char *field = owner->Find(key);
-    if (field)
-    {
-        DirtySDK::TagFieldGetString(field, out, 32, "");
-        return true;
-    }
-    out[0] = 0;
-    return false;
-}
-
-// From src/ThirdParty_Fesl/0x00422120_FUN_00422120.cpp
 // Reads the next achievement group name and attributes.
 // FUNCTION: 0x00422120
 bool Fesl::NextChunkReader::ReadNextGroupDef(AchievementGroupDefinition *out)
@@ -136,8 +106,112 @@ Fesl::NextChunkReader::NextChunkReader(TxnPacket *fields)
     nextChunk = value != 0;
 }
 
+// Reads the next achievement record and advances the iterator.
+// FUNCTION: 0x004261B0
+bool Fesl::NextChunkReader::ReadNextDefinition(AchievementDefinitionRecord *out)
+{
+    char key[64], value[64];
+    char date[32];
+    sprintf(key, "achievements.%d.ownerId", index);
+    union {
+        __int64 id;
+        struct
+        {
+            unsigned low, high;
+        };
+    } u;
+    u.id = -1;
+    const char *p = owner->Find(key);
+    if (p)
+    {
+        DirtySDK::TagFieldGetString(p, value, 64, "");
+        sscanf(value, "%I64d", &u.id);
+    }
+    if ((u.high & u.low) == 0xffffffff)
+        return false;
+    reinterpret_cast<unsigned *>(&out->owner.id)[1] = u.high;
+    reinterpret_cast<unsigned *>(&out->owner.id)[0] = u.low;
+    out->owner.type = 1;
+    sprintf(key, "achievements.%d.count", index);
+    p = owner->Find(key);
+    out->count = p ? DirtySDK::TagFieldGetNumber(p, 0) : 0;
+    sprintf(key, "achievements.%d.name", index);
+    p = owner->Find(key);
+    if (p)
+        DirtySDK::TagFieldGetString(p, out->name, 32, "");
+    else
+        out->name[0] = 0;
+    sprintf(key, "achievements.%d.groupName", index);
+    char *group = out->group;
+    p = owner->Find(key);
+    if (p)
+        DirtySDK::TagFieldGetString(p, group, 32, "");
+    else
+        group[0] = 0;
+    date[0] = 0;
+    sprintf(key, "achievements.%d.date", index);
+    p = owner->Find(key);
+    if (p)
+        DirtySDK::TagFieldGetString(p, date, 32, "");
+    else
+        date[0] = 0;
+    out->date.Parse(date);
+    ++index;
+    return true;
+}
+
+// FUNCTION: 0x00426370
+Fesl::AchievementDefPacket::AchievementDefPacket()
+{
+    group[0] = 0;
+    id = -1;
+    key[0] = 0;
+}
+
+// Reads the next history record from tag fields.
+// FUNCTION: 0x00426520
+bool Fesl::NextChunkReader::ReadNextHistory(AchievementHistoryPacket *h)
+{
+    char value[32];
+    char key[64];
+    const char *field;
+    sprintf(key, "histories.%d.name", index);
+    if (!ReadHistoryText(owner, key, h->text10))
+        return false;
+    sprintf(key, "histories.%d.groupName", index);
+    ReadHistoryText(owner, key, h->text30);
+    value[0] = 0;
+    sprintf(key, "histories.%d.date", index);
+    field = owner->Find(key);
+    if (field)
+        DirtySDK::TagFieldGetString(field, value, 32, "");
+    else
+        value[0] = 0;
+    h->date50.Parse(value);
+    sprintf(key, "histories.%d.expireDate", index);
+    field = owner->Find(key);
+    if (field)
+        DirtySDK::TagFieldGetString(field, value, 32, "");
+    else
+        value[0] = 0;
+    h->date5C.Parse(value);
+    sprintf(key, "histories.%d.sourceType", index);
+    ReadHistoryText(owner, key, h->source.type);
+    sprintf(key, "histories.%d.sourceId", index);
+    h->source.id = owner->GetNumber64(key, -1);
+    sprintf(key, "histories.%d.ownerType", index);
+    field = owner->Find(key);
+    h->ownerType = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
+    sprintf(key, "histories.%d.ownerId", index);
+    *reinterpret_cast<__int64 *>(&h->ownerIdLow) = owner->GetNumber64(key, -1);
+    sprintf(key, "histories.%d.typeId", index);
+    field = owner->Find(key);
+    h->count = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
+    ++index;
+    return true;
+}
+
 // Reads the next history record from its tag fields.
-// From src/ThirdParty_Fesl/0x00426790_FUN_00426790.cpp
 // FUNCTION: 0x00426790
 bool Fesl::NextChunkReader::ReadNextGroupHistory(AchievementHistoryPacket *out)
 {

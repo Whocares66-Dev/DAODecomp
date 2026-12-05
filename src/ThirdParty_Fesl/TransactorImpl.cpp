@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/Debug.h"
 #include "TransactorImpl.h"
 #include "Fesl/TxnPacket.h"
@@ -7,8 +7,11 @@
 #include "Fesl/TitleParametersImpl.h"
 #include "Fesl/FrameworkParameters.h"
 #include "DirtySDK/Util.h"
+#include <ctype.h>
+#include <new>
 #include <string.h>
 #include <stdio.h>
+#include <EASTL/memory.h>
 #include "ServiceHubImpl.h"
 #include "Fesl/CriticalSection.h"
 #include "Fesl/PendingTransaction.h"
@@ -109,21 +112,6 @@ __forceinline Fesl::TxnPacket::~TxnPacket()
 __forceinline bool Fesl::TxnPacket::HasChunks() const
 {
     return first != 0 && first != last;
-}
-
-__forceinline void *Fesl::IntrusiveList::Append(unsigned bytes)
-{
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    Node *node = static_cast<Node *>(DAT_00C1D9E0->vf07_Allocate(bytes + sizeof(Node), 0));
-    node->next = 0;
-    if (!tail)
-        head = node;
-    else
-        tail->next = node;
-    ++count;
-    tail = node;
-    return node + 1;
 }
 
 // From src/ThirdParty_Fesl/0x00420820_FUN_00420820.cpp
@@ -257,12 +245,69 @@ bool TransactorImpl::FUN_00424B90(Fesl::TxnPacket *fields)
     return false;
 }
 
+// Accumulates decoded data and forwards a completed message.
+// FUNCTION: 0x00424CE0
+bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction *req)
+{
+    Fesl::TransactionPayload *b = req->block;
+    if (!b)
+    {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        void *p = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::TransactionPayload), 0)
+                               : malloc(sizeof(Fesl::TransactionPayload));
+        b = p ? new (p) Fesl::TransactionPayload : 0;
+        req->block = b;
+        b->expectedSize = transactionTransport->vf24(msg);
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        b->data = DAT_00C1D9E0->vf07_Allocate(b->expectedSize + 4, 1);
+    }
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    unsigned capacity = msg->capacity;
+    char *text = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(capacity, 0));
+    capacity = *reinterpret_cast<volatile unsigned *>(&msg->capacity);
+    const char *field = msg->Find("data");
+    if (field)
+        DirtySDK::TagFieldGetString(field, text, capacity, "");
+    else
+        *text = 0;
+    unsigned len = strlen(text);
+    DirtySDK::Base64Decode(len, text, static_cast<char *>(b->data) + b->size);
+    b->size += (len >> 2) * 3;
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    DAT_00C1D9E0->vf08_Free(text, 0);
+    if (b->size < static_cast<unsigned>(b->expectedSize))
+        return false;
+    Fesl::FeslAriesPacket result(msg->messageType, msg->flags & 0xdfffffff);
+    result.payload = static_cast<const char *>(b->data);
+    result.size = b->expectedSize;
+    result.fields.address = msg->value.address;
+    result.fields.port = msg->value.port;
+    OnPacket(&result);
+    return true;
+}
+
 // FUNCTION: 0x00424EC0
 void TransactorImpl::SendRaw(Fesl::TxnPacket *request, void(__cdecl *callback)(void *, FeslHandler *), void *context,
                              unsigned timeout)
 {
     Fesl::MemberCallback cb(callback);
     SendWithCallback(request, cb, context, timeout);
+}
+
+// FUNCTION: 0x00424F10
+int TransactorImpl::FUN_00424F10(const Fesl::TxnPacket &other)
+{
+    unsigned length = strlen(other.GetData()) + 1;
+    Fesl::TxnPacket *copy = static_cast<Fesl::TxnPacket *>(list.Append(length + sizeof(Fesl::TxnPacket)));
+    *copy = other;
+    char *text = reinterpret_cast<char *>(copy + 1);
+    copy->AttachBuffer(text);
+    strncpy(text, other.GetData(), length);
+    return 0;
 }
 
 // Registers a plain callback for a legacy command through virtual slot 6.
@@ -351,6 +396,28 @@ void TransactorImpl::FUN_004250D0()
             FUN_00425060(p);
         }
     }
+}
+
+typedef eastl::generic_iterator<Fesl::PendingTransaction *, void> TransactionIterator;
+
+// Copies a range of pending transactions into uninitialized storage.
+// FUNCTION: 0x00425BC0 eastl::uninitialized_copy_impl<eastl::generic_iterator<Fesl::PendingTransaction *>>
+template TransactionIterator eastl::uninitialized_copy_impl<TransactionIterator, TransactionIterator>(
+    TransactionIterator, TransactionIterator, TransactionIterator, eastl::false_type);
+
+inline void *Fesl::IntrusiveList::Append(unsigned bytes)
+{
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    Node *node = static_cast<Node *>(DAT_00C1D9E0->vf07_Allocate(bytes + sizeof(Node), 0));
+    node->next = 0;
+    if (!tail)
+        head = node;
+    else
+        tail->next = node;
+    ++count;
+    tail = node;
+    return node + 1;
 }
 
 // Splits a base64 payload into queued packets of the configured fragment size.
@@ -493,6 +560,116 @@ TransactorImpl::~TransactorImpl()
     list.Clear();
 }
 
+struct Wrapper
+{
+    char *begin;
+    char *end;
+    char *limit;
+    char *unkC;
+    char *initial;
+    Wrapper *AppendRange(const char *first, const char *last);
+    void Append(const char *);
+};
+struct Buffers
+{
+    int lineData[64];
+    int tempData[96];
+};
+
+// FUNCTION: 0x0042F070
+void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
+{
+    if (!DAT_00C1D9E8 || !DAT_00C1D9E8->HasOutputCallback())
+        return;
+    struct
+    {
+        Wrapper w;
+        Buffers b;
+    } local;
+    local.w.initial = ((char *)local.b.lineData);
+    local.w.end = ((char *)local.b.lineData);
+    local.w.begin = ((char *)local.b.lineData);
+    local.w.limit = ((char *)local.b.tempData);
+    ((char *)local.b.lineData)[0] = 0;
+    if (prefix)
+    {
+        sprintf(((char *)local.b.tempData), "%s ", prefix);
+        local.w.AppendRange(((char *)local.b.tempData),
+                            ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
+    }
+    if (packet->subtype & 0x80000000)
+    {
+        if (packet->subtype & 0x40000000)
+            local.w.Append("req ");
+        else
+            local.w.Append("res ");
+    }
+    char a = (char)((int)packet->type >> 24), c = (char)((int)packet->type >> 16), d = (char)((int)packet->type >> 8),
+         e = (char)packet->type;
+    if (isprint(a) && isprint(c) && isprint(d) && isprint(e))
+    {
+        sprintf(((char *)local.b.tempData), "%c%c%c%c ", a, c, d, e);
+        local.w.Append(((char *)local.b.tempData));
+    }
+    else
+    {
+        sprintf(((char *)local.b.tempData), "0x%02x%02x%02x%02x ", a, c, d, e);
+        local.w.AppendRange(((char *)local.b.tempData),
+                            ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
+    }
+    if (packet->subtype)
+    {
+        sprintf(((char *)local.b.tempData), "0x%08x ", packet->subtype);
+        local.w.AppendRange(((char *)local.b.tempData),
+                            ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
+    }
+    local.w.AppendRange("{", "{" + 1);
+    unsigned char *p = (unsigned char *)packet->payload;
+    unsigned char *value = (unsigned char *)(((char *)local.b.tempData) + 256);
+    bool first = true;
+    int n = DirtySDK::TagFieldGetDelim(p, value, 128, (unsigned char *)"");
+    while (n)
+    {
+        sprintf(((char *)local.b.tempData), "%s%.127s", first ? "" : ", ", value);
+        if ((unsigned)(local.w.end - local.w.begin + strlen(((char *)local.b.tempData))) >=
+            (unsigned)(local.w.limit - local.w.begin - 1))
+        {
+            DAT_00C1D9E8->Write(local.w.begin);
+            if (local.w.begin != local.w.end)
+            {
+                *local.w.begin = 0;
+                local.w.end = local.w.begin;
+            }
+        }
+        local.w.AppendRange(((char *)local.b.tempData),
+                            ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
+        p += n;
+        if (*p == '\n')
+        {
+            ++p;
+            first = false;
+        }
+        else
+            first = true;
+        n = DirtySDK::TagFieldGetDelim(p, value, 128, (unsigned char *)"");
+    }
+    local.w.AppendRange("}\n", "}\n" + 2);
+    DAT_00C1D9E8->Write(local.w.begin);
+    if (local.w.limit - local.w.begin > 1)
+    {
+        char *allocated = local.w.begin;
+        if (allocated && allocated != local.w.initial)
+        {
+            if (!DAT_00C1D9E0)
+                printf("no FESL allocator defined\n");
+            if (DAT_00C1D9E0)
+                DAT_00C1D9E0->vf08_Free(allocated, 0);
+            else
+                free(allocated);
+        }
+    }
+}
+
 // Dispatches pending error callbacks, advances the transport, and retries the front queued packet.
 // FUNCTION: 0x0042F4C0
 void TransactorImpl::Idle(int now)
@@ -568,6 +745,29 @@ TransactorImpl::TransactorImpl(ServiceHubImpl *hub)
 
     stateNotifier = Fesl::FUN_00423620();
     dispatchDepth = 0;
+}
+
+// FUNCTION: 0x0042FB90
+int TransactorImpl::FUN_0042FB90(Fesl::TxnPacket *obj, const char *arg)
+{
+    if (transactionTransport->vf28(obj))
+    {
+        Fesl::FeslAriesPacket data;
+        unsigned char allocated = Fesl::FUN_004208C0(&data, obj);
+        FUN_0042F070(&data, arg);
+        if (allocated)
+        {
+            if (!DAT_00C1D9E0)
+                printf("no FESL allocator defined\n");
+            DAT_00C1D9E0->vf08_Free(const_cast<char *>(data.payload), 2);
+        }
+        return FUN_00429C00(obj);
+    }
+    if (list.Size())
+        return FUN_00424F10(*obj);
+    if (FUN_0042F420(obj, arg, transport) < 0)
+        return FUN_00424F10(*obj);
+    return 0;
 }
 
 // Reuses or appends an outbound transaction slot and assigns it a new identifier.

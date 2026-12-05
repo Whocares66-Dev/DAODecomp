@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/AchievementManagerListener.h"
@@ -66,23 +66,19 @@ void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
     if (!input->HasError())
     {
         Fesl::NextChunkReader it(input);
-        int storage[sizeof(Fesl::AchievementDefinitionRecord) / sizeof(int)];
-        new (storage) Fesl::AchievementDefinitionRecord();
-        Fesl::AchievementDefinitionRecord *a = reinterpret_cast<Fesl::AchievementDefinitionRecord *>(storage);
-        if (it.ReadNextDefinition(a))
+        Fesl::AchievementDefinitionRecord a;
+        if (it.ReadNextDefinition(&a))
         {
             List *head = &list;
             Allocator *alloc = (Allocator *)(head + 1);
             do
             {
-                int temp[sizeof(Fesl::AchievementGrant) / sizeof(int)];
-                Fesl::AchievementGrant &d = *reinterpret_cast<Fesl::AchievementGrant *>(temp);
-                new (&d) Fesl::AchievementGrant();
-                strncpy(d.key, a->group, 32);
-                strncpy(d.name, a->name, 32);
-                d.count = a->count;
-                d.owner = a->owner;
-                d.date = a->date;
+                Fesl::AchievementGrant d;
+                strncpy(d.key, a.group, 32);
+                strncpy(d.name, a.name, 32);
+                d.count = a.count;
+                d.owner = a.owner;
+                d.date = a.date;
                 FeslU04Node *n = (FeslU04Node *)reinterpret_cast<Fesl::ContainerAllocator *>(alloc)->Allocate(0x80, 0);
                 if (&n->value)
                     new (&n->value) Fesl::AchievementGrant(d);
@@ -90,8 +86,7 @@ void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
                 n->prev = (FeslU04Node *)head->prev;
                 head->prev->next = (List *)n;
                 head->prev = (List *)n;
-                d.Fesl::AchievementGrant::~AchievementGrant();
-            } while (it.ReadNextDefinition(a));
+            } while (it.ReadNextDefinition(&a));
         }
         if (!check.f1())
             FUN_0041E7B0(0x41434849, 0x45564e5a, 0);

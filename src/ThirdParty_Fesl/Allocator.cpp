@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/Debug.h"
 #include "Fesl/AllocatorImpl.h"
+#include "Fesl/FeslUnknown_00442DD0.h"
 #include "Fesl/TitleParametersImpl.h"
 #include "Fesl/DebugImpl.h"
 #include "ServiceHubImpl.h"
@@ -31,6 +32,13 @@ void Fesl::AllocatorImpl::vf08_Free(void *p, int flags)
 {
     if (pFreeFn && p)
         pFreeFn(p, flags);
+}
+
+// Returns the allocator unchanged when it is copied.
+// FUNCTION: 0x0041CE70
+Fesl::InlinePtrVector::Allocator *Fesl::InlinePtrVector::Allocator::Init(const void *)
+{
+    return this;
 }
 
 // FUNCTION: 0x00422470

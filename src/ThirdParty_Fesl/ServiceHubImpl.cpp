@@ -33,6 +33,7 @@
 #include "Fesl/MemberCallback.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionSession.h"
+#include "Fesl/ServerInfoImpl.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 
@@ -72,6 +73,14 @@ ServiceHubImpl *FUN_0041E250()
     return DAT_00C1D9E4;
 }
 
+// FUNCTION: 0x0041E2B0
+unsigned int ServiceHubImpl::vf54()
+{
+    if (hostResolver != 0)
+        return reinterpret_cast<unsigned int>(hostResolver->GetDomainPartition());
+    return 0;
+}
+
 // FUNCTION: 0x0041E2D0
 void ServiceHubImpl::AddIdleListener(Fesl::IdleListener *listener)
 {
@@ -108,6 +117,43 @@ void ServiceHubImpl::ShutdownTransport()
         delete hostResolver;
         hostResolver = 0;
     }
+}
+
+// FUNCTION: 0x0041E430
+void ServiceHubImpl::DisconnectFesl()
+{
+    int result = -205;
+    if (TransactorImpl *t = feslTransactor)
+    {
+        t->stateNotifier->NotifyStateChange(0, &result);
+        feslConnection->Close();
+    }
+    if (TransactorImpl *t = theaterTransactor)
+    {
+        t->stateNotifier->NotifyStateChange(0, &result);
+        theaterConnection->Close();
+    }
+}
+
+// Stores connection details and reports the connection result.
+// FUNCTION: 0x00423460
+void ServiceHubImpl::FUN_00423460(short a, int b)
+{
+    if (b)
+    {
+        feslFields.address = b;
+        feslFields.port = a;
+        feslTransactor->stateNotifier->NotifyStateChange(2, 0);
+        *reinterpret_cast<bool *>(&b) =
+            !static_cast<const Fesl::ServerInfoImpl *>(DAT_00C1DA08->GetServerInfo())->IsSSLDisabled();
+        int result = feslConnection->Connect(&feslFields, *reinterpret_cast<bool *>(&b));
+        if (!result)
+            return;
+        b = result;
+    }
+    else
+        b = -203;
+    feslTransactor->stateNotifier->NotifyStateChange(0, &b);
 }
 
 // FUNCTION: 0x004252C0
