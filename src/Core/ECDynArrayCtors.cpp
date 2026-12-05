@@ -3,13 +3,10 @@
 #include "ECBase/ECString.h"
 #include "Graphics/DeviceStatePair.h"
 #include "TexManager/TexturePool.h"
-#include "GFxMovieView.h"
-#include "GuiMovieEntry.h"
 #include "GraphicsStructures/ClothAttachment.h"
 #include "SmartData/TokenPath.h"
 #include "Gff4/ListReader.h"
 #include "CCArea.h"
-#include "MapTrail.h"
 #include "EC/Cutscene/Actor.h"
 #include "D3DDriver/ShaderMember.h"
 #include "Eclipse/GroupedInputMappings.h"
@@ -32,12 +29,6 @@ template ECDynArray<Resource>::ECDynArray(unsigned int);
 template ECDynArray<Graphics::DeviceStatePair>::ECDynArray(unsigned int);
 // the same body, folded
 template ECDynArray<TexManager::PoolEntry>::ECDynArray(unsigned int);
-
-// FUNCTION: 0x0052BB30 ECBase::ECDynArray<GuiMovieEntry>::ECDynArray
-inline GuiMovieEntry::~GuiMovieEntry()
-{
-}
-template ECDynArray<GuiMovieEntry>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x0058E2D0 ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::ECDynArray
 template ECDynArray<GraphicsStructures::ClothAttachment>::ECDynArray(unsigned int);
@@ -76,9 +67,6 @@ template ECDynArray<Eclipse::GroupedInputMappings::Mapping>::ECDynArray(unsigned
 
 // FUNCTION: 0x004F7F00 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear
 template void ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear(bool);
-
-// FUNCTION: 0x007C88F0 ECBase::ECDynArray<MapTrail>::Clear
-template void ECDynArray<MapTrail>::Clear(bool);
 
 // FUNCTION: 0x007D79C0 ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::Clear
 template void ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::Clear(bool);

@@ -622,6 +622,17 @@ def names_agree(symbol, address):
     ):
         return True  # 0x005DCCA0 (ID 10643): 86B ECBase::ECDynArray<AddInRecord>::ECDynArray(const&) wrapping 391B 0x005DCA90 std::vector<AddInRecord>::operator= (annotated in CClientExoApp.cpp; misnamed std::vector in read-only DAOAddressLibrary)
     if (
+        address == 0x0084CBF0
+        and got
+        in (
+            ["ResourceMap", "Advance"],
+            ["StringMap", "Advance"],
+            ["ECHashMap", "Advance"],
+        )
+        and want == ["ECList", "Advance"]
+    ):
+        return True  # 0x0084CBF0 (ID 23068): ECHashMap/StringMap/ResourceMap::Advance (ICF-folded cursor advance over _Hash's std::list at +0x4; annotated in FacialAnimationManager.cpp; misnamed ECBase::ECList<?>::Advance in read-only DAOAddressLibrary)
+    if (
         want[-1] == got[-1]
         and any(
             w == "signature" and "__thiscall" in v

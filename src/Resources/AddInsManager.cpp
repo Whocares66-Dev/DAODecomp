@@ -37,6 +37,9 @@ bool IsLogSuppressed();
 
 typedef SaveGame::AddInNames AddInPair;
 
+// Defined in src/Core/ECDynArray.cpp (0x00498490).
+template <> void *ECBase::ECDynArray<Offer>::At(unsigned int);
+
 static __forceinline int AreAllClassified(unsigned pending, unsigned failed)
 {
     return !(failed + pending);

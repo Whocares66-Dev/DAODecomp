@@ -62,6 +62,10 @@ extern CRules *g_rules;
 
 // Defined in src/Data/Attribute.cpp; keep body unseen here so VC8 does not CSE GetValueAddress calls.
 template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
+// Defined in src/Data/SmartData_Funcs.cpp (0x0073B270).
+template <>
+ECBase::ECString SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                      SmartData::ObserverNotification>::GetText();
 
 Messages::ClassInfo GUI::GUICharGen::s_classInfo = {-1, 0};
 

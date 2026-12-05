@@ -32,11 +32,6 @@ template <> inline __declspec(noinline) std::vector<unsigned>::size_type std::ve
 #include <time.h>
 #include <string.h>
 
-template <> __forceinline ECBase::PoolCharString::~basic_string()
-{
-    _Tidy(true);
-}
-
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
