@@ -436,7 +436,7 @@ void GAS_GlobalTrace(const GASFnCall &fnArg)
         fnArg.LogScriptMessage("%s ...<truncated>\n", buffer);
 }
 
-static void GAS_GlobalParseInt(const GASFnCall &fnArg)
+void GAS_GlobalParseInt(const GASFnCall &fnArg)
 {
     if (fnArg.NArgs < 1)
     {
@@ -490,7 +490,7 @@ static void GAS_GlobalParseInt(const GASFnCall &fnArg)
         fnArg.Result->SetNumber(GASNumberUtil::NaN());
 }
 
-static void GAS_GlobalParseFloat(const GASFnCall &fnArg)
+void GAS_GlobalParseFloat(const GASFnCall &fnArg)
 {
     if (fnArg.NArgs < 1)
         return;
@@ -503,7 +503,7 @@ static void GAS_GlobalParseFloat(const GASFnCall &fnArg)
     fnArg.Result->SetNumber((startVar != stopVar) ? resultVar : GASNumberUtil::NaN());
 }
 
-static void GAS_GlobalIfFrameLoaded(const GASFnCall &fnArg)
+void GAS_GlobalIfFrameLoaded(const GASFnCall &fnArg)
 {
     if (fnArg.NArgs < 1)
         return;
@@ -526,7 +526,7 @@ static void GAS_GlobalIfFrameLoaded(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00930870
-static void GAS_GlobalIsNaN(const GASFnCall &fnArg)
+void GAS_GlobalIsNaN(const GASFnCall &fnArg)
 {
 
     if (fnArg.NArgs < 1)
@@ -536,7 +536,7 @@ static void GAS_GlobalIsNaN(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x009308E0
-static void GAS_GlobalIsFinite(const GASFnCall &fnArg)
+void GAS_GlobalIsFinite(const GASFnCall &fnArg)
 {
 
     if (fnArg.NArgs < 1)
@@ -555,7 +555,7 @@ static void GAS_GlobalIsFinite(const GASFnCall &fnArg)
 
 // FUNCTION: 0x00932020 GASObjectInterface::MemberVisitor::`scalar deleting destructor'
 // FUNCTION: 0x009343E0
-static void GAS_GlobalASSetPropFlags(const GASFnCall &fnArg)
+void GAS_GlobalASSetPropFlags(const GASFnCall &fnArg)
 {
     UInt versionVar = fnArg.Env->GetVersion();
 
@@ -646,7 +646,7 @@ static void GAS_GlobalASSetPropFlags(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x00932040
-static void GAS_ASnativeMouseButtonStates(const GASFnCall &fnArg)
+void GAS_ASnativeMouseButtonStates(const GASFnCall &fnArg)
 {
     if (fnArg.NArgs >= 1)
     {
@@ -655,7 +655,7 @@ static void GAS_ASnativeMouseButtonStates(const GASFnCall &fnArg)
     }
 }
 
-static void GAS_GlobalASnative(const GASFnCall &fnArg)
+void GAS_GlobalASnative(const GASFnCall &fnArg)
 {
     fnArg.Result->SetUndefined();
     if (fnArg.NArgs >= 2)
@@ -761,7 +761,7 @@ void GASGlobalContext::Unescape(const char *srcArg, UPInt lengthArg, GFxString *
     *unescapedStrArg += bufVar;
 }
 
-static void GAS_GlobalEscape(const GASFnCall &fnArg)
+void GAS_GlobalEscape(const GASFnCall &fnArg)
 {
     fnArg.Result->SetUndefined();
     if (fnArg.NArgs == 1)
@@ -773,7 +773,7 @@ static void GAS_GlobalEscape(const GASFnCall &fnArg)
     }
 }
 
-static void GAS_GlobalUnescape(const GASFnCall &fnArg)
+void GAS_GlobalUnescape(const GASFnCall &fnArg)
 {
     fnArg.Result->SetUndefined();
     if (fnArg.NArgs == 1)
@@ -785,7 +785,7 @@ static void GAS_GlobalUnescape(const GASFnCall &fnArg)
     }
 }
 
-static void GAS_GlobalEscapeSpecialHTML(const GASFnCall &fnArg)
+void GAS_GlobalEscapeSpecialHTML(const GASFnCall &fnArg)
 {
     fnArg.Result->SetUndefined();
     if (fnArg.NArgs == 1)
@@ -797,7 +797,7 @@ static void GAS_GlobalEscapeSpecialHTML(const GASFnCall &fnArg)
     }
 }
 
-static void GAS_GlobalUnescapeSpecialHTML(const GASFnCall &fnArg)
+void GAS_GlobalUnescapeSpecialHTML(const GASFnCall &fnArg)
 {
     fnArg.Result->SetUndefined();
     if (fnArg.NArgs == 1)
@@ -811,7 +811,7 @@ static void GAS_GlobalUnescapeSpecialHTML(const GASFnCall &fnArg)
 
 #ifndef GFC_NO_IME_SUPPORT
 // FUNCTION: 0x00932500
-static void GAS_GlobalIMECommand(const GASFnCall &fnArg)
+void GAS_GlobalIMECommand(const GASFnCall &fnArg)
 {
     if (fnArg.NArgs >= 2)
     {
@@ -827,7 +827,7 @@ static void GAS_GlobalIMECommand(const GASFnCall &fnArg)
 }
 
 // FUNCTION: 0x009325D0
-static void GAS_SetIMECandidateListStyle(const GASFnCall &fnArg)
+void GAS_SetIMECandidateListStyle(const GASFnCall &fnArg)
 {
 
     if (fnArg.NArgs >= 1)
@@ -909,7 +909,7 @@ static void GAS_SetIMECandidateListStyle(const GASFnCall &fnArg)
     }
 }
 
-static void GAS_GetIMECandidateListStyle(const GASFnCall &fnArg)
+void GAS_GetIMECandidateListStyle(const GASFnCall &fnArg)
 {
     GFxASCharacter *const originalTargetVar = fnArg.Env->GetTarget();
     GFxMovieRoot *rootVar = originalTargetVar->GetMovieRoot();
@@ -1080,7 +1080,7 @@ void FUN_009CC4C0(const GASFnCall &fn);
 void FUN_00965C20(const GASFnCall &);
 // showLanguageBar(path): the IME manager loads and shows its language bar movie.
 // FUNCTION: 0x009330D0
-static void GAS_ShowLanguageBar(const GASFnCall &fnArg)
+void GAS_ShowLanguageBar(const GASFnCall &fnArg)
 {
     if (fnArg.NArgs >= 1)
     {
@@ -1094,7 +1094,7 @@ static void GAS_ShowLanguageBar(const GASFnCall &fnArg)
 }
 // getInputLanguage(): the IME manager's current input language, "UNKNOWN" without one.
 // FUNCTION: 0x00933190
-static void GAS_GetInputLanguage(const GASFnCall &fnArg)
+void GAS_GetInputLanguage(const GASFnCall &fnArg)
 {
     if (fnArg.Env)
     {
@@ -1107,7 +1107,7 @@ static void GAS_GetInputLanguage(const GASFnCall &fnArg)
 }
 // System.IME.showStatusWindow(): the IME manager loads and shows its status window.
 // FUNCTION: 0x00933150
-static void GAS_ShowStatusWindow(const GASFnCall &fnArg)
+void GAS_ShowStatusWindow(const GASFnCall &fnArg)
 {
     GPtr<GFxIMEManager> pimeManager = fnArg.Env->GetTarget()->GetMovieRoot()->GetIMEManager();
     if (pimeManager)
