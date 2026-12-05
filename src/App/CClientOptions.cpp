@@ -343,6 +343,10 @@ static __forceinline void InitOption(SmartData::SmartObject &obj, SmartData::Att
 #undef CreateDirectory
 #endif
 
+// FUNCTION: 0x00AD0310 `dynamic initializer for 'ECBase::ECDynArray<Graphics::DisplayModeEntry>::s_default''
+template <>
+Graphics::DisplayModeEntry ECBase::ECDynArray<Graphics::DisplayModeEntry>::s_default = Graphics::DisplayModeEntry();
+
 namespace ECBase
 {
 template <>
@@ -1627,3 +1631,16 @@ void __cdecl CClientOptions::CreateGlobals(void)
 
 const wchar_t *CClientOptions::s_groupNames[6] = {L"GameOptions",  L"OnlineOptions", L"ControlOptions",
                                                   L"AudioOptions", L"VideoOptions",  L"Movies"};
+
+// FUNCTION: 0x00AD0230 `dynamic initializer for 'DAT_00c32944''
+// FUNCTION: 0x00AD6440 `dynamic atexit destructor for 'DAT_00c32944''
+MapWithDescriptor DAT_00c32944((LocString()));
+// FUNCTION: 0x00AD0260 `dynamic initializer for 'DAT_00c3297c''
+// FUNCTION: 0x00AD6450 `dynamic atexit destructor for 'DAT_00c3297c''
+MapWithDescriptor DAT_00c3297c((LocString()));
+// FUNCTION: 0x00AD0290 `dynamic initializer for 'DAT_00c329b4''
+// FUNCTION: 0x00AD6460 `dynamic atexit destructor for 'DAT_00c329b4''
+MapWithDescriptor DAT_00c329b4((LocString()));
+// FUNCTION: 0x00AD02C0 `dynamic initializer for 'DAT_00c329ec''
+// FUNCTION: 0x00AD6470 `dynamic atexit destructor for 'DAT_00c329ec''
+MapWithDescriptor DAT_00c329ec((LocString()));

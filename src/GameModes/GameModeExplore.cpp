@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "ECBase/ECStringHashParams.h"
+#include "MapWithDescriptor.h"
 #include "GUI/GUIPopupLayer.h"
 #include "AIMaster.h"
 #include "CCModule.h"
@@ -5648,3 +5649,16 @@ bool GameModeExplore::RunsPerception()
 }
 
 int GameModeExplore::s_dragSelectStart[2];
+
+// FUNCTION: 0x00AD1B50 `dynamic initializer for 'DAT_00c35e7c''
+// FUNCTION: 0x00AD7590 `dynamic atexit destructor for 'DAT_00c35e7c''
+MapWithDescriptor DAT_00c35e7c((LocString()));
+// FUNCTION: 0x00AD1B80 `dynamic initializer for 'DAT_00c35eb4''
+// FUNCTION: 0x00AD75A0 `dynamic atexit destructor for 'DAT_00c35eb4''
+MapWithDescriptor DAT_00c35eb4((LocString()));
+// FUNCTION: 0x00AD1BB0 `dynamic initializer for 'DAT_00c35eec''
+// FUNCTION: 0x00AD75B0 `dynamic atexit destructor for 'DAT_00c35eec''
+MapWithDescriptor DAT_00c35eec((LocString()));
+// FUNCTION: 0x00AD1BE0 `dynamic initializer for 'DAT_00c35f24''
+// FUNCTION: 0x00AD75C0 `dynamic atexit destructor for 'DAT_00c35f24''
+MapWithDescriptor DAT_00c35f24((LocString()));

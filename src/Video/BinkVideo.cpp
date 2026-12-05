@@ -30,6 +30,10 @@ float g_binkTargetHeight;
 // out of line in this unit (0x004D7340)
 template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::resize(size_type);
 
+// FUNCTION: 0x00ACED10 `dynamic initializer for 'ECBase::ECDynArray<Renderer::VertexStreamEntry>::s_default''
+template <>
+Renderer::VertexStreamEntry ECBase::ECDynArray<Renderer::VertexStreamEntry>::s_default = Renderer::VertexStreamEntry();
+
 struct BinkVertex
 {
     float x, y, z, w, u, v;
