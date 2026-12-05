@@ -3278,13 +3278,13 @@ void SoundManager::UpdateDucking(float dt)
 }
 
 // FUNCTION: 0x005BD660
-bool SoundManager::Initialize(unsigned int a, unsigned int b, unsigned int c)
+bool SoundManager::Initialize(bool a, bool b, void *c)
 {
     if (initialised != 0)
     {
         return true;
     }
-    settings.output.forceStereo = (unsigned char)b;
+    settings.output.forceStereo = b;
     LoadSoundSettings();
     if (renderer == 0)
     {
@@ -3299,13 +3299,12 @@ bool SoundManager::Initialize(unsigned int a, unsigned int b, unsigned int c)
         projects = new SoundProjectMap();
     }
     // The renderer reads its settings from the contiguous option fields.
-    typedef bool(__thiscall * InitFn)(EclipsePrivate::CContentRenderer *, float *, unsigned, unsigned);
-    if (!(*reinterpret_cast<InitFn **>(renderer))[1](renderer, &settings.stealthVolumeDb, a, c))
+    if (!renderer->Init(reinterpret_cast<class ::Settings *>(&settings), a, c))
     {
         Shutdown();
         goto LAB_end;
     }
-    allowMusicProjectLoad = (unsigned char)a;
+    allowMusicProjectLoad = a;
     if (!projects->Initialize())
     {
         Shutdown();

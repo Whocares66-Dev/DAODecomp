@@ -160,7 +160,7 @@ class AnimBase
     virtual void SetTintColor(const Vector3 *color, bool skipCompare);
     virtual void SetColorAlpha(float a);
     virtual void SetColor(void *vec4);
-    virtual void ForwardModel134(int arg);
+    virtual void ForwardModel134(bool arg);
     virtual unsigned int GetModelStateBits();
     virtual bool SetFlaggedMeshValue(int v);
     virtual void ForwardModel37(unsigned int arg);

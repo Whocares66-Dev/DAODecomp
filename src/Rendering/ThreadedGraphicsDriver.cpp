@@ -937,23 +937,22 @@ void ::Renderer::ThreadedGraphicsDriver::DrawBatch(Graphics::Batch *batchp, int 
 void *Renderer::ThreadedGraphicsDriver::LockBuffer(void *buffer, unsigned int offset, unsigned int size,
                                                    unsigned int flags)
 {
-    Graphics::RenderStream *stream = static_cast<Graphics::RenderStream *>(buffer);
+    D3DDriver::D3DVertexStreamDriver *stream = static_cast<D3DDriver::D3DVertexStreamDriver *>(buffer);
     stream->t.b = offset;
     stream->t.c = flags;
-    typedef unsigned int(__thiscall * ReadBufferData)(Graphics::RenderStream *);
-    unsigned int r;
+    char *r;
     switch (flags & 2)
     {
     case 0:
         stream->t.a = size;
-        r = (*reinterpret_cast<ReadBufferData **>(stream))[6](stream);
+        r = static_cast<char *>(stream->GetShadowCopy());
         break;
     default:
         stream->t.a = size;
-        r = (*reinterpret_cast<ReadBufferData **>(stream))[6](stream);
+        r = static_cast<char *>(stream->GetShadowCopy());
         break;
     }
-    return (void *)(r + offset);
+    return r + offset;
 }
 
 // From

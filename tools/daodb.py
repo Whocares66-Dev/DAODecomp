@@ -663,6 +663,16 @@ def names_agree(symbol, address):
     ):
         return True  # 0x00A2B430: 99B std::vector<unsigned int>::_Construct_n (called directly by FlatFile.cpp and MapAbstractionBuilder.cpp; misnamed std::vector<unsigned int>::vector in read-only DAOAddressLibrary)
     if (
+        address == 0x00472580
+        and got
+        in (
+            ["SQProgramBuilderXML2", "StripHashComment"],
+            ["FBEffectBuilderXML2", "StripHashComment"],
+        )
+        and want == ["Renderer", "StripHashComment"]
+    ):
+        return True  # 0x00472580 (ID 3063): __thiscall member StripHashComment(wchar_t*) of Renderer::SQProgramBuilderXML2 (ICF-folded with Renderer::FBEffectBuilderXML2::StripHashComment; class qualifier omitted in read-only DAOAddressLibrary)
+    if (
         want[-1] == got[-1]
         and any(
             w == "signature" and "__thiscall" in v

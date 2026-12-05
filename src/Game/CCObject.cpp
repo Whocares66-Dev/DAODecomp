@@ -3153,9 +3153,9 @@ void CCObject::ForScript_SetLocName(const LocString &locName)
 
 // From src/Game/0x00699FA0_CCObject_IsActive.cpp
 // FUNCTION: 0x00699FA0
-unsigned char CCObject::IsActive()
+bool CCObject::IsActive()
 {
-    return (active != 0 && deactivationPending == 0) ? 1 : 0;
+    return active != 0 && deactivationPending == 0;
 }
 
 // From src/Game/0x00699FC0_CCObject_SetAILevel.cpp

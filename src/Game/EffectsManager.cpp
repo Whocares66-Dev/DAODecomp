@@ -2159,9 +2159,9 @@ int SEffectsHolder::CreateVisualForEffect(void *)
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-unsigned char SEffectsHolder::IsActive()
+bool SEffectsHolder::IsActive()
 {
-    return 1;
+    return true;
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)

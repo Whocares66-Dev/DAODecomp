@@ -24,7 +24,6 @@ extern ECBase::ECString g_emptyString;
 namespace Renderer
 {
 FrameBufferResource *__cdecl CreateFrameBufferResource(const wchar_t *name, int kind);
-bool __stdcall StripHashComment(wchar_t *text);
 bool __cdecl FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *filter, wchar_t *line);
 unsigned char g_readCinematicsElements;
 int __cdecl ParseFBEffectEvent(const wchar_t *eventName);
@@ -169,10 +168,7 @@ void Renderer::FBEffectBuilderXML2::OnCharacterData(wchar_t *text, int length)
                     count = 0x1fe;
                 memcpy(s_text, text + i, count);
                 s_text[count / 2] = 0;
-                // This caller passes the builder in ECX as well as the text on the
-                // stack.
-                typedef bool(__thiscall * StripComment)(FBEffectBuilderXML2 *, wchar_t *);
-                if (reinterpret_cast<StripComment>(&StripHashComment)(this, s_text) != true)
+                if (StripHashComment(s_text) != true)
                     return;
                 if (FBParseFilterLine(effect, filter, s_text))
                     return;
@@ -512,3 +508,25 @@ Renderer::FBEffectBuilderXML2::FBEffectBuilderXML2(void *parser, std::vector<Fra
     XML_SetElementHandler(expat, StartElementHandler, EndElementHandler);
     XML_SetCharacterDataHandler(expat, CharacterDataHandler);
 }
+
+// folded in the exe with Renderer::SQProgramBuilderXML2::StripHashComment (0x00472580)
+#pragma intrinsic(wcslen)
+bool Renderer::FBEffectBuilderXML2::StripHashComment(wchar_t *text)
+{
+    if (text != 0)
+    {
+        if (wcslen(text) != 0)
+        {
+            wchar_t *hash = wcschr(text, L'#');
+            if (hash != 0)
+            {
+                text[hash - text] = 0;
+                bool r = wcslen(text) != 0;
+                return r;
+            }
+            return true;
+        }
+    }
+    return false;
+}
+#pragma function(wcslen)

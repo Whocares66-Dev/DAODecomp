@@ -1062,10 +1062,9 @@ bool EclipseGame::InitializeSound()
 {
     if (!g_ClientOptions->soundDisabled.Get())
     {
-        unsigned int h = reinterpret_cast<unsigned int>(platform->vf10());
-        unsigned int b;
-        *(unsigned char *)&b = g_ClientOptions->useStereoSound.Get();
-        if (SoundManager::Get()->Initialize(0, b, h))
+        void *h = platform->vf10();
+        bool b = g_ClientOptions->useStereoSound.Get();
+        if (SoundManager::Get()->Initialize(false, b, h))
         {
             SoundManager::Get()->SyncProjects();
             bool musicDisabled = g_ClientOptions->musicSystemDisabled.Get();
