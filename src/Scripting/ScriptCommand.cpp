@@ -273,14 +273,14 @@ extern const float g_lineOfSightEyeHeight;
 #include "ArrivalPoint.h"
 #include "GUI/GUIChampionshipScoreboard.h"
 #include "IRoomLayout.h"
-#include "ClusterEntry.h"
 #include "FixedArray.h"
+template <> FixedArray<unsigned int>::~FixedArray() throw();
+template <> FixedArray<unsigned char>::~FixedArray() throw();
+template <> FixedArray<float>::~FixedArray() throw();
+#include "ClusterEntry.h"
 #include "Math/Sphere.h"
 #include "ECBase/ECDynArrayOps.h"
 #undef LOCSTRING_ASSIGN
-
-template <> FixedArray<unsigned int>::~FixedArray() throw();
-template <> FixedArray<float>::~FixedArray() throw();
 
 template __declspec(noinline) void std::vector<int>::push_back(const int &value);
 

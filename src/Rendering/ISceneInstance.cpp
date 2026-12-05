@@ -1440,8 +1440,7 @@ void Graphics::ISceneInstance::RemoveLayoutObjects(IRoomLayout *roomLayout)
                 RemoveObject((*vec)[i], false);
             }
         }
-        ECBase::ECDynArray<void *> *raw = (ECBase::ECDynArray<void *> *)vec;
-        raw->DeleteAll(false);
+        vec->DeleteAll(false);
         roomLayout->NoOp();
     }
 }

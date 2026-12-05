@@ -55,11 +55,11 @@ class FloatyLayer
     unsigned char hideAllFloaties; // +0x15 (GameModeExplore
                                    // ShowAllFloaties/HideAllFloaties)
     unsigned char pad_0016[2];
-    int stageWidth;                         // +0x18 (WorldToStage tests both > 0): name inferred
-    int stageHeight;                        // +0x1C
-    ECBase::ECDynArray<void *> unk20;       // +0x20
-    ECBase::ECDynArray<float> unk30;        // +0x30
-    ECBase::ECDynArray<unsigned int> unk40; // +0x40
+    int stageWidth;                   // +0x18 (WorldToStage tests both > 0): name inferred
+    int stageHeight;                  // +0x1C
+    ECBase::ECDynArray<void *> unk20; // +0x20
+    ECBase::ECDynArray<float> unk30;  // +0x30
+    ECBase::ECDynArray<long> unk40;   // +0x40
 };
 typedef char FloatyLayer_size_0x50[sizeof(FloatyLayer) == 0x50 ? 1 : -1];
 typedef char FloatyLayer_off_stageWidth[offsetof(FloatyLayer, stageWidth) == 0x18 ? 1 : -1];

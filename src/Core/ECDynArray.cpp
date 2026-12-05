@@ -1090,36 +1090,11 @@ template ECBase::ECDynArray<GraphicsStructures::ExportValue>::ECDynArray(unsigne
 
 // The executable's folded Clear for 4-byte elements (one body shared by the
 // ECDynArray<int>, <unsigned int> and <void *> callers).
-template void ECBase::ECDynArray<void *>::ClearStorage(bool);
-template void ECBase::ECDynArray<int>::ClearStorage(bool);
-template void ECBase::ECDynArray<unsigned int>::ClearStorage(bool);
-
-// FUNCTION: 0x005198D0 ECBase::ECDynArray<SoundEventInstance *>::ClearStorage
-template void ECBase::ECDynArray<SoundEventInstance *>::ClearStorage(bool);
+// FUNCTION: 0x005198D0 ECBase::ECDynArray<unsigned long>::Clear
+template void ECBase::ECDynArray<unsigned long>::Clear(bool);
 
 // FUNCTION: 0x0054B380 ECBase::ECDynArray<ECString>::FindOrAppend
 template int ECBase::ECDynArray<ECString>::FindOrAppend(const ECString &);
-
-// Raw pointer elements stored as unsigned int (Eclipse::IGraphicsInternal::FlushDeferredDeletes, 0x00843090).
-template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned int>::DeleteAll(bool release)
-{
-    const size_t count = this->InlineSize();
-    for (size_t i = 0; i < count; ++i)
-    {
-        ::operator delete((void *)this->CheckedAt(i));
-    }
-    if (release)
-    {
-        this->clear();
-        std::vector<unsigned int>().swap(*this);
-    }
-    else
-    {
-        this->resize(0, 0);
-    }
-}
-extern __declspec(selectany) void (ECBase::ECDynArray<unsigned int>::*const g_emit_UInt_DeleteAll)(bool) =
-    &ECBase::ECDynArray<unsigned int>::DeleteAll;
 
 // FUNCTION: 0x00A2DAE0
 template <> inline __declspec(noinline) void *ECBase::ECDynArray<ECBase::ECString *>::At(unsigned int index)

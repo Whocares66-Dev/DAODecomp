@@ -6,6 +6,9 @@
 #include "PartyBackpackChangedMessage.h"
 #include "MessageRegistry.h"
 
+template <> __declspec(nothrow) void std::vector<RegistryHandler *>::_Tidy();
+template <> void std::vector<RegistryHandler *>::resize(size_type);
+
 MessageRegistry *g_messageRegistry;
 
 // From src/Messaging/0x004D7F20_MessageRegistry_AssignClassId.cpp
@@ -34,7 +37,7 @@ MessageRegistry::SlotVectorBase &MessageRegistry::GetRow(unsigned int index)
 Messages::Private::MessageHandler **__thiscall MessageRegistry::Row::GetSlot(RegistrySlots &slots, unsigned int index)
 {
     if (index < slots.size())
-        return &slots[index];
+        return &slots.ElementAt(index);
     return &MessageRegistry::s_defaultSlot;
 }
 
@@ -105,7 +108,7 @@ RegistryHandler *MessageRegistry::Find(Messages::ClassInfo *a, Messages::ClassIn
                 RegistryHandler **q;
                 if (bi < row->size())
                 {
-                    q = &(*row)[bi];
+                    q = &row->ElementAt(bi);
                 }
                 else
                 {
@@ -200,11 +203,6 @@ void MessageRegistry::Register(Messages::ClassInfo *receiverClass, Messages::Cla
 RegistryHandler *MessageRegistry::s_defaultSlot;
 
 MessageRegistry::Row MessageRegistry::s_defaultRow;
-
-template <> inline __declspec(noinline) std::vector<RegistryHandler *>::vector(size_type _Count) : _Mybase()
-{
-    _Construct_n(_Count, value_type());
-}
 
 template <> inline __declspec(noinline) __declspec(nothrow) void std::vector<RegistryHandler *>::_Tidy()
 {

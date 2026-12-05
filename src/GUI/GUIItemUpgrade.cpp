@@ -30,8 +30,8 @@ void GUI::GUIItemUpgrade::OnShow()
 {
     ECBase::ECDynArray<unsigned int> *items = GUIItemUpgrade_data.GetValueAddress();
     ECBase::ECDynArray<unsigned int> *owners = attrDC.GetValueAddress();
-    items->ClearStorage(false);
-    owners->ClearStorage(false);
+    items->Clear(false);
+    owners->Clear(false);
 
     CCParty *party = g_clientExoApp->GetParty();
     if (party != 0)
@@ -70,9 +70,9 @@ void GUI::GUIItemUpgrade::OnShow()
 void GUI::GUIItemUpgrade::Close()
 {
     GUIScene::Close();
-    GUIItemUpgrade_data.GetValueAddress()->ClearStorage(false);
+    GUIItemUpgrade_data.GetValueAddress()->Clear(false);
     GUIItemUpgrade_data.NotifyObservers();
-    attrDC.GetValueAddress()->ClearStorage(false);
+    attrDC.GetValueAddress()->Clear(false);
     attrDC.NotifyObservers();
 }
 

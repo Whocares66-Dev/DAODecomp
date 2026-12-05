@@ -8,19 +8,10 @@
 #pragma intrinsic(_ReadWriteBarrier)
 namespace Renderer
 {
-class ExclusionDirective;
-}
-namespace std
-{
-template <> vector<Renderer::ExclusionDirective *>::vector(size_type);
-} // namespace std
-namespace Renderer
-{
-
 class ExclusionDirective
 {
   public:
-    virtual void f00(int);
+    virtual ~ExclusionDirective();
     virtual bool f04(void *);
     virtual bool IsMergeable();
     virtual void f0C(ExclusionDirective *);
@@ -42,7 +33,7 @@ class SubmissionGroup : public ECBase::ECDynArray<void *>
     void MergeExclusion(ExclusionDirective *);
     SubmissionStage *AddClass();
     void AddExclusion(ExclusionDirective *);
-    std::vector<ExclusionDirective *> unk10;
+    ECBase::ECDynArray<ExclusionDirective *> unk10;
     std::wstring name;
     bool unk3c;
     __forceinline int SizeOf() const;

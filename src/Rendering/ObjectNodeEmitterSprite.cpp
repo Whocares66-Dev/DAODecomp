@@ -1048,10 +1048,10 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::Initiali
             Graphics::MaterialTechnique *technique = semantic->GetTechnique();
             if (technique)
             {
-                std::vector<Graphics::MaterialPass *> passes(*technique->GetPasses());
+                ECBase::ECDynArray<Graphics::MaterialPass *> passes(*technique->GetPasses());
                 for (unsigned int i = 0; i < passes.size(); ++i)
                 {
-                    Graphics::MaterialPass **pass = &passes[i];
+                    Graphics::MaterialPass **pass = &passes.ElementAt(i);
                     _ReadWriteBarrier();
                     usesTangents |= (*pass)->HasVertexStream(6);
                 }

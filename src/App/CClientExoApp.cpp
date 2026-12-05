@@ -1328,7 +1328,7 @@ void CClientExoApp::ReleaseTimeScale(unsigned int id)
 // FUNCTION: 0x005D8E50
 void CClientExoApp::ResetTimeScale()
 {
-    timeScaleHolds.ClearStorage(0);
+    timeScaleHolds.Clear(0);
     SetTimeScale(1.0f, 0.0f, -1);
 }
 
@@ -1336,7 +1336,7 @@ void CClientExoApp::ResetTimeScale()
 // FUNCTION: 0x005D9340
 CClientExoApp::~CClientExoApp()
 {
-    moduleInfos.GetValueAddress()->Clear(false);
+    moduleInfos.GetValueAddress()->DeleteAll(false);
     moduleInfos.NotifyObservers();
     SaveGame *sg = saveGame;
     if (sg != 0)

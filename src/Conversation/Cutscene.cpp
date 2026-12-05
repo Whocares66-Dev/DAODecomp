@@ -151,8 +151,6 @@ inline __declspec(noinline) std::vector<Math::CollisionOutputParameter>::size_ty
     return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst);
 }
 
-template __declspec(noinline) std::vector<unsigned int>::vector(std::vector<unsigned int>::size_type);
-
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 template __declspec(noinline) std::vector<EC::Cutscene::Actor::ClipRecord>::~vector();
@@ -7057,7 +7055,7 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
 // FUNCTION: 0x007E04E0
 EC::Cutscene::Actor::~Actor()
 {
-    std::vector<unsigned int> crust(crustActorIds);
+    ECBase::ECDynArray<unsigned int> crust(crustActorIds);
     unsigned int i = 0;
     if (crust.size() > 0)
     {

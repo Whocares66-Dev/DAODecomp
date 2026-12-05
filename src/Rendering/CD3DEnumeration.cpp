@@ -48,7 +48,7 @@ struct DisplayModeLess
 // FUNCTION: 0x0086CCA0
 void CD3DEnumeration::ResetPossiblePresentIntervalList()
 {
-    possiblePresentIntervals.ClearStorage(false);
+    possiblePresentIntervals.Clear(false);
     UINT v;
     v = D3DPRESENT_INTERVAL_IMMEDIATE;
     possiblePresentIntervals.push_back(v);

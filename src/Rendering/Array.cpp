@@ -40,7 +40,7 @@ template <> Array<Vector3>::~Array()
 {
     if (data != 0)
     {
-        ECMemory::Free(data);
+        ::operator delete(data);
     }
 }
 

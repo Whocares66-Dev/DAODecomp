@@ -1740,6 +1740,28 @@ void Eclipse::IGraphicsInternal::RemoveGuiMovie(GPtr<GFxMovieView> movie)
     }
 }
 
+// Raw pointer elements stored as unsigned int (FlushDeferredDeletes, 0x00843090).
+template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned int>::DeleteAll(bool release)
+{
+    std::vector<void *> &items = *reinterpret_cast<std::vector<void *> *>(this);
+    size_t count = items.size();
+    for (size_t i = 0; i < count; ++i)
+    {
+        void *item = items[i];
+        ::operator delete(item);
+    }
+    if (release)
+    {
+        items.clear();
+        std::vector<void *> empty;
+        empty.swap(items);
+    }
+    else
+    {
+        items.resize(0, 0);
+    }
+}
+
 // FUNCTION: 0x00529C00
 void Eclipse::IGraphicsInternal::DeferDelete(unsigned int obj)
 {

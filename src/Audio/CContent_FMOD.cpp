@@ -3415,7 +3415,7 @@ void EclipsePrivate::CMusicThemeContent_FMOD::Update(float dt, bool mode)
                     syncPositionMs = pos + 400;
                 ECBase::ECDynArray<unsigned int> &syncPoints =
                     reinterpret_cast<ECBase::ECDynArray<unsigned int> &>(syncPointTimes);
-                syncPoints.ClearStorage(false);
+                syncPoints.Clear(false);
                 FMOD::ChannelGroup *curGroup;
                 FMOD_RESULT res = currentEvent->getChannelGroup(&curGroup);
                 if (syncPositionMs > 0)

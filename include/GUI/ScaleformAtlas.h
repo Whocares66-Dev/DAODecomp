@@ -39,8 +39,8 @@ class ScaleformAtlas
     AtlasInfo Find(const ECBase::ECString &name);            // 0x00523580
     void Clear();                                            // 0x00523830
 
-    DefaultHashMap<ECBase::ECString, AtlasEntry> entries; // +0x00
-    ECBase::ECDynArray<ECBase::ECString> textureNames;    // +0x58
+    StringMap<AtlasEntry, ECBase::ECString> entries;   // +0x00
+    ECBase::ECDynArray<ECBase::ECString> textureNames; // +0x58
 };
 
 } // namespace GUI

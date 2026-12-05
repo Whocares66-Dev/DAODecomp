@@ -1250,7 +1250,7 @@ void GameModeDialog::ResetConversationState()
     ownerId = -1;
     shownLine = -1;
     speakerId = -1;
-    offeredReplies.ClearStorage(false);
+    offeredReplies.Clear(false);
     continueWaitsForClick = false;
     lineHasCut = false;
     skippedCount = 0;

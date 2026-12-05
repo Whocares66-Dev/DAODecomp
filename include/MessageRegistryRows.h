@@ -1,16 +1,12 @@
 #pragma once
 #include "MessageRegistry.h"
+#include "ECBase/ECDynArray.h"
 #include <vector>
 
 typedef Messages::Private::MessageHandler RegistryHandler;
 
-// The executable calls these VC8 vector operations out of line.
-template <> std::vector<RegistryHandler *>::vector(size_type);
-template <> __declspec(nothrow) void std::vector<RegistryHandler *>::_Tidy();
-template <> void std::vector<RegistryHandler *>::resize(size_type);
-
-// Each stored row is a native VC8 vector. GetSlot receives that vector in ECX.
-typedef std::vector<RegistryHandler *> RegistrySlots;
+// Each stored row is an ECBase::ECDynArray<MessageHandler *>. GetSlot receives that array in ECX.
+typedef ECBase::ECDynArray<RegistryHandler *> RegistrySlots;
 
 class MessageRegistry::Row : public RegistrySlots
 {
@@ -18,12 +14,12 @@ class MessageRegistry::Row : public RegistrySlots
     static RegistryHandler **__thiscall GetSlot(RegistrySlots &slots, unsigned int index);
     static RegistryHandler **first(const RegistrySlots &slots)
     {
-        return slots.*&Row::_Myfirst;
+        return slots.RawFirst();
     }
     static RegistryHandler *&slotOrDefault(RegistrySlots &slots, unsigned int index)
     {
         if (index < slots.size())
-            return slots[index];
+            return slots.ElementAt(index);
         return s_defaultSlot;
     }
 };
@@ -48,5 +44,5 @@ class MessageRegistry::Rows : public std::vector<RegistrySlots>
 
 inline MessageRegistry::Rows &MessageRegistry::rows()
 {
-    return static_cast<Rows &>(rowVector);
+    return reinterpret_cast<Rows &>(rowVector);
 }

@@ -1909,7 +1909,7 @@ bool CCCreatureStats::GetAbilityList(AbilityList *out, unsigned int type, int on
             unsigned int cooldownAbility = (*out)[i];
             float cooldown = ForScript_GetRemainingCooldown(cooldownAbility, (unsigned int)&tag);
             if (cooldown <= 0.0f)
-                out->RemoveAtSwap(i);
+                out->SwapRemoveAt(i);
         }
     }
     return true;

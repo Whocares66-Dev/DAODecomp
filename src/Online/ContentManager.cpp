@@ -1027,11 +1027,11 @@ ContentManager::ContentManager(const ContentManager &other)
 // FUNCTION: 0x004AF900
 ContentManager::~ContentManager()
 {
-    field_0x88.GetValueAddress()->Clear(false);
+    field_0x88.GetValueAddress()->DeleteAll(false);
     field_0x88.NotifyObservers();
-    field_0xA4.GetValueAddress()->Clear(false);
+    field_0xA4.GetValueAddress()->DeleteAll(false);
     field_0xA4.NotifyObservers();
-    field_0xC0.GetValueAddress()->Clear(false);
+    field_0xC0.GetValueAddress()->DeleteAll(false);
     field_0xC0.NotifyObservers();
 }
 

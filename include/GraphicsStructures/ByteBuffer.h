@@ -9,6 +9,5 @@ class ByteBuffer : public ByteArray
 {
   public:
     ByteBuffer(size_t size = 0);
-    ~ByteBuffer() throw();
 };
 } // namespace GraphicsStructures

@@ -196,7 +196,7 @@ void Renderer::SubmissionGroup::DeleteClasses(bool freeStorage)
 void Renderer::SubmissionGroup::DeleteAll()
 {
     DeleteClasses(true);
-    ((ECBase::ECDynArray<void *> *)&unk10)->DeleteAll(true);
+    unk10.DeleteAll(true);
 }
 
 // FUNCTION: 0x0046ED50
@@ -210,7 +210,7 @@ void Renderer::SubmissionGroup::MergeExclusion(ExclusionDirective *directive)
         if (p[i]->GetId() == key)
         {
             p[i]->f0C(directive);
-            directive->f00(1);
+            delete directive;
             return;
         }
     }

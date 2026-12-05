@@ -139,8 +139,6 @@ struct VertexStream
 
 } // namespace Renderer
 
-template __declspec(noinline) std::vector<Renderer::VertexStream>::vector(size_type);
-
 template __declspec(noinline) std::vector<Renderer::VertexStream>::~vector();
 
 namespace D3DDriver
@@ -1156,28 +1154,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<AttachmentSha
 }
 } // namespace ECBase
 
-// Raw pointer elements stored as unsigned int (Eclipse::IGraphicsInternal::FlushDeferredDeletes, 0x00843090).
-template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned int>::DeleteAll(bool release)
-{
-    const size_t count = this->InlineSize();
-    for (size_t i = 0; i < count; ++i)
-    {
-        ::operator delete((void *)this->CheckedAt(i));
-    }
-    if (release)
-    {
-        this->clear();
-        std::vector<unsigned int>().swap(*this);
-    }
-    else
-    {
-        this->resize(0, 0);
-    }
-}
-
-extern __declspec(selectany) void (ECBase::ECDynArray<unsigned int>::*const g_emit_UInt_DeleteAll)(bool) =
-    &ECBase::ECDynArray<unsigned int>::DeleteAll;
-
 // FUNCTION: 0x00541AE0
 GraphicsStructures::EmitterSplatParameters::EmitterSplatParameters() : colourMultiplier(0.0f, 0.0f, 0.0f, 0.0f)
 {
@@ -1209,7 +1185,7 @@ GraphicsStructures::SplatObject::SplatObject(int unused, unsigned int w, unsigne
     stride.offset = 0;
     stride.baseVertex = 0;
     stride.stride = 32;
-    std::vector<Renderer::VertexStream> verts(0);
+    ECBase::ECDynArray<Renderer::VertexStream> verts(0);
     verts.push_back(stride);
     VertexElement elems[4];
     elems[0].stream = 0;
