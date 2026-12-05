@@ -358,7 +358,6 @@ void CLCDOutput::Update(DWORD timestamp)
         EnumerateDevices();
 }
 
-// FUNCTION: 0x00898FA0 CLCDOutput::`scalar deleting destructor'
 // FUNCTION: 0x00898F10
 CLCDOutput::~CLCDOutput()
 {
@@ -369,6 +368,8 @@ HRESULT CLCDOutput::Initialize()
 {
     return Initialize(static_cast<lgLcdConnectContextW *>(NULL), FALSE);
 }
+
+// FUNCTION: 0x00898FA0 CLCDOutput::`scalar deleting destructor'
 
 // FUNCTION: 0x00899310
 CLCDOutput::CLCDOutput()

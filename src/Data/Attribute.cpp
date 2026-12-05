@@ -263,9 +263,10 @@ template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::~
 
 template <> SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(ECBase::ECString const &value);
 
+// FUNCTION: 0x00401D80 SmartData::IAttribute::~IAttribute
+
 // FUNCTION: 0x00403260 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup>::GetText
 
-// FUNCTION: 0x00401D80 SmartData::IAttribute::~IAttribute
 // FUNCTION: 0x00403280
 template <>
 inline __declspec(noinline) SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup>::Attribute(

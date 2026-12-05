@@ -2187,9 +2187,6 @@ const wchar_t *__cdecl Command_RunScript(const wchar_t *commandLine)
 
 } // namespace Console
 
-// FUNCTION: 0x00AD15D0 `dynamic initializer for 's_registerRunScript''
-static Console::TemplateFunctionRegistrar s_registerRunScript(Console::Command_RunScript, L"runscript");
-
 // From src/Scripting/0x006D84B0_CClientVirtualMachineCommands_ReportMessage.cpp
 // FUNCTION: 0x006D84B0
 void CClientVirtualMachineCommands::ReportMessage(void *text)
@@ -3679,12 +3676,16 @@ void *CClientVirtualMachineCommands::CopyGameDefinedStructure(int structureType,
     return 0;
 }
 
+// FUNCTION: 0x00AD15D0 `dynamic initializer for 's_registerRunScript''
+static Console::TemplateFunctionRegistrar s_registerRunScript(Console::Command_RunScript, L"runscript");
+
 // FUNCTION: 0x00AD1670 `dynamic initializer for 'DAT_00c358a0''
-// FUNCTION: 0x00AD7250 `dynamic atexit destructor for 'DAT_00c358a0''
 MapWithDescriptor DAT_00c358a0((LocString()));
 // FUNCTION: 0x00AD16A0 `dynamic initializer for 'DAT_00c358d8''
-// FUNCTION: 0x00AD7260 `dynamic atexit destructor for 'DAT_00c358d8''
 MapWithDescriptor DAT_00c358d8((LocString()));
 // FUNCTION: 0x00AD16D0 `dynamic initializer for 'DAT_00c35910''
-// FUNCTION: 0x00AD7270 `dynamic atexit destructor for 'DAT_00c35910''
 MapWithDescriptor DAT_00c35910((LocString()));
+
+// FUNCTION: 0x00AD7250 `dynamic atexit destructor for 'DAT_00c358a0''
+// FUNCTION: 0x00AD7260 `dynamic atexit destructor for 'DAT_00c358d8''
+// FUNCTION: 0x00AD7270 `dynamic atexit destructor for 'DAT_00c35910''
