@@ -209,35 +209,31 @@ class FeslNodePool
 // branches.
 
 // From src/ThirdParty_Fesl/0x0042E400_FUN_0042E400.cpp
-// NONMATCHING: 2 bytes differ; uint32-to-float fild temp uses dead parameter slot [esp+0x18] instead of [esp+0x1c]
 // FUNCTION: 0x0042E400
 void Fesl::HandlerMap::GrowthPolicy::CalculateBucketCount(Result *result, unsigned int count, unsigned int a,
                                                           unsigned int b)
 {
     float *self = reinterpret_cast<float *>(this);
     Result *__restrict out = result;
-    unsigned int total = b + a;
+    const unsigned int total = b + a;
     if (total > *(unsigned int *)(self + 2))
     {
         if (count == 1)
             count = 0;
-        float &needed = reinterpret_cast<float &>(b);
-        needed = (float)total / self[0];
-        float current = (float)count;
-        if (needed > current)
+
+        float needed = (float)total / self[0];
+
+        if (needed > (float)count)
         {
-            current *= self[1];
-            needed = *(needed < current ? &current : &needed);
-            float chosen = needed;
-            unsigned int selected = *LowerBoundU32(DAT_00AE12A0, DAT_00AE12A0 + 256, (unsigned int)chosen);
-            float size = (float)selected * self[0];
-            *(unsigned int *)(self + 2) = (unsigned int)(float)ceil(size);
+            needed = eastl::max_alt<float>(needed, (float)count * self[1]);
+            unsigned int selected = *LowerBoundU32(DAT_00AE12A0, DAT_00AE12A0 + 256, (unsigned int)needed);
+            *(unsigned int *)(self + 2) = (unsigned int)(float)ceil((float)selected * self[0]);
             out->count = selected;
             out->changed = true;
             return;
         }
-        float size = current * self[0];
-        *(unsigned int *)(self + 2) = (unsigned int)(float)ceil(size);
+
+        *(unsigned int *)(self + 2) = (unsigned int)(float)ceil((float)count * self[0]);
     }
     out->count = 0;
     out->changed = false;

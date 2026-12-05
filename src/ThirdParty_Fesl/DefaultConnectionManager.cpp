@@ -146,23 +146,17 @@ void ConnectionState12::vf4C()
     targets->Notify1(&ConnectionListener::OnPersonaListReceived, personas);
 }
 
-// NONMATCHING: 17 bytes differ; the dispatcher and the argument swap eax/edx
 // FUNCTION: 0x00432D10
 void ConnectionState16::OnActivate(const void *value)
 {
+    static_cast<ConnectionStateMachine *>(dispatcher)->connectionState = 3;
+    pending = true;
     const Activation *activation = static_cast<const Activation *>(value);
+    const Activation *a = activation ? (activation->type == 1 ? activation : 0) : 0;
     if (activation)
-    {
-        static_cast<ConnectionStateMachine *>(dispatcher)->connectionState = 3;
-        pending = true;
-        reason = (activation->type == 1 ? activation : 0)->reason;
-    }
+        reason = a->reason;
     else
-    {
-        static_cast<ConnectionStateMachine *>(dispatcher)->connectionState = 3;
-        pending = true;
         reason = 0;
-    }
 }
 
 // Dispatches slot 20 to the active connection listeners.
@@ -686,7 +680,6 @@ void DefaultConnectionManager::FUN_00434FD0()
 
 // FUNCTION: 0x00434D60 Fesl::DefaultConnectionManager::`scalar deleting destructor'
 
-// NONMATCHING: 23 bytes differ; the hub pointer for the telemetry check is loaded into eax (exe: ecx)
 // FUNCTION: 0x00435AA0
 int DefaultConnectionManager::FUN_00435AA0(::ServiceHubImpl *hub, unsigned flags)
 {
@@ -707,11 +700,12 @@ int DefaultConnectionManager::FUN_00435AA0(::ServiceHubImpl *hub, unsigned flags
                 else
                 {
                     TitleParametersImpl *parameters = DAT_00C1DA08;
-                    if (static_cast<FrameworkParametersImpl *>(parameters->GetFrameworkParameters())->lookup.address)
+                    if (static_cast<FrameworkParametersImpl *>(parameters->GetFrameworkParameters())->lookup.address !=
+                        0)
                     {
-                        int address = static_cast<FrameworkParametersImpl *>(parameters->GetFrameworkParameters())
-                                          ->lookup.address;
-                        DirtySDK::SocketControl(0, 'ladr', address, 0, 0);
+                        FrameworkParametersImpl *fp =
+                            static_cast<FrameworkParametersImpl *>(parameters->GetFrameworkParameters());
+                        DirtySDK::SocketControl(0, 'ladr', fp->lookup.address, 0, 0);
                     }
                     DAT_00C1DA08->Dump("Logging TitleParameters.");
                     TelemetryManagerImpl *telemetry = static_cast<TelemetryManagerImpl *>(DAT_00C1D9E4->managers[7]);
