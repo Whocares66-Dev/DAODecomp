@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "LoadVFXTask.h"
 
 // FUNCTION: 0x0079D360

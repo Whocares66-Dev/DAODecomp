@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0045DDE0..0x0045E110 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "VC8StringOperations.h"
 #include "Renderer/FBFloat32Resource.h"
 #include "Renderer/FBIAssignFloat32FromResource.h"

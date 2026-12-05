@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "Graphics.h"
 
 bool g_forceSimplePixelShader;

@@ -1,10 +1,10 @@
 // The original translation unit of the object 0x0045D3C0..0x0045D4E0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Renderer/FBIAssignFloat32ToResource.h"
 #include "Renderer/FBIAssignFloat32.h"
 #include "Renderer/FrameBufferFilter.h"
-#pragma hdrstop
 
 // From
 // src/Rendering/0x0045D3C0_Renderer_FBIAssignFloat32ToResource_FBIAssignFloat32ToResource.cpp

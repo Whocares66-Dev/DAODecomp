@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/SpeedTreeLibrary.h"
 #include "CSpeedTreeRT.h"
 #include <sstream>
@@ -13,7 +14,6 @@
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Renderer/VertexStreamList.h"
-#pragma hdrstop
 
 extern ECBase::ECString g_emptyString;
 

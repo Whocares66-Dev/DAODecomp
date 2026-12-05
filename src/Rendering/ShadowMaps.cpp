@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00451790..0x004557D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "Renderer/ShadowMaps/Partition.h"
@@ -15,7 +16,6 @@
 #include <new>
 #include <stddef.h>
 #include <xmmintrin.h>
-#pragma hdrstop
 
 namespace Renderer
 {

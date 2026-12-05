@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0053D4E0..0x0053DAB0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeEmitterGroup.h"
 #include "GraphicsStructures/Object.h"
 #include "Graphics/MaterialTechnique.h"
@@ -22,7 +23,6 @@
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 

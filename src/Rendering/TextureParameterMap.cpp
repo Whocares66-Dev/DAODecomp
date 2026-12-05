@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004F4D90..0x004F5080 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Graphics/TextureParameterMap.h"
 #include "Graphics/MaterialPassStateArray.h"
 

@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "D3DDriver/D3DBatch.h"
 
 namespace D3DDriver

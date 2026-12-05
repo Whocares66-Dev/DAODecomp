@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "ResourceHandle.h"
 #include "Graphics/Texture.h"
 #include "GraphicsStructures/Mesh.h"

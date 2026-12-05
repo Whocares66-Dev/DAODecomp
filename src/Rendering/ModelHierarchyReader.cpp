@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0058C1A0..0x00596940 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ModelHierarchyReader.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
@@ -100,7 +101,6 @@
 #include "Renderer/FrameBufferStage.h"
 #include "Renderer/ShadowMaps.h"
 #include "Renderer/ShadowMaps/Partition.h"
-#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace GraphicsStructures

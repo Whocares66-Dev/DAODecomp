@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005B1E80..0x005B2470 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeTerrainBlueprint.h"
 #include "GraphicsStructures/ObjectNodeTerrain.h"
 #include "GraphicsStructures/ObjectNode.h"
@@ -34,7 +35,6 @@
 #include "MaterialObjectRef.h"
 #include "ResourceHandle.h"
 #include <new>
-#pragma hdrstop
 
 int g_terrainMaskTextureCounter;
 

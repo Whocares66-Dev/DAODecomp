@@ -1,10 +1,10 @@
 // The original translation unit of the object 0x005067A0..0x00506E40 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialParameterNames.h"
 #include "Graphics/MaterialTechnique.h"
 #include "Multithreading/ScopedLock.h"
-#pragma hdrstop
 
 typedef StringMap<unsigned int, ECBase::ECString>::Map ParameterIdHash;
 typedef IdMap<ECBase::ECString, unsigned int>::Map ParameterNameHash;

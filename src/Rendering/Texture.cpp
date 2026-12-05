@@ -1,11 +1,11 @@
 // The original translation unit of the object 0x0053BF50..0x0053C380 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Graphics/Texture.h"
 #include "Graphics/TextureInternal.h"
 #include "Graphics/GraphicsDriver.h"
 #include "TexManager/TextureManager.h"
-#pragma hdrstop
 
 namespace Graphics
 {

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0084AC60..0x0084C010 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "TexManager/DDSResourceHelper.h"
 #include "TexManager/TextureLoadTaskPool.h"
 #include "TexManager/PendingLoads.h"
@@ -30,7 +31,6 @@
 #include <new>
 #include <string.h>
 #include <windows.h>
-#pragma hdrstop
 
 #pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)
