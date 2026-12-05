@@ -28,3 +28,10 @@ void GFxSetBackgroundColor::Execute(GFxSprite *m)
         }
     }
 }
+
+// FUNCTION: 0x00951620
+void GFxSetBackgroundColor::Read(GFxLoadProcess *p)
+{
+    p->GetStream()->ReadRgb(&Color);
+    p->LogParse("  SetBackgroundColor: (%d %d %d)\n", Color.GetRed(), Color.GetGreen(), Color.GetBlue());
+}

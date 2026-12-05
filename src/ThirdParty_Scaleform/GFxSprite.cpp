@@ -3829,3 +3829,41 @@ GASMovieClipProto::GASMovieClipProto(GASStringContext *scArg, GASObject *rototyp
 
 // FUNCTION: 0x0093BD70 GASMovieClipObject::`scalar deleting destructor'
 // FUNCTION: 0x0096CDF0 [thunk]:GFxSprite::GetObjectType`adjustor{108}'
+
+// Updates the associated hit-area owner and maintains its reference in the root's array.
+// From src/ThirdParty_Scaleform/0x0096BB70_FUN_0096BB70.cpp
+// FUNCTION: 0x0096BB70
+void GFxSprite::SetHitArea(GFxASCharacter *phitArea)
+{
+    GFxSprite *old = GetHitArea();
+    if (old)
+        old->pHitAreaHolder = 0;
+    SPInt idx = GetHitAreaIndex();
+    if (phitArea)
+    {
+        GFxCharacterHandle *h = phitArea->GetCharacterHandle();
+        if (h)
+            h->AddRef();
+        if (pHitArea)
+            pHitArea->Release();
+        pHitArea = h;
+        if (idx == -1)
+        {
+            if (((unsigned __int64)(unsigned)this << 32) != 0)
+                AddRef();
+            GPtr<GFxSprite> self = *this;
+            pRoot->SpritesWithHitArea.push_back(self);
+        }
+        static_cast<GFxSprite *>(phitArea)->pHitAreaHolder = this;
+    }
+    else
+    {
+        if (pHitArea)
+            pHitArea->Release();
+        pHitArea = 0;
+        if (idx > -1)
+            pRoot->SpritesWithHitArea.remove(idx);
+    }
+}
+
+// Initializes settings and retains three optional references.

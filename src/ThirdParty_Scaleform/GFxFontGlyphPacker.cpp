@@ -309,3 +309,53 @@ void GFx_GenerateFontBitmaps(GFxFontPackParams *params, const GTL::garray<GFxFon
         packer.Generate(fonts);
     }
 }
+
+// FUNCTION: 0x009793E0
+void GFxFontGlyphPacker::rasterizeGlyph(GImage *texImage, GlyphInfo *gi)
+{
+    GFxShapeBase *pshape = gi->pFont->GetGlyphShape(gi->GlyphIndex, 0);
+    if (pshape)
+    {
+        Float scale = (Float)((1536.0 / PackTextureConfig.NominalSize) * 0.5);
+        pshape->MakeCompoundShape(&CompoundShape, scale);
+        Rasterizer.Reset();
+        Float factor = (Float)(PackTextureConfig.NominalSize / 1536.0);
+        Rasterizer.AddShape(CompoundShape, factor);
+        if (Rasterizer.SortCells())
+        {
+            UInt numScanlines = Rasterizer.GetMaxY() - Rasterizer.GetMinY() + 1;
+            int offset = PackTextureConfig.PadPixels;
+            int x = (int)(float)floor((double)gi->PixBounds.Left) + offset;
+            int y = (int)(float)floor((double)gi->PixBounds.Top) + offset;
+            for (UInt i = 0; i < numScanlines; ++i)
+            {
+                Rasterizer.SweepScanline(i, texImage->pData + (i + y) * texImage->Pitch + x);
+            }
+        }
+        pshape->Release();
+    }
+}
+
+// FUNCTION: 0x00979510
+Float GSTDCALL GFxFontPackParams::GetTextureGlyphMaxHeight(const GFxFontResource *f)
+{
+    GFxFontPackParams::TextureConfig conf;
+    f->GetTextureConfig(&conf);
+    return (Float)(conf.NominalSize * 0.6666666666666666);
+}
+
+// From src/ThirdParty_Scaleform/0x0097A130_FUN_0097A130.cpp
+// FUNCTION: 0x0097A130
+GFxFontGlyphPacker::GFxFontGlyphPacker(GFxFontPackParams *params, GFxImageCreator *pimageCreator,
+                                       GFxRenderConfig *prenderConfig, GFxLog *plog, GFxResourceId *ptextureIdGen,
+                                       bool threadedLoading)
+    : pFontPackParams(params), pTextureIdGen(ptextureIdGen), pImageCreator(pimageCreator), pRenderConfig(prenderConfig),
+      pLog(plog), ThreadedLoading(threadedLoading)
+{
+    if (pFontPackParams)
+        pFontPackParams->GetTextureConfig(&PackTextureConfig);
+    Packer.SetWidth(PackTextureConfig.TextureWidth);
+    Packer.SetHeight(PackTextureConfig.TextureHeight);
+}
+
+// Adds a display object to the enclosing sprite and returns its associated object.

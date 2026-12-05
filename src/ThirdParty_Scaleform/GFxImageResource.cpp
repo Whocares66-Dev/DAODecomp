@@ -1,6 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include <new>
 #include "GFxImageResource.h"
+#include "gfx/GFxImageResource.h"
+#include "GFxImageFileInfoKeyData.h"
+#include "GFxImageFileKeyInterface.h"
 
 // The members below are GFxImageResource's inline members (the class header);
 // the game has these out-of-line copies of them. The helper calls them with
@@ -19,3 +22,16 @@ UInt EmitGFxImageResource(void *p, void *q, GImageInfoBase *image, const GFxReso
     return a->GetWidth() + b->GetHeight();
 }
 #pragma inline_depth()
+
+static GFxImageFileKeyInterface s_imageFileKeyInterface;
+
+// Creates resource key for image file information.
+// From src/ThirdParty_Scaleform/0x0097AEE0_FUN_0097AEE0.cpp
+// FUNCTION: 0x0097AEE0
+GFxResourceKey GFxImageResource::CreateImageFileKey(GFxImageFileInfo *pfileInfo, GFxFileOpener *pfileOpener,
+                                                    GFxImageCreator *pimageCreator)
+{
+    GPtr<GFxImageFileInfoKeyData> pdata =
+        *new GFxImageFileInfoKeyData((Ref *)pfileInfo, (Ref *)pfileOpener, (Ref *)pimageCreator);
+    return GFxResourceKey(&s_imageFileKeyInterface, pdata);
+}

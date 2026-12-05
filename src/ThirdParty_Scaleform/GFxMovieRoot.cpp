@@ -20,6 +20,13 @@ template <> inline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 #include <math.h>
 #include <stdlib.h>
 #include <float.h>
+#include "gfx/GFxEditTextCharacter.h"
+#include "gfx/GArray.h"
+#include "gfx/GMemory.h"
+#include "gfx/GStd.h"
+#include "gfx/GTimer.h"
+#include <new>
+#include "gfx/GFxMouse.h"
 #include <limits.h>
 #include "gfx/GTLTypes.h"
 #include "gfx/GFxASString.h"
@@ -3475,4 +3482,726 @@ void GFxMovieRoot::AddInvokeAlias(const GASString &alias, GFxCharacterHandle *pt
     info.ThisChar = pthisChar;
     info.Function = func;
     pInvokeAliases->add(alias, info);
+}
+
+// Destroys the entries and frees their array and its storage.
+// From src/ThirdParty_Scaleform/0x0094D0E0_FUN_0094D0E0.cpp
+// FUNCTION: 0x0094D0E0
+void FUN_0094D0E0(void *arrayArg)
+{
+    GTL::garray<void *> **array = static_cast<GTL::garray<void *> **>(arrayArg);
+    if (*array)
+    {
+        unsigned count = (*array)->size();
+        for (unsigned i = 0; i < count; ++i)
+        {
+            void *entry = (**array)[i];
+            if (entry)
+            {
+                typedef void(__thiscall * Destroy)(void *, unsigned);
+                (*(Destroy **)entry)[0](entry, 1);
+            }
+        }
+        (*array)->clear();
+        GTL::garray<void *> *p = *array;
+        if (p)
+        {
+            p->~garray();
+            GMemory::Free(p);
+        }
+        *array = 0;
+    }
+}
+
+// Resolves a target path through the level-0 movie's AS environment.
+// From src/ThirdParty_Scaleform/0x0094D400_FUN_0094D400.cpp
+// FUNCTION: 0x0094D400
+GFxASCharacter *GFxMovieRoot::FindTarget(const GASString &path) const
+{
+    if (!pLevel0Movie)
+        return 0;
+    return pLevel0Movie->GetASEnvironment()->FindTarget(path, 0);
+}
+
+struct GFxState1B : public GFxState
+{
+    virtual void v1();
+    virtual void v2();
+    virtual void Init(GASGlobalContext *pglobalContext, GASStringContext *psc);
+};
+
+struct GFxSharedStateBagView
+{
+    char pad0[0x10];
+    GFxSharedState bag;
+};
+
+// From src/ThirdParty_Scaleform/0x0094E020_FUN_0094E020.cpp
+// FUNCTION: 0x0094E020
+void GFxMovieRoot::InitExtensions()
+{
+    GASStringContext sc;
+    sc.pContext = pGlobalContext;
+    GFxSharedState *a = &reinterpret_cast<GFxSharedStateBagView *>(pSharedState.GetPtr())->bag;
+    sc.SWFVersion = 8;
+    GFxState1B *pstate = static_cast<GFxState1B *>(a->GetStateAddRef(static_cast<GFxState::StateType>(0x1B)));
+    if (pstate)
+    {
+        pstate->Init(pGlobalContext, &sc);
+        pstate->Release();
+    }
+}
+
+// Processes an XML load queue entry and dispatches the loaded data to its AS object.
+// From src/ThirdParty_Scaleform/0x0094E2A0_FUN_0094E2A0.cpp
+// FUNCTION: 0x0094E2A0
+void GFxMovieRoot::ProcessLoadXML(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &level0Path)
+{
+    if (pentry->URL.GetLength())
+    {
+        GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadXML, pentry->URL, level0Path);
+        GFxString fileName;
+        pls->BuildURL(&fileName, loc);
+        static_cast<GFxASCSSFileLoader *>(pentry->XMLHolder.Loader.GetPtr())
+            ->Load(fileName.ToCStr(), pls->GetFileOpener());
+        GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+        static_cast<GFxASCSSFileLoader *>(pentry->XMLHolder.Loader.GetPtr())
+            ->Init(penv, pentry->XMLHolder.ASObj.ToObject(penv));
+    }
+}
+
+// Processes a CSS load queue entry and dispatches the loaded data to its AS object.
+// From src/ThirdParty_Scaleform/0x0094E3B0_FUN_0094E3B0.cpp
+// FUNCTION: 0x0094E3B0
+void GFxMovieRoot::ProcessLoadCSS(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &level0Path)
+{
+    if (pentry->URL.GetLength())
+    {
+        GFxURLBuilder::LocationInfo loc(GFxURLBuilder::File_LoadCSS, pentry->URL, level0Path);
+        GFxString fileName;
+        pls->BuildURL(&fileName, loc);
+        static_cast<GFxASCSSFileLoader *>(pentry->CSSHolder.Loader.GetPtr())
+            ->Load(fileName.ToCStr(), pls->GetFileOpener());
+        GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+        static_cast<GFxASCSSFileLoader *>(pentry->CSSHolder.Loader.GetPtr())
+            ->Init(penv, pentry->CSSHolder.ASObj.ToObject(penv));
+    }
+}
+
+// Resolves Selection.modalClip to its GFxSprite if still alive.
+// From src/ThirdParty_Scaleform/0x0094EB00_FUN_0094EB00.cpp
+// FUNCTION: 0x0094EB00
+GFxSprite *GFxMovieRoot::GetModalClip()
+{
+    if (ModalClip)
+    {
+        GPtr<GFxASCharacter> pchar = ModalClip->ResolveCharacter(this);
+        if (pchar)
+            return static_cast<GFxSprite *>(pchar.GetPtr());
+    }
+    return 0;
+}
+
+struct GFxTestStreamState : public GFxState
+{
+    int TestStatus;
+    virtual void GetParameter(const char *name, GFxString *val);
+    virtual void SetParameter(const char *name, const char *val);
+};
+
+// Reads or records an elapsed timer value.
+// From src/ThirdParty_Scaleform/0x0094EB80_FUN_0094EB80.cpp
+// FUNCTION: 0x0094EB80
+UInt64 GFxMovieRoot::GetASTimerMs() const
+{
+    UInt64 result;
+    char buf[64];
+    GFxTestStreamState *pstream =
+        static_cast<GFxTestStreamState *>(GetStateAddRef(static_cast<GFxState::StateType>(0x20)));
+    if (pstream)
+    {
+        pstream->Release();
+        if (!pstream->TestStatus)
+        {
+            result = GTimer::GetTicks() / 1000 - unkA98;
+            gfc_sprintf(buf, 64, "%lld", result);
+            pstream->SetParameter("timer", buf);
+        }
+        else
+        {
+            GFxString s;
+            pstream->GetParameter("timer", &s);
+            result = _strtoui64(s.ToCStr(), 0, 10);
+        }
+    }
+    else
+    {
+        result = GTimer::GetTicks() / 1000 - unkA98;
+    }
+    return result;
+}
+
+// Reads a LoadVars file (UTF-8 or UTF-16 with a byte order mark) into pdata.
+// From src/ThirdParty_Scaleform/0x0094EFC0_FUN_0094EFC0.cpp
+// FUNCTION: 0x0094EFC0
+bool GFx_ReadLoadVariables(GFile *pfile, GFxString *pdata, SInt *pfileLen)
+{
+    *pfileLen = pfile->GetLength();
+    if (!*pfileLen)
+        return false;
+    GFxString str;
+    UInt16 *pbuf = (UInt16 *)GMemory::Alloc(*pfileLen);
+    pfile->Read((UByte *)pbuf, *pfileLen);
+    SInt length = *pfileLen;
+    UInt16 bom = *pbuf;
+    if (bom == 0xFEFF)
+    {
+        UInt16 *p = pbuf + 1;
+        SInt n = length / 2 - 1;
+        for (SInt i = 0; i < n; ++i)
+        {
+            p[i] = p[i];
+        }
+        str.AppendString(reinterpret_cast<const wchar_t *>(p), n);
+    }
+    else if (bom == 0xFFFE)
+    {
+        UInt16 *p = pbuf + 1;
+        SInt n = length / 2 - 1;
+        for (SInt i = 0; i < n; ++i)
+            p[i] = (p[i] << 8) | (p[i] >> 8);
+        str.AppendString(reinterpret_cast<const wchar_t *>(p), n);
+    }
+    else
+    {
+        char *p = (char *)pbuf;
+        if (length > 2 && (UByte)p[0] == 0xEF && (UByte)p[1] == 0xBB && (UByte)p[2] == 0xBF)
+            str.AppendString(p + 3, length - 3);
+        else
+            str.AppendString(p, length);
+    }
+    GASGlobalContext::Unescape(str.ToCStr(), str.GetSize(), pdata);
+    GMemory::Free(pbuf);
+    return true;
+}
+
+// FUNCTION: 0x0094F6F0
+GFxLoadQueueEntry::~GFxLoadQueueEntry()
+{
+}
+
+// Updates viewport bounds, scale and transform.
+// From src/ThirdParty_Scaleform/0x0094FB80_FUN_0094FB80.cpp
+// FUNCTION: 0x0094FB80
+void GFxMovieRoot::UpdateViewport()
+{
+    GRectF old = VisibleFrameRect;
+    float oldtx = ViewOffsetX, oldty = ViewOffsetY, oldsx = ViewScaleX, oldsy = ViewScaleY, oldinv = PixelScale;
+    if (pLevel0Def)
+    {
+        GRectF viewport;
+        int ix = Viewport.Left;
+        viewport.Left = PixelsToTwips<float>((float)ix);
+        int iy = Viewport.Top;
+        viewport.Top = PixelsToTwips<float>((float)iy);
+        viewport.Right = PixelsToTwips<float>((float)(Viewport.Width + ix));
+        viewport.Bottom = PixelsToTwips<float>((float)(Viewport.Height + iy));
+        float width = viewport.Width(), height = viewport.Height();
+        GFxMovieDataDef::LoadTaskData *rect = pLevel0Def->GetDataDef()->pData;
+        GRectF movie;
+        movie.Left = rect->Header.FrameRect.Left;
+        movie.Right = rect->Header.FrameRect.Right;
+        float rw = movie.Width();
+        movie.Top = rect->Header.FrameRect.Top;
+        movie.Bottom = rect->Header.FrameRect.Bottom;
+        float rh = movie.Height();
+        switch (ViewScaleMode)
+        {
+        case SM_NoScale: {
+            float scaledw = Viewport.AspectRatio * width * Viewport.Scale;
+            float scaledh = height * Viewport.Scale;
+            switch (ViewAlignment)
+            {
+            case Align_Center:
+                VisibleFrameRect.Left = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5));
+                VisibleFrameRect.Top = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5));
+                break;
+            case Align_TopLeft:
+                VisibleFrameRect.Left = 0.0f;
+                VisibleFrameRect.Top = 0.0f;
+                break;
+            case Align_TopCenter:
+                VisibleFrameRect.Left = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5));
+                VisibleFrameRect.Top = 0.0f;
+                break;
+            case Align_TopRight:
+                VisibleFrameRect.Left = rw - scaledw;
+                VisibleFrameRect.Top = 0.0f;
+                break;
+            case Align_BottomLeft:
+                VisibleFrameRect.Left = 0.0f;
+                VisibleFrameRect.Top = rh - scaledh;
+                break;
+            case Align_BottomCenter:
+                VisibleFrameRect.Left = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rw * 0.5 - scaledw * 0.5));
+                VisibleFrameRect.Top = rh - scaledh;
+                break;
+            case Align_BottomRight:
+                VisibleFrameRect.Left = rw - scaledw;
+                VisibleFrameRect.Top = rh - scaledh;
+                break;
+            case Align_CenterLeft:
+                VisibleFrameRect.Left = 0.0f;
+                VisibleFrameRect.Top = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5));
+                break;
+            case Align_CenterRight:
+                VisibleFrameRect.Left = rw - scaledw;
+                VisibleFrameRect.Top = (float)PixelsToTwips<int>((int)TwipsToPixels<float>(rh * 0.5 - scaledh * 0.5));
+                break;
+            }
+            VisibleFrameRect.Right = scaledw + VisibleFrameRect.Left;
+            VisibleFrameRect.Bottom = VisibleFrameRect.Top + scaledh;
+            ViewOffsetX = TwipsToPixels<float>(VisibleFrameRect.Left);
+            ViewOffsetY = TwipsToPixels<float>(VisibleFrameRect.Top);
+            ViewScaleX = Viewport.AspectRatio * Viewport.Scale;
+            ViewScaleY = Viewport.Scale;
+            break;
+        }
+        case SM_ShowAll:
+        case SM_NoBorder: {
+            float aw = Viewport.AspectRatio * width;
+            if ((ViewScaleMode == SM_ShowAll && aw / rw < height / rh) ||
+                (ViewScaleMode == SM_NoBorder && aw / rw > height / rh))
+            {
+                float nh = rw * height / aw;
+                VisibleFrameRect.Left = 0.0f;
+                VisibleFrameRect.Top = rh * 0.5 - nh * 0.5;
+                VisibleFrameRect.Right = (volatile float &)VisibleFrameRect.Left + rw;
+                VisibleFrameRect.Bottom = nh + (volatile float &)VisibleFrameRect.Top;
+                ViewOffsetX = 0.0f;
+                ViewOffsetY = TwipsToPixels<float>((volatile float &)VisibleFrameRect.Top);
+                ViewScaleX = width != 0.0f ? rw / width : 0.0f;
+                ViewScaleY = ViewScaleX / Viewport.AspectRatio;
+            }
+            else
+            {
+                float nw = aw * rh / height;
+                VisibleFrameRect.Left = rw * 0.5 - nw * 0.5;
+                VisibleFrameRect.Top = 0.0f;
+                VisibleFrameRect.Right = (volatile float &)VisibleFrameRect.Left + nw;
+                VisibleFrameRect.Bottom = rh + (volatile float &)VisibleFrameRect.Top;
+                ViewOffsetX = TwipsToPixels<float>((volatile float &)VisibleFrameRect.Left);
+                ViewOffsetY = 0.0f;
+                ViewScaleY = height != 0.0f ? rh / height : 0.0f;
+                ViewScaleX = ViewScaleY * Viewport.AspectRatio;
+            }
+            break;
+        }
+        case SM_ExactFit:
+            VisibleFrameRect.Top = 0.0f;
+            VisibleFrameRect.Left = 0.0f;
+            VisibleFrameRect.Right = (volatile float &)VisibleFrameRect.Left + rw;
+            VisibleFrameRect.Bottom = (volatile float &)VisibleFrameRect.Top + rh;
+            ViewOffsetY = 0.0f;
+            ViewOffsetX = 0.0f;
+            ViewScaleX =
+                width != 0.0f
+                    ? (float)((volatile float &)VisibleFrameRect.Right - (volatile float &)VisibleFrameRect.Left) /
+                          width
+                    : 0.0f;
+            ViewScaleY =
+                height != 0.0f
+                    ? (float)((volatile float &)VisibleFrameRect.Bottom - (volatile float &)VisibleFrameRect.Top) /
+                          height
+                    : 0.0f;
+            break;
+        }
+        float isx = 1.0f / ViewScaleX, isy = 1.0f / ViewScaleY;
+        PixelScale = isy < isx ? isx : isy;
+    }
+    else
+    {
+        ViewOffsetX = ViewOffsetY = 0.0f;
+        ViewScaleX = ViewScaleY = 1.0f;
+        PixelScale = TwipsToPixels<float>(20.0f);
+    }
+    ViewportMatrix = GMatrix2D::Translation(-VisibleFrameRect.Left, -VisibleFrameRect.Top);
+    float xs = Viewport.Width / VisibleFrameRect.Width();
+    float ys = Viewport.Height / VisibleFrameRect.Height();
+    ViewportMatrix.M_[0][0] *= xs;
+    ViewportMatrix.M_[0][1] *= xs;
+    ViewportMatrix.M_[0][2] *= xs;
+    ViewportMatrix.M_[1][0] *= ys;
+    for (int col = 1; col < 3; ++col)
+        ViewportMatrix.M_[1][col] *= ys;
+    ViewportMatrix.AppendTranslation((float)Viewport.Left, (float)Viewport.Top);
+    if (old.Left != VisibleFrameRect.Left || old.Right != VisibleFrameRect.Right || old.Top != VisibleFrameRect.Top ||
+        old.Bottom != VisibleFrameRect.Bottom || oldtx != ViewOffsetX || oldty != ViewOffsetY || oldsx != ViewScaleX ||
+        oldsy != ViewScaleY || oldinv != PixelScale)
+        DirtyFlag = true;
+}
+
+// Resolves a target path and creates and attaches a variable load queue entry.
+// From src/ThirdParty_Scaleform/0x009542A0_FUN_009542A0.cpp
+// FUNCTION: 0x009542A0
+void GFxMovieRoot::AddVarLoadQueueEntry(const char *ptarget, const char *purl, GFxLoadQueueEntry::LoadMethod method)
+{
+    GFxASCharacter *pch = FindTarget(pGlobalContext->CreateString(ptarget));
+    GFxLoadQueueEntry *pentry = 0;
+    SInt level = -1;
+    if (pch)
+    {
+        GFxSprite *psprite = pch->ToSprite();
+        if (psprite)
+            level = psprite->GetLevel();
+        if (level == -1)
+            pentry = new GFxLoadQueueEntry(pch->GetCharacterHandle(), purl, method, true);
+    }
+    else
+    {
+        const char *ptail = "";
+        level = ParseLevelName(ptarget, &ptail, pLevel0Movie->IsCaseSensitive());
+        if (*ptail || level == -1)
+            return;
+    }
+    if (level != -1)
+        pentry = new GFxLoadQueueEntry(level, purl, method, true);
+    if (pentry)
+    {
+        if (GetTaskManager())
+            AddLoadQueueEntryMT(pentry);
+        else
+            AddLoadQueueEntry(pentry);
+    }
+}
+
+// Creates and registers a movie load queue entry from a character or parsed level name.
+// From src/ThirdParty_Scaleform/0x00955550_FUN_00955550.cpp
+// FUNCTION: 0x00955550
+void GFxMovieRoot::AddLoadQueueEntry(const char *ptarget, const char *purl, GASEnvironment *penv,
+                                     GFxLoadQueueEntry::LoadMethod method, GASMovieClipLoader *pmovieClipLoader)
+{
+    GFxASCharacter *pch = penv ? penv->FindTarget(pGlobalContext->CreateString(ptarget))
+                               : FindTarget(pGlobalContext->CreateString(ptarget));
+    GFxLoadQueueEntry *pentry = 0;
+    SInt level = -1;
+    if (pch)
+    {
+        GFxSprite *psprite = pch->ToSprite();
+        if (psprite)
+            level = psprite->GetLevel();
+        if (level == -1)
+            pentry = new GFxLoadQueueEntry(pch->GetCharacterHandle(), purl, method);
+    }
+    else
+    {
+        const char *ptail = "";
+        level = ParseLevelName(ptarget, &ptail, pLevel0Movie->IsCaseSensitive());
+        if (*ptail || level == -1)
+            return;
+    }
+    if (level != -1)
+        pentry = new GFxLoadQueueEntry(level, purl, method);
+    if (pentry)
+    {
+        pentry->MovieClipLoaderHolder.SetAsObject(reinterpret_cast<GASObject *>(pmovieClipLoader));
+        AddMovieLoadQueueEntry(pentry);
+    }
+}
+
+// Deletes every sticky variable node and empties the hash (called from
+// ~GFxMovieRoot 0x0095B470).
+// FUNCTION: 0x00955A40
+void GFxMovieRoot::ClearStickyVariables()
+{
+    GASStringHash<StickyVarNode *>::iterator ihashVar = StickyVariables.begin();
+    for (; ihashVar != StickyVariables.end(); ++ihashVar)
+    {
+        StickyVarNode *nodeVar = ihashVar->second;
+        while (nodeVar)
+        {
+            StickyVarNode *pVar = nodeVar;
+            nodeVar = pVar->pNext;
+            delete pVar;
+        }
+    }
+    StickyVariables.clear();
+}
+
+// From src/ThirdParty_Scaleform/0x00955B90_FUN_00955B90.cpp
+// FUNCTION: 0x00955B90 std::ghash<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::get
+typedef GTL::ghash_node<GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor> InvokeAliasNode;
+template GFxMovieRoot::InvokeAliasInfo *GTL::ghash<
+    GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor, InvokeAliasNode,
+    GTL::ghashset_entry<InvokeAliasNode, InvokeAliasNode::node_hashf> >::get(const GASString &);
+
+// Processes a LoadVars queue entry, reads the file, and applies the variables.
+// From src/ThirdParty_Scaleform/0x00956640_FUN_00956640.cpp
+// FUNCTION: 0x00956640
+#pragma inline_depth(1)
+void GFxMovieRoot::ProcessLoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &level0Path)
+{
+    GFxString data;
+    GFxLoadQueueEntry *original = (GFxLoadQueueEntry *volatile &)pentry;
+    SInt fileLen = 0;
+    if (original->URL.GetLength())
+    {
+        UInt locStorage[sizeof(GFxURLBuilder::LocationInfo) / sizeof(UInt)];
+        GFxURLBuilder::LocationInfo *ploc =
+            ::new (locStorage) GFxURLBuilder::LocationInfo(GFxURLBuilder::File_LoadVars, original->URL, level0Path);
+        {
+            GFxString fileName;
+            pls->BuildURL(&fileName, *ploc);
+            GPtr<GFile> pfile = *pls->OpenFile(fileName.ToCStr());
+            if (pfile)
+            {
+                if (original->LoadVarsHolder.GetType() == GASValue::OBJECT)
+                {
+                    if (!GFx_ReadLoadVariables(pfile, &data, &fileLen))
+                        original->LoadVarsHolder.DropRefs();
+                }
+                else
+                    GFx_ReadLoadVariables(pfile, &data, &fileLen);
+            }
+        }
+        ploc->~LocationInfo();
+    }
+    LoadVars(original, pls, data, fileLen);
+}
+#pragma inline_depth()
+
+// Updates the mouse cursor through the movie's script or platform fallback.
+// From src/ThirdParty_Scaleform/0x00956C00_FUN_00956C00.cpp
+// FUNCTION: 0x00956C00
+void GFxMovieRoot::ChangeMouseCursorType(UInt mouseIndex, UInt newCursorType)
+{
+    GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
+    if (MouseCursorTypeOverridden && penv->CheckExtensions())
+    {
+        GASValue mouseObjVal;
+        if (penv->GetGC()->pGlobal->GetMemberRaw(penv->GetSC(), penv->GetBuiltin(GASBuiltin_Mouse), &mouseObjVal))
+        {
+            GASObject *pmouseObj = mouseObjVal.ToObject(penv);
+            if (pmouseObj)
+            {
+                GASValue methodVal;
+                if (pmouseObj->GetMember(penv, penv->GetBuiltin(GASBuiltin_setCursorType), &methodVal))
+                {
+                    GASFunctionRef method = methodVal.ToFunction(penv);
+                    if (!method.IsNull())
+                    {
+                        GASValue result;
+                        penv->Push(Double(mouseIndex));
+                        penv->Push(Double(newCursorType));
+                        method.Invoke(GASFnCall(&result, mouseObjVal, penv, 2, penv->GetTopIndex()));
+                        penv->Drop2();
+                    }
+                }
+            }
+        }
+    }
+    else if (newCursorType != MouseState[mouseIndex].CursorType)
+    {
+        GASMouseCtorFunction::SetCursorType(this, mouseIndex, newCursorType);
+    }
+    MouseState[mouseIndex].CursorType = newCursorType;
+}
+
+// Removes one or all entries and stops their associated objects.
+// From src/ThirdParty_Scaleform/0x00957E90_FUN_00957E90.cpp
+// FUNCTION: 0x00957E90
+bool GFxMovieRoot::ReleaseLevelMovie(SInt level)
+{
+    if (level == 0)
+    {
+        CurrentDragState.pCharacter = 0;
+        ShutdownTimers();
+        while (MovieLevels.size() != 0)
+        {
+            GFxSprite *psprite = MovieLevels[MovieLevels.size() - 1].pSprite;
+            psprite->OnEventUnload();
+            DoActions();
+            psprite->ForceShutdown();
+            MovieLevels.remove(MovieLevels.size() - 1);
+        }
+        pLevel0Movie = 0;
+        FrameTime = 0.0833333358168602f;
+        LevelClipsChanged = true;
+        return true;
+    }
+
+    for (UPInt i = 0; i < MovieLevels.size(); ++i)
+    {
+        if (MovieLevels[i].Level == level)
+        {
+            GPtr<GFxSprite> psprite = MovieLevels[i].pSprite;
+            psprite->OnEventUnload();
+            DoActions();
+            psprite->ForceShutdown();
+            MovieLevels.remove(i);
+            LevelClipsChanged = true;
+            return true;
+        }
+    }
+    return false;
+}
+
+// From src/ThirdParty_Scaleform/0x0097DB20_FUN_0097DB20.cpp
+// FUNCTION: 0x0097DB20 GFxMovieRoot::GetDragState
+extern void (GFxMovieRoot::*const EmitMovieRootGetDragState)(GFxMovieRoot::DragState *) = &GFxMovieRoot::GetDragState;
+
+// FUNCTION: 0x00951580 GFxCharPosInfo::operator=
+static void Emit_GFxCharPosInfo_Assign(GFxCharPosInfo *dst, const GFxCharPosInfo &src)
+{
+    *dst = src;
+}
+__declspec(selectany) void (*keep_GFxCharPosInfo_Assign)(GFxCharPosInfo *,
+                                                         const GFxCharPosInfo &) = Emit_GFxCharPosInfo_Assign;
+
+// FUNCTION: 0x009520E0 std::ghash_set::find_index_core
+template SPInt GASStringHash<GFxMovieRoot::InvokeAliasInfo>::container::find_index_core<GASString>(const GASString &,
+                                                                                                   size_t) const;
+
+// From src/ThirdParty_Scaleform/0x00958480_FUN_00958480.cpp
+// FUNCTION: 0x00958480
+void GFxMovieRoot::ResolveStickyVariables(GFxASCharacter *pcharacter)
+{
+    const GASString &path = pcharacter->GetCharacterHandle()->GetNamePath();
+    StickyVarNode *pnode = 0;
+    if (!StickyVariables.get(path, &pnode))
+        return;
+
+    StickyVarNode *poldHead = pnode;
+    StickyVarNode *pnewHead = 0;
+    StickyVarNode *pnewTail = 0;
+
+    while (pnode)
+    {
+        pcharacter->SetMember(pcharacter->GetASEnvironment(), pnode->Name, pnode->Value);
+
+        StickyVarNode *pnext = pnode->pNext;
+        if (pnode->Permanent)
+        {
+            if (!pnewHead)
+                pnewHead = pnewTail = pnode;
+            else
+            {
+                pnewTail->pNext = pnode;
+                pnewTail = pnode;
+            }
+            pnode->pNext = 0;
+        }
+        else
+        {
+            delete pnode;
+        }
+        pnode = pnext;
+    }
+
+    if (pnewHead)
+    {
+        if (pnewHead != poldHead)
+            StickyVariables.set(path, pnewHead);
+    }
+    else
+    {
+        StickyVariables.remove(path);
+    }
+}
+
+// FUNCTION: 0x009D64C0
+UInt GFxMovieRoot::HandleKoreanIME(const GFxIMEEvent &imeEvent)
+{
+    if (!Imm32Dll.IsAvailable())
+    {
+        UInt32 errCode = Imm32Dll.GetErrorCode();
+        if (errCode)
+        {
+            GFxLog *plog = GetLog();
+            if (plog)
+                plog->LogError("Error: IMM32.DLL is not available, error code = 0x%X\n", errCode);
+            Imm32Dll.ResetErrorCode();
+        }
+        return HE_NotHandled;
+    }
+
+    if (imeEvent.IMEEvtType != GFxIMEEvent::IME_PreProcessKeyboard)
+    {
+        const GFxIMEWin32Event &winEvt = static_cast<const GFxIMEWin32Event &>(imeEvent);
+        HWND hWND = (HWND)winEvt.hWND;
+
+        if (((UInt)GetKeyboardLayout(0) & 0xFFFF) == 0x0412)
+        {
+            switch (winEvt.Message)
+            {
+            case WM_IME_ENDCOMPOSITION: {
+                GPtr<GFxASCharacter> pfocusedChar = GetFocusedCharacter();
+                if (pfocusedChar && pfocusedChar->GetObjectType() == GASObjectInterface::Object_TextField)
+                {
+                    GPtr<GFxEditTextCharacter> ptextField = static_cast<GFxEditTextCharacter *>(pfocusedChar.GetPtr());
+                    if (ptextField->IsIMEEnabled())
+                    {
+                        ptextField->SetWideCursor(false);
+                        ptextField->ClearCompositionString();
+                    }
+                }
+                return HE_NoDefaultAction;
+            }
+            case WM_IME_STARTCOMPOSITION: {
+                GPtr<GFxASCharacter> pfocusedChar = GetFocusedCharacter();
+                if (pfocusedChar && pfocusedChar->GetObjectType() == GASObjectInterface::Object_TextField)
+                {
+                    GPtr<GFxEditTextCharacter> ptextField = static_cast<GFxEditTextCharacter *>(pfocusedChar.GetPtr());
+                    if (ptextField->IsIMEEnabled())
+                    {
+                        ptextField->ReplaceText(L"", ptextField->GetBeginIndex(), ptextField->GetEndIndex());
+                        ptextField->CreateCompositionString();
+                    }
+                }
+                return HE_NoDefaultAction;
+            }
+            case WM_IME_COMPOSITION: {
+                GPtr<GFxASCharacter> pfocusedChar = GetFocusedCharacter();
+                if (pfocusedChar && pfocusedChar->GetObjectType() == GASObjectInterface::Object_TextField)
+                {
+                    GPtr<GFxEditTextCharacter> ptextField = static_cast<GFxEditTextCharacter *>(pfocusedChar.GetPtr());
+                    if (ptextField->IsIMEEnabled())
+                    {
+                        UPInt wp = winEvt.WParam;
+                        UPInt lp = winEvt.LParam;
+                        if (lp & GCS_RESULTSTR)
+                        {
+                            HIMC hIMC = Imm32Dll.ImmGetContext(hWND);
+                            DWORD dwSize = Imm32Dll.ImmGetCompositionStringW(hIMC, GCS_RESULTSTR, NULL, 0);
+                            wchar_t lpstr[20];
+                            LONG res = Imm32Dll.ImmGetCompositionStringW(hIMC, GCS_RESULTSTR, lpstr, dwSize);
+                            if (res != IMM_ERROR_NODATA && res != IMM_ERROR_GENERAL)
+                            {
+                                lpstr[dwSize / sizeof(wchar_t)] = 0;
+                                ptextField->SetWideCursor(false);
+                            }
+                            Imm32Dll.ImmReleaseContext(hWND, hIMC);
+                            ptextField->CommitCompositionString(lpstr);
+                        }
+                        if ((lp & CS_INSERTCHAR) && (lp & CS_NOMOVECARET))
+                        {
+                            wchar_t lpstr[2];
+                            lpstr[0] = (wchar_t)wp;
+                            lpstr[1] = 0;
+                            ptextField->SetWideCursor(true);
+                            UPInt caretPos = ptextField->GetCaretIndex();
+                            ptextField->SetCompositionStringPosition(caretPos);
+                            ptextField->SetCompositionStringText(lpstr, 1);
+                            ptextField->SetCursorInCompositionString(0);
+                        }
+                    }
+                }
+                return HE_NoDefaultAction;
+            }
+            case WM_IME_CHAR:
+                return HE_NoDefaultAction;
+            }
+        }
+    }
+    return HE_NotHandled;
 }

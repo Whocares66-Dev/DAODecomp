@@ -273,3 +273,27 @@ GFxScale9GridInfo::GFxScale9GridInfo(const GFxScale9Grid *gr, const GMatrix2D &s
     Bounds = bounds;
     CanUseTiling = false;
 }
+
+extern const UByte g_gfxFontStyleMap[16];
+
+static __forceinline void ApplyMatrix(const GMatrix2D *m, Float *x, Float *y)
+{
+    Float a = *x, b = *y;
+    *x = b * m->M_[0][1] + a * m->M_[0][0] + m->M_[0][2];
+    *y = b * m->M_[1][1] + m->M_[1][0] * a + m->M_[1][2];
+}
+
+// Transforms a point through three affine matrices, selecting the middle matrix by region.
+// From src/ThirdParty_Scaleform/0x009D42A0_FUN_009D42A0.cpp
+// FUNCTION: 0x009D42A0
+void GFxScale9GridInfo::Transform(Float *x, Float *y) const
+{
+    ApplyMatrix(&ShapeMatrix, x, y);
+    int c1 = *x > ResultingGrid.Right;
+    int c2 = ResultingGrid.Bottom < *y;
+    int c3 = *x < ResultingGrid.Left;
+    int c4 = *y < ResultingGrid.Top;
+    UInt i = (((c4 * 2 | c3) * 2 | c2) * 2 | c1);
+    ApplyMatrix(&ResultingMatrices[g_gfxFontStyleMap[i]], x, y);
+    ApplyMatrix(&InverseMatrix, x, y);
+}

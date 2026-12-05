@@ -6,6 +6,19 @@
 #include <stdlib.h>
 #include <ctype.h>
 
+// FUNCTION: 0x009B7E90
+template <> inline __declspec(noinline) void GASArrayObject::Sort<GASArraySortFunctor>(GASArraySortFunctor &sf)
+{
+    if (Elements.size() > 0)
+    {
+        GArrayAdaptor<GASValue *> a(&Elements[0], (UInt)Elements.size());
+        GAlg::QuickSort(a, sf);
+    }
+}
+
+extern void (GASArrayObject::*const EmitGASArrayObject_SortFunctor)(GASArraySortFunctor &) =
+    &GASArrayObject::Sort<GASArraySortFunctor>;
+
 extern const GASNameFunction g_gasArrayFunctionTable[];
 extern const GASNameNumber g_gasArraySortFlags[];
 
@@ -1004,3 +1017,26 @@ GASFunctionRef GASArrayCtorFunction::Register(GASGlobalContext *pgc)
 
 // FUNCTION: 0x009C3800 GASPrototype<GASArrayObject,GASEnvironment>::SetConstructor
 template bool GASPrototype<GASArrayObject, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
+
+// FUNCTION: 0x009B5F30
+const char *GASArrayObject::JoinToString(GASEnvironment *pEnv, const char *pDelimiter) const
+{
+    StringValue = "";
+    GASValue undefinedVal;
+    for (UPInt i = 0; i < Elements.size(); ++i)
+    {
+        if (i)
+            StringValue += pDelimiter;
+        if (Elements[i])
+        {
+            GASString s = Elements[i]->ToString(pEnv);
+            StringValue += s.ToCStr();
+        }
+        else
+        {
+            GASString s = undefinedVal.ToString(pEnv);
+            StringValue += s.ToCStr();
+        }
+    }
+    return StringValue.ToCStr();
+}

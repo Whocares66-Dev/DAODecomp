@@ -18,6 +18,9 @@
 #include "gfx/GFxDisplayContext.h"
 #include <float.h>
 #include <stdlib.h>
+#include "gfx/GFxConstShapeNoStyles.h"
+#include "gfx/GCompoundShape.h"
+#include "gfx/GFxScale9Grid.h"
 #ifdef GFC_BUILD_DEBUG
 
 #endif
@@ -910,4 +913,271 @@ void GFxShapeWithStyles::SetToImage(GFxImageResource *pimageRes, bool smoothed)
     path.AddLineTo(-w, 0);
     path.AddLineTo(0, -h);
     path.Pack(&StyleAllocator, &Paths);
+}
+
+// From src/ThirdParty_Scaleform/0x0094A480_FUN_0094A480.cpp
+// FUNCTION: 0x0094A480
+void GFxConstShapeNoStyles::FUN_0094A480(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
+                                         GFxScale9GridInfo *s9g, Float margin) const
+{
+    GCompoundShape cs;
+    cs.SetCurveTolerance(tolerance);
+    cs.SetNonZeroFill((Flags2C & 8) != 0);
+
+    if (Flags2C & Flags_ValidBounds)
+        mesh->SetShapeBounds(Bound, margin);
+
+    if (s9g)
+    {
+        s9g->Compute();
+        if (Flags2C & Flags_ValidBounds)
+            mesh->SetShapeBounds(s9g->AdjustBounds(Bound), margin);
+    }
+
+    GFxSwfPathData::PathsIterator it = GetNativePathsIterator();
+    while (!it.IsFinished())
+    {
+        if (it.IsNewShape())
+        {
+            const_cast<GFxConstShapeNoStyles *>(this)->TessellateImpl(mesh, &cs, ctx, s9g);
+            cs.RemoveAll();
+            it.Skip();
+        }
+        else
+        {
+            it.AddForTessellation(&cs);
+        }
+    }
+    const_cast<GFxConstShapeNoStyles *>(this)->TessellateImpl(mesh, &cs, ctx, s9g);
+
+    if (s9g && s9g->ImgAdjustments.size())
+    {
+        s9g->ComputeImgAdjustMatrices();
+        mesh->SetImgAdjustMatrices(s9g->ImgAdjustments);
+    }
+}
+
+// From src/ThirdParty_Scaleform/0x0094A5E0_FUN_0094A5E0.cpp
+// FUNCTION: 0x0094A5E0
+void GFxConstShapeNoStyles::MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const
+{
+    cs->RemoveAll();
+    cs->SetCurveTolerance(tolerance);
+    cs->SetNonZeroFill((Flags2C & 8) != 0);
+    GFxSwfPathData::PathsIterator it = GetNativePathsIterator();
+    while (!it.IsFinished())
+    {
+        it.AddForTessellation(cs);
+    }
+}
+
+// FUNCTION: 0x00947B00
+bool GFxConstShapeNoStyles::IsEqualGeometryImpl(const GFxShapeBase *other) const
+{
+    struct EdgeIterView
+    {
+        GFxSwfPathData::PathsIterator *pPathIter;
+        UInt EdgeIndex;
+        __forceinline bool IsEdge() const
+        {
+            if (pPathIter->Record == GFxSwfPathData::PathsIterator::Rec_EndOfShape)
+                return false;
+            if ((pPathIter->Record & GFxSwfPathData::PathsIterator::Rec_EdgeMask) == 0)
+                return false;
+            return true;
+        }
+    };
+    UInt a = 0, b = 0;
+    vf18(&a, &b);
+    UInt c = 0, d = 0;
+    other->vf18(&c, &d);
+    if (a != c || b != d)
+        return false;
+    GFxSwfPathData::PathsIterator x(this), y(other);
+    while (!x.IsFinished())
+    {
+        if (y.IsFinished())
+            return false;
+        UInt k[3], l[3];
+        x.GetStyles(&k[0], &k[1], &k[2]);
+        y.GetStyles(&l[0], &l[1], &l[2]);
+        if (memcmp(k, l, sizeof(k)))
+            return false;
+        EdgeIterView qv, pv;
+        GFxSwfPathData::EdgesIterator &p = *reinterpret_cast<GFxSwfPathData::EdgesIterator *>(&pv);
+        GFxSwfPathData::EdgesIterator &q = *reinterpret_cast<GFxSwfPathData::EdgesIterator *>(&qv);
+        ::new (&p) GFxSwfPathData::EdgesIterator(x);
+        ::new (&q) GFxSwfPathData::EdgesIterator(y);
+        Float a1, a2, b1, b2;
+        p.GetMoveXY(&a1, &a2);
+        q.GetMoveXY(&b1, &b2);
+        if (a1 != b1 || a2 != b2)
+            return false;
+        if (p.GetEdgesCount() != q.GetEdgesCount())
+            return false;
+        while (pv.IsEdge())
+        {
+            if (!qv.IsEdge())
+                return false;
+            GFxSwfPathData::EdgesIterator::PlainEdge mm, nn;
+            p.GetPlainEdge(&mm);
+            q.GetPlainEdge(&nn);
+            if (mm.Size != nn.Size || memcmp(mm.Data, nn.Data, mm.Size * sizeof(SInt32)))
+                return false;
+        }
+    }
+    return true;
+}
+
+inline __declspec(noinline) void GFxSwfPathData::EdgesIterator::GetMoveXY(Float *px, Float *py)
+{
+    *px = (Float)pPathIter->MoveX;
+    *py = (Float)pPathIter->MoveY;
+    if (pPathIter->PathFlags & 0x80)
+    {
+        *px *= pPathIter->Sfactor;
+        *py *= pPathIter->Sfactor;
+    }
+}
+
+static __forceinline Float MinF(Float a, Float b)
+{
+    return a < b ? a : b;
+}
+static __forceinline Float MaxF(Float a, Float b)
+{
+    return a > b ? a : b;
+}
+static __forceinline void IncludePoint(GRectF *bounds, Float x, Float y)
+{
+    bounds->Left = MinF(bounds->Left, x);
+    bounds->Top = MinF(bounds->Top, y);
+    bounds->Right = MaxF(bounds->Right, x);
+    bounds->Bottom = MaxF(bounds->Bottom, y);
+}
+static __forceinline Float Extremum(Float start, Float control, Float end)
+{
+    Float denominator = (Float)(2.0 * control - start - end);
+    return denominator == 0.0f ? -1.0f : (control - start) / denominator;
+}
+static __forceinline Float Lerp(Float start, Float end, Float t)
+{
+    return start + (end - start) * t;
+}
+
+static __forceinline void BoundPath(GRectF *bounds, GFxSwfPathData::PathsIterator &path)
+{
+    GFxSwfPathData::EdgesIterator::Edge edge;
+    GFxSwfPathData::EdgesIterator reader(path);
+
+    Float x, y;
+    reader.GetMoveXY(&x, &y);
+    IncludePoint(bounds, x, y);
+    while (!reader.IsFinished())
+    {
+        reader.GetEdge(&edge, false);
+        if (edge.Curve)
+        {
+            Float t = Extremum(x, edge.Cx, edge.Ax);
+            if (t > 0.0f && t < 1.0f)
+            {
+                Float curveX = Lerp(x, edge.Cx, t);
+                Float curveY = Lerp(y, edge.Cy, t);
+                curveX = Lerp(curveX, Lerp(edge.Cx, edge.Ax, t), t);
+                curveY = Lerp(curveY, Lerp(edge.Cy, edge.Ay, t), t);
+                IncludePoint(bounds, curveX, curveY);
+            }
+            t = Extremum(y, edge.Cy, edge.Ay);
+            if (t > 0.0f && t < 1.0f)
+            {
+                Float curveX = Lerp(x, edge.Cx, t);
+                Float curveY = Lerp(y, edge.Cy, t);
+                curveX = Lerp(curveX, Lerp(edge.Cx, edge.Ax, t), t);
+                curveY = Lerp(curveY, Lerp(edge.Cy, edge.Ay, t), t);
+                IncludePoint(bounds, curveX, curveY);
+            }
+        }
+        IncludePoint(bounds, edge.Ax, edge.Ay);
+        x = edge.Ax;
+        y = edge.Ay;
+    }
+}
+
+// FUNCTION: 0x00948F80
+void GFxConstShapeNoStyles::ComputeBoundImpl(GRectF *out) const
+{
+    out->Left = 10000000000.0f;
+    out->Top = 10000000000.0f;
+    out->Right = -10000000000.0f;
+    out->Bottom = -10000000000.0f;
+    __declspec(align(8)) GFxSwfPathData::PathsIterator path(this);
+    while (!path.IsFinished())
+    {
+        if (path.IsNewShape())
+            path.ReadNextEdge();
+        else
+            BoundPath(out, path);
+    }
+}
+
+// FUNCTION: 0x0094C540
+bool GFxConstShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
+{
+    struct CharAccess : public GFxCharacter
+    {
+        __forceinline bool GetCachedHit() const
+        {
+            union {
+                UInt8 raw;
+                struct
+                {
+                    UInt8 a : 3;
+                    UInt8 cached : 1;
+                } bits;
+            } u;
+            u.raw = Flags;
+            return u.bits.cached;
+        }
+        __forceinline void SaveCache(Float x, Float y, bool hit)
+        {
+            SetPointTestCache(x, y, hit);
+        }
+        __forceinline bool CheckCache(const GPointF &pt) const
+        {
+            return (char)CheckPointTestCache(pt.x, pt.y) != 0;
+        }
+    };
+    GFxScale9GridInfo *s9g = NULL;
+    if (pinst && pinst->DoesScale9GridExist())
+    {
+        s9g = pinst->GetScale9GridInfo(1.0f);
+        if (s9g)
+            s9g->Compute();
+    }
+    GRectF r = Bound;
+    if (!(Flags2C & Flags_ValidBounds))
+        ComputeBound(&r);
+    if (s9g)
+        r = s9g->AdjustBounds(r);
+    if (!r.Contains(pt))
+    {
+        if (s9g)
+            s9g->Release();
+        return false;
+    }
+    if (!testShape)
+    {
+        if (s9g)
+            s9g->Release();
+        return true;
+    }
+    if (pinst && !s9g && static_cast<const CharAccess *>(pinst)->CheckCache(pt))
+        return static_cast<const CharAccess *>(pinst)->GetCachedHit();
+    GFxSwfPathData::PathsIterator it(this);
+    bool result = PointTestLocalImpl(it, s9g, pt.x, pt.y);
+    if (pinst)
+        const_cast<CharAccess *>(static_cast<const CharAccess *>(pinst))->SaveCache(pt.x, pt.y, result);
+    if (s9g)
+        s9g->Release();
+    return result;
 }

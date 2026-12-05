@@ -11,6 +11,7 @@
 #include "CSSHandler.h"
 #include "gfx/Text/GFxCSSValue.h"
 #include <ctype.h>
+#include "gfx/GFxString.h"
 
 typedef GTL::ghash_node<GFxTextStyleKey, GFxTextStyle *, GFxTextStyleKey::HashFunctor> GFxTextStyleNode;
 
@@ -559,7 +560,9 @@ template <> void TextStyleParserHandler<char>::FUN_009A9EF0(Styles &styles, cons
     }
 }
 
-template <> void GFxTextStyleManager::StyleHash::container::set_raw_capacity(size_t);
+// From src/ThirdParty_Scaleform/0x009AB640_FUN_009AB640.cpp
+// FUNCTION: 0x009AB640 std::ghash_set<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf> >::set_raw_capacity
+template __declspec(noinline) void GFxTextStyleManager::StyleHash::container::set_raw_capacity(size_t);
 
 // Applies kerning (true or false) to each style.
 // FUNCTION: 0x009A9FD0
@@ -1052,6 +1055,7 @@ void GFxTextStyleManager::ClearStyle(GFxTextStyleKey::KeyType type, const char *
     ClearStyle(type, str);
 }
 
+template <> bool GFxTextStyleManager::ParseCSSImpl<char>(const char *buffer, UPInt len);
 template <> bool GFxTextStyleManager::ParseCSSImpl<wchar_t>(const wchar_t *buffer, UPInt len);
 
 // FUNCTION: 0x009ABFA0
@@ -1074,4 +1078,657 @@ bool GFxTextStyleManager::ParseCSS(const char *buffer, UPInt len)
 bool GFxTextStyleManager::ParseCSS(const wchar_t *buffer, UPInt len)
 {
     return ParseCSSImpl(buffer, len);
+}
+
+extern "C" void _WriteBarrier();
+#pragma intrinsic(_WriteBarrier)
+
+// Builds a comma-separated font family list and applies it to each text format.
+// From src/ThirdParty_Scaleform/0x009A9220_FUN_009A9220.cpp
+// FUNCTION: 0x009A9220
+template <> void TextStyleParserHandler<char>::FUN_009A9220(Styles &styles, const Tokens &tokens)
+{
+    UPInt count = tokens.size();
+    UPInt i = 0;
+    GFxString families;
+
+    while (i < count)
+    {
+        if (families.GetSize() > 0)
+            families.AppendChar(',');
+
+        if (tokens[i].Type == 2)
+        {
+            ++i;
+            if (count < i + 1)
+                return;
+        }
+
+        int type = tokens[i].Type;
+        if (type != 0 && (type != 1 || tokens[i].Length <= 2))
+            return;
+
+        const char *text = tokens[i].pData;
+        UPInt length = tokens[i].Length;
+        if (type == 1)
+        {
+            ++text;
+            length -= 2;
+        }
+        families.AppendString(text, (SPInt)length);
+
+        while (i < count && tokens[i++].Type != 5)
+        {
+        }
+    }
+
+    for (UPInt j = 0; j < styles.size(); ++j)
+    {
+        const char *text = families.ToCStr();
+        _WriteBarrier();
+        styles[j]->TextFormat.SetFontList(text, GFC_MAX_UPINT);
+    }
+}
+
+// Parses a numeric string and applies its nonzero value to each text format.
+// From src/ThirdParty_Scaleform/0x009A97F0_FUN_009A97F0.cpp
+// FUNCTION: 0x009A97F0
+template <> void TextStyleParserHandler<wchar_t>::FUN_009A97F0(Styles &styles, const Tokens &tokens)
+{
+    UPInt i = 0;
+    UPInt index = 0;
+    if (tokens[0].Type == 2)
+    {
+        index = 1;
+        if (tokens.size() < 2)
+            return;
+    }
+    if (tokens[index].Type == 3)
+    {
+        wchar_t *end = 0;
+        const wchar_t *text = tokens[index].pData;
+        Float value = (Float)wcstod(text, &end);
+        if (value != 0.0f)
+        {
+            for (i = 0; i < styles.size(); ++i)
+                styles[i]->TextFormat.SetFontSize(value);
+        }
+    }
+}
+
+// Constructs text and paragraph formatting objects inside GFxTextStyle.
+// From src/ThirdParty_Scaleform/0x009AAF10_FUN_009AAF10.cpp
+// FUNCTION: 0x009AAF10 GFxTextStyle::GFxTextStyle
+GFxTextStyle *EmitGFxTextStyleCtor(void *mem)
+{
+    return ::new (mem) GFxTextStyle();
+}
+
+// Parses CSS tokens and reports them to a handler.
+// From src/ThirdParty_Scaleform/0x009AAFA0_FUN_009AAFA0.cpp
+// FUNCTION: 0x009AAFA0
+template <>
+bool GFxCSSParser<char>::Parse(const char *text, UPInt length, CSSHandler<char> *handler,
+                               GTL::garray<GFxTextStyle *> *formats)
+{
+    GFxCSSLexer<char> lex;
+    lex.begin = text;
+    lex.end = text + length;
+    lex.current.Type = 11;
+    lex.current.pData = 0;
+    lex.current.Length = 0;
+    lex.line = 1;
+    lex.column = 1;
+    lex.prevLine = 0;
+    lex.prevColumn = 0;
+    bool pending = false;
+    int state;
+    GFxCSSValue<char> t;
+reset:
+    state = 0;
+    while (state != 4)
+    {
+        t = lex.GetNextToken();
+        if (t.Type == 10)
+            state = 3;
+        switch (state)
+        {
+        case 0:
+            switch (t.Type)
+            {
+            case 0:
+                if (!partialSelector)
+                {
+                    selector = t;
+                    t = lex.GetNextToken();
+                    if (t.Type == 9)
+                    {
+                        selector.Length += t.Length;
+                        partialSelector = true;
+                        break;
+                    }
+                    pending = true;
+                }
+                else
+                    selector.Length += t.Length;
+                handler->OnSelector(&selector, formats);
+                if (!pending)
+                    t = lex.GetNextToken();
+                else
+                    pending = false;
+                if (t.Type == 2)
+                    t = lex.GetNextToken();
+                switch (t.Type)
+                {
+                case 5:
+                    partialSelector = false;
+                    goto reset;
+                case 6:
+                    state = 1;
+                    partialSelector = false;
+                    break;
+                default:
+                    state = 4;
+                    break;
+                }
+                break;
+            case 2:
+                if (partialSelector)
+                    state = 4;
+                break;
+            default:
+                state = 4;
+                break;
+            }
+            break;
+        case 1:
+            switch (t.Type)
+            {
+            case 0:
+                property = t;
+                t = lex.GetNextToken();
+                if (t.Type == 2)
+                    t = lex.GetNextToken();
+                state = t.Type == 9 ? 2 : 4;
+                break;
+            case 2:
+                break;
+            case 7:
+                handler->OnEndRule(formats);
+                state = 0;
+                break;
+            default:
+                state = 4;
+                break;
+            }
+            break;
+        case 2:
+            switch (t.Type)
+            {
+            case 7:
+                handler->OnDeclaration(&property, &values, formats);
+                handler->OnEndRule(formats);
+                readingValue = false;
+                state = 0;
+                break;
+            case 8:
+                handler->OnDeclaration(&property, &values, formats);
+                readingValue = false;
+                state = 1;
+                break;
+            default:
+                if (!readingValue)
+                {
+                    values.resize(0);
+                    readingValue = true;
+                    if (t.Type == 2)
+                        t = lex.GetNextToken();
+                    line = lex.line;
+                    column = lex.column;
+                }
+                values.push_back(t);
+                break;
+            }
+            break;
+        default:
+            goto done;
+        }
+    }
+done:
+    if (state == 3)
+        return true;
+    return false;
+}
+
+// Looks up a style by type and string name in the style hash table.
+// From src/ThirdParty_Scaleform/0x009ABC60_FUN_009ABC60.cpp
+// FUNCTION: 0x009ABC60
+const GFxTextStyle *GFxTextStyleManager::GetStyle(GFxTextStyleKey::KeyType type, const GFxString &name) const
+{
+    GFxTextStyle *const *ppstyle = Styles.get(GFxTextStyleKey(type, name));
+    return ppstyle ? *ppstyle : 0;
+}
+
+// FUNCTION: 0x009A9B10
+bool operator==(GFxTextStyleKey a, GFxTextStyleKey b)
+{
+    return a.Type == b.Type && a.Value == b.Value;
+}
+
+// Sorts a nonempty array with a copy of the supplied comparison context.
+// From src/ThirdParty_Scaleform/0x009B7E90_FUN_009B7E90.cpp
+
+// From src/ThirdParty_Scaleform/0x009A96E0_FUN_009A96E0.cpp
+// FUNCTION: 0x009A96E0
+template <>
+void TextStyleParserHandler<wchar_t>::FUN_009A96E0(GTL::garray<GFxTextStyle *> &styles,
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
+{
+    UPInt count = tokens.size();
+    UPInt i = 0;
+    GFxString families;
+
+    while (i < count)
+    {
+        if (families.GetSize() > 0)
+            families.AppendChar(',');
+
+        if (tokens[i].Type == 2)
+        {
+            ++i;
+            if (count < i + 1)
+                return;
+        }
+
+        int type = tokens[i].Type;
+        if (type != 0 && (type != 1 || tokens[i].Length <= 2))
+            return;
+
+        const wchar_t *text = tokens[i].pData;
+        UPInt length = tokens[i].Length;
+        if (type == 1)
+        {
+            ++text;
+            length -= 2;
+        }
+        families.AppendString(text, (SPInt)length);
+
+        while (i < count && tokens[i++].Type != 5)
+        {
+        }
+    }
+
+    for (UPInt j = 0; j < styles.size(); ++j)
+        styles[j]->TextFormat.SetFontList(families.ToCStr());
+}
+
+// FUNCTION: 0x009AA5C0
+template <>
+void TextStyleParserHandler<wchar_t>::FUN_009AA5C0(GTL::garray<GFxTextStyle *> &styles,
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
+{
+    UPInt i = 0;
+    if (tokens[0].Type == 2)
+    {
+        i = 1;
+        if (tokens.size() < 2)
+            return;
+    }
+    const GFxCSSValue<wchar_t> &t = tokens[i];
+    if (t.Type != 0 && (t.Type != 1 || t.Length <= 2))
+        return;
+    const wchar_t *text = t.pData;
+    UPInt len = t.Length;
+    if (t.Type == 1)
+    {
+        ++text;
+        len -= 2;
+    }
+    if (GFxSGMLCharIter<wchar_t>::StrCompare(text, "true", len < 4 ? len : 4) == 0)
+    {
+        for (UPInt j = 0; j < styles.size(); ++j)
+            styles[j]->TextFormat.SetKerning(true);
+    }
+    else if (GFxSGMLCharIter<wchar_t>::StrCompare(text, "false", len < 5 ? len : 5) == 0)
+    {
+        for (UPInt j = 0; j < styles.size(); ++j)
+            styles[j]->TextFormat.SetKerning(false);
+    }
+}
+
+enum TokenKind
+{
+    Identifier = 0,
+    Whitespace = 2,
+    Comma = 5,
+    OpenBrace,
+    CloseBrace,
+    Semicolon,
+    Colon,
+    EndOfInput,
+    NoToken
+};
+
+typedef GFxCSSValue<wchar_t> Token;
+
+__forceinline unsigned int ReadCharacter(const wchar_t *p)
+{
+    return *p;
+}
+typedef GFxCSSValue<wchar_t> Token;
+typedef GTL::garray<GFxTextStyle *> Formats;
+static __forceinline Token MakeToken(int t, const wchar_t *p = 0, unsigned n = 0)
+{
+    Token tok;
+    tok.Type = t;
+    tok.pData = p;
+    tok.Length = n;
+    return tok;
+}
+struct Lexer
+{
+    const wchar_t *begin, *end;
+    Token current;
+    unsigned line, column, prevLine, prevColumn;
+    __forceinline const wchar_t *Advance()
+    {
+        begin += current.Length;
+        line += prevLine;
+        column += prevColumn;
+        current.pData = begin;
+        current.Length = 1;
+        prevLine = 0;
+        prevColumn = 0;
+        return begin;
+    }
+    Token FUN_009A8DB0();
+    __forceinline void ReadNextToken(Token &out)
+    {
+        out = FUN_009A8DB0();
+    }
+};
+
+// From src/ThirdParty_Scaleform/0x009A8DB0_FUN_009A8DB0.cpp
+// FUNCTION: 0x009A8DB0
+Token Lexer::FUN_009A8DB0()
+{
+    if (current.Type == 10)
+    {
+        return MakeToken(10);
+    }
+    const wchar_t *p = Advance();
+    if (p == end)
+    {
+        current = MakeToken(10);
+    }
+    else if (iswspace(ReadCharacter(p)))
+    {
+        do
+        {
+            if (*p == 10)
+            {
+                ++prevLine;
+                prevColumn = 0;
+            }
+            ++prevColumn;
+            ++p;
+            if (p == end || !iswspace(ReadCharacter(p)))
+                break;
+            ++current.Length;
+        } while (true);
+        current.Type = 2;
+    }
+    else if (iswalpha(ReadCharacter(p)) || *p == '_' || *p == '.')
+    {
+        ++prevColumn;
+        ++p;
+        while (p != end && (iswalnum(ReadCharacter(p)) || *p == '-' || *p == '_'))
+        {
+            ++current.Length;
+            ++prevColumn;
+            ++p;
+        }
+        current.Type = 0;
+    }
+    else if (*p == '"')
+    {
+        ++prevColumn;
+        ++p;
+        if (p != end)
+            do
+            {
+                if (*p == '"')
+                    break;
+                ++current.Length;
+                ++(volatile unsigned &)prevColumn;
+                ++p;
+            } while (p != end);
+        ++prevColumn;
+        ++current.Length;
+        current.Type = 1;
+    }
+    else if (iswdigit(ReadCharacter(p)))
+    {
+        ++prevColumn;
+        ++p;
+        while (p != end && (iswdigit(ReadCharacter(p)) || *p == '.'))
+        {
+            ++current.Length;
+            ++prevColumn;
+            ++p;
+        }
+        current.Type = 3;
+        if (*p == '.')
+        {
+            ++current.Length;
+            prevColumn += 2;
+            p += 2;
+            while (p != end && iswdigit(ReadCharacter(p)))
+            {
+                ++current.Length;
+                ++prevColumn;
+                ++p;
+            }
+        }
+    }
+    else if (*p == '#')
+    {
+        ++prevColumn;
+        ++p;
+        while (p != end && iswxdigit(ReadCharacter(p)))
+        {
+            ++current.Length;
+            ++prevColumn;
+            ++p;
+        }
+        current.Type = 4;
+    }
+    else
+    {
+        switch (*p)
+        {
+        case ',':
+            ++prevColumn;
+            current.Type = 5;
+            break;
+        case ';':
+            ++prevColumn;
+            current.Type = 8;
+            break;
+        case ':':
+            ++prevColumn;
+            current.Type = 9;
+            break;
+        case '{':
+            ++prevColumn;
+            current.Type = 6;
+            break;
+        case '}':
+            ++prevColumn;
+            current.Type = 7;
+            break;
+        default:
+            ++prevColumn;
+            current.Type = 11;
+        }
+    }
+    return current;
+}
+
+// From src/ThirdParty_Scaleform/0x009ABEF0_FUN_009ABEF0.cpp
+// FUNCTION: 0x009ABEF0
+template <> bool GFxTextStyleManager::ParseCSSImpl<char>(const char *buffer, UPInt len)
+{
+    GFxCSSParser<char> p;
+    GTL::garray<GFxTextStyle *> arr;
+    TextStyleParserHandler<char> handler(this);
+    return p.Parse(buffer, len, &handler, &arr);
+}
+
+// FUNCTION: 0x009AB2F0
+bool StyleParseState::Parse(const wchar_t *text, UPInt length, CSSHandler<wchar_t> *handler, Formats *formats)
+{
+    Lexer lexer;
+    lexer.begin = text;
+    lexer.end = text + length;
+    lexer.current.Type = NoToken;
+    lexer.current.pData = 0;
+    lexer.current.Length = 0;
+    lexer.line = 1;
+    lexer.column = 1;
+    lexer.prevLine = 0;
+    lexer.prevColumn = 0;
+
+    bool haveLookahead = false;
+    enum ParseMode
+    {
+        ReadSelector,
+        ReadProperty,
+        ReadValue,
+        Finished,
+        Failed
+    };
+    ParseMode state;
+    Token token;
+nextSelector:
+    state = ReadSelector;
+    while (state != Failed)
+    {
+        lexer.ReadNextToken(token);
+        if (token.Type == EndOfInput)
+            state = Finished;
+
+        switch (state)
+        {
+        case ReadSelector:
+            switch (token.Type)
+            {
+            case Identifier:
+                if (!partialSelector)
+                {
+                    selector = token;
+                    lexer.ReadNextToken(token);
+                    if (token.Type == Colon)
+                    {
+                        selector.Length += token.Length;
+                        partialSelector = true;
+                        break;
+                    }
+                    haveLookahead = true;
+                }
+                else
+                {
+                    selector.Length += token.Length;
+                }
+                handler->OnSelector(&selector, formats);
+                if (!haveLookahead)
+                    lexer.ReadNextToken(token);
+                else
+                    haveLookahead = false;
+                if (token.Type == Whitespace)
+                    lexer.ReadNextToken(token);
+
+                switch (token.Type)
+                {
+                case Comma:
+                    partialSelector = false;
+                    goto nextSelector;
+                case OpenBrace:
+                    state = ReadProperty;
+                    partialSelector = false;
+                    break;
+                default:
+                    state = Failed;
+                    break;
+                }
+                break;
+            case Whitespace:
+                if (partialSelector)
+                    state = Failed;
+                break;
+            default:
+                state = Failed;
+                break;
+            }
+            break;
+
+        case ReadProperty:
+            switch (token.Type)
+            {
+            case Identifier:
+                property = token;
+                lexer.ReadNextToken(token);
+                if (token.Type == Whitespace)
+                    lexer.ReadNextToken(token);
+                state = token.Type == Colon ? ReadValue : Failed;
+                break;
+            case Whitespace:
+                break;
+            case CloseBrace:
+                handler->OnEndRule(formats);
+                state = ReadSelector;
+                break;
+            default:
+                state = Failed;
+                break;
+            }
+            break;
+
+        case ReadValue:
+            switch (token.Type)
+            {
+            case CloseBrace:
+                handler->OnDeclaration(&property, &values, formats);
+                handler->OnEndRule(formats);
+                readingValue = false;
+                state = ReadSelector;
+                break;
+            case Semicolon:
+                handler->OnDeclaration(&property, &values, formats);
+                readingValue = false;
+                state = ReadProperty;
+                break;
+            default:
+                if (!readingValue)
+                {
+                    values.resize(0);
+                    readingValue = true;
+                    if (token.Type == Whitespace)
+                        lexer.ReadNextToken(token);
+                    line = lexer.line;
+                    column = lexer.column;
+                }
+                values.push_back(token);
+                break;
+            }
+            break;
+
+        default:
+            goto done;
+        }
+    }
+done:
+    if (state == Finished)
+        return true;
+    return false;
 }

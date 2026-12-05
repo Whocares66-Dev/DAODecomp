@@ -14,6 +14,7 @@
 #include "gfx/GImageInfo.h"
 
 #include "gfx/GFunctions.h"
+#include <windows.h>
 
 // GFxLoaderImpl's destructor on the SDK's class (gfx/GFxLoaderImpl.h). The
 // game's destructor body is a separate function, 0x009135F0 (it abandons the
@@ -530,4 +531,23 @@ GFxLoaderImpl::GFxLoaderImpl(GFxResourceLib *pownerLib)
         pSharedState->SetTextClipboard(GPtr<GFxTextClipboard>(*new GFxTextClipboard));
         pSharedState->SetTextKeyMap(GPtr<GFxTextKeyMap>(*(new GFxTextKeyMap)->InitWindowsKeyMap()));
     }
+}
+
+// From src/ThirdParty_Scaleform/0x00913500_FUN_00913500.cpp
+// FUNCTION: 0x00913500 GFxURLBuilder::LocationInfo::~LocationInfo
+#pragma inline_depth(1)
+void EmitLocationInfoDestructor(GFxURLBuilder::LocationInfo &location)
+{
+    location.~LocationInfo();
+}
+#pragma inline_depth()
+
+// Inserts an allocated node into the object's linked list under its lock.
+// From src/ThirdParty_Scaleform/0x00913540_FUN_00913540.cpp
+// FUNCTION: 0x00913540
+void GFxLoaderImpl::RegisterLoadProcess(GFxLoaderTask *ptask)
+{
+    GLock::Locker lock(&LoadProcessesLock);
+    GFxLoadProcessNode *pnode = new GFxLoadProcessNode(ptask);
+    LoadProcesses.PushBack(pnode);
 }

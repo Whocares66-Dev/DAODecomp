@@ -5,6 +5,9 @@
 #include "gfx/GFxImageResource.h"
 #include "gfx/GFxSoundObject.h"
 #include <string.h>
+#include "gfx/GFxPlayerImpl.h"
+#include "gfx/GFxLoaderImpl.h"
+#include "gfx/GFxMovieDef.h"
 
 #pragma intrinsic(strcmp)
 
@@ -145,3 +148,129 @@ const GASNameFunction g_gasBitmapDataFunctionTable[] = {{"loadBitmap", &GASSound
 
 const GASNameFunction GASBitmapDataCtorFunction::StaticFunctionTable[] = {
     {"loadBitmap", &GASBitmapDataCtorFunction::LoadBitmap}, {0, 0}};
+
+// FUNCTION: 0x009A5610
+GASBitmapData *GASBitmapData::LoadBitmap(GASEnvironment *penv, const GFxString &linkageId)
+{
+    GASBitmapData *pobj = NULL;
+    GPtr<GFxMovieDefImpl> pdefImpl = penv->GetTarget()->GetResourceMovieDef();
+    if (pdefImpl)
+    {
+        const char *pidStr = linkageId.ToCStr();
+        bool userImageProtocol = false;
+
+        if (pidStr[0] == 'i' || pidStr[0] == 'I')
+        {
+            GFxString urlLowerCase = linkageId.ToLower();
+            if (urlLowerCase.Substring(0, 6) == "img://")
+                userImageProtocol = true;
+            else if (urlLowerCase.Substring(0, 8) == "imgps://")
+                userImageProtocol = true;
+        }
+
+        if (userImageProtocol)
+        {
+            GFxSharedState *pshared = penv->GetMovieRoot()->pSharedState.GetPtr();
+            GPtr<GFxImageResource> pimageRes =
+                *GFxLoaderImpl::LoadMovieImage(pidStr, pshared->GetImageLoader(), pshared->GetLog());
+            if (pimageRes)
+            {
+                pobj = new GASBitmapData(penv);
+                pobj->SetImage(penv, pimageRes);
+            }
+            else
+            {
+                penv->LogScriptWarning("GASBitmapData::LoadBitmap: LoadMovieImageCallback failed "
+                                       "to load image \"%s\"\n",
+                                       pidStr);
+            }
+        }
+        else
+        {
+            GFxResourceBindData rbd;
+            bool failed;
+            {
+                GFxString key(linkageId.ToCStr());
+                failed = !pdefImpl->GetExportedResource(&rbd, key);
+            }
+            if (failed)
+                return NULL;
+            if (rbd.pResource->GetResourceType() != GFxResource::RT_Image)
+                return NULL;
+            GFxImageResource *pimageRes = static_cast<GFxImageResource *>(rbd.pResource.GetPtr());
+            if (pimageRes)
+            {
+                pobj = new GASBitmapData(penv);
+                pobj->SetImage(penv, pimageRes);
+            }
+        }
+    }
+    return pobj;
+}
+
+// FUNCTION: 0x009A4F00
+void GASBitmapData::commonInit(GASEnvironment *penv)
+{
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_BitmapData));
+    SetMemberRaw(penv->GetSC(), penv->GetGC()->GetStringManager()->CreateConstString("width"),
+                 GASValue(GASValue::UNSET), GASPropFlags(GASPropFlags::PropFlag_ReadOnly));
+    SetMemberRaw(penv->GetSC(), penv->GetGC()->GetStringManager()->CreateConstString("height"),
+                 GASValue(GASValue::UNSET), GASPropFlags(GASPropFlags::PropFlag_ReadOnly));
+}
+
+// Compares two values and releases their string data.
+// From src/ThirdParty_Scaleform/0x009A9B10_FUN_009A9B10.cpp
+
+// From src/ThirdParty_Scaleform/0x009A5920_FUN_009A5920.cpp
+// FUNCTION: 0x009A5920
+GASBitmapData *GASBitmapData::LoadBitmap(GASEnvironment *penv, const GASString &linkageId)
+{
+    GASBitmapData *pobj = 0;
+    GPtr<GFxMovieDefImpl> pmd = penv->GetTarget()->GetResourceMovieDef();
+    if (pmd)
+    {
+        const char *str = linkageId.ToCStr();
+        bool isImage = false;
+        if (*str == 'i' || *str == 'I')
+        {
+            GASString lurl = linkageId.ToLower();
+            if (lurl.Substring(0, 6) == "img://")
+                isImage = true;
+            else if (lurl.Substring(0, 8) == "imgps://")
+                isImage = true;
+        }
+        if (isImage)
+        {
+            GFxSharedState *pshared = penv->GetMovieRoot()->pSharedState;
+            GPtr<GFxImageResource> pimageRes =
+                *GFxLoaderImpl::LoadMovieImage(str, pshared->GetImageLoader(), pshared->GetLog());
+            if (pimageRes)
+            {
+                pobj = new GASBitmapData(penv);
+                pobj->SetImage(penv, pimageRes);
+            }
+            else
+            {
+                penv->LogScriptWarning(
+                    "GASBitmapData::LoadBitmap: LoadMovieImageCallback failed to load image \"%s\"\n", str);
+            }
+        }
+        else
+        {
+            GFxResourceBindData resBindData;
+            if (!pmd->GetExportedResource(&resBindData, linkageId.ToCStr()))
+                return 0;
+            if (resBindData.pResource->GetResourceType() != GFxResource::RT_Image)
+                return 0;
+            GFxImageResource *pimageRes = static_cast<GFxImageResource *>(resBindData.pResource.GetPtr());
+            if (pimageRes)
+            {
+                pobj = new GASBitmapData(penv);
+                pobj->SetImage(penv, pimageRes);
+            }
+        }
+    }
+    return pobj;
+}
+
+// Builds a comma-separated font family list and applies it to each text format.

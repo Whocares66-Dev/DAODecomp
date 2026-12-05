@@ -49,3 +49,10 @@ GFxSharedStateImpl *EmitGFxSharedStateImpl(void *where, GFxSharedStateImpl *dele
 {
     return ::new (where) GFxSharedStateImpl(delegate);
 }
+
+// From src/ThirdParty_Scaleform/0x00914F10_FUN_00914F10.cpp
+// FUNCTION: 0x00914F10 std::ghash_set::add
+void EmitGFxSharedStateImplAdd(GFxSharedStateImpl *state, GFxState::StateType st, GFxState *pstate)
+{
+    state->GFxSharedStateImpl::SetState(st, pstate);
+}

@@ -31,6 +31,7 @@ const GFxTextLineBuffer::Line *GFxTextLineBuffer::GetLine(UInt lineIdxArg) const
     return lineVar;
 }
 
+// FUNCTION: 0x009B0260 GFx_CalcHeightRatio<GMatrix2D>
 template <class Matrix> static Float GFx_CalcHeightRatio(const Matrix &matrix)
 {
     Matrix mat2(matrix);
@@ -1207,4 +1208,9 @@ GFxTextLineBuffer::~GFxTextLineBuffer()
     if (pCacheManager)
         pCacheManager->ReleaseBatchPackage(pBatchPackage);
     ClearLines();
+}
+
+Float EmitCaller(const GMatrix2D &m)
+{
+    return GFx_CalcHeightRatio(m);
 }

@@ -2,18 +2,8 @@
 #include "gfx/Text/GFxStyledText.h"
 #include "gfx/Text/GFxSGMLElementDesc.h"
 
-template <>
-inline __declspec(noinline) void GTL::garray_base<
-    GFxStyledText::ParagraphPtrWrapper,
-    GFxStyledText::ParagraphArrayType>::insert(UPInt index, const GFxStyledText::ParagraphPtrWrapper &paragraph)
-{
-    GASSERT(index <= Size_);
-    resize(Size_ + 1);
-    if (index < Size_ - 1)
-        memmove((void *)(Buffer + index + 1), Buffer + index, sizeof(*Buffer) * (Size_ - 1 - index));
-    new (Buffer + index) GFxStyledText::ParagraphPtrWrapper(paragraph);
-}
-
+// From src/ThirdParty_Scaleform/0x00989790_FUN_00989790.cpp
+// FUNCTION: 0x00989790 std::garray_base<GRangeData<GPtr<GFxTextFormat> > >::insert
 template <>
 inline __declspec(noinline) void GTL::garray_base<
     GRangeData<GPtr<GFxTextFormat> >,
@@ -25,6 +15,26 @@ inline __declspec(noinline) void GTL::garray_base<
         memmove(Buffer + index + 1, Buffer + index, sizeof(GRangeData<GPtr<GFxTextFormat> >) * (Size_ - 1 - index));
     }
     GTL::gconstruct<GRangeData<GPtr<GFxTextFormat> > >(Buffer + index, val);
+}
+
+// From src/ThirdParty_Scaleform/0x00989AE0_FUN_00989AE0.cpp
+// FUNCTION: 0x00989AE0 GRangeDataArray<GPtr<GFxTextFormat> >::Iterator::InsertBefore
+template void GRangeDataArray<GPtr<GFxTextFormat> >::Iterator::InsertBefore(const GRangeData<GPtr<GFxTextFormat> > &);
+
+// From src/ThirdParty_Scaleform/0x00989B00_FUN_00989B00.cpp
+// FUNCTION: 0x00989B00 GRangeDataArray<GPtr<GFxTextFormat> >::Iterator::InsertAfter
+template void GRangeDataArray<GPtr<GFxTextFormat> >::Iterator::InsertAfter(const GRangeData<GPtr<GFxTextFormat> > &);
+
+template <>
+inline __declspec(noinline) void GTL::garray_base<
+    GFxStyledText::ParagraphPtrWrapper,
+    GFxStyledText::ParagraphArrayType>::insert(UPInt index, const GFxStyledText::ParagraphPtrWrapper &paragraph)
+{
+    GASSERT(index <= Size_);
+    resize(Size_ + 1);
+    if (index < Size_ - 1)
+        memmove((void *)(Buffer + index + 1), Buffer + index, sizeof(*Buffer) * (Size_ - 1 - index));
+    new (Buffer + index) GFxStyledText::ParagraphPtrWrapper(paragraph);
 }
 
 // FUNCTION: 0x0098B530
@@ -3262,3 +3272,7 @@ UPInt AppendStyledText(GFxStyledText &text, const char *value, UPInt length, con
 // FUNCTION: 0x00922BC0 std::garray_base<GFxStyledText::HTMLImageTagInfo>::reserve
 // FUNCTION: 0x00985200 std::find_index_in_sorted_primitive_array<GFxStyledText::ParagraphComparator,std::garray<GFxStyledText::ParagraphPtrWrapper>,unsigned int>
 // FUNCTION: 0x00985290 std::find_lower_bound<GFxStyledText::ParagraphComparator,std::garray<GFxStyledText::ParagraphPtrWrapper>,unsigned int>
+
+// FUNCTION: 0x0098D380 GFxStyledText::AppendString
+extern UPInt (GFxStyledText::*const EmitStyledTextAppendString)(
+    const wchar_t *, UPInt, const GFxTextFormat *, const GFxTextParagraphFormat *) = &GFxStyledText::AppendString;
