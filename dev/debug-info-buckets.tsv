@@ -27,7 +27,6 @@ range	B	0x004F2510	0x005B5E70	/Z7	Graphics/Renderer/Models/GUI-Engine (33 vec::_
 range	B	0x005C5F70	0x005C81D0	/Z7	TokenManager (vec::_Xlen B 0x005C67A0, IntegerToECString 0x005C7350; excludes SmartObject/NullAttribute)
 range	B	0x0080E280	0x00897440	/Z7	Animation/Physics/FacialAnim/D3DDriver/Input (22 vec::_Xlen B, vec::_Xlen 0x00871E20, CreateFxActor 0x0084C7F0; excludes LogitechLCD)
 range	B	0x00A454D0	0x00A55C80	/Z7	Pathfinding (7 vec::_Xlen B in Path/MapAbstractionBuilder/FineSearch; excludes WorldTimer/CResGFF/CombatAnimTable/CNetLayerInternal/CSpeedTreeWind)
-file	A	src/Rendering/MaterialPass.cpp	-	-	Uses #pragma hdrstop (/Yu + /Z7 emits LNK2011 PCH type-table reference to discarded _pch.obj)
 file	B	src/ThirdParty_STL/STL_unit_01.cpp	-	/Z7	EH function 0x00827140 stdext::_Hash::insert is in Range 4 (Bucket B); eliminates +1152B hybrid 3-way split with Morph.cpp
 file	A	src/Rendering/MaterialSemantic.cpp	-	-	No proven Bucket B EH signals; Bucket A prevents MaterialSemantic from capturing WStringMap<int> into Bucket B and unfolds 0x005B8710/0x00A5FEE0 from 0x004F6EB0/0x004601F0
 file	A	src/Core/Map.cpp	-	-	Straddles A/B (9A/10B); Bucket A unfolds 0x007BD760 Map<uint,RefHandle>::~Map from 0x004F4E30 TextureParameterMap::~TextureParameterMap
