@@ -93,6 +93,12 @@ AnimTbi::AnimTbi(const ECBase::ECString &n) : refCount(0), name(n)
     }
 }
 
+// FUNCTION: 0x00A696B0
+AnimTbi::~AnimTbi()
+{
+    blendCurves.entries.clear();
+}
+
 // FUNCTION: 0x00A69770
 AnimTbi *AnimTbi::Acquire(const ECBase::ECString &name)
 {

@@ -94,9 +94,6 @@ int dao_emit_FlatFile_AddString(Gff4::FlatFile *f, void *name);
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
 
-// The bit vector constructs its word storage out of line at 0x00A2B430.
-template __declspec(noinline) std::vector<unsigned int>::vector(size_type, const unsigned int &);
-
 namespace Gff4
 {
 unsigned int __cdecl GetPrimitiveSize(unsigned int type);
@@ -538,6 +535,9 @@ unsigned int Gff4::FlatFile::AppendData(unsigned int elementSize, unsigned int e
         memcpy(destination, source, payloadSize);
     return offset;
 }
+
+// FUNCTION: 0x00A2B430 std::vector<unsigned int>::_Construct_n
+template void std::vector<unsigned int>::_Construct_n(size_type, const unsigned int &);
 
 // FUNCTION: 0x00A2B900
 void Gff4::SwapImageEndian(void *image, unsigned int size)
