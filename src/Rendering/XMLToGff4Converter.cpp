@@ -666,21 +666,6 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointDistance(XML_Document_N
     flatRef->SetDwordField(flatRef->GetTemplateView().FindFieldById(0x17e1), &flags);
 }
 
-namespace GraphicsStructures
-{
-// nodeStack holds this enum in DAOrigins.exe (its ECDynArray::s_default is 0x00C3239C, distinct from
-// ECDynArray<unsigned int>::s_default 0x00C313C0).
-enum XMLNodeType
-{
-    XMLNodeType_None = 0
-};
-
-static __forceinline ECBase::ECDynArray<XMLNodeType> &NodeStack(ECBase::ECDynArray<unsigned int> &stack)
-{
-    return *reinterpret_cast<ECBase::ECDynArray<XMLNodeType> *>(&stack);
-}
-
-} // namespace GraphicsStructures
 // FUNCTION: 0x005996E0
 Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(void *vertexList, void *indexList,
                                                                                 bool convex, int heightFieldAxis,
@@ -728,7 +713,7 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookPHYMeshShape(
 // FUNCTION: 0x00599E80
 int GraphicsStructures::XMLToGff4Converter::GetCurrentNodeType()
 {
-    return NodeStack(nodeStack).Back();
+    return nodeStack.Back();
 }
 
 // From src/Rendering/0x00599E90_GraphicsStructures_StreamData_StreamData.cpp
@@ -740,7 +725,7 @@ GraphicsStructures::StreamData::~StreamData()
 // FUNCTION: 0x00599F00
 void GraphicsStructures::XMLToGff4Converter::PopNodeType()
 {
-    NodeStack(nodeStack).pop_back();
+    nodeStack.pop_back();
 }
 
 // FUNCTION: 0x0059A2E0
@@ -1253,7 +1238,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointSpherical(XML_Document_
 void GraphicsStructures::XMLToGff4Converter::PushNodeType(const ECBase::ECString &name)
 {
     XMLNodeType type = static_cast<XMLNodeType>(ParseNodeType(name));
-    NodeStack(nodeStack).push_back(type);
+    nodeStack.push_back(type);
 }
 
 // From src/Resources/0x0059D440_Gff4_FlatFile_AppendUIntArray.cpp

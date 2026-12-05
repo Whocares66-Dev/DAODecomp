@@ -59,6 +59,71 @@ def func_count(lib):
     return "%d (%d unique)" % (n, len(names))
 
 
+PATCH_FILE = "NXU_tinyxmlparser.cpp"
+
+
+def prepare_source(filename, wd):
+    """Return path to compile for filename.
+
+    Applies BioWare's 3 local edits to an ephemeral copy of NXU_tinyxmlparser.cpp
+    inside wd (leaving the read-only PhysX 2.8.1 SDK untouched):
+      - ReadName (0x008DE5A0): name->reserve(32);
+      - ReadText (0x008DEE90): text->reserve(32);
+      - TiXmlElement::Parse (0x008DF220): static TIXML_STRING endTag; endTag = "</" + value + ">";
+    This also emits the atexit destructor thunk (0x00AD8FE0) and retains both
+    NXU_tinystr.obj operator+ overloads (0x008DE080, 0x008DE120) for 1,042 / 1,042
+    byte-exact NxuStream2 parity (dev/nxu-patch-plan.md).
+    """
+    src_path = os.path.join(SRC, filename)
+    if filename != PATCH_FILE:
+        return src_path
+    with open(src_path, "r", encoding="latin-1", newline="") as fp:
+        text = fp.read()
+    nl = "\r\n" if "\r\n" in text else "\n"
+    hunks = (
+        (
+            '\t*name\t=\t"";' + nl + "\tassert(p);" + nl,
+            '\t*name\t=\t"";' + nl + "\tname->reserve(32);" + nl + "\tassert(p);" + nl,
+        ),
+        (
+            '\t*text\t=\t"";'
+            + nl
+            + "\tif (!trimWhiteSpace\t //\tcertain\ttags always\tkeep whitespace"
+            + nl,
+            '\t*text\t=\t"";'
+            + nl
+            + "\ttext->reserve(32);"
+            + nl
+            + "\tif (!trimWhiteSpace\t //\tcertain\ttags always\tkeep whitespace"
+            + nl,
+        ),
+        (
+            '\tTIXML_STRING endTag("</");'
+            + nl
+            + "\tendTag +=\tvalue;"
+            + nl
+            + '\tendTag +=\t">";'
+            + nl,
+            "\tstatic TIXML_STRING endTag;"
+            + nl
+            + '\tendTag = "</" + value + ">";'
+            + nl,
+        ),
+    )
+    for idx, (old, new) in enumerate(hunks, 1):
+        count = text.count(old)
+        assert count == 1, "%s: patch hunk %d expected 1 match, got %d" % (
+            filename,
+            idx,
+            count,
+        )
+        text = text.replace(old, new, 1)
+    dst_path = os.path.join(wd, filename)
+    with open(dst_path, "w", encoding="latin-1", newline="") as fp:
+        fp.write(text)
+    return dst_path
+
+
 def build(variant, opt):
     # every source file, NXU_hull.cpp included: its 68 functions in the exe (0x008D8A70..0x008DDDxx) are byte for byte its own
     files = sorted(os.path.basename(f) for f in glob.glob(SRC + r"\*.cpp"))
@@ -71,9 +136,8 @@ def build(variant, opt):
     args = ["/nologo", "/c"] + opt + ["/Oy", "/GS", "/EHsc", "/Gy", "/GF", "/MT", "/GR"]
     args += ["/D" + d for d in DEFS] + ["/I" + i for i in INCS]
     # /O2 /Ob1 order as in the other entries
-    rc, log = run(
-        [T + r"\VC\Bin\cl.exe"] + args + [os.path.join(SRC, f) for f in files], wd
-    )
+    srcs = [prepare_source(f, wd) for f in files]
+    rc, log = run([T + r"\VC\Bin\cl.exe"] + args + srcs, wd)
     print(variant, "cl rc", rc)
     warns = [line for line in log.splitlines() if "error" in line or "warning" in line]
     print("\n".join(warns[:40]) if warns else "no warnings")
