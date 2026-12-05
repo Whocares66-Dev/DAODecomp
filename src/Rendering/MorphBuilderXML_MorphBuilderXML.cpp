@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00587BD0..0x00587C30 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/MorphBuilderXML.h"
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/MorphPartXMLBuilder.h"

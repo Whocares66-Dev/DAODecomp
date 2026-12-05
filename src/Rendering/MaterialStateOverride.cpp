@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004F25B0..0x004F26B0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialState.h"
 #include "Graphics/MaterialStateOverride.h"
 #include "Graphics/MaterialObjectInstance.h"

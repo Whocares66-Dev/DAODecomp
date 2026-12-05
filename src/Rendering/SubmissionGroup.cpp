@@ -1,12 +1,12 @@
 // The original translation unit of the object 0x0046E9F0..0x0046F080 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Renderer/ADAttributeAffinity.h"
 #include "Graphics/IRenderableNode.h"
 #include "Renderer/SubmissionGroup.h"
 #include "Renderer/SQObject.h"
 #include "IRoomLayout.h"
-#pragma hdrstop
 
 // These dependencies are private to the group's implementation. Publishing
 // them conflicts with the queue program's matched string and array

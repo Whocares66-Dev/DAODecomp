@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
 
 namespace Math

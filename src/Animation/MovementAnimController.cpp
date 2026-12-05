@@ -1,3 +1,4 @@
+#include <limits>
 #include "MovementAnimController.h"
 #include "GdaTables.h"
 #pragma hdrstop
@@ -1500,3 +1501,9 @@ char MovementAnimController::s_startStopEnabled = 1;
 // FUNCTION: 0x00AD5150 `dynamic initializer for 'MovementAnimController::s_walkAnimIds''
 // FUNCTION: 0x00AD9620 `dynamic atexit destructor for 'MovementAnimController::s_runAnimIds''
 // FUNCTION: 0x00AD9630 `dynamic atexit destructor for 'MovementAnimController::s_walkAnimIds''
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c4c59c = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD4DD0 `dynamic initializer for 'DAT_00c4c59c''

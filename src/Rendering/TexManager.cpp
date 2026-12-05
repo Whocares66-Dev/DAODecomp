@@ -1,3 +1,4 @@
+#include <limits>
 #include <math.h>
 #include "dao_vc8_intrin.h"
 #include "Math/Float4.h"
@@ -166,3 +167,14 @@ void TexManager::TextureManager::SetMipSkip(int mipSkip)
         this->mipSkip = mipSkip;
     }
 }
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c39d10 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c39d08 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD3950 `dynamic initializer for 'DAT_00c39d10''
+// FUNCTION: 0x00AD3960 `dynamic initializer for 'DAT_00c39d08''

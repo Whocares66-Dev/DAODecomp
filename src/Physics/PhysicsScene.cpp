@@ -23,6 +23,7 @@
 #pragma pop_macro("min")
 #include <xmmintrin.h>
 #include <float.h>
+#include <limits>
 #include <math.h>
 #include <string.h>
 #include "Physics/PhysicsScene.h"
@@ -2861,3 +2862,14 @@ bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const
 __declspec(noinline) void Physics::PhysicsScene::PostFetchResults()
 {
 }
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c398dc = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c398e0 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD36F0 `dynamic initializer for 'DAT_00c398dc''
+// FUNCTION: 0x00AD3700 `dynamic initializer for 'DAT_00c398e0''

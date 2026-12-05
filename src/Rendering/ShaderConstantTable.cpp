@@ -1,11 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
+#include "PCH/GraphicsPCH.h"
 #include <d3dx9shader.h>
 #include <functional>
 #include <new>
 #include "ECBase/ECString.h"
 #include "D3DDriver/ShaderConstantTable.h"
 #include <string.h>
-#pragma hdrstop
 
 // FUNCTION: 0x0087A080
 unsigned int D3DDriver::ShaderConstantTable::GetRegisterCount(int a1, unsigned int a2, int a3, unsigned int a4)

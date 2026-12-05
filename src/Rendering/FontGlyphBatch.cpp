@@ -1,10 +1,10 @@
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/FontGlyphBatch.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Graphics/GraphicsDriver.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
-#pragma hdrstop
 
 // FUNCTION: 0x0055CAC0
 GraphicsStructures::FontGlyphBatch::~FontGlyphBatch()

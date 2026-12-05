@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00456040..0x004560D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
 #include "Graphics/GraphicsDriver.h"
@@ -22,7 +23,6 @@
 #include "Multithreading/Mutex.h"
 #include "FixedArray.h"
 #include <string.h>
-#pragma hdrstop
 
 typedef std::map<ECBase::ECString, Multithreading::SynchSafePointer<int> > SharedTargetMap;
 

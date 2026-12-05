@@ -1,9 +1,9 @@
 // The original translation unit of the object 0x0053AF00..0x0053BA00 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "ECBase/ECDynArray.h"
-#pragma hdrstop
 
 typedef ECBase::ECDynArray<unsigned int> StreamIndices;
 

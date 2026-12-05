@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00571520..0x00572500 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
 #include "GraphicsStructures/Object.h"
 #include "Math/VectorUA4f.h"
@@ -21,7 +22,6 @@
 #include "ECBase/ECString.h"
 #include "Math/Float4.h"
 #include <vector>
-#pragma hdrstop
 
 namespace ECBase
 {

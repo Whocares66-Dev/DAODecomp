@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "AtmosphereSky.h"
 #include "Math/Vector3f.h"
 #include "Math/Matrix4x4f.h"

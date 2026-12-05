@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0046E290..0x0046E9F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "ECBase/ECString.h"
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/MaterialObjectInstance.h"
@@ -19,7 +20,6 @@
 #include "Renderer/SOFBEffectEventTrigger.h"
 #include "Renderer/SubmissionQueueProgram.h"
 #include <new>
-#pragma hdrstop
 
 namespace Renderer
 {

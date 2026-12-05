@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
 #include "GraphicsStructures/ObjectNodeMesh.h"
 #include "GraphicsStructures/ObjectNodeVFXMesh.h"
@@ -25,7 +26,6 @@
 #include "GraphicsStructures/Morph.h"
 #include "GUI/HeadPreset.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#pragma hdrstop
 
 template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
 {

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0052BE60..0x0052C070 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "SpeedTree.h"
 #include "CClientExoApp.h"
 #include "CSpeedTreeRT.h"
@@ -30,7 +31,6 @@
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Renderer/VertexStreamList.h"
 #include "CSpeedWind.h"
-#pragma hdrstop
 
 extern ECSpeedTreeAllocator g_speedTreeAllocator;
 

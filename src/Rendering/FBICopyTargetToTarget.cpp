@@ -1,10 +1,10 @@
 // The original translation unit of the object 0x0045D6F0..0x0045D7E0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Renderer/FBICopyTargetToTarget.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Renderer/FBICopyBackbufferToTarget.h"
-#pragma hdrstop
 
 // From
 // src/Rendering/0x0045D6F0_Renderer_FBICopyTargetToTarget_FBICopyTargetToTarget.cpp

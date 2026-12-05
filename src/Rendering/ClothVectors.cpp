@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ClothAttachment.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include <vector>

@@ -46,19 +46,11 @@
 #define GFX_FLASH_VERSION "GFX 8,0,0,0"
 #endif
 
-// FUNCTION: 0x0042F990 GFxSprite::GetMovieRoot
-
-// FUNCTION: 0x0091FCF0 GFxASCharacter::GetFocusRect
-
 bool GFxSpriteDef::DefPointTestLocal(const GPointF &ptArg, bool testShapeArg, const GFxCharacter *instArg) const
 {
     GUNUSED3(ptArg, testShapeArg, instArg);
     return false;
 }
-
-// FUNCTION: 0x00939E70 GASMovieClipObject::~GASMovieClipObject
-
-// FUNCTION: 0x0093BD70 GASMovieClipObject::`scalar deleting destructor'
 
 // FUNCTION: 0x0095AFF0 GFxASCharacter::GetTabIndex
 
@@ -151,11 +143,6 @@ GFxMovieDefImpl *GFxSprite::GetResourceMovieDef() const
 {
 
     return pDefImpl.GetPtr();
-}
-
-GFxMovieRoot *GFxSprite::GetMovieRoot() const
-{
-    return pRoot;
 }
 
 void GFxSprite::OnIntervalTimer(void *timerArg)

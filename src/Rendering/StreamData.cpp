@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include <utility>
 #include "GraphicsStructures/StreamData.h"
 #include <vector>
@@ -5,7 +6,6 @@
 #include "GraphicsStructures/XMLToGff4Converter.h"
 #include "WideStringStream.h"
 #include <istream>
-#pragma hdrstop
 
 namespace ECBase
 {

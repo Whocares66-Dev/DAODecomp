@@ -4,12 +4,6 @@
 #include "CClientExoApp.h"
 #include "Gff4/RootedFile.h"
 
-// FUNCTION: 0x0079A480
-int CCTriggerAudioMusicVolume::Load(void *gff, void *gffStruct, int mode)
-{
-    return CCTrigger::Load(gff, gffStruct, mode);
-}
-
 // FUNCTION: 0x0079B440
 CCTriggerAudioMusicVolume::CCTriggerAudioMusicVolume()
 {
