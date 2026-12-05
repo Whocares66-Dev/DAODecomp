@@ -146,6 +146,7 @@ Every unit is compiled one file at a time (the EA executable's Rich header lists
 | **libjpeg 6b** (`third_party/built/libjpeg-...lib`) | SP1 (C++ front-end) | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | Compiled via `extern "C" { #include "*.c" }` `.cpp` wrappers (`tools/third_party/build.py --only libjpeg`); matches 304/304 functions (0 diffs) |
 | **TinyXML 2.5.3 / PhysX NxuStream2 / zlib 1.2.3** | SP1 | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` (`+ /DNDEBUG` for TinyXML & NxuStream2) | Built by `tools/third_party/build.py` and `build_nxustream.py` (§4) |
 | **Logitech EZ LCD** (`third_party/built/ezlcd-g15ping-O2.lib`) | SP1 | `/O2 /Oy /GS /EHa /Gy /GF /MT /GR /DWIN32 /D_WINDOWS /DNDEBUG /DUNICODE /D_UNICODE` | Built by `tools/third_party/build_ezlcd.py g15ping` (§4); `/O2 /EHa` matches 148 functions (+23 / +2,925 B vs `/O2 /Ob1 /EHsc`, 0 lost) |
+| **NVAPI** (`src/ThirdParty_NVAPI/NVAPI_unit_01.cpp`) | SP1 | `/O2 /Ob1 /Oy /GS /EHsc /GF /MT /GR` | No `/Gy` — matches NVIDIA's single-section `nvapi.lib` so `/OPT:REF` keeps all 213 6-byte indirect jump stubs intact |
 
 Per-file overrides live on comment lines inside a `.cpp` file: `// FLAGS: ...` for switches, `// TOOLCHAIN: rtm` for
 the RTM compiler. Their SP1 matches still match under RTM; a function that only matches under RTM needs the line
@@ -159,6 +160,20 @@ the RTM compiler. Their SP1 matches still match under RTM; a function that only 
 | NVIDIA PhysX | 2.8.1 | `NxCreatePhysicsSDK(0x02080100)` | §2.3 |
 | FMOD Ex | 4.24.x (headers 4.24.16) | shipped `fmodex.dll` 4.24.24 | §2.5 |
 | DirectX | d3dx9_36 (November 2007 SDK) | import table | §2.4 |
+
+### 3.2 Function-Level Linking (`/Gy`) & Two-Bucket Debug Info (`/Z7` vs. No Debug Info)
+
+Two VC8 SP1 toolchain behaviors govern `.text` folding parity with `DAOrigins.exe` under `link.exe /DEBUG /OPT:REF /OPT:ICF`:
+
+1. **Keep `/Gy` on engine and middleware TUs:** `DAOrigins.exe` was compiled with `/Gy` across engine projects — proven by cross-TU folding of `.text$x` `__ehhandler$` stubs on non-inline functions (impossible without `/Gy`) and 1,898 folded `Stub::` bodies. Only `src/ThirdParty_NVAPI/NVAPI_unit_01.cpp` omits `/Gy` to match NVIDIA's single-section `nvapi.lib` object (keeping all 213 6-byte `jmp [slot]` stubs).
+2. **Two-bucket debug-info split (`/Z7` vs. no debug info):** Under `link.exe /DEBUG /OPT:REF /OPT:ICF`, VC8 treats objects compiled **with debug info** (`/Zi` or `/Z7`, which emit associative `.debug$S`/`.debug$T` sections and no `.debug$F`) differently from objects compiled **without debug info** (which emit associative `.debug$F` FPO sections under `/Oy`):
+   - **Non-EH functions** (`Stub::ReturnZero`, `Stub::NoOp`, leaf getters) and **`.text$x` `__ehhandler$` stubs** still fold to **1 copy** across both buckets.
+   - **EH-bearing COMDAT functions** (`std::vector::_Xlen`, `std::map::erase`, `std::list::_Incsize`, `IntegerToECString`/`AssignInt`, `~MessageFactoryEntry`/`~BindingTextEntry`, `~PrintToLogWindowMessage`/`~SetClientOptionMessage`, `CreateFxActor`/`FxActor::CreateObject`, etc.) **do not fold across buckets** (staying at **2 copies**, even at `/OPT:ICF=10`).
+   - BioWare's Visual Studio solution partitioned its static libraries into these two exact buckets (traceable in `DAOrigins.exe` via the 173 callers of `std::vector::_Xlen` at `0x00769830` vs. `0x00871E20` and 51 identical EH function pairs):
+     - **Bucket B (with debug info, matching `libcpmt.lib`):** `App`, `Online`, `Fesl`, `Messaging` (`MessageFactoryEntry`), `Rendering`, `GUI`, `Physics`, `Data/TokenManager`, `Animation`, `Audio`, `D3DDriver`, late `Core`/`Rendering`.
+     - **Bucket A (without debug info, matching `FaceFX`):** `Resources`, `GameGUI` (`BindingTextEntry`, `GUILogin`), `Data/SmartData`, `Game`, `World`, `Scripting`, `Conversation`, `GameModes`, `Save`, `ThirdParty:FaceFX`, `Core/NameRegistry`.
+   - Compiling everything without debug info collapses both buckets together and over-folds `~62–65 KB` of `.text` (187 EH-bearing annotated pairs including 142 `RegisterText`/`RegisterBindingText` pairs cascading from `~MessageFactoryEntry` vs. `~BindingTextEntry`, plus ~340 STL pairs).
+   - We use **`/Z7`** (never `/Zi`) for Bucket B (configured in `dev/debug-info-buckets.tsv` and applied by `tools/link/build_objs.py` and `tools/daocheck.py`), which produces the exact same `/DEBUG /OPT:ICF` folding behavior as `/Zi` while embedding debug info inside each `.obj` — avoiding `.pdb` write-lock contention during parallel `--jobs 18` builds and keeping `build/objcache` single-file cacheable.
 
 ---
 
