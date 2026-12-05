@@ -50,8 +50,6 @@
 
 Messages::ClassInfo Store::s_classInfo = {-1, 0};
 
-extern CClientExoApp *g_clientExoApp;
-
 extern unsigned int g_inventoryFlags;
 
 // Out-of-line VC8 template code the exe calls.
@@ -62,21 +60,6 @@ inline __declspec(noinline) ItemRepository **SmartData::Attribute<
     ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetValueAddress()
 {
     return &this->value;
-}
-
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
-{
-    return this->value;
-}
-
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
-{
-    return this->value;
-}
-
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
-{
-    return this->value;
 }
 
 template <>
