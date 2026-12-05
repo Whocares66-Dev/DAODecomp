@@ -57,6 +57,9 @@ unsigned int SetActiveQuestMessage::GetType::s_guard;
 #include "Map.h"
 #include "Gff4/BlockRef.h"
 
+// Defined out of line in src/Data/Attribute.cpp (0x006EB390, 152 bytes).
+template <> SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::Attribute(const Attribute &);
+
 template <>
 inline __declspec(noinline) SmartData::Attribute<TlkString, SmartData::NoMemberLookup> &SmartData::Attribute<
     TlkString, SmartData::NoMemberLookup>::operator=(const Attribute &other)
