@@ -42,6 +42,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import daodb  # noqa: E402
 import nonmatching  # noqa: E402
+import pch_build  # noqa: E402
 from coff import Coff, Pe, REL32, DIR32, DIR32NB, SECREL  # noqa: E402
 
 MSVC = Path(os.environ.get("DAO_MSVC8_ROOT", r"C:\toolchains\msvc8"))
@@ -131,8 +132,17 @@ def compile_unit(src, flags, workdir):
     )
     cl = str(MSVC / "VC" / "Bin" / "cl.exe")
     low = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
-    hm = HDRSTOP.search(text)
-    pch_args = []
+    pch_args, pch_info = pch_build.prepare_pch_for_source(
+        src, flags, toolchain=MSVC, text=text, env=env
+    )
+    if pch_info is not None:
+        if not pch_info["ok"]:
+            return 2, pch_info["error"], obj, asm
+        if pch_info["debug_mode"] == "Zi":
+            flags = [f for f in flags if not f.startswith("/Fd")]
+        hm = None  # project PCH supersedes legacy #pragma hdrstop
+    else:
+        hm = HDRSTOP.search(text)
     if hm:
         # /Yc /Z7 + /Yu /Z7 embeds a PCH type-table reference (-INCLUDE:___@@_PchSym_... and
         # LF_PRECOMP) to the discarded _pch.obj -> LNK2011 at link time. Switching to /Zi with
