@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #define GFXTEXTIMAGEDESC_OUT_OF_LINE
 #include "GFxTextImageDesc.h"
 #include <new>
