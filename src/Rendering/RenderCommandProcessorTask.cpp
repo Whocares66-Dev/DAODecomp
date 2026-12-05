@@ -180,8 +180,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
     }
     case CmdSetRenderState: {
         int a0 = Read<int>(ring);
-        ((void(__thiscall *)(Graphics::GraphicsDriver *, int, unsigned))(*(void ***)wrappedDriver)[0x9c / 4])(
-            wrappedDriver, a0 & 255, (a0 >> 8) & 255);
+        wrappedDriver->SetRenderState(a0 & 255, (a0 >> 8) & 255);
         break;
     }
     case CmdSetSamplerState: {

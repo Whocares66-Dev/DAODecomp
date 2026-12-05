@@ -2392,7 +2392,7 @@ void CCCreature::SetShownInRoom(unsigned char on)
 
 // From src/Game/0x006A0ED0_CCCreature_ForEachHandSlotItem.cpp
 // FUNCTION: 0x006A0ED0
-void CCCreature::ForEachHandSlotItem(void *callback)
+void CCCreature::ForEachHandSlotItem(void(__cdecl *callback)(void *))
 {
     static const unsigned int s_handSlots[3] = {0, 1, 2};
     for (unsigned int i = 0; i < 3; ++i)
@@ -2402,7 +2402,7 @@ void CCCreature::ForEachHandSlotItem(void *callback)
         void *item = eq->slots.ItemIn(slot);
         if (item != 0)
         {
-            ((void(__cdecl *)(void *))callback)(item);
+            callback(item);
         }
     }
 }
@@ -2827,7 +2827,7 @@ void CCCreature::SetGlow(int param_1)
 
 // From src/Game/0x006A1BF0_CCCreature_EyesLocal.cpp
 // FUNCTION: 0x006A1BF0
-void CCCreature::EyesLocal(float *out)
+Vector3 *CCCreature::EyesLocal(Vector3 *out)
 {
     __declspec(align(16)) float m[16];
     __declspec(align(16)) float e[16];
@@ -2854,10 +2854,10 @@ void CCCreature::EyesLocal(float *out)
                 Math::Matrix4x4f::MultiplyVector4(v1, m, (float *)Math::Vector4f::UnitW());
                 right->GetBindMatrices(m, e);
                 Math::Matrix4x4f::MultiplyVector4(v2, m, (float *)Math::Vector4f::UnitW());
-                out[0] = (v1[0] + v2[0]) * 0.5f;
-                out[1] = (v1[1] + v2[1]) * 0.5f;
-                out[2] = (v1[2] + v2[2]) * 0.5f;
-                return;
+                out->x = (v1[0] + v2[0]) * 0.5f;
+                out->y = (v1[1] + v2[1]) * 0.5f;
+                out->z = (v1[2] + v2[2]) * 0.5f;
+                return out;
             }
             GraphicsStructures::ObjectNode *head;
             head = FindBoneNamed(model->AsAnimatable(), L"Head");
@@ -2866,16 +2866,17 @@ void CCCreature::EyesLocal(float *out)
                 __declspec(align(16)) float v[4];
                 head->GetBindMatrices(m, e);
                 Math::Matrix4x4f::MultiplyVector4(v, m, (float *)Math::Vector4f::UnitW());
-                out[0] = v[0];
-                out[1] = v[1];
-                out[2] = v[2];
-                return;
+                out->x = v[0];
+                out->y = v[1];
+                out->z = v[2];
+                return out;
             }
         }
     }
-    out[0] = 0.0f;
-    out[1] = 0.0f;
-    out[2] = g_defaultCreatureHeight;
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = g_defaultCreatureHeight;
+    return out;
 }
 
 // FUNCTION: 0x006A1EF0
@@ -6214,11 +6215,9 @@ bool CCCreature::HasLootableItems()
     // 0x0069FA00 is named ItemRepository::CountItemsIf upstream but is called
     // with ecx = the Equipment and the Inventory (both ItemLocations): no class
     // between ItemLocation and ItemRepository holds it in the headers yet.
-    if (reinterpret_cast<ItemRepository *>(equipment.Get())->CountItemsIf((bool (*)(void *))&CCItem::IsDroppableByte) >
-        0)
+    if (reinterpret_cast<ItemRepository *>(equipment.Get())->CountItemsIf(&CCItem::IsDroppableByte) > 0)
         return true;
-    int c =
-        reinterpret_cast<ItemRepository *>(inventory.Get())->CountItemsIf((bool (*)(void *))&CCItem::IsDroppableByte);
+    int c = reinterpret_cast<ItemRepository *>(inventory.Get())->CountItemsIf(&CCItem::IsDroppableByte);
     if (c > 0)
         return true;
     return false;
@@ -9160,7 +9159,7 @@ bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
     AnimBaseWield *anim = static_cast<AnimBaseWield *>(GetAnimation());
     if (anim != 0 && (anim->flags & 2) != 0)
     {
-        ForEachHandSlotItem((void *)&CCItem::RemoveAllEffectsCallback);
+        ForEachHandSlotItem(&CCItem::RemoveAllEffectsCallback);
         unsigned char slot = 3;
         int weaponSlot = 3;
         do
@@ -9196,7 +9195,7 @@ bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
             ++weaponSlot;
         } while (slot < 5);
         if (active)
-            ForEachHandSlotItem((void *)&CCItem::ApplyAllEffectsCallback);
+            ForEachHandSlotItem(&CCItem::ApplyAllEffectsCallback);
     }
     return true;
 }
@@ -12316,9 +12315,9 @@ void CCCreature::SetGhost(int ghost)
     if (this->ghost != ghost)
     {
         if (ghost == 0)
-            ForEachHandSlotItem((void *)&CCCreature::RemoveItemGhostEffect);
+            ForEachHandSlotItem(&CCCreature::RemoveItemGhostEffect);
         else
-            ForEachHandSlotItem((void *)&ApplyGhostVfxToItem);
+            ForEachHandSlotItem(&ApplyGhostVfxToItem);
         MovementPath *path = Movement();
         path->LiftObstacle();
     }
@@ -12417,19 +12416,19 @@ void CCCreature::ClearHandItemStealth(void *item)
 }
 
 // FUNCTION: 0x006BC360
-void CCCreature::ApplyHandItemStealth(CCItem *item)
+void CCCreature::ApplyHandItemStealth(void *item)
 {
     static volatile int s_stealthCrustVfxId = 90284;
     RemoveItemStealthEffect(item);
-    item->RemovePropertyVfx(item);
+    static_cast<CCItem *>(item)->RemovePropertyVfx(static_cast<CCItem *>(item));
     CGameEffect *effect = new CGameEffect(4);
     if (effect != 0)
     {
         static_cast<volatile int &>(effect->durationType) = 4;
         effect->SetInteger(0, s_stealthCrustVfxId);
         effect->abilityId = 0x186eb;
-        CGameEffect::SetCreatorFromObjectId(effect, item->CGameObject_data.Get());
-        item->AddEffect(effect);
+        CGameEffect::SetCreatorFromObjectId(effect, static_cast<CCItem *>(item)->CGameObject_data.Get());
+        static_cast<CCItem *>(item)->AddEffect(effect);
     }
 }
 
@@ -12443,11 +12442,11 @@ void CCCreature::RefreshHandItemStealth()
         {
             if (stealthMode != 0)
             {
-                ForEachHandSlotItem((void *)&CCCreature::ApplyHandItemStealth);
+                ForEachHandSlotItem(&CCCreature::ApplyHandItemStealth);
                 handItemStealthDirty = 0;
                 return;
             }
-            ForEachHandSlotItem((void *)&CCCreature::ClearHandItemStealth);
+            ForEachHandSlotItem(&CCCreature::ClearHandItemStealth);
             handItemStealthDirty = 0;
             return;
         }
@@ -13663,31 +13662,10 @@ bool CCCreature::ApplySpawnDead()
 }
 
 // From src/Game/0x006BF8A0_CCCreature_GetKillerDeathAnimation.cpp
-template __declspec(noinline) std::vector<CGameEffect *>::vector(size_type);
-
 // Keep the typed matcher vector cleanup out of line in this translation unit.
 template __declspec(noinline) __declspec(nothrow) void std::vector<EffectMatcher>::_Tidy();
 
 template __declspec(noinline) __declspec(nothrow) void std::vector<CGameEffect *>::_Tidy();
-
-// File-local scope helpers: the effect list and the matcher list are built and
-// torn down explicitly so the unwind states come out as the exe's.
-struct KillerDeathEffects
-{
-    int storage[sizeof(EffectVectorStorage<CGameEffect *>) / sizeof(int)];
-    EffectVectorStorage<CGameEffect *> *get()
-    {
-        return (EffectVectorStorage<CGameEffect *> *)storage;
-    }
-    KillerDeathEffects(unsigned int n)
-    {
-        get()->EffectVectorStorage<CGameEffect *>::EffectVectorStorage(n);
-    }
-    ~KillerDeathEffects()
-    {
-        get()->_Tidy();
-    }
-};
 
 struct KillerDeathMatcher : EffectMatcher
 {
@@ -13728,18 +13706,17 @@ struct KillerDeathMatchers
 int CCCreature::GetKillerDeathAnimation()
 {
     int result = 0;
-    KillerDeathEffects storage(0);
-    EffectVectorStorage<CGameEffect *> &list = *storage.get();
+    ECBase::ECDynArray<CGameEffect *> list(0);
     {
         KillerDeathMatchers matchers((void *)&EffectMatcher::TypeIs, 7, false);
         CollectEffects(&list, matchers.get(), true);
     }
-    if (list._Myfirst != 0)
+    if (list.RawFirst() != 0)
     {
-        int n = (int)(list._Mylast - list._Myfirst);
+        int n = (int)(list.RawLast() - list.RawFirst());
         if (n != 0)
         {
-            CGameEffect **p = ((unsigned int)n > 0) ? list._Myfirst : &ECBase::ECDynArray<CGameEffect *>::s_default;
+            CGameEffect **p = ((unsigned int)n > 0) ? list.RawFirst() : &ECBase::ECDynArray<CGameEffect *>::s_default;
             unsigned id = ((unsigned int *)*p)[0x40 / 4];
             CClientExoApp *app = g_clientExoApp;
             CCCreature *creature = app->GetCreatureById(id);

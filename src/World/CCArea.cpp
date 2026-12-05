@@ -6096,8 +6096,8 @@ CCArea::CCArea(CResRef resref, int unused, unsigned id)
     noRest = 0;
     effectList = new EffectList;
     ResetCreatureTreePools();
-    reverbTriggersNow = new std::vector<unsigned int>(0);
-    reverbTriggersBefore = new std::vector<unsigned int>(0);
+    reverbTriggersNow = new ECBase::ECDynArray<unsigned int>(0);
+    reverbTriggersBefore = new ECBase::ECDynArray<unsigned int>(0);
     unk6D4 = 0;
     colorCurveName.Assign(L"");
     {

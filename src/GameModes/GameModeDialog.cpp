@@ -617,8 +617,8 @@ void GameModeDialog::PlaceDialogueCamera()
         q.Normalize();
         if (creature)
         {
-            typedef const Vector3 *(CCCreature::*EyesLocalOut)(float *);
-            const Vector3 *localEye = (creature->*reinterpret_cast<EyesLocalOut>(&CCCreature::EyesLocal))(&delta.x);
+            Vector3 *(CCCreature::*eyesLocal)(Vector3 *) = &CCCreature::EyesLocal;
+            const Vector3 *localEye = (creature->*eyesLocal)(reinterpret_cast<Vector3 *>(&delta));
             eye.v = Quaternion::RotateVector(&scratch, &q, localEye)->v;
         }
         else

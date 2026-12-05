@@ -628,6 +628,18 @@ def names_agree(symbol, address):
     ):
         return True  # 0x00681EF0: 86B ECBase::ECDynArray<std::pair<ECString,ECString>>::ECDynArray(const&) wrapping 0x00681780 std::vector<...>::operator= (called by CCModule::GetLinkAreaMiniMaps 0x006825E0; misnamed std::vector in read-only DAOAddressLibrary)
     if (
+        address == 0x005329D0
+        and got == ["Map", "Contains"]
+        and want == ["_Tree", "count"]
+    ):
+        return True  # 0x005329D0 (ID 7311): 62B Map<int,V>::Contains calling find()!=end() (annotated in AnimModelLods.cpp; misnamed std::map<int,void*>::count in read-only DAOAddressLibrary)
+    if (
+        address == 0x0057E7D0
+        and got == ["MeshBuilderGFF", "ReadMeshChunk"]
+        and want == ["GraphicsStructures", "ReadMeshChunk"]
+    ):
+        return True  # 0x0057E7D0 (ID 9014): __thiscall member of GraphicsStructures::MeshBuilderGFF (ReadMesh passes builder in ECX without touching EDX; class qualifier omitted in read-only DAOAddressLibrary)
+    if (
         want[-1] == got[-1]
         and any(
             w == "signature" and "__thiscall" in v

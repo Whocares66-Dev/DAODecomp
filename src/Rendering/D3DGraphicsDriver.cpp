@@ -978,7 +978,7 @@ void D3DDriver::D3DGraphicsDriver::SetShaderConstants(int startRegister, void *d
 }
 
 // FUNCTION: 0x00868E90
-void D3DDriver::D3DGraphicsDriver::SetRenderState(unsigned int state, unsigned int value)
+void D3DDriver::D3DGraphicsDriver::SetRenderState(int state, unsigned int value)
 {
     int v;
     switch (state)

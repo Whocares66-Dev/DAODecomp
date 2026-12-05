@@ -42,10 +42,6 @@ void __cdecl GetShaderMatrices(ECBase::ECDynArray<Math::VectorUA4f> *destination
 void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
                                    unsigned int *outSize); // 0x0052ED30
 
-// The caller passes the array in ECX and the point on the stack. EDX is unused.
-void __fastcall SortInstancesFarToNear(ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> &instances, void *,
-                                       const Vector3 &point); // 0x005338B0
-
 extern Math::VectorUA4f s_lightProbeIrradiance[12];
 extern Math::VectorUA4f LightDirection;
 extern Math::VectorUA4f LightDiffuse; // 0x00C31728 (EC::ChunkManager::LoadTrees

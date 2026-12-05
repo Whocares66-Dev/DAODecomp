@@ -94,16 +94,16 @@ void Gff4::BlockRef::SetReferenceNull()
 
 // From src/Game/0x0069FA00_ItemRepository_CountItemsIf.cpp
 // FUNCTION: 0x0069FA00
-int ItemRepository::CountItemsIf(bool (*predicate)(void *))
+int ItemRepository::CountItemsIf(unsigned char (*predicate)(CCItem *))
 {
     int count = 0;
-    ItemIteratorHandle handle(reinterpret_cast<ItemLocation *>(this));
+    ItemIteratorHandle handle(this);
 
     while (handle.handle ? static_cast<ItemIteratorImpl *>(handle.handle)->IsValidBool() : false)
     {
         if (!handle.handle)
             break;
-        void *item = static_cast<ItemIteratorImpl *>(handle.handle)->Current();
+        CCItem *item = static_cast<CCItem *>(static_cast<ItemIteratorImpl *>(handle.handle)->Current());
         if (item && predicate(item))
             ++count;
         if (!handle.handle)

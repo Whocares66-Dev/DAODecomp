@@ -30,7 +30,7 @@ class ThreadManager
     static ThreadManager *Create(); // 0x004010C0: returns the new manager (WinMain tests eax)
     static ThreadManager *Get();
     static void Destroy();
-    static void __stdcall SetThreadName(unsigned int id, const char *name);
+    void SetThreadName(unsigned int id, const char *name);
     bool ResetEvent();
     bool WaitEvent();
     bool IsShuttingDown();
