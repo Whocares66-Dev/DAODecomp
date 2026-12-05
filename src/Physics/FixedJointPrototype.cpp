@@ -104,13 +104,20 @@ inline Physics::PrismaticJointPrototype::~PrismaticJointPrototype()
 
 namespace Physics
 {
+static __forceinline PhysicsActor *AsPhysicsActor(ActorRef *ref)
+{
+    return reinterpret_cast<PhysicsActor *>(ref);
+}
+
+#define ToNxSpringDesc(ptr) (reinterpret_cast<const NxSpringDesc &>(ToNxVec3(ptr)))
+
 // From src/Physics/0x00833690_Physics_FixedJointPrototype_CreateJoint.cpp
 // FUNCTION: 0x00833690
 void *FixedJointPrototype::CreateJoint(ActorRef *p1, ActorRef *p2)
 {
     NxFixedJointDesc desc;
-    PhysicsActor *actorObjA = reinterpret_cast<PhysicsActor *>(p1);
-    PhysicsActor *actorObjB = reinterpret_cast<PhysicsActor *>(p2);
+    PhysicsActor *actorObjA = AsPhysicsActor(p1);
+    PhysicsActor *actorObjB = AsPhysicsActor(p2);
     NxActor *a0 = actorObjA->GetNxActor(0);
     void *raw1 = actorObjB->GetNxActor(0);
     PhysicsScene *physicsScene = actorObjA->scene;
@@ -136,8 +143,8 @@ void *FixedJointPrototype::CreateJoint(ActorRef *p1, ActorRef *p2)
 void *SphericalJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 {
     NxSphericalJointDesc desc;
-    PhysicsActor *actorA = reinterpret_cast<PhysicsActor *>(a);
-    PhysicsActor *actorB = reinterpret_cast<PhysicsActor *>(b);
+    PhysicsActor *actorA = AsPhysicsActor(a);
+    PhysicsActor *actorB = AsPhysicsActor(b);
     NxActor *actor0 = actorA->GetNxActor(0);
     NxActor *actor1 = actorB->GetNxActor(0);
     PhysicsScene *owner = actorA->scene;
@@ -160,9 +167,9 @@ void *SphericalJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
     desc.swingLimit = ToNxJointLimitDesc(&swingLimit.value);
     // The original converts each spring as a triplet, in NxSpringDesc field
     // order.
-    desc.twistSpring = reinterpret_cast<const NxSpringDesc &>(ToNxVec3(&springs.twist.spring));
-    desc.swingSpring = reinterpret_cast<const NxSpringDesc &>(ToNxVec3(&springs.swing.spring));
-    desc.jointSpring = reinterpret_cast<const NxSpringDesc &>(ToNxVec3(&springs.joint.spring));
+    desc.twistSpring = ToNxSpringDesc(&springs.twist.spring);
+    desc.swingSpring = ToNxSpringDesc(&springs.swing.spring);
+    desc.jointSpring = ToNxSpringDesc(&springs.joint.spring);
     desc.flags = GetFlags();
     desc.projectionMode = static_cast<NxJointProjectionMode>(ToNxJointProjectionMode(&projectionMode));
     if (!desc.isValid())
@@ -175,8 +182,8 @@ void *SphericalJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 void *RevoluteJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 {
     NxRevoluteJointDesc desc;
-    PhysicsActor *actorA = reinterpret_cast<PhysicsActor *>(a);
-    PhysicsActor *actorB = reinterpret_cast<PhysicsActor *>(b);
+    PhysicsActor *actorA = AsPhysicsActor(a);
+    PhysicsActor *actorB = AsPhysicsActor(b);
     NxActor *actor0 = actorA->GetNxActor(0);
     NxActor *actor1 = actorB->GetNxActor(0);
     PhysicsScene *owner = actorA->scene;
@@ -199,7 +206,7 @@ void *RevoluteJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
     desc.flags = GetFlags();
     desc.projectionMode = static_cast<NxJointProjectionMode>(ToNxJointProjectionMode(&options.projectionMode));
     // The original converts the spring as a triplet, in NxSpringDesc field order.
-    desc.spring = reinterpret_cast<const NxSpringDesc &>(ToNxVec3(&spring.x));
+    desc.spring = ToNxSpringDesc(&spring.x);
     desc.motor = ToNxMotorDesc(&motor.velocity);
     if (!desc.isValid())
         return 0;
@@ -211,8 +218,8 @@ void *RevoluteJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 void *CylindricalJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 {
     NxCylindricalJointDesc desc;
-    PhysicsActor *actorObjA = reinterpret_cast<PhysicsActor *>(a);
-    PhysicsActor *actorObjB = reinterpret_cast<PhysicsActor *>(b);
+    PhysicsActor *actorObjA = AsPhysicsActor(a);
+    PhysicsActor *actorObjB = AsPhysicsActor(b);
     NxActor *actorA = actorObjA->GetNxActor(0);
     NxActor *actorB = actorObjB->GetNxActor(0);
     PhysicsScene *physicsScene = actorObjA->scene;
@@ -238,8 +245,8 @@ void *CylindricalJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 void *DistanceJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 {
     NxDistanceJointDesc desc;
-    PhysicsActor *actorA = reinterpret_cast<PhysicsActor *>(a);
-    PhysicsActor *actorB = reinterpret_cast<PhysicsActor *>(b);
+    PhysicsActor *actorA = AsPhysicsActor(a);
+    PhysicsActor *actorB = AsPhysicsActor(b);
     NxActor *actor0 = actorA->GetNxActor(0);
     NxActor *actor1 = actorB->GetNxActor(0);
     PhysicsScene *owner = actorA->scene;
@@ -258,7 +265,7 @@ void *DistanceJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
     desc.minDistance = minDistance;
     desc.jointFlags |= (collisionEnabled == 1);
     // The original converts the spring as a triplet, in NxSpringDesc field order.
-    desc.spring = reinterpret_cast<const NxSpringDesc &>(ToNxVec3(&spring.x));
+    desc.spring = ToNxSpringDesc(&spring.x);
     desc.flags = GetFlags();
     if (!desc.isValid())
         return 0;
@@ -272,8 +279,8 @@ void *DistanceJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 void *Physics::PointInPlaneJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 {
     NxPointInPlaneJointDesc desc;
-    PhysicsActor *actorObjA = reinterpret_cast<PhysicsActor *>(a);
-    PhysicsActor *actorObjB = reinterpret_cast<PhysicsActor *>(b);
+    PhysicsActor *actorObjA = AsPhysicsActor(a);
+    PhysicsActor *actorObjB = AsPhysicsActor(b);
     NxActor *actorA = actorObjA->GetNxActor(0);
     NxActor *actorB = actorObjB->GetNxActor(0);
     PhysicsScene *physicsScene = actorObjA->scene;
@@ -299,8 +306,8 @@ void *Physics::PointInPlaneJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 void *Physics::PointOnLineJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 {
     NxPointOnLineJointDesc desc;
-    PhysicsActor *actorObjA = reinterpret_cast<PhysicsActor *>(a);
-    PhysicsActor *actorObjB = reinterpret_cast<PhysicsActor *>(b);
+    PhysicsActor *actorObjA = AsPhysicsActor(a);
+    PhysicsActor *actorObjB = AsPhysicsActor(b);
     NxActor *actorA = actorObjA->GetNxActor(0);
     NxActor *actorB = actorObjB->GetNxActor(0);
     PhysicsScene *physicsScene = actorObjA->scene;
@@ -326,8 +333,8 @@ void *Physics::PointOnLineJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 void *Physics::PrismaticJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 {
     NxPrismaticJointDesc desc;
-    PhysicsActor *actorObjA = reinterpret_cast<PhysicsActor *>(a);
-    PhysicsActor *actorObjB = reinterpret_cast<PhysicsActor *>(b);
+    PhysicsActor *actorObjA = AsPhysicsActor(a);
+    PhysicsActor *actorObjB = AsPhysicsActor(b);
     NxActor *actorA = actorObjA->GetNxActor(0);
     NxActor *actorB = actorObjB->GetNxActor(0);
     PhysicsScene *physicsScene = actorObjA->scene;
@@ -355,8 +362,8 @@ namespace Physics
 void *PulleyJointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
 {
     NxPulleyJointDesc desc;
-    PhysicsActor *actorA = reinterpret_cast<PhysicsActor *>(a);
-    PhysicsActor *actorB = reinterpret_cast<PhysicsActor *>(b);
+    PhysicsActor *actorA = AsPhysicsActor(a);
+    PhysicsActor *actorB = AsPhysicsActor(b);
     NxActor *actor0 = actorA->GetNxActor(0);
     NxActor *actor1 = actorB->GetNxActor(0);
     PhysicsScene *owner = actorA->scene;

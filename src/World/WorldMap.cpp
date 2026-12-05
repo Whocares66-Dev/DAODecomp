@@ -658,6 +658,16 @@ void WorldMap::RefreshPlayerPins()
     }
 }
 
+static __forceinline MessageRegistry *AsMessageRegistry(WorldMap *self)
+{
+    return reinterpret_cast<MessageRegistry *>(self);
+}
+
+static __forceinline const ECBase::ECString &AsStringArg(const unsigned int &slot)
+{
+    return *reinterpret_cast<const ECBase::ECString *>(&slot);
+}
+
 // From src/World/0x00700B10_WorldMap_RegisterHandler_WorldMapClosedMessage.cpp
 typedef Messages::Private::MemberFunctionMessageHandler<WorldMap, WorldMapClosedMessage, &WorldMap::HandleMessage>
     Handler_0x00700B10;
@@ -681,7 +691,7 @@ void WorldMap::RegisterHandler_WorldMapClosedMessage()
         }
         WorldMapClosedMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &WorldMapClosedMessage::s_classInfo, h);
+    AsMessageRegistry(this)->Register(StaticClassInfo(), &WorldMapClosedMessage::s_classInfo, h);
 }
 
 // From
@@ -899,8 +909,7 @@ void WorldMap::RegisterHandler_WorldMapPreTransitionMessage()
         }
         WorldMapPreTransitionMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &WorldMapPreTransitionMessage::s_classInfo,
-                                                        h);
+    AsMessageRegistry(this)->Register(StaticClassInfo(), &WorldMapPreTransitionMessage::s_classInfo, h);
 }
 
 // From src/World/0x00701240_WorldMap_HandleMessage_WorldMapSwapMapsMessage.cpp
@@ -941,8 +950,7 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
                     else
                     {
                         vals[2] = 0;
-                        ECBase::ECString name =
-                            elem.GetStringById(0x4190, *reinterpret_cast<const ECBase::ECString *>(&vals[2]));
+                        ECBase::ECString name = elem.GetStringById(0x4190, AsStringArg(vals[2]));
                         MapObject *m = FindMapByName(name);
                         if (m == 0)
                             goto next;
@@ -953,12 +961,10 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
                 } while (index < vals[0]);
         }
         vals[0] = 0;
-        ECBase::ECString primaryName =
-            saveStruct->GetStringById(0x418d, *reinterpret_cast<const ECBase::ECString *>(&vals[0]));
+        ECBase::ECString primaryName = saveStruct->GetStringById(0x418d, AsStringArg(vals[0]));
         primaryMap.Set(FindMapByName(primaryName));
         vals[2] = 0;
-        ECBase::ECString secondaryName =
-            saveStruct->GetStringById(0x418e, *reinterpret_cast<const ECBase::ECString *>(&vals[2]));
+        ECBase::ECString secondaryName = saveStruct->GetStringById(0x418e, AsStringArg(vals[2]));
         secondaryMap.Set(FindMapByName(secondaryName));
         vals[1] = 0;
         guiStatus.Set(saveStruct->GetRawDword(0x4196, &vals[1]));
@@ -991,7 +997,7 @@ void WorldMap::RegisterHandler_WorldMapSwapMapsMessage()
         }
         WorldMapSwapMapsMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &WorldMapSwapMapsMessage::s_classInfo, h);
+    AsMessageRegistry(this)->Register(StaticClassInfo(), &WorldMapSwapMapsMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00701520
@@ -1064,18 +1070,21 @@ SmartData::SmartObject *WorldMap::Clone()
     return new WorldMap(*this);
 }
 
+static __forceinline bool ListMapNames(void *names, const ECBase::ECString &prefix, const ECBase::ECString &ext,
+                                       void *a3, const ECBase::ECString &filter)
+{
+    return ECResMan::Manager()->ListNames(names, const_cast<ECBase::ECString *>(&prefix),
+                                          const_cast<ECBase::ECString *>(&ext), a3,
+                                          const_cast<ECBase::ECString *>(&filter));
+}
+
 // FUNCTION: 0x00701990
 void WorldMap::LoadMapResources()
 {
     if (maps.empty())
     {
         ECResMan::NameList names((ECBase::ECString()));
-        typedef bool (ECResMan::ResMan::*ListNamesConstFn)(void *, const ECBase::ECString &, const ECBase::ECString &,
-                                                           void *, const ECBase::ECString &);
-        (ECResMan::Manager()->*reinterpret_cast<ListNamesConstFn>(
-                                   static_cast<bool (ECResMan::ResMan::*)(void *, ECBase::ECString *, void *, void *,
-                                                                          ECBase::ECString *)>(
-                                       &ECResMan::ResMan::ListNames)))(&names, L"", L"MAP", 0, g_emptyString);
+        ListMapNames(&names, L"", L"MAP", 0, g_emptyString);
         ECResMan::NameList::Cursor it;
         names.GetFirst(&it);
         if (it.second)

@@ -110,6 +110,7 @@ void *__cdecl ToNxQuat(void *out, void *in);
 } // namespace Physics
 
 #define FromNxVec3(v) (reinterpret_cast<Vector3f(__cdecl *)(const NxVec3 &)>(&Physics::ToNxVec3)(v))
+#define FromNxVec3Into(out, v) (reinterpret_cast<void(__cdecl *)(void *, const NxVec3 &)>(&Physics::ToNxVec3)(out, v))
 
 static __forceinline void SetHitPoint(Math::CollisionOutputParameter *out, const Vector3f &v)
 {
@@ -1132,7 +1133,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
             case NX_SHAPE_CAPSULE: {
                 NxCapsuleShape *capsule = static_cast<NxCapsuleShape *>(hit.shape);
                 Math::Vector4f rayStart;
-                reinterpret_cast<void(__cdecl *)(void *, const NxVec3 &)>(&Physics::ToNxVec3)(&rayStart, ray.orig);
+                FromNxVec3Into(&rayStart, ray.orig);
                 struct Vec4Ops
                 {
                     static __forceinline Vector3f Sub(const Math::Vector4f &a, const Math::Vector4f &b)
@@ -1160,12 +1161,10 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                     }
                 };
                 Math::Vector4f rayEnd;
-                reinterpret_cast<void(__cdecl *)(void *, const NxVec3 &)>(&Physics::ToNxVec3)(
-                    &rayEnd, ray.orig + ray.dir * maxDistance);
+                FromNxVec3Into(&rayEnd, ray.orig + ray.dir * maxDistance);
                 Vector3f rayDir = Vec4Ops::Sub(rayEnd, rayStart);
                 Math::Vector4f center;
-                reinterpret_cast<void(__cdecl *)(void *, const NxVec3 &)>(&Physics::ToNxVec3)(
-                    &center, capsule->getGlobalPosition());
+                FromNxVec3Into(&center, capsule->getGlobalPosition());
 
                 NxVec3 worldAxis = capsule->getGlobalOrientation() * NxVec3(0.0f, 1.0f, 0.0f);
                 struct __declspec(align(16)) AlignedNxVec3
@@ -1203,13 +1202,11 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                 NxSphereShape *sphere = static_cast<NxSphereShape *>(hit.shape);
                 const float radius = sphere->getRadius();
                 Math::Vector4f center;
-                reinterpret_cast<void(__cdecl *)(void *, const NxVec3 &)>(&Physics::ToNxVec3)(
-                    &center, sphere->getGlobalPosition());
+                FromNxVec3Into(&center, sphere->getGlobalPosition());
                 Math::Vector4f rayStart;
-                reinterpret_cast<void(__cdecl *)(void *, const NxVec3 &)>(&Physics::ToNxVec3)(&rayStart, ray.orig);
+                FromNxVec3Into(&rayStart, ray.orig);
                 Math::Vector4f rayEnd;
-                reinterpret_cast<void(__cdecl *)(void *, const NxVec3 &)>(&Physics::ToNxVec3)(
-                    &rayEnd, maxDistance * ray.dir + ray.orig);
+                FromNxVec3Into(&rayEnd, maxDistance * ray.dir + ray.orig);
                 record->f30 = AngleToSphereEdgeDegrees(&rayStart, &rayEnd, &center, radius);
                 record->writtenFields |= 0x40;
                 break;
@@ -2429,6 +2426,16 @@ bool Physics::PhysicsScene::OverlapSphere(void *hitsPtr, const float *center, fl
     return hits->InlineSize() > 0;
 }
 
+static __forceinline const Math::Vector4f &AsVec4(const float *p)
+{
+    return *reinterpret_cast<const Math::Vector4f *>(p);
+}
+
+static __forceinline const CapsuleVec &AsCapsuleVec(const float *p)
+{
+    return *reinterpret_cast<const CapsuleVec *>(p);
+}
+
 // FUNCTION: 0x0082EC20
 bool Physics::PhysicsScene::OverlapCapsule(const float *p0Ptr, const float *p1Ptr, float radius, unsigned mask,
                                            void *hitsPtr, void *filterArg)
@@ -2456,8 +2463,8 @@ bool Physics::PhysicsScene::OverlapCapsule(const float *p0Ptr, const float *p1Pt
     PopFilterOps();
     PopFilter();
     NxBounds3 box;
-    const CapsuleVec &p0 = *reinterpret_cast<const CapsuleVec *>(p0Ptr);
-    const CapsuleVec &p1 = *reinterpret_cast<const CapsuleVec *>(p1Ptr);
+    const CapsuleVec &p0 = AsCapsuleVec(p0Ptr);
+    const CapsuleVec &p1 = AsCapsuleVec(p1Ptr);
     box.setCenterExtents(ToNxVec3(&DivideCapsuleVec(p0 + p1, 2.0f, CapsuleVec()).x),
                          NxVec3(radius, radius, p1.z - p0.z));
     PhysicsEntityReport<unsigned int> ids(0);
@@ -2505,8 +2512,8 @@ bool Physics::PhysicsScene::OverlapBox(void *hitsPtr, const float *p0Ptr, const 
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     PhysicsEntityReport<NxShape *> report(static_cast<const std::vector<unsigned int> *>(filterArg));
-    const Math::Vector4f &p0 = *reinterpret_cast<const Math::Vector4f *>(p0Ptr);
-    const Math::Vector4f &p1 = *reinterpret_cast<const Math::Vector4f *>(p1Ptr);
+    const Math::Vector4f &p0 = AsVec4(p0Ptr);
+    const Math::Vector4f &p1 = AsVec4(p1Ptr);
     struct __declspec(align(16)) DirVec : ::Vector3
     {
         float w;
@@ -2591,8 +2598,8 @@ bool Physics::PhysicsScene::SweepCapsule(void *hitsPtr, const float *startPtr, c
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     PhysicsEntityReport<NxSweepQueryHit> report(static_cast<const std::vector<unsigned int> *>(filterArg));
-    const Math::Vector4f &start = *reinterpret_cast<const Math::Vector4f *>(startPtr);
-    const Math::Vector4f &end = *reinterpret_cast<const Math::Vector4f *>(endPtr);
+    const Math::Vector4f &start = AsVec4(startPtr);
+    const Math::Vector4f &end = AsVec4(endPtr);
     NxCapsule capsule(NxSegment(ToNxVec3(&start.x), ToNxVec3(&SweepCapsuleTop(start, Math::Vector4f()).x)), radius);
     NxGroupsMask filter;
     filter.bits0 = mask;
@@ -2648,8 +2655,8 @@ bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     PhysicsEntityReport<NxSweepQueryHit> report(static_cast<const std::vector<unsigned int> *>(filterArg));
-    const Math::Vector4f &start = *reinterpret_cast<const Math::Vector4f *>(startPtr);
-    const Math::Vector4f &end = *reinterpret_cast<const Math::Vector4f *>(endPtr);
+    const Math::Vector4f &start = AsVec4(startPtr);
+    const Math::Vector4f &end = AsVec4(endPtr);
     Math::Vector4f extents(width, width, height * 0.5f);
     Math::Vector4f dir;
     SweepCapsuleMotion(start, end, dir);

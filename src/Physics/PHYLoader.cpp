@@ -262,6 +262,11 @@ static __forceinline void ReadPhyCookedData(GraphicsStructures::PHYLoader *loade
     loader->part->SetShapeCookedData(stream);
 }
 
+static __forceinline void ReadStructFromRef(Gff4::GenericRef &ref, Gff4::StructReader &out)
+{
+    ref.GetStructReader(reinterpret_cast<unsigned int *>(&out));
+}
+
 // FUNCTION: 0x00589DB0
 void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
 {
@@ -327,7 +332,7 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
         ref.imageSize = value.imageSize;
         ref.typeIndex = static_cast<unsigned short>(value.typeIndex);
         ref.a = value.a;
-        ref.GetStructReader(reinterpret_cast<unsigned int *>(&shape));
+        ReadStructFromRef(ref, shape);
     }
     switch (type)
     {
@@ -494,7 +499,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         jointRef.imageSize = tmpRef.imageSize;
         jointRef.typeIndex = static_cast<unsigned short>(tmpRef.typeIndex);
         jointRef.a = tmpRef.a;
-        jointRef.GetStructReader(reinterpret_cast<unsigned int *>(&jointData));
+        ReadStructFromRef(jointRef, jointData);
     }
 
     // Scratch values shared by the joint-type cases below (drive, motor and projection settings).
@@ -767,7 +772,7 @@ void GraphicsStructures::PHYLoader::ReadPHYCollisionObject(Gff4::StructReader *r
             Gff4::GenericRef genericRef;
             ReadPhyListEntry(genericRef, listView, entry);
             Gff4::StructReader child;
-            genericRef.GetStructReader(reinterpret_cast<unsigned int *>(&child));
+            ReadStructFromRef(genericRef, child);
             const int label = child.GetTemplateView().GetLabel();
             switch (label)
             {
@@ -829,7 +834,7 @@ void GraphicsStructures::PHYLoader::ReadPHYNode(Gff4::StructReader *reader)
         {
             ref.genericRef = Gff4::MakeRef(block, imageSize, *offsetWord, offsetWord[-1]);
             Gff4::StructReader child;
-            ref.genericRef.GetStructReader(reinterpret_cast<unsigned int *>(&child));
+            ReadStructFromRef(ref.genericRef, child);
             const int label = child.GetTemplateView().GetLabel();
             if (label == 0x65646f6e || label == 0x6868736d)
             {
@@ -886,7 +891,7 @@ bool GraphicsStructures::PHYLoader::ReadPHYRoot(Gff4::StructReader *reader)
         {
             ref.genericRef = Gff4::MakeRef(block, imageSize, *offsetWord, offsetWord[-1]);
             Gff4::StructReader child;
-            ref.genericRef.GetStructReader(reinterpret_cast<unsigned int *>(&child));
+            ReadStructFromRef(ref.genericRef, child);
             Gff4::TemplateView view;
             const int label = child.GetTemplateView(&view)->GetLabel();
             if (label == 0x65646f6e || label == 0x6868736d)

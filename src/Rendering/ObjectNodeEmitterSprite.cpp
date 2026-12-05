@@ -623,6 +623,20 @@ static __forceinline NxShape **RandomShape(Physics::PhysicsActor *actor)
     return count != 0 ? actor->shapes.GetOrDefault(abs(rand()) % count) : 0;
 }
 
+#define RotateWorldAccel(rot, q, axis)                                                                                 \
+    (*reinterpret_cast<const __m128 *>(                                                                                \
+        Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&(rot)), &(q), (Vector3 *)&(axis))))
+
+static __forceinline const Vector3f &AsVector3fRef(const float *p)
+{
+    return *reinterpret_cast<const Vector3f *>(p);
+}
+
+static __forceinline const Vector3f &AsVector3fRef(const __m128 &v)
+{
+    return *reinterpret_cast<const Vector3f *>(&v);
+}
+
 // FUNCTION: 0x005534C0
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::Update(
@@ -684,9 +698,8 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
             if (params.flags1 & 0x20)
             {
                 Math::Vector4f rotated;
-                acceleration = *reinterpret_cast<const __m128 *>(Quaternion::RotateVector(
-                    reinterpret_cast<Vector3 *>(&rotated), &static_cast<const Quaternion &>(owner->GetOrientation()),
-                    (Vector3 *)&params.worldAxisAcceleration));
+                acceleration = RotateWorldAccel(rotated, static_cast<const Quaternion &>(owner->GetOrientation()),
+                                                params.worldAxisAcceleration);
             }
             else
             {
@@ -737,8 +750,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
                                 {
                                     NxShape *target = *shape;
                                     Math::Vector4f point;
-                                    spawnPosition = *reinterpret_cast<const Vector3f *>(
-                                        actor->GetRandomPointInShape(&point.x, target));
+                                    spawnPosition = AsVector3fRef(actor->GetRandomPointInShape(&point.x, target));
                                 }
                                 SpawnParticle(&spawnPosition, &spawnDirection, &context, it->useNormalForVelocity);
                             }
@@ -850,9 +862,8 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
             if (params.flags1 & 0x20)
             {
                 Math::Vector4f rotated;
-                acceleration = *reinterpret_cast<const __m128 *>(Quaternion::RotateVector(
-                    reinterpret_cast<Vector3 *>(&rotated), &static_cast<const Quaternion &>(owner->GetOrientation()),
-                    (Vector3 *)&params.worldAxisAcceleration));
+                acceleration = RotateWorldAccel(rotated, static_cast<const Quaternion &>(owner->GetOrientation()),
+                                                params.worldAxisAcceleration);
             }
             else
             {
@@ -903,8 +914,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                                 {
                                     NxShape *target = *shape;
                                     Math::Vector4f point;
-                                    spawnPosition = *reinterpret_cast<const Vector3f *>(
-                                        actor->GetRandomPointInShape(&point.x, target));
+                                    spawnPosition = AsVector3fRef(actor->GetRandomPointInShape(&point.x, target));
                                 }
                                 SpawnParticle(&spawnPosition, &spawnDirection, &context, it->useNormalForVelocity);
                             }
@@ -955,6 +965,21 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         Fill();
 }
 
+static __forceinline void *AsBufferPtr(unsigned int handle)
+{
+    return reinterpret_cast<void *>(handle);
+}
+
+static __forceinline Math::Vector4f &AsColorVec4(Math::PointUA4f &c)
+{
+    return reinterpret_cast<Math::Vector4f &>(c);
+}
+
+static __forceinline const Math::PointUA4f &AsAgeColorMul(const float *m)
+{
+    return *reinterpret_cast<const Math::PointUA4f *>(m);
+}
+
 template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDrawBatch(void *vertexDeclaration)
 {
     ReleaseDrawBatch();
@@ -963,14 +988,14 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDr
     if (unk510 == 0)
     {
         ParticleVertexPool *pool = g_particleStandardVertexPool;
-        vb = reinterpret_cast<void *>(pool->vertexBuffer);
-        ib = reinterpret_cast<void *>(pool->indexBuffer);
+        vb = AsBufferPtr(pool->vertexBuffer);
+        ib = AsBufferPtr(pool->indexBuffer);
     }
     else
     {
         ParticleVertexPool *pool = g_particleTangentVertexPool;
-        vb = reinterpret_cast<void *>(pool->vertexBuffer);
-        ib = reinterpret_cast<void *>(pool->indexBuffer);
+        vb = AsBufferPtr(pool->vertexBuffer);
+        ib = AsBufferPtr(pool->indexBuffer);
     }
     D3DDriver::VertexStreamBinding elem;
     int stride = GetVertexStride();
@@ -1173,6 +1198,15 @@ static __forceinline void SetActorRadius(PhysicsSpriteParticle &particle, float 
     particle.SetActorRadius(radius);
 }
 
+static __forceinline void SetTangentVertex(ParticleVertexTangent &vertex, const Vector3 &pos, const Math::Float4 &uv,
+                                           unsigned int packed, const Vector3f &tangent, const Vector3f &binormal,
+                                           const Vector3f &normal)
+{
+    vertex.SetParticleVertexTangent(pos, uv, packed, reinterpret_cast<const Vector3 &>(tangent),
+                                    reinterpret_cast<const Vector3 &>(binormal),
+                                    reinterpret_cast<const Vector3 &>(normal));
+}
+
 } // namespace
 // One quad per particle, facing along its two axes, in the standard vertex format.
 template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuadsStandardVertex()
@@ -1204,7 +1238,7 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
             drawBatch->SetVertexCount((quads * 2) * 2);
             float viewScale = owner->GetScale();
             ECBase::ECDynArray<AgeMapKey> *ageMap = &emitterBlueprint->ageMap;
-            Math::PointUA4f colourMul = *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier);
+            Math::PointUA4f colourMul = AsAgeColorMul(params.ageMapColorMultiplier);
             float mulX = params.ageMapScaleXMultiplier;
             float mulY = params.ageMapScaleYMultiplier;
             float alpha = distanceFade * opacity;
@@ -1217,12 +1251,12 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
                 emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, ageMap, percent, colourMul, mulX, mulY,
                                                  size);
                 colour.w = colour.w * alpha;
-                reinterpret_cast<Math::Vector4f &>(colour).Saturate();
+                AsColorVec4(colour).Saturate();
                 unsigned int packed = PackParticleColor(colour);
                 scaleX = scaleX * viewScale;
                 scaleY = scaleY * viewScale;
-                Vector3f right = reinterpret_cast<const Vector3f &>(particle.axisA) * (scaleX * viewScale);
-                Vector3f up = reinterpret_cast<const Vector3f &>(particle.axisB) * (viewScale * scaleY);
+                Vector3f right = AsVector3fRef(particle.axisA) * (scaleX * viewScale);
+                Vector3f up = AsVector3fRef(particle.axisB) * (viewScale * scaleY);
                 Vector3f position(particle.position);
                 Vector3f lower(F32vec4(position.simd) - F32vec4(up.simd));
                 Vector3f upper(F32vec4(position.simd) + F32vec4(up.simd));
@@ -1311,17 +1345,16 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
                     T &particle = particles[i];
                     float size = particle.scale;
                     float percent = PercentLifeElapsed(particle);
-                    emitterBlueprint->EvaluateAgeMap(
-                        colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, percent,
-                        *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier),
-                        params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, size);
+                    emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, &emitterBlueprint->ageMap, percent,
+                                                     AsAgeColorMul(params.ageMapColorMultiplier),
+                                                     params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier,
+                                                     size);
                     colour.w = colour.w * alpha;
-                    reinterpret_cast<Math::Vector4f &>(colour).Saturate();
-                    *reinterpret_cast<Math::Float4 *>(&colour) =
-                        reinterpret_cast<Math::Vector4f &>(colour).Scaled(255.0f);
+                    AsColorVec4(colour).Saturate();
+                    *reinterpret_cast<Math::Float4 *>(&colour) = AsColorVec4(colour).Scaled(255.0f);
                     unsigned int packed = PackScaledColor(colour);
-                    Vector3f right = reinterpret_cast<const Vector3f &>(particle.axisA) * scaleX;
-                    Vector3f up = reinterpret_cast<const Vector3f &>(particle.axisB) * scaleY;
+                    Vector3f right = Vector3f(particle.axisA) * scaleX;
+                    Vector3f up = Vector3f(particle.axisB) * scaleY;
                     Vector3f position(particle.position);
                     Vector3f lower(F32vec4(position.simd) - F32vec4(up.simd));
                     Vector3f upper(F32vec4(position.simd) + F32vec4(up.simd));
@@ -1330,25 +1363,29 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
                     particle.GetAxisB(binormal);
                     particle.GetNormal(normal);
                     uv0.z = flip;
-                    Vector3f corner(F32vec4(lower.simd) - F32vec4(right.simd));
-                    vertices[0].SetParticleVertexTangent(
-                        reinterpret_cast<Vector3 &>(corner), uv0, packed, reinterpret_cast<Vector3 &>(tangent),
-                        reinterpret_cast<Vector3 &>(binormal), reinterpret_cast<Vector3 &>(normal));
+                    struct __declspec(align(16)) CornerVec : Vector3
+                    {
+                        float w;
+                        __forceinline CornerVec(__m128 m)
+                        {
+                            _mm_store_ps(&x, m);
+                        }
+                        __forceinline void Set(__m128 m)
+                        {
+                            _mm_store_ps(&x, m);
+                        }
+                    };
+                    CornerVec corner(F32vec4(lower.simd) - F32vec4(right.simd));
+                    SetTangentVertex(vertices[0], corner, uv0, packed, tangent, binormal, normal);
                     uv1.z = flip;
-                    corner.simd = F32vec4(lower.simd) + F32vec4(right.simd);
-                    vertices[1].SetParticleVertexTangent(
-                        reinterpret_cast<Vector3 &>(corner), uv1, packed, reinterpret_cast<Vector3 &>(tangent),
-                        reinterpret_cast<Vector3 &>(binormal), reinterpret_cast<Vector3 &>(normal));
+                    corner.Set(F32vec4(lower.simd) + F32vec4(right.simd));
+                    SetTangentVertex(vertices[1], corner, uv1, packed, tangent, binormal, normal);
                     uv2.z = flip;
-                    corner.simd = F32vec4(upper.simd) + F32vec4(right.simd);
-                    vertices[2].SetParticleVertexTangent(
-                        reinterpret_cast<Vector3 &>(corner), uv2, packed, reinterpret_cast<Vector3 &>(tangent),
-                        reinterpret_cast<Vector3 &>(binormal), reinterpret_cast<Vector3 &>(normal));
-                    corner.simd = F32vec4(upper.simd) - F32vec4(right.simd);
+                    corner.Set(F32vec4(upper.simd) + F32vec4(right.simd));
+                    SetTangentVertex(vertices[2], corner, uv2, packed, tangent, binormal, normal);
+                    corner.Set(F32vec4(upper.simd) - F32vec4(right.simd));
                     uv3.z = flip;
-                    vertices[3].SetParticleVertexTangent(
-                        reinterpret_cast<Vector3 &>(corner), uv3, packed, reinterpret_cast<Vector3 &>(tangent),
-                        reinterpret_cast<Vector3 &>(binormal), reinterpret_cast<Vector3 &>(normal));
+                    SetTangentVertex(vertices[3], corner, uv3, packed, tangent, binormal, normal);
                     float larger = scaleX > scaleY ? scaleX : scaleY;
                     margin = margin > larger ? margin : larger;
                     highest.v = _mm_max_ps(highest.v, position.simd);

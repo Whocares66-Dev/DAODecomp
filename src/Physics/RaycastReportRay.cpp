@@ -16,6 +16,8 @@ unsigned int __cdecl GetActorObjectId(NxActor *actor); // 0x0081C970
 NxVec3 __cdecl ToNxVec3(const float *v);               // 0x00837A40
 } // namespace Physics
 
+#define FromNxVec3(v) (reinterpret_cast<Vector3f(__cdecl *)(const NxVec3 &)>(&Physics::ToNxVec3)(v))
+
 static __forceinline void SetRayHitPoint(Math::CollisionOutputParameter &out, const Vector3f &v)
 {
     out.point.x = v.x;
@@ -59,8 +61,8 @@ bool Physics::RaycastReportRay::onHit(const NxRaycastHit &hit)
             record->ownerSimulatable = value;
             record->writtenFields |= 8;
         }
-        SetRayHitPoint(*record, reinterpret_cast<Vector3f(__cdecl *)(const NxVec3 &)>(&ToNxVec3)(hit.worldImpact));
-        SetRayHitNormal(*record, reinterpret_cast<Vector3f(__cdecl *)(const NxVec3 &)>(&ToNxVec3)(hit.worldNormal));
+        SetRayHitPoint(*record, FromNxVec3(hit.worldImpact));
+        SetRayHitNormal(*record, FromNxVec3(hit.worldNormal));
         unsigned mask = hit.shape->getGroupsMask().bits0;
         record->collisionMask = mask;
         record->writtenFields |= 4;

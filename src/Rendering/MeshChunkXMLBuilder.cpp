@@ -1269,16 +1269,17 @@ namespace GraphicsStructures
 // FUNCTION: 0x00580FB0
 int __cdecl ParseVertexElement(const wchar_t *text, int declType, unsigned char *out)
 {
+    float *floatOut = reinterpret_cast<float *>(out);
     switch (declType)
     {
     case 0:
-        return ParseFloatList(text, reinterpret_cast<float *>(out), 1);
+        return ParseFloatList(text, floatOut, 1);
     case 1:
-        return ParseFloatList(text, reinterpret_cast<float *>(out), 2);
+        return ParseFloatList(text, floatOut, 2);
     case 2:
-        return ParseFloatList(text, reinterpret_cast<float *>(out), 3);
+        return ParseFloatList(text, floatOut, 3);
     case 3:
-        return ParseFloatList(text, reinterpret_cast<float *>(out), 4);
+        return ParseFloatList(text, floatOut, 4);
     case 4:
         return ParseVertexD3DColor(const_cast<wchar_t *>(text), out);
     case 5:
@@ -1462,8 +1463,8 @@ void GraphicsStructures::MeshXMLBuilder::Finish()
             if (indexBytes > 0)
             {
                 Graphics::GraphicsDriver *__restrict driver = model.Get()->driver;
-                model.Get()->deviceBuffer1 = reinterpret_cast<Graphics::RenderStream *>(
-                    driver->CreateIndexStream(indices, indexBytes, 2, model.Get()->indexFormat));
+                model.Get()->deviceBuffer1 =
+                    driver->CreateIndexStream(indices, indexBytes, 2, model.Get()->indexFormat);
             }
             else
             {
@@ -1499,12 +1500,12 @@ void GraphicsStructures::MeshChunkXMLBuilder::WriteChunkHeader()
     value = 0;
     WriteDwordField(fr, 0x1f45, &value);
 
-    WriteDwordField(fr, 0x1f46, &reinterpret_cast<const MeshChunk *>(meshChunk)->vertexByteOffset);
+    WriteDwordField(fr, 0x1f46, &static_cast<const MeshChunk *>(meshChunk)->vertexByteOffset);
     WriteDwordField(fr, 0x1f47, (const unsigned int *)((char *)meshChunk + 0x48));
     WriteDwordField(fr, 0x1f48, (const unsigned int *)((char *)meshChunk + 0x4c));
-    WriteDwordField(fr, 0x1f49, &reinterpret_cast<const MeshChunk *>(meshChunk)->startIndex);
+    WriteDwordField(fr, 0x1f49, &static_cast<const MeshChunk *>(meshChunk)->startIndex);
 
-    value = reinterpret_cast<const MeshChunk *>(meshChunk)->instanceCount;
+    value = static_cast<const MeshChunk *>(meshChunk)->instanceCount;
     WriteDwordField(fr, 0x1f62, &value);
 }
 

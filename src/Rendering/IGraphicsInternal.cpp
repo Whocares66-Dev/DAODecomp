@@ -1037,11 +1037,15 @@ void Eclipse::IGraphicsInternal::RenderScene(Graphics::ISceneInstance *scene)
     scene58 = old;
 }
 
+static __forceinline int PtrAsInt(const void *p)
+{
+    return reinterpret_cast<int>(p);
+}
+
 // FUNCTION: 0x00527E90
 void Eclipse::IGraphicsInternal::PresentRect(void *a, void *b, void *c, void *d, void *e)
 {
-    renderer->PresentSurfaceRect(reinterpret_cast<int>(a), reinterpret_cast<int>(b), reinterpret_cast<int>(c),
-                                 reinterpret_cast<int>(d), reinterpret_cast<int>(e));
+    renderer->PresentSurfaceRect(PtrAsInt(a), PtrAsInt(b), PtrAsInt(c), PtrAsInt(d), PtrAsInt(e));
 }
 
 // FUNCTION: 0x00527EA0
@@ -1087,7 +1091,7 @@ void Eclipse::IGraphicsInternal::RequestScreenshot(void *request, bool deferred,
         screenshotName = screenshot.name;
         f148 = screenshot.imageFormat;
         f14C = screenshot.captureMode;
-        f150 = reinterpret_cast<int>(screenshot.imageInfo);
+        f150 = PtrAsInt(screenshot.imageInfo);
         hideInterface = hideInterfaceArg;
     }
     else
@@ -1127,9 +1131,9 @@ void Eclipse::IGraphicsInternal::SetFrameEffectsEnabled(bool enabled)
 void Eclipse::IGraphicsInternal::ForwardToRenderers(void *x)
 {
     if (renderer != 0)
-        renderer->CollectResourceFootprint(reinterpret_cast<int>(x));
+        renderer->CollectResourceFootprint(PtrAsInt(x));
     if (overlay60 != 0)
-        overlay60->CollectResourceFootprint(reinterpret_cast<int>(x));
+        overlay60->CollectResourceFootprint(PtrAsInt(x));
 }
 
 // FUNCTION: 0x00528090
@@ -1179,25 +1183,17 @@ void *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void *names, void *a2
 // FUNCTION: 0x00528380
 void *GuiMovieSet::Advance(void *iterator)
 {
-    GuiMovieAdvanceIterator *state = (GuiMovieAdvanceIterator *)iterator;
-    DAO_WStringMultimapTree::const_iterator *it = &state->position;
-    if (state->valid != 0)
+    std::pair<Set::const_iterator, bool> *state = static_cast<std::pair<Set::const_iterator, bool> *>(iterator);
+    if (state->second)
     {
-        it->_Inc();
-        void *head = reinterpret_cast<void **>(this)[1];
-        if (it->_Mycont == 0 || it->_Mycont != (std::_Container_base *)this)
-            _invalid_parameter_noinfo();
-        if ((void *)it->_Mynode() == head)
+        ++state->first;
+        if (state->first == movies.end())
         {
-            state->valid = 0;
+            state->second = false;
         }
         else
         {
-            if (it->_Mycont == 0)
-                _invalid_parameter_noinfo();
-            if (it->_Mynode() == reinterpret_cast<void *const *>(it->_Mycont)[1])
-                _invalid_parameter_noinfo();
-            return (char *)it->_Mynode() + 0xc;
+            return const_cast<GuiMovie **>(&*state->first);
         }
     }
     return unkC;
@@ -1791,7 +1787,7 @@ bool Eclipse::IGraphicsInternal::StartRenderer(unsigned window, unsigned width, 
                                  &ECBase::ECString(L"MainRenderTexture"), width, height, 0, 0x21, 1, 1, 0, false);
 
     GraphicsStructures::Font *font = renderer->consoleFont;
-    GraphicsStructures::InitializePrimitives(directDriver, reinterpret_cast<int>(font), 0xf);
+    GraphicsStructures::InitializePrimitives(directDriver, PtrAsInt(font), 0xf);
     SetClearFlags(renderer, 3);
 
     DisplaySettings settings = directDriver->GetDisplaySettings();

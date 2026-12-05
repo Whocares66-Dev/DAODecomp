@@ -346,6 +346,16 @@ int Animation::ModelAnimation::FindEventIndex(double t)
     return result;
 }
 
+static __forceinline char *ImageDataAt(Gff4::ImageHeader *image, unsigned int raw)
+{
+    return reinterpret_cast<char *>(image) + image->dataBase + raw;
+}
+
+static __forceinline unsigned int ImageAddr(Gff4::ImageHeader *image)
+{
+    return reinterpret_cast<unsigned int>(image);
+}
+
 // Points list at the list a struct field names, or empties it.
 static __forceinline void ResolveList(Gff4::ListReader &list, const Gff4::StructReader &reader,
                                       const Gff4::Field *field)
@@ -355,8 +365,8 @@ static __forceinline void ResolveList(Gff4::ListReader &list, const Gff4::Struct
     {
         unsigned int type = static_cast<unsigned short>(field->typeWord);
         Gff4::ImageHeader *image = reader.image;
-        list.base = reinterpret_cast<char *>(image) + image->dataBase + raw;
-        list.imageAddress = reinterpret_cast<unsigned int>(image);
+        list.base = ImageDataAt(image, raw);
+        list.imageAddress = ImageAddr(image);
         list.imageSize = reader.imageSize;
         list.elementType = type;
     }
@@ -377,8 +387,8 @@ static __forceinline Gff4::ListReader ResolveList(const Gff4::StructReader &read
     {
         Gff4::ImageHeader *image = reader.image;
         list.elementType = static_cast<unsigned short>(field->typeWord);
-        list.base = reinterpret_cast<char *>(image) + image->dataBase + raw;
-        list.imageAddress = reinterpret_cast<unsigned int>(image);
+        list.base = ImageDataAt(image, raw);
+        list.imageAddress = ImageAddr(image);
         list.imageSize = reader.imageSize;
     }
     else
