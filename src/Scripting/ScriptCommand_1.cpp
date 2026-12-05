@@ -411,34 +411,6 @@ class InventoryFlagsGuard
     unsigned int saved;
 };
 
-// The inline message lifetime in this command tears down the Message base
-// directly.
-class CraftingMessageScope;
-
-class CraftingMessageScope
-{
-  public:
-    __forceinline CraftingMessageScope(const int &value)
-    {
-        int requestedMode = value;
-        ShowCraftingGUIMessage *message = new (this) ShowCraftingGUIMessage;
-        message->craftingSkillId = requestedMode;
-    }
-
-    ~CraftingMessageScope()
-    {
-        static_cast<Messages::Message *>(get())->Message::~Message();
-    }
-
-    __forceinline ShowCraftingGUIMessage *get()
-    {
-        return reinterpret_cast<ShowCraftingGUIMessage *>(storage);
-    }
-
-  private:
-    unsigned int storage[sizeof(ShowCraftingGUIMessage) / sizeof(unsigned int)];
-};
-
 static __forceinline unsigned int ReadObjectId(const volatile int &id)
 {
     return id;
@@ -587,24 +559,10 @@ static __forceinline int StackPushString(const ECBase::ECString &s)
     return g_pVirtualMachine->StackPushString(const_cast<ECBase::ECString *>(&s));
 }
 
-static __forceinline Vector3 *AsVector3(Math::Vector4f *v)
-{
-    return reinterpret_cast<Vector3 *>(v);
-}
-
 static __forceinline const Vector3 *AsConstVector3(const Math::Vector4f *v)
 {
     return reinterpret_cast<const Vector3 *>(v);
 }
-
-struct RawScriptVariableKey
-{
-    unsigned storage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
-    __forceinline ScriptVariableKey &ref()
-    {
-        return *reinterpret_cast<ScriptVariableKey *>(storage);
-    }
-};
 
 extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 
@@ -1592,8 +1550,8 @@ int ScriptCommand::VECTORTOANGLE(int, int)
     v.z = 0.0f;
     if (g_pVirtualMachine->StackPopVector(&v.x) == 0)
         return Scripting::VMError::StackUnderflow;
-    Vector3 *p = Vector3::Normalized(AsVector3(&n), AsConstVector3(&v));
-    v.v = _mm_load_ps(&p->x);
+    Math::Vector4f *p = Vector3::Normalized(&n, &v);
+    v.v = p->v;
     float angle = Vector3::ToAngle(*AsConstVector3(&v));
     if (g_pVirtualMachine->StackPushFloat(angle) != 0)
         return 0;
@@ -2298,7 +2256,7 @@ int ScriptCommand::GETAREAFROMLOCATION(int, int)
         return VMError::StackOverflow;
     if (obj == 0)
         return 0;
-    delete reinterpret_cast<CScriptLocation *>(obj);
+    delete static_cast<CScriptLocation *>(obj);
     return 0;
 }
 

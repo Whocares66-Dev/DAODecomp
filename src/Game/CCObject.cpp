@@ -366,36 +366,40 @@ bool CCObject::OnAnimationEvent(void *event, bool skip)
         AnimEventGameSpeed = 0x21,
         AnimEventVFXInstant = 0x26,
     };
-    unsigned char result = 0;
+    union {
+        unsigned char byte;
+        bool flag;
+    } result;
+    result.byte = 0;
     if (!skip)
     {
         switch (*(int *)event)
         {
         case AnimEventBlendStart:
-            result = OnAnimEventBlendStart(event);
+            result.byte = OnAnimEventBlendStart(event);
             break;
         case AnimEventAnimationDone:
-            result = OnAnimEventAnimationDone(event);
+            result.byte = OnAnimEventAnimationDone(event);
             break;
         case AnimEventProjectileLoad:
             OnAnimEventProjectileLoad();
-            result = 1;
+            result.byte = 1;
             break;
         case AnimEventProjectileLaunch:
-            result = RaiseProjectileLaunched(event);
+            result.byte = RaiseProjectileLaunched(event);
             break;
         case AnimEventDetonateEmitter:
-            result = OnAnimEventDetonateEmitter(event);
+            result.byte = OnAnimEventDetonateEmitter(event);
             break;
         case AnimEventGameSpeed:
-            result = OnAnimEventGameSpeed(event);
+            result.byte = OnAnimEventGameSpeed(event);
             break;
         case AnimEventVFXInstant:
-            result = OnAnimEventVFXInstant(event);
+            result.byte = OnAnimEventVFXInstant(event);
             break;
         }
     }
-    return *reinterpret_cast<const bool *>(&result);
+    return result.flag;
 }
 
 // From src/Game/0x00694FC0_CCObject_HasAnimationModel.cpp
@@ -504,7 +508,12 @@ void CCObject::SetModelRoom()
 // FUNCTION: 0x006951C0
 bool CCObject::GetShownInRoom()
 {
-    return *reinterpret_cast<const bool *>(&shownInRoom);
+    union {
+        unsigned char byte;
+        bool flag;
+    } v;
+    v.byte = shownInRoom;
+    return v.flag;
 }
 
 // From src/Game/0x006951D0_CCObject_ResetFade.cpp
@@ -621,7 +630,12 @@ float CCObject::PersonalSpaces(int *param_1, int *param_2)
 // FUNCTION: 0x00695360
 void CCObject::RemoveVfx(int handle, int immediate)
 {
-    VfxManager::Get()->Remove(handle, *reinterpret_cast<const bool *>(&immediate));
+    union {
+        int i;
+        bool flag;
+    } v;
+    v.i = immediate;
+    VfxManager::Get()->Remove(handle, v.flag);
 }
 
 // From src/Game/0x00695380_CCObject_SetAnimationPaused.cpp
@@ -2050,8 +2064,12 @@ void CCObject::UpdateControlledRoom()
 // FUNCTION: 0x00697970
 void CCObject::SetMapNoteVisible(unsigned char visible)
 {
-    unsigned char *p = reinterpret_cast<unsigned char *>(mapNoteVisibleAttribute.GetValueAddress());
-    *p = visible;
+    union {
+        unsigned char byte;
+        bool flag;
+    } v;
+    v.byte = visible;
+    *mapNoteVisibleAttribute.GetValueAddress() = v.flag;
     mapNoteVisibleAttribute.NotifyObservers();
 }
 
@@ -3479,7 +3497,7 @@ void CCObject::AppendModelObjects(std::vector<GraphicsStructures::Object *> *out
 {
     if (CCObject::GetCurrentModel())
     {
-        GraphicsStructures::Object *model = reinterpret_cast<GraphicsStructures::Object *>(CCObject::GetCurrentModel());
+        GraphicsStructures::Object *model = static_cast<GraphicsStructures::Object *>(CCObject::GetCurrentModel());
         outVector->push_back(model);
     }
 }
@@ -3619,14 +3637,18 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
     destroyable = gff->ReadFieldBYTE(handle, "IsDestroyable", &success, destroyable) != 0;
     plot = gff->ReadFieldBYTE(handle, "Plot", &success, plot) != 0;
     immortal = gff->ReadFieldBYTE(handle, "Immortal", &success, (unsigned char)immortal);
-    unsigned eventScripts, item;
+    union {
+        int i;
+        unsigned u;
+    } eventScripts;
+    unsigned item;
     // GetList fills this opaque 20-byte GFF3 list handle.
     struct
     {
         char bytes[20];
     } list;
-    gff->GetStruct(reinterpret_cast<int *>(&eventScripts), handle, "EventScripts");
-    gff->GetList(&list, &eventScripts, "EnabledEvents");
+    gff->GetStruct(&eventScripts.i, handle, "EventScripts");
+    gff->GetList(&list, &eventScripts.u, "EnabledEvents");
     int i = 0;
     while (i < static_cast<int>(gff->GetListCount(&list)))
     {
@@ -3637,7 +3659,7 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
         disabledEvents.insert(it, id);
         ++i;
     }
-    gff->GetList(&list, &eventScripts, "EventListeners");
+    gff->GetList(&list, &eventScripts.u, "EventListeners");
     for (i = 0; i < static_cast<int>(gff->GetListCount(&list)); ++i)
     {
         gff->GetListElement(&item, &list, i);
@@ -3703,15 +3725,14 @@ static __forceinline void PlayNamed(CCObject *self, unsigned int anim, float spe
     self->PlayOnAnimBase(anim, speed, blend, 0.0f, (ECBase::ECString *)&name1, (ECBase::ECString *)&name2, 1);
 }
 
-// NONMATCHING: 483 bytes differ; VC8 keeps blend in st(0) and pushes it before AnimationStepLength when BlendLength (0x00694FE0) is in the same TU (620 vs 619 bytes)
 // FUNCTION: 0x0069B3D0
 void CCObject::Play(int animId, float speed, float blend, unsigned char flag)
 {
     if (blend <= -2.0f)
     {
         int iVar3 = ((CCCreature *)this)->AnimationStepLength(animId);
-        iVar3 = BlendLength(iVar3, blend);
-        blend = (float)(1000.0 / iVar3);
+        int b = BlendLength(iVar3, blend);
+        blend = (float)(1000.0 / b);
     }
     if (GdaTables::AnimTypeHasFlag(animId, 2) != 1)
     {
