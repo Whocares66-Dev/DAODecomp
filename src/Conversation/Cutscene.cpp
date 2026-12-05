@@ -5844,10 +5844,14 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
     }
 }
 
-EC::Cutscene::Actor::ActionFrameBufferEffect::Key EC::Cutscene::Actor::ActionFrameBufferEffect::s_emptyKey;
+// FUNCTION: 0x00AD3300 `dynamic initializer for 'EC::Cutscene::Actor::ActionFrameBufferEffect::s_emptyKey''
+EC::Cutscene::Actor::ActionFrameBufferEffect::Key EC::Cutscene::Actor::ActionFrameBufferEffect::s_emptyKey =
+    EC::Cutscene::Actor::ActionFrameBufferEffect::Key();
 
+// FUNCTION: 0x00AD3320 `dynamic initializer for 'EC::Cutscene::Actor::ActionFrameBufferEffect::s_emptyParameter''
 EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue
-    EC::Cutscene::Actor::ActionFrameBufferEffect::s_emptyParameter;
+    EC::Cutscene::Actor::ActionFrameBufferEffect::s_emptyParameter =
+        EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue();
 
 // FUNCTION: 0x007DC0D0
 EC::Cutscene::Actor::ActionSpeakLine::ActionSpeakLine(Gff4::StructReader *reader, Actor *owner) : Action(reader, owner)

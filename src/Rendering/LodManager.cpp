@@ -18,6 +18,7 @@
 #include "Math/Vector4f.h"
 #include "GameModeController.h"
 #include <math.h>
+#pragma intrinsic(sqrt)
 
 static __forceinline float StoreCost(volatile float *out, float value)
 {
@@ -33,6 +34,9 @@ const int g_modelLodOrder[4][4] = {
 };
 float g_objectShowDistance = 60.0f;
 extern float g_creatureShowDistance;
+
+// FUNCTION: 0x00AD0720 `dynamic initializer for 'LodManager::s_defaultEntry''
+LodManager::DistanceEntry LodManager::s_defaultEntry;
 
 extern "C" unsigned long __stdcall GetTickCount();
 
@@ -106,7 +110,10 @@ bool LodManager::UpdateOrigin()
     return result;
 }
 
-static float s_sizeDivisor = static_cast<float>(sqrt(3.552500009536743));
+#pragma bss_seg(push, ".bss$lod")
+// FUNCTION: 0x00AD06E0 `dynamic initializer for 's_sizeDivisor''
+static float s_sizeDivisor = sqrtf(3.5525f);
+#pragma bss_seg(pop)
 
 // FUNCTION: 0x006170F0
 float LodManager::BandDistance(CCObject *obj, bool flag)
@@ -644,5 +651,3 @@ void LodManager::UpdateObjectBand(unsigned int id)
         lists[band].push_back(buf);
     }
 }
-
-LodManager::DistanceEntry LodManager::s_defaultEntry;

@@ -51,6 +51,8 @@ namespace Renderer
 {
 // The filter quads' render context (0x00C1E930), this file's global: constructed at startup by the initializer
 // table (0x00ACE530; its constructor stores the matrices with movaps: 16-aligned)
+// FUNCTION: 0x00ACE530 Renderer::`dynamic initializer for 's_renderContext''
+// FUNCTION: 0x00AD5410 Renderer::`dynamic atexit destructor for 's_renderContext''
 RenderContext s_renderContext;
 } // namespace Renderer
 

@@ -22,4 +22,14 @@ template <class T> class TemplateConsoleFunc : public ConsoleFunc
     bool flag;  // +0x24
 };
 template <class T> ECBase::ECString TemplateConsoleFunc<T>::s_result;
+
+bool AddTemplateFunction(const wchar_t *(*func)(const wchar_t *), const ECBase::ECString &name);
+
+struct TemplateFunctionRegistrar
+{
+    __forceinline TemplateFunctionRegistrar(const wchar_t *(*func)(const wchar_t *), const ECBase::ECString &name)
+    {
+        AddTemplateFunction(func, name);
+    }
+};
 } // namespace Console

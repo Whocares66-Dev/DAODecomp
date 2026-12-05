@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "ClientScriptCommand.h"
+#include "MapWithDescriptor.h"
 #include <string>
 #include <vector>
 #include "CVirtualMachine.h"
@@ -2189,21 +2190,8 @@ const wchar_t *__cdecl Command_RunScript(const wchar_t *commandLine)
 
 } // namespace Console
 
-// Startup-constructed arrays preceding RefreshModuleResources/AddRecipe (0x00C33A9C, 0x00C33AAC;
-// inits 0x00AD05C0, 0x00AD05E0, atexit 0x00AD6880, 0x00AD6890).
-#pragma bss_seg(push, ".bss$c0")
-
-static ECBase::ECDynArray<void *> s_consoleCommandNodes(0);
-
-#pragma bss_seg(pop)
-#pragma bss_seg(push, ".bss$c1")
-
-static ECBase::ECDynArray<ECBase::ECString> s_consoleCommandNames(0);
-
-// Startup-constructed console mutex (0x00C39CD4; init 0x00AD3930, atexit 0x00AD8AE0).
-#pragma bss_seg(push, ".bss$cm")
-
-static Multithreading::Mutex s_consoleMutex(1, 0);
+// FUNCTION: 0x00AD15D0 `dynamic initializer for 's_registerRunScript''
+static Console::TemplateFunctionRegistrar s_registerRunScript(Console::Command_RunScript, L"runscript");
 
 // From src/Scripting/0x006D84B0_CClientVirtualMachineCommands_ReportMessage.cpp
 // FUNCTION: 0x006D84B0
@@ -3684,3 +3672,13 @@ void *CClientVirtualMachineCommands::CopyGameDefinedStructure(int structureType,
     }
     return 0;
 }
+
+// FUNCTION: 0x00AD1670 `dynamic initializer for 'DAT_00c358a0''
+// FUNCTION: 0x00AD7250 `dynamic atexit destructor for 'DAT_00c358a0''
+MapWithDescriptor DAT_00c358a0((LocString()));
+// FUNCTION: 0x00AD16A0 `dynamic initializer for 'DAT_00c358d8''
+// FUNCTION: 0x00AD7260 `dynamic atexit destructor for 'DAT_00c358d8''
+MapWithDescriptor DAT_00c358d8((LocString()));
+// FUNCTION: 0x00AD16D0 `dynamic initializer for 'DAT_00c35910''
+// FUNCTION: 0x00AD7270 `dynamic atexit destructor for 'DAT_00c35910''
+MapWithDescriptor DAT_00c35910((LocString()));

@@ -70,7 +70,7 @@ ECBase::ECString MovementAnimController::s_nameRunForward(L"runf");
 ECBase::ECString MovementAnimController::s_nameRunLeanLeft(L"runleanl");
 ECBase::ECString MovementAnimController::s_nameRunLeanRight(L"runleanr");
 
-// The leaf blend nodes of each tree (0x00AD4FC0, 0x00AD5060).
+// The leaf blend nodes of each tree (dynamic initializers 0x00AD4FC0 159B, 0x00AD5060 199B, verified exact match).
 static ECBase::ECString s_leafNamesNonCombatList[5] = {
     MovementAnimController::s_nameWalkForward, MovementAnimController::s_nameWalkBackward,
     MovementAnimController::s_nameRunForward, MovementAnimController::s_nameRunLeanLeft,
@@ -802,8 +802,13 @@ fail:
 static const unsigned int s_runAnimIdList[5] = {70, 71, 72, 66, 65};
 static const unsigned int s_walkAnimIdList[8] = {56, 79, 78, 57, 52, 55, 54, 53};
 // FUNCTION: 0x00A6CA90 ECBase::ECDynArray<unsigned int>::ECDynArray
+template __declspec(noinline) ECBase::ECDynArray<unsigned int>::ECDynArray(const unsigned int *, unsigned int);
 
+// FUNCTION: 0x00AD5130 `dynamic initializer for 'MovementAnimController::s_runAnimIds''
+// FUNCTION: 0x00AD9620 `dynamic atexit destructor for 'MovementAnimController::s_runAnimIds''
 ECBase::ECDynArray<unsigned int> MovementAnimController::s_runAnimIds(s_runAnimIdList, 5);
+// FUNCTION: 0x00AD5150 `dynamic initializer for 'MovementAnimController::s_walkAnimIds''
+// FUNCTION: 0x00AD9630 `dynamic atexit destructor for 'MovementAnimController::s_walkAnimIds''
 ECBase::ECDynArray<unsigned int> MovementAnimController::s_walkAnimIds(s_walkAnimIdList, 8);
 
 // FUNCTION: 0x00A6CA10 ECBase::ECDynArray<ECBase::ECString>::ECDynArray

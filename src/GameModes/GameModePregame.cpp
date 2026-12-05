@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "GameMode.h"
+#include "MapWithDescriptor.h"
 #include "TutorialControl.h"
 #include "GameModeData.h"
 #include "GameModeFlyCam.h"
@@ -547,3 +548,16 @@ bool GameModePregame::TakesData()
 {
     return 1;
 }
+
+// FUNCTION: 0x00AD0C30 `dynamic initializer for 'DAT_00c348cc''
+// FUNCTION: 0x00AD6D50 `dynamic atexit destructor for 'DAT_00c348cc''
+MapWithDescriptor DAT_00c348cc((LocString()));
+// FUNCTION: 0x00AD0C60 `dynamic initializer for 'DAT_00c34904''
+// FUNCTION: 0x00AD6D60 `dynamic atexit destructor for 'DAT_00c34904''
+MapWithDescriptor DAT_00c34904((LocString()));
+// FUNCTION: 0x00AD0C90 `dynamic initializer for 'DAT_00c3493c''
+// FUNCTION: 0x00AD6D70 `dynamic atexit destructor for 'DAT_00c3493c''
+MapWithDescriptor DAT_00c3493c((LocString()));
+// FUNCTION: 0x00AD0CC0 `dynamic initializer for 'DAT_00c34974''
+// FUNCTION: 0x00AD6D80 `dynamic atexit destructor for 'DAT_00c34974''
+MapWithDescriptor DAT_00c34974((LocString()));

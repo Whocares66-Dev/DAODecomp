@@ -1,4 +1,5 @@
 #include "CCParty.h"
+#include "MapWithDescriptor.h"
 #include "SmartData/Attribute.h"
 #include <vector>
 #include <intrin.h>
@@ -3572,3 +3573,16 @@ void *CCObject::AsEffectsHolder()
 {
     return static_cast<SEffectsHolder *>(this);
 }
+
+// FUNCTION: 0x00AD0810 `dynamic initializer for 'DAT_00c342dc''
+// FUNCTION: 0x00AD6BB0 `dynamic atexit destructor for 'DAT_00c342dc''
+MapWithDescriptor DAT_00c342dc((LocString()));
+// FUNCTION: 0x00AD0840 `dynamic initializer for 'DAT_00c34314''
+// FUNCTION: 0x00AD6BC0 `dynamic atexit destructor for 'DAT_00c34314''
+MapWithDescriptor DAT_00c34314((LocString()));
+// FUNCTION: 0x00AD0870 `dynamic initializer for 'DAT_00c3434c''
+// FUNCTION: 0x00AD6BD0 `dynamic atexit destructor for 'DAT_00c3434c''
+MapWithDescriptor DAT_00c3434c((LocString()));
+// FUNCTION: 0x00AD08A0 `dynamic initializer for 'DAT_00c34384''
+// FUNCTION: 0x00AD6BE0 `dynamic atexit destructor for 'DAT_00c34384''
+MapWithDescriptor DAT_00c34384((LocString()));

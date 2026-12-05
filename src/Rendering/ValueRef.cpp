@@ -554,6 +554,8 @@ extern float g_creatureShowDistance;
 
 typedef std::vector<Renderer::ShaderParameter> Parameters;
 
+// FUNCTION: 0x00ACE730 `dynamic initializer for 'g_viewState''
+// FUNCTION: 0x00AD54E0 `dynamic atexit destructor for 'g_viewState''
 Renderer::RenderContext g_viewState;
 
 namespace Renderer

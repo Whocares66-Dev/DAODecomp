@@ -6,6 +6,7 @@
 bool IsLogSuppressed();
 
 #include <xlocale>
+#include "MapWithDescriptor.h"
 #include "dao_vc8_intrin.h"
 #include <windows.h>
 #undef FindResource
@@ -2437,3 +2438,25 @@ bool GameModeCutscene::ShouldUpdateLod()
     Graphics::IMoviePlayer *player = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
     return !player->IsPlaying();
 }
+
+// FUNCTION: 0x00AD0ED0 `dynamic initializer for 'DAT_00c34e18''
+// FUNCTION: 0x00AD6F20 `dynamic atexit destructor for 'DAT_00c34e18''
+MapWithDescriptor DAT_00c34e18((LocString()));
+// FUNCTION: 0x00AD0F00 `dynamic initializer for 'DAT_00c34e50''
+// FUNCTION: 0x00AD6F30 `dynamic atexit destructor for 'DAT_00c34e50''
+MapWithDescriptor DAT_00c34e50((LocString()));
+// FUNCTION: 0x00AD0F30 `dynamic initializer for 'DAT_00c34e88''
+// FUNCTION: 0x00AD6F40 `dynamic atexit destructor for 'DAT_00c34e88''
+MapWithDescriptor DAT_00c34e88((LocString()));
+// FUNCTION: 0x00AD0F60 `dynamic initializer for 'DAT_00c34ec0''
+// FUNCTION: 0x00AD6F50 `dynamic atexit destructor for 'DAT_00c34ec0''
+MapWithDescriptor DAT_00c34ec0((LocString()));
+// FUNCTION: 0x00AD0FF0 `dynamic initializer for 'DAT_00c34f54''
+// FUNCTION: 0x00AD6F60 `dynamic atexit destructor for 'DAT_00c34f54''
+MapWithDescriptor DAT_00c34f54((LocString()));
+// FUNCTION: 0x00AD1020 `dynamic initializer for 'DAT_00c34f8c''
+// FUNCTION: 0x00AD6F70 `dynamic atexit destructor for 'DAT_00c34f8c''
+MapWithDescriptor DAT_00c34f8c((LocString()));
+// FUNCTION: 0x00AD1050 `dynamic initializer for 'DAT_00c34fc4''
+// FUNCTION: 0x00AD6F80 `dynamic atexit destructor for 'DAT_00c34fc4''
+MapWithDescriptor DAT_00c34fc4((LocString()));

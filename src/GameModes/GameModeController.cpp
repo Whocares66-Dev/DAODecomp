@@ -4,6 +4,7 @@
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 #include <windows.h>
+#include "MapWithDescriptor.h"
 #undef CreateDirectory
 #include <time.h>
 #include <new>
@@ -1631,3 +1632,16 @@ void GameModeController::RegisterClass()
 }
 
 ECBase::ECString GameModeController::s_screenshotPrefix(L"Screenshot");
+
+// FUNCTION: 0x00AD0A50 `dynamic initializer for 'DAT_00c34690''
+// FUNCTION: 0x00AD6CB0 `dynamic atexit destructor for 'DAT_00c34690''
+MapWithDescriptor DAT_00c34690((LocString()));
+// FUNCTION: 0x00AD0A80 `dynamic initializer for 'DAT_00c346c8''
+// FUNCTION: 0x00AD6CC0 `dynamic atexit destructor for 'DAT_00c346c8''
+MapWithDescriptor DAT_00c346c8((LocString()));
+// FUNCTION: 0x00AD0AB0 `dynamic initializer for 'DAT_00c34700''
+// FUNCTION: 0x00AD6CD0 `dynamic atexit destructor for 'DAT_00c34700''
+MapWithDescriptor DAT_00c34700((LocString()));
+// FUNCTION: 0x00AD0AE0 `dynamic initializer for 'DAT_00c34738''
+// FUNCTION: 0x00AD6CE0 `dynamic atexit destructor for 'DAT_00c34738''
+MapWithDescriptor DAT_00c34738((LocString()));

@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "GameMode.h"
+#include "MapWithDescriptor.h"
 #include "TutorialControl.h"
 #include "GameModeData.h"
 #include "GameModeFlyCam.h"
@@ -593,3 +594,7 @@ AnimationRequest::AnimationRequest()
     flag = 0;
     counter = 0;
 }
+
+// FUNCTION: 0x00AD1170 `dynamic initializer for 'DAT_00c35174''
+// FUNCTION: 0x00AD6FF0 `dynamic atexit destructor for 'DAT_00c35174''
+MapWithDescriptor DAT_00c35174((LocString()));

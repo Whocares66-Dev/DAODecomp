@@ -1,4 +1,5 @@
 #include "PlayerSteering.h"
+#include "MapWithDescriptor.h"
 typedef unsigned long DWORD;
 #include "Angle.h"
 #include "CCArea.h"
@@ -392,3 +393,16 @@ void PlayerSteering::Update(float dt)
 PlayerSteering::~PlayerSteering()
 {
 }
+
+// FUNCTION: 0x00AD2560 `dynamic initializer for 'DAT_00c371bc''
+// FUNCTION: 0x00AD7B00 `dynamic atexit destructor for 'DAT_00c371bc''
+MapWithDescriptor DAT_00c371bc((LocString()));
+// FUNCTION: 0x00AD2590 `dynamic initializer for 'DAT_00c371f4''
+// FUNCTION: 0x00AD7B10 `dynamic atexit destructor for 'DAT_00c371f4''
+MapWithDescriptor DAT_00c371f4((LocString()));
+// FUNCTION: 0x00AD25C0 `dynamic initializer for 'DAT_00c3722c''
+// FUNCTION: 0x00AD7B20 `dynamic atexit destructor for 'DAT_00c3722c''
+MapWithDescriptor DAT_00c3722c((LocString()));
+// FUNCTION: 0x00AD25F0 `dynamic initializer for 'DAT_00c37264''
+// FUNCTION: 0x00AD7B30 `dynamic atexit destructor for 'DAT_00c37264''
+MapWithDescriptor DAT_00c37264((LocString()));

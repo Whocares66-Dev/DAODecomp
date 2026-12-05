@@ -11,6 +11,9 @@ typedef ECBase::ECDynArray<RegistryHandler *> RegistrySlots;
 class MessageRegistry::Row : public RegistrySlots
 {
   public:
+    Row() : RegistrySlots(0)
+    {
+    }
     static RegistryHandler **__thiscall GetSlot(RegistrySlots &slots, unsigned int index);
     static RegistryHandler **first(const RegistrySlots &slots)
     {

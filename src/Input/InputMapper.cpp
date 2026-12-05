@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "InputMapper.h"
+#include "MapWithDescriptor.h"
 #include "InputWord.h"
 #include "InputCode.h"
 #include "Input/DeviceStates.h"
@@ -240,3 +241,7 @@ void InputMapper::Dispatch()
         }
     }
 }
+
+// FUNCTION: 0x00AD3F20 `dynamic initializer for 'DAT_00c3b4dc''
+// FUNCTION: 0x00AD8DA0 `dynamic atexit destructor for 'DAT_00c3b4dc''
+MapWithDescriptor DAT_00c3b4dc((LocString()));

@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "FloatyLayer.h"
+#include "MapWithDescriptor.h"
 #include "ObjectMap.h"
 #include "StatsFloaty.h"
 #include "MessageFloaty.h"
@@ -760,3 +761,16 @@ GUI::FloatyPool<OffscreenIndicatorFloaty> FloatyLayer::s_offscreenIndicatorFloat
 GUI::FloatyPool<DebugWorldSpaceTextFloaty> FloatyLayer::s_debugWorldSpaceTextFloatyPool(2);
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
+// FUNCTION: 0x00AD08D0 `dynamic initializer for 'DAT_00c343c8''
+// FUNCTION: 0x00AD6C50 `dynamic atexit destructor for 'DAT_00c343c8''
+MapWithDescriptor DAT_00c343c8((LocString()));
+// FUNCTION: 0x00AD0900 `dynamic initializer for 'DAT_00c34400''
+// FUNCTION: 0x00AD6C60 `dynamic atexit destructor for 'DAT_00c34400''
+MapWithDescriptor DAT_00c34400((LocString()));
+// FUNCTION: 0x00AD0930 `dynamic initializer for 'DAT_00c34438''
+// FUNCTION: 0x00AD6C70 `dynamic atexit destructor for 'DAT_00c34438''
+MapWithDescriptor DAT_00c34438((LocString()));
+// FUNCTION: 0x00AD0960 `dynamic initializer for 'DAT_00c34470''
+// FUNCTION: 0x00AD6C80 `dynamic atexit destructor for 'DAT_00c34470''
+MapWithDescriptor DAT_00c34470((LocString()));
