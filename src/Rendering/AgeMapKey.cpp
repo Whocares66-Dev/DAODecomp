@@ -551,27 +551,6 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateDistanceFade(float dt)
     }
 }
 
-// FUNCTION: 0x0053F380
-float GraphicsStructures::SpriteParticle::GetPercentLifeElapsed()
-{
-    float zero = 0.0f;
-    float r;
-    if (inverseLife == -1.0f)
-        r = zero;
-    else if (age < zero)
-        r = 1.0f;
-    else
-    {
-        float elapsed = age;
-        double p = elapsed * inverseLife;
-        if (p >= 1.0f)
-            r = 1.0f;
-        else
-            r = (float)p;
-    }
-    return r;
-}
-
 // Preserve the out-of-line axis vector accessors used by InitOrientation.
 #pragma inline_depth(0)
 #pragma inline_depth(255)

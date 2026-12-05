@@ -502,10 +502,10 @@ static __forceinline int PreparePositions(ByteBuffer &duplicates, int count, Mes
                 float *output = PositionAt(data, vertexIndex * stride + elements->offset);
                 const float *input = PositionAt2(vertexIndex * chunk->vertexSize + position->offset, source);
                 float *prev = previous;
-                *duplicates.At(vertexIndex) = 1;
+                duplicates[vertexIndex] = 1;
                 for (int axis = 0; axis < 3; ++axis)
                 {
-                    *duplicates.At(vertexIndex) &= EqualComponent(input[axis], prev[axis]);
+                    duplicates[vertexIndex] &= EqualComponent(input[axis], prev[axis]);
                     output[axis] = prev[axis] = input[axis];
                 }
                 const unsigned char *last = &FixedArray<unsigned char>::s_default;
@@ -520,14 +520,13 @@ static __forceinline int PreparePositions(ByteBuffer &duplicates, int count, Mes
             else
             {
                 const float *input = PositionAt(source, byteOffset + position->offset);
-                *duplicates.At(vertexIndex) = 1;
+                duplicates[vertexIndex] = 1;
                 for (int axis = 0; axis < 3; ++axis)
                 {
-                    *duplicates.At(vertexIndex) &=
-                        static_cast<unsigned char>(EqualComponent(input[axis], previous[axis]));
+                    duplicates[vertexIndex] &= static_cast<unsigned char>(EqualComponent(input[axis], previous[axis]));
                     previous[axis] = input[axis];
                 }
-                if (*duplicates.At(vertexIndex))
+                if (duplicates[vertexIndex])
                     --uniqueCount;
                 _ReadWriteBarrier();
             }
@@ -639,6 +638,7 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
         ECBase::ECDynArray<Multithreading::SynchSafePointer<Mesh> > *meshes = &BlueprintOf(*weight)->meshes;
         if (meshes->InlineSize() != 0)
         {
+            _ReadWriteBarrier();
             if (!BlueprintHandle(*weight).Get()->GetMesh(0)->target)
                 continue;
             if (!BlueprintHandle(*weight).Get()->GetMesh(0)->Get()->deviceBuffer0)
@@ -673,14 +673,14 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
                 if ((*(static_cast<unsigned>(morphIndex) >= morphDuplicates.count
                            ? &FixedArray<unsigned char>::s_default
                            : morphData + morphIndex)) &&
-                    !*duplicates.At(baseIndex))
+                    !duplicates[baseIndex])
                 {
                     ++morphIndex;
                     continue;
                 }
-                if (*duplicates.At(baseIndex) && !(*(static_cast<unsigned>(morphIndex) >= morphDuplicates.count
-                                                         ? &FixedArray<unsigned char>::s_default
-                                                         : morphData + morphIndex)))
+                if (duplicates[baseIndex] && !(*(static_cast<unsigned>(morphIndex) >= morphDuplicates.count
+                                                     ? &FixedArray<unsigned char>::s_default
+                                                     : morphData + morphIndex)))
                 {
                     --morphIndex;
                 }

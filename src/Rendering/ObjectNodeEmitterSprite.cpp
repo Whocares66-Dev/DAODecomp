@@ -1198,13 +1198,18 @@ static __forceinline void SetActorRadius(PhysicsSpriteParticle &particle, float 
     particle.SetActorRadius(radius);
 }
 
-static __forceinline void SetTangentVertex(ParticleVertexTangent &vertex, const Vector3 &pos, const Math::Float4 &uv,
+static __forceinline void SetTangentVertex(ParticleVertexTangent &vertex, const Vector3 &pos, const Math::Vector4f &uv,
                                            unsigned int packed, const Vector3f &tangent, const Vector3f &binormal,
                                            const Vector3f &normal)
 {
-    vertex.SetParticleVertexTangent(pos, uv, packed, reinterpret_cast<const Vector3 &>(tangent),
-                                    reinterpret_cast<const Vector3 &>(binormal),
-                                    reinterpret_cast<const Vector3 &>(normal));
+    vertex.SetParticleVertexTangent(
+        pos, reinterpret_cast<const Math::Float4 &>(uv), packed, reinterpret_cast<const Vector3 &>(tangent),
+        reinterpret_cast<const Vector3 &>(binormal), reinterpret_cast<const Vector3 &>(normal));
+}
+
+static __forceinline void AssignColor(Math::PointUA4f &dst, const Math::Float4 &src)
+{
+    dst = reinterpret_cast<const Math::PointUA4f &>(src);
 }
 
 } // namespace
@@ -1327,19 +1332,6 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
             unsigned int i = 0;
             if (quads > 0)
             {
-                Math::Float4 uv0, uv1, uv2, uv3;
-                uv0.x = 0.0f;
-                uv0.y = 0.0f;
-                uv0.w = 1.0f;
-                uv1.x = 0.0f;
-                uv1.y = 1.0f;
-                uv1.w = 1.0f;
-                uv2.x = 1.0f;
-                uv2.y = 1.0f;
-                uv2.w = 1.0f;
-                uv3.x = 1.0f;
-                uv3.y = 0.0f;
-                uv3.w = 1.0f;
                 do
                 {
                     T &particle = particles[i];
@@ -1351,18 +1343,20 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
                                                      size);
                     colour.w = colour.w * alpha;
                     AsColorVec4(colour).Saturate();
-                    *reinterpret_cast<Math::Float4 *>(&colour) = AsColorVec4(colour).Scaled(255.0f);
+                    AssignColor(colour, AsColorVec4(colour).Scaled(255.0f));
                     unsigned int packed = PackScaledColor(colour);
-                    Vector3f right = Vector3f(particle.axisA) * scaleX;
-                    Vector3f up = Vector3f(particle.axisB) * scaleY;
+                    Vector3f right = AsVector3fRef(particle.axisA) * scaleX;
+                    const Vector3f &axisB = AsVector3fRef(particle.axisB);
+                    float sy = scaleY;
+                    Vector3f up(sy * axisB.x, sy * axisB.y, sy * axisB.z);
                     Vector3f position(particle.position);
                     Vector3f lower(F32vec4(position.simd) - F32vec4(up.simd));
                     Vector3f upper(F32vec4(position.simd) + F32vec4(up.simd));
-                    float flip = particle.flipbookPosition;
+                    Math::Vector4f flipVec;
+                    flipVec.z = particle.flipbookPosition;
                     particle.GetAxisA(tangent);
                     particle.GetAxisB(binormal);
                     particle.GetNormal(normal);
-                    uv0.z = flip;
                     struct __declspec(align(16)) CornerVec : Vector3
                     {
                         float w;
@@ -1376,16 +1370,17 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
                         }
                     };
                     CornerVec corner(F32vec4(lower.simd) - F32vec4(right.simd));
-                    SetTangentVertex(vertices[0], corner, uv0, packed, tangent, binormal, normal);
-                    uv1.z = flip;
+                    SetTangentVertex(vertices[0], corner, Math::Vector4f(0.0f, 0.0f, flipVec.z, 1.0f), packed, tangent,
+                                     binormal, normal);
                     corner.Set(F32vec4(lower.simd) + F32vec4(right.simd));
-                    SetTangentVertex(vertices[1], corner, uv1, packed, tangent, binormal, normal);
-                    uv2.z = flip;
+                    SetTangentVertex(vertices[1], corner, Math::Vector4f(0.0f, 1.0f, flipVec.z, 1.0f), packed, tangent,
+                                     binormal, normal);
                     corner.Set(F32vec4(upper.simd) + F32vec4(right.simd));
-                    SetTangentVertex(vertices[2], corner, uv2, packed, tangent, binormal, normal);
+                    SetTangentVertex(vertices[2], corner, Math::Vector4f(1.0f, 1.0f, flipVec.z, 1.0f), packed, tangent,
+                                     binormal, normal);
                     corner.Set(F32vec4(upper.simd) - F32vec4(right.simd));
-                    uv3.z = flip;
-                    SetTangentVertex(vertices[3], corner, uv3, packed, tangent, binormal, normal);
+                    SetTangentVertex(vertices[3], corner, Math::Vector4f(1.0f, 0.0f, flipVec.z, 1.0f), packed, tangent,
+                                     binormal, normal);
                     float larger = scaleX > scaleY ? scaleX : scaleY;
                     margin = margin > larger ? margin : larger;
                     highest.v = _mm_max_ps(highest.v, position.simd);
@@ -1398,20 +1393,20 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
             unk50C = true;
         }
         Math::Vector4f marginVector(margin, margin, margin);
+        collision.max.v = F32vec4(marginVector.v) + F32vec4(highest.v);
         Math::AABB *box = &collision;
-        box->max.v = F32vec4(marginVector.v) + F32vec4(highest.v);
         box->min.v = F32vec4(lowest.v) - F32vec4(marginVector.v);
         b4ec = true;
     }
 }
+// FUNCTION: 0x005506B0 GraphicsStructures::ParticleVertexTangent::SetParticleVertexTangent
+
 // FUNCTION: 0x00550860 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsStandardVertex
 
 // FUNCTION: 0x00551450 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsStandardVertex
 
-// NONMATCHING: 1257 bytes differ; stack frame 0x30 smaller with other slot numbers, the x87 operand order of the first up-axis product and the placement of two stores; the instruction stream is otherwise the exe one
 // FUNCTION: 0x00550D80 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsTangentVertex
 
-// NONMATCHING: 1050 bytes differ; same as the SpriteParticle copy 0x00550D80 (stack frame layout, one x87 operand order, two store placements)
 // FUNCTION: 0x00551990 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsTangentVertex
 
 // The members both particle types share: one body each, and one copy in the exe.

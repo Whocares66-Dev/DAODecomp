@@ -27,7 +27,25 @@ class SpriteParticle
     static float s_twoPi;                                     // 0x00BF8BF0
     SpriteParticle();                                         // 0x0057BD40
     ~SpriteParticle();                                        // folded with the shared no-op 0x005BDCF0
-    float GetPercentLifeElapsed();                            // 0x0053F380
+    inline __declspec(noinline) float GetPercentLifeElapsed() // 0x0053F380
+    {
+        float zero = 0.0f;
+        float r;
+        if (inverseLife == -1.0f)
+            r = zero;
+        else if (age < zero)
+            r = 1.0f;
+        else
+        {
+            float elapsed = age;
+            double p = elapsed * inverseLife;
+            if (p >= 1.0f)
+                r = 1.0f;
+            else
+                r = (float)p;
+        }
+        return r;
+    }
     void Update(void *updateContext, void *params, float dt); // 0x0057BF30
     void ApplyMovementSpread(void *params, void *unused,
                              float dt) __restrict;                                                 // 0x0057C340
