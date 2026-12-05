@@ -868,6 +868,11 @@ template <> void FxArray<FxLinkFn::Param>::Reserve(unsigned n)
     }
 }
 
+inline __declspec(noinline) void CopyConstructLinkFnParam(FxLinkFn::Param *destination, const FxLinkFn::Param &source)
+{
+    new (destination) FxLinkFn::Param(source);
+}
+
 // Folded with FxArray<FxAnim::NamedValue>::PushBack at 0x00A109D0.
 template <> void FxArray<FxLinkFn::Param>::PushBack(const FxLinkFn::Param &value)
 {
@@ -882,7 +887,7 @@ template <> void FxArray<FxLinkFn::Param>::PushBack(const FxLinkFn::Param &value
             new (destination) FxLinkFn::Param(*source);
             ++temp.count;
         }
-        new (temp.data + temp.count) FxLinkFn::Param(value);
+        CopyConstructLinkFnParam(temp.data + temp.count, value);
         ++temp.count;
         FxSwap(data, temp.data);
         FxSwap(capacity, temp.capacity);
@@ -890,7 +895,7 @@ template <> void FxArray<FxLinkFn::Param>::PushBack(const FxLinkFn::Param &value
     }
     else
     {
-        new (data + count) FxLinkFn::Param(value);
+        CopyConstructLinkFnParam(data + count, value);
         ++count;
     }
 }

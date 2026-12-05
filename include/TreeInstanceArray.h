@@ -13,12 +13,9 @@ class TreeInstanceArray
     void Clear();                      // 0x00A28840
     TreeInstanceArray(unsigned int n); // 0x00A287A0
     void Resize(unsigned int n);       // 0x00A289C0
-    // inline: ~IRoomLayout 0x00A290E0 clears its treeInstances in place, and the
-    // constructor 0x00A29400 unwinds it
-    ~TreeInstanceArray()
-    {
-        Clear();
-    }
+    // Defined out of line in IRoomLayout.cpp (0x00A289B0, 5B jmp to Clear):
+    // ~IRoomLayout 0x00A290E0 calls 0x00A289B0 directly rather than inlining it.
+    ~TreeInstanceArray();
     static TreeInstance s_default; // 0x00C1CB00, the element IRoomLayout::ReadTreeInstances
                                    // 0x00A28D50 writes past the end
 

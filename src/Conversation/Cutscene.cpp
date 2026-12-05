@@ -3934,6 +3934,21 @@ void *EC::Cutscene::Actor::GetStagePlacePosition(void *out, void *placeTag)
 // FUNCTION: 0x007D3830 ECBase::ECDynArray<float>::VectorContains
 template bool ECBase::ECDynArray<float>::VectorContains(const float &);
 
+// FUNCTION: 0x007CD930 std::_Find<EC::Cutscene::Actor::ClipRecord *,EC::Cutscene::Actor::ClipRecord>
+template <>
+inline EC::Cutscene::Actor::ClipRecord *std::_Find(EC::Cutscene::Actor::ClipRecord *first,
+                                                   EC::Cutscene::Actor::ClipRecord *last,
+                                                   const EC::Cutscene::Actor::ClipRecord &val)
+{
+    for (; first != last; ++first)
+    {
+        if (first->name == val.name && first->desc == val.desc && first->f38 == val.f38 && first->f3c == val.f3c &&
+            first->i40 == val.i40)
+            break;
+    }
+    return first;
+}
+
 // From src/Conversation/0x007D3910_EC_Cutscene_VectorIndexOf.cpp
 // FUNCTION: 0x007D3910
 template <>
@@ -5081,12 +5096,14 @@ void EC::Cutscene::Actor::ActionPlayAnimation::AddExtendedGadAtEnd(float time)
     actor->AddExtendedGad(endTime, &position.x, &rotation.x, includeInExtendedGadOrientation);
 }
 
+#pragma inline_depth(0)
 // FUNCTION: 0x007D95C0
 EC::Cutscene::Actor::ActionPlayAnimation::~ActionPlayAnimation()
 {
     Actor *a = actor;
     a->RemoveAnimation(&a->player->blendtreeName, &name28);
 }
+#pragma inline_depth()
 
 namespace EC
 {

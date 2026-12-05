@@ -1209,8 +1209,8 @@ inline Eclipse::GuiMovieSet::SameMovie::SameMovie(const GPtr<GFxMovieView> &movi
 // FUNCTION: 0x00528A30
 Eclipse::GuiMovieSet::Iterator Eclipse::GuiMovieSet::Find(GPtr<GFxMovieView> movie)
 {
-    Iterator found;
-    found.first = std::find_if(set.begin(), set.end(), SameMovie(movie));
+    __pragma(inline_depth(0)) Iterator found;
+    __pragma(inline_depth()) found.first = std::find_if(set.begin(), set.end(), SameMovie(movie));
     if (found.first != set.end())
         found.second = true;
     return found;
@@ -1290,7 +1290,6 @@ static __forceinline const GuiMovieEntry &CurrentGuiMovie(const DefaultSet<GuiMo
     return valid ? *it.first : *movies.defaultValue;
 }
 
-// NONMATCHING: 272 bytes differ; calls std::pair<const_iterator,bool>::pair out of line instead of inlining its 3 zero stores (350 vs 353 bytes), dropping xor ebx,ebx zero reuse
 // FUNCTION: 0x00528640
 void Eclipse::IGraphicsInternal::DisplayMovies()
 {
@@ -1362,7 +1361,6 @@ __forceinline void Eclipse::IGraphicsInternal::DrawGuiMovie(const GuiMovieEntry 
     }
 }
 
-// NONMATCHING: 168 bytes differ; calls std::pair<const_iterator,bool>::pair out of line instead of inlining its 3 zero stores (214 vs 217 bytes), dropping xor ebx,ebx zero reuse
 // FUNCTION: 0x005287B0
 bool Eclipse::IGraphicsInternal::DrawGuiMovies()
 {
@@ -1381,8 +1379,6 @@ bool Eclipse::IGraphicsInternal::DrawGuiMovies()
         DrawGuiMovie(CurrentGuiMovie(guiMovies, it, valid));
     return true;
 }
-
-template __declspec(noinline) std::pair<Eclipse::GuiMovieSet::Set::const_iterator, bool>::pair();
 
 // From src/GUI/0x00528940_Eclipse_UpdateAndRenderLoadingGUITask_Execute.cpp
 // FUNCTION: 0x00528940
@@ -1756,7 +1752,7 @@ void Eclipse::IGraphicsInternal::FlushDeferredDeletes()
 bool Eclipse::IGraphicsInternal::StartRenderer(unsigned window, unsigned width, unsigned height, bool fullscreen,
                                                bool a5, int a6)
 {
-    GraphicsStructures::GraphicsStructuresManager::Create();
+    GraphicsStructures::CreateManager();
     directDriver = D3DDriver::D3DGraphicsDriverManager::Get()->AcquireGraphicsDriver(
         reinterpret_cast<HWND>(window), &width, &height, 0, !fullscreen, true, true, a5, 1, a6);
     if (!directDriver)
@@ -2220,8 +2216,8 @@ template <> __forceinline ECBase::ECDynArray<GuiMovieEntry>::~ECDynArray()
 // FUNCTION: 0x005293D0
 DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Erase(Iterator &it)
 {
-    Iterator result;
-    if (it.second)
+    __pragma(inline_depth(0)) Iterator result;
+    __pragma(inline_depth()) if (it.second)
     {
         it.second = false;
         result.first = set.Set::_Mybase::erase((Set::_Mybase::iterator &)it.first);
@@ -2267,8 +2263,8 @@ static __forceinline GuiMovieEntry &MixGuiMovieAt(ECBase::ECDynArray<GuiMovieEnt
 // FUNCTION: 0x0052BBA0
 void Eclipse::IGraphicsInternal::MarkMixGuiMoviesDirty()
 {
-    DefaultSet<GuiMovieEntry>::Iterator it;
-    ECBase::ECDynArray<GuiMovieEntry> movies(0);
+    __pragma(inline_depth(0)) DefaultSet<GuiMovieEntry>::Iterator it;
+    __pragma(inline_depth()) ECBase::ECDynArray<GuiMovieEntry> movies(0);
     DefaultSet<GuiMovieEntry> *set = &guiMovies;
     set->Begin(it);
     while (it.second)
