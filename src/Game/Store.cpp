@@ -995,7 +995,6 @@ void Store::RegisterClass()
 
 extern const unsigned char DAT_00B59403;
 
-// NONMATCHING: 694 bytes differ; VC8 declaration-count tie (ebp holds 0 vs -1, 796 vs 803 bytes)
 // FUNCTION: 0x007ED830
 Store::Store()
     : CCObject(DAT_00B59403, -1), inventory(static_cast<ItemRepository *>(0)), markUp(100), markDown(100), money(-1),

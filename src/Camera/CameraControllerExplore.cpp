@@ -991,17 +991,17 @@ void CameraControllerExplore::SendCameraTelemetry()
 void Camera::VectorEase::Start(const __m128 *from, const __m128 *to, float seconds)
 {
     this->from = *from;
-    _mm_store_ps((float *)&this->to, *to);
-    this->length = seconds;
+    this->to.v = *to;
+    static_cast<volatile float &>(this->length) = seconds;
     this->elapsed = 0.0f;
     if (seconds > 0.0f)
     {
-        _mm_store_ps((float *)&this->current, *from);
-        this->active = 1;
+        this->current = *from;
+        static_cast<volatile unsigned char &>(this->active) = 1;
         return;
     }
-    _mm_store_ps((float *)&this->current, *to);
-    this->active = 0;
+    this->current = *to;
+    static_cast<volatile unsigned char &>(this->active) = 0;
 }
 
 // From src/Core/0x0076EE60_Math_SineEaseVector.cpp
@@ -1237,7 +1237,6 @@ __forceinline float Distance(const __m128 *a, const __m128 *b)
     return (float)sqrt((float)((d.y * d.y + d.x * d.x) + d.z * d.z));
 }
 
-// NONMATCHING: 21 bytes differ; the target pointer is loaded into eax and target+0x120 formed by lea (exe: loaded into edi, then add edi,0x120)
 // FUNCTION: 0x0076F470
 void CameraControllerExplore::EaseFocusBackToTarget(CCObject *target)
 {

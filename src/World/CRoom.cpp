@@ -141,7 +141,7 @@ void CRoom::SetFadeEnabled(bool lit)
 
 // From src/World/0x005D2120_EC_ModelPlacementArray_Data.cpp
 // FUNCTION: 0x005D2120
-void *EC::ModelPlacementArray::Data()
+inline __declspec(noinline) void *EC::ModelPlacementArray::Data()
 {
     if (count == 0)
     {
@@ -338,7 +338,6 @@ void CRoom::DeleteObjectTasks()
 
 void ProfileLoadTag(int);
 
-// NONMATCHING: 345 bytes differ; VC8 C2 sees same-TU ModelPlacementArray::Data (0x005D2120) preserves ecx and skips saving eax in esi (-2 bytes)
 // FUNCTION: 0x005D2B80
 void CRoom::QueueObjectTasks()
 {
@@ -643,7 +642,6 @@ int CRoom::GetModelPlacementCount()
     return modelPlacements.count;
 }
 
-// NONMATCHING: 210 bytes differ; VC8 C2 sees same-TU ModelPlacementArray::Data (0x005D2120) preserves ecx and skips saving eax in esi (-2 bytes)
 // FUNCTION: 0x005D3430
 void CRoom::CountModelUses(void *counts)
 {
