@@ -124,25 +124,28 @@ template void GFxFontGlyphPacker::GlyphGeometryHashType::container::add<
 // Packs all glyphs, or with separate textures per font each run of one font's
 // glyphs; returns the texture count.
 // FUNCTION: 0x0097A630
-UInt GFxFontGlyphPacker::packGlyphRects(GTL::garray<GlyphInfo> *volatile glyphs) // HACK(0x0097A630)
+UInt GFxFontGlyphPacker::packGlyphRects(GTL::garray<GlyphInfo> *glyphs)
 {
     UInt texIdx = 0;
     if (pFontPackParams->GetUseSeparateTextures())
     {
-        GTL::garray<GlyphInfo> *list = glyphs;
         UInt start = 0;
-        for (UInt i = 1; i < list->size(); ++i)
+        UInt i;
+        for (i = 1; i < glyphs->size(); ++i)
         {
-            if ((*list)[i - 1].pFont != (*list)[i].pFont)
+            if ((*glyphs)[i - 1].pFont != (*glyphs)[i].pFont)
             {
-                texIdx = packGlyphRects(list, start, i, texIdx);
+                texIdx = packGlyphRects(glyphs, start, i, texIdx);
                 start = i;
             }
         }
-        return packGlyphRects(list, start, UInt(list->size()), texIdx);
+        texIdx = packGlyphRects(glyphs, start, UInt(glyphs->size()), texIdx);
     }
-    GTL::garray<GlyphInfo> *list = glyphs;
-    return packGlyphRects(list, 0, UInt(list->size()), 0);
+    else
+    {
+        texIdx = packGlyphRects(glyphs, 0, UInt(glyphs->size()), texIdx);
+    }
+    return texIdx;
 }
 
 // FUNCTION: 0x0097A6E0 std::ghash_set::add<node_ref>
