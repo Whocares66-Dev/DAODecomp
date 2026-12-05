@@ -1101,4 +1101,10 @@ template <> void *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotifi
 template <> ECBase::ECString Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetText();
 template <> double Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetNumber();
 template <> bool Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::SetFromAttribute(void *);
+template <> bool Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::HasMember(unsigned int);
+template <> unsigned int Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetMemberId(void *);
+template <> void *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetMemberName(unsigned int);
+template <> int Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetMemberCount();
+template <> void *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::CreateMemberIterator();
+template <> void *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetOwner();
 } // namespace SmartData

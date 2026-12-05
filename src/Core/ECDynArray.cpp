@@ -135,7 +135,6 @@ typedef GraphicsStructures::EmitterAttachmentShape AttachmentShape;
 typedef GraphicsStructures::ExportValue ExportValue;
 
 // The executable calls these VC8 vector members out of line.
-template <> std::vector<ECString>::~vector();
 template <> std::vector<Graphics::MaterialTextureDeclaration>::~vector();
 template <>
 std::vector<Graphics::MaterialTextureDeclaration> &std::vector<Graphics::MaterialTextureDeclaration>::operator=(

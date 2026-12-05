@@ -343,8 +343,9 @@ namespace SmartData
 {
 typedef Attribute<ECBase::ECString> ECStringAttribute;
 template <>
-bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(const ECStringAttribute &a,
-                                                                                          const ECStringAttribute &b);
+inline __declspec(noinline) bool operator==
+    <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(const ECStringAttribute &a,
+                                                                              const ECStringAttribute &b);
 } // namespace SmartData
 
 // FUNCTION: 0x004A9550
@@ -372,13 +373,18 @@ bool GUI::GUIContentManager::OpenRedeemCodePage()
 
 // FUNCTION: 0x004A98A0
 template <>
-bool SmartData::operator==
+inline __declspec(noinline) bool SmartData::operator==
     <ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>(
         const ECStringAttribute &a, const ECStringAttribute &b)
 {
     return const_cast<ECStringAttribute &>(a).GetValueAddress()->operator==(
         *const_cast<ECStringAttribute &>(b).GetValueAddress());
 }
+
+extern __declspec(selectany) bool (*const g_emit_ECStringAttr_eq)(const SmartData::ECStringAttribute &,
+                                                                  const SmartData::ECStringAttribute &) =
+    &SmartData::operator==
+    <ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>;
 
 // From src/Online/0x004AA820_ContentManager_ShowPendingPopup.cpp
 // FUNCTION: 0x004AA820

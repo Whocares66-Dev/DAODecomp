@@ -3841,8 +3841,8 @@ bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomSto
 
 // FUNCTION: 0x00735AB0
 template <>
-inline __declspec(noinline) bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                                                      SmartData::ObserverNotification>::HasMember(unsigned int)
+bool SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                          SmartData::ObserverNotification>::HasMember(unsigned int)
 {
     Get();
     return false;
@@ -3850,8 +3850,8 @@ inline __declspec(noinline) bool SmartData::Attribute<float, SmartData::NoMember
 
 // FUNCTION: 0x00735AC0
 template <>
-inline __declspec(noinline) unsigned int SmartData::Attribute<
-    float, SmartData::NoMemberLookup, SmartData::CustomStorage, SmartData::ObserverNotification>::GetMemberId(void *)
+unsigned int SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                                  SmartData::ObserverNotification>::GetMemberId(void *)
 {
     Get();
     return 0;
@@ -3859,8 +3859,8 @@ inline __declspec(noinline) unsigned int SmartData::Attribute<
 
 // FUNCTION: 0x00735AD0
 template <>
-inline __declspec(noinline) void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                                                       SmartData::ObserverNotification>::GetMemberName(unsigned int key)
+void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                           SmartData::ObserverNotification>::GetMemberName(unsigned int key)
 {
     Get();
     return &g_emptyString;
@@ -3868,8 +3868,26 @@ inline __declspec(noinline) void *SmartData::Attribute<float, SmartData::NoMembe
 
 // FUNCTION: 0x00735AE0
 template <>
-inline __declspec(noinline) int SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
-                                                     SmartData::ObserverNotification>::GetMemberCount()
+int SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                         SmartData::ObserverNotification>::GetMemberCount()
+{
+    getter->Call();
+    return 0;
+}
+
+// the exe folds this body with 0x00735AE0
+template <>
+void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                           SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    getter->Call();
+    return 0;
+}
+
+// the exe folds this body with 0x00735AE0
+template <>
+void *SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                           SmartData::ObserverNotification>::GetOwner()
 {
     getter->Call();
     return 0;
