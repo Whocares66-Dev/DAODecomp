@@ -40,7 +40,7 @@ struct IntToTextFrame
 inline __declspec(noinline) void __cdecl FormatUIntToWString(unsigned int *value, ECBase::ECString *out)
 {
     SmartData::Detail::IntToTextFrame f;
-    ((std::basic_ostream<wchar_t, std::char_traits<wchar_t> > *)&f.ssStorage[2])->operator<<((long)*value);
+    ((std::basic_ostream<wchar_t, std::char_traits<wchar_t> > *)&f.ssStorage[2])->operator<<(*value);
     out->Assign(((SmartData::Detail::WStringStream *)f.ssStorage)->str().c_str());
 }
 

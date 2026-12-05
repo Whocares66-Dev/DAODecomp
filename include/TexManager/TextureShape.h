@@ -10,7 +10,7 @@ namespace TexManager
 class TextureShape
 {
   public:
-    int operator<(const TextureShape &other) const; // 0x00847870
+    bool operator<(const TextureShape &other) const; // 0x00847870
 
     int a; // +0x0
     int b; // +0x4

@@ -185,13 +185,11 @@ Graphics::TextureInternal *TexManager::TexturePool::CreatePooledDeviceTexture(co
 }
 
 // FUNCTION: 0x00847870
-int TexManager::TextureShape::operator<(const TextureShape &other) const
+bool TexManager::TextureShape::operator<(const TextureShape &other) const
 {
-    if (a < other.a || (a == other.a && b < other.b) || (a == other.a && b == other.b && c < other.c) ||
-        (a == other.a && b == other.b && c == other.c && d < other.d) ||
-        (a == other.a && b == other.b && c == other.c && d == other.d && e < other.e))
-        return true;
-    return false;
+    return (a < other.a) || (a == other.a && b < other.b) || (a == other.a && b == other.b && c < other.c) ||
+           (a == other.a && b == other.b && c == other.c && d < other.d) ||
+           (a == other.a && b == other.b && c == other.c && d == other.d && e < other.e);
 }
 
 // FUNCTION: 0x008478F0

@@ -175,9 +175,9 @@ static __forceinline void SetMenuTheme(const ECBase::ECString &name)
     music->SetTheme(const_cast<ECBase::ECString &>(name), false);
 }
 
-static __forceinline AddInRecord &GetCreditRecord(std::vector<AddInRecord> &records, unsigned int index)
+static __forceinline AddInRecord &GetCreditRecord(ECBase::ECDynArray<AddInRecord> &records, unsigned int index)
 {
-    return index < records.size() ? records[index] : ECBase::ECDynArray<AddInRecord>::s_default;
+    return index < records.size() ? records.ElementAt(index) : ECBase::ECDynArray<AddInRecord>::s_default;
 }
 
 static __forceinline void AppendCredit(CreditEntries *entries, const ECBase::ECString &text)
@@ -504,7 +504,7 @@ bool GameModePregame::HandleMessage_RefreshCreditEntriesMessage(const RefreshCre
     AppendCredit(entries, *LocString(0x63788).GetText());
     AppendCreditsFile(files, L"dao");
 
-    std::vector<AddInRecord> records(*EclipseGame::Get()->GetAddInManager());
+    ECBase::ECDynArray<AddInRecord> records(*EclipseGame::Get()->GetAddInManager());
     int count = records.size();
     for (int i = 0; i < count; ++i)
     {

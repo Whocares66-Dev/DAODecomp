@@ -90,7 +90,8 @@
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](
     unsigned int); // out of line in the exe (0x0062F560)
 
-template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &value);
+template __declspec(noinline) void std::vector<CSSubActionHandler::ProgressType>::push_back(
+    const CSSubActionHandler::ProgressType &value);
 
 int __cdecl RandomSymmetric(int n);
 
@@ -245,7 +246,7 @@ struct MoveUpdateSnap
     CCObject *target;
 };
 
-static __forceinline void InitializeCombatProgress(CSSubActionHandler *self, ColumnId value)
+static __forceinline void InitializeCombatProgress(CSSubActionHandler *self, CSSubActionHandler::ProgressType value)
 {
     int idx = self->progressTypes.IndexOf(value);
     if (idx == -1)

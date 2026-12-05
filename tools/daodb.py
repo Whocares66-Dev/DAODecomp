@@ -601,6 +601,18 @@ def names_agree(symbol, address):
     ):
         return True  # 0x007F93A0 (ID 21464): 143B Map::DeleteValues() calling virtual slot-0 dtor before _Erase (misnamed std::map<?,?>::clear in read-only DAOAddressLibrary)
     if (
+        address == 0x007C7050
+        and got == ["ECDynArray", "operator="]
+        and want == ["vector", "operator="]
+    ):
+        return True  # 0x007C7050 (ID 20473): 19B ECBase::ECDynArray<MapTrailPoint>::operator= wrapping 387B 0x007C6D70 std::vector<MapTrailPoint>::operator= (misnamed std::vector in read-only DAOAddressLibrary)
+    if (
+        address == 0x005DCCA0
+        and got == ["ECDynArray", "ECDynArray"]
+        and want == ["vector", "vector"]
+    ):
+        return True  # 0x005DCCA0 (ID 10643): 86B ECBase::ECDynArray<AddInRecord>::ECDynArray(const&) wrapping 391B 0x005DCA90 std::vector<AddInRecord>::operator= (annotated in CClientExoApp.cpp; misnamed std::vector in read-only DAOAddressLibrary)
+    if (
         want[-1] == got[-1]
         and any(
             w == "signature" and "__thiscall" in v
