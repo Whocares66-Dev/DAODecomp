@@ -16,8 +16,7 @@ namespace Clock
 {
 unsigned __int64 Microseconds();
 
-}
-
+} // namespace Clock
 unsigned __int64 g_FileWriteBytes;
 
 unsigned __int64 g_FileWriteMicroseconds;
@@ -28,8 +27,7 @@ namespace ECFileAccess
 {
 bool CreateDirectory(const ECBase::ECString &path, bool recursive);
 
-}
-
+} // namespace ECFileAccess
 #include "ECFileAccess/DirectoryEntry.h"
 #include <new>
 
@@ -74,7 +72,6 @@ bool FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *
 bool DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bool d);
 
 } // namespace ECFileAccess
-
 static __forceinline const wchar_t &LastPathCharacter(const ECBase::ECString &path)
 {
     unsigned int length = path.size();
@@ -497,6 +494,10 @@ unsigned int ECFileAccess::FileAccess::WriteWString(const ECBase::ECString &s, u
     return result;
 }
 
+// FUNCTION: 0x004C93E0 std::list<ECFileAccess::DirectoryEntry>::push_back
+
+// FUNCTION: 0x004C9550 std::list<ECFileAccess::DirectoryEntry>::sort
+
 // FUNCTION: 0x004C97C0
 bool ECFileAccess::FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,
                              ECBase::ECList<DirectoryEntry> &files, bool sort)
@@ -590,7 +591,3 @@ bool __cdecl ECFileAccess::DeleteTree(const ECBase::ECString &path, bool a, bool
         ok = RemoveDirectory(&dir);
     return ok;
 }
-
-// FUNCTION: 0x004C93E0 std::list<ECFileAccess::DirectoryEntry>::push_back
-
-// FUNCTION: 0x004C9550 std::list<ECFileAccess::DirectoryEntry>::sort

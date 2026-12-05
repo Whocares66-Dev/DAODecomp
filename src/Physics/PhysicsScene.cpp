@@ -62,6 +62,7 @@
 #include "ECBase/ECDynArrayOps.h"
 
 extern "C" void _ReadWriteBarrier();
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern CClientOptions *g_ClientOptions;
@@ -94,21 +95,33 @@ struct __declspec(align(16)) StaticVec3
 };
 
 PhysicsActor *__cdecl GetActorOwner(NxActor *actor);
+
 int __cdecl GetActorSoundMaterial(NxActor *actor);
+
 int __cdecl GetActorRoomId(NxActor *actor);
+
 unsigned int __cdecl GetActorObjectId(NxActor *actor);
+
 void __cdecl DestroyActorUserRecord(NxActor *actor);
+
 void __cdecl DestroyShapeUserRecord(NxShape *shape);
+
 void __cdecl SetActorSoundMaterial(NxActor *actor, int soundMaterial);
+
 void __fastcall EraseAndDeleteMaterialRecord(ECBase::ECHashMap<unsigned int, MaterialPrototype *> *table,
                                              const unsigned int *unused, const unsigned int &key);
-int __cdecl ToNxEnum(int *mode);
-NxHeightFieldAxis __cdecl ToNxControllerUpAxis(int *axis);
-double *__cdecl ToNxExtendedVec3(double *out, const float *in);
-NxVec3 __cdecl ToNxVec3(const float *src);
-void *__cdecl ToNxQuat(void *out, void *in);
-} // namespace Physics
 
+int __cdecl ToNxEnum(int *mode);
+
+NxHeightFieldAxis __cdecl ToNxControllerUpAxis(int *axis);
+
+double *__cdecl ToNxExtendedVec3(double *out, const float *in);
+
+NxVec3 __cdecl ToNxVec3(const float *src);
+
+void *__cdecl ToNxQuat(void *out, void *in);
+
+} // namespace Physics
 #define FromNxVec3(v) (reinterpret_cast<Vector3f(__cdecl *)(const NxVec3 &)>(&Physics::ToNxVec3)(v))
 #define FromNxVec3Into(out, v) (reinterpret_cast<void(__cdecl *)(void *, const NxVec3 &)>(&Physics::ToNxVec3)(out, v))
 
@@ -189,35 +202,48 @@ inline __declspec(noinline) std::pair<std::multiset<Physics::PhysicsActor *>::co
     : first(), second()
 {
 }
+
 template __declspec(noinline) unsigned int std::map<ECBase::ECString, unsigned int>::_Mybase::erase(
     const ECBase::ECString &key);
+
 template <>
 Physics::MaterialPrototype *&stdext::hash_map<unsigned int, Physics::MaterialPrototype *,
                                               ECBase::ECHashParams<unsigned int> >::operator[](const unsigned int &key);
+
 template __declspec(noinline) void std::vector<bool>::push_back(bool value);
+
 template __declspec(noinline) void std::vector<bool>::pop_back();
+
 template __declspec(noinline) std::vector<bool>::reference std::vector<bool>::back();
+
 template __declspec(noinline) bool std::_Vb_const_iterator<std::vector<bool> >::operator*() const;
+
 template __declspec(noinline) void std::vector<NxGroupsMask>::push_back(const NxGroupsMask &value);
+
 // 0x00823A00 (89 bytes): DAOAddressLibrary names this std::vector<NxGroupsMask>::back;
 // its body is ECDynArray<NxGroupsMask>::Back (returns s_default when empty).
 template <> inline __declspec(noinline) NxGroupsMask &std::vector<NxGroupsMask>::back()
 {
     return this->size() ? *(this->end() - 1) : ECBase::ECDynArray<NxGroupsMask>::s_default;
 }
+
 template <>
 __forceinline void std::_Destroy_range<Physics::FilterOps, std::allocator<Physics::FilterOps> >(
     Physics::FilterOps *, Physics::FilterOps *, std::allocator<Physics::FilterOps> &, std::_Nonscalar_ptr_iterator_tag)
 {
 }
+
 // 0x00823A60 (105 bytes): DAOAddressLibrary names this std::vector<?>::back;
 // its body is ECDynArray<FilterOps>::Back (returns s_default when empty).
 template <> inline __declspec(noinline) Physics::FilterOps &std::vector<Physics::FilterOps>::back()
 {
     return this->size() ? *(this->end() - 1) : ECBase::ECDynArray<Physics::FilterOps>::s_default;
 }
+
 template __declspec(noinline) void std::vector<Physics::FilterOps>::push_back(const Physics::FilterOps &value);
+
 template <> __declspec(nothrow) void std::vector<Physics::Contact>::_Tidy();
+
 template <> inline ECBase::ECDynArray<Physics::Contact>::~ECDynArray()
 {
 }
@@ -228,12 +254,62 @@ template __declspec(noinline) __declspec(noalias) void std::vector<NxShapeDesc *
 // present in the data image before any PhysicsScene is constructed.
 Physics::PhysicsActorPairFiltering Physics::PhysicsScene::s_actorPairFiltering;
 
+template <>
+unsigned int Physics::PhysicsScene::PhysicsEntityReport<NxSweepQueryHit>::GetObjectId(NxSweepQueryHit entity);
+
+template <> unsigned int Physics::PhysicsScene::PhysicsEntityReport<NxShape *>::GetObjectId(NxShape *shape);
+
+// Folded with Stub::ReturnZero_4 (0x009BD510).
+template <> unsigned int Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::GetObjectId(unsigned int)
+{
+    return 0;
+}
+
+template <>
+bool Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::onEvent(unsigned int count, unsigned int *items);
+
+template <>
+Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::PhysicsEntityReport(
+    const std::vector<unsigned int> *ignoredIds);
+
+template <>
+bool Physics::PhysicsScene::PhysicsEntityReport<NxSweepQueryHit>::onEvent(unsigned int count, NxSweepQueryHit *hits);
+
+template <>
+Physics::PhysicsScene::PhysicsEntityReport<NxSweepQueryHit>::PhysicsEntityReport(
+    const std::vector<unsigned int> *ignoredIds);
+
+template <> bool Physics::PhysicsScene::PhysicsEntityReport<NxShape *>::onEvent(unsigned int count, NxShape **items);
+
+template <>
+Physics::PhysicsScene::PhysicsEntityReport<NxShape *>::PhysicsEntityReport(const std::vector<unsigned int> *ignoredIds);
+
+template <> Physics::PhysicsScene::PhysicsEntityReport<NxSweepQueryHit>::~PhysicsEntityReport();
+
+template <> DefaultSet<Physics::PhysicsActor *>::Iterator DefaultSet<Physics::PhysicsActor *>::Erase(Iterator &it);
+
+template <> Physics::PhysicsScene::PhysicsEntityReport<NxShape *>::~PhysicsEntityReport();
+
+template <> Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::~PhysicsEntityReport();
+
+template <>
+DefaultSet<Physics::PhysicsActor *>::Iterator DefaultSet<Physics::PhysicsActor *>::Find(
+    Physics::PhysicsActor *const &key);
+
+// FUNCTION: 0x00539F50 std::vector<Math::CollisionOutputParameter>::push_back
+
 // FUNCTION: 0x00819900
 bool Physics::PhysicsScene::Lock(bool wait)
 {
     mutex.Lock(-1);
     return PhysicsManager::Get()->Lock(wait);
 }
+
+// The SDK classes' inline virtuals, emitted with the vftables CreateController
+// and the raycasts store.
+// FUNCTION: 0x00820EE0 NxControllerDesc::isValid
+
+// FUNCTION: 0x00820F70 NxBoxControllerDesc::setToDefault
 
 // FUNCTION: 0x00820FC0
 template <> unsigned int Physics::PhysicsScene::PhysicsEntityReport<NxShape *>::GetObjectId(NxShape *shape)
@@ -246,12 +322,6 @@ template <>
 unsigned int Physics::PhysicsScene::PhysicsEntityReport<NxSweepQueryHit>::GetObjectId(NxSweepQueryHit entity)
 {
     return Physics::GetActorObjectId(&entity.hitShape->getActor());
-}
-
-// Folded with Stub::ReturnZero_4 (0x009BD510).
-template <> unsigned int Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::GetObjectId(unsigned int)
-{
-    return 0;
 }
 
 // FUNCTION: 0x00821000
@@ -347,6 +417,10 @@ bool Physics::PhysicsScene::RaycastAnyRay(const float *origin, const float *dir,
     return nxScene->raycastAnyShape(ray, NX_ALL_SHAPES, 0xffffffff, NX_MAX_F32, &mask, 0);
 }
 
+// FUNCTION: 0x00821410 Physics::IPhysicsScene::~IPhysicsScene
+
+// FUNCTION: 0x00821420 Physics::IPhysicsScene::`scalar deleting destructor'
+
 // FUNCTION: 0x00821440
 void Physics::PhysicsScene::AddImpulseToAllActors(float *param_1, float *param_2)
 {
@@ -369,6 +443,10 @@ bool Physics::PhysicsScene::GroupsMaskEquals(const NxGroupsMask &a, const NxGrou
     }
     return false;
 }
+
+// FUNCTION: 0x00821990 NxCapsuleControllerDesc::isValid
+
+// FUNCTION: 0x008219F0 NxBoxControllerDesc::isValid
 
 // FUNCTION: 0x00821AD0
 Physics::PhysicsTrigger *Physics::PhysicsScene::CreateTrigger(int a, int b)
@@ -502,6 +580,8 @@ float Physics::RaycastReportAll::AngleToSphereEdgeDegrees(const Math::Vector4f *
     Vector3 *nd2 = Vector3::Normalized((Vector3 *)&n, (const Vector3 *)&dir);
     return Vector3::AngleBetweenUnitDegrees(Vector3::Normalized((Vector3 *)&dir, (const Vector3 *)&v), nd2);
 }
+
+// FUNCTION: 0x008221F0 NxUserRaycastReport::`scalar deleting destructor'
 
 // FUNCTION: 0x00822210
 bool Physics::PhysicsScene::RaycastActor(RaycastResult *out, void *object, const float *originPtr, const float *dirPtr,
@@ -834,17 +914,17 @@ template <> inline Physics::PhysicsScene::PhysicsEntityReport<NxSweepQueryHit>::
 {
 }
 
-// FUNCTION: 0x00826CB0
-void Physics::PhysicsScene::AddDynamicActor(PhysicsActor *actor)
-{
-    dynamicActors.Insert(&actor);
-}
-
 // FUNCTION: 0x008268C0 ECBase::ECDynArray<Physics::Contact>::ECDynArray
 template ECBase::ECDynArray<Physics::Contact>::ECDynArray(const ECDynArray &);
 
 // FUNCTION: 0x00826920 ECBase::ECDynArray<Physics::Contact>::operator=
 template ECBase::ECDynArray<Physics::Contact> &ECBase::ECDynArray<Physics::Contact>::operator=(const ECDynArray &);
+
+// FUNCTION: 0x00826CB0
+void Physics::PhysicsScene::AddDynamicActor(PhysicsActor *actor)
+{
+    dynamicActors.Insert(&actor);
+}
 
 // FUNCTION: 0x00826CD0
 void Physics::PhysicsScene::GetContacts(void *filter, void *out)
@@ -964,6 +1044,22 @@ Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::PhysicsEntityReport(
     this->ignoredIds = ignoredIds;
 }
 
+static __forceinline void SetHitNormal(Math::CollisionOutputParameter &out, const Vector3f &v)
+{
+    out.normal.x = v.x;
+    out.normal.y = v.y;
+    out.normal.z = v.z;
+    out.writtenFields |= 2;
+}
+
+static __forceinline void SetHitPoint(Math::CollisionOutputParameter &out, const Vector3f &v)
+{
+    out.writtenFields |= 1;
+    out.point.x = v.x;
+    out.point.y = v.y;
+    out.point.z = v.z;
+}
+
 // FUNCTION: 0x008283A0
 void Physics::PhysicsScene::RecordLoadedActor(NxActor *actor)
 {
@@ -986,22 +1082,6 @@ void Physics::PhysicsScene::RecordLoadedTriangleMesh(NxTriangleMesh *mesh)
             loadedMeshes.push_back(mesh);
         }
     }
-}
-
-static __forceinline void SetHitPoint(Math::CollisionOutputParameter &out, const Vector3f &v)
-{
-    out.writtenFields |= 1;
-    out.point.x = v.x;
-    out.point.y = v.y;
-    out.point.z = v.z;
-}
-
-static __forceinline void SetHitNormal(Math::CollisionOutputParameter &out, const Vector3f &v)
-{
-    out.normal.x = v.x;
-    out.normal.y = v.y;
-    out.normal.z = v.z;
-    out.writtenFields |= 2;
 }
 
 // FUNCTION: 0x00828400
@@ -2086,6 +2166,16 @@ void Physics::PhysicsScene::ReleaseMaterial(void *name)
     prototypesByIndex.erase(handle);
 }
 
+static __forceinline const Math::Vector4f &AsVec4(const float *p)
+{
+    return *reinterpret_cast<const Math::Vector4f *>(p);
+}
+
+static __forceinline const CapsuleVec &AsCapsuleVec(const float *p)
+{
+    return *reinterpret_cast<const CapsuleVec *>(p);
+}
+
 // FUNCTION: 0x0082D900
 void Physics::PhysicsScene::PushFilter(bool value, const NxGroupsMask &a, const NxGroupsMask &b)
 {
@@ -2165,6 +2255,22 @@ Physics::PhysicsScene::PhysicsScene(NxScene *scene, PhysicsWorld *owner, bool en
     mask.bits3 = 0;
     PushFilter(false, mask, mask);
     PushFilterOps(NX_FILTEROP_AND, NX_FILTEROP_AND, NX_FILTEROP_AND);
+}
+
+static __forceinline const Math::Vector4f &SweepCapsuleTop(const Math::Vector4f &start, Math::Vector4f &top)
+{
+    const Math::Vector4f offset(0.0f, 0.0f, 0.1f);
+    top.v = _mm_add_ps(start.v, offset.v);
+    return top;
+}
+
+static __forceinline const Math::Vector4f &SweepCapsuleMotion(const Math::Vector4f &start, const Math::Vector4f &end,
+                                                              Math::Vector4f &motion)
+{
+    __m128 v = start.v;
+    v = _mm_sub_ps(end.v, v);
+    motion.v = v;
+    return motion;
 }
 
 // FUNCTION: 0x0082DEB0
@@ -2445,16 +2551,6 @@ bool Physics::PhysicsScene::OverlapSphere(void *hitsPtr, const float *center, fl
     return hits->InlineSize() > 0;
 }
 
-static __forceinline const Math::Vector4f &AsVec4(const float *p)
-{
-    return *reinterpret_cast<const Math::Vector4f *>(p);
-}
-
-static __forceinline const CapsuleVec &AsCapsuleVec(const float *p)
-{
-    return *reinterpret_cast<const CapsuleVec *>(p);
-}
-
 // FUNCTION: 0x0082EC20
 bool Physics::PhysicsScene::OverlapCapsule(const float *p0Ptr, const float *p1Ptr, float radius, unsigned mask,
                                            void *hitsPtr, void *filterArg)
@@ -2594,22 +2690,6 @@ bool Physics::PhysicsScene::OverlapBox(void *hitsPtr, const float *p0Ptr, const 
     return hits->InlineSize() > 0;
 }
 
-static __forceinline const Math::Vector4f &SweepCapsuleTop(const Math::Vector4f &start, Math::Vector4f &top)
-{
-    const Math::Vector4f offset(0.0f, 0.0f, 0.1f);
-    top.v = _mm_add_ps(start.v, offset.v);
-    return top;
-}
-
-static __forceinline const Math::Vector4f &SweepCapsuleMotion(const Math::Vector4f &start, const Math::Vector4f &end,
-                                                              Math::Vector4f &motion)
-{
-    __m128 v = start.v;
-    v = _mm_sub_ps(end.v, v);
-    motion.v = v;
-    return motion;
-}
-
 // FUNCTION: 0x0082F600
 bool Physics::PhysicsScene::SweepCapsule(void *hitsPtr, const float *startPtr, const float *endPtr, float radius,
                                          unsigned mask, void *filterArg)
@@ -2666,6 +2746,27 @@ bool Physics::PhysicsScene::SweepCapsule(void *hitsPtr, const float *startPtr, c
     }
     return static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr)->InlineSize() > 0;
 }
+
+float Physics::PhysicsScene::s_maxTimestep = 0.033333335f;
+
+int Physics::PhysicsScene::s_maxIterations = 1;
+
+bool Physics::PhysicsScene::s_accumulateTimeSteps;
+
+Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> > Physics::PhysicsScene::s_nxMat34VariableSetPool(
+    30);
+
+Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> > Physics::PhysicsScene::
+    s_nxClothFloatVariableSetPool(30);
+
+Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> > Physics::PhysicsScene::s_nxVec3VariableSetPool(
+    30);
+
+Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> > Physics::PhysicsScene::s_nxQuatVariableSetPool(
+    30);
+
+Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16> Physics::PhysicsScene::
+    s_nxUnknown16VariableSetPool(30);
 
 // FUNCTION: 0x0082FA20
 bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const float *endPtr, float height,
@@ -2736,35 +2837,6 @@ bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const
     }
     return static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(hitsPtr)->InlineSize() > 0;
 }
-
-// FUNCTION: 0x00821410 Physics::IPhysicsScene::~IPhysicsScene
-
-// The SDK classes' inline virtuals, emitted with the vftables CreateController
-// and the raycasts store.
-// FUNCTION: 0x00820EE0 NxControllerDesc::isValid
-// FUNCTION: 0x00820F70 NxBoxControllerDesc::setToDefault
-// FUNCTION: 0x00821990 NxCapsuleControllerDesc::isValid
-// FUNCTION: 0x008219F0 NxBoxControllerDesc::isValid
-// FUNCTION: 0x008221F0 NxUserRaycastReport::`scalar deleting destructor'
-
-// FUNCTION: 0x00821420 Physics::IPhysicsScene::`scalar deleting destructor'
-
-float Physics::PhysicsScene::s_maxTimestep = 0.033333335f;
-int Physics::PhysicsScene::s_maxIterations = 1;
-bool Physics::PhysicsScene::s_accumulateTimeSteps;
-
-Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxMat34> > Physics::PhysicsScene::s_nxMat34VariableSetPool(
-    30);
-Physics::VariableSetPool<Physics::PhysicsNxClothVariableSet<float> > Physics::PhysicsScene::
-    s_nxClothFloatVariableSetPool(30);
-Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> > Physics::PhysicsScene::s_nxVec3VariableSetPool(
-    30);
-Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> > Physics::PhysicsScene::s_nxQuatVariableSetPool(
-    30);
-Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16> Physics::PhysicsScene::
-    s_nxUnknown16VariableSetPool(30);
-
-// FUNCTION: 0x00539F50 std::vector<Math::CollisionOutputParameter>::push_back
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 

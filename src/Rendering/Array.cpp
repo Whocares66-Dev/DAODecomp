@@ -14,7 +14,6 @@ void __cdecl operator delete(void *) throw();
 
 namespace GraphicsStructures
 {
-
 // FUNCTION: 0x0053E0C0
 template <> void Array<Vector3>::SetCapacity(unsigned int n)
 {
@@ -93,6 +92,92 @@ template <> void Array<Vector3>::SetSize(unsigned int n)
     size = n;
 }
 
+template <> Array<Math::PointUA4f>::Array(unsigned int n);
+
+template <> Array<Vector3f> &Array<Vector3f>::operator=(const Array &other);
+
+template <> void Array<Array<Math::Point4f> >::PushBack(const Array<Math::Point4f> &value);
+
+template <> void Array<Math::Point4f>::PushBack(const Math::Point4f &value);
+
+template <> void Array<MeshParticle>::SetSize(unsigned int n);
+
+template <> Array<MeshParticle>::Array(unsigned int n);
+
+template <> void Array<MeshParticle>::SetCapacity(unsigned int n);
+
+template <> Array<MeshParticle>::~Array();
+
+template <> MeshParticle &Array<MeshParticle>::operator[](unsigned int index);
+
+template <> Array<Array<Math::Point4f> >::Array(unsigned int n);
+
+template <> void Array<Array<Math::Point4f> >::SetCapacity(unsigned int n);
+
+template <> Array<Math::Point4f>::Array(unsigned int n);
+
+template <> void Array<Math::Point4f>::SetCapacity(unsigned int n);
+
+template <> Array<Math::Point4f> &Array<Math::Point4f>::operator=(const Array &other);
+
+template <> void Array<Vector3f>::PushBack(const Vector3f &value);
+
+template <> void Array<SpriteParticle>::SetSize(unsigned int n);
+
+template <> Array<SpriteParticle>::Array(unsigned int n);
+
+template <> void Array<PhysicsSpriteParticle>::SetSize(unsigned int n);
+
+template <> Array<PhysicsSpriteParticle>::Array(unsigned int n);
+
+template <> void Array<SpriteParticle>::SetCapacity(unsigned int n);
+
+template <> void Array<PhysicsSpriteParticle>::SetCapacity(unsigned int n);
+
+template <> Array<PhysicsSpriteParticle>::~Array();
+
+template <> Array<SpriteParticle>::~Array();
+
+template <> PhysicsSpriteParticle &Array<PhysicsSpriteParticle>::operator[](unsigned int index);
+
+template <> SpriteParticle &Array<SpriteParticle>::operator[](unsigned int index);
+
+template <> void Array<Splat>::SetSize(unsigned int n);
+
+template <> Array<Splat>::Array(unsigned int n);
+
+template <> void Array<Vector3f>::SetSize(unsigned int n);
+
+} // namespace GraphicsStructures
+template <> void GraphicsStructures::Array<Math::Vector4f>::SetCapacity(unsigned int n)
+{
+    Math::Vector4f *old = data;
+    capacity = n;
+    data = reinterpret_cast<Math::Vector4f *>(new Vector3f[n]);
+    for (unsigned int i = 0; i < size; ++i)
+    {
+        data[i].v = old[i].v;
+    }
+    if (old != 0)
+    {
+        ::operator delete(old);
+    }
+}
+
+// FUNCTION: 0x0053F3D0
+template <> GraphicsStructures::Array<Math::Vector4f>::Array(unsigned int initialCapacity)
+{
+    size = 0;
+    capacity = 0;
+    data = 0;
+    if (initialCapacity != 0)
+    {
+        SetCapacity(initialCapacity);
+    }
+}
+
+namespace GraphicsStructures
+{
 // FUNCTION: 0x0053F400
 template <> void Array<Vector3f>::SetSize(unsigned int n)
 {
@@ -112,6 +197,59 @@ template <> void Array<Vector3f>::SetSize(unsigned int n)
         SetCapacity(n);
     }
     size = n;
+}
+
+} // namespace GraphicsStructures
+template <> GraphicsStructures::Array<Math::Vector4f>::~Array()
+{
+    if (data != 0)
+    {
+        delete[] data;
+    }
+}
+
+template <>
+GraphicsStructures::Array<Math::PointUA4f> &GraphicsStructures::Array<Math::PointUA4f>::operator=(const Array &other);
+
+template <> void GraphicsStructures::Array<Math::PointUA4f>::SetCapacity(unsigned int n);
+
+namespace GraphicsStructures
+{
+template <> void Array<Splat>::SetCapacity(unsigned int n);
+
+} // namespace GraphicsStructures
+// FUNCTION: 0x0053FD60
+template <> GraphicsStructures::Array<GraphicsStructures::Splat>::~Array()
+{
+    if (data)
+        delete[] data;
+}
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x0053FD90
+template <> void Array<Splat>::SetCapacity(unsigned int n)
+{
+    Splat *old = data;
+    capacity = n;
+    data = new Splat[n];
+    for (unsigned int i = 0; i < size; ++i)
+    {
+        Splat *d = &data[i];
+        Splat *s = &old[i];
+        *reinterpret_cast<__m128 *>(&d->positionX) = *reinterpret_cast<const __m128 *>(&s->positionX);
+        *reinterpret_cast<__m128 *>(&d->normalX) = *reinterpret_cast<const __m128 *>(&s->normalX);
+        d->age = s->age;
+        d->inverseLife = s->inverseLife;
+        d->scaleX = s->scaleX;
+        d->scaleY = s->scaleY;
+        d->flipbookPosition = s->flipbookPosition;
+        d->poolSlot = s->poolSlot;
+    }
+    if (old != 0)
+    {
+        delete[] old;
+    }
 }
 
 // FUNCTION: 0x00540450
@@ -514,55 +652,7 @@ template <> Array<Vector3f> &Array<Vector3f>::operator=(const Array &other)
     return *this;
 }
 
-// FUNCTION: 0x00A5A860
-template <> Array<Math::PointUA4f>::Array(unsigned int n)
-{
-    size = 0;
-    capacity = 0;
-    data = 0;
-    if (n != 0)
-    {
-        SetCapacity(n);
-    }
-}
-
 } // namespace GraphicsStructures
-
-template <> void GraphicsStructures::Array<Math::Vector4f>::SetCapacity(unsigned int n)
-{
-    Math::Vector4f *old = data;
-    capacity = n;
-    data = reinterpret_cast<Math::Vector4f *>(new Vector3f[n]);
-    for (unsigned int i = 0; i < size; ++i)
-    {
-        data[i].v = old[i].v;
-    }
-    if (old != 0)
-    {
-        ::operator delete(old);
-    }
-}
-
-// FUNCTION: 0x0053F3D0
-template <> GraphicsStructures::Array<Math::Vector4f>::Array(unsigned int initialCapacity)
-{
-    size = 0;
-    capacity = 0;
-    data = 0;
-    if (initialCapacity != 0)
-    {
-        SetCapacity(initialCapacity);
-    }
-}
-
-template <> GraphicsStructures::Array<Math::Vector4f>::~Array()
-{
-    if (data != 0)
-    {
-        delete[] data;
-    }
-}
-
 // From src/Rendering/0x00A59FB0_GraphicsStructures_Array_SetCapacity.cpp
 // FUNCTION: 0x00A59FB0
 template <> void GraphicsStructures::Array<Math::PointUA4f>::SetCapacity(unsigned int n)
@@ -603,35 +693,16 @@ GraphicsStructures::Array<Math::PointUA4f> &GraphicsStructures::Array<Math::Poin
 
 namespace GraphicsStructures
 {
-// FUNCTION: 0x0053FD90
-template <> void Array<Splat>::SetCapacity(unsigned int n)
+// FUNCTION: 0x00A5A860
+template <> Array<Math::PointUA4f>::Array(unsigned int n)
 {
-    Splat *old = data;
-    capacity = n;
-    data = new Splat[n];
-    for (unsigned int i = 0; i < size; ++i)
+    size = 0;
+    capacity = 0;
+    data = 0;
+    if (n != 0)
     {
-        Splat *d = &data[i];
-        Splat *s = &old[i];
-        *reinterpret_cast<__m128 *>(&d->positionX) = *reinterpret_cast<const __m128 *>(&s->positionX);
-        *reinterpret_cast<__m128 *>(&d->normalX) = *reinterpret_cast<const __m128 *>(&s->normalX);
-        d->age = s->age;
-        d->inverseLife = s->inverseLife;
-        d->scaleX = s->scaleX;
-        d->scaleY = s->scaleY;
-        d->flipbookPosition = s->flipbookPosition;
-        d->poolSlot = s->poolSlot;
-    }
-    if (old != 0)
-    {
-        delete[] old;
+        SetCapacity(n);
     }
 }
-} // namespace GraphicsStructures
 
-// FUNCTION: 0x0053FD60
-template <> GraphicsStructures::Array<GraphicsStructures::Splat>::~Array()
-{
-    if (data)
-        delete[] data;
-}
+} // namespace GraphicsStructures

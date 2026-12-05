@@ -19,8 +19,8 @@ struct NodeVec
 {
     unsigned f0, f4, f8;
 };
-} // namespace GraphicsStructures
 
+} // namespace GraphicsStructures
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 int swprintf(wchar_t *buffer, const wchar_t *format, ...);
@@ -39,25 +39,21 @@ extern const GUID DAT_00B57F90;
 
 extern const GUID DAT_00B57FA0;
 
-namespace Multithreading
-{
-}
-
 namespace
 {
 typedef GraphicsStructures::PHYToXMLBuilder StdLayoutClass0;
+
 typedef char StdOffset0_obj4[offsetof(StdLayoutClass0, obj4) == 0x4 ? 1 : -1];
+
 typedef char StdOffset0_nodes8[offsetof(StdLayoutClass0, nodes8) == 0x8 ? 1 : -1];
+
 typedef char StdOffset0_shapeType[offsetof(StdLayoutClass0, shapeType) == 0x18 ? 1 : -1];
+
 typedef char StdOffset0_jointType[offsetof(StdLayoutClass0, jointType) == 0x1C ? 1 : -1];
+
 typedef char StdOffset0_str20[offsetof(StdLayoutClass0, str20) == 0x20 ? 1 : -1];
+
 } // namespace
-
-// From src/Physics/0x005ACD50_GraphicsStructures_PHYToXMLBuilder_GetXml.cpp
-// The inline destructor of the builder interface: its out-of-line copy is
-// emitted with the PHYBuilder vftable that the constructor builds.
-// FUNCTION: 0x005ACEC0 GraphicsStructures::PHYBuilder::~PHYBuilder
-
 // FUNCTION: 0x005ACD50
 void GraphicsStructures::PHYToXMLBuilder::GetXml(ECBase::ECString *outWString)
 {
@@ -122,6 +118,11 @@ bool GraphicsStructures::PHYToXMLBuilder::SetAttribute(void *element, void *name
     SysFreeString(bstrValue);
     return hr >= 0;
 }
+
+// From src/Physics/0x005ACD50_GraphicsStructures_PHYToXMLBuilder_GetXml.cpp
+// The inline destructor of the builder interface: its out-of-line copy is
+// emitted with the PHYBuilder vftable that the constructor builds.
+// FUNCTION: 0x005ACEC0 GraphicsStructures::PHYBuilder::~PHYBuilder
 
 // From src/Physics/0x005ACEF0_GraphicsStructures_PHYToXMLBuilder_FormatVec3.cpp
 // FUNCTION: 0x005ACEF0

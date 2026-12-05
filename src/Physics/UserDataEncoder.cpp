@@ -13,33 +13,27 @@
 #include "ECBase/ECDynArrayOps.h"
 
 template __declspec(noinline) void std::vector<Physics::ActorUserRecord>::resize(size_type);
+
 template __declspec(noinline) void std::vector<Physics::ShapeUserRecord>::resize(size_type);
 
-// FUNCTION: 0x00827B70
-template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ActorUserRecord>::ECDynArray(unsigned int count)
+template <> ECBase::ECDynArray<Physics::ShapeUserRecord>::ECDynArray(unsigned int count);
+
+template <> ECBase::ECDynArray<Physics::ActorUserRecord>::ECDynArray(unsigned int count);
+
+template <> ECBase::ECDynArray<Physics::ActorUserRecord>::~ECDynArray();
+
+template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRecord>::~ECDynArray()
 {
-    if (count > 0)
-    {
-        this->resize(count);
-    }
 }
-// FUNCTION: 0x00827BE0
-template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRecord>::ECDynArray(unsigned int count)
-{
-    if (count > 0)
-    {
-        this->resize(count);
-    }
-}
+
+// The base's inline virtual, emitted with its vftable.
+// FUNCTION: 0x00821570 NXU_userNotify::NXU_preNotifySceneInstance
 
 // The record arrays use out-of-line destructors that tail-call the vectors'
 // cleanup.
 // FUNCTION: 0x00824410 std::vector<Physics::ActorUserRecord>::_Tidy
 // FUNCTION: 0x00824460 std::vector<Physics::ShapeUserRecord>::_Tidy
 template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ActorUserRecord>::~ECDynArray()
-{
-}
-template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRecord>::~ECDynArray()
 {
 }
 
@@ -61,8 +55,24 @@ Physics::UserDataEncoder::~UserDataEncoder()
 
 // Emitted by VC8 with the vftable.
 // FUNCTION: 0x00827030 Physics::UserDataEncoder::`scalar deleting destructor'
-// The base's inline virtual, emitted with its vftable.
-// FUNCTION: 0x00821570 NXU_userNotify::NXU_preNotifySceneInstance
+
+// FUNCTION: 0x00827B70
+template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ActorUserRecord>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count);
+    }
+}
+
+// FUNCTION: 0x00827BE0
+template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRecord>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count);
+    }
+}
 
 // FUNCTION: 0x0082A2B0
 Physics::UserDataEncoder::UserDataEncoder(int count, PhysicsScene *scene)
@@ -158,8 +168,8 @@ const char *Physics::UserDataEncoder::EncodeUserProperties(NxActor *actor)
     AppendEncoded(this, static_cast<const char *>(result), text);
     return result;
 }
-#pragma strict_gs_check(off)
 
+#pragma strict_gs_check(off)
 // FUNCTION: 0x0082A6F0
 void Physics::UserDataEncoder::NXU_notifyActor(NxActor *actor, const char *userProperties)
 {

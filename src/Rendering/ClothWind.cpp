@@ -40,11 +40,9 @@ void __cdecl SetEnabled(unsigned char enabled);
 void SetDetailLevel(int level);
 
 } // namespace ShadowMaps
-
 void *__cdecl GetViewState();
 
 } // namespace Renderer
-
 extern bool g_lowEndHardwareMode;
 
 extern int g_graphicsDetailLevel;
@@ -107,6 +105,13 @@ void GraphicsStructures::ClothWind::SetStrength(float strength)
     {
         this->currentStrength = strength * this->worldWindStrength;
     }
+}
+
+// FUNCTION: 0x00586420
+void GraphicsStructures::ClothWind::SetGustStrengthRange(float minimum, float maximum)
+{
+    gustStrengthMin = minimum;
+    gustStrengthMax = maximum;
 }
 
 // From
@@ -207,6 +212,24 @@ float *GraphicsStructures::ClothWind::GetWindVector(float *out)
     return out;
 }
 
+// From src/Rendering/0x004D4FF0_TransformPositionInPlace.cpp
+// Candidate for 0x004D4FF0 TransformPositionInPlace.
+
+namespace Homogeneous
+{
+using Math::Vector4f;
+
+} // namespace Homogeneous
+// From src/Rendering/0x0053DF30_RandomSignedUnitFloat.cpp
+// Candidate for 0x0053DF30 RandomSignedUnitFloat.
+
+extern unsigned int g_randomState; // 0x00C31994
+
+namespace GraphicsStructures
+{
+extern unsigned int ClothWindRandomSeed;
+
+} // namespace GraphicsStructures
 // FUNCTION: 0x005865F0
 void GraphicsStructures::ClothWind::SampleWorldWind(void *position)
 {
@@ -266,24 +289,17 @@ void GraphicsStructures::ClothWind::SampleWorldWind(void *position)
     }
 }
 
-// From src/Rendering/0x004D4FF0_TransformPositionInPlace.cpp
-// Candidate for 0x004D4FF0 TransformPositionInPlace.
-
-namespace Homogeneous
-{
-using Math::Vector4f;
-
-}
-
-// From src/Rendering/0x0053DF30_RandomSignedUnitFloat.cpp
-// Candidate for 0x0053DF30 RandomSignedUnitFloat.
-
-extern unsigned int g_randomState; // 0x00C31994
-
 namespace GraphicsStructures
 {
-extern unsigned int ClothWindRandomSeed;
+void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags);
 
+} // namespace GraphicsStructures
+GraphicsStructures::ClothWindChannel::ClothWindChannel()
+{
+    target = 0.0f;
+    value = 0.0f;
+    lastStep = 0.0f;
+    lastDt = 0.0f;
 }
 
 // FUNCTION: 0x00586770
@@ -295,39 +311,13 @@ float __fastcall RandomFloatInRange(GraphicsStructures::ClothWind *, float lo, f
     return (hi - lo) * f + lo;
 }
 
-namespace GraphicsStructures
-{
-void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags);
-
-}
-
-GraphicsStructures::ClothWindChannel::ClothWindChannel()
-{
-    target = 0.0f;
-    value = 0.0f;
-    lastStep = 0.0f;
-    lastDt = 0.0f;
-}
-
-// FUNCTION: 0x005867C0
-GraphicsStructures::ClothWind::ClothWind()
-    : direction(0.0f, 0.0f, 0.0f), channelResponse(0.0f), channelRateLimit(0.0f), strength(0.0f), gustStrengthMin(0.0f),
-      gustStrengthMax(0.0f), gustDurationMin(0.0f), gustDurationMax(0.0f), gustIntervalMin(0.0f), gustIntervalMax(0.0f),
-      gustDirectionChange(0.0f), gustAxisRatio(0.0f, 0.0f, 0.0f), useWorldWindParameters(true),
-      useWorldWindDirection(true), scaleStrengthByWorldWind(true), worldWindSamplePeriod(1.0f), worldWindTimer(0.0f),
-      gustDirectionOffset(0.0f, 0.0f, 0.0f), worldWindSampler(0)
-{
-    Reset();
-}
-
 extern const double g_randomScale15;
 
 namespace GraphicsStructures
 {
 extern unsigned int ClothWindRandomSeed;
 
-}
-
+} // namespace GraphicsStructures
 static __forceinline unsigned int NextWindSeed(unsigned int seed)
 {
     return seed * 0x343FDU + 0x269EC3U;
@@ -346,11 +336,15 @@ static __forceinline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
     v.z = z;
 }
 
-// FUNCTION: 0x00586420
-void GraphicsStructures::ClothWind::SetGustStrengthRange(float minimum, float maximum)
+// FUNCTION: 0x005867C0
+GraphicsStructures::ClothWind::ClothWind()
+    : direction(0.0f, 0.0f, 0.0f), channelResponse(0.0f), channelRateLimit(0.0f), strength(0.0f), gustStrengthMin(0.0f),
+      gustStrengthMax(0.0f), gustDurationMin(0.0f), gustDurationMax(0.0f), gustIntervalMin(0.0f), gustIntervalMax(0.0f),
+      gustDirectionChange(0.0f), gustAxisRatio(0.0f, 0.0f, 0.0f), useWorldWindParameters(true),
+      useWorldWindDirection(true), scaleStrengthByWorldWind(true), worldWindSamplePeriod(1.0f), worldWindTimer(0.0f),
+      gustDirectionOffset(0.0f, 0.0f, 0.0f), worldWindSampler(0)
 {
-    gustStrengthMin = minimum;
-    gustStrengthMax = maximum;
+    Reset();
 }
 
 // FUNCTION: 0x00586850

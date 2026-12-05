@@ -4,11 +4,9 @@
 namespace Physics
 {
 class PhysicsActor;
-PhysicsActor *__cdecl GetActorOwner(NxActor *actor);
-} // namespace Physics
 
-namespace Physics
-{
+PhysicsActor *__cdecl GetActorOwner(NxActor *actor);
+
 class JointOwner
 {
   public:
@@ -38,10 +36,7 @@ class JointOwner
     virtual void unk5C();
     virtual class JointBody *GetBody();
 };
-} // namespace Physics
 
-namespace Physics
-{
 class JointBody
 {
   public:
@@ -57,13 +52,30 @@ class JointBody
     virtual void unk24();
     virtual void SetOwner(void *owner);
 };
-} // namespace Physics
 
+} // namespace Physics
 void *__cdecl operator new(unsigned int);
 
 void __cdecl operator delete(void *) throw();
 
 // From src/Physics/0x0083A620_Physics_Joint_GetActors.cpp
+
+// NxJointDesc's inline virtuals, emitted with its vftable (SetProperty's joint
+// descriptors).
+// FUNCTION: 0x008316D0 NxJointDesc::setToDefault
+
+namespace Physics
+{
+#pragma inline_depth(0)
+void DestroyIPhysicsJointInPlace(IPhysicsJoint *joint)
+{
+    joint->IPhysicsJoint::~IPhysicsJoint();
+}
+
+} // namespace Physics
+#pragma inline_depth()
+// FUNCTION: 0x00833670 NxJointDesc::`scalar deleting destructor'
+
 namespace Physics
 {
 // FUNCTION: 0x0083A620
@@ -82,20 +94,11 @@ void Joint::GetActors(void **out1, void **out2)
             *out2 = GetActorOwner(b);
     }
 }
-} // namespace Physics
 
-// Emit the inline destructor for the owner-unit byte and vftable checks.
-#pragma inline_depth(0)
-namespace Physics
-{
-void DestroyIPhysicsJointInPlace(IPhysicsJoint *joint)
-{
-    joint->IPhysicsJoint::~IPhysicsJoint();
-}
 } // namespace Physics
-#pragma inline_depth()
-
 // FUNCTION: 0x0083A680 Physics::IPhysicsJoint::~IPhysicsJoint
+
+// From src/Physics/0x0083A740_Physics_Joint_scalardeletingdestructor.cpp
 
 // From src/Physics/0x0083A6B0_Physics_Joint_Joint.cpp
 // FUNCTION: 0x0083A6B0
@@ -113,7 +116,6 @@ Physics::Joint::~Joint()
     body->SetOwner(field4);
 }
 
-// From src/Physics/0x0083A740_Physics_Joint_scalardeletingdestructor.cpp
 namespace Physics
 {
 // FUNCTION: 0x0083A740
@@ -124,14 +126,10 @@ Joint *Joint::ScalarDelete(unsigned char flags)
         operator delete(this);
     return this;
 }
+
 } // namespace Physics
-
-// NxJointDesc's inline virtuals, emitted with its vftable (SetProperty's joint
-// descriptors).
-// FUNCTION: 0x008316D0 NxJointDesc::setToDefault
-// FUNCTION: 0x00833670 NxJointDesc::`scalar deleting destructor'
-
 // From src/Physics/0x0083A760_Physics_Joint_SetProperty.cpp
+
 namespace Physics
 {
 // FUNCTION: 0x0083A760
@@ -237,4 +235,5 @@ const wchar_t *Joint::SetProperty(ECBase::ECString &name, const ECBase::ECString
         return L"Wrong property";
     return L"Success";
 }
+
 } // namespace Physics

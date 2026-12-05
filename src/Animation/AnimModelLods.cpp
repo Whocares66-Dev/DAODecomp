@@ -54,11 +54,27 @@ namespace Multithreading
 {
 unsigned int GetCurrentThreadId();
 
-}
-
+} // namespace Multithreading
 extern unsigned int __security_cookie;
 
 extern unsigned int g_graphicsThreadId;
+
+typedef AnimModelLods::ModelMap ModelCollection;
+
+template <> inline __declspec(noinline) void ModelCollection::Erase(Iterator &position)
+{
+    if (position.valid)
+    {
+        entries.erase(position.it);
+        position.valid = false;
+    }
+}
+
+// FUNCTION: 0x005329D0
+template <> inline __declspec(noinline) bool ModelCollection::Contains(const int &key)
+{
+    return entries.find(key) != entries.end();
+}
 
 // FUNCTION: 0x00A67920
 void AnimModelLods::DeleteAllLodSlots()
@@ -209,6 +225,17 @@ int ECResMan::DeleteSourceTask::Execute(float unused)
     return 3;
 }
 
+// folded in the exe with ECResMan::DeleteSourceTask::Execute (0x00A67AD0)
+int ModelDeleteTask::Execute(float)
+{
+    if (model != 0)
+    {
+        delete static_cast<Multithreading::Task *>(model);
+    }
+    delete this;
+    return 3;
+}
+
 // From src/Rendering/0x00A67B00_ModelDeleteTask_Queue.cpp
 // FUNCTION: 0x00A67B00
 void AnimModelLods::Queue(Graphics::IBaseObject *model)
@@ -223,17 +250,6 @@ void AnimModelLods::Queue(Graphics::IBaseObject *model)
         }
         delete model;
     }
-}
-
-// folded in the exe with ECResMan::DeleteSourceTask::Execute (0x00A67AD0)
-int ModelDeleteTask::Execute(float)
-{
-    if (model != 0)
-    {
-        delete static_cast<Multithreading::Task *>(model);
-    }
-    delete this;
-    return 3;
 }
 
 // From src/Animation/0x00A67BE0_AnimModelLods_ModelFileForLevel.cpp
@@ -274,23 +290,6 @@ int AnimModelLods::ModelFileForLevel(ECBase::ECString *name, unsigned int level,
         *out = g_emptyString;
     }
     return result;
-}
-
-typedef AnimModelLods::ModelMap ModelCollection;
-
-template <> inline __declspec(noinline) void ModelCollection::Erase(Iterator &position)
-{
-    if (position.valid)
-    {
-        entries.erase(position.it);
-        position.valid = false;
-    }
-}
-
-// FUNCTION: 0x005329D0
-template <> inline __declspec(noinline) bool ModelCollection::Contains(const int &key)
-{
-    return entries.find(key) != entries.end();
 }
 
 static __forceinline void QueueModel(AnimModelLods &owner, Graphics::IBaseObject *&model)

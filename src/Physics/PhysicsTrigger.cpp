@@ -21,10 +21,8 @@ namespace Physics
 {
 NxVec3 __cdecl ToNxVec3(const float *src);
 
-}
-
+} // namespace Physics
 #define FromNxVec3(v) (reinterpret_cast<Vector3f(__cdecl *)(const NxVec3 &)>(&Physics::ToNxVec3)(v))
-
 #include "Physics/PhysicsTriggerReport.h"
 #include "Physics/PhysicsControllerCapsule.h"
 #include "Physics/TriggerEventObj.h"
@@ -51,18 +49,18 @@ void Physics::TriggerEventObjImp::ReadShape()
     globalPosition = FromNxVec3(shape->getActor().getGlobalPosition());
 }
 
-// FUNCTION: 0x00838DE0
-Physics::PhysicsTrigger::PhysicsTrigger(int p)
-{
-    unk4 = p;
-}
-
-Physics::TriggerEventObjImp *CreateTriggerEventObjImpForVerification();
-
 // FUNCTION: 0x00838DC0
 Physics::PhysicsTriggerReport::PhysicsTriggerReport()
 {
     handler = 0;
+}
+
+Physics::TriggerEventObjImp *CreateTriggerEventObjImpForVerification();
+
+// From src/Physics/0x00838DD0_Physics_TriggerEventObj_TriggerEventObj.cpp
+// FUNCTION: 0x00838DD0
+inline Physics::TriggerEventObj::~TriggerEventObj()
+{
 }
 
 // folded in the exe with Stub::SetDword_0x4 (0x00837BF0)
@@ -83,10 +81,10 @@ __declspec(noinline) void *Physics::ControllerUserSlot::GetUserObject()
     return userObject;
 }
 
-// From src/Physics/0x00838DD0_Physics_TriggerEventObj_TriggerEventObj.cpp
-// FUNCTION: 0x00838DD0
-inline Physics::TriggerEventObj::~TriggerEventObj()
+// FUNCTION: 0x00838DE0
+Physics::PhysicsTrigger::PhysicsTrigger(int p)
 {
+    unk4 = p;
 }
 
 #pragma inline_depth(0)
@@ -94,8 +92,8 @@ void dao_emit_TriggerEventObj_dtor(Physics::TriggerEventObj *p)
 {
     p->Physics::TriggerEventObj::~TriggerEventObj();
 }
-#pragma inline_depth()
 
+#pragma inline_depth()
 // From src/Physics/0x00838E00_Physics_PhysicsTrigger_PhysicsTrigger.cpp
 // FUNCTION: 0x00838E00
 Physics::PhysicsTrigger::~PhysicsTrigger()
@@ -113,4 +111,5 @@ class TriggerShape
     virtual void vf00();
     virtual void vf04(TriggerEventObjImp *, unsigned int, TriggerEventObjImp *, unsigned int, unsigned int);
 };
+
 } // namespace Physics

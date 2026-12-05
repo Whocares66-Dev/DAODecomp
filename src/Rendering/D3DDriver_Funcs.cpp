@@ -12,11 +12,12 @@
 #include <math.h>
 
 // From src/Rendering/0x00865230_D3DDriver_GetFormatColorBits.cpp
+
 namespace D3DDriver
 {
 int GetFormatColorBits(int format);
-}
 
+} // namespace D3DDriver
 // FUNCTION: 0x00865230
 int D3DDriver::GetFormatColorBits(int format)
 {
@@ -67,9 +68,10 @@ int D3DDriver::GetFormatColorBits(int format)
 namespace D3DDriver
 {
 unsigned GetPrimitiveCount(unsigned count, unsigned primitiveType);
-int GetFormatDepthBits(int format);
-} // namespace D3DDriver
 
+int GetFormatDepthBits(int format);
+
+} // namespace D3DDriver
 // FUNCTION: 0x008652B0
 int D3DDriver::GetFormatDepthBits(int format)
 {
@@ -94,11 +96,12 @@ int D3DDriver::GetFormatDepthBits(int format)
 }
 
 // From src/Rendering/0x00865310_D3DDriver_GetFormatStencilBits.cpp
+
 namespace D3DDriver
 {
 unsigned GetFormatStencilBits(unsigned format);
-}
 
+} // namespace D3DDriver
 // FUNCTION: 0x00865310
 unsigned D3DDriver::GetFormatStencilBits(unsigned format)
 {
@@ -128,12 +131,13 @@ unsigned D3DDriver::GetFormatStencilBits(unsigned format)
 }
 
 // From src/Rendering/0x008655B0_D3DDriver_IsShaderModel2Capable.cpp
+
 namespace D3DDriver
 {
 bool __stdcall IsShaderModel2Capable(IDirect3D9 *d3d, D3DCAPS9 *caps, D3DFORMAT adapterFormat,
                                      D3DFORMAT backBufferFormat, bool windowed);
-} // namespace D3DDriver
 
+} // namespace D3DDriver
 // FUNCTION: 0x008655B0
 bool __stdcall D3DDriver::IsShaderModel2Capable(IDirect3D9 *d3d, D3DCAPS9 *caps, D3DFORMAT adapterFormat,
                                                 D3DFORMAT backBufferFormat, bool windowed)
@@ -150,6 +154,7 @@ bool __stdcall D3DDriver::IsShaderModel2Capable(IDirect3D9 *d3d, D3DCAPS9 *caps,
 }
 
 // From src/Rendering/0x00865610_D3DDriver_ChooseBehaviorFlags.cpp
+
 namespace D3DDriver
 {
 class BehaviorOut
@@ -158,6 +163,7 @@ class BehaviorOut
     char pad0[0xc];
     unsigned flags; // +0x0c
 };
+
 class DeviceCaps
 {
   public:
@@ -166,9 +172,10 @@ class DeviceCaps
     char pad1[0xa4];
     unsigned swVertexCap; // +0xc4
 };
-void __stdcall ChooseBehaviorFlags(BehaviorOut *out, DeviceCaps *src);
-} // namespace D3DDriver
 
+void __stdcall ChooseBehaviorFlags(BehaviorOut *out, DeviceCaps *src);
+
+} // namespace D3DDriver
 // FUNCTION: 0x00865610
 void __stdcall D3DDriver::ChooseBehaviorFlags(BehaviorOut *out, DeviceCaps *src)
 {
@@ -188,9 +195,10 @@ void __stdcall D3DDriver::ChooseBehaviorFlags(BehaviorOut *out, DeviceCaps *src)
 namespace D3DDriver
 {
 int s_vertexElementTypeSizes[17] = {4, 8, 12, 16, 4, 4, 4, 8, 4, 4, 8, 4, 8, 4, 4, 4, 8};
-unsigned int GetVertexElementTypeSize(int type);
-} // namespace D3DDriver
 
+unsigned int GetVertexElementTypeSize(int type);
+
+} // namespace D3DDriver
 // From src/Rendering/0x0086E020_D3DDriver_NvapiStatusIsError.cpp
 // Candidate for 0x0086E020 D3DDriver::NvapiStatusIsError.
 
@@ -199,13 +207,10 @@ int FUN_00A1E7A4(int status, char *buf);
 namespace D3DDriver
 {
 bool NvapiStatusIsError(int status);
-}
 
-namespace D3DDriver
-{
 unsigned int VertexElementSizeOf(int type);
-} // namespace D3DDriver
 
+} // namespace D3DDriver
 // FUNCTION: 0x0086E020
 bool D3DDriver::NvapiStatusIsError(int status)
 {
@@ -232,16 +237,37 @@ bool D3DDriver::ScratchTextureKey::operator<(const ScratchTextureKey &o) const
 namespace D3DDriver
 {
 typedef std::map<ScratchTextureKey, IDirect3DTexture9 *> ScratchMap;
-ScratchMap g_scratchTextureCache;
-void ClearScratchTextureCache();
-} // namespace D3DDriver
 
+ScratchMap g_scratchTextureCache;
+
+void ClearScratchTextureCache();
+
+} // namespace D3DDriver
 template <class It> struct ForEachState
 {
     It it;
     bool more;
 };
 
+namespace D3DDriver
+{
+typedef std::map<ScratchTextureKey, IDirect3DTexture9 *> ScratchTextureMap;
+
+} // namespace D3DDriver
+// Out of line in the exe: find 0x00875690, operator[] 0x00876050.
+// FUNCTION: 0x00875690 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::find
+template __declspec(noinline) D3DDriver::ScratchTextureMap::iterator D3DDriver::ScratchTextureMap::_Mybase::find(
+    const D3DDriver::ScratchTextureKey &key);
+
+// From src/Rendering/0x008761A0_D3DDriver_GetScratchTexture.cpp
+
+namespace D3DDriver
+{
+extern ScratchTextureMap g_scratchTextureCache; // 0x00C3A1A0
+
+IDirect3DTexture9 *GetScratchTexture(int width, int height, int format, IDirect3DDevice9 *device);
+
+} // namespace D3DDriver
 // FUNCTION: 0x00875700
 void __cdecl D3DDriver::ClearScratchTextureCache(void)
 {
@@ -266,18 +292,6 @@ void __cdecl D3DDriver::ClearScratchTextureCache(void)
     g_scratchTextureCache.clear();
 }
 
-// From src/Rendering/0x008761A0_D3DDriver_GetScratchTexture.cpp
-namespace D3DDriver
-{
-typedef std::map<ScratchTextureKey, IDirect3DTexture9 *> ScratchTextureMap;
-extern ScratchTextureMap g_scratchTextureCache; // 0x00C3A1A0
-IDirect3DTexture9 *GetScratchTexture(int width, int height, int format, IDirect3DDevice9 *device);
-} // namespace D3DDriver
-
-// Out of line in the exe: find 0x00875690, operator[] 0x00876050.
-// FUNCTION: 0x00875690 std::_Tree<std::_Tmap_traits<D3DDriver::ScratchTextureKey,IDirect3DTexture9 *,std::less<D3DDriver::ScratchTextureKey>,std::allocator<std::pair<D3DDriver::ScratchTextureKey const ,IDirect3DTexture9 *> >,0> >::find
-template __declspec(noinline) D3DDriver::ScratchTextureMap::iterator D3DDriver::ScratchTextureMap::_Mybase::find(
-    const D3DDriver::ScratchTextureKey &key);
 template __declspec(noinline) IDirect3DTexture9 *&D3DDriver::ScratchTextureMap::operator[](
     const D3DDriver::ScratchTextureKey &key);
 
@@ -303,8 +317,8 @@ namespace D3DDriver
 inline D3DTextureMixIn::~D3DTextureMixIn()
 {
 }
-} // namespace D3DDriver
 
+} // namespace D3DDriver
 __forceinline unsigned CubeFaceFlags(unsigned a)
 {
     return ((a & 1) ? 0x2000 : 0) | ((a & 2) ? 0x0010 : 0) | ((a & 4) ? 0x4000 : 0) | ((a & 8) ? 0x8000 : 0) |
@@ -464,8 +478,8 @@ void EmitRenderTargetDestructor(Graphics::RenderTarget *p)
 {
     p->Graphics::RenderTarget::~RenderTarget();
 }
-#pragma inline_depth()
 
+#pragma inline_depth()
 // folded in the exe with Stub::GetDword_0x18 (0x0096BDF0)
 int Graphics::RenderTarget::GetWidth()
 {
@@ -484,8 +498,8 @@ IDirect3DBaseTexture9 *D3DDriver::D3DTexture2D::GetBaseTexture()
 namespace D3DDriver
 {
 unsigned ToD3DXImageFileFormat(unsigned format);
-}
 
+} // namespace D3DDriver
 // FUNCTION: 0x00876680
 unsigned D3DDriver::ToD3DXImageFileFormat(unsigned format)
 {
@@ -512,8 +526,8 @@ unsigned D3DDriver::ToD3DXImageFileFormat(unsigned format)
 namespace D3DDriver
 {
 int NextPowerOfTwo(int n);
-}
 
+} // namespace D3DDriver
 // FUNCTION: 0x00879430
 int D3DDriver::NextPowerOfTwo(int n)
 {

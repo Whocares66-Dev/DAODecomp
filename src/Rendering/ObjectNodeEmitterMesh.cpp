@@ -59,19 +59,15 @@ template <> GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshPa
 {
 }
 
-// FUNCTION: 0x00583D10
 template <>
 GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::ObjectNodeEmitterMesh(
-    Object *owner, ObjectNodeBlueprint *blueprint)
-    : ObjectNodeEmitter(owner, blueprint), particles(0x100), queue(), unk564(0)
-{
-}
+    Object *owner, ObjectNodeBlueprint *blueprint);
 
 namespace Renderer
 {
 void *__cdecl CreateAffinityDirective(int type, void *arg);
-}
 
+} // namespace Renderer
 // FUNCTION: 0x00583420
 template <> bool GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::InitializeDrawBatch()
 {
@@ -208,11 +204,19 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
     }
 }
 
+// FUNCTION: 0x00583D10
+template <>
+GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::ObjectNodeEmitterMesh(
+    Object *owner, ObjectNodeBlueprint *blueprint)
+    : ObjectNodeEmitter(owner, blueprint), particles(0x100), queue(), unk564(0)
+{
+}
+
 namespace GraphicsStructures
 {
 unsigned ParticleRandomSeedMesh;
-}
 
+} // namespace GraphicsStructures
 // FUNCTION: 0x00583DC0
 template <>
 void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::SpawnParticle(void *position,
@@ -264,9 +268,12 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
 namespace Physics
 {
 float __cdecl GetShapeVolume(NxShape *shape);
-}
+
+} // namespace Physics
 extern Eclipse::IGraphicsInternal *g_graphics;
+
 extern const double g_particleSubstepDivisor;
+
 extern const float g_particleSubstepSeconds;
 
 // The actor's first shape, or 0 when it has none.
@@ -426,9 +433,11 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
 }
 
 // Overrides with the same code as a sibling class's (the linker folded each pair).
+
 namespace GraphicsStructures
 {
 using namespace Graphics;
+
 IRenderable *GraphicsStructures::ObjectNodeEmitter::GetOwnerRenderable()
 {
     return owner;

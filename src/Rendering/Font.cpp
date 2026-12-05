@@ -22,7 +22,6 @@ void __cdecl DestroyXMLParser(XMLParser2::IXMLParser *parser);
 IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 
 } // namespace XMLParser2
-
 ECBase::ECString s_defaultFontFace(L"Arial");
 
 #include "Graphics/IFont.h"
@@ -78,6 +77,14 @@ void GraphicsStructures::Font::SetLeftOffset(int offset)
     glyphBatch->SetLeftOffset(offset);
 }
 
+#pragma inline_depth(0)
+// FUNCTION: 0x0053C420 Graphics::IFont::~IFont
+void dao_emit_IFont_dtor(Graphics::IFont *p)
+{
+    p->Graphics::IFont::~IFont();
+}
+
+#pragma inline_depth()
 // From src/Rendering/0x0053C450_GraphicsStructures_Font_Font.cpp
 // FUNCTION: 0x0053C450
 GraphicsStructures::Font::~Font()
@@ -92,20 +99,6 @@ GraphicsStructures::Font::~Font()
         mat->Slot0(1);
     }
     material = (Graphics::MaterialObjectRef *)zero;
-}
-
-// From src/Rendering/0x0053C4D0_GraphicsStructures_Font_Flush.cpp
-// FUNCTION: 0x0053C4D0
-void GraphicsStructures::Font::Flush(void *context)
-{
-    glyphBatch->UnlockVertexBuffer();
-    if (glyphBatch->GetVertexCount() != 0)
-    {
-        static ECBase::ECString s_defaultSemantic(L"Default");
-        reinterpret_cast<MaterialObjectRef *>(material)->SelectSemantic(&s_defaultSemantic);
-        glyphBatch->GetBatch()->SetElementCount(glyphBatch->GetVertexCount());
-        material->Slot2(glyphBatch->GetBatch(), context, 1);
-    }
 }
 
 // Retain the original protected stack buffer while using the verified builder.
@@ -123,6 +116,20 @@ struct FontBuilderStorage
     }
 };
 
+// From src/Rendering/0x0053C4D0_GraphicsStructures_Font_Flush.cpp
+// FUNCTION: 0x0053C4D0
+void GraphicsStructures::Font::Flush(void *context)
+{
+    glyphBatch->UnlockVertexBuffer();
+    if (glyphBatch->GetVertexCount() != 0)
+    {
+        static ECBase::ECString s_defaultSemantic(L"Default");
+        reinterpret_cast<MaterialObjectRef *>(material)->SelectSemantic(&s_defaultSemantic);
+        glyphBatch->GetBatch()->SetElementCount(glyphBatch->GetVertexCount());
+        material->Slot2(glyphBatch->GetBatch(), context, 1);
+    }
+}
+
 // From src/Rendering/0x0053C5B0_GraphicsStructures_Font_LoadDefinition.cpp
 // FUNCTION: 0x0053C5B0
 void GraphicsStructures::Font::LoadDefinition()
@@ -137,6 +144,15 @@ void GraphicsStructures::Font::LoadDefinition()
         parser->Parse();
         XMLParser2::DestroyXMLParser(parser);
     }
+}
+
+// the device's slot 0xE4 takes the batch's name by pointer; the original passes
+// the temporary built from the text
+static __forceinline GraphicsStructures::FontGlyphBatch *CreateGlyphBatch(void *owner, const ECBase::ECString &name,
+                                                                          const int &a, const int &b)
+{
+    typedef void *(__thiscall * CreateBatchFn)(void *self, const void *name, int a, int b, int flags);
+    return (GraphicsStructures::FontGlyphBatch *)((CreateBatchFn)((*(void ***)owner)[0xe4 / 4]))(owner, &name, a, b, 0);
 }
 
 // From src/Rendering/0x0053C710_GraphicsStructures_Font_DrawText.cpp
@@ -158,14 +174,11 @@ void GraphicsStructures::Font::DrawText(void *text, int x, int y, unsigned int c
     }
 }
 
-// the device's slot 0xE4 takes the batch's name by pointer; the original passes
-// the temporary built from the text
-static __forceinline GraphicsStructures::FontGlyphBatch *CreateGlyphBatch(void *owner, const ECBase::ECString &name,
-                                                                          const int &a, const int &b)
-{
-    typedef void *(__thiscall * CreateBatchFn)(void *self, const void *name, int a, int b, int flags);
-    return (GraphicsStructures::FontGlyphBatch *)((CreateBatchFn)((*(void ***)owner)[0xe4 / 4]))(owner, &name, a, b, 0);
-}
+ECBase::ECString GraphicsStructures::Font::s_defaultMaterialName(L"Arial12.mao");
+
+ECBase::ECString GraphicsStructures::Font::s_defaultDefinitionName(L"Arial12.fnt");
+
+ECBase::ECString GraphicsStructures::Font::s_defaultSemanticName(L"Default");
 
 // From src/Rendering/0x0053C770_GraphicsStructures_Font_Font.cpp
 // FUNCTION: 0x0053C770
@@ -179,17 +192,3 @@ GraphicsStructures::Font::Font(void *device, int sizeA_, int sizeB_)
     CreateMaterialInstance(&s_defaultMaterialName);
     LoadDefinition();
 }
-
-ECBase::ECString GraphicsStructures::Font::s_defaultMaterialName(L"Arial12.mao");
-
-ECBase::ECString GraphicsStructures::Font::s_defaultDefinitionName(L"Arial12.fnt");
-
-ECBase::ECString GraphicsStructures::Font::s_defaultSemanticName(L"Default");
-
-#pragma inline_depth(0)
-// FUNCTION: 0x0053C420 Graphics::IFont::~IFont
-void dao_emit_IFont_dtor(Graphics::IFont *p)
-{
-    p->Graphics::IFont::~IFont();
-}
-#pragma inline_depth(255)

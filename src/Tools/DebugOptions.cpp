@@ -20,6 +20,15 @@ inline IniFile::~IniFile()
 
 extern CClientOptions *g_ClientOptions;
 
+// From src/Tools/0x006F87A0_DebugOptions_GetSliderRange.cpp
+// FUNCTION: 0x006F87A0
+float *DebugOptions::GetSliderRange(void *name)
+{
+    // the slider ranges have WStringMap's shape (map, name, default at +0x28)
+    return reinterpret_cast<float *>(&reinterpret_cast<WStringMap<Range> &>(sliderRanges)
+                                          .GetOrDefault(*static_cast<const ECBase::ECString *>(name)));
+}
+
 // FUNCTION: 0x006F8A80
 DebugOptions::DebugOptions() : sliderRanges(Range(0.0f, 0.0f))
 {
@@ -65,22 +74,13 @@ DebugOptions::DebugOptions() : sliderRanges(Range(0.0f, 0.0f))
     InitOption(obj2A0, forceTrainingTutorials, false, "ForceTrainingTutorials");
 }
 
-// FUNCTION: 0x006F9CE0
-DebugOptions::~DebugOptions()
-{
-}
-
 __declspec(noinline) void DebugOptions::SaveToDragonAgeIni()
 {
 }
 
-// From src/Tools/0x006F87A0_DebugOptions_GetSliderRange.cpp
-// FUNCTION: 0x006F87A0
-float *DebugOptions::GetSliderRange(void *name)
+// FUNCTION: 0x006F9CE0
+DebugOptions::~DebugOptions()
 {
-    // the slider ranges have WStringMap's shape (map, name, default at +0x28)
-    return reinterpret_cast<float *>(&reinterpret_cast<WStringMap<Range> &>(sliderRanges)
-                                          .GetOrDefault(*static_cast<const ECBase::ECString *>(name)));
 }
 
 // FUNCTION: 0x006F9F60

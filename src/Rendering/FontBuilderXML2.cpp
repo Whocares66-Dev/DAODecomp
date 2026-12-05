@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x0055D280..0x0055D770 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 #define NOMINMAX
-
 #include "GraphicsStructures/FontBuilderXML2.h"
 #include "XMLParser2/XMLBuilderBase.h"
 #include "GraphicsStructures/Font.h"
@@ -20,7 +19,6 @@
 
 namespace std
 {
-
 template __declspec(noinline) wistream &wistream::get(wchar_t &);
 
 } // namespace std
@@ -28,11 +26,13 @@ template __declspec(noinline) wistream &wistream::get(wchar_t &);
 extern "C"
 {
     void __cdecl XML_SetUserData(void *parser, void *userData);
+
     void __cdecl XML_SetElementHandler(void *parser, void *start, void *end);
+
     void __cdecl XML_SetCharacterDataHandler(void *parser, void *handler);
+
     bool __cdecl XML_ParserReset(void *parser, void *encodingName);
 }
-
 struct ParserFactory
 {
     virtual void *Slot0();
@@ -131,7 +131,6 @@ class Visitor
 };
 
 } // namespace GraphicsStructures
-
 extern ECBase::ECString g_emptyString;
 
 struct MorphTmp
@@ -146,6 +145,21 @@ __forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
     _mm_store_ps(&d->m20, _mm_load_ps(&s->m20));
     _mm_store_ps(&d->m30, _mm_load_ps(&s->m30));
 }
+
+template <>
+__declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::push_back(
+    GraphicsStructures::ObjectNode *const &v)
+{
+    if (_Mylast != _Myend)
+        *_Mylast++ = v;
+    else
+    {
+        GraphicsStructures::ObjectNode *copy = v;
+        _Insert_n(end(), 1, copy);
+    }
+}
+
+// FUNCTION: 0x004D29A0 std::basic_istream<wchar_t,std::char_traits<wchar_t>>::get
 
 // From
 // src/Rendering/0x0055D280_GraphicsStructures_FontBuilderXML2_ReadAttributes.cpp
@@ -298,18 +312,3 @@ void *GraphicsStructures::ObjectNode::GetName()
 {
     return blueprint->GetAddress_0xC0();
 }
-
-template <>
-__declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::push_back(
-    GraphicsStructures::ObjectNode *const &v)
-{
-    if (_Mylast != _Myend)
-        *_Mylast++ = v;
-    else
-    {
-        GraphicsStructures::ObjectNode *copy = v;
-        _Insert_n(end(), 1, copy);
-    }
-}
-
-// FUNCTION: 0x004D29A0 std::basic_istream<wchar_t,std::char_traits<wchar_t>>::get

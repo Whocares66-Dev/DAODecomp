@@ -32,7 +32,9 @@ const int g_modelLodOrder[4][4] = {
     {2, 1, 0, 3},
     {3, 2, 1, 0},
 };
+
 float g_objectShowDistance = 60.0f;
+
 extern float g_creatureShowDistance;
 
 // FUNCTION: 0x00AD0720 `dynamic initializer for 'LodManager::s_defaultEntry''
@@ -113,8 +115,8 @@ bool LodManager::UpdateOrigin()
 #pragma bss_seg(push, ".bss$lod")
 // FUNCTION: 0x00AD06E0 `dynamic initializer for 's_sizeDivisor''
 static float s_sizeDivisor = sqrtf(3.5525f);
-#pragma bss_seg(pop)
 
+#pragma bss_seg(pop)
 // FUNCTION: 0x006170F0
 float LodManager::BandDistance(CCObject *obj, bool flag)
 {
@@ -358,19 +360,19 @@ void LodManager::ReleaseObject(unsigned int level, unsigned int id)
     }
 }
 
+// Defined after its caller above: the caller sees only the declaration, as the exe's did.
+// FUNCTION: 0x00618740
+template <> __declspec(noinline) Map<unsigned int, LodEntry>::Map(LodEntry value)
+{
+    defaultValue = value;
+}
+
 // FUNCTION: 0x00618790 ECBase::ECDynArray<LodManager::DistanceEntry>::ECDynArray
 template ECBase::ECDynArray<LodManager::DistanceEntry>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x006188F0
 LodBand::LodBand() : f0(0.0f), f4(0.0f), f8(0.0f), fC(0.0f), objectCount(0), lodLevel(-1), entries(LodEntry())
 {
-}
-
-// Defined after its caller above: the caller sees only the declaration, as the exe's did.
-// FUNCTION: 0x00618740
-template <> __declspec(noinline) Map<unsigned int, LodEntry>::Map(LodEntry value)
-{
-    defaultValue = value;
 }
 
 // FUNCTION: 0x00618950
@@ -390,6 +392,32 @@ LodBand::~LodBand()
 // FUNCTION: 0x00618A00
 LodManager::~LodManager()
 {
+}
+
+// FUNCTION: 0x00618A90
+void LodManager::UpdateObjectBand(unsigned int id)
+{
+    CCObject *obj = g_clientExoApp->GetObjectById(id);
+    if (obj != 0)
+    {
+        float dist = BandDistance(obj, false);
+        int band = obj->lodClass;
+        DistanceEntry buf(id, dist);
+        if (dist > bands[2].f4)
+        {
+            PutInBand(&buf, 3, obj);
+            return;
+        }
+        if (band == 0)
+        {
+            if (g_clientExoApp->GetGameModeController()->GetGameMode() == 0)
+            {
+                PutInBand(&buf, 0, obj);
+                return;
+            }
+        }
+        lists[band].push_back(buf);
+    }
 }
 
 // FUNCTION: 0x00618B60
@@ -465,6 +493,14 @@ bool LodManager::AcquireObject(unsigned int level, unsigned int id)
     return result;
 }
 
+struct LodLess
+{
+    bool operator()(const LodManager::DistanceEntry &a, const LodManager::DistanceEntry &b) const
+    {
+        return a.second < b.second;
+    }
+};
+
 // FUNCTION: 0x00618CC0
 LodManager::LodManager()
     : origin(0.0f, 0.0f, 0.0f), distanceScale(1.0f), bandPassTimer(0.0f), enabled(true), skipDistanceScale(false),
@@ -477,14 +513,6 @@ LodManager::LodManager()
     bands[2].lodLevel = 2;
     bands[3].lodLevel = 3;
 }
-
-struct LodLess
-{
-    bool operator()(const LodManager::DistanceEntry &a, const LodManager::DistanceEntry &b) const
-    {
-        return a.second < b.second;
-    }
-};
 
 // FUNCTION: 0x00618DC0
 void LodManager::RebuildBands()
@@ -623,31 +651,5 @@ void LodManager::Update(float deltaTime)
             return;
         }
         ++i;
-    }
-}
-
-// FUNCTION: 0x00618A90
-void LodManager::UpdateObjectBand(unsigned int id)
-{
-    CCObject *obj = g_clientExoApp->GetObjectById(id);
-    if (obj != 0)
-    {
-        float dist = BandDistance(obj, false);
-        int band = obj->lodClass;
-        DistanceEntry buf(id, dist);
-        if (dist > bands[2].f4)
-        {
-            PutInBand(&buf, 3, obj);
-            return;
-        }
-        if (band == 0)
-        {
-            if (g_clientExoApp->GetGameModeController()->GetGameMode() == 0)
-            {
-                PutInBand(&buf, 0, obj);
-                return;
-            }
-        }
-        lists[band].push_back(buf);
     }
 }

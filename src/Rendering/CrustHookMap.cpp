@@ -19,8 +19,8 @@ __forceinline const V &FindOrDefault(const Map<K, V> &map, const K &key,
         return found->second;
     return map.defaultValue;
 }
-} // namespace
 
+} // namespace
 // From src/Rendering/0x00562E00_GraphicsStructures_CrustHookMap_FindSlot.cpp
 // FUNCTION: 0x00562E00
 void **GraphicsStructures::CrustHookMap::FindSlot(unsigned int hookId)
@@ -138,23 +138,7 @@ void GraphicsStructures::CrustHookMap::DetachObject(Object *childObject)
     }
 }
 
-// From src/Rendering/0x00563450_GraphicsStructures_CrustHookMap_AddNode.cpp
-// FUNCTION: 0x00563450
-void GraphicsStructures::CrustHookMap::AddNode(void *node)
-{
-    int hookId = ((ObjectNodeCrust *)node)->GetHookID();
-    NodeList *nodes = hooks.FindValue(hookId);
-    if (nodes == 0)
-    {
-        nodes = new NodeList(0);
-        hooks.entries.insert(Hooks::Tree::value_type(hookId, nodes));
-    }
-    nodes->push_back(reinterpret_cast<ObjectNodeCrust *&>(node));
-}
-
 typedef GraphicsStructures::CrustHookMap::Hooks::Tree NodeMap;
-typedef NodeMap::_Mybase NodeTree;
-template __declspec(noinline) void NodeTree::_Erase(NodeTree::_Nodeptr);
 
 namespace
 {
@@ -171,8 +155,8 @@ struct DetachScope
 
     GraphicsStructures::CrustHookMap *owner;
 };
-} // namespace
 
+} // namespace
 // From src/Rendering/0x005633C0_GraphicsStructures_CrustHookMap_Tidy.cpp
 // FUNCTION: 0x005633C0
 void GraphicsStructures::CrustHookMap::Tidy()
@@ -184,6 +168,24 @@ void GraphicsStructures::CrustHookMap::Tidy()
         hooks.ClearMapOfOwnedVectors();
     }
     hooks.entries.~NodeMap();
+}
+
+typedef NodeMap::_Mybase NodeTree;
+
+template __declspec(noinline) void NodeTree::_Erase(NodeTree::_Nodeptr);
+
+// From src/Rendering/0x00563450_GraphicsStructures_CrustHookMap_AddNode.cpp
+// FUNCTION: 0x00563450
+void GraphicsStructures::CrustHookMap::AddNode(void *node)
+{
+    int hookId = ((ObjectNodeCrust *)node)->GetHookID();
+    NodeList *nodes = hooks.FindValue(hookId);
+    if (nodes == 0)
+    {
+        nodes = new NodeList(0);
+        hooks.entries.insert(Hooks::Tree::value_type(hookId, nodes));
+    }
+    nodes->push_back(reinterpret_cast<ObjectNodeCrust *&>(node));
 }
 
 template <> inline __declspec(noinline) void GraphicsStructures::CrustHookMap::Hooks::ClearMapOfOwnedVectors()

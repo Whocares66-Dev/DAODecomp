@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x00840B00..0x00844ED0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 #define NOMINMAX
-
 #include "Console/Console.h"
 #include "Console/ConsoleString.h"
 #include "Console/ConsoleFunc.h"
@@ -94,8 +93,7 @@ namespace ECResMan
 {
 void __cdecl ReloadChangedResources(bool flag);
 
-}
-
+} // namespace ECResMan
 template __declspec(noinline) bool std::vector<Console::ConsoleString *>::empty() const;
 
 static __forceinline void BeginConsoleLines(Map<int, void *> &lines, Map<int, void *>::Iterator &it)
@@ -120,7 +118,6 @@ class QueueItem
 };
 
 } // namespace Core
-
 // From src/App/0x00843F90_Console_Console_Console.cpp
 // FUNCTION: 0x00840B00 Console::IConsole::~IConsole
 
@@ -1136,7 +1133,6 @@ bool AddTemplateFunction(const wchar_t *(*func)(const wchar_t *), const ECBase::
 }
 
 } // namespace Console
-
 // From src/Physics/0x00844970_Console_Print.cpp
 // FUNCTION: 0x00844970
 void Console::Print(const ECBase::ECString &text, int channel, float seconds)
@@ -1156,13 +1152,6 @@ template <> void *TemplateConsoleFunc<WideCommand>::ExecuteNoArguments()
 }
 
 } // namespace Console
-
-// From src/App/0x00844CE0_Console_ConsoleFunc_ConsoleFunc.cpp
-// FUNCTION: 0x00844CE0
-inline Console::ConsoleFunc::~ConsoleFunc()
-{
-}
-
 // From src/App/0x00844C10_Console_ConsoleFunc_ConsoleFunc.cpp
 // FUNCTION: 0x00844C10
 Console::ConsoleFunc::ConsoleFunc(const ECBase::ECString &name)
@@ -1181,14 +1170,19 @@ TemplateConsoleFunc<WideCommand>::TemplateConsoleFunc(const ECBase::ECString &na
     this->function = function;
 }
 
+} // namespace Console
+// From src/App/0x00844CE0_Console_ConsoleFunc_ConsoleFunc.cpp
+// FUNCTION: 0x00844CE0
+inline Console::ConsoleFunc::~ConsoleFunc()
+{
+}
+
+namespace Console
+{
 template <> TemplateConsoleFunc<WideCommand>::~TemplateConsoleFunc()
 {
 }
 
-} // namespace Console
-
-namespace Console
-{
 // FUNCTION: 0x00844D10
 template <> void *TemplateConsoleFunc<WideCommand>::Create(const wchar_t *name, WideCommand function)
 {
@@ -1217,23 +1211,19 @@ template <> void *TemplateConsoleFunc<WideCommand>::Execute(void *args)
 }
 
 } // namespace Console
-
 float Console::Console::s_lineDuration = 10.0f;
 
 ECBase::ECString Console::Console::s_result;
 
-// Startup-constructed arrays preceding RefreshModuleResources/AddRecipe (0x00C33A9C, 0x00C33AAC;
-// inits 0x00AD05C0, 0x00AD05E0, atexit 0x00AD6880, 0x00AD6890).
 #pragma bss_seg(push, ".bss$c0")
-
 static ECBase::ECDynArray<void *> s_consoleCommandNodes(0);
 
 #pragma bss_seg(pop)
 #pragma bss_seg(push, ".bss$c1")
-
 static ECBase::ECDynArray<ECBase::ECString> s_consoleCommandNames(0);
 
-// Startup-constructed console mutex (0x00C39CD4; init 0x00AD3930, atexit 0x00AD8AE0).
 #pragma bss_seg(push, ".bss$cm")
-
 static Multithreading::Mutex s_consoleMutex(1, 0);
+
+#pragma bss_seg(pop)
+#pragma bss_seg(pop)

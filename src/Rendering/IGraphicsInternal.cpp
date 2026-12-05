@@ -70,7 +70,7 @@ namespace Multithreading
 {
 unsigned int GetCurrentThreadId();
 
-}
+} // namespace Multithreading
 
 namespace Renderer
 {
@@ -137,7 +137,6 @@ void EnableAsyncLoading();
 void EnableTexturePool();
 
 } // namespace TexManager
-
 static __forceinline Graphics::MaterialObjectInstance *CreateMaterial(Graphics::MaterialObjectManager *manager,
                                                                       const ECBase::ECString &name)
 {
@@ -189,7 +188,6 @@ void Yield();
 void __cdecl Sleep(unsigned int ms);
 
 } // namespace Multithreading
-
 #undef Yield
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -242,14 +240,13 @@ struct ShaderBuffer;
 extern ShaderBuffer s_shaderBuffer;
 
 } // namespace ShadowMaps
-
 } // namespace Renderer
 
 namespace GraphicsStructures
 {
 class SpeedTreeInstance;
 
-}
+} // namespace GraphicsStructures
 
 namespace SpeedTree
 {
@@ -259,7 +256,6 @@ void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instan
 void __cdecl GetInstanceWindMatrices(void *instance, void **outData, unsigned int *outSize);
 
 } // namespace SpeedTree
-
 extern unsigned char g_depthPassColorWrite;
 
 namespace Renderer
@@ -271,7 +267,6 @@ void *__cdecl GetNearPartition();
 void *__cdecl GetFarPartition();
 
 } // namespace ShadowMaps
-
 void *__cdecl GetPreallocatedResource(int index);
 
 void *__cdecl GetColorCurveTextureRef();
@@ -282,8 +277,7 @@ namespace std
 {
 template __declspec(noinline) void vector<Math::Float4>::resize(size_type count);
 
-}
-
+} // namespace std
 __forceinline float *ConstAt0(std::vector<Math::Float4> &v)
 {
     ECBase::ECDynArray<Math::Float4> &a = static_cast<ECBase::ECDynArray<Math::Float4> &>(v);
@@ -499,7 +493,6 @@ enum SamplerStateValueId
 #include <algorithm>
 #include <map>
 #include <string>
-
 #include "Resources.h"
 
 // The set keeps the movies ordered by layer (the tree compares +0x04).
@@ -512,15 +505,6 @@ typedef Eclipse::GuiMovieSet::Set::_Mybase GuiMovieTree;
 
 #include "GuiMovieEntry.h"
 
-// FUNCTION: 0x005272A0 Eclipse::IGraphics::~IGraphics
-// FUNCTION: 0x005272F0
-void Eclipse::IGraphicsInternal::ApplySceneLightQuality(Graphics::ISceneInstance *scene)
-{
-    void *manager = scene->GetManager(1);
-    if (manager != 0)
-        ((Renderer::LightManagerDefault *)manager)->ApplyQuality();
-}
-
 // From
 // src/GUI/0x005272D0_Eclipse_UpdateAndRenderLoadingGUITask_WaitUntilFinished.cpp
 // FUNCTION: 0x005272D0
@@ -530,6 +514,15 @@ void Eclipse::UpdateAndRenderLoadingGUITask::WaitUntilFinished()
     {
         Multithreading::Yield();
     }
+}
+
+// FUNCTION: 0x005272A0 Eclipse::IGraphics::~IGraphics
+// FUNCTION: 0x005272F0
+void Eclipse::IGraphicsInternal::ApplySceneLightQuality(Graphics::ISceneInstance *scene)
+{
+    void *manager = scene->GetManager(1);
+    if (manager != 0)
+        ((Renderer::LightManagerDefault *)manager)->ApplyQuality();
 }
 
 // FUNCTION: 0x00527310
@@ -822,7 +815,6 @@ class IRenderable;
 bool __cdecl CompareRenderablesByZDescending(IRenderable *a, IRenderable *b);
 
 } // namespace Graphics
-
 // FUNCTION: 0x005279D0
 Renderer::ShaderParameter::ShaderParameter(ECBase::ECString n, int a7, int a8, Vec4I c, int a13, bool a14, int a15)
     : name(n)
@@ -1161,17 +1153,19 @@ inline Eclipse::GuiMovieSet::SameMovie::SameMovie(const GPtr<GFxMovieView> &movi
 {
 }
 
-// From src/GUI/0x00528A30_GuiMovieSet_Find.cpp
-// FUNCTION: 0x00528890 std::find_if<std::_Tree::iterator,Eclipse::GuiMovieSet::SameMovie>
-// FUNCTION: 0x005283E0 std::_Find_if<std::_Tree::iterator,Eclipse::GuiMovieSet::SameMovie>
-// FUNCTION: 0x00528A30
-Eclipse::GuiMovieSet::Iterator Eclipse::GuiMovieSet::Find(GPtr<GFxMovieView> movie)
+// The iterator update stays visible to the rendering loops in this unit.
+// FUNCTION: 0x00528380
+const GuiMovieEntry &Eclipse::GuiMovieSet::Advance(Iterator &it)
 {
-    __pragma(inline_depth(0)) Iterator found;
-    __pragma(inline_depth()) found.first = std::find_if(set.begin(), set.end(), SameMovie(movie));
-    if (found.first != set.end())
-        found.second = true;
-    return found;
+    if (it.second)
+    {
+        ++it.first;
+        if (it.first == set.end())
+            it.second = false;
+        else
+            return *it.first;
+    }
+    return *defaultValue;
 }
 
 // FUNCTION: 0x00528450
@@ -1294,21 +1288,6 @@ const GuiMovieEntry &DefaultSet<GuiMovieEntry>::Begin(Iterator &it)
     return *it.first;
 }
 
-// The iterator update stays visible to the rendering loops in this unit.
-// FUNCTION: 0x00528380
-const GuiMovieEntry &Eclipse::GuiMovieSet::Advance(Iterator &it)
-{
-    if (it.second)
-    {
-        ++it.first;
-        if (it.first == set.end())
-            it.second = false;
-        else
-            return *it.first;
-    }
-    return *defaultValue;
-}
-
 __forceinline void Eclipse::IGraphicsInternal::DrawGuiMovie(const GuiMovieEntry &entry)
 {
     if (entry.first->GetVisible())
@@ -1373,6 +1352,19 @@ int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
     }
     unk18 = true;
     return 3;
+}
+
+// From src/GUI/0x00528A30_GuiMovieSet_Find.cpp
+// FUNCTION: 0x00528890 std::find_if<std::_Tree::iterator,Eclipse::GuiMovieSet::SameMovie>
+// FUNCTION: 0x005283E0 std::_Find_if<std::_Tree::iterator,Eclipse::GuiMovieSet::SameMovie>
+// FUNCTION: 0x00528A30
+Eclipse::GuiMovieSet::Iterator Eclipse::GuiMovieSet::Find(GPtr<GFxMovieView> movie)
+{
+    __pragma(inline_depth(0)) Iterator found;
+    __pragma(inline_depth()) found.first = std::find_if(set.begin(), set.end(), SameMovie(movie));
+    if (found.first != set.end())
+        found.second = true;
+    return found;
 }
 
 Eclipse::UpdateAndRenderLoadingGUITask *CreateUpdateAndRenderLoadingGUITaskForVerification()
@@ -1519,6 +1511,50 @@ void Eclipse::IGraphicsInternal::UnregisterObject(Graphics::IBaseObject *obj)
 void Eclipse::IGraphicsInternal::RemoveOffscreenScene(Graphics::ISceneInstance *scene)
 {
     offscreenScenes.RemoveValue(scene);
+}
+
+// Raw pointer elements stored as unsigned int (FlushDeferredDeletes, 0x00843090).
+template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned int>::DeleteAll(bool release)
+{
+    std::vector<void *> &items = *reinterpret_cast<std::vector<void *> *>(this);
+    size_t count = items.size();
+    for (size_t i = 0; i < count; ++i)
+    {
+        void *item = items[i];
+        ::operator delete(item);
+    }
+    if (release)
+    {
+        items.clear();
+        std::vector<void *> empty;
+        empty.swap(items);
+    }
+    else
+    {
+        items.resize(0, 0);
+    }
+}
+
+// FUNCTION: 0x005290E0 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::erase
+template __declspec(noinline) GuiMovieTree::iterator GuiMovieTree::erase(GuiMovieTree::iterator);
+
+template <> __forceinline ECBase::ECDynArray<GuiMovieEntry>::~ECDynArray()
+{
+}
+
+// Erases the element the iterator points at; the result is the next element (valid unless it is the end).
+// FUNCTION: 0x005293D0
+DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Erase(Iterator &it)
+{
+    __pragma(inline_depth(0)) Iterator result;
+    __pragma(inline_depth()) if (it.second)
+    {
+        it.second = false;
+        result.first = set.Set::_Mybase::erase((Set::_Mybase::iterator &)it.first);
+        if (result.first != set.end())
+            result.second = true;
+    }
+    return result;
 }
 
 // FUNCTION: 0x00529510
@@ -1692,28 +1728,6 @@ void Eclipse::IGraphicsInternal::RemoveGuiMovie(GPtr<GFxMovieView> movie)
     {
         DefaultSet<GuiMovieEntry>::Iterator it = guiMovies.Find(GuiMovieRef(movie).movie);
         guiMovies.Erase(it);
-    }
-}
-
-// Raw pointer elements stored as unsigned int (FlushDeferredDeletes, 0x00843090).
-template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned int>::DeleteAll(bool release)
-{
-    std::vector<void *> &items = *reinterpret_cast<std::vector<void *> *>(this);
-    size_t count = items.size();
-    for (size_t i = 0; i < count; ++i)
-    {
-        void *item = items[i];
-        ::operator delete(item);
-    }
-    if (release)
-    {
-        items.clear();
-        std::vector<void *> empty;
-        empty.swap(items);
-    }
-    else
-    {
-        items.resize(0, 0);
     }
 }
 
@@ -1996,6 +2010,11 @@ void Eclipse::IGraphicsInternal::UpdateFrame(bool stepWorld)
     TickScene(scene58, true, stepWorld, firstScene);
 }
 
+void EmitEclipseGuiMovieSetDestructor(Eclipse::GuiMovieSet *p)
+{
+    p->~GuiMovieSet();
+}
+
 // FUNCTION: 0x0052A600
 void Eclipse::IGraphicsInternal::RenderFrame(bool present)
 {
@@ -2042,11 +2061,6 @@ void Eclipse::IGraphicsInternal::RenderFrame(bool present)
 // FUNCTION: 0x0052A7B0
 inline __declspec(noinline) Eclipse::GuiMovieSet::~GuiMovieSet()
 {
-}
-
-void EmitEclipseGuiMovieSetDestructor(Eclipse::GuiMovieSet *p)
-{
-    p->~GuiMovieSet();
 }
 
 // FUNCTION: 0x0052AC20
@@ -2142,18 +2156,6 @@ void Eclipse::IGraphicsInternal::RemoveEndFrameTask(IGameRenderOperation *task)
     vecRange.RemoveValue(task);
 }
 
-// FUNCTION: 0x0052AED0
-void Eclipse::IGraphicsInternal::AddEndFrameTask(IGameRenderOperation *task)
-{
-    vecRange.push_back(task);
-}
-
-// FUNCTION: 0x0052AEF0
-Eclipse::IGraphicsInternal::~IGraphicsInternal()
-{
-    FlushDeferredDeletes();
-}
-
 bool Eclipse::IGraphicsInternal::s_worldVisible = true;
 
 int Eclipse::IGraphicsInternal::vf40()
@@ -2185,40 +2187,28 @@ void Eclipse::IGraphicsInternal::vf30(void *object)
     delete static_cast<Graphics::ICamera *>(object);
 }
 
+// FUNCTION: 0x0052AED0
+void Eclipse::IGraphicsInternal::AddEndFrameTask(IGameRenderOperation *task)
+{
+    vecRange.push_back(task);
+}
+
+// FUNCTION: 0x0052AEF0
+Eclipse::IGraphicsInternal::~IGraphicsInternal()
+{
+    FlushDeferredDeletes();
+}
+
+template __declspec(noinline) std::vector<GuiMovieEntry>::~vector();
+
 // FUNCTION: 0x0052B300 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::insert
 template __declspec(noinline) std::pair<GuiMovieTree::iterator, bool> GuiMovieTree::insert(const GuiMovieEntry &);
-// FUNCTION: 0x005290E0 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::erase
-template __declspec(noinline) GuiMovieTree::iterator GuiMovieTree::erase(GuiMovieTree::iterator);
-template __declspec(noinline) std::vector<GuiMovieEntry>::~vector();
-// FUNCTION: 0x0052BB30 ECBase::ECDynArray<GuiMovieEntry>::ECDynArray
-template ECBase::ECDynArray<GuiMovieEntry>::ECDynArray(unsigned int);
-
-template <> __forceinline ECBase::ECDynArray<GuiMovieEntry>::~ECDynArray()
-{
-}
-
-// Erases the element the iterator points at; the result is the next element (valid unless it is the end).
-// FUNCTION: 0x005293D0
-DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Erase(Iterator &it)
-{
-    __pragma(inline_depth(0)) Iterator result;
-    __pragma(inline_depth()) if (it.second)
-    {
-        it.second = false;
-        result.first = set.Set::_Mybase::erase((Set::_Mybase::iterator &)it.first);
-        if (result.first != set.end())
-            result.second = true;
-    }
-    return result;
-}
 
 // FUNCTION: 0x0052B440
 void DefaultSet<GuiMovieEntry>::Insert(const GuiMovieEntry &entry)
 {
     set.insert(entry);
 }
-
-GuiMovieEntry Eclipse::IGraphicsInternal::s_nullMixGuiMovie;
 
 // FUNCTION: 0x0052B490
 void Eclipse::IGraphicsInternal::AddGuiMovie(GPtr<GFxMovieView> view, int layer,
@@ -2238,6 +2228,11 @@ void Eclipse::IGraphicsInternal::AddGuiMovie(GPtr<GFxMovieView> view, int layer,
             guiMovies.Insert(GuiMovieEntry(view, layer, renderTarget));
     }
 }
+
+GuiMovieEntry Eclipse::IGraphicsInternal::s_nullMixGuiMovie;
+
+// FUNCTION: 0x0052BB30 ECBase::ECDynArray<GuiMovieEntry>::ECDynArray
+template ECBase::ECDynArray<GuiMovieEntry>::ECDynArray(unsigned int);
 
 static __forceinline GuiMovieEntry &MixGuiMovieAt(ECBase::ECDynArray<GuiMovieEntry> &movies, unsigned int index)
 {

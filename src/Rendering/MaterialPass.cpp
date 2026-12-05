@@ -39,6 +39,7 @@
 template <>
 Graphics::MaterialParameterBlock::Range ECBase::ECDynArray<Graphics::MaterialParameterBlock::Range>::s_default =
     Graphics::MaterialParameterBlock::Range();
+
 // FUNCTION: 0x00ACF250 `dynamic initializer for 'ECBase::ECDynArray<Graphics::ParamRange>::s_default''
 template <> Graphics::ParamRange ECBase::ECDynArray<Graphics::ParamRange>::s_default = Graphics::ParamRange();
 
@@ -59,6 +60,7 @@ template <class T> template <class Pred> inline void ECBase::ECDynArray<T>::Sort
 namespace Renderer
 {
 class RenderContext;
+
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 
 void *__cdecl GetPreallocatedResource(int index);
@@ -68,11 +70,11 @@ void *__cdecl GetPreallocatedResource(int index);
 namespace Graphics
 {
 class MaterialParameterBlock;
+
 bool __cdecl ProvideShaderParameter(MaterialParam *param, Renderer::RenderContext *renderContext,
                                     MaterialParameterBlock *block);
 
 } // namespace Graphics
-
 extern unsigned int g_materialApplyGeneration;
 
 extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
@@ -109,6 +111,12 @@ static __forceinline Renderer::FrameBufferStage **StageData(StageArray &v, unsig
     return 0;
 }
 
+// FUNCTION: 0x00439320
+ECBase::ECDynArray<Graphics::MaterialArtParameter *> *Graphics::MaterialPass::GetArtParameters()
+{
+    return &artParameters;
+}
+
 // FUNCTION: 0x00503950
 Multithreading::SynchSafePointer<Graphics::MaterialState> *Graphics::MaterialPass::GetStateBlockRef()
 {
@@ -121,15 +129,15 @@ Graphics::VertexStreamMask *Graphics::MaterialPass::GetVertexStreamMask()
     return &vertexStreamMask;
 }
 
+static __forceinline const ECBase::ECString &AsECString(const std::wstring &name)
+{
+    return reinterpret_cast<const ECBase::ECString &>(name);
+}
+
 // FUNCTION: 0x00503970
 bool Graphics::MaterialEffectPass::Validate()
 {
     return valid;
-}
-
-static __forceinline const ECBase::ECString &AsECString(const std::wstring &name)
-{
-    return reinterpret_cast<const ECBase::ECString &>(name);
 }
 
 // FUNCTION: 0x00503980
@@ -532,6 +540,11 @@ void Graphics::MaterialParameterBlock::UploadConstantRanges(GraphicsDriver *devi
     }
 }
 
+inline __declspec(noinline) ECBase::PoolCharString *Graphics::MaterialArtTexture::GetSamplerName()
+{
+    return &samplerName;
+}
+
 namespace Graphics
 {
 // FUNCTION: 0x00504660 FindParameterRecord
@@ -552,12 +565,6 @@ static bool FindParameterRecord(const ECBase::ECDynArray<D3DDriver::ShaderConsta
 }
 
 } // namespace Graphics
-
-inline __declspec(noinline) ECBase::PoolCharString *Graphics::MaterialArtTexture::GetSamplerName()
-{
-    return &samplerName;
-}
-
 // FUNCTION: 0x005049B0
 void Graphics::MaterialPass::ApplyParameters(void *context, void *block)
 {
@@ -661,6 +668,11 @@ Graphics::MaterialEffectPass::~MaterialEffectPass()
     }
 }
 
+static inline bool IsTextureType(int type)
+{
+    return type == 0 || (type > 6 && type <= 8);
+}
+
 // FUNCTION: 0x00504EB0
 bool Graphics::MaterialEffectPass::AddStage(const ECBase::ECString &name)
 {
@@ -674,11 +686,6 @@ bool Graphics::MaterialEffectPass::AddStage(const ECBase::ECString &name)
         }
     }
     return false;
-}
-
-static inline bool IsTextureType(int type)
-{
-    return type == 0 || (type > 6 && type <= 8);
 }
 
 // FUNCTION: 0x00504F10
@@ -1175,12 +1182,6 @@ bool Graphics::MaterialEffectPass::AddAllStages()
     return false;
 }
 
-// FUNCTION: 0x00505EC0
-bool Graphics::MaterialEffectPass::Load()
-{
-    return valid = AddAllStages();
-}
-
 static __forceinline int DeviceShaderHandle(void *shader)
 {
     return reinterpret_cast<int>(shader);
@@ -1198,10 +1199,10 @@ static __forceinline void AssignShader(Multithreading::SynchSafePointer<T> &dst,
     reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialShader> &>(dst) = src;
 }
 
-// FUNCTION: 0x00439320
-ECBase::ECDynArray<Graphics::MaterialArtParameter *> *Graphics::MaterialPass::GetArtParameters()
+// FUNCTION: 0x00505EC0
+bool Graphics::MaterialEffectPass::Load()
 {
-    return &artParameters;
+    return valid = AddAllStages();
 }
 
 // FUNCTION: 0x00505ED0

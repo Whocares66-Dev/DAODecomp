@@ -32,15 +32,13 @@ void FxSDKShutdown();
 unsigned char __cdecl FxLoadFromMemory(FxObject *object, void *data, int size, void (*callback)(float), float interval);
 
 } // namespace Face
-
 } // namespace OC3Ent
 
 namespace FacialAnimation
 {
 OC3Ent::Face::FxAnimSet *__cdecl CreateFxAnimSet();
 
-}
-
+} // namespace FacialAnimation
 typedef StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString> FacialAnimSetMap;
 
 typedef StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECString> FacialBlueprintMap;
@@ -71,6 +69,7 @@ typedef stdext::_Hmap_traits<ECBase::ECString, FacialAnimation::FacialAnimationB
                              FacialAnimationBlueprintMap::key_compare, FacialAnimationBlueprintMap::allocator_type,
                              false>
     FacialAnimationBlueprintTraits;
+
 template <> __forceinline FacialAnimationBlueprintTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
@@ -78,6 +77,7 @@ template <> __forceinline FacialAnimationBlueprintTraits::_Hmap_traits(const key
 typedef stdext::_Hmap_traits<ECBase::ECString, OC3Ent::Face::FxAnimSet *, FacialAnimationAnimSetMap::key_compare,
                              FacialAnimationAnimSetMap::allocator_type, false>
     FacialAnimationAnimSetTraits;
+
 template <> __forceinline FacialAnimationAnimSetTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
@@ -121,6 +121,7 @@ typedef StringMap<unsigned int, ECBase::ECString>::Map BoneHashMap;
 typedef stdext::_Hmap_traits<ECBase::ECString, unsigned int, BoneHashMap::key_compare, BoneHashMap::allocator_type,
                              false>
     BoneHashTraits;
+
 template <> __forceinline BoneHashTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
@@ -148,8 +149,7 @@ namespace FacialAnimation
 {
 void *__cdecl CreateFxActor();
 
-}
-
+} // namespace FacialAnimation
 typedef FacialBlueprintMap::Map FacialAnimationBlueprintMap;
 
 // From
@@ -209,7 +209,6 @@ void *__cdecl CreateFxActor(void)
 }
 
 } // namespace FacialAnimation
-
 // From src/Animation/0x0084C860_FacialAnimation_CreateFxAnimSet.cpp
 // best attempt, score 4 (0 = match), Claude Haiku 5.5: Function body matches: 0
 // bytes differ in 0x0084C860 itself (score 4 only from one reference problem).
@@ -232,8 +231,7 @@ namespace FacialAnimation
 {
 OC3Ent::Face::FxAnimSet *__cdecl CreateFxAnimSet(void);
 
-}
-
+} // namespace FacialAnimation
 // FUNCTION: 0x0084C860
 OC3Ent::Face::FxAnimSet *__cdecl FacialAnimation::CreateFxAnimSet(void)
 {
@@ -244,8 +242,7 @@ namespace FacialAnimation
 {
 OC3Ent::Face::FxActorInstance *__cdecl CreateFxActorInstance(OC3Ent::Face::FxActor *actor);
 
-}
-
+} // namespace FacialAnimation
 // FUNCTION: 0x0084CAF0
 bool FacialAnimation::FacialAnimationManager::UpdatePlayers(double dt)
 {
@@ -276,6 +273,9 @@ template <class T, class K> __declspec(noalias) void StringMap<T, K>::Advance(Cu
     Next(*cursor);
 }
 
+// FUNCTION: 0x0084CBF0 StringMap<FacialAnimation::FacialAnimationBlueprint *,ECBase::ECString>::Advance
+template void StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECString>::Advance(Cursor *);
+
 // Unloads every blueprint name that maps to the given blueprint; false when the
 // blueprint is null, none maps to it, or one fails to unload.
 // FUNCTION: 0x0084CC50
@@ -302,8 +302,6 @@ bool FacialAnimation::FacialAnimationManager::UnloadBlueprintsOf(void *blueprint
     return true;
 }
 
-// FUNCTION: 0x0084CBF0 StringMap<FacialAnimation::FacialAnimationBlueprint *,ECBase::ECString>::Advance
-template void StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECString>::Advance(Cursor *);
 // ICF-folded with 0x0084CBF0 above (same machine code).
 template void StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString>::Advance(Cursor *);
 
@@ -345,6 +343,20 @@ void FacialAnimation::FacialAnimationManager::GetMemoryFootprint(int *bytes, int
     }
 }
 
+// FUNCTION: 0x0084D060
+bool FacialAnimation::FacialAnimationManager::DestroyPlayer(void *player)
+{
+    Multithreading::ScopedLock lock(&mutexA8, false);
+    lock.Lock(-1);
+    FacialAnimationPlayer *p = static_cast<FacialAnimationPlayer *>(player);
+    *static_cast<void *volatile *>(&player) = p;
+    if (!p)
+        return false;
+    players.RemoveValue(reinterpret_cast<FacialAnimationPlayer *&>(player));
+    delete p;
+    return true;
+}
+
 // From
 // src/Animation/0x0084D120_FacialAnimation_FacialAnimationManager_EraseBlueprint.cpp
 // FUNCTION: 0x0084CF30 stdext::_Hash<FacialAnimation::FacialAnimationBlueprint>::erase
@@ -365,20 +377,6 @@ void FacialAnimation::FacialAnimationManager::EraseBlueprint(const ECBase::ECStr
             delete bp;
         }
     }
-}
-
-// FUNCTION: 0x0084D060
-bool FacialAnimation::FacialAnimationManager::DestroyPlayer(void *player)
-{
-    Multithreading::ScopedLock lock(&mutexA8, false);
-    lock.Lock(-1);
-    FacialAnimationPlayer *p = static_cast<FacialAnimationPlayer *>(player);
-    *static_cast<void *volatile *>(&player) = p;
-    if (!p)
-        return false;
-    players.RemoveValue(reinterpret_cast<FacialAnimationPlayer *&>(player));
-    delete p;
-    return true;
 }
 
 // FUNCTION: 0x0084D1A0
@@ -855,6 +853,7 @@ void FacialAnimation::FacialAnimationManager::vf38()
 }
 
 ECBase::ECString FacialAnimation::FacialAnimationManager::s_fxaExtension(L".fxa");
+
 ECBase::ECString FacialAnimation::FacialAnimationManager::s_fxeExtension(L".fxe");
 
 // Globals the exe builds at start-up: named by address, no code of ours reads them yet. Where a line says so, the unit

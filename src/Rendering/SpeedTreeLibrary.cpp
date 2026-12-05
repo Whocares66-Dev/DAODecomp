@@ -19,6 +19,7 @@ extern ECBase::ECString g_emptyString;
 typedef std::basic_stringstream<char, std::char_traits<char>, std::allocator<char> > SS;
 
 template __declspec(noinline) void std::vector<Math::Float4>::resize(unsigned int n);
+
 template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(unsigned int n);
 
 template __declspec(noinline) void std::vector<float>::resize(unsigned int n);
@@ -28,6 +29,66 @@ template <class T> static __forceinline T *VectorData(std::vector<T> &values)
     if (!values.empty())
         return &*values.begin();
     return 0;
+}
+
+// FUNCTION: 0x004E1D40 std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>>::~basic_stringstream
+
+// FUNCTION: 0x004E2500 std::operator<<
+
+// FUNCTION: 0x004E2710 std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>>::basic_stringstream
+
+namespace GraphicsStructures
+{
+// FUNCTION: 0x0052C400
+unsigned int SpeedTreeModel::GetVertexStride(int kind)
+{
+    switch (kind)
+    {
+    case 4:
+        return leafCardGeometry.vertexSize;
+    case 1:
+        return branchGeometry.vertexSize;
+    case 2:
+        return frondGeometry.vertexSize;
+    case 8:
+        return leafMeshGeometry.vertexSize;
+    case 0x100:
+        return billboardGeometry.vertexSize;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0052C460
+unsigned int SpeedTreeModel::GetVertexCount(int kind)
+{
+    switch (kind)
+    {
+    case 1:
+        return branchGeometry.vertexCount;
+    case 2:
+        return frondGeometry.vertexCount;
+    case 4:
+        return leafCardGeometry.vertexCount;
+    case 8:
+        return leafMeshGeometry.vertexCount;
+    case 0x100:
+        return billboardGeometry.vertexCount;
+    }
+    return 0;
+}
+
+} // namespace GraphicsStructures
+__forceinline bool GraphicsStructures::SpeedTreeLibrary::AddModel(SpeedTreeModel *model, SpeedTreeModel *handle,
+                                                                  ECBase::ECString &sptName, float size,
+                                                                  float sizeVariance)
+{
+    if (model->LoadTree(sptName, winds, size, sizeVariance))
+    {
+        models.push_back(handle);
+        return true;
+    }
+    ::delete model;
+    return false;
 }
 
 // FUNCTION: 0x0052ED90
@@ -91,6 +152,25 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateWinds(float dt)
     }
 }
 
+// FUNCTION: 0x00531AC0
+void GraphicsStructures::SpeedTreeLibrary::DeleteTransientData(ECBase::ECDynArray<SpeedTreeModel *> &trees)
+{
+    const unsigned int count = trees.InlineSize();
+    for (unsigned int i = 0; i < count; ++i)
+        (*trees.GetOrDefault(i))->DeleteTransientData();
+}
+
+// FUNCTION: 0x00531B20
+GraphicsStructures::SpeedTreeModel *GraphicsStructures::SpeedTreeLibrary::GetModel(unsigned int index)
+{
+    if (index >= models.InlineSize())
+        return 0;
+    return *models.GetOrDefault(index);
+}
+
+// Defined before their callers in this unit: BuildSharedMesh and FinishLoading
+// keep the model in ecx across the calls only when these bodies are seen.
+
 // FUNCTION: 0x00532E60
 GraphicsStructures::SpeedTreeModel *GraphicsStructures::SpeedTreeLibrary::FindModelByName(const ECBase::ECString &name)
 {
@@ -116,6 +196,12 @@ GraphicsStructures::SpeedTreeLibrary::~SpeedTreeLibrary()
             ::delete model;
     }
     models.Clear(false);
+}
+
+// The literal converts to a temporary before the mesh is read, as the exe does.
+static __forceinline void AssignMeshName(GraphicsStructures::Mesh *target, const ECBase::ECString &name)
+{
+    target->name = name;
 }
 
 // FUNCTION: 0x005365C0
@@ -204,35 +290,6 @@ void GraphicsStructures::SpeedTreeLibrary::LoadWinds(void *windSettings)
     extraWind.SetWindStrengthAndDirection(0.8f, 1.0f, 0.0f, 0.0f);
 }
 
-__forceinline bool GraphicsStructures::SpeedTreeLibrary::AddModel(SpeedTreeModel *model, SpeedTreeModel *handle,
-                                                                  ECBase::ECString &sptName, float size,
-                                                                  float sizeVariance)
-{
-    if (model->LoadTree(sptName, winds, size, sizeVariance))
-    {
-        models.push_back(handle);
-        return true;
-    }
-    ::delete model;
-    return false;
-}
-
-// FUNCTION: 0x00531AC0
-void GraphicsStructures::SpeedTreeLibrary::DeleteTransientData(ECBase::ECDynArray<SpeedTreeModel *> &trees)
-{
-    const unsigned int count = trees.InlineSize();
-    for (unsigned int i = 0; i < count; ++i)
-        (*trees.GetOrDefault(i))->DeleteTransientData();
-}
-
-// FUNCTION: 0x00531B20
-GraphicsStructures::SpeedTreeModel *GraphicsStructures::SpeedTreeLibrary::GetModel(unsigned int index)
-{
-    if (index >= models.InlineSize())
-        return 0;
-    return *models.GetOrDefault(index);
-}
-
 // FUNCTION: 0x00536D30
 bool GraphicsStructures::SpeedTreeLibrary::AddTree(ECBase::ECString &sptName, float size, float sizeVariance)
 {
@@ -251,58 +308,6 @@ bool GraphicsStructures::SpeedTreeLibrary::AddTree(ECBase::ECString &sptName, fl
         }
     }
     return false;
-}
-
-// Defined before their callers in this unit: BuildSharedMesh and FinishLoading
-// keep the model in ecx across the calls only when these bodies are seen.
-namespace GraphicsStructures
-{
-// FUNCTION: 0x0052C400
-unsigned int SpeedTreeModel::GetVertexStride(int kind)
-{
-    switch (kind)
-    {
-    case 4:
-        return leafCardGeometry.vertexSize;
-    case 1:
-        return branchGeometry.vertexSize;
-    case 2:
-        return frondGeometry.vertexSize;
-    case 8:
-        return leafMeshGeometry.vertexSize;
-    case 0x100:
-        return billboardGeometry.vertexSize;
-    }
-    return 0;
-}
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-// FUNCTION: 0x0052C460
-unsigned int SpeedTreeModel::GetVertexCount(int kind)
-{
-    switch (kind)
-    {
-    case 1:
-        return branchGeometry.vertexCount;
-    case 2:
-        return frondGeometry.vertexCount;
-    case 4:
-        return leafCardGeometry.vertexCount;
-    case 8:
-        return leafMeshGeometry.vertexCount;
-    case 0x100:
-        return billboardGeometry.vertexCount;
-    }
-    return 0;
-}
-} // namespace GraphicsStructures
-
-// The literal converts to a temporary before the mesh is read, as the exe does.
-static __forceinline void AssignMeshName(GraphicsStructures::Mesh *target, const ECBase::ECString &name)
-{
-    target->name = name;
 }
 
 // FUNCTION: 0x00537150
@@ -412,9 +417,3 @@ bool GraphicsStructures::SpeedTreeLibrary::FinishLoading()
     }
     return true;
 }
-
-// FUNCTION: 0x004E1D40 std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>>::~basic_stringstream
-
-// FUNCTION: 0x004E2500 std::operator<<
-
-// FUNCTION: 0x004E2710 std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>>::basic_stringstream

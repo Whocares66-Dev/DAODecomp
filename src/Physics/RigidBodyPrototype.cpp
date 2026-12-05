@@ -44,6 +44,11 @@ class ConvexShapeData
 };
 
 } // namespace Physics
+// FUNCTION: 0x00439020
+const ECBase::ECString &Physics::RigidBodyPrototype::GetName() const
+{
+    return name;
+}
 
 // From src/Physics/0x0081B930_Physics_BoxShapePrototype_Clone.cpp
 // FUNCTION: 0x0081B930
@@ -108,6 +113,9 @@ Physics::MeshShapePrototype *Physics::MeshShapePrototype::Clone()
     return p;
 }
 
+// From
+// src/Physics/0x0081BDE0_Physics_MeshShapePrototype_scalardeletingdestructor.cpp
+
 // From src/Physics/0x0081BC80_Physics_ConvexShapePrototype_Clone.cpp
 // FUNCTION: 0x0081BC80
 Physics::ConvexShapePrototype *Physics::ConvexShapePrototype::Clone()
@@ -137,9 +145,6 @@ Physics::ConvexShapePrototype *Physics::ConvexShapePrototype::Clone()
     return result;
 }
 
-// From
-// src/Physics/0x0081BDE0_Physics_MeshShapePrototype_scalardeletingdestructor.cpp
-
 namespace Physics
 {
 // FUNCTION: 0x0081BDE0
@@ -152,7 +157,6 @@ MeshShapePrototype *MeshShapePrototype::ScalarDelete(unsigned char flags)
 }
 
 } // namespace Physics
-
 // From src/Physics/0x0081BE20_Physics_RigidBodyPrototype_GetMemoryFootprint.cpp
 // FUNCTION: 0x0081BE20
 void Physics::RigidBodyPrototype::GetMemoryFootprint(int *sizeOut, int *extraOut)
@@ -209,12 +213,6 @@ Physics::RigidBodyPrototype::~RigidBodyPrototype()
 void Physics::RigidBodyPrototype::AddJoint(JointPrototype *joint)
 {
     joints.push_back(joint);
-}
-
-// FUNCTION: 0x00439020
-const ECBase::ECString &Physics::RigidBodyPrototype::GetName() const
-{
-    return name;
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

@@ -1,13 +1,14 @@
 #include "MovementAnimController.h"
 #include "GdaTables.h"
+
 namespace std
 {
 // out of line in the exe (0x004C3F90)
 template
     __declspec(noinline) void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(
         size_type);
-} // namespace std
 
+} // namespace std
 __forceinline unsigned int SelectDirectionalStart(MovementAnimController *self, float &yaw,
                                                   const float &s_straightStartMaxDegrees,
                                                   const float &s_halfTurnStartMinDegrees)
@@ -51,23 +52,38 @@ class WideLocalString : public ECBase::ECString
 };
 
 extern const float DAT_00B59A70;
+
 extern const float DAT_00B59A6C;
 
 // The blend parameters and blend-node names (dynamic initialisers 0x00AD4DE0..0x00AD4FA0).
 ECBase::ECString MovementAnimController::s_paramMotion(L"Motion");
+
 ECBase::ECString MovementAnimController::s_paramTransition(L"Transition");
+
 ECBase::ECString MovementAnimController::s_paramRun(L"Run");
+
 ECBase::ECString MovementAnimController::s_paramWalk(L"Walk");
+
 ECBase::ECString MovementAnimController::s_paramWalkBackward(L"WalkBackward");
+
 ECBase::ECString MovementAnimController::s_paramWalkForward(L"WalkForward");
+
 ECBase::ECString MovementAnimController::s_nameWalkForward(L"walkf");
+
 ECBase::ECString MovementAnimController::s_nameWalkForwardLeft(L"walkfl");
+
 ECBase::ECString MovementAnimController::s_nameWalkForwardRight(L"walkfr");
+
 ECBase::ECString MovementAnimController::s_nameWalkBackward(L"walkb");
+
 ECBase::ECString MovementAnimController::s_nameWalkBackwardLeft(L"walkbl");
+
 ECBase::ECString MovementAnimController::s_nameWalkBackwardRight(L"walkbr");
+
 ECBase::ECString MovementAnimController::s_nameRunForward(L"runf");
+
 ECBase::ECString MovementAnimController::s_nameRunLeanLeft(L"runleanl");
+
 ECBase::ECString MovementAnimController::s_nameRunLeanRight(L"runleanr");
 
 // The leaf blend nodes of each tree (dynamic initializers 0x00AD4FC0 159B, 0x00AD5060 199B, verified exact match).
@@ -75,6 +91,7 @@ static ECBase::ECString s_leafNamesNonCombatList[5] = {
     MovementAnimController::s_nameWalkForward, MovementAnimController::s_nameWalkBackward,
     MovementAnimController::s_nameRunForward, MovementAnimController::s_nameRunLeanLeft,
     MovementAnimController::s_nameRunLeanRight};
+
 static ECBase::ECString s_leafNamesCombatList[7] = {
     MovementAnimController::s_nameWalkForward,      MovementAnimController::s_nameWalkForwardLeft,
     MovementAnimController::s_nameWalkForwardRight, MovementAnimController::s_nameWalkBackward,
@@ -803,26 +820,12 @@ static const MovementAnimController::MovementAnimId s_runAnimIdList[5] = {
     static_cast<MovementAnimController::MovementAnimId>(70), static_cast<MovementAnimController::MovementAnimId>(71),
     static_cast<MovementAnimController::MovementAnimId>(72), static_cast<MovementAnimController::MovementAnimId>(66),
     static_cast<MovementAnimController::MovementAnimId>(65)};
+
 static const MovementAnimController::MovementAnimId s_walkAnimIdList[8] = {
     static_cast<MovementAnimController::MovementAnimId>(56), static_cast<MovementAnimController::MovementAnimId>(79),
     static_cast<MovementAnimController::MovementAnimId>(78), static_cast<MovementAnimController::MovementAnimId>(57),
     static_cast<MovementAnimController::MovementAnimId>(52), static_cast<MovementAnimController::MovementAnimId>(55),
     static_cast<MovementAnimController::MovementAnimId>(54), static_cast<MovementAnimController::MovementAnimId>(53)};
-// FUNCTION: 0x00A6CA90 ECBase::ECDynArray<enum MovementAnimController::MovementAnimId>::ECDynArray
-template __declspec(noinline) ECBase::ECDynArray<MovementAnimController::MovementAnimId>::ECDynArray(
-    const MovementAnimController::MovementAnimId *, unsigned int);
-
-// FUNCTION: 0x00AD5130 `dynamic initializer for 'MovementAnimController::s_runAnimIds''
-// FUNCTION: 0x00AD9620 `dynamic atexit destructor for 'MovementAnimController::s_runAnimIds''
-ECBase::ECDynArray<MovementAnimController::MovementAnimId> MovementAnimController::s_runAnimIds(s_runAnimIdList, 5);
-// FUNCTION: 0x00AD5150 `dynamic initializer for 'MovementAnimController::s_walkAnimIds''
-// FUNCTION: 0x00AD9630 `dynamic atexit destructor for 'MovementAnimController::s_walkAnimIds''
-ECBase::ECDynArray<MovementAnimController::MovementAnimId> MovementAnimController::s_walkAnimIds(s_walkAnimIdList, 8);
-
-// FUNCTION: 0x00A6CA10 ECBase::ECDynArray<ECBase::ECString>::ECDynArray
-
-ECBase::ECDynArray<ECBase::ECString> MovementAnimController::s_leafNamesNonCombat(s_leafNamesNonCombatList, 5);
-ECBase::ECDynArray<ECBase::ECString> MovementAnimController::s_leafNamesCombat(s_leafNamesCombatList, 7);
 
 // From src/Animation/0x00A6B180_MovementAnimController_SetInput.cpp
 // FUNCTION: 0x00A6B180
@@ -841,6 +844,14 @@ void MovementAnimController::SetInput(const MovementInput *in)
     data.targetSpeed = in->targetSpeed;
     data.remainingDistance = in->remainingDistance;
 }
+
+// FUNCTION: 0x00AD5130 `dynamic initializer for 'MovementAnimController::s_runAnimIds''
+// FUNCTION: 0x00AD9620 `dynamic atexit destructor for 'MovementAnimController::s_runAnimIds''
+ECBase::ECDynArray<MovementAnimController::MovementAnimId> MovementAnimController::s_runAnimIds(s_runAnimIdList, 5);
+
+// FUNCTION: 0x00AD5150 `dynamic initializer for 'MovementAnimController::s_walkAnimIds''
+// FUNCTION: 0x00AD9630 `dynamic atexit destructor for 'MovementAnimController::s_walkAnimIds''
+ECBase::ECDynArray<MovementAnimController::MovementAnimId> MovementAnimController::s_walkAnimIds(s_walkAnimIdList, 8);
 
 // From src/Animation/0x00A6B2B0_MovementAnimController_LoadAppearance.cpp
 // FUNCTION: 0x00A6B2B0
@@ -912,6 +923,10 @@ void MovementAnimController::LoadAppearance(unsigned short param, char param2)
         g_rules->GetFloat(2, data.appearanceRow, 0xdc3ebb2, &data.gameSpeeds[2]);
     }
 }
+
+ECBase::ECDynArray<ECBase::ECString> MovementAnimController::s_leafNamesNonCombat(s_leafNamesNonCombatList, 5);
+
+ECBase::ECDynArray<ECBase::ECString> MovementAnimController::s_leafNamesCombat(s_leafNamesCombatList, 7);
 
 // From src/Animation/0x00A6B5D0_MovementAnimController_UpdatePlayRate.cpp
 // FUNCTION: 0x00A6B5D0
@@ -1475,5 +1490,11 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
     }
     return handled;
 }
+
+// FUNCTION: 0x00A6CA10 ECBase::ECDynArray<ECBase::ECString>::ECDynArray
+
+// FUNCTION: 0x00A6CA90 ECBase::ECDynArray<enum MovementAnimController::MovementAnimId>::ECDynArray
+template __declspec(noinline) ECBase::ECDynArray<MovementAnimController::MovementAnimId>::ECDynArray(
+    const MovementAnimController::MovementAnimId *, unsigned int);
 
 char MovementAnimController::s_startStopEnabled = 1;
