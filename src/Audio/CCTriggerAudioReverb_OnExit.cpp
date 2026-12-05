@@ -33,7 +33,8 @@ void CCTriggerAudioReverb::OnExit(bool controlled)
             unsigned int v = CGameObject_data.Get();
             area->reverbStack.ListRemoveValue(&v);
             ECBase::ECList<unsigned int>::Cursor it;
-            reinterpret_cast<ECStack<unsigned int> *>(&area->reverbStack)->Top(&it);
+            static_cast<ECStack<unsigned int> *>(static_cast<ECBase::ECList<unsigned int> *>(&area->reverbStack))
+                ->Top(&it);
             if (it.second)
             {
                 unsigned int *p = area->reverbStack.DerefValidListIterator(&it);

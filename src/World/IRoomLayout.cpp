@@ -27,12 +27,6 @@ float *IRoomLayout::GetLayoutBoundsCenter(float *out)
     return out;
 }
 
-inline FreeLODMemoryTask::FreeLODMemoryTask(unsigned int a, unsigned int b) : Multithreading::Task(7)
-{
-    poolA = reinterpret_cast<void *>(b);
-    poolB = reinterpret_cast<void *>(a);
-}
-
 #include "IntLimits.h"
 #include "CRoom.h"
 #include "EC/ModelPlacementArray.h"

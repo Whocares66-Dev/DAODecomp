@@ -3239,8 +3239,7 @@ void GraphicsStructures::SpeedTreeForest::DrawModelGroup(void *context, ModelGro
 void GraphicsStructures::SpeedTreeWorld::DestroyWindProxy(void *proxy)
 {
     WindProxy *p = static_cast<WindProxy *>(proxy);
-    void *value = p;
-    reinterpret_cast<ECBase::ECDynArray<void *> &>(windProxies).RemoveValue(value);
+    windProxies.RemoveValue(p);
     if (p != 0)
     {
         delete p;

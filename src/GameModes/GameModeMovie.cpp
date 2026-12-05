@@ -83,32 +83,6 @@ template <> inline Handler::MemberFunctionMessageHandler()
     SetHandlerFn(&GameModeMovie::HandleMessage_SkipMovieMessage);
 }
 
-extern CClientOptions *g_ClientOptionsSaved;
-
-extern CClientOptions *g_ClientOptionsDefaults;
-
-template <>
-inline Messages::Private::MemberFunctionMessageHandler<CClientOptions, SetClientOptionMessage,
-                                                       &CClientOptions::HandleMessage>::MemberFunctionMessageHandler()
-{
-    // The handler stores the function word and receiver adjustment together.
-    typedef bool (CClientOptions::*Handler)(const SetClientOptionMessage &);
-    *reinterpret_cast<Handler *>(&handlerFn) = &CClientOptions::HandleMessage_SetClientOptionMessage;
-}
-
-namespace Renderer
-{
-void __cdecl SetMultisampleRequest(int level);
-
-}
-
-extern bool g_useVSync;
-
-static __forceinline bool IsDifferent(const ECBase::ECString &value, const ECBase::ECString &other)
-{
-    return const_cast<ECBase::ECString &>(value) != const_cast<ECBase::ECString *>(&other);
-}
-
 // FUNCTION: 0x006DBDA0
 void GameModeMovie::Enter()
 {
@@ -155,90 +129,6 @@ bool GameModeMovie::StartMovie(ECBase::ECString *name)
         return false;
     }
     return false;
-}
-
-typedef bool (CClientOptions::*RestoreDefaultsMethod)(const RestoreDefaultsMessage &);
-
-typedef Messages::Private::MemberFunctionMessageHandler<CClientOptions, RestoreDefaultsMessage,
-                                                        &CClientOptions::HandleMessage>
-    RestoreDefaultsHandler;
-
-template <> inline RestoreDefaultsHandler::MemberFunctionMessageHandler()
-{
-    // The receiver method occupies handlerFn and its adjacent this adjustment.
-    RestoreDefaultsMethod method = &CClientOptions::HandleMessage_RestoreDefaultsMessage;
-    *reinterpret_cast<RestoreDefaultsMethod *>(&handlerFn) = method;
-}
-
-void SetGraphicsDetailLevel(int level); // 0x00458EB0
-
-void SetTextureQuality(int level); // 0x00459060
-
-// A tab's option by name: the tab from the array's inline bounds check or
-// from its out-of-line At.
-static __forceinline SmartData::IAttribute *FindTabOption(ECBase::ECDynArray<SmartData::SmartObject *> *tabs,
-                                                          unsigned int tab, const ECBase::ECString &name)
-{
-    return (*tabs->GetOrDefault(tab))->FindMemberByName(name);
-}
-
-static __forceinline SmartData::IAttribute *FindTabOptionAt(ECBase::ECDynArray<SmartData::SmartObject *> *tabs,
-                                                            unsigned int tab, const ECBase::ECString &name)
-{
-    return (*static_cast<SmartData::SmartObject **>(tabs->At(tab)))->FindMemberByName(name);
-}
-
-static __forceinline void FindOptionPair(ECBase::ECDynArray<SmartData::SmartObject *> *tabs, unsigned int tab,
-                                         const ECBase::ECString &name, const ECBase::ECString &savedName,
-                                         SmartData::IAttribute *&saved, SmartData::IAttribute *&current)
-{
-    saved = FindTabOption(&g_ClientOptionsSaved->tabs, tab, savedName);
-    current = FindTabOption(tabs, tab, name);
-}
-
-static __forceinline void FindOptionPairInit(ECBase::ECDynArray<SmartData::SmartObject *> *own, unsigned int tab,
-                                             const ECBase::ECString &name, const ECBase::ECString &savedName,
-                                             SmartData::IAttribute *&saved, SmartData::IAttribute *&current,
-                                             ECBase::ECDynArray<SmartData::SmartObject *> *&tabs)
-{
-    saved = FindTabOption(&g_ClientOptionsSaved->tabs, tab, savedName);
-    tabs = own;
-    current = FindTabOption(tabs, tab, name);
-}
-
-static __forceinline void FindOptionPairAt(ECBase::ECDynArray<SmartData::SmartObject *> *tabs, unsigned int tab,
-                                           const ECBase::ECString &name, const ECBase::ECString &savedName,
-                                           SmartData::IAttribute *&saved, SmartData::IAttribute *&current)
-{
-    saved = (*static_cast<SmartData::SmartObject **>(g_ClientOptionsSaved->tabs.At(tab)))->FindMemberByName(savedName);
-    current = FindTabOptionAt(tabs, tab, name);
-}
-
-// Keep both option texts alive until the end of the condition.
-#define OPTION_CHANGED(find, tab, key)                                                                                 \
-    (find(tab, key, key, saved, current), IsDifferent(current->GetText(), saved->GetText()))
-#define FIND_OWN(tab, name, savedName, saved, current) FindOptionPair(&tabs, tab, name, savedName, saved, current)
-#define FIND_INIT(tab, name, savedName, saved, current)                                                                \
-    FindOptionPairInit(&this->tabs, tab, name, savedName, saved, current, groups)
-#define FIND(tab, name, savedName, saved, current) FindOptionPair(groups, tab, name, savedName, saved, current)
-#define FIND_AT(tab, name, savedName, saved, current) FindOptionPairAt(groups, tab, name, savedName, saved, current)
-#undef OPTION_CHANGED
-#undef FIND_OWN
-#undef FIND_INIT
-#undef FIND
-#undef FIND_AT
-
-typedef Messages::Private::MemberFunctionMessageHandler<CClientOptions, CommitOptionsMessage,
-                                                        &CClientOptions::HandleMessage>
-    CommitHandler;
-
-typedef bool (CClientOptions::*CommitMethod)(const CommitOptionsMessage &);
-
-template <> inline CommitHandler::MemberFunctionMessageHandler()
-{
-    CommitMethod fn = &CClientOptions::HandleMessage_CommitOptionsMessage;
-    // The VC8 member pointer fills handlerFn and the adjacent this adjustment.
-    *reinterpret_cast<CommitMethod *>(&handlerFn) = fn;
 }
 
 inline IniFile::~IniFile()

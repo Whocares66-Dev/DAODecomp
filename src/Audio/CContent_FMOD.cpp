@@ -408,8 +408,8 @@ void EclipsePrivate::CContentRenderer_FMOD::SetListenerPosition(const float *pos
 // FUNCTION: 0x005BE7F0
 void EclipsePrivate::CContentRenderer_FMOD::SetListenerOrientation(const float *forwardXYZ, const float *upXYZ)
 {
-    const Vector3 *forward = reinterpret_cast<const Vector3 *>(forwardXYZ);
-    const Vector3 *up = reinterpret_cast<const Vector3 *>(upXYZ);
+    const Math::Vector4f *forward = reinterpret_cast<const Math::Vector4f *>(forwardXYZ);
+    const Math::Vector4f *up = reinterpret_cast<const Math::Vector4f *>(upXYZ);
     struct Locals
     {
         Math::Vector4f forward;
@@ -423,8 +423,8 @@ void EclipsePrivate::CContentRenderer_FMOD::SetListenerOrientation(const float *
     float dot = forward->y * up->y + forward->x * up->x + forward->z * up->z;
     if (!(dot > 0.001f) && !(dot < -0.001f))
     {
-        Vector3::Normalized(reinterpret_cast<Vector3 *>(&forwardVector), forward);
-        Vector3::Normalized(reinterpret_cast<Vector3 *>(&upVector), up);
+        Vector3::Normalized(&forwardVector, forward);
+        Vector3::Normalized(&upVector, up);
         listenerUp.v = upVector.v;
         listenerForward.v = forwardVector.v;
         if (g_fmodUp)

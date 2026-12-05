@@ -414,8 +414,8 @@ bool GameModePartyPicker::HandleMessage_PanCameraLeftMessage(void *msg)
     __declspec(align(16)) Vector3 axis;
     Math::Vector4f pos;
     Quaternion *__restrict q = &rig->orientation;
-    Math::Vector4f *ax = reinterpret_cast<Math::Vector4f *>(q->GetXAxis(&axis));
-    pos.v = _mm_sub_ps(rig->finalPosition.v, ax->v);
+    Vector3 *ax = q->GetXAxis(&axis);
+    pos.v = _mm_sub_ps(_mm_load_ps(&rig->finalPosition.x), _mm_load_ps(&ax->x));
     cameraRig->SetPosition(&pos, 1.0f, 3);
     return true;
 }
@@ -427,8 +427,8 @@ bool GameModePartyPicker::HandleMessage_PanCameraRightMessage(void *msg)
     Math::Vector4f pos;
     CameraRig *rig = cameraRig;
     Quaternion *__restrict q = &rig->orientation;
-    Math::Vector4f *ax = reinterpret_cast<Math::Vector4f *>(q->GetXAxis(&axis));
-    pos.v = _mm_add_ps(rig->finalPosition.v, ax->v);
+    Vector3 *ax = q->GetXAxis(&axis);
+    pos.v = _mm_add_ps(_mm_load_ps(&rig->finalPosition.x), _mm_load_ps(&ax->x));
     cameraRig->SetPosition(&pos, 1.0f, 3);
     return true;
 }
@@ -1018,7 +1018,7 @@ GameModePartyPicker::StageEntry *GameModePartyPicker::PickEntryUnderCursor()
     origin.floats = _mm_load_ps(&vA.x);
     end.floats = _mm_load_ps(&vB.x);
     query.vD.v = DifferenceOfPackedPoints(end.doubles, origin.doubles);
-    Vector3::Normalized(reinterpret_cast<Vector3 *>(&query.dir), reinterpret_cast<const Vector3 *>(&query.vD));
+    Vector3::Normalized(&query.dir, &query.vD);
     void *scene = static_cast<Graphics::ISceneInstance *>(stageScene)->GetPhysicsScene(0);
     int n = query.world->Raycast(hits, 0x20, &vA, &query.dir, 2, true, static_cast<Physics::IPhysicsScene *>(scene));
     if (n <= 0)

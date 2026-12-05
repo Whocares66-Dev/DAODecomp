@@ -11,8 +11,8 @@ extern NullAttribute g_nullAttribute;
 
 // FUNCTION: 0x006F0DC0
 template <>
-inline __declspec(noinline) void *SmartData::Attribute<
-    ECBase::ECDynArray<SmartData::Attribute<TlkString> >, SmartData::IndexedMemberLookup>::FindMember(unsigned int id)
+inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString> >,
+                                                       SmartData::IndexedMemberLookup>::FindMember(unsigned int id)
 {
     T *array = GetValueAddress();
     size_t index = id;
@@ -38,6 +38,6 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
                                                                                                       unsigned int key)
 {
     unsigned int k = key;
-    reinterpret_cast<HashMapUIntToString &>(NamedMemberLookup::s_memberNames)
+    static_cast<HashMapUIntToString &>(NamedMemberLookup::s_memberNames)
         .TryInsert(&k, *static_cast<ECBase::ECString *>(name));
 }

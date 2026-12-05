@@ -692,9 +692,9 @@ Gff4::Handle Gff4::BlockRef::ResolveReference()
         if (bit & 1)
         {
             int type;
-            unsigned int *tw = reinterpret_cast<unsigned int *>(GetTypeWord(&type));
+            int *tw = GetTypeWord(&type);
             *tw = *tw & 0xbfffffff;
-            unsigned int v = *tw;
+            unsigned int v = static_cast<unsigned int>(*tw);
             r.blockOffset = 0;
             r.block = child;
             r.typeWord = v;
@@ -794,16 +794,17 @@ Gff4::BlockRef SaveGame::GetPlayerCharCharStruct()
             Gff4::BlockRef r = root.GetStructField(Gff4::FieldId::SavegamePlayerchar);
             if (r.block != 0)
             {
-                Gff4::Handle ref = r.GetReferenceField(Gff4::FieldId::SavegamePlayerCharChar);
+                Gff4::BlockRef ref;
+                r.GetReferenceField(&ref, Gff4::FieldId::SavegamePlayerCharChar);
                 Gff4::BlockRef h;
                 if (ref.block != 0)
                 {
-                    if (reinterpret_cast<Gff4::BlockRef *>(&ref)->IsReferenceNull())
+                    if (ref.IsReferenceNull())
                     {
                         goto fail;
                     }
-                    h = *reinterpret_cast<const Gff4::BlockRef *>(
-                        &reinterpret_cast<Gff4::BlockRef *>(&ref)->ResolveReference());
+                    Gff4::BlockRef tmp;
+                    h = *ref.ResolveReference(&tmp);
                 }
                 else
                 {
@@ -1977,10 +1978,6 @@ static __forceinline void InitImage(Gff4::ImageView &image, unsigned char *buffe
 // FUNCTION: 0x00647280
 bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
 {
-    // VC8 passes the ECString result in the first stack slot, exposed as
-    // an output pointer by the GFF4 list reader declaration.
-    typedef ECBase::ECString (Gff4::ListReader::*ReadElement)(unsigned int);
-    const ReadElement readElement = reinterpret_cast<ReadElement>(&Gff4::ListReader::GetElement);
     // The image header, template view and list readers reuse stack storage.
     union {
         struct
@@ -2063,8 +2060,8 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
                     addIns->resize(count);
                     for (unsigned int i = 0; i < count; i++)
                     {
-                        static_cast<AddInNames *>(addIns->At(i))->second = (oldList.*readElement)(i);
-                        static_cast<AddInNames *>(addIns->At(i))->first = (oldList.*readElement)(i);
+                        static_cast<AddInNames *>(addIns->At(i))->second = oldList.GetElement(i);
+                        static_cast<AddInNames *>(addIns->At(i))->first = oldList.GetElement(i);
                     }
                     return true;
                 }
@@ -2438,10 +2435,10 @@ void SaveGame::CreateFile()
                 Gff4::BlockRef structField = rootRef.GetStructField(Gff4::FieldId::SavegamePlayerchar);
                 if (structField.block != 0)
                 {
-                    Gff4::Handle refField = structField.GetReferenceField(Gff4::FieldId::SavegamePlayerCharChar);
-                    if (refField.block != 0)
+                    Gff4::BlockRef reference;
+                    structField.GetReferenceField(&reference, Gff4::FieldId::SavegamePlayerCharChar);
+                    if (reference.block != 0)
                     {
-                        Gff4::BlockRef &reference = *reinterpret_cast<Gff4::BlockRef *>(&refField);
                         if (reference.IsReferenceNull())
                         {
                             reference.AllocateReferenced();

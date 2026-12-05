@@ -420,7 +420,7 @@ void EC::ChunkManager::BuildRoomMasks()
     int n = rooms.count;
     for (unsigned int i = 0; (int)i < n; ++i)
     {
-        IRoomLayout **slot = &reinterpret_cast<FixedArray<IRoomLayout *> &>(rooms)[i];
+        IRoomLayout **slot = &rooms[i];
         if (*slot)
             (*slot)->BuildVisibilityMasks(this);
     }
@@ -509,8 +509,7 @@ void EC::ChunkManager::LoadTrees()
     {
         wind->GetStrengthAndDirection(&settings.strength, &dir);
         Math::Vector4f tmp;
-        dir.v = *reinterpret_cast<__m128 *>(
-            Vector3::Normalized(reinterpret_cast<Vector3 *>(&tmp), reinterpret_cast<const Vector3 *>(&dir)));
+        dir.v = Vector3::Normalized(&tmp, &dir)->v;
         wind->GetGustDurationMinMax(&settings.gustMin, &settings.gustMax);
         ((EclipsePrivate::CContent *)wind)
             ->EclipsePrivate::CContent::GetOcclusion(&settings.occDirect, &settings.occReverb);
