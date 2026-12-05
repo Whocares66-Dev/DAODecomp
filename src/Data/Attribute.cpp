@@ -753,12 +753,6 @@ inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<ECBase::ECStr
     return value;
 }
 
-// FUNCTION: 0x005C5A70
-SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-                     SmartData::NamedMemberLookup>::~Attribute()
-{
-}
-
 // FUNCTION: 0x005C6250
 template <>
 inline __declspec(noinline) SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup>::Attribute(

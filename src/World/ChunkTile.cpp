@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x005CBCF0..0x005CF910 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x005CBC90..0x005CF910 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 // Keep each header's private support declarations separate.
@@ -200,6 +200,16 @@ static __forceinline unsigned int CrcOf(const ECBase::ECString &s)
 }
 
 template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::basic_string();
+
+// From src/Core/0x005CBC90_Math_SineEase.cpp
+// FUNCTION: 0x005CBC90
+float Math::SineEase::operator()(const float &from, const float &to, float t)
+{
+    float x = (float)(t * 3.1415927410125732 - 1.5707963705062866);
+    float s = (float)sin(x);
+    float h = (float)((s + 1.0) * 0.5);
+    return (to - from) * h + from;
+}
 
 // FUNCTION: 0x005CBCF0
 EC::TileFade::~TileFade() throw()

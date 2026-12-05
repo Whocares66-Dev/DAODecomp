@@ -250,6 +250,12 @@ void *SmartData::SmartObject::GetOwner()
     return this;
 }
 
+// FUNCTION: 0x005C5A70
+SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
+                     SmartData::NamedMemberLookup>::~Attribute()
+{
+}
+
 // From src/Data/0x005C5B30_SmartData_SmartObject_SmartObject.cpp
 // FUNCTION: 0x005C5B30
 SmartData::SmartObject::~SmartObject()

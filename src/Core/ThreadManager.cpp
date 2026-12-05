@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x004BBD50..0x004BE890 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x004BBD40..0x004BE890 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "Multithreading/ThreadManager.h"
@@ -45,6 +45,17 @@ inline Multithreading::TaskQueue *&Multithreading::TaskQueueVector::FirstOrDefau
 
 #include "Multithreading/TaskDeque.h"
 #include <algorithm>
+
+// From src/Core/0x004BBD40_Multithreading_GetCurrentThreadId.cpp
+namespace Multithreading
+{
+unsigned int GetCurrentThreadId();
+}
+// FUNCTION: 0x004BBD40
+unsigned int Multithreading::GetCurrentThreadId()
+{
+    return ::GetCurrentThreadId();
+}
 
 // From src/Core/0x004BBD50_Multithreading_ThreadManager_ResetEvent.cpp
 // FUNCTION: 0x004BBD50
