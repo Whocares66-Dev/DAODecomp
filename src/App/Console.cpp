@@ -32,6 +32,7 @@
 #include <algorithm>
 #include <utility>
 #include <new>
+#include <limits>
 #pragma hdrstop
 
 // The console name map erases its tree nodes out of line.
@@ -1228,3 +1229,14 @@ static Multithreading::Mutex s_consoleMutex(1, 0);
 
 #pragma bss_seg(pop)
 #pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c39c94 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c39c70 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD3850 `dynamic initializer for 'DAT_00c39c94''
+// FUNCTION: 0x00AD3860 `dynamic initializer for 'DAT_00c39c70''

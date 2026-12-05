@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00497360..0x004A49B0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include <limits>
 #include "Offer.h"
 #include "ATL/CW2AEX.h"
 #include <string>
@@ -1872,3 +1873,14 @@ __declspec(noinline) ECBase::ECDynArray<unsigned int> *OfferManager::GetU30()
 {
     return &u30;
 }
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c2b088 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c2b080 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00ACE980 `dynamic initializer for 'DAT_00c2b088''
+// FUNCTION: 0x00ACE990 `dynamic initializer for 'DAT_00c2b080''

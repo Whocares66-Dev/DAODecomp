@@ -2514,4 +2514,12 @@ void LoadExternalSaveMessage::vf28(int)
 
 SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> CClientExoApp::s_objectsRoot;
 
+extern const unsigned char DAT_00B588D6;
+
+#pragma bss_seg(push, ".bss$cea")
+static int DAT_00c327f0 = DAT_00B588D6;
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD01C0 `dynamic initializer for 'DAT_00c327f0''
+
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

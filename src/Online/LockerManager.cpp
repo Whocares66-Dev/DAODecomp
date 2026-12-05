@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004914C0..0x00497360 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include <limits>
 #include "LockerUploadRequest.h"
 #include "LockerDownloadRequest.h"
 #include "Fesl/TxnPacket.h"
@@ -1504,3 +1505,14 @@ bool LockerManager::Connect()
     DirtySDK::FUN_00A1D8D0(lockerApi, name24, buf);
     return true;
 }
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c2afbc = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c2afc0 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00ACE920 `dynamic initializer for 'DAT_00c2afbc''
+// FUNCTION: 0x00ACE930 `dynamic initializer for 'DAT_00c2afc0''
