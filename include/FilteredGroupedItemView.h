@@ -93,14 +93,14 @@ class FilteredGroupedItemView : public SmartData::SmartObject
                                                  // entry for an out-of-range index
     void Refresh(ItemLocation *location);        // 0x007FB570: null uses itemSource
     void SetFilter(ItemFilter *filter);          // 0x007FBBB0
-    void SetFilterByKey(int key);                // 0x007FBBD0
+    void SetFilterByKey(unsigned int key);       // 0x007FBBD0
     void SetCreatureId(unsigned int creatureId); // 0x007FBBF0
 
-    ItemLocation *itemSource;          // +0x58
-    ItemFilter *activeFilter;          // +0x5C
-    ECBase::ECDynArray<Entry> entries; // +0x60
-    unsigned int creatureId;           // +0x70
-    Map<int, ItemFilter *> filters;    // +0x74
+    ItemLocation *itemSource;                // +0x58
+    ItemFilter *activeFilter;                // +0x5C
+    ECBase::ECDynArray<Entry> entries;       // +0x60
+    unsigned int creatureId;                 // +0x70
+    Map<unsigned int, ItemFilter *> filters; // +0x74
 };
 typedef char FilteredGroupedItemView_off_entries[offsetof(FilteredGroupedItemView, entries) == 0x60 ? 1 : -1];
 typedef char FilteredGroupedItemView_size[sizeof(FilteredGroupedItemView) == 0x88 ? 1 : -1];

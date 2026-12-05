@@ -108,3 +108,6 @@ int *InputBinding::SecondKey(int *out)
     *out = secondKey;
     return out;
 }
+
+// FUNCTION: 0x008918E0 ECBase::ECDynArray<InputBinding>::ECDynArray
+template ECBase::ECDynArray<InputBinding>::ECDynArray(unsigned int);
