@@ -2,12 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "ECBase/ECDynArray.h"
-
-template <> inline __declspec(noinline) std::vector<unsigned>::size_type std::vector<unsigned>::size() const
-{
-    return this->_Myfirst == 0 ? 0 : (size_type)(this->_Mylast - this->_Myfirst);
-}
-
 #include "SaveGame.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/Block.h"
@@ -31,6 +25,78 @@ template <> inline __declspec(noinline) std::vector<unsigned>::size_type std::ve
 #include "BuildVersion.h"
 #include <time.h>
 #include <string.h>
+#include "Gff4/RootedFile.h"
+#include "ECBase/ECString.h"
+#include "SaveLoadProxy.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/ListReader.h"
+#include <new>
+#include <vector>
+#include "Gff4/Template.h"
+#include "ECBase/ECList.h"
+#include "ECFileAccess/DirectoryEntry.h"
+#include "ECFileAccess/Aliases.h"
+#include "ECFileAccess/FileAccess.h"
+#include "CCObject.h"
+#include "WorldDatabase.h"
+#include "AIMaster.h"
+#include "CAppearance.h"
+#include "CClientOptions.h"
+#include "CreatureAbilities.h"
+#include "EC/WorldTimer.h"
+#include "EngineServices.h"
+#include "Journal.h"
+#include "CreaturePropertySimple.h"
+#include "CreaturePropertyAttribute.h"
+#include "CreaturePropertyDepletable.h"
+#include "CAIEvent.h"
+#include "CCTrigger.h"
+#include "CCTriggerTrap.h"
+#include "CCTriggerAreaTransition.h"
+#include "CCTriggerAudioReverb.h"
+#include "CCTriggerAudioVolume.h"
+#include "CCTriggerAudioMusicVolume.h"
+#include <stdio.h>
+#include <tinyxml.h>
+#include "CRules.h"
+#include "GdaStore.h"
+#include "C2DASource.h"
+#include "EclipseGame.h"
+#include "OnlineFeatures.h"
+#include "LockerUploadRequest.h"
+#include "CreatureProperties.h"
+#include <intrin.h>
+#include "ECBase/ECDynArrayOps.h"
+#include "TintBlock.h"
+#include "Gff4/TypeWord.h"
+#include "LocString.h"
+#include "Quaternion.h"
+#include <xmmintrin.h>
+#include "CBWCBlowFish/Block.h"
+#include "Data/StructAccessor.h"
+#include "Map.h"
+#include "ECMemory/Pools.h"
+#include "dao_vc8_intrin.h"
+#include <stdlib.h>
+#include <wchar.h>
+#include <windows.h>
+#include "AcquireItemMessage.h"
+#include "CCPlaceable.h"
+#include "MessageRegistry.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#ifdef CreateFile
+#undef CreateFile
+#endif
+#ifdef CreateMetaFile
+#undef CreateMetaFile
+#endif
+#pragma hdrstop
+
+template <> inline __declspec(noinline) std::vector<unsigned>::size_type std::vector<unsigned>::size() const
+{
+    return this->_Myfirst == 0 ? 0 : (size_type)(this->_Mylast - this->_Myfirst);
+}
 
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
@@ -119,53 +185,6 @@ static __forceinline bool IsStoredItem(CCItem *item, ECBase::ECDynArray<unsigned
     return false;
 }
 
-#include "Gff4/RootedFile.h"
-#include "ECBase/ECString.h"
-#include "SaveLoadProxy.h"
-#include "Gff4/StructReader.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/ListReader.h"
-#include <new>
-#include <vector>
-#include "Gff4/Template.h"
-#include "ECBase/ECList.h"
-#include "ECFileAccess/DirectoryEntry.h"
-#include "ECFileAccess/Aliases.h"
-#include "ECFileAccess/FileAccess.h"
-#include "CCObject.h"
-#include "WorldDatabase.h"
-#include "AIMaster.h"
-#include "CAppearance.h"
-#include "CClientOptions.h"
-#include "CreatureAbilities.h"
-#include "EC/WorldTimer.h"
-#include "EngineServices.h"
-#include "Journal.h"
-#include "CreaturePropertySimple.h"
-#include "CreaturePropertyAttribute.h"
-#include "CreaturePropertyDepletable.h"
-#include "CAIEvent.h"
-#include "CCTrigger.h"
-#include "CCTriggerTrap.h"
-#include "CCTriggerAreaTransition.h"
-#include "CCTriggerAudioReverb.h"
-#include "CCTriggerAudioVolume.h"
-#include "CCTriggerAudioMusicVolume.h"
-#include <stdio.h>
-#include <tinyxml.h>
-#include "CRules.h"
-#include "GdaStore.h"
-#include "C2DASource.h"
-#include "EclipseGame.h"
-#include "OnlineFeatures.h"
-#include "LockerUploadRequest.h"
-#ifdef CreateFile
-#undef CreateFile
-#endif
-#ifdef CreateMetaFile
-#undef CreateMetaFile
-#endif
-
 namespace
 {
 enum SaveKind
@@ -243,10 +262,6 @@ unsigned int __cdecl DefinePlayerStruct(void *builder);
 
 } // namespace Gff4
 
-#include "CreatureProperties.h"
-#include <intrin.h>
-#include "ECBase/ECDynArrayOps.h"
-
 namespace ECBase
 {
 template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned short> &v, unsigned int n)
@@ -270,12 +285,6 @@ static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreaturePro
 {
     return *static_cast<CreatureProperty **>(properties.At(index));
 }
-
-#include "TintBlock.h"
-#include "Gff4/TypeWord.h"
-#include "LocString.h"
-#include "Quaternion.h"
-#include <xmmintrin.h>
 
 static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
 {
@@ -314,14 +323,6 @@ static __forceinline void SetStructListRef(Gff4::BlockRef *result, Gff4::Block *
     result->offset = type;
 }
 
-#include "CBWCBlowFish/Block.h"
-#include "Data/StructAccessor.h"
-#include "Map.h"
-#include "ECMemory/Pools.h"
-#include "dao_vc8_intrin.h"
-#include <stdlib.h>
-#include <wchar.h>
-
 void Gff4::FileHeader::SetFileTypeAndVersion(int type, int version)
 {
     fileType = static_cast<unsigned int>(type);
@@ -358,12 +359,6 @@ unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 } // namespace Gff4
 
 template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
-
-#include <windows.h>
-#include "AcquireItemMessage.h"
-#include "CCPlaceable.h"
-#include "MessageRegistry.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
 
 __forceinline Messages::Private::MessageHandler::MessageHandler()
 {

@@ -1,5 +1,6 @@
 #include "DisplayLastFullScreenGUIMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo DisplayLastFullScreenGUIMessage::s_classInfo = {-1, 0};
 unsigned int DisplayLastFullScreenGUIMessage::GetType::s_guard;

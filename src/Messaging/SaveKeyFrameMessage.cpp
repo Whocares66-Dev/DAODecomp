@@ -1,5 +1,6 @@
 #include "SaveKeyFrameMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo SaveKeyFrameMessage::s_classInfo = {-1, 0};
 unsigned int SaveKeyFrameMessage::GetType::s_guard;

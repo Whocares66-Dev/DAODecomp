@@ -5,6 +5,7 @@
 #include "CClientExoApp.h"
 #include "SoundManager.h"
 #include "CCCreature.h"
+#pragma hdrstop
 
 namespace Audio
 {

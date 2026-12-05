@@ -1,6 +1,7 @@
 #include "RimUnloadedMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo RimUnloadedMessage::s_classInfo = {-1, 0};
 unsigned int RimUnloadedMessage::GetType::s_guard;

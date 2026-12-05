@@ -1,5 +1,6 @@
 #include "CancelPurchaseMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo CancelPurchaseMessage::s_classInfo = {-1, 0};
 unsigned int CancelPurchaseMessage::GetType::s_guard;

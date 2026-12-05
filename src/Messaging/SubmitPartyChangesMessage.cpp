@@ -4,6 +4,7 @@
 #include "SubmitPartyChangesMessage.h"
 #include "ECBase/ECString.h"
 #include "ClearPartyPickerMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo SubmitPartyChangesMessage::s_classInfo = {-1, 0};
 

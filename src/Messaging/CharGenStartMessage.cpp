@@ -13,6 +13,7 @@
 #include "CharGenAssignAbilityMessage.h"
 #include "AutoLevelUpMessage.h"
 #include "Messages/DataStream.h"
+#pragma hdrstop
 
 Messages::ClassInfo CharGenStartMessage::s_classInfo = {-1, 0};
 

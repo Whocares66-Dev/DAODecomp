@@ -4,6 +4,7 @@
 #include "IniFile.h"
 #include "SmartData/MemberIterator.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 template <class T>
 static __forceinline void InitOption(SmartData::SmartObject &obj, SmartData::Attribute<T> &attr, T value,

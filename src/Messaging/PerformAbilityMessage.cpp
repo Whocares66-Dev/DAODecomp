@@ -145,6 +145,7 @@
 #include "HideAbilityHeaderMessage.h"
 #include "ShowAbilityHeaderMessage.h"
 #include "OpenConsoleMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo PerformAbilityMessage::s_classInfo = {-1, 0};
 

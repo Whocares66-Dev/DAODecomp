@@ -1,5 +1,6 @@
 #include "DoCancelLoginMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo DoCancelLoginMessage::s_classInfo = {-1, 0};
 unsigned int DoCancelLoginMessage::GetType::s_guard;

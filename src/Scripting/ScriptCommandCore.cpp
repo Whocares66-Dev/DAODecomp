@@ -7,6 +7,235 @@
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 // Script command ID constants emitted at 0x00B06EAC..0x00B07BD8 (3,372 bytes, 843 u32s).
+
+#include "AutoLevelUpMessage.h"
+#include "MapWithDescriptor.h"
+#include "Messages/DataStream.h"
+#include "ECBase/ECString.h"
+#include <new>
+#include "OpenStoreMessage.h"
+#include "CVirtualMachineCommands.h"
+#include "ScriptCommand.h"
+#include "EngineServices.h"
+#include "CVirtualMachineCmdImplementer.h"
+#include "CScriptEvent.h"
+#include "CScriptLocation.h"
+#include "Command.h"
+#include "CResGFF.h"
+#include "CGameEffect.h"
+#include <CNetLayer.h>
+#include <string.h>
+#include "CClientExoApp.h"
+#include "EclipseGame.h"
+#include "CommandPool.h"
+#include "CSCommandHandler.h"
+#include "CTlkTable.h"
+#include "AIMaster.h"
+#include "CGameObject.h"
+#include "CCObject.h"
+#include "VMCommandHandler.h"
+#include "ECBase/ECDynArray.h"
+#include "CCArea.h"
+#include "CCModule.h"
+#include "CDataArrays.h"
+#include "LocString.h"
+#include "GUI/GUITournamentScoreboard.h"
+#include "GUI/TournamentScoreboardEntry.h"
+#include <string>
+#include "CVirtualMachine.h"
+#include <windows.h>
+#include "RandomGenerator.h"
+#include <stdlib.h>
+#include <math.h>
+#include <xmmintrin.h>
+#include "Math/Vector3.h"
+#include <dao_x87.h>
+#include "CAmbientDialogManager.h"
+#include "SoundManager.h"
+#include "PartyTactics.h"
+#include "Renderer/FBFloat32Resource.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "OnlineFeatures.h"
+#include "EC/WorldTimer.h"
+#include "C2DASource.h"
+#include "CRules.h"
+#include "SmartData/Attribute.h"
+#include "CCItem.h"
+#include "AttachRuneToItemMessage.h"
+#include "CCCreature.h"
+#include "CCCombatData.h"
+#include "EffectsHolder.h"
+#include "RootMotion.h"
+#include "AnimBase.h"
+#include "ScriptVariableTable.h"
+#include "ScriptVariableKey.h"
+#include "CClientOptions.h"
+#include "Game/ScriptConstants.h"
+#include "Scripting/VMOpcodes.h"
+#include "ShowPartyPickerMessage.h"
+#include "DetachRuneFromItemMessage.h"
+#include "ItemMove.h"
+#include "GameModeDialogData.h"
+#include "CCParty.h"
+#include "ResRef.h"
+#include "Math/Vector4f.h"
+#include "Console/Console.h"
+#include "CResRef.h"
+#include "GameModeController.h"
+#include "PlotManager.h"
+#include "PartyTacticEntry.h"
+#include "FloatyLayer.h"
+#include "Journal.h"
+#include "MapLocation.h"
+#include "SaveGame.h"
+#include "ThreatTable.h"
+#include "Store.h"
+#include "CAppearance.h"
+#include "Pathfinding/World.h"
+#include "MovementParameters.h"
+#include "MovementPath.h"
+#include <intrin.h>
+#include "ECMemory/ECMemory.h"
+#include "CCSoundObject.h"
+#include "EffectList.h"
+#include "CCWayPoint.h"
+#include "CCPlaceable.h"
+#include "SaveGameMessage.h"
+#include "MessageRegistry.h"
+#include "GUI/GUIInventory.h"
+#include "GUI/GUIPaperdoll.h"
+#include "IGUISystem.h"
+#include "SetFullScreenGUIMessage.h"
+#include "PopupData.h"
+#include "GUI/DragonAgeGUISystem.h"
+#include "GUI/GUICharacterRecord.h"
+#include "CCPlayer.h"
+#include "EC/ChunkManager.h"
+#include "MapObject.h"
+#include "Equipment.h"
+#include "ItemPossessor.h"
+#include "ECLog.h"
+#include "ScriptStackValue.h"
+#include "MusicController.h"
+#include "Inventory.h"
+#include "Money.h"
+#include "Backpack.h"
+#include "MeleeRings.h"
+#include "ThreatEntry.h"
+#include "Geometry.h"
+#include "EffectMatcherVector.h"
+#include "ItemIteratorHandle.h"
+#include "ItemIteratorImpl.h"
+#include "ScriptArray.h"
+#include "CCAreaOfEffectObject.h"
+#include "IniFile.h"
+#include "ListItemLocation.h"
+#include "BuyDownloadMessage.h"
+#include "AddInsManager.h"
+#include "ContentManager.h"
+#include "GUI/GUIGeneralScoreboard.h"
+#include "Notifications.h"
+#include "WorldMap.h"
+#include "CCCreatureStats.h"
+#include "CGameObjectArray.h"
+#include "GroupHostility.h"
+#include "GUI/GUISystem.h"
+#include "GUI/GUIDeath.h"
+#include "GdaStore.h"
+#include "GUI/GUILoading.h"
+#include "CProjectileManager.h"
+#include "CProjectile.h"
+#include "GUI/InvokeCallbackMessage.h"
+#include "DisplayFloatyMessage.h"
+#include "ShowCraftingGUIMessage.h"
+#include "GUI/GoToJournalPRCTabMessage.h"
+#include "CameraControllerExplore.h"
+#include "ModuleResourceManager.h"
+#include "General/Token.h"
+#include "SmartData/TokenManager.h"
+#include "GameModeCharGen.h"
+#include "GUI/GUICharGen.h"
+#include "GUI/GUILevelUp.h"
+#include "CreatureProperties.h"
+#include "ExploredAreaMap.h"
+#include "ArmyControl.h"
+#include "TutorialControl.h"
+#include "CreatureProperty.h"
+#include "GUI/ShowContainerGUIMessage.h"
+#include "SEffectsHolder.h"
+#include "GdaTables.h"
+#include "GameModeMovie.h"
+#include "ArrivalPoint.h"
+#include "GUI/GUIChampionshipScoreboard.h"
+#include "IRoomLayout.h"
+#include "ClusterEntry.h"
+#include "FixedArray.h"
+#include "Math/Sphere.h"
+#include "ECBase/ECDynArrayOps.h"
+#include "Gff4/BlockRef.h"
+#include "Gff4/Field.h"
+#include "CreaturePropertyDepletable.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/FieldIds.h"
+#include "TakeScreenshotMessage.h"
+#include "VC8StringOperations.h"
+#include "AnimationEvent.h"
+#include "AnimModelLods.h"
+#include "Graphics/IBaseObject.h"
+#include "CRoom.h"
+#include "Gff4/StructReader.h"
+#include "Quaternion.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/Template.h"
+#include "CurrentActionQueue.h"
+#include "CSSubActionHandler.h"
+#include "SubAction.h"
+#include "ClientAIMaster.h"
+#include "VisualEffectParams.h"
+#include "ObjectTimer.h"
+#include "LodManager.h"
+#include "AnimationRequest.h"
+#include "Animation/AnimationManager.h"
+#include "VfxManager.h"
+#include "GraphicsStructures/Object.h"
+#include "ObjectMap.h"
+#include "EventListener.h"
+#include "SubActionPool.h"
+#include "AnimationPlacement.h"
+#include "ItemRepository.h"
+#include "SpellRimSlots.h"
+#include "Input.h"
+#include "LookAt.h"
+#include "Graphics/IAnimatable.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/ICamera.h"
+#include "Math/Plane.h"
+#include "Math/Vector3f.h"
+#include <float.h>
+#include "World.h"
+#include "WideStringStream.h"
+#include "GameModeLoadingState.h"
+#include "AnimEvent.h"
+#include "CommandParameterBlock.h"
+#include "EquipSlotKey.h"
+#include "CSAreaList.h"
+#include "CResIFO.h"
+#include "SharedCharacterStage.h"
+#include "Resources.h"
+#include "ScriptCache.h"
+#include "Core/Vector.h"
+#include "Gff4/ImageView.h"
+#include "GameModeLoading.h"
+#include "GameModeLoadingData.h"
+#include "OfferManager.h"
+#include "WorldDatabase.h"
+#include "Multithreading/SynchSafeDeleteQueue.h"
+#include "RimLoadedMessage.h"
+#include "Pathfinding/AreaGridMap.h"
+#include "ClientScriptCommand.h"
+#pragma hdrstop
+
 extern const unsigned int COMMAND_PRINTINTEGER = 0;
 extern const unsigned int COMMAND_PRINTFLOAT = 1;
 extern const unsigned int COMMAND_PRINTSTRING = 2;
@@ -851,54 +1080,19 @@ extern const unsigned int COMMAND_OPENJOURNALPRCTAB = 852;
 extern const unsigned int COMMAND_ISPRC = 857;
 extern const unsigned int NUM_COMMANDS = 863;
 
-#include "AutoLevelUpMessage.h"
-#include "MapWithDescriptor.h"
-#include "Messages/DataStream.h"
-#include "ECBase/ECString.h"
-#include <new>
-
 Messages::ClassInfo AutoLevelUpMessage::s_classInfo = {-1, 0};
 
 int AutoLevelUpMessage::GetType::s_guard;
 
-#include "OpenStoreMessage.h"
-
 Messages::ClassInfo OpenStoreMessage::s_classInfo = {-1, 0};
 
 unsigned int OpenStoreMessage::GetType::s_guard;
-
-#include "CVirtualMachineCommands.h"
-#include "ScriptCommand.h"
-#include "EngineServices.h"
-#include "CVirtualMachineCmdImplementer.h"
-#include "CScriptEvent.h"
-#include "CScriptLocation.h"
-#include "Command.h"
-#include "CResGFF.h"
-#include "CGameEffect.h"
-#include <CNetLayer.h>
-#include <string.h>
-#include "CClientExoApp.h"
-#include "EclipseGame.h"
-#include "CommandPool.h"
-#include "CSCommandHandler.h"
-#include "CTlkTable.h"
-#include "AIMaster.h"
-#include "CGameObject.h"
-#include "CCObject.h"
 
 void operator delete(void *p) throw();
 
 class CNetLayer;
 
 extern CClientExoApp *g_clientExoApp;
-
-#include "VMCommandHandler.h"
-#include "ECBase/ECDynArray.h"
-#include "CCArea.h"
-#include "CCModule.h"
-#include "CDataArrays.h"
-#include "LocString.h"
 
 CTlkTable *g_tlkTable;
 
@@ -935,55 +1129,21 @@ struct ReportString
     }
 };
 
-#include "GUI/GUITournamentScoreboard.h"
-#include "GUI/TournamentScoreboardEntry.h"
-#include <string>
-#include "CVirtualMachine.h"
-#include <windows.h>
-
 extern "C" unsigned long __stdcall GetTickCount();
 
 #pragma intrinsic(_ReadWriteBarrier)
-#include "RandomGenerator.h"
-#include <stdlib.h>
-#include <math.h>
-#include <xmmintrin.h>
-#include "Math/Vector3.h"
-#include <dao_x87.h>
 #pragma inline_depth(1)
 #undef GetObject
-#include "CAmbientDialogManager.h"
-#include "SoundManager.h"
-#include "PartyTactics.h"
-#include "Renderer/FBFloat32Resource.h"
 #undef FindResource
 #define Refresh()                                                                                                      \
     Refresh();                                                                                                         \
     void *FindResource(void *name)
-#include "Renderer/FrameBufferEffects.h"
 #undef Refresh
-#include "OnlineFeatures.h"
-#include "EC/WorldTimer.h"
-#include "C2DASource.h"
-#include "CRules.h"
 #define LoadEnvironmentTables()                                                                                        \
     LoadEnvironmentTables();                                                                                           \
     void *FindTableByName(void *name)
 #undef LoadEnvironmentTables
-#include "SmartData/Attribute.h"
-#include "CCItem.h"
 #pragma inline_depth(8)
-#include "AttachRuneToItemMessage.h"
-#include "CCCreature.h"
-#include "CCCombatData.h"
-#include "EffectsHolder.h"
-#include "RootMotion.h"
-#include "AnimBase.h"
-#include "ScriptVariableTable.h"
-#include "ScriptVariableKey.h"
-#include "CClientOptions.h"
-#include "Game/ScriptConstants.h"
-#include "Scripting/VMOpcodes.h"
 
 namespace ScriptType = Scripting::ScriptType;
 
@@ -1071,113 +1231,12 @@ struct __declspec(align(16)) Vec3
 
 extern const float g_lineOfSightEyeHeight;
 
-#include "ShowPartyPickerMessage.h"
-
 Messages::ClassInfo ShowPartyPickerMessage::s_classInfo = {-1, 0};
 
 unsigned int ShowPartyPickerMessage::GetType::s_guard;
 
-#include "DetachRuneFromItemMessage.h"
-#include "ItemMove.h"
-#include "GameModeDialogData.h"
-#include "CCParty.h"
-#include "ResRef.h"
-#include "Math/Vector4f.h"
-#include "Console/Console.h"
-#include "CResRef.h"
-#include "GameModeController.h"
-#include "PlotManager.h"
-#include "PartyTacticEntry.h"
-#include "FloatyLayer.h"
-#include "Journal.h"
-#include "MapLocation.h"
-#include "SaveGame.h"
-#include "ThreatTable.h"
-#include "Store.h"
-#include "CAppearance.h"
-#include "Pathfinding/World.h"
-#include "MovementParameters.h"
-#include "MovementPath.h"
-#include <intrin.h>
-#include "ECMemory/ECMemory.h"
-#include "CCSoundObject.h"
-#include "EffectList.h"
-#include "CCWayPoint.h"
-#include "CCPlaceable.h"
-#include "SaveGameMessage.h"
-#include "MessageRegistry.h"
-#include "GUI/GUIInventory.h"
-#include "GUI/GUIPaperdoll.h"
-#include "IGUISystem.h"
-#include "SetFullScreenGUIMessage.h"
-#include "PopupData.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "GUI/GUICharacterRecord.h"
-#include "CCPlayer.h"
-#include "EC/ChunkManager.h"
-#include "MapObject.h"
-#include "Equipment.h"
-#include "ItemPossessor.h"
-#include "ECLog.h"
-#include "ScriptStackValue.h"
-#include "MusicController.h"
-#include "Inventory.h"
-#include "Money.h"
-#include "Backpack.h"
-#include "MeleeRings.h"
-#include "ThreatEntry.h"
-#include "Geometry.h"
-#include "EffectMatcherVector.h"
-#include "ItemIteratorHandle.h"
-#include "ItemIteratorImpl.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-#include "ScriptArray.h"
-#include "CCAreaOfEffectObject.h"
-#include "IniFile.h"
-#include "ListItemLocation.h"
-#include "BuyDownloadMessage.h"
-#include "AddInsManager.h"
-#include "ContentManager.h"
-#include "GUI/GUIGeneralScoreboard.h"
-#include "Notifications.h"
-#include "WorldMap.h"
-#include "CCCreatureStats.h"
-#include "CGameObjectArray.h"
-#include "GroupHostility.h"
-#include "GUI/GUISystem.h"
-#include "GUI/GUIDeath.h"
-#include "GdaStore.h"
-#include "GUI/GUILoading.h"
-#include "CProjectileManager.h"
-#include "CProjectile.h"
-#include "GUI/InvokeCallbackMessage.h"
-#include "DisplayFloatyMessage.h"
-#include "ShowCraftingGUIMessage.h"
-#include "GUI/GoToJournalPRCTabMessage.h"
-#include "CameraControllerExplore.h"
-#include "ModuleResourceManager.h"
-#include "General/Token.h"
-#include "SmartData/TokenManager.h"
-#include "GameModeCharGen.h"
-#include "GUI/GUICharGen.h"
-#include "GUI/GUILevelUp.h"
-#include "CreatureProperties.h"
-#include "ExploredAreaMap.h"
-#include "ArmyControl.h"
-#include "TutorialControl.h"
-#include "CreatureProperty.h"
-#include "GUI/ShowContainerGUIMessage.h"
-#include "SEffectsHolder.h"
-#include "GdaTables.h"
-#include "GameModeMovie.h"
-#include "ArrivalPoint.h"
-#include "GUI/GUIChampionshipScoreboard.h"
-#include "IRoomLayout.h"
-#include "ClusterEntry.h"
-#include "FixedArray.h"
-#include "Math/Sphere.h"
-#include "ECBase/ECDynArrayOps.h"
 #undef LOCSTRING_ASSIGN
 
 template __declspec(noinline) void std::vector<int>::push_back(const int &value);
@@ -1367,14 +1426,8 @@ static __forceinline Messages::MessageReceiver *GuiSystemOf(CClientExoApp *app)
     return app->guiSystem;
 }
 
-#include "Gff4/BlockRef.h"
-#include "Gff4/Field.h"
 // Save schema templates destroy the field array inline and call the vector
 // cleanup out of line.
-
-#include "CreaturePropertyDepletable.h"
-#include "Gff4/RootedFile.h"
-#include "Gff4/FieldIds.h"
 
 namespace ECBase
 {
@@ -1412,55 +1465,11 @@ static __forceinline const Vector3 *AsConstVector3(const Math::Vector4f *v)
 
 extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 
-#include "TakeScreenshotMessage.h"
-#include "VC8StringOperations.h"
-
-#include "AnimationEvent.h"
-#include "AnimModelLods.h"
-#include "Graphics/IBaseObject.h"
-#include "CRoom.h"
-#include "Gff4/StructReader.h"
-#include "Quaternion.h"
-#include "Gff4/TypeWord.h"
-#include "Gff4/Template.h"
-#include "CurrentActionQueue.h"
-#include "CSSubActionHandler.h"
-#include "SubAction.h"
-#include "ClientAIMaster.h"
-#include "VisualEffectParams.h"
-#include "ObjectTimer.h"
-#include "LodManager.h"
-#include "AnimationRequest.h"
-#include "Animation/AnimationManager.h"
-#include "VfxManager.h"
-#include "GraphicsStructures/Object.h"
-#include "ObjectMap.h"
-#include "EventListener.h"
-#include "SubActionPool.h"
-#include "AnimationPlacement.h"
-#include "ItemRepository.h"
-#include "SpellRimSlots.h"
-#include "Input.h"
-#include "LookAt.h"
-#include "Graphics/IAnimatable.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ISceneInstance.h"
-#include "Graphics/ICamera.h"
-#include "Math/Plane.h"
-#include "Math/Vector3f.h"
-#include <float.h>
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern const unsigned char DAT_00B59407;
 
 extern unsigned char g_objectGlowEnabled;
-
-#include "World.h"
-#include "WideStringStream.h"
-#include "GameModeLoadingState.h"
-#include "AnimEvent.h"
-#include "CommandParameterBlock.h"
 
 template __declspec(noinline)
 WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
@@ -1567,20 +1576,6 @@ __forceinline int MaxInt(int a, int b)
 
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
-#include "EquipSlotKey.h"
-#include "CSAreaList.h"
-#include "CResIFO.h"
-#include "SharedCharacterStage.h"
-#include "Resources.h"
-#include "ScriptCache.h"
-#include "Core/Vector.h"
-#include "Gff4/ImageView.h"
-#include "GameModeLoading.h"
-#include "GameModeLoadingData.h"
-#include "OfferManager.h"
-#include "WorldDatabase.h"
-#include "Multithreading/SynchSafeDeleteQueue.h"
-
 template <>
 inline __declspec(noinline) void ECBase::ECDynArray<EventListenerEntry *>::InsertAt(EventListenerEntry *const &value,
                                                                                     unsigned int index)
@@ -1642,10 +1637,6 @@ struct SmallImage
     {
     }
 };
-
-#include "RimLoadedMessage.h"
-#include "Pathfinding/AreaGridMap.h"
-#include "ClientScriptCommand.h"
 
 Messages::ClassInfo GUI::InvokeCallbackMessage::s_classInfo = {-1, 0};
 

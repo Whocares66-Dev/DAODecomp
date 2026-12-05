@@ -1,5 +1,6 @@
 #include "ToggleRunWalkMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo ToggleRunWalkMessage::s_classInfo = {-1, 0};
 unsigned int ToggleRunWalkMessage::GetType::s_guard;

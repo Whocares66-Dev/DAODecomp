@@ -12,6 +12,7 @@
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include <string.h>
 #include "GUI/GUILoading.h"
+#pragma hdrstop
 
 Messages::ClassInfo FadeCompleteMessage::s_classInfo = {-1, 0};
 

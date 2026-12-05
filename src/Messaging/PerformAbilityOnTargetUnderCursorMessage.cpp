@@ -1,5 +1,6 @@
 #include "PerformAbilityOnTargetUnderCursorMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo PerformAbilityOnTargetUnderCursorMessage::s_classInfo = {-1, 0};
 unsigned int PerformAbilityOnTargetUnderCursorMessage::GetType::s_guard;

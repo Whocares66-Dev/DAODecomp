@@ -1,5 +1,6 @@
 #include "CameraZoomOutMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo CameraZoomOutMessage::s_classInfo = {-1, 0};
 unsigned int CameraZoomOutMessage::GetType::s_guard;

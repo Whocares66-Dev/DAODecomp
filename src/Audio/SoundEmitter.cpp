@@ -48,13 +48,6 @@
 #include "AnimBase/TreeClipCache.h"
 #include <new>
 #include "CommandParameterBlock.h"
-
-extern ECBase::ECString g_emptyString;
-
-extern CRules *g_rules;
-
-extern const unsigned int DAT_00AF046C;
-
 #include "CameraRig.h"
 #include "Angle.h"
 #include "CameraControllerExplore.h"
@@ -71,6 +64,13 @@ extern const unsigned int DAT_00AF046C;
 #include "World.h"
 #include <math.h>
 #include <xmmintrin.h>
+#pragma hdrstop
+
+extern ECBase::ECString g_emptyString;
+
+extern CRules *g_rules;
+
+extern const unsigned int DAT_00AF046C;
 
 namespace ECBase
 {

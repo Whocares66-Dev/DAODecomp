@@ -1,6 +1,7 @@
 #include "GUIPRCDialogResultMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
+#pragma hdrstop
 
 Messages::ClassInfo GUIPRCDialogResultMessage::s_classInfo = {-1, 0};
 unsigned int GUIPRCDialogResultMessage::GetType::s_guard;

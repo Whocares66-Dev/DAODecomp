@@ -1,5 +1,6 @@
 #include "NextPageMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo NextPageMessage::s_classInfo = {-1, 0};
 unsigned int NextPageMessage::GetType::s_guard;

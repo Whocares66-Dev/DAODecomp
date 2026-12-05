@@ -9,6 +9,7 @@
 #include "HideBookFrontMessage.h"
 
 #include "HideBookBackMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo ShowBookContentsMessage::s_classInfo = {-1, 0};
 

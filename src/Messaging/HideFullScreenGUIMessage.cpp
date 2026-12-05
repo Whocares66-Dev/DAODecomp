@@ -1,5 +1,6 @@
 #include "HideFullScreenGUIMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo HideFullScreenGUIMessage::s_classInfo = {-1, 0};
 unsigned int HideFullScreenGUIMessage::GetType::s_guard;

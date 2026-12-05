@@ -1,5 +1,6 @@
 #include "ToggleMainInterfaceMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo ToggleMainInterfaceMessage::s_classInfo = {-1, 0};
 unsigned int ToggleMainInterfaceMessage::GetType::s_guard;

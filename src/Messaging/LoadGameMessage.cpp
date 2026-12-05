@@ -3,14 +3,10 @@
 
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
+
 #include "LoadGameMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
-
-Messages::ClassInfo LoadGameMessage::s_classInfo = {-1, 0};
-
-unsigned int LoadGameMessage::GetType::s_guard;
-
 #include "Console/Console.h"
 #include "CVirtualMachine.h"
 #include "CCPlayer.h"
@@ -27,59 +23,6 @@ unsigned int LoadGameMessage::GetType::s_guard;
 #include <vector>
 #include <string>
 #include "ECBase/ECDynArrayOps.h"
-
-// The console name map erases its tree nodes out of line.
-typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;
-
-typedef ConsoleNameMap::_Mybase ConsoleNameTree;
-
-extern "C" void _ReadWriteBarrier();
-
-#pragma intrinsic(_ReadWriteBarrier)
-
-static __forceinline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigned int i)
-{
-    unsigned int n = text.size();
-    _ReadWriteBarrier();
-    if (i > n)
-        return 0;
-    return text.c_str()[i];
-}
-
-static __forceinline const wchar_t *ConsoleText(const ECBase::ECString &text)
-{
-    const wchar_t *value = text.c_str();
-    _ReadWriteBarrier();
-    return value;
-}
-
-static __forceinline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsigned int pos)
-{
-    if (pos <= s.length())
-        return s[pos];
-    return s[s.length()];
-}
-
-extern const int DAT_00B190A4;
-
-extern const wchar_t g_consoleLineBreak[]; // "["
-
-extern const wchar_t g_consolePromptDelim[]; // "]"
-
-extern CVirtualMachine *g_pVirtualMachine;
-
-static __forceinline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
-                                      float seconds)
-{
-    self->PrintAt(const_cast<ECBase::ECString *>(&text), row, fromBottom, seconds);
-}
-
-namespace ECResMan
-{
-void __cdecl ReloadChangedResources(bool flag);
-
-}
-
 #include "CCObject.h"
 #include "CResGFF.h"
 #include "CResRef.h"
@@ -159,6 +102,76 @@ void __cdecl ReloadChangedResources(bool flag);
 #include "Math/Plane.h"
 #include "Math/Vector3f.h"
 #include <float.h>
+#include "World.h"
+#include "GameModeLoadingState.h"
+#include "Gff4/Field.h"
+#include "Game/ScriptConstants.h"
+#include "Gff4/FieldIds.h"
+#include "AnimEvent.h"
+#include "CommandParameterBlock.h"
+#include "WeaponSetRecord.h"
+#include "CombatTreeSetRecord.h"
+#include "CCItem.h"
+#include "Equipment.h"
+#include "StringPairEntry.h"
+#include "ThreatEntry.h"
+#pragma hdrstop
+
+Messages::ClassInfo LoadGameMessage::s_classInfo = {-1, 0};
+
+unsigned int LoadGameMessage::GetType::s_guard;
+
+// The console name map erases its tree nodes out of line.
+typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;
+
+typedef ConsoleNameMap::_Mybase ConsoleNameTree;
+
+extern "C" void _ReadWriteBarrier();
+
+#pragma intrinsic(_ReadWriteBarrier)
+
+static __forceinline wchar_t ConsoleCharAt(const ECBase::ECString &text, unsigned int i)
+{
+    unsigned int n = text.size();
+    _ReadWriteBarrier();
+    if (i > n)
+        return 0;
+    return text.c_str()[i];
+}
+
+static __forceinline const wchar_t *ConsoleText(const ECBase::ECString &text)
+{
+    const wchar_t *value = text.c_str();
+    _ReadWriteBarrier();
+    return value;
+}
+
+static __forceinline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsigned int pos)
+{
+    if (pos <= s.length())
+        return s[pos];
+    return s[s.length()];
+}
+
+extern const int DAT_00B190A4;
+
+extern const wchar_t g_consoleLineBreak[]; // "["
+
+extern const wchar_t g_consolePromptDelim[]; // "]"
+
+extern CVirtualMachine *g_pVirtualMachine;
+
+static __forceinline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
+                                      float seconds)
+{
+    self->PrintAt(const_cast<ECBase::ECString *>(&text), row, fromBottom, seconds);
+}
+
+namespace ECResMan
+{
+void __cdecl ReloadChangedResources(bool flag);
+
+}
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -169,14 +182,6 @@ extern const unsigned char DAT_00B59407;
 extern unsigned char g_objectGlowEnabled;
 
 extern CRules *g_rules;
-
-#include "World.h"
-#include "GameModeLoadingState.h"
-#include "Gff4/Field.h"
-#include "Game/ScriptConstants.h"
-#include "Gff4/FieldIds.h"
-#include "AnimEvent.h"
-#include "CommandParameterBlock.h"
 
 template __declspec(noinline)
 WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
@@ -258,13 +263,6 @@ static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &qu
     }
     return queue.defaultValue;
 }
-
-#include "WeaponSetRecord.h"
-#include "CombatTreeSetRecord.h"
-#include "CCItem.h"
-#include "Equipment.h"
-#include "StringPairEntry.h"
-#include "ThreatEntry.h"
 
 // From src/Messaging/0x006169F0_LoadGameMessage_GetType.cpp
 // FUNCTION: 0x006169F0

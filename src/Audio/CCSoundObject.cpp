@@ -27,6 +27,7 @@
 #include "ECBase/ECString.h"
 #include "CResGFF.h"
 #include "CCModule.h"
+#pragma hdrstop
 
 extern const unsigned char DAT_00B59404;
 static ECBase::ECString s_globalAmbiencePrefix(L"global_amb_");

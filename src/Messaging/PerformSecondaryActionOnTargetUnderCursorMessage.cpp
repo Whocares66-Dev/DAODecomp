@@ -1,5 +1,6 @@
 #include "PerformSecondaryActionOnTargetUnderCursorMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo PerformSecondaryActionOnTargetUnderCursorMessage::s_classInfo = {-1, 0};
 unsigned int PerformSecondaryActionOnTargetUnderCursorMessage::GetType::s_guard;

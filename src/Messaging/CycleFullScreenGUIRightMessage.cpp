@@ -1,5 +1,6 @@
 #include "CycleFullScreenGUIRightMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo CycleFullScreenGUIRightMessage::s_classInfo = {-1, 0};
 unsigned int CycleFullScreenGUIRightMessage::GetType::s_guard;

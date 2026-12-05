@@ -1,5 +1,6 @@
 #include "DeathResurrectPartyMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo DeathResurrectPartyMessage::s_classInfo = {-1, 0};
 unsigned int DeathResurrectPartyMessage::GetType::s_guard;

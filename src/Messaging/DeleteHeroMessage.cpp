@@ -1,6 +1,7 @@
 #include "DeleteHeroMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo DeleteHeroMessage::s_classInfo = {-1, 0};
 unsigned int DeleteHeroMessage::GetType::s_guard;

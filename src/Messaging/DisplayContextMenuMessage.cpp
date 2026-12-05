@@ -1,5 +1,6 @@
 #include "DisplayContextMenuMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo DisplayContextMenuMessage::s_classInfo = {-1, 0};
 unsigned int DisplayContextMenuMessage::GetType::s_guard;

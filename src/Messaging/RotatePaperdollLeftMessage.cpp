@@ -11,6 +11,7 @@
 #include "AttachRuneToItemMessage.h"
 #include "DetachRuneFromItemMessage.h"
 #include "SetSoundSetMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo RotatePaperdollLeftMessage::s_classInfo = {-1, 0};
 

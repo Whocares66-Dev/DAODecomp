@@ -1,5 +1,6 @@
 #include "ActivateAnalogTargetModeMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo ActivateAnalogTargetModeMessage::s_classInfo = {-1, 0};
 unsigned int ActivateAnalogTargetModeMessage::GetType::s_guard;

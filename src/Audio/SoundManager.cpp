@@ -43,6 +43,7 @@
 #include "EclipsePrivate/CMusicThemeContent_FMOD.h"
 #include "EC/Cutscene/Actor/ClipRecord.h"
 #include <xmmintrin.h>
+#pragma hdrstop
 
 extern const float DAT_00AFEBB8;
 

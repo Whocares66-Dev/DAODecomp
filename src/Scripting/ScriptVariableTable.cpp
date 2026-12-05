@@ -16,11 +16,66 @@
 #include "Gff4/TemplateView.h"
 #include "Gff4/ValueRef.h"
 #include "dao_vc8_intrin.h"
-#pragma intrinsic(_ReadWriteBarrier)
 #include <string.h>
 #include <utility>
 #include <vector>
 #include "Gff4/FieldIds.h"
+#include <string>
+#include "ECBase/ECString.h"
+#include "Gff4/Block.h"
+#include "Gff4/File.h"
+#include "StringTable.h"
+#include <wchar.h>
+#include "VC8StringOperations.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/Field.h"
+#include "ECBase/ECDynArray.h"
+#include "ECMemory/Pools.h"
+#include "Map.h"
+#include "CLCDBase.h"
+#include <algorithm>
+#include "Gff4/ImageView.h"
+#include "CDataArrays.h"
+#include "ECMemory/ECMemory.h"
+#include "ScriptVariableKey.h"
+#include "ScriptVariableNames.h"
+#include <stddef.h>
+#include "Math/VectorUA4f.h"
+#include "NameEntryPool.h"
+#include <new>
+#include "Multithreading/ScopedLock.h"
+#include "ECBase/ECDynArrayOps.h"
+#include "CAppearance.h"
+#include "CCCombatData.h"
+#include "CCCreature.h"
+#include "CCCreatureStats.h"
+#include "CCPlayer.h"
+#include "CClientExoApp.h"
+#include "CItem.h"
+#include "CCItem.h"
+#include "CommandParameterBlock.h"
+#include "CRules.h"
+#include "CooldownEntry.h"
+#include "CooldownManager.h"
+#include "CreatureAbilities.h"
+#include "EclipseGame.h"
+#include "Equipment.h"
+#include "GUI/GUILoading.h"
+#include "MessageRegistry.h"
+#include "OnlineFeatures.h"
+#include "QuickslotEntry.h"
+#include "SetFullScreenGUIMessage.h"
+#include "SlotItemLocation.h"
+#include "WorldMap.h"
+#include <intrin.h>
+#include <xmmintrin.h>
+#include "SmartData/Attribute.h"
+#include "CCParty.h"
+#include "CVirtualMachine.h"
+#include "ClientScriptCommand.h"
+#pragma hdrstop
+
+#pragma intrinsic(_ReadWriteBarrier)
 
 unsigned int g_scriptVarTemplateSVI1;
 
@@ -85,22 +140,7 @@ __forceinline const ECBase::ECString &AsString(const wchar_t *const &pointer)
     return *reinterpret_cast<const ECBase::ECString *>(&pointer);
 }
 
-#include <string>
-#include "ECBase/ECString.h"
-#include "Gff4/Block.h"
-#include "Gff4/File.h"
-#include "StringTable.h"
-#include <wchar.h>
-#include "VC8StringOperations.h"
 #pragma intrinsic(_ReadBarrier, _ReadWriteBarrier)
-#include "Gff4/TypeWord.h"
-#include "Gff4/Field.h"
-#include "ECBase/ECDynArray.h"
-#include "ECMemory/Pools.h"
-#include "Map.h"
-#include "CLCDBase.h"
-#include <algorithm>
-#include "Gff4/ImageView.h"
 
 namespace Gff4
 {
@@ -144,8 +184,6 @@ static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, u
     field.offset = offset;
 }
 
-#include "CDataArrays.h"
-
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 class CGameEffect;
@@ -156,13 +194,6 @@ template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CSc
 template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type count);
 
 template __declspec(noinline) void std::vector<void *>::resize(size_type count);
-
-#include "ECMemory/ECMemory.h"
-
-#include "ScriptVariableKey.h"
-#include "ScriptVariableNames.h"
-#include <stddef.h>
-#include "Math/VectorUA4f.h"
 
 extern ECBase::ECString g_emptyString;
 
@@ -189,16 +220,10 @@ __forceinline unsigned StringCRC(ECBase::ECString *str, int n)
     return Crc32Wide(const_cast<wchar_t *>(str->c_str()), n);
 }
 
-#include "NameEntryPool.h"
-
 extern NameEntryPool g_scriptVarNameEntryPool;
 
 // Startup-constructed default slot element (0x00C2C110, members at 0x00C2C114; init 0x00ACEDF0, atexit 0x00AD5890).
 template ScriptVariableNames::Slot ECBase::ECDynArray<ScriptVariableNames::Slot>::s_default;
-
-#include <new>
-#include "Multithreading/ScopedLock.h"
-#include "ECBase/ECDynArrayOps.h"
 
 namespace Gff4
 {
@@ -218,33 +243,6 @@ ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset);
 
 } // namespace Gff4
 
-#include "CAppearance.h"
-#include "CCCombatData.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
-#include "CCPlayer.h"
-#include "CClientExoApp.h"
-#include "CItem.h"
-#include "CCItem.h"
-#include "CommandParameterBlock.h"
-#include "CRules.h"
-#include "CooldownEntry.h"
-#include "CooldownManager.h"
-#include "CreatureAbilities.h"
-#include "EclipseGame.h"
-#include "Equipment.h"
-#include "GUI/GUILoading.h"
-#include "MessageRegistry.h"
-#include "OnlineFeatures.h"
-#include "QuickslotEntry.h"
-#include "SetFullScreenGUIMessage.h"
-#include "SlotItemLocation.h"
-#include "WorldMap.h"
-#include <intrin.h>
-#include <xmmintrin.h>
-#include "SmartData/Attribute.h"
-#include "CCParty.h"
-
 // Out of line in the exe (the folded getter 0x0053CC40); its body is visible to
 // the unit, so the ability id stays in edi across the calls.
 template <>
@@ -253,9 +251,6 @@ inline __declspec(noinline) CCCreatureStats *SmartData::Attribute<CCCreatureStat
 {
     return this->value;
 }
-
-#include "CVirtualMachine.h"
-#include "ClientScriptCommand.h"
 
 extern const int DAT_00B5940C;
 

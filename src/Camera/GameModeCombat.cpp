@@ -5,6 +5,7 @@
 #include "ECBase/ECString.h"
 #include "SmartData/TokenManager.h"
 #include "NoWinClassMacros.h"
+#pragma hdrstop
 
 Messages::ClassInfo GameModeCombat::s_classInfo = {-1, 0};
 

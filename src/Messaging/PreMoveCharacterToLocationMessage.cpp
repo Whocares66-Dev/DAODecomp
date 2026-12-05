@@ -1,5 +1,6 @@
 #include "PreMoveCharacterToLocationMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo PreMoveCharacterToLocationMessage::s_classInfo = {-1, 0};
 unsigned int PreMoveCharacterToLocationMessage::GetType::s_guard;

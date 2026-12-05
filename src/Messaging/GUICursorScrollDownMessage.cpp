@@ -1,5 +1,6 @@
 #include "GUICursorScrollDownMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo GUICursorScrollDownMessage::s_classInfo = {-1, 0};
 unsigned int GUICursorScrollDownMessage::GetType::s_guard;

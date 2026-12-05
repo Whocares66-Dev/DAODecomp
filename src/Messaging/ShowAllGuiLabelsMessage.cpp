@@ -1,6 +1,7 @@
 #include "ShowAllGuiLabelsMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo ShowAllGuiLabelsMessage::s_classInfo = {-1, 0};
 unsigned int ShowAllGuiLabelsMessage::GetType::s_guard;

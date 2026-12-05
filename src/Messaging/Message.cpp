@@ -8,6 +8,7 @@
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/PostedMessage.h"
 #include <hash_map>
+#pragma hdrstop
 
 // Preserve the calls made by the executable's VC8 hash_map subscript.
 template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(

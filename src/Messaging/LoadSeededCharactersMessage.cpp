@@ -5,6 +5,7 @@
 #include "ECBase/ECString.h"
 
 #include "UpdatePaperDollFromSeededCharacterMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo LoadSeededCharactersMessage::s_classInfo = {-1, 0};
 

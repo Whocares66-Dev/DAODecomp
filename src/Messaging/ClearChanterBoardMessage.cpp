@@ -1,5 +1,6 @@
 #include "ClearChanterBoardMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo ClearChanterBoardMessage::s_classInfo = {-1, 0};
 unsigned int ClearChanterBoardMessage::GetType::s_guard;

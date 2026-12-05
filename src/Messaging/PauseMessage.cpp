@@ -1,5 +1,6 @@
 #include "PauseMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo PauseMessage::s_classInfo = {-1, 0};
 unsigned int PauseMessage::GetType::s_guard;

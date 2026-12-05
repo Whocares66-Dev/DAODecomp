@@ -1,6 +1,7 @@
 #include "HideAlertMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo HideAlertMessage::s_classInfo = {-1, 0};
 unsigned int HideAlertMessage::GetType::s_guard;

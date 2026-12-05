@@ -13,6 +13,7 @@
 #include <xmmintrin.h>
 #include <math.h>
 #include <intrin.h>
+#pragma hdrstop
 #pragma intrinsic(_WriteBarrier)
 
 // An element of the sound list, or the static default past the end.

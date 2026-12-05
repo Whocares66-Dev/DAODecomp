@@ -1,5 +1,6 @@
 #include "HideUberAlertMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo HideUberAlertMessage::s_classInfo = {-1, 0};
 unsigned int HideUberAlertMessage::GetType::s_guard;

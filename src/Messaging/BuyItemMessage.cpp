@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 #include "SellItemMessage.h"
 #include "CloseStoreMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo BuyItemMessage::s_classInfo = {-1, 0};
 

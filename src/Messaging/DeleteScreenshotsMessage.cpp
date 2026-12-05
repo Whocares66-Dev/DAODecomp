@@ -7,6 +7,7 @@
 #include "UploadScreenshotsMessage.h"
 
 #include "SelectNoneAllScreenshotsMessage.h"
+#pragma hdrstop
 
 Messages::ClassInfo DeleteScreenshotsMessage::s_classInfo = {-1, 0};
 

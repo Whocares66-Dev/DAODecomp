@@ -1,5 +1,6 @@
 #include "ApplyPartyPickerChangesMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo ApplyPartyPickerChangesMessage::s_classInfo = {-1, 0};
 unsigned int ApplyPartyPickerChangesMessage::GetType::s_guard;

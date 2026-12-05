@@ -18,6 +18,7 @@
 #include "GUICanDeleteSSMessage.h"
 #include "FilterScreenshotListMessage.h"
 #include "LoadScreenshotInfoMessage.h"
+#pragma hdrstop
 
 class Archive
 {

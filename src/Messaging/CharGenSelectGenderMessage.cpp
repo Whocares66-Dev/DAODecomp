@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
 #include <new>
+#pragma hdrstop
 
 Messages::ClassInfo CharGenSelectGenderMessage::s_classInfo = {-1, 0};
 unsigned int CharGenSelectGenderMessage::GetType::s_guard;

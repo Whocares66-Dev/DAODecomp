@@ -1,5 +1,6 @@
 #include "ScriptDialogResultMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo ScriptDialogResultMessage::s_classInfo = {-1, 0};
 unsigned int ScriptDialogResultMessage::GetType::s_guard;

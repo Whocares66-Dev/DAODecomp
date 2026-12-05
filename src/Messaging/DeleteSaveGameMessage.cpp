@@ -1,6 +1,7 @@
 #include "DeleteSaveGameMessage.h"
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
+#pragma hdrstop
 
 Messages::ClassInfo DeleteSaveGameMessage::s_classInfo = {-1, 0};
 unsigned int DeleteSaveGameMessage::GetType::s_guard;

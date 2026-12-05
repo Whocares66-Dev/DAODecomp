@@ -5,6 +5,7 @@
 #include "ECBase/ECString.h"
 #include "Messages/DataStream.h"
 #include <new>
+#pragma hdrstop
 
 Messages::ClassInfo CharGenUpdateBeardMessage::s_classInfo = {-1, 0};
 

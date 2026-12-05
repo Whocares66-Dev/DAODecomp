@@ -1,5 +1,6 @@
 #include "SelectNextUsableObjectMessage.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 Messages::ClassInfo SelectNextUsableObjectMessage::s_classInfo = {-1, 0};
 unsigned int SelectNextUsableObjectMessage::GetType::s_guard;
