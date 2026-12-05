@@ -21,12 +21,11 @@ template __forceinline MorphParameterArray::~ECDynArray();
 
 // The comparator carries no state. Default construction avoids an empty
 // comparator copy and lets VC8 reuse the incoming parameter slot.
-template <> inline __declspec(noinline) MorphParameterTraits::_Hmap_traits(const key_compare &) : comp()
+template <> __forceinline MorphParameterTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
-template __declspec(noinline) MorphParameterTable::hash_map(const key_compare &, const allocator_type &);
-
+// FUNCTION: 0x0056C4D0 stdext::_Hash<ECBase::ECDynArray<Math::VectorUA4f>>::_Hash
 // FUNCTION: 0x0056DE00
 template <>
 inline __declspec(noinline) MorphParameterMap::StringMap(MorphParameterArray value)

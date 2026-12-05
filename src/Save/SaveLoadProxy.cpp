@@ -182,7 +182,7 @@ bool SaveLoadProxy::HandleMessage(const SaveKeyFrameMessage &)
 
 // From src/Save/0x006CB380_SaveLoadProxy_SaveEntry_SaveEntry.cpp
 // FUNCTION: 0x006CB380
-__forceinline SaveLoadProxy::SaveEntry::SaveEntry()
+inline SaveLoadProxy::SaveEntry::SaveEntry()
 {
 }
 

@@ -4,6 +4,7 @@
 #include "MeleeRing.h"
 #include "MeleeRings.h"
 #include "CClientExoApp.h"
+#include "LodManager.h"
 // World.h also carries legacy math helper declarations; keep those distinct
 // from MeleeRing.h math types.
 #include "Pathfinding/World.h"
@@ -790,7 +791,7 @@ static __forceinline float RingDistance(Math::Vector4f *point, const Math::Vecto
 
 struct LodLess
 {
-    bool operator()(const std::pair<unsigned int, float> &a, const std::pair<unsigned int, float> &b) const
+    bool operator()(const LodManager::DistanceEntry &a, const LodManager::DistanceEntry &b) const
     {
         return a.second < b.second;
     }
@@ -908,7 +909,8 @@ MeleeRing *MeleeRings::NearestUsableRing(unsigned int *param_1)
     unsigned int i = 0;
     FixedArray<std::pair<unsigned int, float> > keys(i);
     BuildEdgeDistanceKeys(&keys, (Math::Vector4f *)param_1);
-    std::sort(keys.Data(), keys.Data() + keys.Size(), LodLess());
+    std::sort(reinterpret_cast<LodManager::DistanceEntry *>(keys.Data()),
+              reinterpret_cast<LodManager::DistanceEntry *>(keys.Data() + keys.Size()), LodLess());
     for (; i < keys.Size(); ++i)
     {
         std::pair<unsigned int, float> *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
@@ -1024,7 +1026,8 @@ unsigned char MeleeRings::ClaimNearest(void *out, unsigned int attackerId, void 
     unsigned int i = 0;
     FixedArray<std::pair<unsigned int, float> > keys(i);
     BuildEdgeDistanceKeys(&keys, (Math::Vector4f *)position);
-    std::sort(keys.Data(), keys.Data() + keys.Size(), LodLess());
+    std::sort(reinterpret_cast<LodManager::DistanceEntry *>(keys.Data()),
+              reinterpret_cast<LodManager::DistanceEntry *>(keys.Data() + keys.Size()), LodLess());
     for (; i < keys.Size(); ++i)
     {
         std::pair<unsigned int, float> *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];

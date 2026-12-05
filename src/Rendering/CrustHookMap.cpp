@@ -154,6 +154,7 @@ void GraphicsStructures::CrustHookMap::AddNode(void *node)
 
 typedef GraphicsStructures::CrustHookMap::Hooks::Tree NodeMap;
 typedef NodeMap::_Mybase NodeTree;
+template __declspec(noinline) void NodeTree::_Erase(NodeTree::_Nodeptr);
 
 namespace
 {

@@ -456,7 +456,7 @@ void Renderer::SQProgramBuilderXML2::ParseForce(wchar_t *text)
                     op = ISubmissionOperation::Create(3, string1);
                     break;
                 case 4: {
-                    wchar_t *dot = wcschr(string1, L'.');
+                    wchar_t *dot = const_cast<wchar_t *>(wcschr(static_cast<const wchar_t *>(string1), L'.'));
                     if (dot != 0)
                     {
                         int n = ((int)dot - (int)string1) >> 1;
@@ -503,7 +503,7 @@ void Renderer::SQProgramBuilderXML2::ParseEffect(wchar_t *text)
     this->text = "effect";
     if (string != 0)
     {
-        wchar_t *dot = wcschr(string, L'.');
+        wchar_t *dot = const_cast<wchar_t *>(wcschr(static_cast<const wchar_t *>(string), L'.'));
         if (dot != 0)
         {
             int idx = (int)(dot - string);
