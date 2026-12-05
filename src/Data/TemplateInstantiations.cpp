@@ -223,6 +223,13 @@ inline __declspec(noinline) unsigned char SmartData::Attribute<unsigned char, Sm
 }
 
 template <> ECBase::ECString SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::GetText();
+template <> ECBase::ECString SmartData::Attribute<MapLocation *, SmartData::PointerMemberLookup>::GetText();
+template <> ECBase::ECString SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup>::GetText();
+template <> ECBase::ECString SmartData::Attribute<Ability *, SmartData::PointerMemberLookup>::GetText();
+template <>
+ECBase::ECString SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetText();
+template <> ECBase::ECString SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetText();
+template <> ECBase::ECString SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup>::GetText();
 
 template <>
 inline __declspec(noinline) unsigned short SmartData::Attribute<unsigned short, SmartData::NoMemberLookup>::Get() const
