@@ -76,6 +76,13 @@ GFxPlaceObject2::~GFxPlaceObject2()
 
 // FUNCTION: 0x009575C0 GFxPlaceObject2::`scalar deleting destructor'
 
+// FUNCTION: 0x009536C0
+void GFxPlaceObject2::InitializeToAdd(const GFxCharPosInfo &posInfo)
+{
+    TagType = GFxTag_PlaceObject;
+    Pos = posInfo;
+}
+
 // Reads a placement tag and its optional transform, filters, and event actions.
 // FUNCTION: 0x009575E0
 void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion)
@@ -243,11 +250,4 @@ void GFxPlaceObject2::Read(GFxStream *pin, GFxTagType tagType, UInt movieVersion
         else if (hasChar)
             PlaceType = Place_Add;
     }
-}
-
-// FUNCTION: 0x009536C0
-void GFxPlaceObject2::InitializeToAdd(const GFxCharPosInfo &posInfo)
-{
-    TagType = GFxTag_PlaceObject;
-    Pos = posInfo;
 }

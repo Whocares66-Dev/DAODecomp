@@ -226,6 +226,24 @@ bool GFxParagraphFormatter::CheckWordWrap()
     return false;
 }
 
+// Clamps to the widest scroll and tells the listener when it changes.
+// FUNCTION: 0x00991C00
+bool GFxTextDocView::SetHScrollOffset(UInt hscroll)
+{
+    bool changed = false;
+    UInt maxScroll = GetMaxHScroll();
+    if (hscroll > maxScroll)
+        hscroll = maxScroll;
+    if (LineBuffer.GetHScrollOffset() != hscroll)
+    {
+        LineBuffer.SetHScrollOffset(hscroll);
+        if (pDocumentListener)
+            pDocumentListener->View_OnHScroll(*this, hscroll);
+        changed = true;
+    }
+    return changed;
+}
+
 // FUNCTION: 0x00994BC0
 void GFxParagraphFormatter::Format(const GFxTextParagraph &aragraphArg)
 {
@@ -544,24 +562,6 @@ void GFxParagraphFormatter::Format(const GFxTextParagraph &aragraphArg)
     }
     if (pTextBufForCustomFormat && pTextBufForCustomFormat != TextBufForCustomFormat)
         pDocView->GetAllocator()->FreeText(pTextBufForCustomFormat);
-}
-
-// Clamps to the widest scroll and tells the listener when it changes.
-// FUNCTION: 0x00991C00
-bool GFxTextDocView::SetHScrollOffset(UInt hscroll)
-{
-    bool changed = false;
-    UInt maxScroll = GetMaxHScroll();
-    if (hscroll > maxScroll)
-        hscroll = maxScroll;
-    if (LineBuffer.GetHScrollOffset() != hscroll)
-    {
-        LineBuffer.SetHScrollOffset(hscroll);
-        if (pDocumentListener)
-            pDocumentListener->View_OnHScroll(*this, hscroll);
-        changed = true;
-    }
-    return changed;
 }
 
 bool GFxTextDocView::SetVScrollOffset(UInt vscrollArg)

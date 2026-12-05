@@ -19,14 +19,14 @@ GASValue GASBooleanObject::GetValue() const
     return GASValue(Value);
 }
 
-// FUNCTION: 0x009B9450
-GASBooleanObject::GASBooleanObject(GASEnvironment *env) : Value(false)
-{
-    CommonInit(env);
-}
-
 // FUNCTION: 0x009B93E0
 void GASBooleanObject::CommonInit(GASEnvironment *penv)
 {
     Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Boolean));
+}
+
+// FUNCTION: 0x009B9450
+GASBooleanObject::GASBooleanObject(GASEnvironment *env) : Value(false)
+{
+    CommonInit(env);
 }

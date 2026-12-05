@@ -1,11 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxTextFormat.h"
 
-// FUNCTION: 0x009A3F50
-GASTextFormatCtorFunction::GASTextFormatCtorFunction(GASStringContext *) : GASCFunctionObject(GlobalCtor)
-{
-}
-
 // new TextFormat(font, size, color, bold, italic, underline, url, target, align,
 // leftMargin, rightMargin, indent, leading): each given argument sets its member.
 // FUNCTION: 0x009A3150
@@ -78,6 +73,11 @@ void GASTextFormatCtorFunction::GlobalCtor(const GASFnCall &fn)
         }
     }
     fn.Result->SetAsObject(format);
+}
+
+// FUNCTION: 0x009A3F50
+GASTextFormatCtorFunction::GASTextFormatCtorFunction(GASStringContext *) : GASCFunctionObject(GlobalCtor)
+{
 }
 
 // FUNCTION: 0x009A3F70

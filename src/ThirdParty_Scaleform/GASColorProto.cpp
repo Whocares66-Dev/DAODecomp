@@ -140,11 +140,11 @@ void GASColorProto::getRGB(const GASFnCall &fn)
     }
 }
 
-// FUNCTION: 0x009BAB60
-GASColorProto::GASColorProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
-    : GASPrototype<GASColorObject>(sc, prototype, constructor)
+// FUNCTION: 0x009BA680
+GASColorObject::GASColorObject(GASEnvironment *env, GFxASCharacter *character)
 {
-    InitFunctionMembers(sc, g_gasColorFunctionTable, prototype);
+    pCharacter = character;
+    Set__proto__(env->GetSC(), env->GetPrototype(GASBuiltin_Color));
 }
 
 // FUNCTION: 0x009BA730
@@ -165,11 +165,11 @@ void GASColorProto::GlobalCtor(const GASFnCall &fn)
     fn.Result->SetAsObject(object);
 }
 
-// FUNCTION: 0x009BA680
-GASColorObject::GASColorObject(GASEnvironment *env, GFxASCharacter *character)
+// FUNCTION: 0x009BAB60
+GASColorProto::GASColorProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASColorObject>(sc, prototype, constructor)
 {
-    pCharacter = character;
-    Set__proto__(env->GetSC(), env->GetPrototype(GASBuiltin_Color));
+    InitFunctionMembers(sc, g_gasColorFunctionTable, prototype);
 }
 
 // FUNCTION: 0x009BAB30 GASColorCtorFunction::CreateNewObject

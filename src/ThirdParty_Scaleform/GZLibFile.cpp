@@ -28,12 +28,6 @@ SInt64 GZLibFile::LTell()
     return Tell();
 }
 
-// FUNCTION: 0x00916BC0
-SInt64 GZLibFile::LSeek(SInt64 offset, SInt origin)
-{
-    return Seek(SInt(offset), origin);
-}
-
 // From src/ThirdParty_Scaleform/0x00916B10_FUN_00916B10.cpp
 // FUNCTION: 0x00916B10
 int GZLibFile::GetLength()
@@ -78,6 +72,12 @@ int GZLibFile::BytesAvailable()
     int end = Seek(0, Seek_End);
     Seek(pos, Seek_Set);
     return end - pos;
+}
+
+// FUNCTION: 0x00916BC0
+SInt64 GZLibFile::LSeek(SInt64 offset, SInt origin)
+{
+    return Seek(SInt(offset), origin);
 }
 
 // FUNCTION: 0x00916BE0
@@ -198,6 +198,24 @@ __forceinline void GZLibFileImpl::SaveBacktrack(UByte *psrc, SInt bytesRead, SIn
     }
 }
 
+// From src/ThirdParty_Scaleform/0x00916D70_FUN_00916D70.cpp
+// FUNCTION: 0x00916D70
+GZLibFile::GZLibFile(GFile *f) throw() : pImpl(0)
+{
+    if (f && f->IsValid())
+        pImpl = new GZLibFileImpl(f);
+}
+
+// From src/ThirdParty_Scaleform/0x00916DE0_FUN_00916DE0.cpp
+// FUNCTION: 0x00916DE0
+const char *GZLibFile::GetFilePath()
+{
+    GZLibFileImpl *s = pImpl;
+    if (s)
+        return s->pIn->GetFilePath();
+    return 0;
+}
+
 // Reads what the backtrack buffer still holds, then inflates the rest and remembers its tail.
 // FUNCTION: 0x00916E00
 SInt GZLibFileImpl::Inflate(UByte *dst, int bytes)
@@ -276,24 +294,6 @@ SInt GZLibFileImpl::SetPosition(SInt offset)
             break;
     }
     return UserPos;
-}
-
-// From src/ThirdParty_Scaleform/0x00916D70_FUN_00916D70.cpp
-// FUNCTION: 0x00916D70
-GZLibFile::GZLibFile(GFile *f) throw() : pImpl(0)
-{
-    if (f && f->IsValid())
-        pImpl = new GZLibFileImpl(f);
-}
-
-// From src/ThirdParty_Scaleform/0x00916DE0_FUN_00916DE0.cpp
-// FUNCTION: 0x00916DE0
-const char *GZLibFile::GetFilePath()
-{
-    GZLibFileImpl *s = pImpl;
-    if (s)
-        return s->pIn->GetFilePath();
-    return 0;
 }
 
 // From src/ThirdParty_Scaleform/0x00917020_FUN_00917020.cpp

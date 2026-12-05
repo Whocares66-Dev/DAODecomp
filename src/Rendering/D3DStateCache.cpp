@@ -117,6 +117,26 @@ template <> __declspec(noinline) void ECBase::ECDynArray<D3DDriver::D3DStateChan
     }
 }
 
+// FUNCTION: 0x0086E490
+void D3DDriver::D3DDeviceStateBlock::Reset()
+{
+    shader = 0;
+    memset(vertexBool, 0, sizeof(vertexBool));
+    memset(vertexFloat, 0, sizeof(vertexFloat));
+    memset(vertexInt, 0, sizeof(vertexInt));
+    pixel = 0;
+    memset(pixelBool, 0, sizeof(pixelBool));
+    memset(pixelFloat, 0, sizeof(pixelFloat));
+    memset(pixelInt, 0, sizeof(pixelInt));
+    memset(rs, 0, sizeof(rs));
+    memset(tex, 0, sizeof(tex));
+    memset(tss, 0, sizeof(tss));
+    memset(ss, 0, sizeof(ss));
+    decl = 0;
+    memset(freq, 0, sizeof(freq));
+    indices = 0;
+}
+
 // From src/Rendering/0x0086E920_D3DDriver_D3DStateCache_D3DStateCache.cpp
 // FUNCTION: 0x0086E920
 D3DDriver::D3DStateCache::D3DStateCache() : device(0), first(0), second(0), stateChanges(0)
@@ -542,26 +562,6 @@ void D3DDriver::D3DStateCache::DrawIndexedPrimitive(D3DPRIMITIVETYPE type, INT b
 {
     Flush(0);
     device->DrawIndexedPrimitive(type, baseVertexIndex, minVertexIndex, numVertices, startIndex, primCount);
-}
-
-// FUNCTION: 0x0086E490
-void D3DDriver::D3DDeviceStateBlock::Reset()
-{
-    shader = 0;
-    memset(vertexBool, 0, sizeof(vertexBool));
-    memset(vertexFloat, 0, sizeof(vertexFloat));
-    memset(vertexInt, 0, sizeof(vertexInt));
-    pixel = 0;
-    memset(pixelBool, 0, sizeof(pixelBool));
-    memset(pixelFloat, 0, sizeof(pixelFloat));
-    memset(pixelInt, 0, sizeof(pixelInt));
-    memset(rs, 0, sizeof(rs));
-    memset(tex, 0, sizeof(tex));
-    memset(tss, 0, sizeof(tss));
-    memset(ss, 0, sizeof(ss));
-    decl = 0;
-    memset(freq, 0, sizeof(freq));
-    indices = 0;
 }
 
 void EmitD3DStateCacheDestructor(D3DDriver::D3DStateCache *p)

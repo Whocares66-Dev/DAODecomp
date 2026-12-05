@@ -17,6 +17,14 @@ GFxGradientData::~GFxGradientData()
         GFREE(pRecords);
 }
 
+// From src/ThirdParty_Scaleform/0x009CE290_FUN_009CE290.cpp
+// FUNCTION: 0x009CE290
+GFxResourceData GFxGradientData::CreateGradientResourceData()
+{
+    return GFxResourceData(reinterpret_cast<GFxResourceData::DataInterface *>(&g_gfxGradientImageResourceCreator),
+                           this);
+}
+
 // FUNCTION: 0x009CEFE0
 GFxGradientData::GFxGradientData(GFxFillType type, UInt16 recordCount, bool linearRgb)
 {
@@ -27,14 +35,6 @@ GFxGradientData::GFxGradientData(GFxFillType type, UInt16 recordCount, bool line
     SetRecordCount(recordCount);
     FocalRatio = 0.0f;
     LinearRGB = linearRgb;
-}
-
-// From src/ThirdParty_Scaleform/0x009CE290_FUN_009CE290.cpp
-// FUNCTION: 0x009CE290
-GFxResourceData GFxGradientData::CreateGradientResourceData()
-{
-    return GFxResourceData(reinterpret_cast<GFxResourceData::DataInterface *>(&g_gfxGradientImageResourceCreator),
-                           this);
 }
 
 // From src/ThirdParty_Scaleform/0x009D0190_FUN_009D0190.cpp

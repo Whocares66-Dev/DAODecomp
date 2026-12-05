@@ -4,15 +4,15 @@
 #include "gfx/GFxAction.h"
 #include "gfx/GFxCharacter.h"
 
-// FUNCTION: 0x0099B5D0
-GASObjectInterface::GASObjectInterface()
-{
-}
-
 // FUNCTION: 0x0099ADD0
 GASFunctionRef GASObjectInterface::ToFunction()
 {
     return GASFunctionRef();
+}
+
+// FUNCTION: 0x0099B5D0
+GASObjectInterface::GASObjectInterface()
+{
 }
 
 extern const GASValue UnsetValue(GASValue::UNSET);

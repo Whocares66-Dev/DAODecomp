@@ -16,11 +16,13 @@ bool GMutex_AreadyLockedAcquireInterface::TryAcquire()
 {
     return pMutex->TryAcquire();
 }
+
 // FUNCTION: 0x00418140
 bool GMutex_AreadyLockedAcquireInterface::TryAcquireCommit()
 {
     return pMutex->TryAcquireCommit();
 }
+
 // FUNCTION: 0x00418150
 bool GMutex_AreadyLockedAcquireInterface::TryAcquireCancel()
 {
@@ -35,6 +37,7 @@ GMutexImpl::GMutexImpl(GMutex *mutexArg, bool recursiveArg)
     LockCount = 0;
     hMutexOrSemaphore = Recursive ? CreateMutex(NULL, 0, NULL) : CreateSemaphore(NULL, 1, 1, NULL);
 }
+
 // FUNCTION: 0x004181B0
 GMutexImpl::~GMutexImpl()
 {
@@ -57,6 +60,49 @@ bool GMutexImpl::TryLock()
         return 0;
     LockCount++;
     return 1;
+}
+
+// FUNCTION: 0x00418210
+bool GMutexImpl::IsSignaled() const
+{
+    return LockCount == 0;
+}
+
+// FUNCTION: 0x00418220
+GMutex::GMutex(bool recursiveArg, bool multiWaitArg) throw() : GWaitable(multiWaitArg)
+{
+
+    pImpl = new GMutexImpl(this, recursiveArg);
+}
+
+// FUNCTION: 0x00418270
+void GMutex::Lock()
+{
+    pImpl->Lock();
+}
+
+// FUNCTION: 0x00418280
+bool GMutex::TryLock()
+{
+    return pImpl->TryLock();
+}
+
+// FUNCTION: 0x00418290
+bool GMutex::IsSignaled() const
+{
+    return pImpl->IsSignaled();
+}
+
+// FUNCTION: 0x004182A0
+bool GMutex::TryAcquire()
+{
+    return TryLock();
+}
+
+// FUNCTION: 0x004186D0
+GMutex::~GMutex() throw()
+{
+    delete pImpl;
 }
 
 // FUNCTION: 0x004189B0
@@ -89,12 +135,6 @@ bool GMutexImpl::IsLockedByAnotherThread(GMutex *mutexArg)
     return 0;
 }
 
-// FUNCTION: 0x00418210
-bool GMutexImpl::IsSignaled() const
-{
-    return LockCount == 0;
-}
-
 // FUNCTION: 0x00418A50
 GAcquireInterface *GMutexImpl::GetAcquireInterface(GMutex *mutexArg)
 {
@@ -105,42 +145,16 @@ GAcquireInterface *GMutexImpl::GetAcquireInterface(GMutex *mutexArg)
     return mutexArg;
 }
 
-// FUNCTION: 0x00418220
-GMutex::GMutex(bool recursiveArg, bool multiWaitArg) throw() : GWaitable(multiWaitArg)
-{
-
-    pImpl = new GMutexImpl(this, recursiveArg);
-}
-// FUNCTION: 0x004186D0
-GMutex::~GMutex() throw()
-{
-    delete pImpl;
-}
-
-// FUNCTION: 0x00418270
-void GMutex::Lock()
-{
-    pImpl->Lock();
-}
-// FUNCTION: 0x00418280
-bool GMutex::TryLock()
-{
-    return pImpl->TryLock();
-}
 // FUNCTION: 0x00418A90
 void GMutex::Unlock()
 {
     pImpl->Unlock(this);
 }
+
 // FUNCTION: 0x00418AA0
 bool GMutex::IsLockedByAnotherThread()
 {
     return pImpl->IsLockedByAnotherThread(this);
-}
-// FUNCTION: 0x00418290
-bool GMutex::IsSignaled() const
-{
-    return pImpl->IsSignaled();
 }
 
 // FUNCTION: 0x00418AB0
@@ -154,22 +168,10 @@ bool GMutex::CanAcquire()
 {
     return !IsLockedByAnotherThread();
 }
-// FUNCTION: 0x004182A0
-bool GMutex::TryAcquire()
-{
-    return TryLock();
-}
 bool GMutex::TryAcquireCommit()
 {
     return 1;
 }
-// FUNCTION: 0x00418AD0
-bool GMutex::TryAcquireCancel()
-{
-    Unlock();
-    return 1;
-}
-
 // FUNCTION: 0x004182B0
 GWaitConditionImpl::GWaitConditionImpl()
 {
@@ -386,11 +388,6 @@ GWaitCondition::GWaitCondition() throw()
 {
     pImpl = new GWaitConditionImpl;
 }
-// FUNCTION: 0x00418710
-GWaitCondition::~GWaitCondition() throw()
-{
-    delete pImpl;
-}
 
 // FUNCTION: 0x004185E0
 bool GWaitCondition::Wait(GMutex *mutexArg, UInt delayArg)
@@ -403,10 +400,39 @@ void GWaitCondition::Notify()
 {
     pImpl->Notify();
 }
+
 // FUNCTION: 0x00418600
 void GWaitCondition::NotifyAll()
 {
     pImpl->NotifyAll();
+}
+
+// FUNCTION: 0x00418610
+SInt GThread::Run()
+{
+
+    return (ThreadFunction) ? ThreadFunction(this, UserHandle) : 0;
+}
+
+// FUNCTION: 0x00418710
+GWaitCondition::~GWaitCondition() throw()
+{
+    delete pImpl;
+}
+
+// FUNCTION: 0x00418730
+GThread::~GThread() throw()
+{
+
+    CleanupSystemThread();
+    ThreadHandle = 0;
+}
+
+// FUNCTION: 0x00418AD0
+bool GMutex::TryAcquireCancel()
+{
+    Unlock();
+    return 1;
 }
 
 // FUNCTION: 0x00418AE0
@@ -442,21 +468,6 @@ GThread::GThread(GThread::ThreadFn threadFunctionArg, void *userHandleArg, UPInt
 
     if (initialStateArg != NotRunning)
         Start(initialStateArg);
-}
-
-// FUNCTION: 0x00418730
-GThread::~GThread() throw()
-{
-
-    CleanupSystemThread();
-    ThreadHandle = 0;
-}
-
-// FUNCTION: 0x00418610
-SInt GThread::Run()
-{
-
-    return (ThreadFunction) ? ThreadFunction(this, UserHandle) : 0;
 }
 void GThread::OnExit()
 {
@@ -560,40 +571,48 @@ class GThreadList : public GNewOverrideBase
 
 GThreadList *volatile GThreadList::pRunningThreads = 0;
 
-// FUNCTION: 0x00418D40
-void GThread::FinishAllThreads()
+// FUNCTION: 0x00418630
+void GThread::CleanupSystemThread()
 {
-    GThreadList::FinishAllThreads();
+    if (ThreadHandle != 0)
+    {
+        ::CloseHandle(ThreadHandle);
+        ThreadHandle = 0;
+    }
 }
 
-// FUNCTION: 0x00418BA0
-SInt GThread::PRun()
+// FUNCTION: 0x00418650
+bool GThread::Sleep(UInt secsArg)
 {
+    ::Sleep(secsArg * 1000);
+    return 1;
+}
 
-    if (ThreadFlags & GFC_THREAD_START_SUSPENDED)
-    {
-        Suspend();
-        ThreadFlags &= (UInt32)~GFC_THREAD_START_SUSPENDED;
-    }
+// FUNCTION: 0x00418670
+bool GThread::MSleep(UInt msecsArg)
+{
+    ::Sleep(msecsArg);
+    return 1;
+}
 
-    ExitCode = Run();
-    return ExitCode;
+// FUNCTION: 0x00418680
+int GThread::GetCPUCount()
+{
+#if defined(GFC_OS_WIN32)
+    SYSTEM_INFO sysInfoVar;
+    GetSystemInfo(&sysInfoVar);
+    return (int)sysInfoVar.dwNumberOfProcessors;
+#elif defined(GFC_OS_XBOX)
+    return 1;
+#elif defined(GFC_OS_XBOX360)
+    return 6;
+#endif
 }
 
 // FUNCTION: 0x00418760
 bool GThread::GetExitFlag() const
 {
     return (ThreadFlags & GFC_THREAD_EXIT) != 0;
-}
-
-// FUNCTION: 0x00418950
-void GThread::SetExitFlag(bool exitFlagArg)
-{
-
-    if (exitFlagArg)
-        ThreadFlags |= GFC_THREAD_EXIT;
-    else
-        ThreadFlags &= (UInt32)~GFC_THREAD_EXIT;
 }
 
 // FUNCTION: 0x00418770
@@ -616,6 +635,74 @@ GThread::ThreadState GThread::GetThreadState() const
     if (ThreadFlags & GFC_THREAD_STARTED)
         return Running;
     return NotRunning;
+}
+
+// FUNCTION: 0x004188B0
+bool GThread::Resume()
+{
+
+    if (!(ThreadFlags & GFC_THREAD_STARTED))
+        return 0;
+
+    SInt32 oldCountVar = SuspendCount.ExchangeAdd_Acquire(-1);
+    if (oldCountVar >= 1)
+    {
+        if (oldCountVar == 1)
+        {
+            if (::ResumeThread(ThreadHandle) != 0xFFFFFFFF)
+                return 1;
+        }
+        else
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00418950
+void GThread::SetExitFlag(bool exitFlagArg)
+{
+
+    if (exitFlagArg)
+        ThreadFlags |= GFC_THREAD_EXIT;
+    else
+        ThreadFlags &= (UInt32)~GFC_THREAD_EXIT;
+}
+
+// FUNCTION: 0x00418980
+bool GThread::Suspend()
+{
+
+    if (!(ThreadFlags & GFC_THREAD_STARTED))
+        return 0;
+
+    if (::SuspendThread(ThreadHandle) != 0xFFFFFFFF)
+    {
+        SuspendCount++;
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00418BA0
+SInt GThread::PRun()
+{
+
+    if (ThreadFlags & GFC_THREAD_START_SUSPENDED)
+    {
+        Suspend();
+        ThreadFlags &= (UInt32)~GFC_THREAD_START_SUSPENDED;
+    }
+
+    ExitCode = Run();
+    return ExitCode;
+}
+
+// FUNCTION: 0x00418D40
+void GThread::FinishAllThreads()
+{
+    GThreadList::FinishAllThreads();
 }
 
 // FUNCTION: 0x00418D50
@@ -672,44 +759,6 @@ bool GThread::Start(ThreadState initialStateArg)
     return 1;
 }
 
-// FUNCTION: 0x00418980
-bool GThread::Suspend()
-{
-
-    if (!(ThreadFlags & GFC_THREAD_STARTED))
-        return 0;
-
-    if (::SuspendThread(ThreadHandle) != 0xFFFFFFFF)
-    {
-        SuspendCount++;
-        return 1;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x004188B0
-bool GThread::Resume()
-{
-
-    if (!(ThreadFlags & GFC_THREAD_STARTED))
-        return 0;
-
-    SInt32 oldCountVar = SuspendCount.ExchangeAdd_Acquire(-1);
-    if (oldCountVar >= 1)
-    {
-        if (oldCountVar == 1)
-        {
-            if (::ResumeThread(ThreadHandle) != 0xFFFFFFFF)
-                return 1;
-        }
-        else
-        {
-            return 1;
-        }
-    }
-    return 0;
-}
-
 // FUNCTION: 0x00418E80
 void GThread::Exit(SInt exitCodeArg)
 {
@@ -720,43 +769,6 @@ void GThread::Exit(SInt exitCodeArg)
     GThreadList::RemoveRunningThread(this);
 
     _endthreadex((unsigned)exitCodeArg);
-}
-
-// FUNCTION: 0x00418630
-void GThread::CleanupSystemThread()
-{
-    if (ThreadHandle != 0)
-    {
-        ::CloseHandle(ThreadHandle);
-        ThreadHandle = 0;
-    }
-}
-
-// FUNCTION: 0x00418650
-bool GThread::Sleep(UInt secsArg)
-{
-    ::Sleep(secsArg * 1000);
-    return 1;
-}
-// FUNCTION: 0x00418670
-bool GThread::MSleep(UInt msecsArg)
-{
-    ::Sleep(msecsArg);
-    return 1;
-}
-
-// FUNCTION: 0x00418680
-int GThread::GetCPUCount()
-{
-#if defined(GFC_OS_WIN32)
-    SYSTEM_INFO sysInfoVar;
-    GetSystemInfo(&sysInfoVar);
-    return (int)sysInfoVar.dwNumberOfProcessors;
-#elif defined(GFC_OS_XBOX)
-    return 1;
-#elif defined(GFC_OS_XBOX360)
-    return 6;
-#endif
 }
 
 #endif

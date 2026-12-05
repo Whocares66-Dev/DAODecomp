@@ -25,13 +25,6 @@ GASEnvironment *GASAsFunctionObject::GetEnvironment(const GASFnCall &fn, GPtr<GF
 // generated destructor, emitted via GASAsFunctionObject's vftable).
 // FUNCTION: 0x00981AE0 GASAsFunctionObject::~GASAsFunctionObject
 
-// From src/ThirdParty_Scaleform/0x00981AA0_FUN_00981AA0.cpp
-// FUNCTION: 0x00981AA0
-GASObject *GASAsFunctionObject::CreateNewObject(GASEnvironment *penv) const throw()
-{
-    return new GASObject(penv);
-}
-
 // From src/ThirdParty_Scaleform/0x00981970_FUN_00981970.cpp
 // FUNCTION: 0x00981970
 GASAsFunctionObject::GASAsFunctionObject(GASEnvironment *penv, GASActionBuffer *ab, int start, int length,
@@ -46,4 +39,11 @@ GASAsFunctionObject::GASAsFunctionObject(GASEnvironment *penv, GASActionBuffer *
         TargetHandle = ptarget->GetCharacterHandle();
         pRoot = ptarget->GetMovieRoot();
     }
+}
+
+// From src/ThirdParty_Scaleform/0x00981AA0_FUN_00981AA0.cpp
+// FUNCTION: 0x00981AA0
+GASObject *GASAsFunctionObject::CreateNewObject(GASEnvironment *penv) const throw()
+{
+    return new GASObject(penv);
 }

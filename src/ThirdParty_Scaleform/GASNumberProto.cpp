@@ -3,6 +3,15 @@
 
 extern const GASNameFunction g_gasNumberFunctionTable[];
 
+// Number.prototype.valueOf
+// FUNCTION: 0x009B2C90
+void GAS_NumberValueOf(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Number, "Number");
+    GASNumberObject *pthis = (GASNumberObject *)fn.ThisPtr;
+    fn.Result->SetNumber(pthis->GetValue().ToNumber(fn.Env));
+}
+
 // FUNCTION: 0x009B3010
 void GASNumberProto::NumberToString(const GASFnCall &fn)
 {
@@ -15,15 +24,6 @@ void GASNumberProto::NumberToString(const GASFnCall &fn)
         radix = (int)fn.Arg(0).ToNumber(fn.Env);
 
     fn.Result->SetString(fn.Env->CreateString(pthis->ToString(str, radix)));
-}
-
-// Number.prototype.valueOf
-// FUNCTION: 0x009B2C90
-void GAS_NumberValueOf(const GASFnCall &fn)
-{
-    CHECK_THIS_PTR(fn, Number, "Number");
-    GASNumberObject *pthis = (GASNumberObject *)fn.ThisPtr;
-    fn.Result->SetNumber(pthis->GetValue().ToNumber(fn.Env));
 }
 
 // FUNCTION: 0x009B3840

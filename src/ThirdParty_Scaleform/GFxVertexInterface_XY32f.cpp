@@ -4,7 +4,7 @@
 void GFxVertexInterface_XY32f::InitVertex(GFxVertexType *vertexArg, Float xArg, Float yArg, UInt32 colorArg)
 {
     GUNUSED(colorArg);
-    Vertex *pVar = reinterpret_cast<Vertex *>(vertexArg);
+    Vertex *pVar = static_cast<Vertex *>(static_cast<void *>(vertexArg));
     pVar->x = xArg;
     pVar->y = yArg;
 }
@@ -12,7 +12,7 @@ void GFxVertexInterface_XY32f::InitVertex(GFxVertexType *vertexArg, Float xArg, 
 // FUNCTION: 0x009E32E0
 void GFxVertexInterface_XY32f::SetXY(GFxVertexType *vertexArg, Float xArg, Float yArg)
 {
-    Vertex *pVar = reinterpret_cast<Vertex *>(vertexArg);
+    Vertex *pVar = static_cast<Vertex *>(static_cast<void *>(vertexArg));
     pVar->x = xArg;
     pVar->y = yArg;
 }
@@ -20,9 +20,7 @@ void GFxVertexInterface_XY32f::SetXY(GFxVertexType *vertexArg, Float xArg, Float
 // FUNCTION: 0x009E3300
 void GFxVertexInterface_XY32f::GetXY(GFxVertexType *vertexArg, Float *pxArg, Float *pyArg)
 {
-    Vertex *pVar = reinterpret_cast<Vertex *>(vertexArg);
+    Vertex *pVar = static_cast<Vertex *>(static_cast<void *>(vertexArg));
     *pxArg = pVar->x;
     *pyArg = pVar->y;
 }
-
-GFxVertexInterface_XY32f g_vertexInterfaceXY32f;

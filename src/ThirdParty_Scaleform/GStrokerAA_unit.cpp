@@ -3,6 +3,253 @@
 
 // FUNCTION: 0x009EDB10 GStrokerAA::addTriangle
 
+// FUNCTION: 0x009ECCD0
+bool GStrokerAA::MitersIntersect(GCoordType axArg, GCoordType ayArg, GCoordType bxArg, GCoordType byArg,
+                                 GCoordType cxArg, GCoordType cyArg, GCoordType dxArg, GCoordType dyArg,
+                                 GCoordType epsilonArg)
+{
+    GCoordType naVar = (ayArg - cyArg) * (dxArg - cxArg) - (axArg - cxArg) * (dyArg - cyArg);
+    GCoordType nbVar = (bxArg - axArg) * (ayArg - cyArg) - (byArg - ayArg) * (axArg - cxArg);
+    GCoordType denVar = (bxArg - axArg) * (dyArg - cyArg) - (byArg - ayArg) * (dxArg - cxArg);
+    if (fabsf(denVar) < epsilonArg)
+    {
+        return true;
+    }
+    GCoordType uaVar = naVar / denVar;
+    GCoordType ubVar = nbVar / denVar;
+    return uaVar >= 0 && uaVar <= 1 && ubVar >= 0 && ubVar <= 1;
+}
+
+// FUNCTION: 0x009ECDC0
+void GStrokerAA::calcInitialJoinParam(const GStrokeVertexType &v1Arg, const GStrokeVertexType &v2Arg,
+                                      const WidthsType &wArg, JoinParamType &pArg)
+{
+    GCoordType dxVar = (v2Arg.y - v1Arg.y) / v1Arg.dist;
+    GCoordType dyVar = (v1Arg.x - v2Arg.x) / v1Arg.dist;
+    pArg.dx3SolidL = dxVar * wArg.solidWidthL;
+    pArg.dy3SolidL = dyVar * wArg.solidWidthL;
+    pArg.dx3SolidR = dxVar * wArg.solidWidthR;
+    pArg.dy3SolidR = dyVar * wArg.solidWidthR;
+    pArg.dx3TotalL = dxVar * wArg.totalWidthL;
+    pArg.dy3TotalL = dyVar * wArg.totalWidthL;
+    pArg.dx3TotalR = dxVar * wArg.totalWidthR;
+    pArg.dy3TotalR = dyVar * wArg.totalWidthR;
+    pArg.xMiterNextL = v1Arg.x - pArg.dx3TotalL;
+    pArg.yMiterNextL = v1Arg.y - pArg.dy3TotalL;
+    pArg.xMiterNextR = v1Arg.x + pArg.dx3TotalR;
+    pArg.yMiterNextR = v1Arg.y + pArg.dy3TotalR;
+    pArg.dMiterNextL = wArg.totalWidthL;
+    pArg.dMiterNextR = wArg.totalWidthR;
+    pArg.badMiterNextL = pArg.badMiterNextR = pArg.rightTurnNext = pArg.overlapThis = false;
+}
+
+// FUNCTION: 0x009ECEA0
+void GStrokerAA::calcWidths(WidthsType &wArg) const
+{
+    wArg.solidWidthL = WidthLeft;
+    wArg.solidWidthR = WidthRight;
+
+    if (wArg.solidWidthL < 0)
+        wArg.solidWidthL = 0;
+    if (wArg.solidWidthR < 0)
+        wArg.solidWidthR = 0;
+
+    wArg.totalWidthL = wArg.solidWidthL + AaWidthLeft;
+    wArg.totalWidthR = wArg.solidWidthR + AaWidthRight;
+
+    wArg.solidCoeffL = (wArg.totalWidthL == 0) ? 1 : wArg.solidWidthL / wArg.totalWidthL;
+    wArg.solidCoeffR = (wArg.totalWidthR == 0) ? 1 : wArg.solidWidthR / wArg.totalWidthR;
+
+    wArg.solidLimitL = MiterLimit * wArg.solidWidthL;
+    wArg.solidLimitR = MiterLimit * wArg.solidWidthR;
+    wArg.totalLimitL = MiterLimit * wArg.totalWidthL;
+    wArg.totalLimitR = MiterLimit * wArg.totalWidthR;
+
+    wArg.totalWidth = (wArg.totalWidthL + wArg.totalWidthR) / 2;
+    wArg.solidWidth = (wArg.solidWidthL + wArg.solidWidthR) / 2;
+
+    wArg.solidFlagL = wArg.solidWidthL > 0;
+    wArg.solidFlagR = wArg.solidWidthR > 0;
+    wArg.aaFlagL = AaWidthLeft > 0;
+    wArg.aaFlagR = AaWidthRight > 0;
+
+    wArg.solidFlag = wArg.solidFlagL || wArg.solidFlagR || (StyleLeft != StyleRight);
+
+    wArg.rightSideCalc = wArg.totalWidthR > wArg.totalWidthL;
+    wArg.widthCoeff = wArg.rightSideCalc ? wArg.totalWidthL / wArg.totalWidthR : wArg.totalWidthR / wArg.totalWidthL;
+}
+
+// FUNCTION: 0x009ED010
+void GStrokerAA::calcJoinParam(const GStrokeVertexType &v1Arg, const GStrokeVertexType &v2Arg,
+                               const GStrokeVertexType &v3Arg, const WidthsType &wArg, JoinParamType &pArg)
+{
+
+    pArg.dx1SolidL = pArg.dx2SolidL;
+    pArg.dy1SolidL = pArg.dy2SolidL;
+    pArg.dx1SolidR = pArg.dx2SolidR;
+    pArg.dy1SolidR = pArg.dy2SolidR;
+
+    pArg.dx1TotalL = pArg.dx2TotalL;
+    pArg.dy1TotalL = pArg.dy2TotalL;
+    pArg.dx1TotalR = pArg.dx2TotalR;
+    pArg.dy1TotalR = pArg.dy2TotalR;
+
+    pArg.dx2SolidL = pArg.dx3SolidL;
+    pArg.dy2SolidL = pArg.dy3SolidL;
+    pArg.dx2SolidR = pArg.dx3SolidR;
+    pArg.dy2SolidR = pArg.dy3SolidR;
+
+    pArg.dx2TotalL = pArg.dx3TotalL;
+    pArg.dy2TotalL = pArg.dy3TotalL;
+    pArg.dx2TotalR = pArg.dx3TotalR;
+    pArg.dy2TotalR = pArg.dy3TotalR;
+
+    GCoordType dxVar = (v3Arg.y - v2Arg.y) / v2Arg.dist;
+    GCoordType dyVar = (v2Arg.x - v3Arg.x) / v2Arg.dist;
+    pArg.dx3SolidL = dxVar * wArg.solidWidthL;
+    pArg.dy3SolidL = dyVar * wArg.solidWidthL;
+    pArg.dx3SolidR = dxVar * wArg.solidWidthR;
+    pArg.dy3SolidR = dyVar * wArg.solidWidthR;
+
+    pArg.dx3TotalL = dxVar * wArg.totalWidthL;
+    pArg.dy3TotalL = dyVar * wArg.totalWidthL;
+    pArg.dx3TotalR = dxVar * wArg.totalWidthR;
+    pArg.dy3TotalR = dyVar * wArg.totalWidthR;
+
+    pArg.xMiterPrevL = pArg.xMiterThisL;
+    pArg.yMiterPrevL = pArg.yMiterThisL;
+    pArg.xMiterPrevR = pArg.xMiterThisR;
+    pArg.yMiterPrevR = pArg.yMiterThisR;
+    pArg.dMiterPrevL = pArg.dMiterThisL;
+    pArg.dMiterPrevR = pArg.dMiterThisR;
+
+    pArg.xMiterThisL = pArg.xMiterNextL;
+    pArg.yMiterThisL = pArg.yMiterNextL;
+    pArg.xMiterThisR = pArg.xMiterNextR;
+    pArg.yMiterThisR = pArg.yMiterNextR;
+    pArg.dMiterThisL = pArg.dMiterNextL;
+    pArg.dMiterThisR = pArg.dMiterNextR;
+
+    pArg.badMiterPrevL = pArg.badMiterThisL;
+    pArg.badMiterPrevR = pArg.badMiterThisR;
+    pArg.badMiterThisL = pArg.badMiterNextL;
+    pArg.badMiterThisR = pArg.badMiterNextR;
+
+    GCoordType epsilonVar = (v2Arg.dist + v3Arg.dist) * G_IntersectionEpsilonStroker;
+    bool intersectionFailedVar = true;
+
+    if (wArg.rightSideCalc)
+    {
+
+        dxVar = (pArg.dx1TotalR + pArg.dx2TotalR) / 2;
+        dyVar = (pArg.dy1TotalR + pArg.dy2TotalR) / 2;
+        pArg.dbTotalR = (GCoordType)sqrt(dxVar * dxVar + dyVar * dyVar);
+        pArg.dbSolidR = pArg.dbTotalR * wArg.solidCoeffR;
+        pArg.dbTotalL = pArg.dbTotalR * wArg.widthCoeff;
+        pArg.dbSolidL = pArg.dbTotalL * wArg.solidCoeffL;
+
+        if (GMath2D::CalcIntersection(v1Arg.x + pArg.dx2TotalR, v1Arg.y + pArg.dy2TotalR, v2Arg.x + pArg.dx2TotalR,
+                                      v2Arg.y + pArg.dy2TotalR, v2Arg.x + pArg.dx3TotalR, v2Arg.y + pArg.dy3TotalR,
+                                      v3Arg.x + pArg.dx3TotalR, v3Arg.y + pArg.dy3TotalR, &pArg.xMiterNextR,
+                                      &pArg.yMiterNextR, epsilonVar))
+        {
+            pArg.dMiterNextR = GMath2D::CalcDistance(v2Arg.x, v2Arg.y, pArg.xMiterNextR, pArg.yMiterNextR);
+            pArg.dMiterNextL = pArg.dMiterNextR * wArg.widthCoeff;
+            pArg.xMiterNextL = v2Arg.x - (pArg.xMiterNextR - v2Arg.x) * wArg.widthCoeff;
+            pArg.yMiterNextL = v2Arg.y - (pArg.yMiterNextR - v2Arg.y) * wArg.widthCoeff;
+            intersectionFailedVar = pArg.badMiterNextL = pArg.badMiterNextR = false;
+        }
+    }
+    else
+    {
+
+        dxVar = (pArg.dx1TotalL + pArg.dx2TotalL) / 2;
+        dyVar = (pArg.dy1TotalL + pArg.dy2TotalL) / 2;
+        pArg.dbTotalL = (GCoordType)sqrt(dxVar * dxVar + dyVar * dyVar);
+        pArg.dbSolidL = pArg.dbTotalL * wArg.solidCoeffL;
+        pArg.dbTotalR = pArg.dbTotalL * wArg.widthCoeff;
+        pArg.dbSolidR = pArg.dbTotalR * wArg.solidCoeffR;
+
+        if (GMath2D::CalcIntersection(v1Arg.x - pArg.dx2TotalL, v1Arg.y - pArg.dy2TotalL, v2Arg.x - pArg.dx2TotalL,
+                                      v2Arg.y - pArg.dy2TotalL, v2Arg.x - pArg.dx3TotalL, v2Arg.y - pArg.dy3TotalL,
+                                      v3Arg.x - pArg.dx3TotalL, v3Arg.y - pArg.dy3TotalL, &pArg.xMiterNextL,
+                                      &pArg.yMiterNextL, epsilonVar))
+        {
+            pArg.dMiterNextL = GMath2D::CalcDistance(v2Arg.x, v2Arg.y, pArg.xMiterNextL, pArg.yMiterNextL);
+            pArg.dMiterNextR = pArg.dMiterNextL * wArg.widthCoeff;
+            pArg.xMiterNextR = v2Arg.x - (pArg.xMiterNextL - v2Arg.x) * wArg.widthCoeff;
+            pArg.yMiterNextR = v2Arg.y - (pArg.yMiterNextL - v2Arg.y) * wArg.widthCoeff;
+            intersectionFailedVar = pArg.badMiterNextL = pArg.badMiterNextR = false;
+        }
+    }
+
+    pArg.rightTurnPrev = pArg.rightTurnThis;
+    pArg.rightTurnThis = pArg.rightTurnNext;
+    pArg.rightTurnNext = GMath2D::CrossProduct(v1Arg, v2Arg, v3Arg) > 0;
+
+    if (intersectionFailedVar)
+    {
+
+        dxVar = wArg.rightSideCalc ? v2Arg.x + pArg.dx2TotalR : v2Arg.x - pArg.dx2TotalL;
+        dyVar = wArg.rightSideCalc ? v2Arg.y + pArg.dy2TotalR : v2Arg.y - pArg.dy2TotalL;
+        if ((GMath2D::CrossProduct(v1Arg.x, v1Arg.y, v2Arg.x, v2Arg.y, dxVar, dyVar) < 0) ==
+            (GMath2D::CrossProduct(v2Arg.x, v2Arg.y, v3Arg.x, v3Arg.y, dxVar, dyVar) < 0))
+        {
+            pArg.xMiterNextL = v2Arg.x - pArg.dx2TotalL;
+            pArg.yMiterNextL = v2Arg.y - pArg.dy2TotalL;
+            pArg.dMiterNextL = wArg.totalLimitL;
+            pArg.xMiterNextR = v2Arg.x + pArg.dx2TotalR;
+            pArg.yMiterNextR = v2Arg.y + pArg.dy2TotalR;
+            pArg.dMiterNextR = wArg.totalLimitR;
+            pArg.badMiterNextL = pArg.badMiterNextR = false;
+        }
+        else
+        {
+            dxVar = v2Arg.x - (v1Arg.x + v3Arg.x) / 2;
+            dyVar = v2Arg.y - (v1Arg.y + v3Arg.y) / 2;
+            if (pArg.rightTurnNext)
+            {
+                pArg.xMiterNextR = v2Arg.x + pArg.dx2TotalR;
+                pArg.yMiterNextR = v2Arg.y + pArg.dy2TotalR;
+                pArg.dMiterNextR = wArg.totalLimitR;
+                pArg.badMiterNextR = true;
+                pArg.xMiterNextL = v2Arg.x + dxVar * 1024;
+                pArg.yMiterNextL = v2Arg.y + dyVar * 1024;
+                pArg.dMiterNextL = GMath2D::CalcDistance(v2Arg.x, v2Arg.y, pArg.xMiterNextL, pArg.yMiterNextL);
+                pArg.badMiterNextL = false;
+            }
+            else
+            {
+                pArg.xMiterNextL = v2Arg.x - pArg.dx2TotalL;
+                pArg.yMiterNextL = v2Arg.y - pArg.dy2TotalL;
+                pArg.dMiterNextL = wArg.totalLimitL;
+                pArg.badMiterNextL = true;
+                pArg.xMiterNextR = v2Arg.x + dxVar * 1024;
+                pArg.yMiterNextR = v2Arg.y + dyVar * 1024;
+                pArg.dMiterNextR = GMath2D::CalcDistance(v2Arg.x, v2Arg.y, pArg.xMiterNextR, pArg.yMiterNextR);
+                pArg.badMiterNextR = false;
+            }
+        }
+    }
+
+    pArg.overlapPrev = pArg.overlapThis;
+    pArg.overlapThis = pArg.rightTurnThis ? pArg.badMiterThisR : pArg.badMiterThisL;
+
+    if (!pArg.overlapThis)
+    {
+        pArg.overlapThis =
+            MitersIntersect(pArg.xMiterThisL, pArg.yMiterThisL, pArg.xMiterThisR, pArg.yMiterThisR, pArg.xMiterNextL,
+                            pArg.yMiterNextL, pArg.xMiterNextR, pArg.yMiterNextR, epsilonVar);
+    }
+
+    pArg.xSolidMiterL = v1Arg.x + (pArg.xMiterThisL - v1Arg.x) * wArg.solidCoeffL;
+    pArg.ySolidMiterL = v1Arg.y + (pArg.yMiterThisL - v1Arg.y) * wArg.solidCoeffL;
+    pArg.xSolidMiterR = v1Arg.x + (pArg.xMiterThisR - v1Arg.x) * wArg.solidCoeffR;
+    pArg.ySolidMiterR = v1Arg.y + (pArg.yMiterThisR - v1Arg.y) * wArg.solidCoeffR;
+    pArg.dSolidMiterL = pArg.dMiterThisL * wArg.solidCoeffL;
+    pArg.dSolidMiterR = pArg.dMiterThisR * wArg.solidCoeffR;
+}
+
 // FUNCTION: 0x009EDB60
 void GStrokerAA::calcButtCap(const GStrokeVertexType &v0Arg, const GStrokeVertexType &v1Arg, GCoordType lenArg,
                              const WidthsType &wArg, bool endFlagArg)
@@ -828,217 +1075,6 @@ void GStrokerAA::calcMiterJoin(const GStrokeVertexType &v1Arg, const WidthsType 
     }
 }
 
-// FUNCTION: 0x009ECCD0
-bool GStrokerAA::MitersIntersect(GCoordType axArg, GCoordType ayArg, GCoordType bxArg, GCoordType byArg,
-                                 GCoordType cxArg, GCoordType cyArg, GCoordType dxArg, GCoordType dyArg,
-                                 GCoordType epsilonArg)
-{
-    GCoordType naVar = (ayArg - cyArg) * (dxArg - cxArg) - (axArg - cxArg) * (dyArg - cyArg);
-    GCoordType nbVar = (bxArg - axArg) * (ayArg - cyArg) - (byArg - ayArg) * (axArg - cxArg);
-    GCoordType denVar = (bxArg - axArg) * (dyArg - cyArg) - (byArg - ayArg) * (dxArg - cxArg);
-    if (fabsf(denVar) < epsilonArg)
-    {
-        return true;
-    }
-    GCoordType uaVar = naVar / denVar;
-    GCoordType ubVar = nbVar / denVar;
-    return uaVar >= 0 && uaVar <= 1 && ubVar >= 0 && ubVar <= 1;
-}
-
-// FUNCTION: 0x009ED010
-void GStrokerAA::calcJoinParam(const GStrokeVertexType &v1Arg, const GStrokeVertexType &v2Arg,
-                               const GStrokeVertexType &v3Arg, const WidthsType &wArg, JoinParamType &pArg)
-{
-
-    pArg.dx1SolidL = pArg.dx2SolidL;
-    pArg.dy1SolidL = pArg.dy2SolidL;
-    pArg.dx1SolidR = pArg.dx2SolidR;
-    pArg.dy1SolidR = pArg.dy2SolidR;
-
-    pArg.dx1TotalL = pArg.dx2TotalL;
-    pArg.dy1TotalL = pArg.dy2TotalL;
-    pArg.dx1TotalR = pArg.dx2TotalR;
-    pArg.dy1TotalR = pArg.dy2TotalR;
-
-    pArg.dx2SolidL = pArg.dx3SolidL;
-    pArg.dy2SolidL = pArg.dy3SolidL;
-    pArg.dx2SolidR = pArg.dx3SolidR;
-    pArg.dy2SolidR = pArg.dy3SolidR;
-
-    pArg.dx2TotalL = pArg.dx3TotalL;
-    pArg.dy2TotalL = pArg.dy3TotalL;
-    pArg.dx2TotalR = pArg.dx3TotalR;
-    pArg.dy2TotalR = pArg.dy3TotalR;
-
-    GCoordType dxVar = (v3Arg.y - v2Arg.y) / v2Arg.dist;
-    GCoordType dyVar = (v2Arg.x - v3Arg.x) / v2Arg.dist;
-    pArg.dx3SolidL = dxVar * wArg.solidWidthL;
-    pArg.dy3SolidL = dyVar * wArg.solidWidthL;
-    pArg.dx3SolidR = dxVar * wArg.solidWidthR;
-    pArg.dy3SolidR = dyVar * wArg.solidWidthR;
-
-    pArg.dx3TotalL = dxVar * wArg.totalWidthL;
-    pArg.dy3TotalL = dyVar * wArg.totalWidthL;
-    pArg.dx3TotalR = dxVar * wArg.totalWidthR;
-    pArg.dy3TotalR = dyVar * wArg.totalWidthR;
-
-    pArg.xMiterPrevL = pArg.xMiterThisL;
-    pArg.yMiterPrevL = pArg.yMiterThisL;
-    pArg.xMiterPrevR = pArg.xMiterThisR;
-    pArg.yMiterPrevR = pArg.yMiterThisR;
-    pArg.dMiterPrevL = pArg.dMiterThisL;
-    pArg.dMiterPrevR = pArg.dMiterThisR;
-
-    pArg.xMiterThisL = pArg.xMiterNextL;
-    pArg.yMiterThisL = pArg.yMiterNextL;
-    pArg.xMiterThisR = pArg.xMiterNextR;
-    pArg.yMiterThisR = pArg.yMiterNextR;
-    pArg.dMiterThisL = pArg.dMiterNextL;
-    pArg.dMiterThisR = pArg.dMiterNextR;
-
-    pArg.badMiterPrevL = pArg.badMiterThisL;
-    pArg.badMiterPrevR = pArg.badMiterThisR;
-    pArg.badMiterThisL = pArg.badMiterNextL;
-    pArg.badMiterThisR = pArg.badMiterNextR;
-
-    GCoordType epsilonVar = (v2Arg.dist + v3Arg.dist) * G_IntersectionEpsilonStroker;
-    bool intersectionFailedVar = true;
-
-    if (wArg.rightSideCalc)
-    {
-
-        dxVar = (pArg.dx1TotalR + pArg.dx2TotalR) / 2;
-        dyVar = (pArg.dy1TotalR + pArg.dy2TotalR) / 2;
-        pArg.dbTotalR = (GCoordType)sqrt(dxVar * dxVar + dyVar * dyVar);
-        pArg.dbSolidR = pArg.dbTotalR * wArg.solidCoeffR;
-        pArg.dbTotalL = pArg.dbTotalR * wArg.widthCoeff;
-        pArg.dbSolidL = pArg.dbTotalL * wArg.solidCoeffL;
-
-        if (GMath2D::CalcIntersection(v1Arg.x + pArg.dx2TotalR, v1Arg.y + pArg.dy2TotalR, v2Arg.x + pArg.dx2TotalR,
-                                      v2Arg.y + pArg.dy2TotalR, v2Arg.x + pArg.dx3TotalR, v2Arg.y + pArg.dy3TotalR,
-                                      v3Arg.x + pArg.dx3TotalR, v3Arg.y + pArg.dy3TotalR, &pArg.xMiterNextR,
-                                      &pArg.yMiterNextR, epsilonVar))
-        {
-            pArg.dMiterNextR = GMath2D::CalcDistance(v2Arg.x, v2Arg.y, pArg.xMiterNextR, pArg.yMiterNextR);
-            pArg.dMiterNextL = pArg.dMiterNextR * wArg.widthCoeff;
-            pArg.xMiterNextL = v2Arg.x - (pArg.xMiterNextR - v2Arg.x) * wArg.widthCoeff;
-            pArg.yMiterNextL = v2Arg.y - (pArg.yMiterNextR - v2Arg.y) * wArg.widthCoeff;
-            intersectionFailedVar = pArg.badMiterNextL = pArg.badMiterNextR = false;
-        }
-    }
-    else
-    {
-
-        dxVar = (pArg.dx1TotalL + pArg.dx2TotalL) / 2;
-        dyVar = (pArg.dy1TotalL + pArg.dy2TotalL) / 2;
-        pArg.dbTotalL = (GCoordType)sqrt(dxVar * dxVar + dyVar * dyVar);
-        pArg.dbSolidL = pArg.dbTotalL * wArg.solidCoeffL;
-        pArg.dbTotalR = pArg.dbTotalL * wArg.widthCoeff;
-        pArg.dbSolidR = pArg.dbTotalR * wArg.solidCoeffR;
-
-        if (GMath2D::CalcIntersection(v1Arg.x - pArg.dx2TotalL, v1Arg.y - pArg.dy2TotalL, v2Arg.x - pArg.dx2TotalL,
-                                      v2Arg.y - pArg.dy2TotalL, v2Arg.x - pArg.dx3TotalL, v2Arg.y - pArg.dy3TotalL,
-                                      v3Arg.x - pArg.dx3TotalL, v3Arg.y - pArg.dy3TotalL, &pArg.xMiterNextL,
-                                      &pArg.yMiterNextL, epsilonVar))
-        {
-            pArg.dMiterNextL = GMath2D::CalcDistance(v2Arg.x, v2Arg.y, pArg.xMiterNextL, pArg.yMiterNextL);
-            pArg.dMiterNextR = pArg.dMiterNextL * wArg.widthCoeff;
-            pArg.xMiterNextR = v2Arg.x - (pArg.xMiterNextL - v2Arg.x) * wArg.widthCoeff;
-            pArg.yMiterNextR = v2Arg.y - (pArg.yMiterNextL - v2Arg.y) * wArg.widthCoeff;
-            intersectionFailedVar = pArg.badMiterNextL = pArg.badMiterNextR = false;
-        }
-    }
-
-    pArg.rightTurnPrev = pArg.rightTurnThis;
-    pArg.rightTurnThis = pArg.rightTurnNext;
-    pArg.rightTurnNext = GMath2D::CrossProduct(v1Arg, v2Arg, v3Arg) > 0;
-
-    if (intersectionFailedVar)
-    {
-
-        dxVar = wArg.rightSideCalc ? v2Arg.x + pArg.dx2TotalR : v2Arg.x - pArg.dx2TotalL;
-        dyVar = wArg.rightSideCalc ? v2Arg.y + pArg.dy2TotalR : v2Arg.y - pArg.dy2TotalL;
-        if ((GMath2D::CrossProduct(v1Arg.x, v1Arg.y, v2Arg.x, v2Arg.y, dxVar, dyVar) < 0) ==
-            (GMath2D::CrossProduct(v2Arg.x, v2Arg.y, v3Arg.x, v3Arg.y, dxVar, dyVar) < 0))
-        {
-            pArg.xMiterNextL = v2Arg.x - pArg.dx2TotalL;
-            pArg.yMiterNextL = v2Arg.y - pArg.dy2TotalL;
-            pArg.dMiterNextL = wArg.totalLimitL;
-            pArg.xMiterNextR = v2Arg.x + pArg.dx2TotalR;
-            pArg.yMiterNextR = v2Arg.y + pArg.dy2TotalR;
-            pArg.dMiterNextR = wArg.totalLimitR;
-            pArg.badMiterNextL = pArg.badMiterNextR = false;
-        }
-        else
-        {
-            dxVar = v2Arg.x - (v1Arg.x + v3Arg.x) / 2;
-            dyVar = v2Arg.y - (v1Arg.y + v3Arg.y) / 2;
-            if (pArg.rightTurnNext)
-            {
-                pArg.xMiterNextR = v2Arg.x + pArg.dx2TotalR;
-                pArg.yMiterNextR = v2Arg.y + pArg.dy2TotalR;
-                pArg.dMiterNextR = wArg.totalLimitR;
-                pArg.badMiterNextR = true;
-                pArg.xMiterNextL = v2Arg.x + dxVar * 1024;
-                pArg.yMiterNextL = v2Arg.y + dyVar * 1024;
-                pArg.dMiterNextL = GMath2D::CalcDistance(v2Arg.x, v2Arg.y, pArg.xMiterNextL, pArg.yMiterNextL);
-                pArg.badMiterNextL = false;
-            }
-            else
-            {
-                pArg.xMiterNextL = v2Arg.x - pArg.dx2TotalL;
-                pArg.yMiterNextL = v2Arg.y - pArg.dy2TotalL;
-                pArg.dMiterNextL = wArg.totalLimitL;
-                pArg.badMiterNextL = true;
-                pArg.xMiterNextR = v2Arg.x + dxVar * 1024;
-                pArg.yMiterNextR = v2Arg.y + dyVar * 1024;
-                pArg.dMiterNextR = GMath2D::CalcDistance(v2Arg.x, v2Arg.y, pArg.xMiterNextR, pArg.yMiterNextR);
-                pArg.badMiterNextR = false;
-            }
-        }
-    }
-
-    pArg.overlapPrev = pArg.overlapThis;
-    pArg.overlapThis = pArg.rightTurnThis ? pArg.badMiterThisR : pArg.badMiterThisL;
-
-    if (!pArg.overlapThis)
-    {
-        pArg.overlapThis =
-            MitersIntersect(pArg.xMiterThisL, pArg.yMiterThisL, pArg.xMiterThisR, pArg.yMiterThisR, pArg.xMiterNextL,
-                            pArg.yMiterNextL, pArg.xMiterNextR, pArg.yMiterNextR, epsilonVar);
-    }
-
-    pArg.xSolidMiterL = v1Arg.x + (pArg.xMiterThisL - v1Arg.x) * wArg.solidCoeffL;
-    pArg.ySolidMiterL = v1Arg.y + (pArg.yMiterThisL - v1Arg.y) * wArg.solidCoeffL;
-    pArg.xSolidMiterR = v1Arg.x + (pArg.xMiterThisR - v1Arg.x) * wArg.solidCoeffR;
-    pArg.ySolidMiterR = v1Arg.y + (pArg.yMiterThisR - v1Arg.y) * wArg.solidCoeffR;
-    pArg.dSolidMiterL = pArg.dMiterThisL * wArg.solidCoeffL;
-    pArg.dSolidMiterR = pArg.dMiterThisR * wArg.solidCoeffR;
-}
-
-// FUNCTION: 0x009ECDC0
-void GStrokerAA::calcInitialJoinParam(const GStrokeVertexType &v1Arg, const GStrokeVertexType &v2Arg,
-                                      const WidthsType &wArg, JoinParamType &pArg)
-{
-    GCoordType dxVar = (v2Arg.y - v1Arg.y) / v1Arg.dist;
-    GCoordType dyVar = (v1Arg.x - v2Arg.x) / v1Arg.dist;
-    pArg.dx3SolidL = dxVar * wArg.solidWidthL;
-    pArg.dy3SolidL = dyVar * wArg.solidWidthL;
-    pArg.dx3SolidR = dxVar * wArg.solidWidthR;
-    pArg.dy3SolidR = dyVar * wArg.solidWidthR;
-    pArg.dx3TotalL = dxVar * wArg.totalWidthL;
-    pArg.dy3TotalL = dyVar * wArg.totalWidthL;
-    pArg.dx3TotalR = dxVar * wArg.totalWidthR;
-    pArg.dy3TotalR = dyVar * wArg.totalWidthR;
-    pArg.xMiterNextL = v1Arg.x - pArg.dx3TotalL;
-    pArg.yMiterNextL = v1Arg.y - pArg.dy3TotalL;
-    pArg.xMiterNextR = v1Arg.x + pArg.dx3TotalR;
-    pArg.yMiterNextR = v1Arg.y + pArg.dy3TotalR;
-    pArg.dMiterNextL = wArg.totalWidthL;
-    pArg.dMiterNextR = wArg.totalWidthR;
-    pArg.badMiterNextL = pArg.badMiterNextR = pArg.rightTurnNext = pArg.overlapThis = false;
-}
-
 // FUNCTION: 0x009F04F0
 void GStrokerAA::calcJoin(const GStrokeVertexType &v1Arg, const GStrokeVertexType &v2Arg,
                           const GStrokeVertexType &v3Arg, const WidthsType &wArg, JoinParamType &pArg)
@@ -1060,42 +1096,6 @@ void GStrokerAA::calcJoin(const GStrokeVertexType &v1Arg, const GStrokeVertexTyp
         calcBevelJoin(v1Arg, wArg, pArg, BevelJoin);
         break;
     }
-}
-
-// FUNCTION: 0x009ECEA0
-void GStrokerAA::calcWidths(WidthsType &wArg) const
-{
-    wArg.solidWidthL = WidthLeft;
-    wArg.solidWidthR = WidthRight;
-
-    if (wArg.solidWidthL < 0)
-        wArg.solidWidthL = 0;
-    if (wArg.solidWidthR < 0)
-        wArg.solidWidthR = 0;
-
-    wArg.totalWidthL = wArg.solidWidthL + AaWidthLeft;
-    wArg.totalWidthR = wArg.solidWidthR + AaWidthRight;
-
-    wArg.solidCoeffL = (wArg.totalWidthL == 0) ? 1 : wArg.solidWidthL / wArg.totalWidthL;
-    wArg.solidCoeffR = (wArg.totalWidthR == 0) ? 1 : wArg.solidWidthR / wArg.totalWidthR;
-
-    wArg.solidLimitL = MiterLimit * wArg.solidWidthL;
-    wArg.solidLimitR = MiterLimit * wArg.solidWidthR;
-    wArg.totalLimitL = MiterLimit * wArg.totalWidthL;
-    wArg.totalLimitR = MiterLimit * wArg.totalWidthR;
-
-    wArg.totalWidth = (wArg.totalWidthL + wArg.totalWidthR) / 2;
-    wArg.solidWidth = (wArg.solidWidthL + wArg.solidWidthR) / 2;
-
-    wArg.solidFlagL = wArg.solidWidthL > 0;
-    wArg.solidFlagR = wArg.solidWidthR > 0;
-    wArg.aaFlagL = AaWidthLeft > 0;
-    wArg.aaFlagR = AaWidthRight > 0;
-
-    wArg.solidFlag = wArg.solidFlagL || wArg.solidFlagR || (StyleLeft != StyleRight);
-
-    wArg.rightSideCalc = wArg.totalWidthR > wArg.totalWidthL;
-    wArg.widthCoeff = wArg.rightSideCalc ? wArg.totalWidthL / wArg.totalWidthR : wArg.totalWidthR / wArg.totalWidthL;
 }
 
 // FUNCTION: 0x009F0570

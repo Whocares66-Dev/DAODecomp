@@ -88,15 +88,6 @@ Money::~Money()
 {
 }
 
-// From src/Game/0x007CA4B0_Money_SaveSchema.cpp
-// FUNCTION: 0x007CA4B0
-void Money::SaveSchema(void *saveTemplate, void *registry)
-{
-    (void)registry;
-    Gff4::Template *t = static_cast<Gff4::Template *>(saveTemplate);
-    t->AddField(0x3f54, 5);
-}
-
 // From src/Game/0x007CA240_Money_Money.cpp
 // The original hashes each member name through a reference to the caller's
 // temporary: an inline helper called with a literal (a named local would get a
@@ -118,4 +109,13 @@ Money::Money(int arg1) : gold(0), silver(0), copper(0), total(0)
     RegisterNamedMember(this, L"Silver", &silver);
     RegisterNamedMember(this, L"Copper", &copper);
     RegisterNamedMember(this, L"Total", &total);
+}
+
+// From src/Game/0x007CA4B0_Money_SaveSchema.cpp
+// FUNCTION: 0x007CA4B0
+void Money::SaveSchema(void *saveTemplate, void *registry)
+{
+    (void)registry;
+    Gff4::Template *t = static_cast<Gff4::Template *>(saveTemplate);
+    t->AddField(0x3f54, 5);
 }

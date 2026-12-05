@@ -72,6 +72,22 @@ void ConnectionStateMachine::ReenterState()
     }
 }
 
+// FUNCTION: 0x00433370
+int Fesl::ConnectionStateMachine::StartSession()
+{
+    static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->InitializeInitTimeServices();
+    ListenerList *list = DAT_00C1DA20->GetStateListeners();
+    list->Notify(&ConnectionLifecycleListener::vf04);
+    for (unsigned i = 0; i < list->GetCount(); ++i)
+    {
+        ConnectionLifecycleListener *listener = static_cast<ConnectionLifecycleListener *>(list->entries.first[i]);
+        if (listener->vf24() == 5)
+            return listener->vf2C();
+    }
+    EnterState(0, 0);
+    return 0;
+}
+
 // From src/ThirdParty_Fesl/0x00433C50_FUN_00433C50.cpp
 // Handles connection state notifications and reports connection errors.
 // FUNCTION: 0x00433C50
@@ -122,20 +138,4 @@ void ConnectionStateMachine::EndSession()
     }
     DAT_00C1DA20->GetStateListeners()->Notify(&ConnectionLifecycleListener::vf1C);
     static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->ShutdownInitTimeServices();
-}
-
-// FUNCTION: 0x00433370
-int Fesl::ConnectionStateMachine::StartSession()
-{
-    static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->InitializeInitTimeServices();
-    ListenerList *list = DAT_00C1DA20->GetStateListeners();
-    list->Notify(&ConnectionLifecycleListener::vf04);
-    for (unsigned i = 0; i < list->GetCount(); ++i)
-    {
-        ConnectionLifecycleListener *listener = static_cast<ConnectionLifecycleListener *>(list->entries.first[i]);
-        if (listener->vf24() == 5)
-            return listener->vf2C();
-    }
-    EnterState(0, 0);
-    return 0;
 }

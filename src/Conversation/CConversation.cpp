@@ -1488,6 +1488,9 @@ void Conversation::MarkLineUsedThisConversation(int line)
     }
 }
 
+// FUNCTION: 0x007F16B0 std::vector<Conversation::Participant>::resize
+template __declspec(noinline) void std::vector<Conversation::Participant>::resize(unsigned int);
+
 // From src/Conversation/0x007F1700_Conversation_MarkLineSeenInGame.cpp
 // FUNCTION: 0x007F1700
 void Conversation::MarkLineSeenInGame(int line)
@@ -1505,6 +1508,15 @@ void Conversation::MarkLineSeenInGame(int line)
         {
             PushBackUnique(party->seenLines, dlg->GetLineText(line).stringId);
         }
+    }
+}
+
+// FUNCTION: 0x007F17F0 ECBase::ECDynArray<Conversation::Participant>::ECDynArray
+template <> inline __declspec(noinline) ECBase::ECDynArray<Conversation::Participant>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count);
     }
 }
 

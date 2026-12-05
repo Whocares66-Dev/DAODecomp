@@ -240,6 +240,13 @@ template void GASEnvironment::Push<GASString>(const GASString &);
 
 // FUNCTION: 0x00937190 std::ghash_set<RecursionDescr>::add<node_ref>
 
+// FUNCTION: 0x009333B0
+GASObjectInterface *GASWithStackEntry::GetObjectInterface() const
+{
+    return IsObject ? (GASObjectInterface *)static_cast<GASObject *>(pObjectOrChar.GetPtr())
+                    : (GASObjectInterface *)static_cast<GFxASCharacter *>(pObjectOrChar.GetPtr());
+}
+
 // FUNCTION: 0x00938CB0
 void GASEnvironment::RecursionGuardEnd(RecursionType typeArg, const void *trArg)
 {
@@ -278,13 +285,6 @@ GASValue *GASEnvironment::FindLocal(const GASString &varnameArg)
         } while (localFrameVar);
     }
     return 0;
-}
-
-// FUNCTION: 0x009333B0
-GASObjectInterface *GASWithStackEntry::GetObjectInterface() const
-{
-    return IsObject ? (GASObjectInterface *)static_cast<GASObject *>(pObjectOrChar.GetPtr())
-                    : (GASObjectInterface *)static_cast<GFxASCharacter *>(pObjectOrChar.GetPtr());
 }
 
 // FUNCTION: 0x00939400

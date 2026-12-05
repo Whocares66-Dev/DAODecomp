@@ -11,14 +11,6 @@ GASObjectInterface::~GASObjectInterface()
 
 // FUNCTION: 0x0099B7D0 GASObjectInterface::`scalar deleting destructor'
 
-// FUNCTION: 0x0099ADB0
-GFxSprite *GASObjectInterface::ToSprite()
-{
-    if (IsSprite())
-        return static_cast<GFxSprite *>(this);
-    return 0;
-}
-
 // FUNCTION: 0x0099AD70
 GFxASCharacter *GASObjectInterface::ToASCharacter()
 {
@@ -32,6 +24,14 @@ GASObject *GASObjectInterface::ToASObject()
 {
     if (IsASObject())
         return static_cast<GASObject *>(this);
+    return 0;
+}
+
+// FUNCTION: 0x0099ADB0
+GFxSprite *GASObjectInterface::ToSprite()
+{
+    if (IsSprite())
+        return static_cast<GFxSprite *>(this);
     return 0;
 }
 

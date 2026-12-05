@@ -24,17 +24,17 @@ static void __cdecl NoOp()
 
 // FUNCTION: 0x0041CAD0 Fesl::Debug::`scalar deleting destructor'
 
+// FUNCTION: 0x0041CD70
+void Fesl::DebugImpl::SetFlushCallback(void (*callback)())
+{
+    flushCallback = callback;
+}
+
 // FUNCTION: 0x0041DD90
 void Fesl::DebugImpl::SetOutputCallback(int context, void(__cdecl *callback)(int, const char *))
 {
     outputCallback = callback;
     unk0C = context;
-}
-
-// FUNCTION: 0x0041CD70
-void Fesl::DebugImpl::SetFlushCallback(void (*callback)())
-{
-    flushCallback = callback;
 }
 
 // FUNCTION: 0x0041DDB0

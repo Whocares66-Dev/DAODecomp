@@ -6,6 +6,14 @@
 
 #include <string.h>
 
+// FUNCTION: 0x00915AD0
+int GFxStream::GetTagEndPosition()
+{
+
+    GASSERT((TagStackEntryCount - 1) < Stream_TagStackSize);
+    return ((TagStackEntryCount - 1) < Stream_TagStackSize) ? TagStack[TagStackEntryCount - 1] : 0;
+}
+
 // FUNCTION: 0x00915BA0
 void GFxStream::Initialize(GFile *inputArg, GFxLog *logArg, GFxParseControl *parseControlArg)
 {
@@ -28,6 +36,153 @@ void GFxStream::Initialize(GFile *inputArg, GFxLog *logArg, GFxParseControl *par
     Pos = 0;
     DataSize = 0;
     FilePos = inputArg ? inputArg->Tell() : 0;
+}
+
+// FUNCTION: 0x00915C40
+bool GFxStream::PopulateBuffer(SInt sizeArg)
+{
+    GUNUSED(sizeArg);
+
+    if (DataSize == 0)
+    {
+
+        if (pInput)
+            FilePos = pInput->Tell();
+    }
+
+    if (Pos < DataSize)
+    {
+        memmove(pBuffer, pBuffer + Pos, DataSize - Pos);
+        DataSize = DataSize - Pos;
+        Pos = 0;
+    }
+    else if (Pos >= DataSize)
+    {
+        DataSize = 0;
+        Pos = 0;
+    }
+    bool rvVar;
+    if (pInput)
+    {
+        SInt readSizeVar = BufferSize - (SInt)DataSize;
+        SInt bytesVar = pInput->Read(pBuffer + DataSize, readSizeVar);
+
+        if (bytesVar < readSizeVar)
+        {
+            if (bytesVar > 0)
+            {
+                DataSize += (UInt)bytesVar;
+                FilePos += (UInt)bytesVar;
+            }
+
+            memset(pBuffer + DataSize, 0, BufferSize - DataSize);
+        }
+        else
+        {
+            DataSize += (UInt)bytesVar;
+            FilePos += (UInt)bytesVar;
+        }
+        rvVar = (bytesVar >= sizeArg);
+    }
+    else
+    {
+
+        pBuffer = BuiltinBuffer;
+        BufferSize = sizeof(BuiltinBuffer);
+        memset(pBuffer, 0, BufferSize);
+        Pos = 0;
+        DataSize = BufferSize;
+        FilePos += DataSize;
+        rvVar = false;
+    }
+    GASSERT(DataSize <= BufferSize);
+    return rvVar;
+}
+
+// FUNCTION: 0x00915D30
+void GFxStream::SyncFileStream()
+{
+    SInt osVar = pInput->Seek(Tell());
+    if (osVar != -1)
+    {
+        Pos = 0;
+        FilePos = (UInt)osVar;
+        DataSize = 0;
+    }
+}
+
+// FUNCTION: 0x00915D70
+SInt GFxStream::ReadToBuffer(UByte *destBufArg, UInt szArg)
+{
+    UInt szFromBufVar = 0;
+    if (DataSize == 0)
+    {
+
+        FilePos = pInput->Tell();
+    }
+
+    if (Pos < DataSize)
+    {
+        szFromBufVar = GTL::gmin(szArg, DataSize - Pos);
+        memmove(destBufArg, pBuffer + Pos, szFromBufVar);
+        Pos += szFromBufVar;
+        szArg -= szFromBufVar;
+        destBufArg += szFromBufVar;
+    }
+    if (Pos >= DataSize)
+    {
+        DataSize = 0;
+        Pos = 0;
+    }
+
+    if (szArg)
+    {
+        SInt bytesVar = pInput->Read(destBufArg, (SInt)szArg);
+
+        FilePos += (UInt)bytesVar;
+        szFromBufVar += bytesVar;
+        if (bytesVar < (SInt)szArg)
+        {
+
+            memset(destBufArg + bytesVar, 0, szArg - bytesVar);
+        }
+    }
+    return szFromBufVar;
+}
+
+// FUNCTION: 0x00915E10
+void GFxStream::SetPosition(int osArg)
+{
+    Align();
+
+    if (TagStackEntryCount > 0)
+    {
+        GASSERT(osArg <= GetTagEndPosition());
+    }
+
+    if (DataSize && (osArg >= (int)(FilePos - DataSize) && osArg < (int)FilePos))
+    {
+        Pos = UInt(osArg - FilePos + DataSize);
+    }
+    else
+    {
+
+        if ((Tell() == osArg) || (pInput->Seek(osArg) >= 0))
+        {
+            Pos = 0;
+            DataSize = 0;
+            FilePos = osArg;
+        }
+    }
+}
+
+// FUNCTION: 0x00915E80
+void GFxStream::CloseTag()
+{
+    GASSERT(TagStackEntryCount > 0);
+    TagStackEntryCount--;
+    SetPosition(TagStack[TagStackEntryCount]);
+    UnusedBits = 0;
 }
 
 // FUNCTION: 0x00915F70
@@ -112,103 +267,6 @@ SInt GFxStream::ReadSInt(UInt bitcountArg)
     return valueVar;
 }
 
-// FUNCTION: 0x00915C40
-bool GFxStream::PopulateBuffer(SInt sizeArg)
-{
-    GUNUSED(sizeArg);
-
-    if (DataSize == 0)
-    {
-
-        if (pInput)
-            FilePos = pInput->Tell();
-    }
-
-    if (Pos < DataSize)
-    {
-        memmove(pBuffer, pBuffer + Pos, DataSize - Pos);
-        DataSize = DataSize - Pos;
-        Pos = 0;
-    }
-    else if (Pos >= DataSize)
-    {
-        DataSize = 0;
-        Pos = 0;
-    }
-    bool rvVar;
-    if (pInput)
-    {
-        SInt readSizeVar = BufferSize - (SInt)DataSize;
-        SInt bytesVar = pInput->Read(pBuffer + DataSize, readSizeVar);
-
-        if (bytesVar < readSizeVar)
-        {
-            if (bytesVar > 0)
-            {
-                DataSize += (UInt)bytesVar;
-                FilePos += (UInt)bytesVar;
-            }
-
-            memset(pBuffer + DataSize, 0, BufferSize - DataSize);
-        }
-        else
-        {
-            DataSize += (UInt)bytesVar;
-            FilePos += (UInt)bytesVar;
-        }
-        rvVar = (bytesVar >= sizeArg);
-    }
-    else
-    {
-
-        pBuffer = BuiltinBuffer;
-        BufferSize = sizeof(BuiltinBuffer);
-        memset(pBuffer, 0, BufferSize);
-        Pos = 0;
-        DataSize = BufferSize;
-        FilePos += DataSize;
-        rvVar = false;
-    }
-    GASSERT(DataSize <= BufferSize);
-    return rvVar;
-}
-
-// FUNCTION: 0x00915D30
-void GFxStream::SyncFileStream()
-{
-    SInt osVar = pInput->Seek(Tell());
-    if (osVar != -1)
-    {
-        Pos = 0;
-        FilePos = (UInt)osVar;
-        DataSize = 0;
-    }
-}
-
-// FUNCTION: 0x009169A0
-char *GFxStream::ReadString()
-{
-    Align();
-
-    GTL::garray<char> bufferVar;
-    char cVar;
-    while ((cVar = ReadU8()) != 0)
-    {
-        bufferVar.push_back(cVar);
-    }
-    bufferVar.push_back(0);
-
-    if (bufferVar.size() == 0)
-    {
-        return NULL;
-    }
-
-    char *retvalVar = (char *)GALLOC(bufferVar.size());
-    memcpy(retvalVar, &bufferVar[0], bufferVar.size());
-
-    return retvalVar;
-}
-
 // FUNCTION: 0x009160B0
 char *GFxStream::ReadStringWithLength()
 {
@@ -228,71 +286,6 @@ char *GFxStream::ReadStringWithLength()
         bufferVar[iVar] = 0;
 
         return bufferVar;
-    }
-}
-
-// FUNCTION: 0x00915D70
-SInt GFxStream::ReadToBuffer(UByte *destBufArg, UInt szArg)
-{
-    UInt szFromBufVar = 0;
-    if (DataSize == 0)
-    {
-
-        FilePos = pInput->Tell();
-    }
-
-    if (Pos < DataSize)
-    {
-        szFromBufVar = GTL::gmin(szArg, DataSize - Pos);
-        memmove(destBufArg, pBuffer + Pos, szFromBufVar);
-        Pos += szFromBufVar;
-        szArg -= szFromBufVar;
-        destBufArg += szFromBufVar;
-    }
-    if (Pos >= DataSize)
-    {
-        DataSize = 0;
-        Pos = 0;
-    }
-
-    if (szArg)
-    {
-        SInt bytesVar = pInput->Read(destBufArg, (SInt)szArg);
-
-        FilePos += (UInt)bytesVar;
-        szFromBufVar += bytesVar;
-        if (bytesVar < (SInt)szArg)
-        {
-
-            memset(destBufArg + bytesVar, 0, szArg - bytesVar);
-        }
-    }
-    return szFromBufVar;
-}
-
-// FUNCTION: 0x00915E10
-void GFxStream::SetPosition(int osArg)
-{
-    Align();
-
-    if (TagStackEntryCount > 0)
-    {
-        GASSERT(osArg <= GetTagEndPosition());
-    }
-
-    if (DataSize && (osArg >= (int)(FilePos - DataSize) && osArg < (int)FilePos))
-    {
-        Pos = UInt(osArg - FilePos + DataSize);
-    }
-    else
-    {
-
-        if ((Tell() == osArg) || (pInput->Seek(osArg) >= 0))
-        {
-            Pos = 0;
-            DataSize = 0;
-            FilePos = osArg;
-        }
     }
 }
 
@@ -345,23 +338,6 @@ GFxTagType GFxStream::OpenTag()
     TagStackEntryCount++;
 
     return (GFxTagType)tagTypeVar;
-}
-
-// FUNCTION: 0x00915E80
-void GFxStream::CloseTag()
-{
-    GASSERT(TagStackEntryCount > 0);
-    TagStackEntryCount--;
-    SetPosition(TagStack[TagStackEntryCount]);
-    UnusedBits = 0;
-}
-
-// FUNCTION: 0x00915AD0
-int GFxStream::GetTagEndPosition()
-{
-
-    GASSERT((TagStackEntryCount - 1) < Stream_TagStackSize);
-    return ((TagStackEntryCount - 1) < Stream_TagStackSize) ? TagStack[TagStackEntryCount - 1] : 0;
 }
 
 // FUNCTION: 0x009162E0
@@ -470,6 +446,30 @@ void GFxStream::ReadCxformRgba(GRenderer::Cxform *cxformArg)
             cxformArg->M_[iVar][1] = 0.0f;
         }
     }
+}
+
+// FUNCTION: 0x009169A0
+char *GFxStream::ReadString()
+{
+    Align();
+
+    GTL::garray<char> bufferVar;
+    char cVar;
+    while ((cVar = ReadU8()) != 0)
+    {
+        bufferVar.push_back(cVar);
+    }
+    bufferVar.push_back(0);
+
+    if (bufferVar.size() == 0)
+    {
+        return NULL;
+    }
+
+    char *retvalVar = (char *)GALLOC(bufferVar.size());
+    memcpy(retvalVar, &bufferVar[0], bufferVar.size());
+
+    return retvalVar;
 }
 
 void GFxStream::ReadPoint(GPointF *ptArg)

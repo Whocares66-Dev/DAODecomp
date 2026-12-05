@@ -2,6 +2,12 @@
 
 extern ECBase::ECString g_emptyString;
 
+// From src/Data/0x005C5E20_SmartData_NullAttribute_NullAttribute.cpp
+// FUNCTION: 0x005C5E20
+SmartData::NullAttribute::~NullAttribute()
+{
+}
+
 // From src/Data/0x005C5EB0_SmartData_NullAttribute_GetText.cpp
 // FUNCTION: 0x005C5EB0
 ECBase::ECString SmartData::NullAttribute::GetText()
@@ -17,12 +23,6 @@ void *SmartData::NullAttribute::GetTextInto(void *outText)
 {
     ECBase::ECString::Format(outText, L"NULL (%ls)", name.c_str());
     return outText;
-}
-
-// From src/Data/0x005C5E20_SmartData_NullAttribute_NullAttribute.cpp
-// FUNCTION: 0x005C5E20
-SmartData::NullAttribute::~NullAttribute()
-{
 }
 
 SmartData::NullAttribute SmartData::g_nullAttribute;

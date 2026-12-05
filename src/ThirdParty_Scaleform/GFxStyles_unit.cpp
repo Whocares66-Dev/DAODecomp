@@ -37,6 +37,16 @@ void GFxGradientRecord::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg)
     pArg->ReadRgbaTag(&Color, tagTypeArg);
 }
 
+// FUNCTION: 0x009CE260
+size_t GFxGradientData::GetHashCode() const
+{
+    UInt iVar;
+    size_t hashCodeVar = Type;
+    for (iVar = 0; iVar < RecordCount; iVar++)
+        hashCodeVar ^= pRecords[iVar].GetHashCode();
+    return hashCodeVar;
+}
+
 // FUNCTION: 0x009CEC10
 bool GFxGradientData::SetRecordCount(UInt16 countArg)
 {
@@ -59,16 +69,6 @@ bool GFxGradientData::SetRecordCount(UInt16 countArg)
     pRecords = newRecordsVar;
     RecordCount = countArg;
     return 1;
-}
-
-// FUNCTION: 0x009CE260
-size_t GFxGradientData::GetHashCode() const
-{
-    UInt iVar;
-    size_t hashCodeVar = Type;
-    for (iVar = 0; iVar < RecordCount; iVar++)
-        hashCodeVar ^= pRecords[iVar].GetHashCode();
-    return hashCodeVar;
 }
 
 // FUNCTION: 0x009CECB0
@@ -663,6 +663,69 @@ bool GFxFillStyle::GetFillTexture(GRenderer::FillTexture *ftextureArg, const GFx
     return 0;
 }
 
+// FUNCTION: 0x009CEB90
+void GFxFillStyle::SetFillType(GFxFillType typeArg)
+{
+    if (IsGradientFill() && pGradientData)
+        pGradientData->Release();
+
+    GASSERT(typeArg <= 255);
+    Type = (UByte)typeArg;
+}
+
+// FUNCTION: 0x009CEDB0
+GFxFillStyle &GFxFillStyle::operator=(const GFxFillStyle &srcArg)
+{
+
+    if (srcArg.IsGradientFill() && srcArg.pGradientData)
+        srcArg.pGradientData->AddRef();
+    if (IsGradientFill() && pGradientData)
+        pGradientData->Release();
+
+    Type = srcArg.Type;
+    FillFlags = srcArg.FillFlags;
+
+    pGradientData = srcArg.pGradientData;
+    GCOMPILER_ASSERT(sizeof(GFxGradientData *) >= sizeof(RawColor));
+
+    pImage = srcArg.pImage;
+    ImageMatrix = srcArg.ImageMatrix;
+
+    return *this;
+}
+
+// FUNCTION: 0x009CEE50
+void GFxFillStyle::SetImageFill(GFxFillType fillTypeArg, GFxImageResource *imageArg, const GRenderer::Matrix &mtxArg)
+{
+    SetFillType(fillTypeArg);
+    GASSERT(IsImageFill());
+
+    FillFlags = FF_HasAlpha;
+    ImageMatrix = mtxArg;
+    ImageMatrix.AppendScaling(20);
+    pImage = imageArg;
+}
+
+// FUNCTION: 0x009CEEF0
+void GFxFillStyle::SetGradientFill(GFxFillType fillTypeArg, GFxGradientData *gradientDataArg,
+                                   const GRenderer::Matrix &mtxArg)
+{
+    if (!(IsGradientFill() && gradientDataArg == pGradientData))
+    {
+        SetFillType(fillTypeArg);
+        GASSERT(gradientDataArg->GetFillType() == fillTypeArg);
+        GASSERT(IsGradientFill());
+
+        pGradientData = gradientDataArg;
+        if (pGradientData)
+            pGradientData->AddRef();
+    }
+
+    ImageMatrix = mtxArg;
+    ImageMatrix.M_[0][2] = PixelsToTwips(ImageMatrix.M_[0][2]);
+    ImageMatrix.M_[1][2] = PixelsToTwips(ImageMatrix.M_[1][2]);
+}
+
 // FUNCTION: 0x009CF7F0
 void GFxFillStyle::SetLerp(const GFxFillStyle &aArg, const GFxFillStyle &bArg, Float tArg)
 {
@@ -709,69 +772,6 @@ void GFxFillStyle::SetLerp(const GFxFillStyle &aArg, const GFxFillStyle &bArg, F
     }
 
     ImageMatrix.SetLerp(aArg.ImageMatrix, bArg.ImageMatrix, tArg);
-}
-
-// FUNCTION: 0x009CEDB0
-GFxFillStyle &GFxFillStyle::operator=(const GFxFillStyle &srcArg)
-{
-
-    if (srcArg.IsGradientFill() && srcArg.pGradientData)
-        srcArg.pGradientData->AddRef();
-    if (IsGradientFill() && pGradientData)
-        pGradientData->Release();
-
-    Type = srcArg.Type;
-    FillFlags = srcArg.FillFlags;
-
-    pGradientData = srcArg.pGradientData;
-    GCOMPILER_ASSERT(sizeof(GFxGradientData *) >= sizeof(RawColor));
-
-    pImage = srcArg.pImage;
-    ImageMatrix = srcArg.ImageMatrix;
-
-    return *this;
-}
-
-// FUNCTION: 0x009CEB90
-void GFxFillStyle::SetFillType(GFxFillType typeArg)
-{
-    if (IsGradientFill() && pGradientData)
-        pGradientData->Release();
-
-    GASSERT(typeArg <= 255);
-    Type = (UByte)typeArg;
-}
-
-// FUNCTION: 0x009CEE50
-void GFxFillStyle::SetImageFill(GFxFillType fillTypeArg, GFxImageResource *imageArg, const GRenderer::Matrix &mtxArg)
-{
-    SetFillType(fillTypeArg);
-    GASSERT(IsImageFill());
-
-    FillFlags = FF_HasAlpha;
-    ImageMatrix = mtxArg;
-    ImageMatrix.AppendScaling(20);
-    pImage = imageArg;
-}
-
-// FUNCTION: 0x009CEEF0
-void GFxFillStyle::SetGradientFill(GFxFillType fillTypeArg, GFxGradientData *gradientDataArg,
-                                   const GRenderer::Matrix &mtxArg)
-{
-    if (!(IsGradientFill() && gradientDataArg == pGradientData))
-    {
-        SetFillType(fillTypeArg);
-        GASSERT(gradientDataArg->GetFillType() == fillTypeArg);
-        GASSERT(IsGradientFill());
-
-        pGradientData = gradientDataArg;
-        if (pGradientData)
-            pGradientData->AddRef();
-    }
-
-    ImageMatrix = mtxArg;
-    ImageMatrix.M_[0][2] = PixelsToTwips(ImageMatrix.M_[0][2]);
-    ImageMatrix.M_[1][2] = PixelsToTwips(ImageMatrix.M_[1][2]);
 }
 
 // FUNCTION: 0x009CFA20

@@ -79,12 +79,6 @@ static GRectF *ScaleGlyphBounds(const GFxFontDataCompactedSwf *font, UInt glyphI
     return prect;
 }
 
-// FUNCTION: 0x009619F0
-GRectF &GFxFontDataCompactedSwf::GetGlyphBounds(UInt glyphIndex, GRectF *prect) const
-{
-    return *ScaleGlyphBounds(this, glyphIndex, prect);
-}
-
 // FUNCTION: 0x0042F950
 UInt GFxFontDataCompactedSwf::GetGlyphShapeCount() const
 {
@@ -95,6 +89,12 @@ UInt GFxFontDataCompactedSwf::GetGlyphShapeCount() const
 bool GFxFontDataCompactedSwf::HasVectorOrRasterGlyphs() const
 {
     return GlyphCount != 0;
+}
+
+// FUNCTION: 0x009619F0
+GRectF &GFxFontDataCompactedSwf::GetGlyphBounds(UInt glyphIndex, GRectF *prect) const
+{
+    return *ScaleGlyphBounds(this, glyphIndex, prect);
 }
 
 // (same body as 0x009601A0, annotated on FeslUnknown_0041F960::GetStatus)

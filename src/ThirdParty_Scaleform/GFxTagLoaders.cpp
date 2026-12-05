@@ -455,6 +455,12 @@ void GFx_UndoAlphaPremultiply(GImage *pimage)
 
 void GFx_UndoAlphaPremultiply(GImage *pimage);
 
+// The same empty loader handles End, Protect and ExporterInfo.
+// FUNCTION: 0x00738C90
+void GSTDCALL GFx_NullLoader(GFxLoadProcess *, const GFxTagInfo &)
+{
+}
+
 // FUNCTION: 0x00911F80
 void GSTDCALL GFx_DefineBitsJpeg3Loader(GFxLoadProcess *p, const GFxTagInfo &)
 {
@@ -798,12 +804,6 @@ void GSTDCALL GFx_DefineEditTextLoader(GFxLoadProcess *load, const GFxTagInfo &t
     load->AddResource(GFxResourceId(id), definition);
     if (definition)
         definition->Release();
-}
-
-// The same empty loader handles End, Protect and ExporterInfo.
-// FUNCTION: 0x00738C90
-void GSTDCALL GFx_NullLoader(GFxLoadProcess *, const GFxTagInfo &)
-{
 }
 
 // 0x00C16DB0. Null slots reach the caller's unhandled-tag path.

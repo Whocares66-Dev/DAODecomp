@@ -20,17 +20,8 @@ class GFxVertexInterface_XY16iCF32 : public GFxVertexInterface
         pVar->x = (SInt16)xArg;
         pVar->y = (SInt16)yArg;
     }
-    virtual void GetXY(GFxVertexType *vertexArg, Float *pxArg, Float *pyArg)
-    {
-        Vertex *pVar = reinterpret_cast<Vertex *>(vertexArg);
-        *pxArg = (Float)pVar->x;
-        *pyArg = (Float)pVar->y;
-    }
-    virtual void SetColor(GFxVertexType *vertexArg, UInt32 colorArg)
-    {
-        Vertex *pVar = reinterpret_cast<Vertex *>(vertexArg);
-        pVar->Color = colorArg;
-    }
+    virtual void GetXY(GFxVertexType *vertexArg, Float *pxArg, Float *pyArg); // 0x009E3290
+    virtual void SetColor(GFxVertexType *vertexArg, UInt32 colorArg);         // 0x009E3380
     virtual UInt32 GetColor(GFxVertexType *vertexArg)
     {
         Vertex *pVar = reinterpret_cast<Vertex *>(vertexArg);

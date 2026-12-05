@@ -250,6 +250,45 @@ bool GFxASCharacter::FindMember(GASStringContext *psc, const GASString &name, GA
     return false;
 }
 
+// FUNCTION: 0x0097BCF0
+void GFxASCharacter::Set__proto__(GASStringContext *psc, GASObject *prototype)
+{
+    GASObject *object = GetASObject();
+    if (object)
+    {
+        GPtr<GASObject> keepAlive(object);
+        static_cast<GASObjectInterface *>(object)->Set__proto__(psc, prototype);
+        pProto = prototype;
+    }
+}
+
+// FUNCTION: 0x0097BD60
+bool GFxASCharacter::InstanceOf(GASEnvironment *penv, const GASObject *prototype, bool inclInterfaces) const
+{
+    GASObject *object = GetASObject();
+    if (object)
+    {
+        GPtr<GASObject> keepAlive(object);
+        return object->InstanceOf(penv, prototype, inclInterfaces);
+    }
+    return false;
+}
+
+// FUNCTION: 0x0097BDC0
+bool GFxASCharacter::Watch(GASStringContext *context, const GASString &name, const GASFunctionRef &callback,
+                           const GASValue &userData)
+{
+    GPtr<GASObject> object = GetASObject();
+    return object ? object->Watch(context, name, callback, userData) : false;
+}
+
+// FUNCTION: 0x0097BE20
+bool GFxASCharacter::Unwatch(GASStringContext *context, const GASString &name)
+{
+    GPtr<GASObject> object = GetASObject();
+    return object ? object->Unwatch(context, name) : false;
+}
+
 // Built-in properties go to the character; topmostLevel and noAdvance are
 // also kept as members, and __proto__ is set on the character itself before
 // the member is stored on its script object.
@@ -319,45 +358,6 @@ bool GFxASCharacter::HasMember(GASStringContext *psc, const GASString &name, boo
         return static_cast<GASObjectInterface *>(object)->HasMember(psc, name, inclPrototypes);
     }
     return false;
-}
-
-// FUNCTION: 0x0097BCF0
-void GFxASCharacter::Set__proto__(GASStringContext *psc, GASObject *prototype)
-{
-    GASObject *object = GetASObject();
-    if (object)
-    {
-        GPtr<GASObject> keepAlive(object);
-        static_cast<GASObjectInterface *>(object)->Set__proto__(psc, prototype);
-        pProto = prototype;
-    }
-}
-
-// FUNCTION: 0x0097BD60
-bool GFxASCharacter::InstanceOf(GASEnvironment *penv, const GASObject *prototype, bool inclInterfaces) const
-{
-    GASObject *object = GetASObject();
-    if (object)
-    {
-        GPtr<GASObject> keepAlive(object);
-        return object->InstanceOf(penv, prototype, inclInterfaces);
-    }
-    return false;
-}
-
-// FUNCTION: 0x0097BDC0
-bool GFxASCharacter::Watch(GASStringContext *context, const GASString &name, const GASFunctionRef &callback,
-                           const GASValue &userData)
-{
-    GPtr<GASObject> object = GetASObject();
-    return object ? object->Watch(context, name, callback, userData) : false;
-}
-
-// FUNCTION: 0x0097BE20
-bool GFxASCharacter::Unwatch(GASStringContext *context, const GASString &name)
-{
-    GPtr<GASObject> object = GetASObject();
-    return object ? object->Unwatch(context, name) : false;
 }
 
 typedef GTL::ghash<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::container::const_iterator
@@ -894,6 +894,28 @@ bool GFxASCharacter::HasEventHandler(const GFxEventId &id) const
 
 // Appends a handler to the event's list, starting the list when there is none.
 // FUNCTION: 0x0097F960 std::ghash_set<std::ghash_node<GFxEventId,std::garray<GASValue>,GFxEventIdHashFunctor> >::set
+// FUNCTION: 0x0097B5D0
+void GFxASCharacter::SetProtoToPrototypeOf(GASObjectInterface *psrcObj)
+{
+    GASValue prototype;
+    GASStringContext *psc = GetASEnvironment()->GetSC();
+    if (psrcObj->GetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_prototype), &prototype))
+        Set__proto__(psc, prototype.ToObject(NULL));
+}
+
+// FUNCTION: 0x0097F7A0
+GFxASCharacter::GFxASCharacter(GFxMovieDefImpl *pbindingDefImpl, GFxASCharacter *pparent, GFxResourceId id)
+    : GFxCharacter(pparent, id), pDefImpl(pbindingDefImpl), TabIndex(0), pGeomData(0)
+{
+    StateChangeFlags = 0;
+    RollOverCnt = 0;
+    pDisplayCallback = 0;
+    DisplayCallbackUserPtr = 0;
+    BlendMode = GRenderer::Blend_None;
+    CreateFrame = 0;
+    Flags = 0x5011;
+}
+
 // FUNCTION: 0x0097FB10
 void GFxASCharacter::SetSingleEventHandler(const GFxEventId &id, const GASValue &method)
 {
@@ -928,28 +950,6 @@ void GFxASCharacter::SetEventHandlers(const GFxEventId &id, const GASValue &meth
             SetSingleEventHandler(single, method);
         }
     }
-}
-
-// FUNCTION: 0x0097B5D0
-void GFxASCharacter::SetProtoToPrototypeOf(GASObjectInterface *psrcObj)
-{
-    GASValue prototype;
-    GASStringContext *psc = GetASEnvironment()->GetSC();
-    if (psrcObj->GetMemberRaw(psc, psc->GetBuiltin(GASBuiltin_prototype), &prototype))
-        Set__proto__(psc, prototype.ToObject(NULL));
-}
-
-// FUNCTION: 0x0097F7A0
-GFxASCharacter::GFxASCharacter(GFxMovieDefImpl *pbindingDefImpl, GFxASCharacter *pparent, GFxResourceId id)
-    : GFxCharacter(pparent, id), pDefImpl(pbindingDefImpl), TabIndex(0), pGeomData(0)
-{
-    StateChangeFlags = 0;
-    RollOverCnt = 0;
-    pDisplayCallback = 0;
-    DisplayCallbackUserPtr = 0;
-    BlendMode = GRenderer::Blend_None;
-    CreateFrame = 0;
-    Flags = 0x5011;
 }
 
 Record g_gfxStandardMemberTable[] = {{"_x", 0, true},

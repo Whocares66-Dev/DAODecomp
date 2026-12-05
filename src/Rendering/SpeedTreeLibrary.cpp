@@ -217,6 +217,22 @@ __forceinline bool GraphicsStructures::SpeedTreeLibrary::AddModel(SpeedTreeModel
     return false;
 }
 
+// FUNCTION: 0x00531AC0
+void GraphicsStructures::SpeedTreeLibrary::DeleteTransientData(ECBase::ECDynArray<SpeedTreeModel *> &trees)
+{
+    const unsigned int count = trees.InlineSize();
+    for (unsigned int i = 0; i < count; ++i)
+        (*trees.GetOrDefault(i))->DeleteTransientData();
+}
+
+// FUNCTION: 0x00531B20
+GraphicsStructures::SpeedTreeModel *GraphicsStructures::SpeedTreeLibrary::GetModel(unsigned int index)
+{
+    if (index >= models.InlineSize())
+        return 0;
+    return *models.GetOrDefault(index);
+}
+
 // FUNCTION: 0x00536D30
 bool GraphicsStructures::SpeedTreeLibrary::AddTree(ECBase::ECString &sptName, float size, float sizeVariance)
 {
@@ -235,22 +251,6 @@ bool GraphicsStructures::SpeedTreeLibrary::AddTree(ECBase::ECString &sptName, fl
         }
     }
     return false;
-}
-
-// FUNCTION: 0x00531AC0
-void GraphicsStructures::SpeedTreeLibrary::DeleteTransientData(ECBase::ECDynArray<SpeedTreeModel *> &trees)
-{
-    const unsigned int count = trees.InlineSize();
-    for (unsigned int i = 0; i < count; ++i)
-        (*trees.GetOrDefault(i))->DeleteTransientData();
-}
-
-// FUNCTION: 0x00531B20
-GraphicsStructures::SpeedTreeModel *GraphicsStructures::SpeedTreeLibrary::GetModel(unsigned int index)
-{
-    if (index >= models.InlineSize())
-        return 0;
-    return *models.GetOrDefault(index);
 }
 
 // Defined before their callers in this unit: BuildSharedMesh and FinishLoading

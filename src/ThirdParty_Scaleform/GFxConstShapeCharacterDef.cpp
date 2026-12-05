@@ -108,16 +108,16 @@ const GFxConstShapeWithStyles *GFxConstShapeCharacterDef::vf16_00818630() const
     return &shape;
 }
 
-// FUNCTION: 0x00945EB0
-void *GFxConstShapeCharacterDef::vf17_00945EB0() const
-{
-    return shape.GetPathsIterator();
-}
-
 // FUNCTION: 0x00910940
 const UByte *GFxConstShapeCharacterDef::vf18_00910940() const
 {
     return shape.vf16();
+}
+
+// FUNCTION: 0x00945EB0
+void *GFxConstShapeCharacterDef::vf17_00945EB0() const
+{
+    return shape.GetPathsIterator();
 }
 
 // Shared with GFxShapeCharacterDef's slot 19 (0x00910950).

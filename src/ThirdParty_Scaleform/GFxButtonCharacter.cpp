@@ -334,6 +334,171 @@ bool GFxButtonCharacter::GetMember(GASEnvironment *penv, const GASString &name, 
     return false;
 }
 
+// FUNCTION: 0x00970C60
+bool GFxButtonCharacter::PointTestLocal(const GPointF &pt, UInt8 hitTestMask) const
+{
+    if (IsHitTestDisableFlagSet())
+        return false;
+    if ((hitTestMask & HitTest_IgnoreInvisible) && !GetVisible())
+        return false;
+    if (!DoesScale9GridExist())
+    {
+        if (!GetBounds(Matrix()).Contains(pt))
+            return false;
+        if (!(hitTestMask & HitTest_TestShape))
+            return true;
+    }
+    for (UPInt i = 0; i < pDef->ButtonRecords.size(); i++)
+    {
+        const GFxButtonRecord &rec = pDef->ButtonRecords[i];
+        if (rec.CharacterId == GFxResourceId::InvalidId || !(rec.Flags & GFxButtonRecord::Flag_HitTest))
+            continue;
+        GFxCharacter *ch = RecordCharacter[i];
+        if (ch && (!(hitTestMask & HitTest_IgnoreInvisible) || ch->GetVisible()))
+        {
+            Matrix m = ch->GetMatrix();
+            GPointF a;
+            m.TransformByInverse(&a, pt);
+            if (ch->PointTestLocal(a, hitTestMask))
+                return true;
+        }
+    }
+    return false;
+}
+
+// The bounds of one record's character in the given space; empty when the
+// record has no character.
+// FUNCTION: 0x00970DE0
+GRectF GFxButtonCharacter::vf73(const Matrix &transform, UInt recordIndex) const
+{
+    GRectF bounds(0);
+    Matrix m;
+    if (RecordCharacter[recordIndex])
+    {
+        m = transform;
+        m.Prepend(RecordCharacter[recordIndex]->GetMatrix());
+        bounds = RecordCharacter[recordIndex]->GetBounds(m);
+    }
+    return bounds;
+}
+
+// The rectangle bounds of one record's character in the given space; empty
+// when the record has no character.
+// FUNCTION: 0x00970E90
+GRectF GFxButtonCharacter::GetRectBoundsOfRecord(const Matrix &transform, UInt recordIndex) const
+{
+    GRectF bounds(0);
+    Matrix m;
+    if (RecordCharacter[recordIndex])
+    {
+        m = transform;
+        m.Prepend(RecordCharacter[recordIndex]->GetMatrix());
+        bounds = RecordCharacter[recordIndex]->GetRectBounds(m);
+    }
+    return bounds;
+}
+
+// The focus rectangle: the bounds of the first non-empty state, from the
+// hit-test shape down to up, else the whole button.
+// FUNCTION: 0x00970F40
+GRectF GFxButtonCharacter::GetFocusRect() const
+{
+    Matrix m;
+    GRectF rect;
+    rect = vf74(m, 3);
+    if (!rect.IsNull())
+        return rect;
+    rect = vf74(m, 2);
+    if (!rect.IsNull())
+        return rect;
+    rect = vf74(m, 1);
+    if (!rect.IsNull())
+        return rect;
+    rect = vf74(m, 0);
+    if (!rect.IsNull())
+        return rect;
+    return GetBounds(m);
+}
+
+// FUNCTION: 0x00971140
+bool GFxButtonCharacter::GetStandardMember(StandardMember member, GASValue *val, bool opcode) const
+{
+    if (GFxASCharacter::GetStandardMember(member, val, opcode))
+        return true;
+
+    switch (member)
+    {
+    case M_hitTestDisable:
+        if (GetASEnvironment()->CheckExtensions())
+        {
+            val->SetBool(IsHitTestDisableFlagSet());
+            return true;
+        }
+        break;
+
+    case M_scale9Grid:
+        if (GetASEnvironment()->GetVersion() >= 8)
+        {
+            if (pScale9Grid)
+            {
+                GASEnvironment *env = const_cast<GASEnvironment *>(GetASEnvironment());
+                GPtr<GASRectangleObject> rect = *new GASRectangleObject(env);
+                GASRect r(TwipsToPixels(pScale9Grid->x), TwipsToPixels(pScale9Grid->y),
+                          TwipsToPixels(pScale9Grid->x + pScale9Grid->w),
+                          TwipsToPixels(pScale9Grid->y + pScale9Grid->h));
+                rect->SetProperties(env, r);
+                val->SetAsObject(rect);
+            }
+            else
+                val->SetUndefined();
+            return true;
+        }
+        break;
+    }
+    return false;
+}
+
+// FUNCTION: 0x009712E0
+bool GFxButtonCharacter::OnKeyEvent(const GFxEventId &id, int *pkeyMask)
+{
+    GASEnvironment *penv = GetASEnvironment();
+    GASStringContext *psc = penv->GetSC();
+    GASString handlerName = id.GetFunctionName(psc);
+    if (handlerName.GetSize() > 0)
+    {
+        GASValue method;
+        if (id.Id == GFxEventId::Event_KeyDown || id.Id == GFxEventId::Event_KeyUp)
+        {
+            if (GetMemberRaw(psc, handlerName, &method) && penv->GetVersion() >= 6 &&
+                GetMovieRoot()->IsKeyboardFocused(this))
+            {
+                GFxMovieRoot::ActionEntry *pe = GetMovieRoot()->InsertEmptyAction();
+                if (pe)
+                    pe->SetAction(this, id);
+            }
+        }
+    }
+
+    if (id.Id == GFxEventId::Event_KeyDown)
+    {
+        if (!(*pkeyMask & GFxCharacter::KeyMask_KeyPress))
+        {
+            if (OnButtonEvent(GFxEventId(GFxEventId::Event_KeyPress, id.KeyCode, id.AsciiCode)))
+                *pkeyMask |= GFxCharacter::KeyMask_KeyPress;
+        }
+        GFxMovieRoot *proot = GetMovieRoot();
+        if (proot->IsFocused(this) && proot->IsShowingRect &&
+            (id.KeyCode == GFxKey::Return || id.KeyCode == GFxKey::Space))
+        {
+            OnButtonEvent(GFxEventId::Event_Press);
+            GPtr<GFxButtonCharacter> holdThis = this;
+            GetMovieRoot()->Advance(0.0f, 0);
+            OnButtonEvent(GFxEventId::Event_Release);
+        }
+    }
+    return true;
+}
+
 // FUNCTION: 0x00971580
 GRectF GFxButtonCharacter::GetBounds(const Matrix &transform) const
 {
@@ -383,45 +548,32 @@ GRectF GFxButtonCharacter::GetRectBounds(const Matrix &transform) const
     return bound;
 }
 
-// FUNCTION: 0x009712E0
-bool GFxButtonCharacter::OnKeyEvent(const GFxEventId &id, int *pkeyMask)
+// The union of the bounds of the records shown in a mouse state (3 hit test,
+// 2 down, 1 over, 0 up).
+// FUNCTION: 0x00971870
+GRectF GFxButtonCharacter::vf74(const Matrix &transform, UInt state) const
 {
-    GASEnvironment *penv = GetASEnvironment();
-    GASStringContext *psc = penv->GetSC();
-    GASString handlerName = id.GetFunctionName(psc);
-    if (handlerName.GetSize() > 0)
+    GRectF result(0);
+    for (UInt i = 0; i < pDef->ButtonRecords.size(); i++)
     {
-        GASValue method;
-        if (id.Id == GFxEventId::Event_KeyDown || id.Id == GFxEventId::Event_KeyUp)
+        const GFxButtonRecord &rec = pDef->ButtonRecords[i];
+        if ((state == 3 && (rec.Flags & GFxButtonRecord::Flag_HitTest)) ||
+            (state == 2 && (rec.Flags & GFxButtonRecord::Flag_Down)) ||
+            (state == 1 && (rec.Flags & GFxButtonRecord::Flag_Over)) ||
+            (state == 0 && (rec.Flags & GFxButtonRecord::Flag_Up)))
         {
-            if (GetMemberRaw(psc, handlerName, &method) && penv->GetVersion() >= 6 &&
-                GetMovieRoot()->IsKeyboardFocused(this))
+            GRectF r(0);
+            r = vf73(transform, i);
+            if (!r.IsNull())
             {
-                GFxMovieRoot::ActionEntry *pe = GetMovieRoot()->InsertEmptyAction();
-                if (pe)
-                    pe->SetAction(this, id);
+                if (result.IsNull())
+                    result = r;
+                else
+                    result.Union(r);
             }
         }
     }
-
-    if (id.Id == GFxEventId::Event_KeyDown)
-    {
-        if (!(*pkeyMask & GFxCharacter::KeyMask_KeyPress))
-        {
-            if (OnButtonEvent(GFxEventId(GFxEventId::Event_KeyPress, id.KeyCode, id.AsciiCode)))
-                *pkeyMask |= GFxCharacter::KeyMask_KeyPress;
-        }
-        GFxMovieRoot *proot = GetMovieRoot();
-        if (proot->IsFocused(this) && proot->IsShowingRect &&
-            (id.KeyCode == GFxKey::Return || id.KeyCode == GFxKey::Space))
-        {
-            OnButtonEvent(GFxEventId::Event_Press);
-            GPtr<GFxButtonCharacter> holdThis = this;
-            GetMovieRoot()->Advance(0.0f, 0);
-            OnButtonEvent(GFxEventId::Event_Release);
-        }
-    }
-    return true;
+    return result;
 }
 
 // FUNCTION: 0x00971A30
@@ -531,175 +683,9 @@ bool GFxButtonCharacter::OnButtonEvent(const GFxEventId &event)
     return handled;
 }
 
-// FUNCTION: 0x00970C60
-bool GFxButtonCharacter::PointTestLocal(const GPointF &pt, UInt8 hitTestMask) const
-{
-    if (IsHitTestDisableFlagSet())
-        return false;
-    if ((hitTestMask & HitTest_IgnoreInvisible) && !GetVisible())
-        return false;
-    if (!DoesScale9GridExist())
-    {
-        if (!GetBounds(Matrix()).Contains(pt))
-            return false;
-        if (!(hitTestMask & HitTest_TestShape))
-            return true;
-    }
-    for (UPInt i = 0; i < pDef->ButtonRecords.size(); i++)
-    {
-        const GFxButtonRecord &rec = pDef->ButtonRecords[i];
-        if (rec.CharacterId == GFxResourceId::InvalidId || !(rec.Flags & GFxButtonRecord::Flag_HitTest))
-            continue;
-        GFxCharacter *ch = RecordCharacter[i];
-        if (ch && (!(hitTestMask & HitTest_IgnoreInvisible) || ch->GetVisible()))
-        {
-            Matrix m = ch->GetMatrix();
-            GPointF a;
-            m.TransformByInverse(&a, pt);
-            if (ch->PointTestLocal(a, hitTestMask))
-                return true;
-        }
-    }
-    return false;
-}
-
-// The rectangle bounds of one record's character in the given space; empty
-// when the record has no character.
-// FUNCTION: 0x00970E90
-GRectF GFxButtonCharacter::GetRectBoundsOfRecord(const Matrix &transform, UInt recordIndex) const
-{
-    GRectF bounds(0);
-    Matrix m;
-    if (RecordCharacter[recordIndex])
-    {
-        m = transform;
-        m.Prepend(RecordCharacter[recordIndex]->GetMatrix());
-        bounds = RecordCharacter[recordIndex]->GetRectBounds(m);
-    }
-    return bounds;
-}
-
-// The bounds of one record's character in the given space; empty when the
-// record has no character.
-// FUNCTION: 0x00970DE0
-GRectF GFxButtonCharacter::vf73(const Matrix &transform, UInt recordIndex) const
-{
-    GRectF bounds(0);
-    Matrix m;
-    if (RecordCharacter[recordIndex])
-    {
-        m = transform;
-        m.Prepend(RecordCharacter[recordIndex]->GetMatrix());
-        bounds = RecordCharacter[recordIndex]->GetBounds(m);
-    }
-    return bounds;
-}
-
-// The union of the bounds of the records shown in a mouse state (3 hit test,
-// 2 down, 1 over, 0 up).
-// FUNCTION: 0x00971870
-GRectF GFxButtonCharacter::vf74(const Matrix &transform, UInt state) const
-{
-    GRectF result(0);
-    for (UInt i = 0; i < pDef->ButtonRecords.size(); i++)
-    {
-        const GFxButtonRecord &rec = pDef->ButtonRecords[i];
-        if ((state == 3 && (rec.Flags & GFxButtonRecord::Flag_HitTest)) ||
-            (state == 2 && (rec.Flags & GFxButtonRecord::Flag_Down)) ||
-            (state == 1 && (rec.Flags & GFxButtonRecord::Flag_Over)) ||
-            (state == 0 && (rec.Flags & GFxButtonRecord::Flag_Up)))
-        {
-            GRectF r(0);
-            r = vf73(transform, i);
-            if (!r.IsNull())
-            {
-                if (result.IsNull())
-                    result = r;
-                else
-                    result.Union(r);
-            }
-        }
-    }
-    return result;
-}
-
-// The focus rectangle: the bounds of the first non-empty state, from the
-// hit-test shape down to up, else the whole button.
-// FUNCTION: 0x00970F40
-GRectF GFxButtonCharacter::GetFocusRect() const
-{
-    Matrix m;
-    GRectF rect;
-    rect = vf74(m, 3);
-    if (!rect.IsNull())
-        return rect;
-    rect = vf74(m, 2);
-    if (!rect.IsNull())
-        return rect;
-    rect = vf74(m, 1);
-    if (!rect.IsNull())
-        return rect;
-    rect = vf74(m, 0);
-    if (!rect.IsNull())
-        return rect;
-    return GetBounds(m);
-}
-
-// FUNCTION: 0x00971140
-bool GFxButtonCharacter::GetStandardMember(StandardMember member, GASValue *val, bool opcode) const
-{
-    if (GFxASCharacter::GetStandardMember(member, val, opcode))
-        return true;
-
-    switch (member)
-    {
-    case M_hitTestDisable:
-        if (GetASEnvironment()->CheckExtensions())
-        {
-            val->SetBool(IsHitTestDisableFlagSet());
-            return true;
-        }
-        break;
-
-    case M_scale9Grid:
-        if (GetASEnvironment()->GetVersion() >= 8)
-        {
-            if (pScale9Grid)
-            {
-                GASEnvironment *env = const_cast<GASEnvironment *>(GetASEnvironment());
-                GPtr<GASRectangleObject> rect = *new GASRectangleObject(env);
-                GASRect r(TwipsToPixels(pScale9Grid->x), TwipsToPixels(pScale9Grid->y),
-                          TwipsToPixels(pScale9Grid->x + pScale9Grid->w),
-                          TwipsToPixels(pScale9Grid->y + pScale9Grid->h));
-                rect->SetProperties(env, r);
-                val->SetAsObject(rect);
-            }
-            else
-                val->SetUndefined();
-            return true;
-        }
-        break;
-    }
-    return false;
-}
-
 // FUNCTION: 0x0096EB80 GFxCharacter::SetMatrix
 // FUNCTION: 0x0096EBB0 GFxCharacter::SetCxform
 // FUNCTION: 0x0096EBD0 GFxASCharacter::SetTrackAsMenuFlag
-
-// Stores the flag and passes it to every record character.
-// FUNCTION: 0x00970C10
-void GFxButtonCharacter::SetStateChangeFlags(UInt8 flags)
-{
-    UInt count = RecordCharacter.size();
-    StateChangeFlags = flags;
-    for (UInt i = 0; i < count; i++)
-    {
-        GFxCharacter *child = RecordCharacter[i];
-        if (child)
-            child->SetStateChangeFlags(flags);
-    }
-}
 
 // FUNCTION: 0x00970820
 bool GFxButtonCharacter::IsTabable() const
@@ -719,6 +705,20 @@ bool GFxButtonCharacter::IsTabable() const
         return true;
     }
     return IsTabEnabledFlagTrue();
+}
+
+// Stores the flag and passes it to every record character.
+// FUNCTION: 0x00970C10
+void GFxButtonCharacter::SetStateChangeFlags(UInt8 flags)
+{
+    UInt count = RecordCharacter.size();
+    StateChangeFlags = flags;
+    for (UInt i = 0; i < count; i++)
+    {
+        GFxCharacter *child = RecordCharacter[i];
+        if (child)
+            child->SetStateChangeFlags(flags);
+    }
 }
 
 // Frees the chain of blocks linked through +0x9ec, starting at self[0], then

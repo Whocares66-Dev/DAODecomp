@@ -83,6 +83,46 @@ static __forceinline GPtr<GFxASCharacter> SelectionFocus(GASEnvironment *env)
     return env->GetMovieRoot()->GetFocusedCharacter();
 }
 
+// FUNCTION: 0x009BE260
+bool GASSelectionCtorFunction::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
+                                         const GASPropFlags &flags)
+{
+    if (penv->CheckExtensions())
+    {
+        GFxMovieRoot *proot = penv->GetMovieRoot();
+        if (name == "disableFocusAutoRelease")
+        {
+            proot->DisableFocusAutoRelease = val.ToBool(penv);
+            return true;
+        }
+        else if (name == "alwaysEnableArrowKeys")
+        {
+            proot->AlwaysEnableFocusArrowKeys = val.ToBool(penv);
+            return true;
+        }
+        else if (name == "disableFocusRolloverEvent")
+        {
+            proot->DisableFocusRolloverEvent = val.ToBool(penv);
+            return true;
+        }
+        else if (name == "disableFocusKeys")
+        {
+            proot->DisableFocusKeys = val.ToBool(penv);
+            return true;
+        }
+        else if (name == "modalClip")
+        {
+            GFxASCharacter *pch = val.ToASCharacter(penv);
+            if (pch && pch->GetObjectType() == Object_Sprite)
+                proot->SetModalClip(static_cast<GFxSprite *>(pch));
+            else
+                proot->SetModalClip(NULL);
+            return true;
+        }
+    }
+    return GASObject::SetMember(penv, name, val, flags);
+}
+
 // FUNCTION: 0x009BE680
 void GASSelectionCtorFunction::GetFocus(const GASFnCall &fn)
 {
@@ -144,46 +184,6 @@ void GASSelectionCtorFunction::GetEndIndex(const GASFnCall &fn)
         if (focused && focused->GetObjectType() == GASObjectInterface::Object_TextField)
             fn.Result->SetNumber(static_cast<GFxEditTextCharacter *>(focused.GetPtr())->GetEndIndex());
     }
-}
-
-// FUNCTION: 0x009BE260
-bool GASSelectionCtorFunction::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val,
-                                         const GASPropFlags &flags)
-{
-    if (penv->CheckExtensions())
-    {
-        GFxMovieRoot *proot = penv->GetMovieRoot();
-        if (name == "disableFocusAutoRelease")
-        {
-            proot->DisableFocusAutoRelease = val.ToBool(penv);
-            return true;
-        }
-        else if (name == "alwaysEnableArrowKeys")
-        {
-            proot->AlwaysEnableFocusArrowKeys = val.ToBool(penv);
-            return true;
-        }
-        else if (name == "disableFocusRolloverEvent")
-        {
-            proot->DisableFocusRolloverEvent = val.ToBool(penv);
-            return true;
-        }
-        else if (name == "disableFocusKeys")
-        {
-            proot->DisableFocusKeys = val.ToBool(penv);
-            return true;
-        }
-        else if (name == "modalClip")
-        {
-            GFxASCharacter *pch = val.ToASCharacter(penv);
-            if (pch && pch->GetObjectType() == Object_Sprite)
-                proot->SetModalClip(static_cast<GFxSprite *>(pch));
-            else
-                proot->SetModalClip(NULL);
-            return true;
-        }
-    }
-    return GASObject::SetMember(penv, name, val, flags);
 }
 
 #pragma inline_depth()

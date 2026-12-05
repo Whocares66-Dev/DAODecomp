@@ -399,26 +399,6 @@ void GASRectangleProto::Union(const GASFnCall &fn)
     }
 }
 
-// FUNCTION: 0x009A8470
-GASRectangleProto::GASRectangleProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)
-    : GASPrototype<GASRectangleObject>(psc, prototype, constructor)
-{
-    for (int i = 0; FunctionTable[i].Name; ++i)
-    {
-        GASRectangleObject::SetMemberRaw(
-            psc, psc->CreateConstString(FunctionTable[i].Name),
-            GASFunctionRef(*new GASCFunctionObject(psc, prototype, FunctionTable[i].Function)),
-            GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_ReadOnly);
-    }
-    SetMemberRaw(psc, psc->CreateConstString("left"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
-    SetMemberRaw(psc, psc->CreateConstString("top"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
-    SetMemberRaw(psc, psc->CreateConstString("right"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
-    SetMemberRaw(psc, psc->CreateConstString("bottom"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
-    SetMemberRaw(psc, psc->CreateConstString("topLeft"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
-    SetMemberRaw(psc, psc->CreateConstString("bottomRight"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
-    SetMemberRaw(psc, psc->CreateConstString("size"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
-}
-
 // FUNCTION: 0x009A8030
 void GASRectangleProto::GlobalCtor(const GASFnCall &fn)
 {
@@ -444,6 +424,26 @@ void GASRectangleProto::GlobalCtor(const GASFnCall &fn)
         }
         object->SetProperties(fn.Env->GetSC(), values);
     }
+}
+
+// FUNCTION: 0x009A8470
+GASRectangleProto::GASRectangleProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASRectangleObject>(psc, prototype, constructor)
+{
+    for (int i = 0; FunctionTable[i].Name; ++i)
+    {
+        GASRectangleObject::SetMemberRaw(
+            psc, psc->CreateConstString(FunctionTable[i].Name),
+            GASFunctionRef(*new GASCFunctionObject(psc, prototype, FunctionTable[i].Function)),
+            GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_ReadOnly);
+    }
+    SetMemberRaw(psc, psc->CreateConstString("left"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("top"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("right"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("bottom"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("topLeft"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("bottomRight"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
+    SetMemberRaw(psc, psc->CreateConstString("size"), GASValue(0), GASPropFlags::PropFlag_DontDelete);
 }
 
 // FUNCTION: 0x009A8390 GASPrototype<GASRectangleObject,GASEnvironment>::~GASPrototype

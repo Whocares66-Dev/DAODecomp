@@ -831,58 +831,6 @@ static __forceinline D3DMULTISAMPLE_TYPE &SampleAt(std::vector<D3DMULTISAMPLE_TY
     return ECBase::ECDynArray<D3DMULTISAMPLE_TYPE>::s_default;
 }
 
-// FUNCTION: 0x008678E0
-Graphics::ExternalDeviceCaps *D3DGraphicsDriverManager::BuildExternalDeviceCaps()
-{
-    Graphics::ExternalDeviceCaps *c = &caps;
-    c->multisampleTypes.Clear(false);
-    c->displayModes.Clear(false);
-    c->maxAnisotropy = 0;
-    caps.maxAnisotropy = driver->GetCapabilities()->GetMaxAnisotropy();
-    if (enumeration != 0)
-    {
-        for (unsigned ai = 0; ai < enumeration->adapterInfoList.size(); ai++)
-        {
-            D3DDisplaySettings *settings = driver->parameterCopy;
-            if (settings->adapterOrdinal == enumeration->adapterInfoList[ai]->AdapterOrdinal)
-            {
-                unsigned n = enumeration->adapterInfoList[ai]->displayModeList.size();
-                for (unsigned j = 0; j < n; j++)
-                {
-                    DisplayModeEntry b;
-                    b.width = enumeration->adapterInfoList[ai]->displayModeList[j].Width;
-                    b.height = enumeration->adapterInfoList[ai]->displayModeList[j].Height;
-                    b.refreshRate = enumeration->adapterInfoList[ai]->displayModeList[j].RefreshRate;
-                    caps.displayModes.push_back(b);
-                }
-            }
-        }
-        std::vector<D3DMULTISAMPLE_TYPE> ms(enumeration->adapterInfoList[bestAdapterIndex]
-                                                ->deviceInfoList[bestDeviceIndex]
-                                                ->combos[bestComboIndex]
-                                                ->multiSampleTypeList);
-        for (unsigned i = 0; i < ms.size(); i++)
-        {
-            switch ((unsigned)SampleAt(ms, i))
-            {
-#define CASE(n)                                                                                                        \
-    case n: {                                                                                                          \
-        unsigned v = n;                                                                                                \
-        caps.multisampleTypes.push_back(v);                                                                            \
-        break;                                                                                                         \
-    }
-                CASE(0)
-                CASE(2)
-                CASE(3)
-                CASE(4)
-                CASE(5) CASE(6) CASE(7) CASE(8) CASE(9) CASE(10) CASE(11) CASE(12) CASE(13) CASE(14) CASE(15) CASE(16)
-#undef CASE
-            }
-        }
-    }
-    return c;
-}
-
 // FUNCTION: 0x00865B40
 IDirect3DDevice9 *D3DGraphicsDriverManager::ResetDevice(HWND hwnd, CreationParameters *src, D3DGraphicsDriver *dev,
                                                         bool flag)
@@ -966,6 +914,58 @@ IDirect3DDevice9 *D3DGraphicsDriverManager::ResetDevice(HWND hwnd, CreationParam
     }
     delete p;
     return result;
+}
+
+// FUNCTION: 0x008678E0
+Graphics::ExternalDeviceCaps *D3DGraphicsDriverManager::BuildExternalDeviceCaps()
+{
+    Graphics::ExternalDeviceCaps *c = &caps;
+    c->multisampleTypes.Clear(false);
+    c->displayModes.Clear(false);
+    c->maxAnisotropy = 0;
+    caps.maxAnisotropy = driver->GetCapabilities()->GetMaxAnisotropy();
+    if (enumeration != 0)
+    {
+        for (unsigned ai = 0; ai < enumeration->adapterInfoList.size(); ai++)
+        {
+            D3DDisplaySettings *settings = driver->parameterCopy;
+            if (settings->adapterOrdinal == enumeration->adapterInfoList[ai]->AdapterOrdinal)
+            {
+                unsigned n = enumeration->adapterInfoList[ai]->displayModeList.size();
+                for (unsigned j = 0; j < n; j++)
+                {
+                    DisplayModeEntry b;
+                    b.width = enumeration->adapterInfoList[ai]->displayModeList[j].Width;
+                    b.height = enumeration->adapterInfoList[ai]->displayModeList[j].Height;
+                    b.refreshRate = enumeration->adapterInfoList[ai]->displayModeList[j].RefreshRate;
+                    caps.displayModes.push_back(b);
+                }
+            }
+        }
+        std::vector<D3DMULTISAMPLE_TYPE> ms(enumeration->adapterInfoList[bestAdapterIndex]
+                                                ->deviceInfoList[bestDeviceIndex]
+                                                ->combos[bestComboIndex]
+                                                ->multiSampleTypeList);
+        for (unsigned i = 0; i < ms.size(); i++)
+        {
+            switch ((unsigned)SampleAt(ms, i))
+            {
+#define CASE(n)                                                                                                        \
+    case n: {                                                                                                          \
+        unsigned v = n;                                                                                                \
+        caps.multisampleTypes.push_back(v);                                                                            \
+        break;                                                                                                         \
+    }
+                CASE(0)
+                CASE(2)
+                CASE(3)
+                CASE(4)
+                CASE(5) CASE(6) CASE(7) CASE(8) CASE(9) CASE(10) CASE(11) CASE(12) CASE(13) CASE(14) CASE(15) CASE(16)
+#undef CASE
+            }
+        }
+    }
+    return c;
 }
 } // namespace D3DDriver
 

@@ -67,6 +67,14 @@ void GASMovieClipLoaderProto::UnloadClip(const GASFnCall &fn)
     }
 }
 
+// FUNCTION: 0x009BB4D0
+void GASMovieClipLoader::NotifyOnLoadInit(GASEnvironment *env, GFxASCharacter *target)
+{
+    env->Push(target);
+    GASAsBroadcaster::BroadcastMessage(env, this, env->CreateConstString("onLoadInit"), 1, env->GetTopIndex());
+    env->Drop(1);
+}
+
 // FUNCTION: 0x009BB590
 void GASMovieClipLoaderProto::GetProgress(const GASFnCall &fn)
 {
@@ -86,22 +94,6 @@ void GASMovieClipLoaderProto::GetProgress(const GASFnCall &fn)
         }
         fn.Result->SetAsObject(progress);
     }
-}
-
-// FUNCTION: 0x009BB4D0
-void GASMovieClipLoader::NotifyOnLoadInit(GASEnvironment *env, GFxASCharacter *target)
-{
-    env->Push(target);
-    GASAsBroadcaster::BroadcastMessage(env, this, env->CreateConstString("onLoadInit"), 1, env->GetTopIndex());
-    env->Drop(1);
-}
-
-// FUNCTION: 0x009BC000
-GASMovieClipLoaderProto::GASMovieClipLoaderProto(GASStringContext *context, GASObject *prototype,
-                                                 const GASFunctionRef &constructor)
-    : GASPrototype<GASMovieClipLoader>(context, prototype, constructor)
-{
-    InitFunctionMembers(context, g_gasMovieClipLoaderFunctionTable, prototype);
 }
 
 // FUNCTION: 0x009BBCD0
@@ -132,6 +124,14 @@ void GASMovieClipLoader::NotifyOnLoadProgress(GASEnvironment *penv, GFxASCharact
     penv->Push(ptarget);
     GASAsBroadcaster::BroadcastMessage(penv, this, penv->CreateConstString("onLoadProgress"), 3, penv->GetTopIndex());
     penv->Drop3();
+}
+
+// FUNCTION: 0x009BC000
+GASMovieClipLoaderProto::GASMovieClipLoaderProto(GASStringContext *context, GASObject *prototype,
+                                                 const GASFunctionRef &constructor)
+    : GASPrototype<GASMovieClipLoader>(context, prototype, constructor)
+{
+    InitFunctionMembers(context, g_gasMovieClipLoaderFunctionTable, prototype);
 }
 
 // FUNCTION: 0x009BB230 std::ghash<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::get

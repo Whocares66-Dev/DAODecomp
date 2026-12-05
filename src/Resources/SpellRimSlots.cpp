@@ -72,21 +72,6 @@ void __cdecl SpellRimSlots::WaitForTemplateRim(void *name)
     }
 }
 
-// From src/Resources/0x00706EF0_SpellRimSlots_ReleaseById.cpp
-// FUNCTION: 0x00706EF0
-void __cdecl SpellRimSlots::ReleaseById(unsigned int id)
-{
-    for (unsigned int i = 0; i < 9; ++i)
-    {
-        if (FormPackage::s_slots[i].abilityId == (int)id && FormPackage::s_slots[i].templateName.size() == 0 &&
-            FormPackage::s_slots[i].loaded)
-        {
-            RimRefCount::Release(&FormPackage::s_slots[i].rimName);
-            return;
-        }
-    }
-}
-
 extern WStringMap<int> g_rimRefCounts;
 
 static __forceinline const ECBase::ECString &RimKey(const WStringMap<int> &m, const WStringMap<int>::Iterator &i)
@@ -134,3 +119,18 @@ void __cdecl ReleaseAll()
 }
 
 } // namespace SpellRimSlots
+
+// From src/Resources/0x00706EF0_SpellRimSlots_ReleaseById.cpp
+// FUNCTION: 0x00706EF0
+void __cdecl SpellRimSlots::ReleaseById(unsigned int id)
+{
+    for (unsigned int i = 0; i < 9; ++i)
+    {
+        if (FormPackage::s_slots[i].abilityId == (int)id && FormPackage::s_slots[i].templateName.size() == 0 &&
+            FormPackage::s_slots[i].loaded)
+        {
+            RimRefCount::Release(&FormPackage::s_slots[i].rimName);
+            return;
+        }
+    }
+}

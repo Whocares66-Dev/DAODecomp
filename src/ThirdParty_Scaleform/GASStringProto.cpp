@@ -138,6 +138,30 @@ void GASStringProto::StringLastIndexOf(const GASFnCall &fn)
     fn.Result->SetInt(lastFound);
 }
 
+// FUNCTION: 0x009B4790
+GASString GASStringProto::StringSubstring(const GASString &str, int start, int length)
+{
+    if (length == 0)
+        return str.GetManager()->CreateEmptyString();
+    if (start < 0)
+        start = 0;
+    int strLength = (int)str.GetLength();
+    if (start >= strLength)
+        return str.GetManager()->CreateEmptyString();
+    if (length < 0 || start + length > strLength)
+        length = strLength - start;
+    return str.Substring(start, start + length);
+}
+
+// FUNCTION: 0x009B4810
+GASString GASStringProto::CreateStringFromCStr(GASStringContext *psc, const char *start, const char *end)
+{
+    int len = !end ? (int)strlen(start) : (int)(end - start);
+    if (len > 0)
+        return psc->CreateString(start, len);
+    return psc->GetBuiltin(GASBuiltin_empty_);
+}
+
 // FUNCTION: 0x009B4870
 void GASStringProto::StringSubstr(const GASFnCall &fn)
 {
@@ -375,30 +399,6 @@ GASStringProto::GASStringProto(GASStringContext *sc, GASObject *prototype, const
     : GASPrototype<GASStringObject>(sc, prototype, constructor)
 {
     InitFunctionMembers(sc, g_gasStringFunctionTable, prototype);
-}
-
-// FUNCTION: 0x009B4790
-GASString GASStringProto::StringSubstring(const GASString &str, int start, int length)
-{
-    if (length == 0)
-        return str.GetManager()->CreateEmptyString();
-    if (start < 0)
-        start = 0;
-    int strLength = (int)str.GetLength();
-    if (start >= strLength)
-        return str.GetManager()->CreateEmptyString();
-    if (length < 0 || start + length > strLength)
-        length = strLength - start;
-    return str.Substring(start, start + length);
-}
-
-// FUNCTION: 0x009B4810
-GASString GASStringProto::CreateStringFromCStr(GASStringContext *psc, const char *start, const char *end)
-{
-    int len = !end ? (int)strlen(start) : (int)(end - start);
-    if (len > 0)
-        return psc->CreateString(start, len);
-    return psc->GetBuiltin(GASBuiltin_empty_);
 }
 
 const GASNameFunction g_gasStringFunctionTable[] = {{"charAt", &GASStringProto::StringCharAt},

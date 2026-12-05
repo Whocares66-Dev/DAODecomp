@@ -1239,6 +1239,104 @@ void ScriptDebugger::SendStringLists()
     }
 }
 
+// FUNCTION: 0x00A3FF30
+void ScriptDebugger::SendSource(ECBase::ECString name, int currentLine)
+{
+    if (text == L"")
+    {
+        SendStringLists();
+    }
+    if (name != &text)
+    {
+        int n = 4;
+        buf10[0] = 'G';
+        buf10[1] = '1';
+        buf10[2] = 'C';
+        buf10[3] = 'e';
+        CVirtualMachine *vm = owner;
+        sendLength = n;
+        vm->implementer->SendToDebugger(buf10, n);
+        buf10[0] = 'G';
+        buf10[1] = '1';
+        buf10[2] = 'N';
+        buf10[3] = 'e';
+        vm = owner;
+        sendLength = n;
+        vm->implementer->SendToDebugger(buf10, n);
+
+        char *sourceText;
+        int lineNumber;
+        unsigned int nextPos;
+        unsigned int total;
+        {
+            unsigned int size;
+            reinterpret_cast<ScriptDebugger *>(&res)->LoadResource(&name, &sourceText, &size, owner);
+            total = size;
+        }
+        lineNumber = 0;
+        nextPos = 0;
+        unsigned int pos = 0;
+        if (total > 0)
+        {
+            do
+            {
+                unsigned int lineEnd;
+                FindLineEnd(sourceText, total, pos, &lineEnd, 0);
+                unsigned int len = lineEnd - pos;
+                if (len >= 0xff0)
+                {
+                    len = 0xff0;
+                }
+                buf10[0] = 'G';
+                int line = lineNumber + 1;
+                buf10[1] = '1';
+                buf10[2] = 'L';
+                buf10[3] = 'i';
+                buf10[4] = (char)((unsigned int)line >> 24);
+                buf10[5] = (char)(line >> 16);
+                buf10[6] = (char)(line >> 8);
+                buf10[7] = (char)line;
+                lineNumber = line;
+                buf10[8] = 's';
+                buf10[9] = (char)(len >> 24);
+                buf10[10] = (char)(len >> 16);
+                buf10[11] = (char)(len >> 8);
+                buf10[12] = (char)len;
+                const char *from = sourceText + pos;
+                memcpy(buf10 + 0xd, from, len);
+                buf10[0xd + len] = 'e';
+                vm = owner;
+                len = len + 0xe;
+                sendLength = len;
+                vm->implementer->SendToDebugger(buf10, len);
+                FindLineEnd(sourceText, total, pos, &nextPos, 1);
+                pos = nextPos;
+            } while (pos < total);
+        }
+        res.Release();
+        text = name;
+        buf10[0] = 'G';
+        buf10[1] = '1';
+        buf10[2] = 'U';
+        buf10[3] = 'e';
+        vm = owner;
+        sendLength = n;
+        vm->implementer->SendToDebugger(buf10, n);
+    }
+    buf10[0] = 'G';
+    buf10[1] = '1';
+    buf10[2] = 'D';
+    buf10[3] = 'i';
+    buf10[4] = (char)((unsigned int)currentLine >> 24);
+    buf10[5] = (char)(currentLine >> 16);
+    buf10[6] = (char)(currentLine >> 8);
+    buf10[7] = (char)currentLine;
+    buf10[8] = 'e';
+    CVirtualMachine *last = owner;
+    sendLength = 9;
+    last->implementer->SendToDebugger(buf10, 9);
+}
+
 // FUNCTION: 0x00A40210
 int ScriptDebugger::SelectFrame(int frame, int mode)
 {
@@ -1392,104 +1490,6 @@ done:
 success:
     *pos = offset + 4;
     return 0;
-}
-
-// FUNCTION: 0x00A3FF30
-void ScriptDebugger::SendSource(ECBase::ECString name, int currentLine)
-{
-    if (text == L"")
-    {
-        SendStringLists();
-    }
-    if (name != &text)
-    {
-        int n = 4;
-        buf10[0] = 'G';
-        buf10[1] = '1';
-        buf10[2] = 'C';
-        buf10[3] = 'e';
-        CVirtualMachine *vm = owner;
-        sendLength = n;
-        vm->implementer->SendToDebugger(buf10, n);
-        buf10[0] = 'G';
-        buf10[1] = '1';
-        buf10[2] = 'N';
-        buf10[3] = 'e';
-        vm = owner;
-        sendLength = n;
-        vm->implementer->SendToDebugger(buf10, n);
-
-        char *sourceText;
-        int lineNumber;
-        unsigned int nextPos;
-        unsigned int total;
-        {
-            unsigned int size;
-            reinterpret_cast<ScriptDebugger *>(&res)->LoadResource(&name, &sourceText, &size, owner);
-            total = size;
-        }
-        lineNumber = 0;
-        nextPos = 0;
-        unsigned int pos = 0;
-        if (total > 0)
-        {
-            do
-            {
-                unsigned int lineEnd;
-                FindLineEnd(sourceText, total, pos, &lineEnd, 0);
-                unsigned int len = lineEnd - pos;
-                if (len >= 0xff0)
-                {
-                    len = 0xff0;
-                }
-                buf10[0] = 'G';
-                int line = lineNumber + 1;
-                buf10[1] = '1';
-                buf10[2] = 'L';
-                buf10[3] = 'i';
-                buf10[4] = (char)((unsigned int)line >> 24);
-                buf10[5] = (char)(line >> 16);
-                buf10[6] = (char)(line >> 8);
-                buf10[7] = (char)line;
-                lineNumber = line;
-                buf10[8] = 's';
-                buf10[9] = (char)(len >> 24);
-                buf10[10] = (char)(len >> 16);
-                buf10[11] = (char)(len >> 8);
-                buf10[12] = (char)len;
-                const char *from = sourceText + pos;
-                memcpy(buf10 + 0xd, from, len);
-                buf10[0xd + len] = 'e';
-                vm = owner;
-                len = len + 0xe;
-                sendLength = len;
-                vm->implementer->SendToDebugger(buf10, len);
-                FindLineEnd(sourceText, total, pos, &nextPos, 1);
-                pos = nextPos;
-            } while (pos < total);
-        }
-        res.Release();
-        text = name;
-        buf10[0] = 'G';
-        buf10[1] = '1';
-        buf10[2] = 'U';
-        buf10[3] = 'e';
-        vm = owner;
-        sendLength = n;
-        vm->implementer->SendToDebugger(buf10, n);
-    }
-    buf10[0] = 'G';
-    buf10[1] = '1';
-    buf10[2] = 'D';
-    buf10[3] = 'i';
-    buf10[4] = (char)((unsigned int)currentLine >> 24);
-    buf10[5] = (char)(currentLine >> 16);
-    buf10[6] = (char)(currentLine >> 8);
-    buf10[7] = (char)currentLine;
-    buf10[8] = 'e';
-    CVirtualMachine *last = owner;
-    sendLength = 9;
-    last->implementer->SendToDebugger(buf10, 9);
 }
 
 // FUNCTION: 0x00A406D0

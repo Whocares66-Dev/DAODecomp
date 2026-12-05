@@ -21,15 +21,6 @@ inline __declspec(noinline) GPtr<GFxASCharacter> GFxMouseState::GetActiveEntity(
 extern GPtr<GFxASCharacter> (GFxMouseState::*const EmitGFxMouseState_GetActiveEntity)() =
     &GFxMouseState::GetActiveEntity;
 
-// FUNCTION: 0x00952150
-void GFxMouseState::SetActiveEntity(GFxASCharacter *pent)
-{
-    PrevTopmostEntity = TopmostEntity;
-    PrevTopmostEntityIsNull = TopmostEntityIsNull;
-    TopmostEntity = pent;
-    TopmostEntityIsNull = (pent == 0);
-}
-
 // The entity under the mouse changed, or it is gone without having been cleared.
 // FUNCTION: 0x0094F280
 bool GFxMouseState::IsTopmostEntityChanged()
@@ -38,4 +29,13 @@ bool GFxMouseState::IsTopmostEntityChanged()
     GPtr<GFxASCharacter> prevTopmost = PrevTopmostEntity;
     return !(curTopmost == prevTopmost && (curTopmost || TopmostEntityIsNull) &&
              (prevTopmost || PrevTopmostEntityIsNull));
+}
+
+// FUNCTION: 0x00952150
+void GFxMouseState::SetActiveEntity(GFxASCharacter *pent)
+{
+    PrevTopmostEntity = TopmostEntity;
+    PrevTopmostEntityIsNull = TopmostEntityIsNull;
+    TopmostEntity = pent;
+    TopmostEntityIsNull = (pent == 0);
 }

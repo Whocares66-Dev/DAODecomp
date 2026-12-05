@@ -1,3 +1,4 @@
+#include <iosfwd>
 #include <new>
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 #include "OC3Ent/Face/FxArchive.h"
@@ -89,9 +90,6 @@ OC3Ent::Face::FxString &OC3Ent::Face::FxString::operator=(const FxString &source
     return *this;
 }
 
-// Keep comparisons out of line as in the FaceFX library.
-#pragma function(memcmp)
-
 // FUNCTION: 0x00A08D30
 bool FUN_00A08D30(OC3Ent::Face::FxString &a, OC3Ent::Face::FxString &b)
 {
@@ -121,7 +119,7 @@ bool FUN_00A08D30(OC3Ent::Face::FxString &a, OC3Ent::Face::FxString &b)
             OC3Ent::Face::FxFree(old, capacity);
         }
         a.buf.data[a.buf.length] = 0;
-        return !memcmp(a.buf.data, data, (volatile unsigned &)count);
+        return !std::char_traits<char>::compare(a.buf.data, data, (volatile unsigned &)count);
     }
     return false;
 }
@@ -144,7 +142,7 @@ bool OC3Ent::Face::operator==(const OC3Ent::Face::FxString &lhs, const char *tex
             OC3Ent::Face::FxFree(old, size);
         }
         value.buf.data[value.buf.length] = 0;
-        return memcmp(value.buf.data, text, count) == 0;
+        return std::char_traits<char>::compare(value.buf.data, text, count) == 0;
     }
     return false;
 }

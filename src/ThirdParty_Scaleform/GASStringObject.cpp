@@ -22,18 +22,6 @@ GASValue GASStringObject::GetValue() const
 
 // FUNCTION: 0x009B5660 GASStringObject::~GASStringObject
 
-// FUNCTION: 0x009B56C0
-GASStringObject::GASStringObject(GASEnvironment *env) : GASObject(), Value(env->GetBuiltin(GASBuiltin_empty_))
-{
-    commonInit(env);
-}
-
-// FUNCTION: 0x009B4C10
-void GASStringObject::commonInit(GASEnvironment *penv)
-{
-    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_String));
-}
-
 // The length of the string unless the object carries a length member of its own.
 // FUNCTION: 0x009B41E0
 bool GASStringObject::GetMemberRaw(GASStringContext *psc, const GASString &name, GASValue *val)
@@ -47,4 +35,16 @@ bool GASStringObject::GetMemberRaw(GASStringContext *psc, const GASString &name,
     if (GASObject::GetMemberRaw(psc, name, val))
         return true;
     return false;
+}
+
+// FUNCTION: 0x009B4C10
+void GASStringObject::commonInit(GASEnvironment *penv)
+{
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_String));
+}
+
+// FUNCTION: 0x009B56C0
+GASStringObject::GASStringObject(GASEnvironment *env) : GASObject(), Value(env->GetBuiltin(GASBuiltin_empty_))
+{
+    commonInit(env);
 }

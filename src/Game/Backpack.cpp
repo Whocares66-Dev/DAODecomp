@@ -47,15 +47,15 @@ Backpack::~Backpack()
 
 // From src/Game/0x0080D220_Backpack_Backpack.cpp
 
-// FUNCTION: 0x0080D220
-Backpack::Backpack(unsigned int owner, unsigned int arg2, unsigned int arg3) : ListItemLocation(owner)
-{
-}
-
 // FUNCTION: 0x0080D1A0
 void Backpack::OnItemAdded(void *)
 {
     dirty = true;
+}
+
+// FUNCTION: 0x0080D220
+Backpack::Backpack(unsigned int owner, unsigned int arg2, unsigned int arg3) : ListItemLocation(owner)
+{
 }
 
 // the exe shares this body with the other items-changed hooks (0x0080D1A0): it marks the list dirty

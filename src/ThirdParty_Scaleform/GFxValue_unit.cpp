@@ -144,6 +144,27 @@ void GASValue::ConvertToString(GASEnvironment *pEnvArg)
     V.pStringNode->AddRef();
 }
 
+// FUNCTION: 0x00983070
+bool GASValue::GetPropertyValue(GASEnvironment *envArg, GASObjectInterface *thisArg, GASValue *valueArg) const
+{
+    if (IsProperty() && envArg)
+    {
+        if (!V.pProperty->GetterMethod.IsNull())
+        {
+            GASValue resultVar;
+            V.pProperty->GetterMethod.Invoke(GASFnCall(&resultVar, thisArg, envArg, 0, 0));
+            *valueArg = resultVar;
+            return true;
+        }
+        else
+        {
+            if (envArg->IsVerboseActionErrors())
+                envArg->LogScriptError("Error: getter method is null.");
+        }
+    }
+    return false;
+}
+
 // FUNCTION: 0x00983E70
 void GASValue::SetAsCharacterHandle(GFxCharacterHandle *charArg)
 {
@@ -172,27 +193,6 @@ void GASValue::SetAsFunction(const GASFunctionRefBase &funcArg)
         T.Type = FUNCTION;
         V.FunctionValue.Init(funcArg);
     }
-}
-
-// FUNCTION: 0x00983070
-bool GASValue::GetPropertyValue(GASEnvironment *envArg, GASObjectInterface *thisArg, GASValue *valueArg) const
-{
-    if (IsProperty() && envArg)
-    {
-        if (!V.pProperty->GetterMethod.IsNull())
-        {
-            GASValue resultVar;
-            V.pProperty->GetterMethod.Invoke(GASFnCall(&resultVar, thisArg, envArg, 0, 0));
-            *valueArg = resultVar;
-            return true;
-        }
-        else
-        {
-            if (envArg->IsVerboseActionErrors())
-                envArg->LogScriptError("Error: getter method is null.");
-        }
-    }
-    return false;
 }
 
 GFxLog *GASFnCall::GetLog() const

@@ -233,41 +233,6 @@ bool GFxMorphCharacterDef::DefPointTestLocal(const GPointF &pt, bool testShape, 
     return cs.PointInShape(pt.x, pt.y, false);
 }
 
-// Builds the mesh set's geometry from the morph's current paths.
-// FUNCTION: 0x0095CF80
-void GFxMorphCharacterDef::vf21_0095CF80(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &context,
-                                         GFxScale9GridInfo *s9g)
-{
-    GCompoundShape cs;
-    cs.SetCurveTolerance(tolerance);
-    cs.SetNonZeroFill((shape.Flags2C >> 3) & 1);
-    if (shape.Flags2C & 0x10)
-        mesh->SetShapeBounds(shape.Bound, shape.vf15_00948960());
-    if (s9g)
-    {
-        s9g->Compute();
-        if (shape.Flags2C & 0x10)
-            mesh->SetShapeBounds(s9g->AdjustBounds(shape.Bound), shape.vf15_00948960());
-    }
-    GTL::garray<Path> &paths = Paths;
-    for (UPInt i = 0, n = paths.size(); i < n; ++i)
-    {
-        if (paths[i].NewShape)
-        {
-            shape.TessellateImpl(mesh, &cs, context, s9g);
-            cs.RemoveAll();
-        }
-        else
-            paths[i].AddForTessellation(&cs);
-    }
-    shape.TessellateImpl(mesh, &cs, context, s9g);
-    if (s9g && s9g->ImgAdjustments.size())
-    {
-        s9g->ComputeImgAdjustMatrices();
-        mesh->SetImgAdjustMatrices(s9g->ImgAdjustments);
-    }
-}
-
 // FUNCTION: 0x0095C640
 void GFxMorphCharacterDef::vf11_00948CD0(GRectF *bounds) const
 {
@@ -375,6 +340,41 @@ void GFxMorphCharacterDef::ReadMorphFillStyle(GFxLoadProcess *load, GFxTagType t
         end.pImage = start.pImage;
         stream->ReadMatrix(&start.ImageMatrix);
         stream->ReadMatrix(&end.ImageMatrix);
+    }
+}
+
+// Builds the mesh set's geometry from the morph's current paths.
+// FUNCTION: 0x0095CF80
+void GFxMorphCharacterDef::vf21_0095CF80(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &context,
+                                         GFxScale9GridInfo *s9g)
+{
+    GCompoundShape cs;
+    cs.SetCurveTolerance(tolerance);
+    cs.SetNonZeroFill((shape.Flags2C >> 3) & 1);
+    if (shape.Flags2C & 0x10)
+        mesh->SetShapeBounds(shape.Bound, shape.vf15_00948960());
+    if (s9g)
+    {
+        s9g->Compute();
+        if (shape.Flags2C & 0x10)
+            mesh->SetShapeBounds(s9g->AdjustBounds(shape.Bound), shape.vf15_00948960());
+    }
+    GTL::garray<Path> &paths = Paths;
+    for (UPInt i = 0, n = paths.size(); i < n; ++i)
+    {
+        if (paths[i].NewShape)
+        {
+            shape.TessellateImpl(mesh, &cs, context, s9g);
+            cs.RemoveAll();
+        }
+        else
+            paths[i].AddForTessellation(&cs);
+    }
+    shape.TessellateImpl(mesh, &cs, context, s9g);
+    if (s9g && s9g->ImgAdjustments.size())
+    {
+        s9g->ComputeImgAdjustMatrices();
+        mesh->SetImgAdjustMatrices(s9g->ImgAdjustments);
     }
 }
 

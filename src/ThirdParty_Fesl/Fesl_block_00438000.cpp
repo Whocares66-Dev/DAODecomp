@@ -14,9 +14,8 @@
 #include <EASTL/string.h>
 #include <EASTL/vector.h>
 #include <EASTL/vector_map.h>
+#include <iosfwd>
 #include <string.h>
-
-#pragma function(memcmp)
 
 typedef Fesl::AwardResultMapImpl<Fesl::AchievementGrant> AwardResults;
 typedef AwardResults::Map::base_type::base_type ErrorTree;
@@ -43,7 +42,7 @@ template <> bool eastl::operator<(const eastl::string &a, const eastl::string &b
     const char *left = a.begin();
     int leftLength = a.end() - left;
     int rightLength = b.end() - right;
-    unsigned result = (unsigned)memcmp(left, right, eastl::min_alt(leftLength, rightLength));
+    unsigned result = (unsigned)std::char_traits<char>::compare(left, right, eastl::min_alt(leftLength, rightLength));
     if (result == 0)
     {
         if (leftLength < rightLength)
@@ -90,7 +89,7 @@ DefinitionIterator eastl::lower_bound(DefinitionIterator first, DefinitionIterat
             DefinitionIterator middle = first + half;
             const char *name = middle->first.begin();
             int nameLength = middle->first.end() - name;
-            int result = memcmp(name, key, eastl::min_alt(nameLength, keyLength));
+            int result = std::char_traits<char>::compare(name, key, eastl::min_alt(nameLength, keyLength));
             if (result == 0)
                 result = nameLength < keyLength ? -1 : (nameLength > keyLength ? 1 : 0);
             if (result < 0)

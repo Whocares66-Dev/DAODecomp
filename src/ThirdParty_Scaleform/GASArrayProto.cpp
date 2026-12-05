@@ -59,6 +59,13 @@ inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &className, i
     return *OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
 }
 
+// FUNCTION: 0x009B6050
+void GASArrayObject::Reverse()
+{
+    for (int lo = 0, hi = (int)Elements.size() - 1; lo < hi; ++lo, --hi)
+        GTL::gswap(Elements[lo], Elements[hi]);
+}
+
 // FUNCTION: 0x009B6080
 void GASArrayProto::join(const GASFnCall &fn)
 {
@@ -75,13 +82,6 @@ void GASArrayProto::join(const GASFnCall &fn)
         retVal = pThis->JoinToString(fn.Env, sa.ToCStr());
     }
     fn.Result->SetString(fn.Env->CreateString(retVal));
-}
-
-// FUNCTION: 0x009B6050
-void GASArrayObject::Reverse()
-{
-    for (int lo = 0, hi = (int)Elements.size() - 1; lo < hi; ++lo, --hi)
-        GTL::gswap(Elements[lo], Elements[hi]);
 }
 
 // FUNCTION: 0x009B6160

@@ -6,6 +6,25 @@
 
 void EmptyNativeConstructor(const GASFnCall &fn);
 
+// FUNCTION: 0x009CAB10
+GASImeCtorFunction::GASImeCtorFunction(GASStringContext *psc) : GASCFunctionObject(GASObjectProto::GlobalCtor)
+{
+    GASObjectInterface *pobj = this;
+    GASAsBroadcaster::Initialize(psc, pobj);
+    for (int i = 0; StaticFunctionTable[i].Name; ++i)
+    {
+        pobj->SetConstMemberRaw(psc, StaticFunctionTable[i].Name, GASValue(StaticFunctionTable[i].Function),
+                                GASPropFlags::PropFlag_ReadOnly | GASPropFlags::PropFlag_DontDelete |
+                                    GASPropFlags::PropFlag_DontEnum);
+    }
+    for (int i = 0; ConversionModes[i].Name; ++i)
+    {
+        pobj->SetMemberRaw(psc, psc->CreateConstString(ConversionModes[i].Name), GASValue(ConversionModes[i].Number),
+                           GASPropFlags::PropFlag_ReadOnly | GASPropFlags::PropFlag_DontDelete |
+                               GASPropFlags::PropFlag_DontEnum);
+    }
+}
+
 // FUNCTION: 0x009CAC90
 void GASImeCtorFunction::getConversionMode(const GASFnCall &fn)
 {
@@ -72,25 +91,6 @@ void GASImeCtorFunction::getEnabled(const GASFnCall &fn)
             result->V.BooleanValue = enabled;
             result->T.Type = GASValue::BOOLEAN;
         }
-    }
-}
-
-// FUNCTION: 0x009CAB10
-GASImeCtorFunction::GASImeCtorFunction(GASStringContext *psc) : GASCFunctionObject(GASObjectProto::GlobalCtor)
-{
-    GASObjectInterface *pobj = this;
-    GASAsBroadcaster::Initialize(psc, pobj);
-    for (int i = 0; StaticFunctionTable[i].Name; ++i)
-    {
-        pobj->SetConstMemberRaw(psc, StaticFunctionTable[i].Name, GASValue(StaticFunctionTable[i].Function),
-                                GASPropFlags::PropFlag_ReadOnly | GASPropFlags::PropFlag_DontDelete |
-                                    GASPropFlags::PropFlag_DontEnum);
-    }
-    for (int i = 0; ConversionModes[i].Name; ++i)
-    {
-        pobj->SetMemberRaw(psc, psc->CreateConstString(ConversionModes[i].Name), GASValue(ConversionModes[i].Number),
-                           GASPropFlags::PropFlag_ReadOnly | GASPropFlags::PropFlag_DontDelete |
-                               GASPropFlags::PropFlag_DontEnum);
     }
 }
 

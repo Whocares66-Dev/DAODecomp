@@ -122,6 +122,12 @@ struct GWaitable_SingleWaitData
     GEvent *pEvent;
 };
 
+// FUNCTION: 0x004172C0
+GAcquireInterface *GWaitable::GetAcquireInterface()
+{
+    return GDefaultAcquireInterface::GetDefaultAcquireInterface();
+}
+
 // FUNCTION: 0x00417BA0
 void GWaitable_SingleWaitHandler(void *pdata)
 {
@@ -172,12 +178,6 @@ bool GWaitable::Wait(UInt timeout)
 
     RemoveWaitHandler(GWaitable_SingleWaitHandler, &context);
     return result;
-}
-
-// FUNCTION: 0x004172C0
-GAcquireInterface *GWaitable::GetAcquireInterface()
-{
-    return GDefaultAcquireInterface::GetDefaultAcquireInterface();
 }
 
 // The exe serves these four and GWaitable::IsSignaled with one function (Stub::ReturnTrue 0x004137C0, folded).
@@ -253,6 +253,43 @@ GAcquireInterface_AcquireList::GAcquireInterface_AcquireList(GWaitable **pwaitLi
         pList[i] = pwaitList[i]->GetAcquireInterface();
 }
 
+// Acquires all or nothing: on a failure, cancels the acquisitions made so far.
+// FUNCTION: 0x00416E90
+bool GAcquireInterface_TryAcquireAll(GAcquireInterface **pacquireList, UInt waitCount)
+{
+    UInt i = 0;
+    for (; i < waitCount; i++)
+    {
+        if (!pacquireList[i]->TryAcquire())
+            break;
+    }
+    if (i == waitCount)
+    {
+        for (i = 0; i < waitCount; i++)
+            pacquireList[i]->TryAcquireCommit();
+        return 1;
+    }
+    while (i > 0)
+        pacquireList[--i]->TryAcquireCancel();
+    return 0;
+}
+
+// Acquires the first object that can be: returns its index, or -1.
+// FUNCTION: 0x00416F00
+SInt GAcquireInterface_TryAcquireOne(GWaitable **pwaitList, UInt waitCount)
+{
+    for (UInt i = 0; i < waitCount; i++)
+    {
+        GAcquireInterface *acquire = pwaitList[i]->GetAcquireInterface();
+        if (acquire->TryAcquire())
+        {
+            acquire->TryAcquireCommit();
+            return i;
+        }
+    }
+    return -1;
+}
+
 // FUNCTION: 0x004174D0
 bool GAcquireInterface_AcquireDesc::AddHandlers(GWaitable::WaitHandler handler)
 {
@@ -286,27 +323,6 @@ void GAcquireInterface_MultipleWaitHandler(void *pdata)
             return;
     }
     desc->pEvent->PulseEvent();
-}
-
-// Acquires all or nothing: on a failure, cancels the acquisitions made so far.
-// FUNCTION: 0x00416E90
-bool GAcquireInterface_TryAcquireAll(GAcquireInterface **pacquireList, UInt waitCount)
-{
-    UInt i = 0;
-    for (; i < waitCount; i++)
-    {
-        if (!pacquireList[i]->TryAcquire())
-            break;
-    }
-    if (i == waitCount)
-    {
-        for (i = 0; i < waitCount; i++)
-            pacquireList[i]->TryAcquireCommit();
-        return 1;
-    }
-    while (i > 0)
-        pacquireList[--i]->TryAcquireCancel();
-    return 0;
 }
 
 // FUNCTION: 0x00417D20
@@ -367,22 +383,6 @@ void GAcquireInterface_OneOfMultipleWaitHandler(void *pdata)
     }
 }
 
-// Acquires the first object that can be: returns its index, or -1.
-// FUNCTION: 0x00416F00
-SInt GAcquireInterface_TryAcquireOne(GWaitable **pwaitList, UInt waitCount)
-{
-    for (UInt i = 0; i < waitCount; i++)
-    {
-        GAcquireInterface *acquire = pwaitList[i]->GetAcquireInterface();
-        if (acquire->TryAcquire())
-        {
-            acquire->TryAcquireCommit();
-            return i;
-        }
-    }
-    return -1;
-}
-
 // FUNCTION: 0x00417F10
 SInt GAcquireInterface::AcquireOneOfMultipleObjects(GWaitable **pwaitList, UInt waitCount, UInt delay)
 {
@@ -430,19 +430,6 @@ SInt GAcquireInterface::AcquireOneOfMultipleObjects(GWaitable **pwaitList, UInt 
 
 // *** GEvent
 
-// FUNCTION: 0x00417710
-GEvent::GEvent(bool setInitially, bool multiWait) throw()
-    : GWaitable(multiWait), StateMutex(true, false), StateWaitCondition()
-{
-    State = setInitially;
-    Temporary = 0;
-}
-
-// FUNCTION: 0x00417760
-GEvent::~GEvent() throw()
-{
-}
-
 // FUNCTION: 0x00416F50
 bool GEvent::Wait(UInt delay)
 {
@@ -471,13 +458,35 @@ bool GEvent::Wait(UInt delay)
     return state;
 }
 
-// FUNCTION: 0x00418060
-void GEvent::SetEvent()
+// FUNCTION: 0x00416FD0
+void GEvent::ResetEvent()
+{
+    StateMutex.Lock();
+    State = false;
+    Temporary = false;
+    StateMutex.Unlock();
+}
+
+// FUNCTION: 0x00417710
+GEvent::GEvent(bool setInitially, bool multiWait) throw()
+    : GWaitable(multiWait), StateMutex(true, false), StateWaitCondition()
+{
+    State = setInitially;
+    Temporary = 0;
+}
+
+// FUNCTION: 0x00417760
+GEvent::~GEvent() throw()
+{
+}
+
+// FUNCTION: 0x00417790
+void GEvent::PulseEvent()
 {
     StateMutex.Lock();
     State = true;
-    Temporary = false;
-    StateWaitCondition.NotifyAll();
+    Temporary = true;
+    StateWaitCondition.Notify();
     HandlerArray *handlers = pHandlers;
     HandlerArray *held = 0;
     if (handlers)
@@ -493,22 +502,13 @@ void GEvent::SetEvent()
     }
 }
 
-// FUNCTION: 0x00416FD0
-void GEvent::ResetEvent()
-{
-    StateMutex.Lock();
-    State = false;
-    Temporary = false;
-    StateMutex.Unlock();
-}
-
-// FUNCTION: 0x00417790
-void GEvent::PulseEvent()
+// FUNCTION: 0x00418060
+void GEvent::SetEvent()
 {
     StateMutex.Lock();
     State = true;
-    Temporary = true;
-    StateWaitCondition.Notify();
+    Temporary = false;
+    StateWaitCondition.NotifyAll();
     HandlerArray *handlers = pHandlers;
     HandlerArray *held = 0;
     if (handlers)
@@ -642,6 +642,42 @@ bool GSemaphore::ObtainSemaphore(SInt count, UInt delay)
     return false;
 }
 
+// FUNCTION: 0x00417130
+SInt GSemaphore::operator++(SInt)
+{
+    ValueMutex.Lock();
+    while (Value >= MaxValue)
+        ValueWaitCondition.Wait(&ValueMutex, GFC_WAIT_INFINITE);
+    ++Value;
+    SInt value = Value;
+    ValueMutex.Unlock();
+    return value;
+}
+
+// FUNCTION: 0x00417180
+SInt GSemaphore::operator+=(SInt count)
+{
+    ValueMutex.Lock();
+    while (Value + count > MaxValue)
+        ValueWaitCondition.Wait(&ValueMutex, GFC_WAIT_INFINITE);
+    Value += count;
+    SInt value = Value;
+    ValueMutex.Unlock();
+    return value;
+}
+
+// FUNCTION: 0x004171D0
+bool GSemaphore::CanAcquire()
+{
+    return GetAvailable() > 0;
+}
+
+// FUNCTION: 0x004171F0
+bool GSemaphore::TryAcquire()
+{
+    return ObtainSemaphore(1, 0);
+}
+
 // FUNCTION: 0x00417870
 bool GSemaphore::ReleaseSemaphore(SInt count)
 {
@@ -664,18 +700,6 @@ bool GSemaphore::ReleaseSemaphore(SInt count)
     return true;
 }
 
-// FUNCTION: 0x00417130
-SInt GSemaphore::operator++(SInt)
-{
-    ValueMutex.Lock();
-    while (Value >= MaxValue)
-        ValueWaitCondition.Wait(&ValueMutex, GFC_WAIT_INFINITE);
-    ++Value;
-    SInt value = Value;
-    ValueMutex.Unlock();
-    return value;
-}
-
 // FUNCTION: 0x004178F0
 SInt GSemaphore::operator--(SInt)
 {
@@ -688,18 +712,6 @@ SInt GSemaphore::operator--(SInt)
     ValueMutex.Unlock();
     handlers.CallWaitHandlers();
     return Value;
-}
-
-// FUNCTION: 0x00417180
-SInt GSemaphore::operator+=(SInt count)
-{
-    ValueMutex.Lock();
-    while (Value + count > MaxValue)
-        ValueWaitCondition.Wait(&ValueMutex, GFC_WAIT_INFINITE);
-    Value += count;
-    SInt value = Value;
-    ValueMutex.Unlock();
-    return value;
 }
 
 // FUNCTION: 0x00417950
@@ -718,27 +730,9 @@ SInt GSemaphore::operator-=(SInt count)
     return Value;
 }
 
-// FUNCTION: 0x004171D0
-bool GSemaphore::CanAcquire()
-{
-    return GetAvailable() > 0;
-}
-
-// FUNCTION: 0x004171F0
-bool GSemaphore::TryAcquire()
-{
-    return ObtainSemaphore(1, 0);
-}
-
 bool GSemaphore::TryAcquireCommit()
 {
     return 1;
-}
-
-// FUNCTION: 0x004179C0
-bool GSemaphore::TryAcquireCancel()
-{
-    return ReleaseSemaphore(1);
 }
 
 // FUNCTION: 0x00417200
@@ -753,27 +747,13 @@ GAcquireInterface *GSemaphore::GetAcquireInterface()
     return this;
 }
 
+// FUNCTION: 0x004179C0
+bool GSemaphore::TryAcquireCancel()
+{
+    return ReleaseSemaphore(1);
+}
+
 // *** GSemaphoreWaitableIncrement
-
-// Passes a change of the semaphore on to the increment's own handlers.
-// FUNCTION: 0x004176A0
-void GSemaphoreWaitableIncrement_SemaphoreHandler(void *pdata)
-{
-    ((GSemaphoreWaitableIncrement *)pdata)->CallWaitHandlers();
-}
-
-// FUNCTION: 0x004179D0
-GSemaphoreWaitableIncrement::GSemaphoreWaitableIncrement(GSemaphore *psemaphore, SInt count) throw()
-    : GWaitable(1), pSemaphore(psemaphore), Count(count)
-{
-    psemaphore->AddWaitHandler(GSemaphoreWaitableIncrement_SemaphoreHandler, this);
-}
-
-// FUNCTION: 0x00417A20
-GSemaphoreWaitableIncrement::~GSemaphoreWaitableIncrement() throw()
-{
-    pSemaphore->RemoveWaitHandler(GSemaphoreWaitableIncrement_SemaphoreHandler, this);
-}
 
 // FUNCTION: 0x00417210
 bool GSemaphoreWaitableIncrement::CanAcquire()
@@ -797,20 +777,40 @@ bool GSemaphoreWaitableIncrement::TryAcquireCommit()
     return pSemaphore ? true : false;
 }
 
-// FUNCTION: 0x00417A50
-bool GSemaphoreWaitableIncrement::TryAcquireCancel()
-{
-    if (!pSemaphore)
-        return 0;
-    return pSemaphore->ReleaseSemaphore(Count);
-}
-
 // FUNCTION: 0x00417260
 bool GSemaphoreWaitableIncrement::IsSignaled() const
 {
     if (!pSemaphore)
         return 0;
     return pSemaphore->GetAvailable() >= Count;
+}
+
+// Passes a change of the semaphore on to the increment's own handlers.
+// FUNCTION: 0x004176A0
+void GSemaphoreWaitableIncrement_SemaphoreHandler(void *pdata)
+{
+    ((GSemaphoreWaitableIncrement *)pdata)->CallWaitHandlers();
+}
+
+// FUNCTION: 0x004179D0
+GSemaphoreWaitableIncrement::GSemaphoreWaitableIncrement(GSemaphore *psemaphore, SInt count) throw()
+    : GWaitable(1), pSemaphore(psemaphore), Count(count)
+{
+    psemaphore->AddWaitHandler(GSemaphoreWaitableIncrement_SemaphoreHandler, this);
+}
+
+// FUNCTION: 0x00417A20
+GSemaphoreWaitableIncrement::~GSemaphoreWaitableIncrement() throw()
+{
+    pSemaphore->RemoveWaitHandler(GSemaphoreWaitableIncrement_SemaphoreHandler, this);
+}
+
+// FUNCTION: 0x00417A50
+bool GSemaphoreWaitableIncrement::TryAcquireCancel()
+{
+    if (!pSemaphore)
+        return 0;
+    return pSemaphore->ReleaseSemaphore(Count);
 }
 
 // The exe folds this with GSemaphore::GetAcquireInterface (0x00417280).

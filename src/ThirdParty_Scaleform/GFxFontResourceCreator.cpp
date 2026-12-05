@@ -31,5 +31,3 @@ bool GFxFontResourceCreator::CreateResource(DataHandle hdata, GFxResourceBindDat
         pbindData->pResource = *new GFxFontResource(pfd, pbindData->pBinding);
     return pbindData->pResource ? 1 : 0;
 }
-
-GFxFontResourceCreator g_fontResourceCreator;

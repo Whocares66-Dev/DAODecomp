@@ -270,6 +270,11 @@ static __forceinline GPtr<GASArrayObject> NewArray(GASEnvironment *env, const GA
     return *static_cast<GASArrayObject *>(env->OperatorNew(env->GetGC()->pGlobal, name));
 }
 
+// FUNCTION: 0x009AC5E0
+GFxCSSFileLoaderAndParserImpl::GFxCSSFileLoaderAndParserImpl() : Encoding(UTF8), pData(0), FileSize(0)
+{
+}
+
 // FUNCTION: 0x009ADD70
 void GASStyleSheetProto::getStyleNames(const GASFnCall &fn)
 {
@@ -292,11 +297,6 @@ void GASStyleSheetProto::getStyleNames(const GASFnCall &fn)
         parr->PushBack(psc->CreateString(keystr));
     }
     fn.Result->SetAsObject(parr);
-}
-
-// FUNCTION: 0x009AC5E0
-GFxCSSFileLoaderAndParserImpl::GFxCSSFileLoaderAndParserImpl() : Encoding(UTF8), pData(0), FileSize(0)
-{
 }
 
 // FUNCTION: 0x009ADD10 GFxCSSFileLoaderAndParserImpl::`scalar deleting destructor'

@@ -319,6 +319,61 @@ void GAS_CheckForListenersMemLeak(GASObject *objectValueArg)
 } // namespace GASValue_Internal
 using GASValue_Internal::GAS_CheckForListenersMemLeak;
 
+// FUNCTION: 0x00982CD0
+GASFunctionRef GASValue::ToResolveHandler() const
+{
+    if (T.Type == RESOLVEHANDLER)
+        return V.FunctionValue;
+    return GASFunctionRef();
+}
+
+// FUNCTION: 0x00983020
+GASFunctionRef GASValue::ToFunction(const GASEnvironment *penv) const
+{
+    if (T.Type != FUNCTION && T.Type != FUNCTION_11)
+        return GASFunctionRef();
+    if (T.Type == FUNCTION_11)
+        return ResolveFunctionName(penv);
+    return V.FunctionValue;
+}
+
+// FUNCTION: 0x00983120
+GASObject *GASValue::ToObject(const GASEnvironment *penv) const
+{
+    switch (T.Type)
+    {
+    case OBJECT:
+        return V.pObjectValue;
+    case FUNCTION:
+        if (V.FunctionValue.GetObjectPtr())
+            return V.FunctionValue.GetObjectPtr();
+        break;
+    case FUNCTION_11: {
+        GASObject *pobj;
+        {
+            GASFunctionRef func = ResolveFunctionName(penv);
+            pobj = func.GetObjectPtr();
+        }
+        if (pobj)
+            return pobj;
+        break;
+    }
+    case PROPERTY:
+        if (IsProperty())
+        {
+            GPtr<GFxASCharacter> ptarget = penv->GetTarget();
+            if (ptarget)
+            {
+                GASValue val;
+                if (GetPropertyValue(const_cast<GASEnvironment *>(penv), ptarget.GetPtr(), &val))
+                    return val.ToObject(penv);
+            }
+        }
+        break;
+    }
+    return NULL;
+}
+
 // FUNCTION: 0x00983360
 void GASValue::DropRefs()
 {
@@ -677,6 +732,34 @@ void GASValue::StringConcat(GASEnvironment *envArg, const GASString &strArg)
     V.pStringNode->AddRef();
 }
 
+// FUNCTION: 0x00983FA0
+GASValue GASValue::ToPrimitive(GASEnvironment *penv, Hint hint) const
+{
+    GUNUSED(hint);
+    if (T.Type != OBJECT && T.Type != CHARACTER && T.Type != FUNCTION)
+        return *this;
+    GASValue method;
+    GASObjectInterface *pobj = ToObjectInterface(penv);
+    if (penv && pobj && pobj->GetMemberRaw(penv->GetSC(), penv->GetBuiltin(GASBuiltin_valueOf), &method))
+    {
+        GASValue result;
+        GAS_Invoke(method, &result, pobj, penv, 0, 0, NULL);
+        return result;
+    }
+    else
+    {
+        GASValue result;
+        const char *ptext;
+        if (T.Type == CHARACTER && V.pCharHandle)
+            result.SetString(GetCharacterNamePath(penv));
+        else if (T.Type == OBJECT && V.pObjectValue && (ptext = V.pObjectValue->GetTextValue(penv)) != 0)
+            result.SetString(penv->CreateString(ptext));
+        else
+            result.SetString(ToString(penv));
+        return result;
+    }
+}
+
 // FUNCTION: 0x00984200
 void GASValue::SetAsObject(GASObject *objArg)
 {
@@ -894,34 +977,6 @@ GASValue GASValue::Compare(GASEnvironment *envArg, const GASValue &vArg, int act
     return GASValue(resultVar);
 }
 
-// FUNCTION: 0x00983FA0
-GASValue GASValue::ToPrimitive(GASEnvironment *penv, Hint hint) const
-{
-    GUNUSED(hint);
-    if (T.Type != OBJECT && T.Type != CHARACTER && T.Type != FUNCTION)
-        return *this;
-    GASValue method;
-    GASObjectInterface *pobj = ToObjectInterface(penv);
-    if (penv && pobj && pobj->GetMemberRaw(penv->GetSC(), penv->GetBuiltin(GASBuiltin_valueOf), &method))
-    {
-        GASValue result;
-        GAS_Invoke(method, &result, pobj, penv, 0, 0, NULL);
-        return result;
-    }
-    else
-    {
-        GASValue result;
-        const char *ptext;
-        if (T.Type == CHARACTER && V.pCharHandle)
-            result.SetString(GetCharacterNamePath(penv));
-        else if (T.Type == OBJECT && V.pObjectValue && (ptext = V.pObjectValue->GetTextValue(penv)) != 0)
-            result.SetString(penv->CreateString(ptext));
-        else
-            result.SetString(ToString(penv));
-        return result;
-    }
-}
-
 // FUNCTION: 0x00984C40
 void GASValue::SetPropertyValue(GASEnvironment *env, GASObjectInterface *object, const GASValue &value)
 {
@@ -940,59 +995,4 @@ void GASValue::SetPropertyValue(GASEnvironment *env, GASObjectInterface *object,
                 env->LogScriptError("Error: setter method is null.");
         }
     }
-}
-
-// FUNCTION: 0x00982CD0
-GASFunctionRef GASValue::ToResolveHandler() const
-{
-    if (T.Type == RESOLVEHANDLER)
-        return V.FunctionValue;
-    return GASFunctionRef();
-}
-
-// FUNCTION: 0x00983020
-GASFunctionRef GASValue::ToFunction(const GASEnvironment *penv) const
-{
-    if (T.Type != FUNCTION && T.Type != FUNCTION_11)
-        return GASFunctionRef();
-    if (T.Type == FUNCTION_11)
-        return ResolveFunctionName(penv);
-    return V.FunctionValue;
-}
-
-// FUNCTION: 0x00983120
-GASObject *GASValue::ToObject(const GASEnvironment *penv) const
-{
-    switch (T.Type)
-    {
-    case OBJECT:
-        return V.pObjectValue;
-    case FUNCTION:
-        if (V.FunctionValue.GetObjectPtr())
-            return V.FunctionValue.GetObjectPtr();
-        break;
-    case FUNCTION_11: {
-        GASObject *pobj;
-        {
-            GASFunctionRef func = ResolveFunctionName(penv);
-            pobj = func.GetObjectPtr();
-        }
-        if (pobj)
-            return pobj;
-        break;
-    }
-    case PROPERTY:
-        if (IsProperty())
-        {
-            GPtr<GFxASCharacter> ptarget = penv->GetTarget();
-            if (ptarget)
-            {
-                GASValue val;
-                if (GetPropertyValue(const_cast<GASEnvironment *>(penv), ptarget.GetPtr(), &val))
-                    return val.ToObject(penv);
-            }
-        }
-        break;
-    }
-    return NULL;
 }

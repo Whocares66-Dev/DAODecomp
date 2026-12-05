@@ -215,6 +215,14 @@ GASStringNode *GASStringManager::CreateStringNode(const char *str1Arg, size_t l1
     return &EmptyStringNode;
 }
 
+// FUNCTION: 0x009807E0
+void GASString::operator=(const char *strArg)
+{
+    size_t len = strlen(strArg);
+    GASStringNode *made = GetManager()->CreateStringNode(strArg, len);
+    AssignNode(made);
+}
+
 // Frees the node and text pages; nodes still holding text are leaks: the
 // first sixteen are listed in the log with the total.
 // FUNCTION: 0x009809A0
@@ -255,14 +263,6 @@ GASStringManager::~GASStringManager()
                              leakCount);
         pLog->LogScriptError("Leaked string content: %s\n", leaked.ToCStr());
     }
-}
-
-// FUNCTION: 0x009807E0
-void GASString::operator=(const char *strArg)
-{
-    size_t len = strlen(strArg);
-    GASStringNode *made = GetManager()->CreateStringNode(strArg, len);
-    AssignNode(made);
 }
 
 // FUNCTION: 0x0097FF40 GASStringManager::FreeStringNode

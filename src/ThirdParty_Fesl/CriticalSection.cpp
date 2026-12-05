@@ -16,18 +16,6 @@ GlobalCriticalSection::GlobalCriticalSection() : CriticalSection(&g_plasmaGlobal
 {
 }
 
-// FUNCTION: 0x0041E860
-void GlobalCriticalSection::Sleep(unsigned long ms)
-{
-    ::Sleep(ms);
-}
-
-// FUNCTION: 0x0041E870
-unsigned long GlobalCriticalSection::GetTickCount()
-{
-    return ::GetTickCount();
-}
-
 // FUNCTION: 0x0041E810
 void CriticalSection::Enter()
 {
@@ -44,6 +32,18 @@ bool CriticalSection::TryEnter()
 void CriticalSection::Leave()
 {
     DirtySDK::NetCritLeave(crit);
+}
+
+// FUNCTION: 0x0041E860
+void GlobalCriticalSection::Sleep(unsigned long ms)
+{
+    ::Sleep(ms);
+}
+
+// FUNCTION: 0x0041E870
+unsigned long GlobalCriticalSection::GetTickCount()
+{
+    return ::GetTickCount();
 }
 
 // FUNCTION: 0x00423D00 Fesl::CriticalSection::`scalar deleting destructor'

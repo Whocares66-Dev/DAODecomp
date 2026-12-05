@@ -87,6 +87,13 @@ bool GFxSpriteDef::DefPointTestLocal(const GPointF &ptArg, bool testShapeArg, co
     return false;
 }
 
+// FUNCTION: 0x0096B200
+void GFxSprite::ForceShutdown()
+{
+    if (ASMovieClipObj)
+        ASMovieClipObj->ForceShutdown();
+}
+
 // FUNCTION: 0x0096CE50
 GFxSprite::~GFxSprite()
 {
@@ -114,13 +121,6 @@ GFxSprite::~GFxSprite()
         pHitArea->Release();
 }
 
-// FUNCTION: 0x0096B200
-void GFxSprite::ForceShutdown()
-{
-    if (ASMovieClipObj)
-        ASMovieClipObj->ForceShutdown();
-}
-
 // FUNCTION: 0x0042F990 GFxSprite::GetMovieRoot
 
 // FUNCTION: 0x0091FCF0 GFxASCharacter::GetFocusRect
@@ -136,17 +136,6 @@ GFxSprite::UserDataHolder::UserDataHolder(GASStringContext *psc)
 }
 
 // FUNCTION: 0x00964E00 GFxSprite::SetLockRoot
-
-// rendererString: keeps the string and points the renderer data at it.
-// FUNCTION: 0x00965C90
-void GFxSprite::SetRendererString(GASString str)
-{
-    if (!pUserDataHolder)
-        pUserDataHolder = new UserDataHolder(ASEnvironment.GetSC());
-    pUserDataHolder->UserDataString = str;
-    pUserDataHolder->RenUserData.Flags |= GRenderer::UserData::Data_String;
-    pUserDataHolder->RenUserData.pString = pUserDataHolder->UserDataString.ToCStr();
-}
 
 // rendererFloat: keeps the value and points the renderer data at it.
 // FUNCTION: 0x00964E30
@@ -180,6 +169,17 @@ void GFxSprite::ClearDisplayList()
 {
     DisplayList.Clear();
     SetDirtyFlag();
+}
+
+// rendererString: keeps the string and points the renderer data at it.
+// FUNCTION: 0x00965C90
+void GFxSprite::SetRendererString(GASString str)
+{
+    if (!pUserDataHolder)
+        pUserDataHolder = new UserDataHolder(ASEnvironment.GetSC());
+    pUserDataHolder->UserDataString = str;
+    pUserDataHolder->RenUserData.Flags |= GRenderer::UserData::Data_String;
+    pUserDataHolder->RenUserData.pString = pUserDataHolder->UserDataString.ToCStr();
 }
 
 GFxMovieDefImpl *GFxSprite::GetResourceMovieDef() const
@@ -348,6 +348,77 @@ UInt32 GFxSprite::GetStandardMemberBitMask() const
                   (1 << M_currentframe) | (1 << M_totalframes) | (1 << M_framesloaded));
 }
 
+// Built-in properties first, then the clip object (or, before it exists, the
+// prototype), then child characters by name, then _global.
+// FUNCTION: 0x00966320
+bool GFxSprite::GetMember(GASEnvironment *penv, GASStringContext *psc, const GASString &name, GASValue *pval)
+{
+    if (IsStandardMember(name))
+    {
+        StandardMember member = GetStandardMemberConstant(name);
+        if (GetStandardMember(member, pval, 0))
+            return true;
+
+        switch (member)
+        {
+        case M_transform: {
+            GPtr<GASTransformObject> transform = *new GASTransformObject(GetASEnvironment(), this);
+            pval->SetAsObject(transform);
+            return true;
+        }
+        case M_version:
+            if (Level >= 0)
+            {
+                pval->SetString(GetASEnvironment()->CreateConstString(GFX_FLASH_VERSION));
+                return true;
+            }
+            break;
+        }
+    }
+
+    if (ASMovieClipObj)
+    {
+        if (penv && ASMovieClipObj->GetMember(penv, name, pval))
+            return true;
+        if (psc && ASMovieClipObj->GetMemberRaw(psc, name, pval))
+            return true;
+    }
+    else
+    {
+        GASObject *proto = pProto;
+        if (proto && penv && proto->GetMember(penv, name, pval))
+            return true;
+        if (proto && psc && proto->GetMemberRaw(psc, name, pval))
+            return true;
+    }
+
+    GFxASCharacter *child = DisplayList.GetCharacterByName(ASEnvironment.GetSC(), name);
+    if (child)
+    {
+        pval->SetAsCharacter(child);
+        return true;
+    }
+
+    if (ASEnvironment.GetBuiltin(GASBuiltin__global).CompareBuiltIn_CaseCheck(name, ASEnvironment.IsCaseSensitive()))
+    {
+        pval->SetAsObject(ASEnvironment.GetGC()->pGlobal);
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x0096B8B0
+void GFxSprite::OnEventUnload()
+{
+    SPInt idx = GetHitAreaIndex();
+    if (idx > -1)
+        pRoot->SpritesWithHitArea.remove(idx);
+    SetDirtyFlag();
+
+    DisplayList.Clear();
+    GFxASCharacter::OnEventUnload();
+}
+
 // The movie clip properties GFxASCharacter does not handle.
 // FUNCTION: 0x0096C290
 bool GFxSprite::SetStandardMember(StandardMember member, const GASValue &val, bool opcode)
@@ -431,79 +502,16 @@ bool GFxSprite::SetMemberRaw(GASStringContext *psc, const GASString &name, const
     return ASMovieClipObj->SetMemberRaw(psc, name, val, flags);
 }
 
-// Built-in properties first, then the clip object (or, before it exists, the
-// prototype), then child characters by name, then _global.
-// FUNCTION: 0x00966320
-bool GFxSprite::GetMember(GASEnvironment *penv, GASStringContext *psc, const GASString &name, GASValue *pval)
-{
-    if (IsStandardMember(name))
-    {
-        StandardMember member = GetStandardMemberConstant(name);
-        if (GetStandardMember(member, pval, 0))
-            return true;
-
-        switch (member)
-        {
-        case M_transform: {
-            GPtr<GASTransformObject> transform = *new GASTransformObject(GetASEnvironment(), this);
-            pval->SetAsObject(transform);
-            return true;
-        }
-        case M_version:
-            if (Level >= 0)
-            {
-                pval->SetString(GetASEnvironment()->CreateConstString(GFX_FLASH_VERSION));
-                return true;
-            }
-            break;
-        }
-    }
-
-    if (ASMovieClipObj)
-    {
-        if (penv && ASMovieClipObj->GetMember(penv, name, pval))
-            return true;
-        if (psc && ASMovieClipObj->GetMemberRaw(psc, name, pval))
-            return true;
-    }
-    else
-    {
-        GASObject *proto = pProto;
-        if (proto && penv && proto->GetMember(penv, name, pval))
-            return true;
-        if (proto && psc && proto->GetMemberRaw(psc, name, pval))
-            return true;
-    }
-
-    GFxASCharacter *child = DisplayList.GetCharacterByName(ASEnvironment.GetSC(), name);
-    if (child)
-    {
-        pval->SetAsCharacter(child);
-        return true;
-    }
-
-    if (ASEnvironment.GetBuiltin(GASBuiltin__global).CompareBuiltIn_CaseCheck(name, ASEnvironment.IsCaseSensitive()))
-    {
-        pval->SetAsObject(ASEnvironment.GetGC()->pGlobal);
-        return true;
-    }
-    return false;
-}
-
-// FUNCTION: 0x0096B8B0
-void GFxSprite::OnEventUnload()
-{
-    SPInt idx = GetHitAreaIndex();
-    if (idx > -1)
-        pRoot->SpritesWithHitArea.remove(idx);
-    SetDirtyFlag();
-
-    DisplayList.Clear();
-    GFxASCharacter::OnEventUnload();
-}
-
 void GFxSprite::OnEventIntervalTimer()
 {
+}
+
+// FUNCTION: 0x00965400
+bool GFxSprite::DeleteMember(GASStringContext *scArg, const GASString &nameArg)
+{
+    if (GFxASCharacter::DeleteMember(scArg, nameArg))
+        return true;
+    return false;
 }
 
 // FUNCTION: 0x00967F80
@@ -516,14 +524,6 @@ bool GFxSprite::ActsAsButton() const
         ASMovieClipObj ? ASMovieClipObj.GetPtr() : static_cast<GASMovieClipObject *>(pProto.GetPtr());
     if (pobj)
         return pobj->ActsAsButton();
-    return false;
-}
-
-// FUNCTION: 0x00965400
-bool GFxSprite::DeleteMember(GASStringContext *scArg, const GASString &nameArg)
-{
-    if (GFxASCharacter::DeleteMember(scArg, nameArg))
-        return true;
     return false;
 }
 
@@ -1573,56 +1573,6 @@ void GFx_SpriteCurveTo(const GASFnCall &fnArg)
     }
 }
 
-// FUNCTION: 0x0096A1D0
-void GASMovieClipObject::Set__proto__(GASStringContext *scArg, GASObject *rotoObjArg)
-{
-    GASObject::Set__proto__(scArg, rotoObjArg);
-    if (rotoObjArg && rotoObjArg->GetObjectType() != Object_MovieClipObject)
-    {
-
-        struct MemberVisitor : GASObjectInterface::MemberVisitor
-        {
-            GPtr<GASMovieClipObject> obj;
-            GASStringContext *pStringContext;
-
-            // FUNCTION: 0x00966DB0
-            MemberVisitor(GASStringContext *scArg, GASMovieClipObject *_objArg) : obj(_objArg), pStringContext(scArg)
-            {
-            }
-
-            // FUNCTION: 0x00966DE0
-            virtual void Visit(const GASString &nameArg, const GASValue &valArg, UByte flagsArg)
-            {
-                GUNUSED2(valArg, flagsArg);
-                if (IsButtonEventName(pStringContext, nameArg))
-                {
-                    obj->SetHasButtonHandlers(true);
-                }
-            }
-        } visitorVar(scArg, this);
-        pProto->VisitMembers(scArg, &visitorVar,
-                             GASObjectInterface::VisitMember_Prototype | GASObjectInterface::VisitMember_DontEnum);
-    }
-}
-
-// rendererString / rendererFloat go to the sprite before the member is stored.
-// FUNCTION: 0x0096A240
-bool GASMovieClipObject::SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val,
-                                      const GASPropFlags &flags)
-{
-    GPtr<GFxSprite> sprite = GetSprite();
-    if (!sprite || sprite->GetASRootMovie() != sprite.GetPtr())
-        TrackMemberButtonHandler(psc, name);
-    if (sprite && name.IsBuiltin())
-    {
-        if (name == psc->pContext->GetBuiltin(GASBuiltin_rendererString))
-            sprite->SetRendererString(val.ToString(sprite->GetASEnvironment()));
-        else if (name == psc->pContext->GetBuiltin(GASBuiltin_rendererFloat))
-            sprite->SetRendererFloat(Float(val.ToNumber(sprite->GetASEnvironment())));
-    }
-    return GASObject::SetMemberRaw(psc, name, val, flags);
-}
-
 // FUNCTION: 0x00967090
 void GFxSprite::AddActionBuffer(GASActionBuffer *aArg, GFxActionPriority::Priority rioArg)
 {
@@ -2383,6 +2333,13 @@ void GFxSprite::SetNoLine()
     }
 }
 
+// FUNCTION: 0x00969080
+void GFxSprite::SetNoFill()
+{
+    AcquirePath(true);
+    pDrawingAPI->SetNoFill();
+}
+
 // FUNCTION: 0x009690A0
 void GFxSprite::SetLineStyle(Float lineWidth, UInt rgba, bool hinting, GFxLineStyle::LineStyle scaling,
                              GFxLineStyle::LineStyle caps, GFxLineStyle::LineStyle joins, Float miterLimit)
@@ -2408,13 +2365,6 @@ void GFxSprite::SetLineStyle(Float lineWidth, UInt rgba, bool hinting, GFxLineSt
     }
 }
 
-// FUNCTION: 0x00969080
-void GFxSprite::SetNoFill()
-{
-    AcquirePath(true);
-    pDrawingAPI->SetNoFill();
-}
-
 // FUNCTION: 0x009691D0
 GFxFillStyle *GFxSprite::BeginFill()
 {
@@ -2427,6 +2377,56 @@ GFxFillStyle *GFxSprite::CreateLineComplexFill()
 {
     AcquirePath(true);
     return pDrawingAPI->CreateLineComplexFill();
+}
+
+// FUNCTION: 0x0096A1D0
+void GASMovieClipObject::Set__proto__(GASStringContext *scArg, GASObject *rotoObjArg)
+{
+    GASObject::Set__proto__(scArg, rotoObjArg);
+    if (rotoObjArg && rotoObjArg->GetObjectType() != Object_MovieClipObject)
+    {
+
+        struct MemberVisitor : GASObjectInterface::MemberVisitor
+        {
+            GPtr<GASMovieClipObject> obj;
+            GASStringContext *pStringContext;
+
+            // FUNCTION: 0x00966DB0
+            MemberVisitor(GASStringContext *scArg, GASMovieClipObject *_objArg) : obj(_objArg), pStringContext(scArg)
+            {
+            }
+
+            // FUNCTION: 0x00966DE0
+            virtual void Visit(const GASString &nameArg, const GASValue &valArg, UByte flagsArg)
+            {
+                GUNUSED2(valArg, flagsArg);
+                if (IsButtonEventName(pStringContext, nameArg))
+                {
+                    obj->SetHasButtonHandlers(true);
+                }
+            }
+        } visitorVar(scArg, this);
+        pProto->VisitMembers(scArg, &visitorVar,
+                             GASObjectInterface::VisitMember_Prototype | GASObjectInterface::VisitMember_DontEnum);
+    }
+}
+
+// rendererString / rendererFloat go to the sprite before the member is stored.
+// FUNCTION: 0x0096A240
+bool GASMovieClipObject::SetMemberRaw(GASStringContext *psc, const GASString &name, const GASValue &val,
+                                      const GASPropFlags &flags)
+{
+    GPtr<GFxSprite> sprite = GetSprite();
+    if (!sprite || sprite->GetASRootMovie() != sprite.GetPtr())
+        TrackMemberButtonHandler(psc, name);
+    if (sprite && name.IsBuiltin())
+    {
+        if (name == psc->pContext->GetBuiltin(GASBuiltin_rendererString))
+            sprite->SetRendererString(val.ToString(sprite->GetASEnvironment()));
+        else if (name == psc->pContext->GetBuiltin(GASBuiltin_rendererFloat))
+            sprite->SetRendererFloat(Float(val.ToNumber(sprite->GetASEnvironment())));
+    }
+    return GASObject::SetMemberRaw(psc, name, val, flags);
 }
 
 void GFxSprite::EndFill()
@@ -3802,16 +3802,6 @@ static const GASNameFunction MovieClipFunctionTable[] = {{"play", &GFx_SpritePla
 
                                                          {0, 0}};
 
-// FUNCTION: 0x0096D660
-GASMovieClipProto::GASMovieClipProto(GASStringContext *scArg, GASObject *rototypeArg,
-                                     const GASFunctionRef &constructorArg)
-    : GASPrototype<GASMovieClipObject>(scArg, rototypeArg, constructorArg)
-{
-    InitFunctionMembers(scArg, MovieClipFunctionTable, rototypeArg);
-    SetMemberRaw(scArg, scArg->GetBuiltin(GASBuiltin_useHandCursor), GASValue(true),
-                 GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_DontEnum);
-}
-
 // MovieClip() called as a function: answers the clip itself, else undefined.
 // FUNCTION: 0x00965C20
 void GASMovieClipProto::GlobalCtor(const GASFnCall &fnArg)
@@ -3820,6 +3810,16 @@ void GASMovieClipProto::GlobalCtor(const GASFnCall &fnArg)
         fnArg.Result->SetAsObject(static_cast<GASObject *>(fnArg.ThisPtr));
     else
         fnArg.Result->SetUndefined();
+}
+
+// FUNCTION: 0x0096D660
+GASMovieClipProto::GASMovieClipProto(GASStringContext *scArg, GASObject *rototypeArg,
+                                     const GASFunctionRef &constructorArg)
+    : GASPrototype<GASMovieClipObject>(scArg, rototypeArg, constructorArg)
+{
+    InitFunctionMembers(scArg, MovieClipFunctionTable, rototypeArg);
+    SetMemberRaw(scArg, scArg->GetBuiltin(GASBuiltin_useHandCursor), GASValue(true),
+                 GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_DontEnum);
 }
 
 // FUNCTION: 0x00964D90 GFxASCharacter::SetFocusRectFlag

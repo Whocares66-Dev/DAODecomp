@@ -134,6 +134,23 @@ bool ECResMan::ErfSource::ReadHeader(unsigned int *outCount, unsigned int *outUn
     return result;
 }
 
+// FUNCTION: 0x004D0790
+bool ECResMan::ErfSource::Decrypt(void *bytes, unsigned int size)
+{
+    if (cipher != 0)
+    {
+        unsigned char flag;
+        unsigned int count;
+        if (!cipher->SetKey(&key0, 8, &flag))
+            return false;
+        count = 0;
+        cipher->DecryptInPlace(bytes, size, &count, &flag);
+        if (count != size)
+            return false;
+    }
+    return true;
+}
+
 // FUNCTION: 0x004D0800
 bool ECResMan::ErfSource::OpenFile()
 {
@@ -441,23 +458,6 @@ ECResMan::ErfSource::ErfSource(void *name, unsigned int arg2, unsigned int arg3)
 void *__stdcall ECResMan::ErfSource::Create(void *a, void *b, void *c, void *d, void *e)
 {
     return new ECResMan::ErfSource(a, (unsigned int)b, (unsigned int)e);
-}
-
-// FUNCTION: 0x004D0790
-bool ECResMan::ErfSource::Decrypt(void *bytes, unsigned int size)
-{
-    if (cipher != 0)
-    {
-        unsigned char flag;
-        unsigned int count;
-        if (!cipher->SetKey(&key0, 8, &flag))
-            return false;
-        count = 0;
-        cipher->DecryptInPlace(bytes, size, &count, &flag);
-        if (count != size)
-            return false;
-    }
-    return true;
 }
 
 struct ErfRow20

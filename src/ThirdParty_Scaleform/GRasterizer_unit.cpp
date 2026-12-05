@@ -1,15 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GRasterizer.h"
 
-// FUNCTION: 0x009E1B70
-GRasterizer::GRasterizer()
-    : FillRule(FillNonZero), Gamma(1.0f), Cells(), SortedCells(), SortedYs(), CurrCell(), MinX(0x7FFFFFFF),
-      MinY(0x7FFFFFFF), MaxX(-0x7FFFFFFF), MaxY(-0x7FFFFFFF), StartX(0), StartY(0), LastX(0), LastY(0)
+// FUNCTION: 0x009E16B0
+void GRasterizer::MoveTo(GCoordType xArg, GCoordType yArg)
 {
-    CurrCell.x = 0x7FFFFFFF;
-    CurrCell.y = 0x7FFFFFFF;
-    CurrCell.Cover = 0;
-    CurrCell.Area = 0;
+    StartX = LastX = int(xArg * SubpixelScale);
+    StartY = LastY = int(yArg * SubpixelScale);
 }
 
 // FUNCTION: 0x009E16E0
@@ -32,6 +28,65 @@ void GRasterizer::Reset()
     LastY = 0;
 }
 
+// FUNCTION: 0x009E1720
+void GRasterizer::SweepScanline(unsigned scanlineArg, unsigned char *pRasterArg, unsigned numChannelsArg) const
+{
+    if (scanlineArg >= SortedYs.size())
+        return;
+
+    unsigned numCellsVar = SortedYs[scanlineArg].Count;
+    const Cell *const *cellsVar = &SortedCells[SortedYs[scanlineArg].Start];
+    int coverVar = 0;
+
+    while (numCellsVar)
+    {
+        const Cell *currCellVar = *cellsVar;
+        int xVar = currCellVar->x;
+        int areaVar = currCellVar->Area;
+        unsigned alphaVar;
+
+        coverVar += currCellVar->Cover;
+
+        while (--numCellsVar)
+        {
+            currCellVar = *++cellsVar;
+            if (currCellVar->x != xVar)
+                break;
+            areaVar += currCellVar->Area;
+            coverVar += currCellVar->Cover;
+        }
+
+        if (areaVar)
+        {
+            alphaVar = calcAlpha((coverVar << (SubpixelShift + 1)) - areaVar);
+            UByte *pVar = pRasterArg + (xVar - MinX) * numChannelsArg;
+            for (unsigned jVar = 0; jVar < numChannelsArg; jVar++)
+                *pVar++ = UByte(alphaVar);
+            xVar++;
+        }
+
+        if (numCellsVar && currCellVar->x > xVar)
+        {
+            alphaVar = calcAlpha(coverVar << (SubpixelShift + 1));
+            if (alphaVar)
+            {
+                memset(pRasterArg + (xVar - MinX) * numChannelsArg, alphaVar, (currCellVar->x - xVar) * numChannelsArg);
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x009E1B70
+GRasterizer::GRasterizer()
+    : FillRule(FillNonZero), Gamma(1.0f), Cells(), SortedCells(), SortedYs(), CurrCell(), MinX(0x7FFFFFFF),
+      MinY(0x7FFFFFFF), MaxX(-0x7FFFFFFF), MaxY(-0x7FFFFFFF), StartX(0), StartY(0), LastX(0), LastY(0)
+{
+    CurrCell.x = 0x7FFFFFFF;
+    CurrCell.y = 0x7FFFFFFF;
+    CurrCell.Cover = 0;
+    CurrCell.Area = 0;
+}
+
 // FUNCTION: 0x009E1C30
 void GRasterizer::SetGamma(GCoordType gArg)
 {
@@ -49,73 +104,6 @@ void GRasterizer::SetGamma(GCoordType gArg)
         }
     }
     Gamma = gArg;
-}
-
-// FUNCTION: 0x009E16B0
-void GRasterizer::MoveTo(GCoordType xArg, GCoordType yArg)
-{
-    StartX = LastX = int(xArg * SubpixelScale);
-    StartY = LastY = int(yArg * SubpixelScale);
-}
-
-// FUNCTION: 0x009E2440
-void GRasterizer::LineTo(GCoordType xArg, GCoordType yArg)
-{
-    int xiVar = int(xArg * SubpixelScale);
-    int yiVar = int(yArg * SubpixelScale);
-    line(LastX, LastY, xiVar, yiVar);
-    LastX = xiVar;
-    LastY = yiVar;
-}
-
-// FUNCTION: 0x009E2490
-void GRasterizer::ClosePolygon()
-{
-    line(LastX, LastY, StartX, StartY);
-    LastX = StartX;
-    LastY = StartY;
-}
-
-// FUNCTION: 0x009E24C0
-void GRasterizer::AddShapeScaled(const GCompoundShape &shapeArg, GCoordType scaleXArg, GCoordType scaleYArg,
-                                 GCoordType transXArg, GCoordType transYArg, int activeStyleArg)
-{
-    unsigned iVar, jVar;
-    for (iVar = 0; iVar < shapeArg.GetNumPaths(); iVar++)
-    {
-        const GCompoundShape::SPath &athVar = shapeArg.GetPath(iVar);
-        if (athVar.GetLeftStyle() != athVar.GetRightStyle())
-        {
-            if ((activeStyleArg >= 0 && athVar.GetLeftStyle() == activeStyleArg) ||
-                (activeStyleArg < 0 && athVar.GetLeftStyle() >= 0))
-            {
-                MoveTo(athVar.GetVertex(0).x * scaleXArg + transXArg, athVar.GetVertex(0).y * scaleYArg + transYArg);
-                for (jVar = 1; jVar < athVar.GetNumVertices(); jVar++)
-                {
-                    LineTo(athVar.GetVertex(jVar).x * scaleXArg + transXArg,
-                           athVar.GetVertex(jVar).y * scaleYArg + transYArg);
-                }
-            }
-
-            if ((activeStyleArg >= 0 && athVar.GetRightStyle() == activeStyleArg) ||
-                (activeStyleArg < 0 && athVar.GetRightStyle() >= 0))
-            {
-                MoveTo(athVar.GetVertex(athVar.GetNumVertices() - 1).x * scaleXArg + transXArg,
-                       athVar.GetVertex(athVar.GetNumVertices() - 1).y * scaleYArg + transYArg);
-                for (jVar = athVar.GetNumVertices(); jVar > 1; jVar--)
-                {
-                    LineTo(athVar.GetVertex(jVar - 2).x * scaleXArg + transXArg,
-                           athVar.GetVertex(jVar - 2).y * scaleYArg + transYArg);
-                }
-            }
-        }
-    }
-}
-
-// FUNCTION: 0x009E2710
-void GRasterizer::AddShape(const GCompoundShape &shapeArg, GCoordType ratioArg, int activeStyleArg)
-{
-    AddShapeScaled(shapeArg, ratioArg, ratioArg, 0, 0, activeStyleArg);
 }
 
 // FUNCTION: 0x009E1D40
@@ -405,52 +393,64 @@ bool GRasterizer::SortCells()
     return true;
 }
 
-// FUNCTION: 0x009E1720
-void GRasterizer::SweepScanline(unsigned scanlineArg, unsigned char *pRasterArg, unsigned numChannelsArg) const
+// FUNCTION: 0x009E2440
+void GRasterizer::LineTo(GCoordType xArg, GCoordType yArg)
 {
-    if (scanlineArg >= SortedYs.size())
-        return;
+    int xiVar = int(xArg * SubpixelScale);
+    int yiVar = int(yArg * SubpixelScale);
+    line(LastX, LastY, xiVar, yiVar);
+    LastX = xiVar;
+    LastY = yiVar;
+}
 
-    unsigned numCellsVar = SortedYs[scanlineArg].Count;
-    const Cell *const *cellsVar = &SortedCells[SortedYs[scanlineArg].Start];
-    int coverVar = 0;
+// FUNCTION: 0x009E2490
+void GRasterizer::ClosePolygon()
+{
+    line(LastX, LastY, StartX, StartY);
+    LastX = StartX;
+    LastY = StartY;
+}
 
-    while (numCellsVar)
+// FUNCTION: 0x009E24C0
+void GRasterizer::AddShapeScaled(const GCompoundShape &shapeArg, GCoordType scaleXArg, GCoordType scaleYArg,
+                                 GCoordType transXArg, GCoordType transYArg, int activeStyleArg)
+{
+    unsigned iVar, jVar;
+    for (iVar = 0; iVar < shapeArg.GetNumPaths(); iVar++)
     {
-        const Cell *currCellVar = *cellsVar;
-        int xVar = currCellVar->x;
-        int areaVar = currCellVar->Area;
-        unsigned alphaVar;
-
-        coverVar += currCellVar->Cover;
-
-        while (--numCellsVar)
+        const GCompoundShape::SPath &athVar = shapeArg.GetPath(iVar);
+        if (athVar.GetLeftStyle() != athVar.GetRightStyle())
         {
-            currCellVar = *++cellsVar;
-            if (currCellVar->x != xVar)
-                break;
-            areaVar += currCellVar->Area;
-            coverVar += currCellVar->Cover;
-        }
-
-        if (areaVar)
-        {
-            alphaVar = calcAlpha((coverVar << (SubpixelShift + 1)) - areaVar);
-            UByte *pVar = pRasterArg + (xVar - MinX) * numChannelsArg;
-            for (unsigned jVar = 0; jVar < numChannelsArg; jVar++)
-                *pVar++ = UByte(alphaVar);
-            xVar++;
-        }
-
-        if (numCellsVar && currCellVar->x > xVar)
-        {
-            alphaVar = calcAlpha(coverVar << (SubpixelShift + 1));
-            if (alphaVar)
+            if ((activeStyleArg >= 0 && athVar.GetLeftStyle() == activeStyleArg) ||
+                (activeStyleArg < 0 && athVar.GetLeftStyle() >= 0))
             {
-                memset(pRasterArg + (xVar - MinX) * numChannelsArg, alphaVar, (currCellVar->x - xVar) * numChannelsArg);
+                MoveTo(athVar.GetVertex(0).x * scaleXArg + transXArg, athVar.GetVertex(0).y * scaleYArg + transYArg);
+                for (jVar = 1; jVar < athVar.GetNumVertices(); jVar++)
+                {
+                    LineTo(athVar.GetVertex(jVar).x * scaleXArg + transXArg,
+                           athVar.GetVertex(jVar).y * scaleYArg + transYArg);
+                }
+            }
+
+            if ((activeStyleArg >= 0 && athVar.GetRightStyle() == activeStyleArg) ||
+                (activeStyleArg < 0 && athVar.GetRightStyle() >= 0))
+            {
+                MoveTo(athVar.GetVertex(athVar.GetNumVertices() - 1).x * scaleXArg + transXArg,
+                       athVar.GetVertex(athVar.GetNumVertices() - 1).y * scaleYArg + transYArg);
+                for (jVar = athVar.GetNumVertices(); jVar > 1; jVar--)
+                {
+                    LineTo(athVar.GetVertex(jVar - 2).x * scaleXArg + transXArg,
+                           athVar.GetVertex(jVar - 2).y * scaleYArg + transYArg);
+                }
             }
         }
     }
+}
+
+// FUNCTION: 0x009E2710
+void GRasterizer::AddShape(const GCompoundShape &shapeArg, GCoordType ratioArg, int activeStyleArg)
+{
+    AddShapeScaled(shapeArg, ratioArg, ratioArg, 0, 0, activeStyleArg);
 }
 
 // FUNCTION: 0x009E1690 GRasterizer::cellXLess

@@ -10,18 +10,6 @@ namespace Fesl
 // Clears the cached state.
 // FUNCTION: 0x0042A090 Fesl::UserInfoImpl::`scalar deleting destructor'
 // FUNCTION: 0x0041E270 Fesl::UserInfo::`scalar deleting destructor'
-// FUNCTION: 0x00425580
-UserInfoImpl::~UserInfoImpl()
-{
-    name[0] = 0;
-    userId = 0;
-    sessionIdLow = 0;
-    sessionIdHigh = 0;
-    hasExternalId = 0;
-    active = 0;
-    memset(flags, 0, sizeof(flags));
-}
-
 // FUNCTION: 0x00420B10
 void UserInfoImpl::SetSessionId(int first, int second)
 {
@@ -80,6 +68,18 @@ unsigned __int64 UserInfoImpl::GetUnk88() const
 unsigned __int64 UserInfoImpl::GetUnkB0() const
 {
     return externalId;
+}
+
+// FUNCTION: 0x00425580
+UserInfoImpl::~UserInfoImpl()
+{
+    name[0] = 0;
+    userId = 0;
+    sessionIdLow = 0;
+    sessionIdHigh = 0;
+    hasExternalId = 0;
+    active = 0;
+    memset(flags, 0, sizeof(flags));
 }
 
 // FUNCTION: 0x004255D0

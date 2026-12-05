@@ -34,16 +34,10 @@ void GFxKeyboardState::KeyQueue::Put(short code, UByte ascii, UInt32 wcharCode, 
     ++Count;
 }
 
-// FUNCTION: 0x009B3DB0
-GFxKeyboardState::KeyQueue::KeyQueue()
+// FUNCTION: 0x009B3C00
+void GFxKeyboardState::ResetState()
 {
-    ResetState();
-}
-
-// From src/ThirdParty_Scaleform/0x009B4120_FUN_009B4120.cpp
-// FUNCTION: 0x009B4120
-GFxKeyboardState::GFxKeyboardState()
-{
+    KeyQueue.ResetState();
     memset(Keymap, 0, sizeof(Keymap));
     memset(Toggled, 0, sizeof(Toggled));
 }
@@ -95,32 +89,6 @@ void GFxKeyboardState::SetKeyToggled(int code, bool toggle)
     }
 }
 
-// FUNCTION: 0x009B3DE0
-void GFxKeyboardState::NotifyListeners(GASStringContext *psc, short code, UByte ascii, UInt32 wcharCode,
-                                       GFxEvent::EventType event)
-{
-    UPInt n = Listeners.size();
-    for (UPInt i = 0; i < n; ++i)
-    {
-        GPtr<IListener> listener = Listeners[i];
-        if (listener)
-        {
-            if (event == GFxEvent::KeyDown)
-                listener->OnKeyDown(psc, code, ascii, wcharCode);
-            else if (event == GFxEvent::KeyUp)
-                listener->OnKeyUp(psc, code, ascii, wcharCode);
-        }
-    }
-}
-
-// FUNCTION: 0x009B3C00
-void GFxKeyboardState::ResetState()
-{
-    KeyQueue.ResetState();
-    memset(Keymap, 0, sizeof(Keymap));
-    memset(Toggled, 0, sizeof(Toggled));
-}
-
 // FUNCTION: 0x009B3D10
 void GFxKeyboardState::SetKeyDown(int code, UByte ascii, GFxSpecialKeysState specialKeysState)
 {
@@ -144,6 +112,30 @@ void GFxKeyboardState::SetKeyUp(int code, UByte ascii, GFxSpecialKeysState speci
         int bitIndex = code - scaled;
         Keymap[byteIndex] &= (UByte) ~(1 << bitIndex);
         KeyQueue.Put((short)code, ascii, 0, GFxEvent::KeyUp, specialKeysState);
+    }
+}
+
+// FUNCTION: 0x009B3DB0
+GFxKeyboardState::KeyQueue::KeyQueue()
+{
+    ResetState();
+}
+
+// FUNCTION: 0x009B3DE0
+void GFxKeyboardState::NotifyListeners(GASStringContext *psc, short code, UByte ascii, UInt32 wcharCode,
+                                       GFxEvent::EventType event)
+{
+    UPInt n = Listeners.size();
+    for (UPInt i = 0; i < n; ++i)
+    {
+        GPtr<IListener> listener = Listeners[i];
+        if (listener)
+        {
+            if (event == GFxEvent::KeyDown)
+                listener->OnKeyDown(psc, code, ascii, wcharCode);
+            else if (event == GFxEvent::KeyUp)
+                listener->OnKeyUp(psc, code, ascii, wcharCode);
+        }
     }
 }
 
@@ -179,4 +171,12 @@ void GFxKeyboardState::AddListener(IListener *listener)
             return;
     }
     Listeners.push_back(listener);
+}
+
+// From src/ThirdParty_Scaleform/0x009B4120_FUN_009B4120.cpp
+// FUNCTION: 0x009B4120
+GFxKeyboardState::GFxKeyboardState()
+{
+    memset(Keymap, 0, sizeof(Keymap));
+    memset(Toggled, 0, sizeof(Toggled));
 }

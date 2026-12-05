@@ -15,15 +15,22 @@ class ExportValue
         };
         int irow[4];
     };
+    struct RowProxy
+    {
+        const __m128 *lanes;
+        __forceinline RowProxy(const __m128 &v) : lanes(&v)
+        {
+        }
+    };
     __forceinline __m128 &GetRow()
     {
         return *reinterpret_cast<__m128 *>(irow);
     }
-    __forceinline void SetRow(const __m128 &lanes)
+    __forceinline void SetRow(const RowProxy &p)
     {
-        _mm_store_ps(&x, lanes);
+        _mm_store_ps(&x, *p.lanes);
     }
-    __declspec(property(get = GetRow, put = SetRow)) __m128 row;
+    __declspec(property(put = SetRow)) RowProxy row;
     union {
         float *target;
         int *intTarget;

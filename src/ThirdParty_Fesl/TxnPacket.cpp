@@ -293,12 +293,6 @@ bool TxnPacket::HasError() const
     return status != 0;
 }
 
-// FUNCTION: 0x009601A0
-int TxnPacket::GetStatus() const
-{
-    return status;
-}
-
 // FUNCTION: 0x0041FCF0
 void TxnPacket::AppendData(const void *source, unsigned size)
 {
@@ -368,6 +362,12 @@ void TxnPacket::Clear()
     length = 0;
     status = 0;
     packetMode = 4;
+}
+
+// FUNCTION: 0x009601A0
+int TxnPacket::GetStatus() const
+{
+    return status;
 }
 
 } // namespace Fesl
@@ -671,6 +671,23 @@ void EmitTxnPacketComdats(char *buffer, int size)
     TxnPacket b(buffer, size);
 }
 
+// FUNCTION: 0x004244D0
+int TxnPacket::Reserve(unsigned size, const char *key)
+{
+    if (!chunkCount)
+    {
+        unsigned initialSize = GetFragmentationSize();
+        if (size > initialSize)
+            initialSize *= size / initialSize + 1;
+        FUN_0041FA90(initialSize);
+    }
+    else
+    {
+        Delete(key);
+    }
+    return 0;
+}
+
 // FUNCTION: 0x00424530
 char *TxnPacket::FormatDebugString(char *output, unsigned size)
 {
@@ -688,23 +705,6 @@ char *TxnPacket::FormatDebugString(char *output, unsigned size)
             } while (chunk != 0);
             return output;
         }
-    }
-    return 0;
-}
-
-// FUNCTION: 0x004244D0
-int TxnPacket::Reserve(unsigned size, const char *key)
-{
-    if (!chunkCount)
-    {
-        unsigned initialSize = GetFragmentationSize();
-        if (size > initialSize)
-            initialSize *= size / initialSize + 1;
-        FUN_0041FA90(initialSize);
-    }
-    else
-    {
-        Delete(key);
     }
     return 0;
 }

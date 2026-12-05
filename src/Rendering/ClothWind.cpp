@@ -363,6 +363,13 @@ static __forceinline void SetXYZ(Math::Vector4f &v, float x, float y, float z)
     v.z = z;
 }
 
+// FUNCTION: 0x00586420
+void GraphicsStructures::ClothWind::SetGustStrengthRange(float minimum, float maximum)
+{
+    gustStrengthMin = minimum;
+    gustStrengthMax = maximum;
+}
+
 // FUNCTION: 0x00586850
 void GraphicsStructures::ClothWind::Update(float dt, const Vector3 *position)
 {
@@ -422,13 +429,6 @@ void GraphicsStructures::ClothWind::Update(float dt, const Vector3 *position)
     channels[1].Advance(dt, channelResponse, channelRateLimit);
     channels[2].Advance(dt, channelResponse, channelRateLimit);
     channels[3].Advance(dt, channelResponse, channelRateLimit);
-}
-
-// FUNCTION: 0x00586420
-void GraphicsStructures::ClothWind::SetGustStrengthRange(float minimum, float maximum)
-{
-    gustStrengthMin = minimum;
-    gustStrengthMax = maximum;
 }
 
 // folded in the exe with CreaturePropertyAttribute::SetModifier (0x00795A40)

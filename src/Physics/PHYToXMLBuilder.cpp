@@ -77,6 +77,73 @@ void GraphicsStructures::PHYToXMLBuilder::GetXml(ECBase::ECString *outWString)
 }
 
 // From
+// src/Physics/0x005ACDC0_GraphicsStructures_PHYToXMLBuilder_CreateElement.cpp
+// FUNCTION: 0x005ACDC0
+bool GraphicsStructures::PHYToXMLBuilder::CreateElement(void *document, void *parent, void *name, void **outElement)
+{
+    BSTR bstr = SysAllocString((const OLECHAR *)name);
+    IXMLDOMDocument *doc = static_cast<IXMLDOMDocument *>(document);
+    IXMLDOMElement *elem = 0;
+    HRESULT hr = doc->createElement(bstr, &elem);
+    SysFreeString(bstr);
+    if (hr < 0)
+    {
+        return false;
+    }
+    if (parent != 0)
+    {
+        hr = static_cast<IXMLDOMNode *>(parent)->appendChild(elem, 0);
+    }
+    else
+    {
+        hr = doc->putref_documentElement(elem);
+    }
+    if (hr >= 0)
+    {
+        *outElement = elem;
+        return true;
+    }
+    elem->Release();
+    return false;
+}
+
+// From
+// src/Physics/0x005ACE50_GraphicsStructures_PHYToXMLBuilder_SetAttribute.cpp
+// FUNCTION: 0x005ACE50
+bool GraphicsStructures::PHYToXMLBuilder::SetAttribute(void *element, void *name, void *value)
+{
+    BSTR bstrValue = SysAllocString((const OLECHAR *)value);
+    BSTR bstrName = SysAllocString((const OLECHAR *)name);
+    VARIANT v;
+    v.vt = VT_BSTR;
+    v.bstrVal = bstrValue;
+    HRESULT hr = static_cast<IXMLDOMElement *>(element)->setAttribute(bstrName, v);
+    SysFreeString(bstrName);
+    SysFreeString(bstrValue);
+    return hr >= 0;
+}
+
+// From src/Physics/0x005ACEF0_GraphicsStructures_PHYToXMLBuilder_FormatVec3.cpp
+// FUNCTION: 0x005ACEF0
+void *GraphicsStructures::PHYToXMLBuilder::FormatVec3(void *v)
+{
+    ECBase::ECString *s = &str20;
+    float *p = (float *)v;
+    ECBase::ECString::Format(s, L"%f %f %f", (double)p[0], (double)p[1], (double)p[2]);
+    return (void *)s->c_str();
+}
+
+// From src/Physics/0x005ACF30_GraphicsStructures_PHYToXMLBuilder_FormatVec4.cpp
+// FUNCTION: 0x005ACF30
+void *GraphicsStructures::PHYToXMLBuilder::FormatVec4(void *v)
+{
+    ECBase::ECString *s = &str20;
+    float *p = (float *)v;
+    ECBase::ECString::Format(s, L"%f %f %f %f", (double)p[0], (double)p[1], (double)p[2], (double)p[3]);
+    return (void *)s->c_str();
+}
+
+// From
 // src/Physics/0x005ACF80_GraphicsStructures_PHYToXMLBuilder_PHYToXMLBuilder.cpp
 // FUNCTION: 0x005ACF80
 GraphicsStructures::PHYToXMLBuilder::~PHYToXMLBuilder()
@@ -1280,73 +1347,6 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
     GetBlueprint()
 {
     return Multithreading::SynchSafePointer<ObjectBlueprint>(0);
-}
-
-// From
-// src/Physics/0x005ACDC0_GraphicsStructures_PHYToXMLBuilder_CreateElement.cpp
-// FUNCTION: 0x005ACDC0
-bool GraphicsStructures::PHYToXMLBuilder::CreateElement(void *document, void *parent, void *name, void **outElement)
-{
-    BSTR bstr = SysAllocString((const OLECHAR *)name);
-    IXMLDOMDocument *doc = static_cast<IXMLDOMDocument *>(document);
-    IXMLDOMElement *elem = 0;
-    HRESULT hr = doc->createElement(bstr, &elem);
-    SysFreeString(bstr);
-    if (hr < 0)
-    {
-        return false;
-    }
-    if (parent != 0)
-    {
-        hr = static_cast<IXMLDOMNode *>(parent)->appendChild(elem, 0);
-    }
-    else
-    {
-        hr = doc->putref_documentElement(elem);
-    }
-    if (hr >= 0)
-    {
-        *outElement = elem;
-        return true;
-    }
-    elem->Release();
-    return false;
-}
-
-// From
-// src/Physics/0x005ACE50_GraphicsStructures_PHYToXMLBuilder_SetAttribute.cpp
-// FUNCTION: 0x005ACE50
-bool GraphicsStructures::PHYToXMLBuilder::SetAttribute(void *element, void *name, void *value)
-{
-    BSTR bstrValue = SysAllocString((const OLECHAR *)value);
-    BSTR bstrName = SysAllocString((const OLECHAR *)name);
-    VARIANT v;
-    v.vt = VT_BSTR;
-    v.bstrVal = bstrValue;
-    HRESULT hr = static_cast<IXMLDOMElement *>(element)->setAttribute(bstrName, v);
-    SysFreeString(bstrName);
-    SysFreeString(bstrValue);
-    return hr >= 0;
-}
-
-// From src/Physics/0x005ACEF0_GraphicsStructures_PHYToXMLBuilder_FormatVec3.cpp
-// FUNCTION: 0x005ACEF0
-void *GraphicsStructures::PHYToXMLBuilder::FormatVec3(void *v)
-{
-    ECBase::ECString *s = &str20;
-    float *p = (float *)v;
-    ECBase::ECString::Format(s, L"%f %f %f", (double)p[0], (double)p[1], (double)p[2]);
-    return (void *)s->c_str();
-}
-
-// From src/Physics/0x005ACF30_GraphicsStructures_PHYToXMLBuilder_FormatVec4.cpp
-// FUNCTION: 0x005ACF30
-void *GraphicsStructures::PHYToXMLBuilder::FormatVec4(void *v)
-{
-    ECBase::ECString *s = &str20;
-    float *p = (float *)v;
-    ECBase::ECString::Format(s, L"%f %f %f %f", (double)p[0], (double)p[1], (double)p[2], (double)p[3]);
-    return (void *)s->c_str();
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)

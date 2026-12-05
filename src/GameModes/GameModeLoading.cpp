@@ -474,7 +474,6 @@ void GameModeLoading::Leave(int arg)
 }
 
 // From src/GameModes/0x006C5A60_GameModeLoading_FailLoad.cpp
-#pragma code_seg(push, ".text$FailLoad")
 
 // FUNCTION: 0x006C5A60
 void GameModeLoading::FailLoad(int code)
@@ -542,8 +541,6 @@ void GameModeLoading::FailLoad(int code)
     }
     g_clientExoApp->SetGameMode(ScriptConst::GM_PREGAME, 0, data);
 }
-
-#pragma code_seg(pop)
 
 // From src/GameModes/0x006C5C50_GameModeLoading_SwitchToArrivalArea.cpp
 // FUNCTION: 0x006C5C50

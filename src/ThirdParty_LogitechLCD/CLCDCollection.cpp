@@ -19,13 +19,6 @@ CLCDCollection::CLCDCollection()
 {
 }
 
-// FUNCTION: 0x00899DD0
-BOOL CLCDCollection::AddObject(CLCDBase *object)
-{
-    m_Objects.push_back(object);
-    return TRUE;
-}
-
 // Creates and configures a text object and adds it to the collection.
 // FUNCTION: 0x00897E10
 CLCDBase *CLCDCollection::AddText(int kind, int size, unsigned align, int width, int lines)
@@ -114,6 +107,13 @@ CLCDBase *CLCDCollection::AddText(int kind, int size, unsigned align, int width,
     }
     AddObject(text);
     return text;
+}
+
+// FUNCTION: 0x00899DD0
+BOOL CLCDCollection::AddObject(CLCDBase *object)
+{
+    m_Objects.push_back(object);
+    return TRUE;
 }
 
 void CLCDCollection::OnDraw(CLCDGfx &rGfx)

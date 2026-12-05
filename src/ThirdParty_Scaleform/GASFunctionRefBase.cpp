@@ -99,15 +99,6 @@ bool GASFunctionRefBase::operator!=(const GASFunctionRefBase &other) const
     return Function != other.Function;
 }
 
-// From src/ThirdParty_Scaleform/0x00980F10_FUN_00980F10.cpp
-// FUNCTION: 0x00980F10
-bool GASFunctionRefBase::operator!=(const GASCFunctionPtr f) const
-{
-    if (f == NULL)
-        return Function != NULL;
-    return IsCFunction() && static_cast<GASCFunctionObject *>(Function)->pFunction == f;
-}
-
 // FUNCTION: 0x00980E00
 void GASFunctionRefBase::Init(const GASFunctionRefBase &source, UByte flags)
 {
@@ -136,6 +127,15 @@ void GASFunctionRefBase::Assign(const GASFunctionRefBase &other)
         else
             SetLocalFrame(0, false);
     }
+}
+
+// From src/ThirdParty_Scaleform/0x00980F10_FUN_00980F10.cpp
+// FUNCTION: 0x00980F10
+bool GASFunctionRefBase::operator!=(const GASCFunctionPtr f) const
+{
+    if (f == NULL)
+        return Function != NULL;
+    return IsCFunction() && static_cast<GASCFunctionObject *>(Function)->pFunction == f;
 }
 
 // Calls Init(GASFunctionObject &) above with this unit's knowledge of its registers.

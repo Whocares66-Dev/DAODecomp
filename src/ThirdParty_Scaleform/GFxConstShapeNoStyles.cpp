@@ -731,6 +731,12 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
     }
 }
 
+// FUNCTION: 0x0094A1E0
+GFxShapeBase::PathsIterator *GFxConstShapeNoStyles::GetPathsIterator() const
+{
+    return new GFxVirtualPathIterator<GFxConstShapeNoStyles, GFxSwfPathData>(this);
+}
+
 // FUNCTION: 0x0094ACA0
 bool GFxConstShapeNoStyles::PointTestLocalImpl(GFxSwfPathData::PathsIterator &it, const GFxScale9GridInfo *s9g, Float x,
                                                Float y) const
@@ -874,10 +880,4 @@ bool GFxConstShapeNoStyles::DefPointTestLocal(const GPointF &pt, bool testShape,
 bool GFxShapeNoStyles::DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
 {
     return PointTestLocal(pt, testShape, pinst);
-}
-
-// FUNCTION: 0x0094A1E0
-GFxShapeBase::PathsIterator *GFxConstShapeNoStyles::GetPathsIterator() const
-{
-    return new GFxVirtualPathIterator<GFxConstShapeNoStyles, GFxSwfPathData>(this);
 }
