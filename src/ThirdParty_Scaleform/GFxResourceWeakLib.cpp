@@ -7,6 +7,12 @@ template __declspec(noinline) void GTL::ghash_set<
     GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc,
     GTL::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> >::clear();
 
+// Defined out of line in src/ThirdParty_Scaleform/GFxResourceLib.cpp (0x0090B900, 301 bytes).
+template <>
+void GTL::ghash_set<
+    GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc,
+    GTL::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> >::set_raw_capacity(size_t);
+
 // From src/ThirdParty_Scaleform/0x0090B250_FUN_0090B250.cpp
 // FUNCTION: 0x0090B250 std::ghash_set::find_index_core
 template ptrdiff_t GTL::ghash_set<GFxResourceWeakLib::ResourceNode, GFxResourceWeakLib::ResourceNode::HashOp>::

@@ -32,6 +32,17 @@ template <> __forceinline TlkAttributeArray::~ECDynArray()
 {
 }
 
+namespace ECBase
+{
+// Defined out of line in src/Core/ECDynArray.cpp (0x006F12C0).
+template <> void ECDynArray<SmartData::Attribute<TlkString> >::Resize(unsigned int count);
+
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<SmartData::Attribute<TlkString> > &v, unsigned int n)
+{
+    static_cast<ECDynArray<SmartData::Attribute<TlkString> > &>(v).Resize(n);
+}
+} // namespace ECBase
+
 namespace SmartData
 {
 // Defined out of line in src/Data/Attribute.cpp (0x006ED4B0, 100 bytes).
