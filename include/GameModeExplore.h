@@ -130,7 +130,7 @@ class GameModeExplore : public GameMode
     virtual bool RunsAmbientDialog();                       // override slot 21, 0x004137C0
     virtual void UpdateCamera(float dt);                    // override slot 22, 0x0070B6C0
     virtual void RetargetCamera();                          // override slot 24, 0x0070BDF0
-    virtual void *IsInTargetingMode();                      // override slot 25, 0x0070B4E0
+    virtual int IsInTargetingMode();                        // override slot 25, 0x0070B4E0
     virtual void SetLodBandEdges();                         // override slot 26, 0x0070AB10
     virtual void UpdateCursorShape(float dt);               // override slot 28, 0x0070F600
     virtual void UpdateInputContext();                      // override slot 29, 0x00710120

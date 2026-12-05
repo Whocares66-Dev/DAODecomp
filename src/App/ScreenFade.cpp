@@ -119,7 +119,6 @@ void ScreenFade::SetBlurState(int mode)
     blurState = state;
 }
 
-// From src/GameModes/0x0064C5A0_ScreenFade_SetColorFade.cpp
 // FUNCTION: 0x0064C540
 void ScreenFade::Release()
 {
@@ -139,6 +138,7 @@ void ScreenFade::Release()
     blurEffect = 0;
 }
 
+// From src/GameModes/0x0064C5A0_ScreenFade_SetColorFade.cpp
 // FUNCTION: 0x0064C5A0
 void ScreenFade::SetColorFade(float value)
 {

@@ -37,7 +37,7 @@ static __forceinline bool IsSet(const General::SafePointer<Renderer::ObjectNodeL
 // a light's colour as ObjectNodeLight::Color (0x0053CD90) writes it
 struct LightColour
 {
-    float g, r, b, w;
+    float r, g, b, w;
 };
 
 static __forceinline void CopyMatrixRows(void *dst, const void *src)
@@ -425,8 +425,8 @@ void Renderer::LightState::Fill(void *ambient)
                 GraphicsStructures::ObjectNodePointLight *light =
                     static_cast<GraphicsStructures::ObjectNodePointLight *>(slot->light.Get()->node);
                 __declspec(align(16)) LightColour color = {0, 0, 0, 0};
-                light->Color(&color.g);
-                AddVector(lightParams[4], color.g, color.r);
+                light->Color(&color.r);
+                AddVector(lightParams[4], color.r, color.g);
                 lightParams[4].z += color.b;
             }
         }
@@ -463,9 +463,9 @@ void Renderer::LightState::Fill(void *ambient)
             float intensity = light->flickerMultiplier * light->intensity;
             float weight = intensity * slotWeight;
             __declspec(align(16)) LightColour color = {0, 0, 0, 0};
-            light->Color(&color.g);
-            colourParam->x = color.g * weight;
-            colourParam->y = color.r * weight;
+            light->Color(&color.r);
+            colourParam->x = color.r * weight;
+            colourParam->y = color.g * weight;
             colourParam->z = weight * color.b;
             colourParam->w = color.w;
         }
@@ -504,9 +504,9 @@ void Renderer::LightState::Fill(void *ambient)
             float intensity = light->flickerMultiplier * light->intensity;
             float weight = intensity * slotWeight;
             __declspec(align(16)) LightColour color = {0, 0, 0, 0};
-            light->Color(&color.g);
-            colourParam->x = color.g * weight;
-            colourParam->y = color.r * weight;
+            light->Color(&color.r);
+            colourParam->x = color.r * weight;
+            colourParam->y = color.g * weight;
             colourParam->z = weight * color.b;
             colourParam->w = color.w;
         }

@@ -1486,7 +1486,7 @@ void ForceEmitEffectsHolderDtor(EffectsHolder *h)
 bool RoomMask::Intersects(unsigned __int64 *other)
 {
     int i = 0;
-    unsigned __int64 *m = (unsigned __int64 *)&own;
+    unsigned __int64 *m = (unsigned __int64 *)&vis;
     do
     {
         if (other[i] & *m)
@@ -1503,7 +1503,7 @@ bool RoomMask::IntersectsRoomMask(RoomMask *other)
 {
     for (int i = 0; i < 2; ++i)
     {
-        if (other->own[i] & own[i])
+        if (other->vis[i] & vis[i])
             return true;
     }
     return false;
@@ -2171,13 +2171,13 @@ bool CCArea::IsCurrentAreaRoomLevel()
 void RoomMask::SetOwn(int index)
 {
     memset(this, 0, sizeof(RoomMask));
-    vis = FromIndex(index);
+    own = FromIndex(index);
     if (index != -1)
     {
-        own.a |= vis.a;
-        own.b |= vis.b;
-        own.c |= vis.c;
-        own.d |= vis.d;
+        vis.a |= own.a;
+        vis.b |= own.b;
+        vis.c |= own.c;
+        vis.d |= own.d;
     }
 }
 
@@ -6016,7 +6016,7 @@ CCArea::CCArea(CResRef resref, int unused, unsigned id)
     CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), (GameObject *)this));
     unk3F4 = 0;
     unk230 = 0;
-    loadedFromSave = 0;
+    loadingFromSave = 0;
     loadScreenId = 0;
     importanceFilter = -1;
     northAttribute.Set(0);
@@ -6500,7 +6500,7 @@ int CCArea::Load()
             if (rawObjId != 0xFFFFFFFF)
             {
                 save = tmp;
-                loadedFromSave = 1;
+                loadingFromSave = 1;
             }
         }
     }

@@ -23,6 +23,6 @@ class RoomMask
     // IRoomLayout::BuildVisibilityMasks 0x00A29063 mov ecx,edi); it reads nothing
     // of it
     Bits4 FromIndex(int index);
-    Bits4 vis; // +0x0
-    Bits4 own; // +0x10
+    Bits4 own; // +0x0: the room's own bit
+    Bits4 vis; // +0x10: visibility bitmask (rooms this room sees)
 };

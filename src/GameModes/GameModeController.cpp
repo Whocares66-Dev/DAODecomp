@@ -485,9 +485,9 @@ static __forceinline void StartRoofFade(Math::SineFade &fade, const float &from,
 }
 
 // FUNCTION: 0x00640250
-void GameModeController::SetRoofFade(bool on, float length, bool flag)
+void GameModeController::SetRoofFade(bool fadeOut, float length, bool flag)
 {
-    if (on)
+    if (fadeOut)
         StartRoofFade(roofFade, roofFade.current, 0.0f, length);
     else
         StartRoofFade(roofFade, roofFade.current, 1.0f, length);

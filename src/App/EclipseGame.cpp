@@ -1,5 +1,6 @@
 #include "EclipseGame.h"
 #include "Multithreading/ScopedLock.h"
+#include "gfx/GThreads.h"
 
 // FUNCTION: 0x00401BD0
 void EclipseGame::RequestExit(int exitCode)

@@ -2174,3 +2174,96 @@ MapWithDescriptor::MapWithDescriptor(LocString d)
 MapWithDescriptor::~MapWithDescriptor()
 {
 }
+
+// FUNCTION: 0x00412EB0
+bool EclipseGame::Update()
+{
+    if (exitRequested == 1)
+    {
+        return false;
+    }
+    OnlineFeatures *p = GetOnlineFeatures();
+    OnlineFeatures *volatile of = p;
+    p->Update();
+    GetAddInManager()->WriteAddInsXmlIfDirty();
+    if (applyGammaPending != 0)
+    {
+        D3DDriver::D3DGraphicsDriverManager *m = D3DDriver::D3DGraphicsDriverManager::Get();
+        m->GetCurrentDriver()->ApplyBrightnessContrastGamma(0.0f, 0.0f, g_ClientOptions->GetGamma());
+        applyGammaPending = 0;
+    }
+    bool pumped = platform->PumpMessages(&exitCodeField);
+    if (!IsInputSuspended())
+    {
+        DispatchInput();
+    }
+    ECResMan::Manager()->SweepClosedSources(1);
+    if (rendererReloadPending == 1)
+    {
+        rendererReloadPending = 0;
+        g_graphics->RequestRendererReload();
+    }
+    platform->ApplyPendingDisplayMode();
+    bool bl = UpdateRenderTimer();
+    if (g_removeQueuedSceneObjectsEnabled == 1)
+    {
+        RemoveQueuedSceneObjects();
+    }
+    if (bl)
+    {
+        if (g_clientExoApp->FrameUpdate())
+            goto quit;
+        bool shutdown = Multithreading::ThreadManager::Get()->IsShuttingDown();
+        if (!shutdown)
+            pumped = shutdown;
+        else
+            goto quit;
+    }
+    FrameStep();
+    if (bl)
+    {
+        g_graphics->UpdateFrame(true);
+    }
+    PauseWhileChunksPending();
+    if (!platform->IsWindowActive())
+    {
+        if (g_graphics->IsFullScreen())
+        {
+            goto skip;
+        }
+    }
+    if (!IsInputSuspended())
+    {
+        g_graphics->RenderFrame(true);
+    }
+skip:
+    Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(0);
+    if (pendingStartupAction == 1)
+    {
+        pendingStartupAction = 0;
+        g_clientExoApp->SendResumeGame();
+        f1E8 = 1;
+    }
+    else if (pendingStartupAction == 2)
+    {
+        pendingStartupAction = 0;
+        g_clientExoApp->SendLoadExternalSave(&str1A0);
+        f1E8 = 1;
+    }
+    else if (pendingStartupAction == 3)
+    {
+        pendingStartupAction = 0;
+        if (of->prcRebootFlag != 0 && g_clientExoApp != 0)
+        {
+            IGUISystem *gui = g_clientExoApp->guiSystem;
+            if (gui)
+                gui->ShowScene(0x31);
+        }
+    }
+    pending.list260.ExecuteAndDeleteAll();
+    frameCount = frameCount + 1;
+    return pumped == false;
+quit:
+    exitRequested = 1;
+    return false;
+}

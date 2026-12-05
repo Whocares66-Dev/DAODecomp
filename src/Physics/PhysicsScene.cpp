@@ -1820,6 +1820,7 @@ void Physics::PhysicsScene::Simulate()
     static float s_defaultMaterialValue24 = 0.5f, s_defaultMaterialValue14 = 0.5f, s_defaultMaterialValue1C = 0.5f,
                  s_defaultMaterialValue34 = 0.5f, s_defaultMaterialValue2C = 0.5f;
     static StaticVec3 s_upVector = {0, 0, 1, 1};
+    // 0x00C1282C (immediately following s_upVector.z at 0x00C12828; likely the 4th component of {0,0,1,1} in the exe).
     static float s_vectorScaleDivisor = 1.0f;
     static unsigned char s_enableSse = 0;
     static const float s_minStepSeconds = 0.01666666753590107f;
@@ -2206,6 +2207,7 @@ bool Physics::PhysicsScene::RaycastClosestSegment(RaycastResult *out, const floa
             out->writtenFields |= 8;
             out->ownerSimulatable = v;
         }
+        // Exe emits the GetActorObjectId lookup and out->objectId store twice; kept verbatim for byte accuracy.
         unsigned id = GetActorObjectId(obj);
         out->writtenFields |= 16;
         out->objectId = id;

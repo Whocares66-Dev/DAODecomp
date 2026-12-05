@@ -1133,9 +1133,9 @@ Messages::ClassInfo *GameModeExplore::GetClassInfo()
 }
 
 // FUNCTION: 0x0070B4E0
-void *GameModeExplore::IsInTargetingMode()
+int GameModeExplore::IsInTargetingMode()
 {
-    return (void *)g_abilityTargeting.attr.Get();
+    return g_abilityTargeting.attr.Get();
 }
 
 // The key that shows the selection rings while held (virtual key 0x3a); the key code is passed by address.
