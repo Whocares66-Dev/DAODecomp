@@ -650,7 +650,21 @@ bool PartyTactics::ListConditions(int conditionBase, int target, std::vector<uns
     return result;
 }
 
-// NONMATCHING: 19 bytes differ; VC8 register allocation swaps ebx/edx for the C2DASource pointer at +0x5c..+0xa7 in the merged PartyTactics TU
+// FUNCTION: 0x007AC000
+unsigned int PartyTactics::TargetTypeToAbilityTargetBit(unsigned int targetType)
+{
+    unsigned int result = 2;
+    if (targetType == 1)
+    {
+        return 1;
+    }
+    if (targetType == 3)
+    {
+        result = 4;
+    }
+    return result;
+}
+
 // FUNCTION: 0x007AED50
 bool __cdecl PartyTactics::ListAbilities(unsigned int creature, int target, int conditionBase, void *out)
 {

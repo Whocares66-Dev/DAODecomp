@@ -52,6 +52,20 @@ static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECStr
     s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
 
+// FUNCTION: 0x005DB6E0
+ModuleResourceManager::ModuleResourceManager() : packageNames(0)
+{
+    currentTree = 0;
+    resourcesLoaded = false;
+    rulesLoaded = false;
+}
+
+// FUNCTION: 0x005DB760 ModuleResourceManager::~ModuleResourceManager
+void ModuleResourceManager_EmitDestructor(ModuleResourceManager *p)
+{
+    p->ModuleResourceManager::~ModuleResourceManager();
+}
+
 // FUNCTION: 0x005FB800
 void ModuleResourceManager::BuildTextureFolders(int quality, ECBase::ECString &texturesFolder,
                                                 ECBase::ECString &patchTexturesFolder)

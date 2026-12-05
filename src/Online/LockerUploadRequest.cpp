@@ -59,3 +59,25 @@ LockerDownloadRequest::LockerDownloadRequest(const LockerDownloadRequest &other)
     category = other.category;
     flag44 = other.flag44;
 }
+
+// FUNCTION: 0x00491300
+LockerUploadRequest::LockerUploadRequest()
+{
+    buffer = 0;
+    bufferSize = 0;
+    resourceType = -1;
+    category = 0;
+    overwrite = 1;
+    isPublic = 1;
+    silent = 0;
+}
+
+// FUNCTION: 0x00491380
+LockerUploadRequest::~LockerUploadRequest()
+{
+    if (buffer != 0)
+    {
+        ::operator delete((void *)buffer);
+        buffer = 0;
+    }
+}

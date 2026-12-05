@@ -95,3 +95,16 @@ void RefreshHeroesMessage::vf24(int, int)
 void RefreshHeroesMessage::vf20(int, int, int, int)
 {
 }
+
+// FUNCTION: 0x0077C2C0
+void *RefreshHeroesMessage::Clone()
+{
+    return new RefreshHeroesMessage(*this);
+}
+
+// FUNCTION: 0x0077C330
+void *RefreshHeroesMessage::GetName()
+{
+    static ECBase::ECString s_name(L"RefreshHeroesMessage");
+    return &s_name;
+}
