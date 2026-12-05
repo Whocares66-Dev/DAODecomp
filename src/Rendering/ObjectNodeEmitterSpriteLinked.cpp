@@ -505,7 +505,9 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                 unsigned int columns = emitterBlueprint->flip.flag1;
                 float rate = emitterBlueprint->flip.framesPerSecond;
                 unsigned int rows = emitterBlueprint->flip.flag2;
-                flipStep = (float)((owner->GetFrameDelta() * rate) / (double)(rows * columns));
+                double advance = owner->GetFrameDelta() * rate;
+                unsigned int totalFrames = rows * columns;
+                flipStep = (float)(advance / (double)totalFrames);
             }
             Math::Sphere sphere;
             unsigned int base = 0;
@@ -610,10 +612,10 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
 
 // FUNCTION: 0x00550650 GraphicsStructures::ParticleVertexStandard::SetParticleVertexStandard
 
-// NONMATCHING: 186 bytes differ; exact size (1869 B) and frame (sub esp 0x178); blueprint/cycle swap ecx/edi at top, Allocate pool load order, slots 0x20/0x24 swapped, commutative addps order, and current index spill before vertices[2] instead of loop latch
+// NONMATCHING: 141 bytes differ; exact size (1869 B) and frame (sub esp 0x178); slots 0x20/0x24 swapped, commutative addps order, and current index spill before vertices[2] instead of loop latch
 // FUNCTION: 0x005850E0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Fill
 
-// NONMATCHING: 186 bytes differ; same template body as 0x005850E0 (exact size 1869 B, same 5 minor scheduling/slot differences)
+// NONMATCHING: 141 bytes differ; same template body as 0x005850E0 (exact size 1869 B, same 3 minor scheduling/slot differences)
 // FUNCTION: 0x00585940 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::Fill
 
 // The members both particle types share: one body each, and one copy in the exe.
