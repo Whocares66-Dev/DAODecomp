@@ -23,8 +23,9 @@
 8. **`w18-scaleform-multitu-and-pch-audit`** (`e8cc00f31d`): Split 16 multi-TU Scaleform files into 30 VA-clustered TUs (130 outlier fns moved, `46/46` `daocheck` PASS, `4,422 == 4,422` annotations), cleaned `-9` `reinterpret_cast`, wrote `dev/scaleform-tu-and-pch-audit.md` (confirmed Scaleform permanently non-PCH).
 9. **`w18-msg-registry-and-path`**: Fixed `include/Messages/MessageFactoryRegistry.h` (`52/52` `reach_compare` `0 lost_clean`, restores 5 missing GOG fns `-528 B` + eliminates 2 extra COMDATs) and `include/Math/Vector3Decl.h` (`438/438` `reach_compare` `0 lost_clean`, restores 3 Path x87 copy fns `-192 B`).
 10. **`w19-pch-graphics-video`** (`0cabed96ad`): Created & rolled out `GraphicsPCH.h` across **`202 / 205`** Rendering & Video TUs (`202/202` `daocheck` PASS, `0` `PchSym`, 118 `#pragma hdrstop` removed, all 3 flaky Rendering TUs passed!).
+11. **`w18-engine-multitu-stage2`** (`dcc3a6087d`): Stage 2 multi-TU splits & TU boundary cleanup across `src/Audio/`, `src/Input/`, and `src/Network/` (`13/13` `daocheck` PASS, `212/212` MATCH, `1,345 == 1,345` annotations, `0 LNK2005/LNK2019`).
 
-> **Note:** **6 of 15** per-project PCHs are already live (`CorePCH`, `FaceFXPCH`, `AppPCH`, `OnlinePCH`, `ScriptingPCH`, `GraphicsPCH` = **397 migrated TUs**, **199 legacy `#pragma hdrstop` lines eliminated**). None of the 10 branches above have been gated/pushed to `master` yet — finish harvesting the active worktrees below, then run `gate_all.py --jobs 16`, lower baselines, and push!
+> **Note:** **6 of 15** per-project PCHs are already live (`CorePCH`, `FaceFXPCH`, `AppPCH`, `OnlinePCH`, `ScriptingPCH`, `GraphicsPCH` = **397 migrated TUs**, **199 legacy `#pragma hdrstop` lines eliminated**). None of the 11 branches above have been gated/pushed to `master` yet — finish harvesting the active worktrees below, then run `gate_all.py --jobs 16`, lower baselines, and push!
 
 ---
 
@@ -46,9 +47,9 @@
 
 ---
 
-## 3. Immediate First Task: Harvest the 9 In-Progress Worktrees on Disk
+## 3. Immediate First Task: Harvest the 7 Remaining In-Progress Worktrees on Disk
 
-Before starting new work, inspect `git status` and `git log -n 2` in each of the 9 remaining worktrees below. **Most already have 80–100% of their edits written on disk!** For each one:
+Before starting new work, inspect `git status` and `git log -n 2` in each of the 7 remaining worktrees below. **Most already have 80–100% of their edits written on disk!** For each one:
 1. Inspect `git status` / `git diff`.
 2. Format modified `.cpp`/`.h` with `"C:\Program Files\LLVM\bin\clang-format.exe" -i --style=file`.
 3. Verify every modified `.cpp` with `python tools/daocheck.py <file>` (and `python tools/reach_compare.py --split-standins . HEAD 12 --headers <hdr>` for any header edit — **`0 lost_clean` required!**) and `python tools/lint.py --strict`.
@@ -58,15 +59,14 @@ Before starting new work, inspect `git status` and `git log -n 2` in each of the
 |---|---|---|---|---|
 | 1 | `w17b-eh-wrapper-cleanup` | `w17b-eh-wrapper-cleanup` | **15 files edited on disk** (nearly done!) | Eliminate artificial 1-member `ECString` EH wrapper structs across 16 files (`-20` EH ICF splits; see `dev/eh-icf-splits-audit.md`). Check `CrustHookMap.cpp`/`Object.cpp`, format, `daocheck`, `lint`, commit, merge. |
 | 2 | `w17-p1-game-world-gui-ai-oversplits` | `w17-p1-game-world-gui-ai-oversplits` | **6 files edited on disk** (`include/Rec4C.h`, `ClientAIMaster`, `CCObject`, `CCPlaceable`, `CDataArrays`, `CProjectileManager`) | Eliminate Game/World/GUI/AI COMDAT over-splits (`-2.2 KB` `.text`). **MUST run `reach_compare.py` on `include/Rec4C.h` (`0 lost_clean`)**, check remaining targets (`AbilityChains`, `World/TemplateInstantiations`, `ChunkTile`, `CCArea`, `GUIPaperdollScene`). |
-| 3 | `w18-engine-multitu-stage2` | `w18-engine-multitu-stage2` | **14 files edited/created on disk** (Audio/Input/Network splits) | Finish Stage 2 multi-TU splits in `src/{Audio,Input,Camera,Conversation,Network}/`. **Verify `InputBinding.cpp` deletion didn't drop any `// FUNCTION:` annotation**, check `daocheck` + cross-TU `static` linkage, commit, merge. |
-| 4 | `w18-layout-icf-order-fix` | `w18-layout-icf-order-fix` | **`tools/link/layout.py` edited (+114/-40 lines!)** | Fixes VC8 `/ORDER:@order.txt` ICF-partition bug (where identical COMDATs like `std::vector::_Xlen` `0x00763ED0` vs `0x00A35660` & `std::list::_Incsize` failed to fold because one was in `order.txt` and one wasn't). Test with real `link.exe` in scratch, write `dev/order-icf-audit.md`, commit, merge. |
-| 5 | `w18-vfslot-and-comdat-diffs` | `w18-vfslot-and-comdat-diffs` | **3 files edited on disk** (`TaskRunInline.cpp`, `MaterialShaderManager.cpp`, `PNGFileAccessDtor.cpp`) | Fixes final 2 `pure_diff` vfslot diffs (`0x00401CE0` `GAcquireInterface` 83B — the `-96 B` blocker at `0x00401CA0`! — and `PNGFileAccess` 36B) + checks 4 unannotated COMDAT diffs (`EclipseGame_Main`, `AttributeIntText`, `MaterialShaderManager`, `ECDynArray`). Verify exact `.obj` symbol sizes, `daocheck`, commit, merge. |
-| 6 | `w19-pch-resources-physics` | `w19-pch-resources-physics` | **107 files edited on disk** (hit 429 near the very end!) | Created & migrated `ResourcesPCH.h` + `PhysicsPCH.h`. Inspect `git status`, verify every migrated `.cpp` with parallel `daocheck.py`, revert any failure, verify `0 PchSym` & `clang-format` & `lint --strict`, commit, merge. *(Note: `w18-yc-inits-part2` already merged, so `GdaTables`/`Physics*` can also adopt PCH in a quick follow-up.)* |
-| 7 | `w19-pch-gui-messaging` | `w19-pch-gui-messaging` | **In progress** (`GUIPCH.h` + `GUIPCH.cpp` created) | Roll out `GUIPCH.h` across ~365 `src/GUI/` + `src/Messaging/` TUs (highest ROI: 222 `#pragma hdrstop` removed, 0 flaky TUs; see `dev/pch-project-map.md` §4.1 row 2). |
-| 8 | `w18-rdata-data-closures` | `w18-rdata-data-closures` | **In progress** (clean worktree or finishing) | Write `dev/rdata-data-final-closure.md`: 0-byte-unexplained ledger for remaining `.rdata` (`-6,224 B`), `.data` (`-3,432 B`), `.CRT$X*`, `.bss` vs GOG 1.05. |
+| 3 | `w18-layout-icf-order-fix` | `w18-layout-icf-order-fix` | **`tools/link/layout.py` edited (+114/-40 lines!)** | Fixes VC8 `/ORDER:@order.txt` ICF-partition bug (where identical COMDATs like `std::vector::_Xlen` `0x00763ED0` vs `0x00A35660` & `std::list::_Incsize` failed to fold because one was in `order.txt` and one wasn't). Test with real `link.exe` in scratch, write `dev/order-icf-audit.md`, commit, merge. |
+| 4 | `w18-vfslot-and-comdat-diffs` | `w18-vfslot-and-comdat-diffs` | **3 files edited on disk** (`TaskRunInline.cpp`, `MaterialShaderManager.cpp`, `PNGFileAccessDtor.cpp`) | Fixes final 2 `pure_diff` vfslot diffs (`0x00401CE0` `GAcquireInterface` 83B — the `-96 B` blocker at `0x00401CA0`! — and `PNGFileAccess` 36B) + checks 4 unannotated COMDAT diffs (`EclipseGame_Main`, `AttributeIntText`, `MaterialShaderManager`, `ECDynArray`). Verify exact `.obj` symbol sizes, `daocheck`, commit, merge. |
+| 5 | `w19-pch-resources-physics` | `w19-pch-resources-physics` | **107 files edited on disk** (hit 429 near the very end!) | Created & migrated `ResourcesPCH.h` + `PhysicsPCH.h`. Inspect `git status`, verify every migrated `.cpp` with parallel `daocheck.py`, revert any failure, verify `0 PchSym` & `clang-format` & `lint --strict`, commit, merge. *(Note: `w18-yc-inits-part2` already merged, so `GdaTables`/`Physics*` can also adopt PCH in a quick follow-up.)* |
+| 6 | `w19-pch-gui-messaging` | `w19-pch-gui-messaging` | **In progress** (`GUIPCH.h` + `GUIPCH.cpp` created) | Roll out `GUIPCH.h` across ~365 `src/GUI/` + `src/Messaging/` TUs (highest ROI: 222 `#pragma hdrstop` removed, 0 flaky TUs; see `dev/pch-project-map.md` §4.1 row 2). |
+| 7 | `w18-rdata-data-closures` | `w18-rdata-data-closures` | **In progress** (clean worktree or finishing) | Write `dev/rdata-data-final-closure.md`: 0-byte-unexplained ledger for remaining `.rdata` (`-6,224 B`), `.data` (`-3,432 B`), `.CRT$X*`, `.bss` vs GOG 1.05. |
 | — | *(Cleanup note)* | — | Check `git worktree list` | Never touch worktrees outside `C:\project\DAODecomp-w*` (other worktrees like `.claude/worktrees/*`, `DAODecomp-classes`, `DAODecomp-std`, etc. belong to other sessions/branches). |
 
-### Checkpoint Gate & Push (Immediately After Harvesting Worktrees #1–#8)
+### Checkpoint Gate & Push (Immediately After Harvesting Worktrees #1–#7)
 ```powershell
 Set-Location C:\project\DAODecomp-addr-parity
 python -u tools/link/gate_all.py --jobs 16
