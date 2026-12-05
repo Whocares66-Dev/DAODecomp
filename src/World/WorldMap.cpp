@@ -1125,6 +1125,11 @@ unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder)
 
 } // namespace Gff4
 
+// Emitted by WorldMap::WorldMap (0x00701F70).
+// FUNCTION: 0x00701D30 MessageFactoryRegistry::RegisterText<WorldMapClosedMessage>
+// FUNCTION: 0x00701DF0 MessageFactoryRegistry::RegisterText<WorldMapPreTransitionMessage>
+// FUNCTION: 0x00701EB0 MessageFactoryRegistry::RegisterText<WorldMapSwapMapsMessage>
+
 // From src/World/0x00701F70_WorldMap_WorldMap.cpp
 static __forceinline void RegWorldMapAttr(WorldMap *self, const ECBase::ECString &name, SmartData::IAttribute *attr)
 {

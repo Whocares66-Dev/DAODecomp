@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x005C8210..0x005CA610 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x005C81D0..0x005CA610 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #define FBICopyBackbufferToTarget(target) FBICopyBackbufferToTarget(target) throw()
@@ -183,6 +183,25 @@ template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator
 // which the original's unit did not)
 
 void ProfileLoadTag(int);
+
+// From src/World/0x005C81D0_IAreaLayout_UnloadRooms.cpp
+// FUNCTION: 0x005C81D0
+void IAreaLayout::UnloadRooms()
+{
+    int index = 0;
+    int count = (int)GetRoomCount();
+    if (count > 0)
+    {
+        do
+        {
+            IRoomLayout *room = GetRoomAtIndex(index);
+            if (room != 0)
+                room->Unload(this, 1);
+            index = index + 1;
+            count = (int)GetRoomCount();
+        } while (index < count);
+    }
+}
 
 // FUNCTION: 0x005C8210
 EC::CExteriorChunk *EC::ChunkManager::NewExteriorChunk(int id, int cellIndex, const ECBase::ECString &name)

@@ -2,6 +2,28 @@
 #include "Multithreading/Task.h"
 #include "Multithreading/Thread.h"
 #include "Multithreading/ScopedLock.h"
+#undef Yield
+
+namespace Multithreading
+{
+// FUNCTION: 0x004E6160
+void Yield()
+{
+    ::SwitchToThread();
+}
+} // namespace Multithreading
+
+// From src/Core/0x004E6170_Multithreading_Sleep.cpp
+namespace Multithreading
+{
+void Sleep(unsigned int ms);
+}
+
+// FUNCTION: 0x004E6170
+void Multithreading::Sleep(unsigned int ms)
+{
+    ::Sleep(ms);
+}
 
 // From src/Core/0x004E6180_Multithreading_Thread_ThreadProc.cpp
 // FUNCTION: 0x004E6180
