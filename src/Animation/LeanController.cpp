@@ -1,8 +1,8 @@
+#include "PCH/AnimationPCH.h"
 #include "LeanController.h"
 #include <xmmintrin.h>
 #include <intrin.h>
 #include <math.h>
-#pragma hdrstop
 
 // From src/Animation/0x00A6DDB0_LeanController_LeanController.cpp
 // FUNCTION: 0x00A6DDB0

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0080E280..0x00810D60 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AnimationPCH.h"
 #include <limits>
 #include "MapWithDescriptor.h"
 #include "LocString.h"
@@ -25,7 +26,6 @@
 #include "Graphics/ISceneInstance.h"
 #include "Renderer/LightManagerDefault.h"
 #include "Renderer/EmitterManager.h"
-#pragma hdrstop
 
 namespace XMLParser2
 {

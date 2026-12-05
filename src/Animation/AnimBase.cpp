@@ -4,6 +4,7 @@
 // The original translation unit of the object 0x00A5C7F0..0x00A62590 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AnimationPCH.h"
 #include <limits>
 #include "Graphics/ISceneInstance.h"
 #include "Math/Vector3f.h"
@@ -52,7 +53,6 @@
 #include "AnimBase/TreeClipCache.h"
 #include <new>
 #include "Vec4Vector.h"
-#pragma hdrstop
 
 extern ECBase::ECString g_emptyString;
 

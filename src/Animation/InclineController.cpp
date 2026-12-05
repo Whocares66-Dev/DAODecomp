@@ -1,3 +1,4 @@
+#include "PCH/AnimationPCH.h"
 #include "InclineController.h"
 
 // From src/Animation/0x00A6DD60_InclineController_InclineController.cpp

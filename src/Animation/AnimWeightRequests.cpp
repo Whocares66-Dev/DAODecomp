@@ -1,3 +1,4 @@
+#include "PCH/AnimationPCH.h"
 #include "AnimWeightRequests.h"
 #include "AnimBase.h"
 #include <stddef.h>

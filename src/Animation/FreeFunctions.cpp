@@ -1,3 +1,4 @@
+#include "PCH/AnimationPCH.h"
 #include "Animation/KeyTrack.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
@@ -10,7 +11,6 @@
 #include "Graphics/IRenderableNode.h"
 #include <vector>
 #include <algorithm>
-#pragma hdrstop
 
 // FUNCTION: 0x00466F10
 template <> void *ECBase::ECDynArray<Graphics::IRenderableNode *>::GetAt(unsigned int index)

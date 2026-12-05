@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x008169F0..0x00818680 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AnimationPCH.h"
 #include "Animation/AnimationTreeBuilder.h"
 #include "Gff4/FlatFile.h"
 #include "Gff4/FlatRef.h"
@@ -8,7 +9,6 @@
 #include <string.h>
 #include <wchar.h>
 #include <intrin.h>
-#pragma hdrstop
 
 template __declspec(noinline) void std::vector<Animation::AnimationTreeBuilder::Node>::resize(
     unsigned int, Animation::AnimationTreeBuilder::Node);

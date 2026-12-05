@@ -1,3 +1,4 @@
+#include "PCH/AnimationPCH.h"
 #include "AnimBaseHead.h"
 
 // FUNCTION: 0x00A69960

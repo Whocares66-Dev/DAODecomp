@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A6CB00..0x00A6DD60 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AnimationPCH.h"
 #include "Resources.h"
 #include "AnimModelLod.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"

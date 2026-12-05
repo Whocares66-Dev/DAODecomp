@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x007C1550..0x007C1F10 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AnimationPCH.h"
 #include <math.h>
 #include <xmmintrin.h>
 #include "SyncAlign.h"
@@ -14,7 +15,6 @@
 #include "Graphics/IBaseObject.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/ObjectNode.h"
-#pragma hdrstop
 
 __forceinline void *operator new(unsigned int, Quaternion *p)
 {

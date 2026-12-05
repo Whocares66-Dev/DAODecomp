@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0084C600..0x0084E750 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AnimationPCH.h"
 #include <limits>
 #include "MapWithDescriptor.h"
 #include "LocString.h"
@@ -19,7 +20,6 @@
 #include "OC3Ent/Face/FxAnimSet.h"
 #include "OC3Ent/Face/FxMemoryAllocationPolicy.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 extern const unsigned int DAT_00AF046C;
 
