@@ -7,7 +7,7 @@
 #include "GUI/DialogBoxClosedMessage.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
-#include "ECBase/ECList.h"
+#include "ECBase/ECListDirectoryEntry.h"
 #include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/DirectoryEntry.h"
 #include "ECFileAccess/ImageTextInfo.h"
@@ -1101,7 +1101,6 @@ inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::i
 {
 }
 
-template <>
 inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::front(
     Cursor *cursor)
 {
@@ -1115,7 +1114,6 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileA
     return &*cursor->first;
 }
 
-template <>
 inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(
     Cursor *cursor)
 {
@@ -1134,6 +1132,11 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileA
     return &defaultValue;
 }
 
+__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
+{
+}
+
+// FUNCTION: 0x00624CD0 ECBase::ECList<ECFileAccess::DirectoryEntry>::`default constructor closure'
 // FUNCTION: 0x00625830
 void GUI::GUICommunityFeatures::RefreshData()
 {

@@ -68,7 +68,10 @@ class ClothWind
     bool gusting;                           // +0x6C
     char pad_006D[0x3];                     // +0x6D
     Math::Vector4f gustDirectionOffset;     // +0x70
-    ClothWindChannel channels[4];           // +0x80
+    ClothWindChannel strengthChannel;       // +0x80
+    ClothWindChannel directionXChannel;     // +0x90
+    ClothWindChannel directionYChannel;     // +0xA0
+    ClothWindChannel directionZChannel;     // +0xB0
     Graphics::IWindProxy *worldWindSampler; // +0xC0
     char pad_00C4[0xC];                     // +0xC4
 };
@@ -78,7 +81,7 @@ typedef char ClothWind_off_gustAxisRatio[offsetof(ClothWind, gustAxisRatio) == 0
 typedef char ClothWind_off_useWorldWindParameters[offsetof(ClothWind, useWorldWindParameters) == 0x50 ? 1 : -1];
 typedef char ClothWind_off_gusting[offsetof(ClothWind, gusting) == 0x6C ? 1 : -1];
 typedef char ClothWind_off_gustDirectionOffset[offsetof(ClothWind, gustDirectionOffset) == 0x70 ? 1 : -1];
-typedef char ClothWind_off_channels[offsetof(ClothWind, channels) == 0x80 ? 1 : -1];
+typedef char ClothWind_off_channels[offsetof(ClothWind, strengthChannel) == 0x80 ? 1 : -1];
 typedef char ClothWind_off_worldWindSampler[offsetof(ClothWind, worldWindSampler) == 0xC0 ? 1 : -1];
 typedef char ClothWind_size[sizeof(ClothWind) == 0xD0 ? 1 : -1];
 } // namespace GraphicsStructures

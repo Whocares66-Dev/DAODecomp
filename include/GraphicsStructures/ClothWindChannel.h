@@ -7,6 +7,7 @@ namespace GraphicsStructures
 class ClothWindChannel
 {
   public:
+    ClothWindChannel();
     void Advance(float dt, float response, float limit);
     void Reset(float value);
     float target;   // +0x0

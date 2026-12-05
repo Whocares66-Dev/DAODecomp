@@ -366,6 +366,12 @@ __forceinline void ECDynArrayResizeDefault(
 
 } // namespace ECBase
 
+template <>
+inline __declspec(noinline) void ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >::Resize(unsigned int count)
+{
+    this->resize(count, SmartData::Attribute<ECBase::ECString>());
+}
+
 template __declspec(noinline) void std::vector<SmartData::SmartObject *>::resize(size_type n);
 
 template __declspec(noinline) void std::vector<ECBase::ECDynArray<ECBase::ECString> >::resize(size_type n);
