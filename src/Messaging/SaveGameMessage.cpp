@@ -7,7 +7,7 @@ unsigned int SaveGameMessage::GetType::s_guard;
 
 // From src/Messaging/0x005D4110_SaveGameMessage_SaveGameMessage.cpp
 // FUNCTION: 0x005D4110
-SaveGameMessage::SaveGameMessage() : Messages::GameMessage(), saveField4(0), saveField8(0), name()
+SaveGameMessage::SaveGameMessage() : Messages::GameMessage(), slot(0), kind(0), name()
 {
 }
 
@@ -54,8 +54,8 @@ void SaveGameMessage::InitType()
 void SaveGameMessage::Read(void *stream)
 {
     Messages::DataStream *ar = (Messages::DataStream *)stream;
-    ar->ReadInt32(&this->saveField4);
-    ar->ReadInt32(&this->saveField8);
+    ar->ReadInt32(&this->slot);
+    ar->ReadInt32(&this->kind);
     ar->ReadString(&this->name);
 }
 
@@ -63,7 +63,7 @@ void SaveGameMessage::Read(void *stream)
 // src/Messaging/0x005D4250_SaveGameMessage_SaveGameMessage_constSaveGameMessage.cpp
 // FUNCTION: 0x005D4250
 SaveGameMessage::SaveGameMessage(const SaveGameMessage &other)
-    : Messages::GameMessage(other), saveField4(other.saveField4), saveField8(other.saveField8), name(other.name)
+    : Messages::GameMessage(other), slot(other.slot), kind(other.kind), name(other.name)
 {
 }
 

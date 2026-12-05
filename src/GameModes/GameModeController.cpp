@@ -276,13 +276,6 @@ template __declspec(noinline) void list<unsigned int>::pop_front();
 
 } // namespace std
 
-class Commands
-{
-  public:
-    int Start(void *a, void *b); // 0x0064A500
-    void End(int a);             // 0x0064A510
-};
-
 namespace std
 {
 template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);

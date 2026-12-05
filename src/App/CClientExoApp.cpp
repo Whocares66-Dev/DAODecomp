@@ -749,8 +749,8 @@ void CClientExoApp::AutosaveAndWaitForLoading()
 {
     static const float s_updateSeconds = 999.0f;
     SaveGameMessage msg;
-    msg.saveField4 = -1;
-    msg.saveField8 = 1;
+    msg.slot = -1;
+    msg.kind = 1;
     msg.name.Assign(L"");
     SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
     Messages::Send(&msg, proxy);
@@ -857,9 +857,9 @@ void CClientExoApp::SetPaused(bool paused, bool param2)
         {
             m = g_clientExoApp->GetModule();
             TutorialControl *tc = m->field_0x498;
-            if (tc != 0 && tc->i88 != 0)
+            if (tc != 0 && tc->trainingMode != 0)
             {
-                int ev = tc->i9c;
+                int ev = tc->waitEventKind;
                 if (ev != 0x42d || param2 == paused)
                 {
                     tc->RefreshPopup();

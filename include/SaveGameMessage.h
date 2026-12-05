@@ -21,7 +21,7 @@ class SaveGameMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int saveField4; // save slot (-1 = next auto/default slot)
-    int saveField8; // save kind (ManualSave=0, AutoSave=1, QuickSave=2, PostCampaignSave=3)
+    int slot; // save slot (-1 = next auto/default slot)
+    int kind; // save kind (ManualSave=0, AutoSave=1, QuickSave=2, PostCampaignSave=3)
     ECBase::ECString name;
 };

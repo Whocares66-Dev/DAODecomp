@@ -265,7 +265,7 @@ void SaveLoadProxy::PublishSavingEnabled()
     if (m != 0)
     {
         m = g_clientExoApp->GetModule();
-        if (m->field_0x498 != 0 && m->field_0x498->i88 != 0)
+        if (m->field_0x498 != 0 && m->field_0x498->trainingMode != 0)
         {
             savingEnabled.Set(0);
         }
@@ -1753,10 +1753,10 @@ bool SaveLoadProxy::HandleMessage(const SetSaveLoadModeMessage &message)
 bool SaveLoadProxy::HandleMessage(const SaveGameMessage &message)
 {
     volatile bool done = false;
-    int kind = message.saveField8;
+    int kind = message.kind;
     if (!CanSaveOrLoad() && kind != PostCampaignSave)
         return done;
-    unsigned slot = message.saveField4;
+    unsigned slot = message.slot;
     bool canSave = false;
     switch (kind)
     {

@@ -7419,8 +7419,8 @@ int ScriptCommand::AUTOSAVE(int, int)
     if (g_ClientOptions->attrC8.Get())
     {
         SaveGameMessage msg;
-        msg.saveField4 = -1;
-        msg.saveField8 = 1;
+        msg.slot = -1;
+        msg.kind = 1;
         msg.name.Assign(L"");
         Messages::MessageReceiver *proxy = (Messages::MessageReceiver *)g_clientExoApp->saveLoadProxy;
         Messages::Send(&msg, proxy);
@@ -7433,8 +7433,8 @@ int ScriptCommand::AUTOSAVE(int, int)
 int ScriptCommand::SAVEGAMEPOSTCAMPAIGN(int, int)
 {
     SaveGameMessage msg;
-    msg.saveField4 = -1;
-    msg.saveField8 = 3;
+    msg.slot = -1;
+    msg.kind = 3;
     msg.name.Assign(L"");
     Messages::MessageReceiver *proxy = (Messages::MessageReceiver *)g_clientExoApp->saveLoadProxy;
     Messages::Send(&msg, proxy);

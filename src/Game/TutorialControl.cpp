@@ -105,15 +105,15 @@ void TutorialControl::ForScript_SetTrainingMode(int mode)
             break;
         mode = 0;
     }
-    if (mode == i88)
+    if (mode == trainingMode)
         return;
 
     trainingStep.Set(0);
-    i9c = 0;
+    waitEventKind = 0;
     waitEventArg = 0;
-    if (i88)
+    if (trainingMode)
     {
-        MarkAsSeen(g_ClientOptions, i88);
+        MarkAsSeen(g_ClientOptions, trainingMode);
         g_ClientOptions->SaveToDragonAgeIni();
         g_ClientOptions->CopyToSaved(true);
     }
@@ -125,7 +125,7 @@ void TutorialControl::ForScript_SetTrainingMode(int mode)
             g_clientExoApp->SetPaused(true, false);
             PushInputMode(L"TrainingTutorialMode");
         }
-        i88 = mode;
+        trainingMode = mode;
         CCCreature *creature = g_clientExoApp->GetControlledCreature();
         if (creature)
         {
@@ -137,7 +137,7 @@ void TutorialControl::ForScript_SetTrainingMode(int mode)
     }
     else
     {
-        i88 = 0;
+        trainingMode = 0;
         GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
         if (gui)
             gui->SetAllGuiHighlights(false);
@@ -173,7 +173,7 @@ void TutorialControl::ForScript_SetTrainingMode(int mode)
 // FUNCTION: 0x00693190
 void TutorialControl::ForScript_BeginTrainingStep(int step, int eventType, int eventArg)
 {
-    i9c = eventType;
+    waitEventKind = eventType;
     waitEventArg = eventArg;
     trainingStep.Set(step);
     GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
@@ -198,14 +198,14 @@ void TutorialControl::SendEvent(int type, CScriptEvent *ev)
 {
     if (ev == 0 || reinterpret_cast<int>(ev) == waitEventArg)
     {
-        if (i88 != 0 && i9c == type)
+        if (trainingMode != 0 && waitEventKind == type)
         {
             CCObject *creature = g_clientExoApp->GetControlledCreature();
             if (creature != 0)
             {
                 ev = new CScriptEvent();
                 ev->type = type;
-                ev->SetInteger(0, i88);
+                ev->SetInteger(0, trainingMode);
                 DeliverEvent(creature, ev, L"genev_tutorial");
             }
         }
@@ -321,8 +321,8 @@ void TutorialControl::RegisterMessageHandlers()
 
 // FUNCTION: 0x006939E0
 TutorialControl::TutorialControl()
-    : pendingList(ECBase::ECDynArray<Tutorial *>(0)), enabled(false), pausedByTutorial(0), i88(0), trainingStep(0),
-      i9c(0), waitEventArg(0)
+    : pendingList(ECBase::ECDynArray<Tutorial *>(0)), enabled(false), pausedByTutorial(0), trainingMode(0),
+      trainingStep(0), waitEventKind(0), waitEventArg(0)
 {
     AddNamedMember(L"TutorialList", &pendingList);
     AddNamedMember(L"Enabled", &enabled);
@@ -349,8 +349,8 @@ void TutorialControl::RegisterClass()
 // FUNCTION: 0x00693D10
 TutorialControl::TutorialControl(const TutorialControl &other)
     : SmartObject(other), pendingList(other.pendingList), enabled(other.enabled),
-      pausedByTutorial(other.pausedByTutorial), i88(other.i88), trainingStep(other.trainingStep), i9c(other.i9c),
-      waitEventArg(other.waitEventArg)
+      pausedByTutorial(other.pausedByTutorial), trainingMode(other.trainingMode), trainingStep(other.trainingStep),
+      waitEventKind(other.waitEventKind), waitEventArg(other.waitEventArg)
 {
 }
 
