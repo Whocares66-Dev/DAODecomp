@@ -329,7 +329,7 @@ void ArmyControl::RegisterMessageHandlers()
 void ArmyControl::ForScript_SetPlotActionCooldown(unsigned int id, float cooldown, int eventType, int eventSource,
                                                   int eventTarget, ECBase::ECString eventString)
 {
-    ArmyInfo *info = FindArmyInfoById(id);
+    ArmyInfo *info = LookupArmyInfo(id);
     float zero = 0.0f;
     if (info != 0 && cooldown >= zero)
     {
@@ -358,7 +358,7 @@ unsigned int ArmyControl::ForScript_GetPlotActionState(unsigned int id)
 // FUNCTION: 0x006FD050
 void ArmyControl::ForScript_SetPlotActionCount(unsigned int id, unsigned int count)
 {
-    ArmyInfo *info = FindArmyInfoById(id);
+    ArmyInfo *info = LookupArmyInfo(id);
     if (info)
     {
         *info->health.GetValueAddress() = count;
@@ -403,7 +403,7 @@ void ArmyInfo::ReadFromSave(void *saveStruct)
 // FUNCTION: 0x006FD150
 void ArmyControl::ForScript_SetPlotActionState(unsigned int id, int value)
 {
-    ArmyInfo *army = FindArmyInfoById(id);
+    ArmyInfo *army = LookupArmyInfo(id);
     ArmyInfo *local = army;
     if (army == 0)
     {
@@ -595,7 +595,7 @@ void ArmyControl::ReadFromSave(Gff4::BlockRef *saveStruct)
                 {
                     int d = 0;
                     unsigned int id = cur.GetUInt16(0x41cc, (short *)&d);
-                    info = FindArmyInfoById(id);
+                    info = LookupArmyInfo(id);
                     if (info != 0)
                     {
                         info->ReadFromSave(&cur);

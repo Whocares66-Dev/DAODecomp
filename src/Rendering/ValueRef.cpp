@@ -1023,9 +1023,17 @@ void FrameBufferEffects::RemoveAutoClearTarget(void *target)
 
 } // namespace Renderer
 
+struct FrameBufferEffectLayerLess
+{
+    bool operator()(const ::Renderer::FrameBufferEffect *a, const ::Renderer::FrameBufferEffect *b) const
+    {
+        return a->layer <= b->layer;
+    }
+};
+
 // FUNCTION: 0x00457060 std::_Sort<Renderer::FrameBufferEffect * *,int>
 template void std::_Sort(::Renderer::FrameBufferEffect **, ::Renderer::FrameBufferEffect **, int,
-                         std::less< ::Renderer::FrameBufferEffect *>);
+                         FrameBufferEffectLayerLess);
 
 // From src/Rendering/0x00457150_Renderer_FBEclipseResource_IsRegistered.cpp
 // FUNCTION: 0x00457150
@@ -1053,8 +1061,7 @@ void ::Renderer::FrameBufferEffects::Sort()
     {
         _invalid_parameter_noinfo();
     }
-    std::_Sort(firstp, lastp, (int)(lastp - firstp),
-               reinterpret_cast<std::less< ::Renderer::FrameBufferEffect *> &>(flag));
+    std::_Sort(firstp, lastp, (int)(lastp - firstp), reinterpret_cast<FrameBufferEffectLayerLess &>(flag));
 }
 
 // From

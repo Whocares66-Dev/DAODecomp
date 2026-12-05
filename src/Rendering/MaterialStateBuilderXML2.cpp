@@ -10,6 +10,14 @@
 #include "Graphics/MaterialState.h"
 #include "String/String.h"
 
+namespace ECMemory
+{
+template <> inline bool operator==(const StringAllocator<wchar_t> &, const StringAllocator<wchar_t> &)
+{
+    return true;
+}
+} // namespace ECMemory
+
 // ReadAttributes and EndElement call out-of-line PoolString::basic_string(const
 // wchar_t*) (0x004C2630).
 template __declspec(noinline) std::basic_string<wchar_t, std::char_traits<wchar_t>,

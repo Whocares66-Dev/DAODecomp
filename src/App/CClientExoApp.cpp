@@ -1862,7 +1862,7 @@ bool CClientExoApp::Initialize()
         LogInitializeStep(0x277, L"Initialize - Game Rules");
         ProfileLoadTag(5);
         g_rules = new CRules;
-        g_rules->Load();
+        g_rules->Reload();
         ProfileLoadTag(5);
     }
     if (g_rules)
@@ -2293,6 +2293,9 @@ static __forceinline void AppendModule(ECBase::ECDynArray<ModuleInfo *> *modules
     modules->push_back(module);
 }
 
+// FUNCTION: 0x005DCCA0 ECBase::ECDynArray<AddInRecord>::ECDynArray
+template ECBase::ECDynArray<AddInRecord>::ECDynArray(const ECDynArray &);
+
 // FUNCTION: 0x005DCD00
 void CClientExoApp::RefreshModuleInfoList(void *moduleInfoList)
 {
@@ -2351,7 +2354,7 @@ void CClientExoApp::RefreshModuleInfoList(void *moduleInfoList)
         }
     }
 
-    std::vector<AddInRecord> records(*EclipseGame::Get()->GetAddInManager());
+    ECBase::ECDynArray<AddInRecord> records(*EclipseGame::Get()->GetAddInManager());
     const int count = records.size();
     for (int i = 0; i < count; ++i)
     {
