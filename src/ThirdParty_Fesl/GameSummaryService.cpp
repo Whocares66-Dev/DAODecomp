@@ -8,8 +8,6 @@
 #include "ServiceHubImpl.h"
 #include "Fesl/FeslStatService.h"
 
-Fesl::LegacyCommand DAT_00BF19E4 = {"", 0, 0};
-
 namespace Fesl
 {
 unsigned char g_gsumCommandsInitialized;
@@ -31,6 +29,12 @@ LegacyCommand g_gsumCmdGetPlayerInfo = {"", 0, 0};
 LegacyCommand g_gsumCmdGetTeamInfo = {"", 0, 0};
 LegacyCommand g_gsumCmdGetGameData = {"", 0, 0};
 LegacyCommand g_gsumCmdGetGameEvents = {"", 0, 0};
+} // namespace Fesl
+
+Fesl::LegacyCommand DAT_00BF19E4 = {"", 0, 0};
+
+namespace Fesl
+{
 LegacyCommand *g_gsumCommandTable[] = {
     &g_gsumCmdGetSessionId,
     &g_gsumCmdStartReport,
