@@ -1,3 +1,4 @@
+#include "PCH/WorldPCH.h"
 #include "RoomDoorMap.h"
 
 typedef ECBase::ECDynArray<unsigned int> RoomIds;

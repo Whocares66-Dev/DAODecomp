@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005C81D0..0x005CA610 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/WorldPCH.h"
 #define FBICopyBackbufferToTarget(target) FBICopyBackbufferToTarget(target) throw()
 #define FBICopyTargetToTarget(...) FBICopyTargetToTarget(__VA_ARGS__) throw()
 #define FBIAssignFloat32ToResource(resource, value) FBIAssignFloat32ToResource(resource, value) throw()
@@ -66,7 +67,6 @@
 #include "EC/RoomBounds.h"
 #include <new>
 #include "EC/RoomBoundsMap.h"
-#pragma hdrstop
 
 extern const double DAT_00AFFF78;
 

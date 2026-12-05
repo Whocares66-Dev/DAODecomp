@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0045C6C0..0x0045D080 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/WorldPCH.h"
 #include <stdlib.h>
 #include <xmmintrin.h>
 #include "Renderer/EclipseUmbraCommander.h"
@@ -21,7 +22,6 @@
 #include "Renderer/ShadowMaps.h"
 #include "Umbra/Matrix4x4.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 extern unsigned int g_multisampleRequest;
 

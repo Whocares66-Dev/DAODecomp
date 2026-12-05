@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x006FFB00..0x00702490 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/WorldPCH.h"
 #include "dao_vc8_intrin.h"
 #include <windows.h>
 #undef GetObject
@@ -88,7 +89,6 @@
 #include "CCAreaOfEffectObject.h"
 #include "CResGFF.h"
 #include "SEffectsHolder.h"
-#pragma hdrstop
 
 // Defined in src/Game/CCCreatureTextHelpers.cpp (0x006BFB00) and src/Data/FreeFunctions.cpp (0x004A1CA0).
 template <> ECBase::ECString SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup>::GetText();

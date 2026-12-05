@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0079BA40..0x0079BDA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/WorldPCH.h"
 #include "CCTriggerAreaTransition.h"
 #include "CCTriggerAudioMusicVolume.h"
 #include "CCTriggerAudioVolume.h"
@@ -28,7 +29,6 @@
 #include "CResGFF.h"
 #include "CExoGFF.h"
 #include "Gff4/Template.h"
-#pragma hdrstop
 
 __forceinline float Abs(float v)
 {

@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 // Keep each header's private support declarations separate.
+#include "PCH/WorldPCH.h"
 #define NOMINMAX
 
 // Keep this expression at x87 precision until the result is passed to SetLod.
@@ -86,7 +87,6 @@
 #include "Core/Vector.h"
 #include "CCArea.h"
 #include "EC/ModelPlacementOverrides.h"
-#pragma hdrstop
 
 namespace ECMemory
 {

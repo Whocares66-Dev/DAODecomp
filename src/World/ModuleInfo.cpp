@@ -1,3 +1,4 @@
+#include "PCH/WorldPCH.h"
 #include <ModuleInfo.h>
 #include "CClientOptions.h"
 #include "ECFileAccess/FileAccess.h"

@@ -1,3 +1,4 @@
+#include "PCH/WorldPCH.h"
 #include "CreaturePoolRef.h"
 
 // FUNCTION: 0x0069E280

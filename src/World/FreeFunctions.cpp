@@ -1,3 +1,4 @@
+#include "PCH/WorldPCH.h"
 #include "SmartData/Attribute.h"
 #include "CGameObject.h"
 #include "ScriptCommand.h"

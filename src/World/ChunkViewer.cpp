@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005D3EB0..0x005D3F70 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/WorldPCH.h"
 #include "EC/ChunkViewer.h"
 #include "EC/ChunkManager.h"
 #include "ILayoutPolicy.h"

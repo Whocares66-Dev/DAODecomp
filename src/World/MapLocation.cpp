@@ -1,3 +1,4 @@
+#include "PCH/WorldPCH.h"
 #include "FilteredGroupedItemView.h"
 #include "MapLocation.h"
 #include "CCModule.h"
@@ -8,7 +9,6 @@
 #include "Gff4/RootedFile.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/Template.h"
-#pragma hdrstop
 
 namespace
 {

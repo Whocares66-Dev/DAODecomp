@@ -1,0 +1,31 @@
+// World project precompiled header (compiled once per (flags, bucket) via
+// src/World/WorldPCH.cpp and tools/pch_build.py). Keep this set tight and macro-clean
+// (no <windows.h>, no <xmmintrin.h>, no <math.h>, no LocString.h, no MemberFunctionMessageHandler.h).
+#pragma once
+
+#include <new>
+#include <cstddef>
+#include <cstring>
+#include <algorithm>
+#include <functional>
+#include <utility>
+#include <string>
+#include <vector>
+#include <map>
+#include <list>
+#include <hash_map>
+
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "ECBase/ECList.h"
+#include "Core/ListQueue.h"
+#include "Math/Vector3.h"
+#include "Math/Float4.h"
+#include "ResRef.h"
+#include "CResRef.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/TemplateView.h"
