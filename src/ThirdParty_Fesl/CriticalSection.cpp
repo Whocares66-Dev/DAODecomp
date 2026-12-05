@@ -5,6 +5,8 @@
 
 DirtySDK::NetCrit g_plasmaGlobalCrit;
 
+extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
+
 namespace Fesl
 {
 CriticalSection::CriticalSection(DirtySDK::NetCrit *c, const char *name) : crit(c)
@@ -14,18 +16,6 @@ CriticalSection::CriticalSection(DirtySDK::NetCrit *c, const char *name) : crit(
 
 GlobalCriticalSection::GlobalCriticalSection() : CriticalSection(&g_plasmaGlobalCrit, "PlasmaGlobalCrit")
 {
-}
-
-// FUNCTION: 0x0041E860
-void GlobalCriticalSection::Sleep(unsigned long ms)
-{
-    ::Sleep(ms);
-}
-
-// FUNCTION: 0x0041E870
-unsigned long GlobalCriticalSection::GetTickCount()
-{
-    return ::GetTickCount();
 }
 
 // FUNCTION: 0x0041E810
@@ -44,6 +34,27 @@ bool CriticalSection::TryEnter()
 void CriticalSection::Leave()
 {
     DirtySDK::NetCritLeave(crit);
+}
+} // namespace Fesl
+
+// FUNCTION: 0x0041E850
+Fesl::CriticalSection *FUN_0041E850()
+{
+    return &DAT_00BF1DD4;
+}
+
+namespace Fesl
+{
+// FUNCTION: 0x0041E860
+void GlobalCriticalSection::Sleep(unsigned long ms)
+{
+    ::Sleep(ms);
+}
+
+// FUNCTION: 0x0041E870
+unsigned long GlobalCriticalSection::GetTickCount()
+{
+    return ::GetTickCount();
 }
 
 // FUNCTION: 0x00423D00 Fesl::CriticalSection::`scalar deleting destructor'

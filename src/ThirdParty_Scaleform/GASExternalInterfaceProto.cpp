@@ -1,37 +1,38 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxExternalInterface.h"
 #include "gfx/GFxPlayerImpl.h"
+#include "gfx/GFxSoundObject.h"
 
 extern const GASNameFunction g_gasExternalInterfaceFunctionTable[];
 
-// FUNCTION: 0x009CB7B0
-GASExternalInterface::GASExternalInterface(GASEnvironment *penv)
+// FUNCTION: 0x009CB330 GASExternalInterfaceCtorFunction::GASExternalInterfaceCtorFunction
+GASExternalInterfaceCtorFunction::GASExternalInterfaceCtorFunction(GASStringContext *sc)
+    // GASExternalInterfaceProto::GlobalCtor (Result = undefined) is folded with this identical body in the exe.
+    : GASCFunctionObject(GASSoundProto::GetTransform)
 {
-    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_ExternalInterface));
+    SetConstMemberRaw(sc, "available", GASValue(GASValue::UNSET));
+
+    for (int n = 0; StaticFunctionTable[n].Name; n++)
+    {
+        SetConstMemberRaw(sc, StaticFunctionTable[n].Name, GASValue(StaticFunctionTable[n].Function),
+                          GASPropFlags::PropFlag_ReadOnly | GASPropFlags::PropFlag_DontDelete |
+                              GASPropFlags::PropFlag_DontEnum);
+    }
 }
 
-// FUNCTION: 0x009CB910 GASPrototype<GASExternalInterface>::GetMemberRaw
-
-// FUNCTION: 0x009CB810 GASPrototype<GASExternalInterface,GASEnvironment>::GASPrototype
-// FUNCTION: 0x009CBB80 GASExternalInterfaceCtorFunction::CreateNewObject
-GASObject *GASExternalInterfaceCtorFunction::CreateNewObject(GASEnvironment *env) const
+// FUNCTION: 0x009CB400 GASExternalInterfaceCtorFunction::GetMember
+bool GASExternalInterfaceCtorFunction::GetMember(GASEnvironment *env, const GASString &name, GASValue *value)
 {
-    return new GASExternalInterface(env);
+    if (env->GetSC()->CompareConstString_CaseCheck(name, "available"))
+    {
+        GFxMovieRoot *root = env->GetMovieRoot();
+        value->SetBool((root->pExtIntfHandler) ? true : false);
+        return true;
+    }
+    return GASFunctionObject::GetMember(env, name, value);
 }
 
-// FUNCTION: 0x009CBBB0
-GASExternalInterfaceProto::GASExternalInterfaceProto(GASStringContext *sc, GASObject *prototype,
-                                                     const GASFunctionRef &constructor)
-    : GASPrototype<GASExternalInterface>(sc, prototype, constructor)
-{
-    InitFunctionMembers(sc, g_gasExternalInterfaceFunctionTable, prototype);
-}
-
-// FUNCTION: 0x009CBAD0 GASPrototype<GASExternalInterface,GASEnvironment>::~GASPrototype
-template GASPrototype<GASExternalInterface, GASEnvironment>::~GASPrototype();
-
-template GASPrototype<GASExternalInterface, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
-                                                                          const GASFunctionRef &);
+// FUNCTION: 0x009CB460 GFxLogBase<GASFnCall>::LogScriptWarning
 
 // FUNCTION: 0x009CB4A0
 void GASExternalInterfaceCtorFunction::AddCallback(const GASFnCall &fn)
@@ -96,6 +97,35 @@ void GASExternalInterfaceCtorFunction::Call(const GASFnCall &fn)
     }
 }
 
+// FUNCTION: 0x009CB7B0
+GASExternalInterface::GASExternalInterface(GASEnvironment *penv)
+{
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_ExternalInterface));
+}
+
+// FUNCTION: 0x009CB810 GASPrototype<GASExternalInterface,GASEnvironment>::GASPrototype
+template GASPrototype<GASExternalInterface, GASEnvironment>::GASPrototype(GASStringContext *, GASObject *,
+                                                                          const GASFunctionRef &);
+
+// FUNCTION: 0x009CB910 GASPrototype<GASExternalInterface>::GetMemberRaw
+
+// FUNCTION: 0x009CBAD0 GASPrototype<GASExternalInterface,GASEnvironment>::~GASPrototype
+template GASPrototype<GASExternalInterface, GASEnvironment>::~GASPrototype();
+
+// FUNCTION: 0x009CBB80 GASExternalInterfaceCtorFunction::CreateNewObject
+GASObject *GASExternalInterfaceCtorFunction::CreateNewObject(GASEnvironment *env) const
+{
+    return new GASExternalInterface(env);
+}
+
+// FUNCTION: 0x009CBBB0
+GASExternalInterfaceProto::GASExternalInterfaceProto(GASStringContext *sc, GASObject *prototype,
+                                                     const GASFunctionRef &constructor)
+    : GASPrototype<GASExternalInterface>(sc, prototype, constructor)
+{
+    InitFunctionMembers(sc, g_gasExternalInterfaceFunctionTable, prototype);
+}
+
 // FUNCTION: 0x009CBBF0
 GASFunctionRef GASExternalInterfaceCtorFunction::Register(GASGlobalContext *pgc)
 {
@@ -107,6 +137,9 @@ GASFunctionRef GASExternalInterfaceCtorFunction::Register(GASGlobalContext *pgc)
     return ctor;
 }
 
-// FUNCTION: 0x009CB460 GFxLogBase<GASFnCall>::LogScriptWarning
+const GASNameFunction GASExternalInterfaceCtorFunction::StaticFunctionTable[] = {
+    {"addCallback", &GASExternalInterfaceCtorFunction::AddCallback},
+    {"call", &GASExternalInterfaceCtorFunction::Call},
+    {0, 0}};
 
 const GASNameFunction g_gasExternalInterfaceFunctionTable[] = {{0, 0}};

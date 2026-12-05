@@ -2,6 +2,8 @@
 #include <windows.h>
 #include "DirtySDK/TelemApi.h"
 #include "Fesl/TelemetryManagerImpl.h"
+#include "Fesl/FrameworkParameters.h"
+#include "Fesl/TitleParametersImpl.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 #include "Fesl/AccountService.h"
@@ -153,6 +155,16 @@ void Fesl::TelemetryManagerImpl::ReportSystemInfo()
     if (GetDiskFreeSpaceExA(0, reinterpret_cast<PULARGE_INTEGER>(&available), 0, 0))
         space = static_cast<float>(available.QuadPart * 9.313225746154785e-10);
     FUN_0041E610(0x48445752, 0x48445350, space);
+}
+
+// FUNCTION: 0x00428A90
+Fesl::TelemetryManagerImpl::TelemetryManagerImpl(::ServiceHubImpl *hub) : connectionState(1), lastError(0), state(0)
+{
+    int size =
+        static_cast<const FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters())->GetMaxTelemetryEvents();
+    telemetry = DirtySDK::TelemApiCreate(size, 1);
+    hub->AddListener(static_cast<IdleListener *>(this));
+    DAT_00C1DA20->AddStateListener(static_cast<ConnectionLifecycleListener *>(this));
 }
 
 // Asks the account service for a telemetry token (the reply goes to FUN_004236F0).
