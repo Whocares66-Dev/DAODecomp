@@ -712,7 +712,7 @@ void CreaturePropertyDepletable::ReadFromSave(void *structReaderOrWriter)
 
 // From src/Game/0x0079D280_CreatureProperty_DefineSaveStruct.cpp
 // FUNCTION: 0x0079D280
-void CreatureProperty::DefineSaveStruct(Gff4::Template *templ)
+void CreatureProperty::DefineSaveStruct(Gff4::Template *templ, void *registry)
 {
     templ->AddField(0x3fe1, Gff4::FieldType(2));
 }
@@ -745,9 +745,7 @@ __forceinline void AddSaveField(Gff4::Template *schema, unsigned int id, unsigne
 // FUNCTION: 0x0079D2A0
 void CreaturePropertySimple::DefineSaveStruct(Gff4::Template *templ, void *registry)
 {
-    // This call site passes the registry as an additional cdecl argument.
-    reinterpret_cast<void(__cdecl *)(Gff4::Template *, void *)>(&CreatureProperty::DefineSaveStruct)(
-        (Gff4::Template *)templ, registry);
+    CreatureProperty::DefineSaveStruct(templ, registry);
     templ->AddField(0x3fac, Gff4::FieldType(8));
 }
 

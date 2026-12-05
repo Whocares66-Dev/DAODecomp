@@ -7,9 +7,10 @@
 // 0x005DBE0A, vftable 0x00B0030C with 26 slots). Its handlers (ScriptCommand,
 // ScriptCommand.h) are called through commandTable as thiscall (this,
 // commandId, argumentCount).
-class CVirtualMachineCommands : public CVirtualMachineCmdImplementer
+class __single_inheritance CVirtualMachineCommands : public CVirtualMachineCmdImplementer
 {
   public:
+    typedef int (CVirtualMachineCommands::*CommandHandler)(int, int);
     virtual ~CVirtualMachineCommands() throw();
     virtual void InitializeCommands();
     virtual int ExecuteCommand(int commandId, int parameterCount);
@@ -30,7 +31,7 @@ class CVirtualMachineCommands : public CVirtualMachineCmdImplementer
     virtual void SendToDebugger(void *buffer, int length);
     virtual int ReceiveFromDebugger(void *buffer, void *length);
     virtual void vf64();
-    void Register(int index, void *handler, const char *name); // 0x0064DD40
-    void **commandTable;                                       // +0xC
+    void Register(int index, CommandHandler handler, const char *name); // 0x0064DD40
+    CommandHandler *commandTable;                                       // +0xC
 };
 typedef char CVirtualMachineCommands_size[sizeof(CVirtualMachineCommands) == 0x10 ? 1 : -1];

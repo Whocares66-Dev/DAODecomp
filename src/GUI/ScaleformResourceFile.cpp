@@ -5,39 +5,6 @@
 #include "GUI/ScaleformResourceFile.h"
 #include <string.h>
 
-namespace GUI
-{
-ECBase::ECString __stdcall ReplaceExtension(const ECBase::ECString &path, const ECBase::ECString &ext);
-
-typedef ECBase::ECString *(__thiscall *ReplaceExtensionProc)(const ScaleformResourceFile *, void *,
-                                                             const ECBase::ECString &, const ECBase::ECString &);
-
-// Owns the string constructed in the caller-supplied return buffer.
-class ExtensionResult
-{
-  public:
-    __forceinline ExtensionResult(ECBase::ECString *&result, const ScaleformResourceFile *file,
-                                  const ECBase::ECString &path, const ECBase::ECString &ext)
-    {
-        result = reinterpret_cast<ReplaceExtensionProc>(&ReplaceExtension)(file, storage, path, ext);
-    }
-    __forceinline ~ExtensionResult()
-    {
-        reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
-    }
-
-  private:
-    ExtensionResult(const ExtensionResult &);
-    ExtensionResult &operator=(const ExtensionResult &);
-
-    union {
-        unsigned alignment;
-        unsigned char storage[sizeof(ECBase::ECString)];
-    };
-};
-
-} // namespace GUI
-
 extern const unsigned int DAT_00AF046C;
 
 inline Resources::~Resources()
@@ -187,7 +154,8 @@ SInt ScaleformResourceFile::GetErrorCode()
 }
 
 // FUNCTION: 0x00523170
-ECBase::ECString __stdcall ReplaceExtension(const ECBase::ECString &path, const ECBase::ECString &ext)
+ECBase::ECString ScaleformResourceFile::ReplaceExtension(const ECBase::ECString &path,
+                                                         const ECBase::ECString &ext) const
 {
     ECBase::ECString result(path);
     result = result.Left(result.length() - 4);
@@ -205,8 +173,7 @@ ScaleformResourceFile::ScaleformResourceFile(const char *path) : name(path), beg
     {
         if (fileName.Right(4) == L".swf")
         {
-            ECBase::ECString *result;
-            res = Resources::Find(*(ExtensionResult(result, this, fileName, L".gfx"), result), DAT_00AF046C);
+            res = Resources::Find(ReplaceExtension(fileName, L".gfx"), DAT_00AF046C);
         }
     }
     if (res.resource)

@@ -881,7 +881,7 @@ void OpenStoreMessage::InitType()
 
 // From src/Scripting/0x0064DD40_CVirtualMachineCommands_Register.cpp
 // FUNCTION: 0x0064DD40
-void CVirtualMachineCommands::Register(int index, void *handler, const char *name)
+void CVirtualMachineCommands::Register(int index, CommandHandler handler, const char *name)
 {
     commandTable[index] = handler;
 }
@@ -892,7 +892,7 @@ int CVirtualMachineCommands::ExecuteCommand(int index, int arg)
 {
     if (index < 0x35f && commandTable[index] != 0)
     {
-        return ((int(__thiscall *)(void *, int, int))commandTable[index])(this, index, arg);
+        return (this->*commandTable[index])(index, arg);
     }
     return VMError::InvalidCommand;
 }

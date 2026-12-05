@@ -1227,11 +1227,12 @@ float Quaternion::Roll(Quaternion q)
                                                   (float)(-Pitch(&q) * 0.017453279346227646)),
                       q);
     }
-    typedef AxisVector3 (Quaternion::*GetXAxisByVal)();
-    GetXAxisByVal getXAxis =
-        reinterpret_cast<GetXAxisByVal>(static_cast<Vector3 *(Quaternion::*)(Vector3 *)>(&Quaternion::GetXAxis));
-    float r = (float)atan2((double)-(q.*getXAxis)().z, (double)(q.*getXAxis)().x);
-    return (float)(r * 57.29582595825195);
+    {
+        AxisVector3 xAxis1;
+        AxisVector3 xAxis2;
+        float r = (float)atan2((double)-q.GetXAxis((Vector3 *)&xAxis1)->z, (double)q.GetXAxis((Vector3 *)&xAxis2)->x);
+        return (float)(r * 57.29582595825195);
+    }
 }
 
 // From src/Core/0x004EE570_Vector3_ToAngle.cpp

@@ -525,7 +525,7 @@ EclipseGame *EclipseGame::Get()
 
 // From src/App/0x00401F40_EngineServices_CreateServices.cpp
 // FUNCTION: 0x00401F40
-bool EngineServices::CreateServices()
+bool __fastcall EngineServices::CreateServices(EclipseGame *)
 {
     g_services = new EngineServices();
     return true;
@@ -1645,8 +1645,7 @@ EclipseGame::EclipseGame(Eclipse::PlatformWin32 *platform)
       screenHeight(0), voLanguage(L""), locale(L""), f250(0), f251(0), captureFrameRate(0.0f), f258(0), f259(0),
       unk25A(0), shutdownStarted(0), frameCount(0), f270(0)
 {
-    reinterpret_cast<bool(__fastcall *)(EclipseGame *)>(
-        static_cast<bool(__cdecl *)()>(&EngineServices::CreateServices))(this);
+    EngineServices::CreateServices(this);
     InitDebugHooks();
     tickCount = GetTickCount();
     Eclipse::CreateGraphics();
