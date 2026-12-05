@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00891100..0x00895EB0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00891090..0x00895EB0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "Input.h"
@@ -88,6 +88,47 @@ inline Messages::Private::MessageHandler::MessageHandler()
 
 using namespace ECBase;
 
+// FUNCTION: 0x00891090
+InputBinding::InputBinding()
+{
+    firstKey = 0;
+    secondKey = 0;
+    hasFirstKey = 0;
+    hasSecondKey = 0;
+}
+
+// FUNCTION: 0x008910A0
+InputBinding::InputBinding(int key)
+{
+    firstKey = key;
+    secondKey = 0;
+    hasFirstKey = 1;
+    hasSecondKey = 0;
+}
+
+// FUNCTION: 0x008910C0
+InputBinding::InputBinding(int key1, int key2)
+{
+    firstKey = key1;
+    secondKey = key2;
+    hasFirstKey = 1;
+    hasSecondKey = 1;
+}
+
+// FUNCTION: 0x008910E0
+inline __declspec(noinline) int *InputBinding::FirstKey(int *out)
+{
+    *out = firstKey;
+    return out;
+}
+
+// FUNCTION: 0x008910F0
+inline __declspec(noinline) int *InputBinding::SecondKey(int *out)
+{
+    *out = secondKey;
+    return out;
+}
+
 // FUNCTION: 0x00891100
 int Input::IsKeyValidForBinding(int *index, unsigned int *word)
 {
@@ -124,6 +165,9 @@ void Input::Bind(int *key, int input)
     *p = *(Binding *)&InputBinding(*value);
 }
 
+// FUNCTION: 0x008918E0 ECBase::ECDynArray<InputBinding>::ECDynArray
+template ECBase::ECDynArray<InputBinding>::ECDynArray(unsigned int);
+
 typedef ECBase::ECHashMap<int, Input::BindingList>::Base InputBindingMap;
 
 typedef stdext::_Hmap_traits<int, Input::BindingList, InputBindingMap::key_compare, InputBindingMap::allocator_type,
@@ -140,9 +184,6 @@ ECBase::ECHashMap<int, Input::BindingList>::ECHashMap(Input::BindingList value)
     : Base(Base::key_compare(), Base::allocator_type()), defaultKey(0), defaultValue(value)
 {
 }
-
-// Instantiated in src/Input/InputBinding.cpp after InputBinding::InputBinding (0x00891090).
-template <> ECBase::ECDynArray<Input::Binding>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x00891BC0
 Input::Input() : bindings(0), map(BindingList(0))
