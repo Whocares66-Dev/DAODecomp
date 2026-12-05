@@ -200,6 +200,11 @@ template __declspec(noinline) std::vector<bool>::reference std::vector<bool>::ba
 template __declspec(noinline) bool std::_Vb_const_iterator<std::vector<bool> >::operator*() const;
 template __declspec(noinline) void std::vector<NxGroupsMask>::push_back(const NxGroupsMask &value);
 template __declspec(noinline) NxGroupsMask &std::vector<NxGroupsMask>::back();
+template <>
+__forceinline void std::_Destroy_range<Physics::FilterOps, std::allocator<Physics::FilterOps> >(
+    Physics::FilterOps *, Physics::FilterOps *, std::allocator<Physics::FilterOps> &, std::_Nonscalar_ptr_iterator_tag)
+{
+}
 template __declspec(noinline) Physics::FilterOps &std::vector<Physics::FilterOps>::back();
 template __declspec(noinline) void std::vector<Physics::FilterOps>::push_back(const Physics::FilterOps &value);
 template <> __declspec(nothrow) void std::vector<Physics::Contact>::_Tidy();

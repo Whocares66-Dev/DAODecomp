@@ -120,6 +120,14 @@ template <> __forceinline std::vector<unsigned int>::~vector() throw()
 
 template __declspec(noinline) GameModePartyPicker::StageEntry &StageEntryArray::operator[](unsigned int);
 
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<GameModePartyPicker::StageEntry> &v, unsigned int n)
+{
+    v.resize(n);
+}
+} // namespace ECBase
+
 static __forceinline GameModePartyPicker::StageEntry &GetStageEntry(StageEntryArray &entries, unsigned int index)
 {
     if (index < entries.InlineSize())

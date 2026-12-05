@@ -74,6 +74,9 @@ class D3DUmbraRenderer : public Renderer::IUmbraRenderer
         Math::VectorUA4f from;
         Math::VectorUA4f to;
         Color color;
+        ~DebugLine()
+        {
+        }
     };
     D3DUmbraRenderer(void *device, void *driver);
     virtual ~D3DUmbraRenderer();
