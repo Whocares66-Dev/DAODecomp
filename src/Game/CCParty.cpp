@@ -93,19 +93,7 @@ template <>
 ECBase::ECDynArray<unsigned int> *SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
                                                        ObjectIDArrayMemberLookup>::GetValueAddressForChange();
 
-template <> inline __declspec(noinline) void std::vector<PartyMemberApproval *>::_Tidy()
-{
-    if (_Myfirst != 0)
-    {
-        _Destroy(_Myfirst, _Mylast);
-        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
-    }
-    _Myfirst = 0;
-    _Mylast = 0;
-    _Myend = 0;
-}
-
-template <> inline ECBase::ECDynArray<PartyMemberApproval *>::~ECDynArray()
+template <> inline __declspec(noinline) ECBase::ECDynArray<PartyMemberApproval *>::~ECDynArray()
 {
 }
 

@@ -372,8 +372,6 @@ inline __declspec(noinline) void ECBase::ECDynArray<SmartData::Attribute<ECBase:
     this->resize(count, SmartData::Attribute<ECBase::ECString>());
 }
 
-template __declspec(noinline) void std::vector<SmartData::SmartObject *>::resize(size_type n);
-
 template __declspec(noinline) void std::vector<ECBase::ECDynArray<ECBase::ECString> >::resize(size_type n);
 
 template <class T, class V>
@@ -957,6 +955,13 @@ void CClientOptions::OnNotify(void *observable)
 
 typedef std::pair<int, int> Resolution;
 
+template <> inline void std::pair<int, int>::swap(std::pair<int, int> &right)
+{
+    std::pair<int, int> tmp = *this;
+    *this = right;
+    right = tmp;
+}
+
 typedef SmartData::Attribute<int> IntAttribute;
 
 typedef SmartData::Attribute<ECBase::ECString> StringAttribute;
@@ -1486,8 +1491,8 @@ CClientOptions::CClientOptions()
         RegisterMessageHandlers();
     }
 
-    tabs.resize(6);
-    v874.resize(6);
+    __pragma(inline_depth(0)) tabs.resize(6);
+    __pragma(inline_depth(255)) v874.resize(6);
     for (int i = 0; i < 6; ++i)
     {
         RegisterGroupTab(*this, i);
