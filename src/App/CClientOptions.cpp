@@ -347,6 +347,14 @@ static __forceinline void InitOption(SmartData::SmartObject &obj, SmartData::Att
 template <>
 Graphics::DisplayModeEntry ECBase::ECDynArray<Graphics::DisplayModeEntry>::s_default = Graphics::DisplayModeEntry();
 
+namespace SmartData
+{
+template <>
+bool operator== <ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification>(
+    const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &a,
+    const Attribute<ECBase::ECString, NoMemberLookup, InternalStorage, ObserverNotification> &b);
+} // namespace SmartData
+
 namespace ECBase
 {
 template <>

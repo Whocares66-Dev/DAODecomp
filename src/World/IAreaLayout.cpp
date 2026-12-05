@@ -614,76 +614,7 @@ void EC::ChunkManager::ReadLightSubsets(Gff4::StructReader *reader)
     p4a4 = subsetCount;
 }
 
-// From src/Conversation/0x006903A0_ConversationData_RegisterClass.cpp
-
-// From src/Conversation/0x007D2170_Stage_GetBounds.cpp
-
-__declspec(align(16)) struct BoundsVec4
-{
-    float x, y, z, w;
-};
-
-// From src/Conversation/0x007E26E0_CutscenePlayer_CutscenePlayer.cpp
-
-extern float g_shadowRangeOverrideSq;
-
 extern const unsigned int DAT_00AF046C;
-
-class CCArea;
-
-class Conversation;
-
-namespace Gff4
-{
-class StructReader;
-
-}
-
-namespace Graphics
-{
-class ISceneInstance;
-
-}
-
-namespace EC
-{
-namespace Cutscene
-{
-class Actor;
-
-class Curve;
-
-} // namespace Cutscene
-
-} // namespace EC
-
-// Initialize the position components without changing the homogeneous
-// component.
-__forceinline float InitializePosition(Math::Vector4f &position)
-{
-    position.x = 0;
-    position.y = 0;
-    position.z = 0;
-    return 0;
-}
-
-static __forceinline void ClearActions(Gff4::ListPtr &actions)
-{
-    actions.list = 0;
-    actions.block = 0;
-    actions.imageSize = 0;
-}
-
-struct GffImageSpan
-{
-    unsigned int *data;
-    unsigned int size;
-};
-
-__forceinline bool ValidImage(const GffImageSpan &image)
-{
-    return image.data && image.size > 0x1c && image.data[0] == 0x20464647 && image.data[1] == 0x302e3456;
-}
 
 // From src/unknown/0x005D0AB0_Map_FindValue.cpp
 
@@ -794,7 +725,11 @@ bool IAreaLayout::Load(void *name, int arg2)
     chunks->ReadLightSubsets(&reader);
 
     s10 = reader.ReadWStringById(0xbd1, ECBase::ECString());
-    sunlightColor = reader.ReadVector4ById(0xc50, Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f));
+    {
+        float out[4];
+        sunlightColor = *static_cast<Math::PointUA4f *>(
+            reader.ReadVector4ById(out, 0xc50, &Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f)));
+    }
     {
         Math::Vector4f direction;
         reader.ReadFloatVector3(&direction, reader.GetTemplateView().FindFieldById(0xc4e),
@@ -803,7 +738,9 @@ bool IAreaLayout::Load(void *name, int arg2)
     }
     if (reader.GetTemplateView().FindFieldById(0xc4d))
     {
-        sunlightCharacterColor = reader.ReadVector4ById(0xc4d, Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f));
+        float out[4];
+        sunlightCharacterColor = *static_cast<Math::PointUA4f *>(
+            reader.ReadVector4ById(out, 0xc4d, &Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f)));
     }
     else
         sunlightCharacterColor = sunlightColor;
