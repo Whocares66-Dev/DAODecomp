@@ -81,20 +81,6 @@ typedef char StdOffset0_children[offsetof(StdLayoutClass0, children) == 0x3C ? 1
 typedef char StdOffset0_text[offsetof(StdLayoutClass0, text) == 0x4C ? 1 : -1];
 } // namespace
 
-// From src/Resources/0x00596940_XML_Document_Node_GetName.cpp
-// FUNCTION: 0x00596940
-ECBase::ECString XML_Document_Node::GetName()
-{
-    return XML_Document_Node_data;
-}
-
-// From src/Resources/0x00596960_XML_Document_Node_GetText.cpp
-// FUNCTION: 0x00596960
-ECBase::ECString XML_Document_Node::GetText()
-{
-    return text;
-}
-
 // From src/Resources/0x005B4F70_XML_Document_Node_AppendText.cpp
 // The original appends the separator through an inline helper taking const
 // ECString&: the literal becomes an implicit-conversion temporary there (the

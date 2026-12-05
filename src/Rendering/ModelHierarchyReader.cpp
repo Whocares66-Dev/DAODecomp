@@ -394,6 +394,8 @@ GraphicsStructures::ObjectNodeTerrainBlueprint::~ObjectNodeTerrainBlueprint()
 {
 }
 
+// FUNCTION: 0x0058C590 GraphicsStructures::SpawnVolume::~SpawnVolume
+
 // FUNCTION: 0x0058C5C0
 int GraphicsStructures::ObjectNodeCrustBlueprint::GetHookID()
 {
@@ -1725,7 +1727,6 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
 }
 
 #pragma auto_inline(on)
-// FUNCTION: 0x0058C590 GraphicsStructures::SpawnVolume::~SpawnVolume
 // FUNCTION: 0x00590740
 bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolume(Gff4::StructReader *reader,
                                                                ObjectNodeEmitterBlueprint *emitter)

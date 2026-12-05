@@ -2,21 +2,6 @@
 #include "GraphicsStructures/Dependency.h"
 #include "GraphicsStructures/Object.h"
 
-// From src/Rendering/0x00542CE0_GraphicsStructures_Dependency_Dependency.cpp
-// FUNCTION: 0x00542CE0
-GraphicsStructures::Dependency::Dependency() : target(0), targetNode(0)
-{
-    this->appliedThisFrame = false;
-}
-
-// From src/Rendering/0x00542D40_GraphicsStructures_Dependency_Dependency.cpp
-// FUNCTION: 0x00542D40
-GraphicsStructures::Dependency::~Dependency()
-{
-    if (this->target)
-        this->target->RemoveDependent(this);
-}
-
 // From src/Rendering/0x00568BB0_GraphicsStructures_Dependency_Initialize.cpp
 // FUNCTION: 0x00568BB0
 void GraphicsStructures::Dependency::Initialize(void *target, void *node, const ECBase::ECString *nodeName)

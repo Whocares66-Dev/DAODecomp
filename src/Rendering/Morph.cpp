@@ -773,6 +773,8 @@ void GraphicsStructures::Morph::GetMemoryFootprint(int *main, int *other)
         *main += tintFileNames[i].size() * 2;
 }
 
+// FUNCTION: 0x0056A3F0 stdext::_Hash<GraphicsStructures::Morph::NodeInfo>::_Hash
+
 // From src/Resources/0x0056AE80_Gff4_FlatFile_SetRootTemplate.cpp
 // FUNCTION: 0x0056AE80
 unsigned int Gff4::FlatFile::SetRootTemplate(void *tmpl)
@@ -789,7 +791,6 @@ template <> __forceinline MorphNodeTraits::_Hmap_traits(const key_compare &) : c
 {
 }
 
-// FUNCTION: 0x0056A3F0 stdext::_Hash<GraphicsStructures::Morph::NodeInfo>::_Hash
 // FUNCTION: 0x0056B040
 template <>
 StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::StringMap(GraphicsStructures::Morph::NodeInfo value)
@@ -1599,6 +1600,8 @@ template <> bool TargetMap::Insert(const ECBase::ECString &key, const TargetEntr
     return map.insert(Map::value_type(key, value)).second;
 }
 
+// FUNCTION: 0x00570080 stdext::_Hash<StringMap,ECDynArray<VectorUA4f>>::_Hash
+
 // FUNCTION: 0x005701A0
 void GraphicsStructures::Morph::AddTargets(const void *preset)
 {
@@ -1626,7 +1629,6 @@ void GraphicsStructures::Morph::AddTargets(const void *preset)
     }
 }
 
-// FUNCTION: 0x00570080 stdext::_Hash<StringMap,ECDynArray<VectorUA4f>>::_Hash
 // FUNCTION: 0x005703C0
 template <>
 NodeParameters::StringMap(ParameterMap value)

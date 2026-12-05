@@ -682,7 +682,6 @@ float __cdecl Math::FastSqrt(float x)
 
 namespace GraphicsStructures
 {
-// FUNCTION: 0x0052D500 Graphics::IWindWorld::~IWindWorld
 // FUNCTION: 0x0052D060
 void *SpeedTreeWorld::GetWindByFraction(void *position, float fraction)
 {
@@ -834,6 +833,8 @@ Physics::SphereShapePrototype *Physics::SphereShapePrototype::ScalarDelete(unsig
         ::operator delete(this);
     return this;
 }
+
+// FUNCTION: 0x0052D500 Graphics::IWindWorld::~IWindWorld
 
 // From src/Rendering/0x0052D530_SpeedTree_FartherFromPoint_operator.cpp
 // inline so VC8 emits a COMDAT and does not assume EDX preservation across

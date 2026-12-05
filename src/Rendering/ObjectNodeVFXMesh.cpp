@@ -129,7 +129,9 @@ inline __declspec(noinline) Graphics::IAnimatableNode **ECBase::ECDynArray<Graph
     return 0;
 }
 
-// FUNCTION: 0x0055A020 GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh
+// FUNCTION: 0x00451C70 Math::Sphere::~Sphere
+// FUNCTION: 0x00451C80 Math::Sphere::`scalar deleting destructor'
+
 // FUNCTION: 0x00559D60
 void GraphicsStructures::ObjectNodeMesh::OverrideTextures(void *name)
 {
@@ -288,8 +290,6 @@ void *ObjectNodeVFXMesh::GetExportValue(int type, unsigned char *found)
 
 } // namespace GraphicsStructures
 // From src/Core/0x00559FF0_Math_Sphere_Sphere.cpp
-// FUNCTION: 0x00451C70 Math::Sphere::~Sphere
-// FUNCTION: 0x00451C80 Math::Sphere::`scalar deleting destructor'
 // FUNCTION: 0x00559FF0
 inline Math::Sphere::Sphere(const void *center, const void *radius) : center()
 {
@@ -299,6 +299,8 @@ inline Math::Sphere::Sphere(const void *center, const void *radius) : center()
     centerZ = c[2];
     this->radius = *(const float *)radius;
 }
+
+// FUNCTION: 0x0055A020 GraphicsStructures::IObjectNodeMesh::~IObjectNodeMesh
 
 // From
 // src/Rendering/0x0055A050_GraphicsStructures_ObjectNodeMesh_CreateMaterialInstance.cpp

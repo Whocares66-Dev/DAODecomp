@@ -790,6 +790,21 @@ void GraphicsStructures::Object::SetLightState(void *lightState)
 
 // FUNCTION: 0x00542C90 FacialAnimation::IFaceAnimatable::~IFaceAnimatable
 
+// From src/Rendering/0x00542CE0_GraphicsStructures_Dependency_Dependency.cpp
+// FUNCTION: 0x00542CE0
+GraphicsStructures::Dependency::Dependency() : target(0), targetNode(0)
+{
+    this->appliedThisFrame = false;
+}
+
+// From src/Rendering/0x00542D40_GraphicsStructures_Dependency_Dependency.cpp
+// FUNCTION: 0x00542D40
+GraphicsStructures::Dependency::~Dependency()
+{
+    if (this->target)
+        this->target->RemoveDependent(this);
+}
+
 // From src/Rendering/0x00542DD0_GraphicsStructures_ObjectAttachDependency_ObjectAttachDependency.cpp
 // FUNCTION: 0x00542DD0
 GraphicsStructures::ObjectAttachDependency::ObjectAttachDependency(Object *childObject)

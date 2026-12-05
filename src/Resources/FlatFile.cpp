@@ -494,6 +494,8 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
 // FUNCTION: 0x00A2B430 std::vector<unsigned int>::_Construct_n
 template void std::vector<unsigned int>::_Construct_n(size_type, const unsigned int &);
 
+// FUNCTION: 0x00A2B6A0 stdext::_Hash<stdext::_Hmap_traits<unsigned int,unsigned int>>::_Hash
+
 // FUNCTION: 0x00A2B720
 Gff4::Template Gff4::File::MakeSortedStruct(Template def)
 {
@@ -764,7 +766,6 @@ int Gff4::FlatFile::Reset(const Template &root)
     return 0;
 }
 
-// FUNCTION: 0x00A2B6A0 stdext::_Hash<stdext::_Hmap_traits<unsigned int,unsigned int>>::_Hash
 // FUNCTION: 0x00A2C3C0
 Gff4::FlatFile::FlatFile(unsigned int fileType, unsigned int fileVersion)
     : File(File::EmptyHeader()), data(0), refs(0, 0), image(0), strings(0)

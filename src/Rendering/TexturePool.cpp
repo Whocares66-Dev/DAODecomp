@@ -600,6 +600,52 @@ template <> ChunkPool<TexManager::TextureLoadTask>::~ChunkPool()
     }
 }
 
+template <> void std::vector<void *>::push_back(void *const &);
+template __declspec(noinline) void std::vector<TexManager::TextureLoadTask *>::resize(unsigned int);
+
+// FUNCTION: 0x0084A4D0
+template <> bool ChunkPool<TexManager::TextureLoadTask>::Grow(unsigned int count)
+{
+    unsigned n = count;
+    if (count <= 1)
+        n = 1;
+    TexManager::TextureLoadTask *block =
+        static_cast<TexManager::TextureLoadTask *>(::operator new(n * sizeof(TexManager::TextureLoadTask)));
+    if (!block)
+        return false;
+    void *&chunk = reinterpret_cast<void *&>(count);
+    chunk = block;
+    chunks.push_back(chunk);
+    ECBase::ECDynArray<TexManager::TextureLoadTask *> &list = records;
+    unsigned idx = list.InlineSize();
+    list.resize(idx + n);
+    if (n > 0)
+    {
+        count = idx * sizeof(TexManager::TextureLoadTask *);
+        do
+        {
+            TexManager::TextureLoadTask **slot;
+            if (list.RawFirst() == 0 || idx >= list.InlineSize())
+            {
+                slot = &ECBase::ECDynArray<TexManager::TextureLoadTask *>::s_default;
+            }
+            else
+            {
+                slot = list.RawFirst();
+                _ReadWriteBarrier();
+                slot = reinterpret_cast<TexManager::TextureLoadTask **>(reinterpret_cast<char *>(slot) + count);
+            }
+            _ReadWriteBarrier();
+            count += sizeof(TexManager::TextureLoadTask *);
+            *slot = block;
+            ++idx;
+            ++block;
+            --n;
+        } while (n != 0);
+    }
+    return true;
+}
+
 // From src/Rendering/0x0084A580_TexManager_TextureLoadTaskPool_Alloc.cpp
 // FUNCTION: 0x0084A580
 template <> TexManager::TextureLoadTask *ChunkPool<TexManager::TextureLoadTask>::Acquire()

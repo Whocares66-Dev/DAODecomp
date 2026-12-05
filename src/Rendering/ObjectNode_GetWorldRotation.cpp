@@ -126,7 +126,6 @@ __forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
     _mm_store_ps(&d->m30, _mm_load_ps(&s->m30));
 }
 
-// FUNCTION: 0x0055DD10 Graphics::IAnimatableNode::~IAnimatableNode
 // FUNCTION: 0x0052D150 Physics::ISimulatableNode::~ISimulatableNode
 // FUNCTION: 0x0055DAE0
 void GraphicsStructures::ObjectNode::GetWorldRotation(float *quat4)
@@ -235,6 +234,8 @@ void *GraphicsStructures::ObjectNode::GetDrawBatch()
     }
     return blueprint->drawBatch;
 }
+
+// FUNCTION: 0x0055DD10 Graphics::IAnimatableNode::~IAnimatableNode
 
 // FUNCTION: 0x0055DD40 FacialAnimation::IFaceAnimatableNode::~IFaceAnimatableNode
 

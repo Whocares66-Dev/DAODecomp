@@ -172,16 +172,6 @@ static Multithreading::SynchSafePointer<Graphics::MaterialObject> s_defaultMater
 // FUNCTION: 0x00AD5990 `dynamic atexit destructor for 's_defaultMaterialObjectHandle''
 
 // From
-// src/Rendering/0x004F2510_Graphics_MaterialObjectInstance_GetCategories.cpp
-// FUNCTION: 0x004F2510
-unsigned long long Graphics::MaterialObjectInstance::GetCategories()
-{
-    if (this->semantic != 0)
-        return this->semantic->GetCategories();
-    return 0;
-}
-
-// From
 // src/Rendering/0x004F5080_Graphics_MaterialObjectInstance_MaterialObjectInstance.cpp
 // FUNCTION: 0x004F5080
 Graphics::MaterialObjectInstance::MaterialObjectInstance(const void *material_object)

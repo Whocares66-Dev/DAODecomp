@@ -505,6 +505,8 @@ typedef Eclipse::GuiMovieSet::Set::_Mybase GuiMovieTree;
 
 #include "GuiMovieEntry.h"
 
+// FUNCTION: 0x005272A0 Eclipse::IGraphics::~IGraphics
+
 // From
 // src/GUI/0x005272D0_Eclipse_UpdateAndRenderLoadingGUITask_WaitUntilFinished.cpp
 // FUNCTION: 0x005272D0
@@ -516,7 +518,6 @@ void Eclipse::UpdateAndRenderLoadingGUITask::WaitUntilFinished()
     }
 }
 
-// FUNCTION: 0x005272A0 Eclipse::IGraphics::~IGraphics
 // FUNCTION: 0x005272F0
 void Eclipse::IGraphicsInternal::ApplySceneLightQuality(Graphics::ISceneInstance *scene)
 {
@@ -1168,6 +1169,8 @@ const GuiMovieEntry &Eclipse::GuiMovieSet::Advance(Iterator &it)
     return *defaultValue;
 }
 
+// FUNCTION: 0x005283E0 std::_Find_if<std::_Tree::iterator,Eclipse::GuiMovieSet::SameMovie>
+
 // FUNCTION: 0x00528450
 void Eclipse::IGraphicsInternal::ApplyLightQuality()
 {
@@ -1318,6 +1321,8 @@ bool Eclipse::IGraphicsInternal::DrawGuiMovies()
     return true;
 }
 
+// FUNCTION: 0x00528890 std::find_if<std::_Tree::iterator,Eclipse::GuiMovieSet::SameMovie>
+
 // From src/GUI/0x00528940_Eclipse_UpdateAndRenderLoadingGUITask_Execute.cpp
 // FUNCTION: 0x00528940
 int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
@@ -1355,8 +1360,6 @@ int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
 }
 
 // From src/GUI/0x00528A30_GuiMovieSet_Find.cpp
-// FUNCTION: 0x00528890 std::find_if<std::_Tree::iterator,Eclipse::GuiMovieSet::SameMovie>
-// FUNCTION: 0x005283E0 std::_Find_if<std::_Tree::iterator,Eclipse::GuiMovieSet::SameMovie>
 // FUNCTION: 0x00528A30
 Eclipse::GuiMovieSet::Iterator Eclipse::GuiMovieSet::Find(GPtr<GFxMovieView> movie)
 {
