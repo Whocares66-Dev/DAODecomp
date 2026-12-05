@@ -13,9 +13,14 @@ class EffectMatcherVector;
 class EffectList
 {
   public:
-    EffectList();  // 0x00A64880
-    ~EffectList(); // 0x00A648A0
-    CGameEffect *GetDword_0x0();
+    EffectList();                         // 0x00A64880
+    ~EffectList();                        // 0x00A648A0
+    CGameEffect *GetTopAnimationEffect(); // 0x004621C0 (folded Stub::GetDword_0x0)
+    // Temporary forwarding alias for callers outside this branch (CCCreature.cpp:13179, CCObject.cpp:1985, 2039).
+    __forceinline CGameEffect *GetDword_0x0()
+    {
+        return GetTopAnimationEffect();
+    }
     const ECBase::ECDynArray<CGameEffect *> &GetEffects(); // 0x006EF100 (folded Stub::GetAddress_0x4)
     CGameEffect *FindTopAnimationEffect();                 // 0x00A64640
     unsigned int GetEffectFlags();                         // 0x00A646E0

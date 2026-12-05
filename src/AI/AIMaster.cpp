@@ -30,20 +30,6 @@ class DeletableObject
     virtual void Release(int freeMemory);
 };
 
-class AIEvent;
-
-class AIEvent
-{
-  public:
-    virtual void Release(int freeMemory);
-    int dueDay;
-    int dueMilliseconds;
-    int callerId;
-    int objectId;
-    int type;
-    void **data;
-};
-
 namespace Clock
 {
 unsigned __int64 Microseconds();
@@ -77,37 +63,16 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 extern CClientExoApp *g_clientExoApp;
 
-// From src/Game/0x0064A500_Commands_Start.cpp
-class CommandTarget
-{
-  public:
-    virtual void Slot0();
-    virtual void Slot1();
-    virtual int Slot2(void *a, void *b);
-    virtual void Slot3(int a);
-};
-
-class Commands
-{
-  public:
-    char pad0[0x6c];
-    CommandTarget *target;
-
-    int Start(void *a, void *b);
-    void End(int a);
-};
-
 // FUNCTION: 0x0064A500
-int Commands::Start(void *a, void *b)
+int AIMaster::StartCommand(void *object, void *command)
 {
-    return target->Slot2(a, b);
+    return commandHandler->Start(object, command);
 }
 
-// From src/Game/0x0064A510_Commands_End.cpp
 // FUNCTION: 0x0064A510
-void Commands::End(int a)
+int AIMaster::EndCommand(void *object, void *command, int result, int extra)
 {
-    target->Slot3(a);
+    return commandHandler->End(object, command, result, extra);
 }
 
 // From src/AI/0x0064A520_AIMaster_DeleteEventData.cpp
@@ -304,9 +269,9 @@ void *AIMaster::PopEvent()
 
 // From src/AI/0x0064A8C0_AIMaster_ProcessEvent.cpp
 // FUNCTION: 0x0064A8C0
-void AIMaster::ProcessEvent(AIEvent **ev)
+void AIMaster::ProcessEvent(CAIEvent **ev)
 {
-    AIEvent *e = *ev;
+    CAIEvent *e = *ev;
     if (e == 0)
     {
         return;
@@ -314,10 +279,10 @@ void AIMaster::ProcessEvent(AIEvent **ev)
     int a4 = e->dueDay;
     int a2 = e->dueMilliseconds;
     int y = e->callerId;
-    int type = e->type;
-    int objectId = e->objectId;
-    void **p = e->data;
-    e->Release(1);
+    int type = e->kind;
+    ObjectId objectId = e->targetId;
+    void **p = static_cast<void **>(e->data);
+    delete e;
     *ev = 0;
     CGameObject *obj = (CGameObject *)g_clientExoApp->GetGameObjectById(objectId);
     if (obj != 0)
@@ -471,9 +436,9 @@ void AIMaster::ClearEvents()
     AIEventList *q = &eventQueue;
     while (!q->IsEmpty())
     {
-        AIEvent *e = (AIEvent *)q->PopFront();
-        int type = e->type;
-        AIEvent *ev = e;
+        CAIEvent *e = (CAIEvent *)q->PopFront();
+        int type = e->kind;
+        CAIEvent *ev = e;
         if (type == 0xb)
         {
             ProcessEvent(&ev);
@@ -481,7 +446,7 @@ void AIMaster::ClearEvents()
         else
         {
             DeleteEventData(type, e->data);
-            e->Release(1);
+            delete e;
         }
     }
 }
@@ -521,7 +486,7 @@ static __forceinline CAIEvent *InitNewEvent(CAIEvent *ev, ObjectId callerId, Obj
 static __forceinline void SendNewEvent(AIMaster *self, CAIEvent *ev, void *data)
 {
     ev->data = data;
-    self->ProcessEvent((AIEvent **)&ev);
+    self->ProcessEvent(&ev);
 }
 
 // FUNCTION: 0x0064AD80
@@ -564,8 +529,8 @@ void AIMaster::UpdateState(int param_1, int param_2, unsigned char param_3)
                 return;
             }
         }
-        void *ev = PopEvent();
-        ProcessEvent((AIEvent **)&ev);
+        CAIEvent *ev = static_cast<CAIEvent *>(PopEvent());
+        ProcessEvent(&ev);
         bVar1 = false;
         iVar4 = EventPending(param_1, param_2);
     } while (iVar4 != 0);

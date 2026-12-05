@@ -119,9 +119,9 @@ unsigned char MovementController::IsMoving()
 }
 
 // FUNCTION: 0x00A63100
-float MovementController::StepLength(int steps)
+float MovementController::StepLength(int ms)
 {
-    return speed * (float)steps * (double)0.001f;
+    return speed * (float)ms * (double)0.001f;
 }
 
 // FUNCTION: 0x00A63120
@@ -220,7 +220,7 @@ MovementController::MovementController()
     driven = false;
     suppressRun = false;
     speedOffset = 0.0f;
-    unkF6 = false;
+    isRunning = false;
     speed = 0.0f;
     aimAtStrikePoint = false;
     targetSpeed = 0.0f;
@@ -387,21 +387,21 @@ void MovementController::SetState(int state)
         {
         case 0:
             ClearMoveTarget();
-            unkF6 = false;
+            isRunning = false;
             speed = 0.0f;
             driven = false;
             targetSpeed = 0.0f;
             return;
         case 3:
-            unkF6 = false;
+            isRunning = false;
             targetSpeed = 0.0f;
             return;
         case 1:
         case 4:
-            unkF6 = false;
+            isRunning = false;
             return;
         case 2:
-            unkF6 = true;
+            isRunning = true;
             break;
         }
     }

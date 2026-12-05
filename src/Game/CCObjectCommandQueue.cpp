@@ -25,13 +25,6 @@ static __forceinline int MaxInt(int a, int b)
     return a < b ? b : a;
 }
 
-class Commands
-{
-  public:
-    int Start(void *a, void *b); // 0x0064A500
-    void End(int a);             // 0x0064A510
-};
-
 extern CClientExoApp *g_clientExoApp;
 extern CRules *g_rules;
 
@@ -100,7 +93,7 @@ unsigned char CCObject::HasCommandOfType(int type)
 
 // From src/Game/0x0073C6D0_CCObject_GetCommandByIndex.cpp
 // FUNCTION: 0x0073C6D0
-int CCObject::GetCommandByIndex(unsigned short param_1)
+int CCObject::GetCommandByIndex(unsigned short index)
 {
     CommandCursor it;
     Command *cmd = *commandQueue.GetFirst(&it);
@@ -109,7 +102,7 @@ int CCObject::GetCommandByIndex(unsigned short param_1)
     {
         do
         {
-            if (idx == param_1)
+            if (idx == index)
             {
                 return (int)cmd;
             }
@@ -122,19 +115,17 @@ int CCObject::GetCommandByIndex(unsigned short param_1)
 
 // From src/Game/0x0073C730_CCObject_ClearCurrentCommand.cpp
 // FUNCTION: 0x0073C730
-void CCObject::ClearCurrentCommand(int p1, int p2, unsigned char p3, unsigned char p4)
+void CCObject::ClearCurrentCommand(int result, int immediateEvent, unsigned char hard, unsigned char andStatic)
 {
     Command *cmd = GetCurrentCommand();
-    if (cmd != 0 && (cmd->isStatic == 0 || (cmd->isStatic == 1 && (p2 == 1 || p4 != 0))))
+    if (cmd != 0 && (cmd->isStatic == 0 || (cmd->isStatic == 1 && (immediateEvent == 1 || andStatic != 0))))
     {
         CurrentActionQueue *q = currentActionQueue;
         SubAction *head = q->subActions.front();
-        if (head == 0 || p3 == 1 || (p3 == 0 && head->uninterruptible == 0))
+        if (head == 0 || hard == 1 || (hard == 0 && head->uninterruptible == 0))
         {
             currentActionQueue->ReleaseSubActions();
-            typedef void (Commands::*CommandsEnd4Fn)(CCObject *, Command *, int, int);
-            (((Commands *)g_clientExoApp->aiMaster)->*reinterpret_cast<CommandsEnd4Fn>(&Commands::End))(this, cmd, p1,
-                                                                                                        p2);
+            g_clientExoApp->aiMaster->EndCommand(this, cmd, result, immediateEvent);
         }
     }
 }
@@ -157,10 +148,10 @@ void CCObject::StartNextCommand()
         Command *cmd = commandQueue.PopFront();
         if (cmd != 0)
         {
-            Commands *m = (Commands *)g_clientExoApp->aiMaster;
+            AIMaster *m = g_clientExoApp->aiMaster;
             if (m != 0)
             {
-                m->Start(this, cmd);
+                m->StartCommand(this, cmd);
             }
         }
     }

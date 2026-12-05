@@ -17,7 +17,7 @@ ThreatEntry ThreatTable::s_outOfRangeEntry = {-1, 0.0f, 0.0f};
 
 static __forceinline float TotalThreat(const ThreatEntry &entry)
 {
-    return (float)((double)entry.b + (double)entry.a);
+    return (float)((double)entry.proximity + (double)entry.threat);
 }
 
 inline bool ThreatTable::EntryLess::operator()(const ThreatEntry &left, const ThreatEntry &right) const
@@ -29,8 +29,8 @@ static __forceinline ThreatEntry MakeDefaultThreatEntry()
 {
     ThreatEntry entry;
     entry.id = -1;
-    entry.a = 0.0;
-    entry.b = 0.0;
+    entry.threat = 0.0;
+    entry.proximity = 0.0;
     return entry;
 }
 
@@ -53,6 +53,7 @@ unsigned int ThreatTable::ForScript_GetThreatEnemy(unsigned int index)
     unsigned int result = 0xffffffff;
     if (index < entries.size())
     {
+        // volatile prevents VC8 from folding the entry load into a different register order
         const volatile ThreatEntry *entry = &entries[index];
         result = entry->id;
     }
@@ -66,7 +67,7 @@ float ThreatTable::ForScript_GetThreatValueByIndex(unsigned int index)
     if (index < entries.size())
     {
         ThreatEntry *entry = &entries[index];
-        result = entry->b + entry->a;
+        result = entry->proximity + entry->threat;
     }
     return result;
 }
@@ -92,7 +93,7 @@ float ThreatTable::ForScript_GetThreatValueByObjectID(unsigned int objectId)
     if (index != 0xffffffff)
     {
         ThreatEntry *entry = GetThreatEntryInline(entries, index);
-        result = entry->b + entry->a;
+        result = entry->proximity + entry->threat;
     }
     return result;
 }
@@ -155,9 +156,10 @@ void ThreatTable::UpdateAndSort(float amount, const Vec4 *position)
         do
         {
             ThreatEntry *entry = GetThreatEntryInline(entries, i);
-            float value = entry->a + amount;
+            float value = entry->threat + amount;
+            // volatile casts match the exe's exact x87 spill/reload sequence around the clamp
             static_cast<volatile float &>(clamped) = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
-            static_cast<volatile float &>(entry->a) = static_cast<volatile float &>(clamped);
+            static_cast<volatile float &>(entry->threat) = static_cast<volatile float &>(clamped);
 
             value = 0.0f;
             unsigned int id = GetThreatEntryInline(entries, i)->id;
@@ -172,8 +174,9 @@ void ThreatTable::UpdateAndSort(float amount, const Vec4 *position)
             }
 
             entry = GetThreatEntryInline(entries, i);
+            // volatile casts match the exe's exact x87 spill/reload sequence around the clamp
             static_cast<volatile float &>(value) = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
-            entry->b = static_cast<volatile float &>(value);
+            entry->proximity = static_cast<volatile float &>(value);
             ++i;
         } while (i < (entries.*entryCount)());
     }
@@ -201,11 +204,12 @@ void ThreatTable::ForScript_UpdateThreatTable(unsigned int objectId, float value
     unsigned int count = entries.size();
     int index = FindEntryIndex(objectId);
     ThreatEntry *__restrict entry;
+    // kept as double to preserve the exe's x87 fld/fstp sequence across both branches
     double clamped;
     if (index != -1)
     {
         entry = GetThreatEntryInline(entries, index);
-        value = entry->a + value;
+        value = entry->threat + value;
         value = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
         clamped = value;
         _ReadWriteBarrier();
@@ -215,7 +219,7 @@ void ThreatTable::ForScript_UpdateThreatTable(unsigned int objectId, float value
         if (count == 5)
         {
             ThreatEntry *last = GetEntry(4);
-            float total = last->b + last->a;
+            float total = last->proximity + last->threat;
             if (value < total)
                 return;
         }
@@ -225,7 +229,7 @@ void ThreatTable::ForScript_UpdateThreatTable(unsigned int objectId, float value
         value = static_cast<float>(value < DAT_00ADE210 ? 0.0 : value);
         clamped = value;
     }
-    entry->a = static_cast<float>(clamped);
+    entry->threat = static_cast<float>(clamped);
     Sort(EntryLess());
     if (count > 5)
         RemoveAt(count - 1);

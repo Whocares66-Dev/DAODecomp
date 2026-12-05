@@ -25,6 +25,8 @@ class PartyFollow
                     int slot); // 0x00760980
     static void __cdecl SlotLocation(unsigned int objectId, float *leaderPos, float *leaderDir, int slot,
                                      CCCreature *follower, CCArea *movement, float *out, char arrival); // 0x007605B0
+    // Note: in the exe, `this` (ECX) is a 4-float formation offset row (s_walkFormation[slot], etc.),
+    // not a PartyFollow instance. Declared here until PartyFollow_SetCatchUp.cpp:116-139 is updated.
     Math::Vector4f SlotOffsetLocation(const Math::Vector4f &leaderPos,
                                       const Math::Vector4f &leaderDir);                               // 0x00A38A40
     float *WouldBeLocation(float *out, void *follower, void *leader, unsigned int slot, int arrival); // 0x00760810

@@ -549,6 +549,7 @@ float SubAction::GetProgress()
     return result;
 }
 
+// 0x00742CE0 is the compiler-emitted COMDAT base destructor instantiated in this TU.
 // FUNCTION: 0x00742CE0 CCommandController::~CCommandController
 // FUNCTION: 0x00742190
 int CSCommandHandler::End(void *object, void *command, int result, int extra)
@@ -1963,6 +1964,9 @@ static __forceinline void ReleaseSubAction(CSSubActionHandler *handler, SubActio
     handler->pool.Release(&action);
 }
 
+// Exe quirk: `elem = next` only executes in the `elem != running` branch (0x00745B5C),
+// so once `running` is encountered, subsequent iterations re-test the same `elem` and
+// never release later sub-actions.
 // FUNCTION: 0x00745B10
 void CurrentActionQueue::ReleaseSubActions()
 {
@@ -2646,7 +2650,7 @@ int CSCommandHandler::ExecuteEffectEnd(Command *command, CCObject *object)
         }
         if (object->effectList != 0)
         {
-            int *p = (int *)(object->effectList->GetDword_0x0());
+            int *p = (int *)(object->effectList->GetTopAnimationEffect());
             if (p != 0 && p[9] == 8)
             {
                 static_cast<SEffectsHolder *>(object)->SetAnimationPaused(0);

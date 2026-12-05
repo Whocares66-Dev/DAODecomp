@@ -44,7 +44,7 @@ class MovementController
     void *GetNextWaypoint(void *out);                          // 0x00A62FF0
     void ReleaseAnimController();                              // 0x00A630C0
     unsigned char IsMoving();                                  // 0x00A630E0
-    float StepLength(int steps);                               // 0x00A63100
+    float StepLength(int ms);                                  // 0x00A63100
     float GetSpeed();                                          // 0x00A63120
     void SetCombatSpeed(bool combat);                          // 0x00A631D0
     bool OnAnimEvent(AnimEvent *event);                        // 0x00A631F0
@@ -105,7 +105,7 @@ class MovementController
     int state;             // +0xF0
     bool driven;           // +0xF4
     bool suppressRun;      // +0xF5
-    bool unkF6;            // +0xF6
+    bool isRunning;        // +0xF6
     bool aimAtStrikePoint; // +0xF7
     bool hasMoveTarget;    // +0xF8
     bool combatSpeed;      // +0xF9
