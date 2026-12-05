@@ -315,6 +315,24 @@ typedef StringMap<ParameterArray, ECBase::ECString> ParameterMap;
 
 typedef StringMap<ParameterMap, ECBase::ECString> NodeParameters;
 
+typedef ParameterMap::Map ParameterTable;
+typedef NodeParameters::Map NodeParameterTable;
+
+template __declspec(noinline) ParameterTable::hash_map(const key_compare &, const allocator_type &);
+template __declspec(noinline) NodeParameterTable::hash_map(const key_compare &, const allocator_type &);
+
+template <>
+inline ParameterMap::StringMap(ParameterArray value)
+    : map(Map::key_compare(), Map::allocator_type()), defaultValue(value)
+{
+}
+
+template <>
+inline NodeParameters::StringMap(ParameterMap value)
+    : map(Map::key_compare(), Map::allocator_type()), defaultValue(value)
+{
+}
+
 typedef GraphicsStructures::Morph::NodeMap::Map MorphNodes;
 
 template <> MorphNodes::mapped_type &MorphNodes::operator[](const ECBase::ECString &);

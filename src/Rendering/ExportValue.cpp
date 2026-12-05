@@ -24,7 +24,6 @@ template <> __forceinline ECBase::ECDynArray<GraphicsStructures::ObjectNodeBluep
 }
 
 // From src/Rendering/0x00565A00_GraphicsStructures_ExportValue_ExportValue.cpp
-// NONMATCHING: 32 bytes differ; VC8 sees ExportValue::Set preserves ecx/edx in the same TU and omits push esi/edi (33 vs 39 bytes)
 // FUNCTION: 0x00565A00
 void GraphicsStructures::ExportValue::InitScalar2(float *source, wchar_t *name)
 {
@@ -36,7 +35,6 @@ void GraphicsStructures::ExportValue::InitScalar2(float *source, wchar_t *name)
 }
 
 // From src/Rendering/0x00565E90_GraphicsStructures_ExportValue_Init.cpp
-// NONMATCHING: 49 bytes differ; VC8 sees ExportValue::Init preserves ecx/edx in the same TU and omits push esi/edi (51 vs 57 bytes)
 // FUNCTION: 0x00565E90
 void GraphicsStructures::ExportValue::Init2(float *source, wchar_t *name)
 {
@@ -52,7 +50,7 @@ void GraphicsStructures::ExportValue::Init2(float *source, wchar_t *name)
 
 // From src/Rendering/0x005657D0_GraphicsStructures_ExportValue_ExportValue.cpp
 // FUNCTION: 0x005657D0
-void GraphicsStructures::ExportValue::Set(float *source)
+inline __declspec(noinline) void GraphicsStructures::ExportValue::Set(float *source)
 {
     target = source;
     value = *source;
@@ -60,7 +58,7 @@ void GraphicsStructures::ExportValue::Set(float *source)
 
 // From src/Rendering/0x00565A30_GraphicsStructures_ExportValue_ExportValue.cpp
 // FUNCTION: 0x00565A30
-void GraphicsStructures::ExportValue::Init(void *source)
+inline __declspec(noinline) void GraphicsStructures::ExportValue::Init(void *source)
 {
     target = (float *)source;
     row = *(const __m128 *)source;
@@ -68,7 +66,7 @@ void GraphicsStructures::ExportValue::Init(void *source)
 
 // From src/Rendering/0x00565A50_GraphicsStructures_ExportValue_ExportValue.cpp
 // FUNCTION: 0x00565A50
-void GraphicsStructures::ExportValue::Init(const float *source)
+inline __declspec(noinline) void GraphicsStructures::ExportValue::Init(const float *source)
 {
     target = (float *)source;
     x = source[0];
@@ -79,7 +77,7 @@ void GraphicsStructures::ExportValue::Init(const float *source)
 
 // From src/Rendering/0x00565A70_GraphicsStructures_ExportValue_ExportValue.cpp
 // FUNCTION: 0x00565A70
-void GraphicsStructures::ExportValue::Init(int *source)
+inline __declspec(noinline) void GraphicsStructures::ExportValue::Init(int *source)
 {
     intTarget = source;
     irow[0] = source[0];
@@ -135,7 +133,7 @@ bool GraphicsStructures::ExportValue::operator<(const ExportValue &other) const
 // FUNCTION: 0x00565E50
 void GraphicsStructures::ExportValue::Init2(void *source, wchar_t *name)
 {
-    this->ExportValue::ExportValue(source);
+    Init(source);
     unk18 = -1;
     unk1C = -1;
     this->name = name;
@@ -146,7 +144,7 @@ void GraphicsStructures::ExportValue::Init2(void *source, wchar_t *name)
 // FUNCTION: 0x00565ED0
 void GraphicsStructures::ExportValue::Init(int *source, wchar_t *name)
 {
-    this->ExportValue::ExportValue(source);
+    Init(source);
     unk18 = -1;
     unk1C = -1;
     this->name = name;

@@ -340,24 +340,19 @@ void FloatyLayer::RemoveFloaty(unsigned int floatyId)
 }
 
 // FUNCTION: 0x0063DD70
-void FloatyLayer::EraseAllWithValue(CCObject *owner)
-{
-    Map<unsigned int, Floaty *>::Iterator it;
-    floaties.Begin(it);
-    while (it.valid)
-    {
-        unsigned int id = floaties.Key(it);
-        Floaty *floaty = floaties.Value(it);
-        floaties.Next(it);
-        if (floaty && floaty->targetObject == owner)
-            RemoveFloaty(id);
-    }
-}
-
-// Wrapper for CCObjectLifecycle.cpp's call under the address library's ObjectMap::EraseAllWithValue name (0x0063DD70).
 void ObjectMap::EraseAllWithValue(void *owner)
 {
-    reinterpret_cast<FloatyLayer *>(this)->EraseAllWithValue(static_cast<CCObject *>(owner));
+    FloatyLayer *self = reinterpret_cast<FloatyLayer *>(this);
+    Map<unsigned int, Floaty *>::Iterator it;
+    self->floaties.Begin(it);
+    while (it.valid)
+    {
+        unsigned int id = self->floaties.Key(it);
+        Floaty *floaty = self->floaties.Value(it);
+        self->floaties.Next(it);
+        if (floaty && floaty->targetObject == static_cast<CCObject *>(owner))
+            self->RemoveFloaty(id);
+    }
 }
 
 // The original leaves EAX unspecified when the class is already registered.

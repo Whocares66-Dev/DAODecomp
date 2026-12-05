@@ -55,12 +55,6 @@ unsigned int Graphics::MaterialParameterNames::FindId(void *name)
     return 0xffffffff;
 }
 
-// Compatibility for callers that still pass the name as void*.
-unsigned int Graphics::MaterialParameterNames::GetOrAddId(void *name)
-{
-    return GetOrAddId(*static_cast<const ECBase::ECString *>(name));
-}
-
 // FUNCTION: 0x00506870
 void *Graphics::MaterialParameterNames::GetName(unsigned int id)
 {
@@ -91,8 +85,9 @@ Graphics::MaterialParameterNames *Graphics::MaterialParameterNames::Get()
 }
 
 // FUNCTION: 0x00506D40
-unsigned int Graphics::MaterialParameterNames::GetOrAddId(const ECBase::ECString &name)
+unsigned int Graphics::MaterialParameterNames::GetOrAddId(void *namePtr)
 {
+    const ECBase::ECString &name = *static_cast<const ECBase::ECString *>(namePtr);
     Multithreading::ScopedLock lock(&s_mutex, false);
     lock.Lock(-1);
     if (HasKey(name))

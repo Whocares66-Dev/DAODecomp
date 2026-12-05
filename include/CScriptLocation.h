@@ -16,6 +16,10 @@ class CScriptLocation
     unsigned int unk28;
     unsigned int unk2C;
     CScriptLocation &operator=(const CScriptLocation &src);
+    inline __declspec(noinline) CScriptLocation(const CScriptLocation &src)
+        : position(src.position), orientation(src.orientation), area(src.area)
+    {
+    }
     int Equals(const CScriptLocation *other) const;
     CScriptLocation();
     ~CScriptLocation(); // 0x005BDCF0 (Stub::NoOp)

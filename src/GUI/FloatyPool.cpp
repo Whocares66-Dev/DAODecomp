@@ -12,7 +12,11 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+template __declspec(noinline) void std::vector<StatsFloaty *>::resize(size_type);
+template __declspec(noinline) void std::vector<MessageFloaty *>::resize(size_type);
+template __declspec(noinline) void std::vector<IconFloaty *>::resize(size_type);
+template __declspec(noinline) void std::vector<ActionBarFloaty *>::resize(size_type);
+template __declspec(noinline) void std::vector<OffscreenIndicatorFloaty *>::resize(size_type);
 template __declspec(noinline) void std::vector<DebugWorldSpaceTextFloaty *>::resize(size_type);
 
 template __declspec(noinline) StatsFloaty *&ECBase::ECDynArray<StatsFloaty *>::operator[](unsigned int);
@@ -55,8 +59,7 @@ template <class T> void FloatyPool<T>::Release(void *floatyRef)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    unsigned int idx =
-        reinterpret_cast<ECBase::ECDynArray<unsigned int> &>(items).IndexOf(*static_cast<unsigned int *>(floatyRef));
+    unsigned int idx = items.IndexOf(*static_cast<T **>(floatyRef));
     if (idx == 0xffffffff)
     {
         return;
@@ -167,7 +170,7 @@ template <class T> bool FloatyPool<T>::Grow(unsigned int n)
     chunks.push_back(reinterpret_cast<void *const &>(n));
     ECBase::ECDynArray<T *> *list = &items;
     unsigned int index = list->InlineSize();
-    reinterpret_cast<std::vector<unsigned int> &>(*list).resize(index + slots);
+    list->resize(index + slots);
     if (slots > 0)
     {
         n = index * sizeof(T *);

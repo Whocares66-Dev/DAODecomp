@@ -451,7 +451,7 @@ void SmartData::TokenStringObserver::Resolve(Messages::Observable *skipOwner)
             ECBase::ECDynArray<TokenPath> paths(0);
             TokenManager::Get()->ReplaceTokens(text, &paths);
             for (unsigned i = 0; i < paths.size(); ++i)
-                TokenManager::Get()->ResolvePath(paths[i], &trail);
+                TokenManager::Get()->Resolve(paths[i], &trail);
         }
 
         bool failed = false;
