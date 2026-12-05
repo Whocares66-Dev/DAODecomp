@@ -1,11 +1,16 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
-#include "Fesl/TxnPacket.h"
-#include "Fesl/LegacyCommand.h"
 #include "Fesl/SystemService.h"
-#include "ServiceHubImpl.h"
-#include "Fesl/FrameworkParameters.h"
-#include "Fesl/TitleParametersImpl.h"
 #include "DirtySDK/TagField.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/ConnectionStateNotifier.h"
+#include "Fesl/FrameworkParameters.h"
+#include "Fesl/LegacyCommand.h"
+#include "Fesl/MemCheckRequest.h"
+#include "Fesl/TitleParametersImpl.h"
+#include "Fesl/TxnPacket.h"
+#include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
+#include <stdio.h>
 #include <string.h>
 
 namespace Fesl
@@ -29,6 +34,30 @@ LegacyCommand *g_fsysCommandTable[] = {
 };
 } // namespace Fesl
 
+inline Fesl::TxnPacket::TxnPacket(char *buffer, int size)
+{
+    data = buffer;
+    capacity = size;
+    length = 0;
+    transactionId = 0;
+    status = 0;
+    flags = 0;
+    messageType = 0;
+    if (buffer)
+        *buffer = 0;
+    packetMode = 4;
+    encrypted = false;
+    last = 0;
+    first = 0;
+    chunkCount = 1;
+    ownsChunks = false;
+}
+
+__forceinline Fesl::TxnPacket::~TxnPacket()
+{
+    Reset();
+}
+
 static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, char *buffer)
 {
     const char *txn = fields->Find("TXN");
@@ -38,6 +67,11 @@ static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, char *buffer)
         return true;
     }
     return false;
+}
+
+static __forceinline void NotifyConnected(TransactorImpl *transactor)
+{
+    transactor->stateNotifier->NotifyStateChange(4, 0);
 }
 
 // FUNCTION: 0x00426FE0
@@ -54,6 +88,33 @@ Fesl::LegacyCommand *Fesl::SystemService::vf04(Fesl::TxnPacket *fields)
         ++entry;
     }
     return 0;
+}
+
+// Constructs and dispatches a temporary message.
+// FUNCTION: 0x00427090
+void Fesl::SystemService::HandlePing(void *)
+{
+    char buffer[32];
+    TxnPacket fields(buffer, 32);
+    Ping(&fields);
+    vf00()->SendResponse(&fields);
+}
+
+// Maps the goodbye reason to an error and reports it.
+// FUNCTION: 0x00427130
+void Fesl::SystemService::HandleGoodbye(void *value)
+{
+    TxnPacket *owner = static_cast<TxnPacket *>(value);
+    char buffer[256];
+    const char *field = owner->Find("reason");
+    int reason = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
+    int error = 0;
+    if (reason == 4)
+        error = -207;
+    else if (reason == 2)
+        error = -204;
+    sprintf(buffer, "Goodbye received - code %i, err %i", reason, error);
+    DAT_00C1DA20->ReportError(error, 4, 5, buffer);
 }
 
 // FUNCTION: 0x004271B0
@@ -120,6 +181,8 @@ void Fesl::SystemService::vf18(Fesl::TxnPacket *fields)
     fields->SetString("TXN", value);
 }
 
+// FUNCTION: 0x00427390 Fesl::SystemService::`scalar deleting destructor'
+
 // Constructs the hub's handler for FESL system transactions and initializes its message names.
 // FUNCTION: 0x00427400
 Fesl::SystemService *FUN_00427400(::ServiceHubImpl *owner)
@@ -127,7 +190,39 @@ Fesl::SystemService *FUN_00427400(::ServiceHubImpl *owner)
     return new Fesl::SystemService(owner);
 }
 
-// FUNCTION: 0x00427390 Fesl::SystemService::`scalar deleting destructor'
+// FUNCTION: 0x00427480
+void __cdecl FUN_00427480(void *value, void *context)
+{
+    static_cast<Fesl::SystemService *>(context)->HandlePing(value);
+}
+
+// Forwards the first argument to HandleGoodbye on the second argument.
+// FUNCTION: 0x00427490
+void __cdecl FUN_00427490(void *value, void *object)
+{
+    static_cast<Fesl::SystemService *>(object)->HandleGoodbye(value);
+}
+
+// Sends a memory check result and notifies the listener on the first response.
+// FUNCTION: 0x004274A0
+void Fesl::SystemService::HandleMemCheck(TxnPacket *response)
+{
+    if (response->GetStatusValue() == 0)
+    {
+        MemCheckRequest check(response);
+        char buffer[256];
+        TxnPacket fields(buffer, 256);
+        fields.Clear();
+        fields.SetMessageType(0x66737973);
+        fields.SetString("TXN", "MemCheck");
+        fields.SetString("result", check.text);
+        fields.SetUnk28((unk11 != 0) + 3);
+        vf00()->SendResponse(&fields);
+        if (unk10 && !unk11)
+            NotifyConnected(vf00());
+        unk11 = 1;
+    }
+}
 
 TransactorImpl *Fesl::SystemService::vf00()
 {

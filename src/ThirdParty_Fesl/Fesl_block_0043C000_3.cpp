@@ -111,9 +111,7 @@ void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, AchievementGra
             value = 0;
         }
         AchievementRecordReader iter(input);
-        int achBuf[sizeof(AchievementRecord) / sizeof(int)];
-        AchievementRecord &achievement = *reinterpret_cast<AchievementRecord *>(achBuf);
-        new (&achievement) AchievementRecord();
+        AchievementRecord achievement;
 
         while (iter.ReadNextAchievement(&achievement))
             handler->Find(achievement.name)->count = achievement.count;

@@ -57,18 +57,6 @@ unsigned long GlobalCriticalSection::GetTickCount()
     return ::GetTickCount();
 }
 
-// FUNCTION: 0x0041E860
-void GlobalCriticalSection::Sleep(unsigned long ms)
-{
-    ::Sleep(ms);
-}
-
-// FUNCTION: 0x0041E870
-unsigned long GlobalCriticalSection::GetTickCount()
-{
-    return ::GetTickCount();
-}
-
 // FUNCTION: 0x00423D00 Fesl::CriticalSection::`scalar deleting destructor'
 CriticalSection::~CriticalSection()
 {
