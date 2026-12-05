@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0053BA00..0x0053BF50 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/PhysicsPCH.h"
 #include "Physics/DebugLineBatch.h"
 #include "MaterialObjectRef.h"
 #include "ECBase/ECString.h"
@@ -12,7 +13,6 @@
 #include <windows.h>
 #include "Math/Vector4f.h"
 #include "dao_x87.h"
-#pragma hdrstop
 
 typedef void *(__thiscall *MapFn)(void *self, void *vb, unsigned offset, unsigned size, unsigned flags);
 

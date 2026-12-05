@@ -1,3 +1,4 @@
+#include "PCH/PhysicsPCH.h"
 #include "Physics/UserDataEncoder.h"
 #ifndef WIN32
 #define WIN32
@@ -11,7 +12,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 template __declspec(noinline) void std::vector<Physics::ActorUserRecord>::resize(size_type);
 

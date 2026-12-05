@@ -1,9 +1,9 @@
+#include "PCH/ResourcesPCH.h"
 #include "RIMTreeManager.h"
 #include "Gff4/StructReader.h"
 
 #include "ECResMan/ResMan.h"
 #include <stddef.h>
-#pragma hdrstop
 
 namespace ECMemory
 {

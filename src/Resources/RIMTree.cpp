@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A583F0..0x00A59E10 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 #include "RIMTreeManager.h"
 #include "Gff4/StructReader.h"
 #include "ECResMan/ResMan.h"
@@ -30,7 +31,6 @@ typedef char StdOffset0_childTrees[offsetof(StdLayoutClass0, childTrees) == 0x50
 #include "Gff4/Field.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/ImageView.h"
-#pragma hdrstop
 
 static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {

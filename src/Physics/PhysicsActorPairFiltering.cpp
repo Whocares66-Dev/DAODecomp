@@ -1,5 +1,5 @@
+#include "PCH/PhysicsPCH.h"
 #include "Physics/PhysicsActorPairFiltering.h"
-#pragma hdrstop
 
 // From
 // src/Physics/0x00821A40_Physics_PhysicsActorPairFiltering_onActorPairs.cpp

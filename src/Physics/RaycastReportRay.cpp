@@ -1,3 +1,4 @@
+#include "PCH/PhysicsPCH.h"
 #include "Physics/RaycastReportRay.h"
 #ifndef WIN32
 #define WIN32
@@ -6,7 +7,6 @@
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Physics/PhysicsActor.h"
-#pragma hdrstop
 
 namespace Physics
 {

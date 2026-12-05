@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "Gff4/Field.h"
 #include "Endian.h"
 

@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "Gff4/StructReader.h"
 #include "LocString.h"
 #include "Gff4/Field.h"

@@ -4,6 +4,7 @@
 // The original translation unit of the object 0x00A36130..0x00A37E40 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 #include "CResGFF.h"
 #include <string.h>
 #include "Resources.h"
@@ -29,7 +30,6 @@
 #include "EngineServices.h"
 #include "ECLog.h"
 #include "ECFileAccess/Aliases.h"
-#pragma hdrstop
 
 void operator delete(void *p) throw();
 

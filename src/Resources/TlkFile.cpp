@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004E45D0..0x004E4990 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 #include "CTlkTable.h"
 #include <intrin.h>
 #include "Gff4/ImageView.h"
@@ -10,7 +11,6 @@
 #include "Gff4/StructReader.h"
 #include "ECResMan/ResMan.h"
 #include "Resource.h"
-#pragma hdrstop
 
 extern const int DAT_00AF0464;
 

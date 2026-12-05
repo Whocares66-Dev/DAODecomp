@@ -1,10 +1,10 @@
+#include "PCH/ResourcesPCH.h"
 #include "AnimTbi.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/FieldIds.h"
 #include <wchar.h>
-#pragma hdrstop
 
 extern const unsigned int DAT_00AF046C;
 

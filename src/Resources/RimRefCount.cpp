@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "RimRefCount.h"
 #include "ECResMan/ResMan.h"
 #include "WStringMap.h"

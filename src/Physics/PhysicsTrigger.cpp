@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00838CF0..0x00838E60 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/PhysicsPCH.h"
 #ifndef WIN32
 #define WIN32
 #endif

@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "Resources.h"
 #include "EclipseGame.h"
 #include "CClientExoApp.h"

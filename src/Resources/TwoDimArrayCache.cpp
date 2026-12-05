@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004E1140..0x004E2900 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 #include "ECBase/ECHashParams.h"
 #include "TwoDimArrayCache.h"
 #include "dao_vc8_intrin.h"

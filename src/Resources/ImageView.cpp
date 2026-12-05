@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004D52B0..0x004D5530 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 #include "Gff4/StructReader.h"
 #include "LocString.h"
 #include "Gff4/Field.h"
@@ -21,7 +22,6 @@ typedef std::wstring WideString;
 #include "StringTable.h"
 #include <wchar.h>
 #include "VC8StringOperations.h"
-#pragma hdrstop
 
 namespace Gff4
 {

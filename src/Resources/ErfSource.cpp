@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "CBWCXor.h"
 #include "CBWCBlowFish.h"
 #include "ECFileAccess/Aliases.h"
@@ -16,7 +17,6 @@ extern const unsigned int DAT_00AF0458;
 #include <string.h>
 #include "ECResMan/ResMan.h"
 #include "ECResMan/TypeList.h"
-#pragma hdrstop
 
 extern const int DAT_00AF0464;
 

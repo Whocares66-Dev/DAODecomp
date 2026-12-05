@@ -1,7 +1,7 @@
+#include "PCH/ResourcesPCH.h"
 #include "CResRef.h"
 #include <string.h>
 #include <wchar.h>
-#pragma hdrstop
 
 int __cdecl tolower(int c);
 

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00852730..0x00852850 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
 
 extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned int count);

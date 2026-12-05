@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004CEC00..0x004D03D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 #include "ECResMan/DirectorySource.h"
 #include "ECResMan/ReadRequestTask.h"
 #include "Multithreading/ThreadManager.h"
@@ -13,7 +14,6 @@
 #include "ECResMan/ResMan.h"
 #include "ECResMan/TypeList.h"
 #include <intrin.h>
-#pragma hdrstop
 
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 

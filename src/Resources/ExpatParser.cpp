@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x008514F0..0x00851E00 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 #include "XMLParser2/ExpatParser.h"
 #include "ECMemory/Pools.h"
 
@@ -16,7 +17,6 @@ extern "C"
 #include "XMLParser2/ExpatApi.h"
 #include "XMLParser2/XMLAttributes.h"
 #include "XMLParser3000/XMLNodeBuilder.h"
-#pragma hdrstop
 
 extern "C"
 {

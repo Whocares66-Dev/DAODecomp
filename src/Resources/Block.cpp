@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "Gff4/Block.h"
 #include "CBWCBlowFish/Block.h"
 #include "Data/StructAccessor.h"
@@ -10,7 +11,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <wchar.h>
-#pragma hdrstop
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
 namespace

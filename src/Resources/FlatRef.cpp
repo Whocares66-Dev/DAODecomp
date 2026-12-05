@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "Gff4/FlatRef.h"
 #include "Gff4/FlatFile.h"
 #include "Gff4/Field.h"

@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "XMLParser2/SimpleXMLBuilder.h"
 
 namespace XMLParser2

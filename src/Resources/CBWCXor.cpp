@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "CBWCXor.h"
 
 __forceinline int CBWCXor::GetSize(unsigned int size, unsigned int *out)

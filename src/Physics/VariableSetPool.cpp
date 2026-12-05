@@ -1,3 +1,4 @@
+#include "PCH/PhysicsPCH.h"
 #ifndef WIN32
 #define WIN32
 #endif
@@ -8,7 +9,6 @@
 #include "Physics/PhysicsNxActorVariableSet.h"
 #include "Physics/VariableSetPool.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
 
 namespace Physics
 {

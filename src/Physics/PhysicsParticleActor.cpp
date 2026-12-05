@@ -1,3 +1,4 @@
+#include "PCH/PhysicsPCH.h"
 #include "Physics/PhysicsParticleActor.h"
 #ifndef WIN32
 #define WIN32
@@ -28,7 +29,6 @@
 #include <xmmintrin.h>
 #include <string.h>
 #include <vector>
-#pragma hdrstop
 
 float RandomUnitFloat();
 

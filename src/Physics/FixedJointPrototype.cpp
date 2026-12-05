@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00833690..0x008362B0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/PhysicsPCH.h"
 #include "Physics/FixedJoint.h"
 #include "Physics/FixedJointPrototype.h"
 #include "Physics/PhysicsActor.h"

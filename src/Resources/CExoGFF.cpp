@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A38860..0x00A38A40 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "CExoGFF.h"

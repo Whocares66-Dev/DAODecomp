@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "CTlkTable.h"
 #include "SmartData/SmartObject.h"
 #include "MessageRegistry.h"
@@ -6,7 +7,6 @@
 #include "CClientOptions.h"
 #include "EclipseGame.h"
 #include <LocString.h>
-#pragma hdrstop
 
 Messages::ClassInfo CTlkTable::s_classInfo = {-1, 0};
 

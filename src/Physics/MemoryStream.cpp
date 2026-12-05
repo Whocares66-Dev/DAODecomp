@@ -1,5 +1,5 @@
+#include "PCH/PhysicsPCH.h"
 #include "Physics/MemoryStream.h"
-#pragma hdrstop
 
 // From src/Physics/0x0082FF70_Physics_MemoryStream_storeByte.cpp
 // FUNCTION: 0x0082FF70

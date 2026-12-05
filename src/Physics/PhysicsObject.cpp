@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00838E80..0x0083A0A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/PhysicsPCH.h"
 #include "Physics/TriggerEventObjImp.h"
 #ifndef WIN32
 #define WIN32
@@ -12,7 +13,6 @@
 #include <NxPhysics.h>
 #pragma pop_macro("max")
 #pragma pop_macro("min")
-#pragma hdrstop
 
 namespace Physics
 {

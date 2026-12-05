@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00852030..0x008521D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 void __cdecl operator delete(void *) throw();
 
 #include "XMLParser2/SimpleXMLBuilderHelper.h"

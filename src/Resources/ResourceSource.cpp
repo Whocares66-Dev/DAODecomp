@@ -1,9 +1,9 @@
 // The original translation unit of the object 0x004E6550..0x004E6EE0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/ResourcesPCH.h"
 #include "ECResMan/ResourceSource.h"
 #include "ECResMan/NameList.h"
-#pragma hdrstop
 
 template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
 

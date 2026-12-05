@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "XML_Document_Node.h"
 
 // FUNCTION: 0x00596940

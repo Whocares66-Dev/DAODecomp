@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "TintBlock.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/Block.h"
@@ -10,7 +11,6 @@
 #include "Quaternion.h"
 #include <string.h>
 #include <xmmintrin.h>
-#pragma hdrstop
 
 static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
 {

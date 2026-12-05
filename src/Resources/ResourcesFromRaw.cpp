@@ -1,3 +1,4 @@
+#include "PCH/ResourcesPCH.h"
 #include "Resources.h"
 
 // Folded default constructor (0x00451780): initializes resource to null.
