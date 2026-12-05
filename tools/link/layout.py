@@ -149,6 +149,54 @@ def object_order(srcs, funcs, ex):
     return [s for _, s in main] + [s for _, s in rest] + none, keys
 
 
+def smart_object_keys(srcs, funcs, ex):
+    """src -> primary TU cluster start address in main .text (else lowest annotated address).
+    Prevents a single misplaced early header-inline COMDAT (e.g. std::bad_alloc or an inline
+    getter) from dragging a large TU and all its .rdata/.data/.bss to 0x0040xxxx."""
+    by_main = collections.defaultdict(list)
+    by_other = {}
+    for src, addr, _sym, _r in funcs:
+        if addr < ex["text_x"]:
+            by_main[src].append(addr)
+        else:
+            if src not in by_other or addr < by_other[src]:
+                by_other[src] = addr
+    out = {}
+    for s in srcs:
+        addrs = sorted(by_main.get(s, ()))
+        if addrs:
+            if addrs[-1] - addrs[0] <= 0x8000 or len(addrs) <= 2:
+                out[s] = addrs[0]
+            else:
+                # Find densest 0x10000 window (ties broken by lowest address)
+                best_count = -1
+                best_start = addrs[0]
+                j = 0
+                for i, a in enumerate(addrs):
+                    while j < len(addrs) and addrs[j] - a <= 0x10000:
+                        j += 1
+                    cnt = j - i
+                    if cnt > best_count:
+                        best_count = cnt
+                        best_start = a
+                out[s] = best_start
+        elif s in by_other:
+            out[s] = by_other[s]
+        else:
+            out[s] = None
+    return out
+
+
+def smart_object_order(srcs, funcs, ex):
+    keys = smart_object_keys(srcs, funcs, ex)
+    main = sorted((k, s) for s, k in keys.items() if k is not None and k < ex["text_x"])
+    rest = sorted(
+        (k, s) for s, k in keys.items() if k is not None and k >= ex["text_x"]
+    )
+    none = sorted(s for s, k in keys.items() if k is None)
+    return [s for _, s in main] + [s for _, s in rest] + none, keys
+
+
 def known_addresses(learned, ex):
     """name -> exe .text address for the functions our objects' matched code proves (the checker's learned bindings,
     every object agreeing), annotated or not: the template instances and compiler-made functions too."""
@@ -223,7 +271,7 @@ def text_comdats(path, graph=None):
         value, sec, typ, storage, aux = struct.unpack_from("<IhHBB", data, off + 8)
         syms[i] = (raw, value, sec, storage)
         if storage == 2 and 0 < sec <= nsec and graph is not None:
-            defs.setdefault(symname(raw), sec)
+            defs.setdefault(symname(raw), (sec, value))
         if (
             0 < sec <= nsec
             and names[sec - 1] == b".text"
@@ -293,7 +341,7 @@ def text_comdats(path, graph=None):
         nodes = []
         for s in range(1, nsec + 1):
             fl = flags[s - 1]
-            if fl & 0x800 or not fl & 0x60:  # LNK_REMOVE (directives) / no contents
+            if fl & 0x800 or not fl & 0xE0:  # LNK_REMOVE (directives) / no code/data/bss
                 continue
             size, body, rels = section(s)
             foldable = (
@@ -439,9 +487,10 @@ def fold_classes(graphs):
     for rank, g in enumerate(graphs):
         for s, *_ in g.get("nodes", ()):
             gid[(rank, s)] = len(gid)
-        for n, s in g.get("defs", {}).items():
+        for n, sv in g.get("defs", {}).items():
+            s, val = sv if isinstance(sv, tuple) else (sv, 0)
             if (rank, s) in gid:
-                first.setdefault(n, gid[(rank, s)])
+                first.setdefault(n, (gid[(rank, s)], val))
     key0, tg = [None] * len(gid), [None] * len(gid)
     for rank, g in enumerate(graphs):
         for s, foldable, k, targets in g.get("nodes", ()):
@@ -462,10 +511,10 @@ def fold_classes(graphs):
                 (
                     cls[i],
                     tuple(
-                        cls[t]
+                        (cls[t[0]], t[1])
+                        if isinstance(t, tuple) and len(t) == 2 and isinstance(t[0], int) and t[0] >= 0
+                        else cls[t]
                         if isinstance(t, int)
-                        else (cls[t[0]], t[1])
-                        if isinstance(t, tuple) and t[0] >= 0
                         else t
                         for t in tg[i]
                     ),
@@ -477,7 +526,7 @@ def fold_classes(graphs):
         if len(ids) == len(set(cls)):
             break
         cls = new
-    return {n: cls[i] for n, i in first.items()}
+    return {n: cls[i] for n, (i, _val) in first.items()}
 
 
 def _exe_text_bytes():
@@ -807,6 +856,38 @@ def order_file(
             ] += 1
     cls = fold_classes(graphs)
     del graphs, results
+
+    # Merge any real link.exe /OPT:ICF fold groups observed in an existing DAOrigins.map so
+    # that COMDATs link.exe actually folds together (e.g. adjustor thunks or ??_E/??_G pairs)
+    # are always listed together at the lowest proven address in their fold group.
+    prev_map = path.with_name("DAOrigins.map")
+    if prev_map.is_file():
+        _g, _syms = read_map(prev_map)
+        by_va = collections.defaultdict(list)
+        for _n, _a, _sec, _off, _obj in _syms:
+            if _sec == 1 and _n in kept:
+                by_va[_a].append(_n)
+        parent = {}
+
+        def _find(x):
+            while parent.get(x, x) != x:
+                parent[x] = parent.get(parent[x], parent[x])
+                x = parent[x]
+            return x
+
+        for _va, grp in by_va.items():
+            if len(grp) > 1:
+                c0 = _find(cls.get(grp[0], grp[0]))
+                for _n in grp[1:]:
+                    ci = _find(cls.get(_n, _n))
+                    if ci != c0:
+                        parent[ci] = c0
+        if parent:
+            for _n in list(cls):
+                cls[_n] = _find(cls[_n])
+            for _n in kept:
+                if _n not in cls and _n in parent:
+                    cls[_n] = _find(_n)
     # a proven address our own code contradicts: a copy whose bytes equal the exe's at the proven address but whose
     # calls reach other addresses than their targets' proven ones is not the function there (ECString.cpp calls
     # std::string's assign(const char *) where the exe calls the StringAllocator string's: its one vote put
@@ -1261,6 +1342,278 @@ def exe_kind(ex, x):
     return "engine, not annotated"
 
 
+def pure_order_file(
+    ordered,
+    objs_dir,
+    annotated_by_sym,
+    jobs,
+    path,
+    known=None,
+    members=None,
+    trusted=(),
+    identical=None,
+):
+    """Write a pure-MSVC /ORDER file directly from unmodified plain .obj files (zero COFF
+    rewrites, zero __dao_ symbols). Uses real C++ mangled symbol names: annotated functions
+    (annotated_by_sym: {sym: exe_addr}), proven COMDATs (known, identical, known_by_name,
+    known_from_code, known_by_bytes, minus refuted), grouped by /OPT:ICF fold classes."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    known = dict(known or {})
+    identical = identical or {}
+    stats0 = collections.Counter()
+    for n, a in identical.items():
+        stats0[
+            "identical code: proven by it alone"
+            if n not in known
+            else "identical code: agrees with the learned address"
+            if known[n] == a
+            else "identical code: replaces a learned address"
+        ] += 1
+        known[n] = a
+    # Annotated functions are authoritative over learned/heuristic addresses.
+    for sym, a in annotated_by_sym.items():
+        known[sym] = a
+
+    members = members or {}
+    paths = [Path(s) if s in members else objs_dir / (s + ".obj") for s in ordered]
+    with ProcessPoolExecutor(jobs) as ex:
+        results = list(
+            ex.map(
+                _comdats_job,
+                [(p_, None, ()) for p_ in paths],
+                chunksize=32,
+            )
+        )
+    lists, graphs = [r[0] for r in results], [r[1] for r in results]
+
+    rows, seen, stats, fallback, kept = [], set(), stats0, {}, {}
+    far = 1 << 40
+    for rank, comdats in enumerate(lists):
+        is_member = ordered[rank] in members
+        if is_member:
+            anchor = members[ordered[rank]]
+        else:
+            ann = [annotated_by_sym[n] for n, *_ in comdats if n in annotated_by_sym]
+            anchor = min(ann) if ann else far
+        for idx, (name, external, *_) in enumerate(comdats):
+            if not is_member and name in annotated_by_sym:
+                anchor = annotated_by_sym[name]
+            if not external:
+                stats["static (cannot be ordered)"] += 1
+                continue
+            if name in seen:
+                stats["duplicate COMDAT (listed with its first object)"] += 1
+                continue
+            if len(name) > ORDER_NAME_MAX:
+                stats["name too long for /ORDER"] += 1
+                continue
+            seen.add(name)
+            kept[name] = rank
+            fallback[name] = anchor
+            if name in annotated_by_sym:
+                rows.append([annotated_by_sym[name], rank, idx, name])
+                stats["annotated"] += 1
+            elif name in known:
+                rows.append([known[name], rank, idx, name])
+                stats["other external, at its proven exe address"] += 1
+            else:
+                rows.append([anchor, rank, idx, name])
+                stats["other external, after an annotated function of its object"] += 1
+
+    cls = fold_classes(graphs)
+    del graphs, results
+
+    # Merge any real link.exe /OPT:ICF fold groups observed in an existing DAOrigins.map so
+    # that COMDATs link.exe actually folds together (e.g. adjustor thunks or ??_E/??_G pairs)
+    # are always listed together at the lowest proven address in their fold group.
+    prev_map = path.with_name("DAOrigins.map")
+    if prev_map.is_file():
+        _g, _syms = read_map(prev_map)
+        by_va = collections.defaultdict(list)
+        for _n, _a, _sec, _off, _obj in _syms:
+            if _sec == 1 and _n in kept:
+                by_va[_a].append(_n)
+        parent = {}
+
+        def _find(x):
+            while parent.get(x, x) != x:
+                parent[x] = parent.get(parent[x], parent[x])
+                x = parent[x]
+            return x
+
+        for _va, grp in by_va.items():
+            if len(grp) > 1:
+                c0 = _find(cls.get(grp[0], grp[0]))
+                for _n in grp[1:]:
+                    ci = _find(cls.get(_n, _n))
+                    if ci != c0:
+                        parent[ci] = c0
+        if parent:
+            for _n in list(cls):
+                cls[_n] = _find(cls[_n])
+            for _n in kept:
+                if _n not in cls and _n in parent:
+                    cls[_n] = _find(_n)
+
+    ann_set = set(annotated_by_sym)
+    refuted = refute(lists, known, cls) - set(trusted) - ann_set
+    ann_at = {
+        annotated_by_sym[n]: cls.get(n, n)
+        for c in lists
+        for n, *_ in c
+        if n in annotated_by_sym
+    }
+    refuted |= {
+        n
+        for n, a in known.items()
+        if a in ann_at and cls.get(n, n) != ann_at[a] and n not in ann_set
+    }
+    for n in refuted:
+        known.pop(n, None)
+    stats[
+        "proven address refuted (by the code at it, or an annotated function holds it)"
+    ] = len(refuted & set(fallback))
+
+    ex = exe_text()
+    member_ranks = {r for r, o in enumerate(ordered) if o in members}
+    aside = {
+        n: known.pop(n)
+        for n in unlike(lists, known, skip=member_ranks) - set(trusted) - ann_set
+    }
+    named = known_by_name(
+        lists, known, cls, ex, skip=member_ranks, held=ann_at
+    )
+    stats["other external, at the address of its name whose bytes are ours"] = len(named)
+    known.update(named)
+    more = known_from_code(lists, known, cls, ex, held=ann_at)
+    stats[
+        "other external, at an address proven by matching code that is not annotated"
+    ] = len(more)
+    known.update(more)
+    same = known_by_bytes(
+        lists, known, cls, ex, skip=member_ranks, held=ann_at
+    )
+    stats["other external, at the one exe function with its bytes and references"] = len(
+        same
+    )
+    known.update(same)
+    more = known_from_code(lists, known, cls, ex, held=ann_at)
+    stats[
+        "other external, at an address proven by matching code that is not annotated"
+    ] += len(more)
+    known.update(more)
+    moved = {n for n in aside if n in known}
+    stats[
+        "proven address of code unlike ours, moved to the exe function with our code"
+    ] = len(moved & set(fallback))
+    for n, a in aside.items():
+        known.setdefault(n, a)
+
+    for row in rows:
+        if row[3] not in ann_set:
+            row[0] = known.get(row[3], fallback[row[3]])
+
+    lead = {}
+    for row in rows:
+        c = cls.get(row[3], row[3])
+        k = (0 if row[3] in ann_set else 1 if row[3] in known else 2, row[:3])
+        if c not in lead or k < lead[c]:
+            lead[c] = k
+    for row in rows:
+        c = cls.get(row[3], row[3])
+        if lead[c][1] != row[:3]:
+            if row[0] != lead[c][1][0]:
+                stats["folded with another COMDAT, moved to its place"] += 1
+            row[0:3] = lead[c][1][:2] + [lead[c][1][2] + 0.5]
+
+    # At most one fold class may occupy any proven exe address (unless it's a library member's
+    # fallback anchor): when two non-folding classes claim the same exe address (e.g. a sibling
+    # template instance bound by a caller to the exe's primary instance), placing both inserts
+    # extra bytes right in the middle of .text. Keep the single best fold class at each address
+    # (annotated > identical > bytes-match-exe > earliest object) and move losing classes to far.
+    t0_exe, text_exe = _exe_text_bytes()
+    comdat_bytes = {}
+    for rank, comdats in enumerate(lists):
+        for name, external, (_s, _al, _dg, rels), body in comdats:
+            if external and name in kept and kept[name] == rank:
+                comdat_bytes[name] = (body, rels)
+
+    by_addr_cls = collections.defaultdict(dict)
+    for row in rows:
+        sym = row[3]
+        c = cls.get(sym, sym)
+        tier = lead[c][0]
+        if tier == 2:
+            continue
+        addr = int(row[0])
+        is_ann = 0 if sym in ann_set else 1
+        is_ident = 0 if sym in identical and identical[sym] == addr else 1
+        b_info = comdat_bytes.get(sym)
+        is_bytes = (
+            0
+            if (b_info and _targets(b_info[0], b_info[1], addr, t0_exe, text_exe) is not None)
+            else 1
+        )
+        score = (is_ann, is_ident, is_bytes, row[1], row[2])
+        if c not in by_addr_cls[addr] or score < by_addr_cls[addr][c]:
+            by_addr_cls[addr][c] = score
+
+    demoted_classes = set()
+    for addr, cmap in by_addr_cls.items():
+        if len(cmap) <= 1:
+            continue
+        winner = min(cmap, key=lambda c: cmap[c])
+        for c in cmap:
+            if c != winner:
+                # Never demote a fold class that holds an annotated function
+                if cmap[c][0] > 0:
+                    demoted_classes.add((addr, c))
+
+    for row in rows:
+        c = cls.get(row[3], row[3])
+        if (
+            lead[c][0] == 2
+            and ordered[int(row[1])] not in members
+        ):
+            row[0] = far
+            stats["unproven, after all proven ones"] += 1
+        elif (int(row[0]), c) in demoted_classes and ordered[int(row[1])] not in members:
+            row[0] = far
+            stats["duplicate non-folding claimant at proven address, moved to end"] += 1
+
+    rows.sort()
+    (path.parent / "order-proven.json").write_text(
+        json.dumps(
+            dict(
+                proven={
+                    n: "0x%08X" % a for n, a in sorted(known.items()) if n in fallback
+                },
+                refuted=sorted(refuted & set(fallback)),
+                unproven=sorted(r[3] for r in rows if r[0] == far),
+            ),
+            indent=0,
+        ),
+        encoding="utf-8",
+    )
+    got, _demote = kept_copies(
+        lists,
+        ordered,
+        kept,
+        {n: a for n, a in known.items() if n in fallback and n not in ann_set},
+        path.parent,
+    )
+    stats.update(got)
+
+    # link.exe adds the C prefix '_' to a name without '?': give C names without it
+    path.write_text(
+        "\n".join(n if n.startswith("?") else n[1:] for *_, n in rows) + "\n",
+        encoding="ascii",
+        errors="replace",
+    )
+    return dict(stats)
+
+
 def measure_text(groups, syms, funcs, ex, known=None, tu_path=TU_MAP):
     known = known or {}
     at_exe = collections.defaultdict(set)
@@ -1268,18 +1621,25 @@ def measure_text(groups, syms, funcs, ex, known=None, tu_path=TU_MAP):
         at_exe[a].add(n)
     ours = {}
     text_syms = []
+    sym_to_va = {}
     for name, addr, sec, off, obj in syms:
         g = group_of(groups, sec, off)
         if g == ".text" or (g or "").startswith(".text"):
             text_syms.append((addr, name, g, obj))
+            sym_to_va.setdefault(name, addr)
         if name.startswith("__dao_"):
             ours.setdefault(int(name[6:], 16), addr)
+    if not ours:
+        for _src, addr, sym, _r in funcs:
+            if sym in sym_to_va:
+                ours.setdefault(addr, sym_to_va[sym])
     text_syms.sort()
     our_addrs = sorted({a for a, *_ in text_syms})
     our_name = {}
     for a, name, _g, _o in text_syms:
         if a not in our_name or name.startswith("__dao_"):
             our_name[a] = name
+    our_annotated_vas = set(ours.values())
     src_of = {}
     for src, addr, _s, _r in funcs:
         src_of.setdefault(addr, src)
@@ -1330,7 +1690,7 @@ def measure_text(groups, syms, funcs, ex, known=None, tu_path=TU_MAP):
         between = our_addrs[
             bisect.bisect_right(our_addrs, fo) : bisect.bisect_left(our_addrs, go)
         ]
-        if any(our_name[x].startswith("__dao_") for x in between):
+        if any(x in our_annotated_vas for x in between):
             breaks[
                 "annotated functions of elsewhere between, same file"
                 if same

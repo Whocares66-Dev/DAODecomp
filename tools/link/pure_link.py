@@ -292,6 +292,184 @@ def _find_recursion_cycles(exe_path, map_text):
     return cycles
 
 
+def _member_libs(tp_libs):
+    """Prebuilt libraries whose members can be placed at their exe positions (first hit in lib_dirs)."""
+    out = list(tp_libs)
+    for name in ("libcpmt.lib", "libcmt.lib"):
+        for d in L.lib_dirs():
+            p = d / name
+            if p.is_file():
+                out.append(p)
+                break
+    return out
+
+
+def _coff_ext_defs(path):
+    """Return (strong_defs, any_defs) of external defined symbols in a COFF .obj.
+    strong_defs: non-COMDAT or IMAGE_COMDAT_SELECT_NODUPLICATES (sel == 1).
+    any_defs: IMAGE_COMDAT_SELECT_ANY / other pick-any COMDATs."""
+    data = Path(path).read_bytes()
+    if len(data) < 20:
+        return set(), set()
+    machine, nsec, _, symptr, nsym, opt, _ = struct.unpack_from("<HHIIIHH", data, 0)
+    if machine != 0x14C or not symptr:
+        return set(), set()
+    flags = [
+        struct.unpack_from("<I", data, 20 + opt + k * 40 + 36)[0] for k in range(nsec)
+    ]
+    strptr = symptr + nsym * 18
+
+    def sname(raw):
+        if raw[:4] == b"\0\0\0\0":
+            (o,) = struct.unpack_from("<I", raw, 4)
+            return data[strptr + o :].split(b"\0", 1)[0].decode("latin-1")
+        return raw.rstrip(b"\0").decode("latin-1")
+
+    sec_sel = {}
+    strong, pick_any = set(), set()
+    i = 0
+    while i < nsym:
+        off = symptr + i * 18
+        raw = data[off : off + 8]
+        val, sec, _typ, stor, aux = struct.unpack_from("<IhHBB", data, off + 8)
+        if stor == 3 and aux and val == 0 and 0 < sec <= nsec and sec not in sec_sel:
+            sec_sel[sec] = data[off + 18 + 14]
+        elif stor == 2 and 0 < sec <= nsec:
+            nm = sname(raw)
+            is_comdat = bool(flags[sec - 1] & 0x1000)
+            if not is_comdat or sec_sel.get(sec, 1) == 1:
+                strong.add(nm)
+            else:
+                pick_any.add(nm)
+        i += 1 + aux
+    return strong, pick_any
+
+
+def _plan_pure_layout(objs, tp_libs, out_dir, order_mode, use_members, jobs):
+    """Order plain objects (and optionally unmodified library members + MSVC /ORDER file)
+    using manifest/coverage/data_compare facts, with zero COFF rewriting."""
+    import layout
+    import libmembers as LM
+    import measure_link as M
+
+    manifest_path = L.LINK / "plain" / "manifest.json"
+    if order_mode == "none" or not manifest_path.is_file():
+        return objs, [], {"mode": "source_min" if order_mode != "none" else "none"}
+
+    plain = M.load_manifest("plain")
+    srcs = sorted(s for s, r in plain.items() if r.get("ok"))
+    funcs = M.annotated_functions(plain)
+    learned = {
+        s: {
+            k: v
+            for r in plain[s].get("results") or []
+            for k, v in (r.get("learned") or {}).items()
+        }
+        for s in srcs
+    }
+    del plain
+
+    # Verify every plain object we have is represented in srcs
+    obj_by_src = {
+        o.relative_to(OBJS_DIR).with_suffix("").as_posix(): o for o in objs
+    }
+    srcs = [s for s in srcs if s in obj_by_src]
+    extra_objs = [o for s, o in obj_by_src.items() if s not in set(srcs)]
+
+    ex = layout.exe_text()
+    order, keys = layout.smart_object_order(srcs, funcs, ex)
+
+    lib_rows, known_lib, mkeys = [], {}, {}
+    our_strong, our_any = set(), set()
+    for o in objs:
+        st, pa = _coff_ext_defs(o)
+        our_strong |= st
+        our_any |= pa
+    our_all = our_strong | our_any
+    if use_members:
+        # Filter candidate library members so we never force-pull a member that LNK2005-collides
+        # with our code or with pick-any COMDATs in other CRT/library members.
+        raw_rows = LM.place(ex, out_dir, _member_libs(tp_libs))
+        member_defs = []
+        all_member_any = set()
+        for r in raw_rows:
+            st, pa = _coff_ext_defs(r["path"])
+            member_defs.append((r, st, pa))
+            all_member_any |= pa
+
+        seen_strong = set(our_strong)
+        seen_all = set(our_all)
+        for r, st, pa in member_defs:
+            # A strong def cannot collide with any existing def or any pick-any def elsewhere
+            # (e.g., libcmt freea.obj defines __freea strong while strftime.obj defines it SELECT_ANY).
+            if (st & (seen_all | all_member_any)) or (pa & seen_strong):
+                continue
+            seen_strong |= st
+            seen_all |= st | pa
+            lib_rows.append(r)
+
+        mkeys = {r["path"]: r["key"] for r in lib_rows}
+        for r in lib_rows:
+            known_lib.update(r["comdats"])
+        main_objs = [s for s in order if keys[s] is not None and keys[s] < ex["text_x"]]
+        rest_objs = order[len(main_objs) :]
+        merged, rows_sorted = [], sorted(lib_rows, key=lambda r: r["key"])
+        for s in main_objs:
+            while rows_sorted and rows_sorted[0]["key"] <= keys[s]:
+                merged.append(rows_sorted.pop(0)["path"])
+            merged.append(s)
+        order = merged + [r["path"] for r in rows_sorted] + rest_objs
+
+    ordered_paths = [
+        Path(s) if s in mkeys else obj_by_src[s] for s in order
+    ] + extra_objs
+
+    extra_flags = []
+    info = dict(
+        mode=order_mode,
+        objects=len(order),
+        library_members=len(lib_rows),
+        extra_objects=len(extra_objs),
+    )
+
+    if order_mode == "tu_map+comdat":
+        order_path = out_dir / "order.txt"
+        annotated_by_sym = {}
+        for _src, addr, sym, _r in funcs:
+            if sym and addr < ex["text_x"]:
+                if sym not in annotated_by_sym or addr < annotated_by_sym[sym]:
+                    annotated_by_sym[sym] = addr
+        known0 = {**known_lib, **layout.known_addresses(learned, ex)}
+        ident = {}
+        if (L.ROOT / "build" / "exe" / "code_pairs.jsonl").is_file():
+            ident = layout.identical_addresses(ex)
+        info["order_file"] = layout.pure_order_file(
+            order,
+            OBJS_DIR,
+            annotated_by_sym,
+            jobs,
+            order_path,
+            known=known0,
+            members=mkeys,
+            trusted=set(known_lib),
+            identical=ident,
+        )
+        extra_flags.append("/ORDER:@" + str(order_path))
+        extra_flags.append("/IGNORE:4037")
+        # Keep every external annotated function that our plain objects define so /OPT:REF
+        # does not drop decompiled engine functions whose callers are not yet emitting calls
+        # (standard MSVC /INCLUDE: flag, same as /INCLUDE:__load_config_used).
+        inc_count = 0
+        for sym in sorted(annotated_by_sym):
+            if sym in our_all and len(sym) <= layout.ORDER_NAME_MAX:
+                extra_flags.append("/INCLUDE:" + sym)
+                inc_count += 1
+        info["included_annotated"] = inc_count
+
+    (out_dir / "link-order.txt").write_text("\n".join(order) + "\n", encoding="utf-8")
+    return ordered_paths, extra_flags, info
+
+
 def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -301,6 +479,20 @@ def main():
         "--no-post",
         action="store_true",
         help="skip resources and ProcessAffinityMask post-link step",
+    )
+    ap.add_argument(
+        "--order",
+        choices=("auto", "tu_map+comdat", "tu_map", "none"),
+        default="auto",
+        help="layout order mode (default: auto -> tu_map+comdat if manifest exists, else tu_map)",
+    )
+    ap.add_argument(
+        "--no-members",
+        action="store_true",
+        help="do not extract/place unmodified library .obj members at exe ranges",
+    )
+    ap.add_argument(
+        "--jobs", type=int, default=12, help="worker processes for /ORDER generation"
     )
     ap.add_argument(
         "--stage",
@@ -324,7 +516,20 @@ def main():
 
     facts = exe_facts()
     objs = collect_objects()
+    tp_dir = L.third_party_dir()
+    tp_libs = [tp_dir / name for name in L.THIRD_PARTY_LIBS]
     libs = collect_libraries()
+
+    order_mode = args.order
+    if order_mode == "auto":
+        order_mode = (
+            "tu_map+comdat"
+            if (L.LINK / "plain" / "manifest.json").is_file()
+            else "tu_map"
+        )
+    objs, layout_flags, layout_info = _plan_pure_layout(
+        objs, tp_libs, out_dir, order_mode, not args.no_members, args.jobs
+    )
 
     flags = [
         "/NOLOGO",
@@ -346,7 +551,7 @@ def main():
         "/INCLUDE:__load_config_used",
         "/OUT:" + str(exe_path),
         "/MAP:" + str(map_path),
-    ]
+    ] + layout_flags
     flags.extend("/LIBPATH:" + str(d) for d in L.lib_dirs())
 
     rsp_lines = flags + [str(o) for o in objs] + [str(lib) for lib in libs]
@@ -358,7 +563,8 @@ def main():
     env = L.link_env(out_dir)
     link_exe = L.MSVC / "VC" / "Bin" / "link.exe"
     print(
-        f"[pure-link] linking {len(objs)} plain objects + {len(libs)} libraries "
+        f"[pure-link] linking {len(objs)} objects (mode={layout_info.get('mode')}, "
+        f"lib_members={layout_info.get('library_members', 0)}) + {len(libs)} libraries "
         f"(zero /FORCE, zero /ALTERNATENAME, zero COFF rewrites)...",
         flush=True,
     )

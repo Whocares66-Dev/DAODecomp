@@ -56,7 +56,7 @@ def _exe_code():
     pe = pefile.PE(str(L.daodb.EXE), fast_load=True)
     base = pe.OPTIONAL_HEADER.ImageBase
     sec = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
-    return base + sec.VirtualAddress, sec.get_data()
+    return base + sec.VirtualAddress, sec.get_data(), base + pe.OPTIONAL_HEADER.AddressOfEntryPoint
 
 
 def _section_masked(c, sec):
@@ -79,7 +79,7 @@ def _name_index():
 def place(ex, outdir, libs):
     """Write the members of libs as objects; return [dict(path, key, lib, member, comdats={name: address})] for the
     members placed in the exe, in key order."""
-    base, code = _exe_code()
+    base, code, entry_va = _exe_code()
     starts = ex["fns"]
     index = collections.defaultdict(list)
     for a in starts:
@@ -87,6 +87,7 @@ def place(ex, outdir, libs):
         if o + 3 <= len(code):
             index[code[o : o + 3]].append(a)
     names = _name_index()
+    names.setdefault("WinMainCRTStartup", []).append(entry_va)
     rows = []
     for lib in libs:
         stem = _stem(lib)
@@ -141,7 +142,10 @@ def place(ex, outdir, libs):
             named = []
             for sy in syms:
                 nm = _norm(L.undecorate(sy, 0x1000) if sy.startswith("?") else sy)
-                named += [a for a in names.get(nm, ()) if lo <= a < hi]
+                hits = [a for a in names.get(nm, ()) if lo <= a < hi]
+                named += hits
+                if sy == "_WinMainCRTStartup" and hits:
+                    comdats[sy] = hits[0]
             if found or named:
                 rows.append(
                     dict(
