@@ -366,14 +366,14 @@ SmartData::SmartObject *GUIPartyPicker::Clone()
 // From src/Scripting/0x0072B690_GUI_GUITournamentScoreboard_ForScript_SetTournamentScoreboardEntry.cpp
 // FUNCTION: 0x0072B690
 void GUI::GUITournamentScoreboard::ForScript_SetTournamentScoreboardEntry(unsigned int index,
-                                                                          const ECBase::ECString &name, bool winner,
+                                                                          const ECBase::ECString &name, bool defeated,
                                                                           bool isPlayer)
 {
     if (index < 0xf)
     {
         ECBase::ECDynArray<TournamentScoreboardEntry *> *entries = GUITournamentScoreboard_data.GetValueAddress();
         (*entries->GetOrDefault(index))->name.Set(name);
-        (*entries->GetOrDefault(index))->defeated.Set(winner);
+        (*entries->GetOrDefault(index))->defeated.Set(defeated);
         (*entries->GetOrDefault(index))->isPlayer.Set(isPlayer);
     }
 }

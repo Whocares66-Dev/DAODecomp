@@ -63,13 +63,13 @@ PostedMessage __cdecl FromCallbackText(const ECBase::ECString &text);
 // column) as text
 void Gui_Get2DACellAsString(C2DASource *table, ECBase::ECString *out, int row, int column);
 
-// the column name's hash, inline: Crc32Wide over the lowered copy's characters
+// Inline Crc32Wide over s's characters as-is (does not lowercase; identical to HashLower below).
 __forceinline unsigned int Hash(const ECBase::ECString &s)
 {
     return Crc32Wide(s.c_str(), s.size());
 }
 
-// the column name's hash, inline: Crc32Wide over the lowered copy's characters
+// Identical to Hash above: computes Crc32Wide over s's characters as-is without lowercasing.
 __forceinline unsigned int HashLower(const ECBase::ECString &s)
 {
     return Crc32Wide(s.c_str(), s.size());
@@ -122,7 +122,7 @@ void GuiFSCommand::ListTacticItems(GuiMovie *param_1, char *param_2)
 {
     ECBase::ECDynArray<int> items(0);
     int target = atoi(param_2);
-    PartyTactics::ListItems(target, reinterpret_cast<std::vector<unsigned int> *>(&items));
+    PartyTactics::ListItems(target, &items);
     param_1->GetMovieView()->SetVariableArray(GFxMovie::SA_Int, GuiMovie::s_fscRetvalPath, 0, items.GetData(),
                                               items.size(), GFxMovie::SV_Sticky);
 }

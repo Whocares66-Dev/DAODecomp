@@ -582,8 +582,8 @@ bool PartyTactics::ListConditions(int conditionBase, int target, std::vector<uns
 {
     struct
     {
-        int active;
-        int base;
+        int followerAI;
+        int conditionBase;
         unsigned object;
         int count;
     } values;
@@ -598,16 +598,17 @@ bool PartyTactics::ListConditions(int conditionBase, int target, std::vector<uns
             do
             {
                 unsigned int rowId = 0;
-                unsigned char perMember;
-                unsigned char allowsTargetOne;
+                unsigned char generatePerFollower;
+                unsigned char showOnSelf;
                 table->GetIntByRowIndex(row, 0x66fbc936, (int *)&rowId);
-                bool ok = table->GetIntByRowId(rowId, 0x2a1af533, &values.active);
-                ok = ok & table->GetIntByRowId(rowId, 0x56bb2ec7, &values.base);
-                ok = ok & table->GetBoolByRowId(rowId, 0x1f36ea4e, &perMember);
-                ok = ok & table->GetBoolByRowId(rowId, 0x0a7453a1, &allowsTargetOne);
-                if (ok && values.active != 0 && values.base == conditionBase && (allowsTargetOne == 1 || target != 1))
+                bool ok = table->GetIntByRowId(rowId, 0x2a1af533, &values.followerAI);
+                ok = ok & table->GetIntByRowId(rowId, 0x56bb2ec7, &values.conditionBase);
+                ok = ok & table->GetBoolByRowId(rowId, 0x1f36ea4e, &generatePerFollower);
+                ok = ok & table->GetBoolByRowId(rowId, 0x0a7453a1, &showOnSelf);
+                if (ok && values.followerAI != 0 && values.conditionBase == conditionBase &&
+                    (showOnSelf == 1 || target != 1))
                 {
-                    if (perMember != 0)
+                    if (generatePerFollower != 0)
                     {
                         for (int idx = 0; idx < party->GetPartyPoolCount(); ++idx)
                         {
@@ -693,23 +694,25 @@ bool __cdecl PartyTactics::ListAbilities(unsigned int creature, int target, int 
                     do
                     {
                         unsigned int rowId = (*vec)[k];
-                        int i18, ic, i8, i14;
-                        bool b1 = t1->GetIntByRowId(rowId, 0xacefc4c2, &i18);
-                        b1 &= t1->GetIntByRowId(rowId, 0xf642429, &ic);
-                        b1 &= t1->GetIntByRowId(rowId, 0x2eb7565c, &i8);
-                        b1 &= t1->GetIntByRowId(rowId, 0x50a30845, &i14);
+                        int useType, targetType, aoeType, showInTactics;
+                        bool b1 = t1->GetIntByRowId(rowId, 0xacefc4c2, &useType);
+                        b1 &= t1->GetIntByRowId(rowId, 0xf642429, &targetType);
+                        b1 &= t1->GetIntByRowId(rowId, 0x2eb7565c, &aoeType);
+                        b1 &= t1->GetIntByRowId(rowId, 0x50a30845, &showInTactics);
                         bool hit = false;
                         bool all = b1;
-                        if (all && i18 == 4 && i14 != 0)
+                        if (all && useType == 4 && showInTactics != 0)
                         {
+                            // TargetTypeToAbilityTargetBit returns 1, 2, or 4, so (targetBit & 7) != 0 is always true
+                            // in the exe.
                             bool f = (targetBit & 7) != 0;
                             if (cond == 0)
                             {
-                                hit = f || ic == 1;
+                                hit = f || targetType == 1;
                             }
                             else
                             {
-                                hit = f && i8 != 0;
+                                hit = f && aoeType != 0;
                             }
                         }
                         if (hit)
@@ -885,8 +888,10 @@ bool PartyTactics::ListBaseConditions(int target, void *out)
     return result;
 }
 
+// When out == 0, returns true if any usable item matches target; when out != 0,
+// appends matching item object IDs to out and always returns false.
 // FUNCTION: 0x007AF6C0
-bool __cdecl PartyTactics::ListItems(int target, std::vector<unsigned int> *out)
+bool __cdecl PartyTactics::ListItems(int target, ECBase::ECDynArray<int> *out)
 {
     C2DASource *table = g_rules->gdaStore->FindTable(1);
     unsigned int index = 0;
@@ -916,9 +921,7 @@ bool __cdecl PartyTactics::ListItems(int target, std::vector<unsigned int> *out)
                         }
                         CCItem &current = **static_cast<CCItem **>(items.At(index));
                         const unsigned int &id = current.CGameObject_data.Get();
-                        // the callers' arrays are of int (GuiFSCommand, IsCommandValid):
-                        // the int vector's push_back
-                        reinterpret_cast<std::vector<int> *>(out)->push_back(reinterpret_cast<const int &>(id));
+                        out->push_back(reinterpret_cast<const int &>(id));
                     }
                 }
             }
@@ -1047,9 +1050,9 @@ bool PartyTactics::ListCommands(unsigned int creature, int target, int condition
     C2DASource *b = g_rules->gdaStore->FindTable(0x8c);
     if (a != 0 && b != 0)
     {
-        unsigned int baseMask;
-        baseMask = 0;
-        if (b->GetIntByRowId(target, 0x12a02374, (int *)&baseMask) && baseMask != 0)
+        unsigned int targetBaseTypeMask;
+        targetBaseTypeMask = 0;
+        if (b->GetIntByRowId(target, 0x12a02374, (int *)&targetBaseTypeMask) && targetBaseTypeMask != 0)
         {
             int count = a->vf14();
             for (int i = 0; i < count; ++i)
@@ -1058,22 +1061,22 @@ bool PartyTactics::ListCommands(unsigned int creature, int target, int condition
                 rowId = 0;
                 a->GetIntByRowIndex(i, 0x66fbc936, (int *)&rowId);
                 int c1;
-                unsigned int m;
-                int c2;
-                int c3;
+                unsigned int validForTarget;
+                int useType;
+                int useItem;
                 bool okAll = a->GetIntByRowId(rowId, 0x2a1af533, &c1);
-                okAll = okAll & a->GetIntByRowId(rowId, 0x77485db5, (int *)&m);
-                okAll = okAll & a->GetIntByRowId(rowId, 0xacefc4c2, &c2);
-                bool ok4 = a->GetIntByRowId(rowId, 0x58d1de43, &c3);
-                if ((okAll & ok4) && c1 != 0 && (baseMask & m) != 0)
+                okAll = okAll & a->GetIntByRowId(rowId, 0x77485db5, (int *)&validForTarget);
+                okAll = okAll & a->GetIntByRowId(rowId, 0xacefc4c2, &useType);
+                bool ok4 = a->GetIntByRowId(rowId, 0x58d1de43, &useItem);
+                if ((okAll & ok4) && c1 != 0 && (targetBaseTypeMask & validForTarget) != 0)
                 {
-                    bool valid = c2 == 0;
+                    bool valid = useType == 0;
                     if (!valid)
                     {
                         bool cVar5;
-                        if (c2 == 4)
+                        if (useType == 4)
                         {
-                            if (c3 == 0)
+                            if (useItem == 0)
                             {
                                 cVar5 = ListAbilities(creature, target, conditionBase, 0);
                             }
@@ -1084,7 +1087,7 @@ bool PartyTactics::ListCommands(unsigned int creature, int target, int condition
                         }
                         else
                         {
-                            if (c2 != 2)
+                            if (useType != 2)
                             {
                                 continue;
                             }
@@ -1131,7 +1134,7 @@ bool __cdecl PartyTactics::IsCommandValid(unsigned int creature, int target, int
     else if (command == 7 && item != 0xffffffff)
     {
         ECBase::ECDynArray<int> items(0);
-        ListItems(target, reinterpret_cast<std::vector<unsigned int> *>(&items));
+        ListItems(target, &items);
         int ability = param;
         if (items.VectorContains(ability))
         {
