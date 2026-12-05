@@ -27,11 +27,18 @@ class GuiMovieSet
 
     const GuiMovieEntry &Advance(Iterator &it); // 0x00528380
     Iterator Find(GPtr<GFxMovieView> movie);    // 0x00528A30
+    ~GuiMovieSet();                             // 0x0052A7B0
 
     Set set;
     GuiMovieEntry *defaultValue;
 };
 } // namespace Eclipse
+
+#ifndef ECLIPSE_GUI_MOVIE_SET_NOINLINE_DESTRUCTOR
+inline Eclipse::GuiMovieSet::~GuiMovieSet()
+{
+}
+#endif
 
 template <> class DefaultSet<GuiMovieEntry> : public Eclipse::GuiMovieSet
 {

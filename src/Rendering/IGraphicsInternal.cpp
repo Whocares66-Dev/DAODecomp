@@ -1,8 +1,10 @@
 // The original translation unit of the object 0x00527280..0x0052BD90 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#define ECLIPSE_GUI_MOVIE_SET_NOINLINE_DESTRUCTOR
 #include "IntLimits.h"
 #include "Eclipse/IGraphicsInternal.h"
+#undef ECLIPSE_GUI_MOVIE_SET_NOINLINE_DESTRUCTOR
 #include "CClientExoApp.h"
 #include "Console/Console.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
@@ -492,35 +494,11 @@ enum SamplerStateValueId
     TEXFILT_GAUSSIANQUAD = 10,
 };
 
-#include "GuiMovie.h"
-#include "GuiMovieSet.h"
 #include "DefaultSet.h"
 #include "Eclipse/GuiMovieSet.h"
-#include "GUI/MovieViewEquals.h"
 #include <algorithm>
 #include <map>
 #include <string>
-
-// Out of line in the exe: the result pairs' constructor (0x005389F0). The
-// searches are std::find_if out of line by themselves (0x00511810 over the GUI's
-// movies, 0x00528890 over the renderer's movie entries; their loops std::_Find_if
-// 0x00511640 and 0x005283E0).
-template __declspec(noinline) std::pair<GuiMovieSet::iterator, bool>::pair();
-
-typedef std::multimap<std::wstring, void *>::_Mybase DAO_WStringMultimapTree;
-
-struct GuiMovieAdvanceIterator
-{
-    DAO_WStringMultimapTree::const_iterator position;
-    unsigned char valid;
-};
-
-struct GuiMovieTreeAccess : GuiMovieSet::Set::_Mybase
-{
-    typedef _Nodeptr NodePointer;
-};
-
-template __declspec(noinline) void GuiMovieSet::Set::_Mybase::_Erase(GuiMovieTreeAccess::NodePointer);
 
 #include "Resources.h"
 
@@ -1179,26 +1157,6 @@ void *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void *names, void *a2
     return result;
 }
 
-// From src/GUI/0x00528380_GuiMovieSet_Advance.cpp
-// FUNCTION: 0x00528380
-void *GuiMovieSet::Advance(void *iterator)
-{
-    std::pair<Set::const_iterator, bool> *state = static_cast<std::pair<Set::const_iterator, bool> *>(iterator);
-    if (state->second)
-    {
-        ++state->first;
-        if (state->first == movies.end())
-        {
-            state->second = false;
-        }
-        else
-        {
-            return const_cast<GuiMovie **>(&*state->first);
-        }
-    }
-    return unkC;
-}
-
 inline Eclipse::GuiMovieSet::SameMovie::SameMovie(const GPtr<GFxMovieView> &movie) : movie(movie)
 {
 }
@@ -1337,6 +1295,7 @@ const GuiMovieEntry &DefaultSet<GuiMovieEntry>::Begin(Iterator &it)
 }
 
 // The iterator update stays visible to the rendering loops in this unit.
+// FUNCTION: 0x00528380
 const GuiMovieEntry &Eclipse::GuiMovieSet::Advance(Iterator &it)
 {
     if (it.second)
@@ -2080,10 +2039,14 @@ void Eclipse::IGraphicsInternal::RenderFrame(bool present)
     Graphics::SelectRenderThreadDriver(false);
 }
 
-// From src/GUI/0x0052A7B0_GuiMovieSet_GuiMovieSet.cpp
 // FUNCTION: 0x0052A7B0
-GuiMovieSet::~GuiMovieSet()
+inline __declspec(noinline) Eclipse::GuiMovieSet::~GuiMovieSet()
 {
+}
+
+void EmitEclipseGuiMovieSetDestructor(Eclipse::GuiMovieSet *p)
+{
+    p->~GuiMovieSet();
 }
 
 // FUNCTION: 0x0052AC20

@@ -1,5 +1,4 @@
-// The original translation unit of the object 0x00461B30..0x00461EB0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// Consolidated Renderer::FBRenderTargetResource translation unit, functions in exe order (0x0045DD80..0x00461E10).
 
 #include "VC8StringOperations.h"
 #include "Renderer/FBRenderTargetResource.h"
@@ -61,6 +60,90 @@ void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSaf
 void AddClearedResource(void *effect);
 
 } // namespace Renderer
+
+// From src/Rendering/0x0045DD80_Renderer_FBRenderTargetResource_InitFields.cpp
+// FUNCTION: 0x0045DD80
+void Renderer::FBRenderTargetResource::InitFields()
+{
+    configurationFlags = 0;
+    depthFormat = 0x1b;
+    renderTarget = 0;
+}
+
+// From src/Rendering/0x0045DD90_Renderer_FBRenderTargetResource_SetFormat.cpp
+// FUNCTION: 0x0045DD90
+void Renderer::FBRenderTargetResource::SetFormat(int format)
+{
+    configurationFlags |= 1;
+    surfaceFormat = format;
+}
+
+// From src/Rendering/0x0045DDA0_Renderer_FBRenderTargetResource_SetDepthFormat.cpp
+// FUNCTION: 0x0045DDA0
+void Renderer::FBRenderTargetResource::SetDepthFormat(int format)
+{
+    configurationFlags |= 2;
+    depthFormat = format;
+}
+
+// From src/Rendering/0x0045DDB0_Renderer_FBRenderTargetResource_ReleaseTexture.cpp
+// FUNCTION: 0x0045DDB0
+void Renderer::FBRenderTargetResource::ReleaseTexture()
+{
+    if (renderTarget != 0 && ownsRenderTarget == 1)
+    {
+        Graphics::GetSubmitDriver()->DestroyRenderTarget(renderTarget);
+    }
+    renderTarget = 0;
+    ownsRenderTarget = 0;
+}
+
+// From src/Rendering/0x0045EC30_Renderer_FBRenderTargetResource_ApplyProperties.cpp
+// FUNCTION: 0x0045EC30
+bool Renderer::FBRenderTargetResource::ApplyProperties(const wchar_t *name)
+{
+    ECBase::ECString s(name);
+    if (static_cast<unsigned char>(FBEclipseResource::IsRegistered(&s)))
+    {
+        Multithreading::SynchSafePointer<Graphics::Texture> *shared =
+            static_cast<Multithreading::SynchSafePointer<Graphics::Texture> *>(GetSharedTarget(&s));
+        Graphics::TextureInternal *a = shared->Get()->GetNativeTexture();
+        width = a->GetWidth();
+        height = a->GetHeight();
+        SetFormat(a->vf2C());
+        dirty = 1;
+        return true;
+    }
+    return false;
+}
+
+// From src/Rendering/0x0045ED20_Renderer_FBRenderTargetResource_SetTextureParam8.cpp
+// FUNCTION: 0x0045ED20
+void Renderer::FBRenderTargetResource::SetTextureParam8(float value)
+{
+    if (renderTarget)
+    {
+        ((float *)renderTarget)[2] = value;
+    }
+}
+
+// From src/Rendering/0x0045ED40_Renderer_FBRenderTargetResource_SetTextureParamC.cpp
+// FUNCTION: 0x0045ED40
+void Renderer::FBRenderTargetResource::SetTextureParamC(float value)
+{
+    if (renderTarget != 0)
+    {
+        ((float *)renderTarget)[3] = value;
+    }
+}
+
+// From src/Rendering/0x0045ED60_Renderer_FBRenderTargetResource_SetAutoClear.cpp
+// FUNCTION: 0x0045ED60
+void Renderer::FBRenderTargetResource::SetAutoClear(float *color)
+{
+    configurationFlags |= 0x80;
+    (*(Color4 *)&autoClearColor) = *(Color4 *)color;
+}
 
 // From src/Rendering/0x00461B30_Renderer_FBRenderTargetResource_AdoptShared.cpp
 // FUNCTION: 0x00461B30
