@@ -769,49 +769,6 @@ template <> void TemplateShaderParamRef<Math::Vector4f>::GetMemoryFootprint(int 
 
 } // namespace Graphics
 
-typedef StringMap<unsigned int, ECBase::ECString>::Map PreloadedMap;
-
-// ClearPreloaded's hash_map::clear keeps the list's clear and the bucket
-// vector's assign inline (erase and _Insert_n stay out of line).
-template <> __forceinline void std::list<PreloadedMap::value_type>::clear()
-{
-    _Nodeptr _Pnext;
-    _Nodeptr _Pnode = _Nextnode(_Myhead);
-    _Nextnode(_Myhead) = _Myhead;
-    _Prevnode(_Myhead) = _Myhead;
-    _Mysize = 0;
-    for (; _Pnode != _Myhead; _Pnode = _Pnext)
-    {
-        _Pnext = _Nextnode(_Pnode);
-        this->_Alnod.destroy(_Pnode);
-        this->_Alnod.deallocate(_Pnode, 1);
-    }
-}
-
-template <>
-__forceinline void std::vector<PreloadedMap::_Myvec_value_type>::_Assign_n(size_type _Count,
-                                                                           const PreloadedMap::_Myvec_value_type &_Val)
-{
-    PreloadedMap::_Myvec_value_type _Tmp = _Val;
-    erase(begin(), end());
-    insert(begin(), _Count, _Tmp);
-}
-
-template <>
-__forceinline void std::vector<PreloadedMap::_Myvec_value_type>::assign(size_type _Count,
-                                                                        const PreloadedMap::_Myvec_value_type &_Val)
-{
-    _Assign_n(_Count, _Val);
-}
-
-template <> __forceinline void PreloadedMap::_Mybase::clear()
-{
-    _List.clear();
-    _Vec.assign(min_buckets + 1, end());
-    _Mask = 1;
-    _Maxidx = 1;
-}
-
 namespace ECBase
 {
 inline size_t hash_value(const ECString &value)

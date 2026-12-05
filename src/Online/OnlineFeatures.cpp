@@ -512,10 +512,6 @@ template <class T> struct VectorLayout
 #include <map>
 #include "Online/NameValueMap.h"
 
-typedef Online::StringMap NameValueTable;
-
-template __declspec(noinline) NameValueTable::hash_map(const key_compare &, const allocator_type &);
-
 #include <sstream>
 #include "SetCameraPresetMessage.h"
 #include "OnMinimapScaleChangedMessage.h"
@@ -4857,6 +4853,12 @@ ECFileAccess::ImageTextInfo::ImageTextInfo(ECBase::ECString value)
 ECFileAccess::ImageTextInfo::~ImageTextInfo()
 {
 }
+
+typedef Online::StringMap::_Mybase NameValueHash;
+
+// FUNCTION: 0x00484C80 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECString,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECString> >,0> >::_Hash
+template __declspec(noinline) NameValueHash::_Hash(const Online::StringMap::key_compare &,
+                                                   const Online::StringMap::allocator_type &);
 
 // FUNCTION: 0x00485690 ECBase::ECDynArray<OnlineRec84>::ECDynArray
 template <> inline __declspec(noinline) ECBase::ECDynArray<OnlineRec84>::ECDynArray(unsigned int count)

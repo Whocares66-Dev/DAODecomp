@@ -460,7 +460,7 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
 after:
     if (loadRules && !rulesLoaded && g_rules != 0)
     {
-        g_rules->Load();
+        g_rules->Reload();
         rulesLoaded = true;
     }
     if (loadAtlas)
