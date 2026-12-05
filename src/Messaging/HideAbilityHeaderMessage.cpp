@@ -5,23 +5,6 @@
 Messages::ClassInfo HideAbilityHeaderMessage::s_classInfo = {-1, 0};
 unsigned int HideAbilityHeaderMessage::GetType::s_guard;
 
-// From src/Messaging/0x0069ED70_HideAbilityHeaderMessage_GetType.cpp
-// FUNCTION: 0x0069ED70
-void *HideAbilityHeaderMessage::GetType()
-{
-    if ((HideAbilityHeaderMessage::GetType::s_guard & 1) == 0)
-    {
-        HideAbilityHeaderMessage::GetType::s_guard = HideAbilityHeaderMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
-}
-
 // From src/Messaging/0x007759C0_HideAbilityHeaderMessage_InitType.cpp
 // FUNCTION: 0x007759C0
 void HideAbilityHeaderMessage::InitType()

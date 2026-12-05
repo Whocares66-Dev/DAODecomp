@@ -1,25 +1,24 @@
+// The original translation unit of the object 0x0064A500..0x0064B570 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "AIMaster.h"
-#include "CVirtualMachine.h"
-#include "EC/WorldTimer.h"
+#include "AIMaster/LevelList.h"
 #include "AIEventList.h"
 #include "CClientExoApp.h"
+#include "CGameObject.h"
+#include "CCObject.h"
 #include "CCArea.h"
 #include "CCModule.h"
 #include "CAIEvent.h"
-#define _interlockedbittestandset _intrin_bittestandset
-#define _interlockedbittestandreset _intrin_bittestandreset
+#include "CVirtualMachine.h"
+#include "EC/WorldTimer.h"
 #include "PooledList.h"
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
 #include "CSCommandHandler.h"
 #include "CSSubActionHandler.h"
 #include "EffectsManager.h"
-#include "ECBase/ECString.h"
-#include "CCObject.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
-#include "CCCreature.h"
 
 class CVirtualMachineScript;
 
@@ -48,6 +47,7 @@ class AIEvent
 namespace Clock
 {
 unsigned __int64 Microseconds();
+
 }
 
 inline Container12::~Container12()
@@ -62,9 +62,53 @@ __forceinline AIEventList::~AIEventList()
 namespace World_Update
 {
 extern const int s_phaseBudgetsMicroseconds[5];
+
 }
 
 typedef void(__thiscall *VF)(void *);
+
+// Container12 holds the pooled list's three-word storage.
+static __forceinline PooledList *AsPooledList(Inner *storage)
+{
+    return reinterpret_cast<PooledList *>(storage);
+}
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+extern CClientExoApp *g_clientExoApp;
+
+// From src/Game/0x0064A500_Commands_Start.cpp
+class CommandTarget
+{
+  public:
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual int Slot2(void *a, void *b);
+    virtual void Slot3(int a);
+};
+
+class Commands
+{
+  public:
+    char pad0[0x6c];
+    CommandTarget *target;
+
+    int Start(void *a, void *b);
+    void End(int a);
+};
+
+// FUNCTION: 0x0064A500
+int Commands::Start(void *a, void *b)
+{
+    return target->Slot2(a, b);
+}
+
+// From src/Game/0x0064A510_Commands_End.cpp
+// FUNCTION: 0x0064A510
+void Commands::End(int a)
+{
+    target->Slot3(a);
+}
 
 // From src/AI/0x0064A520_AIMaster_DeleteEventData.cpp
 // FUNCTION: 0x0064A520
@@ -84,6 +128,77 @@ void AIMaster::DeleteEventData(int type, void *data)
             ((DeletableObject *)data)->Release(1);
         }
     }
+}
+
+// FUNCTION: 0x0064A580
+inline __declspec(noinline) void AIEventList::PushFront(void *value)
+{
+    AsPooledList(data)->PushFront(value);
+}
+
+// FUNCTION: 0x0064A590
+inline __declspec(noinline) void AIEventList::PushBack(void *value)
+{
+    AsPooledList(data)->PushBack(value);
+}
+
+// FUNCTION: 0x0064A5A0
+inline __declspec(noinline) void *AIEventList::InsertAfter(void *value, void *afterNode)
+{
+    return AsPooledList(data)->InsertAfter(value, afterNode);
+}
+
+// FUNCTION: 0x0064A5B0
+inline __declspec(noinline) void *AIEventList::InsertBefore(void *value, void *beforeNode)
+{
+    return AsPooledList(data)->InsertBefore(value, beforeNode);
+}
+
+// FUNCTION: 0x0064A5C0
+inline __declspec(noinline) int AIEventList::GetCount()
+{
+    return AsPooledList(data)->count;
+}
+
+// FUNCTION: 0x0064A5D0
+inline __declspec(noinline) void *AIEventList::GetNodeValue(void *node)
+{
+    return AsPooledList(data)->GetNodeValue(node);
+}
+
+// FUNCTION: 0x0064A5E0
+inline __declspec(noinline) void *AIEventList::GetFrontValue()
+{
+    PooledList *list = AsPooledList(data);
+    if (list->head == 0)
+    {
+        return 0;
+    }
+    return static_cast<void **>(list->head)[2];
+}
+
+// FUNCTION: 0x0064A5F0
+inline __declspec(noinline) void *AIEventList::StepBack(void **iterator)
+{
+    return AsPooledList(data)->StepBack(iterator);
+}
+
+// FUNCTION: 0x0064A600
+inline __declspec(noinline) void *AIEventList::GetBackNode()
+{
+    return AsPooledList(data)->tail;
+}
+
+// FUNCTION: 0x0064A610
+inline __declspec(noinline) int AIEventList::IsEmpty()
+{
+    return AsPooledList(data)->head == 0;
+}
+
+// FUNCTION: 0x0064A620
+inline __declspec(noinline) void *AIEventList::PopFront()
+{
+    return AsPooledList(data)->PopFront();
 }
 
 // FUNCTION: 0x0064A630
@@ -326,6 +441,29 @@ int AIMaster::Load(Gff4::BlockRef *save)
     return 1;
 }
 
+// From src/AI/0x0064AC10_AIMaster_LevelList_NextObject.cpp
+// FUNCTION: 0x0064AC10 AIMaster::LevelList::NextObject
+CCObject *AIMaster::LevelList::NextObject()
+{
+    int count = objectIds.InlineSize();
+    if (count != 0)
+    {
+        ++cursor;
+        if (cursor >= static_cast<int>(objectIds.InlineSize()))
+        {
+            cursor = 0;
+        }
+        unsigned int id = objectIds[cursor];
+        CClientExoApp *app = g_clientExoApp;
+        CGameObject *obj = app->GetGameObjectById(id);
+        if (obj && obj->AsObject())
+        {
+            return obj->AsObject();
+        }
+    }
+    return 0;
+}
+
 // From src/AI/0x0064AC80_AIMaster_ClearEvents.cpp
 // FUNCTION: 0x0064AC80
 void AIMaster::ClearEvents()
@@ -401,18 +539,13 @@ void AIMaster::UpdateState(int param_1, int param_2, unsigned char param_3)
     static unsigned int s_eventsPerBudgetStep = 10;
     static int s_budgetMicrosecondsPerStep = 100;
     bool bVar1 = true;
-    if (param_3 != 0)
+    if (param_3 == 0 || (unsigned int)eventQueue.GetCount() > s_unboundedQueueLength)
     {
-        unsigned int c = eventQueue.GetCount();
-        param_3 = 0;
-        if (c > s_unboundedQueueLength)
-        {
-            param_3 = bVar1;
-        }
+        param_3 = bVar1;
     }
     else
     {
-        param_3 = bVar1;
+        param_3 = 0;
     }
     unsigned __int64 budget = (eventQueue.GetCount() / s_eventsPerBudgetStep) * s_budgetMicrosecondsPerStep + 1000U;
     unsigned __int64 start = Clock::Microseconds();
@@ -547,6 +680,17 @@ void AIMaster::UpdateObjects()
     }
 }
 
+// From src/AI/0x0064B210_AIMaster_LevelList_Remove.cpp
+// FUNCTION: 0x0064B210
+int AIMaster::LevelList::Remove(unsigned int objectId)
+{
+    if (objectIds.VectorContains(objectId) == true)
+    {
+        objectIds.RemoveValue(objectId);
+    }
+    return 1;
+}
+
 // FUNCTION: 0x0064B240
 int AIMaster::ClearAILevel(void *object)
 {
@@ -563,6 +707,23 @@ int AIMaster::ClearAILevel(void *object)
         return r;
     }
     return 0;
+}
+
+// From src/AI/0x0064B290_AIMaster_LevelList_LevelList.cpp
+// FUNCTION: 0x0064B290
+AIMaster::LevelList::LevelList() : objectIds(0), cursor(0)
+{
+}
+
+// From src/AI/0x0064B2B0_AIMaster_LevelList_AddUnique.cpp
+// FUNCTION: 0x0064B2B0
+int AIMaster::LevelList::AddUnique(unsigned int objectId)
+{
+    if (objectIds.IndexOf(objectId) == -1)
+    {
+        objectIds.push_back(objectId);
+    }
+    return 1;
 }
 
 // From src/AI/0x0064B2E0_AIMaster_AIMaster.cpp
@@ -624,6 +785,7 @@ int AIMaster::DefineSaveStruct(void *gffSchema)
 
 // the element access as the exe inlines it here: the null-start count test,
 // then the vector's checked operator[] through a copied iterator
+
 namespace
 {
 struct CreatureIdIterator
@@ -644,6 +806,7 @@ struct CreatureIdIterator
         return t += n;
     }
 };
+
 } // namespace
 
 static __forceinline unsigned int &CreatureIdAt(ECBase::ECDynArray<unsigned int> *v, unsigned int i)

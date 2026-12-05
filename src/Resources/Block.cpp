@@ -148,55 +148,6 @@ float Gff4::Block::ReadFloatAt(unsigned int offset, TypeWord typeWord)
     return 0.0f;
 }
 
-// FUNCTION: 0x00695470
-void Gff4::Block::WriteVector4At(unsigned int offset, float *q)
-{
-    float *p = (float *)((unsigned char *)this->data + offset);
-    p[0] = q[0];
-    p[1] = q[1];
-    p[2] = q[2];
-    p[3] = q[3];
-}
-
-// FUNCTION: 0x006954A0
-float *__cdecl Gff4::Block::ReadFloatVector4At(float *out, void *structPtr, unsigned int offset)
-{
-    Gff4::CopyFloatVector4At(out, ((Gff4::Block *)structPtr)->data, offset);
-    return out;
-}
-
-// FUNCTION: 0x006969D0
-void *__cdecl Gff4::Block::ReadQuaternion(void *out, void *file, int offset)
-{
-    ReadFloatVector4At((float *)out, file, offset);
-    return out;
-}
-
-// FUNCTION: 0x00697AA0
-Quaternion Gff4::Block::ReadQuaternionChecked(unsigned int offset, TypeWord typeWord)
-{
-    Quaternion result;
-    if (offset + 0x10 <= size)
-    {
-        ReadQuaternion(&result, this, offset);
-    }
-    else
-    {
-        result.x = 0.0f;
-        result.y = 0.0f;
-        result.z = 0.0f;
-        result.w = 1.0f;
-    }
-    return result;
-}
-
-// FUNCTION: 0x006A4D50
-unsigned short Gff4::Block::ReadUInt16(void *file, int offset)
-{
-    Gff4::Block *block = (Gff4::Block *)file;
-    return *(unsigned short *)((unsigned char *)block->data + offset);
-}
-
 struct BlockChildMap : Map<unsigned int, Gff4::Block *>
 {
     __declspec(noinline) void BeginInto(Iterator &first) const;

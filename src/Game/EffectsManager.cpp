@@ -2232,3 +2232,64 @@ void SEffectsHolder::QueueEffectAnimation(CGameEffect *)
 void SEffectsHolder::SetFadeScale(float)
 {
 }
+
+// FUNCTION: 0x007A1B00
+int CCObject::AddMoveToLocationSubAction(void *object, void *position, unsigned char flag, float value, int a, int b)
+{
+    if (object != 0)
+    {
+        CDataArrays *p = new CDataArrays();
+        p->SetFlag(1, *(int *)&flag);
+        p->SetFloat(0, value);
+        p->SetVector(0, (Math::Vector4f *)position);
+        ((CCObject *)object)->AddSubAction(0xe, p, b, 0, 0);
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x007A1BD0
+int CCObject::AddApproachRangedSubAction(void *owner, unsigned int targetId, int flag1, float f0, float f1, int unused,
+                                         int front)
+{
+    CCObject *self = static_cast<CGameObject *>(owner)->GetCreature();
+    if (self != 0)
+    {
+        CDataArrays *arr = new CDataArrays();
+        arr->SetFlag(1, flag1);
+        arr->SetFloat(0, f0);
+        arr->SetFloat(1, f1);
+        arr->SetObject(0, targetId);
+        self->AddSubAction(0xf, arr, front, 0, 0);
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x007A1CC0
+int CCObject::AddWaitSubAction(void *owner, int delayMs, int front)
+{
+    if (owner != 0)
+    {
+        CDataArrays *arr = new CDataArrays();
+        arr->SetInteger(0, delayMs);
+        ((CCObject *)owner)->AddSubAction(0x24, arr, front, 0, 0);
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x007A1D70
+int CCObject::AddSubAction41(CCObject *owner, unsigned int targetId, float distance, int value, int front)
+{
+    if (owner != 0)
+    {
+        CDataArrays *p = new CDataArrays();
+        p->SetObject(0, targetId);
+        p->SetFloat(0, distance);
+        p->SetInteger(0, value);
+        owner->AddSubAction(0x29, p, front, 0, 0);
+        return 1;
+    }
+    return 0;
+}

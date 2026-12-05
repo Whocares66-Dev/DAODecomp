@@ -56,16 +56,6 @@ typedef char StdOffset0_goalPosition[offsetof(StdLayoutClass0, goalPosition) == 
 
 } // namespace
 
-// From src/AI/0x006A91C0_Pathfinding_Path_GetPointCount.cpp
-// FUNCTION: 0x006A91C0
-int Pathfinding::Path::GetPointCount()
-{
-    Vector3 *f = waypoints.RawFirst();
-    if (f == 0)
-        return 0;
-    return (int)(waypoints.RawLast() - f);
-}
-
 namespace Pathfinding
 {
 // FUNCTION: 0x00A474A0

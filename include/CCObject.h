@@ -28,6 +28,10 @@ namespace Gff4
 {
 class Template;
 }
+namespace GraphicsStructures
+{
+class Object;
+}
 class CCCreature;
 class CCArea;
 class SubActionProgress;
@@ -185,13 +189,14 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                                           // 0x0069FFF0 loads the dword and passes it on
     virtual void SetGlow(int param_1);
     virtual void AppendModelObjects(
-        std::vector<unsigned int> *outVector); // slot 111, 0x0069A920: pushes GetModelObject() with
-                                               // std::vector<unsigned int>::push_back 0x0049D170
-    void SetModelRoom();                       // 0x006951A0
-    void UpdateGlow();                         // 0x006965E0
-    int IsEventEnabled(unsigned int key);      // 0x00698490: int (xor eax,eax; sete
-                                               // al; RaiseEnterOrExitEvent 0x006988AF
-                                               // compares eax with 1)
+        std::vector<GraphicsStructures::Object *> *outVector); // slot 111, 0x0069A920: pushes GetModelObject() with
+                                                               // std::vector<GraphicsStructures::Object *>::push_back
+                                                               // 0x0049D170
+    void SetModelRoom();                                       // 0x006951A0
+    void UpdateGlow();                                         // 0x006965E0
+    int IsEventEnabled(unsigned int key);                      // 0x00698490: int (xor eax,eax; sete
+                                                               // al; RaiseEnterOrExitEvent 0x006988AF
+                                                               // compares eax with 1)
     void QueuePlayerCommand(int, int, int);
     Core::ListQueue<unsigned int> *GetProjectileQueue(); // 0x006984F0
     void RunEventScript(CScriptEvent *&);

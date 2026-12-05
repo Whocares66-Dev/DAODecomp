@@ -45,20 +45,6 @@ static __forceinline void SetHeraldryTexture(const ECBase::ECString &name,
     static_cast<Graphics::MaterialObjectInstance *>(obj->GetMaterialInstance())->SetTextureParameter(name, heraldryMap);
 }
 
-// FUNCTION: 0x006A1290
-bool AnimBaseWield::ApplyHeraldry(AnimBaseWield *wield, int slot, unsigned char heraldryId)
-{
-    bool result = false;
-    if (wield != 0 && (wield->flags & 2) != 0)
-    {
-        ECBase::ECString text;
-        C2DASource *table = g_rules->gdaStore->FindTable(99);
-        table->GetStringByRowId(heraldryId, 0x34312823, &text);
-        result = wield->SetWeaponHeraldryMap((unsigned char)slot, text);
-    }
-    return result;
-}
-
 // FUNCTION: 0x00A66880
 AnimBaseWield::AnimBaseWield() : AnimBase()
 {

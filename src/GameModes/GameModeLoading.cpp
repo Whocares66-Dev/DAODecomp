@@ -90,6 +90,7 @@ bool IsLogSuppressed();
 #include "MovementParameters.h"
 #include "PartyFollow.h"
 #include "LodManager.h"
+#include "ECBase/ECString.h"
 
 namespace
 {
@@ -241,8 +242,6 @@ char __cdecl ReadAreaTagAndLodPosition(void *resourceName, ECBase::ECString *out
 
 Messages::ClassInfo GameModeLoading::s_classInfo = {-1, 0};
 
-#include "ECBase/ECString.h"
-
 // From src/GameModes/0x006C51E0_GameModeLoading_IsFinished.cpp
 // FUNCTION: 0x006C51E0
 bool GameModeLoading::IsFinished()
@@ -269,6 +268,43 @@ void GameModeLoading::ReleaseGraphicsCaches()
     Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(true);
 }
 
+// FUNCTION: 0x006C52B0
+ArrivalPoint &ArrivalPoint::operator=(const ArrivalPoint &src)
+{
+    reinterpret_cast<CResRef *>(&areaResRef)->CopyLowered(*(const CResRef *)&src.areaResRef);
+    areaTag = src.areaTag;
+    waypointTag = src.waypointTag;
+    flags7C = src.flags7C;
+    position = src.position;
+    facing = src.facing;
+    return *this;
+}
+
+// FUNCTION: 0x006C5310
+void EclipseGame::SetStartupScript(ECBase::ECString script)
+{
+    startupScript = script;
+}
+
+// FUNCTION: 0x006C5370
+ECBase::ECString EclipseGame::GetStartupScript()
+{
+    return startupScript;
+}
+
+// FUNCTION: 0x006C53A0
+ArrivalPoint::ArrivalPoint(const ArrivalPoint &src)
+    : areaResRef(src.areaResRef), areaTag(src.areaTag), waypointTag(src.waypointTag)
+{
+    flags7C = src.flags7C;
+    position.x = src.position.x;
+    position.y = src.position.y;
+    position.z = src.position.z;
+    facing.x = src.facing.x;
+    facing.y = src.facing.y;
+    facing.z = src.facing.z;
+}
+
 // From src/GameModes/0x006C5470_GameModeLoadingState_GameModeLoadingState.cpp
 // FUNCTION: 0x006C5470
 GameModeLoadingState::GameModeLoadingState() : begun(0)
@@ -283,6 +319,51 @@ GameModeLoadingState::GameModeLoadingState() : begun(0)
     this->saveStep = 0;
     this->areaStep = 0;
     this->loadedFromSave = 0;
+}
+
+// From
+// src/GameModes/0x006C5510_GameModeLoadingData_GameModeLoadingData_load.cpp
+// FUNCTION: 0x006C5510
+GameModeLoadingData::GameModeLoadingData(int kind, unsigned char flag, void *name)
+{
+    InitDefaults();
+    kind4 = kind;
+    flag8 = flag;
+    moduleName = *(ECBase::ECString *)name;
+}
+
+// From
+// src/GameModes/0x006C5640_GameModeLoadingData_GameModeLoadingData_transition.cpp
+// FUNCTION: 0x006C5640
+GameModeLoadingData::GameModeLoadingData(int kind, void *request)
+{
+    InitDefaults();
+    baseData[0] = kind;
+    arrivalPoint = *static_cast<ArrivalPoint *>(request);
+}
+
+// From
+// src/GameModes/0x006C56F0_GameModeLoadingData_GameModeLoadingData_save.cpp
+// FUNCTION: 0x006C56F0
+GameModeLoadingData::GameModeLoadingData(int kind, int a, int b, void *name, void *desc)
+    : moduleName(), arrivalPoint(), copyToPath(), saveName()
+{
+    InitDefaults();
+    kind4 = kind;
+    saveSlot = a;
+    saveKind = b;
+    copyToPath = *(ECBase::ECString *)name;
+    saveName = *(ECBase::ECString *)desc;
+}
+
+// Preserve the original destructor's omitted derived vftable store.  The
+// constructors above still emit their normal vftable initialization.
+class __declspec(novtable) GameModeLoadingData;
+
+// From src/GameModes/0x006C55C0_GameModeLoadingData_GameModeLoadingData.cpp
+// FUNCTION: 0x006C55C0
+GameModeLoadingData::~GameModeLoadingData()
+{
 }
 
 void GameModeLoadingState::SetListSwapStep(int value)
@@ -316,6 +397,19 @@ GameModeLoading::GameModeLoading(int a, void *b) : GameMode(a, b), loadKind(Load
     enablesSaving = 0;
     GameModeLoadingState *p = new GameModeLoadingState();
     state = p;
+}
+
+// From src/GameModes/0x006C58C0_GameModeLoading_IsInterruptible.cpp
+// FUNCTION: 0x006C58C0
+bool GameModeLoading::IsInterruptible()
+{
+    return interruptible;
+}
+
+// the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
+int GameModeLoadingData::vf14()
+{
+    return reinterpret_cast<int>(this);
 }
 
 // From src/GameModes/0x006C58D0_GameModeLoading_GetLoadKind.cpp

@@ -1,6 +1,8 @@
 // The original translation unit of the object 0x007199D0..0x0071F620 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#define NOMINMAX
+
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECStringHashParams.h"
@@ -18,6 +20,7 @@
 #include "CScriptEvent.h"
 #include "CDataArrays.h"
 #include "Command.h"
+#include "CommandParameterBlock.h"
 #include "CooldownManager.h"
 #include "CreatureAbilities.h"
 #include "CreatureProperty.h"
@@ -42,6 +45,21 @@
 #include "CResRef.h"
 #include "TutorialControl.h"
 #include "ECBase/ECDynArrayOps.h"
+#include "CreatureProperties.h"
+#include "Gff4/Field.h"
+#include "CreaturePropertyDepletable.h"
+#include "Gff4/FieldIds.h"
+#include <xstring>
+#include "TwoDimArrayCache.h"
+#include "AppearanceCache.h"
+#include "CooldownEntry.h"
+#include "CScriptLocation.h"
+#include "GUI/GUILoading.h"
+#include "SetFullScreenGUIMessage.h"
+#include "WorldMap.h"
+#include "CVirtualMachine.h"
+#include "ClientScriptCommand.h"
+#include <algorithm>
 
 namespace ECBase
 {
@@ -264,13 +282,8 @@ static __forceinline void AdvanceQuickbarCursor(CCCreatureStats *stats, Map<int,
     }
 }
 
-#include "CreatureProperties.h"
-#include "Gff4/Field.h"
 // Save schema templates destroy the field array inline and call the vector
 // cleanup out of line.
-
-#include "CreaturePropertyDepletable.h"
-#include "Gff4/FieldIds.h"
 
 extern const double DAT_00ADE210;
 
@@ -287,33 +300,94 @@ static __forceinline CreatureProperty *PropertyAt(ECBase::ECDynArray<CreaturePro
     return *static_cast<CreatureProperty **>(properties.At(index));
 }
 
-// FUNCTION: 0x0062D550
-void CCCreatureStats::DefineCPS1Schema(Gff4::Template *templateDef, Gff4::RootedFile *file)
+extern AppearanceCache g_appearanceCache;
+
+// Out of line in the exe (the folded getter 0x0053CC40); its body is visible to
+// the unit, so the ability id stays in edi across the calls.
+template <>
+inline __declspec(noinline) CCCreatureStats *SmartData::Attribute<CCCreatureStats *,
+                                                                  SmartData::PointerMemberLookup>::Get() const throw()
 {
-    SaveSchema_Fields(templateDef, file);
-    Gff4::Template local(0x31535143);
-    AddFieldInline(local, 0x3fb7, 4);
-    AddFieldInline(local, 0x3fb8, 0xe);
-    AddFieldInline(local, 0x3fbf, 0xe);
-    AddFieldInline(local, 0x3fcb, 1);
-    unsigned int ref = file->AddTemplate(&local) | 0xc0000000;
-    for (unsigned int i = 0; i < 5; ++i)
-    {
-        AddFieldInline(*templateDef, g_quickbarFieldIds[i], ref);
-    }
-    AddFieldInline(*templateDef, 0x3fbd, 4);
-    AddFieldInline(*templateDef, 0x3fbe, 1);
-    AddFieldInline(*templateDef, 0x3fc9, 1);
-    AddFieldInline(*templateDef, 0x3fd3, 0xe);
-    AddFieldInline(*templateDef, 0x3fd4, 0xe);
+    return this->value;
 }
 
-// FUNCTION: 0x0062D6D0
-unsigned int CCCreatureStats::BuildCPS1Template(void *file)
+extern const int DAT_00B5940C;
+
+template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
+    unsigned int);
+
+template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type);
+
+typedef std::list<CooldownEntry *>::iterator EntryIterator;
+
+typedef ECBase::ECList<CooldownEntry *>::Cursor ListCursor;
+
+template __declspec(noinline) void std::list<CooldownEntry *>::push_back(CooldownEntry *const &value);
+
+// The executable calls these out of line, but VC8 needs their bodies visible to
+// track cursor and value aliases.
+template <>
+inline __declspec(noinline) std::pair<std::list<CooldownEntry *>::iterator, bool>::pair() : first(), second()
 {
-    Gff4::Template t(0x31535043);
-    CCCreatureStats::DefineCPS1Schema(&t, (Gff4::RootedFile *)file);
-    return ((Gff4::RootedFile *)file)->AddTemplate(&t);
+}
+
+template <>
+inline __declspec(noinline) EntryIterator std::find(EntryIterator first, EntryIterator last,
+                                                    CooldownEntry *const &value)
+{
+    _ASSIGN_FROM_BASE(first, std::_Find(_CHECKED_BASE(first), _CHECKED_BASE(last), value));
+    return first;
+}
+
+template <> inline __declspec(noinline) bool ECBase::ECList<CooldownEntry *>::Contains(void *value)
+{
+    if (this->empty())
+    {
+        return false;
+    }
+    return std::find(this->begin(), this->end(), *static_cast<CooldownEntry *const *>(value)) != this->end();
+}
+
+template <> inline __declspec(noinline) CooldownEntry **ECBase::ECList<CooldownEntry *>::GetFirst(Cursor *cursor)
+{
+    if (this->empty())
+    {
+        cursor->second = false;
+        return &this->defaultValue;
+    }
+    cursor->first = this->begin();
+    cursor->second = true;
+    return &*cursor->first;
+}
+
+template <> inline __declspec(noinline) ListCursor ECBase::ECList<CooldownEntry *>::erase(Cursor *position)
+{
+    Cursor result;
+    if (position->second)
+    {
+        position->second = false;
+        result.first = std::list<CooldownEntry *>::erase(position->first);
+        if (result.first != this->end())
+        {
+            result.second = true;
+        }
+    }
+    return result;
+}
+
+static __forceinline CooldownEntry *&Current(Core::ListQueue<CooldownEntry *> &list, ListCursor &pos)
+{
+    if (pos.second)
+    {
+        return *pos.first;
+    }
+    return list.defaultValue;
+}
+
+static __forceinline void AssignCursor(ListCursor &dst, const ListCursor &src)
+{
+    dst.first = src.first;
+    dst.second = src.second;
 }
 
 // FUNCTION: 0x007199D0
@@ -614,6 +688,21 @@ unsigned int CCCreatureStats::GetAutoLevelUp()
     return 0;
 }
 
+// From src/Game/0x0071A210_CCCreatureAppearance_GetRestrictionGroup.cpp
+// FUNCTION: 0x0071A210
+unsigned int CCCreatureAppearance::GetRestrictionGroup()
+{
+    void *entry = reinterpret_cast<TwoDimArrayCache *>(&g_appearanceCache)->GetEntry(restrictionKey);
+    return static_cast<AppearanceCache::AppearanceEntry *>(entry)->i9C.v;
+}
+
+// FUNCTION: 0x0071A230
+float CCCreature::GetAttributeBase(unsigned int index)
+{
+    ECBase::ECDynArray<CCreatureAttribute *> *list = attributes.GetValueAddress();
+    return (*list)[index]->base.Get();
+}
+
 // FUNCTION: 0x0071A2F0
 int CCCreatureStats::CountAbilities(unsigned int type, int guiType)
 {
@@ -747,7 +836,12 @@ void CreatureProperties::AddModifier(unsigned int id, float value)
     dirty = true;
 }
 
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+// From src/Game/0x0071A8F0_CooldownEntry_CooldownEntry.cpp
+// FUNCTION: 0x0071A8F0
+CooldownEntry::CooldownEntry(int id, ECBase::ECString *tag, float duration)
+    : abilityId(id), tag(*tag), duration(duration), timeLeft(0.0f), fractionLeft(0.0f)
+{
+}
 
 // FUNCTION: 0x0071A940
 void CCCreatureStats::RegisterAttributes()
@@ -1120,6 +1214,17 @@ void CCCreatureStats::SaveToStruct(Gff4::BlockRef *builder)
         SetCurrent(8, b, 1);
 }
 
+bool IsLogSuppressed();
+
+// FUNCTION: 0x0071BE90
+int CCCreatureStats::ForScript_GetBackgroundDefaultsIndex()
+{
+    int racial = GetRacialType() * 10;
+    int cls = GetClass();
+    int total = (cls + racial) * 100;
+    return GetBackground() + total;
+}
+
 // FUNCTION: 0x0071BEC0
 bool CCCreatureStats::HasAbility(unsigned int ability, int abilityType)
 {
@@ -1177,6 +1282,34 @@ bool CCCreatureStats::HasAbilitySource(int ability, void *a2, int a3)
         return creatureAbilities->HasItemAbilitySource(ability, a2, a3);
     }
     return HasAbility(ability, 0);
+}
+
+// FUNCTION: 0x0071C250
+CooldownEntry *CooldownManager::Find(int ability, ECBase::ECString *tag)
+{
+    ListCursor pos;
+    CooldownEntry *entry = *known.GetFirst(&pos);
+    while (pos.second == true)
+    {
+        if (entry != 0 && entry->abilityId == ability && tag->EqualsNoCase(entry->tag))
+        {
+            return entry;
+        }
+        entry = *known.GetNext_0xC(&pos);
+    }
+    entry = *running.GetFirst(&pos);
+    while (true)
+    {
+        if (pos.second != true)
+        {
+            return 0;
+        }
+        if (entry != 0 && entry->abilityId == ability && tag->EqualsNoCase(entry->tag))
+        {
+            return entry;
+        }
+        entry = *running.GetNext_0xC(&pos);
+    }
 }
 
 // FUNCTION: 0x0071C310
@@ -1333,6 +1466,103 @@ int CCCreatureStats::ForScript_CanUseConditionedAbility(unsigned int ability, in
     return result;
 }
 
+// FUNCTION: 0x0071C620
+int CCCreatureStats::ForScript_GetQuickslot(int key)
+{
+    CreatureAbilities *abilities = creatureAbilities;
+    if (abilities != 0)
+    {
+        int index = abilities->activeQuickbar;
+        Map<int, QuickslotEntry *> *slots = &abilities->quickbars[index];
+        QuickslotEntry *entry = slots->FindValue(key);
+        if (entry != 0)
+            return entry->abilityId;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0071C660
+CooldownManager::CooldownManager(CCCreatureStats *s) : known(0), running(0), stats(s)
+{
+}
+
+// FUNCTION: 0x0071C6C0
+CooldownManager::~CooldownManager()
+{
+    ListCursor pos;
+    CooldownEntry *entry = *running.GetFirst(&pos);
+    while (pos.second == true)
+    {
+        if (!known.Contains(&entry))
+        {
+            AssignCursor(pos, running.erase(&pos));
+            delete entry;
+            entry = Current(running, pos);
+        }
+        else
+        {
+            entry = *running.GetNext_0xC(&pos);
+        }
+    }
+    DestroyEntries();
+}
+
+// FUNCTION: 0x0071C7E0
+void CooldownManager::Remove(int ability, ECBase::ECString *tag)
+{
+    CooldownEntry *entry = Find(ability, tag);
+    CooldownEntry *removed = entry;
+    known.ListRemoveValue(&removed);
+    bool inRunning = running.Contains(&removed);
+    if (!inRunning)
+    {
+        delete entry;
+    }
+}
+
+// FUNCTION: 0x0071C840
+void CooldownManager::Tick(float dt)
+{
+    ListCursor pos;
+    CooldownEntry *__restrict current = *running.GetFirst(&pos);
+    bool more = pos.second;
+    CooldownEntry *entry = current;
+    while (more == true)
+    {
+        float remaining = current->timeLeft.Get();
+        remaining = remaining - dt > 0.0f ? remaining - dt : 0.0f;
+        current->timeLeft.Set(remaining);
+        if (current->duration > 0.0f)
+        {
+            current->fractionLeft.Set(remaining / current->duration);
+        }
+        else
+        {
+            current->fractionLeft.Set(0.0f);
+        }
+        CooldownEntry **next;
+        if (remaining > 0.0f)
+        {
+            next = running.GetNext_0xC(&pos);
+            more = pos.second;
+            entry = current = *next;
+            continue;
+        }
+        else
+        {
+            AssignCursor(pos, running.erase(&pos));
+            more = pos.second;
+            if (!known.Contains(&entry))
+            {
+                delete current;
+            }
+            next = &Current(running, pos);
+        }
+        current = *next;
+        entry = current;
+    }
+}
+
 // FUNCTION: 0x0071C990
 void CCCreatureStats::ReapplyAnimationTrees()
 {
@@ -1390,6 +1620,15 @@ void CCCreatureStats::EnsureCreatureAbilities()
         } while (i < 4);
         properties.LoadHeroicDefinitions(creature->charType == 1);
     }
+}
+
+// FUNCTION: 0x0071CE60
+float CCCreatureStats::ForScript_GetRemainingCooldown(unsigned int a, unsigned int b)
+{
+    CooldownEntry *found = Cooldowns()->Find(a, reinterpret_cast<ECBase::ECString *>(b));
+    if (found != 0)
+        return found->timeLeft.Get();
+    return 0.0f;
 }
 
 // FUNCTION: 0x0071CE90
@@ -1582,6 +1821,52 @@ void CCCreatureStats::UpdateQuickbarUsable()
     AdvanceQuickbarCursor(this, e);
 }
 
+// FUNCTION: 0x0071D630
+void CooldownManager::SetCooldown(int ability, ECBase::ECString *tag, float duration)
+{
+    CooldownEntry *entry = Find(ability, tag);
+    CooldownEntry *value = entry;
+    if (entry != 0)
+    {
+        if (known.Contains(&value))
+        {
+            if (duration < DAT_00ADE210)
+            {
+                duration = 0.0f;
+            }
+            entry->duration = duration;
+            entry->timeLeft.Set(duration);
+            entry->fractionLeft.Set(1.0f);
+            if (!running.Contains(&value))
+            {
+                running.push_back(value);
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x0071D6D0
+CooldownEntry *CooldownManager::FindOrCreate(int ability, ECBase::ECString *tag)
+{
+    CooldownEntry *entry = Find(ability, tag);
+    CooldownEntry *value = entry;
+    const bool missing = entry == 0;
+    if (missing)
+    {
+        CooldownEntry *__restrict created = new CooldownEntry(ability, tag, 0.0f);
+        entry = created;
+        value = created;
+        created->timeLeft.Set(0.0f);
+        created->fractionLeft.Set(0.0f);
+    }
+    else if (known.Contains(&value))
+    {
+        return entry;
+    }
+    known.push_back(value);
+    return entry;
+}
+
 #pragma inline_depth(1)
 
 // FUNCTION: 0x0071D7B0
@@ -1631,6 +1916,74 @@ bool CCCreatureStats::GetAbilityList(AbilityList *out, unsigned int type, int on
         }
     }
     return true;
+}
+
+// FUNCTION: 0x0071DA90
+void CCCreatureStats::ForScript_Engine_SetModalAbilityGUI(unsigned int id, int status, bool quiet)
+{
+    if (creature == 0)
+    {
+        return;
+    }
+    int x1;
+    int x2;
+    char allow;
+    int value = (int)0x80000000;
+    ECBase::ECString text;
+    g_rules->GetString(1, id, 0x70f463fa, &text);
+    x1 = 1;
+    Equipment *equipment = creature->equipment.Get();
+    CCItem *item = equipment->slots.ItemIn(0);
+    if (item != 0)
+    {
+        g_rules->GetInt(6, item->GetBaseItem(), 0x74dc804, &x1);
+    }
+    x2 = 1;
+    equipment = creature->equipment.Get();
+    item = equipment->slots.ItemIn(1);
+    if (item != 0)
+    {
+        g_rules->GetInt(6, item->GetBaseItem(), 0x74dc804, &x2);
+    }
+    if (x1 == 1 || ((allow = 0), x2 == 1))
+    {
+        allow = 1;
+    }
+    if (status == 0)
+    {
+        if (activeModalAbilities.VectorContains(*(int *)&id) == 1)
+        {
+            activeModalAbilities.RemoveValue(*(int *)&id);
+            value = 0;
+            if (text.size() != 0 && allow == 1)
+            {
+                CommandParameterBlock cpb;
+                cpb.animationId = 0x89;
+                cpb.playFlag = 1;
+                cpb.animationType = 2;
+                cpb.name = text;
+                creature->QueuePlayAnimation(&cpb, 1, 1, 0);
+            }
+        }
+    }
+    else
+    {
+        if (!activeModalAbilities.VectorContains(*(int *)&id))
+        {
+            activeModalAbilities.push_back(*(int *)&id);
+            value = 1;
+            if (text.size() != 0 && allow == 1)
+            {
+                CommandParameterBlock cpb;
+                cpb.animationId = 0x88;
+                cpb.playFlag = 1;
+                cpb.animationType = (quiet == 0);
+                cpb.name = text;
+                creature->QueuePlayAnimation(&cpb, 1, 1, -1);
+            }
+        }
+    }
+    SetAbilityGuiAttribute(id, value);
 }
 
 // FUNCTION: 0x0071DCE0
@@ -2170,6 +2523,33 @@ void CCCreatureStats::RemoveAbility(unsigned int ability, int type, ECBase::ECSt
             creatureAbilities->RemoveAbility(ab, abilityType, tag);
         }
         RemoveQueuedAbilityCommands(ab);
+    }
+}
+
+// FUNCTION: 0x0071F160
+void CCCreatureStats::ForScript_CharGen_ClearAbilityList(unsigned int param)
+{
+    unsigned int end = 0;
+    unsigned int start = 0;
+    if (param == 0)
+    {
+        start = 1;
+        end = 5;
+    }
+    else if (param < 4)
+    {
+        start = param;
+        end = param + 1;
+    }
+    for (unsigned int i = start; i < end; ++i)
+    {
+        if (i != 4)
+        {
+            ECBase::ECDynArray<unsigned int> *abilities =
+                static_cast<ECBase::ECDynArray<unsigned int> *>(GetAbilityVector(i));
+            while (abilities->size() > 0)
+                RemoveAbility((*abilities)[0], i, 0, 1);
+        }
     }
 }
 

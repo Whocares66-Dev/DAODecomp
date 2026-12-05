@@ -3528,3 +3528,45 @@ CCParty::~CCParty()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
+extern const unsigned int g_quickbarFieldIds[5];
+
+static __forceinline void AddCPS1FieldInline(Gff4::Template &t, unsigned int fieldId, unsigned int typeWord)
+{
+    t.AddField(fieldId, Gff4::FieldType(typeWord));
+}
+
+// FUNCTION: 0x0062D550
+void CCCreatureStats::DefineCPS1Schema(Gff4::Template *templateDef, Gff4::RootedFile *file)
+{
+    SaveSchema_Fields(templateDef, file);
+    Gff4::Template local(0x31535143);
+    AddCPS1FieldInline(local, 0x3fb7, 4);
+    AddCPS1FieldInline(local, 0x3fb8, 0xe);
+    AddCPS1FieldInline(local, 0x3fbf, 0xe);
+    AddCPS1FieldInline(local, 0x3fcb, 1);
+    unsigned int ref = file->AddTemplate(&local) | 0xc0000000;
+    for (unsigned int i = 0; i < 5; ++i)
+    {
+        AddCPS1FieldInline(*templateDef, g_quickbarFieldIds[i], ref);
+    }
+    AddCPS1FieldInline(*templateDef, 0x3fbd, 4);
+    AddCPS1FieldInline(*templateDef, 0x3fbe, 1);
+    AddCPS1FieldInline(*templateDef, 0x3fc9, 1);
+    AddCPS1FieldInline(*templateDef, 0x3fd3, 0xe);
+    AddCPS1FieldInline(*templateDef, 0x3fd4, 0xe);
+}
+
+// FUNCTION: 0x0062D6D0
+unsigned int CCCreatureStats::BuildCPS1Template(void *file)
+{
+    Gff4::Template t(0x31535043);
+    CCCreatureStats::DefineCPS1Schema(&t, (Gff4::RootedFile *)file);
+    return ((Gff4::RootedFile *)file)->AddTemplate(&t);
+}
+
+// FUNCTION: 0x00639D40
+void *CCObject::AsEffectsHolder()
+{
+    return static_cast<SEffectsHolder *>(this);
+}

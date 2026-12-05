@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00692E00..0x00694210 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "TutorialControl.h"
 #include "CClientOptions.h"
 #include "CClientExoApp.h"
@@ -68,7 +71,7 @@ template <> inline TutorialHandler::MemberFunctionMessageHandler()
 }
 
 // FUNCTION: 0x00692E00
-Messages::ClassInfo *TutorialControl::StaticClassInfo()
+inline __declspec(noinline) Messages::ClassInfo *TutorialControl::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
@@ -209,6 +212,22 @@ void TutorialControl::SendEvent(int type, CScriptEvent *ev)
     }
 }
 
+// FUNCTION: 0x00693390
+Tutorial::Tutorial(void *title, void *text, void *codexResRef)
+    : attr58(*static_cast<const LocString *>(title)), attr8c(*static_cast<const LocString *>(text)),
+      attrC0(*static_cast<const ECBase::ECString *>(codexResRef))
+{
+    AddNamedMember(L"Title", &attr58);
+    AddNamedMember(L"Text", &attr8c);
+    AddNamedMember(L"CodexResRef", &attrC0);
+}
+
+// FUNCTION: 0x00693590 Tutorial::~Tutorial
+void EmitTutorialDestructor(Tutorial *object)
+{
+    object->Tutorial::~Tutorial();
+}
+
 static __forceinline unsigned int TutorialCount(const ECBase::ECDynArray<Tutorial *> &tutorials, Tutorial **first)
 {
     return first == 0 ? 0 : static_cast<unsigned int>(tutorials.RawLast() - first);
@@ -316,6 +335,16 @@ Messages::ClassInfo *TutorialControl::GetClassInfo()
     return StaticClassInfo();
 }
 
+// FUNCTION: 0x00693C70
+void TutorialControl::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        SmartData::SmartObject::RegisterClass();
+        TutorialControl::RegisterMessageHandlers();
+    }
+}
+
 // FUNCTION: 0x00693D10
 TutorialControl::TutorialControl(const TutorialControl &other)
     : SmartObject(other), attr58(other.attr58), attr74(other.attr74), b84(other.b84), i88(other.i88),
@@ -369,6 +398,7 @@ __forceinline void TutorialControl::InsertTutorial(Tutorial *tutorial, ECBase::E
 }
 
 #pragma inline_depth(1)
+
 // FUNCTION: 0x00693F10
 void TutorialControl::AddTutorial(ECBase::ECString guid, int flag)
 {
@@ -396,6 +426,7 @@ void TutorialControl::AddTutorial(ECBase::ECString guid, int flag)
         }
     }
 }
+
 #pragma inline_depth()
 
 // FUNCTION: 0x00694180

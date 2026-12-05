@@ -5092,3 +5092,45 @@ int CSSubActionHandler::HandleAction31(SubAction *, CCObject *)
 {
     return 1;
 }
+
+// The animation subaction builder inlines the placement constructor.
+inline AnimationPlacement::AnimationPlacement() : pos(0.0f, 0.0f, 0.0f)
+{
+    targetYaw = 0.0f;
+    hasTargetYaw = false;
+    rootMotionDurationFraction = 1.0f;
+    hasTargetPosition = false;
+    unk28 = false;
+}
+
+// FUNCTION: 0x007A5FC0
+int CCObject::AddPlayAnimationSubAction(CCObject *self, int animationId, int front, int flag3, int flag5, int value,
+                                        int *clipRequest)
+{
+    if (animationId != 0)
+    {
+        CDataArrays *arr = new CDataArrays();
+        if (clipRequest != 0)
+        {
+            __declspec(align(16)) AnimationPlacement blk;
+            CSSubActionHandler::ComputeClipPlacement(self, clipRequest, &blk);
+            arr->SetFloat(1, blk.rootMotionDurationFraction);
+            arr->SetFlag(2, blk.hasTargetYaw);
+            arr->SetFloat(2, blk.targetYaw);
+            arr->SetFlag(1, blk.hasTargetPosition);
+            arr->SetVector(1, reinterpret_cast<Math::Vector4f *>(&blk.pos));
+            arr->SetObject(0, *clipRequest);
+        }
+        arr->SetFlag(3, flag3);
+        arr->SetFlag(5, flag5);
+        if (value >= 0)
+        {
+            arr->SetFlag(5, 1);
+            arr->SetInteger(6, value);
+        }
+        arr->SetInteger(0, animationId);
+        self->AddSubAction(0x25, arr, front, 0, 0);
+        return 1;
+    }
+    return 0;
+}

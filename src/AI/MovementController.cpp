@@ -51,17 +51,6 @@ static inline double MaxD(double a, double b)
     return a < b ? b : a;
 }
 
-// FUNCTION: 0x006A95D0
-int MovementController::GetPathPointCount()
-{
-    ECBase::ECDynArray< ::Vector3> *w = &path->path->waypoints;
-    if (w->RawFirst() == 0)
-    {
-        return 0;
-    }
-    return ((int)w->RawLast() - (int)w->RawFirst()) / 12;
-}
-
 // FUNCTION: 0x00A62FD0
 void *MovementController::GetWaypoint(void *out, int index)
 {

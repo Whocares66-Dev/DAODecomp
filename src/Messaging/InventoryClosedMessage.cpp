@@ -4,23 +4,6 @@
 Messages::ClassInfo InventoryClosedMessage::s_classInfo = {-1, 0};
 unsigned int InventoryClosedMessage::GetType::s_guard;
 
-// From src/Messaging/0x0074BE60_InventoryClosedMessage_GetType.cpp
-// FUNCTION: 0x0074BE60
-void *InventoryClosedMessage::GetType()
-{
-    if ((InventoryClosedMessage::GetType::s_guard & 1) == 0)
-    {
-        InventoryClosedMessage::GetType::s_guard = InventoryClosedMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
-}
-
 // From src/Messaging/0x00773C10_InventoryClosedMessage_InitType.cpp
 // FUNCTION: 0x00773C10
 void InventoryClosedMessage::InitType()

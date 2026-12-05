@@ -15,25 +15,3 @@ bool EclipseGame::IsConsoleEnabled()
 {
     return f270;
 }
-
-// FUNCTION: 0x0068CD60
-int EclipseGame::IsCapturingMovie()
-{
-    if (captureFrameRate != 0.0f)
-    {
-        return 1;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x006C5310
-void EclipseGame::SetStartupScript(ECBase::ECString script)
-{
-    startupScript = script;
-}
-
-// FUNCTION: 0x006C5370
-ECBase::ECString EclipseGame::GetStartupScript()
-{
-    return startupScript;
-}

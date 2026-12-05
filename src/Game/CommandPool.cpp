@@ -91,18 +91,6 @@ template <> Command *ChunkPool<Command>::Acquire()
     return result;
 }
 
-// From src/Game/0x00698420_CommandPool_ReleaseQueue.cpp
-// FUNCTION: 0x00698420
-void CommandPool::ReleaseQueue(void *listQueue)
-{
-    Core::ListQueue<unsigned int> *q = static_cast<Core::ListQueue<unsigned int> *>(listQueue);
-    while (q->size() != 0)
-    {
-        unsigned int item = q->PopFront();
-        Release(reinterpret_cast<Command **>(&item));
-    }
-}
-
 // From src/Game/0x00745A90_CommandPool_ReleaseAll.cpp
 // FUNCTION: 0x00745A90
 template <> void ChunkPool<Command>::ReleaseAll()
