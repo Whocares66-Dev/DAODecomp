@@ -52,17 +52,24 @@ static __forceinline FeslTreeNode *MaxNode(FeslTreeNode *p)
 }
 
 template <> void eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::DoClear();
+
 template <> void eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::DoClear();
+
 template <> void eastl::ListBase<Fesl::AchievementAward, eastl::allocator>::DoClear();
+
 template <> void eastl::ListBase<Fesl::FeslDateTime, eastl::allocator>::DoClear();
+
 template <> void eastl::ListBase<eastl::string, eastl::allocator>::DoClear();
+
 template <>
 void eastl::vector<eastl::pair<eastl::string, Fesl::AchievementGroupEntry>, eastl::allocator>::DoDestroyValues(
     value_type *first, value_type *last);
+
 template <>
 eastl::vector<eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry>, eastl::allocator> &eastl::
     vector<eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry>, eastl::allocator>::operator=(
         const eastl::vector<eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry>, eastl::allocator> &x);
+
 template <> eastl::string &eastl::string::assign(const char *pBegin, const char *pEnd);
 
 typedef Fesl::GroupMap::value_type GroupEntry;
@@ -78,11 +85,13 @@ struct KeyTreeNode : FeslTreeNode
 {
     unsigned key;
 };
+
 struct KeyInsertResult
 {
     KeyTreeNode *node;
     bool inserted;
 };
+
 struct KeyTree
 {
     int pad0;
@@ -93,6 +102,7 @@ struct KeyTree
 };
 
 ServiceHubImpl *FUN_0041E250();
+
 struct UserNamePair
 {
     int a;
@@ -102,14 +112,21 @@ struct UserNamePair
 typedef eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry> DefinitionMap;
 
 template <> void eastl::string::RangeInitialize(const char *, const char *);
+
 template <> eastl::pair<DefinitionMap::iterator, bool> DefinitionMap::insert(const DefinitionMap::value_type &);
+
 template <> void eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::DoClear();
+
 template <> void eastl::ListBase<Fesl::AchievementAward, eastl::allocator>::DoClear();
+
 template <> void eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::DoClear();
+
 template <> void eastl::ListBase<eastl::string, eastl::allocator>::DoClear();
+
 template <> void eastl::ListBase<Fesl::FeslDateTime, eastl::allocator>::DoClear();
 
 void __fastcall FUN_00441010(Fesl::AchievementManagerImpl *);
+
 ServiceHubImpl *FUN_0041E250();
 
 namespace Fesl
@@ -165,19 +182,11 @@ static __forceinline PoolNode *TakeFreeNode(UserCallbackList *list)
     list->freeHead = node->next;
     return node;
 }
-} // namespace Fesl
-
-namespace Fesl
-{
 
 // VC8 emits these member deleting destructors when it constructs the manager.
 // FUNCTION: 0x00433920 Fesl::ListenerList::`scalar deleting destructor'
-// FUNCTION: 0x00442550 Fesl::UserManager::`scalar deleting destructor'
-// FUNCTION: 0x00442A50 Fesl::PoolNodeList::`scalar deleting destructor'
-// FUNCTION: 0x00442BF0 Fesl::UserCallbackList::`scalar deleting destructor'
-// FUNCTION: 0x00443580 Fesl::UserManagerImpl::`scalar deleting destructor'
-} // namespace Fesl
 
+} // namespace Fesl
 // From src/ThirdParty_Fesl/0x00440450_FUN_00440450.cpp
 // FUNCTION: 0x00440450
 Fesl::AchievementManagerImpl::~AchievementManagerImpl()
@@ -197,11 +206,6 @@ inline __declspec(noinline) Fesl::AchievementGroupEntry::AchievementGroupEntry(c
 {
     indexed = other.indexed;
     entries = other.entries;
-}
-
-void EmitAchievementGroupEntryCopyCtor(void *p, const Fesl::AchievementGroupEntry &other)
-{
-    new (p) Fesl::AchievementGroupEntry(other);
 }
 
 // From src/ThirdParty_Fesl/0x00440AD0_FUN_00440AD0.cpp
@@ -237,7 +241,6 @@ void Fesl::AchievementManagerImpl::vf18()
 
 namespace Fesl
 {
-
 // FUNCTION: 0x00442250
 UserKeySet::Iterator UserKeySet::Find(const UserKey &key)
 {
@@ -262,6 +265,26 @@ UserKeySet::Iterator UserKeySet::Find(const UserKey &key)
     return Iterator(end);
 }
 
+} // namespace Fesl
+void EmitAchievementGroupEntryCopyCtor(void *p, const Fesl::AchievementGroupEntry &other)
+{
+    new (p) Fesl::AchievementGroupEntry(other);
+}
+
+// FUNCTION: 0x004422B0
+void Fesl::TempIdSet::FUN_004422B0(FeslTreeNode *node)
+{
+    while (node != 0)
+    {
+        FUN_004422B0(node->mpNodeRight);
+        FeslTreeNode *next = node->mpNodeLeft;
+        allocator.Free(node, 0x14);
+        node = next;
+    }
+}
+
+namespace Fesl
+{
 // Initializes the empty tree: zeroed anchor pointing at itself, no nodes.
 // FUNCTION: 0x004422F0
 TempIdSet::TempIdSet(const ContainerAllocator &allocator) : sentinel(), count(0), allocator(allocator)
@@ -273,6 +296,35 @@ TempIdSet::TempIdSet(const ContainerAllocator &allocator) : sentinel(), count(0)
     count = 0;
 }
 
+} // namespace Fesl
+#pragma inline_depth(0)
+// FUNCTION: 0x00442330
+void Fesl::UserKeySet::FUN_00442330(FeslTreeNode *node)
+{
+    while (node)
+    {
+        FUN_00442330(node->mpNodeRight);
+        FeslTreeNode *next = node->mpNodeLeft;
+        static_cast<Node *>(node)->value.UserKey::~UserKey();
+        allocator.Free(node, sizeof(Node));
+        node = next;
+    }
+}
+
+#pragma inline_depth()
+// FUNCTION: 0x00442370
+Fesl::UserKeySet::Iterator Fesl::UserKeySet::FUN_00442370(FeslTreeNode *parent, const UserKey &key, bool forceRight)
+{
+    int insertLeft = (!forceRight && parent != &sentinel && !(key < static_cast<Node *>(parent)->value)) ? 1 : 0;
+    Node *node = static_cast<Node *>(allocator.Allocate(sizeof(Node), 0));
+    new (&node->value) UserKey(key);
+    FUN_00421200(node, parent, &sentinel, insertLeft);
+    ++count;
+    return Iterator(node);
+}
+
+namespace Fesl
+{
 // FUNCTION: 0x00442400
 UserKeySet::InsertResult UserKeySet::Insert(const UserKey &key, int unused)
 {
@@ -313,6 +365,8 @@ bool UserKey::operator<(const UserKey &other) const
         return true;
     return highKey == other.highKey && lowKey < other.lowKey;
 }
+
+// FUNCTION: 0x00442550 Fesl::UserManager::`scalar deleting destructor'
 
 // FUNCTION: 0x00442580
 void UserManagerImpl::SetCurrentUser(const char *source, unsigned __int64 id)
@@ -479,8 +533,8 @@ void CallbackPoolNode::ReleaseValue()
 {
     GetValue();
 }
-} // namespace Fesl
 
+} // namespace Fesl
 // From src/ThirdParty_Fesl/0x00442970_FUN_00442970.cpp
 // Copies the populated fields of an object.
 // FUNCTION: 0x00442970
@@ -504,6 +558,7 @@ Fesl::UserInfoImpl &Fesl::UserInfoImpl::operator=(const UserInfoImpl &source)
 
 namespace Fesl
 {
+// FUNCTION: 0x00442A50 Fesl::PoolNodeList::`scalar deleting destructor'
 
 // FUNCTION: 0x00442B40
 PoolNode *UserCallbackList::CreateNodes(unsigned count)
@@ -512,6 +567,8 @@ PoolNode *UserCallbackList::CreateNodes(unsigned count)
         return AllocateNodes<PointerPoolNode>(pool, count);
     return AllocateNodes<CallbackPoolNode>(pool, count);
 }
+
+// FUNCTION: 0x00442BF0 Fesl::UserCallbackList::`scalar deleting destructor'
 
 // FUNCTION: 0x00442C20
 void *PoolNodeList::SetAt(int index, const void *value)
@@ -640,7 +697,31 @@ InlinePtrVector *InlinePtrVector::Reset()
     limit = begin + 8;
     return this;
 }
+
 } // namespace Fesl
+struct FeslTreeCopyHelper
+{
+    char pad[0x18];
+    Fesl::ContainerAllocator allocator;
+    __forceinline Fesl::UserKeySet::Node *DoCreateNode(const Fesl::UserKey &val)
+    {
+        Fesl::UserKeySet::Node *node = static_cast<Fesl::UserKeySet::Node *>(allocator.Allocate(sizeof(*node), 0));
+        new (&node->value) Fesl::UserKey(val);
+        return node;
+    }
+    Fesl::UserKeySet::Node *CloneNode(Fesl::UserKeySet::Node *src, Fesl::UserKeySet::Node *parent);
+};
+
+// FUNCTION: 0x00442E20
+Fesl::UserKeySet::Node *FeslTreeCopyHelper::CloneNode(Fesl::UserKeySet::Node *src, Fesl::UserKeySet::Node *parent)
+{
+    Fesl::UserKeySet::Node *node = DoCreateNode(src->value);
+    node->mpNodeRight = 0;
+    node->mpNodeLeft = 0;
+    node->mpNodeParent = parent;
+    node->mColor = src->mColor;
+    return node;
+}
 
 // From src/ThirdParty_Fesl/0x00442E80_FUN_00442E80.cpp
 // FUNCTION: 0x00442E80
@@ -660,9 +741,56 @@ int Fesl::UserKeySet::Erase(const UserKey &key)
     return 0;
 }
 
+// FUNCTION: 0x00442F90
+void KeyTree::Insert(KeyInsertResult *out, unsigned *key, int unused)
+{
+    KeyTreeNode *parent = static_cast<KeyTreeNode *>(&sentinel);
+    KeyTreeNode *node = static_cast<KeyTreeNode *>(sentinel.mpNodeParent);
+    bool less = true;
+    while (node)
+    {
+        parent = node;
+        less = *key < node->key;
+        node = static_cast<KeyTreeNode *>(less ? node->mpNodeLeft : node->mpNodeRight);
+    }
+    KeyTreeNode *insertionParent = parent;
+    if (less)
+    {
+        if (parent != static_cast<KeyTreeNode *>(sentinel.mpNodeLeft))
+        {
+            parent = static_cast<KeyTreeNode *>(FUN_00421120(parent));
+        }
+        else
+        {
+            int side = parent != static_cast<KeyTreeNode *>(&sentinel) && *key >= parent->key;
+            KeyTreeNode *n = static_cast<KeyTreeNode *>(allocator.Allocate(sizeof(KeyTreeNode), 0));
+            if (&n->key)
+                n->key = *key;
+            FUN_00421200(n, parent, &sentinel, side);
+            ++count;
+            out->node = n;
+            out->inserted = true;
+            return;
+        }
+    }
+    if (parent->key < *key)
+    {
+        int side = insertionParent != static_cast<KeyTreeNode *>(&sentinel) && *key >= insertionParent->key;
+        KeyTreeNode *n = static_cast<KeyTreeNode *>(allocator.Allocate(sizeof(KeyTreeNode), 0));
+        if (&n->key)
+            n->key = *key;
+        FUN_00421200(n, insertionParent, &sentinel, side);
+        ++count;
+        out->node = n;
+        out->inserted = true;
+        return;
+    }
+    out->node = parent;
+    out->inserted = false;
+}
+
 namespace Fesl
 {
-
 // Initializes the entry and callback pools with their respective growth counts.
 // FUNCTION: 0x004430B0
 UserManagerImpl::UserManagerImpl(ServiceHubImpl *)
@@ -759,6 +887,22 @@ void UserManagerImpl::FUN_004432C0(UserKey *value, UserInfo *entry)
     }
 }
 
+} // namespace Fesl
+// FUNCTION: 0x00443350
+void Fesl::UserManagerImpl::FUN_00443350(const unsigned char **packets, unsigned count)
+{
+    if (packets)
+    {
+        for (unsigned i = 0; i < count; ++i)
+        {
+            UserKey local(7, 0);
+            FUN_004432C0(&local, reinterpret_cast<UserInfo *>(const_cast<unsigned char *>(packets[i])));
+        }
+    }
+}
+
+namespace Fesl
+{
 // FUNCTION: 0x004433C0
 UserKeySet &UserKeySet::operator=(const UserKeySet &other)
 {
@@ -788,6 +932,14 @@ UserKeySet &UserKeySet::operator=(const UserKeySet &other)
     return *this;
 }
 
+} // namespace Fesl
+// FUNCTION: 0x00443450
+Fesl::UserRecordEntry::UserRecordEntry()
+{
+}
+
+namespace Fesl
+{
 // Copies the tree and its associated allocator state.
 // FUNCTION: 0x004434C0
 UserKeySet::UserKeySet(const UserKeySet &other) : sentinel(), count(0), allocator(other.allocator)
@@ -806,8 +958,8 @@ UserKeySet::UserKeySet(const UserKeySet &other) : sentinel(), count(0), allocato
         count = other.count;
     }
 }
-} // namespace Fesl
 
+} // namespace Fesl
 // FUNCTION: 0x00443550
 Fesl::UserManagerImpl *FUN_00443550(ServiceHubImpl *hub)
 {
@@ -817,6 +969,11 @@ Fesl::UserManagerImpl *FUN_00443550(ServiceHubImpl *hub)
     return 0;
 }
 
+namespace Fesl
+{
+// FUNCTION: 0x00443580 Fesl::UserManagerImpl::`scalar deleting destructor'
+
+} // namespace Fesl
 // From src/ThirdParty_Fesl/0x004435B0_FUN_004435B0.cpp
 // Adds every listed owner whose tree holds the value to the given set.
 // FUNCTION: 0x004435B0
@@ -852,7 +1009,6 @@ void Fesl::UserManagerImpl::FUN_004435B0(UserKey *value, void *setArg)
 
 namespace Fesl
 {
-
 // Finds or creates an entry and adds a value to its tree, notifying on insertion.
 // FUNCTION: 0x00443630
 UserInfo *UserManagerImpl::FUN_00443630(UserKey *value, __int64 id, const char *name)
@@ -905,6 +1061,10 @@ found:
         listeners.Notify3(&UserManagerListener::vf04, static_cast<void *>(value), static_cast<void *>(&notified), 1);
     }
     return &entry->user;
+}
+
+void UserManagerImpl::vf48(int, int, int)
+{
 }
 
 // FUNCTION: 0x00443790
@@ -1009,6 +1169,17 @@ void UserManagerImpl::FUN_004438B0(TxnPacket *response, int)
         Allocator::GetInstance()->vf08_Free(users, 2);
 }
 
+} // namespace Fesl
+// FUNCTION: 0x00443A90
+void Fesl::RecordPoolNode::ReleaseValue()
+{
+    UserRecordEntry *object = static_cast<UserRecordEntry *>(static_cast<PoolNode *>(this)->GetValue());
+    object->keys.~UserKeySet();
+    object->user.UserInfoImpl::~UserInfoImpl();
+}
+
+namespace Fesl
+{
 // FUNCTION: 0x00443AC0
 UserInfo *UserManagerImpl::vf0C(UserKey *value, __int64 id, const char *name)
 {
@@ -1033,10 +1204,39 @@ UserInfo *UserManagerImpl::vf04(UserKey *value, __int64 id, const char *name, fl
     return 0;
 }
 
-void UserManagerImpl::vf48(int, int, int)
-{
-}
 } // namespace Fesl
+#pragma pointers_to_members(full_generality, multiple_inheritance)
+
+// FUNCTION: 0x00443B80
+void Fesl::UserManagerImpl::FUN_00443B80(TxnPacket *request, const int *values)
+{
+    int *out = static_cast<int *>(callbacks.SetAt(-1, 0));
+    void (UserManagerImpl::*method)(TxnPacket *, int) = &UserManagerImpl::FUN_004438B0;
+    AccountService *service = static_cast<AccountService *>(FUN_0041E250()->GetService0());
+    TransactorImpl *transactor = service->vf00();
+    transactor->SendWithCallback(request, MemberCallback(this, method), 0, 10000);
+    out[6] = request->GetUnk24();
+    const int *p = values;
+    out[0] = p[0];
+    out[1] = p[1];
+    out[2] = p[2];
+    out[3] = p[3];
+    out[4] = p[4];
+    out[5] = p[5];
+}
+
+// FUNCTION: 0x00443C30
+void Fesl::RecordPoolNode::SetValue(const void *input)
+{
+    UserRecordEntry *state = reinterpret_cast<UserRecordEntry *>(storage);
+    new (state) UserRecordEntry();
+    if (input)
+    {
+        const UserRecordEntry *src = static_cast<const UserRecordEntry *>(input);
+        state->user = src->user;
+        state->keys = src->keys;
+    }
+}
 
 // From src/ThirdParty_Fesl/0x00443C70_FUN_00443C70.cpp
 // FUNCTION: 0x00443C70
@@ -1084,173 +1284,4 @@ void Fesl::UserManagerImpl::vf3C(const char **a, unsigned count, int *b, const i
     }
     Fesl::Allocator::GetInstance()->vf08_Free(mem, 2);
     fields->~TxnPacket();
-}
-
-// FUNCTION: 0x004422B0
-void Fesl::TempIdSet::FUN_004422B0(FeslTreeNode *node)
-{
-    while (node != 0)
-    {
-        FUN_004422B0(node->mpNodeRight);
-        FeslTreeNode *next = node->mpNodeLeft;
-        allocator.Free(node, 0x14);
-        node = next;
-    }
-}
-
-#pragma inline_depth(0)
-// FUNCTION: 0x00442330
-void Fesl::UserKeySet::FUN_00442330(FeslTreeNode *node)
-{
-    while (node)
-    {
-        FUN_00442330(node->mpNodeRight);
-        FeslTreeNode *next = node->mpNodeLeft;
-        static_cast<Node *>(node)->value.UserKey::~UserKey();
-        allocator.Free(node, sizeof(Node));
-        node = next;
-    }
-}
-#pragma inline_depth()
-
-// FUNCTION: 0x00442370
-Fesl::UserKeySet::Iterator Fesl::UserKeySet::FUN_00442370(FeslTreeNode *parent, const UserKey &key, bool forceRight)
-{
-    int insertLeft = (!forceRight && parent != &sentinel && !(key < static_cast<Node *>(parent)->value)) ? 1 : 0;
-    Node *node = static_cast<Node *>(allocator.Allocate(sizeof(Node), 0));
-    new (&node->value) UserKey(key);
-    FUN_00421200(node, parent, &sentinel, insertLeft);
-    ++count;
-    return Iterator(node);
-}
-
-struct FeslTreeCopyHelper
-{
-    char pad[0x18];
-    Fesl::ContainerAllocator allocator;
-    __forceinline Fesl::UserKeySet::Node *DoCreateNode(const Fesl::UserKey &val)
-    {
-        Fesl::UserKeySet::Node *node = static_cast<Fesl::UserKeySet::Node *>(allocator.Allocate(sizeof(*node), 0));
-        new (&node->value) Fesl::UserKey(val);
-        return node;
-    }
-    Fesl::UserKeySet::Node *CloneNode(Fesl::UserKeySet::Node *src, Fesl::UserKeySet::Node *parent);
-};
-
-// FUNCTION: 0x00442E20
-Fesl::UserKeySet::Node *FeslTreeCopyHelper::CloneNode(Fesl::UserKeySet::Node *src, Fesl::UserKeySet::Node *parent)
-{
-    Fesl::UserKeySet::Node *node = DoCreateNode(src->value);
-    node->mpNodeRight = 0;
-    node->mpNodeLeft = 0;
-    node->mpNodeParent = parent;
-    node->mColor = src->mColor;
-    return node;
-}
-
-// FUNCTION: 0x00442F90
-void KeyTree::Insert(KeyInsertResult *out, unsigned *key, int unused)
-{
-    KeyTreeNode *parent = static_cast<KeyTreeNode *>(&sentinel);
-    KeyTreeNode *node = static_cast<KeyTreeNode *>(sentinel.mpNodeParent);
-    bool less = true;
-    while (node)
-    {
-        parent = node;
-        less = *key < node->key;
-        node = static_cast<KeyTreeNode *>(less ? node->mpNodeLeft : node->mpNodeRight);
-    }
-    KeyTreeNode *insertionParent = parent;
-    if (less)
-    {
-        if (parent != static_cast<KeyTreeNode *>(sentinel.mpNodeLeft))
-        {
-            parent = static_cast<KeyTreeNode *>(FUN_00421120(parent));
-        }
-        else
-        {
-            int side = parent != static_cast<KeyTreeNode *>(&sentinel) && *key >= parent->key;
-            KeyTreeNode *n = static_cast<KeyTreeNode *>(allocator.Allocate(sizeof(KeyTreeNode), 0));
-            if (&n->key)
-                n->key = *key;
-            FUN_00421200(n, parent, &sentinel, side);
-            ++count;
-            out->node = n;
-            out->inserted = true;
-            return;
-        }
-    }
-    if (parent->key < *key)
-    {
-        int side = insertionParent != static_cast<KeyTreeNode *>(&sentinel) && *key >= insertionParent->key;
-        KeyTreeNode *n = static_cast<KeyTreeNode *>(allocator.Allocate(sizeof(KeyTreeNode), 0));
-        if (&n->key)
-            n->key = *key;
-        FUN_00421200(n, insertionParent, &sentinel, side);
-        ++count;
-        out->node = n;
-        out->inserted = true;
-        return;
-    }
-    out->node = parent;
-    out->inserted = false;
-}
-
-// FUNCTION: 0x00443350
-void Fesl::UserManagerImpl::FUN_00443350(const unsigned char **packets, unsigned count)
-{
-    if (packets)
-    {
-        for (unsigned i = 0; i < count; ++i)
-        {
-            UserKey local(7, 0);
-            FUN_004432C0(&local, reinterpret_cast<UserInfo *>(const_cast<unsigned char *>(packets[i])));
-        }
-    }
-}
-
-// FUNCTION: 0x00443450
-Fesl::UserRecordEntry::UserRecordEntry()
-{
-}
-
-// FUNCTION: 0x00443A90
-void Fesl::RecordPoolNode::ReleaseValue()
-{
-    UserRecordEntry *object = static_cast<UserRecordEntry *>(static_cast<PoolNode *>(this)->GetValue());
-    object->keys.~UserKeySet();
-    object->user.UserInfoImpl::~UserInfoImpl();
-}
-
-// FUNCTION: 0x00443C30
-void Fesl::RecordPoolNode::SetValue(const void *input)
-{
-    UserRecordEntry *state = reinterpret_cast<UserRecordEntry *>(storage);
-    new (state) UserRecordEntry();
-    if (input)
-    {
-        const UserRecordEntry *src = static_cast<const UserRecordEntry *>(input);
-        state->user = src->user;
-        state->keys = src->keys;
-    }
-}
-
-#pragma pointers_to_members(full_generality, multiple_inheritance)
-
-// FUNCTION: 0x00443B80
-void Fesl::UserManagerImpl::FUN_00443B80(TxnPacket *request, const int *values)
-{
-    int *out = static_cast<int *>(callbacks.SetAt(-1, 0));
-    void (UserManagerImpl::*method)(TxnPacket *, int) = &UserManagerImpl::FUN_004438B0;
-    AccountService *service = static_cast<AccountService *>(FUN_0041E250()->GetService0());
-    TransactorImpl *transactor = service->vf00();
-    transactor->SendWithCallback(request, MemberCallback(this, method), 0, 10000);
-    out[6] = request->GetUnk24();
-    const int *p = values;
-    out[0] = p[0];
-    out[1] = p[1];
-    out[2] = p[2];
-    out[3] = p[3];
-    out[4] = p[4];
-    out[5] = p[5];
 }

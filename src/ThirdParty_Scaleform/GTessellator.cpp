@@ -5,9 +5,7 @@
 
 #ifndef INC_GTESSELLATOR_H
 #define INC_GTESSELLATOR_H
-
 #include "gfx/GTessellator.h"
-
 #ifdef GDEBUGDRAW
 #include "AggDraw.h"
 extern AggDraw *DrawPtr;
@@ -54,28 +52,16 @@ struct GFxByteBufferCopy
 };
 
 // FUNCTION: 0x009D7930 GPodBVector<GTessellator::PendingEndType,6>::allocateBlock
+
 // FUNCTION: 0x009D79A0 GPodBVector<unsigned int,10>::allocateBlock
-// FUNCTION: 0x009E1890 GPodBVector<GTessellator::EdgeType,10>::allocateBlock
-// FUNCTION: 0x009E37A0 GTessellator::pendingMonotoneStyle
-// FUNCTION: 0x009E37C0 GTessellator::startingMonotoneStyle
-// FUNCTION: 0x009E38B0 GAlg::UpperBound<GPodVector<GTessellator::MonoChainType *>,GTessellator::MonoChainType *,bool (__cdecl*)(GTessellator::MonoChainType const *,GTessellator::MonoChainType const *)>
-// FUNCTION: 0x009E3BF0 GAlg::SwapElements<GTessellator::MonotoneType>
-// FUNCTION: 0x009E4980 GPodVector<GTessellator::MonoChainType *>::operator=
-// FUNCTION: 0x009E49F0 GPodVector<GTessellator::ScanChainType>::operator=
-// FUNCTION: 0x009E4A80 GPodBVector<GTessellator::MonoChainType,6>::allocateBlock
-// FUNCTION: 0x009E4AF0 GPodBVector<GTessellator::BaseLineType,4>::allocateBlock
-// FUNCTION: 0x009E4C40 GPodBVector<unsigned int,8>::allocateBlock
-// FUNCTION: 0x009E4D20 GAlg::InsertionSort<GPodBVector<GTessellator::IntersectionType,6>,bool (__cdecl*)(GTessellator::IntersectionType const &,GTessellator::IntersectionType const &)>
-// FUNCTION: 0x009E4ED0 GAlg::QuickSort<GPodBVector<unsigned int,10>,GTessellator::CmpScanbeams>
-// FUNCTION: 0x009E53E0 GAlg::QuickSort<GPodBVector<GTessellator::MonotoneType,6>,bool (__cdecl*)(GTessellator::MonotoneType const &,GTessellator::MonotoneType const &)>
-// FUNCTION: 0x009E5E50 GPodBVector<GPointType,10>::add
-// FUNCTION: 0x009E5E90 GPodBVector<GTessellator::BaseLineType,4>::add
-// FUNCTION: 0x009E5ED0 GPodBVector<GTessellator::PendingEndType,6>::add
-// FUNCTION: 0x009E5F10 GPodBVector<GTessellator::MonotoneType,6>::add
-// FUNCTION: 0x009E5F70 GPodBVector<unsigned int,8>::add
-// FUNCTION: 0x009E5FB0 GPodBVector<GTessellator::TriangleType,10>::add
 
 // FUNCTION: 0x009DD370 GPodVector<unsigned int>::allocate
+
+// FUNCTION: 0x009E1890 GPodBVector<GTessellator::EdgeType,10>::allocateBlock
+
+// FUNCTION: 0x009E37A0 GTessellator::pendingMonotoneStyle
+
+// FUNCTION: 0x009E37C0 GTessellator::startingMonotoneStyle
 
 // FUNCTION: 0x009E37D0
 inline bool GTessellator::monoChainLess(const MonoChainType *aArg, const MonoChainType *bArg)
@@ -111,9 +97,13 @@ inline GTessellator::CoordType GTessellator::distanceSquare(const VertexType &v1
     return dxVar * dxVar + dyVar * dyVar;
 }
 
+// FUNCTION: 0x009E38B0 GAlg::UpperBound<GPodVector<GTessellator::MonoChainType *>,GTessellator::MonoChainType *,bool (__cdecl*)(GTessellator::MonoChainType const *,GTessellator::MonoChainType const *)>
+
 // FUNCTION: 0x009E3900 GTessBaseLineIterator<GPodVector<GTessellator::ScanChainType>>::Next
 
 // FUNCTION: 0x009E3970 GAlg::QuickSort<GPodVector<GTessellator::MonoChainType *>>
+
+// FUNCTION: 0x009E3BF0 GAlg::SwapElements<GTessellator::MonotoneType>
 
 // FUNCTION: 0x009E3C60
 inline bool GTessellator::forwardMin(int idxArg, int startArg) const
@@ -170,343 +160,6 @@ void GTessellator::perceiveStyles(const ChainPtrStorage &aetArg)
             }
             leftAboveVar = mcVar->rightAbove;
         }
-    }
-}
-
-inline void GTessellator::setStyleBounds(const MonoChainType *mcArg)
-{
-    unsigned lsVar = mcArg->leftStyle;
-    unsigned rsVar = mcArg->rightStyle;
-    if (lsVar)
-    {
-        if (lsVar < MinStyle)
-            MinStyle = lsVar;
-        if (lsVar > MaxStyle)
-            MaxStyle = lsVar;
-    }
-    if (rsVar)
-    {
-        if (rsVar < MinStyle)
-            MinStyle = rsVar;
-        if (rsVar > MaxStyle)
-            MaxStyle = rsVar;
-    }
-}
-
-inline GTessellator::CoordType GTessellator::calcX(const EdgeType *edgeArg, CoordType yArg) const
-{
-    const VertexType &lowerVar = Vertices[edgeArg->lower];
-    return lowerVar.x + (yArg - lowerVar.y) * edgeArg->slope;
-}
-
-inline void GTessellator::resetMonotone(MonotoneType *mArg, unsigned styleArg)
-{
-    mArg->start = 0;
-    mArg->lastVertex = ~0U;
-    mArg->prevVertex1 = ~0U;
-    mArg->prevVertex2 = ~0U;
-    mArg->style = styleArg;
-    mArg->lowerBase = 0;
-}
-
-inline void GTessellator::growMonotone(MonotoneType *mArg, unsigned leftArg, unsigned rightArg)
-{
-    if (leftArg != ~0U)
-        growMonotone(mArg, leftArg | LeftMask);
-    if (rightArg != ~0U)
-        growMonotone(mArg, rightArg & ~LeftMask);
-}
-
-template <class ElementsArray> struct GTessBaseLineIterator
-{
-    typedef typename ElementsArray::ValueType ScanChainType;
-
-    template <class BaseLineType>
-    GTessBaseLineIterator(ElementsArray &e, BaseLineType *bl, ScanChainType *scanLeft)
-        : Elements(e), Index(bl->firstChain), Num(bl->numChains), VertexRightmost(bl->vertexRight), Chain(scanLeft),
-          VertexLeft(bl->vertexLeft), VertexRight(e[bl->firstChain].vertex), Style(bl->styleLeft), FlagFirst(true)
-    {
-    }
-
-    template <class StyleFunction> bool Next(StyleFunction style)
-    {
-        FlagFirst = false;
-        if (Num)
-        {
-            --Num;
-            VertexLeft = VertexRight;
-            Chain = &Elements[Index++];
-            VertexRight = Num ? Elements[Index].vertex : VertexRightmost;
-            Style = style(Chain);
-            return true;
-        }
-        return false;
-    }
-
-    bool IsFirst() const
-    {
-        return FlagFirst;
-    }
-    bool IsLast() const
-    {
-        return Num == 0;
-    }
-
-    ElementsArray &Elements;
-    unsigned Index;
-    unsigned Num;
-    unsigned VertexRightmost;
-    ScanChainType *Chain;
-    unsigned VertexLeft;
-    unsigned VertexRight;
-    unsigned Style;
-    bool FlagFirst;
-
-  private:
-    void operator=(const GTessBaseLineIterator<ElementsArray> &);
-};
-
-void GTessellator::sweepScanbeam(const ChainPtrStorage &aetArg, CoordType ybArg)
-{
-    unsigned iVar;
-    MonoChainType *mcVar;
-
-    ChainsAbove.removeAll();
-    for (iVar = 0; iVar < aetArg.size(); ++iVar)
-    {
-        mcVar = aetArg[iVar];
-        mcVar->posScan = iVar;
-        if (mcVar->flags & VisibleChain)
-        {
-            ScanChainType scanVar;
-            scanVar.chain = mcVar;
-            scanVar.monotone = 0;
-            scanVar.vertex = ~0U;
-            ChainsAbove.add(scanVar);
-        }
-    }
-
-    unsigned belowVar = 0;
-    unsigned aboveVar = 0;
-    unsigned revAboveVar = ~0U;
-    unsigned vertexVar;
-
-    ScanChainType *thisBelowVar;
-    ScanChainType *thisAboveVar;
-    ScanChainType *leftBelowVar = 0;
-    ScanChainType *leftAboveVar = 0;
-    BaseLineType upperBaseVar;
-
-    upperBaseVar.y = ybArg;
-    upperBaseVar.numChains = 0;
-
-    for (;;)
-    {
-        if (belowVar < ChainsBelow.size() && aboveVar < ChainsAbove.size())
-        {
-            thisBelowVar = &ChainsBelow[belowVar];
-            thisAboveVar = &ChainsAbove[aboveVar];
-            if (thisAboveVar->chain->posScan == thisBelowVar->chain->posScan)
-            {
-                thisBelowVar->vertex = thisAboveVar->vertex = addEventVertex(thisAboveVar->chain, ybArg, false);
-                ++belowVar;
-                ++aboveVar;
-            }
-            else if (thisAboveVar->chain->posScan < thisBelowVar->chain->posScan)
-            {
-                thisAboveVar->vertex = addEventVertex(thisAboveVar->chain, ybArg, true);
-                ++aboveVar;
-            }
-            else
-            {
-                thisBelowVar->vertex = addEventVertex(thisBelowVar->chain, ybArg, true);
-                ++belowVar;
-            }
-        }
-        else if (aboveVar < ChainsAbove.size())
-        {
-            thisAboveVar = &ChainsAbove[aboveVar];
-            thisAboveVar->vertex = addEventVertex(thisAboveVar->chain, ybArg, true);
-            ++aboveVar;
-        }
-        else if (belowVar < ChainsBelow.size())
-        {
-            thisBelowVar = &ChainsBelow[belowVar];
-            thisBelowVar->vertex = addEventVertex(thisBelowVar->chain, ybArg, true);
-            ++belowVar;
-        }
-        else
-        {
-            break;
-        }
-    }
-
-    belowVar = 0;
-    aboveVar = 0;
-    for (;;)
-    {
-        if (belowVar < ChainsBelow.size() && aboveVar < ChainsAbove.size())
-        {
-            thisBelowVar = &ChainsBelow[belowVar];
-            thisAboveVar = &ChainsAbove[aboveVar];
-
-            unsigned chainFlagVar = ChainContinuesAtScanline;
-            if (thisBelowVar->vertex != thisAboveVar->vertex)
-            {
-                chainFlagVar = (thisAboveVar->chain->posScan < thisBelowVar->chain->posScan) ? ChainStartsAtScanline
-                                                                                             : ChainEndsAtScanline;
-            }
-
-            switch (chainFlagVar)
-            {
-            case ChainContinuesAtScanline:
-
-                vertexVar = thisBelowVar->vertex;
-                if (vertexVar != ~0U)
-                {
-
-                    growMonotoneAndConnect(leftBelowVar, vertexVar, false);
-                    growMonotoneAndConnect(leftAboveVar, vertexVar, false);
-
-                    if (upperBaseVar.numChains)
-                    {
-                        connectStarting(leftBelowVar, &upperBaseVar);
-                    }
-
-                    while ((chainFlagVar = nextChainInBundle(belowVar + 1, aboveVar + 1, vertexVar)) != 0)
-                    {
-                        if (chainFlagVar == ChainStartsAtScanline)
-                        {
-                            leftAboveVar = thisAboveVar;
-                            thisAboveVar = &ChainsAbove[++aboveVar];
-                            startMonotone(leftAboveVar, vertexVar | LeftMask);
-                            growMonotoneAndConnect(leftAboveVar, vertexVar, true);
-                        }
-                        else
-                        {
-                            leftBelowVar = thisBelowVar;
-                            thisBelowVar = &ChainsBelow[++belowVar];
-                            growMonotoneAndConnect(leftBelowVar, vertexVar | LeftMask, true);
-                            growMonotoneAndConnect(leftBelowVar, vertexVar, true);
-                        }
-                    }
-
-                    growMonotoneAndConnect(thisBelowVar, vertexVar | LeftMask, false);
-                    if (thisBelowVar->chain->rightBelow == thisAboveVar->chain->rightAbove)
-                    {
-                        growMonotoneAndConnect(leftAboveVar, vertexVar, false);
-                        thisAboveVar->monotone = thisBelowVar->monotone;
-                    }
-                    else
-                    {
-
-                        startMonotone(thisAboveVar, vertexVar | LeftMask);
-                    }
-                }
-                else
-                {
-
-                    if (upperBaseVar.numChains)
-                    {
-                        connectStarting(leftBelowVar, &upperBaseVar);
-                    }
-                    thisAboveVar->monotone = thisBelowVar->monotone;
-                }
-
-                revAboveVar = aboveVar;
-                leftBelowVar = thisBelowVar;
-                leftAboveVar = thisAboveVar;
-                ++belowVar;
-                ++aboveVar;
-                break;
-
-            case ChainStartsAtScanline:
-
-                if (leftBelowVar && leftBelowVar->monotone && VisibleStyles[leftBelowVar->monotone->style])
-                {
-                    if (upperBaseVar.numChains)
-                    {
-                        ++upperBaseVar.numChains;
-                    }
-                    else
-                    {
-                        upperBaseVar.styleLeft = thisAboveVar->chain->leftAbove;
-                        upperBaseVar.firstChain = aboveVar;
-                        upperBaseVar.numChains = 1;
-                        upperBaseVar.leftAbove = revAboveVar;
-                    }
-                    if (leftAboveVar && leftAboveVar->monotone && leftAboveVar->monotone->lowerBase &&
-                        leftAboveVar->monotone->lowerBase->y == ybArg)
-                    {
-                        leftAboveVar->monotone->lowerBase->vertexRight = thisAboveVar->vertex;
-                    }
-                }
-                else
-                {
-                    growMonotoneAndConnect(leftAboveVar, thisAboveVar->vertex, true);
-                    startMonotone(thisAboveVar, thisAboveVar->vertex | LeftMask);
-                }
-                leftAboveVar = thisAboveVar;
-                ++aboveVar;
-                break;
-
-            case ChainEndsAtScanline:
-
-                growMonotoneAndConnect(leftBelowVar, thisBelowVar->vertex, true);
-                growMonotoneAndConnect(thisBelowVar, thisBelowVar->vertex | LeftMask, true);
-                if (upperBaseVar.numChains)
-                {
-                    connectStarting(leftBelowVar, &upperBaseVar);
-                }
-                addPendingEnd(leftAboveVar, thisBelowVar, ybArg);
-                revAboveVar = ~0U;
-                leftBelowVar = thisBelowVar;
-                ++belowVar;
-                break;
-            }
-        }
-        else if (aboveVar < ChainsAbove.size())
-        {
-            thisAboveVar = &ChainsAbove[aboveVar];
-            growMonotoneAndConnect(leftAboveVar, thisAboveVar->vertex, true);
-            startMonotone(thisAboveVar, thisAboveVar->vertex | LeftMask);
-            leftAboveVar = thisAboveVar;
-            ++aboveVar;
-        }
-        else if (belowVar < ChainsBelow.size())
-        {
-            thisBelowVar = &ChainsBelow[belowVar];
-            growMonotoneAndConnect(leftBelowVar, thisBelowVar->vertex, true);
-            growMonotoneAndConnect(thisBelowVar, thisBelowVar->vertex | LeftMask, true);
-            if (upperBaseVar.numChains)
-            {
-                connectStarting(leftBelowVar, &upperBaseVar);
-            }
-            addPendingEnd(leftAboveVar, thisBelowVar, ybArg);
-            revAboveVar = ~0U;
-            leftBelowVar = thisBelowVar;
-            ++belowVar;
-        }
-        else
-        {
-            break;
-        }
-    }
-
-    ChainsBelow = ChainsAbove;
-    for (iVar = 0; iVar < aetArg.size(); ++iVar)
-    {
-        mcVar = aetArg[iVar];
-        mcVar->leftBelow = mcVar->leftAbove;
-        mcVar->rightBelow = mcVar->rightAbove;
-    }
-}
-
-inline void GTessellator::addTriangle(const TriangleType &tArg)
-{
-    if (tArg.v1 != tArg.v2 && tArg.v2 != tArg.v3 && tArg.v3 != tArg.v1)
-    {
-        Triangles.add(tArg);
     }
 }
 
@@ -804,7 +457,108 @@ GFxByteBufferCopy &GFxByteBufferCopy::operator=(const GFxByteBufferCopy &other)
 // FUNCTION: 0x009E4930 GPodVector<bool>::capacity
 template void GPodVector<bool>::capacity(unsigned, unsigned);
 
+// FUNCTION: 0x009E4980 GPodVector<GTessellator::MonoChainType *>::operator=
+
+// FUNCTION: 0x009E49F0 GPodVector<GTessellator::ScanChainType>::operator=
+
 // FUNCTION: 0x009E4A60 GPodBVector<GTessellator::TriangleType,10>::last
+
+// FUNCTION: 0x009E4A80 GPodBVector<GTessellator::MonoChainType,6>::allocateBlock
+
+inline void GTessellator::setStyleBounds(const MonoChainType *mcArg)
+{
+    unsigned lsVar = mcArg->leftStyle;
+    unsigned rsVar = mcArg->rightStyle;
+    if (lsVar)
+    {
+        if (lsVar < MinStyle)
+            MinStyle = lsVar;
+        if (lsVar > MaxStyle)
+            MaxStyle = lsVar;
+    }
+    if (rsVar)
+    {
+        if (rsVar < MinStyle)
+            MinStyle = rsVar;
+        if (rsVar > MaxStyle)
+            MaxStyle = rsVar;
+    }
+}
+
+inline GTessellator::CoordType GTessellator::calcX(const EdgeType *edgeArg, CoordType yArg) const
+{
+    const VertexType &lowerVar = Vertices[edgeArg->lower];
+    return lowerVar.x + (yArg - lowerVar.y) * edgeArg->slope;
+}
+
+inline void GTessellator::resetMonotone(MonotoneType *mArg, unsigned styleArg)
+{
+    mArg->start = 0;
+    mArg->lastVertex = ~0U;
+    mArg->prevVertex1 = ~0U;
+    mArg->prevVertex2 = ~0U;
+    mArg->style = styleArg;
+    mArg->lowerBase = 0;
+}
+
+inline void GTessellator::growMonotone(MonotoneType *mArg, unsigned leftArg, unsigned rightArg)
+{
+    if (leftArg != ~0U)
+        growMonotone(mArg, leftArg | LeftMask);
+    if (rightArg != ~0U)
+        growMonotone(mArg, rightArg & ~LeftMask);
+}
+
+template <class ElementsArray> struct GTessBaseLineIterator
+{
+    typedef typename ElementsArray::ValueType ScanChainType;
+
+    template <class BaseLineType>
+    GTessBaseLineIterator(ElementsArray &e, BaseLineType *bl, ScanChainType *scanLeft)
+        : Elements(e), Index(bl->firstChain), Num(bl->numChains), VertexRightmost(bl->vertexRight), Chain(scanLeft),
+          VertexLeft(bl->vertexLeft), VertexRight(e[bl->firstChain].vertex), Style(bl->styleLeft), FlagFirst(true)
+    {
+    }
+
+    template <class StyleFunction> bool Next(StyleFunction style)
+    {
+        FlagFirst = false;
+        if (Num)
+        {
+            --Num;
+            VertexLeft = VertexRight;
+            Chain = &Elements[Index++];
+            VertexRight = Num ? Elements[Index].vertex : VertexRightmost;
+            Style = style(Chain);
+            return true;
+        }
+        return false;
+    }
+
+    bool IsFirst() const
+    {
+        return FlagFirst;
+    }
+    bool IsLast() const
+    {
+        return Num == 0;
+    }
+
+    ElementsArray &Elements;
+    unsigned Index;
+    unsigned Num;
+    unsigned VertexRightmost;
+    ScanChainType *Chain;
+    unsigned VertexLeft;
+    unsigned VertexRight;
+    unsigned Style;
+    bool FlagFirst;
+
+  private:
+    void operator=(const GTessBaseLineIterator<ElementsArray> &);
+};
+
+// FUNCTION: 0x009E4AF0 GPodBVector<GTessellator::BaseLineType,4>::allocateBlock
 
 // FUNCTION: 0x009E4B60 GPodBVector<GTessellator::MonotoneType,6>::allocateBlock
 template void GPodBVector<GTessellator::MonotoneType, 6>::allocateBlock(unsigned);
@@ -812,10 +566,43 @@ template void GPodBVector<GTessellator::MonotoneType, 6>::allocateBlock(unsigned
 // FUNCTION: 0x009E4BD0 GPodBVector<GTessellator::MonoVertexType,10>::allocateBlock
 template void GPodBVector<GTessellator::MonoVertexType, 10>::allocateBlock(unsigned);
 
+// FUNCTION: 0x009E4C40 GPodBVector<unsigned int,8>::allocateBlock
+
 // FUNCTION: 0x009E4CB0 GPodBVector<GTessellator::TriangleType,10>::allocateBlock
 template void GPodBVector<GTessellator::TriangleType, 10>::allocateBlock(unsigned);
 
+// FUNCTION: 0x009E4D20 GAlg::InsertionSort<GPodBVector<GTessellator::IntersectionType,6>,bool (__cdecl*)(GTessellator::IntersectionType const &,GTessellator::IntersectionType const &)>
+
 // FUNCTION: 0x009E4E50 GTessBaseLineIterator<GPodBVector<GTessellator::PendingEndType>>::Next
+
+// FUNCTION: 0x009E4ED0 GAlg::QuickSort<GPodBVector<unsigned int,10>,GTessellator::CmpScanbeams>
+
+// FUNCTION: 0x009E53E0 GAlg::QuickSort<GPodBVector<GTessellator::MonotoneType,6>,bool (__cdecl*)(GTessellator::MonotoneType const &,GTessellator::MonotoneType const &)>
+
+// Sets an indexed byte, filling gaps with ones and clearing byte zero on first
+// growth past it.
+// From src/ThirdParty_Scaleform/0x009E59A0_FUN_009E59A0.cpp
+// FUNCTION: 0x009E59A0
+void GTessellator::SetStyleVisibility(unsigned style, bool visible)
+{
+    unsigned oldSize = VisibleStyles.size();
+    if (style >= VisibleStyles.size())
+    {
+        if (style >= VisibleStyles.capacity())
+        {
+            GPodVector<bool> t(VisibleStyles);
+            VisibleStyles.capacity(style + 1, 32);
+            unsigned i;
+            for (i = 0; i < t.size(); i++)
+                VisibleStyles.add(t[i]);
+        }
+        for (unsigned i = VisibleStyles.size(); i <= style; i++)
+            VisibleStyles.add(true);
+    }
+    VisibleStyles[style] = visible;
+    if (oldSize == 0 && style > 0)
+        VisibleStyles[0] = false;
+}
 
 // FUNCTION: 0x009E5A70
 void GTessellator::setupIntersections()
@@ -917,6 +704,18 @@ void GTessellator::SortMonotonesByStyle()
 {
     GAlg::QuickSort(Monotones, styleLess);
 }
+
+// FUNCTION: 0x009E5E50 GPodBVector<GPointType,10>::add
+
+// FUNCTION: 0x009E5E90 GPodBVector<GTessellator::BaseLineType,4>::add
+
+// FUNCTION: 0x009E5ED0 GPodBVector<GTessellator::PendingEndType,6>::add
+
+// FUNCTION: 0x009E5F10 GPodBVector<GTessellator::MonotoneType,6>::add
+
+// FUNCTION: 0x009E5F70 GPodBVector<unsigned int,8>::add
+
+// FUNCTION: 0x009E5FB0 GPodBVector<GTessellator::TriangleType,10>::add
 
 // FUNCTION: 0x009E6000
 void GTessellator::buildEdgeList(unsigned startArg, unsigned numEdgesArg, int stepArg, unsigned leftStyleArg,
@@ -2387,7 +2186,250 @@ void GTessellator::startMonotone(ScanChainType *scanArg, unsigned vertexArg)
     }
 }
 
-// FUNCTION: 0x009EA0E0 GTessellator::sweepScanbeam
+// FUNCTION: 0x009EA0E0
+void GTessellator::sweepScanbeam(const ChainPtrStorage &aetArg, CoordType ybArg)
+{
+    unsigned iVar;
+    MonoChainType *mcVar;
+
+    ChainsAbove.removeAll();
+    for (iVar = 0; iVar < aetArg.size(); ++iVar)
+    {
+        mcVar = aetArg[iVar];
+        mcVar->posScan = iVar;
+        if (mcVar->flags & VisibleChain)
+        {
+            ScanChainType scanVar;
+            scanVar.chain = mcVar;
+            scanVar.monotone = 0;
+            scanVar.vertex = ~0U;
+            ChainsAbove.add(scanVar);
+        }
+    }
+
+    unsigned belowVar = 0;
+    unsigned aboveVar = 0;
+    unsigned revAboveVar = ~0U;
+    unsigned vertexVar;
+
+    ScanChainType *thisBelowVar;
+    ScanChainType *thisAboveVar;
+    ScanChainType *leftBelowVar = 0;
+    ScanChainType *leftAboveVar = 0;
+    BaseLineType upperBaseVar;
+
+    upperBaseVar.y = ybArg;
+    upperBaseVar.numChains = 0;
+
+    for (;;)
+    {
+        if (belowVar < ChainsBelow.size() && aboveVar < ChainsAbove.size())
+        {
+            thisBelowVar = &ChainsBelow[belowVar];
+            thisAboveVar = &ChainsAbove[aboveVar];
+            if (thisAboveVar->chain->posScan == thisBelowVar->chain->posScan)
+            {
+                thisBelowVar->vertex = thisAboveVar->vertex = addEventVertex(thisAboveVar->chain, ybArg, false);
+                ++belowVar;
+                ++aboveVar;
+            }
+            else if (thisAboveVar->chain->posScan < thisBelowVar->chain->posScan)
+            {
+                thisAboveVar->vertex = addEventVertex(thisAboveVar->chain, ybArg, true);
+                ++aboveVar;
+            }
+            else
+            {
+                thisBelowVar->vertex = addEventVertex(thisBelowVar->chain, ybArg, true);
+                ++belowVar;
+            }
+        }
+        else if (aboveVar < ChainsAbove.size())
+        {
+            thisAboveVar = &ChainsAbove[aboveVar];
+            thisAboveVar->vertex = addEventVertex(thisAboveVar->chain, ybArg, true);
+            ++aboveVar;
+        }
+        else if (belowVar < ChainsBelow.size())
+        {
+            thisBelowVar = &ChainsBelow[belowVar];
+            thisBelowVar->vertex = addEventVertex(thisBelowVar->chain, ybArg, true);
+            ++belowVar;
+        }
+        else
+        {
+            break;
+        }
+    }
+
+    belowVar = 0;
+    aboveVar = 0;
+    for (;;)
+    {
+        if (belowVar < ChainsBelow.size() && aboveVar < ChainsAbove.size())
+        {
+            thisBelowVar = &ChainsBelow[belowVar];
+            thisAboveVar = &ChainsAbove[aboveVar];
+
+            unsigned chainFlagVar = ChainContinuesAtScanline;
+            if (thisBelowVar->vertex != thisAboveVar->vertex)
+            {
+                chainFlagVar = (thisAboveVar->chain->posScan < thisBelowVar->chain->posScan) ? ChainStartsAtScanline
+                                                                                             : ChainEndsAtScanline;
+            }
+
+            switch (chainFlagVar)
+            {
+            case ChainContinuesAtScanline:
+
+                vertexVar = thisBelowVar->vertex;
+                if (vertexVar != ~0U)
+                {
+
+                    growMonotoneAndConnect(leftBelowVar, vertexVar, false);
+                    growMonotoneAndConnect(leftAboveVar, vertexVar, false);
+
+                    if (upperBaseVar.numChains)
+                    {
+                        connectStarting(leftBelowVar, &upperBaseVar);
+                    }
+
+                    while ((chainFlagVar = nextChainInBundle(belowVar + 1, aboveVar + 1, vertexVar)) != 0)
+                    {
+                        if (chainFlagVar == ChainStartsAtScanline)
+                        {
+                            leftAboveVar = thisAboveVar;
+                            thisAboveVar = &ChainsAbove[++aboveVar];
+                            startMonotone(leftAboveVar, vertexVar | LeftMask);
+                            growMonotoneAndConnect(leftAboveVar, vertexVar, true);
+                        }
+                        else
+                        {
+                            leftBelowVar = thisBelowVar;
+                            thisBelowVar = &ChainsBelow[++belowVar];
+                            growMonotoneAndConnect(leftBelowVar, vertexVar | LeftMask, true);
+                            growMonotoneAndConnect(leftBelowVar, vertexVar, true);
+                        }
+                    }
+
+                    growMonotoneAndConnect(thisBelowVar, vertexVar | LeftMask, false);
+                    if (thisBelowVar->chain->rightBelow == thisAboveVar->chain->rightAbove)
+                    {
+                        growMonotoneAndConnect(leftAboveVar, vertexVar, false);
+                        thisAboveVar->monotone = thisBelowVar->monotone;
+                    }
+                    else
+                    {
+
+                        startMonotone(thisAboveVar, vertexVar | LeftMask);
+                    }
+                }
+                else
+                {
+
+                    if (upperBaseVar.numChains)
+                    {
+                        connectStarting(leftBelowVar, &upperBaseVar);
+                    }
+                    thisAboveVar->monotone = thisBelowVar->monotone;
+                }
+
+                revAboveVar = aboveVar;
+                leftBelowVar = thisBelowVar;
+                leftAboveVar = thisAboveVar;
+                ++belowVar;
+                ++aboveVar;
+                break;
+
+            case ChainStartsAtScanline:
+
+                if (leftBelowVar && leftBelowVar->monotone && VisibleStyles[leftBelowVar->monotone->style])
+                {
+                    if (upperBaseVar.numChains)
+                    {
+                        ++upperBaseVar.numChains;
+                    }
+                    else
+                    {
+                        upperBaseVar.styleLeft = thisAboveVar->chain->leftAbove;
+                        upperBaseVar.firstChain = aboveVar;
+                        upperBaseVar.numChains = 1;
+                        upperBaseVar.leftAbove = revAboveVar;
+                    }
+                    if (leftAboveVar && leftAboveVar->monotone && leftAboveVar->monotone->lowerBase &&
+                        leftAboveVar->monotone->lowerBase->y == ybArg)
+                    {
+                        leftAboveVar->monotone->lowerBase->vertexRight = thisAboveVar->vertex;
+                    }
+                }
+                else
+                {
+                    growMonotoneAndConnect(leftAboveVar, thisAboveVar->vertex, true);
+                    startMonotone(thisAboveVar, thisAboveVar->vertex | LeftMask);
+                }
+                leftAboveVar = thisAboveVar;
+                ++aboveVar;
+                break;
+
+            case ChainEndsAtScanline:
+
+                growMonotoneAndConnect(leftBelowVar, thisBelowVar->vertex, true);
+                growMonotoneAndConnect(thisBelowVar, thisBelowVar->vertex | LeftMask, true);
+                if (upperBaseVar.numChains)
+                {
+                    connectStarting(leftBelowVar, &upperBaseVar);
+                }
+                addPendingEnd(leftAboveVar, thisBelowVar, ybArg);
+                revAboveVar = ~0U;
+                leftBelowVar = thisBelowVar;
+                ++belowVar;
+                break;
+            }
+        }
+        else if (aboveVar < ChainsAbove.size())
+        {
+            thisAboveVar = &ChainsAbove[aboveVar];
+            growMonotoneAndConnect(leftAboveVar, thisAboveVar->vertex, true);
+            startMonotone(thisAboveVar, thisAboveVar->vertex | LeftMask);
+            leftAboveVar = thisAboveVar;
+            ++aboveVar;
+        }
+        else if (belowVar < ChainsBelow.size())
+        {
+            thisBelowVar = &ChainsBelow[belowVar];
+            growMonotoneAndConnect(leftBelowVar, thisBelowVar->vertex, true);
+            growMonotoneAndConnect(thisBelowVar, thisBelowVar->vertex | LeftMask, true);
+            if (upperBaseVar.numChains)
+            {
+                connectStarting(leftBelowVar, &upperBaseVar);
+            }
+            addPendingEnd(leftAboveVar, thisBelowVar, ybArg);
+            revAboveVar = ~0U;
+            leftBelowVar = thisBelowVar;
+            ++belowVar;
+        }
+        else
+        {
+            break;
+        }
+    }
+
+    ChainsBelow = ChainsAbove;
+    for (iVar = 0; iVar < aetArg.size(); ++iVar)
+    {
+        mcVar = aetArg[iVar];
+        mcVar->leftBelow = mcVar->leftAbove;
+        mcVar->rightBelow = mcVar->rightAbove;
+    }
+}
+
+inline void GTessellator::addTriangle(const TriangleType &tArg)
+{
+    if (tArg.v1 != tArg.v2 && tArg.v2 != tArg.v3 && tArg.v3 != tArg.v1)
+    {
+        Triangles.add(tArg);
+    }
+}
 
 // FUNCTION: 0x009EA910
 void GTessellator::processInterior(CoordType ybArg, CoordType yTopArg, unsigned erceiveFlagArg)
@@ -2540,28 +2582,3 @@ void GTessellator::Monotonize(const GCompoundShape &shapeArg, int addStyleArg)
 }
 
 #endif
-
-// Sets an indexed byte, filling gaps with ones and clearing byte zero on first
-// growth past it.
-// From src/ThirdParty_Scaleform/0x009E59A0_FUN_009E59A0.cpp
-// FUNCTION: 0x009E59A0
-void GTessellator::SetStyleVisibility(unsigned style, bool visible)
-{
-    unsigned oldSize = VisibleStyles.size();
-    if (style >= VisibleStyles.size())
-    {
-        if (style >= VisibleStyles.capacity())
-        {
-            GPodVector<bool> t(VisibleStyles);
-            VisibleStyles.capacity(style + 1, 32);
-            unsigned i;
-            for (i = 0; i < t.size(); i++)
-                VisibleStyles.add(t[i]);
-        }
-        for (unsigned i = VisibleStyles.size(); i <= style; i++)
-            VisibleStyles.add(true);
-    }
-    VisibleStyles[style] = visible;
-    if (oldSize == 0 && style > 0)
-        VisibleStyles[0] = false;
-}

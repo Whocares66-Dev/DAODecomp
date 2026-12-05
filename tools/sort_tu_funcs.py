@@ -230,9 +230,82 @@ class PragmaState:
 _PRAGMA_LINE_RE = re.compile(r"^[ \t]*#[ \t]*pragma[ \t]+(.+?)[ \t]*$")
 
 
+def _strip_pragma_comment(line: str) -> str:
+    """Strip trailing `//` or `/* ... */` comments from a `#pragma` line without clobbering strings."""
+    out: list[str] = []
+    i = 0
+    n = len(line)
+    in_str = False
+    while i < n:
+        c = line[i]
+        if in_str:
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(line[i + 1])
+                i += 2
+                continue
+            if c == '"':
+                in_str = False
+            i += 1
+            continue
+        if c == '"':
+            in_str = True
+            out.append(c)
+            i += 1
+            continue
+        if c == "/" and i + 1 < n and line[i + 1] == "/":
+            break
+        if c == "/" and i + 1 < n and line[i + 1] == "*":
+            end = line.find("*/", i + 2)
+            if end < 0:
+                break
+            out.append(" ")
+            i = end + 2
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out).strip()
+
+
+def _pragma_weight(state: PragmaState) -> int:
+    """Count of active non-default pragma settings / pushed stack frames."""
+    return (
+        (1 if state.inline_depth is not None else 0)
+        + len(state.optimize)
+        + (1 if state.strict_gs_check is not None else 0)
+        + (1 if state.auto_inline is not None else 0)
+        + len(state.warning_stack)
+        + len(state.pack_stack)
+        + len(state.seg_stack)
+        + len(state.macro_stack)
+    )
+
+
+def _format_pragma_state(state: PragmaState) -> str:
+    parts: list[str] = []
+    if state.inline_depth is not None:
+        parts.append(f"inline_depth({state.inline_depth})")
+    if state.optimize:
+        parts.extend(f'optimize("{f}", {m})' for f, m in state.optimize)
+    if state.strict_gs_check is not None:
+        parts.append(f"strict_gs_check({state.strict_gs_check})")
+    if state.auto_inline is not None:
+        parts.append(f"auto_inline({state.auto_inline})")
+    if state.warning_stack:
+        parts.append(f"warning_stack(depth={len(state.warning_stack)})")
+    if state.pack_stack:
+        parts.append(f"pack_stack({list(state.pack_stack)})")
+    if state.seg_stack:
+        parts.append(f"seg_stack({list(state.seg_stack)})")
+    if state.macro_stack:
+        parts.append(f"macro_stack({list(state.macro_stack)})")
+    return ", ".join(parts) or "clean"
+
+
 def _apply_pragma_line(state: PragmaState, line: str) -> tuple[PragmaState, bool]:
     """If `line` is a stateful `#pragma` directive we track, return (new_state, True)."""
-    m = _PRAGMA_LINE_RE.match(line)
+    cleaned = _strip_pragma_comment(line)
+    m = _PRAGMA_LINE_RE.match(cleaned)
     if not m:
         return state, False
     body = " ".join(m.group(1).split())
@@ -253,7 +326,7 @@ def _apply_pragma_line(state: PragmaState, line: str) -> tuple[PragmaState, bool
         opp = "off" if mode == "on" else "on"
         if (flags, opp) in opts:
             opts.remove((flags, opp))
-        else:
+        elif (flags, mode) not in opts:
             opts.append((flags, mode))
         return dataclasses.replace(state, optimize=tuple(opts)), True
 
@@ -264,10 +337,12 @@ def _apply_pragma_line(state: PragmaState, line: str) -> tuple[PragmaState, bool
         val = None if mode == "off" else mode
         return dataclasses.replace(state, strict_gs_check=val), True
 
-    # auto_inline(on/off)
+    # auto_inline(on/off)  (VC8 default is `on`, represented as None)
     mm = re.match(r"^auto_inline\s*\(\s*(on|off)\s*\)$", body)
     if mm:
-        return dataclasses.replace(state, auto_inline=mm.group(1)), True
+        mode = mm.group(1)
+        val = None if mode == "on" else mode
+        return dataclasses.replace(state, auto_inline=val), True
 
     # warning(push) / warning(pop) / warning(disable|default|error: ...) inside push
     if re.match(r"^warning\s*\(\s*push\s*\)$", body):
@@ -414,6 +489,26 @@ def _is_pure_pragma_unit(unit: str) -> list[str] | None:
         else:
             return None
     return pragmas if pragmas else None
+
+
+def check_eof_pragma_balance(text: str) -> PragmaState:
+    """Walk the full file text and return the active stateful `PragmaState` at EOF.
+
+    A clean file returns `PragmaState()` (all fields default / stacks empty). Any non-default
+    state means an unclosed `#pragma` (such as `inline_depth(0)`, `auto_inline(off)`,
+    `optimize(...)`, or `bss_seg(push, ...)`) leaks to EOF and can corrupt implicit COMDATs.
+    """
+    text = text.replace("\r\n", "\n")
+    raw_lines = text.splitlines()
+    masked_lines = mask(text).splitlines()
+    state = PragmaState()
+    for raw, mline in zip(raw_lines, masked_lines, strict=False):
+        s = mline.strip()
+        if not s or not s.startswith("#"):
+            continue
+        if _PRAGMA_LINE_RE.match(s):
+            state, _ = _apply_pragma_line(state, raw.strip())
+    return state
 
 
 # ---------------------------------------------------------------------------
@@ -763,33 +858,35 @@ def parse_tu(text: str) -> tuple[list[Item], list[Item], PragmaState]:
 
         if not seen_func and kind == "func":
             seen_func = True
-            # Move any trailing stateful pragma units at the end of preamble_items that directly
-            # opened a non-default pragma right before the first function? Keep preamble_items as
-            # baseline, EXCEPT if preamble ends with a non-default pragma like `#pragma inline_depth(0)`
-            # right before the first function, lift it into pragma state so sorting the first
-            # function does not leak that pragma onto another function moved to slot 0!
+            # If the preamble ends with a non-default stateful pragma right before the first
+            # function (e.g. `#pragma inline_depth(0)` wrapping only the first function), lift
+            # those trailing opening pragma unit(s) into `pstate` so another function sorted into
+            # slot 0 does not inherit them. NEVER lift a closing pragma (e.g. `#pragma inline_depth()`
+            # closing an earlier preamble block), because that would leave `preamble_end_pragma`
+            # unbalanced! Only pop a trailing unit while doing so strictly reduces pragma weight.
             lifted_units: list[Item] = []
-            while preamble_items:
+            cur_end = preamble_items[-1].pragma if preamble_items else PragmaState()
+            while preamble_items and _pragma_weight(cur_end) > 0:
                 last = preamble_items[-1]
                 p_lines = _is_pure_pragma_unit(last.text)
                 if not p_lines:
                     break
-                # Check if all pragma lines in this trailing unit are stateful
-                tmp = PragmaState()
-                if all(_apply_pragma_line(tmp, pl)[1] for pl in p_lines):
+                prev_state = preamble_items[-2].pragma if len(preamble_items) >= 2 else PragmaState()
+                sim = prev_state
+                all_handled = True
+                for pl in p_lines:
+                    sim, handled = _apply_pragma_line(sim, pl)
+                    if not handled:
+                        all_handled = False
+                        break
+                if all_handled and _pragma_weight(prev_state) < _pragma_weight(cur_end):
                     lifted_units.append(preamble_items.pop())
+                    cur_end = prev_state
                 else:
                     break
-            # Recompute preamble_end_pragma without the lifted units
-            base = PragmaState()
-            for it in preamble_items:
-                plines = _is_pure_pragma_unit(it.text)
-                if plines:
-                    for pl in plines:
-                        base, _ = _apply_pragma_line(base, pl)
-            preamble_end_pragma = base
+            preamble_end_pragma = cur_end
             # Re-apply lifted units to pstate so the first function inherits them!
-            pstate = base
+            pstate = cur_end
             for it in reversed(lifted_units):
                 for pl in _is_pure_pragma_unit(it.text) or ():
                     pstate, _ = _apply_pragma_line(pstate, pl)
@@ -1495,8 +1592,9 @@ def emit_tu(
             cur_pragma = it.pragma
         out.append(it.text.strip("\n") + "\n")
 
-    # Reset any non-baseline pragmas at end of file (important for pushed stacks like warning/pack/seg)
-    end_lines = _emit_pragma_transition(cur_pragma, preamble_end_pragma)
+    # Always reset any active non-default pragmas to clean default state at EOF so implicit
+    # COMDATs emitted at EOF are never compiled under an unclosed pragma.
+    end_lines = _emit_pragma_transition(cur_pragma, PragmaState())
     if end_lines:
         out.append("\n")
         out.extend(end_lines)
@@ -1731,6 +1829,17 @@ def sort_one_file(
             status="verify_error",
             def_inversions_before=inv_before,
             reason="NONMATCHING marker count changed",
+            elapsed_s=time.monotonic() - t0,
+        )
+
+    # Hard safety invariant 3: zero unclosed stateful #pragmas at EOF
+    eof_pragma = check_eof_pragma_balance(new_text)
+    if eof_pragma != PragmaState():
+        return SortResult(
+            file=rel,
+            status="verify_error",
+            def_inversions_before=inv_before,
+            reason=f"unclosed #pragma state at EOF: {_format_pragma_state(eof_pragma)}",
             elapsed_s=time.monotonic() - t0,
         )
 

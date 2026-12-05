@@ -1,8 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GUTF8Util.h"
-
 #include "gfx/GRenderer.h"
-
 #include "gfx/GFxCharacter.h"
 #include "gfx/GFxShape.h"
 #include "gfx/GFxShapeCharacterDef.h"
@@ -13,17 +11,13 @@
 #include "gfx/Text/GFxTextDocView.h"
 #include "gfx/GFxTextFormat.h"
 #include "gfx/GFxAsBroadcaster.h"
-
 #include "gfx/GFxNumber.h"
 #include "gfx/GFxRectangle.h"
 #include "gfx/GFxMouse.h"
-
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxSprite.h"
-
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxLoadProcess.h"
-
 #include "gfx/GFxBitmapData.h"
 #include "gfx/GFxArray.h"
 #include "gfx/GFxIMEManager.h"
@@ -31,6 +25,207 @@
 #include "gfx/Text/GFxStyledText.h"
 #include "gfx/Text/GFxStyleSheet.h"
 #include <string.h>
+
+// FUNCTION: 0x0091FB70 GFxTextIMEStyle::SetElement
+
+// FUNCTION: 0x0091FC60 GFxCharacter::PropagateMouseEvent
+
+// FUNCTION: 0x0091FC70 GFxCharacter::PropagateKeyEvent
+
+GFxTextIMEStyle *GASTextFieldObject::GetIMECompositionStringStyles()
+{
+    if (pIMECompositionStringStyles)
+        return pIMECompositionStringStyles;
+    GASObject *protoVar = Get__proto__();
+    if (protoVar && protoVar->GetObjectType() == GASObject::Object_TextFieldASObject)
+    {
+        GASTextFieldObject *textprotoVar = static_cast<GASTextFieldObject *>(protoVar);
+        return textprotoVar->GetIMECompositionStringStyles();
+    }
+    return NULL;
+}
+
+void GASTextFieldObject::SetIMECompositionStringStyles(const GFxTextIMEStyle &imeStylesArg)
+{
+    if (!pIMECompositionStringStyles)
+        pIMECompositionStringStyles = new GFxTextIMEStyle(imeStylesArg);
+    else
+        *pIMECompositionStringStyles = imeStylesArg;
+}
+
+// FUNCTION: 0x0091FE90 GFxTextIMEStyle::operator=
+
+// FUNCTION: 0x0091FF20
+static GFxTextIMEStyle::Category GFx_StringToIMEStyleCategory(const GASString &categoryStrArg)
+{
+    GFxTextIMEStyle::Category catVar = GFxTextIMEStyle::SC_MaxNum;
+    if (categoryStrArg == "compositionSegment")
+        catVar = GFxTextIMEStyle::SC_CompositionSegment;
+    else if (categoryStrArg == "clauseSegment")
+        catVar = GFxTextIMEStyle::SC_ClauseSegment;
+    else if (categoryStrArg == "convertedSegment")
+        catVar = GFxTextIMEStyle::SC_ConvertedSegment;
+    else if (categoryStrArg == "phraseLengthAdj")
+        catVar = GFxTextIMEStyle::SC_PhraseLengthAdj;
+    else if (categoryStrArg == "lowConfSegment")
+        catVar = GFxTextIMEStyle::SC_LowConfSegment;
+    return catVar;
+}
+
+// FUNCTION: 0x0091FFB0
+void GFxTextClipboard::ReleaseStyledText()
+{
+    if (pStyledText)
+    {
+        pStyledText->Release();
+        pStyledText = NULL;
+    }
+}
+
+// FUNCTION: 0x0091FFD0
+void GFxTextClipboard::SetPlainText(const wchar_t *textArg, UPInt lenArg)
+{
+    PlainText.SetString(textArg, lenArg);
+    OnTextStore(PlainText.ToWStr(), PlainText.GetLength());
+}
+
+void GFxTextClipboard::SetText(const GFxString &strArg)
+{
+    ReleaseStyledText();
+    UPInt lenVar = strArg.GetLength();
+    PlainText.Resize(lenVar + 1);
+    GUTF8Util::DecodeString(PlainText.GetBuffer(), strArg.ToCStr(), (SPInt)lenVar);
+    OnTextStore(PlainText.ToWStr(), PlainText.GetLength());
+}
+
+// FUNCTION: 0x00920010
+void GFxTextClipboard::SetText(const wchar_t *textArg, UPInt lenArg)
+{
+    ReleaseStyledText();
+    SetPlainText(textArg, lenArg);
+}
+
+// FUNCTION: 0x00920040
+void GFxTextClipboard::SetStyledText(class GFxStyledText *styledTextArg)
+{
+    if (pStyledText)
+        pStyledText->Release();
+    pStyledText = styledTextArg;
+    if (pStyledText)
+        pStyledText->AddRef();
+}
+
+// FUNCTION: 0x00920070
+void GFxTextClipboard::SetTextAndStyledText(const wchar_t *textArg, UPInt lenArg, class GFxStyledText *styledTextArg)
+{
+    SetText(textArg, lenArg);
+    SetStyledText(styledTextArg);
+}
+
+const GFxWStringBuffer &GFxTextClipboard::GetText() const
+{
+    return PlainText;
+}
+
+// FUNCTION: 0x00920150 std::find_lower_bound<KeyMapEntryComparator>
+
+// FUNCTION: 0x009201A0 std::find_lower_bound<KeyCodeComparator>
+
+class GFxStyledText *GFxTextClipboard::GetStyledText() const
+{
+    return pStyledText;
+}
+
+namespace
+{
+struct KeyMapEntryComparator
+{
+    int Compare(const GFxTextKeyMap::KeyMapEntry &p1Arg, const GFxTextKeyMap::KeyMapEntry &p2Arg) const
+    {
+        return (int)p1Arg.KeyCode - (int)p2Arg.KeyCode;
+    }
+};
+
+struct KeyCodeComparator
+{
+    int Compare(const GFxTextKeyMap::KeyMapEntry &p1Arg, UInt keyCodeArg) const
+    {
+        return (int)p1Arg.KeyCode - (int)keyCodeArg;
+    }
+};
+
+} // namespace
+// The original calls this instantiation out of line (0x009261F0, instantiated in GFxEditTextCharacter.cpp);
+// garray_base::insert is GINLINE for
+// GFxButtonCharacterDef::Read (0x0096FAC0), which inlines it.
+template __declspec(noinline) void GTL::garray_base<
+    GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKeyMap::KeyMapEntry> >::insert(UPInt,
+                                                                                  const GFxTextKeyMap::KeyMapEntry &);
+
+// FUNCTION: 0x00920640 GFxTextDocView::DocumentListener::Editor_OnKey
+
+// FUNCTION: 0x00920720 GFxEditTextCharacterDef::GetResourceTypeCode
+
+// FUNCTION: 0x00922390 GASTextFieldObject::GetIMECompositionStringStyles
+
+// FUNCTION: 0x009223C0 GFxTextHighlightInfo::operator=
+
+// FUNCTION: 0x009228F0
+const GFxTextKeyMap::KeyMapEntry *GFxTextKeyMap::FindFirstEntry(UInt keyCodeArg) const
+{
+    UPInt iVar = GTL::find_lower_bound(Map, keyCodeArg, KeyCodeComparator());
+    if (iVar < Map.size() && Map[iVar].KeyCode == keyCodeArg)
+        return &Map[iVar];
+    return NULL;
+}
+
+GFxTextKeyMap *GFxTextKeyMap::InitMacKeyMap()
+{
+    return InitWindowsKeyMap();
+}
+
+#pragma inline_depth(0)
+void EmitCharacterPropagateEvents(GFxCharacter &character, const GFxEventId &event, int *keyMask)
+{
+    character.GFxCharacter::PropagateMouseEvent(event);
+    character.GFxCharacter::PropagateKeyEvent(event, keyMask);
+}
+
+UInt EmitTextDocumentListenerOnKey(GFxTextDocView::DocumentListener &listener, GFxTextEditorKit &editor, UInt keyCode)
+{
+    return listener.GFxTextDocView::DocumentListener::Editor_OnKey(editor, keyCode);
+}
+
+UInt EmitGFxEditTextCharacterDef_GetResourceTypeCode(const GFxEditTextCharacterDef &def)
+{
+    return def.GFxEditTextCharacterDef::GetResourceTypeCode();
+}
+
+#pragma inline_depth()
+// FUNCTION: 0x00922930
+const GFxTextKeyMap::KeyMapEntry *GFxTextKeyMap::FindNextEntry(const KeyMapEntry *curArg) const
+{
+    UPInt curIdxVar = curArg - &Map[0];
+    if (curIdxVar + 1 < Map.size() && Map[curIdxVar + 1].KeyCode == curArg->KeyCode)
+    {
+        return &Map[curIdxVar + 1];
+    }
+    return NULL;
+}
+
+// FUNCTION: 0x00922970
+const GFxTextKeyMap::KeyMapEntry *GFxTextKeyMap::Find(UInt keyCodeArg, const GFxSpecialKeysState &specKeysArg,
+                                                      KeyState stateArg) const
+{
+    const KeyMapEntry *pVar = FindFirstEntry(keyCodeArg);
+    while (pVar)
+    {
+        if (pVar->State == stateArg && (pVar->SpecKeysPressed & specKeysArg.States) == pVar->SpecKeysPressed)
+            return pVar;
+        pVar = FindNextEntry(pVar);
+    }
+    return NULL;
+}
 
 // FUNCTION: 0x009230A0
 void GFxEditTextCharacterDef::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg)
@@ -134,62 +329,6 @@ void GFxEditTextCharacterDef::InitEmptyTextDef()
     SetAAForReadability();
 }
 
-// FUNCTION: 0x0092BF00
-void GFxEditTextCharacter::OnFocus(FocusEventType event, GFxASCharacter *oldOrNewFocusCh, GFxFocusMovedType fmt)
-{
-    if (IsSelectable())
-    {
-        if (event == SetFocus)
-        {
-            if (!IsNoAutoSelection() && fmt != GFx_FocusMovedByMouse)
-                SetSelection(0, static_cast<SPInt>(pDocument->GetLength()));
-
-            if (pDocument->HasEditorKit())
-            {
-                pDocument->GetEditorKit()->OnSetFocus();
-                SetDirtyFlag();
-            }
-        }
-        else if (event == KillFocus && pDocument->HasEditorKit())
-        {
-            if (!DoesAlwaysShowSelection())
-                pDocument->GetEditorKit()->ClearSelection();
-
-            pDocument->GetEditorKit()->OnKillFocus();
-            SetDirtyFlag();
-        }
-    }
-
-    if (!IsReadOnly() || IsSelectable())
-    {
-        if (event == SetFocus)
-            ResetBlink(true, true);
-
-        GFxASCharacter::OnFocus(event, oldOrNewFocusCh, fmt);
-    }
-}
-
-GFxTextIMEStyle *GASTextFieldObject::GetIMECompositionStringStyles()
-{
-    if (pIMECompositionStringStyles)
-        return pIMECompositionStringStyles;
-    GASObject *protoVar = Get__proto__();
-    if (protoVar && protoVar->GetObjectType() == GASObject::Object_TextFieldASObject)
-    {
-        GASTextFieldObject *textprotoVar = static_cast<GASTextFieldObject *>(protoVar);
-        return textprotoVar->GetIMECompositionStringStyles();
-    }
-    return NULL;
-}
-
-void GASTextFieldObject::SetIMECompositionStringStyles(const GFxTextIMEStyle &imeStylesArg)
-{
-    if (!pIMECompositionStringStyles)
-        pIMECompositionStringStyles = new GFxTextIMEStyle(imeStylesArg);
-    else
-        *pIMECompositionStringStyles = imeStylesArg;
-}
-
 // FUNCTION: 0x00923FA0
 void GASTextFieldProto::MakeStyle(const GASFnCall &fnArg, const GFxTextHighlightInfo &hinfoArg)
 {
@@ -239,40 +378,6 @@ void GASTextFieldProto::MakeStyle(const GASFnCall &fnArg, const GFxTextHighlight
     fnArg.Result->SetAsObject(objVar);
 }
 
-// FUNCTION: 0x0091FF20
-static GFxTextIMEStyle::Category GFx_StringToIMEStyleCategory(const GASString &categoryStrArg)
-{
-    GFxTextIMEStyle::Category catVar = GFxTextIMEStyle::SC_MaxNum;
-    if (categoryStrArg == "compositionSegment")
-        catVar = GFxTextIMEStyle::SC_CompositionSegment;
-    else if (categoryStrArg == "clauseSegment")
-        catVar = GFxTextIMEStyle::SC_ClauseSegment;
-    else if (categoryStrArg == "convertedSegment")
-        catVar = GFxTextIMEStyle::SC_ConvertedSegment;
-    else if (categoryStrArg == "phraseLengthAdj")
-        catVar = GFxTextIMEStyle::SC_PhraseLengthAdj;
-    else if (categoryStrArg == "lowConfSegment")
-        catVar = GFxTextIMEStyle::SC_LowConfSegment;
-    return catVar;
-}
-
-// FUNCTION: 0x0091FFB0
-void GFxTextClipboard::ReleaseStyledText()
-{
-    if (pStyledText)
-    {
-        pStyledText->Release();
-        pStyledText = NULL;
-    }
-}
-
-// FUNCTION: 0x0091FFD0
-void GFxTextClipboard::SetPlainText(const wchar_t *textArg, UPInt lenArg)
-{
-    PlainText.SetString(textArg, lenArg);
-    OnTextStore(PlainText.ToWStr(), PlainText.GetLength());
-}
-
 // FUNCTION: 0x009241D0
 void GASTextFieldProto::GetIMECompositionStringStyle(const GASFnCall &fnArg)
 {
@@ -304,6 +409,10 @@ void GASTextFieldProto::GetIMECompositionStringStyle(const GASFnCall &fnArg)
         }
     }
 }
+
+// FUNCTION: 0x009243E0 std::garray<GFxTextKeyMap::KeyMapEntry>::resize_impl
+
+// FUNCTION: 0x00924DD0 GASTextFieldObject::SetIMECompositionStringStyles
 
 // FUNCTION: 0x00924E20
 void GASTextFieldProto::SetIMECompositionStringStyle(const GASFnCall &fnArg)
@@ -339,187 +448,6 @@ void GASTextFieldProto::SetIMECompositionStringStyle(const GASFnCall &fnArg)
         }
     }
 }
-
-void GFxTextClipboard::SetText(const GFxString &strArg)
-{
-    ReleaseStyledText();
-    UPInt lenVar = strArg.GetLength();
-    PlainText.Resize(lenVar + 1);
-    GUTF8Util::DecodeString(PlainText.GetBuffer(), strArg.ToCStr(), (SPInt)lenVar);
-    OnTextStore(PlainText.ToWStr(), PlainText.GetLength());
-}
-
-// FUNCTION: 0x00920010
-void GFxTextClipboard::SetText(const wchar_t *textArg, UPInt lenArg)
-{
-    ReleaseStyledText();
-    SetPlainText(textArg, lenArg);
-}
-
-const GFxWStringBuffer &GFxTextClipboard::GetText() const
-{
-    return PlainText;
-}
-
-// FUNCTION: 0x00920040
-void GFxTextClipboard::SetStyledText(class GFxStyledText *styledTextArg)
-{
-    if (pStyledText)
-        pStyledText->Release();
-    pStyledText = styledTextArg;
-    if (pStyledText)
-        pStyledText->AddRef();
-}
-
-// FUNCTION: 0x00920070
-void GFxTextClipboard::SetTextAndStyledText(const wchar_t *textArg, UPInt lenArg, class GFxStyledText *styledTextArg)
-{
-    SetText(textArg, lenArg);
-    SetStyledText(styledTextArg);
-}
-
-class GFxStyledText *GFxTextClipboard::GetStyledText() const
-{
-    return pStyledText;
-}
-
-namespace
-{
-struct KeyMapEntryComparator
-{
-    int Compare(const GFxTextKeyMap::KeyMapEntry &p1Arg, const GFxTextKeyMap::KeyMapEntry &p2Arg) const
-    {
-        return (int)p1Arg.KeyCode - (int)p2Arg.KeyCode;
-    }
-};
-
-struct KeyCodeComparator
-{
-    int Compare(const GFxTextKeyMap::KeyMapEntry &p1Arg, UInt keyCodeArg) const
-    {
-        return (int)p1Arg.KeyCode - (int)keyCodeArg;
-    }
-};
-} // namespace
-
-// The original calls this instantiation out of line (0x009261F0, instantiated in GFxEditTextCharacter.cpp);
-// garray_base::insert is GINLINE for
-// GFxButtonCharacterDef::Read (0x0096FAC0), which inlines it.
-template __declspec(noinline) void GTL::garray_base<
-    GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKeyMap::KeyMapEntry> >::insert(UPInt,
-                                                                                  const GFxTextKeyMap::KeyMapEntry &);
-
-// FUNCTION: 0x009228F0
-const GFxTextKeyMap::KeyMapEntry *GFxTextKeyMap::FindFirstEntry(UInt keyCodeArg) const
-{
-    UPInt iVar = GTL::find_lower_bound(Map, keyCodeArg, KeyCodeComparator());
-    if (iVar < Map.size() && Map[iVar].KeyCode == keyCodeArg)
-        return &Map[iVar];
-    return NULL;
-}
-
-// FUNCTION: 0x00922930
-const GFxTextKeyMap::KeyMapEntry *GFxTextKeyMap::FindNextEntry(const KeyMapEntry *curArg) const
-{
-    UPInt curIdxVar = curArg - &Map[0];
-    if (curIdxVar + 1 < Map.size() && Map[curIdxVar + 1].KeyCode == curArg->KeyCode)
-    {
-        return &Map[curIdxVar + 1];
-    }
-    return NULL;
-}
-
-// FUNCTION: 0x00922970
-const GFxTextKeyMap::KeyMapEntry *GFxTextKeyMap::Find(UInt keyCodeArg, const GFxSpecialKeysState &specKeysArg,
-                                                      KeyState stateArg) const
-{
-    const KeyMapEntry *pVar = FindFirstEntry(keyCodeArg);
-    while (pVar)
-    {
-        if (pVar->State == stateArg && (pVar->SpecKeysPressed & specKeysArg.States) == pVar->SpecKeysPressed)
-            return pVar;
-        pVar = FindNextEntry(pVar);
-    }
-    return NULL;
-}
-
-// FUNCTION: 0x00926AF0
-void GFxTextKeyMap::AddKeyEntry(const KeyMapEntry &keyMapEntryArg)
-{
-    UPInt iVar = GTL::find_lower_bound(Map, keyMapEntryArg, KeyMapEntryComparator());
-    Map.insert(iVar, keyMapEntryArg);
-}
-
-// FUNCTION: 0x00926B20
-GFxTextKeyMap *GFxTextKeyMap::InitWindowsKeyMap()
-{
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_EnterSelectionMode, GFxKey::Shift));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_LeaveSelectionMode, GFxKey::Shift, 0, State_Up));
-
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Up, GFxKey::Up));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Down, GFxKey::Down));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Left, GFxKey::Left));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Right, GFxKey::Right));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_PageUp, GFxKey::PageUp));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_PageDown, GFxKey::PageDown));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_LineHome, GFxKey::Home));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_LineEnd, GFxKey::End));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_PageHome, GFxKey::PageUp, GFxSpecialKeysState::Key_CtrlPressed));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_PageEnd, GFxKey::PageDown, GFxSpecialKeysState::Key_CtrlPressed));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_DocHome, GFxKey::Home, GFxSpecialKeysState::Key_CtrlPressed));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_DocEnd, GFxKey::End, GFxSpecialKeysState::Key_CtrlPressed));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Backspace, GFxKey::Backspace));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Delete, GFxKey::Delete));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Return, GFxKey::Return));
-
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Copy, GFxKey::C, GFxSpecialKeysState::Key_CtrlPressed));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Copy, GFxKey::Insert, GFxSpecialKeysState::Key_CtrlPressed));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Paste, GFxKey::V, GFxSpecialKeysState::Key_CtrlPressed));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Paste, GFxKey::Insert, GFxSpecialKeysState::Key_ShiftPressed));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Cut, GFxKey::X, GFxSpecialKeysState::Key_CtrlPressed));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Cut, GFxKey::Delete, GFxSpecialKeysState::Key_ShiftPressed));
-    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_SelectAll, GFxKey::A, GFxSpecialKeysState::Key_CtrlPressed));
-    return this;
-}
-
-GFxTextKeyMap *GFxTextKeyMap::InitMacKeyMap()
-{
-    return InitWindowsKeyMap();
-}
-
-// Keep the shared inline virtual functions available as out-of-line COMDATs.
-#pragma inline_depth(0)
-void EmitCharacterPropagateEvents(GFxCharacter &character, const GFxEventId &event, int *keyMask)
-{
-    character.GFxCharacter::PropagateMouseEvent(event);
-    character.GFxCharacter::PropagateKeyEvent(event, keyMask);
-}
-
-UInt EmitTextDocumentListenerOnKey(GFxTextDocView::DocumentListener &listener, GFxTextEditorKit &editor, UInt keyCode)
-{
-    return listener.GFxTextDocView::DocumentListener::Editor_OnKey(editor, keyCode);
-}
-UInt EmitGFxEditTextCharacterDef_GetResourceTypeCode(const GFxEditTextCharacterDef &def)
-{
-    return def.GFxEditTextCharacterDef::GetResourceTypeCode();
-}
-#pragma inline_depth()
-
-// FUNCTION: 0x0091FC60 GFxCharacter::PropagateMouseEvent
-// FUNCTION: 0x0091FC70 GFxCharacter::PropagateKeyEvent
-// FUNCTION: 0x00920640 GFxTextDocView::DocumentListener::Editor_OnKey
-// FUNCTION: 0x00920720 GFxEditTextCharacterDef::GetResourceTypeCode
-
-// FUNCTION: 0x00920150 std::find_lower_bound<KeyMapEntryComparator>
-// FUNCTION: 0x009201A0 std::find_lower_bound<KeyCodeComparator>
-// FUNCTION: 0x00922390 GASTextFieldObject::GetIMECompositionStringStyles
-// FUNCTION: 0x009243E0 std::garray<GFxTextKeyMap::KeyMapEntry>::resize_impl
-// FUNCTION: 0x00924DD0 GASTextFieldObject::SetIMECompositionStringStyles
-
-// FUNCTION: 0x009223C0 GFxTextHighlightInfo::operator=
-
-// FUNCTION: 0x0091FB70 GFxTextIMEStyle::SetElement
-// FUNCTION: 0x0091FE90 GFxTextIMEStyle::operator=
 
 // From src/ThirdParty_Scaleform/0x009256D0_FUN_009256D0.cpp
 // FUNCTION: 0x009256D0
@@ -600,7 +528,6 @@ void GFxEditTextCharacter::GetInitialFormats(GFxTextFormat *ptextFmt, GFxTextPar
 }
 
 extern "C" void _ReadWriteBarrier(void);
-#pragma intrinsic(_ReadWriteBarrier)
 
 namespace
 {
@@ -639,9 +566,9 @@ __forceinline bool FindUrlRange(GRangeData<GFxEditTextCharacter::CSSHolder::UrlZ
     } while (i < count);
     return false;
 }
-#pragma inline_depth()
-} // namespace
 
+} // namespace
+#pragma inline_depth()
 // From src/ThirdParty_Scaleform/0x00925E10_FUN_00925E10.cpp
 // FUNCTION: 0x00925E10
 void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const GRange *pair) throw()
@@ -804,6 +731,51 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
     }
 }
 
+// FUNCTION: 0x00926AF0
+void GFxTextKeyMap::AddKeyEntry(const KeyMapEntry &keyMapEntryArg)
+{
+    UPInt iVar = GTL::find_lower_bound(Map, keyMapEntryArg, KeyMapEntryComparator());
+    Map.insert(iVar, keyMapEntryArg);
+}
+
+// FUNCTION: 0x00926B20
+GFxTextKeyMap *GFxTextKeyMap::InitWindowsKeyMap()
+{
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_EnterSelectionMode, GFxKey::Shift));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_LeaveSelectionMode, GFxKey::Shift, 0, State_Up));
+
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Up, GFxKey::Up));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Down, GFxKey::Down));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Left, GFxKey::Left));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Right, GFxKey::Right));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_PageUp, GFxKey::PageUp));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_PageDown, GFxKey::PageDown));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_LineHome, GFxKey::Home));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_LineEnd, GFxKey::End));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_PageHome, GFxKey::PageUp, GFxSpecialKeysState::Key_CtrlPressed));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_PageEnd, GFxKey::PageDown, GFxSpecialKeysState::Key_CtrlPressed));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_DocHome, GFxKey::Home, GFxSpecialKeysState::Key_CtrlPressed));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_DocEnd, GFxKey::End, GFxSpecialKeysState::Key_CtrlPressed));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Backspace, GFxKey::Backspace));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Delete, GFxKey::Delete));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Return, GFxKey::Return));
+
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Copy, GFxKey::C, GFxSpecialKeysState::Key_CtrlPressed));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Copy, GFxKey::Insert, GFxSpecialKeysState::Key_CtrlPressed));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Paste, GFxKey::V, GFxSpecialKeysState::Key_CtrlPressed));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Paste, GFxKey::Insert, GFxSpecialKeysState::Key_ShiftPressed));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Cut, GFxKey::X, GFxSpecialKeysState::Key_CtrlPressed));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_Cut, GFxKey::Delete, GFxSpecialKeysState::Key_ShiftPressed));
+    AddKeyEntry(GFxTextKeyMap::KeyMapEntry(KeyAct_SelectAll, GFxKey::A, GFxSpecialKeysState::Key_CtrlPressed));
+    return this;
+}
+
+#pragma intrinsic(_ReadWriteBarrier)
+
+// FUNCTION: 0x009270F0 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::InsertBefore
+template void GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::InsertBefore(
+    const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);
+
 template __declspec(noinline) void GTL::garray_base<
     GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>,
     GTL::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> > >::
@@ -812,15 +784,6 @@ template __declspec(noinline) void GTL::garray_base<
 // From src/ThirdParty_Scaleform/0x00927110_FUN_00927110.cpp
 // FUNCTION: 0x00927110 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::InsertAfter
 template void GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::InsertAfter(
-    const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);
-
-template <>
-void GTL::garray_base<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>,
-                      GTL::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> > >::
-    insert(UPInt, const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);
-
-// FUNCTION: 0x009270F0 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::InsertBefore
-template void GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::InsertBefore(
     const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);
 
 // From src/ThirdParty_Scaleform/0x009287F0_FUN_009287F0.cpp
@@ -885,5 +848,40 @@ void GFxEditTextCharacter::FUN_009287F0()
             if (copied)
                 copied->Release();
         }
+    }
+}
+
+// FUNCTION: 0x0092BF00
+void GFxEditTextCharacter::OnFocus(FocusEventType event, GFxASCharacter *oldOrNewFocusCh, GFxFocusMovedType fmt)
+{
+    if (IsSelectable())
+    {
+        if (event == SetFocus)
+        {
+            if (!IsNoAutoSelection() && fmt != GFx_FocusMovedByMouse)
+                SetSelection(0, static_cast<SPInt>(pDocument->GetLength()));
+
+            if (pDocument->HasEditorKit())
+            {
+                pDocument->GetEditorKit()->OnSetFocus();
+                SetDirtyFlag();
+            }
+        }
+        else if (event == KillFocus && pDocument->HasEditorKit())
+        {
+            if (!DoesAlwaysShowSelection())
+                pDocument->GetEditorKit()->ClearSelection();
+
+            pDocument->GetEditorKit()->OnKillFocus();
+            SetDirtyFlag();
+        }
+    }
+
+    if (!IsReadOnly() || IsSelectable())
+    {
+        if (event == SetFocus)
+            ResetBlink(true, true);
+
+        GFxASCharacter::OnFocus(event, oldOrNewFocusCh, fmt);
     }
 }

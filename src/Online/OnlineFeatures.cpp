@@ -8,8 +8,7 @@ namespace ECResMan
 {
 class ErfSource;
 
-}
-
+} // namespace ECResMan
 #include "OnlineFeatures.h"
 #include "OfferManager.h"
 #include "ContentManager.h"
@@ -95,6 +94,7 @@ template <> inline short SmartData::Attribute<short, SmartData::NoMemberLookup>:
 template <> ECBase::ECString SmartData::Attribute<short, SmartData::NoMemberLookup>::GetText();
 
 class AbilityInstance;
+
 template <> ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText();
 
 extern CClientExoApp *g_clientExoApp;
@@ -151,8 +151,7 @@ namespace DateTimeLocalization
 {
 void __cdecl FormatDate(unsigned __int64 time, void *outString);
 
-}
-
+} // namespace DateTimeLocalization
 template <> inline ECBase::ECDynArray<Online::DatedRecord>::~ECDynArray()
 {
 }
@@ -183,8 +182,7 @@ namespace ECResMan
 {
 void __cdecl ReloadChangedResources(bool flag);
 
-}
-
+} // namespace ECResMan
 #define LOG(line, ...)                                                                                                 \
     if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
     ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", line, 14, __VA_ARGS__)
@@ -279,7 +277,7 @@ namespace Data
 {
 float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset);
 
-}
+} // namespace Data
 
 namespace Gff4
 {
@@ -292,7 +290,6 @@ void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
 unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 
 } // namespace Gff4
-
 template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
 
 #include "Math/PointUA4f.h"
@@ -347,7 +344,6 @@ int __fastcall DefineSaveprofileOfferStruct(void *context, void *, RootedFile *f
 void __cdecl SwapMatrix4x4fArray(void *data, int count);
 
 } // namespace Gff4
-
 static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
 {
     t.AddField(id, Gff4::FieldType(value));
@@ -444,6 +440,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // Defined out of line in src/Core/ECDynArrayInstantiations.cpp (0x00478140).
 template <> void *ECBase::ECDynArray<AddInItem>::At(unsigned int);
+
 #include <stddef.h>
 #include "AddInRecord.h"
 #include "XMLParser2/XMLAttributes.h"
@@ -452,7 +449,7 @@ namespace Online
 {
 void __cdecl ParseReleaseDate(ECBase::ECString &);
 
-}
+} // namespace Online
 
 namespace
 {
@@ -490,8 +487,7 @@ namespace DateTimeLocalization
 {
 void __cdecl FormatDate(unsigned long long time, ECBase::ECString &outString);
 
-}
-
+} // namespace DateTimeLocalization
 #include "ECFileAccess/ImageTextInfo.h"
 
 namespace Online
@@ -506,7 +502,6 @@ class XMLAttributesPair
 };
 
 } // namespace Online
-
 #include "Online/DatedRecord.h"
 #include "AddInItemPriorityLess.h"
 
@@ -521,7 +516,6 @@ template <class T> struct VectorLayout
 #include "Online/TextTable.h"
 #include <map>
 #include "Online/NameValueMap.h"
-
 #include <sstream>
 #include "SetCameraPresetMessage.h"
 #include "OnMinimapScaleChangedMessage.h"
@@ -817,14 +811,12 @@ Online::EntitlementInfo::EntitlementInfo()
 // FUNCTION: 0x004741E0 Online::EntitlementInfo::~EntitlementInfo
 
 #pragma inline_depth(0)
-
 void dao_emit_EntitlementInfo_dtor(Online::EntitlementInfo *p)
 {
     p->~EntitlementInfo();
 }
 
 #pragma inline_depth()
-
 // From src/Resources/0x00474240_StringTable_GetStringAtOffset.cpp
 // FUNCTION: 0x00474240
 ECBase::ECString __cdecl StringTable::GetStringAtOffset(void *blob, int offset)
@@ -1068,7 +1060,6 @@ class WriteEmptyFields
 };
 
 } // namespace
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -1144,15 +1135,76 @@ void ReConnectMessage::InitType()
     }
 }
 
+// folded in the exe with Core::ListQueue<?>::PopFront (0x005671E0)
+template <> inline __declspec(noinline) void *Core::ListQueue<void *>::PopFront() throw()
+{
+    if (!this->empty())
+    {
+        void *value = this->std::list<void *>::front();
+        this->erase(this->begin());
+        return value;
+    }
+    return defaultValue;
+}
+
+// The getter (0x00478290, one folded body) is out of line; defined after Update,
+// so Update calls it with the standard convention but knows it only reads.
+template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
+{
+    return value;
+}
+
+template <> ECBase::ECDynArray<OnlineRec84>::ECDynArray(unsigned int count);
+
+template <> inline std::basic_string<wchar_t>::~basic_string()
+{
+    _Tidy(true);
+}
+
+namespace SmartData
+{
+template <class T> inline __declspec(noinline) void ValueToString(T *value, ECBase::ECString *outString)
+{
+    std::wstringstream stream;
+    stream << *value;
+    outString->Assign(stream.str().c_str());
+}
+
+} // namespace SmartData
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<short, SmartData::NoMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    short value = Get();
+    SmartData::ValueToString<short>(&value, &result);
+    return result;
+}
+
+template <> ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText();
+
+// Out of line in the exe for these elements (0x005B74E0, 0x00478240,
+// 0x004782A0).
+template <> void *ECBase::ECDynArray<int>::At(unsigned int n);
+
+// FUNCTION: 0x00474500
+// Inline linkage keeps VC8 from propagating the callee's register usage into
+// RegisterClass 0x0048D4B0.
+inline __declspec(noinline) Messages::ClassInfo *OnlineFeatures::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+}
+
 namespace ATL
 {
+__declspec(noreturn) void __cdecl AtlThrowImpl(int hr);
+
+__declspec(noreturn) void __cdecl AtlThrowImpl(int hr);
+
 // FUNCTION: 0x00474560
 __declspec(noreturn) void __cdecl AtlThrowImpl(int hr)
 {
     throw CAtlException(hr);
 }
-
-__declspec(noreturn) void __cdecl AtlThrowImpl(int hr);
 
 // FUNCTION: 0x00474580
 void __cdecl AtlThrowLastWin32(void)
@@ -1168,7 +1220,6 @@ void __cdecl AtlThrowLastWin32(void)
 }
 
 } // namespace ATL
-
 // FUNCTION: 0x004745A0
 PopupData::PopupData()
 {
@@ -1441,6 +1492,10 @@ ECBase::ECString OnlineFeatures::GetOnlineToken()
     return tok;
 }
 
+extern const unsigned int DAT_00AF0F9C;
+
+extern const unsigned int DAT_00B0577C;
+
 // FUNCTION: 0x00474DD0
 void OnlineFeatures::ApplyAddInChanges(int unused)
 {
@@ -1448,10 +1503,6 @@ void OnlineFeatures::ApplyAddInChanges(int unused)
     AddInsManager *mgr = game->GetAddInManager();
     mgr->ApplyChanges();
 }
-
-extern const unsigned int DAT_00AF0F9C;
-
-extern const unsigned int DAT_00B0577C;
 
 // FUNCTION: 0x00474E10
 inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
@@ -1475,13 +1526,6 @@ void dao_emit_HttpRecord_specials(Online::HttpRecord *dst, const Online::HttpRec
     dst->~HttpRecord();
 }
 
-// FUNCTION: 0x00475170 Online::EntitlementInfo::EntitlementInfo
-
-void dao_emit_EntitlementInfo_copy(Online::EntitlementInfo *dst, const Online::EntitlementInfo *src)
-{
-    new (dst) Online::EntitlementInfo(*src);
-}
-
 namespace
 {
 typedef OnlineFeatures::Achievement AchievementT;
@@ -1495,6 +1539,12 @@ typedef std::_Nonscalar_ptr_iterator_tag NonscalarTag;
 typedef std::_Range_checked_iterator_tag CheckedTag;
 
 } // namespace
+// FUNCTION: 0x00475170 Online::EntitlementInfo::EntitlementInfo
+
+void dao_emit_EntitlementInfo_copy(Online::EntitlementInfo *dst, const Online::EntitlementInfo *src)
+{
+    new (dst) Online::EntitlementInfo(*src);
+}
 
 // FUNCTION: 0x004752A0 std::_Allocate<OnlineRec84>
 template OnlineRec84 *std::_Allocate<OnlineRec84>(unsigned int, OnlineRec84 *);
@@ -1597,24 +1647,6 @@ void *ReConnectMessage::GetName()
 {
     static ECBase::ECString s_name(L"ReConnectMessage");
     return &s_name;
-}
-
-// FUNCTION: 0x00475A60
-void OnlineFeatures::SaveTermsOfService(void *text)
-{
-    ECBase::ECString full =
-        ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"OPTIONS")) + L"TOS.txt";
-    ECFileAccess::FileAccess *file =
-        new ECFileAccess::FileAccess(ECFileAccess::Aliases::Get()->Path(full), DAT_00AF0440, DAT_00AF0454, 2);
-    if (file != 0)
-    {
-        if (file->handle != INVALID_HANDLE_VALUE)
-        {
-            ECBase::ECString data((const char *)text);
-            file->Write(text, data.size(), 1);
-        }
-        delete file;
-    }
 }
 
 namespace
@@ -1760,6 +1792,23 @@ struct FeslErrorEntry
 };
 
 } // namespace
+// FUNCTION: 0x00475A60
+void OnlineFeatures::SaveTermsOfService(void *text)
+{
+    ECBase::ECString full =
+        ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"OPTIONS")) + L"TOS.txt";
+    ECFileAccess::FileAccess *file =
+        new ECFileAccess::FileAccess(ECFileAccess::Aliases::Get()->Path(full), DAT_00AF0440, DAT_00AF0454, 2);
+    if (file != 0)
+    {
+        if (file->handle != INVALID_HANDLE_VALUE)
+        {
+            ECBase::ECString data((const char *)text);
+            file->Write(text, data.size(), 1);
+        }
+        delete file;
+    }
+}
 
 // FUNCTION: 0x00475BF0
 ECBase::ECString OnlineFeatures::GetFeslErrorText(int code, int count, void *entries)
@@ -2592,6 +2641,8 @@ void OnlineFeatures::ApplyOnlineOptions()
     BeginReconnect();
 }
 
+class Command;
+
 // FUNCTION: 0x004796B0
 bool __fastcall OpenWebPage(OnlineFeatures *, ECBase::ECString url)
 {
@@ -2609,20 +2660,6 @@ bool __fastcall OpenWebPage(OnlineFeatures *, ECBase::ECString url)
     }
     return false;
 }
-
-// folded in the exe with Core::ListQueue<?>::PopFront (0x005671E0)
-template <> inline __declspec(noinline) void *Core::ListQueue<void *>::PopFront() throw()
-{
-    if (!this->empty())
-    {
-        void *value = this->std::list<void *>::front();
-        this->erase(this->begin());
-        return value;
-    }
-    return defaultValue;
-}
-
-class Command;
 
 // From src/Resources/0x00479960_Gff4_BlockRef_GetStringById.cpp
 // FUNCTION: 0x00479960
@@ -2674,16 +2711,6 @@ unsigned int Gff4::Block::ReadUint32Checked(unsigned int offset, TypeWord typeWo
     return 0;
 }
 
-// FUNCTION: 0x00479AB0
-unsigned char Gff4::Block::ReadByteChecked(unsigned int offset, TypeWord typeWord)
-{
-    if (offset + 1 <= this->size)
-    {
-        return ReadByte(this, offset);
-    }
-    return 0;
-}
-
 struct BlockChildMap : Map<unsigned int, Gff4::Block *>
 {
     __declspec(noinline) void BeginInto(Iterator &first) const;
@@ -2706,6 +2733,16 @@ template <class I> static __forceinline void AssignBlockMapIterator(I &dst, cons
 {
     dst.it = src.it;
     dst.valid = src.valid;
+}
+
+// FUNCTION: 0x00479AB0
+unsigned char Gff4::Block::ReadByteChecked(unsigned int offset, TypeWord typeWord)
+{
+    if (offset + 1 <= this->size)
+    {
+        return ReadByte(this, offset);
+    }
+    return 0;
 }
 
 // FUNCTION: 0x00479AD0
@@ -2854,6 +2891,11 @@ unsigned char OnlineFeatures::HasAchievementByIndex(unsigned int index)
     return 0;
 }
 
+static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
+{
+    s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
+}
+
 // FUNCTION: 0x0047A610
 unsigned char OnlineFeatures::HasAchievementByName(const ECBase::ECString &name)
 {
@@ -2863,11 +2905,6 @@ unsigned char OnlineFeatures::HasAchievementByName(const ECBase::ECString &name)
             return vec6EF0[i].isUnlocked;
     }
     return 0;
-}
-
-static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
-{
-    s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
 
 // FUNCTION: 0x0047A700
@@ -3294,6 +3331,8 @@ bool OnlineFeatures::BindDefaultProfileToAccount(ECBase::ECString *name)
     return false;
 }
 
+void dao_emit_BlockRef_comdats(Gff4::BlockRef *r, unsigned int id, void *v);
+
 // FUNCTION: 0x0047C410
 bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name)
 {
@@ -3370,8 +3409,6 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
     return false;
 }
 
-void dao_emit_BlockRef_comdats(Gff4::BlockRef *r, unsigned int id, void *v);
-
 // From src/Resources/0x0047C8E0_Gff4_BlockRef_GetRawDword.cpp
 // FUNCTION: 0x0047C8E0
 unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, unsigned int *defaultValue)
@@ -3385,19 +3422,6 @@ unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, unsigned int *def
                                         reinterpret_cast<const TypeWord &>(field->typeWord));
     }
     return *defaultValue;
-}
-
-// From src/Resources/0x0047C940_Gff4_BlockRef_GetListElementByte.cpp
-// FUNCTION: 0x0047C940
-unsigned char Gff4::BlockRef::GetListElementByte(int index)
-{
-    Gff4::Block *child = 0;
-    if (block->FindChild(blockOffset, &child))
-    {
-        unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
-        return child->ReadByteChecked(size * index + 4, TypeWord(offset));
-    }
-    return 0;
 }
 
 namespace
@@ -3623,7 +3647,6 @@ static __forceinline void CopyNarrowText(char *dst, const char *src)
 
 #pragma warning(push)
 #pragma warning(disable : 4291)
-
 struct TelemetryString
 {
     char storage[sizeof(ECBase::ECString)];
@@ -3662,7 +3685,6 @@ struct TelemetryString
 };
 
 #pragma warning(pop)
-
 struct AchievementLess
 {
     bool operator()(OnlineFeatures::Achievement *a, OnlineFeatures::Achievement *b) const
@@ -3674,6 +3696,18 @@ struct AchievementLess
 };
 
 } // namespace
+// From src/Resources/0x0047C940_Gff4_BlockRef_GetListElementByte.cpp
+// FUNCTION: 0x0047C940
+unsigned char Gff4::BlockRef::GetListElementByte(int index)
+{
+    Gff4::Block *child = 0;
+    if (block->FindChild(blockOffset, &child))
+    {
+        unsigned int size = block->file->GetTypeSizeFwd(TypeWord(offset));
+        return child->ReadByteChecked(size * index + 4, TypeWord(offset));
+    }
+    return 0;
+}
 
 // FUNCTION: 0x0047D3B0
 void OnlineFeatures::RequestTermsOfService()
@@ -3744,6 +3778,38 @@ void OnlineFeatures::SendOnlineTelemetry(int category, int event, ECBase::ECStri
     }
 }
 
+// From src/Online/0x0047DAC0_OnlineFeatures_UnlockAchievementByIndex.cpp
+// The pool char string's and the name's words, read inline (the function is
+// compiled with inlining off so the narrowed copy's destructor stays out of
+// line, 0x004013F0)
+struct NarrowAccess : ECBase::PoolCharString
+{
+    using ECBase::PoolCharString::_Bx;
+    using ECBase::PoolCharString::_Myres;
+};
+
+struct WideAccess : ECBase::ECString
+{
+    using ECBase::ECString::_Mysize;
+};
+
+static __forceinline void CopyNarrow(char (&buffer)[32], const ECBase::PoolCharString &value)
+{
+    const NarrowAccess *s = (const NarrowAccess *)&value;
+    const char *src;
+    if (s->_Myres >= 16)
+        src = s->_Bx._Ptr;
+    else
+        src = s->_Bx._Buf;
+    char *dst = buffer;
+    char c;
+    do
+    {
+        c = *src++;
+        *dst++ = c;
+    } while (c);
+}
+
 // FUNCTION: 0x0047D7C0
 unsigned char OnlineFeatures::UnlockAchievementByName(const ECBase::ECString &name)
 {
@@ -3777,38 +3843,6 @@ unsigned char OnlineFeatures::UnlockAchievementByName(const ECBase::ECString &na
     }
 }
 
-// From src/Online/0x0047DAC0_OnlineFeatures_UnlockAchievementByIndex.cpp
-// The pool char string's and the name's words, read inline (the function is
-// compiled with inlining off so the narrowed copy's destructor stays out of
-// line, 0x004013F0)
-struct NarrowAccess : ECBase::PoolCharString
-{
-    using ECBase::PoolCharString::_Bx;
-    using ECBase::PoolCharString::_Myres;
-};
-
-struct WideAccess : ECBase::ECString
-{
-    using ECBase::ECString::_Mysize;
-};
-
-static __forceinline void CopyNarrow(char (&buffer)[32], const ECBase::PoolCharString &value)
-{
-    const NarrowAccess *s = (const NarrowAccess *)&value;
-    const char *src;
-    if (s->_Myres >= 16)
-        src = s->_Bx._Ptr;
-    else
-        src = s->_Bx._Buf;
-    char *dst = buffer;
-    char c;
-    do
-    {
-        c = *src++;
-        *dst++ = c;
-    } while (c);
-}
-
 #pragma inline_depth(0)
 // FUNCTION: 0x0047DAC0
 unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
@@ -3837,8 +3871,8 @@ unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
     }
     return 0;
 }
-#pragma inline_depth()
 
+#pragma inline_depth()
 // FUNCTION: 0x0047DC60
 void OnlineFeatures::MergeOnlineAchievements()
 {
@@ -4746,13 +4780,6 @@ unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess *file, in
 // FUNCTION: 0x00481B20 std::vector<PrereqItem>::_Ucopy
 template PrereqItem *std::vector<PrereqItem>::_Ucopy<PrereqItem *>(PrereqItem *, PrereqItem *, PrereqItem *);
 
-// DADM's destructor, inline in ~OnlineFeatures after this file's out-of-line container members;
-// its out-of-line copy is for the constructors' unwinding.
-// FUNCTION: 0x00481CF0 DADM::~DADM
-__forceinline DADM::~DADM() throw()
-{
-}
-
 #ifdef DeleteFile
 #undef DeleteFile
 #endif
@@ -4763,6 +4790,12 @@ namespace ECFileAccess
 {
 bool __cdecl DeleteFile(const ECBase::ECString &path);
 
+} // namespace ECFileAccess
+// DADM's destructor, inline in ~OnlineFeatures after this file's out-of-line container members;
+// its out-of-line copy is for the constructors' unwinding.
+// FUNCTION: 0x00481CF0 DADM::~DADM
+__forceinline DADM::~DADM() throw()
+{
 }
 
 // FUNCTION: 0x00481D30
@@ -4844,13 +4877,6 @@ Online::XMLAttributesPair::~XMLAttributesPair()
 {
 }
 
-// The getter (0x00478290, one folded body) is out of line; defined after Update,
-// so Update calls it with the standard convention but knows it only reads.
-template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
-{
-    return value;
-}
-
 // From src/Resources/0x00484B40_ECFileAccess_ImageTextInfo_ImageTextInfo.cpp
 // FUNCTION: 0x00484B40
 ECFileAccess::ImageTextInfo::ImageTextInfo(ECBase::ECString value)
@@ -4858,13 +4884,13 @@ ECFileAccess::ImageTextInfo::ImageTextInfo(ECBase::ECString value)
     defaultValue = value;
 }
 
+typedef Online::StringMap::_Mybase NameValueHash;
+
 // From src/Resources/0x00484BF0_ECFileAccess_ImageTextInfo_ImageTextInfo.cpp
 // FUNCTION: 0x00484BF0
 ECFileAccess::ImageTextInfo::~ImageTextInfo()
 {
 }
-
-typedef Online::StringMap::_Mybase NameValueHash;
 
 // FUNCTION: 0x00484C80 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,ECBase::ECString,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,ECBase::ECString> >,0> >::_Hash
 template __declspec(noinline) NameValueHash::_Hash(const Online::StringMap::key_compare &,
@@ -5251,6 +5277,11 @@ void OnlineFeatures::OnAuthFailed(int a, int b, int c)
     }
 }
 
+static __forceinline void DiscardNarrow(const ECBase::ECString &msg)
+{
+    msg.ToNarrow();
+}
+
 // From src/Online/0x00486A90_Online_DatedRecord_DatedRecord.cpp
 // FUNCTION: 0x00486A90
 namespace Online
@@ -5259,11 +5290,6 @@ DatedRecord::DatedRecord() : imageTextInfo(ECBase::ECString())
 {
 }
 } // namespace Online
-
-static __forceinline void DiscardNarrow(const ECBase::ECString &msg)
-{
-    msg.ToNarrow();
-}
 
 // FUNCTION: 0x00486B80
 __declspec(noinline) void OnlineFeatures::InitializeOfflineAchievements()
@@ -5403,6 +5429,8 @@ __declspec(noinline) void OnlineFeatures::InitializeOfflineAchievements()
 
 namespace Gff4
 {
+// Retain the original nontrivial value-copy calling convention.
+
 // FUNCTION: 0x00487570
 void __fastcall DefineSaveprofileAddinStructFields(void *context, SaveprofileTemplateArg builder,
                                                    SaveprofileFileArg file)
@@ -5413,8 +5441,6 @@ void __fastcall DefineSaveprofileAddinStructFields(void *context, SaveprofileTem
     builder.builder->AddField(Gff4::FieldId::SaveprofileContentEnabled, Gff4::FieldType(kFieldTypeUint8));
     builder.builder->AddField(Gff4::FieldId::SaveprofileContentShown, Gff4::FieldType(kFieldTypeUint8));
 }
-
-// Retain the original nontrivial value-copy calling convention.
 
 // FUNCTION: 0x004875F0
 void __fastcall DefineSaveprofileAddinTokenStructFields(void *context, SaveprofileTemplateArg builder,
@@ -5434,6 +5460,12 @@ void __fastcall DefineSaveprofileOfferStructFields(void *context, SaveprofileTem
     builder.builder->AddField(Gff4::FieldId::SaveprofileContentShown, FieldType(kFieldTypeUint8));
 }
 
+namespace
+{
+// Preserve the original argument construction ABI using the verified field
+// value.
+
+}
 // FUNCTION: 0x00487670
 int __fastcall DefineSaveprofileProfileStructFields(void *context, SaveprofileTemplateArg builder,
                                                     SaveprofileFileArg file)
@@ -5441,13 +5473,6 @@ int __fastcall DefineSaveprofileProfileStructFields(void *context, SaveprofileTe
     builder.builder->AddField(Gff4::FieldId::SaveprofileAccountName, Gff4::FieldType(kFieldTypeString));
     builder.builder->AddField(Gff4::FieldId::SaveprofileLocalAchievementData, Gff4::FieldType(0x80000000));
     return file.file->AddTemplate(builder.builder);
-}
-
-namespace
-{
-// Preserve the original argument construction ABI using the verified field
-// value.
-
 }
 
 // FUNCTION: 0x004876B0
@@ -5461,30 +5486,6 @@ void __fastcall DefineSaveprofileAchievementStructFields(void *context, Saveprof
     builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementDate, Gff4::FieldType(kFieldTypeString));
 }
 
-} // namespace Gff4
-
-// FUNCTION: 0x00487730
-void __cdecl OnlineFeatures::OnGameRecordCallback(void *response, void *owner)
-{
-    OnlineFeatures *self = (OnlineFeatures *)owner;
-    if (response != 0)
-    {
-        if (!static_cast<Fesl::TxnPacket *>(response)->HasError())
-        {
-            Fesl::GameRecord obj;
-            obj.Read(static_cast<Fesl::TxnPacket *>(response));
-            GameRecordHalf first;
-            GameRecordHalf second;
-            memcpy(&first, obj.sessionId, sizeof(first));
-            memcpy(&second, obj.gameId, sizeof(second));
-            int value = obj.state;
-            self->QueueGameRecord(&first, &second, &value);
-        }
-    }
-}
-
-namespace Gff4
-{
 struct FileArgument
 {
     Gff4::RootedFile *file;
@@ -5536,14 +5537,24 @@ class FeslLogoutTarget
 };
 
 } // namespace
-
-// FUNCTION: 0x004877D0
-ECBase::ECString OnlineFeatures::GetResultText(int key)
+// FUNCTION: 0x00487730
+void __cdecl OnlineFeatures::OnGameRecordCallback(void *response, void *owner)
 {
-    ECBase::ECString &s = textTable.entries[(unsigned int)key];
-    if (s != (const wchar_t *)0)
-        return textTable.entries[(unsigned int)key];
-    return textTable.entries[0];
+    OnlineFeatures *self = (OnlineFeatures *)owner;
+    if (response != 0)
+    {
+        if (!static_cast<Fesl::TxnPacket *>(response)->HasError())
+        {
+            Fesl::GameRecord obj;
+            obj.Read(static_cast<Fesl::TxnPacket *>(response));
+            GameRecordHalf first;
+            GameRecordHalf second;
+            memcpy(&first, obj.sessionId, sizeof(first));
+            memcpy(&second, obj.gameId, sizeof(second));
+            int value = obj.state;
+            self->QueueGameRecord(&first, &second, &value);
+        }
+    }
 }
 
 // The obfuscated built-in passwords of the DLC archives, one per content id (100..150). Their bytes are not in the
@@ -5653,6 +5664,15 @@ static __forceinline wchar_t &PasswordCharAt(ECBase::ECString &s, unsigned int i
     if (i <= s.size())
         return s[i];
     return s[s.size()];
+}
+
+// FUNCTION: 0x004877D0
+ECBase::ECString OnlineFeatures::GetResultText(int key)
+{
+    ECBase::ECString &s = textTable.entries[(unsigned int)key];
+    if (s != (const wchar_t *)0)
+        return textTable.entries[(unsigned int)key];
+    return textTable.entries[0];
 }
 
 // FUNCTION: 0x00487840
@@ -5853,21 +5873,27 @@ void OnlineFeatures::UnlockPendingErfSources()
     }
 }
 
+// Preserve the calls made by the executable's VC8 hash_map subscript.
+template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(
+    const unsigned int &);
+
+template __declspec(noinline) std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
+    const MessageFactoryEntries::value_type &);
+
 // FUNCTION: 0x00488930
 Online::TextTable::TextTable(ECBase::ECString s)
 {
     text = s;
 }
 
-// Preserve the calls made by the executable's VC8 hash_map subscript.
-template __declspec(noinline) MessageFactoryEntries::iterator MessageFactoryEntries::_Mybase::lower_bound(
-    const unsigned int &);
-template __declspec(noinline) std::pair<MessageFactoryEntries::iterator, bool> MessageFactoryEntries::_Mybase::insert(
-    const MessageFactoryEntries::value_type &);
-
 // FUNCTION: 0x00488AC0 stdext::hash_map<unsigned int, Messages::MessageFactoryEntry>::operator[]
 template __declspec(noinline) Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
 
+namespace Gff4
+{
+unsigned int GetPrimitiveSize(unsigned int type);
+
+} // namespace Gff4
 // FUNCTION: 0x00488CF0
 void OnlineFeatures::ProcessHttpResponses()
 {
@@ -5945,12 +5971,6 @@ void OnlineFeatures::ProcessHttpResponses()
     }
 }
 
-namespace Gff4
-{
-unsigned int GetPrimitiveSize(unsigned int type);
-
-}
-
 // FUNCTION: 0x00488F80
 int __fastcall Gff4::DefineSaveprofileAddinStruct(void *context, void *, RootedFile *file)
 {
@@ -6002,11 +6022,6 @@ void __cdecl ParseBoolFromWString(void *text, bool *out)
     stream >> *out;
 }
 
-template <> inline std::basic_string<wchar_t>::~basic_string()
-{
-    _Tidy(true);
-}
-
 // From src/Data/0x00489CB0_SmartData_Attribute_GetText.cpp
 // FUNCTION: 0x00489460
 void __cdecl FormatBoolToWString(bool *value, void *out)
@@ -6014,40 +6029,6 @@ void __cdecl FormatBoolToWString(bool *value, void *out)
     std::wstringstream stream;
     stream << *value;
     static_cast<ECBase::ECString *>(out)->Assign(stream.str().c_str());
-}
-
-namespace SmartData
-{
-template <class T> inline __declspec(noinline) void ValueToString(T *value, ECBase::ECString *outString)
-{
-    std::wstringstream stream;
-    stream << *value;
-    outString->Assign(stream.str().c_str());
-}
-} // namespace SmartData
-
-template <>
-inline __declspec(noinline) ECBase::ECString SmartData::Attribute<short, SmartData::NoMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    short value = Get();
-    SmartData::ValueToString<short>(&value, &result);
-    return result;
-}
-
-// FUNCTION: 0x00489CB0
-template <>
-inline __declspec(noinline) ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    bool value = Get();
-    FormatBoolToWString(&value, &result);
-    return result;
-}
-
-void EmitAttributeBoolGetText(SmartData::Attribute<bool, SmartData::NoMemberLookup> *a)
-{
-    a->SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText();
 }
 
 // FUNCTION: 0x004895E0 std::copy<Online::DatedRecord*,Online::DatedRecord*>
@@ -6063,10 +6044,6 @@ Online::HttpRequest::HttpRequest(unsigned type, bool withDefaults)
     if (withDefaults)
         AddDefaultParameters();
 }
-
-// Out of line in the exe for these elements (0x005B74E0, 0x00478240,
-// 0x004782A0).
-template <> void *ECBase::ECDynArray<int>::At(unsigned int n);
 
 // FUNCTION: 0x004896D0
 void OnlineFeatures::Update()
@@ -6152,6 +6129,21 @@ MessageFactoryRegistry *MessageFactoryRegistry::Get()
 {
     static MessageFactoryRegistry s_instance;
     return &s_instance;
+}
+
+// FUNCTION: 0x00489CB0
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    bool value = Get();
+    FormatBoolToWString(&value, &result);
+    return result;
+}
+
+void EmitAttributeBoolGetText(SmartData::Attribute<bool, SmartData::NoMemberLookup> *a)
+{
+    a->SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText();
 }
 
 // FUNCTION: 0x00489E20
@@ -6364,20 +6356,14 @@ inline IniFile::IniFile() : sections(ListDefault())
 {
 }
 
-// FUNCTION: 0x0048A9D0
-inline IniFile::~IniFile()
-{
-    Clear();
-}
-
 #pragma inline_depth(0)
 void dao_emit_IniFile_specials(void *mem)
 {
     IniFile *p = ::new (mem) IniFile();
     p->~IniFile();
 }
-#pragma inline_depth()
 
+#pragma inline_depth()
 extern const wchar_t *g_iniUnassigned; // 0x00BF4890
 
 Messages::ClassInfo OnlineFeatures::s_classInfo = {-1, 0};
@@ -6395,9 +6381,7 @@ void *__cdecl FUN_00A084C0(unsigned int size);
 void __cdecl FUN_00A084D0(void *p, size_t size);
 
 } // namespace Face
-
 } // namespace OC3Ent
-
 void __cdecl FUN_0042C040(Fesl::Allocator::AllocFn, Fesl::Allocator::FreeFn);
 
 void FUN_0042C2D0();
@@ -6435,6 +6419,12 @@ static __forceinline TransactorImpl *SummaryTransactor()
 
 static void IgnoreFlush()
 {
+}
+
+// FUNCTION: 0x0048A9D0
+inline IniFile::~IniFile()
+{
+    Clear();
 }
 
 // FUNCTION: 0x0048AA40
@@ -6975,14 +6965,6 @@ __declspec(noinline) void OnlineFeatures::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         OnlineFeatures::RegisterMessageHandlers();
     }
-}
-
-// FUNCTION: 0x00474500
-// Inline linkage keeps VC8 from propagating the callee's register usage into
-// RegisterClass 0x0048D4B0.
-inline __declspec(noinline) Messages::ClassInfo *OnlineFeatures::StaticClassInfo()
-{
-    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
 
 // FUNCTION: 0x0048D590 std::vector<OnlineRec84>::clear

@@ -2,12 +2,13 @@
 #include "gfx/GUTF8Util.h"
 #include "gfx/GFxASString.h"
 #include "gfx/GFxLog.h"
-
 #pragma inline_depth(0)
+
 bool GASStringsDiffer(const GASString &first, const GASString &second)
 {
     return first.operator!=(second);
 }
+
 #pragma inline_depth()
 
 // FUNCTION: 0x0091F920 GASString::operator==
@@ -29,6 +30,13 @@ extern bool (GASString::*const EmitActionStringGreater)(const GASString &) const
 // FUNCTION: 0x0092F9C0 GASString::CompareBuiltIn_CaseInsensitive
 extern bool (GASString::*const CompareActionBuiltinInsensitive)(const GASString &) const =
     &GASString::CompareBuiltIn_CaseInsensitive;
+
+// FUNCTION: 0x0097FCD0
+UInt32 GASString::HashFunction(const char *charArg, size_t lengthArg)
+{
+    UInt32 hashed = (UInt32)GFxString::BernsteinHashFunctionCIS(charArg, lengthArg);
+    return hashed & Flag_HashMask;
+}
 
 // FUNCTION: 0x0097FCF0
 UInt GASString::GetLength() const
@@ -62,95 +70,6 @@ UInt32 GASString::GetCharAt(UInt index) const
             return 0;
     } while (i >= 0);
     return c;
-}
-
-// FUNCTION: 0x00980650
-GASString GASString::AppendChar(UInt32 ch)
-{
-    char bytes[8];
-    SPInt length = 0;
-    GUTF8Util::EncodeChar(bytes, &length, ch);
-    GASStringNode *node = pNode;
-    GASStringManager *manager = node->pManager;
-    return GASString(manager->CreateStringNode(node->pData, node->Size, bytes, length));
-}
-
-// FUNCTION: 0x009806C0
-GASString GASString::Substring(int first, int last) const
-{
-    if (first == last)
-        return GetManager()->CreateEmptyString();
-
-    int index = 0;
-    const char *position = ToCStr();
-    const char *begin = position;
-    const char *end = position;
-    do
-    {
-        if (index == first)
-            begin = position;
-        UInt32 ch = GUTF8Util::DecodeNextChar(&position);
-        ++index;
-        if (index == last)
-        {
-            end = position;
-            break;
-        }
-        if (!ch)
-        {
-            if (index < last)
-                end = position;
-            break;
-        }
-    } while (true);
-    if (end < begin)
-        end = begin;
-
-    return GetManager()->CreateString(begin, end - begin);
-}
-
-// FUNCTION: 0x00980830
-GASString GASString::operator+(const char *suffix) const
-{
-    size_t length = strlen(suffix);
-    GASStringNode *node = pNode;
-    GASStringManager *manager = node->pManager;
-    return GASString(manager->CreateStringNode(node->pData, node->Size, suffix, length));
-}
-
-// FUNCTION: 0x00980B30
-GASString GASString::ToLower() const
-{
-    ResolveLowercase();
-    GASStringNode *lower = pNode->pLower;
-    return GASString(lower ? lower : GetManager()->GetEmptyStringNode());
-}
-
-// FUNCTION: 0x00980CF0 GASString::operator!=
-
-// FUNCTION: 0x00980750
-GASString GASString::ToUpper() const
-{
-    GFxString upper = GFxString(pNode->pData).ToUpper();
-    GASStringManager *manager = pNode->pManager;
-    return GASString(manager->CreateStringNode(upper.ToCStr(), upper.GetSize()));
-}
-
-// FUNCTION: 0x00980870
-GASString GASString::operator+(const GASString &str) const
-{
-    GASStringNode *node = pNode;
-    GASStringManager *manager = node->pManager;
-    return GASString(manager->CreateStringNode(node->pData, node->Size, str.pNode->pData, str.pNode->Size));
-}
-
-bool operator==(GASStringNode *node, const GASStringKey &key);
-
-// FUNCTION: 0x0097FCD0
-UInt32 GASString::HashFunction(const char *charArg, size_t lengthArg)
-{
-    UInt32 hashed = (UInt32)GFxString::BernsteinHashFunctionCIS(charArg, lengthArg);
-    return hashed & Flag_HashMask;
 }
 
 // FUNCTION: 0x0097FD70
@@ -242,6 +161,8 @@ bool operator==(GASStringNode *nodeArg, const GASStringKey &strArg)
         return false;
     return strncmp(nodeArg->pData, strArg.pStr, strArg.Length) == 0;
 }
+
+bool operator==(GASStringNode *node, const GASStringKey &key);
 
 // FUNCTION: 0x0097FED0 std::ghash_set<GASStringKey>::find_index_core
 template ptrdiff_t GASStringNodeHash::base_class::find_index_core<GASStringKey>(const GASStringKey &, size_t) const;
@@ -381,12 +302,82 @@ GASStringNode *GASStringManager::CreateStringNode(const char *str1Arg, size_t l1
     return &EmptyStringNode;
 }
 
+// FUNCTION: 0x00980650
+GASString GASString::AppendChar(UInt32 ch)
+{
+    char bytes[8];
+    SPInt length = 0;
+    GUTF8Util::EncodeChar(bytes, &length, ch);
+    GASStringNode *node = pNode;
+    GASStringManager *manager = node->pManager;
+    return GASString(manager->CreateStringNode(node->pData, node->Size, bytes, length));
+}
+
+// FUNCTION: 0x009806C0
+GASString GASString::Substring(int first, int last) const
+{
+    if (first == last)
+        return GetManager()->CreateEmptyString();
+
+    int index = 0;
+    const char *position = ToCStr();
+    const char *begin = position;
+    const char *end = position;
+    do
+    {
+        if (index == first)
+            begin = position;
+        UInt32 ch = GUTF8Util::DecodeNextChar(&position);
+        ++index;
+        if (index == last)
+        {
+            end = position;
+            break;
+        }
+        if (!ch)
+        {
+            if (index < last)
+                end = position;
+            break;
+        }
+    } while (true);
+    if (end < begin)
+        end = begin;
+
+    return GetManager()->CreateString(begin, end - begin);
+}
+
+// FUNCTION: 0x00980750
+GASString GASString::ToUpper() const
+{
+    GFxString upper = GFxString(pNode->pData).ToUpper();
+    GASStringManager *manager = pNode->pManager;
+    return GASString(manager->CreateStringNode(upper.ToCStr(), upper.GetSize()));
+}
+
 // FUNCTION: 0x009807E0
 void GASString::operator=(const char *strArg)
 {
     size_t len = strlen(strArg);
     GASStringNode *made = GetManager()->CreateStringNode(strArg, len);
     AssignNode(made);
+}
+
+// FUNCTION: 0x00980830
+GASString GASString::operator+(const char *suffix) const
+{
+    size_t length = strlen(suffix);
+    GASStringNode *node = pNode;
+    GASStringManager *manager = node->pManager;
+    return GASString(manager->CreateStringNode(node->pData, node->Size, suffix, length));
+}
+
+// FUNCTION: 0x00980870
+GASString GASString::operator+(const GASString &str) const
+{
+    GASStringNode *node = pNode;
+    GASStringManager *manager = node->pManager;
+    return GASString(manager->CreateStringNode(node->pData, node->Size, str.pNode->pData, str.pNode->Size));
 }
 
 // FUNCTION: 0x009808A0
@@ -462,3 +453,13 @@ GASStringManager::~GASStringManager()
         pLog->LogScriptError("Leaked string content: %s\n", leaked.ToCStr());
     }
 }
+
+// FUNCTION: 0x00980B30
+GASString GASString::ToLower() const
+{
+    ResolveLowercase();
+    GASStringNode *lower = pNode->pLower;
+    return GASString(lower ? lower : GetManager()->GetEmptyStringNode());
+}
+
+// FUNCTION: 0x00980CF0 GASString::operator!=

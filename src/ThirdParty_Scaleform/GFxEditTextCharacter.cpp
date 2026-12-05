@@ -16,7 +16,9 @@
 #include "gfx/GFxMovieDef.h"
 #include "gfx/Text/GFxTextEditorKit.h"
 #include "gfx/GASStyleSheetCtorFunction.h"
+
 extern "C" void _ReadWriteBarrier();
+
 #pragma intrinsic(_ReadWriteBarrier)
 #include <math.h>
 #include <string.h>
@@ -28,19 +30,29 @@ template
         insert(UPInt, const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);
 
 void (GFxEditTextCharacter::*EmitTextFieldSetHtml)(bool) = &GFxEditTextCharacter::SetHtml;
+
 void (GFxEditTextCharacter::*EmitTextFieldSetPassword)(bool) = &GFxEditTextCharacter::SetPassword;
+
 void (GFxEditTextCharacter::*EmitTextFieldSetMouseWheelEnabled)(bool) = &GFxEditTextCharacter::SetMouseWheelEnabled;
+
 void (GFxEditTextCharacter::*EmitTextFieldSetCondenseWhite)(bool) = &GFxEditTextCharacter::SetCondenseWhite;
+
 void (GFxEditTextCharacter::*EmitTextFieldSetHandCursor)(bool) = &GFxEditTextCharacter::SetHandCursor;
+
 void (GFxEditTextCharacter::*EmitTextFieldSetUseRichClipboard)(bool) = &GFxEditTextCharacter::SetUseRichClipboard;
+
 void (GFxEditTextCharacter::*EmitTextFieldSetAlwaysShowSelection)(bool) = &GFxEditTextCharacter::SetAlwaysShowSelection;
+
 void (GFxEditTextCharacter::*EmitTextFieldSetNoAutoSelection)(bool) = &GFxEditTextCharacter::SetNoAutoSelection;
+
 void (GFxEditTextCharacter::*EmitTextFieldSetIMEDisabledFlag)(bool) = &GFxEditTextCharacter::SetIMEDisabledFlag;
 
 void (GFxEditTextCharacter::*EmitTextFieldDirtyFlag)() = &GFxEditTextCharacter::SetDirtyFlag;
+
 void (GFxEditTextCharacter::*EmitTextFieldResetBlink)(bool, bool) = &GFxEditTextCharacter::ResetBlink;
 
 void (GFxEditTextCharacter::*EmitTextFieldSetSelectable)(bool) = &GFxEditTextCharacter::SetSelectable;
+
 Float (GFxTextDocView::*EmitDocViewGetFontScaleFactor)() const = &GFxTextDocView::GetFontScaleFactor;
 
 extern const unsigned short g_gfxTextAlignTable[6];
@@ -52,6 +64,8 @@ static __forceinline void SetTextFieldDirty(GFxEditTextCharacter *ch)
         root->SetDirtyFlag();
 }
 
+// FUNCTION: 0x0091FB50 GFxTextFormat::IsUrlSet
+
 // FUNCTION: 0x0091FE10 GFxEditTextCharacter::SetDirtyFlag
 
 // FUNCTION: 0x0091FE30 GFxEditTextCharacter::SetHtml
@@ -59,6 +73,18 @@ static __forceinline void SetTextFieldDirty(GFxEditTextCharacter *ch)
 // FUNCTION: 0x0091FE50 GFxEditTextCharacter::SetPassword
 
 // FUNCTION: 0x0091FE70 GFxEditTextCharacter::SetMouseWheelEnabled
+
+// FUNCTION: 0x00920110 PixelsToTwips<float>
+
+// FUNCTION: 0x009201F0 std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::operator=
+
+// FUNCTION: 0x00920240 GASString::operator=
+
+// FUNCTION: 0x00920370 GASObjectInterface::GetConstMemberRaw
+
+// FUNCTION: 0x00920650 GFxTextDocView::DocumentListener::Editor_OnCharacter
+
+// FUNCTION: 0x00920730 GFxEditTextCharacter::IsReadOnly
 
 // Creates the document's editor kit on first use: read-only/selectable from the
 // definition, the movie's text clipboard and key map, and the rich-clipboard
@@ -152,6 +178,8 @@ GFxString GFxEditTextCharacter::TextDocumentListener::GetCharacterPath()
     return path;
 }
 
+// FUNCTION: 0x00920A40 GFxEditTextCharacter::HasStyleSheet
+
 // FUNCTION: 0x00920A60
 void GFxEditTextCharacter::UpdateVariable()
 {
@@ -185,6 +213,12 @@ void GFxEditTextCharacter::ReleaseCompositionString()
         pDocument->GetEditorKit()->ReleaseCompositionString();
         SetTextFieldDirty(this);
     }
+}
+
+static __forceinline void ScaleImageRow(Float (&row)[3], Float factor)
+{
+    for (unsigned i = 0; i < 3; ++i)
+        row[i] *= factor;
 }
 
 // FUNCTION: 0x00922140
@@ -284,13 +318,26 @@ UInt32 GFxEditTextCharacter::GetSelectedBackgroundColor() const
     return 0xFF000000u;
 }
 
-static __forceinline void ScaleImageRow(Float (&row)[3], Float factor)
-{
-    for (unsigned i = 0; i < 3; ++i)
-        row[i] *= factor;
-}
+// FUNCTION: 0x009229C0 std::garray_base<GASValue,std::garray<GASValue> >::reserve
+
+// FUNCTION: 0x00922A50 std::garray_base<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::reserve
+
+// FUNCTION: 0x00922B30 std::garray_base<GFxTextDocView::ImageSubstitutor::Element>::reserve
 
 // FUNCTION: 0x00922CB0 std::ghash_node<GFxString,GPtr<GFxTextImageDesc> >::operator=
+
+// FUNCTION: 0x00922D00 GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>::GRangeData
+
+// FUNCTION: 0x00922D90 GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>::IsDataEqual
+
+// FUNCTION: 0x00922DC0 std::ghashset_entry<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>>::ghashset_entry
+
+inline void GFxEditTextCharacter::TextDocumentListener::View_OnVScroll(GFxTextDocView &view, UInt)
+{
+    FUN_00927F90(view);
+}
+
+// FUNCTION: 0x00922E00 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::FindNearestRangeIndex
 
 // Broadcasts a queued text-field event using the remaining arguments.
 // FUNCTION: 0x00923640
@@ -452,7 +499,44 @@ void GFxEditTextCharacter::CreateCompositionString()
     }
 }
 
+// FUNCTION: 0x00924320 std::garray<GASValue>::resize_impl
+
+// FUNCTION: 0x009244B0 std::garray<GFxTextDocView::ImageSubstitutor::Element>::resize_impl
+
+// FUNCTION: 0x00924770 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::GetIteratorByNearestIndex
+
+// FUNCTION: 0x00924890 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>>::clear
+
+// FUNCTION: 0x009248F0 std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::operator=
+
+// FUNCTION: 0x00925040 std::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::resize_impl
+
 // FUNCTION: 0x00925120 std::ghashset_entry<GFxString,GPtr<GFxTextImageDesc> >::clear
+
+// FUNCTION: 0x00925440 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::ExpandRange
+
+// FUNCTION: 0x009254D0 GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>::operator=
+
+// FUNCTION: 0x00925590 std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::operator=
+
+// GFxTextKeyMap::AddKeyEntry (GFxTextField_unit.cpp) calls this out of line.
+// FUNCTION: 0x009261F0 std::garray_base<GFxTextKeyMap::KeyMapEntry>::insert
+template void GTL::garray_base<GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKeyMap::KeyMapEntry> >::insert(
+    UPInt, const GFxTextKeyMap::KeyMapEntry &);
+
+// FUNCTION: 0x00926260 std::garray_base<GASValue,std::garray<GASValue> >::push_back
+
+// FUNCTION: 0x00926580 std::garray_base<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::remove
+
+// The non-const overload shares the const one's body (0x0092AC70).
+GASObject *GFxEditTextCharacter::GetASObject()
+{
+    return ASTextFieldObj;
+}
+
+// FUNCTION: 0x009265F0 std::garray_base<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::insert
+
+// FUNCTION: 0x00926670 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>>::set_raw_capacity
 
 // FUNCTION: 0x009267E0
 void GFxEditTextCharacter::SetInitialFormatsAsDefault()
@@ -496,6 +580,14 @@ void GFxEditTextCharacter::RemoveIdImageDescAssoc(const char *id)
         pImageDescAssoc->remove(key);
     }
 }
+
+// FUNCTION: 0x00926EA0 std::garray<GASValue>::~garray
+
+// FUNCTION: 0x00926F20 GASEnvironment::Push<GASValue>
+
+// FUNCTION: 0x00927130 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::Remove
+
+// FUNCTION: 0x00927410 GASEnvironment::Drop1
 
 // FUNCTION: 0x00927440
 void GFxEditTextCharacter::NotifyChanged()
@@ -550,6 +642,10 @@ void GFxEditTextCharacter::CommitCompositionString(const wchar_t *pstr, UPInt le
     }
 }
 
+// FUNCTION: 0x00927730 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::SetRange
+
+// FUNCTION: 0x00927C90 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor> >::add<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::node_ref>
+
 // FUNCTION: 0x00927E00 std::ghash_set<GFxString,GPtr<GFxTextImageDesc> >::add
 
 // FUNCTION: 0x00927F90
@@ -575,11 +671,6 @@ void GFxEditTextCharacter::TextDocumentListener::View_OnHScroll(GFxTextDocView &
     FUN_00927F90(view);
 }
 
-inline void GFxEditTextCharacter::TextDocumentListener::View_OnVScroll(GFxTextDocView &view, UInt)
-{
-    FUN_00927F90(view);
-}
-
 // Forwards View_OnMaxScrollChanged (slot 4) to the onScroller handler
 // FUN_00927F90.
 // FUNCTION: 0x009281F0
@@ -597,6 +688,10 @@ void GFxEditTextCharacter::TextDocumentListener::Editor_OnChanged(GFxTextEditorK
     owner->NotifyChanged();
 }
 
+// FUNCTION: 0x009282A0 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::SetRange
+
+// FUNCTION: 0x00928700 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::InsertRange
+
 // FUNCTION: 0x00928AA0
 void GFxEditTextCharacter::ClearIdImageDescAssoc()
 {
@@ -608,6 +703,95 @@ void GFxEditTextCharacter::ClearIdImageDescAssoc()
 void GFxEditTextCharacter::CSSHolderPtr::Delete(CSSHolder *p)
 {
     delete p;
+}
+
+// FUNCTION: 0x00928B10 GASGlobalContext::AddBuiltinClassRegistry<GASStyleSheetCtorFunction>
+
+// FUNCTION: 0x00928BB0
+void GFxEditTextCharacter::SetTextValue(const char *pnewText, bool html)
+{
+    if (pCSS && pCSS->pASStyleSheet)
+        html = true;
+    unkC8 = pnewText;
+    if (html)
+        Flags |= Flags_OriginalIsHtml;
+    else
+        Flags &= ~Flags_OriginalIsHtml;
+    const char *ptext = unkC8.ToCStr();
+    bool translated = false;
+    bool changed = false;
+    if (!IsNoTranslate())
+    {
+        GPtr<GFxTranslator> ptrans = GetMovieRoot()->GetTranslator();
+        if (ptrans)
+        {
+            GFxWStringBuffer::Reserve<512> reserveOut, reserveIn;
+            GFxWStringBuffer outBuf(reserveOut), inBuf(reserveIn);
+            if (html && !ptrans->CanReceiveHtml())
+            {
+                SetInitialFormatsAsDefault();
+                pDocument->ParseHtml(ptext, GFC_MAX_UPINT, IsCondenseWhite(), 0,
+                                     pCSS && pCSS->pASStyleSheet ? pCSS->pASStyleSheet->GetTextStyleManager() : 0);
+                GFxWStringBuffer tmpBuf;
+                pDocument->GetStyledText()->GetText(&tmpBuf);
+                if (ptrans->NeedStripNewLines())
+                    tmpBuf.StripTrailingNewLines();
+                translated = ptrans->Translate(&outBuf, tmpBuf.ToWStr());
+            }
+            else
+            {
+                inBuf.Resize(GUTF8Util::GetLength(ptext) + 1);
+                GUTF8Util::DecodeString(inBuf.GetBuffer(), ptext);
+                translated = ptrans->Translate(&outBuf, inBuf.ToWStr());
+            }
+            if (translated)
+            {
+                if (ptrans->CanReturnHtml())
+                {
+                    SetInitialFormatsAsDefault();
+                    GFxStyledText::HTMLImageTagInfoArray imageInfoArray;
+                    pDocument->ParseHtml(outBuf.ToWStr(), GFC_MAX_UPINT, IsCondenseWhite(), &imageInfoArray,
+                                         pCSS && pCSS->pASStyleSheet ? pCSS->pASStyleSheet->GetTextStyleManager() : 0);
+                    if (imageInfoArray.size() > 0)
+                        ProcessImageTags(imageInfoArray);
+                }
+                else
+                    pDocument->SetText(outBuf.ToWStr());
+                changed = true;
+            }
+        }
+    }
+    if (translated)
+        goto done;
+    if (html)
+    {
+        SetInitialFormatsAsDefault();
+        GFxStyledText::HTMLImageTagInfoArray imageInfoArray;
+        pDocument->ParseHtml(ptext, GFC_MAX_UPINT, IsCondenseWhite(), &imageInfoArray,
+                             pCSS && pCSS->pASStyleSheet ? pCSS->pASStyleSheet->GetTextStyleManager() : 0);
+        if (imageInfoArray.size() > 0)
+            ProcessImageTags(imageInfoArray);
+    }
+    else
+        pDocument->SetText(ptext);
+done:
+    GFxTextDocView *current = pDocument;
+    if (current->GetEditorKit())
+    {
+        bool readOnly = current->GetEditorKit()->IsReadOnly();
+        _ReadWriteBarrier();
+        if (!readOnly)
+        {
+            UPInt length = current->GetStyledText()->GetLength();
+            if (pDocument->GetEditorKit()->GetCursorPos() > length)
+                pDocument->GetEditorKit()->SetCursorPos(length, false);
+        }
+    }
+    if (pCSS && pCSS->pASStyleSheet && pDocument->MayHaveUrl())
+        FUN_009287F0();
+    if (changed)
+        NotifyChanged();
+    SetNeedUpdateGeomData();
 }
 
 // FUNCTION: 0x00928FD0
@@ -740,106 +924,6 @@ void GFxEditTextCharacter::ProceedImageSubstitution(const GASFnCall &fnArg, int 
     }
 }
 
-// FUNCTION: 0x00928BB0
-void GFxEditTextCharacter::SetTextValue(const char *pnewText, bool html)
-{
-    if (pCSS && pCSS->pASStyleSheet)
-        html = true;
-    unkC8 = pnewText;
-    if (html)
-        Flags |= Flags_OriginalIsHtml;
-    else
-        Flags &= ~Flags_OriginalIsHtml;
-    const char *ptext = unkC8.ToCStr();
-    bool translated = false;
-    bool changed = false;
-    if (!IsNoTranslate())
-    {
-        GPtr<GFxTranslator> ptrans = GetMovieRoot()->GetTranslator();
-        if (ptrans)
-        {
-            GFxWStringBuffer::Reserve<512> reserveOut, reserveIn;
-            GFxWStringBuffer outBuf(reserveOut), inBuf(reserveIn);
-            if (html && !ptrans->CanReceiveHtml())
-            {
-                SetInitialFormatsAsDefault();
-                pDocument->ParseHtml(ptext, GFC_MAX_UPINT, IsCondenseWhite(), 0,
-                                     pCSS && pCSS->pASStyleSheet ? pCSS->pASStyleSheet->GetTextStyleManager() : 0);
-                GFxWStringBuffer tmpBuf;
-                pDocument->GetStyledText()->GetText(&tmpBuf);
-                if (ptrans->NeedStripNewLines())
-                    tmpBuf.StripTrailingNewLines();
-                translated = ptrans->Translate(&outBuf, tmpBuf.ToWStr());
-            }
-            else
-            {
-                inBuf.Resize(GUTF8Util::GetLength(ptext) + 1);
-                GUTF8Util::DecodeString(inBuf.GetBuffer(), ptext);
-                translated = ptrans->Translate(&outBuf, inBuf.ToWStr());
-            }
-            if (translated)
-            {
-                if (ptrans->CanReturnHtml())
-                {
-                    SetInitialFormatsAsDefault();
-                    GFxStyledText::HTMLImageTagInfoArray imageInfoArray;
-                    pDocument->ParseHtml(outBuf.ToWStr(), GFC_MAX_UPINT, IsCondenseWhite(), &imageInfoArray,
-                                         pCSS && pCSS->pASStyleSheet ? pCSS->pASStyleSheet->GetTextStyleManager() : 0);
-                    if (imageInfoArray.size() > 0)
-                        ProcessImageTags(imageInfoArray);
-                }
-                else
-                    pDocument->SetText(outBuf.ToWStr());
-                changed = true;
-            }
-        }
-    }
-    if (translated)
-        goto done;
-    if (html)
-    {
-        SetInitialFormatsAsDefault();
-        GFxStyledText::HTMLImageTagInfoArray imageInfoArray;
-        pDocument->ParseHtml(ptext, GFC_MAX_UPINT, IsCondenseWhite(), &imageInfoArray,
-                             pCSS && pCSS->pASStyleSheet ? pCSS->pASStyleSheet->GetTextStyleManager() : 0);
-        if (imageInfoArray.size() > 0)
-            ProcessImageTags(imageInfoArray);
-    }
-    else
-        pDocument->SetText(ptext);
-done:
-    GFxTextDocView *current = pDocument;
-    if (current->GetEditorKit())
-    {
-        bool readOnly = current->GetEditorKit()->IsReadOnly();
-        _ReadWriteBarrier();
-        if (!readOnly)
-        {
-            UPInt length = current->GetStyledText()->GetLength();
-            if (pDocument->GetEditorKit()->GetCursorPos() > length)
-                pDocument->GetEditorKit()->SetCursorPos(length, false);
-        }
-    }
-    if (pCSS && pCSS->pASStyleSheet && pDocument->MayHaveUrl())
-        FUN_009287F0();
-    if (changed)
-        NotifyChanged();
-    SetNeedUpdateGeomData();
-}
-
-// Re-reads the translator's wrapping capability into the listener's handler mask.
-// FUNCTION: 0x0092AC10
-void GFxEditTextCharacter::TextDocumentListener::UpdateLineFormatHandler()
-{
-    GFxEditTextCharacter *owner = reinterpret_cast<GFxEditTextCharacter *>(
-        reinterpret_cast<char *>(this) - offsetof(GFxEditTextCharacter, TextDocListener));
-    GPtr<GFxTranslator> translator = owner->GetMovieRoot()->GetTranslator();
-    if (translator && translator->HandlesCustomWordWrapping())
-        HandlersMask |= Mask_OnLineFormat;
-    else
-        HandlersMask &= ~Mask_OnLineFormat;
-}
-
 // FUNCTION: 0x00929B70
 bool GFxEditTextCharacter::UpdateTextFromVariable()
 {
@@ -864,6 +948,18 @@ bool GFxEditTextCharacter::UpdateTextFromVariable()
         return false;
     }
     return true;
+}
+
+// FUNCTION: 0x00929F30
+GASFunctionRef GASTextFieldCtorFunction::Register(GASGlobalContext *pgc)
+{
+    GASStringContext sc(pgc, 8);
+    GASFunctionRef ctor(*new GASTextFieldCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASTextFieldProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
+    pgc->SetPrototype(GASBuiltin_TextField, proto);
+    pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_TextField), GASValue(ctor));
+    pgc->AddBuiltinClassRegistry<GASBuiltin_StyleSheet, GASStyleSheetCtorFunction>(&sc, ctor.GetObjectPtr());
+    return ctor;
 }
 
 // FUNCTION: 0x0092A0B0
@@ -978,12 +1074,42 @@ extern void (GFxEditTextCharacter::*const EmitTextFieldSetNoTranslate)(bool) = &
 
 // FUNCTION: 0x0092AA90 GFxEditTextCharacter::SetIMEDisabledFlag
 
+// FUNCTION: 0x0092AAB0 GFxEditTextCharacter::GetTextValue
+
 // FUNCTION: 0x0092AAC0
 UInt32 GFxEditTextCharacter::GetStandardMemberBitMask() const
 {
     return M_BitMask_PhysicalMembers | M_BitMask_CommonMembers | (1 << M_target) | (1 << M_url) | (1 << M_filters) |
            (1 << M_tabEnabled) | (1 << M_tabIndex) | (1 << M_quality) | (1 << M_highquality) | (1 << M_soundbuftime) |
            (1 << M_xmouse) | (1 << M_ymouse);
+}
+
+// FUNCTION: 0x0092AB00 [thunk]:GFxEditTextCharacter::GetObjectType`adjustor{108}'
+
+// FUNCTION: 0x0092AB50 GFxTextDocView::GetFontScaleFactor
+
+// FUNCTION: 0x0092AB70 GFxTextFilter::operator=
+
+// FUNCTION: 0x00924650 std::ghashset_entry<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>>::ghashset_entry
+// FUNCTION: 0x00928310 std::ghash_set<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>>::add<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_ref>
+// FUNCTION: 0x009284E0 GFxTextDocView::CreateImageSubstitutor
+// FUNCTION: 0x0092A680 GFxASCharacter::SetHitTestDisableFlag
+// FUNCTION: 0x0092ABE0 GFxEditTextCharacter::IsSelectable
+
+template void GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::InsertRange(
+    SPInt, UPInt, const GFxEditTextCharacter::CSSHolder::UrlZone &);
+
+// Re-reads the translator's wrapping capability into the listener's handler mask.
+// FUNCTION: 0x0092AC10
+void GFxEditTextCharacter::TextDocumentListener::UpdateLineFormatHandler()
+{
+    GFxEditTextCharacter *owner = reinterpret_cast<GFxEditTextCharacter *>(
+        reinterpret_cast<char *>(this) - offsetof(GFxEditTextCharacter, TextDocListener));
+    GPtr<GFxTranslator> translator = owner->GetMovieRoot()->GetTranslator();
+    if (translator && translator->HandlesCustomWordWrapping())
+        HandlersMask |= Mask_OnLineFormat;
+    else
+        HandlersMask &= ~Mask_OnLineFormat;
 }
 
 // Returns ASTextFieldObj at offset 0xEC (GFxEditTextCharacter::GetASObject,
@@ -994,11 +1120,7 @@ GASObject *GFxEditTextCharacter::GetASObject() const
     return ASTextFieldObj;
 }
 
-// The non-const overload shares the const one's body (0x0092AC70).
-GASObject *GFxEditTextCharacter::GetASObject()
-{
-    return ASTextFieldObj;
-}
+// FUNCTION: 0x0092AC80 GFxEditTextCharacter::UpdateAutosizeSettings
 
 // FUNCTION: 0x0092AD00
 GFxASCharacter *GFxEditTextCharacter::GetTopMostMouseEntity(const GPointF &pt, bool testAll,
@@ -1198,6 +1320,38 @@ void GFxEditTextCharacter::SetWideCursor(bool wideCursor)
     }
 }
 
+// FUNCTION: 0x0092B4B0
+void GFxEditTextCharacter::OnEventUnload()
+{
+    GFxMovieRoot *proot = GetMovieRoot();
+    if (proot)
+    {
+        GPtr<GFxIMEManager> pimeManager = proot->GetIMEManager();
+        if (pimeManager)
+        {
+            if (pimeManager->IsTextFieldFocused(this))
+                pimeManager->DoFinalize();
+        }
+    }
+    SetTextFieldDirty(this);
+    GFxASCharacter::OnEventUnload();
+}
+
+// FUNCTION: 0x0092B510
+bool GFxEditTextCharacter::IsIMEEnabled() const
+{
+    return !IsIMEDisabledFlag() && !IsReadOnly() && !IsPassword();
+}
+
+// FUNCTION: 0x0092B8C0 GFxEditTextCharacter::SetSelectable
+
+// FUNCTION: 0x0092B8F0
+void GFxEditTextCharacter::SetFilters(const GFxTextFilter &filters)
+{
+    if (pDocument)
+        pDocument->SetFilters(filters);
+}
+
 // FUNCTION: 0x0092B910
 bool GFxEditTextCharacter::SetStandardMember(StandardMember member, const GASValue &val, bool opcodeFlag)
 {
@@ -1267,38 +1421,6 @@ bool GFxEditTextCharacter::SetStandardMember(StandardMember member, const GASVal
     return GFxASCharacter::SetStandardMember(member, val, opcodeFlag) ? true : false;
 }
 
-// FUNCTION: 0x0092B4B0
-void GFxEditTextCharacter::OnEventUnload()
-{
-    GFxMovieRoot *proot = GetMovieRoot();
-    if (proot)
-    {
-        GPtr<GFxIMEManager> pimeManager = proot->GetIMEManager();
-        if (pimeManager)
-        {
-            if (pimeManager->IsTextFieldFocused(this))
-                pimeManager->DoFinalize();
-        }
-    }
-    SetTextFieldDirty(this);
-    GFxASCharacter::OnEventUnload();
-}
-
-// FUNCTION: 0x0092B510
-bool GFxEditTextCharacter::IsIMEEnabled() const
-{
-    return !IsIMEDisabledFlag() && !IsReadOnly() && !IsPassword();
-}
-
-// FUNCTION: 0x0092B8C0 GFxEditTextCharacter::SetSelectable
-
-// FUNCTION: 0x0092B8F0
-void GFxEditTextCharacter::SetFilters(const GFxTextFilter &filters)
-{
-    if (pDocument)
-        pDocument->SetFilters(filters);
-}
-
 // FUNCTION: 0x0092BCE0
 bool GFxEditTextCharacter::IsUrlUnderMouseCursor(UInt mouseIndex, GPointF *point, GRange *range)
 {
@@ -1362,24 +1484,6 @@ bool GFxEditTextCharacter::OnButtonEvent(const GFxEventId &id)
         return true;
     }
     return false;
-}
-
-// FUNCTION: 0x0092C6C0
-GFxASCharacter::GeomDataType &GFxEditTextCharacter::UpdateAndGetGeomData(GeomDataType &geomData, bool force)
-{
-    GetGeomData(geomData);
-    if (force || (Flags & Flags_NeedUpdateGeomData))
-    {
-        GRectF viewRect = pDocument->GetViewRect();
-        Matrix m = GetMatrix();
-        Double x = m.M_[0][1] * viewRect.Top + m.M_[0][0] * viewRect.Left + m.M_[0][2];
-        Double y = m.M_[1][1] * viewRect.Top + m.M_[1][0] * viewRect.Left + m.M_[1][2];
-        geomData.X = int((x > 0) ? x + 0.5 : x - 0.5);
-        geomData.Y = int((y > 0) ? y + 0.5 : y - 0.5);
-        SetGeomData(geomData);
-        Flags &= ~Flags_NeedUpdateGeomData;
-    }
-    return geomData;
 }
 
 // FUNCTION: 0x0092C050
@@ -1482,173 +1586,22 @@ void GFxEditTextCharacter::Display(GFxDisplayContext &context)
     pDocument->PostDisplay(context, world, color, focused);
 }
 
-// FUNCTION: 0x0092D800
-void GFxEditTextCharacter::OnEventLoad()
+// FUNCTION: 0x0092C6C0
+GFxASCharacter::GeomDataType &GFxEditTextCharacter::UpdateAndGetGeomData(GeomDataType &geomData, bool force)
 {
-    GFxASCharacter::OnEventLoad();
-    if (!pGeomData)
+    GetGeomData(geomData);
+    if (force || (Flags & Flags_NeedUpdateGeomData))
     {
-        GeomDataType geomData;
-        UpdateAndGetGeomData(geomData, true);
+        GRectF viewRect = pDocument->GetViewRect();
+        Matrix m = GetMatrix();
+        Double x = m.M_[0][1] * viewRect.Top + m.M_[0][0] * viewRect.Left + m.M_[0][2];
+        Double y = m.M_[1][1] * viewRect.Top + m.M_[1][0] * viewRect.Left + m.M_[1][2];
+        geomData.X = int((x > 0) ? x + 0.5 : x - 0.5);
+        geomData.Y = int((y > 0) ? y + 0.5 : y - 0.5);
+        SetGeomData(geomData);
+        Flags &= ~Flags_NeedUpdateGeomData;
     }
-}
-
-// From src/ThirdParty_Scaleform/0x0092D8C0_FUN_0092D8C0.cpp
-// FUNCTION: 0x0092D8C0
-void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
-{
-    GFxMovieRoot *movie = GetMovieRoot();
-    if (!movie)
-        return;
-
-    const GFxMouseState *ms = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
-    GPtr<GFxASCharacter> topMost = ms->GetTopmostEntity();
-    if (topMost.GetPtr() != this)
-    {
-        if (pCSS && pCSS->pASStyleSheet && IsHtml() && pDocument->MayHaveUrl())
-        {
-            ApplyLinkStyle(1, static_cast<SInt8>(id.MouseIndex), 0);
-            ApplyLinkStyle(3, static_cast<SInt8>(id.MouseIndex), 0);
-        }
-        GFxTextEditorKit *editor = pDocument->GetEditorKit();
-        if (!editor || !editor->IsMouseCaptured())
-            goto end;
-    }
-
-    if (!GetVisible())
-        return;
-
-    switch (id.Id)
-    {
-    case GFxEventId::Event_MouseUp: {
-        if (HasStyleSheet() && IsHtml() && pDocument->MayHaveUrl())
-        {
-            const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
-            GRange range;
-            if (IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range) && pCSS && pCSS->pASStyleSheet &&
-                !(s->GetButtonsState() & 1))
-                ApplyLinkStyle(1, static_cast<SInt8>(id.MouseIndex), &range);
-            ApplyLinkStyle(1, static_cast<SInt8>(id.MouseIndex), 0);
-        }
-        if (pDocument->GetEditorKit())
-        {
-            const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
-            GPointF p;
-            Matrix m = GetWorldMatrix();
-            m.TransformByInverse(&p, s->GetLastPosition());
-            pDocument->GetEditorKit()->OnMouseUp(p.x, p.y, s->GetButtonsState());
-        }
-        break;
-    }
-    case GFxEventId::Event_MouseDown: {
-        if (HasStyleSheet() && IsHtml() && pDocument->MayHaveUrl())
-        {
-            const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
-            GRange range;
-            if (IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range) && pCSS && pCSS->pASStyleSheet &&
-                (s->GetButtonsState() & 1))
-                ApplyLinkStyle(0, static_cast<SInt8>(id.MouseIndex), &range);
-        }
-        if (pDocument->GetEditorKit())
-        {
-            const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
-            GPointF p;
-            Matrix m = GetWorldMatrix();
-            m.TransformByInverse(&p, s->GetLastPosition());
-            pDocument->GetEditorKit()->OnMouseDown(p.x, p.y, s->GetButtonsState());
-        }
-        break;
-    }
-    case GFxEventId::Event_MouseMove: {
-        const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
-        if (pDocument->GetEditorKit())
-        {
-            GPointF p;
-            Matrix m = GetWorldMatrix();
-            m.TransformByInverse(&p, s->GetLastPosition());
-            pDocument->GetEditorKit()->OnMouseMove(p.x, p.y);
-        }
-        if (pCSS && pCSS->pASStyleSheet && IsHtml() && pDocument->MayHaveUrl())
-        {
-            GRange range;
-            bool b = IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range);
-            if (b)
-                ApplyLinkStyle((s->GetButtonsState() & 1) ? 0 : 2, static_cast<SInt8>(id.MouseIndex), &range);
-            else
-            {
-                ApplyLinkStyle(1, static_cast<SInt8>(id.MouseIndex), 0);
-                ApplyLinkStyle(3, static_cast<SInt8>(id.MouseIndex), 0);
-            }
-            SetHandCursor(b);
-            movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
-        }
-        else if (IsHtml() && pDocument->MayHaveUrl())
-        {
-            SetHandCursor(IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, 0));
-            movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
-        }
-        else if (IsHandCursor())
-        {
-            ApplyLinkStyle(3, static_cast<SInt8>(id.MouseIndex), 0);
-            Flags &= ~Flags_HandCursor;
-            movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
-        }
-        break;
-    }
-    }
-
-end:
-    GFxASCharacter::PropagateMouseEvent(id);
-}
-
-// FUNCTION: 0x0092DDB0
-GFxEditTextCharacter::ShadowParams::ShadowParams(GASStringContext *psc)
-    : ShadowStyleStr(psc->GetBuiltin(GASBuiltin_empty_))
-{
-    ShadowColor = GColor(0, 0, 0, 255);
-}
-
-// FUNCTION: 0x0092DDF0
-bool GFxEditTextCharacter::OnKeyEvent(const GFxEventId &id, int *keyMask)
-{
-    if (!(*keyMask & GFxCharacter::KeyMask_FocusedItemHandled))
-    {
-        GFxMovieRoot *proot = GetMovieRoot();
-        if (proot && proot->IsFocused(this))
-        {
-            if (id.Id == GFxEventId::Event_KeyDown || id.Id == GFxEventId::Event_KeyUp)
-            {
-                if (pDocument->HasEditorKit() && (!IsReadOnly() || IsSelectable()))
-                {
-                    GASValueArray params;
-                    int keyCode = id.KeyCode | (id.SpecialKeysState.States << 16);
-                    if (id.Id == GFxEventId::Event_KeyDown)
-                        params.push_back(GASValue(0));
-                    else
-                        params.push_back(GASValue(1));
-                    params.push_back(GASValue(keyCode));
-                    proot->InsertEmptyAction()->SetAction(this, KeyProcessing, &params);
-                }
-                *keyMask |= GFxCharacter::KeyMask_FocusedItemHandled;
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
-// FUNCTION: 0x0092DF90
-bool GFxEditTextCharacter::OnCharEvent(UInt32 wcharCode)
-{
-    GFxMovieRoot *proot = GetMovieRoot();
-    if (proot && pDocument->HasEditorKit() && (!IsReadOnly() || IsSelectable()))
-    {
-        GASValueArray params;
-        params.push_back(GASValue(2));
-        params.push_back(GASValue(int(wcharCode)));
-        proot->InsertEmptyAction()->SetAction(this, KeyProcessing, &params);
-    }
-    return true;
+    return geomData;
 }
 
 // FUNCTION: 0x0092C7B0
@@ -2044,6 +1997,219 @@ bool GFxEditTextCharacter::GetMember(GASEnvironment *penv, const GASString &name
         return true;
     }
     return false;
+}
+
+// FUNCTION: 0x0092D800
+void GFxEditTextCharacter::OnEventLoad()
+{
+    GFxASCharacter::OnEventLoad();
+    if (!pGeomData)
+    {
+        GeomDataType geomData;
+        UpdateAndGetGeomData(geomData, true);
+    }
+}
+
+// FUNCTION: 0x0092D880 std::garray_base<GPoint<float>,std::garray<GPoint<float> > >::push_back
+
+// From src/ThirdParty_Scaleform/0x0092D8C0_FUN_0092D8C0.cpp
+// FUNCTION: 0x0092D8C0
+void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
+{
+    GFxMovieRoot *movie = GetMovieRoot();
+    if (!movie)
+        return;
+
+    const GFxMouseState *ms = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+    GPtr<GFxASCharacter> topMost = ms->GetTopmostEntity();
+    if (topMost.GetPtr() != this)
+    {
+        if (pCSS && pCSS->pASStyleSheet && IsHtml() && pDocument->MayHaveUrl())
+        {
+            ApplyLinkStyle(1, static_cast<SInt8>(id.MouseIndex), 0);
+            ApplyLinkStyle(3, static_cast<SInt8>(id.MouseIndex), 0);
+        }
+        GFxTextEditorKit *editor = pDocument->GetEditorKit();
+        if (!editor || !editor->IsMouseCaptured())
+            goto end;
+    }
+
+    if (!GetVisible())
+        return;
+
+    switch (id.Id)
+    {
+    case GFxEventId::Event_MouseUp: {
+        if (HasStyleSheet() && IsHtml() && pDocument->MayHaveUrl())
+        {
+            const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+            GRange range;
+            if (IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range) && pCSS && pCSS->pASStyleSheet &&
+                !(s->GetButtonsState() & 1))
+                ApplyLinkStyle(1, static_cast<SInt8>(id.MouseIndex), &range);
+            ApplyLinkStyle(1, static_cast<SInt8>(id.MouseIndex), 0);
+        }
+        if (pDocument->GetEditorKit())
+        {
+            const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+            GPointF p;
+            Matrix m = GetWorldMatrix();
+            m.TransformByInverse(&p, s->GetLastPosition());
+            pDocument->GetEditorKit()->OnMouseUp(p.x, p.y, s->GetButtonsState());
+        }
+        break;
+    }
+    case GFxEventId::Event_MouseDown: {
+        if (HasStyleSheet() && IsHtml() && pDocument->MayHaveUrl())
+        {
+            const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+            GRange range;
+            if (IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range) && pCSS && pCSS->pASStyleSheet &&
+                (s->GetButtonsState() & 1))
+                ApplyLinkStyle(0, static_cast<SInt8>(id.MouseIndex), &range);
+        }
+        if (pDocument->GetEditorKit())
+        {
+            const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+            GPointF p;
+            Matrix m = GetWorldMatrix();
+            m.TransformByInverse(&p, s->GetLastPosition());
+            pDocument->GetEditorKit()->OnMouseDown(p.x, p.y, s->GetButtonsState());
+        }
+        break;
+    }
+    case GFxEventId::Event_MouseMove: {
+        const GFxMouseState *s = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
+        if (pDocument->GetEditorKit())
+        {
+            GPointF p;
+            Matrix m = GetWorldMatrix();
+            m.TransformByInverse(&p, s->GetLastPosition());
+            pDocument->GetEditorKit()->OnMouseMove(p.x, p.y);
+        }
+        if (pCSS && pCSS->pASStyleSheet && IsHtml() && pDocument->MayHaveUrl())
+        {
+            GRange range;
+            bool b = IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, &range);
+            if (b)
+                ApplyLinkStyle((s->GetButtonsState() & 1) ? 0 : 2, static_cast<SInt8>(id.MouseIndex), &range);
+            else
+            {
+                ApplyLinkStyle(1, static_cast<SInt8>(id.MouseIndex), 0);
+                ApplyLinkStyle(3, static_cast<SInt8>(id.MouseIndex), 0);
+            }
+            SetHandCursor(b);
+            movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
+        }
+        else if (IsHtml() && pDocument->MayHaveUrl())
+        {
+            SetHandCursor(IsUrlUnderMouseCursor(static_cast<SInt8>(id.MouseIndex), 0, 0));
+            movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
+        }
+        else if (IsHandCursor())
+        {
+            ApplyLinkStyle(3, static_cast<SInt8>(id.MouseIndex), 0);
+            Flags &= ~Flags_HandCursor;
+            movie->ChangeMouseCursorType(static_cast<SInt8>(id.MouseIndex), GetCursorType());
+        }
+        break;
+    }
+    }
+
+end:
+    GFxASCharacter::PropagateMouseEvent(id);
+}
+
+// FUNCTION: 0x0092DDB0
+GFxEditTextCharacter::ShadowParams::ShadowParams(GASStringContext *psc)
+    : ShadowStyleStr(psc->GetBuiltin(GASBuiltin_empty_))
+{
+    ShadowColor = GColor(0, 0, 0, 255);
+}
+
+// FUNCTION: 0x0092DDF0
+bool GFxEditTextCharacter::OnKeyEvent(const GFxEventId &id, int *keyMask)
+{
+    if (!(*keyMask & GFxCharacter::KeyMask_FocusedItemHandled))
+    {
+        GFxMovieRoot *proot = GetMovieRoot();
+        if (proot && proot->IsFocused(this))
+        {
+            if (id.Id == GFxEventId::Event_KeyDown || id.Id == GFxEventId::Event_KeyUp)
+            {
+                if (pDocument->HasEditorKit() && (!IsReadOnly() || IsSelectable()))
+                {
+                    GASValueArray params;
+                    int keyCode = id.KeyCode | (id.SpecialKeysState.States << 16);
+                    if (id.Id == GFxEventId::Event_KeyDown)
+                        params.push_back(GASValue(0));
+                    else
+                        params.push_back(GASValue(1));
+                    params.push_back(GASValue(keyCode));
+                    proot->InsertEmptyAction()->SetAction(this, KeyProcessing, &params);
+                }
+                *keyMask |= GFxCharacter::KeyMask_FocusedItemHandled;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x0092DF90
+bool GFxEditTextCharacter::OnCharEvent(UInt32 wcharCode)
+{
+    GFxMovieRoot *proot = GetMovieRoot();
+    if (proot && pDocument->HasEditorKit() && (!IsReadOnly() || IsSelectable()))
+    {
+        GASValueArray params;
+        params.push_back(GASValue(2));
+        params.push_back(GASValue(int(wcharCode)));
+        proot->InsertEmptyAction()->SetAction(this, KeyProcessing, &params);
+    }
+    return true;
+}
+
+// FUNCTION: 0x0092E0F0
+void GFxEditTextCharacter::AdvanceFrame(bool nextFrame, Float framePos)
+{
+    UInt8 stateFlags = GetStateChangeFlags();
+    if ((stateFlags & 3) && pDocument)
+    {
+        pDocument->SetCompleteReformatReq();
+        TextDocListener.UpdateLineFormatHandler();
+        SetTextValue(unkC8.ToCStr(), (Flags & Flags_OriginalIsHtml) != 0);
+    }
+    SetStateChangeFlags(stateFlags & ~3);
+    if (nextFrame)
+    {
+        UpdateTextFromVariable();
+        Flags |= Flags_NextFrame;
+    }
+    else
+        Flags &= ~Flags_NextFrame;
+    if (pDocument->GetEditorKit())
+    {
+        GFxMovieRoot *proot = GetMovieRoot();
+        GFxTextEditorKit *pkit = pDocument->GetEditorKit();
+        if (proot->IsFocused(this) || pkit->IsMouseCaptured())
+        {
+            pkit->Advance(proot->TimeElapsed);
+            if (pkit->HasCursor())
+                proot->SetDirtyFlag();
+        }
+    }
+}
+
+// FUNCTION: 0x0092E1E0 GFxEditTextCharacter::CSSHolderPtr::operator=
+
+// FUNCTION: 0x0092E220
+GFxEditTextCharacter::~GFxEditTextCharacter()
+{
+    delete pImageDescAssoc;
+    pImageDescAssoc = 0;
+    pDocument->Close();
+    delete pShadow;
 }
 
 // FUNCTION: 0x0092E340
@@ -2723,121 +2889,6 @@ GFxCharacter *GFxEditTextCharacterDef::CreateCharacterInstance(GFxASCharacter *p
 }
 
 // FUNCTION: 0x0096F340 std::garray<GPoint<float> >::resize_impl
-
-// FUNCTION: 0x00920110 PixelsToTwips<float>
-// FUNCTION: 0x009201F0 std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::operator=
-// FUNCTION: 0x00920240 GASString::operator=
-// FUNCTION: 0x00920370 GASObjectInterface::GetConstMemberRaw
-// FUNCTION: 0x00920650 GFxTextDocView::DocumentListener::Editor_OnCharacter
-// FUNCTION: 0x00920730 GFxEditTextCharacter::IsReadOnly
-// FUNCTION: 0x00920A40 GFxEditTextCharacter::HasStyleSheet
-// FUNCTION: 0x009229C0 std::garray_base<GASValue,std::garray<GASValue> >::reserve
-// FUNCTION: 0x00922A50 std::garray_base<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::reserve
-// FUNCTION: 0x00922B30 std::garray_base<GFxTextDocView::ImageSubstitutor::Element>::reserve
-// FUNCTION: 0x00924320 std::garray<GASValue>::resize_impl
-// FUNCTION: 0x009244B0 std::garray<GFxTextDocView::ImageSubstitutor::Element>::resize_impl
-// FUNCTION: 0x00925040 std::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::resize_impl
-// FUNCTION: 0x00926260 std::garray_base<GASValue,std::garray<GASValue> >::push_back
-// FUNCTION: 0x00926EA0 std::garray<GASValue>::~garray
-// FUNCTION: 0x0092AC80 GFxEditTextCharacter::UpdateAutosizeSettings
-// FUNCTION: 0x0092D880 std::garray_base<GPoint<float>,std::garray<GPoint<float> > >::push_back
-// FUNCTION: 0x0092E1E0 GFxEditTextCharacter::CSSHolderPtr::operator=
-// FUNCTION: 0x00922DC0 std::ghashset_entry<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>>::ghashset_entry
-// FUNCTION: 0x00924890 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>>::clear
-// FUNCTION: 0x009248F0 std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::operator=
-// FUNCTION: 0x00925590 std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::operator=
-// FUNCTION: 0x00926670 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>>::set_raw_capacity
-
-// FUNCTION: 0x00924650 std::ghashset_entry<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>>::ghashset_entry
-// FUNCTION: 0x00928310 std::ghash_set<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>>::add<std::ghash_node<GFxString,GPtr<GFxTextImageDesc>,GFxString::NoCaseHashFunctor>::node_ref>
-// FUNCTION: 0x009284E0 GFxTextDocView::CreateImageSubstitutor
-// FUNCTION: 0x0092A680 GFxASCharacter::SetHitTestDisableFlag
-// FUNCTION: 0x0092ABE0 GFxEditTextCharacter::IsSelectable
-
-template void GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::InsertRange(
-    SPInt, UPInt, const GFxEditTextCharacter::CSSHolder::UrlZone &);
-// FUNCTION: 0x00922D00 GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>::GRangeData
-// FUNCTION: 0x00922D90 GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>::IsDataEqual
-// FUNCTION: 0x00922E00 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::FindNearestRangeIndex
-// FUNCTION: 0x00924770 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::GetIteratorByNearestIndex
-// FUNCTION: 0x00925440 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::ExpandRange
-// FUNCTION: 0x009254D0 GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>::operator=
-// FUNCTION: 0x00926580 std::garray_base<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::remove
-// FUNCTION: 0x009265F0 std::garray_base<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::insert
-// FUNCTION: 0x00927130 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::Remove
-// FUNCTION: 0x00927730 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::SetRange
-// FUNCTION: 0x009282A0 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::SetRange
-// FUNCTION: 0x00928700 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::InsertRange
-// FUNCTION: 0x00927C90 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor> >::add<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>::node_ref>
-
-// GFxTextKeyMap::AddKeyEntry (GFxTextField_unit.cpp) calls this out of line.
-// FUNCTION: 0x009261F0 std::garray_base<GFxTextKeyMap::KeyMapEntry>::insert
-template void GTL::garray_base<GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKeyMap::KeyMapEntry> >::insert(
-    UPInt, const GFxTextKeyMap::KeyMapEntry &);
-
-// FUNCTION: 0x00926F20 GASEnvironment::Push<GASValue>
-// FUNCTION: 0x00927410 GASEnvironment::Drop1
-// FUNCTION: 0x0092AB50 GFxTextDocView::GetFontScaleFactor
-// FUNCTION: 0x0092AB70 GFxTextFilter::operator=
-
-// FUNCTION: 0x0091FB50 GFxTextFormat::IsUrlSet
-
-// FUNCTION: 0x0092E220
-GFxEditTextCharacter::~GFxEditTextCharacter()
-{
-    delete pImageDescAssoc;
-    pImageDescAssoc = 0;
-    pDocument->Close();
-    delete pShadow;
-}
-
-// FUNCTION: 0x0092E0F0
-void GFxEditTextCharacter::AdvanceFrame(bool nextFrame, Float framePos)
-{
-    UInt8 stateFlags = GetStateChangeFlags();
-    if ((stateFlags & 3) && pDocument)
-    {
-        pDocument->SetCompleteReformatReq();
-        TextDocListener.UpdateLineFormatHandler();
-        SetTextValue(unkC8.ToCStr(), (Flags & Flags_OriginalIsHtml) != 0);
-    }
-    SetStateChangeFlags(stateFlags & ~3);
-    if (nextFrame)
-    {
-        UpdateTextFromVariable();
-        Flags |= Flags_NextFrame;
-    }
-    else
-        Flags &= ~Flags_NextFrame;
-    if (pDocument->GetEditorKit())
-    {
-        GFxMovieRoot *proot = GetMovieRoot();
-        GFxTextEditorKit *pkit = pDocument->GetEditorKit();
-        if (proot->IsFocused(this) || pkit->IsMouseCaptured())
-        {
-            pkit->Advance(proot->TimeElapsed);
-            if (pkit->HasCursor())
-                proot->SetDirtyFlag();
-        }
-    }
-}
-
-// FUNCTION: 0x00929F30
-GASFunctionRef GASTextFieldCtorFunction::Register(GASGlobalContext *pgc)
-{
-    GASStringContext sc(pgc, 8);
-    GASFunctionRef ctor(*new GASTextFieldCtorFunction(&sc));
-    GPtr<GASObject> proto = *new GASTextFieldProto(&sc, pgc->GetPrototype(GASBuiltin_Object), ctor);
-    pgc->SetPrototype(GASBuiltin_TextField, proto);
-    pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_TextField), GASValue(ctor));
-    pgc->AddBuiltinClassRegistry<GASBuiltin_StyleSheet, GASStyleSheetCtorFunction>(&sc, ctor.GetObjectPtr());
-    return ctor;
-}
-
-// FUNCTION: 0x00928B10 GASGlobalContext::AddBuiltinClassRegistry<GASStyleSheetCtorFunction>
-
-// FUNCTION: 0x0092AAB0 GFxEditTextCharacter::GetTextValue
-// FUNCTION: 0x0092AB00 [thunk]:GFxEditTextCharacter::GetObjectType`adjustor{108}'
 
 // Shared ICF stub (0x005BDCF0).
 void GASTextFieldProto::GlobalCtor(const GASFnCall &)
