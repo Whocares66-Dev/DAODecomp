@@ -32,8 +32,8 @@ class ScaleformRenderer : public GRenderer
     class ShaderRecord
     {
       public:
-        ShaderRecord();                                                    // 0x00A217F0
-        ~ShaderRecord();                                                   // 0x00A216B0
+        inline ShaderRecord();                                             // 0x00A217F0
+        inline ~ShaderRecord();                                            // 0x00A216B0
         Multithreading::SynchSafePointer<Graphics::MaterialShader> handle; // +0x00
         void *shader;                                                      // +0x08
         int primaryParam;                                                  // +0x0C ("mvp" for VS, "cmul" for PS)
