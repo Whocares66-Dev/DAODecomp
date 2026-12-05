@@ -1821,6 +1821,13 @@ void SoundEventInstance::OnStop()
     pauseCategories.Clear(false);
 }
 
+static __forceinline WStringMap<CategoryDuckingEvent *>::FindResult CopyCategoryFindResult(
+    const WStringMap<CategoryDuckingEvent *>::FindResult &found)
+{
+    const WStringMap<CategoryDuckingEvent *>::Map::iterator position = found.it;
+    return WStringMap<CategoryDuckingEvent *>::FindResult(position, found.found);
+}
+
 // FUNCTION: 0x005B9330
 bool SoundEventInstance::Stop(bool immediate)
 {
@@ -1837,10 +1844,8 @@ bool SoundEventInstance::Stop(bool immediate)
         GetCategoryName(category);
         if (category.size() != 0)
         {
-            const CategoryMap::FindResult *found =
-                &(const CategoryMap::FindResult &)SoundManager::Get()->categoryDuckingEvents.Find(category);
-            const CategoryMap::Map::iterator position = found->it;
-            CategoryMap::FindResult entry(position, found->found);
+            CategoryMap::FindResult entry =
+                CopyCategoryFindResult(SoundManager::Get()->categoryDuckingEvents.Find(category));
             if (entry.found)
             {
                 CategoryDuckingEvent *event = SoundManager::Get()->categoryDuckingEvents.GetFoundValue(entry);

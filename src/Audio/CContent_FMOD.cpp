@@ -1503,7 +1503,7 @@ FMOD_RESULT F_CALLBACK FMODFileCloseCallback(void *handle, void *userData)
     FMODFileHandle *h = static_cast<FMODFileHandle *>(handle);
     if (h == 0)
     {
-        return (FMOD_RESULT)(int)((char *)h + 0x25);
+        return (FMOD_RESULT)((int)h + 0x25);
     }
     if (h->file != 0)
     {
@@ -2389,7 +2389,7 @@ bool EclipsePrivate::CContentBank_FMOD::GetGroupProperty(ECBase::ECString *group
 // stores.
 struct Utf8Temporary
 {
-    char storage[sizeof(ECBase::PoolCharString)];
+    __declspec(align(4)) char storage[sizeof(ECBase::PoolCharString)];
     __forceinline ECBase::PoolCharString &value()
     {
         return *(ECBase::PoolCharString *)storage;
