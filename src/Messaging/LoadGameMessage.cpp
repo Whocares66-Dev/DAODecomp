@@ -33,9 +33,6 @@ typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;
 
 typedef ConsoleNameMap::_Mybase ConsoleNameTree;
 
-// The int-keyed maps clear out of line (0x007F93A0).
-template __declspec(noinline) void Map<int, void *>::Tree::_Mybase::clear();
-
 extern "C" void _ReadWriteBarrier();
 
 #pragma intrinsic(_ReadWriteBarrier)

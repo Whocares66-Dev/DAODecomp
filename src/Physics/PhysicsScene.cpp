@@ -203,10 +203,6 @@ template __declspec(noinline) NxGroupsMask &std::vector<NxGroupsMask>::back();
 template __declspec(noinline) Physics::FilterOps &std::vector<Physics::FilterOps>::back();
 template __declspec(noinline) void std::vector<Physics::FilterOps>::push_back(const Physics::FilterOps &value);
 template <> __declspec(nothrow) void std::vector<Physics::Contact>::_Tidy();
-template <>
-inline ECBase::ECDynArray<Physics::Contact>::ECDynArray(const ECDynArray &other) : std::vector<Physics::Contact>(other)
-{
-}
 template <> inline ECBase::ECDynArray<Physics::Contact>::~ECDynArray()
 {
 }
@@ -829,6 +825,12 @@ void Physics::PhysicsScene::AddDynamicActor(PhysicsActor *actor)
     dynamicActors.Insert(&actor);
 }
 
+// FUNCTION: 0x008268C0 ECBase::ECDynArray<Physics::Contact>::ECDynArray
+template ECBase::ECDynArray<Physics::Contact>::ECDynArray(const ECDynArray &);
+
+// FUNCTION: 0x00826920 ECBase::ECDynArray<Physics::Contact>::operator=
+template ECBase::ECDynArray<Physics::Contact> &ECBase::ECDynArray<Physics::Contact>::operator=(const ECDynArray &);
+
 // FUNCTION: 0x00826CD0
 void Physics::PhysicsScene::GetContacts(void *filter, void *out)
 {
@@ -840,7 +842,7 @@ void Physics::PhysicsScene::GetContacts(void *filter, void *out)
     static_cast<ECBase::ECDynArray<Contact> *>(out)->ReserveContactVector(v.InlineSize());
     if (filter == 0)
     {
-        *static_cast<std::vector<Contact> *>(out) = v;
+        *static_cast<ECBase::ECDynArray<Contact> *>(out) = v;
     }
     else
     {

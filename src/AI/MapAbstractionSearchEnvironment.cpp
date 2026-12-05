@@ -361,8 +361,26 @@ bool Pathfinding::World::GetCellData(void *location, void *soundOut, void *light
 // Typed noalias overload used by CCCreature::OnPositionChanged (folded in the exe with 0x00A46870).
 bool Pathfinding::World::GetCellData(::Location *location, unsigned char *soundOut, int *lightSubsetOut)
 {
-    return GetCellData(static_cast<void *>(location), static_cast<void *>(soundOut),
-                       static_cast<void *>(lightSubsetOut));
+    int *entry = (int *)areaGrids->Find(location->areaId);
+    if (entry != 0)
+    {
+        Grid *grid = (Grid *)*entry;
+        if (grid != 0 && grid->columns > 0 && grid->rows > 0)
+        {
+            int row = grid->RowOfPoint((float *)location);
+            int column = grid->ColumnOfPoint((float *)location);
+            if (soundOut != 0)
+            {
+                *soundOut = grid->CellSoundData(row, column);
+            }
+            if (lightSubsetOut != 0)
+            {
+                *lightSubsetOut = grid->GetLightSubset(row, column);
+            }
+            return true;
+        }
+    }
+    return false;
 }
 
 // From src/AI/0x00A468F0_Pathfinding_World_GetStampRecordSize.cpp

@@ -1559,7 +1559,7 @@ CClientOptions::CClientOptions()
     RegisterOption(this, 5, firstRun, true, "FirstRun");
 
     typedef SmartData::Attribute<ECBase::ECString> MovieAttribute;
-    startupMovies.resize(10);
+    startupMovies.Resize(10);
     static_cast<MovieAttribute *>(startupMovies.GetAt(0))->GetValueAddress()->Assign(L"dragon_age_ea_logo.bik");
     static_cast<MovieAttribute *>(startupMovies.GetAt(1))->GetValueAddress()->Assign(L"dragon_age_main.bik");
     static_cast<MovieAttribute *>(startupMovies.GetAt(2))->GetValueAddress()->Assign(L"");

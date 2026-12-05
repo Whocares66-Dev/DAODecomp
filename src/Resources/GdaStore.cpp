@@ -232,6 +232,33 @@ template __declspec(noinline) EntryHash::size_type EntryHash::erase(const int &k
 
 } // namespace stdext
 
+// FUNCTION: 0x004DFEC0
+template <> inline __declspec(noinline) void std::list<ECBase::ECString>::merge(std::list<ECBase::ECString> &_Right)
+{
+    if (&_Right != this)
+    {
+        iterator _First1 = begin(), _Last1 = end();
+        iterator _First2 = _Right.begin(), _Last2 = _Right.end();
+        while (_First1 != _Last1 && _First2 != _Last2)
+        {
+            if (static_cast<const ECBase::PoolString &>(*_First2) < static_cast<const ECBase::PoolString &>(*_First1))
+            {
+                iterator _Mid2 = _First2;
+                _Splice(_First1, _Right, _First2, ++_Mid2, 1);
+                _First2 = _Mid2;
+            }
+            else
+            {
+                ++_First1;
+            }
+        }
+        if (_First2 != _Last2)
+        {
+            _Splice(_Last1, _Right, _First2, _Last2, _Right._Mysize);
+        }
+    }
+}
+
 // FUNCTION: 0x004E0820 std::list<ECBase::ECString>::sort
 
 // FUNCTION: 0x004E0A90

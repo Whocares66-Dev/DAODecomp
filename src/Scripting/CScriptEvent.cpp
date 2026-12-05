@@ -208,6 +208,9 @@ CScriptEvent::~CScriptEvent()
     }
 }
 
+// FUNCTION: 0x0069CAB0 ECBase::ECDynArray<CScriptEvent::ResourceName>::ECDynArray
+template ECBase::ECDynArray<CScriptEvent::ResourceName>::ECDynArray(const ECDynArray &);
+
 // FUNCTION: 0x0069CB10
 CScriptEvent::CScriptEvent(const CScriptEvent &other)
     : CDataArrays(other), type(other.type), creator(other.creator), target(other.target)
@@ -216,8 +219,7 @@ CScriptEvent::CScriptEvent(const CScriptEvent &other)
     attachedPointers = 0;
     if (other.resourceNames != 0)
     {
-        resourceNames =
-            static_cast<ECBase::ECDynArray<ResourceName> *>(new std::vector<ResourceName>(*other.resourceNames));
+        resourceNames = new ECBase::ECDynArray<ResourceName>(*other.resourceNames);
     }
     if (other.attachedPointers != 0)
     {
