@@ -873,12 +873,12 @@ void AnimBase::SetColor(void *vec4)
 }
 
 // FUNCTION: 0x00A5D7E0
-void AnimBase::ForwardModel134(int arg)
+void AnimBase::ForwardModel134(bool arg)
 {
     Graphics::IBaseObject *m = modelLods->currentModel;
     if (m != 0)
     {
-        m->SetClothSimulationEnabled(reinterpret_cast<const bool &>(arg));
+        m->SetClothSimulationEnabled(arg);
     }
 }
 

@@ -122,11 +122,11 @@ class SoundManager
     void ApplyVolumeOptions(const SoundOptions *options);          // 0x005BC2F0
     bool PlayOnEmitter(void *path, void *emitter, void *params);   // 0x005BC940
     bool PlayWeaponHitSound(int soundMatType, int surfaceMaterial,
-                            Math::Vector4f *position);               // 0x005BCAB0
-    void LoadCategoryDuckingEvents();                                // 0x005BCF60
-    void UpdateDucking(float dt);                                    // 0x005BD220
-    bool Initialize(unsigned int a, unsigned int b, unsigned int c); // 0x005BD660
-    void Update(int mode, float dt);                                 // 0x005BD880
+                            Math::Vector4f *position); // 0x005BCAB0
+    void LoadCategoryDuckingEvents();                  // 0x005BCF60
+    void UpdateDucking(float dt);                      // 0x005BD220
+    bool Initialize(bool a, bool b, void *c);          // 0x005BD660
+    void Update(int mode, float dt);                   // 0x005BD880
 
     Math::Vector4f listenerPosition; // +0x00
     struct DuckingSettings

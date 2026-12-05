@@ -32,6 +32,7 @@ class FBEffectBuilderXML2
     void PushState(int state);                                    // 0x00469960
     void ReadElementAttributes(wchar_t **attrs);                  // 0x00469E60
     void StartResourceElement(wchar_t *element, wchar_t **attrs); // 0x00469980
+    bool StripHashComment(wchar_t *text);                         // folded with 0x00472580
     static void __cdecl StartElementHandler(void *userData, wchar_t *name,
                                             wchar_t **attrs); // 0x0046A340
 

@@ -45,7 +45,7 @@ class SEffectsHolder : public EffectsHolder
 CCObject::GetModelLodLevel */
     virtual bool IsNotDeathblowing(); /* new slot 26, matched in CCArea.cpp (0x005C5E80), named after
                                          CCObject::IsNotDeathblowing */
-    virtual unsigned char IsActive(); /* new slot 27, matched, named after CCObject::IsActive */
+    virtual bool IsActive();          /* new slot 27, matched, named after CCObject::IsActive */
     virtual void SEffectsHolder_OnSyncEffectApplied(
         CGameEffect *effect);                                      /* new slot 28, not yet matched, named after
                                                                       CCCreature::SEffectsHolder_OnSyncEffectApplied */

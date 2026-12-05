@@ -31,6 +31,7 @@ class SQProgramBuilderXML2 : public XMLParser2::IBuilder
     virtual void EndElement(unsigned short *name);              // 0x00472A80
     virtual void CharacterData(const wchar_t *text, int count); // 0x00473F60
     int SplitInstructions(wchar_t *text);                       // 0x004724B0
+    bool StripHashComment(wchar_t *text);                       // 0x00472580
     static wchar_t s_instructionLines[0x2000];
     static wchar_t s_characterData[0x200];
     int ParseRenderMode(wchar_t *text);                   // 0x004725F0

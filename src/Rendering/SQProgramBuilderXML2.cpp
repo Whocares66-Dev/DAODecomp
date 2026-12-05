@@ -20,7 +20,6 @@ unsigned __int64 ParseMaterialCategory(const wchar_t *);
 namespace Renderer
 {
 int __cdecl ParseFBEffectEvent(const wchar_t *);
-bool __stdcall StripHashComment(wchar_t *text);
 } // namespace Renderer
 
 // From
@@ -62,7 +61,7 @@ int Renderer::SQProgramBuilderXML2::SplitInstructions(wchar_t *text)
 
 // FUNCTION: 0x00472580
 #pragma intrinsic(wcslen)
-bool __stdcall Renderer::StripHashComment(wchar_t *text)
+bool Renderer::SQProgramBuilderXML2::StripHashComment(wchar_t *text)
 {
     if (text != 0)
     {
@@ -1200,7 +1199,7 @@ void Renderer::SQProgramBuilderXML2::CharacterData(const wchar_t *text, int len)
     }
     memcpy(s_characterData, text + i, count);
     s_characterData[count / 2] = 0;
-    if (((bool(__thiscall *)(SQProgramBuilderXML2 *, wchar_t *)) & StripHashComment)(this, s_characterData) == true)
+    if (StripHashComment(s_characterData) == true)
     {
         int n = SplitInstructions(s_characterData);
         if (n > 0)

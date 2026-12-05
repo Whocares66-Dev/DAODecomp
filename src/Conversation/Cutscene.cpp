@@ -2171,8 +2171,7 @@ void EC::Cutscene::Actor::SetClothPhysics(bool enable)
     AnimBase *entity = GetEntity();
     if (entity)
     {
-        typedef void(__thiscall * SetClothFn)(AnimBase *, bool);
-        (*reinterpret_cast<SetClothFn **>(entity))[12](entity, enable);
+        entity->ForwardModel134(enable);
         return;
     }
     if (model)
@@ -4264,9 +4263,8 @@ void Actor::ActionChangeVisibility::Reset()
     CCCreature *creature = this->actor->GetMappedCreature();
     if (creature != 0)
     {
-        typedef bool(__thiscall * IsActiveFn)(SEffectsHolder *);
         SEffectsHolder *holder = static_cast<SEffectsHolder *>(creature);
-        this->actor->SetVisible((*reinterpret_cast<IsActiveFn **>(holder))[27](holder));
+        this->actor->SetVisible(holder->IsActive());
         return;
     }
     this->actor->SetVisible(true);

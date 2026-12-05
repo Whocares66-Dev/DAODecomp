@@ -3665,8 +3665,6 @@ extern ECString g_mmhExtension;
 
 template __declspec(noinline) void ECBase::PoolString::resize(unsigned);
 
-typedef ECString (Gff4::ListReader::*ListElementReader)(unsigned);
-
 static __forceinline Gff4::Field *FieldById_595E90(Gff4::StructReader *reader, unsigned id)
 {
     return reader->GetTemplateView().FindFieldById(id);
@@ -3758,9 +3756,8 @@ GraphicsStructures::ObjectBlueprint *GraphicsStructures::ModelHierarchyReader::R
         Gff4::ListReader *listReader = reinterpret_cast<Gff4::ListReader *>(&list);
         for (unsigned i = 0; i < StringCount_595E90(list); ++i)
         {
-            object->meshNames.push_back(
-                (listReader->*reinterpret_cast<ListElementReader>(&Gff4::ListReader::GetElement))(i));
-            names.push_back((listReader->*reinterpret_cast<ListElementReader>(&Gff4::ListReader::GetElement))(i));
+            object->meshNames.push_back(listReader->GetElement(i));
+            names.push_back(listReader->GetElement(i));
         }
     }
     object->intArraySize = ReadUnsigned_595E90(reader, Gff4::FieldId::MMHTotalBones, 0);
