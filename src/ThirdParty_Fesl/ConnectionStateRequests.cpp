@@ -244,6 +244,34 @@ void ConnectionState12::vf48(char *value)
     }
 }
 
+// Starts a Fesl request for the supplied input.
+// FUNCTION: 0x00436020
+void ConnectionState11::FUN_00436020(const AccountInfo *account, char flag)
+{
+    if (!pendingRequestId)
+    {
+        TxnPacket request;
+        flag1A = flag;
+        if (account != static_cast<ConnectionStateMachine *>(dispatcher)->session->account)
+            *static_cast<ConnectionStateMachine *>(dispatcher)->session->account = *account;
+        FeslDate dob(account->birthDate);
+        AccountService *service =
+            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0]);
+        service->vf50(&request, account->name, account->password, *reinterpret_cast<const bool *>(&account->flag33C),
+                      *reinterpret_cast<const bool *>(&account->flag33D), account->textA0, &dob, 0, 0, 1, 0, 0, 0, 0,
+                      account->text128, account->country, account->language,
+                      static_cast<ConnectionStateMachine *>(dispatcher)->tosVersion[0]
+                          ? static_cast<ConnectionStateMachine *>(dispatcher)->tosVersion
+                          : 0);
+        void (ConnectionState11::*method)(TxnPacket *, int) = &ConnectionState11::FUN_00435620;
+        int zero = 0;
+        AccountService *accountService =
+            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0]);
+        accountService->vf00()->SendRequest(&request, this, method, zero, 20000);
+        pendingRequestId = request.GetUnk24();
+    }
+}
+
 // From src/ThirdParty_Fesl/0x004362D0_FUN_004362D0.cpp
 // Initializes a request and submits it to the service with a callback.
 // FUNCTION: 0x004362D0
@@ -309,34 +337,6 @@ void ConnectionState13::OnActivate(const void *value)
     TransactorImpl *transactor = account->vf00();
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
     pendingRequestId = request.GetUnk24();
-}
-
-// Starts a Fesl request for the supplied input.
-// FUNCTION: 0x00436020
-void ConnectionState11::FUN_00436020(const AccountInfo *account, char flag)
-{
-    if (!pendingRequestId)
-    {
-        TxnPacket request;
-        flag1A = flag;
-        if (account != static_cast<ConnectionStateMachine *>(dispatcher)->session->account)
-            *static_cast<ConnectionStateMachine *>(dispatcher)->session->account = *account;
-        FeslDate dob(account->birthDate);
-        AccountService *service =
-            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0]);
-        service->vf50(&request, account->name, account->password, *reinterpret_cast<const bool *>(&account->flag33C),
-                      *reinterpret_cast<const bool *>(&account->flag33D), account->textA0, &dob, 0, 0, 1, 0, 0, 0, 0,
-                      account->text128, account->country, account->language,
-                      static_cast<ConnectionStateMachine *>(dispatcher)->tosVersion[0]
-                          ? static_cast<ConnectionStateMachine *>(dispatcher)->tosVersion
-                          : 0);
-        void (ConnectionState11::*method)(TxnPacket *, int) = &ConnectionState11::FUN_00435620;
-        int zero = 0;
-        AccountService *accountService =
-            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0]);
-        accountService->vf00()->SendRequest(&request, this, method, zero, 20000);
-        pendingRequestId = request.GetUnk24();
-    }
 }
 
 } // namespace Fesl
