@@ -1349,7 +1349,7 @@ bool CameraControllerExplore::IsCameraAboveRoofCutoff()
 
 // From src/Camera/0x0076F720_Camera_GetCurrentAreaChunkManager.cpp
 // FUNCTION: 0x0076F720
-void *Camera::GetCurrentAreaChunkManager()
+void *__fastcall Camera::GetCurrentAreaChunkManager(CameraControllerExplore *)
 {
     void *result = 0;
     CCModule *module = g_clientExoApp->GetModule();
@@ -1544,7 +1544,7 @@ void CameraControllerExplore::SnapToTarget()
         focus.v = creature->position.v;
     }
     ClearPan();
-    EC::ChunkManager *chunkManager = static_cast<EC::ChunkManager *>(Camera::GetCurrentAreaChunkManager());
+    EC::ChunkManager *chunkManager = static_cast<EC::ChunkManager *>(Camera::GetCurrentAreaChunkManager(this));
     if (chunkManager != 0)
     {
         viewer.position.v = focus.v;
@@ -1559,7 +1559,7 @@ float CameraControllerExplore::GetRoofCutoffHeight()
     float result = 5.5f;
     if (roomLevel != 0)
     {
-        const EC::ChunkManager *mgr = static_cast<EC::ChunkManager *>(Camera::GetCurrentAreaChunkManager());
+        const EC::ChunkManager *mgr = static_cast<EC::ChunkManager *>(Camera::GetCurrentAreaChunkManager(this));
         if (mgr != 0)
         {
             unsigned int idx = mgr->i78;
@@ -1590,10 +1590,7 @@ void CameraControllerExplore::SyncZoomToScene()
     {
         targetLastPosition.v = static_cast<CCObject *>(target)->position.v;
     }
-    // 0x0076F720 does not read ecx; this caller passes this there
-    typedef void *(__thiscall * ChunkManagerGetter)(CameraControllerExplore *);
-    EC::ChunkManager *cm =
-        (EC::ChunkManager *)reinterpret_cast<ChunkManagerGetter>(&Camera::GetCurrentAreaChunkManager)(this);
+    EC::ChunkManager *cm = (EC::ChunkManager *)Camera::GetCurrentAreaChunkManager(this);
     if (cm != 0)
     {
         viewer.active = true;

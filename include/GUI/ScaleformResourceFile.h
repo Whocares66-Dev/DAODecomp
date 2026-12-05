@@ -43,7 +43,8 @@ class ScaleformResourceFile : public GFile
     virtual int Seek(int offset, int origin = Seek_Set); // 0x00523080
     virtual SInt64 LSeek(SInt64 offset, SInt origin = Seek_Set);
     virtual bool ChangeSize(SInt newSize);
-    virtual int CopyFromStream(GFile *pstream, int byteSize); // 0x005230F0
-    virtual bool Close();                                     // 0x00523100
+    virtual int CopyFromStream(GFile *pstream, int byteSize);                                           // 0x005230F0
+    virtual bool Close();                                                                               // 0x00523100
+    ECBase::ECString ReplaceExtension(const ECBase::ECString &path, const ECBase::ECString &ext) const; // 0x00523170
 };
 } // namespace GUI

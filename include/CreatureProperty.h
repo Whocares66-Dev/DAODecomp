@@ -54,7 +54,7 @@ class CreatureProperty
     }
     void SetLimits(float maximum, float minimum);
     void SetLimitsFromRow(void *table, unsigned int row);
-    static void DefineSaveStruct(Gff4::Template *templ);
+    static void DefineSaveStruct(Gff4::Template *templ, void *registry);
     wchar_t name[20];       // +0x4
     float minimum;          // +0x2C
     float minimumAsCleared; // +0x30

@@ -531,20 +531,24 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
             part->SetD6TwistMotionOrDistanceFlags(jointData.ReadDwordById(0x17f0, &def));
         }
 
-        typedef Math::Vector4f (Gff4::StructReader::*ReadVec4ValFn)(unsigned int, float *);
-        const ReadVec4ValFn readVec4 =
-            reinterpret_cast<ReadVec4ValFn>(static_cast<void *(Gff4::StructReader::*)(void *, unsigned int, float *)>(
-                &Gff4::StructReader::ReadFloatVector4ById));
+        Math::Vector4f tmp1;
+        part->SetD6LinearLimit(*static_cast<Math::Vector4f *>(jointData.ReadFloatVector4ById(
+            &tmp1, 0x17f1, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x))));
 
-        part->SetD6LinearLimit(
-            (jointData.*readVec4)(0x17f1, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
-
-        limitA = (jointData.*readVec4)(0x17f2, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
-        limitB = (jointData.*readVec4)(0x17f3, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
+        Math::Vector4f tmp2;
+        limitA = *static_cast<Math::Vector4f *>(jointData.ReadFloatVector4ById(
+            &tmp2, 0x17f2, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
+        Math::Vector4f tmp3;
+        limitB = *static_cast<Math::Vector4f *>(jointData.ReadFloatVector4ById(
+            &tmp3, 0x17f3, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
         part->SetD6SwingLimits(&limitA.x, &limitB.x);
 
-        limitA = (jointData.*readVec4)(0x17f4, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
-        limitB = (jointData.*readVec4)(0x17f5, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
+        Math::Vector4f tmp4;
+        limitA = *static_cast<Math::Vector4f *>(jointData.ReadFloatVector4ById(
+            &tmp4, 0x17f4, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
+        Math::Vector4f tmp5;
+        limitB = *static_cast<Math::Vector4f *>(jointData.ReadFloatVector4ById(
+            &tmp5, 0x17f5, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
         part->SetD6TwistLimits(&limitA.x, &limitB.x);
 
         Math::Vector4f defOrient(0.0f, 0.0f, 0.0f, 1.0f);
