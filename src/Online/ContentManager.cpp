@@ -323,6 +323,25 @@ template <> inline __declspec(noinline) ECBase::ECString *SmartData::Attribute<E
     return &this->value;
 }
 
+template <>
+inline __declspec(noinline) bool __cdecl SmartData::Attribute<ECBase::ECString>::operator==(const Attribute & other)
+{
+    return GetValueAddress()->operator==(*const_cast<Attribute &>(other).GetValueAddress());
+}
+
+template <>
+__forceinline std::pair<const ECBase::ECString *, const ECBase::ECString *> __cdecl std::_Mismatch<
+    const ECBase::ECString *, const ECBase::ECString *, std::forward_iterator_tag>(const ECBase::ECString *_First1,
+                                                                                   const ECBase::ECString *_Last1,
+                                                                                   const ECBase::ECString *_First2,
+                                                                                   std::forward_iterator_tag,
+                                                                                   std::_Range_checked_iterator_tag)
+{
+    for (; _First1 != _Last1 && const_cast<ECBase::ECString *>(_First1)->operator==(*_First2); ++_First1, ++_First2)
+        ;
+    return (std::pair<const ECBase::ECString *, const ECBase::ECString *>(_First1, _First2));
+}
+
 #include <sstream>
 #include "AbilityInstance.h"
 

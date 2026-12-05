@@ -287,6 +287,12 @@ template <> inline __declspec(noinline) void ModelCollection::Erase(Iterator &po
     }
 }
 
+// FUNCTION: 0x005329D0
+template <> inline __declspec(noinline) bool ModelCollection::Contains(const int &key)
+{
+    return entries.find(key) != entries.end();
+}
+
 static __forceinline void QueueModel(AnimModelLods &owner, Graphics::IBaseObject *&model)
 {
     owner.Queue(model);
@@ -543,7 +549,7 @@ void AnimModelLods::RequestModelLod(int level, bool role, bool flag)
     }
     if (currentModel == 0)
         return;
-    if (static_cast<unsigned char>(mapA.entries.count(level)) != 0)
+    if (mapA.Contains(level))
         return;
     int b = currentModel->slot15();
     // One slot serves for the simulatable's value and, later, the model (its address goes to Insert).

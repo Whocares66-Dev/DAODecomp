@@ -13,9 +13,6 @@ class GoToCodexMessage : public Messages::Message
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual ~GoToCodexMessage()
-    {
-    }
     virtual void Read(void *ar);
     virtual void *GetName();
     static void *Create();

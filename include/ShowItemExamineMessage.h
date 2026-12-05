@@ -9,9 +9,6 @@ class ShowItemExamineMessage : public Messages::Message
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
-    virtual ~ShowItemExamineMessage()
-    {
-    }
     virtual void Read(void *stream);
     virtual void *GetName();
     static void *Create();

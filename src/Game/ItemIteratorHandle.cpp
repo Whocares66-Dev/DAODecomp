@@ -25,7 +25,7 @@ ItemLocationKey ItemIteratorHandle::GetLocation()
 
 ItemLocationKey *ItemIteratorHandle::CurrentLocation(ItemLocationKey *out) const
 {
-    // Older callers pass the storage for GetLocation's by-value result
-    // explicitly.
-    return new (out) ItemLocationKey(const_cast<ItemIteratorHandle *>(this)->GetLocation());
+    ItemIteratorImpl *iter = *const_cast<ItemIteratorHandle *>(this);
+    *out = iter ? iter->CurrentLocation() : ItemLocation::s_invalidLocation;
+    return out;
 }
