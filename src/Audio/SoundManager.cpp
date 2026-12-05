@@ -2199,6 +2199,13 @@ static __forceinline const char *VoiceCStr(const ECBase::PoolCharString &s)
     return s.c_str();
 }
 
+// Instantiate vector<pair<ECString, ECString>>::_Insert_n before the
+// inline_depth pragma so ~pair stays out of line (matching 0x00BAE31C).
+template void std::vector<std::pair<ECBase::ECString, ECBase::ECString> >::_Insert_n(
+    std::vector<std::pair<ECBase::ECString, ECBase::ECString> >::iterator,
+    std::vector<std::pair<ECBase::ECString, ECBase::ECString> >::size_type,
+    const std::pair<ECBase::ECString, ECBase::ECString> &);
+
 #pragma inline_depth(0)
 static __forceinline void ResolveVoiceFallback(SoundEventInstance *self, ECBase::ECString *name, bool mode,
                                                bool &resolved)
