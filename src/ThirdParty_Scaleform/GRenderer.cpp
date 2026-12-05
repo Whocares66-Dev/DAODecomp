@@ -65,6 +65,29 @@ bool GRenderer::Cxform::IsIdentity() const
            M_[1][1] == 0.0f && M_[2][1] == 0.0f && M_[3][1] == 0.0f;
 }
 
+void FUN_009E15D0(UByte *, int, int, int, const UByte *, int, int, int, unsigned);
+
+// FUNCTION: 0x00979100
+void __stdcall ResampleImage(UByte *dst, int dstWidth, int dstHeight, int dstPitch, const UByte *src, int srcWidth,
+                             int srcHeight, int srcPitch, int type)
+{
+    switch (type)
+    {
+    case 0:
+        FUN_009E15D0(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch, 0);
+        break;
+    case 1:
+        FUN_009E15D0(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch, 1);
+        break;
+    case 2:
+        FUN_009E15D0(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch, 2);
+        break;
+    case 3:
+        FUN_009E15D0(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch, 3);
+        break;
+    }
+}
+
 // FUNCTION: 0x009791D0
 GRenderer::Cxform::Cxform()
 {

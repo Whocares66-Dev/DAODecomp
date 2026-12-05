@@ -4,15 +4,6 @@
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxTagLoaders.h"
 
-// FUNCTION: 0x00911A00
-void GSTDCALL GFx_SetBackgroundColorLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
-{
-    GUNUSED(tagInfo);
-    GFxSetBackgroundColor *t = p->AllocTag<GFxSetBackgroundColor>();
-    t->Read(p);
-    p->AddExecuteTag(t);
-}
-
 // FUNCTION: 0x0094EF30
 void GFxSetBackgroundColor::Execute(GFxSprite *m)
 {

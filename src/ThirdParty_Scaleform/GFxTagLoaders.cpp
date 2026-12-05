@@ -15,8 +15,10 @@
 #include "gfx/GFxButton.h"
 #include "gfx/GFxMorphCharacter.h"
 #include "gfx/GFxText.h"
-
-extern const char *const g_gfxTagLoaderNames[3];
+#include "gfx/GFxShapeCharacterDef.h"
+#include "gfx/GFxConstShapeCharacterDef.h"
+#include "gfx/GFxRenderConfig.h"
+#include "GFxPreprocessParams.h"
 
 // The same empty loader handles End, Protect and ExporterInfo.
 // FUNCTION: 0x00738C90
@@ -31,12 +33,18 @@ void EmitRemoveObject2ExecuteState(GFxRemoveObject2 *tag, GFxSprite *sprite)
 }
 
 #pragma inline_depth()
+// FUNCTION: 0x009100C0 GASExecuteTag::ExecuteWithPriority
+
+// FUNCTION: 0x009100D0 GASExecuteTag::GetPlaceObject2_DepthId
+
 // FUNCTION: 0x009100F0 GFxButtonCharacterDef::SetScale9Grid
 
 // FUNCTION: 0x00910130 GFxSpriteDef::SetScale9Grid
 
 // Both executable tags share this inline virtual dispatcher.
 // FUNCTION: 0x009102C0 GFxRemoveObject2::ExecuteState
+
+// FUNCTION: 0x009102D0 GASExecuteTag::`scalar deleting destructor'
 
 // FUNCTION: 0x009102F0
 void GSTDCALL GFx_FrameLabelLoader(GFxLoadProcess *load, const GFxTagInfo &)
@@ -72,6 +80,14 @@ static GFxResourceHandle GFx_CreateImageFileResource(GFxLoadProcess *p, GFxResou
 }
 
 // FUNCTION: 0x009105B0 GFxLogBase<GFxLoadProcess>::LogWarning
+
+// Returns MakeTypeCode(RT_ShapeDef) == 0x8500 for GFxShapeCharacterDef /
+// GFxConstShapeCharacterDef slot 2.
+// FUNCTION: 0x009106F0
+UInt GFxShapeCharacterDef::GetResourceTypeCode() const
+{
+    return MakeTypeCode(RT_ShapeDef);
+}
 
 // FUNCTION: 0x00910700
 void GSTDCALL GFx_JpegTablesLoader(GFxLoadProcess *load, const GFxTagInfo &tag)
@@ -128,6 +144,30 @@ void GSTDCALL GFx_DefineBitsJpeg2Loader(GFxLoadProcess *p, const GFxTagInfo &)
     p->AddImageResource(GFxResourceId(id), image);
     if (image)
         image->Release();
+}
+
+// FUNCTION: 0x00910930
+void GFxShapeCharacterDef::vf09_00910930(const GRectF *bounds)
+{
+    shape.vf02_00455850(bounds);
+}
+
+// FUNCTION: 0x00910940
+const UByte *GFxConstShapeCharacterDef::vf18_00910940() const
+{
+    return shape.vf16();
+}
+
+// FUNCTION: 0x00910950
+UInt GFxShapeCharacterDef::vf19_00910950() const
+{
+    return shape.vf17();
+}
+
+// FUNCTION: 0x00910960
+void GFxShapeCharacterDef::vf20_00910960(UInt *a, UInt *b) const
+{
+    shape.vf18(a, b);
 }
 
 // FUNCTION: 0x009109A0
@@ -390,6 +430,42 @@ void GSTDCALL GFx_Scale9GridLoader(GFxLoadProcess *load, const GFxTagInfo &)
     }
 }
 
+// FUNCTION: 0x009117E0
+void GSTDCALL GFx_DefineShapeLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
+{
+    UInt16 characterId = p->ReadU16();
+    p->LogParse("  ShapeLoader: id = %d\n", characterId);
+
+    GFxConstShapeCharacterDef *ch = new GFxConstShapeCharacterDef;
+    int pos = p->Tell();
+    int end = tagInfo.TagDataOffset + tagInfo.TagLength;
+    GFxTagType tagType = tagInfo.TagType;
+    ch->shape.Read(p, tagType, end - pos, true);
+
+    GFxPreprocessParams *ppreprocess = p->GetLoadStates()->GetPreprocessParams();
+    if (ppreprocess)
+    {
+        GFxRenderConfig config(ppreprocess->GetTessellateEdgeAA() ? GFxRenderConfig::RF_EdgeAA : 0, ~0U, ~0U);
+        ch->vf10_0094C510(ppreprocess->GetTessellateScale(), config);
+    }
+
+    p->LogParse("  bound rect:");
+    p->GetStream()->LogParseClass(ch->shape.Bound);
+
+    p->AddResource(GFxResourceId(characterId), ch);
+    if (ch)
+        ch->Release();
+}
+
+// FUNCTION: 0x00911A00
+void GSTDCALL GFx_SetBackgroundColorLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
+{
+    GUNUSED(tagInfo);
+    GFxSetBackgroundColor *t = p->AllocTag<GFxSetBackgroundColor>();
+    t->Read(p);
+    p->AddExecuteTag(t);
+}
+
 // FUNCTION: 0x00911A70
 void GSTDCALL GFx_PlaceObject2Loader(GFxLoadProcess *load, const GFxTagInfo &tag)
 {
@@ -402,6 +478,15 @@ void GSTDCALL GFx_PlaceObject2Loader(GFxLoadProcess *load, const GFxTagInfo &tag
     GFxPlaceObject2 *place = load->AllocTag<GFxPlaceObject2>();
     place->Read(load, tag.TagType);
     load->AddExecuteTag(place);
+}
+
+// FUNCTION: 0x00911B20
+void GSTDCALL GFx_RemoveObject2Loader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
+{
+    GFxRemoveObject2 *t = p->AllocTag<GFxRemoveObject2>();
+    t->Read(p, tagInfo.TagType);
+    p->LogParse("  RemoveObject2(%d)\n", t->Depth);
+    p->AddExecuteTag(t);
 }
 
 // FUNCTION: 0x00911C10
@@ -874,47 +959,4 @@ void GSTDCALL GFx_FontTextureInfoLoader(GFxLoadProcess *p, const GFxTagInfo &tag
     in->LogParse("\n");
     if (pimageFileName)
         GFREE(pimageFileName);
-}
-
-// FUNCTION: 0x00923DB0
-void GSTDCALL GFx_CSMTextSettings(GFxLoadProcess *load, const GFxTagInfo &)
-{
-    GFxStream *stream = load->GetStream();
-    UInt16 id = stream->ReadU16();
-    stream = load->GetStream();
-    volatile UInt flags = stream->ReadUInt(2);
-    UInt grid = stream->ReadUInt(3);
-    Float thickness = stream->ReadFloat();
-    Float sharpness = stream->ReadFloat();
-    if (stream->IsVerboseParse())
-    {
-        load->LogParse("CSMTextSettings, id = %d\n", id);
-        load->LogParse("  FlagType = %s, GridFit = %s\n", const_cast<const UInt &>(flags) == 0 ? "System" : "Internal",
-                       g_gfxTagLoaderNames[grid]);
-        load->LogParse("  Thinkness = %f, Sharpnesss = %f\n", thickness, sharpness);
-    }
-
-    GFxResourceHandle handle;
-    if (load->GetResourceHandle(&handle, GFxResourceId(id)))
-    {
-        GFxResource *resource = handle.GetResourcePtr();
-        if (!resource)
-            return;
-        if ((resource->GetResourceTypeCode() & 0xff00) == 0x8300)
-            static_cast<GFxEditTextCharacterDef *>(resource)->SetAAForReadability();
-        else if ((resource->GetResourceTypeCode() & 0xff00) == 0x8200)
-            static_cast<GFxStaticTextCharacterDef *>(resource)->SetAAForReadability();
-    }
-}
-
-// FUNCTION: 0x00924A40
-void GSTDCALL GFx_DefineEditTextLoader(GFxLoadProcess *load, const GFxTagInfo &tag)
-{
-    UInt16 id = load->ReadU16();
-    GFxEditTextCharacterDef *definition = new GFxEditTextCharacterDef;
-    load->LogParse("EditTextChar, id = %d\n", id);
-    definition->Read(load, tag.TagType);
-    load->AddResource(GFxResourceId(id), definition);
-    if (definition)
-        definition->Release();
 }

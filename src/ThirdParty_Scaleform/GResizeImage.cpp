@@ -84,27 +84,6 @@ static void GImageResizeFilter2x2(UByte *pDst, int dstWidth, int dstHeight, int 
 
 void FUN_009E15D0(UByte *, int, int, int, const UByte *, int, int, int, unsigned);
 
-// FUNCTION: 0x00979100
-void __stdcall ResampleImage(UByte *dst, int dstWidth, int dstHeight, int dstPitch, const UByte *src, int srcWidth,
-                             int srcHeight, int srcPitch, int type)
-{
-    switch (type)
-    {
-    case 0:
-        FUN_009E15D0(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch, 0);
-        break;
-    case 1:
-        FUN_009E15D0(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch, 1);
-        break;
-    case 2:
-        FUN_009E15D0(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch, 2);
-        break;
-    case 3:
-        FUN_009E15D0(dst, dstWidth, dstHeight, dstPitch, src, srcWidth, srcHeight, srcPitch, 3);
-        break;
-    }
-}
-
 namespace GResizeImage_Internal
 {
 

@@ -7,12 +7,6 @@
 #include "gfx/GFxRenderConfig.h"
 #include "GFxPreprocessParams.h"
 
-// FUNCTION: 0x00910940
-const UByte *GFxConstShapeCharacterDef::vf18_00910940() const
-{
-    return shape.vf16();
-}
-
 // Shared with GFxShapeCharacterDef's slot 2 (0x009106F0).
 UInt GFxConstShapeCharacterDef::GetResourceTypeCode() const
 {
@@ -23,39 +17,6 @@ UInt GFxConstShapeCharacterDef::GetResourceTypeCode() const
 void GFxConstShapeCharacterDef::vf09_00910930(const GRectF *bounds)
 {
     shape.vf02_00455850(bounds);
-}
-
-// FUNCTION: 0x009117E0
-void GSTDCALL GFx_DefineShapeLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
-{
-    UInt16 characterId = p->ReadU16();
-    p->LogParse("  ShapeLoader: id = %d\n", characterId);
-
-    GFxConstShapeCharacterDef *ch = new GFxConstShapeCharacterDef;
-    int pos = p->Tell();
-    int end = tagInfo.TagDataOffset + tagInfo.TagLength;
-    GFxTagType tagType = tagInfo.TagType;
-    ch->shape.Read(p, tagType, end - pos, true);
-
-    GFxPreprocessParams *ppreprocess = p->GetLoadStates()->GetPreprocessParams();
-    if (ppreprocess)
-    {
-        GFxRenderConfig config(ppreprocess->GetTessellateEdgeAA() ? GFxRenderConfig::RF_EdgeAA : 0, ~0U, ~0U);
-        ch->vf10_0094C510(ppreprocess->GetTessellateScale(), config);
-    }
-
-    p->LogParse("  bound rect:");
-    p->GetStream()->LogParseClass(ch->shape.Bound);
-
-    p->AddResource(GFxResourceId(characterId), ch);
-    if (ch)
-        ch->Release();
-}
-
-// FUNCTION: 0x00918370
-GRectF GFxConstShapeCharacterDef::GetBoundsLocal() const
-{
-    return shape.Bound;
 }
 
 // FUNCTION: 0x00945EB0

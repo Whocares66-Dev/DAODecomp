@@ -24,58 +24,11 @@ GFxGradientRecord::GFxGradientRecord() : Ratio(0)
 {
 }
 
-// FUNCTION: 0x00944410 GRenderer::FillTexture::FillTexture
-
-// From src/ThirdParty_Scaleform/0x00944420_FUN_00944420.cpp
-// FUNCTION: 0x00944420
-int __fastcall FUN_00944420(const char *value)
-{
-    if (*value != 'A' && *value != 'C')
-    {
-        return 0;
-    }
-    return 1;
-}
-
 GFxFillStyle::GFxFillStyle(const GFxFillStyle &otherArg)
 {
     Type = GFxFill_Solid;
 
     *this = otherArg;
-}
-
-// From src/ThirdParty_Scaleform/0x009494E0_GFx_ReadFillStyles.cpp
-// FUNCTION: 0x009494E0
-static int GFx_ReadFillStyles(GTL::garray<GFxFillStyle> *stylesArg, GFxLoadProcess *pArg, GFxTagType tagTypeArg)
-{
-    UInt fillStyleCountVar = pArg->ReadU8();
-    if (tagTypeArg > GFxTag_DefineShape)
-    {
-        if (fillStyleCountVar == 0xFF)
-            fillStyleCountVar = pArg->ReadU16();
-    }
-    int offVar = pArg->Tell();
-
-    if (stylesArg)
-    {
-        pArg->LogParse("  GFx_ReadFillStyles: count = %d\n", fillStyleCountVar);
-
-        UInt baseIndexVar = (UInt)stylesArg->size();
-        if (fillStyleCountVar)
-            stylesArg->resize(baseIndexVar + fillStyleCountVar);
-        for (UInt iVar = 0; iVar < fillStyleCountVar; iVar++)
-        {
-            pArg->AlignStream();
-            (*stylesArg)[baseIndexVar + iVar].Read(pArg, tagTypeArg);
-        }
-    }
-    else if (fillStyleCountVar > 0)
-    {
-        pArg->LogError("Error: GFx_ReadFillStyles, trying to read %d fillstyles "
-                       "into no-style shape\n",
-                       fillStyleCountVar);
-    }
-    return offVar;
 }
 
 // FUNCTION: 0x009CE1E0
@@ -479,13 +432,6 @@ GFxFillStyle *GFxLineStyle::CreateComplexFill()
     return pComplexFill;
 }
 
-#pragma inline_depth(0)
-GRenderer::FillTexture *EmitGRenderer_FillTextureCtor(void *mem)
-{
-    return ::new (mem) GRenderer::FillTexture();
-}
-
-#pragma inline_depth()
 // FUNCTION: 0x009CF0F0
 void GFxGradientRamp::Init(const GFxGradientRecord *colorStopsArg, unsigned numColorsArg, Float gammaArg)
 {
@@ -867,13 +813,3 @@ GImage *GFxGradientData::CreateGradientImage(GFxGradientParams *paramsArg) const
 }
 
 // FUNCTION: 0x009D0350 GFxFillStyle::GetFillTexture
-
-int CallReadFillStyles1(GTL::garray<GFxFillStyle> *s, GFxLoadProcess *p, GFxTagType t)
-{
-    return GFx_ReadFillStyles(s, p, t);
-}
-
-int CallReadFillStyles2(GTL::garray<GFxFillStyle> *s, GFxLoadProcess *p, GFxTagType t)
-{
-    return GFx_ReadFillStyles(s, p, t);
-}
