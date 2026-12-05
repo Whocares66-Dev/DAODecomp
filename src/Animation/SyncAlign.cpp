@@ -109,17 +109,6 @@ CreaturePool::CreaturePool(const ECBase::ECString &name)
     flag1C = true;
 }
 
-// From src/Core/0x0053DEF0_RandomUnitFloat.cpp
-// Candidate for 0x0053DEF0 RandomUnitFloat. Check: python tools/daocheck.py
-// <this file>
-
-extern unsigned int g_randomState;
-
-// From src/Core/0x007CD860_GetDoubleAtOffset.cpp
-// Candidate for 0x007CD860 GetDoubleAtOffset. Check: python tools/daocheck.py
-// <this file> Put the declarations it needs above (classes, callees, globals),
-// then the function.
-
 // FUNCTION: 0x0069F8D0
 void ClampedUnitFloat::SetValue(float value)
 {

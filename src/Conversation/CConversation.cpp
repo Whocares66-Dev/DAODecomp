@@ -290,9 +290,9 @@ const wchar_t *ConversationFile::EndScript()
 
 // From src/Conversation/0x007EF090_Conversation_PlotConditionHolds.cpp
 // FUNCTION: 0x007EF090
-bool Conversation::PlotConditionHolds(void *plotGuid, int flag, bool expected)
+bool Conversation::PlotConditionHolds(ECBase::ECString *plotGuid, int flag, bool expected)
 {
-    if (((int *)plotGuid)[5] == 0)
+    if (plotGuid->empty())
     {
         return true;
     }
@@ -558,7 +558,7 @@ unsigned char ConversationFile::LineCondPlotTest(unsigned int line)
 
 // From src/Conversation/0x007EF850_Conversation_GetLineConditionScript.cpp
 // FUNCTION: 0x007EF850
-void *Conversation::GetLineConditionScript(unsigned int line)
+const wchar_t *Conversation::GetLineConditionScript(unsigned int line)
 {
     struct
     {
@@ -572,7 +572,7 @@ void *Conversation::GetLineConditionScript(unsigned int line)
     {
         line = (unsigned int)L"";
         void *field2 = local30.GetTemplateView(tmp.view)->FindFieldById(Gff4::FieldId::ConversationScript);
-        return local30.ReadStringPtr(field2, &line);
+        return static_cast<const wchar_t *>(local30.ReadStringPtr(field2, &line));
     }
     return L"";
 }
@@ -603,7 +603,7 @@ int Conversation::GetLineConditionScriptParameter(unsigned int line)
 
 // From src/Conversation/0x007EF970_Conversation_GetLineActionPlotGuid.cpp
 // FUNCTION: 0x007EF970
-void *Conversation::GetLineActionPlotGuid(unsigned int line)
+const wchar_t *Conversation::GetLineActionPlotGuid(unsigned int line)
 {
     PlotGuidLocals l;
     Gff4::StructReader *reader = (Gff4::StructReader *)(GetLine(l.local20, line));
@@ -615,7 +615,7 @@ void *Conversation::GetLineActionPlotGuid(unsigned int line)
         void *defaultValue = L"";
         field = (Gff4::Field *)((Gff4::TemplateView *)local30.GetTemplateView(l.local10))
                     ->FindFieldById(Gff4::FieldId::ConversationPlotGuid);
-        return local30.ReadStringPtr(field, &defaultValue);
+        return static_cast<const wchar_t *>(local30.ReadStringPtr(field, &defaultValue));
     }
     return L"";
 }
@@ -658,7 +658,7 @@ unsigned char Conversation::GetLineActionPlotTest(unsigned int line)
 
 // From src/Conversation/0x007EFB10_Conversation_GetLineActionScript.cpp
 // FUNCTION: 0x007EFB10
-void *Conversation::GetLineActionScript(unsigned int line)
+const wchar_t *Conversation::GetLineActionScript(unsigned int line)
 {
     ConvTemps t;
     Gff4::StructReader *reader = (Gff4::StructReader *)(GetLine(t.a, line));
@@ -670,7 +670,7 @@ void *Conversation::GetLineActionScript(unsigned int line)
         void *defaultValue = L"";
         void *field2 =
             ((Gff4::TemplateView *)local30.GetTemplateView(t.b))->FindFieldById(Gff4::FieldId::ConversationScript);
-        return local30.ReadStringPtr(field2, &defaultValue);
+        return static_cast<const wchar_t *>(local30.ReadStringPtr(field2, &defaultValue));
     }
     return L"";
 }
@@ -720,7 +720,7 @@ bool Conversation::IsLineSkip(int line)
 }
 
 // FUNCTION: 0x007EFCC0
-void Conversation::GetLineCut(void *out, unsigned int line)
+void Conversation::GetLineCut(Gff4::StructReader *out, unsigned int line)
 {
     struct Bufs
     {
@@ -739,17 +739,17 @@ void Conversation::GetLineCut(void *out, unsigned int line)
         Gff4::TemplateView *tv = (Gff4::TemplateView *)sr.GetTemplateView(lineOut);
         if (tv->GetLabel() == 0x20545543)
         {
-            *(void **)out = sr.image;
-            *((unsigned int *)out + 1) = sr.imageSize;
-            *((unsigned int *)out + 2) = sr.typeIndex;
-            *((void **)((char *)out + 0xc)) = sr.dataPtr;
+            out->image = sr.image;
+            out->imageSize = sr.imageSize;
+            out->typeIndex = sr.typeIndex;
+            out->dataPtr = sr.dataPtr;
             return;
         }
     }
-    *((unsigned int *)out + 2) = 0;
-    *(unsigned int *)out = 0;
-    *((unsigned int *)out + 1) = 0;
-    *((unsigned int *)out + 3) = 0;
+    out->typeIndex = 0;
+    out->image = 0;
+    out->imageSize = 0;
+    out->dataPtr = 0;
 }
 
 // FUNCTION: 0x007EFD80
@@ -815,7 +815,7 @@ unsigned int Conversation::GetLineActiveCount(unsigned int line)
 
 // From src/Conversation/0x007EFEF0_Conversation_GetLineActiveKeyTag.cpp
 // FUNCTION: 0x007EFEF0
-void *Conversation::GetLineActiveKeyTag(unsigned int line, unsigned int index)
+const wchar_t *Conversation::GetLineActiveKeyTag(unsigned int line, unsigned int index)
 {
     void *defaultValue = L"";
     Gff4::StructReader local40;
@@ -828,7 +828,7 @@ void *Conversation::GetLineActiveKeyTag(unsigned int line, unsigned int index)
     Gff4::StructReader *elem =
         const_cast<Gff4::StructReader *>(&static_cast<const Gff4::StructReader &>(local50.GetStructElement(index)));
     void *field2 = elem->GetTemplateView(&local10)->FindFieldById(Gff4::FieldId::ConversationKeyTag);
-    return elem->ReadStringPtr(field2, &defaultValue);
+    return static_cast<const wchar_t *>(elem->ReadStringPtr(field2, &defaultValue));
 }
 
 // From src/Conversation/0x007EFF80_Conversation_GetLineActiveValueTag.cpp
@@ -913,7 +913,7 @@ int Conversation::GetLineIcon(int lineIndex)
 
 // From src/Conversation/0x007F0170_Conversation_GetLineStageName.cpp
 // FUNCTION: 0x007F0170
-void *Conversation::GetLineStageName(int lineIndex)
+const wchar_t *Conversation::GetLineStageName(int lineIndex)
 {
     void *defaultValue = L"";
     int local20[4];
@@ -921,12 +921,12 @@ void *Conversation::GetLineStageName(int lineIndex)
     Gff4::StructReader *line =
         static_cast<Gff4::StructReader *>(AsConversationView(&dlgImage)->GetLine(local20, lineIndex));
     void *field = line->GetTemplateView(&local10)->FindFieldById(Gff4::FieldId::ConversationStageName);
-    return line->ReadStringPtr(field, &defaultValue);
+    return static_cast<const wchar_t *>(line->ReadStringPtr(field, &defaultValue));
 }
 
 // From src/Conversation/0x007F01C0_Conversation_GetLineSlideShowTexture.cpp
 // FUNCTION: 0x007F01C0
-void *Conversation::GetLineSlideShowTexture(int lineIndex)
+const wchar_t *Conversation::GetLineSlideShowTexture(int lineIndex)
 {
     void *defaultValue = L"";
     Gff4::TemplateView local20;
@@ -935,7 +935,7 @@ void *Conversation::GetLineSlideShowTexture(int lineIndex)
         static_cast<Gff4::StructReader *>(AsConversationView(&dlgImage)->GetLine(local10, lineIndex));
     unsigned int fieldId = Gff4::FieldId::ConversationLineSlideShowTexture;
     void *field = r->GetTemplateView(&local20)->FindFieldById(fieldId);
-    return r->ReadStringPtr(field, &defaultValue);
+    return static_cast<const wchar_t *>(r->ReadStringPtr(field, &defaultValue));
 }
 
 // From src/Conversation/0x007F0210_Conversation_LineSpeaker.cpp
@@ -978,7 +978,7 @@ unsigned int Conversation::LineListener(unsigned int index)
 
 // From src/Conversation/0x007F03D0_Conversation_GetLineSpeakerTag.cpp
 // FUNCTION: 0x007F03D0
-void *Conversation::GetLineSpeakerTag(int lineIndex)
+const wchar_t *Conversation::GetLineSpeakerTag(int lineIndex)
 {
     void *defaultValue = L"";
     int tmp1[4];
@@ -986,7 +986,7 @@ void *Conversation::GetLineSpeakerTag(int lineIndex)
     Gff4::StructReader *line =
         static_cast<Gff4::StructReader *>(AsConversationView(&dlgImage)->GetLine(tmp1, lineIndex));
     void *field = line->GetTemplateView(&tmp2)->FindFieldById(Gff4::FieldId::ConversationLineSpeaker);
-    return line->ReadStringPtr(field, &defaultValue);
+    return static_cast<const wchar_t *>(line->ReadStringPtr(field, &defaultValue));
 }
 
 // From src/Conversation/0x007F0420_Conversation_RunLineConditionScript.cpp
@@ -996,7 +996,7 @@ bool Conversation::RunLineConditionScript(int line)
     Conversation *dlg = AsConversationView(&dlgImage);
     int retValue;
     int retType;
-    ECBase::ECString script(static_cast<const wchar_t *>(dlg->GetLineConditionScript(line)));
+    ECBase::ECString script(dlg->GetLineConditionScript(line));
     bool result = false;
     g_clientExoApp->conversationParameter = dlg->GetLineConditionScriptParameter(line);
     bool ambient = ReadLineAmbientHelper(dlg, line) != 0;
@@ -1022,9 +1022,8 @@ bool Conversation::RunLineConditionScript(int line)
 bool Conversation::RunLineAction(int line)
 {
     Conversation *d = AsConversationView(&dlgImage);
-    return RunAction(static_cast<const wchar_t *>(d->GetLineActionScript(line)), d->GetLineActionScriptParameter(line),
-                     static_cast<const wchar_t *>(d->GetLineActionPlotGuid(line)), d->GetLineActionPlotFlag(line),
-                     d->GetLineActionPlotTest(line));
+    return RunAction(d->GetLineActionScript(line), d->GetLineActionScriptParameter(line),
+                     d->GetLineActionPlotGuid(line), d->GetLineActionPlotFlag(line), d->GetLineActionPlotTest(line));
 }
 
 // From src/Conversation/0x007F05B0_Conversation_WasLineUsedThisConversation.cpp
@@ -1063,8 +1062,7 @@ void Conversation::ApplyLineActiveSwitches(int line, int phase)
         do
         {
             unsigned int id;
-            const ECBase::ECString &key =
-                ECBase::ECString(static_cast<const wchar_t *>(dlg->GetLineActiveKeyTag(line, index)));
+            const ECBase::ECString &key = ECBase::ECString(dlg->GetLineActiveKeyTag(line, index));
             id = static_cast<unsigned int>(Conversation::ResolveObjectTag(
                 const_cast<ECBase::ECString *>(&static_cast<const ECBase::ECString &>(key.c_str())), this->ownerId, 1,
                 0, 0));
@@ -1258,6 +1256,8 @@ bool Conversation::IsLineAvailable(unsigned int line)
     underLimit = (combined & 1) != 0;
     if (!underLimit)
     {
+        // Byte-accuracy: original builds and immediately destroys an unused copy of the line text on the failing
+        // branch.
         ECBase::ECString copy(*AsConversationView(AsImageView(file))->GetLineText(line).GetText());
     }
     return underLimit;
@@ -1990,6 +1990,8 @@ bool Conversation::Start()
     return false;
 }
 
+// 0x005C5E80 (xor al,al; ret) is an ICF-folded stub standing for both "logging enabled" and "logging suppressed" in
+// different callers.
 bool IsLogSuppressed();
 
 // From src/Conversation/0x007F2370_Conversation_PlayStartLine.cpp
@@ -2002,6 +2004,8 @@ bool Conversation::PlayStartLine()
     AddParticipant(playerId);
     if (startLine != -1)
     {
+        // 0x005C5E80 (xor al,al; ret) is an ICF-folded stub standing for both "logging enabled" and "logging
+        // suppressed" in different callers.
         if (IsLogSuppressed())
         {
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\CConversation.cpp", 0x23c, 0x2b,

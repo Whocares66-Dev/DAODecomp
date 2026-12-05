@@ -72,21 +72,12 @@ static __forceinline void UnloadBank(const ECBase::ECString &bank)
     SoundManager::Get()->UnloadProject((void *)&bank, 0);
 }
 
+// 0x005C5E80 (xor al,al; ret) is an ICF-folded stub standing for both "logging enabled" and "logging suppressed" in
+// different callers.
 bool IsLogSuppressed();
 
-// From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
-// Candidate for 0x00A3C030 CutsceneShake_FillRandom.
-
-int __cdecl rand();
-
-typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
-
-static __forceinline void Accumulate(float *dest, double value)
-{
-    value += *dest;
-    *dest = static_cast<float>(value);
-}
-
+// Vector3::Magnitude (0x00451990, src/Core/Vector3.cpp): its body visible here lets VC8 lay out
+// the stack slots in Arm identically to the original (same pattern as GameModeDialog.cpp / CCCreature.cpp).
 inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)
 {
     return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
@@ -100,10 +91,9 @@ static __forceinline float MagnitudeXYZ(const __m128 &delta)
 }
 
 // FUNCTION: 0x006FE4A0
-bool CAmbientDialogManager::PlayLine(void *entryArg)
+bool CAmbientDialogManager::PlayLine(AmbientDialogEntry *entry)
 {
     static const float s_lineDelay = 7.0f;
-    AmbientDialogEntry *entry = (AmbientDialogEntry *)entryArg;
     if (entry == 0)
     {
         return false;
@@ -126,6 +116,8 @@ bool CAmbientDialogManager::PlayLine(void *entryArg)
     }
     LocString line = entry->conversation->GetLineLocString(entry->line);
     ECBase::ECString bank((const wchar_t *)entry->conversation->GetVOBank());
+    // 0x005C5E80 (xor al,al; ret) is an ICF-folded stub standing for both "logging enabled" and "logging suppressed" in
+    // different callers.
     if (IsLogSuppressed())
     {
         ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\cambientdialogmanager.cpp", 0x19d, 0x2b,
