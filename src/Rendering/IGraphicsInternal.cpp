@@ -951,7 +951,7 @@ bool Eclipse::IGraphicsInternal::StopRenderer()
     }
     if (fieldF0 != 0)
     {
-        fieldF0->ReleaseShaders();
+        fieldF0->OnDeviceLost();
         fieldF0->Release();
         fieldF0 = 0;
     }
@@ -1877,7 +1877,7 @@ void Eclipse::IGraphicsInternal::ResetDevice()
     int b = GetFrequency();
     renderThreadDriver->SetDisplayMode(&a, &b, f_c4 == 0);
     if (fieldF0 != 0)
-        fieldF0->LoadShaders();
+        fieldF0->OnDeviceReset();
     if (gameRenderingFlag)
     {
         BuildMixGuiQuad();
@@ -1908,7 +1908,7 @@ void Eclipse::IGraphicsInternal::HandleDeviceEvents()
         r->ResetDisplay();
         Renderer::ScaleformRenderer *s = fieldF0;
         if (s != 0)
-            s->LoadShaders();
+            s->OnDeviceReset();
         r = renderer;
         f_c4 = r->IsFullScreen();
     }
@@ -1919,7 +1919,7 @@ void Eclipse::IGraphicsInternal::HandleDeviceEvents()
         Renderer::ScaleformRenderer *s = fieldF0;
         fieldED = false;
         if (s != 0)
-            s->LoadShaders();
+            s->OnDeviceReset();
     }
     f_115 = true;
 after:
@@ -1929,7 +1929,7 @@ after:
         renderer->RecoverDevice();
         Renderer::ScaleformRenderer *s = fieldF0;
         if (s != 0)
-            s->LoadShaders();
+            s->OnDeviceReset();
         if (gameRenderingFlag != 0)
         {
             BuildMixGuiQuad();

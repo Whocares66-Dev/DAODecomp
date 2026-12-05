@@ -2,8 +2,8 @@
 // (tools/tu_restore.py).
 
 #define XMLBUILDER_OUT_OF_LINE
-#include "GraphicsStructures/MeshXMLBuilder.h"
 #include "GraphicsStructures/MeshChunkXMLBuilder.h"
+#include "GraphicsStructures/MeshXMLBuilder.h"
 #include "Gff4/FlatFile.h"
 #include "Gff4/TemplateView.h"
 #include <stdlib.h>
@@ -367,8 +367,6 @@ template __declspec(noinline) std::vector<void *>::~vector();
 int g_meshVertexDeclaratorTemplate;
 
 int g_meshChunkBoundsTemplate;
-
-extern int g_meshChunkTemplate;
 
 static __forceinline void AddMeshField(Gff4::Template &definition, unsigned int id, unsigned int type)
 {
@@ -1509,7 +1507,6 @@ void GraphicsStructures::MeshChunkXMLBuilder::WriteChunkHeader()
     WriteDwordField(fr, 0x1f62, &value);
 }
 
-// NONMATCHING: 7 bytes differ; two independent commutative add instructions (+0xa12..+0xa16) swap operand order before memcpy (4300 bytes)
 // FUNCTION: 0x00581BE0
 void GraphicsStructures::MeshChunkXMLBuilder::Finish()
 {
