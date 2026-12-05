@@ -284,7 +284,7 @@ void LockerManager::UpdateDirectoryStats(void *event)
 
 // From src/Online/0x00491900_LockerUploadRequest_operator.cpp
 // FUNCTION: 0x00491900
-LockerUploadRequest &LockerUploadRequest::operator=(const LockerUploadRequest &other)
+inline LockerUploadRequest &LockerUploadRequest::operator=(const LockerUploadRequest &other)
 {
     buffer = other.buffer;
     bufferSize = other.bufferSize;

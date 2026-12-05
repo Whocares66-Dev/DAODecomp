@@ -188,7 +188,7 @@ inline SaveLoadProxy::SaveEntry::SaveEntry()
 
 // From src/Save/0x006CB3D0_SaveLoadProxy_SaveEntry_SaveEntry.cpp
 // FUNCTION: 0x006CB3D0
-__forceinline SaveLoadProxy::SaveEntry::~SaveEntry()
+inline SaveLoadProxy::SaveEntry::~SaveEntry()
 {
 }
 
