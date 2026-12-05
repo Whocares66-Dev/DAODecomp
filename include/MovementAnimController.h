@@ -130,6 +130,11 @@ class MovementAnimController
         }
     };
 
+    enum MovementAnimId
+    {
+        MOVEMENT_ANIM_NONE = 0
+    };
+
     char pad04[0xc];
     Data data;
     ECBase::ECString movementTreeName;
@@ -138,7 +143,7 @@ class MovementAnimController
     char pad17C[4];
     static ECBase::ECDynArray<ECBase::ECString> s_leafNamesCombat, s_leafNamesNonCombat;
     // animation ids OnAnimEvent tests an event against (0x00C4C89C, 0x00C4C8AC)
-    static ECBase::ECDynArray<unsigned int> s_runAnimIds, s_walkAnimIds;
+    static ECBase::ECDynArray<MovementAnimId> s_runAnimIds, s_walkAnimIds;
     static char s_startStopEnabled;
     static ECBase::ECString s_paramMotion, s_paramTransition, s_paramWalk, s_paramRun, s_paramWalkBackward,
         s_paramWalkForward;

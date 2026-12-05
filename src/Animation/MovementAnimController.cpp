@@ -799,17 +799,25 @@ fail:
 }
 
 // The animation ids OnAnimEvent tests (0x00B59A84, 0x00B59A98).
-static const unsigned int s_runAnimIdList[5] = {70, 71, 72, 66, 65};
-static const unsigned int s_walkAnimIdList[8] = {56, 79, 78, 57, 52, 55, 54, 53};
-// FUNCTION: 0x00A6CA90 ECBase::ECDynArray<unsigned int>::ECDynArray
-template __declspec(noinline) ECBase::ECDynArray<unsigned int>::ECDynArray(const unsigned int *, unsigned int);
+static const MovementAnimController::MovementAnimId s_runAnimIdList[5] = {
+    static_cast<MovementAnimController::MovementAnimId>(70), static_cast<MovementAnimController::MovementAnimId>(71),
+    static_cast<MovementAnimController::MovementAnimId>(72), static_cast<MovementAnimController::MovementAnimId>(66),
+    static_cast<MovementAnimController::MovementAnimId>(65)};
+static const MovementAnimController::MovementAnimId s_walkAnimIdList[8] = {
+    static_cast<MovementAnimController::MovementAnimId>(56), static_cast<MovementAnimController::MovementAnimId>(79),
+    static_cast<MovementAnimController::MovementAnimId>(78), static_cast<MovementAnimController::MovementAnimId>(57),
+    static_cast<MovementAnimController::MovementAnimId>(52), static_cast<MovementAnimController::MovementAnimId>(55),
+    static_cast<MovementAnimController::MovementAnimId>(54), static_cast<MovementAnimController::MovementAnimId>(53)};
+// FUNCTION: 0x00A6CA90 ECBase::ECDynArray<enum MovementAnimController::MovementAnimId>::ECDynArray
+template __declspec(noinline) ECBase::ECDynArray<MovementAnimController::MovementAnimId>::ECDynArray(
+    const MovementAnimController::MovementAnimId *, unsigned int);
 
 // FUNCTION: 0x00AD5130 `dynamic initializer for 'MovementAnimController::s_runAnimIds''
 // FUNCTION: 0x00AD9620 `dynamic atexit destructor for 'MovementAnimController::s_runAnimIds''
-ECBase::ECDynArray<unsigned int> MovementAnimController::s_runAnimIds(s_runAnimIdList, 5);
+ECBase::ECDynArray<MovementAnimController::MovementAnimId> MovementAnimController::s_runAnimIds(s_runAnimIdList, 5);
 // FUNCTION: 0x00AD5150 `dynamic initializer for 'MovementAnimController::s_walkAnimIds''
 // FUNCTION: 0x00AD9630 `dynamic atexit destructor for 'MovementAnimController::s_walkAnimIds''
-ECBase::ECDynArray<unsigned int> MovementAnimController::s_walkAnimIds(s_walkAnimIdList, 8);
+ECBase::ECDynArray<MovementAnimController::MovementAnimId> MovementAnimController::s_walkAnimIds(s_walkAnimIdList, 8);
 
 // FUNCTION: 0x00A6CA10 ECBase::ECDynArray<ECBase::ECString>::ECDynArray
 
@@ -1374,7 +1382,7 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
 {
 
     union {
-        unsigned int key;
+        MovementAnimId key;
         double weight;
         long frame;
     } scratch;
@@ -1412,9 +1420,9 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
         break;
     }
     case 25: {
-        unsigned int id;
-        scratch.key = id = GdaTables::GetAnimId(
-            static_cast<const ECBase::ECString &>(LocalStringStorage<WideLocalString>(source.event->name)));
+        MovementAnimId id;
+        scratch.key = id = static_cast<MovementAnimId>(GdaTables::GetAnimId(
+            static_cast<const ECBase::ECString &>(LocalStringStorage<WideLocalString>(source.event->name))));
         if (s_runAnimIds.VectorContains(scratch.key))
         {
             if (data.mode != 2)
