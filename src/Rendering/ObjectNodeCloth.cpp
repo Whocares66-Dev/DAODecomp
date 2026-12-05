@@ -54,7 +54,7 @@ void __cdecl Free(void *memory);
 
 namespace D3DDriver
 {
-unsigned int __cdecl GetVertexElementTypeSize(int type);
+unsigned int __cdecl VertexElementSizeOf(int type);
 
 }
 
@@ -458,8 +458,8 @@ bool GraphicsStructures::ObjectNodeCloth::BuildVertexDeclaration(void *vertexEle
         {
             if (vertexDeclaration[offset].usage == 0 || vertexDeclaration[offset].usage == 3)
             {
-                int diff = D3DDriver::GetVertexElementTypeSize(vertexDeclaration[offset].type) -
-                           D3DDriver::GetVertexElementTypeSize(2);
+                int diff =
+                    D3DDriver::VertexElementSizeOf(vertexDeclaration[offset].type) - D3DDriver::VertexElementSizeOf(2);
                 vertexDeclaration[offset].type = 2;
                 if (nextElement < count)
                 {
@@ -707,7 +707,7 @@ void GraphicsStructures::ObjectNodeCloth::CollectVertexRanges(VertexElement *ele
             else if (usage == 5 && elem[-3] == 0)
             {
                 RangePair pr;
-                pr.second = D3DDriver::GetVertexElementTypeSize(elem[-1]);
+                pr.second = D3DDriver::VertexElementSizeOf(elem[-1]);
                 pr.first = elem[-2];
                 vec->push_back(pr);
             }

@@ -30,6 +30,9 @@ struct TrackCursor
     TrackCursor() : keys(0)
     {
     }
+    ~TrackCursor()
+    {
+    }
     void *keys;
     unsigned short key;
 };

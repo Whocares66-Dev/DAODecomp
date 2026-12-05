@@ -1125,7 +1125,7 @@ bool EffectsHolder::HasSimulateDeath(bool param_1)
     t.flag = false;
     matchers.push_back(t);
     EffectList *list = vf04();
-    std::vector<void *> result(0);
+    ECBase::ECDynArray<void *> result(0);
     list->CollectEffectsMatchingPattern(&result, &matchers);
     bool empty = result.empty();
     return !empty;
@@ -1151,7 +1151,7 @@ void EffectsManager::RaiseApplyEffect(SEffectsHolder *holder, CGameEffect *effec
                         EffectMatcherVector filter(
                             reinterpret_cast<EffectMatcher::Predicate>(&EffectMatcher::AbilityIsInjury), 0, false);
                         filter.push_back(EffectMatcher(&EffectMatcher::InvalidWordIs, 0, false));
-                        std::vector<CGameEffect *> out(0);
+                        ECBase::ECDynArray<CGameEffect *> out(0);
                         list->CollectEffectsMatchingPattern(&out, &filter);
                         if (out.size() > 5)
                         {
