@@ -23,8 +23,10 @@ template <> ShaderPointer &ShaderPointer::operator=(const ShaderPointer &other)
                                                                                 weak);
         }
         target = other.target;
-        // Binding weak via a non-volatile reference keeps VC8's loader argument
-        // in its incoming stack slot while emitting the exact 80-byte GOG 0x004D74A0 body.
+        // Writing weak through a reference keeps LoadPixelShader/LoadVertexShader's
+        // `existing` argument in its stack slot, as in the exe. This body is 83 bytes;
+        // the exe's (folded into 0x004D74A0) is 80: a plain `weak = other.weak` gives
+        // those 80, but then both loaders hold `existing` in ebp and differ.
         bool &weakFlag = weak;
         weakFlag = other.weak;
         if (target != 0)
