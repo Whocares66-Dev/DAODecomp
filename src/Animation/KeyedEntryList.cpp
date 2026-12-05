@@ -1,3 +1,4 @@
+#include "PCH/AnimationPCH.h"
 #include "Animation/KeyedEntryList.h"
 #include "Graphics/IBaseObject.h"
 #include <algorithm>

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0084E750..0x008514F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AnimationPCH.h"
 #include "FacialAnimation/FacialAnimationPlayer.h"
 #include "FacialAnimation/IFaceAnimatable.h"
 #include "FacialAnimation/FacialAnimationBlueprint.h"
@@ -20,7 +21,6 @@
 #include <stdlib.h>
 #include <math.h>
 #include <xmmintrin.h>
-#pragma hdrstop
 
 namespace
 {

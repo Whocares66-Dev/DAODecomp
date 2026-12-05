@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A38550..0x00A38860 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AnimationPCH.h"
 #define NOMINMAX
 #include "AnimBase.h"
 #include "Gff4/StructReader.h"
@@ -48,7 +49,6 @@
 #include "TintBlock.h"
 #include "AnimBase/TreeClipCache.h"
 #include <new>
-#pragma hdrstop
 
 extern ECBase::ECString g_emptyString;
 

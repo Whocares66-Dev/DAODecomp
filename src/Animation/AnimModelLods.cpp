@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A67920..0x00A69300 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AnimationPCH.h"
 #include "AnimModelLods.h"
 #include "AnimModelLod.h"
 #include "Resources.h"
@@ -13,7 +14,6 @@
 #include "Graphics/ISceneInstance.h"
 #include "VfxManager.h"
 #include "ILodRecycler.h"
-#pragma hdrstop
 
 __forceinline bool IsFlag1(const AnimModelLod *lod)
 {

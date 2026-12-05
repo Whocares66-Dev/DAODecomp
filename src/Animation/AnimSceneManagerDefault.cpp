@@ -1,10 +1,10 @@
+#include "PCH/AnimationPCH.h"
 #include "Multithreading/ThreadManager.h"
 #include "Core/Vector.h"
 #include "Graphics/IBaseObject.h"
 #include "Graphics/IAnimatable.h"
 #include "Animation/AnimationTask.h"
 #include "Animation/AnimSceneManagerDefault.h"
-#pragma hdrstop
 
 // From
 // src/Animation/0x00810D60_Animation_AnimSceneManagerDefault_BeginUpdate.cpp

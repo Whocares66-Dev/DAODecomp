@@ -1,3 +1,4 @@
+#include "PCH/AnimationPCH.h"
 #include "Multithreading/ThreadManager.h"
 #define DAO_ANIM_SCENE_BASE_DTOR_NOTHROW
 #include "Animation/AnimSceneManagerDefault.h"

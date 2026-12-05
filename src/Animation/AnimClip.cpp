@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A38B60..0x00A39560 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AnimationPCH.h"
 #include "AnimClip.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
@@ -8,7 +9,6 @@
 #include <intrin.h>
 #include <wchar.h>
 #include "Quaternion.h"
-#pragma hdrstop
 
 namespace
 {

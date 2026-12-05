@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x008154A0..0x00815800 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AnimationPCH.h"
 #include "Animation/AnimationManager.h"
 #include "Animation/AnimationTask.h"
 #include "Animation/RandomWaveController.h"
@@ -22,7 +23,6 @@
 #include <xmmintrin.h>
 #include "Animation/KeyTrack.h"
 #include "Quaternion.h"
-#pragma hdrstop
 
 namespace Animation
 {

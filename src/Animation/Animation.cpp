@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00810E30..0x00811BD0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AnimationPCH.h"
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "Animation/KeyTrack.h"

@@ -1,7 +1,7 @@
+#include "PCH/AnimationPCH.h"
 #include <limits>
 #include "MovementAnimController.h"
 #include "GdaTables.h"
-#pragma hdrstop
 
 namespace std
 {

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00815800..0x008169F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AnimationPCH.h"
 #include "Animation/AnimationManager.h"
 #include "Animation/AnimationTask.h"
 #include "GraphicsStructures/Object.h"

@@ -1,11 +1,11 @@
 // The original translation unit of the object 0x00811BD0..0x00813710 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AnimationPCH.h"
 #include "Animation/ModelAnimationTree.h"
 #include "Animation/ModelAnimation.h"
 #include "GraphicsStructures/Object.h"
 #include <math.h>
-#pragma hdrstop
 
 using namespace Animation;
 

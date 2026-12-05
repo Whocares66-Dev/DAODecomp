@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00813710..0x008150F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AnimationPCH.h"
 #include "Animation/ModelAnimationTree.h"
 #include "Animation/AnimationManager.h"
 #include "Animation/AnimationTree.h"
@@ -20,7 +21,6 @@
 #include <string.h>
 #include <vector>
 #include "dao_vc8_intrin.h"
-#pragma hdrstop
 #pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)
 
