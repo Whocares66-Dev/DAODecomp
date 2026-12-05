@@ -826,16 +826,6 @@ template <> FxArchive &FxArray<float>::Serialize(FxArchive &input)
     return input;
 }
 
-template <> __forceinline FxArray<FxLinkFn::Param>::FxArray(unsigned int reserve)
-{
-    if (reserve == 0)
-        data = 0;
-    else
-        data = static_cast<FxLinkFn::Param *>(FxAlloc(reserve * sizeof(*data)));
-    capacity = reserve;
-    count = 0;
-}
-
 // Folded with FxArray<FxAnim::NamedValue>::Clear at 0x00A0CCF0.
 template <> FxArray<FxLinkFn::Param>::~FxArray()
 {
@@ -854,7 +844,7 @@ template <> void FxArray<FxLinkFn::Param>::Reserve(unsigned n)
 {
     if (n > capacity)
     {
-        FxArray temp(n);
+        FxArray temp(n ? static_cast<FxLinkFn::Param *>(FxAlloc(n * sizeof(*data))) : 0, n, 0);
         while (temp.count < count)
         {
             const FxLinkFn::Param *source = data + temp.count;
@@ -879,7 +869,8 @@ template <> void FxArray<FxLinkFn::Param>::PushBack(const FxLinkFn::Param &value
     if (count >= capacity)
     {
         unsigned newCapacity = capacity == 0 ? 1 : capacity * 2;
-        FxArray temp(newCapacity);
+        FxArray temp(newCapacity ? static_cast<FxLinkFn::Param *>(FxAlloc(newCapacity * sizeof(*data))) : 0,
+                     newCapacity, 0);
         while (temp.count < count)
         {
             const FxLinkFn::Param *source = data + temp.count;
