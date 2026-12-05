@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "GameModeFlyCam.h"
+#include "MapWithDescriptor.h"
 #include "GameMode.h"
 #include "Messages/MessageObserver.h"
 #include "SmartData/IAttribute.h"
@@ -2328,3 +2329,40 @@ void CameraControllerExplore::vf18()
 }
 
 CameraControllerExplore::Point2i CameraControllerExplore::s_noPanDragPoint(-2147483647 - 1, -2147483647 - 1);
+
+// FUNCTION: 0x00AD2AF0 `dynamic initializer for 'DAT_00c376f4''
+// FUNCTION: 0x00AD7D80 `dynamic atexit destructor for 'DAT_00c376f4''
+MapWithDescriptor DAT_00c376f4((LocString()));
+// FUNCTION: 0x00AD2B20 `dynamic initializer for 'DAT_00c3772c''
+// FUNCTION: 0x00AD7D90 `dynamic atexit destructor for 'DAT_00c3772c''
+MapWithDescriptor DAT_00c3772c((LocString()));
+// FUNCTION: 0x00AD2B50 `dynamic initializer for 'DAT_00c37764''
+// FUNCTION: 0x00AD7DA0 `dynamic atexit destructor for 'DAT_00c37764''
+MapWithDescriptor DAT_00c37764((LocString()));
+// FUNCTION: 0x00AD2B80 `dynamic initializer for 'DAT_00c3779c''
+// FUNCTION: 0x00AD7DB0 `dynamic atexit destructor for 'DAT_00c3779c''
+MapWithDescriptor DAT_00c3779c((LocString()));
+// FUNCTION: 0x00AD2C70 `dynamic initializer for 'DAT_00c378c0''
+// FUNCTION: 0x00AD7E00 `dynamic atexit destructor for 'DAT_00c378c0''
+MapWithDescriptor DAT_00c378c0((LocString()));
+// FUNCTION: 0x00AD2CA0 `dynamic initializer for 'DAT_00c378f8''
+// FUNCTION: 0x00AD7E10 `dynamic atexit destructor for 'DAT_00c378f8''
+MapWithDescriptor DAT_00c378f8((LocString()));
+// FUNCTION: 0x00AD2CD0 `dynamic initializer for 'DAT_00c37930''
+// FUNCTION: 0x00AD7E20 `dynamic atexit destructor for 'DAT_00c37930''
+MapWithDescriptor DAT_00c37930((LocString()));
+// FUNCTION: 0x00AD2D00 `dynamic initializer for 'DAT_00c37968''
+// FUNCTION: 0x00AD7E30 `dynamic atexit destructor for 'DAT_00c37968''
+MapWithDescriptor DAT_00c37968((LocString()));
+// FUNCTION: 0x00AD2D30 `dynamic initializer for 'DAT_00c379a4''
+// FUNCTION: 0x00AD7E40 `dynamic atexit destructor for 'DAT_00c379a4''
+MapWithDescriptor DAT_00c379a4((LocString()));
+// FUNCTION: 0x00AD2D60 `dynamic initializer for 'DAT_00c379dc''
+// FUNCTION: 0x00AD7E50 `dynamic atexit destructor for 'DAT_00c379dc''
+MapWithDescriptor DAT_00c379dc((LocString()));
+// FUNCTION: 0x00AD2D90 `dynamic initializer for 'DAT_00c37a14''
+// FUNCTION: 0x00AD7E60 `dynamic atexit destructor for 'DAT_00c37a14''
+MapWithDescriptor DAT_00c37a14((LocString()));
+// FUNCTION: 0x00AD2DC0 `dynamic initializer for 'DAT_00c37a4c''
+// FUNCTION: 0x00AD7E70 `dynamic atexit destructor for 'DAT_00c37a4c''
+MapWithDescriptor DAT_00c37a4c((LocString()));

@@ -53,6 +53,10 @@ static __forceinline GraphicsStructures::Object *ModelObject(int model)
 
 #include "Animation/ModelAnimationTree/EntryVector.h"
 
+// FUNCTION: 0x00AD3650 `dynamic initializer for 'ECBase::ECDynArray<Animation::ClipContribution>::s_default''
+template <>
+Animation::ClipContribution ECBase::ECDynArray<Animation::ClipContribution>::s_default = Animation::ClipContribution();
+
 // FUNCTION: 0x00813710
 int ModelAnimationTree::GetTreeName()
 {

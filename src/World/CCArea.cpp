@@ -1313,6 +1313,7 @@ __forceinline DoorMap::Map(const DoorMap &source)
 #include "GameModeDialog.h"
 #include "Response.h"
 #include "SelectResponseMessage.h"
+#include "MapWithDescriptor.h"
 
 typedef Messages::Private::MemberFunctionMessageHandler<ConversationData, SelectResponseMessage,
                                                         &ConversationData::HandleMessage>
@@ -6768,7 +6769,8 @@ CCArea *CCArea::Clone()
 
 // FUNCTION: 0x0068CAC0 CCArea::Clone
 
-PooledVfx CCArea::s_emptyPooledVfx;
+// FUNCTION: 0x00AD0EB0 `dynamic initializer for 'CCArea::s_emptyPooledVfx''
+PooledVfx CCArea::s_emptyPooledVfx = PooledVfx();
 
 // Folded SEffectsHolder overrides (0x00689B20 SEffectsHolder::RunEventScript, 0x00695360 CCObject::RemoveVfx).
 void CCArea::RunEventScript(int eventId)
@@ -6818,3 +6820,16 @@ void Quaternion::Normalize()
     z = z * scale;
     w = scale * w;
 }
+
+// FUNCTION: 0x00AD0DB0 `dynamic initializer for 'DAT_00c34bd8''
+// FUNCTION: 0x00AD6E90 `dynamic atexit destructor for 'DAT_00c34bd8''
+MapWithDescriptor DAT_00c34bd8((LocString()));
+// FUNCTION: 0x00AD0DE0 `dynamic initializer for 'DAT_00c34c10''
+// FUNCTION: 0x00AD6EA0 `dynamic atexit destructor for 'DAT_00c34c10''
+MapWithDescriptor DAT_00c34c10((LocString()));
+// FUNCTION: 0x00AD0E10 `dynamic initializer for 'DAT_00c34c48''
+// FUNCTION: 0x00AD6EB0 `dynamic atexit destructor for 'DAT_00c34c48''
+MapWithDescriptor DAT_00c34c48((LocString()));
+// FUNCTION: 0x00AD0E40 `dynamic initializer for 'DAT_00c34c80''
+// FUNCTION: 0x00AD6EC0 `dynamic atexit destructor for 'DAT_00c34c80''
+MapWithDescriptor DAT_00c34c80((LocString()));

@@ -35,6 +35,13 @@
 #include "ECBase/ECDynArrayOps.h"
 #pragma hdrstop
 
+// FUNCTION: 0x00ACF230 `dynamic initializer for 'ECBase::ECDynArray<Graphics::MaterialParameterBlock::Range>::s_default''
+template <>
+Graphics::MaterialParameterBlock::Range ECBase::ECDynArray<Graphics::MaterialParameterBlock::Range>::s_default =
+    Graphics::MaterialParameterBlock::Range();
+// FUNCTION: 0x00ACF250 `dynamic initializer for 'ECBase::ECDynArray<Graphics::ParamRange>::s_default''
+template <> Graphics::ParamRange ECBase::ECDynArray<Graphics::ParamRange>::s_default = Graphics::ParamRange();
+
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {
     this->reserve(this->size() + other->size());

@@ -87,6 +87,9 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "TexManager/TextureManager.h"
 
+// FUNCTION: 0x00AD0420 `dynamic initializer for 'ECBase::ECDynArray<TagIndexEntry>::s_default''
+template <> TagIndexEntry ECBase::ECDynArray<TagIndexEntry>::s_default = TagIndexEntry();
+
 template <>
 inline __declspec(noinline) void ECBase::ECDynArray<EventListenerEntry *>::InsertAt(EventListenerEntry *const &value,
                                                                                     unsigned int index)

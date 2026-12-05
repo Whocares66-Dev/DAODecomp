@@ -15,6 +15,9 @@
 
 using Graphics::DisplayModeEntry;
 
+// FUNCTION: 0x00AD3B90 `dynamic initializer for 'ECBase::ECDynArray<_D3DDISPLAYMODE>::s_default''
+template <> D3DDISPLAYMODE ECBase::ECDynArray<D3DDISPLAYMODE>::s_default = D3DDISPLAYMODE();
+
 template <> void ECBase::ECDynArray<DisplayModeEntry>::Clear(bool);
 template __declspec(noinline) __declspec(noalias) void std::vector<DisplayModeEntry>::push_back(
     const DisplayModeEntry &);

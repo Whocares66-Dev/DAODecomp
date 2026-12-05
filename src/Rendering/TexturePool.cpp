@@ -137,6 +137,9 @@ static Multithreading::SynchSafePointer<Graphics::Texture> s_defaultTextureHandl
 #include "EC/Cutscene/Actor/ActionFrameBufferEffect.h"
 #include "Resource.h"
 
+// FUNCTION: 0x00AD3AF0 `dynamic initializer for 'ECBase::ECDynArray<TexManager::PoolEntry>::s_default''
+template <> TexManager::PoolEntry ECBase::ECDynArray<TexManager::PoolEntry>::s_default = TexManager::PoolEntry();
+
 // The array members the units that call them declare out of line (body-less `template<>` declarations) and the exe
 // emits as one COMDAT per element type. Explicit instantiations of the template's own bodies; where the exe's
 // default element differs from what the compiler builds for T() the body is written out.

@@ -7,6 +7,7 @@
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 #define FADE_MIN(x) ((x) < 1.0f ? (x) : 1.0f)
 #include "AutoLevelUpMessage.h"
+#include "MapWithDescriptor.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 #include <new>
@@ -3319,3 +3320,16 @@ int CVirtualMachineCommands::ReceiveFromDebugger(void *buffer, void *length)
     }
     return result;
 }
+
+// FUNCTION: 0x00AD0CF0 `dynamic initializer for 'DAT_00c349b0''
+// FUNCTION: 0x00AD6E20 `dynamic atexit destructor for 'DAT_00c349b0''
+MapWithDescriptor DAT_00c349b0((LocString()));
+// FUNCTION: 0x00AD0D20 `dynamic initializer for 'DAT_00c349e8''
+// FUNCTION: 0x00AD6E30 `dynamic atexit destructor for 'DAT_00c349e8''
+MapWithDescriptor DAT_00c349e8((LocString()));
+// FUNCTION: 0x00AD0D50 `dynamic initializer for 'DAT_00c34a20''
+// FUNCTION: 0x00AD6E40 `dynamic atexit destructor for 'DAT_00c34a20''
+MapWithDescriptor DAT_00c34a20((LocString()));
+// FUNCTION: 0x00AD0D80 `dynamic initializer for 'DAT_00c34a58''
+// FUNCTION: 0x00AD6E50 `dynamic atexit destructor for 'DAT_00c34a58''
+MapWithDescriptor DAT_00c34a58((LocString()));

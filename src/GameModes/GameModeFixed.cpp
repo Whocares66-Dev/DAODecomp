@@ -1,4 +1,5 @@
 #include "GameModeFixed.h"
+#include "MapWithDescriptor.h"
 #include "GameMode.h"
 #include "InputModes.h"
 #include "SmartData/Attribute.h"
@@ -85,3 +86,16 @@ bool GameModeFixed::IsBaseMode()
 {
     return 1;
 }
+
+// FUNCTION: 0x00AD2A30 `dynamic initializer for 'DAT_00c375e0''
+// FUNCTION: 0x00AD7D40 `dynamic atexit destructor for 'DAT_00c375e0''
+MapWithDescriptor DAT_00c375e0((LocString()));
+// FUNCTION: 0x00AD2A60 `dynamic initializer for 'DAT_00c37618''
+// FUNCTION: 0x00AD7D50 `dynamic atexit destructor for 'DAT_00c37618''
+MapWithDescriptor DAT_00c37618((LocString()));
+// FUNCTION: 0x00AD2A90 `dynamic initializer for 'DAT_00c37650''
+// FUNCTION: 0x00AD7D60 `dynamic atexit destructor for 'DAT_00c37650''
+MapWithDescriptor DAT_00c37650((LocString()));
+// FUNCTION: 0x00AD2AC0 `dynamic initializer for 'DAT_00c37688''
+// FUNCTION: 0x00AD7D70 `dynamic atexit destructor for 'DAT_00c37688''
+MapWithDescriptor DAT_00c37688((LocString()));
