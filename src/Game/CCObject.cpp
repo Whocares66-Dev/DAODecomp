@@ -2009,7 +2009,7 @@ int CCObject::CreateVisual(int a0, int a1, int a2, int a3, int a4)
     int result = a1;
     CCArea *area = GetArea();
     bool ok = HasAnimationModel() || AsItem() != 0;
-    if (area != 0 && area->loadedFromSave == 0 && ok)
+    if (area != 0 && area->loadingFromSave == 0 && ok)
     {
         VisualEffectParams *params = (VisualEffectParams *)a0;
         params->owner = CGameObject_data.Get();
@@ -2626,7 +2626,7 @@ void CCObject::DeliverEventScript(CScriptEvent *&ev, ECBase::ECString *name)
 void CCObject::RaiseEnterOrExitEvent(unsigned char enter, int a, int b, void *otherObject, unsigned char runNow)
 {
     CCArea *area = GetArea();
-    if (area == 0 || area->loadedFromSave == 0)
+    if (area == 0 || area->loadingFromSave == 0)
     {
         unsigned int obj = CGameObject_data.Get();
         int key = enter ? ScriptConst::EVENT_TYPE_ENTER : ScriptConst::EVENT_TYPE_EXIT;
@@ -3111,12 +3111,12 @@ CCObject::CCObject(unsigned char objectType, int objectId)
 void CCObject::SetFacingAngle(float angle)
 {
     __declspec(align(16)) float v[3];
-    float s;
     float c;
+    float s;
     float rad = (float)(-angle * 0.017453279346227646);
-    DAO_SinCos(rad, &c, &s);
-    v[0] = c;
-    v[1] = s;
+    DAO_SinCos(rad, &s, &c);
+    v[0] = s;
+    v[1] = c;
     v[2] = 0.0f;
     SetOrientation((const __m128 *)v);
 }

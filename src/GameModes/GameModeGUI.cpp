@@ -449,7 +449,7 @@ bool GameModeGUI::HandleMessage_PerformAbilityMessage(const PerformAbilityMessag
         Messages::Send(const_cast<PerformAbilityMessage *>(&message), target);
         GameModeController *controllerAfterSend = g_clientExoApp->gameModeController;
         GameMode *modeObject = controllerAfterSend->modes[mode];
-        if (modeObject->IsInTargetingMode() == reinterpret_cast<void *>(1))
+        if (modeObject->IsInTargetingMode() == 1)
         {
             CClientExoApp *app = g_clientExoApp;
             GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(app->guiSystem);
@@ -497,7 +497,7 @@ bool GameMode::HandleMessage_ShowPartyPickerMessage(void *message)
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-void *GameMode::IsInTargetingMode()
+int GameMode::IsInTargetingMode()
 {
     return 0;
 }

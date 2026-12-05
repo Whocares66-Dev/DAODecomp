@@ -71,7 +71,7 @@ void __cdecl DestroyShapeUserRecord(NxShape *shape);
 
 void *__cdecl ToNxQuat(void *out, void *in); // 0x00837A00
 
-extern unsigned int s_randomSeed; // 0x00C398A0
+extern unsigned int s_randomSeed; // 0x00C398A0 (distinct from GetRandomPointInShape's local static at 0x00C39894)
 
 } // namespace Physics
 

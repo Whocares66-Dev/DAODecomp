@@ -338,7 +338,7 @@ GameModeLoadingData::GameModeLoadingData(int kind, unsigned char flag, void *nam
 GameModeLoadingData::GameModeLoadingData(int kind, void *request)
 {
     InitDefaults();
-    baseData[0] = kind;
+    kind4 = kind;
     arrivalPoint = *static_cast<ArrivalPoint *>(request);
 }
 
@@ -374,12 +374,6 @@ void GameModeLoadingState::SetListSwapStep(int value)
 void GameModeLoadingState::SetSaveStep(int value)
 {
     saveStep = value;
-}
-
-// folded in the exe with Stub::SetDword_0x74 (0x006C5100)
-void GameModeLoadingState::SetAreaStep(int value)
-{
-    areaStep = value;
 }
 
 // From src/GameModes/0x006C57C0_GameModeLoading_GameModeLoading.cpp
@@ -1743,7 +1737,7 @@ void GameModeLoading::UpdateGameLoad()
             CCArea *area = static_cast<CCArea *>(list->GetAreaByIndex(i));
             if (area)
             {
-                area->loadedFromSave = 0;
+                area->loadingFromSave = 0;
             }
         }
         s->SetGameLoadStep(GameLoadFinish);
@@ -2078,7 +2072,7 @@ void GameModeLoading::UpdateAreaListSwap()
             CCArea *a = (CCArea *)list->GetAreaByIndex(i);
             if (a)
             {
-                a->loadedFromSave = 0;
+                a->loadingFromSave = 0;
             }
         }
         loadingState->SetListSwapStep(ListSwapPlaceParty);

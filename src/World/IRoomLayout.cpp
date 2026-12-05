@@ -192,7 +192,7 @@ ECBase::ECDynArray<GraphicsStructures::Object *> *IRoomLayout::GetSceneObjectVec
 bool CRoom::SeesRoom(CRoom *otherRoom)
 {
     if (otherRoom != 0)
-        return masks.Intersects(&otherRoom->masks.vis[0]);
+        return masks.Intersects(&otherRoom->masks.own[0]);
     return false;
 }
 
@@ -466,7 +466,7 @@ void IRoomLayout::BuildVisibilityMasks(IAreaLayout *layout)
                 if (room != 0)
                 {
                     Bits4 bits = rb->FromIndex(room->GetIndex());
-                    Bits4 *vb = &rb->own;
+                    Bits4 *vb = &rb->vis;
                     vb->a = vb->a | bits.a;
                     vb->b = vb->b | bits.b;
                     vb->c = vb->c | bits.c;
@@ -478,8 +478,8 @@ void IRoomLayout::BuildVisibilityMasks(IAreaLayout *layout)
     }
     else
     {
-        memset(&masks.vis, -1, 16);
         memset(&masks.own, -1, 16);
+        memset(&masks.vis, -1, 16);
     }
 }
 
@@ -566,7 +566,7 @@ IRoomLayout::IRoomLayout()
       collisionTreeForest(0), plainTreeForest(0), treeInstances(0), bounds(), frameBufferEffects(0), loadState(3),
       requestedState(0), unk26C(0), rmlLoaded(0),
       // Clear both visibility masks before constructing the scene object list.
-      sceneObjects((memset(&masks.own, 0, sizeof masks.own), memset(&masks.vis, 0, sizeof masks.vis), 0)),
+      sceneObjects((memset(&masks.vis, 0, sizeof masks.vis), memset(&masks.own, 0, sizeof masks.own), 0)),
       boundsCenter(0.0f, 0.0f, 0.0f), boundsRadius(0.0f), unk2D4(0)
 {
     poolIds[0] = -1;

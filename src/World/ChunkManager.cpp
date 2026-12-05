@@ -580,6 +580,8 @@ template FixedArray<IRoomLayout *>::~FixedArray();
 IRoomLayout *EC::ChunkManager::NewRoom(int index, int roomId)
 {
     ECBase::ECString name;
+    // Exe quirk (0x005C8D4D): passes index (the room's place key) rather than roomId to GetRoomName,
+    // whereas LoadInteriorRooms queries the room name by roomId.
     ECBase::ECString &resourceName = GetRoomName(index);
     ECBase::ECString::Format(&name, L"%ls[0]", resourceName.c_str());
     int size;

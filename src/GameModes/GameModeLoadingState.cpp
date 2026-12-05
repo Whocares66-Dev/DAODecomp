@@ -43,11 +43,18 @@ void GameModeLoadingState::Begin()
 }
 
 // FUNCTION: 0x006C5100
+void GameModeLoadingState::SetAreaStep(int value)
+{
+    areaStep = value;
+}
+
+// Folded by ICF in the exe with GameModeLoadingState::SetAreaStep / Stub::SetDword_0x74 (0x006C5100).
 void D3DDriver::D3DBatchIndex::SetStartIndex(unsigned int index)
 {
     startIndex = index;
 }
 
+// Empty base virtual (slot 6) for Graphics::Batch; overridden by D3DBatchIndex::SetStartIndex above.
 void Graphics::Batch::SetStartIndex(unsigned int)
 {
 }

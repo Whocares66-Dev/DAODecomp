@@ -39,7 +39,7 @@ class GameMode : public SmartData::SmartObject
     virtual void UpdateCamera(float dt); // 0x006942C0
     virtual void GetCameraPose(void *outPosition, void *outOrientation);
     virtual void RetargetCamera();
-    virtual void *IsInTargetingMode();
+    virtual int IsInTargetingMode();
     virtual void SetLodBandEdges(); // 0x006942E0
     virtual void vf6C();
     virtual void UpdateCursorShape(float dt); // 0x00694800

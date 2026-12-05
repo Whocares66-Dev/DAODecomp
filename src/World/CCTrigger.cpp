@@ -130,6 +130,8 @@ int CCTrigger::GetNearestPointOnOutline(void *point, void *out)
     Math::Vector4f *result = static_cast<Math::Vector4f *>(out);
     Math::Vector4f best(0.0f, 0.0f, 0.0f);
     float bestDistance = 10000.0f;
+    // Exe quirk: compares against cachedQueryX/Y/Z, which GetNearestPointOnOutline never writes
+    // (only cachedNearestX/Y/Z is updated at 0x00798FF4).
     if (Vector3::Equals(reinterpret_cast<const Vector3 *>(point), reinterpret_cast<const Vector3 *>(&cachedQueryX)))
     {
         result->v = _mm_load_ps(&cachedNearestX);

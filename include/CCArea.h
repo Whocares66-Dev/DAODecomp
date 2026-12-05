@@ -406,12 +406,12 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     // the team maps by object type: GetTeamMapForType 0x006863C0 calls
     // Map<int,?>::FindValue 0x005D0AB0 on this+0x218 and inserts a new 0x14-byte
     // TeamMap into its tree (std::map::insert 0x00A5F4B0)
-    Map<int, TeamMap *> teamMaps;                             // +0x218
-    unsigned char unk22C;                                     // +0x22C
-    int unk230;                                               // +0x230
-    int loadedFromSave;                                       // +0x234
-    unsigned short loadScreenId;                              // +0x238
-    int importanceFilter;                                     // +0x23C
+    Map<int, TeamMap *> teamMaps; // +0x218
+    unsigned char unk22C;         // +0x22C
+    int unk230;                   // +0x230
+    int loadingFromSave;          // +0x234: set during CCArea::Load from save tree, cleared when load finishes
+    unsigned short loadScreenId;  // +0x238
+    int importanceFilter;         // +0x23C
     ECBase::ECDynArray<CCPlaceable *> waitingPlaceables;      // +0x240
     ECBase::ECDynArray<unsigned int *> waitingCreatures;      // +0x250
     ScriptVariableTable variableTable;                        // +0x260
@@ -533,7 +533,7 @@ typedef char CCArea_reverbStack_at_0x12C[offsetof(CCArea, reverbStack) == 0x12C 
 typedef char CCArea_tag_at_0x180[offsetof(CCArea, tag) == 0x180 ? 1 : -1];
 typedef char CCArea_creaturePools_at_0x1D0[offsetof(CCArea, creaturePools) == 0x1D0 ? 1 : -1];
 typedef char CCArea_teamMaps_at_0x218[offsetof(CCArea, teamMaps) == 0x218 ? 1 : -1];
-typedef char CCArea_loadedFromSave_at_0x234[offsetof(CCArea, loadedFromSave) == 0x234 ? 1 : -1];
+typedef char CCArea_loadingFromSave_at_0x234[offsetof(CCArea, loadingFromSave) == 0x234 ? 1 : -1];
 typedef char CCArea_waitingPlaceables_at_0x240[offsetof(CCArea, waitingPlaceables) == 0x240 ? 1 : -1];
 typedef char CCArea_waitingCreatures_at_0x250[offsetof(CCArea, waitingCreatures) == 0x250 ? 1 : -1];
 typedef char CCArea_isCurrent_at_0x334[offsetof(CCArea, isCurrent) == 0x334 ? 1 : -1];
