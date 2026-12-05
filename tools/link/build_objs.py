@@ -6,10 +6,12 @@
 
 Also built as a unit: build/generated/keys.cpp, the data that src/ names by `// KEYDATA` and the exe holds
 (tools/extract_keys.py writes it from the user's exe first; it stays in the ignored build/).
-Flags are the game's (tools/daocheck.py DEFAULT_FLAGS), or the unit's own `// FLAGS:` line (daocheck.source_flags).
-A unit is rebuilt only when its content hash changes: the flags, the source, and every project header it includes,
-transitively (read from its #include lines, resolved as cl does against the including file's folder and include/;
-conservative: a header named under a false #if still counts). The checker itself is hashed too.
+Flags are the game's (tools/daocheck.py DEFAULT_FLAGS), or the unit's own `// FLAGS:` line, plus `/Z7` for
+Bucket B units from dev/debug-info-buckets.tsv (all combined by daocheck.source_flags).
+A unit is rebuilt only when its content hash changes: the flags (including `/Z7` bucket membership), the source,
+and every project header it includes, transitively (read from its #include lines, resolved as cl does against
+the including file's folder and include/; conservative: a header named under a false #if still counts). The
+checker itself is hashed too.
 The set keeps build/link/plain/manifest.json: {src: {hash, ok, error, [results]}}.
 Objects are shared between worktrees: a unit compiled anywhere is kept in the main checkout's build/objcache under its
 content hash plus the address library's data (the checker's results depend on it), and taken from there instead of
