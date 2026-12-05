@@ -4,6 +4,7 @@
 // The original translation unit of the object 0x0045E110..0x0045E820 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "VC8StringOperations.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Renderer/FBVector4fResource.h"
@@ -11,7 +12,6 @@
 #include "Renderer/FBIBindTarget.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#pragma hdrstop
 
 inline void *operator new(unsigned, int *p)
 {

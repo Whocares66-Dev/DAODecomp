@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "WStringMap.h"
 #include "Gff4/FlatRef.h"
 

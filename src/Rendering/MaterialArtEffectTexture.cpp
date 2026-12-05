@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialArtEffectTexture.h"
 
 // FUNCTION: 0x00508C10

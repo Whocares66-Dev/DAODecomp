@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0053C850..0x0053C8E0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include "CRoom.h"
 

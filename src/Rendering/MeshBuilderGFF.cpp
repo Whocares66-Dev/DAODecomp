@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0057EEB0..0x0057F4C0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/MeshBuilderGFF.h"
 #include "Resources.h"
 #include "GraphicsStructures/Mesh.h"
@@ -13,7 +14,6 @@
 #include "Gff4/ListReader.h"
 #include "Gff4/GenericRef.h"
 #include "Gff4/Field.h"
-#pragma hdrstop
 
 namespace GraphicsStructures
 {

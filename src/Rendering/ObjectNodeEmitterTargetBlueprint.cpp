@@ -1,11 +1,11 @@
 // The original translation unit of the object 0x005B0A90..0x005B0B80 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeEmitterTargetBlueprint.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNodeEmitterTarget.h"
 #include "GraphicsStructures/Dependency.h"
-#pragma hdrstop
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

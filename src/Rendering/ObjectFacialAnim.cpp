@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "Core/ListQueue.h"

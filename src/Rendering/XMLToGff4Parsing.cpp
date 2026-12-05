@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005B3E30..0x005B4F70 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "dao_vc8_intrin.h"
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
@@ -13,7 +14,6 @@
 #include <istream>
 #include <utility>
 #include <vector>
-#pragma hdrstop
 
 namespace ECBase
 {

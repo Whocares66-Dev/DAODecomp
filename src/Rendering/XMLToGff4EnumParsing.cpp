@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00596980..0x005972D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/XMLToGff4Converter.h"
 #include "ECBase/ECString.h"
 #include "XML_Document_Node.h"

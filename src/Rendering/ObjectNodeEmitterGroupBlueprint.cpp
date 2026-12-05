@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/Object.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics/MaterialObjectInstance.h"
@@ -6,7 +7,6 @@
 #include "GraphicsStructures/ObjectNodeEmitterGroup.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include <new>
-#pragma hdrstop
 
 // FUNCTION: 0x005B3260
 GraphicsStructures::ObjectNodeEmitterGroupBlueprint::ObjectNodeEmitterGroupBlueprint()

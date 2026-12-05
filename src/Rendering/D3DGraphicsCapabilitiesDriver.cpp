@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0086E070..0x0086E490 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #define NOMINMAX
 #include "D3DDriver/D3DGraphicsCapabilitiesDriver.h"
 #include "ECBase/ECString.h"

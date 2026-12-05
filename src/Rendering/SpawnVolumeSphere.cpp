@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0053E380..0x0053EB80 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #define NEG(out, vv) (*(Vector3f *)(out) = -*(const Vector3f *)(vv))
 #define CPY(out, vv) (*(Vector3f *)(out) = *(const Vector3f *)(vv))
 #include "GraphicsStructures/SpawnVolumeSphere.h"

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005D1FA0..0x005D1FF0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "CRoom.h"
 #include "FreeLODMemoryTask.h"
 #include "ECMemory/Pools.h"

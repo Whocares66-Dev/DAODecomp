@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00455910..0x00456000 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Renderer/FrameBufferEffect.h"
 #include "Renderer/FrameBufferFilter.h"
 #include "Renderer/FBIDumpRenderTarget.h"
@@ -76,7 +77,6 @@
 #include "Physics/PhysicsManager.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
 #include "Math/VectorUA4f.h"
-#pragma hdrstop
 
 extern int g_graphicsDetailLevel;
 

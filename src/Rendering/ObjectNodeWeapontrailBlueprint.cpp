@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeWeapontrailBlueprint.h"
 
 // FUNCTION: 0x0058C080

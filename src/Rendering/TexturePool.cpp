@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x008477B0..0x0084A840 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "TexManager/TexturePool.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "ECBase/ECString.h"
@@ -8,7 +9,6 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/Texture2D.h"
 #include "Multithreading/ScopedLock.h"
-#pragma hdrstop
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

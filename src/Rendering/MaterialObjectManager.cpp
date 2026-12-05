@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004F6F30..0x004F7AA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/MaterialObject.h"
@@ -8,7 +9,6 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
 #include "XMLParser2/IXMLParser.h"
-#pragma hdrstop
 
 typedef Graphics::MaterialObjectManager::Handle Handle;
 

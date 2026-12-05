@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0053DAB0..0x0053E280 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -59,7 +60,6 @@
 #include "GraphicsStructures/ObjectNode.h"
 #include "ClampedUnitFloat.h"
 #include "Rect.h"
-#pragma hdrstop
 
 // 0x0046C760, instantiated in Object.cpp.
 extern template __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy();

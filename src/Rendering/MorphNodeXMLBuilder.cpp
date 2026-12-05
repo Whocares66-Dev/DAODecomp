@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00587F90..0x00588960 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/TransformBuilder.h"
 #include <ctype.h>
 #include "WideStringStream.h"
@@ -22,7 +23,6 @@
 #include "Math/VectorUA4f.h"
 #include "dao_vc8_intrin.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
-#pragma hdrstop
 
 __forceinline void StoreVector(float *out, const float &x, const float &y, const float &z)
 {

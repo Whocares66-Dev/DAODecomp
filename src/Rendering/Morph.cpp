@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00569090..0x00571520 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Math/Float4.h"

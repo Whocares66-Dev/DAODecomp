@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeEmitterSpriteLinked.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
@@ -20,7 +21,6 @@
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DBatch.h"
-#pragma hdrstop
 
 namespace GraphicsStructures
 {

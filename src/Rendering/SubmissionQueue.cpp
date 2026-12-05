@@ -1,3 +1,4 @@
+#include "PCH/GraphicsPCH.h"
 extern "C" void _ReadWriteBarrier();
 #include "Renderer/SubmissionQueue.h"
 

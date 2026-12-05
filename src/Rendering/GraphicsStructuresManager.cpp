@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00572500..0x00572630 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #define Core FrameBufferCore
