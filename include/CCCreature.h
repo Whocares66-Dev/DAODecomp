@@ -601,7 +601,7 @@ class CCCreature : public CCObject, public ItemPossessor
     void SetDecayDelay(int delay);                              // 0x0069F360
     void SetEffectsActive(bool run);                            // 0x006A0F10
     void SetEquippedItemsEffectsActive(bool active);            // 0x006A00D0
-    void SetGender(int gender);                                 // 0x006A68C0
+    void SetGender(unsigned char gender);                       // 0x006A68C0
     void SetGhost(int ghost);                                   // 0x006BBFC0
     void SetIsPlayerCharacter(unsigned char isPlayerCharacter); // 0x0069E480
     void SetIsStatue(bool on);                                  // 0x0069F4A0

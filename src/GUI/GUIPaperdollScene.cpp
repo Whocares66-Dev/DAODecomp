@@ -162,7 +162,7 @@ typedef SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup, Smart
     PaperCreatureAttribute;
 
 // The exe sets the paper creature through the attribute's vftable.
-static __declspec(noinline) void SetPaperCreature(PaperCreatureAttribute &attribute, CCCreature *creature)
+static __forceinline void SetPaperCreature(PaperCreatureAttribute &attribute, CCCreature *creature)
 {
     attribute.Set(creature);
 }
@@ -319,6 +319,11 @@ static __forceinline void SetPaperdollSceneFlag8C(GUI::GUIPaperdoll *p, bool b)
 static __forceinline CAppearance *GetCreatureAppearance(CCCreature *c)
 {
     return c->appearance;
+}
+
+static __forceinline void SetAppearanceMorph(CAppearance *a, const Multithreading::SynchSafePointer<void> &m)
+{
+    a->morphRef = m;
 }
 
 static __forceinline SmartData::Attribute<CCCreatureStats *, SmartData::PointerMemberLookup> *GetCreatureStats(
@@ -3215,7 +3220,6 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
     }
 }
 
-// NONMATCHING: 778 bytes differ; stack slot packing (head/new/creature temps share one slot in the exe), paperCreature.Set is a direct call here (virtual in the exe), gender widened with movzx
 // FUNCTION: 0x007C0480
 void ForScript_PreloadCharGen()
 {
@@ -3253,38 +3257,40 @@ void ForScript_PreloadCharGen()
             type = 15;
             break;
         }
-        float headValue = (float)head;
-        float skinValue = (float)skin;
         for (int g = 0; g < 2; ++g)
         {
             CCCreature *creature = new CCCreature(-1, 0, 1);
             creature->SetTag(&g_paperCreatureTag);
             appearance.SetUnk54(race);
-            unsigned char gender = 2 - g;
-            appearance.SetGender(gender);
+            appearance.SetGender((unsigned char)(2 - g));
             appearance.SetOriginalType(type);
             appearance.SizeFromAprBase(type);
             creature->SetRacialType(race);
-            creature->SetGender(gender);
+            creature->SetGender((unsigned char)(2 - g));
             creature->movementController.SetAppearanceType(appearance.appearanceType, appearance.gender);
             creature->CreateAnimBase(appearance.GetModelKind(0));
             creature->SetUnavailableLevels(14);
             creature->SetModelLodLevel(0);
-            creature->stats.Get()->SetBase(0x1b, headValue, 0);
-            creature->stats.Get()->SetBase(0x25, skinValue, 0);
+            creature->stats.Get()->SetBase(0x1b, (float)head, 0);
+            creature->stats.Get()->SetBase(0x25, (float)skin, 0);
             int varKey[2] = {0, 11};
             creature->scriptVariables.ForScript_SetLocalInt((const ScriptVariableKey *)varKey, 1, 1, true);
             creature->SetAppearance(&appearance, 0, 0, 1);
             g_paperdollCreatures.push_back(creature);
-            bool shared;
-            if (skin == 1)
-                shared = race == 2;
-            else
-                shared = skin == 2 && race == 1;
-            int index = GUI::GUIPaperdoll::GetRaceGenderIndex(creature);
-            if (morphs[index].target == 0 || shared)
+            bool shared = (skin == 1 && race == 2) || (skin == 2 && race == 1);
+            if (morphs[GUI::GUIPaperdoll::GetRaceGenderIndex(creature)].IsValid() && !shared)
             {
-                ECBase::ECString preset = GUI::CharGenMorphConfig::Get()->headPresets[index][0];
+                SetAppearanceMorph(GetCreatureAppearance(creature),
+                                   morphs[GUI::GUIPaperdoll::GetRaceGenderIndex(creature)]);
+                creature->SetAppearance(GetCreatureAppearance(creature), 0, 0, 1);
+            }
+            else
+            {
+                int raceGender = GUI::GUIPaperdoll::GetRaceGenderIndex(creature);
+                GUI::CharGenMorphConfig *config = GUI::CharGenMorphConfig::Get();
+                ECBase::ECDynArray<ECBase::ECString> &presets = config->headPresets[raceGender];
+                const ECBase::ECString &firstPreset = presets[0];
+                ECBase::ECString preset(firstPreset);
                 SetPaperCreature(paperdoll.paperCreature, creature);
                 paperdoll.sourceCreature = creature;
                 paperdoll.ResetMorphEditor();
@@ -3298,21 +3304,19 @@ void ForScript_PreloadCharGen()
                 {
                     void *m = creature->CCObject::GetCurrentModel();
                     GraphicsStructures::Object *model = m ? (GraphicsStructures::Object *)((char *)m - 8) : 0;
-                    morphs[GUI::GUIPaperdoll::GetRaceGenderIndex(creature)] =
-                        *(const Multithreading::SynchSafePointer<void> *)model->GetMorphSafePointer();
+                    const Multithreading::SynchSafePointer<void> *morph =
+                        (const Multithreading::SynchSafePointer<void> *)model->GetMorphSafePointer();
+                    Multithreading::SynchSafePointer<void> &slot =
+                        morphs[GUI::GUIPaperdoll::GetRaceGenderIndex(creature)];
+                    slot = *morph;
                 }
-            }
-            else
-            {
-                creature->appearance->morphRef = morphs[GUI::GUIPaperdoll::GetRaceGenderIndex(creature)];
-                creature->SetAppearance(creature->appearance, 0, 0, 1);
             }
             if (creature->CCObject::GetCurrentModel() != 0)
             {
                 void *m = creature->CCObject::GetCurrentModel();
                 GraphicsStructures::Object *model = m ? (GraphicsStructures::Object *)((char *)m - 8) : 0;
                 ((Graphics::IBaseObject *)((char *)model + 8))->SetFlagBits(0x2000);
-                g_paperdollHeadMorphByCreature.Insert((unsigned int)creature, *model->GetMorphSafePointer());
+                g_paperdollHeadMorphByCreature.Insert(*(unsigned int *)&creature, *model->GetMorphSafePointer());
             }
         }
     }
