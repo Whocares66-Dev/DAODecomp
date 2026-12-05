@@ -184,7 +184,8 @@ struct ListPtr_58FAC0
 // ReadWStringById exposes the hidden ECString result pointer in the shared
 // header.
 
-template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &val);
+template __declspec(noinline) void std::vector<GraphicsStructures::ModelHierarchyReader::NodeType>::push_back(
+    const GraphicsStructures::ModelHierarchyReader::NodeType &val);
 
 extern const unsigned int DAT_00AF046C;
 
@@ -404,9 +405,9 @@ GraphicsStructures::ObjectNodeTerrainBlueprint::~ObjectNodeTerrainBlueprint()
 bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolume(Gff4::StructReader *reader,
                                                                ObjectNodeEmitterBlueprint *emitter)
 {
-    ECBase::ECDynArray<unsigned> *path;
+    ECBase::ECDynArray<NodeType> *path;
     {
-        unsigned tag = 11;
+        NodeType tag = kNodeSpawnVolume;
         path = &fieldIds;
         path->push_back(tag);
     }
@@ -1018,7 +1019,7 @@ GraphicsStructures::ClothDescription::ClothDescription() : attachments((SetDefau
 bool GraphicsStructures::ModelHierarchyReader::ReadLightProbeEnvMapNode(Gff4::StructReader *structReader,
                                                                         ObjectNodeLightProbeBlueprint *blueprint)
 {
-    fieldIds.push_back(7);
+    fieldIds.push_back(kNodeLightProbeEnvMap);
     blueprint->envMapName = structReader->ReadWStringById(Gff4::FieldId::EnvLightProbeEnvMap, ECBase::ECString());
     fieldIds.pop_back();
     return true;
@@ -1028,11 +1029,11 @@ bool GraphicsStructures::ModelHierarchyReader::ReadLightProbeEnvMapNode(Gff4::St
 bool GraphicsStructures::ModelHierarchyReader::ReadLightProbeIrradianceNode(Gff4::StructReader *structReader,
                                                                             ObjectNodeLightProbeBlueprint *blueprint)
 {
-    unsigned int six = 6;
+    NodeType six = kNodeLightProbeIrradiance;
     Gff4::TemplateView tv;
     Math::Matrix4x4f m;
     Math::Matrix4x4f d;
-    ECBase::ECDynArray<unsigned int> *v = &fieldIds;
+    ECBase::ECDynArray<NodeType> *v = &fieldIds;
     v->push_back(six);
     if (structReader->GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::MMHLightProbeIrradianceRed) != 0)
     {
@@ -1070,9 +1071,9 @@ bool GraphicsStructures::ModelHierarchyReader::ReadLightProbeIrradianceNode(Gff4
 bool GraphicsStructures::ModelHierarchyReader::ReadEmitterAttachments(Gff4::StructReader *reader,
                                                                       ObjectNodeEmitterBlueprint *node)
 {
-    ECBase::ECDynArray<unsigned int> *v;
+    ECBase::ECDynArray<NodeType> *v;
     {
-        unsigned int tag = 0x1b;
+        NodeType tag = kNodeEmitterAttachments;
         (v = &fieldIds)->push_back(tag);
     }
     Gff4::ListPtr list;
@@ -1114,9 +1115,13 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReade
                                                                ObjectNodeEmitterBlueprint *node, void *ageMapVector)
 {
     ECBase::ECDynArray<AgeMapKey> *ages = static_cast<ECBase::ECDynArray<AgeMapKey> *>(ageMapVector);
-    unsigned int value = 9;
-    ECBase::ECDynArray<unsigned int> *path = &fieldIds;
-    path->push_back(value);
+    union {
+        NodeType nodeType;
+        unsigned int value;
+    };
+    nodeType = kNodeAgeMaps;
+    ECBase::ECDynArray<NodeType> *path = &fieldIds;
+    path->push_back(nodeType);
 
     value = 0;
     // one 16-byte buffer serves as the node's template view and then as each element's reader
@@ -1240,8 +1245,8 @@ static __forceinline void ReadClothBoundsVector_58ECE0(Gff4::StructReader &bound
 bool GraphicsStructures::ModelHierarchyReader::ReadClothMeshGroup(Gff4::StructReader *reader,
                                                                   ObjectNodeClothBlueprint *clothBlueprint)
 {
-    fieldIds.push_back(14);
-    ECBase::ECDynArray<unsigned int> *path = &fieldIds;
+    fieldIds.push_back(kNodeClothMeshGroup);
+    ECBase::ECDynArray<NodeType> *path = &fieldIds;
     MeshChunk *mesh = new MeshChunk;
     if (!mesh)
         return false;
@@ -1330,7 +1335,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachment(Gff4::StructR
                                                                    ObjectNodeClothBlueprint *clothBlueprint)
 {
     ObjectNodeClothBlueprint *node = clothBlueprint;
-    fieldIds.push_back(15);
+    fieldIds.push_back(kNodeClothAttachment);
     ClothAttachment att;
     memset(&att, 0, sizeof(att));
     att.type = ReadAttachmentDword_58F3E0(reader, Gff4::FieldId::MMHClothAttachmentType, 0);
@@ -1465,9 +1470,9 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolumeMeshData(Gff4::Str
 // FUNCTION: 0x0058FAC0
 ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadWeapontrailBlueprint(Gff4::StructReader *reader)
 {
-    ECBase::ECDynArray<unsigned> *path;
+    ECBase::ECDynArray<NodeType> *path;
     {
-        unsigned tag = 28;
+        NodeType tag = kNodeWeapontrail;
         path = &fieldIds;
         path->push_back(tag);
     }
@@ -1572,7 +1577,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadWeapontrailBl
     }
     if (path->RawFirst() != 0)
     {
-        unsigned *last = path->RawLast();
+        NodeType *last = path->RawLast();
         if ((unsigned)(last - path->RawFirst()) > 0)
             path->RawLastRef() = last - 1;
     }
@@ -1582,9 +1587,9 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadWeapontrailBl
 // FUNCTION: 0x0058FF50
 ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadSnaptoPointBlueprint(Gff4::StructReader *reader)
 {
-    ECBase::ECDynArray<unsigned> *path;
+    ECBase::ECDynArray<NodeType> *path;
     {
-        unsigned tag = 25;
+        NodeType tag = kNodeSnaptoOrUsePoint;
         path = &fieldIds;
         path->push_back(tag);
     }
@@ -1673,7 +1678,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadSnaptoPointBl
     }
     if (path->RawFirst() != 0)
     {
-        unsigned *last = path->RawLast();
+        NodeType *last = path->RawLast();
         if ((unsigned)(last - path->RawFirst()) > 0)
             path->RawLastRef() = last - 1;
     }
@@ -1689,9 +1694,9 @@ static __forceinline void *FindField_5902D0(Gff4::StructReader *reader, unsigned
 bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::StructReader *reader,
                                                                       ObjectNodeEmitterBlueprint *emitterBlueprint)
 {
-    ECBase::ECDynArray<unsigned> *path;
+    ECBase::ECDynArray<NodeType> *path;
     {
-        unsigned tag = 30;
+        NodeType tag = kNodeEmitterSplatParams;
         path = &fieldIds;
         path->push_back(tag);
     }
@@ -1796,7 +1801,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
     }
     if (path->RawFirst() != 0)
     {
-        unsigned *last = path->RawLast();
+        NodeType *last = path->RawLast();
         if ((unsigned)(last - path->RawFirst()) > 0)
             path->RawLastRef() = last - 1;
     }
@@ -1807,8 +1812,8 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
 bool GraphicsStructures::ModelHierarchyReader::ReadClothAttachmentList(Gff4::StructReader *reader,
                                                                        ObjectNodeClothBlueprint *cloth)
 {
-    unsigned fieldId = 15;
-    ECBase::ECDynArray<unsigned> *path = &fieldIds;
+    NodeType fieldId = kNodeClothAttachment;
+    ECBase::ECDynArray<NodeType> *path = &fieldIds;
     path->push_back(fieldId);
 
     union {
@@ -1851,9 +1856,9 @@ GraphicsStructures::ModelHierarchyReader::ModelHierarchyReader(unsigned int arg)
 // FUNCTION: 0x00590CF0
 ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadUsePointBlueprint(Gff4::StructReader *reader)
 {
-    ECBase::ECDynArray<unsigned> *path;
+    ECBase::ECDynArray<NodeType> *path;
     {
-        unsigned tag = 25;
+        NodeType tag = kNodeSnaptoOrUsePoint;
         path = &fieldIds;
         path->push_back(tag);
     }
@@ -1942,7 +1947,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadUsePointBluep
     }
     if (path->RawFirst() != 0)
     {
-        unsigned *last = path->RawLast();
+        NodeType *last = path->RawLast();
         if ((unsigned)(last - path->RawFirst()) > 0)
             path->RawLastRef() = last - 1;
     }
@@ -1952,9 +1957,9 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadUsePointBluep
 // FUNCTION: 0x00591070
 ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterGroupBlueprint(Gff4::StructReader *reader)
 {
-    ECBase::ECDynArray<unsigned> *path;
+    ECBase::ECDynArray<NodeType> *path;
     {
-        unsigned tag = 29;
+        NodeType tag = kNodeEmitterGroup;
         path = &fieldIds;
         path->push_back(tag);
     }
@@ -2041,7 +2046,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterGroupB
     }
     if (path->RawFirst() != 0)
     {
-        unsigned *last = path->RawLast();
+        NodeType *last = path->RawLast();
         if ((unsigned)(last - path->RawFirst()) > 0)
             path->RawLastRef() = last - 1;
     }
@@ -2052,9 +2057,9 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterGroupB
 GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadCrustBlueprint(
     Gff4::StructReader *reader)
 {
-    ECBase::ECDynArray<unsigned int> *path;
+    ECBase::ECDynArray<NodeType> *path;
     {
-        unsigned int tag = 23;
+        NodeType tag = kNodeCrust;
         path = &fieldIds;
         path->push_back(tag);
     }
@@ -2201,9 +2206,9 @@ static __forceinline void StoreVector_5918A0(float *dst, const Math::Vector4f &v
 GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadClothBlueprint(
     Gff4::StructReader *reader)
 {
-    ECBase::ECDynArray<unsigned> *path;
+    ECBase::ECDynArray<NodeType> *path;
     {
-        unsigned tag = 13;
+        NodeType tag = kNodeCloth;
         path = &fieldIds;
         path->push_back(tag);
     }
@@ -2579,7 +2584,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
 GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadTerrainBlueprint(
     Gff4::StructReader *reader)
 {
-    fieldIds.push_back(12);
+    fieldIds.push_back(kNodeTerrain);
     ObjectNodeTerrainBlueprint *node = new ObjectNodeTerrainBlueprint;
     if (node == 0)
         return 0;
@@ -2675,9 +2680,9 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
 GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterBlueprint(
     Gff4::StructReader *structReader)
 {
-    ECBase::ECDynArray<unsigned> *path;
+    ECBase::ECDynArray<NodeType> *path;
     {
-        unsigned tag = 8;
+        NodeType tag = kNodeEmitter;
         path = &fieldIds;
         path->push_back(tag);
     }
@@ -2886,7 +2891,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
 GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadLightProbeBlueprint(
     Gff4::StructReader *reader)
 {
-    fieldIds.push_back(5);
+    fieldIds.push_back(kNodeLightProbe);
     ObjectNodeLightProbeBlueprint *node = new ObjectNodeLightProbeBlueprint;
     if (node == 0)
         return 0;
@@ -2997,9 +3002,9 @@ struct AmbientChildRef : Gff4::GenericRef
 GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadAmbientLightBlueprint(
     Gff4::StructReader *reader)
 {
-    ECBase::ECDynArray<unsigned> *path;
+    ECBase::ECDynArray<NodeType> *path;
     {
-        unsigned tag = 4;
+        NodeType tag = kNodeAmbientLight;
         path = &fieldIds;
         path->push_back(tag);
     }
@@ -3115,9 +3120,9 @@ struct PointLightChildRef_5946F0 : Gff4::GenericRef
 GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadPointLightBlueprint(
     Gff4::StructReader *reader)
 {
-    ECBase::ECDynArray<unsigned> *path;
+    ECBase::ECDynArray<NodeType> *path;
     {
-        unsigned tag = 3;
+        NodeType tag = kNodePointLight;
         path = &fieldIds;
         path->push_back(tag);
     }
@@ -3300,9 +3305,9 @@ static __forceinline bool ReadMeshFlag(Gff4::StructReader *reader, unsigned id)
 GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadMeshBlueprint(
     Gff4::StructReader *reader)
 {
-    ECBase::ECDynArray<unsigned> *path;
+    ECBase::ECDynArray<NodeType> *path;
     {
-        unsigned tag = 2;
+        NodeType tag = kNodeMesh;
         path = &fieldIds;
         path->push_back(tag);
     }
@@ -3452,9 +3457,9 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
 // FUNCTION: 0x00595610
 ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadBoneBlueprint(Gff4::StructReader *reader)
 {
-    ECBase::ECDynArray<unsigned> *path;
+    ECBase::ECDynArray<NodeType> *path;
     {
-        unsigned tag = 1;
+        NodeType tag = kNodeBone;
         path = &fieldIds;
         path->push_back(tag);
     }
@@ -3554,7 +3559,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadBoneBlueprint
     }
     if (path->RawFirst() != 0)
     {
-        unsigned *last = path->RawLast();
+        NodeType *last = path->RawLast();
         if ((unsigned)(last - path->RawFirst()) > 0)
             path->RawLastRef() = last - 1;
     }
@@ -3564,9 +3569,9 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadBoneBlueprint
 // FUNCTION: 0x00595A90
 ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterTargetBlueprint(Gff4::StructReader *reader)
 {
-    ECBase::ECDynArray<unsigned> *path;
+    ECBase::ECDynArray<NodeType> *path;
     {
-        unsigned tag = 26;
+        NodeType tag = kNodeEmitterTarget;
         path = &fieldIds;
         path->push_back(tag);
     }
@@ -3658,7 +3663,7 @@ ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadEmitterTarget
     }
     if (path->RawFirst() != 0)
     {
-        unsigned *last = path->RawLast();
+        NodeType *last = path->RawLast();
         if ((unsigned)(last - path->RawFirst()) > 0)
             path->RawLastRef() = last - 1;
     }
@@ -3743,7 +3748,7 @@ static __forceinline Gff4::GenericRef ObjectChildRef_595E90(const Gff4::ListPtr 
 GraphicsStructures::ObjectBlueprint *GraphicsStructures::ModelHierarchyReader::ReadObjectBlueprint(
     Gff4::StructReader *reader)
 {
-    fieldIds.push_back(0);
+    fieldIds.push_back(kNodeRoot);
     ObjectBlueprint *object = new ObjectBlueprint;
     if (!object)
         return 0;

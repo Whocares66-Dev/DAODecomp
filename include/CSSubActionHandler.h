@@ -30,6 +30,20 @@ class CSSubActionHandler : public CSubActionController
 {
   public:
     typedef int (CSSubActionHandler::*ActionHandler)(SubAction *, CCObject *);
+    struct ProgressType
+    {
+        unsigned int value;
+        ProgressType() : value(0)
+        {
+        }
+        ProgressType(unsigned int v) : value(v)
+        {
+        }
+        bool operator==(const ProgressType &other) const
+        {
+            return value == other.value;
+        }
+    };
 
     CSSubActionHandler();                                   // 0x007AB830
     virtual ~CSSubActionHandler();                          // slot 0, 0x007AB8B0 (body 0x007AAB60)
@@ -148,7 +162,7 @@ class CSSubActionHandler : public CSubActionController
     ActionHandler *handlers;                        // +0x48: operator new(0xD8) = 54 handler pointers,
                                                     // by sub-action type
     ActionHandler *commandSteps;                    // +0x4C: operator new(0xAC) = 43 pointers, by command type
-    ECBase::ECDynArray<unsigned int> progressTypes; // +0x50
+    ECBase::ECDynArray<ProgressType> progressTypes; // +0x50
     CombatAnimPicker combatAnimPicker;              // +0x60: to the end of the object at 0xC8
 };
 

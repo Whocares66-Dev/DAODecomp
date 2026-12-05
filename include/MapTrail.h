@@ -16,7 +16,7 @@ class MapTrail
     {
         primaryPinTag = other.primaryPinTag;
         secondPinTag = other.secondPinTag;
-        points.std::vector<MapTrailPoint>::operator=(other.points);
+        points = other.points;
         return *this;
     }
     bool GetPoint(unsigned int index, void *outPoint);

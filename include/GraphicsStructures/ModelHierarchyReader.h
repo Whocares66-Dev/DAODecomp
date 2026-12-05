@@ -26,6 +26,32 @@ class SpawnVolumeMesh;
 class ModelHierarchyReader
 {
   public:
+    enum NodeType
+    {
+        kNodeRoot = 0,
+        kNodeBone = 1,
+        kNodeMesh = 2,
+        kNodePointLight = 3,
+        kNodeAmbientLight = 4,
+        kNodeLightProbe = 5,
+        kNodeLightProbeIrradiance = 6,
+        kNodeLightProbeEnvMap = 7,
+        kNodeEmitter = 8,
+        kNodeAgeMaps = 9,
+        kNodeSpawnVolume = 11,
+        kNodeTerrain = 12,
+        kNodeCloth = 13,
+        kNodeClothMeshGroup = 14,
+        kNodeClothAttachment = 15,
+        kNodeCrust = 23,
+        kNodeSnaptoOrUsePoint = 25,
+        kNodeEmitterTarget = 26,
+        kNodeEmitterAttachments = 27,
+        kNodeWeapontrail = 28,
+        kNodeEmitterGroup = 29,
+        kNodeEmitterSplatParams = 30
+    };
+
     ModelHierarchyReader(unsigned int arg);                                 // 0x00590C80
     ~ModelHierarchyReader();                                                // 0x00576060
     ObjectBlueprint *ReadObjectBlueprint(Gff4::StructReader *structReader); // 0x00595E90
@@ -88,7 +114,7 @@ class ModelHierarchyReader
     bool VisitNodeChildren(ObjectNodeBlueprint *volatile node);                      // 0x0058CBD0
 
     ECBase::ECDynArray<ECBase::ECString> names;                  // +0x0 (0x10 bytes)
-    ECBase::ECDynArray<unsigned int> fieldIds;                   // +0x10 (0x10 bytes)
+    ECBase::ECDynArray<NodeType> fieldIds;                       // +0x10 (0x10 bytes)
     int unk20;                                                   // +0x20: the constructor's argument
     Multithreading::SynchSafePointer<ObjectBlueprint> blueprint; // +0x24 (8 bytes)
 };

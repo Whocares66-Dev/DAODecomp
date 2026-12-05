@@ -3910,21 +3910,51 @@ void GUI::GUIPaperdoll::BuildAndApplyHeadMorph(int unused)
     }
 }
 
-// The field stores its list offset relative to the image data.
-__forceinline Gff4::ListReader Gff4::StructReader::ReadList(void *valueRef)
+// Matches 0x00456990 (86B) for external callers (e.g. MapTrail.cpp) of the by-value overload.
+inline __declspec(noinline) Gff4::ListReader Gff4::StructReader::ReadList(void *valueRef)
+{
+    Gff4::ListReader out;
+    if (valueRef != 0)
+    {
+        int listOffset = *(const int *)(dataPtr + static_cast<const Gff4::Field *>(valueRef)->offset);
+        if (listOffset != -1)
+        {
+            unsigned int elementType =
+                static_cast<unsigned short>(static_cast<const Gff4::Field *>(valueRef)->typeWord);
+            _ReadBarrier();
+            Gff4::ImageHeader *img = this->image;
+            unsigned int size = imageSize;
+            out.listAddress = (int)img + listOffset + img->dataBase;
+            out.elementType = elementType;
+            out.imageAddress = (unsigned int)img;
+            out.imageSize = size;
+            return out;
+        }
+    }
+    out.listAddress = 0;
+    out.imageAddress = 0;
+    out.imageSize = 0;
+    out.elementType = -1;
+    return out;
+}
+extern __declspec(selectany) Gff4::ListReader (Gff4::StructReader::*const g_emit_StructReader_ReadListByVal)(void *) =
+    &Gff4::StructReader::ReadList;
+
+// Inline variant used by LoadHeadPresetFile (0x00809F50).
+static __forceinline Gff4::ListReader ReadPaperdollList(Gff4::StructReader *reader, void *valueRef)
 {
     const Gff4::Field *field = static_cast<const Gff4::Field *>(valueRef);
     if (field)
     {
         int fieldOffset = field->offset;
-        int listOffset = *reinterpret_cast<const int *>(fieldOffset + dataPtr);
+        int listOffset = *reinterpret_cast<const int *>(fieldOffset + reader->dataPtr);
         if (listOffset != -1)
         {
             unsigned elementType = static_cast<unsigned short>(field->typeWord);
-            unsigned imageAddress = reinterpret_cast<unsigned>(this->image);
-            unsigned data = image->dataBase + imageAddress;
+            unsigned imageAddress = reinterpret_cast<unsigned>(reader->image);
+            unsigned data = reader->image->dataBase + imageAddress;
             unsigned address = data + listOffset;
-            return Gff4::ListReader(address, imageAddress, imageSize, elementType);
+            return Gff4::ListReader(address, imageAddress, reader->imageSize, elementType);
         }
     }
     return Gff4::ListReader(0, 0, 0, -1);
@@ -3995,7 +4025,8 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(void *structReader, bool applyRaceRul
         }
     }
 
-    Gff4::ListReader morphs = file->ReadList(file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphModelParams));
+    Gff4::ListReader morphs =
+        ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphModelParams));
     if (morphs.first != 0)
     {
         for (unsigned int i = 0; i < StructCount(morphs); ++i)
@@ -4010,7 +4041,8 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(void *structReader, bool applyRaceRul
         }
     }
 
-    Gff4::ListReader values = file->ReadList(file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphMatParams));
+    Gff4::ListReader values =
+        ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphMatParams));
     if (values.first != 0)
     {
         for (unsigned int i = 0; i < StructCount(values); ++i)
@@ -4029,7 +4061,8 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(void *structReader, bool applyRaceRul
         }
     }
 
-    Gff4::ListReader vectors = file->ReadList(file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphMatVecParams));
+    Gff4::ListReader vectors =
+        ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphMatVecParams));
     if (vectors.first != 0)
     {
         for (unsigned int i = 0; i < StructCount(vectors); ++i)
@@ -4052,7 +4085,8 @@ void GUI::GUIPaperdoll::LoadHeadPresetFile(void *structReader, bool applyRaceRul
         }
     }
 
-    Gff4::ListReader textures = file->ReadList(file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphTextures));
+    Gff4::ListReader textures =
+        ReadPaperdollList(file, file->GetTemplateView().FindFieldById(Gff4::FieldId::MorphTextures));
     if (textures.first != 0)
     {
         for (unsigned int i = 0; i < StructCount(textures); ++i)
