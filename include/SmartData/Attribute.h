@@ -280,6 +280,13 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     // out of line: SetFromText 0x00413590 copies the map from the address it
     // returns (0x00403C70, this+0xC)
     ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *GetValueAddress();
+    // the address for a change; folded at 0x00403C70 with GetValueAddress:
+    // TokenManager::SetObject calls it after checking key presence (0x005C6650)
+    inline __declspec(noinline) ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > *
+    GetValueAddressForChange()
+    {
+        return &this->value;
+    }
     // 0x004134C0, __cdecl (SetFromText pops 8): parses the text and assigns the
     // result to *out (self-checked operator=, _Hash::_Copy 0x0040ABF0)
     static void MembersFromString(
@@ -536,8 +543,7 @@ void *Attribute<T, L, S, N>::FindMember(unsigned int id)
     return L<T>::FindMemberPolicy(GetValueAddress(), id);
 }
 
-template <class T, template <class> class L, template <class> class S, class N>
-Attribute<T, L, S, N>::~Attribute()
+template <class T, template <class> class L, template <class> class S, class N> Attribute<T, L, S, N>::~Attribute()
 {
 }
 
@@ -579,8 +585,7 @@ void *Attribute<T, L, S, N>::GetMemberName(unsigned int id)
     return this->GetMemberNamePolicy(GetValueAddress(), id);
 }
 
-template <class T, template <class> class L, template <class> class S, class N>
-bool Attribute<T, L, S, N>::vf20()
+template <class T, template <class> class L, template <class> class S, class N> bool Attribute<T, L, S, N>::vf20()
 {
     return false;
 }
@@ -621,8 +626,7 @@ double Attribute<T, L, S, N>::GetNumber()
     return Detail::ValueTraits<T>::ToNumber(Get());
 }
 
-template <class T, template <class> class L, template <class> class S, class N>
-int *Attribute<T, L, S, N>::GetTypeTag()
+template <class T, template <class> class L, template <class> class S, class N> int *Attribute<T, L, S, N>::GetTypeTag()
 {
     static int s_typeTag = 0;
     return &s_typeTag;
@@ -658,8 +662,7 @@ Messages::Observable *Attribute<T, L, S, N>::GetObservable()
     return static_cast<Messages::Observable *>(this);
 }
 
-template <class T, template <class> class L, template <class> class S, class N>
-void *Attribute<T, L, S, N>::GetOwner()
+template <class T, template <class> class L, template <class> class S, class N> void *Attribute<T, L, S, N>::GetOwner()
 {
     return L<T>::GetOwnerPolicy(GetValueAddress());
 }
@@ -872,7 +875,7 @@ Attribute<ECBase::ECString, L, S, N>::Attribute(const Attribute &other) : S<ECBa
 }
 
 template <template <class> class L, template <class> class S, class N>
-bool __cdecl Attribute<ECBase::ECString, L, S, N>::operator==(const Attribute &other)
+bool __cdecl Attribute<ECBase::ECString, L, S, N>::operator==(const Attribute & other)
 {
     return *this->StoragePtr() == *other.StoragePtr();
 }
@@ -938,8 +941,7 @@ void *Attribute<ECBase::ECString, L, S, N>::GetMemberName(unsigned int id)
     return this->GetMemberNamePolicy(GetValueAddress(), id);
 }
 
-template <template <class> class L, template <class> class S, class N>
-bool Attribute<ECBase::ECString, L, S, N>::vf20()
+template <template <class> class L, template <class> class S, class N> bool Attribute<ECBase::ECString, L, S, N>::vf20()
 {
     return false;
 }
@@ -1058,8 +1060,7 @@ template <>
 unsigned int Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberId(void *);
 template <>
 void *Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberName(unsigned int);
-template <>
-int Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberCount();
+template <> int Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetMemberCount();
 template <>
 void *Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::CreateMemberIterator();
 template <> void *Attribute<unsigned int, ObjectIDMemberLookup, InternalStorage, ObserverNotification>::GetOwner();
@@ -1076,8 +1077,8 @@ void *Attribute<unsigned int, ExplicitObjectIDMemberLookup, InternalStorage, Obs
 
 template <> float Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::Get() const throw();
 template <>
-Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification> *Attribute<
-    float, NoMemberLookup, CustomStorage, ObserverNotification>::Set(float);
+Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification> *Attribute<float, NoMemberLookup, CustomStorage,
+                                                                                 ObserverNotification>::Set(float);
 template <> void Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::SetFromText(void *);
 template <> void *Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetTextInto(void *);
 template <> ECBase::ECString Attribute<float, NoMemberLookup, CustomStorage, ObserverNotification>::GetText();

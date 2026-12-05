@@ -1,11 +1,8 @@
 #include <sstream>
 #include "ECBase/ECString.h"
 #include "SmartData/Attribute.h"
+#include "SmartData/AttributeFormatters.h"
 #include "AbilityInstance.h"
-
-void FormatUIntToWString(unsigned int *value, ECBase::ECString *out);
-
-void IntegerToECString(int value, ECBase::ECString *out);
 
 template <>
 __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::Get() const
@@ -15,7 +12,6 @@ __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, Smar
 }
 
 // From src/Data/0x004B1BF0_SmartData_Attribute_GetText.cpp
-// NONMATCHING: 5 bytes differ; mov edi, ecx and mov esi, [esp+0x28] swap after FormatUIntToWString moved to ContentManager.cpp
 // FUNCTION: 0x004B1BF0
 template <>
 inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText()
@@ -34,7 +30,6 @@ __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, Expl
 }
 
 // From src/Data/0x00613AB0_SmartData_Attribute_GetText.cpp
-// NONMATCHING: 5 bytes differ; mov edi, ecx and mov esi, [esp+0x28] swap after FormatUIntToWString moved to ContentManager.cpp
 // FUNCTION: 0x00613AB0
 template <>
 inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::GetText()
@@ -53,7 +48,6 @@ __declspec(noinline) inline AbilityInstance *SmartData::Attribute<AbilityInstanc
 }
 
 // From src/Data/0x004A1CA0_SmartData_Attribute_GetText.cpp
-// NONMATCHING: 5 bytes differ; VC8 swaps mov edi,ecx and mov esi,[esp+0x24] at +0x25 after IntegerToECString moves out
 // FUNCTION: 0x004A1CA0
 template <>
 inline __declspec(noinline) ECBase::ECString SmartData::Attribute<AbilityInstance *,
