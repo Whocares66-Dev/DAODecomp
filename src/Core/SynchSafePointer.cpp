@@ -452,7 +452,7 @@ static __forceinline void ErasedCopyFrom(SynchSafePointer<T> *holder, const Sync
         holder->target = other.target;
         holder->weak = other.weak;
         if (holder->target != 0)
-            AsErasedTarget(holder->target)->AddHolder(holder, holder->weak);
+            static_cast<const Graphics::Texture *>(AsErasedTarget(holder->target))->AddHolder(holder, holder->weak);
     }
 }
 
