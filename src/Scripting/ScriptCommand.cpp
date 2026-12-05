@@ -274,9 +274,6 @@ extern const float g_lineOfSightEyeHeight;
 #include "GUI/GUIChampionshipScoreboard.h"
 #include "IRoomLayout.h"
 #include "FixedArray.h"
-template <> FixedArray<unsigned int>::~FixedArray() throw();
-template <> FixedArray<unsigned char>::~FixedArray() throw();
-template <> FixedArray<float>::~FixedArray() throw();
 #include "ClusterEntry.h"
 #include "Math/Sphere.h"
 #include "ECBase/ECDynArrayOps.h"
@@ -11177,10 +11174,12 @@ ClusterEntry::ClusterEntry()
     memberCount = 0;
 }
 
+#pragma inline_depth(0)
 // FUNCTION: 0x00669E60
 ClusterEntry::~ClusterEntry()
 {
 }
+#pragma inline_depth()
 
 // From src/Scripting/0x00669E80_ScriptCommand_SETMODALABILITY.cpp
 // FUNCTION: 0x00669E80

@@ -296,11 +296,7 @@ extern __declspec(selectany) void (ECBase::ECDynArray<unsigned int>::*const g_em
 
 // From src/Core/0x004A68B0_ECBase_ECDynArray_Clear.cpp
 // ECDynArray<ECBase::ECString>::Clear(bool) (the library's
-// ECDynArray<std::wstring>), the header's template body instantiated here. The
-// emptied vector's destructor is a call in the exe
-// (std::vector<std::wstring>::~vector 0x00406A60).
-
-template __declspec(noinline) std::vector<ECBase::ECString>::~vector();
+// ECDynArray<std::wstring>), the header's template body instantiated here.
 
 // FUNCTION: 0x004A68B0 ECBase::ECDynArray<ECBase::ECString>::Clear
 template void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);

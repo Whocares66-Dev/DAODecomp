@@ -96,16 +96,8 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     bp->targetAttraction = ReadSpawnFloat(structReader, 0x1829, 0.0f);
     bp->targetRadius = ReadSpawnFloat(structReader, 0x182a, 0.0f);
 
-    {
-        Math::Vector4f def4;
-        def4.x = 1.0f;
-        def4.y = 1.0f;
-        def4.z = 1.0f;
-        def4.w = 1.0f;
-        Math::Float4 out4;
-        const void *color = structReader->ReadVector4ById(&out4, 0x1887, &def4);
-        memcpy(&bp->ageMapColorMultiplier, color, sizeof(out4));
-    }
+    memcpy(&bp->ageMapColorMultiplier, &structReader->ReadVector4ById(0x1887, Math::PointUA4f(1.0f, 1.0f, 1.0f, 1.0f)),
+           sizeof(Math::Float4));
 
     bp->ageMapScaleXMultiplier = ReadSpawnFloat(structReader, 0x1888, 1.0f);
     bp->ageMapScaleYMultiplier = ReadSpawnFloat(structReader, 0x1889, 1.0f);

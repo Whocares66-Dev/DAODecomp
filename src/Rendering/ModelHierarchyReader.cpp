@@ -1545,21 +1545,16 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterSplatParams(Gff4::Stru
     }
     node->splat.name = reader->ReadWStringById(Gff4::FieldId::MMHNodeEmitSplatParamsMaterialName, ECBase::ECString());
     {
-        struct ColourMultiplierDefault
-        {
-            float x, y, z, w;
-        };
-        ColourMultiplierDefault one = {1.0f, 1.0f, 1.0f, 1.0f};
-        Gff4::TemplateView ref;
-        unsigned *v =
-            (unsigned *)reader->ReadVector4ById(&ref, Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier, &one);
-        ((unsigned *)&node->splat.colourMultiplier.x)[0] = v[0];
+        Math::PointUA4f &dst = node->splat.colourMultiplier;
+        const Math::PointUA4f *v = &reader->ReadVector4ById(Gff4::FieldId::MMHNodeEmitSplatparamsAgemapColorMultiplier,
+                                                            Math::PointUA4f(1.0f, 1.0f, 1.0f, 1.0f));
+        ((unsigned *)&dst.x)[0] = ((const unsigned *)&v->x)[0];
         _ReadWriteBarrier();
-        ((unsigned *)&node->splat.colourMultiplier.x)[1] = v[1];
+        ((unsigned *)&dst.x)[1] = ((const unsigned *)&v->x)[1];
         _ReadWriteBarrier();
-        ((unsigned *)&node->splat.colourMultiplier.x)[2] = v[2];
+        ((unsigned *)&dst.x)[2] = ((const unsigned *)&v->x)[2];
         _ReadWriteBarrier();
-        ((unsigned *)&node->splat.colourMultiplier.x)[3] = v[3];
+        ((unsigned *)&dst.x)[3] = ((const unsigned *)&v->x)[3];
     }
     {
         void *field;
@@ -2614,16 +2609,9 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     if (!node)
         return 0;
     node->name = reader->ReadWStringById(Gff4::FieldId::MMHName, ECBase::ECString());
-    {
-        Math::Float4 def;
-        def.x = 0.0f;
-        def.y = 0.0f;
-        def.z = 0.0f;
-        def.w = 0.0f;
-        Math::Float4 out;
-        const void *color = reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodeAmbientLightColor, &def);
-        memcpy(&node->color, color, sizeof(out));
-    }
+    memcpy(&node->color,
+           &reader->ReadVector4ById(Gff4::FieldId::MMHNodeAmbientLightColor, Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f)),
+           sizeof(Math::Float4));
     {
         unsigned char b = 0;
         Gff4::Field *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHUseVariationTint);
@@ -2732,16 +2720,9 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     if (!node)
         return 0;
     node->name = reader->ReadWStringById(Gff4::FieldId::MMHName, ECBase::ECString());
-    {
-        Math::Float4 def;
-        def.x = 0.0f;
-        def.y = 0.0f;
-        def.z = 0.0f;
-        def.w = 0.0f;
-        Math::Float4 out;
-        memcpy(&node->color.x, reader->ReadVector4ById(&out, Gff4::FieldId::MMHNodePointLightColor, &def),
-               sizeof(Math::Float4));
-    }
+    memcpy(&node->color.x,
+           &reader->ReadVector4ById(Gff4::FieldId::MMHNodePointLightColor, Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f)),
+           sizeof(Math::Float4));
     {
         float def = 0.0f;
         void *field = reader->GetTemplateView().FindFieldById(Gff4::FieldId::MMHNodePointLightRadius);
@@ -2933,14 +2914,9 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     node->defaultHidden = ReadMeshFlag(reader, Gff4::FieldId::MMHMeshDefaultHidden);
     if (node->isVFXMesh)
     {
-        Math::Float4 fallback;
-        fallback.x = 1.0f;
-        fallback.y = 1.0f;
-        fallback.z = 1.0f;
-        fallback.w = 1.0f;
-        Math::Float4 value;
-        const void *color = reader->ReadVector4ById(&value, Gff4::FieldId::MMHMeshMaterialColor, &fallback);
-        memcpy(&node->vfxColor, color, sizeof(value));
+        memcpy(&node->vfxColor,
+               &reader->ReadVector4ById(Gff4::FieldId::MMHMeshMaterialColor, Math::PointUA4f(1.0f, 1.0f, 1.0f, 1.0f)),
+               sizeof(Math::Float4));
     }
 
     {

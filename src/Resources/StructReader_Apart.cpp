@@ -1,4 +1,5 @@
 #include "Gff4/StructReader.h"
+#include "Math/PointUA4f.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
@@ -43,7 +44,7 @@ void *Gff4::StructReader::ReadMatrix4(void *out, void *field, void *defaultValue
 
 // From src/Resources/0x0058CE20_Gff4_StructReader_ReadVector4.cpp
 // FUNCTION: 0x0058CE20
-void *Gff4::StructReader::ReadVector4(void *out, void *field, void *defaultValue)
+Math::PointUA4f Gff4::StructReader::ReadVector4(void *field, const Math::PointUA4f &defaultValue)
 {
     unsigned int local[2];
     if (field != 0)
@@ -51,26 +52,20 @@ void *Gff4::StructReader::ReadVector4(void *out, void *field, void *defaultValue
         unsigned int *r = GetQword_0x0(local);
         unsigned char *obj = (unsigned char *)*r;
         unsigned char *base = obj + *(int *)(obj + 0x18);
-        ReadVector4At(out, base, (int)((int)dataPtr + *(int *)((int)field + 8) - (int)base));
-        return out;
+        return ReadVector4At(base, (int)((int)dataPtr + *(int *)((int)field + 8) - (int)base));
     }
-    *(unsigned int *)out = *(unsigned int *)defaultValue;
-    *((unsigned int *)out + 1) = *((unsigned int *)defaultValue + 1);
-    *((unsigned int *)out + 2) = *((unsigned int *)defaultValue + 2);
-    *((unsigned int *)out + 3) = *((unsigned int *)defaultValue + 3);
-    return out;
+    return defaultValue;
 }
 
 // From src/Resources/0x0058D060_Gff4_StructReader_ReadVector4ById.cpp
 // FUNCTION: 0x0058D060
-void *Gff4::StructReader::ReadVector4ById(void *out, unsigned int fieldId, void *defaultValue)
+Math::PointUA4f Gff4::StructReader::ReadVector4ById(unsigned int fieldId, const Math::PointUA4f &defaultValue)
 {
     struct B
     {
         int a, b, c, d;
     } buf;
-    ReadVector4(out, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
-    return out;
+    return ReadVector4(GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
 }
 
 // The executable calls the VC8 string copy constructor out of line.

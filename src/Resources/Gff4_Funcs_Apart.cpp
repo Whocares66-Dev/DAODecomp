@@ -182,17 +182,9 @@ void *__cdecl ReadMatrix4At(void *out, unsigned char *base, int offset)
 namespace Gff4
 {
 // FUNCTION: 0x0058C680
-void *CopyVector4At(void *out, unsigned char *base, int offset)
+Math::PointUA4f CopyVector4At(unsigned char *base, int offset)
 {
-    unsigned int *dst = static_cast<unsigned int *>(out);
-    const unsigned int *src = reinterpret_cast<const unsigned int *>(base + offset);
-    dst[0] = src[0];
-    dst[1] = src[1];
-    unsigned int z = src[2];
-    unsigned int w = src[3];
-    dst[3] = w;
-    dst[2] = z;
-    return out;
+    return *reinterpret_cast<const Math::PointUA4f *>(base + offset);
 }
 } // namespace Gff4
 
@@ -201,10 +193,9 @@ namespace Gff4
 {
 
 // FUNCTION: 0x0058CA80
-void *__cdecl ReadVector4At(void *out, unsigned char *base, int offset)
+Math::PointUA4f __cdecl ReadVector4At(unsigned char *base, int offset)
 {
-    CopyVector4At(out, base, offset);
-    return out;
+    return CopyVector4At(base, offset);
 }
 } // namespace Gff4
 

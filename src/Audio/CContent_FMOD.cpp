@@ -127,7 +127,7 @@ extern "C" void *memcpy(void *dst, const void *src, unsigned int count);
 
 // These VC8 instantiations are called out of line in the executable (the array
 // at +0x14C is an ECDynArray<void*>).
-extern template __declspec(noinline) std::vector<void *>::vector(std::vector<void *>::size_type);
+template __declspec(noinline) std::vector<void *>::vector(std::vector<void *>::size_type);
 
 extern template __declspec(noinline) void std::vector<void *>::push_back(void *const &);
 

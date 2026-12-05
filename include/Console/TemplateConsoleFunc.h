@@ -16,6 +16,7 @@ template <class T> class TemplateConsoleFunc : public ConsoleFunc
     TemplateConsoleFunc(const ECBase::ECString &name, T function, bool flag);
     virtual void *ExecuteNoArguments(); // slot 0
     virtual void *Execute(void *args);  // slot 1
+    virtual ~TemplateConsoleFunc();     // slot 2
     static void *Create(const wchar_t *name, T function);
     static ECBase::ECString s_result;
     T function; // +0x20

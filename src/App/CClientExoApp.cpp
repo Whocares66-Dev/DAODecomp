@@ -2275,7 +2275,6 @@ template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *AppDirecto
     }
     return &defaultValue;
 }
-template <> std::vector<AddInRecord>::~vector();
 
 static __forceinline ECFileAccess::DirectoryEntry &CurrentDirEntry(AppDirectoryList &files,
                                                                    const AppDirectoryList::Cursor &cursor)

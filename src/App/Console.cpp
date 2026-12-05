@@ -1150,6 +1150,12 @@ template <> void *TemplateConsoleFunc<WideCommand>::ExecuteNoArguments()
 
 } // namespace Console
 
+// From src/App/0x00844CE0_Console_ConsoleFunc_ConsoleFunc.cpp
+// FUNCTION: 0x00844CE0
+inline Console::ConsoleFunc::~ConsoleFunc()
+{
+}
+
 // From src/App/0x00844C10_Console_ConsoleFunc_ConsoleFunc.cpp
 // FUNCTION: 0x00844C10
 Console::ConsoleFunc::ConsoleFunc(const ECBase::ECString &name)
@@ -1168,13 +1174,11 @@ TemplateConsoleFunc<WideCommand>::TemplateConsoleFunc(const ECBase::ECString &na
     this->function = function;
 }
 
-} // namespace Console
-
-// From src/App/0x00844CE0_Console_ConsoleFunc_ConsoleFunc.cpp
-// FUNCTION: 0x00844CE0
-Console::ConsoleFunc::~ConsoleFunc()
+template <> TemplateConsoleFunc<WideCommand>::~TemplateConsoleFunc()
 {
 }
+
+} // namespace Console
 
 namespace Console
 {

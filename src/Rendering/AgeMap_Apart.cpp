@@ -20,7 +20,6 @@ bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructRea
     Gff4::StructReader *self = reader;
     float def0 = 0.0f;
     Math::Float4 vec;
-    Math::Float4 buf;
     void *f1 = ((Gff4::TemplateView *)self->GetTemplateView(&vec.x))->FindFieldById(0x1798);
     element->percentLifeElapsed = self->ReadFloat(f1, &def0);
     *(float *)&reader = 0.0f;
@@ -33,8 +32,9 @@ bool GraphicsStructures::ModelHierarchyReader::ReadAgeMapElement(Gff4::StructRea
     vec.y = 0.0f;
     vec.z = 0.0f;
     vec.w = 0.0f;
-    Math::Float4 *p = (Math::Float4 *)self->ReadVector4ById(&buf, 0x179b, &vec);
-    memcpy((void *)&element->color, p, sizeof(*p));
+    memcpy((void *)&element->color,
+           &self->ReadVector4ById(0x179b, *static_cast<const Math::PointUA4f *>(static_cast<const void *>(&vec))),
+           sizeof(Math::Float4));
     return true;
 }
 
