@@ -1367,14 +1367,23 @@ bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned
     return true;
 }
 
-// NONMATCHING: 497 bytes differ; same calls and branches, VC8 lays the keep/drop blocks and the registers out differently
+static __forceinline bool CheckShiftBounds(unsigned int pos, int delta, unsigned int size, unsigned int &end)
+{
+    if (pos < size)
+    {
+        end = pos + delta;
+        if (static_cast<int>(end) >= 0 && end < size)
+            return true;
+    }
+    return false;
+}
+
+// NONMATCHING: 314 bytes differ; exact size 567 bytes; bounds failure return sits at +0x47 (exe +0x34), end/newKey slots 0x1c/0x20 swap, and loop keeps 0 in ebp / _Mycont in edi (exe _Mycont ebp, kept edi)
 // FUNCTION: 0x004DC930
 bool Gff4::Block::ShiftData(unsigned int pos, int delta)
 {
-    if (pos >= size)
-        return false;
-    unsigned int end = pos + delta;
-    if (static_cast<int>(end) < 0 || end >= size)
+    unsigned int end;
+    if (!CheckShiftBounds(pos, delta, size, end))
         return false;
     char *src = static_cast<char *>(data) + pos;
     char *dst = src + delta;
@@ -1397,31 +1406,35 @@ bool Gff4::Block::ShiftData(unsigned int pos, int delta)
         Map<unsigned int, Block *> *kept = new Map<unsigned int, Block *>(0);
         BlockChildMap::Iterator i;
         static_cast<BlockChildMap *>(children)->BeginInto(i);
-        for (; i.valid; static_cast<BlockChildMap *>(children)->Next(i))
+        while (i.valid)
         {
             unsigned int key = static_cast<BlockChildMap *>(children)->Key(i);
+            unsigned int newKey = key;
+            bool keep = false;
             if (key < pos)
             {
                 if (key < end)
-                    goto keepEntry;
+                    keep = true;
+            }
+            else if (key < pos + moved)
+            {
+                newKey = key + delta;
+                keep = true;
+            }
+            if (keep)
+            {
+                kept->Insert(newKey, static_cast<BlockChildMap *>(children)->ValueOrDefault(i));
             }
             else
             {
-                if (key >= pos + moved)
-                    goto dropEntry;
-                key += delta;
-            keepEntry:
-                kept->Insert(key, static_cast<BlockChildMap *>(children)->ValueOrDefault(i));
-                continue;
+                Block *child = static_cast<BlockChildMap *>(children)->ValueOrDefault(i);
+                if (child)
+                {
+                    child->Clear();
+                    delete child;
+                }
             }
-        dropEntry: {
-            Block *child = static_cast<BlockChildMap *>(children)->ValueOrDefault(i);
-            if (child)
-            {
-                child->Clear();
-                delete child;
-            }
-        }
+            static_cast<BlockChildMap *>(children)->Next(i);
         }
         delete static_cast<BlockChildMap *>(children);
         children = kept;
