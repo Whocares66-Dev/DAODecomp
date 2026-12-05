@@ -1,7 +1,52 @@
-// The original translation unit of the object 0x005BDDB0..0x005BDFD0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x005BDCE0..0x005BDFD0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#ifndef WIN32
+#define WIN32
+#endif
+#include "EclipsePrivate/CContentRenderer.h"
+#include <windows.h>
+#include <string.h>
+#include <fmod.hpp>
+#include <fmod_event.hpp>
+#include "ECBase/ECString.h"
+#include "ECLog.h"
+#include "EngineServices.h"
+#include "EclipsePrivate/CContentRenderer_FMOD.h"
+#include "Settings.h"
 #include "EclipsePrivate/CContent.h"
+
+FMOD::System *g_fmodSystem;
+
+// FUNCTION: 0x005BDCE0
+EclipsePrivate::CContentRenderer::~CContentRenderer()
+{
+}
+
+// FUNCTION: 0x005BDD00
+void EclipsePrivate::CContentRenderer::SetListenerPosition(const float *position)
+{
+    __m128 v = _mm_load_ps(position);
+    _mm_store_ps((float *)&this->listenerPosition, v);
+}
+
+// FUNCTION: 0x005BDD20
+void EclipsePrivate::CContentRenderer::SetListenerOrientation(const float *forward, const float *up)
+{
+    *(__m128 *)&this->listenerUp = *(const __m128 *)up;
+    *(__m128 *)&this->listenerForward = *(const __m128 *)forward;
+}
+
+// The exe shares this with other identical functions (0x00738C90).
+void EclipsePrivate::CContentRenderer::vf20(int, int)
+{
+}
+
+// FUNCTION: 0x005BDD40
+EclipsePrivate::CContentRenderer *EclipsePrivate::CreateContentRenderer_FMOD()
+{
+    return new CContentRenderer_FMOD();
+}
 
 // From src/Audio/0x005BDDB0_EclipsePrivate_CContent_CContent.cpp
 // FUNCTION: 0x005BDDB0

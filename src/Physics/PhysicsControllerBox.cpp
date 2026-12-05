@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00837D60..0x00838CF0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00837C00..0x00838CF0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #ifndef WIN32
@@ -44,7 +44,104 @@ class IActorHandle;
 }
 
 #include "Physics/PhysicsControllerBox.h"
+#include "Physics/PhysicsControllerHitReport.h"
 #include <NxBoxController.h>
+
+class NxControllerShapeHitAction
+{
+  public:
+    virtual void vf0();
+    virtual int onShapeHit(void *hit);
+};
+
+class NxControllerHitTarget
+{
+  public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual int vf08(void *hit);
+};
+
+namespace Physics
+{
+int __cdecl ToNxControllerAction(int *action);
+
+void *__cdecl FromNxControllerShapeHit(void *out, const NxControllerShapeHit *hit);
+
+unsigned long long __cdecl FromNxControllersHit(const NxControllersHit *hit);
+} // namespace Physics
+
+// FUNCTION: 0x00837C00
+NxControllerAction Physics::PhysicsControllerHitReport::onShapeHit(const NxControllerShapeHit &hit)
+{
+    int action;
+    __declspec(align(16)) int out[20];
+    if (unk4 == 0)
+    {
+        return NX_ACTION_NONE;
+    }
+    FromNxControllerShapeHit(out, &hit);
+    action = unk4->onShapeHit(out);
+    return (NxControllerAction)ToNxControllerAction(&action);
+}
+
+// FUNCTION: 0x00837C60
+NxControllerAction Physics::PhysicsControllerHitReport::onControllerHit(const NxControllersHit &param_1)
+{
+    if (unk4 == 0)
+    {
+        return NX_ACTION_NONE;
+    }
+    unsigned long long hit = FromNxControllersHit(&param_1);
+    int action = ((NxControllerHitTarget *)unk4)->vf08(&hit);
+    return (NxControllerAction)ToNxControllerAction(&action);
+}
+
+// FUNCTION: 0x00837CC0
+void Physics::PhysicsControllerCapsule::GetMemoryFootprint(int *size, int *extra)
+{
+    *size = 0;
+    *extra = 0;
+    *size += 0x14;
+}
+
+// FUNCTION: 0x00837CE0
+void Physics::PhysicsControllerCapsule::QueueRelease()
+{
+    scene->QueueControllerRelease(this);
+    collidingDown = 0;
+    collidingSides = 0;
+    collidingUp = 0;
+}
+
+// FUNCTION: 0x00837D00
+void Physics::PhysicsControllerCapsule::SetCollision(unsigned char enabled)
+{
+    collisionEnabled = enabled;
+    shape->SetCollision(enabled);
+}
+
+// FUNCTION: 0x00837D20
+bool Physics::PhysicsControllerCapsule::GetCollision(int a0)
+{
+    return isCollisionEnabled;
+}
+
+// FUNCTION: 0x00837D30
+Physics::PhysicsControllerHitReport::PhysicsControllerHitReport()
+{
+    unk4 = 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+int Physics::PhysicsControllerCapsule::vf08()
+{
+    return 0;
+}
+
+Physics::PhysicsControllerCapsule::~PhysicsControllerCapsule()
+{
+}
 
 // From
 // src/Physics/0x00837D60_Physics_PhysicsControllerCapsule_PhysicsControllerCapsule.cpp

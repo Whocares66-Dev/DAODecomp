@@ -158,6 +158,16 @@ void TexManager::SetThreadLoadingName(unsigned int threadId, const ECBase::ECStr
     } while (i < 2);
 }
 
+// FUNCTION: 0x00844F10
+void TexManager::TextureManager::DestroyInstance()
+{
+    if (s_instance != 0)
+    {
+        delete s_instance;
+        s_instance = 0;
+    }
+}
+
 // FUNCTION: 0x00AD3AA0 `dynamic initializer for 's_defaultTextureHandle''
 // FUNCTION: 0x00AD8BB0 `dynamic atexit destructor for 's_defaultTextureHandle''
 

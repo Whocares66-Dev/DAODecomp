@@ -714,6 +714,9 @@ Animation::AnimationManager *Animation::AnimationManager::Get()
     return &s_instance;
 }
 
+// FUNCTION: 0x00810A60 std::map<ECBase::ECString,Multithreading::SynchSafePointer<Animation::AnimationTree>>::operator[]
+template class std::map<ECBase::ECString, Multithreading::SynchSafePointer<Animation::AnimationTree> >;
+
 // FUNCTION: 0x00810B50
 void Animation::AnimationManager::RegisterAnimation(HandleArgument<ModelAnimation> clip, const ECBase::ECString &name)
 {
