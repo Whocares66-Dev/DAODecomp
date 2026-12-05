@@ -47,6 +47,8 @@ template __declspec(noinline) vector<void *>::size_type vector<void *>::size() c
 
 template __declspec(noinline) void vector<void *>::resize(size_type);
 
+template __declspec(noinline) ECBase::PoolString::~basic_string();
+
 } // namespace std
 
 template <class T> static __forceinline size_t InlineVectorSize(const std::vector<T> *v)
@@ -174,9 +176,6 @@ __forceinline int WriteTypedArrayElement(CVirtualMachineStack *stack, ScriptArra
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
-#pragma comment(                                                                                                       \
-    linker,                                                                                                            \
-    "/alternatename:?FUN_00A2DB10@StackValueEntry@@QAEXHPAXPAVCVirtualMachineStack@@@Z=?Init@ScriptStackValue@@QAEXHPAXPAVCVirtualMachineStack@@@Z")
 
 struct WStringBox
 {
@@ -199,11 +198,6 @@ __declspec(noinline) int CVirtualMachineStack::GetDword_0x0()
 {
     return sp;
 }
-
-struct StackValueEntry
-{
-    void FUN_00A2DB10(int tag, void *source, CVirtualMachineStack *owner);
-};
 
 class CVirtualMachineStack;
 
@@ -1303,8 +1297,7 @@ int CVirtualMachine::StackPopValue(ScriptStackValue *value)
     else
     {
         --count;
-        void (StackValueEntry::*initFn)(int, void *, CVirtualMachineStack *) = &StackValueEntry::FUN_00A2DB10;
-        (reinterpret_cast<StackValueEntry *>(value)->*initFn)(stack.tags[count], &stack.values[count], &stack);
+        value->Init(stack.tags[count], &stack.values[count], &stack);
         stack.Truncate(count);
         return 1;
     }
