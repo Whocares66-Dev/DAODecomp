@@ -272,11 +272,11 @@ extern const float g_particleSubstepSeconds;
 // The actor's first shape, or 0 when it has none.
 static __forceinline NxShape **FirstShape(Physics::PhysicsActor *actor)
 {
-    unsigned int count = actor->shapes.size();
-    return count != 0 ? actor->shapes.GetOrDefault(0) : 0;
+    unsigned int count = actor->shapes.InlineSize();
+    return count != 0 ? (0 < count ? actor->shapes.RawFirst() : &ECBase::ECDynArray<NxShape *>::s_default) : 0;
 }
 
-// NONMATCHING: 671 bytes differ; register colouring (the emitter in esi and the particle in edi, the exe has them the other way round) and the scratch registers that follow from it
+// NONMATCHING: 440 bytes differ; exact size (1875 B); register colouring swaps this/particle (esi/edi) and scratch slots, plus FirstShape jump-threading
 // FUNCTION: 0x00583F80
 template <>
 void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Update(bool presimulate,
@@ -367,8 +367,8 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
         unsigned int spawnCount = ComputeSpawnCount(&movement.x, dt);
         if (particles.GetCapacity() < 0x100)
             particles.SetCapacity(0x100);
-        Vector3f spawnPosition;
         Vector3f spawnDirection;
+        Vector3f spawnPosition;
         if (b4c0)
         {
             if (spawnCount > 0)

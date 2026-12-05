@@ -425,7 +425,7 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::Cr
 
 namespace GraphicsStructures
 {
-static __forceinline unsigned PackLinkedColor(const Math::Vector4f &color)
+static __forceinline unsigned PackLinkedColor(const Math::Float4 &color)
 {
     unsigned alpha = DAO_FloatToInt(color.w);
     unsigned red = DAO_FloatToInt(color.x);
@@ -434,19 +434,24 @@ static __forceinline unsigned PackLinkedColor(const Math::Vector4f &color)
     return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
 }
 
-static __forceinline Math::PointUA4f &AsPointUA4f(Math::Vector4f &v)
+static __forceinline Math::Vector4f &AsColorVec4(Math::Float4 &v)
+{
+    return reinterpret_cast<Math::Vector4f &>(v);
+}
+
+static __forceinline Math::PointUA4f &AsColorPoint(Math::Float4 &v)
 {
     return reinterpret_cast<Math::PointUA4f &>(v);
+}
+
+static __forceinline void AssignLinkedColor(Math::Float4 &dst, const Math::Float4 &src)
+{
+    memcpy(&dst, &src, sizeof(dst));
 }
 
 static __forceinline const Math::PointUA4f &AsPointUA4f(const float *p)
 {
     return *reinterpret_cast<const Math::PointUA4f *>(p);
-}
-
-static __forceinline Math::Float4 &AsFloat4(Math::Vector4f &v)
-{
-    return reinterpret_cast<Math::Float4 &>(v);
 }
 
 static __forceinline Vector3 &AsVector3(Math::Vector4f &v)
@@ -456,7 +461,7 @@ static __forceinline Vector3 &AsVector3(Math::Vector4f &v)
 
 static __forceinline __m128 ScaleAxis(const __m128 &axis, float scale)
 {
-    return (reinterpret_cast<const Vector3f &>(axis) * scale).simd;
+    return (reinterpret_cast<const Vector3f &>(axis).ScaledDirection(scale)).simd;
 }
 
 // The ribbon: one quad between each particle and the next, widened along the mean of their second axes.
@@ -467,8 +472,8 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
     if (!(opacity <= zero) && (owner->GetFlags() & 0x20))
     {
         unsigned int count = GetParticleCount();
-        float alpha = distanceFade * opacity;
         unsigned int cycle = emitterBlueprint->ribbonCycleLength;
+        float alpha = distanceFade * opacity;
         if (count > 0)
         {
             unsigned int segment;
@@ -493,46 +498,41 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                 flipStep = (float)((owner->GetFrameDelta() * rate) / (double)(rows * columns));
             }
             Math::Sphere sphere;
-            unsigned int quads = count;
             unsigned int base = 0;
+            unsigned int quads = count;
             ParticleVertexStandard *vertices =
                 static_cast<ParticleVertexStandard *>(g_particleStandardVertexPool->Allocate(&quads, &base));
             if (vertices)
             {
-                Math::Vector4f colour(0.0f, 0.0f, 0.0f, 0.0f);
+                Math::Float4 colour;
+                colour.x = 0.0f;
+                colour.y = 0.0f;
+                colour.z = 0.0f;
+                colour.w = 0.0f;
                 Vector3f currentPosition(0.0f, 0.0f, 0.0f);
                 T *first = &particles[unk520];
                 ObjectNodeEmitterBlueprint *blueprint = emitterBlueprint;
                 float scaleX, scaleY;
-                blueprint->EvaluateAgeMap(AsPointUA4f(colour), &scaleX, &scaleY, &blueprint->ageMap,
+                blueprint->EvaluateAgeMap(AsColorPoint(colour), &scaleX, &scaleY, &blueprint->ageMap,
                                           first->GetPercentLifeElapsed(), AsPointUA4f(params.ageMapColorMultiplier),
                                           params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, first->scale);
                 Math::Vector4f previousPosition(first->position);
                 Math::Vector4f up;
                 up.v = ScaleAxis(first->axisB, scaleY);
                 colour.w = colour.w * alpha;
-                colour.Saturate();
-                AsFloat4(colour) = colour.Scaled(255.0f);
+                AsColorVec4(colour).Saturate();
+                AssignLinkedColor(colour, AsColorVec4(colour).Scaled(255.0f));
                 unsigned int packed = PackLinkedColor(colour);
                 drawBatch->SetStartIndex(0);
                 drawBatch->SetFirstVertex(base);
                 drawBatch->SetMinVertexIndex(0);
                 drawBatch->SetElementCount(quads * 6);
                 drawBatch->SetVertexCount((quads * 2) * 2);
-                unk52C = unk52C + flipStep;
+                unk52C = flipStep + unk52C;
                 unsigned int current = unk520;
                 if (current != unk524)
                 {
                     float segments = (float)divisor;
-                    Math::Float4 uv1, uv2, uv3, uv4;
-                    uv1.x = 1.0f;
-                    uv1.w = 1.0f;
-                    uv2.x = 0.0f;
-                    uv2.w = 1.0f;
-                    uv3.x = 0.0f;
-                    uv3.w = 1.0f;
-                    uv4.x = 1.0f;
-                    uv4.w = 1.0f;
                     do
                     {
                         float startV;
@@ -543,50 +543,55 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
                         unsigned int nextSegment = segment + 1;
                         previousV = (float)nextSegment / segments;
                         T *particle = &particles[current];
-                        float flip = unk52C;
+                        Math::Vector4f flipVec;
+                        flipVec.z = unk52C;
                         Math::Vector4f corner;
-                        uv1.y = startV;
-                        uv1.z = flip;
-                        corner.v = F32vec4(up.v) + F32vec4(previousPosition.v);
-                        vertices[0].SetParticleVertexStandard(AsVector3(corner), uv1, packed);
-                        uv2.y = startV;
-                        uv2.z = flip;
+                        corner.v = F32vec4(previousPosition.v) + F32vec4(up.v);
+                        vertices[0].SetParticleVertexStandard(
+                            AsVector3(corner),
+                            reinterpret_cast<const Math::Float4 &>(Math::Vector4f(1.0f, startV, flipVec.z, 1.0f)),
+                            packed);
                         corner.v = F32vec4(previousPosition.v) - F32vec4(up.v);
-                        vertices[1].SetParticleVertexStandard(AsVector3(corner), uv2, packed);
-                        current = NextRingIndex(current);
-                        if (current != unk524)
+                        vertices[1].SetParticleVertexStandard(
+                            AsVector3(corner),
+                            reinterpret_cast<const Math::Float4 &>(Math::Vector4f(0.0f, startV, flipVec.z, 1.0f)),
+                            packed);
+                        unsigned int nextIndex = NextRingIndex(current);
+                        if (nextIndex != unk524)
                         {
-                            T *next = &particles[current];
+                            T *next = &particles[nextIndex];
                             float width = scaleY;
-                            Math::Vector4f sum;
-                            sum.v = F32vec4(next->axisB) + F32vec4(particle->axisB);
-                            Math::Vector4f average;
-                            Math::Vector4f direction;
                             const Math::Vector4f *unit = Vector3::Normalized(
-                                &direction,
-                                static_cast<const Math::Vector4f *>(Vector3::DivideScalar(&average, &sum, 2.0f)));
+                                &Math::Vector4f(),
+                                static_cast<const Math::Vector4f *>(Vector3::DivideScalar(
+                                    &Math::Vector4f(), &Math::Vector4f(F32vec4(next->axisB) + F32vec4(particle->axisB)),
+                                    2.0f)));
                             up.v = ScaleAxis(unit->v, width);
                             currentPosition.simd = next->position;
                             emitterBlueprint->EvaluateAgeMap(
-                                AsPointUA4f(colour), &scaleX, &scaleY, &emitterBlueprint->ageMap,
+                                AsColorPoint(colour), &scaleX, &scaleY, &emitterBlueprint->ageMap,
                                 next->GetPercentLifeElapsed(), AsPointUA4f(params.ageMapColorMultiplier),
                                 params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, next->scale);
-                            AsFloat4(colour) = colour.Scaled(255.0f);
+                            AssignLinkedColor(colour, AsColorVec4(colour).Scaled(255.0f));
                             packed = PackLinkedColor(colour);
+                            current = nextIndex;
                         }
                         else
                         {
                             up.v = ScaleAxis(particle->axisB, scaleY);
                             static_cast<ObjectNode *>(this)->GetWorldTranslationXYZ(&currentPosition.x);
+                            current = nextIndex;
                         }
-                        uv3.y = previousV;
-                        uv3.z = flip;
                         corner.v = F32vec4(currentPosition.simd) - F32vec4(up.v);
-                        vertices[2].SetParticleVertexStandard(AsVector3(corner), uv3, packed);
-                        uv4.y = previousV;
-                        uv4.z = flip;
+                        vertices[2].SetParticleVertexStandard(
+                            AsVector3(corner),
+                            reinterpret_cast<const Math::Float4 &>(Math::Vector4f(0.0f, previousV, flipVec.z, 1.0f)),
+                            packed);
                         corner.v = F32vec4(currentPosition.simd) + F32vec4(up.v);
-                        vertices[3].SetParticleVertexStandard(AsVector3(corner), uv4, packed);
+                        vertices[3].SetParticleVertexStandard(
+                            AsVector3(corner),
+                            reinterpret_cast<const Math::Float4 &>(Math::Vector4f(1.0f, previousV, flipVec.z, 1.0f)),
+                            packed);
                         segment = nextSegment % divisor;
                         vertices += 4;
                         previousPosition.v = currentPosition.simd;
@@ -599,10 +604,14 @@ template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
 }
 } // namespace GraphicsStructures
 
-// NONMATCHING: 1307 bytes differ; stack frame layout (0x10 smaller) and the scratch registers around the blueprint and age-map loads; same calls, branches and stores
+// FUNCTION: 0x0053F380 GraphicsStructures::SpriteParticle::GetPercentLifeElapsed
+
+// FUNCTION: 0x00550650 GraphicsStructures::ParticleVertexStandard::SetParticleVertexStandard
+
+// NONMATCHING: 186 bytes differ; exact size (1869 B) and frame (sub esp 0x178); blueprint/cycle swap ecx/edi at top, Allocate pool load order, slots 0x20/0x24 swapped, commutative addps order, and current index spill before vertices[2] instead of loop latch
 // FUNCTION: 0x005850E0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Fill
 
-// NONMATCHING: 1307 bytes differ; stack frame layout (0x10 smaller) and the scratch registers around the blueprint and age-map loads; same calls, branches and stores
+// NONMATCHING: 186 bytes differ; same template body as 0x005850E0 (exact size 1869 B, same 5 minor scheduling/slot differences)
 // FUNCTION: 0x00585940 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::Fill
 
 // The members both particle types share: one body each, and one copy in the exe.
