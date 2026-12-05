@@ -2044,7 +2044,7 @@ bool AnimBase::SetTintMaskColors(void *node, void *tintBlock)
     if (node != 0)
     {
         ECBase::ECDynArray<Math::VectorUA4f> values(0);
-        reinterpret_cast<Vec4Vector *>(&values)->Reserve(10);
+        static_cast<Vec4Vector *>(static_cast<std::vector<Math::VectorUA4f> *>(&values))->Reserve(10);
         values.push_back(block->Colour(0));
         values.push_back(block->Colour(1));
         values.push_back(block->Colour(3));
@@ -2147,7 +2147,6 @@ bool AnimBase::StopClipGroup(void *clips)
                 unsigned int i = 0;
                 if (v->size() > 0)
                 {
-                    unsigned int off = 0;
                     do
                     {
                         ECBase::ECString *clip;
@@ -2157,11 +2156,10 @@ bool AnimBase::StopClipGroup(void *clips)
                         }
                         else
                         {
-                            clip = reinterpret_cast<ECBase::ECString *>(*(char *volatile *)&v->RawFirstRef() + off);
+                            clip = (ECBase::ECString *volatile &)v->RawFirstRef() + i;
                         }
                         self->ReleaseClipAttachments(*clip);
                         ++i;
-                        off += sizeof(ECBase::ECString);
                     } while (i < v->size());
                 }
             }

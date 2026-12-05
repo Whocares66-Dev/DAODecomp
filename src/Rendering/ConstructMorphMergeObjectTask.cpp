@@ -787,6 +787,11 @@ void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *__restrict ind
 
 } // namespace GraphicsStructures
 
+template <class T> static __forceinline int PtrAsInt(T *p)
+{
+    return reinterpret_cast<int>(p);
+}
+
 // FUNCTION: 0x00577B70
 void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(void *modelName, void *dir, void *name)
 {
@@ -797,9 +802,8 @@ void GraphicsStructures::GraphicsStructuresManager::ExportObjectMeshXml(void *mo
     Array<Array<Math::Point4f> > a4(0);
     ECBase::ECDynArray<unsigned int> indices(0);
     Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    dev->LoadMeshFromXFile(reinterpret_cast<int>(modelName), reinterpret_cast<int>(&a0), reinterpret_cast<int>(&a1),
-                           reinterpret_cast<int>(&a2), reinterpret_cast<int>(&a3), reinterpret_cast<int>(&a4),
-                           reinterpret_cast<int>(&indices));
+    dev->LoadMeshFromXFile(PtrAsInt(modelName), PtrAsInt(&a0), PtrAsInt(&a1), PtrAsInt(&a2), PtrAsInt(&a3),
+                           PtrAsInt(&a4), PtrAsInt(&indices));
     void *stream =
         OpenMeshXml(*static_cast<const ECBase::ECString *>(dir), *static_cast<const ECBase::ECString *>(name));
     WriteMeshGroupXml(stream, name, &a0, &a1, &a2, &a3, &a4, &indices);
@@ -1556,13 +1560,18 @@ template __declspec(noinline) void std::vector<GraphicsStructures::ModelExport>:
 // without a call.
 // Same-unit bodies: ReadClothMeshGroup's register use needs them visible here
 // (out of line at 0x004E4300 and 0x00A485A0).
+static __forceinline char *ImageDataFromWord(unsigned int word)
+{
+    Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(word);
+    return reinterpret_cast<char *>(header) + header->dataBase;
+}
+
 inline __declspec(noinline) unsigned int Gff4::StructReader::ReadDword(void *field, unsigned int *value)
 {
     if (field)
     {
         unsigned int buf[2];
-        ImageHeader *header = reinterpret_cast<ImageHeader *>(*GetQword_0x0(buf));
-        char *data = reinterpret_cast<char *>(header) + header->dataBase;
+        char *data = ImageDataFromWord(*GetQword_0x0(buf));
         return ReadDwordAt(data, static_cast<Field *>(field)->offset + static_cast<unsigned int>(dataPtr - data));
     }
     return *value;
@@ -1578,8 +1587,7 @@ inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *out, 
         if (offset != (unsigned int)-1)
         {
             unsigned int buf[2];
-            ImageHeader *header = reinterpret_cast<ImageHeader *>(*GetQword_0x0(buf));
-            list->data = reinterpret_cast<char *>(header) + header->dataBase;
+            list->data = ImageDataFromWord(*GetQword_0x0(buf));
             list->offset = offset;
             return out;
         }

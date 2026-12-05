@@ -554,9 +554,19 @@ void CCModule::RunEventScripts(void *event)
 
 namespace
 {
+struct SavePlacementString;
+
 struct __declspec(align(4)) StringStorage
 {
     wchar_t words[sizeof(ECBase::ECString) / sizeof(wchar_t)];
+    __forceinline SavePlacementString *Ptr()
+    {
+        return reinterpret_cast<SavePlacementString *>(this);
+    }
+    static __forceinline StringStorage *FromBuf(wchar_t *buf)
+    {
+        return reinterpret_cast<StringStorage *>(buf);
+    }
 };
 
 // Both placement paths use the same two string addresses in opposite order.
@@ -602,18 +612,16 @@ struct SavePlacementString : private ECBase::ECString
         : ECBase::ECString(module.areaList->GetResRef().ToCString())
     {
         CCArea *area = reinterpret_cast<CCArea *>(obj->GetArea()->AsArea());
-        reinterpret_cast<SavePlacementString *>(&tagStorage)
-            ->SavePlacementString::SavePlacementString(area->tag, *this, campaign, obj);
-        reinterpret_cast<SavePlacementString *>(&tagStorage)->~SavePlacementString();
+        tagStorage.Ptr()->SavePlacementString::SavePlacementString(area->tag, *this, campaign, obj);
+        tagStorage.Ptr()->~SavePlacementString();
     }
 
     __forceinline SavePlacementString(CCModule &module, Gff4::BlockRef &campaign, StringStorage &tagStorage)
         : ECBase::ECString(module.arrival.areaResRef.ToCString())
     {
         campaign.SetStringById(Gff4::FieldId::CampaignCIFEntryAreaList, this);
-        reinterpret_cast<SavePlacementString *>(&tagStorage)
-            ->SavePlacementString::SavePlacementString(module, campaign);
-        reinterpret_cast<SavePlacementString *>(&tagStorage)->~SavePlacementString();
+        tagStorage.Ptr()->SavePlacementString::SavePlacementString(module, campaign);
+        tagStorage.Ptr()->~SavePlacementString();
     }
 };
 
@@ -637,35 +645,31 @@ void CCModule::WriteToSave()
             obj = player->GetControlledCreature()->GetCreature();
         if (obj != 0 && obj->GetArea() != 0)
         {
-            reinterpret_cast<SavePlacementString *>(&areaStorage)
+            StringStorage::FromBuf(areaStorage)
+                ->Ptr()
                 ->SavePlacementString::SavePlacementString(*this, campaign, obj, tagStorage);
-            reinterpret_cast<SavePlacementString *>(&areaStorage)->~SavePlacementString();
+            StringStorage::FromBuf(areaStorage)->Ptr()->~SavePlacementString();
         }
         else
         {
-            reinterpret_cast<SavePlacementString *>(&tagStorage)
-                ->SavePlacementString::SavePlacementString(*this, campaign,
-                                                           reinterpret_cast<StringStorage &>(areaStorage));
-            reinterpret_cast<SavePlacementString *>(&tagStorage)->~SavePlacementString();
+            tagStorage.Ptr()->SavePlacementString::SavePlacementString(*this, campaign,
+                                                                       *StringStorage::FromBuf(areaStorage));
+            tagStorage.Ptr()->~SavePlacementString();
         }
         unsigned int tmp = g_timeBeforeDecay;
         campaign.SetInt32(Gff4::FieldId::SavegameCreatureTimeBeforeDecay, &tmp);
         variableTable.WriteToSave(&campaign);
         Gff4::BlockRef blocks[3];
         Gff4::BlockRef &journalBlock = blocks[2];
-        typedef Gff4::BlockRef *(Gff4::BlockRef::*GetStructOutFn)(Gff4::BlockRef *, unsigned int);
-        (campaign.*reinterpret_cast<GetStructOutFn>(static_cast<Gff4::BlockRef (Gff4::BlockRef::*)(unsigned int)>(
-                       &Gff4::BlockRef::GetStructField)))(&journalBlock, Gff4::FieldId::SavegameJournal);
+        campaign.GetStructField(&journalBlock, Gff4::FieldId::SavegameJournal);
         if (journalBlock.block != 0 && journal != 0)
             journal->WriteToSave(&journalBlock);
         Gff4::BlockRef &mapBlock = blocks[0];
-        (campaign.*reinterpret_cast<GetStructOutFn>(static_cast<Gff4::BlockRef (Gff4::BlockRef::*)(unsigned int)>(
-                       &Gff4::BlockRef::GetStructField)))(&mapBlock, Gff4::FieldId::SavegameWorldmap);
+        campaign.GetStructField(&mapBlock, Gff4::FieldId::SavegameWorldmap);
         if (mapBlock.block != 0 && worldMap != 0)
             worldMap->WriteToSave(&mapBlock);
         Gff4::BlockRef &armyBlock = blocks[1];
-        (campaign.*reinterpret_cast<GetStructOutFn>(static_cast<Gff4::BlockRef (Gff4::BlockRef::*)(unsigned int)>(
-                       &Gff4::BlockRef::GetStructField)))(&armyBlock, Gff4::FieldId::SavegamePlotActions);
+        campaign.GetStructField(&armyBlock, Gff4::FieldId::SavegamePlotActions);
         if (armyBlock.block != 0 && armyControl != 0)
             armyControl->WriteToSave(&armyBlock);
         g_clientExoApp->groupHostility->SaveHostility(&campaign);
@@ -1622,6 +1626,11 @@ static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
     return list.first ? *list.first : 0;
 }
 
+static __forceinline unsigned int ImageAddressOf(Gff4::ImageHeader *header)
+{
+    return reinterpret_cast<unsigned int>(header);
+}
+
 static __forceinline int ListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
 {
     return *reinterpret_cast<const int *>(reader.dataPtr + field.offset);
@@ -1646,12 +1655,12 @@ static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
         // constant 0 is split and kept in edx here, as in the exe) and the arms are merged afterwards: no bytes.
         if (static_cast<unsigned int>(offset) == type) // HACK(0x006048B0): phantom compare
         {
-            out.imageAddress = reinterpret_cast<unsigned int>(header);
+            out.imageAddress = ImageAddressOf(header);
             out.elementType = type;
         }
         else // HACK(0x006048B0): identical arm, merged after colouring
         {
-            out.imageAddress = reinterpret_cast<unsigned int>(header);
+            out.imageAddress = ImageAddressOf(header);
             out.elementType = type;
         }
         out.base = list;
@@ -1677,7 +1686,7 @@ static __forceinline Gff4::ListReader ReadAreaNames(Gff4::StructReader &reader)
         Gff4::ImageHeader *header = reader.image;
         unsigned int size = reader.imageSize;
         result.base = reinterpret_cast<char *>(header) + header->dataBase + offset;
-        result.imageAddress = reinterpret_cast<unsigned int>(header);
+        result.imageAddress = ImageAddressOf(header);
         result.imageSize = size;
         result.elementType = type;
     }
@@ -1805,10 +1814,10 @@ static __forceinline Gff4::ListReader CampaignAreaRows(Gff4::StructReader &row)
     Gff4::Field *field = CampaignFieldById(row, 0xcdc);
     if (field)
     {
-        int offset = *reinterpret_cast<const int *>(row.dataPtr + field->offset);
+        int offset = ListOffset(row, *field);
         if (offset != -1)
         {
-            unsigned int image = reinterpret_cast<unsigned int>(row.image);
+            unsigned int image = ImageAddressOf(row.image);
             return Gff4::ListReader(image + row.image->dataBase + offset, image, row.imageSize,
                                     (unsigned short)field->typeWord);
         }

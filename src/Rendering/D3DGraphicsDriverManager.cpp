@@ -36,6 +36,11 @@ inline Graphics::GraphicsDriverManager::~GraphicsDriverManager()
 {
 }
 
+static __forceinline IDirect3D9 *AsD3D9(int raw)
+{
+    return reinterpret_cast<IDirect3D9 *>(raw);
+}
+
 namespace D3DDriver
 {
 // FUNCTION: 0x00865370
@@ -51,7 +56,7 @@ void D3DGraphicsDriverManager::Shutdown()
     {
         do
         {
-        } while (reinterpret_cast<IDirect3D9 *>(direct3D9)->Release() > 0);
+        } while (AsD3D9(direct3D9)->Release() > 0);
         direct3D9 = 0;
     }
 }
@@ -76,7 +81,7 @@ bool D3DGraphicsDriverManager::Initialize()
     D3DGraphicsCapabilitiesDriverManager *p;
     if (storage != 0)
     {
-        p = new (storage) D3DGraphicsCapabilitiesDriverManager(reinterpret_cast<IDirect3D9 *>(direct3D9));
+        p = new (storage) D3DGraphicsCapabilitiesDriverManager(AsD3D9(direct3D9));
     }
     else
     {
@@ -96,7 +101,7 @@ void D3DGraphicsDriverManager::ReleaseDriver()
 // FUNCTION: 0x00865420
 bool D3DGraphicsDriverManager::ApplyCreationParameterDefaults(int *p1, int *p2, int *p3)
 {
-    IDirect3D9 *d3d = reinterpret_cast<IDirect3D9 *>(direct3D9);
+    IDirect3D9 *d3d = AsD3D9(direct3D9);
     memset(p1, 0, 0x48);
     if (p3[0] == 0)
     {
@@ -238,7 +243,8 @@ void D3DGraphicsDriverManager::QueryVideoMemory()
             if (enumEx != 0)
             {
                 typedef HRESULT(WINAPI * CreateEx)(GUID *, void **, REFIID, IUnknown *);
-                if (SUCCEEDED(reinterpret_cast<CreateEx>(createEx)(0, &ddRaw, IID_IDirectDraw7, 0)))
+                CreateEx directDrawCreateEx = reinterpret_cast<CreateEx>(createEx);
+                if (SUCCEEDED(directDrawCreateEx(0, &ddRaw, IID_IDirectDraw7, 0)))
                 {
                     static_cast<IDirectDraw7 *>(ddRaw)->SetCooperativeLevel(0, 8);
                     total = 0;
@@ -909,9 +915,10 @@ IDirect3DDevice9 *D3DGraphicsDriverManager::ResetDevice(HWND hwnd, CreationParam
         dev->windowedRect = client;
         dev->initialWindowRect = window;
     }
-    if (!flag && dev->device != 0 && !dev->HasDisplaySettingsChanged(reinterpret_cast<const D3DDisplaySettings *>(p)))
+    const D3DDisplaySettings *settings = reinterpret_cast<const D3DDisplaySettings *>(p);
+    if (!flag && dev->device != 0 && !dev->HasDisplaySettingsChanged(settings))
     {
-        char c = dev->SetDisplaySettings(reinterpret_cast<const D3DDisplaySettings *>(p));
+        char c = dev->SetDisplaySettings(settings);
         if (c == 1)
             c = dev->ResetDevice();
         if (c == 0)
@@ -933,7 +940,7 @@ IDirect3DDevice9 *D3DGraphicsDriverManager::ResetDevice(HWND hwnd, CreationParam
             this->presentation = p->pp;
             this->deviceWindow = hwnd;
             dev->SetDevice(result);
-            dev->SetDisplaySettings(reinterpret_cast<const D3DDisplaySettings *>(p));
+            dev->SetDisplaySettings(settings);
             dev->RestoreResetables();
         }
         else
@@ -1040,7 +1047,7 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
 {
     const CreationParameters *request = reinterpret_cast<const CreationParameters *>(requestWords);
     D3DDISPLAYMODE desktop;
-    reinterpret_cast<IDirect3D9 *>(direct3D9)->GetAdapterDisplayMode(combo->AdapterOrdinal, &desktop);
+    AsD3D9(direct3D9)->GetAdapterDisplayMode(combo->AdapterOrdinal, &desktop);
 
     // The options array specifies whether to use a default (0), preserve the request (1),
     // or choose the closest supported setting (2).

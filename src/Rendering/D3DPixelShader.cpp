@@ -23,13 +23,6 @@ static __forceinline void CopyColumn(unsigned *dst, unsigned **source, unsigned 
 #include "D3DDriver/D3DPixelShader.h"
 #include "D3DDriver/D3DStateCache.h"
 #include "Graphics/Shader.h"
-
-namespace Graphics
-{
-typedef void(__thiscall *ShaderQueryFn)(void *self, void *obj, int flags, unsigned int *out);
-
-}
-
 #include "Graphics/RenderFX.h"
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /IC:/toolchains/dxsdk-nov2007/x/Include
 #include "D3DDriver/D3DRenderFX.h"
@@ -113,6 +106,11 @@ static __forceinline D3DDriver::ShaderConstantTable *ParameterTable(
     ECBase::ECDynArray<D3DDriver::ShaderParameter> &params)
 {
     return reinterpret_cast<D3DDriver::ShaderConstantTable *>(&params);
+}
+
+template <class T> static __forceinline unsigned int PtrToUInt(T *p)
+{
+    return reinterpret_cast<unsigned int>(p);
 }
 
 static __forceinline D3DDriver::ShaderParameter *ParameterHandle(unsigned int reg)
@@ -281,7 +279,7 @@ void D3DDriver::D3DPixelShader::SetParameterData(ShaderParameter *param, const v
 // FUNCTION: 0x00871900
 void D3DDriver::D3DPixelShader::SetParameterVector(unsigned int reg, const float *data)
 {
-    SetFloatConstant(ParameterHandle(reg), reinterpret_cast<unsigned int>(data), 0x10u);
+    SetFloatConstant(ParameterHandle(reg), PtrToUInt(data), 0x10u);
 }
 
 // From src/Rendering/0x00871920_D3DDriver_D3DPixelShader_SetParameterMatrix.cpp
@@ -309,13 +307,12 @@ template __declspec(noinline) void std::_Destroy_range<D3DDriver::ShaderParamete
 // FUNCTION: 0x00872820
 void Graphics::Shader::GetMemoryFootprint(MemoryFootprintTally *tally)
 {
-    if (*reinterpret_cast<void **>((char *)this + 0x14) != 0 &&
-        *reinterpret_cast<ShaderHolderPointer *>((char *)this + 0x18) != 0)
+    D3DDriver::D3DPixelShader *self = static_cast<D3DDriver::D3DPixelShader *>(this);
+    if (self->compiledCode != 0 && self->d3dResource != 0)
     {
         unsigned int local = 0;
-        ShaderTokenVtable *vt = (*reinterpret_cast<ShaderHolderPointer *>((char *)this + 0x18))->vftablePtr;
-        ((ShaderQueryFn)vt->slot4)(vt, *reinterpret_cast<ShaderHolderPointer *>((char *)this + 0x18), 0, &local);
-        tally->Add(*reinterpret_cast<ShaderHolderPointer *>((char *)this + 0x18), local);
+        self->d3dResource->GetFunction(0, &local);
+        tally->Add(PtrToUInt(self->d3dResource), local);
     }
 }
 
@@ -370,7 +367,7 @@ D3DDriver::D3DPixelShader::~D3DPixelShader()
 D3DDriver::D3DPixelShader::D3DPixelShader(const ECBase::ECString &file, const ECBase::ECString &entry,
                                           const ECBase::ECString &profile, IDirect3DDevice9 *dev,
                                           D3DGraphicsDriver *driver)
-    : D3DResetable(driver), deviceRef(reinterpret_cast<int>(&driver->stateCache)), parameters(0),
+    : D3DResetable(driver), deviceRef(static_cast<int>(PtrToUInt(&driver->stateCache))), parameters(0),
       compiledFromSource(true), constants(0)
 {
     bytecodeCopy = 0;
@@ -396,7 +393,7 @@ D3DDriver::D3DPixelShader::D3DPixelShader(const ECBase::ECString &file, const EC
 // From src/Rendering/0x00873E40_D3DDriver_D3DPixelShader_D3DPixelShader.cpp
 // FUNCTION: 0x00873E40
 D3DDriver::D3DPixelShader::D3DPixelShader(const void *bytecode, IDirect3DDevice9 *dev, D3DGraphicsDriver *driver)
-    : D3DResetable(driver), deviceRef(reinterpret_cast<int>(&driver->stateCache)), parameters(0),
+    : D3DResetable(driver), deviceRef(static_cast<int>(PtrToUInt(&driver->stateCache))), parameters(0),
       compiledFromSource(false), constants(0)
 {
     device = dev;
@@ -442,7 +439,7 @@ int Graphics::PixelShader::vf04()
 // folded in the exe with D3DPixelShader::SetParameterVector (0x00871900)
 void D3DDriver::D3DPixelShader::SetParameterVector2(unsigned reg, float *data)
 {
-    SetFloatConstant(ParameterHandle(reg), reinterpret_cast<unsigned int>(data), 0x10u);
+    SetFloatConstant(ParameterHandle(reg), PtrToUInt(data), 0x10u);
 }
 
 // folded in the exe with Graphics::Shader::GetParameterByName (0x008740A0)
@@ -468,8 +465,7 @@ void D3DDriver::D3DPixelShader::GetMemoryFootprint(int *tally)
     {
         unsigned int local = 0;
         d3dResource->GetFunction(0, &local);
-        reinterpret_cast<Graphics::MemoryFootprintTally *>(tally)->Add(reinterpret_cast<unsigned int>(d3dResource),
-                                                                       local);
+        reinterpret_cast<Graphics::MemoryFootprintTally *>(tally)->Add(PtrToUInt(d3dResource), local);
     }
 }
 
@@ -500,16 +496,18 @@ D3DDriver::D3DRenderFX::~D3DRenderFX()
 // FUNCTION: 0x008740A0
 void *Graphics::Shader::GetParameterByName(const std::string &name)
 {
-    return reinterpret_cast<D3DDriver::ShaderConstantTable *>((char *)this + 0x28)->FindParameterByName(name);
+    D3DDriver::D3DPixelShader *self = static_cast<D3DDriver::D3DPixelShader *>(this);
+    return ParameterTable(self->parameters)->FindParameterByName(name);
 }
 
 // From src/Rendering/0x008740B0_Graphics_Shader_IsValid.cpp
 // FUNCTION: 0x008740B0
 bool Graphics::Shader::IsValid() const
 {
+    const D3DDriver::D3DPixelShader *self = static_cast<const D3DDriver::D3DPixelShader *>(this);
     if (*reinterpret_cast<const bool *>((const char *)this + 0x10) != 0)
     {
         return false;
     }
-    return *reinterpret_cast<const ShaderHolderPointer *>((const char *)this + 0x18) != 0 ? true : false;
+    return self->d3dResource != 0 ? true : false;
 }

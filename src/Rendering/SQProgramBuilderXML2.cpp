@@ -171,12 +171,17 @@ void Renderer::SQProgramBuilderXML2::SelectStage(wchar_t *name)
     }
 }
 
+static __forceinline Renderer::SubmissionClass *AsClass(Renderer::SubmissionStage *s)
+{
+    return reinterpret_cast<Renderer::SubmissionClass *>(s);
+}
+
 // From
 // src/Rendering/0x00472850_Renderer_SQProgramBuilderXML2_ParseForceDraw.cpp
 // FUNCTION: 0x00472850
 void Renderer::SQProgramBuilderXML2::ParseForceDraw()
 {
-    reinterpret_cast<SubmissionClass *>(stage)->SetForceDraw(true);
+    AsClass(stage)->SetForceDraw(true);
     text = g_emptyString;
 }
 
@@ -191,12 +196,12 @@ void Renderer::SQProgramBuilderXML2::ParseKeepDepth()
         SelectStage(0);
         if (_wcsicmp(token, L"copy") == 0)
         {
-            reinterpret_cast<SubmissionClass *>(stage)->SetKeepCopy(true);
+            AsClass(stage)->SetKeepCopy(true);
             return;
         }
         if (_wcsicmp(token, L"original") == 0)
         {
-            reinterpret_cast<SubmissionClass *>(stage)->SetKeepCopy(false);
+            AsClass(stage)->SetKeepCopy(false);
         }
     }
 }
@@ -550,7 +555,7 @@ void Renderer::SQProgramBuilderXML2::ParseRequires(wchar_t *text)
     if (cond)
     {
         SelectStage(0);
-        reinterpret_cast<SubmissionClass *>(stage)->SetCondition(cond);
+        AsClass(stage)->SetCondition(cond);
         return;
     }
 fallback:

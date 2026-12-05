@@ -23,6 +23,8 @@ NxVec3 __cdecl ToNxVec3(const float *src);
 
 }
 
+#define FromNxVec3(v) (reinterpret_cast<Vector3f(__cdecl *)(const NxVec3 &)>(&Physics::ToNxVec3)(v))
+
 #include "Physics/PhysicsTriggerReport.h"
 #include "Physics/PhysicsControllerCapsule.h"
 #include "Physics/TriggerEventObj.h"
@@ -43,8 +45,7 @@ void Physics::TriggerEventObjImp::ReadShape()
     actorGroup = shape->getActor().getGroup();
     if (shape->getActor().isDynamic())
     {
-        linearVelocity =
-            reinterpret_cast<Vector3f(__cdecl *)(const NxVec3 &)>(&ToNxVec3)(shape->getActor().getLinearVelocity());
+        linearVelocity = FromNxVec3(shape->getActor().getLinearVelocity());
     }
     else
     {
@@ -53,8 +54,7 @@ void Physics::TriggerEventObjImp::ReadShape()
         linearVelocity.z = 0.0f;
     }
     groupsMaskBits0 = shape->getGroupsMask().bits0;
-    globalPosition =
-        reinterpret_cast<Vector3f(__cdecl *)(const NxVec3 &)>(&ToNxVec3)(shape->getActor().getGlobalPosition());
+    globalPosition = FromNxVec3(shape->getActor().getGlobalPosition());
 }
 
 Physics::TriggerEventObjImp *CreateTriggerEventObjImpForVerification();

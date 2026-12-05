@@ -48,40 +48,6 @@ extern const double DAT_00AE7D48;
 
 float g_cutoffFade = 1.0f;
 
-inline Math::CollisionObject &Math::CollisionObject::operator=(const CollisionObject &source)
-{
-    const CollisionObject *src = &source;
-    __m128 *m = reinterpret_cast<__m128 *>(matrices);
-    const __m128 *sm = reinterpret_cast<const __m128 *>(src->matrices);
-    m[0] = sm[0];
-    m[1] = sm[1];
-    m[2] = sm[2];
-    m[3] = sm[3];
-    m[4] = sm[4];
-    m[5] = sm[5];
-    m[6] = sm[6];
-    m[7] = sm[7];
-    m[8] = sm[8];
-    m[9] = sm[9];
-    m[10] = sm[10];
-    m[11] = sm[11];
-    m[12] = sm[12];
-    m[13] = sm[13];
-    m[14] = sm[14];
-    m[15] = sm[15];
-    return *this;
-}
-
-inline Math::AABB &Math::AABB::operator=(const AABB &source)
-{
-    const Math::AABB *s = &source;
-    CollisionObject::operator=(source);
-    min.v = s->min.v;
-    max.v = s->max.v;
-    center.v = s->center.v;
-    return *this;
-}
-
 namespace Graphics
 {
 class ICamera;
@@ -95,6 +61,16 @@ void SetCameraAndLodFactor(Graphics::ICamera *camera);
 
 namespace Renderer
 {
+template <class T> static __forceinline Umbra::ReferenceCount *AsUmbraRef(T *p)
+{
+    return reinterpret_cast<Umbra::ReferenceCount *>(p);
+}
+
+template <class T> static __forceinline const Umbra::Vector3 &AsUmbraVec3(const T &v)
+{
+    return reinterpret_cast<const Umbra::Vector3 &>(v);
+}
+
 unsigned __int64 EclipseUmbraScene::s_nonOpaquePassMask;
 
 static __forceinline SceneObjectList *GetSceneObjects(Graphics::ISceneInstance *scene)
@@ -270,8 +246,7 @@ Umbra::OBBModel *EclipseUmbraScene::CreateObbModel(const Math::AABB &bounds)
 {
     Vector3 lowerBound(bounds.min.x, bounds.min.y, bounds.min.z);
     Vector3 upperBound(bounds.max.x, bounds.max.y, bounds.max.z);
-    return Umbra::OBBModel::create(reinterpret_cast<const Umbra::Vector3 &>(lowerBound),
-                                   reinterpret_cast<const Umbra::Vector3 &>(upperBound));
+    return Umbra::OBBModel::create(AsUmbraVec3(lowerBound), AsUmbraVec3(upperBound));
 }
 
 // FUNCTION: 0x00466F40
@@ -444,13 +419,13 @@ EclipseUmbraScene::~EclipseUmbraScene()
 {
     unitSphereModel->release();
     unitSphereModel = 0;
-    reinterpret_cast<Umbra::ReferenceCount *>(camera)->release();
+    AsUmbraRef(camera)->release();
     camera = 0;
-    reinterpret_cast<Umbra::ReferenceCount *>(cameraCell)->release();
+    AsUmbraRef(cameraCell)->release();
     cameraCell = 0;
-    reinterpret_cast<Umbra::ReferenceCount *>(shadowCell)->release();
+    AsUmbraRef(shadowCell)->release();
     shadowCell = 0;
-    reinterpret_cast<Umbra::ReferenceCount *>(unk20)->release();
+    AsUmbraRef(unk20)->release();
     EclipseUmbraCommander *commander = umbraCommander;
     unk20 = 0;
     if (commander != 0)
@@ -574,7 +549,7 @@ void EclipseUmbraScene::RemoveNode(Graphics::IRenderableNode *node)
     UmbraBinding *binding = static_cast<UmbraBinding *>(node->umbraBlock);
     if (binding != 0)
     {
-        Umbra::ReferenceCount *ref = reinterpret_cast<Umbra::ReferenceCount *>(binding->object);
+        Umbra::ReferenceCount *ref = AsUmbraRef(binding->object);
         if (ref != 0)
         {
             ::operator delete(ref->getUserPointer());
@@ -600,7 +575,7 @@ void EclipseUmbraScene::RemoveObject(Graphics::IBaseObject *objectInterface)
     if ((flags & 0x100) != 0 && object->umbraProxy != 0)
     {
         UmbraBinding *binding = static_cast<UmbraBinding *>(object->umbraProxy);
-        Umbra::ReferenceCount *ref = reinterpret_cast<Umbra::ReferenceCount *>(binding->object);
+        Umbra::ReferenceCount *ref = AsUmbraRef(binding->object);
         if (ref != 0)
         {
             ::operator delete(ref->getUserPointer());
@@ -646,7 +621,7 @@ EclipseUmbraScene::EclipseUmbraScene(Graphics::ISceneInstance *owner)
     const Umbra::Matrix4x4 &transform = reinterpret_cast<const Umbra::Matrix4x4 &>(matrix);
     camera->setCameraToCellMatrix(transform);
     cameraCell->setCellToWorldMatrix(transform);
-    unitSphereModel = Umbra::SphereModel::create(reinterpret_cast<const Umbra::Vector3 &>(center), 1.0f);
+    unitSphereModel = Umbra::SphereModel::create(AsUmbraVec3(center), 1.0f);
     gui3dMask = 0;
     unsigned __int64 mask = Graphics::ParseMaterialCategory(L"3dgui");
     gui3dMask |= mask;
@@ -668,7 +643,7 @@ static __forceinline void BindObject(Umbra::Object *proxy, Graphics::IBaseObject
     {
         user = 0;
     }
-    reinterpret_cast<Umbra::ReferenceCount *>(proxy)->setUserPointer(user);
+    AsUmbraRef(proxy)->setUserPointer(user);
 }
 
 static __forceinline GraphicsStructures::Object *GetNodeOwner(Graphics::IRenderableNode *node)
@@ -693,7 +668,7 @@ static __forceinline void BindNode(Umbra::Object *proxy, Graphics::IRenderableNo
     {
         user = 0;
     }
-    reinterpret_cast<Umbra::ReferenceCount *>(proxy)->setUserPointer(user);
+    AsUmbraRef(proxy)->setUserPointer(user);
 }
 
 // NONMATCHING: 6 bytes differ; two independent loads after Umbra::Object::set (+0x51e) swap order with the declaration count
@@ -724,7 +699,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
             model = CreateObbModel(bounds);
             object = Umbra::Object::create(model);
             Math::Matrix4x4f world;
-            world = *reinterpret_cast<const Math::Matrix4x4f *>(mesh->GetWorldMatrix());
+            memcpy(world.m, mesh->GetWorldMatrix(), sizeof(world.m));
             Math::Matrix4x4f transposed;
             Math::Matrix4x4f transform = *world.Transpose(&transposed);
             object->setObjectToCellMatrix(transform.m);
@@ -762,11 +737,10 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         emitters.push_back(static_cast<GraphicsStructures::ObjectNodeEmitter *>(node));
         Vector3f center(0.0f, 0.0f, 0.0f);
         Vector3 halfExtents(1.0f, 1.0f, 1.0f);
-        model = Umbra::OBBModel::create(reinterpret_cast<const Umbra::Vector3 &>(center),
-                                        reinterpret_cast<const Umbra::Vector3 &>(halfExtents));
+        model = Umbra::OBBModel::create(AsUmbraVec3(center), AsUmbraVec3(halfExtents));
         object = Umbra::Object::create(model);
         Math::Matrix4x4f world;
-        world = *reinterpret_cast<const Math::Matrix4x4f *>(node->GetWorldMatrix());
+        memcpy(world.m, node->GetWorldMatrix(), sizeof(world.m));
         Math::Matrix4x4f transposed;
         Math::Matrix4x4f transform = *world.Transpose(&transposed);
         object->setObjectToCellMatrix(transform.m);
@@ -858,7 +832,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
         RemoveNode(node);
     }
     UmbraBinding *binding = new UmbraBinding();
-    binding->ref4 = reinterpret_cast<Umbra::ReferenceCount *>(secondary);
+    binding->ref4 = AsUmbraRef(secondary);
     binding->object = object;
     binding->ref8 = model;
     binding->enabled = enabled;
@@ -892,7 +866,7 @@ void EclipseUmbraScene::AddObject(Graphics::IBaseObject *objectInterface)
         BindObject(second, objectInterface);
         UmbraBinding *binding = new UmbraBinding();
         binding->object = first;
-        binding->ref4 = reinterpret_cast<Umbra::ReferenceCount *>(second);
+        binding->ref4 = AsUmbraRef(second);
         binding->ref8 = 0;
         first->set(8, true);
         second->set(8, false);

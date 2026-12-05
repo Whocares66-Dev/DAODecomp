@@ -274,25 +274,16 @@ void GraphicsStructures::MeshParticle::InitRoll(void *unused, const EmitterParam
 void GraphicsStructures::MeshParticle::GetOrientation(float *outQuat, const float *dir)
 {
     float len2 = Dot(velocity, velocity);
-    Quaternion q;
-    Quaternion local_10;
-    typedef Quaternion *(__cdecl * FromToWithResult)(Quaternion *, const Vector3 *, const Vector3 *);
-    Quaternion *pq;
     if (len2 > 0.0f)
     {
-        pq = reinterpret_cast<FromToWithResult>(static_cast<Quaternion (*)(const Vector3 *, const Vector3 *)>(
-            &Quaternion::FromTo))(&q, (const Vector3 *)dir, (const Vector3 *)&velocity.x);
+        *(Quaternion *)outQuat = Quaternion::FromTo((const Vector3 *)dir, (const Vector3 *)&velocity.x);
     }
     else
     {
-        pq = reinterpret_cast<FromToWithResult>(static_cast<Quaternion (*)(const Vector3 *, const Vector3 *)>(
-            &Quaternion::FromTo))(&q, (Vector3 *)&Vector3f::UnitZ(), (const Vector3 *)dir);
+        *(Quaternion *)outQuat = Quaternion::FromTo((Vector3 *)&Vector3f::UnitZ(), (const Vector3 *)dir);
     }
-    outQuat[0] = pq->x;
-    outQuat[1] = pq->y;
-    outQuat[2] = pq->z;
-    outQuat[3] = pq->w;
-    Quaternion *b = q.FromAxisAngle(&spinAxis.x, spinAngle);
+    Quaternion local_10;
+    Quaternion *b = Quaternion().FromAxisAngle(&spinAxis.x, spinAngle);
     Quaternion *m = Quaternion::Multiply(&local_10, *(Quaternion *)outQuat, *b);
     outQuat[0] = m->x;
     outQuat[1] = m->y;
