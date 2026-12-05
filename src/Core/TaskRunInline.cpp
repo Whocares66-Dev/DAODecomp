@@ -14,6 +14,10 @@
 // COMDATs (0x00401CD0..0x00401D70) in this Bucket B /EHsc unit (83B vector deleting dtor).
 #include "gfx/GThreads.h"
 
+// FUNCTION: 0x00401D50 GEvent::`default constructor closure'
+
+// FUNCTION: 0x00401D70 GThread::`default constructor closure'
+
 // From src/Core/0x00401C70_Multithreading_Task_RunInline.cpp
 // FUNCTION: 0x00401C70
 void Multithreading::Task::RunInline()

@@ -12,9 +12,6 @@ bool GMutex_AreadyLockedAcquireInterface::CanAcquire()
 }
 
 #endif
-// FUNCTION: 0x00401D50 GEvent::`default constructor closure'
-
-// FUNCTION: 0x00401D70 GThread::`default constructor closure'
 
 #ifndef GFC_NO_THREADSUPPORT
 // FUNCTION: 0x00418130
