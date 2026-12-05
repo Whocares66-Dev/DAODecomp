@@ -47,6 +47,10 @@ Re-running the exact same partition (`30,652` GOG `cpp` fns = `6,089,267 B`, **0
 
 ---
 
+> **Correction (2026-12-05):** there is no `ICF=2` pass limit. link.exe 8.0 folds to a fixed point
+> (`/OPT:ICF=1/2/3/10` give a byte-identical `.text`); the `(a)` pairs below differ by which copy of an EH-bearing callee
+> link.exe keeps (first definer in link order) and its debug bucket. See `dev/order-icf-audit.md`, "ICF iterations".
+
 ## 3. Complete Forensic Table of All 47 Truly Missing / Over-Folded GOG C++ Functions (`-4,400 B`)
 
 Legend for **Cause**:

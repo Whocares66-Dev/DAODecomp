@@ -551,6 +551,8 @@ def main():
             "/NODEFAULTLIB:libc",
             "/NODEFAULTLIB:msvcrt",
             "/OPT:REF",
+            # Plain /OPT:ICF: link.exe 8.0 folds to a fixed point (chains, cycles, EH); /OPT:ICF=1/2/3/10
+            # give a byte-identical .text (dev/order-icf-audit.md, "ICF iterations").
             "/OPT:ICF",
             "/LARGEADDRESSAWARE",
             "/FIXED:NO",

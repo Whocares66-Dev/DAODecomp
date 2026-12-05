@@ -104,7 +104,7 @@ Remaining (launch in parallel disjoint worktrees per `dev/pch-project-map.md` §
 ### Track B — Close Remaining PE Section Size Deltas to `±0 B`
 1. **`.text` (`+2,128 B` -> `0 B`):**
    - Expected to drop sharply once `w18-layout-icf-order-fix`, `w17-p1-game-world-gui-ai-oversplits`, `w17b-eh-wrapper-cleanup`, `w18-vfslot-and-comdat-diffs`, and `w18-msg-registry-and-path` are linked together!
-   - Also check `dev/missing-49-gog-funcs.md` Category `(a)`: GOG likely linked with `/OPT:ICF=2` (or default pass depth = 2) vs our `/OPT:ICF` — **test `/OPT:ICF=2`** once COMDAT over-splits hit zero!
+   - `dev/missing-49-gog-funcs.md` Category `(a)`: **tested, not the cause** — `/OPT:ICF=1/2/3/10` give a byte-identical `.text`. The non-folds come from which copy of an EH-bearing COMDAT link.exe keeps (first definer in link order) and its debug bucket: `dev/order-icf-audit.md` "ICF iterations", leads in `dev/icf-kept-copy-buckets.tsv`.
    - Close remaining 2 `name_splits` (`2 -> 0`) and remaining `fnptr cast` (`12 -> 0`).
 2. **`.rdata` (`-6,224 B` -> `0 B`) & `.data` (`-3,432 B` -> `0 B`):**
    - Execute the prioritized file-by-file fix list in `dev/rdata-data-final-closure.md` (`.CRT$X*`, const tables, strings, `.rdata$r` RTTI `+20 B`, missing initialized `.data` globals, `.bss` parity).
