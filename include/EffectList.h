@@ -1,8 +1,5 @@
 #pragma once
-namespace ECBase
-{
-template <class T> class ECDynArray;
-}
+#include "ECBase/ECDynArray.h"
 
 class CGameEffect;
 class CResGFF;
@@ -33,11 +30,8 @@ class EffectList
     void ReadFromSave(CResGFF *resGff, unsigned int *parentStruct, Gff4::BlockRef *blockRef); // 0x00A64B10
     void WriteToSave(Gff4::BlockRef *saveStruct);                                             // 0x00A64E20
 
-    CGameEffect *topAnimationEffect; // +0x0 the effect with the highest animation priority
-    // +0x4 an ECBase::ECDynArray<CGameEffect*> (0x10 bytes): kept as bytes while
-    // units that include this header (CCCreature standalones 0x006BBCB0,
-    // 0x006BE4B0) declare their own stand-ins of it
-    char effects[0x10];
+    CGameEffect *topAnimationEffect;           // +0x0 the effect with the highest animation priority
+    ECBase::ECDynArray<CGameEffect *> effects; // +0x4
 };
 
 typedef char EffectList_size[sizeof(EffectList) == 0x14 ? 1 : -1];

@@ -30,7 +30,7 @@ class GFxTextStyleParserHandlerBase
     GFxTextStyleManager *pManager;
 };
 
-template <class Char> class TextStyleParserHandler : public GFxTextStyleParserHandlerBase, public CSSHandler<Char>
+template <class Char> class TextStyleParserHandler : public CSSHandler<Char>, public GFxTextStyleParserHandlerBase
 {
   public:
     typedef GFxCSSValue<Char> Token;

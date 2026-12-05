@@ -38,16 +38,18 @@ CEzLcdPage::~CEzLcdPage()
 }
 
 // From src/ThirdParty_LogitechLCD/0x00899030_FUN_00899030.cpp
-// FUNCTION: 0x00898B90 std::allocator<unsigned int>::allocate
-// FUNCTION: 0x00899030 std::vector<unsigned int>::_Insert_n
-template class std::vector<unsigned int>;
+// FUNCTION: 0x00898B90 std::allocator<CLCDManager *>::allocate
+template CLCDManager **std::allocator<CLCDManager *>::allocate(size_type);
+
+// FUNCTION: 0x00899030 std::vector<CLCDManager *>::_Insert_n
+template void std::vector<CLCDManager *>::_Insert_n(iterator, size_type, CLCDManager *const &);
 
 class CLCDBase;
 
 // Allocates a list sentinel and points both links back to it.
 // From src/ThirdParty_LogitechLCD/0x00899850_FUN_00899850.cpp
-// FUNCTION: 0x00899850 std::list<CLCDBase*>::_Buynode
-template class std::list<CLCDBase *>;
+// FUNCTION: 0x00899850 std::list<CLCDBase *>::_Buynode
+template std::list<CLCDBase *>::_Nodeptr std::list<CLCDBase *>::_Buynode();
 
 class CLCDBase;
 typedef std::list<CLCDBase *> LCD_OBJECT_LIST;

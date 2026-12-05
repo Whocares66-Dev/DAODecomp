@@ -461,7 +461,9 @@ void FxFaceGraphNode::AddUserProperty(const FxFaceGraphNodeUserProperty &propert
 }
 
 // FUNCTION: 0x00A14790
-FxFaceGraphNode::FxFaceGraphNode() : hasBeenVisited(false), minVal(0.0f), maxVal(1.0f), inputOp(0), flag34(true)
+FxFaceGraphNode::FxFaceGraphNode()
+    : hasBeenVisited(false), minVal(0.0f), maxVal(1.0f), inputOp(0), links(0u), nodes(0u), flag34(true),
+      userProperties(0u)
 {
     _ReadWriteBarrier();
 }
