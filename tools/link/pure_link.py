@@ -37,8 +37,11 @@ def exe_facts():
     """The exe's own PE header values the link flags mirror (subsystem, stack, heap, export name)."""
     import pefile
 
-    pe = pefile.PE(str(L.daodb.EXE))
+    pe = pefile.PE(str(L.daodb.EXE), fast_load=True)
     try:
+        pe.parse_data_directories(
+            directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_EXPORT"]]
+        )
         o = pe.OPTIONAL_HEADER
         exp = getattr(pe, "DIRECTORY_ENTRY_EXPORT", None)
         export_name = (
@@ -65,8 +68,11 @@ def post_link(image):
         R.extract()
         R.build()
     R.write_resources(image)
-    pe = pefile.PE(str(image))
+    pe = pefile.PE(str(image), fast_load=True)
     try:
+        pe.parse_data_directories(
+            directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG"]]
+        )
         lc = pe.DIRECTORY_ENTRY_LOAD_CONFIG.struct
         off = lc.get_field_absolute_offset("ProcessAffinityMask")
     finally:
@@ -108,22 +114,32 @@ def collect_objects(sort_by_source=False):
     return objs
 
 
-def collect_libraries():
-    tp_dir = L.third_party_dir()
-    tp_libs = [tp_dir / name for name in L.THIRD_PARTY_LIBS]
+def collect_libraries(tp_libs=None):
+    if tp_libs is None:
+        tp_dir = L.third_party_dir()
+        tp_libs = [tp_dir / name for name in L.THIRD_PARTY_LIBS]
     missing = [p for p in tp_libs if not p.is_file()]
     if missing:
         raise SystemExit(f"pure_link: missing third-party libraries: {missing}")
     imp_libs = list(L.import_libs())
-    return L.final_library_order(tp_libs + imp_libs, list(L.SYSLIBS))
+    return L.final_library_order(list(tp_libs) + imp_libs, list(L.SYSLIBS))
 
 
 def audit_image(exe_path, map_path):
     """Verify the pure-linked PE image has zero linker-hack artifacts."""
     import pefile
 
-    pe = pefile.PE(str(exe_path))
+    pe = pefile.PE(str(exe_path), fast_load=True)
     try:
+        pe.parse_data_directories(
+            directories=[
+                pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"],
+                pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_EXPORT"],
+                pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_RESOURCE"],
+                pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_TLS"],
+                pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_LOAD_CONFIG"],
+            ]
+        )
         base = pe.OPTIONAL_HEADER.ImageBase
         text_sec = next(
             (s for s in pe.sections if s.Name.rstrip(b"\0") == b".text"), None
@@ -288,47 +304,6 @@ def _member_libs(tp_libs):
     return out
 
 
-def _coff_ext_defs(path):
-    """Return (strong_defs, any_defs) of external defined symbols in a COFF .obj.
-    strong_defs: non-COMDAT or IMAGE_COMDAT_SELECT_NODUPLICATES (sel == 1).
-    any_defs: IMAGE_COMDAT_SELECT_ANY / other pick-any COMDATs."""
-    data = Path(path).read_bytes()
-    if len(data) < 20:
-        return set(), set()
-    machine, nsec, _, symptr, nsym, opt, _ = struct.unpack_from("<HHIIIHH", data, 0)
-    if machine != 0x14C or not symptr:
-        return set(), set()
-    flags = [
-        struct.unpack_from("<I", data, 20 + opt + k * 40 + 36)[0] for k in range(nsec)
-    ]
-    strptr = symptr + nsym * 18
-
-    def sname(raw):
-        if raw[:4] == b"\0\0\0\0":
-            (o,) = struct.unpack_from("<I", raw, 4)
-            return data[strptr + o :].split(b"\0", 1)[0].decode("latin-1")
-        return raw.rstrip(b"\0").decode("latin-1")
-
-    sec_sel = {}
-    strong, pick_any = set(), set()
-    i = 0
-    while i < nsym:
-        off = symptr + i * 18
-        raw = data[off : off + 8]
-        val, sec, _typ, stor, aux = struct.unpack_from("<IhHBB", data, off + 8)
-        if stor == 3 and aux and val == 0 and 0 < sec <= nsec and sec not in sec_sel:
-            sec_sel[sec] = data[off + 18 + 14]
-        elif stor == 2 and 0 < sec <= nsec:
-            nm = sname(raw)
-            is_comdat = bool(flags[sec - 1] & 0x1000)
-            if not is_comdat or sec_sel.get(sec, 1) == 1:
-                strong.add(nm)
-            else:
-                pick_any.add(nm)
-        i += 1 + aux
-    return strong, pick_any
-
-
 def _plan_pure_layout(objs, tp_libs, out_dir, order_mode, use_members, jobs):
     """Order plain objects (and optionally unmodified library members + MSVC /ORDER file)
     using manifest/coverage/data_compare facts, with zero COFF rewriting."""
@@ -365,9 +340,19 @@ def _plan_pure_layout(objs, tp_libs, out_dir, order_mode, use_members, jobs):
 
     lib_rows, known_lib, mkeys = [], {}, {}
     our_strong, our_any = set(), set()
-    if use_members or order_mode == "tu_map+comdat":
+    precomputed = {}
+    need_order = order_mode == "tu_map+comdat"
+    if need_order:
         with ProcessPoolExecutor(jobs) as pool:
-            for st, pa in pool.map(_coff_ext_defs, objs, chunksize=32):
+            for p, (comdats, graph, st, pa) in zip(
+                objs, pool.map(layout._comdats_ext_job, objs, chunksize=32), strict=True
+            ):
+                precomputed[p] = (comdats, graph)
+                our_strong |= st
+                our_any |= pa
+    elif use_members:
+        with ProcessPoolExecutor(jobs) as pool:
+            for st, pa in pool.map(layout.coff_ext_defs, objs, chunksize=32):
                 our_strong |= st
                 our_any |= pa
     our_all = our_strong | our_any
@@ -375,22 +360,33 @@ def _plan_pure_layout(objs, tp_libs, out_dir, order_mode, use_members, jobs):
         # Filter candidate library members so we never force-pull a member that LNK2005-collides
         # with our code or with pick-any COMDATs in other CRT/library members.
         raw_rows = LM.place(ex, out_dir, _member_libs(tp_libs))
+        raw_paths = [Path(r["path"]) for r in raw_rows]
         member_defs = []
         all_member_any = set()
-        with ProcessPoolExecutor(jobs) as pool:
-            m_ext = list(
-                pool.map(_coff_ext_defs, [r["path"] for r in raw_rows], chunksize=16)
-            )
-        for r, (st, pa) in zip(raw_rows, m_ext, strict=True):
-            member_defs.append((r, st, pa))
-            all_member_any |= pa
+        if need_order:
+            with ProcessPoolExecutor(jobs) as pool:
+                m_res = list(
+                    pool.map(layout._comdats_ext_job, raw_paths, chunksize=16)
+                )
+            for r, p, (comdats, graph, st, pa) in zip(
+                raw_rows, raw_paths, m_res, strict=True
+            ):
+                precomputed[p] = (comdats, graph)
+                member_defs.append((r, st, pa))
+                all_member_any |= pa
+        else:
+            with ProcessPoolExecutor(jobs) as pool:
+                m_ext = list(pool.map(layout.coff_ext_defs, raw_paths, chunksize=16))
+            for r, (st, pa) in zip(raw_rows, m_ext, strict=True):
+                member_defs.append((r, st, pa))
+                all_member_any |= pa
 
         seen_strong = set(our_strong)
         seen_all = set(our_all)
         for r, st, pa in member_defs:
             # A strong def cannot collide with any existing def or any pick-any def elsewhere
             # (e.g., libcmt freea.obj defines __freea strong while strftime.obj defines it SELECT_ANY).
-            if (st & (seen_all | all_member_any)) or (pa & seen_strong):
+            if (st & seen_all) or (st & all_member_any) or (pa & seen_strong):
                 continue
             seen_strong |= st
             seen_all |= st | pa
@@ -420,7 +416,7 @@ def _plan_pure_layout(objs, tp_libs, out_dir, order_mode, use_members, jobs):
         extra_objects=len(extra_objs),
     )
 
-    if order_mode == "tu_map+comdat":
+    if need_order:
         order_path = out_dir / "order.txt"
         annotated_by_sym = {}
         for _src, addr, sym, _r in funcs:
@@ -442,7 +438,9 @@ def _plan_pure_layout(objs, tp_libs, out_dir, order_mode, use_members, jobs):
             trusted=set(known_lib),
             identical=ident,
             ex=ex,
+            precomputed=precomputed,
         )
+        del precomputed
         extra_flags.append("/ORDER:@" + str(order_path))
         extra_flags.append("/IGNORE:4037")
         # Keep every external annotated function that our plain objects define so /OPT:REF
@@ -512,7 +510,7 @@ def main():
     objs = collect_objects(sort_by_source=(order_mode != "none" and not has_manifest))
     tp_dir = L.third_party_dir()
     tp_libs = [tp_dir / name for name in L.THIRD_PARTY_LIBS]
-    libs = collect_libraries()
+    libs = collect_libraries(tp_libs)
 
     objs, layout_flags, layout_info = _plan_pure_layout(
         objs, tp_libs, out_dir, order_mode, not args.no_members, args.jobs
@@ -535,7 +533,6 @@ def main():
             "/ENTRY:WinMainCRTStartup",
             "/NODEFAULTLIB:libc",
             "/NODEFAULTLIB:msvcrt",
-            "/NODEFAULTLIB:lgLcd.lib",
             "/OPT:REF",
             "/OPT:ICF",
             "/LARGEADDRESSAWARE",

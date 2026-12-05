@@ -1,7 +1,7 @@
-"""Every gate in one command, run from a worktree root. Agents run this before reporting done or asking for a merge,
-after merging the latest claude/other-exe-integ, so problems show up on their branch, not at merge time.
+"""Every gate in one command, run from a worktree root before reporting done or merging,
+so problems show up on the branch, not at merge time.
 
-usage: python tools/link/gate_all.py [--jobs 4] [--skip custom_exe,...]
+usage: python tools/link/gate_all.py [--jobs 4] [--skip pure_link,...]
 Exit 0 only if every gate passes. One line per gate; logs in build/gates/<gate>.log.
 """
 
@@ -15,9 +15,9 @@ NO_WINDOW_LOW = 0x08000000 | 0x00004000
 GATES = [  # name, command (run from the worktree root).
     # build_objs + pure_link verify every TU compiles and links cleanly via real VC8 link.exe
     # with zero /FORCE, zero /ALTERNATENAME, zero COFF rewriting, and zero exefill;
-    # measure_link + lint + name_splits verify byte accuracy, code hygiene, and symbol consistency.
+    # measure_link + lint + name_splits + comdat_gate verify byte accuracy, code hygiene, and symbol consistency.
     ("build_objs", ["tools/link/build_objs.py", "--set", "plain", "--jobs", "{jobs}"]),
-    ("pure_link", ["tools/link/pure_link.py"]),
+    ("pure_link", ["tools/link/pure_link.py", "--jobs", "{jobs}"]),
     (
         "measure_link",
         ["tools/link/measure_link.py", "plain", "--jobs", "{jobs}", "--strict"],
@@ -44,8 +44,7 @@ def main():
             continue
         if not (root / cmd[0]).exists():
             print(
-                "%-13s MISSING on this branch (%s): merge claude/other-exe-integ"
-                % (name, cmd[0]),
+                "%-13s MISSING on this branch (%s)" % (name, cmd[0]),
                 flush=True,
             )
             failed.append(name)
@@ -80,7 +79,7 @@ def main():
 
             text = log.read_text(encoding="utf-8", errors="replace")
             bad = [int(n) for n in _re.findall(r"\((\d+) failed", text)] + [
-                int(n) for n in _re.findall(r"\x08failed[:=]\s*(\d+)", text)
+                int(n) for n in _re.findall(r"\bfailed[:=]\s*(\d+)", text)
             ]
             if any(n > 0 for n in bad):
                 ok = False

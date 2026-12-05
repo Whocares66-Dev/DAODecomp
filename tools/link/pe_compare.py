@@ -1,6 +1,7 @@
-"""The PE structures around the code and data, the exe's against the measuring link's image: headers and section
-table, imports (DLLs, functions, order, IAT layout, by-name or by-ordinal, hints), exports, TLS, load config, debug
-directory and entry point. Differences carry their likely cause where one can be read off the objects or the link.
+"""The PE structures around the code and data, the exe's against our linked image: headers and section
+table, imports (DLLs, functions, order, IAT layout, by-name or by-ordinal, hints), exports, resources,
+TLS, load config, debug directory and entry point. Differences carry their likely cause where one can
+be read off the objects or the link.
 
 Import causes:
   - an exe import nothing of ours imports: is its IAT slot or the exe's import thunk for it among the addresses our
@@ -9,10 +10,11 @@ Import causes:
   - an import of ours the exe lacks: which of our objects reference __imp_<name> or the name (else a library member).
 
 Outputs build/exe/pe_compare.json.
-usage: python tools/link/pe_compare.py [--link-dir build/link/plain] [--image measure] [--out build/exe] [--jobs 12]
+usage: python tools/link/pe_compare.py [--link-dir build/pure-exe] [--image DAOrigins] [--out build/exe] [--jobs 12]
 """
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -143,14 +145,15 @@ def _refs_job(path):
 
 def referencing_objects(names, jobs):
     """{bare import name: [our objects referencing it]}, by __imp_ or thunk references."""
-    objs = sorted((L.LINK / "plain" / "objs2").rglob("*.obj"))
+    obj_root = L.LINK / "plain" / "objs"
+    objs = sorted(obj_root.rglob("*.obj"))
     out = defaultdict(list)
     with ProcessPoolExecutor(jobs) as ex:
         for p, refs in zip(objs, ex.map(_refs_job, objs, chunksize=32), strict=True):
             for r in refs:
                 b = bare(r[6:] if r.startswith("__imp_") else r)
                 if b in names:
-                    out[b].append(str(p.relative_to(L.LINK / "plain" / "objs2"))[:-4])
+                    out[b].append(str(p.relative_to(obj_root))[:-4])
     return out
 
 
@@ -297,6 +300,53 @@ def exports(exe, ours):
     )
 
 
+def resources(exe, ours):
+    """Compare .rsrc resource trees (count, order, data hashes, section vsize)."""
+
+    def _rname(entry):
+        return entry.name.string.decode("latin-1") if entry.name else entry.id
+
+    def one(pe):
+        rsrc = getattr(pe, "DIRECTORY_ENTRY_RESOURCE", None)
+        sec = next((s for s in pe.sections if s.Name.rstrip(b"\0") == b".rsrc"), None)
+        if not rsrc:
+            return None, sec.Misc_VirtualSize if sec else None
+        rows = []
+        for t in rsrc.entries:
+            for n in t.directory.entries:
+                for lang in n.directory.entries:
+                    d = lang.data.struct
+                    data = pe.get_data(d.OffsetToData, d.Size)
+                    rows.append(
+                        (
+                            (_rname(t), _rname(n), lang.id),
+                            d.Size,
+                            hashlib.sha1(data).hexdigest(),
+                        )
+                    )
+        return rows, sec.Misc_VirtualSize if sec else None
+
+    xr, xsz = one(exe)
+    or_, osz = one(ours)
+    if not or_:
+        return dict(
+            count=dict(exe=len(xr or ()), ours=0),
+            vsize=dict(exe=xsz, ours=osz),
+            data_identical=0,
+            order_same=False,
+        )
+    xm = {k: (sz, h) for k, sz, h in (xr or ())}
+    om = {k: (sz, h) for k, sz, h in or_}
+    return dict(
+        count=dict(exe=len(xr or ()), ours=len(or_)),
+        vsize=dict(exe=xsz, ours=osz),
+        data_identical=sum(1 for k, v in xm.items() if om.get(k) == v),
+        missing=[str(k) for k in xm if k not in om],
+        extra=[str(k) for k in om if k not in xm],
+        order_same=[k for k, _, _ in (xr or ())] == [k for k, _, _ in or_],
+    )
+
+
 def tls(exe, ours, mapfile):
     def one(pe):
         t = getattr(pe, "DIRECTORY_ENTRY_TLS", None)
@@ -324,12 +374,20 @@ def tls(exe, ours, mapfile):
             characteristics=s.Characteristics,
         )
 
+    map_text = Path(mapfile).read_text(errors="replace")
+    m_sec = re.search(
+        r"^\s*([0-9a-fA-F]{4}):[0-9a-fA-F]{8}\s+[0-9a-fA-F]{8}H\s+\.tls\b",
+        map_text,
+        re.M,
+    )
+    tls_sec = m_sec.group(1) if m_sec else "0004"
     ours_vars = [
         dict(name=m.group(2), offset=int(m.group(1), 16), obj=m.group(3))
         for m in re.finditer(
-            r"^ 0004:([0-9a-f]{8})\s+(\S+)\s+[0-9a-f]{8}\s+(?:\S\s+)*(\S+)$",
-            Path(mapfile).read_text(errors="replace"),
-            re.M,
+            r"^ %s:([0-9a-f]{8})\s+(\S+)\s+[0-9a-f]{8}\s+(?:\S\s+)*(\S+)$"
+            % re.escape(tls_sec),
+            map_text,
+            re.M | re.I,
         )
     ]
     return dict(exe=one(exe), ours=one(ours), our_symbols=ours_vars)
@@ -412,10 +470,10 @@ def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    ap.add_argument("--link-dir", default=str(L.LINK / "plain"))
+    ap.add_argument("--link-dir", default=str(L.ROOT / "build" / "pure-exe"))
     ap.add_argument(
         "--image",
-        default="measure",
+        default="DAOrigins",
         help="the image stem in --link-dir: <stem>.exe and <stem>.map",
     )
     ap.add_argument("--out", default=str(L.ROOT / "build" / "exe"))
@@ -424,15 +482,20 @@ def main():
     link, out = Path(a.link_dir), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     exe, ours = load(daodb.EXE), load(link / (a.image + ".exe"))
-    res = dict(
-        headers=headers(exe, ours),
-        imports=imports(exe, ours, out, a.jobs),
-        exports=exports(exe, ours),
-        tls=tls(exe, ours, link / (a.image + ".map")),
-        load_config=load_config(exe, ours),
-        debug=debug(exe, ours),
-        entry=entry(exe, ours, link / (a.image + ".map"), out),
-    )
+    try:
+        res = dict(
+            headers=headers(exe, ours),
+            imports=imports(exe, ours, out, a.jobs),
+            exports=exports(exe, ours),
+            resources=resources(exe, ours),
+            tls=tls(exe, ours, link / (a.image + ".map")),
+            load_config=load_config(exe, ours),
+            debug=debug(exe, ours),
+            entry=entry(exe, ours, link / (a.image + ".map"), out),
+        )
+    finally:
+        exe.close()
+        ours.close()
     (out / "pe_compare.json").write_text(
         json.dumps(res, indent=1, default=str), encoding="utf-8"
     )
@@ -487,11 +550,26 @@ def main():
             e["extra"],
         )
     )
+    r = res["resources"]
+    print(
+        "resources: exe %d, ours %d, identical %d, same order: %s, .rsrc vsize %s vs %s"
+        % (
+            r["count"]["exe"],
+            r["count"]["ours"],
+            r["data_identical"],
+            r["order_same"],
+            r["vsize"]["exe"],
+            r["vsize"]["ours"],
+        )
+    )
     print("tls: exe %s; ours %s" % (res["tls"]["exe"], res["tls"]["ours"]))
     print(
         "load config differs in: %s"
         % {
-            k: (res["load_config"]["exe"][k], res["load_config"]["ours"].get(k))
+            k: (
+                res["load_config"]["exe"][k],
+                (res["load_config"]["ours"] or {}).get(k),
+            )
             for k in res["load_config"]["differs"]
         }
     )

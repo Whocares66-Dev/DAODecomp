@@ -130,6 +130,22 @@ def library_stamp():
     return h.hexdigest()
 
 
+def _compact_results(results):
+    """Store a unit's learned bindings once on results[0] instead of repeating the full
+    unit-wide dict on every function in results (cuts manifest.json ~60x: ~1 GB -> ~17 MB)."""
+    if not isinstance(results, list) or len(results) <= 1:
+        return results
+    merged = {}
+    for r in results:
+        if isinstance(r, dict):
+            learned = r.pop("learned", None)
+            if learned:
+                merged.update(learned)
+    if merged and isinstance(results[0], dict):
+        results[0]["learned"] = merged
+    return results
+
+
 def cache_get(cdir, key, out_obj):
     """A cached object and its row for this key, copied to out_obj; None when there is none."""
     meta, obj = cdir / (key + ".json"), cdir / (key + ".obj")
@@ -137,6 +153,8 @@ def cache_get(cdir, key, out_obj):
         return None
     try:
         row = json.loads(meta.read_text(encoding="utf-8"))
+        if isinstance(row, dict) and row.get("results"):
+            _compact_results(row["results"])
         out_obj.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(obj, out_obj)
         return row
@@ -214,6 +232,7 @@ def compile_plain(src, rel, out_obj, work):
             )
         out_obj.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(obj, out_obj)
+        _compact_results(results)
         return dict(ok=True, error=None, results=results)
     finally:
         shutil.rmtree(wd, ignore_errors=True)
@@ -276,6 +295,9 @@ def build(kind, jobs, only, force, use_cache=True):
     work.mkdir(parents=True, exist_ok=True)
     mpath = base / "manifest.json"
     manifest = json.loads(mpath.read_text(encoding="utf-8")) if mpath.exists() else {}
+    for row in manifest.values():
+        if isinstance(row, dict) and row.get("results"):
+            _compact_results(row["results"])
     files, rels, todo = plan(kind, manifest, only, force)
     live = set(rels.values())
     for rel in [

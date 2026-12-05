@@ -32,6 +32,7 @@ usage: python tools/link/layout.py [--map build/pure-exe/DAOrigins.map] [--out b
 import argparse
 import bisect
 import collections
+import functools
 import hashlib
 import json
 import re
@@ -48,7 +49,6 @@ TU_MAP = L.ROOT / "build" / "tu" / "map.json"
 IMAGE_SCN_LNK_COMDAT = 0x1000
 RUN_MIN = 16  # a run of one displacement this long counts as placed relative to its neighbours
 ORDER_NAME_MAX = 2047  # link.exe 8.0 crashes (LNK1000 in IMAGE::BuildImage) on an /ORDER name longer than this
-_EXE_TEXT_CACHE = None
 
 
 # ---------------------------------------------------------------------------------------------------------------- exe
@@ -215,14 +215,17 @@ def identical_addresses(ex):
     }
 
 
-def text_comdats(path, graph=None):
+def text_comdats(path, graph=None, ext_defs=None):
     """[(symbol, external, content, bytes)] for every .text COMDAT section of an object, in section order (the COMDAT
     symbol: the first symbol after the section's own definition that names the section). content: the section's size,
-    alignment, a digest of its bytes and its relocations (offset, type, target: an external's name, else a tuple).
+    alignment, None (unused digest slot), and its relocations (offset, type, target: an external's name, else a tuple).
     graph (a dict, filled when given): every section of the object as /OPT:ICF sees it, for fold_classes: 'defs'
     {external name: section}, 'nodes' [(section, foldable, content without targets, targets)], a target being
-    ('n', name) or ('s', section, value)."""
+    ('n', name) or ('s', section, value).
+    ext_defs (a dict, filled when given): 'strong' and 'any' external defined symbol sets."""
     data = Path(path).read_bytes()
+    if len(data) < 20:
+        return []
     machine, nsec, _, symptr, nsym, opt, _ = struct.unpack_from("<HHIIIHH", data, 0)
     if machine != 0x14C or not symptr:
         return []
@@ -237,36 +240,57 @@ def text_comdats(path, graph=None):
     def symname(raw):
         if raw[:4] == b"\0\0\0\0":
             (o,) = struct.unpack_from("<I", raw, 4)
-            return data[strptr + o :].split(b"\0", 1)[0].decode("latin-1")
+            end = data.find(b"\0", strptr + o)
+            return data[strptr + o : end if end >= 0 else None].decode("latin-1")
         return raw.rstrip(b"\0").decode("latin-1")
 
-    seen, out, syms, defs = set(), {}, {}, {}
+    seen, out, syms, defs, sec_sel = set(), {}, {}, {}, {}
+    sym_name_cache = {}
+    strong, pick_any = set(), set()
+    want_defs = ext_defs is not None
     i = 0
     while i < nsym:
         off = symptr + i * 18
         raw = data[off : off + 8]
-        value, sec, typ, storage, aux = struct.unpack_from("<IhHBB", data, off + 8)
+        value, sec, _typ, storage, aux = struct.unpack_from("<IhHBB", data, off + 8)
         syms[i] = (raw, value, sec, storage)
-        if storage == 2 and 0 < sec <= nsec and graph is not None:
-            defs.setdefault(symname(raw), (sec, value))
-        if (
-            0 < sec <= nsec
-            and names[sec - 1] == b".text"
-            and flags[sec - 1] & IMAGE_SCN_LNK_COMDAT
-        ):
-            if (
-                storage == 3
-                and aux
-                and value == 0
-                and sec not in seen
-                and raw.rstrip(b"\0") == b".text"
-            ):
-                seen.add(sec)  # the section's own symbol; the COMDAT symbol follows
-            elif sec in seen and sec not in out and storage in (2, 3):
-                out[sec] = (symname(raw), storage == 2)
+        if 0 < sec <= nsec:
+            fl = flags[sec - 1]
+            if storage == 3 and aux and value == 0 and sec not in sec_sel:
+                sec_sel[sec] = data[off + 18 + 14]
+            if storage == 2 and (graph is not None or want_defs):
+                nm = symname(raw)
+                sym_name_cache[i] = nm
+                if graph is not None:
+                    defs.setdefault(nm, (sec, value))
+                if want_defs:
+                    if not (fl & IMAGE_SCN_LNK_COMDAT) or sec_sel.get(sec, 1) == 1:
+                        strong.add(nm)
+                    else:
+                        pick_any.add(nm)
+            if names[sec - 1] == b".text" and fl & IMAGE_SCN_LNK_COMDAT:
+                if (
+                    storage == 3
+                    and aux
+                    and value == 0
+                    and sec not in seen
+                    and raw.rstrip(b"\0") == b".text"
+                ):
+                    seen.add(sec)  # the section's own symbol; the COMDAT symbol follows
+                elif sec in seen and sec not in out and storage in (2, 3):
+                    nm = sym_name_cache.get(i)
+                    if nm is None:
+                        nm = symname(raw)
+                        sym_name_cache[i] = nm
+                    out[sec] = (nm, storage == 2)
         i += 1 + aux
 
+    sec_cache = {}
+
     def section(s):
+        cached = sec_cache.get(s)
+        if cached is not None:
+            return cached
         h = heads[s - 1]
         size, rawptr, relptr = struct.unpack_from("<III", data, h + 16)
         (nrel,) = struct.unpack_from("<H", data, h + 32)
@@ -275,7 +299,11 @@ def text_comdats(path, graph=None):
             va, si, ty = struct.unpack_from("<IIH", data, relptr + r * 10)
             raw, value, sec, storage = syms.get(si, (b"", 0, 0, 0))
             if storage == 2:
-                tgt = ("n", symname(raw))
+                nm = sym_name_cache.get(si)
+                if nm is None:
+                    nm = symname(raw)
+                    sym_name_cache[si] = nm
+                tgt = ("n", nm)
             elif 0 < sec <= nsec:
                 tgt = ("s", sec, value)
             else:
@@ -285,7 +313,9 @@ def text_comdats(path, graph=None):
                 )  # absolute or unknown: this object's own
             rels.append((va, ty, tgt))
         body = data[rawptr : rawptr + size] if rawptr else bytes(size)
-        return size, body, rels
+        val = (size, body, rels)
+        sec_cache[s] = val
+        return val
 
     res = []
     for s in sorted(out):
@@ -297,7 +327,7 @@ def text_comdats(path, graph=None):
                 (
                     size,
                     flags[s - 1] & 0x00F00000,
-                    hashlib.sha1(body).hexdigest(),
+                    None,
                     tuple(
                         (
                             va,
@@ -320,24 +350,32 @@ def text_comdats(path, graph=None):
             fl = flags[s - 1]
             if fl & 0x800 or not fl & 0xE0:  # LNK_REMOVE (directives) / no code/data/bss
                 continue
-            size, body, rels = section(s)
             foldable = (
                 bool(fl & IMAGE_SCN_LNK_COMDAT) and not fl & 0x80000000
             )  # read-only COMDAT
+            if not foldable:
+                # Non-foldable sections are always unique singletons in fold_classes();
+                # only their section index (for gid) is needed, never their bytes or relocs.
+                nodes.append((s, False, None, ()))
+                continue
+            size, body, rels = section(s)
             nodes.append(
                 (
                     s,
-                    foldable,
+                    True,
                     (
                         size,
                         fl & 0x00F000E0,
-                        hashlib.sha1(body).hexdigest(),
+                        hashlib.sha1(body).digest(),
                         tuple((va, ty) for va, ty, _t in rels),
                     ),
                     tuple(t for _v, _y, t in rels),
                 )
             )
         graph.update(defs=defs, nodes=nodes)
+    if want_defs:
+        ext_defs["strong"] = strong
+        ext_defs["any"] = pick_any
     return res
 
 
@@ -347,6 +385,57 @@ def _comdats_job(path):
         return text_comdats(path, g), g
     except Exception:  # noqa: BLE001  (not a plain COFF object: nothing to order)
         return [], {}
+
+
+def _comdats_ext_job(path):
+    """Single-pass worker for pure_link.py: returns (comdats, graph, strong_defs, any_defs)."""
+    try:
+        g, ext = {}, {}
+        comdats = text_comdats(path, g, ext)
+        return comdats, g, ext.get("strong", set()), ext.get("any", set())
+    except Exception:  # noqa: BLE001
+        return [], {}, set(), set()
+
+
+def coff_ext_defs(path):
+    """Return (strong_defs, any_defs) of external defined symbols in a COFF .obj.
+    strong_defs: non-COMDAT or IMAGE_COMDAT_SELECT_NODUPLICATES (sel == 1).
+    any_defs: IMAGE_COMDAT_SELECT_ANY / other pick-any COMDATs."""
+    data = Path(path).read_bytes()
+    if len(data) < 20:
+        return set(), set()
+    machine, nsec, _, symptr, nsym, opt, _ = struct.unpack_from("<HHIIIHH", data, 0)
+    if machine != 0x14C or not symptr:
+        return set(), set()
+    flags = [
+        struct.unpack_from("<I", data, 20 + opt + k * 40 + 36)[0] for k in range(nsec)
+    ]
+    strptr = symptr + nsym * 18
+
+    def sname(raw):
+        if raw[:4] == b"\0\0\0\0":
+            (o,) = struct.unpack_from("<I", raw, 4)
+            end = data.find(b"\0", strptr + o)
+            return data[strptr + o : end if end >= 0 else None].decode("latin-1")
+        return raw.rstrip(b"\0").decode("latin-1")
+
+    sec_sel = {}
+    strong, pick_any = set(), set()
+    i = 0
+    while i < nsym:
+        off = symptr + i * 18
+        raw = data[off : off + 8]
+        val, sec, _typ, stor, aux = struct.unpack_from("<IhHBB", data, off + 8)
+        if stor == 3 and aux and val == 0 and 0 < sec <= nsec and sec not in sec_sel:
+            sec_sel[sec] = data[off + 18 + 14]
+        elif stor == 2 and 0 < sec <= nsec:
+            nm = sname(raw)
+            if not (flags[sec - 1] & IMAGE_SCN_LNK_COMDAT) or sec_sel.get(sec, 1) == 1:
+                strong.add(nm)
+            else:
+                pick_any.add(nm)
+        i += 1 + aux
+    return strong, pick_any
 
 
 def fold_classes(graphs):
@@ -362,59 +451,89 @@ def fold_classes(graphs):
             s, val = sv if isinstance(sv, tuple) else (sv, 0)
             if (rank, s) in gid:
                 first.setdefault(n, (gid[(rank, s)], val))
-    key0, tg = [None] * len(gid), [None] * len(gid)
+    n_nodes = len(gid)
+    cls = [0] * n_nodes
+    tg = [None] * n_nodes
+    ids = {}
+    next_id = 0
+    foldable_nodes = []
     for rank, g in enumerate(graphs):
         for s, foldable, k, targets in g.get("nodes", ()):
             i = gid[(rank, s)]
-            key0[i] = k if foldable else ("unique", i)
+            if not foldable:
+                cls[i] = next_id
+                next_id += 1
+            else:
+                c = ids.get(k)
+                if c is None:
+                    c = next_id
+                    ids[k] = c
+                    next_id += 1
+                cls[i] = c
+                foldable_nodes.append((i, rank, targets))
+    # Only foldable nodes in multi-element classes can ever split further.
+    counts = collections.Counter(cls[i] for i, _, _ in foldable_nodes)
+    active = []
+    for i, rank, targets in foldable_nodes:
+        if counts[cls[i]] > 1:
             tg[i] = tuple(
                 first.get(t[1], t[1])
                 if t[0] == "n"
                 else (gid.get((rank, t[1]), -1), t[2])
                 for t in targets
             )
-    ids = {}
-    cls = [ids.setdefault(k, len(ids)) for k in key0]
-    while True:
-        ids = {}
-        new = [
-            ids.setdefault(
-                (
-                    cls[i],
-                    tuple(
-                        (cls[t[0]], t[1])
-                        if isinstance(t, tuple) and len(t) == 2 and isinstance(t[0], int) and t[0] >= 0
-                        else cls[t]
-                        if isinstance(t, int)
-                        else t
-                        for t in tg[i]
-                    ),
+            active.append(i)
+    del foldable_nodes, ids
+    while active:
+        groups = collections.defaultdict(list)
+        old_classes = set()
+        for i in active:
+            ci = cls[i]
+            old_classes.add(ci)
+            sig = (
+                ci,
+                tuple(
+                    (cls[t[0]], t[1])
+                    if isinstance(t, tuple)
+                    and len(t) == 2
+                    and isinstance(t[0], int)
+                    and t[0] >= 0
+                    else cls[t]
+                    if isinstance(t, int)
+                    else t
+                    for t in tg[i]
                 ),
-                len(ids),
             )
-            for i in range(len(cls))
-        ]
-        if len(ids) == len(set(cls)):
+            groups[sig].append(i)
+        if len(groups) == len(old_classes):
             break
-        cls = new
+        next_active = []
+        for members in groups.values():
+            cid = next_id
+            next_id += 1
+            if len(members) > 1:
+                for i in members:
+                    cls[i] = cid
+                next_active.extend(members)
+            else:
+                cls[members[0]] = cid
+        active = next_active
     return {n: cls[i] for n, (i, _val) in first.items()}
 
 
+@functools.lru_cache(maxsize=1)
 def _exe_text_bytes():
-    global _EXE_TEXT_CACHE
-    if _EXE_TEXT_CACHE is None:
-        import pefile
+    import pefile
 
-        pe = pefile.PE(str(daodb.EXE), fast_load=True)
-        try:
-            sec = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
-            _EXE_TEXT_CACHE = (
-                pe.OPTIONAL_HEADER.ImageBase + sec.VirtualAddress,
-                sec.get_data(),
-            )
-        finally:
-            pe.close()
-    return _EXE_TEXT_CACHE
+    pe = pefile.PE(str(daodb.EXE), fast_load=True)
+    try:
+        sec = next(s for s in pe.sections if s.Name.rstrip(b"\0") == b".text")
+        return (
+            pe.OPTIONAL_HEADER.ImageBase + sec.VirtualAddress,
+            sec.get_data(),
+        )
+    finally:
+        pe.close()
 
 
 def _targets(body, rels, a, t0, text):
@@ -422,6 +541,10 @@ def _targets(body, rels, a, t0, text):
     address)] for its rel32 and absolute references to external names."""
     o, size = a - t0, len(body)
     if o < 0 or o + size > len(text):
+        return None
+    if not rels:
+        return [] if text[o : o + size] == body else None
+    if size and rels[0][0] > 0 and body[0] != text[o]:
         return None
     mine, theirs = bytearray(body), bytearray(text[o : o + size])
     for va, ty, _t in rels:
@@ -452,7 +575,7 @@ def refute(lists, known, cls):
     score = collections.defaultdict(lambda: [0, 0])
     for comdats in lists:
         for name, _external, (_s, _al, _dg, rels), body in comdats:
-            if name.startswith("__dao_") or name not in known:
+            if name.startswith("__") or name not in known:
                 continue
             checked = [
                 (t, d)
@@ -852,11 +975,13 @@ def pure_order_file(
     trusted=(),
     identical=None,
     ex=None,
+    precomputed=None,
 ):
     """Write a pure-MSVC /ORDER file directly from unmodified plain .obj files (zero COFF
     rewrites, zero __dao_ symbols). Uses real C++ mangled symbol names: annotated functions
     (annotated_by_sym: {sym: exe_addr}), proven COMDATs (known, identical, known_by_name,
-    known_from_code, known_by_bytes, minus refuted), grouped by /OPT:ICF fold classes."""
+    known_from_code, known_by_bytes, minus refuted), grouped by /OPT:ICF fold classes.
+    precomputed: optional {Path: (comdats, graph)} map to avoid re-parsing .obj files."""
     from concurrent.futures import ProcessPoolExecutor
 
     known = dict(known or {})
@@ -877,9 +1002,14 @@ def pure_order_file(
 
     members = members or {}
     paths = [Path(s) if s in members else objs_dir / (s + ".obj") for s in ordered]
-    with ProcessPoolExecutor(jobs) as pool:
-        results = list(pool.map(_comdats_job, paths, chunksize=32))
-    lists, graphs = [r[0] for r in results], [r[1] for r in results]
+    if precomputed is not None and all(p in precomputed for p in paths):
+        lists = [precomputed[p][0] for p in paths]
+        graphs = [precomputed[p][1] for p in paths]
+        results = None
+    else:
+        with ProcessPoolExecutor(jobs) as pool:
+            results = list(pool.map(_comdats_job, paths, chunksize=32))
+        lists, graphs = [r[0] for r in results], [r[1] for r in results]
 
     rows, seen, stats, fallback, kept = [], set(), stats0, {}, {}
     far = 1 << 40
@@ -936,7 +1066,7 @@ def pure_order_file(
                 x = parent[x]
             return x
 
-        for _va, grp in by_va.items():
+        for grp in by_va.values():
             if len(grp) > 1:
                 c0 = _find(cls.get(grp[0], grp[0]))
                 for _n in grp[1:]:
@@ -1099,9 +1229,13 @@ def pure_order_file(
     )
     stats.update(got)
 
-    # link.exe adds the C prefix '_' to a name without '?': give C names without it
+    # link.exe adds the C prefix '_' to a name without '?': give C names without it.
+    # Omit unproven/demoted tail rows (row[0] == far): link.exe automatically places unlisted
+    # COMDATs after all listed ones in object order, cutting ~32K lines from order.txt with
+    # identical VAs for every proven/annotated function and identical section sizes.
     path.write_text(
-        "\n".join(n if n.startswith("?") else n[1:] for *_, n in rows) + "\n",
+        "\n".join(n if n.startswith("?") else n[1:] for k, *_r, n in rows if k != far)
+        + "\n",
         encoding="ascii",
         errors="replace",
     )
