@@ -458,11 +458,9 @@ Math::Vector4f *CameraControllerBase::GetCameraPlace(Math::Vector4f *out)
     }
     Math::Vector4f pivot, orbit, sum;
     const float *p = GetPivotOffset(&pivot.x);
-    *reinterpret_cast<__m128 *>(&sum) =
-        _mm_add_ps(*reinterpret_cast<const __m128 *>(&target->position), *reinterpret_cast<const __m128 *>(p));
+    sum.v = _mm_add_ps(target->position.v, *reinterpret_cast<const __m128 *>(p));
     const Math::Vector4f *o = GetOrbitOffset(&orbit);
-    *reinterpret_cast<__m128 *>(&sum) =
-        _mm_add_ps(*reinterpret_cast<const __m128 *>(o), *reinterpret_cast<const __m128 *>(&sum));
+    sum.v = _mm_add_ps(o->v, sum.v);
     out->x = sum.x;
     out->y = sum.y;
     out->z = sum.z;

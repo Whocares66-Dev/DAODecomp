@@ -1253,10 +1253,10 @@ void CameraRig::StartLookAt(unsigned int objectId, __m128 *offset, __m128 *focus
     }
     unsigned int idx = AddBehaviour(3, 1);
     behaviours[idx]->easeOrObject = objectId;
-    *reinterpret_cast<__m128 *>(&behaviours[idx]->targetOrOffset) = *offset;
+    behaviours[idx]->targetOrOffset.v = *offset;
     if (focus != 0)
     {
-        *reinterpret_cast<__m128 *>(&behaviours[idx]->startOrFocus) = *focus;
+        behaviours[idx]->startOrFocus.v = *focus;
     }
 }
 
@@ -1369,8 +1369,7 @@ void CameraRig::Update(float dtSeconds)
     off.x = direction->x * pull;
     off.y = direction->y * pull;
     off.z = direction->z * pull;
-    finalPosition.v =
-        _mm_add_ps(_mm_load_ps(reinterpret_cast<const float *>(&rawPosition)), *reinterpret_cast<const __m128 *>(&off));
+    finalPosition.v = _mm_add_ps(_mm_load_ps(&rawPosition.x), off.v);
     FadeNearbyObjects(dtSeconds);
     ReleasePullIn(dtSeconds);
     yawRate = 0.0f;
