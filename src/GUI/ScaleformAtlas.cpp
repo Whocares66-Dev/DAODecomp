@@ -18,10 +18,11 @@
 #include "CGameObject.h"
 #include "EC/WorldTimer.h"
 
-template <>
-__declspec(noinline) stdext::hash_map<ECBase::ECString, GUI::AtlasEntry>::hash_map(const key_compare &compare,
-                                                                                   const allocator_type &allocator)
-    : _Mybase(compare, allocator)
+typedef stdext::hash_map<ECBase::ECString, GUI::AtlasEntry> AtlasEntryTable;
+typedef stdext::_Hmap_traits<ECBase::ECString, GUI::AtlasEntry, AtlasEntryTable::key_compare,
+                             AtlasEntryTable::allocator_type, false>
+    AtlasEntryTraits;
+template <> __forceinline AtlasEntryTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
 
@@ -158,6 +159,7 @@ GUI::ScaleformAtlas::~ScaleformAtlas()
 {
 }
 
+// FUNCTION: 0x00523690 stdext::_Hash<GUI::AtlasEntry>::_Hash
 // FUNCTION: 0x00523710 DefaultHashMap<ECBase::ECString,GUI::AtlasEntry>::DefaultHashMap
 template <>
 DefaultHashMap<ECBase::ECString, GUI::AtlasEntry>::DefaultHashMap(GUI::AtlasEntry value)

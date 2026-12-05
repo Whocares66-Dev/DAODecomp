@@ -782,6 +782,12 @@ template ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray(const ECBase::ECD
 template ECBase::ECDynArray<Attribute<TlkString> > &ECBase::ECDynArray<Attribute<TlkString> >::operator=(
     const ECBase::ECDynArray<Attribute<TlkString> > &);
 
+namespace SmartData
+{
+// Defined out of line in src/Data/Attribute.cpp (0x006ED4B0, 100 bytes).
+template <> Attribute<TlkString> &Attribute<TlkString>::operator=(const Attribute &);
+} // namespace SmartData
+
 // FUNCTION: 0x006F12C0
 template <> inline __declspec(noinline) void ECBase::ECDynArray<Attribute<TlkString> >::Resize(unsigned int count)
 {
@@ -789,8 +795,6 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<Attribute<TlkStr
 }
 extern __declspec(selectany) void (ECBase::ECDynArray<Attribute<TlkString> >::*const g_emit_AttrTlkString_Resize)(
     unsigned int) = &ECBase::ECDynArray<Attribute<TlkString> >::Resize;
-
-template ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray(unsigned int);
 
 // FUNCTION: 0x006FC420 ECBase::ECDynArray<ArmyInfo* >::operator[]
 template __declspec(noinline) ArmyInfo *&ECBase::ECDynArray<ArmyInfo *>::operator[](unsigned int);

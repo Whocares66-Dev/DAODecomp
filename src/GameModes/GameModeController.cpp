@@ -80,14 +80,9 @@ bool IsLogSuppressed();
 
 Messages::ClassInfo GameModeController::s_classInfo = {-1, 0};
 
-// The request queue as the engine array it is used as (the header declares the
-// std::vector it derives from).
 typedef ECBase::ECDynArray<GameModeRequest> RequestArray;
 
-// Out of line in the exe: the queue's sized constructor (the constructor) and
-// its release (the destructor).
-template __declspec(noinline) std::vector<GameModeRequest>::vector(size_type count);
-
+// Out of line in the exe: the queue's release (the destructor).
 template __declspec(noinline) std::vector<GameModeRequest>::~vector();
 
 extern CClientExoApp *g_clientExoApp; // 0x00C327EC
@@ -1030,6 +1025,7 @@ fail:
 
 // From
 // src/GameModes/0x00641050_GameModeController_GameModeController_constGameModeController.cpp
+// FUNCTION: 0x00640FF0 ECBase::ECDynArray<GameModeRequest>::ECDynArray
 // FUNCTION: 0x00641050
 GameModeController::GameModeController(const GameModeController &other)
     : SmartData::SmartObject(other), modes(other.modes), cameraRig(other.cameraRig),
@@ -1055,6 +1051,7 @@ static __forceinline unsigned int EmptyQueueAfterBaseRequest(GameModeRequest &re
     return 0;
 }
 
+// FUNCTION: 0x006411A0 ECBase::ECDynArray<GameModeRequest>::ECDynArray
 // FUNCTION: 0x00641370
 GameModeController::GameModeController()
     : SmartData::SmartObject(), modes(0), cameraRig(0), cameraController(0), currentModeAttribute(-1),

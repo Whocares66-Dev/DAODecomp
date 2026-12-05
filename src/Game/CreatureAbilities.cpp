@@ -668,6 +668,7 @@ static __forceinline ECBase::ECString *QueuedItemTag(unsigned int itemId)
     return tag;
 }
 
+// FUNCTION: 0x004E7DE0 ECBase::ECDynArray<std::pair<unsigned int,unsigned int>>::operator=
 // FUNCTION: 0x0062E7D0
 void CreatureAbilities::RefreshReadyFlags(QueuedAbilityList *list)
 {
@@ -690,7 +691,7 @@ void CreatureAbilities::RefreshReadyFlags(QueuedAbilityList *list)
         if (ability)
             ability->pendingActivation.Set(0);
     }
-    lastQueuedAbilities.std::vector<Elem8>::operator=(*list);
+    lastQueuedAbilities = *list;
 }
 
 typedef QuickbarMap::Tree::_Mybase QuickbarTree;

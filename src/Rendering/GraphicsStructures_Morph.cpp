@@ -47,8 +47,14 @@ template <> OuterMorphMap::~StringMap()
 }
 
 typedef TargetMap::Map TargetTable;
-template __declspec(noinline) TargetTable::hash_map(const key_compare &traits, const allocator_type &alloc);
+typedef stdext::_Hmap_traits<ECBase::ECString, TargetEntry, TargetTable::key_compare, TargetTable::allocator_type,
+                             false>
+    TargetTraits;
+template <> __forceinline TargetTraits::_Hmap_traits(const key_compare &) : comp()
+{
+}
 
+// FUNCTION: 0x0056DFF0 stdext::_Hash<ObjectBlueprint,TargetNode>::_Hash
 // FUNCTION: 0x0056E940
 template <>
 __declspec(noinline) TargetMap::StringMap(TargetEntry value)
@@ -73,8 +79,14 @@ template <> bool TargetMap::Insert(const ECBase::ECString &key, const TargetEntr
 }
 
 typedef OuterMorphMap::Map OuterMorphTable;
-template __declspec(noinline) OuterMorphTable::hash_map(const key_compare &traits, const allocator_type &alloc);
+typedef stdext::_Hmap_traits<ECBase::ECString, InnerMorphMap, OuterMorphTable::key_compare,
+                             OuterMorphTable::allocator_type, false>
+    OuterMorphTraits;
+template <> __forceinline OuterMorphTraits::_Hmap_traits(const key_compare &) : comp()
+{
+}
 
+// FUNCTION: 0x00570080 stdext::_Hash<StringMap,Float4>::_Hash
 // FUNCTION: 0x005703C0
 template <>
 OuterMorphMap::StringMap(InnerMorphMap value)

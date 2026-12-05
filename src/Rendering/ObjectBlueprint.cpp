@@ -398,7 +398,7 @@ GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::Instantiate(con
     object->boundsMin.v = NormalizedW(boxMin).v;
     object->boundsMax.v = NormalizedW(boxMax).v;
 
-    object->boneNodes.resize(intArraySize, 0);
+    object->boneNodes.Resize(intArraySize, 0);
     object->blueprint = BlueprintPointer(this);
     if (hasRemoteMaterial)
         object->remoteMaterial =
@@ -430,7 +430,7 @@ GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::Instantiate(con
         Renderer::LightStateOwner *state =
             static_cast<Renderer::LightStateOwner *>(GraphicsStructuresManager::Get()->AcquireLightState());
         state->useOwnerBounds = true;
-        state->Reset(1);
+        state->SetMode(1);
         object->SetLightState(state);
     }
 
