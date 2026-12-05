@@ -306,6 +306,14 @@ template __declspec(noinline) void std::_Destroy_range<D3DDriver::ShaderParamete
     D3DDriver::ShaderParameter *, D3DDriver::ShaderParameter *, std::allocator<D3DDriver::ShaderParameter> &,
     std::_Nonscalar_ptr_iterator_tag);
 
+// FUNCTION: 0x00872760 ECBase::ECDynArray<unsigned char>::operator=
+template ECBase::ECDynArray<unsigned char> &ECBase::ECDynArray<unsigned char>::operator=(
+    const ECBase::ECDynArray<unsigned char> &);
+
+// FUNCTION: 0x00872780 ECBase::ECDynArray<D3DDriver::ShaderMember>::operator=
+template ECBase::ECDynArray<D3DDriver::ShaderMember> &ECBase::ECDynArray<D3DDriver::ShaderMember>::operator=(
+    const ECBase::ECDynArray<D3DDriver::ShaderMember> &);
+
 // From src/Rendering/0x00872820_Graphics_Shader_GetMemoryFootprint.cpp
 // FUNCTION: 0x00872820
 void Graphics::Shader::GetMemoryFootprint(MemoryFootprintTally *tally)
@@ -337,7 +345,10 @@ D3DDriver::ShaderParameter::ShaderParameter(const ShaderParameter &source) : v2c
     members = source.members;
 }
 
-void EmitShaderParameterDestructor(D3DDriver::ShaderParameter *p);
+void EmitShaderParameterDestructor(D3DDriver::ShaderParameter *p)
+{
+    p->D3DDriver::ShaderParameter::~ShaderParameter();
+}
 
 // FUNCTION: 0x00873010 std::vector<D3DDriver::ShaderParameter>::_Tidy
 template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::_Tidy();

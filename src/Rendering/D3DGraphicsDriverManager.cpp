@@ -665,6 +665,22 @@ D3DGraphicsDriverManager::~D3DGraphicsDriverManager()
     Shutdown();
 }
 
+} // namespace D3DDriver
+
+// From
+// src/Rendering/0x00867830_Graphics_ExternalDeviceCaps_ExternalDeviceCaps.cpp
+namespace Graphics
+{
+// FUNCTION: 0x00867830
+ExternalDeviceCaps::ExternalDeviceCaps() : multisampleTypes(0), displayModes(0)
+{
+}
+
+} // namespace Graphics
+
+namespace D3DDriver
+{
+
 // From
 // src/Rendering/0x008678A0_D3DDriver_D3DGraphicsDriverManager_D3DGraphicsDriverManager.cpp
 // FUNCTION: 0x008678A0
