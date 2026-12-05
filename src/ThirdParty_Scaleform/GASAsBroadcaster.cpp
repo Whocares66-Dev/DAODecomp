@@ -20,6 +20,12 @@ GASPrototype<GASAsBroadcaster> *Emit_GASAsBroadcaster(GASStringContext *psc, GAS
 
 extern const GASNameFunction g_gasAsBroadcasterFunctionTable[];
 
+// FUNCTION: 0x009A4120
+void GASAsBroadcaster::commonInit(GASEnvironment *penv)
+{
+    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_AsBroadcaster));
+}
+
 // FUNCTION: 0x009A4170
 bool GASAsBroadcaster::InitializeProto(GASStringContext *psc, GASObjectInterface *pobj)
 {
@@ -141,11 +147,80 @@ bool GASAsBroadcaster::BroadcastMessage(GASEnvironment *penv, GASObjectInterface
     return true;
 }
 
+// FUNCTION: 0x009A46A0
+void GASAsBroadcasterProto::GlobalCtor(const GASFnCall &fn)
+{
+    if (fn.ThisPtr && fn.ThisPtr->GetObjectType() == GASObject::Object_AsBroadcaster &&
+        !fn.ThisPtr->IsBuiltinPrototype())
+    {
+        GPtr<GASAsBroadcaster> ab = static_cast<GASAsBroadcaster *>(fn.ThisPtr);
+        fn.Result->SetAsObject(ab);
+    }
+    else
+        fn.Result->SetNull();
+}
+
+// FUNCTION: 0x009A4720
+void GASAsBroadcasterProto::AddListener(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1)
+    {
+        GASAsBroadcaster::AddListener(fn.Env, fn.ThisPtr, fn.Arg(0).ToObjectInterface(fn.Env));
+        fn.Result->SetBool(true);
+    }
+}
+
+// FUNCTION: 0x009A4770
+void GASAsBroadcasterProto::BroadcastMessage(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1)
+    {
+        const GASString eventName = fn.Arg(0).ToString(fn.Env);
+        GASAsBroadcaster::BroadcastMessage(fn.Env, fn.ThisPtr, eventName, fn.NArgs - 1, fn.Env->GetTopIndex() - 4);
+        fn.Result->SetUndefined();
+    }
+}
+
+// FUNCTION: 0x009A47F0
+void GASAsBroadcasterProto::RemoveListener(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1)
+        fn.Result->SetBool(GASAsBroadcaster::RemoveListener(fn.Env, fn.ThisPtr, fn.Arg(0).ToObjectInterface(fn.Env)));
+}
+
+// FUNCTION: 0x009A4840
+GASAsBroadcasterCtorFunction::GASAsBroadcasterCtorFunction(GASStringContext *context)
+    : GASCFunctionObject(GASAsBroadcasterProto::GlobalCtor)
+{
+    GASStringContext *__restrict saved = context;
+    GASObjectInterface *__restrict object = this;
+    for (int i = 0; StaticFunctionTable[i].Name; ++i)
+    {
+        const GASPropFlags flags(GASPropFlags::PropFlag_ReadOnly | GASPropFlags::PropFlag_DontDelete |
+                                 GASPropFlags::PropFlag_DontEnum);
+        object->SetConstMemberRaw(saved, StaticFunctionTable[i].Name, GASValue(StaticFunctionTable[i].Function), flags);
+    }
+}
+
 // FUNCTION: 0x009A4920
 bool GASAsBroadcaster::Initialize(GASStringContext *psc, GASObjectInterface *pobj)
 {
     InitializeProto(psc, pobj);
     return InitializeInstance(psc, pobj);
+}
+
+// FUNCTION: 0x009A4940 std::garray<GASAsBroadcaster::ListenerObject>::resize_impl
+
+// AsBroadcaster.initialize(obj)
+// FUNCTION: 0x009A4A20
+void GASAsBroadcasterCtorFunction::Initialize(const GASFnCall &fn)
+{
+    if (fn.NArgs >= 1)
+    {
+        GASObjectInterface *pobj = fn.Arg(0).ToObjectInterface(fn.Env);
+        fn.Result->SetUndefined();
+        GASAsBroadcaster::Initialize(fn.Env->GetSC(), pobj);
+    }
 }
 
 // FUNCTION: 0x009A4A70 GASAsBroadcaster::GetObjectType
@@ -158,10 +233,36 @@ GASAsBroadcaster::GASAsBroadcaster(GASEnvironment *env)
     commonInit(env);
 }
 
-// FUNCTION: 0x009A4940 std::garray<GASAsBroadcaster::ListenerObject>::resize_impl
-
-// FUNCTION: 0x009A4120
-void GASAsBroadcaster::commonInit(GASEnvironment *penv)
+// FUNCTION: 0x009A4CD0
+GASObject *GASAsBroadcasterCtorFunction::CreateNewObject(GASEnvironment *penv) const
 {
-    Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_AsBroadcaster));
+    return new GASAsBroadcaster(penv);
 }
+
+// FUNCTION: 0x009A4D00
+GASAsBroadcasterProto::GASAsBroadcasterProto(GASStringContext *sc, GASObject *prototype,
+                                             const GASFunctionRef &constructor)
+    : GASPrototype<GASAsBroadcaster>(sc, prototype, constructor)
+{
+    InitFunctionMembers(sc, g_gasAsBroadcasterFunctionTable, prototype);
+}
+
+// FUNCTION: 0x009A4D40
+GASFunctionRef GASAsBroadcasterCtorFunction::Register(GASGlobalContext *gc)
+{
+    GASStringContext sc(gc, 8);
+    GASFunctionRef ctor(*new GASAsBroadcasterCtorFunction(&sc));
+    GPtr<GASObject> proto = *new GASAsBroadcasterProto(&sc, gc->GetPrototype(GASBuiltin_Object), ctor);
+    gc->SetPrototype(GASBuiltin_AsBroadcaster, proto);
+    gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_AsBroadcaster), GASValue(ctor));
+    return ctor;
+}
+
+const GASNameFunction g_gasAsBroadcasterFunctionTable[] = {
+    {"addListener", &GASAsBroadcasterProto::AddListener},
+    {"broadcastMessage", &GASAsBroadcasterProto::BroadcastMessage},
+    {"removeListener", &GASAsBroadcasterProto::RemoveListener},
+    {0, 0}};
+
+const GASNameFunction GASAsBroadcasterCtorFunction::StaticFunctionTable[] = {
+    {"initialize", &GASAsBroadcasterCtorFunction::Initialize}, {0, 0}};
