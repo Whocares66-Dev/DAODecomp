@@ -7,6 +7,7 @@
 #include "ECBase/ECString.h"
 #include "SmartData/Attribute.h"
 #include "GUI/DragData.h"
+#include "CCCreature.h"
 
 // From src/Core/0x006BF9F0_ECBase_ECString_AssignInt.cpp (moved from
 // src/Core/ECString.cpp: GetText below needs its body in the same unit)
@@ -41,4 +42,25 @@ inline __declspec(noinline) ECBase::ECString SmartData::Attribute<GUI::DragData 
 void EmitAttributeDragDataGetText(SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup> *a)
 {
     a->SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup>::GetText();
+}
+
+template <>
+inline __declspec(noinline) CCCreature *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Get() const
+    throw()
+{
+    return this->value;
+}
+
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<CCCreature *,
+                                                                  SmartData::PointerMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    ECBase::ECString::AssignInt((int)Get(), &result);
+    return result;
+}
+
+void EmitAttributeCreatureGetText(SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup> *a)
+{
+    a->SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::GetText();
 }

@@ -1518,7 +1518,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
 
     unsigned int vertexStride = 0;
     VertexElement *elements = new VertexElement[streams.ids.size()];
-    std::vector<unsigned int> seenUsages;
+    std::vector<DeclUsage> seenUsages;
 
     StreamDataXMLBuilder *countSource = streams.ids[0];
     StreamDataXMLBuilder *freqSource = streams.ids[0];
@@ -1620,8 +1620,8 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
             elements[elemIdx].type = StreamAt(it)->GetDataType();
             elements[elemIdx].usage = StreamAt(it)->GetUsage();
             elements[elemIdx].usageIndex =
-                (int)std::count(seenUsages.begin(), seenUsages.end(), (unsigned int)StreamAt(it)->GetUsage());
-            seenUsages.push_back((unsigned int)StreamAt(it)->GetUsage());
+                (int)std::count(seenUsages.begin(), seenUsages.end(), static_cast<DeclUsage>(StreamAt(it)->GetUsage()));
+            seenUsages.push_back(static_cast<DeclUsage>(StreamAt(it)->GetUsage()));
             ++elemIdx;
             continue;
         }
