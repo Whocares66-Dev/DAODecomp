@@ -62,7 +62,24 @@ typedef GraphicsStructures::ObjectNodeCloth::VertexRange RangePair;
 
 typedef ECBase::ECDynArray<RangePair> RangeVec;
 
-template __declspec(noinline) void std::vector<RangePair>::resize(size_type);
+template <> inline __declspec(noinline) ECBase::ECDynArray<RangePair>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        RangePair value;
+        value.first = 0;
+        value.second = 0;
+        resize(count, value);
+    }
+}
+
+template <> inline __declspec(noinline) void std::vector<RangePair>::resize(size_type n)
+{
+    RangePair value;
+    value.first = 0;
+    value.second = 0;
+    resize(n, value);
+}
 
 static __forceinline bool HasParentData(const Physics::PhysicsCloth *cloth)
 {

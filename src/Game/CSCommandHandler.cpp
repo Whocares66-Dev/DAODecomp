@@ -2036,8 +2036,7 @@ void CSCommandHandler::ReleaseLookAtAndProjectiles(CCCreature *creature)
     while (i < n)
     {
         unsigned int id = ((CCObject *)queue)->ListPopFront();
-        void (CProjectileManager::*remove)(unsigned int) = &CProjectileManager::RemoveProjectile;
-        (g_clientExoApp->projectileManager->*remove)(id);
+        ((SmartData::IAttribute *)g_clientExoApp->projectileManager)->CallVirtualSlot0(id);
         i = i + 1;
         n = queue->size();
     }
