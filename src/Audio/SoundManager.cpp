@@ -1249,13 +1249,11 @@ void MusicController::SetVolume(float volume)
     }
 }
 
-// NONMATCHING: 334 bytes differ; VC8 C2 sees same-TU GetListenerPosition (0x005B5E70) preserves edx and emits mov eax,edx instead of lea eax,[esp+0x30] (-2 bytes)
 // FUNCTION: 0x005B7220
 void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
 {
     static int s_testPercent = 100;
     Math::Vector4f a;
-    Math::Vector4f b;
     __declspec(align(16)) Vector3 c;
     float dist;
     float occ;
@@ -1278,9 +1276,17 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
         }
         else
         {
-            GetListenerPosition(&b);
-            b.v = _mm_sub_ps(a.v, b.v);
-            dist = Vector3::Magnitude(reinterpret_cast<const Vector3 &>(b));
+            __m128 listenerV;
+            {
+                Math::Vector4f listener;
+                GetListenerPosition(&listener);
+                listenerV = listener.v;
+            }
+            {
+                Math::Vector4f diff;
+                diff.v = _mm_sub_ps(a.v, listenerV);
+                dist = Vector3::Magnitude(reinterpret_cast<const Vector3 &>(diff));
+            }
         }
 
         if (dist > instance->maxDistance * 1.25)
@@ -1299,6 +1305,7 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
         a.x = p->x;
         a.y = p->y;
         a.z = p->z;
+        Math::Vector4f b;
         instance->GetPosition(&b);
         __m128 right = a.v;
         _ReadWriteBarrier();

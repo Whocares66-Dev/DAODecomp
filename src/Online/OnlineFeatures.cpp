@@ -3287,7 +3287,6 @@ bool OnlineFeatures::BindDefaultProfileToAccount(ECBase::ECString *name)
     return false;
 }
 
-// NONMATCHING: 143 bytes differ; loop counter uses ebx instead of edi after +0x280 in merged OnlineFeatures TU (same 1118 bytes)
 // FUNCTION: 0x0047C410
 bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name)
 {
@@ -3338,15 +3337,12 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
                         if (ach.block)
                         {
                             ach.ResizeList(vec6EF0.InlineSize());
-                            for (value = 0;;)
+                            for (unsigned j = 0; j < vec6EF0.InlineSize(); ++j)
                             {
-                                unsigned j = value;
-                                if (j >= vec6EF0.InlineSize())
-                                    break;
                                 ach.GetStructListElement(&data, j);
                                 if (data.block)
                                 {
-                                    data.SetUInt32(Gff4::FieldId::SaveprofileAchievementID, &value);
+                                    data.SetUInt32(Gff4::FieldId::SaveprofileAchievementID, &j);
                                     value = AchievementAtBarrier(vec6EF0, j).isNew;
                                     data.SetUInt32(Gff4::FieldId::SaveprofileAchievementNew, &value);
                                     value = AchievementAtBarrier(vec6EF0, j).isOnline;
@@ -3356,7 +3352,6 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
                                     data.SetStringById(Gff4::FieldId::SaveprofileAchievementDate,
                                                        &AchievementAtBarrier(vec6EF0, j).strD4);
                                 }
-                                value = j + 1;
                             }
                         }
                         return true;
