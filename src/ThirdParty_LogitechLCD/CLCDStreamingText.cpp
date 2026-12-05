@@ -246,7 +246,7 @@ void CLCDStreamingText::ApplyOrigins(int nOffset)
         ++it;
     }
 
-    if (firstTextBox && abs(firstTextBox->GetLogicalOrigin().x) >= firstTextBox->GetHExtent().cx)
+    if (abs(firstTextBox->GetLogicalOrigin().x) >= firstTextBox->GetHExtent().cx)
     {
         m_Objects.pop_front();
         m_Objects.push_back(firstTextBox);

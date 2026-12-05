@@ -1978,11 +1978,13 @@ void DADM::AddRequestsForOfferEntries()
 
 // A by-value inline parameter gives the region string its own temporary
 // lifetime.
-static __forceinline void QueueStoreOffer(DADM *manager, ECBase::ECString region, ECBase::ECDynArray<Offer> *offers,
-                                          unsigned index, ECBase::ECString &name, bool flag)
+static __forceinline void QueueStoreOffer(DADM *manager, ECBase::ECString region,
+                                          const ECBase::ECDynArray<Offer> *offers, unsigned index,
+                                          ECBase::ECString &name, bool flag)
 {
-    manager->AddOfferRequest(&region, &static_cast<Offer *>(offers->At(index))->contentId,
-                             &static_cast<Offer *>(offers->At(index))->version, &name, flag);
+    manager->AddOfferRequest(
+        &region, const_cast<ECBase::ECString *>(&static_cast<const Offer *>(offers->At(index))->contentId),
+        const_cast<ECBase::ECString *>(&static_cast<const Offer *>(offers->At(index))->version), &name, flag);
 }
 
 // From src/Online/0x004A8C30_DADM_AddRequestsForStoreOffers.cpp
@@ -1994,22 +1996,23 @@ void DADM::AddRequestsForStoreOffers()
     OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
     if (!features->offerMgr)
         return;
-    ECBase::ECDynArray<Offer> *offersList = (ECBase::ECDynArray<Offer> *)features->offerMgr->GetOfferList();
+    const ECBase::ECDynArray<Offer> *offersList = (const ECBase::ECDynArray<Offer> *)features->offerMgr->GetOfferList();
     if (!offersList)
         return;
 
     for (unsigned int index = 0; index < offersList->size(); ++index)
     {
         bool flag = true;
-        unsigned char available = static_cast<Offer *>(offersList->At(index))->isOlderThanADay;
+        unsigned char available = static_cast<const Offer *>(offersList->At(index))->isOlderThanADay;
         bool notAvailable = available == 0;
         if ((available && !autoDownloadOldEntitlements) || (notAvailable && !autoDownloadNewEntitlements))
             flag = false;
 
-        if (IsOfferAvailable(static_cast<Offer *>(offersList->At(index))))
+        if (IsOfferAvailable(const_cast<Offer *>(static_cast<const Offer *>(offersList->At(index)))))
         {
             ECBase::ECDynArray<ECBase::ECString> parts(0);
-            static_cast<Offer *>(offersList->At(index))->downloadUrl.Split((void *)L"##", &parts);
+            const_cast<Offer *>(static_cast<const Offer *>(offersList->At(index)))
+                ->downloadUrl.Split((void *)L"##", &parts);
             if (parts.RawFirst())
             {
                 int count = parts.RawLast() - parts.RawFirst();

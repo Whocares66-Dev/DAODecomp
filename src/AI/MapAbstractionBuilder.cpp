@@ -720,27 +720,11 @@ typedef std::vector<Block> EntryVec;
 
 } // namespace Pathfinding
 
-// Stock VC8 insert/push_back with size() expanded inline so marking size() noinline
-// below does not poison these COMDATs (insert 137B == 0x0086CB80, push_back 130B == 0x0086CC10).
-template <>
-inline __declspec(noinline) std::vector<Pathfinding::EdgeRef>::iterator std::vector<Pathfinding::EdgeRef>::insert(
-    iterator _Where, const Pathfinding::EdgeRef &_Val)
+template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> &v)
 {
-    size_type _Off = (_Myfirst == 0 ? (size_type)0 : (size_type)(_Mylast - _Myfirst)) == 0 ? 0 : _Where - begin();
-    _Insert_n(_Where, (size_type)1, _Val);
-    return (begin() + _Off);
+    __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v.size();
+    __pragma(inline_depth()) return n;
 }
-
-template <>
-inline __declspec(noinline) void std::vector<Pathfinding::EdgeRef>::push_back(const Pathfinding::EdgeRef &_Val)
-{
-    if ((_Myfirst == 0 ? (size_type)0 : (size_type)(_Mylast - _Myfirst)) < capacity())
-        _Mylast = _Ufill(_Mylast, 1, _Val);
-    else
-        insert(end(), _Val);
-}
-
-template __declspec(noinline) unsigned int std::vector<Pathfinding::EdgeRef>::size() const;
 
 namespace Pathfinding
 {
@@ -772,9 +756,9 @@ void MapAbstractionBuilder::BuildSuperLevel(MapAbstraction *abstraction, EntryVe
     std::vector<int> counts;
     std::vector<EdgeRef> pending;
     std::vector<EdgeRef> component;
-    for (unsigned i = 0; i < entrances->size(); ++i)
+    for (unsigned i = 0; i < (__pragma(inline_depth(0)) entrances->size()); ++i)
     {
-        EdgeRef seed;
+        __pragma(inline_depth()) EdgeRef seed;
         seed.block = ArrayAt(*entrances, i).block;
         seed.entrance = ArrayAt(*entrances, i).entrance;
         pending.push_back(seed);
@@ -804,7 +788,7 @@ void MapAbstractionBuilder::BuildSuperLevel(MapAbstraction *abstraction, EntryVe
                     component.back().block, component.back().entrance,
                     reinterpret_cast<std::vector<std::pair<unsigned short, unsigned short> > *>(&neighbours));
                 ArrayPop(component);
-                for (unsigned j = 0; j < neighbours.size(); ++j)
+                for (unsigned j = 0; j < CallVectorSize(neighbours); ++j)
                 {
                     if (ParentEntrance(table, bytes, ArrayAt(neighbours, j).block, ArrayAt(neighbours, j).entrance) !=
                         255)
@@ -861,30 +845,22 @@ void MapAbstractionBuilder::ConnectAllBlocks()
 // FUNCTION: 0x00A51C60
 void MapAbstractionBuilder::BuildSuperLevelFromComponents(std::vector<Block> *table, std::vector<unsigned char> *bytes)
 {
-    std::vector<unsigned int> entrances;
+    std::vector<EdgeRef> entrances;
     std::vector<int> counts;
     unsigned int maxIndex = 0;
     MapAbstraction abstraction(gridPtr, blockSide, *table, *bytes);
-    union {
-        unsigned int packed;
-        struct
-        {
-            unsigned short block;
-            unsigned short entrance;
-        } parts;
-    } entry;
-    entry.packed = 0;
     unsigned int visitedCount = abstraction.blockColumns * abstraction.blockRows;
-    std::vector<unsigned int> visited(visitedCount, entry.packed);
+    std::vector<unsigned int> visited(visitedCount, 0);
     for (int block = 0; block < abstraction.blockColumns * abstraction.blockRows; ++block)
     {
         for (int entrance = 0; entrance < abstraction.EntranceCount(block); ++entrance)
         {
             if (!((visited[block] >> entrance) & 1))
             {
-                entry.parts.block = static_cast<unsigned short>(block);
-                entry.parts.entrance = static_cast<unsigned short>(entrance);
-                entrances.push_back(entry.packed);
+                EdgeRef entry;
+                entry.block = static_cast<unsigned short>(block);
+                entry.entrance = static_cast<unsigned short>(entrance);
+                entrances.push_back(entry);
                 int count = CountConnectedEntrances(&abstraction, block, entrance, &visited);
                 counts.push_back(count);
                 if (counts.back() > counts[maxIndex])
@@ -892,7 +868,7 @@ void MapAbstractionBuilder::BuildSuperLevelFromComponents(std::vector<Block> *ta
             }
         }
     }
-    BuildSuperLevel(&abstraction, table, bytes, &entrances);
+    BuildSuperLevel(&abstraction, table, bytes, reinterpret_cast<std::vector<unsigned int> *>(&entrances));
 }
 
 // FUNCTION: 0x00A52110

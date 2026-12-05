@@ -22,6 +22,12 @@ typedef stdext::_Hmap_traits<ECBase::ECString, AreaIdList *, PoolHash::key_compa
 template <> __forceinline PoolHashTraits::_Hmap_traits(const key_compare &)
 {
 }
+typedef StringMap<int, ECBase::ECString>::Map::_Mybase AnimIdHash;
+typedef stdext::_Hmap_traits<ECBase::ECString, int, AnimIdHash::key_compare, AnimIdHash::allocator_type, false>
+    AnimIdHashTraits;
+template <> __forceinline AnimIdHashTraits::_Hmap_traits(const key_compare &) : comp()
+{
+}
 
 extern CRules *g_rules;
 
