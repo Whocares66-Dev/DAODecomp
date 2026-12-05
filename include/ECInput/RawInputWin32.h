@@ -17,11 +17,16 @@ struct TypedCharacter
     wchar_t value;
 };
 
-// 16-byte POD key event queued from Win32 WM_KEYDOWN/WM_KEYUP messages for
-// ScaleformManager::SendKeysAndText (distinct from ECInput::Event, which has a
-// default constructor and its own s_default at 0x00C3B304).
+// 16-byte key event queued from Win32 WM_KEYDOWN/WM_KEYUP messages for
+// ScaleformManager::SendKeysAndText (distinct from ECInput::Event, which has
+// its own s_default at 0x00C3B304). Has an empty default constructor so
+// ECDynArray<WindowKeyEvent>(0) (0x0086E860) and Clear(bool) (0x0087ED60)
+// pass an uninitialized temporary to std::vector::resize.
 struct WindowKeyEvent
 {
+    WindowKeyEvent()
+    {
+    }
     unsigned int keyCode;
     unsigned int state;
     unsigned int modifiers;

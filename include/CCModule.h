@@ -18,7 +18,6 @@
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
 
-class AreaListEntry;
 // One entry of CCModule's tag index (0x88 bytes; the library's
 // CCModule::TagIndexEntry): SetNamedSlot 0x00602650 builds one on its stack
 // (the tag's first 0x40 characters copied with their terminator into
@@ -46,14 +45,11 @@ class CCModule : public CGameObject, public CResIFO
   public:
     // One entry of the add-in area maps array (+0x2FC): 0x2C bytes (the vector's
     // stride, _Copy_opt 0x00601C20 `add esi, 0x2C`). No virtual functions. The
-    // copy constructor 0x00602DC0 copies a std::map<int, string> (0x006017D0, 0xC
-    // bytes) at +0, a string (0x004C2510) at +0xC and a dword at +0x28.
-    class AreaListEntry : public WStringMap<int>
-    {
-      public:
-        AreaListEntry();
-        AreaListEntry(const AreaListEntry &other); // 0x00602DC0, ret 4
-    };
+    // copy constructor 0x00602DC0 copies a std::map<ECString, int> (0x006017D0, 0xC
+    // bytes) at +0, a string (0x004C2510) at +0xC and a dword at +0x28 — it is
+    // WStringMap<int> directly (0x006043A0 constructs the resize temporary via
+    // WStringMap<int>::WStringMap(0) without a derived-class wrapper).
+    typedef WStringMap<int> AreaListEntry;
     CCModule(ECBase::ECString name); // 0x00604410
     virtual ~CCModule();             // slot 0, 0x00604380
     virtual int AsModule();
@@ -183,4 +179,3 @@ typedef char CCModule_journal_at_0x490[offsetof(CCModule, journal) == 0x490 ? 1 
 typedef char CCModule_armyControl_at_0x494[offsetof(CCModule, armyControl) == 0x494 ? 1 : -1];
 typedef char CCModule_field_0x498_at_0x498[offsetof(CCModule, field_0x498) == 0x498 ? 1 : -1];
 typedef char CCModule_size_0x4B0[sizeof(CCModule) == 0x4B0 ? 1 : -1];
-typedef char CCModule_AreaListEntry_size[sizeof(CCModule::AreaListEntry) == 0x2C ? 1 : -1];

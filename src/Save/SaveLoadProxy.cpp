@@ -172,8 +172,7 @@ inline __declspec(noinline) SaveLoadProxy::SaveEntry
         _Dest->first = _First->first;
         _Dest->slot = _First->slot;
         _Dest->kind = _First->kind;
-        _Dest->timestampLow = _First->timestampLow;
-        _Dest->timestampHigh = _First->timestampHigh;
+        _Dest->timestamp = _First->timestamp;
         _Dest->second = _First->second;
     }
     return _Dest;
@@ -264,8 +263,7 @@ void *SelectHeroMessage::GetType()
 
 // FUNCTION: 0x006CB4F0
 SaveLoadProxy::SaveEntry::SaveEntry(const SaveEntry &other)
-    : first(other.first), slot(other.slot), kind(other.kind), timestampLow(other.timestampLow),
-      timestampHigh(other.timestampHigh), second(other.second)
+    : first(other.first), slot(other.slot), kind(other.kind), timestamp(other.timestamp), second(other.second)
 {
 }
 
@@ -915,8 +913,7 @@ void SaveLoadProxy::GatherCharacterFolders(ECBase::ECDynArray<SaveEntry> &out)
             entry.first = directory;
             entry.kind = kind;
             entry.slot = newestSlot;
-            entry.timestampLow = (unsigned int)time;
-            entry.timestampHigh = (unsigned int)(time >> 32);
+            entry.timestamp = time;
             entry.second = path;
             out.push_back(entry);
         }

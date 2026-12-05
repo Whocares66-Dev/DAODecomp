@@ -11,7 +11,7 @@ namespace GdaTables
 // AnimBase::StopAnimation 0x00A606B0 compares GetAnimNameOrEmpty's result with
 // ECString::operator==, AnimBase::IsAnimationLooping 0x00A5E940 passes
 // GetAnimName's to FindTreeNameForClip(const ECString*)
-ECBase::ECString *GetAnimName(unsigned int animId,
+ECBase::ECString *GetAnimName(int animId,
                               bool *outFound);                // 0x005CB720
 bool AnimTypeHasFlag(unsigned int animId, unsigned int mask); // 0x005CA610
 ECBase::ECString *GetAnimNameOrEmpty(unsigned int animId);    // 0x005CB810

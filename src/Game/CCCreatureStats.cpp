@@ -72,7 +72,10 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {
-    this->reserve(this->InlineSize() + other->InlineSize());
+    size_t extra = 0;
+    size_t current = this->InlineSize();
+    extra = other->InlineSize();
+    this->reserve(current + extra);
     this->insert(this->end(), other->begin(), other->end());
 }
 

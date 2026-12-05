@@ -89,6 +89,7 @@
 
 // FUNCTION: 0x00AD0420 `dynamic initializer for 'ECBase::ECDynArray<TagIndexEntry>::s_default''
 template <> TagIndexEntry ECBase::ECDynArray<TagIndexEntry>::s_default = TagIndexEntry();
+template <> WStringMap<int> ECBase::ECDynArray<WStringMap<int> >::s_default(0);
 
 template __declspec(noinline) void std::vector<TagIndexEntry>::resize(size_type);
 
@@ -1068,6 +1069,11 @@ void CCModule::GetObjectsInAreaByTag(ECBase::ECString *tag, CCArea *area, std::v
 // the default element is all zero words
 namespace ECBase
 {
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<WStringMap<int> > &v, unsigned int n)
+{
+    v.resize(n, WStringMap<int>(0));
+}
+
 template <> __forceinline void ECDynArrayResizeDefault(std::vector<Gff4::ListReader> &v, unsigned int n)
 {
     Gff4::ListReader zero(0, 0, 0, 0);
@@ -1331,14 +1337,10 @@ unsigned char __stdcall ECResMan::ReloadModelInstances(void *resource)
 
 #pragma inline_depth()
 
-template <>
-__forceinline WStringMap<int>::WStringMap(const WStringMap &other)
-    : map(other.map), name(other.name), defaultValue(other.defaultValue)
-{
-}
-
 // FUNCTION: 0x00602DC0
-CCModule::AreaListEntry::AreaListEntry(const AreaListEntry &other) : WStringMap<int>(other)
+template <>
+WStringMap<int>::WStringMap(const WStringMap &other)
+    : map(other.map), name(other.name), defaultValue(other.defaultValue)
 {
 }
 
@@ -1613,10 +1615,6 @@ CCModule::CCModule(ECBase::ECString n)
     field_0x498 = new TutorialControl;
 }
 
-__forceinline CCModule::AreaListEntry::AreaListEntry() : WStringMap<int>(0)
-{
-}
-
 static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
 {
     return list.first ? *list.first : 0;
@@ -1726,7 +1724,7 @@ void CCModule::ReadCifAreaLists()
         unk32C.push_back(ReadAreaList(area));
         unsigned int listIndex = unk32C.size() - 1;
         unsigned int count = ListCount(unk32C[listIndex]);
-        AreaListEntry areaMapEntry;
+        AreaListEntry areaMapEntry(0);
         for (unsigned int j = 0; j < count; ++j)
         {
             Gff4::StructReader item = unk32C[listIndex].GetStructElement(j);

@@ -13,7 +13,7 @@
 #include <deque>
 
 extern IdMap<ECBase::ECString> g_messageNamesById;
-extern StringMap<unsigned int, ECBase::ECString> g_messageIdsByName;
+extern StringMap<int, ECBase::ECString> g_messageIdsByName;
 
 // From src/Messaging/0x004D1FC0_Messages_EnsureMessageSuffix.cpp
 namespace Messages

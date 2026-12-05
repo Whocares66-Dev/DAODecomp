@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x004C5390..0x004C89D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "ECBase/ECList.h"
 #include "ECBase/ECString.h"
 #include "ECResMan/ResMan.h"
 #include "ECResMan/ResourceSource.h"
@@ -776,7 +777,9 @@ typedef StringMap<IndexedSourceList *, ECBase::ECString> SourceTypeMap;
 
 template __declspec(noinline) void std::list<IndexedSource *>::push_back(IndexedSource *const &);
 
-template <class T> typename ECBase::ECList<T>::Cursor ECBase::ECList<T>::Insert(const T &value, const Cursor &position)
+template <>
+inline __declspec(noinline) ECBase::ECList<IndexedSource *>::Cursor ECBase::ECList<IndexedSource *>::Insert(
+    IndexedSource *const &value, const Cursor &position)
 {
     Cursor inserted;
     if (position.second)
