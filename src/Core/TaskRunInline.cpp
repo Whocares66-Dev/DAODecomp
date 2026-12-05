@@ -15,6 +15,8 @@
 // COMDATs (0x00401CD0..0x00401D70) in this Bucket B /EHsc unit (83B vector deleting dtor).
 #include "gfx/GThreads.h"
 
+// FUNCTION: 0x00401CE0 GAcquireInterface::`vector deleting destructor'
+
 // FUNCTION: 0x00401D50 GEvent::`default constructor closure'
 
 // FUNCTION: 0x00401D70 GThread::`default constructor closure'
