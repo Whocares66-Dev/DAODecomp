@@ -10,6 +10,7 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "WStringMap.h"
 #include "Multithreading/SynchSafePointer.h"
+#pragma hdrstop
 
 namespace Renderer
 {

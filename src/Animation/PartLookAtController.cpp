@@ -4,6 +4,7 @@
 #include "Math/VectorUA4f.h"
 #include <math.h>
 #include "dao_vc8_intrin.h"
+#pragma hdrstop
 
 __forceinline void *operator new(unsigned int, Quaternion *p)
 {

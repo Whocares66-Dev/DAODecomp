@@ -51,6 +51,7 @@
 #include "AnimBase/TreeClipCache.h"
 #include <new>
 #include "Vec4Vector.h"
+#pragma hdrstop
 
 extern ECBase::ECString g_emptyString;
 

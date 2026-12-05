@@ -7,6 +7,7 @@
 #include "Renderer/IFBGenericSurfaceResource.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include <stddef.h>
+#pragma hdrstop
 
 namespace Renderer
 {

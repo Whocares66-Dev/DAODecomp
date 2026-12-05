@@ -7,6 +7,7 @@
 #include "D3DDriver/D3DVertexShader.h"
 #include "D3DDriver/ShaderConstantTable.h"
 #include <string.h>
+#pragma hdrstop
 
 // The exe expands the destructor inside the unit's loops over ShaderParameter ranges.
 inline D3DDriver::ShaderParameter::~ShaderParameter()

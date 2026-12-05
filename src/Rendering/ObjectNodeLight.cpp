@@ -7,6 +7,7 @@
 #include <string.h>
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
 #include "GraphicsStructures/ObjectNodeAmbientLight.h"
+#pragma hdrstop
 
 namespace Math
 {

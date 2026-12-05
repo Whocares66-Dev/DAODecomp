@@ -9,6 +9,7 @@
 #pragma pop_macro("max")
 #pragma pop_macro("min")
 #include <string.h>
+#pragma hdrstop
 
 namespace Physics
 {

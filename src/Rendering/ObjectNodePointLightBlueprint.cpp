@@ -12,6 +12,7 @@
 #include "WideStringStream.h"
 #include <intrin.h>
 #include "GraphicsStructures/ZeroVector4.h"
+#pragma hdrstop
 
 extern const unsigned int DAT_00AF046C;
 

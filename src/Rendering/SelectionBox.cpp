@@ -11,6 +11,7 @@
 #include "ECBase/ECDynArray.h"
 #include <vector>
 #include "GraphicsStructures/VertexElemEntry.h"
+#pragma hdrstop
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 

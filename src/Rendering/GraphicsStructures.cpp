@@ -43,6 +43,7 @@
 #include "XMLParser3000/ExpatParser.h"
 #include "Resources.h"
 #include "ECResMan.h"
+#pragma hdrstop
 
 int g_primitiveSegments;
 Graphics::GraphicsDriver *g_primitiveGraphicsDriver;

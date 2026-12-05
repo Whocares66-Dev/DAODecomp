@@ -5,6 +5,7 @@
 #include "ECBase/ECString.h"
 #include "D3DDriver/ShaderConstantTable.h"
 #include <string.h>
+#pragma hdrstop
 
 // FUNCTION: 0x0087A080
 unsigned int D3DDriver::ShaderConstantTable::GetRegisterCount(int a1, unsigned int a2, int a3, unsigned int a4)

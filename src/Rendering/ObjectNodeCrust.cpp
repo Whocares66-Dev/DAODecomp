@@ -11,6 +11,7 @@
 #include "Math/Vector3f.h"
 #include <xmmintrin.h>
 #include <math.h>
+#pragma hdrstop
 
 class AttachDependency
 {

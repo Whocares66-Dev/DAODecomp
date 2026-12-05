@@ -4,6 +4,7 @@
 #include "Renderer/RenderContext.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/PointUA4f.h"
+#pragma hdrstop
 
 extern Renderer::RenderContext g_viewState;
 

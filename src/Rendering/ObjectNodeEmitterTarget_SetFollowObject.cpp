@@ -5,6 +5,7 @@
 #include "GraphicsStructures/ObjectNodeEmitterTargetBlueprint.h"
 #include "GraphicsStructures/ObjectNodeEmitterTarget.h"
 #include "GraphicsStructures/Dependency.h"
+#pragma hdrstop
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

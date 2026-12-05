@@ -9,6 +9,7 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Math/Vector3.h"
 #include <math.h>
+#pragma hdrstop
 
 #undef far
 

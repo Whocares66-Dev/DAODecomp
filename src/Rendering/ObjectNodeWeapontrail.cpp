@@ -17,6 +17,7 @@
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
+#pragma hdrstop
 
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 

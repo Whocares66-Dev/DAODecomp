@@ -1,4 +1,5 @@
 #include "Animation/WeightTween.h"
+#pragma hdrstop
 
 __forceinline float Abs(float x)
 {

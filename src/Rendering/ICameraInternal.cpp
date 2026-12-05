@@ -8,6 +8,7 @@
 #include "Renderer/SubmissionQueueProgram.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Math/Vector3.h"
+#pragma hdrstop
 
 int g_lastProjectedScreenX;
 

@@ -8,6 +8,7 @@
 #include <intrin.h>
 #include <wchar.h>
 #include "Quaternion.h"
+#pragma hdrstop
 
 namespace
 {

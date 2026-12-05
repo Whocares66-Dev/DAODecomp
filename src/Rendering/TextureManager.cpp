@@ -25,6 +25,7 @@
 #include <ddraw.h>
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/LockedRect.h"
+#pragma hdrstop
 
 template <> void std::vector<void *>::push_back(void *const &);
 

@@ -13,6 +13,7 @@
 #include "Graphics/ISceneInstance.h"
 #include "VfxManager.h"
 #include "ILodRecycler.h"
+#pragma hdrstop
 
 __forceinline bool IsFlag1(const AnimModelLod *lod)
 {

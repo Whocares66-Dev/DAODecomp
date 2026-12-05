@@ -6,6 +6,7 @@
 #include "D3DDriver/D3DGraphicsDriver.h"
 #include "D3DDriver/D3DResetable.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
+#pragma hdrstop
 
 namespace ECMemory
 {

@@ -7,6 +7,7 @@
 #include "Math/Sphere.h"
 #include "Physics/MeshFootprint.h"
 #include "GraphicsStructures/ClothDescription.h"
+#pragma hdrstop
 namespace Physics
 {
 class __declspec(novtable) IPhysicsCloth;

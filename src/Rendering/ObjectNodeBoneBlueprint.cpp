@@ -3,6 +3,7 @@
 
 #include "GraphicsStructures/ObjectNodeBone.h"
 #include <new>
+#pragma hdrstop
 
 // FUNCTION: 0x005B08E0
 void GraphicsStructures::ObjectNodeBoneBlueprint::GetMemoryFootprint(int *a, int *b)

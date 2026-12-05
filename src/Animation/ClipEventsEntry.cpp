@@ -48,6 +48,7 @@
 #include "TintBlock.h"
 #include "AnimBase/TreeClipCache.h"
 #include <new>
+#pragma hdrstop
 
 extern ECBase::ECString g_emptyString;
 

@@ -24,6 +24,7 @@
 #include "Graphics/ISceneInstance.h"
 #include "Renderer/LightManagerDefault.h"
 #include "Renderer/EmitterManager.h"
+#pragma hdrstop
 
 namespace XMLParser2
 {

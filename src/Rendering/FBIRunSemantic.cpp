@@ -5,6 +5,7 @@
 #include "Renderer/FrameBufferEffects.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Renderer/FBIRunSemantic.h"
+#pragma hdrstop
 
 namespace Renderer
 {

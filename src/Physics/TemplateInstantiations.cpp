@@ -30,6 +30,7 @@
 #include "Math/Vector4f.h"
 #include "GeodesicSphere.h"
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 namespace Physics
 {

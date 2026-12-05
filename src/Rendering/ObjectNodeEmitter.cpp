@@ -59,6 +59,7 @@
 #include "GraphicsStructures/ObjectNode.h"
 #include "ClampedUnitFloat.h"
 #include "Rect.h"
+#pragma hdrstop
 
 // 0x0046C760, instantiated in Object.cpp.
 extern template __declspec(nothrow) void std::vector<GraphicsStructures::EmitterAttachmentShape>::_Tidy();

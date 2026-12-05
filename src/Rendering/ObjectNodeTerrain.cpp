@@ -7,6 +7,7 @@
 #include <new>
 #include "TexManager/TextureManager.h"
 #include "Graphics/GraphicsDriver.h"
+#pragma hdrstop
 
 extern int g_terrainMaskTextureCounter;
 

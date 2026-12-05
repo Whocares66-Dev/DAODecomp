@@ -16,6 +16,7 @@
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/Morph.h"
+#pragma hdrstop
 
 namespace std
 {

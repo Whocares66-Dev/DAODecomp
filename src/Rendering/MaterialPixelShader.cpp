@@ -5,6 +5,7 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/MaterialShader.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#pragma hdrstop
 
 namespace Graphics
 {

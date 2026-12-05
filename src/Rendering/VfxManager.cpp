@@ -19,6 +19,7 @@
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/CrustHookMap.h"
 #include <string.h>
+#pragma hdrstop
 
 // The event array inlines its destructor down to the stock vector's out-of-line
 // _Tidy.

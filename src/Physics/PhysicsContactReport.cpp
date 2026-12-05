@@ -4,6 +4,7 @@
 #define WIN32
 #endif
 #include <NxPhysics.h>
+#pragma hdrstop
 
 namespace Physics
 {

@@ -27,6 +27,7 @@
 #include "Renderer/FrameBufferEffects.h"
 #include "GraphicsStructures/Object.h"
 #include "ECBase/ECDynArray.h"
+#pragma hdrstop
 
 WStringMap<int> Graphics::MaterialSemantic::s_idsByName(-1);
 

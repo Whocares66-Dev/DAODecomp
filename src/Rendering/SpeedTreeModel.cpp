@@ -22,6 +22,7 @@
 #include "SpeedTree.h"
 #include <d3d9.h>
 #include <math.h>
+#pragma hdrstop
 
 namespace Math
 {

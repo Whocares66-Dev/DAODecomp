@@ -15,6 +15,7 @@
 #include <new>
 #include <stddef.h>
 #include <xmmintrin.h>
+#pragma hdrstop
 
 namespace Renderer
 {

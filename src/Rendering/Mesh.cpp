@@ -7,6 +7,7 @@
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 // FUNCTION: 0x00555280
 void GraphicsStructures::Mesh::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)

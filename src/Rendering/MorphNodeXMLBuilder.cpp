@@ -22,6 +22,7 @@
 #include "Math/VectorUA4f.h"
 #include "dao_vc8_intrin.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
+#pragma hdrstop
 
 __forceinline void StoreVector(float *out, const float &x, const float &y, const float &z)
 {

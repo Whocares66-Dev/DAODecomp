@@ -18,6 +18,7 @@
 #include "Math/Vector4f.h"
 #include "GameModeController.h"
 #include <math.h>
+#pragma hdrstop
 #pragma intrinsic(sqrt)
 
 static __forceinline float StoreCost(volatile float *out, float value)

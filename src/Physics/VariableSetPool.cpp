@@ -8,6 +8,7 @@
 #include "Physics/PhysicsNxActorVariableSet.h"
 #include "Physics/VariableSetPool.h"
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 namespace Physics
 {

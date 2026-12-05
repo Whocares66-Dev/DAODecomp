@@ -7,6 +7,7 @@
 #include "Graphics/MaterialVertexShader.h"
 #include "Resources.h"
 #include "WorldDatabase.h"
+#pragma hdrstop
 
 typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer;
 

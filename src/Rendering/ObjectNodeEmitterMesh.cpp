@@ -26,6 +26,7 @@
 #include "Graphics/MaterialPass.h"
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
+#pragma hdrstop
 
 // FUNCTION: 0x005832B0
 template <>

@@ -68,6 +68,7 @@
 #include "GraphicsStructures/MeshBuilderGFF.h"
 #include "GraphicsStructures/MeshBuilderXML2.h"
 #include "Resources.h"
+#pragma hdrstop
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

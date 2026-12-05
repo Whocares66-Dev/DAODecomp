@@ -12,6 +12,7 @@
 #include <stddef.h>
 #include <msxml.h>
 #include "Multithreading/SynchSafePointer.h"
+#pragma hdrstop
 
 namespace GraphicsStructures
 {

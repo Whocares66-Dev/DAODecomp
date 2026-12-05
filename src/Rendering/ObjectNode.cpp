@@ -22,6 +22,7 @@
 #include "GraphicsStructures/Morph.h"
 #include "dao_x87.h"
 #include "Math/SineFade.h"
+#pragma hdrstop
 
 static __forceinline double AbsSum2(float a, float b)
 {

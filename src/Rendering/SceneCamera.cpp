@@ -3,6 +3,7 @@
 #include "GraphicsStructures/SceneCamera.h"
 #include "Renderer/PerspectiveCamera.h"
 #include "Renderer/OrthogonalCamera.h"
+#pragma hdrstop
 // From src/Rendering/0x00537710_GraphicsStructures_SceneCamera_SetViewport.cpp
 // FUNCTION: 0x00537710
 void GraphicsStructures::SceneCamera::SetViewport(int x, int y, int width, int height)

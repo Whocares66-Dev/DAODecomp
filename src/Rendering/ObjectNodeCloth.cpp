@@ -43,6 +43,7 @@
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
+#pragma hdrstop
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

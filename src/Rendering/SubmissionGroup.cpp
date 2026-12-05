@@ -6,6 +6,7 @@
 #include "Renderer/SubmissionGroup.h"
 #include "Renderer/SQObject.h"
 #include "IRoomLayout.h"
+#pragma hdrstop
 
 // These dependencies are private to the group's implementation. Publishing
 // them conflicts with the queue program's matched string and array

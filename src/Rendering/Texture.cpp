@@ -5,6 +5,7 @@
 #include "Graphics/TextureInternal.h"
 #include "Graphics/GraphicsDriver.h"
 #include "TexManager/TextureManager.h"
+#pragma hdrstop
 
 namespace Graphics
 {

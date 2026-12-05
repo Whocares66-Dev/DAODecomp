@@ -14,6 +14,7 @@
 #include "Physics/ConvexShapePrototype.h"
 #include "Physics/MeshShapePrototype.h"
 #include "Physics/SphereShapePrototype.h"
+#pragma hdrstop
 
 __forceinline void *operator new(size_t, int *storage)
 {

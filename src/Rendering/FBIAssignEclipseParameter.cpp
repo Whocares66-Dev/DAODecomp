@@ -4,6 +4,7 @@
 #include "Renderer/FBIAssignEclipseParameter.h"
 #include "Renderer/FrameBufferFilter.h"
 #include "Renderer/FBIAssignVector4fFromResource.h"
+#pragma hdrstop
 
 // From
 // src/Rendering/0x0045D4E0_Renderer_FBIAssignEclipseParameter_FBIAssignEclipseParameter.cpp

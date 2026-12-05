@@ -1,5 +1,6 @@
 #include "MovementAnimController.h"
 #include "GdaTables.h"
+#pragma hdrstop
 
 namespace std
 {

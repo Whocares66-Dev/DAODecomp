@@ -19,6 +19,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
+#pragma hdrstop
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

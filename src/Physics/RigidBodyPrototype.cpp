@@ -13,6 +13,7 @@
 #include "Physics/ShapePrototype.h"
 #include "Physics/JointPrototype.h"
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 struct Vec3T
 {

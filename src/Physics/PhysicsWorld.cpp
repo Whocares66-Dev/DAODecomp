@@ -12,6 +12,7 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "ECBase/ECString.h"
 #include <limits>
+#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern const float DAT_00B2740C;

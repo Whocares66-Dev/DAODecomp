@@ -5,6 +5,7 @@
 #include "Renderer/RenderCommandProcessorTask.h"
 #include "D3DDriver/D3DPixelShader.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
+#pragma hdrstop
 
 template <class T> __forceinline T Read(Renderer::GraphicsCommandRing *r)
 {

@@ -12,6 +12,7 @@
 #include "Graphics/GraphicsDriver.h"
 #include "CSCommandHandler.h"
 #include <string.h>
+#pragma hdrstop
 #pragma function(memcpy)
 
 namespace Multithreading

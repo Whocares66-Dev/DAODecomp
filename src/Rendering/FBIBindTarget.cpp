@@ -11,6 +11,7 @@
 #include "Renderer/FBIBindTarget.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#pragma hdrstop
 
 inline void *operator new(unsigned, int *p)
 {

@@ -30,6 +30,7 @@
 #include <new>
 #include <string.h>
 #include <windows.h>
+#pragma hdrstop
 
 #pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)

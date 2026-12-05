@@ -146,6 +146,7 @@
 #include "Renderer/FBIBindBackBuffer.h"
 #include "Renderer/FBIBindTarget.h"
 #include "GraphicsStructures/ObjectNode.h"
+#pragma hdrstop
 
 namespace Gff4
 {

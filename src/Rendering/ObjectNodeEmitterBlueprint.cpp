@@ -22,6 +22,7 @@
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include <vector>
 #include "GraphicsStructures/EmitterSplatParameters.h"
+#pragma hdrstop
 
 extern const int DAT_00AF7EA0;
 

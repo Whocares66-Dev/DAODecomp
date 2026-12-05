@@ -10,6 +10,7 @@
 #include "Graphics/IRenderableNode.h"
 #include <vector>
 #include <algorithm>
+#pragma hdrstop
 
 // FUNCTION: 0x00466F10
 template <> void *ECBase::ECDynArray<Graphics::IRenderableNode *>::GetAt(unsigned int index)

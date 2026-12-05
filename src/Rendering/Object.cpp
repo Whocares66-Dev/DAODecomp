@@ -75,6 +75,7 @@
 #include "Math/Float4.h"
 #include "Math/PointUA4f.h"
 #include <stdlib.h>
+#pragma hdrstop
 
 // FUNCTION: 0x00ACF780 `dynamic initializer for 'ECBase::ECDynArray<Animation::BlendNode>::s_default''
 template <> Animation::BlendNode ECBase::ECDynArray<Animation::BlendNode>::s_default = Animation::BlendNode();

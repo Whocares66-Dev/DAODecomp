@@ -13,6 +13,7 @@
 #include "Gff4/ListReader.h"
 #include "Gff4/GenericRef.h"
 #include "Gff4/Field.h"
+#pragma hdrstop
 
 namespace GraphicsStructures
 {

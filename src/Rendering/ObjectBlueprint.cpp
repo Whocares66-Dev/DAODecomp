@@ -15,6 +15,7 @@
 #include "Math/Matrix4x4f.h"
 #include <algorithm>
 #include <functional>
+#pragma hdrstop
 
 extern "C" void _ReadWriteBarrier();
 

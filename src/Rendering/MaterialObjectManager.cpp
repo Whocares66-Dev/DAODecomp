@@ -8,6 +8,7 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
 #include "XMLParser2/IXMLParser.h"
+#pragma hdrstop
 
 typedef Graphics::MaterialObjectManager::Handle Handle;
 

@@ -4,6 +4,7 @@
 #include "Graphics/MaterialParameterNames.h"
 #include "Graphics/MaterialTechnique.h"
 #include "Multithreading/ScopedLock.h"
+#pragma hdrstop
 
 typedef StringMap<unsigned int, ECBase::ECString>::Map ParameterIdHash;
 typedef IdMap<ECBase::ECString, unsigned int>::Map ParameterNameHash;

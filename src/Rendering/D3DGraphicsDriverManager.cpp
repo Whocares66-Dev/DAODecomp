@@ -12,6 +12,7 @@
 #include <vector>
 #include <d3d9.h>
 #include "Graphics/GraphicsDriverManager.h"
+#pragma hdrstop
 
 using Graphics::DisplayModeEntry;
 

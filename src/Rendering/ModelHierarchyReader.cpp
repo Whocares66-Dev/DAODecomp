@@ -100,6 +100,7 @@
 #include "Renderer/FrameBufferStage.h"
 #include "Renderer/ShadowMaps.h"
 #include "Renderer/ShadowMaps/Partition.h"
+#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace GraphicsStructures

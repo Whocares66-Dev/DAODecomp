@@ -8,6 +8,7 @@
 #include <string.h>
 #include <wchar.h>
 #include <intrin.h>
+#pragma hdrstop
 
 template __declspec(noinline) void std::vector<Animation::AnimationTreeBuilder::Node>::resize(
     unsigned int, Animation::AnimationTreeBuilder::Node);

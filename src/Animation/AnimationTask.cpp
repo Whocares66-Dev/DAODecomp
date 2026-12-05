@@ -22,6 +22,7 @@
 #include <xmmintrin.h>
 #include "Animation/KeyTrack.h"
 #include "Quaternion.h"
+#pragma hdrstop
 
 namespace Animation
 {

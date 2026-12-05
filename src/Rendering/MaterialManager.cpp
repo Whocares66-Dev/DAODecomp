@@ -10,6 +10,7 @@
 #include "Graphics/MaterialBuilderXML2.h"
 #include "Resources.h"
 #include "XMLParser2/IXMLParser.h"
+#pragma hdrstop
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 

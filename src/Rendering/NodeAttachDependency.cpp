@@ -1,4 +1,5 @@
 #include "GraphicsStructures/NodeAttachDependency.h"
+#pragma hdrstop
 
 // From
 // src/Rendering/0x00542F20_GraphicsStructures_NodeAttachDependency_RemoveFromFollower.cpp

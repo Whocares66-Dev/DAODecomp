@@ -2,6 +2,7 @@
 #include "Animation/ModelAnimationNode.h"
 #include "Math/Float4.h"
 #include <xmmintrin.h>
+#pragma hdrstop
 
 typedef Animation::Animation AnimationController;
 

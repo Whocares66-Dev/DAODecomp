@@ -6,6 +6,7 @@
 #include "Physics/PhysicsActor.h"
 #include "Physics/PhysicsScene.h"
 #include <intrin.h>
+#pragma hdrstop
 
 namespace Physics
 {

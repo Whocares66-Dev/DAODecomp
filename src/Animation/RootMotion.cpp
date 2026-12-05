@@ -1,4 +1,5 @@
 #include "RootMotion.h"
+#pragma hdrstop
 
 __forceinline void *operator new(unsigned int, Quaternion *p)
 {

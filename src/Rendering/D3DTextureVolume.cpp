@@ -10,6 +10,7 @@
 #include "M2DA.h"
 #include "Gff4/StructReader.h"
 #include "D3DDriver/ScratchTextureKey.h"
+#pragma hdrstop
 
 typedef int(__stdcall *CreateCubeTextureFn)(IDirect3DDevice9 *self, unsigned edgeLength, unsigned levels,
                                             unsigned usage, unsigned format, unsigned pool,

@@ -21,6 +21,7 @@
 #include "ECBase/ECString.h"
 #include "Math/Float4.h"
 #include <vector>
+#pragma hdrstop
 
 namespace ECBase
 {

@@ -27,6 +27,7 @@
 #include "Graphics/TextureParameterMap.h"
 #include "Graphics/MaterialPassStateArray.h"
 #include "ECBase/ECDynArray.h"
+#pragma hdrstop
 
 typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
 

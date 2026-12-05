@@ -6,6 +6,7 @@
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Physics/PhysicsActor.h"
+#pragma hdrstop
 
 namespace Physics
 {
@@ -14,9 +15,8 @@ int __cdecl GetActorSoundMaterial(NxActor *actor);     // 0x0081C4F0
 int __cdecl GetActorRoomId(NxActor *actor);            // 0x0081C560
 unsigned int __cdecl GetActorObjectId(NxActor *actor); // 0x0081C970
 NxVec3 __cdecl ToNxVec3(const float *v);               // 0x00837A40
+Vector3f __cdecl ToNxVec3(const NxVec3 &v);            // folded with 0x00837A40
 } // namespace Physics
-
-#define FromNxVec3(v) (reinterpret_cast<Vector3f(__cdecl *)(const NxVec3 &)>(&Physics::ToNxVec3)(v))
 
 static __forceinline void SetRayHitPoint(Math::CollisionOutputParameter &out, const Vector3f &v)
 {
@@ -61,8 +61,8 @@ bool Physics::RaycastReportRay::onHit(const NxRaycastHit &hit)
             record->ownerSimulatable = value;
             record->writtenFields |= 8;
         }
-        SetRayHitPoint(*record, FromNxVec3(hit.worldImpact));
-        SetRayHitNormal(*record, FromNxVec3(hit.worldNormal));
+        SetRayHitPoint(*record, ToNxVec3(hit.worldImpact));
+        SetRayHitNormal(*record, ToNxVec3(hit.worldNormal));
         unsigned mask = hit.shape->getGroupsMask().bits0;
         record->collisionMask = mask;
         record->writtenFields |= 4;
