@@ -47,6 +47,7 @@
 #include "ECFileAccess/Aliases.h"
 #include "Renderer/MoviePlayerInternal.h"
 #include <windows.h>
+#pragma hdrstop
 
 namespace Graphics
 {

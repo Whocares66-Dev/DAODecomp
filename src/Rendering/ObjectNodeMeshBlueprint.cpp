@@ -25,6 +25,7 @@
 #include "GraphicsStructures/Morph.h"
 #include "GUI/HeadPreset.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#pragma hdrstop
 
 template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
 {

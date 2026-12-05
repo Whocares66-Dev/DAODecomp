@@ -1,6 +1,7 @@
 #include "Physics/MemoryStream.h"
 
 #include <string.h>
+#pragma hdrstop
 
 namespace Physics
 {

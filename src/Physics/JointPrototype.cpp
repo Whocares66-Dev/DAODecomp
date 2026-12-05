@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "Physics/D6Joint.h"
+#pragma hdrstop
 
 void __cdecl operator delete(void *) throw();
 

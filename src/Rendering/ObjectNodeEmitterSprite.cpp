@@ -31,6 +31,7 @@
 #include "Math/PointUA4f.h"
 #include "Graphics/Batch.h"
 #include "Graphics/IRenderableNode.h"
+#pragma hdrstop
 
 // no header yet for the D3DDriver free functions (0x00869F20)
 

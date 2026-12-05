@@ -34,6 +34,7 @@
 #include "MaterialObjectRef.h"
 #include "ResourceHandle.h"
 #include <new>
+#pragma hdrstop
 
 int g_terrainMaskTextureCounter;
 

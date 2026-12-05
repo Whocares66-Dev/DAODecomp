@@ -5,6 +5,7 @@
 #include "Animation/ModelAnimation.h"
 #include "GraphicsStructures/Object.h"
 #include <math.h>
+#pragma hdrstop
 
 using namespace Animation;
 

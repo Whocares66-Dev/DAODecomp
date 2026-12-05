@@ -57,6 +57,7 @@
 #include "Graphics/MaterialObjectBuilderXML2.h"
 #include "Resources.h"
 #include "Graphics/MaterialManager.h"
+#pragma hdrstop
 #undef Core
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);

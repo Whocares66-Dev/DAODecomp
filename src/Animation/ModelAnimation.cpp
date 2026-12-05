@@ -164,15 +164,29 @@ static __forceinline unsigned SweepEventCount(Gff4::ListReader *reader)
     return p ? *p : 0;
 }
 
+struct EventOutSlot
+{
+    void *ptr;
+};
+
+} // namespace
+
+static __forceinline void *__cdecl operator new(size_t, EventOutSlot slot) throw()
+{
+    return slot.ptr;
+}
+
+namespace
+{
+
 struct EventLookup
 {
     Gff4::StructReader reader;
     Gff4::TemplateView view;
-    // VC8 returns this aggregate through the caller's buffer and also returns its address in EAX.
-    Gff4::StructReader &GetElement(Gff4::ListReader &list, unsigned index)
+    __forceinline Gff4::StructReader &GetElement(Gff4::ListReader &list, unsigned index)
     {
-        typedef Gff4::StructReader *(Gff4::ListReader::*ReadElement)(Gff4::StructReader *, unsigned);
-        return *(list.*reinterpret_cast<ReadElement>(&Gff4::ListReader::GetStructElement))(&reader, index);
+        EventOutSlot slot = {&reader};
+        return *::new (slot) Gff4::StructReader(list.GetStructElement(index));
     }
 };
 

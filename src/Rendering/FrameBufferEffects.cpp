@@ -22,6 +22,7 @@
 #include "Multithreading/Mutex.h"
 #include "FixedArray.h"
 #include <string.h>
+#pragma hdrstop
 
 typedef std::map<ECBase::ECString, Multithreading::SynchSafePointer<int> > SharedTargetMap;
 

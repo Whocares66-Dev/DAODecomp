@@ -4,6 +4,7 @@
 #include "Renderer/FBICopyTargetToTarget.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Renderer/FBICopyBackbufferToTarget.h"
+#pragma hdrstop
 
 // From
 // src/Rendering/0x0045D6F0_Renderer_FBICopyTargetToTarget_FBICopyTargetToTarget.cpp

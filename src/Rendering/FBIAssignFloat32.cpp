@@ -4,6 +4,7 @@
 #include "Renderer/FBIAssignFloat32ToResource.h"
 #include "Renderer/FBIAssignFloat32.h"
 #include "Renderer/FrameBufferFilter.h"
+#pragma hdrstop
 
 // From
 // src/Rendering/0x0045D3C0_Renderer_FBIAssignFloat32ToResource_FBIAssignFloat32ToResource.cpp

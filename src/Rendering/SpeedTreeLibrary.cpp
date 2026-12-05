@@ -13,6 +13,7 @@
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Renderer/VertexStreamList.h"
+#pragma hdrstop
 
 extern ECBase::ECString g_emptyString;
 

@@ -19,6 +19,7 @@
 #include "Renderer/SOFBEffectEventTrigger.h"
 #include "Renderer/SubmissionQueueProgram.h"
 #include <new>
+#pragma hdrstop
 
 namespace Renderer
 {

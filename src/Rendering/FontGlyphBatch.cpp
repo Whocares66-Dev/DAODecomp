@@ -4,6 +4,7 @@
 #include "Graphics/GraphicsDriver.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
+#pragma hdrstop
 
 // FUNCTION: 0x0055CAC0
 GraphicsStructures::FontGlyphBatch::~FontGlyphBatch()

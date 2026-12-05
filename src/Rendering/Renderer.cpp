@@ -47,6 +47,7 @@
 #include "Renderer/FrameBufferEffects.h"
 #include <windows.h>
 #include <Renderer/FBEffectRequest.h>
+#pragma hdrstop
 #undef FindResource
 
 namespace SpeedTree

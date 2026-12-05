@@ -4,6 +4,7 @@
 #include "GraphicsStructures/ObjectNodeUsePoint.h"
 #include "GraphicsStructures/ObjectNodeBone.h"
 #include <new>
+#pragma hdrstop
 
 // From
 // src/Rendering/0x005B5CC0_GraphicsStructures_ObjectNodeUsePoint_GetMemoryFootprint.cpp

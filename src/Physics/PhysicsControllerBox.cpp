@@ -21,6 +21,7 @@
 #include <NxController.h>
 #pragma pop_macro("max")
 #pragma pop_macro("min")
+#pragma hdrstop
 
 namespace Physics
 {

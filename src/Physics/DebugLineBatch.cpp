@@ -12,6 +12,7 @@
 #include <windows.h>
 #include "Math/Vector4f.h"
 #include "dao_x87.h"
+#pragma hdrstop
 
 typedef void *(__thiscall *MapFn)(void *self, void *vb, unsigned offset, unsigned size, unsigned flags);
 

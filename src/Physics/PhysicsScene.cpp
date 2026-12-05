@@ -60,6 +60,7 @@
 #include "Gff4/StructReader.h"
 #include <Multithreading/ScopedLock.h>
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 extern "C" void _ReadWriteBarrier();
 
@@ -119,11 +120,27 @@ double *__cdecl ToNxExtendedVec3(double *out, const float *in);
 
 NxVec3 __cdecl ToNxVec3(const float *src);
 
+Vector3f __cdecl ToNxVec3(const NxVec3 &v);
+
 void *__cdecl ToNxQuat(void *out, void *in);
 
 } // namespace Physics
-#define FromNxVec3(v) (reinterpret_cast<Vector3f(__cdecl *)(const NxVec3 &)>(&Physics::ToNxVec3)(v))
-#define FromNxVec3Into(out, v) (reinterpret_cast<void(__cdecl *)(void *, const NxVec3 &)>(&Physics::ToNxVec3)(out, v))
+
+struct PhysicsVecOutSlot
+{
+    void *ptr;
+};
+
+static __forceinline void *__cdecl operator new(size_t, PhysicsVecOutSlot slot) throw()
+{
+    return slot.ptr;
+}
+
+static __forceinline void FromNxVec3Into(Math::Vector4f *out, const NxVec3 &v)
+{
+    PhysicsVecOutSlot slot = {out};
+    ::new (slot) Vector3f(Physics::ToNxVec3(v));
+}
 
 static __forceinline void SetHitPoint(Math::CollisionOutputParameter *out, const Vector3f &v)
 {
@@ -524,8 +541,8 @@ bool Physics::RaycastReportClosest::onHit(const NxRaycastHit &hit)
             rec->writtenFields |= 8;
             rec->ownerSimulatable = v;
         }
-        SetHitPoint(result, FromNxVec3(hit.worldImpact));
-        SetHitNormal(result, FromNxVec3(hit.worldNormal));
+        SetHitPoint(result, ToNxVec3(hit.worldImpact));
+        SetHitNormal(result, ToNxVec3(hit.worldNormal));
         Math::CollisionOutputParameter *rec;
         unsigned cv = hit.shape->getGroupsMask().bits0;
         rec = result;
@@ -615,8 +632,8 @@ bool Physics::PhysicsScene::RaycastActor(RaycastResult *out, void *object, const
                         if (hit.distance < best)
                         {
                             best = hit.distance;
-                            SetHitPoint(out, FromNxVec3(hit.worldImpact));
-                            SetHitNormal(out, FromNxVec3(hit.worldNormal));
+                            SetHitPoint(out, ToNxVec3(hit.worldImpact));
+                            SetHitNormal(out, ToNxVec3(hit.worldNormal));
                             unsigned group = shapes[i]->getGroupsMask().bits0;
                             out->writtenFields |= 4;
                             out->collisionMask = group;
@@ -1102,8 +1119,8 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
             record->writtenFields = 8;
         }
 
-        SetHitPoint(*record, FromNxVec3(hit.worldImpact));
-        SetHitNormal(*record, FromNxVec3(hit.worldNormal));
+        SetHitPoint(*record, ToNxVec3(hit.worldImpact));
+        SetHitNormal(*record, ToNxVec3(hit.worldNormal));
 
         record->collisionMask = hit.shape->getGroupsMask().bits0;
         record->writtenFields |= 4;
@@ -1172,7 +1189,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                             return a.x * b.x + a.y * b.y + a.z * b.z;
                         }
                     };
-                    dots[i] = Dot34::call(FromNxVec3(rayEnd - rayStart), v1.v) * sign;
+                    dots[i] = Dot34::call(ToNxVec3(rayEnd - rayStart), v1.v) * sign;
                 }
 
                 float maxVal = 0.0f;
@@ -1200,7 +1217,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                 float bestAngle = 45.0f;
 
                 // Test the three edges incident to the selected corner.
-                Vector3f hitDirNorm = Vector3::Normalized(FromNxVec3(hit.worldImpact - rayStart));
+                Vector3f hitDirNorm = Vector3::Normalized(ToNxVec3(hit.worldImpact - rayStart));
 
                 unsigned int startIdx = bestIdx * 3;
                 unsigned int endIdx = startIdx + 3;
@@ -1216,7 +1233,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                     if (u >= 0.0f && u <= 1.0f)
                     {
                         NxVec3 edgePt = bestCorner + edge * u;
-                        maxVal = Vector3::AngleBetweenUnitDegrees(&Vector3::Normalized(FromNxVec3(edgePt - rayStart)),
+                        maxVal = Vector3::AngleBetweenUnitDegrees(&Vector3::Normalized(ToNxVec3(edgePt - rayStart)),
                                                                   &hitDirNorm);
                         if (maxVal < bestAngle)
                             bestAngle = maxVal;
@@ -2316,8 +2333,8 @@ bool Physics::PhysicsScene::RaycastClosestSegment(RaycastResult *out, const floa
     PopFilter();
     if (shape && hit.distance < len)
     {
-        SetHitPoint(out, FromNxVec3(hit.worldImpact));
-        SetHitNormal(out, FromNxVec3(hit.worldNormal));
+        SetHitPoint(out, ToNxVec3(hit.worldImpact));
+        SetHitNormal(out, ToNxVec3(hit.worldNormal));
         unsigned group = shape->getGroupsMask().bits0;
         out->writtenFields |= 4;
         out->collisionMask = group;
@@ -2458,8 +2475,8 @@ bool Physics::PhysicsScene::RaycastClosestRay(RaycastResult *out, const float *o
     PopFilter();
     if (shape != 0)
     {
-        SetHitPoint(out, FromNxVec3(hit.worldImpact));
-        SetHitNormal(out, FromNxVec3(hit.worldNormal));
+        SetHitPoint(out, ToNxVec3(hit.worldImpact));
+        SetHitNormal(out, ToNxVec3(hit.worldNormal));
         unsigned group = shape->getGroupsMask().bits0;
         out->writtenFields |= 4;
         out->collisionMask = group;
@@ -2732,8 +2749,8 @@ bool Physics::PhysicsScene::SweepCapsule(void *hitsPtr, const float *startPtr, c
                 e.ownerSimulatable = owner->GetOwnerSimulatable();
                 e.writtenFields |= 8;
             }
-            SetHitPoint(&e, FromNxVec3(begin->point));
-            SetHitNormal(&e, FromNxVec3(begin->normal));
+            SetHitPoint(&e, ToNxVec3(begin->point));
+            SetHitNormal(&e, ToNxVec3(begin->normal));
             e.collisionMask = mask;
             e.writtenFields |= 4;
             e.objectId = GetActorObjectId(actor);
@@ -2823,8 +2840,8 @@ bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const
                 e.ownerSimulatable = owner->GetOwnerSimulatable();
                 e.writtenFields |= 8;
             }
-            SetHitPoint(&e, FromNxVec3(begin->point));
-            SetHitNormal(&e, FromNxVec3(begin->normal));
+            SetHitPoint(&e, ToNxVec3(begin->point));
+            SetHitNormal(&e, ToNxVec3(begin->normal));
             e.collisionMask = mask;
             e.writtenFields |= 4;
             e.objectId = GetActorObjectId(actor);

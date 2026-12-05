@@ -18,6 +18,7 @@
 #include <ctype.h>
 #include "WideStringStream.h"
 #include <stddef.h>
+#pragma hdrstop
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 

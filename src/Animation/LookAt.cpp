@@ -16,6 +16,7 @@
 #include "LookAt/PartConfig.h"
 #include "CRules.h"
 #include "PartLookAtController.h"
+#pragma hdrstop
 
 extern CRules *g_rules;
 

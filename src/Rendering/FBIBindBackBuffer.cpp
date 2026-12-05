@@ -4,6 +4,7 @@
 #include "Graphics/RenderTarget.h"
 #include "D3DDriver/D3DViewport.h"
 #include "Renderer/FrameBufferEffects.h"
+#pragma hdrstop
 
 float Renderer::FrameBufferEffects::s_viewportScaleX = 1.0f;
 float Renderer::FrameBufferEffects::s_viewportScaleY = 1.0f;

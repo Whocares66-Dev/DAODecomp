@@ -41,6 +41,7 @@
 #include "Physics/PhysicsNxActorVariableSet.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/JointPrototype.h"
+#pragma hdrstop
 
 // The records are built in place without an unwind entry (no matching placement
 // delete): the exe's setters call the constructor on operator new's result with

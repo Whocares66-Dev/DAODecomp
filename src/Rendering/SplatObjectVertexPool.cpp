@@ -10,6 +10,7 @@
 #include "GraphicsStructures/VertexPool.h"
 #include "dao_x87.h"
 #include <string.h>
+#pragma hdrstop
 
 typedef std::map<unsigned int, void *> SplatSlotMap;
 

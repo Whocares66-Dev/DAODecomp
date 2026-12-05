@@ -13,6 +13,7 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "Math/Sphere.h"
 #include "Graphics/ISceneInstance.h"
+#pragma hdrstop
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

@@ -13,6 +13,7 @@
 #include <xmmintrin.h>
 #include <math.h>
 #include "ECBase/ECString.h"
+#pragma hdrstop
 
 // FUNCTION: 0x00568C70
 void GraphicsStructures::ObjectAttachDependency::GetMemoryFootprint(int *total, int *other)

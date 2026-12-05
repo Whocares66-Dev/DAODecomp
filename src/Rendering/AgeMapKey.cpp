@@ -44,6 +44,7 @@
 #include "GraphicsStructures/SpawnVolume.h"
 #include <vector>
 #include "GraphicsStructures/Array.h"
+#pragma hdrstop
 
 namespace GraphicsStructures
 {

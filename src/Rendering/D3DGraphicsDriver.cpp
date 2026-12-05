@@ -41,6 +41,7 @@
 #include <new>
 #include <string.h>
 #include <windows.h>
+#pragma hdrstop
 
 extern CClientOptions *g_ClientOptions;
 

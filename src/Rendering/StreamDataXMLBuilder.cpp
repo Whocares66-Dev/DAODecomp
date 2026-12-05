@@ -9,6 +9,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECStringHashParams.h"
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
+#pragma hdrstop
 
 template <> std::wistream &std::wistream::get(wchar_t &ch);
 

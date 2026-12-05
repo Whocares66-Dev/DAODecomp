@@ -18,6 +18,7 @@
 #include "Physics/IPhysicsScene.h"
 #include "Physics/PhysicsActor.h"
 #include "Physics/PhysicsParticleActor.h"
+#pragma hdrstop
 
 namespace GraphicsStructures
 {

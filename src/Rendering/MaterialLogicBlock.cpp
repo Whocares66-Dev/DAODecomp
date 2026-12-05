@@ -2,6 +2,7 @@
 #include "Graphics/MaterialTechnique.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
+#pragma hdrstop
 
 extern int g_graphicsDetailLevel;
 

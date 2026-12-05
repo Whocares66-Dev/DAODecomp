@@ -10,6 +10,7 @@
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "GraphicsStructures/ConstructLightmapForExistingModelTask.h"
 #include "GraphicsStructures/ConstructMorphMergeObjectTask.h"
+#pragma hdrstop
 
 template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
 {

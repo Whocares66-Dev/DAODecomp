@@ -11,6 +11,7 @@
 #include "Math/Float4.h"
 #include "Math/Vector3.h"
 #include "Quaternion.h"
+#pragma hdrstop
 
 // FUNCTION: 0x00553F40
 GraphicsStructures::PhysicsSpriteParticle::PhysicsSpriteParticle()

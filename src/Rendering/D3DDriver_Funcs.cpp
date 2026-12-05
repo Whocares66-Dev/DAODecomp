@@ -10,6 +10,7 @@
 #include "D3DDriver/D3DTextureVolume.h"
 #include "Graphics/RenderTarget.h"
 #include <math.h>
+#pragma hdrstop
 
 // From src/Rendering/0x00865230_D3DDriver_GetFormatColorBits.cpp
 

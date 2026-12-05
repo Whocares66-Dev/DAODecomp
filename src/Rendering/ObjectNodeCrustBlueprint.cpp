@@ -9,6 +9,7 @@
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/Dependency.h"
 #include "Math/Matrix4x4f.h"
+#pragma hdrstop
 
 class AttachDependency
 {

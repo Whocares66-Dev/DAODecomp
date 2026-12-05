@@ -1,4 +1,5 @@
 #include "Renderer/OrthogonalCamera.h"
+#pragma hdrstop
 
 // From src/Rendering/0x00A25240_Renderer_OrthogonalCamera_OrthogonalCamera.cpp
 // FUNCTION: 0x00A25240

@@ -16,6 +16,7 @@
 #include <intrin.h>
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
+#pragma hdrstop
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

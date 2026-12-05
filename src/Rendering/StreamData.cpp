@@ -5,6 +5,7 @@
 #include "GraphicsStructures/XMLToGff4Converter.h"
 #include "WideStringStream.h"
 #include <istream>
+#pragma hdrstop
 
 namespace ECBase
 {

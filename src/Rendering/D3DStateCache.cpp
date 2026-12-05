@@ -2,6 +2,7 @@
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DStateCache.h"
 #include <stddef.h>
+#pragma hdrstop
 
 void __cdecl _invalid_parameter_noinfo();
 

@@ -13,6 +13,7 @@
 #include "CRules.h"
 #include "SoundEventInstance.h"
 #include "VisualEffectCache.h"
+#pragma hdrstop
 
 extern CRules *g_rules;
 

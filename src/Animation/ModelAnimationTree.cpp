@@ -20,6 +20,7 @@
 #include <string.h>
 #include <vector>
 #include "dao_vc8_intrin.h"
+#pragma hdrstop
 #pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)
 

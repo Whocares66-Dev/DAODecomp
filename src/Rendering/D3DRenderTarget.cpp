@@ -14,6 +14,7 @@
 #include "Renderer/IUmbraRenderer.h"
 #include <d3d9.h>
 #include <d3dx9tex.h>
+#pragma hdrstop
 
 __forceinline Graphics::RenderTarget::~RenderTarget()
 {

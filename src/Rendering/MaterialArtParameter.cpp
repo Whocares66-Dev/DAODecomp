@@ -29,6 +29,7 @@
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector4f.h"
 #include "Multithreading/SynchSafePointer.h"
+#pragma hdrstop
 
 namespace Graphics
 {

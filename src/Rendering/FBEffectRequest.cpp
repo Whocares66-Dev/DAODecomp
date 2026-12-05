@@ -76,6 +76,7 @@
 #include "Physics/PhysicsManager.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
 #include "Math/VectorUA4f.h"
+#pragma hdrstop
 
 extern int g_graphicsDetailLevel;
 

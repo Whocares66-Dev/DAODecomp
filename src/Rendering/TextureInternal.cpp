@@ -13,6 +13,7 @@
 #include "ECBase/ECString.h"
 #include "Multithreading/Mutex.h"
 #include <new>
+#pragma hdrstop
 
 int Graphics::TextureInternal::s_totalTextureBytes;
 

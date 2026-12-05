@@ -14,6 +14,7 @@
 #include "Graphics/IBaseObject.h"
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/ObjectNode.h"
+#pragma hdrstop
 
 __forceinline void *operator new(unsigned int, Quaternion *p)
 {

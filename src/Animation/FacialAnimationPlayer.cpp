@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <xmmintrin.h>
+#pragma hdrstop
 
 namespace
 {

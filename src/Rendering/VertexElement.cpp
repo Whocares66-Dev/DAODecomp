@@ -3,6 +3,7 @@
 
 #include "GraphicsStructures/VertexElement.h"
 #include "ECBase/ECDynArray.h"
+#pragma hdrstop
 
 typedef ECBase::ECDynArray<unsigned int> StreamIndices;
 

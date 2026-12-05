@@ -43,6 +43,7 @@
 #include "Graphics/TemplateShaderParam.h"
 #include "Graphics/MaterialLogicBlock.h"
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 namespace Math
 {

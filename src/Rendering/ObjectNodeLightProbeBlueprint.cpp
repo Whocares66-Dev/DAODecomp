@@ -9,6 +9,7 @@
 #include <intrin.h>
 #include <new>
 #include "GraphicsStructures/ZeroVector4.h"
+#pragma hdrstop
 
 extern const unsigned int DAT_00AF046C;
 

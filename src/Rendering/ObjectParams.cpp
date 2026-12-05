@@ -62,6 +62,7 @@
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "GraphicsStructures/ObjectParams.h"
 #include "GraphicsStructures/ConstructMergeObjectTask.h"
+#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace GraphicsStructures

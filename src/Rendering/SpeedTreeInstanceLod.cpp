@@ -10,6 +10,7 @@
 #include "Graphics/IRenderableNode.h"
 #include "CSpeedWind.h"
 #include "Eclipse/IGraphicsInternal.h"
+#pragma hdrstop
 
 extern float g_treeLodDistances;
 

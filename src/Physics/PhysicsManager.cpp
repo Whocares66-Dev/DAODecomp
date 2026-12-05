@@ -32,6 +32,7 @@
 #include "GeodesicSphere.h"
 #include <math.h>
 #include <xmmintrin.h>
+#pragma hdrstop
 
 namespace Console
 {

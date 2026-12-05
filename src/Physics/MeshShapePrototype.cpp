@@ -3,6 +3,7 @@
 
 #include "Physics/MeshShapePrototype.h"
 #include "Physics/MemoryStream.h"
+#pragma hdrstop
 
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 

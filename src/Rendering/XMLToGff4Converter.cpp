@@ -43,6 +43,7 @@
 #include "Math/Vector3f.h"
 #include "WideStringStream.h"
 #include "ECBase/ECString.h"
+#pragma hdrstop
 #pragma intrinsic(_ReadWriteBarrier)
 
 ECBase::ECString g_emptyString;

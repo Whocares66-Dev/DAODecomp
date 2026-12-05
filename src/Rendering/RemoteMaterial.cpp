@@ -1,4 +1,5 @@
 #include "GraphicsStructures/RemoteMaterial.h"
+#pragma hdrstop
 
 // From
 // src/Rendering/0x00542630_GraphicsStructures_RemoteMaterial_GetChannelField.cpp

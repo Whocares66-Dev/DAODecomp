@@ -13,6 +13,7 @@
 #include <istream>
 #include <utility>
 #include <vector>
+#pragma hdrstop
 
 namespace ECBase
 {

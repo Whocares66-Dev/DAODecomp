@@ -12,6 +12,7 @@
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsWorld.h"
 #include "Physics/PhysicsManager.h"
+#pragma hdrstop
 
 // out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the
 // list clear)

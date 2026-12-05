@@ -44,6 +44,7 @@
 #include "Physics/PhysicsNxActorVariableSet.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/JointPrototype.h"
+#pragma hdrstop
 
 // The records are built in place without an unwind entry (no matching placement
 // delete): the exe's setters call the constructor on operator new's result with
@@ -584,3 +585,13 @@ void EC::WDObject::SetId(unsigned int id)
 void EC::WDObject::vf00()
 {
 }
+
+namespace Physics
+{
+// Overload returning Vector3f (FromNxVec3): identical 25-byte body to Physics::ToNxVec3(const float *) (0x00837A40)
+// so /OPT:ICF folds them together.
+Vector3f __cdecl ToNxVec3(const NxVec3 &v)
+{
+    return Vector3f(v.x, v.y, v.z);
+}
+} // namespace Physics

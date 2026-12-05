@@ -5,6 +5,7 @@
 #include "WideStringStream.h"
 #include "Graphics/Material.h"
 #include "Graphics/MaterialObject.h"
+#pragma hdrstop
 
 int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 extern "C"

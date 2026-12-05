@@ -17,6 +17,7 @@
 #include "Renderer/SQObject.h"
 #include "Renderer/SubmissionGroup.h"
 #include "IRoomLayout.h"
+#pragma hdrstop
 
 static __forceinline int SubmissionGroupCount(Renderer::SubmissionGroupList *l)
 {

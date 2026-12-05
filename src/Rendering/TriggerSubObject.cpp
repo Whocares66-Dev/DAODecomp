@@ -1,6 +1,7 @@
 #include <intrin.h>
 #include <string.h>
 #include "GraphicsStructures/TriggerSubObject.h"
+#pragma hdrstop
 
 __forceinline void LoadVector3(Math::Vector4f &v, const void *p)
 {

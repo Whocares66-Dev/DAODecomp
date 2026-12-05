@@ -13,6 +13,7 @@
 #include <string.h>
 #include <xmmintrin.h>
 #include <vector>
+#pragma hdrstop
 
 // Literal temporaries use integer storage to preserve VC8's original /GS
 // classification.

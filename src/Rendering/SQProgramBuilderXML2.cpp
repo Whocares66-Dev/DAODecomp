@@ -4,6 +4,7 @@
 #include "XMLParser2/IXMLParser.h"
 #include "XMLParser2/XMLBuilderBase.h"
 #include "Renderer/SubmissionQueueProgram.h"
+#pragma hdrstop
 
 extern ECBase::ECString g_emptyString;
 template __declspec(noinline) std::pair<std::list<int>::iterator, bool>::pair();

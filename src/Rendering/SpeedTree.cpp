@@ -30,6 +30,7 @@
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Renderer/VertexStreamList.h"
 #include "CSpeedWind.h"
+#pragma hdrstop
 
 extern ECSpeedTreeAllocator g_speedTreeAllocator;
 

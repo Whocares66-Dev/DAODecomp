@@ -28,6 +28,7 @@
 #include <xmmintrin.h>
 #include <string.h>
 #include <vector>
+#pragma hdrstop
 
 float RandomUnitFloat();
 

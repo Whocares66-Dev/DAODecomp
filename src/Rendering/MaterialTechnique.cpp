@@ -10,6 +10,7 @@
 #include "Graphics/MaterialEffectPass.h"
 #include "Graphics/MaterialLogicBlock.h"
 #include <stddef.h>
+#pragma hdrstop
 
 namespace std
 {

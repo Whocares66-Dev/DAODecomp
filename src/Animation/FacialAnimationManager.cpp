@@ -18,6 +18,7 @@
 #include "OC3Ent/Face/FxAnimSet.h"
 #include "OC3Ent/Face/FxMemoryAllocationPolicy.h"
 #include "ECBase/ECDynArrayOps.h"
+#pragma hdrstop
 
 extern const unsigned int DAT_00AF046C;
 

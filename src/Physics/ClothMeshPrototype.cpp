@@ -1,4 +1,5 @@
 #include "Physics/ClothMeshPrototype.h"
+#pragma hdrstop
 
 // From src/Physics/0x00597B00_Physics_ClothMeshPrototype_GetMemoryFootprint.cpp
 // FUNCTION: 0x00597B00
