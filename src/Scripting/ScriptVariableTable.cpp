@@ -1265,7 +1265,7 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
             elem.block = 0;
             elem.blockOffset = 0;
             elem.offset = 0;
-            ECBase::ECDynArray<std::pair<int, int> > missing(0);
+            ECBase::ECDynArray<std::pair<unsigned int, unsigned int> > missing(0);
             unsigned int slot = 0;
             ECBase::ECDynArray<ScriptVariable> *cell = byType;
             do
@@ -1300,9 +1300,9 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                                 }
                             }
                             {
-                                std::pair<int, int> p;
-                                p.first = static_cast<int>(slot);
-                                p.second = static_cast<int>(idx);
+                                std::pair<unsigned int, unsigned int> p;
+                                p.first = slot;
+                                p.second = idx;
                                 missing.push_back(p);
                             }
                         }
@@ -1320,7 +1320,7 @@ void ScriptVariableTable::WriteToSaveFixedList(Gff4::BlockRef *saveStruct)
                 list.ResizeList(base + extra);
                 for (unsigned int i = 0; i < extra; ++i)
                 {
-                    std::pair<int, int> p = DynArrayGet(missing, i);
+                    std::pair<unsigned int, unsigned int> p = DynArrayGet(missing, i);
                     key = DynArrayGet(byType[p.first], p.second);
                     Gff4::BlockRef tmp;
                     elem = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&tmp, base + i));
