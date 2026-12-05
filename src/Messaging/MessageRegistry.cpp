@@ -7,6 +7,7 @@
 #include "MessageRegistry.h"
 
 template <> void std::vector<RegistryHandler *>::resize(size_type);
+template <> std::vector<std::vector<RegistryHandler *> >::vector(size_type);
 
 MessageRegistry *g_messageRegistry;
 
@@ -208,4 +209,32 @@ MessageRegistry::Row MessageRegistry::s_defaultRow;
 template <> inline __declspec(noinline) void std::vector<RegistryHandler *>::resize(size_type _Newsize)
 {
     resize(_Newsize, value_type());
+}
+
+namespace
+{
+struct RowVectorTag
+{
+};
+
+struct RowVectorInit : std::vector<RegistrySlots>
+{
+    static void *operator new(size_t, void *p, RowVectorTag *)
+    {
+        return p;
+    }
+    __forceinline explicit RowVectorInit(unsigned int count)
+    {
+        if (count > 0)
+        {
+            resize(count, RegistrySlots(0));
+        }
+    }
+};
+} // namespace
+
+template <> inline __declspec(noinline) std::vector<std::vector<RegistryHandler *> >::vector(size_type _Count)
+{
+    __assume(this != 0);
+    new (this, static_cast<RowVectorTag *>(0)) RowVectorInit(_Count);
 }

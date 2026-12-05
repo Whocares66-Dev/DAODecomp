@@ -513,7 +513,8 @@ void CreatureAbilities::RemoveAbility(int abilityId, int type, void *tag)
 
 static __declspec(noinline) void __fastcall EraseQuickslot(QuickbarMap *bar, void *, const int &key)
 {
-    QuickbarMap::Tree::iterator it = bar->entries.find(key);
+    QuickbarMap::Tree::iterator it;
+    it = bar->entries.find(key);
     if (it != bar->entries.end())
     {
         delete it->second;
