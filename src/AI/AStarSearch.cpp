@@ -12,8 +12,13 @@ typedef ECBase::ECHashMap<unsigned, Pathfinding::AStarSearch::Node> AStarNodeMap
 typedef AStarNodeMap::Base::_Mybase AStarHash;
 
 typedef AStarNodeMap::Base AStarNodeTable;
+typedef stdext::_Hmap_traits<unsigned, Pathfinding::AStarSearch::Node, AStarNodeTable::key_compare,
+                             AStarNodeTable::allocator_type, false>
+    AStarNodeTraits;
 
-template __declspec(noinline) AStarNodeTable::hash_map(const key_compare &, const allocator_type &);
+template <> __forceinline AStarNodeTraits::_Hmap_traits(const key_compare &)
+{
+}
 
 template <>
 __forceinline AStarNodeMap::ECHashMap(const unsigned &key, const Pathfinding::AStarSearch::Node &value)
@@ -159,6 +164,7 @@ void Pathfinding::AStarSearch::HeapSiftDown(unsigned short index)
     }
 }
 
+// FUNCTION: 0x00A52620 stdext::_Hash<Pathfinding::AStarSearch::Node>::_Hash
 // FUNCTION: 0x00A53020
 Pathfinding::AStarSearch::AStarSearch() : nodes(0, CopyAStarNode(DefaultAStarNode()))
 {

@@ -72,7 +72,7 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {
-    this->reserve(this->size() + other->size());
+    this->reserve(this->InlineSize() + other->InlineSize());
     this->insert(this->end(), other->begin(), other->end());
 }
 
@@ -728,11 +728,11 @@ int CCCreatureStats::CountAbilities(unsigned int type, int guiType)
 
     if (guiType == 0)
     {
-        AbilityList *list = (AbilityList *)GetAbilityVector(type);
+        AbilityList *list = (AbilityList *)GetAbilityList(type);
         return list->InlineSize();
     }
 
-    AbilityList &list = *(AbilityList *)GetAbilityVector(type);
+    AbilityList &list = *(AbilityList *)GetAbilityList(type);
     for (unsigned int i = 0; i < list.size(); ++i)
     {
         Ability *record = GuiAbilityRecords::Find(list[i]);
@@ -1892,12 +1892,12 @@ bool CCCreatureStats::GetAbilityList(AbilityList *out, unsigned int type, int on
     {
         if (type - 1 >= 4)
             return false;
-        out->append((const AbilityList *)GetAbilityVector(type));
+        out->append((const AbilityList *)GetAbilityList(type));
     }
     else
     {
         for (unsigned int t = 1; t <= 3; ++t)
-            out->append((const AbilityList *)GetAbilityVector(t));
+            out->append((const AbilityList *)GetAbilityList(t));
     }
 
     if (onlyCooling)
@@ -2319,7 +2319,7 @@ void CCCreatureStats::AddAbility(unsigned int ability, int unused, unsigned int 
         else
         {
             int vecType = GetAbilityType(ab, abilityType);
-            ECBase::ECDynArray<unsigned int> *vec = (ECBase::ECDynArray<unsigned int> *)GetAbilityVector(vecType);
+            ECBase::ECDynArray<unsigned int> *vec = (ECBase::ECDynArray<unsigned int> *)GetAbilityList(vecType);
             vec->FindOrAppend(ability);
             CCCreature *cr = creature;
             unsigned int v = cr->CGameObject_data.Get();
@@ -2481,7 +2481,7 @@ void CCCreatureStats::RemoveAbility(unsigned int ability, int type, ECBase::ECSt
                     s = *tag;
                 Cooldowns()->Remove(ab, &s);
                 ECBase::ECDynArray<unsigned int> *vec =
-                    (ECBase::ECDynArray<unsigned int> *)GetAbilityVector(GetAbilityType(ab, abilityType));
+                    (ECBase::ECDynArray<unsigned int> *)GetAbilityList(GetAbilityType(ab, abilityType));
                 vec->RemoveValue(ability);
                 CCCreature *cr = creature;
                 unsigned int v = cr->CGameObject_data.Get();
@@ -2543,7 +2543,7 @@ void CCCreatureStats::ForScript_CharGen_ClearAbilityList(unsigned int param)
         if (i != 4)
         {
             ECBase::ECDynArray<unsigned int> *abilities =
-                static_cast<ECBase::ECDynArray<unsigned int> *>(GetAbilityVector(i));
+                static_cast<ECBase::ECDynArray<unsigned int> *>(GetAbilityList(i));
             while (abilities->size() > 0)
                 RemoveAbility((*abilities)[0], i, 0, 1);
         }

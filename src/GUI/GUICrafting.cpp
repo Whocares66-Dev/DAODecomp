@@ -65,7 +65,10 @@ extern CRules *g_rules;
 
 // out of line in the exe (folded bodies 0x00640330 and 0x005DE880); OnShow's
 // frame matches only with size's body in this unit
-template __declspec(noinline) bool std::vector<SmartData::Attribute<int> >::empty() const;
+template <> __declspec(noinline) inline bool std::vector<SmartData::Attribute<int> >::empty() const
+{
+    return (_Myfirst == 0 ? 0 : (size_type)(_Mylast - _Myfirst)) == 0;
+}
 
 template <>
 __declspec(noinline) inline std::vector<SmartData::Attribute<int> >::size_type std::vector<

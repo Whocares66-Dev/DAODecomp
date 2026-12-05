@@ -18,8 +18,8 @@ template <> ShaderPointer &ShaderPointer::operator=(const ShaderPointer &other)
     {
         if (target != 0)
         {
-            dynamic_cast<Multithreading::SynchSafePointerListBase &>(*target).RemoveHolder(
-                reinterpret_cast<unsigned int>(this), weak);
+            static_cast<Graphics::MaterialVertexShader *>(target)->RemoveHolder(reinterpret_cast<unsigned int>(this),
+                                                                                weak);
         }
         target = other.target;
         // A byte-sized volatile store also keeps VC8's loader argument in its
@@ -28,7 +28,7 @@ template <> ShaderPointer &ShaderPointer::operator=(const ShaderPointer &other)
         weakFlag = other.weak;
         if (target != 0)
         {
-            dynamic_cast<Multithreading::SynchSafePointerListBase &>(*target).AddHolder(this, weak);
+            static_cast<Graphics::MaterialVertexShader *>(target)->AddHolder(this, weak);
         }
     }
     return *this;

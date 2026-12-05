@@ -26,9 +26,8 @@ template ptrdiff_t GFxStringHash<UInt>::container::find_index_core<GFxString::No
 // FUNCTION: 0x00918E70 std::ghash_set<GFxString,GFxResourceHandle>::clear
 template void ResourceNameSet::clear();
 
-// FUNCTION: 0x00918F60 std::ghash_set<GFxString,GFxResourceHandle>::find
-template ResourceNameSet::iterator ResourceNameSet::find<ResourceNameNode::node_ref>(
-    const ResourceNameNode::node_ref &);
+// FUNCTION: 0x00918F60 std::ghash_set<GFxString,GFxResourceHandle>::find_alt<GFxString::NoCaseKey>
+template ResourceNameSet::iterator ResourceNameSet::find_alt<GFxString::NoCaseKey>(const GFxString::NoCaseKey &);
 
 // FUNCTION: 0x00919010 std::ghash_set<GFxString,unsigned int>::find_alt<GFxString::NoCaseKey>
 template GFxStringHash<UInt>::container::iterator GFxStringHash<UInt>::container::find_alt<GFxString::NoCaseKey>(
