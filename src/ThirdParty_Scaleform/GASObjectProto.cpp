@@ -216,9 +216,6 @@ GASObjectCtorFunction::GASObjectCtorFunction(GASStringContext *psc) : GASCFuncti
 
 // FUNCTION: 0x0099D700 GASPrototype<GASObject,GASEnvironment>::InitFunctionMembers
 
-const GASNameFunction g_gasFunctionProtoFunctionTable[] = {
-    {"apply", &GASFunctionProto::Apply}, {"call", &GASFunctionProto::Call}, {0, 0}};
-
 // FUNCTION: 0x0099DC30
 template <>
 GASPrototype<GASObject>::GASPrototype(GASStringContext *psc, GASObject *pprototype)

@@ -4,7 +4,8 @@
 #include "gfx/GFxCharacter.h"
 #include "gfx/GFxArray.h"
 
-extern const GASNameFunction g_gasFunctionProtoFunctionTable[];
+extern const GASNameFunction g_gasFunctionProtoFunctionTable[] = {
+    {"apply", &GASFunctionProto::Apply}, {"call", &GASFunctionProto::Call}, {0, 0}};
 
 template <> GASPrototype<GASObject>::GASPrototype(GASStringContext *psc, GASObject *pprototype);
 
