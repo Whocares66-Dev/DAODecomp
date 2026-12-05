@@ -752,15 +752,6 @@ inline Resources::~Resources()
     Release();
 }
 
-typedef std::pair<ECBase::ECString, ECBase::ECString> MiniMapPair;
-
-template __declspec(noinline) std::vector<MiniMapPair>::vector(const std::vector<MiniMapPair> &);
-
-template <>
-__forceinline ECBase::ECDynArray<MiniMapPair>::ECDynArray(const ECDynArray &other) : std::vector<MiniMapPair>(other)
-{
-}
-
 void __cdecl _invalid_parameter_noinfo();
 
 extern const unsigned char DAT_00B593FA;
