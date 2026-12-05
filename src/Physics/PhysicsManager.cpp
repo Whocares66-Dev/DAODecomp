@@ -406,9 +406,8 @@ void *Physics::PhysicsAllocator::realloc(void *memory, unsigned int size)
     return ECMemory::ReallocateOrAllocate(memory, size);
 }
 
-// Taking the address emits the out-of-line copy of the inline singleton getter.
+// Initialize calls PhysicsAllocator::Get() out of line at 0x00819515, emitting the copy at 0x008192E0.
 // FUNCTION: 0x008192E0 Physics::PhysicsAllocator::Get
-Physics::PhysicsAllocator *(*GetPhysicsAllocator)() = &Physics::PhysicsAllocator::Get;
 
 // FUNCTION: 0x00819310
 Physics::PhysicsManager::PhysicsManager()

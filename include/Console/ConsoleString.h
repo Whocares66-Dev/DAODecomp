@@ -11,13 +11,6 @@ extern const float s_lineFadeSeconds;
 // ones as static data and copy-initializes the two line colors from them).
 struct ConsoleColorValue
 {
-    ConsoleColorValue(float r, float g, float b, float a)
-    {
-        components[0] = r;
-        components[1] = g;
-        components[2] = b;
-        components[3] = a;
-    }
     union {
         float components[4];
         int words[4];
@@ -27,7 +20,7 @@ struct ConsoleColorValue
 class ConsoleColor : public ConsoleColorValue
 {
   public:
-    ConsoleColor(const ConsoleColorValue &other) : ConsoleColorValue(0.0f, 0.0f, 0.0f, 0.0f)
+    ConsoleColor(const ConsoleColorValue &other)
     {
         words[0] = other.words[0];
         words[1] = other.words[1];

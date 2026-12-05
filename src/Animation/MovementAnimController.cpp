@@ -8,8 +8,6 @@ template
         size_type);
 } // namespace std
 
-extern const double g_minTurnAngleDegrees = 0.999999f;
-
 __forceinline unsigned int SelectDirectionalStart(MovementAnimController *self, float &yaw,
                                                   const float &s_straightStartMaxDegrees,
                                                   const float &s_halfTurnStartMinDegrees)
@@ -406,7 +404,7 @@ void MovementAnimController::PlayTransition(unsigned int param_1, float param_2)
         data.transitionClip = param_1;
         unsigned int animId_00 = pAVar4->nextAnimId;
         fVar5 = pAVar4->GetWeightById(animId_00, 0);
-        if (fVar5 > g_minTurnAngleDegrees)
+        if (fVar5 > 0.999999f)
         {
             {
                 WordString wStack_60(L"");
@@ -428,18 +426,18 @@ void MovementAnimController::PlayTransition(unsigned int param_1, float param_2)
         else
         {
             fVar5 = data.animBase->GetWeight(&s_paramMotion, 0);
-            if (fVar5 > g_minTurnAngleDegrees)
+            if (fVar5 > 0.999999f)
             {
                 fVar5 = data.animBase->GetWeight(&s_paramRun, 0);
                 pAVar4 = data.animBase;
-                if (fVar5 > g_minTurnAngleDegrees)
+                if (fVar5 > 0.999999f)
                 {
                     curve = pAVar4->FindBlendCurve(0x46, param_1, 0, 0);
                 }
                 else
                 {
                     fVar5 = pAVar4->GetWeight(&s_paramWalk, 0);
-                    if (!(fVar5 > g_minTurnAngleDegrees))
+                    if (!(fVar5 > 0.999999f))
                         goto LAB_6b9;
                     fVar5 = data.animBase->GetWeight(&s_paramWalkForward, 0);
                     fVar6 = data.animBase->GetWeight(&s_paramWalkBackward, 0);
