@@ -2150,7 +2150,7 @@ void CCCreatureStats::RefreshQueuedAbilities()
                 {
                     QueuedAbility q;
                     q.abilityId = cur->data->GetInteger(0);
-                    q.objectId = cur->data->GetObject(1);
+                    q.itemId = cur->data->GetObject(1);
                     list.push_back(q);
                 }
                 node = st->GetPrev(&p);
@@ -2161,7 +2161,7 @@ void CCCreatureStats::RefreshQueuedAbilities()
             {
                 QueuedAbility q;
                 q.abilityId = cmd->data->GetInteger(0);
-                q.objectId = cmd->data->GetObject(1);
+                q.itemId = cmd->data->GetObject(1);
                 list.push_back(q);
             }
         }
