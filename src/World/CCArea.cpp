@@ -1962,15 +1962,13 @@ bool CCArea::IsChunkedLayout()
     return false;
 }
 
-// NONMATCHING: 9 bytes differ; VC8 C2 schedules mov edi,[esp+0x18] before the virtual call at +0x0e instead of +0x14 in the merged CCArea TU
 // FUNCTION: 0x0067B4F0
 void CCArea::RemoveCreature(KDCreatureNode *node, void *creature)
 {
     unsigned int entry[2];
-    int branch = node->vf04();
-    CCCreature *c = (CCCreature *)creature;
-    if (branch)
+    if (node->vf04())
     {
+        CCCreature *c = (CCCreature *)creature;
         do
         {
             float split;
@@ -1980,9 +1978,10 @@ void CCArea::RemoveCreature(KDCreatureNode *node, void *creature)
             else
                 node = (KDCreatureNode *)((KDCreatureBranch *)node)->right;
         } while (node->vf04());
+        creature = c;
     }
     node->GetEntry(entry);
-    if (entry[0] == (unsigned int)c)
+    if (entry[0] == (unsigned int)creature)
         node->creature = 0;
 }
 
@@ -3521,7 +3520,7 @@ void CCArea::DestroyAllMobileObjects()
 // FUNCTION: 0x0067FBF0
 void CCArea::RemoveFromMobileObjectList(unsigned int id)
 {
-    reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&creatures)->RemoveValue(id);
+    creatures.RemoveValue(id);
 }
 
 void EmitWorldTemplateInstantiations(void *p);
@@ -4520,9 +4519,8 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(Vector3 *po
                 offset = -abs(offset);
                 continue;
             }
-            const unsigned int id = ids[index];
-            const unsigned int key = id;
-            if (!result.VectorContains(key))
+            unsigned int id = ids[index];
+            if (!result.VectorContains(id))
             {
                 CCObject *object;
                 if (objects->GetGameObject(id, reinterpret_cast<int *>(&object)) == DAT_00B59409 && object &&
@@ -4554,7 +4552,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjectsToLocation(Vector3 *po
                     while (slot < static_cast<int>(distances.size()) && squared >= distances[slot])
                         ++slot;
                     distances.InsertAt(squared, slot);
-                    result.InsertAt(key, slot);
+                    result.InsertAt(id, slot);
                 }
             }
             int magnitude = abs(offset);

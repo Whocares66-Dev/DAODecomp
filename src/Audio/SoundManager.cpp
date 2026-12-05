@@ -2180,6 +2180,17 @@ static __forceinline SoundManager::SoundSettings GetSoundSettings(SoundManager *
     return manager->settings;
 }
 
+static __forceinline const wchar_t *VoiceWStr(const ECBase::ECString &s)
+{
+    return s.c_str();
+}
+
+static __forceinline const char *VoiceCStr(const ECBase::PoolCharString &s)
+{
+    return s.c_str();
+}
+
+#pragma inline_depth(0)
 static __forceinline void ResolveVoiceFallback(SoundEventInstance *self, ECBase::ECString *name, bool mode,
                                                bool &resolved)
 {
@@ -2196,7 +2207,7 @@ static __forceinline void ResolveVoiceFallback(SoundEventInstance *self, ECBase:
         ECBase::ECString path;
         for (int i = 0; i < 4; i++)
         {
-            const wchar_t *p = prefix.c_str();
+            const wchar_t *p = VoiceWStr(prefix);
             ECBase::ECString::Format(&path, L"%s%s", p, g_voiceCategoryNames[i]);
             if (self->content->LoadEvent(&path, mode, true))
             {
@@ -2205,7 +2216,7 @@ static __forceinline void ResolveVoiceFallback(SoundEventInstance *self, ECBase:
                 if (self->GetProperty(&g_allLinesListName, &lines))
                 {
                     ECBase::PoolCharString lineName = suffix.ToNarrow();
-                    const char *target = lineName.c_str();
+                    const char *target = VoiceCStr(lineName);
                     char token[16];
                     const char *cursor = lines;
                     int n = 0;
@@ -2241,6 +2252,7 @@ static __forceinline void ResolveVoiceFallback(SoundEventInstance *self, ECBase:
     voiceDone:;
     }
 }
+#pragma inline_depth()
 
 static __forceinline void LoadResolvedEvent(SoundEventInstance *self, ECBase::ECString *name, bool mode, bool &resolved)
 {
@@ -2291,7 +2303,6 @@ static __forceinline void ApplyPlaybackLimit(SoundEventInstance *self, ECBase::E
     }
 }
 
-// NONMATCHING: 1039 bytes differ; without TU-wide noinline on PoolCharString::~basic_string (needed for EventExists 0x005BBBD0), VC8 inlines its _Tidy at +0x3c5/+0x413 (+28 bytes)
 // FUNCTION: 0x005BA530
 bool SoundEventInstance::Resolve(const ECBase::ECString &path, bool loadProject, bool precache, bool mode)
 {
