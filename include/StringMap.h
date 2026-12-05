@@ -131,8 +131,7 @@ template <class T, class K> StringMap<T, K>::StringMap(T defaultValue) : default
 {
 }
 
-template <class T, class K>
-StringMap<T, K>::StringMap(const StringMap &other) : map(other.map), name(other.name), defaultValue(other.defaultValue)
+template <class T, class K> StringMap<T, K>::StringMap(const StringMap &other) : map(other.map)
 {
 }
 

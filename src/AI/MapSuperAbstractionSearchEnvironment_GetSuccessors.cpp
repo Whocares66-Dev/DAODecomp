@@ -113,13 +113,13 @@ void Pathfinding::MapAbstractionSearchEnvironment::GetSuccessors(unsigned int no
             if (((RouteVectorAccess &)routeMask).At(pb) & (1u << pe))
             {
                 node = (cand[i].first << 16) | cand[i].second;
-                ((RouteVectorAccess *)out)->Push(node);
+                out->push_back(node);
             }
         }
         else
         {
             node = (cand[i].first << 16) | cand[i].second;
-            ((RouteVectorAccess *)out)->Push(node);
+            out->push_back(node);
         }
     }
 }

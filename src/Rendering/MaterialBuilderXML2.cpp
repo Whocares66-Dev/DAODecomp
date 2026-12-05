@@ -1230,7 +1230,7 @@ void Graphics::MaterialPassTemp::AddParam(Graphics::MaterialArtParameter *parame
                 Graphics::MaterialArtParameter *obj =
                     (Graphics::MaterialArtParameter *)paramsById.ValueOrDefault(found);
                 unsigned index = ((ECBase::ECDynArray<unsigned int> *)&params)->IndexOf((const unsigned int &)obj);
-                ((ECBase::ECDynArray<void *> *)&params)->RemoveAt(index);
+                ((ECBase::ECDynArray<void *> *)&params)->RemoveAtSwap(index);
                 paramsById.entries.erase(*(Map<unsigned int, void *>::Tree::iterator *)&found.it);
                 if (obj != 0)
                 {
@@ -1260,7 +1260,7 @@ void Graphics::MaterialPassTemp::AddInternalParam(MaterialParam *parameter, bool
                 MaterialParam *value = (MaterialParam *)paramsById.ValueOrDefault(found);
                 unsigned int idx =
                     ((ECBase::ECDynArray<unsigned int> *)&internalParams)->IndexOf((const unsigned int &)value);
-                ((ECBase::ECDynArray<void *> *)&internalParams)->RemoveAt(idx);
+                ((ECBase::ECDynArray<void *> *)&internalParams)->RemoveAtSwap(idx);
                 paramsById.entries.erase(*(Map<unsigned int, void *>::Tree::iterator *)&found.it);
                 if (value != 0)
                 {

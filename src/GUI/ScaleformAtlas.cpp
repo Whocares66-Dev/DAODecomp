@@ -25,8 +25,9 @@ __declspec(noinline) stdext::hash_map<ECBase::ECString, GUI::AtlasEntry>::hash_m
 {
 }
 
+// FUNCTION: 0x00523710 StringMap<GUI::AtlasEntry,ECBase::ECString>::StringMap
 template <>
-__forceinline StringMap<GUI::AtlasEntry, ECBase::ECString>::StringMap(GUI::AtlasEntry value)
+StringMap<GUI::AtlasEntry, ECBase::ECString>::StringMap(GUI::AtlasEntry value)
     : map(Map::key_compare(), Map::allocator_type())
 {
     defaultValue = value;
@@ -86,11 +87,11 @@ extern ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateIconNames;
 
 extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenIDs;
 
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenTypes;
+extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenTypes;
 
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenXs;
+extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs;
 
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenYs;
+extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs;
 
 typedef Map<unsigned int, Floaty *> FloatyMap;
 
@@ -155,13 +156,6 @@ GUI::AtlasInfo GUI::ScaleformAtlas::Find(const ECBase::ECString &name)
 // From src/GUI/0x00523630_GUI_ScaleformAtlas_ScaleformAtlas.cpp
 // FUNCTION: 0x00523630
 GUI::ScaleformAtlas::~ScaleformAtlas()
-{
-}
-
-// FUNCTION: 0x00523710 DefaultHashMap<ECBase::ECString,GUI::AtlasEntry>::DefaultHashMap
-template <>
-DefaultHashMap<ECBase::ECString, GUI::AtlasEntry>::DefaultHashMap(GUI::AtlasEntry value)
-    : StringMap<GUI::AtlasEntry, ECBase::ECString>(value)
 {
 }
 

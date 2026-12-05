@@ -1727,7 +1727,7 @@ void __stdcall CCParty::RebuildSelectionIds(
     ECBase::ECDynArray<unsigned int> &ids,
     SmartData::Attribute<ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup> &objects)
 {
-    ids.ClearStorage(false);
+    ids.Clear(false);
     unsigned int i = 0;
     ECBase::ECDynArray<CCCreature *> *src = objects.GetValueAddress();
     if (CallVectorSize(objects.GetValueAddress()) > 0)
@@ -1833,7 +1833,7 @@ bool CCParty::SetSelection(ECBase::ECDynArray<unsigned int> *ids, bool clearFirs
     }
     if (clearFirst)
     {
-        selectedIds.ClearStorage(false);
+        selectedIds.Clear(false);
         selectedCreatures.GetValueAddress()->Clear(false);
     }
     i = 0;

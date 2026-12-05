@@ -82,11 +82,11 @@ ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateIconNames(0);
 
 ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenIDs(0);
 
-ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenTypes(0);
+ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenTypes(0);
 
-ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenXs(0);
+ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs(0);
 
-ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenYs(0);
+ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs(0);
 
 typedef Map<unsigned int, Floaty *> FloatyMap;
 
@@ -95,6 +95,11 @@ typedef FloatyMap::Tree FloatyTree;
 template __declspec(noinline) FloatyTree::iterator FloatyTree::_Mybase::find(const key_type &);
 
 template <> inline __declspec(noinline) bool std::vector<unsigned int>::empty() const
+{
+    return size() == 0;
+}
+
+template <> inline __declspec(noinline) bool std::vector<long>::empty() const
 {
     return size() == 0;
 }
@@ -109,6 +114,8 @@ template __declspec(noinline) void std::vector<void *>::push_back(void *const &_
 template __declspec(noinline) void std::vector<float>::push_back(const float &_Val);
 
 template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &_Val);
+
+template __declspec(noinline) void std::vector<long>::push_back(const long &_Val);
 
 template __declspec(noinline) unsigned int &std::map<unsigned int, unsigned int>::operator[](
     const unsigned int &_Keyval);
@@ -500,7 +507,7 @@ void FloatyLayer::Update()
                         unk30.push_back(dist);
                         unk30.push_back(distScale);
                         unk30.push_back(nearScale);
-                        unk40.push_back(offset);
+                        unk40.push_back(*(long *)&offset);
                     }
                     f->lastStackOffset = (int)offset;
                     if (f->IsKind(2))
@@ -640,28 +647,28 @@ void FloatyLayer::Update()
         movie->Invoke("FloatyLayer.ProcessBatchUpdates", 0, 0, 0);
     }
 
-    unk20.ClearStorage(false);
+    unk20.Clear(false);
     unk30.Clear(false);
     unk40.Clear(false);
-    g_floatyBatchCreateIDs.ClearStorage(false);
-    g_floatyBatchCreateSymbolIDs.ClearStorage(false);
-    g_floatyBatchDestroyIDs.ClearStorage(false);
-    g_floatyBatchShowIDs.ClearStorage(false);
-    g_floatyBatchHideIDs.ClearStorage(false);
-    g_floatyBatchUpdateMessageIDs.ClearStorage(false);
+    g_floatyBatchCreateIDs.Clear(false);
+    g_floatyBatchCreateSymbolIDs.Clear(false);
+    g_floatyBatchDestroyIDs.Clear(false);
+    g_floatyBatchShowIDs.Clear(false);
+    g_floatyBatchHideIDs.Clear(false);
+    g_floatyBatchUpdateMessageIDs.Clear(false);
     g_floatyBatchUpdateMessageStrings.Clear(false);
-    g_floatyBatchUpdateMessageStyles.ClearStorage(false);
-    g_floatyBatchUpdateMessageColours.ClearStorage(false);
+    g_floatyBatchUpdateMessageStyles.Clear(false);
+    g_floatyBatchUpdateMessageColours.Clear(false);
     g_floatyBatchUpdateMessageDurations.Clear(false);
-    g_floatyBatchUpdateStatsIDs.ClearStorage(false);
-    g_floatyBatchUpdateStatsFlags.ClearStorage(false);
+    g_floatyBatchUpdateStatsIDs.Clear(false);
+    g_floatyBatchUpdateStatsFlags.Clear(false);
     g_floatyBatchUpdateStatsNames.Clear(false);
-    g_floatyBatchUpdateStatsCurrentHealths.ClearStorage(false);
-    g_floatyBatchUpdateStatsTotalHealths.ClearStorage(false);
-    g_floatyBatchUpdateStatsRanks.ClearStorage(false);
-    g_floatyBatchUpdateIconIDs.ClearStorage(false);
+    g_floatyBatchUpdateStatsCurrentHealths.Clear(false);
+    g_floatyBatchUpdateStatsTotalHealths.Clear(false);
+    g_floatyBatchUpdateStatsRanks.Clear(false);
+    g_floatyBatchUpdateIconIDs.Clear(false);
     g_floatyBatchUpdateIconNames.Clear(false);
-    g_floatyBatchUpdateOffscreenIDs.ClearStorage(false);
+    g_floatyBatchUpdateOffscreenIDs.Clear(false);
     g_floatyBatchUpdateOffscreenTypes.Clear(false);
     g_floatyBatchUpdateOffscreenXs.Clear(false);
     g_floatyBatchUpdateOffscreenYs.Clear(false);

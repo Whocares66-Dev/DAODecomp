@@ -3942,47 +3942,6 @@ inline void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructur
     }
 }
 
-// The executable's folded Clear for 4-byte elements (one body shared by the
-// ECDynArray<int>, <unsigned int> and <void *> callers).
-template <> inline void ECBase::ECDynArray<void *>::ClearStorage(bool releaseMemory)
-{
-    if (releaseMemory)
-    {
-        clear();
-        std::vector<void *>().swap(*this);
-    }
-    else if (!empty())
-    {
-        resize(0);
-    }
-}
-
-template <> inline void ECBase::ECDynArray<int>::ClearStorage(bool releaseMemory)
-{
-    if (releaseMemory)
-    {
-        clear();
-        std::vector<int>().swap(*this);
-    }
-    else if (!empty())
-    {
-        resize(0);
-    }
-}
-
-template <> inline void ECBase::ECDynArray<unsigned int>::ClearStorage(bool releaseMemory)
-{
-    if (releaseMemory)
-    {
-        clear();
-        std::vector<unsigned int>().swap(*this);
-    }
-    else if (!empty())
-    {
-        resize(0);
-    }
-}
-
 // From
 // src/Rendering/0x00535440_GraphicsStructures_SpeedTreeModel_KindGeometry_KindGeometry.cpp
 // FUNCTION: 0x00535440

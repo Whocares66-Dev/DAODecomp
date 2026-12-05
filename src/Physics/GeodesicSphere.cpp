@@ -153,7 +153,7 @@ GeodesicSphere::GeodesicSphere(int levels)
                 SubdivideTriangle((*src)[i], (*src)[i + 1], (*src)[i + 2], dst);
             }
             std::swap(src, dst);
-            dst->ClearStorage(false);
+            dst->Clear(false);
         }
     }
 }
@@ -163,6 +163,6 @@ GeodesicSphere::~GeodesicSphere()
 {
     if (vertices != 0)
     {
-        ECMemory::Free(vertices);
+        ::operator delete(vertices);
     }
 }

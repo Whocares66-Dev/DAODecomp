@@ -68,11 +68,11 @@ extern CClientExoApp *g_clientExoApp;
 
 extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenIDs;
 
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenTypes;
+extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenTypes;
 
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenXs;
+extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs;
 
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenYs;
+extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs;
 
 extern GUI::ScaleformManager *g_scaleformManager;
 
@@ -606,9 +606,9 @@ LAB_show:
     lastScreenY = a0;
     lastScreenX = *(int *)&dt;
     PushAsPointer<void *>(g_floatyBatchUpdateOffscreenIDs, floatyId);
-    g_floatyBatchUpdateOffscreenTypes.push_back(*(unsigned int *)&a1);
-    g_floatyBatchUpdateOffscreenXs.push_back(*(unsigned int *)&dt);
-    g_floatyBatchUpdateOffscreenYs.push_back(*(unsigned int *)&a0);
+    g_floatyBatchUpdateOffscreenTypes.push_back(*(long *)&a1);
+    g_floatyBatchUpdateOffscreenXs.push_back(*(long *)&dt);
+    g_floatyBatchUpdateOffscreenYs.push_back(*(long *)&a0);
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)

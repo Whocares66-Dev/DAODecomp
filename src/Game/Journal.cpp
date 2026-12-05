@@ -1567,28 +1567,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<Attribute<Tlk
 }
 } // namespace ECBase
 
-// Raw pointer elements stored as unsigned int (Eclipse::IGraphicsInternal::FlushDeferredDeletes, 0x00843090).
-template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned int>::DeleteAll(bool release)
-{
-    const size_t count = this->InlineSize();
-    for (size_t i = 0; i < count; ++i)
-    {
-        ::operator delete((void *)this->CheckedAt(i));
-    }
-    if (release)
-    {
-        this->clear();
-        std::vector<unsigned int>().swap(*this);
-    }
-    else
-    {
-        this->resize(0, 0);
-    }
-}
-
-extern __declspec(selectany) void (ECBase::ECDynArray<unsigned int>::*const g_emit_UInt_DeleteAll)(bool) =
-    &ECBase::ECDynArray<unsigned int>::DeleteAll;
-
 // FUNCTION: 0x006F1CF0
 void Journal::AddEntry(const ECBase::ECString &resRef, const LocString &name, const LocString &description,
                        const ECBase::ECString &parentPlot, const ECBase::ECString &areaTag,

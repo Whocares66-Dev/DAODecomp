@@ -79,7 +79,7 @@ class __declspec(align(16)) Actor
         ClipRecord(const ECBase::ECString &name, const ECBase::ECString &clipName, float start, float stop,
                    void *action);
         ClipRecord(const ClipRecord &src);
-        bool operator==(const ClipRecord &other) const
+        bool operator==(const ClipRecord &other)
         {
             return name == other.name && desc == other.desc && f38 == other.f38 && f3c == other.f3c && i40 == other.i40;
         }
@@ -288,10 +288,10 @@ class __declspec(align(16)) Actor
     int ambientAnimPattern;      // +0x4EC
     unsigned char inventoryMask; // +0x4F0
     char pad_04F1[0x3];
-    CutscenePlayer::BindRecord *bindRecord;  // +0x4F4
-    std::vector<unsigned int> crustActorIds; // +0x4F8
-    int crustTarget;                         // +0x508
-    unsigned char crustApplied;              // +0x50C
+    CutscenePlayer::BindRecord *bindRecord;         // +0x4F4
+    ECBase::ECDynArray<unsigned int> crustActorIds; // +0x4F8
+    int crustTarget;                                // +0x508
+    unsigned char crustApplied;                     // +0x50C
     char pad_050D[0x3];
     float modelScale;                                // +0x510
     int lightSubsetCell;                             // +0x514

@@ -440,10 +440,6 @@ template <>
 GraphicsStructures::Morph::NodeInfo &GraphicsStructures::Morph::NodeMap::Map::operator[](const ECBase::ECString &);
 namespace GraphicsStructures
 {
-__forceinline ByteBuffer::~ByteBuffer() throw()
-{
-    Free();
-}
 unsigned GetVertexStride(VertexElement *);
 typedef ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> ModelWeights;
 
