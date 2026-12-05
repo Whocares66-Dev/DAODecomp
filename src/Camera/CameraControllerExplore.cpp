@@ -271,8 +271,17 @@ static __forceinline void ClearToken(const ECBase::ECString &name)
 #include <math.h>
 #include <xmmintrin.h>
 
-// Stock VC8 push_back with size() expanded inline so marking size() noinline
-// below does not poison this COMDAT (105B, identical to 0x006F1340).
+// Stock VC8 insert/push_back with size() expanded inline so marking size() noinline
+// below does not poison these COMDATs (insert 137B == 0x006F1160, push_back 105B == 0x006F1340).
+template <>
+inline __declspec(noinline) std::vector<ActivePartyMember *>::iterator std::vector<ActivePartyMember *>::insert(
+    iterator _Where, ActivePartyMember *const &_Val)
+{
+    size_type _Off = (_Myfirst == 0 ? (size_type)0 : (size_type)(_Mylast - _Myfirst)) == 0 ? 0 : _Where - begin();
+    _Insert_n(_Where, (size_type)1, _Val);
+    return (begin() + _Off);
+}
+
 template <> inline __declspec(noinline) void std::vector<ActivePartyMember *>::push_back(ActivePartyMember *const &_Val)
 {
     if ((_Myfirst == 0 ? (size_type)0 : (size_type)(_Mylast - _Myfirst)) < capacity())

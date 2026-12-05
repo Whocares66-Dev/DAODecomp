@@ -60,7 +60,27 @@ namespace Gff4
 {
 unsigned int __cdecl GetPrimitiveAlignment(unsigned int type);
 unsigned int __cdecl GetPrimitiveSize(unsigned int type);
+
+// Matches Gff4::operator==(const Field &, const Field &) at 0x004D5190 (50B).
+inline __declspec(noinline) bool FieldEquals(const Field &a, const Field &b)
+{
+    return (a.offset == b.offset) & (a.typeWord == b.typeWord) & (a.label == b.label);
+}
 } // namespace Gff4
+
+// Matches std::_Mismatch<const Gff4::Field *, const Gff4::Field *> at 0x004D94E0 (56B).
+template <>
+inline __declspec(noinline) std::pair<const Gff4::Field *, const Gff4::Field *> __cdecl std::_Mismatch<
+    const Gff4::Field *, const Gff4::Field *, std::forward_iterator_tag>(const Gff4::Field *_First1,
+                                                                         const Gff4::Field *_Last1,
+                                                                         const Gff4::Field *_First2,
+                                                                         std::forward_iterator_tag,
+                                                                         std::_Range_checked_iterator_tag)
+{
+    for (; _First1 != _Last1 && Gff4::FieldEquals(*_First1, *_First2);)
+        ++_First1, ++_First2;
+    return std::pair<const Gff4::Field *, const Gff4::Field *>(_First1, _First2);
+}
 
 extern const unsigned int DAT_00AF0F9C;
 

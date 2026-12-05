@@ -958,7 +958,7 @@ static __forceinline EC::ITimer *GetGameTimer(EclipseGame *game)
 
 template <> inline __declspec(noinline) EC::ChunkViewer **ECBase::ECDynArray<EC::ChunkViewer *>::Begin()
 {
-    if (!this->empty())
+    if (this->size() != 0)
         return &this->front();
     return 0;
 }

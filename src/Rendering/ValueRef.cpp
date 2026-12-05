@@ -554,6 +554,36 @@ extern float g_creatureShowDistance;
 
 typedef std::vector<Renderer::ShaderParameter> Parameters;
 
+static inline void CopyShaderRect(Graphics::Rect &dst, const Graphics::Rect &src)
+{
+    dst.x = src.x;
+    dst.y = src.y;
+    dst.width = src.width;
+    dst.height = src.height;
+}
+
+// Matches std::_Copy_opt<Renderer::ShaderParameter *> at 0x004596B0 (115B):
+// inlining Rect assignment splits the induction variables at +0x24.
+template <>
+inline __declspec(noinline) Renderer::ShaderParameter
+    *__cdecl std::_Copy_opt<Renderer::ShaderParameter *, Renderer::ShaderParameter *, std::forward_iterator_tag>(
+        Renderer::ShaderParameter *_First, Renderer::ShaderParameter *_Last, Renderer::ShaderParameter *_Dest,
+        std::forward_iterator_tag, std::_Nonscalar_ptr_iterator_tag, std::_Range_checked_iterator_tag)
+{
+    int Renderer::ShaderParameter::*const lastField = &Renderer::ShaderParameter::unk3C;
+    for (; _First != _Last; ++_Dest, ++_First)
+    {
+        _Dest->name = _First->name;
+        CopyShaderRect(_Dest->crop, _First->crop);
+        _Dest->imageFormat = _First->imageFormat;
+        _Dest->captureMode = _First->captureMode;
+        _Dest->imageInfo = _First->imageInfo;
+        _Dest->saveAsynchronously = _First->saveAsynchronously;
+        _Dest->*lastField = _First->*lastField;
+    }
+    return _Dest;
+}
+
 // FUNCTION: 0x00ACE730 `dynamic initializer for 'g_viewState''
 // FUNCTION: 0x00AD54E0 `dynamic atexit destructor for 'g_viewState''
 Renderer::RenderContext g_viewState;
