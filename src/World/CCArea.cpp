@@ -67,6 +67,10 @@ template <> __forceinline PoolStringMap::StringMap(AreaIdList *value) : defaultV
 {
 }
 
+template <> __forceinline PoolStringMap::~StringMap()
+{
+}
+
 template <>
 __forceinline DefaultHashMap<ECBase::ECString, AreaIdList *>::DefaultHashMap(AreaIdList *value) : PoolStringMap(value)
 {
@@ -5449,6 +5453,16 @@ std::vector<CreatureTreeEntry> *CCArea::SpatialQuerySphere(int unused, Math::Sph
     return &queryResult;
 }
 
+template __declspec(noinline) void Map<int, TeamMap *>::Tree::_Mybase::_Erase(Map<int, TeamMap *>::Tree::_Nodeptr);
+
+// FUNCTION: 0x00686FE0
+template <> void Map<int, TeamMap *>::DeleteValues()
+{
+    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+        delete it->second;
+    entries.clear();
+}
+
 // FUNCTION: 0x00687360
 void CCArea::AddPooledObject(const ECBase::ECString &templateName, unsigned int id)
 {
@@ -6203,8 +6217,6 @@ NamedHashMap::NamedHashMap(const NamedHashMap &source) : Base(source.map)
 
 #pragma inline_depth()
 
-template __declspec(noinline) void std::map<int, TeamMap *>::_Mybase::clear();
-
 // The expansion list uses the pooled-list owner cleanup.
 inline Container12::~Container12()
 {
@@ -6290,7 +6302,7 @@ CCArea::~CCArea()
         exploredMap = 0;
     }
     creaturePools.ClearAndDeleteValues();
-    teamMaps.entries.clear();
+    teamMaps.DeleteValues();
     VfxManager::Get()->ReleaseListedEffects();
     reverbPreset.Assign(L"");
     ApplyReverbPreset(0.0f);
