@@ -2,12 +2,13 @@
 // kernel semaphore when contended.
 #include "gfx/GAtomic.h"
 #include <xmmintrin.h>
-
 #pragma inline_depth(0)
+
 void ForceEmit_GLock_Locker_Dtor(GLock *lock)
 {
     GLock::Locker locker(lock);
 }
+
 #pragma inline_depth()
 
 // FUNCTION: 0x00416D60 GLock::Locker::~Locker
@@ -17,6 +18,34 @@ GLock::~GLock()
 {
     if (hSemaphore)
         CloseHandle(hSemaphore);
+}
+
+// The processor count, read once: spinning only pays on more than one.
+static UInt GLock_ProcessorCount = 0xFFFFFFFF;
+
+// FUNCTION: 0x0041A860
+void GLock::SetSpinMax(UInt maxCount)
+{
+    if (GLock_ProcessorCount == 0xFFFFFFFF)
+    {
+        SYSTEM_INFO info;
+        GetSystemInfo(&info);
+        GLock_ProcessorCount = info.dwNumberOfProcessors;
+    }
+    SpinMax = GLock_ProcessorCount > 1 ? maxCount : 0;
+}
+
+// Creates the semaphore on first contention; the loser of a race closes its
+// own.
+// FUNCTION: 0x0041A8A0
+void GLock::AllocateKernelSemaphore()
+{
+    if (!hSemaphore)
+    {
+        HANDLE semaphore = CreateSemaphoreA(0, 0, 0x7FFFFFFF, 0);
+        if (InterlockedCompareExchange((volatile LONG *)&hSemaphore, (LONG)semaphore, 0) != 0)
+            CloseHandle(semaphore);
+    }
 }
 
 // FUNCTION: 0x0041A8E0
@@ -74,32 +103,4 @@ void GLock::Unlock()
 {
     if (--RecursiveLockCount == 0)
         PerfUnlock();
-}
-
-// The processor count, read once: spinning only pays on more than one.
-static UInt GLock_ProcessorCount = 0xFFFFFFFF;
-
-// FUNCTION: 0x0041A860
-void GLock::SetSpinMax(UInt maxCount)
-{
-    if (GLock_ProcessorCount == 0xFFFFFFFF)
-    {
-        SYSTEM_INFO info;
-        GetSystemInfo(&info);
-        GLock_ProcessorCount = info.dwNumberOfProcessors;
-    }
-    SpinMax = GLock_ProcessorCount > 1 ? maxCount : 0;
-}
-
-// Creates the semaphore on first contention; the loser of a race closes its
-// own.
-// FUNCTION: 0x0041A8A0
-void GLock::AllocateKernelSemaphore()
-{
-    if (!hSemaphore)
-    {
-        HANDLE semaphore = CreateSemaphoreA(0, 0, 0x7FFFFFFF, 0);
-        if (InterlockedCompareExchange((volatile LONG *)&hSemaphore, (LONG)semaphore, 0) != 0)
-            CloseHandle(semaphore);
-    }
 }

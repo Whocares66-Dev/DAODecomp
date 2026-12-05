@@ -1,5 +1,11 @@
 // FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 // The connection states' requests: each binds its reply handler through a general (two-word) member pointer.
+
+namespace Fesl
+{
+class __single_inheritance ConnectionListener;
+
+} // namespace Fesl
 #include "Fesl/ConnectionState13.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/AccountInfo.h"
@@ -18,7 +24,6 @@
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/FeslUnknown_00436AA0.h"
-#include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/FeslUnknown_00437920.h"
 #include "Fesl/FeslUnknown_004371B0.h"
 #include "Fesl/FeslUnknown_0043C330.h"
@@ -30,9 +35,6 @@
 #include "Fesl/FeslUnknown_0041E270.h"
 #include "Fesl/ConnectionState10.h"
 #include "Fesl/FeslUnknown_00436F30.h"
-#include "Fesl/UserManagerImpl.h"
-#include "Fesl/AchievementService.h"
-#include "Fesl/ErrorContainerReader.h"
 #include "Fesl/ConnectionState11.h"
 #include "Fesl/ConnectionState15.h"
 #include "Fesl/ConnectionState14.h"
@@ -41,7 +43,6 @@
 #include "Fesl/FeslUnknown_00437050.h"
 #include "Fesl/FeslUnknown_004221B0.h"
 #include "Fesl/ConnectionState8.h"
-#include "Fesl/AchievementDefinition.h"
 #include "Fesl/ConnectionState9.h"
 #include "Fesl/NameListReader.h"
 #include "Fesl/ListenerSlot.h"
@@ -52,57 +53,16 @@ using namespace Fesl;
 template <> __forceinline eastl::vector<eastl::string *>::vector() : base_type()
 {
 }
+
 template <> void TextStore::Strings::reserve(TextStore::Strings::size_type);
+
 extern template void ListenerList::Notify3<ConnectionListener, int, int, int>(void (ConnectionListener::*)(int, int,
                                                                                                            int),
                                                                               int, int, int);
 
 int FUN_0041E7E0(int, int, int);
 
-// Processes a response and dispatches the resulting list or error.
-// FUNCTION: 0x004365F0
-void ConnectionState13::FUN_004365F0(TxnPacket *input, int unused)
-{
-    pendingRequestId = 0;
-    if (!input->GetStatus())
-    {
-        NameListReader context;
-        context.Init(input);
-        TextList *owner = static_cast<ConnectionStateMachine *>(dispatcher)->session->list04;
-        owner->Clear();
-        if (!owner->strings)
-        {
-            TextStore::Strings *p = static_cast<TextStore::Strings *>(
-                Allocator::GetInstance()->vf07_Allocate(sizeof(TextStore::Strings), 0));
-            owner->strings = p;
-            if (p)
-                new (p) TextStore::Strings();
-        }
-        owner->strings->reserve(4);
-        int bufferStorage[64];
-        char *buffer = (char *)bufferStorage;
-        while (context.ReadNext(buffer, 256))
-        {
-            eastl::string value(buffer);
-            owner->Append(&value);
-        }
-        static_cast<ConnectionStateMachine *>(dispatcher)
-            ->GetListeners()
-            ->Notify2((ListenerList::Callback2)ListenerSlot(&ConnectionListener::OnPersonaNameSuggested), (int)owner,
-                      (int)record);
-    }
-    else
-    {
-        ConnectionStateMachine *machine = static_cast<ConnectionStateMachine *>(dispatcher);
-        unsigned result = input->GetStatus();
-        if (result == 0xa0 || result == 0xa3)
-            FUN_0041E7E0(0x41434354, 0x45525252, result);
-        machine->GetListeners()->Notify3(&ConnectionListener::OnLoginFailed, (int)result, 0, 0);
-    }
-}
-
 #pragma pointers_to_members(full_generality, multiple_inheritance)
-
 #define DEFINE_EXACT_SEND_REQUEST(ReceiverType)                                                                        \
     template <>                                                                                                        \
     inline __declspec(noinline) void TransactorImpl::SendRequest<ReceiverType>(                                        \
@@ -125,11 +85,11 @@ DEFINE_EXACT_SEND_REQUEST(Fesl::ConnectionState7)
 DEFINE_EXACT_SEND_REQUEST(Fesl::ConnectionState11)
 DEFINE_EXACT_SEND_REQUEST(Fesl::ConnectionState12)
 DEFINE_EXACT_SEND_REQUEST(Fesl::ConnectionState13)
+
 #undef DEFINE_EXACT_SEND_REQUEST
 
 namespace Fesl
 {
-
 // From src/ThirdParty_Fesl/0x00435360_FUN_00435360.cpp
 // FUNCTION: 0x00435360
 void Fesl::ConnectionState7::FUN_00435360(const char *nuid, const char *password, const char *info, char encrypted,
@@ -286,6 +246,51 @@ void ConnectionState9::FUN_004362D0()
     transactor->SendWithCallback(&request, MemberCallback(this, method), 0, 10000);
 }
 
+} // namespace Fesl
+// Processes a response and dispatches the resulting list or error.
+// FUNCTION: 0x004365F0
+void ConnectionState13::FUN_004365F0(TxnPacket *input, int unused)
+{
+    pendingRequestId = 0;
+    if (!input->GetStatus())
+    {
+        NameListReader context;
+        context.Init(input);
+        TextList *owner = static_cast<ConnectionStateMachine *>(dispatcher)->session->list04;
+        owner->Clear();
+        if (!owner->strings)
+        {
+            TextStore::Strings *p = static_cast<TextStore::Strings *>(
+                Allocator::GetInstance()->vf07_Allocate(sizeof(TextStore::Strings), 0));
+            owner->strings = p;
+            if (p)
+                new (p) TextStore::Strings();
+        }
+        owner->strings->reserve(4);
+        int bufferStorage[64];
+        char *buffer = (char *)bufferStorage;
+        while (context.ReadNext(buffer, 256))
+        {
+            eastl::string value(buffer);
+            owner->Append(&value);
+        }
+        static_cast<ConnectionStateMachine *>(dispatcher)
+            ->GetListeners()
+            ->Notify2((ListenerList::Callback2)ListenerSlot(&ConnectionListener::OnPersonaNameSuggested), (int)owner,
+                      (int)record);
+    }
+    else
+    {
+        ConnectionStateMachine *machine = static_cast<ConnectionStateMachine *>(dispatcher);
+        unsigned result = input->GetStatus();
+        if (result == 0xa0 || result == 0xa3)
+            FUN_0041E7E0(0x41434354, 0x45525252, result);
+        machine->GetListeners()->Notify3(&ConnectionListener::OnLoginFailed, (int)result, 0, 0);
+    }
+}
+
+namespace Fesl
+{
 // From src/ThirdParty_Fesl/0x00436840_FUN_00436840.cpp
 // Starts the login the activation asks for.
 // FUNCTION: 0x00436840
