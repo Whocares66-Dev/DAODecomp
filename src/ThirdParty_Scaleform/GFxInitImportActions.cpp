@@ -2,6 +2,8 @@
 #include "gfx/GFxLoadProcess.h"
 #include "gfx/GFxTagLoaders.h"
 
+// FUNCTION: 0x00912F70 GFxLoadProcess::AllocMovieDefClass<GFxImportData>
+
 // FUNCTION: 0x00912FD0
 void GSTDCALL GFx_ImportLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
 {
@@ -35,5 +37,3 @@ void GSTDCALL GFx_ImportLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
     ptag->SetImportIndex(pimport->ImportIndex);
     p->AddInitAction(GFxResourceId(), ptag);
 }
-
-// FUNCTION: 0x00912F70 GFxLoadProcess::AllocMovieDefClass<GFxImportData>

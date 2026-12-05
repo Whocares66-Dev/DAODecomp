@@ -33,23 +33,6 @@ void GFASTCALL GRefCountImpl_ReleaseNormal(GRefCountBaseImpl *pbase, UInt flags)
 
 static GRefCountImpl GRefCountImpl_Normal = {GRefCountImpl_AddRefNormal, GRefCountImpl_ReleaseNormal};
 
-// GFxResource::AddRef has the same body and shares this address.
-// FUNCTION: 0x00419120
-void GFASTCALL GRefCountImpl_AddRefThreadSafe(GRefCountBaseImpl *pbase)
-{
-    InterlockedExchangeAdd((volatile LONG *)&pbase->RefCount, 1);
-}
-
-// FUNCTION: 0x00419130
-void GFASTCALL GRefCountImpl_ReleaseThreadSafe(GRefCountBaseImpl *pbase, UInt flags)
-{
-    GUNUSED(flags);
-    if (InterlockedExchangeAdd((volatile LONG *)&pbase->RefCount, -1) - 1 == 0)
-        delete pbase;
-}
-
-static GRefCountImpl GRefCountImpl_ThreadSafe = {GRefCountImpl_AddRefThreadSafe, GRefCountImpl_ReleaseThreadSafe};
-
 // FUNCTION: 0x00418F90
 GRefCountBaseImpl::GRefCountBaseImpl()
 {
@@ -80,6 +63,12 @@ GRefCountBaseImpl::GRefCountBaseImpl(GRefCountImpl *pnormalImpl, GRefCountImpl *
         pnullImpl = &GRefCountImpl_Null;
     pRefCountImpl = pnullImpl;
 }
+
+void GFASTCALL GRefCountImpl_ReleaseThreadSafe(GRefCountBaseImpl *pbase, UInt flags);
+
+void GFASTCALL GRefCountImpl_AddRefThreadSafe(GRefCountBaseImpl *pbase);
+
+static GRefCountImpl GRefCountImpl_ThreadSafe = {GRefCountImpl_AddRefThreadSafe, GRefCountImpl_ReleaseThreadSafe};
 
 // FUNCTION: 0x00419020
 GRefCountBaseImpl::~GRefCountBaseImpl()
@@ -122,3 +111,18 @@ GWeakPtrProxy *GRefCountBaseImpl::CreateWeakProxy() const
 }
 
 // FUNCTION: 0x004190C0 GRefCountBaseImpl::`vector deleting destructor'
+
+// GFxResource::AddRef has the same body and shares this address.
+// FUNCTION: 0x00419120
+void GFASTCALL GRefCountImpl_AddRefThreadSafe(GRefCountBaseImpl *pbase)
+{
+    InterlockedExchangeAdd((volatile LONG *)&pbase->RefCount, 1);
+}
+
+// FUNCTION: 0x00419130
+void GFASTCALL GRefCountImpl_ReleaseThreadSafe(GRefCountBaseImpl *pbase, UInt flags)
+{
+    GUNUSED(flags);
+    if (InterlockedExchangeAdd((volatile LONG *)&pbase->RefCount, -1) - 1 == 0)
+        delete pbase;
+}

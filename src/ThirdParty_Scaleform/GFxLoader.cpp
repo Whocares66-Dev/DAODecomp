@@ -5,6 +5,8 @@
 
 // FUNCTION: 0x0090C320 GFxSharedState::`scalar deleting destructor'
 
+// FUNCTION: 0x0090C340 GFxLoaderImpl::GetTagLoader
+
 // From src/ThirdParty_Scaleform/0x0090C400_GFxLoader_GFxLoader.cpp
 // FUNCTION: 0x0090C400
 GFxLoader::~GFxLoader()
@@ -35,6 +37,8 @@ GFxMovieDef *GFxLoader::CreateMovie(const char *pfilename, UInt loadConstants)
     return 0;
 }
 
+// FUNCTION: 0x0090C520 GFxLoader::`vector deleting destructor'
+
 // From src/ThirdParty_Scaleform/0x0090C7A0_GFxLoader_GFxLoader.cpp
 // FUNCTION: 0x0090C7A0
 GFxLoader::GFxLoader(const GPtr<GFxFileOpener> &fileOpener, const GPtr<GFxZlibSupport> &zlibSupport,
@@ -56,6 +60,3 @@ GFxSharedState *GFxLoader::GetSharedImpl() const
 {
     return pImpl;
 }
-
-// FUNCTION: 0x0090C340 GFxLoaderImpl::GetTagLoader
-// FUNCTION: 0x0090C520 GFxLoader::`vector deleting destructor'

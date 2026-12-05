@@ -26,7 +26,6 @@ static UInt32 GFx_ComputeBernsteinHash(const void *bufArg, UInt sizeArg, UInt32 
 }
 
 // FUNCTION: 0x009444F0 GMath2D::CalcPointOnQuadCurve
-// FUNCTION: 0x00947120 GFxPathData::PathsIterator::Skip
 
 // FUNCTION: 0x00945AD0
 void GFxShapeNoStyles::vf18(UInt *shapes, UInt *paths) const
@@ -36,6 +35,8 @@ void GFxShapeNoStyles::vf18(UInt *shapes, UInt *paths) const
     if (paths)
         *paths = Paths.PathsCount;
 }
+
+// FUNCTION: 0x00947120 GFxPathData::PathsIterator::Skip
 
 // FUNCTION: 0x00947E20
 UInt32 GFxShapeNoStyles::ComputeGeometryHash() const
@@ -194,39 +195,6 @@ GFxShapeBase::PathsIterator *GFxShapeNoStyles::GetPathsIterator() const
 
 // Returns the address of the shape's PathsInfo block (+0x3C).
 
-// FUNCTION: 0x0094C380
-GFxShapeNoStyles::GFxShapeNoStyles(UInt pageSize) : PathAllocator(pageSize), Paths()
-{
-}
-
-// FUNCTION: 0x0094C3B0
-const UByte *GFxShapeNoStyles::vf16() const
-{
-    return reinterpret_cast<const UByte *>(&Paths);
-}
-
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
-// From src/ThirdParty_Scaleform/0x0094C3F0_FUN_0094C3F0.cpp
-// FUNCTION: 0x0094C3F0
-void GFxShapeNoStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g) const
-{
-    FUN_0094A640(mesh, tolerance, ctx, s9g, g_gfxDefaultCurveError);
-}
-
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
-// From src/ThirdParty_Scaleform/0x0094C420_FUN_0094C420.cpp
-// FUNCTION: 0x0094C420
-void GFxShapeNoStyles::MakeCompoundShape(GCompoundShape *cs, Float tolerance) const
-{
-    MakeCompoundShapeImpl(cs, tolerance);
-}
-
-// Shared ICF stub (0x0079B310).
-UInt GFxShapeNoStyles::vf17() const
-{
-    return 1;
-}
-
 // FUNCTION: 0x0094A640
 void GFxShapeNoStyles::FUN_0094A640(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g,
                                     Float margin) const
@@ -282,6 +250,39 @@ void GFxShapeNoStyles::MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance
     GFxPathData::PathsIterator it(this);
     while (!it.IsFinished())
         it.AddForTessellation(cs);
+}
+
+// FUNCTION: 0x0094C380
+GFxShapeNoStyles::GFxShapeNoStyles(UInt pageSize) : PathAllocator(pageSize), Paths()
+{
+}
+
+// FUNCTION: 0x0094C3B0
+const UByte *GFxShapeNoStyles::vf16() const
+{
+    return reinterpret_cast<const UByte *>(&Paths);
+}
+
+// Shared ICF stub (0x0079B310).
+UInt GFxShapeNoStyles::vf17() const
+{
+    return 1;
+}
+
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+// From src/ThirdParty_Scaleform/0x0094C3F0_FUN_0094C3F0.cpp
+// FUNCTION: 0x0094C3F0
+void GFxShapeNoStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g) const
+{
+    FUN_0094A640(mesh, tolerance, ctx, s9g, g_gfxDefaultCurveError);
+}
+
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+// From src/ThirdParty_Scaleform/0x0094C420_FUN_0094C420.cpp
+// FUNCTION: 0x0094C420
+void GFxShapeNoStyles::MakeCompoundShape(GCompoundShape *cs, Float tolerance) const
+{
+    MakeCompoundShapeImpl(cs, tolerance);
 }
 
 // FUNCTION: 0x0094C720

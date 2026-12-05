@@ -39,16 +39,50 @@ void GFxShapeBase::vf14_00455850(Float)
 {
 }
 
+// The body is 0x00948940 (called by the deleting destructor 0x00949710): the
+// cached meshes are deleted, then their array is freed.
+GFxShapeBase::~GFxShapeBase()
+{
+    ResetCache();
+}
+
+int __fastcall FUN_00944420(const char *value);
+
+static __forceinline void SelectFill(const GFxShapeBase *self, const GCompoundShape *&cs, int &result)
+{
+    const GCompoundShape::SPath &path = cs->GetPath(0);
+    int b = path.GetRightStyle();
+    int a = path.GetLeftStyle();
+    if ((a < 0) != (b < 0) && path.GetLineStyle() < 0)
+    {
+        if (a < 0)
+            a = b;
+        cs = 0;
+        const GFxFillStyle *pfillStyles = self->vf10_00944580((UInt *)&cs);
+        if (a < (int)cs && !(char)FUN_00944420((const char *)&pfillStyles[a]))
+        {
+            result = -1;
+            return;
+        }
+        result = a;
+    }
+}
+
+// Selects a nonnegative fill index when a shape has a single textured fill path.
+// From src/ThirdParty_Scaleform/0x009461D0_FUN_009461D0.cpp
+// FUNCTION: 0x009461D0
+int GFxShapeBase::SelectSingleTexturedFill(const GCompoundShape *cs) const
+{
+    int result = -1;
+    if ((Flags2C & Flags_StylesSupport) && cs->GetNumPaths() == 1)
+        SelectFill(this, cs, result);
+    return result;
+}
+
 // FUNCTION: 0x009471C0
 void GFxShapeBase::AddRef()
 {
     RefCount.ExchangeAdd_NoSync(1);
-}
-
-// FUNCTION: 0x00948960
-Float GFxShapeBase::vf15_00948960() const
-{
-    return 100.0f;
 }
 
 typedef GTL::garray<GFxMeshSet *> MeshSetPtrArray;
@@ -74,6 +108,26 @@ static GINLINE int GFx_ComputeShapeScaleKey(Float scaleArg, bool useEdgeAAArg)
     return GFx_GetFloatExponent(scaleArg) / 2;
 }
 
+// From src/ThirdParty_Scaleform/0x009471D0_FUN_009471D0.cpp
+// FUNCTION: 0x009471D0
+void GFxShapeBase::ResetCache()
+{
+    for (int i = CachedMeshes.GetLowerBound(); i <= CachedMeshes.GetUpperBound(); ++i)
+    {
+        GFxMeshSet *p = CachedMeshes[i];
+        if (p)
+            delete p;
+        CachedMeshes[i] = 0;
+    }
+    PreTessellatedScaleKey = 0x7fffffff;
+}
+
+// FUNCTION: 0x00948960
+Float GFxShapeBase::vf15_00948960() const
+{
+    return 100.0f;
+}
+
 // FUNCTION: 0x00948970
 void GFxShapeBase::vf01_00948970(GRectF *__restrict out) const
 {
@@ -89,6 +143,58 @@ void GFxShapeBase::Release()
     if (RefCount.ExchangeAdd_NoSync(-1) - 1 == 0)
         delete this;
 }
+
+// Processes mesh entries and appends a transformed result when needed.
+// From src/ThirdParty_Scaleform/0x009489C0_FUN_009489C0.cpp
+// FUNCTION: 0x009489C0
+void GFxShapeBase::TessellateImpl(GFxMeshSet *mesh, GCompoundShape *cs, GFxDisplayContext &context,
+                                  GFxScale9GridInfo *s9g)
+{
+    GPointF pt;
+    GRectF bounds;
+    GRenderer::FillTexture ft;
+    UInt fillStylesNum = 0;
+    const GFxFillStyle *pfillStyles = 0;
+    if (Flags2C & Flags_StylesSupport)
+        pfillStyles = vf10_00944580(&fillStylesNum);
+
+    if (Flags2C & (Flags_StylesSupport | Flags_S9GSupport))
+    {
+        if (!s9g)
+            goto ordinary;
+        if (s9g->CanUseTiling)
+        {
+            int fillIdx = SelectSingleTexturedFill(cs);
+            if (fillIdx >= 0)
+            {
+                pfillStyles[fillIdx].GetFillTexture(&ft, context, 1.0f, 0);
+
+                GMatrix2D m(ft.TextureMatrix);
+                m.M_[1][2] = m.M_[0][2] = 0;
+                m.Transform(&pt, GPointF(1.0f, 0.0f));
+                if (!(fabs(pt.x) > 0.000001f && fabs(pt.y) > 0.000001f))
+                {
+                    cs->PerceiveBounds(&bounds.Left, &bounds.Top, &bounds.Right, &bounds.Bottom);
+
+                    GFxTexture9Grid t9g;
+                    t9g.Compute(*s9g, bounds, mesh->GetScaleMultiplier(), fillIdx);
+                    mesh->AddTexture9Grid(t9g);
+                    return;
+                }
+            }
+        }
+    }
+    if (s9g)
+    {
+        s9g->ComputeImgAdjustRects(*cs, pfillStyles, fillStylesNum);
+        GFxShapeCharacterDef::ApplyScale9Grid(cs, *s9g);
+    }
+ordinary:
+    cs->RemoveShortSegments(Float(mesh->GetCurveError() * 0.25));
+    mesh->AddTessellatedShape(*cs, pfillStyles, fillStylesNum, &context, *context.GetRenderConfig());
+}
+
+// FUNCTION: 0x00949710 GFxShapeBase::`scalar deleting destructor'
 
 // FUNCTION: 0x0094B950
 GFxShapeBase::GFxShapeBase() : RefCount(1)
@@ -209,112 +315,6 @@ void GFxShapeBase::Display(GFxDisplayParams &params, bool edgeAADisabled, GFxCha
     }
 
     meshSet->Display(params, cachedMeshesS9g != 0);
-}
-
-// The body is 0x00948940 (called by the deleting destructor 0x00949710): the
-// cached meshes are deleted, then their array is freed.
-GFxShapeBase::~GFxShapeBase()
-{
-    ResetCache();
-}
-
-// FUNCTION: 0x00949710 GFxShapeBase::`scalar deleting destructor'
-
-int __fastcall FUN_00944420(const char *value);
-
-static __forceinline void SelectFill(const GFxShapeBase *self, const GCompoundShape *&cs, int &result)
-{
-    const GCompoundShape::SPath &path = cs->GetPath(0);
-    int b = path.GetRightStyle();
-    int a = path.GetLeftStyle();
-    if ((a < 0) != (b < 0) && path.GetLineStyle() < 0)
-    {
-        if (a < 0)
-            a = b;
-        cs = 0;
-        const GFxFillStyle *pfillStyles = self->vf10_00944580((UInt *)&cs);
-        if (a < (int)cs && !(char)FUN_00944420((const char *)&pfillStyles[a]))
-        {
-            result = -1;
-            return;
-        }
-        result = a;
-    }
-}
-
-// Selects a nonnegative fill index when a shape has a single textured fill path.
-// From src/ThirdParty_Scaleform/0x009461D0_FUN_009461D0.cpp
-// FUNCTION: 0x009461D0
-int GFxShapeBase::SelectSingleTexturedFill(const GCompoundShape *cs) const
-{
-    int result = -1;
-    if ((Flags2C & Flags_StylesSupport) && cs->GetNumPaths() == 1)
-        SelectFill(this, cs, result);
-    return result;
-}
-
-// From src/ThirdParty_Scaleform/0x009471D0_FUN_009471D0.cpp
-// FUNCTION: 0x009471D0
-void GFxShapeBase::ResetCache()
-{
-    for (int i = CachedMeshes.GetLowerBound(); i <= CachedMeshes.GetUpperBound(); ++i)
-    {
-        GFxMeshSet *p = CachedMeshes[i];
-        if (p)
-            delete p;
-        CachedMeshes[i] = 0;
-    }
-    PreTessellatedScaleKey = 0x7fffffff;
-}
-
-// Processes mesh entries and appends a transformed result when needed.
-// From src/ThirdParty_Scaleform/0x009489C0_FUN_009489C0.cpp
-// FUNCTION: 0x009489C0
-void GFxShapeBase::TessellateImpl(GFxMeshSet *mesh, GCompoundShape *cs, GFxDisplayContext &context,
-                                  GFxScale9GridInfo *s9g)
-{
-    GPointF pt;
-    GRectF bounds;
-    GRenderer::FillTexture ft;
-    UInt fillStylesNum = 0;
-    const GFxFillStyle *pfillStyles = 0;
-    if (Flags2C & Flags_StylesSupport)
-        pfillStyles = vf10_00944580(&fillStylesNum);
-
-    if (Flags2C & (Flags_StylesSupport | Flags_S9GSupport))
-    {
-        if (!s9g)
-            goto ordinary;
-        if (s9g->CanUseTiling)
-        {
-            int fillIdx = SelectSingleTexturedFill(cs);
-            if (fillIdx >= 0)
-            {
-                pfillStyles[fillIdx].GetFillTexture(&ft, context, 1.0f, 0);
-
-                GMatrix2D m(ft.TextureMatrix);
-                m.M_[1][2] = m.M_[0][2] = 0;
-                m.Transform(&pt, GPointF(1.0f, 0.0f));
-                if (!(fabs(pt.x) > 0.000001f && fabs(pt.y) > 0.000001f))
-                {
-                    cs->PerceiveBounds(&bounds.Left, &bounds.Top, &bounds.Right, &bounds.Bottom);
-
-                    GFxTexture9Grid t9g;
-                    t9g.Compute(*s9g, bounds, mesh->GetScaleMultiplier(), fillIdx);
-                    mesh->AddTexture9Grid(t9g);
-                    return;
-                }
-            }
-        }
-    }
-    if (s9g)
-    {
-        s9g->ComputeImgAdjustRects(*cs, pfillStyles, fillStylesNum);
-        GFxShapeCharacterDef::ApplyScale9Grid(cs, *s9g);
-    }
-ordinary:
-    cs->RemoveShortSegments(Float(mesh->GetCurveError() * 0.25));
-    mesh->AddTessellatedShape(*cs, pfillStyles, fillStylesNum, &context, *context.GetRenderConfig());
 }
 
 // From src/ThirdParty_Scaleform/0x0094C8F0_FUN_0094C8F0.cpp

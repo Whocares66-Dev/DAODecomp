@@ -17,6 +17,13 @@ static __forceinline void GrowBounds(int *minX, int *minY, int *maxX, int *maxY,
 
 extern bool GFxPairLess(const GFxFontCompactor::KerningPairType &a, const GFxFontCompactor::KerningPairType &b);
 
+// From src/ThirdParty_Scaleform/0x009D7110_FUN_009D7110.cpp
+// FUNCTION: 0x009D7110
+bool GFxPairLess(const GFxFontCompactor::KerningPairType &a, const GFxFontCompactor::KerningPairType &b)
+{
+    return a.Char1 == b.Char1 ? a.Char2 < b.Char2 : a.Char1 < b.Char1;
+}
+
 // FUNCTION: 0x009D7140
 void GFxFontCompactor::computeBounds(int *x1, int *y1, int *x2, int *y2) const
 {
@@ -71,6 +78,61 @@ void GFxFontCompactor::computeBounds(int *x1, int *y1, int *x2, int *y2) const
     }
 }
 
+// From src/ThirdParty_Scaleform/0x009D7590_FUN_009D7590.cpp
+// FUNCTION: 0x009D7590
+void GFxFontCompactor::StartGlyph()
+{
+    TmpVertices.removeAll();
+    TmpContours.removeAll();
+}
+
+static __forceinline UInt GFx_SkipSInt15(UInt x)
+{
+    UByte b = (UByte)x;
+    if (b & 1)
+        return 2;
+    return 1;
+}
+
+template <>
+__declspec(noalias) UInt GFxPathDataDecoder<GFxFontCompactor::ContainerType>::ReadUInt30(UInt pos, UInt *v) const;
+
+// FUNCTION: 0x009D75A0
+UInt GFxFontCompactor::navigateToEndGlyph(UInt pos) const
+{
+    const GFxPathDataDecoder<GFxFontCompactor::ContainerType> &decoder = Decoder;
+    UInt count, value;
+    UByte rawEdge[12];
+    pos += decoder.ReadSInt15(pos, (SInt *)&count);
+    pos += decoder.ReadSInt15(pos, (SInt *)&count);
+    pos += decoder.ReadSInt15(pos, (SInt *)&count);
+    pos += decoder.ReadSInt15(pos, (SInt *)&count);
+    pos += decoder.ReadUInt15(pos, &count);
+    if (count)
+    {
+        struct BlockAccess
+        {
+            UInt size, numBlocks, maxBlocks;
+            UByte **blocks;
+        };
+        UByte **pages = reinterpret_cast<const BlockAccess *>(decoder.Data)->blocks;
+        do
+        {
+            --count;
+            pos += GFx_SkipSInt15(pages[pos >> 12][pos & 0xfff]);
+            pos += GFx_SkipSInt15(pages[pos >> 12][pos & 0xfff]);
+            pos += decoder.ReadUInt30(pos, &value);
+            if (!(value & 1))
+            {
+                value >>= 1;
+                while (value--)
+                    pos += decoder.ReadRawEdge(pos, rawEdge);
+            }
+        } while (count);
+    }
+    return pos;
+}
+
 // FUNCTION: 0x009D76C0
 bool GFxFontCompactor::contoursEqual(UInt pos, const GFxFontCompactor *other, UInt otherPos) const
 {
@@ -121,6 +183,14 @@ UPInt GFxFontCompactor::computeContourHash(UInt pos) const
     return hash;
 }
 
+// From src/ThirdParty_Scaleform/0x009D78C0_FUN_009D78C0.cpp
+// FUNCTION: 0x009D78C0
+void GFxFontCompactor::SetAdvance(UInt glyphIndex, SInt16 advance)
+{
+    if (glyphIndex < GlyphInfoTable.size())
+        GlyphInfoTable[glyphIndex].AdvanceX = (UInt16)advance;
+}
+
 // The bounding box of the glyph being built: its on-curve points, plus the
 // extrema of each quadratic segment (an odd x marks a control point).
 // FUNCTION: 0x009D7A10 GFxPathDataEncoder<GPodBVector<unsigned char,12> >::UpdateUInt32Fixlen
@@ -144,6 +214,80 @@ template void GAlg::QuickSort<GPodBVector<GFxFontCompactor::KerningPairType, 6>,
 // FUNCTION: 0x009D7F40 std::ghash_set<GFxFontCompactor::ContourKeyType>::add
 template void GFxFontCompactor::ContourHashType::add<GFxFontCompactor::ContourKeyType>(
     const GFxFontCompactor::ContourKeyType &, size_t);
+
+// Inserts a two-byte value into a chained hash table.
+// From src/ThirdParty_Scaleform/0x009D8080_FUN_009D8080.cpp
+// FUNCTION: 0x009D8080 std::ghash_set<unsigned short>::add
+template void GTL::ghash_set<UInt16>::add<UInt16>(const UInt16 &, size_t);
+
+// Hash-table lookup: walks the chain of entries starting at slot idx.
+// From src/ThirdParty_Scaleform/0x009D8190_FUN_009D8190.cpp
+// FUNCTION: 0x009D8190 std::ghash_set<unsigned short>::find_index_core
+template SPInt GTL::ghash_set<UInt16>::find_index_core<UInt16>(const UInt16 &, size_t) const;
+
+// From src/ThirdParty_Scaleform/0x009D81E0_FUN_009D81E0.cpp
+// FUNCTION: 0x009D81E0
+UPInt GFxFontCompactor::computeGlyphHash(UInt pos) const
+{
+    UPInt result = 0;
+    UInt end = navigateToEndGlyph(pos);
+    if (pos < end)
+    {
+        do
+        {
+            result = (UPInt)(*Decoder.Data)[pos] ^ (result * 33);
+            ++pos;
+        } while (pos < end);
+    }
+    return result;
+}
+
+// Compares two compacted glyph ranges in paged byte arrays.
+// From src/ThirdParty_Scaleform/0x009D8230_FUN_009D8230.cpp
+// FUNCTION: 0x009D8230
+bool GFxFontCompactor::glyphsEqual(UInt pos1, const GFxFontCompactor *p2, UInt pos2) const
+{
+    UInt start = pos1;
+    UInt end = navigateToEndGlyph(start);
+    UInt otherEnd = p2->navigateToEndGlyph(pos2);
+    if (end - start != otherEnd - pos2)
+        return false;
+    if (start < end)
+    {
+        do
+        {
+            if ((*Decoder.Data)[start] != (*p2->Decoder.Data)[pos2])
+                return false;
+            ++start;
+            ++pos2;
+        } while (start < end);
+    }
+    return true;
+}
+
+// Writes three 16-bit font metric values into paged storage at FontStartPos.
+// From src/ThirdParty_Scaleform/0x009D82D0_FUN_009D82D0.cpp
+// FUNCTION: 0x009D82D0
+void GFxFontCompactor::SetFontMetrics(int ascent, int descent, int leading)
+{
+    UInt pos = FontStartPos + 4;
+    (*Encoder.Data)[pos] = UByte(ascent);
+    ++pos;
+    (*Encoder.Data)[pos] = UByte(ascent >> 8);
+    pos = FontStartPos + 6;
+    (*Encoder.Data)[pos] = UByte(descent);
+    ++pos;
+    (*Encoder.Data)[pos] = UByte(descent >> 8);
+    pos = FontStartPos + 8;
+    (*Encoder.Data)[pos] = UByte(leading);
+    ++pos;
+    (*Encoder.Data)[pos] = UByte(leading >> 8);
+}
+
+// Hashes two bytes in reverse order and inserts into the U16 hash table.
+// From src/ThirdParty_Scaleform/0x009D83A0_FUN_009D83A0.cpp
+// FUNCTION: 0x009D83A0 std::ghash_set<unsigned short>::add
+template void GTL::ghash_set<UInt16>::add(const UInt16 &);
 
 // FUNCTION: 0x009D83D0 std::ghash_set<unsigned short>::find_index<unsigned short>
 
@@ -516,148 +660,4 @@ void GFxFontCompactor::EndGlyph(bool mergeContours)
     Encoder.UpdateUInt32Fixlen(FontMetricsPos, FontNumGlyphs);
     Encoder.UpdateUInt32Fixlen(FontMetricsPos + 4, FontTotalGlyphBytes);
     GlyphInfoTable.add(glyphInfo);
-}
-
-// Inserts a two-byte value into a chained hash table.
-// From src/ThirdParty_Scaleform/0x009D8080_FUN_009D8080.cpp
-// FUNCTION: 0x009D8080 std::ghash_set<unsigned short>::add
-template void GTL::ghash_set<UInt16>::add<UInt16>(const UInt16 &, size_t);
-
-// Hash-table lookup: walks the chain of entries starting at slot idx.
-// From src/ThirdParty_Scaleform/0x009D8190_FUN_009D8190.cpp
-// FUNCTION: 0x009D8190 std::ghash_set<unsigned short>::find_index_core
-template SPInt GTL::ghash_set<UInt16>::find_index_core<UInt16>(const UInt16 &, size_t) const;
-
-// From src/ThirdParty_Scaleform/0x009D81E0_FUN_009D81E0.cpp
-// FUNCTION: 0x009D81E0
-UPInt GFxFontCompactor::computeGlyphHash(UInt pos) const
-{
-    UPInt result = 0;
-    UInt end = navigateToEndGlyph(pos);
-    if (pos < end)
-    {
-        do
-        {
-            result = (UPInt)(*Decoder.Data)[pos] ^ (result * 33);
-            ++pos;
-        } while (pos < end);
-    }
-    return result;
-}
-
-// Compares two compacted glyph ranges in paged byte arrays.
-// From src/ThirdParty_Scaleform/0x009D8230_FUN_009D8230.cpp
-// FUNCTION: 0x009D8230
-bool GFxFontCompactor::glyphsEqual(UInt pos1, const GFxFontCompactor *p2, UInt pos2) const
-{
-    UInt start = pos1;
-    UInt end = navigateToEndGlyph(start);
-    UInt otherEnd = p2->navigateToEndGlyph(pos2);
-    if (end - start != otherEnd - pos2)
-        return false;
-    if (start < end)
-    {
-        do
-        {
-            if ((*Decoder.Data)[start] != (*p2->Decoder.Data)[pos2])
-                return false;
-            ++start;
-            ++pos2;
-        } while (start < end);
-    }
-    return true;
-}
-
-// Writes three 16-bit font metric values into paged storage at FontStartPos.
-// From src/ThirdParty_Scaleform/0x009D82D0_FUN_009D82D0.cpp
-// FUNCTION: 0x009D82D0
-void GFxFontCompactor::SetFontMetrics(int ascent, int descent, int leading)
-{
-    UInt pos = FontStartPos + 4;
-    (*Encoder.Data)[pos] = UByte(ascent);
-    ++pos;
-    (*Encoder.Data)[pos] = UByte(ascent >> 8);
-    pos = FontStartPos + 6;
-    (*Encoder.Data)[pos] = UByte(descent);
-    ++pos;
-    (*Encoder.Data)[pos] = UByte(descent >> 8);
-    pos = FontStartPos + 8;
-    (*Encoder.Data)[pos] = UByte(leading);
-    ++pos;
-    (*Encoder.Data)[pos] = UByte(leading >> 8);
-}
-
-// Hashes two bytes in reverse order and inserts into the U16 hash table.
-// From src/ThirdParty_Scaleform/0x009D83A0_FUN_009D83A0.cpp
-// FUNCTION: 0x009D83A0 std::ghash_set<unsigned short>::add
-template void GTL::ghash_set<UInt16>::add(const UInt16 &);
-
-// From src/ThirdParty_Scaleform/0x009D7110_FUN_009D7110.cpp
-// FUNCTION: 0x009D7110
-bool GFxPairLess(const GFxFontCompactor::KerningPairType &a, const GFxFontCompactor::KerningPairType &b)
-{
-    return a.Char1 == b.Char1 ? a.Char2 < b.Char2 : a.Char1 < b.Char1;
-}
-
-// From src/ThirdParty_Scaleform/0x009D7590_FUN_009D7590.cpp
-// FUNCTION: 0x009D7590
-void GFxFontCompactor::StartGlyph()
-{
-    TmpVertices.removeAll();
-    TmpContours.removeAll();
-}
-
-static __forceinline UInt GFx_SkipSInt15(UInt x)
-{
-    UByte b = (UByte)x;
-    if (b & 1)
-        return 2;
-    return 1;
-}
-
-template <>
-__declspec(noalias) UInt GFxPathDataDecoder<GFxFontCompactor::ContainerType>::ReadUInt30(UInt pos, UInt *v) const;
-
-// FUNCTION: 0x009D75A0
-UInt GFxFontCompactor::navigateToEndGlyph(UInt pos) const
-{
-    const GFxPathDataDecoder<GFxFontCompactor::ContainerType> &decoder = Decoder;
-    UInt count, value;
-    UByte rawEdge[12];
-    pos += decoder.ReadSInt15(pos, (SInt *)&count);
-    pos += decoder.ReadSInt15(pos, (SInt *)&count);
-    pos += decoder.ReadSInt15(pos, (SInt *)&count);
-    pos += decoder.ReadSInt15(pos, (SInt *)&count);
-    pos += decoder.ReadUInt15(pos, &count);
-    if (count)
-    {
-        struct BlockAccess
-        {
-            UInt size, numBlocks, maxBlocks;
-            UByte **blocks;
-        };
-        UByte **pages = reinterpret_cast<const BlockAccess *>(decoder.Data)->blocks;
-        do
-        {
-            --count;
-            pos += GFx_SkipSInt15(pages[pos >> 12][pos & 0xfff]);
-            pos += GFx_SkipSInt15(pages[pos >> 12][pos & 0xfff]);
-            pos += decoder.ReadUInt30(pos, &value);
-            if (!(value & 1))
-            {
-                value >>= 1;
-                while (value--)
-                    pos += decoder.ReadRawEdge(pos, rawEdge);
-            }
-        } while (count);
-    }
-    return pos;
-}
-
-// From src/ThirdParty_Scaleform/0x009D78C0_FUN_009D78C0.cpp
-// FUNCTION: 0x009D78C0
-void GFxFontCompactor::SetAdvance(UInt glyphIndex, SInt16 advance)
-{
-    if (glyphIndex < GlyphInfoTable.size())
-        GlyphInfoTable[glyphIndex].AdvanceX = (UInt16)advance;
 }

@@ -271,56 +271,13 @@ void GFxPathPacker::AddLineTo(SInt x, SInt y, UInt numBits)
     Ey += y;
 }
 
-// FUNCTION: 0x0094CC10
-void GFxConstShapeWithStyles::Read(GFxLoadProcess *p, GFxTagType tagType, UInt lenInBytes, bool withStyle)
-{
-    GFxFillStyleArray fillStyles;
-    GFxLineStyleArray lineStyles;
-    GFxConstShapeNoStyles::Read(p, tagType, lenInBytes, withStyle, &fillStyles, &lineStyles, NULL);
-    UInt i = 0;
-    if (fillStyles.size())
-    {
-        FillStylesNum = (UInt)fillStyles.size();
-        pFillStyles = (GFxFillStyle *)GALLOC(FillStylesNum * sizeof(GFxFillStyle));
-        if (i < FillStylesNum)
-        {
-            GFxFillStyle *dst = pFillStyles;
-            SPInt delta = (SPInt)&fillStyles[0] - (SPInt)pFillStyles;
-            do
-            {
-                if (dst)
-                    ::new (dst) GFxFillStyle(*(GFxFillStyle *)((SPInt)dst + delta));
-                ++i;
-                ++dst;
-            } while (i < FillStylesNum);
-        }
-    }
-    i = 0;
-    if (lineStyles.size())
-    {
-        LineStylesNum = (UInt)lineStyles.size();
-        pLineStyles = (GFxLineStyle *)GALLOC(LineStylesNum * sizeof(GFxLineStyle));
-        if (i < LineStylesNum)
-        {
-            GFxLineStyle *dst = pLineStyles;
-            SPInt delta = (SPInt)&lineStyles[0] - (SPInt)pLineStyles;
-            do
-            {
-                if (dst)
-                    ::new (dst) GFxLineStyle(*(GFxLineStyle *)((SPInt)dst + delta));
-                ++i;
-                ++dst;
-            } while (i < LineStylesNum);
-        }
-    }
-}
-
 static __forceinline unsigned SignedMagnitude(int v)
 {
     if (v == 0)
         return 0;
     return (v < 0 ? -v : v) * 2;
 }
+
 static __forceinline unsigned char MaxByte(unsigned char a, unsigned char b)
 {
     return a >= b ? a : b;
@@ -408,4 +365,48 @@ void GFxPathPacker::AddCurve(SInt cx, SInt cy, SInt ax, SInt ay, UInt n)
     }
     Ex += cx + ax;
     Ey += cy + ay;
+}
+
+// FUNCTION: 0x0094CC10
+void GFxConstShapeWithStyles::Read(GFxLoadProcess *p, GFxTagType tagType, UInt lenInBytes, bool withStyle)
+{
+    GFxFillStyleArray fillStyles;
+    GFxLineStyleArray lineStyles;
+    GFxConstShapeNoStyles::Read(p, tagType, lenInBytes, withStyle, &fillStyles, &lineStyles, NULL);
+    UInt i = 0;
+    if (fillStyles.size())
+    {
+        FillStylesNum = (UInt)fillStyles.size();
+        pFillStyles = (GFxFillStyle *)GALLOC(FillStylesNum * sizeof(GFxFillStyle));
+        if (i < FillStylesNum)
+        {
+            GFxFillStyle *dst = pFillStyles;
+            SPInt delta = (SPInt)&fillStyles[0] - (SPInt)pFillStyles;
+            do
+            {
+                if (dst)
+                    ::new (dst) GFxFillStyle(*(GFxFillStyle *)((SPInt)dst + delta));
+                ++i;
+                ++dst;
+            } while (i < FillStylesNum);
+        }
+    }
+    i = 0;
+    if (lineStyles.size())
+    {
+        LineStylesNum = (UInt)lineStyles.size();
+        pLineStyles = (GFxLineStyle *)GALLOC(LineStylesNum * sizeof(GFxLineStyle));
+        if (i < LineStylesNum)
+        {
+            GFxLineStyle *dst = pLineStyles;
+            SPInt delta = (SPInt)&lineStyles[0] - (SPInt)pLineStyles;
+            do
+            {
+                if (dst)
+                    ::new (dst) GFxLineStyle(*(GFxLineStyle *)((SPInt)dst + delta));
+                ++i;
+                ++dst;
+            } while (i < LineStylesNum);
+        }
+    }
 }

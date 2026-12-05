@@ -3,6 +3,12 @@
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxTagLoaders.h"
 
+// FUNCTION: 0x009100C0 GASExecuteTag::ExecuteWithPriority
+
+// FUNCTION: 0x009100D0 GASExecuteTag::GetPlaceObject2_DepthId
+
+// FUNCTION: 0x009102D0 GASExecuteTag::`scalar deleting destructor'
+
 // FUNCTION: 0x00911B20
 void GSTDCALL GFx_RemoveObject2Loader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
 {
@@ -36,7 +42,3 @@ void GFxRemoveObject2::ExecuteStateReverse(GFxSprite *m, int frame)
     if (ptag)
         ptag->ExecuteWithPos(pos, m, frameVar);
 }
-
-// FUNCTION: 0x009100C0 GASExecuteTag::ExecuteWithPriority
-// FUNCTION: 0x009100D0 GASExecuteTag::GetPlaceObject2_DepthId
-// FUNCTION: 0x009102D0 GASExecuteTag::`scalar deleting destructor'

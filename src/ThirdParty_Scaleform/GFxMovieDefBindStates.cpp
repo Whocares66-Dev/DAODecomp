@@ -26,6 +26,8 @@ GFxMovieDefBindStates::GFxMovieDefBindStates(GFxSharedState *sharedStateArg)
     pFontCompactorParams = *statesVar[7];
 }
 
+// FUNCTION: 0x0091DC20 GFxMovieDefBindStates::~GFxMovieDefBindStates
+
 // FUNCTION: 0x0091DF20
 GFxMovieDefBindStates::GFxMovieDefBindStates(GFxMovieDefBindStates *otherArg)
 {
@@ -41,5 +43,4 @@ GFxMovieDefBindStates::GFxMovieDefBindStates(GFxMovieDefBindStates *otherArg)
     pFontCompactorParams = otherArg->pFontCompactorParams;
 }
 
-// FUNCTION: 0x0091DC20 GFxMovieDefBindStates::~GFxMovieDefBindStates
 // FUNCTION: 0x0091E090 GFxMovieDefBindStates::`scalar deleting destructor'

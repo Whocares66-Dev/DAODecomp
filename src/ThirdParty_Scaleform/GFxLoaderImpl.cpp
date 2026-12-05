@@ -6,13 +6,10 @@
 #include "gfx/GFxLoadProcess.h"
 #include "GFxMovieImageLoadTask.h"
 #include <new>
-
 #include <string.h>
 #include "gfx/GFile.h"
-
 #include "gfx/GImage.h"
 #include "gfx/GImageInfo.h"
-
 #include "gfx/GFunctions.h"
 #include <windows.h>
 
@@ -37,6 +34,13 @@ inline __declspec(noinline) void GTL::ghash_set<GFxSharedStateImpl::StatePtr,
         set_raw_capacity((pTable->SizeMask + 1) * 2);
     }
 }
+
+// FUNCTION: 0x009131C0 GFxResourceLib::BindHandle::~BindHandle
+
+// The variadic inline is emitted out of line here (GFxSWFProcessInfo::Initialize logs the SWF header through it).
+// FUNCTION: 0x009131F0 GFxLog::LogMessageByType
+extern void (GFxLog::*const EmitLogMessageByType)(GFxLog::LogMessageType, const char *,
+                                                  ...) = &GFxLog::LogMessageByType;
 
 // FUNCTION: 0x00913280
 GFxLoaderImpl::FileFormatType GFxLoaderImpl::DetectFileFormat(GFile *file)
@@ -110,41 +114,6 @@ GFxLoaderImpl::FileFormatType GFxLoaderImpl::DetectFileFormat(GFile *file)
     return format;
 }
 
-// FUNCTION: 0x00913590
-void GFxLoaderImpl::UnRegisterLoadProcess(GFxLoaderTask *task)
-{
-    GLock::Locker lock(&LoadProcessesLock);
-    for (GFxLoadProcessNode *node = LoadProcesses.GetFirst(); !LoadProcesses.IsNull(node);
-         node = GPodDList<GFxLoadProcessNode>::GetNext(node))
-    {
-        if (node->pTask == task)
-        {
-            LoadProcesses.Remove(node);
-            delete node;
-            break;
-        }
-    }
-}
-
-// From src/ThirdParty_Scaleform/0x009135F0_FUN_009135F0.cpp
-// FUNCTION: 0x009135F0
-void GFxLoaderImpl::CancelLoading()
-{
-    GPtr<GFxTaskManager> ptm = pSharedState->GetTaskManager();
-    if (!ptm)
-        return;
-
-    GLock::Locker guard(&LoadProcessesLock);
-    GFxLoadProcessNode *pnode = LoadProcesses.GetFirst();
-    while (!LoadProcesses.IsNull(pnode))
-    {
-        LoadProcesses.Remove(pnode);
-        ptm->AbandonTask(pnode->pTask);
-        delete pnode;
-        pnode = LoadProcesses.GetFirst();
-    }
-}
-
 static __forceinline GFxMovieDefImpl *ResolveMovieBinding(GFxMovieBindProcess *process, GFxMovieDefImpl *movie,
                                                           GFxLoadStates *states, UInt flags,
                                                           GFxLoaderImpl::LoadStackItem *stack)
@@ -197,6 +166,54 @@ success:
 failure:
     movie->Release();
     return 0;
+}
+
+// From src/ThirdParty_Scaleform/0x00913500_FUN_00913500.cpp
+// FUNCTION: 0x00913500 GFxURLBuilder::LocationInfo::~LocationInfo
+
+// Inserts an allocated node into the object's linked list under its lock.
+// From src/ThirdParty_Scaleform/0x00913540_FUN_00913540.cpp
+// FUNCTION: 0x00913540
+void GFxLoaderImpl::RegisterLoadProcess(GFxLoaderTask *ptask)
+{
+    GLock::Locker lock(&LoadProcessesLock);
+    GFxLoadProcessNode *pnode = new GFxLoadProcessNode(ptask);
+    LoadProcesses.PushBack(pnode);
+}
+
+// FUNCTION: 0x00913590
+void GFxLoaderImpl::UnRegisterLoadProcess(GFxLoaderTask *task)
+{
+    GLock::Locker lock(&LoadProcessesLock);
+    for (GFxLoadProcessNode *node = LoadProcesses.GetFirst(); !LoadProcesses.IsNull(node);
+         node = GPodDList<GFxLoadProcessNode>::GetNext(node))
+    {
+        if (node->pTask == task)
+        {
+            LoadProcesses.Remove(node);
+            delete node;
+            break;
+        }
+    }
+}
+
+// From src/ThirdParty_Scaleform/0x009135F0_FUN_009135F0.cpp
+// FUNCTION: 0x009135F0
+void GFxLoaderImpl::CancelLoading()
+{
+    GPtr<GFxTaskManager> ptm = pSharedState->GetTaskManager();
+    if (!ptm)
+        return;
+
+    GLock::Locker guard(&LoadProcessesLock);
+    GFxLoadProcessNode *pnode = LoadProcesses.GetFirst();
+    while (!LoadProcesses.IsNull(pnode))
+    {
+        LoadProcesses.Remove(pnode);
+        ptm->AbandonTask(pnode->pTask);
+        delete pnode;
+        pnode = LoadProcesses.GetFirst();
+    }
 }
 
 // FUNCTION: 0x00913670
@@ -328,16 +345,10 @@ GFxLoaderImpl::~GFxLoaderImpl()
 }
 
 // FUNCTION: 0x009143A0 [thunk]:GFxLoaderImpl::`vector deleting destructor'
+
 // FUNCTION: 0x009143B0 [thunk]:GFxLoaderImpl::`vector deleting destructor'
 
 // FUNCTION: 0x009143C0 GFxLoaderImpl::GetSharedImpl
-
-// FUNCTION: 0x009131C0 GFxResourceLib::BindHandle::~BindHandle
-
-// The variadic inline is emitted out of line here (GFxSWFProcessInfo::Initialize logs the SWF header through it).
-// FUNCTION: 0x009131F0 GFxLog::LogMessageByType
-extern void (GFxLog::*const EmitLogMessageByType)(GFxLog::LogMessageType, const char *,
-                                                  ...) = &GFxLog::LogMessageByType;
 
 // FUNCTION: 0x009145A0
 GFxMovieDefImpl *GFxLoaderImpl::CreateMovie_LoadState(GFxLoadStates *states,
@@ -513,6 +524,13 @@ GFxMovieDef *GFxLoaderImpl::CreateMovie(const char *filename, UInt loadConstants
     return CreateMovie_LoadState(states, location, loadConstants, 0);
 }
 
+#pragma inline_depth(1)
+void EmitLocationInfoDestructor(GFxURLBuilder::LocationInfo &location)
+{
+    location.~LocationInfo();
+}
+
+#pragma inline_depth()
 // From src/ThirdParty_Scaleform/0x00915840_FUN_00915840.cpp
 // FUNCTION: 0x00915840
 GFxLoaderImpl::GFxLoaderImpl(GFxResourceLib *pownerLib)
@@ -531,23 +549,4 @@ GFxLoaderImpl::GFxLoaderImpl(GFxResourceLib *pownerLib)
         pSharedState->SetTextClipboard(GPtr<GFxTextClipboard>(*new GFxTextClipboard));
         pSharedState->SetTextKeyMap(GPtr<GFxTextKeyMap>(*(new GFxTextKeyMap)->InitWindowsKeyMap()));
     }
-}
-
-// From src/ThirdParty_Scaleform/0x00913500_FUN_00913500.cpp
-// FUNCTION: 0x00913500 GFxURLBuilder::LocationInfo::~LocationInfo
-#pragma inline_depth(1)
-void EmitLocationInfoDestructor(GFxURLBuilder::LocationInfo &location)
-{
-    location.~LocationInfo();
-}
-#pragma inline_depth()
-
-// Inserts an allocated node into the object's linked list under its lock.
-// From src/ThirdParty_Scaleform/0x00913540_FUN_00913540.cpp
-// FUNCTION: 0x00913540
-void GFxLoaderImpl::RegisterLoadProcess(GFxLoaderTask *ptask)
-{
-    GLock::Locker lock(&LoadProcessesLock);
-    GFxLoadProcessNode *pnode = new GFxLoadProcessNode(ptask);
-    LoadProcesses.PushBack(pnode);
 }

@@ -4,33 +4,29 @@
 #include "gfx/GFxAction.h"
 #include "gfx/GFxCharacter.h"
 
-// FUNCTION: 0x0099ADD0
-GASFunctionRef GASObjectInterface::ToFunction()
-{
-    return GASFunctionRef();
-}
+// FUNCTION: 0x00920440 GASObject::Set__proto__
 
-// FUNCTION: 0x0099B5D0
-GASObjectInterface::GASObjectInterface()
-{
-}
+// FUNCTION: 0x00920690 GASObject::DoesImplement
 
 extern const GASValue UnsetValue(GASValue::UNSET);
 
 typedef GASObject::WatchpointHash::container WatchpointHashContainer;
+
 typedef GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor> WatchpointHashNode;
-
-// FUNCTION: 0x00920440 GASObject::Set__proto__
-
-// FUNCTION: 0x00920690 GASObject::DoesImplement
 
 // From src/ThirdParty_Scaleform/0x00924F90_FUN_00924F90.cpp
 // FUNCTION: 0x00924F90 std::ghash_set::clear
 template void GASObject::MemberHash::container::clear();
 
+template <> void WatchpointHashNode::operator=(const WatchpointHashNode::node_ref &source);
+
+// FUNCTION: 0x009252B0 std::ghashset_entry<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor> >::clear
+
 // From src/ThirdParty_Scaleform/0x00926390_FUN_00926390.cpp
 // FUNCTION: 0x00926390 std::ghash_set::clear
 template void GASObject::WatchpointHash::container::clear();
+
+// FUNCTION: 0x00938E40 GASStringHash<GASMember>::find_CaseCheck
 
 // FUNCTION: 0x00984160 std::ghash_set<GASMember>::find_index_core<GASString::RawCompareKey>
 template ptrdiff_t GASStringHash<GASMember>::container::find_index_core<GASString::RawCompareKey>(
@@ -41,6 +37,12 @@ template bool GTL::ghash<GASString, GASMember, GASStringHashFunctor,
                          GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>,
                          GTL::ghashset_entry<GASString, GASStringHashFunctor> >::
     get_alt<GASString::RawCompareKey>(const GASString::RawCompareKey &, GASMember *) const;
+
+// FUNCTION: 0x0099ADD0
+GASFunctionRef GASObjectInterface::ToFunction()
+{
+    return GASFunctionRef();
+}
 
 // Initializes the listener flag on a GASObject.
 // FUNCTION: 0x0099ADF0
@@ -67,6 +69,11 @@ bool GASObject::GetMember(GASEnvironment *env, const GASValue &name, GASValue *v
     return GetMember(env, name.ToString(env), value);
 }
 
+// FUNCTION: 0x0099B5D0
+GASObjectInterface::GASObjectInterface()
+{
+}
+
 // Walks the prototype chain: an object is an instance of a prototype on it
 // (or one implementing it, with interfaces).
 // FUNCTION: 0x0099B640
@@ -89,12 +96,16 @@ bool GASObject::InstanceOf(GASEnvironment *penv, const GASObject *prototype, boo
 template void GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::operator=(
     const GTL::ghash_node<GASString, GASMember, GASStringHashFunctor>::node_ref &);
 
+// FUNCTION: 0x0099B6D0 std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf>
+
 // FUNCTION: 0x0099B710
 template <> void WatchpointHashNode::operator=(const WatchpointHashNode::node_ref &source)
 {
     first = *source.pfirst;
     second = *source.psecond;
 }
+
+// FUNCTION: 0x0099B750 std::ghash_node<GASString,GASMember,GASStringHashFunctor>::operator=
 
 // FUNCTION: 0x0099B790 std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>::operator=
 
@@ -117,6 +128,10 @@ template ptrdiff_t GASObject::WatchpointHash::container::find_index_core<GASStri
 // FUNCTION: 0x0099BA40 std::ghash_set::find_index_core
 template ptrdiff_t GASObject::MemberHash::container::find_index_core<GASString::NoCaseKey>(const GASString::NoCaseKey &,
                                                                                            size_t) const;
+
+// FUNCTION: 0x0099BAE0 std::ghash_set<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>,std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>,std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>::node_hashf> >::find_index_core<GASString::NoCaseKey>
+
+// FUNCTION: 0x0099BB80 std::ghash_set<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf> >::remove_alt<GASString>
 
 // FUNCTION: 0x0099BC40 std::ghash_set::remove_alt
 template void GASObject::WatchpointHash::container::remove_alt<GASString>(const GASString &);
@@ -148,9 +163,19 @@ void GASObject::VisitMembers(GASStringContext *psc, MemberVisitor *pvisitor, UIn
         pProto->VisitMembers(psc, pvisitor, visitFlags);
 }
 
+// GASObject's watchpoints (GASStringHash<Watchpoint>).
+// FUNCTION: 0x0099BFB0 std::ghash_set<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor> >::set_raw_capacity
+template void GASObject::WatchpointHash::container::set_raw_capacity(size_t);
+
+// FUNCTION: 0x0099C120 std::ghash_set<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASMember,GASStringHashFunctor> >
+
+// FUNCTION: 0x0099C240 std::ghash<GASString,GASMember,GASStringHashFunctor,std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghashset_entry<GASString,GASStringHashFunctor> >::get
+
 // FUNCTION: 0x0099C290 std::ghash::get_alt
 template bool GTL::ghash_uncached<GASString, GASMember, GASStringHashFunctor>::base_class::get_alt<
     GASString::NoCaseKey>(const GASString::NoCaseKey &, GASMember *) const;
+
+// FUNCTION: 0x0099C2F0 std::ghash_set<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_ref>
 
 // FUNCTION: 0x0099C470 std::ghash_set::add
 template void WatchpointHashContainer::add<WatchpointHashNode>(const WatchpointHashNode &, size_t);
@@ -251,18 +276,10 @@ bool GASObject::HasMember(GASStringContext *psc, const GASString &name, bool inc
     return false;
 }
 
-// FUNCTION: 0x0099CD30
-bool GASObject::DeleteMember(GASStringContext *psc, const GASString &name)
-{
-    MemberHash::iterator it;
-    it = Members.find_CaseCheck(name, psc->IsCaseSensitive());
-    if (it == Members.end())
-        return false;
-    if (it->second.GetMemberFlags().GetDontDelete())
-        return false;
-    Members.remove(name);
-    return true;
-}
+// FUNCTION: 0x0099C900 GASStringHash<GASObject::Watchpoint>::get_CaseInsensitive
+
+// FUNCTION: 0x0099C960 GASStringHash<GASObject::Watchpoint>::find_CaseInsensitive
+template GASObject::WatchpointHash::iterator GASObject::WatchpointHash::find_CaseInsensitive(const GASString &);
 
 // FUNCTION: 0x0099C9C0 std::ghash_set::set
 template void GASObject::MemberHash::container::set<
@@ -281,6 +298,12 @@ GASObject::GASObject(GASStringContext *psc) : pWatchpoints(0), ArePropertiesSet(
     pProto = 0;
 }
 
+// Empty in the exe: folded with the other two-argument no-op virtuals at
+// 0x00738C90.
+void GASObject::SetValue(GASEnvironment *, const GASValue &)
+{
+}
+
 // FUNCTION: 0x0099CC40
 GASObject::GASObject(GASStringContext *psc, GASObject *proto) : pWatchpoints(0), ArePropertiesSet(false)
 {
@@ -295,10 +318,23 @@ GASObject::GASObject(GASEnvironment *penv) : pWatchpoints(0), ArePropertiesSet(f
     Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Object));
 }
 
+// FUNCTION: 0x0099CD30
+bool GASObject::DeleteMember(GASStringContext *psc, const GASString &name)
+{
+    MemberHash::iterator it;
+    it = Members.find_CaseCheck(name, psc->IsCaseSensitive());
+    if (it == Members.end())
+        return false;
+    if (it->second.GetMemberFlags().GetDontDelete())
+        return false;
+    Members.remove(name);
+    return true;
+}
+
 // FUNCTION: 0x0099CF70 GASStringHash<Watchpoint>::get_CaseCheck
 
-// FUNCTION: 0x0099C960 GASStringHash<GASObject::Watchpoint>::find_CaseInsensitive
-template GASObject::WatchpointHash::iterator GASObject::WatchpointHash::find_CaseInsensitive(const GASString &);
+// FUNCTION: 0x0099CFC0 GASStringHash<GASObject::Watchpoint>::find_CaseCheck
+template GASObject::WatchpointHash::iterator GASObject::WatchpointHash::find_CaseCheck(const GASString &, bool);
 
 // Sets a raw member property on GASObject, handling special __proto__,
 // __resolve, and _listeners properties.
@@ -528,37 +564,6 @@ bool GASObject::SetMember(GASEnvironment *penv, const GASString &name, const GAS
     return true;
 }
 
-// FUNCTION: 0x009C7860
-bool GASObject::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val)
-{
-    return GetMemberRaw(penv->GetSC(), name, val);
-}
-
-// Empty in the exe: folded with the other two-argument no-op virtuals at
-// 0x00738C90.
-void GASObject::SetValue(GASEnvironment *, const GASValue &)
-{
-}
-
-// FUNCTION: 0x009252B0 std::ghashset_entry<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor> >::clear
-
-// FUNCTION: 0x00938E40 GASStringHash<GASMember>::find_CaseCheck
-// FUNCTION: 0x0099B6D0 std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf>
-// FUNCTION: 0x0099B750 std::ghash_node<GASString,GASMember,GASStringHashFunctor>::operator=
-// FUNCTION: 0x0099BAE0 std::ghash_set<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>,std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>,std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor>::node_hashf> >::find_index_core<GASString::NoCaseKey>
-// FUNCTION: 0x0099BB80 std::ghash_set<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf> >::remove_alt<GASString>
-// FUNCTION: 0x0099C120 std::ghash_set<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASMember,GASStringHashFunctor> >
-// FUNCTION: 0x0099C240 std::ghash<GASString,GASMember,GASStringHashFunctor,std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghashset_entry<GASString,GASStringHashFunctor> >::get
-// FUNCTION: 0x0099C2F0 std::ghash_set<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASMember,GASStringHashFunctor>,std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GASMember,GASStringHashFunctor>::node_ref>
-// FUNCTION: 0x0099C900 GASStringHash<GASObject::Watchpoint>::get_CaseInsensitive
-
-// GASObject's watchpoints (GASStringHash<Watchpoint>).
-// FUNCTION: 0x0099BFB0 std::ghash_set<std::ghash_node<GASString,GASObject::Watchpoint,GASStringHashFunctor> >::set_raw_capacity
-template void GASObject::WatchpointHash::container::set_raw_capacity(size_t);
-
-// FUNCTION: 0x0099CFC0 GASStringHash<GASObject::Watchpoint>::find_CaseCheck
-template GASObject::WatchpointHash::iterator GASObject::WatchpointHash::find_CaseCheck(const GASString &, bool);
-
 // FUNCTION: 0x0099DAC0 GASStringHash<GASObject::Watchpoint>::set_CaseCheck
 template void GASObject::WatchpointHash::set_CaseCheck(const GASString &, const GASObject::Watchpoint &, bool);
 
@@ -573,4 +578,10 @@ bool GASObject::Watch(GASStringContext *psc, const GASString &prop, const GASFun
         pWatchpoints = new WatchpointHash();
     pWatchpoints->set_CaseCheck(prop, wp, psc->IsCaseSensitive());
     return true;
+}
+
+// FUNCTION: 0x009C7860
+bool GASObject::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val)
+{
+    return GetMemberRaw(penv->GetSC(), name, val);
 }

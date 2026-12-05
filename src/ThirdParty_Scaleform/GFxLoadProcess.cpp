@@ -7,6 +7,18 @@
 
 GFxFontResourceCreator g_gfxFontResourceCreator; // the font resources' creator
 
+// FUNCTION: 0x009101C0 GFxLoadProcess::ReadU32
+extern UInt32 (GFxLoadProcess::*const ReadSwfUInt32)() = &GFxLoadProcess::ReadU32;
+
+// FUNCTION: 0x0091DA40
+void GFxLoadProcess::ReadRgbaTag(GColor *color, GFxTagType tagType)
+{
+    if (tagType <= GFxTag_DefineShape2)
+        GetStream()->ReadRgb(color);
+    else
+        GetStream()->ReadRgba(color);
+}
+
 // FUNCTION: 0x0091DCC0
 GFxImageCreator *GFxLoadStates::GetLoadTimeImageCreator(UInt loadConstants) const
 {
@@ -51,18 +63,6 @@ bool GFxLoadStates::SubmitBackgroundTask(GFxLoaderTask *ptask)
     if (!pTaskManager)
         return false;
     return pTaskManager->AddTask(ptask) ? true : false;
-}
-
-// FUNCTION: 0x009101C0 GFxLoadProcess::ReadU32
-extern UInt32 (GFxLoadProcess::*const ReadSwfUInt32)() = &GFxLoadProcess::ReadU32;
-
-// FUNCTION: 0x0091DA40
-void GFxLoadProcess::ReadRgbaTag(GColor *color, GFxTagType tagType)
-{
-    if (tagType <= GFxTag_DefineShape2)
-        GetStream()->ReadRgb(color);
-    else
-        GetStream()->ReadRgba(color);
 }
 
 // FUNCTION: 0x0091DE30
@@ -265,7 +265,9 @@ GFxLoadProcess::GFxLoadProcess(GFxMovieDataDef *movie, GFxLoadStates *states, UI
 }
 
 // FUNCTION: 0x0091EFF0 [thunk]:GFxLoadProcess::`vector deleting destructor'
+
 // FUNCTION: 0x0091F000 GFxLoadProcess::Execute
+
 // FUNCTION: 0x0091F010 GFxLoadProcess::OnAbandon
 
 // FUNCTION: 0x0091F050
@@ -274,7 +276,7 @@ GFxLoadProcess::~GFxLoadProcess()
     delete pJpegIn;
 }
 
+// FUNCTION: 0x009362F0 std::garray_base<GASExecuteTag *,std::garray<GASExecuteTag *> >::clear
+
 // FUNCTION: 0x009CE190 GFxLoadProcess::ReadU16
 extern UInt16 (GFxLoadProcess::*const ReadSwfUInt16)() = &GFxLoadProcess::ReadU16;
-
-// FUNCTION: 0x009362F0 std::garray_base<GASExecuteTag *,std::garray<GASExecuteTag *> >::clear

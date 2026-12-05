@@ -61,6 +61,8 @@ void GASKeyAsObject::KeyIsToggled(const GASFnCall &fnArg)
     fnArg.Result->SetBool(koVar->IsKeyToggled(codeVar));
 }
 
+// FUNCTION: 0x00935740 std::garray_base<GWeakPtr<GRefCountBaseImpl>,std::garray<GWeakPtr<GRefCountBaseImpl> > >::operator=
+
 // FUNCTION: 0x00937BC0
 void GASKeyAsObject::AddListener(GRefCountBaseImpl *ref, GASObjectInterface *listener)
 {
@@ -191,5 +193,3 @@ bool GASKeyAsObject::GetMember(GASEnvironment *penv, const GASString &name, GASV
     }
     return GASObject::GetMember(penv, name, val);
 }
-
-// FUNCTION: 0x00935740 std::garray_base<GWeakPtr<GRefCountBaseImpl>,std::garray<GWeakPtr<GRefCountBaseImpl> > >::operator=

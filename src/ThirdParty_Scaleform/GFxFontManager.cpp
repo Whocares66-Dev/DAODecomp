@@ -4,8 +4,8 @@
 #include "gfx/GFxMovieDef.h"
 
 // FUNCTION: 0x009204C0 GFxFontHandle::GFxFontHandle
+
 // FUNCTION: 0x00924950 GFxFontHandle::Release
-// FUNCTION: 0x0099DE80 GFxFontHandle::GFxFontHandle
 
 // FUNCTION: 0x0094DDF0 [thunk]:GFxFontManagerStates::`vector deleting destructor'
 
@@ -29,12 +29,19 @@ GFxFontHandle *GFxFontManager::CreateFontHandle(const char *fontNameArg, bool bo
 }
 
 extern const char *g_gfxFontStyleNone;
+
 extern const char *g_gfxFontStyleBold;
+
 extern const char *g_gfxFontStyleItalic;
+
 extern const char *g_gfxFontStyleBoldItalic;
+
 extern const char *g_gfxFontStyleDevice;
+
 extern const char *g_gfxFontStyleBoldDevice;
+
 extern const char *g_gfxFontStyleItalicDevice;
+
 extern const char *g_gfxFontStyleBoldItalicDevice;
 
 // FUNCTION: 0x0099DE20
@@ -62,6 +69,8 @@ static __declspec(noinline) const char *GetFontFlagsStr(UInt flags)
     return g_gfxFontStyleNone;
 }
 
+// FUNCTION: 0x0099DE80 GFxFontHandle::GFxFontHandle
+
 // Compares two font handle wrapper nodes by pointer identity, flags, and
 // case-insensitive name.
 // FUNCTION: 0x0099DEE0 GFxFontManager::NodePtr::operator==
@@ -74,21 +83,8 @@ GFxSharedState *GFxFontManagerStates::GetSharedImpl() const
 }
 
 // FUNCTION: 0x0099DF80 GFxFontManager::NodePtr::operator==
-// FUNCTION: 0x0099E000 GFxFontManager::NodePtrHashOp::operator()
-// FUNCTION: 0x0099EB30 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::find_index_alt<GFxFontManager::FontKey>
-// FUNCTION: 0x0099EE00 std::ghash_set<GFxString,GFxString::NoCaseHashFunctor,GFxString::NoCaseHashFunctor,std::ghashset_cached_entry<GFxString,GFxString::NoCaseHashFunctor> >::begin
-// FUNCTION: 0x0099EE40 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontManager::NodePtr>
-// FUNCTION: 0x0099F3F0 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontHandle *>
-// FUNCTION: 0x0099F4F0 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontHandle *>
 
-const char *g_gfxFontStyleNone = "";
-const char *g_gfxFontStyleBold = "[Bold]";
-const char *g_gfxFontStyleItalic = "[Italic]";
-const char *g_gfxFontStyleBoldItalic = "[Bold,Italic]";
-const char *g_gfxFontStyleDevice = "[Device]";
-const char *g_gfxFontStyleBoldDevice = "[Bold,Device]";
-const char *g_gfxFontStyleItalicDevice = "[Italic,Device]";
-const char *g_gfxFontStyleBoldItalicDevice = "[Bold,Italic,Device]";
+// FUNCTION: 0x0099E000 GFxFontManager::NodePtrHashOp::operator()
 
 // FUNCTION: 0x0099E070 GFxFontManagerStates::GetStateAddRef
 GFxState *GFxFontManagerStates::GetStateAddRef(GFxState::StateType type) const
@@ -170,11 +166,6 @@ static __declspec(noinline) void TraceCString(GFxFontManager::FontSearchPathInfo
     Trace(pinfo, GFxString(line));
 }
 
-void EmitFontSearchCStringTrace(GFxFontManager::FontSearchPathInfo *pinfo, const char *line)
-{
-    TraceCString(pinfo, line);
-}
-
 // FUNCTION: 0x0099E290
 static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo *pinfo, const char *s1, const char *s2,
                                        const char *s3)
@@ -182,6 +173,22 @@ static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo *pinfo
     if (pinfo)
         Trace(pinfo, GFxString(s1) + GFxString(s2) + GFxString(s3));
 }
+
+const char *g_gfxFontStyleNone = "";
+
+const char *g_gfxFontStyleBold = "[Bold]";
+
+const char *g_gfxFontStyleItalic = "[Italic]";
+
+const char *g_gfxFontStyleBoldItalic = "[Bold,Italic]";
+
+const char *g_gfxFontStyleDevice = "[Device]";
+
+const char *g_gfxFontStyleBoldDevice = "[Bold,Device]";
+
+const char *g_gfxFontStyleItalicDevice = "[Italic,Device]";
+
+const char *g_gfxFontStyleBoldItalicDevice = "[Bold,Italic,Device]";
 
 // FUNCTION: 0x0099E380
 static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo *pinfo, const char *s1, const char *s2,
@@ -212,18 +219,17 @@ static __declspec(noinline) void Trace(GFxFontManager::FontSearchPathInfo *pinfo
                          GFxString(GetFontFlagsStr(flags)));
 }
 
-void EmitCall(GFxFontManager::FontSearchPathInfo *pinfo, const char *s1, const char *s2, const char *s3, const char *s4,
-              const char *s5, UInt flags)
-{
-    Trace(pinfo, s1, s2, s3, s4, s5, flags);
-}
-
 // The font used when no other matches, with a reference for the caller.
 // FUNCTION: 0x0099E950
 GFxFontHandle *GFxFontManager::GetEmptyFont()
 {
     pEmptyFont->AddRef();
     return pEmptyFont;
+}
+
+void EmitFontSearchCStringTrace(GFxFontManager::FontSearchPathInfo *pinfo, const char *line)
+{
+    TraceCString(pinfo, line);
 }
 
 // FUNCTION: 0x0099E960 std::ghash_set<NodePtr>::clear
@@ -242,6 +248,14 @@ template <> GINLINE bool GTL::ghash_set<GFxString, GFxString::NoCaseHashFunctor>
 
 // FUNCTION: 0x0099EAD0 std::ghash_set<NodePtr>::find_index_core<FontKey>
 
+void EmitCall(GFxFontManager::FontSearchPathInfo *pinfo, const char *s1, const char *s2, const char *s3, const char *s4,
+              const char *s5, UInt flags)
+{
+    Trace(pinfo, s1, s2, s3, s4, s5, flags);
+}
+
+// FUNCTION: 0x0099EB30 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::find_index_alt<GFxFontManager::FontKey>
+
 // FUNCTION: 0x0099EB90 std::ghash_set<NodePtr>::set_raw_capacity
 
 // FUNCTION: 0x0099ED30
@@ -259,6 +273,10 @@ void GFxFontManager::CleanCache()
         it->pNode->pFontManager = 0;
     CreatedFonts.clear();
 }
+
+// FUNCTION: 0x0099EE00 std::ghash_set<GFxString,GFxString::NoCaseHashFunctor,GFxString::NoCaseHashFunctor,std::ghashset_cached_entry<GFxString,GFxString::NoCaseHashFunctor> >::begin
+
+// FUNCTION: 0x0099EE40 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontManager::NodePtr>
 
 // Formats and traces the result of a movie-definition font search.
 // FUNCTION: 0x0099EF40
@@ -342,6 +360,10 @@ static __declspec(noinline) void TraceMovieDefSearch(GFxFontManager::FontSearchP
         Trace(pinfo, buf);
     }
 }
+
+// FUNCTION: 0x0099F3F0 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontHandle *>
+
+// FUNCTION: 0x0099F4F0 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontHandle *>
 
 void EmitCall(GFxFontManager::FontSearchPathInfo *pinfo, const char *pfontName, UInt matchFontFlags, bool hasFontLib,
               const GFxMovieDefImpl::SearchInfo &resSearchInfo)

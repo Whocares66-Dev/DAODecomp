@@ -222,13 +222,6 @@ bool GFxMovieDefImpl::BindTaskData::WaitForBindStateFlags(UInt flagsArg)
 }
 
 // FUNCTION: 0x009175B0 GFxCharPosInfo::GFxCharPosInfo
-// FUNCTION: 0x00918800 std::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>
-// FUNCTION: 0x00918840 std::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>
-// FUNCTION: 0x00918CF0 GFxMovieDataDef::LoadTaskData::InitEmptyMovieDef
-// FUNCTION: 0x00919F30 GFxStringHash<GFxResourceHandle>::get_CaseInsensitive
-// FUNCTION: 0x0091A950 GFxMovieDataDef::LoadTaskData::GetLabeledFrame
-// FUNCTION: 0x0095DDA0 std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>::operator=
-// FUNCTION: 0x00961670 std::ghashset_entry<std::ghash_node<GFxResourceId,GFxString,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxString,std::gfixed_size_hash<GFxResourceId> >::node_hashf>::get_cached_hash
 
 // FUNCTION: 0x00917730
 UInt GFxMovieDataDef::LoadTaskData::GetMetadata(char *buffArg, UInt buffSizeArg) const
@@ -372,6 +365,10 @@ GFxMovieDefImpl::~GFxMovieDefImpl()
 
 // FUNCTION: 0x00918680 GFxMovieDefImpl::GetKey
 
+// FUNCTION: 0x00918800 std::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>
+
+// FUNCTION: 0x00918840 std::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GFxResourceHandle,GFxString::NoCaseHashFunctor>::node_hashf>
+
 // FUNCTION: 0x00918AE0
 void GFxMovieDataDef::LoadTaskData::BeginSWFLoading(const GFxMovieHeaderData &headerArg)
 {
@@ -402,6 +399,8 @@ void GFxMovieDefImpl::BindTaskData::UpdateBindingFrame(UInt frameArg, UInt32 byt
     BytesLoaded = bytesLoadedArg;
     GAtomicOps<UInt>::Store_Release(&BindingFrame, frameArg);
 }
+
+// FUNCTION: 0x00918CF0 GFxMovieDataDef::LoadTaskData::InitEmptyMovieDef
 
 // FUNCTION: 0x00918D40
 bool GFxMovieDataDef::LoadTaskData::FinishLoadingFrame(GFxLoadProcess *lpArg, bool finishedArg)
@@ -582,6 +581,8 @@ void GFxMovieDefImpl::VisitResources(ResourceVisitor *visitorArg, UInt visitMask
     }
 }
 
+// FUNCTION: 0x00919F30 GFxStringHash<GFxResourceHandle>::get_CaseInsensitive
+
 // FUNCTION: 0x0091A880
 bool GFxMovieDataDef::LoadTaskData::GetResourceHandle(GFxResourceHandle *handleArg, GFxResourceId ridArg) const
 {
@@ -596,15 +597,7 @@ bool GFxMovieDataDef::LoadTaskData::GetResourceHandle(GFxResourceHandle *handleA
     return 0;
 }
 
-bool GFxMovieDataDef::LoadTaskData::GetLabeledFrame(const char *labelArg, UInt *frameNumberArg,
-                                                    bool translateNumbersArg)
-{
-    if (LoadState >= LS_LoadFinished)
-        return TranslateFrameString(NamedFrames, labelArg, frameNumberArg, translateNumbersArg);
-
-    GLock::Locker lockVar(&PlaylistLock);
-    return TranslateFrameString(NamedFrames, labelArg, frameNumberArg, translateNumbersArg);
-}
+// FUNCTION: 0x0091A950 GFxMovieDataDef::LoadTaskData::GetLabeledFrame
 
 // FUNCTION: 0x0091A9C0
 GFxMovieDefImpl::GFxMovieDefImpl(GFxMovieDataDef *dataDefArg, GFxMovieDefBindStates *statesArg,
@@ -668,6 +661,16 @@ bool GFxMovieDefImpl::GetExportedResource(GFxResourceBindData *dataArg, const GF
     }
 
     return 0;
+}
+
+bool GFxMovieDataDef::LoadTaskData::GetLabeledFrame(const char *labelArg, UInt *frameNumberArg,
+                                                    bool translateNumbersArg)
+{
+    if (LoadState >= LS_LoadFinished)
+        return TranslateFrameString(NamedFrames, labelArg, frameNumberArg, translateNumbersArg);
+
+    GLock::Locker lockVar(&PlaylistLock);
+    return TranslateFrameString(NamedFrames, labelArg, frameNumberArg, translateNumbersArg);
 }
 
 // FUNCTION: 0x0091ACB0
@@ -1099,3 +1102,7 @@ void GFxMovieDefImpl::VisitImportedMovies(GFxMovieDefImpl::ImportVisitor *visito
         }
     }
 }
+
+// FUNCTION: 0x0095DDA0 std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>::operator=
+
+// FUNCTION: 0x00961670 std::ghashset_entry<std::ghash_node<GFxResourceId,GFxString,std::gfixed_size_hash<GFxResourceId> >,std::ghash_node<GFxResourceId,GFxString,std::gfixed_size_hash<GFxResourceId> >::node_hashf>::get_cached_hash

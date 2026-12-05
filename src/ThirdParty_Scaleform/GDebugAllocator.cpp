@@ -4,14 +4,21 @@
 #include "gfx/GCheckedStaticLock.h"
 #include "gfx/GAllocList.h"
 #include "gfx/GMemory.h"
+
 extern GAllocList *GFC_pAllocList;
+
 extern GAllocator *g_pGDebugSysAlloc;
+
 extern GDebugAllocator GDefaultDebugAllocatorInstance; // GMemory.cpp
+
 namespace GUI
 {
 class ScaleformDebugMemoryAllocator;
+
 extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
+
 } // namespace GUI
+// FUNCTION: 0x00419180 GDebugAllocator::`scalar deleting destructor'
 
 // FUNCTION: 0x0041B2D0
 const GAllocatorStats *GDebugAllocator::GetStats() const
@@ -99,17 +106,6 @@ void *GDebugAllocator::Realloc(void *ptr, UPInt size, int a, const char *b, int 
     return GAllocList::Update(old, result, size, a, b, c, d);
 }
 
-// FUNCTION: 0x0041B750
-void *GDebugAllocator::AllocAligned(UPInt a0, UPInt a1, UPInt a2, int a3, const char *a4, int a5, const char *a6)
-{
-    if (g_pGDebugSysAlloc == 0)
-        g_pGDebugSysAlloc = GMemory::GetAllocator();
-    void *r = g_pGDebugSysAlloc->AllocAligned(a0 + 4, a1, a2 + 8);
-    if (r == 0)
-        return r;
-    return GAllocList::AddBlockLocked(r, a0, a3, a4, a5, a6);
-}
-
 // FUNCTION: 0x00AD52D0
 void FUN_00AD52D0()
 {
@@ -122,6 +118,15 @@ void FUN_00AD5B90()
     new (&GUI::g_scaleformDebugAllocator) GDebugAllocator;
 }
 
-// FUNCTION: 0x00419180 GDebugAllocator::`scalar deleting destructor'
+// FUNCTION: 0x0041B750
+void *GDebugAllocator::AllocAligned(UPInt a0, UPInt a1, UPInt a2, int a3, const char *a4, int a5, const char *a6)
+{
+    if (g_pGDebugSysAlloc == 0)
+        g_pGDebugSysAlloc = GMemory::GetAllocator();
+    void *r = g_pGDebugSysAlloc->AllocAligned(a0 + 4, a1, a2 + 8);
+    if (r == 0)
+        return r;
+    return GAllocList::AddBlockLocked(r, a0, a3, a4, a5, a6);
+}
 
 GAllocator *g_pGDebugSysAlloc;

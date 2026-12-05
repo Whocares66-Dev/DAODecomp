@@ -12,8 +12,11 @@
 #include "gfx/GFxShapeCharacterDef.h"
 
 typedef GTL::ghash_uncached<GFxResourceId, GFxResourceHandle, GFxResourceId::HashOp>::container MovieResourceSet;
+
 typedef GTL::ghash_node<GFxResourceId, GFxResourceHandle, GFxResourceId::HashOp> MovieResourceNode;
+
 typedef GTL::ghash<GFxResourceId, GFxString> MovieExportTable;
+
 typedef GTL::ghash_node<GFxResourceId, GFxString, GTL::gfixed_size_hash<GFxResourceId> > MovieExportNode;
 
 // FUNCTION: 0x009176A0
@@ -27,50 +30,39 @@ const GFxTimelineDef::Frame EmitMoviePlaylist(const GFxMovieDataDef &movie, int 
 {
     return movie.GFxMovieDataDef::GetPlaylist(frame);
 }
+
 #pragma inline_depth()
+// FUNCTION: 0x009176E0 GFxMovieDataDef::GetResourceTypeCode
 
-// FUNCTION: 0x00917FB0 std::ghash_set<GFxResourceId,GFxResourceHandle>::const_iterator::operator++
-template void MovieResourceSet::const_iterator::operator++();
+// FUNCTION: 0x009176F0 GFxMovieDataDef::GetVersion
 
-// FUNCTION: 0x00918240 GFxMovieDataDef::GetPlaylist
+// FUNCTION: 0x00917700 GFxMovieDataDef::GetLoadingFrame
 
-// FUNCTION: 0x00918260 GFxMovieDataDef::GetInitActions
+// FUNCTION: 0x00917710 GFxMovieDataDef::GetSWFFlags
 
-// FUNCTION: 0x00918300 GFxMovieDataDef::`scalar deleting destructor'
+// FUNCTION: 0x00917720 GFxMovieDataDef::GetFrameCount
 
-// FUNCTION: 0x009188F0 std::ghash_set<GFxResourceId,GFxResourceHandle>::find_index_core
-template ptrdiff_t MovieResourceSet::find_index_core<GFxResourceId>(const GFxResourceId &, size_t) const;
+// FUNCTION: 0x009178E0 GFxMovieDataDefFileKeyData::GFxMovieDataDefFileKeyData
 
-// FUNCTION: 0x00918C50 std::ghash_set<GFxResourceId,GFxString>::find_index_core
-template ptrdiff_t MovieExportTable::container::find_index_core<GFxResourceId>(const GFxResourceId &, size_t) const;
+// FUNCTION: 0x009179B0 GFxMovieDataDefFileKeyData::~GFxMovieDataDefFileKeyData
 
-// FUNCTION: 0x00918FC0 std::ghash_set<GFxResourceId,GFxString>::find_index_alt
-template ptrdiff_t MovieExportTable::container::find_index_alt<GFxResourceId>(const GFxResourceId &) const;
+// FUNCTION: 0x00917A10 GFxMovieDataDefFileKeyInterface::GetFileURL
 
-// FUNCTION: 0x00919070 std::ghash_set::set_raw_capacity
-template void MovieResourceSet::set_raw_capacity(size_t);
+// FUNCTION: 0x00917A20 GFxMovieDataDefFileKeyData::operator==
 
-// FUNCTION: 0x00919370 std::ghash_set::set_raw_capacity
-template void MovieExportTable::container::set_raw_capacity(size_t);
+// FUNCTION: 0x00917A80 GFxMovieDataDefFileKeyInterface::GetHashCode
 
-// FUNCTION: 0x00919970 std::ghash_set::add
-template void MovieResourceSet::add<MovieResourceNode>(const MovieResourceNode &, size_t);
+// FUNCTION: 0x00917AC0 GFxMovieDataDefFileKeyInterface::KeyEquals
 
-// FUNCTION: 0x0091A010 std::ghash_set::add
-template void MovieResourceSet::add<MovieResourceNode::node_ref>(const MovieResourceNode::node_ref &, size_t);
+// FUNCTION: 0x00917AE0 GFxMovieDataDef::CreateMovieFileKey
 
-// FUNCTION: 0x0091A2D0 std::ghash_set::add
-template void MovieExportTable::container::add<MovieExportNode>(const MovieExportNode &, size_t);
+// FUNCTION: 0x00917DE0 GFxMovieDefBindStates::GetHashCode
 
-// FUNCTION: 0x0091AF70 std::ghash_set::add
-template void MovieExportTable::container::add<MovieExportNode::node_ref>(const MovieExportNode::node_ref &, size_t);
+// FUNCTION: 0x00917E00 GFxMovieDefBindStates::operator==
 
-// FUNCTION: 0x0091B6A0 GFxMovieDataDef::GetLabeledFrame
+// FUNCTION: 0x00917E60 GFxMovieDefImplKeyInterface::GetHashCode
 
-// FUNCTION: 0x0091BAD0 std::ghash_set::set
-template void MovieExportTable::container::set<MovieExportNode::node_ref>(const MovieExportNode::node_ref &);
-
-// FUNCTION: 0x00918150 std::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>,std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>::node_hashf>::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>,std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>::node_hashf>
+// FUNCTION: 0x00917E80 GFxMovieDefImplKeyInterface::KeyEquals
 
 #define GFX_FONTLIB_IMPORT_KEY "gfxfontlib.swf"
 
@@ -81,14 +73,21 @@ inline __declspec(noinline) GFxDataAllocator::GFxDataAllocator()
     BytesLeft = 0;
 }
 
-// FUNCTION: 0x0091C570 GFxMovieDataDef::LoadTaskData::LoadTaskData
+// FUNCTION: 0x00917EC0 GFxMovieDefImpl::CreateMovieKey
 
-// FUNCTION: 0x0091D2D0
-GFxMovieDataDef::GFxMovieDataDef(const GFxResourceKey &creationKeyArg, MovieDataType mtypeArg, const char *urlArg)
-    : ResourceKey(creationKeyArg), MovieType(mtypeArg)
+// FUNCTION: 0x00917F50
+void GFxInitImportActions::ExecuteInContext(GFxSprite *mArg, GFxMovieDefImpl *bindDefArg, bool recursiveCheckArg)
 {
+    GFxMovieDefImpl *sourceImportMovieVar = bindDefArg->pBindData->GetImportSourceMovie(ImportIndex);
 
-    pData = *new LoadTaskData(this, urlArg);
+    if (sourceImportMovieVar && sourceImportMovieVar->GetDataDef()->HasInitActions())
+    {
+
+        if (recursiveCheckArg && (sourceImportMovieVar == mArg->GetResourceMovieDef()))
+            return;
+
+        mArg->ExecuteImportedInitActions(sourceImportMovieVar);
+    }
 }
 
 GFxMovieDataDef::DefBindingData::~DefBindingData()
@@ -199,127 +198,8 @@ GFxMovieDataDef::LoadTaskData::LoadTaskData(GFxMovieDataDef *dataDefArg, const c
     AddResource(GFxResourceId(GFxCharacterDef::CharId_EmptyTextField), textDefVar);
 }
 
-// FUNCTION: 0x0091D370 GFxMovieDataDef::LoadTaskData::Read
-void GFxMovieDataDef::LoadTaskData::Read(GFxLoadProcess *lpArg, GFxMovieBindProcess *bpArg)
-{
-    GASSERT(LoadState == LS_LoadingFrames);
-
-    GFxStream &streamVar = *lpArg->GetStream();
-
-    {
-        GLock::Locker lockVar(&PlaylistLock);
-        Playlist.resize(Header.FrameCount);
-        InitActionList.resize(Header.FrameCount);
-    }
-
-    streamVar.LogParseClass(Header.FrameRect);
-    streamVar.LogParse("Note: SWF Frame Rate = %f, Frames = %d\n", Header.FPS, Header.FrameCount);
-
-    TagCount = 0;
-
-    int tagLoadedBytesVar = 0;
-    bool notifyNeededVar = false;
-    int loadUpdateIncrementVar = (Header.FileLength / 30);
-    if (loadUpdateIncrementVar < 1024 * 8)
-        loadUpdateIncrementVar = 1024 * 8;
-
-    const GFxSWFProcessInfo &piVar = lpArg->GetProcessInfo();
-
-    while ((UInt32)streamVar.Tell() < piVar.FileEndPos)
-    {
-
-        if (LoadingCanceled)
-        {
-
-            lpArg->CleanupFrameTags();
-            if (bpArg)
-                bpArg->SetBindState(GFxMovieDefImpl::BS_Canceled);
-            else
-                UpdateLoadState(LoadingFrame, LS_LoadCanceled);
-            return;
-        }
-
-        GFxTagInfo tagInfoVar;
-        GFxTagType tagTypeVar = streamVar.OpenTag(&tagInfoVar);
-
-        tagLoadedBytesVar += tagInfoVar.TagLength;
-
-#ifndef GFC_NO_THREADSUPPORT
-        if (notifyNeededVar &&
-            ((LoadingFrame == 1) || (tagLoadedBytesVar > loadUpdateIncrementVar) || (tagInfoVar.TagLength > 1024 * 8)))
-        {
-            FrameUpdated.NotifyAll();
-            notifyNeededVar = false;
-            tagLoadedBytesVar = 0;
-        }
-#endif
-
-        lpArg->ReportProgress(FileURL, tagInfoVar);
-
-        GFxLoaderImpl::LoaderFunction lfVar = NULL;
-
-        if (tagTypeVar == GFxTag_EndFrame)
-        {
-        }
-        else if (GFxLoaderImpl::GetTagLoader(tagTypeVar, &lfVar))
-        {
-
-            (*lfVar)(lpArg, tagInfoVar);
-        }
-        else
-        {
-
-            streamVar.LogParse("*** no tag loader for type %d\n", tagTypeVar);
-            streamVar.LogTagBytes();
-        }
-
-        streamVar.CloseTag();
-        TagCount++;
-
-        if (tagTypeVar == GFxTag_EndFrame)
-        {
-
-            if (!FinishLoadingFrame(lpArg, false))
-            {
-
-                return;
-            }
-
-            notifyNeededVar = true;
-
-            streamVar.LogParse("  ShowFrame\n");
-
-            if (bpArg)
-            {
-                bpArg->BindNextFrame();
-            }
-        }
-
-        else if (tagTypeVar == 0)
-        {
-            if ((unsigned)streamVar.Tell() != piVar.FileEndPos)
-            {
-
-                streamVar.LogWarning("Warning: GFxLoader - GFxStream-end tag hit, but not at the "
-                                     "end of the file yet; stopping for safety\n");
-                break;
-            }
-        }
-    }
-
-    if (lpArg->FrameTagsAvailable())
-    {
-        FinishLoadingFrame(lpArg, true);
-
-        if (bpArg)
-            bpArg->BindNextFrame();
-    }
-    else
-    {
-
-        UpdateLoadState(LoadingFrame, LS_LoadFinished);
-    }
-}
+// FUNCTION: 0x00917FB0 std::ghash_set<GFxResourceId,GFxResourceHandle>::const_iterator::operator++
+template void MovieResourceSet::const_iterator::operator++();
 
 static GFxMovieDataDefFileKeyInterface GFxMovieDataDefFileKeyInterface_Instance;
 
@@ -480,20 +360,15 @@ GASExecuteTag::~GASExecuteTag()
 
 #endif
 
-// FUNCTION: 0x00917F50
-void GFxInitImportActions::ExecuteInContext(GFxSprite *mArg, GFxMovieDefImpl *bindDefArg, bool recursiveCheckArg)
-{
-    GFxMovieDefImpl *sourceImportMovieVar = bindDefArg->pBindData->GetImportSourceMovie(ImportIndex);
+// FUNCTION: 0x00918150 std::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>,std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>::node_hashf>::ghashset_entry<std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>,std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>::node_hashf>
 
-    if (sourceImportMovieVar && sourceImportMovieVar->GetDataDef()->HasInitActions())
-    {
+// FUNCTION: 0x00918240 GFxMovieDataDef::GetPlaylist
 
-        if (recursiveCheckArg && (sourceImportMovieVar == mArg->GetResourceMovieDef()))
-            return;
+// FUNCTION: 0x00918260 GFxMovieDataDef::GetInitActions
 
-        mArg->ExecuteImportedInitActions(sourceImportMovieVar);
-    }
-}
+// FUNCTION: 0x00918270 GFxLoadProcess::ReportProgress
+
+// FUNCTION: 0x00918300 GFxMovieDataDef::`scalar deleting destructor'
 
 // FUNCTION: 0x00918700
 void GFxInitImportActions::Execute(GFxSprite *mArg)
@@ -502,28 +377,176 @@ void GFxInitImportActions::Execute(GFxSprite *mArg)
     ExecuteInContext(mArg, mArg->GetResourceMovieDef(), 0);
 }
 
-// FUNCTION: 0x009176E0 GFxMovieDataDef::GetResourceTypeCode
-// FUNCTION: 0x009176F0 GFxMovieDataDef::GetVersion
-// FUNCTION: 0x00917700 GFxMovieDataDef::GetLoadingFrame
-// FUNCTION: 0x00917710 GFxMovieDataDef::GetSWFFlags
-// FUNCTION: 0x00917720 GFxMovieDataDef::GetFrameCount
-// FUNCTION: 0x00918B90 std::ghash_set<std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>>::clear
-// FUNCTION: 0x009178E0 GFxMovieDataDefFileKeyData::GFxMovieDataDefFileKeyData
-// FUNCTION: 0x00917A10 GFxMovieDataDefFileKeyInterface::GetFileURL
-// FUNCTION: 0x00917A20 GFxMovieDataDefFileKeyData::operator==
-// FUNCTION: 0x00917A80 GFxMovieDataDefFileKeyInterface::GetHashCode
-// FUNCTION: 0x00917AC0 GFxMovieDataDefFileKeyInterface::KeyEquals
-// FUNCTION: 0x0097AD60 GFxMovieDataDefFileKeyInterface::GetKeyType
-// FUNCTION: 0x00917AE0 GFxMovieDataDef::CreateMovieFileKey
-// FUNCTION: 0x00917E60 GFxMovieDefImplKeyInterface::GetHashCode
-// FUNCTION: 0x00917E80 GFxMovieDefImplKeyInterface::KeyEquals
-// FUNCTION: 0x00917EC0 GFxMovieDefImpl::CreateMovieKey
-// FUNCTION: 0x009179B0 GFxMovieDataDefFileKeyData::~GFxMovieDataDefFileKeyData
 // FUNCTION: 0x00918730 std::garray<GPtr<GFxMovieDefImpl> >::resize_impl
+
+// FUNCTION: 0x009188F0 std::ghash_set<GFxResourceId,GFxResourceHandle>::find_index_core
+template ptrdiff_t MovieResourceSet::find_index_core<GFxResourceId>(const GFxResourceId &, size_t) const;
+
+// FUNCTION: 0x00918B90 std::ghash_set<std::ghash_node<GFxResourceId,GFxResourceHandle,GFxResourceId::HashOp>>::clear
+
+// FUNCTION: 0x00918C50 std::ghash_set<GFxResourceId,GFxString>::find_index_core
+template ptrdiff_t MovieExportTable::container::find_index_core<GFxResourceId>(const GFxResourceId &, size_t) const;
+
+// FUNCTION: 0x00918FC0 std::ghash_set<GFxResourceId,GFxString>::find_index_alt
+template ptrdiff_t MovieExportTable::container::find_index_alt<GFxResourceId>(const GFxResourceId &) const;
+
+// FUNCTION: 0x00919070 std::ghash_set::set_raw_capacity
+template void MovieResourceSet::set_raw_capacity(size_t);
+
+// FUNCTION: 0x00919370 std::ghash_set::set_raw_capacity
+template void MovieExportTable::container::set_raw_capacity(size_t);
+
+// FUNCTION: 0x00919970 std::ghash_set::add
+template void MovieResourceSet::add<MovieResourceNode>(const MovieResourceNode &, size_t);
+
+// FUNCTION: 0x0091A010 std::ghash_set::add
+template void MovieResourceSet::add<MovieResourceNode::node_ref>(const MovieResourceNode::node_ref &, size_t);
+
+// FUNCTION: 0x0091A2D0 std::ghash_set::add
+template void MovieExportTable::container::add<MovieExportNode>(const MovieExportNode &, size_t);
+
 // FUNCTION: 0x0091A770 GFxMovieDataDef::TranslateFrameString
+
+// FUNCTION: 0x0091AF70 std::ghash_set::add
+template void MovieExportTable::container::add<MovieExportNode::node_ref>(const MovieExportNode::node_ref &, size_t);
+
+// FUNCTION: 0x0091B6A0 GFxMovieDataDef::GetLabeledFrame
+
 // FUNCTION: 0x0091B6B0 GFxMovieDataDef::DefBindingData::~DefBindingData
 
-// FUNCTION: 0x00917DE0 GFxMovieDefBindStates::GetHashCode
-// FUNCTION: 0x00918270 GFxLoadProcess::ReportProgress
+// FUNCTION: 0x0091BAD0 std::ghash_set::set
+template void MovieExportTable::container::set<MovieExportNode::node_ref>(const MovieExportNode::node_ref &);
 
-// FUNCTION: 0x00917E00 GFxMovieDefBindStates::operator==
+// FUNCTION: 0x0091C570 GFxMovieDataDef::LoadTaskData::LoadTaskData
+
+// FUNCTION: 0x0091D2D0
+GFxMovieDataDef::GFxMovieDataDef(const GFxResourceKey &creationKeyArg, MovieDataType mtypeArg, const char *urlArg)
+    : ResourceKey(creationKeyArg), MovieType(mtypeArg)
+{
+
+    pData = *new LoadTaskData(this, urlArg);
+}
+
+// FUNCTION: 0x0091D370 GFxMovieDataDef::LoadTaskData::Read
+void GFxMovieDataDef::LoadTaskData::Read(GFxLoadProcess *lpArg, GFxMovieBindProcess *bpArg)
+{
+    GASSERT(LoadState == LS_LoadingFrames);
+
+    GFxStream &streamVar = *lpArg->GetStream();
+
+    {
+        GLock::Locker lockVar(&PlaylistLock);
+        Playlist.resize(Header.FrameCount);
+        InitActionList.resize(Header.FrameCount);
+    }
+
+    streamVar.LogParseClass(Header.FrameRect);
+    streamVar.LogParse("Note: SWF Frame Rate = %f, Frames = %d\n", Header.FPS, Header.FrameCount);
+
+    TagCount = 0;
+
+    int tagLoadedBytesVar = 0;
+    bool notifyNeededVar = false;
+    int loadUpdateIncrementVar = (Header.FileLength / 30);
+    if (loadUpdateIncrementVar < 1024 * 8)
+        loadUpdateIncrementVar = 1024 * 8;
+
+    const GFxSWFProcessInfo &piVar = lpArg->GetProcessInfo();
+
+    while ((UInt32)streamVar.Tell() < piVar.FileEndPos)
+    {
+
+        if (LoadingCanceled)
+        {
+
+            lpArg->CleanupFrameTags();
+            if (bpArg)
+                bpArg->SetBindState(GFxMovieDefImpl::BS_Canceled);
+            else
+                UpdateLoadState(LoadingFrame, LS_LoadCanceled);
+            return;
+        }
+
+        GFxTagInfo tagInfoVar;
+        GFxTagType tagTypeVar = streamVar.OpenTag(&tagInfoVar);
+
+        tagLoadedBytesVar += tagInfoVar.TagLength;
+
+#ifndef GFC_NO_THREADSUPPORT
+        if (notifyNeededVar &&
+            ((LoadingFrame == 1) || (tagLoadedBytesVar > loadUpdateIncrementVar) || (tagInfoVar.TagLength > 1024 * 8)))
+        {
+            FrameUpdated.NotifyAll();
+            notifyNeededVar = false;
+            tagLoadedBytesVar = 0;
+        }
+#endif
+
+        lpArg->ReportProgress(FileURL, tagInfoVar);
+
+        GFxLoaderImpl::LoaderFunction lfVar = NULL;
+
+        if (tagTypeVar == GFxTag_EndFrame)
+        {
+        }
+        else if (GFxLoaderImpl::GetTagLoader(tagTypeVar, &lfVar))
+        {
+
+            (*lfVar)(lpArg, tagInfoVar);
+        }
+        else
+        {
+
+            streamVar.LogParse("*** no tag loader for type %d\n", tagTypeVar);
+            streamVar.LogTagBytes();
+        }
+
+        streamVar.CloseTag();
+        TagCount++;
+
+        if (tagTypeVar == GFxTag_EndFrame)
+        {
+
+            if (!FinishLoadingFrame(lpArg, false))
+            {
+
+                return;
+            }
+
+            notifyNeededVar = true;
+
+            streamVar.LogParse("  ShowFrame\n");
+
+            if (bpArg)
+            {
+                bpArg->BindNextFrame();
+            }
+        }
+
+        else if (tagTypeVar == 0)
+        {
+            if ((unsigned)streamVar.Tell() != piVar.FileEndPos)
+            {
+
+                streamVar.LogWarning("Warning: GFxLoader - GFxStream-end tag hit, but not at the "
+                                     "end of the file yet; stopping for safety\n");
+                break;
+            }
+        }
+    }
+
+    if (lpArg->FrameTagsAvailable())
+    {
+        FinishLoadingFrame(lpArg, true);
+
+        if (bpArg)
+            bpArg->BindNextFrame();
+    }
+    else
+    {
+
+        UpdateLoadState(LoadingFrame, LS_LoadFinished);
+    }
+}
+
+// FUNCTION: 0x0097AD60 GFxMovieDataDefFileKeyInterface::GetKeyType

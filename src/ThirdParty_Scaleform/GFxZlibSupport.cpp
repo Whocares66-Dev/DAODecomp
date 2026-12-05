@@ -24,6 +24,18 @@ GFile *GFxZlibSupport::CreateZlibFile(GFile *in)
     return 0;
 }
 
+// FUNCTION: 0x0090CDB0 GFxLogBase<GFxStream>::LogError
+
+void ConstructGFxZlibSupport(GFxZlibSupport *p)
+{
+    ::new (p) GFxZlibSupport;
+}
+
+void ConstructGFxState(GFxState *p)
+{
+    ::new (p) GFxState;
+}
+
 // From src/ThirdParty_Scaleform/0x0090CDE0_FUN_0090CDE0.cpp
 // FUNCTION: 0x0090CDE0
 void GFxZlibSupport::InflateWrapper(GFxStream *pin, unsigned char *pbuffer, unsigned bufferSize)
@@ -58,14 +70,3 @@ void GFxZlibSupport::InflateWrapper(GFxStream *pin, unsigned char *pbuffer, unsi
     if (result != 0)
         pin->LogError("Error: GFx_InflateWrapper() InflateEnd() return %d\n", result);
 }
-
-void ConstructGFxZlibSupport(GFxZlibSupport *p)
-{
-    ::new (p) GFxZlibSupport;
-}
-void ConstructGFxState(GFxState *p)
-{
-    ::new (p) GFxState;
-}
-
-// FUNCTION: 0x0090CDB0 GFxLogBase<GFxStream>::LogError

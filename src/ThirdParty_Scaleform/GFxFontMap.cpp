@@ -3,7 +3,9 @@
 #include "GFxFontMap.h"
 
 typedef GFxStringHash<GFxFontMap::MapEntry> FontMapTable;
+
 typedef FontMapTable::container FontMapSet;
+
 typedef GTL::ghash_node<GFxString, GFxFontMap::MapEntry, GFxString::NoCaseHashFunctor> FontMapNode;
 
 class GFxFontMapImpl : public GNewOverrideBase
@@ -11,6 +13,8 @@ class GFxFontMapImpl : public GNewOverrideBase
   public:
     FontMapTable Fonts;
 };
+
+// FUNCTION: 0x0090DA20 GFxString::operator==
 
 // FUNCTION: 0x0090DA90 std::ghash_node::~ghash_node
 
@@ -88,5 +92,3 @@ bool GFxFontMap::MapFont(const char *fontName, const char *newFontName, MapFontF
     pImpl->Fonts.set(key, value);
     return true;
 }
-
-// FUNCTION: 0x0090DA20 GFxString::operator==

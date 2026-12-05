@@ -31,6 +31,13 @@ template void GFxStringHash<GPtr<GRefCountBaseImpl> >::container::clear();
 // FUNCTION: 0x00926410 std::ghash_set::set_raw_capacity
 template void GTL::ghash_uncached<GASBuiltinType, GPtr<GASObject> >::container::set_raw_capacity(size_t);
 
+// The prototype table (GASBuiltinType to GPtr<GASObject>): inserts a key and
+// value with their hash.
+// FUNCTION: 0x00927B10 std::ghash_set::add
+template void GTL::ghash_uncached<GASBuiltinType, GPtr<GASObject> >::container::add<
+    GTL::ghash_node<GASBuiltinType, GPtr<GASObject>, GTL::gfixed_size_hash<GASBuiltinType> >::node_ref>(
+    const GTL::ghash_node<GASBuiltinType, GPtr<GASObject>, GTL::gfixed_size_hash<GASBuiltinType> >::node_ref &, size_t);
+
 // The hash's owner is not identified; the instantiation is the one whose layout
 // and calls the exe shows. GFxStringHash of a GPtr: replaces a key's value or
 // inserts the pair.
@@ -39,16 +46,18 @@ template void GFxStringHash<GPtr<GRefCountBaseImpl> >::container::set<
     GTL::ghash_node<GFxString, GPtr<GRefCountBaseImpl>, GFxString::NoCaseHashFunctor>::node_ref>(
     const GTL::ghash_node<GFxString, GPtr<GRefCountBaseImpl>, GFxString::NoCaseHashFunctor>::node_ref &);
 
-// The prototype table (GASBuiltinType to GPtr<GASObject>): inserts a key and
-// value with their hash.
-// FUNCTION: 0x00927B10 std::ghash_set::add
-template void GTL::ghash_uncached<GASBuiltinType, GPtr<GASObject> >::container::add<
-    GTL::ghash_node<GASBuiltinType, GPtr<GASObject>, GTL::gfixed_size_hash<GASBuiltinType> >::node_ref>(
-    const GTL::ghash_node<GASBuiltinType, GPtr<GASObject>, GTL::gfixed_size_hash<GASBuiltinType> >::node_ref &, size_t);
-
 // GASObject::MemberHash: steps an iterator to the next occupied entry.
 // FUNCTION: 0x00933AC0 std::ghash_set::const_iterator::operator++
 template void GASObject::MemberHash::container::const_iterator::operator++();
+
+// FUNCTION: 0x00933D40 std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf>
+
+class GASEnvironmentAccess : public GASEnvironment
+{
+  public:
+    typedef RecursionGuardHash Hash;
+    typedef RecursionDescr Descr;
+};
 
 // The hash's owner is not identified; the instantiation is the one whose layout
 // the exe shows (4-byte key and value, uncached entries, gfixed_size_hash).
@@ -58,12 +67,7 @@ template ptrdiff_t GTL::ghash<UInt, UInt>::container::find_index_core<
     GTL::ghash_node<UInt, UInt, GTL::gfixed_size_hash<UInt> >::node_ref>(
     const GTL::ghash_node<UInt, UInt, GTL::gfixed_size_hash<UInt> >::node_ref &, size_t) const;
 
-class GASEnvironmentAccess : public GASEnvironment
-{
-  public:
-    typedef RecursionGuardHash Hash;
-    typedef RecursionDescr Descr;
-};
+// FUNCTION: 0x00936610 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::check_expand
 
 // GASEnvironment::RecursionGuardHash (ghash_uncached<const void*,
 // RecursionDescr, gidentity_hash<const void*>>): inserts an entry with its
@@ -87,6 +91,14 @@ template void GASStringHash<GASValue>::container::add<
     GTL::ghash_node<GASString, GASValue, GASStringHashFunctor>::node_ref>(
     const GTL::ghash_node<GASString, GASValue, GASStringHashFunctor>::node_ref &, size_t);
 
+// FUNCTION: 0x0094F1F0 GFxMovieRoot::InvokeAliasInfo::operator=
+
+// FUNCTION: 0x00951910 std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::~ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>
+
+// FUNCTION: 0x00952090 std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>
+
+// FUNCTION: 0x009537F0 std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf>
+
 // GFxMovieRoot's invoke aliases (GASStringHash<InvokeAliasInfo>): inserts a
 // key and value with their hash; a new entry is built from the pair.
 // FUNCTION: 0x00958600 std::ghash_set::add
@@ -94,6 +106,15 @@ template void GASStringHash<GASValue>::container::add<
 template void GASStringHash<GFxMovieRoot::InvokeAliasInfo>::container::add<
     GTL::ghash_node<GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor>::node_ref>(
     const GTL::ghash_node<GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor>::node_ref &, size_t);
+
+// FUNCTION: 0x00955BD0 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::clear
+
+// FUNCTION: 0x009563F0 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::set_raw_capacity
+
+// FUNCTION: 0x00957D40 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor> >
+
+// FUNCTION: 0x00960CE0 std::ghash_set::set_raw_capacity
+template void GTL::ghash_identity<UInt16, UInt16>::container::set_raw_capacity(size_t);
 
 // From src/ThirdParty_Scaleform/0x00961140_FUN_00961140.cpp
 // FUNCTION: 0x00961140 std::ghash_set::begin
@@ -115,6 +136,8 @@ template void GTL::ghash_identity<UInt16, UInt16>::container::add<
     GTL::ghash_node<UInt16, UInt16, GTL::gidentity_hash<UInt16> >::node_ref>(
     const GTL::ghash_node<UInt16, UInt16, GTL::gidentity_hash<UInt16> >::node_ref &, size_t);
 
+// FUNCTION: 0x00961F30 std::ghash_set<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf> >::add<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> > >
+
 // From src/ThirdParty_Scaleform/0x00972C50_FUN_00972C50.cpp
 // FUNCTION: 0x00972C50 std::ghash_set::remove_alt
 template void GTL::ghash_set<GFxFontResource *, GFxFontHashOp>::remove_alt<GFxFontResource *>(GFxFontResource *const &);
@@ -132,17 +155,4 @@ template void GTL::ghash_set<GFxFontResource *, GFxFontHashOp>::set_raw_capacity
 // FUNCTION: 0x0097E1A0 std::ghash_set::set_raw_capacity
 template void GASStringHash<SByte>::container::set_raw_capacity(size_t);
 
-// FUNCTION: 0x00933D40 std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf>
-// FUNCTION: 0x00936610 std::ghash_set<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>,std::ghash_node<GASString,GASFunctionRef,GASStringHashFunctor>::node_hashf> >::check_expand
-// FUNCTION: 0x0094F1F0 GFxMovieRoot::InvokeAliasInfo::operator=
-// FUNCTION: 0x00951910 std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::~ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>
-// FUNCTION: 0x00952090 std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>
-// FUNCTION: 0x009537F0 std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf>::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf>
-// FUNCTION: 0x00955BD0 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::clear
-// FUNCTION: 0x009563F0 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::set_raw_capacity
-// FUNCTION: 0x00957D40 std::ghash_set<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::add<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor> >
-// FUNCTION: 0x00961F30 std::ghash_set<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_althashf,std::ghashset_entry<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >,std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> >::node_hashf> >::add<std::ghash_node<GFxFontData::KerningPair,float,std::gfixed_size_hash<GFxFontData::KerningPair> > >
 // FUNCTION: 0x0097E300 std::ghash_set<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,char,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf> >::check_expand
-
-// FUNCTION: 0x00960CE0 std::ghash_set::set_raw_capacity
-template void GTL::ghash_identity<UInt16, UInt16>::container::set_raw_capacity(size_t);

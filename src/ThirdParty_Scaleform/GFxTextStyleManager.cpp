@@ -172,6 +172,289 @@ template <> GFxCSSValue<char> GFxCSSLexer<char>::GetNextToken()
     return current;
 }
 
+template <> void TextStyleParserHandler<char>::OnEndRule(GTL::garray<GFxTextStyle *> *styles);
+
+template <> void TextStyleParserHandler<wchar_t>::OnDeclaration(Token *property, Tokens *values, Styles *styles);
+
+template <> void TextStyleParserHandler<char>::OnDeclaration(Token *property, Tokens *values, Styles *styles);
+
+template <>
+void TextStyleParserHandler<wchar_t>::ParseTextDecoration(GTL::garray<GFxTextStyle *> &styles,
+                                                          const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
+
+template <>
+void TextStyleParserHandler<wchar_t>::ParseTextAlign(GTL::garray<GFxTextStyle *> &styles,
+                                                     const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
+
+template <> void TextStyleParserHandler<wchar_t>::FUN_009AA4E0(Styles &styles, const Tokens &tokens);
+
+template <>
+void TextStyleParserHandler<wchar_t>::FUN_009AA400(GTL::garray<GFxTextStyle *> &styles,
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
+
+template <>
+void TextStyleParserHandler<wchar_t>::FUN_009AA310(GTL::garray<GFxTextStyle *> &styles,
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
+
+template <>
+void TextStyleParserHandler<char>::ParseTextDecoration(GTL::garray<GFxTextStyle *> &styles,
+                                                       const GTL::garray<GFxCSSValue<char> > &tokens);
+
+template <>
+void TextStyleParserHandler<char>::ParseTextAlign(GTL::garray<GFxTextStyle *> *styles,
+                                                  GTL::garray<GFxCSSValue<char> > *values);
+
+template <>
+void TextStyleParserHandler<char>::FUN_009A9FD0(GTL::garray<GFxTextStyle *> &styles,
+                                                const GTL::garray<GFxCSSValue<char> > &tokens);
+
+template <> void TextStyleParserHandler<char>::FUN_009A9EF0(Styles &styles, const Tokens &tokens);
+
+template <>
+void TextStyleParserHandler<char>::FUN_009A9E10(GTL::garray<GFxTextStyle *> &styles,
+                                                const GTL::garray<GFxCSSValue<char> > &tokens);
+
+template <>
+void TextStyleParserHandler<char>::FUN_009A9D20(GTL::garray<GFxTextStyle *> &styles,
+                                                const GTL::garray<GFxCSSValue<char> > &tokens);
+
+template <>
+void TextStyleParserHandler<wchar_t>::FUN_009A9A70(GTL::garray<GFxTextStyle *> &styles,
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
+
+template <>
+void TextStyleParserHandler<wchar_t>::FUN_009A99C0(GTL::garray<GFxTextStyle *> &styles,
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
+
+template <>
+void TextStyleParserHandler<wchar_t>::FUN_009A9910(GTL::garray<GFxTextStyle *> &styles,
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
+
+template <>
+void TextStyleParserHandler<wchar_t>::FUN_009A9870(GTL::garray<GFxTextStyle *> &styles,
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
+
+template <>
+void TextStyleParserHandler<wchar_t>::FUN_009A9650(GTL::garray<GFxTextStyle *> &styles,
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
+
+template <>
+void TextStyleParserHandler<char>::FUN_009A95B0(GTL::garray<GFxTextStyle *> &styles,
+                                                const GTL::garray<GFxCSSValue<char> > &tokens);
+
+template <>
+void TextStyleParserHandler<char>::FUN_009A9500(GTL::garray<GFxTextStyle *> &styles,
+                                                const GTL::garray<GFxCSSValue<char> > &tokens);
+
+template <>
+void TextStyleParserHandler<char>::FUN_009A9450(GTL::garray<GFxTextStyle *> &styles,
+                                                const GTL::garray<GFxCSSValue<char> > &tokens);
+
+template <>
+void TextStyleParserHandler<char>::FUN_009A93B0(GTL::garray<GFxTextStyle *> &styles,
+                                                const GTL::garray<GFxCSSValue<char> > &tokens);
+
+template <> void TextStyleParserHandler<char>::FUN_009A9330(Styles &styles, const Tokens &tokens);
+
+template <>
+void TextStyleParserHandler<char>::FUN_009A9190(GTL::garray<GFxTextStyle *> &styles,
+                                                const GTL::garray<GFxCSSValue<char> > &tokens);
+
+template <> void TextStyleParserHandler<wchar_t>::OnEndRule(GTL::garray<GFxTextStyle *> *styles)
+{
+    styles->clear();
+}
+
+template <> bool GFxTextStyleManager::ParseCSSImpl<char>(const char *buffer, UPInt len);
+
+template <> bool GFxTextStyleManager::ParseCSSImpl<wchar_t>(const wchar_t *buffer, UPInt len);
+
+template <> bool GFxTextStyleManager::ParseCSSImpl<wchar_t>(const wchar_t *buffer, UPInt len);
+
+template <>
+bool GFxCSSParser<char>::Parse(const char *text, UPInt length, CSSHandler<char> *handler,
+                               GTL::garray<GFxTextStyle *> *formats);
+
+template <>
+void TextStyleParserHandler<wchar_t>::FUN_009AA5C0(GTL::garray<GFxTextStyle *> &styles,
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
+
+template <> void TextStyleParserHandler<wchar_t>::FUN_009A97F0(Styles &styles, const Tokens &tokens);
+
+template <>
+void TextStyleParserHandler<wchar_t>::FUN_009A96E0(GTL::garray<GFxTextStyle *> &styles,
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens);
+
+template <> void TextStyleParserHandler<char>::FUN_009A9220(Styles &styles, const Tokens &tokens);
+
+typedef GFxCSSValue<wchar_t> Token;
+
+typedef GFxCSSValue<wchar_t> Token;
+
+struct Lexer
+{
+    const wchar_t *begin, *end;
+    Token current;
+    unsigned line, column, prevLine, prevColumn;
+    __forceinline const wchar_t *Advance()
+    {
+        begin += current.Length;
+        line += prevLine;
+        column += prevColumn;
+        current.pData = begin;
+        current.Length = 1;
+        prevLine = 0;
+        prevColumn = 0;
+        return begin;
+    }
+    Token FUN_009A8DB0();
+    __forceinline void ReadNextToken(Token &out)
+    {
+        out = FUN_009A8DB0();
+    }
+};
+
+static __forceinline Token MakeToken(int t, const wchar_t *p = 0, unsigned n = 0)
+{
+    Token tok;
+    tok.Type = t;
+    tok.pData = p;
+    tok.Length = n;
+    return tok;
+}
+
+__forceinline unsigned int ReadCharacter(const wchar_t *p)
+{
+    return *p;
+}
+
+// From src/ThirdParty_Scaleform/0x009A8DB0_FUN_009A8DB0.cpp
+// FUNCTION: 0x009A8DB0
+Token Lexer::FUN_009A8DB0()
+{
+    if (current.Type == 10)
+    {
+        return MakeToken(10);
+    }
+    const wchar_t *p = Advance();
+    if (p == end)
+    {
+        current = MakeToken(10);
+    }
+    else if (iswspace(ReadCharacter(p)))
+    {
+        do
+        {
+            if (*p == 10)
+            {
+                ++prevLine;
+                prevColumn = 0;
+            }
+            ++prevColumn;
+            ++p;
+            if (p == end || !iswspace(ReadCharacter(p)))
+                break;
+            ++current.Length;
+        } while (true);
+        current.Type = 2;
+    }
+    else if (iswalpha(ReadCharacter(p)) || *p == '_' || *p == '.')
+    {
+        ++prevColumn;
+        ++p;
+        while (p != end && (iswalnum(ReadCharacter(p)) || *p == '-' || *p == '_'))
+        {
+            ++current.Length;
+            ++prevColumn;
+            ++p;
+        }
+        current.Type = 0;
+    }
+    else if (*p == '"')
+    {
+        ++prevColumn;
+        ++p;
+        if (p != end)
+            do
+            {
+                if (*p == '"')
+                    break;
+                ++current.Length;
+                ++(volatile unsigned &)prevColumn;
+                ++p;
+            } while (p != end);
+        ++prevColumn;
+        ++current.Length;
+        current.Type = 1;
+    }
+    else if (iswdigit(ReadCharacter(p)))
+    {
+        ++prevColumn;
+        ++p;
+        while (p != end && (iswdigit(ReadCharacter(p)) || *p == '.'))
+        {
+            ++current.Length;
+            ++prevColumn;
+            ++p;
+        }
+        current.Type = 3;
+        if (*p == '.')
+        {
+            ++current.Length;
+            prevColumn += 2;
+            p += 2;
+            while (p != end && iswdigit(ReadCharacter(p)))
+            {
+                ++current.Length;
+                ++prevColumn;
+                ++p;
+            }
+        }
+    }
+    else if (*p == '#')
+    {
+        ++prevColumn;
+        ++p;
+        while (p != end && iswxdigit(ReadCharacter(p)))
+        {
+            ++current.Length;
+            ++prevColumn;
+            ++p;
+        }
+        current.Type = 4;
+    }
+    else
+    {
+        switch (*p)
+        {
+        case ',':
+            ++prevColumn;
+            current.Type = 5;
+            break;
+        case ';':
+            ++prevColumn;
+            current.Type = 8;
+            break;
+        case ':':
+            ++prevColumn;
+            current.Type = 9;
+            break;
+        case '{':
+            ++prevColumn;
+            current.Type = 6;
+            break;
+        case '}':
+            ++prevColumn;
+            current.Type = 7;
+            break;
+        default:
+            ++prevColumn;
+            current.Type = 11;
+        }
+    }
+    return current;
+}
+
 // FUNCTION: 0x009A90C0
 GFxTextStyleKey::GFxTextStyleKey(GFxTextStyleKey::KeyType type, GFxString name) : Type(type), Value(name)
 {
@@ -204,6 +487,55 @@ void TextStyleParserHandler<char>::FUN_009A9190(GTL::garray<GFxTextStyle *> &sty
     UInt32 color = strtol(text, (char **)&end, 16);
     for (UPInt j = 0; j < styles.size(); ++j)
         styles[j]->TextFormat.SetColor32(color);
+}
+
+extern "C" void _WriteBarrier();
+
+// Builds a comma-separated font family list and applies it to each text format.
+// From src/ThirdParty_Scaleform/0x009A9220_FUN_009A9220.cpp
+// FUNCTION: 0x009A9220
+template <> void TextStyleParserHandler<char>::FUN_009A9220(Styles &styles, const Tokens &tokens)
+{
+    UPInt count = tokens.size();
+    UPInt i = 0;
+    GFxString families;
+
+    while (i < count)
+    {
+        if (families.GetSize() > 0)
+            families.AppendChar(',');
+
+        if (tokens[i].Type == 2)
+        {
+            ++i;
+            if (count < i + 1)
+                return;
+        }
+
+        int type = tokens[i].Type;
+        if (type != 0 && (type != 1 || tokens[i].Length <= 2))
+            return;
+
+        const char *text = tokens[i].pData;
+        UPInt length = tokens[i].Length;
+        if (type == 1)
+        {
+            ++text;
+            length -= 2;
+        }
+        families.AppendString(text, (SPInt)length);
+
+        while (i < count && tokens[i++].Type != 5)
+        {
+        }
+    }
+
+    for (UPInt j = 0; j < styles.size(); ++j)
+    {
+        const char *text = families.ToCStr();
+        _WriteBarrier();
+        styles[j]->TextFormat.SetFontList(text, GFC_MAX_UPINT);
+    }
 }
 
 // FUNCTION: 0x009A9330
@@ -346,6 +678,76 @@ void TextStyleParserHandler<wchar_t>::FUN_009A9650(GTL::garray<GFxTextStyle *> &
         styles[j]->TextFormat.SetColor32(color);
 }
 
+// From src/ThirdParty_Scaleform/0x009A96E0_FUN_009A96E0.cpp
+// FUNCTION: 0x009A96E0
+template <>
+void TextStyleParserHandler<wchar_t>::FUN_009A96E0(GTL::garray<GFxTextStyle *> &styles,
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
+{
+    UPInt count = tokens.size();
+    UPInt i = 0;
+    GFxString families;
+
+    while (i < count)
+    {
+        if (families.GetSize() > 0)
+            families.AppendChar(',');
+
+        if (tokens[i].Type == 2)
+        {
+            ++i;
+            if (count < i + 1)
+                return;
+        }
+
+        int type = tokens[i].Type;
+        if (type != 0 && (type != 1 || tokens[i].Length <= 2))
+            return;
+
+        const wchar_t *text = tokens[i].pData;
+        UPInt length = tokens[i].Length;
+        if (type == 1)
+        {
+            ++text;
+            length -= 2;
+        }
+        families.AppendString(text, (SPInt)length);
+
+        while (i < count && tokens[i++].Type != 5)
+        {
+        }
+    }
+
+    for (UPInt j = 0; j < styles.size(); ++j)
+        styles[j]->TextFormat.SetFontList(families.ToCStr());
+}
+
+// Parses a numeric string and applies its nonzero value to each text format.
+// From src/ThirdParty_Scaleform/0x009A97F0_FUN_009A97F0.cpp
+// FUNCTION: 0x009A97F0
+template <> void TextStyleParserHandler<wchar_t>::FUN_009A97F0(Styles &styles, const Tokens &tokens)
+{
+    UPInt i = 0;
+    UPInt index = 0;
+    if (tokens[0].Type == 2)
+    {
+        index = 1;
+        if (tokens.size() < 2)
+            return;
+    }
+    if (tokens[index].Type == 3)
+    {
+        wchar_t *end = 0;
+        const wchar_t *text = tokens[index].pData;
+        Float value = (Float)wcstod(text, &end);
+        if (value != 0.0f)
+        {
+            for (i = 0; i < styles.size(); ++i)
+                styles[i]->TextFormat.SetFontSize(value);
+        }
+    }
+}
+
 // Applies a numeric letter spacing to each style.
 // FUNCTION: 0x009A9870
 template <>
@@ -440,6 +842,12 @@ void TextStyleParserHandler<wchar_t>::FUN_009A9A70(GTL::garray<GFxTextStyle *> &
     if (value != 0.0f)
         for (UPInt j = 0; j < styles.size(); ++j)
             styles[j]->ParagraphFormat.SetIndent((SInt)value);
+}
+
+// FUNCTION: 0x009A9B10
+bool operator==(GFxTextStyleKey a, GFxTextStyleKey b)
+{
+    return a.Type == b.Type && a.Value == b.Value;
 }
 
 // FUNCTION: 0x009A9BA0 std::garray<GFxCSSValue<char> >::resize_impl
@@ -559,10 +967,6 @@ template <> void TextStyleParserHandler<char>::FUN_009A9EF0(Styles &styles, cons
                 styles[j]->TextFormat.SetBold(true);
     }
 }
-
-// From src/ThirdParty_Scaleform/0x009AB640_FUN_009AB640.cpp
-// FUNCTION: 0x009AB640 std::ghash_set<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf> >::set_raw_capacity
-template __declspec(noinline) void GFxTextStyleManager::StyleHash::container::set_raw_capacity(size_t);
 
 // Applies kerning (true or false) to each style.
 // FUNCTION: 0x009A9FD0
@@ -789,6 +1193,40 @@ template <> void TextStyleParserHandler<wchar_t>::FUN_009AA4E0(Styles &styles, c
     }
 }
 
+// FUNCTION: 0x009AA5C0
+template <>
+void TextStyleParserHandler<wchar_t>::FUN_009AA5C0(GTL::garray<GFxTextStyle *> &styles,
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
+{
+    UPInt i = 0;
+    if (tokens[0].Type == 2)
+    {
+        i = 1;
+        if (tokens.size() < 2)
+            return;
+    }
+    const GFxCSSValue<wchar_t> &t = tokens[i];
+    if (t.Type != 0 && (t.Type != 1 || t.Length <= 2))
+        return;
+    const wchar_t *text = t.pData;
+    UPInt len = t.Length;
+    if (t.Type == 1)
+    {
+        ++text;
+        len -= 2;
+    }
+    if (GFxSGMLCharIter<wchar_t>::StrCompare(text, "true", len < 4 ? len : 4) == 0)
+    {
+        for (UPInt j = 0; j < styles.size(); ++j)
+            styles[j]->TextFormat.SetKerning(true);
+    }
+    else if (GFxSGMLCharIter<wchar_t>::StrCompare(text, "false", len < 5 ? len : 5) == 0)
+    {
+        for (UPInt j = 0; j < styles.size(); ++j)
+            styles[j]->TextFormat.SetKerning(false);
+    }
+}
+
 // FUNCTION: 0x009AA6A0
 template <>
 void TextStyleParserHandler<wchar_t>::ParseTextAlign(GTL::garray<GFxTextStyle *> &styles,
@@ -951,211 +1389,6 @@ template <> void TextStyleParserHandler<wchar_t>::OnDeclaration(Token *property,
 // FUNCTION: 0x009AAE40 std::ghash_set::remove_alt
 template void GFxTextStyleManager::StyleHash::container::remove_alt<GFxTextStyleKey>(const GFxTextStyleKey &);
 
-// FUNCTION: 0x009AB7B0
-void GFxTextStyle::Reset()
-{
-    TextFormat = GFxTextFormat();
-    ParagraphFormat = GFxTextParagraphFormat();
-}
-
-// Both encodings share this body (vftables 0x00B507E0 / 0x00B507F4, slot 2): a
-// finished rule empties the styles collected for its selectors.
-// FUNCTION: 0x009AB890
-template <> void TextStyleParserHandler<char>::OnEndRule(GTL::garray<GFxTextStyle *> *styles)
-{
-    styles->clear();
-}
-
-template <> void TextStyleParserHandler<wchar_t>::OnEndRule(GTL::garray<GFxTextStyle *> *styles)
-{
-    styles->clear();
-}
-
-// FUNCTION: 0x009AB8E0 std::ghash_set::add
-template void GFxTextStyleManager::StyleHash::container::add<GFxTextStyleNode>(const GFxTextStyleNode &, size_t);
-
-// From src/ThirdParty_Scaleform/0x009ABA10_FUN_009ABA10.cpp
-// FUNCTION: 0x009ABA10
-void GFxTextStyleManager::ClearStyles()
-{
-    for (StyleHash::iterator it = Styles.begin(); it != Styles.end(); ++it)
-    {
-        delete it->second;
-    }
-    Styles.clear();
-}
-
-// FUNCTION: 0x009ABAC0 std::ghash_set::add
-template void GFxTextStyleManager::StyleHash::container::add<GFxTextStyleNode::node_ref>(
-    const GFxTextStyleNode::node_ref &, size_t);
-
-// FUNCTION: 0x009ABC50
-GFxTextStyleManager::~GFxTextStyleManager()
-{
-    ClearStyles();
-}
-
-// The same code as every other return-this function; the linker keeps one copy.
-const GFxTextStyleManager::StyleHash &GFxTextStyleManager::GetStyles() const
-{
-    return Styles;
-}
-
-// From src/ThirdParty_Scaleform/0x009ABCF0_FUN_009ABCF0.cpp
-// FUNCTION: 0x009ABCF0
-const GFxTextStyle *GFxTextStyleManager::GetStyle(GFxTextStyleKey::KeyType type, const char *name, UPInt len) const
-{
-    if (len == GFC_MAX_UPINT)
-        len = strlen(name);
-    GFxString key(name, len);
-    return GetStyle(type, key);
-}
-
-// FUNCTION: 0x009ABD60
-const GFxTextStyle *GFxTextStyleManager::GetStyle(GFxTextStyleKey::KeyType type, const wchar_t *name, UPInt len) const
-{
-    if (len == GFC_MAX_UPINT)
-        len = gfc_wcslen(name);
-    GFxString key;
-    key.AppendString(name, len);
-    return GetStyle(type, key);
-}
-
-// FUNCTION: 0x009ABDD0
-void GFxTextStyleManager::ClearStyle(GFxTextStyleKey::KeyType type, const GFxString &name)
-{
-    GFxTextStyleKey key(type, name);
-    GFxTextStyle **ppstyle = Styles.get(key);
-    if (ppstyle)
-    {
-        delete *ppstyle;
-        Styles.remove(key);
-    }
-}
-
-struct StyleParseState
-{
-    GFxCSSValue<wchar_t> selector, property;
-    GTL::garray<GFxCSSValue<wchar_t> > values;
-    bool partialSelector, readingValue;
-    unsigned line, column;
-
-    StyleParseState() : partialSelector(false), readingValue(false)
-    {
-    }
-    bool Parse(const wchar_t *text, UPInt length, CSSHandler<wchar_t> *handler, GTL::garray<GFxTextStyle *> *formats);
-};
-
-// FUNCTION: 0x009ABE90
-void GFxTextStyleManager::ClearStyle(GFxTextStyleKey::KeyType type, const char *name, UPInt len)
-{
-    if (len == GFC_MAX_UPINT)
-        len = strlen(name);
-    GFxString str(name, len);
-    ClearStyle(type, str);
-}
-
-template <> bool GFxTextStyleManager::ParseCSSImpl<char>(const char *buffer, UPInt len);
-template <> bool GFxTextStyleManager::ParseCSSImpl<wchar_t>(const wchar_t *buffer, UPInt len);
-
-// FUNCTION: 0x009ABFA0
-template <> bool GFxTextStyleManager::ParseCSSImpl<wchar_t>(const wchar_t *buffer, UPInt len)
-{
-    StyleParseState st;
-    GTL::garray<GFxTextStyle *> arr;
-    TextStyleParserHandler<wchar_t> h(this);
-    return st.Parse(buffer, len, &h, &arr);
-}
-
-// FUNCTION: 0x009AC050
-bool GFxTextStyleManager::ParseCSS(const char *buffer, UPInt len)
-{
-    return ParseCSSImpl(buffer, len);
-}
-
-// Parses a wide-character CSS stylesheet buffer via ParseCSSImpl<wchar_t>.
-// FUNCTION: 0x009AC060
-bool GFxTextStyleManager::ParseCSS(const wchar_t *buffer, UPInt len)
-{
-    return ParseCSSImpl(buffer, len);
-}
-
-extern "C" void _WriteBarrier();
-#pragma intrinsic(_WriteBarrier)
-
-// Builds a comma-separated font family list and applies it to each text format.
-// From src/ThirdParty_Scaleform/0x009A9220_FUN_009A9220.cpp
-// FUNCTION: 0x009A9220
-template <> void TextStyleParserHandler<char>::FUN_009A9220(Styles &styles, const Tokens &tokens)
-{
-    UPInt count = tokens.size();
-    UPInt i = 0;
-    GFxString families;
-
-    while (i < count)
-    {
-        if (families.GetSize() > 0)
-            families.AppendChar(',');
-
-        if (tokens[i].Type == 2)
-        {
-            ++i;
-            if (count < i + 1)
-                return;
-        }
-
-        int type = tokens[i].Type;
-        if (type != 0 && (type != 1 || tokens[i].Length <= 2))
-            return;
-
-        const char *text = tokens[i].pData;
-        UPInt length = tokens[i].Length;
-        if (type == 1)
-        {
-            ++text;
-            length -= 2;
-        }
-        families.AppendString(text, (SPInt)length);
-
-        while (i < count && tokens[i++].Type != 5)
-        {
-        }
-    }
-
-    for (UPInt j = 0; j < styles.size(); ++j)
-    {
-        const char *text = families.ToCStr();
-        _WriteBarrier();
-        styles[j]->TextFormat.SetFontList(text, GFC_MAX_UPINT);
-    }
-}
-
-// Parses a numeric string and applies its nonzero value to each text format.
-// From src/ThirdParty_Scaleform/0x009A97F0_FUN_009A97F0.cpp
-// FUNCTION: 0x009A97F0
-template <> void TextStyleParserHandler<wchar_t>::FUN_009A97F0(Styles &styles, const Tokens &tokens)
-{
-    UPInt i = 0;
-    UPInt index = 0;
-    if (tokens[0].Type == 2)
-    {
-        index = 1;
-        if (tokens.size() < 2)
-            return;
-    }
-    if (tokens[index].Type == 3)
-    {
-        wchar_t *end = 0;
-        const wchar_t *text = tokens[index].pData;
-        Float value = (Float)wcstod(text, &end);
-        if (value != 0.0f)
-        {
-            for (i = 0; i < styles.size(); ++i)
-                styles[i]->TextFormat.SetFontSize(value);
-        }
-    }
-}
-
 // Constructs text and paragraph formatting objects inside GFxTextStyle.
 // From src/ThirdParty_Scaleform/0x009AAF10_FUN_009AAF10.cpp
 // FUNCTION: 0x009AAF10 GFxTextStyle::GFxTextStyle
@@ -1300,101 +1533,18 @@ done:
     return false;
 }
 
-// Looks up a style by type and string name in the style hash table.
-// From src/ThirdParty_Scaleform/0x009ABC60_FUN_009ABC60.cpp
-// FUNCTION: 0x009ABC60
-const GFxTextStyle *GFxTextStyleManager::GetStyle(GFxTextStyleKey::KeyType type, const GFxString &name) const
+struct StyleParseState
 {
-    GFxTextStyle *const *ppstyle = Styles.get(GFxTextStyleKey(type, name));
-    return ppstyle ? *ppstyle : 0;
-}
+    GFxCSSValue<wchar_t> selector, property;
+    GTL::garray<GFxCSSValue<wchar_t> > values;
+    bool partialSelector, readingValue;
+    unsigned line, column;
 
-// FUNCTION: 0x009A9B10
-bool operator==(GFxTextStyleKey a, GFxTextStyleKey b)
-{
-    return a.Type == b.Type && a.Value == b.Value;
-}
-
-// Sorts a nonempty array with a copy of the supplied comparison context.
-// From src/ThirdParty_Scaleform/0x009B7E90_FUN_009B7E90.cpp
-
-// From src/ThirdParty_Scaleform/0x009A96E0_FUN_009A96E0.cpp
-// FUNCTION: 0x009A96E0
-template <>
-void TextStyleParserHandler<wchar_t>::FUN_009A96E0(GTL::garray<GFxTextStyle *> &styles,
-                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
-{
-    UPInt count = tokens.size();
-    UPInt i = 0;
-    GFxString families;
-
-    while (i < count)
+    StyleParseState() : partialSelector(false), readingValue(false)
     {
-        if (families.GetSize() > 0)
-            families.AppendChar(',');
-
-        if (tokens[i].Type == 2)
-        {
-            ++i;
-            if (count < i + 1)
-                return;
-        }
-
-        int type = tokens[i].Type;
-        if (type != 0 && (type != 1 || tokens[i].Length <= 2))
-            return;
-
-        const wchar_t *text = tokens[i].pData;
-        UPInt length = tokens[i].Length;
-        if (type == 1)
-        {
-            ++text;
-            length -= 2;
-        }
-        families.AppendString(text, (SPInt)length);
-
-        while (i < count && tokens[i++].Type != 5)
-        {
-        }
     }
-
-    for (UPInt j = 0; j < styles.size(); ++j)
-        styles[j]->TextFormat.SetFontList(families.ToCStr());
-}
-
-// FUNCTION: 0x009AA5C0
-template <>
-void TextStyleParserHandler<wchar_t>::FUN_009AA5C0(GTL::garray<GFxTextStyle *> &styles,
-                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
-{
-    UPInt i = 0;
-    if (tokens[0].Type == 2)
-    {
-        i = 1;
-        if (tokens.size() < 2)
-            return;
-    }
-    const GFxCSSValue<wchar_t> &t = tokens[i];
-    if (t.Type != 0 && (t.Type != 1 || t.Length <= 2))
-        return;
-    const wchar_t *text = t.pData;
-    UPInt len = t.Length;
-    if (t.Type == 1)
-    {
-        ++text;
-        len -= 2;
-    }
-    if (GFxSGMLCharIter<wchar_t>::StrCompare(text, "true", len < 4 ? len : 4) == 0)
-    {
-        for (UPInt j = 0; j < styles.size(); ++j)
-            styles[j]->TextFormat.SetKerning(true);
-    }
-    else if (GFxSGMLCharIter<wchar_t>::StrCompare(text, "false", len < 5 ? len : 5) == 0)
-    {
-        for (UPInt j = 0; j < styles.size(); ++j)
-            styles[j]->TextFormat.SetKerning(false);
-    }
-}
+    bool Parse(const wchar_t *text, UPInt length, CSSHandler<wchar_t> *handler, GTL::garray<GFxTextStyle *> *formats);
+};
 
 enum TokenKind
 {
@@ -1409,181 +1559,9 @@ enum TokenKind
     NoToken
 };
 
-typedef GFxCSSValue<wchar_t> Token;
-
-__forceinline unsigned int ReadCharacter(const wchar_t *p)
-{
-    return *p;
-}
-typedef GFxCSSValue<wchar_t> Token;
 typedef GTL::garray<GFxTextStyle *> Formats;
-static __forceinline Token MakeToken(int t, const wchar_t *p = 0, unsigned n = 0)
-{
-    Token tok;
-    tok.Type = t;
-    tok.pData = p;
-    tok.Length = n;
-    return tok;
-}
-struct Lexer
-{
-    const wchar_t *begin, *end;
-    Token current;
-    unsigned line, column, prevLine, prevColumn;
-    __forceinline const wchar_t *Advance()
-    {
-        begin += current.Length;
-        line += prevLine;
-        column += prevColumn;
-        current.pData = begin;
-        current.Length = 1;
-        prevLine = 0;
-        prevColumn = 0;
-        return begin;
-    }
-    Token FUN_009A8DB0();
-    __forceinline void ReadNextToken(Token &out)
-    {
-        out = FUN_009A8DB0();
-    }
-};
 
-// From src/ThirdParty_Scaleform/0x009A8DB0_FUN_009A8DB0.cpp
-// FUNCTION: 0x009A8DB0
-Token Lexer::FUN_009A8DB0()
-{
-    if (current.Type == 10)
-    {
-        return MakeToken(10);
-    }
-    const wchar_t *p = Advance();
-    if (p == end)
-    {
-        current = MakeToken(10);
-    }
-    else if (iswspace(ReadCharacter(p)))
-    {
-        do
-        {
-            if (*p == 10)
-            {
-                ++prevLine;
-                prevColumn = 0;
-            }
-            ++prevColumn;
-            ++p;
-            if (p == end || !iswspace(ReadCharacter(p)))
-                break;
-            ++current.Length;
-        } while (true);
-        current.Type = 2;
-    }
-    else if (iswalpha(ReadCharacter(p)) || *p == '_' || *p == '.')
-    {
-        ++prevColumn;
-        ++p;
-        while (p != end && (iswalnum(ReadCharacter(p)) || *p == '-' || *p == '_'))
-        {
-            ++current.Length;
-            ++prevColumn;
-            ++p;
-        }
-        current.Type = 0;
-    }
-    else if (*p == '"')
-    {
-        ++prevColumn;
-        ++p;
-        if (p != end)
-            do
-            {
-                if (*p == '"')
-                    break;
-                ++current.Length;
-                ++(volatile unsigned &)prevColumn;
-                ++p;
-            } while (p != end);
-        ++prevColumn;
-        ++current.Length;
-        current.Type = 1;
-    }
-    else if (iswdigit(ReadCharacter(p)))
-    {
-        ++prevColumn;
-        ++p;
-        while (p != end && (iswdigit(ReadCharacter(p)) || *p == '.'))
-        {
-            ++current.Length;
-            ++prevColumn;
-            ++p;
-        }
-        current.Type = 3;
-        if (*p == '.')
-        {
-            ++current.Length;
-            prevColumn += 2;
-            p += 2;
-            while (p != end && iswdigit(ReadCharacter(p)))
-            {
-                ++current.Length;
-                ++prevColumn;
-                ++p;
-            }
-        }
-    }
-    else if (*p == '#')
-    {
-        ++prevColumn;
-        ++p;
-        while (p != end && iswxdigit(ReadCharacter(p)))
-        {
-            ++current.Length;
-            ++prevColumn;
-            ++p;
-        }
-        current.Type = 4;
-    }
-    else
-    {
-        switch (*p)
-        {
-        case ',':
-            ++prevColumn;
-            current.Type = 5;
-            break;
-        case ';':
-            ++prevColumn;
-            current.Type = 8;
-            break;
-        case ':':
-            ++prevColumn;
-            current.Type = 9;
-            break;
-        case '{':
-            ++prevColumn;
-            current.Type = 6;
-            break;
-        case '}':
-            ++prevColumn;
-            current.Type = 7;
-            break;
-        default:
-            ++prevColumn;
-            current.Type = 11;
-        }
-    }
-    return current;
-}
-
-// From src/ThirdParty_Scaleform/0x009ABEF0_FUN_009ABEF0.cpp
-// FUNCTION: 0x009ABEF0
-template <> bool GFxTextStyleManager::ParseCSSImpl<char>(const char *buffer, UPInt len)
-{
-    GFxCSSParser<char> p;
-    GTL::garray<GFxTextStyle *> arr;
-    TextStyleParserHandler<char> handler(this);
-    return p.Parse(buffer, len, &handler, &arr);
-}
+template <> bool GFxTextStyleManager::ParseCSSImpl<char>(const char *buffer, UPInt len);
 
 // FUNCTION: 0x009AB2F0
 bool StyleParseState::Parse(const wchar_t *text, UPInt length, CSSHandler<wchar_t> *handler, Formats *formats)
@@ -1731,4 +1709,140 @@ done:
     if (state == Finished)
         return true;
     return false;
+}
+
+// From src/ThirdParty_Scaleform/0x009AB640_FUN_009AB640.cpp
+// FUNCTION: 0x009AB640 std::ghash_set<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf> >::set_raw_capacity
+template __declspec(noinline) void GFxTextStyleManager::StyleHash::container::set_raw_capacity(size_t);
+
+// FUNCTION: 0x009AB7B0
+void GFxTextStyle::Reset()
+{
+    TextFormat = GFxTextFormat();
+    ParagraphFormat = GFxTextParagraphFormat();
+}
+
+// Both encodings share this body (vftables 0x00B507E0 / 0x00B507F4, slot 2): a
+// finished rule empties the styles collected for its selectors.
+// FUNCTION: 0x009AB890
+template <> void TextStyleParserHandler<char>::OnEndRule(GTL::garray<GFxTextStyle *> *styles)
+{
+    styles->clear();
+}
+
+// The same code as every other return-this function; the linker keeps one copy.
+const GFxTextStyleManager::StyleHash &GFxTextStyleManager::GetStyles() const
+{
+    return Styles;
+}
+
+// FUNCTION: 0x009AB8E0 std::ghash_set::add
+template void GFxTextStyleManager::StyleHash::container::add<GFxTextStyleNode>(const GFxTextStyleNode &, size_t);
+
+// From src/ThirdParty_Scaleform/0x009ABA10_FUN_009ABA10.cpp
+// FUNCTION: 0x009ABA10
+void GFxTextStyleManager::ClearStyles()
+{
+    for (StyleHash::iterator it = Styles.begin(); it != Styles.end(); ++it)
+    {
+        delete it->second;
+    }
+    Styles.clear();
+}
+
+#pragma intrinsic(_WriteBarrier)
+
+// FUNCTION: 0x009ABAC0 std::ghash_set::add
+template void GFxTextStyleManager::StyleHash::container::add<GFxTextStyleNode::node_ref>(
+    const GFxTextStyleNode::node_ref &, size_t);
+
+// FUNCTION: 0x009ABC50
+GFxTextStyleManager::~GFxTextStyleManager()
+{
+    ClearStyles();
+}
+
+// Looks up a style by type and string name in the style hash table.
+// From src/ThirdParty_Scaleform/0x009ABC60_FUN_009ABC60.cpp
+// FUNCTION: 0x009ABC60
+const GFxTextStyle *GFxTextStyleManager::GetStyle(GFxTextStyleKey::KeyType type, const GFxString &name) const
+{
+    GFxTextStyle *const *ppstyle = Styles.get(GFxTextStyleKey(type, name));
+    return ppstyle ? *ppstyle : 0;
+}
+
+// From src/ThirdParty_Scaleform/0x009ABCF0_FUN_009ABCF0.cpp
+// FUNCTION: 0x009ABCF0
+const GFxTextStyle *GFxTextStyleManager::GetStyle(GFxTextStyleKey::KeyType type, const char *name, UPInt len) const
+{
+    if (len == GFC_MAX_UPINT)
+        len = strlen(name);
+    GFxString key(name, len);
+    return GetStyle(type, key);
+}
+
+// FUNCTION: 0x009ABD60
+const GFxTextStyle *GFxTextStyleManager::GetStyle(GFxTextStyleKey::KeyType type, const wchar_t *name, UPInt len) const
+{
+    if (len == GFC_MAX_UPINT)
+        len = gfc_wcslen(name);
+    GFxString key;
+    key.AppendString(name, len);
+    return GetStyle(type, key);
+}
+
+// FUNCTION: 0x009ABDD0
+void GFxTextStyleManager::ClearStyle(GFxTextStyleKey::KeyType type, const GFxString &name)
+{
+    GFxTextStyleKey key(type, name);
+    GFxTextStyle **ppstyle = Styles.get(key);
+    if (ppstyle)
+    {
+        delete *ppstyle;
+        Styles.remove(key);
+    }
+}
+
+// Sorts a nonempty array with a copy of the supplied comparison context.
+// From src/ThirdParty_Scaleform/0x009B7E90_FUN_009B7E90.cpp
+
+// FUNCTION: 0x009ABE90
+void GFxTextStyleManager::ClearStyle(GFxTextStyleKey::KeyType type, const char *name, UPInt len)
+{
+    if (len == GFC_MAX_UPINT)
+        len = strlen(name);
+    GFxString str(name, len);
+    ClearStyle(type, str);
+}
+
+// From src/ThirdParty_Scaleform/0x009ABEF0_FUN_009ABEF0.cpp
+// FUNCTION: 0x009ABEF0
+template <> bool GFxTextStyleManager::ParseCSSImpl<char>(const char *buffer, UPInt len)
+{
+    GFxCSSParser<char> p;
+    GTL::garray<GFxTextStyle *> arr;
+    TextStyleParserHandler<char> handler(this);
+    return p.Parse(buffer, len, &handler, &arr);
+}
+
+// FUNCTION: 0x009ABFA0
+template <> bool GFxTextStyleManager::ParseCSSImpl<wchar_t>(const wchar_t *buffer, UPInt len)
+{
+    StyleParseState st;
+    GTL::garray<GFxTextStyle *> arr;
+    TextStyleParserHandler<wchar_t> h(this);
+    return st.Parse(buffer, len, &h, &arr);
+}
+
+// FUNCTION: 0x009AC050
+bool GFxTextStyleManager::ParseCSS(const char *buffer, UPInt len)
+{
+    return ParseCSSImpl(buffer, len);
+}
+
+// Parses a wide-character CSS stylesheet buffer via ParseCSSImpl<wchar_t>.
+// FUNCTION: 0x009AC060
+bool GFxTextStyleManager::ParseCSS(const wchar_t *buffer, UPInt len)
+{
+    return ParseCSSImpl(buffer, len);
 }

@@ -16,44 +16,9 @@ static __forceinline UInt HashFormatWords(const UInt (&words)[4], UInt size)
     return hash;
 }
 
-// FUNCTION: 0x009A0420
-size_t GFxTextHTMLImageTagDesc::GetHash() const
-{
-    UInt words[4] = {VSpace, HSpace, ParaId, Alignment};
-    UInt hash = HashFormatWords(words, sizeof(words));
-    hash ^= GFxString::BernsteinHashFunctionCIS(Url.ToCStr(), Url.GetSize());
-    return GFxString::BernsteinHashFunctionCIS(Id.ToCStr(), Id.GetSize()) ^ hash;
-}
+// FUNCTION: 0x009255F0 GFxTextFormat::GFxTextFormat
 
-// FUNCTION: 0x009A0530
-size_t GFxTextFormat::HashFunctor::operator()(const GFxTextFormat &format) const
-{
-    UInt words[4];
-    words[1] = 0;
-    words[0] = 0;
-    words[2] = 0;
-    words[3] = 0;
-    if ((static_cast<UByte>(format.PresentMask) & 1) ||
-        (static_cast<UByte>(static_cast<UInt16>(format.PresentMask >> 10)) & 1))
-        words[0] = format.Color;
-    if (static_cast<UByte>(format.PresentMask >> 1) & 1)
-        words[1] = format.LetterSpacing;
-    if (static_cast<UByte>(format.PresentMask >> 3) & 1)
-        words[1] |= static_cast<UInt>(format.FontSize) << 16;
-    words[0] |= static_cast<UInt>(format.FormatFlags) << 24;
-    words[1] |= static_cast<UInt>(format.PresentMask) << 24;
-    if (format.pFontHandle)
-        words[2] = 1;
-    if ((static_cast<UByte>(format.PresentMask >> 9) & 1) && format.pImageDesc)
-        words[3] = format.pImageDesc->GetHash();
-
-    UInt hash = HashFormatWords(words, sizeof(words));
-    if (static_cast<UByte>(format.PresentMask >> 2) & 1)
-        hash ^= GFxString::BernsteinHashFunctionCIS(format.FontList.ToCStr(), format.FontList.GetSize());
-    if ((format.PresentMask & PresentMask_Url) && format.Url.GetLength())
-        hash ^= GFxString::BernsteinHashFunctionCIS(format.Url.ToCStr(), format.Url.GetSize());
-    return hash;
-}
+// FUNCTION: 0x00925640 GFxTextFormat::~GFxTextFormat
 
 #pragma inline_depth(0)
 void ConstructGFxTextFormat(void *storage)
@@ -65,20 +30,11 @@ GFxTextFormat &AssignGFxTextFormat(GFxTextFormat &format, const GFxTextFormat &o
 {
     return format.operator=(other);
 }
+
 #pragma inline_depth()
-
-// FUNCTION: 0x009255F0 GFxTextFormat::GFxTextFormat
-// FUNCTION: 0x00925640 GFxTextFormat::~GFxTextFormat
-
 // FUNCTION: 0x00925AC0 GFxTextFormat::operator=
 
 // FUNCTION: 0x00984E60 GFxTextFormat::SetAlpha
-#pragma inline_depth(0)
-void SetTextFormatAlpha(GFxTextFormat &format, UInt8 alpha)
-{
-    format.GFxTextFormat::SetAlpha(alpha);
-}
-#pragma inline_depth()
 
 // FUNCTION: 0x00985A50 GFxTextFormat::SetLetterSpacing
 void (GFxTextFormat::*EmitTextLetterSpacing)(Float) = &GFxTextFormat::SetLetterSpacing;
@@ -86,6 +42,13 @@ void (GFxTextFormat::*EmitTextLetterSpacing)(Float) = &GFxTextFormat::SetLetterS
 // FUNCTION: 0x00985A80 GFxTextFormat::SetFontSize
 void (GFxTextFormat::*EmitTextFontSize)(Float) = &GFxTextFormat::SetFontSize;
 
+#pragma inline_depth(0)
+void SetTextFormatAlpha(GFxTextFormat &format, UInt8 alpha)
+{
+    format.GFxTextFormat::SetAlpha(alpha);
+}
+
+#pragma inline_depth()
 // FUNCTION: 0x00985B10 GFxTextFormat::SetImageDesc
 void (GFxTextFormat::*EmitTextImageDesc)(GFxTextHTMLImageTagDesc *) = &GFxTextFormat::SetImageDesc;
 
@@ -93,12 +56,6 @@ void (GFxTextFormat::*EmitTextImageDesc)(GFxTextHTMLImageTagDesc *) = &GFxTextFo
 GFxTextHTMLImageTagDesc *(GFxTextFormat::*EmitTextFormatGetImageDesc)() const = &GFxTextFormat::GetImageDesc;
 
 // FUNCTION: 0x00989810 GFxTextFormat::GFxTextFormat
-#pragma inline_depth(0)
-void CopyConstructTextFormat(void *storage, const GFxTextFormat &source)
-{
-    ::new (storage) GFxTextFormat(source);
-}
-#pragma inline_depth()
 
 // FUNCTION: 0x00991E40 GFxTextFormat::GetFontHandle
 GFxFontHandle *(GFxTextFormat::*EmitTextFormatGetFontHandle)() const = &GFxTextFormat::GetFontHandle;
@@ -113,6 +70,13 @@ void GFxTextFormat::SetUrl(const char *url, UPInt length)
     PresentMask |= PresentMask_Url;
 }
 
+#pragma inline_depth(0)
+void CopyConstructTextFormat(void *storage, const GFxTextFormat &source)
+{
+    ::new (storage) GFxTextFormat(source);
+}
+
+#pragma inline_depth()
 // FUNCTION: 0x009A0220
 void GFxTextFormat::SetUrl(const wchar_t *url, UPInt length)
 {
@@ -150,13 +114,52 @@ void GFxTextFormat::SetKerning(bool enabled)
     PresentMask |= PresentMask_Kerning;
 }
 
-// FUNCTION: 0x009A0850
-const GFxString &GFxTextFormat::GetFontList() const
+// FUNCTION: 0x009A0420
+size_t GFxTextHTMLImageTagDesc::GetHash() const
 {
-    static GFxString empty;
-    if (IsFontListSet())
-        return FontList;
-    return empty;
+    UInt words[4] = {VSpace, HSpace, ParaId, Alignment};
+    UInt hash = HashFormatWords(words, sizeof(words));
+    hash ^= GFxString::BernsteinHashFunctionCIS(Url.ToCStr(), Url.GetSize());
+    return GFxString::BernsteinHashFunctionCIS(Id.ToCStr(), Id.GetSize()) ^ hash;
+}
+
+// FUNCTION: 0x009A04B0
+bool GFxTextFormat::IsFontSame(const GFxTextFormat &fmt) const
+{
+    bool sameFont = IsFontListSet() && fmt.IsFontListSet() && FontList.CompareNoCase(fmt.FontList.ToCStr()) == 0;
+    if (!sameFont)
+        sameFont = IsFontHandleSet() && fmt.IsFontHandleSet() && pFontHandle == fmt.pFontHandle;
+    return sameFont && IsBold() == fmt.IsBold() && IsItalic() == fmt.IsItalic();
+}
+
+// FUNCTION: 0x009A0530
+size_t GFxTextFormat::HashFunctor::operator()(const GFxTextFormat &format) const
+{
+    UInt words[4];
+    words[1] = 0;
+    words[0] = 0;
+    words[2] = 0;
+    words[3] = 0;
+    if ((static_cast<UByte>(format.PresentMask) & 1) ||
+        (static_cast<UByte>(static_cast<UInt16>(format.PresentMask >> 10)) & 1))
+        words[0] = format.Color;
+    if (static_cast<UByte>(format.PresentMask >> 1) & 1)
+        words[1] = format.LetterSpacing;
+    if (static_cast<UByte>(format.PresentMask >> 3) & 1)
+        words[1] |= static_cast<UInt>(format.FontSize) << 16;
+    words[0] |= static_cast<UInt>(format.FormatFlags) << 24;
+    words[1] |= static_cast<UInt>(format.PresentMask) << 24;
+    if (format.pFontHandle)
+        words[2] = 1;
+    if ((static_cast<UByte>(format.PresentMask >> 9) & 1) && format.pImageDesc)
+        words[3] = format.pImageDesc->GetHash();
+
+    UInt hash = HashFormatWords(words, sizeof(words));
+    if (static_cast<UByte>(format.PresentMask >> 2) & 1)
+        hash ^= GFxString::BernsteinHashFunctionCIS(format.FontList.ToCStr(), format.FontList.GetSize());
+    if ((format.PresentMask & PresentMask_Url) && format.Url.GetLength())
+        hash ^= GFxString::BernsteinHashFunctionCIS(format.Url.ToCStr(), format.Url.GetSize());
+    return hash;
 }
 
 static __forceinline int CompareFontNames(const GFxString &current, const GFxString &incoming)
@@ -164,6 +167,15 @@ static __forceinline int CompareFontNames(const GFxString &current, const GFxStr
     const char *incomingName = incoming.ToCStr();
     const char *currentName = current.ToCStr();
     return GFxString::CompareNoCase(currentName, incomingName);
+}
+
+// FUNCTION: 0x009A0850
+const GFxString &GFxTextFormat::GetFontList() const
+{
+    static GFxString empty;
+    if (IsFontListSet())
+        return FontList;
+    return empty;
 }
 
 // FUNCTION: 0x009A0B80
@@ -339,6 +351,8 @@ GFxTextFormat GFxTextFormat::Intersection(const GFxTextFormat &other) const
     return result;
 }
 
+// FUNCTION: 0x00AD9120 `GFxTextFormat::GetFontList'::`2'::`dynamic atexit destructor for 'empty''
+
 // FUNCTION: 0x009A13C0
 void GFxTextFormat::InitByDefaultValues()
 {
@@ -352,15 +366,4 @@ void GFxTextFormat::InitByDefaultValues()
     ClearAlpha();
     ClearLetterSpacing();
     ClearUrl();
-}
-
-// FUNCTION: 0x00AD9120 `GFxTextFormat::GetFontList'::`2'::`dynamic atexit destructor for 'empty''
-
-// FUNCTION: 0x009A04B0
-bool GFxTextFormat::IsFontSame(const GFxTextFormat &fmt) const
-{
-    bool sameFont = IsFontListSet() && fmt.IsFontListSet() && FontList.CompareNoCase(fmt.FontList.ToCStr()) == 0;
-    if (!sameFont)
-        sameFont = IsFontHandleSet() && fmt.IsFontHandleSet() && pFontHandle == fmt.pFontHandle;
-    return sameFont && IsBold() == fmt.IsBold() && IsItalic() == fmt.IsItalic();
 }

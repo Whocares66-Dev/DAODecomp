@@ -9,35 +9,12 @@
 #include <math.h>
 #include <string.h>
 
-// FUNCTION: 0x009D69C0
-void GFxDisplayContext::PushAndDrawMask(GFxCharacter *pmask)
+// FUNCTION: 0x009D6830
+GFxDisplayContext::~GFxDisplayContext()
 {
-    GRenderer *renderer = GetRenderer();
-    renderer->BeginSubmitMask(MaskStackIndex != 0 ? GRenderer::Mask_Increment : GRenderer::Mask_Clear);
-    if (MaskStackIndex < Mask_MaxStackSize)
-        MaskStack[MaskStackIndex] = pmask;
-    MaskStackIndex++;
-    MaskStackIndexMax++;
-    MaskRenderCount++;
-    renderer->PushBlendMode(pmask->GetBlendMode());
-    pmask->Display(*this);
-    renderer->PopBlendMode();
-    MaskRenderCount--;
-    renderer->EndSubmitMask();
-}
-
-// FUNCTION: 0x009D6A40
-void GFxDisplayContext::PopMask()
-{
-    if (--MaskStackIndex == 0)
-    {
-        GetRenderer()->DisableMask();
-        MaskStackIndexMax = 0;
-    }
 }
 
 extern "C" void _ReadWriteBarrier(void);
-#pragma intrinsic(_ReadWriteBarrier)
 
 extern const GFxState::StateType g_gfxDisplayStateTypes[5];
 
@@ -73,6 +50,35 @@ void GFxDisplayContextInit::Init(const GFxSharedState *pstate, GFxResourceWeakLi
     ViewportMatrix = viewportMatrix;
 }
 
+#pragma intrinsic(_ReadWriteBarrier)
+
+// FUNCTION: 0x009D69C0
+void GFxDisplayContext::PushAndDrawMask(GFxCharacter *pmask)
+{
+    GRenderer *renderer = GetRenderer();
+    renderer->BeginSubmitMask(MaskStackIndex != 0 ? GRenderer::Mask_Increment : GRenderer::Mask_Clear);
+    if (MaskStackIndex < Mask_MaxStackSize)
+        MaskStack[MaskStackIndex] = pmask;
+    MaskStackIndex++;
+    MaskStackIndexMax++;
+    MaskRenderCount++;
+    renderer->PushBlendMode(pmask->GetBlendMode());
+    pmask->Display(*this);
+    renderer->PopBlendMode();
+    MaskRenderCount--;
+    renderer->EndSubmitMask();
+}
+
+// FUNCTION: 0x009D6A40
+void GFxDisplayContext::PopMask()
+{
+    if (--MaskStackIndex == 0)
+    {
+        GetRenderer()->DisableMask();
+        MaskStackIndexMax = 0;
+    }
+}
+
 // From src/ThirdParty_Scaleform/0x009D6A60_FUN_009D6A60.cpp
 // FUNCTION: 0x009D6A60
 GFxDisplayContext::GFxDisplayContext(const GFxSharedState *pstate, GFxResourceWeakLib *plib,
@@ -81,16 +87,12 @@ GFxDisplayContext::GFxDisplayContext(const GFxSharedState *pstate, GFxResourceWe
     static_cast<GFxDisplayContextInit *>(this)->Init(pstate, plib, pbinding, pixelScale, viewportMatrix);
 }
 
-// FUNCTION: 0x009D6830
-GFxDisplayContext::~GFxDisplayContext()
-{
-}
-
 // FUNCTION: 0x009D6AB0 GFxFilterDesc::operator=
 static void Emit_GFxFilterDesc_Assign(GFxFilterDesc *dst, const GFxFilterDesc &src)
 {
     *dst = src;
 }
+
 __declspec(selectany) void (*keep_GFxFilterDesc_Assign)(GFxFilterDesc *,
                                                         const GFxFilterDesc &) = Emit_GFxFilterDesc_Assign;
 

@@ -13,8 +13,6 @@ GASButtonProto::GASButtonProto(GASStringContext *context, GASObject *prototype, 
                  GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_DontEnum);
 }
 
-// FUNCTION: 0x009BA9C0 GASPrototype<GASButtonObject>::AddInterface
-
 // FUNCTION: 0x00972340
 GASFunctionRef GASButtonCtorFunction::Register(GASGlobalContext *pgc)
 {
@@ -25,6 +23,8 @@ GASFunctionRef GASButtonCtorFunction::Register(GASGlobalContext *pgc)
     pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Button), GASValue(ctor));
     return ctor;
 }
+
+// FUNCTION: 0x009BA9C0 GASPrototype<GASButtonObject>::AddInterface
 
 const GASNameFunction g_gasButtonFunctionTable[] = {{"getDepth", &GFxASCharacter::CharacterGetDepth}, {0, 0}};
 

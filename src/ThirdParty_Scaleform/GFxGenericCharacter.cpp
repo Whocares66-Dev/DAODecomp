@@ -3,6 +3,15 @@
 #include "gfx/GFxSprite.h"
 #include "gfx/GFxCharacterDef.h"
 
+// The bounds slots are emitted with the vftable the constructor stores.
+// FUNCTION: 0x00943B20 GFxGenericCharacter::GetBounds
+// FUNCTION: 0x00943B50 GFxGenericCharacter::GetRectBounds
+
+static __forceinline GFxSprite *GetHitAreaHolder(GFxSprite *sprite)
+{
+    return reinterpret_cast<GFxSprite *const *>(sprite)[0x1C0 / sizeof(GFxSprite *)];
+}
+
 // FUNCTION: 0x0097B680
 bool GFxGenericCharacter::PointTestLocal(const GPointF &point, UInt8 hitTestMask) const
 {
@@ -20,15 +29,6 @@ GFxGenericCharacter::GFxGenericCharacter(GFxCharacterDef *pdef, GFxASCharacter *
 void GFxGenericCharacter::Display(GFxDisplayContext &context)
 {
     pDef->Display(context, this);
-}
-
-// The bounds slots are emitted with the vftable the constructor stores.
-// FUNCTION: 0x00943B20 GFxGenericCharacter::GetBounds
-// FUNCTION: 0x00943B50 GFxGenericCharacter::GetRectBounds
-
-static __forceinline GFxSprite *GetHitAreaHolder(GFxSprite *sprite)
-{
-    return reinterpret_cast<GFxSprite *const *>(sprite)[0x1C0 / sizeof(GFxSprite *)];
 }
 
 // Forwards the stored value pair to its enclosing sprite when the embedded

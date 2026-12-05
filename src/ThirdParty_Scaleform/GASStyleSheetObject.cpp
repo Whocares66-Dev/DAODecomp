@@ -15,10 +15,10 @@ inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &className, i
 }
 
 extern const GASNameFunction g_gasStyleSheetFunctionTable[];
+
 extern const char g_gasStyleSheetWhiteSpace[];
 
 // FUNCTION: 0x009AC2F0 GFxTextParagraphFormat::IsLeftAlignment
-// FUNCTION: 0x009ADD30 std::ghash_set<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf> >::begin
 
 // FUNCTION: 0x009AC310
 void GASStyleSheetProto::clear(const GASFnCall &fn)
@@ -269,17 +269,6 @@ void GASStyleSheetProto::setStyle(const GASFnCall &fn)
     }
 }
 
-const char g_gasStyleSheetWhiteSpace[] = "StyleSheet";
-
-const GASNameFunction g_gasStyleSheetFunctionTable[] = {{"clear", &GASStyleSheetProto::clear},
-                                                        {"getStyle", &GASStyleSheetProto::getStyle},
-                                                        {"getStyleNames", &GASStyleSheetProto::getStyleNames},
-                                                        {"load", &GASStyleSheetProto::load},
-                                                        {"parseCSS", &GASStyleSheetProto::parseCSS},
-                                                        {"setStyle", &GASStyleSheetProto::setStyle},
-                                                        {"transform", &GASStyleSheetProto::transform},
-                                                        {0, 0}};
-
 // FUNCTION: 0x009AD710
 void CSSTextFormatLoader::Visit(const GASString &name, const GASValue &val, UByte flags)
 {
@@ -357,6 +346,17 @@ void CSSTextFormatLoader::Visit(const GASString &name, const GASValue &val, UByt
     }
 }
 
+const char g_gasStyleSheetWhiteSpace[] = "StyleSheet";
+
+const GASNameFunction g_gasStyleSheetFunctionTable[] = {{"clear", &GASStyleSheetProto::clear},
+                                                        {"getStyle", &GASStyleSheetProto::getStyle},
+                                                        {"getStyleNames", &GASStyleSheetProto::getStyleNames},
+                                                        {"load", &GASStyleSheetProto::load},
+                                                        {"parseCSS", &GASStyleSheetProto::parseCSS},
+                                                        {"setStyle", &GASStyleSheetProto::setStyle},
+                                                        {"transform", &GASStyleSheetProto::transform},
+                                                        {0, 0}};
+
 // FUNCTION: 0x009ADC30
 void GASStyleSheetProto::transform(const GASFnCall &fn)
 {
@@ -379,12 +379,14 @@ void GASStyleSheetProto::transform(const GASFnCall &fn)
     fn.Result->SetAsObject(ptf);
 }
 
+// FUNCTION: 0x009ADD10 GFxCSSFileLoaderAndParserImpl::`scalar deleting destructor'
+
 static __forceinline GPtr<GASArrayObject> NewArray(GASEnvironment *env, const GASString &name)
 {
     return *static_cast<GASArrayObject *>(env->OperatorNew(env->GetGC()->pGlobal, name));
 }
 
-// FUNCTION: 0x009ADD10 GFxCSSFileLoaderAndParserImpl::`scalar deleting destructor'
+// FUNCTION: 0x009ADD30 std::ghash_set<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf> >::begin
 
 // FUNCTION: 0x009ADD70
 void GASStyleSheetProto::getStyleNames(const GASFnCall &fn)

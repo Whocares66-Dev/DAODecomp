@@ -5,14 +5,17 @@
 extern const char g_gasDateClassName[];
 
 extern "C" void _ReadWriteBarrier();
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 #ifndef GFC_NO_FXPLAYER_AS_DATE
-
 extern const int g_gasDateDaysPerMonth[2][12];
+
 const char *g_gasDateDayNames[7] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+
 const char *g_gasDateMonthNames[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
                                        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+
 extern const GASNameFunction g_gasDateFunctionTable[];
 
 unsigned int gfc_sprintf(char *buffer, unsigned int size, const char *format, ...);
@@ -21,6 +24,89 @@ unsigned int gfc_sprintf(char *buffer, unsigned int size, const char *format, ..
 const char *GASDate::GetTextValue(GASEnvironment *) const
 {
     return "Date";
+}
+
+// FUNCTION: 0x009C0C00
+inline bool __fastcall GASDate::IsLeapYear(SInt yArg)
+{
+    return yArg % 4 == 0 && (yArg % 100 != 0 || yArg % 400 == 0);
+}
+
+// FUNCTION: 0x009C0C50
+SInt __fastcall GASDate::DaysFromYear(SInt yArg)
+{
+    yArg = yArg - 1970;
+    SInt leapDays = (yArg + 1) / 4 - (yArg + 69) / 100 + (yArg + 369) / 400;
+    return yArg * 365 + leapDays;
+}
+
+// FUNCTION: 0x009C0CA0
+void GASDate::UpdateLocal()
+{
+    LTime = Time + LocalOffset;
+    LDate = Date + LocalOffset;
+    LJDate = JDate;
+    LYear = Year;
+    if (LTime >= 86400000 || LTime < 0)
+    {
+        SInt shiftDays = (LTime + 864000000) / 86400000 - 10;
+        LJDate += shiftDays;
+        LTime -= shiftDays * 86400000;
+        SInt yearLen = 365 + (IsLeapYear(LYear) ? 1 : 0);
+        if (LJDate >= yearLen)
+        {
+            LJDate -= yearLen;
+            ++LYear;
+        }
+        else if (LJDate < 0)
+        {
+            --LYear;
+            LJDate += IsLeapYear(LYear) ? 366 : 365;
+        }
+    }
+}
+
+// FUNCTION: 0x009C0D50
+void GASDate::UpdateGMT()
+{
+    Time = LTime - LocalOffset;
+    Date = LDate - LocalOffset;
+    JDate = LJDate;
+    Year = LYear;
+    if (Time >= 86400000 || Time < 0)
+    {
+        SInt shiftDays = (Time + 864000000) / 86400000 - 10;
+        JDate += shiftDays;
+        Time -= shiftDays * 86400000;
+        SInt yearLen = 365 + (IsLeapYear(Year) ? 1 : 0);
+        if (JDate >= yearLen)
+        {
+            JDate -= yearLen;
+            ++Year;
+        }
+        else if (JDate < 0)
+        {
+            --Year;
+            JDate += IsLeapYear(Year);
+        }
+    }
+}
+
+// FUNCTION: 0x009C0E00
+void GASDate::SetDate(SInt64 valArg)
+{
+    SInt64 wholeDays = valArg / 86400000;
+    Time = SInt32(valArg % 86400000);
+    SInt64 inCycle = wholeDays % 146097;
+    Year = 1970 + SInt32(wholeDays / 146097) * 400;
+    while (inCycle >= (IsLeapYear(Year) ? 366 : 365))
+    {
+        inCycle -= IsLeapYear(Year) ? 366 : 365;
+        Year++;
+    }
+    JDate = SInt(inCycle);
+    Date = valArg;
+    UpdateLocal();
 }
 
 // FUNCTION: 0x009C0F50
@@ -606,6 +692,13 @@ void GASDateProto::setUTCSeconds(const GASFnCall &fn)
     }
 }
 
+#pragma inline_depth(0)
+GASObjectInterface::ObjectType EmitGASDateGetObjectType(const GASDate *p)
+{
+    return p->GASDate::GetObjectType();
+}
+
+#pragma inline_depth()
 // FUNCTION: 0x009C27B0
 void GASDateProto::setUTCMilliseconds(const GASFnCall &fn)
 {
@@ -653,32 +746,6 @@ void GASDateProto::toString(const GASFnCall &fn)
     fn.Result->SetString(text);
 }
 
-// FUNCTION: 0x009C2C20 GASPrototype<GASDate,GASEnvironment>::SetConstructor
-template bool GASPrototype<GASDate, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
-
-// FUNCTION: 0x009C2C90 GASDate::commonInit
-void GASDate::commonInit(GASEnvironment *env)
-{
-    Set__proto__(env->GetSC(), env->GetPrototype(GASBuiltin_Date));
-}
-
-// FUNCTION: 0x009C2CE0 GASDate::GetObjectType
-#pragma inline_depth(0)
-GASObjectInterface::ObjectType EmitGASDateGetObjectType(const GASDate *p)
-{
-    return p->GASDate::GetObjectType();
-}
-#pragma inline_depth()
-
-// FUNCTION: 0x009C2CF0
-GASDate::GASDate(GASEnvironment *env)
-{
-    commonInit(env);
-}
-
-// FUNCTION: 0x009C34D0 GASPrototype<GASDate,GASEnvironment>::~GASPrototype
-template GASPrototype<GASDate, GASEnvironment>::~GASPrototype();
-
 const char g_gasDateClassName[] = "Date";
 
 const GASNameFunction g_gasDateFunctionTable[] = {{"getDate", &GASDateProto::getDate},
@@ -722,96 +789,6 @@ const GASNameFunction g_gasDateFunctionTable[] = {{"getDate", &GASDateProto::get
                                                   {"valueOf", &GASDateProto::DateGetTime},
                                                   {0, 0}};
 
-// FUNCTION: 0x009C3580
-GASDateProto::GASDateProto(GASStringContext *context, GASObject *prototype, const GASFunctionRef &constructor)
-    : GASPrototype<GASDate>(context, prototype, constructor)
-{
-    InitFunctionMembers(context, g_gasDateFunctionTable, prototype);
-}
-
-// FUNCTION: 0x009C0C00
-inline bool __fastcall GASDate::IsLeapYear(SInt yArg)
-{
-    return yArg % 4 == 0 && (yArg % 100 != 0 || yArg % 400 == 0);
-}
-
-// FUNCTION: 0x009C0C50
-SInt __fastcall GASDate::DaysFromYear(SInt yArg)
-{
-    yArg = yArg - 1970;
-    SInt leapDays = (yArg + 1) / 4 - (yArg + 69) / 100 + (yArg + 369) / 400;
-    return yArg * 365 + leapDays;
-}
-
-// FUNCTION: 0x009C0CA0
-void GASDate::UpdateLocal()
-{
-    LTime = Time + LocalOffset;
-    LDate = Date + LocalOffset;
-    LJDate = JDate;
-    LYear = Year;
-    if (LTime >= 86400000 || LTime < 0)
-    {
-        SInt shiftDays = (LTime + 864000000) / 86400000 - 10;
-        LJDate += shiftDays;
-        LTime -= shiftDays * 86400000;
-        SInt yearLen = 365 + (IsLeapYear(LYear) ? 1 : 0);
-        if (LJDate >= yearLen)
-        {
-            LJDate -= yearLen;
-            ++LYear;
-        }
-        else if (LJDate < 0)
-        {
-            --LYear;
-            LJDate += IsLeapYear(LYear) ? 366 : 365;
-        }
-    }
-}
-
-// FUNCTION: 0x009C0D50
-void GASDate::UpdateGMT()
-{
-    Time = LTime - LocalOffset;
-    Date = LDate - LocalOffset;
-    JDate = LJDate;
-    Year = LYear;
-    if (Time >= 86400000 || Time < 0)
-    {
-        SInt shiftDays = (Time + 864000000) / 86400000 - 10;
-        JDate += shiftDays;
-        Time -= shiftDays * 86400000;
-        SInt yearLen = 365 + (IsLeapYear(Year) ? 1 : 0);
-        if (JDate >= yearLen)
-        {
-            JDate -= yearLen;
-            ++Year;
-        }
-        else if (JDate < 0)
-        {
-            --Year;
-            JDate += IsLeapYear(Year);
-        }
-    }
-}
-
-// FUNCTION: 0x009C0E00
-void GASDate::SetDate(SInt64 valArg)
-{
-    SInt64 wholeDays = valArg / 86400000;
-    Time = SInt32(valArg % 86400000);
-    SInt64 inCycle = wholeDays % 146097;
-    Year = 1970 + SInt32(wholeDays / 146097) * 400;
-    while (inCycle >= (IsLeapYear(Year) ? 366 : 365))
-    {
-        inCycle -= IsLeapYear(Year) ? 366 : 365;
-        Year++;
-    }
-    JDate = SInt(inCycle);
-    Date = valArg;
-    UpdateLocal();
-}
-
 // FUNCTION: 0x009C2A70
 void GASDateCtorFunction::DateUTC(const GASFnCall &fnArg)
 {
@@ -838,6 +815,23 @@ void GASDateCtorFunction::DateUTC(const GASFnCall &fnArg)
         return;
     }
     fnArg.Result->SetNumber(0);
+}
+
+// FUNCTION: 0x009C2C20 GASPrototype<GASDate,GASEnvironment>::SetConstructor
+template bool GASPrototype<GASDate, GASEnvironment>::SetConstructor(GASStringContext *, const GASValue &);
+
+// FUNCTION: 0x009C2C90 GASDate::commonInit
+void GASDate::commonInit(GASEnvironment *env)
+{
+    Set__proto__(env->GetSC(), env->GetPrototype(GASBuiltin_Date));
+}
+
+// FUNCTION: 0x009C2CE0 GASDate::GetObjectType
+
+// FUNCTION: 0x009C2CF0
+GASDate::GASDate(GASEnvironment *env)
+{
+    commonInit(env);
 }
 
 // FUNCTION: 0x009C2D20
@@ -898,8 +892,17 @@ void GASDateCtorFunction::GlobalCtor(const GASFnCall &fnArg)
     fnArg.Result->SetString(fnArg.Result->ToString(fnArg.Env));
 }
 
-#endif
+// FUNCTION: 0x009C34D0 GASPrototype<GASDate,GASEnvironment>::~GASPrototype
+template GASPrototype<GASDate, GASEnvironment>::~GASPrototype();
 
+// FUNCTION: 0x009C3580
+GASDateProto::GASDateProto(GASStringContext *context, GASObject *prototype, const GASFunctionRef &constructor)
+    : GASPrototype<GASDate>(context, prototype, constructor)
+{
+    InitFunctionMembers(context, g_gasDateFunctionTable, prototype);
+}
+
+#endif
 // FUNCTION: 0x009C35C0
 GASDateCtorFunction::GASDateCtorFunction(GASStringContext *context) : GASCFunctionObject(GlobalCtor)
 {

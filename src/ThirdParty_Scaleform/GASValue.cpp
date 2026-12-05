@@ -10,19 +10,66 @@
 #include "gfx/GFxNumber.h"
 #include "gfx/GFxValue.h"
 #include "gfx/GFxArray.h"
-
 #include <ctype.h>
 
 namespace GASValue_Internal
 {
 void GAS_CheckForListenersMemLeak(GASObject *object);
-}
+
+} // namespace GASValue_Internal
 #include <stdlib.h>
 #include <string.h>
 #include "gfx/GFxStringObject.h"
 #include "gfx/GFxBoolean.h"
 #include "gfx/GFxLog.h"
 #include <stdio.h>
+
+// FUNCTION: 0x0091F990 GASValue::~GASValue
+
+// FUNCTION: 0x0091F9A0 GASValue::SetString
+extern void (GASValue::*const SetActionString)(const GASString &) = &GASValue::SetString;
+
+// FUNCTION: 0x0091F9D0 GASValue::SetNumber
+extern void (GASValue::*const SetActionNumber)(GASNumber) = &GASValue::SetNumber;
+
+// FUNCTION: 0x0091F9F0 GASValue::SetBool
+extern void (GASValue::*const SetActionBoolean)(bool) = &GASValue::SetBool;
+
+// FUNCTION: 0x0092A5A0 GASValue::SetInt
+extern void (GASValue::*const SetActionInteger)(int) = &GASValue::SetInt;
+
+// FUNCTION: 0x0092FA20 GASValue::IsFunction
+extern bool (GASValue::*const EmitActionValueIsFunction)() const = &GASValue::IsFunction;
+
+// FUNCTION: 0x0092FA40 GASValue::IsNumber
+extern bool (GASValue::*const EmitActionValueIsNumber)() const = &GASValue::IsNumber;
+
+// FUNCTION: 0x0092FA60 GASValue::Sub
+extern void (GASValue::*const EmitActionValueSub)(GASEnvironment *, const GASValue &) = &GASValue::Sub;
+
+// FUNCTION: 0x0092FAB0 GASValue::Mul
+extern void (GASValue::*const EmitActionValueMul)(GASEnvironment *, const GASValue &) = &GASValue::Mul;
+
+// FUNCTION: 0x0092FB00 GASValue::Div
+extern void (GASValue::*const EmitActionValueDiv)(GASEnvironment *, const GASValue &) = &GASValue::Div;
+
+// FUNCTION: 0x0092FB50 GASValue::And
+extern void (GASValue::*const EmitActionValueAnd)(GASEnvironment *, const GASValue &) = &GASValue::And;
+
+// FUNCTION: 0x0092FB90 GASValue::Or
+extern void (GASValue::*const EmitActionValueOr)(GASEnvironment *, const GASValue &) = &GASValue::Or;
+
+// FUNCTION: 0x0092FBD0 GASValue::Xor
+extern void (GASValue::*const EmitActionValueXor)(GASEnvironment *, const GASValue &) = &GASValue::Xor;
+
+// FUNCTION: 0x0092FC10 GASValue::Shl
+extern void (GASValue::*const EmitActionValueShl)(GASEnvironment *, const GASValue &) = &GASValue::Shl;
+
+// FUNCTION: 0x0092FC50 GASValue::Asr
+extern void (GASValue::*const EmitActionValueAsr)(GASEnvironment *, const GASValue &) = &GASValue::Asr;
+
+// FUNCTION: 0x0092FC90 GASValue::Lsr
+extern void (GASValue::*const EmitActionValueLsr)(GASEnvironment *, const GASValue &) = &GASValue::Lsr;
 
 // FUNCTION: 0x00982930
 static bool StringToNumber(GASNumber *result, const char *text)
@@ -74,53 +121,6 @@ static bool StringToNumber(GASNumber *result, const char *text)
     }
     return true;
 }
-
-// FUNCTION: 0x0091F990 GASValue::~GASValue
-
-// FUNCTION: 0x0091F9A0 GASValue::SetString
-extern void (GASValue::*const SetActionString)(const GASString &) = &GASValue::SetString;
-
-// FUNCTION: 0x0091F9D0 GASValue::SetNumber
-extern void (GASValue::*const SetActionNumber)(GASNumber) = &GASValue::SetNumber;
-
-// FUNCTION: 0x0091F9F0 GASValue::SetBool
-extern void (GASValue::*const SetActionBoolean)(bool) = &GASValue::SetBool;
-
-// FUNCTION: 0x0092A5A0 GASValue::SetInt
-extern void (GASValue::*const SetActionInteger)(int) = &GASValue::SetInt;
-
-// FUNCTION: 0x0092FA20 GASValue::IsFunction
-extern bool (GASValue::*const EmitActionValueIsFunction)() const = &GASValue::IsFunction;
-
-// FUNCTION: 0x0092FA40 GASValue::IsNumber
-extern bool (GASValue::*const EmitActionValueIsNumber)() const = &GASValue::IsNumber;
-
-// FUNCTION: 0x0092FA60 GASValue::Sub
-extern void (GASValue::*const EmitActionValueSub)(GASEnvironment *, const GASValue &) = &GASValue::Sub;
-
-// FUNCTION: 0x0092FAB0 GASValue::Mul
-extern void (GASValue::*const EmitActionValueMul)(GASEnvironment *, const GASValue &) = &GASValue::Mul;
-
-// FUNCTION: 0x0092FB00 GASValue::Div
-extern void (GASValue::*const EmitActionValueDiv)(GASEnvironment *, const GASValue &) = &GASValue::Div;
-
-// FUNCTION: 0x0092FB50 GASValue::And
-extern void (GASValue::*const EmitActionValueAnd)(GASEnvironment *, const GASValue &) = &GASValue::And;
-
-// FUNCTION: 0x0092FB90 GASValue::Or
-extern void (GASValue::*const EmitActionValueOr)(GASEnvironment *, const GASValue &) = &GASValue::Or;
-
-// FUNCTION: 0x0092FBD0 GASValue::Xor
-extern void (GASValue::*const EmitActionValueXor)(GASEnvironment *, const GASValue &) = &GASValue::Xor;
-
-// FUNCTION: 0x0092FC10 GASValue::Shl
-extern void (GASValue::*const EmitActionValueShl)(GASEnvironment *, const GASValue &) = &GASValue::Shl;
-
-// FUNCTION: 0x0092FC50 GASValue::Asr
-extern void (GASValue::*const EmitActionValueAsr)(GASEnvironment *, const GASValue &) = &GASValue::Asr;
-
-// FUNCTION: 0x0092FC90 GASValue::Lsr
-extern void (GASValue::*const EmitActionValueLsr)(GASEnvironment *, const GASValue &) = &GASValue::Lsr;
 
 // FUNCTION: 0x00982A50
 GASValue::GASValue(const GASValue &source)
@@ -194,12 +194,61 @@ GASValue::GASValue(GASObject *objArg)
     }
 }
 
+// FUNCTION: 0x00982C00
+GASValue::GASValue(GFxASCharacter *characterArg)
+{
+    T.Type = CHARACTER;
+
+    if (!characterArg)
+        V.pCharHandle = 0;
+    else if ((V.pCharHandle = characterArg->GetCharacterHandle()) != 0)
+        V.pCharHandle->AddRef();
+}
+
 // FUNCTION: 0x00982C30
 GASValue::GASValue(GASCFunctionPtr funcArg)
 {
     T.Type = FUNCTION;
     V.FunctionValue.Init(*new GASCFunctionObject(funcArg));
 }
+
+// FUNCTION: 0x00982C80
+GASValue::GASValue(const GASFunctionRef &funcArg)
+{
+    T.Type = FUNCTION;
+    V.FunctionValue.Init(funcArg);
+}
+
+// FUNCTION: 0x00982CA0
+GFxASCharacter *GASValue::ToASCharacter(const GASEnvironment *envArg) const
+{
+    if (T.Type == CHARACTER && envArg)
+    {
+        if (V.pCharHandle)
+            return V.pCharHandle->ResolveCharacter(envArg->GetMovieRoot());
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00982CD0
+GASFunctionRef GASValue::ToResolveHandler() const
+{
+    if (T.Type == RESOLVEHANDLER)
+        return V.FunctionValue;
+    return GASFunctionRef();
+}
+
+// FUNCTION: 0x00982D00
+const GASString &GASValue::GetCharacterNamePath(GASEnvironment *envArg) const
+{
+
+    if (V.pCharHandle)
+        if (V.pCharHandle->ResolveCharacter(envArg->GetMovieRoot()))
+            return V.pCharHandle->GetNamePath();
+    return envArg->GetBuiltin(GASBuiltin_empty_);
+}
+
+using GASValue_Internal::GAS_CheckForListenersMemLeak;
 
 // A property value: type PROPERTY holding a new GASValueProperty of the getter
 // and setter.
@@ -216,6 +265,8 @@ GASFunctionRef GASValue::ResolveFunctionName(const GASEnvironment *penv) const
     }
     return GASFunctionRef();
 }
+
+// FUNCTION: 0x00982E00 GASFnCall::GetLog
 
 // FUNCTION: 0x00982ED0
 GASValue::GASValue(const GASFunctionRef &getter, const GASFunctionRef &setter)
@@ -278,6 +329,74 @@ bool GASValue::ToBool(const GASEnvironment *envArg) const
     }
 }
 
+// FUNCTION: 0x00983020
+GASFunctionRef GASValue::ToFunction(const GASEnvironment *penv) const
+{
+    if (T.Type != FUNCTION && T.Type != FUNCTION_11)
+        return GASFunctionRef();
+    if (T.Type == FUNCTION_11)
+        return ResolveFunctionName(penv);
+    return V.FunctionValue;
+}
+
+// FUNCTION: 0x00983070
+bool GASValue::GetPropertyValue(GASEnvironment *envArg, GASObjectInterface *thisArg, GASValue *valueArg) const
+{
+    if (IsProperty() && envArg)
+    {
+        if (!V.pProperty->GetterMethod.IsNull())
+        {
+            GASValue resultVar;
+            V.pProperty->GetterMethod.Invoke(GASFnCall(&resultVar, thisArg, envArg, 0, 0));
+            *valueArg = resultVar;
+            return true;
+        }
+        else
+        {
+            if (envArg->IsVerboseActionErrors())
+                envArg->LogScriptError("Error: getter method is null.");
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x00983120
+GASObject *GASValue::ToObject(const GASEnvironment *penv) const
+{
+    switch (T.Type)
+    {
+    case OBJECT:
+        return V.pObjectValue;
+    case FUNCTION:
+        if (V.FunctionValue.GetObjectPtr())
+            return V.FunctionValue.GetObjectPtr();
+        break;
+    case FUNCTION_11: {
+        GASObject *pobj;
+        {
+            GASFunctionRef func = ResolveFunctionName(penv);
+            pobj = func.GetObjectPtr();
+        }
+        if (pobj)
+            return pobj;
+        break;
+    }
+    case PROPERTY:
+        if (IsProperty())
+        {
+            GPtr<GFxASCharacter> ptarget = penv->GetTarget();
+            if (ptarget)
+            {
+                GASValue val;
+                if (GetPropertyValue(const_cast<GASEnvironment *>(penv), ptarget.GetPtr(), &val))
+                    return val.ToObject(penv);
+            }
+        }
+        break;
+    }
+    return NULL;
+}
+
 // FUNCTION: 0x00983240
 GASObjectInterface *GASValue::ToObjectInterface(const GASEnvironment *environment) const
 {
@@ -320,64 +439,8 @@ void GAS_CheckForListenersMemLeak(GASObject *objectValueArg)
         }
     }
 }
+
 } // namespace GASValue_Internal
-using GASValue_Internal::GAS_CheckForListenersMemLeak;
-
-// FUNCTION: 0x00982CD0
-GASFunctionRef GASValue::ToResolveHandler() const
-{
-    if (T.Type == RESOLVEHANDLER)
-        return V.FunctionValue;
-    return GASFunctionRef();
-}
-
-// FUNCTION: 0x00983020
-GASFunctionRef GASValue::ToFunction(const GASEnvironment *penv) const
-{
-    if (T.Type != FUNCTION && T.Type != FUNCTION_11)
-        return GASFunctionRef();
-    if (T.Type == FUNCTION_11)
-        return ResolveFunctionName(penv);
-    return V.FunctionValue;
-}
-
-// FUNCTION: 0x00983120
-GASObject *GASValue::ToObject(const GASEnvironment *penv) const
-{
-    switch (T.Type)
-    {
-    case OBJECT:
-        return V.pObjectValue;
-    case FUNCTION:
-        if (V.FunctionValue.GetObjectPtr())
-            return V.FunctionValue.GetObjectPtr();
-        break;
-    case FUNCTION_11: {
-        GASObject *pobj;
-        {
-            GASFunctionRef func = ResolveFunctionName(penv);
-            pobj = func.GetObjectPtr();
-        }
-        if (pobj)
-            return pobj;
-        break;
-    }
-    case PROPERTY:
-        if (IsProperty())
-        {
-            GPtr<GFxASCharacter> ptarget = penv->GetTarget();
-            if (ptarget)
-            {
-                GASValue val;
-                if (GetPropertyValue(const_cast<GASEnvironment *>(penv), ptarget.GetPtr(), &val))
-                    return val.ToObject(penv);
-            }
-        }
-        break;
-    }
-    return NULL;
-}
-
 // FUNCTION: 0x00983360
 void GASValue::DropRefs()
 {
@@ -423,6 +486,13 @@ void GASValue::DropRefs()
         }
         break;
     }
+}
+
+// FUNCTION: 0x00983430
+GASValue &GASFnCall::Arg(int nArg) const
+{
+    GASSERT(nArg < NArgs);
+    return Env->Bottom(FirstArgBottomIndex - nArg);
 }
 
 // FUNCTION: 0x00983480
@@ -708,6 +778,69 @@ GASNumber GASValue::ToNumber(GASEnvironment *environment) const
     }
 }
 
+// FUNCTION: 0x00983C00
+SInt32 GASValue::ToInt32(GASEnvironment *envArg) const
+{
+    if (T.Type == INTEGER)
+    {
+        return NV.Int32Value;
+    }
+    else
+    {
+
+        static const GASNumber UINT32MAX = GASNumber(~0u);
+        static const GASNumber INT32MAX = GASNumber(1UL << 31) - 1;
+        static const GASNumber INT32MIN = -GASNumber(1UL << 31);
+
+        GASNumber vVar = ToNumber(envArg);
+        if (vVar == 0 || GASNumberUtil::IsNaNOrInfinity(vVar))
+            return 0;
+        if (vVar >= INT32MIN && vVar <= INT32MAX)
+            return (SInt32)vVar;
+
+        GASNumber anvVar = floor(GTL::gabs(vVar));
+        UInt32 uvVar = (UInt32)fmod(anvVar, UINT32MAX + 1);
+
+        SInt32 rvVar = -SInt32(~0u - uvVar + 1);
+        if (vVar < 0)
+            rvVar = -rvVar;
+
+        return rvVar;
+    }
+}
+
+// FUNCTION: 0x00983CF0
+UInt32 GASValue::ToUInt32(GASEnvironment *envArg) const
+{
+    if (T.Type == INTEGER)
+    {
+        return NV.UInt32Value;
+    }
+    else
+    {
+
+        static const GASNumber UINT32MAX = GASNumber(~0u);
+
+        GASNumber vVar = ToNumber(envArg);
+        if (vVar == 0 || GASNumberUtil::IsNaNOrInfinity(vVar))
+            return 0;
+        if (vVar >= 0 && vVar <= UINT32MAX)
+            return (UInt32)vVar;
+
+        GASNumber anvVar = floor(GTL::gabs(vVar));
+        UInt32 uvVar = (UInt32)fmod(anvVar, UINT32MAX + 1);
+        if (vVar < 0)
+            uvVar = 0u - uvVar;
+        return uvVar;
+    }
+}
+
+// FUNCTION: 0x00983DF0
+void GASValue::ConvertToNumber(GASEnvironment *pEnvArg)
+{
+    SetNumber(ToNumber(pEnvArg));
+}
+
 // FUNCTION: 0x00983E30
 void GASValue::ConvertToStringVersioned(GASEnvironment *pEnvArg, UInt versionArg)
 {
@@ -716,6 +849,36 @@ void GASValue::ConvertToStringVersioned(GASEnvironment *pEnvArg, UInt versionArg
     T.Type = STRING;
     V.pStringNode = strVar.GetNode();
     V.pStringNode->AddRef();
+}
+
+// FUNCTION: 0x00983E70
+void GASValue::SetAsCharacterHandle(GFxCharacterHandle *charArg)
+{
+    if (T.Type != CHARACTER || V.pCharHandle != charArg)
+    {
+        DropRefs();
+        T.Type = CHARACTER;
+        V.pCharHandle = charArg;
+        if (V.pCharHandle)
+            V.pCharHandle->AddRef();
+    }
+}
+
+// FUNCTION: 0x00983EA0
+void GASValue::SetAsCharacter(GFxASCharacter *charArg)
+{
+    SetAsCharacterHandle(charArg ? charArg->GetCharacterHandle() : 0);
+}
+
+// FUNCTION: 0x00983ED0
+void GASValue::SetAsFunction(const GASFunctionRefBase &funcArg)
+{
+    if (T.Type != FUNCTION || V.FunctionValue != funcArg)
+    {
+        DropRefs();
+        T.Type = FUNCTION;
+        V.FunctionValue.Init(funcArg);
+    }
 }
 
 // FUNCTION: 0x00983F10
@@ -764,6 +927,19 @@ GASValue GASValue::ToPrimitive(GASEnvironment *penv, Hint hint) const
     }
 }
 
+GASFunctionRef GASValue::ToFunction() const
+{
+    if (T.Type == FUNCTION)
+    {
+
+        return GASFunctionRef(V.FunctionValue);
+    }
+    else
+    {
+        return GASFunctionRef();
+    }
+}
+
 // FUNCTION: 0x00984200
 void GASValue::SetAsObject(GASObject *objArg)
 {
@@ -779,6 +955,15 @@ void GASValue::SetAsObject(GASObject *objArg)
         if (V.pObjectValue)
             V.pObjectValue->AddRef();
     }
+}
+
+void GASValue::ConvertToString(GASEnvironment *pEnvArg)
+{
+    GASString strVar = ToString(pEnvArg);
+    DropRefs();
+    T.Type = STRING;
+    V.pStringNode = strVar.GetNode();
+    V.pStringNode->AddRef();
 }
 
 // FUNCTION: 0x00984280
@@ -981,208 +1166,6 @@ GASValue GASValue::Compare(GASEnvironment *envArg, const GASValue &vArg, int act
     return GASValue(resultVar);
 }
 
-// FUNCTION: 0x00984C40
-void GASValue::SetPropertyValue(GASEnvironment *env, GASObjectInterface *object, const GASValue &value)
-{
-    if (IsProperty())
-    {
-        if (env)
-        {
-            if (!V.pProperty->SetterMethod.IsNull())
-            {
-                GASValue result;
-                env->Push(value);
-                V.pProperty->SetterMethod.Invoke(GASFnCall(&result, object, env, 1, env->GetTopIndex()));
-                env->Drop1();
-            }
-            else if (env->IsVerboseActionErrors())
-                env->LogScriptError("Error: setter method is null.");
-        }
-    }
-}
-
-// FUNCTION: 0x00982C00
-GASValue::GASValue(GFxASCharacter *characterArg)
-{
-    T.Type = CHARACTER;
-
-    if (!characterArg)
-        V.pCharHandle = 0;
-    else if ((V.pCharHandle = characterArg->GetCharacterHandle()) != 0)
-        V.pCharHandle->AddRef();
-}
-
-// FUNCTION: 0x00982C80
-GASValue::GASValue(const GASFunctionRef &funcArg)
-{
-    T.Type = FUNCTION;
-    V.FunctionValue.Init(funcArg);
-}
-
-// FUNCTION: 0x00982CA0
-GFxASCharacter *GASValue::ToASCharacter(const GASEnvironment *envArg) const
-{
-    if (T.Type == CHARACTER && envArg)
-    {
-        if (V.pCharHandle)
-            return V.pCharHandle->ResolveCharacter(envArg->GetMovieRoot());
-    }
-    return 0;
-}
-
-// FUNCTION: 0x00982D00
-const GASString &GASValue::GetCharacterNamePath(GASEnvironment *envArg) const
-{
-
-    if (V.pCharHandle)
-        if (V.pCharHandle->ResolveCharacter(envArg->GetMovieRoot()))
-            return V.pCharHandle->GetNamePath();
-    return envArg->GetBuiltin(GASBuiltin_empty_);
-}
-
-// FUNCTION: 0x00983430
-GASValue &GASFnCall::Arg(int nArg) const
-{
-    GASSERT(nArg < NArgs);
-    return Env->Bottom(FirstArgBottomIndex - nArg);
-}
-
-// FUNCTION: 0x00983C00
-SInt32 GASValue::ToInt32(GASEnvironment *envArg) const
-{
-    if (T.Type == INTEGER)
-    {
-        return NV.Int32Value;
-    }
-    else
-    {
-
-        static const GASNumber UINT32MAX = GASNumber(~0u);
-        static const GASNumber INT32MAX = GASNumber(1UL << 31) - 1;
-        static const GASNumber INT32MIN = -GASNumber(1UL << 31);
-
-        GASNumber vVar = ToNumber(envArg);
-        if (vVar == 0 || GASNumberUtil::IsNaNOrInfinity(vVar))
-            return 0;
-        if (vVar >= INT32MIN && vVar <= INT32MAX)
-            return (SInt32)vVar;
-
-        GASNumber anvVar = floor(GTL::gabs(vVar));
-        UInt32 uvVar = (UInt32)fmod(anvVar, UINT32MAX + 1);
-
-        SInt32 rvVar = -SInt32(~0u - uvVar + 1);
-        if (vVar < 0)
-            rvVar = -rvVar;
-
-        return rvVar;
-    }
-}
-
-// FUNCTION: 0x00983CF0
-UInt32 GASValue::ToUInt32(GASEnvironment *envArg) const
-{
-    if (T.Type == INTEGER)
-    {
-        return NV.UInt32Value;
-    }
-    else
-    {
-
-        static const GASNumber UINT32MAX = GASNumber(~0u);
-
-        GASNumber vVar = ToNumber(envArg);
-        if (vVar == 0 || GASNumberUtil::IsNaNOrInfinity(vVar))
-            return 0;
-        if (vVar >= 0 && vVar <= UINT32MAX)
-            return (UInt32)vVar;
-
-        GASNumber anvVar = floor(GTL::gabs(vVar));
-        UInt32 uvVar = (UInt32)fmod(anvVar, UINT32MAX + 1);
-        if (vVar < 0)
-            uvVar = 0u - uvVar;
-        return uvVar;
-    }
-}
-
-GASFunctionRef GASValue::ToFunction() const
-{
-    if (T.Type == FUNCTION)
-    {
-
-        return GASFunctionRef(V.FunctionValue);
-    }
-    else
-    {
-        return GASFunctionRef();
-    }
-}
-
-// FUNCTION: 0x00983DF0
-void GASValue::ConvertToNumber(GASEnvironment *pEnvArg)
-{
-    SetNumber(ToNumber(pEnvArg));
-}
-
-void GASValue::ConvertToString(GASEnvironment *pEnvArg)
-{
-    GASString strVar = ToString(pEnvArg);
-    DropRefs();
-    T.Type = STRING;
-    V.pStringNode = strVar.GetNode();
-    V.pStringNode->AddRef();
-}
-
-// FUNCTION: 0x00983070
-bool GASValue::GetPropertyValue(GASEnvironment *envArg, GASObjectInterface *thisArg, GASValue *valueArg) const
-{
-    if (IsProperty() && envArg)
-    {
-        if (!V.pProperty->GetterMethod.IsNull())
-        {
-            GASValue resultVar;
-            V.pProperty->GetterMethod.Invoke(GASFnCall(&resultVar, thisArg, envArg, 0, 0));
-            *valueArg = resultVar;
-            return true;
-        }
-        else
-        {
-            if (envArg->IsVerboseActionErrors())
-                envArg->LogScriptError("Error: getter method is null.");
-        }
-    }
-    return false;
-}
-
-// FUNCTION: 0x00983E70
-void GASValue::SetAsCharacterHandle(GFxCharacterHandle *charArg)
-{
-    if (T.Type != CHARACTER || V.pCharHandle != charArg)
-    {
-        DropRefs();
-        T.Type = CHARACTER;
-        V.pCharHandle = charArg;
-        if (V.pCharHandle)
-            V.pCharHandle->AddRef();
-    }
-}
-
-// FUNCTION: 0x00983EA0
-void GASValue::SetAsCharacter(GFxASCharacter *charArg)
-{
-    SetAsCharacterHandle(charArg ? charArg->GetCharacterHandle() : 0);
-}
-
-// FUNCTION: 0x00983ED0
-void GASValue::SetAsFunction(const GASFunctionRefBase &funcArg)
-{
-    if (T.Type != FUNCTION || V.FunctionValue != funcArg)
-    {
-        DropRefs();
-        T.Type = FUNCTION;
-        V.FunctionValue.Init(funcArg);
-    }
-}
-
 GFxLog *GASFnCall::GetLog() const
 {
     return Env->GetLog();
@@ -1210,4 +1193,22 @@ bool GASFnCall::CheckThisPtr(UInt typeArg, const char *classNameArg, const char 
     return true;
 }
 
-// FUNCTION: 0x00982E00 GASFnCall::GetLog
+// FUNCTION: 0x00984C40
+void GASValue::SetPropertyValue(GASEnvironment *env, GASObjectInterface *object, const GASValue &value)
+{
+    if (IsProperty())
+    {
+        if (env)
+        {
+            if (!V.pProperty->SetterMethod.IsNull())
+            {
+                GASValue result;
+                env->Push(value);
+                V.pProperty->SetterMethod.Invoke(GASFnCall(&result, object, env, 1, env->GetTopIndex()));
+                env->Drop1();
+            }
+            else if (env->IsVerboseActionErrors())
+                env->LogScriptError("Error: setter method is null.");
+        }
+    }
+}
