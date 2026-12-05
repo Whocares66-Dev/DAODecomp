@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A32B50..0x00A32DE0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include "VC8StringOperations.h"
 #include "CNetLayerSessionInfo.h"
 #include "CNetLayerSessionListEntry.h"

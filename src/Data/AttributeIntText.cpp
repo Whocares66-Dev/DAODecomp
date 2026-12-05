@@ -2,6 +2,7 @@
 // (0x00413220, 0x00413430): GetText's register allocation needs IntToText's
 // body in the same unit, compiled with the stream's members inline (String.h
 // declares them out of line for String.cpp).
+#include "PCH/DataPCH.h"
 #include <sstream>
 #include "SmartData/Attribute.h"
 

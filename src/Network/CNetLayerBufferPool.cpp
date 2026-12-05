@@ -1,5 +1,6 @@
 // The original translation unit of CNetLayerBufferPool + CNetLayerBufferPage (0x00A42E70..0x00A43750).
 
+#include "PCH/CorePCH.h"
 #include "CNetLayerBufferPool.h"
 #include "CNetLayerBufferPage.h"
 #include <string.h>

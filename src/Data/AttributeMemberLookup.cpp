@@ -1,8 +1,8 @@
+#include "PCH/DataPCH.h"
 #include "SmartData/Attribute.h"
 #include "ECBase/ECDynArray.h"
 #include "TlkString.h"
 #include "HashMapUIntToString.h"
-#pragma hdrstop
 
 template <>
 inline __declspec(noinline) void *SmartData::Attribute<TlkString, SmartData::NoMemberLookup>::GetTextInto(void *out)

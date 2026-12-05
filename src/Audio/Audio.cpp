@@ -1,11 +1,11 @@
 // The original translation unit of the object 0x007C4A80..0x007C4B80 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AudioPCH.h"
 #include <math.h>
 #include "CClientExoApp.h"
 #include "SoundManager.h"
 #include "CCCreature.h"
-#pragma hdrstop
 
 namespace Audio
 {

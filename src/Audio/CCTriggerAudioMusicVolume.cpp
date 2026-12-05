@@ -1,3 +1,4 @@
+#include "PCH/AudioPCH.h"
 #include "CResGFF.h"
 #include "CCTriggerAudioMusicVolume.h"
 #include "SoundManager.h"

@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x0079AF50..0x0079B440 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/AudioPCH.h"
 #include "CCTriggerAudioReverb.h"
 #include "CCArea.h"
 #include "CClientExoApp.h"
@@ -9,7 +10,6 @@
 #include "Gff4/RootedFile.h"
 #include "Gff4/Template.h"
 #include <list>
-#pragma hdrstop
 
 // The executable calls these out of line.
 template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();

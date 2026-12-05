@@ -1,3 +1,4 @@
+#include "PCH/DataPCH.h"
 #include "SmartData/PointerArrayMemberIteratorImpl.h"
 #include <new>
 #include "ECBase/ECDynArray.h"

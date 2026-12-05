@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00A32E90..0x00A358F0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include "CNetLayer.h"
 #include <winsock2.h>
 #include <windows.h>
@@ -19,7 +20,6 @@
 #include "INetLayer.h"
 #include "ZStream.h"
 #include "VC8StringOperations.h"
-#pragma hdrstop
 
 extern const unsigned int DAT_00B58DF4;
 

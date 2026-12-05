@@ -1,3 +1,4 @@
+#include "PCH/CorePCH.h"
 #include "ECBase/ECString.h"
 
 // All seven members call the engine pool string constructor/destructor.

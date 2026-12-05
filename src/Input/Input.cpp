@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x006DC880..0x006EAD00 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/CorePCH.h"
 #include "Input.h"
 #include "MapWithDescriptor.h"
 #include "InputModeGroup.h"
