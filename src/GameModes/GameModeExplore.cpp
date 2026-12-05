@@ -221,15 +221,9 @@ static __forceinline bool InputIsDown(Input *input, int key)
     return input->IsDown(&key);
 }
 
-typedef bool (Input::*InputIsDownConstFn)(const int &);
-
-typedef int *(Input::*InputAxisPairConstFn)(int *, const int &);
-
-#define INPUT_IS_DOWN(inputPtr, keyVal)                                                                                \
-    (((inputPtr)->*reinterpret_cast<InputIsDownConstFn>(static_cast<bool (Input::*)(int *)>(&Input::IsDown)))(keyVal))
+#define INPUT_IS_DOWN(inputPtr, keyVal) ((inputPtr)->IsDown(&const_cast<int &>(static_cast<const int &>(keyVal))))
 #define INPUT_AXIS_PAIR(inputPtr, outPtr, keyVal)                                                                      \
-    (((inputPtr)->*reinterpret_cast<InputAxisPairConstFn>(                                                             \
-                       static_cast<int *(Input::*)(int *, int *)>(&Input::AxisPair)))((outPtr), (keyVal)))
+    ((inputPtr)->AxisPair((outPtr), &const_cast<int &>(static_cast<const int &>(keyVal))))
 
 static __forceinline bool IsCursorOverGUI(IGUISystem *gui)
 {

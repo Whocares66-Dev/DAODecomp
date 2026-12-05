@@ -25,13 +25,6 @@ extern const unsigned char DAT_00AF0460;
 // From src/Audio/0x005BE2D0_FMODFileReadCallback.cpp
 extern "C" void *memcpy(void *dst, const void *src, unsigned int count);
 
-// The handle constructor calls the folded initializer for Resources. Its
-// exception cleanup releases the resource if semaphore construction fails.
-inline Resources::Resources()
-{
-    reinterpret_cast<ResourceSlot *>(this)->ResourceSlot::ResourceSlot();
-}
-
 inline Resources::~Resources()
 {
     Release();

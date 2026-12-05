@@ -1537,9 +1537,9 @@ D3DDriver::D3DSwapChain::~D3DSwapChain()
     {
         backBuffer->Release();
     }
-    if (reinterpret_cast<IDirect3DSwapChain9 *>(d3dSwapChain) != 0)
+    if (d3dSwapChain != 0)
     {
-        reinterpret_cast<IDirect3DSwapChain9 *>(d3dSwapChain)->Release();
+        d3dSwapChain->Release();
     }
 }
 

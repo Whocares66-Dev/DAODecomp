@@ -255,9 +255,8 @@ __forceinline unsigned char ReadLineAmbientHelper(Conversation *dlg, int line)
 {
     unsigned char defaultValue = 0;
     int out1[4], out2[4];
-    Gff4::StructReader *reader = reinterpret_cast<Gff4::StructReader *>(dlg->GetLine(out1, line));
-    void *field = reinterpret_cast<Gff4::TemplateView *>(reader->GetTemplateView(out2))
-                      ->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
+    Gff4::StructReader *reader = static_cast<Gff4::StructReader *>(dlg->GetLine(out1, line));
+    void *field = reader->GetTemplateView(out2)->FindFieldById(Gff4::FieldId::ConversationLineAmbient);
     return reader->ReadByte(field, &defaultValue);
 }
 
@@ -476,9 +475,8 @@ void *Conversation::GetVOBank()
     void *defaultValue = L"";
     Gff4::StructReader root;
     Gff4::TemplateView tmp;
-    reinterpret_cast<Gff4::ImageView *>(reinterpret_cast<char *>(this) + 0x20)->GetRootStructReader(&root);
-    void *field = reinterpret_cast<Gff4::TemplateView *>(root.GetTemplateView(&tmp))
-                      ->FindFieldById(Gff4::FieldId::ConversationVOBank);
+    dlgImage.GetRootStructReader(&root);
+    void *field = root.GetTemplateView(&tmp)->FindFieldById(Gff4::FieldId::ConversationVOBank);
     return root.ReadStringPtr(field, &defaultValue);
 }
 

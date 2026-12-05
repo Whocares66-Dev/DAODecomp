@@ -117,18 +117,6 @@ __forceinline void CopyRotation(float *dest, const Math::Float4 &src)
     dest[3] = src.w;
 }
 
-__forceinline Math::Vector4f *AsVec4(Math::Float4 *v)
-{
-    return reinterpret_cast<Math::Vector4f *>(v);
-}
-
-__forceinline Math::Vector4f *ScaleFloat4(const Math::Vector4f *v, Math::Float4 *out, const float &s)
-{
-    typedef Math::Vector4f *(Math::Vector4f::*ScaleVector)(Math::Vector4f *, float) const;
-    const ScaleVector scaled = reinterpret_cast<ScaleVector>(&Math::Vector4f::Scaled);
-    return (v->*scaled)(AsVec4(out), s);
-}
-
 } // namespace
 
 // FUNCTION: 0x00542C30 Graphics::IAnimatable::~IAnimatable

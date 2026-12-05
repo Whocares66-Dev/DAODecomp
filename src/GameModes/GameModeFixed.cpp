@@ -77,7 +77,7 @@ void GameModeFixed::GetCameraPose(void *outPosition, void *outOrientation)
         p[2] = 6.0f;
         *(__m128 *)outPosition = *(__m128 *)p;
     }
-    *reinterpret_cast<Quaternion *>(outOrientation) = Quaternion::FromYawPitchRoll(0.0f, 30.0f, 0.0f);
+    *static_cast<Quaternion *>(outOrientation) = Quaternion::FromYawPitchRoll(0.0f, 30.0f, 0.0f);
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)

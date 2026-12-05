@@ -1106,8 +1106,7 @@ static __forceinline void InitializeRequest(GameModeRequest &request)
 // FUNCTION: 0x006414A0
 void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
 {
-    unsigned int requestStorage[sizeof(GameModeRequest) / sizeof(unsigned int)];
-    GameModeRequest &request = *reinterpret_cast<GameModeRequest *>(requestStorage);
+    GameModeRequest request;
     const int activeMode = static_cast<const volatile int &>(mode);
     const int savedMode = mode;
     RequestMode(request) = savedMode;
