@@ -70,6 +70,11 @@ template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const 
 
 #include "Renderer/FrameBufferInstruction.h"
 
+// FlushQueries' two sorts; the std::sort helpers they instantiate sit before this object's
+// constructor in the exe (0x0045B2E0..0x0045C650), emitted here as their only user.
+// FUNCTION: 0x0045C5E0 ECBase::ECDynArray<Graphics::IRenderableNode*>::Sort<Renderer::NodePositionDistanceLess>
+// FUNCTION: 0x0045C650 ECBase::ECDynArray<Graphics::IRenderableNode*>::Sort<Renderer::TransformDistanceLess>
+
 // FUNCTION: 0x0045C6C0
 Renderer::EclipseUmbraCommander::EclipseUmbraCommander(void *owner)
     : Umbra::Commander(), owner((EclipseUmbraScene *)owner), v1(0), v2(0), v3(0)
