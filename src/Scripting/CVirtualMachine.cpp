@@ -23,30 +23,6 @@ void __cdecl Free(void *p);
 
 namespace std
 {
-template __declspec(noinline) vector<int>::size_type vector<int>::size() const;
-
-template __declspec(noinline) void vector<int>::resize(size_type);
-
-template __declspec(noinline) vector<float>::size_type vector<float>::size() const;
-
-template __declspec(noinline) void vector<float>::resize(size_type);
-
-template __declspec(noinline) vector<unsigned int>::size_type vector<unsigned int>::size() const;
-
-template __declspec(noinline) void vector<unsigned int>::resize(size_type);
-
-template __declspec(noinline) vector<ECBase::PoolString *>::size_type vector<ECBase::PoolString *>::size() const;
-
-template __declspec(noinline) void vector<ECBase::PoolString *>::resize(size_type);
-
-template __declspec(noinline) vector<ECBase::ECString *>::size_type vector<ECBase::ECString *>::size() const;
-
-template __declspec(noinline) void vector<ECBase::ECString *>::resize(size_type);
-
-template __declspec(noinline) vector<void *>::size_type vector<void *>::size() const;
-
-template __declspec(noinline) void vector<void *>::resize(size_type);
-
 template __declspec(noinline) ECBase::PoolString::~basic_string();
 
 } // namespace std
@@ -58,9 +34,11 @@ template <class T> static __forceinline size_t InlineVectorSize(const std::vecto
 
 template <class T> __forceinline void GrowArrayForElement(std::vector<T> &array, unsigned int element)
 {
-    if (element >= array.size())
+    __pragma(inline_depth(0)) size_t n = array.size();
+    __pragma(inline_depth(255)) if (element >= n)
     {
-        array.resize(element + 1);
+        __pragma(inline_depth(0)) array.resize(element + 1);
+        __pragma(inline_depth(255))
     }
 }
 

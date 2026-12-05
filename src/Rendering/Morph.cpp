@@ -19,8 +19,6 @@ template __declspec(noinline) std::vector<VectorParameterArray *>::~vector();
 
 template __declspec(noinline) std::vector<Math::VectorUA4f>::~vector();
 
-template __declspec(noinline) std::vector<Math::VectorUA4f>::size_type std::vector<Math::VectorUA4f>::size() const;
-
 template __forceinline ECBase::ECDynArray<const float *>::~ECDynArray();
 
 template __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray();
@@ -902,7 +900,8 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                                 WriteMorphXmlText(stream, "\t<vector4farray Name=\"")->ResetWideStringStream(key),
                                 "\" value=\"");
                             unsigned int i = 0;
-                            if (value.size() > 0)
+                            __pragma(inline_depth(0)) unsigned int count = value.size();
+                            __pragma(inline_depth(255)) if (count > 0)
                             {
                                 unsigned int byteOffset = 0;
                                 do
@@ -925,7 +924,9 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                                     WriteMorphXmlText(stream, " ");
                                     ++i;
                                     byteOffset += sizeof(Math::Float4);
-                                } while (i < value.size());
+                                    __pragma(inline_depth(0)) count = value.size();
+                                    __pragma(inline_depth(255))
+                                } while (i < count);
                             }
                             WriteMorphXmlText(stream, "\"/>\n");
                         }

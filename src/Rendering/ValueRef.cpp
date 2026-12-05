@@ -94,7 +94,6 @@
 #include "LocString.h"
 #include "Money.h"
 #include "ObjectIDArrayIteratorImpl.h"
-#include "PartyPickerEntry.h"
 #include "PartyTactics.h"
 #include "String/String.h"
 #include "SmartData/ArrayMemberIteratorImpl.h"
@@ -102,7 +101,6 @@
 #include "SmartData/MapMemberIteratorImpl.h"
 #include "SmartData/NullAttribute.h"
 #include "SmartData/ObjectIDArrayMemberLookup.h"
-#include "SmartData/PointerArrayMemberIteratorImpl.h"
 #include "TlkString.h"
 #include <new>
 #include <string.h>
@@ -266,6 +264,16 @@ template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get()
     return this->value;
 }
 
+template <> inline __declspec(noinline) short SmartData::Attribute<short>::Get() const throw()
+{
+    return this->value;
+}
+
+template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
+{
+    return this->value;
+}
+
 extern ECBase::ECString g_emptyString;
 
 void __cdecl ParseBoolFromWString(void *text, bool *out);
@@ -423,42 +431,6 @@ class Ingredient;
 class Recipe;
 
 } // namespace GUI
-
-__forceinline void *operator new(size_t size, ECBase::ECDynArray<GUI::HighlightInfo *> *view) throw()
-{
-    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::HighlightInfo *> > Iterator;
-    Iterator *result = (Iterator *)::operator new(size);
-    if (result)
-    {
-        result->view = view;
-    }
-    return result;
-}
-
-__forceinline void *operator new(size_t size, ECBase::ECDynArray<GUIISOEntry *> *owner) throw()
-{
-    void *storage = ::operator new(size);
-    if (storage)
-        ((SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUIISOEntry *> > *)storage)->view = owner;
-    return storage;
-}
-
-__forceinline void *operator new(unsigned int size, ECBase::ECDynArray<ClassRank *> *owner)
-{
-    typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ClassRank *> > Iterator;
-    Iterator *result = (Iterator *)::operator new(size);
-    if (result)
-        result->view = owner;
-    return result;
-}
-
-__forceinline void *operator new(size_t size, ECBase::ECDynArray<CCObject *> *view)
-{
-    void *storage = ::operator new(size);
-    if (storage)
-        static_cast<SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCObject *> > *>(storage)->view = view;
-    return storage;
-}
 
 extern SmartData::TokenManager *g_tokenManager;
 
