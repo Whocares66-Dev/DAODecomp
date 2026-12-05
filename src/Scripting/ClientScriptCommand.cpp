@@ -3646,6 +3646,8 @@ void CClientVirtualMachineCommands::InitializeCommands()
 
 // From
 // src/Scripting/0x006DBC50_CClientVirtualMachineCommands_CopyGameDefinedStructure.cpp
+// Client VM counterpart of CVirtualMachineCommands::CopyGameDefinedStructure (0x00674AF0),
+// omitting the Location (type 1) branch; type 5 (Player) returns source unchanged.
 // FUNCTION: 0x006DBC50
 void *CClientVirtualMachineCommands::CopyGameDefinedStructure(int structureType, void *source)
 {

@@ -240,6 +240,9 @@ bool CVirtualMachineScript::ParseHeader(void *resource)
     {
         savedStack = (CVirtualMachineStack *)zero;
         savedSp = zero;
+        // Exe quirk (0x00A2CFC1-0x00A2CFCE): codeSize is stored as size + 0xD instead of
+        // size - 0xD (leaving RunScriptChunk's upper bound 26 bytes lax), and startAddress is
+        // set to 0xD here and in Clear() though a fresh run begins at offset 0 of code.
         startAddress = 0xd;
         scriptFlags = zero;
         ((Resources *)&resourceHandle)->operator=(*res);
@@ -1423,52 +1426,52 @@ int CVirtualMachineStack::ReadArrayElement(int arrayCell, int destinationCell, u
 
 // From src/Scripting/0x00A2FB90_CVirtualMachineStack_SaveStack.cpp
 // FUNCTION: 0x00A2FB90
-void CVirtualMachineStack::SaveStack(CVirtualMachineStack *param_1, int param_2, int param_3)
+void CVirtualMachineStack::SaveStack(CVirtualMachineStack *source, int localsBytes, int globalsBytes)
 {
     unsigned int uVar2;
     int *piVar3;
     int iVar1;
 
     this->Clear();
-    param_2 = param_2 >> 2;
-    param_3 = param_3 >> 2;
+    localsBytes = localsBytes >> 2;
+    globalsBytes = globalsBytes >> 2;
     this->tags = 0;
     this->values = 0;
     this->capacity = 0;
     this->bp = 0;
     this->sp = 0;
-    if (param_2 == 0 && param_3 == 0)
+    if (localsBytes == 0 && globalsBytes == 0)
     {
-        param_3 = param_1->bp;
-        param_2 = param_1->sp - param_3;
+        globalsBytes = source->bp;
+        localsBytes = source->sp - globalsBytes;
     }
-    if (param_3 > 0x10000)
+    if (globalsBytes > 0x10000)
     {
-        param_3 = 0x10000;
+        globalsBytes = 0x10000;
     }
-    else if (param_3 < 0)
+    else if (globalsBytes < 0)
     {
-        param_3 = 0;
+        globalsBytes = 0;
     }
-    iVar1 = param_1->bp;
-    if (iVar1 < param_3)
+    iVar1 = source->bp;
+    if (iVar1 < globalsBytes)
     {
-        param_3 = iVar1;
+        globalsBytes = iVar1;
     }
-    if (param_2 > 0x10000)
+    if (localsBytes > 0x10000)
     {
-        param_2 = 0x10000;
+        localsBytes = 0x10000;
     }
-    else if (param_2 < 0)
+    else if (localsBytes < 0)
     {
-        param_2 = 0;
+        localsBytes = 0;
     }
-    if (iVar1 < param_3)
+    if (iVar1 < globalsBytes)
     {
-        param_3 = iVar1;
+        globalsBytes = iVar1;
     }
-    int total = param_2;
-    total += param_3;
+    int total = localsBytes;
+    total += globalsBytes;
     if (total != 0)
     {
         int cap = total + 0x10;
@@ -1476,26 +1479,27 @@ void CVirtualMachineStack::SaveStack(CVirtualMachineStack *param_1, int param_2,
         this->values = new int[cap];
         this->capacity = cap;
         this->sp = total;
-        this->bp = param_3;
-        memcpy(this->tags + param_3, (void *)((int)param_1->tags + (param_1->sp - param_2) * 4), param_2 * 4);
-        memcpy(this->tags, (void *)((int)param_1->tags + (param_1->bp - param_3) * 4), param_3 * 4);
+        this->bp = globalsBytes;
+        memcpy(this->tags + globalsBytes, (void *)((int)source->tags + (source->sp - localsBytes) * 4),
+               localsBytes * 4);
+        memcpy(this->tags, (void *)((int)source->tags + (source->bp - globalsBytes) * 4), globalsBytes * 4);
         int index = 0;
-        if (0 < param_3)
+        if (0 < globalsBytes)
         {
             do
             {
-                this->CopyCellValue((param_1->bp - param_3) + index, index, param_1);
+                this->CopyCellValue((source->bp - globalsBytes) + index, index, source);
                 index = index + 1;
-            } while (index < param_3);
+            } while (index < globalsBytes);
         }
-        param_3 = 0;
-        if (0 < param_2)
+        globalsBytes = 0;
+        if (0 < localsBytes)
         {
             do
             {
-                this->CopyCellValue((param_1->sp - param_2) + param_3, this->bp + param_3, param_1);
-                param_3 = param_3 + 1;
-            } while (param_3 < param_2);
+                this->CopyCellValue((source->sp - localsBytes) + globalsBytes, this->bp + globalsBytes, source);
+                globalsBytes = globalsBytes + 1;
+            } while (globalsBytes < localsBytes);
         }
     }
 }
@@ -1511,7 +1515,7 @@ int CVirtualMachine::StackPopCommand(CVirtualMachineScript **out)
     t->startAddress = resumeAddress;
     (*out)->savedSp = stack.GetDword_0x0();
     (*out)->savedStack = new CVirtualMachineStack();
-    *(CVirtualMachine **)((char *)(*out)->savedStack + 0x14) = this;
+    (*out)->savedStack->owner = this;
     (*out)->savedStack->SaveStack(&stack, stateLocalsBytes, stateGlobalsBytes);
     (*out)->name = scripts[nestingLevel].name;
     (*out)->savedLevelBaseDepth = levelBaseDepth;
@@ -1630,8 +1634,6 @@ static __forceinline bool SingleStepping(const int *state)
     const ResumeRecord &step = DebugResumeState(state);
     return step.flag == 1 || step.mode == 1;
 }
-
-const int ArrayAccessFailed = -0x289;
 
 static __forceinline bool StopBeforeInstruction(int curPc, int *extra, int startLine, int startDepth,
                                                 const CVirtualMachine &vm)
@@ -1801,7 +1803,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
 
         // Assign an array element.
         case Scripting::VMOpcode::WriteArray:
-        case 0x31: {
+        case Scripting::VMOpcode::WriteArrayBP: {
             int offset = ReadBE32(codeBytes + *pc, 2);
             short size = ReadBE16(codeBytes + *pc, 6);
             int idx = 0;
@@ -1809,7 +1811,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
             {
                 idx = stack.sp - (-offset >> 2);
             }
-            else if (opcode == 0x31)
+            else if (opcode == Scripting::VMOpcode::WriteArrayBP)
             {
                 idx = stack.bp - (-offset >> 2);
             }
@@ -1825,7 +1827,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
             }
             if (!stack.WriteArrayElement(stack.sp - size, idx, elem, size))
             {
-                return ArrayAccessFailed;
+                return Scripting::VMError::ArrayAccessFailed;
             }
             *pc += 8;
             break;
@@ -1908,7 +1910,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
 
         // Read an array element.
         case Scripting::VMOpcode::ReadArray:
-        case 0x33: {
+        case Scripting::VMOpcode::ReadArrayBP: {
             int offset = ReadBE32(codeBytes + *pc, 2);
             short size = ReadBE16(codeBytes + *pc, 6);
             int idx = 0;
@@ -1916,7 +1918,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
             {
                 idx = stack.sp - (-offset >> 2);
             }
-            else if (opcode == 0x33)
+            else if (opcode == Scripting::VMOpcode::ReadArrayBP)
             {
                 idx = stack.bp - (-offset >> 2);
             }
@@ -1934,7 +1936,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
             }
             if (!stack.ReadArrayElement(idx, stack.sp, elem, (int)size >> 2))
             {
-                return ArrayAccessFailed;
+                return Scripting::VMError::ArrayAccessFailed;
             }
             *pc += 8;
             break;
@@ -2644,7 +2646,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
             break;
         }
 
-        case 0x34: {
+        case Scripting::VMOpcode::StoreStateAll2: {
             resumeAddress = *pc + subtype;
             stateGlobalsBytes = 0;
             stateLocalsBytes = 0;
@@ -2726,7 +2728,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
             break;
         }
 
-        case 0x2e: {
+        case Scripting::VMOpcode::WaitFor: {
             float sec;
             CVirtualMachineScript *cmd;
             if (!StackPopFloat(&sec) || !StackPopCommand(&cmd))
@@ -2746,7 +2748,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
             break;
         }
 
-        case 0x2f: {
+        case Scripting::VMOpcode::WaitUntil: {
             int delay;
             if (!StackPopInteger(&delay))
             {
@@ -2788,7 +2790,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
             break;
         }
 
-        case 0x36: {
+        case Scripting::VMOpcode::SetWaitTimeout: {
             int val;
             float sec;
             if (!StackPopInteger(&val) || !StackPopFloat(&sec))
@@ -2809,7 +2811,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
             break;
         }
 
-        case 0x35:
+        case Scripting::VMOpcode::Stop:
             return 0;
 
         default:
@@ -2965,21 +2967,22 @@ int CVirtualMachine::RunScript(ECBase::ECString *script, int id, int valid, int 
 // FUNCTION: 0x00A320B0
 int CVirtualMachine::RunScriptSituation(void **savedScript, int a, int b)
 {
+    CVirtualMachineScript *script = (CVirtualMachineScript *)savedScript;
     stack.Clear();
-    stack.sp = *(int *)*savedScript;
-    stack.capacity = *(int *)((int)*savedScript + 8);
+    stack.sp = script->savedStack->sp;
+    stack.capacity = script->savedStack->capacity;
     stack.owner = this;
-    stack.SaveStack((CVirtualMachineStack *)*savedScript, 0, 0);
-    CVirtualMachineStack *old = (CVirtualMachineStack *)*savedScript;
+    stack.SaveStack(script->savedStack, 0, 0);
+    CVirtualMachineStack *old = script->savedStack;
     if (old != 0)
     {
         old->Clear();
         ::operator delete(old);
-        *savedScript = 0;
+        script->savedStack = 0;
     }
     returnDepth = 0;
     instructionCount = 0;
-    if (PushScript((CVirtualMachineScript *)savedScript) == 0)
+    if (PushScript(script) == 0)
     {
         levelBaseDepth = scripts[nestingLevel].savedLevelBaseDepth;
         int d = scripts[nestingLevel].savedReturnDepth;
@@ -3010,15 +3013,15 @@ int CVirtualMachine::RunScriptSituation(void **savedScript, int a, int b)
             implementer->selfValid = selfValid[nestingLevel];
             implementer->selfId = selfId[nestingLevel];
         }
-        int r = RunLoadedScript((int)savedScript[2], 1);
+        int r = RunLoadedScript(script->startAddress, 1);
         scripts[nestingLevel].Clear();
         nestingLevel = nestingLevel - 1;
-        ((CVirtualMachineScript *)savedScript)->~CVirtualMachineScript();
-        ::operator delete(savedScript);
+        script->~CVirtualMachineScript();
+        ::operator delete(script);
         return r == 0;
     }
-    ((CVirtualMachineScript *)savedScript)->~CVirtualMachineScript();
-    ::operator delete(savedScript);
+    script->~CVirtualMachineScript();
+    ::operator delete(script);
     return 0;
 }
 

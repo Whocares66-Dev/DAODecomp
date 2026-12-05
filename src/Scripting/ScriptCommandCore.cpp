@@ -909,7 +909,7 @@ int CVirtualMachineCommands::ExecuteCommand(int index, int arg)
     {
         return ((int(__thiscall *)(void *, int, int))commandTable[index])(this, index, arg);
     }
-    return -0x282;
+    return VMError::InvalidCommand;
 }
 
 // From src/Scripting/0x0064DD90_CScriptLocation_CScriptLocation_copy.cpp
