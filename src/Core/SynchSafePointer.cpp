@@ -620,7 +620,9 @@ template bool SynchSafePointer<void>::operator==(const SynchSafePointer<void> &)
 
 } // namespace Multithreading
 
-template <> Renderer::ObjectNodeLightReference *General::SafePointer<Renderer::ObjectNodeLightReference>::Get()
+template <>
+inline __declspec(noinline) Renderer::ObjectNodeLightReference *General::SafePointer<
+    Renderer::ObjectNodeLightReference>::Get()
 {
     return target;
 }

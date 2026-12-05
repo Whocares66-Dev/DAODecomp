@@ -59,8 +59,9 @@ bool __cdecl FUN_004395E0(AchievementAward a, AchievementAward b);
 AchievementGrantList::Compare PTR_FUN_00BF1E00 = ::FUN_004372D0;
 int(__cdecl *PTR_FUN_00BF1E0C)(const AchievementHistoryEntry *, const AchievementHistoryEntry *) = ::FUN_00437500;
 AwardHistoryList::Compare DAT_00BF1E10 = reinterpret_cast<AwardHistoryList::Compare>(::FUN_00437500);
-extern int(__cdecl *DAT_00BF1E08)(const AchievementAward *, const AchievementAward *);
 } // namespace Fesl
+
+extern int(__cdecl *DAT_00BF1E08)(const Fesl::AchievementAward *, const Fesl::AchievementAward *);
 
 Fesl::AchievementGroupList::Compare DAT_00BF1E04 = reinterpret_cast<Fesl::AchievementGroupList::Compare>(FUN_004373A0);
 bool FUN_0043CD40(Fesl::AchievementGroup, Fesl::AchievementGroup) throw();

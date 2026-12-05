@@ -162,8 +162,6 @@ typedef SmartData::Attribute<ECBase::ECString> CreditEntry;
 
 typedef ECBase::ECDynArray<CreditEntry> CreditEntries;
 
-template <> std::vector<AddInRecord>::~vector();
-
 static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
 {
     s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));

@@ -1357,15 +1357,6 @@ void ConnectionState9::OnActivate(const void *value)
 }
 } // namespace Fesl
 
-extern template void Fesl::ListenerList::Notify1<Fesl::ConnectionListener>(void (Fesl::ConnectionListener::*)(int),
-                                                                           int);
-extern template void Fesl::ListenerList::Notify1<Fesl::ConnectionListener, void>(
-    void (Fesl::ConnectionListener::*)(void *), void *);
-extern template void Fesl::ListenerList::Notify<Fesl::ConnectionLifecycleListener>(
-    void (Fesl::ConnectionLifecycleListener::*)());
-extern template void Fesl::ListenerList::Notify3<Fesl::ConnectionListener, int, int, int>(
-    void (Fesl::ConnectionListener::*)(int, int, int), int, int, int);
-
 template <> void Fesl::TextStore::Strings::reserve(Fesl::TextStore::Strings::size_type);
 template <> eastl::string &eastl::string::assign(const char *, const char *);
 
