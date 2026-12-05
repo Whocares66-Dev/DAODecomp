@@ -96,7 +96,6 @@ __declspec(noinline) void __fastcall CopyJointSpringDesc(void *, void *, float *
 #include <intrin.h>
 #include "Graphics/IMemoryFootprint.h"
 #include "ECBase/ECString.h"
-#include <limits>
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern const float DAT_00B2740C;
@@ -114,58 +113,6 @@ NxJointDriveDesc ToNxJointDriveDesc(const void *value);
 int ToNxD6JointMotion(int *motion);
 
 int ToNxJointProjectionMode(int *mode);
-
-static const float s_infinity = std::numeric_limits<float>::infinity();
-
-// Called after the drive members and position have been constructed, before
-// orientation. The two constructors schedule the zero stores differently.
-__forceinline void D6JointPrototype::InitializeDrives(D6JointPrototype *__restrict p, bool named)
-{
-    static_cast<volatile float &>(p->xDrive.spring) = 0.0f;
-    static_cast<volatile float &>(p->xDrive.damping) = 0.0f;
-    p->xDrive.type = 0;
-    p->xDrive.forceLimit = s_infinity;
-    p->yDrive.type = 0;
-    static_cast<volatile float &>(p->yDrive.spring) = 0.0f;
-    static_cast<volatile float &>(p->yDrive.damping) = 0.0f;
-    p->yDrive.forceLimit = s_infinity;
-    p->zDrive.type = 0;
-    static_cast<volatile float &>(p->zDrive.spring) = 0.0f;
-    static_cast<volatile float &>(p->zDrive.damping) = 0.0f;
-    p->zDrive.forceLimit = s_infinity;
-    p->swingDrive.type = 0;
-    static_cast<volatile float &>(p->swingDrive.spring) = 0.0f;
-    static_cast<volatile float &>(p->swingDrive.damping) = 0.0f;
-    p->swingDrive.forceLimit = s_infinity;
-    if (named)
-    {
-        p->twistDrive.type = 0;
-        p->twistDrive.spring = 0.0f;
-        p->twistDrive.damping = 0.0f;
-    }
-    else
-    {
-        p->twistDrive.type = 0;
-        static_cast<volatile float &>(p->twistDrive.spring) = 0.0f;
-        static_cast<volatile float &>(p->twistDrive.damping) = 0.0f;
-    }
-    p->twistDrive.forceLimit = s_infinity;
-    p->slerpDrive.type = 0;
-    if (named)
-    {
-        p->slerpDrive.spring = 0.0f;
-        p->slerpDrive.damping = 0.0f;
-    }
-    else
-    {
-        static_cast<volatile float &>(p->slerpDrive.spring) = 0.0f;
-        static_cast<volatile float &>(p->slerpDrive.damping) = 0.0f;
-    }
-    p->slerpDrive.forceLimit = s_infinity;
-    static_cast<volatile float &>(p->drivePosition.x) = 0.0f;
-    static_cast<volatile float &>(p->drivePosition.y) = 0.0f;
-    static_cast<volatile float &>(p->drivePosition.z) = 0.0f;
-}
 
 } // namespace Physics
 
