@@ -1285,3 +1285,42 @@ void Fesl::UserManagerImpl::vf3C(const char **a, unsigned count, int *b, const i
     Fesl::Allocator::GetInstance()->vf08_Free(mem, 2);
     fields->~TxnPacket();
 }
+
+namespace
+{
+// Unreferenced EA FESL Plasma association list and PlayNow/matchmaking static
+// string-pointer tables emitted in this TU's .data/.rdata region
+// (GOG .data 0x00BF1E1C..0x00BF1E90, .rdata 0x00AE581C..0x00AE594B).
+static const char *s_plasmaAssociationLists[] = {
+    "PlasmaMute",
+    "PlasmaBlock",
+    "PlasmaFriends",
+    "PlasmaRecentPlayers",
+};
+
+static const char *s_playNowMatchmakingStrings[] = {
+    "props.{games}.[]",
+    "props.{games}",
+    "lid",
+    "gid",
+    "fit",
+    "avgFit",
+    "resultType",
+    "NOMATCH",
+    "NOSERVER",
+    "JOIN",
+    "LIST",
+    "CREATE",
+    "CREATE_PROXY",
+    "props.{A-",
+    "}",
+    "props.{availableServerCount}",
+    "availableServerCount",
+    "normal",
+    "matchunusedserver",
+    "ABSTAIN",
+    "RANDOM",
+    "ANY",
+    "=,:{}",
+};
+} // namespace
