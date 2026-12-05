@@ -314,8 +314,12 @@ void IRoomLayout::ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlaceme
     placement->objectParams.pool.Assign(L"-1");
 }
 
-// The array's destructor (a jump to Clear), emitted out of line where the layout's destructor does not inline it.
-// FUNCTION: 0x00A289B0 TreeInstanceArray::~TreeInstanceArray
+// The array's destructor (a 5B tail jump to Clear), called out of line by ~IRoomLayout.
+// FUNCTION: 0x00A289B0
+TreeInstanceArray::~TreeInstanceArray()
+{
+    Clear();
+}
 
 template <class T> __forceinline void CopyRotation(T &d, const TreeInstance &s)
 {

@@ -269,8 +269,6 @@ static __forceinline void AddSaveField(Gff4::Template &schema, unsigned int id, 
 template __declspec(noinline)
 CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int); // out of line in the exe (0x0062F560)
 
-template __declspec(noinline) std::vector<unsigned int>::vector(size_type);
-
 template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &value);
 
 int __cdecl RandomSymmetric(int n);
@@ -385,7 +383,7 @@ struct __declspec(align(16)) ZeroVec4
 
 typedef unsigned int ColumnId;
 
-typedef std::vector<unsigned int> CombatColumns;
+typedef ECBase::ECDynArray<unsigned int> CombatColumns;
 
 class ColumnInsertion : public CombatColumns
 {

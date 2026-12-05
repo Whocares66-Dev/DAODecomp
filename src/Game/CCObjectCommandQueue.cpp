@@ -193,8 +193,7 @@ void CCObject::ForScript_RemoveCommand(short commandId)
     {
         if (cmd->sequence == (unsigned short)commandId)
         {
-            int outIt[3];
-            commandQueue.erase(outIt, &it);
+            commandQueue.erase(&it);
             g_clientExoApp->aiMaster->commandHandler->pool.Release(&cmd);
             return;
         }
@@ -214,8 +213,7 @@ void CCObject::ForScript_RemoveCommandByIndex(unsigned short param_1)
         {
             if (idx == param_1)
             {
-                int outIt[3];
-                commandQueue.erase(outIt, &it);
+                commandQueue.erase(&it);
                 g_clientExoApp->aiMaster->commandHandler->pool.Release(&item);
                 return;
             }

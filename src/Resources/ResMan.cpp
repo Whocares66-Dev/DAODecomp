@@ -119,12 +119,17 @@ static __forceinline void AddNamedSource(const ECBase::ECString &name, unsigned 
 #include "ECResMan/RimMap.h"
 
 typedef ECResMan::RimMap::Map RimTable;
+typedef stdext::_Hmap_traits<ECBase::ECString, ECResMan::RimEntry, RimTable::key_compare, RimTable::allocator_type,
+                             false>
+    RimTableTraits;
 
-template <>
-__declspec(noinline) RimTable::hash_map(const RimTable::key_compare &compare, const RimTable::allocator_type &allocator)
-    : _Mybase(compare, allocator)
+template <> __forceinline RimTableTraits::_Hmap_traits(const key_compare &) : comp()
 {
 }
+
+// FUNCTION: 0x004C7000 stdext::_Hash::_Hash
+template __declspec(noinline) stdext::_Hash<RimTableTraits>::_Hash(const RimTable::key_compare &,
+                                                                   const RimTable::allocator_type &);
 
 template <>
 __forceinline StringMap<ECResMan::RimEntry, ECBase::ECString>::StringMap(ECResMan::RimEntry fallback)
@@ -563,18 +568,13 @@ bool ECResMan::ResMan::SweepClosedSources(bool flag)
                 {
                     UnindexSourceByType(source);
                     delete source;
-                    struct CursorStorage
-                    {
-                        unsigned int words[sizeof(Cursor) / sizeof(unsigned int)];
-                    } storage;
-                    Cursor *next = sourceList.erase(&storage, &cursor);
+                    const Cursor *next = &sourceList.erase(&cursor);
                     valid = next->second;
-                    const Core::ListQueue<ResourceSource *>::iterator position = next->first;
-                    cursor.first = position;
+                    cursor.first = next->first;
                     cursor.second = valid;
                     if (valid)
                     {
-                        source = *position;
+                        source = *cursor.first;
                     }
                 }
             } while (valid == true);
