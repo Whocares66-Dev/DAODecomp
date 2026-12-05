@@ -5,6 +5,8 @@
 #include <deque>
 #include "PartyBackpackChangedMessage.h"
 #include "MessageRegistry.h"
+#include <intrin.h>
+#pragma intrinsic(_WriteBarrier)
 
 template <> void std::vector<RegistryHandler *>::resize(size_type);
 template <> std::vector<std::vector<RegistryHandler *> >::vector(size_type);
@@ -211,6 +213,14 @@ template <> inline __declspec(noinline) void std::vector<RegistryHandler *>::res
     resize(_Newsize, value_type());
 }
 
+template <> __forceinline std::vector<RegistrySlots>::vector(const allocator_type &_Al) : _Mybase(_Al)
+{
+    _WriteBarrier();
+    _Myfirst = 0;
+    _Mylast = 0;
+    _Myend = 0;
+}
+
 namespace
 {
 struct RowVectorTag
@@ -223,7 +233,7 @@ struct RowVectorInit : std::vector<RegistrySlots>
     {
         return p;
     }
-    __forceinline explicit RowVectorInit(unsigned int count)
+    __forceinline explicit RowVectorInit(unsigned int count) : std::vector<RegistrySlots>(allocator_type())
     {
         if (count > 0)
         {

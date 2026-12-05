@@ -346,6 +346,18 @@ float Renderer::MoviePlayerInternal::GetDuration(const ECBase::ECString &name)
     return result;
 }
 
+namespace
+{
+typedef StringMap<unsigned int, ECBase::ECString>::Map PreloadedMap;
+typedef stdext::_Hmap_traits<ECBase::ECString, unsigned int, PreloadedMap::key_compare, PreloadedMap::allocator_type,
+                             false>
+    PreloadedMapTraits;
+} // namespace
+
+template <> __forceinline PreloadedMapTraits::_Hmap_traits(const key_compare &) : comp()
+{
+}
+
 // FUNCTION: 0x00468D00
 Renderer::MoviePlayerInternal::MoviePlayerInternal(void *renderer)
     : field4((Graphics::GraphicsDriver *)renderer), mutex(true, 0), binkHandle(0), frameBuffers(0), field30(1.0f),
@@ -380,8 +392,6 @@ bool Renderer::MoviePlayerInternal::Preload(void *name)
 
 namespace
 {
-typedef StringMap<unsigned int, ECBase::ECString>::Map PreloadedMap;
-
 struct PreloadedListAccess : std::list<PreloadedMap::value_type>
 {
     __forceinline void ClearInline()

@@ -794,6 +794,22 @@ template <> FxArchive &FxArray<unsigned int>::Serialize(FxArchive &input)
     return input;
 }
 
+template <> __forceinline FxArray<float>::FxArray(const unsigned int &reserve, ReserveStorage)
+{
+    unsigned n = reserve;
+    data = AllocateArrayStorage<float>(n);
+    capacity = n;
+    count = 0;
+}
+
+template <> __forceinline FxArray<float>::~FxArray()
+{
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
 // Folded with FxArray<unsigned int>::Serialize at 0x00A10B90.
 template <> FxArchive &FxArray<float>::Serialize(FxArchive &input)
 {
@@ -817,7 +833,7 @@ template <> FxArchive &FxArray<float>::Serialize(FxArchive &input)
         return input;
     }
     {
-        FxArray pending(length);
+        FxArray pending(length, reserveStorage);
         archive->SerializePODArray(pending.data, length);
         FxSwap(data, pending.data);
         FxSwap(capacity, pending.capacity);

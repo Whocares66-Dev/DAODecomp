@@ -3386,7 +3386,7 @@ int CSSubActionHandler::Execute(void *owner, SubAction *subAction)
             if (st != 0 && subAction->elapsedMs == 0)
             {
                 if (st->subActionType == 0 || st->progress.Get() == 0.0f || st->progress.Get() == 1.0f ||
-                    progressTypes.VectorContains(id))
+                    progressTypes.VectorContains(static_cast<ProgressType>(id)))
                 {
                     st->subActionType = id;
                     ((ClampedUnitFloat *)st)->SetValue(0.0f);
@@ -3397,7 +3397,7 @@ int CSSubActionHandler::Execute(void *owner, SubAction *subAction)
                 }
             }
             result = (this->*handlers[id])(subAction, (CCObject *)owner);
-            if (st != 0 && progressTypes.VectorContains(id) == true)
+            if (st != 0 && progressTypes.VectorContains(static_cast<ProgressType>(id)) == true)
             {
                 StoreProgress(st, subAction, result);
             }
@@ -5044,7 +5044,7 @@ void CSSubActionHandler::Initialize()
     commandSteps[1] = &CSSubActionHandler::AttackPrepare;
     commandSteps[0x19] = &CSSubActionHandler::UseAbilityPending;
 
-    InitializeCombatProgress(this, 7u);
+    InitializeCombatProgress(this, static_cast<ProgressType>(7u));
 }
 
 float CSSubActionHandler::s_blockerProbeStepMax = 0.25f;
