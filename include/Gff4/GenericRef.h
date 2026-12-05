@@ -23,7 +23,7 @@ class GenericRef
     void SetFloat(float value);                       // 0x00702800
     void SetInt32(int value);                         // 0x007027C0
     void SetUInt32(unsigned int value);               // 0x00702B80
-    void SetWideString(std::wstring value);           // 0x00702AC0
+    void SetWideString(ECBase::ECString value);       // 0x00702AC0
 
     Block *block;           // +0x0
     unsigned int imageSize; // +0x4
