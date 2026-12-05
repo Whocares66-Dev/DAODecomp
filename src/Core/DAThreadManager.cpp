@@ -1,7 +1,8 @@
 // The original translation unit of the object 0x00401000..0x00401BD0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
+// Not on PCH/CorePCH.h: compiling these headers in the unit makes VC8 emit the std::bad_alloc COMDATs before
+// DAThreadManager's constructor; precompiled through `#pragma hdrstop` they follow ~DAThreadManager as in the exe.
 
-#include "PCH/CorePCH.h"
 #include "Eclipse/DAThreadManager.h"
 #include "Multithreading/Thread.h"
 #include "ECBase/ECDynArray.h"
@@ -11,7 +12,9 @@
 #include "Multithreading/ThreadManager.h"
 #include "Multithreading/Task.h"
 #include "Multithreading/TaskQueue.h"
+#include "Gff4/Template.h"
 #undef Yield
+#pragma hdrstop
 
 bool IsLogSuppressed();
 
@@ -83,8 +86,13 @@ Eclipse::DAThreadManager::~DAThreadManager()
 {
 }
 
+// The object's out-of-range Gff4::Template (0x00C1D050): its dynamic initializer is the exe's first .text$yc entry
+// (0x00ACE0C0, ECDynArray<Gff4::Field>(0) on +0x10, atexit 0x00AD51B0), and the instances it pulls in are this
+// object's STL COMDATs: _Allocate's std::bad_alloc (0x00401040..0x004010A0), the Gff4::Field vector's
+// _Uninit_fill_n, erase and _Buy, and the std::string, std::logic_error and std::length_error members behind
+// its _Xlen (0x00401150..0x00401740, 0x004019D0..0x00401B90).
 // FUNCTION: 0x00401040 std::bad_alloc::bad_alloc
-template Multithreading::Thread **std::_Allocate<Multithreading::Thread *>(size_t, Multithreading::Thread **);
+template Gff4::Template ECBase::ECDynArray<Gff4::Template>::s_default;
 
 // FUNCTION: 0x00401740 ECBase::ECDynArray<Multithreading::Thread* >::Back
 namespace Eclipse

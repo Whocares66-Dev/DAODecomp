@@ -411,3 +411,44 @@ members 0x00413370..0x00413630, `Attribute<int>::SetFromText`/`GetTextInto`) sti
 Checks: daocheck 81/81 (`EclipseGame_Main.cpp`), 6/6 (`DebugOptions.cpp`), 6/6 (`EclipseUmbraCommander.cpp`); measuring
 link 25,221 identical / 16 equivalent / 9 differs and name_splits 3, the same 9 functions and 3 splits as the base
 (x87 functions in Quaternion, CProjectile, Store, Floaty, JointPrototype, Object, ObjectNodeEmitter, XMLToGff4Converter).
+
+## 10. Progress: `0x00401000` prefix (`DAThreadManager.cpp`, 2026-12-05)
+
+Measured with `python tools/link/no_order_audit.py --objs build/link/plain --strategies smart_non_stray` (libobjs and
+tu map of `agy/addr-parity`). Before: the CorePCH rollout had cut the prefix to **0 functions** (VC8 emitted the
+`std::bad_alloc` COMDATs ahead of `DAThreadManager::DAThreadManager`, `+96 B` at `0x00401000`); the object ended
+`-2,176 B` short (`RequestExit` `0x00401BD0` at `0x004013B0`). After: **7 functions / 192 B** exact
+(`0x00401000..0x004010A0`), 9 exact VAs in total, and the object ends only `-160 B` short (`RequestExit` at `0x00401B30`).
+
+- **What the original object instantiated.** The STL block `0x00401150..0x0040173F` and the tail
+  `0x004019D0..0x00401BCF` is the instantiation chain of `ECBase::ECDynArray<Gff4::Template>::s_default`
+  (`0x00C1D050`): its dynamic initializer is the exe's first `.text$yc` entry (`0x00ACE0C0`: `ECDynArray<Gff4::Field>(0)`
+  on `+0x10`, `atexit(0x00AD51B0)`, the first `.text$yd` entry), and it pulls in `Template`/`ECDynArray<Field>`
+  construction and destruction, `vector<Field>` `resize`/`erase`/`_Insert_n`/`_Uninit_fill_n`/`_Buy`, the `_Xlen`
+  throw (`std::string(const char*)`, `assign` x3, `_Grow`, `_Copy`, `_Tidy`, `logic_error`/`length_error` constructors,
+  copy constructors and deleting destructor, the `"vector<T> too long"` string right after the object's strings in
+  `.rdata`) and `_Allocate`'s `std::bad_alloc`. The EA 1.05 build keeps more of the same chain inside this object
+  (`ECDynArray<Field>(unsigned)`, `vector<Field>::resize`, `Template::~Template`, `_Allocate<char>`). With the
+  instantiation in the unit our link also puts the initializer and its atexit destructor first in `.text$yc` and
+  `.text$yd`, as in the exe. VC8 instantiates a class-template static data member with its dynamic initializer
+  whenever any compiled function body, even an unused inline one, names it; a `/Yu` unit does not emit what its
+  precompiled header instantiated, so with its headers precompiled the original named it in the unit's own text. The unit now names it with an
+  explicit instantiation (replacing the `_Allocate<Thread*>` instantiation that only stood for `std::bad_alloc`).
+- **Header placement.** `DAThreadManager.cpp` is back on `#pragma hdrstop` over its include block instead of
+  `PCH/CorePCH.h`: compiling the non-CorePCH headers in the unit puts the `std::bad_alloc` COMDATs first.
+- **Next divergence `0x004010C0` (`+96 B`): ICF survivors.** Our object keeps `std::_Allocate<char>` at `0x004010A0`
+  (folded with `OnlineFeatures`' `_Allocate<unsigned char>`); the exe keeps that fold class at `0x00475240` in
+  `OnlineFeatures`' object. Likewise `logic_error::what` (exe `0x00406270`), `ECDynArray<Field>(unsigned)` (exe
+  `0x008676D0`), `vector<Field>::resize` (`0x00826110`), `_Insert_n` (`0x008913E0`) and `Template::~Template`
+  (`0x00481CE0`) sit in later objects in GOG but inside this object in EA 1.05, and in ours. The same sources give
+  different fold survivors in the two retail builds, so this is the GOG link's ICF tie-break, not a source shape;
+  the exe also keeps `std::copy<Elem12*>`, `_Uninit_fill_n`, `string::erase` and `wmemset` here where ours drops or folds
+  them elsewhere. `wmemset` (`0x00401B90`, its only caller `ECString::AssignUtf8`) means the original object called it
+  from code the link removed; no source shape for it is known.
+- **Further down (unchanged, for the next step):** `-48 B` at `0x00401C50` (`TaskRunInline.cpp`: being edited
+  elsewhere for the `0x00401CE0` vfslot fix); `+32 B` at `0x00401D70` (`Attribute.cpp` owns `IAttribute`'s destructor);
+  `+1,344 B` at `0x00401E90` in `IGUISystem.cpp`: `MakeIGUISystem` (`new IGUISystem()`, annotated as
+  `0x00401E20 ~IGUISystem`) is not an original function, and its inlined constructor emits the
+  `Attribute<int>`/`Attribute<ECString>` vtables and every virtual of both (the exe's object 0x00401DB0..0x00401ED0 has
+  only `StaticClassIdPtr`, `GetClassInfo`, `~IGUISystem`, `SceneIdByName`, the deleting destructor and
+  `LocString::operator=`).
