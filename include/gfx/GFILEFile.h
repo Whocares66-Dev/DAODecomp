@@ -33,23 +33,34 @@ class GFILEFile : public GFile
             GFREE(Name);
     }
 
-    virtual const char *GetFilePath();                           // 1: returns Name (0x41F050)
-    virtual bool IsValid();                                      // 2: 0x41C5D0
-    virtual bool IsWritable();                                   // 3: 0x41C5E0
-    virtual SInt Tell();                                         // 4: 0x41C600
-    virtual SInt64 LTell();                                      // 5: 0x41C630
-    virtual SInt GetLength();                                    // 6: 0x41C660
-    virtual SInt64 LGetLength();                                 // 7: 0x00522FE0 (folded with
-                                                                 // GUI::ScaleformResourceFile::LGetLength)
-    virtual SInt GetErrorCode();                                 // 8: returns ErrorCode (0x009601A0)
-    virtual SInt Write(const UByte *pbuffer, SInt numBytes);     // 9: 0x41C6B0
-    virtual SInt Read(UByte *pbuffer, SInt numBytes);            // 10: 0x41C710
-    virtual SInt SkipBytes(SInt numBytes);                       // 11: 0x41C770
-    virtual SInt BytesAvailable();                               // 12: 0x41C7C0
-    virtual bool Flush();                                        // 13: 0x41C810
-    virtual SInt Seek(SInt offset, SInt origin = Seek_Set);      // 14: 0x41C830
-    virtual SInt64 LSeek(SInt64 offset, SInt origin = Seek_Set); // 15: 0x00916BC0
-    virtual bool ChangeSize(SInt newSize);                       // 16: 0x41C8A0 (sets ErrorCode 0x1003, returns false)
+    virtual const char *GetFilePath() // 1: returns Name (0x41F050)
+    {
+        return Name;
+    }
+    virtual bool IsValid();     // 2: 0x41C5D0
+    virtual bool IsWritable();  // 3: 0x41C5E0
+    virtual SInt Tell();        // 4: 0x41C600
+    virtual SInt64 LTell();     // 5: 0x41C630
+    virtual SInt GetLength();   // 6: 0x41C660
+    virtual SInt64 LGetLength() // 7: 0x00522FE0 (folded with GUI::ScaleformResourceFile::LGetLength)
+    {
+        return GetLength();
+    }
+    virtual SInt GetErrorCode() // 8: returns ErrorCode (0x009601A0)
+    {
+        return ErrorCode;
+    }
+    virtual SInt Write(const UByte *pbuffer, SInt numBytes);    // 9: 0x41C6B0
+    virtual SInt Read(UByte *pbuffer, SInt numBytes);           // 10: 0x41C710
+    virtual SInt SkipBytes(SInt numBytes);                      // 11: 0x41C770
+    virtual SInt BytesAvailable();                              // 12: 0x41C7C0
+    virtual bool Flush();                                       // 13: 0x41C810
+    virtual SInt Seek(SInt offset, SInt origin = Seek_Set);     // 14: 0x41C830
+    virtual SInt64 LSeek(SInt64 offset, SInt origin = Seek_Set) // 15: 0x00916BC0
+    {
+        return Seek(SInt(offset), origin);
+    }
+    virtual bool ChangeSize(SInt newSize); // 16: 0x41C8A0 (sets ErrorCode 0x1003, returns false)
     virtual SInt CopyFromStream(GFile *pstream,
                                 SInt byteSize); // 17: 0x41BD20 (folded with
                                                 // GBufferedFile::CopyFromStream)
