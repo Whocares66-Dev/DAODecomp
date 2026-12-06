@@ -2019,23 +2019,14 @@ void CurrentActionQueue::ReleaseSubActions()
     }
 }
 
-// ~ChunkPool<Command> reads the blocks' count through the unsigned vector's size
-// 0x0067D390 (one body for every element type).
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
 // From src/Game/0x00745BA0_CommandPool_CommandPool.cpp
 // FUNCTION: 0x00745BA0
 template <> ChunkPool<Command>::~ChunkPool()
 {
     ReleaseAll();
-    unsigned int i = 0;
-    if (((std::vector<unsigned int> *)this)->size() > 0)
+    for (unsigned int i = 0; i < chunks.size(); ++i)
     {
-        do
-        {
-            ::operator delete(chunks[i]);
-            ++i;
-        } while (i < ((std::vector<unsigned int> *)this)->size());
+        ::operator delete(chunks[i]);
     }
 }
 

@@ -234,11 +234,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::Collisi
 
 typedef Math::CollisionOutputParameter GroundHit;
 
-template <> inline __declspec(noinline) std::vector<GroundHit>::size_type std::vector<GroundHit>::size() const
-{
-    return _Myfirst == 0 ? 0 : _Mylast - _Myfirst;
-}
-
 template <> __forceinline ECBase::ECDynArray<GroundHit>::~ECDynArray()
 {
 }
@@ -1330,12 +1325,6 @@ typedef Map<RoomDoorKey, RoomIds> DoorMap;
 #include "Response.h"
 #include "SelectResponseMessage.h"
 #include "MapWithDescriptor.h"
-
-// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
-// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 typedef Messages::Private::MemberFunctionMessageHandler<ConversationData, SelectResponseMessage,
                                                         &ConversationData::HandleMessage>
@@ -4453,7 +4442,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
                     offset = abs(offset);
                     continue;
                 }
-                if (index >= static_cast<int>(objectIds.size()))
+                if (index >= static_cast<int>(CallVectorSize(&objectIds)))
                 {
                     upperDone = 1;
                     offset = -abs(offset);
@@ -4760,38 +4749,33 @@ float CCArea::GroundHeight(void *position, void *found, void *outPoint)
                     float positionZ = pos.z;
                     origin.z = positionZ + 100.0;
                 }
-                unsigned int i = 0;
                 ECBase::ECDynArray<GroundHit> hits(0);
                 physics->RaycastAllRay(&hits, &origin.x, &direction.x, 0x24, 0);
                 float bestDistance = 65505.0f;
                 unsigned int best = ~0u;
-                if (i < hits.size())
+                for (unsigned int i = 0; i < hits.size(); ++i)
                 {
-                    do
+                    if (!HasCollisionBit(GroundHitAt(hits, i), 24))
                     {
-                        if (!HasCollisionBit(GroundHitAt(hits, i), 24))
+                        float distance = pos.z;
+                        const GroundHit::Point3 &contact = GroundHitAt(hits, i).point;
+                        Vector3 point;
+                        point.x = contact.x;
+                        point.y = contact.y;
+                        point.z = contact.z;
+                        distance -= point.z;
+                        distance = AbsoluteValue(distance);
+                        if (distance < bestDistance)
                         {
-                            float distance = pos.z;
-                            const GroundHit::Point3 &contact = GroundHitAt(hits, i).point;
-                            Vector3 point;
-                            point.x = contact.x;
-                            point.y = contact.y;
-                            point.z = contact.z;
-                            distance -= point.z;
-                            distance = AbsoluteValue(distance);
-                            if (distance < bestDistance)
-                            {
-                                best = i;
-                                bestDistance = distance;
-                            }
+                            best = i;
+                            bestDistance = distance;
                         }
-                        ++i;
-                    } while (i < hits.size());
-                    if (best != ~0u)
-                    {
-                        hit = GroundHitAt(hits, best);
-                        success = true;
                     }
+                }
+                if (best != ~0u)
+                {
+                    hit = GroundHitAt(hits, best);
+                    success = true;
                 }
             }
             if (success)
@@ -5577,29 +5561,24 @@ void *CCArea::CreateObject(int type, ResRef *templateRef, const Math::Vector4f *
     ECBase::ECDynArray<unsigned int> *vec = *creaturePools.FindOrDefault(name);
     if (vec != 0)
     {
-        i = 0;
-        if (i < vec->size())
+        for (i = 0; i < vec->size(); ++i)
         {
-            do
+            unsigned int *p;
+            if (i < vec->InlineSize())
             {
-                unsigned int *p;
-                if (i < vec->InlineSize())
-                {
-                    p = &vec->CheckedAt(i);
-                }
-                else
-                    p = &ECBase::ECDynArray<unsigned int>::s_default;
-                CCCreature *c = g_clientExoApp->GetCreatureById(*p);
-                if (c != 0 && c->creaturePoolRef.GetAvailable() != 0)
-                {
-                    c->creaturePoolRef.SetAvailable(0);
-                    c->ResetPooledCreature();
-                    c->SetPosition(pos, false);
-                    result = c;
-                    break;
-                }
-                i = i + 1;
-            } while (i < vec->size());
+                p = &vec->CheckedAt(i);
+            }
+            else
+                p = &ECBase::ECDynArray<unsigned int>::s_default;
+            CCCreature *c = g_clientExoApp->GetCreatureById(*p);
+            if (c != 0 && c->creaturePoolRef.GetAvailable() != 0)
+            {
+                c->creaturePoolRef.SetAvailable(0);
+                c->ResetPooledCreature();
+                c->SetPosition(pos, false);
+                result = c;
+                break;
+            }
         }
     }
     else
@@ -5959,21 +5938,16 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *param_1)
                         found.push_back(value);
                     }
                     ECBase::ECDynArray<unsigned int> *r = &room->visibilityList;
-                    unsigned int j = 0;
-                    if (r->size() > 0)
+                    for (unsigned int j = 0; j < r->size(); ++j)
                     {
-                        do
+                        if (self->RoomsConnectedForSight(room, (*r)[j]))
                         {
-                            if (self->RoomsConnectedForSight(room, (*r)[j]))
+                            unsigned int *d = &(*r)[j];
+                            if (found.IndexOf(*d) == -1)
                             {
-                                unsigned int *d = &(*r)[j];
-                                if (found.IndexOf(*d) == -1)
-                                {
-                                    found.push_back(*d);
-                                }
+                                found.push_back(*d);
                             }
-                            j++;
-                        } while (j < r->size());
+                        }
                     }
                 }
                 i++;

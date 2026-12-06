@@ -29,8 +29,6 @@ static __forceinline ECBase::ECDynArray<CGameEffect *> &EffectArray(EffectList *
 
 template __declspec(noinline) bool std::vector<void *>::empty() const;
 
-template __declspec(noinline) std::vector<unsigned>::size_type std::vector<unsigned>::size() const;
-
 class EffectIndices : public std::vector<unsigned>
 {
   public:
@@ -331,14 +329,9 @@ void EffectsHolder::CollectMatchingEffects(void *outEffects, int type, int creat
     {
         list->CollectMatchingEffects(outEffects, type, 0, creator, field44, effectId, durationType);
         EffectIndices *v = static_cast<EffectIndices *>(outEffects);
-        unsigned int i = 0;
-        if (v->size() > 0)
+        for (unsigned int i = 0; i < v->size(); ++i)
         {
-            do
-            {
-                (*v)[i];
-                ++i;
-            } while (i < v->size());
+            (*v)[i];
         }
     }
 }

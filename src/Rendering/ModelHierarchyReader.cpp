@@ -206,7 +206,6 @@ namespace Gff4
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 
 } // namespace Gff4
-template __declspec(noinline) unsigned int std::vector<GraphicsStructures::AgeMapKey>::size() const;
 
 namespace ECMemory
 {

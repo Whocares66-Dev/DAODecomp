@@ -93,11 +93,6 @@
 #undef CreateMetaFile
 #endif
 
-template <> inline __declspec(noinline) std::vector<unsigned>::size_type std::vector<unsigned>::size() const
-{
-    return this->_Myfirst == 0 ? 0 : (size_type)(this->_Mylast - this->_Myfirst);
-}
-
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;

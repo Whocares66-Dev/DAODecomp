@@ -29,8 +29,6 @@ template __declspec(noinline) OffscreenIndicatorFloaty *&ECBase::ECDynArray<Offs
 template __declspec(noinline) DebugWorldSpaceTextFloaty *&ECBase::ECDynArray<DebugWorldSpaceTextFloaty *>::operator[](
     unsigned int);
 
-template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
-
 namespace
 {
 
@@ -129,14 +127,9 @@ template void FloatyPool<DebugWorldSpaceTextFloaty>::ReleaseAll();
 template <class T> FloatyPool<T>::~FloatyPool()
 {
     ReleaseAll();
-    unsigned int i = 0;
-    if (chunks.size() > 0)
+    for (unsigned int i = 0; i < chunks.size(); ++i)
     {
-        do
-        {
-            ::operator delete(chunks[i]);
-            ++i;
-        } while (i < chunks.size());
+        ::operator delete(chunks[i]);
     }
 }
 

@@ -13,8 +13,6 @@
 // Out of line in the exe (one folded body each).
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
 #include <TargetIterator.h>
 #include <ECBase/ECDynArray.h>
 #include <algorithm>
@@ -285,18 +283,13 @@ void AreaObjectsIterator::CollectCandidates(void *outObjects)
     ECBase::ECDynArray<unsigned int> *ids = &area->objectIds;
     if (ids->empty())
         return;
-    unsigned int i = 0;
-    if (i < ids->size())
+    std::vector<CCObject *> *dst = static_cast<std::vector<CCObject *> *>(outObjects);
+    for (unsigned int i = 0; i < ids->size(); ++i)
     {
-        std::vector<CCObject *> *dst = static_cast<std::vector<CCObject *> *>(outObjects);
-        do
+        CCObject *object = g_clientExoApp->GetObjectById((*ids)[i]);
+        if (object != 0 && IsCandidate(object))
         {
-            CCObject *object = g_clientExoApp->GetObjectById((*ids)[i]);
-            if (object != 0 && IsCandidate(object))
-            {
-                dst->push_back(object);
-            }
-            ++i;
-        } while (i < ids->size());
+            dst->push_back(object);
+        }
     }
 }

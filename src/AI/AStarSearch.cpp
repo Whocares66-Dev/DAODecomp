@@ -238,8 +238,6 @@ typedef std::vector<Block> EntryVec;
 
 } // namespace Pathfinding
 
-template __declspec(noinline) unsigned int std::vector<Pathfinding::EdgeRef>::size() const;
-
 namespace Pathfinding
 {
 template <class T> __forceinline unsigned int ArraySize(const std::vector<T> &v)

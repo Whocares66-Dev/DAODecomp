@@ -52,11 +52,7 @@ static __forceinline Alert *&FindAt(ECBase::ECDynArray<Alert *> *v, unsigned int
 
 template __declspec(noinline) void std::vector<Alert *>::resize(size_type n);
 
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
-// Defined out of line in src/Core/ECDynArray.cpp (0x006285F0, 89B); keeping the
-// declaration here prevents AlertPool.cpp from emitting an 86B COMDAT poisoned by the
-// noinline std::vector<unsigned int>::size() above.
+// Defined out of line in src/Core/ECDynArray.cpp (0x006285F0, 89B).
 template <> unsigned int &ECBase::ECDynArray<unsigned int>::Back();
 
 // Match 0x0068F840 (269B) despite the noinline std::vector<Alert *>::resize(size_type) above.
@@ -261,14 +257,9 @@ void Notifications::RemoveByType(int type)
 AlertPool::~AlertPool()
 {
     ReleaseAll();
-    unsigned int i = 0;
-    if (((std::vector<unsigned int> *)this)->size() > 0)
+    for (unsigned int i = 0; i < items.size(); ++i)
     {
-        do
-        {
-            ::operator delete(items[i]);
-            ++i;
-        } while (i < ((std::vector<unsigned int> *)this)->size());
+        ::operator delete(items[i]);
     }
 }
 

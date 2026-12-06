@@ -52,9 +52,6 @@ template __declspec(noinline) void std::vector<HostilityRow *>::resize(size_type
 #include "ECBase/ECString.h"
 #include "CCObject.h"
 
-// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
 class CVirtualMachineScript;
 
 extern CVirtualMachine *g_pVirtualMachine;
@@ -210,25 +207,20 @@ void AIMaster::RefreshPerceptionForGroupChange(unsigned int groupA, unsigned int
         if (area != 0)
         {
             ECBase::ECDynArray<unsigned int> *v = &area->creatures;
-            unsigned int i = 0;
-            if (v->size() > 0)
+            for (unsigned int i = 0; i < v->size(); ++i)
             {
-                do
+                CCCreature *c = g_clientExoApp->GetCreatureById(CreatureIdAt(v, i));
+                if (c != 0)
                 {
-                    CCCreature *c = g_clientExoApp->GetCreatureById(CreatureIdAt(v, i));
-                    if (c != 0)
+                    if (c->groupId == groupA)
                     {
-                        if (c->groupId == groupA)
-                        {
-                            c->QueuePerceivedOfGroup(groupB);
-                        }
-                        else if (c->groupId == groupB)
-                        {
-                            c->QueuePerceivedOfGroup(groupA);
-                        }
+                        c->QueuePerceivedOfGroup(groupB);
                     }
-                    ++i;
-                } while (i < v->size());
+                    else if (c->groupId == groupB)
+                    {
+                        c->QueuePerceivedOfGroup(groupA);
+                    }
+                }
             }
         }
     }

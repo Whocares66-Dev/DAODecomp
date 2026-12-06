@@ -10,12 +10,6 @@
 #include "Location.h"
 #include "Geometry.h"
 
-namespace std
-{
-template __declspec(noinline) unsigned int vector<unsigned int>::size() const;
-
-}
-
 namespace Pathfinding
 {
 // Preserve the checked inline operations while size() remains an external call.
@@ -202,17 +196,12 @@ void Pathfinding::MapAbstractionSearchEnvironment::SetRouteMask(std::vector<unsi
     mask->resize(0, 0);
     unsigned int words = abstraction->GetMaskWordCount();
     mask->resize(words, 0);
-    unsigned int i = 0;
-    if (route->size() > 0)
+    for (unsigned int i = 0; i < route->size(); ++i)
     {
-        do
-        {
-            unsigned short node = (unsigned short)(((RouteVectorAccess *)route)->At(i) >> 16);
-            unsigned int *p = &((RouteVectorAccess *)mask)->At(node);
-            unsigned int bit = 1u << (unsigned char)((RouteVectorAccess *)route)->At(i);
-            i = i + 1;
-            *p = *p | bit;
-        } while (i < route->size());
+        unsigned short node = (unsigned short)(((RouteVectorAccess *)route)->At(i) >> 16);
+        unsigned int *p = &((RouteVectorAccess *)mask)->At(node);
+        unsigned int bit = 1u << (unsigned char)((RouteVectorAccess *)route)->At(i);
+        *p = *p | bit;
     }
 }
 

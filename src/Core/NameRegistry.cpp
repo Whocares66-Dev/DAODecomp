@@ -427,8 +427,7 @@ template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
 #include "NameRegistry/Node.h"
 #include "INetLayer.h"
 
-// Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
-template __declspec(noinline) void std::vector<void *>::_Tidy();
+template __declspec(noinline) std::vector<void *>::~vector();
 
 // From src/Core/0x00A32240_NameRegistry_Entry44_Entry44.cpp
 // FUNCTION: 0x00A32240

@@ -168,27 +168,20 @@ void GraphicsStructures::ObjectNodeEmitterBlueprint::GetMemoryFootprint(int *siz
     *other += baseOther;
 }
 
-template __declspec(noinline) unsigned int std::vector<GraphicsStructures::AgeMapKey>::size() const;
-
 // FUNCTION: 0x00560620
 void GraphicsStructures::ObjectNodeEmitterBlueprint::PrepareAgeMap(ECBase::ECDynArray<AgeMapKey> *ageMap)
 {
     (*ageMap)[0].inverseGapFromPrevious = 0.0f;
     (*ageMap)[0].scaleX *= 0.5;
     (*ageMap)[0].scaleY *= 0.5;
-    unsigned int i = 1;
-    if (ageMap->size() > i)
+    for (unsigned int i = 1; i < ageMap->size(); ++i)
     {
-        do
-        {
-            AgeMapKey *a = &(*ageMap)[i];
-            AgeMapKey *b = &(*ageMap)[i - 1];
-            AgeMapKey *c = &(*ageMap)[i];
-            c->inverseGapFromPrevious = (float)(1.0 / (a->percentLifeElapsed - b->percentLifeElapsed));
-            (*ageMap)[i].scaleX *= 0.5;
-            (*ageMap)[i].scaleY *= 0.5;
-            ++i;
-        } while (i < ageMap->size());
+        AgeMapKey *a = &(*ageMap)[i];
+        AgeMapKey *b = &(*ageMap)[i - 1];
+        AgeMapKey *c = &(*ageMap)[i];
+        c->inverseGapFromPrevious = (float)(1.0 / (a->percentLifeElapsed - b->percentLifeElapsed));
+        (*ageMap)[i].scaleX *= 0.5;
+        (*ageMap)[i].scaleY *= 0.5;
     }
 }
 

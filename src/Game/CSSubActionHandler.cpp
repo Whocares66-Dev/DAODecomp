@@ -606,11 +606,6 @@ template __declspec(noinline) CombatPickMap::_Mybase::iterator CombatPickMap::_M
 #include "StatsFloaty.h"
 #include "GUI/FloatyPool.h"
 
-// ~SubActionPool 0x007A7840 tears both arrays down through ECDynArray.h's
-// out-of-line destructor, which folds with vector::_Tidy (0x0046C760, one body
-// across pointer types).
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
 #include "Multithreading/ScopedLock.h"
 #include "ECBase/ECDynArrayOps.h"
 
@@ -3554,14 +3549,9 @@ int CSSubActionHandler::UseAbility(SubAction *subAction, CCObject *owner)
 template <> ChunkPool<SubAction>::~ChunkPool()
 {
     ReleaseAll();
-    unsigned int i = 0;
-    if (((std::vector<unsigned int> *)this)->size() > 0)
+    for (unsigned int i = 0; i < chunks.size(); ++i)
     {
-        do
-        {
-            ::operator delete(chunks[i]);
-            ++i;
-        } while (i < ((std::vector<unsigned int> *)this)->size());
+        ::operator delete(chunks[i]);
     }
 }
 
