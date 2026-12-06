@@ -2168,7 +2168,7 @@ MapWithDescriptor DAT_00c312dc((LocString()));
 
 MapWithDescriptor DAT_00c31314((LocString()));
 
-static ECBase::ECString s_debugMovieName(L"Debug");
+ECBase::ECString DAT_00c3134c(L"Debug");
 
 namespace GUI
 {
@@ -2184,6 +2184,16 @@ ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 // FUNCTION: 0x00ACF310 `dynamic initializer for 'DAT_00c312dc''
 
 // FUNCTION: 0x00ACF340 `dynamic initializer for 'DAT_00c31314''
+
+// FUNCTION: 0x00ACF370 `dynamic initializer for 'DAT_00c3134c''
+
+// FUNCTION: 0x00ACF390 GUI::`dynamic initializer for 'g_scaleformAllocator''
+
+// FUNCTION: 0x00ACF3A0 GUI::`dynamic initializer for 'g_scaleformDebugAllocator''
+
+// FUNCTION: 0x00AD5B70 `dynamic atexit destructor for 'DAT_00c3134c''
+
+// FUNCTION: 0x00AD5B80 GUI::`dynamic atexit destructor for 'g_scaleformAllocator''
 
 // FUNCTION: 0x00AD5BA0 `dynamic atexit destructor for 'DAT_00c3126c''
 
