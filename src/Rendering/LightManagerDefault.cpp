@@ -684,15 +684,6 @@ void Renderer::LightManagerDefault::BoundsOf(void *owner, void *renderable, void
 }
 
 // From src/Rendering/0x004625D0_Renderer_LightManagerDefault_GetSun.cpp
-// From src/Rendering/0x00462800_Renderer_LightManagerDefault_BeginUpdate.cpp
-// FUNCTION: 0x00462800
-void Renderer::LightManagerDefault::BeginUpdate(void *unused1, void *unused2)
-{
-    GetSun(&sunDirection.x, &sunColorLevel.x, &sunColorFigures.x, (unsigned char *)&sunOccludable);
-    levelDynamic.RefreshBrightness();
-    levelStatic.RefreshBrightness();
-}
-
 // FUNCTION: 0x004625D0
 bool Renderer::LightManagerDefault::GetSun(float *outDirection, float *outLevelColour, float *outFigureColour,
                                            unsigned char *outOccludable)
@@ -764,6 +755,131 @@ void Renderer::LightList::RefreshBrightness()
                 entry.Get()->node->RefreshBrightness();
             ++i;
         } while (i < count);
+    }
+}
+
+// From src/Rendering/0x00462800_Renderer_LightManagerDefault_BeginUpdate.cpp
+// FUNCTION: 0x00462800
+void Renderer::LightManagerDefault::BeginUpdate(void *unused1, void *unused2)
+{
+    GetSun(&sunDirection.x, &sunColorLevel.x, &sunColorFigures.x, (unsigned char *)&sunOccludable);
+    levelDynamic.RefreshBrightness();
+    levelStatic.RefreshBrightness();
+}
+
+template <> bool std::vector<LightPointer *>::empty() const;
+
+// FUNCTION: 0x004628A0
+template <>
+void General::SafePointerList<Renderer::ObjectNodeLightReference>::RemoveReference(LightPointer *ref,
+                                                                                   unsigned char weak)
+{
+    LightPointer **begin;
+    LightPointer **end;
+    list.GetRange(&begin, &end);
+    LightPointer **it = begin;
+    if (begin < end)
+    {
+        do
+        {
+            if (*it == ref)
+            {
+                list.RemoveAt((unsigned int)(it - begin));
+                break;
+            }
+            ++it;
+        } while (it < end);
+    }
+    if (strongCount != 0)
+    {
+        if (weak == 0)
+        {
+            strongCount = strongCount - 1;
+        }
+        if (strongCount == 0)
+        {
+            delete this;
+        }
+    }
+}
+
+// FUNCTION: 0x00462920 General::SafePointer<Renderer::ObjectNodeLightReference>::Reset
+template <> __declspec(noalias) void LightPointer::Reset()
+{
+    if (target != 0)
+        target->RemoveReference(this, weak);
+    target = 0;
+}
+
+// FUNCTION: 0x004629C0
+template <>
+void General::SafePointerList<Renderer::ObjectNodeLightReference>::AddReference(LightPointer *ref, unsigned char weak)
+{
+    list.push_back(ref);
+    if (weak == 0)
+    {
+        strongCount++;
+    }
+}
+
+// FUNCTION: 0x004629E0 General::SafePointer<Renderer::ObjectNodeLightReference>::SafePointer
+template <> LightPointer::SafePointer(const LightPointer &other)
+{
+    if (this != &other)
+    {
+        weak = other.weak;
+        Renderer::ObjectNodeLightReference *t = other.target;
+        target = t;
+        if (t != 0)
+            t->AddReference(this, weak);
+    }
+}
+
+// FUNCTION: 0x00462A10 General::SafePointer<Renderer::ObjectNodeLightReference>::operator=
+template <> __declspec(noalias) LightPointer &LightPointer::operator=(const LightPointer &other)
+{
+    if (&other != this)
+    {
+        if (target != 0)
+            target->RemoveReference(this, weak);
+        weak = other.weak;
+        Renderer::ObjectNodeLightReference *t = other.target;
+        target = t;
+        if (t != 0)
+            t->AddReference(this, weak);
+    }
+    return *this;
+}
+
+// FUNCTION: 0x00462CC0 General::SafePointer<Renderer::ObjectNodeLightReference>::SafePointer
+template <> LightPointer::SafePointer(Renderer::ObjectNodeLightReference *p)
+{
+    target = p;
+    weak = 0;
+    if (p != 0)
+        p->AddReference(this, 0);
+}
+
+// FUNCTION: 0x00462CE0 General::SafePointer<Renderer::ObjectNodeLightReference>::operator=
+template <> LightPointer &LightPointer::operator=(Renderer::ObjectNodeLightReference *p)
+{
+    if (target != 0)
+        target->RemoveReference(this, weak);
+    target = p;
+    weak = 0;
+    if (p != 0)
+        p->AddReference(this, 0);
+    return *this;
+}
+
+// FUNCTION: 0x00463010
+template <> General::SafePointerList<Renderer::ObjectNodeLightReference>::~SafePointerList()
+{
+    while (!list.empty())
+    {
+        list.Back();
+        *list.Back() = 0;
+        list.Back();
     }
 }
 
@@ -1193,6 +1309,20 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
     state->layoutStamp = layoutStamp;
 }
 
+// From
+// src/Rendering/0x00464560_Renderer_LightManagerDefault_ChooseForMoving.cpp
+// FUNCTION: 0x00464960 ECBase::ECDynArray<General::SafePointer<Renderer::ObjectNodeLightReference> >::RemoveAtSwap
+template <>
+void ECBase::ECDynArray<General::SafePointer<Renderer::ObjectNodeLightReference> >::RemoveAtSwap(unsigned int index)
+{
+    if (index < size())
+    {
+        *(begin() + index) = *(end() - 1);
+        unsigned int n = size();
+        resize(n - 1, General::SafePointer<Renderer::ObjectNodeLightReference>(0));
+    }
+}
+
 // FUNCTION: 0x00464A30
 Renderer::LightList::LightList() : references(0)
 {
@@ -1427,20 +1557,6 @@ void Renderer::LightManagerDefault::ChooseLightsOf(LightSourceObject *volatile o
     }
 }
 
-// From
-// src/Rendering/0x00464560_Renderer_LightManagerDefault_ChooseForMoving.cpp
-// FUNCTION: 0x00464960 ECBase::ECDynArray<General::SafePointer<Renderer::ObjectNodeLightReference> >::RemoveAtSwap
-template <>
-void ECBase::ECDynArray<General::SafePointer<Renderer::ObjectNodeLightReference> >::RemoveAtSwap(unsigned int index)
-{
-    if (index < size())
-    {
-        *(begin() + index) = *(end() - 1);
-        unsigned int n = size();
-        resize(n - 1, General::SafePointer<Renderer::ObjectNodeLightReference>(0));
-    }
-}
-
 // the exe folds this body with Graphics::ISceneSubManager::OnObjectEvent (0x00810D30)
 void Renderer::LightManagerDefault::OnObjectEvent(void *object, int kind)
 {
@@ -1463,119 +1579,3 @@ double DAT_00c1eb68 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00ACE680 `dynamic initializer for 'DAT_00c1eb70''
 // FUNCTION: 0x00ACE690 `dynamic initializer for 'DAT_00c1eb68''
-
-template <> bool std::vector<LightPointer *>::empty() const;
-
-// FUNCTION: 0x004628A0
-template <>
-void General::SafePointerList<Renderer::ObjectNodeLightReference>::RemoveReference(LightPointer *ref,
-                                                                                   unsigned char weak)
-{
-    LightPointer **begin;
-    LightPointer **end;
-    list.GetRange(&begin, &end);
-    LightPointer **it = begin;
-    if (begin < end)
-    {
-        do
-        {
-            if (*it == ref)
-            {
-                list.RemoveAt((unsigned int)(it - begin));
-                break;
-            }
-            ++it;
-        } while (it < end);
-    }
-    if (strongCount != 0)
-    {
-        if (weak == 0)
-        {
-            strongCount = strongCount - 1;
-        }
-        if (strongCount == 0)
-        {
-            delete this;
-        }
-    }
-}
-
-// FUNCTION: 0x00462920 General::SafePointer<Renderer::ObjectNodeLightReference>::Reset
-template <> __declspec(noalias) void LightPointer::Reset()
-{
-    if (target != 0)
-        target->RemoveReference(this, weak);
-    target = 0;
-}
-
-// FUNCTION: 0x004629C0
-template <>
-void General::SafePointerList<Renderer::ObjectNodeLightReference>::AddReference(LightPointer *ref, unsigned char weak)
-{
-    list.push_back(ref);
-    if (weak == 0)
-    {
-        strongCount++;
-    }
-}
-
-// FUNCTION: 0x004629E0 General::SafePointer<Renderer::ObjectNodeLightReference>::SafePointer
-template <> LightPointer::SafePointer(const LightPointer &other)
-{
-    if (this != &other)
-    {
-        weak = other.weak;
-        Renderer::ObjectNodeLightReference *t = other.target;
-        target = t;
-        if (t != 0)
-            t->AddReference(this, weak);
-    }
-}
-
-// FUNCTION: 0x00462A10 General::SafePointer<Renderer::ObjectNodeLightReference>::operator=
-template <> __declspec(noalias) LightPointer &LightPointer::operator=(const LightPointer &other)
-{
-    if (&other != this)
-    {
-        if (target != 0)
-            target->RemoveReference(this, weak);
-        weak = other.weak;
-        Renderer::ObjectNodeLightReference *t = other.target;
-        target = t;
-        if (t != 0)
-            t->AddReference(this, weak);
-    }
-    return *this;
-}
-
-// FUNCTION: 0x00462CC0 General::SafePointer<Renderer::ObjectNodeLightReference>::SafePointer
-template <> LightPointer::SafePointer(Renderer::ObjectNodeLightReference *p)
-{
-    target = p;
-    weak = 0;
-    if (p != 0)
-        p->AddReference(this, 0);
-}
-
-// FUNCTION: 0x00462CE0 General::SafePointer<Renderer::ObjectNodeLightReference>::operator=
-template <> LightPointer &LightPointer::operator=(Renderer::ObjectNodeLightReference *p)
-{
-    if (target != 0)
-        target->RemoveReference(this, weak);
-    target = p;
-    weak = 0;
-    if (p != 0)
-        p->AddReference(this, 0);
-    return *this;
-}
-
-// FUNCTION: 0x00463010
-template <> General::SafePointerList<Renderer::ObjectNodeLightReference>::~SafePointerList()
-{
-    while (!list.empty())
-    {
-        list.Back();
-        *list.Back() = 0;
-        list.Back();
-    }
-}

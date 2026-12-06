@@ -1368,11 +1368,6 @@ Eclipse::GuiMovieSet::Iterator Eclipse::GuiMovieSet::Find(GPtr<GFxMovieView> mov
     return found;
 }
 
-Eclipse::UpdateAndRenderLoadingGUITask *CreateUpdateAndRenderLoadingGUITaskForVerification()
-{
-    return new Eclipse::UpdateAndRenderLoadingGUITask;
-}
-
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 int Eclipse::UpdateAndRenderLoadingGUITask::GetStageCount()
 {
@@ -2240,9 +2235,12 @@ inline void Eclipse::IGraphicsInternal::AddGuiMovie(GPtr<GFxMovieView> view, int
     }
 }
 
+// 0x00BF73C0 is ECBase::ECDynArray<GuiMovieEntry>::s_default (a COMDAT static template member,
+// so IGraphicsInternal.obj has Pn=0 and emits 0 zero slots in .CRT$XCU); selectany preserves its
+// COMDAT linkage while keeping the DAOAddressLibrary name s_nullMixGuiMovie.
 // FUNCTION: 0x00ACF540 `dynamic initializer for 'Eclipse::IGraphicsInternal::s_nullMixGuiMovie''
 // FUNCTION: 0x00AD5CE0 `dynamic atexit destructor for 'Eclipse::IGraphicsInternal::s_nullMixGuiMovie''
-GuiMovieEntry Eclipse::IGraphicsInternal::s_nullMixGuiMovie;
+__declspec(selectany) GuiMovieEntry Eclipse::IGraphicsInternal::s_nullMixGuiMovie;
 
 // FUNCTION: 0x0052BB30 ECBase::ECDynArray<GuiMovieEntry>::ECDynArray
 

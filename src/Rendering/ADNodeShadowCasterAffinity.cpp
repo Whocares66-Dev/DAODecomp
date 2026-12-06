@@ -114,11 +114,6 @@ void Renderer::ADClassAffinity::Merge(void *other)
     }
 }
 
-Renderer::ADClassAffinity *CreateADClassAffinityForVerification()
-{
-    return new Renderer::ADClassAffinity;
-}
-
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 int Renderer::ADClassAffinity::GetKind()
 {
@@ -139,8 +134,6 @@ void Renderer::ADAttributeAffinity::Merge(void *other)
         attributeMask |= ((ADAttributeAffinity *)other)->attributeMask;
     }
 }
-
-Renderer::ADAttributeAffinity *CreateADAttributeAffinityForVerification();
 
 void Renderer::IAffinityDirective::Merge(void *)
 {
@@ -268,11 +261,6 @@ int Renderer::SOFBEffectEventTrigger::Get()
 bool Renderer::ADNoShadowCastAffinity::Matches(void *node)
 {
     return !((ADNoShadowCastNode *)node)->vslot8();
-}
-
-Renderer::ADNoShadowCastAffinity *CreateADNoShadowCastAffinityForVerification()
-{
-    return new Renderer::ADNoShadowCastAffinity;
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.

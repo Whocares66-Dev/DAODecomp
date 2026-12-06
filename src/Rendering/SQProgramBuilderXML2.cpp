@@ -26,6 +26,12 @@ namespace Renderer
 int __cdecl ParseFBEffectEvent(const wchar_t *);
 } // namespace Renderer
 
+// FUNCTION: 0x00472490
+void __cdecl XMLParser2::XMLBuilderBase::CharacterDataCallback(void *userData, const wchar_t *text, int count)
+{
+    static_cast<XMLBuilderBase *>(userData)->CharacterData(text, count);
+}
+
 // From
 // src/Rendering/0x004724B0_Renderer_SQProgramBuilderXML2_SplitInstructions.cpp
 
@@ -1224,9 +1230,3 @@ void Renderer::SQProgramBuilderXML2::CharacterData(const wchar_t *text, int len)
 
 wchar_t Renderer::SQProgramBuilderXML2::s_instructionLines[0x2000];
 wchar_t Renderer::SQProgramBuilderXML2::s_characterData[0x200];
-
-// FUNCTION: 0x00472490
-void __cdecl XMLParser2::XMLBuilderBase::CharacterDataCallback(void *userData, const wchar_t *text, int count)
-{
-    static_cast<XMLBuilderBase *>(userData)->CharacterData(text, count);
-}

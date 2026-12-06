@@ -115,8 +115,8 @@ void __cdecl LoadFBEffectFileByName(void *fileName);
 void __cdecl CreateFullScreenQuad();
 } // namespace Renderer
 extern Multithreading::Mutex g_renderTargetMutex;
-extern ECBase::ECDynArray<void *> g_autoClearResources; // the FBRenderTargetResource* the auto-clear pass
-                                                        // walks
+extern ECBase::ECDynArray<Renderer::FBRenderTargetResource *> g_autoClearResources; // the FBRenderTargetResource* the
+                                                                                    // auto-clear pass walks
 extern Graphics::RenderTarget *g_mainRenderTarget;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern bool g_frameEffectsEnabled;

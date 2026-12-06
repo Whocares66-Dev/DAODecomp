@@ -27,7 +27,8 @@ void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 // From
 // src/Rendering/0x004F6F30_Graphics_MaterialObjectManager_GetDefaultMaterialName.cpp
-// Built at startup (0x00ACF000).
+// FUNCTION: 0x00ACF000 `dynamic initializer for 's_defaultMaterialName''
+// FUNCTION: 0x00AD59B0 `dynamic atexit destructor for 's_defaultMaterialName''
 static ECBase::ECString s_defaultMaterialName(L"Default_Miss01.mao");
 
 // FUNCTION: 0x004F6F30

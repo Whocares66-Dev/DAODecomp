@@ -4,8 +4,8 @@
 
 // FUNCTION: 0x00ACE770 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default''
 template <>
-GraphicsStructures::TriangleIndices16 ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default =
-    GraphicsStructures::TriangleIndices16();
+__declspec(selectany) GraphicsStructures::TriangleIndices16
+    ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default = GraphicsStructures::TriangleIndices16();
 
 // From
 // src/Rendering/0x00560490_GraphicsStructures_SpawnVolumeMesh_GetTriangle.cpp

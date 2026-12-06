@@ -58,6 +58,15 @@ class NxShape;
 #include "Math/PointUA4f.h"
 #include "ECBase/ECDynArrayOps.h"
 
+// FUNCTION: 0x00ACF710 `dynamic initializer for 'GraphicsStructures::ObjectNodeEmitter::s_infinity''
+float GraphicsStructures::ObjectNodeEmitter::s_infinity = std::numeric_limits<float>::infinity();
+
+// Original ECDynArray<T>::s_default = T() value-initializes POD structs dynamically (0x00ACE770);
+// selectany matches SpawnVolumeMesh.cpp's COMDAT and emits the trailing .CRT$XCU zero slot (0x00ADB0B0).
+template <>
+__declspec(selectany) GraphicsStructures::TriangleIndices16
+    ECBase::ECDynArray<GraphicsStructures::TriangleIndices16>::s_default = GraphicsStructures::TriangleIndices16();
+
 namespace GraphicsStructures
 {
 // FUNCTION: 0x0053DD20
@@ -1298,8 +1307,6 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateMotionFrames(bool resetPreviou
         conjugate.w = c->w;
     }
 }
-
-float GraphicsStructures::ObjectNodeEmitter::s_infinity = std::numeric_limits<float>::infinity();
 
 // folded with 0x005B0F00
 void *GraphicsStructures::ObjectNodeEmitter::GetName()

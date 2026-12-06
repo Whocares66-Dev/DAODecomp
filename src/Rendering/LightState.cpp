@@ -205,6 +205,29 @@ void Renderer::LightState::EaseSun(float target, char snap)
     }
 }
 
+// FUNCTION: 0x0046A5C0
+template <> int General::SafePointerList<Renderer::ObjectNodeLightReference>::ReleaseStrongReference()
+{
+    int count = --strongCount;
+    if (count == 0)
+    {
+        delete this;
+        return 0;
+    }
+    return count;
+}
+
+// FUNCTION: 0x0046A5E0 General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak
+template <> void General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak()
+{
+    if (weak == 0)
+    {
+        weak = 1;
+        if (target != 0)
+            target->ReleaseStrongReference();
+    }
+}
+
 namespace Renderer
 {
 // FUNCTION: 0x0046AC30
@@ -543,28 +566,5 @@ Renderer::LightState::LightState()
 }
 
 float Renderer::LightState::s_fadeRate = 4.0f;
-
-// FUNCTION: 0x0046A5C0
-template <> int General::SafePointerList<Renderer::ObjectNodeLightReference>::ReleaseStrongReference()
-{
-    int count = --strongCount;
-    if (count == 0)
-    {
-        delete this;
-        return 0;
-    }
-    return count;
-}
-
-// FUNCTION: 0x0046A5E0 General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak
-template <> void General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak()
-{
-    if (weak == 0)
-    {
-        weak = 1;
-        if (target != 0)
-            target->ReleaseStrongReference();
-    }
-}
 
 template bool std::vector<General::SafePointer<Renderer::ObjectNodeLightReference> *>::empty() const;
