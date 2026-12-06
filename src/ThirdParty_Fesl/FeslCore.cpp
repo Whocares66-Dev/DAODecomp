@@ -19,7 +19,26 @@
 #include <windows.h>
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
+#include "Fesl/FeslDate.h"
 #include "Fesl/FeslUnknown_0041CB10.h"
+#include "Fesl/ServiceHub.h"
+#include "Fesl/TitleInfo.h"
+#include "Fesl/FrameworkParameters.h"
+#include "Fesl/AchievementManagerParameters.h"
+#include "Fesl/AssociationManagerParameters.h"
+#include "Fesl/ClubManagerParameters.h"
+#include "Fesl/FeslUnknown_0041CC30.h"
+#include "Fesl/TitleParameters.h"
+#include "Fesl/FeslUnknown_0041CC70.h"
+#include "Fesl/FeslUnknown_0041D1B0.h"
+#include "Fesl/FeslUnknown_0041D440.h"
+#include "Fesl/FeslUnknown_0041E270.h"
+#include "Fesl/RegisteredService.h"
+#include "Fesl/Transactor.h"
+#include "Fesl/HostResolver.h"
+#include "Fesl/ConnectionStateSource.h"
+#include "Fesl/ServerInfo.h"
+#include "Fesl/GameManagerParameters.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/MemberCallback.h"
 #include "TransactorImpl.h"
@@ -42,7 +61,6 @@ static void __cdecl NoOp()
 }
 
 #include "Fesl/IntrusiveList.h"
-#include "Fesl/FeslDate.h"
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/AchievementRecord.h"
 #include "Fesl/FeslUnknown_00421FB0.h"
@@ -82,10 +100,8 @@ extern const char DAT_00AE4158[] = "\n%s\n";
 
 Fesl::TitleParametersImpl *DAT_00C1DA08 = 0;
 
-#include "Fesl/FeslUnknown_0041CC30.h"
 #include "DirtySDK/TelemApi.h"
 #include "Fesl/TelemetryManagerImpl.h"
-#include "Fesl/FrameworkParameters.h"
 #include "Fesl/AccountService.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/SessionSettings.h"
@@ -96,26 +112,6 @@ const char *FUN_0041E700();
 #include "Fesl/UserInfoRecord.h"
 #include "Fesl/AchievementRecordReader.h"
 #include "DirtySDK/TagField.h"
-
-static __forceinline bool ReadTagString(Fesl::TxnPacket *owner, const char *key, char *out, int size)
-{
-    const char *f = owner->Find(key);
-    if (f)
-    {
-        DirtySDK::TagFieldGetString(f, out, size, "");
-        return true;
-    }
-    *out = 0;
-    return false;
-}
-
-static __forceinline int ReadTagNumber(Fesl::TxnPacket *owner, const char *key)
-{
-    const char *f = owner->Find(key);
-    if (f)
-        return DirtySDK::TagFieldGetNumber(f, 0);
-    return 0;
-}
 
 #include "Fesl/FeslUnknown_00436AA0.h"
 #include "Fesl/FeslAlloc.h"
@@ -206,7 +202,6 @@ extern int DAT_00C1DA0C;
 
 extern const char *DAT_00BF148C;
 
-#include "Fesl/Transactor.h"
 #include "Fesl/CriticalSection.h"
 
 DirtySDK::NetCrit g_plasmaGlobalCrit;
@@ -456,121 +451,108 @@ extern LegacyCommand g_fplaCmdLeaveLocation;
 
 extern LegacyCommand g_fplaCmdKickFromLocation;
 
-extern char g_acctCommandsInitialized;
+char g_acctCommandsInitialized;
 
-extern const char *g_acctDomain;
+const char *g_acctDomain = "acct";
 
-extern LegacyCommand g_acctCmdNuLogin;
+LegacyCommand g_acctCmdNuLogin = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuAddAccount;
+LegacyCommand g_acctCmdNuAddAccount = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuAddPersona;
+LegacyCommand g_acctCmdNuAddPersona = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuDisablePersona;
+LegacyCommand g_acctCmdNuDisablePersona = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdGetCountryList;
+LegacyCommand g_acctCmdGetCountryList = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuGetTos;
+LegacyCommand g_acctCmdNuGetTos = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuCreateEncryptedToken;
+LegacyCommand g_acctCmdNuCreateEncryptedToken = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuSuggestPersonas;
+LegacyCommand g_acctCmdNuSuggestPersonas = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuLoginPersona;
+LegacyCommand g_acctCmdNuLoginPersona = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuUpdatePassword;
+LegacyCommand g_acctCmdNuUpdatePassword = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuGetAccount;
+LegacyCommand g_acctCmdNuGetAccount = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuGetAccountByNuid;
+LegacyCommand g_acctCmdNuGetAccountByNuid = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuGetAccountByPS3Ticket;
+LegacyCommand g_acctCmdNuGetAccountByPS3Ticket = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuGetPersonas;
+LegacyCommand g_acctCmdNuGetPersonas = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuUpdateAccount;
+LegacyCommand g_acctCmdNuUpdateAccount = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdGameSpyPreAuth;
+LegacyCommand g_acctCmdGameSpyPreAuth = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuXBL360Login;
+LegacyCommand g_acctCmdNuXBL360Login = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuXBL360AddAccount;
+LegacyCommand g_acctCmdNuXBL360AddAccount = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuPS3Login;
+LegacyCommand g_acctCmdNuPS3Login = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuPS3AddAccount;
+LegacyCommand g_acctCmdNuPS3AddAccount = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdTransactionException;
+LegacyCommand g_acctCmdTransactionException = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuLookupUserInfo;
+LegacyCommand g_acctCmdNuLookupUserInfo = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuSearchOwners;
+LegacyCommand g_acctCmdNuSearchOwners = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdGetTelemetryToken;
+LegacyCommand g_acctCmdGetTelemetryToken = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuGetEntitlements;
+LegacyCommand g_acctCmdNuGetEntitlements = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuGetEntitlementCount;
+LegacyCommand g_acctCmdNuGetEntitlementCount = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuEntitleGame;
+LegacyCommand g_acctCmdNuEntitleGame = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdNuEntitleUser;
+LegacyCommand g_acctCmdNuEntitleUser = {"", 0, 0};
 
-extern LegacyCommand g_acctCmdGetLockerURL;
+LegacyCommand g_acctCmdGetLockerURL = {"", 0, 0};
+
+LegacyCommand *g_acctCommandTable[] = {
+    &g_acctCmdNuLogin,
+    &g_acctCmdNuAddAccount,
+    &g_acctCmdNuAddPersona,
+    &g_acctCmdNuDisablePersona,
+    &g_acctCmdGetCountryList,
+    &g_acctCmdNuGetTos,
+    &g_acctCmdNuCreateEncryptedToken,
+    &g_acctCmdNuSuggestPersonas,
+    &g_acctCmdNuLoginPersona,
+    &g_acctCmdNuUpdatePassword,
+    &g_acctCmdNuGetAccount,
+    &g_acctCmdNuGetAccountByNuid,
+    &g_acctCmdNuGetAccountByPS3Ticket,
+    &g_acctCmdNuGetPersonas,
+    &g_acctCmdNuUpdateAccount,
+    &g_acctCmdGameSpyPreAuth,
+    &g_acctCmdNuXBL360Login,
+    &g_acctCmdNuXBL360AddAccount,
+    &g_acctCmdNuPS3Login,
+    &g_acctCmdNuPS3AddAccount,
+    &g_acctCmdTransactionException,
+    &g_acctCmdNuLookupUserInfo,
+    &g_acctCmdNuSearchOwners,
+    &g_acctCmdGetTelemetryToken,
+    &g_acctCmdNuGetEntitlements,
+    &g_acctCmdNuGetEntitlementCount,
+    &g_acctCmdNuEntitleGame,
+    &g_acctCmdNuEntitleUser,
+    &g_acctCmdGetLockerURL,
+    0,
+};
 
 } // namespace Fesl
 
 #include "Fesl/CountryListReader.h"
 #include "Fesl/CountryRecord.h"
 #include "Fesl/ErrorContainerReader.h"
-
-namespace Fesl
-{
-static __forceinline bool ReadErrorField(TxnPacket *owner, const char *key, char *out, int size)
-{
-    const char *value = owner->Find(key);
-    if (value)
-    {
-        DirtySDK::TagFieldGetString(value, out, size, "");
-        return true;
-    }
-    *out = 0;
-    return false;
-}
-
-static __forceinline int ReadErrorCode(TxnPacket *owner, const char *key)
-{
-    const char *value = owner->Find(key);
-    return value ? DirtySDK::TagFieldGetNumber(value, -1) : -1;
-}
-
-} // namespace Fesl
-
 #include "Fesl/NameListReader.h"
 #include "Fesl/PersonaListReader.h"
-
-namespace Fesl
-{
-__forceinline bool ReadString(TxnPacket *owner, const char *key, char *out, int length)
-{
-    const char *value = owner->Find(key);
-    if (value)
-    {
-        DirtySDK::TagFieldGetString(value, out, length, "");
-        return true;
-    }
-    out[0] = 0;
-    return false;
-}
-
-__forceinline int ReadNumber(TxnPacket *owner, const char *key, int def)
-{
-    const char *value = owner->Find(key);
-    return value ? DirtySDK::TagFieldGetNumber(value, def) : def;
-}
-
-} // namespace Fesl
-
 #include "Fesl/UserInfoListReader.h"
 #include "Fesl/FeslUnknown_00421E00.h"
 
@@ -612,90 +594,13 @@ extern LegacyCommand g_achiCmdAchievementStatusChange;
 #include "Fesl/AchievementGroupDefinition.h"
 #include "Fesl/FeslUnknown_00426370.h"
 
-static __forceinline int FieldNumber(const char *field, int fallback)
-{
-    return DirtySDK::TagFieldGetNumber(field, fallback);
-}
-
-static __forceinline void FieldString(const char *field, char *out, int size)
-{
-    DirtySDK::TagFieldGetString(field, out, size, "");
-}
-
-static __forceinline bool ReadHistoryText(Fesl::TxnPacket *owner, const char *key, char *dest)
-{
-    const char *field = owner->Find(key);
-    if (field)
-    {
-        DirtySDK::TagFieldGetString(field, dest, 32, "");
-        return true;
-    }
-    dest[0] = 0;
-    return false;
-}
-
-static __forceinline bool ReadDefinitionString(Fesl::TxnPacket *owner, const char *key, char *out)
-{
-    const char *field = owner->Find(key);
-    if (field)
-    {
-        FieldString(field, out, 32);
-        return true;
-    }
-    out[0] = 0;
-    return false;
-}
-
 __forceinline Fesl::TagFieldReader::~TagFieldReader()
 {
 }
 
-static __forceinline bool ReadGroupString(Fesl::TxnPacket *owner, const char *key, char *out)
-{
-    const char *field = owner->Find(key);
-    if (field)
-    {
-        DirtySDK::TagFieldGetString(field, out, 32, "");
-        return true;
-    }
-    out[0] = 0;
-    return false;
-}
-
 #include <EASTL/fixed_vector.h>
 #include "Fesl/ExceptionListReader.h"
-
-namespace Fesl
-{
-static __forceinline bool ReadExceptionName(TxnPacket *owner, const char *key, char *name, int size)
-{
-    const char *value = owner->Find(key);
-    if (value)
-    {
-        DirtySDK::TagFieldGetString(value, name, size, "");
-        return true;
-    }
-    name[0] = 0;
-    return false;
-}
-
-} // namespace Fesl
-
 #include "Fesl/HelloResponse.h"
-
-static __forceinline void ReadSettingString(Fesl::TxnPacket *owner, const char *key, char *dst, int size)
-{
-    const char *p = owner->Find(key);
-    if (p)
-        DirtySDK::TagFieldGetString(p, dst, size, "");
-    else
-        *dst = 0;
-}
-
-static __forceinline int ReadSettingNumber(const char *field, int fallback)
-{
-    return DirtySDK::TagFieldGetNumber(field, fallback);
-}
 
 #pragma pack(push, 1)
 
@@ -747,6 +652,16 @@ struct MemcheckEntry
     unsigned addr;
     int len;
 };
+
+static __forceinline int FieldNumber(const char *field, int fallback)
+{
+    return DirtySDK::TagFieldGetNumber(field, fallback);
+}
+
+static __forceinline void FieldString(const char *field, char *out, int size)
+{
+    DirtySDK::TagFieldGetString(field, out, size, "");
+}
 
 __forceinline bool ReadMemcheckString(const char *p, MemcheckText32 &value)
 {
@@ -916,17 +831,6 @@ namespace Fesl
 {
 extern LegacyCommand *g_achiCommandTable[];
 
-static __forceinline bool ReadTxn(TxnPacket *fields, char *buffer)
-{
-    const char *txn = fields->Find("TXN");
-    if (txn)
-    {
-        DirtySDK::TagFieldGetString(txn, buffer, 32, "");
-        return true;
-    }
-    return false;
-}
-
 } // namespace Fesl
 
 static __forceinline int ConnectAries(unsigned short port, unsigned ip, DirtySDK::ProtoAriesRef *aries)
@@ -1073,29 +977,7 @@ typedef eastl::VectorBase<
 typedef eastl::fixed_vector<Fesl::PendingTransaction, 128, true, Fesl::ContainerAllocator>::base_type
     FeslTransactionVector;
 
-// FUNCTION: 0x0042E7F0 eastl::vector<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::DoDestroyValues
-template <> void FeslTransactionVector::DoDestroyValues(Fesl::PendingTransaction *first, Fesl::PendingTransaction *last)
-{
-    for (; first < last; ++first)
-    {
-        Fesl::TransactionPayload *b = first->block;
-        if (b)
-        {
-            b->~TransactionPayload();
-            Fesl::TransactionPayload::operator delete(b);
-        }
-        first->state = 0;
-        first->id = 0;
-        first->response = 0;
-        first->context = 0;
-        first->timeout = 0;
-        first->block = 0;
-        first->payloadSize = 0;
-        first->callback.Clear();
-        first->statusCallback.Clear();
-        first->debugError = 0;
-    }
-}
+template <> void FeslTransactionVector::DoDestroyValues(Fesl::PendingTransaction *, Fesl::PendingTransaction *);
 
 typedef eastl::VectorBase<
     Fesl::PendingTransaction,
@@ -1175,70 +1057,6 @@ struct FeslHandler
 
 namespace Fesl
 {
-extern char g_acctCommandsInitialized;
-
-extern const char *g_acctDomain;
-
-extern LegacyCommand g_acctCmdNuLogin;
-
-extern LegacyCommand g_acctCmdNuAddAccount;
-
-extern LegacyCommand g_acctCmdNuAddPersona;
-
-extern LegacyCommand g_acctCmdNuDisablePersona;
-
-extern LegacyCommand g_acctCmdGetCountryList;
-
-extern LegacyCommand g_acctCmdNuGetTos;
-
-extern LegacyCommand g_acctCmdNuCreateEncryptedToken;
-
-extern LegacyCommand g_acctCmdNuSuggestPersonas;
-
-extern LegacyCommand g_acctCmdNuLoginPersona;
-
-extern LegacyCommand g_acctCmdNuUpdatePassword;
-
-extern LegacyCommand g_acctCmdNuGetAccount;
-
-extern LegacyCommand g_acctCmdNuGetAccountByNuid;
-
-extern LegacyCommand g_acctCmdNuGetAccountByPS3Ticket;
-
-extern LegacyCommand g_acctCmdNuGetPersonas;
-
-extern LegacyCommand g_acctCmdNuUpdateAccount;
-
-extern LegacyCommand g_acctCmdGameSpyPreAuth;
-
-extern LegacyCommand g_acctCmdNuXBL360Login;
-
-extern LegacyCommand g_acctCmdNuXBL360AddAccount;
-
-extern LegacyCommand g_acctCmdNuPS3Login;
-
-extern LegacyCommand g_acctCmdNuPS3AddAccount;
-
-extern LegacyCommand g_acctCmdTransactionException;
-
-extern LegacyCommand g_acctCmdNuLookupUserInfo;
-
-extern LegacyCommand g_acctCmdNuSearchOwners;
-
-extern LegacyCommand g_acctCmdGetTelemetryToken;
-
-extern LegacyCommand g_acctCmdNuGetEntitlements;
-
-extern LegacyCommand g_acctCmdNuGetEntitlementCount;
-
-extern LegacyCommand g_acctCmdNuEntitleGame;
-
-extern LegacyCommand g_acctCmdNuEntitleUser;
-
-extern LegacyCommand g_acctCmdGetLockerURL;
-
-extern LegacyCommand *g_acctCommandTable[];
-
 extern LegacyCommand *g_rankCommandTable[];
 
 extern LegacyCommand g_rankCmdUpdateStats;
@@ -1496,11 +1314,6 @@ void NullLogger::vf18(int, const char *, const char *, const char *, const char 
 // FUNCTION: 0x00425BC0 eastl::uninitialized_copy_impl<eastl::generic_iterator<Fesl::PendingTransaction *>>
 
 // FUNCTION: 0x0041CB30 Fesl::NullLogger::`scalar deleting destructor'
-// FUNCTION: 0x00425C00
-inline NullLogger *FUN_00425C00()
-{
-    return NullLogger::GetInstance();
-}
 
 } // namespace Fesl
 
@@ -1514,19 +1327,7 @@ inline NullLogger *FUN_00425C00()
 
 // FUNCTION: 0x0042F740 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::push_back
 
-// Reports services and managers that were not cleaned up; the members' destructors free the registration tree and
-// the vector's overflow storage.
 // FUNCTION: 0x0041CB50 Fesl::ServiceHub::`scalar deleting destructor'
-// FUNCTION: 0x0042F830
-ServiceHubImpl::~ServiceHubImpl() throw()
-{
-    for (int i = 0; i < 19; ++i)
-        if (services[i])
-            DAT_00C1D9E8->Printf(0x100, "Error: Service #%i not cleaned up properly!!\n", i);
-    for (int j = 0; j < 9; ++j)
-        if (managers[j])
-            DAT_00C1D9E8->Printf(0x100, "Error: Manager #%i not cleaned up properly!!\n", j);
-}
 
 // FUNCTION: 0x0041CB70 Fesl::AllocatorImpl::`scalar deleting destructor'
 
@@ -2562,17 +2363,7 @@ Fesl::ConnectionManagerImpl *FUN_0041E260()
 
 namespace Fesl
 {
-// Clears the cached state.
 // FUNCTION: 0x0041E270 Fesl::UserInfo::`scalar deleting destructor'
-// FUNCTION: 0x00420B10
-void UserInfoImpl::SetSessionId(int first, int second)
-{
-    if (!(sessionIdLow | sessionIdHigh))
-    {
-        sessionIdLow = first;
-        sessionIdHigh = second;
-    }
-}
 
 } // namespace Fesl
 
@@ -3659,6 +3450,14 @@ void TxnPacket::FUN_0041FA90(unsigned size)
         *data = 0;
 }
 
+// FUNCTION: 0x00422470
+Fesl::AllocatorImpl *Fesl::Allocator::GetInstance()
+{
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    return DAT_00C1D9E0;
+}
+
 // FUNCTION: 0x0041FB30
 void TxnPacket::FUN_0041FB30()
 {
@@ -3736,6 +3535,139 @@ const char *TxnPacket::Find(const char *key)
     return 0;
 }
 
+static __forceinline bool ReadErrorField(TxnPacket *owner, const char *key, char *out, int size)
+{
+    const char *value = owner->Find(key);
+    if (value)
+    {
+        DirtySDK::TagFieldGetString(value, out, size, "");
+        return true;
+    }
+    *out = 0;
+    return false;
+}
+
+static __forceinline int ReadErrorCode(TxnPacket *owner, const char *key)
+{
+    const char *value = owner->Find(key);
+    return value ? DirtySDK::TagFieldGetNumber(value, -1) : -1;
+}
+
+__forceinline bool ReadString(TxnPacket *owner, const char *key, char *out, int length)
+{
+    const char *value = owner->Find(key);
+    if (value)
+    {
+        DirtySDK::TagFieldGetString(value, out, length, "");
+        return true;
+    }
+    out[0] = 0;
+    return false;
+}
+
+__forceinline int ReadNumber(TxnPacket *owner, const char *key, int def)
+{
+    const char *value = owner->Find(key);
+    return value ? DirtySDK::TagFieldGetNumber(value, def) : def;
+}
+
+static __forceinline bool ReadExceptionName(TxnPacket *owner, const char *key, char *name, int size)
+{
+    const char *value = owner->Find(key);
+    if (value)
+    {
+        DirtySDK::TagFieldGetString(value, name, size, "");
+        return true;
+    }
+    name[0] = 0;
+    return false;
+}
+
+static __forceinline bool ReadTxn(TxnPacket *fields, char *buffer)
+{
+    const char *txn = fields->Find("TXN");
+    if (txn)
+    {
+        DirtySDK::TagFieldGetString(txn, buffer, 32, "");
+        return true;
+    }
+    return false;
+}
+
+} // namespace Fesl
+
+static __forceinline bool ReadTagString(Fesl::TxnPacket *owner, const char *key, char *out, int size)
+{
+    const char *f = owner->Find(key);
+    if (f)
+    {
+        DirtySDK::TagFieldGetString(f, out, size, "");
+        return true;
+    }
+    *out = 0;
+    return false;
+}
+
+static __forceinline int ReadTagNumber(Fesl::TxnPacket *owner, const char *key)
+{
+    const char *f = owner->Find(key);
+    if (f)
+        return DirtySDK::TagFieldGetNumber(f, 0);
+    return 0;
+}
+
+static __forceinline bool ReadHistoryText(Fesl::TxnPacket *owner, const char *key, char *dest)
+{
+    const char *field = owner->Find(key);
+    if (field)
+    {
+        DirtySDK::TagFieldGetString(field, dest, 32, "");
+        return true;
+    }
+    dest[0] = 0;
+    return false;
+}
+
+static __forceinline bool ReadDefinitionString(Fesl::TxnPacket *owner, const char *key, char *out)
+{
+    const char *field = owner->Find(key);
+    if (field)
+    {
+        FieldString(field, out, 32);
+        return true;
+    }
+    out[0] = 0;
+    return false;
+}
+
+static __forceinline bool ReadGroupString(Fesl::TxnPacket *owner, const char *key, char *out)
+{
+    const char *field = owner->Find(key);
+    if (field)
+    {
+        DirtySDK::TagFieldGetString(field, out, 32, "");
+        return true;
+    }
+    out[0] = 0;
+    return false;
+}
+
+static __forceinline void ReadSettingString(Fesl::TxnPacket *owner, const char *key, char *dst, int size)
+{
+    const char *p = owner->Find(key);
+    if (p)
+        DirtySDK::TagFieldGetString(p, dst, size, "");
+    else
+        *dst = 0;
+}
+
+static __forceinline int ReadSettingNumber(const char *field, int fallback)
+{
+    return DirtySDK::TagFieldGetNumber(field, fallback);
+}
+
+namespace Fesl
+{
 // FUNCTION: 0x0041FC90
 unsigned char TxnPacket::Delete(const char *key)
 {
@@ -4397,6 +4329,17 @@ bool Fesl::TheaterTransactionTransportV2::vf1C(const Fesl::TxnPacket *fields)
 
 namespace Fesl
 {
+// Clears the cached state.
+// FUNCTION: 0x00420B10
+void UserInfoImpl::SetSessionId(int first, int second)
+{
+    if (!(sessionIdLow | sessionIdHigh))
+    {
+        sessionIdLow = first;
+        sessionIdHigh = second;
+    }
+}
+
 // FUNCTION: 0x00420B40
 unsigned char UserInfoImpl::GetSessionId(unsigned int *out)
 {
@@ -4503,13 +4446,9 @@ inline void *IntrusiveList::Append(unsigned payloadSize)
     Node *node = static_cast<Node *>(DAT_00C1D9E0->vf07_Allocate(payloadSize + sizeof(Node), 0));
     node->next = 0;
     if (!tail)
-    {
-        ++count;
         head = node;
-        tail = node;
-        return node + 1;
-    }
-    tail->next = node;
+    else
+        tail->next = node;
     ++count;
     tail = node;
     return node + 1;
@@ -4868,6 +4807,9 @@ void *Fesl::CharBuffer::Allocate(size_t size)
         return DAT_00C1D9E0->vf07_Allocate(size, 0);
     return malloc(size);
 }
+
+// FUNCTION: 0x004215A0 eastl::VectorBase<int,eastl::fixed_vector_allocator<4,32,4,0,1,Fesl::ContainerAllocator> >::DoFree
+template void FeslIntVectorBase::DoFree(int *, FeslIntVectorBase::size_type);
 
 namespace Fesl
 {
@@ -5304,14 +5246,6 @@ bool ExceptionListReader::ReadNext(char *name, int size, int *error)
 }
 
 } // namespace Fesl
-
-// FUNCTION: 0x00422470
-Fesl::AllocatorImpl *Fesl::Allocator::GetInstance()
-{
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    return DAT_00C1D9E0;
-}
 
 // FUNCTION: 0x004224B0 Fesl::TagFieldReader::`scalar deleting destructor'
 
@@ -7648,6 +7582,12 @@ template <> eastl::string &eastl::string::append(const char *begin, const char *
 
 namespace Fesl
 {
+// FUNCTION: 0x00425C00
+inline NullLogger *FUN_00425C00()
+{
+    return NullLogger::GetInstance();
+}
+
 // FUNCTION: 0x00425C30
 bool CountryListReader::ReadNext(CountryRecord *record)
 {
@@ -9616,6 +9556,63 @@ void TelemetryManagerRegistration::Initialize()
 
 } // namespace Fesl
 
+// Splits a base64 payload into queued packets of the configured fragment size.
+// FUNCTION: 0x00429C00
+int TransactorImpl::FUN_00429C00(Fesl::TxnPacket *input)
+{
+    using Fesl::TxnPacket;
+    unsigned length = input->GetLength();
+    unsigned encoded = ((length + 2) / 3) * 4;
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    char *buf = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(encoded + 1, 0));
+    if (input->HasChunks())
+    {
+        memset(buf, 0, encoded + 1);
+        input->FormatDebugString(buf, encoded + 1);
+    }
+    else
+        DirtySDK::Base64Encode(length, reinterpret_cast<const unsigned char *>(input->GetData()), buf);
+    TxnPacket fragment(*input);
+    fragment.SetFlags(transactionTransport->vf18(&fragment, 1, 1));
+    unsigned size = static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters())
+                        ->GetPacketFragmentationSize();
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    char *text = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(size, 0));
+    fragment.AttachBuffer(text, size);
+    unsigned pos = 0;
+    unsigned limit = size - 32;
+    encoded = ((length + 2) / 3) * 4;
+    while (pos < encoded)
+    {
+        unsigned remaining = encoded - pos;
+        char *part = pos + buf;
+        unsigned n = remaining > limit ? limit : remaining;
+        char saved = part[n];
+        part[n] = 0;
+        *text = 0;
+        fragment.SetNumber("size", encoded);
+        fragment.SetString("data", part);
+        unsigned len = strlen(fragment.GetData()) + 1;
+        void *mem = list.Append(len + sizeof(fragment));
+        TxnPacket *queued = static_cast<TxnPacket *>(mem);
+        *queued = fragment;
+        char *data = static_cast<char *>(mem) + sizeof(TxnPacket);
+        queued->AttachBuffer(data);
+        strncpy(data, fragment.GetData(), len);
+        part[n] = saved;
+        pos += n;
+    }
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    DAT_00C1D9E0->vf08_Free(buf, 0);
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    DAT_00C1D9E0->vf08_Free(text, 0);
+    return 0;
+}
+
 // Handles a request timeout and dispatches its callback if present.
 // FUNCTION: 0x00429F00
 void TransactorImpl::FUN_00429F00(Fesl::PendingTransaction *transaction, int status)
@@ -9772,6 +9769,29 @@ unsigned int *LowerBoundU32(unsigned int *first, unsigned int *last, const unsig
         }
     }
     return first;
+}
+
+// FUNCTION: 0x0042A250 eastl::basic_string<char,eastl::allocator>::assign
+template <> eastl::string &eastl::string::assign(const char *begin, const char *finish)
+{
+    unsigned count = finish - begin;
+    if (count <= static_cast<unsigned>(mpEnd - mpBegin))
+    {
+        memmove(mpBegin, begin, count);
+        char *oldEnd = mpEnd;
+        char *dest = mpBegin + count;
+        if (dest != oldEnd)
+        {
+            memmove(dest, oldEnd, mpEnd - oldEnd + 1);
+            mpEnd += dest - oldEnd;
+        }
+    }
+    else
+    {
+        memmove(mpBegin, begin, mpEnd - mpBegin);
+        append(begin + (mpEnd - mpBegin), finish);
+    }
+    return *this;
 }
 
 // FUNCTION: 0x0042A320
@@ -11759,7 +11779,7 @@ void TransactorImpl::FUN_0042E340(int value)
     FUN_00429F00(FindPendingTransaction(this, value), -0x68);
 }
 
-template <class T> __forceinline const T &maxval(const T &a, const T &b)
+static __forceinline const size_t &maxval(const size_t &a, const size_t &b)
 {
     return a < b ? b : a;
 }
@@ -11915,6 +11935,30 @@ Wrapper *Wrapper::AppendRange(const char *first, const char *last)
         }
     }
     return this;
+}
+
+// FUNCTION: 0x0042E7F0 eastl::vector<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::DoDestroyValues
+template <> void FeslTransactionVector::DoDestroyValues(Fesl::PendingTransaction *first, Fesl::PendingTransaction *last)
+{
+    for (; first < last; ++first)
+    {
+        Fesl::TransactionPayload *b = first->block;
+        if (b)
+        {
+            b->~TransactionPayload();
+            Fesl::TransactionPayload::operator delete(b);
+        }
+        first->state = 0;
+        first->id = 0;
+        first->response = 0;
+        first->context = 0;
+        first->timeout = 0;
+        first->block = 0;
+        first->payloadSize = 0;
+        first->callback.Clear();
+        first->statusCallback.Clear();
+        first->debugError = 0;
+    }
 }
 
 // FUNCTION: 0x0042E8D0
@@ -12270,6 +12314,19 @@ void TransactorImpl::Idle(int now)
         }
         DAT_00C1D9E8->Write("Queued packet missed from congestion, will try next idle.\n");
     }
+}
+
+// Reports services and managers that were not cleaned up; the members' destructors free the registration tree and
+// the vector's overflow storage.
+// FUNCTION: 0x0042F830
+ServiceHubImpl::~ServiceHubImpl() throw()
+{
+    for (int i = 0; i < 19; ++i)
+        if (services[i])
+            DAT_00C1D9E8->Printf(0x100, "Error: Service #%i not cleaned up properly!!\n", i);
+    for (int j = 0; j < 9; ++j)
+        if (managers[j])
+            DAT_00C1D9E8->Printf(0x100, "Error: Manager #%i not cleaned up properly!!\n", j);
 }
 
 // FUNCTION: 0x0042F920

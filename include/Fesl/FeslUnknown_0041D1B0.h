@@ -11,6 +11,9 @@ namespace Fesl
 class Serializable
 {
   public:
+    Serializable()
+    {
+    }
     virtual ~Serializable()
     {
     } // slot 0, 0x00436EF0 (scalar deleting; body

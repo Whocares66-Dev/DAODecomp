@@ -17,6 +17,12 @@ class EndpointAddress : public Serializable
     __forceinline EndpointAddress() : address(0), port(0)
     {
     }
+    __forceinline EndpointAddress &operator=(const EndpointAddress &other)
+    {
+        address = other.address;
+        port = other.port;
+        return *this;
+    }
     virtual int vf04(void *output); // 0x0041CD10
     virtual int vf08(void *input);  // 0x0041CD40
 

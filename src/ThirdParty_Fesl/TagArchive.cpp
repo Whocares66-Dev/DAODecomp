@@ -17,7 +17,7 @@ static __forceinline void ReadValue(Fesl::ByteStream *b, __int64 &value)
     }
 }
 
-template <class Stream> static __forceinline void ReadBigEndian32(Stream *b, __int64 &value)
+static __forceinline void ReadBigEndian32(Fesl::ByteStream *b, __int64 &value)
 {
     if (*(volatile unsigned *)&b->position + 4 > b->capacity)
     {

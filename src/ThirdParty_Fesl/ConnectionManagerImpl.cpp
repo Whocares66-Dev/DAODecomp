@@ -16,17 +16,14 @@
 #include "Fesl/HostResolverImpl.h"
 #include "Fesl/CountryRecord.h"
 #include "Fesl/CountryTableInterface.h"
+#include "Fesl/TxnService.h"
 #include "Fesl/LoginCredentials.h"
-#include "Fesl/ConnectionState8.h"
 #include "Fesl/LoginReply.h"
 #include "Fesl/SessionNames.h"
 #include "Fesl/NameRequest.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/CountryTable.h"
-#include "Fesl/ConnectionState13.h"
 #include "Fesl/DefaultConnectionManager.h"
-#include "Fesl/ConnectionState9.h"
-#include "Fesl/ConnectionState12.h"
 #include "Fesl/TextList.h"
 #include "Fesl/ConnectionSession.h"
 #include "Fesl/TitleParametersImpl.h"
@@ -36,7 +33,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include "Fesl/SystemService.h"
-#include "Fesl/ConnectionState6.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateHandler.h"
 #include "Fesl/DebugImpl.h"
@@ -45,22 +41,32 @@
 #include "Fesl/CoreServicesRegistration.h"
 #include "Fesl/ChunkService.h"
 #include "Fesl/AccountService.h"
-#include "Fesl/ConnectionState1.h"
-#include "Fesl/ConnectionState2.h"
-#include "Fesl/ConnectionState7.h"
-#include "Fesl/ConnectionState14.h"
-#include "Fesl/ConnectionState18.h"
 #include "Fesl/UserManagerImpl.h"
 #include "Fesl/FeslUnknown_0041CC70.h"
 #include "Fesl/TelemetryManagerImpl.h"
-#include "Fesl/ConnectionState16.h"
-#include "Fesl/ConnectionState11.h"
-#include "Fesl/ConnectionState15.h"
 #include "Fesl/NameActivation.h"
 #include "Fesl/AccountInfo.h"
 #include <time.h>
-#include "Fesl/TxnService.h"
 #include "Fesl/Debug.h"
+#include "Fesl/ConnectionState0.h"
+#include "Fesl/ConnectionState1.h"
+#include "Fesl/ConnectionState2.h"
+#include "Fesl/ConnectionState4.h"
+#include "Fesl/ConnectionState5.h"
+#include "Fesl/ConnectionState6.h"
+#include "Fesl/ConnectionState7.h"
+#include "Fesl/ConnectionState8.h"
+#include "Fesl/ConnectionState9.h"
+#include "Fesl/ConnectionState10.h"
+#include "Fesl/ConnectionState11.h"
+#include "Fesl/ConnectionState14.h"
+#include "Fesl/ConnectionState15.h"
+#include "Fesl/ConnectionState16.h"
+#include "Fesl/ConnectionState17.h"
+#include "Fesl/ConnectionState18.h"
+#include "Fesl/ConnectionState3.h"
+#include "Fesl/ConnectionState13.h"
+#include "Fesl/ConnectionState12.h"
 
 Fesl::ConnectionManagerImpl *DAT_00C1DA20 = 0;
 
@@ -98,12 +104,6 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *direction); // 0x00
 #include <EASTL/internal/hashtable.h>
 #include <EASTL/string.h>
 #include "Fesl/LoginActivation.h"
-#include "Fesl/ConnectionState0.h"
-#include "Fesl/ConnectionState3.h"
-#include "Fesl/ConnectionState4.h"
-#include "Fesl/ConnectionState5.h"
-#include "Fesl/ConnectionState10.h"
-#include "Fesl/ConnectionState17.h"
 #include "Fesl/FrameworkParametersImpl.h"
 #include "DirtySDK/Socket.h"
 #include "Fesl/StateMachine.h"
@@ -3130,39 +3130,9 @@ int DefaultConnectionManager::FUN_00435AA0(::ServiceHubImpl *hub, unsigned flags
     return result;
 }
 
-// FUNCTION: 0x00435C30 Fesl::ConnectionStateMachine::`scalar deleting destructor'
-// FUNCTION: 0x00435DE0
-void ConnectionState7::OnActivate(const void *value)
-{
-    ConnectionStateMachine *machine = static_cast<ConnectionStateMachine *>(dispatcher);
-    pendingRequestId = 0;
-    SessionSettings *settings = &machine->session->settings;
-    if (!machine->authBypassed)
-    {
-        if (settings->names.text[0])
-        {
-            FUN_00435360(0, 0, settings->names.text, 1, machine->tosVersion[0] ? machine->tosVersion : 0);
-            return;
-        }
-        if (settings->mode == 0 || settings->mode == 1)
-        {
-            FUN_00433F20(-220);
-            return;
-        }
-    }
-    const LoginCredentials *login = static_cast<const LoginCredentials *>(value);
-    if (!login)
-    {
-        machine->GetListeners()->Notify(&ConnectionListener::OnConnected);
-        return;
-    }
-    login = login->type == 2 ? login : 0;
-    FUN_00435360(login->text04, login->text84, login->textA4, login->encrypted,
-                 machine->tosVersion[0] ? machine->tosVersion : 0);
-}
-
 } // namespace Fesl
 
+// FUNCTION: 0x00435C30 Fesl::ConnectionStateMachine::`scalar deleting destructor'
 // FUNCTION: 0x00435C60
 void Fesl::CountryTable::vf10(const char *code, int destination)
 {
@@ -3200,6 +3170,36 @@ void Fesl::CountryTable::vf10(const char *code, int destination)
 
 namespace Fesl
 {
+// FUNCTION: 0x00435DE0
+void ConnectionState7::OnActivate(const void *value)
+{
+    ConnectionStateMachine *machine = static_cast<ConnectionStateMachine *>(dispatcher);
+    pendingRequestId = 0;
+    SessionSettings *settings = &machine->session->settings;
+    if (!machine->authBypassed)
+    {
+        if (settings->names.text[0])
+        {
+            FUN_00435360(0, 0, settings->names.text, 1, machine->tosVersion[0] ? machine->tosVersion : 0);
+            return;
+        }
+        if (settings->mode == 0 || settings->mode == 1)
+        {
+            FUN_00433F20(-220);
+            return;
+        }
+    }
+    const LoginCredentials *login = static_cast<const LoginCredentials *>(value);
+    if (!login)
+    {
+        machine->GetListeners()->Notify(&ConnectionListener::OnConnected);
+        return;
+    }
+    login = login->type == 2 ? login : 0;
+    FUN_00435360(login->text04, login->text84, login->textA4, login->encrypted,
+                 machine->tosVersion[0] ? machine->tosVersion : 0);
+}
+
 // FUNCTION: 0x00435EA0
 void ConnectionState7::vf38(const char *nuid, const char *password, const char *info, char encrypted)
 {
