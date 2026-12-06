@@ -71,6 +71,16 @@ extern const float DAT_00B59A70;
 
 extern const float DAT_00B59A6C;
 
+// MovementAnimController tuning constants in .rdata (0x00B59A60..0x00B59A80; 0x00B59A6C/70 are in
+// AnimationConstants.cpp). External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kMoveAnimMinMotionWeight = 0.01f;    // 0x00B59A60 (StartLeafClips)
+extern const float kMoveAnimMaxBlend = 0.5f;            // 0x00B59A64
+extern const float kMoveAnimSpeedEpsilon = 1e-5f;       // 0x00B59A68
+extern const float kMoveAnimTurnMinDegrees = 30.0f;     // 0x00B59A74
+extern const float kMoveAnimNonCombatTurnRate = 120.0f; // 0x00B59A78 (EnterTurnInPlace)
+extern const float kMoveAnimCombatTurnRate = 240.0f;    // 0x00B59A7C (EnterTurnInPlace)
+extern const float kMoveAnimMinPlayRate = 0.25f;        // 0x00B59A80
+
 // The blend parameters and blend-node names (dynamic initialisers 0x00AD4DE0..0x00AD4FA0).
 ECBase::ECString MovementAnimController::s_paramMotion(L"Motion");
 
