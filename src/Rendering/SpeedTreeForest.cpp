@@ -3036,7 +3036,7 @@ inline float *GraphicsStructures::SpeedTreeForest::GetWorldMatrix()
 }
 
 // FUNCTION: 0x00533040
-int Renderer::SOSMResetInvisibles::Get()
+inline int GraphicsStructures::SpeedTreeForest::GetKind()
 {
     return 11;
 }
@@ -4355,7 +4355,7 @@ void SpeedTreeForest::Render(void *renderContext)
 }
 
 } // namespace GraphicsStructures
-int GraphicsStructures::SpeedTreeForest::GetKind()
+int Renderer::SOSMResetInvisibles::Get()
 {
     return 11;
 }
