@@ -3,6 +3,7 @@
 
 #include "PCH/GamePCH.h"
 #include "TutorialControl.h"
+#include "MapWithDescriptor.h"
 #include "CClientOptions.h"
 #include "CClientExoApp.h"
 #include "CCCreature.h"
@@ -441,3 +442,16 @@ void TutorialControl::ClearPendingFlag()
 {
     pausedByTutorial = 0;
 }
+
+// FUNCTION: 0x00AD10B0 `dynamic initializer for 'DAT_00c35060''
+// FUNCTION: 0x00AD6FB0 `dynamic atexit destructor for 'DAT_00c35060''
+MapWithDescriptor DAT_00c35060((LocString()));
+// FUNCTION: 0x00AD10E0 `dynamic initializer for 'DAT_00c35098''
+// FUNCTION: 0x00AD6FC0 `dynamic atexit destructor for 'DAT_00c35098''
+MapWithDescriptor DAT_00c35098((LocString()));
+// FUNCTION: 0x00AD1110 `dynamic initializer for 'DAT_00c350d0''
+// FUNCTION: 0x00AD6FD0 `dynamic atexit destructor for 'DAT_00c350d0''
+MapWithDescriptor DAT_00c350d0((LocString()));
+// FUNCTION: 0x00AD1140 `dynamic initializer for 'DAT_00c35108''
+// FUNCTION: 0x00AD6FE0 `dynamic atexit destructor for 'DAT_00c35108''
+MapWithDescriptor DAT_00c35108((LocString()));

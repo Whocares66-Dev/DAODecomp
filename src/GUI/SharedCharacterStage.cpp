@@ -67,3 +67,11 @@ SharedCharacterStage::SharedCharacterStage(void *name)
     LoadStaticPhysicsFile(&pos);
     GatherWaypoints();
 }
+
+// FUNCTION: 0x00AD1B10 `dynamic initializer for 's_defaultCharStageName''
+// FUNCTION: 0x00AD7450 `dynamic atexit destructor for 's_defaultCharStageName''
+ECBase::ECString s_defaultCharStageName(L"char_stage");
+
+// FUNCTION: 0x00AD1B30 `dynamic initializer for 'g_partyPickerName''
+// FUNCTION: 0x00AD7460 `dynamic atexit destructor for 'g_partyPickerName''
+ECBase::ECString g_partyPickerName(L"partypicker");

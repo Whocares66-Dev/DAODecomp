@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/CorePCH.h"
-#include <limits>
 #include "InputMapper.h"
 #include "MapWithDescriptor.h"
 #include "InputWord.h"
@@ -245,16 +244,15 @@ void InputMapper::Dispatch()
     }
 }
 
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c3b430 = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c3b348 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
-
-// FUNCTION: 0x00AD3DB0 `dynamic initializer for 'DAT_00c3b430''
-// FUNCTION: 0x00AD3DC0 `dynamic initializer for 'DAT_00c3b348''
-// FUNCTION: 0x00AD3F20 `dynamic initializer for 'DAT_00c3b4dc''
-// FUNCTION: 0x00AD8DA0 `dynamic atexit destructor for 'DAT_00c3b4dc''
-MapWithDescriptor DAT_00c3b4dc((LocString()));
+// FUNCTION: 0x00AD3CC0 `dynamic initializer for 'DAT_00c3b218''
+// FUNCTION: 0x00AD8CF0 `dynamic atexit destructor for 'DAT_00c3b218''
+MapWithDescriptor DAT_00c3b218((LocString()));
+// FUNCTION: 0x00AD3CF0 `dynamic initializer for 'DAT_00c3b250''
+// FUNCTION: 0x00AD8D00 `dynamic atexit destructor for 'DAT_00c3b250''
+MapWithDescriptor DAT_00c3b250((LocString()));
+// FUNCTION: 0x00AD3D20 `dynamic initializer for 'DAT_00c3b288''
+// FUNCTION: 0x00AD8D10 `dynamic atexit destructor for 'DAT_00c3b288''
+MapWithDescriptor DAT_00c3b288((LocString()));
+// FUNCTION: 0x00AD3D50 `dynamic initializer for 'DAT_00c3b2c0''
+// FUNCTION: 0x00AD8D20 `dynamic atexit destructor for 'DAT_00c3b2c0''
+MapWithDescriptor DAT_00c3b2c0((LocString()));

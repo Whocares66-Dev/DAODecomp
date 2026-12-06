@@ -1,7 +1,10 @@
 // Input::DeviceStates' source file: the event list and the raw input devices
 // (DeviceStates.h).
 #include "PCH/CorePCH.h"
+#include <limits>
 #include <string.h>
+#include "MapWithDescriptor.h"
+#include "LocString.h"
 #include "Input/DeviceStates.h"
 #include "ECInput/RawInputWin32.h"
 
@@ -83,3 +86,26 @@ Input::DeviceStates::DeviceStates() : ECBase::ECList<ECInput::Event>(ECInput::Ev
 
 int Input::DeviceStates::s_nextDeviceIndex;
 unsigned Input::DeviceStates::s_rawInputDeviceIndex;
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_00c3b430 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+#pragma bss_seg(push, ".bss$inf2")
+static double DAT_00c3b348 = std::numeric_limits<double>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD3DB0 `dynamic initializer for 'DAT_00c3b430''
+// FUNCTION: 0x00AD3DC0 `dynamic initializer for 'DAT_00c3b348''
+// FUNCTION: 0x00AD3DD0 `dynamic initializer for 'DAT_00c3b350''
+// FUNCTION: 0x00AD8D30 `dynamic atexit destructor for 'DAT_00c3b350''
+MapWithDescriptor DAT_00c3b350((LocString()));
+// FUNCTION: 0x00AD3E00 `dynamic initializer for 'DAT_00c3b3c0''
+// FUNCTION: 0x00AD8D40 `dynamic atexit destructor for 'DAT_00c3b3c0''
+MapWithDescriptor DAT_00c3b3c0((LocString()));
+// FUNCTION: 0x00AD3E30 `dynamic initializer for 'DAT_00c3b3f8''
+// FUNCTION: 0x00AD8D50 `dynamic atexit destructor for 'DAT_00c3b3f8''
+MapWithDescriptor DAT_00c3b3f8((LocString()));
+// FUNCTION: 0x00AD3E60 `dynamic initializer for 'DAT_00c3b388''
+// FUNCTION: 0x00AD8D60 `dynamic atexit destructor for 'DAT_00c3b388''
+MapWithDescriptor DAT_00c3b388((LocString()));

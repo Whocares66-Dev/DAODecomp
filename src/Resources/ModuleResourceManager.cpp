@@ -468,22 +468,17 @@ int LoadModuleResourcesTask::Execute(float dt)
     return 3;
 }
 
-// Globals the exe builds at start-up: named by address, no code of ours reads them yet. Where a line says so, the unit
-// is not proven. reads them yet.
-MapWithDescriptor DAT_00c35060((LocString()));
-MapWithDescriptor DAT_00c35098((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c350d0((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c35108((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c351ac((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c351e4((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3521c((LocString())); // unit not proven: placed by tu_map object range
+// Globals the exe builds at start-up that still await relocation into units currently
+// owned by parallel branches (see dev/unattributed-crt-xcu-audit.md):
+//   - src/Game/CCObject.cpp: DAT_00c35260..DAT_00c35308 (0x00AD1230..0x00AD12C0)
+//   - src/Game/CCCreature.cpp: DAT_00c353bc..DAT_00c35464 (0x00AD1390..0x00AD1420)
+//   - src/Scripting/ClientScriptCommand.cpp: DAT_00c35868 (0x00AD1640)
 MapWithDescriptor DAT_00c35260((LocString()));
-MapWithDescriptor DAT_00c35298((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c352d0((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c35308((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c353bc((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c353f4((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c3542c((LocString())); // unit not proven: placed by tu_map object range
-MapWithDescriptor DAT_00c35464((LocString()));
-MapWithDescriptor DAT_00c35748((LocString()));
-MapWithDescriptor DAT_00c35868((LocString()));
+MapWithDescriptor DAT_00c35298((LocString())); // belongs in src/Game/CCObject.cpp
+MapWithDescriptor DAT_00c352d0((LocString())); // belongs in src/Game/CCObject.cpp
+MapWithDescriptor DAT_00c35308((LocString())); // belongs in src/Game/CCObject.cpp
+MapWithDescriptor DAT_00c353bc((LocString())); // belongs in src/Game/CCCreature.cpp
+MapWithDescriptor DAT_00c353f4((LocString())); // belongs in src/Game/CCCreature.cpp
+MapWithDescriptor DAT_00c3542c((LocString())); // belongs in src/Game/CCCreature.cpp
+MapWithDescriptor DAT_00c35464((LocString())); // belongs in src/Game/CCCreature.cpp
+MapWithDescriptor DAT_00c35868((LocString())); // belongs in src/Scripting/ClientScriptCommand.cpp

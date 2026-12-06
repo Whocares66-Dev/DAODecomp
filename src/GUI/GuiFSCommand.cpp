@@ -39,10 +39,12 @@ unsigned int PushGUIScreenMessage::GetType::s_guard;
 #include "CCObject.h"
 #include "ArmyControl.h"
 #include "WorldMap.h"
+#include "Journal.h"
 #include "TutorialControl.h"
 #include "Core/Vector.h"
 #include "CClientExoApp.h"
 #include "CCPlayer.h"
+#include "CCCreature.h"
 #include "SaveGame.h"
 #include "Gff4/Field.h"
 #include "Gff4/BlockRef.h"
@@ -163,8 +165,11 @@ struct ModuleIdInfo
 #include "gfx/GFxPlayer.h"
 #include <vector>
 #include "Input/InputNameTable.h"
+#include "PartyTactics.h"
 #include <stdlib.h>
 #include "WideStringStream.h"
+#include "CCItem.h"
+#include "CCCreatureStats.h"
 #include "GuiAbilityRecords.h"
 #include "SmartData/TokenManager.h"
 #include "SmartData/NullAttribute.h"
@@ -233,9 +238,6 @@ void ReplaceDesignerTags(ECBase::ECString *text);
 
 ECBase::ECDynArray<ECBase::ECString> g_guiContextStack(0);
 
-// Startup-constructed string immediately following g_guiContextStack (0x00C315CC; init 0x00ACF4D0, atexit 0x00AD5C30).
-static ECBase::ECString s_guiContextName;
-
 // GUIManager::PlaySound (declared void*) takes the event name by reference
 __forceinline void PlayEvent(const ECBase::ECString &eventName)
 {
@@ -262,6 +264,7 @@ static __forceinline void EraseGuiStrings(GuiStringVector &strings, GuiStringVec
 #include "ECResMan/ResMan.h"
 #include "GUI/TournamentScoreboardEntry.h"
 #include "ECFileAccess/Aliases.h"
+#include "GUI/DragonAgeGUISystem.h"
 #include "LockerUploadRequest.h"
 #include "PopupData.h"
 
@@ -1889,6 +1892,9 @@ MapWithDescriptor DAT_00c314a4((LocString()));
 MapWithDescriptor DAT_00c314dc((LocString()));
 MapWithDescriptor DAT_00c31514((LocString()));
 MapWithDescriptor DAT_00c3154c((LocString()));
+ECBase::ECString DAT_00c31584(L"paperdoll");
+ECBase::ECString DAT_00c315a0(L"player");
+ECBase::ECString DAT_00c315cc;
 
 // FUNCTION: 0x00ACF3B0 `dynamic initializer for 'DAT_00c314a4''
 // FUNCTION: 0x00ACF3E0 `dynamic initializer for 'DAT_00c314dc''
@@ -1898,3 +1904,11 @@ MapWithDescriptor DAT_00c3154c((LocString()));
 // FUNCTION: 0x00AD5C60 `dynamic atexit destructor for 'DAT_00c314dc''
 // FUNCTION: 0x00AD5C70 `dynamic atexit destructor for 'DAT_00c31514''
 // FUNCTION: 0x00AD5C80 `dynamic atexit destructor for 'DAT_00c3154c''
+// FUNCTION: 0x00ACF470 `dynamic initializer for 'DAT_00c31584''
+// FUNCTION: 0x00AD5C10 `dynamic atexit destructor for 'DAT_00c31584''
+// FUNCTION: 0x00ACF490 `dynamic initializer for 'DAT_00c315a0''
+// FUNCTION: 0x00AD5C20 `dynamic atexit destructor for 'DAT_00c315a0''
+// FUNCTION: 0x00ACF4B0 `dynamic initializer for 'g_guiContextStack''
+// FUNCTION: 0x00AD5C40 `dynamic atexit destructor for 'g_guiContextStack''
+// FUNCTION: 0x00ACF4D0 `dynamic initializer for 'DAT_00c315cc''
+// FUNCTION: 0x00AD5C30 `dynamic atexit destructor for 'DAT_00c315cc''

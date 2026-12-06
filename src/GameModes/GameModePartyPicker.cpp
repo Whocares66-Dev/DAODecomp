@@ -875,7 +875,7 @@ bool GameModePartyPicker::HandleMessage_ClearPartyPickerMessage(void *msg)
 
 extern CRules *g_rules;
 
-ECBase::ECString g_partyPickerName(L"partypicker");
+extern ECBase::ECString g_partyPickerName;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

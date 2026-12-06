@@ -5,6 +5,8 @@
 // them.
 #include "PCH/CorePCH.h"
 #include <map>
+#include "MapWithDescriptor.h"
+#include "LocString.h"
 #include "InputModes.h"
 #include "InputModeGroup.h"
 
@@ -400,3 +402,16 @@ InputModes *InputModes::Get()
     }
     return g_inputModes;
 }
+
+// FUNCTION: 0x00AD4170 `dynamic initializer for 'DAT_00c3b804''
+// FUNCTION: 0x00AD8E90 `dynamic atexit destructor for 'DAT_00c3b804''
+MapWithDescriptor DAT_00c3b804((LocString()));
+// FUNCTION: 0x00AD41A0 `dynamic initializer for 'DAT_00c3b83c''
+// FUNCTION: 0x00AD8EA0 `dynamic atexit destructor for 'DAT_00c3b83c''
+MapWithDescriptor DAT_00c3b83c((LocString()));
+// FUNCTION: 0x00AD41D0 `dynamic initializer for 'DAT_00c3b874''
+// FUNCTION: 0x00AD8EB0 `dynamic atexit destructor for 'DAT_00c3b874''
+MapWithDescriptor DAT_00c3b874((LocString()));
+// FUNCTION: 0x00AD4200 `dynamic initializer for 'DAT_00c3b8ac''
+// FUNCTION: 0x00AD8EC0 `dynamic atexit destructor for 'DAT_00c3b8ac''
+MapWithDescriptor DAT_00c3b8ac((LocString()));

@@ -1,4 +1,6 @@
 #include "PCH/CorePCH.h"
+#include "MapWithDescriptor.h"
+#include "LocString.h"
 #include "Input.h"
 #include "Input/InputNameTable.h"
 
@@ -90,3 +92,16 @@ void __cdecl Input::RegisterInputNames()
     Input::InputNameTable::Get()->RegisterInputName(74, "Pre_PerformAbility");
     Input::InputNameTable::Get()->RegisterInputName(75, "Pre_Selection");
 }
+
+// FUNCTION: 0x00AD43C0 `dynamic initializer for 'DAT_00c3baec''
+// FUNCTION: 0x00AD8F60 `dynamic atexit destructor for 'DAT_00c3baec''
+MapWithDescriptor DAT_00c3baec((LocString()));
+// FUNCTION: 0x00AD43F0 `dynamic initializer for 'DAT_00c3bb24''
+// FUNCTION: 0x00AD8F70 `dynamic atexit destructor for 'DAT_00c3bb24''
+MapWithDescriptor DAT_00c3bb24((LocString()));
+// FUNCTION: 0x00AD4420 `dynamic initializer for 'DAT_00c3bb5c''
+// FUNCTION: 0x00AD8F80 `dynamic atexit destructor for 'DAT_00c3bb5c''
+MapWithDescriptor DAT_00c3bb5c((LocString()));
+// FUNCTION: 0x00AD4450 `dynamic initializer for 'DAT_00c3bb94''
+// FUNCTION: 0x00AD8F90 `dynamic atexit destructor for 'DAT_00c3bb94''
+MapWithDescriptor DAT_00c3bb94((LocString()));

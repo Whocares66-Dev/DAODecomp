@@ -2401,3 +2401,6 @@ MapWithDescriptor DAT_00c356d8((LocString()));
 // FUNCTION: 0x00AD1510 `dynamic initializer for 'DAT_00c35710''
 // FUNCTION: 0x00AD71E0 `dynamic atexit destructor for 'DAT_00c35710''
 MapWithDescriptor DAT_00c35710((LocString()));
+// FUNCTION: 0x00AD1540 `dynamic initializer for 'DAT_00c35748''
+// FUNCTION: 0x00AD71F0 `dynamic atexit destructor for 'DAT_00c35748''
+MapWithDescriptor DAT_00c35748((LocString()));
