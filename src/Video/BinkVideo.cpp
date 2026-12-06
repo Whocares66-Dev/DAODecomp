@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x004D68D0..0x004D7C40 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x004D68D0..0x004D7AE0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 // Built with /EHsc like the rest of its object (SynchSafePointerListBase's
@@ -62,7 +62,7 @@ int s_noAlphaPsCbplane;
 
 } // namespace BinkVideo
 
-#include "PCH/CorePCH.h"
+#include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
 
 // From src/Video/0x004D68D0_BinkVideo_DestroyPlaneTextures.cpp
@@ -437,44 +437,6 @@ void BinkVideo::CreateDrawResources(Graphics::GraphicsDriver *device, unsigned i
     static int s_vsAdjustParam;
     s_vsAdjustParam = device->vfunction70(
         static_cast<Graphics::MaterialVertexShader *>(g_binkVertexShader.Get())->GetDeviceShader(), "AdjustParam");
-}
-
-// From
-// src/Core/0x004D7AE0_Multithreading_SynchSafePointerListBase_ReleaseStrong.cpp
-// FUNCTION: 0x004D7AE0
-unsigned int Multithreading::SynchSafePointerListBase::ReleaseStrong()
-{
-    ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    --strongCount;
-    unsigned int result = strongCount;
-    if (strongCount == 0)
-    {
-        SynchSafeDeleteQueue::Get()->Add(this);
-        lock.Unlock();
-        return 0;
-    }
-    lock.Unlock();
-    return result;
-}
-
-// From
-// src/Core/0x004D7BA0_Multithreading_SynchSafePointerListBase_AcquireStrong.cpp
-// FUNCTION: 0x004D7BA0
-unsigned int Multithreading::SynchSafePointerListBase::AcquireStrong()
-{
-    ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    ++strongCount;
-    unsigned int result = strongCount;
-    lock.Unlock();
-    return result;
-}
-
-// FUNCTION: 0x004D7C20
-int Multithreading::SynchSafePointerListBase::GetListByteSize()
-{
-    return holders.size() * sizeof(SynchSafePointer<void> *);
 }
 
 // FUNCTION: 0x00ACED10 `dynamic initializer for 'ECBase::ECDynArray<Renderer::VertexStreamEntry>::s_default''

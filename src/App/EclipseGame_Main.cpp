@@ -29,10 +29,20 @@ __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0),
 #include "Multithreading/Task.h"
 #include "LocString.h"
 #include "Messages/IObservable.h"
+#include "Messages/Observable.h"
 #include "gfx/GThreads.h"
 #include "gfx/GImage.h"
 #include "gfx/GMatrix2D.h"
 #include "SmartData/IAttribute.h"
+#include "IGUISystem.h"
+#include "GUI/NullGUISystem.h"
+#include "UpdateSplashScreenTask.h"
+#include "Eclipse/InitializeTask.h"
+inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1)
+{
+}
+#include "Eclipse/UpdateTask.h"
+#include "Eclipse/ShutdownTask.h"
 #include "ECLog.h"
 #include "EngineServices.h"
 #include "ECFileAccess/Aliases.h"
@@ -40,10 +50,7 @@ __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0),
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "TexManager/TextureManager.h"
 #include "GUI/DragonAgeGUISystem.h"
-#include "GUI/NullGUISystem.h"
 #include "Eclipse/PlatformWin32.h"
-#include "Eclipse/InitializeTask.h"
-#include "Eclipse/ShutdownTask.h"
 #include "ECFileAccess/FileAccess.h"
 #include "ECStack.h"
 #include "Graphics/IMoviePlayer.h"
@@ -70,14 +77,12 @@ __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0),
 #include "OnlineFeatures.h"
 #include "Physics/PhysicsManager.h"
 #include "SoundManager.h"
-#include "IGUISystem.h"
 #include "Messages/MessageReceiver.h"
 #include "GUI/GUIScene.h"
 
 bool IsLogSuppressed();
 
 #include "WorldDatabase.h"
-#include "UpdateSplashScreenTask.h"
 #include "Resources.h"
 #include "CTlkTable.h"
 #include "MapWithDescriptor.h"
@@ -244,10 +249,6 @@ extern const unsigned int DAT_00AF0444;
 
 extern const unsigned int DAT_00AF0458;
 
-inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1)
-{
-}
-
 static __forceinline void SetLogDirectory(const ECBase::ECString &logs)
 {
     const ECBase::ECString &path = ECFileAccess::Aliases::Get()->Find(logs);
@@ -315,7 +316,6 @@ typedef char StdOffset0_resource[offsetof(StdLayoutClass0, resource) == 0x0 ? 1 
 
 using ECBase::ECString;
 
-#include "Eclipse/UpdateTask.h"
 #include "Graphics/ISceneInstance.h"
 #include "Eclipse/IPlatform.h"
 #include "Graphics/GraphicsDriver.h"
@@ -2315,6 +2315,38 @@ int EclipseGame::Run(void *commandLine)
     return exitCodeField;
 }
 
+// FUNCTION: 0x00410F00
+void EclipseGame::RemoveQueuedSceneObjects()
+{
+    int count = vec1F8.size();
+    for (int i = 0; i < count; ++i)
+    {
+        GraphicsStructures::Object *&slot = vec1F8[i];
+        Eclipse::IGraphicsInternal *graphics = g_graphics;
+        GraphicsStructures::Object *object = slot;
+        graphics->GetCurrentScene()->RemoveObject(object, false);
+        delete object;
+    }
+    vec1F8.Clear(false);
+}
+
+// FUNCTION: 0x00411280
+MapWithDescriptor::MapWithDescriptor(LocString d)
+{
+    descriptor = d;
+}
+
+// FUNCTION: 0x00411340
+MapWithDescriptor::~MapWithDescriptor()
+{
+}
+
+// FUNCTION: 0x00412E20
+unsigned char HashMapUIntToString::TryInsert(unsigned int *key, const ECBase::ECString &text)
+{
+    return insert(value_type(*key, text)).second;
+}
+
 // FUNCTION: 0x00412EB0
 bool EclipseGame::Update()
 {
@@ -2408,30 +2440,16 @@ quit:
     return false;
 }
 
-// FUNCTION: 0x00410F00
-void EclipseGame::RemoveQueuedSceneObjects()
+// The member table's insert: its one caller is AddMember 0x00413370 below.
+// FUNCTION: 0x00413100 ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>::Insert
+template <class K, class V, class P> void __cdecl ECBase::ECHashMap<K, V, P>::Insert(K key, V value)
 {
-    int count = vec1F8.size();
-    for (int i = 0; i < count; ++i)
+    if (!this->empty())
     {
-        GraphicsStructures::Object *&slot = vec1F8[i];
-        Eclipse::IGraphicsInternal *graphics = g_graphics;
-        GraphicsStructures::Object *object = slot;
-        graphics->GetCurrentScene()->RemoveObject(object, false);
-        delete object;
+        if (this->find(key) != this->end())
+            return;
     }
-    vec1F8.Clear(false);
-}
-
-// FUNCTION: 0x00411280
-MapWithDescriptor::MapWithDescriptor(LocString d)
-{
-    descriptor = d;
-}
-
-// FUNCTION: 0x00411340
-MapWithDescriptor::~MapWithDescriptor()
-{
+    this->insert(std::pair<K, V>(key, value));
 }
 
 namespace String
@@ -2490,24 +2508,6 @@ void SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute 
     unsigned int k = key;
     static_cast<HashMapUIntToString &>(NamedMemberLookup::s_memberNames)
         .TryInsert(&k, *static_cast<ECBase::ECString *>(name));
-}
-
-// FUNCTION: 0x00412E20
-unsigned char HashMapUIntToString::TryInsert(unsigned int *key, const ECBase::ECString &text)
-{
-    return insert(value_type(*key, text)).second;
-}
-
-// The member table's insert: its one caller is AddMember 0x00413370 below.
-// FUNCTION: 0x00413100 ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>::Insert
-template <class K, class V, class P> void __cdecl ECBase::ECHashMap<K, V, P>::Insert(K key, V value)
-{
-    if (!this->empty())
-    {
-        if (this->find(key) != this->end())
-            return;
-    }
-    this->insert(std::pair<K, V>(key, value));
 }
 
 // String::TextToInt, String::IntToText and Attribute<int>'s text sit in this object after
