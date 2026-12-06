@@ -173,11 +173,6 @@ void GdaStore::DeleteIndexedTables()
     static_cast<IndexedTableTreeAccess &>(nameMap.entries).ClearOneLevel();
 }
 
-// FUNCTION: 0x004DFA60
-ECResMan::NameList::NameList(ECBase::ECString fallback) : ListQueue<ECBase::ECString>(CopyFallback(), fallback)
-{
-}
-
 template <> __forceinline ECBase::ECList<ECBase::ECString>::~ECList()
 {
 }
@@ -188,6 +183,11 @@ __forceinline Core::ListQueue<ECBase::ECString>::~ListQueue()
 
 __forceinline Core::ListQueue<ECBase::ECString>::ListQueue(CopyFallback tag, const ECBase::ECString &value)
     : ECBase::ECList<ECBase::ECString>(tag, value)
+{
+}
+
+// FUNCTION: 0x004DFA60
+ECResMan::NameList::NameList(ECBase::ECString fallback) : ListQueue<ECBase::ECString>(CopyFallback(), fallback)
 {
 }
 

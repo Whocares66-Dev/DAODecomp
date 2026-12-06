@@ -3,7 +3,11 @@
 
 #include "PCH/ResourcesPCH.h"
 #include "ECFileAccess/Aliases.h"
+#include "ECBase/ECString.h"
+#include "ECMemory/ECMemory.h"
+#include "ECMemory/Pools.h"
 #include <memory>
+#include <new>
 
 extern ECBase::ECString g_emptyString;
 
@@ -20,114 +24,6 @@ static __forceinline bool ResolveAlias(ECFileAccess::AliasNode *node, const ECBa
     }
     return false;
 }
-
-#include "ECFileAccess/FileAccess.h"
-#include "ECFileAccess/DirectoryEntry.h"
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECList.h"
-#include <wchar.h>
-#undef RemoveDirectory
-#undef DeleteFile
-#undef CopyFile
-#include "EngineServices.h"
-
-template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
-
-template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(
-    const ECFileAccess::DirectoryEntry &);
-
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(0)
-{
-}
-
-extern EngineServices *g_services;
-
-__declspec(noinline) ECFileAccess::Aliases *__fastcall GetServiceAliases(EngineServices *services);
-
-namespace ECFileAccess
-{
-bool __stdcall FindLanguageEntry(const ECBase::ECString *path, void *unused, ECBase::ECString *wanted,
-                                 ECBase::ECDynArray<ECBase::ECString> *fallbacks, ECBase::ECString *out);
-
-bool DeleteFile(const ECBase::ECString &path) throw();
-
-bool RemoveDirectory(const ECBase::ECString *path);
-
-bool CopyFile(const ECBase::ECString &source, const ECBase::ECString &destination, bool failIfExists);
-
-bool CreateDirectory(const ECBase::ECString &path, bool recursive);
-
-bool FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern, ECBase::ECList<DirectoryEntry> &files,
-               bool sort);
-
-bool FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *files, bool sort);
-
-bool DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bool d);
-
-} // namespace ECFileAccess
-
-static __forceinline const wchar_t &LastPathCharacter(const ECBase::ECString &path)
-{
-    unsigned int length = path.size();
-    unsigned int index = length - 1;
-    if (index <= length)
-    {
-        return path.c_str()[index];
-    }
-    return path.c_str()[length];
-}
-
-#include "SaveGame.h"
-#include "Gff4/BlockRef.h"
-#include "LocString.h"
-#include "CClientOptions.h"
-#include "CCParty.h"
-#include "Eclipse/GroupedInputMappings.h"
-#include <windows.h>
-#include "C2DASource.h"
-#include <string.h>
-#include <stdarg.h>
-#include <xstring>
-#include "CRules.h"
-#include "GUI/GUISystem.h"
-#include "CClientExoApp.h"
-#include "GUI/ScaleformManager.h"
-#include "GuiMovie.h"
-#include "gfx/GFxPlayer.h"
-#include "GUI/HighlightInfo.h"
-#include "ECResMan/ResMan.h"
-#include "Game/ScriptConstants.h"
-#include "Gff4/FieldIds.h"
-#include "GUI/TournamentScoreboardEntry.h"
-#include "EclipseGame.h"
-#include "GUI/DragonAgeGUISystem.h"
-#include "LockerUploadRequest.h"
-#include "OnlineFeatures.h"
-#include "PopupData.h"
-
-extern const unsigned int g_crc32Table[256];
-
-extern CClientOptions *g_ClientOptions;
-
-extern GUI::ScaleformManager *g_scaleformManager;
-
-namespace CharGen
-{
-extern wchar_t *s_rimNames[2];
-
-extern unsigned s_rimCount;
-
-void ReleaseRims();
-
-} // namespace CharGen
-
-#include "ECMemory/ECMemory.h"
-#include "ECMemory/Pools.h"
-#include <new>
-#include "ScriptVariableNames.h"
-#include "ClampedUnitFloat.h"
-#include "Rect.h"
 
 // FUNCTION: 0x004C9E30
 ECBase::ECString ECFileAccess::Aliases::GetExtensionForType(int *type)

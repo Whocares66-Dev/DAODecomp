@@ -1693,6 +1693,8 @@ AddInsManager::~AddInsManager()
 
 // FUNCTION: 0x005F8D50 ECBase::ECDynArray<AddInRecord>::Clear
 
+// FUNCTION: 0x005F8ED0 ECBase::ECDynArray<AddInXmlEntry>::Clear
+
 // FUNCTION: 0x005F8FD0
 AddInsManager::AddInsManager() : ECBase::ECDynArray<AddInRecord>(0), records10(0), entries20(0)
 {

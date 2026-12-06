@@ -14,16 +14,6 @@
 #include <msxml.h>
 #include "Multithreading/SynchSafePointer.h"
 
-namespace GraphicsStructures
-{
-struct NodeVec
-{
-    unsigned f0, f4, f8;
-};
-
-} // namespace GraphicsStructures
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
 int swprintf(wchar_t *buffer, const wchar_t *format, ...);
 
 int swprintf(wchar_t *, const wchar_t *, ...);
@@ -211,29 +201,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeType(int shape)
         value = L"Sphere";
         break;
     }
-    GraphicsStructures::NodeVec *v = (GraphicsStructures::NodeVec *)&nodes8;
-    struct
-    {
-        unsigned a;
-        unsigned b;
-    } volatile tmp;
-    unsigned last = v->f8;
-    if (v->f4 > last)
-    {
-        _invalid_parameter_noinfo();
-    }
-    tmp.a = (unsigned)v;
-    tmp.b = last;
-    if (last <= v->f4)
-    {
-        _invalid_parameter_noinfo();
-    }
-    unsigned p = last - 4;
-    if (p >= ((GraphicsStructures::NodeVec *)tmp.a)->f8)
-    {
-        _invalid_parameter_noinfo();
-    }
-    SetAttribute(*(void **)p, (void *)s_Type, (void *)value);
+    SetAttribute(*nodes8.rbegin(), (void *)s_Type, (void *)value);
 }
 
 // From
@@ -243,29 +211,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeAllowEmitterSpawn(bool allow)
 {
     static const wchar_t *s_AllowEmitterSpawn = L"AllowEmitterSpawn";
     const wchar_t *value = allow ? L"true" : L"false";
-    GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
-    unsigned last = p->f8;
-    if (p->f4 > last)
-    {
-        _invalid_parameter_noinfo();
-    }
-    GraphicsStructures::NodeVec *v = p;
-    struct
-    {
-        unsigned a;
-        unsigned b;
-    } volatile tmp;
-    tmp.b = last;
-    if (last <= p->f4)
-    {
-        _invalid_parameter_noinfo();
-    }
-    p = (GraphicsStructures::NodeVec *)(last - 4);
-    if (!((unsigned)p < v->f8))
-    {
-        _invalid_parameter_noinfo();
-    }
-    SetAttribute(*(void **)p, (void *)s_AllowEmitterSpawn, (void *)value);
+    SetAttribute(*nodes8.rbegin(), (void *)s_AllowEmitterSpawn, (void *)value);
 }
 
 // From
@@ -345,203 +291,43 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeCollisionMask(unsigned mask)
     static const wchar_t *s_GROUP_MASK_TERRAIN_WALL = L"GROUP_MASK_TERRAIN_WALL";
     if (mask == 0xffffffff)
     {
-        NodeVec *p = (NodeVec *)&nodes8;
-        unsigned last = p->f8;
-        if (p->f4 > last)
-            _invalid_parameter_noinfo();
-        NodeVec *v = p;
-        struct
-        {
-            unsigned a;
-            unsigned b;
-        } volatile tmp;
-        tmp.b = last;
-        if (last <= p->f4)
-            _invalid_parameter_noinfo();
-        p = (NodeVec *)(last - 4);
-        if (!((unsigned)p < v->f8))
-            _invalid_parameter_noinfo();
-        SetAttribute(*(void **)p, (void *)s_GROUP_MASK_ALL, (void *)L"true");
+        SetAttribute(*nodes8.rbegin(), (void *)s_GROUP_MASK_ALL, (void *)L"true");
     }
     if (mask & 1)
     {
-        NodeVec *p = (NodeVec *)&nodes8;
-        unsigned last = p->f8;
-        if (p->f4 > last)
-            _invalid_parameter_noinfo();
-        NodeVec *v = p;
-        struct
-        {
-            unsigned a;
-            unsigned b;
-        } volatile tmp;
-        tmp.b = last;
-        if (last <= p->f4)
-            _invalid_parameter_noinfo();
-        p = (NodeVec *)(last - 4);
-        if (!((unsigned)p < v->f8))
-            _invalid_parameter_noinfo();
-        SetAttribute(*(void **)p, (void *)s_GROUP_MASK_ITEMS, (void *)L"true");
+        SetAttribute(*nodes8.rbegin(), (void *)s_GROUP_MASK_ITEMS, (void *)L"true");
     }
     if (mask & 2)
     {
-        NodeVec *p = (NodeVec *)&nodes8;
-        unsigned last = p->f8;
-        if (p->f4 > last)
-            _invalid_parameter_noinfo();
-        NodeVec *v = p;
-        struct
-        {
-            unsigned a;
-            unsigned b;
-        } volatile tmp;
-        tmp.b = last;
-        if (last <= p->f4)
-            _invalid_parameter_noinfo();
-        p = (NodeVec *)(last - 4);
-        if (!((unsigned)p < v->f8))
-            _invalid_parameter_noinfo();
-        SetAttribute(*(void **)p, (void *)s_GROUP_MASK_CREATURES, (void *)L"true");
+        SetAttribute(*nodes8.rbegin(), (void *)s_GROUP_MASK_CREATURES, (void *)L"true");
     }
     if (mask & 4)
     {
-        NodeVec *p = (NodeVec *)&nodes8;
-        unsigned last = p->f8;
-        if (p->f4 > last)
-            _invalid_parameter_noinfo();
-        NodeVec *v = p;
-        struct
-        {
-            unsigned a;
-            unsigned b;
-        } volatile tmp;
-        tmp.b = last;
-        if (last <= p->f4)
-            _invalid_parameter_noinfo();
-        p = (NodeVec *)(last - 4);
-        if (!((unsigned)p < v->f8))
-            _invalid_parameter_noinfo();
-        SetAttribute(*(void **)p, (void *)s_GROUP_MASK_PLACEABLES, (void *)L"true");
+        SetAttribute(*nodes8.rbegin(), (void *)s_GROUP_MASK_PLACEABLES, (void *)L"true");
     }
     if (mask & 8)
     {
-        NodeVec *p = (NodeVec *)&nodes8;
-        unsigned last = p->f8;
-        if (p->f4 > last)
-            _invalid_parameter_noinfo();
-        NodeVec *v = p;
-        struct
-        {
-            unsigned a;
-            unsigned b;
-        } volatile tmp;
-        tmp.b = last;
-        if (last <= p->f4)
-            _invalid_parameter_noinfo();
-        p = (NodeVec *)(last - 4);
-        if (!((unsigned)p < v->f8))
-            _invalid_parameter_noinfo();
-        SetAttribute(*(void **)p, (void *)s_GROUP_MASK_TRIGGERS, (void *)L"true");
+        SetAttribute(*nodes8.rbegin(), (void *)s_GROUP_MASK_TRIGGERS, (void *)L"true");
     }
     if (mask & 0x20)
     {
-        NodeVec *p = (NodeVec *)&nodes8;
-        unsigned last = p->f8;
-        if (p->f4 > last)
-            _invalid_parameter_noinfo();
-        NodeVec *v = p;
-        struct
-        {
-            unsigned a;
-            unsigned b;
-        } volatile tmp;
-        tmp.b = last;
-        if (last <= p->f4)
-            _invalid_parameter_noinfo();
-        p = (NodeVec *)(last - 4);
-        if (!((unsigned)p < v->f8))
-            _invalid_parameter_noinfo();
-        SetAttribute(*(void **)p, (void *)s_GROUP_MASK_STATICGEOMETRY, (void *)L"true");
+        SetAttribute(*nodes8.rbegin(), (void *)s_GROUP_MASK_STATICGEOMETRY, (void *)L"true");
     }
     if (mask & 0x1000000)
     {
-        NodeVec *p = (NodeVec *)&nodes8;
-        unsigned last = p->f8;
-        if (p->f4 > last)
-            _invalid_parameter_noinfo();
-        NodeVec *v = p;
-        struct
-        {
-            unsigned a;
-            unsigned b;
-        } volatile tmp;
-        tmp.b = last;
-        if (last <= p->f4)
-            _invalid_parameter_noinfo();
-        p = (NodeVec *)(last - 4);
-        if (!((unsigned)p < v->f8))
-            _invalid_parameter_noinfo();
-        SetAttribute(*(void **)p, (void *)s_GROUP_MASK_NONWALKABLE, (void *)L"true");
+        SetAttribute(*nodes8.rbegin(), (void *)s_GROUP_MASK_NONWALKABLE, (void *)L"true");
     }
     if (mask & 0x2000000)
     {
-        NodeVec *p = (NodeVec *)&nodes8;
-        unsigned last = p->f8;
-        if (p->f4 > last)
-            _invalid_parameter_noinfo();
-        NodeVec *v = p;
-        struct
-        {
-            unsigned a;
-            unsigned b;
-        } volatile tmp;
-        tmp.b = last;
-        if (last <= p->f4)
-            _invalid_parameter_noinfo();
-        p = (NodeVec *)(last - 4);
-        if (!((unsigned)p < v->f8))
-            _invalid_parameter_noinfo();
-        SetAttribute(*(void **)p, (void *)s_GROUP_MASK_WALKABLE, (void *)L"true");
+        SetAttribute(*nodes8.rbegin(), (void *)s_GROUP_MASK_WALKABLE, (void *)L"true");
     }
     if (mask & 0x100)
     {
-        NodeVec *p = (NodeVec *)&nodes8;
-        unsigned last = p->f8;
-        if (p->f4 > last)
-            _invalid_parameter_noinfo();
-        NodeVec *v = p;
-        struct
-        {
-            unsigned a;
-            unsigned b;
-        } volatile tmp;
-        tmp.b = last;
-        if (last <= p->f4)
-            _invalid_parameter_noinfo();
-        p = (NodeVec *)(last - 4);
-        if (!((unsigned)p < v->f8))
-            _invalid_parameter_noinfo();
-        SetAttribute(*(void **)p, (void *)s_GROUP_MASK_WATER, (void *)L"true");
+        SetAttribute(*nodes8.rbegin(), (void *)s_GROUP_MASK_WATER, (void *)L"true");
     }
     if (mask & 0x10000)
     {
-        NodeVec *p = (NodeVec *)&nodes8;
-        unsigned last = p->f8;
-        if (p->f4 > last)
-            _invalid_parameter_noinfo();
-        NodeVec *v = p;
-        struct
-        {
-            unsigned a;
-            unsigned b;
-        } volatile tmp;
-        tmp.b = last;
-        if (last <= p->f4)
-            _invalid_parameter_noinfo();
-        p = (NodeVec *)(last - 4);
-        if (!((unsigned)p < v->f8))
-            _invalid_parameter_noinfo();
-        SetAttribute(*(void **)p, (void *)s_GROUP_MASK_TERRAIN_WALL, (void *)L"true");
+        SetAttribute(*nodes8.rbegin(), (void *)s_GROUP_MASK_TERRAIN_WALL, (void *)L"true");
     }
 }
 
@@ -763,29 +549,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetJointCollisionEnabled(bool enabled)
     static const wchar_t *s_CollisionEnabled = L"CollisionEnabled";
     wchar_t buf[16];
     swprintf(buf, enabled ? L"1" : L"0");
-    GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
-    unsigned last = p->f8;
-    if (p->f4 > last)
-    {
-        _invalid_parameter_noinfo();
-    }
-    GraphicsStructures::NodeVec *v = p;
-    struct
-    {
-        unsigned a;
-        unsigned b;
-    } volatile tmp;
-    tmp.b = last;
-    if (last <= p->f4)
-    {
-        _invalid_parameter_noinfo();
-    }
-    p = (GraphicsStructures::NodeVec *)(last - 4);
-    if (!((unsigned)p < v->f8))
-    {
-        _invalid_parameter_noinfo();
-    }
-    SetAttribute(*(void **)p, (void *)s_CollisionEnabled, buf);
+    SetAttribute(*nodes8.rbegin(), (void *)s_CollisionEnabled, buf);
 }
 
 // From
@@ -810,29 +574,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetDistanceFlags(unsigned flags)
     static const wchar_t *s_DistanceFlags = L"DistanceFlags";
     wchar_t buf[256];
     swprintf(buf, L"%u", flags);
-    GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
-    unsigned last = p->f8;
-    if (p->f4 > last)
-    {
-        _invalid_parameter_noinfo();
-    }
-    GraphicsStructures::NodeVec *v = p;
-    struct
-    {
-        unsigned a;
-        unsigned b;
-    } volatile tmp;
-    tmp.b = last;
-    if (last <= p->f4)
-    {
-        _invalid_parameter_noinfo();
-    }
-    p = (GraphicsStructures::NodeVec *)(last - 4);
-    if (!((unsigned)p < v->f8))
-    {
-        _invalid_parameter_noinfo();
-    }
-    SetAttribute(*(void **)p, (void *)s_DistanceFlags, buf);
+    SetAttribute(*nodes8.rbegin(), (void *)s_DistanceFlags, buf);
 }
 
 // From
@@ -841,30 +583,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetDistanceFlags(unsigned flags)
 void GraphicsStructures::PHYToXMLBuilder::SetDistanceSpring(const Math::Vector4f &param)
 {
     static const wchar_t *s_Spring = L"Spring";
-    GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
-    unsigned last = p->f8;
-    if (p->f4 > last)
-    {
-        _invalid_parameter_noinfo();
-    }
-    GraphicsStructures::NodeVec *v = p;
-    struct
-    {
-        unsigned a;
-        unsigned b;
-    } volatile tmp;
-    tmp.b = last;
-    if (last <= p->f4)
-    {
-        _invalid_parameter_noinfo();
-    }
-    p = (GraphicsStructures::NodeVec *)(last - 4);
-    if (!((unsigned)p < v->f8))
-    {
-        _invalid_parameter_noinfo();
-    }
-    void *value = FormatVec3((void *)&param);
-    SetAttribute(*(void **)p, (void *)s_Spring, value);
+    SetAttribute(*nodes8.rbegin(), (void *)s_Spring, FormatVec3((void *)&param));
 }
 
 // From
@@ -891,30 +610,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetRevoluteLimits(float *a, float *b)
 void GraphicsStructures::PHYToXMLBuilder::SetRevoluteSpring(const Math::Vector4f &param)
 {
     static const wchar_t *s_Spring = L"Spring";
-    GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
-    unsigned last = p->f8;
-    if (p->f4 > last)
-    {
-        _invalid_parameter_noinfo();
-    }
-    GraphicsStructures::NodeVec *v = p;
-    struct
-    {
-        unsigned a;
-        unsigned b;
-    } volatile tmp;
-    tmp.b = last;
-    if (last <= p->f4)
-    {
-        _invalid_parameter_noinfo();
-    }
-    p = (GraphicsStructures::NodeVec *)(last - 4);
-    if (!((unsigned)p < v->f8))
-    {
-        _invalid_parameter_noinfo();
-    }
-    void *value = FormatVec3((void *)&param);
-    SetAttribute(*(void **)p, (void *)s_Spring, value);
+    SetAttribute(*nodes8.rbegin(), (void *)s_Spring, FormatVec3((void *)&param));
 }
 
 // From
@@ -935,29 +631,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetRevoluteFlags(unsigned flags)
     static const wchar_t *s_RevoluteFlags = L"RevoluteFlags";
     wchar_t buf[64];
     swprintf(buf, L"%u", flags);
-    GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
-    unsigned last = p->f8;
-    if (p->f4 > last)
-    {
-        _invalid_parameter_noinfo();
-    }
-    GraphicsStructures::NodeVec *v = p;
-    struct
-    {
-        unsigned a;
-        unsigned b;
-    } volatile tmp;
-    tmp.b = last;
-    if (last <= p->f4)
-    {
-        _invalid_parameter_noinfo();
-    }
-    p = (GraphicsStructures::NodeVec *)(last - 4);
-    if (!((unsigned)p < v->f8))
-    {
-        _invalid_parameter_noinfo();
-    }
-    SetAttribute(*(void **)p, (void *)s_RevoluteFlags, buf);
+    SetAttribute(*nodes8.rbegin(), (void *)s_RevoluteFlags, buf);
 }
 
 // From
@@ -966,30 +640,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetRevoluteFlags(unsigned flags)
 void GraphicsStructures::PHYToXMLBuilder::SetSphericalSwingAxis(const Math::Vector4f &param)
 {
     static const wchar_t *s_SwingAxis = L"SwingAxis";
-    GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
-    unsigned last = p->f8;
-    if (p->f4 > last)
-    {
-        _invalid_parameter_noinfo();
-    }
-    GraphicsStructures::NodeVec *v = p;
-    struct
-    {
-        unsigned a;
-        unsigned b;
-    } volatile tmp;
-    tmp.b = last;
-    if (last <= p->f4)
-    {
-        _invalid_parameter_noinfo();
-    }
-    p = (GraphicsStructures::NodeVec *)(last - 4);
-    if (!((unsigned)p < v->f8))
-    {
-        _invalid_parameter_noinfo();
-    }
-    void *value = FormatVec3((void *)&param);
-    SetAttribute(*(void **)p, (void *)s_SwingAxis, value);
+    SetAttribute(*nodes8.rbegin(), (void *)s_SwingAxis, FormatVec3((void *)&param));
 }
 
 // From
@@ -1002,23 +653,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetSphericalTwistLimits(float *a, floa
     ECBase::ECString::Format(s, L"%f %f %f %f %f %f", (double)a[0], (double)a[1], (double)a[2], (double)b[0],
                              (double)b[1], (double)b[2]);
     void *value = (void *)s->c_str();
-    NodeVec *p = (NodeVec *)&nodes8;
-    __declspec(align(64)) unsigned last = p->f8;
-    if (p->f4 > last)
-        _invalid_parameter_noinfo();
-    NodeVec *v = p;
-    struct
-    {
-        unsigned a;
-        unsigned b;
-    } volatile tmp;
-    tmp.b = last;
-    if (last <= p->f4)
-        _invalid_parameter_noinfo();
-    p = (NodeVec *)(last - 4);
-    if (!((unsigned)p < v->f8))
-        _invalid_parameter_noinfo();
-    SetAttribute(*(void **)p, (void *)s_TwistLimit, value);
+    SetAttribute(*nodes8.rbegin(), (void *)s_TwistLimit, value);
 }
 
 // From
@@ -1027,30 +662,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetSphericalTwistLimits(float *a, floa
 void GraphicsStructures::PHYToXMLBuilder::SetSphericalSwingLimit(const Math::Vector4f &param)
 {
     static const wchar_t *s_SwingLimit = L"SwingLimit";
-    GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
-    unsigned last = p->f8;
-    if (p->f4 > last)
-    {
-        _invalid_parameter_noinfo();
-    }
-    GraphicsStructures::NodeVec *v = p;
-    struct
-    {
-        unsigned a;
-        unsigned b;
-    } volatile tmp;
-    tmp.b = last;
-    if (last <= p->f4)
-    {
-        _invalid_parameter_noinfo();
-    }
-    p = (GraphicsStructures::NodeVec *)(last - 4);
-    if (!((unsigned)p < v->f8))
-    {
-        _invalid_parameter_noinfo();
-    }
-    void *value = FormatVec3((void *)&param);
-    SetAttribute(*(void **)p, (void *)s_SwingLimit, value);
+    SetAttribute(*nodes8.rbegin(), (void *)s_SwingLimit, FormatVec3((void *)&param));
 }
 
 // From
@@ -1059,30 +671,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetSphericalSwingLimit(const Math::Vec
 void GraphicsStructures::PHYToXMLBuilder::SetSphericalTwistSpring(const Math::Vector4f &param)
 {
     static const wchar_t *s_TwistSpring = L"TwistSpring";
-    GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
-    unsigned last = p->f8;
-    if (p->f4 > last)
-    {
-        _invalid_parameter_noinfo();
-    }
-    GraphicsStructures::NodeVec *v = p;
-    struct
-    {
-        unsigned a;
-        unsigned b;
-    } volatile tmp;
-    tmp.b = last;
-    if (last <= p->f4)
-    {
-        _invalid_parameter_noinfo();
-    }
-    p = (GraphicsStructures::NodeVec *)(last - 4);
-    if (!((unsigned)p < v->f8))
-    {
-        _invalid_parameter_noinfo();
-    }
-    void *value = FormatVec3((void *)&param);
-    SetAttribute(*(void **)p, (void *)s_TwistSpring, value);
+    SetAttribute(*nodes8.rbegin(), (void *)s_TwistSpring, FormatVec3((void *)&param));
 }
 
 // From
@@ -1091,30 +680,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetSphericalTwistSpring(const Math::Ve
 void GraphicsStructures::PHYToXMLBuilder::SetSphericalSwingSpring(const Math::Vector4f &param)
 {
     static const wchar_t *s_SwingSpring = L"SwingSpring";
-    GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
-    unsigned last = p->f8;
-    if (p->f4 > last)
-    {
-        _invalid_parameter_noinfo();
-    }
-    GraphicsStructures::NodeVec *v = p;
-    struct
-    {
-        unsigned a;
-        unsigned b;
-    } volatile tmp;
-    tmp.b = last;
-    if (last <= p->f4)
-    {
-        _invalid_parameter_noinfo();
-    }
-    p = (GraphicsStructures::NodeVec *)(last - 4);
-    if (!((unsigned)p < v->f8))
-    {
-        _invalid_parameter_noinfo();
-    }
-    void *value = FormatVec3((void *)&param);
-    SetAttribute(*(void **)p, (void *)s_SwingSpring, value);
+    SetAttribute(*nodes8.rbegin(), (void *)s_SwingSpring, FormatVec3((void *)&param));
 }
 
 // From
@@ -1125,29 +691,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetSphericalFlags(unsigned flags)
     static const wchar_t *s_SphereFlags = L"SphereFlags";
     wchar_t buf[32];
     swprintf(buf, L"%u", flags);
-    GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
-    unsigned last = p->f8;
-    if (p->f4 > last)
-    {
-        _invalid_parameter_noinfo();
-    }
-    GraphicsStructures::NodeVec *v = p;
-    struct
-    {
-        unsigned a;
-        unsigned b;
-    } volatile tmp;
-    tmp.b = last;
-    if (last <= p->f4)
-    {
-        _invalid_parameter_noinfo();
-    }
-    p = (GraphicsStructures::NodeVec *)(last - 4);
-    if (!((unsigned)p < v->f8))
-    {
-        _invalid_parameter_noinfo();
-    }
-    SetAttribute(*(void **)p, (void *)s_SphereFlags, buf);
+    SetAttribute(*nodes8.rbegin(), (void *)s_SphereFlags, buf);
 }
 
 // From src/Physics/0x005AE970_GraphicsStructures_PHYToXMLBuilder_PushNode.cpp
@@ -1162,39 +706,8 @@ void GraphicsStructures::PHYToXMLBuilder::PushNode(void *element)
 // FUNCTION: 0x005AE990
 int GraphicsStructures::PHYToXMLBuilder::PopNode()
 {
-    GraphicsStructures::NodeVec *v = (GraphicsStructures::NodeVec *)&nodes8;
-    struct
-    {
-        unsigned a;
-        unsigned b;
-    } volatile tmp;
-    unsigned last = v->f8;
-    if (v->f4 > last)
-    {
-        _invalid_parameter_noinfo();
-    }
-    tmp.b = last;
-    if (last <= v->f4)
-    {
-        _invalid_parameter_noinfo();
-    }
-    unsigned p = last - 4;
-    if (p >= v->f8)
-    {
-        _invalid_parameter_noinfo();
-    }
-    static_cast<IUnknown *>(*(void **)p)->Release();
-    unsigned sec = v->f4;
-    int cnt;
-    if (sec == 0)
-    {
-        cnt = 0;
-    }
-    else
-    {
-        cnt = (int)(v->f8 - sec) >> 2;
-    }
-    int n = cnt - 1;
+    static_cast<IUnknown *>(*nodes8.rbegin())->Release();
+    int n = (int)nodes8.size() - 1;
     nodes8.resize(n);
     return n;
 }
@@ -1241,26 +754,9 @@ void GraphicsStructures::PHYToXMLBuilder::EndNode()
 // FUNCTION: 0x005AEB70
 void GraphicsStructures::PHYToXMLBuilder::BeginCollisionObject()
 {
-    GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
     static const wchar_t *s_CollisionObject = L"CollisionObject";
-    unsigned ebx = p->f8;
-    if (p->f4 > ebx)
-    {
-        _invalid_parameter_noinfo();
-    }
-    GraphicsStructures::NodeVec *v = p;
-    volatile unsigned local4 = ebx;
-    if (ebx <= p->f4)
-    {
-        _invalid_parameter_noinfo();
-    }
-    p = (GraphicsStructures::NodeVec *)(ebx - 4);
-    if (!((unsigned)p < v->f8))
-    {
-        _invalid_parameter_noinfo();
-    }
     void *volatile local8;
-    CreateElement(obj4, *(void **)p, (void *)s_CollisionObject, (void **)&local8);
+    CreateElement(obj4, *nodes8.rbegin(), (void *)s_CollisionObject, (void **)&local8);
     void *element = local8;
     PushNode(element);
     static_cast<IUnknown *>(element)->Release();
@@ -1270,27 +766,10 @@ void GraphicsStructures::PHYToXMLBuilder::BeginCollisionObject()
 // FUNCTION: 0x005AEBE0
 void GraphicsStructures::PHYToXMLBuilder::BeginShape()
 {
-    GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
     shapeType = -1;
-    unsigned ebx = p->f8;
-    if (p->f4 > ebx)
-    {
-        _invalid_parameter_noinfo();
-    }
-    GraphicsStructures::NodeVec *v = p;
-    volatile unsigned local4 = ebx;
-    if (ebx <= p->f4)
-    {
-        _invalid_parameter_noinfo();
-    }
-    p = (GraphicsStructures::NodeVec *)(ebx - 4);
-    if (!((unsigned)p < v->f8))
-    {
-        _invalid_parameter_noinfo();
-    }
     static void *s_Shape = (void *)L"Shape";
     void *local8;
-    CreateElement(obj4, *(void **)p, s_Shape, &local8);
+    CreateElement(obj4, *nodes8.rbegin(), s_Shape, &local8);
     void *element = local8;
     PushNode(element);
     static_cast<IUnknown *>(element)->Release();
@@ -1308,27 +787,10 @@ void GraphicsStructures::PHYToXMLBuilder::AddShape()
 // FUNCTION: 0x005AEC70
 void GraphicsStructures::PHYToXMLBuilder::BeginJoint()
 {
-    GraphicsStructures::NodeVec *p = (GraphicsStructures::NodeVec *)&nodes8;
     jointType = -1;
-    unsigned ebx = p->f8;
-    if (p->f4 > ebx)
-    {
-        _invalid_parameter_noinfo();
-    }
-    GraphicsStructures::NodeVec *v = p;
-    volatile unsigned local4 = ebx;
-    if (ebx <= p->f4)
-    {
-        _invalid_parameter_noinfo();
-    }
-    p = (GraphicsStructures::NodeVec *)(ebx - 4);
-    if (!((unsigned)p < v->f8))
-    {
-        _invalid_parameter_noinfo();
-    }
     static void *s_Joint = (void *)L"Joint";
     void *local8;
-    CreateElement(obj4, *(void **)p, s_Joint, &local8);
+    CreateElement(obj4, *nodes8.rbegin(), s_Joint, &local8);
     void *element = local8;
     PushNode(element);
     static_cast<IUnknown *>(element)->Release();
