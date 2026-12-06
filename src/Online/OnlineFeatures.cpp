@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
-#define DAO_FORCEINLINE_NAMEVALUEMAP_DTOR
 #include <limits>
 
 #pragma bss_seg(push, ".bss$inf1")
@@ -500,19 +499,6 @@ void __cdecl FormatDate(unsigned long long time, ECBase::ECString &outString);
 
 } // namespace DateTimeLocalization
 #include "ECFileAccess/ImageTextInfo.h"
-
-namespace Online
-{
-class XMLAttributesPair
-{
-  public:
-    int pad0[2];
-    XMLParser2::XMLAttributes first;
-    XMLParser2::XMLAttributes second;
-    ~XMLAttributesPair();
-};
-
-} // namespace Online
 #include "Online/DatedRecord.h"
 #include "AddInItemPriorityLess.h"
 
@@ -4807,7 +4793,7 @@ AddInRecord::~AddInRecord()
 {
 }
 
-// FUNCTION: 0x004847A0
+// FUNCTION: 0x004847A0 Online::NameValueMap::~NameValueMap
 XMLParser2::XMLAttributes::~XMLAttributes()
 {
 }
@@ -4825,10 +4811,7 @@ ECFileAccess::ImageTextInfo::ImageTextInfo(const ImageTextInfo &other) : WString
 {
 }
 
-// FUNCTION: 0x00484AE0
-Online::XMLAttributesPair::~XMLAttributesPair()
-{
-}
+// FUNCTION: 0x00484AE0 Online::HttpRequest::~HttpRequest
 
 // From src/Resources/0x00484B40_ECFileAccess_ImageTextInfo_ImageTextInfo.cpp
 // FUNCTION: 0x00484B40
@@ -4900,19 +4883,7 @@ AddInItem::AddInItem()
 
 // FUNCTION: 0x004860C0 Gff4::Template::Template
 
-// From src/Resources/0x004860F0_Gff4_Template_AddField.cpp
-// FUNCTION: 0x004860F0
-void Gff4::Template::AddField(unsigned int id, FieldType typeWord)
-{
-    if (typeWord.lo != 0xffff || typeWord.Flag())
-    {
-        Field b = Field();
-        b.typeWord = typeWord.value;
-        b.label = id;
-        fields.push_back(b);
-        fieldCount = fields.size();
-    }
-}
+// FUNCTION: 0x004860F0 Gff4::Template::AddField
 
 // FUNCTION: 0x00486170
 AddInRecord::AddInRecord()
@@ -6877,25 +6848,13 @@ OnlineFeatures::~OnlineFeatures()
     Shutdown();
 }
 
-// FUNCTION: 0x0048D090
-Messages::ClassInfo *OnlineFeatures::GetClassInfo()
-{
-    return StaticClassInfo();
-}
+// FUNCTION: 0x0048D090 OnlineFeatures::GetClassInfo
 
 // FUNCTION: 0x0048D160 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
 // FUNCTION: 0x0048D190 SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-// FUNCTION: 0x0048D4B0
-__declspec(noinline) void OnlineFeatures::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        SmartData::SmartObject::RegisterClass();
-        OnlineFeatures::RegisterMessageHandlers();
-    }
-}
+// FUNCTION: 0x0048D4B0 OnlineFeatures::RegisterClass
 
 // FUNCTION: 0x0048D590 std::vector<OnlineRec84>::clear
 

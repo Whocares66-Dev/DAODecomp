@@ -81,7 +81,17 @@ class Template : public TemplateHeader
     {
         templateId = id;
     }
-    void AddField(unsigned int id, FieldType typeWord);
+    void AddField(unsigned int id, FieldType typeWord)
+    {
+        if (typeWord.lo != 0xffff || typeWord.Flag())
+        {
+            Field b = Field();
+            b.typeWord = typeWord.value;
+            b.label = id;
+            fields.push_back(b);
+            fieldCount = fields.size();
+        }
+    }
     View GetView() const;
     void AddField(unsigned int id, FieldType type, int offset); // 0x004DC150
     // the template's fields, each {label, type word, offset} (Template::AddField

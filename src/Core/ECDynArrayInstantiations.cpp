@@ -433,10 +433,7 @@ void Graphics::MaterialStateOverride::ApplyToPass(MaterialPassStateArray::PassBi
     }
 }
 
-// FUNCTION: 0x004F3330
-Graphics::MaterialPassStateArray::PassBinding::~PassBinding()
-{
-}
+// FUNCTION: 0x004F3330 Graphics::MaterialPassStateArray::PassBinding::~PassBinding
 
 // From
 // src/Rendering/0x004F3340_Graphics_MaterialObjectInstance_ApplyPassParameters.cpp
@@ -849,10 +846,7 @@ bool Graphics::MaterialObjectInstance::RenderPasses(void *p1, void *p2, int inst
     return result;
 }
 
-// FUNCTION: 0x004F4BC0
-Graphics::MaterialPassStateArray::PassBinding::PassBinding() : pass(0), states(0)
-{
-}
+// FUNCTION: 0x004F4BC0 Graphics::MaterialPassStateArray::PassBinding::PassBinding
 
 // From
 // src/Rendering/0x004F4C20_Graphics_MaterialPassStateArray_MaterialPassStateArray.cpp
@@ -892,7 +886,5 @@ Graphics::MaterialStateOverride::MaterialStateOverride()
 {
     opacityValue = 0;
 }
-
-Graphics::MaterialPassStateArray::PassBinding Graphics::MaterialStateOverride::s_defaultEntry;
 
 // CutscenePlayer::CollectStepTimes' step times (its default 0x00C31858 is ECDynArray<float>'s)

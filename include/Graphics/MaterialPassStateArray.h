@@ -23,8 +23,12 @@ class MaterialPassStateArray
     class PassBinding
     {
       public:
-        PassBinding();  // 0x004F4BC0, plain ret
-        ~PassBinding(); // 0x004F3330, plain ret
+        PassBinding() : pass(0), states(0)
+        {
+        } // 0x004F4BC0, plain ret
+        ~PassBinding()
+        {
+        } // 0x004F3330, plain ret
         int pass;
         Multithreading::SynchSafePointer<MaterialState> states; // +0x4
     };

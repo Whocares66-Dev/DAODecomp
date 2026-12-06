@@ -554,6 +554,27 @@ void Graphics::MaterialObject::ClearParameters()
     declaredTextures.Clear(false);
 }
 
+template <>
+inline __declspec(noinline) Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Map(
+    ECBase::ECDynArray<Math::VectorUA4f> value)
+{
+    defaultValue = value;
+}
+
+template <>
+inline __declspec(noinline) Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > &Map<
+    unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::
+operator=(const Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > &other)
+{
+    if (this != &other)
+    {
+        entries = other.entries;
+        key = other.key;
+        defaultValue = other.defaultValue;
+    }
+    return *this;
+}
+
 // From src/Rendering/0x00502220_Graphics_MaterialObject_MaterialObject.cpp
 // FUNCTION: 0x00502220
 Graphics::MaterialObject::MaterialObject(void *resource_context)
@@ -812,27 +833,6 @@ unsigned int Graphics::MaterialObject::GetSemantic()
 // folded in the exe with Stub::NoOp (0x005BDCF0)
 Graphics::TechniquePassState::~TechniquePassState()
 {
-}
-
-template <>
-inline __declspec(noinline) Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Map(
-    ECBase::ECDynArray<Math::VectorUA4f> value)
-{
-    defaultValue = value;
-}
-
-template <>
-inline __declspec(noinline) Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > &Map<
-    unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::
-operator=(const Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > &other)
-{
-    if (this != &other)
-    {
-        entries = other.entries;
-        key = other.key;
-        defaultValue = other.defaultValue;
-    }
-    return *this;
 }
 
 template <>
