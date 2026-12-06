@@ -32,7 +32,20 @@
 #include "Renderer/VertexStreamList.h"
 #include "CSpeedWind.h"
 
-extern ECSpeedTreeAllocator g_speedTreeAllocator;
+static Math::PointUA4f s_defaultLightAmbient(0.5f, 0.5f, 0.5f, 1.0f);  // 0x00BF7430
+static Math::PointUA4f s_defaultLightDiffuse(0.5f, 0.5f, 0.5f, 1.0f);  // 0x00BF7440
+static Math::PointUA4f s_defaultLightSpecular(0.5f, 0.5f, 0.5f, 1.0f); // 0x00BF7450
+
+ECSpeedTreeAllocator g_speedTreeAllocator; // 0x00BF7460
+
+// FUNCTION: 0x00ACF630 `dynamic initializer for 's_defaultLightAmbient''
+// FUNCTION: 0x00ACF640 `dynamic initializer for 's_defaultLightDiffuse''
+// FUNCTION: 0x00ACF650 `dynamic initializer for 's_defaultLightSpecular''
+// FUNCTION: 0x00ACF660 `dynamic initializer for 'g_speedTreeAllocator''
+// FUNCTION: 0x00AD5D10 `dynamic atexit destructor for 's_defaultLightAmbient''
+// FUNCTION: 0x00AD5D20 `dynamic atexit destructor for 's_defaultLightDiffuse''
+// FUNCTION: 0x00AD5D30 `dynamic atexit destructor for 's_defaultLightSpecular''
+// FUNCTION: 0x00AD5D40 `dynamic atexit destructor for 'g_speedTreeAllocator''
 
 extern Math::Vector4f g_speedTreeCameraPosition;
 
@@ -69,12 +82,12 @@ void __cdecl SpeedTree::PackVec3ToHalf4(void *dst, void *src, int count)
     {
         do
         {
-            Math::Float4 v;
-            v.x = ((float *)src)[0];
-            v.y = ((float *)src)[1];
-            v.z = ((float *)src)[2];
-            v.w = 1.0f;
-            Math::FloatsToHalfFloats((unsigned short *)dst, (float *)&v, 4);
+            float v[4];
+            v[0] = ((float *)src)[0];
+            v[1] = ((float *)src)[1];
+            v[2] = ((float *)src)[2];
+            v[3] = 1.0f;
+            Math::FloatsToHalfFloats((unsigned short *)dst, v, 4);
             dst = (char *)dst + 8;
             src = (char *)src + 12;
         } while (--count != 0);

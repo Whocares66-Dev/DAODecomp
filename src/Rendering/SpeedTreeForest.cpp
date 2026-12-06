@@ -65,7 +65,6 @@ __forceinline Vector4f operator*(const Vector4f &a, float s)
 }
 
 } // namespace Math
-
 struct __declspec(align(16)) V3
 {
     float x, y, z;
@@ -101,7 +100,6 @@ extern "C"
 
     int __cdecl rand();
 }
-
 #include "VC8StringOperations.h"
 #include <vector>
 #include "Graphics/MaterialTextureDeclaration.h"
@@ -175,7 +173,7 @@ template <> std::vector<Graphics::MaterialTextureDeclaration>::~vector();
 #include "ECBase/ECDynArray.h"
 #include <intrin.h>
 
-ECSpeedTreeAllocator g_speedTreeAllocator;
+extern ECSpeedTreeAllocator g_speedTreeAllocator;
 
 extern Math::Vector4f g_speedTreeCameraPosition;
 
@@ -191,33 +189,32 @@ namespace Math
 {
 unsigned short *__cdecl FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
 
-}
+} // namespace Math
 
 namespace SpeedTree
 {
 Math::VectorUA4f CameraAngles(0.0f, 0.0f, 0.0f, 1.0f); // 0x00C31708
 
-}
+} // namespace SpeedTree
 
 namespace Math
 {
 unsigned short *FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
 
-}
+} // namespace Math
 
 namespace Graphics
 {
 unsigned __int64 ParseMaterialCategory(const wchar_t *name);
 
-}
-
+} // namespace Graphics
 extern float g_cutoffFade;
 
 namespace String
 {
 void __cdecl StripPathAndExtension(ECBase::ECString *s);
 
-}
+} // namespace String
 
 namespace
 {
@@ -229,7 +226,6 @@ __forceinline Graphics::MaterialObjectInstance *CreateMaterialInstance(Graphics:
 }
 
 } // namespace
-
 __forceinline void CopyVector(Math::VectorUA4f *dst, const Math::VectorUA4f &src)
 {
     dst->Math::VectorUA4f::VectorUA4f(&src);
@@ -250,7 +246,6 @@ void GraphicsStructures::SpeedTreeModel::ScaleExtent(float *colors, float scale)
 }
 
 } // namespace GraphicsStructures
-
 extern const unsigned int DAT_00AF046C;
 
 extern bool g_inUmbraDepthPass;
@@ -291,7 +286,6 @@ template <class T> __forceinline T *GetData(ECBase::ECDynArray<T> &a)
 }
 
 } // namespace
-
 Math::Vector4f g_speedTreeCameraPosition;
 
 extern Renderer::ICameraInternal *g_speedTreeCamera;
@@ -326,7 +320,6 @@ enum InPlace
 };
 
 } // namespace
-
 __forceinline void *operator new(size_t, void *storage, InPlace) throw()
 {
     return storage;
@@ -529,20 +522,19 @@ namespace SpeedTree
 {
 extern Math::VectorUA4f CameraAngles; // 0x00C31708
 
-}
+} // namespace SpeedTree
 
 namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
 
-}
+} // namespace GraphicsStructures
 
 namespace Math
 {
 float __cdecl SineEaseLookup(float t);
 
-}
-
+} // namespace Math
 static __forceinline float Rsqrt(float x)
 {
     float r;
@@ -591,7 +583,6 @@ float __stdcall InverseLerp(float a, float b, float c);
 float __cdecl Clamp(float value, float maximum, float minimum);
 
 } // namespace Math
-
 #define MAXM(a, b) (((a) > (b)) ? (a) : (b))
 #define MINM(a, b) (((a) < (b)) ? (a) : (b))
 
@@ -616,7 +607,6 @@ void SpeedTreeWorld::WindProxy::UpdateWind()
 }
 
 } // namespace GraphicsStructures
-
 // From
 // src/Rendering/0x0052D100_GraphicsStructures_SpeedTreeModel_LodMeshArray_GetAt.cpp
 // FUNCTION: 0x0052D100
@@ -633,7 +623,6 @@ void *GraphicsStructures::SpeedTreeModel::LodMeshArray::s_default;
 
 // From src/Physics/0x0052D120_Physics_ISimulatable_ISimulatable.cpp
 // FUNCTION: 0x0052D120 Physics::ISimulatable::~ISimulatable
-// FUNCTION: 0x0052D150 Physics::ISimulatableNode::~ISimulatableNode
 
 // From src/Physics/0x0052D130_Physics_ISimulatable_scalardeletingdestructor.cpp
 // FUNCTION: 0x0052D130
@@ -646,6 +635,8 @@ Physics::ISimulatable *Physics::ISimulatable::DeletingDestructor(unsigned char f
     }
     return this;
 }
+
+// FUNCTION: 0x0052D150 Physics::ISimulatableNode::~ISimulatableNode
 
 // From src/Physics/0x0052D160_Physics_ShapePrototype_ShapePrototype.cpp
 // FUNCTION: 0x0052D160
@@ -930,7 +921,6 @@ class RenderObject
 };
 
 } // namespace Renderer
-
 struct Matrix44
 {
     float m[4][4];
@@ -991,15 +981,16 @@ void BlurPartition(void *partition);
 void BindBackbuffer();
 
 } // namespace ShadowMaps
-
 void *GetViewState();
 
 } // namespace Renderer
-
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
 using namespace GraphicsStructures;
 
+// FUNCTION: 0x00ACF600 SpeedTree::`dynamic initializer for 'CameraAngles''
+// FUNCTION: 0x00ACF5E0 `dynamic initializer for 'g_fadedTreeInstances''
+// FUNCTION: 0x00AD5D50 `dynamic atexit destructor for 'g_fadedTreeInstances''
 ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeInstances(0);
 
 using GraphicsStructures::SpeedTreeInstance;
@@ -1121,8 +1112,7 @@ namespace GraphicsStructures
 {
 static const unsigned int leafElementSize = 4 * sizeof(unsigned short);
 
-}
-
+} // namespace GraphicsStructures
 // FUNCTION: 0x0052D870
 bool GraphicsStructures::SpeedTreeModel::CreateMaterials()
 {
@@ -1398,7 +1388,6 @@ void SpeedTreeModel::SetInstanceConstants(void *instance)
 }
 
 } // namespace GraphicsStructures
-
 // From
 // src/Rendering/0x0052E0D0_GraphicsStructures_SpeedTreeInstance_SpeedTreeInstance.cpp
 // FUNCTION: 0x0052E0D0
@@ -1538,7 +1527,6 @@ void SpeedTreeWorld::Update()
 }
 
 } // namespace GraphicsStructures
-
 // From
 // src/Rendering/0x0052E630_GraphicsStructures_SpeedTreeWorld_WindProxy_WindProxy.cpp
 // FUNCTION: 0x0052E630
@@ -2135,7 +2123,6 @@ void SpeedTreeModel::CreateLeafCardLodMeshes(void *buffer, unsigned int baseOffs
 }
 
 } // namespace GraphicsStructures
-
 // FUNCTION: 0x00530A20
 void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(void *instancePtr, void *outPtr)
 {
@@ -2198,7 +2185,6 @@ struct BillboardTexCoord
 };
 
 } // namespace
-
 // FUNCTION: 0x00530B70
 void SpeedTreeModel::AppendBillboardTexCoords(SpeedTreeLibrary *library)
 {
@@ -2242,7 +2228,6 @@ void SpeedTreeModel::AppendBillboardTexCoords(SpeedTreeLibrary *library)
 }
 
 } // namespace GraphicsStructures
-
 // From
 // src/Rendering/0x00530C20_GraphicsStructures_SpeedTreeModel_DrawInstance.cpp
 // FUNCTION: 0x00530C20
@@ -2689,7 +2674,6 @@ SpeedTreeForest::ModelGroup *SpeedTreeForest::GetModelGroupAt(unsigned index)
 }
 
 } // namespace GraphicsStructures
-
 // FUNCTION: 0x00532120
 void GraphicsStructures::SpeedTreeForest::GrowBoundsByInstance(SpeedTreeInstance *inst)
 {
@@ -2839,7 +2823,6 @@ void SpeedTreeForest::RemakeBounds()
 }
 
 } // namespace GraphicsStructures
-
 // From src/Rendering/0x005329C0_GraphicsStructures_SpeedTreeWorld_SetWind.cpp
 // FUNCTION: 0x005329C0
 void GraphicsStructures::SpeedTreeWorld::SetWind(void *wind)
@@ -3001,7 +2984,6 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
 }
 
 } // namespace GraphicsStructures
-
 // FUNCTION: 0x00532EF0
 GraphicsStructures::SpeedTreeForest::~SpeedTreeForest()
 {
@@ -3041,7 +3023,7 @@ GraphicsStructures::SpeedTreeForest::~SpeedTreeForest()
 }
 
 // FUNCTION: 0x00533030
-float *GraphicsStructures::SpeedTreeForest::GetWorldMatrix()
+inline float *GraphicsStructures::SpeedTreeForest::GetWorldMatrix()
 {
     return (float *)&matA;
 }
@@ -3055,7 +3037,7 @@ int Renderer::SOSMResetInvisibles::Get()
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00533050
-void *SpeedTreeForest::GetName()
+inline void *SpeedTreeForest::GetName()
 {
     return &name;
 }
@@ -3065,7 +3047,7 @@ void *SpeedTreeForest::GetName()
 namespace Graphics
 {
 // FUNCTION: 0x00533060
-void IRenderableNode::GetUserParamName(void *out)
+inline void IRenderableNode::GetUserParamName(void *out)
 {
     static_cast<ECBase::ECString *>(out)->Assign(L"");
 }
@@ -3099,7 +3081,6 @@ void SpeedTreeForest::SetStaticBillboards(bool enable)
 }
 
 } // namespace GraphicsStructures
-
 // From
 // src/Rendering/0x00533140_GraphicsStructures_SpeedTreeForest_DrawModelGroup.cpp
 // FUNCTION: 0x00533140
@@ -3191,7 +3172,6 @@ void SpeedTreeForest::DrawModels(void *context)
 }
 
 } // namespace GraphicsStructures
-
 // FUNCTION: 0x00533880
 template <> inline __declspec(noinline) bool Map<int, int>::Insert(const int &key, const int &value)
 {
@@ -3374,7 +3354,6 @@ void SpeedTreeModel::BuildGeometry(int kind)
 }
 
 } // namespace GraphicsStructures
-
 // FUNCTION: 0x00533DA0
 bool GraphicsStructures::SpeedTreeModel::Compute(CSpeedTreeRT::ELightingMethod *lightingMethods,
                                                  CSpeedTreeRT::EWindMethod *windMethods)
@@ -3694,7 +3673,6 @@ void SpeedTreeForest::BuildBillboards(bool all)
 }
 
 } // namespace GraphicsStructures
-
 // From
 // src/Rendering/0x00534C80_GraphicsStructures_SpeedTreeForest_ModelGroup_ModelGroup.cpp
 // FUNCTION: 0x00534C80
@@ -3820,7 +3798,6 @@ void __cdecl GetInstanceWindMatrices(void *instanceData, void **outData, unsigne
 }
 
 } // namespace SpeedTree
-
 float SpeedTree::s_lodFactorSquared = 1.0f;
 
 float SpeedTree::LightAzimuth;
@@ -4239,7 +4216,6 @@ void SpeedTreeForest::UpdateVisibility()
 }
 
 } // namespace GraphicsStructures
-
 // From
 // src/Rendering/0x005364A0_GraphicsStructures_SpeedTreeWorld_SpeedTreeWorld.cpp
 // FUNCTION: 0x005364A0
@@ -4269,7 +4245,6 @@ void *SpeedTreeWorld::CreateWindProxy(void *position)
 }
 
 } // namespace GraphicsStructures
-
 __forceinline bool GraphicsStructures::SpeedTreeLibrary::AddModel(SpeedTreeModel *model, SpeedTreeModel *handle,
                                                                   ECBase::ECString &sptName, float size,
                                                                   float sizeVariance)
@@ -4373,7 +4348,6 @@ void SpeedTreeForest::Render(void *renderContext)
 }
 
 } // namespace GraphicsStructures
-
 int GraphicsStructures::SpeedTreeForest::GetKind()
 {
     return 11;
