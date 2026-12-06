@@ -13,9 +13,14 @@
 #include <vector>
 #include <d3d9.h>
 #include "Graphics/GraphicsDriverManager.h"
-#pragma hdrstop
 
 using Graphics::DisplayModeEntry;
+
+float DAT_00c3a0c8 = std::numeric_limits<float>::infinity();
+double DAT_00c3a0c0 = std::numeric_limits<double>::infinity();
+
+// FUNCTION: 0x00AD3B70 `dynamic initializer for 'DAT_00c3a0c8''
+// FUNCTION: 0x00AD3B80 `dynamic initializer for 'DAT_00c3a0c0''
 
 // FUNCTION: 0x00AD3B90 `dynamic initializer for 'ECBase::ECDynArray<_D3DDISPLAYMODE>::s_default''
 template <> D3DDISPLAYMODE ECBase::ECDynArray<D3DDISPLAYMODE>::s_default = D3DDISPLAYMODE();
@@ -1364,14 +1369,3 @@ int D3DDriver::D3DGraphicsDriverManager::vf14()
 {
     return capabilitiesManager;
 }
-
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c3a0c8 = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c3a0c0 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
-
-// FUNCTION: 0x00AD3B70 `dynamic initializer for 'DAT_00c3a0c8''
-// FUNCTION: 0x00AD3B80 `dynamic initializer for 'DAT_00c3a0c0''

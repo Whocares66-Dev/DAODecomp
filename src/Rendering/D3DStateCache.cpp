@@ -6,6 +6,16 @@
 
 void __cdecl _invalid_parameter_noinfo();
 
+static inline D3DDriver::D3DStateChange DefaultStateChange(const D3DDriver::D3DStateChange &value)
+{
+    return value;
+}
+
+// FUNCTION: 0x00AD3C10 `dynamic initializer for 'ECBase::ECDynArray<D3DDriver::D3DStateChange>::s_default''
+template <>
+D3DDriver::D3DStateChange ECBase::ECDynArray<D3DDriver::D3DStateChange>::s_default =
+    DefaultStateChange(D3DDriver::D3DStateChange());
+
 // This element type's copy of the folded body at 0x0087EA20.
 template <> __declspec(noinline) void ECBase::ECDynArray<D3DDriver::D3DStateChange>::ReserveIfAboveSize(unsigned int n)
 {

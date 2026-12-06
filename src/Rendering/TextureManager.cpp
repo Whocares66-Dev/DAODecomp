@@ -1,6 +1,7 @@
-// The original translation unit of the object 0x00844FB0..0x008477B0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00844ED0..0x008477B0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include <limits>
 #include <math.h>
 #include "dao_vc8_intrin.h"
 #include "Math/Float4.h"
@@ -25,7 +26,20 @@
 #include <ddraw.h>
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/LockedRect.h"
-#pragma hdrstop
+#include "TexManager/TextureManager.h"
+#include "Graphics/Texture2D.h"
+#include "Graphics.h"
+#include "Multithreading/ScopedLock.h"
+#include "Resource.h"
+#include "Renderer/ScaleformRenderer.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "ECFileAccess/FileAccess.h"
+#include "ResourceHandle.h"
+#pragma intrinsic(_ReadBarrier)
+#pragma intrinsic(_ReadWriteBarrier)
+#include "Multithreading/SynchSafePointer.h"
+#include "Resources.h"
+#include "CClientExoApp.h"
 
 template <> void std::vector<void *>::push_back(void *const &);
 
@@ -35,13 +49,9 @@ extern unsigned int g_streamingThreadId;
 
 namespace TexManager
 {
-extern unsigned int *g_threadLoadingSlots[2];
-
-extern ECBase::ECString g_threadLoadingNames[2];
-
-extern bool g_asyncLoadingEnabled;
-
-extern bool g_texturePoolEnabled;
+unsigned int *g_threadLoadingSlots[2] = {reinterpret_cast<unsigned int *>(&g_graphicsThreadId), &g_streamingThreadId};
+bool g_asyncLoadingEnabled;
+bool g_texturePoolEnabled;
 
 // VC8 passes the manager in ecx and this one-word handle reference on the
 // stack.
@@ -63,15 +73,48 @@ void *CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *, const void *, 
 
 } // namespace TexManager
 
-extern ECBase::ECString g_gpuMemoryOverTextureName;
+float DAT_00c39d10 = std::numeric_limits<float>::infinity();
+double DAT_00c39d08 = std::numeric_limits<double>::infinity();
 
-extern ECBase::ECString g_imageExtensionDds;
+namespace TexManager
+{
+ECBase::ECString g_threadLoadingNames[2];
+} // namespace TexManager
 
-extern ECBase::ECString g_imageExtensionTga;
+ECBase::ECString g_imageExtensionDds(L".dds");
+ECBase::ECString g_imageExtensionTga(L".tga");
+ECBase::ECString g_imageExtensionPng(L".png");
+ECBase::ECString g_imageExtensionJpg(L".jpg");
+ECBase::ECString g_defaultMissingTextureName(L"default_missing");
+ECBase::ECString g_defaultBlackCubemapName(L"default_blackcubemap");
+ECBase::ECString g_gpuMemoryOverTextureName(L"gpumemoryover.dds");
+ECBase::ECString g_ddsExtension(L"dds");
 
-extern ECBase::ECString g_imageExtensionPng;
+// FUNCTION: 0x00AD3950 `dynamic initializer for 'DAT_00c39d10''
+// FUNCTION: 0x00AD3960 `dynamic initializer for 'DAT_00c39d08''
+// FUNCTION: 0x00AD3970 TexManager::`dynamic initializer for 'g_threadLoadingNames''
+// FUNCTION: 0x00AD8AF0 TexManager::`dynamic atexit destructor for 'g_threadLoadingNames''
+// FUNCTION: 0x00AD39A0 `dynamic initializer for 'g_imageExtensionDds''
+// FUNCTION: 0x00AD8B10 `dynamic atexit destructor for 'g_imageExtensionDds''
+// FUNCTION: 0x00AD39C0 `dynamic initializer for 'g_imageExtensionTga''
+// FUNCTION: 0x00AD8B20 `dynamic atexit destructor for 'g_imageExtensionTga''
+// FUNCTION: 0x00AD39E0 `dynamic initializer for 'g_imageExtensionPng''
+// FUNCTION: 0x00AD8B30 `dynamic atexit destructor for 'g_imageExtensionPng''
+// FUNCTION: 0x00AD3A00 `dynamic initializer for 'g_imageExtensionJpg''
+// FUNCTION: 0x00AD8B40 `dynamic atexit destructor for 'g_imageExtensionJpg''
+// FUNCTION: 0x00AD3A20 `dynamic initializer for 'g_defaultMissingTextureName''
+// FUNCTION: 0x00AD8B50 `dynamic atexit destructor for 'g_defaultMissingTextureName''
+// FUNCTION: 0x00AD3A40 `dynamic initializer for 'g_defaultBlackCubemapName''
+// FUNCTION: 0x00AD8B60 `dynamic atexit destructor for 'g_defaultBlackCubemapName''
+// FUNCTION: 0x00AD3A60 `dynamic initializer for 'g_gpuMemoryOverTextureName''
+// FUNCTION: 0x00AD8B70 `dynamic atexit destructor for 'g_gpuMemoryOverTextureName''
+// FUNCTION: 0x00AD3A80 `dynamic initializer for 'g_ddsExtension''
+// FUNCTION: 0x00AD8BA0 `dynamic atexit destructor for 'g_ddsExtension''
 
-extern ECBase::ECString g_imageExtensionJpg;
+// FUNCTION: 0x00AD3AA0 `dynamic initializer for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >::s_default''
+// FUNCTION: 0x00AD8BB0 `dynamic atexit destructor for 'ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >::s_default''
+template <>
+TexManager::TextureManager::TexturePtr ECBase::ECDynArray<TexManager::TextureManager::TexturePtr>::s_default(0);
 
 extern const int DAT_00B2B4C0;
 
@@ -158,15 +201,6 @@ static __forceinline DimensionsResult Dimensions(Multithreading::SynchSafePointe
     return r;
 }
 
-#include "TexManager/TextureManager.h"
-#include "Graphics/Texture2D.h"
-#include "Graphics.h"
-#include "Multithreading/ScopedLock.h"
-#include "Resource.h"
-#include "Renderer/ScaleformRenderer.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "ECFileAccess/FileAccess.h"
-
 namespace TexManager
 {
 struct DDSFileHeader;
@@ -221,11 +255,7 @@ static __forceinline void BeginTextureMap(const TextureMap &textures, TextureMap
     }
 }
 
-ECBase::ECString g_defaultMissingTextureName(L"default_missing");
-
 extern ECBase::ECString g_emptyString;
-
-ECBase::ECString g_ddsExtension(L"dds");
 
 extern int g_textureQuality;
 
@@ -239,34 +269,63 @@ extern const unsigned int DAT_00AF0458;
 
 extern const unsigned int DAT_00AF046C;
 
-#include "ResourceHandle.h"
-#pragma intrinsic(_ReadBarrier)
-#pragma intrinsic(_ReadWriteBarrier)
-#include "Multithreading/SynchSafePointer.h"
-#include "Resources.h"
-#include "CClientExoApp.h"
-
-namespace TexManager
-{
-extern bool g_asyncLoadingEnabled;
-
-extern unsigned int *g_threadLoadingSlots[2];
-
-extern ECBase::ECString g_threadLoadingNames[2];
-
-} // namespace TexManager
-
 extern const unsigned int DAT_00AF0468;
 
-extern ECBase::ECString g_defaultMissingTextureName;
+// FUNCTION: 0x00844ED0
+void TexManager::SetThreadLoadingName(unsigned int threadId, const ECBase::ECString &name)
+{
+    int i = 0;
+    do
+    {
+        if (*g_threadLoadingSlots[i] == threadId)
+        {
+            g_threadLoadingNames[i] = name;
+            return;
+        }
+        i = i + 1;
+    } while (i < 2);
+}
 
-extern ECBase::ECString g_imageExtensionDds;
+// FUNCTION: 0x00844F10
+void TexManager::TextureManager::DestroyInstance()
+{
+    if (s_instance != 0)
+    {
+        delete s_instance;
+        s_instance = 0;
+    }
+}
 
-extern ECBase::ECString g_imageExtensionTga;
+// FUNCTION: 0x00844F30
+void TexManager::EnableAsyncLoading()
+{
+    g_asyncLoadingEnabled = true;
+}
 
-extern ECBase::ECString g_imageExtensionPng;
+// FUNCTION: 0x00844F40
+void TexManager::TextureManager::SetFlag_0xA9(unsigned char flag, const wchar_t *name)
+{
+    this->flagA9 = flag;
+    if (name != 0)
+    {
+        g_gpuMemoryOverTextureName.Assign(name);
+    }
+}
 
-extern ECBase::ECString g_imageExtensionJpg;
+// FUNCTION: 0x00844F60
+void TexManager::TextureManager::FlushPendingLoads()
+{
+    this->pendingLoads->WaitAndClear();
+}
+
+// FUNCTION: 0x00844F70
+void TexManager::TextureManager::SetMipSkip(int mipSkip)
+{
+    if (this->mipSkip != mipSkip)
+    {
+        this->mipSkip = mipSkip;
+    }
+}
 
 // FUNCTION: 0x00844FB0
 void TexManager::TextureManager::SetNextTextureSize(int width, int height)

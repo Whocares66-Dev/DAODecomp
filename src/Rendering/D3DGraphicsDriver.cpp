@@ -1359,7 +1359,7 @@ void D3DDriver::D3DGraphicsDriver::UnbindRenderTarget(unsigned int index)
 
 namespace D3DDriver
 {
-extern int s_vertexElementTypeSizes[17];
+int s_vertexElementTypeSizes[17] = {4, 8, 12, 16, 4, 4, 4, 8, 4, 4, 8, 4, 8, 4, 4, 4, 8};
 
 unsigned int GetVertexElementTypeSize(int type);
 

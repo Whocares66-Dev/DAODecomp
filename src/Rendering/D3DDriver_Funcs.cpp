@@ -188,18 +188,6 @@ void __stdcall D3DDriver::ChooseBehaviorFlags(BehaviorOut *out, DeviceCaps *src)
         out->flags |= D3DCREATE_PUREDEVICE;
 }
 
-// From src/Rendering/0x008699E0_D3DDriver_GetVertexElementTypeSize.cpp
-// Candidate for 0x008699E0 D3DDriver::GetVertexElementTypeSize. Check: python
-// tools/daocheck.py <this file> Put the declarations it needs above (classes,
-// callees, globals), then the function.
-
-namespace D3DDriver
-{
-int s_vertexElementTypeSizes[17] = {4, 8, 12, 16, 4, 4, 4, 8, 4, 4, 8, 4, 8, 4, 4, 4, 8};
-
-unsigned int GetVertexElementTypeSize(int type);
-
-} // namespace D3DDriver
 // From src/Rendering/0x0086E020_D3DDriver_NvapiStatusIsError.cpp
 // Candidate for 0x0086E020 D3DDriver::NvapiStatusIsError.
 
