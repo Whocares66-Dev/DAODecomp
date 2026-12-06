@@ -36,12 +36,20 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern Eclipse::IPlatform *g_platform;
 
+// FUNCTION: 0x00ACE2C0 `dynamic initializer for 'DAT_00c1d2b8''
+// FUNCTION: 0x00AD5280 `dynamic atexit destructor for 'DAT_00c1d2b8''
 MapWithDescriptor DAT_00c1d2b8((LocString()));
 
+// FUNCTION: 0x00ACE2F0 `dynamic initializer for 'DAT_00c1d2f0''
+// FUNCTION: 0x00AD5290 `dynamic atexit destructor for 'DAT_00c1d2f0''
 MapWithDescriptor DAT_00c1d2f0((LocString()));
 
+// FUNCTION: 0x00ACE320 `dynamic initializer for 'DAT_00c1d328''
+// FUNCTION: 0x00AD52A0 `dynamic atexit destructor for 'DAT_00c1d328''
 MapWithDescriptor DAT_00c1d328((LocString()));
 
+// FUNCTION: 0x00ACE350 `dynamic initializer for 'DAT_00c1d360''
+// FUNCTION: 0x00AD52B0 `dynamic atexit destructor for 'DAT_00c1d360''
 MapWithDescriptor DAT_00c1d360((LocString()));
 
 Eclipse::SplashScreen g_splashScreen;
