@@ -359,13 +359,15 @@ namespace Animation
 #include "Gff4/Template.h"
 #include "ECBase/ECDynArrayOps.h"
 
+static int s_additionalStreamTemplate;
+
 int g_meshChunkTemplate;
 
 template __declspec(noinline) std::vector<void *>::~vector();
 
-int g_meshVertexDeclaratorTemplate;
-
 int g_meshChunkBoundsTemplate;
+
+int g_meshVertexDeclaratorTemplate;
 
 static __forceinline void AddMeshField(Gff4::Template &definition, unsigned int id, unsigned int type)
 {
@@ -1814,8 +1816,6 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
 // FUNCTION: 0x00582CD0
 void GraphicsStructures::MeshBuilderXML2::DefineMeshTemplates()
 {
-    static int s_additionalStreamTemplate;
-
     Gff4::Template decl(0x6c636564);
     AddMeshField(decl, 0x1f5a, 5);
     AddMeshField(decl, 0x1f5b, 5);
@@ -1877,67 +1877,52 @@ GraphicsStructures::MeshBuilderXML2::MeshBuilderXML2(XMLParser2::IXMLParser *par
 }
 
 // Built at startup (0x00ACFB40..0x00ACFD20; atexit destructors 0x00AD6040..0x00AD6130).
-#pragma bss_seg(push, ".bss$m0")
-
 static ECBase::ECString s_meshGffExtension(L".gff");
-
-#pragma bss_seg(pop)
-#pragma bss_seg(push, ".bss$m1")
-
 static ECBase::ECString s_vertexDataTag(L"VertexData");
-
-#pragma bss_seg(push, ".bss$m2")
-
 static ECBase::ECString s_indexDataTag(L"IndexData");
-
-#pragma bss_seg(push, ".bss$m3")
-
 static ECBase::ECString s_indexFormatTag(L"IndexFormat");
-
-#pragma bss_seg(push, ".bss$m4")
-
 static ECBase::ECString s_nameTag(L"Name");
-
-#pragma bss_seg(push, ".bss$m5")
-
 static ECBase::ECString s_versionTag(L"Version");
-
-#pragma bss_seg(push, ".bss$m6")
-
 static ECBase::ECString s_mmdInternalsTag(L"MMDInternals");
-
-#pragma bss_seg(push, ".bss$m7")
-
 static ECBase::ECString s_meshGroupsTag(L"MeshGroups");
-
-#pragma bss_seg(push, ".bss$m8")
-
 static ECBase::ECString s_meshGroupTag(L"MeshGroup");
-
-#pragma bss_seg(push, ".bss$m9")
-
 static ECBase::ECString s_addlStreamsTag(L"AddlStreams");
-
-#pragma bss_seg(push, ".bss$ma")
-
 static ECBase::ECString s_addlVertexSizesTag(L"AddlVertexSizes");
-
-#pragma bss_seg(push, ".bss$mb")
-
 static ECBase::ECString s_addlElemCountsTag(L"AddlElemCounts");
-
-#pragma bss_seg(push, ".bss$mc")
-
 static ECBase::ECString s_addlFreqsTag(L"AddlFreqs");
-
-#pragma bss_seg(push, ".bss$md")
-
 static ECBase::ECString s_addlLoopsTag(L"AddlLoops");
-
-#pragma bss_seg(push, ".bss$me")
-
 static ECBase::ECString s_addlInstancedTag(L"AddlInstanced");
-
-#pragma bss_seg(push, ".bss$mf")
-
 static ECBase::ECString s_vertexDeclsTag(L"VertexDecls");
+
+// FUNCTION: 0x00ACFB40 `dynamic initializer for 's_meshGffExtension''
+// FUNCTION: 0x00AD6040 `dynamic atexit destructor for 's_meshGffExtension''
+// FUNCTION: 0x00ACFB60 `dynamic initializer for 's_vertexDataTag''
+// FUNCTION: 0x00AD6050 `dynamic atexit destructor for 's_vertexDataTag''
+// FUNCTION: 0x00ACFB80 `dynamic initializer for 's_indexDataTag''
+// FUNCTION: 0x00AD6060 `dynamic atexit destructor for 's_indexDataTag''
+// FUNCTION: 0x00ACFBA0 `dynamic initializer for 's_indexFormatTag''
+// FUNCTION: 0x00AD6070 `dynamic atexit destructor for 's_indexFormatTag''
+// FUNCTION: 0x00ACFBC0 `dynamic initializer for 's_nameTag''
+// FUNCTION: 0x00AD6080 `dynamic atexit destructor for 's_nameTag''
+// FUNCTION: 0x00ACFBE0 `dynamic initializer for 's_versionTag''
+// FUNCTION: 0x00AD6090 `dynamic atexit destructor for 's_versionTag''
+// FUNCTION: 0x00ACFC00 `dynamic initializer for 's_mmdInternalsTag''
+// FUNCTION: 0x00AD60A0 `dynamic atexit destructor for 's_mmdInternalsTag''
+// FUNCTION: 0x00ACFC20 `dynamic initializer for 's_meshGroupsTag''
+// FUNCTION: 0x00AD60B0 `dynamic atexit destructor for 's_meshGroupsTag''
+// FUNCTION: 0x00ACFC40 `dynamic initializer for 's_meshGroupTag''
+// FUNCTION: 0x00AD60C0 `dynamic atexit destructor for 's_meshGroupTag''
+// FUNCTION: 0x00ACFC60 `dynamic initializer for 's_addlStreamsTag''
+// FUNCTION: 0x00AD60D0 `dynamic atexit destructor for 's_addlStreamsTag''
+// FUNCTION: 0x00ACFC80 `dynamic initializer for 's_addlVertexSizesTag''
+// FUNCTION: 0x00AD60E0 `dynamic atexit destructor for 's_addlVertexSizesTag''
+// FUNCTION: 0x00ACFCA0 `dynamic initializer for 's_addlElemCountsTag''
+// FUNCTION: 0x00AD60F0 `dynamic atexit destructor for 's_addlElemCountsTag''
+// FUNCTION: 0x00ACFCC0 `dynamic initializer for 's_addlFreqsTag''
+// FUNCTION: 0x00AD6100 `dynamic atexit destructor for 's_addlFreqsTag''
+// FUNCTION: 0x00ACFCE0 `dynamic initializer for 's_addlLoopsTag''
+// FUNCTION: 0x00AD6110 `dynamic atexit destructor for 's_addlLoopsTag''
+// FUNCTION: 0x00ACFD00 `dynamic initializer for 's_addlInstancedTag''
+// FUNCTION: 0x00AD6120 `dynamic atexit destructor for 's_addlInstancedTag''
+// FUNCTION: 0x00ACFD20 `dynamic initializer for 's_vertexDeclsTag''
+// FUNCTION: 0x00AD6130 `dynamic atexit destructor for 's_vertexDeclsTag''
