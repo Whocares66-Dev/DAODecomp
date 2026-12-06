@@ -285,7 +285,7 @@ typedef void (Fesl::AchievementGroup::*GroupCompletion)(Fesl::TxnPacket *, int);
 
 const char *DAT_00BF1E14 = "display_name";
 
-const char *DAT_00BF1088 = "gclient";
+extern const char *DAT_00BF1088;
 
 typedef eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry> DefinitionPair;
 
