@@ -5,6 +5,7 @@
 
 #include "PCH/OnlinePCH.h"
 #include <limits>
+#include "ATL/statreg.h"
 #include "LockerUploadRequest.h"
 #include "LockerDownloadRequest.h"
 #include "Fesl/TxnPacket.h"

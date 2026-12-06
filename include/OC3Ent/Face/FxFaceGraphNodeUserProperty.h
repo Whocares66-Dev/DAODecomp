@@ -9,6 +9,7 @@
 // records (stride 12, each freed as (data, capacity), i.e. byte arrays:
 // FxString), the array copy at 0x00A133E0.
 #include "OC3Ent/Face/FxNamedObject.h"
+#include "OC3Ent/Face/FxPlatform.h"
 #include "OC3Ent/Face/FxArray.h"
 #include "OC3Ent/Face/FxString.h"
 
@@ -19,9 +20,13 @@ namespace Face
 class FxFaceGraphNodeUserProperty : public FxNamedObject
 {
   public:
-    static FxClass *ConstructClassDesc();                                             // 0x00A13CE0
-    void SetIntegerProperty(unsigned int value);                                      // 0x00A132F0
-    void SetStringProperty(const FxString &value);                                    // 0x00A13350
+    static FxClass *ConstructClassDesc();          // 0x00A13CE0
+    void SetIntegerProperty(unsigned int value);   // 0x00A132F0
+    void SetStringProperty(const FxString &value); // 0x00A13350
+    inline float GetFloatProperty() const
+    {
+        return propertyType == 2 ? realProperty : FxInvalidValue;
+    }
     FxFaceGraphNodeUserProperty &operator=(const FxFaceGraphNodeUserProperty &other); // 0x00A13BD0
     explicit FxFaceGraphNodeUserProperty(int type);                                   // 0x00A13B00
     virtual void Serialize(FxArchive &arc);                                           // 0x00A13C10

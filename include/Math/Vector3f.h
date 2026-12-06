@@ -107,6 +107,14 @@ struct __declspec(align(16)) Vector3f
 };
 
 #include <math.h>
+namespace Math
+{
+static const float EPSILON = 1e-6f;
+inline bool IsZero(float value)
+{
+    return value >= -EPSILON && value <= EPSILON;
+}
+} // namespace Math
 inline Vector3f Vector3::Normalized(const Vector3f &v)
 {
     float lenSq = v.x * v.x + v.y * v.y + v.z * v.z;

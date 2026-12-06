@@ -1,5 +1,6 @@
 #pragma once
 #include "OC3Ent/Face/FxDataContainer.h"
+#include "OC3Ent/Face/FxPlatform.h"
 #include "OC3Ent/Face/FxArray.h"
 // OC3Ent::Face::FxAnimCurve: 0x20 bytes. Base FxNamedObject (name at +4) (RTTI:
 // FxNamedObject, FxObject, FxUseAllocator, FxDataContainer). FxAnim's +0xC
@@ -24,6 +25,10 @@ class FxAnimCurve : public FxNamedObject, public FxDataContainer
     float EvaluateAt(float time);                   // 0x00A16890
     void InsertKeys(float *values, unsigned count); // 0x00A16FB0
     void GetRange(float *minimum, float *maximum);  // 0x00A16BF0
+    inline float GetStartTime() const
+    {
+        return keys.count > 0 ? keys.data[0].time : FxInvalidValue;
+    }
 
     struct Key
     {
