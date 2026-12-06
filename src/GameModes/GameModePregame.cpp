@@ -326,7 +326,7 @@ void GameModePregame::RegisterHandler_ShowCreditsMessage()
 
 // From src/GameModes/0x0064D180_GameModePregameData_FreeContents.cpp
 // FUNCTION: 0x0064D180
-void GameModePregameData::FreeContents()
+inline void GameModePregameData::FreeContents()
 {
     PopupData *p = popup;
     if (p != 0)
@@ -365,13 +365,13 @@ GameModePregame::~GameModePregame()
 
 // From src/GameModes/0x0064D250_GameMode_GetLoadKind.cpp
 // FUNCTION: 0x0064D250
-unsigned short GameMode::GetLoadKind()
+inline unsigned short GameMode::GetLoadKind()
 {
     return 0;
 }
 
 // FUNCTION: 0x0064D260
-GameMode::GameMode(const GameMode &other)
+inline GameMode::GameMode(const GameMode &other)
     : SmartObject(other), cameraRig(other.cameraRig), modeNumber(other.modeNumber), field_0x60(other.field_0x60),
       positionBlendFlag(other.positionBlendFlag), disablesSaving(other.disablesSaving),
       enablesSaving(other.enablesSaving), field_0x6C(other.field_0x6C), enterTime(other.enterTime),
@@ -381,26 +381,26 @@ GameMode::GameMode(const GameMode &other)
 
 // From src/GameModes/0x0064D2E0_GameMode_GetClassInfo.cpp
 // FUNCTION: 0x0064D2E0
-Messages::ClassInfo *GameMode::GetClassInfo()
+inline Messages::ClassInfo *GameMode::GetClassInfo()
 {
     return (Messages::ClassInfo *)(StaticClassInfo());
 }
 
 // FUNCTION: 0x0064D370
-Messages::ClassInfo *GameModePregame::GetClassInfo()
+inline Messages::ClassInfo *GameModePregame::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
 // From src/GameModes/0x0064D3A0_GameMode_Clone.cpp
 // FUNCTION: 0x0064D3A0
-SmartData::SmartObject *GameMode::Clone()
+inline SmartData::SmartObject *GameMode::Clone()
 {
     return new GameMode(*this);
 }
 
 // FUNCTION: 0x0064D410
-void GameMode::RegisterClass()
+inline void GameMode::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -420,7 +420,7 @@ bool GameMode::TakesData()
 }
 
 // FUNCTION: 0x0064D450
-GameModePregame::GameModePregame(const GameModePregame &other)
+inline GameModePregame::GameModePregame(const GameModePregame &other)
     : GameMode(other), initialSceneId(other.initialSceneId), popup(other.popup), member8C(other.member8C),
       member9C(other.member9C), memberB8(other.memberB8)
 {
@@ -440,7 +440,7 @@ GameModePregame::GameModePregame(GameModeController *controller, CameraRig *came
 }
 
 // FUNCTION: 0x0064D730
-SmartData::SmartObject *GameModePregame::Clone()
+inline SmartData::SmartObject *GameModePregame::Clone()
 {
     return new GameModePregame(*this);
 }

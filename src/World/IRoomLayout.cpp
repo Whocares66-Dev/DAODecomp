@@ -33,7 +33,6 @@ float *IRoomLayout::GetLayoutBoundsCenter(float *out)
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "RoomLoadingTask.h"
 #include "ECBase/ECString.h"
-#include "CClientExoApp.h"
 #include "Math/SineFade.h"
 #include "ECBase/ECDynArray.h"
 #include "EC/ChunkManager.h"
@@ -52,12 +51,6 @@ float *IRoomLayout::GetLayoutBoundsCenter(float *out)
 #include "Math/Vector4f.h"
 #include "Resources.h"
 #include "ECBase/ECDynArrayOps.h"
-
-extern const float DAT_00AFFFAC;
-
-extern const float DAT_00B58750;
-
-extern CClientExoApp *g_clientExoApp;
 
 template __declspec(noinline) bool std::vector<GraphicsStructures::ConstructObjectTask *>::empty() const;
 
@@ -526,7 +519,7 @@ IRoomLayout::~IRoomLayout()
 }
 
 // FUNCTION: 0x00A29220
-void IRoomLayout::SetSeen(int state, int immediate)
+inline void IRoomLayout::SetSeen(int state, int immediate)
 {
     seenState = state;
 }

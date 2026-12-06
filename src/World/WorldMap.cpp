@@ -42,40 +42,9 @@
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include "CAppearance.h"
-#include "CCCombatData.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
-#include "CCPlayer.h"
 #include "CGameEffect.h"
-#include "CItem.h"
-#include "CCItem.h"
-#include "CommandParameterBlock.h"
-#include "CRules.h"
-#include "CScriptLocation.h"
-#include "Command.h"
-#include "CooldownEntry.h"
-#include "CooldownManager.h"
-#include "CreatureAbilities.h"
-#include "EclipseGame.h"
-#include "Equipment.h"
-#include "GUI/GUILoading.h"
-#include "OnlineFeatures.h"
-#include "QuickslotEntry.h"
-#include "ScriptVariableTable.h"
-#include "SlotItemLocation.h"
 #include "SmartData/Attribute.h"
-#include "CCParty.h"
-#include "CVirtualMachine.h"
-#include "ClientScriptCommand.h"
-#include "Math/PointUA4f.h"
-#include "GroupHostility.h"
-#include "Journal.h"
-#include "ArmyControl.h"
-#include "CAmbientDialogManager.h"
 #include "CGameObject.h"
-#include "SaveSchema.h"
-#include "Endian.h"
 #include "Gff4/Field.h"
 #include "Gff4/Template.h"
 #include "Gff4/TypeWord.h"
@@ -85,17 +54,10 @@
 #include "Gff4/RootedFile.h"
 #include "StringTable.h"
 #include "Gff4/FieldIds.h"
-#include "ScriptCommand.h"
-#include "CCAreaOfEffectObject.h"
-#include "CResGFF.h"
-#include "SEffectsHolder.h"
 
 // Defined in src/Game/CCCreatureTextHelpers.cpp (0x006BFB00) and src/Data/FreeFunctions.cpp (0x004A1CA0).
 template <> ECBase::ECString SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup>::GetText();
 template <> ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText();
-#include "VisualEffectParams.h"
-#include "Math/VectorUA4f.h"
-#include "Game/ScriptConstants.h"
 
 Messages::ClassInfo WorldMap::s_classInfo = {-1, 0};
 
@@ -145,8 +107,6 @@ Messages::ClassInfo WorldMapSwapMapsMessage::s_classInfo = {-1, 0};
 unsigned int WorldMapSwapMapsMessage::GetType::s_guard;
 
 extern const int DAT_00B5940C;
-
-extern CRules *g_rules;
 
 template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
     unsigned int);
@@ -1037,7 +997,7 @@ void WorldMap::MergeLoadedMaps()
 }
 
 // FUNCTION: 0x00701620
-void WorldMap::RegisterClass()
+inline void WorldMap::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -1055,13 +1015,13 @@ WorldMap::~WorldMap()
 
 // From src/World/0x007017C0_WorldMap_GetClassInfo.cpp
 // FUNCTION: 0x007017C0
-Messages::ClassInfo *WorldMap::GetClassInfo()
+inline Messages::ClassInfo *WorldMap::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
 // FUNCTION: 0x00701800
-WorldMap::WorldMap(const WorldMap &other)
+inline WorldMap::WorldMap(const WorldMap &other)
     : SmartData::SmartObject(other), maps(other.maps), primaryMap(other.primaryMap), secondaryMap(other.secondaryMap),
       fadeMap(other.fadeMap), guiStatus(other.guiStatus), guiTravelStatus(other.guiTravelStatus),
       lastClickedPinIndex(other.lastClickedPinIndex), encounterArea(other.encounterArea),
@@ -1070,7 +1030,7 @@ WorldMap::WorldMap(const WorldMap &other)
 }
 
 // FUNCTION: 0x00701920
-SmartData::SmartObject *WorldMap::Clone()
+inline SmartData::SmartObject *WorldMap::Clone()
 {
     return new WorldMap(*this);
 }

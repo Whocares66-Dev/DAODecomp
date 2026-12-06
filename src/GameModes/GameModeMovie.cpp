@@ -206,19 +206,19 @@ GameModeMovie::~GameModeMovie()
 }
 
 // FUNCTION: 0x006DC3A0
-bool GameModeMovie::IsFinished()
+inline bool GameModeMovie::IsFinished()
 {
     return playing == false;
 }
 
 // FUNCTION: 0x006DC3E0
-Messages::ClassInfo *GameModeMovie::GetClassInfo()
+inline Messages::ClassInfo *GameModeMovie::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
 // FUNCTION: 0x006DC410
-void GameModeMovie::RegisterClass()
+inline void GameModeMovie::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {

@@ -21,13 +21,11 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "GraphicsStructures/SpeedTreeLibrary.h"
 #include "FixedArray.h"
-#include "CClientExoApp.h"
 #include "EclipseGame.h"
 #include "AtmosphereSky.h"
 #include "Math/Float4.h"
 #include "CRoom.h"
 #include "ECMemory/Pools.h"
-#include "IGUISystem.h"
 #include "LodManager.h"
 #include "Graphics/ICamera.h"
 #include <math.h>
@@ -44,17 +42,11 @@
 #include "ECBase/ECDynArrayOps.h"
 #include <stdlib.h>
 #include <string.h>
-#include "MessageRegistry.h"
-#include "ConversationData.h"
-#include "AmbientDialogEntry.h"
-#include "CAmbientDialogManager.h"
 #include <xmmintrin.h>
 #include "Quaternion.h"
-#include "Stage.h"
 #include "Resources.h"
 #include "ResourceHandle.h"
 #include "ECBase/ECDynArray.h"
-#include "CutscenePlayer.h"
 #include "Map.h"
 
 static inline void CopyCollisionPoint3(Math::CollisionOutputParameter::Point3 &dst,
@@ -137,8 +129,6 @@ template <> inline __declspec(noinline) void FixedArray<IRoomLayout *>::Resize(u
         Free();
     }
 }
-
-extern const double DAT_00AFFF78;
 
 extern ECBase::ECString g_emptyString;
 
@@ -238,7 +228,7 @@ void __thiscall EC::ChunkManager::SetChunkSize(float width, float height)
     width = r;
     float m = (width > s_minChunkExtent) ? width : s_minChunkExtent;
     width = m;
-    fb0 = width * DAT_00AFFF78;
+    fb0 = width * 1.409999966621399;
 }
 
 // From src/World/0x005CFA40_IAreaLayout_Clear.cpp

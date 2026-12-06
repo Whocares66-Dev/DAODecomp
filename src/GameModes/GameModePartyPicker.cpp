@@ -1309,20 +1309,20 @@ GameModePartyPicker::~GameModePartyPicker()
 }
 
 // FUNCTION: 0x0076AAB0
-bool GameModePartyPicker::IsFinished()
+inline bool GameModePartyPicker::IsFinished()
 {
     return finished;
 }
 
 // From src/GameModes/0x0076AAF0_GameModePartyPicker_GetClassInfo.cpp
 // FUNCTION: 0x0076AAF0
-Messages::ClassInfo *GameModePartyPicker::GetClassInfo()
+inline Messages::ClassInfo *GameModePartyPicker::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
 // FUNCTION: 0x0076AB20
-void GameModePartyPicker::RegisterClass()
+inline void GameModePartyPicker::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {

@@ -1114,13 +1114,13 @@ CCTrigger::~CCTrigger()
 }
 
 // FUNCTION: 0x0079AF20
-int CCTrigger::GetDataClass()
+inline int CCTrigger::GetDataClass()
 {
     return s_saveTemplate;
 }
 
 // FUNCTION: 0x0079AF30
-CCObject *CCObject::AsObject()
+inline CCObject *CCObject::AsObject()
 {
     return this;
 }
@@ -1137,7 +1137,7 @@ CCTriggerAudioReverb::~CCTriggerAudioReverb()
 }
 
 // FUNCTION: 0x0079B010
-int CCTriggerAudioReverb::GetDataClass()
+inline int CCTriggerAudioReverb::GetDataClass()
 {
     return s_dataClass;
 }
@@ -1171,7 +1171,7 @@ CCTriggerTrap::CCTriggerTrap()
 
 // From src/World/0x0079B290_CCTriggerTrap_GetDataClass.cpp
 // FUNCTION: 0x0079B290
-int CCTriggerTrap::GetDataClass()
+inline int CCTriggerTrap::GetDataClass()
 {
     return s_saveTemplate;
 }
@@ -1185,7 +1185,7 @@ CCTriggerAreaTransition::CCTriggerAreaTransition()
 
 // From src/World/0x0079B300_CCTriggerAreaTransition_GetDataClass.cpp
 // FUNCTION: 0x0079B300
-int CCTriggerAreaTransition::GetDataClass()
+inline int CCTriggerAreaTransition::GetDataClass()
 {
     return s_saveTemplate;
 }
@@ -1227,7 +1227,7 @@ CCTriggerAudioMusicVolume::CCTriggerAudioMusicVolume()
 
 // From src/Audio/0x0079B4A0_CCTriggerAudioMusicVolume_GetDataClass.cpp
 // FUNCTION: 0x0079B4A0
-int CCTriggerAudioMusicVolume::GetDataClass()
+inline int CCTriggerAudioMusicVolume::GetDataClass()
 {
     return s_dataClass;
 }
@@ -1241,7 +1241,7 @@ CCTriggerAudioVolume::CCTriggerAudioVolume() : boundingRadius(0.0f), sounds(0)
 }
 
 // FUNCTION: 0x0079B5F0
-int CCTriggerAudioVolume::GetDataClass()
+inline int CCTriggerAudioVolume::GetDataClass()
 {
     return s_dataClass;
 }
