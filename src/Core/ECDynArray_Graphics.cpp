@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x004FD470..0x004FE900 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // Bucket B ECDynArray instantiations for Graphics/Renderer/Models/Animation (0x004F3720..0x00587ED0).
 
 #include "PCH/CorePCH.h"
@@ -31,34 +34,50 @@
 namespace Graphics
 {
 class MaterialBuilderTemp;
+
 }
+
 namespace GraphicsStructures
 {
 class ObjectBlueprint;
+
 class ObjectNodeCrust;
+
 class StreamDataXMLBuilder;
+
 class XMLBuilder;
+
 } // namespace GraphicsStructures
+
 namespace Renderer
 {
 struct LightState;
+
 }
 
 using ECBase::ECDynArray;
+
 using ECBase::ECString;
 
 typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintPointer;
+
 typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer;
+
 typedef Multithreading::SynchSafePointer<GraphicsStructures::Mesh> MeshPointer;
+
 typedef VfxManager::KeptEffect VisualEffectEntry;
+
 typedef GraphicsStructures::EmitterAttachmentShape AttachmentShape;
+
 typedef GraphicsStructures::ExportValue ExportValue;
 
 // The executable calls these VC8 vector members out of line.
 template <> std::vector<Graphics::MaterialTextureDeclaration>::~vector();
+
 template <>
 std::vector<Graphics::MaterialTextureDeclaration> &std::vector<Graphics::MaterialTextureDeclaration>::operator=(
     const std::vector<Graphics::MaterialTextureDeclaration> &other);
+
 template <> std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator first, iterator last);
 
 namespace ECBase
@@ -70,12 +89,61 @@ __forceinline void ECDynArrayCopyAssign(ECDynArray<Math::VectorUA4f> &dst, const
 {
     dst.Assign(src);
 }
+
 } // namespace ECBase
+
+#include "Graphics/MaterialShaderManager.h"
+#include "Graphics.h"
+#include "Graphics/MaterialPixelShader.h"
+#include "Graphics/MaterialVertexShader.h"
+#include "Resources.h"
+#include "WorldDatabase.h"
+#pragma hdrstop
+
+typedef ECBase::ECDynArray<ShaderPointer> ShaderArray;
+
+template <> ShaderPointer &ShaderPointer::operator=(const ShaderPointer &other)
+{
+    if (target != other.target)
+    {
+        if (target != 0)
+        {
+            static_cast<Graphics::MaterialVertexShader *>(target)->RemoveHolder(reinterpret_cast<unsigned int>(this),
+                                                                                weak);
+        }
+        target = other.target;
+        // Writing weak through a reference keeps LoadPixelShader/LoadVertexShader's
+        // `existing` argument in its stack slot, as in the exe. This body is 83 bytes;
+        // the exe's (folded into 0x004D74A0) is 80: a plain `weak = other.weak` gives
+        // those 80, but then both loaders hold `existing` in ebp and differ.
+        bool &weakFlag = weak;
+        weakFlag = other.weak;
+        if (target != 0)
+        {
+            static_cast<Graphics::MaterialVertexShader *>(target)->AddHolder(this, weak);
+        }
+    }
+    return *this;
+}
+
+extern const unsigned int DAT_00AF046C;
+
+static __forceinline ShaderPointer &ShaderAtOrDefault(ShaderArray &shaders, unsigned index, ShaderPointer &fallback)
+{
+    if (index < shaders.InlineSize())
+    {
+        return shaders.CheckedAt(index);
+    }
+    return fallback;
+}
+
+extern bool g_forceSimplePixelShader;
 
 // FUNCTION: 0x004F3720 ECBase::ECDynArray<Math::VectorUA4f>::ECDynArray
 template ECBase::ECDynArray<Math::VectorUA4f>::ECDynArray(const ECDynArray &);
 
 // From src/Core/0x004F3BA0_Core_VectorClear.cpp
+
 namespace Core
 {
 template <class T> struct VecOwner : public std::vector<T>
@@ -103,7 +171,9 @@ struct Elem8
     int a;
     int b;
 };
+
 template struct VecOwner<Elem8>;
+
 } // namespace Core
 
 // FUNCTION: 0x004F3CE0 ECBase::ECDynArray<Math::VectorUA4f>::operator=
@@ -111,6 +181,64 @@ template ECBase::ECDynArray<Math::VectorUA4f> &ECBase::ECDynArray<Math::VectorUA
 
 // FUNCTION: 0x004FA180 ECBase::ECDynArray<Multithreading::SynchSafePointer<void>* >::Back
 template Multithreading::SynchSafePointer<void> *&ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *>::Back();
+
+// FUNCTION: 0x004FD470
+void Graphics::MaterialShaderManager::GetMemoryFootprint(int *total, int *video)
+{
+    *total = 0;
+    *video = 0;
+    *total += sizeof(*this);
+    *total += s_vertexShaderExtension.size() * sizeof(wchar_t);
+    *total += s_pixelShaderExtension.size() * sizeof(wchar_t);
+
+    unsigned count = vertexShaders.InlineSize();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ShaderPointer *shader;
+        if (i < vertexShaders.InlineSize())
+        {
+            shader = &vertexShaders.RawFirst()[i];
+            _ReadWriteBarrier();
+        }
+        else
+        {
+            shader = &s_defaultVertexShader;
+        }
+        if (shader->IsValid())
+        {
+            int shaderTotal, shaderVideo;
+            shader->Get()->GetMemoryFootprint(&shaderTotal, &shaderVideo);
+            *total += shaderTotal;
+            *video += shaderVideo;
+        }
+    }
+
+    count = pixelShaders.InlineSize();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ShaderPointer *shader;
+        if (i < pixelShaders.InlineSize())
+        {
+            shader = &pixelShaders.RawFirst()[i];
+        }
+        else
+        {
+            shader = &s_defaultPixelShader;
+        }
+        if (shader->IsValid())
+        {
+            int shaderTotal, shaderVideo;
+            shader->Get()->GetMemoryFootprint(&shaderTotal, &shaderVideo);
+            *total += shaderTotal;
+            *video += shaderVideo;
+        }
+    }
+}
+
+// FUNCTION: 0x004FD650
+Graphics::MaterialShaderManager::~MaterialShaderManager()
+{
+}
 
 // FUNCTION: 0x004FD940
 template <> inline __declspec(noinline) void ECBase::ECDynArray<ShaderPointer>::RemoveAt(unsigned int index)
@@ -120,11 +248,202 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<ShaderPointer>::
         erase(begin() + index, begin() + index + 1);
     }
 }
+
+// FUNCTION: 0x004FDA20
+void Graphics::MaterialShaderManager::PurgeReleased()
+{
+    ShaderArray *shaders = &pixelShaders;
+    unsigned count = shaders->InlineSize();
+    _ReadWriteBarrier();
+    while (count != 0)
+    {
+        --count;
+        ShaderPointer &shader = ShaderAtOrDefault(*shaders, count, s_defaultPixelShader);
+        if (!shader.IsValid())
+        {
+            shaders->RemoveAt(count);
+        }
+    }
+
+    shaders = &vertexShaders;
+    count = shaders->InlineSize();
+    _ReadWriteBarrier();
+    while (count != 0)
+    {
+        --count;
+        ShaderPointer &shader = ShaderAtOrDefault(*shaders, count, s_defaultVertexShader);
+        if (!shader.IsValid())
+        {
+            shaders->RemoveAt(count);
+        }
+    }
+}
+
 extern __declspec(selectany) void (ECBase::ECDynArray<ShaderPointer>::*const g_emit_ShaderPointer_RemoveAt)(
     unsigned int) = &ECBase::ECDynArray<ShaderPointer>::RemoveAt;
 
 // FUNCTION: 0x004FDFB0 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialShader> >::ECDynArray
 template ECBase::ECDynArray<ShaderPointer>::ECDynArray(unsigned int);
+
+// FUNCTION: 0x004FE020
+Graphics::MaterialShaderManager::MaterialShaderManager() : vertexShaders(0), pixelShaders(0)
+{
+}
+
+// FUNCTION: 0x004FE090
+Graphics::MaterialShaderManager *Graphics::MaterialShaderManager::Get()
+{
+    static Graphics::MaterialShaderManager s_instance;
+    return &s_instance;
+}
+
+// FUNCTION: 0x004FE100
+void Graphics::MaterialShaderManager::AddVertexShader(ShaderPointer shader)
+{
+    ShaderArray *shaders = &vertexShaders;
+    shaders->push_back(shader);
+    unsigned index = shaders->InlineSize() - 1;
+    ShaderAtOrDefault(*shaders, index, s_defaultVertexShader).MakeWeak();
+}
+
+// FUNCTION: 0x004FE1A0
+void Graphics::MaterialShaderManager::AddPixelShader(ShaderPointer shader)
+{
+    ShaderArray *shaders = &pixelShaders;
+    shaders->push_back(shader);
+    unsigned index = shaders->InlineSize() - 1;
+    ShaderAtOrDefault(*shaders, index, s_defaultPixelShader).MakeWeak();
+}
+
+// FUNCTION: 0x004FE240
+ShaderPointer Graphics::MaterialShaderManager::LoadPixelShader(const ECBase::ECString &name,
+                                                               const ShaderPointer *existing)
+{
+    ECBase::ECString fileName(name);
+    fileName.append(s_pixelShaderExtension);
+    Multithreading::SynchSafePointer<MaterialShader> result(0);
+    if (fileName.size() > 0x20 || !Graphics::IsValidResourceName(fileName))
+    {
+        fileName.Assign(L"DefaultPixelShader.psh.fxo");
+    }
+    Resources res = Resources::Find(fileName, DAT_00AF046C);
+    if (res.resource != 0)
+    {
+        if (existing != 0)
+        {
+            result = *existing;
+        }
+        else
+        {
+            result = new MaterialPixelShader(&name);
+            AddPixelShader(result);
+        }
+        static_cast<MaterialPixelShader *>(result.Get())->Create(res);
+    }
+    result.MakeStrong();
+    return result;
+}
+
+// The vertex loader copies the lookup result before the temporary is released.
+static __forceinline const Resources &ResourceReference(const Resources &resource)
+{
+    return resource;
+}
+
+// FUNCTION: 0x004FE3D0
+ShaderPointer Graphics::MaterialShaderManager::LoadVertexShader(const ECBase::ECString &name,
+                                                                const ShaderPointer *existing)
+{
+    ECBase::ECString fileName(name);
+    fileName.append(s_vertexShaderExtension);
+    ShaderPointer result(0);
+    if (fileName.size() > 0x20 || !Graphics::IsValidResourceName(fileName))
+    {
+        fileName.Assign(L"DefaultVertexShader.vsh.fxo");
+    }
+    WorldDatabase::Get();
+    Resources resource(ResourceReference(Resources::Find(fileName, DAT_00AF046C)));
+    if (resource.resource != 0)
+    {
+        if (existing != 0)
+        {
+            result = *existing;
+        }
+        else
+        {
+            result = new MaterialVertexShader(&name);
+            AddVertexShader(result);
+        }
+        static_cast<MaterialVertexShader *>(result.Get())->Create(resource);
+    }
+    return result;
+}
+
+// FUNCTION: 0x004FE580
+void Graphics::MaterialShaderManager::ReloadPixelShaders()
+{
+    unsigned count = pixelShaders.InlineSize();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ShaderPointer &shader = ShaderAtOrDefault(pixelShaders, i, s_defaultPixelShader);
+        if (shader.IsValid())
+        {
+            __declspec(align(8)) ShaderPointer reloaded = LoadPixelShader(*shader.Get()->GetName(), &shader);
+        }
+    }
+}
+
+// FUNCTION: 0x004FE600
+void Graphics::MaterialShaderManager::ReloadVertexShaders()
+{
+    unsigned count = vertexShaders.InlineSize();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ShaderPointer &shader = ShaderAtOrDefault(vertexShaders, i, s_defaultVertexShader);
+        if (shader.IsValid())
+        {
+            __declspec(align(8)) ShaderPointer reloaded = LoadVertexShader(*shader.Get()->GetName(), &shader);
+        }
+    }
+}
+
+// FUNCTION: 0x004FE680
+ShaderPointer Graphics::MaterialShaderManager::GetPixelShader(const ECBase::ECString &name)
+{
+    ECBase::ECString local(name);
+    if (g_forceSimplePixelShader == 1)
+        local.Assign(L"SimplePixelShader.psh");
+
+    unsigned count = pixelShaders.InlineSize();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ShaderPointer &shader = ShaderAtOrDefault(pixelShaders, i, s_defaultPixelShader);
+        if (shader.IsValid() && shader.Get()->GetName()->EqualsNoCase(local))
+        {
+            ShaderPointer result(shader);
+            result.MakeStrong();
+            return result;
+        }
+    }
+    return LoadPixelShader(local, 0);
+}
+
+// FUNCTION: 0x004FE7F0
+ShaderPointer Graphics::MaterialShaderManager::GetVertexShader(const ECBase::ECString &shaderName)
+{
+    unsigned count = vertexShaders.InlineSize();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        ShaderPointer &shader = ShaderAtOrDefault(vertexShaders, i, s_defaultVertexShader);
+        if (shader.IsValid() && shader.Get()->GetName()->EqualsNoCase(shaderName))
+        {
+            ShaderPointer result(shader);
+            result.MakeStrong();
+            return result;
+        }
+    }
+    return LoadVertexShader(shaderName, 0);
+}
 
 // FUNCTION: 0x00500A30 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration >::operator=
 template ECBase::ECDynArray<Graphics::MaterialTextureDeclaration> &ECBase::ECDynArray<
@@ -172,6 +491,7 @@ inline __declspec(noinline) void ECBase::ECDynArray<GraphicsStructures::SpeedTre
         resize(0, 0);
     }
 }
+
 extern __declspec(selectany) void (
     ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::*const g_emit_ModelGroupPtr_DeleteAll)(
     bool) = &ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::DeleteAll;
@@ -252,6 +572,7 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<float>::Clear(bo
         resize(0);
     }
 }
+
 extern __declspec(selectany) void (ECBase::ECDynArray<float>::*const g_emit_Float_Clear)(bool) =
     &ECBase::ECDynArray<float>::Clear;
 
@@ -263,6 +584,7 @@ template <> inline __declspec(noinline) void ECBase::ECDynArray<BlueprintPointer
 {
     this->erase(this->begin(), this->end());
 }
+
 extern __declspec(selectany) void (ECBase::ECDynArray<BlueprintPointer>::*const g_emit_BlueprintPointer_Clear0)() =
     &ECBase::ECDynArray<BlueprintPointer>::Clear;
 
@@ -277,6 +599,7 @@ inline __declspec(noinline) ECBase::ECDynArray<BlueprintPointer> &ECBase::ECDynA
     std::vector<BlueprintPointer>::operator=(other);
     return *this;
 }
+
 extern __declspec(selectany) ECBase::ECDynArray<BlueprintPointer> &(
     ECBase::ECDynArray<BlueprintPointer>::*const g_emit_BlueprintPointer_Assign)(
     const ECBase::ECDynArray<BlueprintPointer> &) = &ECBase::ECDynArray<BlueprintPointer>::Assign;
@@ -291,6 +614,7 @@ inline __declspec(noinline) Math::Vector4f &GraphicsStructures::Array<Math::Vect
 {
     return data[index];
 }
+
 extern __declspec(selectany) Math::Vector4f &(
     GraphicsStructures::Array<Math::Vector4f>::*const g_emit_ArrayVector4f_Index)(unsigned int) =
     &GraphicsStructures::Array<Math::Vector4f>::operator[];
@@ -330,6 +654,7 @@ inline __declspec(noinline) void ECBase::ECDynArray<Multithreading::SynchSafePoi
         erase(begin() + index, begin() + index + 1);
     }
 }
+
 extern __declspec(selectany) void (
     ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::*const g_emit_MaterialPtr_RemoveAt)(
     unsigned int) = &ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::RemoveAt;
@@ -343,6 +668,7 @@ inline __declspec(noinline) void ECBase::ECDynArray<
         erase(begin() + index, begin() + index + 1);
     }
 }
+
 extern
     __declspec(selectany) void (ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> >::*const
                                     g_emit_MaterialStatePtr_RemoveAt)(unsigned int) =
