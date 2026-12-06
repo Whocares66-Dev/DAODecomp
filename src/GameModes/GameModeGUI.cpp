@@ -443,19 +443,19 @@ GameModeGUI::~GameModeGUI()
 }
 
 // FUNCTION: 0x00718700
-Messages::ClassInfo *GameModeGUI::GetClassInfo()
+inline Messages::ClassInfo *GameModeGUI::GetClassInfo()
 {
     return StaticClassInfo();
 }
 
 // FUNCTION: 0x00718730
-bool GameModeGUI::IsFinished()
+inline bool GameModeGUI::IsFinished()
 {
     return closeSceneCompletely.Get();
 }
 
 // FUNCTION: 0x00718740
-bool GameModeGUI::IsInterruptible()
+inline bool GameModeGUI::IsInterruptible()
 {
     return !closeSceneCompletely.Get();
 }
@@ -469,7 +469,7 @@ GameModeGUI::GameModeGUI(const GameModeGUI &other) : GameMode(other), closeScene
 }
 
 // FUNCTION: 0x007187D0
-void GameModeGUI::Enter()
+inline void GameModeGUI::Enter()
 {
     closeSceneCompletely.Set(false);
     popFullScreensOnLeave = 1;
@@ -486,7 +486,7 @@ void GameModeGUI::Enter()
 }
 
 // FUNCTION: 0x007188C0
-void GameModeGUI::Leave(int arg)
+inline void GameModeGUI::Leave(int arg)
 {
     DeactivateInputMode(0, L"GameModeGUI");
     if (popFullScreensOnLeave)
@@ -519,7 +519,7 @@ template <> inline GuiFindAbilityChainsHandler::MemberFunctionMessageHandler()
 }
 
 // FUNCTION: 0x007189D0
-void GameModeGUI::RegisterHandler_FindAbilityChainsMessage()
+inline void GameModeGUI::RegisterHandler_FindAbilityChainsMessage()
 {
     GuiFindAbilityChainsHandler *h = new GuiFindAbilityChainsHandler();
     if ((FindAbilityChainsMessage::GetType::s_guard & 1) == 0)
@@ -544,7 +544,7 @@ template <> inline Handler_0x00718A60::MemberFunctionMessageHandler()
 }
 
 // FUNCTION: 0x00718A60
-void GameModeGUI::RegisterHandler_AreaTransitionMessage()
+inline void GameModeGUI::RegisterHandler_AreaTransitionMessage()
 {
     Handler_0x00718A60 *h = new Handler_0x00718A60();
     if ((AreaTransitionMessage::GetType::s_guard & 1) == 0)
@@ -570,7 +570,7 @@ template <> inline Handler_0x00718AF0::MemberFunctionMessageHandler()
 }
 
 // FUNCTION: 0x00718AF0
-void GameModeGUI::RegisterHandler_ExitToStartMenuMessage()
+inline void GameModeGUI::RegisterHandler_ExitToStartMenuMessage()
 {
     Handler_0x00718AF0 *h = new Handler_0x00718AF0();
     if ((ExitToStartMenuMessage::GetType::s_guard & 1) == 0)
@@ -595,7 +595,7 @@ template <> inline Handler_0x00718B80::MemberFunctionMessageHandler()
 }
 
 // FUNCTION: 0x00718B80
-void GameModeGUI::RegisterHandler_PerformAbilityMessage()
+inline void GameModeGUI::RegisterHandler_PerformAbilityMessage()
 {
     Handler_0x00718B80 *h = new Handler_0x00718B80();
     if ((PerformAbilityMessage::GetType::s_guard & 1) == 0)
@@ -620,7 +620,7 @@ template <> inline Handler_0x00718C10::MemberFunctionMessageHandler()
 }
 
 // FUNCTION: 0x00718C10
-void GameModeGUI::RegisterHandler_GiftItemMessage()
+inline void GameModeGUI::RegisterHandler_GiftItemMessage()
 {
     Handler_0x00718C10 *h = new Handler_0x00718C10();
     if ((GiftItemMessage::GetType::s_guard & 1) == 0)
@@ -646,7 +646,7 @@ template <> inline Handler_0x00718CA0::MemberFunctionMessageHandler()
 }
 
 // FUNCTION: 0x00718CA0
-void GameModeGUI::RegisterHandler_ShowAllGuiLabelsMessage()
+inline void GameModeGUI::RegisterHandler_ShowAllGuiLabelsMessage()
 {
     Handler_0x00718CA0 *h = new Handler_0x00718CA0();
     if ((ShowAllGuiLabelsMessage::GetType::s_guard & 1) == 0)
@@ -672,7 +672,7 @@ template <> inline Handler_0x00718D30::MemberFunctionMessageHandler()
 }
 
 // FUNCTION: 0x00718D30
-void GameModeGUI::RegisterHandler_ShowPartyPickerMessage()
+inline void GameModeGUI::RegisterHandler_ShowPartyPickerMessage()
 {
     Handler_0x00718D30 *h = new Handler_0x00718D30();
     if ((ShowPartyPickerMessage::GetType::s_guard & 1) == 0)
@@ -695,7 +695,7 @@ SmartData::SmartObject *GameModeGUI::Clone()
 }
 
 // FUNCTION: 0x00718E50
-void GameModeGUI::RegisterMessageHandlers()
+inline void GameModeGUI::RegisterMessageHandlers()
 {
     GameModeGUI *self = (GameModeGUI *)MessageRegistry::Get();
     self->RegisterHandler_FindAbilityChainsMessage();
@@ -714,7 +714,7 @@ void GameModeGUI::RegisterMessageHandlers()
 }
 
 // FUNCTION: 0x00718EB0
-void GameModeGUI::RegisterClass()
+inline void GameModeGUI::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {

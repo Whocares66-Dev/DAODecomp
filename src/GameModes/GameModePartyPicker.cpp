@@ -1891,7 +1891,7 @@ MapWithDescriptor DAT_00c37564((LocString()));
 
 // FUNCTION: 0x0076A270
 template <>
-void *SmartData::ArrayMemberIteratorImpl<
+inline void *SmartData::ArrayMemberIteratorImpl<
     ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> > >::GetValue()
 {
     return (void *)&(*container)[index];
@@ -1910,7 +1910,7 @@ void *SmartData::ArrayMemberIteratorImpl<
 // FUNCTION: 0x0076C620 SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
 
 template <>
-bool SmartData::ArrayMemberIteratorImpl<
+inline bool SmartData::ArrayMemberIteratorImpl<
     ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> > >::IsValid()
 {
     return index >= 0 && index < (int)container->size();
