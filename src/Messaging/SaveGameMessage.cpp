@@ -1,6 +1,12 @@
 #include "PCH/GUIPCH.h"
 #include "SaveGameMessage.h"
 
+// File-scope constants in .rdata (0x00B00080..0x00B00093) immediately preceding SaveGameMessage's vftable.
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const unsigned __int64 kSaveGameBudgetHighUs = 200000ULL; // 0x00B00080
+extern const unsigned __int64 kSaveGameBudgetLowUs = 50000ULL;   // 0x00B00088
+extern const float kSaveGameMathPi = 3.1415927f;                 // 0x00B00090
+
 Messages::ClassInfo SaveGameMessage::s_classInfo = {-1, 0};
 unsigned int SaveGameMessage::GetType::s_guard;
 

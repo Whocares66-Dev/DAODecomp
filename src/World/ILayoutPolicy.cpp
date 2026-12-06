@@ -4,6 +4,12 @@
 #include "CCameraFixedPolicy.h"
 #include "EC/IndoorStreamPolicy.h"
 
+// File-scope math constants in .rdata (0x00AFFE44..0x00AFFE4F) immediately preceding ILayoutPolicy's vftable.
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kLayoutPolicyEpsilon = 0.000001f; // 0x00AFFE44
+extern const float kLayoutPolicyZero = 0.0f;         // 0x00AFFE48
+extern const float kLayoutPolicyPi = 3.1415927f;     // 0x00AFFE4C
+
 static __forceinline CFixedPolicy *CreateFixedPolicy(int value)
 {
     CFixedPolicy *policy = new CFixedPolicy;

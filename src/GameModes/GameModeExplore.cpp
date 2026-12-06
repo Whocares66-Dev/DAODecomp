@@ -2,6 +2,12 @@
 
 #include "PCH/GamePCH.h"
 
+// GameModeExplore tuning constants in .rdata (0x00B1614C..0x00B16157; 0x00B16148 is s_cursorUpdateSeconds).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kExploreColorFadeHoldSeconds = 2.0f;      // 0x00B1614C
+extern const float kExploreColorFadeDurationSeconds = 2.0f;  // 0x00B16150
+extern const float kExplorePostCutsceneFilterSeconds = 2.0f; // 0x00B16154 (Enter, Update)
+
 template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int);
 template <> void ECBase::ECDynArray<unsigned int>::Clear(bool);
 template <> void std::vector<unsigned int>::push_back(const unsigned int &);
@@ -2998,7 +3004,7 @@ void GameModeExplore::Enter()
     }
     if (prev == 4 || prev == 5)
     {
-        s_postCutsceneInputFilterTimer = 2.0f;
+        s_postCutsceneInputFilterTimer = kExplorePostCutsceneFilterSeconds;
     }
     if (s_postCutsceneInputFilterTimer > 0.0f)
     {
@@ -5044,7 +5050,8 @@ void GameModeExplore::Update(float dt)
     pickTimer = pickTimer - dt;
     if (pickTimer < zero || g_abilityTargeting.attr.Get() != 0)
     {
-        pickTimer = 0.06666667f;
+        static const float s_cursorUpdateSeconds = 0.06666667f;
+        pickTimer = s_cursorUpdateSeconds;
         UpdateCursor();
         UpdateHighlightedObject();
     }
@@ -5078,7 +5085,7 @@ void GameModeExplore::Update(float dt)
         }
         float v = colorFadeTimer + dt;
         colorFadeTimer = v;
-        if (v >= 2.0f)
+        if (v >= kExplorePostCutsceneFilterSeconds)
         {
             v = (float)(colorFadeStart - (v - 2.0) * 0.5);
             if (v < 0.0f)

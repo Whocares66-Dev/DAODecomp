@@ -96,12 +96,17 @@ __declspec(noinline) inline void Core::PointerArray::Free() throw()
     count = 0;
 }
 
+// MeleeRing tuning constants in .rdata (0x00B230F4 and 0x00B23120; 0x00B230F8 is s_placesPerRing below).
+// External linkage keeps the non-COMDAT .rdata constants intact as in DAOrigins.exe.
+extern const float kMeleeRingRadiusPad = 0.1f;      // 0x00B230F4
+extern const float kMeleeRingMinRadius = 0.000001f; // 0x00B23120
+
 // From src/Game/0x007CACE0_MeleeRing_ClampRadius.cpp
 // FUNCTION: 0x007CACE0
 void MeleeRing::ClampRadius()
 {
-    if (radius < 0.000001f)
-        radius = 0.000001f;
+    if (radius < kMeleeRingMinRadius)
+        radius = kMeleeRingMinRadius;
 }
 
 // From src/Game/0x007CAD00_MeleeRing_ValidateCountIndex.cpp
@@ -1145,7 +1150,7 @@ void MeleeRing::MarkPerceivedBody(unsigned int id, const Math::Vector4f &positio
     q.x = p.x;
     q.y = p.y;
     q.z = p.z;
-    if (dist < this->radius && (float)(d.x * d.x + d.y * d.y + d.z * d.z) > 0.000001f)
+    if (dist < this->radius && (float)(d.x * d.x + d.y * d.y + d.z * d.z) > kMeleeRingMinRadius)
     {
         float r = this->radius;
 
