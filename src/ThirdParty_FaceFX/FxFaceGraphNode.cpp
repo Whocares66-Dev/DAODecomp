@@ -46,15 +46,6 @@ extern FxClass *g_fxNamedObjectClass;
 
 FxClass *g_fxFaceGraphNodeClass;
 
-// FUNCTION: 0x00A13DB0
-FxClass *FxFaceGraphNode::ConstructClassDesc()
-{
-    return new FxClass("FxFaceGraphNode", 2,
-                       g_fxNamedObjectClass ? g_fxNamedObjectClass
-                                            : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
-                       sizeof(FxFaceGraphNode), ReturnNullObject);
-}
-
 // FUNCTION: 0x00A13E40
 void FxFaceGraphNode::SetMin(float value)
 {
@@ -328,15 +319,15 @@ template <> FxArchive &FxArray<FxFaceGraphNodeUserProperty>::Serialize(FxArchive
     return arc;
 }
 
+// FUNCTION: 0x00A14670
+template <> inline FxArray<FxFaceGraphNodeUserProperty>::~FxArray()
+{
+}
+
 // FUNCTION: 0x00A14660
 template <> inline FxArray<FxFaceGraphNodeLink>::~FxArray()
 {
     Clear();
-}
-
-// FUNCTION: 0x00A14670
-template <> inline FxArray<FxFaceGraphNodeUserProperty>::~FxArray()
-{
 }
 
 // FUNCTION: 0x00A14680
@@ -360,6 +351,15 @@ void FxFaceGraphNode::vf04()
     if (!type)
         g_fxFaceGraphNodeClass = type = FxFaceGraphNode::ConstructClassDesc();
     type->GetCurrentVersion();
+}
+
+// FUNCTION: 0x00A13DB0
+FxClass *FxFaceGraphNode::ConstructClassDesc()
+{
+    return new FxClass("FxFaceGraphNode", 2,
+                       g_fxNamedObjectClass ? g_fxNamedObjectClass
+                                            : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
+                       sizeof(FxFaceGraphNode), ReturnNullObject);
 }
 
 // FUNCTION: 0x00A14750

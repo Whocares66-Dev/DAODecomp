@@ -1,13 +1,14 @@
-// The original translation unit of the object 0x00A45CD0..0x00A461A0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of the SearchEnvironment GetSuccessors/SetRouteMask functions (0x00A45CD0..0x00A46590).
 
 #include "PCH/AIPCH.h"
 #define PATHFINDING_MAP_ABSTRACTION_SEARCH_ENVIRONMENT_IMPLEMENTATION
 #include "Pathfinding/MapAbstraction.h"
 #include "Pathfinding/MapAbstractionSearchEnvironment.h"
 #include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"
+#include "Pathfinding/MapSearchEnvironment.h"
 #include "Pathfinding/World.h"
 #include <deque>
+#include <vector>
 
 void __cdecl _invalid_parameter_noinfo();
 
@@ -38,7 +39,6 @@ struct RouteVectorAccess : std::vector<unsigned int>
 
 } // namespace Pathfinding
 
-// From src/AI/0x00A45CD0_Pathfinding_MapAbstraction_HasSecondLevel.cpp
 // FUNCTION: 0x00A45CD0
 int Pathfinding::MapAbstraction::HasSecondLevel()
 {
@@ -55,8 +55,6 @@ int Pathfinding::MapAbstraction::HasSecondLevel()
     return (size != blockRows * blockColumns) ? 1 : 0;
 }
 
-// From
-// src/AI/0x00A45D10_Pathfinding_MapSuperAbstractionSearchEnvironment_GetSuccessors.cpp
 // FUNCTION: 0x00A45D10
 void Pathfinding::MapSuperAbstractionSearchEnvironment::GetSuccessors(unsigned int node, void *outNodes)
 {
@@ -72,8 +70,6 @@ void Pathfinding::MapSuperAbstractionSearchEnvironment::GetSuccessors(unsigned i
     }
 }
 
-// From
-// src/AI/0x00A45E40_Pathfinding_MapAbstractionSearchEnvironment_MapAbstractionSearchEnvironment.cpp
 // FUNCTION: 0x00A45E40
 Pathfinding::MapAbstractionSearchEnvironment::MapAbstractionSearchEnvironment(void *abstraction, void *grid)
     : abstraction(static_cast<MapAbstraction *>(abstraction)), grid(static_cast<Grid *>(grid))
@@ -89,15 +85,11 @@ class __declspec(novtable) MapAbstractionSearchEnvironment;
 
 }
 
-// From
-// src/AI/0x00A45EA0_Pathfinding_MapAbstractionSearchEnvironment_MapAbstractionSearchEnvironment.cpp
 // FUNCTION: 0x00A45EA0
 Pathfinding::MapAbstractionSearchEnvironment::~MapAbstractionSearchEnvironment()
 {
 }
 
-// From
-// src/AI/0x00A45F20_Pathfinding_MapAbstractionSearchEnvironment_GetSuccessors.cpp
 // FUNCTION: 0x00A45F20
 void Pathfinding::MapAbstractionSearchEnvironment::GetSuccessors(unsigned int node, void *outNodes)
 {
@@ -122,5 +114,111 @@ void Pathfinding::MapAbstractionSearchEnvironment::GetSuccessors(unsigned int no
             node = (cand[i].first << 16) | cand[i].second;
             out->push_back(node);
         }
+    }
+}
+
+// FUNCTION: 0x00A461A0
+void Pathfinding::MapSearchEnvironment::GetSuccessors(unsigned node, void *outNodes)
+{
+
+    std::vector<unsigned> *out = (std::vector<unsigned> *)outNodes;
+    int col = node >> 16;
+    int row = node & 65535;
+    int toRow, toCol;
+    bool east = false, west = false, south = false, eastDoor = false, westDoor = false, southDoor = false,
+         northDoor = false;
+    toRow = row;
+    toCol = col + 1;
+    if (((Grid *)field_0xC)->CanStep(row, col, toRow, toCol) &&
+        (!field_0x4 || !((Grid *)field_0xC)->CellRingCounter(toRow, toCol)))
+    {
+        east = true;
+        node = ((col + 1) << 16) | row;
+        out->push_back(node);
+        if (((Grid *)field_0xC)->CellKind(toRow, toCol) == 7)
+            eastDoor = true;
+    }
+    toRow = row;
+    toCol = col - 1;
+    if (((Grid *)field_0xC)->CanStep(row, col, toRow, toCol) &&
+        (!field_0x4 || !((Grid *)field_0xC)->CellRingCounter(toRow, toCol)))
+    {
+        west = true;
+        node = ((col - 1) << 16) | row;
+        out->push_back(node);
+        if (((Grid *)field_0xC)->CellKind(toRow, toCol) == 7)
+            westDoor = true;
+    }
+    toRow = row + 1;
+    toCol = col;
+    if (((Grid *)field_0xC)->CanStep(row, col, toRow, toCol) &&
+        (!field_0x4 || !((Grid *)field_0xC)->CellRingCounter(toRow, toCol)))
+    {
+        node = (col << 16) | (row + 1);
+        south = true;
+        out->push_back(node);
+        if (((Grid *)field_0xC)->CellKind(toRow, toCol) == 7)
+            southDoor = true;
+    }
+    toRow = row - 1;
+    toCol = col;
+    if (((Grid *)field_0xC)->CanStep(row, col, toRow, toCol) &&
+        (!field_0x4 || !((Grid *)field_0xC)->CellRingCounter(toRow, toCol)))
+    {
+        node = (col << 16) | (row - 1);
+        out->push_back(node);
+        if (((Grid *)field_0xC)->CellKind(row - 1, col) == 7)
+            northDoor = true;
+        toRow = row - 1;
+        toCol = col - 1;
+        if (west && !northDoor && !westDoor && ((Grid *)field_0xC)->CanStep(row, col, toRow, toCol) &&
+            (!field_0x4 || !((Grid *)field_0xC)->CellRingCounter(toRow, toCol)))
+        {
+            node = ((col - 1) << 16) | (row - 1);
+            out->push_back(node);
+        }
+        toRow = row - 1;
+        toCol = col + 1;
+        if (east && !northDoor && !eastDoor && ((Grid *)field_0xC)->CanStep(row, col, toRow, toCol) &&
+            (!field_0x4 || !((Grid *)field_0xC)->CellRingCounter(toRow, toCol)))
+        {
+            node = ((col + 1) << 16) | (row - 1);
+            out->push_back(node);
+        }
+    }
+    if (south)
+    {
+        toRow = row + 1;
+        toCol = col - 1;
+        if (west && !southDoor && !westDoor && ((Grid *)field_0xC)->CanStep(row, col, toRow, toCol) &&
+            (!field_0x4 || !((Grid *)field_0xC)->CellRingCounter(toRow, toCol)))
+        {
+            node = ((col - 1) << 16) | (row + 1);
+            out->push_back(node);
+        }
+        toRow = row + 1;
+        toCol = col + 1;
+        if (east && !southDoor && !eastDoor && ((Grid *)field_0xC)->CanStep(row, col, toRow, toCol) &&
+            (!field_0x4 || !((Grid *)field_0xC)->CellRingCounter(toRow, toCol)))
+        {
+            node = ((col + 1) << 16) | (row + 1);
+            out->push_back(node);
+        }
+    }
+}
+
+// FUNCTION: 0x00A464D0
+void Pathfinding::MapAbstractionSearchEnvironment::SetRouteMask(std::vector<unsigned int> *route)
+{
+    std::vector<unsigned int> *mask = &routeMask;
+    mask->resize(0, 0);
+    unsigned int words = abstraction->GetMaskWordCount();
+    mask->resize(words, 0);
+    for (unsigned int i = 0; i < route->size(); ++i)
+    {
+        unsigned short node = (unsigned short)(((RouteVectorAccess *)route)->At(i) >> 16);
+        unsigned int *p = &((RouteVectorAccess *)mask)->At(node);
+        unsigned int bit = 1u << (unsigned char)((RouteVectorAccess *)route)->At(i);
+        *p = *p | bit;
     }
 }

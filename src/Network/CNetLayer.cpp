@@ -108,6 +108,11 @@ extern const int kInvalidConnectionResult = -2;
 
 extern const unsigned int DAT_00B58E0C;
 
+// FUNCTION: 0x00A32DE0
+CNetLayerPlayerInfo::~CNetLayerPlayerInfo()
+{
+}
+
 // FUNCTION: 0x00A32E90
 int CNetLayer::Initialize(void *owner)
 {
@@ -1851,9 +1856,7 @@ CClientExoApp *CNetLayer::GetOwner()
 }
 
 // Built at startup (0x00AD47B0) right before CNetLayer::GetHostAddressPortString::s_text (0x00C4BE68).
-#pragma bss_seg(push, ".bss$nes")
-static ECBase::ECString s_netLayerEmptyString(L"");
-#pragma bss_seg(pop)
+ECBase::ECString s_netLayerEmptyString(L"");
 
 extern const int DAT_00B58E04;
 extern const int DAT_00B58E30;
@@ -1861,17 +1864,9 @@ extern const int DAT_00B58E34;
 
 int g_udpNetworkHandle = DAT_00B58E00;
 
-#pragma bss_seg(push, ".bss$nl1")
-static int DAT_00c4be8c = DAT_00B58E04;
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$nl2")
-static int DAT_00c4be90 = DAT_00B58E30;
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$nl3")
-static int DAT_00c4be94 = DAT_00B58E34;
-#pragma bss_seg(pop)
+int DAT_00c4be8c = DAT_00B58E04;
+int DAT_00c4be90 = DAT_00B58E30;
+int DAT_00c4be94 = DAT_00B58E34;
 
 // FUNCTION: 0x00AD47B0 `dynamic initializer for 's_netLayerEmptyString''
 // FUNCTION: 0x00AD47D0 `dynamic initializer for 'g_udpNetworkHandle''

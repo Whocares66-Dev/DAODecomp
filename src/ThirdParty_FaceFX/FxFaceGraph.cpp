@@ -8,7 +8,6 @@
 #include <intrin.h>
 #include <new>
 #include <string.h>
-#pragma hdrstop
 
 namespace OC3Ent
 {

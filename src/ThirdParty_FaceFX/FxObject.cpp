@@ -14,6 +14,18 @@ namespace Face
 
 FxClass *g_fxObjectClass;
 
+// FUNCTION: 0x00A12A50
+FxObject *FUN_00A12A50()
+{
+    return new FxObject;
+}
+
+// FUNCTION: 0x00A12A70
+FxClass *FxObject::ConstructClassDesc()
+{
+    return new FxClass("FxObject", 0, 0, sizeof(FxObject), FUN_00A12A50);
+}
+
 // FUNCTION: 0x00A12A00
 inline FxObject::FxObject()
 {
@@ -28,18 +40,6 @@ inline FxObject::~FxObject()
 void FxObject::Serialize(FxArchive &arc)
 {
     arc.SerializeClassVersion("FxObject", 0, 0);
-}
-
-// FUNCTION: 0x00A12A50
-FxObject *FUN_00A12A50()
-{
-    return new FxObject;
-}
-
-// FUNCTION: 0x00A12A70
-FxClass *FxObject::ConstructClassDesc()
-{
-    return new FxClass("FxObject", 0, 0, sizeof(FxObject), FUN_00A12A50);
 }
 
 // FUNCTION: 0x00A12AF0 OC3Ent::Face::FxObject::`scalar deleting destructor'

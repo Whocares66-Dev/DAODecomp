@@ -12,16 +12,6 @@ FxObject *CreateFxRefObject();
 
 FxClass *g_fxRefObjectClass;
 
-// FUNCTION: 0x00A17C00
-inline FxRefObject::FxRefObject() : referenceCount(0)
-{
-}
-
-// FUNCTION: 0x00A17C20
-inline FxRefObject::~FxRefObject()
-{
-}
-
 // FUNCTION: 0x00A17C30
 FxObject *CreateFxRefObject()
 {
@@ -34,6 +24,16 @@ FxClass *FxRefObject::ConstructClassDesc()
     return new FxClass("FxRefObject", 0,
                        g_fxObjectClass ? g_fxObjectClass : (g_fxObjectClass = FxObject::ConstructClassDesc()),
                        sizeof(FxRefObject), CreateFxRefObject);
+}
+
+// FUNCTION: 0x00A17C00
+inline FxRefObject::FxRefObject() : referenceCount(0)
+{
+}
+
+// FUNCTION: 0x00A17C20
+inline FxRefObject::~FxRefObject()
+{
 }
 
 // FUNCTION: 0x00A17D40 OC3Ent::Face::FxRefObject::`scalar deleting destructor'
