@@ -136,6 +136,36 @@ Math::Vector4f *CDataArrays::GetVector(unsigned int index)
         const_cast<Vector3 *>(&reinterpret_cast<const Vector3 &>(Vector3f::Zero())));
 }
 
+// FUNCTION: 0x00A59F60
+template <> GraphicsStructures::Array<Math::Vector4f>::Array(const Array &other)
+{
+    data = 0;
+    *this = other;
+}
+
+// FUNCTION: 0x00A59F80
+template <> GraphicsStructures::Array<Math::PointUA4f>::~Array()
+{
+    delete[] data;
+}
+
+// FUNCTION: 0x00A5A0B0
+template <>
+inline __declspec(noinline) void GraphicsStructures::Array<Math::PointUA4f>::PushBack(const Math::PointUA4f &value)
+{
+    if (size == capacity)
+    {
+        double grown = capacity != 0 ? (double)(float)capacity * 1.4140000343322754 : 16.0;
+        SetCapacity((unsigned int)grown);
+    }
+    Math::PointUA4f *dest = data + size;
+    ++size;
+    dest->x = value.x;
+    dest->y = value.y;
+    dest->z = value.z;
+    dest->w = value.w;
+}
+
 // FUNCTION: 0x00A5A220
 int CDataArrays::GetInteger(unsigned int index)
 {
@@ -286,6 +316,28 @@ int CDataArrays::Equals(const CDataArrays *other)
         }
     }
     return true;
+}
+
+// FUNCTION: 0x00A5A840
+template <> GraphicsStructures::Array<Math::PointUA4f>::Array(const Array &other)
+{
+    data = 0;
+    *this = other;
+}
+
+// Folded with GraphicsStructures::Array<Vector3f>::operator= (0x00A59E50).
+template <>
+GraphicsStructures::Array<Math::Vector4f> &GraphicsStructures::Array<Math::Vector4f>::operator=(const Array &other)
+{
+    size = other.size;
+    capacity = other.capacity;
+    if (data != 0)
+    {
+        delete[] data;
+    }
+    memcpy((void *)(data = reinterpret_cast<Math::Vector4f *>(new Vector3f[other.capacity])), other.data,
+           size * sizeof(*data));
+    return *this;
 }
 
 // From src/Resources/0x00A5A890_Gff4_BlockRef_SetListElementFloat.cpp
@@ -740,22 +792,6 @@ void CDataArrays::SetString(unsigned int index, const ECString *value)
 
 // Expose the out-of-line GraphicsStructures::Array::PushBack COMDAT bodies so
 // VC8's intra-TU escape analysis sees that `quat` and `vec` do not escape.
-template <>
-inline __declspec(noinline) void GraphicsStructures::Array<Math::PointUA4f>::PushBack(const Math::PointUA4f &value)
-{
-    if (size == capacity)
-    {
-        double grown = capacity != 0 ? (double)(float)capacity * 1.4140000343322754 : 16.0;
-        SetCapacity((unsigned int)grown);
-    }
-    Math::PointUA4f *dest = data + size;
-    ++size;
-    dest->x = value.x;
-    dest->y = value.y;
-    dest->z = value.z;
-    dest->w = value.w;
-}
-
 // Folded with GraphicsStructures::Array<Vector3f>::PushBack (0x00572830).
 template <>
 inline __declspec(noinline) void GraphicsStructures::Array<Math::Vector4f>::PushBack(const Math::Vector4f &value)

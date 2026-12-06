@@ -540,6 +540,9 @@ struct QuickbarSlots : QuickbarMap
 
 } // namespace
 
+// The out-of-line DeleteAll AbilityChains::Clear (0x0062DA80) calls on g_guiAbilityRecords.
+// FUNCTION: 0x0062B530 DeletingMap<unsigned int,Ability *>::DeleteAll
+
 // FUNCTION: 0x0062BFA0
 void CreatureAbilities::RemoveQuickslotsFor(int abilityId, ECString *itemTag)
 {

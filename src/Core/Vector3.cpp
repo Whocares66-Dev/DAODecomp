@@ -65,9 +65,3 @@ float *Vector3::FromAngle(float *out, float angle)
     out[2] = 0.0f;
     return out;
 }
-
-// FUNCTION: 0x0062EA50
-bool Vector3::IsZeroXYZ() const
-{
-    return !(x != 0.0f || y != 0.0f || z != 0.0f);
-}

@@ -1,7 +1,8 @@
-// The original translation unit of the object 0x0062EA80..0x0063BF60 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0062EA50..0x0063BF60 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "Math/Vector3.h"
 #include "CCParty.h"
 #include "MapWithDescriptor.h"
 #include "SmartData/Attribute.h"
@@ -514,6 +515,12 @@ struct InventoryFlagsLoadGuard
         g_inventoryFlags = saved;
     }
 };
+
+// FUNCTION: 0x0062EA50
+bool Vector3::IsZeroXYZ() const
+{
+    return !(x != 0.0f || y != 0.0f || z != 0.0f);
+}
 
 // Keep the constructor visible to Add so VC8 can discard its allocation cleanup.
 // FUNCTION: 0x0062EA80
