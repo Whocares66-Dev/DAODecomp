@@ -24,10 +24,14 @@ class CrustHookMap
     bool HasSameNodeCounts(const CrustHookMap &otherMap) const; // 0x00562E50
     bool AttachObject(Object *childObject);                     // 0x00562FE0
     void DetachObject(Object *childObject);                     // 0x00563270
-    void Tidy();                                                // 0x005633C0
-    void AddNode(void *node);                                   // 0x00563450
-    Hooks hooks;                                                // +0x00 (structs.csv: head +4, size +8, default +0x10)
-    Object *followedObject;                                     // +0x14 (AttachObject 0x00563039)
+    ~CrustHookMap();                                            // 0x005633C0
+    __forceinline void Tidy()
+    {
+        this->~CrustHookMap();
+    }
+    void AddNode(void *node); // 0x00563450
+    Hooks hooks;              // +0x00 (structs.csv: head +4, size +8, default +0x10)
+    Object *followedObject;   // +0x14 (AttachObject 0x00563039)
 };
 typedef char CrustHookMap_size_check[sizeof(CrustHookMap) == 0x18 ? 1 : -1];
 } // namespace GraphicsStructures

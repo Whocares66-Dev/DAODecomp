@@ -140,34 +140,13 @@ void GraphicsStructures::CrustHookMap::DetachObject(Object *childObject)
 
 typedef GraphicsStructures::CrustHookMap::Hooks::Tree NodeMap;
 
-namespace
-{
-struct DetachScope
-{
-    explicit DetachScope(GraphicsStructures::CrustHookMap *map) : owner(map)
-    {
-    }
-
-    ~DetachScope()
-    {
-        owner = 0;
-    }
-
-    GraphicsStructures::CrustHookMap *owner;
-};
-
-} // namespace
 // From src/Rendering/0x005633C0_GraphicsStructures_CrustHookMap_Tidy.cpp
 // FUNCTION: 0x005633C0
-void GraphicsStructures::CrustHookMap::Tidy()
+GraphicsStructures::CrustHookMap::~CrustHookMap()
 {
-    {
-        DetachScope scope(this);
-        if (followedObject)
-            DetachObject(followedObject);
-        hooks.ClearMapOfOwnedVectors();
-    }
-    hooks.entries.~NodeMap();
+    if (followedObject)
+        DetachObject(followedObject);
+    hooks.ClearMapOfOwnedVectors();
 }
 
 typedef NodeMap::_Mybase NodeTree;
