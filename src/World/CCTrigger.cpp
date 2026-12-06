@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00798DB0..0x0079B860 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00798DB0..0x0079BDA0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/WorldPCH.h"
@@ -844,4 +844,138 @@ void CCObject::ReleaseAnimation()
     {
         anim->Unload();
     }
+}
+
+int CCTriggerTrap::s_saveTemplate;
+
+// Identical body folded by /OPT:ICF into CCTriggerTrap::LoadFromStruct (0x0079A9B0).
+int CCTriggerAreaTransition::LoadFromStruct(void *saveStruct)
+{
+    if (*(int *)saveStruct != 0)
+    {
+        CCTrigger::LoadFromStruct(saveStruct);
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0079B840
+void CCTrigger::DefineSaveStruct(void *templ, void *registry)
+{
+    CCObject::SaveSchema_IdTagPosition(templ, (int)registry);
+    CCObject::SaveSchema_Orientation(templ, (int)registry);
+    CCObject::SaveSchema_TemplateResRef(templ, (int)registry);
+    CCObject::SaveSchema_Active(templ, (int)registry);
+    SaveSchema::AddObjectEventScriptField(templ, registry);
+    SaveSchema::AddCommandListAndActionQueueFields((Gff4::Template *)templ, registry);
+    CCObject::SaveSchema_ScriptVarTable(templ, (int)registry);
+    typedef void (Gff4::Template::*FieldMethod)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*SaveFieldMethod)(unsigned int, Gff4::FieldType);
+    SaveFieldMethod addField = reinterpret_cast<SaveFieldMethod>(static_cast<FieldMethod>(&Gff4::Template::AddField));
+    (((Gff4::Template *)templ)->*addField)(0x3ef0, Gff4::FieldType(5));
+    (((Gff4::Template *)templ)->*addField)(0x3ee5, Gff4::FieldType(0x8000000a));
+}
+
+// From src/World/0x0079B8B0_CCTriggerTrap_DefineSaveStruct.cpp
+// FUNCTION: 0x0079B8B0
+void CCTriggerTrap::DefineSaveStruct(void *templ, void *registry)
+{
+    CCTrigger::DefineSaveStruct(templ, registry);
+    Gff4::Template *t = (Gff4::Template *)templ;
+    typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
+    typedef void (Gff4::Template::*AddFieldArgumentMethod)(unsigned int, Gff4::FieldType);
+    AddFieldArgumentMethod addField =
+        reinterpret_cast<AddFieldArgumentMethod>(static_cast<AddFieldMethod>(&Gff4::Template::AddField));
+    (t->*addField)(0x3ee7, Gff4::FieldType(0));
+    (t->*addField)(0x3ee8, Gff4::FieldType(0));
+    (t->*addField)(0x3ee9, Gff4::FieldType(5));
+    (t->*addField)(0x3eea, Gff4::FieldType(5));
+    (t->*addField)(0x3eeb, Gff4::FieldType(5));
+}
+
+// From src/World/0x0079B930_CCTriggerAreaTransition_DefineSaveStruct.cpp
+// FUNCTION: 0x0079B930
+void __cdecl CCTriggerAreaTransition::DefineSaveStruct(void *templ, void *registry)
+{
+    CCTrigger::DefineSaveStruct(templ, registry);
+    static_cast<Gff4::Template *>(templ)->AddField(0x3eee, Gff4::FieldType(5));
+}
+
+// From src/Audio/0x0079B960_CCTriggerAudioReverb_DefineSaveStruct.cpp
+// FUNCTION: 0x0079B960
+void CCTriggerAudioReverb::DefineSaveStruct(void *templ, void *registry)
+{
+    CCTrigger::DefineSaveStruct(templ, registry);
+    ((Gff4::Template *)templ)->AddField(0x3eec, Gff4::FieldType(0xe));
+}
+
+// From src/Audio/0x0079B990_CCTriggerAudioMusicVolume_DefineSaveStruct.cpp
+// FUNCTION: 0x0079B990
+void __cdecl CCTriggerAudioMusicVolume::DefineSaveStruct(void *templ, void *registry)
+{
+    CCTrigger::DefineSaveStruct(templ, registry);
+    ((Gff4::Template *)templ)->AddField(0x3ef1, Gff4::FieldType(5));
+    ((Gff4::Template *)templ)->AddField(0x3ef2, Gff4::FieldType(5));
+    ((Gff4::Template *)templ)->AddField(0x3ef3, Gff4::FieldType(8));
+    ((Gff4::Template *)templ)->AddField(0x3ef4, Gff4::FieldType(8));
+}
+
+// FUNCTION: 0x0079BA00
+void __cdecl CCTriggerAudioVolume::DefineSaveStruct(void *templ, void *registry)
+{
+    CCTriggerAudioReverb::DefineSaveStruct(templ, registry);
+    ((Gff4::Template *)templ)->AddField(0x3eef, Gff4::FieldType(CCSoundObject::SaveTemplate(registry) | 0xc0000000));
+}
+
+// FUNCTION: 0x0079BA40
+void CCTrigger::RegisterSaveStruct(void *registry)
+{
+    Gff4::Template b(0x52475254);
+    DefineSaveStruct(&b, registry);
+    s_saveTemplate = ((Gff4::RootedFile *)registry)->AddTemplate(&b);
+}
+
+// From src/World/0x0079BAD0_CCTriggerTrap_RegisterSaveStruct.cpp
+// FUNCTION: 0x0079BAD0
+void CCTriggerTrap::RegisterSaveStruct(void *registry)
+{
+    Gff4::Template t(0x50545254);
+    DefineSaveStruct(&t, registry);
+    s_saveTemplate = ((Gff4::RootedFile *)registry)->AddTemplate(&t);
+}
+
+// From src/World/0x0079BB60_CCTriggerAreaTransition_RegisterSaveStruct.cpp
+// FUNCTION: 0x0079BB60
+void __cdecl CCTriggerAreaTransition::RegisterSaveStruct(void *registry)
+{
+    Gff4::Template fr(0x54415254);
+    CCTriggerAreaTransition::DefineSaveStruct(&fr, registry);
+    CCTriggerAreaTransition::s_saveTemplate = ((Gff4::RootedFile *)registry)->AddTemplate(&fr);
+}
+
+int CCTriggerAreaTransition::s_saveTemplate;
+
+// FUNCTION: 0x0079BBF0
+void __cdecl CCTriggerAudioReverb::RegisterSaveStruct(void *registry)
+{
+    Gff4::Template buf(0x52415254);
+    CCTriggerAudioReverb::DefineSaveStruct(&buf, registry);
+    CCTriggerAudioReverb::s_dataClass = ((Gff4::RootedFile *)registry)->AddTemplate(&buf);
+}
+
+// From src/Audio/0x0079BC80_CCTriggerAudioMusicVolume_RegisterSaveStruct.cpp
+// FUNCTION: 0x0079BC80
+void __cdecl CCTriggerAudioMusicVolume::RegisterSaveStruct(void *registry)
+{
+    Gff4::Template fr(0x4d415254);
+    CCTriggerAudioMusicVolume::DefineSaveStruct(&fr, registry);
+    s_dataClass = ((Gff4::RootedFile *)registry)->AddTemplate(&fr);
+}
+
+// FUNCTION: 0x0079BD10
+void __cdecl CCTriggerAudioVolume::RegisterSaveStruct(void *registry)
+{
+    Gff4::Template buf(0x56415254);
+    CCTriggerAudioVolume::DefineSaveStruct(&buf, registry);
+    CCTriggerAudioVolume::s_dataClass = ((Gff4::RootedFile *)registry)->AddTemplate(&buf);
 }
