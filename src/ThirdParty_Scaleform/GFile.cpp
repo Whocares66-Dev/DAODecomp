@@ -28,8 +28,6 @@ GFILEFile *FUN_0041CA90(const char *, int, int);
 // FUNCTION: 0x0041BA50 GUnopenedFile::GetErrorCode
 // FUNCTION: 0x0041BA60 GUnopenedFile::LSeek
 // FUNCTION: 0x0041BA70 GUnopenedFile::`scalar deleting destructor'
-// FUNCTION: 0x0041BCB0 GDelegatedFile::`scalar deleting destructor'
-// FUNCTION: 0x0096BE00 GDelegatedFile::LGetLength
 
 // ICF-folded with GDelegatedFile::IsValid (0x0041B920).
 bool GSysFile::IsValid()
@@ -84,3 +82,6 @@ bool GSysFile::Close()
     }
     return false;
 }
+
+// FUNCTION: 0x0041BCB0 GDelegatedFile::`scalar deleting destructor'
+// FUNCTION: 0x0096BE00 GDelegatedFile::LGetLength

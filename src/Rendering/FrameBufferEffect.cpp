@@ -69,6 +69,47 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBuffer
 }
 
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
+// Externally defined specializations (owned by GUIMap.cpp / ScreenFade.cpp).
+template <> Graphics::Texture *Multithreading::SynchSafePointer<Graphics::Texture>::Get();
+template <> void ECBase::ECDynArray<Renderer::FrameBufferEffect *>::RemoveAt(unsigned int);
+template <> ECBase::ECDynArray<Renderer::FrameBufferEffect *>::ECDynArray(unsigned int);
+
+template <>
+inline Renderer::FrameBufferStage *&ECBase::ECDynArray<Renderer::FrameBufferStage *>::operator[](unsigned int n)
+{
+    if (n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst)))
+    {
+        if (!(n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst))))
+            _invalid_parameter_noinfo();
+        return this->_Myfirst[n];
+    }
+    return s_default;
+}
+
+template <>
+inline Renderer::FrameBufferInstruction *&ECBase::ECDynArray<Renderer::FrameBufferInstruction *>::operator[](
+    unsigned int n)
+{
+    if (n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst)))
+    {
+        if (!(n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst))))
+            _invalid_parameter_noinfo();
+        return this->_Myfirst[n];
+    }
+    return s_default;
+}
+
+template <>
+inline Renderer::FrameBufferFilter *&ECBase::ECDynArray<Renderer::FrameBufferFilter *>::operator[](unsigned int n)
+{
+    if (n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst)))
+    {
+        if (!(n < (this->_Myfirst == 0 ? 0u : (unsigned int)(this->_Mylast - this->_Myfirst))))
+            _invalid_parameter_noinfo();
+        return this->_Myfirst[n];
+    }
+    return s_default;
+}
 
 namespace Renderer
 {

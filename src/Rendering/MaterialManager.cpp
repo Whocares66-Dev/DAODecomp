@@ -36,8 +36,8 @@ bool __cdecl IsValidResourceName(const ECBase::ECString &name)
     }
     return true;
 }
-} // namespace Graphics
 
+} // namespace Graphics
 // From src/Rendering/0x004F7B20_Graphics_MaterialManager_ReloadShaders.cpp
 // FUNCTION: 0x004F7B20
 void Graphics::MaterialManager::ReloadShaders()
@@ -112,6 +112,8 @@ inline void Graphics::MaterialManager::PurgeExpired()
     guard.Unlock();
 }
 
+// FUNCTION: 0x004F7F00 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear
+
 // From src/Rendering/0x004F7FF0_Graphics_MaterialManager_MaterialManager.cpp
 // FUNCTION: 0x004F7FF0
 Graphics::MaterialManager::MaterialManager() : materials(0), lock(true, 0)
@@ -135,18 +137,11 @@ Graphics::MaterialManager *Graphics::MaterialManager::Get()
     return &s_instance;
 }
 
-// From src/Rendering/0x004F80F0_Graphics_MaterialManager_AddMaterial.cpp
-// FUNCTION: 0x004F80F0
-void Graphics::MaterialManager::AddMaterial(MaterialHandle handle)
-{
-    materials.push_back(handle);
-}
-
 namespace Graphics
 {
 bool __cdecl IsValidResourceName(const ECBase::ECString &name);
 
-}
+} // namespace Graphics
 
 namespace XMLParser2
 {
@@ -155,8 +150,14 @@ IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 } // namespace XMLParser2
-
 extern const unsigned int DAT_00AF046C;
+
+// From src/Rendering/0x004F80F0_Graphics_MaterialManager_AddMaterial.cpp
+// FUNCTION: 0x004F80F0
+void Graphics::MaterialManager::AddMaterial(MaterialHandle handle)
+{
+    materials.push_back(handle);
+}
 
 // FUNCTION: 0x004F8150
 Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(ECBase::ECString *name, void *resourceContext)
@@ -225,6 +226,8 @@ Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(ECBase::ECString
     return loaded;
 }
 
+ECBase::ECString Graphics::MaterialManager::s_defaultMaterialName(L"Default_Missing.mat");
+
 // From
 // src/Rendering/0x004F8500_Graphics_MaterialManager_LoadStandardMaterials.cpp
 // FUNCTION: 0x004F8500
@@ -288,7 +291,3 @@ void Graphics::MaterialManager::LoadStandardMaterials()
         }
     } while (!done);
 }
-
-ECBase::ECString Graphics::MaterialManager::s_defaultMaterialName(L"Default_Missing.mat");
-
-// FUNCTION: 0x004F7F00 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear

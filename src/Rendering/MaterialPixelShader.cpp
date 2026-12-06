@@ -31,7 +31,6 @@ class ShaderParameterSet
 };
 
 } // namespace Graphics
-
 // From src/Rendering/0x004FCCE0_Graphics_MaterialShader_MaterialShader.cpp
 
 // From src/Rendering/0x004FCBE0_Graphics_MaterialPixelShader_Create.cpp
@@ -92,8 +91,23 @@ int MaterialShader::GetTechnique()
 }
 
 } // namespace Graphics
-
 int Graphics::MaterialShader::s_nextSerial;
+
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+
+// FUNCTION: 0x004FCD60
+template <> Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader>::~SynchSafePointerList()
+{
+    Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader> *self = this;
+    Multithreading::ScopedLock lock(&self->mutex, false);
+    lock.Lock(-1);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
+    while (!v->empty())
+    {
+        ((Multithreading::SynchSafePointer<Graphics::MaterialPixelShader> *)v->Back())->operator=(0);
+        v = &self->holders;
+    }
+}
 
 // From
 // src/Rendering/0x004FCE20_Graphics_MaterialPixelShader_MaterialPixelShader.cpp
@@ -107,14 +121,6 @@ Graphics::MaterialPixelShader::~MaterialPixelShader()
             GetSubmitDriver()->DestroyShader(deviceShader);
         }
     }
-}
-
-// From
-// src/Rendering/0x004FCF50_Graphics_MaterialPixelShader_MaterialPixelShader.cpp
-// FUNCTION: 0x004FCF50
-Graphics::MaterialPixelShader::MaterialPixelShader(const ECBase::ECString *name) : MaterialShader(name, 2)
-{
-    deviceShader = 0;
 }
 
 // folded in the exe with Stub::GetDword_0x34 (0x00A53690)
@@ -135,24 +141,16 @@ int Graphics::MaterialShader::GetSerial() const
     return serial;
 }
 
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
-
-// FUNCTION: 0x004FCD60
-template <> Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader>::~SynchSafePointerList()
-{
-    Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader> *self = this;
-    Multithreading::ScopedLock lock(&self->mutex, false);
-    lock.Lock(-1);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
-    while (!v->empty())
-    {
-        ((Multithreading::SynchSafePointer<Graphics::MaterialPixelShader> *)v->Back())->operator=(0);
-        v = &self->holders;
-    }
-}
-
 // FUNCTION: 0x004FCED0
 template <> Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader>::SynchSafePointerList()
 {
     this->strongCount = 0;
+}
+
+// From
+// src/Rendering/0x004FCF50_Graphics_MaterialPixelShader_MaterialPixelShader.cpp
+// FUNCTION: 0x004FCF50
+Graphics::MaterialPixelShader::MaterialPixelShader(const ECBase::ECString *name) : MaterialShader(name, 2)
+{
+    deviceShader = 0;
 }

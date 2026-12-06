@@ -500,7 +500,9 @@ void *Renderer::LightManagerDefault::LightSubsetOf(void *renderable)
 // FUNCTION: 0x004622F0
 template <> void *ECBase::ECDynArray<Renderer::LightReference>::At(unsigned int index)
 {
-    return GetOrDefault(index);
+    if (RawFirst() != 0 && index < InlineSize())
+        return &CheckedAt(index);
+    return &s_default;
 }
 
 // Keep the request header's original string layout isolated from the STL.
@@ -524,7 +526,7 @@ Renderer::LightSlot *Renderer::LightGroup::SlotAt(unsigned int index)
 {
     LightSlot **slot;
     if (index < slots.InlineSize())
-        slot = &slots.ElementAt(index);
+        slot = &slots.CheckedAt(index);
     else
         slot = &g_defaultLightSlot;
     return *slot;
@@ -843,6 +845,11 @@ int Renderer::LightManagerDefault::pointLightsOther;
 int Renderer::LightManagerDefault::lightsOfType2;
 
 int Renderer::LightManagerDefault::lightsOfType3;
+
+template <> inline General::SafePointerList<Renderer::ObjectNodeLightReference>::SafePointerList() : list(0)
+{
+    strongCount = 0;
+}
 
 namespace Renderer
 {
@@ -1260,6 +1267,15 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
     }
     state->lightsStamp = lightsStamp;
     state->layoutStamp = layoutStamp;
+}
+
+template <>
+ECBase::ECDynArray<General::SafePointer<Renderer::ObjectNodeLightReference> >::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count, General::SafePointer<Renderer::ObjectNodeLightReference>(0));
+    }
 }
 
 // From

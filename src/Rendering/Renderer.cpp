@@ -38,6 +38,12 @@
 #include "Renderer/RenderContext.h"
 #include "Renderer/Renderer.h"
 
+// Externally defined specializations (owned by GroupHostility.cpp / ObjectNodeMeshBlueprint.cpp).
+template <>
+bool SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                          SmartData::ObserverNotification>::Get() const;
+template <> void *Multithreading::SynchSafePointer<void>::Get();
+
 namespace Graphics
 {
 class MaterialPass;
@@ -498,11 +504,11 @@ void Renderer::Renderer::ApplyCamera(void *camera, void *viewState)
 // FUNCTION: 0x00459860
 void Renderer::Renderer::CollectResourceFootprint(int arg)
 {
-    if (synch14.IsValid())
+    if (synch14.target != 0)
     {
         static_cast<Graphics::Texture *>(synch14.Get())->CollectResourceFootprint(arg);
     }
-    if (synch20.IsValid())
+    if (synch20.target != 0)
     {
         static_cast<Graphics::Texture *>(synch20.Get())->CollectResourceFootprint(arg);
     }
