@@ -78,6 +78,8 @@
 #include "World.h"
 #include <time.h>
 #include "GraphicsDriver.h"
+#include "Gff4/FlatFile.h"
+#include "Journal.h"
 
 Messages::ClassInfo CClientExoApp::s_classInfo = {-1, 0};
 
@@ -97,8 +99,6 @@ extern CClientOptions *g_ClientOptions;
 class CCParty;
 
 class WorldMap;
-
-class Journal;
 
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
