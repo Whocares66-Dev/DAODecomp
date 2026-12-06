@@ -1,23 +1,6 @@
-// The original translation unit of the object 0x005234E0..0x00523900 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "PCH/GUIPCH.h"
 #include "GUI/ScaleformAtlas.h"
 #include "ScaleformAtlasReader.h"
-#include "FloatyLayer.h"
-#include "CCObject.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Graphics/ICamera.h"
-#include "Graphics/ISceneInstance.h"
-#include "GUI/GUIManager.h"
-#include "GUI/ScaleformManager.h"
-#include "GuiMovie.h"
-#include "dao_vc8_intrin.h"
-#include "gfx/GFxPlayer.h"
-#include "GFxMovieView.h"
-#include "CClientExoApp.h"
-#include "CGameObject.h"
-#include "EC/WorldTimer.h"
 
 typedef stdext::hash_map<ECBase::ECString, GUI::AtlasEntry> AtlasEntryTable;
 
@@ -31,16 +14,6 @@ template <> __forceinline AtlasEntryTraits::_Hmap_traits(const key_compare &) : 
 
 template <> StringMap<GUI::AtlasEntry, ECBase::ECString>::StringMap(GUI::AtlasEntry value);
 
-template <> inline __declspec(noinline) bool std::vector<unsigned int>::empty() const
-{
-    return size() == 0;
-}
-
-template <> inline __declspec(noinline) bool std::vector<void *>::empty() const
-{
-    return size() == 0;
-}
-
 // From src/GUI/0x005234E0_GUI_ScaleformAtlas_LoadAtlasFile.cpp
 // FUNCTION: 0x005234E0
 bool GUI::ScaleformAtlas::LoadAtlasFile(const ECBase::ECString &xmlName)
@@ -49,73 +22,6 @@ bool GUI::ScaleformAtlas::LoadAtlasFile(const ECBase::ECString &xmlName)
     bool result = reader.ParseAtlas();
     return result;
 }
-
-namespace Math
-{
-float __stdcall Lerp(float a, float b, float t);
-
-float __stdcall InverseLerp(float a, float b, float c);
-
-} // namespace Math
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern GUI::ScaleformManager *g_scaleformManager;
-
-extern ECBase::ECString g_floatyLayerMovieName;
-
-extern CClientExoApp *g_clientExoApp;
-
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchCreateIDs;
-
-extern ECBase::ECDynArray<int> g_floatyBatchCreateSymbolIDs;
-
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchDestroyIDs;
-
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchShowIDs;
-
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchHideIDs;
-
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateMessageIDs;
-
-extern ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateMessageStrings;
-
-extern ECBase::ECDynArray<int> g_floatyBatchUpdateMessageStyles;
-
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateMessageColours;
-
-extern ECBase::ECDynArray<float> g_floatyBatchUpdateMessageDurations;
-
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateStatsIDs;
-
-extern ECBase::ECDynArray<int> g_floatyBatchUpdateStatsFlags;
-
-extern ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateStatsNames;
-
-extern ECBase::ECDynArray<int> g_floatyBatchUpdateStatsCurrentHealths;
-
-extern ECBase::ECDynArray<int> g_floatyBatchUpdateStatsTotalHealths;
-
-extern ECBase::ECDynArray<int> g_floatyBatchUpdateStatsRanks;
-
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateIconIDs;
-
-extern ECBase::ECDynArray<ECBase::ECString> g_floatyBatchUpdateIconNames;
-
-extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenIDs;
-
-extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenTypes;
-
-extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenXs;
-
-extern ECBase::ECDynArray<long> g_floatyBatchUpdateOffscreenYs;
-
-typedef Map<unsigned int, Floaty *> FloatyMap;
-
-typedef FloatyMap::Tree FloatyTree;
-
-// The map walk through an "at end" predicate (negated at every use), and the
-// array data through a negated "is empty" predicate: same bytes as the plain
-// tests, but the forms the original's register choices need.
 
 // From src/GUI/0x00523570_GUI_ScaleformAtlas_GetTextureNames.cpp
 // FUNCTION: 0x00523570
@@ -156,15 +62,6 @@ StringMap<GUI::AtlasEntry, ECBase::ECString>::StringMap(GUI::AtlasEntry value)
     defaultValue = value;
 }
 
-template __declspec(noinline) unsigned int &std::map<unsigned int, unsigned int>::operator[](
-    const unsigned int &_Keyval);
-
-template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &_Val);
-
-template __declspec(noinline) void std::vector<float>::push_back(const float &_Val);
-
-template __declspec(noinline) void std::vector<void *>::push_back(void *const &_Val);
-
 // From src/GUI/0x005237A0_GUI_ScaleformAtlas_ScaleformAtlas.cpp
 // FUNCTION: 0x005237A0
 GUI::ScaleformAtlas::ScaleformAtlas() : entries(AtlasEntry(-1, 0.0f, 0.0f, 0.0f, 0.0f)), textureNames(0)
@@ -177,17 +74,4 @@ void GUI::ScaleformAtlas::Clear()
 {
     entries.map.clear();
     textureNames.Clear(false);
-}
-
-// From src/GUI/0x00523880_FloatyLayer_Get.cpp
-// FUNCTION: 0x00523880
-FloatyLayer *FloatyLayer::Get()
-{
-    static FloatyLayer *s_instance;
-    if (s_instance == 0)
-    {
-        FloatyLayer *p = new FloatyLayer();
-        s_instance = p;
-    }
-    return s_instance;
 }

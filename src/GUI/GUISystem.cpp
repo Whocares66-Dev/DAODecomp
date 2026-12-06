@@ -65,6 +65,19 @@ template <> inline Handler::MemberFunctionMessageHandler()
     *(Fn *)&handlerFn = fn;
 }
 
+// From src/GUI/0x00523880_FloatyLayer_Get.cpp
+// FUNCTION: 0x00523880
+FloatyLayer *FloatyLayer::Get()
+{
+    static FloatyLayer *s_instance;
+    if (s_instance == 0)
+    {
+        FloatyLayer *p = new FloatyLayer();
+        s_instance = p;
+    }
+    return s_instance;
+}
+
 // From src/GUI/0x00523900_GUI_GUISystem_SetGuiVisible.cpp
 // FUNCTION: 0x00523900
 void GUI::GUISystem::SetGuiVisible(bool visible)

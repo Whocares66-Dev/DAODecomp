@@ -2,7 +2,6 @@
 #include "GuiMovie.h"
 #include "GuiMovieSet.h"
 #include "DefaultSet.h"
-#include "Eclipse/GuiMovieSet.h"
 #include "GFxMovieView.h"
 #include "GUI/MovieViewEquals.h"
 #include <algorithm>
@@ -16,16 +15,6 @@ void __cdecl _invalid_parameter_noinfo();
 // movies, 0x00528890 over the renderer's movie entries; their loops std::_Find_if
 // 0x00511640 and 0x005283E0).
 template __declspec(noinline) std::pair<GuiMovieSet::iterator, bool>::pair();
-
-template __declspec(noinline) std::pair<Eclipse::GuiMovieSet::Set::const_iterator, bool>::pair();
-
-typedef std::multimap<std::wstring, void *>::_Mybase DAO_WStringMultimapTree;
-
-struct GuiMovieAdvanceIterator
-{
-    DAO_WStringMultimapTree::const_iterator position;
-    unsigned char valid;
-};
 
 struct GuiMovieTreeAccess : GuiMovieSet::Set::_Mybase
 {
@@ -73,8 +62,4 @@ std::pair<GuiMovieSet::iterator, bool> GuiMovieSet::Find(GPtr<GFxMovieView> view
 template <> void DefaultSet<GuiMovie *>::Insert(GuiMovie *const *record)
 {
     reinterpret_cast<GuiMovieSet::Set *>(&set)->insert(*record);
-}
-
-inline Eclipse::GuiMovieSet::SameMovie::SameMovie(const GPtr<GFxMovieView> &movie) : movie(movie)
-{
 }
