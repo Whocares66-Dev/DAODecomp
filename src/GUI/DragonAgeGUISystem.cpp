@@ -9,6 +9,8 @@
 #include "GUI/GoToJournalPRCTabMessage.h"
 #include "GUI/GoToGuiWithFollowerMessage.h"
 #include "VC8StringOperations.h"
+#include "CreatureAbilities.h"
+#include "CodexEntry.h"
 
 Messages::ClassInfo GUI::GoToQuestMessage::s_classInfo = {-1, 0};
 

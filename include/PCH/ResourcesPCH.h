@@ -33,3 +33,4 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/TemplateView.h"
+#include "Gff4/FlatFile.h"

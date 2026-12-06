@@ -99,6 +99,10 @@ class FlatFile : public File
     // (ReadXMLModelHierarchy 0x0059DE20 loads ecx = FlatRef::file).
     unsigned int CreateStringList(unsigned int count, void *strings); // 0x0059DCD0
     unsigned int WriteUIntList(unsigned int count, void *data);       // 0x007BAE90
+    Template *GetTemplate(unsigned int index)
+    {
+        return static_cast<Template *>(templates.At(index));
+    }
 
     ECBase::ECDynArray<unsigned char> data;  // +0x2C
     unsigned int alignment;                  // +0x3C
