@@ -695,6 +695,15 @@ template <> ChunkPool<TexManager::TextureLoadTask>::ChunkPool(unsigned int initi
     }
 }
 
+// PendingLoads' base constructor, folded with the other pointer-sized maps' constructors.
+// FUNCTION: 0x0084A7D0
+template <>
+inline __declspec(noinline) StringMap<TexManager::TextureLoadTask *, ECBase::ECString>::StringMap(
+    TexManager::TextureLoadTask *value)
+    : defaultValue(value)
+{
+}
+
 // FUNCTION: 0x0084A840
 TexManager::TextureLoadTask::TextureLoadTask() : Multithreading::Task(5), texture(0), done(false)
 {

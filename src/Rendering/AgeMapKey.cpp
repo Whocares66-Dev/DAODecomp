@@ -48,8 +48,7 @@
 
 namespace GraphicsStructures
 {
-template <> Splat &Array<Splat>::operator[](unsigned int index);
-
+// FUNCTION: 0x0053DD20
 template <> inline __declspec(noinline) Vector3 &Array<Vector3>::operator[](unsigned int index)
 {
     return data[index];
