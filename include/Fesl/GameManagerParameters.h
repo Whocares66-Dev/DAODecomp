@@ -7,6 +7,7 @@ namespace Fesl
 class GameManagerParameters
 {
   public:
+    GameManagerParameters();
     virtual void SetTunnelingDisabled(bool enabled) = 0;
     virtual bool IsTunnelingDisabled() const = 0;
     virtual void SetUnsafeGamePacketDeliveryEnabled(bool enabled) = 0;
@@ -39,9 +40,7 @@ class GameManagerParameters
     virtual float GetUnk50() const = 0;
     virtual void SetUnk54(int value) = 0;
     virtual int GetUnk54() const = 0;
-    virtual ~GameManagerParameters()
-    {
-    } // 0x004240A0 (scalar deleting)
+    virtual ~GameManagerParameters(); // 0x004240A0 (scalar deleting)
 };
 
 } // namespace Fesl

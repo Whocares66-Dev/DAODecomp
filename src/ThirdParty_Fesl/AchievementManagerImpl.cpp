@@ -1099,15 +1099,9 @@ void Fesl::AwardHistoryList::Sort(int(__cdecl *compare)(const AwardHistoryRecord
     DAT_00BF1E10 = reinterpret_cast<Compare>(::FUN_00437500);
 }
 
-// FUNCTION: 0x00438420 QueueMemberError
-template void TransactorImpl::QueueMemberError<Fesl::AchievementGrant>(
-    int, Fesl::AchievementGrant *, void (Fesl::AchievementGrant::*)(Fesl::TxnPacket *, int), unsigned);
+// FUNCTION: 0x00438420 TransactorImpl::QueueMemberError<Fesl::AchievementGrant>
 
-// FUNCTION: 0x00438470 SendToMember
-template void TransactorImpl::SendToMember<Fesl::AchievementGrant>(Fesl::TxnPacket *, Fesl::AchievementGrant *,
-                                                                   void (Fesl::AchievementGrant::*)(Fesl::TxnPacket *,
-                                                                                                    int),
-                                                                   void *, unsigned);
+// FUNCTION: 0x00438470 TransactorImpl::SendToMember<Fesl::AchievementGrant>
 
 // FUNCTION: 0x004384C0 eastl::ListBase<Fesl::AchievementHistoryEntry, eastl::allocator>::DoClear
 
@@ -2009,7 +2003,7 @@ void AchievementManagerImpl::FUN_0043AF50(TxnPacket *response, int)
 void __stdcall FUN_0043B2C0(FeslRecord *first, FeslRecord *last)
 {
     for (; first < last; ++first)
-        first->~FeslRecord();
+        first->FeslRecord::~FeslRecord();
 }
 
 // FUNCTION: 0x0043B340 eastl::list<Fesl::AchievementGrant>::erase
@@ -2395,6 +2389,88 @@ struct InlineStringVector : StringVector
     }
 };
 
+// Folded virtual methods on Fesl::AchievementManagerImpl.
+int Fesl::AchievementManagerImpl::GetStatus() const
+{
+    return lastStatus;
+}
+
+// FUNCTION: 0x0043C940
+void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, AchievementGrantList *handler)
+{
+    AwardResults results;
+    int status;
+    if (!input->HasError())
+    {
+        ExceptionListReader it;
+        it.index = 0;
+        struct
+        {
+            int data[8];
+        } namebuf;
+        char *name = (char *)&namebuf;
+        name[0] = 0;
+        int value = 0;
+        it.owner = input;
+        while (it.ReadNext(name, 32, &value))
+        {
+            AchievementGrant *key = handler->Find(name);
+            int saved = value;
+            results.errors[key] = saved;
+            name[0] = 0;
+            value = 0;
+        }
+        AchievementRecordReader iter(input);
+        AchievementRecord achievement;
+
+        while (iter.ReadNextAchievement(&achievement))
+            handler->Find(achievement.name)->count = achievement.count;
+        FUN_0041E7B0(0x41434849, 0x45564e52, 0);
+        unsigned code = input->GetStatus();
+        AchievementManagerImpl *service = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+        status = service->TranslateError(code);
+        callbacks.Notify3((ListenerList::Callback3)Fesl::ListenerSlot(&AchievementManagerListener::OnClientError),
+                          (int)handler, status, (int)&results);
+    }
+    else
+    {
+        unsigned code = input->GetStatus();
+        if (code == 0x4a4d)
+        {
+            AchievementManagerImpl *service = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+            status = service->TranslateError(-711);
+        }
+        else
+        {
+            code = input->GetStatus();
+            AchievementManagerImpl *service = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+            status = service->TranslateError(code);
+        }
+        callbacks.Notify3((ListenerList::Callback3)Fesl::ListenerSlot(&AchievementManagerListener::OnClientError),
+                          (int)handler, status, (int)&results);
+    }
+    handler->~AchievementGrantList();
+    Allocator::GetInstance()->vf08_Free(handler, 2);
+}
+
+// From src/ThirdParty_Fesl/0x0043BF50_FUN_0043BF50.cpp
+// Finds or inserts the value associated with a key.
+// FUNCTION: 0x0043BF50 eastl::map<Fesl::AchievementGrant *,int,eastl::less<Fesl::AchievementGrant *>,eastl::fixed_node_pool<24,50,4,0,1,eastl::allocator> >::operator[]
+template <> int &ErrorMapBase::operator[](Fesl::AchievementGrant *const &key)
+{
+    ErrorTree::iterator itLower(lower_bound(key));
+    if (itLower == end() || mCompare(key, (*itLower).first))
+    {
+        eastl::pair<Fesl::AchievementGrant *, int> value;
+        value.first = key;
+        ErrorTree::iterator out =
+            InitMapped(this, &value.second)
+                ->DoInsertValue(itLower, *reinterpret_cast<const ErrorTree::value_type *>(&value), eastl::true_type());
+        itLower.mpNode = out.mpNode;
+    }
+    return (*itLower).second;
+}
+
 // FUNCTION: 0x0043C480
 void Fesl::AchievementManagerImpl::CollectOfflineGroupNames(const char ***out, unsigned *count)
 {
@@ -2490,88 +2566,6 @@ void Fesl::AchievementManagerImpl::PrimarySlot3C(const void *owners, unsigned co
                           static_cast<TransactorImpl::DefinitionCallback>(&AchievementManagerCallbacks::FUN_0043BBD0),
                           0, 10000);
     }
-}
-
-// Folded virtual methods on Fesl::AchievementManagerImpl.
-int Fesl::AchievementManagerImpl::GetStatus() const
-{
-    return lastStatus;
-}
-
-// FUNCTION: 0x0043C940
-void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, AchievementGrantList *handler)
-{
-    AwardResults results;
-    int status;
-    if (!input->HasError())
-    {
-        ExceptionListReader it;
-        it.index = 0;
-        struct
-        {
-            int data[8];
-        } namebuf;
-        char *name = (char *)&namebuf;
-        name[0] = 0;
-        int value = 0;
-        it.owner = input;
-        while (it.ReadNext(name, 32, &value))
-        {
-            AchievementGrant *key = handler->Find(name);
-            int saved = value;
-            results.errors[key] = saved;
-            name[0] = 0;
-            value = 0;
-        }
-        AchievementRecordReader iter(input);
-        AchievementRecord achievement;
-
-        while (iter.ReadNextAchievement(&achievement))
-            handler->Find(achievement.name)->count = achievement.count;
-        FUN_0041E7B0(0x41434849, 0x45564e52, 0);
-        unsigned code = input->GetStatus();
-        AchievementManagerImpl *service = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-        status = service->TranslateError(code);
-        callbacks.Notify3((ListenerList::Callback3)Fesl::ListenerSlot(&AchievementManagerListener::OnClientError),
-                          (int)handler, status, (int)&results);
-    }
-    else
-    {
-        unsigned code = input->GetStatus();
-        if (code == 0x4a4d)
-        {
-            AchievementManagerImpl *service = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-            status = service->TranslateError(-711);
-        }
-        else
-        {
-            code = input->GetStatus();
-            AchievementManagerImpl *service = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-            status = service->TranslateError(code);
-        }
-        callbacks.Notify3((ListenerList::Callback3)Fesl::ListenerSlot(&AchievementManagerListener::OnClientError),
-                          (int)handler, status, (int)&results);
-    }
-    handler->~AchievementGrantList();
-    Allocator::GetInstance()->vf08_Free(handler, 2);
-}
-
-// From src/ThirdParty_Fesl/0x0043BF50_FUN_0043BF50.cpp
-// Finds or inserts the value associated with a key.
-// FUNCTION: 0x0043BF50 eastl::map<Fesl::AchievementGrant *,int,eastl::less<Fesl::AchievementGrant *>,eastl::fixed_node_pool<24,50,4,0,1,eastl::allocator> >::operator[]
-template <> int &ErrorMapBase::operator[](Fesl::AchievementGrant *const &key)
-{
-    ErrorTree::iterator itLower(lower_bound(key));
-    if (itLower == end() || mCompare(key, (*itLower).first))
-    {
-        eastl::pair<Fesl::AchievementGrant *, int> value;
-        value.first = key;
-        ErrorTree::iterator out =
-            InitMapped(this, &value.second)
-                ->DoInsertValue(itLower, *reinterpret_cast<const ErrorTree::value_type *>(&value), eastl::true_type());
-        itLower.mpNode = out.mpNode;
-    }
-    return (*itLower).second;
 }
 
 // FUNCTION: 0x0043CB30 eastl::pair<eastl::basic_string<char, eastl::allocator>, Fesl::AchievementDefinitionEntry>::pair

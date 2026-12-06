@@ -76,21 +76,21 @@ template <> void FxList<FxRefString *>::RemoveAll(FxRefString *const &value)
 {
     if (head)
     {
-        FxListNode<FxRefString *> *node = head->next;
-        while (node != head)
+        FxListNode<FxRefString *> *cur = head->next;
+        while (cur != head)
         {
-            if (node->element == value)
+            if (cur->element == value)
             {
-                FxListNode<FxRefString *> *toRemove = node;
-                node = node->next;
-                toRemove->prev->next = toRemove->next;
-                toRemove->next->prev = toRemove->prev;
-                FxFree(toRemove, sizeof(*toRemove));
+                FxListNode<FxRefString *> *node = cur;
+                cur = cur->next;
+                node->prev->next = node->next;
+                node->next->prev = node->prev;
+                FxFree(node, sizeof(*node));
                 --count;
             }
             else
             {
-                node = node->next;
+                cur = cur->next;
             }
         }
     }
@@ -358,7 +358,7 @@ template <> void FxArray<FxUnknown_00A09060::Entry>::Remove(unsigned int index)
     --count;
     FxUnknown_00A09060::Entry *last = data + count;
     if (last)
-        last->text.~FxString();
+        last->~Entry();
     last = data + count;
     memset((void *)last, 0, sizeof(*last));
 }
@@ -571,38 +571,41 @@ FxName::FxName(const char *text)
     SetName(text);
 }
 
+static __forceinline void ReleaseName(FxRefString **&entry)
+{
+    FxRefString *value = *entry;
+    FxRefString *key = value;
+    if (value && value->referenceCount == 1)
+    {
+        FxString &text = value->string;
+        if (!text.buf.data)
+        {
+            char *buffer = static_cast<char *>(FxAlloc(16));
+            char *old = text.buf.data;
+            text.buf.data = buffer;
+            unsigned int capacity = text.buf.size;
+            text.buf.size = 16;
+            (volatile unsigned int &)text.buf.length = 0;
+            FxFree(old, capacity);
+        }
+        text.buf.data[text.buf.length] = 0;
+        g_fxNameHashTable.Remove(text.buf.data);
+        g_fxNameList->RemoveAll(key);
+        entry = 0;
+    }
+    if (--value->referenceCount == 0)
+    {
+        unsigned int size = value->vf00()->GetSize();
+        value->~FxRefString();
+        FxFree(value, size);
+    }
+}
+
 // FUNCTION: 0x00A09900
 FxName &FxName::operator=(const char *text)
 {
     if (entry)
-    {
-        FxRefString *value = *entry;
-        FxRefString *key = value;
-        if (value && value->referenceCount == 1)
-        {
-            FxString &str = value->string;
-            if (!str.buf.data)
-            {
-                char *buffer = static_cast<char *>(FxAlloc(16));
-                char *old = str.buf.data;
-                str.buf.data = buffer;
-                unsigned int capacity = str.buf.size;
-                str.buf.size = 16;
-                (volatile unsigned int &)str.buf.length = 0;
-                FxFree(old, capacity);
-            }
-            str.buf.data[str.buf.length] = 0;
-            g_fxNameHashTable.Remove(str.buf.data);
-            g_fxNameList->RemoveAll(key);
-            entry = 0;
-        }
-        if (--value->referenceCount == 0)
-        {
-            unsigned int size = value->vf00()->GetSize();
-            value->~FxRefString();
-            FxFree(value, size);
-        }
-    }
+        ReleaseName(entry);
     SetName(text);
     return *this;
 }
@@ -613,34 +616,7 @@ FxName &FxName::operator=(const FxName &other)
     if (this != &other)
     {
         if (entry)
-        {
-            FxRefString *value = *entry;
-            FxRefString *key = value;
-            if (value && value->referenceCount == 1)
-            {
-                FxString &str = value->string;
-                if (!str.buf.data)
-                {
-                    char *buffer = static_cast<char *>(FxAlloc(16));
-                    char *old = str.buf.data;
-                    str.buf.data = buffer;
-                    unsigned int capacity = str.buf.size;
-                    str.buf.size = 16;
-                    (volatile unsigned int &)str.buf.length = 0;
-                    FxFree(old, capacity);
-                }
-                str.buf.data[str.buf.length] = 0;
-                g_fxNameHashTable.Remove(str.buf.data);
-                g_fxNameList->RemoveAll(key);
-                entry = 0;
-            }
-            if (--value->referenceCount == 0)
-            {
-                unsigned int size = value->vf00()->GetSize();
-                value->~FxRefString();
-                FxFree(value, size);
-            }
-        }
+            ReleaseName(entry);
         entry = other.entry;
         if (entry)
             ++(*entry)->referenceCount;
@@ -652,34 +628,7 @@ FxName &FxName::operator=(const FxName &other)
 FxName::~FxName()
 {
     if (g_fxNameList && entry)
-    {
-        FxRefString *value = *entry;
-        FxRefString *key = value;
-        if (value && value->referenceCount == 1)
-        {
-            FxString &str = value->string;
-            if (!str.buf.data)
-            {
-                char *buffer = static_cast<char *>(FxAlloc(16));
-                char *old = str.buf.data;
-                str.buf.data = buffer;
-                unsigned int capacity = str.buf.size;
-                str.buf.size = 16;
-                (volatile unsigned int &)str.buf.length = 0;
-                FxFree(old, capacity);
-            }
-            str.buf.data[str.buf.length] = 0;
-            g_fxNameHashTable.Remove(str.buf.data);
-            g_fxNameList->RemoveAll(key);
-            entry = 0;
-        }
-        if (--value->referenceCount == 0)
-        {
-            unsigned int size = value->vf00()->GetSize();
-            value->~FxRefString();
-            FxFree(value, size);
-        }
-    }
+        ReleaseName(entry);
 }
 
 // FUNCTION: 0x00A09B50

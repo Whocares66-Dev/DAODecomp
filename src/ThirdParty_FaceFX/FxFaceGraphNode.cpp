@@ -143,6 +143,12 @@ template <> void FxArray<FxFaceGraphNodeLink>::Clear()
     capacity = 0;
 }
 
+// FUNCTION: 0x00A14660
+template <> inline FxArray<FxFaceGraphNodeLink>::~FxArray()
+{
+    Clear();
+}
+
 static __forceinline void ClearUserProperties(FxArrayFields<FxFaceGraphNodeUserProperty> &storage)
 {
     FxFaceGraphNodeUserProperty *end = storage.data + storage.count;
@@ -321,12 +327,6 @@ template <> FxArchive &FxArray<FxFaceGraphNodeUserProperty>::Serialize(FxArchive
 // FUNCTION: 0x00A14670
 template <> inline FxArray<FxFaceGraphNodeUserProperty>::~FxArray()
 {
-}
-
-// FUNCTION: 0x00A14660
-template <> inline FxArray<FxFaceGraphNodeLink>::~FxArray()
-{
-    Clear();
 }
 
 // FUNCTION: 0x00A14680

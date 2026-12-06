@@ -56,15 +56,6 @@ __forceinline FxFaceGraphNodeGroup::FxFaceGraphNodeGroup(const FxFaceGraphNodeGr
 {
 }
 
-template <> __forceinline FxArray<FxFaceGraphNodeGroup>::~FxArray()
-{
-    DestroyNodeGroups(data, data + count);
-    FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    count = 0;
-    capacity = 0;
-}
-
 extern FxClass *g_fxObjectClass;
 
 FxObject *FUN_00A162A0();
@@ -250,6 +241,15 @@ void DestroyNodeGroups(FxFaceGraphNodeGroup *first, FxFaceGraphNodeGroup *last)
         if (first)
             first->~FxFaceGraphNodeGroup();
     }
+}
+
+template <> __forceinline FxArray<FxFaceGraphNodeGroup>::~FxArray()
+{
+    DestroyNodeGroups(data, data + count);
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
 }
 
 template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::Reserve(unsigned length)

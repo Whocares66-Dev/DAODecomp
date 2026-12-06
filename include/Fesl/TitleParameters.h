@@ -8,6 +8,9 @@ namespace Fesl
 class TitleParameters
 {
   public:
+    TitleParameters()
+    {
+    }
     virtual void *GetTitleInfo() = 0;
     virtual const void *GetTitleInfo() const = 0;
     virtual void *GetServerInfo() = 0;

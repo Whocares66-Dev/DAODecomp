@@ -13,6 +13,9 @@ class SessionSettings;
 class ConnectionManager
 {
   public:
+    ConnectionManager()
+    {
+    }
     virtual void AddConnectionListener(ConnectionListener *) = 0;
     virtual void RemoveConnectionListener(ConnectionListener *) = 0;
     virtual int GetConnectionState() const = 0;

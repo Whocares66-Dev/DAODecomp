@@ -8,9 +8,7 @@ namespace Fesl
 class RankingServiceRegistration : public RegisteredService
 {
   public:
-    RankingServiceRegistration()
-    {
-    }
+    RankingServiceRegistration();
     virtual void Initialize();  // 0x00429B40
     virtual void Shutdown();    // 0x0041F7F0
     virtual const char *Name(); // 0x0041F820

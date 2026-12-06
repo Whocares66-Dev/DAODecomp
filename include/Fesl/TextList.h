@@ -12,6 +12,9 @@ namespace Fesl
 class TextListInterface
 {
   public:
+    TextListInterface()
+    {
+    }
     virtual unsigned GetCount() = 0;
     virtual const char *GetAt(unsigned index) = 0;
     virtual __forceinline ~TextListInterface()
@@ -29,10 +32,7 @@ class TextStore
     __forceinline TextStore() : strings(0)
     {
     }
-    __forceinline ~TextStore()
-    {
-        Clear();
-    }
+    ~TextStore();
     void Clear();                             // 0x00433890
     void Reserve(int count);                  // 0x00436160: clears, creates the vector when missing and reserves count
     void Append(const eastl::string *source); // 0x004361C0
@@ -45,6 +45,7 @@ class TextStore
 class TextList : public TextListInterface, public TextStore
 {
   public:
+    TextList();
     virtual unsigned GetCount();               // 0x00433E40 (folded with CountryTable::GetCount)
     virtual const char *GetAt(unsigned index); // 0x00433E60
     // The implicit destructor: scalar deleting 0x00435150.

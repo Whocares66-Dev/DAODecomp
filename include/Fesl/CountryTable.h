@@ -16,10 +16,7 @@ class CountryStore
     __forceinline CountryStore() : entries(0)
     {
     }
-    __forceinline ~CountryStore()
-    {
-        Clear();
-    }
+    ~CountryStore();
     void Clear(); // 0x00433800: frees every entry and the vector
     // 0x00435990: frees the entries, creates the vector when missing and reserves count.
     void Reserve(int count);
@@ -31,6 +28,7 @@ class CountryStore
 class CountryTable : public CountryTableInterface, public CountryStore
 {
   public:
+    CountryTable();
     virtual unsigned GetCount();                                       // 0x00433E40 (folded with 0x00AE5494's)
     virtual Entry *GetAt(unsigned index);                              // 0x00433A80
     virtual bool vf08(const char *code, int day, int month, int year); // 0x00431BC0: old enough by minimumAge

@@ -12,10 +12,7 @@ namespace Fesl
 class ConnectionState14 : public ConnectionStateHandler, public ConnectionStateListener
 {
   public:
-    explicit __forceinline ConnectionState14(StateMachine *owner) : ConnectionStateHandler(owner)
-    {
-        pending = false;
-    }
+    explicit ConnectionState14(StateMachine *owner);
     virtual void OnActivate(const void *arg); // 0x00431E50
     virtual void OnDeactivate(unsigned nextKey)
     {

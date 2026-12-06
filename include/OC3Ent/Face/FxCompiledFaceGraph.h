@@ -73,19 +73,10 @@ template <> struct FxArrayStorage<FxCompiledFaceGraphLink> : public FxArrayField
         count = 0;
     }
 
-    __forceinline ~FxArrayStorage()
-    {
-        FUN_00A1AB80(data, data + count);
-        FxFree(data, capacity * sizeof(*data));
-        data = 0;
-        count = 0;
-        capacity = 0;
-    }
+    __forceinline ~FxArrayStorage();
 };
 
-template <> __forceinline FxArray<FxCompiledFaceGraphLink>::~FxArray()
-{
-}
+template <> __forceinline FxArray<FxCompiledFaceGraphLink>::~FxArray();
 
 typedef char FxCompiledFaceGraphLink_size[sizeof(FxCompiledFaceGraphLink) == 0x14 ? 1 : -1];
 typedef char FxCompiledFaceGraphLinkArray_size[sizeof(FxArray<FxCompiledFaceGraphLink>) == 0xC ? 1 : -1];

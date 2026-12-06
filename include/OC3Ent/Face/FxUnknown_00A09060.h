@@ -31,6 +31,10 @@ class FxUnknown_00A09060
         {
         }
 
+        ~Entry()
+        {
+        }
+
         FxString text;
         FxRefString **slot;
     };

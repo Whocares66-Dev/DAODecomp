@@ -6,7 +6,6 @@
 #define _interlockedbittestandreset _intrin_bittestandreset
 // FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/Debug.h"
-#include "Fesl/AllocatorImpl.h"
 #include "Fesl/DebugImpl.h"
 #include "DirtySDK/Net.h"
 #include "DirtySDK/NetCrit.h"
@@ -23,6 +22,7 @@
 #include "Fesl/FeslDate.h"
 #include "Fesl/FeslUnknown_0041CB10.h"
 #include "Fesl/ServiceHub.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/TitleInfo.h"
 #include "Fesl/FrameworkParameters.h"
 #include "Fesl/AchievementManagerParameters.h"
@@ -207,19 +207,6 @@ extern const char *DAT_00BF148C;
 DirtySDK::NetCrit g_plasmaGlobalCrit;
 
 extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
-
-namespace Fesl
-{
-CriticalSection::CriticalSection(DirtySDK::NetCrit *c, const char *name) : crit(c)
-{
-    DirtySDK::NetCritInit(crit, name);
-}
-
-GlobalCriticalSection::GlobalCriticalSection() : CriticalSection(&g_plasmaGlobalCrit, "PlasmaGlobalCrit")
-{
-}
-
-} // namespace Fesl
 
 extern unsigned short DAT_00BF1480;
 
@@ -831,27 +818,6 @@ static __forceinline int ConnectAries(unsigned short port, unsigned ip, DirtySDK
     return DirtySDK::ProtoAriesConnect(aries, "fesl.ea.com", ip, port);
 }
 
-__forceinline Fesl::AriesConnection::AriesConnection(int size)
-{
-    aries = DirtySDK::ProtoAriesCreate(size + 0x80);
-    listener = 0;
-    connectTime = 0;
-    lastReceiveTime = 0;
-    connected = false;
-    timeoutEnabled = false;
-    disconnectPending = false;
-    timeout = 240000;
-}
-
-// Destroys the ProtoAries object and drops the listener; inlined into the
-// deleting destructor 0x00426CF0.
-Fesl::AriesConnection::~AriesConnection()
-{
-    DirtySDK::ProtoAriesDestroy(aries);
-    aries = 0;
-    listener = 0;
-}
-
 namespace Fesl
 {
 const char *g_fsysDomain = "fsys";
@@ -892,19 +858,11 @@ static __forceinline void NotifyConnected(TransactorImpl *transactor)
 namespace Fesl
 {
 // FUNCTION: 0x0041CAF0
-inline IntrusiveList::IntrusiveList() : count(0), head(0), tail(0)
+Fesl::IntrusiveList::IntrusiveList() : count(0), head(0), tail(0)
 {
 }
-
-// FUNCTION: 0x0041CB10
-void NullLogger::vf10(int, int, int, int, int, int, int, int)
-{
-}
-
-// FUNCTION: 0x0041CB20
-void NullLogger::vf18(int, const char *, const char *, const char *, const char *)
-{
-}
+// FUNCTION: 0x0041CB10 Fesl::NullLogger::vf10
+// FUNCTION: 0x0041CB20 Fesl::NullLogger::vf18
 
 unsigned char g_gsumCommandsInitialized;
 
@@ -2383,6 +2341,12 @@ Fesl::ConnectionManagerImpl *FUN_0041E260()
 namespace Fesl
 {
 // FUNCTION: 0x0041E270 Fesl::UserInfo::`scalar deleting destructor'
+inline UserInfo::~UserInfo()
+{
+}
+inline UserInfo::UserInfo()
+{
+}
 
 } // namespace Fesl
 
@@ -4833,8 +4797,35 @@ template void FeslIntVectorBase::DoFree(int *, FeslIntVectorBase::size_type);
 namespace Fesl
 {
 // FUNCTION: 0x00421610 Fesl::RegisteredService::`scalar deleting destructor'
+inline RegisteredService::~RegisteredService()
+{
+}
+__forceinline RegisteredService::RegisteredService() : next(0), previous(0)
+{
+}
+inline CoreServicesRegistration::CoreServicesRegistration()
+{
+}
+inline GameSummaryServiceRegistration::GameSummaryServiceRegistration()
+{
+}
+inline RankingServiceRegistration::RankingServiceRegistration()
+{
+}
+inline AchievementManagerRegistration::AchievementManagerRegistration()
+{
+}
+inline TelemetryManagerRegistration::TelemetryManagerRegistration()
+{
+}
 
 // FUNCTION: 0x00421660 Fesl::HubService::`scalar deleting destructor'
+__forceinline HubService::~HubService()
+{
+}
+__forceinline HubService::HubService(::ServiceHubImpl *owner) : hub(owner)
+{
+}
 
 } // namespace Fesl
 
@@ -5267,6 +5258,12 @@ bool ExceptionListReader::ReadNext(char *name, int size, int *error)
 } // namespace Fesl
 
 // FUNCTION: 0x00422490 Fesl::AriesTransport::`scalar deleting destructor'
+inline Fesl::AriesTransport::~AriesTransport()
+{
+}
+inline Fesl::AriesTransport::AriesTransport()
+{
+}
 // FUNCTION: 0x004224B0 Fesl::TagFieldReader::`scalar deleting destructor'
 
 namespace Fesl
@@ -5651,6 +5648,12 @@ Fesl::GameRecord *Fesl::GameRecord::Read(TxnPacket *p)
 
 // ~TransactorImpl inlines the interface destructor, so its vftable and scalar deleting destructor come from here.
 // FUNCTION: 0x00423180 Fesl::Transactor::`scalar deleting destructor'
+inline Fesl::Transactor::~Transactor()
+{
+}
+inline Fesl::Transactor::Transactor()
+{
+}
 
 static __forceinline bool Valid(const FeslCallback &cb)
 {
@@ -5661,6 +5664,12 @@ namespace Fesl
 {
 // Unregisters the listener base from the hub while lookups are outstanding.
 // FUNCTION: 0x004231A0 Fesl::HostResolver::`scalar deleting destructor'
+inline HostResolver::~HostResolver()
+{
+}
+inline HostResolver::HostResolver()
+{
+}
 __forceinline HostResolverImpl::~HostResolverImpl()
 {
     if (count > 0)
@@ -5855,14 +5864,20 @@ __forceinline void ConnectionStateNotifier::operator delete(void *memory)
         free(memory);
 }
 
+// FUNCTION: 0x00423600 Fesl::ConnectionStateSource::`scalar deleting destructor'
+__forceinline ConnectionStateSource::~ConnectionStateSource()
+{
+}
+inline ConnectionStateSource::ConnectionStateSource()
+{
+}
+
 __forceinline ConnectionStateNotifier::ConnectionStateNotifier()
 {
     currentValue = 0;
 }
 
 // FUNCTION: 0x004235B0 Fesl::ConnectionStateNotifier::`scalar deleting destructor'
-
-// FUNCTION: 0x00423600 Fesl::ConnectionStateSource::`scalar deleting destructor'
 
 // FUNCTION: 0x00423620
 ConnectionStateNotifier *FUN_00423620()
@@ -6113,6 +6128,15 @@ CriticalSection::~CriticalSection()
     crit = 0;
 }
 
+CriticalSection::CriticalSection(DirtySDK::NetCrit *c, const char *name) : crit(c)
+{
+    DirtySDK::NetCritInit(crit, name);
+}
+
+GlobalCriticalSection::GlobalCriticalSection() : CriticalSection(&g_plasmaGlobalCrit, "PlasmaGlobalCrit")
+{
+}
+
 // FUNCTION: 0x00423D40
 void TitleInfoImpl::SetClientVersion(const char *text)
 {
@@ -6240,6 +6264,15 @@ void ServerInfoImpl::SetUnk30(const char *s)
 } // namespace Fesl
 
 // FUNCTION: 0x00423E80 Fesl::ServerInfo::`scalar deleting destructor'
+inline Fesl::ServerInfo::~ServerInfo()
+{
+}
+inline Fesl::ServerInfo::ServerInfo()
+{
+}
+inline Fesl::ServerInfoImpl::ServerInfoImpl()
+{
+}
 
 // FUNCTION: 0x00423EA0
 bool Fesl::FrameworkParametersImpl::vf10() const
@@ -6353,10 +6386,22 @@ float Fesl::GameManagerParametersImpl::GetUnk50() const
 }
 
 // FUNCTION: 0x004240A0 Fesl::GameManagerParameters::`scalar deleting destructor'
+inline Fesl::GameManagerParameters::~GameManagerParameters()
+{
+}
+inline Fesl::GameManagerParameters::GameManagerParameters()
+{
+}
+inline Fesl::GameManagerParametersImpl::GameManagerParametersImpl()
+{
+}
 
 namespace Fesl
 {
 // FUNCTION: 0x004240C0 Fesl::ClubManagerParametersImpl::`scalar deleting destructor'
+inline ClubManagerParametersImpl::ClubManagerParametersImpl()
+{
+}
 
 // FUNCTION: 0x004240E0
 void TitleInfoImpl::Dump() const
@@ -8166,6 +8211,27 @@ int Fesl::AriesConnection::Update(unsigned now)
     return 0;
 }
 
+// Destroys the ProtoAries object and drops the listener; inlined into the
+// deleting destructor 0x00426CF0.
+Fesl::AriesConnection::~AriesConnection()
+{
+    DirtySDK::ProtoAriesDestroy(aries);
+    aries = 0;
+    listener = 0;
+}
+
+__forceinline Fesl::AriesConnection::AriesConnection(int size)
+{
+    aries = DirtySDK::ProtoAriesCreate(size + 0x80);
+    listener = 0;
+    connectTime = 0;
+    lastReceiveTime = 0;
+    connected = false;
+    timeoutEnabled = false;
+    disconnectPending = false;
+    timeout = 240000;
+}
+
 // FUNCTION: 0x00426CF0 Fesl::AriesConnection::`scalar deleting destructor'
 
 // FUNCTION: 0x00426D60
@@ -8369,6 +8435,9 @@ void Fesl::SystemService::vf18(Fesl::TxnPacket *fields)
 }
 
 // FUNCTION: 0x00427390 Fesl::SystemService::`scalar deleting destructor'
+inline Fesl::SystemService::~SystemService()
+{
+}
 
 __forceinline Fesl::SystemService::SystemService(::ServiceHubImpl *owner) : HubService(owner)
 {
@@ -9513,6 +9582,14 @@ Fesl::TheaterService *FUN_004297C0(ServiceHubImpl *hub)
     void *memory = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::TheaterService), 0)
                                 : malloc(sizeof(Fesl::TheaterService));
     return memory ? new (memory) Fesl::TheaterService(hub) : 0;
+}
+
+inline Fesl::ServiceRegistrar::~ServiceRegistrar()
+{
+    Clear();
+}
+__forceinline Fesl::ServiceRegistrar::ServiceRegistrar() : first(0), last(0), otherFirst(0), otherLast(0)
+{
 }
 
 // The members construct themselves: only their vftables and the zeroed fields of the lookup options, the

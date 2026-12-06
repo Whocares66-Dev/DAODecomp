@@ -7,6 +7,9 @@ namespace Fesl
 class ClubManagerParameters
 {
   public:
+    ClubManagerParameters()
+    {
+    }
     virtual void SetClubAttributes(const char **attributes, unsigned count) = 0;
     virtual unsigned GetClubAttributeCount() const = 0;
     virtual const char *const *GetClubAttributes() const = 0;

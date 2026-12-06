@@ -64,7 +64,7 @@ inline __declspec(noinline) FxArrayStorage<FxAnimBoneWeight>::~FxArrayStorage()
     FxAnimBoneWeight *end = data + count;
     for (FxAnimBoneWeight *entry = data; entry != end; ++entry)
         if (entry)
-            entry->name.~FxName();
+            entry->name.FxName::~FxName();
     FxFree(data, capacity * sizeof(*data));
     data = 0;
     count = 0;
@@ -128,13 +128,9 @@ template <> __forceinline FxArray<FxAnim>::FxArray(unsigned int length) : FxArra
 {
 }
 
-template <> inline FxArray<FxAnimBoneWeight>::~FxArray()
-{
-}
+template <> inline FxArray<FxAnimBoneWeight>::~FxArray();
 
-template <> inline FxArray<FxAnim>::~FxArray()
-{
-}
+template <> inline FxArray<FxAnim>::~FxArray();
 
 } // namespace Face
 } // namespace OC3Ent

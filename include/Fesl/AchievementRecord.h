@@ -7,6 +7,9 @@ namespace Fesl
 struct AchievementRecord
 {
     AchievementRecord(); // 0x00421F70
+    ~AchievementRecord()
+    {
+    }
     char name[32];
     AchievementService::Owner owner;
     int count;

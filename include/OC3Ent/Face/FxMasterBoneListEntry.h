@@ -21,6 +21,10 @@ struct FxMasterBonePose
     {
     }
 
+    __forceinline FxMasterBonePose(const FxMasterBonePose &other) : index(other.index), bone(other.bone)
+    {
+    }
+
     __forceinline FxMasterBonePose(unsigned int nodeIndex, const FxName &name, const FxVec3 &position,
                                    const FxQuat &rotation, const FxVec3 &scale)
         : index(nodeIndex), bone(name, position, rotation, scale)

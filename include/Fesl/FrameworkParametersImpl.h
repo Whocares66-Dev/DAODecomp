@@ -10,6 +10,9 @@ namespace Fesl
 class FrameworkParametersImpl : public FrameworkParameters
 {
   public:
+    FrameworkParametersImpl()
+    {
+    }
     virtual void SetOptions(unsigned value) // 0x00837BF0 (folded)
     {
         options = value;

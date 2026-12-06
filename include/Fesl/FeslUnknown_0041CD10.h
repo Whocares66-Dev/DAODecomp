@@ -17,6 +17,9 @@ class EndpointAddress : public Serializable
     __forceinline EndpointAddress() : address(0), port(0)
     {
     }
+    EndpointAddress(const EndpointAddress &other) : address(other.address), port(other.port)
+    {
+    }
     __forceinline EndpointAddress &operator=(const EndpointAddress &other)
     {
         address = other.address;

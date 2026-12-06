@@ -12,6 +12,9 @@ namespace Fesl
 class ConnectionStateListener
 {
   public:
+    ConnectionStateListener()
+    {
+    }
     virtual ~ConnectionStateListener()
     {
     }

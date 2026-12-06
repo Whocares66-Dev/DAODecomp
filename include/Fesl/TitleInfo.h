@@ -8,6 +8,9 @@ namespace Fesl
 class TitleInfo
 {
   public:
+    TitleInfo()
+    {
+    }
     virtual void SetClientVersion(const char *value) = 0;
     virtual const char *GetClientVersion() const = 0;
     virtual void SetSKU(const char *value) = 0;

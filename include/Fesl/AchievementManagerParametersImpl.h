@@ -10,6 +10,9 @@ namespace Fesl
 class AchievementManagerParametersImpl : public AchievementManagerParameters
 {
   public:
+    AchievementManagerParametersImpl()
+    {
+    }
     virtual void SetOfflineAwardIds(OfflineAwardId *ids,
                                     unsigned count);         // 0x0041ECB0
     virtual const OfflineAwardId *GetOfflineAwardIds() const // 0x00A222A0

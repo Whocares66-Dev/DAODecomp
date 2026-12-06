@@ -14,6 +14,7 @@ namespace Fesl
 class ServerInfoImpl : public ServerInfo
 {
   public:
+    ServerInfoImpl();
     virtual void SetClientString(const char *value); // slot 0, 0x00423D60 (copies up to 0x20 into +0x10)
     virtual const char *GetClientString() const      // slot 1, 0x00818630 (returns +0x10)
     {

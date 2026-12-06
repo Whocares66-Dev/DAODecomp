@@ -14,10 +14,9 @@ struct LegacyCommand;
 class Transactor
 {
   public:
+    Transactor();
     // Inline: only the scalar deleting destructor 0x00423180 and ~TransactorImpl (0x0042EFF0) have its body.
-    virtual ~Transactor()
-    {
-    }
+    virtual ~Transactor();
     virtual void FUN_00430430(TxnPacket *request, TxnPacket *response, unsigned timeout) = 0;
     virtual void SendWithCallback(TxnPacket *request, const MemberCallback &callback, void *context,
                                   unsigned timeout) = 0;

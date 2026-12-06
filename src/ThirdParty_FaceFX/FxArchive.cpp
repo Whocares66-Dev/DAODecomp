@@ -71,10 +71,6 @@ FxArchive &FUN_00A0E020(FxArchive &archive, unsigned int &value);
 
 FxArchive &FUN_00A0E0F0(FxArchive &archive, float &value);
 
-__forceinline FxArchive::ClassVersions::ClassVersions() : count(0), removed(0), collisions(0), hits(0)
-{
-}
-
 static __forceinline bool ArchiveIsSaving(const FxArchive &archive)
 {
     return archive.mode == 4 || archive.mode == 2 || archive.mode == 3;
@@ -85,10 +81,7 @@ template <> void FxArray<FxObject *>::PushBack(FxObject *const &value)
     FxPushBackPointer(*this, value);
 }
 
-template <> inline FxArray<FxArchive::NameEntry>::~FxArray()
-{
-    Clear();
-}
+template <> inline FxArray<FxArchive::NameEntry>::~FxArray();
 
 template <> __forceinline FxArray<FxObject *>::~FxArray()
 {
@@ -701,6 +694,11 @@ template <> void FxArray<FxArchive::NameEntry>::Clear()
     capacity = 0;
 }
 
+template <> inline FxArray<FxArchive::NameEntry>::~FxArray()
+{
+    Clear();
+}
+
 static __forceinline void CopyArchiveNameEntry(FxArchive::NameEntry *destination, const FxArchive::NameEntry &source)
 {
     new (destination) FxArchive::NameEntry(&source);
@@ -1036,6 +1034,10 @@ FxArchive &operator<<(FxArchive &archive, FxArchive::NameDirectory &directory)
 FxArchive::ClassVersions::~ClassVersions()
 {
     Clear();
+}
+
+__forceinline FxArchive::ClassVersions::ClassVersions() : count(0), removed(0), collisions(0), hits(0)
+{
 }
 
 // FUNCTION: 0x00A0F720
