@@ -56,18 +56,6 @@ __declspec(align(16)) struct WaypointSlot
     float w;
 };
 
-// From src/AI/0x0073D6E0_MovementPath_HasPathSearch.cpp
-// FUNCTION: 0x0073D6E0
-int MovementPath::HasPathSearch()
-{
-    Pathfinding::Path *p = path;
-    if (p != 0 && (p->hasValidSearch || p->superRoute.size() != 0))
-    {
-        return 1;
-    }
-    return 0;
-}
-
 // From src/AI/0x007C4B80_MovementPath_IsGoalFarFromCameraFocus.cpp
 // FUNCTION: 0x007C4B80
 bool MovementPath::IsGoalFarFromCameraFocus(void *movementPath)
