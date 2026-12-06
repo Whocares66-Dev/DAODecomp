@@ -228,9 +228,9 @@ void ProfileLoadTag(int);
 
 namespace ECBase
 {
-template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+template <> __forceinline void ECDynArrayResize(std::vector<CreatureTreeEntry> &v, unsigned int n, const void *)
 {
-    v.resize(n);
+    v.resize(n, CreatureTreeEntry());
 }
 
 } // namespace ECBase
@@ -3629,10 +3629,36 @@ unsigned int CCArea::ObjectPassesSearchFilter(CCObject *candidate, unsigned int 
     return result;
 }
 
+// FUNCTION: 0x00680000 StringMap<int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >::FindOrDefault
+template int *StringMap<int>::FindOrDefault(const std::wstring &);
+
 // FUNCTION: 0x006800F0
 int CCArea::IsEventTypeEnabled(int eventType)
 {
     return disabledEvents.count(eventType) == 0;
+}
+
+// FUNCTION: 0x006807B0 Core::Vector::VectorReserveIfLarger<unsigned char>
+template <class T> void Core::Vector::VectorReserveIfLarger(unsigned int size)
+{
+    std::vector<T> &items = *reinterpret_cast<std::vector<T> *>(this);
+    if (size > items.size())
+    {
+        items.reserve(size);
+    }
+}
+template void Core::Vector::VectorReserveIfLarger<unsigned char>(unsigned int);
+
+// FUNCTION: 0x00680DE0
+template <> void Map<int, ECBase::ECDynArray<void *> *>::MapEraseDeleteVector(const int &key)
+{
+    Tree::iterator found;
+    found = entries.find(key);
+    if (found != entries.end())
+    {
+        delete found->second;
+        entries.erase(found);
+    }
 }
 
 // FUNCTION: 0x00681750
@@ -3822,6 +3848,8 @@ inline __declspec(noinline) void std::vector<EventListenerEntry *>::push_back(Ev
     else
         insert(end(), _Val);
 }
+
+// FUNCTION: 0x006827E0 ECBase::ECDynArray<PooledVfx>::ECDynArray<PooledVfx>
 
 // FUNCTION: 0x00682930
 void CCArea::RegisterEventListener(unsigned int listener, int eventType)
@@ -5505,6 +5533,8 @@ template <> void Map<int, TeamMap *>::DeleteValues()
     entries.clear();
 }
 
+// FUNCTION: 0x006872A0 MessageFactoryRegistry::RegisterText<OnMinimapScaleChangedMessage>
+
 // FUNCTION: 0x00687360
 void CCArea::AddPooledObject(const ECBase::ECString &templateName, unsigned int id)
 {
@@ -6028,6 +6058,8 @@ void CCArea::RoomsSeen(ECBase::ECDynArray<int> *param_1)
         }
     }
 }
+
+// FUNCTION: 0x006889D0 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int> >::Map<RoomDoorKey,ECBase::ECDynArray<unsigned int> >
 
 // FUNCTION: 0x00688C70 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::~Map
 
@@ -6818,38 +6850,6 @@ PooledVfx CCArea::s_emptyPooledVfx = PooledVfx();
 // FUNCTION: 0x00AD6EA0 `dynamic atexit destructor for 'DAT_00c34c10''
 // FUNCTION: 0x00AD6EB0 `dynamic atexit destructor for 'DAT_00c34c48''
 // FUNCTION: 0x00AD6EC0 `dynamic atexit destructor for 'DAT_00c34c80''
-
-// FUNCTION: 0x006827E0 ECBase::ECDynArray<PooledVfx>::ECDynArray<PooledVfx>
-
-// FUNCTION: 0x006872A0 MessageFactoryRegistry::RegisterText<OnMinimapScaleChangedMessage>
-
-// FUNCTION: 0x006889D0 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int> >::Map<RoomDoorKey,ECBase::ECDynArray<unsigned int> >
-
-// FUNCTION: 0x00680000 StringMap<int,std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t> > >::FindOrDefault
-template int *StringMap<int>::FindOrDefault(const std::wstring &);
-
-// FUNCTION: 0x006807B0 Core::Vector::VectorReserveIfLarger<unsigned char>
-template <class T> void Core::Vector::VectorReserveIfLarger(unsigned int size)
-{
-    std::vector<T> &items = *reinterpret_cast<std::vector<T> *>(this);
-    if (size > items.size())
-    {
-        items.reserve(size);
-    }
-}
-template void Core::Vector::VectorReserveIfLarger<unsigned char>(unsigned int);
-
-// FUNCTION: 0x00680DE0
-template <> void Map<int, ECBase::ECDynArray<void *> *>::MapEraseDeleteVector(const int &key)
-{
-    Tree::iterator found;
-    found = entries.find(key);
-    if (found != entries.end())
-    {
-        delete found->second;
-        entries.erase(found);
-    }
-}
 
 // FUNCTION: 0x005CFC70 std::vector<Math::CollisionOutputParameter>::operator[]
 template <> Math::CollisionOutputParameter &std::vector<Math::CollisionOutputParameter>::operator[](size_type index)

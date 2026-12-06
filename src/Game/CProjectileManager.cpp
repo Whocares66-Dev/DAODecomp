@@ -44,27 +44,6 @@ typedef char CProjectileManager_loading_at_0x2C[offsetof(CProjectileManager, loa
 
 typedef char CProjectileManager_size_0x3C[sizeof(CProjectileManager) == 0x3C ? 1 : -1];
 
-#include "Math/Vector3.h"
-#include "Math/Vector3f.h"
-#include <math.h>
-#include <ostream>
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include <dao_x87.h>
-#include <xmmintrin.h>
-
-static __forceinline float Len2(Vector3 v)
-{
-    return v.y * v.y + v.x * v.x + v.z * v.z;
-}
-
-__forceinline void Multiply(volatile float &out, const volatile float &a, float b)
-{
-    out = a * b;
-}
-
-#include "Math/Float4.h"
-
 // From src/Game/0x00679670_CProjectile_New.cpp
 // FUNCTION: 0x00679670
 CProjectile *CProjectileManager::NewProjectile()
