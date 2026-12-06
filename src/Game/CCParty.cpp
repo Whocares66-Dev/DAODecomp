@@ -3431,20 +3431,11 @@ CCParty::CCParty(const CCParty &)
 {
 }
 
-// FUNCTION: 0x00639D30
-Messages::ClassInfo *CCParty::GetClassInfo()
-{
-    return (Messages::ClassInfo *)(StaticClassInfo());
-}
-
-// FUNCTION: 0x00639D40
-void *CCObject::AsEffectsHolder()
-{
-    return static_cast<SEffectsHolder *>(this);
-}
-
+// Header-defined in-class virtuals of CCParty (emitted after CCParty::CCParty(const CCParty&)).
+// FUNCTION: 0x00639D30 CCParty::GetClassInfo
+// FUNCTION: 0x00639D40 CCParty::GetItemContainer
 // FUNCTION: 0x00639DA0
-unsigned int CCParty::GetOwnerId()
+inline unsigned int CCParty::GetOwnerId()
 {
     return CGameObject_data.Get();
 }
