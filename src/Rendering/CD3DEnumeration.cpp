@@ -16,6 +16,16 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<D3DDSMSConfli
     D3DDSMSConflict tmp;
     v.resize(n, tmp);
 }
+
+template <> inline void ECDynArrayResize(std::vector<D3DFORMAT> &v, unsigned int n, const void *)
+{
+    v.resize(n, (D3DFORMAT)0);
+}
+
+template <> inline void ECDynArrayResize(std::vector<D3DMULTISAMPLE_TYPE> &v, unsigned int n, const void *)
+{
+    v.resize(n, (D3DMULTISAMPLE_TYPE)0);
+}
 } // namespace ECBase
 
 // out of line in the exe (one folded body per element size)

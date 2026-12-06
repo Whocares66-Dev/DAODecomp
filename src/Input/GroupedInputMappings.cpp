@@ -37,6 +37,13 @@ inline Messages::Private::MessageHandler::MessageHandler()
 #include "D3DDriver/ShaderMember.h"
 #include "Gff4/FlatFile.h"
 
+// Defined in src/Data/SmartObject.cpp.
+typedef stdext::_Hash<
+    stdext::_Hmap_traits<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int>,
+                         std::allocator<std::pair<const unsigned int, SmartData::IAttribute *> >, false> >
+    SmartAttrHash;
+template <> SmartAttrHash::_Hash(const SmartAttrHash &);
+
 using namespace ECBase;
 
 // FUNCTION: 0x00892790

@@ -4,7 +4,6 @@
 #include "CLCDStreamingText.h"
 #include "CLCDText.h"
 #include <new>
-#pragma hdrstop
 
 extern "C" void _ReadWriteBarrier();
 
