@@ -3,9 +3,6 @@
 #include "Math/Float4.h"
 #include <xmmintrin.h>
 
-extern __declspec(selectany) float(__cdecl *const g_emit_Vector4f_Distance)(
-    const Math::Vector4f &, const Math::Vector4f &) = &Math::Vector4f::Distance;
-
 // FUNCTION: 0x004EADF0
 float __cdecl Math::Vector4f::DistanceSquaredXY(const float *a, const float *b)
 {

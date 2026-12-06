@@ -18,8 +18,6 @@ __forceinline void Multiply(volatile float &out, const volatile float &a, float 
     out = a * b;
 }
 
-extern __declspec(selectany) float (*const g_vector3MagnitudeEntry)(const Vector3 &) = &Vector3::Magnitude;
-
 // The scale of a three-float vector into a destination; the three overloads are one function in the exe (one
 // out-of-line body, 0x008D8B00, the library's own copy), here each declaration's own body.
 void *Vector3::Scale3(void *out, const float *v, float s)
