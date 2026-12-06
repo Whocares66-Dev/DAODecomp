@@ -107,8 +107,6 @@ unsigned Resources::s_coreRimCount = 4;
 #include <wctype.h>
 #undef CreateDirectory
 
-// FUNCTION: 0x00402AB0 GMatrix2D::Swap
-
 EclipseGame *g_eclipseGame;
 
 float EclipseGame::s_infinity = std::numeric_limits<float>::infinity();
@@ -438,6 +436,8 @@ static __forceinline const wchar_t &LastPathCharacter(const ECBase::ECString &pa
 #include "ECResMan/DirectorySource.h"
 #include "ECResMan/ErfSource.h"
 #include "ECResMan/RIMSource.h"
+
+// FUNCTION: 0x00402AB0 GMatrix2D::Swap
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::list<void *>::push_back(void *const &);
