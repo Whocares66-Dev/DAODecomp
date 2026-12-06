@@ -17,8 +17,6 @@ template <class T> __forceinline T Max(T a, T b)
 } // namespace
 // SetInverse needs this body in the same TU for VC8's register allocation.
 
-// FUNCTION: 0x00402AB0 GMatrix2D::Swap
-
 static __forceinline Float Lerp(Float a, Float b, Float t)
 {
     return a + (b - a) * t;

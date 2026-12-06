@@ -32,6 +32,7 @@ __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0),
 #include "gfx/GThreads.h"
 #include "gfx/GImage.h"
 #include "gfx/GMatrix2D.h"
+// FUNCTION: 0x00402AB0 GMatrix2D::Swap
 #include "SmartData/IAttribute.h"
 #include "ECLog.h"
 #include "EngineServices.h"
