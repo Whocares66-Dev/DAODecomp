@@ -13,28 +13,28 @@
 #include <map>
 #include <list>
 #include <hash_map>
-#include "Multithreading/Task.h"
-#include "Messages/IObservable.h"
-#include "gfx/GThreads.h"
-#include "gfx/GImage.h"
-#include "SmartData/IAttribute.h"
 #include <string>
+#include <limits>
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECList.h"
 #include "Core/ListQueue.h"
 #include "Math/VectorUA4f.h"
-#include "ECLog.h"
-#include "EngineServices.h"
-#include "ECFileAccess/Aliases.h"
-#include <limits>
 #include "EclipseGame.h"
 #include "Multithreading/ScopedLock.h"
 #include "ECFileAccess/DirectoryEntry.h"
 __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(0)
 {
 }
+#include "Multithreading/Task.h"
 #include "LocString.h"
+#include "Messages/IObservable.h"
+#include "gfx/GThreads.h"
+#include "gfx/GImage.h"
+#include "SmartData/IAttribute.h"
+#include "ECLog.h"
+#include "EngineServices.h"
+#include "ECFileAccess/Aliases.h"
 #include "Input/DeviceStates.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "TexManager/TextureManager.h"
@@ -70,10 +70,8 @@ __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0),
 #include "Physics/PhysicsManager.h"
 #include "SoundManager.h"
 #include "IGUISystem.h"
-#include "Messages/Observer.h"
 #include "Messages/MessageReceiver.h"
 #include "GUI/GUIScene.h"
-#include "ECInput/RawInputWin32.h"
 
 bool IsLogSuppressed();
 
@@ -123,7 +121,7 @@ MapWithDescriptor DAT_00c1d0e8((LocString()));
 
 ECBase::ECDynArray<ECBase::ECString> g_resourceSourceSkipNames(0);
 
-ECBase::ECDynArray<unsigned int> DAT_00c1d1a4(0);
+ECBase::ECDynArray<int> DAT_00c1d1a4(0);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -300,10 +298,7 @@ static __forceinline bool GetGraphicsOption(SmartData::Attribute<bool> &option)
 
 #include <windows.h>
 #include <string.h>
-#include "NameSlot.h"
 #include "Multithreading/Mutex.h"
-#include "BuildVersion.h"
-#include "RandomGenerator.h"
 #include "ECResMan/ResourceSource.h"
 
 void ProfileLoadTag(int);
@@ -324,28 +319,12 @@ using ECBase::ECString;
 #include "Graphics/ISceneInstance.h"
 #include "Eclipse/IPlatform.h"
 #include "Graphics/GraphicsDriver.h"
-#include "CVirtualMachineCommands.h"
-#include "ScriptCommand.h"
-#include "CVirtualMachineCmdImplementer.h"
-#include "CScriptEvent.h"
-#include "CScriptLocation.h"
-#include "Command.h"
-#include "CResGFF.h"
-#include "CGameEffect.h"
-#include "CommandPool.h"
-#include "CSCommandHandler.h"
-#include "AIMaster.h"
-#include "CGameObject.h"
-#include "CCObject.h"
 
 void operator delete(void *p) throw();
 
 class CNetLayer;
 
 extern CClientExoApp *g_clientExoApp;
-
-#include "VMCommandHandler.h"
-#include "CDataArrays.h"
 
 extern CTlkTable *g_tlkTable;
 
@@ -377,8 +356,6 @@ class MessageReceiver;
 bool Send(Message *message, MessageReceiver *receiver);
 
 } // namespace Messages
-
-#include "SmartData/TokenManager.h"
 
 extern bool g_splashScreenActive;
 
@@ -459,16 +436,9 @@ static __forceinline const wchar_t &LastPathCharacter(const ECBase::ECString &pa
 #include "ECResMan/DirectorySource.h"
 #include "ECResMan/ErfSource.h"
 #include "ECResMan/RIMSource.h"
-#include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "OfferManager.h"
-#include "GdaStore.h"
-#include "CRules.h"
-#include "CSAreaList.h"
 
 // Called out of line in the exe (dev/compiler_tips.md, "Template members called out of line").
 template __declspec(noinline) void std::list<void *>::push_back(void *const &);
-
-extern CRules *g_rules;
 
 static __forceinline void CopyOrientation(Quaternion &out, const Quaternion &orientation)
 {
@@ -535,17 +505,6 @@ int UpdateSplashScreenTask::Execute(float dt)
     this->splash->Slot7();
     delete (Multithreading::Task *)this;
     return 3;
-}
-
-// FUNCTION: 0x00403E30
-void EclipseGame::Restart(bool restart)
-{
-    this->autosavingForRestart = 1;
-    g_clientExoApp->AutosaveAndWaitForLoading();
-    this->autosavingForRestart = 0;
-    this->restartRequested = restart;
-    s_exitCode = 999;
-    Shutdown();
 }
 
 // From src/Input/0x00402C30_Input_DeviceStates_Get.cpp
@@ -1076,184 +1035,6 @@ void *SmartData::IAttribute::GetMemberName(unsigned int key)
 
 // FUNCTION: 0x00403A50 SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetNumber
 
-// FUNCTION: 0x00407E30
-void EclipseGame::ProcessCommandLine(ECBase::ECString *commandLine, bool applyDirs)
-{
-    unsigned end = commandLine->size();
-    unsigned p = 0;
-    do
-    {
-        __pragma(inline_depth(0)) p = commandLine->find(L'-', p);
-        __pragma(inline_depth(255)) if (p == 0xffffffff) return;
-        {
-            ECBase::ECString key;
-            ECBase::ECString value;
-            ++p;
-            while (p != end)
-            {
-                if (!iswalnum(CommandLineCharAt(commandLine, p)))
-                {
-                    if (p != end && CommandLineCharAt(commandLine, p) == L'=')
-                    {
-                        ++p;
-                        while (p != end && !(CommandLineCharAt(commandLine, p) == L'-'))
-                        {
-                            value.append(1, CommandLineCharAt(commandLine, p));
-                            ++p;
-                        }
-                        __pragma(inline_depth(0)) value = value.Trim(L" \t");
-                        __pragma(inline_depth(255))
-                    }
-                    break;
-                }
-                key.append(1, CommandLineCharAt(commandLine, p));
-                ++p;
-            }
-            ProcessCommandLineOption(&key, &value, applyDirs);
-        }
-    } while (p != 0xffffffff && p != end);
-}
-
-// From src/App/0x00405A40_EclipseGame_ProcessCommandIni.cpp
-// FUNCTION: 0x00405A40
-void EclipseGame::ProcessCommandIni()
-{
-    ECFileAccess::FileAccess *f = new ECFileAccess::FileAccess(
-        const_cast<ECBase::ECString &>(static_cast<const ECBase::ECString &>(L".\\command.ini")), DAT_00AF0444,
-        DAT_00AF0458, 2);
-    ECBase::ECString text;
-    ECBase::ECString key;
-    ECBase::ECString value;
-    unsigned nl = 0;
-    unsigned pos = 0;
-    if (f)
-    {
-        char *buf = (char *)::operator new(f->Size() + 1);
-        if (buf)
-        {
-            unsigned n = f->Read(buf, 1, f->Size());
-            if (n > 0)
-            {
-                AssignCommandText(text, buf);
-                while (pos < n)
-                {
-                    if (nl > n)
-                        break;
-                    nl = text.find(10, pos);
-                    if (nl <= n)
-                    {
-                        unsigned eq = (unsigned)text.find_first_of(L" =", pos);
-                        if (eq < nl)
-                        {
-                            key = text.CheckedSubstring(pos, eq - pos).Trim(L"\n\r \t=");
-                            value = text.CheckedSubstring(eq + 1, nl - eq).Trim(L"\n\r \t=");
-                        }
-                        else
-                        {
-                            key = text.CheckedSubstring(pos, nl - pos).Trim(L"\n\r \t=");
-                            value = g_emptyString;
-                        }
-                        ProcessCommandLineOption(&key, &value, false);
-                        pos = nl + 1;
-                    }
-                }
-            }
-            ::operator delete(buf);
-        }
-        delete f;
-    }
-}
-
-// FUNCTION: 0x00404B10
-void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECString *value, bool applyDirs)
-{
-    if (key->EqualsNoCase(L"cwd") == 1)
-    {
-        if (applyDirs)
-            SetCurrentDirectoryW(value->c_str());
-    }
-    else if (key->EqualsNoCase(L"writedir") == 1)
-    {
-        if (applyDirs)
-            strD4 = *value;
-    }
-    else if (key->EqualsNoCase(L"autologin") == 1)
-    {
-        strF0 = *value;
-        f1E8 = 0;
-    }
-    else if (key->EqualsNoCase(L"width") == 1)
-    {
-        screenWidth = ((ECBase::ECString *)value)->WideToLong();
-    }
-    else if (key->EqualsNoCase(L"height") == 1)
-    {
-        screenHeight = ((ECBase::ECString *)value)->WideToLong();
-    }
-    else if (key->EqualsNoCase(L"singlecore") == 1)
-    {
-        singleCore = 1;
-    }
-    else if (key->EqualsNoCase(L"autoload") == 1)
-    {
-        f1E8 = 0;
-        g_clientExoApp->playStartupMovies = 0;
-        pendingStartupAction = 1;
-    }
-    else if (key->EqualsNoCase(L"prcreboot"))
-    {
-        if (g_clientExoApp != 0)
-        {
-            g_clientExoApp->playStartupMovies = 0;
-            pendingStartupAction = 3;
-            GetOnlineFeatures()->SetPrcRebootFlag(1);
-        }
-    }
-    else if (key->EqualsNoCase(L"capturemovie") == 1)
-    {
-        f259 = 1;
-        ECBase::ECString path;
-        path = (ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"LOGS")) + *value) +
-               static_cast<const ECBase::ECString &>("\\");
-        ECFileAccess::CreateDirectory(path, true);
-        Renderer::SetFlag_0xC1E8B7(1);
-        g_graphics->SetScreenshotSequence(path);
-        f250 = 1;
-        static_cast<Console::Console *>(Console::Console::Get())->SetDisabled(true);
-        captureFrameRate = 30.0f;
-        f20a = 1;
-        FacialAnimation::FacialAnimationManager *fam = FacialAnimation::FacialAnimationManager::Get();
-        fam->SetIgnoreVoicePosition(1);
-        f258 = 1;
-        g_shadowRangeOverrideSq = 1500.0f;
-        g_captureMovie = 1;
-        SpeedTree::s_lodNearDistanceSq = 4.611686018427388e18f;
-        SpeedTree::s_lodFarDistanceSq = 4.611686018427388e18f;
-        f209 = 1;
-    }
-    else if (key->EqualsNoCase(L"greenscreen") == 1)
-    {
-        f199 = 1;
-    }
-    else if (key->EqualsNoCase(L"runcutscene") == 1)
-    {
-        ECBase::ECString copy(*value);
-        if (copy.Find(L".cut", 0) == -1)
-            copy.append(L".cut");
-        str144 = copy;
-        f251 = 1;
-    }
-    else if (key->EqualsNoCase(L"cutscenestage") == 1)
-    {
-        ECBase::ECString copy(*value);
-        str160 = copy;
-    }
-    else if (key->EqualsNoCase(L"enabledeveloperconsole") == 1)
-    {
-        f270 = 1;
-    }
-}
-
 // FUNCTION: 0x00403DD0
 wchar_t ECBase::ECString::GetAt(unsigned index) const
 {
@@ -1270,6 +1051,41 @@ wchar_t &ECBase::ECString::_Ptr_at_clamped(unsigned int offset)
     if (offset <= size())
         return BaseString::operator[](offset);
     return BaseString::operator[](size());
+}
+
+// FUNCTION: 0x00403E30
+void EclipseGame::Restart(bool restart)
+{
+    this->autosavingForRestart = 1;
+    g_clientExoApp->AutosaveAndWaitForLoading();
+    this->autosavingForRestart = 0;
+    this->restartRequested = restart;
+    s_exitCode = 999;
+    Shutdown();
+}
+
+// FUNCTION: 0x00403E70
+bool EclipseGame::ShutdownResourceManager()
+{
+    Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(true);
+
+    ReleaseSourceByName(L"OVERRIDE:");
+    ReleaseSourceByName(L"PATCH:");
+    ReleaseSourceByName(L"PATCH_TEXTURES:");
+    ReleaseSourceByName(L"ENV:");
+    ReleaseSourceByName(L"TEXTURES:");
+    ReleaseSourceByName(L"DATA:");
+    ReleaseSourceByName(L"AUDIO_SOUND:");
+    ReleaseSourceByName(L"AUDIO_VO:");
+    ReleaseSourceByName(L"WRITE_OVERRIDE:");
+    ReleaseSourceByName(L"WRITE_PATCH:");
+    ReleaseSourceByName(L"WRITE_DATA:");
+
+    ECBase::ECString locale(*g_ClientOptions->attr118.GetValueAddress());
+    ReleaseSourceByName(L"LOCALE:" + locale + L"\\");
+    ReleaseSourceByName(L"WRITE_LOCALE:" + locale + L"\\");
+
+    return true;
 }
 
 // FUNCTION: 0x00404260
@@ -1431,28 +1247,94 @@ bool EclipseGame::ShutdownSystems()
     return failed != 1;
 }
 
-// FUNCTION: 0x00403E70
-bool EclipseGame::ShutdownResourceManager()
+// FUNCTION: 0x00404B10
+void EclipseGame::ProcessCommandLineOption(ECBase::ECString *key, ECBase::ECString *value, bool applyDirs)
 {
-    Multithreading::SynchSafeDeleteQueue::Get()->DeleteUnreferenced(true);
-
-    ReleaseSourceByName(L"OVERRIDE:");
-    ReleaseSourceByName(L"PATCH:");
-    ReleaseSourceByName(L"PATCH_TEXTURES:");
-    ReleaseSourceByName(L"ENV:");
-    ReleaseSourceByName(L"TEXTURES:");
-    ReleaseSourceByName(L"DATA:");
-    ReleaseSourceByName(L"AUDIO_SOUND:");
-    ReleaseSourceByName(L"AUDIO_VO:");
-    ReleaseSourceByName(L"WRITE_OVERRIDE:");
-    ReleaseSourceByName(L"WRITE_PATCH:");
-    ReleaseSourceByName(L"WRITE_DATA:");
-
-    ECBase::ECString locale(*g_ClientOptions->attr118.GetValueAddress());
-    ReleaseSourceByName(L"LOCALE:" + locale + L"\\");
-    ReleaseSourceByName(L"WRITE_LOCALE:" + locale + L"\\");
-
-    return true;
+    if (key->EqualsNoCase(L"cwd") == 1)
+    {
+        if (applyDirs)
+            SetCurrentDirectoryW(value->c_str());
+    }
+    else if (key->EqualsNoCase(L"writedir") == 1)
+    {
+        if (applyDirs)
+            strD4 = *value;
+    }
+    else if (key->EqualsNoCase(L"autologin") == 1)
+    {
+        strF0 = *value;
+        f1E8 = 0;
+    }
+    else if (key->EqualsNoCase(L"width") == 1)
+    {
+        screenWidth = ((ECBase::ECString *)value)->WideToLong();
+    }
+    else if (key->EqualsNoCase(L"height") == 1)
+    {
+        screenHeight = ((ECBase::ECString *)value)->WideToLong();
+    }
+    else if (key->EqualsNoCase(L"singlecore") == 1)
+    {
+        singleCore = 1;
+    }
+    else if (key->EqualsNoCase(L"autoload") == 1)
+    {
+        f1E8 = 0;
+        g_clientExoApp->playStartupMovies = 0;
+        pendingStartupAction = 1;
+    }
+    else if (key->EqualsNoCase(L"prcreboot"))
+    {
+        if (g_clientExoApp != 0)
+        {
+            g_clientExoApp->playStartupMovies = 0;
+            pendingStartupAction = 3;
+            GetOnlineFeatures()->SetPrcRebootFlag(1);
+        }
+    }
+    else if (key->EqualsNoCase(L"capturemovie") == 1)
+    {
+        f259 = 1;
+        ECBase::ECString path;
+        path = (ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"LOGS")) + *value) +
+               static_cast<const ECBase::ECString &>("\\");
+        ECFileAccess::CreateDirectory(path, true);
+        Renderer::SetFlag_0xC1E8B7(1);
+        g_graphics->SetScreenshotSequence(path);
+        f250 = 1;
+        static_cast<Console::Console *>(Console::Console::Get())->SetDisabled(true);
+        captureFrameRate = 30.0f;
+        f20a = 1;
+        FacialAnimation::FacialAnimationManager *fam = FacialAnimation::FacialAnimationManager::Get();
+        fam->SetIgnoreVoicePosition(1);
+        f258 = 1;
+        g_shadowRangeOverrideSq = 1500.0f;
+        g_captureMovie = 1;
+        SpeedTree::s_lodNearDistanceSq = 4.611686018427388e18f;
+        SpeedTree::s_lodFarDistanceSq = 4.611686018427388e18f;
+        f209 = 1;
+    }
+    else if (key->EqualsNoCase(L"greenscreen") == 1)
+    {
+        f199 = 1;
+    }
+    else if (key->EqualsNoCase(L"runcutscene") == 1)
+    {
+        ECBase::ECString copy(*value);
+        if (copy.Find(L".cut", 0) == -1)
+            copy.append(L".cut");
+        str144 = copy;
+        f251 = 1;
+    }
+    else if (key->EqualsNoCase(L"cutscenestage") == 1)
+    {
+        ECBase::ECString copy(*value);
+        str160 = copy;
+    }
+    else if (key->EqualsNoCase(L"enabledeveloperconsole") == 1)
+    {
+        f270 = 1;
+    }
 }
 
 // From src/App/0x00404F90_Eclipse_ShutdownTask_Execute.cpp
@@ -1470,11 +1352,6 @@ int Eclipse::ShutdownTask::Execute(float dt)
     Multithreading::ThreadManager::Get()->RequestShutdown();
     delete (Multithreading::Task *)this;
     return 3;
-}
-
-Eclipse::ShutdownTask *CreateShutdownTaskForVerification()
-{
-    return new Eclipse::ShutdownTask();
 }
 
 // FUNCTION: 0x00405000
@@ -1508,6 +1385,56 @@ void EclipseGame::PauseWhileChunksPending()
             g_clientExoApp->SetPaused(0, 0);
             this->pausedForPendingChunks = !wasPaused;
         }
+    }
+}
+
+// From src/App/0x00405A40_EclipseGame_ProcessCommandIni.cpp
+// FUNCTION: 0x00405A40
+void EclipseGame::ProcessCommandIni()
+{
+    ECFileAccess::FileAccess *f = new ECFileAccess::FileAccess(
+        const_cast<ECBase::ECString &>(static_cast<const ECBase::ECString &>(L".\\command.ini")), DAT_00AF0444,
+        DAT_00AF0458, 2);
+    ECBase::ECString text;
+    ECBase::ECString key;
+    ECBase::ECString value;
+    unsigned nl = 0;
+    unsigned pos = 0;
+    if (f)
+    {
+        char *buf = (char *)::operator new(f->Size() + 1);
+        if (buf)
+        {
+            unsigned n = f->Read(buf, 1, f->Size());
+            if (n > 0)
+            {
+                AssignCommandText(text, buf);
+                while (pos < n)
+                {
+                    if (nl > n)
+                        break;
+                    nl = text.find(10, pos);
+                    if (nl <= n)
+                    {
+                        unsigned eq = (unsigned)text.find_first_of(L" =", pos);
+                        if (eq < nl)
+                        {
+                            key = text.CheckedSubstring(pos, eq - pos).Trim(L"\n\r \t=");
+                            value = text.CheckedSubstring(eq + 1, nl - eq).Trim(L"\n\r \t=");
+                        }
+                        else
+                        {
+                            key = text.CheckedSubstring(pos, nl - pos).Trim(L"\n\r \t=");
+                            value = g_emptyString;
+                        }
+                        ProcessCommandLineOption(&key, &value, false);
+                        pos = nl + 1;
+                    }
+                }
+            }
+            ::operator delete(buf);
+        }
+        delete f;
     }
 }
 
@@ -1678,11 +1605,6 @@ void *SmartData::NamedMemberLookup<
     return &g_emptyString;
 }
 
-// FUNCTION: 0x00407D90
-GImage::GImage(const GImage &other) : GImageBase(other)
-{
-}
-
 // Copies of the GImage copy constructors and vector deleting destructor emitted
 // in this Bucket B /EHsc unit (linked before libgfx.lib's non-/EHsc GImage.cpp).
 // FUNCTION: 0x00407CD0
@@ -1691,6 +1613,11 @@ GImage::GImage(const GImageBase &other) : GImageBase(other)
 }
 
 // FUNCTION: 0x00407D40 GImage::`vector deleting destructor'
+
+// FUNCTION: 0x00407D90
+GImage::GImage(const GImage &other) : GImageBase(other)
+{
+}
 
 // From src/App/0x00407E00_EclipseGame_Destroy.cpp
 // FUNCTION: 0x00407E00
@@ -1701,6 +1628,44 @@ void __cdecl EclipseGame::Destroy(void)
         delete g_eclipseGame;
         g_eclipseGame = 0;
     }
+}
+
+// FUNCTION: 0x00407E30
+void EclipseGame::ProcessCommandLine(ECBase::ECString *commandLine, bool applyDirs)
+{
+    unsigned end = commandLine->size();
+    unsigned p = 0;
+    do
+    {
+        __pragma(inline_depth(0)) p = commandLine->find(L'-', p);
+        __pragma(inline_depth(255)) if (p == 0xffffffff) return;
+        {
+            ECBase::ECString key;
+            ECBase::ECString value;
+            ++p;
+            while (p != end)
+            {
+                if (!iswalnum(CommandLineCharAt(commandLine, p)))
+                {
+                    if (p != end && CommandLineCharAt(commandLine, p) == L'=')
+                    {
+                        ++p;
+                        while (p != end && !(CommandLineCharAt(commandLine, p) == L'-'))
+                        {
+                            value.append(1, CommandLineCharAt(commandLine, p));
+                            ++p;
+                        }
+                        __pragma(inline_depth(0)) value = value.Trim(L" \t");
+                        __pragma(inline_depth(255))
+                    }
+                    break;
+                }
+                key.append(1, CommandLineCharAt(commandLine, p));
+                ++p;
+            }
+            ProcessCommandLineOption(&key, &value, applyDirs);
+        }
+    } while (p != 0xffffffff && p != end);
 }
 
 // FUNCTION: 0x00408240
@@ -1719,6 +1684,12 @@ void *SmartData::Attribute<
 {
     return NamedMemberLookup<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > >::
         GetMemberName(GetValueAddress(), key);
+}
+
+// FUNCTION: 0x00408280
+template <>
+ECBase::ECList<ECFileAccess::DirectoryEntry>::ECList(ECFileAccess::DirectoryEntry fallback) : defaultValue(fallback)
+{
 }
 
 // FUNCTION: 0x00409EA0

@@ -2,60 +2,20 @@
 // (tools/tu_restore.py).
 
 #include "PCH/AppPCH.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Multithreading/ThreadManager.h"
-#include "EclipseGame.h"
-#include "Graphics/ISceneInstance.h"
 #include "ECMemory/ECMemory.h"
 #include "ECMemory/Pools.h"
 #include <new>
-#include "ScriptVariableNames.h"
-#include "ClampedUnitFloat.h"
-#include "Rect.h"
-#include <stdlib.h>
-#include <windows.h>
-#include "ECPrivate/MemoryManager.h"
-#include "Multithreading/ScopedLock.h"
 #include "ECMemory/PoolScope.h"
-#include "IntLimits.h"
 #include "Eclipse/IPlatform.h"
-#include <xlocale>
 #include "ECBase/ECString.h"
-#include <stdarg.h>
-#include <stdio.h>
-#include <sstream>
-#include <vector>
-
-extern ECPrivate::MemoryManager *g_memoryManager;
-
-extern int g_ecMemoryInitialized;
 
 namespace ECMemory
 {
-extern bool s_poolFallbackEnabled;
 void PopPoolId(unsigned int id);
 
 } // namespace ECMemory
 
-namespace
-{
-struct PoolTls
-{
-    unsigned int ids[32];
-    unsigned int count;
-};
-
-extern __declspec(thread) PoolTls g_poolTls;
-
-} // namespace
-
 Eclipse::IPlatform *g_platform;
-
-// From src/App/0x0040AFE0_EclipseGame_CreateScenes.cpp
-// Candidate for 0x0040AFE0 EclipseGame::CreateScenes. Check: python
-// tools/daocheck.py <this file>
-
-extern Eclipse::IGraphicsInternal *g_graphics;
 
 // FUNCTION: 0x00413660
 void *__cdecl operator new(size_t size)
