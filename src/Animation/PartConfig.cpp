@@ -161,12 +161,7 @@ unsigned char LookAt::s_configsLoaded;
 
 unsigned char LookAt::s_degreeTuningEnabled;
 
-#pragma bss_seg(push, ".bss$lim")
 float LookAt::s_limitsRadians[18];
 
-#pragma bss_seg(pop)
-#pragma bss_seg(push, ".bss$prt")
 // FUNCTION: 0x00AD3590 `dynamic initializer for 'LookAt::s_partConfigs''
 LookAt::PartConfig LookAt::s_partConfigs[3];
-
-#pragma bss_seg(pop)

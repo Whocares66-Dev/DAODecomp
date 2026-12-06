@@ -12,7 +12,6 @@
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECDynArray.h"
 #include "StringMap.h"
-#pragma hdrstop
 
 typedef ECBase::ECDynArray<unsigned int> AreaIdList;
 typedef StringMap<AreaIdList *, ECBase::ECString> PoolStringMap;
@@ -35,6 +34,8 @@ template __declspec(noinline) AnimIdHash::size_type AnimIdHash::erase(const ECBa
 extern CRules *g_rules;
 
 unsigned char g_animNamesLoaded;
+
+extern const double DAT_00c32708 = std::numeric_limits<double>::infinity();
 
 extern ECBase::ECString g_emptyString;
 
@@ -343,13 +344,7 @@ template <class T, class K> unsigned char IdMap<T, K>::Insert(K *key, const T &n
 
 template unsigned char IdMap<ECBase::ECString, int>::Insert(int *, const ECBase::ECString &);
 
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c32758 = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c32708 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
+extern const float DAT_00c32758 = std::numeric_limits<float>::infinity();
 
 // FUNCTION: 0x00AD0100 `dynamic initializer for 'DAT_00c32758''
 // FUNCTION: 0x00AD0110 `dynamic initializer for 'DAT_00c32708''

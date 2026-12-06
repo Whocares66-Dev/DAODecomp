@@ -587,44 +587,44 @@ void AnimationController::UpdateRotationController(void *p1, unsigned int p2, vo
                                                    unsigned int p6, void *p7, unsigned int p8, int p9, int p10,
                                                    unsigned int p11)
 {
-    Math::Float4 a;
-    Math::Float4 b;
+    float a[4];
+    float b[4];
     if (AnyTrackHasKey(p7, p8, p9, p11) == 1)
     {
         float *n = GetNeutralRotation();
-        a.x = n[0];
-        a.y = n[1];
-        a.z = n[2];
-        a.w = n[3];
+        a[0] = n[0];
+        a[1] = n[1];
+        a[2] = n[2];
+        a[3] = n[3];
         n = GetNeutralRotation();
-        b.x = n[0];
-        b.y = n[1];
-        b.z = n[2];
-        b.w = n[3];
-        float w = BlendRotations(&a, p3, p4, p7, p11);
+        b[0] = n[0];
+        b[1] = n[1];
+        b[2] = n[2];
+        b[3] = n[3];
+        float w = BlendRotations(a, p3, p4, p7, p11);
         if (w < 1.0f)
         {
-            BlendTreeRotation(&b, p1, p2, p7, p11);
+            BlendTreeRotation(b, p1, p2, p7, p11);
             if (w > 0.0f)
             {
                 float weight = w;
                 float total = 1.0f - w;
-                AccumulateWeightedRotation(&b, &a, &total, weight);
+                AccumulateWeightedRotation(b, a, &total, weight);
             }
         }
         else
         {
-            b.x = a.x;
-            b.y = a.y;
-            b.z = a.z;
-            b.w = a.w;
+            b[0] = a[0];
+            b[1] = a[1];
+            b[2] = a[2];
+            b[3] = a[3];
         }
-        ApplyAdditiveRotation(&b, p5, p6, p7, p11);
-        Math::Float4 *o = static_cast<Math::Float4 *>(output);
-        o->x = b.x;
-        o->y = b.y;
-        o->z = b.z;
-        o->w = b.w;
+        ApplyAdditiveRotation(b, p5, p6, p7, p11);
+        float *o = static_cast<float *>(output);
+        o[0] = b[0];
+        o[1] = b[1];
+        o[2] = b[2];
+        o[3] = b[3];
     }
 }
 

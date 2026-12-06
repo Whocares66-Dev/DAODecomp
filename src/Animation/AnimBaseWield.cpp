@@ -670,45 +670,18 @@ void AnimBaseWield::SetWeaponTrailsEnabled(bool enabled)
     } while (slot < 5);
 }
 
-// Built at startup (0x00AD4770, 0x00AD4790; unit not proven: placed by tu_map object range).
-#pragma bss_seg(push, ".bss$pdl")
-static ECBase::ECString s_paperdollTag(L"paperdoll");
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$plr")
-static ECBase::ECString s_playerTag(L"player");
-#pragma bss_seg(pop)
-
 // Built at startup (0x00AD4B50, 0x00AD4C20, 0x00AD4CA0).
-#pragma bss_seg(push, ".bss$weq")
 static ECBase::ECString s_animBaseWieldEquipmentNodeNames[7] = {
     L"<chest>", L"GlovesM1", L"BootsM1", L"<main_weapon>", L"<offhand_weapon>", L"HelmetM1", L"CloakM1"};
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$wch")
 static ECBase::ECString s_animBaseWieldChestNodeNames[3] = {L"ArmorM1", L"RobeM1", "ClothesM1"};
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$whd")
 static ECBase::ECString s_animBaseWieldHeadNodeNames[6] = {L"FaceM1",  L"EyesM1", L"HairM1",
                                                            L"BeardM1", L"NeckM1", L"LashesM1"};
-#pragma bss_seg(pop)
 
-// FUNCTION: 0x00AD4770 `dynamic initializer for 's_paperdollTag''
-// FUNCTION: 0x00AD4790 `dynamic initializer for 's_playerTag''
 // FUNCTION: 0x00AD4B50 `dynamic initializer for 's_animBaseWieldEquipmentNodeNames''
 // FUNCTION: 0x00AD4C20 `dynamic initializer for 's_animBaseWieldChestNodeNames''
 // FUNCTION: 0x00AD4CA0 `dynamic initializer for 's_animBaseWieldHeadNodeNames''
-// FUNCTION: 0x00AD9310 `dynamic atexit destructor for 's_paperdollTag''
-// FUNCTION: 0x00AD9320 `dynamic atexit destructor for 's_playerTag''
 // FUNCTION: 0x00AD9450 `dynamic atexit destructor for 's_animBaseWieldEquipmentNodeNames''
 // FUNCTION: 0x00AD9470 `dynamic atexit destructor for 's_animBaseWieldChestNodeNames''
 // FUNCTION: 0x00AD9490 `dynamic atexit destructor for 's_animBaseWieldHeadNodeNames''
 // FUNCTION: 0x00AD94C0 `AnimBaseWield::LoadWeapon'::`9'::`dynamic atexit destructor for 's_meshList''
 // FUNCTION: 0x00AD94D0 `AnimBaseWield::SetWeaponTrailsEnabled'::`10'::`dynamic atexit destructor for 's_nodeList''
-
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c4c544 = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-// FUNCTION: 0x00AD4DA0 `dynamic initializer for 'DAT_00c4c544''

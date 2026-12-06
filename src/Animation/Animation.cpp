@@ -56,12 +56,12 @@ __forceinline void CopyRotation(float *dest, const Math::Float4 &src)
     dest[3] = src.w;
 }
 
-__forceinline Math::Vector4f *AsVec4(Math::Float4 *v)
+__forceinline Math::Vector4f *AsVec4(void *v)
 {
-    return reinterpret_cast<Math::Vector4f *>(v);
+    return static_cast<Math::Vector4f *>(v);
 }
 
-__forceinline Math::Vector4f *ScaleFloat4(const Math::Vector4f *v, Math::Float4 *out, const float &s)
+__forceinline Math::Vector4f *ScaleFloat4(const Math::Vector4f *v, void *out, const float &s)
 {
     typedef Math::Vector4f *(Math::Vector4f::*ScaleVector)(Math::Vector4f *, float) const;
     const ScaleVector scaled = reinterpret_cast<ScaleVector>(&Math::Vector4f::Scaled);
@@ -177,26 +177,26 @@ Math::Vector4f *__cdecl Math::Vector4f::Scaled_cdecl(Vector4f *out, float scalar
 // FUNCTION: 0x00810F40
 void AnimationController::AccumulateWeightedVector4(void *accum, void *sample, float *totalWeight, float weight)
 {
-    Math::Float4 a;
-    Math::Float4 b;
-    Math::Float4 c;
+    float a[4];
+    float b[4];
+    float c[4];
     float *tw = totalWeight;
-    const Math::Vector4f *r = ScaleFloat4(static_cast<Math::Vector4f *>(accum), &a, *tw);
+    const Math::Vector4f *r = ScaleFloat4(static_cast<Math::Vector4f *>(accum), a, *tw);
     memcpy(accum, r, sizeof(Math::Float4));
     float divisor = weight + *tw;
     *tw = divisor;
-    void *d = Math::Vector4f::Scaled_cdecl(AsVec4(&b), weight, static_cast<Math::Vector4f *>(sample))
-                  ->DividedByScalar(AsVec4(&a), divisor);
-    void *t = static_cast<Math::VectorUA4f *>(accum)->Add(&c, d);
+    void *d = Math::Vector4f::Scaled_cdecl(AsVec4(b), weight, static_cast<Math::Vector4f *>(sample))
+                  ->DividedByScalar(AsVec4(a), divisor);
+    void *t = static_cast<Math::VectorUA4f *>(accum)->Add(c, d);
     memcpy(accum, t, sizeof(Math::Float4));
 }
 
 // FUNCTION: 0x00810FE0
 void AnimationController::AddScaledVector4(void *dest, void *vec, float scale)
 {
-    Math::Float4 local_20;
+    float local_20[4];
     int local_10[4];
-    void *other = Math::Vector4f::Scaled_cdecl(AsVec4(&local_20), scale, static_cast<Math::Vector4f *>(vec));
+    void *other = Math::Vector4f::Scaled_cdecl(AsVec4(local_20), scale, static_cast<Math::Vector4f *>(vec));
     int *puVar1 = static_cast<int *>(static_cast<Math::VectorUA4f *>(dest)->Add(local_10, other));
     int *d = static_cast<int *>(dest);
     d[0] = puVar1[0];
