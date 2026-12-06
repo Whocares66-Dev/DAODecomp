@@ -319,7 +319,7 @@ GroupCursor eastl::uninitialized_copy_impl(GroupCursor first, GroupCursor last, 
     GroupCursor current(dest);
     for (; first != last; ++first, ++current)
     {
-        GroupEntry *p = reinterpret_cast<GroupEntry *>(&*current);
+        void *p = &*current;
         if (p)
             new (p) GroupEntry(*reinterpret_cast<const GroupEntry *>(&*first));
     }

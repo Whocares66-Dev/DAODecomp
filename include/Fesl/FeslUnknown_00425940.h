@@ -10,9 +10,6 @@ namespace Fesl
 class CharBuffer
 {
   public:
-    void FUN_00425940(); // 0x00425940
-    CharBuffer *Append(const char *begin,
-                       const char *end); // 0x00425AB0
     CharBuffer *Assign(const char *begin,
                        const char *end); // 0x0042A250
     void *Allocate(size_t size);         // 0x00421550

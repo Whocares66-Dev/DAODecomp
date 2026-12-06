@@ -98,6 +98,9 @@ typedef eastl::vector<eastl::string> StringVector;
 
 template <> void StringVector::DoDestroyValues(StringVector::pointer, StringVector::pointer);
 
+// The library's string append (0x00425AB0) is the core object's.
+template <> eastl::string &eastl::string::append(const char *, const char *);
+
 typedef Fesl::GroupMap::base_type GroupVector;
 
 typedef GroupVector::value_type GroupPair;
