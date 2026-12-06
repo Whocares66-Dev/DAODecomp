@@ -8,6 +8,10 @@ namespace Console
 {
 typedef const wchar_t *(*WideCommand)(const wchar_t *);
 
+// FUNCTION: 0x00AD3910 `dynamic initializer for 'Console::TemplateConsoleFunc<wchar_t const * (__cdecl*)(wchar_t const *)>::s_result''
+// FUNCTION: 0x00AD8AD0 `dynamic atexit destructor for 'Console::TemplateConsoleFunc<wchar_t const * (__cdecl*)(wchar_t const *)>::s_result''
+template <> ECBase::ECString TemplateConsoleFunc<WideCommand>::s_result;
+
 // FUNCTION: 0x00844BF0
 template <> void *TemplateConsoleFunc<WideCommand>::ExecuteNoArguments()
 {
@@ -77,9 +81,6 @@ template <> void *TemplateConsoleFunc<WideCommand>::Execute(void *args)
 }
 
 } // namespace Console
-
-// FUNCTION: 0x00AD3910 `dynamic initializer for 'Console::TemplateConsoleFunc<wchar_t const * (__cdecl*)(wchar_t const *)>::s_result''
-// FUNCTION: 0x00AD8AD0 `dynamic atexit destructor for 'Console::TemplateConsoleFunc<wchar_t const * (__cdecl*)(wchar_t const *)>::s_result''
 
 // FUNCTION: 0x00AD3930 `dynamic initializer for 's_consoleMutex''
 // FUNCTION: 0x00AD8AE0 `dynamic atexit destructor for 's_consoleMutex''

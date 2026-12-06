@@ -22,6 +22,7 @@
 #include "OnlineFeatures.h"
 #include "CommitOptionsMessage.h"
 #include "MessageRegistry.h"
+#include "Gff4/FlatFile.h"
 #pragma intrinsic(wcslen)
 
 namespace ECMemory

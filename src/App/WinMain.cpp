@@ -9,6 +9,7 @@
 #include "Eclipse/PlatformWin32.h"
 #include "EclipseGame.h"
 #include "Multithreading/ThreadManager.h"
+#include "Gff4/FlatFile.h"
 #include <windows.h>
 #include <process.h>
 #include <wchar.h>
