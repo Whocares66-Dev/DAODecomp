@@ -22,7 +22,6 @@
 #include "ECBase/ECHashParams.h"
 #include "ECBase/ECHashMap.h"
 #include "Core/ListQueue.h"
-#include "Messages/ClassInfo.h"
 #include "Messages/MessageReceiver.h"
 #include "SmartData/IAttribute.h"
 #include "Online/HttpRequest.h"

@@ -3,6 +3,15 @@
 
 #include "PCH/OnlinePCH.h"
 #include <limits>
+
+// File-scope constants in .rdata (0x00AEC328..0x00AEC33B).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kOfferManagerEpsilon = 0.000001f; // 0x00AEC328
+extern const float kOfferManagerPi = 3.1415927f;     // 0x00AEC32C
+extern const float kOfferManagerZero = 0.0f;         // 0x00AEC330
+extern const float kOfferManagerStep = 0.01f;        // 0x00AEC334
+extern const float kOfferManagerHalf = 0.5f;         // 0x00AEC338
+
 #include <sstream>
 #include "SmartData/AttributeFormatters.h"
 #include "Offer.h"
@@ -311,7 +320,7 @@ template const void *ECBase::ECDynArray<Offer>::At(unsigned int) const;
 template <> inline void *ECBase::ECDynArray<Offer>::At(unsigned int index)
 {
     if (index < size())
-        return &(*this)[index];
+        return &(index < InlineSize() ? CheckedAt(index) : s_default);
     return &s_default;
 }
 
@@ -363,11 +372,31 @@ static __forceinline AddInItem &UncheckedGet(ECBase::ECDynArray<AddInItem> &arr,
     return ECBase::ECDynArray<AddInItem>::s_default;
 }
 
+wchar_t *AddInItem::s_trimChars = L"\t\n ";
+
+// Out of line in ECString.cpp; declaring avoids an 8-pass std::basic_string::resize chain.
+template <>
+void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
+
 static __forceinline AddInItem &AtIndex(ECBase::ECDynArray<AddInItem> &arr, unsigned int n)
 {
     if (arr.RawFirst() != 0 && n < arr.size())
         return arr.ElementAt(n);
     return ECBase::ECDynArray<AddInItem>::s_default;
+}
+
+static __forceinline AddInItem &CheckedOrDefault(ECBase::ECDynArray<AddInItem> &arr, unsigned int n)
+{
+    if (n < arr.InlineSize())
+        return arr.CheckedAt(n);
+    return ECBase::ECDynArray<AddInItem>::s_default;
+}
+
+static __forceinline Offer &CheckedOrDefaultOffer(ECBase::ECDynArray<Offer> &arr, unsigned int n)
+{
+    if (n < arr.InlineSize())
+        return arr.CheckedAt(n);
+    return ECBase::ECDynArray<Offer>::s_default;
 }
 
 static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
@@ -458,9 +487,10 @@ void OfferManager::ApplyTextureQuality(int quality)
         int count = (int)addIns0.InlineSize();
         for (int i = count - 1; i >= 0; --i)
         {
-            if (addIns0[i].textureQuality != value && addIns0[i].isGameVersionCompatible)
+            if (CheckedOrDefault(addIns0, i).textureQuality != value &&
+                CheckedOrDefault(addIns0, i).isGameVersionCompatible)
             {
-                switch (addIns0[i].offerType)
+                switch (CheckedOrDefault(addIns0, i).offerType)
                 {
                 case 0: {
                     ECBase::ECString base(L"core");
@@ -630,7 +660,7 @@ void OfferManager::SetOfferSeen(int offerId, bool seen)
 {
     for (unsigned i = 0; i < offers.Count(); ++i)
     {
-        Offer &offer = offers[i];
+        Offer &offer = CheckedOrDefaultOffer(offers, i);
         if (offer.moduleId == offerId)
         {
             g_addInsManager.MarkAddInSeen(&offer.contentId, seen);
@@ -818,7 +848,7 @@ bool OfferManager::GetDecodedOfferTextById(int offerId, ECBase::ECString *out)
 {
     for (unsigned i = 0; i < offers.Count(); ++i)
     {
-        Offer &offer = offers[i];
+        Offer &offer = CheckedOrDefaultOffer(offers, i);
         if (offer.moduleId == offerId)
         {
             GetDecodedOfferText(&offer, *out);
@@ -917,7 +947,19 @@ AddInItem::AddInItem(const AddInItem &other)
 {
 }
 
-// FUNCTION: 0x0049DA50 ECBase::ECDynArray<Offer>::Clear
+// FUNCTION: 0x0049DA50
+template <> void ECBase::ECDynArray<Offer>::Clear(bool release)
+{
+    if (release)
+    {
+        this->clear();
+        std::vector<Offer>().swap(*this);
+    }
+    else if (this->InlineSize() != 0)
+    {
+        this->resize(0);
+    }
+}
 
 namespace SmartData
 {
@@ -1688,7 +1730,19 @@ void OfferManager::ClearAddInItems()
 
 // FUNCTION: 0x004A28B0 std::vector<AddInItem>::push_back
 
-// FUNCTION: 0x004A29E0 ECBase::ECDynArray<AddInItem>::Clear
+// FUNCTION: 0x004A29E0
+template <> void ECBase::ECDynArray<AddInItem>::Clear(bool release)
+{
+    if (release)
+    {
+        this->clear();
+        std::vector<AddInItem>().swap(*this);
+    }
+    else if (this->InlineSize() != 0)
+    {
+        this->resize(0);
+    }
+}
 
 // FUNCTION: 0x004A2AE0
 OfferManager::~OfferManager()

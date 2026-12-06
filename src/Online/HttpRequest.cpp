@@ -3,6 +3,13 @@
 
 #include "PCH/OnlinePCH.h"
 #include <limits>
+
+// File-scope math constants in .rdata (0x00AEE3CC..0x00AEE3D7).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kHttpRequestEpsilon = 0.000001f; // 0x00AEE3CC
+extern const float kHttpRequestPi = 3.1415927f;     // 0x00AEE3D0
+extern const float kHttpRequestZero = 0.0f;         // 0x00AEE3D4
+
 #define DAO_FORCEINLINE_NAMEVALUEMAP_DTOR
 #include "Online/HttpRequest.h"
 #include "OnlineFeatures.h"

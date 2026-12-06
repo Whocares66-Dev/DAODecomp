@@ -4,6 +4,13 @@
 #include "PCH/OnlinePCH.h"
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include <limits>
+
+// File-scope math constants in .rdata (0x00AE8810..0x00AE881B) preceding ATL statreg pointers.
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kOnlineFeaturesEpsilon = 0.000001f; // 0x00AE8810
+extern const float kOnlineFeaturesPi = 3.1415927f;     // 0x00AE8814
+extern const float kOnlineFeaturesZero = 0.0f;         // 0x00AE8818
+
 #include "ATL/statreg.h"
 
 float DAT_00c2398c = std::numeric_limits<float>::infinity();
@@ -294,12 +301,7 @@ static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, uns
     t.AddField(id, Gff4::FieldType(value));
 }
 
-static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
-{
-    return field->offset;
-}
-
-static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
+template <class FieldPtr> static __forceinline unsigned int GetFieldOffset(FieldPtr field)
 {
     return field->offset;
 }
@@ -4462,7 +4464,33 @@ ECFileAccess::ImageTextInfo::~ImageTextInfo()
 template __declspec(noinline) NameValueHash::_Hash(const Online::StringMap::key_compare &,
                                                    const Online::StringMap::allocator_type &);
 
-// FUNCTION: 0x00485450 ECBase::ECDynArray<OnlineRec24>::Clear
+// Direct resize(0) avoids the extra ECDynArrayResize template pass (0x00485340 in DAOrigins.exe).
+template <> void ECBase::ECDynArray<Online::HttpRecord>::Clear(bool release)
+{
+    if (release)
+    {
+        this->clear();
+        std::vector<Online::HttpRecord>().swap(*this);
+    }
+    else if (this->InlineSize() != 0)
+    {
+        this->resize(0);
+    }
+}
+
+// FUNCTION: 0x00485450
+template <> void ECBase::ECDynArray<OnlineRec24>::Clear(bool release)
+{
+    if (release)
+    {
+        this->clear();
+        std::vector<OnlineRec24>().swap(*this);
+    }
+    else if (this->InlineSize() != 0)
+    {
+        this->resize(0);
+    }
+}
 
 // FUNCTION: 0x00485690 ECBase::ECDynArray<OnlineRec84>::ECDynArray
 template <> inline __declspec(noinline) ECBase::ECDynArray<OnlineRec84>::ECDynArray(unsigned int count)
@@ -4502,6 +4530,25 @@ DatedRecord &DatedRecord::operator=(const DatedRecord &other)
 }
 
 } // namespace Online
+
+// Direct resize(count) avoids the extra ECDynArrayResizeDefault template pass so
+// AddInItem::AddInItem (0x00485EF0) and AddInRecord::AddInRecord (0x00486170) emit in order.
+template <> ECBase::ECDynArray<PrereqItem>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count);
+    }
+}
+
+template <> ECBase::ECDynArray<PRCItem>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count);
+    }
+}
+
 // FUNCTION: 0x00485EF0
 AddInItem::AddInItem()
     : w00(""), w1c(""), w38(""), w54(""), w70(""), w8c(""), wa8(""), wc4(""), we0(""), wfc(""), w118(""),

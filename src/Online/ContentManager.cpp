@@ -1,6 +1,15 @@
 #include "PCH/OnlinePCH.h"
 #define DAO_DEFINE_ACHIEVEMENT_DEFAULT
 #include <limits>
+
+// File-scope constants in .rdata (0x00AED66C..0x00AED67F).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const float kContentManagerEpsilon = 0.000001f; // 0x00AED66C
+extern const float kContentManagerPi = 3.1415927f;     // 0x00AED670
+extern const float kContentManagerZero = 0.0f;         // 0x00AED674
+extern const float kContentManagerStep = 0.01f;        // 0x00AED678
+extern const float kContentManagerHalf = 0.5f;         // 0x00AED67C
+
 #include "EclipseGame.h"
 #include "ContentManager.h"
 #include "OnlineFeatures.h"
@@ -269,36 +278,52 @@ bool SmartData::operator==
 
 template <> ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText();
 
-template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCInstalledContent *> >::IsValid();
-
-template <> ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText();
-
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCOffer *> >::GetValue();
-
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCOffer *> >::GetMemberName(
-    ECBase::ECDynArray<PRCOffer *> *array, unsigned int index);
-
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCDownloadingContent *> >::GetValue();
-
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCDownloadingContent *> >::GetMemberName(
-    ECBase::ECDynArray<PRCDownloadingContent *> *array, unsigned int index);
-
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCInstalledContent *> >::GetValue();
-
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCInstalledContent *> >::GetMemberName(
-    ECBase::ECDynArray<PRCInstalledContent *> *array, unsigned int index);
-
-template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCDownloadingContent *> >::IsValid()
+namespace
 {
-    return index >= 0 && index < (int)view->size();
+template <class T> struct ContentIteratorTraits
+{
+    static bool IsValid(SmartData::PointerArrayMemberIteratorImpl<T> *self)
+    {
+        return self->index >= 0 && self->index < SmartData::IndexedPointerObjectTraits<T>::Count(self->view);
+    }
+    static void *GetValue(T *view, int index)
+    {
+        return SmartData::IndexedPointerObjectTraits<T>::GetAt(view, static_cast<unsigned int>(index));
+    }
+};
+
+template <class E> struct ContentIteratorTraits<ECBase::ECDynArray<E *> >
+{
+    static __forceinline bool IsValid(SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<E *> > *self)
+    {
+        return self->index >= 0 && self->index < (int)self->view->size();
+    }
+    static __forceinline void *GetValue(ECBase::ECDynArray<E *> *view, int index)
+    {
+        E **p = view->GetOrDefault(index);
+        if (*p != 0)
+            return static_cast<SmartData::IAttribute *>(*p);
+        return 0;
+    }
+};
+} // namespace
+
+template <class T> bool SmartData::PointerArrayMemberIteratorImpl<T>::IsValid()
+{
+    return ContentIteratorTraits<T>::IsValid(this);
 }
 
-template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCOffer *> >::IsValid()
+template <class T> void *SmartData::PointerArrayMemberIteratorImpl<T>::GetValue()
 {
-    return index >= 0 && index < (int)view->size();
+    return ContentIteratorTraits<T>::GetValue(view, index);
+}
+
+template <class A> void *SmartData::IndexedPointerMemberLookup<A>::GetMemberName(A *array, unsigned int index)
+{
+    (void)array;
+    static ECBase::ECString s_name;
+    s_name.IntToWide(index);
+    return &s_name;
 }
 
 // FUNCTION: 0x004A9810 ECBase::ECDynArray<PRCInstalledContent*>::At
@@ -410,8 +435,6 @@ PRCDownloadingContent::PRCDownloadingContent(ECBase::ECString *contentId, int st
     a218.NotifyObservers();
     offerInfoLoaded = 0;
 }
-
-wchar_t *AddInItem::s_trimChars = L"\t\n ";
 
 // FUNCTION: 0x004AA6E0
 PRCDownloadingContent::~PRCDownloadingContent()
@@ -695,6 +718,14 @@ bool ContentManager::FillDownloadingContentFromOffer(void *contentIdArg, void *c
     return result;
 }
 
+static __forceinline PRCDownloadingContent **DownloadingAtOrDefault(ECBase::ECDynArray<PRCDownloadingContent *> *arr,
+                                                                    unsigned int n)
+{
+    if (arr->RawFirst() != 0 && n < arr->size())
+        return &static_cast<std::vector<PRCDownloadingContent *> &>(*arr)[n];
+    return &ECBase::ECDynArray<PRCDownloadingContent *>::s_default;
+}
+
 // From src/Online/0x004AB290_ContentManager_IncrementDownloadFailCount.cpp
 // FUNCTION: 0x004AB290
 int ContentManager::IncrementDownloadFailCount(void *contentId)
@@ -704,10 +735,10 @@ int ContentManager::IncrementDownloadFailCount(void *contentId)
     int idx = FindDownloadingContent(static_cast<ECBase::ECString *>(contentId));
     if (idx != -1)
     {
-        int *counter = (*arr->GetOrDefault(idx))->a240.GetValueAddress();
+        int *counter = (*DownloadingAtOrDefault(arr, idx))->a240.GetValueAddress();
         *counter += 1;
-        (*arr->GetOrDefault(idx))->a240.NotifyObservers();
-        result = (*arr->GetOrDefault(idx))->a240.Get();
+        (*DownloadingAtOrDefault(arr, idx))->a240.NotifyObservers();
+        result = (*DownloadingAtOrDefault(arr, idx))->a240.Get();
     }
     field_0xA4.NotifyObservers();
     return result;
@@ -722,10 +753,10 @@ int ContentManager::IncrementInstallFailCount(void *contentId)
     int idx = FindDownloadingContent(static_cast<ECBase::ECString *>(contentId));
     if (idx != -1)
     {
-        int *counter = (*arr->GetOrDefault(idx))->a250.GetValueAddress();
+        int *counter = (*DownloadingAtOrDefault(arr, idx))->a250.GetValueAddress();
         *counter += 1;
-        (*arr->GetOrDefault(idx))->a250.NotifyObservers();
-        result = (*arr->GetOrDefault(idx))->a250.Get();
+        (*DownloadingAtOrDefault(arr, idx))->a250.NotifyObservers();
+        result = (*DownloadingAtOrDefault(arr, idx))->a250.Get();
     }
     field_0xA4.NotifyObservers();
     return result;
@@ -840,78 +871,33 @@ void SmartData::IAttribute::AddMember(unsigned int key, void *value)
 
 // FUNCTION: 0x004AB8A0 SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-// FUNCTION: 0x004AB920
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCInstalledContent *> >::GetMemberName(
-    ECBase::ECDynArray<PRCInstalledContent *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
+// FUNCTION: 0x004AB920 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCInstalledContent *> >::GetMemberName
 
 // FUNCTION: 0x004AB9A0 SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x004AB9C0 SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
-// FUNCTION: 0x004AB9F0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCInstalledContent *> >::GetValue()
-{
-    PRCInstalledContent *obj = *(PRCInstalledContent **)view->GetOrDefault(index);
-    if (obj != 0)
-        return (char *)obj + 0x1c;
-    return 0;
-}
+// FUNCTION: 0x004AB9F0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCInstalledContent *> >::GetValue
 
 // FUNCTION: 0x004ABA30 SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-// FUNCTION: 0x004ABAB0
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCDownloadingContent *> >::GetMemberName(
-    ECBase::ECDynArray<PRCDownloadingContent *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
+// FUNCTION: 0x004ABAB0 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCDownloadingContent *> >::GetMemberName
 
 // FUNCTION: 0x004ABB30 SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x004ABB50 SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
-// FUNCTION: 0x004ABB80
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCDownloadingContent *> >::GetValue()
-{
-    PRCDownloadingContent **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
+// FUNCTION: 0x004ABB80 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCDownloadingContent *> >::GetValue
 
 // FUNCTION: 0x004ABBC0 SmartData::Attribute<ECBase::ECDynArray<PRCOffer*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
-// FUNCTION: 0x004ABC40
-template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCOffer *> >::GetMemberName(
-    ECBase::ECDynArray<PRCOffer *> *array, unsigned int index)
-{
-    static ECBase::ECString s_name;
-    s_name.IntToWide(index);
-    return &s_name;
-}
+// FUNCTION: 0x004ABC40 SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PRCOffer *> >::GetMemberName
 
 // FUNCTION: 0x004ABCC0 SmartData::Attribute<ECBase::ECDynArray<PRCOffer*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberName
 
 // FUNCTION: 0x004ABCE0 SmartData::Attribute<ECBase::ECDynArray<PRCOffer*>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
-// FUNCTION: 0x004ABD10
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCOffer *> >::GetValue()
-{
-    PRCOffer **p = view->GetOrDefault(index);
-    if (*p != 0)
-        return (void *)((char *)*p + 0x1c);
-    return (void *)0;
-}
+// FUNCTION: 0x004ABD10 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCOffer *> >::GetValue
 
 // FUNCTION: 0x004ABDE0 SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
 
@@ -1795,10 +1781,6 @@ inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, 
 
 // FUNCTION: 0x006AF070 SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
 
-// FUNCTION: 0x007267D0
-template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCInstalledContent *> >::IsValid()
-{
-    return index >= 0 && index < (int)view->size();
-}
+// FUNCTION: 0x007267D0 SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCInstalledContent *> >::IsValid
 
 // FUNCTION: 0x0072BA80 SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount
