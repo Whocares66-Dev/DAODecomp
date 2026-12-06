@@ -177,7 +177,7 @@ VC8 breaks register-allocation ties using internal symbol index `mod 64` (`dev/l
 |---|---|---|---|---|---|
 | `0x00557590` | `GraphicsStructures::BuildPrimitiveBlueprint` | `src/Rendering/GraphicsStructuresPrimitiveBlueprint.cpp` | B | `GraphicsPCH.h` | Verify with `daocheck.py`; opt out if flipped. |
 | `0x00588A60` | `GraphicsStructures::MorphNodeXMLBuilder::ReadNode` | `src/Rendering/TransformBuilder.cpp` | B | `GraphicsPCH.h` | Verify with `daocheck.py`; opt out if flipped. |
-| `0x00845D80` | `TextureManager::Load` | `src/Rendering/TextureManager.cpp` | B | `GraphicsPCH.h` | Verify with `daocheck.py`; opt out if flipped. |
+| `0x00845D80` | `TextureManager::Load` | `src/Rendering/TextureManager.cpp` | B | `GraphicsPCH.h` | **Opted out (w21-pch-regress-audit):** flips under `GraphicsPCH.h` once `Vector3::operator=` is gone (the operator='s 2 declarations had masked it); back on `#pragma hdrstop`, matches. |
 | `0x004678F0` | `Renderer::EclipseUmbraScene::AddNode` | `src/World/EclipseUmbraScene.cpp` | B | `WorldPCH.h` | Verify with `daocheck.py`; opt out if flipped. |
 | `0x005D1290` | `IAreaLayout::Load` | `src/World/IAreaLayout.cpp` | A | `WorldPCH.h` | Verify with `daocheck.py`; opt out if flipped. |
 | `0x007ED830` | `Store::Store` | `src/Game/Store.cpp` | A | `GamePCH.h` | Already registered NONMATCHING in `dev/nonmatching.tsv`. |
@@ -186,6 +186,12 @@ VC8 breaks register-allocation ties using internal symbol index `mod 64` (`dev/l
 | `0x00943490` | `GFxStaticTextCharacter::GFxStaticTextCharacter` | `src/ThirdParty_Scaleform/GFxStaticTextCharacter.cpp` | A | **Non-PCH** | Unaffected (Scaleform stays non-PCH). |
 
 Never pad any `*PCH.h` with dummy or unused declarations to shift a `mod 64` window (`AGENTS.md` §3). If a flaky TU flips under a project PCH, either keep that single TU opted out (non-PCH / `#pragma hdrstop`) or register it NONMATCHING if the declaration change is real and irreversible.
+
+
+### 5.5 Audit opt-outs (w21-pch-regress-audit)
+Full daocheck of every `*PCH.h` consumer (524 TUs) plus the 622-TU reach of the shared headers changed since `master`, and the measuring link's name splits:
+- `src/Rendering/TextureManager.cpp` (GraphicsPCH): `TextureManager::Load` 0x00845D80, declaration-count tie (§5.4). Restored its `#pragma hdrstop` include block.
+- `src/ThirdParty_FaceFX/FxFaceGraph.cpp` (FaceFXPCH): the unannotated `FxFaceGraphNodeHash::Insert` (folded with `FxCompiledFaceGraphHash::Insert` 0x00A16010) keeps three dead zero stores into the entry `e` after its `FxFree` under `/Yu`; it matches 0x00A16010 whenever the precompiled boundary (`#pragma hdrstop`) follows all of the file's includes, also with FaceFXPCH.h's headers placed first in the PCH's order, so the difference comes from where the `/Yu` boundary falls (after FaceFXPCH.h, before FxFaceGraph.h), not from the header order. That split the address in the measuring link (name_splits 3). Restored its `#pragma hdrstop` include block. daocheck cannot see a folded unannotated copy; only the measuring link (`name_splits`) does.
 
 ---
 

@@ -14,3 +14,4 @@
 0x00588A60  GraphicsStructures::MorphNodeXMLBuilder::ReadNode  # two independent stack loads (edx/eax) at +0x19e swap when ECString.h's declaration count changes
 0x005D1290  IAreaLayout::Load  # two independent loads (eax/ebx) at +0x672 swap when Resources.h/ECString.h declaration counts change
 0x007ED830  Store::Store  # period-64 declaration-count tie (matching residues mod 64: 16-29 32-33 41-43 via declcount_probe.py), already registered NONMATCHING in dev/nonmatching.tsv; triggered by removing non-original PartyStoredItem() ctor from PartyStoredItem.h
+0x00845D80  TexManager::TextureManager::Load  # flips with the declaration count before it: under GraphicsPCH.h (/Yu boundary moved) and with Vector3::operator= removed; matches on #pragma hdrstop with the current headers (w21-pch-regress-audit)

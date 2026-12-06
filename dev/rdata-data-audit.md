@@ -1,5 +1,7 @@
 # `.rdata`, `.data`, and `.bss` Forensic Audit (Wave 12 -> Wave 13)
 
+> Superseded by `dev/rdata-data-final-closure.md` (measured after the Wave 17-19 merges). Its `.CRT$XCU` mechanism (§2.2) and the `.rdata$r` surplus were wrong; see §3, §5 and §9 there.
+
 Measured against **GOG `DAOrigins.exe` (1.05.13263.0)** and the current pure-link build (`DAODecomp-addr-parity/build/pure-exe/DAOrigins.exe`, Wave 11 snapshot). Every byte in `.rdata` and `.data`/`.bss` is accounted for below so Wave 13 can close the remaining section deltas directly.
 
 ---
