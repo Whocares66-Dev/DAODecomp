@@ -4,6 +4,7 @@
 #include "PCH/OnlinePCH.h"
 #include <limits>
 #include "PRCGUIShared.h"
+#include "AddInsManager.h"
 #include "BuyDownloadMessage.h"
 #include "CClientExoApp.h"
 #include "ContentManager.h"

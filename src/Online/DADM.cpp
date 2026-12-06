@@ -3,7 +3,9 @@
 
 #include "PCH/OnlinePCH.h"
 #include <limits>
+#include "AddInsManager.h"
 #include "DADM/PacketBuffer.h"
+#include "ECResMan/ResMan.h"
 
 extern "C" void *__cdecl memcpy(void *dst, const void *src, size_t count);
 
