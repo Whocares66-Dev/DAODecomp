@@ -118,6 +118,11 @@ __forceinline unsigned ConvertUsage(unsigned f)
 #include "ECFileAccess/PNGFileAccess.h"
 #include "ECFileAccess/ImageTextInfo.h"
 
+// The base driver's destructor and LoadMeshFromXFile are inline in GraphicsDriver.h: the constructor's inlined base
+// setup references its vftable, which emits them here.
+// FUNCTION: 0x00868140 Graphics::GraphicsDriver::~GraphicsDriver
+// FUNCTION: 0x00868150 Graphics::GraphicsDriver::LoadMeshFromXFile
+// FUNCTION: 0x00868180
 inline Graphics::SwapChain::~SwapChain()
 {
 }

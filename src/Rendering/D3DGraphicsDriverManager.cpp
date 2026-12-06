@@ -40,6 +40,8 @@ class DeviceCaps;
 void __stdcall ChooseBehaviorFlags(BehaviorOut *, DeviceCaps *);
 
 } // namespace D3DDriver
+// FUNCTION: 0x00866BC0 Graphics::GraphicsDriverManager::~GraphicsDriverManager
+// FUNCTION: 0x00865850 IExternalDeviceCaps::~IExternalDeviceCaps
 inline Graphics::GraphicsDriverManager::~GraphicsDriverManager()
 {
 }

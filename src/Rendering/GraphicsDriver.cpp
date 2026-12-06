@@ -1,11 +1,9 @@
-// Consolidated Graphics::GraphicsDriver translation unit, functions in exe order (0x0041D430..0x008681B0).
+// Consolidated Graphics::GraphicsDriver translation unit, functions in exe order (0x0041D430..0x00868140).
 
-#define GRAPHICS_DRIVER_OUT_OF_LINE_DESTRUCTOR
 // MSVC 8's intrinsic declarations conflict with the Windows SDK prototypes.
 #define _interlockedbittestandset msvc8_interlockedbittestandset
 #define _interlockedbittestandreset msvc8_interlockedbittestandreset
 #include "Graphics/GraphicsDriver.h"
-#undef GRAPHICS_DRIVER_OUT_OF_LINE_DESTRUCTOR
 #include "Graphics/SwapChain.h"
 #include "Graphics/RenderTarget.h"
 #include "Graphics/Texture2D.h"
@@ -364,31 +362,6 @@ Graphics::IRenderableNode::~IRenderableNode()
     }
     umbraBlock = 0;
 }
-
-// FUNCTION: 0x00868140
-inline Graphics::GraphicsDriver::~GraphicsDriver()
-{
-}
-
-// FUNCTION: 0x00868150
-bool Graphics::GraphicsDriver::LoadMeshFromXFile(int, int, int, int, int, int, int)
-{
-    return false;
-}
-
-// From src/Rendering/0x00868180_Graphics_SwapChain_SwapChain.cpp
-// FUNCTION: 0x00868180
-inline Graphics::SwapChain::~SwapChain()
-{
-}
-
-#pragma inline_depth(0)
-void EmitGraphicsDriverDestructors(Graphics::GraphicsDriver *driver, Graphics::SwapChain *swapChain)
-{
-    driver->Graphics::GraphicsDriver::~GraphicsDriver();
-    swapChain->Graphics::SwapChain::~SwapChain();
-}
-#pragma inline_depth()
 
 // the exe folds this body with vfunction72 (0x0053A870)
 int Graphics::GraphicsDriver::vfunction70(
