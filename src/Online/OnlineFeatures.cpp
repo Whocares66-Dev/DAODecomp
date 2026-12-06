@@ -6678,3 +6678,15 @@ OnlineRec84 ECBase::ECDynArray<OnlineRec84>::s_default;
 // FUNCTION: 0x00AD5550 `dynamic atexit destructor for 'ECBase::ECDynArray<AddInRecord>::s_default''
 // FUNCTION: 0x00AD5560 `dynamic atexit destructor for 'ECBase::ECDynArray<AddInItem>::s_default''
 // FUNCTION: 0x00AD5570 `dynamic atexit destructor for 's_instance''
+
+// FUNCTION: 0x00474F30 ECBase::ECDynArray<OnlineRec84>::GetCount
+template unsigned int ECBase::ECDynArray<OnlineRec84>::GetCount();
+
+// FUNCTION: 0x00482350
+template <> ECBase::ECList<IniSectionEntry>::ECList(IniSectionEntry fallback) : defaultValue(fallback)
+{
+}
+
+template <> ECBase::ECList<IniSectionEntry>::~ECList()
+{
+}

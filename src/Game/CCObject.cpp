@@ -3231,6 +3231,29 @@ CCObject::~CCObject()
     SetSceneControlled(0);
 }
 
+// FUNCTION: 0x00699560
+template <> void ECBase::ECDynArray<AnimationEvent *>::DeleteAll(bool release)
+{
+    const size_t count = size();
+    for (size_t i = 0; i < count; ++i)
+    {
+        AnimationEvent *event = ElementAt(i);
+        if (event != 0)
+        {
+            delete event;
+        }
+    }
+    if (release)
+    {
+        clear();
+        std::vector<AnimationEvent *>().swap(*this);
+    }
+    else
+    {
+        resize(0, 0);
+    }
+}
+
 // FUNCTION: 0x0069A600
 void CCObject::DispatchAnimationEvents(bool soundOnly)
 {

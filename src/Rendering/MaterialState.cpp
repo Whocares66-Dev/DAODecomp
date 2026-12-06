@@ -40,6 +40,7 @@
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Multithreading/SynchSafePointerListBase.h"
+#include "Multithreading/SynchSafePointerList.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/MaterialParameterNames.h"
@@ -970,3 +971,27 @@ void Graphics::MaterialState::SetName(const ECBase::ECString &value)
 void Graphics::MaterialState::Finalize()
 {
 }
+
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+
+// FUNCTION: 0x004FA600
+template <> Multithreading::SynchSafePointerList<Graphics::MaterialState>::SynchSafePointerList()
+{
+    strongCount = 0;
+}
+
+// FUNCTION: 0x004FA7A0
+template <> Multithreading::SynchSafePointerList<Graphics::MaterialState>::~SynchSafePointerList()
+{
+    Multithreading::SynchSafePointerList<Graphics::MaterialState> *self = this;
+    Multithreading::ScopedLock lock(&self->mutex, false);
+    lock.Lock(-1);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
+    while (!v->empty())
+    {
+        ((Multithreading::SynchSafePointer<Graphics::MaterialState> *)v->Back())->operator=(0);
+        v = &self->holders;
+    }
+}
+
+// FUNCTION: 0x004FA180 ECBase::ECDynArray<Multithreading::SynchSafePointer<void>* >::Back

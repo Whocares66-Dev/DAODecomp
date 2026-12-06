@@ -160,3 +160,6 @@ void Renderer::EmitterManager::OnObjectEvent(void *object, int kind)
         break;
     }
 }
+
+// FUNCTION: 0x0046DBD0 ECBase::ECDynArray<Physics::Contact>::Clear
+template void ECBase::ECDynArray<Physics::Contact>::Clear(bool);

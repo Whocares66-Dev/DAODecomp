@@ -1,45 +1,29 @@
 #include "PCH/CorePCH.h"
-#include "General/SafePointer.h"
 #include "Multithreading/SynchSafePointer.h"
 
-class ObjectNode;
 namespace Graphics
 {
 class MaterialShader;
-}
-namespace Renderer
-{
-class ObjectNodeLightReference;
 }
 
 namespace Multithreading
 {
 template <> SynchSafePointer<int>::SynchSafePointer(void *object);
 template <> void SynchSafePointer<int>::CopyFrom(const SynchSafePointer &other);
-template <> void SynchSafePointer<int>::Release();
 template <> SynchSafePointer<int>::~SynchSafePointer();
 template <> void SynchSafePointer<int>::MakeWeak();
-template <> void SynchSafePointer<int>::MakeStrong();
 template <> SynchSafePointer<int> &SynchSafePointer<int>::operator=(int *object);
 template <> SynchSafePointer<int> &SynchSafePointer<int>::operator=(const SynchSafePointer &other);
 
 template <> SynchSafePointer<void>::SynchSafePointer(void *object);
 template <> void SynchSafePointer<void>::CopyFrom(const SynchSafePointer &other);
-template <> void SynchSafePointer<void>::Release();
 template <> SynchSafePointer<void>::~SynchSafePointer();
-template <> void SynchSafePointer<void>::MakeWeak();
-template <> void SynchSafePointer<void>::MakeStrong();
 template <> SynchSafePointer<void> &SynchSafePointer<void>::operator=(void *object);
 template <> SynchSafePointer<void> &SynchSafePointer<void>::operator=(const SynchSafePointer &other);
 
-template <> void SynchSafePointer< ::ObjectNode>::Release();
-template <> SynchSafePointer< ::ObjectNode>::~SynchSafePointer();
-
 template <> SynchSafePointer<Graphics::MaterialShader>::SynchSafePointer(void *object);
 template <> void SynchSafePointer<Graphics::MaterialShader>::CopyFrom(const SynchSafePointer &other);
-template <> void SynchSafePointer<Graphics::MaterialShader>::Release();
 template <> SynchSafePointer<Graphics::MaterialShader>::~SynchSafePointer();
-template <> void SynchSafePointer<Graphics::MaterialShader>::MakeWeak();
 template <> void SynchSafePointer<Graphics::MaterialShader>::MakeStrong();
 template <>
 SynchSafePointer<Graphics::MaterialShader> &SynchSafePointer<Graphics::MaterialShader>::operator=(
@@ -255,23 +239,11 @@ SynchSafePointer<GraphicsStructures::ObjectBlueprint> &SynchSafePointer<Graphics
     return AssignPtrStrong(this, object);
 }
 
-template <> void SynchSafePointer<GraphicsStructures::Mesh>::Release()
-{
-    Unregister(this);
-}
 template <> SynchSafePointer<GraphicsStructures::Mesh>::~SynchSafePointer()
 {
     Unregister(this);
 }
-template <> void SynchSafePointer<GraphicsStructures::ObjectBlueprint>::Release()
-{
-    Unregister(this);
-}
 template <> SynchSafePointer<GraphicsStructures::ObjectBlueprint>::~SynchSafePointer()
-{
-    Unregister(this);
-}
-template <> void SynchSafePointer<Graphics::MaterialState>::Release()
 {
     Unregister(this);
 }
@@ -287,15 +259,7 @@ template <> SynchSafePointer<Graphics::Texture>::~SynchSafePointer()
 {
     Unregister(this);
 }
-template <> void SynchSafePointer<Animation::AnimationTree>::Release()
-{
-    Unregister(this);
-}
 template <> SynchSafePointer<Animation::AnimationTree>::~SynchSafePointer()
-{
-    Unregister(this);
-}
-template <> void SynchSafePointer<Animation::ModelAnimation>::Release()
 {
     Unregister(this);
 }
@@ -303,15 +267,7 @@ template <> SynchSafePointer<Animation::ModelAnimation>::~SynchSafePointer()
 {
     Unregister(this);
 }
-template <> void SynchSafePointer<Graphics::Material>::Release()
-{
-    Unregister(this);
-}
 template <> SynchSafePointer<Graphics::Material>::~SynchSafePointer()
-{
-    Unregister(this);
-}
-template <> void SynchSafePointer<Graphics::MaterialObject>::Release()
 {
     Unregister(this);
 }
@@ -338,7 +294,6 @@ template void SynchSafePointer<Animation::ModelAnimation>::MakeStrong();
 template SynchSafePointer<Animation::ModelAnimation> &SynchSafePointer<Animation::ModelAnimation>::operator=(
     const SynchSafePointer<Animation::ModelAnimation> &);
 
-template void SynchSafePointer<Graphics::Material>::MakeWeak();
 template void SynchSafePointer<Graphics::Material>::MakeStrong();
 template SynchSafePointer<Graphics::Material> &SynchSafePointer<Graphics::Material>::operator=(
     const SynchSafePointer<Graphics::Material> &);
@@ -361,12 +316,10 @@ template void SynchSafePointer<GraphicsStructures::ObjectBlueprint>::MakeWeak();
 template void SynchSafePointer<GraphicsStructures::ObjectBlueprint>::MakeStrong();
 
 // Explicit instantiations for concrete +0x30 vbptr shader targets.
-template void SynchSafePointer<Graphics::MaterialPixelShader>::Release();
 template SynchSafePointer<Graphics::MaterialPixelShader>::~SynchSafePointer();
 template void SynchSafePointer<Graphics::MaterialPixelShader>::CopyFrom(
     const SynchSafePointer<Graphics::MaterialPixelShader> &);
 template void SynchSafePointer<Graphics::MaterialPixelShader>::MakeWeak();
-template void SynchSafePointer<Graphics::MaterialPixelShader>::MakeStrong();
 template SynchSafePointer<Graphics::MaterialPixelShader> &SynchSafePointer<Graphics::MaterialPixelShader>::operator=(
     Graphics::MaterialPixelShader *);
 
@@ -397,30 +350,12 @@ template <> void SynchSafePointer<Graphics::MaterialShader>::CopyFrom(const Sync
     }
 }
 
-template <> void SynchSafePointer<Graphics::MaterialShader>::Release()
-{
-    Graphics::MaterialShader *t = target;
-    if (t != 0)
-        AsConcreteShader(t)->RemoveHolder((unsigned int)this, weak);
-    target = 0;
-}
-
 template <> SynchSafePointer<Graphics::MaterialShader>::~SynchSafePointer()
 {
     Graphics::MaterialShader *t = target;
     if (t != 0)
         AsConcreteShader(t)->RemoveHolder((unsigned int)this, weak);
     target = 0;
-}
-
-template <> void SynchSafePointer<Graphics::MaterialShader>::MakeWeak()
-{
-    if (!weak)
-    {
-        weak = true;
-        if (target != 0)
-            AsConcreteShader(target)->ReleaseStrong();
-    }
 }
 
 template <> void SynchSafePointer<Graphics::MaterialShader>::MakeStrong()
@@ -544,10 +479,6 @@ template <> void SynchSafePointer<int>::CopyFrom(const SynchSafePointer &other)
 {
     ErasedCopyFrom(this, other);
 }
-template <> void SynchSafePointer<int>::Release()
-{
-    ErasedRelease(this);
-}
 template <> SynchSafePointer<int>::~SynchSafePointer()
 {
     ErasedRelease(this);
@@ -555,10 +486,6 @@ template <> SynchSafePointer<int>::~SynchSafePointer()
 template <> void SynchSafePointer<int>::MakeWeak()
 {
     ErasedMakeWeak(this);
-}
-template <> void SynchSafePointer<int>::MakeStrong()
-{
-    ErasedMakeStrong(this);
 }
 template <> SynchSafePointer<int> &SynchSafePointer<int>::operator=(int *object)
 {
@@ -577,21 +504,9 @@ template <> void SynchSafePointer<void>::CopyFrom(const SynchSafePointer &other)
 {
     ErasedCopyFrom(this, other);
 }
-template <> void SynchSafePointer<void>::Release()
-{
-    ErasedRelease(this);
-}
 template <> SynchSafePointer<void>::~SynchSafePointer()
 {
     ErasedRelease(this);
-}
-template <> void SynchSafePointer<void>::MakeWeak()
-{
-    ErasedMakeWeak(this);
-}
-template <> void SynchSafePointer<void>::MakeStrong()
-{
-    ErasedMakeStrong(this);
 }
 template <> SynchSafePointer<void> &SynchSafePointer<void>::operator=(void *object)
 {
@@ -600,15 +515,6 @@ template <> SynchSafePointer<void> &SynchSafePointer<void>::operator=(void *obje
 template <> SynchSafePointer<void> &SynchSafePointer<void>::operator=(const SynchSafePointer &other)
 {
     return ErasedAssignRef(this, other);
-}
-
-template <> void SynchSafePointer< ::ObjectNode>::Release()
-{
-    ErasedRelease(this);
-}
-template <> SynchSafePointer< ::ObjectNode>::~SynchSafePointer()
-{
-    ErasedRelease(this);
 }
 
 template <class T> bool SynchSafePointer<T>::operator==(const SynchSafePointer &other) const
@@ -620,31 +526,5 @@ template bool SynchSafePointer<GraphicsStructures::Morph>::operator==(
     const SynchSafePointer<GraphicsStructures::Morph> &) const;
 template bool SynchSafePointer<GraphicsStructures::ObjectBlueprint>::operator==(
     const SynchSafePointer<GraphicsStructures::ObjectBlueprint> &) const;
-template bool SynchSafePointer<Animation::AnimationTree>::operator==(
-    const SynchSafePointer<Animation::AnimationTree> &) const;
-template bool SynchSafePointer<Animation::ModelAnimation>::operator==(
-    const SynchSafePointer<Animation::ModelAnimation> &) const;
-template bool SynchSafePointer<Graphics::Material>::operator==(const SynchSafePointer<Graphics::Material> &) const;
-template bool SynchSafePointer<Graphics::MaterialObject>::operator==(
-    const SynchSafePointer<Graphics::MaterialObject> &) const;
-template bool SynchSafePointer<Graphics::MaterialState>::operator==(
-    const SynchSafePointer<Graphics::MaterialState> &) const;
-template bool SynchSafePointer<Graphics::Texture>::operator==(const SynchSafePointer<Graphics::Texture> &) const;
-template bool SynchSafePointer<GraphicsStructures::Mesh>::operator==(
-    const SynchSafePointer<GraphicsStructures::Mesh> &) const;
-template bool SynchSafePointer<Graphics::MaterialVertexShader>::operator==(
-    const SynchSafePointer<Graphics::MaterialVertexShader> &) const;
-template bool SynchSafePointer<Graphics::MaterialPixelShader>::operator==(
-    const SynchSafePointer<Graphics::MaterialPixelShader> &) const;
-template bool SynchSafePointer<Graphics::MaterialShader>::operator==(
-    const SynchSafePointer<Graphics::MaterialShader> &) const;
-template bool SynchSafePointer<void>::operator==(const SynchSafePointer<void> &) const;
 
 } // namespace Multithreading
-
-template <>
-inline __declspec(noinline) Renderer::ObjectNodeLightReference *General::SafePointer<
-    Renderer::ObjectNodeLightReference>::Get()
-{
-    return target;
-}

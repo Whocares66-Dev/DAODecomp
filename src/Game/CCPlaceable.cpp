@@ -146,7 +146,6 @@
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/ICamera.h"
 #include "Math/Plane.h"
-#include "WideStringStream.h"
 #include "GameModeLoadingState.h"
 #include "Gff4/Field.h"
 #include "AnimEvent.h"
@@ -588,9 +587,6 @@ extern const unsigned char DAT_00B59407;
 
 extern unsigned char g_objectGlowEnabled;
 
-template __declspec(noinline)
-WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
-
 namespace
 {
 class ScopedVisualEffectParams : public VisualEffectParams
@@ -907,6 +903,14 @@ template <> FixedArray<Math::Vector4f>::FixedArray(unsigned int size)
     {
         data = new Vector3f[size];
     }
+}
+
+// FUNCTION: 0x0074BF90
+template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const
+{
+    if (index >= count)
+        return &s_default;
+    return static_cast<Math::Vector4f *>(data) + index;
 }
 
 // FUNCTION: 0x0074BFB0
@@ -3216,6 +3220,65 @@ struct ProjectedPoint : Math::Vector4f
     }
 };
 
+// FUNCTION: 0x00751EA0
+void CCPlaceable::CollectNodePoints()
+{
+    AnimBase *anim = GetAnimation();
+    if (anim == 0)
+        return;
+    AnimModelLods *holder = anim->modelLods;
+    if (holder->currentModel == 0)
+        return;
+    Math::Vector4f v;
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = 0.0f;
+    v.w = 1.0f;
+    int n = (int)holder->currentModel->GetUsePointCount();
+    int i = 0;
+    if (n > 0)
+    {
+        do
+        {
+            GraphicsStructures::ObjectNode *pt = anim->modelLods->currentModel->GetUsePointNode(i);
+            pt->UpdateAndGetWorldTranslation(&v.x);
+            positionList.push_back(new ProjectedPoint(v));
+            i++;
+        } while (i < n);
+    }
+}
+
+// FUNCTION: 0x00751FB0
+void CCPlaceable::OnModelReady(int failed)
+{
+    if (failed == 0)
+    {
+        AnimBase *anim = GetAnimation();
+        anim->SetPosition(&position);
+        anim->SetOrientation(&placementRotation);
+        ECBase::ECString name;
+        C2DASource *table = g_rules->gdaStore->FindTable(0x5d);
+        unsigned short row = appearance;
+        table->GetStringByRowId(row, 0x70f463fa, &name);
+        anim->AddTree(name, 5);
+        ForScript_SetPlaceableState(state, 1);
+        CollectNodePoints();
+        SetActive(IsActive());
+        height = GetModelTopHeight();
+        loadFinished = 1;
+    }
+}
+
+// FUNCTION: 0x007520E0
+void CCPlaceable::OnModelReadyCallback(unsigned int objectId, int failed)
+{
+    CCPlaceable *p = g_clientExoApp->GetPlaceableById(objectId);
+    if (p != 0)
+    {
+        p->OnModelReady(failed);
+    }
+}
+
 // FUNCTION: 0x00752110
 CCPlaceable::CCPlaceable(const CCPlaceable &source)
     : CCObject(source), ItemPossessor(source), isPlaceable(source.isPlaceable), placeableName(source.placeableName),
@@ -3243,68 +3306,6 @@ CCPlaceable::CCPlaceable(const CCPlaceable &source)
       spawnHandled(source.spawnHandled), loadFinished(source.loadFinished), collisionMask(source.collisionMask),
       targetFacing(source.targetFacing), turning(source.turning), roomSeenState(source.roomSeenState)
 {
-}
-
-// FUNCTION: 0x007528D0
-void CCPlaceable::FinishLoad(unsigned int param_1)
-{
-    C2DASource *table = g_rules->gdaStore->FindTable(0x5d);
-    if (table != 0)
-    {
-        table->GetFloatByRowId(GetPlaceableAppearance(this), 0x913e3094, &occlusionFactor);
-    }
-    LocString *src = nameAttribute.GetValueAddress();
-    LocString *dst = placeableName.GetValueAddress();
-    dst->resolved = src->resolved;
-    dst->stringId = src->stringId;
-    dst->text = src->text;
-    dst->tlkFlag = src->tlkFlag;
-    dst->hasText = src->hasText;
-    dst->isLiteral = src->isLiteral;
-    placeableName.NotifyObservers();
-    RefreshActionLabels(true);
-    int v = (int)CGameObject_data.Get();
-    g_clientExoApp->GetModule()->SetNamedSlot(&tagText, v);
-    bool cStack49 = false;
-    if (isBodyBag == 0)
-    {
-        ECBase::ECString s34;
-        if (GetPlaceableLootableObjectId(this) != 0xffffffff)
-        {
-            GetBodyBagModelName(&s34, 0);
-        }
-        else
-        {
-            g_rules->GetString(0x5d, GetPlaceableAppearance(this), 0xfd8403d5, &s34);
-        }
-        if (s34.size() != 0)
-        {
-            if (LoadModelByRef(this, s34.c_str(), param_1) == 0)
-            {
-            }
-            else
-            {
-                cStack49 = true;
-            }
-        }
-    }
-    if (!cStack49)
-    {
-        ForScript_SetPlaceableState(state, 1);
-        SEffectsHolder *fx = this;
-        SetActive(fx->IsActive());
-        height = GetModelTopHeight();
-        loadFinished = 1;
-    }
-    if (ShouldShowInteractiveEffect())
-    {
-        CCObject::AddInteractiveEffect();
-    }
-    else
-    {
-        CCObject::RemoveInteractiveEffect();
-    }
-    vf64();
 }
 
 // FUNCTION: 0x00752600
@@ -3374,63 +3375,66 @@ CCPlaceable *CCPlaceable::Clone()
 
 // FUNCTION: 0x007528C0 CCPlaceable::Clone
 
-// FUNCTION: 0x007520E0
-void CCPlaceable::OnModelReadyCallback(unsigned int objectId, int failed)
+// FUNCTION: 0x007528D0
+void CCPlaceable::FinishLoad(unsigned int param_1)
 {
-    CCPlaceable *p = g_clientExoApp->GetPlaceableById(objectId);
-    if (p != 0)
+    C2DASource *table = g_rules->gdaStore->FindTable(0x5d);
+    if (table != 0)
     {
-        p->OnModelReady(failed);
+        table->GetFloatByRowId(GetPlaceableAppearance(this), 0x913e3094, &occlusionFactor);
     }
-}
-
-// FUNCTION: 0x00751FB0
-void CCPlaceable::OnModelReady(int failed)
-{
-    if (failed == 0)
+    LocString *src = nameAttribute.GetValueAddress();
+    LocString *dst = placeableName.GetValueAddress();
+    dst->resolved = src->resolved;
+    dst->stringId = src->stringId;
+    dst->text = src->text;
+    dst->tlkFlag = src->tlkFlag;
+    dst->hasText = src->hasText;
+    dst->isLiteral = src->isLiteral;
+    placeableName.NotifyObservers();
+    RefreshActionLabels(true);
+    int v = (int)CGameObject_data.Get();
+    g_clientExoApp->GetModule()->SetNamedSlot(&tagText, v);
+    bool cStack49 = false;
+    if (isBodyBag == 0)
     {
-        AnimBase *anim = GetAnimation();
-        anim->SetPosition(&position);
-        anim->SetOrientation(&placementRotation);
-        ECBase::ECString name;
-        C2DASource *table = g_rules->gdaStore->FindTable(0x5d);
-        unsigned short row = appearance;
-        table->GetStringByRowId(row, 0x70f463fa, &name);
-        anim->AddTree(name, 5);
+        ECBase::ECString s34;
+        if (GetPlaceableLootableObjectId(this) != 0xffffffff)
+        {
+            GetBodyBagModelName(&s34, 0);
+        }
+        else
+        {
+            g_rules->GetString(0x5d, GetPlaceableAppearance(this), 0xfd8403d5, &s34);
+        }
+        if (s34.size() != 0)
+        {
+            if (LoadModelByRef(this, s34.c_str(), param_1) == 0)
+            {
+            }
+            else
+            {
+                cStack49 = true;
+            }
+        }
+    }
+    if (!cStack49)
+    {
         ForScript_SetPlaceableState(state, 1);
-        CollectNodePoints();
-        SetActive(IsActive());
+        SEffectsHolder *fx = this;
+        SetActive(fx->IsActive());
         height = GetModelTopHeight();
         loadFinished = 1;
     }
-}
-
-// FUNCTION: 0x00751EA0
-void CCPlaceable::CollectNodePoints()
-{
-    AnimBase *anim = GetAnimation();
-    if (anim == 0)
-        return;
-    AnimModelLods *holder = anim->modelLods;
-    if (holder->currentModel == 0)
-        return;
-    Math::Vector4f v;
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = 0.0f;
-    v.w = 1.0f;
-    int n = (int)holder->currentModel->GetUsePointCount();
-    int i = 0;
-    if (n > 0)
+    if (ShouldShowInteractiveEffect())
     {
-        do
-        {
-            GraphicsStructures::ObjectNode *pt = anim->modelLods->currentModel->GetUsePointNode(i);
-            pt->UpdateAndGetWorldTranslation(&v.x);
-            positionList.push_back(new ProjectedPoint(v));
-            i++;
-        } while (i < n);
+        CCObject::AddInteractiveEffect();
     }
+    else
+    {
+        CCObject::RemoveInteractiveEffect();
+    }
+    vf64();
 }
 
 // FUNCTION: 0x00AD2230 `dynamic initializer for 'DAT_00c36eb8''
@@ -3480,11 +3484,3 @@ template <> void *PointerArrayMemberIteratorImpl<ItemRepository>::GetValue()
     return location->GetItemAttributeByIndex(index);
 }
 } // namespace SmartData
-
-// FUNCTION: 0x0074BF90
-template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const
-{
-    if (index >= count)
-        return &s_default;
-    return static_cast<Math::Vector4f *>(data) + index;
-}
