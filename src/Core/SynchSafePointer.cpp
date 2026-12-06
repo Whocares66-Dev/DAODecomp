@@ -369,8 +369,6 @@ template void SynchSafePointer<Graphics::MaterialPixelShader>::MakeWeak();
 template void SynchSafePointer<Graphics::MaterialPixelShader>::MakeStrong();
 template SynchSafePointer<Graphics::MaterialPixelShader> &SynchSafePointer<Graphics::MaterialPixelShader>::operator=(
     Graphics::MaterialPixelShader *);
-template SynchSafePointer<Graphics::MaterialPixelShader> &SynchSafePointer<Graphics::MaterialPixelShader>::operator=(
-    const SynchSafePointer<Graphics::MaterialPixelShader> &);
 
 // Graphics::MaterialShader is the abstract base of MaterialVertexShader and MaterialPixelShader;
 // both concrete subclasses place SynchSafePointerList at +0x30 with the same vbtable (0x00AF40C8).
