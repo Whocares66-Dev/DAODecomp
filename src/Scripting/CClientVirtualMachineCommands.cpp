@@ -371,8 +371,6 @@ static __forceinline ResRef CopyResRef(const void *p)
     return *static_cast<const ResRef *>(p);
 }
 
-template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
-
 #pragma inline_depth(0)
 #include "ECResMan/ResMan.h"
 #include "ECResMan/ResourceSource.h"

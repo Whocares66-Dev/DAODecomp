@@ -168,9 +168,6 @@ Messages::ClassInfo GameModeExplore::s_classInfo = {-1, 0};
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-// Out of line in the exe (0x0067D390)
-template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
 template __declspec(noinline) std::pair<std::list<int>::iterator, bool>::pair();
 
 namespace Messages
@@ -475,8 +472,6 @@ static __forceinline float DistanceSquared(const Math::Vector4f &point, const Ma
     delta.v = _mm_sub_ps(point.v, camera.v);
     return delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
 }
-
-template __declspec(noinline) bool std::vector<Math::CollisionOutputParameter>::empty() const;
 
 template <> __forceinline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArray()
 {
@@ -1760,19 +1755,14 @@ bool GameModeExplore::CanMoveTo(void *param)
 // FUNCTION: 0x0070C900
 void GameModeExplore::SetDragSelectHighlight(ECBase::ECDynArray<unsigned int> *param_1, unsigned char param_2)
 {
-    unsigned int i = 0;
-    if (param_1->size() > 0)
+    for (unsigned int i = 0; i < param_1->size(); ++i)
     {
-        do
+        CCCreature *obj = g_clientExoApp->GetCreatureById((*param_1)[i]);
+        if (obj != 0)
         {
-            CCCreature *obj = g_clientExoApp->GetCreatureById((*param_1)[i]);
-            if (obj != 0)
-            {
-                obj->dragSelectHighlight = param_2;
-                obj->UpdateGlow();
-            }
-            ++i;
-        } while (i < param_1->size());
+            obj->dragSelectHighlight = param_2;
+            obj->UpdateGlow();
+        }
     }
 }
 
@@ -2154,13 +2144,19 @@ void GameModeExplore::UpdateHoverObject()
     SetHoverObject(-1);
 }
 
+template <class T> static __forceinline typename std::vector<T>::size_type CallVectorSize(const std::vector<T> *v)
+{
+    __pragma(inline_depth(0)) typename std::vector<T>::size_type n = v->size();
+    __pragma(inline_depth(255)) return n;
+}
+
 // FUNCTION: 0x0070D2B0
 void GameModeExplore::RefreshObjectGlow()
 {
     CCArea *area = g_clientExoApp->GetControlledCreatureArea();
     if (area != 0)
     {
-        for (unsigned int i = 0; i < area->objectIds.size(); ++i)
+        for (unsigned int i = 0; i < CallVectorSize(&area->objectIds); ++i)
         {
             CCObject *obj = g_clientExoApp->GetObjectById(area->objectIds[i]);
             if (obj != 0 && obj->CanGlow())
@@ -2172,7 +2168,6 @@ void GameModeExplore::RefreshObjectGlow()
 // FUNCTION: 0x0070D340
 void GameModeExplore::UpdateInteractionMarkers()
 {
-    unsigned int i;
     CCObject *creature = static_cast<CCCreature *>(GetControlledCreature());
     if (creature != 0)
     {
@@ -2182,14 +2177,12 @@ void GameModeExplore::UpdateInteractionMarkers()
             ECBase::ECDynArray<unsigned int> *ids = &area->objectIds;
             bool d1 = INPUT_IS_DOWN(Input::Get(), 0x2d);
             InteractionFlag d2 = INPUT_IS_DOWN(Input::Get(), 0x2d);
-            i = 0;
-            if (ids->size() > 0)
-                do
-                {
-                    CCObject *o = g_clientExoApp->GetObjectById((*ids)[i]);
-                    if (o != 0)
-                        o->UpdateInteractionMarker(d1, d2);
-                } while (++i < ids->size());
+            for (unsigned int i = 0; i < ids->size(); ++i)
+            {
+                CCObject *o = g_clientExoApp->GetObjectById((*ids)[i]);
+                if (o != 0)
+                    o->UpdateInteractionMarker(d1, d2);
+            }
         }
     }
 }
@@ -2215,7 +2208,7 @@ void GameModeExplore::ClearAllGlow()
         CCArea *area = obj->Area();
         if (area != 0)
         {
-            for (unsigned int i = 0; i < area->objectIds.size(); ++i)
+            for (unsigned int i = 0; i < CallVectorSize(&area->objectIds); ++i)
             {
                 CCObject *other = g_clientExoApp->GetObjectById(*ClearGlowAt(&area->objectIds, i));
                 if (other != 0)
@@ -4874,37 +4867,31 @@ void GameModeExplore::RebuildDragSelection(ECBase::ECDynArray<unsigned int> *lis
         Graphics::ICamera *__restrict camera = (Graphics::ICamera *)g_graphics->GetCurrentScene()->GetCamera();
         ECBase::ECDynArray<void *> sel(0);
         sel.ReserveIfAboveSize(9);
-        unsigned int i = 0;
-        if (0 < ids->size())
+        for (unsigned int i = 0; i < ids->size(); ++i)
         {
-            do
+            CCCreature *obj = g_clientExoApp->GetCreatureById((*ids)[i]);
+            if (obj != 0)
             {
-                CCCreature *obj = g_clientExoApp->GetCreatureById((*ids)[i]);
-                if (obj != 0)
+                if (obj->ForScript_IsDead() == 0)
                 {
-                    if (obj->ForScript_IsDead() == 0)
+                    float pos[4];
+                    pos[0] = obj->position.x;
+                    pos[1] = obj->position.y;
+                    a = 0;
+                    pos[2] = obj->position.z;
+                    b = 0;
+                    pos[3] = 1.0f;
+                    char hit;
+                    camera->ProjectToScreenInt(pos, &a, &b, &hit);
+                    int pt[2];
+                    pt[0] = a;
+                    pt[1] = b;
+                    if ((hit && (char)rect.ContainsPointWithMargin(pt, 0, 0)) || (down && party->IsSelected((*ids)[i])))
                     {
-                        float pos[4];
-                        pos[0] = obj->position.x;
-                        pos[1] = obj->position.y;
-                        a = 0;
-                        pos[2] = obj->position.z;
-                        b = 0;
-                        pos[3] = 1.0f;
-                        char hit;
-                        camera->ProjectToScreenInt(pos, &a, &b, &hit);
-                        int pt[2];
-                        pt[0] = a;
-                        pt[1] = b;
-                        if ((hit && (char)rect.ContainsPointWithMargin(pt, 0, 0)) ||
-                            (down && party->IsSelected((*ids)[i])))
-                        {
-                            list->push_back((*ids)[i]);
-                        }
+                        list->push_back((*ids)[i]);
                     }
                 }
-                ++i;
-            } while (i < ids->size());
+            }
         }
     }
 }

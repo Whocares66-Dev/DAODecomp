@@ -83,8 +83,6 @@ extern const unsigned int DAT_00AF046C;
 
 template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();
 
-template __declspec(noinline) unsigned int std::list<void *>::size() const;
-
 // FUNCTION: 0x00815800
 void *Animation::ModelAnimation::MakeTrackRef(void *out, void *arg)
 {

@@ -168,8 +168,6 @@ void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *__restrict ind
 
 template __declspec(noinline) void std::vector<Renderer::LightState *>::resize(size_type);
 
-template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
-
 namespace
 {
 typedef ChunkPool<Renderer::LightState> StdLayoutClass0;
@@ -1472,8 +1470,6 @@ static __forceinline unsigned int PackColorComponents(float a, float r, float g,
 #pragma optimize("y", on)
 
 } // namespace GraphicsStructures
-
-template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty() const;
 
 extern ECBase::ECString DAT_00C31D8C;
 

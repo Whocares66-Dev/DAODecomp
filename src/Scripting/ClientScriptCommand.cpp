@@ -177,8 +177,6 @@ static __forceinline ResRef CopyResRef(const void *p)
     return *static_cast<const ResRef *>(p);
 }
 
-template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
-
 #pragma inline_depth(0)
 #include "ECResMan/ResMan.h"
 #include "GraphicsStructures/Font.h"
@@ -2922,6 +2920,12 @@ int ClientScriptCommand::GETCREATUREPROPERTY(int commandId, int argumentCount)
     return r != 0 ? 0 : VMError::StackOverflow;
 }
 
+template <class T> static __forceinline typename std::list<T>::size_type CallListSize(const std::list<T> *v)
+{
+    __pragma(inline_depth(0)) typename std::list<T>::size_type n = v->size();
+    __pragma(inline_depth(255)) return n;
+}
+
 // FUNCTION: 0x006D9F90
 int ClientScriptCommand::GETCOMMANDQUEUESIZE(int commandId, int argumentCount)
 {
@@ -2932,7 +2936,7 @@ int ClientScriptCommand::GETCOMMANDQUEUESIZE(int commandId, int argumentCount)
     CCObject *target = g_clientExoApp->GetObjectById((unsigned int)obj);
     if (target != 0)
     {
-        value = target->commandQueue.size();
+        value = CallListSize(&target->commandQueue);
     }
     int r = g_VirtualMachine->StackPushInteger((int)value);
     return r != 0 ? 0 : VMError::StackOverflow;
