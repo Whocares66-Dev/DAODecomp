@@ -11,7 +11,6 @@
 #include "OC3Ent/Face/FxCurrentTimeNode.h"
 #include "OC3Ent/Face/FxDeltaNode.h"
 #include "OC3Ent/Face/FxGenericTargetNode.h"
-#include "OC3Ent/Face/FxUnknown_00A09060.h"
 #include <new>
 #include <math.h>
 #include <string.h>

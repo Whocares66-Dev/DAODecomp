@@ -30,6 +30,8 @@ void __cdecl Free(void *p);
 
 }
 
+extern const double DAT_00ADE210 = 0.0;
+
 extern CClientOptions *g_ClientOptions;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
