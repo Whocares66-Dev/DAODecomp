@@ -594,6 +594,9 @@ void GUI::GUIScreenshots::Close()
     ReleaseScreenshotSource(L"SCREENSHOTS:");
 }
 
+// FUNCTION: 0x00722180 MessageFactoryRegistry::RegisterText<DeleteScreenshotsMessage>
+// FUNCTION: 0x00722240 MessageFactoryRegistry::RegisterText<UploadScreenshotsMessage>
+// FUNCTION: 0x00722300 MessageFactoryRegistry::RegisterText<SelectNoneAllScreenshotsMessage>
 // FUNCTION: 0x007223C0
 GUI::GUIScreenshots::GUIScreenshots()
     : GUIScene(L"GUIScreenshots", L"GUIScreenshots", 5, 0, 0x22), listA(StringArray(0)), listB(StringArray(0)),
