@@ -232,5 +232,121 @@ class NoOp(unittest.TestCase):
         )
 
 
+SECT_A = """// FUNCTION: 0x00401000
+void a1()
+{
+}
+
+#pragma bss_seg(push, ".bss$trs")
+int g_trs = 0;
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD48F0 `dynamic initializer for 'g_trs''
+// FUNCTION: 0x00AD49C0 `dynamic atexit destructor for 'g_trs''
+
+#pragma bss_seg(push, ".bss$inf1")
+static float DAT_1 = std::numeric_limits<float>::infinity();
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD48E0 `dynamic initializer for 'DAT_1''
+"""
+
+
+def pushes_pops(text):
+    return [
+        "push" if "push" in ln else "pop"
+        for ln in text.splitlines()
+        if ln.startswith("#pragma bss_seg")
+    ]
+
+
+class Sections(unittest.TestCase):
+    def tearDown(self):
+        R.PENDING.clear()
+
+    def test_annotation_before_a_section_region_does_not_swallow_it(self):
+        seed({"src/Test/S.cpp": SECT_A})
+        pieces = R.parse(R.REPO / "src/Test/S.cpp")
+        funcs = [a for k, _s, _t, a in pieces if k == "func"]
+        self.assertEqual(funcs, [[0x401000], [0xAD48F0, 0xAD49C0], [0xAD48E0]])
+
+    def test_restore_keeps_push_pop_pairs_with_their_definitions(self):
+        b = "// FUNCTION: 0x00401100\nvoid b1()\n{\n}\n"
+        idx = seed({"src/Test/S.cpp": SECT_A, "src/Test/B.cpp": b})
+        pl = R.plan_object(0x401000, 0x402000, idx, {"keys": ["S"]})
+        text, _rest, problems = R.merge(pl, "src/Test/S.cpp")
+        self.assertEqual(problems, [])
+        self.assertEqual(pushes_pops(text), ["push", "pop", "push", "pop"])
+        for seg, name in ((".bss$trs", "g_trs"), (".bss$inf1", "DAT_1")):
+            i = text.index(seg)
+            self.assertLess(i, text.index(name))
+            self.assertLess(text.index(name), text.index("bss_seg(pop)", i))
+        # an initializer annotation stays after its variable
+        self.assertLess(text.index("DAT_1 ="), text.index("0x00AD48E0"))
+
+    def test_initializer_annotation_inside_a_section_pair_keeps_the_pair(self):
+        lod = (
+            "// FUNCTION: 0x00401000\nvoid a1()\n{\n}\n\n"
+            "#pragma bss_seg(push, \".bss$lod\")\n// FUNCTION: 0x00AD06E0 `dynamic initializer for 's_d''\n"
+            "static float s_d = sqrtf(3.5525f);\n\n#pragma bss_seg(pop)\n"
+            "// FUNCTION: 0x00401100\nvoid b1()\n{\n}\n"
+        )
+        idx = seed(
+            {
+                "src/Test/L.cpp": lod,
+                "src/Test/B.cpp": "// FUNCTION: 0x00401050\nvoid m()\n{\n}\n",
+            }
+        )
+        pl = R.plan_object(0x401000, 0x402000, idx, {"keys": ["L"]})
+        text, _rest, problems = R.merge(pl, "src/Test/L.cpp")
+        self.assertEqual(problems, [])
+        self.assertEqual(pushes_pops(text), ["push", "pop"])
+        self.assertLess(text.index("bss_seg(push"), text.index("static float s_d"))
+        self.assertLess(text.index("static float s_d"), text.index("bss_seg(pop)"))
+
+    def test_second_file_with_same_pop_is_kept(self):
+        a = '#pragma bss_seg(push, ".bss$x")\nint ga = 0;\n#pragma bss_seg(pop)\n// FUNCTION: 0x00401000\nvoid a()\n{\n}\n'
+        b = '#pragma bss_seg(push, ".bss$y")\nint gb = 0;\n#pragma bss_seg(pop)\n// FUNCTION: 0x00401100\nvoid b()\n{\n}\n'
+        idx = seed({"src/Test/A.cpp": a, "src/Test/B.cpp": b})
+        pl = R.plan_object(0x401000, 0x402000, idx, {"keys": ["S"]})
+        text, _rest, problems = R.merge(pl, "src/Test/A.cpp")
+        self.assertEqual(problems, [])
+        self.assertEqual(pushes_pops(text), ["push", "pop", "push", "pop"])
+
+    def test_check_refuses_moved_section_unbalanced_or_reordered(self):
+        def us(*xs):
+            return [((), x) for x in xs]
+
+        push = '#pragma bss_seg(push, ".bss$a")\n'
+        pop = "#pragma bss_seg(pop)\n"
+        src = {"f": us(push, "int g1 = 0;\n", pop, "int g2 = 0;\n")}
+        ok = us(push, "int g1 = 0;\n", pop, "int g2 = 0;\n")
+        self.assertEqual(R.section_problems(src, ok), [])
+        moved = us(
+            "int g1 = 0;\n", push, "int g2 = 0;\n", pop
+        )  # g1 left the pair, g2 entered it
+        self.assertTrue(
+            any("moves from section" in p for p in R.section_problems(src, moved))
+        )
+        unbalanced = us(push, "int g1 = 0;\n", "int g2 = 0;\n")
+        self.assertTrue(
+            any(
+                "leaves a section pragma pushed" in p
+                for p in R.section_problems(src, unbalanced)
+            )
+        )
+        popfirst = us(pop, push, "int g1 = 0;\n", "int g2 = 0;\n")
+        self.assertTrue(
+            any("not pushed" in p for p in R.section_problems(src, popfirst))
+        )
+        two = {"f": us("int g1 = 0;\n", "int g2 = 0;\n")}
+        swapped = us("int g2 = 0;\n", "int g1 = 0;\n")
+        self.assertTrue(
+            any("change their order" in p for p in R.section_problems(two, swapped))
+        )
+        const = {"f": us("const int k = 1;\n")}
+        self.assertTrue(R.section_problems(const, us("int k = 1;\n")))
+
+
 if __name__ == "__main__":
     unittest.main()
