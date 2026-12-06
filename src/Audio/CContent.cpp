@@ -347,13 +347,9 @@ bool EclipsePrivate::CContent::SetParameterByIndex(int, void const *)
     return 0;
 }
 
-#pragma bss_seg(push, ".bss$inf1")
 static float DAT_00c324fc = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
 
-#pragma bss_seg(push, ".bss$inf2")
 static double DAT_00c32500 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
 
 // FUNCTION: 0x00ACFF40 `dynamic initializer for 'DAT_00c324fc''
 // FUNCTION: 0x00ACFF50 `dynamic initializer for 'DAT_00c32500''
