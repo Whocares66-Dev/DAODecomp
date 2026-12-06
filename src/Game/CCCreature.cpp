@@ -204,7 +204,7 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
-#include "GameModeDialogData.h"
+#include "MapWithDescriptor.h"
 #include "AnimationRequest.h"
 #include "CVirtualMachine.h"
 #include "LocString.h"
@@ -1042,12 +1042,6 @@ void SwitchWeaponSetMessage::vf24(int, int)
 void SwitchWeaponSetMessage::vf28(int)
 {
 }
-
-ECBase::ECString CCCreature::s_tintMaskColoursParamName(L"mml_vTintMaskColours");
-
-ECBase::ECString CCCreature::s_coarseSelectionActorName(L"CoarseSelectionActor");
-
-ECBase::ECDynArray<unsigned int> CCCreature::s_pendingCorpseIds(0);
 
 // From src/Game/0x0069F930_CCCreature_StaticClassInfo.cpp
 
@@ -2579,10 +2573,8 @@ void __cdecl ApplyFacialHairColor(void *creature, void *model, void *name, void 
 }
 
 // From src/Game/0x006A1090_FindEquipmentPartNode.cpp
-// Built at startup (0x00AD1310).
-#pragma bss_seg(push, ".bss$chs")
-static ECBase::ECString s_chestNodeNames[3] = {L"ArmorM1", L"RobeM1", "ClothesM1"};
-#pragma bss_seg(pop)
+// FUNCTION: 0x00AD1310 `dynamic initializer for 'DAT_00c354d8''
+ECBase::ECString DAT_00c354d8[3] = {L"ArmorM1", L"RobeM1", "ClothesM1"};
 
 // FUNCTION: 0x006A1090
 Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *obj, unsigned char part)
@@ -2596,7 +2588,7 @@ Graphics::IRenderableNode *FindEquipmentPartNode(CAppearance *app, AnimBase *obj
         {
             if (((ECBase::ECString *)&name)->operator==(L"<chest>"))
             {
-                ECBase::ECString *p = s_chestNodeNames;
+                ECBase::ECString *p = DAT_00c354d8;
                 unsigned i = 0;
                 do
                 {
@@ -14949,3 +14941,22 @@ unsigned int CCCreature::GetOwnerId()
 int CCCreature::s_corpseFadeMs = 2000;
 
 int CCCreature::s_corpseDecayStepMs = 1500;
+
+// FUNCTION: 0x00AD1390 `dynamic initializer for 'DAT_00c353bc''
+// FUNCTION: 0x00AD7180 `dynamic atexit destructor for 'DAT_00c353bc''
+MapWithDescriptor DAT_00c353bc((LocString()));
+// FUNCTION: 0x00AD13C0 `dynamic initializer for 'DAT_00c353f4''
+// FUNCTION: 0x00AD7190 `dynamic atexit destructor for 'DAT_00c353f4''
+MapWithDescriptor DAT_00c353f4((LocString()));
+// FUNCTION: 0x00AD13F0 `dynamic initializer for 'DAT_00c3542c''
+// FUNCTION: 0x00AD71A0 `dynamic atexit destructor for 'DAT_00c3542c''
+MapWithDescriptor DAT_00c3542c((LocString()));
+// FUNCTION: 0x00AD1420 `dynamic initializer for 'DAT_00c35464''
+// FUNCTION: 0x00AD71B0 `dynamic atexit destructor for 'DAT_00c35464''
+MapWithDescriptor DAT_00c35464((LocString()));
+
+ECBase::ECString CCCreature::s_tintMaskColoursParamName(L"mml_vTintMaskColours");
+
+ECBase::ECString CCCreature::s_coarseSelectionActorName(L"CoarseSelectionActor");
+
+ECBase::ECDynArray<unsigned int> CCCreature::s_pendingCorpseIds(0);

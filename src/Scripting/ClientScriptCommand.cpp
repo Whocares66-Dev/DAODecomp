@@ -1265,6 +1265,15 @@ int ClientScriptCommand::GETLOCALSTRING(int commandId, int argumentCount)
     return 0;
 }
 
+struct RawScriptVariableKey
+{
+    unsigned storage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
+    __forceinline ScriptVariableKey &ref()
+    {
+        return *reinterpret_cast<ScriptVariableKey *>(storage);
+    }
+};
+
 // FUNCTION: 0x006D6500
 int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
 {
@@ -1315,14 +1324,6 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
         }
     }
 
-    struct RawScriptVariableKey
-    {
-        unsigned storage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
-        __forceinline ScriptVariableKey &ref()
-        {
-            return *reinterpret_cast<ScriptVariableKey *>(storage);
-        }
-    };
     if (commandId == kSetLocalInt)
     {
         if (backend != 0)
@@ -3687,6 +3688,8 @@ void *CClientVirtualMachineCommands::CopyGameDefinedStructure(int structureType,
 // FUNCTION: 0x00AD15D0 `dynamic initializer for 's_registerRunScript''
 static Console::TemplateFunctionRegistrar s_registerRunScript(Console::Command_RunScript, L"runscript");
 
+// FUNCTION: 0x00AD1640 `dynamic initializer for 'DAT_00c35868''
+MapWithDescriptor DAT_00c35868((LocString()));
 // FUNCTION: 0x00AD1670 `dynamic initializer for 'DAT_00c358a0''
 MapWithDescriptor DAT_00c358a0((LocString()));
 // FUNCTION: 0x00AD16A0 `dynamic initializer for 'DAT_00c358d8''
@@ -3694,6 +3697,7 @@ MapWithDescriptor DAT_00c358d8((LocString()));
 // FUNCTION: 0x00AD16D0 `dynamic initializer for 'DAT_00c35910''
 MapWithDescriptor DAT_00c35910((LocString()));
 
+// FUNCTION: 0x00AD7240 `dynamic atexit destructor for 'DAT_00c35868''
 // FUNCTION: 0x00AD7250 `dynamic atexit destructor for 'DAT_00c358a0''
 // FUNCTION: 0x00AD7260 `dynamic atexit destructor for 'DAT_00c358d8''
 // FUNCTION: 0x00AD7270 `dynamic atexit destructor for 'DAT_00c35910''

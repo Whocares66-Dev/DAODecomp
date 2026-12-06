@@ -2,8 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "PCH/ResourcesPCH.h"
-#include "MapWithDescriptor.h"
-#include "LocString.h"
 #include "ModuleResourceManager.h"
 #include "Resources.h"
 #include "LoadModuleResourcesTask.h"
@@ -467,18 +465,3 @@ int LoadModuleResourcesTask::Execute(float dt)
     delete this;
     return 3;
 }
-
-// Globals the exe builds at start-up that still await relocation into units currently
-// owned by parallel branches (see dev/unattributed-crt-xcu-audit.md):
-//   - src/Game/CCObject.cpp: DAT_00c35260..DAT_00c35308 (0x00AD1230..0x00AD12C0)
-//   - src/Game/CCCreature.cpp: DAT_00c353bc..DAT_00c35464 (0x00AD1390..0x00AD1420)
-//   - src/Scripting/ClientScriptCommand.cpp: DAT_00c35868 (0x00AD1640)
-MapWithDescriptor DAT_00c35260((LocString()));
-MapWithDescriptor DAT_00c35298((LocString())); // belongs in src/Game/CCObject.cpp
-MapWithDescriptor DAT_00c352d0((LocString())); // belongs in src/Game/CCObject.cpp
-MapWithDescriptor DAT_00c35308((LocString())); // belongs in src/Game/CCObject.cpp
-MapWithDescriptor DAT_00c353bc((LocString())); // belongs in src/Game/CCCreature.cpp
-MapWithDescriptor DAT_00c353f4((LocString())); // belongs in src/Game/CCCreature.cpp
-MapWithDescriptor DAT_00c3542c((LocString())); // belongs in src/Game/CCCreature.cpp
-MapWithDescriptor DAT_00c35464((LocString())); // belongs in src/Game/CCCreature.cpp
-MapWithDescriptor DAT_00c35868((LocString())); // belongs in src/Scripting/ClientScriptCommand.cpp
