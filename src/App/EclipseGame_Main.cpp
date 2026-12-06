@@ -81,6 +81,7 @@ bool IsLogSuppressed();
 #include "CTlkTable.h"
 #include "MapWithDescriptor.h"
 #include "HashMapUIntToString.h"
+#include "Gff4/FlatFile.h"
 #include <math.h>
 #include "ECResMan.h"
 #include <sstream>

@@ -19,6 +19,7 @@
 #include "ECBase/ECDynArray.h"
 #include <xlocale>
 #include "ECBase/ECString.h"
+#include "Gff4/FlatFile.h"
 #include <sstream>
 #include <vector>
 
