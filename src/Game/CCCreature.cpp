@@ -9176,7 +9176,7 @@ void *SmartData::ArrayMemberIteratorImpl<
 
 // FUNCTION: 0x006B01A0
 template <>
-bool SmartData::ArrayMemberIteratorImpl<
+inline __declspec(noinline) bool SmartData::ArrayMemberIteratorImpl<
     ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> > >::IsValid()
 {
     return index >= 0 && index < (int)container->size();

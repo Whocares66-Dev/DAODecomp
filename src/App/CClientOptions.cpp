@@ -638,7 +638,7 @@ template <> void *ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemb
 
 // FUNCTION: 0x005E0700
 template <>
-void *SmartData::ArrayMemberIteratorImpl<
+inline __declspec(noinline) void *SmartData::ArrayMemberIteratorImpl<
     ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup> > >::GetValue()
 {
     return (void *)&(*container)[index];
