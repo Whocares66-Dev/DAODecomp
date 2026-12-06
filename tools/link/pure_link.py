@@ -12,6 +12,7 @@ usage: python tools/link/pure_link.py [--out DIR] [--no-post] [--stage DIR]
 """
 
 import argparse
+import collections
 import os
 import re
 import shutil
@@ -28,6 +29,8 @@ import linklib as L  # noqa: E402
 import pch_build  # noqa: E402
 
 OUT = L.ROOT / "build" / "pure-exe"
+# Minimal /INCLUDE root list for opt-in --include-roots (annotated functions nothing of ours references yet)
+INCLUDE_ROOTS = L.ROOT / "dev" / "link-include-roots.tsv"
 OBJS_DIR = L.ROOT / "build" / "link" / "plain" / "objs"
 PSDK = Path(os.environ.get("DAO_PSDK_LIB", "C:/toolchains/psdk-2003sp1/Lib"))
 AFFINITY_MASK = 3
@@ -60,15 +63,26 @@ def exe_facts():
         pe.close()
 
 
-def post_link(image):
-    """Embed Windows resources via UpdateResource, then set ProcessAffinityMask in load config."""
-    import pefile
+def resource_file():
+    """build/rsrc/DAOrigins.res (rc.exe + the icon resources, tools/rsrc_extract.py), built on first use."""
     import rsrc_extract as R
 
     if not (R.OUT / "DAOrigins.res").exists():
         R.extract()
         R.build()
-    R.write_resources(image)
+    return R.OUT / "DAOrigins.res"
+
+
+def post_link(image, resources=True, affinity=True):
+    """Embed Windows resources via UpdateResource, then set ProcessAffinityMask in load config."""
+    import pefile
+    import rsrc_extract as R
+
+    if resources:
+        resource_file()
+        R.write_resources(image)
+    if not affinity:
+        return dict(resources="UpdateResource from %s" % (R.OUT / "DAOrigins.res"))
     pe = pefile.PE(str(image), fast_load=True)
     try:
         pe.parse_data_directories(
@@ -85,6 +99,35 @@ def post_link(image):
         resources="UpdateResource from %s" % (R.OUT / "DAOrigins.res"),
         process_affinity_mask=AFFINITY_MASK,
     )
+
+
+def missing_annotated(map_path, cover, annotated_by_sym, out):
+    """Annotated main-.text addresses none of whose names is in the linked map; written to out (TSV)."""
+    names = set()
+    rx = re.compile(r"^[0-9a-f]{4}:[0-9a-f]{8}$")
+    for line in Path(map_path).read_text(encoding="latin-1").splitlines():
+        p = line.split()
+        if len(p) >= 3 and rx.match(p[0]):
+            names.add(p[1])
+    missing = sorted(a for a, syms in cover.items() if not (syms & names))
+    by_addr = collections.defaultdict(list)
+    for sym, a in annotated_by_sym.items():
+        by_addr[a].append(sym)
+    with open(out, "w", encoding="utf-8") as fh:
+        fh.write("address\tsymbol\n")
+        for a in missing:
+            for sym in sorted(by_addr.get(a, ["?"])):
+                fh.write("0x%08X\t%s\n" % (a, sym))
+    return missing
+
+
+def read_include_list(path):
+    """Symbols of an /INCLUDE root list: a TSV with a 'symbol' column (dev/link-include-roots.tsv) or one per line."""
+    lines = [ln for ln in Path(path).read_text(encoding="utf-8").splitlines() if ln.strip()]
+    if lines and "\t" in lines[0] and "symbol" in lines[0].split("\t"):
+        col = lines[0].split("\t").index("symbol")
+        return {ln.split("\t")[col] for ln in lines[1:] if not ln.startswith("#")}
+    return {ln.strip() for ln in lines if not ln.startswith("#")}
 
 
 def _tu_sort_key(obj_path):
@@ -319,9 +362,21 @@ def _member_libs(tp_libs):
     return out
 
 
-def _plan_pure_layout(objs, tp_libs, out_dir, order_mode, use_members, jobs):
+def _plan_pure_layout(
+    objs,
+    tp_libs,
+    out_dir,
+    order_mode,
+    use_members,
+    jobs,
+    order_file=True,
+    include=True,
+    path_order=False,
+    include_list=None,
+):
     """Order plain objects (and optionally unmodified library members + MSVC /ORDER file)
-    using manifest/coverage/data_compare facts, with zero COFF rewriting."""
+    using manifest/coverage/data_compare facts, with zero COFF rewriting.
+    order_file / include turn the /ORDER file and the /INCLUDE roots off independently."""
     import layout
     import libmembers as LM
     import measure_link as M
@@ -329,6 +384,8 @@ def _plan_pure_layout(objs, tp_libs, out_dir, order_mode, use_members, jobs):
     manifest_path = L.LINK / "plain" / "manifest.json"
     if order_mode == "none" or not manifest_path.is_file():
         return objs, [], {"mode": "source_min" if order_mode != "none" else "none"}
+    if order_mode == "tu_map+comdat" and not order_file and not include:
+        order_mode = "tu_map"
 
     plain = M.load_manifest("plain")
     srcs = sorted(s for s, r in plain.items() if r.get("ok"))
@@ -352,11 +409,15 @@ def _plan_pure_layout(objs, tp_libs, out_dir, order_mode, use_members, jobs):
 
     ex = layout.exe_text()
     order, keys = layout.smart_object_order(srcs, funcs, ex)
+    if path_order:
+        # objects in path order (a project file's order), library members after all of them
+        order = sorted(srcs)
 
     lib_rows, known_lib, mkeys = [], {}, {}
     our_strong, our_any = set(), set()
     precomputed = {}
-    need_order = order_mode == "tu_map+comdat"
+    need_order = order_mode == "tu_map+comdat" and order_file
+    need_syms = order_mode == "tu_map+comdat"
     if need_order:
         with ProcessPoolExecutor(jobs) as pool:
             for p, (comdats, graph, st, pa) in zip(
@@ -365,7 +426,7 @@ def _plan_pure_layout(objs, tp_libs, out_dir, order_mode, use_members, jobs):
                 precomputed[p] = (comdats, graph)
                 our_strong |= st
                 our_any |= pa
-    elif use_members:
+    elif use_members or need_syms:
         with ProcessPoolExecutor(jobs) as pool:
             for st, pa in pool.map(layout.coff_ext_defs, objs, chunksize=32):
                 our_strong |= st
@@ -410,14 +471,21 @@ def _plan_pure_layout(objs, tp_libs, out_dir, order_mode, use_members, jobs):
         mkeys = {r["path"]: r["key"] for r in lib_rows}
         for r in lib_rows:
             known_lib.update(r["comdats"])
-        main_objs = [s for s in order if keys[s] is not None and keys[s] < ex["text_x"]]
+        main_objs = (
+            []
+            if path_order
+            else [s for s in order if keys[s] is not None and keys[s] < ex["text_x"]]
+        )
         rest_objs = order[len(main_objs) :]
         merged, rows_sorted = [], sorted(lib_rows, key=lambda r: r["key"])
         for s in main_objs:
             while rows_sorted and rows_sorted[0]["key"] <= keys[s]:
                 merged.append(rows_sorted.pop(0)["path"])
             merged.append(s)
-        order = merged + [r["path"] for r in rows_sorted] + rest_objs
+        if path_order:
+            order = rest_objs + [r["path"] for r in rows_sorted]
+        else:
+            order = merged + [r["path"] for r in rows_sorted] + rest_objs
 
     ordered_paths = [
         Path(s) if s in mkeys else obj_by_src[s] for s in order
@@ -431,13 +499,13 @@ def _plan_pure_layout(objs, tp_libs, out_dir, order_mode, use_members, jobs):
         extra_objects=len(extra_objs),
     )
 
+    annotated_by_sym = {}
+    for _src, addr, sym, _r in funcs:
+        if sym and addr < ex["text_x"]:
+            if sym not in annotated_by_sym or addr < annotated_by_sym[sym]:
+                annotated_by_sym[sym] = addr
     if need_order:
         order_path = out_dir / "order.txt"
-        annotated_by_sym = {}
-        for _src, addr, sym, _r in funcs:
-            if sym and addr < ex["text_x"]:
-                if sym not in annotated_by_sym or addr < annotated_by_sym[sym]:
-                    annotated_by_sym[sym] = addr
         known0 = {**known_lib, **layout.known_addresses(learned, ex)}
         ident = {}
         if (L.ROOT / "build" / "exe" / "code_pairs.jsonl").is_file():
@@ -458,11 +526,29 @@ def _plan_pure_layout(objs, tp_libs, out_dir, order_mode, use_members, jobs):
         del precomputed
         extra_flags.append("/ORDER:@" + str(order_path))
         extra_flags.append("/IGNORE:4037")
-        # Keep every external annotated function that our plain objects define so /OPT:REF
-        # does not drop decompiled engine functions whose callers are not yet emitting calls
-        # (standard MSVC /INCLUDE: flag, same as /INCLUDE:__load_config_used).
+    if need_syms:
+        # every annotated main-.text address with the names that can carry its code into the image: its annotated
+        # symbols and the names our matched code binds to it (an identical instance folded with it, /OPT:ICF)
+        cover = collections.defaultdict(set)
+        for src, addr, sym, _r in funcs:
+            if sym and addr < ex["text_x"] and src in obj_by_src:
+                cover[addr].add(sym)
+        for lr in learned.values():
+            for sym, a in lr.items():
+                try:
+                    a = int(str(a), 16)
+                except ValueError:
+                    continue
+                if a in cover:
+                    cover[a].add(sym)
+        info["_cover"] = cover
+        info["_annotated_by_sym"] = annotated_by_sym
+    if need_syms and include:
+        # Keep external annotated functions that our plain objects define so /OPT:REF
+        # does not drop decompiled engine functions whose callers are not yet emitting calls.
         inc_count = 0
-        for sym in sorted(annotated_by_sym):
+        roots = annotated_by_sym if include_list is None else include_list
+        for sym in sorted(roots):
             if sym in our_all and len(sym) <= layout.ORDER_NAME_MAX:
                 extra_flags.append("/INCLUDE:" + sym)
                 inc_count += 1
@@ -483,6 +569,16 @@ def main():
         help="skip resources and ProcessAffinityMask post-link step",
     )
     ap.add_argument(
+        "--post",
+        action="store_true",
+        help="explicitly enable UpdateResource + ProcessAffinityMask post-link step (default unless --link-res/--no-post)",
+    )
+    ap.add_argument(
+        "--link-res",
+        action="store_true",
+        help="link build/rsrc/DAOrigins.res directly via link.exe instead of UpdateResource post-link",
+    )
+    ap.add_argument(
         "--order",
         choices=("auto", "tu_map+comdat", "tu_map", "none"),
         default="auto",
@@ -492,6 +588,74 @@ def main():
         "--no-members",
         action="store_true",
         help="do not extract/place unmodified library .obj members at exe ranges",
+    )
+    ap.add_argument(
+        "--no-order-file",
+        action="store_true",
+        help="keep the object order, library members and /INCLUDE roots but pass no /ORDER file",
+    )
+    ap.add_argument(
+        "--no-include",
+        action="store_true",
+        help="pass no /INCLUDE:<sym> roots for annotated functions",
+    )
+    ap.add_argument(
+        "--include-all",
+        action="store_true",
+        help="/INCLUDE every annotated function (default for gate_all.py compatibility)",
+    )
+    ap.add_argument(
+        "--include-roots",
+        action="store_true",
+        help="/INCLUDE only the minimal root list in dev/link-include-roots.tsv",
+    )
+    ap.add_argument(
+        "--include-list",
+        type=Path,
+        default=None,
+        help="/INCLUDE only the symbols of this file (TSV with a 'symbol' column, or one symbol per line)",
+    )
+    ap.add_argument(
+        "--no-loadcfg-include",
+        action="store_true",
+        help="pass no /INCLUDE:__load_config_used",
+    )
+    ap.add_argument(
+        "--safeseh-no",
+        action="store_true",
+        help="pass /SAFESEH:NO (diagnostic toggle; GOG includes a SafeSEH handler table)",
+    )
+    ap.add_argument(
+        "--no-nodefaultlib",
+        action="store_true",
+        help="pass no /NODEFAULTLIB:libc /NODEFAULTLIB:msvcrt",
+    )
+    ap.add_argument(
+        "--no-entry",
+        action="store_true",
+        help="pass no /ENTRY (link.exe picks the CRT entry for the subsystem)",
+    )
+    ap.add_argument(
+        "--path-order",
+        action="store_true",
+        help="link objects in path order instead of the exe-address object order",
+    )
+    ap.add_argument(
+        "--no-def",
+        action="store_true",
+        help="no module.def: link /OUT:<export name> (DragonAge.exe) and rename the image to DAOrigins.exe",
+    )
+    ap.add_argument(
+        "--pdb",
+        type=Path,
+        default=None,
+        help="PDB path (default <out>/DAOrigins.pdb); the image's CodeView record holds it, and its length moves "
+        "everything after .rdata$debug",
+    )
+    ap.add_argument(
+        "--check-missing",
+        action="store_true",
+        help="fail if /OPT:REF drops any annotated main-.text function (missing-annotated.tsv)",
     )
     ap.add_argument(
         "--jobs", type=int, default=12, help="worker processes for /ORDER generation"
@@ -509,7 +673,7 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     exe_path = out_dir / "DAOrigins.exe"
     map_path = out_dir / "DAOrigins.map"
-    pdb_path = out_dir / "DAOrigins.pdb"
+    pdb_path = args.pdb.resolve() if args.pdb else out_dir / "DAOrigins.pdb"
     rsp_path = out_dir / "link.rsp"
     log_path = out_dir / "link.log"
 
@@ -527,15 +691,36 @@ def main():
     tp_libs = [tp_dir / name for name in L.THIRD_PARTY_LIBS]
     libs = collect_libraries(tp_libs)
 
+    include_list = None
+    if not args.include_all:
+        if args.include_list is not None:
+            include_list = read_include_list(args.include_list)
+        elif args.include_roots:
+            include_list = read_include_list(INCLUDE_ROOTS)
+
     objs, layout_flags, layout_info = _plan_pure_layout(
-        objs, tp_libs, out_dir, order_mode, not args.no_members, args.jobs
+        objs,
+        tp_libs,
+        out_dir,
+        order_mode,
+        not args.no_members,
+        args.jobs,
+        order_file=not args.no_order_file,
+        include=not args.no_include,
+        path_order=args.path_order,
+        include_list=include_list,
     )
     pch_objs = collect_pch_objects()
     all_objs = list(objs) + pch_objs
 
     def_flags = []
     export_name = facts.get("export_name")
-    if export_name and export_name.lower() != exe_path.name.lower():
+    # the export directory names the file link.exe wrote: with --no-def, link to the exe's export name
+    # (as the original build did) and rename, otherwise keep DAOrigins.exe and name the module via module.def
+    link_path = exe_path
+    if export_name and args.no_def:
+        link_path = out_dir / export_name
+    if export_name and export_name.lower() != exe_path.name.lower() and not args.no_def:
         def_path = out_dir / "module.def"
         def_path.write_text(f'NAME "{export_name}"\n', encoding="ascii")
         def_flags = ["/DEF:" + str(def_path), "/IGNORE:4070"]
@@ -547,9 +732,14 @@ def main():
             "/MACHINE:X86",
             "/STACK:%d,%d" % facts["stack"],
             "/HEAP:%d,%d" % facts["heap"],
-            "/ENTRY:WinMainCRTStartup",
-            "/NODEFAULTLIB:libc",
-            "/NODEFAULTLIB:msvcrt",
+        ]
+        + ([] if args.no_entry else ["/ENTRY:WinMainCRTStartup"])
+        + (
+            []
+            if args.no_nodefaultlib
+            else ["/NODEFAULTLIB:libc", "/NODEFAULTLIB:msvcrt"]
+        )
+        + [
             "/OPT:REF",
             # Plain /OPT:ICF: link.exe 8.0 folds to a fixed point (chains, cycles, EH); /OPT:ICF=1/2/3/10
             # give a byte-identical .text (dev/order-icf-audit.md, "ICF iterations").
@@ -559,16 +749,20 @@ def main():
             "/INCREMENTAL:NO",
             "/DEBUG",
             "/PDB:" + str(pdb_path),
-            "/INCLUDE:__load_config_used",
-            "/OUT:" + str(exe_path),
+            "/OUT:" + str(link_path),
             "/MAP:" + str(map_path),
         ]
+        + ([] if args.no_loadcfg_include else ["/INCLUDE:__load_config_used"])
+        + (["/SAFESEH:NO"] if args.safeseh_no else [])
         + def_flags
         + layout_flags
     )
     flags.extend("/LIBPATH:" + str(d) for d in L.lib_dirs())
 
-    rsp_lines = flags + [str(o) for o in all_objs] + [str(lib) for lib in libs]
+    res_inputs = [str(resource_file())] if (args.link_res and not args.no_post) else []
+    rsp_lines = (
+        flags + [str(o) for o in all_objs] + res_inputs + [str(lib) for lib in libs]
+    )
     rsp_path.write_text(
         "\n".join(f'"{x}"' if " " in x else x for x in rsp_lines) + "\n",
         encoding="utf-8",
@@ -599,10 +793,22 @@ def main():
             print(" ", line)
         sys.exit(proc.returncode)
 
+    if link_path != exe_path:
+        os.replace(link_path, exe_path)
     post_info = None
     if not args.no_post:
-        post_info = post_link(exe_path)
+        if args.link_res and not args.post:
+            post_info = dict(resources="linked " + res_inputs[0])
+        else:
+            post_info = post_link(exe_path)
 
+    cover = layout_info.pop("_cover", None)
+    by_sym = layout_info.pop("_annotated_by_sym", None)
+    missing = (
+        missing_annotated(map_path, cover, by_sym, out_dir / "missing-annotated.tsv")
+        if cover
+        else []
+    )
     audit = audit_image(exe_path, map_path)
     dt = time.time() - t0
     print(
@@ -614,6 +820,18 @@ def main():
     )
     if post_info:
         print(f"  post-link: {post_info}", flush=True)
+
+    if missing:
+        print(
+            f"  {len(missing)} annotated functions are not in the image (/OPT:REF dropped them: nothing of ours "
+            f"references them); list in {out_dir / 'missing-annotated.tsv'}",
+            flush=True,
+        )
+        if args.check_missing:
+            raise SystemExit(
+                "pure_link FAIL: give each its real caller, or add it to %s with the source-side reason"
+                % INCLUDE_ROOTS.relative_to(L.ROOT).as_posix()
+            )
 
     if args.stage:
         stage_dir = args.stage.resolve()

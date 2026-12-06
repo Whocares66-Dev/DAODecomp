@@ -36,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import exe_accuracy  # noqa: E402
 import layout  # noqa: E402
 import libmembers as LM  # noqa: E402
 import linklib as L  # noqa: E402
@@ -49,6 +50,17 @@ ALL_STRATEGIES = (
     "primary_cluster_start",
     "layout_smart",
     "smart_non_stray",
+    "smart_non_stray_4k",
+    "smart_non_stray_16k",
+    "non_tmpl_smart",
+)
+DEFAULT_STRATEGIES = (
+    "lowest_va",
+    "median_va",
+    "primary_cluster_start",
+    "layout_smart",
+    "smart_non_stray",
+    "non_tmpl_smart",
 )
 HDRSTOP_RX = re.compile(r"^[ \t]*#[ \t]*pragma[ \t]+hdrstop\b", re.M)
 FUNC_RX = re.compile(r"^[ \t]*//[ \t]*FUNCTION:[ \t]*0x([0-9A-Fa-f]+)\b", re.M)
@@ -128,10 +140,18 @@ def compute_strategy_keys(strategy, srcs, funcs, ex):
         return layout.smart_object_keys(srcs, funcs, ex)
 
     by_main = collections.defaultdict(list)
+    by_main_nontmpl = collections.defaultdict(list)
     by_other = {}
-    for src, addr, _sym, _r in funcs:
+    for src, addr, sym, _r in funcs:
         if addr < ex["text_x"]:
             by_main[src].append(addr)
+            is_tmpl = (
+                "?$" in (sym or "")
+                or "<" in (ex["names"].get(addr) or "")
+                or ex["bucket"].get(addr, "").startswith(("ThirdParty:STL", "ThirdParty:ATL"))
+            )
+            if not is_tmpl:
+                by_main_nontmpl[src].append(addr)
         else:
             if src not in by_other or addr < by_other[src]:
                 by_other[src] = addr
@@ -150,6 +170,13 @@ def compute_strategy_keys(strategy, srcs, funcs, ex):
             keys[s] = primary_cluster(addrs)[0]
         elif strategy == "smart_non_stray":
             keys[s] = smart_non_stray_key(addrs)
+        elif strategy == "smart_non_stray_4k":
+            keys[s] = smart_non_stray_key(addrs, gap=0x4000)
+        elif strategy == "smart_non_stray_16k":
+            keys[s] = smart_non_stray_key(addrs, gap=0x10000)
+        elif strategy == "non_tmpl_smart":
+            nt = sorted(set(by_main_nontmpl.get(s, ())))
+            keys[s] = smart_non_stray_key(nt if len(nt) >= 2 else addrs)
         else:
             raise ValueError(f"unknown strategy: {strategy}")
     return keys
@@ -324,19 +351,36 @@ def load_lib_members(ex, libobjs_dir, tp_libs, out_dir, objs, jobs):
 
 # ---------------------------------------------------------------------------- fast No-/ORDER link
 def run_no_order_link(
-    strat_dir, ordered_paths, libs, facts, include_syms, use_debug=False
+    strat_dir,
+    ordered_paths,
+    libs,
+    facts,
+    include_syms,
+    use_debug=False,
+    legacy_flags=False,
+    pdb95=False,
 ):
-    """Run VC8 link.exe WITHOUT /ORDER into strat_dir; returns (exe_path, map_path, elapsed_s)."""
+    """Run VC8 link.exe WITHOUT /ORDER into strat_dir; returns (exe_path, map_path, elapsed_s).
+    By default uses clean linker flags: zero /ORDER, zero /FORCE, zero /INCLUDE (including no
+    /INCLUDE:__load_config_used), zero /DEF (links /OUT:<export_name> and renames), zero /ENTRY,
+    zero /NODEFAULTLIB."""
     strat_dir.mkdir(parents=True, exist_ok=True)
     exe_path = strat_dir / "DAOrigins.exe"
     map_path = strat_dir / "DAOrigins.map"
-    pdb_path = strat_dir / "DAOrigins.pdb"
+    if pdb95:
+        stem = str(strat_dir) + "\\"
+        pdb_path = Path(stem + "P" * max(1, 95 - len(stem) - 4) + ".pdb")
+    else:
+        pdb_path = strat_dir / "DAOrigins.pdb"
     rsp_path = strat_dir / "link.rsp"
     log_path = strat_dir / "link.log"
 
     def_flags = []
     export_name = facts.get("export_name")
-    if export_name and export_name.lower() != exe_path.name.lower():
+    link_path = exe_path
+    if export_name and not legacy_flags:
+        link_path = strat_dir / export_name
+    elif export_name and export_name.lower() != exe_path.name.lower():
         def_path = strat_dir / "module.def"
         def_path.write_text(f'NAME "{export_name}"\n', encoding="ascii")
         def_flags = ["/DEF:" + str(def_path), "/IGNORE:4070"]
@@ -347,20 +391,30 @@ def run_no_order_link(
         "/MACHINE:X86",
         "/STACK:%d,%d" % facts["stack"],
         "/HEAP:%d,%d" % facts["heap"],
-        "/ENTRY:WinMainCRTStartup",
-        "/NODEFAULTLIB:libc",
-        "/NODEFAULTLIB:msvcrt",
-        "/OPT:REF",
-        "/OPT:ICF",
-        "/LARGEADDRESSAWARE",
-        "/FIXED:NO",
-        "/INCREMENTAL:NO",
-        "/INCLUDE:__load_config_used",
-        "/OUT:" + str(exe_path),
-        "/MAP:" + str(map_path),
     ]
+    if legacy_flags:
+        flags.extend(
+            [
+                "/ENTRY:WinMainCRTStartup",
+                "/NODEFAULTLIB:libc",
+                "/NODEFAULTLIB:msvcrt",
+            ]
+        )
+    flags.extend(
+        [
+            "/OPT:REF",
+            "/OPT:ICF",
+            "/LARGEADDRESSAWARE",
+            "/FIXED:NO",
+            "/INCREMENTAL:NO",
+            "/OUT:" + str(link_path),
+            "/MAP:" + str(map_path),
+        ]
+    )
     if use_debug:
         flags.extend(["/DEBUG", "/PDB:" + str(pdb_path)])
+    if legacy_flags:
+        flags.append("/INCLUDE:__load_config_used")
     flags.extend(def_flags)
     for sym in include_syms:
         flags.append("/INCLUDE:" + sym)
@@ -390,6 +444,8 @@ def run_no_order_link(
         raise SystemExit(
             f"no_order_audit: link.exe FAILED (exit {proc.returncode}) in {strat_dir}:\n{tail}"
         )
+    if link_path != exe_path:
+        os.replace(link_path, exe_path)
     return exe_path, map_path, dt
 
 
@@ -553,14 +609,18 @@ def analyze_map(
     groups, syms = layout.read_map(map_path)
     text_syms = []
     sym_to_va = {}
+    sym_to_obj = {}
     va_to_obj = {}
+    va_to_objs = collections.defaultdict(set)
     for name, addr, sec, off, obj in syms:
         g = layout.group_of(groups, sec, off)
         if g == ".text" or (g or "").startswith(".text"):
             text_syms.append((addr, name, g, obj))
             sym_to_va.setdefault(name, addr)
+            sym_to_obj.setdefault(name, obj)
             if g == ".text":
                 va_to_obj.setdefault(addr, obj)
+                va_to_objs[addr].add(obj.lower())
     text_syms.sort()
 
     # Map annotated functions
@@ -827,6 +887,34 @@ def analyze_map(
         )
         sig_tu_ids = [tid for tid, cnt in tu_ids_keyed.items() if cnt >= 2]
 
+        # Detect when the entire body cluster of this .obj was displaced by /OPT:ICF
+        # folding or by a COMDAT won by another .obj (common for 1-2 function TUs like
+        # GFxFontDataCompactedSwfGlyphCount.cpp or ECHashMap.cpp; not a link-order bug).
+        my_obj_base = (Path(src).name + ".obj").lower()
+        body_vas_set = set(our_body_clust)
+        body_comdat_won_objs = set()
+        body_icf_other_objs = set()
+        body_owned_unique = 0
+        for a, o in in_body_ps:
+            if o not in body_vas_set:
+                continue
+            s_nm = sym_of.get(a)
+            m_obj = (sym_to_obj.get(s_nm) or "").lower() if s_nm else ""
+            others_at_va = va_to_objs.get(o, set()) - {my_obj_base}
+            if m_obj and m_obj != my_obj_base:
+                body_comdat_won_objs.add(m_obj)
+            elif others_at_va:
+                body_icf_other_objs |= others_at_va
+            else:
+                body_owned_unique += 1
+        body_displaced_by_comdat = body_owned_unique == 0 and bool(body_comdat_won_objs)
+        body_displaced_by_icf = (
+            body_owned_unique == 0
+            and not body_displaced_by_comdat
+            and bool(body_icf_other_objs)
+        )
+        body_icf_or_comdat_displaced = body_displaced_by_comdat or body_displaced_by_icf
+
         # Root cause classification
         reasons = []
         is_centralized_template = bool(TEMPLATE_FILE_RX.search(src)) or (
@@ -844,6 +932,14 @@ def analyze_map(
             or (len(clusters) >= 2 and not is_stray and (gog_max - gog_min > 0x10000))
             or len(sig_tu_ids) >= 2
         )
+        if body_displaced_by_comdat:
+            reasons.append(
+                f"comdat_won_body({','.join(sorted(body_comdat_won_objs)[:2])})"
+            )
+        elif body_displaced_by_icf:
+            reasons.append(
+                f"icf_folded_body({','.join(sorted(body_icf_other_objs)[:2])})"
+            )
         if is_centralized_template:
             reasons.append(
                 f"centralized_template({tmpl_fns}/{len(ps)} tmpl, span=0x{gog_max - gog_min:X})"
@@ -880,6 +976,7 @@ def analyze_map(
                 in_file_oob=in_file_oob,
                 coff_wave_oob=coff_wave_oob,
                 icf_or_comdat_displaced=icf_or_comdat_displaced,
+                body_icf_or_comdat_displaced=body_icf_or_comdat_displaced,
                 src_oob=src_oob,
                 gog_min=gog_min,
                 gog_primary=gog_primary,
@@ -1024,10 +1121,23 @@ def analyze_map(
         )
 
     misplaced_objs = [r for r in obj_records if r["our_rank"] != r["gog_rank"]]
+    misplaced_real_objs = [
+        r for r in misplaced_objs if not r["body_icf_or_comdat_displaced"]
+    ]
+    icf_displaced_objs = [
+        r for r in misplaced_objs if r["body_icf_or_comdat_displaced"]
+    ]
     top_misplaced_by_rank = [
         _fmt_obj(r)
         for r in sorted(
-            misplaced_objs,
+            misplaced_real_objs,
+            key=lambda r: (-r["abs_rank_diff"], -r["linked_fns"], r["gog_primary"]),
+        )[:top_n]
+    ]
+    top_icf_displaced_by_rank = [
+        _fmt_obj(r)
+        for r in sorted(
+            icf_displaced_objs,
             key=lambda r: (-r["abs_rank_diff"], -r["linked_fns"], r["gog_primary"]),
         )[:top_n]
     ]
@@ -1156,6 +1266,8 @@ def analyze_map(
     cause_summary = dict(
         total_plain_objs=len(obj_records),
         misplaced_rank_objs=len(misplaced_objs),
+        misplaced_real_rank_objs=len(misplaced_real_objs),
+        icf_or_comdat_displaced_body_objs=len(icf_displaced_objs),
         stray_annotation_objs=sum(1 for r in obj_records if r["is_stray"]),
         multi_tu_span_objs=sum(1 for r in obj_records if r["is_multi_tu"]),
         multi_tu_non_primary_fns=sum(r["non_primary_fns"] for r in obj_records),
@@ -1202,6 +1314,7 @@ def analyze_map(
         ),
         cause_summary=cause_summary,
         top_misplaced_by_rank=top_misplaced_by_rank,
+        top_icf_displaced_by_rank=top_icf_displaced_by_rank,
         top_misplaced_by_impact=top_misplaced_by_impact,
         top_missing_hdrstop=top_missing_hdrstop,
         shift_jumps_total=len(shift_jumps),
@@ -1231,7 +1344,7 @@ def print_report(results, primary_strat, top_n):
     print("STAGE 2 NO-/ORDER ADDRESS PARITY AUDIT — STRATEGY COMPARISON (ZERO /ORDER)")
     print("=" * 110)
     hdr = (
-        f"{'Strategy':<17} {'LinkS':>6} | {'AnnLink':>7} {'Exact':>6} {'InOrder':>8} "
+        f"{'Strategy':<21} {'LinkS':>6} {'ExeAcc':>7} {'TxtDelta':>8} | {'AnnLink':>7} {'Exact':>6} {'InOrder':>8} "
         f"{'Runs':>5} {'Runs>=16':>8} | {'CombEx':>6} {'Comb>=16':>8} | {'PrefAnn':>7} {'PrefAll':>7} {'PrefBytes':>9}"
     )
     print(hdr)
@@ -1240,9 +1353,14 @@ def print_report(results, primary_strat, top_n):
         ga = res["global_annotated"]
         gc = res["global_combined_main"]
         ep = res["exact_prefix"]
+        acc = res.get("exe_accuracy") or {}
+        tot_pct = acc.get("TOTAL", {}).get("pct")
+        txt_delta = acc.get(".text", {}).get("delta")
+        acc_s = f"{tot_pct:6.3f}%" if tot_pct is not None else "   -   "
+        td_s = f"{txt_delta:+7d}B" if txt_delta is not None else "    -   "
         mark = "*" if s == primary_strat else " "
         print(
-            f"{mark}{s:<16} {res['link_seconds']:>5.1f}s | "
+            f"{mark}{s:<20} {res['link_seconds']:>5.1f}s {acc_s:>7} {td_s:>8} | "
             f"{ga['linked']:>7d} {ga['exact']:>6d} {ga['in_order']:>8d} "
             f"{ga['runs']:>5d} {ga['in_runs_ge16']:>8d} | "
             f"{gc['exact']:>6d} {gc['in_runs_ge16']:>8d} | "
@@ -1311,7 +1429,10 @@ def print_report(results, primary_strat, top_n):
     )
     print(
         f"Root-cause totals ({cs['total_plain_objs']} plain objs): "
-        f"misplaced_rank={cs['misplaced_rank_objs']}, stray={cs['stray_annotation_objs']}, "
+        f"misplaced_rank={cs['misplaced_rank_objs']} "
+        f"(real={cs.get('misplaced_real_rank_objs', cs['misplaced_rank_objs'])}, "
+        f"icf/comdat_body={cs.get('icf_or_comdat_displaced_body_objs', 0)}), "
+        f"stray={cs['stray_annotation_objs']}, "
         f"multi_tu={cs['multi_tu_span_objs']} ({cs['multi_tu_non_primary_fns']} non-primary fns), "
         f"in_file_oob={cs['in_file_oob_fns']} [vc8_wave={cs['coff_wave_oob_fns']}, "
         f"icf/comdat={cs['icf_or_comdat_displaced_fns']}, src_oob={cs['src_order_oob_fns']}], "
@@ -1321,7 +1442,7 @@ def print_report(results, primary_strat, top_n):
     )
 
     print("\n" + "=" * 110)
-    print(f"TOP {top_n} MISPLACED .OBJ FILES BY RANK DISPLACEMENT ({primary_strat})")
+    print(f"TOP {top_n} REAL MISPLACED .OBJ FILES BY RANK DISPLACEMENT ({primary_strat}, EXCLUDING ICF/COMDAT-ONLY BODIES)")
     print("=" * 110)
     for i, m in enumerate(rep["top_misplaced_by_rank"], 1):
         print(
@@ -1396,7 +1517,7 @@ def main():
     )
     ap.add_argument(
         "--strategies",
-        default=",".join(ALL_STRATEGIES),
+        default=",".join(DEFAULT_STRATEGIES),
         help="comma-separated .obj link-order strategies to compare",
     )
     ap.add_argument(
@@ -1412,7 +1533,33 @@ def main():
     ap.add_argument(
         "--no-include",
         action="store_true",
-        help="omit /INCLUDE:<sym> flags for annotated functions",
+        help="omit all /INCLUDE:<sym> flags (now the default clean zero-/INCLUDE mode)",
+    )
+    ap.add_argument(
+        "--include-all",
+        action="store_true",
+        help="debugging mode: pass /INCLUDE:<sym> for every annotated function (~24,700 roots)",
+    )
+    ap.add_argument(
+        "--include-roots",
+        action="store_true",
+        help="debugging mode: pass /INCLUDE:<sym> only for dev/link-include-roots.tsv",
+    )
+    ap.add_argument(
+        "--include-list",
+        type=Path,
+        default=None,
+        help="debugging mode: pass /INCLUDE:<sym> for symbols in this TSV/text file",
+    )
+    ap.add_argument(
+        "--legacy-flags",
+        action="store_true",
+        help="keep legacy /DEF, /ENTRY, /NODEFAULTLIB, and /INCLUDE:__load_config_used flags",
+    )
+    ap.add_argument(
+        "--pdb95",
+        action="store_true",
+        help="pad PDB path to GOG's 95-char length so CodeView record size matches",
     )
     ap.add_argument(
         "--no-debug",
@@ -1501,18 +1648,39 @@ def main():
         )
 
     include_syms = []
+    include_mode = "none"
     if not args.no_include:
-        ann_syms = {
-            sym
-            for _src, addr, sym, _r in funcs
-            if sym and addr < ex["text_x"] and sym in our_all and len(sym) <= layout.ORDER_NAME_MAX
-        }
-        include_syms = sorted(ann_syms)
+        if args.include_all:
+            include_mode = "all"
+            ann_syms = {
+                sym
+                for _src, addr, sym, _r in funcs
+                if sym
+                and addr < ex["text_x"]
+                and sym in our_all
+                and len(sym) <= layout.ORDER_NAME_MAX
+            }
+            include_syms = sorted(ann_syms)
+        elif args.include_list is not None or args.include_roots:
+            root_path = args.include_list or PL.INCLUDE_ROOTS
+            include_mode = str(root_path)
+            roots = PL.read_include_list(root_path)
+            ann_syms = {
+                sym
+                for _src, addr, sym, _r in funcs
+                if sym
+                and addr < ex["text_x"]
+                and sym in our_all
+                and len(sym) <= layout.ORDER_NAME_MAX
+                and sym in roots
+            }
+            include_syms = sorted(ann_syms)
 
     print(
         f"[no-order-audit] {len(srcs)} plain objs (+{len(extra_objs)} extra), "
         f"{len(lib_rows)} lib members, {len(funcs)} annotated funcs, "
-        f"{len(include_syms)} /INCLUDE roots, {len(libs)} libs",
+        f"{len(include_syms)} /INCLUDE roots (mode={include_mode}), "
+        f"legacy_flags={args.legacy_flags}, {len(libs)} libs",
         flush=True,
     )
 
@@ -1524,13 +1692,15 @@ def main():
         )
         strat_dir = out_dir / strat
         print(f"[no-order-audit] linking strategy '{strat}' (NO /ORDER)...", flush=True)
-        _exe_path, map_path, dt = run_no_order_link(
+        exe_path, map_path, dt = run_no_order_link(
             strat_dir,
             ordered_paths,
             libs,
             facts,
             include_syms,
             use_debug=not args.no_debug,
+            legacy_flags=args.legacy_flags,
+            pdb95=args.pdb95,
         )
         (strat_dir / "link-order.txt").write_text(
             "\n".join(order_tokens) + "\n", encoding="utf-8"
@@ -1549,14 +1719,27 @@ def main():
             top_n=args.top,
         )
         rep["link_seconds"] = round(dt, 2)
+        acc = exe_accuracy.compare(exe_path)
+        rep["exe_accuracy"] = {
+            k: dict(
+                identical=v["identical"],
+                gog=v["gog"],
+                pct=round(v["pct"], 4),
+                **({"delta": v["delta"], "va_same": v["va_same"]} if "delta" in v else {}),
+            )
+            for k, v in acc.items()
+        }
         (strat_dir / "report.json").write_text(
             json.dumps(rep, indent=1), encoding="utf-8"
         )
         results[strat] = rep
         ga = rep["global_annotated"]
         gc = rep["global_combined_main"]
+        tot_acc = rep["exe_accuracy"]["TOTAL"]
+        txt_acc = rep["exe_accuracy"][".text"]
         print(
-            f"  -> {strat}: {dt:.1f}s | ann exact={ga['exact']}/{ga['linked']}, "
+            f"  -> {strat}: {dt:.1f}s | exe_acc={tot_acc['pct']:.3f}% ({tot_acc['identical']:,}B, "
+            f".text {txt_acc['delta']:+d}B) | ann exact={ga['exact']}/{ga['linked']}, "
             f"in_order={ga['in_order']}, runs={ga['runs']}, runs>=16={ga['in_runs_ge16']} | "
             f"comb runs>=16={gc['in_runs_ge16']}",
             flush=True,
@@ -1583,13 +1766,16 @@ def main():
         libobjs_dir=str(libobjs_dir) if libobjs_dir else None,
         manifest=str(manifest_path),
         use_members=not args.no_members,
-        use_include=not args.no_include,
+        use_include=bool(include_syms),
+        include_mode=include_mode,
+        legacy_flags=args.legacy_flags,
         use_debug=not args.no_debug,
         primary_strategy=primary_strat,
         elapsed_seconds=round(time.time() - t_start, 2),
         strategy_comparison={
             s: dict(
                 link_seconds=r["link_seconds"],
+                exe_accuracy=r.get("exe_accuracy"),
                 annotated=r["global_annotated"],
                 main_annotated=r["global_main_annotated"],
                 lib_comdats=r["global_lib_comdats"],
