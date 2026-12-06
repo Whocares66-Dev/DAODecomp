@@ -53,6 +53,19 @@ ALL_STRATEGIES = (
     "smart_non_stray_4k",
     "smart_non_stray_16k",
     "non_tmpl_smart",
+    "static_libs",
+)
+MAIN_EXE_OBJS = frozenset(
+    {
+        "DAThreadManager.cpp.obj",
+        "EclipseGame_Main.cpp.obj",
+        "IPlatform.cpp.obj",
+        "PlatformWin32.cpp.obj",
+        "WinMain.cpp.obj",
+        "ECFileAccess.cpp.obj",
+        "SmartDataIAttributeDtor.cpp.obj",
+        "AttributeLinkDefs.cpp.obj",
+    }
 )
 DEFAULT_STRATEGIES = (
     "lowest_va",
@@ -172,7 +185,7 @@ def compute_strategy_keys(strategy, srcs, funcs, ex):
             keys[s] = smart_non_stray_key(addrs)
         elif strategy == "smart_non_stray_4k":
             keys[s] = smart_non_stray_key(addrs, gap=0x4000)
-        elif strategy == "smart_non_stray_16k":
+        elif strategy in ("smart_non_stray_16k", "static_libs"):
             keys[s] = smart_non_stray_key(addrs, gap=0x10000)
         elif strategy == "non_tmpl_smart":
             nt = sorted(set(by_main_nontmpl.get(s, ())))
@@ -215,6 +228,64 @@ def build_object_order(strategy, srcs, funcs, ex, lib_rows, obj_by_src, extra_ob
         Path(s) if s in mkeys else obj_by_src[s] for s in order
     ] + list(extra_objs)
     return order, ordered_paths, keys
+
+
+def pack_static_libs(strat_dir, order_tokens, keys, lib_rows, obj_by_src, extra_objs):
+    """Pack non-Main plain subsystem .obj files into real VC8 static .lib archives via lib.exe
+    (ordered by GOG median subsystem VA; members ordered by smart_non_stray_16k), returning the
+    link input list [main loose .objs, subsystem .libs, lib_rows, extra_objs]."""
+    lib_exe = L.MSVC / "VC" / "Bin" / "lib.exe"
+    lib_dir = strat_dir / "subsys_libs"
+    lib_dir.mkdir(parents=True, exist_ok=True)
+    mkeys = {r["path"] for r in lib_rows}
+
+    main_loose = []
+    by_sub = collections.defaultdict(list)
+    sub_keys = collections.defaultdict(list)
+    lib_member_paths = []
+    for tok in order_tokens:
+        if tok in mkeys:
+            lib_member_paths.append(Path(tok))
+            continue
+        p = obj_by_src[tok]
+        if p.name in MAIN_EXE_OBJS:
+            main_loose.append(p)
+            continue
+        parts = tok.split("/")
+        sub = parts[1] if len(parts) >= 2 and parts[0] == "src" else parts[0]
+        by_sub[sub].append(p)
+        k = keys.get(tok)
+        if k is not None:
+            sub_keys[sub].append(k)
+
+    def sub_sort_key(sub):
+        ks = sorted(sub_keys.get(sub, ()))
+        return (ks[len(ks) // 2] if ks else 0xFFFFFFFF, sub.lower())
+
+    env = L.link_env(lib_dir)
+    built_libs = []
+    for sub in sorted(by_sub, key=sub_sort_key):
+        lib_path = lib_dir / f"{sub}.lib"
+        rsp_path = lib_dir / f"{sub}.rsp"
+        rsp_lines = ["/NOLOGO", f"/OUT:{lib_path}"] + [str(o) for o in by_sub[sub]]
+        rsp_path.write_text(
+            "\n".join(f'"{x}"' if " " in x else x for x in rsp_lines) + "\n",
+            encoding="utf-8",
+        )
+        proc = subprocess.run(
+            [str(lib_exe), f"@{rsp_path}"],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            raise SystemExit(
+                f"no_order_audit: lib.exe failed for {sub}.lib:\n{proc.stdout}\n{proc.stderr}"
+            )
+        built_libs.append(lib_path)
+
+    return main_loose + built_libs + lib_member_paths + list(extra_objs)
 
 
 # ---------------------------------------------------------------------------- read-only libobjs loader
@@ -555,7 +626,7 @@ def analyze_leading_comdats(text_syms, src_to_ann_vas, obj_order_srcs):
     cur_base = None
     cur_block = []
     for va, name, grp, obj in main_syms:
-        b = obj.lower()
+        b = obj.rsplit(":", 1)[-1].lower()
         if b != cur_base:
             if cur_block:
                 blocks_by_base[cur_base].append(cur_block)
@@ -1344,7 +1415,8 @@ def print_report(results, primary_strat, top_n):
     print("STAGE 2 NO-/ORDER ADDRESS PARITY AUDIT — STRATEGY COMPARISON (ZERO /ORDER)")
     print("=" * 110)
     hdr = (
-        f"{'Strategy':<21} {'LinkS':>6} {'ExeAcc':>7} {'TxtDelta':>8} | {'AnnLink':>7} {'Exact':>6} {'InOrder':>8} "
+        f"{'Strategy':<21} {'LinkS':>6} {'ExeAcc':>7} {'NZAcc':>7} {'Pgs':>4} {'TxtDelta':>8} | "
+        f"{'AnnLink':>7} {'Exact':>6} {'InOrder':>8} "
         f"{'Runs':>5} {'Runs>=16':>8} | {'CombEx':>6} {'Comb>=16':>8} | {'PrefAnn':>7} {'PrefAll':>7} {'PrefBytes':>9}"
     )
     print(hdr)
@@ -1355,12 +1427,16 @@ def print_report(results, primary_strat, top_n):
         ep = res["exact_prefix"]
         acc = res.get("exe_accuracy") or {}
         tot_pct = acc.get("TOTAL", {}).get("pct")
+        nz_pct = acc.get("TOTAL", {}).get("non_zero_pct")
+        pgs = acc.get("TOTAL", {}).get("pages")
         txt_delta = acc.get(".text", {}).get("delta")
         acc_s = f"{tot_pct:6.3f}%" if tot_pct is not None else "   -   "
+        nz_s = f"{nz_pct:6.3f}%" if nz_pct is not None else "   -   "
+        pg_s = f"{pgs:4d}" if pgs is not None else "  - "
         td_s = f"{txt_delta:+7d}B" if txt_delta is not None else "    -   "
         mark = "*" if s == primary_strat else " "
         print(
-            f"{mark}{s:<20} {res['link_seconds']:>5.1f}s {acc_s:>7} {td_s:>8} | "
+            f"{mark}{s:<20} {res['link_seconds']:>5.1f}s {acc_s:>7} {nz_s:>7} {pg_s:>4} {td_s:>8} | "
             f"{ga['linked']:>7d} {ga['exact']:>6d} {ga['in_order']:>8d} "
             f"{ga['runs']:>5d} {ga['in_runs_ge16']:>8d} | "
             f"{gc['exact']:>6d} {gc['in_runs_ge16']:>8d} | "
@@ -1687,14 +1763,20 @@ def main():
     hdrstop_cache = {}
     results = {}
     for strat in strategies:
-        order_tokens, ordered_paths, _keys = build_object_order(
+        order_tokens, ordered_paths, strat_keys = build_object_order(
             strat, srcs, funcs, ex, lib_rows, obj_by_src, extra_objs
         )
         strat_dir = out_dir / strat
+        link_inputs = ordered_paths
+        if strat == "static_libs":
+            print(f"[no-order-audit] packing subsystem .libs for '{strat}'...", flush=True)
+            link_inputs = pack_static_libs(
+                strat_dir, order_tokens, strat_keys, lib_rows, obj_by_src, extra_objs
+            )
         print(f"[no-order-audit] linking strategy '{strat}' (NO /ORDER)...", flush=True)
         exe_path, map_path, dt = run_no_order_link(
             strat_dir,
-            ordered_paths,
+            link_inputs,
             libs,
             facts,
             include_syms,
@@ -1725,6 +1807,11 @@ def main():
                 identical=v["identical"],
                 gog=v["gog"],
                 pct=round(v["pct"], 4),
+                non_zero=v["non_zero"],
+                non_zero_gog=v["non_zero_gog"],
+                non_zero_pct=round(v["non_zero_pct"], 4),
+                pages=v["pages"],
+                total_pages=v["total_pages"],
                 **({"delta": v["delta"], "va_same": v["va_same"]} if "delta" in v else {}),
             )
             for k, v in acc.items()
@@ -1739,6 +1826,7 @@ def main():
         txt_acc = rep["exe_accuracy"][".text"]
         print(
             f"  -> {strat}: {dt:.1f}s | exe_acc={tot_acc['pct']:.3f}% ({tot_acc['identical']:,}B, "
+            f"nz={tot_acc['non_zero_pct']:.3f}%/{tot_acc['non_zero']:,}B, pages={tot_acc['pages']}, "
             f".text {txt_acc['delta']:+d}B) | ann exact={ga['exact']}/{ga['linked']}, "
             f"in_order={ga['in_order']}, runs={ga['runs']}, runs>=16={ga['in_runs_ge16']} | "
             f"comb runs>=16={gc['in_runs_ge16']}",
