@@ -138,7 +138,7 @@ void PlayerSteering::LimitTurnRate(float *direction, float dt)
     float dot = v->y * direction[1] + v->x * direction[0] + direction[2] * v->z;
     double dd = dot;
     float ang = s_snapAngleDegrees * 0.017453279346227646;
-    float cosv = (float)cos(ang);
+    float cosv = (float)cos((double)ang);
     if (!((float)dd > cosv))
     {
         return;
@@ -304,7 +304,7 @@ void PlayerSteering::UpdateDirection(float dt)
         pos->z = creature->orientation.z;
         float yaw = camera->GetYawDegrees();
         float w = Angle::Wrap((float)((double)yaw - Vector3::ToAngle(*pos)), -180.0f, 180.0f);
-        float a = fabsf(w);
+        float a = (float)fabs((double)w);
         if (!(a > 90.0f))
         {
             return;

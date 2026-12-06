@@ -16,6 +16,9 @@ void AbilityInstance::ResetAttributes()
     pendingActivation.Set(0);
 }
 
+// FUNCTION: 0x0075A010 SmartData::Attribute<Ability *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
+// FUNCTION: 0x0075A040 SmartData::Attribute<Ability *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute
+
 // FUNCTION: 0x0075A0E0
 AbilityInstance::~AbilityInstance()
 {
@@ -61,6 +64,3 @@ void AbilityInstance::SetCooldownEntry(CooldownEntry *entry)
         AddNamedMember(L"CooldownPercentage", &cooldownEntry->fractionLeft);
     }
 }
-
-// FUNCTION: 0x0075A010 SmartData::Attribute<Ability *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
-// FUNCTION: 0x0075A040 SmartData::Attribute<Ability *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::~Attribute

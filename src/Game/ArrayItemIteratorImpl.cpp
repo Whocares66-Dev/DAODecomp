@@ -8,13 +8,6 @@
 #include "MapItemIteratorImpl.h"
 #include "SmartData/Attribute.h"
 #include "Math/Vector3.h"
-#include "Math/Vector3f.h"
-#include <math.h>
-#include <ostream>
-#include "Math/Vector4f.h"
-#include "Math/VectorUA4f.h"
-#include <dao_x87.h>
-#include <xmmintrin.h>
 
 namespace
 {
@@ -55,11 +48,6 @@ struct ItemMapWithDefaults : MapItemIteratorImpl::ItemMap
 } // namespace
 
 template __declspec(noinline) void MapItemIteratorImpl::ItemMap::_Mybase::const_iterator::_Dec();
-
-__forceinline void Multiply(volatile float &out, const volatile float &a, float b)
-{
-    out = a * b;
-}
 
 // FUNCTION: 0x00764200
 void ArrayItemIteratorImpl::Next()
