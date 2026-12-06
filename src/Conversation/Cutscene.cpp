@@ -749,61 +749,6 @@ typedef FrameAction::Key Key;
 
 typedef FrameAction::ParameterValue ParameterValue;
 
-static __forceinline Key *KeyAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
-{
-    _ReadWriteBarrier();
-    if (i < keys.InlineSize())
-    {
-        _ReadWriteBarrier();
-        return (Key *)((char *)keys.RawFirst() + off);
-    }
-    return &FrameAction::s_emptyKey;
-}
-
-static __forceinline Key *DefaultAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
-{
-    _ReadWriteBarrier();
-    if (i < keys.InlineSize())
-    {
-        _ReadWriteBarrier();
-        Key *found = (Key *)((char *)keys.RawFirst() + off);
-        _ReadWriteBarrier();
-        return found;
-    }
-    _ReadWriteBarrier();
-    return &FrameAction::s_emptyKey;
-}
-
-static __forceinline Key *KeyAtUncached(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
-{
-    if (i < keys.InlineSize())
-    {
-        _ReadWriteBarrier();
-        return (Key *)((char *)keys.RawFirst() + off);
-    }
-    return &FrameAction::s_emptyKey;
-}
-
-static __forceinline ParameterValue *ParamAt(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j, int off)
-{
-    _ReadWriteBarrier();
-    if (parameters.RawFirst() == 0 || j >= (unsigned)(parameters.RawLast() - parameters.RawFirst()))
-        return &FrameAction::s_emptyParameter;
-    _ReadWriteBarrier();
-    return (ParameterValue *)((char *)parameters.RawFirst() + off);
-}
-
-static __forceinline ParameterValue *ParamAtTarget(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j, int off)
-{
-    _ReadWriteBarrier();
-    if (j < parameters.InlineSize())
-    {
-        _ReadWriteBarrier();
-        return (ParameterValue *)((char *)parameters.RawFirst() + off);
-    }
-    return &FrameAction::s_emptyParameter;
-}
-
 #include "Elem16.h"
 
 namespace
@@ -1071,6 +1016,78 @@ template <class T> int __fastcall VectorContains(std::vector<T> *records, void *
 typedef EC::Cutscene::Actor::FollowerAniHackEntry FollowerEntry;
 
 typedef WStringMap<FollowerEntry> FollowerMap;
+
+template <> FollowerMap::WStringMap(FollowerEntry value);
+template <> FollowerMap::~WStringMap();
+
+FollowerMap s_followerAniHackEntries((FollowerEntry()));
+
+// FUNCTION: 0x00AD3300 `dynamic initializer for 'ECBase::ECDynArray<EC::Cutscene::Actor::ActionFrameBufferEffect::Key>::s_default''
+template <>
+EC::Cutscene::Actor::ActionFrameBufferEffect::Key
+    ECBase::ECDynArray<EC::Cutscene::Actor::ActionFrameBufferEffect::Key>::s_default =
+        EC::Cutscene::Actor::ActionFrameBufferEffect::Key();
+
+// FUNCTION: 0x00AD3320 `dynamic initializer for 'ECBase::ECDynArray<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::s_default''
+template <>
+EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue
+    ECBase::ECDynArray<EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue>::s_default =
+        EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue();
+
+static __forceinline Key *KeyAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
+{
+    _ReadWriteBarrier();
+    if (i < keys.InlineSize())
+    {
+        _ReadWriteBarrier();
+        return (Key *)((char *)keys.RawFirst() + off);
+    }
+    return &ECBase::ECDynArray<Key>::s_default;
+}
+
+static __forceinline Key *DefaultAt(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
+{
+    _ReadWriteBarrier();
+    if (i < keys.InlineSize())
+    {
+        _ReadWriteBarrier();
+        Key *found = (Key *)((char *)keys.RawFirst() + off);
+        _ReadWriteBarrier();
+        return found;
+    }
+    _ReadWriteBarrier();
+    return &ECBase::ECDynArray<Key>::s_default;
+}
+
+static __forceinline Key *KeyAtUncached(ECBase::ECDynArray<Key> &keys, unsigned i, int off)
+{
+    if (i < keys.InlineSize())
+    {
+        _ReadWriteBarrier();
+        return (Key *)((char *)keys.RawFirst() + off);
+    }
+    return &ECBase::ECDynArray<Key>::s_default;
+}
+
+static __forceinline ParameterValue *ParamAt(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j, int off)
+{
+    _ReadWriteBarrier();
+    if (parameters.RawFirst() == 0 || j >= (unsigned)(parameters.RawLast() - parameters.RawFirst()))
+        return &ECBase::ECDynArray<ParameterValue>::s_default;
+    _ReadWriteBarrier();
+    return (ParameterValue *)((char *)parameters.RawFirst() + off);
+}
+
+static __forceinline ParameterValue *ParamAtTarget(ECBase::ECDynArray<ParameterValue> &parameters, unsigned j, int off)
+{
+    _ReadWriteBarrier();
+    if (j < parameters.InlineSize())
+    {
+        _ReadWriteBarrier();
+        return (ParameterValue *)((char *)parameters.RawFirst() + off);
+    }
+    return &ECBase::ECDynArray<ParameterValue>::s_default;
+}
 
 typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
 
@@ -6055,20 +6072,6 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
         effect = 0;
     }
 }
-
-template <> FollowerMap::WStringMap(FollowerEntry value);
-template <> FollowerMap::~WStringMap();
-
-FollowerMap s_followerAniHackEntries((FollowerEntry()));
-
-// FUNCTION: 0x00AD3300 `dynamic initializer for 'EC::Cutscene::Actor::ActionFrameBufferEffect::s_emptyKey''
-EC::Cutscene::Actor::ActionFrameBufferEffect::Key EC::Cutscene::Actor::ActionFrameBufferEffect::s_emptyKey =
-    EC::Cutscene::Actor::ActionFrameBufferEffect::Key();
-
-// FUNCTION: 0x00AD3320 `dynamic initializer for 'EC::Cutscene::Actor::ActionFrameBufferEffect::s_emptyParameter''
-EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue
-    EC::Cutscene::Actor::ActionFrameBufferEffect::s_emptyParameter =
-        EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue();
 
 // FUNCTION: 0x007DC0D0
 EC::Cutscene::Actor::ActionSpeakLine::ActionSpeakLine(Gff4::StructReader *reader, Actor *owner) : Action(reader, owner)

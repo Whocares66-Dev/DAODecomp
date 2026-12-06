@@ -4733,7 +4733,7 @@ int ScriptCommand::GETM2DASTRING(int, int argc)
 int ScriptCommand::GETM2DARESOURCE(int, int argc)
 {
     ECBase::ECString column;
-    ECBase::ECString result;
+    CScriptEvent::ResourceName result;
     int tableId = -1;
     ECBase::ECString name;
     int row;
