@@ -5,7 +5,6 @@ class RimUnloadedMessage : public Messages::GameMessage
   public:
     static void *Create();
     RimUnloadedMessage();
-    RimUnloadedMessage(const RimUnloadedMessage &);
     RimUnloadedMessage(const ECBase::ECString &);
     virtual void *GetName();
     virtual void vf1C(int, int);

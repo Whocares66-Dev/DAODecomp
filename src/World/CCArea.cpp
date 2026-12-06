@@ -241,15 +241,13 @@ template <> __forceinline ECBase::ECDynArray<GroundHit>::~ECDynArray()
 {
 }
 
-extern GroundHit g_collisionOutputParameter;
-
 template <> GroundHit &std::vector<GroundHit>::operator[](size_type index);
 
 static __forceinline GroundHit &GroundHitAt(ECBase::ECDynArray<GroundHit> &hits, unsigned index)
 {
     if (index < hits.InlineSize())
         return hits.CheckedAt(index);
-    return g_collisionOutputParameter;
+    return ECBase::ECDynArray<GroundHit>::s_default;
 }
 
 template __declspec(noinline) CCArea::CreaturePoolMap::Map::iterator CCArea::CreaturePoolMap::Map::_Mybase::lower_bound(
@@ -355,8 +353,6 @@ extern const unsigned int DAT_00AF0444;
 extern const unsigned int DAT_00AF0458;
 
 extern CRules *g_rules;
-
-extern Math::CollisionOutputParameter g_collisionOutputParameter;
 
 // Inline helper keeping GetOrDefault inline even when std::vector<unsigned
 // int>::size is specialized out-of-line.
@@ -528,7 +524,8 @@ struct HitInfo
 __forceinline Math::CollisionOutputParameter *GetHit(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                      unsigned i)
 {
-    return hits.RawFirst() && i < hits.Count() ? hits.RawFirst() + i : &g_collisionOutputParameter;
+    return hits.RawFirst() && i < hits.Count() ? hits.RawFirst() + i
+                                               : &ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
 }
 
 struct Frame
@@ -4701,10 +4698,10 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
             if (idx < n)
                 p += idx;
             else
-                p = &g_collisionOutputParameter;
+                p = &ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
         }
         else
-            p = &g_collisionOutputParameter;
+            p = &ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
         tmp.x = p->pointX;
         tmp.y = p->pointY;
         tmp.z = p->pointZ;
@@ -6858,7 +6855,7 @@ template <> Math::CollisionOutputParameter &std::vector<Math::CollisionOutputPar
         static_cast<ECBase::ECDynArray<Math::CollisionOutputParameter> *>(this);
     if (index < self->InlineSize())
         return self->CheckedAt(index);
-    return g_collisionOutputParameter;
+    return ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
 }
 
 // FUNCTION: 0x005B7170

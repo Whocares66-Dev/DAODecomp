@@ -86,8 +86,6 @@ extern CRules *g_rules;
 
 extern const double DAT_00ADE210;
 
-extern Math::CollisionOutputParameter g_collisionOutputParameter;
-
 class AnimBaseWield;
 
 bool EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *wield, volatile unsigned id);
@@ -124,7 +122,7 @@ static __forceinline Math::CollisionOutputParameter *ElemAt(ECBase::ECDynArray<M
 {
     if (i < v.InlineSize())
         return &v.CheckedAt(i);
-    return &g_collisionOutputParameter;
+    return &ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
 }
 
 static __forceinline float MaxHeight(float a, float b)

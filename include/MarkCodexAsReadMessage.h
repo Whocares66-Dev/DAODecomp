@@ -5,7 +5,6 @@ class MarkCodexAsReadMessage : public Messages::GameMessage
 {
   public:
     MarkCodexAsReadMessage();
-    MarkCodexAsReadMessage(const MarkCodexAsReadMessage &other);
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

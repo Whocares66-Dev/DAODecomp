@@ -6,7 +6,6 @@ class SetClientOptionMessage : public Messages::GameMessage
 {
   public:
     SetClientOptionMessage();
-    SetClientOptionMessage(const SetClientOptionMessage &other);
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

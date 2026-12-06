@@ -79,13 +79,12 @@ SoundOcclusionCache::SoundOcclusionCache() : hits(0)
 // calls it without an unwind-state store.
 
 // The out-of-range hit (0x00BF9CB0), the pattern of ECDynArray::operator[].
-extern Math::CollisionOutputParameter g_collisionOutputParameter;
 static __forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                            unsigned int i)
 {
     if (i < hits.InlineSize())
         return hits.CheckedAt(i);
-    return g_collisionOutputParameter;
+    return ECBase::ECDynArray<Math::CollisionOutputParameter>::s_default;
 }
 extern CRules *g_rules;
 

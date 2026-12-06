@@ -7,7 +7,6 @@ class EnableKeyRemappingMessage : public Messages::GameMessage
 {
   public:
     EnableKeyRemappingMessage();
-    EnableKeyRemappingMessage(const EnableKeyRemappingMessage &other);
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);
