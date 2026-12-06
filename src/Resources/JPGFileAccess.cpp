@@ -17,6 +17,11 @@
 
 extern CClientOptions *g_ClientOptions;
 
+template <class T> T &WStringMap<T>::GetFoundValue(const FindResult &result)
+{
+    return result.found ? result.it->second : defaultValue;
+}
+
 #pragma intrinsic(memcmp)
 
 struct ImageTextIterator
