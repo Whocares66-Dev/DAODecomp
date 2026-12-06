@@ -8,7 +8,7 @@
 
 namespace Renderer
 {
-struct LightState;
+class LightState;
 
 }
 
