@@ -1737,8 +1737,8 @@ void OnlineFeatures::SetCurrentAccountName(const ECBase::ECString &name)
 // FUNCTION: 0x004780F0 ECBase::ECDynArray<OnlineRec24>::At
 template <> inline void *ECBase::ECDynArray<OnlineRec24>::At(unsigned int n)
 {
-    if (this->_Myfirst != 0 && n < this->size())
-        return &ElementAt(n);
+    if (this->_Myfirst != 0 && n < this->InlineSize())
+        return &CheckedAt(n);
     return &s_default;
 }
 
@@ -1947,6 +1947,11 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(void *response, int a)
     }
 }
 
+inline const char *FeslErrorEntry::GetName() const
+{
+    return name;
+}
+
 // FUNCTION: 0x00478BB0
 void OnlineFeatures::SaveLogin()
 {
@@ -1963,11 +1968,6 @@ void OnlineFeatures::SaveLogin()
         }
         opts->SaveToDragonAgeIni();
     }
-}
-
-inline const char *FeslErrorEntry::GetName() const
-{
-    return name;
 }
 
 // FUNCTION: 0x00478C70
@@ -4115,6 +4115,131 @@ void OnlineFeatures::OnAwardsRetrieved(int errorCode)
     }
 }
 
+// FUNCTION: 0x00480FB0
+void OnlineFeatures::OnLoginFailed(int code, int arg1, int arg2)
+{
+    if (g_clientExoApp != 0)
+    {
+        IGUISystem *sys = g_clientExoApp->guiSystem;
+        if (sys != 0)
+        {
+            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(sys->Scene(ScriptConst::GUI_LOGIN));
+            if (login != 0)
+            {
+                login->ShowErrorResult(code, arg1, (const wchar_t *)arg2);
+            }
+        }
+    }
+    if (str6C58.size() != 0)
+    {
+        RemoveCurrentAccountProfile();
+        Gff4::BlockRef ref = file6F10->GetRootRef();
+        if (ref.block != 0)
+        {
+            LoadProfile(&ref, &strB, 1);
+        }
+    }
+}
+
+// FUNCTION: 0x00481030
+unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess *file, int a2)
+{
+    if (file->handle != INVALID_HANDLE_VALUE)
+    {
+        Gff4::RootedFile *old = file6F10;
+        if (old != 0)
+        {
+            old->~RootedFile();
+            ::operator delete(old);
+            file6F10 = 0;
+        }
+        unsigned int size = file->Size();
+        if (!file->Size())
+            return 0;
+        void *buf = ::operator new(size);
+        if (file->Read(buf, 1, size) == size)
+        {
+            Gff4::RootedFile *rf = new Gff4::RootedFile();
+            file6F10 = rf;
+            if (!rf)
+                return 0;
+            if (!rf->Load(buf, size))
+            {
+                Gff4::RootedFile *old = file6F10;
+                if (old)
+                {
+                    old->~RootedFile();
+                    ::operator delete(old);
+                    file6F10 = 0;
+                }
+                return 0;
+            }
+            if (!file6F10->IsRootBlockValid())
+            {
+                Gff4::RootedFile *old = file6F10;
+                if (old)
+                {
+                    old->~RootedFile();
+                    ::operator delete(old);
+                    file6F10 = 0;
+                }
+                return 0;
+            }
+            Gff4::BlockRef ref = file6F10->GetRootRef();
+            if (ref.block)
+            {
+                if (EngineServices::GetBuildVersion())
+                    reinterpret_cast<BuildVersion *>(EngineServices::GetBuildVersion())->GetBuildNumber();
+                unsigned int value = 0;
+                ref.GetRawDword(Gff4::FieldId::SaveprofileBuildNumber, &value);
+                ECBase::ECString name =
+                    ref.GetStringById(Gff4::FieldId::SaveprofileLastUsedProfile, ECBase::ECString());
+                LoadProfile(&ref, &name, 1);
+            }
+        }
+        if (buf)
+            ::operator delete(buf);
+        profileLoaded = 1;
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00481D30
+bool OnlineFeatures::LoadProfile()
+{
+    ECBase::ECString path;
+    bool needDelete = false;
+    path = ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"OPTIONS")) + L"Profile.dap";
+    path = ECFileAccess::Aliases::Get()->Path(path);
+    {
+        ECFileAccess::FileAccess file(path, DAT_00AF0444, DAT_00AF0458, 2);
+        if (!LoadProfileFile(&file, (int)&path))
+        {
+            if (!IsLogSuppressed() && EngineServices::Get())
+            {
+                ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x14d4, 0x2e,
+                           L"LoadProfile() : Failed to load profile save file: %ls", path.c_str());
+            }
+            if (file.handle != (void *)-1)
+            {
+                if (file.Size() == 0)
+                {
+                    needDelete = true;
+                }
+            }
+        }
+    }
+    if (needDelete)
+    {
+        ECFileAccess::DeleteFile(path);
+    }
+    SyncAchievementsFromAwards();
+    LoadProfileOfferList();
+    LoadProfileAddinList();
+    return false;
+}
+
 // FUNCTION: 0x00480440
 unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString *name, unsigned char useDefault)
 {
@@ -4258,96 +4383,6 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
 
 // FUNCTION: 0x00480F40 std::vector<OnlineRec24>::_Ucopy
 
-// FUNCTION: 0x00480FB0
-void OnlineFeatures::OnLoginFailed(int code, int arg1, int arg2)
-{
-    if (g_clientExoApp != 0)
-    {
-        IGUISystem *sys = g_clientExoApp->guiSystem;
-        if (sys != 0)
-        {
-            GUI::GUILogin *login = static_cast<GUI::GUILogin *>(sys->Scene(ScriptConst::GUI_LOGIN));
-            if (login != 0)
-            {
-                login->ShowErrorResult(code, arg1, (const wchar_t *)arg2);
-            }
-        }
-    }
-    if (str6C58.size() != 0)
-    {
-        RemoveCurrentAccountProfile();
-        Gff4::BlockRef ref = file6F10->GetRootRef();
-        if (ref.block != 0)
-        {
-            LoadProfile(&ref, &strB, 1);
-        }
-    }
-}
-
-// FUNCTION: 0x00481030
-unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess *file, int a2)
-{
-    if (file->handle != INVALID_HANDLE_VALUE)
-    {
-        Gff4::RootedFile *old = file6F10;
-        if (old != 0)
-        {
-            old->~RootedFile();
-            ::operator delete(old);
-            file6F10 = 0;
-        }
-        unsigned int size = file->Size();
-        if (!file->Size())
-            return 0;
-        void *buf = ::operator new(size);
-        if (file->Read(buf, 1, size) == size)
-        {
-            Gff4::RootedFile *rf = new Gff4::RootedFile();
-            file6F10 = rf;
-            if (!rf)
-                return 0;
-            if (!rf->Load(buf, size))
-            {
-                Gff4::RootedFile *old = file6F10;
-                if (old)
-                {
-                    old->~RootedFile();
-                    ::operator delete(old);
-                    file6F10 = 0;
-                }
-                return 0;
-            }
-            if (!file6F10->IsRootBlockValid())
-            {
-                Gff4::RootedFile *old = file6F10;
-                if (old)
-                {
-                    old->~RootedFile();
-                    ::operator delete(old);
-                    file6F10 = 0;
-                }
-                return 0;
-            }
-            Gff4::BlockRef ref = file6F10->GetRootRef();
-            if (ref.block)
-            {
-                if (EngineServices::GetBuildVersion())
-                    reinterpret_cast<BuildVersion *>(EngineServices::GetBuildVersion())->GetBuildNumber();
-                unsigned int value = 0;
-                ref.GetRawDword(Gff4::FieldId::SaveprofileBuildNumber, &value);
-                ECBase::ECString name =
-                    ref.GetStringById(Gff4::FieldId::SaveprofileLastUsedProfile, ECBase::ECString());
-                LoadProfile(&ref, &name, 1);
-            }
-        }
-        if (buf)
-            ::operator delete(buf);
-        profileLoaded = 1;
-        return 1;
-    }
-    return 0;
-}
-
 #ifdef DeleteFile
 #undef DeleteFile
 #endif
@@ -4364,41 +4399,6 @@ bool __cdecl DeleteFile(const ECBase::ECString &path);
 // FUNCTION: 0x00481CF0 DADM::~DADM
 __forceinline DADM::~DADM() throw()
 {
-}
-
-// FUNCTION: 0x00481D30
-bool OnlineFeatures::LoadProfile()
-{
-    ECBase::ECString path;
-    bool needDelete = false;
-    path = ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"OPTIONS")) + L"Profile.dap";
-    path = ECFileAccess::Aliases::Get()->Path(path);
-    {
-        ECFileAccess::FileAccess file(path, DAT_00AF0444, DAT_00AF0458, 2);
-        if (!LoadProfileFile(&file, (int)&path))
-        {
-            if (!IsLogSuppressed() && EngineServices::Get())
-            {
-                ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x14d4, 0x2e,
-                           L"LoadProfile() : Failed to load profile save file: %ls", path.c_str());
-            }
-            if (file.handle != (void *)-1)
-            {
-                if (file.Size() == 0)
-                {
-                    needDelete = true;
-                }
-            }
-        }
-    }
-    if (needDelete)
-    {
-        ECFileAccess::DeleteFile(path);
-    }
-    SyncAchievementsFromAwards();
-    LoadProfileOfferList();
-    LoadProfileAddinList();
-    return false;
 }
 
 // FUNCTION: 0x00482290 ECBase::ECDynArray<OnlineRec24>::RemoveAt
@@ -5014,545 +5014,20 @@ namespace Gff4
 {
 void __fastcall DefineSaveprofileAddinStructFields(void *context, SaveprofileTemplateArg builder,
                                                    SaveprofileFileArg file);
-
-// FUNCTION: 0x00487570
-void __fastcall DefineSaveprofileAddinStructFields(void *context, SaveprofileTemplateArg builder,
-                                                   SaveprofileFileArg file)
-{
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentName, Gff4::FieldType(kFieldTypeString));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentToken, Gff4::FieldType(kFieldTypeString));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentUser, Gff4::FieldType(kFieldTypeString));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentEnabled, Gff4::FieldType(kFieldTypeUint8));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentShown, Gff4::FieldType(kFieldTypeUint8));
-}
-
 void __fastcall DefineSaveprofileAddinTokenStructFields(void *context, SaveprofileTemplateArg builder,
                                                         SaveprofileFileArg file);
-
-// FUNCTION: 0x004875F0
-void __fastcall DefineSaveprofileAddinTokenStructFields(void *context, SaveprofileTemplateArg builder,
-                                                        SaveprofileFileArg file)
-{
-    Gff4::FieldType a(kFieldTypeString);
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentName, a);
-    Gff4::FieldType b(kFieldTypeString);
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentToken, b);
-}
-
 void __fastcall DefineSaveprofileOfferStructFields(void *context, SaveprofileTemplateArg builder,
                                                    SaveprofileFileArg file);
-
-// FUNCTION: 0x00487630
-void __fastcall DefineSaveprofileOfferStructFields(void *context, SaveprofileTemplateArg builder,
-                                                   SaveprofileFileArg file)
-{
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentName, FieldType(kFieldTypeString));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileContentShown, FieldType(kFieldTypeUint8));
-}
-
 int __fastcall DefineSaveprofileProfileStructFields(void *context, SaveprofileTemplateArg builder,
                                                     SaveprofileFileArg file);
-
-// FUNCTION: 0x00487670
-int __fastcall DefineSaveprofileProfileStructFields(void *context, SaveprofileTemplateArg builder,
-                                                    SaveprofileFileArg file)
-{
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAccountName, Gff4::FieldType(kFieldTypeString));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileLocalAchievementData, Gff4::FieldType(0x80000000));
-    return file.file->AddTemplate(builder.builder);
-}
-
 void __fastcall DefineSaveprofileAchievementStructFields(void *context, SaveprofileTemplateArg builder,
                                                          SaveprofileFileArg file);
-
-// FUNCTION: 0x004876B0
-void __fastcall DefineSaveprofileAchievementStructFields(void *context, SaveprofileTemplateArg builder,
-                                                         SaveprofileFileArg file)
-{
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementID, Gff4::FieldType(kFieldTypeUint32));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementNew, Gff4::FieldType(kFieldTypeUint32));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementOnline, Gff4::FieldType(kFieldTypeUint32));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementCount, Gff4::FieldType(kFieldTypeUint32));
-    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementDate, Gff4::FieldType(kFieldTypeString));
-}
-
-} // namespace Gff4
-// FUNCTION: 0x00487730
-void __cdecl OnlineFeatures::OnGameRecordCallback(void *response, void *owner)
-{
-    OnlineFeatures *self = (OnlineFeatures *)owner;
-    if (response != 0)
-    {
-        if (!static_cast<Fesl::TxnPacket *>(response)->HasError())
-        {
-            Fesl::GameRecord obj;
-            obj.Read(static_cast<Fesl::TxnPacket *>(response));
-            GameRecordHalf first;
-            GameRecordHalf second;
-            memcpy(&first, obj.sessionId, sizeof(first));
-            memcpy(&second, obj.gameId, sizeof(second));
-            int value = obj.state;
-            self->QueueGameRecord(&first, &second, &value);
-        }
-    }
-}
-
-namespace Gff4
-{
+int __fastcall DefineSaveprofileAddinStruct(void *context, SaveprofileFileArg arg);
 int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg);
-
+int __fastcall DefineSaveprofileOfferStruct(void *context, SaveprofileFileArg arg);
 int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg);
-
 } // namespace Gff4
-// FUNCTION: 0x004877D0
-ECBase::ECString OnlineFeatures::GetResultText(int key)
-{
-    ECBase::ECString &s = textTable.entries[(unsigned int)key];
-    if (s != (const wchar_t *)0)
-        return textTable.entries[(unsigned int)key];
-    return textTable.entries[0];
-}
 
-// The obfuscated built-in passwords of the DLC archives, one per content id (100..150). Their bytes are not in the
-// repository: tools/extract_keys.py defines every `// KEYDATA` array from the user's own exe at build time
-// (build/generated/keys.cpp).
-extern const char DAT_00AEB320[9]; // KEYDATA
-
-extern const char DAT_00AEB314[9]; // KEYDATA
-
-extern const char DAT_00AEB308[9]; // KEYDATA
-
-extern const char DAT_00AEB2FC[9]; // KEYDATA
-
-extern const char DAT_00AEB2F0[9]; // KEYDATA
-
-extern const char DAT_00AEB2E4[9]; // KEYDATA
-
-extern const char DAT_00AEB2D8[9]; // KEYDATA
-
-extern const char DAT_00AEB2CC[9]; // KEYDATA
-
-extern const char DAT_00AEB2C0[9]; // KEYDATA
-
-extern const char DAT_00AEB2B4[9]; // KEYDATA
-
-extern const char DAT_00AEB2A8[9]; // KEYDATA
-
-extern const char DAT_00AEB29C[9]; // KEYDATA
-
-extern const char DAT_00AEB290[9]; // KEYDATA
-
-extern const char DAT_00AEB284[9]; // KEYDATA
-
-extern const char DAT_00AEB278[9]; // KEYDATA
-
-extern const char DAT_00AEB26C[9]; // KEYDATA
-
-extern const char DAT_00AEB260[9]; // KEYDATA
-
-extern const char DAT_00AEB254[9]; // KEYDATA
-
-extern const char DAT_00AEB248[9]; // KEYDATA
-
-extern const char DAT_00AEB23C[9]; // KEYDATA
-
-extern const char DAT_00AEB230[9]; // KEYDATA
-
-extern const char DAT_00AEB224[9]; // KEYDATA
-
-extern const char DAT_00AEB218[9]; // KEYDATA
-
-extern const char DAT_00AEB20C[9]; // KEYDATA
-
-extern const char DAT_00AEB200[9]; // KEYDATA
-
-extern const char DAT_00AEB1F4[9]; // KEYDATA
-
-extern const char DAT_00AEB1E8[9]; // KEYDATA
-
-extern const char DAT_00AEB1DC[9]; // KEYDATA
-
-extern const char DAT_00AEB1D0[9]; // KEYDATA
-
-extern const char DAT_00AEB1C4[9]; // KEYDATA
-
-extern const char DAT_00AEB1B8[9]; // KEYDATA
-
-extern const char DAT_00AEB1AC[9]; // KEYDATA
-
-extern const char DAT_00AEB1A0[9]; // KEYDATA
-
-extern const char DAT_00AEB194[9]; // KEYDATA
-
-extern const char DAT_00AEB188[9]; // KEYDATA
-
-extern const char DAT_00AEB17C[9]; // KEYDATA
-
-extern const char DAT_00AEB170[9]; // KEYDATA
-
-extern const char DAT_00AEB164[9]; // KEYDATA
-
-extern const char DAT_00AEB158[9]; // KEYDATA
-
-extern const char DAT_00AEB14C[9]; // KEYDATA
-
-extern const char DAT_00AEB140[9]; // KEYDATA
-
-extern const char DAT_00AEB134[9]; // KEYDATA
-
-extern const char DAT_00AEB128[9]; // KEYDATA
-
-extern const char DAT_00AEB11C[9]; // KEYDATA
-
-extern const char DAT_00AEB110[9]; // KEYDATA
-
-extern const char DAT_00AEB104[9]; // KEYDATA
-
-extern const char DAT_00AEB0F8[9]; // KEYDATA
-
-extern const char DAT_00AEB0EC[9]; // KEYDATA
-
-extern const char DAT_00AEB0E0[9]; // KEYDATA
-
-// the character at i, clamped to the terminator past the end (the string's checked element access)
-static __forceinline wchar_t &PasswordCharAt(ECBase::ECString &s, unsigned int i)
-{
-    if (i <= s.size())
-        return s[i];
-    return s[s.size()];
-}
-
-// FUNCTION: 0x00487840
-bool OnlineFeatures::UnlockErfSource(ECResMan::ErfSource *erfSource)
-{
-    ECResMan::ErfSource *source = erfSource;
-    bool result = false;
-    ECBase::ECString password;
-    int id = erfSource->id;
-    switch (id)
-    {
-    case 100:
-        password = DAT_00AEB320;
-        break;
-    case 101:
-        password = DAT_00AEB314;
-        break;
-    case 102:
-        password = DAT_00AEB308;
-        break;
-    case 103:
-        password = DAT_00AEB2FC;
-        break;
-    case 104:
-        password = DAT_00AEB2F0;
-        break;
-    case 105:
-        password = DAT_00AEB2E4;
-        break;
-    case 106:
-        password = DAT_00AEB2D8;
-        break;
-    case 107:
-        password = DAT_00AEB2CC;
-        break;
-    case 108:
-        password = DAT_00AEB2C0;
-        break;
-    case 109:
-        password = DAT_00AEB2B4;
-        break;
-    case 110:
-        password = DAT_00AEB2A8;
-        break;
-    case 111:
-        password = DAT_00AEB29C;
-        break;
-    case 112:
-        password = DAT_00AEB290;
-        break;
-    case 113:
-        password = DAT_00AEB284;
-        break;
-    case 114:
-        password = DAT_00AEB278;
-        break;
-    case 115:
-        password = DAT_00AEB26C;
-        break;
-    case 116:
-        password = DAT_00AEB260;
-        break;
-    case 117:
-        password = DAT_00AEB254;
-        break;
-    case 118:
-        password = DAT_00AEB248;
-        break;
-    case 119:
-        password = DAT_00AEB23C;
-        break;
-    case 120:
-        password = DAT_00AEB230;
-        break;
-    case 121:
-        password = DAT_00AEB224;
-        break;
-    case 122:
-        password = DAT_00AEB218;
-        break;
-    case 123:
-        password = DAT_00AEB20C;
-        break;
-    case 124:
-        password = DAT_00AEB200;
-        break;
-    case 125:
-        password = DAT_00AEB1F4;
-        break;
-    case 126:
-        password = DAT_00AEB1E8;
-        break;
-    case 127:
-        password = DAT_00AEB1DC;
-        break;
-    case 128:
-        password = DAT_00AEB1D0;
-        break;
-    case 129:
-        password = DAT_00AEB1C4;
-        break;
-    case 130:
-        password = DAT_00AEB1B8;
-        break;
-    case 131:
-        password = DAT_00AEB1AC;
-        break;
-    case 132:
-        password = DAT_00AEB1A0;
-        break;
-    case 133:
-        password = DAT_00AEB194;
-        break;
-    case 134:
-        password = DAT_00AEB188;
-        break;
-    case 135:
-        password = DAT_00AEB17C;
-        break;
-    case 136:
-        password = DAT_00AEB170;
-        break;
-    case 138:
-        password = DAT_00AEB164;
-        break;
-    case 139:
-        password = DAT_00AEB158;
-        break;
-    case 140:
-        password = DAT_00AEB14C;
-        break;
-    case 142:
-        password = DAT_00AEB140;
-        break;
-    case 143:
-        password = DAT_00AEB134;
-        break;
-    case 144:
-        password = DAT_00AEB128;
-        break;
-    case 145:
-        password = DAT_00AEB11C;
-        break;
-    case 146:
-        password = DAT_00AEB110;
-        break;
-    case 147:
-        password = DAT_00AEB104;
-        break;
-    case 148:
-        password = DAT_00AEB0F8;
-        break;
-    case 149:
-        password = DAT_00AEB0EC;
-        break;
-    case 150:
-        password = DAT_00AEB0E0;
-        break;
-    }
-    if (password.length() == 0)
-    {
-        if (offerMgr != 0 && offerMgr->GetDecodedOfferTextById(id, &password))
-        {
-            result = erfSource->SetKeyFromPassword(&password);
-            offerMgr->SetOfferSeen(id, result);
-        }
-    }
-    else
-    {
-        // the built-in password decodes to digits: two letters per digit
-        for (unsigned int i = 0; i < password.length(); ++i)
-            PasswordCharAt(password, i) = (PasswordCharAt(password, i) - L'A') / 2 + L'0';
-        result = erfSource->SetKeyFromPassword(&password);
-        if (offerMgr != 0)
-            offerMgr->SetOfferSeen(id, result);
-    }
-    if (!result && vec6C90.IndexOf(source) == -1)
-        vec6C90.push_back(source);
-    return result;
-}
-
-// FUNCTION: 0x004885D0
-void OnlineFeatures::UnlockPendingErfSources()
-{
-    if (vec6C90.size() != 0)
-    {
-        g_addInsManager.ClearAddInSeenFlags();
-        for (unsigned int index = 0; index < vec6C90.size(); index = index + 1)
-        {
-            ECResMan::ErfSource *src = static_cast<const ECBase::ECDynArray<ECResMan::ErfSource *> &>(vec6C90)[index];
-            if (UnlockErfSource(src))
-            {
-                vec6C90.RemoveAt(index);
-                index = index - 1;
-                src->LoadDirectory();
-            }
-        }
-    }
-}
-
-// FUNCTION: 0x00488930
-Online::TextTable::TextTable(ECBase::ECString s)
-{
-    text = s;
-}
-
-// FUNCTION: 0x00488AC0 stdext::hash_map<unsigned int, Messages::MessageFactoryEntry>::operator[]
-template __declspec(noinline) Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
-
-// FUNCTION: 0x00488CF0
-void OnlineFeatures::ProcessHttpResponses()
-{
-    HttpManager *manager = httpManager;
-    if (manager != 0)
-    {
-        ECBase::ECDynArray<OnlineRec24> *responses = &manager->records;
-        if (responses == 0)
-            return;
-        int n = responses->InlineSize();
-        int idx = n - 1;
-        if (idx >= 0)
-        {
-            do
-            {
-                OnlineRec24 *response = static_cast<OnlineRec24 *>(responses->At(idx));
-                if (response->id == HttpRequestServerStatus)
-                {
-                    if (response->status == HTTP_STATUS_OK)
-                    {
-                        ECBase::ECString *sb = &response->payload;
-                        long result = sb->WideToLongSigned();
-                        if (result == 0)
-                        {
-                            unsigned char connected = isConnected;
-                            serverClosed = connected ? 0 : (result == 0);
-                            SmartData::Attribute<bool> *opt = &g_ClientOptions->shownServerClosed;
-                            bool shownBefore = opt->Get();
-                            if (!shownBefore)
-                            {
-                                opt->Set(true);
-                                g_ClientOptions->SaveToDragonAgeIni();
-                                GUI::DragonAgeGUISystem *gui =
-                                    static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
-                                if (gui != 0)
-                                {
-                                    PopupData pop;
-                                    pop.first.SetStringId(0x71df0);
-                                    *(unsigned char *)&pop.showInputBox = false;
-                                    pop.locs28[0].SetStringId(0x4f76b);
-                                    ((ECBase::ECString *)&pop.slots[0])->Assign(L"GUI.DialogBoxClosed");
-                                    gui->ShowPopup(&pop);
-                                }
-                            }
-                        }
-                    }
-                    else
-                    {
-                        serverClosed = isConnected ? false : response->status != HTTP_STATUS_OK;
-                    }
-                    responses->RemoveAt(idx);
-                }
-                idx = idx - 1;
-            } while (idx >= 0);
-        }
-        dadm.HandleOfferResponses(responses);
-        int countBefore = responses->InlineSize();
-        offerMgr->ProcessResponses(responses);
-        int countAfter = responses->InlineSize();
-        if (countBefore != countAfter && g_clientExoApp->GetModule() == 0)
-        {
-            UnlockPendingErfSources();
-        }
-        unsigned int responseIndex = 0;
-        unsigned int responseCount = responses->GetCount();
-        if (responseCount > 0)
-        {
-            do
-            {
-                responseIndex = responseIndex + 1;
-                responseCount = responses->GetCount();
-            } while (responseIndex < responseCount);
-        }
-        responses->Clear(false);
-    }
-}
-
-namespace Gff4
-{
-// Retain the original nontrivial value-copy calling convention.
-
-// FUNCTION: 0x00488F80
-int __fastcall DefineSaveprofileAddinStruct(void *context, SaveprofileFileArg arg)
-{
-    Template t(0x4e494441);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileAddinStructFields(context, builderArg, arg);
-    return arg.file->AddTemplate(&t);
-}
-
-// FUNCTION: 0x00489020
-int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg)
-{
-    Template t(0x54444441);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileAddinTokenStructFields(context, builderArg, arg);
-    return arg.file->AddTemplate(&t);
-}
-
-// FUNCTION: 0x004890C0
-int __fastcall DefineSaveprofileOfferStruct(void *context, SaveprofileFileArg arg)
-{
-    Template t(0x5246464f);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileOfferStructFields(context, builderArg, arg);
-    return arg.file->AddTemplate(&t);
-}
-
-namespace
-{
-// Preserve the original argument construction ABI using the verified field
-// value.
-
-}
-// FUNCTION: 0x00489160
-int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg)
-{
-    Template t(0x56484341);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileAchievementStructFields(context, builderArg, arg);
-    return arg.file->AddTemplate(&t);
-}
-
-} // namespace Gff4
 // FUNCTION: 0x00489200
 Online::NameValueMap::NameValueMap(ECBase::ECString name) : ECHashMap(WithDefaultValue, name)
 {
@@ -5707,57 +5182,10 @@ void OnlineFeatures::Update()
     }
 }
 
-// FUNCTION: 0x00489AE0
-int __fastcall Gff4::DefineSaveprofileProfileStruct(void *context, SaveprofileFileArg arg)
+namespace Gff4
 {
-    unsigned int token = DefineSaveprofileAddinTokenStruct(context, arg);
-    unsigned int achievement = DefineSaveprofileAchievementStruct(context, arg);
-    Template t(0x464f5250);
-    SaveprofileTemplateArg builderArg = {&t};
-    DefineSaveprofileProfileStructFields(context, builderArg, arg);
-    AddFieldInline(t, Gff4::FieldId::SaveprofileAchievementList, achievement | 0xc0000000);
-    AddFieldInline(t, Gff4::FieldId::SaveprofileAddinTokenList, token | 0xc0000000);
-    return arg.file->AddTemplate(&t);
-}
-
-// FUNCTION: 0x00489BC0
-MessageFactoryRegistry *MessageFactoryRegistry::Get()
-{
-    static MessageFactoryRegistry s_instance;
-    return &s_instance;
-}
-
-// FUNCTION: 0x00489C40 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
-
-// FUNCTION: 0x00489C80 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
-
-// FUNCTION: 0x00489CB0
-template <>
-inline __declspec(noinline) ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText()
-{
-    ECBase::ECString result;
-    bool value = Get();
-    FormatBoolToWString(&value, &result);
-    return result;
-}
-
-// FUNCTION: 0x00489E20
-bool OnlineFeatures::DefineProfileFields(Gff4::RootedFile *file)
-{
-    Gff4::SaveprofileFileArg argument = {file};
-    unsigned int profile = Gff4::DefineSaveprofileProfileStruct(this, argument);
-    unsigned int addin = Gff4::DefineSaveprofileAddinStruct(this, argument);
-    unsigned int offer = Gff4::DefineSaveprofileOfferStruct(this, argument);
-    Gff4::Template t(0);
-    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileLastUsedProfile, 0xe);
-    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileBuildNumber, 5);
-    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileInitialBuildNumber, 5);
-    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileProfileList, profile | 0xc0000000);
-    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileAddinList, addin | 0xc0000000);
-    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileOfferList, offer | 0xc0000000);
-    file->DefineRootTemplate(&t);
-    return file->CommitRootBlock();
-}
+int __fastcall DefineSaveprofileProfileStruct(void *context, SaveprofileFileArg arg);
+} // namespace Gff4
 
 extern const wchar_t *g_iniUnassigned; // 0x00BF4890
 
@@ -5814,179 +5242,6 @@ static __forceinline TransactorImpl *SummaryTransactor()
 
 static void IgnoreFlush()
 {
-}
-
-// FUNCTION: 0x0048A030
-bool OnlineFeatures::LoadOrCreateProfile()
-{
-    ECBase::ECString path =
-        ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"OPTIONS")) + L"Profile.dap";
-    ECFileAccess::FileAccess file(path, DAT_00AF0440, DAT_00AF0458, 2);
-    if (file.handle == INVALID_HANDLE_VALUE)
-    {
-        // Create the default profile and its achievement records.
-        if (!file6F10)
-        {
-            file6F10 = new Gff4::RootedFile;
-            if (!file6F10)
-                return false;
-        }
-        file6F10->SetFileTypeAndVersion(0x56415350, 0x302e3156);
-        file6F10->SetPlatform(0x20204350);
-        if (DefineProfileFields(file6F10))
-        {
-            ECBase::ECString name(L"default");
-            Gff4::BlockRef root = file6F10->GetRootRef();
-            if (root.block)
-            {
-                unsigned value = 0;
-                if (EngineServices::GetBuildVersion())
-                    value = reinterpret_cast<BuildVersion *>(EngineServices::GetBuildVersion())->GetBuildNumber();
-                strB = name;
-                root.SetStringById(0x6592, &name);
-                root.SetInt32(0x6590, &value);
-                root.SetInt32(0x6591, &value);
-                SaveProfileAddinList(&root);
-                SaveProfileOfferList(&root);
-                Gff4::BlockRef list;
-                root.GetStructListField(&list, 0x6593);
-                if (list.block)
-                {
-                    list.ResizeList(1);
-                    Gff4::BlockRef item;
-                    list.GetStructListElement(&item, 0);
-                    if (item.block)
-                    {
-                        item.SetStringById(0x6594, &name);
-                        if (FUN_0041E250() && GetProfileAchievementManager())
-                        {
-                            unsigned size = GetProfileAchievementManager()->PrimarySlot1C();
-                            unsigned char *data = new unsigned char[size];
-                            GetProfileAchievementManager()->PrimarySlot18(reinterpret_cast<char *>(data), size);
-                            if (size > 0)
-                            {
-                                Gff4::BlockRef bytes;
-                                item.GetStructFieldRef(&bytes, 0x6595);
-                                if (bytes.block)
-                                {
-                                    bytes.ResizeList(size);
-                                    for (unsigned j = 0; j < size; ++j)
-                                        bytes.SetListUInt8(j, data + j);
-                                }
-                            }
-                            if (data)
-                                delete[] data;
-                        }
-                        Gff4::BlockRef achievements;
-                        item.GetStructListField(&achievements, 0x6596);
-                        if (achievements.block)
-                        {
-                            achievements.ResizeList(vec6EF0.GetCount());
-                            value = 0;
-                            for (unsigned i = 0; i < vec6EF0.GetCount(); value = ++i)
-                            {
-                                Gff4::BlockRef entry;
-                                achievements.GetStructListElement(&entry, i);
-                                if (entry.block)
-                                {
-                                    entry.SetUInt32(0x6597, &value);
-                                    value = static_cast<Achievement *>(vec6EF0.At(i))->isNew;
-                                    entry.SetUInt32(0x6598, &value);
-                                    value = static_cast<Achievement *>(vec6EF0.At(i))->isOnline;
-                                    entry.SetUInt32(0x6599, &value);
-                                    value = static_cast<Achievement *>(vec6EF0.At(i))->currentCount;
-                                    entry.SetUInt32(0x659a, &value);
-                                    entry.SetStringById(0x659b, &static_cast<Achievement *>(vec6EF0.At(i))->strD4);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        ECBase::ECDynArray<unsigned char> bytes(0);
-        if (!file6F10->Write(bytes))
-            return false;
-        ECFileAccess::FileAccess output(path, DAT_00AF0440, DAT_00AF0454, 2);
-        if (output.handle == INVALID_HANDLE_VALUE)
-            return false;
-        output.Write(bytes.DataOrNull(), bytes.size(), 1);
-    }
-    else
-    {
-        if (!file6F10)
-            return false;
-        Gff4::BlockRef root = file6F10->GetRootRef();
-        // Older profiles can lack the list fields from the current profile schema.
-        if (!root.HasField(0x65f4) || !root.HasField(0x65f5))
-        {
-            DefineProfileFields(file6F10);
-            root = file6F10->GetRootRef();
-        }
-        if (root.block)
-        {
-            Gff4::BlockRef list;
-            root.GetStructListField(&list, 0x6593);
-            if (list.block)
-            {
-                for (unsigned i = 0; i < list.GetListCount(); ++i)
-                {
-                    Gff4::BlockRef item;
-                    list.GetStructListElement(&item, i);
-                    if (item.block)
-                    {
-                        Gff4::BlockRef sub;
-                        item.GetStructListField(&sub, 0x65ff);
-                        if (!sub.block)
-                        {
-                            DefineProfileFields(file6F10);
-                            root = file6F10->GetRootRef();
-                        }
-                        break;
-                    }
-                }
-            }
-        }
-        SaveProfile(&root, &strB);
-        SaveProfileAddinList(&root);
-        SaveProfileOfferList(&root);
-        ECBase::ECDynArray<unsigned char> bytes(0);
-        if (!file6F10->Write(bytes))
-            return false;
-        file.Write(const_cast<unsigned char *>(bytes.GetData()), bytes.size(), 1);
-    }
-    profileLoaded = true;
-    return true;
-}
-
-// FUNCTION: 0x0048A770
-bool OnlineFeatures::SelectProfileForAccount()
-{
-    if (strB.EqualsNoCase(L"default") != 1)
-    {
-        if (!(strB == strA))
-        {
-            LoadOrCreateProfile();
-            ResetAchievements();
-            if (file6F10 != 0)
-            {
-                Gff4::BlockRef root = file6F10->GetRootRef();
-                if (root.block != 0)
-                {
-                    ECBase::ECString copy(strB);
-                    if (LoadProfile(&root, &strA, 0))
-                    {
-                        strB = copy;
-                        return true;
-                    }
-                    AddProfileAccount(&root, &strA);
-                    return true;
-                }
-            }
-            return false;
-        }
-    }
-    return true;
 }
 
 // FUNCTION: 0x0048A880
@@ -6526,6 +5781,774 @@ void OnlineFeatures::CancelLogin()
     createAccountOnConnect = 1;
     Logout();
 }
+
+// FUNCTION: 0x0048A030
+bool OnlineFeatures::LoadOrCreateProfile()
+{
+    ECBase::ECString path =
+        ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"OPTIONS")) + L"Profile.dap";
+    ECFileAccess::FileAccess file(path, DAT_00AF0440, DAT_00AF0458, 2);
+    if (file.handle == INVALID_HANDLE_VALUE)
+    {
+        // Create the default profile and its achievement records.
+        if (!file6F10)
+        {
+            file6F10 = new Gff4::RootedFile;
+            if (!file6F10)
+                return false;
+        }
+        file6F10->SetFileTypeAndVersion(0x56415350, 0x302e3156);
+        file6F10->SetPlatform(0x20204350);
+        if (DefineProfileFields(file6F10))
+        {
+            ECBase::ECString name(L"default");
+            Gff4::BlockRef root = file6F10->GetRootRef();
+            if (root.block)
+            {
+                unsigned value = 0;
+                if (EngineServices::GetBuildVersion())
+                    value = reinterpret_cast<BuildVersion *>(EngineServices::GetBuildVersion())->GetBuildNumber();
+                strB = name;
+                root.SetStringById(0x6592, &name);
+                root.SetInt32(0x6590, &value);
+                root.SetInt32(0x6591, &value);
+                SaveProfileAddinList(&root);
+                SaveProfileOfferList(&root);
+                Gff4::BlockRef list;
+                root.GetStructListField(&list, 0x6593);
+                if (list.block)
+                {
+                    list.ResizeList(1);
+                    Gff4::BlockRef item;
+                    list.GetStructListElement(&item, 0);
+                    if (item.block)
+                    {
+                        item.SetStringById(0x6594, &name);
+                        if (FUN_0041E250() && GetProfileAchievementManager())
+                        {
+                            unsigned size = GetProfileAchievementManager()->PrimarySlot1C();
+                            unsigned char *data = new unsigned char[size];
+                            GetProfileAchievementManager()->PrimarySlot18(reinterpret_cast<char *>(data), size);
+                            if (size > 0)
+                            {
+                                Gff4::BlockRef bytes;
+                                item.GetStructFieldRef(&bytes, 0x6595);
+                                if (bytes.block)
+                                {
+                                    bytes.ResizeList(size);
+                                    for (unsigned j = 0; j < size; ++j)
+                                        bytes.SetListUInt8(j, data + j);
+                                }
+                            }
+                            if (data)
+                                delete[] data;
+                        }
+                        Gff4::BlockRef achievements;
+                        item.GetStructListField(&achievements, 0x6596);
+                        if (achievements.block)
+                        {
+                            achievements.ResizeList(vec6EF0.GetCount());
+                            value = 0;
+                            for (unsigned i = 0; i < vec6EF0.GetCount(); value = ++i)
+                            {
+                                Gff4::BlockRef entry;
+                                achievements.GetStructListElement(&entry, i);
+                                if (entry.block)
+                                {
+                                    entry.SetUInt32(0x6597, &value);
+                                    value = static_cast<Achievement *>(vec6EF0.At(i))->isNew;
+                                    entry.SetUInt32(0x6598, &value);
+                                    value = static_cast<Achievement *>(vec6EF0.At(i))->isOnline;
+                                    entry.SetUInt32(0x6599, &value);
+                                    value = static_cast<Achievement *>(vec6EF0.At(i))->currentCount;
+                                    entry.SetUInt32(0x659a, &value);
+                                    entry.SetStringById(0x659b, &static_cast<Achievement *>(vec6EF0.At(i))->strD4);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ECBase::ECDynArray<unsigned char> bytes(0);
+        if (!file6F10->Write(bytes))
+            return false;
+        ECFileAccess::FileAccess output(path, DAT_00AF0440, DAT_00AF0454, 2);
+        if (output.handle == INVALID_HANDLE_VALUE)
+            return false;
+        output.Write(bytes.DataOrNull(), bytes.size(), 1);
+    }
+    else
+    {
+        if (!file6F10)
+            return false;
+        Gff4::BlockRef root = file6F10->GetRootRef();
+        // Older profiles can lack the list fields from the current profile schema.
+        if (!root.HasField(0x65f4) || !root.HasField(0x65f5))
+        {
+            DefineProfileFields(file6F10);
+            root = file6F10->GetRootRef();
+        }
+        if (root.block)
+        {
+            Gff4::BlockRef list;
+            root.GetStructListField(&list, 0x6593);
+            if (list.block)
+            {
+                for (unsigned i = 0; i < list.GetListCount(); ++i)
+                {
+                    Gff4::BlockRef item;
+                    list.GetStructListElement(&item, i);
+                    if (item.block)
+                    {
+                        Gff4::BlockRef sub;
+                        item.GetStructListField(&sub, 0x65ff);
+                        if (!sub.block)
+                        {
+                            DefineProfileFields(file6F10);
+                            root = file6F10->GetRootRef();
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        SaveProfile(&root, &strB);
+        SaveProfileAddinList(&root);
+        SaveProfileOfferList(&root);
+        ECBase::ECDynArray<unsigned char> bytes(0);
+        if (!file6F10->Write(bytes))
+            return false;
+        file.Write(const_cast<unsigned char *>(bytes.GetData()), bytes.size(), 1);
+    }
+    profileLoaded = true;
+    return true;
+}
+
+// FUNCTION: 0x0048A770
+bool OnlineFeatures::SelectProfileForAccount()
+{
+    if (strB.EqualsNoCase(L"default") != 1)
+    {
+        if (!(strB == strA))
+        {
+            LoadOrCreateProfile();
+            ResetAchievements();
+            if (file6F10 != 0)
+            {
+                Gff4::BlockRef root = file6F10->GetRootRef();
+                if (root.block != 0)
+                {
+                    ECBase::ECString copy(strB);
+                    if (LoadProfile(&root, &strA, 0))
+                    {
+                        strB = copy;
+                        return true;
+                    }
+                    AddProfileAccount(&root, &strA);
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+    return true;
+}
+
+// FUNCTION: 0x00489E20
+bool OnlineFeatures::DefineProfileFields(Gff4::RootedFile *file)
+{
+    Gff4::SaveprofileFileArg argument = {file};
+    unsigned int profile = Gff4::DefineSaveprofileProfileStruct(this, argument);
+    unsigned int addin = Gff4::DefineSaveprofileAddinStruct(this, argument);
+    unsigned int offer = Gff4::DefineSaveprofileOfferStruct(this, argument);
+    Gff4::Template t(0);
+    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileLastUsedProfile, 0xe);
+    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileBuildNumber, 5);
+    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileInitialBuildNumber, 5);
+    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileProfileList, profile | 0xc0000000);
+    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileAddinList, addin | 0xc0000000);
+    Gff4::AddProfileTemplateField(t, Gff4::FieldId::SaveprofileOfferList, offer | 0xc0000000);
+    file->DefineRootTemplate(&t);
+    return file->CommitRootBlock();
+}
+
+// FUNCTION: 0x00489AE0
+int __fastcall Gff4::DefineSaveprofileProfileStruct(void *context, SaveprofileFileArg arg)
+{
+    unsigned int token = DefineSaveprofileAddinTokenStruct(context, arg);
+    unsigned int achievement = DefineSaveprofileAchievementStruct(context, arg);
+    Template t(0x464f5250);
+    SaveprofileTemplateArg builderArg = {&t};
+    DefineSaveprofileProfileStructFields(context, builderArg, arg);
+    AddFieldInline(t, Gff4::FieldId::SaveprofileAchievementList, achievement | 0xc0000000);
+    AddFieldInline(t, Gff4::FieldId::SaveprofileAddinTokenList, token | 0xc0000000);
+    return arg.file->AddTemplate(&t);
+}
+
+// FUNCTION: 0x00489BC0
+MessageFactoryRegistry *MessageFactoryRegistry::Get()
+{
+    static MessageFactoryRegistry s_instance;
+    return &s_instance;
+}
+
+// FUNCTION: 0x00489C40 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
+
+// FUNCTION: 0x00489C80 SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetTextInto
+
+// FUNCTION: 0x00489CB0
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText()
+{
+    ECBase::ECString result;
+    bool value = Get();
+    FormatBoolToWString(&value, &result);
+    return result;
+}
+
+// FUNCTION: 0x00488CF0
+void OnlineFeatures::ProcessHttpResponses()
+{
+    HttpManager *manager = httpManager;
+    if (manager != 0)
+    {
+        ECBase::ECDynArray<OnlineRec24> *responses = &manager->records;
+        if (responses == 0)
+            return;
+        int n = responses->InlineSize();
+        int idx = n - 1;
+        if (idx >= 0)
+        {
+            do
+            {
+                OnlineRec24 *response = static_cast<OnlineRec24 *>(responses->At(idx));
+                if (response->id == HttpRequestServerStatus)
+                {
+                    if (response->status == HTTP_STATUS_OK)
+                    {
+                        ECBase::ECString *sb = &response->payload;
+                        long result = sb->WideToLongSigned();
+                        if (result == 0)
+                        {
+                            unsigned char connected = isConnected;
+                            serverClosed = connected ? 0 : (result == 0);
+                            SmartData::Attribute<bool> *opt = &g_ClientOptions->shownServerClosed;
+                            bool shownBefore = opt->Get();
+                            if (!shownBefore)
+                            {
+                                opt->Set(true);
+                                g_ClientOptions->SaveToDragonAgeIni();
+                                GUI::DragonAgeGUISystem *gui =
+                                    static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+                                if (gui != 0)
+                                {
+                                    PopupData pop;
+                                    pop.first.SetStringId(0x71df0);
+                                    *(unsigned char *)&pop.showInputBox = false;
+                                    pop.locs28[0].SetStringId(0x4f76b);
+                                    ((ECBase::ECString *)&pop.slots[0])->Assign(L"GUI.DialogBoxClosed");
+                                    gui->ShowPopup(&pop);
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        serverClosed = isConnected ? false : response->status != HTTP_STATUS_OK;
+                    }
+                    responses->RemoveAt(idx);
+                }
+                idx = idx - 1;
+            } while (idx >= 0);
+        }
+        dadm.HandleOfferResponses(responses);
+        int countBefore = responses->InlineSize();
+        offerMgr->ProcessResponses(responses);
+        int countAfter = responses->InlineSize();
+        if (countBefore != countAfter && g_clientExoApp->GetModule() == 0)
+        {
+            UnlockPendingErfSources();
+        }
+        unsigned int responseIndex = 0;
+        unsigned int responseCount = responses->GetCount();
+        if (responseCount > 0)
+        {
+            do
+            {
+                responseIndex = responseIndex + 1;
+                responseCount = responses->GetCount();
+            } while (responseIndex < responseCount);
+        }
+        responses->Clear(false);
+    }
+}
+
+namespace Gff4
+{
+// Retain the original nontrivial value-copy calling convention.
+
+// FUNCTION: 0x00488F80
+int __fastcall DefineSaveprofileAddinStruct(void *context, SaveprofileFileArg arg)
+{
+    Template t(0x4e494441);
+    SaveprofileTemplateArg builderArg = {&t};
+    DefineSaveprofileAddinStructFields(context, builderArg, arg);
+    return arg.file->AddTemplate(&t);
+}
+
+// FUNCTION: 0x00489020
+int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg)
+{
+    Template t(0x54444441);
+    SaveprofileTemplateArg builderArg = {&t};
+    DefineSaveprofileAddinTokenStructFields(context, builderArg, arg);
+    return arg.file->AddTemplate(&t);
+}
+
+// FUNCTION: 0x004890C0
+int __fastcall DefineSaveprofileOfferStruct(void *context, SaveprofileFileArg arg)
+{
+    Template t(0x5246464f);
+    SaveprofileTemplateArg builderArg = {&t};
+    DefineSaveprofileOfferStructFields(context, builderArg, arg);
+    return arg.file->AddTemplate(&t);
+}
+
+namespace
+{
+// Preserve the original argument construction ABI using the verified field
+// value.
+
+}
+// FUNCTION: 0x00489160
+int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg)
+{
+    Template t(0x56484341);
+    SaveprofileTemplateArg builderArg = {&t};
+    DefineSaveprofileAchievementStructFields(context, builderArg, arg);
+    return arg.file->AddTemplate(&t);
+}
+
+} // namespace Gff4
+namespace Gff4
+{
+void __fastcall DefineSaveprofileAddinStructFields(void *context, SaveprofileTemplateArg builder,
+                                                   SaveprofileFileArg file);
+
+// FUNCTION: 0x00487570
+void __fastcall DefineSaveprofileAddinStructFields(void *context, SaveprofileTemplateArg builder,
+                                                   SaveprofileFileArg file)
+{
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentName, Gff4::FieldType(kFieldTypeString));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentToken, Gff4::FieldType(kFieldTypeString));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentUser, Gff4::FieldType(kFieldTypeString));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentEnabled, Gff4::FieldType(kFieldTypeUint8));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentShown, Gff4::FieldType(kFieldTypeUint8));
+}
+
+void __fastcall DefineSaveprofileAddinTokenStructFields(void *context, SaveprofileTemplateArg builder,
+                                                        SaveprofileFileArg file);
+
+// FUNCTION: 0x004875F0
+void __fastcall DefineSaveprofileAddinTokenStructFields(void *context, SaveprofileTemplateArg builder,
+                                                        SaveprofileFileArg file)
+{
+    Gff4::FieldType a(kFieldTypeString);
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentName, a);
+    Gff4::FieldType b(kFieldTypeString);
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentToken, b);
+}
+
+void __fastcall DefineSaveprofileOfferStructFields(void *context, SaveprofileTemplateArg builder,
+                                                   SaveprofileFileArg file);
+
+// FUNCTION: 0x00487630
+void __fastcall DefineSaveprofileOfferStructFields(void *context, SaveprofileTemplateArg builder,
+                                                   SaveprofileFileArg file)
+{
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentName, FieldType(kFieldTypeString));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentShown, FieldType(kFieldTypeUint8));
+}
+
+int __fastcall DefineSaveprofileProfileStructFields(void *context, SaveprofileTemplateArg builder,
+                                                    SaveprofileFileArg file);
+
+// FUNCTION: 0x00487670
+int __fastcall DefineSaveprofileProfileStructFields(void *context, SaveprofileTemplateArg builder,
+                                                    SaveprofileFileArg file)
+{
+    builder.builder->AddField(Gff4::FieldId::SaveprofileAccountName, Gff4::FieldType(kFieldTypeString));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileLocalAchievementData, Gff4::FieldType(0x80000000));
+    return file.file->AddTemplate(builder.builder);
+}
+
+void __fastcall DefineSaveprofileAchievementStructFields(void *context, SaveprofileTemplateArg builder,
+                                                         SaveprofileFileArg file);
+
+// FUNCTION: 0x004876B0
+void __fastcall DefineSaveprofileAchievementStructFields(void *context, SaveprofileTemplateArg builder,
+                                                         SaveprofileFileArg file)
+{
+    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementID, Gff4::FieldType(kFieldTypeUint32));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementNew, Gff4::FieldType(kFieldTypeUint32));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementOnline, Gff4::FieldType(kFieldTypeUint32));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementCount, Gff4::FieldType(kFieldTypeUint32));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementDate, Gff4::FieldType(kFieldTypeString));
+}
+
+} // namespace Gff4
+// FUNCTION: 0x00487730
+void __cdecl OnlineFeatures::OnGameRecordCallback(void *response, void *owner)
+{
+    OnlineFeatures *self = (OnlineFeatures *)owner;
+    if (response != 0)
+    {
+        if (!static_cast<Fesl::TxnPacket *>(response)->HasError())
+        {
+            Fesl::GameRecord obj;
+            obj.Read(static_cast<Fesl::TxnPacket *>(response));
+            GameRecordHalf first;
+            GameRecordHalf second;
+            memcpy(&first, obj.sessionId, sizeof(first));
+            memcpy(&second, obj.gameId, sizeof(second));
+            int value = obj.state;
+            self->QueueGameRecord(&first, &second, &value);
+        }
+    }
+}
+
+namespace Gff4
+{
+int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg);
+
+int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg);
+
+} // namespace Gff4
+// FUNCTION: 0x004877D0
+ECBase::ECString OnlineFeatures::GetResultText(int key)
+{
+    ECBase::ECString &s = textTable.entries[(unsigned int)key];
+    if (s != (const wchar_t *)0)
+        return textTable.entries[(unsigned int)key];
+    return textTable.entries[0];
+}
+
+// The obfuscated built-in passwords of the DLC archives, one per content id (100..150). Their bytes are not in the
+// repository: tools/extract_keys.py defines every `// KEYDATA` array from the user's own exe at build time
+// (build/generated/keys.cpp).
+extern const char DAT_00AEB320[9]; // KEYDATA
+
+extern const char DAT_00AEB314[9]; // KEYDATA
+
+extern const char DAT_00AEB308[9]; // KEYDATA
+
+extern const char DAT_00AEB2FC[9]; // KEYDATA
+
+extern const char DAT_00AEB2F0[9]; // KEYDATA
+
+extern const char DAT_00AEB2E4[9]; // KEYDATA
+
+extern const char DAT_00AEB2D8[9]; // KEYDATA
+
+extern const char DAT_00AEB2CC[9]; // KEYDATA
+
+extern const char DAT_00AEB2C0[9]; // KEYDATA
+
+extern const char DAT_00AEB2B4[9]; // KEYDATA
+
+extern const char DAT_00AEB2A8[9]; // KEYDATA
+
+extern const char DAT_00AEB29C[9]; // KEYDATA
+
+extern const char DAT_00AEB290[9]; // KEYDATA
+
+extern const char DAT_00AEB284[9]; // KEYDATA
+
+extern const char DAT_00AEB278[9]; // KEYDATA
+
+extern const char DAT_00AEB26C[9]; // KEYDATA
+
+extern const char DAT_00AEB260[9]; // KEYDATA
+
+extern const char DAT_00AEB254[9]; // KEYDATA
+
+extern const char DAT_00AEB248[9]; // KEYDATA
+
+extern const char DAT_00AEB23C[9]; // KEYDATA
+
+extern const char DAT_00AEB230[9]; // KEYDATA
+
+extern const char DAT_00AEB224[9]; // KEYDATA
+
+extern const char DAT_00AEB218[9]; // KEYDATA
+
+extern const char DAT_00AEB20C[9]; // KEYDATA
+
+extern const char DAT_00AEB200[9]; // KEYDATA
+
+extern const char DAT_00AEB1F4[9]; // KEYDATA
+
+extern const char DAT_00AEB1E8[9]; // KEYDATA
+
+extern const char DAT_00AEB1DC[9]; // KEYDATA
+
+extern const char DAT_00AEB1D0[9]; // KEYDATA
+
+extern const char DAT_00AEB1C4[9]; // KEYDATA
+
+extern const char DAT_00AEB1B8[9]; // KEYDATA
+
+extern const char DAT_00AEB1AC[9]; // KEYDATA
+
+extern const char DAT_00AEB1A0[9]; // KEYDATA
+
+extern const char DAT_00AEB194[9]; // KEYDATA
+
+extern const char DAT_00AEB188[9]; // KEYDATA
+
+extern const char DAT_00AEB17C[9]; // KEYDATA
+
+extern const char DAT_00AEB170[9]; // KEYDATA
+
+extern const char DAT_00AEB164[9]; // KEYDATA
+
+extern const char DAT_00AEB158[9]; // KEYDATA
+
+extern const char DAT_00AEB14C[9]; // KEYDATA
+
+extern const char DAT_00AEB140[9]; // KEYDATA
+
+extern const char DAT_00AEB134[9]; // KEYDATA
+
+extern const char DAT_00AEB128[9]; // KEYDATA
+
+extern const char DAT_00AEB11C[9]; // KEYDATA
+
+extern const char DAT_00AEB110[9]; // KEYDATA
+
+extern const char DAT_00AEB104[9]; // KEYDATA
+
+extern const char DAT_00AEB0F8[9]; // KEYDATA
+
+extern const char DAT_00AEB0EC[9]; // KEYDATA
+
+extern const char DAT_00AEB0E0[9]; // KEYDATA
+
+// the character at i, clamped to the terminator past the end (the string's checked element access)
+static __forceinline wchar_t &PasswordCharAt(ECBase::ECString &s, unsigned int i)
+{
+    if (i <= s.size())
+        return s[i];
+    return s[s.size()];
+}
+
+// FUNCTION: 0x00487840
+bool OnlineFeatures::UnlockErfSource(ECResMan::ErfSource *erfSource)
+{
+    ECResMan::ErfSource *source = erfSource;
+    bool result = false;
+    ECBase::ECString password;
+    int id = erfSource->id;
+    switch (id)
+    {
+    case 100:
+        password = DAT_00AEB320;
+        break;
+    case 101:
+        password = DAT_00AEB314;
+        break;
+    case 102:
+        password = DAT_00AEB308;
+        break;
+    case 103:
+        password = DAT_00AEB2FC;
+        break;
+    case 104:
+        password = DAT_00AEB2F0;
+        break;
+    case 105:
+        password = DAT_00AEB2E4;
+        break;
+    case 106:
+        password = DAT_00AEB2D8;
+        break;
+    case 107:
+        password = DAT_00AEB2CC;
+        break;
+    case 108:
+        password = DAT_00AEB2C0;
+        break;
+    case 109:
+        password = DAT_00AEB2B4;
+        break;
+    case 110:
+        password = DAT_00AEB2A8;
+        break;
+    case 111:
+        password = DAT_00AEB29C;
+        break;
+    case 112:
+        password = DAT_00AEB290;
+        break;
+    case 113:
+        password = DAT_00AEB284;
+        break;
+    case 114:
+        password = DAT_00AEB278;
+        break;
+    case 115:
+        password = DAT_00AEB26C;
+        break;
+    case 116:
+        password = DAT_00AEB260;
+        break;
+    case 117:
+        password = DAT_00AEB254;
+        break;
+    case 118:
+        password = DAT_00AEB248;
+        break;
+    case 119:
+        password = DAT_00AEB23C;
+        break;
+    case 120:
+        password = DAT_00AEB230;
+        break;
+    case 121:
+        password = DAT_00AEB224;
+        break;
+    case 122:
+        password = DAT_00AEB218;
+        break;
+    case 123:
+        password = DAT_00AEB20C;
+        break;
+    case 124:
+        password = DAT_00AEB200;
+        break;
+    case 125:
+        password = DAT_00AEB1F4;
+        break;
+    case 126:
+        password = DAT_00AEB1E8;
+        break;
+    case 127:
+        password = DAT_00AEB1DC;
+        break;
+    case 128:
+        password = DAT_00AEB1D0;
+        break;
+    case 129:
+        password = DAT_00AEB1C4;
+        break;
+    case 130:
+        password = DAT_00AEB1B8;
+        break;
+    case 131:
+        password = DAT_00AEB1AC;
+        break;
+    case 132:
+        password = DAT_00AEB1A0;
+        break;
+    case 133:
+        password = DAT_00AEB194;
+        break;
+    case 134:
+        password = DAT_00AEB188;
+        break;
+    case 135:
+        password = DAT_00AEB17C;
+        break;
+    case 136:
+        password = DAT_00AEB170;
+        break;
+    case 138:
+        password = DAT_00AEB164;
+        break;
+    case 139:
+        password = DAT_00AEB158;
+        break;
+    case 140:
+        password = DAT_00AEB14C;
+        break;
+    case 142:
+        password = DAT_00AEB140;
+        break;
+    case 143:
+        password = DAT_00AEB134;
+        break;
+    case 144:
+        password = DAT_00AEB128;
+        break;
+    case 145:
+        password = DAT_00AEB11C;
+        break;
+    case 146:
+        password = DAT_00AEB110;
+        break;
+    case 147:
+        password = DAT_00AEB104;
+        break;
+    case 148:
+        password = DAT_00AEB0F8;
+        break;
+    case 149:
+        password = DAT_00AEB0EC;
+        break;
+    case 150:
+        password = DAT_00AEB0E0;
+        break;
+    }
+    if (password.length() == 0)
+    {
+        if (offerMgr != 0 && offerMgr->GetDecodedOfferTextById(id, &password))
+        {
+            result = erfSource->SetKeyFromPassword(&password);
+            offerMgr->SetOfferSeen(id, result);
+        }
+    }
+    else
+    {
+        // the built-in password decodes to digits: two letters per digit
+        for (unsigned int i = 0; i < password.length(); ++i)
+            PasswordCharAt(password, i) = (PasswordCharAt(password, i) - L'A') / 2 + L'0';
+        result = erfSource->SetKeyFromPassword(&password);
+        if (offerMgr != 0)
+            offerMgr->SetOfferSeen(id, result);
+    }
+    if (!result && vec6C90.IndexOf(source) == -1)
+        vec6C90.push_back(source);
+    return result;
+}
+
+// FUNCTION: 0x004885D0
+void OnlineFeatures::UnlockPendingErfSources()
+{
+    if (vec6C90.size() != 0)
+    {
+        g_addInsManager.ClearAddInSeenFlags();
+        for (unsigned int index = 0; index < vec6C90.size(); index = index + 1)
+        {
+            ECResMan::ErfSource *src = static_cast<const ECBase::ECDynArray<ECResMan::ErfSource *> &>(vec6C90)[index];
+            if (UnlockErfSource(src))
+            {
+                vec6C90.RemoveAt(index);
+                index = index - 1;
+                src->LoadDirectory();
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x00488930
+Online::TextTable::TextTable(ECBase::ECString s)
+{
+    text = s;
+}
+
+// FUNCTION: 0x00488AC0 stdext::hash_map<unsigned int, Messages::MessageFactoryEntry>::operator[]
+template __declspec(noinline) Messages::MessageFactoryEntry &MessageFactoryEntries::operator[](const unsigned int &);
 
 // FUNCTION: 0x0048CE60
 OnlineFeatures::~OnlineFeatures()

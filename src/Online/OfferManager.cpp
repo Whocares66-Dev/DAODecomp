@@ -23,7 +23,6 @@ extern const float kOfferManagerHalf = 0.5f;         // 0x00AEC338
 #include "EclipseGame.h"
 #include "CreatureAbilities.h"
 #include "CodexEntry.h"
-#include "CutscenePlayer.h"
 #include "OfferManager.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -251,58 +250,6 @@ Offer &Offer::operator=(const Offer &other)
     return *this;
 }
 
-// FUNCTION: 0x00498130
-bool Offer::ParseDate(SYSTEMTIME *systemTime)
-{
-    if (!systemTime || !grantDate.length())
-    {
-        return false;
-    }
-
-    unsigned int pos = grantDate.find(L'-', 0);
-    systemTime->wYear = (WORD)grantDate.CheckedSubstring(0, pos).WideToLong();
-    unsigned start = pos + 1;
-    bool result = true;
-    result &= (systemTime->wYear != 0) & (pos != -1);
-    pos = grantDate.find(L'-', start);
-    ECBase::ECString month = grantDate.CheckedSubstring(start, pos - start);
-    if (month.find(L'0', 0) == 0)
-    {
-        month = month.Right(month.length() - 1);
-    }
-    systemTime->wMonth = (WORD)month.WideToLong();
-    start = pos + 1;
-    result &= (systemTime->wMonth != 0) & (pos != -1);
-    pos = grantDate.find(L'T', start);
-    ECBase::ECString day = grantDate.CheckedSubstring(start, pos - start);
-    if (day.find(L'0', 0) == 0)
-    {
-        day = day.Right(day.length() - 1);
-    }
-    systemTime->wDay = (WORD)day.WideToLong();
-    start = pos + 1;
-    result &= (systemTime->wDay != 0) & (pos != -1);
-    pos = grantDate.find(L':', start);
-    ECBase::ECString hour = grantDate.CheckedSubstring(start, pos - start);
-    if (hour.find(L'0', 0) == 0)
-    {
-        hour = hour.Right(hour.length() - 1);
-    }
-    systemTime->wHour = (WORD)hour.WideToLong();
-    result &= (systemTime->wHour != 0) & (pos != -1);
-    systemTime->wMinute = 0;
-    systemTime->wSecond = 0;
-    systemTime->wMilliseconds = 0;
-    systemTime->wDayOfWeek = 0;
-    return result;
-}
-
-// Declared in include/SmartData/Attribute.h (required out-of-line definition).
-template <> short SmartData::Attribute<short, SmartData::NoMemberLookup>::Get() const throw()
-{
-    return value;
-}
-
 template <> ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText();
 
 // Folded with 0x004A1CA0 in DAOrigins.exe (125B); forward-declared in TokenManager.cpp.
@@ -387,15 +334,15 @@ static __forceinline AddInItem &AtIndex(ECBase::ECDynArray<AddInItem> &arr, unsi
 
 static __forceinline AddInItem &CheckedOrDefault(ECBase::ECDynArray<AddInItem> &arr, unsigned int n)
 {
-    if (n < arr.InlineSize())
-        return arr.CheckedAt(n);
+    if (n < arr.size())
+        return arr.ElementAt(n);
     return ECBase::ECDynArray<AddInItem>::s_default;
 }
 
 static __forceinline Offer &CheckedOrDefaultOffer(ECBase::ECDynArray<Offer> &arr, unsigned int n)
 {
-    if (n < arr.InlineSize())
-        return arr.CheckedAt(n);
+    if (n < arr.size())
+        return arr.ElementAt(n);
     return ECBase::ECDynArray<Offer>::s_default;
 }
 
@@ -449,11 +396,57 @@ Offer::Offer(const ECBase::ECString &p1, const ECBase::ECString &p2, const ECBas
     MarkStaleIfOlderThanADay();
 }
 
+// FUNCTION: 0x00498130
+bool Offer::ParseDate(SYSTEMTIME *systemTime)
+{
+    if (!systemTime || !grantDate.length())
+    {
+        return false;
+    }
+
+    unsigned int pos = grantDate.find(L'-', 0);
+    systemTime->wYear = (WORD)grantDate.CheckedSubstring(0, pos).WideToLong();
+    unsigned start = pos + 1;
+    bool result = true;
+    result &= (systemTime->wYear != 0) & (pos != -1);
+    pos = grantDate.find(L'-', start);
+    ECBase::ECString month = grantDate.CheckedSubstring(start, pos - start);
+    if (month.find(L'0', 0) == 0)
+    {
+        month = month.Right(month.length() - 1);
+    }
+    systemTime->wMonth = (WORD)month.WideToLong();
+    start = pos + 1;
+    result &= (systemTime->wMonth != 0) & (pos != -1);
+    pos = grantDate.find(L'T', start);
+    ECBase::ECString day = grantDate.CheckedSubstring(start, pos - start);
+    if (day.find(L'0', 0) == 0)
+    {
+        day = day.Right(day.length() - 1);
+    }
+    systemTime->wDay = (WORD)day.WideToLong();
+    start = pos + 1;
+    result &= (systemTime->wDay != 0) & (pos != -1);
+    pos = grantDate.find(L':', start);
+    ECBase::ECString hour = grantDate.CheckedSubstring(start, pos - start);
+    if (hour.find(L'0', 0) == 0)
+    {
+        hour = hour.Right(hour.length() - 1);
+    }
+    systemTime->wHour = (WORD)hour.WideToLong();
+    result &= (systemTime->wHour != 0) & (pos != -1);
+    systemTime->wMinute = 0;
+    systemTime->wSecond = 0;
+    systemTime->wMilliseconds = 0;
+    systemTime->wDayOfWeek = 0;
+    return result;
+}
+
 // FUNCTION: 0x00498D90
 bool AddInItem::IsComplete()
 {
     _ReadWriteBarrier();
-    if (w38.size() != 0)
+    if (!w38.empty())
     {
         if (presentationFlags != -1 && offerType != -1 && priority != -1 && price != -1)
         {
@@ -527,43 +520,6 @@ void OfferManager::ApplyTextureQuality(int quality)
 
 // the text argument as the telemetry call takes it (a pointer to the caller's
 // temporary)
-
-// FUNCTION: 0x00499880
-void OfferManager::SendAddInTelemetry()
-{
-    bool changed = false;
-    unsigned int i = 0;
-    if (addIns0.GetCount() > 0)
-    {
-        ECBase::ECDynArray<AddInItem> &prev = addIns;
-        do
-        {
-            bool missing = true;
-            for (unsigned int j = 0; j < prev.Count(); ++j)
-            {
-                if (UncheckedGet(addIns0, i).w38 == UncheckedGet(prev, j).w38)
-                {
-                    missing = false;
-                    break;
-                }
-            }
-            changed |= missing;
-            if (missing && EclipseGame::Get())
-            {
-                ECBase::ECString *name = &UncheckedGet(addIns0, i).w38;
-                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504f4152, name, 0);
-            }
-            ++i;
-        } while (i < addIns0.GetCount());
-        if (changed && EclipseGame::Get())
-        {
-            offerAlertPending = 1;
-            OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
-            if (online->contentManager)
-                online->contentManager->Refresh(1, 1);
-        }
-    }
-}
 
 // FUNCTION: 0x00499A30
 int OfferManager::SetAddInModuleSources(ECBase::ECString *module, unsigned char mount)
@@ -676,7 +632,7 @@ void OfferManager::ResolveAddInImage(unsigned int index)
     bool notFound;
     if ((int)index < 0)
         return;
-    int count = (int)addIns0.InlineSize();
+    int count = (int)addIns0.size();
     if ((int)index >= count)
         return;
     notFound = !ECResMan::Manager()->HasResource(static_cast<AddInItem *>(addIns0.At(index))->w118 + L".dds");
@@ -767,6 +723,43 @@ void OfferManager::Update()
                                                                                  TelemetryText("offer"), 0);
                 }
             }
+        }
+    }
+}
+
+// FUNCTION: 0x00499880
+void OfferManager::SendAddInTelemetry()
+{
+    bool changed = false;
+    unsigned int i = 0;
+    if (addIns0.GetCount() > 0)
+    {
+        ECBase::ECDynArray<AddInItem> &prev = addIns;
+        do
+        {
+            bool missing = true;
+            for (unsigned int j = 0; j < prev.Count(); ++j)
+            {
+                if (UncheckedGet(addIns0, i).w38 == UncheckedGet(prev, j).w38)
+                {
+                    missing = false;
+                    break;
+                }
+            }
+            changed |= missing;
+            if (missing && EclipseGame::Get())
+            {
+                ECBase::ECString *name = &UncheckedGet(addIns0, i).w38;
+                EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x504f4152, name, 0);
+            }
+            ++i;
+        } while (i < addIns0.GetCount());
+        if (changed && EclipseGame::Get())
+        {
+            offerAlertPending = 1;
+            OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
+            if (online->contentManager)
+                online->contentManager->Refresh(1, 1);
         }
     }
 }
@@ -1671,6 +1664,12 @@ template <> inline ECBase::ECString SmartData::Attribute<AbilityInstance *, Smar
     ECBase::ECString result;
     IntegerToECString(reinterpret_cast<int>(Get()), &result);
     return result;
+}
+
+// Declared in include/SmartData/Attribute.h (required out-of-line definition).
+template <> short SmartData::Attribute<short, SmartData::NoMemberLookup>::Get() const throw()
+{
+    return value;
 }
 
 // FUNCTION: 0x004A1D20 SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetFromText
