@@ -187,10 +187,20 @@ class NewFile(unittest.TestCase):
         ob = (
             0x402000,
             0x402400,
-            {"keys": ["PartyTactics"], "confidence": "medium", "functions": 6},
+            {"keys": ["PartyTactics"], "confidence": "low", "functions": 6},
         )
         self.assertIsNone(R.home_of(ob, idx, set(), "src/Test", why))
         self.assertTrue(why)
+
+    def test_medium_confidence_object_with_several_functions_gets_its_file(self):
+        idx = seed({"src/Test/C.cpp": INIT})
+        why = []
+        ob = (
+            0x402000,
+            0x402400,
+            {"keys": ["PartyTactics"], "confidence": "medium", "functions": 6},
+        )
+        self.assertIsNotNone(R.home_of(ob, idx, set(), "src/Test", why))
 
     def test_confident_object_still_gets_its_file(self):
         idx = seed({"src/Test/C.cpp": INIT})

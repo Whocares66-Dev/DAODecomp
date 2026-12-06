@@ -44,8 +44,8 @@ Displaced functions (never a holding file): when the target also holds functions
 to the file of its OWN tu_map object first: the existing file (not the target, not a holding file) that holds most of
 that object's functions, else a new file named for that object in the target's folder: <MainClass>.cpp (the class most
 of its functions belong to, then its other keys), else <MainClass>_<FirstFunction>.cpp when that name is a file of
-other objects; never an address, never _Rest. No new file is made for an object that tu_map does not identify with
-high confidence or that is a single function: the restore refuses and reports it. A restore refuses when it would create a holding file. A file left
+other objects; never an address, never _Rest. No new file is made for an object that tu_map identifies only with low
+confidence or that is a single function: the restore refuses and reports it (--check still guards every byte). A restore refuses when it would create a holding file. A file left
 without annotated functions is deleted (a _Rest or 0x file dissolves). --file F restores every object with functions in
 F in one step (address order), so F dissolves. A unit restored with --end (its first line records the range) counts
 as one object. Steps are planned in memory and written together; --check covers every file written.
@@ -1620,7 +1620,7 @@ def home_of(ob, idx, exclude, folder, why=None):
             if isinstance(n, int)
             else sum(1 for x in n or [] if x.get("kind") != "neutral")
         )
-        if obj.get("confidence") != "high" or n <= 1:
+        if obj.get("confidence") not in ("high", "medium") or n <= 1:
             why.append(
                 "new file %s for the functions of object 0x%08X refused: %s, %d function(s)"
                 % (f, s, "confidence %s" % obj.get("confidence"), n)
