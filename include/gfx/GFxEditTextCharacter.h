@@ -288,40 +288,9 @@ class GFxEditTextCharacter : public GASTextField
     {
         (v) ? Flags |= Flags_NeedUpdateGeomData : Flags &= (~Flags_NeedUpdateGeomData);
     }
-    void SetSelectable(bool v = true)
-    {
-        GFxTextEditorKit *peditor = pDocument->GetEditorKit();
-        if (v)
-        {
-            peditor = CreateEditorKit();
-            peditor->SetSelectable();
-        }
-        else if (peditor)
-            peditor->ClearSelectable();
-    }
-    void UpdateAutosizeSettings()
-    {
-        const bool autoSizeByX = (IsAutoSize() && !(pDocument->IsWordWrap() && pDocument->IsMultiline()));
-        const bool autoSizeByY = IsAutoSize();
-        if (autoSizeByX)
-            pDocument->SetAutoSizeX();
-        else
-            pDocument->ClearAutoSizeX();
-        if (autoSizeByY)
-            pDocument->SetAutoSizeY();
-        else
-            pDocument->ClearAutoSizeY();
-        SetNeedUpdateGeomData(); // 0x0092AC80 sets 0x2000 on both paths
-    }
-    void ResetBlink(bool state = 1,
-                    bool blocked = 0) // out of line at 0x0092B0B0 in SetMember 0x0092E340
-    {
-        if (pDocument->HasEditorKit())
-        {
-            pDocument->GetEditorKit()->ResetBlink(state, blocked);
-            SetDirtyFlag();
-        }
-    }
+    void SetSelectable(bool v = true);
+    void UpdateAutosizeSettings();
+    void ResetBlink(bool state = 1, bool blocked = 0);
 
     GFxTextEditorKit *CreateEditorKit(); // 0x00920760
     void GetInitialFormats(GFxTextFormat *text,
@@ -389,10 +358,7 @@ class GFxEditTextCharacter : public GASTextField
     {
         return Object_TextField;
     }
-    virtual const char *GetTextValue(GASEnvironment * = NULL) const
-    {
-        return "";
-    }
+    virtual const char *GetTextValue(GASEnvironment * = NULL) const;
     virtual bool IsFocusRectEnabled() const
     {
         return false;

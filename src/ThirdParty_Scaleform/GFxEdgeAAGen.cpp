@@ -205,6 +205,44 @@ void UpdateTriangleColors(GRenderer::VertexXY16iC32 &v1, GRenderer::VertexXY16iC
         blend(&v3.x, &v1.x, &v2.x);
 }
 
+// FUNCTION: 0x009EBDC0
+void GFxEdgeAAGenerator::UpdateEdgeAATriangleColors(GFxVertexArray *pvertices)
+{
+    GRenderer::VertexFormat vf = pvertices->GetFormat();
+    UInt i;
+
+    if (!pvertices->GetSize())
+        return;
+
+    switch (vf)
+    {
+    case GRenderer::Vertex_XY16iC32: {
+        GRenderer::VertexXY16iC32 *prawVertices = (GRenderer::VertexXY16iC32 *)pvertices->GetVertexPtr(0);
+        for (i = 0; i < EdgeAA.GetNumTriangles(); i++)
+        {
+            const GEdgeAA::TriangleType &t = EdgeAA.GetTriangle(i);
+            UpdateTriangleColors(prawVertices[t.v1], prawVertices[t.v2], prawVertices[t.v3], EdgeAA.GetVertex(t.v1).id,
+                                 EdgeAA.GetVertex(t.v2).id, EdgeAA.GetVertex(t.v3).id);
+        }
+    }
+    break;
+
+    case GRenderer::Vertex_XY16iCF32: {
+        GRenderer::VertexXY16iCF32 *prawVertices = (GRenderer::VertexXY16iCF32 *)pvertices->GetVertexPtr(0);
+        for (i = 0; i < EdgeAA.GetNumTriangles(); i++)
+        {
+            const GEdgeAA::TriangleType &t = EdgeAA.GetTriangle(i);
+            UpdateTriangleColors(prawVertices[t.v1], prawVertices[t.v2], prawVertices[t.v3], EdgeAA.GetVertex(t.v1).id,
+                                 EdgeAA.GetVertex(t.v2).id, EdgeAA.GetVertex(t.v3).id);
+        }
+    }
+    break;
+
+    default:
+        break;
+    }
+}
+
 // From src/ThirdParty_Scaleform/0x009EB820_FUN_009EB820.cpp
 // FUNCTION: 0x009EB820
 void UpdateTriangleColors(GRenderer::VertexXY16iCF32 &v1, GRenderer::VertexXY16iCF32 &v2,
@@ -243,44 +281,6 @@ void UpdateTriangleColors(GRenderer::VertexXY16iCF32 &v1, GRenderer::VertexXY16i
     }
     else if (id3 & 0xc0000000)
         interpolate(reinterpret_cast<Vertex *>(&v3), reinterpret_cast<Vertex *>(&v1), reinterpret_cast<Vertex *>(&v2));
-}
-
-// FUNCTION: 0x009EBDC0
-void GFxEdgeAAGenerator::UpdateEdgeAATriangleColors(GFxVertexArray *pvertices)
-{
-    GRenderer::VertexFormat vf = pvertices->GetFormat();
-    UInt i;
-
-    if (!pvertices->GetSize())
-        return;
-
-    switch (vf)
-    {
-    case GRenderer::Vertex_XY16iC32: {
-        GRenderer::VertexXY16iC32 *prawVertices = (GRenderer::VertexXY16iC32 *)pvertices->GetVertexPtr(0);
-        for (i = 0; i < EdgeAA.GetNumTriangles(); i++)
-        {
-            const GEdgeAA::TriangleType &t = EdgeAA.GetTriangle(i);
-            UpdateTriangleColors(prawVertices[t.v1], prawVertices[t.v2], prawVertices[t.v3], EdgeAA.GetVertex(t.v1).id,
-                                 EdgeAA.GetVertex(t.v2).id, EdgeAA.GetVertex(t.v3).id);
-        }
-    }
-    break;
-
-    case GRenderer::Vertex_XY16iCF32: {
-        GRenderer::VertexXY16iCF32 *prawVertices = (GRenderer::VertexXY16iCF32 *)pvertices->GetVertexPtr(0);
-        for (i = 0; i < EdgeAA.GetNumTriangles(); i++)
-        {
-            const GEdgeAA::TriangleType &t = EdgeAA.GetTriangle(i);
-            UpdateTriangleColors(prawVertices[t.v1], prawVertices[t.v2], prawVertices[t.v3], EdgeAA.GetVertex(t.v1).id,
-                                 EdgeAA.GetVertex(t.v2).id, EdgeAA.GetVertex(t.v3).id);
-        }
-    }
-    break;
-
-    default:
-        break;
-    }
 }
 
 // FUNCTION: 0x009EBF50

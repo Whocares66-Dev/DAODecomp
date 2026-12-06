@@ -31,6 +31,28 @@ static __forceinline void ReleaseTexture(GTexture *p)
 
 // FUNCTION: 0x0090C340 GFxLoaderImpl::GetTagLoader
 
+// Combines the parent path and the file name, inserting a separator when needed.
+// FUNCTION: 0x0090C580
+void GFxURLBuilder::DefaultBuildURL(GFxString *ppath, const LocationInfo &loc)
+{
+    if (IsPathAbsolute(loc.FileName.ToCStr()))
+    {
+        *ppath = loc.FileName;
+        return;
+    }
+    UPInt length = loc.ParentPath.GetSize();
+    if (length > 0)
+    {
+        *ppath = loc.ParentPath;
+        int last = loc.ParentPath.ToCStr()[length - 1];
+        if (last != '\\' && last != '/')
+            *ppath += "/";
+        *ppath += loc.FileName;
+        return;
+    }
+    *ppath = loc.FileName;
+}
+
 // FUNCTION: 0x0090C3A0
 bool GFxURLBuilder::IsPathAbsolute(const char *path)
 {
@@ -89,28 +111,6 @@ GFxMovieDef *GFxLoader::CreateMovie(const char *pfilename, UInt loadConstants)
 // FUNCTION: 0x0090C4E0 GFxLogBase<GFxLog>::LogMessage
 
 // FUNCTION: 0x0090C520 GFxLoader::`vector deleting destructor'
-
-// Combines the parent path and the file name, inserting a separator when needed.
-// FUNCTION: 0x0090C580
-void GFxURLBuilder::DefaultBuildURL(GFxString *ppath, const LocationInfo &loc)
-{
-    if (IsPathAbsolute(loc.FileName.ToCStr()))
-    {
-        *ppath = loc.FileName;
-        return;
-    }
-    UPInt length = loc.ParentPath.GetSize();
-    if (length > 0)
-    {
-        *ppath = loc.ParentPath;
-        int last = loc.ParentPath.ToCStr()[length - 1];
-        if (last != '\\' && last != '/')
-            *ppath += "/";
-        *ppath += loc.FileName;
-        return;
-    }
-    *ppath = loc.FileName;
-}
 
 // FUNCTION: 0x0090C600
 bool FUN_0090C600(GFxString *pathArg)

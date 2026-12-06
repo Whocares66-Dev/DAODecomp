@@ -372,6 +372,45 @@ void GFxFontCacheManagerImpl::InitTextures(GRenderer *renArg)
 template ptrdiff_t GFxFontCacheManagerImpl::VectorGlyphCacheType::container::find_index_core<
     GFxFontCacheManagerImpl::VectorGlyphKey>(const GFxFontCacheManagerImpl::VectorGlyphKey &, size_t) const;
 
+// FUNCTION: 0x00977740
+GFxBatchPackage *GFxFontCacheManagerImpl::CreateBatchPackage(GFxBatchPackage *bpArg,
+                                                             const GFxTextLineBuffer::Iterator &linesItArg,
+                                                             GFxDisplayContext &contextArg, const GPointF &lnOffsetArg,
+                                                             GFxLineBufferGeometry *geomArg,
+                                                             const GFxTextFieldParam &aramArg, UInt numGlyphsInBatchArg)
+{
+    GLock::Locker lockVar(&StateLock);
+    setRenderer(contextArg.GetRenderer());
+
+    if (bpArg && bpArg->Owner == this)
+    {
+
+        if (bpArg->Package)
+            if (numGlyphsInBatchArg)
+                bpArg->Package->RemoveAll();
+            else
+                bpArg->Package = new GFxBatchPackageData;
+    }
+    else
+    {
+        if (bpArg)
+            delete bpArg->Package;
+
+        bpArg = BatchPackageStorage.Allocate();
+        bpArg->Owner = this;
+        bpArg->Package = new GFxBatchPackageData;
+        BatchPackageQueue.PushBack(bpArg);
+    }
+
+    fillBatchPackage(bpArg->Package, linesItArg, contextArg, lnOffsetArg, geomArg, aramArg, numGlyphsInBatchArg);
+#ifndef GFC_NO_GLYPH_CACHE
+    Cache.UpdateTextures(contextArg.GetRenderer());
+#endif
+    return bpArg;
+}
+
+// Handles a character property and delegates to its associated handler.
+
 // Removes a key from a chained glyph hash table.
 // From src/ThirdParty_Scaleform/0x00973950_FUN_00973950.cpp
 // FUNCTION: 0x00973950
@@ -417,13 +456,9 @@ void __fastcall FUN_00973950(GFxGlyphHashTable **self, void *, const GFxGlyphHas
     --(*self)->count;
 }
 
-// Handles a character property and delegates to its associated handler.
-
 // FUNCTION: 0x00973AA0 std::ghash_set::add
 
 // FUNCTION: 0x00973DE0 GFxTextLineBuffer::GlyphIterator::GlyphIterator
-
-// FUNCTION: 0x00973E40 GFxTextLineBuffer::GlyphIterator::GlyphIterator
 
 // === FROM GFxFontCacheManager.cpp ===
 
@@ -435,7 +470,11 @@ static __forceinline GFxFontCacheManagerImpl *NewImpl()
     return memory ? ::new (memory) GFxFontCacheManagerImpl() : 0;
 }
 
+// FUNCTION: 0x00973E40 GFxTextLineBuffer::GlyphIterator::GlyphIterator
+
 // FUNCTION: 0x00973F10 GFxBatchPackageData::RemoveAll
+
+// === FROM RenEventHandler.cpp ===
 
 // FUNCTION: 0x00973FC0
 GFxFontCacheManagerImpl::GFxFontCacheManagerImpl()
@@ -457,8 +496,6 @@ GFxFontCacheManagerImpl::GFxFontCacheManagerImpl()
     }
 #endif
 }
-
-// === FROM RenEventHandler.cpp ===
 
 // FUNCTION: 0x00974170
 void GFxFontCacheManagerImpl::DisplayBatchPackage(GFxBatchPackage *bpArg, GFxDisplayContext &contextArg,
@@ -1370,43 +1407,6 @@ GFxShapeCharacterDef *GFxFontCacheManagerImpl::GetGlyphShape(GFxFontResource *fo
 GFxFontCacheManagerImpl::~GFxFontCacheManagerImpl()
 {
     RemoveAll();
-}
-
-// FUNCTION: 0x00977740
-GFxBatchPackage *GFxFontCacheManagerImpl::CreateBatchPackage(GFxBatchPackage *bpArg,
-                                                             const GFxTextLineBuffer::Iterator &linesItArg,
-                                                             GFxDisplayContext &contextArg, const GPointF &lnOffsetArg,
-                                                             GFxLineBufferGeometry *geomArg,
-                                                             const GFxTextFieldParam &aramArg, UInt numGlyphsInBatchArg)
-{
-    GLock::Locker lockVar(&StateLock);
-    setRenderer(contextArg.GetRenderer());
-
-    if (bpArg && bpArg->Owner == this)
-    {
-
-        if (bpArg->Package)
-            if (numGlyphsInBatchArg)
-                bpArg->Package->RemoveAll();
-            else
-                bpArg->Package = new GFxBatchPackageData;
-    }
-    else
-    {
-        if (bpArg)
-            delete bpArg->Package;
-
-        bpArg = BatchPackageStorage.Allocate();
-        bpArg->Owner = this;
-        bpArg->Package = new GFxBatchPackageData;
-        BatchPackageQueue.PushBack(bpArg);
-    }
-
-    fillBatchPackage(bpArg->Package, linesItArg, contextArg, lnOffsetArg, geomArg, aramArg, numGlyphsInBatchArg);
-#ifndef GFC_NO_GLYPH_CACHE
-    Cache.UpdateTextures(contextArg.GetRenderer());
-#endif
-    return bpArg;
 }
 
 // From src/ThirdParty_Scaleform/0x009778A0_FUN_009778A0.cpp

@@ -70,6 +70,12 @@ GASBooleanCtorFunction::GASBooleanCtorFunction(GASStringContext *) : GASCFunctio
 {
 }
 
+// FUNCTION: 0x009B9800
+GASObject *GASBooleanCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASBooleanObject(penv);
+}
+
 // FUNCTION: 0x009B9450
 GASBooleanObject::GASBooleanObject(GASEnvironment *env) : Value(false)
 {
@@ -80,12 +86,6 @@ GASBooleanObject::GASBooleanObject(GASEnvironment *env) : Value(false)
 
 // FUNCTION: 0x009B9750 GASPrototype<GASBooleanObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASBooleanObject, GASEnvironment>::~GASPrototype();
-
-// FUNCTION: 0x009B9800
-GASObject *GASBooleanCtorFunction::CreateNewObject(GASEnvironment *penv) const
-{
-    return new GASBooleanObject(penv);
-}
 
 // FUNCTION: 0x009B9830
 GASBooleanProto::GASBooleanProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)

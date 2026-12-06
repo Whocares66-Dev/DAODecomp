@@ -140,7 +140,6 @@ void EmitTextDocViewRemoveText(GFxTextDocView *doc, UPInt startPos, UPInt endPos
 
 #include "gfx/GFxObjectProto.h"
 #include "gfx/GFxTagLoaders.h"
-
 #include "GFxTextClipboard.h"
 #include "gfx/GFxResourceHandle.h"
 #include "GFxResource.h"
@@ -1845,6 +1844,18 @@ void GASTextFieldProto::GetIMECompositionStringStyle(const GASFnCall &fnArg)
 
 // FUNCTION: 0x00924950 GFxFontHandle::Release
 
+// FUNCTION: 0x00924A40
+void GSTDCALL GFx_DefineEditTextLoader(GFxLoadProcess *load, const GFxTagInfo &tag)
+{
+    UInt16 id = load->ReadU16();
+    GFxEditTextCharacterDef *definition = new GFxEditTextCharacterDef;
+    load->LogParse("EditTextChar, id = %d\n", id);
+    definition->Read(load, tag.TagType);
+    load->AddResource(GFxResourceId(id), definition);
+    if (definition)
+        definition->Release();
+}
+
 // FUNCTION: 0x009249B0
 GFxEditTextCharacterDef::GFxEditTextCharacterDef()
     : FontId(0), TextHeight(1.0f), MaxLength(0), LeftMargin(0), RightMargin(0), Indent(0), Leading(0)
@@ -1861,18 +1872,6 @@ GFxEditTextCharacterDef::GFxEditTextCharacterDef()
     Float end = zero + zero;
     TextRect.Right = end;
     TextRect.Bottom = end;
-}
-
-// FUNCTION: 0x00924A40
-void GSTDCALL GFx_DefineEditTextLoader(GFxLoadProcess *load, const GFxTagInfo &tag)
-{
-    UInt16 id = load->ReadU16();
-    GFxEditTextCharacterDef *definition = new GFxEditTextCharacterDef;
-    load->LogParse("EditTextChar, id = %d\n", id);
-    definition->Read(load, tag.TagType);
-    load->AddResource(GFxResourceId(id), definition);
-    if (definition)
-        definition->Release();
 }
 
 // FUNCTION: 0x00924AF0
@@ -2119,6 +2118,39 @@ __forceinline bool FindUrlRange(GRangeData<GFxEditTextCharacter::CSSHolder::UrlZ
 
 } // namespace
 #pragma inline_depth()
+// FUNCTION: 0x009267E0
+void GFxEditTextCharacter::SetInitialFormatsAsDefault()
+{
+    GFxTextFormat text;
+    GFxTextParagraphFormat paragraph;
+    const GFxTextFormat *textFormat = pDocument->GetDefaultTextFormat();
+    const GFxTextParagraphFormat *paragraphFormat = pDocument->GetDefaultParagraphFormat();
+    if (!pDef->IsEmptyTextDef())
+    {
+        GetInitialFormats(&text, &paragraph);
+        if (textFormat)
+            text = textFormat->Merge(text);
+        if (paragraphFormat)
+            paragraph = paragraphFormat->Merge(paragraph);
+    }
+    else
+    {
+        if (textFormat)
+            text = *textFormat;
+        if (paragraphFormat)
+            paragraph = *paragraphFormat;
+
+        GFxTextFormat defaultText;
+        GFxTextParagraphFormat defaultParagraph;
+        defaultText.InitByDefaultValues();
+        defaultParagraph.InitByDefaultValues();
+        text = defaultText.Merge(text);
+        paragraph = defaultParagraph.Merge(paragraph);
+    }
+    pDocument->SetDefaultTextFormat(text);
+    pDocument->SetDefaultParagraphFormat(paragraph);
+}
+
 // FUNCTION: 0x00925AC0 GFxTextFormat::operator=
 
 // FUNCTION: 0x00925B50
@@ -2178,6 +2210,12 @@ void GASTextFieldProto::setNewTextFormat(const GASFnCall &fn)
             }
         }
     }
+}
+
+// The non-const overload shares the const one's body (0x0092AC70).
+GASObject *GFxEditTextCharacter::GetASObject()
+{
+    return ASTextFieldObj;
 }
 
 // From src/ThirdParty_Scaleform/0x00925E10_FUN_00925E10.cpp
@@ -2342,12 +2380,6 @@ void GFxEditTextCharacter::ApplyLinkStyle(unsigned action, unsigned index, const
     }
 }
 
-// The non-const overload shares the const one's body (0x0092AC70).
-GASObject *GFxEditTextCharacter::GetASObject()
-{
-    return ASTextFieldObj;
-}
-
 // GFxTextKeyMap::AddKeyEntry (GFxTextField_unit.cpp) calls this out of line.
 // FUNCTION: 0x009261F0 std::garray_base<GFxTextKeyMap::KeyMapEntry>::insert
 template void GTL::garray_base<GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKeyMap::KeyMapEntry> >::insert(
@@ -2368,39 +2400,6 @@ template void GTL::garray_base<GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKe
 // FUNCTION: 0x009265F0 std::garray_base<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> >::insert
 
 // FUNCTION: 0x00926670 std::ghash_set<std::ghash_node<GASString,GASLazyClassFactory,GASStringHashFunctor>>::set_raw_capacity
-
-// FUNCTION: 0x009267E0
-void GFxEditTextCharacter::SetInitialFormatsAsDefault()
-{
-    GFxTextFormat text;
-    GFxTextParagraphFormat paragraph;
-    const GFxTextFormat *textFormat = pDocument->GetDefaultTextFormat();
-    const GFxTextParagraphFormat *paragraphFormat = pDocument->GetDefaultParagraphFormat();
-    if (!pDef->IsEmptyTextDef())
-    {
-        GetInitialFormats(&text, &paragraph);
-        if (textFormat)
-            text = textFormat->Merge(text);
-        if (paragraphFormat)
-            paragraph = paragraphFormat->Merge(paragraph);
-    }
-    else
-    {
-        if (textFormat)
-            text = *textFormat;
-        if (paragraphFormat)
-            paragraph = *paragraphFormat;
-
-        GFxTextFormat defaultText;
-        GFxTextParagraphFormat defaultParagraph;
-        defaultText.InitByDefaultValues();
-        defaultParagraph.InitByDefaultValues();
-        text = defaultText.Merge(text);
-        paragraph = defaultParagraph.Merge(paragraph);
-    }
-    pDocument->SetDefaultTextFormat(text);
-    pDocument->SetDefaultParagraphFormat(paragraph);
-}
 
 // FUNCTION: 0x00926AA0
 void GFxEditTextCharacter::RemoveIdImageDescAssoc(const char *id)
@@ -2650,86 +2649,6 @@ void GASTextFieldProto::updateImageSubstitution(const GASFnCall &fn)
 
 // FUNCTION: 0x009287C0 GFxTextDocView::ClearImageSubstitutor
 
-// From src/ThirdParty_Scaleform/0x009287F0_FUN_009287F0.cpp
-// FUNCTION: 0x009287F0
-void GFxEditTextCharacter::FUN_009287F0()
-{
-    if (pCSS)
-    {
-        memset(&pCSS->UrlZones + 1, 0, 0x20);
-        pCSS->UrlZones.RemoveAll();
-        GFxStyledText *ptext;
-        static_cast<GFxStyledText *volatile &>(ptext) = pDocument->GetStyledText();
-        GFxString curUrl;
-        UInt count = ptext->GetParagraphsCount();
-        SPInt start = 0;
-        UPInt length = 0;
-        UInt32 zoneStorage[sizeof(CSSHolder::UrlZone) / sizeof(UInt32)];
-        for (UInt i = 0; i < count; ++i)
-        {
-            const GFxTextParagraph *ppara = ptext->GetParagraph(i);
-            GFxTextParagraph::FormatRunIterator it = ppara->GetIterator();
-            for (; !it.IsFinished(); ++it)
-            {
-                SPInt pos = it->Index + ppara->GetStartIndex();
-                if (it->pFormat->IsUrlSet())
-                {
-                    if (!curUrl.IsEmpty())
-                    {
-                        if (strcmp(curUrl.ToCStr(), it->pFormat->GetUrl().ToCStr()) != 0)
-                        {
-                            zoneStorage[1] = 0;
-                            zoneStorage[2] = 0;
-                            GFxStyledText *copied = pDocument->GetStyledText()->CopyStyledText(start, start + length);
-                            zoneStorage[0] = reinterpret_cast<UInt32>(copied);
-                            pCSS->UrlZones.InsertRange(start, length,
-                                                       *reinterpret_cast<CSSHolder::UrlZone *>(zoneStorage));
-                            curUrl.Clear();
-                            if (copied)
-                                copied->Release();
-                        }
-                        else
-                        {
-                            length += it->Length;
-                        }
-                    }
-                    if (curUrl.IsEmpty())
-                    {
-                        start = pos;
-                        length = it->Length;
-                        curUrl = it->pFormat->GetUrl();
-                    }
-                }
-            }
-        }
-        if (!curUrl.IsEmpty())
-        {
-            zoneStorage[1] = 0;
-            zoneStorage[2] = 0;
-            GFxStyledText *copied = pDocument->GetStyledText()->CopyStyledText(start, start + length);
-            zoneStorage[0] = reinterpret_cast<UInt32>(copied);
-            pCSS->UrlZones.InsertRange(start, length, *reinterpret_cast<CSSHolder::UrlZone *>(zoneStorage));
-            if (copied)
-                copied->Release();
-        }
-    }
-}
-
-// FUNCTION: 0x00928AA0
-void GFxEditTextCharacter::ClearIdImageDescAssoc()
-{
-    delete pImageDescAssoc;
-    pImageDescAssoc = NULL;
-}
-
-// FUNCTION: 0x00928AD0
-void GFxEditTextCharacter::CSSHolderPtr::Delete(CSSHolder *p)
-{
-    delete p;
-}
-
-// FUNCTION: 0x00928B10 GASGlobalContext::AddBuiltinClassRegistry<GASStyleSheetCtorFunction>
-
 // FUNCTION: 0x00928BB0
 void GFxEditTextCharacter::SetTextValue(const char *pnewText, bool html)
 {
@@ -2816,6 +2735,86 @@ done:
         NotifyChanged();
     SetNeedUpdateGeomData();
 }
+
+// From src/ThirdParty_Scaleform/0x009287F0_FUN_009287F0.cpp
+// FUNCTION: 0x009287F0
+void GFxEditTextCharacter::FUN_009287F0()
+{
+    if (pCSS)
+    {
+        memset(&pCSS->UrlZones + 1, 0, 0x20);
+        pCSS->UrlZones.RemoveAll();
+        GFxStyledText *ptext;
+        static_cast<GFxStyledText *volatile &>(ptext) = pDocument->GetStyledText();
+        GFxString curUrl;
+        UInt count = ptext->GetParagraphsCount();
+        SPInt start = 0;
+        UPInt length = 0;
+        UInt32 zoneStorage[sizeof(CSSHolder::UrlZone) / sizeof(UInt32)];
+        for (UInt i = 0; i < count; ++i)
+        {
+            const GFxTextParagraph *ppara = ptext->GetParagraph(i);
+            GFxTextParagraph::FormatRunIterator it = ppara->GetIterator();
+            for (; !it.IsFinished(); ++it)
+            {
+                SPInt pos = it->Index + ppara->GetStartIndex();
+                if (it->pFormat->IsUrlSet())
+                {
+                    if (!curUrl.IsEmpty())
+                    {
+                        if (strcmp(curUrl.ToCStr(), it->pFormat->GetUrl().ToCStr()) != 0)
+                        {
+                            zoneStorage[1] = 0;
+                            zoneStorage[2] = 0;
+                            GFxStyledText *copied = pDocument->GetStyledText()->CopyStyledText(start, start + length);
+                            zoneStorage[0] = reinterpret_cast<UInt32>(copied);
+                            pCSS->UrlZones.InsertRange(start, length,
+                                                       *reinterpret_cast<CSSHolder::UrlZone *>(zoneStorage));
+                            curUrl.Clear();
+                            if (copied)
+                                copied->Release();
+                        }
+                        else
+                        {
+                            length += it->Length;
+                        }
+                    }
+                    if (curUrl.IsEmpty())
+                    {
+                        start = pos;
+                        length = it->Length;
+                        curUrl = it->pFormat->GetUrl();
+                    }
+                }
+            }
+        }
+        if (!curUrl.IsEmpty())
+        {
+            zoneStorage[1] = 0;
+            zoneStorage[2] = 0;
+            GFxStyledText *copied = pDocument->GetStyledText()->CopyStyledText(start, start + length);
+            zoneStorage[0] = reinterpret_cast<UInt32>(copied);
+            pCSS->UrlZones.InsertRange(start, length, *reinterpret_cast<CSSHolder::UrlZone *>(zoneStorage));
+            if (copied)
+                copied->Release();
+        }
+    }
+}
+
+// FUNCTION: 0x00928AA0
+void GFxEditTextCharacter::ClearIdImageDescAssoc()
+{
+    delete pImageDescAssoc;
+    pImageDescAssoc = NULL;
+}
+
+// FUNCTION: 0x00928AD0
+void GFxEditTextCharacter::CSSHolderPtr::Delete(CSSHolder *p)
+{
+    delete p;
+}
+
+// FUNCTION: 0x00928B10 GASGlobalContext::AddBuiltinClassRegistry<GASStyleSheetCtorFunction>
 
 // FUNCTION: 0x00928FD0
 void GFxEditTextCharacter::AddIdImageDescAssoc(const char *id, GFxTextImageDesc *image)
@@ -3000,6 +2999,12 @@ void GASTextFieldProto::GlobalCtor(const GASFnCall &)
 
 // FUNCTION: 0x00929820 GASTextFieldObject::GetASCharacter
 
+// FUNCTION: 0x00929B40
+GASObject *GASTextFieldCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASTextFieldObject(penv);
+}
+
 // FUNCTION: 0x00929890
 GASTextFieldObject::GASTextFieldObject(GASEnvironment *penv) : GASObject()
 {
@@ -3025,12 +3030,6 @@ GASTextFieldObject::~GASTextFieldObject()
 // FUNCTION: 0x00929A10 GASPrototype<GASTextFieldObject,GASEnvironment>::GASPrototype
 
 // FUNCTION: 0x00929AF0 GASString::CompareBuiltIn_CaseCheck
-
-// FUNCTION: 0x00929B40
-GASObject *GASTextFieldCtorFunction::CreateNewObject(GASEnvironment *penv) const
-{
-    return new GASTextFieldObject(penv);
-}
 
 // FUNCTION: 0x00929B70
 bool GFxEditTextCharacter::UpdateTextFromVariable()

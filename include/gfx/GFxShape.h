@@ -457,6 +457,9 @@ class GFxPathPacker
 {
   public:
     GFxPathPacker();
+    ~GFxPathPacker()
+    {
+    }
 
     void Pack(GFxPathAllocator *pallocator, GFxPathData::PathsInfo *ppathsInfo);
     void SetFill0(UInt fill0Arg)

@@ -97,6 +97,12 @@ void GASExternalInterfaceCtorFunction::Call(const GASFnCall &fn)
     }
 }
 
+// FUNCTION: 0x009CBB80 GASExternalInterfaceCtorFunction::CreateNewObject
+GASObject *GASExternalInterfaceCtorFunction::CreateNewObject(GASEnvironment *env) const
+{
+    return new GASExternalInterface(env);
+}
+
 // FUNCTION: 0x009CB7B0
 GASExternalInterface::GASExternalInterface(GASEnvironment *penv)
 {
@@ -111,12 +117,6 @@ template GASPrototype<GASExternalInterface, GASEnvironment>::GASPrototype(GASStr
 
 // FUNCTION: 0x009CBAD0 GASPrototype<GASExternalInterface,GASEnvironment>::~GASPrototype
 template GASPrototype<GASExternalInterface, GASEnvironment>::~GASPrototype();
-
-// FUNCTION: 0x009CBB80 GASExternalInterfaceCtorFunction::CreateNewObject
-GASObject *GASExternalInterfaceCtorFunction::CreateNewObject(GASEnvironment *env) const
-{
-    return new GASExternalInterface(env);
-}
 
 // FUNCTION: 0x009CB7A0 GASExternalInterface::GetObjectType
 

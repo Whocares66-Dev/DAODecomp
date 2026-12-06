@@ -2,6 +2,24 @@
 #include "gfx/GTLTypes.h"
 #include "GTextureImplNode.h"
 
+// FUNCTION: 0x00A278A0
+GTextureImplNode::~GTextureImplNode()
+{
+    GTL::garray<ChangeHandler *> *p = reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray);
+    if (p && HandlerArrayFlag)
+    {
+        delete p;
+    }
+    if (pNext)
+    {
+        GRendererNode *prev = reinterpret_cast<GRendererNode *volatile &>(pPrev);
+        prev->pNext = (GRendererNode *volatile &)pNext;
+        pNext->pPrev = pPrev;
+        pPrev = 0;
+        pNext = 0;
+    }
+}
+
 // FUNCTION: 0x00A275F0 GTexture::~GTexture
 
 // FUNCTION: 0x00A27620
@@ -88,24 +106,6 @@ void GTextureImplNode::RemoveChangeHandler(ChangeHandler *phandler)
     else if (pHandler == phandler)
     {
         pHandler = 0;
-    }
-}
-
-// FUNCTION: 0x00A278A0
-GTextureImplNode::~GTextureImplNode()
-{
-    GTL::garray<ChangeHandler *> *p = reinterpret_cast<GTL::garray<ChangeHandler *> *>(pHandlerArray);
-    if (p && HandlerArrayFlag)
-    {
-        delete p;
-    }
-    if (pNext)
-    {
-        GRendererNode *prev = reinterpret_cast<GRendererNode *volatile &>(pPrev);
-        prev->pNext = (GRendererNode *volatile &)pNext;
-        pNext->pPrev = pPrev;
-        pPrev = 0;
-        pNext = 0;
     }
 }
 

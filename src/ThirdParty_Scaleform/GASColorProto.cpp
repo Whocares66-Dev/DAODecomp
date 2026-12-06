@@ -141,6 +141,12 @@ void GASColorProto::getRGB(const GASFnCall &fn)
     }
 }
 
+// FUNCTION: 0x009BAB30 GASColorCtorFunction::CreateNewObject
+GASObject *GASColorCtorFunction::CreateNewObject(GASEnvironment *env) const
+{
+    return new GASColorObject(env, 0);
+}
+
 // FUNCTION: 0x009BA680
 GASColorObject::GASColorObject(GASEnvironment *env, GFxASCharacter *character)
 {
@@ -170,12 +176,6 @@ void GASColorProto::GlobalCtor(const GASFnCall &fn)
 
 // FUNCTION: 0x009BA8F0 GASPrototype<GASColorObject,GASEnvironment>::DoesImplement
 template bool GASPrototype<GASColorObject, GASEnvironment>::DoesImplement(GASEnvironment *, const GASObject *) const;
-
-// FUNCTION: 0x009BAB30 GASColorCtorFunction::CreateNewObject
-GASObject *GASColorCtorFunction::CreateNewObject(GASEnvironment *env) const
-{
-    return new GASColorObject(env, 0);
-}
 
 // FUNCTION: 0x009BAB60
 GASColorProto::GASColorProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)

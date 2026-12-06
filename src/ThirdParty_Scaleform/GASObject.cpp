@@ -630,54 +630,6 @@ bool GASObject::Unwatch(GASStringContext *context, const GASString &name)
     return false;
 }
 
-// Calls the watchpoint callback registered for prop with (prop, oldValue, newVal, userData) and returns its result.
-// FUNCTION: 0x0099D3C0
-bool GASObject::InvokeWatchpoint(GASEnvironment *penv, const GASString &prop, const GASValue &newVal,
-                                 GASValue *resultVal)
-{
-    GASValue oldVal;
-    GetMember(penv, prop, &oldVal);
-    GASValue result;
-    const Watchpoint *wp = pWatchpoints->get_CaseCheck(prop, penv->IsCaseSensitive());
-    if (wp && pWatchpoints && penv)
-    {
-        penv->Push(wp->UserData);
-        penv->Push(newVal);
-        penv->Push(oldVal);
-        penv->Push(GASValue(prop));
-        GPtr<GFxASCharacter> ch = GetASCharacter();
-        GASObjectInterface *pthis;
-        if (ch)
-            pthis = ch;
-        else
-            pthis = this;
-        wp->Callback.Invoke(GASFnCall(&result, pthis, penv, 4, penv->GetTopIndex()));
-        penv->Drop(4);
-        *resultVal = result;
-        return true;
-    }
-    return false;
-}
-
-// FUNCTION: 0x0099D600
-GASObjectCtorFunction::GASObjectCtorFunction(GASStringContext *psc) : GASCFunctionObject(GASObjectProto::GlobalCtor)
-{
-    int i = 0;
-    if (StaticFunctionTable[i].Name)
-    {
-        GASPropFlags flags(GASPropFlags::PropFlag_ReadOnly | GASPropFlags::PropFlag_DontDelete |
-                           GASPropFlags::PropFlag_DontEnum);
-        do
-        {
-            SetMemberRaw(psc, psc->CreateConstString(StaticFunctionTable[i].Name),
-                         GASValue(StaticFunctionTable[i].Function), flags);
-            i++;
-        } while (StaticFunctionTable[i].Name);
-    }
-}
-
-// FUNCTION: 0x0099D700 GASPrototype<GASObject,GASEnvironment>::InitFunctionMembers
-
 // Sets a property: a getter/setter property found here or on a prototype gets
 // its setter called, a watchpoint may replace the value, and __proto__ and
 // __resolve are kept in their own fields.
@@ -777,6 +729,54 @@ bool GASObject::SetMember(GASEnvironment *penv, const GASString &name, const GAS
     pmember->Value = *pval;
     return true;
 }
+
+// Calls the watchpoint callback registered for prop with (prop, oldValue, newVal, userData) and returns its result.
+// FUNCTION: 0x0099D3C0
+bool GASObject::InvokeWatchpoint(GASEnvironment *penv, const GASString &prop, const GASValue &newVal,
+                                 GASValue *resultVal)
+{
+    GASValue oldVal;
+    GetMember(penv, prop, &oldVal);
+    GASValue result;
+    const Watchpoint *wp = pWatchpoints->get_CaseCheck(prop, penv->IsCaseSensitive());
+    if (wp && pWatchpoints && penv)
+    {
+        penv->Push(wp->UserData);
+        penv->Push(newVal);
+        penv->Push(oldVal);
+        penv->Push(GASValue(prop));
+        GPtr<GFxASCharacter> ch = GetASCharacter();
+        GASObjectInterface *pthis;
+        if (ch)
+            pthis = ch;
+        else
+            pthis = this;
+        wp->Callback.Invoke(GASFnCall(&result, pthis, penv, 4, penv->GetTopIndex()));
+        penv->Drop(4);
+        *resultVal = result;
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: 0x0099D600
+GASObjectCtorFunction::GASObjectCtorFunction(GASStringContext *psc) : GASCFunctionObject(GASObjectProto::GlobalCtor)
+{
+    int i = 0;
+    if (StaticFunctionTable[i].Name)
+    {
+        GASPropFlags flags(GASPropFlags::PropFlag_ReadOnly | GASPropFlags::PropFlag_DontDelete |
+                           GASPropFlags::PropFlag_DontEnum);
+        do
+        {
+            SetMemberRaw(psc, psc->CreateConstString(StaticFunctionTable[i].Name),
+                         GASValue(StaticFunctionTable[i].Function), flags);
+            i++;
+        } while (StaticFunctionTable[i].Name);
+    }
+}
+
+// FUNCTION: 0x0099D700 GASPrototype<GASObject,GASEnvironment>::InitFunctionMembers
 
 // FUNCTION: 0x0099DAC0 GASStringHash<GASObject::Watchpoint>::set_CaseCheck
 

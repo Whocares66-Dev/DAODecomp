@@ -557,6 +557,12 @@ void GASRectangleObject::GetProperties(GASEnvironment *penv, GASRect &rect)
 
 // FUNCTION: 0x009A79F0 GASRectangleObject::GetObjectType
 
+// FUNCTION: 0x009A8440
+GASObject *GASRectangleCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASRectangleObject(penv);
+}
+
 // FUNCTION: 0x009A7A00
 GASRectangleObject::GASRectangleObject(GASEnvironment *penv)
 {
@@ -679,12 +685,6 @@ void GASRectangleProto::GlobalCtor(const GASFnCall &fn)
 
 // FUNCTION: 0x009A8390 GASPrototype<GASRectangleObject,GASEnvironment>::~GASPrototype
 template GASPrototype<GASRectangleObject, GASEnvironment>::~GASPrototype();
-
-// FUNCTION: 0x009A8440
-GASObject *GASRectangleCtorFunction::CreateNewObject(GASEnvironment *penv) const
-{
-    return new GASRectangleObject(penv);
-}
 
 // FUNCTION: 0x009A8470
 GASRectangleProto::GASRectangleProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)

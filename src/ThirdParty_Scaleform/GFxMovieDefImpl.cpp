@@ -56,6 +56,14 @@ GASExecuteTag::~GASExecuteTag()
 
 #endif
 
+// FUNCTION: 0x0091D2D0
+GFxMovieDataDef::GFxMovieDataDef(const GFxResourceKey &creationKeyArg, MovieDataType mtypeArg, const char *urlArg)
+    : ResourceKey(creationKeyArg), MovieType(mtypeArg)
+{
+
+    pData = *new LoadTaskData(this, urlArg);
+}
+
 // FUNCTION: 0x009171E0
 GFxDataAllocator::GFxDataAllocator() : pAllocations(NULL)
 {
@@ -72,6 +80,27 @@ GFxDataAllocator::~GFxDataAllocator()
         GFREE(pAllocations);
         pAllocations = next;
     }
+}
+
+// FUNCTION: 0x00917640
+void *GFxDataAllocator::OverflowAlloc(size_t size)
+{
+    if (size > BlockSize / 2)
+        return AllocIndividual(size);
+    if (size > BytesLeft)
+    {
+        Block *block = static_cast<Block *>(GMemory::Alloc(BlockSize + sizeof(Block)));
+        if (!block)
+            return 0;
+        block->pNext = pAllocations;
+        pAllocations = block;
+        pCurrent = reinterpret_cast<UByte *>(block + 1);
+        BytesLeft = BlockSize;
+    }
+    UByte *result = pCurrent;
+    BytesLeft -= size;
+    pCurrent += size;
+    return result;
 }
 
 // FUNCTION: 0x00917220
@@ -203,27 +232,6 @@ bool GFxMovieDefImpl::BindTaskData::WaitForBindStateFlags(UInt flagsArg)
 
 // FUNCTION: 0x009175B0 GFxCharPosInfo::GFxCharPosInfo
 
-// FUNCTION: 0x00917640
-void *GFxDataAllocator::OverflowAlloc(size_t size)
-{
-    if (size > BlockSize / 2)
-        return AllocIndividual(size);
-    if (size > BytesLeft)
-    {
-        Block *block = static_cast<Block *>(GMemory::Alloc(BlockSize + sizeof(Block)));
-        if (!block)
-            return 0;
-        block->pNext = pAllocations;
-        pAllocations = block;
-        pCurrent = reinterpret_cast<UByte *>(block + 1);
-        BytesLeft = BlockSize;
-    }
-    UByte *result = pCurrent;
-    BytesLeft -= size;
-    pCurrent += size;
-    return result;
-}
-
 // FUNCTION: 0x009176A0
 GFxMovieDataDef::~GFxMovieDataDef()
 {
@@ -297,7 +305,18 @@ UInt GFxMovieDataDef::LoadTaskData::GetInitActionListSize() const
     return (UInt)InitActionList.size();
 }
 
-// FUNCTION: 0x009178E0 GFxMovieDataDefFileKeyData::GFxMovieDataDefFileKeyData
+// FUNCTION: 0x009178E0
+GFxMovieDataDefFileKeyData::GFxMovieDataDefFileKeyData(const char *filenameArg, SInt64 modifyTimeArg,
+                                                       GFxFileOpener *fileOpenerArg, GFxImageCreator *imageCreatorArg,
+                                                       GFxPreprocessParams *preprocessParamsArg)
+{
+    SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
+    FileName = filenameArg;
+    ModifyTime = modifyTimeArg;
+    pFileOpener = fileOpenerArg;
+    pImageCreator = imageCreatorArg;
+    pPreprocessParams = preprocessParamsArg;
+}
 
 // FUNCTION: 0x009179B0 GFxMovieDataDefFileKeyData::~GFxMovieDataDefFileKeyData
 
@@ -307,9 +326,9 @@ UInt GFxMovieDataDef::LoadTaskData::GetInitActionListSize() const
 
 // FUNCTION: 0x00917A80 GFxMovieDataDefFileKeyInterface::GetHashCode
 
-// FUNCTION: 0x00917AC0 GFxMovieDataDefFileKeyInterface::KeyEquals
-
 static GFxMovieDataDefFileKeyInterface GFxMovieDataDefFileKeyInterface_Instance;
+
+// FUNCTION: 0x00917AC0 GFxMovieDataDefFileKeyInterface::KeyEquals
 
 // FUNCTION: 0x00917AE0
 GFxResourceKey GFxMovieDataDef::CreateMovieFileKey(const char *filenameArg, SInt64 modifyTimeArg,
@@ -424,11 +443,32 @@ bool GFxMovieDefBindStates::operator==(GFxMovieDefBindStates &otherArg) const
            pPreprocessParams == otherArg.pPreprocessParams && pFontCompactorParams == otherArg.pFontCompactorParams;
 }
 
-// FUNCTION: 0x00917E60 GFxMovieDefImplKeyInterface::GetHashCode
+inline size_t GFxMovieDefImplKey::GetHashCode() const
+{
+    return ((size_t)pDataDef.GetPtr()) ^ (((size_t)pDataDef.GetPtr()) >> 7) ^ pBindStates->GetHashCode();
+}
 
-// FUNCTION: 0x00917E80 GFxMovieDefImplKeyInterface::KeyEquals
+inline bool GFxMovieDefImplKey::operator==(GFxMovieDefImplKey &otherArg) const
+{
+    return pDataDef == otherArg.pDataDef && *pBindStates == *otherArg.pBindStates;
+}
+
+// FUNCTION: 0x00917E60
+size_t GFxMovieDefImplKeyInterface::GetHashCode(KeyHandle hdataArg) const
+{
+    GASSERT(hdataArg);
+    return ((GFxMovieDefImplKey *)hdataArg)->GetHashCode();
+}
 
 static GFxMovieDefImplKeyInterface GFxMovieDefImplKeyInterface_Instance;
+
+// FUNCTION: 0x00917E80
+bool GFxMovieDefImplKeyInterface::KeyEquals(KeyHandle hdataArg, const GFxResourceKey &otherArg)
+{
+    if (this != otherArg.GetKeyInterface())
+        return 0;
+    return *((GFxMovieDefImplKey *)hdataArg) == *((GFxMovieDefImplKey *)otherArg.GetKeyData());
+}
 
 // FUNCTION: 0x00917EC0
 GFxResourceKey GFxMovieDefImpl::CreateMovieKey(GFxMovieDataDef *dataDefArg, GFxMovieDefBindStates *bindStatesArg)
@@ -436,6 +476,13 @@ GFxResourceKey GFxMovieDefImpl::CreateMovieKey(GFxMovieDataDef *dataDefArg, GFxM
     GPtr<GFxMovieDefImplKey> keyVar = *new GFxMovieDefImplKey(dataDefArg, bindStatesArg);
 
     return GFxResourceKey(&GFxMovieDefImplKeyInterface_Instance, (GFxResourceKey::KeyHandle)keyVar.GetPtr());
+}
+
+// FUNCTION: 0x00918700
+void GFxInitImportActions::Execute(GFxSprite *mArg)
+{
+
+    ExecuteInContext(mArg, mArg->GetResourceMovieDef(), 0);
 }
 
 // FUNCTION: 0x00917F50
@@ -634,78 +681,6 @@ GRectF GFxShapeCharacterDef::GetRectBoundsLocal() const
     return bounds;
 }
 
-// FUNCTION: 0x00918370
-GRectF GFxConstShapeCharacterDef::GetBoundsLocal() const
-{
-    return shape.Bound;
-}
-
-// FUNCTION: 0x00918390 GFxMovieHeaderData::operator=
-
-GFxFontResource *GFxMovieDefImpl::GetFontResource(const char *fontNameArg, UInt styleFlagsArg)
-{
-    GFxMovieDataDef *dataDefVar = GetDataDef();
-
-    GFxFontDataUseNode *fontVar = dataDefVar->GetFirstFont();
-
-    for (; fontVar != 0; fontVar = fontVar->pNext)
-    {
-        if (fontVar->pFontData->MatchFont(fontNameArg, styleFlagsArg))
-        {
-
-            GFxResourceBindData rbdVar;
-            pBindData->ResourceBinding.GetResourceData(&rbdVar, fontVar->BindIndex);
-            if (rbdVar.pResource)
-            {
-                GASSERT(rbdVar.pResource->GetResourceType() == GFxResource::RT_Font);
-            }
-            return (GFxFontResource *)rbdVar.pResource.GetPtr();
-        }
-    }
-
-    GFxImportData *importVar = dataDefVar->GetFirstImport();
-
-    for (; importVar != 0; importVar = importVar->pNext)
-    {
-        for (UInt jVar = 0; jVar < importVar->Imports.size(); jVar++)
-        {
-
-            GFxResourceHandle rhVar;
-            if (dataDefVar->GetResourceHandle(&rhVar, GFxResourceId(importVar->Imports[jVar].CharacterId)))
-            {
-                GFxResource *resVar = rhVar.GetResource(&pBindData->ResourceBinding);
-
-                if (resVar && (resVar->GetResourceType() == GFxResource::RT_Font))
-                {
-                    GFxFontResource *fontResVar = (GFxFontResource *)resVar;
-                    if (fontResVar->GetFont()->MatchFontFlags(styleFlagsArg))
-                    {
-
-                        if (!importVar->Imports[jVar].SymbolName.CompareNoCase(fontNameArg) ||
-                            !GFxString::CompareNoCase(fontResVar->GetName(), fontNameArg))
-                        {
-
-                            return fontResVar;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    GFxResource *resVar = GetResource(fontNameArg);
-    if (resVar && (resVar->GetResourceType() == GFxResource::RT_Font))
-    {
-        GFxFontResource *fontResVar = (GFxFontResource *)resVar;
-        if (fontResVar->GetFont()->MatchFontFlags(styleFlagsArg))
-        {
-
-            return fontResVar;
-        }
-    }
-    return 0;
-}
-
 void GFxMovieDefImpl::BindTaskData::AddResourceImportMovie(GFxMovieDefImpl *defImplArg)
 {
     ResourceImports.push_back(defImplArg);
@@ -795,6 +770,78 @@ bool GFxMovieDefImpl::BindTaskData::ResolveImportThroughFontLib(GFxImportData *i
     return allSucceededVar;
 }
 
+// FUNCTION: 0x00918370
+GRectF GFxConstShapeCharacterDef::GetBoundsLocal() const
+{
+    return shape.Bound;
+}
+
+// FUNCTION: 0x00918390 GFxMovieHeaderData::operator=
+
+GFxFontResource *GFxMovieDefImpl::GetFontResource(const char *fontNameArg, UInt styleFlagsArg)
+{
+    GFxMovieDataDef *dataDefVar = GetDataDef();
+
+    GFxFontDataUseNode *fontVar = dataDefVar->GetFirstFont();
+
+    for (; fontVar != 0; fontVar = fontVar->pNext)
+    {
+        if (fontVar->pFontData->MatchFont(fontNameArg, styleFlagsArg))
+        {
+
+            GFxResourceBindData rbdVar;
+            pBindData->ResourceBinding.GetResourceData(&rbdVar, fontVar->BindIndex);
+            if (rbdVar.pResource)
+            {
+                GASSERT(rbdVar.pResource->GetResourceType() == GFxResource::RT_Font);
+            }
+            return (GFxFontResource *)rbdVar.pResource.GetPtr();
+        }
+    }
+
+    GFxImportData *importVar = dataDefVar->GetFirstImport();
+
+    for (; importVar != 0; importVar = importVar->pNext)
+    {
+        for (UInt jVar = 0; jVar < importVar->Imports.size(); jVar++)
+        {
+
+            GFxResourceHandle rhVar;
+            if (dataDefVar->GetResourceHandle(&rhVar, GFxResourceId(importVar->Imports[jVar].CharacterId)))
+            {
+                GFxResource *resVar = rhVar.GetResource(&pBindData->ResourceBinding);
+
+                if (resVar && (resVar->GetResourceType() == GFxResource::RT_Font))
+                {
+                    GFxFontResource *fontResVar = (GFxFontResource *)resVar;
+                    if (fontResVar->GetFont()->MatchFontFlags(styleFlagsArg))
+                    {
+
+                        if (!importVar->Imports[jVar].SymbolName.CompareNoCase(fontNameArg) ||
+                            !GFxString::CompareNoCase(fontResVar->GetName(), fontNameArg))
+                        {
+
+                            return fontResVar;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    GFxResource *resVar = GetResource(fontNameArg);
+    if (resVar && (resVar->GetResourceType() == GFxResource::RT_Font))
+    {
+        GFxFontResource *fontResVar = (GFxFontResource *)resVar;
+        if (fontResVar->GetFont()->MatchFontFlags(styleFlagsArg))
+        {
+
+            return fontResVar;
+        }
+    }
+    return 0;
+}
+
 // FUNCTION: 0x00918430
 GFxMovieDefImpl::~GFxMovieDefImpl()
 {
@@ -832,13 +879,6 @@ GFxMovieDefImpl::~GFxMovieDefImpl()
 // FUNCTION: 0x00918670 GFxMovieDefImpl::GetMetadata
 
 // FUNCTION: 0x00918680 GFxMovieDefImpl::GetKey
-
-// FUNCTION: 0x00918700
-void GFxInitImportActions::Execute(GFxSprite *mArg)
-{
-
-    ExecuteInContext(mArg, mArg->GetResourceMovieDef(), 0);
-}
 
 // FUNCTION: 0x00918730 std::garray<GPtr<GFxMovieDefImpl> >::resize_impl
 
@@ -1359,32 +1399,6 @@ GFxMovieDataDef::LoadTaskData::~LoadTaskData()
     }
 }
 
-// FUNCTION: 0x0091BA30
-GFxCharacterCreateInfo GFxMovieDefImpl::GetCharacterCreateInfo(GFxResourceId ridArg)
-{
-    GFxResourceHandle rhVar;
-
-    GFxCharacterCreateInfo ccinfoVar;
-    ccinfoVar.pCharDef = 0;
-    ccinfoVar.pBindDefImpl = 0;
-
-    if (GetDataDef()->GetResourceHandle(&rhVar, ridArg))
-    {
-        GFxResourceBinding *bindingVar;
-        GFxResource *resVar = rhVar.GetResourceAndBinding(&pBindData->ResourceBinding, &bindingVar);
-        if (resVar)
-        {
-            if (resVar->GetResourceType() & GFxResource::RT_CharacterDef_Bit)
-            {
-                ccinfoVar.pBindDefImpl = bindingVar->GetOwnerDefImpl();
-                ccinfoVar.pCharDef = (GFxCharacterDef *)resVar;
-            }
-        }
-    }
-
-    return ccinfoVar;
-}
-
 // FUNCTION: 0x0091BAD0 std::ghash_set::set
 
 // FUNCTION: 0x0091BB70
@@ -1403,284 +1417,6 @@ GFxResourceHandle GFxMovieDataDef::LoadTaskData::AddNewResourceHandle(GFxResourc
     ResourceLocker lockVar(this);
     Resources.add(ridArg, rhVar);
     return rhVar;
-}
-
-// FUNCTION: 0x0091BC80
-void GFxMovieDefImpl::BindTaskData::ResolveImport(GFxImportData *importArg, GFxMovieDefImpl *defImplArg,
-                                                  GFxLoadStates *lsArg, bool recursiveArg)
-{
-    bool importedVar = false;
-
-    for (UInt iVar = 0; iVar < importArg->Imports.size(); iVar++)
-    {
-        GFxImportData::Symbol &symbolVar = importArg->Imports[iVar];
-
-        GFxResourceBindData bindDataVar;
-
-        if (!defImplArg->GetExportedResource(&bindDataVar, symbolVar.SymbolName))
-        {
-            if (lsArg->GetLog())
-                lsArg->GetLog()->LogError("Import error: GFxResource '%s' is not exported from movie '%s'\n",
-                                          symbolVar.SymbolName.ToCStr(), importArg->SourceUrl.ToCStr());
-        }
-        else
-        {
-
-            importedVar =
-                SetResourceBindData(GFxResourceId(symbolVar.CharacterId), bindDataVar, symbolVar.SymbolName.ToCStr());
-        }
-    }
-
-    if (importedVar)
-    {
-        if (!recursiveArg)
-        {
-            GLock::Locker locVar(&ImportSourceLock);
-            ImportSourceMovies.push_back(defImplArg);
-        }
-    }
-
-    if (recursiveArg)
-        return;
-
-    bool forceFontSubstitutionVar = 0;
-    GFxString lowerURLVar = importArg->SourceUrl.ToLower();
-
-    if (strstr(lowerURLVar.ToCStr(), "_glyphs") != 0)
-    {
-        forceFontSubstitutionVar = 1;
-
-        lsArg->SubstituteFontMovieDefs.push_back(defImplArg);
-    }
-
-    GFxFontDataUseNode *fontVar = GetDataDef()->GetFirstFont();
-    GFxFontDataUseNode *sourceFontVar = defImplArg->GetDataDef()->GetFirstFont();
-
-    for (; fontVar != 0; fontVar = fontVar->pNext)
-    {
-        GFxFont *fontDataVar = fontVar->pFontData;
-
-        if ((fontDataVar->GetGlyphShapeCount() == 0) || forceFontSubstitutionVar)
-        {
-
-            GFxFontDataUseNode *sfontVar = sourceFontVar;
-
-            for (; sfontVar != 0; sfontVar = sfontVar->pNext)
-            {
-                GFxFont *sourceFontDataVar = sfontVar->pFontData;
-
-                if (sourceFontDataVar->GetGlyphShapeCount() > 0)
-                {
-                    if (fontDataVar->MatchSubstituteFont(sourceFontDataVar))
-                    {
-
-                        GFxResourceBindData sourceBindDataVar;
-                        defImplArg->pBindData->ResourceBinding.GetResourceData(&sourceBindDataVar, sfontVar->BindIndex);
-
-                        if (sourceBindDataVar.pResource)
-                        {
-                            ResourceBinding.SetBindData(fontVar->BindIndex, sourceBindDataVar);
-                        }
-
-                        break;
-                    }
-                }
-            }
-        }
-    }
-}
-
-// Creates font resources for the entries and appends an empty resource slot.
-// From src/ThirdParty_Scaleform/0x0091BFE0_FUN_0091BFE0.cpp
-// FUNCTION: 0x0091BFE0
-bool GFxMovieDefImpl::BindTaskData::ResolveImportThroughFontLib(GFxImportData *pimport)
-{
-    for (UInt i = 0; i < pimport->Imports.size(); ++i)
-    {
-        GFxImportData::Symbol &symbol = pimport->Imports[i];
-        GFxResourceBindData bindData;
-        bindData.pBinding = &ResourceBinding;
-        GPtr<GFxFontData> pfontData = *new GFxFontData(symbol.SymbolName.ToCStr(), 0);
-        pfontData->SetNotResolvedFlag();
-        bindData.pResource = *new GFxFontResource(pfontData, &ResourceBinding);
-        SetResourceBindData(GFxResourceId(symbol.CharacterId), bindData, symbol.SymbolName.ToCStr());
-    }
-    GLock::Locker lock(&ImportSourceLock);
-    ImportSourceMovies.push_back(GPtr<GFxMovieDefImpl>());
-    return true;
-}
-
-// FUNCTION: 0x0091B9A0
-bool GFxMovieDefImpl::BindTaskData::SetResourceBindData(GFxResourceId ridArg, GFxResourceBindData &bindDataArg,
-                                                        const char *importSymbolNameArg)
-{
-    GFxResourceHandle rhVar;
-    if (GetDataDef()->GetResourceHandle(&rhVar, ridArg))
-    {
-        GASSERT(rhVar.IsIndex());
-
-        ResourceBinding.SetBindData(rhVar.GetBindIndex(), bindDataArg);
-
-        return true;
-    }
-
-    GFC_DEBUG_WARNING1(1, "Internal import bind error: bind handle not found for resource '%s'", importSymbolNameArg);
-    GUNUSED(importSymbolNameArg);
-
-    return false;
-}
-
-// FUNCTION: 0x0091C110
-GFxFontResource *GFxMovieDefImpl::GetFontResource(const char *fontName, UInt styleFlags, SearchInfo *psearchInfo)
-{
-    GFxMovieDataDef *dataDef = GetDataDef();
-
-    GFxFontDataUseNode *pfont = dataDef->GetFirstFont();
-
-    for (; pfont != 0; pfont = pfont->pNext)
-    {
-        if (pfont->pFontData->MatchFont(fontName, styleFlags))
-        {
-            GFxResourceBindData rbd;
-            pBindData->ResourceBinding.GetResourceData(&rbd, pfont->BindIndex);
-            GFxFontResource *pfontRes = (GFxFontResource *)rbd.pResource.GetPtr();
-            if (psearchInfo)
-            {
-                GFxFont *pf = pfontRes->GetFont();
-                if ((((UByte) ~(pf->GetFontFlags() >> 6)) & 1) == 0)
-                {
-                    psearchInfo->Status = SearchInfo::FoundInResourcesNeedFaux;
-                }
-                else if (!(styleFlags & GFxFont::FF_Style_Mask) || pf->HasVectorOrRasterGlyphs())
-                {
-                    psearchInfo->Status = SearchInfo::FoundInResources;
-                }
-                else
-                {
-                    psearchInfo->Status = SearchInfo::FoundInResourcesNoGlyphs;
-                }
-            }
-            return pfontRes;
-        }
-    }
-
-    GFxImportData *pimport = dataDef->GetFirstImport();
-
-    for (; pimport != 0; pimport = pimport->pNext)
-    {
-        for (UInt j = 0; j < pimport->Imports.size(); j++)
-        {
-            if (psearchInfo)
-            {
-                psearchInfo->ImportSearchUrls.set(pimport->SourceUrl);
-            }
-
-            GFxResourceHandle rh;
-            if (dataDef->GetResourceHandle(&rh, GFxResourceId(pimport->Imports[j].CharacterId)))
-            {
-                GFxResource *pres = rh.GetResource(&pBindData->ResourceBinding);
-
-                if (pres && (pres->GetResourceType() == GFxResource::RT_Font))
-                {
-                    GFxFontResource *pfontRes = (GFxFontResource *)pres;
-                    if (pfontRes->GetFont()->MatchFontFlags(styleFlags))
-                    {
-                        if (!pimport->Imports[j].SymbolName.CompareNoCase(fontName) ||
-                            !GFxString::CompareNoCase(pfontRes->GetName(), fontName))
-                        {
-                            if (psearchInfo)
-                            {
-                                if (pimport->SourceUrl.GetSize() >= 14 &&
-                                    !GFxString::CompareNoCase(pimport->SourceUrl.ToCStr() +
-                                                                  pimport->SourceUrl.GetSize() - 14,
-                                                              "gfxfontlib.swf"))
-                                {
-                                    psearchInfo->Status = SearchInfo::FoundInImportsFontLib;
-                                }
-                                else
-                                {
-                                    psearchInfo->Status = SearchInfo::FoundInImports;
-                                }
-                                psearchInfo->ImportSearchName = pimport->SourceUrl;
-                            }
-                            return pfontRes;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    GFxResource *pres = GetResource(fontName);
-    if (pres && (pres->GetResourceType() == GFxResource::RT_Font))
-    {
-        GFxFontResource *pfontRes = (GFxFontResource *)pres;
-        if (pfontRes->GetFont()->MatchFontFlags(styleFlags))
-        {
-            if (psearchInfo)
-            {
-                psearchInfo->Status = SearchInfo::FoundInExports;
-            }
-            return pfontRes;
-        }
-    }
-    if (psearchInfo)
-    {
-        psearchInfo->Status = SearchInfo::NotFound;
-    }
-    return 0;
-}
-
-// FUNCTION: 0x0091C570 GFxMovieDataDef::LoadTaskData::LoadTaskData
-
-// FUNCTION: 0x0091C750
-void GFxMovieDataDef::LoadTaskData::InitImageFileMovieDef(UInt fileLengthArg, GFxImageResource *imageResourceArg,
-                                                          bool bilinearArg)
-{
-    GASSERT(LoadState == LS_Uninitialized);
-
-    GASSERT(Header.FrameCount == 1);
-
-    Header.FileLength = fileLengthArg;
-
-    AddResource(GFxResourceId(CharId_ImageMovieDef_ImageResource), imageResourceArg);
-
-    GPtr<GFxShapeCharacterDef> shapeDefVar = *new GFxShapeCharacterDef();
-    shapeDefVar->SetToImage(imageResourceArg, bilinearArg);
-    AddCharacter(GFxResourceId(CharId_ImageMovieDef_ShapeDef), shapeDefVar);
-
-    {
-        GLock::Locker lockVar(&PlaylistLock);
-        Playlist.resize(Header.FrameCount);
-        InitActionList.resize(Header.FrameCount);
-        InitActionsCnt = 0;
-        GASSERT(Playlist.size() == 1);
-
-        void *tagMemVar = TagMemAllocator.AllocIndividual(sizeof(GFxPlaceObject2) + sizeof(GASExecuteTag *));
-        if (tagMemVar)
-        {
-            GASExecuteTag **ptagArrayVar = (GASExecuteTag **)tagMemVar;
-            GFxPlaceObject2 *tagVar = (GFxPlaceObject2 *)(ptagArrayVar + 1);
-            GTL::gconstruct<GFxPlaceObject2>(tagVar);
-
-            SInt depthVar = 1;
-            GFxCharPosInfo osVar = GFxCharPosInfo(GFxResourceId(GFxCharacterDef::CharId_ImageMovieDef_ShapeDef),
-                                                  depthVar, 0, GRenderer::Cxform(), 1, GRenderer::Matrix());
-            tagVar->InitializeToAdd(osVar);
-
-            GASSERT(Playlist.size() == 1);
-            ptagArrayVar[0] = tagVar;
-            Playlist[0].pTagPtrList = ptagArrayVar;
-            Playlist[0].TagCount = 1;
-        }
-        else
-        {
-
-            GASSERT(0);
-        }
-    }
-
-    UpdateLoadState(Header.FrameCount, LS_LoadFinished);
 }
 
 // FUNCTION: 0x0091C8D0
@@ -1949,6 +1685,310 @@ GFxMovieBindProcess::BindStateType GFxMovieBindProcess::BindNextFrame()
     return GetBindStateType();
 }
 
+// FUNCTION: 0x0091BC80
+void GFxMovieDefImpl::BindTaskData::ResolveImport(GFxImportData *importArg, GFxMovieDefImpl *defImplArg,
+                                                  GFxLoadStates *lsArg, bool recursiveArg)
+{
+    bool importedVar = false;
+
+    for (UInt iVar = 0; iVar < importArg->Imports.size(); iVar++)
+    {
+        GFxImportData::Symbol &symbolVar = importArg->Imports[iVar];
+
+        GFxResourceBindData bindDataVar;
+
+        if (!defImplArg->GetExportedResource(&bindDataVar, symbolVar.SymbolName))
+        {
+            if (lsArg->GetLog())
+                lsArg->GetLog()->LogError("Import error: GFxResource '%s' is not exported from movie '%s'\n",
+                                          symbolVar.SymbolName.ToCStr(), importArg->SourceUrl.ToCStr());
+        }
+        else
+        {
+
+            importedVar =
+                SetResourceBindData(GFxResourceId(symbolVar.CharacterId), bindDataVar, symbolVar.SymbolName.ToCStr());
+        }
+    }
+
+    if (importedVar)
+    {
+        if (!recursiveArg)
+        {
+            GLock::Locker locVar(&ImportSourceLock);
+            ImportSourceMovies.push_back(defImplArg);
+        }
+    }
+
+    if (recursiveArg)
+        return;
+
+    bool forceFontSubstitutionVar = 0;
+    GFxString lowerURLVar = importArg->SourceUrl.ToLower();
+
+    if (strstr(lowerURLVar.ToCStr(), "_glyphs") != 0)
+    {
+        forceFontSubstitutionVar = 1;
+
+        lsArg->SubstituteFontMovieDefs.push_back(defImplArg);
+    }
+
+    GFxFontDataUseNode *fontVar = GetDataDef()->GetFirstFont();
+    GFxFontDataUseNode *sourceFontVar = defImplArg->GetDataDef()->GetFirstFont();
+
+    for (; fontVar != 0; fontVar = fontVar->pNext)
+    {
+        GFxFont *fontDataVar = fontVar->pFontData;
+
+        if ((fontDataVar->GetGlyphShapeCount() == 0) || forceFontSubstitutionVar)
+        {
+
+            GFxFontDataUseNode *sfontVar = sourceFontVar;
+
+            for (; sfontVar != 0; sfontVar = sfontVar->pNext)
+            {
+                GFxFont *sourceFontDataVar = sfontVar->pFontData;
+
+                if (sourceFontDataVar->GetGlyphShapeCount() > 0)
+                {
+                    if (fontDataVar->MatchSubstituteFont(sourceFontDataVar))
+                    {
+
+                        GFxResourceBindData sourceBindDataVar;
+                        defImplArg->pBindData->ResourceBinding.GetResourceData(&sourceBindDataVar, sfontVar->BindIndex);
+
+                        if (sourceBindDataVar.pResource)
+                        {
+                            ResourceBinding.SetBindData(fontVar->BindIndex, sourceBindDataVar);
+                        }
+
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Creates font resources for the entries and appends an empty resource slot.
+// From src/ThirdParty_Scaleform/0x0091BFE0_FUN_0091BFE0.cpp
+// FUNCTION: 0x0091BFE0
+bool GFxMovieDefImpl::BindTaskData::ResolveImportThroughFontLib(GFxImportData *pimport)
+{
+    for (UInt i = 0; i < pimport->Imports.size(); ++i)
+    {
+        GFxImportData::Symbol &symbol = pimport->Imports[i];
+        GFxResourceBindData bindData;
+        bindData.pBinding = &ResourceBinding;
+        GPtr<GFxFontData> pfontData = *new GFxFontData(symbol.SymbolName.ToCStr(), 0);
+        pfontData->SetNotResolvedFlag();
+        bindData.pResource = *new GFxFontResource(pfontData, &ResourceBinding);
+        SetResourceBindData(GFxResourceId(symbol.CharacterId), bindData, symbol.SymbolName.ToCStr());
+    }
+    GLock::Locker lock(&ImportSourceLock);
+    ImportSourceMovies.push_back(GPtr<GFxMovieDefImpl>());
+    return true;
+}
+
+// FUNCTION: 0x0091B9A0
+bool GFxMovieDefImpl::BindTaskData::SetResourceBindData(GFxResourceId ridArg, GFxResourceBindData &bindDataArg,
+                                                        const char *importSymbolNameArg)
+{
+    GFxResourceHandle rhVar;
+    if (GetDataDef()->GetResourceHandle(&rhVar, ridArg))
+    {
+        GASSERT(rhVar.IsIndex());
+
+        ResourceBinding.SetBindData(rhVar.GetBindIndex(), bindDataArg);
+
+        return true;
+    }
+
+    GFC_DEBUG_WARNING1(1, "Internal import bind error: bind handle not found for resource '%s'", importSymbolNameArg);
+    GUNUSED(importSymbolNameArg);
+
+    return false;
+}
+
+// FUNCTION: 0x0091BA30
+GFxCharacterCreateInfo GFxMovieDefImpl::GetCharacterCreateInfo(GFxResourceId ridArg)
+{
+    GFxResourceHandle rhVar;
+
+    GFxCharacterCreateInfo ccinfoVar;
+    ccinfoVar.pCharDef = 0;
+    ccinfoVar.pBindDefImpl = 0;
+
+    if (GetDataDef()->GetResourceHandle(&rhVar, ridArg))
+    {
+        GFxResourceBinding *bindingVar;
+        GFxResource *resVar = rhVar.GetResourceAndBinding(&pBindData->ResourceBinding, &bindingVar);
+        if (resVar)
+        {
+            if (resVar->GetResourceType() & GFxResource::RT_CharacterDef_Bit)
+            {
+                ccinfoVar.pBindDefImpl = bindingVar->GetOwnerDefImpl();
+                ccinfoVar.pCharDef = (GFxCharacterDef *)resVar;
+            }
+        }
+    }
+
+    return ccinfoVar;
+}
+
+// FUNCTION: 0x0091C110
+GFxFontResource *GFxMovieDefImpl::GetFontResource(const char *fontName, UInt styleFlags, SearchInfo *psearchInfo)
+{
+    GFxMovieDataDef *dataDef = GetDataDef();
+
+    GFxFontDataUseNode *pfont = dataDef->GetFirstFont();
+
+    for (; pfont != 0; pfont = pfont->pNext)
+    {
+        if (pfont->pFontData->MatchFont(fontName, styleFlags))
+        {
+            GFxResourceBindData rbd;
+            pBindData->ResourceBinding.GetResourceData(&rbd, pfont->BindIndex);
+            GFxFontResource *pfontRes = (GFxFontResource *)rbd.pResource.GetPtr();
+            if (psearchInfo)
+            {
+                GFxFont *pf = pfontRes->GetFont();
+                if ((((UByte) ~(pf->GetFontFlags() >> 6)) & 1) == 0)
+                {
+                    psearchInfo->Status = SearchInfo::FoundInResourcesNeedFaux;
+                }
+                else if (!(styleFlags & GFxFont::FF_Style_Mask) || pf->HasVectorOrRasterGlyphs())
+                {
+                    psearchInfo->Status = SearchInfo::FoundInResources;
+                }
+                else
+                {
+                    psearchInfo->Status = SearchInfo::FoundInResourcesNoGlyphs;
+                }
+            }
+            return pfontRes;
+        }
+    }
+
+    GFxImportData *pimport = dataDef->GetFirstImport();
+
+    for (; pimport != 0; pimport = pimport->pNext)
+    {
+        for (UInt j = 0; j < pimport->Imports.size(); j++)
+        {
+            if (psearchInfo)
+            {
+                psearchInfo->ImportSearchUrls.set(pimport->SourceUrl);
+            }
+
+            GFxResourceHandle rh;
+            if (dataDef->GetResourceHandle(&rh, GFxResourceId(pimport->Imports[j].CharacterId)))
+            {
+                GFxResource *pres = rh.GetResource(&pBindData->ResourceBinding);
+
+                if (pres && (pres->GetResourceType() == GFxResource::RT_Font))
+                {
+                    GFxFontResource *pfontRes = (GFxFontResource *)pres;
+                    if (pfontRes->GetFont()->MatchFontFlags(styleFlags))
+                    {
+                        if (!pimport->Imports[j].SymbolName.CompareNoCase(fontName) ||
+                            !GFxString::CompareNoCase(pfontRes->GetName(), fontName))
+                        {
+                            if (psearchInfo)
+                            {
+                                if (pimport->SourceUrl.GetSize() >= 14 &&
+                                    !GFxString::CompareNoCase(pimport->SourceUrl.ToCStr() +
+                                                                  pimport->SourceUrl.GetSize() - 14,
+                                                              "gfxfontlib.swf"))
+                                {
+                                    psearchInfo->Status = SearchInfo::FoundInImportsFontLib;
+                                }
+                                else
+                                {
+                                    psearchInfo->Status = SearchInfo::FoundInImports;
+                                }
+                                psearchInfo->ImportSearchName = pimport->SourceUrl;
+                            }
+                            return pfontRes;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    GFxResource *pres = GetResource(fontName);
+    if (pres && (pres->GetResourceType() == GFxResource::RT_Font))
+    {
+        GFxFontResource *pfontRes = (GFxFontResource *)pres;
+        if (pfontRes->GetFont()->MatchFontFlags(styleFlags))
+        {
+            if (psearchInfo)
+            {
+                psearchInfo->Status = SearchInfo::FoundInExports;
+            }
+            return pfontRes;
+        }
+    }
+    if (psearchInfo)
+    {
+        psearchInfo->Status = SearchInfo::NotFound;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0091C570 GFxMovieDataDef::LoadTaskData::LoadTaskData
+
+// FUNCTION: 0x0091C750
+void GFxMovieDataDef::LoadTaskData::InitImageFileMovieDef(UInt fileLengthArg, GFxImageResource *imageResourceArg,
+                                                          bool bilinearArg)
+{
+    GASSERT(LoadState == LS_Uninitialized);
+
+    GASSERT(Header.FrameCount == 1);
+
+    Header.FileLength = fileLengthArg;
+
+    AddResource(GFxResourceId(CharId_ImageMovieDef_ImageResource), imageResourceArg);
+
+    GPtr<GFxShapeCharacterDef> shapeDefVar = *new GFxShapeCharacterDef();
+    shapeDefVar->SetToImage(imageResourceArg, bilinearArg);
+    AddCharacter(GFxResourceId(CharId_ImageMovieDef_ShapeDef), shapeDefVar);
+
+    {
+        GLock::Locker lockVar(&PlaylistLock);
+        Playlist.resize(Header.FrameCount);
+        InitActionList.resize(Header.FrameCount);
+        InitActionsCnt = 0;
+        GASSERT(Playlist.size() == 1);
+
+        void *tagMemVar = TagMemAllocator.AllocIndividual(sizeof(GFxPlaceObject2) + sizeof(GASExecuteTag *));
+        if (tagMemVar)
+        {
+            GASExecuteTag **ptagArrayVar = (GASExecuteTag **)tagMemVar;
+            GFxPlaceObject2 *tagVar = (GFxPlaceObject2 *)(ptagArrayVar + 1);
+            GTL::gconstruct<GFxPlaceObject2>(tagVar);
+
+            SInt depthVar = 1;
+            GFxCharPosInfo osVar = GFxCharPosInfo(GFxResourceId(GFxCharacterDef::CharId_ImageMovieDef_ShapeDef),
+                                                  depthVar, 0, GRenderer::Cxform(), 1, GRenderer::Matrix());
+            tagVar->InitializeToAdd(osVar);
+
+            GASSERT(Playlist.size() == 1);
+            ptagArrayVar[0] = tagVar;
+            Playlist[0].pTagPtrList = ptagArrayVar;
+            Playlist[0].TagCount = 1;
+        }
+        else
+        {
+
+            GASSERT(0);
+        }
+    }
+
+    UpdateLoadState(Header.FrameCount, LS_LoadFinished);
+}
+
 // FUNCTION: 0x0091D0D0 GFxStringHash<GFxResourceHandle>::set_CaseInsensitive
 
 // FUNCTION: 0x0091D190 GFxStringHash<unsigned int>::set_CaseInsensitive
@@ -1956,14 +1996,6 @@ GFxMovieBindProcess::BindStateType GFxMovieBindProcess::BindNextFrame()
 // FUNCTION: 0x0091D220 GFxStringHash<bool>::set_CaseInsensitive
 
 // FUNCTION: 0x0091D2B0 GFxMovieBindProcess::Execute
-
-// FUNCTION: 0x0091D2D0
-GFxMovieDataDef::GFxMovieDataDef(const GFxResourceKey &creationKeyArg, MovieDataType mtypeArg, const char *urlArg)
-    : ResourceKey(creationKeyArg), MovieType(mtypeArg)
-{
-
-    pData = *new LoadTaskData(this, urlArg);
-}
 
 // FUNCTION: 0x0091D370 GFxMovieDataDef::LoadTaskData::Read
 

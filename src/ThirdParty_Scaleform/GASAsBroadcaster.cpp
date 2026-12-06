@@ -223,6 +223,12 @@ void GASAsBroadcasterCtorFunction::Initialize(const GASFnCall &fn)
 
 // FUNCTION: 0x009A4A90 GASAsBroadcaster::~GASAsBroadcaster
 
+// FUNCTION: 0x009A4CD0
+GASObject *GASAsBroadcasterCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASAsBroadcaster(penv);
+}
+
 // FUNCTION: 0x009A4B00
 GASAsBroadcaster::GASAsBroadcaster(GASEnvironment *env)
 {
@@ -230,12 +236,6 @@ GASAsBroadcaster::GASAsBroadcaster(GASEnvironment *env)
 }
 
 // FUNCTION: 0x009A4B40 GASPrototype<GASAsBroadcaster,GASEnvironment>::GASPrototype
-
-// FUNCTION: 0x009A4CD0
-GASObject *GASAsBroadcasterCtorFunction::CreateNewObject(GASEnvironment *penv) const
-{
-    return new GASAsBroadcaster(penv);
-}
 
 // FUNCTION: 0x009A4D00
 GASAsBroadcasterProto::GASAsBroadcasterProto(GASStringContext *sc, GASObject *prototype,
