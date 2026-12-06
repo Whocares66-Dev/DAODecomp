@@ -6,39 +6,22 @@
 #include "PCH/AppPCH.h"
 #include "Eclipse/SplashScreen.h"
 #include "Eclipse/PlatformWin32.h"
-#include "LocString.h"
 #include "MapWithDescriptor.h"
-#include <string.h>
 #include "CClientOptions.h"
 #include "CpuFeatures.h"
-#include "ECFileAccess/Aliases.h"
-#include "ECInput/Event.h"
 #include "ECInput/RawInputWin32.h"
 #include "Eclipse/IGraphicsInternal.h"
-#include "Graphics.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/ISceneInstance.h"
 #include "Input/DeviceStates.h"
 #include "Multithreading/ThreadManager.h"
 #include "Physics/PhysicsManager.h"
-#include "Renderer/EclipseUmbraScene.h"
-#include "dao_vc8_intrin.h"
 #include "Console/Console.h"
 #include "InputModes.h"
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "CommitOptionsMessage.h"
 #include "MessageRegistry.h"
-#include "ECBase/ECString.h"
-#include <xlocale>
-#include <windows.h>
-#include <stdarg.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <sstream>
-#include <vector>
-#include <wchar.h>
-#include <process.h>
 #pragma intrinsic(wcslen)
 
 namespace ECMemory
@@ -753,6 +736,12 @@ static __forceinline void PushMode(const ECBase::ECString &name)
     InputModes::Get()->Push(&name);
 }
 
+// FUNCTION: 0x00415260
+LRESULT CALLBACK Eclipse::PlatformWin32::WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+    return OnWindowMessage(static_cast<Eclipse::PlatformWin32 *>(g_platform), hwnd, msg, wParam, lParam);
+}
+
 // FUNCTION: 0x00414970
 int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 {
@@ -972,12 +961,6 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
     result = 0;
 done:
     return result;
-}
-
-// FUNCTION: 0x00415260
-LRESULT CALLBACK Eclipse::PlatformWin32::WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
-{
-    return OnWindowMessage(static_cast<Eclipse::PlatformWin32 *>(g_platform), hwnd, msg, wParam, lParam);
 }
 
 // FUNCTION: 0x00415490

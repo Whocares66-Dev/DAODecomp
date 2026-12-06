@@ -206,6 +206,12 @@ Eclipse::IPlatform::~IPlatform()
     }
 }
 
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void *Eclipse::IPlatform::vf10()
+{
+    return 0;
+}
+
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
 bool Eclipse::IPlatform::CreateMainWindow()
 {
@@ -263,12 +269,6 @@ bool Eclipse::IPlatform::PumpMessages(int *)
 ECBase::ECString Eclipse::IPlatform::GetExecutableVersion()
 {
     return ECBase::ECString();
-}
-
-// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-void *Eclipse::IPlatform::vf10()
-{
-    return 0;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
