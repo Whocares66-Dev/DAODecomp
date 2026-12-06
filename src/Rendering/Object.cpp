@@ -148,18 +148,6 @@ inline __declspec(noinline) void ECBase::ECDynArray<Animation::ModelAnimationTre
 
 using namespace GraphicsStructures;
 
-template <> __forceinline void std::list<GraphicsStructures::ObjectNode *>::_Tidy()
-{
-    clear();
-    this->_Alnod.deallocate(this->_Myhead, 1);
-    this->_Myhead = 0;
-}
-
-template <> __forceinline std::list<GraphicsStructures::ObjectNode *>::~list()
-{
-    _Tidy();
-}
-
 template <> __forceinline ECBase::ECList<GraphicsStructures::ObjectNode *>::~ECList()
 {
 }

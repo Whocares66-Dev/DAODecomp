@@ -673,6 +673,18 @@ def names_agree(symbol, address):
     ):
         return True  # 0x00472580 (ID 3063): __thiscall member StripHashComment(wchar_t*) of Renderer::SQProgramBuilderXML2 (ICF-folded with Renderer::FBEffectBuilderXML2::StripHashComment; class qualifier omitted in read-only DAOAddressLibrary)
     if (
+        address == 0x00403DD0
+        and got == ["ECString", "GetAt"]
+        and want == ["basic_string", "operator[]"]
+    ):
+        return True  # 0x00403DD0 (ID 156): 41B ECBase::ECString::GetAt (the character by value, 0 past the terminator; ret 4, ecx = the string; only caller Conversation::ResolveObjectTag 0x007F2E44; not VC8's basic_string::operator[], which returns a reference unchecked; misnamed std::wstring::operator[] in read-only DAOAddressLibrary)
+    if (
+        address == 0x004B2C00
+        and got == ["PRCGUIShared", "ShowDialogBoxOk"]
+        and want == ["GUI", "ShowDialogBoxOk"]
+    ):
+        return True  # 0x004B2C00 (ID 4135): __thiscall member of PRCGUIShared (all 11 callers pass the PRCGUIShared in ecx: 0x004B3C98 HandleMessage_DisplayInformationDialogMessage forwards its own this; ret 4; class qualifier written as the GUI namespace in read-only DAOAddressLibrary)
+    if (
         want[-1] == got[-1]
         and any(
             w == "signature" and "__thiscall" in v

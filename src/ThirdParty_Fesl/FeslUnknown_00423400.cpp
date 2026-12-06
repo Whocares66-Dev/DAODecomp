@@ -78,11 +78,11 @@ bool StatsReader::FUN_00423400(unsigned int index, Stat *out)
 }
 
 // FUNCTION: 0x004288E0
-void StatsReader::FUN_004288E0(Stat *out)
+bool StatsReader::ReadNext(Stat *out)
 {
     const unsigned current = index;
     index = current + 1;
-    FUN_00423400(current, out);
+    return FUN_00423400(current, out);
 }
 
 } // namespace Fesl

@@ -174,10 +174,8 @@ bool PRCGUIShared::HandleMessage_OpenTechnicalHelpMessage(const OpenTechnicalHel
     return true;
 }
 
-namespace GUI
-{
 // FUNCTION: 0x004B2C00
-void __stdcall ShowDialogBoxOk(unsigned int stringId)
+void PRCGUIShared::ShowDialogBoxOk(unsigned int stringId)
 {
     PopupData popup;
     popup.first.SetStringId(stringId);
@@ -190,8 +188,6 @@ void __stdcall ShowDialogBoxOk(unsigned int stringId)
         gui->ShowPopup(&popup);
     }
 }
-
-} // namespace GUI
 
 // From src/Online/0x004B2CE0_ContentManager_ShowInstallContentPopup.cpp
 // FUNCTION: 0x004B2CE0
