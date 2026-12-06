@@ -16,6 +16,7 @@
 #include "CClientExoApp.h"
 #include "CCParty.h"
 #include "CreatureAbilities.h"
+#include "Gff4/FlatFile.h"
 #include "SaveLoadProxy.h"
 #include "PopupData.h"
 #include "GUI/DragonAgeGUISystem.h"

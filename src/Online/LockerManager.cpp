@@ -24,7 +24,8 @@
 #include "PopupData.h"
 #include "GUI/GUICommunityFeatures.h"
 #include "CClientExoApp.h"
-#include "CreatureAbilities.h"
+#include "CClientOptions.h"
+#include "Gff4/FlatFile.h"
 #include "ECFileAccess/FileAccess.h"
 
 void OnlineDebugOutput(int, const char *);

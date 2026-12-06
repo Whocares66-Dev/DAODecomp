@@ -7,6 +7,7 @@
 #include "SmartData/TokenManager.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/MemberIterator.h"
+#include <limits>
 #include <vector>
 #include "SmartData/NullAttribute.h"
 #include "SmartData/TokenPath.h"
@@ -17,6 +18,9 @@
 ECBase::ECString SmartData::TokenManager::s_openBracket(L"[");
 ECBase::ECString SmartData::TokenManager::s_closeBracket(L"]");
 ECBase::ECString SmartData::TokenManager::s_name(L"TokenManager");
+
+float DAT_00c32620 = std::numeric_limits<float>::infinity();
+double DAT_00c32618 = std::numeric_limits<double>::infinity();
 
 SmartData::TokenManager *g_tokenManager;
 
@@ -53,6 +57,8 @@ extern ECBase::ECString g_emptyString;
 // FUNCTION: 0x00AD0040 `dynamic initializer for 'SmartData::TokenManager::s_openBracket''
 // FUNCTION: 0x00AD0060 `dynamic initializer for 'SmartData::TokenManager::s_closeBracket''
 // FUNCTION: 0x00AD0080 `dynamic initializer for 'SmartData::TokenManager::s_name''
+// FUNCTION: 0x00AD00A0 `dynamic initializer for 'DAT_00c32620''
+// FUNCTION: 0x00AD00B0 `dynamic initializer for 'DAT_00c32618''
 // FUNCTION: 0x00AD62D0 `dynamic atexit destructor for 'SmartData::TokenManager::s_openBracket''
 // FUNCTION: 0x00AD62E0 `dynamic atexit destructor for 'SmartData::TokenManager::s_closeBracket''
 // FUNCTION: 0x00AD62F0 `dynamic atexit destructor for 'SmartData::TokenManager::s_name''

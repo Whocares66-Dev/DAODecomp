@@ -5,6 +5,7 @@
 #include <limits>
 #include "PRCGUIShared.h"
 #include "AddInsManager.h"
+#include "Gff4/FlatFile.h"
 #include "BuyDownloadMessage.h"
 #include "CClientExoApp.h"
 #include "ContentManager.h"

@@ -16,6 +16,15 @@ void operator delete(void *p) throw();
 
 void *__cdecl memcpy(void *dst, const void *src, size_t count);
 
+// Default GFF3 table grow-by / initial capacity constants in .rdata (0x00B58C74..0x00B58C88).
+// External linkage keeps the non-COMDAT .rdata block intact as in DAOrigins.exe.
+extern const unsigned int kGffDefaultStructGrowBy = 0x6e;        // 0x00B58C74 (110)
+extern const unsigned int kGffDefaultFieldGrowBy = 0x286;        // 0x00B58C78 (646)
+extern const unsigned int kGffDefaultLabelGrowBy = 0x62;         // 0x00B58C7C (98)
+extern const unsigned int kGffDefaultFieldDataGrowBy = 0x72c;    // 0x00B58C80 (1836)
+extern const unsigned int kGffDefaultFieldIndicesGrowBy = 0xfd4; // 0x00B58C84 (4052)
+extern const unsigned int kGffDefaultListIndicesGrowBy = 0xfd4;  // 0x00B58C88 (4052)
+
 // One 12-byte record of the structs table or the fields table.
 struct CResGFFEntry
 {
@@ -156,17 +165,17 @@ void CResGFF::GrowBuffers()
         n[0] = 0;
         n[1] = 0;
         n[3] = 0;
-        structCapacity = 0x6e;
+        structCapacity = kGffDefaultStructGrowBy;
         n[5] = 0;
-        fieldCapacity = 0x286;
+        fieldCapacity = kGffDefaultFieldGrowBy;
         n[7] = 0;
-        labelCapacity = 0x62;
+        labelCapacity = kGffDefaultLabelGrowBy;
         n[9] = 0;
-        fieldDataCapacity = 0x72c;
+        fieldDataCapacity = kGffDefaultFieldDataGrowBy;
         n[11] = 0;
-        fieldIndicesCapacity = 0xfd4;
+        fieldIndicesCapacity = kGffDefaultFieldIndicesGrowBy;
         n[13] = 0;
-        listIndicesCapacity = 0xfd4;
+        listIndicesCapacity = kGffDefaultListIndicesGrowBy;
     }
 
     int *dst = (int *)new StructEntry[structCapacity];
@@ -1284,12 +1293,12 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, ResRe
     listIndices = (int *)zero;
     listIndicesCapacity = zero;
     listIndicesWasted = zero;
-    structGrowBy = 0x6e;
-    fieldGrowBy = 0x286;
-    labelGrowBy = 0x62;
-    fieldDataGrowBy = 0x72c;
-    fieldIndicesGrowBy = 0xfd4;
-    listIndicesGrowBy = 0xfd4;
+    structGrowBy = kGffDefaultStructGrowBy;
+    fieldGrowBy = kGffDefaultFieldGrowBy;
+    labelGrowBy = kGffDefaultLabelGrowBy;
+    fieldDataGrowBy = kGffDefaultFieldDataGrowBy;
+    fieldIndicesGrowBy = kGffDefaultFieldIndicesGrowBy;
+    listIndicesGrowBy = kGffDefaultListIndicesGrowBy;
     loaded = zero;
     dataInResource = zero;
     selfDemanded = zero;
