@@ -70,6 +70,49 @@ static __forceinline unsigned int GetSessionEntryPingSend(CNetLayerSessionListEn
     return k < 4 ? entries[i].pingSendTicks[k] : 0xffffffff;
 }
 
+// CNetLayer message flags, target IDs, update masks, state codes, and timeout/buffer constants
+// (GOG .rdata 0x00B5889C..0x00B5890B, 112 B).
+extern const int DAT_00B5889C = 1;
+extern const int DAT_00B588A0 = 2;
+extern const int DAT_00B588A4 = 4;
+extern const int DAT_00B588A8 = 16;
+extern const int DAT_00B588AC = 32;
+extern const int DAT_00B588B0 = -1;
+extern const int DAT_00B588B4 = -2;
+extern const int DAT_00B588B8 = -3;
+extern const int DAT_00B588BC = -9;
+extern const int DAT_00B588C0 = 4194304;
+extern const int DAT_00B588C4 = 8388608;
+extern const unsigned char DAT_00B588C8 = 1;
+extern const unsigned char DAT_00B588C9 = 2;
+extern const unsigned char DAT_00B588CA = 3;
+extern const unsigned char DAT_00B588CB = 4;
+extern const unsigned char DAT_00B588CC = 5;
+extern const unsigned char DAT_00B588CD = 6;
+extern const unsigned char DAT_00B588CE = 7;
+extern const unsigned char DAT_00B588CF = 8;
+extern const unsigned char DAT_00B588D0 = 9;
+extern const unsigned char DAT_00B588D1 = 10;
+extern const unsigned char DAT_00B588D2 = 11;
+extern const unsigned char DAT_00B588D3 = 12;
+extern const unsigned char DAT_00B588D4 = 13;
+extern const unsigned char DAT_00B588D5 = 15;
+extern const unsigned char DAT_00B588D6 = 16;
+extern const unsigned char DAT_00B588D7 = 32;
+extern const int DAT_00B588D8 = 384;
+extern const int DAT_00B588DC = 2;
+extern const int DAT_00B588E0 = 7285;
+extern const int DAT_00B588E4 = 2;
+extern const int DAT_00B588E8 = 131072;
+extern const int DAT_00B588EC = 128;
+extern const int DAT_00B588F0 = 7;
+extern const int DAT_00B588F4 = 3000;
+extern const int DAT_00B588F8 = 10000;
+extern const int DAT_00B588FC = 30000;
+extern const int DAT_00B58900 = 2;
+extern const int DAT_00B58904 = -1;
+extern const int DAT_00B58908 = 30;
+
 // Network packet/buffer and calendar/timeout constants (GOG .rdata 0x00B58BC4..0x00B58C3F, 124 B).
 namespace NetLayerConfig
 {
@@ -1327,6 +1370,112 @@ int CNetLayer::Shutdown()
     return 1;
 }
 
+// From
+// src/Network/0x00A34C40_CNetLayerSessionListEntry_CNetLayerSessionListEntry.cpp
+// FUNCTION: 0x00A34C40
+CNetLayerSessionListEntry::~CNetLayerSessionListEntry()
+{
+    CNetLayerSessionInfo *info = sessionInfo;
+    if (info != 0)
+    {
+        info->~CNetLayerSessionInfo();
+        ::operator delete(info);
+        sessionInfo = 0;
+    }
+}
+
+// FUNCTION: 0x00A34CC0
+int CNetLayer::SendMessage(int targetId, void *data, unsigned int size, unsigned int flags)
+{
+    int local10 = targetId;
+    if (targetId == -3)
+    {
+        if (hostWindowIndex != -1)
+            local10 = windows[hostWindowIndex].connectionId;
+        else
+            return 0;
+    }
+    if ((flags & 1) != 0 || size < 0x80)
+        return QueueFragmentedMessage(local10, data, size, flags);
+    unsigned int sourceLen = size;
+
+    ZStream *strm = 0;
+    int local4 = 0;
+    int bVar1 = 0;
+    unsigned int local14 = size + 0x10;
+    int iVar3;
+    unsigned char *p;
+    size = local14;
+    if (local14 >= 0x20000)
+        p = (unsigned char *)::operator new(local14);
+    else
+        p = (unsigned char *)bufferA;
+
+    if (targetId != -2)
+    {
+        unsigned int idx = 0;
+        for (; idx <= highestWindowIndex; ++idx)
+        {
+            if (windows[idx].inUse == 1 && windows[idx].connectionId == targetId && windows[idx].deflStream != 0)
+            {
+                flags = flags | 0x20;
+                strm = windows[idx].deflStream;
+                strm->nextIn = static_cast<unsigned char *>(data);
+                strm->avail_in = sourceLen;
+                strm->total_in = 0;
+                strm->next_out = (int)(p + 4);
+                bVar1 = 1;
+                strm->avail_out = size;
+                strm->total_out = 0;
+                iVar3 = deflate(strm, 2);
+                size = size - strm->avail_out;
+                goto LAB_end1;
+            }
+        }
+    }
+    iVar3 = compress2(p + 4, (unsigned long *)&size, (const unsigned char *)data, sourceLen, 7);
+
+LAB_end1:
+    if (iVar3 != 0)
+    {
+        if (local14 >= 0x20000)
+            ::operator delete(p);
+        local14 = local14 * 2;
+        size = local14;
+        if (local14 >= 0x20000)
+            p = (unsigned char *)::operator new(local14);
+        else
+            p = (unsigned char *)bufferA;
+        if (!bVar1)
+        {
+            iVar3 = compress2(p + 4, (unsigned long *)&size, (const unsigned char *)data, sourceLen, 7);
+        }
+        else
+        {
+            strm->nextIn = static_cast<unsigned char *>(data);
+            strm->avail_in = sourceLen;
+            strm->total_in = 0;
+            strm->next_out = (int)(p + 4);
+            strm->avail_out = size;
+            strm->total_out = 0;
+            iVar3 = deflate(strm, 2);
+            size = size - strm->avail_out;
+        }
+        if (iVar3 != 0)
+            goto LAB_end2;
+    }
+    p[0] = (unsigned char)sourceLen;
+    p[1] = (unsigned char)(sourceLen >> 8);
+    p[2] = (unsigned char)(sourceLen >> 0x10);
+    p[3] = (unsigned char)(sourceLen >> 0x18);
+    local4 = QueueFragmentedMessage(local10, p, size + 4, flags | 0x10);
+
+LAB_end2:
+    if (local14 >= 0x20000)
+        ::operator delete(p);
+    return local4;
+}
+
 static inline bool AcceptsTargetMinusNine(const CNetLayerPlayerInfo *info)
 {
     return info->isGameMaster == 1;
@@ -1442,110 +1591,49 @@ void *CNetLayer::GetGameMasterPassword()
     return result;
 }
 
-// From
-// src/Network/0x00A34C40_CNetLayerSessionListEntry_CNetLayerSessionListEntry.cpp
-// FUNCTION: 0x00A34C40
-CNetLayerSessionListEntry::~CNetLayerSessionListEntry()
+// FUNCTION: 0x00A35100
+int CNetLayer::StartSessionListing(int pageSize, int kind, void *hostAddress, unsigned short hostPort, int value,
+                                   unsigned short countA, void *listA, unsigned short countB, void *listB,
+                                   unsigned short countC, void *listC)
 {
-    CNetLayerSessionInfo *info = sessionInfo;
-    if (info != 0)
+    if (sessionListingActive == 1)
+        return 0;
+    lastKeepAliveTick = 0;
+    lastListingPollTick = 0;
+    sessionListingActive = 1;
+    sessionListingMode = kind;
+    if (kind == 1)
     {
-        info->~CNetLayerSessionInfo();
-        ::operator delete(info);
-        sessionInfo = 0;
-    }
-}
-
-// FUNCTION: 0x00A34CC0
-int CNetLayer::SendMessage(int targetId, void *data, unsigned int size, unsigned int flags)
-{
-    int local10 = targetId;
-    if (targetId == -3)
-    {
-        if (hostWindowIndex != -1)
-            local10 = windows[hostWindowIndex].connectionId;
-        else
+        if (hostAddress == 0)
             return 0;
+        CNetLayerInternal *p = internal;
+        p->listingHostIpv4Address = *(int *)hostAddress;
+        p->listingHostPort = hostPort;
     }
-    if ((flags & 1) != 0 || size < 0x80)
-        return QueueFragmentedMessage(local10, data, size, flags);
-    unsigned int sourceLen = size;
-
-    ZStream *strm = 0;
-    int local4 = 0;
-    int bVar1 = 0;
-    unsigned int local14 = size + 0x10;
-    int iVar3;
-    unsigned char *p;
-    size = local14;
-    if (local14 >= 0x20000)
-        p = (unsigned char *)::operator new(local14);
-    else
-        p = (unsigned char *)bufferA;
-
-    if (targetId != -2)
+    listingValue = value;
+    sessionPageSize = pageSize;
+    sessionEntryCount = pageSize * 4;
+    if (sessionEntries != 0)
     {
-        unsigned int idx = 0;
-        for (; idx <= highestWindowIndex; ++idx)
-        {
-            if (windows[idx].inUse == 1 && windows[idx].connectionId == targetId && windows[idx].deflStream != 0)
-            {
-                flags = flags | 0x20;
-                strm = windows[idx].deflStream;
-                strm->nextIn = static_cast<unsigned char *>(data);
-                strm->avail_in = sourceLen;
-                strm->total_in = 0;
-                strm->next_out = (int)(p + 4);
-                bVar1 = 1;
-                strm->avail_out = size;
-                strm->total_out = 0;
-                iVar3 = deflate(strm, 2);
-                size = size - strm->avail_out;
-                goto LAB_end1;
-            }
-        }
+        delete[] sessionEntries;
     }
-    iVar3 = compress2(p + 4, (unsigned long *)&size, (const unsigned char *)data, sourceLen, 7);
-
-LAB_end1:
-    if (iVar3 != 0)
-    {
-        if (local14 >= 0x20000)
-            ::operator delete(p);
-        local14 = local14 * 2;
-        size = local14;
-        if (local14 >= 0x20000)
-            p = (unsigned char *)::operator new(local14);
-        else
-            p = (unsigned char *)bufferA;
-        if (!bVar1)
-        {
-            iVar3 = compress2(p + 4, (unsigned long *)&size, (const unsigned char *)data, sourceLen, 7);
-        }
-        else
-        {
-            strm->nextIn = static_cast<unsigned char *>(data);
-            strm->avail_in = sourceLen;
-            strm->total_in = 0;
-            strm->next_out = (int)(p + 4);
-            strm->avail_out = size;
-            strm->total_out = 0;
-            iVar3 = deflate(strm, 2);
-            size = size - strm->avail_out;
-        }
-        if (iVar3 != 0)
-            goto LAB_end2;
-    }
-    p[0] = (unsigned char)sourceLen;
-    p[1] = (unsigned char)(sourceLen >> 8);
-    p[2] = (unsigned char)(sourceLen >> 0x10);
-    p[3] = (unsigned char)(sourceLen >> 0x18);
-    local4 = QueueFragmentedMessage(local10, p, size + 4, flags | 0x10);
-
-LAB_end2:
-    if (local14 >= 0x20000)
-        ::operator delete(p);
-    return local4;
+    sessionEntries = new CNetLayerSessionListEntry[sessionEntryCount];
+    favoriteHostCount = countA;
+    favoriteHosts = listA;
+    historyHostCount = countB;
+    historyHosts = listB;
+    sessionPageFlags[0] = 0;
+    sessionPageFlags[1] = 0;
+    sessionPageFlags[2] = 0;
+    sessionPageFlags[3] = 0;
+    pageMarkLimit[0] = 1;
+    pageMarkLimit[1] = 1;
+    pageMarkLimit[2] = 1;
+    pageMarkLimit[3] = 1;
+    buddyHostCount = countC;
+    buddyHosts = listC;
+    PurgeStaleEndpoints();
+    return 1;
 }
 
 // FUNCTION: 0x00A34F00
@@ -1601,51 +1689,6 @@ int CNetLayer::FormatSessionEntryString(int index, void *buffer)
         return 1;
     }
     return 0;
-}
-
-// FUNCTION: 0x00A35100
-int CNetLayer::StartSessionListing(int pageSize, int kind, void *hostAddress, unsigned short hostPort, int value,
-                                   unsigned short countA, void *listA, unsigned short countB, void *listB,
-                                   unsigned short countC, void *listC)
-{
-    if (sessionListingActive == 1)
-        return 0;
-    lastKeepAliveTick = 0;
-    lastListingPollTick = 0;
-    sessionListingActive = 1;
-    sessionListingMode = kind;
-    if (kind == 1)
-    {
-        if (hostAddress == 0)
-            return 0;
-        CNetLayerInternal *p = internal;
-        p->listingHostIpv4Address = *(int *)hostAddress;
-        p->listingHostPort = hostPort;
-    }
-    listingValue = value;
-    sessionPageSize = pageSize;
-    sessionEntryCount = pageSize * 4;
-    if (sessionEntries != 0)
-    {
-        delete[] sessionEntries;
-    }
-    sessionEntries = new CNetLayerSessionListEntry[sessionEntryCount];
-    favoriteHostCount = countA;
-    favoriteHosts = listA;
-    historyHostCount = countB;
-    historyHosts = listB;
-    sessionPageFlags[0] = 0;
-    sessionPageFlags[1] = 0;
-    sessionPageFlags[2] = 0;
-    sessionPageFlags[3] = 0;
-    pageMarkLimit[0] = 1;
-    pageMarkLimit[1] = 1;
-    pageMarkLimit[2] = 1;
-    pageMarkLimit[3] = 1;
-    buddyHostCount = countC;
-    buddyHosts = listC;
-    PurgeStaleEndpoints();
-    return 1;
 }
 
 // FUNCTION: 0x00A352D0

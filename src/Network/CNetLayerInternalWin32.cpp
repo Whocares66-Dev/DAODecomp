@@ -776,3 +776,21 @@ unsigned int CNetLayerInternal::GetUdpSocket()
 {
     return sockets[3];
 }
+
+// CNetLayerInternal / CNetLayerWindow timeout and sequence constants (GOG .rdata 0x00B58E7C..0x00B58EB3, 56 B).
+// Defined after the methods above so VC8 keeps loading DAT_00B58EA8 from .rdata rather than folding it.
+extern const unsigned int DAT_00B58E7C = 0x0000FFFFU;
+extern const unsigned int DAT_00B58E80 = 16U;
+extern const unsigned int DAT_00B58E84 = 0xFFFFDFFFU;
+extern const unsigned int DAT_00B58E88 = 3500U;
+extern const unsigned int DAT_00B58E8C = 2000U;
+extern const unsigned int DAT_00B58E90 = 500U;
+extern const unsigned int DAT_00B58E94 = 150U;
+extern const unsigned int DAT_00B58E98 = 300U;
+extern const unsigned int DAT_00B58E9C = 60000U;
+extern const unsigned int DAT_00B58EA0 = 2U;
+extern const unsigned int DAT_00B58EA4 = 100U;
+extern const unsigned short DAT_00B58EA8 = 0xFFFF;
+extern const unsigned char DAT_00B58EAA = 0xFF;
+extern const unsigned int DAT_00B58EAC = 256U;
+extern const unsigned int DAT_00B58EB0 = 64U;

@@ -21,6 +21,12 @@ __declspec(noinline) inline ECBase::ECString::~ECString()
 // constructors call it; the exe keeps this unit's copy.
 // FUNCTION: 0x004C0330 swprintf
 
+// Delimiter and console-key constants stored in ECString.obj's .rdata (GOG 0x00AF02B8..0x00AF02C3, 12 B),
+// immediately before L"%ld" (0x00AF02C4).
+extern const wchar_t g_consoleLineBreak[] = L"[";
+extern const wchar_t g_consolePromptDelim[] = L"]";
+extern const unsigned short DAT_00AF02C0 = 0x60;
+
 // FUNCTION: 0x004C0350
 bool WideEqualNoCase(const wchar_t *a, const wchar_t *b, unsigned count)
 {
@@ -83,9 +89,8 @@ float ECBase::ECString::WideToFloat() const
 // FUNCTION: 0x004C0A10
 unsigned long long ECBase::ECString::ToInt64()
 {
-    wchar_t *end = _Myptr() + _Mysize;
-    wchar_t *s = _Myptr();
-    return _wcstoui64(s, &end, 0);
+    wchar_t *end = (wchar_t *)(c_str() + size());
+    return _wcstoui64(c_str(), &end, 0);
 }
 
 // From src/Core/0x004C0A50_ECBase_ECString_EqualsNoCase.cpp
@@ -715,7 +720,7 @@ ECBase::ECString ECBase::operator+(const wchar_t *text, const ECBase::ECString &
 // FUNCTION: 0x004C36A0
 ECBase::ECString &ECBase::ECString::append(const ECString &other)
 {
-    BaseString::append(other, 0, (size_type)-1);
+    BaseString::append(other);
     return *this;
 }
 
@@ -724,7 +729,7 @@ ECBase::ECString &ECBase::ECString::append(const wchar_t *text)
 {
     if (!text)
         text = s_emptyChars;
-    BaseString::append(text, wcslen(text));
+    BaseString::append(text);
     return *this;
 }
 
