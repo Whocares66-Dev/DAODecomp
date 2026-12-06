@@ -68,8 +68,6 @@
 #include <new>
 #include "EC/RoomBoundsMap.h"
 
-extern const double DAT_00AFFF78;
-
 extern ECBase::ECString g_emptyString;
 
 int g_chunkTeleportLoading;
@@ -897,14 +895,14 @@ IAreaLayout::IAreaLayout()
 
 // From src/World/0x005C9EB0_IAreaLayout_GetRoomCount.cpp
 // FUNCTION: 0x005C9EB0
-int IAreaLayout::GetRoomCount()
+inline int IAreaLayout::GetRoomCount()
 {
     return rooms.count;
 }
 
 // From src/World/0x005C9EC0_IAreaLayout_IAreaLayout.cpp
 // FUNCTION: 0x005C9EC0
-IAreaLayout::~IAreaLayout()
+inline IAreaLayout::~IAreaLayout()
 {
     Clear();
 }
@@ -920,14 +918,14 @@ EC::ChunkManager::ChunkManager()
 }
 
 // FUNCTION: 0x005CA100
-void *EC::ChunkManager::GetLayoutChunk()
+inline void *EC::ChunkManager::GetLayoutChunk()
 {
     return layoutChunk;
 }
 
 // From src/World/0x005CA110_EC_ChunkManager_ChunkManager.cpp
 // FUNCTION: 0x005CA110
-EC::ChunkManager::~ChunkManager()
+inline EC::ChunkManager::~ChunkManager()
 {
     bool loaded = flag510;
     if (loaded)

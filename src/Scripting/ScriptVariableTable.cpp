@@ -46,32 +46,8 @@
 #include <new>
 #include "Multithreading/ScopedLock.h"
 #include "ECBase/ECDynArrayOps.h"
-#include "CAppearance.h"
-#include "CCCombatData.h"
-#include "CCCreature.h"
-#include "CCCreatureStats.h"
-#include "CCPlayer.h"
-#include "CClientExoApp.h"
-#include "CItem.h"
-#include "CCItem.h"
-#include "CommandParameterBlock.h"
-#include "CRules.h"
-#include "CooldownEntry.h"
-#include "CooldownManager.h"
-#include "CreatureAbilities.h"
-#include "EclipseGame.h"
-#include "Equipment.h"
-#include "GUI/GUILoading.h"
-#include "MessageRegistry.h"
-#include "OnlineFeatures.h"
-#include "QuickslotEntry.h"
-#include "SetFullScreenGUIMessage.h"
-#include "SlotItemLocation.h"
-#include "WorldMap.h"
 #include <intrin.h>
 #include <xmmintrin.h>
-#include "SmartData/Attribute.h"
-#include "CCParty.h"
 #include "CVirtualMachine.h"
 #include "ClientScriptCommand.h"
 
@@ -238,18 +214,7 @@ ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset);
 
 } // namespace Gff4
 
-// Out of line in the exe (the folded getter 0x0053CC40); its body is visible to
-// the unit, so the ability id stays in edi across the calls.
-template <>
-inline __declspec(noinline) CCCreatureStats *SmartData::Attribute<CCCreatureStats *,
-                                                                  SmartData::PointerMemberLookup>::Get() const throw()
-{
-    return this->value;
-}
-
 extern const int DAT_00B5940C;
-
-extern CRules *g_rules;
 
 template __declspec(noinline) void std::vector<ScriptVariable>::push_back(const ScriptVariable &value);
 

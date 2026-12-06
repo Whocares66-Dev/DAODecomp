@@ -5,8 +5,6 @@
 #include "EC/ChunkViewer.h"
 #include "EC/ChunkManager.h"
 #include "ILayoutPolicy.h"
-#include "CClientExoApp.h"
-#include "GameModeController.h"
 
 // FUNCTION: 0x005D3EB0
 void EC::ChunkViewer::DecideRoomState(void *layout, void *room, void *outState)

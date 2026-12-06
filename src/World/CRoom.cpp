@@ -47,8 +47,6 @@ bool CRoom::EnsurePoolId(int index)
     return true;
 }
 
-extern const float DAT_00AFFFAC;
-
 extern const float DAT_00B58750;
 
 extern CClientExoApp *g_clientExoApp;
@@ -173,7 +171,7 @@ void CRoom::StartDarknessFade(int seen, int immediate)
         local_8 = DAT_00B58750;
         break;
     }
-    float dur = DAT_00AFFFAC;
+    float dur = 0.7f;
     if (static_cast<unsigned char>(immediate) || (g_clientExoApp != 0 && g_clientExoApp->GetGameMode() == 9))
     {
         dur = 0.0f;
@@ -609,37 +607,37 @@ CRoom::~CRoom()
 }
 
 // FUNCTION: 0x005D33B0
-int IRoomLayout::GetState()
+inline int IRoomLayout::GetState()
 {
     return requestedState;
 }
 
 // FUNCTION: 0x005D33C0
-bool IRoomLayout::IsLoadPending()
+inline bool IRoomLayout::IsLoadPending()
 {
     return loadState == 0;
 }
 
 // FUNCTION: 0x005D33D0
-int CRoom::GetIndex()
+inline int CRoom::GetIndex()
 {
     return index;
 }
 
 // FUNCTION: 0x005D33E0
-float CRoom::GetDarknessLevel()
+inline float CRoom::GetDarknessLevel()
 {
     return darknessLevel;
 }
 
 // FUNCTION: 0x005D33F0
-int *CRoom::GetModelPlacements()
+inline int *CRoom::GetModelPlacements()
 {
     return reinterpret_cast<int *>(&modelPlacements);
 }
 
 // FUNCTION: 0x005D3400
-int CRoom::GetModelPlacementCount()
+inline int CRoom::GetModelPlacementCount()
 {
     return modelPlacements.count;
 }

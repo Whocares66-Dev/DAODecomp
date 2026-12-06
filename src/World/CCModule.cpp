@@ -1533,7 +1533,7 @@ CCModule::~CCModule()
 
 // From src/Game/0x006042C0_CGameObject_ReadFields.cpp
 // FUNCTION: 0x006042C0
-int CGameObject::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags)
+inline int CGameObject::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags)
 {
     return 1;
 }

@@ -32,7 +32,6 @@ bool IsLogSuppressed();
 #include "GameModeGUI.h"
 #include "GUI/GUIBookback.h"
 #include "GUI/GUIPaperdoll.h"
-#include "Math/Matrix4x4fArray.h"
 #include "GameModeController.h"
 #include "GameModeCutsceneData.h"
 #include "IGUISystem.h"

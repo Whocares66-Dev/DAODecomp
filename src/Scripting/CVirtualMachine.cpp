@@ -1308,7 +1308,11 @@ ScriptStackValue::~ScriptStackValue()
 }
 
 // The stack's destructor (a jump to Clear), emitted out of line.
-// FUNCTION: 0x00A2F7E0 CVirtualMachineStack::~CVirtualMachineStack
+// FUNCTION: 0x00A2F7E0
+CVirtualMachineStack::~CVirtualMachineStack()
+{
+    Clear();
+}
 
 // From src/Scripting/0x00A2F7F0_CVirtualMachineStack_CopyCell.cpp
 // FUNCTION: 0x00A2F7F0
