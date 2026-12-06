@@ -11,6 +11,16 @@ namespace OC3Ent
 namespace Face
 {
 
+template <> __forceinline FxArray<FxAnimGroup>::FxArray(unsigned int length)
+{
+    if (length == 0)
+        data = 0;
+    else
+        data = static_cast<FxAnimGroup *>(FxAlloc(length * sizeof(*data)));
+    capacity = length;
+    count = 0;
+}
+
 // The index of the named anim group: 0 the default group, 1..numGroups the
 // array, then the mounted list.
 __forceinline unsigned int FxActor::FindAnimGroupIndex(const FxName &name, unsigned int numGroups)
@@ -63,6 +73,28 @@ void __fastcall DestroyFxAnimGroup(FxAnimGroup *group)
 } // namespace Face
 } // namespace OC3Ent
 
+namespace OC3Ent
+{
+namespace Face
+{
+// FUNCTION: 0x00A0A120
+template <> void FxArray<FxAnimGroup>::Remove(unsigned int index)
+{
+    FxAnimGroup *current = data + index;
+    while (current != data + count - 1)
+    {
+        *current = current[1];
+        ++current;
+    }
+    --count;
+    FxAnimGroup *last = data + count;
+    if (last)
+        last->~FxAnimGroup();
+    memset(data + count, 0, sizeof(*last));
+}
+} // namespace Face
+} // namespace OC3Ent
+
 // FUNCTION: 0x00A0A1A0
 void OC3Ent::Face::FxAnimGroupNode::CopyConstruct(FxAnimGroupNode *dest, const FxAnimGroupNode &source)
 {
@@ -88,6 +120,19 @@ void FUN_00A0A210()
         if (FxActor::actorList)
             new (FxActor::actorList) FxList<FxActor *>;
     }
+}
+
+// FUNCTION: 0x00A0A240
+template <> void FxArray<FxAnimGroup>::Clear()
+{
+    FxAnimGroup *end = data + count;
+    for (FxAnimGroup *element = data; element != end; ++element)
+        if (element)
+            element->~FxAnimGroup();
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
 }
 
 // FUNCTION: 0x00A0A2A0
@@ -152,6 +197,51 @@ template <> void FxList<FxActorInstance *>::PushBack(FxActorInstance *const &val
     ++count;
 }
 
+// FUNCTION: 0x00A0A390
+template <> FxArchive &FxArray<FxAnimGroup>::Serialize(FxArchive &arc)
+{
+    if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
+    {
+        VersionSlot version;
+        version.raw = 0;
+        arc.operator<<(version.value);
+    }
+    unsigned int length = count;
+    arc.operator<<(length);
+    bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
+    if (saving)
+    {
+        for (unsigned int i = 0; i < length; ++i)
+            SerializeArrayElement(data + i, arc);
+    }
+    if (!saving)
+    {
+        FxArray pending(length);
+        if (length > 0)
+        {
+            FxAnimGroup *item = pending.data;
+            unsigned int i = 0;
+            do
+            {
+                ConstructAtFxAnimGroup(item);
+                item->Serialize(arc);
+                ++i;
+                ++item;
+            } while (i < length);
+        }
+        FxAnimGroup *oldData = data;
+        _WriteBarrier();
+        data = pending.data;
+        _WriteBarrier();
+        pending.data = oldData;
+        FxSwap(capacity, pending.capacity);
+        unsigned int oldCount = count;
+        count = length;
+        pending.count = oldCount;
+    }
+    return arc;
+}
+
 // FUNCTION: 0x00A0A4F0
 FxAnimGroupList::Iterator FxAnimGroupList::Insert(const FxAnimGroup &group, Iterator position)
 {
@@ -185,6 +275,8 @@ template <> void FxList<FxActor *>::RemoveAll()
         count = 0;
     }
 }
+
+// FUNCTION: 0x00A0A5F0 OC3Ent::Face::FxArray<OC3Ent::Face::FxAnimGroup>::~FxArray
 
 // FUNCTION: 0x00A0A600
 void FxActor::CompileFaceGraph()

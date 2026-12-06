@@ -82,6 +82,58 @@ FxBone::FxBone(const FxBone &other)
 {
 }
 
+void ConstructAtFxBone(FxBone *);
+
+// FUNCTION: 0x00A14C00
+template <> FxArray<FxBone>::~FxArray()
+{
+}
+
+// FUNCTION: 0x00A14C60
+template <> FxArchive &FxArray<FxBone>::Serialize(FxArchive &arc)
+{
+    if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
+    {
+        VersionSlot version;
+        version.raw = 0;
+        arc.operator<<(version.value);
+    }
+    unsigned int length = count;
+    arc.operator<<(length);
+    bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
+    if (saving)
+    {
+        for (unsigned int i = 0; i < length; ++i)
+            SerializeArrayElement(data + i, arc);
+    }
+    if (!saving)
+    {
+        FxArray pending(length);
+        if (length > 0)
+        {
+            FxBone *item = pending.data;
+            unsigned int i = 0;
+            do
+            {
+                ConstructAtFxBone(item);
+                item->Serialize(arc);
+                ++i;
+                ++item;
+            } while (i < length);
+        }
+        FxBone *oldData = data;
+        _WriteBarrier();
+        data = pending.data;
+        _WriteBarrier();
+        pending.data = oldData;
+        FxSwap(capacity, pending.capacity);
+        unsigned int oldCount = count;
+        count = length;
+        pending.count = oldCount;
+    }
+    return arc;
+}
+
 // Placed here so the only TU emitting FxBone::vftable and FxBone's scalar deleting
 // destructor COMDAT (0x00A14AE0) sees inline FxBone::~FxBone().
 // FUNCTION: 0x00A14DC0

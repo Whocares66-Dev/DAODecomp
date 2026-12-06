@@ -12,6 +12,11 @@ namespace OC3Ent
 namespace Face
 {
 
+template <>
+__forceinline FxArray<FxAnim::NamedValue>::FxArray(unsigned int reserve) : FxArrayStorage<FxAnim::NamedValue>(reserve)
+{
+}
+
 extern const double DAT_00B57368;
 
 FxClass *g_fxAnimClass;
@@ -42,6 +47,12 @@ FxArrayStorage<FxAnimCurve>::~FxArrayStorage()
     data = 0;
     count = 0;
     capacity = 0;
+}
+
+// FUNCTION: 0x00A0C740
+void ConstructAtFxAnimCurve(FxAnimCurve *curve)
+{
+    new (curve) FxAnimCurve;
 }
 
 // FUNCTION: 0x00A0C790
@@ -87,6 +98,12 @@ void FxAnim::FindBounds()
     }
 }
 
+// FUNCTION: 0x00A0C8B0
+void ConstructAtFxName(FxName *name)
+{
+    new (name) FxName;
+}
+
 // FUNCTION: 0x00A0C900
 void FxArchive::SerializePODArray(void *buf, unsigned int count)
 {
@@ -110,6 +127,29 @@ void FxArchive::SerializePODArray(void *buf, unsigned int count)
             ByteSwap32Array(buf, count);
         }
     }
+}
+
+static __forceinline void ClearAnimArray(FxArrayFields<FxAnim> &array)
+{
+    FxAnim *end = array.data + array.count;
+    for (FxAnim *element = array.data; element != end; ++element)
+        if (element)
+            element->~FxAnim();
+    FxFree(array.data, array.capacity * sizeof(*array.data));
+    array.data = 0;
+    array.count = 0;
+    array.capacity = 0;
+}
+
+FxArrayStorage<FxAnim>::~FxArrayStorage()
+{
+    ClearAnimArray(*this);
+}
+
+// FUNCTION: 0x00A0C980
+template <> void FxArray<FxAnim>::Clear()
+{
+    ClearAnimArray(*this);
 }
 
 // FUNCTION: 0x00A0C9E0
@@ -172,6 +212,15 @@ template <> inline FxArray<FxAnimCurve>::~FxArray()
 {
 }
 
+// FUNCTION: 0x00A0CBF0
+template <> void FxArray<FxClass *>::Clear()
+{
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
 // FUNCTION: 0x00A0CC20
 FxAnimGroup::~FxAnimGroup()
 {
@@ -184,11 +233,83 @@ FxAnimGroup::FxAnimGroup() : anims(0)
 
 // FUNCTION: 0x00A0CCD0 OC3Ent::Face::FxAnimGroup::`scalar deleting destructor'
 
+// FUNCTION: 0x00A0CCF0
+template <> void FxArray<FxAnim::NamedValue>::Clear()
+{
+    FxAnim::NamedValue *end = data + count;
+    for (FxAnim::NamedValue *element = data; element != end; ++element)
+        if (element)
+            element->name.~FxName();
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+// FUNCTION: 0x00A0CD40
+template <> FxArray<FxAnimBoneWeight>::FxArray(const FxArray &other) : FxArrayStorage<FxAnimBoneWeight>(&other)
+{
+    for (; count < other.count;)
+    {
+        const FxAnimBoneWeight *s = other.data + count;
+        FxAnimBoneWeight *d = data + count;
+        new (d) FxAnimBoneWeight(*s);
+        ++count;
+    }
+}
+
+static __forceinline void SerializeBoneWeight(FxArchive &archive, FxAnim::NamedValue &bone)
+{
+    archive.SerializeClassVersion("FxAnimBoneWeight", 1, 0);
+    (archive << bone.name).operator<<(bone.value);
+}
+
+// FUNCTION: 0x00A0CE00
+template <> FxArchive &FxArray<FxAnim::NamedValue>::Serialize(FxArchive &archive)
+{
+    if (archive.GetArchiveVersion() < 1700 && archive.IsLoading())
+    {
+        VersionSlot version;
+        version.raw = 0;
+        archive.operator<<(version.value);
+    }
+    unsigned int length = count;
+    archive.operator<<(length);
+    bool saving = archive.mode == 4 || archive.mode == 2 || archive.mode == 3;
+    if (saving)
+    {
+        for (unsigned int i = 0; i < length; ++i)
+            SerializeBoneWeight(archive, data[i]);
+    }
+    if (!saving)
+    {
+        FxArray pending(length);
+        for (unsigned int i = 0; i < length; ++i)
+        {
+            FxAnim::NamedValue *current = pending.data + i;
+            ConstructAtFxName(&current->name);
+            SerializeBoneWeight(archive, *current);
+        }
+        FxAnim::NamedValue *oldData = data;
+        _WriteBarrier();
+        data = pending.data;
+        _WriteBarrier();
+        pending.data = oldData;
+        FxSwap(capacity, pending.capacity);
+        unsigned int oldCount = count;
+        count = length;
+        pending.count = oldCount;
+    }
+    return archive;
+}
+
 // FUNCTION: 0x00A0CFA0
 FxObject *FUN_00A0CFA0()
 {
     return new FxAnimGroup;
 }
+
+// FUNCTION: 0x00A0D010 OC3Ent::Face::FxArray<OC3Ent::Face::FxAnimBoneWeight>::~FxArray
 
 // FUNCTION: 0x00A0D020
 FxAnim::FxAnim(const FxAnim &other)
@@ -397,6 +518,28 @@ void FxAnim::Serialize(FxArchive &archive)
     }
 }
 
+// FUNCTION: 0x00A0D6C0
+template <> FxArray<FxAnim>::FxArray(const FxArray &other) : FxArrayStorage<FxAnim>(&other)
+{
+    while (count < other.count)
+    {
+        const FxAnim *source = other.data + count;
+        FxAnim *destination = data + count;
+        ::new (destination) FxAnim(*source);
+        ++count;
+    }
+}
+
+// FUNCTION: 0x00A0D770
+template <> FxArray<FxAnim> &FxArray<FxAnim>::operator=(const FxArray &other)
+{
+    FxArray replacement(other);
+    FxSwap(data, replacement.data);
+    FxSwap(capacity, replacement.capacity);
+    FxSwap(count, replacement.count);
+    return *this;
+}
+
 // FUNCTION: 0x00A0D7C0
 void ConstructAtFxAnim(FxAnim *object)
 {
@@ -432,6 +575,51 @@ FxAnimGroup &FxAnimGroup::operator=(const FxAnimGroup &other)
         anims = other.anims;
     }
     return *this;
+}
+
+// FUNCTION: 0x00A0D9B0
+template <> FxArchive &FxArray<FxAnim>::Serialize(FxArchive &arc)
+{
+    if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
+    {
+        VersionSlot version;
+        version.raw = 0;
+        arc.operator<<(version.value);
+    }
+    unsigned int length = count;
+    arc.operator<<(length);
+    bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
+    if (saving)
+    {
+        for (unsigned int i = 0; i < length; ++i)
+            SerializeArrayElement(data + i, arc);
+    }
+    if (!saving)
+    {
+        FxArray pending(length);
+        if (length > 0)
+        {
+            FxAnim *item = pending.data;
+            unsigned int i = 0;
+            do
+            {
+                ConstructAtFxAnim(item);
+                item->Serialize(arc);
+                ++i;
+                ++item;
+            } while (i < length);
+        }
+        FxAnim *oldData = data;
+        _WriteBarrier();
+        data = pending.data;
+        _WriteBarrier();
+        pending.data = oldData;
+        FxSwap(capacity, pending.capacity);
+        unsigned int oldCount = count;
+        count = length;
+        pending.count = oldCount;
+    }
+    return arc;
 }
 
 // FUNCTION: 0x00A0DB10

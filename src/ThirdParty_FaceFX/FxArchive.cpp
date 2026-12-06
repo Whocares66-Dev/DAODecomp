@@ -7,6 +7,8 @@
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 #pragma hdrstop
 
+bool FUN_00A08D30(OC3Ent::Face::FxString &lhs, OC3Ent::Face::FxString &rhs);
+
 namespace OC3Ent
 {
 namespace Face
@@ -458,6 +460,55 @@ FxArchive &FxArchive::operator<<(float &value)
     return *this;
 }
 
+// FUNCTION: 0x00A0E430
+template <> void FxArray<FxClass *>::PushBack(FxClass *const &value)
+{
+    if (count >= capacity)
+    {
+        struct Growth
+        {
+            FxClass **data;
+            unsigned int capacity, count;
+        } temp;
+        if (capacity == 0)
+            temp.capacity = 1;
+        else
+        {
+            temp.capacity = capacity * 2;
+            if (!temp.capacity)
+            {
+                temp.data = 0;
+                goto copyElements;
+            }
+        }
+        temp.data = (FxClass **)FxAlloc(temp.capacity * 4);
+    copyElements:
+        temp.count = 0;
+        for (; temp.count < count; ++temp.count)
+        {
+            FxClass **dest = temp.data + temp.count;
+            if (dest)
+                *dest = data[temp.count];
+        }
+        FxClass **dest = temp.data + temp.count;
+        if (dest)
+            *dest = value;
+        FxClass **old = data;
+        data = temp.data;
+        unsigned oldCapacity = capacity;
+        (volatile unsigned &)capacity = temp.capacity;
+        (volatile unsigned &)count = temp.count + 1;
+        FxFree(old, oldCapacity * 4);
+    }
+    else
+    {
+        FxClass **p = data + count;
+        if (p)
+            *p = value;
+        ++count;
+    }
+}
+
 // FUNCTION: 0x00A0E4D0
 FxArchive::NameEntry::NameEntry()
 {
@@ -571,6 +622,12 @@ void FxArchive::DiscardObjects(bool destroy)
     FxFree(data, capacity * sizeof(*data));
 }
 
+// FUNCTION: 0x00A0E920
+void ConstructArchiveNameEntry(FxArchive::NameEntry *destination, const FxArchive::NameEntry &source)
+{
+    new (destination) FxArchive::NameEntry(source);
+}
+
 // FUNCTION: 0x00A0E970
 void ConstructClassVersion(FxArchive::ClassVersion *destination, const FxArchive::ClassVersion *source)
 {
@@ -584,6 +641,24 @@ static __forceinline void ReadNameVersion(FxArchive &archive, VersionSlot &slot)
         slot.raw = 0;
         archive.operator<<(slot.value);
     }
+}
+
+// FUNCTION: 0x00A0E9D0
+template <> int FxArray<FxArchive::NameEntry>::FindText(FxString &value)
+{
+    unsigned int length = count;
+    unsigned int index = 0;
+    if (length > 0)
+    {
+        do
+        {
+            FxArchive::NameEntry &entry = data[index];
+            if (FUN_00A08D30(entry.text, value))
+                return index;
+            ++index;
+        } while (index < length);
+    }
+    return -1;
 }
 
 // FUNCTION: 0x00A0EA20

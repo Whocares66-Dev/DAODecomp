@@ -12,6 +12,16 @@ namespace OC3Ent
 namespace Face
 {
 
+template <> __forceinline FxArray<FxChannelNodeState>::FxArray(unsigned int length)
+{
+    capacity = length;
+    if (length == 0)
+        data = 0;
+    else
+        data = static_cast<FxChannelNodeState *>(FxAlloc(length * sizeof(*data)));
+    count = 0;
+}
+
 FxClass *g_fxActorInstanceClass;
 extern FxClass *g_fxNamedObjectClass;
 
@@ -312,6 +322,58 @@ int FxActorInstance::Tick(double time, float position)
             graph->Update((float)time, &channels, &isNoWorkFrame);
     }
     return result;
+}
+
+// FUNCTION: 0x00A0BE50
+template <> void FxArray<FxChannelNodeState>::Reserve(unsigned int newCapacity)
+{
+    if (newCapacity > capacity)
+    {
+        FxArray pending(newCapacity);
+        for (; pending.count < count; ++pending.count)
+        {
+            const FxChannelNodeState *source = static_cast<FxChannelNodeState *volatile &>(data) + pending.count;
+            FxChannelNodeState *destination = pending.data + pending.count;
+            new (destination) FxChannelNodeState(*source);
+        }
+        FxSwap(data, pending.data);
+        FxSwap(capacity, pending.capacity);
+        FxSwap(count, pending.count);
+    }
+}
+
+// FUNCTION: 0x00A0BED0
+template <> void FxArray<FxChannelNodeState>::PushBack(const FxChannelNodeState &item)
+{
+    if (count >= capacity)
+    {
+        FxArray replacement(capacity == 0 ? 1 : capacity * 2);
+        for (; replacement.count < count; ++replacement.count)
+        {
+            const FxChannelNodeState *source = static_cast<FxChannelNodeState *volatile &>(data) + replacement.count;
+            FxChannelNodeState *destination = replacement.data + replacement.count;
+            new (destination) FxChannelNodeState(*source);
+        }
+        new (replacement.data + replacement.count) FxChannelNodeState(item);
+        ++replacement.count;
+        FxSwap(data, replacement.data);
+        FxSwap(capacity, replacement.capacity);
+        FxSwap(count, replacement.count);
+    }
+    else
+    {
+        new (data + count) FxChannelNodeState(item);
+        ++count;
+    }
+}
+
+// FUNCTION: 0x00A0BF90
+template <> void FxArray<FxChannelNodeState>::Clear()
+{
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
 }
 
 // FUNCTION: 0x00A0BFC0

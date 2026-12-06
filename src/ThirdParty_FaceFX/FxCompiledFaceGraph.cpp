@@ -7,6 +7,7 @@
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 #include "OC3Ent/Face/FxString.h"
 #include "OC3Ent/Face/FxFaceGraphNode.h"
+#include "OC3Ent/Face/FxUnknown_00A09060.h"
 #include <new>
 #include <math.h>
 #include <string.h>
@@ -22,38 +23,6 @@ template <> __forceinline FxArray<FxFaceGraphNode *>::~FxArray()
     data = 0;
     count = 0;
     capacity = 0;
-}
-
-template <class T> static __forceinline void ReserveWordArray(FxArray<T> &array, unsigned length)
-{
-    if (length > array.capacity)
-    {
-        struct
-        {
-            T *storage;
-            unsigned copied;
-        } copy;
-        T *&storage = copy.storage;
-        if (!length)
-            storage = 0;
-        else
-            storage = static_cast<T *>(FxAlloc(length * sizeof(*storage)));
-        unsigned &i = copy.copied;
-        i = 0;
-        for (; i < array.count; ++i)
-        {
-            T *destination = storage + i;
-            if (destination)
-                *destination = array.data[i];
-        }
-        T *oldData = array.data;
-        array.data = storage;
-        unsigned oldCapacity = array.capacity;
-        array.capacity = length;
-        _ReadWriteBarrier();
-        array.count = i;
-        FxFree(oldData, oldCapacity * sizeof(*storage));
-    }
 }
 
 template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::Reserve(unsigned length)
@@ -104,6 +73,71 @@ template <> __forceinline FxArray<float>::~FxArray()
 }
 
 extern const FxCompiledNodeType g_fxCompiledNodeTypes[9];
+
+template <class T> static __forceinline void ConstructInline(T *destination, const T &source)
+{
+    new (destination) T(&source);
+}
+
+template <> __forceinline FxArray<FxUnknown_00A09060::Entry>::FxArray(unsigned length)
+{
+    if (length == 0)
+        data = 0;
+    else
+        data = static_cast<FxUnknown_00A09060::Entry *>(FxAlloc(length * sizeof(*data)));
+    capacity = length;
+    count = 0;
+}
+
+template <> __forceinline FxArray<FxUnknown_00A09060::Entry>::~FxArray()
+{
+    FxArray<FxUnknown_00A09060::Entry>::DestroyRange16(data, data + count);
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+void ConstructInternedNameEntry(FxUnknown_00A09060::Entry *storage, const FxUnknown_00A09060::Entry *source);
+
+static __forceinline void PushBackHashEntry(FxArray<FxUnknown_00A09060::Entry> &array,
+                                            const FxUnknown_00A09060::Entry &entry)
+{
+    if (array.count >= array.capacity)
+    {
+        unsigned length = array.capacity == 0 ? 1 : array.capacity * 2;
+        FxArray<FxUnknown_00A09060::Entry> replacement(length);
+        while (replacement.count < array.count)
+        {
+            ConstructInline(replacement.data + replacement.count, array.data[replacement.count]);
+            ++replacement.count;
+        }
+        ConstructInternedNameEntry(replacement.data + replacement.count, &entry);
+        ++replacement.count;
+        FxSwap(array.data, replacement.data);
+        FxSwap(array.capacity, replacement.capacity);
+        FxSwap(array.count, replacement.count);
+    }
+    else
+    {
+        ConstructInternedNameEntry(array.data + array.count, &entry);
+        ++array.count;
+    }
+}
+
+// Folded with FxArray<FxUnknown_00A09060::Entry>::PushBack at 0x00A15D40.
+void FxCompiledHashBucket::PushBack(const FxCompiledHashEntry &entry)
+{
+    PushBackHashEntry(*reinterpret_cast<FxArray<FxUnknown_00A09060::Entry> *>(this),
+                      *reinterpret_cast<const FxUnknown_00A09060::Entry *>(&entry));
+}
+
+// Folded with FxArray<FxUnknown_00A09060::Entry>::PushBack at 0x00A15D40.
+template <> __declspec(noalias) void FxArray<FxFaceGraphNodeHashEntry>::PushBack(const FxFaceGraphNodeHashEntry &entry)
+{
+    PushBackHashEntry(*reinterpret_cast<FxArray<FxUnknown_00A09060::Entry> *>(this),
+                      *reinterpret_cast<const FxUnknown_00A09060::Entry *>(&entry));
+}
 
 // Inserts a string and value into a hash bucket unless it is already present.
 // Folded with FxFaceGraphNodeHash::Insert at 0x00A16010.
@@ -433,6 +467,20 @@ void FxCompiledFaceGraph::Update(float time, FxArray<FxChannelNodeState> *states
     *updated = true;
 }
 
+// FUNCTION: 0x00A1A7D0
+template <>
+FxArray<FxFaceGraphNodeUserProperty>::FxArray(const FxArray &other)
+    : FxArrayStorage<FxFaceGraphNodeUserProperty>(&other)
+{
+    while (count < other.count)
+    {
+        const FxFaceGraphNodeUserProperty *source = other.data + count;
+        FxFaceGraphNodeUserProperty *destination = data + count;
+        ::new (destination) FxFaceGraphNodeUserProperty(*source);
+        ++count;
+    }
+}
+
 // FUNCTION: 0x00A1A880
 FxArchive &FUN_00A1A880(FxArchive &archive, FxCompiledFaceGraphLink &link)
 {
@@ -517,6 +565,14 @@ void FUN_00A1AAB0(FxCompiledFaceGraphLink *storage)
     new (storage) FxCompiledFaceGraphLink;
 }
 
+// FUNCTION: 0x00A1AB10
+void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end)
+{
+    for (; first != end; ++first)
+        if (first)
+            first->~ClassVersion();
+}
+
 // FUNCTION: 0x00A1AB50
 int FxCompiledFaceGraph::FindNodeIndex(FxName &name)
 {
@@ -557,6 +613,79 @@ template <> void FxArray<FxCompiledFaceGraphLink>::Reserve(unsigned int length)
         FxSwap(capacity, replacement.capacity);
         FxSwap(count, replacement.count);
     }
+}
+
+// FUNCTION: 0x00A1ACD0
+template <> void FxArray<FxCompiledFaceGraphLink>::PushBack(const FxCompiledFaceGraphLink &value)
+{
+    if (count >= capacity)
+    {
+        unsigned length;
+        if (!capacity)
+            length = 1;
+        else
+            length = capacity * 2;
+        FxArrayStorage<FxCompiledFaceGraphLink> replacement(length);
+        while (replacement.count < count)
+        {
+            const FxCompiledFaceGraphLink *source = data + replacement.count;
+            FxCompiledFaceGraphLink *destination = replacement.data + replacement.count;
+            new (destination) FxCompiledFaceGraphLink(*source);
+            ++replacement.count;
+        }
+        FUN_00A1AA50(replacement.data + replacement.count, &value);
+        // Keep the capacity reload ahead of the pointer store.
+        FxCompiledFaceGraphLink *oldData = data;
+        _ReadWriteBarrier();
+        data = replacement.data;
+        replacement.data = oldData;
+        unsigned oldCapacity = capacity;
+        capacity = replacement.capacity;
+        replacement.capacity = oldCapacity;
+        _ReadWriteBarrier();
+        unsigned oldCount = count;
+        count = replacement.count + 1;
+        replacement.count = oldCount;
+    }
+    else
+    {
+        FUN_00A1AA50(data + count, &value);
+        ++count;
+    }
+}
+
+// FUNCTION: 0x00A1AE20
+template <> FxArchive &FxArray<FxCompiledFaceGraphLink>::Serialize(FxArchive &archive)
+{
+    if (archive.GetArchiveVersion() < 1700 && archive.IsLoading())
+    {
+        VersionSlot version;
+        version.raw = 0;
+        archive.operator<<(version.value);
+    }
+    unsigned int length = count;
+    archive.operator<<(length);
+    bool saving = archive.mode == 4 || archive.mode == 2 || archive.mode == 3;
+    if (saving)
+    {
+        for (unsigned i = 0; i < length; ++i)
+            FUN_00A1A880(archive, data[i]);
+    }
+    else
+    {
+        typedef FxArrayStorage<FxCompiledFaceGraphLink> Storage;
+        Storage pending(length, Storage::storeImmediately);
+        for (unsigned i = 0; i < length; ++i)
+        {
+            FUN_00A1AAB0(pending.data + i);
+            FUN_00A1A880(archive, pending.data[i]);
+        }
+        pending.count = length;
+        FxSwap(data, pending.data);
+        FxSwap(capacity, pending.capacity);
+        FxSwap(count, pending.count);
+    }
+    return archive;
 }
 
 // FUNCTION: 0x00A1AF90
@@ -613,6 +742,29 @@ FxArchive &FxCompiledFaceGraphHash::Serialize(FxArchive &archive)
         hits = 0;
     }
     return *ar;
+}
+
+// FUNCTION: 0x00A1B180
+template <>
+FxArray<FxCompiledFaceGraphLink>::FxArray(const FxArray &other) : FxArrayStorage<FxCompiledFaceGraphLink>(other.count)
+{
+    while (count < other.count)
+    {
+        const FxCompiledFaceGraphLink *source = other.data + count;
+        FxCompiledFaceGraphLink *destination = data + count;
+        new (destination) FxCompiledFaceGraphLink(*source);
+        ++count;
+    }
+}
+
+// FUNCTION: 0x00A1B250
+template <> void FxArray<FxCompiledFaceGraphLink>::Clear()
+{
+    FUN_00A1AB80(data, data + count);
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
 }
 
 // FUNCTION: 0x00A1B290
@@ -765,6 +917,124 @@ void FUN_00A1B970(FxCompiledFaceGraphNode *destination, const FxCompiledFaceGrap
 void FUN_00A1B9C0(FxCompiledFaceGraphNode *storage)
 {
     new (storage) FxCompiledFaceGraphNode;
+}
+
+template <> __forceinline FxArray<FxCompiledFaceGraphNode>::FxArray(unsigned int length)
+{
+    if (length == 0)
+        data = 0;
+    else
+        data = static_cast<FxCompiledFaceGraphNode *>(FxAlloc(length * sizeof(*data)));
+    capacity = length;
+    count = 0;
+}
+
+// FUNCTION: 0x00A1BA10
+template <> FxArray<FxCompiledFaceGraphNode>::~FxArray()
+{
+    FxCompiledFaceGraphNode *node = data;
+    FxCompiledFaceGraphNode *end = node + count;
+    while (node != end)
+    {
+        if (node)
+            node->~FxCompiledFaceGraphNode();
+        ++node;
+    }
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+// FUNCTION: 0x00A1BA70
+template <> void FxArray<FxCompiledFaceGraphNode>::Reserve(unsigned n)
+{
+    if (n > capacity)
+    {
+        FxArray temp(n);
+        while (temp.count < count)
+        {
+            const FxCompiledFaceGraphNode *source = data + temp.count;
+            FxCompiledFaceGraphNode *destination = temp.data + temp.count;
+            new (destination) FxCompiledFaceGraphNode(*source);
+            ++temp.count;
+        }
+        FxSwap(data, temp.data);
+        FxSwap(capacity, temp.capacity);
+        FxSwap(count, temp.count);
+    }
+}
+
+// FUNCTION: 0x00A1BB60
+template <> void FxArray<FxCompiledFaceGraphNode>::PushBack(const FxCompiledFaceGraphNode &value)
+{
+    if (count >= capacity)
+    {
+        unsigned newCapacity = capacity == 0 ? 1 : capacity * 2;
+        FxArray temp(newCapacity);
+        while (temp.count < count)
+        {
+            const FxCompiledFaceGraphNode *source = data + temp.count;
+            FxCompiledFaceGraphNode *destination = temp.data + temp.count;
+            new (destination) FxCompiledFaceGraphNode(*source);
+            ++temp.count;
+        }
+        FUN_00A1B970(temp.data + temp.count, value);
+        ++temp.count;
+        FxSwap(data, temp.data);
+        FxSwap(capacity, temp.capacity);
+        FxSwap(count, temp.count);
+    }
+    else
+    {
+        FUN_00A1B970(data + count, value);
+        ++count;
+    }
+}
+
+// FUNCTION: 0x00A1BCA0
+template <> FxArchive &FxArray<FxCompiledFaceGraphNode>::Serialize(FxArchive &ar)
+{
+    if (ar.GetArchiveVersion() < 1700 && (ar.mode == 0 || ar.mode == 1))
+    {
+        VersionSlot version;
+        version.raw = 0;
+        ar.operator<<(version.value);
+    }
+    unsigned length = count;
+    ar.operator<<(length);
+    bool saving = ar.mode == 4 || ar.mode == 2 || ar.mode == 3;
+    if (saving)
+    {
+        for (unsigned i = 0; i < length; ++i)
+            FUN_00A1B870(ar, data[i]);
+    }
+    if (!saving)
+    {
+        FxArray tmp(length);
+        if (length > 0)
+        {
+            FxCompiledFaceGraphNode *key = tmp.data;
+            unsigned i = 0;
+            do
+            {
+                FUN_00A1B9C0(key);
+                FUN_00A1B870(ar, *key);
+                ++i;
+                ++key;
+            } while (i < length);
+        }
+        FxCompiledFaceGraphNode *oldData = data;
+        _WriteBarrier();
+        data = tmp.data;
+        _WriteBarrier();
+        tmp.data = oldData;
+        FxSwap(capacity, tmp.capacity);
+        unsigned oldCount = count;
+        count = length;
+        tmp.count = oldCount;
+    }
+    return ar;
 }
 
 // FUNCTION: 0x00A1BE00
