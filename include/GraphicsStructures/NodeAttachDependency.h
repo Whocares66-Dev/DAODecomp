@@ -1,9 +1,10 @@
 #pragma once
-#include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/Dependency.h"
 
 namespace GraphicsStructures
 {
+class ObjectNode;
+
 // vftable 0x00AF837C, 0x30 bytes (GetMemoryFootprint 0x00568D10 counts 0x30).
 class NodeAttachDependency : public Dependency
 {
