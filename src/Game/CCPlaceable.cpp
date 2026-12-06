@@ -80,6 +80,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "FixedArray.h"
+#include "ECMemory/ECMemory.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/StructReader.h"
@@ -1071,6 +1072,17 @@ inline __declspec(noinline) Messages::ClassInfo *CCPlaceable::StaticClassInfo()
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
 
+// FUNCTION: 0x0074BF00
+template <> FixedArray<Math::Vector4f>::FixedArray(unsigned int size)
+{
+    data = 0;
+    count = size;
+    if (size > 0)
+    {
+        data = new Vector3f[size];
+    }
+}
+
 // FUNCTION: 0x0074BFB0
 int CCPlaceable::LoadTemplate(ResRef *resref, bool flag, void *tag)
 {
@@ -1513,6 +1525,21 @@ bool CCPlaceable::SetCollisionBlocking(bool blocking)
         return false;
     ApplyMask(w, blocking ? *(volatile int *)&collisionMask : 1);
     return false;
+}
+
+// FUNCTION: 0x0074D470
+template <> void FixedArray<Pathfinding::AreaGridEntry *>::DeleteElements()
+{
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        Pathfinding::AreaGridEntry *e = Data()[i];
+        if (e != 0)
+        {
+            e->~AreaGridEntry();
+            ECMemory::Free(e);
+        }
+        Data()[i] = 0;
+    }
 }
 
 // FUNCTION: 0x0074D580
@@ -3145,6 +3172,9 @@ unsigned int CCPlaceable::GetOwnerId()
 {
     return CGameObject_data.Get();
 }
+
+// FUNCTION: 0x00750FD0 FixedArray<void *>::Copy
+// FUNCTION: 0x00751040 FixedArray<void *>::FixedArray
 
 // FUNCTION: 0x007510D0
 ItemLocation *CCPlaceable::GetItemLocation()

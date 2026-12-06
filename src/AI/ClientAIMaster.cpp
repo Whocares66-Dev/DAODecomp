@@ -44,6 +44,10 @@ void ClientAIMaster::DiscardDelayedPayload(int kind, void *payload)
     }
 }
 
+// The queue uses the standard list's out-of-line sentinel allocation.
+// FUNCTION: 0x006499B0 std::list<void *>::_Buynode
+template __declspec(noinline) std::list<void *>::_Nodeptr std::list<void *>::_Buynode();
+
 // FUNCTION: 0x006499D0
 int ClientAIMaster::IsFrontEventDue(int day, int time)
 {

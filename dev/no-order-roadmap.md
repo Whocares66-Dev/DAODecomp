@@ -1185,3 +1185,62 @@ cache-poisoned objects rebuilt; `no_order_audit.py --strategies smart_non_stray`
 The global runs>=16 and in_order changes are outside these objects (each object's own counts move by a few): the
 fold survivors the link keeps change with the object set, as in sections 9-15. The merged ScriptCommand unit emits in
 more VC8 passes (in-file OOB +38), as the GUI merges did.
+
+## 25. Progress: Game / World / AI units and emit helpers (w23-tu-gameworld, 2026-12-05)
+
+Moved, each function 0 bytes differ in its new unit (daocheck of every touched file), pure link without `/FORCE`
+SUCCESS, measuring link 0 differ / 0 LNK4006:
+
+- CCCreature object `0x0069E480..0x006C21C0`: `StringHandlePair` (5, `Core/StringHandlePair.cpp` deleted),
+  `CreaturePoolRef::Ensure`, `EffectGUIInfo::SyncFromEffect` + `CWalkHitInfo::CWalkHitInfo` (`GUI/EffectGUIInfo.cpp`
+  deleted), SyncAlign's four (`Animation/SyncAlign.cpp` deleted, `SyncAlign::s_dwarfOffset` with them),
+  `~CollisionOutputParameter` 0x0069F740 and `~PartLookAtController` 0x0069FC90 as name-only annotations (the unit
+  emits them: CWalkHitInfo's constructor emits the base vftable; the unwind code calls the other), so their
+  `dao_emit` wrappers and `Core/CollisionOutputParameter.cpp` are gone.
+- CCArea pathing object: `RandomSymmetric` 0x0073D540 (with its seed) and `CCObject::RequestPath` 0x0073EA80 (with
+  `g_requestPathStepScale`) into `World/CCAreaPathing.cpp`; `Game/FreeFunctions.cpp`, `Game/CCObjectPath.cpp` deleted.
+- CreatureAbilities object: `GuiAbilityRecords::Find`/`FindPrereqRoot` (`GUI/GuiAbilityRecords.cpp` deleted),
+  `DeletingMap<unsigned,Ability*>::DeleteAll` 0x0062B530 (name-only: `AbilityChains::Clear` calls it;
+  `Core/DeletingMap.cpp` deleted), `DestroyerHelper<AbilityInstance>::Destroy` 0x0062A100 and
+  `Destroyer::AddAbilityInstance` 0x0062CF10 (`Core/DestroyerHelper.cpp` deleted).
+- `MovementPath::IsGoalFarFromCameraFocus` 0x007C4B80 into `Game/AI.cpp` (object `0x007C4970..0x007C4C30`).
+- `Vector3::IsZeroXYZ` 0x0062EA50 opens CCParty's unit; `Core/GraphicsVectorArray.cpp` merged into `CDataArrays.cpp`
+  (its `/Z7` was not needed; CDataArrays already held an unannotated `PushBack<PointUA4f>` copy); FormPackage's four and
+  `s_slots` into `Resources/SpellRimSlots.cpp` after `KeyedEntryList::s_entries` (initializer order);
+  `Core/ECStaticArray.cpp` and `FixedArray<void*>` Copy/copy-ctor into `CCPlaceable.cpp`,
+  `FixedArray<unsigned>::Resize` 0x007CB2F0 into `MeleeRing.cpp`, `list<void*>::_Buynode` 0x006499B0 into
+  `ClientAIMaster.cpp`.
+
+Emit helpers removed in src/Game, src/World, src/AI (25 wrappers / member-pointer globals): every function they stood
+for is still emitted by its unit's own code, or the real cause is in the source now (`0x005D0AB0` is
+`Map<int,int>::FindValue`, which `GetRoomIdOfCell` calls; CCArea instantiates the generic `Map<int,TeamMap*>::FindValue`
+instead of declaring a body-less specialization; the pointer `Attribute<T*>::GetText` copies in
+`CCCreatureTextHelpers.cpp` were duplicates of `Data/Attribute.cpp`'s, and the annotated survivor 0x006BFB00 is a plain
+specialization). Three stay, marked: `dao_emit_Plots_comdats`, `dao_emit_ArrivalPoint_dtor`,
+`dao_emit_LocString_copy`. Their functions are also defined inline in `PlotManager.cpp`, `CCModule.cpp` and
+`AttributeMemberLookup.cpp` (as plain definitions they are LNK2005 in the pure link, which the measuring link does not
+catch): the original headers had them inline, and the caller that emitted the out-of-line copy in each object is not
+known yet.
+
+Not done (evidence): `vector<Elem8>::operator=` 0x004E7DE0 is `ECDynArray<ScriptVariableNames::Member>::operator=`,
+called from `_Copy_opt`/`_Copy_backward_opt`/`fill<Slot*>` (0x004E7E00, 0x004E7E40, 0x004E8200) of
+`vector<ScriptVariableNames::Slot>`; neither `NameEntryPool.cpp` nor `ScriptVariableNames.cpp` instantiates those (the
+NameEntryPool and ScriptVariableNames objects are probably one unit: the `ECDynArray<Slot>` chain 0x004E7AD0..0x004E7EF0
+sits between them). `CCCreatureStats` + `CooldownEntry` still lose 11 functions merged. ECListTraversal's
+`GetPrev`/`GetNext_0xC<Command*>` and `ECList<unsigned>::front` need `ECList.h` to carry the bodies (users declare body-less
+`__declspec(noalias)` specializations). `ChunkPoolRecord8.cpp` (CCCreature's) carries its own body-less `std::vector`
+declarations, which would change CCCreature's code.
+
+| Metric (`smart_non_stray`, libobjs of `claude/addr-parity`) | base `1912ca6f90` | after `587cdbd2d8` |
+|---|---:|---:|
+| exact VAs (accidental) | 10 (5) | 40 (36) |
+| in_order / runs>=16 / combined runs>=16 | 17,779 / 4,363 / 5,709 | 17,792 / 4,399 / 5,705 |
+| misplaced_rank / stray / multi_tu (non-primary fns) | 1,356 / 157 / 232 (1,275) | 1,193 / 155 / 231 (1,269) |
+| split_fragment TUs / in-file OOB (vc8 wave) | 155 / 5,244 (4,952) | 147 / 5,252 (4,952) |
+| leading COMDATs | 126 / 12,016 B | 144 / 12,464 B |
+| exact prefix from 0x00401000 | 10 fns / 384 B | 7 fns / 192 B (ICF survivor at 0x004010C0, §10: a link-wide tie-break that moves with the object count) |
+
+pure link SUCCESS, measuring link 25,236 identical / 17 equivalent / 0 differ, LNK4006 0. name_splits 2 against baseline
+1: the extra one is `ECDynArray<Pathfinding::Waypoint>::s_default` / `ECDynArray<Vector3>::s_default` at 0x00C4C0C4
+(`AI/Path.cpp`, `Core/ECDynArray_Pathfinding.cpp`). It is already in the `claude/w23-tu-coreapp` measurement, and both
+the old and the new `Path.cpp` bind it.

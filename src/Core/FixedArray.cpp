@@ -33,39 +33,3 @@ template <> void FixedArray<float>::Resize(unsigned int count)
         Free();
     }
 }
-
-template <> void FixedArray<unsigned int>::Resize(unsigned int count);
-
-// FUNCTION: 0x00750FD0 FixedArray<void *>::Copy
-template void FixedArray<void *>::Copy(const FixedArray &source, unsigned int count);
-
-// FUNCTION: 0x00751040 FixedArray<void *>::FixedArray
-template FixedArray<void *>::FixedArray(const FixedArray &other);
-
-// FUNCTION: 0x007CB2F0
-template <> void FixedArray<unsigned int>::Resize(unsigned int count)
-{
-    if (count > 0)
-    {
-        unsigned int *dst = new unsigned int[count]();
-        unsigned int n = this->count;
-        if (count < this->count)
-            n = count;
-        unsigned int i = 0;
-        if (n > 0)
-        {
-            do
-            {
-                dst[i] = Data()[i];
-                ++i;
-            } while (i < n);
-        }
-        ::operator delete(data);
-        data = dst;
-        this->count = count;
-    }
-    else
-    {
-        Free();
-    }
-}
