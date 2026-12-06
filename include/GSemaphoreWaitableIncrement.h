@@ -11,11 +11,8 @@ class GSemaphoreWaitableIncrement : public GWaitable, public GAcquireInterface
     GSemaphoreWaitableIncrement(GSemaphore *psemaphore, SInt count) throw(); // 0x004179D0
     virtual ~GSemaphoreWaitableIncrement() throw();                          // 0x00417A20
 
-    virtual bool IsSignaled() const;                 // 0x00417260
-    virtual GAcquireInterface *GetAcquireInterface() // folded into 0x00417280
-    {
-        return this;
-    }
+    virtual bool IsSignaled() const;                  // 0x00417260
+    virtual GAcquireInterface *GetAcquireInterface(); // folded into 0x00417280
 
     virtual bool CanAcquire();       // 0x00417210
     virtual bool TryAcquire();       // 0x00417230

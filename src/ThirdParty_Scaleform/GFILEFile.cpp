@@ -225,6 +225,8 @@ GFILEFile::GFILEFile(const char *path, int flags, int permissions)
         SetErrorMode(oldMode[1]);
 }
 
+// FUNCTION: 0x0041CA50 GFILEFile::`scalar deleting destructor'
+
 // FUNCTION: 0x0041CA90
 GFILEFile *FUN_0041CA90(const char *path, int flags, int permissions)
 {
