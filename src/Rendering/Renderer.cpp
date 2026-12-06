@@ -1,6 +1,5 @@
 // Original translation unit of Renderer.obj (0x00458E90..0x0045AFC0).
 
-#include "PCH/GraphicsPCH.h"
 #include <windows.h>
 #include <vector>
 #include "ECBase/ECString.h"

@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x0046F0E0..0x00472490 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
 #include <algorithm>
 #include <stdarg.h>
 #include "Renderer/ISubmissionOperation.h"

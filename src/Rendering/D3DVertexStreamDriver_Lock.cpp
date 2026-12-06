@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x0086FED0..0x00870850 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DStateCache.h"
 #include "D3DDriver/D3DGraphicsDriver.h"

@@ -50,24 +50,6 @@ __forceinline bool IsKeyDown(int key)
     return Input::Get()->IsDown(&key);
 }
 
-static __forceinline void ActivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Activate(&slot, name);
-}
-
-static __forceinline void ActivateInputMode(const ECBase::ECString &name)
-{
-    int slot = 0;
-    InputModes::Get()->Activate(&slot, name);
-}
-
-static __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &name)
-{
-    int slot = slotIndex;
-    InputModes::Get()->Deactivate(&slot, name);
-}
-
 static __forceinline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
 {
     return game->platform;
@@ -79,63 +61,15 @@ struct __declspec(align(16)) AlignedVector
     float w;
 };
 
-#include "GameModeDead.h"
-#include "AIMaster.h"
 #include "CCArea.h"
 #include "CCCreature.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
-#include "CScriptEvent.h"
-#include "DeathResurrectPartyMessage.h"
 #include "ECBase/ECString.h"
 #include "IGUISystem.h"
-#include "MessageRegistry.h"
-#include "Messages/GameMessage.h"
-#include "Messages/Message.h"
-#include "Messages/Private/MessageHandler.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "OnlineFeatures.h"
-#include "SaveLoadProxy.h"
 
 extern CClientExoApp *g_clientExoApp;
-
-void *GetControlledCreature(); // 0x00694990
-
-inline Messages::Private::MessageHandler::MessageHandler()
-{
-}
-
-typedef Messages::Private::MemberFunctionMessageHandler<GameModeDead, DeathResurrectPartyMessage,
-                                                        &GameModeDead::HandleMessage>
-    DeathResurrectPartyHandler;
-
-template <> inline DeathResurrectPartyHandler::MemberFunctionMessageHandler()
-{
-    SetHandlerFn(&GameModeDead::HandleMessage_DeathResurrectPartyMessage);
-}
-
-#include "GameModeExplore.h"
-#include "SmartData/TokenManager.h"
-
-static __forceinline void ClearToken(const ECBase::ECString &name)
-{
-    SmartData::TokenManager *manager = SmartData::TokenManager::Get();
-    SmartData::IAttribute *tokens = &manager->tokens;
-    manager->ClearObject(tokens->GetMemberId(const_cast<ECBase::ECString *>(&name)));
-}
-
-static __forceinline void RemoveNamedMember(SmartData::IAttribute *attr, const ECBase::ECString &name)
-{
-    attr->RemoveMember(attr->GetMemberId(const_cast<ECBase::ECString *>(&name)));
-}
-
-template <class O> static __forceinline void RegisterTokenObject(const ECBase::ECString &name, O *object)
-{
-    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
-    unsigned int h = Crc32Wide((void *)name.c_str(), (int)name.size());
-    tm->SetObject(h, object);
-    ((SmartData::IAttribute *)&tm->tokens)->SetMemberName(const_cast<ECBase::ECString *>(&name), h);
-}
 
 #include "CameraControllerExplore.h"
 #include "GameModeController.h"
@@ -217,126 +151,6 @@ class CArea
     char pad0[0x658];
     void *chunkManager;
 };
-
-// FUNCTION: 0x0076DFE0
-GameModeDead::~GameModeDead()
-{
-}
-
-// FUNCTION: 0x0076E000
-void GameModeDead::Update(float dt)
-{
-    GameMode::Update(dt);
-    GameMode::ProcessGUIRequest();
-}
-
-// FUNCTION: 0x0076E050
-Messages::ClassInfo *GameModeDead::GetClassInfo()
-{
-    return StaticClassInfo();
-}
-
-// FUNCTION: 0x0076E0A0
-GameModeDead::GameModeDead(int a, int b) : GameMode(a, (void *)b)
-{
-    modeNumber = 2;
-    disablesSaving = true;
-    enablesSaving = false;
-}
-
-// FUNCTION: 0x0076E0F0
-void GameModeDead::Enter()
-{
-    if (EclipseGame::Get() != 0)
-    {
-        ECBase::ECString text;
-        CCCreature *creature = g_clientExoApp->GetControlledCreature();
-        float z = creature->position.z;
-        float y = creature->position.y;
-        float x = creature->position.x;
-        ECBase::ECString::Format(&text, L"%hs/%.2f/%.2f/%.2f",
-                                 g_clientExoApp->GetModule()->CurrentArea()->GetResRef().GetBuffer(), (double)x,
-                                 (double)y, (double)z);
-        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x43505444, &text, 0);
-    }
-    GameMode::Enter();
-    cameraRig->SetCollisionMode(0, true);
-    g_clientExoApp->saveLoadProxy->ChooseHeroAndRefreshSaves();
-    g_clientExoApp->guiSystem->ShowDeathScreen();
-    ActivateInputMode(0, L"GameModeDead");
-}
-
-// FUNCTION: 0x0076E2D0
-void GameModeDead::Leave(int arg)
-{
-    g_clientExoApp->guiSystem->CloseDeathScreen();
-    g_clientExoApp->guiSystem->PopAllFullScreens();
-    {
-        DeactivateInputMode(0, L"GameModeDead");
-    }
-    GameMode::Leave(arg);
-}
-
-// FUNCTION: 0x0076E380
-SmartData::SmartObject *GameModeDead::Clone()
-{
-    return new GameModeDead(*this);
-}
-
-// FUNCTION: 0x0076E400
-bool GameModeDead::HandleMessage_DeathResurrectPartyMessage(const ::DeathResurrectPartyMessage &)
-{
-    CCModule *module = g_clientExoApp->GetModule();
-    unsigned int moduleId = module->CGameObject_data.Get();
-    CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
-    if (creature != 0)
-    {
-        CScriptEvent *ev = new CScriptEvent();
-        ev->creator = moduleId;
-        ev->SetObject(0, creature->CGameObject_data.Get());
-        ev->type = 0x3d;
-        g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, moduleId, moduleId, 10, ev);
-    }
-    return true;
-}
-
-// FUNCTION: 0x0076E4C0
-void GameModeDead::RegisterHandler_DeathResurrectPartyMessage()
-{
-    DeathResurrectPartyHandler *h = new DeathResurrectPartyHandler();
-    if ((DeathResurrectPartyMessage::GetType::s_guard & 1) == 0)
-    {
-        DeathResurrectPartyMessage::GetType::s_guard = DeathResurrectPartyMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        DeathResurrectPartyMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &DeathResurrectPartyMessage::s_classInfo, h);
-}
-
-// FUNCTION: 0x0076E550
-void GameModeDead::RegisterMessageHandlers()
-{
-    GameModeDead *self = reinterpret_cast<GameModeDead *>(MessageRegistry::Get());
-    self->RegisterHandler_DeathResurrectPartyMessage();
-}
-
-// FUNCTION: 0x0076E560
-void GameModeDead::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        if (GameMode::StaticClassInfo()->id == -1)
-        {
-            SmartData::SmartObject::RegisterClass();
-            GameMode::RegisterMessageHandlers();
-        }
-        GameModeDead::RegisterMessageHandlers();
-    }
-}
 
 // FUNCTION: 0x0076EA20
 Vector3 *__cdecl Vector3::ProjectOnto(Vector3 *__restrict out, const Vector3 *a, const Vector3 *b)
@@ -1740,22 +1554,6 @@ void CameraControllerExplore::Update(float dt)
     ReleaseBlockedTactical();
     UpdateUsageStats(dt);
 }
-
-// FUNCTION: 0x00AD2BB0 `dynamic initializer for 'DAT_00c377dc''
-// FUNCTION: 0x00AD7DC0 `dynamic atexit destructor for 'DAT_00c377dc''
-MapWithDescriptor DAT_00c377dc((LocString()));
-
-// FUNCTION: 0x00AD2BE0 `dynamic initializer for 'DAT_00c37814''
-// FUNCTION: 0x00AD7DD0 `dynamic atexit destructor for 'DAT_00c37814''
-MapWithDescriptor DAT_00c37814((LocString()));
-
-// FUNCTION: 0x00AD2C10 `dynamic initializer for 'DAT_00c3784c''
-// FUNCTION: 0x00AD7DE0 `dynamic atexit destructor for 'DAT_00c3784c''
-MapWithDescriptor DAT_00c3784c((LocString()));
-
-// FUNCTION: 0x00AD2C40 `dynamic initializer for 'DAT_00c37884''
-// FUNCTION: 0x00AD7DF0 `dynamic atexit destructor for 'DAT_00c37884''
-MapWithDescriptor DAT_00c37884((LocString()));
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 void CameraControllerBase::vf28(int, int)

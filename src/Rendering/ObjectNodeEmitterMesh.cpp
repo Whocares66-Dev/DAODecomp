@@ -1,4 +1,3 @@
-#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeEmitterMesh.h"
 #include "GraphicsStructures/MeshParticle.h"
 #include "GraphicsStructures/Object.h"

@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x00527280..0x0052BD90 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
 #include "IntLimits.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "CClientExoApp.h"
