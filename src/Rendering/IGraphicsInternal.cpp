@@ -2234,10 +2234,11 @@ void Eclipse::IGraphicsInternal::AddGuiMovie(GPtr<GFxMovieView> view, int layer,
     }
 }
 
+// FUNCTION: 0x00ACF540 `dynamic initializer for 'Eclipse::IGraphicsInternal::s_nullMixGuiMovie''
+// FUNCTION: 0x00AD5CE0 `dynamic atexit destructor for 'Eclipse::IGraphicsInternal::s_nullMixGuiMovie''
 GuiMovieEntry Eclipse::IGraphicsInternal::s_nullMixGuiMovie;
 
 // FUNCTION: 0x0052BB30 ECBase::ECDynArray<GuiMovieEntry>::ECDynArray
-template ECBase::ECDynArray<GuiMovieEntry>::ECDynArray(unsigned int);
 
 static __forceinline GuiMovieEntry &MixGuiMovieAt(ECBase::ECDynArray<GuiMovieEntry> &movies, unsigned int index)
 {

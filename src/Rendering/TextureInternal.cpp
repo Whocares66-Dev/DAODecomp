@@ -16,14 +16,6 @@ int Graphics::TextureInternal::s_totalTextureBytes;
 
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 
-// From src/Rendering/0x00554430_Graphics_LockedRect_LockedRect.cpp
-// FUNCTION: 0x00554430
-Graphics::LockedRect::LockedRect()
-{
-    pitch = 0;
-    bits = 0;
-}
-
 // From
 // src/Rendering/0x00554440_Graphics_TextureInternal_RegisterTextureMemory.cpp
 // FUNCTION: 0x00554440
@@ -368,4 +360,12 @@ int Graphics::TextureInternal::GetKind()
 // folded in the exe with Stub::ZeroDwords_0_4_8 (0x0041CAF0)
 __declspec(noinline) Graphics::LockedBox::LockedBox() : RowPitch(0), SlicePitch(0), pBits(0)
 {
+}
+
+// From src/Rendering/0x00554430_Graphics_LockedRect_LockedRect.cpp
+// FUNCTION: 0x00554430
+Graphics::LockedRect::LockedRect()
+{
+    pitch = 0;
+    bits = 0;
 }

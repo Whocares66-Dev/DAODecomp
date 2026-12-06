@@ -40,11 +40,15 @@
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "GraphicsStructures/LoadMorph.h"
 #include "Graphics/IBaseObject.h"
-#include "GraphicsStructures/LightmapRecord.h"
-#include "GraphicsStructures/MorphBuilderXML.h"
-#include "XMLParser3000/ExpatParser.h"
-#include "Resources.h"
-#include "ECResMan.h"
+
+namespace
+{
+float DAT_00c31a8c = std::numeric_limits<float>::infinity();
+double DAT_00c31a90 = std::numeric_limits<double>::infinity();
+} // namespace
+
+// FUNCTION: 0x00ACF7B0 `dynamic initializer for 'DAT_00c31a8c''
+// FUNCTION: 0x00ACF7C0 `dynamic initializer for 'DAT_00c31a90''
 
 int g_primitiveSegments;
 Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
@@ -58,10 +62,20 @@ inline void *operator new(size_t, Math::VectorUA4f *destination) throw()
 extern Math::VectorUA4f g_primitiveColor;
 
 Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveBoxMesh(0);
-Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveConeMesh(0);
+Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveSphereMesh(0);
 Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveCylinderMesh(0);
 Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveCapsuleMesh(0);
-Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveSphereMesh(0);
+Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveConeMesh(0);
+// FUNCTION: 0x00ACF7D0 `dynamic initializer for 'g_primitiveBoxMesh''
+// FUNCTION: 0x00ACF7F0 `dynamic initializer for 'g_primitiveSphereMesh''
+// FUNCTION: 0x00ACF810 `dynamic initializer for 'g_primitiveCylinderMesh''
+// FUNCTION: 0x00ACF830 `dynamic initializer for 'g_primitiveCapsuleMesh''
+// FUNCTION: 0x00ACF850 `dynamic initializer for 'g_primitiveConeMesh''
+// FUNCTION: 0x00AD5E10 `dynamic atexit destructor for 'g_primitiveBoxMesh''
+// FUNCTION: 0x00AD5E20 `dynamic atexit destructor for 'g_primitiveSphereMesh''
+// FUNCTION: 0x00AD5E30 `dynamic atexit destructor for 'g_primitiveCylinderMesh''
+// FUNCTION: 0x00AD5E40 `dynamic atexit destructor for 'g_primitiveCapsuleMesh''
+// FUNCTION: 0x00AD5E50 `dynamic atexit destructor for 'g_primitiveConeMesh''
 Graphics::RenderStream *g_primitiveSphereVertexBuffer;
 Graphics::RenderStream *g_primitiveBoxVertexBuffer;
 Graphics::RenderStream *g_primitiveSphereIndexBuffer;
@@ -974,30 +988,6 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     return result;
 }
 
-static __forceinline unsigned int PackColorComponents(float a, float r, float g, float b)
-{
-    int ia = DAO_FloatToInt(a);
-    int ir = DAO_FloatToInt(r);
-    int ig = DAO_FloatToInt(g);
-    int ib = DAO_FloatToInt(b);
-    return ((((ir & 0xff) | (ia << 8)) << 8 | (ig & 0xff)) << 8) | (ib & 0xff);
-}
-
-// FUNCTION: 0x00558A20
-Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreatePrimitiveMesh(int type, float *positions,
-                                                                              int vertexCount, unsigned short *indices,
-                                                                              int indexCount)
-{
-    unsigned int *colors = new unsigned int[vertexCount];
-    for (int i = 0; i < vertexCount; ++i)
-        colors[i] = PackColorComponents(255.0f, 255.0f, 255.0f, 255.0f);
-    Multithreading::SynchSafePointer<ObjectBlueprint> result =
-        BuildPrimitiveBlueprint(type, reinterpret_cast<Vector3 *>(positions), reinterpret_cast<float *>(colors),
-                                vertexCount, indices, indexCount);
-    delete[] colors;
-    return result;
-}
-
 // FUNCTION: 0x00557590
 Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprint(int type, Vector3 *positions,
                                                                                   float *values, int count,
@@ -1089,6 +1079,30 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     result.Get()->rootNodeBlueprint = node;
     result.Get()->readerWord = reinterpret_cast<unsigned>(g_primitiveGraphicsDriver);
     result.Get()->isReady = 1;
+    return result;
+}
+
+static __forceinline unsigned int PackColorComponents(float a, float r, float g, float b)
+{
+    int ia = DAO_FloatToInt(a);
+    int ir = DAO_FloatToInt(r);
+    int ig = DAO_FloatToInt(g);
+    int ib = DAO_FloatToInt(b);
+    return ((((ir & 0xff) | (ia << 8)) << 8 | (ig & 0xff)) << 8) | (ib & 0xff);
+}
+
+// FUNCTION: 0x00558A20
+Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreatePrimitiveMesh(int type, float *positions,
+                                                                              int vertexCount, unsigned short *indices,
+                                                                              int indexCount)
+{
+    unsigned int *colors = new unsigned int[vertexCount];
+    for (int i = 0; i < vertexCount; ++i)
+        colors[i] = PackColorComponents(255.0f, 255.0f, 255.0f, 255.0f);
+    Multithreading::SynchSafePointer<ObjectBlueprint> result =
+        BuildPrimitiveBlueprint(type, reinterpret_cast<Vector3 *>(positions), reinterpret_cast<float *>(colors),
+                                vertexCount, indices, indexCount);
+    delete[] colors;
     return result;
 }
 
@@ -1411,44 +1425,4 @@ void AdvanceFrameStamp()
 
 } // namespace GraphicsStructures
 
-// Internal helper called only from
-// GraphicsStructures::MeshChunkXMLBuilder::Finish (0x00581BE0), which has
-// 16-byte-aligned stack locals (so VC8 keeps ebx for stack alignment and passes
-// count on the stack).
-
-template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty() const;
-
-namespace GraphicsStructures
-{
-} // namespace GraphicsStructures
-
 ECBase::ECString DAT_00C31D8C(L".mor");
-extern ECBase::ECString g_xmlExtension;
-extern ECBase::ECString g_emptyString;
-extern const unsigned int DAT_00AF046C;
-
-__forceinline Resources::~Resources()
-{
-    Release();
-}
-
-static __forceinline bool MorphParseSucceeded(bool value)
-{
-    return value != __noop();
-}
-
-namespace GraphicsStructures
-{
-Multithreading::SynchSafePointer<Morph> LoadMorph(ECBase::ECString *name, Graphics::GraphicsDriver *device);
-} // namespace GraphicsStructures
-
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c31a8c = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c31a90 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
-
-// FUNCTION: 0x00ACF7B0 `dynamic initializer for 'DAT_00c31a8c''
-// FUNCTION: 0x00ACF7C0 `dynamic initializer for 'DAT_00c31a90''

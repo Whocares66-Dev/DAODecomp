@@ -1,10 +1,13 @@
 #include "PCH/WorldPCH.h"
 #include "Renderer/EclipseUmbraServices.h"
+#include "Renderer/EclipseToolsetUmbraServices.h"
 #include "Renderer/IUmbraRenderer.h"
 #include "ECMemory/ECMemory.h"
 #include "ECMemory/Pools.h"
 
 extern "C" size_t mbstowcs(wchar_t *dest, const char *src, size_t count);
+extern "C" void *__cdecl malloc(unsigned int size);
+extern "C" void __cdecl free(void *memblock);
 
 // From src/World/0x00469470_Renderer_EclipseUmbraServices_error.cpp
 // FUNCTION: 0x00469470
@@ -41,7 +44,18 @@ void Renderer::EclipseUmbraServices::vf14(unsigned int key)
     renderer->DestroyQuery(key);
 }
 
-Renderer::EclipseUmbraServices *CreateEclipseUmbraServices()
+// From
+// src/Tools/0x00469510_Renderer_EclipseToolsetUmbraServices_allocateMemory.cpp
+// FUNCTION: 0x00469510
+void *Renderer::EclipseToolsetUmbraServices::allocateMemory(unsigned int size)
 {
-    return new Renderer::EclipseUmbraServices;
+    return malloc(size);
+}
+
+// From
+// src/Tools/0x00469520_Renderer_EclipseToolsetUmbraServices_deallocateMemory.cpp
+// FUNCTION: 0x00469520
+void Renderer::EclipseToolsetUmbraServices::deallocateMemory(void *block)
+{
+    free(block);
 }

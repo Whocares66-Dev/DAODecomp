@@ -33,7 +33,6 @@ void __cdecl QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECStri
 } // namespace Renderer
 
 // FUNCTION: 0x00469870 ECStack<int>::Top
-template int *ECStack<int>::Top(Cursor *cursor);
 
 // FUNCTION: 0x004698E0
 Renderer::FBEffectBuilderXML2::~FBEffectBuilderXML2()

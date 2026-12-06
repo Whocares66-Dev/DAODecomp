@@ -295,6 +295,15 @@ static __forceinline const float *ScaleComponents(const Math::Vector4f &scale)
     return &scale.x;
 }
 
+struct ClothWindUpdate
+{
+    ClothWindUpdate()
+    {
+    }
+    Math::Vector4f wind;
+    Math::Vector4f position;
+};
+
 // FUNCTION: 0x00563950
 void GraphicsStructures::ObjectNodeCloth::Update()
 {
@@ -302,11 +311,7 @@ void GraphicsStructures::ObjectNodeCloth::Update()
     Vector3 *windPosition;
     NxCloth *cloth;
     Math::Vector4f cameraOffset;
-    struct
-    {
-        Math::Vector4f wind;
-        Math::Vector4f position;
-    } windUpdate;
+    ClothWindUpdate windUpdate;
     Math::Vector4f rotatedWind;
 
     physicsCloth->GetBoundingSphere(&clothBounds);

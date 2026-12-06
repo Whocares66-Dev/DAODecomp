@@ -19,11 +19,6 @@
 #include "Renderer/SubmissionGroup.h"
 #include "IRoomLayout.h"
 
-static __forceinline int SubmissionGroupCount(Renderer::SubmissionGroupList *l)
-{
-    return l->first == 0 ? 0 : l->last - l->first;
-}
-
 template <class T> __forceinline T *VectorData(std::vector<T> &v)
 {
     if (!v.empty())
@@ -32,12 +27,6 @@ template <class T> __forceinline T *VectorData(std::vector<T> &v)
 }
 
 void __cdecl _invalid_parameter_noinfo();
-
-struct SQObjectClassesAccess : std::vector<void *>
-{
-    using std::vector<void *>::_Myfirst;
-    using std::vector<void *>::_Mylast;
-};
 
 // These dependencies are private to the group's implementation. Publishing
 // them conflicts with the queue program's matched string and array
@@ -87,31 +76,11 @@ void Renderer::SubmissionQueueProgram::SetActiveList(unsigned which)
 // FUNCTION: 0x0046C790
 void Renderer::SQObject::GetClasses(unsigned int *count, void ***data)
 {
-    SQObjectClassesAccess &v = static_cast<SQObjectClassesAccess &>(classes);
-    unsigned int n;
-    if (v._Myfirst == 0)
-        n = 0;
-    else
-        n = ((int)v._Mylast - (int)v._Myfirst) >> 2;
+    unsigned int n = classes.size();
     *count = n;
     if (n > 0)
     {
-        void **p = v._Myfirst;
-        int d = 0;
-        if (p != 0)
-            d = ((int)v._Mylast - (int)p) >> 2;
-        if (p == 0 || d == 0)
-        {
-            p = 0;
-        }
-        else
-        {
-            if (p > v._Mylast)
-                _invalid_parameter_noinfo();
-            if (p >= v._Mylast)
-                _invalid_parameter_noinfo();
-        }
-        *data = p;
+        *data = VectorData(classes);
     }
 }
 
@@ -136,20 +105,8 @@ void Renderer::SubmissionQueueProgram::Clear()
 void Renderer::SubmissionQueueProgram::RemoveObject(void *obj)
 {
     SubmissionQueueProgram *self = this;
-    unsigned count = SubmissionGroupCount((SubmissionGroupList *)activeList);
-    SubmissionGroupList *list = (SubmissionGroupList *)activeList;
-    SubmissionGroup **items = list->first;
-    if (items != 0 && SubmissionGroupCount(list) != 0)
-    {
-        if (items > list->last)
-            _invalid_parameter_noinfo();
-        if (!(items < list->last))
-            _invalid_parameter_noinfo();
-    }
-    else
-    {
-        items = 0;
-    }
+    unsigned count = ((std::vector<void *> *)activeList)->size();
+    SubmissionGroup **items = (SubmissionGroup **)VectorData(*(std::vector<void *> *)activeList);
     for (unsigned i = 0; i < count; ++i)
     {
         if (items[i]->RemoveObject(obj))
@@ -164,31 +121,9 @@ void Renderer::SubmissionQueueProgram::RemoveObject(void *obj)
 // FUNCTION: 0x0046C900
 void Renderer::SubmissionQueueProgram::Remove(void *objects)
 {
-    Renderer::SubmissionQueueRange *range = (Renderer::SubmissionQueueRange *)objects;
-    void **first = range->first;
-    unsigned count;
-    if (first == 0)
-    {
-        count = 0;
-    }
-    else
-    {
-        count = (unsigned)(range->last - first);
-    }
-    void **base;
-    if (first == 0 || range->size() == 0)
-    {
-        base = 0;
-    }
-    else
-    {
-        void **last = range->last;
-        if (first > last)
-            _invalid_parameter_noinfo();
-        if (first >= range->last)
-            _invalid_parameter_noinfo();
-        base = first;
-    }
+    std::vector<void *> &list = *(std::vector<void *> *)objects;
+    unsigned count = list.size();
+    void **base = VectorData(list);
     for (unsigned i = 0; i < count; ++i)
     {
         RemoveObject(base[i]);
