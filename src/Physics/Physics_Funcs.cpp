@@ -1,5 +1,5 @@
-// The original translation unit of the object 0x0081C130..0x0081CCE0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The out-of-line hash_map::operator[] of PhysicsScene's material table (0x0082BC80): PhysicsScene.cpp declares it
+// as a specialization without a body, so it is instantiated here.
 
 // Physics' free functions: the PhysX conversions and the actor / shape
 // user-record accessors, in ascending exe address order.
@@ -153,71 +153,6 @@ NxMat34 __cdecl ToNxMat34(const float *src);
 void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
 
 } // namespace Physics
-
-template __declspec(noinline) void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
-
-// FUNCTION: 0x008230E0 ECBase::ECDynArray<NxSweepQueryHit>::GetRange
-template void ECBase::ECDynArray<NxSweepQueryHit>::GetRange(NxSweepQueryHit **first, NxSweepQueryHit **last);
-
-// FUNCTION: 0x008232A0
-// The prototype under the key, if any, erased from the table and deleted.
-void __fastcall Physics::EraseAndDeleteMaterialRecord(ECBase::ECHashMap<unsigned int, MaterialPrototype *> *table,
-                                                      const unsigned int *unused, const unsigned int &key)
-{
-    if (!table->empty())
-    {
-        ECBase::ECHashMap<unsigned int, MaterialPrototype *>::iterator it = table->lower_bound(key);
-        if (it != table->end())
-        {
-            MaterialPrototype *prototype = it->second;
-            table->erase(it);
-            delete prototype;
-        }
-    }
-}
-
-// From src/Physics/0x00823DE0_Physics_PhysicsScene_ReleaseVariableSet.cpp
-// FUNCTION: 0x00823DE0
-void Physics::PhysicsScene::ReleaseVariableSet(IPhysicsVariableSet *variableSet)
-{
-    IPhysicsVariableSet *set = *(IPhysicsVariableSet *volatile *)&variableSet;
-    if (set->IsActorPoseSet())
-    {
-        variableSet = set;
-        s_nxMat34VariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet<NxMat34> **>(&variableSet));
-        return;
-    }
-    if (set->IsActorOrientationSet())
-    {
-        variableSet = set;
-        s_nxQuatVariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet<NxQuat> **>(&variableSet));
-        return;
-    }
-    if (set->IsActorPositionSet())
-    {
-        variableSet = set;
-        s_nxVec3VariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet<NxVec3> **>(&variableSet));
-        return;
-    }
-    if (set->vf24())
-    {
-        variableSet = set;
-        s_nxUnknown16VariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet_Unknown16 **>(&variableSet));
-        return;
-    }
-    if (set->IsClothFloatSet())
-    {
-        variableSet = set;
-        s_nxClothFloatVariableSetPool.Release(reinterpret_cast<PhysicsNxClothVariableSet<float> **>(&variableSet));
-    }
-}
-
-// FUNCTION: 0x00825E90 ECBase::ECDynArray<Physics::Contact>::ReserveContactVector
-// Grows the contact vector's storage to n when n is above its size.
-template void ECBase::ECDynArray<Physics::Contact>::ReserveContactVector(unsigned int n);
-
-// FUNCTION: 0x008277D0 ECBase::ECDynArray<NxSweepQueryHit>::Clear
-template void ECBase::ECDynArray<NxSweepQueryHit>::Clear(bool release);
 
 // The library's hash_map::operator[] for the material table, out of line:
 // PhysicsScene::CreateMaterial only declares this specialization.
