@@ -1504,13 +1504,11 @@ void Renderer::LightManagerDefault::OnObjectEvent(void *object, int kind)
     }
 }
 
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c1eb70 = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c1eb68 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
+namespace
+{
+float DAT_00c1eb70 = std::numeric_limits<float>::infinity();
+double DAT_00c1eb68 = std::numeric_limits<double>::infinity();
+} // namespace
 
 // FUNCTION: 0x00ACE680 `dynamic initializer for 'DAT_00c1eb70''
 // FUNCTION: 0x00ACE690 `dynamic initializer for 'DAT_00c1eb68''

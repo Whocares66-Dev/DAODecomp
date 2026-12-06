@@ -17,6 +17,8 @@ bool __cdecl NvapiStatusIsError(int status);
 
 }
 
+int __cdecl FUN_00A1E7A4(int status, char *buf);
+
 int __cdecl NvAPI_Initialize();
 
 int __cdecl FUN_00A1E870(void *dev, unsigned int id);
@@ -33,109 +35,20 @@ int __cdecl FUN_00A1E948(void *dev, int *a, int *b, int *c);
     if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
     ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\D3DGraphicsCapabilities.cpp", line, 0x1a,          \
                __VA_ARGS__)
-#include "AtmosphereSky.h"
-#include "Animation/AnimationManager.h"
+
 #include "Graphics/ISceneInstance.h"
-#include "Graphics/ISceneSubManager.h"
-#include "Graphics/MaterialStateManager.h"
-#include "Renderer/ICameraInternal.h"
-#include "Physics/PhysicsScene.h"
-#include "Physics/PhysicsWorld.h"
-#include "Physics/PhysicsManager.h"
 
-// out of line, as the exe calls them (std::list<?>::push_back 0x0054B3E0, the
-// list clear)
-
-namespace std
+// FUNCTION: 0x0086E020
+bool D3DDriver::NvapiStatusIsError(int status)
 {
-template __declspec(noinline) void vector<Math::Float4>::resize(size_type count);
-
-template __declspec(noinline) void list<GraphicsStructures::Object *>::push_back(
-    GraphicsStructures::Object *const &value);
-
-} // namespace std
-
-// The executable calls these iterator-pair constructors out of line.
-template __declspec(noinline) std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::pair();
-
-namespace Graphics
-{
-unsigned __int64 ParseMaterialCategories(const wchar_t *);
-
+    char buf[0x40];
+    if (status == 0)
+    {
+        return false;
+    }
+    FUN_00A1E7A4(status, buf);
+    return true;
 }
-
-struct ListFront
-{
-    void *ListFrontOrDefault(void *);
-};
-
-namespace ECBase
-{
-struct ListRaw
-{
-    void *GetNext_0xC(void *);
-};
-
-} // namespace ECBase
-
-static __forceinline void SetState(unsigned char v)
-{
-    Graphics::MaterialStateManager::Get()->forceSeparateAlphaBlend = v;
-}
-
-extern const float g_preethamAirRefractiveIndex;
-
-struct Color4
-{
-    float x, y, z, w;
-};
-
-struct Color3
-{
-    float x, y, z;
-};
-
-__forceinline void SetSun(AtmosphereConstants *sky, const Color4 &c)
-{
-    sky->m28 = c.x;
-    sky->m2c = c.y;
-    sky->m30 = c.z;
-}
-
-__forceinline void SetCloud(AtmosphereConstants *sky, const Color4 &c)
-{
-    sky->m68 = c.x;
-    sky->m6c = c.y;
-    sky->m70 = c.z;
-}
-
-__forceinline void SetColor(float *dst, const Color4 &src)
-{
-    dst[0] = src.x;
-    dst[1] = src.y;
-    dst[2] = src.z;
-}
-
-extern __m128 g_fogOverrideColor;
-
-extern float g_fogOverrideIntensity, g_fogOverrideCap, g_fogOverrideZenith;
-
-struct SkyMatrix
-{
-    int data[16];
-};
-
-namespace Graphics
-{
-extern bool g_fogOverrideEnabled;
-
-bool CompareRenderablesByZDescending(IRenderable *, IRenderable *);
-
-} // namespace Graphics
-
-extern Math::Vector4f g_treeColorLevelTint;
-
-#include "GameModeLoadingState.h"
 
 // From
 // src/Rendering/0x0086E070_D3DDriver_D3DGraphicsCapabilitiesDriver_OnDeviceReset.cpp

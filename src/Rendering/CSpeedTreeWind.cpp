@@ -1,7 +1,6 @@
 // The original translation unit of the object 0x00A55C80..0x00A57F70 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
 #include "FixedArray.h"
 template <> FixedArray<unsigned>::~FixedArray() throw();
 
@@ -54,6 +53,13 @@ inline Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
     out->y = v->y * r;
     out->z = v->z * r;
     return out;
+}
+
+static __forceinline float *AtFloat(FixedArray<float> &a, unsigned int index)
+{
+    if (index >= a.count)
+        return &FixedArray<float>::s_default;
+    return reinterpret_cast<float *>(a.data) + index;
 }
 
 typedef ECBase::ECDynArray<GraphicsStructures::CSpeedTreeWind::WindInstance *> WArr;
@@ -343,7 +349,7 @@ void GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::Fill(void *p
     {
         float arg = (float)i * freq + phase;
         float s = sin(arg);
-        float *out = (i >= Values().count) ? &FixedArray<float>::s_default : Values().Data() + i;
+        float *out = (i >= Values().count) ? &FixedArray<float>::s_default : (float *)Values().data + i;
         *out = s * amp;
     }
 }
@@ -393,11 +399,11 @@ bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRustleAngles(void *out
     bool result = false;
     if (count == leafRustle.angles.count)
     {
-        float *src = ((FixedArray<float> *)&leafRustle.angles)->At(0);
+        float *src = AtFloat(*((FixedArray<float> *)&leafRustle.angles), 0);
         float *dst = &FixedArray<float>::s_default;
         if (count > 0)
         {
-            dst = o->Data();
+            dst = (float *)o->data;
         }
         memcpy(dst, src, count * 4);
         result = true;
@@ -699,9 +705,9 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
         unsigned count = windMatrices.count;
         for (unsigned i = 0; i < count; ++i)
         {
-            float &bend = *branchOscillationY.Values().At(i);
+            float &bend = *AtFloat(branchOscillationY.Values(), i);
             windMatrices.At(i).RotateAxis(bend + bendAngle, x, y, 0.0f);
-            temp.RotateAxis(*branchOscillationX.Values().At(i), -y, x, 0.0f);
+            temp.RotateAxis(*AtFloat(branchOscillationX.Values(), i), -y, x, 0.0f);
             windMatrices.At(i) = windMatrices.At(i).Multiply3x3(temp);
         }
     }
@@ -731,8 +737,8 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
             m.Floats()[15] = 1;
             m.RotateZ(z);
             m.RotateY(y);
-            m.RotateZ(*leafRustle.Values().At(i));
-            m.RotateX(*leafRock.Values().At(i));
+            m.RotateZ(*AtFloat(leafRustle.Values(), i));
+            m.RotateX(*AtFloat(leafRock.Values(), i));
         }
     }
     phase += (float)pow(((Smoother *)&v44)->value, 1.0f) * s_phaseRate * dt;

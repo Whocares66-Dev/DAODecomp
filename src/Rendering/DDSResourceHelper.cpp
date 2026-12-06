@@ -1,21 +1,14 @@
-// The original translation unit of the object 0x0084AC60..0x0084C010 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
+// The original translation unit of the object 0x0084AE70..0x0084C010 (tools/tu_map.py), functions in exe order.
 
-#include "PCH/GraphicsPCH.h"
 #include "TexManager/DDSResourceHelper.h"
-#include "TexManager/TextureLoadTaskPool.h"
-#include "TexManager/PendingLoads.h"
 #include "TexManager/TextureManager.h"
 #include "TexManager/DDS.h"
 #include "TexManager/TexturePool.h"
-#include "TexManager/TextureLoadTask.h"
 #include "TexManager.h"
 #include "Multithreading/ScopedLock.h"
-#include "Multithreading/ThreadManager.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECDynArrayOps.h"
 #include "ECBase/ECString.h"
-#include "ECBase/ECStringHashParams.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
 #include "Graphics/GraphicsDriver.h"
@@ -34,9 +27,6 @@
 
 #pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)
-
-template __declspec(noinline) TexManager::TextureLoadTask *&stdext::hash_map<
-    ECBase::ECString, TexManager::TextureLoadTask *>::operator[](const ECBase::ECString &);
 
 namespace TexManager
 {
@@ -132,53 +122,6 @@ static __forceinline Graphics::TextureVolume *CreateVolume(Graphics::GraphicsDri
                                                            const TexManager::DDSFormat *format)
 {
     return device->CreateVolumeTexture(width, height, *depth, levels, 0, format->format);
-}
-
-// From src/Rendering/0x0084AC60_TexManager_TextureLoadTaskPool_AllocateTask.cpp
-// FUNCTION: 0x0084AC60
-TexManager::TextureLoadTask *TexManager::TextureLoadTaskPool::AllocateTask()
-{
-    TextureLoadTask *t = Acquire();
-    if (t)
-    {
-        new (t) TextureLoadTask();
-    }
-    return t;
-}
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
-// FUNCTION: 0x0084ACC0
-Multithreading::SynchSafePointer<Graphics::Texture> TexManager::PendingLoads::QueueLoad(ECBase::ECString *name,
-                                                                                        int flag,
-                                                                                        const Resources &resource)
-{
-    Graphics::Texture *tex = 0;
-    ECBase::ECString lowered = ((ECBase::ECString *)name)->ToLowerAscii();
-    tex = new Graphics::Texture();
-    if (tex == 0)
-    {
-        return Multithreading::SynchSafePointer<Graphics::Texture>(0);
-    }
-    TexManager::TextureManager *tm = TexManager::TextureManager::Get();
-    tex->SetNativeTexture(tm->submitResource);
-    tex->ownsNative = false;
-    Multithreading::SynchSafePointer<Graphics::Texture> texture(tex);
-    if (map.size() >= 0x400)
-        WaitAndClear();
-    TextureLoadTask *task = static_cast<TextureLoadTaskPool *>(&pool)->AllocateTask();
-    if (task != 0)
-    {
-        task->name = *name;
-        if (task->name.find(L'.', 0) == -1)
-            task->name.append(L".dds");
-        task->texture = texture;
-        task->flag = flag;
-        task->res = resource;
-        Multithreading::ThreadManager::Get()->QueueTask(task, 0);
-        map[lowered] = task;
-    }
-    return texture;
 }
 
 // FUNCTION: 0x0084AE70
@@ -495,6 +438,18 @@ Graphics::Texture2D *TexManager::CreateTexture2DFromDDS(const DDSFileHeader *h, 
     return 0;
 }
 
+namespace
+{
+struct CubeLockRegion
+{
+    Graphics::LockedRect locked;
+    RECT rect;
+    CubeLockRegion()
+    {
+    }
+};
+} // namespace
+
 // FUNCTION: 0x0084B450
 Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHeader *header, const void *data,
                                                                Graphics::GraphicsDriver *device,
@@ -519,11 +474,7 @@ Graphics::TextureCubeMap *TexManager::CreateCubeTextureFromDDS(const DDSFileHead
     }
 
     const unsigned char *src = reinterpret_cast<const unsigned char *>(header) + 0x80;
-    struct
-    {
-        Graphics::LockedRect locked;
-        RECT rect;
-    } region;
+    CubeLockRegion region;
     unsigned face = 0;
     do
     {

@@ -35,12 +35,26 @@ extern "C" const GUID IID_IDirectDraw7; // <ddraw.h>, defined by dxguid.lib
 namespace D3DDriver
 {
 int GetFormatColorBits(int format);
+int GetFormatDepthBits(int format);
+unsigned GetFormatStencilBits(unsigned format);
 
 bool __stdcall IsShaderModel2Capable(IDirect3D9 *, D3DCAPS9 *, D3DFORMAT, D3DFORMAT, bool);
 
-class BehaviorOut;
+class BehaviorOut
+{
+  public:
+    char pad0[0xc];
+    unsigned flags; // +0x0c
+};
 
-class DeviceCaps;
+class DeviceCaps
+{
+  public:
+    char pad0[0x1c];
+    unsigned caps; // +0x1c
+    char pad1[0xa4];
+    unsigned swVertexCap; // +0xc4
+};
 
 void __stdcall ChooseBehaviorFlags(BehaviorOut *, DeviceCaps *);
 
@@ -237,6 +251,32 @@ bool D3DGraphicsDriverManager::ApplyCreationParameterDefaults(int *p1, int *p2, 
         p1[0x10] = p2[0x10];
     }
     return true;
+}
+
+// FUNCTION: 0x008655B0
+bool __stdcall IsShaderModel2Capable(IDirect3D9 *d3d, D3DCAPS9 *caps, D3DFORMAT adapterFormat,
+                                     D3DFORMAT backBufferFormat, bool windowed)
+{
+    if (caps->VertexShaderVersion < D3DVS_VERSION(2, 0))
+        return false;
+    if (caps->PixelShaderVersion < D3DPS_VERSION(2, 0))
+        return false;
+    if (caps->PS20Caps.NumInstructionSlots < 0x80)
+        return false;
+    d3d->CheckDeviceFormat(caps->AdapterOrdinal, caps->DeviceType, adapterFormat,
+                           D3DUSAGE_QUERY_POSTPIXELSHADER_BLENDING, D3DRTYPE_TEXTURE, backBufferFormat);
+    return true;
+}
+
+// FUNCTION: 0x00865610
+void __stdcall ChooseBehaviorFlags(BehaviorOut *out, DeviceCaps *src)
+{
+    if ((src->caps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) == 0 || src->swVertexCap < D3DVS_VERSION(1, 1))
+        out->flags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
+    else
+        out->flags = D3DCREATE_HARDWARE_VERTEXPROCESSING;
+    if ((src->caps & D3DDEVCAPS_PUREDEVICE) != 0 && (out->flags & D3DCREATE_SOFTWARE_VERTEXPROCESSING) != 0)
+        out->flags |= D3DCREATE_PUREDEVICE;
 }
 
 // From
