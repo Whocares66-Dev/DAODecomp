@@ -453,7 +453,7 @@ MapWithDescriptor DAT_00c35108((LocString()));
 
 // FUNCTION: 0x006937A0
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Tutorial *> >::GetMemberName(
+inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Tutorial *> >::GetMemberName(
     ECBase::ECDynArray<Tutorial *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -466,7 +466,7 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<Tutorial *> >::Ge
 // FUNCTION: 0x00693840 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x00693870
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> >::GetValue()
+template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> >::GetValue()
 {
     Tutorial **p = view->GetOrDefault(index);
     if (*p != 0)
@@ -478,7 +478,7 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<T
 
 // FUNCTION: 0x00693C90 SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::Attribute
 
-template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> >::IsValid()
+template <> inline bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> >::IsValid()
 {
     return index >= 0 && index < (int)view->size();
 }

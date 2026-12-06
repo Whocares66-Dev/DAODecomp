@@ -134,6 +134,9 @@ struct FocusMessageScope
     {
         msg.targetObjectId = id;
     }
+    ~FocusMessageScope()
+    {
+    }
 };
 
 struct __declspec(align(16)) WouldBeVec4
@@ -3926,8 +3929,8 @@ MapWithDescriptor DAT_00c34384((LocString()));
 
 // FUNCTION: 0x00631990
 template <>
-void *ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(ECBase::ECDynArray<unsigned int> *,
-                                                                                  unsigned int index)
+inline void *ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(
+    ECBase::ECDynArray<unsigned int> *, unsigned int index)
 {
     static ECBase::ECString s_name;
     s_name.IntToWide(index);
@@ -3936,14 +3939,15 @@ void *ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberNam
 
 // FUNCTION: 0x00631A10
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::GetMemberName(unsigned int key)
+inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::GetMemberName(
+    unsigned int key)
 {
     return this->ObjectIDArrayMemberLookup<ECBase::ECDynArray<unsigned int> >::GetMemberName(GetValueAddress(), key);
 }
 
 // FUNCTION: 0x00631A30
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::CreateMemberIterator()
+inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::CreateMemberIterator()
 {
     void *mem = ::operator new(12);
     if (mem != 0)
@@ -3954,7 +3958,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMember
 }
 
 // FUNCTION: 0x00631A60
-void *ObjectIDArrayIteratorImpl::GetValue()
+inline void *ObjectIDArrayIteratorImpl::GetValue()
 {
     CCObject *o = g_clientExoApp->GetObjectById((*arr)[index]);
     if (o != 0)
@@ -3964,29 +3968,30 @@ void *ObjectIDArrayIteratorImpl::GetValue()
     return &SmartData::g_nullAttribute;
 }
 
-ObjectIDArrayIteratorImpl::ObjectIDArrayIteratorImpl()
+inline ObjectIDArrayIteratorImpl::ObjectIDArrayIteratorImpl()
 {
 }
 
 // The exe's slots 1-3 are the shared stubs (0x007268B0, 0x007267D0, 0x007B51E0): the linker folds these.
-void ObjectIDArrayIteratorImpl::MoveNext()
+inline void ObjectIDArrayIteratorImpl::MoveNext()
 {
     ++index;
 }
 
-bool ObjectIDArrayIteratorImpl::IsValid()
+inline bool ObjectIDArrayIteratorImpl::IsValid()
 {
     return index >= 0 && index < (int)arr->size();
 }
 
-unsigned int ObjectIDArrayIteratorImpl::GetKey()
+inline unsigned int ObjectIDArrayIteratorImpl::GetKey()
 {
     return index;
 }
 
 // FUNCTION: 0x00631AB0
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::FindMember(unsigned int token)
+inline void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::FindMember(
+    unsigned int token)
 {
     ECBase::ECDynArray<unsigned int> *array = GetValueAddress();
     if (token < array->InlineSize())
@@ -4004,7 +4009,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMember
 
 // FUNCTION: 0x00631BB0
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCCreature *> >::GetMemberName(
+inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCCreature *> >::GetMemberName(
     ECBase::ECDynArray<CCCreature *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -4017,7 +4022,7 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<CCCreature *> >::
 // FUNCTION: 0x00631C50 SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x00631C80
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCCreature *> >::GetValue()
+template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCCreature *> >::GetValue()
 {
     CCCreature **p = view->GetOrDefault(index);
     if (*p != 0)
@@ -4031,7 +4036,7 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<C
 
 // FUNCTION: 0x00632360
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyPickerEntry *> >::GetMemberName(
+inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyPickerEntry *> >::GetMemberName(
     ECBase::ECDynArray<PartyPickerEntry *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -4044,7 +4049,7 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyPickerEntry 
 // FUNCTION: 0x00632400 SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x00632430
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyPickerEntry *> >::GetValue()
+template <> inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyPickerEntry *> >::GetValue()
 {
     PartyPickerEntry **p = view->GetOrDefault(index);
     if (*p != 0)
@@ -4056,7 +4061,7 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<P
 
 // FUNCTION: 0x006324F0
 template <>
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyMemberApproval *> >::GetMemberName(
+inline void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyMemberApproval *> >::GetMemberName(
     ECBase::ECDynArray<PartyMemberApproval *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
@@ -4069,7 +4074,8 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyMemberApprov
 // FUNCTION: 0x00632590 SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator
 
 // FUNCTION: 0x006325C0
-template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyMemberApproval *> >::GetValue()
+template <>
+inline void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyMemberApproval *> >::GetValue()
 {
     PartyMemberApproval **p = view->GetOrDefault(index);
     if (*p != 0)
@@ -4089,7 +4095,7 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<P
 
 // FUNCTION: 0x00633600
 template <>
-void *SmartData::ArrayMemberIteratorImpl<
+inline void *SmartData::ArrayMemberIteratorImpl<
     ECBase::ECDynArray<SmartData::Attribute<bool, SmartData::NoMemberLookup> > >::GetValue()
 {
     return (void *)&(*container)[index];

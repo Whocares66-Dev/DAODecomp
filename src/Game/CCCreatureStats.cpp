@@ -3,7 +3,6 @@
 
 #include "PCH/GamePCH.h"
 #define NOMINMAX
-
 #include "CCCreatureStats.h"
 #include "CCCreature.h"
 #include "CCCreatureAppearance.h"
@@ -37,7 +36,6 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<unsigned shor
 }
 
 } // namespace ECBase
-
 template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
 {
     size_t extra = 0;
@@ -334,6 +332,18 @@ static __forceinline void AssignCursor(ListCursor &dst, const ListCursor &src)
     dst.first = src.first;
     dst.second = src.second;
 }
+
+template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned int>::SwapRemoveAt(unsigned int index)
+{
+    if (RawFirst() && index < InlineSize())
+    {
+        unsigned int &last = *(end() - 1);
+        *(begin() + index) = last;
+        resize(InlineSize() - 1, 0);
+    }
+}
+
+// FUNCTION: 0x00538ED0 ECBase::ECList<CooldownEntry *>::Contains
 
 // FUNCTION: 0x00719990
 int GetAbilityType(unsigned int ability, int hint)
@@ -1104,6 +1114,8 @@ void CCCreatureStats::ReapplyPassivesForCondition()
     }
 }
 
+bool IsLogSuppressed();
+
 // FUNCTION: 0x0071BA40
 void CCCreatureStats::SaveToStruct(Gff4::BlockRef *builder)
 {
@@ -1172,8 +1184,6 @@ void CCCreatureStats::SaveToStruct(Gff4::BlockRef *builder)
     if (b != InlineSaveCurrentDirect(properties, 8))
         SetCurrent(8, b, 1);
 }
-
-bool IsLogSuppressed();
 
 // FUNCTION: 0x0071BE90
 int CCCreatureStats::ForScript_GetBackgroundDefaultsIndex()
@@ -1581,8 +1591,8 @@ void CCCreatureStats::EnsureCreatureAbilities()
         properties.LoadHeroicDefinitions(creature->charType == 1);
     }
 }
-#pragma inline_depth()
 
+#pragma inline_depth()
 // FUNCTION: 0x0071CE60
 float CCCreatureStats::ForScript_GetRemainingCooldown(unsigned int a, unsigned int b)
 {
@@ -1831,7 +1841,6 @@ CooldownEntry *CooldownManager::FindOrCreate(int ability, ECBase::ECString *tag)
 }
 
 #pragma inline_depth(1)
-
 // FUNCTION: 0x0071D7B0
 CCCreatureStats::~CCCreatureStats()
 {
@@ -1848,17 +1857,6 @@ CCCreatureStats::~CCCreatureStats()
 }
 
 #pragma inline_depth()
-
-template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned int>::SwapRemoveAt(unsigned int index)
-{
-    if (RawFirst() && index < InlineSize())
-    {
-        unsigned int &last = *(end() - 1);
-        *(begin() + index) = last;
-        resize(InlineSize() - 1, 0);
-    }
-}
-
 // FUNCTION: 0x0071D920
 bool CCCreatureStats::GetAbilityList(AbilityList *out, unsigned int type, int onlyCooling)
 {
@@ -2093,6 +2091,18 @@ void CCCreatureStats::RemoveQueuedAbilityCommands(int ability)
     }
 }
 
+typedef ECBase::ECDynArray<CCreatureAttribute *> AttributeList;
+
+typedef SmartData::Attribute<AttributeList, SmartData::IndexedPointerMemberLookup> ListAttribute;
+
+typedef SmartData::Attribute<float> FloatAttribute;
+
+static __forceinline void AppendAttribute(ListAttribute &list, CCreatureAttribute *attribute)
+{
+    AttributeList *values = list.GetValueAddress();
+    values->push_back(attribute);
+}
+
 // FUNCTION: 0x0071E1D0
 void CCCreatureStats::RefreshQueuedAbilities()
 {
@@ -2129,18 +2139,6 @@ void CCCreatureStats::RefreshQueuedAbilities()
         }
         creatureAbilities->RefreshReadyFlags(&list);
     }
-}
-
-typedef ECBase::ECDynArray<CCreatureAttribute *> AttributeList;
-
-typedef SmartData::Attribute<AttributeList, SmartData::IndexedPointerMemberLookup> ListAttribute;
-
-typedef SmartData::Attribute<float> FloatAttribute;
-
-static __forceinline void AppendAttribute(ListAttribute &list, CCreatureAttribute *attribute)
-{
-    AttributeList *values = list.GetValueAddress();
-    values->push_back(attribute);
 }
 
 // FUNCTION: 0x0071E300
@@ -2331,6 +2329,14 @@ void CCCreatureStats::AddAbility(unsigned int ability, int unused, unsigned int 
             QueueAbilityAcquiredEvent(ab, 1, itemId);
         }
     }
+}
+
+// FUNCTION: 0x0071F1F0
+void CCCreatureStats::LoadTemplateAbilityLists(void *gff, void *structure)
+{
+    LoadTemplateAbilityList(gff, structure, 2);
+    LoadTemplateAbilityList(gff, structure, 1);
+    LoadTemplateAbilityList(gff, structure, 3);
 }
 
 // FUNCTION: 0x0071ECD0
@@ -2526,14 +2532,6 @@ void CCCreatureStats::ForScript_CharGen_ClearAbilityList(unsigned int param)
     }
 }
 
-// FUNCTION: 0x0071F1F0
-void CCCreatureStats::LoadTemplateAbilityLists(void *gff, void *structure)
-{
-    LoadTemplateAbilityList(gff, structure, 2);
-    LoadTemplateAbilityList(gff, structure, 1);
-    LoadTemplateAbilityList(gff, structure, 3);
-}
-
 // FUNCTION: 0x0071F230
 void CCCreatureStats::SetQuickslot(unsigned int slot, int ability, ECBase::ECString tag, CResRef templ)
 {
@@ -2609,6 +2607,10 @@ void CCCreatureStats::SetQuickslot(unsigned int slot, int ability, ECBase::ECStr
     }
 }
 
+const unsigned int CCCreatureStats::s_abilityListFieldIds[4] = {16306, 16305, 16307, 0xffffffff};
+
+const unsigned char CCCreatureStats::s_abilityListEnabled[4] = {1, 1, 1};
+
 // FUNCTION: 0x0071F520
 int CCCreatureStats::LoadFromTemplate(CResGFF *gff, unsigned int *structure, unsigned int flags)
 {
@@ -2639,9 +2641,3 @@ int CCCreatureStats::LoadFromTemplate(CResGFF *gff, unsigned int *structure, uns
     }
     return 1;
 }
-
-const unsigned int CCCreatureStats::s_abilityListFieldIds[4] = {16306, 16305, 16307, 0xffffffff};
-
-const unsigned char CCCreatureStats::s_abilityListEnabled[4] = {1, 1, 1};
-
-// FUNCTION: 0x00538ED0 ECBase::ECList<CooldownEntry *>::Contains

@@ -378,12 +378,10 @@ struct __declspec(align(16)) CellLocation
     Math::Vector4f pos;
     float x, y, z, w;
     int area;
+    CellLocation()
+    {
+    }
 };
-
-__forceinline const wchar_t *StringChars(const ECBase::ECString &text)
-{
-    return text.c_str();
-}
 
 __forceinline bool GetWalkPatchModelName(C2DASource *table, unsigned short row, ECBase::ECString *name)
 {
@@ -1616,6 +1614,9 @@ struct RotationFrame
     __forceinline RotationFrame(Vector3 *up) : quat(Quaternion::FromTo(Vector3::UnitY(), up))
     {
     }
+    ~RotationFrame()
+    {
+    }
 };
 #pragma inline_depth()
 
@@ -1693,6 +1694,14 @@ static __forceinline __m128 TranslatePatchCenter(const Vector4f &pos, const Vect
     return _mm_add_ps(left, right);
 }
 
+struct PatchOtherCorners
+{
+    Vector4f lowerRight, upperLeft;
+    PatchOtherCorners()
+    {
+    }
+};
+
 // FUNCTION: 0x0074DFB0
 int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float radius, Vector4f *first, Vector4f *second,
                                  float *squaredRadius)
@@ -1700,10 +1709,7 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
     Vector4f pos, center, scaled;
     Vector4f lowerLeft, upperRight;
     Vector4f direction;
-    struct
-    {
-        Vector4f lowerRight, upperLeft;
-    } otherCorners;
+    PatchOtherCorners otherCorners;
     Vector4f temp;
     Vector4f forward;
     if (state >= walkPatches.count)
@@ -2503,6 +2509,12 @@ void CCPlaceable::SnapToCurrentState()
     ForScript_SetPlaceableState(state, 1);
 }
 
+// FUNCTION: 0x007500D0
+void CCPlaceable::RestoreState()
+{
+    ForScript_SetTrapDetected(trapDetected, 1);
+}
+
 // From src/Game/0x0074FBD0_CCPlaceable_ForScript_SetTrapDetected.cpp
 // FUNCTION: 0x0074FBD0
 void CCPlaceable::ForScript_SetTrapDetected(int value, bool flag)
@@ -2650,12 +2662,6 @@ int CCPlaceable::LoadFromStruct(void *input)
     return 0;
 }
 
-// FUNCTION: 0x007500D0
-void CCPlaceable::RestoreState()
-{
-    ForScript_SetTrapDetected(trapDetected, 1);
-}
-
 // Folded with FixedArray<unsigned int>::Resize (0x007CB2F0).
 template <> inline __declspec(noinline) void FixedArray<void *>::Resize(unsigned int count)
 {
@@ -2694,7 +2700,7 @@ bool CCPlaceable::LoadWalkPatches(CResGFF *gff, void *ref)
     if (GetWalkPatchModelName(table, appearance, &name))
     {
         ECBase::ECString filename;
-        ECBase::ECString::Format(&filename, L"%ls_%ld.pwk", StringChars(name), appearanceId);
+        ECBase::ECString::Format(&filename, L"%ls_%ld.pwk", name.c_str(), appearanceId);
         resources = Resources::Find(filename, DAT_00AF046C);
         if (resources.resource)
         {
@@ -2717,7 +2723,7 @@ bool CCPlaceable::LoadWalkPatches(CResGFF *gff, void *ref)
                     Gff4::StructReader raw = lr.GetStructElement(i);
                     Gff4::StructReader &el = (Gff4::StructReader &)raw;
                     WalkPatchSlot(walkPatches, i) = (unsigned int)new Pathfinding::AreaGridEntry(
-                        *(Pathfinding::AreaGridBounds *)&el, false, (void *)StringChars(filename));
+                        *(Pathfinding::AreaGridBounds *)&el, false, (void *)filename.c_str());
                 }
             }
         }
