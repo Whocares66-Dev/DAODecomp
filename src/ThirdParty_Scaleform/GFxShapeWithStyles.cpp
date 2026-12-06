@@ -4,6 +4,8 @@
 #include "gfx/GFxRenderConfig.h"
 #include "gfx/GFxMesh.h"
 #include "gfx/GFxLoadProcess.h"
+#include "gfx/GFxShapeCharacterDef.h"
+#include "gfx/GFxConstShapeWithStyles.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
 // FUNCTION: 0x0094A830
@@ -150,8 +152,6 @@ void GFxShapeWithStyles::vf02_00455850(const GRectF *in)
     RectBound = *in;
 }
 
-extern void __cdecl FUN_0094D0E0(void *);
-
 // FUNCTION: 0x0094CEF0
 void *GFxShapeWithStyles::vf09_004137B0()
 {
@@ -159,3 +159,59 @@ void *GFxShapeWithStyles::vf09_004137B0()
         pCachedMeshesS9g = new GTL::garray<GFxMeshSet *>;
     return pCachedMeshesS9g;
 }
+
+// Shared with every constant-zero virtual (0x004137B0).
+UInt GFxShapeCharacterDef::GetVersion() const
+{
+    return 0;
+}
+
+// Destroys the entries and frees their array and its storage.
+// FUNCTION: 0x0094D0E0
+void FUN_0094D0E0(void *arrayArg)
+{
+    GTL::garray<void *> **array = static_cast<GTL::garray<void *> **>(arrayArg);
+    if (*array)
+    {
+        unsigned count = (*array)->size();
+        for (unsigned i = 0; i < count; ++i)
+        {
+            void *entry = (**array)[i];
+            if (entry)
+            {
+                typedef void(__thiscall * Destroy)(void *, unsigned);
+                (*(Destroy **)entry)[0](entry, 1);
+            }
+        }
+        (*array)->clear();
+        GTL::garray<void *> *p = *array;
+        if (p)
+        {
+            p->~garray();
+            GMemory::Free(p);
+        }
+        *array = 0;
+    }
+}
+
+// FUNCTION: 0x0094D180
+GFxConstShapeWithStyles::~GFxConstShapeWithStyles()
+{
+    FUN_0094D0E0(&pCachedMeshesS9g);
+    for (UInt i = 0; i < FillStylesNum; ++i)
+        pFillStyles[i].~GFxFillStyle();
+    GMemory::Free(pFillStyles);
+    for (UInt i = 0; i < LineStylesNum; ++i)
+        pLineStyles[i].~GFxLineStyle();
+    GMemory::Free(pLineStyles);
+}
+
+// FUNCTION: 0x0094D200
+GFxShapeWithStyles::~GFxShapeWithStyles()
+{
+    FUN_0094D0E0(&pCachedMeshesS9g);
+}
+
+// FUNCTION: 0x0094D260 GFxConstShapeWithStyles::`scalar deleting destructor'
+
+// FUNCTION: 0x0094D280 GFxShapeWithStyles::`scalar deleting destructor'
