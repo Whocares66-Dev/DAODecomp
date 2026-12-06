@@ -2,10 +2,7 @@
 #include <Physics/IPhysicsWorld.h>
 #define NOMINMAX
 #include <windows.h>
-#ifndef WIN32
-#define WIN32
-#endif
-#include <NxPhysics.h>
+class NxPhysicsSDK;
 #include <Multithreading/Mutex.h>
 #include <xutility>
 #include "ECBase/ECDynArray.h"

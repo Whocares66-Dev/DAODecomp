@@ -143,6 +143,16 @@ Physics::PhysicsControllerCapsule::~PhysicsControllerCapsule()
 }
 
 // From
+// src/Physics/0x008381A0_Physics_PhysicsControllerBox_PhysicsControllerBox.cpp
+// FUNCTION: 0x008381A0
+Physics::PhysicsControllerBox::PhysicsControllerBox(PhysicsScene *scene, ::NxController *controller)
+    : scene(scene), controller(controller), collidingDown(true), collidingSides(false), collidingUp(false),
+      collisionEnabled(true)
+{
+    *(int *)controller->getUserData() = (int)this;
+}
+
+// From
 // src/Physics/0x00837D60_Physics_PhysicsControllerCapsule_PhysicsControllerCapsule.cpp
 // FUNCTION: 0x00837D60
 Physics::PhysicsControllerCapsule::PhysicsControllerCapsule(PhysicsScene *s, IPhysicsControllerShape *sh)
@@ -326,16 +336,6 @@ void Physics::PhysicsControllerCapsule::SetGroupsMask(unsigned int mask)
 }
 
 // From
-// src/Physics/0x008381A0_Physics_PhysicsControllerBox_PhysicsControllerBox.cpp
-// FUNCTION: 0x008381A0
-Physics::PhysicsControllerBox::PhysicsControllerBox(PhysicsScene *scene, ::NxController *controller)
-    : scene(scene), controller(controller), collidingDown(true), collidingSides(false), collidingUp(false),
-      collisionEnabled(true)
-{
-    *(int *)controller->getUserData() = (int)this;
-}
-
-// From
 // src/Physics/0x00838220_Physics_PhysicsControllerCapsule_IsCollidingSides.cpp
 // FUNCTION: 0x00838220
 bool Physics::PhysicsControllerCapsule::IsCollidingSides()
@@ -498,6 +498,58 @@ bool PhysicsControllerBox::SetExtents(float *extents)
 }
 
 } // namespace Physics
+
+// From src/Physics/0x008385F0_Physics_PhysicsControllerCapsule_SetTrigger.cpp
+// FUNCTION: 0x008385F0
+void Physics::PhysicsControllerCapsule::SetTrigger(int trigger)
+{
+    scene->mutex.Lock(-1);
+    PhysicsManager *mgr = PhysicsManager::Get();
+    mgr->Lock(1);
+    CapsuleNxObject *body = (CapsuleNxObject *)shape->GetActor();
+    CapsuleNxObject *obj = *body->GetHandle();
+    obj->SetFlag(7, trigger);
+    PhysicsScene *s = scene;
+    PhysicsManager::Get()->Unlock();
+    s->mutex.Unlock();
+}
+
+// From
+// src/Physics/0x00838650_Physics_PhysicsControllerCapsule_SetShapesGroup.cpp
+// FUNCTION: 0x00838650
+void Physics::PhysicsControllerCapsule::SetShapesGroup(int arg)
+{
+    scene->mutex.Lock(-1);
+    PhysicsManager *mgr = PhysicsManager::Get();
+    mgr->Lock(1);
+    CapsuleNxActor *actor = shape->GetActor();
+    IPhysicsShape **shapes;
+    unsigned int count = actor->GetNbShapes();
+    actor = shape->GetActor();
+    shapes = actor->GetShapes();
+    unsigned int i;
+    i = count;
+    while (i--)
+    {
+        shapes[i]->SetGroup(arg);
+    }
+    PhysicsScene *s = scene;
+    mgr = PhysicsManager::Get();
+    mgr->Unlock();
+    s->mutex.Unlock();
+}
+
+// Folded with Physics::PhysicsControllerBox::IsCollidingDown (0x00838210).
+bool Physics::PhysicsControllerCapsule::IsCollidingDown()
+{
+    return isCollidingDown;
+}
+
+// Folded with Physics::PhysicsControllerBox::GetNxBoxController.
+Physics::IPhysicsControllerShape *Physics::PhysicsControllerCapsule::GetNxCapsuleController()
+{
+    return shape;
+}
 
 // the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
 int Physics::PhysicsControllerBox::GetType()
@@ -776,56 +828,4 @@ void Physics::PhysicsControllerBox::SetShapesGroup(int arg)
 ::NxBoxController *Physics::PhysicsControllerBox::GetNxBoxController()
 {
     return (::NxBoxController *)controller;
-}
-
-// From src/Physics/0x008385F0_Physics_PhysicsControllerCapsule_SetTrigger.cpp
-// FUNCTION: 0x008385F0
-void Physics::PhysicsControllerCapsule::SetTrigger(int trigger)
-{
-    scene->mutex.Lock(-1);
-    PhysicsManager *mgr = PhysicsManager::Get();
-    mgr->Lock(1);
-    CapsuleNxObject *body = (CapsuleNxObject *)shape->GetActor();
-    CapsuleNxObject *obj = *body->GetHandle();
-    obj->SetFlag(7, trigger);
-    PhysicsScene *s = scene;
-    PhysicsManager::Get()->Unlock();
-    s->mutex.Unlock();
-}
-
-// From
-// src/Physics/0x00838650_Physics_PhysicsControllerCapsule_SetShapesGroup.cpp
-// FUNCTION: 0x00838650
-void Physics::PhysicsControllerCapsule::SetShapesGroup(int arg)
-{
-    scene->mutex.Lock(-1);
-    PhysicsManager *mgr = PhysicsManager::Get();
-    mgr->Lock(1);
-    CapsuleNxActor *actor = shape->GetActor();
-    IPhysicsShape **shapes;
-    unsigned int count = actor->GetNbShapes();
-    actor = shape->GetActor();
-    shapes = actor->GetShapes();
-    unsigned int i;
-    i = count;
-    while (i--)
-    {
-        shapes[i]->SetGroup(arg);
-    }
-    PhysicsScene *s = scene;
-    mgr = PhysicsManager::Get();
-    mgr->Unlock();
-    s->mutex.Unlock();
-}
-
-// Folded with Physics::PhysicsControllerBox::IsCollidingDown (0x00838210).
-bool Physics::PhysicsControllerCapsule::IsCollidingDown()
-{
-    return isCollidingDown;
-}
-
-// Folded with Physics::PhysicsControllerBox::GetNxBoxController.
-Physics::IPhysicsControllerShape *Physics::PhysicsControllerCapsule::GetNxCapsuleController()
-{
-    return shape;
 }

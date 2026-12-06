@@ -1,26 +1,269 @@
-// The original translation unit of the object 0x0053CC50..0x0053D4E0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0053C850..0x0053D4E0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "GraphicsStructures/ObjectNodeLight.h"
-#include "CRoom.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
-#include <string.h>
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
 #include "GraphicsStructures/ObjectNodeAmbientLight.h"
+#include "CRoom.h"
+#include "Math/Matrix4x4f.h"
+#include <math.h>
+#include <string.h>
+#include <xmmintrin.h>
 
 namespace Math
 {
+float __cdecl ReciprocalNR(float x);
 float __cdecl FastSqrt(float x);
-
-}
+inline __declspec(noinline) float __cdecl FastSqrtNoRefine(float x);
+} // namespace Math
 
 static __forceinline double AbsSum2(float a, float b)
 {
     return (float)fabs(a) + (float)fabs(b);
 }
 
-// From
-// src/Rendering/0x0053CC50_GraphicsStructures_ObjectNodeLight_ObjectNodeLight.cpp
+static __forceinline float RsqrtEstimate(float x)
+{
+    float r;
+    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
+    return r;
+}
+
+template <class T> __forceinline T *RangeEnd(ECBase::ECDynArray<T> &v)
+{
+    return v.size() != 0 ? &*(v.end() - 1) + 1 : 0;
+}
+
+// ILight's light name: the node's own name (this is the ILight at +0x180).
+// FUNCTION: 0x0053C850
+void *GraphicsStructures::ObjectNodeLight::GetLightName()
+{
+    return ObjectNode::GetName();
+}
+
+// FUNCTION: 0x0053C860
+void *GraphicsStructures::ObjectNodeLight::GetExportValue(int id, unsigned char *type)
+{
+    return GraphicsStructures::ObjectNode::GetExportValue(id, type);
+}
+
+// FUNCTION: 0x0053C870
+float GraphicsStructures::ObjectNodePointLight::Reach()
+{
+    return radius;
+}
+
+// FUNCTION: 0x0053C880
+void GraphicsStructures::ObjectNodePointLight::SetIntensity(float intensity)
+{
+    this->intensity = intensity;
+}
+
+// FUNCTION: 0x0053C890
+void *GraphicsStructures::ObjectNodePointLight::GetExportValue(int tag, unsigned char *outOwnerValue)
+{
+    void *result;
+    if (tag == 0x18)
+    {
+        result = &this->color;
+    }
+    else if (tag == 0x19)
+    {
+        result = &this->radius;
+    }
+    else
+    {
+        result = ObjectNodeLight::GetExportValue(tag, outOwnerValue);
+    }
+    if (outOwnerValue != 0)
+    {
+        *outOwnerValue = 0;
+    }
+    return result;
+}
+
+// FUNCTION: 0x0053C8D0
+bool GraphicsStructures::ObjectNodePointLight::IsStatic() const
+{
+    return ((ObjectNodePointLightBlueprint *)blueprint)->isStatic;
+}
+
+// FUNCTION: 0x0053C8E0
+void *GraphicsStructures::ObjectNodeLightProbe::GetEnvMapHandle()
+{
+    return (char *)blueprint + 0x14c;
+}
+
+// FUNCTION: 0x0053C8F0
+float *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceRed()
+{
+    return (float *)((char *)this->blueprint + 0x160);
+}
+
+// FUNCTION: 0x0053C900
+float *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceGreen()
+{
+    return (float *)((char *)this->blueprint + 0x1a0);
+}
+
+// FUNCTION: 0x0053C910
+float *GraphicsStructures::ObjectNodeLightProbe::GetIrradianceBlue()
+{
+    return (float *)((char *)this->blueprint + 0x1e0);
+}
+
+// FUNCTION: 0x0053C920
+void *GraphicsStructures::ObjectNodeLightProbe::GetExportValue(int tag, unsigned char *outOwnerValue)
+{
+    return GraphicsStructures::ObjectNodeLight::GetExportValue(tag, outOwnerValue);
+}
+
+// FUNCTION: 0x0053C930
+void *GraphicsStructures::ObjectNodeAmbientLight::GetExportValue(int tag, unsigned char *outOwnerValue)
+{
+    void *result;
+    if (tag == 0x18)
+    {
+        result = &this->color;
+    }
+    else
+    {
+        result = ObjectNodeLight::GetExportValue(tag, outOwnerValue);
+    }
+    if (outOwnerValue != 0)
+    {
+        *outOwnerValue = 0;
+    }
+    return result;
+}
+
+// FUNCTION: 0x0053C960
+void GraphicsStructures::ObjectNodePointLight::GetMemoryFootprint(int *nodeBytes, int *otherBytes)
+{
+    int *puVar1 = nodeBytes;
+    int *puVar2 = otherBytes;
+    *puVar1 = 0;
+    *puVar2 = 0;
+    *puVar1 = *puVar1 + 0x1c0;
+    ((GraphicsStructures::ObjectNode *)this)
+        ->GraphicsStructures::ObjectNode::GetMemoryFootprint((int *)&nodeBytes, (int *)&otherBytes);
+    *puVar1 = *puVar1 + (unsigned int)nodeBytes;
+    *puVar2 = *puVar2 + (unsigned int)otherBytes;
+}
+
+// FUNCTION: 0x0053C9A0
+void GraphicsStructures::ObjectNodeLightProbe::GetMemoryFootprint(int *nodeBytes, int *otherBytes)
+{
+    int *puVar1 = nodeBytes;
+    int *puVar2 = otherBytes;
+    *puVar1 = 0;
+    *puVar2 = 0;
+    *puVar1 = *puVar1 + 0x1a0;
+    reinterpret_cast<GraphicsStructures::ObjectNode *>(reinterpret_cast<char *>(this))
+        ->ObjectNode::GetMemoryFootprint((int *)&nodeBytes, (int *)&otherBytes);
+    *puVar1 = *puVar1 + (unsigned int)nodeBytes;
+    *puVar2 = *puVar2 + (unsigned int)otherBytes;
+}
+
+// FUNCTION: 0x0053C9E0
+void GraphicsStructures::ObjectNodeAmbientLight::GetMemoryFootprint(int *nodeBytes, int *otherBytes)
+{
+    int *puVar1 = nodeBytes;
+    int *puVar2 = otherBytes;
+    *puVar1 = 0;
+    *puVar2 = 0;
+    *puVar1 = *puVar1 + 0x1b0;
+    GraphicsStructures::ObjectNode::GetMemoryFootprint((int *)&nodeBytes, (int *)&otherBytes);
+    *puVar1 = *puVar1 + (unsigned int)nodeBytes;
+    *puVar2 = *puVar2 + (unsigned int)otherBytes;
+}
+
+// FUNCTION: 0x0053CA20
+inline __declspec(noinline) float __cdecl Math::FastSqrtNoRefine(float x)
+{
+    float zero = 0.0f;
+    float result = (x <= zero) ? 0.0f : x * RsqrtEstimate(x);
+    return result;
+}
+
+// FUNCTION: 0x0053CA70
+void Math::Matrix4x4f::GetTranslationDivW(float *out)
+{
+    float w = Floats()[15];
+    float r;
+    _mm_store_ss(&r, _mm_rcp_ss(_mm_load_ss(&w)));
+    float f = (2.0 - r * w) * r;
+    out[0] = f * Floats()[3];
+    out[1] = Floats()[7] * f;
+    out[2] = f * Floats()[11];
+}
+
+// FUNCTION: 0x0053CAF0
+GraphicsStructures::ObjectNodeLight::ObjectNodeLight(Object *owner, ObjectNodeBlueprint *blueprint)
+    : ObjectNode(owner, blueprint)
+{
+    score = 0.0f;
+    room = 0;
+    affectDomain = 0;
+    priority = false;
+    canBeOccluded = false;
+    version = 0;
+    mmhId = -1;
+}
+
+// FUNCTION: 0x0053CBB0
+bool GraphicsStructures::ObjectNode::IsWorldPlacementBaked()
+{
+    return baked;
+}
+
+// FUNCTION: 0x0053CBC0
+int *GraphicsStructures::ObjectNode::GetModelSpaceMatrix()
+{
+    return (int *)&modelSpaceMatrix;
+}
+
+// FUNCTION: 0x0053CBD0
+int *GraphicsStructures::ObjectNode::GetLocalTranslation()
+{
+    return (int *)&localTranslationSum;
+}
+
+// FUNCTION: 0x0053CBE0
+void *GraphicsStructures::ObjectNode::GetSimulatableNode()
+{
+    if (this != 0)
+    {
+        return static_cast<Physics::ISimulatableNode *>(this);
+    }
+    return 0;
+}
+
+// FUNCTION: 0x0053CBF0
+Physics::PhysicsActor *GraphicsStructures::ObjectNode::GetPhysicsActor()
+{
+    return physicsActor;
+}
+
+// FUNCTION: 0x0053CC00
+Physics::ISimulatable *GraphicsStructures::ObjectNode::GetOwnerSimulatable()
+{
+    return owner;
+}
+
+// FUNCTION: 0x0053CC20
+void GraphicsStructures::ObjectNode::ClearPhysicsActor()
+{
+    physicsActor = 0;
+}
+
+// FUNCTION: 0x0053CC30
+void GraphicsStructures::ObjectNodeLight::MarkPriority()
+{
+    priority = true;
+}
 
 namespace GraphicsStructures
 {
@@ -39,22 +282,17 @@ void ObjectNodeLight::GetPosition(float *out)
 
 } // namespace GraphicsStructures
 
-// From
-// src/Rendering/0x0053CCA0_GraphicsStructures_ObjectNodePointLight_ObjectNodePointLight.cpp
 // FUNCTION: 0x0053CCA0
 GraphicsStructures::ObjectNodePointLight::ObjectNodePointLight(Object *a, ObjectNodeBlueprint *b)
     : ObjectNodeLight(a, b), radius(0.0f), intensity(1.0f), flickerMultiplier(1.0f), brightness(0.0f)
 {
 }
 
-// From
-// src/Rendering/0x0053CD60_GraphicsStructures_ObjectNodePointLight_ObjectNodePointLight.cpp
 // FUNCTION: 0x0053CD60
 GraphicsStructures::ObjectNodePointLight::~ObjectNodePointLight()
 {
 }
 
-// From src/Rendering/0x0053CD90_GraphicsStructures_ObjectNodeLight_Color.cpp
 // FUNCTION: 0x0053CD90
 void GraphicsStructures::ObjectNodePointLight::Color(float *out)
 {
@@ -73,8 +311,6 @@ void GraphicsStructures::ObjectNodePointLight::Color(float *out)
     out[3] = color.v[3] * t[3];
 }
 
-// From
-// src/Rendering/0x0053CE10_GraphicsStructures_ObjectNodePointLight_SetColor.cpp
 // FUNCTION: 0x0053CE10
 void GraphicsStructures::ObjectNodePointLight::SetColor(const float *colour)
 {
@@ -85,8 +321,6 @@ void GraphicsStructures::ObjectNodePointLight::SetColor(const float *colour)
     RefreshBrightness();
 }
 
-// From
-// src/Rendering/0x0053CE60_GraphicsStructures_ObjectNodePointLight_RefreshBrightness.cpp
 // FUNCTION: 0x0053CE60
 void GraphicsStructures::ObjectNodePointLight::RefreshBrightness()
 {
@@ -98,38 +332,28 @@ void GraphicsStructures::ObjectNodePointLight::RefreshBrightness()
     brightness = (float)((fabs(c[2]) + (fabs(c[0]) + fabs(c[1]))) / 3.0);
 }
 
-// From
-// src/Rendering/0x0053CEC0_GraphicsStructures_ObjectNodeLightProbe_ObjectNodeLightProbe.cpp
 // FUNCTION: 0x0053CEC0
 GraphicsStructures::ObjectNodeLightProbe::ObjectNodeLightProbe(Object *owner, ObjectNodeBlueprint *blueprint)
     : GraphicsStructures::ObjectNodeLight(owner, blueprint)
 {
 }
 
-// From
-// src/Rendering/0x0053CF40_GraphicsStructures_ObjectNodeLightProbe_ObjectNodeLightProbe.cpp
 // FUNCTION: 0x0053CF40
 GraphicsStructures::ObjectNodeLightProbe::~ObjectNodeLightProbe()
 {
 }
 
-// From
-// src/Rendering/0x0053CF70_GraphicsStructures_ObjectNodeAmbientLight_ObjectNodeAmbientLight.cpp
 // FUNCTION: 0x0053CF70
 GraphicsStructures::ObjectNodeAmbientLight::ObjectNodeAmbientLight(Object *owner, ObjectNodeBlueprint *blueprint)
     : GraphicsStructures::ObjectNodeLight(owner, blueprint)
 {
 }
 
-// From
-// src/Rendering/0x0053D010_GraphicsStructures_ObjectNodeAmbientLight_ObjectNodeAmbientLight.cpp
 // FUNCTION: 0x0053D010
 GraphicsStructures::ObjectNodeAmbientLight::~ObjectNodeAmbientLight()
 {
 }
 
-// From
-// src/Rendering/0x0053D040_GraphicsStructures_ObjectNodeAmbientLight_Score.cpp
 // FUNCTION: 0x0053D040
 void GraphicsStructures::ObjectNodeAmbientLight::Score(const Math::Vector4f *position, float size, int room,
                                                        int otherRoom)
@@ -146,8 +370,6 @@ void GraphicsStructures::ObjectNodeAmbientLight::Score(const Math::Vector4f *pos
     this->score = (AbsSum2(c.x, c.y) + (float)fabs(c.z)) / 3.0;
 }
 
-// From
-// src/Rendering/0x0053D0E0_GraphicsStructures_ObjectNodePointLight_SetRadius.cpp
 // FUNCTION: 0x0053D0E0
 void GraphicsStructures::ObjectNodePointLight::SetRadius(float radius)
 {
@@ -160,12 +382,6 @@ void GraphicsStructures::ObjectNodePointLight::SetRadius(float radius)
     this->radius = radius;
 }
 
-template <class T> __forceinline T *RangeEnd(ECBase::ECDynArray<T> &v)
-{
-    return v.size() != 0 ? &*(v.end() - 1) + 1 : 0;
-}
-
-// From src/Rendering/0x0053D150_GraphicsStructures_ObjectNodeLight_SetRoom.cpp
 // FUNCTION: 0x0053D150
 void GraphicsStructures::ObjectNodeLight::SetRoom(void *roomArg)
 {
@@ -210,24 +426,6 @@ bool ObjectNodeLight::PassesRoomTest(int roomId)
 
 } // namespace GraphicsStructures
 
-// This body matches Math_Funcs.cpp. Seeing it in this TU lets VC8 reload center
-// after GetPosition while keeping the square root call out of line.
-static __forceinline float RsqrtEstimate(float x)
-{
-    float r;
-    _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&x)));
-    return r;
-}
-
-inline __declspec(noinline) float __cdecl Math::FastSqrtNoRefine(float x)
-{
-    float zero = 0.0f;
-    float result = (x <= zero) ? 0.0f : x * RsqrtEstimate(x);
-    return result;
-}
-
-// From
-// src/Rendering/0x0053D280_GraphicsStructures_ObjectNodePointLight_Score.cpp
 // FUNCTION: 0x0053D280
 void GraphicsStructures::ObjectNodePointLight::Score(const Math::Vector4f *center, float size, int room, int otherRoom)
 {
@@ -265,8 +463,6 @@ void GraphicsStructures::ObjectNodePointLight::Score(const Math::Vector4f *cente
     }
 }
 
-// From
-// src/Rendering/0x0053D3E0_GraphicsStructures_ObjectNodeLightProbe_Score.cpp
 // FUNCTION: 0x0053D3E0
 void GraphicsStructures::ObjectNodeLightProbe::Score(const Math::Vector4f *center, float unused, int roomA, int roomB)
 {
@@ -295,6 +491,57 @@ void GraphicsStructures::ObjectNodeLightProbe::Score(const Math::Vector4f *cente
     _mm_store_ss(&r, _mm_rcp_ss(t));
     r = (float)((2.0 - r * s) * r);
     score = r;
+}
+
+// the exe folds this trivial body with Stub::ReturnTwo (0x004CCAE0)
+int GraphicsStructures::ObjectNodeLight::GetKind()
+{
+    return 2;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+int GraphicsStructures::ObjectNode::GetKind()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+int GraphicsStructures::ObjectNodeLight::vf10()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GraphicsStructures::ObjectNode::ClearAttachDependency()
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GraphicsStructures::ObjectNode::DeleteAttachDependency()
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GraphicsStructures::ObjectNodeLight::RefreshBrightness()
+{
+}
+
+// folded in the exe with Stub::ReturnZero (0x004137B0)
+Graphics::IRenderableNode *Graphics::IAnimatableNode::vf2C()
+{
+    return 0;
+}
+
+// folded in the exe with Graphics::MaterialPass::GetVertexStreamMask (0x00503960)
+int *GraphicsStructures::ObjectNode::GetVertexStreamMask()
+{
+    return reinterpret_cast<int *>(&localRotation);
+}
+
+// folded in the exe with Stub::ReturnZero (0x004137B0)
+int Graphics::IAnimatableNode::vf30()
+{
+    return 0;
 }
 
 // the exe folds this trivial body with Stub::ReturnTwo (0x004CCAE0)

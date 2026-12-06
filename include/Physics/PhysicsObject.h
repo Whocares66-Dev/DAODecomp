@@ -1,21 +1,4 @@
 #pragma once
-#ifndef WIN32
-#define WIN32
-#endif
-#pragma include_alias(                                                                                                 \
-    "NxMat34.h",                                                                                                       \
-    "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
-#pragma include_alias(                                                                                                 \
-    "NxConvexForceFieldShapeDesc.h",                                                                                   \
-    "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Physics/include/NxConvexForceFieldShapeDesc.h")
-#pragma push_macro("min")
-#pragma push_macro("max")
-#undef min
-#undef max
-#include <NxScene.h>
-#include <NxActor.h>
-#pragma pop_macro("max")
-#pragma pop_macro("min")
 #include <vector>
 #include <string>
 #include "ECBase/ECDynArray.h"

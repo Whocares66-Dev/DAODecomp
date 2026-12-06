@@ -4,6 +4,23 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#ifndef WIN32
+#define WIN32
+#endif
+#pragma include_alias(                                                                                                 \
+    "NxMat34.h",                                                                                                       \
+    "C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h")
+// clang-format off
+#pragma include_alias(<NxMat34.h>, <C:/toolchains/physx281/PFiles/NVIDIA Corporation/NVIDIA PhysX SDK/v2.8.1/SDKs/Foundation/include/NxMat34.h>)
+// clang-format on
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
+#include <NxPhysics.h>
+#include <cloth/NxCloth.h>
+#pragma pop_macro("max")
+#pragma pop_macro("min")
 #include "GraphicsStructures/ObjectNodeCloth.h"
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"

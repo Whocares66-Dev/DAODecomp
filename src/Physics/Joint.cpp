@@ -1,4 +1,22 @@
 #include "PCH/PhysicsPCH.h"
+#ifndef WIN32
+#define WIN32
+#endif
+#define NX_DISABLE_FLUIDS
+#define NX_DISABLE_CLOTH
+#define NX_DISABLE_SOFTBODY
+#include <string.h>
+namespace nx_header_workaround
+{
+#include <NxMat34.h>
+}
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
+#include <NxPhysics.h>
+#pragma pop_macro("max")
+#pragma pop_macro("min")
 #include "Physics/Joint.h"
 #include "WideStringStream.h"
 
