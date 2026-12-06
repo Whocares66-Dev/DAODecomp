@@ -8,10 +8,6 @@ class InstallContentMessage : public Messages::Message
     {
         flag4 = 0;
     }
-    __forceinline InstallContentMessage(const InstallContentMessage &other) : Messages::Message(other)
-    {
-        flag4 = other.flag4;
-    }
     static void *Create();
     virtual void *GetName();
     virtual void *GetType();

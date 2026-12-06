@@ -7,10 +7,6 @@ class RefreshTacticsDataMessage : public Messages::GameMessage
     {
         readItemTemplateFallback = 0;
     }
-    RefreshTacticsDataMessage(const RefreshTacticsDataMessage &o) : Messages::GameMessage(o)
-    {
-        readItemTemplateFallback = o.readItemTemplateFallback;
-    }
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

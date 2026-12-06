@@ -8,10 +8,6 @@ class SavePresetMessage : public Messages::GameMessage
     {
         presetIndex = 0;
     }
-    SavePresetMessage(const SavePresetMessage &other) : Messages::GameMessage(other)
-    {
-        presetIndex = other.presetIndex;
-    }
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

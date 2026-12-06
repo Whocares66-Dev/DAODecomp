@@ -7,10 +7,6 @@ class ValidateActionMessage : public Messages::GameMessage
     {
         data4 = 0;
     }
-    ValidateActionMessage(const ValidateActionMessage &other) : Messages::GameMessage(other)
-    {
-        data4 = other.data4;
-    }
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

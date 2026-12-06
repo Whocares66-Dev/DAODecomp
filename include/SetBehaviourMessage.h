@@ -7,10 +7,6 @@ class SetBehaviourMessage : public Messages::GameMessage
     {
         behaviour = 0;
     }
-    SetBehaviourMessage(const SetBehaviourMessage &other) : Messages::GameMessage(other)
-    {
-        behaviour = other.behaviour;
-    }
     static void *Create();
     virtual void *GetType();
     virtual void *Clone();

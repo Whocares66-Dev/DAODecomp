@@ -7,9 +7,6 @@ class WorldMapSwapMapsMessage : public Messages::GameMessage
     WorldMapSwapMapsMessage()
     {
     }
-    WorldMapSwapMapsMessage(const WorldMapSwapMapsMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void Read(void *stream);
     virtual void *GetName();
     virtual void vf1C(int, int);

@@ -7,9 +7,6 @@ class DisableObjectGlowMessage : public Messages::GameMessage
     DisableObjectGlowMessage()
     {
     }
-    DisableObjectGlowMessage(const DisableObjectGlowMessage &other) : Messages::GameMessage(other)
-    {
-    }
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
