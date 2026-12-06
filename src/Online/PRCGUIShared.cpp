@@ -32,7 +32,6 @@
 #include "SetOfferSeenMessage.h"
 #include "SmartData/TokenManager.h"
 #include "UpdateGameMessage.h"
-#include "Messages/DataStream.h"
 
 Messages::ClassInfo PRCGUIShared::s_classInfo = {-1, 0};
 
@@ -767,6 +766,21 @@ template <> inline BuyDownloadHandler::MemberFunctionMessageHandler()
     SetHandlerFn(&PRCGUIShared::HandleMessage_BuyDownloadMessage);
 }
 
+// FUNCTION: 0x004B4DC0
+void PRCGUIShared::RegisterMessageHandlers()
+{
+    // The registration methods receive the registry in ECX.
+    RegisterHandler_RefreshBalanceAndEntitlementsMessage(MessageRegistry::Get());
+    RegisterHandler_BuyDownloadMessage(MessageRegistry::Get());
+    RegisterHandler_InstallContentMessage(MessageRegistry::Get());
+    RegisterHandler_DisplayInformationDialogMessage(MessageRegistry::Get());
+    RegisterHandler_RetryDownloadOrInstallMessage(MessageRegistry::Get());
+    RegisterHandler_OpenTechnicalHelpMessage(MessageRegistry::Get());
+    RegisterHandler_SetOfferSeenMessage(MessageRegistry::Get());
+    RegisterHandler_SetAddInSeenMessage(MessageRegistry::Get());
+    RegisterHandler_UpdateGameMessage(MessageRegistry::Get());
+}
+
 // FUNCTION: 0x004B46A0
 void __fastcall PRCGUIShared::RegisterHandler_BuyDownloadMessage(MessageRegistry *registry)
 {
@@ -791,21 +805,6 @@ void __fastcall PRCGUIShared::RegisterHandler_BuyDownloadMessage(MessageRegistry
 // FUNCTION: 0x004B4C40 MessageFactoryRegistry::RegisterText<SetAddInSeenMessage>
 
 // FUNCTION: 0x004B4D00 MessageFactoryRegistry::RegisterText<UpdateGameMessage>
-
-// FUNCTION: 0x004B4DC0
-void PRCGUIShared::RegisterMessageHandlers()
-{
-    // The registration methods receive the registry in ECX.
-    RegisterHandler_RefreshBalanceAndEntitlementsMessage(MessageRegistry::Get());
-    RegisterHandler_BuyDownloadMessage(MessageRegistry::Get());
-    RegisterHandler_InstallContentMessage(MessageRegistry::Get());
-    RegisterHandler_DisplayInformationDialogMessage(MessageRegistry::Get());
-    RegisterHandler_RetryDownloadOrInstallMessage(MessageRegistry::Get());
-    RegisterHandler_OpenTechnicalHelpMessage(MessageRegistry::Get());
-    RegisterHandler_SetOfferSeenMessage(MessageRegistry::Get());
-    RegisterHandler_SetAddInSeenMessage(MessageRegistry::Get());
-    RegisterHandler_UpdateGameMessage(MessageRegistry::Get());
-}
 
 // FUNCTION: 0x004B4E30
 void PRCGUIShared::RegisterClass()
