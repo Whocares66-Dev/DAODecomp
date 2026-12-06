@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "PCH/GamePCH.h"
+#include "CClientExoApp.h"
 #include "CreatureProperty.h"
 #include "DerivedFunctionality.h"
 #include "CreaturePropertySimple.h"
