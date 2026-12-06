@@ -116,13 +116,14 @@ def main(tree, check):
 
     def resolve(name, here, quoted=True):
         name = name.replace("\\", "/")
+        # "x": next to the including header first (include/gfx/GFxFontResource.h's "GFxFont.h" is gfx/GFxFont.h)
+        cand = (here.rsplit("/", 1)[0] + "/" + name) if "/" in here else name
+        if quoted and cand in headers:
+            return cand
         if name in headers:
             return name
         if not quoted:  # <x>: include/ itself, then the compiler's and SDKs' directories (not ours)
             return None
-        cand = (here.rsplit("/", 1)[0] + "/" + name) if "/" in here else name
-        if cand in headers:
-            return cand
         hits = by_base.get(name.rsplit("/", 1)[-1], [])
         return hits[0] if len(hits) == 1 else None
 
