@@ -463,6 +463,10 @@ static __forceinline typename M::Map::mapped_type *FindParameter(M &parameters, 
 #include "Graphics/TemplateShaderParam.h"
 #include "Graphics/MaterialLogicBlock.h"
 #include "ECBase/ECDynArrayOps.h"
+#include "Multithreading/ScopedLock.h"
+#include "Multithreading/SynchSafePointerList.h"
+#include "ECBase/ECHashMap.h"
+#include "ECBase/ECStringHashParams.h"
 
 namespace Math
 {
@@ -1768,4 +1772,83 @@ template <> bool Multithreading::SynchSafePointer<int>::operator==(const SynchSa
 template <> bool WStringMap<unsigned int>::Contains(const ECBase::ECString &key)
 {
     return map.find(key) != map.end();
+}
+
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+
+// FUNCTION: 0x0056B110
+template <> Multithreading::SynchSafePointerList<GraphicsStructures::Morph>::SynchSafePointerList()
+{
+    this->strongCount = 0;
+}
+
+// FUNCTION: 0x0056B340
+template <> Multithreading::SynchSafePointerList<GraphicsStructures::Morph>::~SynchSafePointerList()
+{
+    Multithreading::SynchSafePointerList<GraphicsStructures::Morph> *self = this;
+    Multithreading::ScopedLock lock(&self->mutex, false);
+    lock.Lock(-1);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
+    while (!v->empty())
+    {
+        ((Multithreading::SynchSafePointer<GraphicsStructures::Morph> *)v->Back())->operator=(0);
+        v = &self->holders;
+    }
+}
+
+// FUNCTION: 0x00569BA0 StringMap<GraphicsStructures::Morph::NodeInfo,ECBase::ECString>::GetValueOrDefault
+template const GraphicsStructures::Morph::NodeInfo &GraphicsStructures::Morph::NodeMap::GetValueOrDefault(
+    const GraphicsStructures::Morph::NodeMap::ConstCursor &) const;
+
+// FUNCTION: 0x0056A2A0 StringMap<GraphicsStructures::Morph::NodeInfo,ECBase::ECString>::~StringMap
+template GraphicsStructures::Morph::NodeMap::~StringMap();
+
+typedef ECBase::ECHashMap<ECBase::ECString, unsigned int> MorphIndexedStringMap;
+typedef MorphIndexedStringMap::Base::_Mybase MorphIndexedStringHash;
+
+// FUNCTION: 0x0056A470 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,unsigned int,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,unsigned int> >,0> >::_Copy
+template void MorphIndexedStringHash::_Copy(const MorphIndexedStringHash &);
+
+// FUNCTION: 0x0056ACE0 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,unsigned int,ECBase::ECHashParams<ECBase::ECString>,std::allocator<std::pair<ECBase::ECString const ,unsigned int> >,0> >::_Hash
+template MorphIndexedStringHash::_Hash(const MorphIndexedStringHash &);
+
+// FUNCTION: 0x0056AF20 stdext::hash_map<ECBase::ECString,GraphicsStructures::Morph::NodeInfo,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,GraphicsStructures::Morph::NodeInfo> > >::operator[]
+template <> MorphNodes::mapped_type &MorphNodes::operator[](const ECBase::ECString &_Keyval)
+{
+    iterator _Where = this->find(_Keyval);
+    if (_Where == this->end())
+        _Where = this->insert(value_type(_Keyval, mapped_type())).first;
+    return ((*_Where).second);
+}
+
+// FUNCTION: 0x0056C470 ECBase::ECHashMap<ECBase::ECString,unsigned int,ECBase::ECHashParams<ECBase::ECString> >::ECHashMap
+template MorphIndexedStringMap::ECHashMap(const MorphIndexedStringMap &);
+
+// FUNCTION: 0x004F71A0 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom
+template <>
+void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(
+    const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &other)
+{
+    if (this != &other)
+    {
+        target = other.target;
+        weak = other.weak;
+        if (target != 0)
+        {
+            static_cast<const GraphicsStructures::Morph *>(target)->AddHolder(this, weak);
+        }
+    }
+}
+
+// FUNCTION: 0x004FA0E0 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeWeak
+template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::MakeWeak()
+{
+    if (!weak)
+    {
+        weak = true;
+        if (target != 0)
+        {
+            target->ReleaseStrong();
+        }
+    }
 }

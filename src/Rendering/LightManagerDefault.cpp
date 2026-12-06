@@ -11,6 +11,12 @@
 #include "Renderer/Renderer.h"
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include "Renderer/LightManagerDefault.h"
+#include "Math/PointUA4f.h"
+#include "Math/Point4f.h"
+#include "Renderer/EclipseToolsetUmbraServices.h"
+#include "Renderer/RenderContext.h"
+#include "General/SafePointerList.h"
+#include "General/SafePointer.h"
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
 
@@ -159,11 +165,6 @@ __forceinline int LightDomain(GraphicsStructures::ILight *p)
 {
     return ((LightFn *)(*(void ***)p))[5](p);
 }
-
-#include "Math/PointUA4f.h"
-#include "Math/Point4f.h"
-#include "Renderer/EclipseToolsetUmbraServices.h"
-#include "Renderer/RenderContext.h"
 
 namespace Math
 {
@@ -1462,3 +1463,119 @@ double DAT_00c1eb68 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00ACE680 `dynamic initializer for 'DAT_00c1eb70''
 // FUNCTION: 0x00ACE690 `dynamic initializer for 'DAT_00c1eb68''
+
+template <> bool std::vector<LightPointer *>::empty() const;
+
+// FUNCTION: 0x004628A0
+template <>
+void General::SafePointerList<Renderer::ObjectNodeLightReference>::RemoveReference(LightPointer *ref,
+                                                                                   unsigned char weak)
+{
+    LightPointer **begin;
+    LightPointer **end;
+    list.GetRange(&begin, &end);
+    LightPointer **it = begin;
+    if (begin < end)
+    {
+        do
+        {
+            if (*it == ref)
+            {
+                list.RemoveAt((unsigned int)(it - begin));
+                break;
+            }
+            ++it;
+        } while (it < end);
+    }
+    if (strongCount != 0)
+    {
+        if (weak == 0)
+        {
+            strongCount = strongCount - 1;
+        }
+        if (strongCount == 0)
+        {
+            delete this;
+        }
+    }
+}
+
+// FUNCTION: 0x00462920 General::SafePointer<Renderer::ObjectNodeLightReference>::Reset
+template <> __declspec(noalias) void LightPointer::Reset()
+{
+    if (target != 0)
+        target->RemoveReference(this, weak);
+    target = 0;
+}
+
+// FUNCTION: 0x004629C0
+template <>
+void General::SafePointerList<Renderer::ObjectNodeLightReference>::AddReference(LightPointer *ref, unsigned char weak)
+{
+    list.push_back(ref);
+    if (weak == 0)
+    {
+        strongCount++;
+    }
+}
+
+// FUNCTION: 0x004629E0 General::SafePointer<Renderer::ObjectNodeLightReference>::SafePointer
+template <> LightPointer::SafePointer(const LightPointer &other)
+{
+    if (this != &other)
+    {
+        weak = other.weak;
+        Renderer::ObjectNodeLightReference *t = other.target;
+        target = t;
+        if (t != 0)
+            t->AddReference(this, weak);
+    }
+}
+
+// FUNCTION: 0x00462A10 General::SafePointer<Renderer::ObjectNodeLightReference>::operator=
+template <> __declspec(noalias) LightPointer &LightPointer::operator=(const LightPointer &other)
+{
+    if (&other != this)
+    {
+        if (target != 0)
+            target->RemoveReference(this, weak);
+        weak = other.weak;
+        Renderer::ObjectNodeLightReference *t = other.target;
+        target = t;
+        if (t != 0)
+            t->AddReference(this, weak);
+    }
+    return *this;
+}
+
+// FUNCTION: 0x00462CC0 General::SafePointer<Renderer::ObjectNodeLightReference>::SafePointer
+template <> LightPointer::SafePointer(Renderer::ObjectNodeLightReference *p)
+{
+    target = p;
+    weak = 0;
+    if (p != 0)
+        p->AddReference(this, 0);
+}
+
+// FUNCTION: 0x00462CE0 General::SafePointer<Renderer::ObjectNodeLightReference>::operator=
+template <> LightPointer &LightPointer::operator=(Renderer::ObjectNodeLightReference *p)
+{
+    if (target != 0)
+        target->RemoveReference(this, weak);
+    target = p;
+    weak = 0;
+    if (p != 0)
+        p->AddReference(this, 0);
+    return *this;
+}
+
+// FUNCTION: 0x00463010
+template <> General::SafePointerList<Renderer::ObjectNodeLightReference>::~SafePointerList()
+{
+    while (!list.empty())
+    {
+        list.Back();
+        *list.Back() = 0;
+        list.Back();
+    }
+}

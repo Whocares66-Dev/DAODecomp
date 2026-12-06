@@ -1644,6 +1644,7 @@ ECBase::ECString DAT_00c2b2f8(L"player");
 
 // FUNCTION: 0x00AD56D0 `dynamic atexit destructor for 'ECBase::ECDynArray<PrereqItem>::s_default''
 
+// FUNCTION: 0x006AF070 SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember
 // FUNCTION: 0x0072BA80 SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount
 
 // FUNCTION: 0x007267D0
@@ -1708,3 +1709,50 @@ template <> void *SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<P
         return (void *)((char *)*p + 0x1c);
     return (void *)0;
 }
+
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCDownloadingContent *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+
+template <> bool SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PRCOffer *> >::IsValid()
+{
+    return index >= 0 && index < (int)view->size();
+}
+
+// FUNCTION: 0x004A9810 ECBase::ECDynArray<PRCInstalledContent*>::At
+template void *ECBase::ECDynArray<PRCInstalledContent *>::At(unsigned int);
+
+// FUNCTION: 0x004A9840 ECBase::ECDynArray<PRCDownloadingContent* >::At
+template void *ECBase::ECDynArray<PRCDownloadingContent *>::At(unsigned int);
+
+// FUNCTION: 0x004A9870 ECBase::ECDynArray<PRCOffer* >::At
+template void *ECBase::ECDynArray<PRCOffer *>::At(unsigned int);
+
+// FUNCTION: 0x004AA9A0
+template <> const void *ECBase::ECDynArray<AddInItem>::At(unsigned int index) const
+{
+    const AddInItem *result;
+    if (index < InlineSize())
+    {
+        if (!(index < InlineSize()))
+            _invalid_parameter_noinfo();
+        result = this->_Myfirst + index;
+    }
+    else
+    {
+        result = &s_default;
+    }
+    return result;
+}
+
+// FUNCTION: 0x004AC430 ECBase::ECDynArray<ECBase::ECString>::ECDynArray
+template ECBase::ECDynArray<ECBase::ECString>::ECDynArray(const ECBase::ECDynArray<ECBase::ECString> &);
+
+// FUNCTION: 0x004ACAC0 ECBase::ECDynArray<ECBase::ECString>::Reset
+template void __cdecl ECBase::ECDynArray<ECBase::ECString>::Reset(int, void *);
+
+// FUNCTION: 0x004ACB30 ECBase::ECDynArray<int>::Reset
+template void __cdecl ECBase::ECDynArray<int>::Reset(int, void *);
+
+// FUNCTION: 0x00541980 ECBase::ECDynArray<int>::operator=

@@ -28,6 +28,9 @@
 #include "Graphics/TextureParameterMap.h"
 #include "Graphics/MaterialPassStateArray.h"
 #include "ECBase/ECDynArray.h"
+#include "RefHandle.h"
+#include "Multithreading/ScopedLock.h"
+#include "Multithreading/SynchSafePointerList.h"
 
 typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
 
@@ -848,3 +851,38 @@ inline __declspec(noinline) __declspec(noalias) TextureMap::Iterator TextureMap:
 // FUNCTION: 0x00500BB0 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::ECDynArray<Graphics::MaterialTextureDeclaration>
 
 // FUNCTION: 0x004FE8F0 Graphics::MaterialObject::GetName
+
+// FUNCTION: 0x004FF0E0
+template <> Map<unsigned int, RefHandle>::Iterator Map<unsigned int, RefHandle>::Find(const unsigned int &key)
+{
+    Iterator result;
+    Tree::iterator found = entries.find(key);
+    if (found != entries.end())
+    {
+        result.valid = true;
+        result.it = found;
+    }
+    return result;
+}
+
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+
+// FUNCTION: 0x00500D30
+template <> Multithreading::SynchSafePointerList<Graphics::MaterialObject>::~SynchSafePointerList()
+{
+    Multithreading::SynchSafePointerList<Graphics::MaterialObject> *self = this;
+    Multithreading::ScopedLock lock(&self->mutex, false);
+    lock.Lock(-1);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
+    while (!v->empty())
+    {
+        ((Multithreading::SynchSafePointer<Graphics::MaterialObject> *)v->Back())->operator=(0);
+        v = &self->holders;
+    }
+}
+
+// FUNCTION: 0x005014C0
+template <> Multithreading::SynchSafePointerList<Graphics::MaterialObject>::SynchSafePointerList()
+{
+    this->strongCount = 0;
+}

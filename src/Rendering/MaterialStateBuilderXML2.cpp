@@ -210,3 +210,6 @@ Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStat
     flag1C = 0;
     return local;
 }
+
+// FUNCTION: 0x0050E350 std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> >,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > > >::_Tidy
+// FUNCTION: 0x0050EC00 std::vector<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> >,std::allocator<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > > >::push_back

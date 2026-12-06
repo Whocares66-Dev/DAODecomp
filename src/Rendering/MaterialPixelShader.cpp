@@ -6,6 +6,8 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/MaterialShader.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Multithreading/ScopedLock.h"
+#include "Multithreading/SynchSafePointerList.h"
 
 namespace Graphics
 {
@@ -131,4 +133,26 @@ ECBase::ECString *Graphics::MaterialShader::GetName()
 int Graphics::MaterialShader::GetSerial() const
 {
     return serial;
+}
+
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+
+// FUNCTION: 0x004FCD60
+template <> Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader>::~SynchSafePointerList()
+{
+    Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader> *self = this;
+    Multithreading::ScopedLock lock(&self->mutex, false);
+    lock.Lock(-1);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
+    while (!v->empty())
+    {
+        ((Multithreading::SynchSafePointer<Graphics::MaterialPixelShader> *)v->Back())->operator=(0);
+        v = &self->holders;
+    }
+}
+
+// FUNCTION: 0x004FCED0
+template <> Multithreading::SynchSafePointerList<Graphics::MaterialPixelShader>::SynchSafePointerList()
+{
+    this->strongCount = 0;
 }

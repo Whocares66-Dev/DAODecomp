@@ -945,3 +945,5 @@ bool CRoom::IsLoaded()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+// FUNCTION: 0x005D2480 ECBase::ECDynArray<int >::GetRange
+template void ECBase::ECDynArray<int>::GetRange(int **, int **);

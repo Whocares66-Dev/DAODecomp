@@ -19,6 +19,8 @@ template __declspec(noinline) void std::list<GraphicsStructures::ObjectNodeBluep
 #include "GraphicsStructures/CrustHookMap.h"
 #include "GraphicsStructures/ObjectNodeMesh.h"
 #include "Physics/PhysicsObject.h"
+#include "Multithreading/ScopedLock.h"
+#include "Multithreading/SynchSafePointerList.h"
 
 ECBase::ECString g_headBaseNodeName(L"headBase");   // 0x00C31C24
 ECBase::ECString g_neckNodeName(L"Neck");           // 0x00C31C40
@@ -419,3 +421,25 @@ template <> void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStr
 
 // FUNCTION: 0x00568430 std::vector<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>::operator=
 // FUNCTION: 0x00568570 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >::Assign
+
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+
+// FUNCTION: 0x00567D80
+template <> Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint>::SynchSafePointerList()
+{
+    this->strongCount = 0;
+}
+
+// FUNCTION: 0x00567DD0
+template <> Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint>::~SynchSafePointerList()
+{
+    Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint> *self = this;
+    Multithreading::ScopedLock lock(&self->mutex, false);
+    lock.Lock(-1);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
+    while (!v->empty())
+    {
+        ((Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> *)v->Back())->operator=(0);
+        v = &self->holders;
+    }
+}

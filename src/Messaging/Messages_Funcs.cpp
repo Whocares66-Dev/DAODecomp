@@ -1,27 +1,6 @@
 #include "PCH/GUIPCH.h"
-#include "Messages/GFxValueDataStream.h"
-#include "ECBase/ECString.h"
-#include "MessageRegistry.h"
 #include <istream>
-#include "IdMap.h"
-#include "Messages/InputStringDataStream.h"
-#include "Messages/Message.h"
-#include "Messages/MessageFactoryRegistry.h"
-#include "StringMap.h"
-#include "Messages/PostedMessage.h"
-#include "SmartData/TokenManager.h"
-#include "SmartData/IAttribute.h"
-#include <deque>
 
-extern IdMap<ECBase::ECString> g_messageNamesById;
-extern StringMap<int, ECBase::ECString> g_messageIdsByName;
-
-// From src/Messaging/0x004D1FC0_Messages_EnsureMessageSuffix.cpp
-namespace Messages
-{
-} // namespace Messages
-
-// From src/Messaging/0x004EDC90_Messages_StreamReadInt2.cpp
 namespace Messages
 {
 // FUNCTION: 0x004EDC90
@@ -31,11 +10,7 @@ void *StreamReadInt2(std::wistream *stream, int *value)
     *stream >> value[1];
     return stream;
 }
-} // namespace Messages
 
-// From src/Messaging/0x004EDCC0_Messages_StreamReadInt4.cpp
-namespace Messages
-{
 // FUNCTION: 0x004EDCC0
 void *StreamReadInt4(std::wistream *stream, int *values)
 {
@@ -45,11 +20,7 @@ void *StreamReadInt4(std::wistream *stream, int *values)
     *stream >> values[3];
     return stream;
 }
-} // namespace Messages
 
-// From src/Messaging/0x004EDD30_Messages_StreamReadFloat4.cpp
-namespace Messages
-{
 // FUNCTION: 0x004EDD30
 void *StreamReadFloat4(std::wistream *stream, float *value)
 {
@@ -59,22 +30,4 @@ void *StreamReadFloat4(std::wistream *stream, float *value)
     *stream >> value[3];
     return stream;
 }
-} // namespace Messages
-
-namespace Messages
-{
-} // namespace Messages
-
-// From src/Messaging/0x004D20E0_Messages_Post.cpp
-namespace Messages
-{
-void Post(void *message, void *receiver);
-} // namespace Messages
-
-// From src/Messaging/0x00524BE0_Messages_FromCallbackText.cpp
-namespace Messages
-{
-// "Receiver.Path MessageName args": the receiver the token path names and the
-// message the rest of the text builds.
-PostedMessage FromCallbackText(const ECBase::ECString &text);
 } // namespace Messages

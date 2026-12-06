@@ -8,6 +8,8 @@
 #include "ECResMan/DeleteSourceTask.h"
 #include "ECResMan/RIMLoadTask.h"
 #include "Multithreading/ThreadManager.h"
+#include "ECResMan.h"
+#include "Math/VectorUA4f.h"
 
 namespace ECBase
 {
@@ -65,8 +67,6 @@ typedef char StdOffset0_flag6a[offsetof(StdLayoutClass0, flag6a) == 0x6A ? 1 : -
 typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x6C ? 1 : -1];
 
 } // namespace
-
-#include "ECResMan.h"
 
 extern ECBase::ECString g_emptyString;
 
@@ -1146,3 +1146,48 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, void *a, void
 __declspec(noinline) void ECResMan::ResMan::NotifyResourceChanged(const ECBase::ECString *)
 {
 }
+
+// FUNCTION: 0x004C5C60
+template <> Core::ListQueue<void *>::ListQueue(void *fallback) : ECBase::ECList<void *>(CopyFallback(), fallback)
+{
+}
+
+// FUNCTION: 0x004C5BF0 StringMap<Math::VectorUA4f,ECBase::ECString>::Find
+template <>
+StringMap<Math::VectorUA4f, ECBase::ECString>::Cursor StringMap<Math::VectorUA4f, ECBase::ECString>::Find(
+    const ECBase::ECString &key)
+{
+    Cursor result;
+    Map::iterator it = map.find(key);
+    if (it != map.end())
+    {
+        result.second = true;
+        result.first = it;
+    }
+    return result;
+}
+
+// FUNCTION: 0x004C6410 StringMap<ECResMan::RimEntry,ECBase::ECString>::Erase
+template <>
+__declspec(noalias) StringMap<ECResMan::RimEntry, ECBase::ECString>::Cursor StringMap<
+    ECResMan::RimEntry, ECBase::ECString>::Erase(Cursor *where)
+{
+    Cursor next;
+    if (where->second)
+    {
+        where->second = false;
+        next.first = map.erase(where->first);
+        if (next.first != map.end())
+            next.second = true;
+    }
+    return next;
+}
+
+// FUNCTION: 0x004C6A50 stdext::_Hash<stdext::_Hmap_traits<ECBase::ECString,int,stdext::hash_compare<ECBase::ECString,std::less<ECBase::ECString> >,std::allocator<std::pair<ECBase::ECString const ,int> >,0> >::insert
+template StringMap<int, ECBase::ECString>::Cursor StringMap<int, ECBase::ECString>::Map::_Mybase::insert(
+    const StringMap<int, ECBase::ECString>::Map::value_type &);
+
+template StringMap<Core::ListQueue<ECResMan::ResourceSource *> *, ECBase::ECString>::~StringMap();
+template StringMap<unsigned int, ECBase::ECString>::~StringMap();
+template StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString>::~StringMap();
+template StringMap<ECResMan::RimEntry, ECBase::ECString>::~StringMap();

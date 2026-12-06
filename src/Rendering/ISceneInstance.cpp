@@ -422,6 +422,7 @@ enum SamplerStateValueId
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
 #include "Multithreading/SynchSafePointerListBase.h"
+#include "GraphicsStructures/Morph.h"
 
 // FUNCTION: 0x00537C60
 void Graphics::ISceneInstance::SetCamera(void *camera, bool ownsCamera, unsigned char setOwnership)
@@ -1529,4 +1530,15 @@ unsigned __int64 Graphics::ISceneInstance::s_terrainCategory;
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Graphics::ISceneInstance::SetName(wchar_t const *)
 {
+}
+
+// FUNCTION: 0x00538F30 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release
+template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release()
+{
+    GraphicsStructures::Morph *t = target;
+    if (t != 0)
+    {
+        t->Remove((unsigned int)this, weak);
+    }
+    target = 0;
 }
