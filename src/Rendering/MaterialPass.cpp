@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x00503950..0x005067A0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "PCH/GraphicsPCH.h"
 #include "Graphics/MaterialPass.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/MaterialArtParameter.h"
@@ -33,7 +34,9 @@
 #include "Renderer/FrameBufferEffects.h"
 #include "Renderer/FrameBufferStage.h"
 #include "ECBase/ECDynArrayOps.h"
-#pragma hdrstop
+
+// FUNCTION: 0x00ACF270 `dynamic initializer for 'ECBase::ECDynArray<D3DDriver::ShaderConstant>::s_default''
+// FUNCTION: 0x00AD5AD0 `dynamic atexit destructor for 'ECBase::ECDynArray<D3DDriver::ShaderConstant>::s_default''
 
 // FUNCTION: 0x00ACF230 `dynamic initializer for 'ECBase::ECDynArray<Graphics::MaterialParameterBlock::Range>::s_default''
 template <>

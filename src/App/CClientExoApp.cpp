@@ -114,7 +114,7 @@ namespace Animation
 void InitializeLookAtThresholds(); // 0x006C9E80
 
 } // namespace Animation
-unsigned int g_randomSeed; // 0x00C327E8: the srand seed Initialize keeps
+unsigned int g_randomSeed = 0; // 0x00C327E8: the srand seed Initialize keeps
 
 extern CClientOptions *g_ClientOptions;
 
@@ -2546,14 +2546,11 @@ void LoadExternalSaveMessage::vf28(int)
 {
 }
 
-SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> CClientExoApp::s_objectsRoot;
-
 extern const unsigned char DAT_00B588D6;
 
-#pragma bss_seg(push, ".bss$cea")
-static int DAT_00c327f0 = DAT_00B588D6;
-#pragma bss_seg(pop)
-
 // FUNCTION: 0x00AD01C0 `dynamic initializer for 'DAT_00c327f0''
+int DAT_00c327f0 = DAT_00B588D6;
+
+SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> CClientExoApp::s_objectsRoot;
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

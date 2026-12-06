@@ -1672,13 +1672,8 @@ ECBase::ECString OnlineFeatures::GetSku()
     return str6C74;
 }
 
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c2b3f0 = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c2b3e8 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
+float DAT_00c2b3f0 = std::numeric_limits<float>::infinity();
+double DAT_00c2b3e8 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00ACEB90 `dynamic initializer for 'DAT_00c2b3f0''
 // FUNCTION: 0x00ACEBA0 `dynamic initializer for 'DAT_00c2b3e8''

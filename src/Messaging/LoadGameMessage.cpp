@@ -119,8 +119,6 @@
 
 Messages::ClassInfo LoadGameMessage::s_classInfo = {-1, 0};
 
-unsigned int LoadGameMessage::GetType::s_guard;
-
 // The console name map erases its tree nodes out of line.
 typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;
 
@@ -406,16 +404,13 @@ ECBase::ECString Core::ListQueue<ECBase::ECString>::PopFront()
 
 // Startup-constructed arrays preceding RefreshModuleResources/AddRecipe (0x00C33A9C, 0x00C33AAC;
 // inits 0x00AD05C0, 0x00AD05E0, atexit 0x00AD6880, 0x00AD6890).
-#pragma bss_seg(push, ".bss$c0")
+// FUNCTION: 0x00AD05C0 `dynamic initializer for 'DAT_00c33a9c''
+// FUNCTION: 0x00AD6880 `dynamic atexit destructor for 'DAT_00c33a9c''
+ECBase::ECDynArray<void *> DAT_00c33a9c(0);
 
-static ECBase::ECDynArray<void *> s_consoleCommandNodes(0);
-
-#pragma bss_seg(pop)
-#pragma bss_seg(push, ".bss$c1")
-
-static ECBase::ECDynArray<ECBase::ECString> s_consoleCommandNames(0);
-
-#pragma bss_seg(pop)
+// FUNCTION: 0x00AD05E0 `dynamic initializer for 'DAT_00c33aac''
+// FUNCTION: 0x00AD6890 `dynamic atexit destructor for 'DAT_00c33aac''
+ECBase::ECDynArray<ECBase::ECString> DAT_00c33aac(0);
 
 // FUNCTION: 0x00AD0600 `dynamic initializer for 's_registerRefreshModuleResources''
 static Console::TemplateFunctionRegistrar s_registerRefreshModuleResources(Console::Command_RefreshModuleResources,
@@ -423,3 +418,5 @@ static Console::TemplateFunctionRegistrar s_registerRefreshModuleResources(Conso
 
 // FUNCTION: 0x00AD0670 `dynamic initializer for 's_registerAddRecipe''
 static Console::TemplateFunctionRegistrar s_registerAddRecipe(Console::AddRecipe, L"AddRecipe");
+
+unsigned int LoadGameMessage::GetType::s_guard = 0;

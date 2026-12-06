@@ -816,11 +816,7 @@ void CAppearance::EquipmentPartName(ECBase::ECString *out, unsigned char part)
 
 // From src/Game/0x00748160_CAppearance_HeadPartName.cpp
 // Built at startup (0x00AD20C0).
-#pragma bss_seg(push, ".bss$hd")
-
 static ECBase::ECString s_headPartNames[6] = {L"FaceM1", L"EyesM1", L"HairM1", L"BeardM1", L"NeckM1", L"LashesM1"};
-
-#pragma bss_seg(pop)
 
 // FUNCTION: 0x00748160
 bool CAppearance::HeadPartName(ECBase::ECString *out, unsigned char part)

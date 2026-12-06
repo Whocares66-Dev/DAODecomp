@@ -226,6 +226,12 @@ Graphics::Material::~Material()
     DeleteSemantics();
 }
 
+float DAT_00c310fc = std::numeric_limits<float>::infinity();
+double DAT_00c31100 = std::numeric_limits<double>::infinity();
+
+// FUNCTION: 0x00ACF1D0 `dynamic initializer for 'DAT_00c310fc''
+// FUNCTION: 0x00ACF1E0 `dynamic initializer for 'DAT_00c31100''
+
 ECBase::ECString Graphics::Material::s_defaultSemanticName(L"Default");
 
 // folded in the exe with Stub::GetAddress_0x1C (0x004FE8F0)
@@ -251,14 +257,3 @@ bool Graphics::Material::IsValid()
 {
     return isValid;
 }
-
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c310fc = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c31100 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
-
-// FUNCTION: 0x00ACF1D0 `dynamic initializer for 'DAT_00c310fc''
-// FUNCTION: 0x00ACF1E0 `dynamic initializer for 'DAT_00c31100''

@@ -38,8 +38,8 @@ float g_objectShowDistance = 60.0f;
 
 extern float g_creatureShowDistance;
 
-// FUNCTION: 0x00AD0720 `dynamic initializer for 'LodManager::s_defaultEntry''
-LodManager::DistanceEntry LodManager::s_defaultEntry;
+// FUNCTION: 0x00AD06E0 `dynamic initializer for 's_sizeDivisor''
+static float s_sizeDivisor = sqrtf(3.5525f);
 
 // FUNCTION: 0x00AD0700 `dynamic initializer for 'g_lodManager''
 // FUNCTION: 0x00AD68A0 `dynamic atexit destructor for 'g_lodManager''
@@ -117,11 +117,6 @@ bool LodManager::UpdateOrigin()
     return result;
 }
 
-#pragma bss_seg(push, ".bss$lod")
-// FUNCTION: 0x00AD06E0 `dynamic initializer for 's_sizeDivisor''
-static float s_sizeDivisor = sqrtf(3.5525f);
-
-#pragma bss_seg(pop)
 // FUNCTION: 0x006170F0
 float LodManager::BandDistance(CCObject *obj, bool flag)
 {
@@ -658,3 +653,6 @@ void LodManager::Update(float deltaTime)
         ++i;
     }
 }
+
+// FUNCTION: 0x00AD0720 `dynamic initializer for 'LodManager::s_defaultEntry''
+LodManager::DistanceEntry LodManager::s_defaultEntry;

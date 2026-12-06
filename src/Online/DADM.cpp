@@ -2321,13 +2321,8 @@ void PRCGUIShared::ShowDownloadFailedPopup()
     }
 }
 
-#pragma bss_seg(push, ".bss$inf1")
-static float DAT_00c2b2d8 = std::numeric_limits<float>::infinity();
-#pragma bss_seg(pop)
-
-#pragma bss_seg(push, ".bss$inf2")
-static double DAT_00c2b2d0 = std::numeric_limits<double>::infinity();
-#pragma bss_seg(pop)
+float DAT_00c2b2d8 = std::numeric_limits<float>::infinity();
+double DAT_00c2b2d0 = std::numeric_limits<double>::infinity();
 
 // FUNCTION: 0x00ACEAF0 `dynamic initializer for 'DAT_00c2b2d8''
 // FUNCTION: 0x00ACEB00 `dynamic initializer for 'DAT_00c2b2d0''

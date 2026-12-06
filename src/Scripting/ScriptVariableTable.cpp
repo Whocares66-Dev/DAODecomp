@@ -222,9 +222,6 @@ __forceinline unsigned StringCRC(ECBase::ECString *str, int n)
 
 extern NameEntryPool g_scriptVarNameEntryPool;
 
-// Startup-constructed default slot element (0x00C2C110, members at 0x00C2C114; init 0x00ACEDF0, atexit 0x00AD5890).
-template ScriptVariableNames::Slot ECBase::ECDynArray<ScriptVariableNames::Slot>::s_default;
-
 namespace Gff4
 {
 struct ValueBlock
@@ -550,13 +547,6 @@ bool ScriptVariableKey::operator==(ScriptVariableKey *other)
     }
     return false;
 }
-
-// Startup-constructed entry list immediately following s_instance (0x00C3015C; init 0x00ACEDB0, atexit 0x00AD5880).
-#pragma bss_seg(push, ".bss$sv0")
-
-static ECBase::ECDynArray<void *> s_scriptVarEntriesUnused(0);
-
-#pragma bss_seg(pop)
 
 namespace Gff4
 {
