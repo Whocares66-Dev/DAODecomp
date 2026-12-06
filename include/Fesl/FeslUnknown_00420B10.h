@@ -23,21 +23,24 @@ class UserInfoImpl : public UserInfo
     void SetSessionId(int first, int second); // 0x00420B10
 
     void SetNameAndId(const char *source, int first, int second); // 0x004255D0
-    UserInfoImpl &operator=(const UserInfoImpl &source);          // 0x00442970
 
   private:
-    char name[0x84];
+    struct Data
+    {
+        unsigned char bytes[36];
+    };
+
+    char name[0x80];
     unsigned __int64 userId;
     int sessionIdLow;
     int sessionIdHigh;
     int sequenceId;
-    unsigned char flags[13];
-    char padA9[3];
-    unsigned reservedAC;
+    unsigned char flags[12];
+    bool flagA8;
     unsigned __int64 externalId;
     unsigned char hasExternalId;
-    unsigned char data[36];
-    unsigned char active;
+    Data data;
+    bool active;
 };
 
 } // namespace Fesl

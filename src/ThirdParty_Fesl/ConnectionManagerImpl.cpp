@@ -92,8 +92,6 @@ Fesl::UserManagerImpl *FUN_00443550(ServiceHubImpl *hub); // 0x00443550
 
 void FUN_0042EBD0(); // 0x0042EBD0: idles the FESL services
 
-void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *direction); // 0x0042F070: logs a packet
-
 #pragma inline_depth(0)
 #include "Fesl/FeslUnknown_004424B0.h"
 #pragma inline_depth()
@@ -200,15 +198,6 @@ class __single_inheritance ConnectionListener;
 }
 
 #include <stddef.h>
-#include "Fesl/FeslDateTime.h"
-#include "Fesl/FeslUnknown_00436AA0.h"
-#include "Fesl/FeslUnknown_00437920.h"
-#include "Fesl/FeslUnknown_004371B0.h"
-#include "Fesl/FeslUnknown_0043C330.h"
-#include "Fesl/FeslUnknown_0041E270.h"
-#include "Fesl/FeslUnknown_00436F30.h"
-#include "Fesl/FeslUnknown_00437050.h"
-#include "Fesl/FeslUnknown_004221B0.h"
 
 template <> __forceinline eastl::vector<eastl::string *>::vector() : base_type()
 {
@@ -1540,9 +1529,9 @@ void DefaultConnectionManager::RegisterStates()
 // FUNCTION: 0x00433210
 void Fesl::ListenerList::Notify(Callback callback)
 {
-    void **end = entries.last;
+    void **end = entries.end();
     ++dispatchDepth;
-    for (void **entry = entries.first; entry != end; ++entry)
+    for (void **entry = entries.begin(); entry != end; ++entry)
     {
         if (*entry)
         {
@@ -1560,7 +1549,7 @@ void Fesl::ListenerList::Notify(Callback callback)
 unsigned Fesl::ListenerList::GetCount() const
 {
     unsigned count = 0;
-    for (void **entry = entries.first; entry != entries.last; ++entry)
+    for (void *const *entry = entries.begin(); entry != entries.end(); ++entry)
         ++count;
     return count;
 }
@@ -1590,8 +1579,9 @@ void ConnectionManagerImpl::RemoveConnectionListener(ConnectionListener *listene
 {
     if (listener)
     {
-        void **p = listeners.entries.first;
-        if (p != listeners.entries.last)
+        void **p = listeners.entries.begin();
+        void **end = listeners.entries.end();
+        if (p != end)
         {
             do
             {
@@ -1601,7 +1591,7 @@ void ConnectionManagerImpl::RemoveConnectionListener(ConnectionListener *listene
                     return;
                 }
                 ++p;
-            } while (p != listeners.entries.last);
+            } while (p != end);
         }
     }
 }
@@ -1614,15 +1604,16 @@ void ConnectionManagerImpl::RemoveStateListener(ConnectionLifecycleListener *lis
     void *value = listener;
     if (value != 0)
     {
-        void **p = stateListeners.entries.first;
-        if (p != stateListeners.entries.last)
+        void **p = stateListeners.entries.begin();
+        void **end = stateListeners.entries.end();
+        if (p != end)
         {
             for (;;)
             {
                 if (*p == value)
                     break;
                 ++p;
-                if (p != stateListeners.entries.last)
+                if (p != end)
                     continue;
                 else
                     return;
@@ -1650,7 +1641,7 @@ int Fesl::ConnectionStateMachine::StartSession()
     list->Notify(&ConnectionLifecycleListener::vf04);
     for (unsigned i = 0; i < list->GetCount(); ++i)
     {
-        ConnectionLifecycleListener *listener = static_cast<ConnectionLifecycleListener *>(list->entries.first[i]);
+        ConnectionLifecycleListener *listener = static_cast<ConnectionLifecycleListener *>(list->entries[i]);
         if (listener->vf24() == 5)
             return listener->vf2C();
     }
@@ -2163,8 +2154,8 @@ static __forceinline Fesl::ListenerList *ListenersOf(Fesl::ConnectionStateMachin
 static __forceinline void NotifyConnectionReady(Fesl::ListenerList *l)
 {
     void (Fesl::ConnectionListener::*callback)() = &Fesl::ConnectionListener::vf08;
-    void **p = l->entries.first;
-    void **end = l->entries.last;
+    void **p = l->entries.begin();
+    void **end = l->entries.end();
     ++l->dispatchDepth;
     while (p != end)
     {
@@ -2187,7 +2178,7 @@ void Fesl::ConnectionState5::OnActivate(const void *unused)
     unsigned i = 0;
     while (ok && i < list->GetCount())
     {
-        ConnectionLifecycleListener *p = static_cast<ConnectionLifecycleListener *>(list->entries.first[i]);
+        ConnectionLifecycleListener *p = static_cast<ConnectionLifecycleListener *>(list->entries[i]);
         int state = p->vf28();
         if (state == 5)
         {
@@ -2569,8 +2560,8 @@ struct LoginNotice
 static __forceinline void NotifyLoginSuccess(Fesl::ListenerList *l, void *notice)
 {
     void (Fesl::ConnectionListener::*callback)(void *) = &Fesl::ConnectionListener::OnLoginSuccess;
-    void **p = l->entries.first;
-    void **end = l->entries.last;
+    void **p = l->entries.begin();
+    void **end = l->entries.end();
     ++l->dispatchDepth;
     for (; p != end; ++p)
         if (*p)
@@ -2590,7 +2581,7 @@ void Fesl::ConnectionState15::vf0C()
     unsigned i = 0;
     while (ok && i < c->GetCount())
     {
-        ConnectionLifecycleListener *item = static_cast<ConnectionLifecycleListener *>(c->entries.first[i]);
+        ConnectionLifecycleListener *item = static_cast<ConnectionLifecycleListener *>(c->entries[i]);
         int state = item->vf24();
         if (state == 5)
         {

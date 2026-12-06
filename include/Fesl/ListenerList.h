@@ -15,7 +15,6 @@ class ListenerList
 
     __forceinline ListenerList()
     {
-        entries.Reset();
         extraEntry = 0;
         dispatchDepth = 0;
     }
@@ -23,15 +22,15 @@ class ListenerList
     virtual __forceinline ~ListenerList() throw()
     {
         _ReadWriteBarrier();
-        entries.last = entries.first;
+        entries.clear();
     }
 
     void Notify(Callback callback); // 0x00433210
     template <class Listener> __declspec(noinline) void Notify(void (Listener::*callback)())
     {
-        void **end = entries.last;
+        void **end = entries.end();
         ++dispatchDepth;
-        for (void **entry = entries.first; entry != end; ++entry)
+        for (void **entry = entries.begin(); entry != end; ++entry)
             if (*entry)
                 (static_cast<Listener *>(*entry)->*callback)();
         if (extraEntry)
@@ -41,9 +40,9 @@ class ListenerList
 
     template <class Listener> __declspec(noinline) void Notify1(void (Listener::*callback)(int), int status)
     {
-        void **end = entries.last;
+        void **end = entries.end();
         ++dispatchDepth;
-        for (void **entry = entries.first; entry != end; ++entry)
+        for (void **entry = entries.begin(); entry != end; ++entry)
             if (*entry)
                 (static_cast<Listener *>(*entry)->*callback)(status);
         if (extraEntry)
@@ -55,9 +54,9 @@ class ListenerList
     template <class Listener, class Argument>
     __declspec(noinline) void Notify1(void (Listener::*callback)(Argument *), Argument *argument)
     {
-        void **end = entries.last;
+        void **end = entries.end();
         ++dispatchDepth;
-        for (void **entry = entries.first; entry != end; ++entry)
+        for (void **entry = entries.begin(); entry != end; ++entry)
             if (*entry)
                 (static_cast<Listener *>(*entry)->*callback)(argument);
         if (extraEntry)
@@ -68,9 +67,9 @@ class ListenerList
     template <class Listener, class A, class B, class C>
     __declspec(noinline) void Notify3(void (Listener::*callback)(A, B, C), A a, B b, C c)
     {
-        void **end = entries.last;
+        void **end = entries.end();
         ++dispatchDepth;
-        for (void **entry = entries.first; entry != end; ++entry)
+        for (void **entry = entries.begin(); entry != end; ++entry)
             if (*entry)
                 (static_cast<Listener *>(*entry)->*callback)(a, b, c);
         if (extraEntry)
@@ -89,9 +88,9 @@ class ListenerList
     template <class Listener, class Argument>
     __declspec(noinline) void Notify2(void (Listener::*callback)(Argument *, int), Argument *argument, int status)
     {
-        void **end = entries.last;
+        void **end = entries.end();
         ++dispatchDepth;
-        for (void **entry = entries.first; entry != end; ++entry)
+        for (void **entry = entries.begin(); entry != end; ++entry)
             if (*entry)
                 (static_cast<Listener *>(*entry)->*callback)(argument, status);
         if (extraEntry)
@@ -102,9 +101,9 @@ class ListenerList
     template <class Listener, class First, class Second>
     __declspec(noinline) void Notify2(void (Listener::*callback)(First *, Second *), First *first, Second *second)
     {
-        void **end = entries.last;
+        void **end = entries.end();
         ++dispatchDepth;
-        for (void **entry = entries.first; entry != end; ++entry)
+        for (void **entry = entries.begin(); entry != end; ++entry)
             if (*entry)
                 (static_cast<Listener *>(*entry)->*callback)(first, second);
         if (extraEntry)

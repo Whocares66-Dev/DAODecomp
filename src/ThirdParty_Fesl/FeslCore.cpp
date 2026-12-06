@@ -764,6 +764,11 @@ int FUN_0042F420(TxnPacket *packet, const char *direction, Fesl::AriesConnection
 #include "DirtySDK/Socket.h"
 #include "DirtySDK/SocketLookup.h"
 
+namespace DirtySDK
+{
+SocketLookupRec *__cdecl ProtoNameAsync(const char *name, int timeout);
+}
+
 namespace Fesl
 {
 char g_rankCommandsInitialized;
@@ -1465,14 +1470,7 @@ void FESL::Free(void *p, unsigned int, ...)
         free(p);
 }
 
-// Returns the allocator unchanged when it is copied.
-// FUNCTION: 0x0041CE70
-Fesl::InlinePtrVector::Allocator *Fesl::InlinePtrVector::Allocator::Init(const void *)
-{
-    return this;
-}
-
-// The container allocator's named constructor stores nothing (the exe folds it with Init above).
+// The container allocator's named constructor stores nothing (the exe folds it with 0x0041CE70).
 Fesl::ContainerAllocator::ContainerAllocator(const char *name)
 {
 }
@@ -2290,14 +2288,10 @@ void Fesl::ContainerAllocator::Free(void *memory, unsigned bytes)
     deallocate(memory, bytes);
 }
 
-void Fesl::InlinePtrVector::Allocator::Free(void *memory, unsigned size)
-{
-    Fesl::ContainerAllocator::deallocate(memory, size);
-}
-
 // EASTL's allocator under EASTL_USER_DEFINED_ALLOCATOR: the named constructor,
 // the copy and the assignment are 0x0041CE70 (folded, nothing stored),
 // allocate is 0x0041CE80 and deallocate 0x0041CEC0, all called out of line.
+// FUNCTION: 0x0041CE70
 eastl::allocator::allocator(const char *)
 {
 }
@@ -4354,7 +4348,7 @@ unsigned char UserInfoImpl::GetSessionId(unsigned int *out)
 unsigned char UserInfoImpl::FUN_00420B70(unsigned *out)
 {
     if (out != 0 && active != 0)
-        memcpy(out, data, 36);
+        memcpy(out, data.bytes, 36);
     return active;
 }
 
@@ -7225,8 +7219,9 @@ UserInfoImpl::UserInfoImpl()
     sessionIdLow = 0;
     sessionIdHigh = 0;
     hasExternalId = 0;
-    active = 0;
+    active = false;
     memset(flags, 0, sizeof(flags));
+    flagA8 = false;
     sequenceId = DAT_00C1DA0C;
     DAT_00C1DA0C = DAT_00C1DA0C + 1;
 }
@@ -7251,8 +7246,9 @@ UserInfoImpl::~UserInfoImpl()
     sessionIdLow = 0;
     sessionIdHigh = 0;
     hasExternalId = 0;
-    active = 0;
+    active = false;
     memset(flags, 0, sizeof(flags));
+    flagA8 = false;
 }
 
 // FUNCTION: 0x004255D0
@@ -8764,7 +8760,7 @@ int HostResolverImpl::Lookup(const char *host, int port, const Callbacks &callba
         int index = FindAvailableEntry();
         entries[index].callbacks = callbacks;
         entries[index].port = port;
-        entries[index].lookup = DirtySDK::SocketLookup(host, 10000);
+        entries[index].lookup = DirtySDK::ProtoNameAsync(host, 10000);
         ++count;
         if (count == 1)
         {
