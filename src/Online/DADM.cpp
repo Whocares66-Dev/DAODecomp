@@ -1377,7 +1377,7 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
                         if (rec->b177 == 0)
                         {
                             OnlineFeatures *of2 = EclipseGame::Get()->GetOnlineFeatures();
-                            PRCGUIShared *t = of2->contentManager2;
+                            PRCGUIShared *t = of2->prcGuiShared;
                             _ReadWriteBarrier();
                             if (t != 0)
                             {
@@ -1556,7 +1556,7 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
     if (EclipseGame::Get())
     {
         cm = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
-        popup = EclipseGame::Get()->GetOnlineFeatures()->contentManager2;
+        popup = EclipseGame::Get()->GetOnlineFeatures()->prcGuiShared;
     }
     unsigned i;
     for (i = 0; i < contentEntries.size(); ++i)
@@ -1836,7 +1836,7 @@ void DADM::RetryInstall(int contentId)
     else if (EclipseGame::Get())
     {
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-        PRCGUIShared *context = features->contentManager2;
+        PRCGUIShared *context = features->prcGuiShared;
         if (context)
         {
             context->ShowDialogBoxOk(0x61daf);
@@ -1860,9 +1860,9 @@ void DADM::RetryDownload(int contentId)
     else if (EclipseGame::Get())
     {
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
-        if (features->contentManager2)
+        if (features->prcGuiShared)
         {
-            features->contentManager2->ShowDialogBoxOk(0x61daf);
+            features->prcGuiShared->ShowDialogBoxOk(0x61daf);
         }
     }
 }

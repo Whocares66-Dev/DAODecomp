@@ -50,6 +50,9 @@ without annotated functions is deleted (a _Rest or 0x file dissolves). --file F 
 F in one step (address order), so F dissolves. A unit restored with --end (its first line records the range) counts
 as one object. Steps are planned in memory and written together; --check covers every file written.
 
+Environment: TU_ONLY_DIRS=Rendering,Video moves only functions of those src folders (parallel restores split by
+folder); TU_SKIP_FILES=src/A.cpp,src/B.cpp leaves those files' functions where they are.
+
 usage: python tools/tu_restore.py plan [0xSTART ...] [--all] [--json OUT]
        python tools/tu_restore.py restore 0xSTART [--name src/Sub/Name.cpp] [--check] [--revert-on-fail] [--dry]
        python tools/tu_restore.py restore --file src/Sub/X_Rest.cpp [--check] [--revert-on-fail] [--dry]
@@ -866,6 +869,14 @@ def plan_object(start, end, idx, obj=None):
             # library code (its own flags, its own unit) that sits among the object's functions: it stays
             res["stay"].append(
                 dict(file=f, address="0x%08X" % min(addrs), why="third-party")
+            )
+            continue
+        only = os.environ.get("TU_ONLY_DIRS")
+        skip = os.environ.get("TU_SKIP_FILES", "").split(",")
+        if (only and f.split("/")[1] not in only.split(",")) or f in skip:
+            # a folder another restore owns (parallel restores split by folder): its functions stay where they are
+            res["stay"].append(
+                dict(file=f, address="0x%08X" % min(addrs), why="outside TU_ONLY_DIRS or in TU_SKIP_FILES")
             )
             continue
         try:
@@ -1728,6 +1739,12 @@ def restore_object(ob, idx, objects, name=None, late=False, keep_head=False):
                 rep["problems"].append(
                     "%s: no file for the functions of object 0x%08X (names taken or none: %s)"
                     % (target, other[0], ", ".join(class_names(other[2])))
+                )
+                continue
+            only = os.environ.get("TU_ONLY_DIRS")
+            if only and dest.split("/")[1] not in only.split(","):
+                rep["problems"].append(
+                    "%s: the functions of object 0x%08X would go to %s, outside TU_ONLY_DIRS" % (target, other[0], dest)
                 )
                 continue
             move_to(dest, {target: addrs}, other, idx, late, rep)

@@ -31,12 +31,6 @@ struct GFxImageResourceCreatorLoader
     virtual GImageInfoBase *Load(Args *);
 };
 
-__forceinline GFxImageResourceCreator &GetImageCreator()
-{
-    static GFxImageResourceCreator creator;
-    return creator;
-}
-
 // From src/ThirdParty_Scaleform/0x0091E4B0_FUN_0091E4B0.cpp
 // FUNCTION: 0x0091E4B0
 bool GFxImageResourceCreator::CreateResource(DataHandle imageData, GFxResourceBindData *resourceData,

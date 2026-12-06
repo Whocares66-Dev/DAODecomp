@@ -23,6 +23,24 @@ template WStringMap<GPtr<GFxMovieDef> >::WStringMap(GPtr<GFxMovieDef>);
 
 Messages::ClassInfo GUI::GUIBookback::s_classInfo = {-1, 0};
 
+#include "ECBase/ECString.h"
+
+Messages::ClassInfo ShowBookContentsMessage::s_classInfo = {-1, 0};
+
+unsigned int ShowBookContentsMessage::GetType::s_guard;
+
+Messages::ClassInfo ShowBookFrontMessage::s_classInfo = {-1, 0};
+
+unsigned int ShowBookFrontMessage::GetType::s_guard;
+
+Messages::ClassInfo HideBookFrontMessage::s_classInfo = {-1, 0};
+
+unsigned int HideBookFrontMessage::GetType::s_guard;
+
+Messages::ClassInfo HideBookBackMessage::s_classInfo = {-1, 0};
+
+unsigned int HideBookBackMessage::GetType::s_guard;
+
 // From src/GUI/0x007169D0_GUI_GUIBookback_OnShow.cpp
 // FUNCTION: 0x007169D0
 void GUI::GUIBookback::OnShow()
@@ -51,6 +69,186 @@ bool GUI::GUIBookback::HandleMessage_ShowBookContentsMessage(const ShowBookConte
 {
     SetShowContents(true);
     return true;
+}
+
+// From src/Messaging/0x00716A50_ShowBookContentsMessage_Create.cpp
+// FUNCTION: 0x00716A50
+Messages::Message *ShowBookContentsMessage::Create()
+{
+    return new ShowBookContentsMessage();
+}
+
+// From src/Messaging/0x00716AB0_ShowBookFrontMessage_Create.cpp
+// FUNCTION: 0x00716AB0
+void *ShowBookFrontMessage::Create()
+{
+    return new ShowBookFrontMessage();
+}
+
+// From src/Messaging/0x00716B10_HideBookFrontMessage_Create.cpp
+// FUNCTION: 0x00716B10
+void *HideBookFrontMessage::Create()
+{
+    return new HideBookFrontMessage();
+}
+
+// From src/Messaging/0x00716B70_HideBookBackMessage_Create.cpp
+// FUNCTION: 0x00716B70
+Messages::Message *HideBookBackMessage::Create()
+{
+    return new HideBookBackMessage();
+}
+
+// From src/Messaging/0x00716BD0_ShowBookContentsMessage_GetType.cpp
+// FUNCTION: 0x00716BD0
+void *ShowBookContentsMessage::GetType()
+{
+    if ((ShowBookContentsMessage::GetType::s_guard & 1) == 0)
+    {
+        ShowBookContentsMessage::GetType::s_guard = ShowBookContentsMessage::GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00716C00_ShowBookContentsMessage_Clone.cpp
+// FUNCTION: 0x00716C00
+void *ShowBookContentsMessage::Clone()
+{
+    return new ShowBookContentsMessage(*this);
+}
+
+// From src/Messaging/0x00716C70_ShowBookContentsMessage_InitType.cpp
+// FUNCTION: 0x00716C70
+void ShowBookContentsMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00716C90_ShowBookContentsMessage_GetName.cpp
+// FUNCTION: 0x00716C90
+void *ShowBookContentsMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ShowBookContentsMessage");
+    return &s_name;
+}
+
+// From src/Messaging/0x00716D00_ShowBookFrontMessage_GetType.cpp
+// FUNCTION: 0x00716D00
+void *ShowBookFrontMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00716D30_ShowBookFrontMessage_Clone.cpp
+// FUNCTION: 0x00716D30
+void *ShowBookFrontMessage::Clone()
+{
+    return new ShowBookFrontMessage(*this);
+}
+
+// From src/Messaging/0x00716DA0_ShowBookFrontMessage_InitType.cpp
+// FUNCTION: 0x00716DA0
+void ShowBookFrontMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00716DC0_ShowBookFrontMessage_GetName.cpp
+// FUNCTION: 0x00716DC0
+void *ShowBookFrontMessage::GetName()
+{
+    static ECBase::ECString s_name(L"ShowBookFrontMessage");
+    return &s_name;
+}
+
+// From src/Messaging/0x00716E30_HideBookFrontMessage_GetType.cpp
+// FUNCTION: 0x00716E30
+void *HideBookFrontMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00716E60_HideBookFrontMessage_Clone.cpp
+// FUNCTION: 0x00716E60
+void *HideBookFrontMessage::Clone()
+{
+    return new HideBookFrontMessage(*this);
+}
+
+// From src/Messaging/0x00716ED0_HideBookFrontMessage_InitType.cpp
+// FUNCTION: 0x00716ED0
+void HideBookFrontMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00716EF0_HideBookFrontMessage_GetName.cpp
+// FUNCTION: 0x00716EF0
+void *HideBookFrontMessage::GetName()
+{
+    static ECBase::ECString s_name(L"HideBookFrontMessage");
+    return &s_name;
+}
+
+// From src/Messaging/0x00716F60_HideBookBackMessage_GetType.cpp
+// FUNCTION: 0x00716F60
+void *HideBookBackMessage::GetType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x00716F90_HideBookBackMessage_Clone.cpp
+// FUNCTION: 0x00716F90
+void *HideBookBackMessage::Clone()
+{
+    return new HideBookBackMessage(*this);
+}
+
+// From src/Messaging/0x00717000_HideBookBackMessage_InitType.cpp
+// FUNCTION: 0x00717000
+void HideBookBackMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x00717020_HideBookBackMessage_GetName.cpp
+// FUNCTION: 0x00717020
+void *HideBookBackMessage::GetName()
+{
+    static ECBase::ECString s_name(L"HideBookBackMessage");
+    return &s_name;
 }
 
 inline Messages::Private::MessageHandler::MessageHandler()

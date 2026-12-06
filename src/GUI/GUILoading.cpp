@@ -1,24 +1,15 @@
-// The original translation unit of the object 0x007281D0..0x00728710 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x007280B0..0x00729030 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/GUIPCH.h"
-#include "GUI/GUICustomLoading.h"
-#include "SmartData/TokenManager.h"
-#include "FadeCompleteMessage.h"
-#include "ECBase/ECString.h"
 #include "GUI/GUILightLoading.h"
 #include "GUI/GUIFadeToBlackLoading.h"
+#include "FadeCompleteMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "SmartData/TokenManager.h"
 #include <string.h>
-#include "GUI/GUILoading.h"
-
-Messages::ClassInfo FadeCompleteMessage::s_classInfo = {-1, 0};
-
-unsigned int FadeCompleteMessage::GetType::s_guard;
-
-// From src/GUI/0x00728170_GUI_GUILightLoading_GUILightLoading.cpp
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -43,6 +34,65 @@ template <> inline FadeHandler::MemberFunctionMessageHandler()
 } // namespace Private
 
 } // namespace Messages
+
+#include "GUI/GUICustomLoading.h"
+#include "ECBase/ECString.h"
+#include "GUI/GUILoading.h"
+
+Messages::ClassInfo FadeCompleteMessage::s_classInfo = {-1, 0};
+
+unsigned int FadeCompleteMessage::GetType::s_guard;
+
+namespace
+{
+__forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member)
+{
+    const unsigned int key = Crc32Wide(name.c_str(), name.size());
+    attributes->AddMember(key, member);
+    attributes->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
+}
+
+} // namespace
+
+Messages::ClassInfo GUI::GUIFadeToBlackLoading::s_classInfo = {-1, 0};
+
+// FUNCTION: 0x007280B0
+GUI::GUILightLoading::GUILightLoading() : GUIScene(L"LightLoading", L"load_light", 8, 1, 0x10)
+{
+}
+
+// From src/GUI/0x00728170_GUI_GUILightLoading_GUILightLoading.cpp
+
+// FUNCTION: 0x00728170
+GUI::GUILightLoading::~GUILightLoading()
+{
+}
+
+// From src/GUI/0x00728530_GUI_GUILightLoading_RegisterClass.cpp
+// The executable leaves the return value unspecified when the class is already
+// registered.
+#pragma warning(push)
+#pragma warning(disable : 4715 4716)
+#pragma warning(pop)
+
+// FUNCTION: 0x00728190
+GUI::GUIFadeToBlackLoading::~GUIFadeToBlackLoading()
+{
+}
+
+// FUNCTION: 0x007281B0
+bool GUI::GUIFadeToBlackLoading::HandleMessage_FadeCompleteMessage(const FadeCompleteMessage &)
+{
+    fadeComplete = true;
+    return true;
+}
+
+// FUNCTION: 0x007281C0
+void GUI::GUIFadeToBlackLoading::OnShow()
+{
+    fadeComplete = false;
+    GUIScene::OnShow();
+}
 
 // FUNCTION: 0x007281D0
 void GUI::GUICustomLoading::Close()
@@ -109,8 +159,6 @@ Messages::ClassInfo *GUI::GUIFadeToBlackLoading::GetClassInfo()
 {
     return StaticClassInfo();
 }
-
-// The executable leaves EAX unspecified when the class is already registered.
 
 // From src/Messaging/0x00728460_FadeCompleteMessage_Create.cpp
 // FUNCTION: 0x00728460
@@ -185,4 +233,105 @@ void FadeCompleteMessage::vf24(int, int)
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
 void FadeCompleteMessage::vf20(int, int, int, int)
 {
+}
+
+// FUNCTION: 0x00728710
+GUI::GUICustomLoading::~GUICustomLoading()
+{
+}
+
+// FUNCTION: 0x007287C0
+void GUI::GUIFadeToBlackLoading::RegisterHandler_FadeCompleteMessage()
+{
+    Messages::Private::FadeHandler *handler = new Messages::Private::FadeHandler;
+    if ((FadeCompleteMessage::GetType::s_guard & 1) == 0)
+    {
+        FadeCompleteMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard |= 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        FadeCompleteMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &FadeCompleteMessage::s_classInfo, handler);
+}
+
+// FUNCTION: 0x00728850
+SmartData::SmartObject *GUI::GUILoading::Clone()
+{
+    return new GUILoading(*this);
+}
+
+// FUNCTION: 0x007288E0
+SmartData::SmartObject *GUI::GUILightLoading::Clone()
+{
+    return new GUILightLoading(*this);
+}
+
+Messages::ClassInfo GUI::GUILightLoading::s_classInfo = {-1, 0};
+
+// FUNCTION: 0x00728960
+SmartData::SmartObject *GUI::GUIFadeToBlackLoading::Clone()
+{
+    return new GUIFadeToBlackLoading(*this);
+}
+
+// FUNCTION: 0x007289F0
+GUI::GUILoading::GUILoading() : GUIScene(L"Loading", L"load_town", 8, 5, 0x10), GUILoading_data(LocString())
+{
+    SmartData::TokenManager::Get()->RegisterToken(L"GUILoading", this);
+    RegisterMember(this, L"LoadingText", &GUILoading_data);
+}
+
+Messages::ClassInfo GUI::GUILoading::s_classInfo = {-1, 0};
+
+// the exe folds this body with GUI::GUIArmyControl::OnShow (0x0072B2A0)
+void GUI::GUILoading::OnShow()
+{
+    GUIScene::OnShow();
+}
+
+// the exe folds this body with GUI::GUIDeath::Close (0x0072E250)
+void GUI::GUILoading::Close()
+{
+    GUIScene::Close();
+    GUILoading_data.Set(LocString());
+}
+
+// FUNCTION: 0x00728BC0
+GUI::GUICustomLoading::GUICustomLoading()
+    : GUIScene(L"CustomLoading", L"load_custom", 8, 1, 0x10), GUICustomLoading_data(ECBase::ECString())
+{
+    SmartData::TokenManager::Get()->RegisterToken(L"GUICustomLoading", this);
+    RegisterMember(this, L"LoadingImage", &GUICustomLoading_data);
+}
+
+// FUNCTION: 0x00728DB0
+void GUI::GUIFadeToBlackLoading::RegisterMessageHandlers()
+{
+    GUIFadeToBlackLoading *self = reinterpret_cast<GUIFadeToBlackLoading *>(MessageRegistry::Get());
+    self->RegisterHandler_FadeCompleteMessage();
+}
+
+// FUNCTION: 0x00728DC0
+void GUI::GUIFadeToBlackLoading::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+        {
+            SmartData::SmartObject::RegisterClass();
+        }
+        GUIFadeToBlackLoading::RegisterMessageHandlers();
+    }
+}
+
+// FUNCTION: 0x00728ED0
+GUI::GUIFadeToBlackLoading::GUIFadeToBlackLoading() : GUIScene(L"FadeToBlackLoading", L"load_fade", 8, 0, 0)
+{
+    behaviourMask += 4;
+    fadeComplete = false;
+    SmartData::TokenManager::Get()->RegisterToken(L"GUIFadeToBlackLoading", this);
+    MessageFactoryRegistry::Get()->RegisterText<FadeCompleteMessage>(L"FadeCompleteMessage");
 }

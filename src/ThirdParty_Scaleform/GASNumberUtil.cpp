@@ -1,33 +1,8 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxNumber.h"
 #include <float.h>
 
 unsigned int __cdecl gfc_sprintf(char *, unsigned int, const char *, ...);
-
-// FUNCTION: 0x0091FDE0
-// Tests for infinities and NaNs by checking the binary64 exponent.
-int FUN_0091FDE0(double number)
-{
-    union {
-        double value;
-        unsigned __int64 bits;
-    } representation;
-    representation.value = number;
-    return (representation.bits & 0x7ff0000000000000ui64) == 0x7ff0000000000000ui64;
-}
-
-// FUNCTION: 0x0092A970
-// Tests for a NaN using the binary64 exponent and fraction.
-int FUN_0092A970(double number)
-{
-    union {
-        double value;
-        unsigned __int64 bits;
-    } representation;
-    representation.value = number;
-    return (representation.bits & 0x7ff0000000000000ui64) == 0x7ff0000000000000ui64 &&
-           (representation.bits & 0x000fffffffffffffui64) != 0;
-}
 
 // FUNCTION: 0x0092FD70 GASNumberUtil::IsPOSITIVE_INFINITY
 bool (*EmitIsPositiveInfinity())(GASNumber)

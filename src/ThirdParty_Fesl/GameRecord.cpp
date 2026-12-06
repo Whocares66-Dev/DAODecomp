@@ -27,17 +27,6 @@ struct MemcheckText32
     int v[8];
 };
 
-__forceinline bool ReadMemcheckString(const char *p, MemcheckText32 &value)
-{
-    if (p)
-    {
-        FieldString(p, (char *)&value, 32);
-        return true;
-    }
-    ((char *)&value)[0] = 0;
-    return false;
-}
-
 // From src/ThirdParty_Fesl/0x004230A0_FUN_004230A0.cpp
 // Initializes game and session identifiers and state from tag fields.
 // FUNCTION: 0x004230A0

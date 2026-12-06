@@ -1029,6 +1029,7 @@ typedef SmartData::Attribute<int> IntAttribute;
 typedef SmartData::Attribute<ECBase::ECString> StringAttribute;
 
 // The lookup body is visible to this caller in the original translation unit.
+// FUNCTION: 0x005DF7E0
 template <> inline __declspec(noinline) int ECBase::ECDynArray<Resolution>::IndexOf(const Resolution &value)
 {
     iterator found = std::find(begin(), end(), value);
@@ -1565,6 +1566,8 @@ void CClientOptions::RegisterClass()
         CClientOptions::RegisterMessageHandlers();
     }
 }
+
+// FUNCTION: 0x005E7D80 std::vector<ECBase::ECDynArray<ECBase::ECString>>::resize
 
 // FUNCTION: 0x005E7DD0
 CClientOptions::CClientOptions()

@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x00000000..0xFFFFFFFF (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxShapeBase.h"
@@ -197,11 +194,6 @@ bool GFxFontCacheManagerImpl::isOuterContourCW(const GCompoundShape &shapeArg) c
 
 static __declspec(noinline) bool GFx_ClipBitmapDesc(GFxBatchPackageData::BitmapDesc *bdArg,
                                                     const GRectF &visibleRectArg);
-
-bool EmitCall(GFxBatchPackageData::BitmapDesc *bdArg, const GRectF &visibleRectArg)
-{
-    return GFx_ClipBitmapDesc(bdArg, visibleRectArg);
-}
 
 // FUNCTION: 0x00973830 find_index_core
 template ptrdiff_t GFxFontCacheManagerImpl::VectorGlyphCacheType::container::find_index_core<
@@ -1345,3 +1337,9 @@ GFxBatchPackage *GFxFontCacheManagerImpl::CreateBatchPackage(GFxBatchPackage *bp
 }
 
 // Handles a character property and delegates to its associated handler.
+
+// FUNCTION: 0x00973510 std::ghash_set::set_raw_capacity
+
+// FUNCTION: 0x00972C50 std::ghash_set::remove_alt
+
+// FUNCTION: 0x00972D00 std::ghash_set::add

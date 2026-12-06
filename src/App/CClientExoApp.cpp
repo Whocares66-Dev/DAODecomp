@@ -394,6 +394,14 @@ void CClientExoApp::DeleteSaveGame()
     }
 }
 
+// FUNCTION: 0x005D4A50
+inline __declspec(noinline) Messages::ClassInfo *CClientExoApp::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+}
+
+// FUNCTION: 0x005D4AB0 GameModeData::~GameModeData
+
 // From src/App/0x005D4F20_CClientExoApp_SetGUISystem.cpp
 // FUNCTION: 0x005D4F20
 bool CClientExoApp::SetGUISystem(IGUISystem *sys)
@@ -1722,9 +1730,9 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
         if (&features->dadm != 0 && !features->dadm.LastContentOperationSucceeded())
         {
             OnlineFeatures *features2 = EclipseGame::Get()->GetOnlineFeatures();
-            if (features2->contentManager2 != 0)
+            if (features2->prcGuiShared != 0)
             {
-                features2->contentManager2->ShowDialogBoxOk(0x62a7d);
+                features2->prcGuiShared->ShowDialogBoxOk(0x62a7d);
             }
             return 0;
         }

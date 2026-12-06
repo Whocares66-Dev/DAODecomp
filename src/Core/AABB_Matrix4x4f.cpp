@@ -55,7 +55,4 @@ void ConstructAABB(Math::AABB *out)
 
 #pragma inline_depth()
 
-extern __declspec(selectany) Math::AABB &(Math::AABB::*const g_emit_AABB_assign)(const Math::AABB &) =
-    &Math::AABB::operator=;
-
 float Math::AABB::s_infinity = std::numeric_limits<float>::infinity();

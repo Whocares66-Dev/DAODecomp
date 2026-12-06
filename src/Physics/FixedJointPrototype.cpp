@@ -112,6 +112,10 @@ static __forceinline PhysicsActor *AsPhysicsActor(ActorRef *ref)
 
 #define ToNxSpringDesc(ptr) (reinterpret_cast<const NxSpringDesc &>(ToNxVec3(ptr)))
 
+// PhysX's inline NxPointInPlaneJointDesc::isValid, emitted with the descriptor's vftable by
+// PointInPlaneJointPrototype::CreateJoint below.
+// FUNCTION: 0x00830ED0 NxPointInPlaneJointDesc::isValid
+
 // From src/Physics/0x00833690_Physics_FixedJointPrototype_CreateJoint.cpp
 // FUNCTION: 0x00833690
 void *FixedJointPrototype::CreateJoint(ActorRef *p1, ActorRef *p2)

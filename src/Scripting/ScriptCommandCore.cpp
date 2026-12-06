@@ -1645,6 +1645,14 @@ __declspec(noinline) void ECBase::ECString::Insert(const ECString &value, unsign
         insert(position, value, 0, npos);
 }
 
+// FUNCTION: 0x0064DC00
+GUI::ShowContainerGUIMessage::ShowContainerGUIMessage(unsigned int container, unsigned char canAddItems)
+    : Messages::Message()
+{
+    this->container = container;
+    this->canAddItems = canAddItems;
+}
+
 // From src/Messaging/0x0064DC30_AutoLevelUpMessage_AutoLevelUpMessage.cpp
 // FUNCTION: 0x0064DC30
 inline __declspec(noinline) AutoLevelUpMessage::AutoLevelUpMessage(int value)

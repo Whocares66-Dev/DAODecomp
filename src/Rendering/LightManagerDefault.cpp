@@ -374,19 +374,19 @@ void SelectDepthPath();
 
 extern Renderer::RenderContext g_viewState;
 
-bool g_umbraInitialized;
+extern bool g_umbraInitialized;
 
-bool g_umbraDrawDisabled;
+extern bool g_umbraDrawDisabled;
 
-Renderer::IUmbraRenderer *g_pUmbraRenderer;
+extern Renderer::IUmbraRenderer *g_pUmbraRenderer;
 
-Renderer::EclipseUmbraServices *g_umbraServices;
+extern Renderer::EclipseUmbraServices *g_umbraServices;
 
 namespace Renderer
 {
 extern SubmissionQueue *g_umbraSubmissionQueue;
 
-bool g_umbraSkippedForMultiGpu;
+extern bool g_umbraSkippedForMultiGpu;
 
 void InitUmbra(bool toolset);
 

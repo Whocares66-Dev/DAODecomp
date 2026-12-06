@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include <wchar.h>
 #include "gfx/GStd.h"
 
@@ -7,17 +7,4 @@
 size_t (*GStdFormatString())(char *, size_t, const char *, ...)
 {
     return &gfc_sprintf;
-}
-
-// FUNCTION: 0x0091F890
-int gfc_stricmp(const char *dest, const char *src)
-{
-    return _stricmp(dest, src);
-}
-
-// From src/ThirdParty_Scaleform/0x0091F8A0_gfc_wcslen.cpp
-// FUNCTION: 0x0091F8A0
-UPInt gfc_wcslen(const wchar_t *text)
-{
-    return wcslen(text);
 }

@@ -3,23 +3,9 @@
 #include "gfx/GFunctions.h"
 #include "gfx/GFxAction.h"
 
-// FUNCTION: 0x0091FA10 GASEnvironment::CreateConstString
-GASString (GASEnvironment::*MakeConstActionString())(const char *) const
-{
-    return &GASEnvironment::CreateConstString;
-}
+GASString (GASEnvironment::*MakeConstActionString())(const char *) const;
 
-// FUNCTION: 0x0091FA50 GASEnvironment::CreateString
-GASString (GASEnvironment::*MakeActionString())(const GFxString &) const
-{
-    return &GASEnvironment::CreateString;
-}
-
-// FUNCTION: 0x00922FA0 GASEnvironment::GetTopIndex
-int (GASEnvironment::*EmitEnvironmentGetTopIndex())() const
-{
-    return &GASEnvironment::GetTopIndex;
-}
+GASString (GASEnvironment::*MakeActionString())(const GFxString &) const;
 
 #pragma inline_depth(0)
 void EmitGASEnvHashEntryClear(
@@ -32,11 +18,7 @@ void EmitGASEnvHashEntryClear(
 
 // FUNCTION: 0x00924480 std::ghashset_entry<GASString,GASValue,GASStringHashFunctor>::clear
 
-// FUNCTION: 0x0092A6A0 GASEnvironment::CreateString
-GASString (GASEnvironment::*MakeActionStringFromBytes())(const char *) const
-{
-    return &GASEnvironment::CreateString;
-}
+GASString (GASEnvironment::*MakeActionStringFromBytes())(const char *) const;
 
 // FUNCTION: 0x0092FD10 GASEnvironment::CreateString
 GASString (GASEnvironment::*MakeActionStringFromWide())(const wchar_t *) const

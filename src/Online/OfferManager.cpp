@@ -1579,7 +1579,7 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
             if (EclipseGame::Get() != 0)
             {
                 ContentManager *cm = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
-                PRCGUIShared *dialogContext = EclipseGame::Get()->GetOnlineFeatures()->contentManager2;
+                PRCGUIShared *dialogContext = EclipseGame::Get()->GetOnlineFeatures()->prcGuiShared;
                 if (cm && dialogContext)
                 {
                     if (success)

@@ -226,12 +226,6 @@ void GASColorTransformProto::GlobalCtor(const GASFnCall &fn)
 }
 
 // FUNCTION: 0x009C89F0 GASColorTransformObject::GetObjectType
-#pragma inline_depth(0)
-GASObjectInterface::ObjectType EmitGASColorTransformObjectGetObjectType(const GASColorTransformObject *p)
-{
-    return p->GASColorTransformObject::GetObjectType();
-}
-#pragma inline_depth()
 
 // FUNCTION: 0x009C8A00 GASColorTransformObject::GASColorTransformObject
 GASColorTransformObject::GASColorTransformObject(GASEnvironment *env)
@@ -288,3 +282,9 @@ GASFunctionRef GASColorTransformCtorFunction::Register(GASGlobalContext *gc)
 
 const GASNameFunction GASColorTransformProto::FunctionTable[] = {
     {"concat", &GASColorTransformProto::Concat}, {"toString", &GASColorTransformProto::ToString}, {0, 0}};
+
+// FUNCTION: 0x009C8B70 GASPrototype<GASColorTransformObject,GASEnvironment>::GetMemberRaw
+
+// FUNCTION: 0x009C8D30 GASPrototype<GASColorTransformObject,GASEnvironment>::DoesImplement
+
+// FUNCTION: 0x009C8E00 GASPrototype<GASColorTransformObject,GASEnvironment>::AddInterface

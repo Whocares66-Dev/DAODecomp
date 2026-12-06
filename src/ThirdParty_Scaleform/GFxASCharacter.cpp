@@ -229,11 +229,6 @@ bool GFxASCharacter::Watch(GASStringContext *context, const GASString &name, con
 
 typedef GTL::ghash<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::container EventHandlersContainer;
 
-ptrdiff_t EmitFindIndexCore(const EventHandlersContainer &c, const GFxEventId &key, size_t hash_value)
-{
-    return c.get_alt(key) != 0 ? 1 : 0;
-}
-
 // FUNCTION: 0x0097BE20
 bool GFxASCharacter::Unwatch(GASStringContext *context, const GASString &name)
 {
@@ -1428,3 +1423,7 @@ void GFxASCharacter::SetEventHandlers(const GFxEventId &id, const GASValue &meth
 }
 
 // Transforms a point and searches the character's parent chain.
+
+// FUNCTION: 0x0097E1A0 std::ghash_set::set_raw_capacity
+
+// FUNCTION: 0x0097E300 std::ghash_set<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf,std::ghash_node<GASString,char,GASStringHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GASString,char,GASStringHashFunctor>,std::ghash_node<GASString,char,GASStringHashFunctor>::node_hashf> >::check_expand

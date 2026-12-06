@@ -258,3 +258,7 @@ const GASNameFunction g_gasObjectFunctionTable[] = {{"addProperty", &GASObjectPr
 
 const GASNameFunction GASObjectCtorFunction::StaticFunctionTable[] = {
     {"registerClass", &GASObjectCtorFunction::RegisterClass}, {0, 0}};
+
+// FUNCTION: 0x0099DB50 GASPrototype<GASObject,GASEnvironment>::GASPrototype
+
+// FUNCTION: 0x009C7880 GASPrototype<GASObject,GASEnvironment>::DoesImplement

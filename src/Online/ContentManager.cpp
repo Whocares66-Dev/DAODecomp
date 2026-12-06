@@ -405,7 +405,7 @@ void ContentManager::ShowPendingPopup()
     if (field_0x1EC != 0 && g_clientExoApp != 0)
     {
         OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
-        PRCGUIShared *cm = f->contentManager2;
+        PRCGUIShared *cm = f->prcGuiShared;
         int mode = g_clientExoApp->GetGameMode();
         if (cm != 0 && (mode == 0 || mode == 3))
         {
