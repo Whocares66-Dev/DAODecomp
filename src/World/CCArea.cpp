@@ -348,7 +348,6 @@ extern const bool DAT_00B59409;
 extern ECBase::ECString g_emptyString;
 
 // Built at startup (0x00AD0E70): what FindNearestNamedEntry returns when nothing is near.
-static AreaEntry s_noEntry;
 
 #include "RimLoadedMessage.h"
 #include "Messages/DataStream.h"
@@ -556,6 +555,9 @@ struct Frame
     ECBase::ECDynArray<Math::CollisionOutputParameter> hits;
     SegmentVector vv;
     __forceinline Frame() : hits(0)
+    {
+    }
+    __forceinline ~Frame()
     {
     }
 };
@@ -1311,6 +1313,12 @@ typedef Map<RoomDoorKey, RoomIds> DoorMap;
 #include "SelectResponseMessage.h"
 #include "MapWithDescriptor.h"
 
+MapWithDescriptor DAT_00c34bd8((LocString()));
+MapWithDescriptor DAT_00c34c10((LocString()));
+MapWithDescriptor DAT_00c34c48((LocString()));
+MapWithDescriptor DAT_00c34c80((LocString()));
+AreaEntry DAT_00c34cb8;
+
 typedef Messages::Private::MemberFunctionMessageHandler<ConversationData, SelectResponseMessage,
                                                         &ConversationData::HandleMessage>
     SelectResponseHandler;
@@ -1646,14 +1654,32 @@ int CCArea::CreateVisualForEffect(void *effect)
     return CreateVisual((int)&p, h, (int)effect, (int)obj->GetVector(0), (int)obj->GetVector(1));
 }
 
+struct ReadStoreRefs
+{
+    Gff4::BlockRef ref;
+    Gff4::BlockRef elem;
+    ReadStoreRefs()
+    {
+    }
+};
+
+struct ReadStoreBuffers
+{
+    Gff4::BlockRef tmp;
+    struct
+    {
+        unsigned int handle;
+        char label[16];
+    } list;
+    ReadStoreBuffers()
+    {
+    }
+};
+
 // FUNCTION: 0x0067AC00
 int CCArea::ReadStoreList(unsigned int *tree, Gff4::BlockRef *structRef)
 {
-    struct
-    {
-        Gff4::BlockRef ref;
-        Gff4::BlockRef elem;
-    } data;
+    ReadStoreRefs data;
     data.ref.block = 0;
     data.ref.blockOffset = 0;
     data.ref.offset = 0;
@@ -1666,15 +1692,7 @@ int CCArea::ReadStoreList(unsigned int *tree, Gff4::BlockRef *structRef)
         unsigned int handle;
     } slot;
     Store *s0;
-    struct
-    {
-        Gff4::BlockRef tmp;
-        struct
-        {
-            unsigned int handle;
-            char label[16];
-        } list;
-    } buffers;
+    ReadStoreBuffers buffers;
     if (structRef->block != 0)
     {
         data.ref = *structRef->GetStructListField(&buffers.tmp, Gff4::FieldId::SavegameAreaStores);
@@ -2715,7 +2733,7 @@ void *CCArea::FindNearestNamedEntry(void *name, float *position)
     {
         return InlineGetOrDefault(stages, bestIdx);
     }
-    return &s_noEntry;
+    return &DAT_00c34cb8;
 }
 
 // FUNCTION: 0x0067CFA0
@@ -5239,103 +5257,77 @@ static __forceinline void AddWeight(PresetWeights &weights, const ECBase::ECStri
     weights.map[key] += amount;
 }
 
-// FUNCTION: 0x006882C0
-void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
+// FUNCTION: 0x006866A0
+void CCArea::RebuildReverbPresetList()
 {
-    unsigned int elem;
-    unsigned int saveStruct;
-    struct
+    ECBase::ECDynArray<ECBase::ECString> &presets = reverbPresets;
+    presets.Clear(false);
+    if (!reverbPreset.empty())
+        presets.push_back(reverbPreset);
+
+    PresetWeights weights(0.0f);
+    unsigned int count;
+    if (reverbTriggerIds.RawFirst() == 0)
+        count = 0;
+    else
+        count = reverbTriggerIds.RawLast() - reverbTriggerIds.RawFirst();
+
+    for (unsigned int i = 0; i < count; ++i)
     {
-        unsigned int handle;
-        char label[16];
-    } list;
+        const unsigned id = reverbTriggerIds[i];
+        CCTrigger *trigger = g_clientExoApp->GetTriggerById(id);
+        if (!trigger)
+            continue;
+        CCTriggerAudioReverb *source = trigger->AsTriggerAudioReverb();
+        if (!source)
+            continue;
 
-    ScriptVariableTable *vt = &variableTable;
-    if (vt != 0)
-    {
-        vt->ReadFromGff3(this, (unsigned int)areStruct, 1, false);
-        vt->ReadFromSave(save, 0, true);
-        unsigned int key[2] = {0, 2};
-        areaId = vt->ForScript_GetLocalInt((const ScriptVariableKey *)key);
-    }
-
-    CResGFF::GetStruct((int *)&saveStruct, areStruct, "EventScripts");
-    // Despite the .are list name "EnabledEvents", these entries populate disabledEvents
-    // and switch the listed events off.
-    CResGFF::GetList(&list, &saveStruct, "EnabledEvents");
-
-    int success;
-    for (int index = 0; index < (int)CResGFF::GetListCount(&list); ++index)
-    {
-        std::set<int> *tree = &disabledEvents;
-        CResGFF::GetListElement(&elem, &list.handle, index);
-        int eventId = CResGFF::ReadFieldINT(&elem, "EventId", &success, 0);
-        std::set<int>::iterator hint = tree->end();
-        --hint;
-        tree->insert(hint, eventId);
-    }
-
-    CResGFF::GetList(&list, &saveStruct, "EventListeners");
-    for (int idx = 0; idx < (int)CResGFF::GetListCount(&list); ++idx)
-    {
-        std::vector<EventListener *> *listeners = reinterpret_cast<std::vector<EventListener *> *>(&eventListeners);
-        CResGFF::GetListElement(&elem, &list.handle, idx);
-        EventListener *listener = new EventListener();
-        listener->ReadFromGff3(this, &elem);
-        listeners->push_back(listener);
-    }
-
-    Gff4::BlockRef *saveStructPtr = save;
-    ReadWaypointList(areStruct, saveStructPtr);
-
-    GameModeLoading *mode =
-        static_cast<GameModeLoading *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_LOADING]);
-    if (tag == mode->arrivalPoint.areaTag)
-    {
-        unsigned tagLength = mode->arrivalPoint.waypointTag.size();
-        Math::Vector4f pos;
-        Math::Vector4f orient;
-        pos.x = mode->arrivalPoint.position.x;
-        pos.y = mode->arrivalPoint.position.y;
-        pos.z = mode->arrivalPoint.position.z;
-        orient.x = mode->arrivalPoint.facing.x;
-        orient.y = mode->arrivalPoint.facing.y;
-        orient.z = mode->arrivalPoint.facing.z;
-        if (tagLength != 0)
+        ECBase::ECString name;
+        name = source->reverbString;
+        if (!name.empty() && reverbPreset != &name)
         {
-            int wpId = g_clientExoApp->GetModule()->GetWaypointIdByTag(&mode->arrivalPoint.waypointTag);
-            CCWayPoint *wp = static_cast<CCWayPoint *>(g_clientExoApp->GetWayPointById(wpId));
-            if (wp != 0)
-            {
-                pos.v = wp->position.v;
-                orient.v = wp->orientation.v;
-            }
+            float weight = 1.0f;
+            if (source->AsTriggerAudioVolume())
+                weight = 0.15f;
+            if (weights.Contains(name))
+                AddWeight(weights, name, weight);
+            else
+                weights.map[name] = weight;
         }
-        if (!static_cast<GameModeLoadingState *>(g_clientExoApp->GetLoadingData())->loadedFromSave)
-        {
-            CCCreature *obj = g_clientExoApp->GetControlledCreature();
-            if (obj != 0)
-            {
-                obj->SetPosition(&pos, false);
-                obj->SetOrientation(&orient.v);
-            }
-        }
-        CameraControllerBase *cam = g_clientExoApp->gameModeController->cameraController;
-        cam->SetTarget(g_clientExoApp->GetControlledCreatureId());
-        cam->resetPending = 1;
-        cam->SyncZoomToScene();
-        cam->Update(65505.0f);
-        mode->cameraRig->Update(65505.0f);
-        saveStructPtr = save;
     }
 
-    ReadPlaceableList(areStruct, saveStructPtr);
-    ReadTriggerList(areStruct, saveStructPtr);
-    ReadCreatureList(areStruct, saveStructPtr);
-    ReadSoundList(areStruct, saveStructPtr);
-    ReadStoreList(areStruct, saveStructPtr);
-    ReadAreaEffectList(areStruct, saveStructPtr);
-    SEffectsHolder::ReadFromSave(0, 0, saveStructPtr);
+    while (NeedsPreset(weights, presets))
+    {
+        ECBase::ECString name;
+        float best = -1.0f;
+        PresetWeights::Iterator it;
+        if (weights.map.empty())
+        {
+            it.valid = false;
+        }
+        else
+        {
+            it.it = weights.map.begin();
+            it.valid = true;
+        }
+
+        while (it.valid)
+        {
+            float weight = weights.Value(it);
+            if (weight > best)
+            {
+                best = weight;
+                name = it.valid ? it.it->first : weights.name;
+            }
+            weights.Next(it);
+        }
+
+        if (best >= 0.0f)
+        {
+            presets.push_back(name);
+            weights.map.erase(name);
+        }
+    }
 }
 
 // Loads one trigger (from the save struct when gff is 0, else from the area
@@ -5443,77 +5435,103 @@ int CCArea::ReadTriggerList(void *areStruct, void *saveStructPtr)
     return 1;
 }
 
-// FUNCTION: 0x006866A0
-void CCArea::RebuildReverbPresetList()
+// FUNCTION: 0x006882C0
+void CCArea::ReadFromSave(unsigned int *areStruct, Gff4::BlockRef *save)
 {
-    ECBase::ECDynArray<ECBase::ECString> &presets = reverbPresets;
-    presets.Clear(false);
-    if (!reverbPreset.empty())
-        presets.push_back(reverbPreset);
-
-    PresetWeights weights(0.0f);
-    unsigned int count;
-    if (reverbTriggerIds.RawFirst() == 0)
-        count = 0;
-    else
-        count = reverbTriggerIds.RawLast() - reverbTriggerIds.RawFirst();
-
-    for (unsigned int i = 0; i < count; ++i)
+    unsigned int elem;
+    unsigned int saveStruct;
+    struct
     {
-        const unsigned id = reverbTriggerIds[i];
-        CCTrigger *trigger = g_clientExoApp->GetTriggerById(id);
-        if (!trigger)
-            continue;
-        CCTriggerAudioReverb *source = trigger->AsTriggerAudioReverb();
-        if (!source)
-            continue;
+        unsigned int handle;
+        char label[16];
+    } list;
 
-        ECBase::ECString name;
-        name = source->reverbString;
-        if (!name.empty() && reverbPreset != &name)
-        {
-            float weight = 1.0f;
-            if (source->AsTriggerAudioVolume())
-                weight = 0.15f;
-            if (weights.Contains(name))
-                AddWeight(weights, name, weight);
-            else
-                weights.map[name] = weight;
-        }
+    ScriptVariableTable *vt = &variableTable;
+    if (vt != 0)
+    {
+        vt->ReadFromGff3(this, (unsigned int)areStruct, 1, false);
+        vt->ReadFromSave(save, 0, true);
+        unsigned int key[2] = {0, 2};
+        areaId = vt->ForScript_GetLocalInt((const ScriptVariableKey *)key);
     }
 
-    while (NeedsPreset(weights, presets))
-    {
-        ECBase::ECString name;
-        float best = -1.0f;
-        PresetWeights::Iterator it;
-        if (weights.map.empty())
-        {
-            it.valid = false;
-        }
-        else
-        {
-            it.it = weights.map.begin();
-            it.valid = true;
-        }
+    CResGFF::GetStruct((int *)&saveStruct, areStruct, "EventScripts");
+    // Despite the .are list name "EnabledEvents", these entries populate disabledEvents
+    // and switch the listed events off.
+    CResGFF::GetList(&list, &saveStruct, "EnabledEvents");
 
-        while (it.valid)
+    int success;
+    for (int index = 0; index < (int)CResGFF::GetListCount(&list); ++index)
+    {
+        std::set<int> *tree = &disabledEvents;
+        CResGFF::GetListElement(&elem, &list.handle, index);
+        int eventId = CResGFF::ReadFieldINT(&elem, "EventId", &success, 0);
+        std::set<int>::iterator hint = tree->end();
+        --hint;
+        tree->insert(hint, eventId);
+    }
+
+    CResGFF::GetList(&list, &saveStruct, "EventListeners");
+    for (int idx = 0; idx < (int)CResGFF::GetListCount(&list); ++idx)
+    {
+        std::vector<EventListener *> *listeners = reinterpret_cast<std::vector<EventListener *> *>(&eventListeners);
+        CResGFF::GetListElement(&elem, &list.handle, idx);
+        EventListener *listener = new EventListener();
+        listener->ReadFromGff3(this, &elem);
+        listeners->push_back(listener);
+    }
+
+    Gff4::BlockRef *saveStructPtr = save;
+    ReadWaypointList(areStruct, saveStructPtr);
+
+    GameModeLoading *mode =
+        static_cast<GameModeLoading *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_LOADING]);
+    if (tag == mode->arrivalPoint.areaTag)
+    {
+        unsigned tagLength = mode->arrivalPoint.waypointTag.size();
+        Math::Vector4f pos;
+        Math::Vector4f orient;
+        pos.x = mode->arrivalPoint.position.x;
+        pos.y = mode->arrivalPoint.position.y;
+        pos.z = mode->arrivalPoint.position.z;
+        orient.x = mode->arrivalPoint.facing.x;
+        orient.y = mode->arrivalPoint.facing.y;
+        orient.z = mode->arrivalPoint.facing.z;
+        if (tagLength != 0)
         {
-            float weight = weights.Value(it);
-            if (weight > best)
+            int wpId = g_clientExoApp->GetModule()->GetWaypointIdByTag(&mode->arrivalPoint.waypointTag);
+            CCWayPoint *wp = static_cast<CCWayPoint *>(g_clientExoApp->GetWayPointById(wpId));
+            if (wp != 0)
             {
-                best = weight;
-                name = it.valid ? it.it->first : weights.name;
+                pos.v = wp->position.v;
+                orient.v = wp->orientation.v;
             }
-            weights.Next(it);
         }
-
-        if (best >= 0.0f)
+        if (!static_cast<GameModeLoadingState *>(g_clientExoApp->GetLoadingData())->loadedFromSave)
         {
-            presets.push_back(name);
-            weights.map.erase(name);
+            CCCreature *obj = g_clientExoApp->GetControlledCreature();
+            if (obj != 0)
+            {
+                obj->SetPosition(&pos, false);
+                obj->SetOrientation(&orient.v);
+            }
         }
+        CameraControllerBase *cam = g_clientExoApp->gameModeController->cameraController;
+        cam->SetTarget(g_clientExoApp->GetControlledCreatureId());
+        cam->resetPending = 1;
+        cam->SyncZoomToScene();
+        cam->Update(65505.0f);
+        mode->cameraRig->Update(65505.0f);
+        saveStructPtr = save;
     }
+
+    ReadPlaceableList(areStruct, saveStructPtr);
+    ReadTriggerList(areStruct, saveStructPtr);
+    ReadCreatureList(areStruct, saveStructPtr);
+    ReadSoundList(areStruct, saveStructPtr);
+    ReadStoreList(areStruct, saveStructPtr);
+    ReadAreaEffectList(areStruct, saveStructPtr);
+    SEffectsHolder::ReadFromSave(0, 0, saveStructPtr);
 }
 
 // FUNCTION: 0x00686A70
@@ -6753,8 +6771,6 @@ CCArea *CCArea::Clone()
 
 // FUNCTION: 0x0068CAC0 CCArea::Clone
 
-PooledVfx CCArea::s_emptyPooledVfx = PooledVfx();
-
 // Folded SEffectsHolder overrides (0x00689B20 SEffectsHolder::RunEventScript, 0x00695360 CCObject::RemoveVfx).
 void CCArea::RunEventScript(int eventId)
 {
@@ -6804,16 +6820,15 @@ void Quaternion::Normalize()
     w = scale * w;
 }
 
-MapWithDescriptor DAT_00c34bd8((LocString()));
-MapWithDescriptor DAT_00c34c10((LocString()));
-MapWithDescriptor DAT_00c34c48((LocString()));
-MapWithDescriptor DAT_00c34c80((LocString()));
+PooledVfx CCArea::s_emptyPooledVfx = PooledVfx();
 
 // FUNCTION: 0x00AD0DB0 `dynamic initializer for 'DAT_00c34bd8''
 // FUNCTION: 0x00AD0DE0 `dynamic initializer for 'DAT_00c34c10''
 // FUNCTION: 0x00AD0E10 `dynamic initializer for 'DAT_00c34c48''
 // FUNCTION: 0x00AD0E40 `dynamic initializer for 'DAT_00c34c80''
+// FUNCTION: 0x00AD0E70 `dynamic initializer for 'DAT_00c34cb8''
 // FUNCTION: 0x00AD0EB0 `dynamic initializer for 'CCArea::s_emptyPooledVfx''
+// FUNCTION: 0x00AD6E60 `dynamic atexit destructor for 'DAT_00c34cb8''
 // FUNCTION: 0x00AD6E90 `dynamic atexit destructor for 'DAT_00c34bd8''
 // FUNCTION: 0x00AD6EA0 `dynamic atexit destructor for 'DAT_00c34c10''
 // FUNCTION: 0x00AD6EB0 `dynamic atexit destructor for 'DAT_00c34c48''

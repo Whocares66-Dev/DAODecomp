@@ -30,6 +30,8 @@
 #include "CCModule.h"
 
 extern const unsigned char DAT_00B59404;
+// FUNCTION: 0x00AD2F00 `dynamic initializer for 's_globalAmbiencePrefix''
+// FUNCTION: 0x00AD8700 `dynamic atexit destructor for 's_globalAmbiencePrefix''
 static ECBase::ECString s_globalAmbiencePrefix(L"global_amb_");
 
 __forceinline float DecibelToLinear(float v)

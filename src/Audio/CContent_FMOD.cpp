@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x005BE410..0x005C5A60 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x005BE1C0..0x005C5A60 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "PCH/AudioPCH.h"
@@ -49,6 +49,8 @@ FMOD::EventSystem *g_fmodEventSystem;
 
 unsigned char g_fmodUp;
 
+unsigned long EclipsePrivate::CContentRenderer_FMOD::s_initThreadId;
+
 extern const unsigned char DAT_00AF0460;
 
 extern const unsigned int DAT_00AF0444;
@@ -74,6 +76,8 @@ double DAT_00c32548 = std::numeric_limits<double>::infinity();
 
 namespace EclipsePrivate
 {
+// FUNCTION: 0x00ACFF80 EclipsePrivate::`dynamic initializer for 'g_reverbChannelGroups''
+// FUNCTION: 0x00AD6290 EclipsePrivate::`dynamic atexit destructor for 'g_reverbChannelGroups''
 ECBase::ECDynArray<ReverbChannelGroup *> g_reverbChannelGroups(0);
 
 ReverbChannelGroup *g_nullReverbChannelGroup;
@@ -251,6 +255,120 @@ static __forceinline void LogMusicWarning(const ECBase::ECString &)
 {
 }
 
+inline Resources::~Resources()
+{
+    Release();
+}
+
+namespace EclipsePrivate
+{
+// FUNCTION: 0x005BE1C0
+ECBase::ECString ReverbChannelGroup::GetName()
+{
+    return name;
+}
+
+} // namespace EclipsePrivate
+
+// FUNCTION: 0x005BE1E0
+void *F_CALLBACK FMODMemoryReallocCallback(void *ptr, unsigned int size, FMOD_MEMORY_TYPE type)
+{
+    return ECMemory::ReallocateOrAllocate(ptr, size);
+}
+
+// FUNCTION: 0x005BE200
+void F_CALLBACK FMODMemoryFreeCallback(void *ptr, FMOD_MEMORY_TYPE type)
+{
+    ::operator delete(ptr);
+}
+
+// FUNCTION: 0x005BE210
+FMODFileHandle::FMODFileHandle() : sem10(1, 1)
+{
+}
+
+// FUNCTION: 0x005BE270
+FMODFileHandle::~FMODFileHandle()
+{
+}
+
+// FUNCTION: 0x005BE2D0
+FMOD_RESULT F_CALLBACK FMODFileReadCallback(void *handle, void *buf, unsigned int count, unsigned int *read,
+                                            void *userdata)
+{
+    FMODFileHandle *s = static_cast<FMODFileHandle *>(handle);
+    if (s == 0)
+        return FMOD_ERR_INVALID_PARAM;
+    if (read != 0)
+    {
+        s->sem10.Wait(0xffffffff);
+        unsigned int avail;
+        if (s->pos < s->size0C)
+            avail = s->size0C - s->pos;
+        else
+            avail = 0;
+        if (s->file != 0)
+        {
+            unsigned int n = avail;
+            if (count <= avail)
+                n = count;
+            *read = s->file->Read(buf, n, 1);
+        }
+        else
+        {
+            unsigned int n = count;
+            if (count > avail)
+                n = avail;
+            *read = n;
+            if (avail == 0)
+            {
+                s->sem10.Release(1);
+                return FMOD_ERR_FILE_EOF;
+            }
+            memcpy(buf, (char *)s->resource.Data() + s->pos, n);
+        }
+        s->pos += *read;
+        if (*read < count)
+        {
+            s->sem10.Release(1);
+            return FMOD_ERR_FILE_EOF;
+        }
+        s->sem10.Release(1);
+    }
+    return FMOD_OK;
+}
+
+// FUNCTION: 0x005BE390
+FMOD_RESULT F_CALLBACK FMODFileSeekCallback(void *handle, unsigned int pos, void *userdata)
+{
+    FMODFileHandle *h = (FMODFileHandle *)handle;
+    if (h == 0)
+    {
+        return FMOD_ERR_INVALID_PARAM;
+    }
+    h->sem10.Wait(0xffffffff);
+    if (h->file != 0)
+    {
+        unsigned long r = h->file->Seek(DAT_00AF0460, pos, 0);
+        if (r >= (unsigned long)h->size0C)
+        {
+            h->sem10.Release(1);
+            return FMOD_ERR_FILE_EOF;
+        }
+    }
+    else
+    {
+        if (pos >= h->size0C)
+        {
+            h->sem10.Release(1);
+            return FMOD_ERR_FILE_EOF;
+        }
+    }
+    h->pos = pos;
+    h->sem10.Release(1);
+    return FMOD_OK;
+}
+
 // FUNCTION: 0x005BE410
 EclipsePrivate::CContentRenderer_FMOD::CContentRenderer_FMOD()
 {
@@ -414,18 +532,23 @@ void EclipsePrivate::CContentRenderer_FMOD::SetListenerPosition(const float *pos
     }
 }
 
+struct ListenerOrientationLocals
+{
+    Math::Vector4f forward;
+    float padding;
+    FMOD_VECTOR fmodForward;
+    Math::Vector4f up;
+    ListenerOrientationLocals()
+    {
+    }
+};
+
 // FUNCTION: 0x005BE7F0
 void EclipsePrivate::CContentRenderer_FMOD::SetListenerOrientation(const float *forwardXYZ, const float *upXYZ)
 {
     const Math::Vector4f *forward = reinterpret_cast<const Math::Vector4f *>(forwardXYZ);
     const Math::Vector4f *up = reinterpret_cast<const Math::Vector4f *>(upXYZ);
-    struct Locals
-    {
-        Math::Vector4f forward;
-        float padding;
-        FMOD_VECTOR fmodForward;
-        Math::Vector4f up;
-    } locals;
+    ListenerOrientationLocals locals;
     Math::Vector4f &forwardVector = locals.forward;
     Math::Vector4f &upVector = locals.up;
     FMOD_VECTOR &fmodForward = locals.fmodForward;
@@ -3106,6 +3229,8 @@ EclipsePrivate::ReverbChannelGroup *__cdecl CreateReverbChannelGroup(const ECBas
     }
 }
 
+// FUNCTION: 0x00ACFFA0 `dynamic initializer for 'g_audioCategoryTable''
+// FUNCTION: 0x00AD62A0 `dynamic atexit destructor for 'g_audioCategoryTable''
 WStringMap<EclipsePrivate::CategoryData *> g_audioCategoryTable(0);
 
 // FUNCTION: 0x005C4260
