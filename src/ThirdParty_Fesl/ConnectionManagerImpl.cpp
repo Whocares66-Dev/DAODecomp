@@ -214,10 +214,6 @@ template <> __forceinline eastl::vector<eastl::string *>::vector() : base_type()
 {
 }
 
-extern template void ListenerList::Notify3<ConnectionListener, int, int, int>(void (ConnectionListener::*)(int, int,
-                                                                                                           int),
-                                                                              int, int, int);
-
 #define DEFINE_EXACT_SEND_REQUEST(ReceiverType)                                                                        \
     template <>                                                                                                        \
     inline __declspec(noinline) void TransactorImpl::SendRequest<ReceiverType>(                                        \

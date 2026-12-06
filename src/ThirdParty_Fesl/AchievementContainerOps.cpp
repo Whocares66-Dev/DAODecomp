@@ -300,6 +300,7 @@ __forceinline AchievementGroupEntry::AchievementGroupEntry(const AchievementGrou
 }
 
 } // namespace Fesl
+// The group pairs' copy (pair<string, AchievementGroupEntry>), both members built in place.
 struct GroupEntry
 {
     __forceinline GroupEntry(const GroupEntry &other) : first(other.first), second(other.second)
@@ -309,16 +310,20 @@ struct GroupEntry
     Fesl::AchievementGroupEntry second;
 };
 
-// FUNCTION: 0x004409A0
-void FUN_004409A0(GroupEntry **out, GroupEntry *first, GroupEntry *last, GroupEntry *dest)
+typedef eastl::generic_iterator<GroupPair *, void> GroupCursor;
+
+// FUNCTION: 0x004409A0 eastl::uninitialized_copy_impl
+template <>
+GroupCursor eastl::uninitialized_copy_impl(GroupCursor first, GroupCursor last, GroupCursor dest, eastl::false_type)
 {
-    *out = dest;
-    for (; first != last; ++first, ++*out)
+    GroupCursor current(dest);
+    for (; first != last; ++first, ++current)
     {
-        GroupEntry *p = *out;
+        GroupEntry *p = reinterpret_cast<GroupEntry *>(&*current);
         if (p)
-            new (p) GroupEntry(*first);
+            new (p) GroupEntry(*reinterpret_cast<const GroupEntry *>(&*first));
     }
+    return current;
 }
 
 // FUNCTION: 0x00440A60 eastl::copy_impl<0,std::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *>

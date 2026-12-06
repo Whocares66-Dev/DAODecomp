@@ -492,9 +492,6 @@ static __forceinline AchievementDefinitionEntry *FindDefinition(GroupMap &groups
 
 } // namespace Fesl
 
-extern template void Fesl::ListenerList::Notify1<Fesl::AchievementManagerListener>(
-    void (Fesl::AchievementManagerListener::*)(int), int);
-
 #include <EASTL/utility.h>
 #include <iosfwd>
 
@@ -598,13 +595,6 @@ inline Fesl::AchievementGroupEntry::AchievementGroupEntry(const AchievementGroup
     indexed = other.indexed;
     entries = other.entries;
 }
-
-extern template void TransactorImpl::QueueMemberError<Fesl::AchievementAward>(
-    int, Fesl::AchievementAward *, void (Fesl::AchievementAward::*)(Fesl::TxnPacket *, int), unsigned);
-
-extern template void TransactorImpl::SendToMember<Fesl::AchievementAward>(
-    Fesl::TxnPacket *, Fesl::AchievementAward *, void (Fesl::AchievementAward::*)(Fesl::TxnPacket *, int), void *,
-    unsigned);
 
 typedef void(__thiscall *ServiceCall)(Fesl::AchievementService *, Fesl::TxnPacket *,
                                       const Fesl::AchievementService::Owner *, const char **, unsigned,
@@ -1217,6 +1207,13 @@ template void TransactorImpl::SendToMember<Fesl::AchievementGrant>(Fesl::TxnPack
                                                                    void (Fesl::AchievementGrant::*)(Fesl::TxnPacket *,
                                                                                                     int),
                                                                    void *, unsigned);
+
+template __declspec(noinline) void TransactorImpl::QueueMemberError<Fesl::AchievementAward>(
+    int, Fesl::AchievementAward *, void (Fesl::AchievementAward::*)(Fesl::TxnPacket *, int), unsigned);
+
+template __declspec(noinline) void TransactorImpl::SendToMember<Fesl::AchievementAward>(
+    Fesl::TxnPacket *, Fesl::AchievementAward *, void (Fesl::AchievementAward::*)(Fesl::TxnPacket *, int), void *,
+    unsigned);
 
 // FUNCTION: 0x00438C30
 void FeslObjectImpl::FUN_00438C30(Fesl::TxnPacket *owner, int unused)
