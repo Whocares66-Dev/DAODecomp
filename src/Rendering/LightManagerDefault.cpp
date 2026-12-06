@@ -296,7 +296,7 @@ namespace Renderer
 {
 void ReleaseRenderTargets(unsigned char release);
 
-ECBase::ECDynArray<ECBase::ECString> s_loadedFBEffectFileNames(0);
+extern ECBase::ECDynArray<ECBase::ECString> s_loadedFBEffectFileNames;
 
 bool IsFBEffectFileLoaded(ECBase::ECString *name);
 
@@ -351,7 +351,7 @@ void SetLowEndHardwareMode(bool lowEnd);
 
 unsigned char g_textureManagerCreated;
 
-int g_textureQuality = 1;
+extern int g_textureQuality;
 
 namespace Renderer
 {

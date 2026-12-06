@@ -45,17 +45,21 @@ class MaterialPass;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
 extern unsigned char g_rendererSceneEnabled;
-extern unsigned int g_multisampleRequest;
-extern unsigned int g_multisampleLimit;
-extern bool g_lowEndHardwareMode;
-extern int g_graphicsDetailLevel;
-extern float g_emitterLodDistance0[3];
-extern float g_treeLodFactor;
 extern float g_creatureShowDistance;
 extern unsigned char g_textureManagerCreated;
-extern int g_textureQuality;
 extern CClientOptions *g_ClientOptions;
 extern CClientOptions *g_ClientOptionsDefaults;
+
+// Non-COMDAT .data globals in GOG order (0x00BF22C8..0x00BF22DC)
+int g_graphicsDetailLevel = 2;
+float g_emitterLodDistance0[3] = {2000.0f, 80.0f, 30.0f};
+float g_treeLodFactor = 1.0f;
+int g_textureQuality = 1;
+
+// Non-COMDAT .bss globals (VC8 lays out file-scope .bss in reverse order -> GOG 0x00C1EB48..0x00C1EB51)
+bool g_lowEndHardwareMode;
+unsigned int g_multisampleLimit;
+unsigned int g_multisampleRequest;
 
 void __cdecl SetTextureQuality(int level);
 void __cdecl SetGraphicsDetailLevel(int level);

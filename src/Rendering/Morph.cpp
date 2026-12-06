@@ -1177,19 +1177,8 @@ bool Morph::WriteXML(WideStringStream &stream)
 } // namespace GraphicsStructures
 
 // From src/Resources/0x0056CC70_Gff4_FlatRef_SetStringField.cpp
-// FUNCTION: 0x0056CC70
-void Gff4::FlatRef::SetStringField(unsigned int fieldId, void *text)
-{
-    Gff4::TemplateView buf;
-    void *field = ((TemplateView *)GetTemplateView(&buf))->FindFieldById(fieldId);
-    void *s;
-    s = (void *)((ECBase::ECString *)text)->c_str();
-    if (field)
-    {
-        unsigned int off = file->AddString(&s);
-        SetOffsetField(field, off);
-    }
-}
+// Defined inline in include/Gff4/FlatRef.h and emitted here.
+// FUNCTION: 0x0056CC70 Gff4::FlatRef::SetStringField
 
 // From src/Resources/0x0056CE50_Gff4_FlatFile_FlatFile.cpp
 // FUNCTION: 0x0056CE50
@@ -1436,13 +1425,8 @@ int Gff4::FlatFile::AddSortedTemplate(const Template *def)
 }
 
 // From src/Resources/0x0056F0D0_Gff4_FlatFile_AddAlignedTemplate.cpp
-// FUNCTION: 0x0056F0D0
-int Gff4::FlatFile::AddAlignedTemplate(const Template *def)
-{
-    // the aligned copy is the call's temporary: its address is the returned
-    // pointer, and it dies after the add
-    return AddSortedTemplate(&(const Template &)MakeAlignedStruct(*def));
-}
+// Defined inline in include/Gff4/FlatFile.h and emitted here.
+// FUNCTION: 0x0056F0D0 Gff4::FlatFile::AddAlignedTemplate
 
 namespace GraphicsStructures
 {

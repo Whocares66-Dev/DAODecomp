@@ -1,59 +1,6 @@
 #include "PCH/GraphicsPCH.h"
-#include "dao_vc8_intrin.h"
-#include <xmmintrin.h>
-#include <math.h>
-#include "SpeedTree.h"
-#include "Graphics/Batch.h"
-#include "Graphics/MaterialObjectInstance.h"
-#include "Renderer/ObjectNodeLightReference.h"
-#include "GraphicsStructures/SpeedTreeModel.h"
-#include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
-#include "GraphicsStructures/SpeedTreeWorld.h"
-#include "GraphicsStructures/SpeedTreeInstance.h"
-#include "GraphicsStructures/VertexElement.h"
-#include "D3DDriver/D3DVertexStreamDriver.h"
-#include "D3DDriver/D3DIndexStreamDriver.h"
-#include "GraphicsStructures/ObjectNodeLightProbe.h"
-#include "Graphics/ISceneInstance.h"
-#include "Graphics/GraphicsDriver.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Renderer/LightManagerDefault.h"
-#include "Renderer/LightSlot.h"
 #include "Math/Matrix4x4f.h"
-#include "GraphicsStructures/SpeedTreeLibrary.h"
-#include "Graphics/MaterialObjectManager.h"
-#include "Renderer/VertexStreamList.h"
-#include "String/String.h"
-#include "GraphicsStructures/BillboardVertex.h"
-#include "Math/VectorUA4f.h"
-
-// The exe calls these out of line (empty 0x0086BEE0, folded across pointer
-// element types).
-template __declspec(noinline) bool std::vector<GraphicsStructures::SpeedTreeInstance *>::empty() const;
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-extern float g_cutoffFade;
-
-// Keep this expression at x87 precision until the result is passed to SetLod.
-#define SPEEDTREE_LOD_MAX(value, low) ((value) > (low) ? (value) : (low))
-#define SPEEDTREE_LOD_MIN(value, high) ((value) < (high) ? (value) : (high))
-extern ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeInstances;
-
-extern Math::Vector4f g_speedTreeCameraPosition;
-extern Renderer::ICameraInternal *g_speedTreeCamera;
-extern unsigned char g_captureMovie;
-extern bool g_inUmbraDepthPass;
-extern unsigned char g_depthPassColorWrite;
-extern bool g_shadowPartitionActive;
-
-namespace GraphicsStructures
-{
-
-#undef SPEEDTREE_LOD_MIN
-#undef SPEEDTREE_LOD_MAX
-
-} // namespace GraphicsStructures
 
 static __forceinline void SetMin(Math::AABB &box, float v)
 {
@@ -87,20 +34,4 @@ GraphicsStructures::SpeedTreeForest::SpeedTreeForest(const ECBase::ECString &n, 
     Math::Vector4f zero(0, 0, 0);
     cameraPos.v = zero.v;
     culler = static_cast<Renderer::ICuller *>(Renderer::ICuller::Create(0));
-}
-
-namespace SpeedTree
-{
-extern Math::VectorUA4f CameraAngles; // 0x00C31708
-}
-namespace GraphicsStructures
-{
-unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
-
-} // namespace GraphicsStructures
-
-// folded in the exe with Stub::GetDword_0x8 (0x007B51E0)
-Graphics::IWindInstance *GraphicsStructures::SpeedTreeWorld::WindProxy::GetWindInstance()
-{
-    return static_cast<Graphics::IWindInstance *>(wind);
 }

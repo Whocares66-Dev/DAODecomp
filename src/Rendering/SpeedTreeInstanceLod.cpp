@@ -1,102 +1,12 @@
 #include "PCH/GraphicsPCH.h"
 #include "Physics/PhysicsObject.h"
 #include "GraphicsStructures/SpeedTreeInstance.h"
-#include "SpeedTree.h"
-#include "Physics/ShapePrototype.h"
-#include "Physics/SphereShapePrototype.h"
-#include "Physics/CapsuleShapePrototype.h"
-#include "Physics/RigidBodyPrototype.h"
-#include "Physics/IPhysicsScene.h"
-#include "Physics/BoxShapePrototype.h"
 #include "Graphics/IRenderableNode.h"
-#include "CSpeedWind.h"
-#include "Eclipse/IGraphicsInternal.h"
 
 extern float g_treeLodDistances;
-
 extern float g_treeLodDistance1;
-
 extern float g_treeLodDistance2;
-
 extern float g_treeLodDistance3;
-
-namespace Math
-{
-float __cdecl FastSqrt(float x);
-}
-
-namespace Math
-{
-__forceinline Vector4f operator-(const Vector4f &a, const Vector4f &b)
-{
-    Vector4f r;
-    r.v = _mm_sub_ps(a.v, b.v);
-    return r;
-}
-} // namespace Math
-
-namespace Math
-{
-__forceinline Vector4f operator+(const Vector4f &a, const Vector4f &b)
-{
-    Vector4f r;
-    r.v = _mm_add_ps(_mm_load_ps(&a.x), _mm_load_ps(&b.x));
-    return r;
-}
-} // namespace Math
-
-namespace Math
-{
-__forceinline Vector4f operator*(const Vector4f &a, double s)
-{
-    Vector4f r;
-    r.x = a.x * s;
-    r.y = a.y * s;
-    r.z = a.z * s;
-    return r;
-}
-} // namespace Math
-
-namespace Math
-{
-__forceinline Vector4f operator*(const Vector4f &a, float s)
-{
-    Vector4f r;
-    r.x = s * a.x;
-    r.y = s * a.y;
-    r.z = s * a.z;
-    return r;
-}
-} // namespace Math
-
-using namespace Math;
-
-struct __declspec(align(16)) V3
-{
-    float x, y, z;
-    __forceinline void Set(float a, float b, float c)
-    {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
-
-struct V4
-{
-    float x, y, z, w;
-    __forceinline void Set(float a, float b, float c)
-    {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
-
-struct __declspec(align(16)) A16
-{
-    float v[4];
-};
 
 extern "C"
 {
@@ -147,114 +57,6 @@ void GraphicsStructures::SpeedTreeInstance::SetDrawDistance(int step)
 }
 
 // From
-// src/Rendering/0x005313E0_GraphicsStructures_SpeedTreeInstance_CreatePhysicsActor.cpp
-// FUNCTION: 0x005313E0
-void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
-{
-    if (physicsObject && !physicsActor)
-    {
-        int n = model->GetNumCollisionObjects();
-        if (n != 0)
-        {
-            Physics::RigidBodyPrototype proto;
-            V4 p;
-            float dim[3];
-            CSpeedTreeRT::ECollisionObjectType type;
-            V3 dims;
-            float pos[3];
-            float rot[3];
-            A16 q2;
-            A16 q;
-            dims.x = 0.0f;
-            dims.y = 0.0f;
-            dims.z = 0.0f;
-            Physics::ShapePrototype *shape = 0;
-            proto.bodyType = 2;
-            proto.collisionGroup = 5;
-            for (int i = 0; i < n; i++)
-            {
-                model->GetCollisionObject(i, type, pos, dim, rot);
-                switch (type)
-                {
-                case 2: {
-                    dims.Set(scale * dim[0], scale * dim[1], scale * dim[2]);
-                    shape = new Physics::BoxShapePrototype(&dims.x);
-                    break;
-                }
-                case 0:
-                    shape = new Physics::SphereShapePrototype(scale * dim[0]);
-                    break;
-                case 1:
-                    shape = new Physics::CapsuleShapePrototype(scale * dim[0], scale * dim[1]);
-                    break;
-                }
-                if (shape)
-                {
-                    p.Set(scale * pos[0], scale * pos[1], scale * pos[2]);
-                    p.w = 1.0f;
-                    shape->SetPose(*(const IntVec4 *)&p,
-                                   *(const Math::Vec4a *)SpeedTree::QuaternionFromAngles(
-                                       (Quaternion *)&q, (float)(rot[0] * 0.017453279346227646),
-                                       (float)(rot[1] * 0.017453279346227646), (float)(rot[2] * 0.017453279346227646)));
-                    shape->collisionMask = 0x1001020;
-                    proto.AddShape(shape);
-                    shape = 0;
-                }
-            }
-            SpeedTree::QuaternionFromAngles((Quaternion *)&q2, 0.0f, 0.0f, yaw);
-            p.x = position.x;
-            p.y = position.y;
-            p.z = position.z;
-            p.w = 1.0f;
-            __declspec(align(16)) Math::VectorUA4f vec(&p);
-            simulatableNode = new CInstancePhysicsNode(this, *(const Math::Vector3f *)&vec, &q2);
-            Physics::PhysicsObject *object = physicsObject;
-            CSpeedTreeRT *tree = model;
-            const ECBase::ECString &name = *reinterpret_cast<const ECBase::ECString *>((char *)tree + 0x1c8);
-            physicsActor = object->CreateActor(&proto, name, false);
-            UpdateBoundingSphere();
-        }
-    }
-}
-
-// From
-// src/Rendering/0x005317A0_GraphicsStructures_SpeedTreeInstance_UpdateRenderTransform.cpp
-// FUNCTION: 0x005317A0
-void GraphicsStructures::SpeedTreeInstance::UpdateRenderTransform()
-{
-    UpdateBoundingSphere();
-    if (physicsActor != 0)
-    {
-        Math::Matrix4x4f m;
-        Quaternion q;
-        SpeedTree::QuaternionFromAngles(&q, 0.0f, 0.0f, yaw);
-        Math::Matrix4x4f::FromQuaternionTranslation(&m, &q, &position);
-        physicsActor->SetGlobalPose((const float *)&m);
-    }
-}
-
-// From
-// src/Rendering/0x00531810_GraphicsStructures_SpeedTreeInstance_SetPosition.cpp
-// FUNCTION: 0x00531810
-void GraphicsStructures::SpeedTreeInstance::SetPosition(void *pos)
-{
-    __m128 v = _mm_load_ps((float *)pos);
-    _mm_store_ps((float *)&position, v);
-    UpdateRenderTransform();
-    UpdateYawVector();
-}
-
-// From
-// src/Rendering/0x00531840_GraphicsStructures_SpeedTreeInstance_SetOrientation.cpp
-// FUNCTION: 0x00531840
-void GraphicsStructures::SpeedTreeInstance::SetOrientation(Quaternion *quaternion)
-{
-    yaw = (float)(Quaternion::Yaw(quaternion) * 0.017453279346227646);
-    UpdateRenderTransform();
-    UpdateYawVector();
-}
-
-// From
 // src/Rendering/0x00531870_GraphicsStructures_SpeedTreeInstance_SetScale.cpp
 // FUNCTION: 0x00531870
 void GraphicsStructures::SpeedTreeInstance::SetScale(float s)
@@ -275,15 +77,6 @@ void GraphicsStructures::SpeedTreeInstance::SetScale(float s)
     UpdateBoundingSphere();
     SetLodDistances();
     UpdateYawVector();
-}
-
-// From
-// src/Rendering/0x005318E0_GraphicsStructures_SpeedTreeInstance_BuildBillboardData.cpp
-// FUNCTION: 0x005318E0
-void GraphicsStructures::SpeedTreeInstance::BuildBillboardData(void *out, unsigned short id)
-{
-    billboardId = id;
-    model->FillBillboardInstance(this, out);
 }
 
 // From
@@ -314,33 +107,4 @@ GraphicsStructures::SpeedTreeInstance::SpeedTreeInstance(SpeedTreeModel *m, int 
     windMatrixOffset = (float)(rand() % 10) / 10.0;
     SetDrawDistance(0);
     UpdateYawVector();
-}
-
-// From
-// src/Rendering/0x00531E90_GraphicsStructures_SpeedTreeInstance_AttachToPhysicsScene.cpp
-// FUNCTION: 0x00531E90
-bool GraphicsStructures::SpeedTreeInstance::AttachToPhysicsScene(void *scene)
-{
-    if (scene == 0)
-    {
-        return false;
-    }
-    Physics::IPhysicsScene *s = (Physics::IPhysicsScene *)scene;
-    if (s->IsStaticPhysicsLoaded())
-    {
-        return false;
-    }
-    Physics::PhysicsObject *newObject = s->CreatePhysicsObject((const float *)&position, this);
-    if (physicsObject != 0)
-    {
-        if (physicsActor != 0)
-        {
-            physicsObject->ReleaseActor(physicsActor);
-        }
-        delete physicsObject;
-        physicsObject = 0;
-    }
-    physicsObject = newObject;
-    CreatePhysicsActor();
-    return true;
 }

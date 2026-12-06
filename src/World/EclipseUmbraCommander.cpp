@@ -316,7 +316,7 @@ void Renderer::EclipseUmbraCommander::DrawVisibleOnDirectDriver()
 }
 
 // From src/Rendering/0x0045C190_Renderer_SetDepthPassColorWrite.cpp
-extern unsigned char g_depthPassColorWrite;
+unsigned char g_depthPassColorWrite = 1;
 
 namespace Renderer
 {

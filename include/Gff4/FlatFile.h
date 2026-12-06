@@ -78,14 +78,17 @@ class FlatFile : public File
                       void *data);                    // 0x00A2BE90
     int AddCountedBlock(int count, const void *data); // 0x00A2BEF0
     void BuildImage(unsigned int platform, unsigned char **outData,
-                    int *outSize);                                  // 0x00A2BF50
-    int Reset(const Template &root);                                // 0x00A2C240
-    unsigned int SetRootTemplate(void *tmpl);                       // 0x0056AE80
-    unsigned int AppendArray(unsigned int count, const void *data); // 0x0056B160
-    int AddBlob16(unsigned int count, void *src);                   // 0x0056B1C0
-    int AddString(void *name);                                      // 0x0056B220
-    int AddSortedTemplate(const Template *def);                     // 0x0056F010
-    int AddAlignedTemplate(const Template *def);                    // 0x0056F0D0
+                    int *outSize);                                          // 0x00A2BF50
+    int Reset(const Template &root);                                        // 0x00A2C240
+    unsigned int SetRootTemplate(void *tmpl);                               // 0x0056AE80
+    unsigned int AppendArray(unsigned int count, const void *data);         // 0x0056B160
+    int AddBlob16(unsigned int count, void *src);                           // 0x0056B1C0
+    int AddString(void *name);                                              // 0x0056B220
+    int AddSortedTemplate(const Template *def);                             // 0x0056F010
+    inline __declspec(noinline) int AddAlignedTemplate(const Template *def) // 0x0056F0D0
+    {
+        return AddSortedTemplate(&(const Template &)MakeAlignedStruct(*def));
+    }
     unsigned int AppendByteArray(unsigned int count,
                                  const void *src);                             // 0x00580260
     int AppendUIntArray(unsigned int count, unsigned int *data);               // 0x0059D440

@@ -4,10 +4,11 @@
 #include "Gff4/TypeWord.h"
 #include <xmmintrin.h>
 #include <vector>
+#include "ECBase/ECString.h"
 #include "Gff4/TemplateView.h"
+#include "Gff4/FlatFile.h"
 namespace Gff4
 {
-class FlatFile; // Gff4/FlatFile.h
 struct FlatListRef;
 struct FieldRef
 {
@@ -59,7 +60,18 @@ class FlatRef
     void *GetStructListElement(void *, unsigned int);
     void SetVector4FieldById(unsigned int, const float *);
     void SetStringElement(unsigned int, void *);
-    void SetStringField(unsigned int, void *);
+    inline __declspec(noinline) void SetStringField(unsigned int fieldId, void *text)
+    {
+        Gff4::TemplateView buf;
+        void *field = ((TemplateView *)GetTemplateView(&buf))->FindFieldById(fieldId);
+        void *s;
+        s = (void *)((ECBase::ECString *)text)->c_str();
+        if (field)
+        {
+            unsigned int off = file->AddString(&s);
+            SetOffsetField(field, off);
+        }
+    }
     void SetByteField(void *, const unsigned char *);
     __forceinline void SetByteFieldById(unsigned int id, const unsigned char &value)
     {

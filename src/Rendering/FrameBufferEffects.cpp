@@ -120,6 +120,7 @@ int Renderer::FrameBufferEffects::s_mainHeight;
 int Renderer::FrameBufferEffects::s_mainWidth;
 Renderer::FBRenderTargetResource **Renderer::FrameBufferEffects::s_preallocatedResources;
 void *Renderer::FrameBufferEffects::s_fullScreenQuadVertexBuffer;
+float Renderer::g_effectDeltaTime;
 unsigned char Renderer::g_readCinematicsElements;
 unsigned char Renderer::FrameBufferEffects::s_started;
 bool g_frameEffectsEnabled;
@@ -146,6 +147,7 @@ Renderer::FrameBufferEffects g_loadedFrameBufferEffects(3);                     
 Renderer::FrameBufferEffects g_screenFrameBufferEffects(3);                     // 0x00ACE5C0, .bss 0x00C1EAC4
 ECBase::ECDynArray<void *> g_autoClearResources(0);                             // 0x00ACE5E0, .bss 0x00C1EAD8
 Multithreading::Mutex g_renderTargetMutex(1, 0);                                // 0x00ACE600, .bss 0x00C1EAE8
+ECBase::ECDynArray<ECBase::ECString> Renderer::s_loadedFBEffectFileNames(0);    // 0x00ACE620, .bss 0x00C1EB08
 Multithreading::SynchSafePointer<void> Renderer::g_areaColorCurveTexture(0);    // 0x00ACE640, .bss 0x00C1EB18
 Multithreading::SynchSafePointer<void> Renderer::g_defaultColorCurveTexture(0); // 0x00ACE660, .bss 0x00C1EB20
 

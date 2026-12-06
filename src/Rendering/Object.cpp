@@ -211,6 +211,18 @@ Physics::ISimulatableNode *GraphicsStructures::Object::FindSimulatableNodeByName
     return 0;
 }
 
+// From
+// src/Rendering/0x005426E0_GraphicsStructures_Object_FindRootNodeByName.cpp
+// FUNCTION: 0x005426E0
+GraphicsStructures::ObjectNode *GraphicsStructures::Object::FindRootNodeByName(const ECBase::ECString *name)
+{
+    if (rootNode != 0)
+    {
+        return rootNode->FindNodeByName(name);
+    }
+    return 0;
+}
+
 // The callees take the name by address; the exe passes a temporary bound to a
 // reference, whose address is taken again at the call (lea), not the
 // constructor's returned this.
@@ -2223,6 +2235,35 @@ bool GraphicsStructures::Object::HasAnimationNode(const ECBase::ECString &nodeNa
         }
     }
     return found;
+}
+
+// From src/Rendering/0x00546D10_GraphicsStructures_Object_RegisterBoneNode.cpp
+// FUNCTION: 0x00546D10
+void GraphicsStructures::Object::RegisterBoneNode(int index, ObjectNode *node)
+{
+    ECBase::ECString *name = reinterpret_cast<ECBase::ECString *>(node->GetName());
+    if (headBaseNodeIndex == -1)
+    {
+        bool eq = name->operator==(*(const ECBase::ECString *)GetHeadBaseNodeName());
+        if (eq)
+        {
+            headBaseNodeIndex = index;
+            goto done;
+        }
+    }
+    if (trackedNode == 0 && g_graphics != 0)
+    {
+        if (g_graphics->IsGameRenderingEnabled())
+        {
+            if (name->EqualsNoCase(s_rootBoneName))
+            {
+                trackedNode = node;
+            }
+        }
+    }
+done:
+    if (index != -1 && (unsigned)index < boneNodes.size())
+        boneNodes[index] = node;
 }
 
 // From src/Rendering/0x00546DE0_GraphicsStructures_Object_PlayNodeOnTree.cpp
@@ -4333,6 +4374,88 @@ void GraphicsStructures::Object::AddEmitterNode(
         list->push_back((unsigned int &)node);
 }
 
+// From src/Rendering/0x0054D860_GraphicsStructures_Object_AttachToObjectNode.cpp
+// FUNCTION: 0x0054D860
+bool GraphicsStructures::Object::AttachToObjectNode(Object *targetObject, ObjectNode *targetNode,
+                                                    const ECBase::ECString *nodeName,
+                                                    const Math::VectorUA4f *offsetTranslation,
+                                                    const Math::VectorUA4f *offsetRotation)
+{
+    if (targetObject == 0)
+        return false;
+    if (targetNode == 0)
+        return false;
+    if (nodeName->empty())
+        return false;
+    {
+        unsigned i = 0;
+        bool foundTarget = false;
+        ECBase::ECDynArray<Dependency *> *array = &dependencies;
+        unsigned int count = array->size();
+        Dependency *attach = 0;
+        bool reusedAttachment = false;
+        do
+        {
+            if (i >= count)
+                break;
+            Dependency *__restrict d = *array->GetOrDefault(i);
+            Dependency *value = d;
+            if (d->IsAttachment() && d->target == targetObject)
+            {
+                foundTarget = true;
+                if (d->targetNode != targetNode)
+                {
+                    d->OnDetached();
+                    d->Detach();
+                    array->RemoveValue(value);
+                    delete d;
+                }
+                else
+                {
+                    attach = d;
+                    d->appliedThisFrame = false;
+                    reusedAttachment = true;
+                }
+            }
+            ++i;
+        } while (!foundTarget);
+        if (attach == 0)
+        {
+            ObjectAttachDependency *created = new ObjectAttachDependency(this);
+            attach = created;
+            created->Initialize(targetObject, targetNode, nodeName);
+            array->push_back(attach);
+            created->OnAttached();
+        }
+        if (offsetTranslation != 0)
+        {
+            if (((ObjectAttachDependency *volatile &)attach)->IsObjectAttachment())
+            {
+                ((ObjectAttachDependency *volatile &)attach)->SetOffsetTranslation(offsetTranslation);
+            }
+        }
+        if (offsetRotation != 0)
+        {
+            if (((ObjectAttachDependency *volatile &)attach)->IsObjectAttachment())
+            {
+                ((ObjectAttachDependency *volatile &)attach)
+                    ->SetOffsetRotation(Math::VectorUA4f(*(const Math::Vector4f *)offsetRotation));
+            }
+        }
+        transformsPending = true;
+        EnsureTransformsUpdated();
+        if (!reusedAttachment)
+        {
+            for (unsigned int k = 0; k < emitters.size(); ++k)
+            {
+                emitters[k]->UpdateMotionFrames(true);
+            }
+        }
+        targetObject->BindEmittersToPhysics(this);
+        return true;
+    }
+}
+
 // From
 // src/Rendering/0x0054DAC0_GraphicsStructures_Object_ReleaseDependencies.cpp
 // FUNCTION: 0x0054DAC0
@@ -5014,6 +5137,12 @@ bool GraphicsStructures::Object::slot32()
 FacialAnimation::IFaceAnimatable *GraphicsStructures::Object::AsFaceAnimatable()
 {
     return this;
+}
+
+// FUNCTION: 0x0054F7B0
+float GraphicsStructures::Object::GetScale()
+{
+    return scale;
 }
 
 // From

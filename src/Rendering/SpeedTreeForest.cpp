@@ -82,6 +82,17 @@ struct __declspec(align(16)) A16
     float v[4];
 };
 
+struct V4
+{
+    float x, y, z, w;
+    __forceinline void Set(float a, float b, float c)
+    {
+        x = a;
+        y = b;
+        z = c;
+    }
+};
+
 extern "C"
 {
     __int64 __cdecl _time64(__int64 *timer);
@@ -152,81 +163,17 @@ template <> std::vector<Graphics::MaterialTextureDeclaration>::~vector();
 #include "Math/Vector3f.h"
 #include <sstream>
 #include "GraphicsStructures/Mesh.h"
-#include "Renderer/ISubmissionOperation.h"
-#include "Renderer/SOSemanticOverride.h"
-#include "Renderer/SOMaterialSort.h"
-#include "Renderer/SOSMStartPartition.h"
-#include "Renderer/SOSMStopPartition.h"
-#include "Renderer/SOSMRenderFadedSpeedTrees.h"
-#include "Renderer/SOSMBlurPartition.h"
-#include "Renderer/SOSMBindBackbuffer.h"
 #include "Renderer/SOSMResetInvisibles.h"
-#include "Renderer/SOMaterialObjectInstanceOverride.h"
-#include "Renderer/SOFBEffectEventTrigger.h"
-#include "Renderer/SOFBEffectStage.h"
-#include "Renderer/SODistanceSort.h"
 #include "Graphics/IRenderableNode.h"
 #include "MaterialObjectRef.h"
 #include "SpeedTree/DrawFadedInstances.h"
 #include <stddef.h>
-#include "GraphicsStructures/ObjectNode.h"
-#include "Renderer/EclipseUmbraScene.h"
-#include "GraphicsStructures/ObjectNodeMesh.h"
-#include "GraphicsStructures/ObjectNodeCloth.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/Material.h"
 #include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
 #include "ECBase/ECDynArray.h"
 #include <intrin.h>
-#include <NxPhysics.h>
-#include "Achievement.h"
-#include "AnimationEvent.h"
-#include "AddInItem.h"
-#include "AddInRecord.h"
-#include "CCModule.h"
-#include "ConversationRecord.h"
-#include "CreatureProperty.h"
-#include "CSAreaList.h"
-#include "DADM/PacketBuffer.h"
-#include "GameModePartyPicker.h"
-#include "GameModeRequest.h"
-#include "EC/Cutscene/Actor.h"
-#include "GraphicsStructures/AgeMapKey.h"
-#include "Graphics/MaterialShader.h"
-#include "GraphicsStructures/ModelExport.h"
-#include "GraphicsStructures/Object.h"
-#include "GraphicsStructures/ObjectNodeEmitter.h"
-#include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
-#include "GUI/GUIPaperdoll.h"
-#include "GUI/GUIScreenshotInfo.h"
-#include "GUI/HeadPreset.h"
-#include "HttpManager.h"
-#include "LockerDownloadRequest.h"
-#include "MapLocationConnection.h"
-#include "MapTrailPoint.h"
-#include "Math/CollisionOutputParameter.h"
-#include "Multithreading/SynchSafePointer.h"
-#include "Graphics/MaterialState.h"
-#include "GraphicsStructures/Morph.h"
-#include "Multithreading/TaskQueue.h"
-#include "Offer.h"
-#include "Online/DatedRecord.h"
-#include "CameraControllerExplore.h"
-#include "PartyMemberRecord.h"
-#include "TintBlock.h"
-#include "PRCDownloadingContent.h"
-#include "PrereqItem.h"
-#include "RIMTreeManager.h"
-#include "ScriptVariableTable.h"
-#include "TlkString.h"
-#include "VfxManager.h"
-#include "Animation/BlendNode.h"
-#include "Animation/ClipContribution.h"
-#include "GraphicsStructures/ExportValue.h"
-#include "Multithreading/Thread.h"
-#include "Renderer/FrameBufferFilter.h"
-#include <utility>
 
 ECSpeedTreeAllocator g_speedTreeAllocator;
 
@@ -433,73 +380,7 @@ using namespace SpeedTree;
 
 #include "CInstancePhysicsNode.h"
 #include <fmod.hpp>
-#include <fmod_event.hpp>
-#include "EclipsePrivate/CContentRenderer_FMOD.h"
-#include "EclipsePrivate/CContentBank_FMOD.h"
-#include "EclipsePrivate/CContent_FMOD.h"
-#include "EclipsePrivate/CMusicThemeContent_FMOD.h"
-#include "EclipsePrivate/CategoryData.h"
-#include "EclipsePrivate/ReverbChannelGroup.h"
-#include "FMODFileHandle.h"
 #include "ECMemory/Pools.h"
-#include "ECResMan/ResMan.h"
-#include "ECFileAccess/Aliases.h"
-#include "ECFileAccess/FileAccess.h"
-
-extern FMOD::System *g_fmodSystem;
-
-extern FMOD::EventSystem *g_fmodEventSystem;
-
-extern unsigned char g_fmodUp;
-
-extern const unsigned char DAT_00AF0460;
-
-extern const unsigned int DAT_00AF0444;
-
-extern const unsigned int DAT_00AF0458;
-
-void *__cdecl GetReverbChannelGroup(unsigned int index);
-
-void __cdecl ReleaseAudioCategoryTable();
-
-bool __cdecl SetReverbChannelGroupPreset(int index, const ECBase::ECString &name, float unused, float time);
-
-namespace EclipsePrivate
-{
-extern ECBase::ECDynArray<ReverbChannelGroup *> g_reverbChannelGroups;
-
-extern ReverbChannelGroup *g_nullReverbChannelGroup;
-
-static __forceinline ReverbChannelGroup *&ReverbGroupAt(unsigned index)
-{
-    if (index < g_reverbChannelGroups.InlineSize())
-    {
-        return g_reverbChannelGroups.CheckedAt(index);
-    }
-    return g_nullReverbChannelGroup;
-}
-
-static __forceinline void ApplyCategory(CategoryData *cat, const float *gain, const float *volume, const float *pitch)
-{
-    if (gain && cat->duckVolume > *gain)
-        cat->duckVolume = *gain;
-    if (volume)
-        cat->pitch = *volume;
-    if (pitch && (float)fabs(cat->duckPitch) < (float)fabs(*pitch))
-        cat->duckPitch = *pitch;
-}
-
-} // namespace EclipsePrivate
-
-static __forceinline bool ShouldAppendNewline(ECBase::ECString *outText, unsigned lines)
-{
-    return outText->length() / 100 > lines;
-}
-
-static __forceinline bool FmodSucceeded(int result)
-{
-    return result == FMOD_OK;
-}
 
 // From src/Rendering/0x0052CD60_GraphicsStructures_SpeedTreeInstance_SetLod.cpp
 // FUNCTION: 0x0052CD60
@@ -752,6 +633,7 @@ void *GraphicsStructures::SpeedTreeModel::LodMeshArray::s_default;
 
 // From src/Physics/0x0052D120_Physics_ISimulatable_ISimulatable.cpp
 // FUNCTION: 0x0052D120 Physics::ISimulatable::~ISimulatable
+// FUNCTION: 0x0052D150 Physics::ISimulatableNode::~ISimulatableNode
 
 // From src/Physics/0x0052D130_Physics_ISimulatable_scalardeletingdestructor.cpp
 // FUNCTION: 0x0052D130
@@ -1114,16 +996,6 @@ void *GetViewState();
 
 } // namespace Renderer
 
-namespace
-{
-typedef Renderer::SOMaterialObjectInstanceOverride StdLayoutClass0;
-
-typedef char StdOffset0_instanceOverride[offsetof(StdLayoutClass0, instanceOverride) == 0xC ? 1 : -1];
-
-typedef char StdOffset0_enabled[offsetof(StdLayoutClass0, enabled) == 0x10 ? 1 : -1];
-
-} // namespace
-
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
 using namespace GraphicsStructures;
@@ -1136,144 +1008,18 @@ using GraphicsStructures::SpeedTreeModel;
 
 using namespace Math;
 
-class AchievementRecord;
-
-class AbilityInstance;
-
-class Alert;
-
-class ArmyInfo;
-
-class CCVisualEffect;
-
-class Command;
-
-class SaveFileInfo;
-
-class IconFloaty;
-
-class MessageFloaty;
-
-class OffscreenIndicatorFloaty;
-
-class ActionBarFloaty;
-
-class StatsFloaty;
-
-class SoundEventInstance;
-
-class DebugWorldSpaceTextFloaty;
-
-class PartyTacticEntry;
-
-class PRCOffer;
-
-class CGameEffect;
-
-class SubAction;
-
-namespace EC
-{
-class ChunkViewer;
-
-}
-
-namespace Graphics
-{
-class MaterialBuilderTemp;
-
-}
-
-namespace GraphicsStructures
-{
-class Mesh;
-
-class ObjectBlueprint;
-
-class ObjectNodeCrust;
-
-class StreamDataXMLBuilder;
-
-class XMLBuilder;
-
-} // namespace GraphicsStructures
-
-namespace Multithreading
-{
-class Thread;
-
-}
-
-namespace Renderer
-{
-struct LightState;
-
-}
-
-namespace Physics
-{
-template <class T> class PhysicsNxActorVariableSet;
-
-template <class T> class PhysicsNxClothVariableSet;
-
-} // namespace Physics
-
 using ECBase::ECDynArray;
 
 using ECBase::ECString;
 
-using Multithreading::TaskQueue;
-
-using SmartData::Attribute;
-
-typedef Attribute<AbilityInstance *, SmartData::PointerMemberLookup> AbilityAttribute;
-
-typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> BlueprintPointer;
-
-typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer;
-
-typedef Multithreading::SynchSafePointer<GraphicsStructures::Mesh> MeshPointer;
-
-typedef std::pair<int, int> Resolution;
-
-typedef std::pair<unsigned int, float> LodBand;
-
-typedef std::pair<unsigned int, unsigned int> IdPair;
-
-typedef VfxManager::KeptEffect VisualEffectEntry;
-
-typedef std::pair<ECString, ECString> StringPair;
-
-typedef GraphicsStructures::EmitterAttachmentShape AttachmentShape;
-
-typedef GraphicsStructures::ExportValue ExportValue;
-
 // The executable calls these VC8 vector members out of line.
 template <> std::vector<ECString>::~vector();
-
-template <>
-std::vector<Graphics::MaterialTextureDeclaration> &std::vector<Graphics::MaterialTextureDeclaration>::operator=(
-    const std::vector<Graphics::MaterialTextureDeclaration> &other);
-
-template <>
-std::vector<Attribute<TlkString> > &std::vector<Attribute<TlkString> >::operator=(
-    const std::vector<Attribute<TlkString> > &other);
-
-template <> std::vector<PrereqItem> &std::vector<PrereqItem>::operator=(const std::vector<PrereqItem> &other);
-
-template <> std::pair<unsigned int, float>::pair();
-
-template <> void std::vector<Resources>::resize(size_type, Resources);
 
 template <> unsigned int &ECBase::ECDynArray<unsigned int>::operator[](unsigned int);
 
 extern unsigned int DAT_00c33ae4;
 
 template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
-
-template <> std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator first, iterator last);
-
-template <> bool std::operator==(const std::vector<Attribute<ECString> > &, const std::vector<Attribute<ECString> > &);
 
 struct Driver
 {
@@ -2692,6 +2438,123 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     AsVector4(leafAngleScalars)->Set(leafRockScalar, leafRustleScalar, 0.0f, 0.0f);
 }
 
+// From
+// src/Rendering/0x005313E0_GraphicsStructures_SpeedTreeInstance_CreatePhysicsActor.cpp
+// FUNCTION: 0x005313E0
+void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
+{
+    if (physicsObject && !physicsActor)
+    {
+        int n = model->GetNumCollisionObjects();
+        if (n != 0)
+        {
+            Physics::RigidBodyPrototype proto;
+            V4 p;
+            float dim[3];
+            CSpeedTreeRT::ECollisionObjectType type;
+            V3 dims;
+            float pos[3];
+            float rot[3];
+            A16 q2;
+            A16 q;
+            dims.x = 0.0f;
+            dims.y = 0.0f;
+            dims.z = 0.0f;
+            Physics::ShapePrototype *shape = 0;
+            proto.bodyType = 2;
+            proto.collisionGroup = 5;
+            for (int i = 0; i < n; i++)
+            {
+                model->GetCollisionObject(i, type, pos, dim, rot);
+                switch (type)
+                {
+                case 2: {
+                    dims.Set(scale * dim[0], scale * dim[1], scale * dim[2]);
+                    shape = new Physics::BoxShapePrototype(&dims.x);
+                    break;
+                }
+                case 0:
+                    shape = new Physics::SphereShapePrototype(scale * dim[0]);
+                    break;
+                case 1:
+                    shape = new Physics::CapsuleShapePrototype(scale * dim[0], scale * dim[1]);
+                    break;
+                }
+                if (shape)
+                {
+                    p.Set(scale * pos[0], scale * pos[1], scale * pos[2]);
+                    p.w = 1.0f;
+                    shape->SetPose(*(const IntVec4 *)&p,
+                                   *(const Math::Vec4a *)SpeedTree::QuaternionFromAngles(
+                                       (Quaternion *)&q, (float)(rot[0] * 0.017453279346227646),
+                                       (float)(rot[1] * 0.017453279346227646), (float)(rot[2] * 0.017453279346227646)));
+                    shape->collisionMask = 0x1001020;
+                    proto.AddShape(shape);
+                    shape = 0;
+                }
+            }
+            SpeedTree::QuaternionFromAngles((Quaternion *)&q2, 0.0f, 0.0f, yaw);
+            p.x = position.x;
+            p.y = position.y;
+            p.z = position.z;
+            p.w = 1.0f;
+            __declspec(align(16)) Math::VectorUA4f vec(&p);
+            simulatableNode = new CInstancePhysicsNode(this, *(const Math::Vector3f *)&vec, &q2);
+            Physics::PhysicsObject *object = physicsObject;
+            CSpeedTreeRT *tree = model;
+            const ECBase::ECString &name = *reinterpret_cast<const ECBase::ECString *>((char *)tree + 0x1c8);
+            physicsActor = object->CreateActor(&proto, name, false);
+            UpdateBoundingSphere();
+        }
+    }
+}
+
+// From
+// src/Rendering/0x005317A0_GraphicsStructures_SpeedTreeInstance_UpdateRenderTransform.cpp
+// FUNCTION: 0x005317A0
+void GraphicsStructures::SpeedTreeInstance::UpdateRenderTransform()
+{
+    UpdateBoundingSphere();
+    if (physicsActor != 0)
+    {
+        Math::Matrix4x4f m;
+        Quaternion q;
+        SpeedTree::QuaternionFromAngles(&q, 0.0f, 0.0f, yaw);
+        Math::Matrix4x4f::FromQuaternionTranslation(&m, &q, &position);
+        physicsActor->SetGlobalPose((const float *)&m);
+    }
+}
+
+// From
+// src/Rendering/0x00531810_GraphicsStructures_SpeedTreeInstance_SetPosition.cpp
+// FUNCTION: 0x00531810
+void GraphicsStructures::SpeedTreeInstance::SetPosition(void *pos)
+{
+    __m128 v = _mm_load_ps((float *)pos);
+    _mm_store_ps((float *)&position, v);
+    UpdateRenderTransform();
+    UpdateYawVector();
+}
+
+// From
+// src/Rendering/0x00531840_GraphicsStructures_SpeedTreeInstance_SetOrientation.cpp
+// FUNCTION: 0x00531840
+void GraphicsStructures::SpeedTreeInstance::SetOrientation(Quaternion *quaternion)
+{
+    yaw = (float)(Quaternion::Yaw(quaternion) * 0.017453279346227646);
+    UpdateRenderTransform();
+    UpdateYawVector();
+}
+
+// From
+// src/Rendering/0x005318E0_GraphicsStructures_SpeedTreeInstance_BuildBillboardData.cpp
+// FUNCTION: 0x005318E0
+void GraphicsStructures::SpeedTreeInstance::BuildBillboardData(void *out, unsigned short id)
+{
+    billboardId = id;
+    model->FillBillboardInstance(this, out);
+}
+
 // From src/Rendering/0x00531B80_GraphicsStructures_SpeedTreeModel_LoadTree.cpp
 // FUNCTION: 0x00531B80
 bool GraphicsStructures::SpeedTreeModel::LoadTree(const ECBase::ECString &name, CSpeedWind *speedWind, float width,
@@ -2730,6 +2593,35 @@ bool GraphicsStructures::SpeedTreeModel::LoadTree(const ECBase::ECString &name, 
         return false;
     }
     flags |= 0x1000000;
+    return true;
+}
+
+// From
+// src/Rendering/0x00531E90_GraphicsStructures_SpeedTreeInstance_AttachToPhysicsScene.cpp
+// FUNCTION: 0x00531E90
+bool GraphicsStructures::SpeedTreeInstance::AttachToPhysicsScene(void *scene)
+{
+    if (scene == 0)
+    {
+        return false;
+    }
+    Physics::IPhysicsScene *s = (Physics::IPhysicsScene *)scene;
+    if (s->IsStaticPhysicsLoaded())
+    {
+        return false;
+    }
+    Physics::PhysicsObject *newObject = s->CreatePhysicsObject((const float *)&position, this);
+    if (physicsObject != 0)
+    {
+        if (physicsActor != 0)
+        {
+            physicsObject->ReleaseActor(physicsActor);
+        }
+        delete physicsObject;
+        physicsObject = 0;
+    }
+    physicsObject = newObject;
+    CreatePhysicsActor();
     return true;
 }
 
@@ -3153,14 +3045,6 @@ float *GraphicsStructures::SpeedTreeForest::GetWorldMatrix()
 {
     return (float *)&matA;
 }
-
-// SOFBEffectStage.h limits inline depth for the rest of the unit; the sorts the original compiled here expand fully.
-#pragma inline_depth()
-
-template void std::_Sort(Graphics::IRenderableNode **, Graphics::IRenderableNode **, int,
-                         Renderer::CameraDistanceGreater);
-
-template void std::_Sort(Renderer::SQObject **, Renderer::SQObject **, int, Renderer::SOMaterialSort::Less);
 
 // FUNCTION: 0x00533040
 int Renderer::SOSMResetInvisibles::Get()
@@ -3817,6 +3701,74 @@ void SpeedTreeForest::BuildBillboards(bool all)
 GraphicsStructures::SpeedTreeForest::ModelGroup::ModelGroup() : model(0)
 {
     anyVisible = 0;
+}
+
+// FUNCTION: 0x00534CF0
+void __cdecl SpeedTree::DrawFadedInstances(void *renderContext)
+{
+    __declspec(align(16)) FartherFromPoint pred;
+    pred.x = g_speedTreeCameraPosition.x;
+    pred.y = g_speedTreeCameraPosition.y;
+    pred.z = g_speedTreeCameraPosition.z;
+    g_fadedTreeInstances.Sort(pred);
+
+    SpeedTreeInstance **begin;
+    SpeedTreeInstance **end;
+    g_fadedTreeInstances.GetRange(&begin, &end);
+    SpeedTreeInstance *inst;
+    bool visible;
+    if (begin >= end)
+        goto finish;
+
+    // Peel the visibility query so VC8 shares the body without loop padding.
+    inst = *begin;
+    visible = inst->IsVisible();
+    goto tested;
+
+    do
+    {
+        inst = *begin;
+        visible = inst->IsVisible();
+    tested:
+        if (visible)
+        {
+            SpeedTreeModel *model = inst->model;
+            Graphics::MaterialStateOverride *mat;
+            if (model->SelectKind(1))
+            {
+                mat = &model->branchMaterial->stateOverride;
+                mat->SetMaterialOpacity(2, -1.0f);
+                model->DrawInstance(inst, renderContext);
+                mat->dirty = false;
+            }
+            if (model->SelectKind(2))
+            {
+                Graphics::MaterialStateOverride *mat = &model->frondMaterial->stateOverride;
+                mat->SetMaterialOpacity(2, -1.0f);
+                model->DrawInstance(inst, renderContext);
+                mat->dirty = false;
+            }
+            if (model->SelectKind(4))
+            {
+                Graphics::MaterialStateOverride *mat = &model->leafCardMaterial->stateOverride;
+                mat->SetMaterialOpacity(2, -1.0f);
+                model->DrawInstance(inst, renderContext);
+                mat->dirty = false;
+            }
+            if (model->SelectKind(8))
+            {
+                Graphics::MaterialStateOverride *mat = &model->leafMeshMaterial->stateOverride;
+                mat->SetMaterialOpacity(2, -1.0f);
+                model->DrawInstance(inst, renderContext);
+                mat->dirty = false;
+            }
+        }
+        ++begin;
+    } while (begin < end);
+    // Keep the loop's final comparison separate from the initial range guard.
+    _ReadWriteBarrier();
+finish:
+    g_fadedTreeInstances.Clear(false);
 }
 
 template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(unsigned int count);
