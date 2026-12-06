@@ -1581,3 +1581,9 @@ inline Messages::ClassInfo *PartyTactics::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
 }
+
+// FUNCTION: 0x005DD830 ECBase::ECDynArray<Attribute<int> >::GetAt
+
+// FUNCTION: 0x0062F680 ECBase::ECDynArray<CCItem *>::At
+
+// FUNCTION: 0x007AC440 ECBase::ECDynArray<ECBase::ECDynArray<PartyTacticEntry *> >::At

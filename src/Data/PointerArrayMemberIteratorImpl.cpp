@@ -2030,3 +2030,5 @@ void EmitPointerArrayMemberIteratorImplSpecializations(void *p)
         static_cast<EmitAttrT_32 *>(p)->EmitAttrT_32::CreateMemberIterator();
     }
 }
+
+// FUNCTION: 0x007B7960 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >

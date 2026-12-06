@@ -383,3 +383,5 @@ GraphicsStructures::Morph::NodeInfo *GraphicsStructures::MorphNodeXMLBuilder::vf
 {
     return &nodeInfo;
 }
+
+// FUNCTION: 0x00587ED0 ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder* >::At

@@ -92,3 +92,5 @@ void MapTrail::LoadFromResource(Gff4::StructReader *resourceStruct)
         points.push_back(p);
     }
 }
+
+// FUNCTION: 0x0080D430 ECBase::ECDynArray<MapTrailPoint>::At

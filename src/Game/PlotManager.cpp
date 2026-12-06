@@ -946,3 +946,5 @@ void PlotManager::ShowAllCodexEntries()
         plots.Next(cur);
     }
 }
+
+// FUNCTION: 0x0075D700 ECBase::ECDynArray<Resources>::Clear

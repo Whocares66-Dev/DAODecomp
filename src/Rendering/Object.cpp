@@ -5351,3 +5351,25 @@ unsigned int GraphicsStructures::Object::GetColumnCount()
 {
     return groupsMask;
 }
+
+// FUNCTION: 0x00544CB0 ECBase::ECDynArray<GraphicsStructures::ObjectNodeCrust* >::At
+
+// FUNCTION: 0x005484F0 ECBase::ECDynArray<GraphicsStructures::EmitterPhysicsBindRule >::Begin
+
+// FUNCTION: 0x00548540 ECBase::ECDynArray<GraphicsStructures::EmitterPhysicsBindRule >::End
+
+// FUNCTION: 0x00549A00 ECBase::ECDynArray<Animation::BlendNode>::Back
+
+// FUNCTION: 0x0054C810 ECBase::ECDynArray<Animation::TrackCursor>::ECDynArray<Animation::TrackCursor>
+
+// FUNCTION: 0x0054C8A0 ECBase::ECDynArray<GraphicsStructures::ExportValue>::ECDynArray<GraphicsStructures::ExportValue>
+
+// FUNCTION: 0x0054C960 ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::ECDynArray<GraphicsStructures::Object::ExportCopy>
+
+// FUNCTION: 0x0054C9E0 ECBase::ECDynArray<Animation::BlendNode>::ECDynArray<Animation::BlendNode>
+
+// FUNCTION: 0x0054CAB0 ECBase::ECDynArray<Animation::ClipContribution>::ECDynArray<Animation::ClipContribution>
+
+// FUNCTION: 0x0054CB50 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::Clear
+
+// FUNCTION: 0x0054EB00 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::SynchSafePointer<GraphicsStructures::Morph>

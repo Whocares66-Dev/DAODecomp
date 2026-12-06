@@ -795,3 +795,15 @@ GUI::GUIContentManager::GUIContentManager() : GUIScene(L"PRCContentManager", L"P
     MessageFactoryRegistry::Get()->RegisterText<GoToRedeemCodeMessage>(L"GoToRedeemCodeMessage");
     MessageFactoryRegistry::Get()->RegisterText<GUIPRCDialogResultMessage>(L"GUIPRCDialogResultMessage");
 }
+
+// FUNCTION: 0x00723F40 MessageFactoryRegistry::RegisterText<AddInEnableMessage>
+
+// FUNCTION: 0x00724000 MessageFactoryRegistry::RegisterText<AddInDisableMessage>
+
+// FUNCTION: 0x007240C0 MessageFactoryRegistry::RegisterText<AddInDetailsMessage>
+
+// FUNCTION: 0x00724180 MessageFactoryRegistry::RegisterText<AddInStatusMessage>
+
+// FUNCTION: 0x00724240 MessageFactoryRegistry::RegisterText<GoToRedeemCodeMessage>
+
+// FUNCTION: 0x00724300 MessageFactoryRegistry::RegisterText<GUIPRCDialogResultMessage>

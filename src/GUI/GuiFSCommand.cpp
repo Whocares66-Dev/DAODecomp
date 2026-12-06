@@ -1912,3 +1912,5 @@ ECBase::ECString DAT_00c315cc;
 // FUNCTION: 0x00AD5C40 `dynamic atexit destructor for 'g_guiContextStack''
 // FUNCTION: 0x00ACF4D0 `dynamic initializer for 'DAT_00c315cc''
 // FUNCTION: 0x00AD5C30 `dynamic atexit destructor for 'DAT_00c315cc''
+
+// FUNCTION: 0x0051F550 ECBase::ECDynArray<ECBase::ECString>::IndexOf

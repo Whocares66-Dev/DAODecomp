@@ -335,3 +335,5 @@ GUI::GUIFadeToBlackLoading::GUIFadeToBlackLoading() : GUIScene(L"FadeToBlackLoad
     SmartData::TokenManager::Get()->RegisterToken(L"GUIFadeToBlackLoading", this);
     MessageFactoryRegistry::Get()->RegisterText<FadeCompleteMessage>(L"FadeCompleteMessage");
 }
+
+// FUNCTION: 0x00728E10 MessageFactoryRegistry::RegisterText<FadeCompleteMessage>

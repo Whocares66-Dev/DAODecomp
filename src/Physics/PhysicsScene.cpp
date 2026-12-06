@@ -3494,3 +3494,11 @@ __declspec(noinline) void Physics::PhysicsScene::PostFetchResults()
 
 // Folded with Core::VectorReserveIfLarger<unsigned int> (0x004572A0).
 template void ECBase::ECDynArray<const char *>::ReserveIfAboveSize(unsigned int);
+
+// FUNCTION: 0x008227D0 ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxMat34> *>::At
+
+// FUNCTION: 0x00822800 ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxQuat> *>::At
+
+// FUNCTION: 0x00822830 ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxVec3> *>::At
+
+// FUNCTION: 0x00822860 ECBase::ECDynArray<Physics::PhysicsNxClothVariableSet<float> *>::At

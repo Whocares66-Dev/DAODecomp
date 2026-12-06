@@ -911,3 +911,5 @@ bool ECResMan::RIMSource::Add(void *, unsigned int)
 {
     return 0;
 }
+
+// FUNCTION: 0x004CE120 ECBase::ECDynArray<Resource>::ECDynArray<Resource>

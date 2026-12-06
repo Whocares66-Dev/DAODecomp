@@ -507,6 +507,8 @@ void Graphics::MaterialObject::SetVector4Parameter(void *name, const Math::Float
     reinterpret_cast<Math::VectorUA4f &>(vector4Defaults.entries[id]).Math::VectorUA4f::VectorUA4f(&value);
 }
 
+// FUNCTION: 0x00501610 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::erase
+
 // From src/Rendering/0x00501A50_Graphics_MaterialObject_ClearParameters.cpp
 // FUNCTION: 0x00501A50
 void Graphics::MaterialObject::ClearParameters()
@@ -847,3 +849,7 @@ inline __declspec(noinline) __declspec(noalias) TextureMap::Iterator TextureMap:
     }
     return result;
 }
+
+// FUNCTION: 0x00500A30 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::operator=
+
+// FUNCTION: 0x00500BB0 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::ECDynArray<Graphics::MaterialTextureDeclaration>

@@ -14967,3 +14967,25 @@ ECBase::ECString CCCreature::s_coarseSelectionActorName(L"CoarseSelectionActor")
 // FUNCTION: 0x00AD1490 `dynamic initializer for 'CCCreature::s_pendingCorpseIds''
 // FUNCTION: 0x00AD7170 `dynamic atexit destructor for 'CCCreature::s_pendingCorpseIds''
 ECBase::ECDynArray<unsigned int> CCCreature::s_pendingCorpseIds(0);
+
+// FUNCTION: 0x0054B380 ECBase::ECDynArray<ECString>::FindOrAppend
+
+// FUNCTION: 0x006B9C40 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
+
+// FUNCTION: 0x006B1030 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
+
+// FUNCTION: 0x006B1090 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator=
+
+// FUNCTION: 0x006B0240 std::operator==<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>,std::allocator<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> > >
+
+// FUNCTION: 0x006B02D0 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::operator==
+
+// FUNCTION: 0x006B3E80 ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >
+
+// FUNCTION: 0x006B3F00 ECBase::ECDynArray<TintBlock>::ECDynArray<TintBlock>
+
+// FUNCTION: 0x006AD400 ECBase::ECList<Command *>::GetPrev
+
+// FUNCTION: 0x0069F5C0 SoundPlayParams::SoundPlayParams
+
+// FUNCTION: 0x0069FB10 std::vector<TintBlock,std::allocator<TintBlock> >::size

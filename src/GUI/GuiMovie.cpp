@@ -576,3 +576,5 @@ inline __declspec(noinline) void *&stdext::hash_map<ECBase::ECString, void *>::o
         _Where = this->insert(value_type(_Keyval, mapped_type())).first;
     return (*_Where).second;
 }
+
+// FUNCTION: 0x004560F0 ECBase::ECDynArray<ECBase::ECString>::At

@@ -126,3 +126,5 @@ GUIItemExamine::GUIItemExamine()
     MessageFactoryRegistry::Get()->RegisterText<ShowItemExamineMessage>(L"ShowItemExamineMessage");
 }
 } // namespace GUI
+
+// FUNCTION: 0x007203A0 MessageFactoryRegistry::RegisterText<ShowItemExamineMessage>

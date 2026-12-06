@@ -2071,3 +2071,11 @@ CCWayPoint *CGameObject::AsWayPoint()
 // FUNCTION: 0x00AD0460 `dynamic initializer for 'ECBase::ECDynArray<WStringMap<int> >::s_default''
 // FUNCTION: 0x00AD64D0 `dynamic atexit destructor for 'ECBase::ECDynArray<WStringMap<int> >::s_default''
 // FUNCTION: 0x00AD0480 `dynamic initializer for 'ECBase::ECDynArray<Resources>::s_default''
+
+// FUNCTION: 0x005FE5E0 ECBase::ECDynArray<TagIndexEntry >::At
+
+// FUNCTION: 0x005FFEF0 ECBase::ECDynArray<TagIndexEntry>::RemoveAt
+
+// FUNCTION: 0x00601B10 ECBase::ECDynArray<TagIndexEntry>::InsertAt
+
+// FUNCTION: 0x006003E0 WStringMap<int>::GetOrDefault

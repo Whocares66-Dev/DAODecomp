@@ -654,3 +654,7 @@ void LodManager::Update(float deltaTime)
 }
 
 // FUNCTION: 0x00AD0720 `dynamic initializer for 'ECBase::ECDynArray<LodManager::DistanceEntry>::s_default''
+
+// FUNCTION: 0x00617B30 ECBase::ECDynArray<LodManager::DistanceEntry>::RemoveRange
+
+// FUNCTION: 0x00618800 ECBase::ECDynArray<LodManager::DistanceEntry>::Clear

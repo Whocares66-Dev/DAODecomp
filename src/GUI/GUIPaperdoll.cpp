@@ -4414,3 +4414,5 @@ void ProfileLoadTag(int)
 void OnlineDebugOutput(int, const char *)
 {
 }
+
+// FUNCTION: 0x00807AE0 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::RemoveAt

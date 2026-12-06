@@ -529,3 +529,7 @@ GUI::GUICrafting::GUICrafting()
     MessageFactoryRegistry::Get()->RegisterText<CountIngredientsMessage>(L"CountIngredientsMessage");
     MessageFactoryRegistry::Get()->RegisterText<CraftItemMessage>(L"CraftItemMessage");
 }
+
+// FUNCTION: 0x00727CA0 MessageFactoryRegistry::RegisterText<CountIngredientsMessage>
+
+// FUNCTION: 0x00727D60 MessageFactoryRegistry::RegisterText<CraftItemMessage>
