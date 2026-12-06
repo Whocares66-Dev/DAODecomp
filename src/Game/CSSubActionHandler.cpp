@@ -178,6 +178,9 @@ struct ClipArgs
 struct __declspec(align(16)) FlyLocation
 {
     Math::Vector4f pos, dir;
+    FlyLocation()
+    {
+    }
     int area;
     __forceinline void Set(const Math::Vector4f &p, const Math::Vector4f &d, int a)
     {
@@ -246,6 +249,35 @@ struct MoveUpdateSnap
     int delta;
     CCArea *area;
     CCObject *target;
+    MoveUpdateSnap()
+    {
+    }
+};
+
+struct FlyGoalVectors
+{
+    Math::Vector4f goal, facing;
+    FlyGoalVectors()
+    {
+    }
+};
+
+struct FlyLocations
+{
+    FlyLocation b, a;
+    FlyLocations()
+    {
+    }
+};
+
+struct AttackPrepareVectors
+{
+    Math::Vector4f strike;
+    Math::Vector4f offset;
+    Math::Vector4f direction;
+    AttackPrepareVectors()
+    {
+    }
 };
 
 static __forceinline void InitializeCombatProgress(CSSubActionHandler *self, CSSubActionHandler::ProgressType value)
@@ -269,43 +301,6 @@ static __forceinline void InitializeCombatProgress(CSSubActionHandler *self, CSS
 static __forceinline Abilities *AsAbilities(CCCreature *creature)
 {
     return reinterpret_cast<Abilities *>(creature);
-}
-
-// RemainingMs (0x007A1AE0) is a CSSubActionHandler __thiscall in the exe (taking
-// `this` in ECX and `action` on the stack), but is declared on SubAction per DAOAddressLibrary.
-static __forceinline int CallRemainingMs(CSSubActionHandler *self, SubAction *action)
-{
-    return reinterpret_cast<SubAction *>(self)->RemainingMs(action);
-}
-
-// These 4 __thiscall sub-action builders belong to CSSubActionHandler in the exe
-// (which passes `this` in ECX), but DAOAddressLibrary names them on CCObject.
-static __forceinline CCObject *AsSubActionHost(CSSubActionHandler *self)
-{
-    return reinterpret_cast<CCObject *>(self);
-}
-
-static __forceinline int CallAddSubAction41(CSSubActionHandler *self, CCObject *owner, unsigned int targetId, float f,
-                                            int a, int b)
-{
-    return AsSubActionHost(self)->AddSubAction41(owner, targetId, f, a, b);
-}
-
-static __forceinline int CallAddWaitSubAction(CSSubActionHandler *self, void *owner, int delayMs, int front)
-{
-    return AsSubActionHost(self)->AddWaitSubAction(owner, delayMs, front);
-}
-
-static __forceinline int CallAddApproachRangedSubAction(CSSubActionHandler *self, void *owner, unsigned int targetId,
-                                                        int flag1, float f0, float f1, int unused, int front)
-{
-    return AsSubActionHost(self)->AddApproachRangedSubAction(owner, targetId, flag1, f0, f1, unused, front);
-}
-
-static __forceinline int CallAddMoveToLocationSubAction(CSSubActionHandler *self, void *owner, void *pos,
-                                                        unsigned char flag, float value, int a, int b)
-{
-    return AsSubActionHost(self)->AddMoveToLocationSubAction(owner, pos, flag, value, a, b);
 }
 
 struct __declspec(align(16)) SwingVec4
@@ -681,6 +676,43 @@ int CCObject::AddSubAction41(CCObject *owner, unsigned int targetId, float dista
         return 1;
     }
     return 0;
+}
+
+// RemainingMs (0x007A1AE0) is a CSSubActionHandler __thiscall in the exe (taking
+// `this` in ECX and `action` on the stack), but is declared on SubAction per DAOAddressLibrary.
+static __forceinline int CallRemainingMs(CSSubActionHandler *self, SubAction *action)
+{
+    return reinterpret_cast<SubAction *>(self)->RemainingMs(action);
+}
+
+// These 4 __thiscall sub-action builders belong to CSSubActionHandler in the exe
+// (which passes `this` in ECX), but DAOAddressLibrary names them on CCObject.
+static __forceinline CCObject *AsSubActionHost(CSSubActionHandler *self)
+{
+    return reinterpret_cast<CCObject *>(self);
+}
+
+static __forceinline int CallAddSubAction41(CSSubActionHandler *self, CCObject *owner, unsigned int targetId, float f,
+                                            int a, int b)
+{
+    return AsSubActionHost(self)->AddSubAction41(owner, targetId, f, a, b);
+}
+
+static __forceinline int CallAddWaitSubAction(CSSubActionHandler *self, void *owner, int delayMs, int front)
+{
+    return AsSubActionHost(self)->AddWaitSubAction(owner, delayMs, front);
+}
+
+static __forceinline int CallAddApproachRangedSubAction(CSSubActionHandler *self, void *owner, unsigned int targetId,
+                                                        int flag1, float f0, float f1, int unused, int front)
+{
+    return AsSubActionHost(self)->AddApproachRangedSubAction(owner, targetId, flag1, f0, f1, unused, front);
+}
+
+static __forceinline int CallAddMoveToLocationSubAction(CSSubActionHandler *self, void *owner, void *pos,
+                                                        unsigned char flag, float value, int a, int b)
+{
+    return AsSubActionHost(self)->AddMoveToLocationSubAction(owner, pos, flag, value, a, b);
 }
 
 // FUNCTION: 0x007A1E40
@@ -1200,10 +1232,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
     CCCreature *creature = owner->GetCreature();
     if (creature)
     {
-        struct
-        {
-            Math::Vector4f goal, facing;
-        } vectors;
+        FlyGoalVectors vectors;
         Math::Vector4f work;
         Math::Vector4f *v = subAction->data->GetVector(0);
         vectors.goal.x = v->x;
@@ -1241,10 +1270,7 @@ int CSSubActionHandler::Fly(SubAction *subAction, CCObject *owner)
         if (!walkOverride)
         {
             CClientExoApp *app = g_clientExoApp;
-            struct
-            {
-                FlyLocation b, a;
-            } locations;
+            FlyLocations locations;
             locations.a.Set(creature->position, creature->orientation, creature->areaId);
             locations.b.Set(vectors.goal, vectors.facing, creature->areaId);
             if (!app->pathfindingWorld->CanWalkStraight(&locations.a, &locations.b, 1, 1))
@@ -2859,12 +2885,7 @@ int CSSubActionHandler::AttackPrepare(SubAction *subAction, CCObject *owner)
     bool turnAttack = false;
     if (creature->GetAppearanceHasTurnAttacks())
     {
-        struct
-        {
-            Math::Vector4f strike;
-            Math::Vector4f offset;
-            Math::Vector4f direction;
-        } vectors;
+        AttackPrepareVectors vectors;
         target->GetStrikePoint(&vectors.strike, reinterpret_cast<int>(&creature->position));
         vectors.offset.v = _mm_sub_ps(vectors.strike.v, creature->position.v);
         Vector3::Normalized(&vectors.direction, &vectors.offset);

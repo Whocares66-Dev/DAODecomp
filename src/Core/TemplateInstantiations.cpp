@@ -1,76 +1,13 @@
-#include "ECMemory/StringAllocator.h"
-#include <string>
-
-template <>
-inline __declspec(noinline) std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::
-    basic_string(
-        const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &_Right)
-    : _Mybase(_Right._Alval)
-{
-    _Tidy();
-    assign(_Right, 0, npos);
-}
-
-#include "Renderer/ObjectNodeLightReference.h"
-#include "General/SafePointerBodies.h"
-#include "HttpManager.h"
-#include "OnlineFeatures.h"
-#include "GraphicsStructures/Morph.h"
-#include "Multithreading/SynchSafePointerBodies.h"
+#include "PCH/CorePCH.h"
 #include "Map.h"
-#include "DefaultSet.h"
 #include "ECBase/ECDynArray.h"
-#include "FixedArray.h"
 #include "Math/Float4.h"
-#include <map>
 #include "Math/VectorUA4f.h"
-#include <hash_map>
-#include "ECBase/ECHashMap.h"
-#include "CooldownEntry.h"
-#include "ECBase/ECList.h"
-#include <algorithm>
-#include <vector>
-#include <set>
-#include "Math/Vector4f.h"
+#include <map>
 
-// best attempt, score 4 (0 = match), GPT-6.1 Terra (Codex): Score 4; 0 bytes
-// differ across all 201 bytes, including the out-of-line block. NAME:
-// 0x005011F0 Map<unsigned
-// int,ECBase::ECDynArray<Math::VectorUA4f>>::erase(iterator) cannot be right
-// because the byte-identical caller is the real VC8
-// std::_Tree<std::_Tmap_traits<unsigned
-// int,ECBase::ECDynArray<Math::VectorUA4f>>>::erase(iterator,iterator),
-// instantiated from <map>, and its call is to the corresponding
-// std::_Tree::erase(iterator); the neighboring _Erase is already named
-// std::_Tree. The earlier attempt independently found the same result.
-namespace Math
-{
-}
-
-// From src/Core/0x00462920_General_SafePointer_Reset.cpp
-// FUNCTION: 0x00462920 General::SafePointer<Renderer::ObjectNodeLightReference>::Reset
-template void General::SafePointer<Renderer::ObjectNodeLightReference>::Reset();
-
-// From src/Core/0x0046A5E0_General_SafePointer_MakeWeak.cpp
-// FUNCTION: 0x0046A5E0 General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak
-template void General::SafePointer<Renderer::ObjectNodeLightReference>::MakeWeak();
-
-// From src/Core/0x004F71A0_Multithreading_SynchSafePointer_SynchSafePointer.cpp
-// FUNCTION: 0x004F71A0 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom
-template <>
-void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::CopyFrom(
-    const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &other)
-{
-    if (this != &other)
-    {
-        target = other.target;
-        weak = other.weak;
-        if (target != 0)
-        {
-            static_cast<const GraphicsStructures::Morph *>(target)->AddHolder(this, weak);
-        }
-    }
-}
+// From src/Core/0x00501610_Map_erase_first_last.cpp
+// FUNCTION: 0x00501610 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::erase
+template class std::map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >;
 
 // From src/Core/0x00501CC0_Map__Tidy.cpp
 // FUNCTION: 0x00501CC0 std::_Tree<>::_Tidy
@@ -81,66 +18,3 @@ template void std::_Tree<std::_Tmap_traits<
 // From src/Core/0x005026F0_Map_operator.cpp
 // FUNCTION: 0x005026F0 Map::operator=
 template class Map<unsigned int, ECBase::ECDynArray<Math::Float4> >;
-
-// From src/Core/0x0050BA70_ECBase_ECDynArray_RemoveAtSwap.cpp
-// FUNCTION: 0x0050BA70 ECBase::ECDynArray<void*>::RemoveAtSwap
-template void ECBase::ECDynArray<void *>::RemoveAtSwap(unsigned int);
-
-// From src/Core/0x00538F30_Multithreading_SynchSafePointer_Release.cpp
-// FUNCTION: 0x00538F30 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release
-template <> void Multithreading::SynchSafePointer<GraphicsStructures::Morph>::Release()
-{
-    GraphicsStructures::Morph *t = target;
-    if (t != 0)
-    {
-        t->Remove((unsigned int)this, weak);
-    }
-    target = 0;
-}
-
-// From src/Core/0x00541980_ECBase_ECDynArray_operator.cpp
-// FUNCTION: 0x00541980 ECBase::ECDynArray<unsigned int>::operator=
-template ECBase::ECDynArray<unsigned int> &ECBase::ECDynArray<unsigned int>::operator=(
-    const ECBase::ECDynArray<unsigned int> &);
-
-// From src/Core/0x004572A0_Core_VectorReserveIfLarger.cpp
-// FUNCTION: 0x004572A0 ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize
-template void ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize(unsigned int);
-
-// FUNCTION: 0x0072C7E0 ECBase::ECDynArray<void *>::ReserveIfAboveSize
-template void ECBase::ECDynArray<void *>::ReserveIfAboveSize(unsigned int);
-
-// From src/Core/0x00474F30_ECBase_ECDynArray_GetCount.cpp
-// FUNCTION: 0x00474F30 ECBase::ECDynArray<OnlineRec84>::GetCount
-template unsigned int ECBase::ECDynArray<OnlineRec84>::GetCount();
-
-// From src/Core/0x00501610_Map_erase_first_last.cpp
-// FUNCTION: 0x00501610 std::_Tree<std::_Tmap_traits<unsigned int,ECBase::ECDynArray<Math::VectorUA4f>>>::erase
-template class std::map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >;
-
-// From src/Core/0x00538ED0_ECBase_ECList_Contains.cpp
-// FUNCTION: 0x00538ED0 ECBase::ECList<CooldownEntry*>::Contains
-template bool ECBase::ECList<CooldownEntry *>::Contains(void *);
-
-// From src/Core/0x005E3720_ECBase_ECDynArray_Clear.cpp
-// The display resolutions (CClientOptions::resolutions; BuildResolutionChoices 0x005E40F0 calls it).
-
-// From src/Core/0x006AD480_DefaultSet_Begin.cpp
-// FUNCTION: 0x006AD480 DefaultSet::Begin
-template const int &DefaultSet<int>::Begin(Iterator &i);
-
-// From src/Core/0x0074BF90_ECBase_ECStaticArray_At.cpp
-// FUNCTION: 0x0074BF90 FixedArray<Math::Vector4f>::At
-template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const
-{
-    if (index >= count)
-        return &s_default;
-    return static_cast<Math::Vector4f *>(data) + index;
-}
-extern __declspec(selectany) Math::Vector4f *(FixedArray<Math::Vector4f>::*const g_vector4ArrayAt)(unsigned int) const =
-    &FixedArray<Math::Vector4f>::At;
-
-// FUNCTION: 0x00482350
-template <> ECBase::ECList<ECBase::ECString>::ECList(ECBase::ECString fallback) : defaultValue(fallback.textref())
-{
-}

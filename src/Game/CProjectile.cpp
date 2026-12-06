@@ -73,6 +73,83 @@ struct __declspec(align(16)) Vector4Scratch
     }
 };
 
+struct ScatterMissScratch
+{
+    __declspec(align(16)) Math::Vector4f value;
+    Math::Vector4f scatter;
+    ScatterMissScratch()
+    {
+    }
+};
+
+struct ScatterMissVectors
+{
+    __declspec(align(16)) Vector3 backward;
+    __declspec(align(16)) Vector3 missDirection;
+    __declspec(align(16)) Math::Vector4f delta;
+    __declspec(align(16)) Vector3 radialDirection;
+    __declspec(align(16)) Quaternion axisRotation;
+    __declspec(align(16)) Vector3 perpendicular;
+    ScatterMissVectors()
+    {
+    }
+    ~ScatterMissVectors()
+    {
+    }
+};
+
+struct __declspec(align(16)) StickAttachment
+{
+    float x, y, z, w;
+    int pad[3];
+    Quaternion rotation;
+    GraphicsStructures::Object *hook;
+    StickAttachment()
+    {
+    }
+    ~StickAttachment()
+    {
+    }
+};
+
+struct __declspec(align(16)) StickPositions
+{
+    Math::Vector4f impact, spawn;
+    StickPositions()
+    {
+    }
+};
+
+struct __declspec(align(16)) StickDirection
+{
+    Vector3 value;
+    float w;
+    StickDirection()
+    {
+    }
+};
+
+struct __declspec(align(16)) LaunchRotationScratch
+{
+    Math::Vector4f dir;
+    Math::Vector4f d;
+    LaunchRotationScratch()
+    {
+    }
+};
+
+struct ProjectileRayHits
+{
+    ECBase::ECDynArray<unsigned int> ids;
+    Math::Vector4f end;
+    ProjectileRayHits()
+    {
+    }
+    ~ProjectileRayHits()
+    {
+    }
+};
+
 __forceinline Math::Vector4f SubtractVec4(const Math::Vector4f &a, const Math::Vector4f &b)
 {
     Math::Vector4f result;
@@ -650,20 +727,8 @@ void CProjectile::ReleaseModelAndEffects()
 // FUNCTION: 0x007E76D0
 void CProjectile::ScatterMissAim()
 {
-    struct
-    {
-        __declspec(align(16)) Vector4f value;
-        Vector4f scatter;
-    } scratch;
-    struct
-    {
-        __declspec(align(16)) Vector3 backward;
-        __declspec(align(16)) Vector3 missDirection;
-        __declspec(align(16)) Vector4f delta;
-        __declspec(align(16)) Vector3 radialDirection;
-        __declspec(align(16)) Quaternion axisRotation;
-        __declspec(align(16)) Vector3 perpendicular;
-    } vectors;
+    ScatterMissScratch scratch;
+    ScatterMissVectors vectors;
     __declspec(align(16)) Vector4f targetPosition;
     Vector3 &backward = vectors.backward;
     Vector3 &missDirection = vectors.missDirection;
@@ -729,13 +794,7 @@ void CProjectile::StickInTarget(CCObject *hitObject)
 {
     static const wchar_t *s_spawnHookNodeName = L"spawnhook";
     static const wchar_t *s_impactHookNodeName = L"impacthook";
-    __declspec(align(16)) struct
-    {
-        float x, y, z, w;
-        int pad[3];
-        Quaternion rotation;
-        GraphicsStructures::Object *hook;
-    } attachment;
+    StickAttachment attachment;
     GraphicsStructures::ObjectNode *target = GetTargetHookNode();
     if (!target)
         return;
@@ -761,10 +820,7 @@ void CProjectile::StickInTarget(CCObject *hitObject)
     GraphicsStructures::ObjectNode *impact = FindModelNodeByName(model, s_impactHookNodeName);
     if (spawn && impact)
     {
-        __declspec(align(16)) struct
-        {
-            Math::Vector4f impact, spawn;
-        } positions;
+        StickPositions positions;
         Math::Vector4f &spawnPos = positions.spawn;
         Math::Vector4f &impactPos = positions.impact;
         spawnPos.x = 0.0f;
@@ -785,11 +841,7 @@ void CProjectile::StickInTarget(CCObject *hitObject)
         inverse.y = -inverse.y;
         inverse.z = -inverse.z;
 
-        struct __declspec(align(16))
-        {
-            Vector3 value;
-            float w;
-        } direction;
+        StickDirection direction;
         Vector3 &v = direction.value;
         v.FromHomogeneous(Math::Vector4f::SubHomogeneous(&Vector4Scratch().value, &spawnPos, &impactPos));
         int type = GetAttackRecord()->result;
@@ -853,11 +905,7 @@ float CProjectile::ComputeLaunchAngle()
 // FUNCTION: 0x007E7F20
 Quaternion CProjectile::GetLaunchRotation()
 {
-    __declspec(align(16)) struct
-    {
-        Math::Vector4f dir;
-        Math::Vector4f d;
-    } s;
+    LaunchRotationScratch s;
     Math::Vector4f *p = GetDestination(&s.d);
     _mm_store_ps((float *)&s.d, _mm_sub_ps(p->v, position.v));
     Vector3::Normalized((Vector3 *)&s.dir, (const Vector3 *)&s.d);
@@ -1181,11 +1229,7 @@ bool CProjectile::SweepCollision(Math::Vector4f *outHitPoint, unsigned int *outH
     row = projectileRow;
     if (static_cast<ProjectileCache::ProjectileEntry *>(g_projectileCache.GetEntry(row))->dynamicCollisions)
     {
-        struct RayHits
-        {
-            ECBase::ECDynArray<unsigned int> ids;
-            Math::Vector4f end;
-        } query;
+        ProjectileRayHits query;
         ECBase::ECDynArray<unsigned int> &ids = query.ids;
         World *centerWorld = g_clientExoApp->world;
         centerWorld->RaycastObjectIds(&ids, &from->x, &to->x, kProjectileDynamicMask);
