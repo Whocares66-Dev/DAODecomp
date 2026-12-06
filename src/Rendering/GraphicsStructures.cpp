@@ -96,7 +96,6 @@ GraphicsStructuresManager *GetManager()
     return GraphicsStructuresManager::Get();
 }
 
-void __cdecl BuildCircleVertices(const float *, float, int, float *);
 // FUNCTION: 0x00555820
 Multithreading::SynchSafePointer<Morph> CreateWithRenderDevice(ECBase::ECString *name)
 {
@@ -877,6 +876,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     return result;
 }
 
+// NONMATCHING: 4 bytes differ; declaration-count tie listed in dev/decl-count-flaky.txt (independent loads edx/[esp+0x68] and edi/[esp+0x18] swap at +0xfe/+0x102)
 // FUNCTION: 0x00557590
 Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprint(int type, Vector3 *positions,
                                                                                   float *values, int count,
