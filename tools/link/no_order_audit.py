@@ -28,6 +28,7 @@ import collections
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import time
@@ -36,6 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from coff import Coff  # noqa: E402
 import exe_accuracy  # noqa: E402
 import layout  # noqa: E402
 import libmembers as LM  # noqa: E402
@@ -86,6 +88,12 @@ TEMPLATE_FILE_RX = re.compile(
 )
 CLUSTER_GAP = 0x8000
 TIGHT_GAP = 0x2000
+MAIN_TEXT_LO = 0x00401000
+MAIN_TEXT_HI = 0x00A6E9A0
+SCN_CODE = 0x20
+SCN_COMDAT = 0x1000
+DAT_VA_RX = re.compile(r"DAT_([0-9A-Fa-f]{8})\b")
+EXTRA_DATA_LIBS = ("dxguid.lib", "dinput8.lib")
 
 REGIONS = [
     (0x00401000, 0x00416D60, "Main/Core/App"),
@@ -195,8 +203,556 @@ def compute_strategy_keys(strategy, srcs, funcs, ex):
     return keys
 
 
-def build_object_order(strategy, srcs, funcs, ex, lib_rows, obj_by_src, extra_objs):
-    """Return (ordered_tokens, ordered_paths, keys_dict) for the given strategy."""
+def _load_gog_data_sections():
+    """Load GOG DAOrigins.exe .rdata and .data sections as {name: (va, bytes)}."""
+    import pefile
+
+    pe = pefile.PE(str(L.daodb.EXE), fast_load=True)
+    base = pe.OPTIONAL_HEADER.ImageBase
+    out = {}
+    for sec in pe.sections:
+        nm = sec.Name.rstrip(b"\0").decode("ascii", "replace")
+        if nm in (".rdata", ".data"):
+            out[nm] = (base + sec.VirtualAddress, sec.get_data())
+    return out
+
+
+def _load_addrlib_data_names(gog_secs):
+    """Map unique address-library data names -> GOG VA in .rdata or .data."""
+    r_va, r_data = gog_secs[".rdata"]
+    r_end = r_va + len(r_data)
+    d_va, d_data = gog_secs[".data"]
+    d_end = d_va + len(d_data)
+    hits = collections.defaultdict(list)
+    for addr, row in L.daodb.table().items():
+        if row.get("kind") != "data":
+            continue
+        nm = (row.get("name") or "").strip()
+        if not nm:
+            continue
+        if (r_va <= addr < r_end) or (d_va <= addr < d_end):
+            hits[nm].append(addr)
+    return {nm: vas[0] for nm, vas in hits.items() if len(vas) == 1}
+
+
+def _find_unique_bytes(sec_va, sec_data, raw, relocs=()):
+    """Search sec_data for raw (masking 4-byte reloc slots). Return VA iff unique match."""
+    n = len(raw)
+    if n < 8 or not any(b != 0 for b in raw):
+        return None
+    if not relocs:
+        i = sec_data.find(raw)
+        if i < 0 or sec_data.find(raw, i + 1) >= 0:
+            return None
+        return sec_va + i
+    rel_set = {off + j for off, _s, _t in relocs for j in range(4) if off + j < n}
+    best_off = best_len = 0
+    i = 0
+    while i < n:
+        if i not in rel_set:
+            j = i + 1
+            while j < n and j not in rel_set:
+                j += 1
+            if j - i > best_len:
+                best_off, best_len = i, j - i
+            i = j
+        else:
+            i += 1
+    if best_len < 8:
+        return None
+    needle = raw[best_off : best_off + best_len]
+    if not any(b != 0 for b in needle):
+        return None
+    masked = bytearray(raw)
+    for off, _s, _t in relocs:
+        if off + 4 <= n:
+            masked[off : off + 4] = b"\0\0\0\0"
+    masked = bytes(masked)
+    hits = []
+    pos = 0
+    while True:
+        idx = sec_data.find(needle, pos)
+        if idx < 0:
+            break
+        start = idx - best_off
+        if 0 <= start and start + n <= len(sec_data):
+            cand = bytearray(sec_data[start : start + n])
+            for off, _s, _t in relocs:
+                if off + 4 <= n:
+                    cand[off : off + 4] = b"\0\0\0\0"
+            if bytes(cand) == masked:
+                hits.append(sec_va + start)
+                if len(hits) > 1:
+                    return None
+        pos = idx + 1
+    return hits[0] if len(hits) == 1 else None
+
+
+def _scan_coff_data_info(obj_path):
+    """Worker: extract .rdata/.data chunks, string literals, DAT_00XXXXXX VAs, and ext defs/undefs."""
+    try:
+        c = Coff(obj_path)
+    except Exception:  # noqa: BLE001
+        return None
+
+    defs = set()
+    undefs = set()
+    dat_syms = []
+    named_data_defs = []
+    sym_to_sec = {}
+    for sym in c.symbols.values():
+        st = sym["storage"]
+        sc = sym["section"]
+        nm = sym["name"]
+        if st == 2:
+            if sc > 0:
+                defs.add(nm)
+                sym_to_sec[nm] = sc
+                m = DAT_VA_RX.search(nm)
+                if m:
+                    dat_syms.append(int(m.group(1), 16))
+                elif nm.startswith(("??_7", "?s_")):
+                    named_data_defs.append(nm)
+            elif sc == 0:
+                undefs.add(nm)
+
+    code_count = 0
+    code_nc_count = 0
+    for sec in c.sections[1:]:
+        if (sec["flags"] & SCN_CODE) and sec["data"]:
+            code_count += 1
+            if not (sec["flags"] & SCN_COMDAT):
+                code_nc_count += 1
+
+    # Map symbol index -> raw string bytes for ??_C@ string sections (for pointer-table matching)
+    str_sym_bytes = {}
+    for sec in c.sections[1:]:
+        nm = sec["name"]
+        raw = sec["data"]
+        if (nm == ".rdata" or nm.startswith(".rdata$")) and raw and not sec["relocs"]:
+            for s in c.section_symbols(sec["index"]):
+                if s["name"].startswith("??_C@"):
+                    str_sym_bytes[s["index"]] = bytes(raw)
+
+    r_nc = []
+    r_str = []
+    r_comdat = []
+    d_nc = []
+    d_str_tables = []
+
+    for sec in c.sections[1:]:
+        nm = sec["name"]
+        raw = sec["data"]
+        if not raw:
+            continue
+        is_comdat = bool(sec["flags"] & SCN_COMDAT)
+        if nm == ".rdata" or nm.startswith(".rdata$"):
+            if nm in (".rdata$sxdata", ".rdata$r", ".rdata$T"):
+                continue
+            if is_comdat:
+                if len(raw) >= 16 and not sec["relocs"]:
+                    secsyms = c.section_symbols(sec["index"])
+                    if any(s["name"].startswith("??_C@") for s in secsyms):
+                        r_str.append(bytes(raw))
+                        continue
+                # For data-only objects (e.g. dxguid.obj), keep COMDAT .rdata with external symbol
+                if code_count == 0 and len(raw) >= 12:
+                    ext_nm = next(
+                        (s["name"] for s in c.section_symbols(sec["index"]) if s["storage"] == 2),
+                        "",
+                    )
+                    if ext_nm and not ext_nm.startswith("??_C@"):
+                        r_comdat.append((ext_nm, bytes(raw), sec["relocs"]))
+            else:
+                if len(raw) >= 8:
+                    r_nc.append((bytes(raw), sec["relocs"]))
+                if len(raw) >= 16:
+                    sec_syms = sorted(
+                        (s["value"], s["name"])
+                        for s in c.section_symbols(sec["index"])
+                        if s["storage"] in (2, 3) and not s["name"].startswith(".")
+                    )
+                    for idx, (off, _snm) in enumerate(sec_syms):
+                        nxt = sec_syms[idx + 1][0] if idx + 1 < len(sec_syms) else len(raw)
+                        if nxt - off >= 8:
+                            sub_r = [
+                                (ro - off, rs, rt)
+                                for ro, rs, rt in sec["relocs"]
+                                if off <= ro < nxt
+                            ]
+                            r_nc.append((bytes(raw[off:nxt]), sub_r))
+        elif nm == ".data" or nm.startswith(".data$"):
+            if is_comdat:
+                continue
+            if len(raw) >= 8:
+                d_nc.append((bytes(raw), sec["relocs"]))
+            if len(raw) >= 16:
+                sec_syms = sorted(
+                    (s["value"], s["name"])
+                    for s in c.section_symbols(sec["index"])
+                    if s["storage"] in (2, 3) and not s["name"].startswith(".")
+                )
+                for idx, (off, _snm) in enumerate(sec_syms):
+                    nxt = sec_syms[idx + 1][0] if idx + 1 < len(sec_syms) else len(raw)
+                    if nxt - off >= 8:
+                        sub_r = [
+                            (ro - off, rs, rt)
+                            for ro, rs, rt in sec["relocs"]
+                            if off <= ro < nxt
+                        ]
+                        d_nc.append((bytes(raw[off:nxt]), sub_r))
+            # Check if this non-COMDAT .data section is a pointer table to ??_C@ strings
+            if len(sec["relocs"]) >= 4:
+                ptrs = [
+                    (ro, str_sym_bytes[rs])
+                    for ro, rs, _rt in sec["relocs"]
+                    if rs in str_sym_bytes and len(str_sym_bytes[rs]) >= 12
+                ]
+                if len(ptrs) >= 4:
+                    d_str_tables.append(ptrs)
+
+    return dict(
+        r_nc=r_nc,
+        r_str=r_str,
+        r_comdat=r_comdat,
+        d_nc=d_nc,
+        d_str_tables=d_str_tables,
+        dat_syms=dat_syms,
+        named_data_defs=named_data_defs,
+        defs=defs,
+        undefs=undefs,
+        code_count=code_count,
+        code_nc_count=code_nc_count,
+    )
+
+
+def _match_named_data_defs(named_defs, addr_data_names, gog_secs):
+    """Match vftable/static-member external symbols against addresses.csv data entries."""
+    r_va, r_data = gog_secs[".rdata"]
+    r_end = r_va + len(r_data)
+    d_va, d_data = gog_secs[".data"]
+    d_end = d_va + len(d_data)
+    r_hits, d_hits = [], []
+    for sym in named_defs:
+        cands = []
+        if sym.startswith("??_7"):
+            und = L.undecorate(sym, 0x1000)
+            m = re.search(r"([A-Za-z0-9_:<>]+)::`vftable'", und)
+            if m:
+                cands.append(f"{m.group(1)}::vftable")
+        elif sym.startswith("?"):
+            und = L.undecorate(sym, 0x1000)
+            # Extract qualified Class::member name (strip leading type qualifiers)
+            toks = und.split()
+            if toks:
+                cands.append(toks[-1])
+        for nm in cands:
+            va = addr_data_names.get(nm)
+            if va is not None:
+                if r_va <= va < r_end:
+                    r_hits.append(va)
+                elif d_va <= va < d_end:
+                    d_hits.append(va)
+    return sorted(set(r_hits)), sorted(set(d_hits))
+
+
+def _match_str_ptr_table_in_gog(d_str_tables, gog_secs):
+    """Find all GOG .data VAs holding a string-pointer array matching d_str_tables."""
+    r_va, r_data = gog_secs[".rdata"]
+    d_va, d_data = gog_secs[".data"]
+    all_hits = []
+    for ptrs in d_str_tables:
+        # Resolve each string's unique GOG .rdata VA
+        resolved = []
+        for ro, sbytes in ptrs:
+            sva = _find_unique_bytes(r_va, r_data, sbytes)
+            if sva is not None:
+                resolved.append((ro, sva))
+        if len(resolved) < 4:
+            continue
+        ro0, sva0 = resolved[0]
+        pat0 = struct.pack("<I", sva0)
+        pos = 0
+        while True:
+            idx = d_data.find(pat0, pos)
+            if idx < 0:
+                break
+            base_off = idx - ro0
+            if base_off >= 0:
+                matched = 0
+                for ro, sva in resolved:
+                    o = base_off + ro
+                    if o + 4 <= len(d_data) and struct.unpack_from("<I", d_data, o)[0] == sva:
+                        matched += 1
+                if matched >= max(4, len(resolved) // 2):
+                    all_hits.append(d_va + base_off)
+            pos = idx + 1
+    return sorted(set(all_hits))
+
+
+def _compute_obj_data_anchors(
+    info,
+    gog_secs,
+    str_counts,
+    addr_data_names=None,
+    allow_dat_syms=False,
+    allow_named_defs=False,
+    referenced_syms=None,
+):
+    """Return (rdata_va_or_None, data_va_or_None) for one scanned COFF object."""
+    if info is None:
+        return None, None
+    r_va, r_data = gog_secs[".rdata"]
+    r_end = r_va + len(r_data)
+    d_va, d_data = gog_secs[".data"]
+    d_end = d_va + len(d_data)
+
+    r_hits = []
+    for raw, rels in info["r_nc"]:
+        h = _find_unique_bytes(r_va, r_data, raw, rels)
+        if h is not None:
+            r_hits.append(h)
+
+    if not r_hits and allow_dat_syms:
+        r_hits = [va for va in info["dat_syms"] if r_va <= va < r_end]
+
+    if not r_hits and allow_named_defs and addr_data_names and info["named_data_defs"]:
+        nr, _nd = _match_named_data_defs(info["named_data_defs"], addr_data_names, gog_secs)
+        r_hits = nr
+
+    if not r_hits and referenced_syms is not None and info["r_comdat"]:
+        for ext_nm, raw, rels in info["r_comdat"]:
+            if ext_nm in referenced_syms:
+                h = _find_unique_bytes(r_va, r_data, raw, rels)
+                if h is not None:
+                    r_hits.append(h)
+                    if len(r_hits) >= 5:
+                        break
+
+    if not r_hits:
+        for raw in info["r_str"]:
+            if str_counts.get(raw, 0) == 1:
+                h = _find_unique_bytes(r_va, r_data, raw)
+                if h is not None:
+                    r_hits.append(h)
+                    if len(r_hits) >= 3:
+                        break
+
+    d_hits = []
+    for raw, rels in info["d_nc"]:
+        h = _find_unique_bytes(d_va, d_data, raw, rels)
+        if h is not None:
+            d_hits.append(h)
+
+    if not d_hits and allow_dat_syms:
+        d_hits = [va for va in info["dat_syms"] if d_va <= va < d_end]
+
+    if not d_hits and allow_named_defs and addr_data_names and info["named_data_defs"]:
+        _nr, nd = _match_named_data_defs(info["named_data_defs"], addr_data_names, gog_secs)
+        d_hits = nd
+
+    r_anchor = sorted(set(r_hits))[len(set(r_hits)) // 2] if r_hits else None
+    d_anchor = sorted(set(d_hits))[len(set(d_hits)) // 2] if d_hits else None
+    return r_anchor, d_anchor
+
+
+def build_data_placement_context(plain_objs, lib_rows, tp_libs, out_dir, jobs, use_members=True):
+    """Scan plain_objs + lib_rows once to build GOG .rdata/.data anchors and extract
+    referenced data-only library members (pure .obj order, zero /ORDER or /INCLUDE)."""
+    t0 = time.time()
+    gog_secs = _load_gog_data_sections()
+    addr_data_names = _load_addrlib_data_names(gog_secs)
+
+    lib_paths = [Path(r["path"]) for r in lib_rows]
+    scan_paths = list(plain_objs) + lib_paths
+    with ProcessPoolExecutor(jobs) as pool:
+        scanned = list(pool.map(_scan_coff_data_info, scan_paths, chunksize=32))
+
+    info_by_path = dict(zip(scan_paths, scanned, strict=True))
+    str_counts = collections.Counter()
+    all_defs = set()
+    all_undefs = set()
+    for info in scanned:
+        if info is None:
+            continue
+        for s in set(info["r_str"]):
+            str_counts[s] += 1
+        all_defs |= info["defs"]
+        all_undefs |= info["undefs"]
+
+    # Discover & extract referenced data-only library members (no LNK2005 collisions)
+    data_lib_items = []
+    if use_members:
+        search_libs = list(PL._member_libs(tp_libs))
+        for extra_name in EXTRA_DATA_LIBS:
+            for d in L.lib_dirs():
+                cand = d / extra_name
+                if cand.is_file():
+                    search_libs.append(cand)
+                    break
+
+        sym_to_member = {}
+        member_meta = {}
+        for lib in search_libs:
+            if not lib.is_file():
+                continue
+            stem = lib.stem.split("-")[0].lower()
+            for idx, (mname, body, msyms) in enumerate(L.read_archive(lib)):
+                mk = (stem, idx)
+                member_meta[mk] = (lib.name, mname, body)
+                for s in msyms:
+                    sym_to_member.setdefault(s, mk)
+
+        data_lib_dir = out_dir / "data_libobjs"
+        data_lib_dir.mkdir(parents=True, exist_ok=True)
+
+        # Transitive demand-resolution of unplaced archive members
+        pulled = []
+        pulled_set = set()
+        cur_defs = set(all_defs)
+        cur_undefs = set(all_undefs) - cur_defs
+        all_ref_syms = set(all_undefs)
+        while True:
+            added = False
+            for sym in sorted(cur_undefs):
+                mk = sym_to_member.get(sym)
+                if mk is None or mk in pulled_set:
+                    continue
+                lname, mname, body = member_meta[mk]
+                mp = data_lib_dir / f"{mk[0]}_{mk[1]:03d}.obj"
+                if not mp.is_file() or mp.stat().st_size != len(body):
+                    mp.write_bytes(body)
+                info = _scan_coff_data_info(mp)
+                if info is None:
+                    pulled_set.add(mk)
+                    continue
+                # Skip LNK2005 strong-symbol collisions
+                st, _pa = layout.coff_ext_defs(mp)
+                if st & cur_defs:
+                    pulled_set.add(mk)
+                    continue
+                pulled_set.add(mk)
+                pulled.append((mk, mp, lname, mname, info))
+                cur_defs |= info["defs"]
+                cur_undefs |= info["undefs"]
+                all_ref_syms |= info["undefs"]
+                added = True
+            cur_undefs -= cur_defs
+            if not added:
+                break
+
+        # Include candidate data-only members in string frequency count so strings shared
+        # across libraries (e.g. tinyxmlerror vs NXU_tinyxmlerror) are recognized as shared
+        for _mk, _mp, _ln, _mn, info in pulled:
+            for s in set(info["r_str"]):
+                str_counts[s] += 1
+
+        # Keep only safe data-only (or dinput8 data-format table) members that have
+        # a unique GOG .rdata or .data anchor.
+        for mk, mp, lname, mname, info in pulled:
+            stem = mk[0]
+            is_dinput_df = stem == "dinput8" and any(
+                s.startswith("_c_dfDI") for s in info["defs"]
+            )
+            is_data_only = info["code_count"] == 0
+            if not (is_data_only or is_dinput_df):
+                continue
+
+            r_anchor, d_anchor = _compute_obj_data_anchors(
+                info,
+                gog_secs,
+                str_counts,
+                referenced_syms=all_ref_syms,
+            )
+            # For string-pointer-array objects (e.g. NXU_tinyxmlerror.obj / tinyxmlerror.obj)
+            # whose strings are shared COMDATs, also collect GOG .data pointer-table candidates.
+            ptr_table_hits = (
+                _match_str_ptr_table_in_gog(info["d_str_tables"], gog_secs)
+                if (r_anchor is None and d_anchor is None and info["d_str_tables"])
+                else []
+            )
+            if r_anchor is None and d_anchor is None and not ptr_table_hits:
+                continue
+
+            data_lib_items.append(
+                dict(
+                    path=str(mp),
+                    lib=stem,
+                    member=mname,
+                    rdata_va=r_anchor,
+                    data_va=d_anchor,
+                    data_va_cands=ptr_table_hits,
+                    info=info,
+                )
+            )
+
+    # Precompute .rdata and .data anchors for all plain_objs and lib_paths
+    code_anchors = {}
+    for p in scan_paths:
+        info = info_by_path[p]
+        code_anchors[p] = _compute_obj_data_anchors(
+            info,
+            gog_secs,
+            str_counts,
+            addr_data_names=addr_data_names,
+            allow_dat_syms=False,
+            allow_named_defs=False,
+        )
+
+    data_only_anchors = {}
+    for p in plain_objs:
+        info = info_by_path[p]
+        data_only_anchors[p] = _compute_obj_data_anchors(
+            info,
+            gog_secs,
+            str_counts,
+            addr_data_names=addr_data_names,
+            allow_dat_syms=True,
+            allow_named_defs=True,
+        )
+
+    dt = time.time() - t0
+    print(
+        f"[no-order-audit] data placement index built in {dt:.1f}s "
+        f"({len(data_lib_items)} anchored data-only lib members)",
+        flush=True,
+    )
+    return dict(
+        gog_secs=gog_secs,
+        code_anchors=code_anchors,
+        data_only_anchors=data_only_anchors,
+        data_lib_items=data_lib_items,
+    )
+
+
+def _insert_pos_on_backbone(target_va, backbone_vas, backbone):
+    """Map a GOG .rdata/.data VA to its interpolated insertion index in code_order."""
+    if not backbone:
+        return None
+    pos = bisect.bisect_left(backbone_vas, target_va)
+    if pos == 0:
+        return backbone[0][1]
+    if pos == len(backbone):
+        return backbone[-1][1] + 1
+    lo_va, lo_idx = backbone[pos - 1][0], backbone[pos - 1][1]
+    hi_va, hi_idx = backbone[pos][0], backbone[pos][1]
+    if hi_va <= lo_va or hi_idx <= lo_idx + 1:
+        return lo_idx + 1
+    frac = (target_va - lo_va) / (hi_va - lo_va)
+    return lo_idx + 1 + int(frac * (hi_idx - lo_idx - 1))
+
+
+def build_object_order(
+    strategy, srcs, funcs, ex, lib_rows, obj_by_src, extra_objs, data_ctx=None
+):
+    """Return (ordered_tokens, ordered_paths, keys_dict) for the given strategy.
+
+    Pure .obj link-line ordering (zero /ORDER, zero /INCLUDE, zero /FORCE):
+    code-bearing objects are ordered by their strategy .text VA key; data-only
+    plain objects (`none_objs` + `rest_objs`) and referenced data-only library
+    members are placed at their exact GOG .rdata/.data neighbor position on the
+    monotonic .rdata/.data backbone of the code-bearing objects.
+    """
     keys = compute_strategy_keys(strategy, srcs, funcs, ex)
     main_objs = [
         s
@@ -214,18 +770,128 @@ def build_object_order(strategy, srcs, funcs, ex, lib_rows, obj_by_src, extra_ob
 
     mkeys = {r["path"]: r["key"] for r in lib_rows}
     if lib_rows:
-        merged = []
+        code_order = []
         rows_sorted = sorted(lib_rows, key=lambda r: (r["key"], r["path"]))
         for s in main_objs:
             while rows_sorted and rows_sorted[0]["key"] <= keys[s]:
-                merged.append(rows_sorted.pop(0)["path"])
-            merged.append(s)
-        order = merged + [r["path"] for r in rows_sorted] + rest_objs + none_objs
+                code_order.append(rows_sorted.pop(0)["path"])
+            code_order.append(s)
+        code_order.extend(r["path"] for r in rows_sorted)
     else:
-        order = main_objs + rest_objs + none_objs
+        code_order = list(main_objs)
 
+    if data_ctx is None:
+        order = code_order + rest_objs + none_objs
+        ordered_paths = [
+            Path(s) if s in mkeys else obj_by_src[s] for s in order
+        ] + list(extra_objs)
+        return order, ordered_paths, keys
+
+    code_anchors = data_ctx["code_anchors"]
+    data_only_anchors = data_ctx["data_only_anchors"]
+    data_lib_items = data_ctx["data_lib_items"]
+
+    # Build strictly monotonic GOG .rdata and .data backbones along code_order
+    r_pts = []
+    d_pts = []
+    lib_d_vas = collections.defaultdict(list)
+    lib_r_vas = collections.defaultdict(list)
+    lib_stem_by_path = {r["path"]: r.get("lib", "").lower() for r in lib_rows}
+    for idx, tok in enumerate(code_order):
+        p = Path(tok) if tok in mkeys else obj_by_src[tok]
+        r_va, d_va = code_anchors.get(p, (None, None))
+        if r_va is not None:
+            r_pts.append((idx, r_va, tok))
+            if tok in lib_stem_by_path:
+                lib_r_vas[lib_stem_by_path[tok]].append(r_va)
+        if d_va is not None:
+            d_pts.append((idx, d_va, tok))
+            if tok in lib_stem_by_path:
+                lib_d_vas[lib_stem_by_path[tok]].append(d_va)
+
+    r_lis = lis_indices([x[1] for x in r_pts])
+    d_lis = lis_indices([x[1] for x in d_pts])
+    r_backbone = [(r_pts[j][1], r_pts[j][0], r_pts[j][2]) for j in r_lis]
+    d_backbone = [(d_pts[j][1], d_pts[j][0], d_pts[j][2]) for j in d_lis]
+    r_b_vas = [x[0] for x in r_backbone]
+    d_b_vas = [x[0] for x in d_backbone]
+
+    # Place anchored plain data-only objs (rest_objs + none_objs) and data-only lib members
+    inserts = collections.defaultdict(list)  # slot_idx -> [(sort_va, tok)]
+    unplaced_tail = []
+    data_lib_paths = set()
+
+    for tok in rest_objs + none_objs:
+        p = obj_by_src[tok]
+        r_va, d_va = data_only_anchors.get(p, (None, None))
+        slot = None
+        sort_va = None
+        if r_va is not None and r_backbone:
+            slot = _insert_pos_on_backbone(r_va, r_b_vas, r_backbone)
+            sort_va = r_va
+        elif d_va is not None and d_backbone:
+            slot = _insert_pos_on_backbone(d_va, d_b_vas, d_backbone)
+            sort_va = d_va
+        if slot is not None:
+            inserts[slot].append((sort_va, tok))
+        else:
+            unplaced_tail.append(tok)
+
+    for item in data_lib_items:
+        tok = item["path"]
+        stem = item["lib"]
+        r_va = item["rdata_va"]
+        d_va = item["data_va"]
+        if r_va is None and d_va is None and item["data_va_cands"]:
+            cands = item["data_va_cands"]
+            if len(cands) == 1:
+                d_va = cands[0]
+            else:
+                # Disambiguate multi-hit .data pointer tables (e.g. tinyxmlerror vs
+                # NXU_tinyxmlerror) by proximity to this library's placed .data VAs.
+                ref_vas = sorted(lib_d_vas.get(stem, ()))
+                if ref_vas:
+                    ref_med = ref_vas[len(ref_vas) // 2]
+                    d_va = min(cands, key=lambda v: abs(v - ref_med))
+                else:
+                    # Fallback: use library's .text key range mapped onto d_backbone
+                    lib_idxs = [
+                        i for i, t in enumerate(code_order) if lib_stem_by_path.get(t) == stem
+                    ]
+                    if lib_idxs and d_backbone:
+                        mid_i = lib_idxs[len(lib_idxs) // 2]
+                        d_va = min(
+                            cands,
+                            key=lambda v: abs(
+                                (_insert_pos_on_backbone(v, d_b_vas, d_backbone) or 0) - mid_i
+                            ),
+                        )
+        slot = None
+        sort_va = None
+        if r_va is not None and r_backbone:
+            slot = _insert_pos_on_backbone(r_va, r_b_vas, r_backbone)
+            sort_va = r_va
+        elif d_va is not None and d_backbone:
+            slot = _insert_pos_on_backbone(d_va, d_b_vas, d_backbone)
+            sort_va = d_va
+        if slot is not None:
+            inserts[slot].append((sort_va, tok))
+            data_lib_paths.add(tok)
+
+    order = []
+    for idx, tok in enumerate(code_order):
+        if idx in inserts:
+            for _va, itok in sorted(inserts[idx]):
+                order.append(itok)
+        order.append(tok)
+    if len(code_order) in inserts:
+        for _va, itok in sorted(inserts[len(code_order)]):
+            order.append(itok)
+    order.extend(unplaced_tail)
+
+    lib_token_set = set(mkeys) | data_lib_paths
     ordered_paths = [
-        Path(s) if s in mkeys else obj_by_src[s] for s in order
+        Path(s) if s in lib_token_set else obj_by_src[s] for s in order
     ] + list(extra_objs)
     return order, ordered_paths, keys
 
@@ -244,7 +910,7 @@ def pack_static_libs(strat_dir, order_tokens, keys, lib_rows, obj_by_src, extra_
     sub_keys = collections.defaultdict(list)
     lib_member_paths = []
     for tok in order_tokens:
-        if tok in mkeys:
+        if tok in mkeys or tok not in obj_by_src:
             lib_member_paths.append(Path(tok))
             continue
         p = obj_by_src[tok]
@@ -595,7 +1261,7 @@ def summarize_pairs(pairs):
 
 
 def inspect_source(src_rel, src_roots, cache):
-    """Return (has_hdrstop, src_oob) for a .cpp source file."""
+    """Return (has_hdrstop, src_oob) for a .cpp source file (main .text annotations only)."""
     if src_rel in cache:
         return cache[src_rel]
     for root in src_roots:
@@ -603,7 +1269,11 @@ def inspect_source(src_rel, src_roots, cache):
         if p.is_file():
             txt = p.read_bytes().decode("utf-8", "replace")
             has = bool(HDRSTOP_RX.search(txt))
-            addrs = [int(m.group(1), 16) for m in FUNC_RX.finditer(txt)]
+            addrs = [
+                a
+                for m in FUNC_RX.finditer(txt)
+                if MAIN_TEXT_LO <= (a := int(m.group(1), 16)) < MAIN_TEXT_HI
+            ]
             src_oob = len(addrs) - layout.lis_length(addrs) if addrs else 0
             cache[src_rel] = (has, src_oob)
             return has, src_oob
@@ -1607,6 +2277,11 @@ def main():
         help="do not interleave pre-extracted library member .objs",
     )
     ap.add_argument(
+        "--no-data-order",
+        action="store_true",
+        help="disable .rdata/.data timeline placement for data-only plain objs and lib members",
+    )
+    ap.add_argument(
         "--no-include",
         action="store_true",
         help="omit all /INCLUDE:<sym> flags (now the default clean zero-/INCLUDE mode)",
@@ -1760,11 +2435,19 @@ def main():
         flush=True,
     )
 
+    data_ctx = (
+        None
+        if args.no_data_order
+        else build_data_placement_context(
+            plain_objs, lib_rows, tp_libs, out_dir, args.jobs, use_members=not args.no_members
+        )
+    )
+
     hdrstop_cache = {}
     results = {}
     for strat in strategies:
         order_tokens, ordered_paths, strat_keys = build_object_order(
-            strat, srcs, funcs, ex, lib_rows, obj_by_src, extra_objs
+            strat, srcs, funcs, ex, lib_rows, obj_by_src, extra_objs, data_ctx=data_ctx
         )
         strat_dir = out_dir / strat
         link_inputs = ordered_paths
