@@ -260,7 +260,7 @@ void Graphics::MaterialStateManager::Shutdown()
     while (n != 0)
     {
         n = n - 1;
-        if (IMemoryFootprint_data.GetOrDefault(n)->target == 0)
+        if (IMemoryFootprint_data[n].target == 0)
         {
             IMemoryFootprint_data.RemoveAt(n);
         }
@@ -277,7 +277,7 @@ void Graphics::MaterialStateManager::PurgeExpired()
     while (index != 0)
     {
         --index;
-        if (vec->GetOrDefault(index)->target == 0)
+        if ((*vec)[index].target == 0)
             vec->RemoveAt(index);
     }
 }
@@ -351,7 +351,7 @@ Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStat
     unsigned count = IMemoryFootprint_data.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        Multithreading::SynchSafePointer<MaterialState> *e = IMemoryFootprint_data.GetOrDefault(i);
+        Multithreading::SynchSafePointer<MaterialState> *e = &IMemoryFootprint_data[i];
         if (e->target != 0)
         {
             if (e->Get()->GetName()->operator==(*name))

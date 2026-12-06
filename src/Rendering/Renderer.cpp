@@ -704,7 +704,7 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, int a2, int a3, int 
 }
 
 // FUNCTION: 0x0045A9C0
-bool Renderer::Renderer::IsValid()
+inline bool Renderer::Renderer::IsValid()
 {
     return flag40;
 }
@@ -715,7 +715,7 @@ static __forceinline bool IsDisplaySettingsFullScreen(const DisplaySettings &s)
 }
 
 // FUNCTION: 0x0045A9D0
-bool Renderer::Renderer::IsFullScreen()
+inline bool Renderer::Renderer::IsFullScreen()
 {
     return IsDisplaySettingsFullScreen(device->GetDisplaySettings());
 }
@@ -749,7 +749,7 @@ Renderer::Renderer::Renderer(void *dev)
 }
 
 // FUNCTION: 0x0045AC70
-Renderer::Renderer::~Renderer()
+inline Renderer::Renderer::~Renderer()
 {
     if (moviePlayer78 != 0)
     {
@@ -773,7 +773,7 @@ Renderer::Renderer::~Renderer()
 }
 
 // FUNCTION: 0x0045AD90
-void *Renderer::Renderer::GetTargetTexture(void *out)
+inline void *Renderer::Renderer::GetTargetTexture(void *out)
 {
     volatile int dummy = 0;
     Multithreading::SynchSafePointer<void> *p = (Multithreading::SynchSafePointer<void> *)out;

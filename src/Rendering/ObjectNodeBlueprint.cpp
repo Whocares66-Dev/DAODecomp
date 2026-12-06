@@ -235,14 +235,14 @@ void GraphicsStructures::ObjectNodeBlueprint::GetMemoryFootprint(int *a, int *b)
     for (int i = 0; i < childCount; ++i)
     {
         int childMain, childOther;
-        (*children.GetOrDefault(i))->GetMemoryFootprint(&childMain, &childOther);
+        children[i]->GetMemoryFootprint(&childMain, &childOther);
         *total += childMain;
         *b += childOther;
     }
     int exportCount = exportValues.InlineSize();
     for (int i = 0; i < exportCount; ++i)
     {
-        const ModelExport &value = *exportValues.GetOrDefault(i);
+        const ModelExport &value = exportValues[i];
         *total += value.name.GetLength() * sizeof(wchar_t) + sizeof(ModelExport);
     }
 }

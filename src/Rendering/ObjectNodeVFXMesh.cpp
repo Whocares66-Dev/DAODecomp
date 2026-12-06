@@ -8,67 +8,31 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#include "Math/Sphere.h"
 #include "GraphicsStructures/ObjectNodeMesh.h"
-#include "GraphicsStructures/ObjectNode.h"
 #include "GraphicsStructures/ObjectNodeMeshBlueprint.h"
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/ObjectNodeBone.h"
 #include "GraphicsStructures/MeshChunk.h"
-#include "GraphicsStructures/VertexElement.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
-#include "Graphics/MemoryFootprintTally.h"
-#include "GraphicsStructures/IObjectNodeMesh.h"
-#include "Graphics/IMemoryFootprint.h"
-#include "Graphics/IAnimatableNode.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "EclipseGame.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "Graphics.h"
-#include "ECBase/ECString.h"
-#include "Renderer/RenderContext.h"
-#include "Math/AABB.h"
-#include "Math/Matrix4x4f.h"
-#include <new>
-#include <xmmintrin.h>
-#include "Graphics/IRenderableNode.h"
-#include "Graphics/Batch.h"
-#include "Renderer/EclipseUmbraScene.h"
 #include "GraphicsStructures/ObjectNodeCloth.h"
 #include "Graphics/MaterialObject.h"
 #include "Graphics/Material.h"
 #include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialTechnique.h"
-#include "Graphics/MaterialPass.h"
-#include "Graphics/MaterialArtParameter.h"
 #include "Graphics/MaterialArtTexture.h"
-#include "ECBase/ECDynArray.h"
 #include "GraphicsStructures/ObjectNodeVFXMesh.h"
-#include "Graphics/GraphicsDriver.h"
-#include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Graphics/ISceneInstance.h"
-#include "GraphicsStructures/ObjectNodeClothBlueprint.h"
-#include "Physics/IPhysicsScene.h"
-#include "Physics/PhysicsCloth.h"
-#include "Physics/MeshFootprint.h"
-#include "Physics/PhysicsObject.h"
-#include "Physics/PhysicsScene.h"
 #include "Renderer/VertexStreamList.h"
-#include <algorithm>
-#include <functional>
-#include <string.h>
-#include <utility>
-#include <vector>
-#include "GraphicsStructures/ByteBuffer.h"
 #include "GraphicsStructures/MeshBuilderGFF.h"
 #include "GraphicsStructures/MeshBuilderXML2.h"
-#include "Resources.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -690,9 +654,9 @@ bool GraphicsStructures::ObjectNodeMesh::SetVertexPositions(ECBase::ECDynArray<f
                 for (int j = 0; j < vertexCount; ++j)
                 {
                     float *dst = (float *)(data + offset + j * stride);
-                    dst[0] = *positions->GetOrDefault(j * 3);
-                    dst[1] = *positions->GetOrDefault(j * 3 + 1);
-                    dst[2] = *positions->GetOrDefault(j * 3 + 2);
+                    dst[0] = (*positions)[j * 3];
+                    dst[1] = (*positions)[j * 3 + 1];
+                    dst[2] = (*positions)[j * 3 + 2];
                 }
             }
             result = true;
@@ -1204,7 +1168,7 @@ void GraphicsStructures::ObjectNodeMesh::ReplaceMesh(void *resourceName)
             ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
             streams.push_back(stream);
             ECBase::ECDynArray<MeshChunk *> &chunks = sp1C0.Get()->chunks;
-            MeshChunk *extra = *chunks.GetOrDefault(0);
+            MeshChunk *extra = chunks[0];
             stream.stream = extraBuffer;
             stream.number = 1;
             stream.byteOffset = 0;

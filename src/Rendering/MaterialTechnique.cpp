@@ -51,7 +51,7 @@ bool Graphics::MaterialTechnique::ValidatePasses()
     int count = passes.size();
     for (unsigned i = 0; i < (unsigned)count; ++i)
     {
-        Graphics::MaterialPass *p = *passes.GetOrDefault(i);
+        Graphics::MaterialPass *p = passes[i];
         if (!p->Load())
         {
             return false;
@@ -67,7 +67,7 @@ void *Graphics::MaterialTechnique::GetPass(unsigned int index)
 {
     if (passes.size() <= index)
         return 0;
-    return *passes.GetOrDefault(index);
+    return passes[index];
 }
 
 // From src/Rendering/0x00506F00_Graphics_MaterialTechnique_Validate.cpp
@@ -79,7 +79,7 @@ bool Graphics::MaterialTechnique::Validate()
     int count = passes.size();
     for (unsigned i = 0; i < (unsigned)count; ++i)
     {
-        MaterialEffectPass *pass = (MaterialEffectPass *)*passes.GetOrDefault(i);
+        MaterialEffectPass *pass = (MaterialEffectPass *)passes[i];
         if (!pass->MaterialEffectPass::Validate())
         {
             isValid = false;
@@ -103,7 +103,7 @@ void Graphics::MaterialTechnique::GetMemoryFootprint(int *systemBytes, int *othe
     int count = passes.size();
     for (int i = 0; i < count; ++i)
     {
-        reinterpret_cast<IMemoryFootprint *>(*passes.GetOrDefault(i))->GetMemoryFootprint(&tmpA, &tmpB);
+        reinterpret_cast<IMemoryFootprint *>(passes[i])->GetMemoryFootprint(&tmpA, &tmpB);
         *piVar2 = *piVar2 + tmpA;
         *otherBytes = tmpB + *otherBytes;
     }
@@ -115,7 +115,7 @@ void Graphics::MaterialTechnique::VisitShaders(void *visitor)
 {
     for (unsigned int i = 0; i < passes.size(); ++i)
     {
-        (*passes.GetOrDefault(i))->VisitShaders(visitor);
+        passes[i]->VisitShaders(visitor);
     }
 }
 
@@ -134,8 +134,8 @@ Graphics::MaterialTechnique::~MaterialTechnique()
     int n = passes.size();
     for (unsigned i = 0; i < (unsigned)n; ++i)
     {
-        delete *passes.GetOrDefault(i);
-        *passes.GetOrDefault(i) = 0;
+        delete passes[i];
+        passes[i] = 0;
     }
     passes.Clear(false);
 }

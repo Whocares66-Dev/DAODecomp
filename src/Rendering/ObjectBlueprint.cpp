@@ -216,6 +216,30 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectBlueprint::Fi
     return 0;
 }
 
+// FUNCTION: 0x00567D10 ECBase::ECDynArray<GraphicsStructures::ModelExport >::ECDynArray
+
+template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
+
+// FUNCTION: 0x00567D80
+template <> Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint>::SynchSafePointerList()
+{
+    this->strongCount = 0;
+}
+
+// FUNCTION: 0x00567DD0
+template <> Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint>::~SynchSafePointerList()
+{
+    Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint> *self = this;
+    Multithreading::ScopedLock lock(&self->mutex, false);
+    lock.Lock(-1);
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
+    while (!v->empty())
+    {
+        ((Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> *)v->Back())->operator=(0);
+        v = &self->holders;
+    }
+}
+
 // FUNCTION: 0x00567E90
 GraphicsStructures::ObjectBlueprint::~ObjectBlueprint()
 {
@@ -331,6 +355,15 @@ typedef ECBase::ECDynArray<BlueprintPointer> BlueprintParts;
 template __declspec(noinline) void std::_Sort(GraphicsStructures::ExportValue *, GraphicsStructures::ExportValue *, int,
                                               std::less<GraphicsStructures::ExportValue>);
 
+// FUNCTION: 0x005683F0
+template <> void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >::Clear()
+{
+    this->erase(this->begin(), this->end());
+}
+
+// FUNCTION: 0x00568430 std::vector<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>::operator=
+// FUNCTION: 0x00568570 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >::Assign
+
 // FUNCTION: 0x00568590
 GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::Instantiate(const ECBase::ECString &requestedName,
                                                                              unsigned int a, unsigned int b, int c,
@@ -409,37 +442,4 @@ GraphicsStructures::ObjectBlueprint::ObjectBlueprint()
       remoteMaterialTint(1.0f, 1.0f, 1.0f, 1.0f), remoteMaterialAlpha(0.0f), presimulateTime(0.0f),
       boxMin(0.0f, 0.0f, 0.0f, 0.0f), boxMax(0.0f, 0.0f, 0.0f, 0.0f), volume(0.0f), unk104(0)
 {
-}
-
-// FUNCTION: 0x00567D10 ECBase::ECDynArray<GraphicsStructures::ModelExport >::ECDynArray
-
-// FUNCTION: 0x005683F0
-template <> void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >::Clear()
-{
-    this->erase(this->begin(), this->end());
-}
-
-// FUNCTION: 0x00568430 std::vector<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>::operator=
-// FUNCTION: 0x00568570 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >::Assign
-
-template <> bool std::vector<Multithreading::SynchSafePointer<void> *>::empty() const;
-
-// FUNCTION: 0x00567D80
-template <> Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint>::SynchSafePointerList()
-{
-    this->strongCount = 0;
-}
-
-// FUNCTION: 0x00567DD0
-template <> Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint>::~SynchSafePointerList()
-{
-    Multithreading::SynchSafePointerList<GraphicsStructures::ObjectBlueprint> *self = this;
-    Multithreading::ScopedLock lock(&self->mutex, false);
-    lock.Lock(-1);
-    ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *> *v = &self->holders;
-    while (!v->empty())
-    {
-        ((Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> *)v->Back())->operator=(0);
-        v = &self->holders;
-    }
 }

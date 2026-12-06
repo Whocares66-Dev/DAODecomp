@@ -1782,6 +1782,8 @@ void CCCreatureStats::UpdateQuickbarUsable()
     AdvanceQuickbarCursor(this, e);
 }
 
+// FUNCTION: 0x0071D580 ECBase::ECDynArray<unsigned int>::SwapRemoveAt
+
 // FUNCTION: 0x0071D630
 void CooldownManager::SetCooldown(int ability, ECBase::ECString *tag, float duration)
 {

@@ -973,7 +973,7 @@ unsigned int D3DDriver::GetVertexElementTypeSize(int type)
 }
 
 // FUNCTION: 0x008699F0
-unsigned int D3DDriver::D3DGraphicsDriver::PackColor(const float *color)
+inline unsigned int D3DDriver::D3DGraphicsDriver::PackColor(const float *color)
 {
     int a = DAO_FloatToInt(color[3]);
     int r = DAO_FloatToInt(color[0]);
@@ -1259,7 +1259,7 @@ D3DDriver::D3DIndexStreamDriver::D3DIndexStreamDriver(IDirect3DIndexBuffer9 *buf
 // From
 // src/Rendering/0x0086A330_D3DDriver_D3DIndexStreamDriver_D3DIndexStreamDriver.cpp
 // FUNCTION: 0x0086A330
-D3DDriver::D3DIndexStreamDriver::~D3DIndexStreamDriver()
+inline D3DDriver::D3DIndexStreamDriver::~D3DIndexStreamDriver()
 {
     IDirect3DIndexBuffer9 *buffer = indexBuffer;
     buffer->Release();
@@ -1445,7 +1445,7 @@ Graphics::Batch *D3DDriver::D3DGraphicsDriver::CreateIndexedBatch(void *indexBuf
 }
 
 // FUNCTION: 0x0086ADF0
-bool D3DDriver::D3DGraphicsDriver::SetDisplayMode(int *width, int *height, bool windowed)
+inline bool D3DDriver::D3DGraphicsDriver::SetDisplayMode(int *width, int *height, bool windowed)
 {
     this->windowed = windowed;
     CreationParameters copy = *reinterpret_cast<CreationParameters *>(parameterCopy);

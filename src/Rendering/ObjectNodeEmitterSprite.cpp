@@ -1516,54 +1516,6 @@ template <> Array<PhysicsSpriteParticle>::~Array()
     delete[] data;
 }
 
-// FUNCTION: 0x00550560
-template <> void Array<PhysicsSpriteParticle>::SetCapacity(unsigned int n)
-{
-    PhysicsSpriteParticle *old = data;
-    capacity = n;
-    data = new PhysicsSpriteParticle[n];
-    for (unsigned int i = 0; i < size; ++i)
-    {
-        data[i].CopyActorFrom(&old[i]);
-    }
-    if (old != 0)
-    {
-        delete[] old;
-    }
-}
-
-// FUNCTION: 0x00551FC0
-template <> void Array<SpriteParticle>::SetCapacity(unsigned int n)
-{
-    unsigned int i;
-    SpriteParticle *old = data;
-    capacity = n;
-    data = new SpriteParticle[n];
-    for (i = 0; i < size; ++i)
-    {
-        const SpriteParticle *source = &old[i];
-        SpriteParticle *dest = &data[i];
-        dest->position = source->position;
-        dest->velocity = source->velocity;
-        dest->age = source->age;
-        dest->inverseLife = source->inverseLife;
-        dest->scale = source->scale;
-        dest->rotationSpeed = source->rotationSpeed;
-        dest->flipbookPosition = source->flipbookPosition;
-        for (unsigned int axis = 0; axis < 3; ++axis)
-        {
-            dest->axes[axis] = source->axes[axis];
-        }
-        dest->roll = source->roll;
-        dest->movementSpreadDisabled = source->movementSpreadDisabled;
-        dest->touchedWorld = source->touchedWorld;
-    }
-    if (old != 0)
-    {
-        delete[] old;
-    }
-}
-
 // FUNCTION: 0x00552150
 template <> Array<PhysicsSpriteParticle>::Array(unsigned int n)
 {
@@ -1593,6 +1545,22 @@ template <> void Array<PhysicsSpriteParticle>::SetSize(unsigned int n)
         SetCapacity(n);
     }
     size = n;
+}
+
+// FUNCTION: 0x00550560
+template <> void Array<PhysicsSpriteParticle>::SetCapacity(unsigned int n)
+{
+    PhysicsSpriteParticle *old = data;
+    capacity = n;
+    data = new PhysicsSpriteParticle[n];
+    for (unsigned int i = 0; i < size; ++i)
+    {
+        data[i].CopyActorFrom(&old[i]);
+    }
+    if (old != 0)
+    {
+        delete[] old;
+    }
 }
 
 // FUNCTION: 0x005527B0
@@ -1625,4 +1593,36 @@ template <> void Array<SpriteParticle>::SetSize(unsigned int n)
     }
     size = n;
 }
+// FUNCTION: 0x00551FC0
+template <> void Array<SpriteParticle>::SetCapacity(unsigned int n)
+{
+    unsigned int i;
+    SpriteParticle *old = data;
+    capacity = n;
+    data = new SpriteParticle[n];
+    for (i = 0; i < size; ++i)
+    {
+        const SpriteParticle *source = &old[i];
+        SpriteParticle *dest = &data[i];
+        dest->position = source->position;
+        dest->velocity = source->velocity;
+        dest->age = source->age;
+        dest->inverseLife = source->inverseLife;
+        dest->scale = source->scale;
+        dest->rotationSpeed = source->rotationSpeed;
+        dest->flipbookPosition = source->flipbookPosition;
+        for (unsigned int axis = 0; axis < 3; ++axis)
+        {
+            dest->axes[axis] = source->axes[axis];
+        }
+        dest->roll = source->roll;
+        dest->movementSpreadDisabled = source->movementSpreadDisabled;
+        dest->touchedWorld = source->touchedWorld;
+    }
+    if (old != 0)
+    {
+        delete[] old;
+    }
+}
+
 } // namespace GraphicsStructures

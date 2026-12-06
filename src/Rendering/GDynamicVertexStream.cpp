@@ -582,9 +582,9 @@ bool Renderer::GDynamicVertexStream::Initialize()
     indexStream = driver->CreateIndexStream(0, indexBufferSize, 3, 0);
     ECBase::ECDynArray<VertexStreamEntry> streams(0);
     streams.resize(1);
-    streams.GetOrDefault(0)->byteOffset = 0;
-    streams.GetOrDefault(0)->offset = 0;
-    streams.GetOrDefault(0)->stream = vertexStream;
+    streams[0].byteOffset = 0;
+    streams[0].offset = 0;
+    streams[0].stream = vertexStream;
 
     GraphicsStructures::VertexElement elems[4];
 
@@ -594,7 +594,7 @@ bool Renderer::GDynamicVertexStream::Initialize()
     elems[0].usage = 0;
     elems[0].usageIndex = 0;
     elems[1].stream = -1;
-    streams.GetOrDefault(0)->stride = 4;
+    streams[0].stride = 4;
     layoutStrides[0] = 4;
     ECBase::ECDynArray<VertexStreamEntry> empty(0);
     cachedIndexedBatches[0] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
@@ -618,7 +618,7 @@ bool Renderer::GDynamicVertexStream::Initialize()
     elems[2].usage = 10;
     elems[2].usageIndex = 0;
     elems[3].stream = -1;
-    streams.GetOrDefault(0)->stride = 20;
+    streams[0].stride = 20;
     layoutStrides[1] = 20;
     primitiveBatches[1] = driver->CreateBatchWithPrimitive(&streams, 1, 0, 0, 0, elems, 1);
     cachedIndexedBatches[1] = 0;
@@ -635,7 +635,7 @@ bool Renderer::GDynamicVertexStream::Initialize()
     elems[1].usage = 10;
     elems[1].usageIndex = 0;
     elems[2].stream = -1;
-    streams.GetOrDefault(0)->stride = 8;
+    streams[0].stride = 8;
     layoutStrides[2] = 8;
     cachedIndexedBatches[2] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
     indexedBatches[2] = driver->CreateIndexedBatch(indexStream, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);
@@ -657,7 +657,7 @@ bool Renderer::GDynamicVertexStream::Initialize()
     elems[2].usage = 5;
     elems[2].usageIndex = 0;
     elems[3].stream = -1;
-    streams.GetOrDefault(0)->stride = 12;
+    streams[0].stride = 12;
     layoutStrides[3] = 12;
     cachedIndexedBatches[3] = driver->CreateIndexedBatch(0, &empty, 3, 0, 0, 0, 0, elems, 128, 0, 1);
     indexedBatches[3] = driver->CreateIndexedBatch(indexStream, &streams, 3, 0, 0, 0, 0, elems, 128, 0, 1);

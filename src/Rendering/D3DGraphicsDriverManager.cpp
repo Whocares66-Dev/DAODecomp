@@ -658,6 +658,8 @@ bool D3DGraphicsDriverManager::FindClosestDisplayResolution(D3DDeviceCombo *comb
     return true;
 }
 
+// FUNCTION: 0x008663A0 ECBase::ECDynArray<enum _D3DFORMAT>::VectorContains
+
 // FUNCTION: 0x00866410
 float D3DGraphicsDriverManager::ScoreModeAgainstRequest(D3DDeviceCombo *a, int *request, D3DDISPLAYMODE *c)
 {
@@ -848,7 +850,7 @@ sizeFound:
             do
             {
                 D3DMULTISAMPLE_TYPE sample = combo->multiSampleTypeList[i];
-                unsigned quality = *combo->multiSampleQualityList.GetOrDefault(i);
+                unsigned quality = combo->multiSampleQualityList[i];
                 if (sample == request[8] && quality >= (unsigned)request[9])
                     goto samplesFound;
                 ++i;

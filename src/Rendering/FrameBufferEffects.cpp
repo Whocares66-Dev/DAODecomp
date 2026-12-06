@@ -274,6 +274,17 @@ void __cdecl SetFlag_0xC1E8B7(unsigned char value)
 }
 } // namespace Renderer
 
+// FUNCTION: 0x00455B30
+template <> FixedArray<unsigned int>::FixedArray(unsigned int count)
+{
+    data = 0;
+    this->count = count;
+    if (count > 0)
+    {
+        data = new unsigned int[count]();
+    }
+}
+
 // FUNCTION: 0x00455BF0
 SmartData::TokenManager *SmartData::TokenManager::Get()
 {
@@ -937,7 +948,7 @@ unsigned int ::Renderer::FrameBufferEffects::LoadAndAdd(void *name, bool enabled
         bool en = enabled;
         for (unsigned int i = 0; i < count; ++i)
         {
-            FrameBufferEffect *effect = *local.GetOrDefault(i);
+            FrameBufferEffect *effect = local[i];
             if (effect != 0)
             {
                 effect->SetEnabled(en);
@@ -981,14 +992,14 @@ void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<F
     _ReadWriteBarrier();
     while (i < loop.count)
     {
-        FrameBufferEffect *effect = *effects->GetOrDefault(i);
+        FrameBufferEffect *effect = (*effects)[i];
         FrameBufferEffect *loaded = FindFrameBufferEffect(&effect->name);
         if (loaded)
         {
             if (loaded != effect)
             {
                 delete effect;
-                *effects->GetOrDefault(i) = loaded;
+                (*effects)[i] = loaded;
                 effect = loaded;
             }
         }
@@ -1353,6 +1364,27 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
     }
 }
 
+// FUNCTION: 0x00458420 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::operator=
+template <>
+Multithreading::SynchSafePointer<GraphicsStructures::Morph> &Multithreading::SynchSafePointer<
+    GraphicsStructures::Morph>::operator=(GraphicsStructures::Morph *object)
+{
+    if (target != object)
+    {
+        if (target != 0)
+        {
+            target->Remove((unsigned int)this, weak);
+        }
+        target = object;
+        weak = false;
+        if (object != 0)
+        {
+            static_cast<const GraphicsStructures::Morph *>(object)->AddHolder(this, false);
+        }
+    }
+    return *this;
+}
+
 // FUNCTION: 0x00458470
 void __cdecl String::ToFloat(const ECBase::ECString &text, float *value)
 {
@@ -1524,35 +1556,3 @@ void *__cdecl GetSharedTarget(void *name)
     return &s_sharedTargets.map[*static_cast<const ECBase::ECString *>(name)];
 }
 } // namespace Renderer
-
-// FUNCTION: 0x00455B30
-template <> FixedArray<unsigned int>::FixedArray(unsigned int count)
-{
-    data = 0;
-    this->count = count;
-    if (count > 0)
-    {
-        data = new unsigned int[count]();
-    }
-}
-
-// FUNCTION: 0x00458420 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::operator=
-template <>
-Multithreading::SynchSafePointer<GraphicsStructures::Morph> &Multithreading::SynchSafePointer<
-    GraphicsStructures::Morph>::operator=(GraphicsStructures::Morph *object)
-{
-    if (target != object)
-    {
-        if (target != 0)
-        {
-            target->Remove((unsigned int)this, weak);
-        }
-        target = object;
-        weak = false;
-        if (object != 0)
-        {
-            static_cast<const GraphicsStructures::Morph *>(object)->AddHolder(this, false);
-        }
-    }
-    return *this;
-}

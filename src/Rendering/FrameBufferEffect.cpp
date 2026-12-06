@@ -1,46 +1,16 @@
 // Original translation unit of FrameBufferEffect.obj (0x0045D070..0x00461EA0).
 
-#include <windows.h>
-#include <ctype.h>
-#include <math.h>
-#include <stddef.h>
-#include <stdlib.h>
-#include <wchar.h>
-#include <map>
-#include <new>
-#include <sstream>
-#include <xutility>
-#include "ECBase/ECString.h"
-#include "ECBase/ECDynArray.h"
-#include "ECBase/ECDynArrayOps.h"
-#include "VC8StringOperations.h"
-#include "WStringMap.h"
 #include "WideStringStream.h"
-#include "FloatRamp.h"
-#include "Math/PointUA4f.h"
-#include "Math/VectorUA4f.h"
-#include "Multithreading/SynchSafePointer.h"
-#include "Graphics.h"
-#include "Graphics/GraphicsDriver.h"
-#include "Graphics/RenderTarget.h"
 #include "Graphics/Texture.h"
 #include "Graphics/TextureInternal.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MaterialObjectManager.h"
-#include "MaterialObjectRef.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "D3DDriver/D3DViewport.h"
-#include "TexManager/TextureManager.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Renderer/FrameBufferResource.h"
-#include "Renderer/IFBGenericSurfaceResource.h"
 #include "Renderer/FBRenderTargetResource.h"
 #include "Renderer/FBEclipseResource.h"
 #include "Renderer/FBBackbufferResource.h"
-#include "Renderer/FBFloat32Resource.h"
 #include "Renderer/FBVector4fResource.h"
 #include "Renderer/FBTextureResource.h"
-#include "Renderer/FrameBufferInstruction.h"
 #include "Renderer/FBIAssignFloat32ToResource.h"
 #include "Renderer/FBIAssignFloat32.h"
 #include "Renderer/FBIAssignFloat32FromResource.h"
@@ -52,12 +22,8 @@
 #include "Renderer/FBIBindBackBuffer.h"
 #include "Renderer/FBIRunSemantic.h"
 #include "Renderer/FBIDumpRenderTarget.h"
-#include "Renderer/FrameBufferFilter.h"
 #include "Renderer/FrameBufferStage.h"
-#include "Renderer/FrameBufferEffect.h"
 #include "Renderer/FBEffectBuilderXML2.h"
-#include "Renderer/FBEffectRequest.h"
-#include "Renderer/FrameBufferEffects.h"
 #include "Renderer/SubmissionQueueProgram.h"
 #include "Renderer/Renderer.h"
 
@@ -1361,7 +1327,7 @@ Renderer::FrameBufferStage *Renderer::FrameBufferEffect::GetStage(unsigned int i
 {
     if (index < stages.size())
     {
-        return (*stages.GetOrDefault(index));
+        return stages[index];
     }
     return 0;
 }
@@ -1561,7 +1527,7 @@ void Renderer::FrameBufferEffect::ReleaseRequirements()
     unsigned count = requirements.size();
     for (unsigned i = 0; i < count; ++i)
     {
-        FrameBufferEffect *req = (*requirements.GetOrDefault(i));
+        FrameBufferEffect *req = requirements[i];
         unsigned dcount = req->dependents.size();
         unsigned j = 0;
         unsigned char any = 0;
@@ -1569,7 +1535,7 @@ void Renderer::FrameBufferEffect::ReleaseRequirements()
         {
             if (j < dcount)
             {
-                FrameBufferEffect *d = (*req->dependents.GetOrDefault(j));
+                FrameBufferEffect *d = req->dependents[j];
                 if (d != this)
                     any |= d->enabled;
                 ++j;

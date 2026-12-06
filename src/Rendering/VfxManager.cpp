@@ -213,9 +213,9 @@ CCVisualEffect *VfxManager::Find(unsigned int id)
     {
         if (i >= list44.InlineSize())
             break;
-        if ((*list44.GetOrDefault(i))->CGameObject_data.Get() == id)
+        if (list44[i]->CGameObject_data.Get() == id)
         {
-            result = *list44.GetOrDefault(i);
+            result = list44[i];
             break;
         }
         ++i;
@@ -273,8 +273,8 @@ template <> void ChunkPool<CCVisualEffect>::Release(CCVisualEffect **effectSlot)
     CCVisualEffect **slot = effectSlot;
     (*slot)->~CCVisualEffect();
     usedCount = usedCount - 1;
-    *records.GetOrDefault(idx) = *records.GetOrDefault(usedCount);
-    *records.GetOrDefault(usedCount) = *slot;
+    records[idx] = records[usedCount];
+    records[usedCount] = *slot;
     *slot = 0;
 }
 
@@ -498,7 +498,7 @@ template <> bool ChunkPool<CCVisualEffect>::Grow(unsigned int n)
     unsigned int used = records.size();
     records.resize(used + n);
     for (unsigned int i = 0; i < n; ++i, ++p)
-        *records.GetOrDefault(used + i) = p;
+        records[used + i] = p;
     return true;
 }
 
@@ -515,7 +515,7 @@ template <> CCVisualEffect *ChunkPool<CCVisualEffect>::Acquire()
         if (idx < count)
         {
             usedCount = idx + 1;
-            result = *records.GetOrDefault(idx);
+            result = records[idx];
         }
         else
         {
@@ -672,7 +672,7 @@ void VfxManager::DispatchAnimationEvents()
         do
         {
             --n;
-            CCVisualEffect *effect = *list44.GetOrDefault(n);
+            CCVisualEffect *effect = list44[n];
             if (effect->active == 1)
             {
                 Animation::AnimationManager *manager = Animation::AnimationManager::Get();
@@ -923,11 +923,11 @@ void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object *fromObject
         {
             return;
         }
-        if (idFilter == 0 || (ownerId = (*effects.GetOrDefault(index))->row, idFilter->VectorContains(ownerId)))
+        if (idFilter == 0 || (ownerId = effects[index]->row, idFilter->VectorContains(ownerId)))
         {
-            if (EffectCrustBound(*effects.GetOrDefault(index)) == 1)
+            if (EffectCrustBound(effects[index]) == 1)
             {
-                CCObject *object = *effects.GetOrDefault(index);
+                CCObject *object = effects[index];
                 __assume(object != 0);
                 AnimBase *animation = static_cast<SEffectsHolder *>(object)->GetAnimation();
                 if (animation != 0)

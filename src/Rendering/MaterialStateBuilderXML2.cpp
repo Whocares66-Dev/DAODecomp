@@ -117,7 +117,7 @@ Graphics::MaterialStateBuilderXML2::~MaterialStateBuilderXML2()
 // From
 // src/Rendering/0x0050E4F0_Graphics_MaterialStateBuilderXML2_EndElement.cpp
 // FUNCTION: 0x0050E4F0
-void Graphics::MaterialStateBuilderXML2::EndElement(unsigned short *name)
+inline void Graphics::MaterialStateBuilderXML2::EndElement(unsigned short *name)
 {
     if (_wcsicmp((const wchar_t *)name, L"Meta") == 0)
     {
@@ -196,7 +196,7 @@ void Graphics::MaterialStateBuilderXML2::StartElement(unsigned short *name, unsi
 // From
 // src/Rendering/0x0050EFB0_Graphics_MaterialStateBuilderXML2_TakeResult.cpp
 // FUNCTION: 0x0050EFB0
-Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateBuilderXML2::TakeResult()
+inline Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateBuilderXML2::TakeResult()
 {
     if (flag1C == 0)
         return Multithreading::SynchSafePointer<MaterialState>(0);

@@ -198,7 +198,7 @@ void *D3DDriver::ShaderParameter::PackData(unsigned param_1, unsigned param_2, u
     unsigned i = (1 < members.size());
     while (i < members.size())
     {
-        ShaderMember &e = *members.GetOrDefault(i);
+        ShaderMember &e = members[i];
         *param_3 += PackMember(s_packBuffer + *param_3 * 4, reinterpret_cast<unsigned **>(&param_1), e.rows, e.columns,
                                e.elements, &param_2, e.f0);
         if (param_2 <= 0)

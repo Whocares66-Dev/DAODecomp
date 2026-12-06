@@ -37,7 +37,7 @@ __forceinline bool validateMaterial(Graphics::Material *m)
         while (n != 0)
         {
             --n;
-            if (!(*m->semantics.GetOrDefault(n))->IsValid())
+            if (!m->semantics[n]->IsValid())
                 m->isValid = false;
             else
                 r = true;
@@ -67,7 +67,7 @@ void *Graphics::Material::FindSemanticByName(void *name)
             do
             {
                 --i;
-                MaterialSemantic *sem = *semantics.GetOrDefault(i);
+                MaterialSemantic *sem = semantics[i];
                 if (sem->GetName()->EqualsNoCase(*(ECBase::ECString *)name))
                 {
                     result = sem;
@@ -91,7 +91,7 @@ void *Graphics::Material::FindSemanticById(int id)
             do
             {
                 --i;
-                MaterialSemantic *sem = *semantics.GetOrDefault(i);
+                MaterialSemantic *sem = semantics[i];
                 if (sem->GetId() == id)
                 {
                     result = sem;
@@ -115,15 +115,13 @@ void Graphics::Material::RebindPasses()
     int n = semantics.size();
     for (int i = 0; i < n; ++i)
     {
-        if ((*semantics.GetOrDefault(i))->GetTechnique())
+        if (semantics[i]->GetTechnique())
         {
             ECBase::ECDynArray<MaterialPass *> *passes =
-                (ECBase::ECDynArray<MaterialPass *> *)((MaterialTechnique *)(*semantics.GetOrDefault(i))
-                                                           ->GetTechnique())
-                    ->GetPasses();
+                (ECBase::ECDynArray<MaterialPass *> *)((MaterialTechnique *)semantics[i]->GetTechnique())->GetPasses();
             for (unsigned int j = 0; j < passes->size(); ++j)
             {
-                (*passes->GetOrDefault(j))->Rebind();
+                (*passes)[j]->Rebind();
             }
         }
     }
@@ -136,7 +134,7 @@ void Graphics::Material::SelectTechniques()
     int n = semantics.size();
     for (i = 0; i < n; ++i)
     {
-        (*semantics.GetOrDefault(i))->SelectTechnique();
+        semantics[i]->SelectTechnique();
     }
     RebindPasses();
 }
@@ -155,7 +153,7 @@ void Graphics::Material::GetMemoryFootprint(int *systemBytes, int *otherBytes)
     {
         do
         {
-            Graphics::MaterialSemantic **elem = semantics.GetOrDefault(i);
+            Graphics::MaterialSemantic **elem = &semantics[i];
             int a, b;
             (*elem)->GetMemoryFootprint(&a, &b);
             *piVar2 = *piVar2 + a;
@@ -170,7 +168,7 @@ void Graphics::Material::VisitPassShaders(void *device)
 {
     for (unsigned int i = 0; i < (unsigned int)semantics.size(); ++i)
     {
-        (*semantics.GetOrDefault(i))->NotifyPasses(device);
+        semantics[i]->NotifyPasses(device);
     }
 }
 
@@ -184,7 +182,7 @@ void Graphics::Material::AddSemantic(MaterialSemantic *semantic)
         while (i != 0)
         {
             --i;
-            MaterialSemantic *elem = *semantics.GetOrDefault(i);
+            MaterialSemantic *elem = semantics[i];
             if (*elem->GetName() == *semantic->GetName())
             {
                 return;
@@ -211,10 +209,10 @@ void Graphics::Material::DeleteSemantics()
             do
             {
                 n = n - 1;
-                Graphics::MaterialSemantic *s = *v->GetOrDefault(n);
+                Graphics::MaterialSemantic *s = (*v)[n];
                 if (s)
                     delete s;
-                *v->GetOrDefault(n) = 0;
+                (*v)[n] = 0;
             } while (n != 0);
         }
     }
