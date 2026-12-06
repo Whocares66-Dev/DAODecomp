@@ -20,9 +20,22 @@ class GUIScene;
 class IGUISystem : public SmartData::SmartObject
 {
   public:
-    virtual Messages::ClassInfo *GetClassInfo(); // slot 0
-    virtual SmartData::SmartObject *Clone();     // slot 1
-    virtual void RegisterClass();                // slot 2
+    // The class's StaticClassInfo. Inline: with GetClassInfo, ~IGUISystem, SceneIdByName and the
+    // deleting destructor it is a COMDAT the EclipseGame object emits ahead of its own functions. Never expanded
+    // at a call: GetClassInfo jumps to it, and RegisterClass 0x00402C10 and GUISystem's 0x005246C0 keep ecx in
+    // esi across the call, as for a callee whose body they did not see.
+    // Defined first in the class: the object emits these members in definition order, and the exe has it ahead of
+    // GetClassInfo, ~IGUISystem and SceneIdByName (defined last, it lands next to the deleting destructor).
+    static __declspec(noinline) Messages::ClassInfo *StaticClassIdPtr() throw() // 0x00401DB0
+    {
+        DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+    }
+    virtual Messages::ClassInfo *GetClassInfo() // 0x00401E10, slot 0
+    {
+        return StaticClassIdPtr();
+    }
+    virtual SmartData::SmartObject *Clone(); // slot 1
+    virtual void RegisterClass();            // slot 2
     virtual void RegisterMessageHandlers()
     {
     } // slot 3
@@ -55,7 +68,10 @@ class IGUISystem : public SmartData::SmartObject
     virtual void SetGuiVisible(bool visible)
     {
     } // slot 11
-    virtual int SceneIdByName(const ECBase::ECString &name); // slot 12
+    virtual int SceneIdByName(const ECBase::ECString &name) // 0x00401E40, slot 12
+    {
+        return -1;
+    }
     // slot 13: DragonAgeGUISystem's 0x0060AEB0 reads one argument (cmp
     // [esp+4],-1), returns al, ret 4; GUISystem's is Stub::ReturnFalse_4
     // 0x0091FC50 (xor al,al; ret 4); ShowHud 0x00606CA0 pushes the scene id
@@ -282,5 +298,4 @@ class IGUISystem : public SmartData::SmartObject
     {
     } // slot 80
     static Messages::ClassInfo s_classInfo;
-    static Messages::ClassInfo *StaticClassIdPtr() throw(); // 0x00401DB0 (the class's StaticClassInfo)
 };
