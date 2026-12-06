@@ -1,7 +1,10 @@
 // The original translation unit of the object 0x00451780..0x004557D0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-#include "PCH/GraphicsPCH.h"
+#include "dao_vc8_intrin.h"
+#include "Math/AABB.h"
+#include "Math/Sphere.h"
+#include "Math/PointUA4f.h"
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "Renderer/FBRenderTargetResource.h"

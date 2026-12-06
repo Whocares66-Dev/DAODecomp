@@ -1,8 +1,7 @@
 // Consolidated Graphics::GraphicsDriver translation unit, functions in exe order (0x0041D430..0x0053ACD0).
 
 // MSVC 8's intrinsic declarations conflict with the Windows SDK prototypes.
-#define _interlockedbittestandset msvc8_interlockedbittestandset
-#define _interlockedbittestandreset msvc8_interlockedbittestandreset
+#include "PCH/GraphicsPCH.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/SwapChain.h"
 #include "Graphics/RenderTarget.h"

@@ -1,5 +1,6 @@
 // The original translation unit of the object 0x0084AE70..0x0084C010 (tools/tu_map.py), functions in exe order.
 
+#include "PCH/GraphicsPCH.h"
 #include "TexManager/DDSResourceHelper.h"
 #include "TexManager/TextureManager.h"
 #include "TexManager/DDS.h"

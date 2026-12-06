@@ -30,7 +30,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern ECBase::ECString g_defaultBlackCubemapName;
 
-extern unsigned char g_gameRenderingEnabled;
+unsigned char g_gameRenderingEnabled;
 
 unsigned int g_materialApplyGeneration;
 
@@ -104,7 +104,7 @@ struct LightSlotLess
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
-Renderer::LightSlot *g_defaultLightSlot;
+extern Renderer::LightSlot *g_defaultLightSlot;
 
 namespace Renderer
 {

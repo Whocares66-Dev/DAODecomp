@@ -90,28 +90,6 @@ typedef void *(__thiscall *Fn_70)(void *self);
 
 typedef void(__thiscall *Fn_74)(void *self, void *out);
 
-namespace Math
-{
-namespace
-{
-namespace Vector4f
-{
-namespace UnitW
-{
-extern Math::Float4 s_vector;
-
-extern unsigned s_guard;
-
-} // namespace UnitW
-
-} // namespace Vector4f
-
-namespace SunVector = Vector4f;
-
-} // namespace
-
-} // namespace Math
-
 // The aligned overload shares the executable body at 0x00451A30; its body here lets VC8 see it does not escape
 // its arguments (ChooseForMoving shares the result's stack slot).
 inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v)
@@ -165,27 +143,6 @@ __forceinline int LightDomain(GraphicsStructures::ILight *p)
 {
     return ((LightFn *)(*(void ***)p))[5](p);
 }
-
-namespace Math
-{
-namespace
-{
-namespace Vector4f
-{
-namespace UnitW
-{
-// Inline copies of Math::Vector4f::UnitW's guarded (0, 0, 0, 1) (0x00C1EEF0, guard 0x00C1EF00).
-Math::Float4 s_vector;
-
-unsigned s_guard;
-
-} // namespace UnitW
-
-} // namespace Vector4f
-
-} // namespace
-
-} // namespace Math
 
 // FUNCTION: 0x00461EB0
 bool __cdecl Renderer::LightList::LightBefore(const void *a, const void *b)
@@ -351,7 +308,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-extern Renderer::LightSlot *g_defaultLightSlot;
+Renderer::LightSlot *g_defaultLightSlot;
 
 // From
 // src/Rendering/0x00463280_Renderer_ObjectNodeLightReference_ObjectNodeLightReference.cpp

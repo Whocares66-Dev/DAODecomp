@@ -19,6 +19,9 @@
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "GraphicsStructures/LoadMorph.h"
 
+extern const float kPrimitiveEpsilon = 1e-6f; // 0x00AF8CE0
+extern const float kPrimitivePi = 3.1415927f; // 0x00AF8CE4
+
 int g_primitiveSegments;
 Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
 bool g_primitiveMaterialNoD;

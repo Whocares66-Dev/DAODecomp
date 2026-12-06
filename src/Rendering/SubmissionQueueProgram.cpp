@@ -312,6 +312,8 @@ void Renderer::SubmissionQueueProgram::UpdateFilteredPasses()
     }
 }
 
+unsigned Renderer::SubmissionQueueProgram::s_nextSerial;
+
 // From
 // src/Rendering/0x0046CFF0_Renderer_SubmissionQueueProgram_SubmissionQueueProgram.cpp
 // FUNCTION: 0x0046CFF0

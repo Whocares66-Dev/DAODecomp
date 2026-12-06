@@ -7,6 +7,8 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+extern const float kSpeedTreeLodMinFactor = 0.01f; // 0x00AF6E40
+extern const float kSpeedTreeLodHalfFactor = 0.5f; // 0x00AF6E44
 static const float s_minLodSize = 2.0f;
 static const float s_maxLodSize = 30.0f;
 static const float s_nearDistanceScaleByDrawDistance[4] = {1.0f, 1.5f, 2.0f, 0.001f};
@@ -1091,6 +1093,16 @@ void GraphicsStructures::SpeedTreeInstance::ReleasePhysics()
         delete simulatableNode;
         simulatableNode = 0;
     }
+}
+
+inline __declspec(noinline) Math::Sphere &Math::Sphere::operator=(const Sphere &other)
+{
+    if (&other != this)
+    {
+        radius = other.radius;
+        _mm_store_ps(&center.x, _mm_load_ps(&other.center.x));
+    }
+    return *this;
 }
 
 namespace GraphicsStructures
@@ -3495,16 +3507,6 @@ inline __declspec(noinline) float __cdecl Math::Vector4f::Distance(const Vector4
     __m128 d = _mm_sub_ps(a.v, b.v);
     float s = (d.m128_f32[1] * d.m128_f32[1] + d.m128_f32[0] * d.m128_f32[0]) + d.m128_f32[2] * d.m128_f32[2];
     return sqrtf(s);
-}
-
-inline __declspec(noinline) Math::Sphere &Math::Sphere::operator=(const Sphere &other)
-{
-    if (&other != this)
-    {
-        radius = other.radius;
-        _mm_store_ps(&center.x, _mm_load_ps(&other.center.x));
-    }
-    return *this;
 }
 
 // FUNCTION: 0x00532120
