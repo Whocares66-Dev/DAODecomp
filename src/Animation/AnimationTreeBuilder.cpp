@@ -21,12 +21,6 @@ template __declspec(noinline) void std::vector<unsigned int>::resize(unsigned in
 template __forceinline void std::vector<Animation::AnimationTreeBuilder::Node>::push_back(
     const Animation::AnimationTreeBuilder::Node &);
 
-namespace Animation
-{
-AnimationTreeBuilder::Node AnimationTreeBuilder::NodeVector::s_default;
-
-}
-
 #include "Animation/KeyTrack.h"
 
 typedef Animation::Animation AnimationController;
@@ -66,7 +60,7 @@ AnimationTreeBuilder::Node::Node(const Node &other) : name(other.name), text(oth
 }
 
 // FUNCTION: 0x00816AD0
-AnimationTreeBuilder::Node::Node()
+inline AnimationTreeBuilder::Node::Node()
 {
     startWeight = 0.0f;
     playbackFlags = 0;
@@ -74,6 +68,10 @@ AnimationTreeBuilder::Node::Node()
     childCount = 0;
     parentIndex = -1;
 }
+
+// FUNCTION: 0x00AD3670 `dynamic initializer for 'Animation::AnimationTreeBuilder::NodeVector::s_default''
+// FUNCTION: 0x00AD89A0 `dynamic atexit destructor for 'Animation::AnimationTreeBuilder::NodeVector::s_default''
+AnimationTreeBuilder::Node AnimationTreeBuilder::NodeVector::s_default;
 
 // FUNCTION: 0x00816BA0
 AnimationTreeBuilder::Node *AnimationTreeBuilder::NodeVector::At(unsigned int i)

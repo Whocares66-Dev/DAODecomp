@@ -32,49 +32,22 @@ namespace ECMemory
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-struct Elem
-{
-    int type;
-    int attachmentFlags; // bit 0 = two-way, bit 1 = tearable
-    void *name;
-    int pad[6];
-    int vertexId;
-    float vec[4];
-};
-
-struct ElemVec
-{
-    int unk0;
-    Elem *first;
-    Elem *last;
-    Elem &operator[](unsigned i)
-    {
-        unsigned n = first == 0 ? 0 : (unsigned)(last - first);
-        if (!(i < n))
-            _invalid_parameter_noinfo();
-        return first[i];
-    }
-};
-
-struct MeshDesc
-{
-    int pad0[0x36];
-    ElemVec elems;
-};
-
-int s_defaultClothElement;
+// FUNCTION: 0x00AD3810 `dynamic initializer for 'ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::s_default''
+// FUNCTION: 0x00AD8A70 `dynamic atexit destructor for 'ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::s_default''
+template <> GraphicsStructures::ClothAttachment ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::s_default;
 
 namespace Physics
 {
 float *__cdecl ToNxVec3FromVector4(float *dst, const float *vector4);
 }
 
-__forceinline Elem &GetElement(ElemVec *ev, unsigned i)
+__forceinline GraphicsStructures::ClothAttachment &GetElement(
+    ECBase::ECDynArray<GraphicsStructures::ClothAttachment> *ev, unsigned i)
 {
-    unsigned n = ev->first == 0 ? 0 : (unsigned)(ev->last - ev->first);
+    unsigned n = ev->size();
     if (i < n)
         return (*ev)[i];
-    return *(Elem *)&s_defaultClothElement;
+    return ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::s_default;
 }
 
 struct Vec3
@@ -218,22 +191,18 @@ bool Physics::PhysicsCloth::CreateClothMesh()
 void Physics::PhysicsCloth::AttachToShapes()
 {
     PhysicsCloth *self = this;
-    ElemVec *ev = &((MeshDesc *)self->description)->elems;
+    ECBase::ECDynArray<GraphicsStructures::ClothAttachment> *ev = &self->description->attachments;
     unsigned flagsA = 0;
     unsigned flagsB = 0;
     PhysicsActor *shapeA = 0;
     float vecA[3];
-    unsigned count;
-    if (ev->first == 0)
-        count = 0;
-    else
-        count = (unsigned)(ev->last - ev->first);
+    unsigned count = ev->size();
     unsigned i = 0;
     if (count > 0)
     {
         do
         {
-            Elem *e = &GetElement(ev, i);
+            GraphicsStructures::ClothAttachment *e = &GetElement(ev, i);
             if (e->type == 1)
             {
                 ECBase::ECDynArray<PhysicsActor *> *actors = &self->physicsObject->actors;
@@ -252,7 +221,7 @@ void Physics::PhysicsCloth::AttachToShapes()
                             {
                                 NxShape *const *arr = actor->getShapes();
                                 NxShape *p1 = arr[k];
-                                self->nxCloth->attachToShape(p1, e->attachmentFlags);
+                                self->nxCloth->attachToShape(p1, e->flags);
                                 NxGroupsMask flags1 = p1->getGroupsMask();
                                 flags1.bits0 |= 0x800000;
                                 p1->setGroupsMask(flags1);
@@ -268,17 +237,17 @@ void Physics::PhysicsCloth::AttachToShapes()
             }
             else
             {
-                ShapeRef shape = self->physicsObject->FindShapeByName(&e->name);
+                ShapeRef shape = self->physicsObject->FindShapeByName(&e->shapeName);
                 if (shape.ptr == 0)
                     return;
                 if (e->type == 2)
                 {
-                    self->nxCloth->attachToShape(shape.ptr, e->attachmentFlags);
+                    self->nxCloth->attachToShape(shape.ptr, e->flags);
                 }
                 else
                 {
-                    self->nxCloth->attachVertexToShape(
-                        e->vertexId, shape.ptr, *(NxVec3 *)ToNxVec3FromVector4(vecA, e->vec), e->attachmentFlags);
+                    self->nxCloth->attachVertexToShape(e->vertexId, shape.ptr,
+                                                       *(NxVec3 *)ToNxVec3FromVector4(vecA, &e->localPos.x), e->flags);
                 }
                 NxGroupsMask flags2 = shape.ptr->getGroupsMask();
                 flags2.bits0 |= 0x800000;
