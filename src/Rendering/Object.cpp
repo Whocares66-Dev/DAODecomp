@@ -77,7 +77,12 @@
 #include "Math/Float4.h"
 #include "Math/PointUA4f.h"
 #include "Gff4/FlatFile.h"
+#include "EC/ModelPlacementOverrides.h"
 #include <stdlib.h>
+
+template <>
+GraphicsStructures::ObjectBlueprint *Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>::Get();
+template <> Animation::AnimationTree *Multithreading::SynchSafePointer<Animation::AnimationTree>::Get();
 
 ECBase::ECString GraphicsStructures::Object::s_rootBoneName(L"Root");
 
@@ -431,12 +436,13 @@ static __forceinline Animation::ModelAnimationTree **AnimationTreeAt(
     return &ECBase::ECDynArray<Animation::ModelAnimationTree *>::s_default;
 }
 
-template <class T> __forceinline T *RangeBegin(ECBase::ECDynArray<T> &v)
+static __forceinline GraphicsStructures::ObjectNode **RangeBegin(
+    ECBase::ECDynArray<GraphicsStructures::ObjectNode *> &v)
 {
     return v.size() != 0 ? &*v.begin() : 0;
 }
 
-template <class T> __forceinline T *RangeEnd(ECBase::ECDynArray<T> &v)
+static __forceinline GraphicsStructures::ObjectNode **RangeEnd(ECBase::ECDynArray<GraphicsStructures::ObjectNode *> &v)
 {
     return v.size() != 0 ? &*(v.end() - 1) + 1 : 0;
 }
@@ -451,14 +457,16 @@ template __declspec(noinline) void list<GraphicsStructures::ObjectNode *>::push_
 namespace
 {
 // the children's element range through the vector's own checked iterators
-template <class T> __forceinline T *ChildrenBegin(ECBase::ECDynArray<T> &children)
+static __forceinline GraphicsStructures::ObjectNode **ChildrenBegin(
+    ECBase::ECDynArray<GraphicsStructures::ObjectNode *> &children)
 {
     if (children.size())
         return &*children.begin();
     return 0;
 }
 
-template <class T> __forceinline T *ChildrenEnd(ECBase::ECDynArray<T> &children)
+static __forceinline GraphicsStructures::ObjectNode **ChildrenEnd(
+    ECBase::ECDynArray<GraphicsStructures::ObjectNode *> &children)
 {
     if (children.size())
         return &*(children.end() - 1) + 1;
@@ -915,7 +923,7 @@ GraphicsStructures::RemoteMaterial::RemoteMaterial(GraphicsStructures::Object *o
 // FUNCTION: 0x00542FC0
 const void *GraphicsStructures::Object::GetModelName()
 {
-    if (blueprint.IsValid())
+    if (blueprint.target != 0)
     {
         return &blueprint.Get()->name;
     }
@@ -1371,7 +1379,7 @@ void GraphicsStructures::Object::CollectResourceFootprint(void *visitor)
         rootNode->CollectResourceFootprint(visitor);
     }
     Multithreading::SynchSafePointer<Morph> &morph = morphRef;
-    if (morph.IsValid())
+    if (morph.target != 0)
     {
         morph.Get()->VisitResources(visitor);
     }
@@ -2019,6 +2027,8 @@ void AnimationController::BlendTreeVector4(void *out, void *nodes, unsigned int 
     if (count > 0)
         *(PlainVec4 *)out = n[count - 1].value;
 }
+
+// FUNCTION: 0x00544CB0 ECBase::ECDynArray<GraphicsStructures::ObjectNodeCrust* >::At
 
 // From src/Animation/0x00544E20_Animation_UpdateVectorController.cpp
 // FUNCTION: 0x00544E20
@@ -2782,6 +2792,8 @@ void GraphicsStructures::Object::SetVariationTint(const void *tint)
     }
 }
 
+// FUNCTION: 0x00546850 ECBase::ECDynArray<GraphicsStructures::ExportValue>::GetSize
+
 // From src/Rendering/0x00546920_GraphicsStructures_Object_SetTintColor.cpp
 // FUNCTION: 0x00546920
 void GraphicsStructures::Object::SetTintColor(void *src)
@@ -3297,11 +3309,12 @@ void GraphicsStructures::Object::UpdateBoundsBoxAndExports(double unused)
 
 // attachedObjects' first element as DetachFromPhysicsScene and
 // ReleaseNodePhysicsActor read it: the second default slot when empty
-template <class T> static __forceinline T &FirstAttachedObject(ECBase::ECDynArray<T> &objects)
+static __forceinline GraphicsStructures::Object *&FirstAttachedObject(
+    ECBase::ECDynArray<GraphicsStructures::Object *> &objects)
 {
     if (objects.InlineSize() != 0)
         return objects.CheckedAt(0);
-    return ECBase::ECDynArray<T>::s_default2;
+    return ECBase::ECDynArray<GraphicsStructures::Object *>::s_default2;
 }
 
 // FUNCTION: 0x00547780
@@ -3682,6 +3695,10 @@ void GraphicsStructures::Object::ReloadEmitterParameters()
 
 // FUNCTION: 0x005484B0 std::list<GraphicsStructures::ObjectNode *>::clear
 
+// FUNCTION: 0x005484F0 ECBase::ECDynArray<GraphicsStructures::EmitterPhysicsBindRule >::Begin
+
+// FUNCTION: 0x00548540 ECBase::ECDynArray<GraphicsStructures::EmitterPhysicsBindRule >::End
+
 // From src/Rendering/0x005485E0_GraphicsStructures_Object_FindAnimationTree.cpp
 // FUNCTION: 0x005485E0
 Animation::ModelAnimationTree *GraphicsStructures::Object::FindAnimationTree(const ECBase::ECString &treeName)
@@ -3860,6 +3877,8 @@ void GraphicsStructures::Object::OnFlagsChanged(unsigned int oldFlags)
         SyncUmbraProxyVisibility();
     }
 }
+
+// FUNCTION: 0x00548C40 ECBase::ECDynArray<Animation::TrackCursor>::GetRange
 
 // From src/Rendering/0x00548D50_GraphicsStructures_Object_SetRoom.cpp
 // FUNCTION: 0x00548D50
@@ -4262,6 +4281,8 @@ void GraphicsStructures::Object::OnObjectAttached(Graphics::IBaseObject *childIn
     }
 }
 
+// FUNCTION: 0x00549A00 ECBase::ECDynArray<Animation::BlendNode>::Back
+
 // From src/Rendering/0x00549B80_GraphicsStructures_Object_GetBounds.cpp
 // FUNCTION: 0x00549B80
 void GraphicsStructures::Object::GetBounds(float *minOut, float *maxOut, bool toWorld)
@@ -4469,7 +4490,7 @@ bool GraphicsStructures::Object::ApplyMorphByName(const void *morphName, bool hi
     manager = GraphicsStructuresManager::Get();
     Multithreading::SynchSafePointer<Morph> morph =
         Identity(manager)->FindOrLoadMorph(const_cast<void *>(morphName), driverManager->GetCurrentDriver());
-    if (!morph.IsValid())
+    if (morph.target == 0)
     {
         return false;
     }
@@ -4734,9 +4755,21 @@ void GraphicsStructures::Object::CollectUserParamNames(ECBase::ECDynArray<ECBase
     }
 }
 
+// FUNCTION: 0x0054C810 ECBase::ECDynArray<Animation::TrackCursor>::ECDynArray<Animation::TrackCursor>
+
 // FUNCTION: 0x0054C880 std::vector<Animation::TrackCursor>::resize
 
+// FUNCTION: 0x0054C8A0 ECBase::ECDynArray<GraphicsStructures::ExportValue>::ECDynArray<GraphicsStructures::ExportValue>
+
 // FUNCTION: 0x0054C920 std::vector<GraphicsStructures::ExportValue>::resize
+
+// FUNCTION: 0x0054C960 ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::ECDynArray<GraphicsStructures::Object::ExportCopy>
+
+// FUNCTION: 0x0054C9E0 ECBase::ECDynArray<Animation::BlendNode>::ECDynArray<Animation::BlendNode>
+
+// FUNCTION: 0x0054CAB0 ECBase::ECDynArray<Animation::ClipContribution>::ECDynArray<Animation::ClipContribution>
+
+// FUNCTION: 0x0054CB50 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::Clear
 
 // From
 // src/Rendering/0x0054CC40_GraphicsStructures_Object_ClearAnimationArrays.cpp
@@ -4885,7 +4918,7 @@ ECBase::ECDynArray<GraphicsStructures::Object *> *GraphicsStructures::Object::Ge
 bool GraphicsStructures::Object::AddAnimationTree(
     Multithreading::SynchSafePointer<Animation::AnimationTree> animationTree)
 {
-    if (!animationTree.IsValid())
+    if (animationTree.target == 0)
     {
         return false;
     }
@@ -5343,6 +5376,15 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
     SyncUmbraProxyVisibility();
 }
 
+// From src/World/0x0054E770_EC_ModelPlacementOverrides_ModelPlacementOverrides.cpp
+namespace EC
+{
+// FUNCTION: 0x0054E770
+ModelPlacementOverrides::ModelPlacementOverrides(Math::VectorUA4f v) : parameters(), value(&v)
+{
+}
+} // namespace EC
+
 // FUNCTION: 0x0054E7E0
 Animation::ModelAnimationTree::Entry::Entry(bool flag, float time) : Multithreading::SynchSafePointer<int>(0)
 {
@@ -5430,6 +5472,8 @@ void GraphicsStructures::Object::AddCrustNode(void *crustNode)
     crustMap->AddNode(crustNode);
 }
 
+// FUNCTION: 0x0054EB00 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::SynchSafePointer<GraphicsStructures::Morph>
+
 // From src/Rendering/0x0054EB20_GraphicsStructures_Object_SetMorph.cpp
 // FUNCTION: 0x0054EB20
 bool GraphicsStructures::Object::SetMorph(const Multithreading::SynchSafePointer<Morph> *morphPointer, bool highLod)
@@ -5495,7 +5539,7 @@ bool Object::AddMorphTargets(const ECBase::ECString *name, void *preset)
     typedef ECBase::ECDynArray<ECBase::ECString> ParameterArray;
     void *driver = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
     int existing = 1;
-    if (!morphRef.IsValid())
+    if (morphRef.target == 0)
     {
         morphRef = new Morph(driver);
         morphRef.Get()->AddTargets(preset);
@@ -6009,28 +6053,3 @@ unsigned int GraphicsStructures::Object::GetColumnCount()
 {
     return groupsMask;
 }
-
-// FUNCTION: 0x00544CB0 ECBase::ECDynArray<GraphicsStructures::ObjectNodeCrust* >::At
-
-// FUNCTION: 0x005484F0 ECBase::ECDynArray<GraphicsStructures::EmitterPhysicsBindRule >::Begin
-
-// FUNCTION: 0x00548540 ECBase::ECDynArray<GraphicsStructures::EmitterPhysicsBindRule >::End
-
-// FUNCTION: 0x00549A00 ECBase::ECDynArray<Animation::BlendNode>::Back
-
-// FUNCTION: 0x0054C810 ECBase::ECDynArray<Animation::TrackCursor>::ECDynArray<Animation::TrackCursor>
-
-// FUNCTION: 0x0054C8A0 ECBase::ECDynArray<GraphicsStructures::ExportValue>::ECDynArray<GraphicsStructures::ExportValue>
-
-// FUNCTION: 0x0054C960 ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::ECDynArray<GraphicsStructures::Object::ExportCopy>
-
-// FUNCTION: 0x0054C9E0 ECBase::ECDynArray<Animation::BlendNode>::ECDynArray<Animation::BlendNode>
-
-// FUNCTION: 0x0054CAB0 ECBase::ECDynArray<Animation::ClipContribution>::ECDynArray<Animation::ClipContribution>
-
-// FUNCTION: 0x0054CB50 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::Clear
-
-// FUNCTION: 0x0054EB00 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::SynchSafePointer<GraphicsStructures::Morph>
-
-// FUNCTION: 0x00546850 ECBase::ECDynArray<GraphicsStructures::ExportValue>::GetSize
-// FUNCTION: 0x00548C40 ECBase::ECDynArray<Animation::TrackCursor>::GetRange
